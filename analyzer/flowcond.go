@@ -38,7 +38,7 @@ func (a *Analyzer) conclude(e ast.Expr, t types.Type, mark int) (types.Type, dec
 		t = a.arena.Bool()
 	case ast.KindCall, ast.KindMethodCall, ast.KindStaticCall:
 		truth = a.decide(mark, func() types.Truth { return a.callTruth(e, mark) })
-		if truth.truth != types.MaybeTruthy && a.checked(e) {
+		if truth.truth != types.MaybeTruthy && a.checked(e) && !a.judgedNegated(e, truth) {
 			a.condition(e, truth)
 		}
 	case ast.KindTernary:
@@ -102,10 +102,39 @@ func (a *Analyzer) traitScope() bool {
 }
 
 func (a *Analyzer) ownTruth(e ast.Expr, mark int) decision {
-	if a.checked(e) {
+	truth := a.sideTruth(e, mark)
+	if a.checked(e) && !a.judgedNegated(e, truth) {
 		return undecidable
 	}
-	return a.sideTruth(e, mark)
+	return truth
+}
+
+func (a *Analyzer) introduces(call ast.Expr, s *scope) bool {
+	if call.Kind() != ast.KindCall {
+		return false
+	}
+	args := ast.Narrow[ast.Call](call).Args().Args()
+	if args.Len() == 0 {
+		return false
+	}
+	as, ok := ast.As[ast.Assign](args.At(0).Value())
+	if !ok {
+		return false
+	}
+	v, ok := ast.As[ast.Variable](as.Target())
+	if !ok {
+		return false
+	}
+	held, ok := s.get(ast.VariableName(a.src.Text, v))
+	return !ok || held.maybe || as.Op() == token.CoalesceEqual
+}
+
+func (a *Analyzer) judgedNegated(e ast.Expr, d decision) bool {
+	if e.ID() != a.flow.negated || d.truth != types.AlwaysTruthy {
+		return false
+	}
+	_, _, member := a.membershipCall(e)
+	return !member
 }
 
 func checkedApart(e ast.Expr) bool {
@@ -463,12 +492,18 @@ func (a *Analyzer) atomsLooselyEqual(x, y types.Type) types.Truth {
 		return types.Truthiness(y)
 	case enumY && isBoolean(x):
 		return types.Truthiness(x)
+	case equalsEmptyArray(x, y), equalsEmptyArray(y, x):
+		return types.AlwaysTruthy
 	case enumX && (scalarOrNull(y) || isArray(y)), enumY && (scalarOrNull(x) || isArray(x)),
 		(enumX || enumY || isInt(x) && isInt(y) || comparedAsText(x, y)) && a.check.Intersect(a.arena, x, y).Kind() == types.KindNever,
 		a.neverLooselyEqual(x, y), a.neverLooselyEqual(y, x), a.neverNamesClass(x, y), a.neverNamesClass(y, x):
 		return types.AlwaysFalsy
 	}
 	return types.MaybeTruthy
+}
+
+func equalsEmptyArray(t, array types.Type) bool {
+	return types.IsEmptyShape(array) && (t.Kind() == types.KindNull || t.Kind() == types.KindFalse)
 }
 
 func comparedValue(t types.Type) (consteval.Value, bool) {
@@ -495,7 +530,7 @@ func (a *Analyzer) castsToNumber(text, number types.Type) bool {
 }
 
 func (a *Analyzer) neverLooselyEqual(t, other types.Type) bool {
-	return a.cb.Version() >= token.PHP80 && isInt(t) && nonNumericText(other) || numberOrString(t) && isArray(other)
+	return a.cb.Version() >= token.PHP80 && isInt(t) && nonNumericText(other) || numberOrString(t) && isArray(other) || isObject(t) && other.Kind() == types.KindNull
 }
 
 func (a *Analyzer) neverNamesClass(class, other types.Type) bool {

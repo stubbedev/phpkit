@@ -509,8 +509,11 @@ func (c Call) propertyColumn(object, column types.Type) (t types.Type, known boo
 }
 
 func arrayReplace(c Call) (types.Type, bool) {
+	if replaced, ok := c.replacedShapes(); ok {
+		return replaced, true
+	}
 	var keys, values [4]types.Type
-	nonEmpty := false
+	nonEmpty, list := false, true
 	for i := range c.Args {
 		if i == len(keys) {
 			return types.Type{}, false
@@ -523,13 +526,34 @@ func arrayReplace(c Call) (types.Type, bool) {
 			a.key = a.listKey
 		}
 		keys[i], values[i] = a.key, a.value
-		nonEmpty = nonEmpty || a.nonEmpty
+		nonEmpty, list = nonEmpty || a.nonEmpty, list && a.list
 	}
 	n := len(c.Args)
 	if n == 0 {
 		return types.Type{}, false
 	}
+	if list {
+		return c.Arena.List(c.Arena.Union(values[:n]...), sizeOf(nonEmpty)), true
+	}
 	return c.Arena.Array(c.Arena.Union(keys[:n]...), c.Arena.Union(values[:n]...), sizeOf(nonEmpty)), true
+}
+
+func (c Call) replacedShapes() (types.Type, bool) {
+	if len(c.Args) == 0 || len(c.args) != len(c.Args) {
+		return types.Type{}, false
+	}
+	var items []types.Type
+	for i, t := range c.Args {
+		if c.args[i].unpack || t.IsNil() || !sealedShape(t) {
+			return types.Type{}, false
+		}
+		items = slices.AppendSeq(items, t.Elems())
+	}
+	if len(items) > arrayCountLimit {
+		return types.Type{}, false
+	}
+	items = c.from.lastByKey(items)
+	return c.Arena.Shape(types.ShapeSpec{Items: items, List: isList(items) && len(items) > 0}), true
 }
 
 func arrayMerge(c Call) (types.Type, bool) {
@@ -538,7 +562,40 @@ func arrayMerge(c Call) (types.Type, bool) {
 			return casts[token.ArrayCast](c.Arena), true
 		}
 	}
-	return c.mergedBoundedLists()
+	if merged, ok := c.mergedShapes(); ok {
+		return merged, true
+	}
+	if merged, ok := c.mergedBoundedLists(); ok {
+		return merged, true
+	}
+	if len(c.args) != len(c.Args) || c.Returns.IsNil() {
+		return types.Type{}, false
+	}
+	for i, arg := range c.args {
+		if !arg.unpack && c.from.allOf(c.Args[i], nonEmptyArray) {
+			return c.from.check.Intersect(c.Arena, c.Returns, c.Arena.MixedArray(types.NonEmptySize)), true
+		}
+	}
+	return types.Type{}, false
+}
+
+func (c Call) mergedShapes() (types.Type, bool) {
+	if len(c.args) != len(c.Args) || slices.ContainsFunc(c.args, func(arg argument) bool { return arg.unpack }) {
+		return types.Type{}, false
+	}
+	a := c.from
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	var keys autoKeys
+	for _, t := range c.Args {
+		if t.IsNil() || !a.spreadShape(t, mark, &keys) {
+			return types.Type{}, false
+		}
+	}
+	if (len(a.typeBuf)-mark)/arrayEntry > arrayCountLimit {
+		return types.Type{}, false
+	}
+	return a.entriesShape(mark), true
 }
 
 func (c Call) mergedBoundedLists() (types.Type, bool) {
@@ -913,50 +970,6 @@ func arrayFlip(c Call) (types.Type, bool) {
 	return c.Arena.Array(c.keyOf(a.value), key, sizeOf(a.nonEmpty)), true
 }
 
-func arrayFilterTruthy(c Call) (types.Type, bool) {
-	if len(c.Args) > 1 && c.Args[1].Kind() != types.KindNull {
-		return types.Type{}, false
-	}
-	t, ok := c.arg(0)
-	if !ok || !c.from.allOf(t, isArray) {
-		return types.Type{}, false
-	}
-	return c.Arena.Map(t, c.truthyItems), true
-}
-
-func (c Call) truthyItems(atom types.Type) (types.Type, bool) {
-	if atom.Kind() != types.KindShape {
-		key, value := c.from.keyValue(atom)
-		if value = c.truthyPart(value); value.Kind() == types.KindNever {
-			return c.Arena.Shape(types.ShapeSpec{}), true
-		}
-		return c.Arena.Array(key, value, types.MaybeEmpty), true
-	}
-	mark := len(c.from.typeBuf)
-	defer func() { c.from.typeBuf = c.from.typeBuf[:mark] }()
-	for item := range atom.Elems() {
-		switch types.Truthiness(item.Value()) {
-		case types.AlwaysFalsy:
-		case types.AlwaysTruthy:
-			c.from.typeBuf = append(c.from.typeBuf, item)
-		default:
-			c.from.typeBuf = append(c.from.typeBuf, c.Arena.ShapeItem(item.Key(), c.truthyPart(item.Value()), true))
-		}
-	}
-	spec := atom.Spec()
-	spec.Items, spec.List, spec.NonEmpty = c.from.typeBuf[mark:], false, false
-	if spec.Unsealed {
-		if spec.RestValue = c.truthyPart(spec.RestValue); spec.RestValue.Kind() == types.KindNever {
-			spec.Unsealed, spec.RestKey, spec.RestValue = false, types.Type{}, types.Type{}
-		}
-	}
-	return c.Arena.Shape(spec), true
-}
-
-func (c Call) truthyPart(t types.Type) types.Type {
-	return c.from.check.Intersect(c.Arena, t, c.Arena.Mixed(types.MixedTruthy))
-}
-
 func minMax(c Call) (types.Type, bool) {
 	if len(c.Args) == 0 {
 		return types.Type{}, false
@@ -972,7 +985,7 @@ func minMax(c Call) (types.Type, bool) {
 		}
 		return a.value, true
 	}
-	if slices.ContainsFunc(c.Args, isImplicit) {
+	if slices.ContainsFunc(c.Args, func(t types.Type) bool { return isUnknown(t) && !t.Explicit() }) {
 		return types.Type{}, true
 	}
 	for i := range c.Args {
@@ -1013,13 +1026,51 @@ func (c Call) extremeOfPair(pick extreme) (types.Type, bool) {
 	order, ok := numberOrder(x, y)
 	switch {
 	case !ok:
-		return c.extremeOfInts(x, y, pick)
+		if t, ok := c.extremeOfInts(x, y, pick); ok {
+			return t, true
+		}
+		return c.extremeWithNull(x, y, pick)
 	case order < 0 && pick == extremeMax, order > 0 && pick == extremeMin:
 		return y, true
 	case order != 0, pick == extremeMax:
 		return x, true
 	}
 	return c.Arena.Union(y, x), true
+}
+
+func (c Call) extremeWithNull(x, y types.Type, pick extreme) (types.Type, bool) {
+	numberOrNull := func(t types.Type) bool { return isNumber(t) || isNull(t) }
+	if !c.from.anyOf(c.Arena.Union(x, y), isNull) || !c.from.allOf(x, numberOrNull) || !c.from.allOf(y, numberOrNull) {
+		return types.Type{}, false
+	}
+	beyond := func(t types.Type, op token.Kind, other types.Type, truthy bool) types.Type {
+		if fixedScalar(t) {
+			return t
+		}
+		limit, ok := c.from.comparable(op, other, truthy)
+		if !ok {
+			return t
+		}
+		return c.from.check.Intersect(c.Arena, t, limit)
+	}
+	if pick == extremeMax {
+		return c.Arena.Union(
+			beyond(y, token.GreaterThan, x, true), beyond(x, token.IsGreaterOrEqual, y, false),
+			beyond(x, token.IsGreaterOrEqual, y, true), beyond(y, token.GreaterThan, x, false),
+		), true
+	}
+	return c.Arena.Union(
+		beyond(x, token.LessThan, y, true), beyond(y, token.IsSmallerOrEqual, x, false),
+		beyond(y, token.LessThan, x, true), beyond(x, token.IsSmallerOrEqual, y, false),
+	), true
+}
+
+func fixedScalar(t types.Type) bool {
+	switch t.Kind() {
+	case types.KindNull, types.KindIntLit, types.KindFloatLit, types.KindStringLit, types.KindTrue, types.KindFalse:
+		return true
+	}
+	return false
 }
 
 func (c Call) extremeOfInts(x, y types.Type, pick extreme) (types.Type, bool) {
@@ -1079,12 +1130,28 @@ func numberOrder(x, y types.Type) (int, bool) {
 	if x.Kind() == types.KindIntLit && y.Kind() == types.KindIntLit {
 		return cmp.Compare(x.IntValue(), y.IntValue()), true
 	}
+	if isNull(x) || isNull(y) {
+		return truthOrder(x, y)
+	}
 	l, lok := literalFloat(x)
 	r, rok := literalFloat(y)
 	if !lok || !rok || math.IsNaN(l) || math.IsNaN(r) {
 		return 0, false
 	}
 	return cmp.Compare(l, r), true
+}
+
+func truthOrder(x, y types.Type) (int, bool) {
+	if !fixedScalar(x) || !fixedScalar(y) || x.Kind() == types.KindStringLit || y.Kind() == types.KindStringLit {
+		return 0, false
+	}
+	truth := func(t types.Type) int {
+		if types.Truthiness(t) == types.AlwaysTruthy {
+			return 1
+		}
+		return 0
+	}
+	return cmp.Compare(truth(x), truth(y)), true
 }
 
 func literalFloat(t types.Type) (float64, bool) {

@@ -68,9 +68,10 @@ type scope struct{ a *types.Arena }
 func (scope) Class(name string, _ uint32) string {
 	return lexer.TrimLeadingSeparator(name)
 }
-func (scope) Self() string                    { return selfClass }
-func (scope) Parent() string                  { return parentClass }
-func (scope) Alias(string) (types.Type, bool) { return types.Type{}, false }
+func (scope) Self() string                           { return selfClass }
+func (scope) Parent() string                         { return parentClass }
+func (scope) Alias(string) (types.Type, bool)        { return types.Type{}, false }
+func (scope) Imported(string, uint32) (string, bool) { return selfClass, false }
 
 func (s scope) Template(name string) (types.Type, bool) {
 	if !slices.Contains(strings.Fields(templateNames), name) {

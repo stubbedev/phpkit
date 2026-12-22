@@ -21,6 +21,9 @@ import (
 const (
 	resolveCases    = "resolve.txt"
 	classAtCases    = "class_at.txt"
+	importedCases   = "imported.txt"
+	notImported     = "-"
+	errImported     = "Imported(%s, %d) = %s, %t, want %s"
 	allocRuns       = 100
 	errClassAllocs  = "Class(%s, %d) allocates %v times, want at most %d"
 	namespaceCases  = "namespace_at.txt"
@@ -132,10 +135,14 @@ func TestInspectDoesNotAllocate(t *testing.T) {
 	}
 }
 
-func TestClassResolvesWhereItIsWritten(t *testing.T) {
+func resolvedClasses(t *testing.T) *names.Table {
+	t.Helper()
 	tree, err := parser.Parse(classSource, token.Latest)
-	tree = treetest.Keep(t, tree, err)
-	table := names.Resolve(tree, classSource)
+	return names.Resolve(treetest.Keep(t, tree, err), classSource)
+}
+
+func TestClassResolvesWhereItIsWritten(t *testing.T) {
+	table := resolvedClasses(t)
 	for _, c := range casefile.Fixed(t, classAtCases, 4) {
 		name, at, want, allocs := c[0], uint32(strings.Index(classSource, c[1])), c[2], casefile.Int(t, c[3])
 		if got := table.Class(name, at); got != want {
@@ -143,6 +150,16 @@ func TestClassResolvesWhereItIsWritten(t *testing.T) {
 		}
 		if got := testing.AllocsPerRun(allocRuns, func() { table.Class(name, at) }); got > float64(allocs) {
 			t.Errorf(errClassAllocs, name, at, got, allocs)
+		}
+	}
+}
+
+func TestImported(t *testing.T) {
+	table := resolvedClasses(t)
+	for _, c := range casefile.Fixed(t, importedCases, 3) {
+		name, at, want := c[0], uint32(strings.Index(classSource, c[1])), c[2]
+		if got, ok := table.Imported(name, at); ok != (want != notImported) || ok && got != want {
+			t.Errorf(errImported, name, at, got, ok, want)
 		}
 	}
 }

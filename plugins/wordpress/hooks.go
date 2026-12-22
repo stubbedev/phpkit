@@ -180,10 +180,11 @@ type globalScope struct{}
 func (globalScope) Class(name string, _ uint32) string {
 	return strings.TrimPrefix(name, token.TextNamespaceSeparator)
 }
-func (globalScope) Template(string) (types.Type, bool) { return types.Type{}, false }
-func (globalScope) Alias(string) (types.Type, bool)    { return types.Type{}, false }
-func (globalScope) Self() string                       { return token.TextNone }
-func (globalScope) Parent() string                     { return token.TextNone }
+func (globalScope) Imported(string, uint32) (string, bool) { return token.TextNone, false }
+func (globalScope) Template(string) (types.Type, bool)     { return types.Type{}, false }
+func (globalScope) Alias(string) (types.Type, bool)        { return types.Type{}, false }
+func (globalScope) Self() string                           { return token.TextNone }
+func (globalScope) Parent() string                         { return token.TextNone }
 
 type fileScope struct {
 	globalScope
@@ -191,3 +192,5 @@ type fileScope struct {
 }
 
 func (f fileScope) Class(name string, at uint32) string { return f.names.Class(name, at) }
+
+func (f fileScope) Imported(name string, at uint32) (string, bool) { return f.names.Imported(name, at) }

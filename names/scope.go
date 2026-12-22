@@ -146,4 +146,8 @@ func (t *Table) Class(name string, at uint32) string {
 	return res.String()
 }
 
+func (t *Table) Imported(name string, at uint32) (string, bool) {
+	return t.view().imported(t.scopes.at(at), Class, name, at)
+}
+
 func (t *Table) Namespace(at uint32) string { return t.scopes.at(at).namespace.in(t.text) }

@@ -142,7 +142,7 @@ var builtinReturns = map[string]builtinReturn{
 	functionArrayValues:         arrayValues,
 	functionArrayKeys:           arrayKeys,
 	functionArrayFlip:           arrayFlip,
-	functionArrayFilter:         arrayFilterTruthy,
+	functionArrayFilter:         arrayFilter,
 	functionArrayMap:            arrayMap,
 	functionCurrent:             edgeRead{at: anyEdge, missing: (*types.Arena).False}.returns,
 	functionPos:                 edgeRead{at: anyEdge, missing: (*types.Arena).False}.returns,
@@ -161,6 +161,10 @@ var builtinReturns = map[string]builtinReturn{
 	functionCallUserFunc:        callUserFunc,
 	functionCallUserFuncArray:   callUserFuncArray,
 	functionFilterVar:           filterVar,
+	functionApcuAdd:             apcuAdd,
+	functionApcuDelete:          apcuDelete,
+	functionApcuExists:          apcuList,
+	functionApcuStore:           apcuList,
 	functionSscanf:              scanned{variant: (*types.Arena).Int}.returns,
 	functionFscanf:              scanned{}.returns,
 	functionPathinfo:            pathinfo,
@@ -171,6 +175,10 @@ var builtinReturns = map[string]builtinReturn{
 	functionVersionCompare:      versionCompare,
 	functionStrWordCount:        strWordCount,
 	functionRandomInt:           randomInt,
+	functionSubstr:              substring(byteSubstring),
+	functionMbSubstr:            substring(runeSubstring),
+	functionMtRand:              mtRand,
+	functionRand:                swappingRand,
 	functionRange:               rangeReturn,
 	functionSqrt:                squareRoot,
 	functionFmod:                remainder,
@@ -190,6 +198,10 @@ var builtinReturns = map[string]builtinReturn{
 	functionObGetContents:       buffered,
 	functionObGetLength:         buffered,
 	functionDate:                formattedTimestamp,
+	functionIniGet:              iniGet,
+	functionMbInternalEncoding:  currentEncoding,
+	functionMbHTTPOutput:        currentEncoding,
+	functionMbRegexEncoding:     currentEncoding,
 }
 
 type builtinReturning struct{}
@@ -537,7 +549,15 @@ func (c Call) arg(i int) (types.Type, bool) {
 	if i >= len(c.Args) || isUnknown(c.Args[i]) {
 		return types.Type{}, false
 	}
-	return c.Args[i], true
+	at := slices.IndexFunc(c.args, func(arg argument) bool { return arg.unpack })
+	switch {
+	case at < 0 || i < at:
+		return c.Args[i], true
+	case i > at || !c.from.allOf(c.Args[i], isArray):
+		return types.Type{}, false
+	}
+	_, spread := c.from.keyValue(c.Args[i])
+	return spread, !isUnknown(spread)
 }
 
 func (c Call) intArg(i int) (int64, bool) {
@@ -960,7 +980,12 @@ func explode(c Call) (types.Type, bool) {
 			size = types.MaybeEmpty
 		}
 	}
-	pieces := ar.List(ar.String(0), size)
+	var kept types.StringFlags
+	if text, ok := c.arg(explodeStringArg); ok {
+		held, _ := types.StringFlagsOf(text)
+		kept = held & (types.Lowercase | types.Uppercase)
+	}
+	pieces := ar.List(ar.String(kept), size)
 	if failure {
 		return c.withFalse(pieces), true
 	}
@@ -1020,6 +1045,10 @@ const (
 	functionCallUserFunc      = "call_user_func"
 	functionCallUserFuncArray = "call_user_func_array"
 	functionSscanf            = "sscanf"
+	functionApcuAdd           = "apcu_add"
+	functionApcuDelete        = "apcu_delete"
+	functionApcuExists        = "apcu_exists"
+	functionApcuStore         = "apcu_store"
 	functionFscanf            = "fscanf"
 	scanfPattern              = `%(\d*)(\[[^\]]+\]|[cdeEfosux]{1})`
 	scanfIntegers             = "doux"
@@ -1033,6 +1062,8 @@ const (
 	functionVersionCompare    = "version_compare"
 	functionStrWordCount      = "str_word_count"
 	functionRandomInt         = "random_int"
+	functionMtRand            = "mt_rand"
+	functionRand              = "rand"
 	pathinfoAll               = 15
 	urlComponentAll           = -1
 	urlComponentPort          = 2
@@ -1102,6 +1133,30 @@ func getClass(c Call) (types.Type, bool) {
 }
 
 var scanfConversions = regexp.MustCompile(scanfPattern)
+
+func apcuAdd(c Call) (types.Type, bool) {
+	return c.perCacheKey(c.Arena.Array(c.Arena.String(0), c.Arena.Int(), types.MaybeEmpty))
+}
+
+func apcuDelete(c Call) (types.Type, bool) {
+	return c.perCacheKey(c.Arena.List(c.Arena.String(0), types.MaybeEmpty))
+}
+
+func apcuList(c Call) (types.Type, bool) {
+	return c.perCacheKey(c.Arena.MixedArray(types.MaybeEmpty))
+}
+
+func (c Call) perCacheKey(forKeys types.Type) (types.Type, bool) {
+	keys, ok := c.arg(0)
+	switch {
+	case !ok:
+	case c.from.allOf(keys, isArray):
+		return forKeys, true
+	case !c.from.anyOf(keys, mayBeArray):
+		return c.Arena.Bool(), true
+	}
+	return types.Type{}, false
+}
 
 type scanned struct {
 	variant func(*types.Arena) types.Type
@@ -1282,12 +1337,39 @@ func strWordCount(c Call) (types.Type, bool) {
 }
 
 func randomInt(c Call) (types.Type, bool) {
-	low, okLow := c.intArg(0)
-	high, okHigh := c.intArg(1)
-	if !okLow || !okHigh || low > high {
+	low, okLow := c.arg(0)
+	high, okHigh := c.arg(1)
+	if !okLow || !okHigh {
 		return types.Type{}, false
 	}
-	return c.Arena.IntRange(types.Range{Min: low, Max: high, HasMin: true, HasMax: true}), true
+	return c.randomWithin(low, high)
+}
+
+func mtRand(c Call) (types.Type, bool) {
+	if len(c.Args) == 0 {
+		return c.Arena.IntRange(types.Range{HasMin: true}), true
+	}
+	return randomInt(c)
+}
+
+func swappingRand(c Call) (types.Type, bool) {
+	low, okLow := c.arg(0)
+	high, okHigh := c.arg(1)
+	if !okLow || !okHigh {
+		return mtRand(c)
+	}
+	either := c.Arena.Union(low, high)
+	return c.randomWithin(either, either)
+}
+
+func (c Call) randomWithin(low, high types.Type) (types.Type, bool) {
+	lowest, _ := intBounds(low)
+	highest, _ := intBounds(high)
+	within := types.Range{Min: lowest.Min, HasMin: lowest.HasMin, Max: highest.Max, HasMax: highest.HasMax}
+	if within.HasMin && within.HasMax && within.Min > within.Max {
+		return types.Type{}, false
+	}
+	return c.Arena.IntRange(within), true
 }
 
 func buffered(c Call) (types.Type, bool) {

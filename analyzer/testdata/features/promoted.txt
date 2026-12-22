@@ -5,7 +5,6 @@
 19:18 [8.1, 8.6] $this->plain => mixed
 19:18 [8.1, 8.6] non-existent-property property Features\Promotion\Promoted::$plain does not exist
 25:18 [8.1, 8.6] $this->tags => array
-34:5 [8.1, 8.6] missing-iterable-value-type Features\Promotion\PromotedDocs::__construct has parameter $flags with no value type in iterable type array
 38:9 [8.1, 8.6] invalid-param-default the default of $bad of Features\Promotion\PromotedDocs::__construct is 5, which string does not accept
 45:14 [8.1, 8.6] $p->id => int
 46:14 [8.1, 8.6] $p->at => DateTimeInterface

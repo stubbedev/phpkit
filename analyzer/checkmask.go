@@ -11,18 +11,18 @@ const msgIntMaskComparison = "the bits %d are compared by value, which only matc
 
 var equalityOperators = [token.NumKinds]bool{token.IsIdentical: true, token.IsNotIdentical: true, token.IsEqual: true, token.IsNotEqual: true}
 
-func (a *Analyzer) comparedMask(op token.Kind, left, right ast.Expr, l, r types.Type, at ast.Span) {
+func (a *Analyzer) comparedMask(op token.Kind, left, right ast.Expr, l, r types.Type, at ast.Span, s *scope) {
 	if equalityOperators[op] || comparisonOperators[op] {
-		a.maskAmbiguity(left, l, r, equalityOperators[op], at)
-		a.maskAmbiguity(right, r, l, equalityOperators[op], at)
+		a.maskAmbiguity(left, l, r, equalityOperators[op], at, s)
+		a.maskAmbiguity(right, r, l, equalityOperators[op], at, s)
 	}
 }
 
-func (a *Analyzer) maskAmbiguity(mask ast.Expr, held, other types.Type, allBits bool, at ast.Span) {
+func (a *Analyzer) maskAmbiguity(mask ast.Expr, held, other types.Type, allBits bool, at ast.Span, s *scope) {
 	if a.quiet > 0 || !a.enabled.has(IntMaskComparison) {
 		return
 	}
-	bits, ok := a.maskBits(mask, held)
+	bits, ok := a.maskBits(mask, held, s)
 	if ok && a.anyOf(other, func(atom types.Type) bool {
 		return atom.Kind() == types.KindInt ||
 			atom.Kind() == types.KindIntLit && atom.IntValue() != 0 && (!allBits || atom.IntValue() != bits)
@@ -31,12 +31,15 @@ func (a *Analyzer) maskAmbiguity(mask ast.Expr, held, other types.Type, allBits 
 	}
 }
 
-func (a *Analyzer) maskBits(e ast.Expr, held types.Type) (int64, bool) {
+func (a *Analyzer) maskBits(e ast.Expr, held types.Type, s *scope) (int64, bool) {
 	v, ok := ast.As[ast.Variable](e)
 	if !ok || a.fn.member == (codex.Member{}) {
 		return 0, false
 	}
 	name := ast.VariableName(a.src.Text, v)
+	if !s.holdsBinding(name, boundByParameter) {
+		return 0, false
+	}
 	for p := range a.fn.member.Params() {
 		if p.Name() != name || !mentionsAtom(p.DocType(), isIntMask) {
 			continue

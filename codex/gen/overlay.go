@@ -189,10 +189,14 @@ func (o *overlays) class(key string, stub *class) {
 		if m.kind != symbols.Property || len(m.tags) == 0 {
 			continue
 		}
-		if o.base.has(cl, symbols.Property, m.name) {
+		if o.base.has(cl, symbols.Property, m.name) && !d.class.has(m.kind, m.name) {
 			d.class.members = append(d.class.members, member{kind: symbols.Property, name: m.name, text: token.TextPublic + space + token.TextVariablePrefix + m.name + statementEnd, tags: m.tags})
 		}
 	}
+}
+
+func (c *class) has(kind symbols.MemberKind, name string) bool {
+	return slices.ContainsFunc(c.members, func(m member) bool { return m.kind == kind && m.name == name })
 }
 
 func (b base) has(cl codex.ClassLike, kind symbols.MemberKind, name string) bool {
@@ -307,7 +311,7 @@ func (o *overlays) addMembers(d *decl) {
 	added := *d.class
 	if documented, ok := o.classes[d.key]; ok {
 		added.members = slices.DeleteFunc(slices.Clone(added.members), func(m member) bool {
-			return slices.ContainsFunc(documented.class.members, func(have member) bool { return have.kind == m.kind && have.name == m.name })
+			return documented.class.has(m.kind, m.name)
 		})
 	}
 	group := path.Join(codex.AddedStubs, o.groups.class(d.key))
@@ -501,7 +505,7 @@ func (o *overlays) callable(m codex.Member, key string, stub *callable, owner st
 		}
 	}
 	text, fromFM := o.rank(owner, tagText(doc, roleReturn, 0), entry.returns, false)
-	if fromFM && benevolent(entry.returns) {
+	if fromFM && benevolent(entry.returns) && !benevolent(tagText(c.tags, roleReturn, 0)) {
 		c.tags = slices.DeleteFunc(c.tags, func(t tag) bool { return t.role == roleReturn })
 	}
 	if text != token.TextNone && !c.has(roleReturn, 0) {

@@ -114,11 +114,12 @@ func (r *reducer) valid(t *phpdoc.Tag) bool {
 
 type anyScope struct{}
 
-func (anyScope) Class(name string, _ uint32) string { return name }
-func (anyScope) Template(string) (types.Type, bool) { return types.Type{}, false }
-func (anyScope) Alias(string) (types.Type, bool)    { return types.Type{}, false }
-func (anyScope) Self() string                       { return token.TextNone }
-func (anyScope) Parent() string                     { return token.TextNone }
+func (anyScope) Class(name string, _ uint32) string     { return name }
+func (anyScope) Imported(string, uint32) (string, bool) { return token.TextNone, false }
+func (anyScope) Template(string) (types.Type, bool)     { return types.Type{}, false }
+func (anyScope) Alias(string) (types.Type, bool)        { return types.Type{}, false }
+func (anyScope) Self() string                           { return token.TextNone }
+func (anyScope) Parent() string                         { return token.TextNone }
 
 func (r *reducer) global(src string, t *phpdoc.Tag) {
 	if strings.TrimPrefix(t.Name.Text(src), tagStart) != globalTag {

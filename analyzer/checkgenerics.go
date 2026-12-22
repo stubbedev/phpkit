@@ -251,9 +251,18 @@ func (a *Analyzer) templateArguments(outOfBound Code, t types.Type, at ast.Span)
 	if t.IsNil() || !a.enabled.has(outOfBound) && !a.enabled.has(TemplateArgumentBelowLowerBound) {
 		return
 	}
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	t.Walk(func(atom types.Type) bool {
-		if atom.Kind() != types.KindNamed || atom.Len() == 0 {
+		if atom.IsUnion() {
+			a.typeBuf = a.appendCovered(a.typeBuf, atom)
 			return true
+		}
+		if atom.Kind() != types.KindNamed || atom.Len() == 0 || a.readsAsIterable(atom) {
+			return true
+		}
+		if slices.Contains(a.typeBuf[mark:], atom) {
+			return false
 		}
 		g, ok := a.classNamed(atom.Class())
 		if !ok {
@@ -279,16 +288,48 @@ func (a *Analyzer) templateArguments(outOfBound Code, t types.Type, at ast.Span)
 	})
 }
 
+func (a *Analyzer) appendCovered(dst []types.Type, union types.Type) []types.Type {
+	for i := range union.NumAtoms() {
+		atom := union.Atom(i)
+		for j := range union.NumAtoms() {
+			if other := union.Atom(j); i != j && atom.Kind() == types.KindNamed && other.Kind() == types.KindNamed && a.check.Contains(other, atom) && (j < i || !a.check.Contains(atom, other)) {
+				dst = append(dst, atom)
+				break
+			}
+		}
+	}
+	return dst
+}
+
 func checkedBound(bound types.Type) bool {
 	return !isUnknown(bound) && !types.HasTemplate(bound)
 }
 
+func (a *Analyzer) memberTemplateBounds(m codex.Member, in codex.Class, at ast.Span) {
+	var look codex.Lookup
+	declares := false
+	if in != (codex.Class{}) && m.Kind() == symbols.Method && m.Origin() == codex.Declared {
+		look, declares = in.Method(m.Name())
+		declares = declares && look.Member() == m
+	}
+	bounded := func(doc types.Type) {
+		if declares {
+			doc = look.InClass(a.arena, doc)
+		} else {
+			doc = a.arena.Import(doc)
+		}
+		a.templateArguments(TemplateArgumentOutOfBound, doc, at)
+	}
+	for p := range m.Params() {
+		bounded(p.DocType())
+	}
+	bounded(m.DocType())
+}
+
 func (a *Analyzer) memberTemplateArguments(m codex.Member, at ast.Span) {
 	for p := range m.Params() {
-		a.templateArguments(TemplateArgumentOutOfBound, p.DocType(), at)
 		a.typeArguments(p.DocType(), at)
 	}
-	a.templateArguments(TemplateArgumentOutOfBound, m.DocType(), at)
 	a.typeArguments(m.DocType(), at)
 	a.templateTypeArguments(m.Templates(), at)
 	for assertion := range m.Assertions() {
@@ -353,7 +394,7 @@ func (a *Analyzer) excessTypeArguments(excess Code, t types.Type, at ast.Span) {
 	})
 }
 
-func (a *Analyzer) classTemplateArguments(decl codex.ClassLike) {
+func (a *Analyzer) classTemplateArguments(decl codex.ClassLike, contexts []codex.Class) {
 	head := headOf(decl)
 	for h := range decl.Inherits() {
 		if h.NumArgs() > 0 {
@@ -380,6 +421,9 @@ func (a *Analyzer) classTemplateArguments(decl codex.ClassLike) {
 			at = head
 		}
 		a.memberTemplateArguments(m, at)
+		for _, in := range contexts {
+			a.memberTemplateBounds(m, in, at)
+		}
 	}
 }
 

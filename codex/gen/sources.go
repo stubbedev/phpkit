@@ -162,6 +162,26 @@ func readStormMethods(files genfile.Files, m stormMap, classes map[string]codex.
 	return out, nil
 }
 
+func readStormProperties(files genfile.Files, m stormMap, classes map[string]codex.ClassLike) ([]*decl, error) {
+	var out []*decl
+	err := eachStormDecl(files, m.classes, classes, target, func(d *decl) {
+		if d.class == nil {
+			return
+		}
+		generic := slices.DeleteFunc(slices.Clone(d.class.members), func(m member) bool { return !m.typedGenerically() })
+		if len(generic) > 0 {
+			out = append(out, &decl{namespace: d.namespace, uses: d.uses, key: d.key, class: &class{members: generic}})
+		}
+	})
+	return out, err
+}
+
+func (m member) typedGenerically() bool {
+	return m.kind == symbols.Property && !m.private && slices.ContainsFunc(m.tags, func(t tag) bool {
+		return t.kind == phpdoc.TagVar && strings.ContainsRune(t.text, token.CharLessThan)
+	})
+}
+
 func readStormMembers(files genfile.Files, m stormMap, stubs []*decl) ([target + 1][]*decl, [target + 1]base, error) {
 	var out [target + 1][]*decl
 	var at [target + 1]base

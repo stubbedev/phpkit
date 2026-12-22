@@ -157,8 +157,15 @@ func (a *Analyzer) variableDim(array string, key ast.Variable) string {
 
 func (a *Analyzer) iterationWritten(st ast.Stmt, back *scope) iteration {
 	f, ok := ast.As[ast.Foreach](st)
-	if !ok {
+	if !ok || f.ByRef() {
 		return iteration{}
+	}
+	bound, held := a.unchangedElement(f, back)
+	if f.Key().IsNil() {
+		if !held || back.exited {
+			return iteration{}
+		}
+		return iteration{value: bound}
 	}
 	_, dim, ok := a.iterationDim(f)
 	if !ok {
@@ -169,6 +176,9 @@ func (a *Analyzer) iterationWritten(st ast.Stmt, back *scope) iteration {
 	if !ok || back.exited || written.maybe || written.typ.IsNil() {
 		return iteration{}
 	}
+	if held {
+		written.valued = written.with(bound, a.narrower)
+	}
 	key, ok := back.get(ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](f.Key())))
 	if !ok || key.maybe || key.typ.IsNil() {
 		return iteration{}
@@ -176,16 +186,38 @@ func (a *Analyzer) iterationWritten(st ast.Stmt, back *scope) iteration {
 	return iteration{key: key.valued, value: written.valued}
 }
 
+func (a *Analyzer) unchangedElement(f ast.Foreach, back *scope) (valued, bool) {
+	v, ok := ast.As[ast.Variable](f.Value())
+	if !ok {
+		return valued{}, false
+	}
+	name := ast.VariableName(a.src.Text, v)
+	held, ok := back.get(name)
+	return held.valued, ok && !held.maybe && !held.typ.IsNil() && held.bound == boundByForeach
+}
+
+func (a *Analyzer) narrower(broad, narrow types.Type) types.Type {
+	if broad.IsNil() || narrow.IsNil() || !a.check.Contains(broad, narrow) {
+		return broad
+	}
+	return narrow
+}
+
 func (a *Analyzer) rewrite(f ast.Foreach, written iteration, s *scope) {
-	name, _, ok := a.iterationDim(f)
+	subject, ok := ast.As[ast.Variable](f.Subject())
 	if !ok || written.value.typ.IsNil() {
 		return
 	}
+	name := ast.VariableName(a.src.Text, subject)
 	array, ok := s.get(name)
 	if !ok || array.maybe || !a.allOf(array.typ, func(t types.Type) bool { return t.Kind() == types.KindArray || t.Kind() == types.KindList }) {
 		return
 	}
 	key, value := a.keyValue(array.typ)
+	if written.key.typ.IsNil() {
+		nativeKey, _ := a.keyValue(array.native)
+		written.key = normalized(key, nativeKey)
+	}
 	if types.Equal(key, written.key.typ) && types.Equal(value, written.value.typ) {
 		return
 	}
@@ -443,10 +475,7 @@ func (a *Analyzer) widenedPass(before, after types.Type) types.Type {
 }
 
 func (a *Analyzer) widened(before, after types.Type) types.Type {
-	if a.bothShaped(before, after) {
-		return a.widenedShapes(before, after, 0)
-	}
-	return a.widenedAtoms(before, after)
+	return a.widenedAt(before, after, 0)
 }
 
 func (a *Analyzer) widenedAtoms(before, after types.Type) types.Type {
@@ -508,7 +537,7 @@ func (a *Analyzer) jump(st ast.Stmt, levels ast.Expr, s *scope) {
 	if st.Kind() == ast.KindContinue && !a.exits[target].loop {
 		a.breach(ContinueTargetingSwitch, st.Span(), msgContinueSwitch, jumpWord(st))
 	}
-	a.exitPoint(st, target)
+	a.exitPoint(st, target, s)
 	if st.Kind() == ast.KindContinue {
 		a.escapes(target+1, false)
 	} else {

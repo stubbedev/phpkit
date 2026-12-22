@@ -22,8 +22,8 @@ func (a *Analyzer) constantDefined(name string, value types.Type, s *scope) {
 	if !found || value.IsNil() || types.Equal(a.constantType(k), value) {
 		return
 	}
-	s.put(variable{name: constantKey + name, valued: certain(value), path: true})
-	a.defines = true
+	s.put(variable{name: string(appendConstantKey(nil, name, true)), valued: certain(value), path: true})
+	a.holdsConstants = true
 }
 
 func (a *Analyzer) defineCalled(fn codex.Member, args []argument, s *scope) {
@@ -35,17 +35,41 @@ func (a *Analyzer) defineCalled(fn codex.Member, args []argument, s *scope) {
 	}
 }
 
-func (a *Analyzer) heldConstant(name string, s *scope) (types.Type, bool) {
-	if !a.defines {
-		return types.Type{}, false
+func appendConstantKey(dst []byte, name string, qualified bool) []byte {
+	dst = append(dst, constantKey...)
+	if qualified {
+		dst = append(dst, guardMark)
 	}
-	for _, v := range s.vars {
-		if held, ok := strings.CutPrefix(v.name, constantKey); ok && held == name {
-			return v.typ, true
-		}
+	return append(dst, name...)
+}
+
+func (a *Analyzer) fullyQualified(c ast.ConstFetch) bool {
+	return c.Name().Span().Text(a.src.Text)[0] == token.CharBackslash
+}
+
+func (a *Analyzer) heldConstant(name string, declared types.Type, qualified bool, s *scope) types.Type {
+	if !a.holdsConstants {
+		return declared
+	}
+	var buf [foldBuffer]byte
+	if t, ok := a.constantAt(appendConstantKey(buf[:0], name, true), s); ok && !types.Equal(t, declared) {
+		return t
+	}
+	if qualified {
+		return declared
+	}
+	if t, ok := a.constantAt(appendConstantKey(buf[:0], name, false), s); ok {
+		return t
+	}
+	return declared
+}
+
+func (a *Analyzer) constantAt(key []byte, s *scope) (types.Type, bool) {
+	if i := s.findKey(key); i >= 0 {
+		return s.vars[i].typ, true
 	}
 	for _, k := range a.constants {
-		if k.variable == name {
+		if k.variable == string(key) {
 			return k.typ, true
 		}
 	}
@@ -54,22 +78,44 @@ func (a *Analyzer) heldConstant(name string, s *scope) (types.Type, bool) {
 
 func (a *Analyzer) inheritConstants(s *scope) (outer int) {
 	outer = len(a.constants)
-	if !a.defines {
+	if !a.holdsConstants {
 		return outer
 	}
 	for _, v := range s.vars {
-		if name, ok := strings.CutPrefix(v.name, constantKey); ok {
-			a.constants = append(a.constants, written{variable: name, valued: v.valued})
+		if isConstantKey(v.name) {
+			a.constants = append(a.constants, written{variable: v.name, valued: v.valued})
 		}
 	}
 	return outer
 }
 
-func (a *Analyzer) definedConstant(e ast.Expr) bool {
-	c, ok := ast.As[ast.ConstFetch](e)
-	if !ok || !a.defines {
-		return false
+func (a *Analyzer) constantPath(c ast.ConstFetch) (string, bool) {
+	if _, keyword := codex.KeywordConstant(a.arena, c.Name().Span().Text(a.src.Text)); keyword {
+		return token.TextNone, false
 	}
-	_, _, found := a.constantNamed(c.Name())
-	return found
+	k, _, found := a.constantNamed(c.Name())
+	if !found {
+		return token.TextNone, false
+	}
+	if !a.holdsConstants {
+		if t := a.constantType(k); isUnknown(t) || fixedScalar(t) {
+			return token.TextNone, false
+		}
+		a.holdsConstants = true
+	}
+	var buf [foldBuffer]byte
+	return string(appendConstantKey(buf[:0], k.Name(), a.fullyQualified(c))), true
+}
+
+func (a *Analyzer) runsOnlySince(v token.Version, s *scope) bool {
+	version := a.cb.Version().ID()
+	declared, _ := codex.PredefinedConstant(a.arena, codex.ConstantPHPVersionID)
+	switch bounds, limited := intBounds(a.heldConstant(codex.ConstantPHPVersionID, declared, false, s)); {
+	case !limited:
+	case bounds.HasMin && bounds.Min > codex.MinAnalyzableVersionID:
+		version = bounds.Min
+	case bounds.HasMax:
+		version = min(version, bounds.Max)
+	}
+	return version >= v.ID()
 }

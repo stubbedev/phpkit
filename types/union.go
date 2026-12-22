@@ -247,8 +247,57 @@ func holdsEmptyShape(t Type) bool {
 	return false
 }
 
+func (t Type) templateArray() Type {
+	switch t.Kind() {
+	case KindTemplate:
+		if bound := t.Bound(); arrayKinds.has(bound.Kind()) {
+			return bound
+		}
+	case KindIntersection:
+		var array Type
+		templated := false
+		for i := range t.Len() {
+			part := t.At(i)
+			templated = templated || part.Kind() == KindTemplate
+			if arrayKinds.has(part.Kind()) {
+				array = part
+			}
+		}
+		if templated {
+			return array
+		}
+	}
+	return Type{}
+}
+
+func (a *Arena) generalised(mark int, x Type) Type {
+	array := x.templateArray()
+	if array.IsNil() && !arrayKinds.has(x.Kind()) {
+		return x
+	}
+	for i := mark; i < len(a.scratch); i++ {
+		other := a.Type(a.scratch[i])
+		if other.id == x.id {
+			return x
+		}
+		held := other.templateArray()
+		if held.IsNil() && (array.IsNil() || !arrayKinds.has(other.Kind())) {
+			continue
+		}
+		if !array.IsNil() {
+			x = array
+		}
+		if !held.IsNil() {
+			a.scratch[i] = held.id
+		}
+		return x
+	}
+	return x
+}
+
 func (a *Arena) insert(j joining, x Type) {
 	mark := j.mark
+	x = a.generalised(mark, x)
 	nodes := a.nodes
 	xk := nodes[x.id].kind
 	generic := HasTemplate(x)

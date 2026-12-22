@@ -18,6 +18,8 @@ const (
 	guardConstantTopic = "constant"
 	guardClassTopic    = "class"
 	guardMark          = token.CharBackslash
+	functionGuards     = string(rune(guardMark)) + guardFunctionTopic + string(rune(guardMark))
+	classGuards        = string(rune(guardMark)) + guardClassTopic + string(rune(guardMark))
 )
 
 var guardTopics = [...]string{names.Function: guardFunctionTopic, names.Constant: guardConstantTopic, names.Class: guardClassTopic}
@@ -44,6 +46,29 @@ func guardKey(sym names.Symbol, name string) string {
 func guarded(s *scope, sym names.Symbol, name string) bool {
 	var buf [foldBuffer]byte
 	return s.has(appendBuiltinKey(buf[:0], sym, name))
+}
+
+func (s *scope) appendGuards(dst []variable) []variable {
+	for _, v := range s.vars {
+		if v.path && (strings.HasPrefix(v.name, classGuards) || strings.HasPrefix(v.name, functionGuards) || isConstantKey(v.name)) {
+			dst = append(dst, v)
+		}
+	}
+	return dst
+}
+
+func (a *Analyzer) checksExistence(body ast.Block) bool {
+	found := false
+	ast.Walk(body, func(n ast.Node) bool {
+		if call, ok := ast.As[ast.Call](n); ok {
+			if name, _, named := a.calledFunction(call.Expr()); named {
+				_, checks := symbols.ExistenceCheck(name)
+				found = found || checks
+			}
+		}
+		return !found
+	})
+	return found
 }
 
 func (a *Analyzer) calledFunction(e ast.Expr) (string, ast.ArgList, bool) {

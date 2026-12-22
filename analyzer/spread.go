@@ -9,6 +9,7 @@ import (
 type autoKeys struct {
 	least, most   int64
 	resumes, used bool
+	renumbers     bool
 }
 
 func (k *autoKeys) taken(key int64) {
@@ -35,7 +36,7 @@ func (a *Analyzer) spreadShape(value types.Type, mark int, keys *autoKeys) bool 
 	}
 	slots := make([]spreadSlot, 0, value.Atom(0).Len())
 	for atom := range value.Atoms() {
-		slots = a.spreadSlots(atom, slots)
+		slots = a.spreadSlots(atom, slots, keys.renumbers)
 	}
 	for _, slot := range slots {
 		optional := slot.optional || slot.present < value.NumAtoms()
@@ -48,17 +49,17 @@ func (a *Analyzer) spreadShape(value types.Type, mark int, keys *autoKeys) bool 
 	return true
 }
 
-func (a *Analyzer) spreadSlots(shape types.Type, slots []spreadSlot) []spreadSlot {
+func (a *Analyzer) spreadSlots(shape types.Type, slots []spreadSlot, renumbers bool) []spreadSlot {
 	var anyValue types.Type
 	required := shape.Len()
 	if !shape.KeyOrderKnown() {
-		anyValue, required = a.renumberedValues(shape)
+		anyValue, required = a.renumberedValues(shape, renumbers)
 	}
 	position := 0
 	for item := range shape.Elems() {
 		slot := spreadSlot{key: item.Key(), value: item.Value(), present: 1, optional: item.Optional()}
 		var at int
-		if a.renumbers() || slot.key.Kind() == types.KindIntLit {
+		if renumbers || slot.key.Kind() == types.KindIntLit {
 			slot.key = types.Type{}
 			if !anyValue.IsNil() {
 				slot.value, slot.optional = anyValue, position >= required
@@ -92,11 +93,11 @@ func slotAt(slots []spreadSlot, position int) int {
 	return -1
 }
 
-func (a *Analyzer) renumberedValues(shape types.Type) (values types.Type, required int) {
+func (a *Analyzer) renumberedValues(shape types.Type, renumbers bool) (values types.Type, required int) {
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	for item := range shape.Elems() {
-		if !a.renumbers() && item.Key().Kind() != types.KindIntLit {
+		if !renumbers && item.Key().Kind() != types.KindIntLit {
 			continue
 		}
 		a.typeBuf = append(a.typeBuf, item.Value())

@@ -47,7 +47,7 @@ demo.php:101 $other = $unknown_global => mixed
 demo.php:152 $unrelated = $id => int
 demo.php:159 $count = apply_filters('demo_filtered', $id, 3) => int
 demo.php:20:14 possibly-null-property-access property $post_title accessed on WP_Post|null, which might be null
-demo.php:69:28 invalid-argument argument $data of esc_sql expects array<string, string>|string, array{a: string, b: 1} given
+demo.php:69:28 invalid-argument argument $data of esc_sql expects array<'a'|'b', string>|string, array{a: string, b: 1} given
 demo.php:88:12 possibly-null-property-access property $post_title accessed on WP_Post|null, which might be null
 demo.php:113:29 wordpress-hook-arguments callback expects 2 parameters, $accepted_args is set to 1
 demo.php:115:29 wordpress-hook-arguments callback expects 2 parameters, $accepted_args is set to 3

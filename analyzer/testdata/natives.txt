@@ -19,6 +19,7 @@ decisions.php:13:6 $x => NativeDecisions\B, natively mixed~NativeDecisions\A
 decisions.php:13:6 $x instanceof B => true, natively bool
 decisions.php:18:22 $z => NativeDecisions\A, natively mixed
 decisions.php:18:22 $z instanceof A => true, natively bool
+decisions.php:21:9 rand(0, 1) => int<0, 1>, natively int
 decisions.php:21:27 $z => NativeDecisions\A, natively mixed
 decisions.php:21:27 $z instanceof A => true, natively bool
 decisions.php:23:20 $this->m => list<array{NativeDecisions\A, int}>, natively array
@@ -151,6 +152,8 @@ flow.php:59:63 $v => string, natively mixed
 flow.php:59:39 $x === null ? $v : $x . $v => string, natively mixed
 flow.php:59:34 $x = $x === null ? $v : $x . $v => string, natively mixed
 flow.php:59:78 $x => string|null, natively mixed
+flow.php:60:6 rand(0,1) => int<0, 1>, natively int
+flow.php:61:6 rand(0,1) => int<0, 1>, natively int
 flow.php:61:24 $ds => string, natively mixed~array<mixed, mixed>
 flow.php:61:19 $z = $ds => string, natively mixed~array<mixed, mixed>
 flow.php:61:40 $z => int<1, max>|string, natively mixed~array<mixed, mixed>
@@ -176,6 +179,8 @@ flow.php:69:41 $ds => string, natively mixed~array<mixed, mixed>
 flow.php:69:35 $an = $ds => string, natively mixed~array<mixed, mixed>
 flow.php:69:55 $an => non-empty-string, natively mixed
 flow.php:70:49 $an => int<1, max>, natively mixed
+flow.php:71:33 rand(0, 5) => int<0, 5>, natively int
+flow.php:71:27 $an = rand(0, 5) => int<0, 5>, natively int
 flow.php:71:54 $an => int<1, max>, natively mixed
 flow.php:73:2 $l => list<string>, natively array
 flow.php:73:23 $l => non-empty-list<string>, natively non-empty-array

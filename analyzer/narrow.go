@@ -55,6 +55,10 @@ func (a *Analyzer) narrow(cond ast.Expr, s *scope, truthy bool) {
 		case token.At:
 			a.narrow(u.Operand(), s, truthy)
 		}
+	case ast.KindCast:
+		if c := ast.Narrow[ast.Cast](cond); c.Token() == token.BoolCast {
+			a.narrow(c.Operand(), s, truthy)
+		}
 	case ast.KindBinary:
 		a.narrowBinary(ast.Narrow[ast.Binary](cond), s, truthy)
 	case ast.KindInstanceOf:
@@ -83,16 +87,37 @@ func (a *Analyzer) narrow(cond ast.Expr, s *scope, truthy bool) {
 	case ast.KindAssign:
 		as := ast.Narrow[ast.Assign](cond)
 		if a.mirrors(as) {
-			a.narrow(as.Value(), s, truthy)
+			a.narrowAssigned(as.Value(), s, truthy)
 		}
 		a.narrow(as.Target(), s, truthy)
-	case ast.KindVariable, ast.KindPropertyFetch, ast.KindStaticPropertyFetch:
+	case ast.KindVariable, ast.KindPropertyFetch, ast.KindStaticPropertyFetch, ast.KindConstFetch:
 		a.narrowTruthiness(cond, s, truthy)
 	case ast.KindArrayDimFetch:
 		if !a.offsetAbsent(ast.Narrow[ast.ArrayDimFetch](cond), s) {
 			a.narrowTruthiness(cond, s, truthy)
 		}
 	}
+}
+
+func (a *Analyzer) narrowAssigned(value ast.Expr, s *scope, truthy bool) {
+	switch value.Kind() {
+	case ast.KindStaticPropertyFetch:
+	case ast.KindMethodCall:
+		a.narrowCall(value, s, truthy)
+		if truthy {
+			a.nullsafeReached(value, s, a.truthiness(truthy))
+		}
+	default:
+		a.narrow(value, s, truthy)
+	}
+}
+
+func (a *Analyzer) truthiness(truthy bool) refinement {
+	kind := types.MixedFalsy
+	if truthy {
+		kind = types.MixedTruthy
+	}
+	return refinement{to: a.arena.Mixed(kind), exact: true}
 }
 
 func (a *Analyzer) offsetAbsent(d ast.ArrayDimFetch, s *scope) bool {
@@ -109,11 +134,7 @@ func (a *Analyzer) offsetAbsent(d ast.ArrayDimFetch, s *scope) bool {
 }
 
 func (a *Analyzer) narrowTruthiness(cond ast.Expr, s *scope, truthy bool) {
-	kind := types.MixedFalsy
-	if truthy {
-		kind = types.MixedTruthy
-	}
-	r := refinement{to: a.arena.Mixed(kind), exact: true}
+	r := a.truthiness(truthy)
 	if truthy {
 		a.nullsafeReached(cond, s, r)
 	}
@@ -128,6 +149,8 @@ func (a *Analyzer) narrowTruthiness(cond ast.Expr, s *scope, truthy bool) {
 type refinement struct {
 	to       types.Type
 	removed  types.Type
+	equal    types.Type
+	unequal  types.Type
 	exact    bool
 	implicit bool
 }
@@ -142,6 +165,10 @@ func (a *Analyzer) refinedType(t types.Type, r refinement) types.Type {
 		return a.implicitElements(a.refinedType(t, r))
 	}
 	switch {
+	case !r.equal.IsNil():
+		return a.looselyEqualTo(t, r.equal)
+	case !r.unequal.IsNil():
+		return a.looselyUnequalTo(t, r.unequal)
 	case !r.removed.IsNil():
 		if t.IsNil() {
 			return t
@@ -353,7 +380,7 @@ func constantArguments(list ast.ArgList) bool {
 		return false
 	}
 	for _, arg := range list.Args().All() {
-		if arg.Unpack() || !constant(arg.Value()) {
+		if arg.Unpack() || !constant(arg.Value()) && !pure(arg.Value()) {
 			return false
 		}
 	}
@@ -409,7 +436,10 @@ func (a *Analyzer) lateClassName(e ast.Expr) bool {
 }
 
 func (a *Analyzer) pathOf(e ast.Expr) (string, bool) {
-	if !pathable(e) && !a.lateClassName(e) && !a.definedConstant(e) {
+	if e.Kind() == ast.KindConstFetch {
+		return a.constantPath(ast.Narrow[ast.ConstFetch](e))
+	}
+	if !pathable(e) && !a.lateClassName(e) {
 		return token.TextNone, false
 	}
 	return a.pathKey(e), true
@@ -448,8 +478,8 @@ func (a *Analyzer) appendPath(b []byte, e ast.Expr) []byte {
 		d := ast.Narrow[ast.ArrayDimFetch](e)
 		return append(a.appendOperand(append(a.appendPath(b, d.Array()), dimOpen...), d.Dim()), token.CharRightBracket)
 	case ast.KindConstFetch:
-		if k, _, found := a.constantNamed(ast.Narrow[ast.ConstFetch](e).Name()); found && a.defines {
-			return append(append(b, constantKey...), k.Name()...)
+		if key, ok := a.constantPath(ast.Narrow[ast.ConstFetch](e)); ok {
+			return append(b, key...)
 		}
 	case ast.KindMethodCall:
 		m := ast.Narrow[ast.MethodCall](e)
@@ -576,13 +606,15 @@ func (a *Analyzer) narrowBinary(b ast.Binary, s *scope, truthy bool) {
 		}
 		positive := (b.Op() == token.IsEqual) == truthy
 		a.looselyReached(b, s, positive)
-		if !a.comparedCall(b.Left(), b.Right(), s, positive) {
-			a.comparedCall(b.Right(), b.Left(), s, positive)
+		if !a.comparedCall(b.Left(), b.Right(), s, positive) && !a.comparedCall(b.Right(), b.Left(), s, positive) &&
+			!a.narrowEquality(b.Left(), b.Right(), s, positive) {
+			a.narrowEquality(b.Right(), b.Left(), s, positive)
 		}
 		return
 	case token.LessThan, token.GreaterThan, token.IsSmallerOrEqual, token.IsGreaterOrEqual:
 		if !a.narrowCount(b, s, truthy) {
 			a.narrowRange(b, s, truthy)
+			a.narrowCountedLess(b, s, truthy)
 		}
 		return
 	default:
@@ -592,6 +624,75 @@ func (a *Analyzer) narrowBinary(b ast.Binary, s *scope, truthy bool) {
 		return
 	}
 	a.narrowIdentity(b.Left(), b.Right(), s, (b.Op() == token.IsIdentical) == truthy)
+}
+
+func (a *Analyzer) narrowEquality(target, other ast.Expr, s *scope, positive bool) bool {
+	if target.Kind() == ast.KindConstFetch {
+		return false
+	}
+	a.quiet++
+	value := a.expr(other, s)
+	a.quiet--
+	switch {
+	case !fixedScalar(value) && !types.IsEmptyShape(value):
+		return false
+	case isBoolean(value):
+		a.narrow(target, s, (value.Kind() == types.KindTrue) == positive)
+	case !a.narrowable(assigned(target)):
+		return false
+	case positive:
+		a.refine(target, s, refinement{equal: value})
+	default:
+		a.refine(target, s, refinement{unequal: value})
+	}
+	return true
+}
+
+func (a *Analyzer) looselyEqualTo(t, value types.Type) types.Type {
+	if isUnknown(t) {
+		return t
+	}
+	possible := a.filter(t, func(atom types.Type) bool { return a.atomsLooselyEqual(atom, value) != types.AlwaysFalsy })
+	return a.arena.Map(possible, func(atom types.Type) (types.Type, bool) {
+		switch {
+		case atom.Kind() == types.KindBool:
+			return a.arena.BoolLit(types.Truthiness(value) == types.AlwaysTruthy), true
+		case isInt(atom) && isInt(value), isString(atom) && nonNumericText(value), isArray(atom) && types.IsEmptyShape(value):
+			return value, true
+		case a.cb.Version() >= token.PHP80 && isString(atom) && isNumber(value):
+			return a.check.Intersect(a.arena, atom, a.arena.String(types.Numeric)), true
+		case value.Kind() == types.KindNull:
+			return a.check.Intersect(a.arena, atom, a.equalsNull()), true
+		}
+		return atom, true
+	})
+}
+
+func (a *Analyzer) equalsNull() types.Type {
+	ar := a.arena
+	return ar.Union(ar.Null(), ar.False(), ar.IntLit(0), ar.FloatLit(0), ar.StringLit(token.TextNone), ar.Shape(types.ShapeSpec{}))
+}
+
+func (a *Analyzer) looselyUnequalTo(t, value types.Type) types.Type {
+	if t.IsNil() {
+		return t
+	}
+	if value.Kind() == types.KindNull {
+		return a.check.Subtract(a.arena, t, a.equalsNull(), &a.cases)
+	}
+	rest := a.filter(t, func(atom types.Type) bool { return a.atomsLooselyEqual(atom, value) != types.AlwaysTruthy })
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	for _, same := range [...]types.Type{a.arena.Null(), a.arena.False(), a.arena.True(), a.arena.Shape(types.ShapeSpec{}), value} {
+		if a.atomsLooselyEqual(same, value) == types.AlwaysTruthy || types.Equal(same, value) {
+			a.typeBuf = append(a.typeBuf, same)
+		}
+	}
+	if n, ok := value.ScalarValue(); ok && isInt(value) {
+		text, _ := n.StringCast()
+		a.typeBuf = append(a.typeBuf, a.arena.FloatLit(n.FloatCast()), a.arena.StringLit(text))
+	}
+	return a.check.Subtract(a.arena, rest, a.arena.Union(a.typeBuf[mark:]...), &a.cases)
 }
 
 func (a *Analyzer) looselyReached(b ast.Binary, s *scope, positive bool) {
@@ -716,6 +817,9 @@ func (a *Analyzer) narrowCount(b ast.Binary, s *scope, truthy bool) bool {
 	a.quiet++
 	n := a.expr(bound, s)
 	a.quiet--
+	if op == token.GreaterThan {
+		a.trackCounted(target, bound, n, s)
+	}
 	limit, ok := intMin(n)
 	if !ok {
 		return true
@@ -728,6 +832,43 @@ func (a *Analyzer) narrowCount(b ast.Binary, s *scope, truthy bool) bool {
 		a.refineNonEmpty(target, s)
 	}
 	return true
+}
+
+func (a *Analyzer) trackCounted(list, index ast.Expr, at types.Type, s *scope) {
+	if literalKey(at) || !pure(index) || !a.allOf(at, nonNegative) {
+		return
+	}
+	held := a.quietly(list, s)
+	if !a.allOf(held.typ, types.Type.IsList) {
+		return
+	}
+	_, value := a.iterateValue(held)
+	s.narrowPath(a.dimKey(list, index), a.mixedOr(value))
+}
+
+func (a *Analyzer) dimKey(array, dim ast.Expr) string {
+	a.keyBuf = append(a.appendPath(a.keyBuf[:0], array), dimOpen...)
+	a.keyBuf = append(a.appendOperand(a.keyBuf, dim), token.CharRightBracket)
+	return string(a.keyBuf)
+}
+
+func (a *Analyzer) narrowCountedLess(b ast.Binary, s *scope, truthy bool) {
+	index, limit, op := b.Left(), b.Right(), b.Op()
+	if op == token.GreaterThan || op == token.IsGreaterOrEqual {
+		index, limit, op = limit, index, flipped[op]
+	}
+	if !truthy {
+		index, limit, op = limit, index, flipped[negated[op]]
+	}
+	less, ok := ast.As[ast.Binary](limit)
+	if !ok || less.Op() != token.Minus || op != token.LessThan && op != token.IsSmallerOrEqual {
+		return
+	}
+	list, ok := a.counted(less.Left())
+	if !ok || !a.allOf(a.quietly(less.Right(), s).typ, func(atom types.Type) bool { return nonNegative(atom) && !isZeroLit(atom) }) {
+		return
+	}
+	a.trackCounted(list, index, a.quietly(index, s).typ, s)
 }
 
 func intMin(t types.Type) (int64, bool) {
@@ -747,19 +888,33 @@ func (a *Analyzer) refineNonEmpty(target ast.Expr, s *scope) {
 
 func (a *Analyzer) narrowRange(b ast.Binary, s *scope, truthy bool) {
 	left, right, op := assigned(b.Left()), assigned(b.Right()), b.Op()
+	if a.comparedMatch(left, op, right, s, truthy) || a.comparedMatch(right, flipped[op], left, s, truthy) {
+		return
+	}
 	a.comparedOffset(left, s)
 	a.comparedOffset(right, s)
 	if !truthy {
 		op = negated[op]
 	}
-	a.quiet++
-	l, r := a.expr(left, s), a.expr(right, s)
-	a.quiet--
-	a.compared(left, l, op, r, s, truthy)
-	a.compared(right, r, flipped[op], l, s, truthy)
+	l, r := a.quietly(left, s), a.quietly(right, s)
+	a.compared(left, l, op, r.typ, s, truthy)
+	a.compared(right, r, flipped[op], l.typ, s, truthy)
 }
 
-func (a *Analyzer) compared(target ast.Expr, current types.Type, op token.Kind, bound types.Type, s *scope, truthy bool) {
+func (a *Analyzer) comparedMatch(call ast.Expr, op token.Kind, bound ast.Expr, s *scope, truthy bool) bool {
+	if name, _, ok := a.calledFunction(call); !ok || name != functionPregMatch {
+		return false
+	}
+	limit, ok := intMin(a.quietly(bound, s).typ)
+	least := op == token.GreaterThan && limit >= 0 || op == token.IsGreaterOrEqual && limit >= 1
+	if !ok || !least {
+		return false
+	}
+	a.narrow(call, s, truthy)
+	return true
+}
+
+func (a *Analyzer) compared(target ast.Expr, current valued, op token.Kind, bound types.Type, s *scope, truthy bool) {
 	if v, ok := ast.As[ast.Variable](target); ok {
 		if i := s.find(ast.VariableName(a.src.Text, v)); i >= 0 {
 			s.vars[i].maybe = false
@@ -769,16 +924,27 @@ func (a *Analyzer) compared(target ast.Expr, current types.Type, op token.Kind, 
 	if chained {
 		a.reachedBeside(target, op, bound, s)
 	}
-	if !chained && !a.narrowable(target) || !a.allOf(current, func(t types.Type) bool { return isNumber(t) || t.Kind() == types.KindNull }) {
+	if !chained && !a.narrowable(target) || !a.allOf(current.typ, func(t types.Type) bool { return isNumber(t) || isNull(t) || isBoolean(t) }) {
 		return
 	}
 	to, ok := a.comparable(op, bound, truthy)
 	switch r := (refinement{to: to, exact: true}); {
 	case !ok:
 	case !chained:
+		if len(s.facts) > 0 {
+			a.hold(target, current, s)
+		}
 		a.refine(target, s, r)
 	case a.excludesNull(r):
 		a.nullsafeReached(target, s, r)
+	}
+}
+
+func (a *Analyzer) hold(target ast.Expr, v valued, s *scope) {
+	if key, ok := a.pathOf(target); ok {
+		s.narrowPath(key, v)
+	} else if i := s.find(ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](target))); i >= 0 {
+		s.vars[i].valued = v
 	}
 }
 
@@ -804,6 +970,9 @@ func (a *Analyzer) nullCompared(op token.Kind, value types.Type) types.Truth {
 }
 
 func (a *Analyzer) comparable(op token.Kind, bound types.Type, truthy bool) (types.Type, bool) {
+	if isNull(bound) {
+		return a.comparableToNull(op)
+	}
 	ints, floats, nonZero := a.arena.Int(), a.arena.Float(), false
 	if bound.Kind() == types.KindFloatLit && truthy {
 		var ok bool
@@ -836,9 +1005,27 @@ func (a *Analyzer) comparable(op token.Kind, bound types.Type, truthy bool) (typ
 	}
 	to := a.arena.Union(ints, floats)
 	if nullCompares(op, nonZero) {
-		to = a.arena.Union(to, a.arena.Null())
+		to = a.arena.Union(to, a.arena.Null(), a.arena.False())
+	}
+	if trueCompares(op, nonZero, isZeroNumber(bound)) {
+		to = a.arena.Union(to, a.arena.True())
 	}
 	return to, true
+}
+
+func (a *Analyzer) comparableToNull(op token.Kind) (types.Type, bool) {
+	ar := a.arena
+	switch op {
+	case token.LessThan:
+		return ar.Never(), true
+	case token.IsSmallerOrEqual:
+		return ar.Union(ar.Null(), ar.False(), ar.IntLit(0), ar.FloatLit(0)), true
+	case token.GreaterThan:
+		below, _ := a.floatsTo(token.LessThan, 0)
+		above, _ := a.floatsTo(token.GreaterThan, 0)
+		return ar.Union(ar.IntRange(types.Range{Max: -1, HasMax: true}), ar.IntRange(types.Range{Min: 1, HasMin: true}), below, above, ar.True()), true
+	}
+	return types.Type{}, false
 }
 
 func (a *Analyzer) floatsTo(op token.Kind, limit float64) (types.Type, bool) {
@@ -877,6 +1064,18 @@ func nullCompares(op token.Kind, limit bool) bool {
 		return false
 	}
 	return !limit
+}
+
+func trueCompares(op token.Kind, nonZero, zero bool) bool {
+	switch op {
+	case token.LessThan:
+		return false
+	case token.IsSmallerOrEqual:
+		return !zero
+	case token.GreaterThan:
+		return !nonZero
+	}
+	return true
 }
 
 func rangeTo(op token.Kind, limit int64) (types.Range, bool) {
@@ -1032,9 +1231,10 @@ func (a *Analyzer) eitherFailed(b ast.Binary, s *scope, truthy bool) {
 		return v.path && !known && ok && before == v
 	})
 	a.release(failed)
-	for i := range short.vars {
-		before, ok := s.get(short.vars[i].name)
-		short.vars[i].maybe = short.vars[i].maybe || ok && before.maybe
+	for i, held := range short.vars {
+		if before, ok := s.get(held.name); ok && before.maybe && !held.maybe {
+			short.vars[i].maybe = !a.assigns(b.Left().Node(), held.name)
+		}
 	}
 	a.absorb(short, both)
 	a.release(both)
@@ -1230,6 +1430,7 @@ func (a *Analyzer) narrowKeyExists(args ast.ArgList, s *scope) {
 	offset, array := a.expr(needle, s), a.expr(haystack, s)
 	a.quiet--
 	a.requireKey(haystack, offset, s)
+	a.trackExisting(haystack, needle, offset, s)
 	if literalKey(offset) || !a.allOf(array, isArray) || !a.anyOf(array, mayHoldEntries) {
 		return
 	}
@@ -1240,6 +1441,17 @@ func (a *Analyzer) narrowKeyExists(args ast.ArgList, s *scope) {
 		return
 	}
 	a.refine(needle, s, refinement{to: keys, exact: true})
+}
+
+func (a *Analyzer) trackExisting(array, index ast.Expr, offset types.Type, s *scope) {
+	if literalKey(offset) || !pure(index) || !a.narrowable(array) {
+		return
+	}
+	held := a.quietly(array, s)
+	if key := a.dimKey(array, index); s.find(key) < 0 && a.allOf(held.typ, isArray) {
+		_, value := a.iterateValue(held)
+		s.narrowPath(key, a.mixedOr(value))
+	}
 }
 
 func (a *Analyzer) narrowList(args ast.ArgList, s *scope) {
@@ -1438,6 +1650,13 @@ func guardsMethodOf(rest string) bool {
 	return ok && member && !strings.Contains(name, pathSeparator) && !strings.Contains(name, dimOpen)
 }
 
+func (s *scope) keepThisGuards(from *scope) {
+	outer, _ := from.get(token.TextThis)
+	if inner, _ := s.get(token.TextThis); types.Equal(outer.typ, inner.typ) {
+		s.copyMethodGuards(from, token.TextThis, token.TextThis)
+	}
+}
+
 func (s *scope) copyMethodGuards(from *scope, object, to string) {
 	for _, v := range from.vars {
 		if rest, under := strings.CutPrefix(v.name, object); under && v.path && guardsMethodOf(rest) {
@@ -1542,7 +1761,7 @@ func (a *Analyzer) rememberCondition(as ast.Assign, s *scope) {
 	}
 	subject := ast.VariableName(a.src.Text, v)
 	a.rememberNotFalse(as.Value(), subject, s)
-	if !a.checked(as.Value()) && !a.specified(as.Value()) && !a.countedValue(as.Value()) {
+	if !a.checked(as.Value()) && !a.specified(boolCastOperand(as.Value())) && !a.countedValue(as.Value()) {
 		return
 	}
 	for _, truthy := range [...]bool{true, false} {
@@ -1562,6 +1781,13 @@ func (a *Analyzer) rememberCondition(as ast.Assign, s *scope) {
 		}
 		a.release(branch)
 	}
+}
+
+func boolCastOperand(e ast.Expr) ast.Expr {
+	if c, ok := ast.As[ast.Cast](e); ok && c.Token() == token.BoolCast {
+		return c.Operand()
+	}
+	return e
 }
 
 func (a *Analyzer) countedValue(e ast.Expr) bool {

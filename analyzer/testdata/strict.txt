@@ -50,7 +50,7 @@ mixed.php:56:28 invalid-argument argument $name of App\Strict\Mixing::name expec
 mixed.php:61:9 invalid-property-assignment-value property $format of App\Strict\Mixing expects string|null, mixed given
 mixed.php:83:30 invalid-argument argument $named of App\Strict\Mixing::shaped expects array{name?: string}, array{name: mixed} given
 mixed.php:90:32 possibly-invalid-argument argument $name of App\Strict\Mixing::name expects string, 0|0.0|''|'0'|array{}|false|null given
-mixed.php:98:49 invalid-argument argument $array of array_flip expects array<int, array-key>, list<mixed> given
+mixed.php:98:49 invalid-argument argument $array of array_flip expects array<int<0, max>, array-key>, list<mixed> given
 mixed.php:120:29 invalid-argument argument $names of App\Strict\Mixing::names expects list<string>, array<mixed> given
 mixed.php:126:33 invalid-argument argument $names of App\Strict\Mixing::names expects list<string>, array<mixed, mixed> given
 mixed.php:139:9 invalid-return-statement App\Strict\Mixing::calledMixed returns mixed, declared string

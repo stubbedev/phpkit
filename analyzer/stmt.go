@@ -418,7 +418,7 @@ func (a *Analyzer) dispatch(st ast.Stmt, s *scope) {
 		a.impurity = max(a.impurity, outer)
 		a.endDiscard(unused)
 		if t.Kind() == types.KindNever && ends(e) && !a.onNever(e, s) && (s.dead == 0 || !a.passesExcluded(e, s)) {
-			a.exitPoint(st, outsideJumps)
+			a.exitPoint(st, outsideJumps, s)
 			a.escapes(a.fn.exits, false)
 			s.exited = true
 		}
@@ -518,7 +518,7 @@ func (a *Analyzer) ifStmt(i ast.If, s *scope) {
 	}
 	a.branchBody(i.Else(), s.dead, rest)
 	mark := len(a.learned)
-	if subject, truthy, ok := a.subjectOf(i.Cond()); ok && n == 0 && !a.assigns(i.Then(), subject) && !a.assigns(i.Else(), subject) {
+	if subject, truthy, ok := a.subjectOf(i.Cond()); ok && n == 0 && !a.assigns(i.Then().Node(), subject) && !a.assigns(i.Else().Node(), subject) {
 		a.learned = learn(a.learned, subject, truthy, then, rest)
 		a.learned = learn(a.learned, subject, !truthy, rest, then)
 	}
@@ -549,12 +549,12 @@ func (a *Analyzer) subjectOf(cond ast.Expr) (string, bool, bool) {
 	return name, truthy, name != token.TextThis
 }
 
-func (a *Analyzer) assigns(st ast.Stmt, name string) bool {
-	if st.IsNil() {
+func (a *Analyzer) assigns(within ast.Node, name string) bool {
+	if within.IsNil() {
 		return false
 	}
 	found := false
-	ast.Walk(st.Node(), func(n ast.Node) bool {
+	ast.Walk(within, func(n ast.Node) bool {
 		if found {
 			return false
 		}
@@ -620,12 +620,13 @@ func throwsOnly(st ast.Stmt) bool {
 func (a *Analyzer) try(t ast.Try, s *scope) {
 	a.flow.notes.tries++
 	defer func() { a.flow.notes.tries-- }()
-	catching := a.enterTry(t)
 	finally := !t.Finally().IsNil()
 	leaving := len(a.flow.leaving)
 	if finally {
 		a.flow.finallies++
+		a.enterFinal()
 	}
+	catching := a.enterTry(t)
 	body := a.clone(s)
 	a.block(t.Body().Stmts(), body)
 	states := body
@@ -634,12 +635,8 @@ func (a *Analyzer) try(t ast.Try, s *scope) {
 		states, dead = a.leaveTry(t)
 	}
 	after := a.clone(body)
-	var final *scope
 	if finally {
-		final = a.clone(s)
-		final.exited = false
-		a.absorbLive(final, body)
-		a.absorb(final, states)
+		a.absorbLive(a.flow.finals[len(a.flow.finals)-1].scope, body)
 	}
 	for i, c := range t.Catches().All() {
 		branch := a.thrownFrom(s, body, states)
@@ -657,7 +654,7 @@ func (a *Analyzer) try(t ast.Try, s *scope) {
 		}
 		a.absorb(after, branch)
 		if finally {
-			a.absorbLive(final, branch)
+			a.absorbLive(a.flow.finals[len(a.flow.finals)-1].scope, branch)
 		}
 		a.release(branch)
 	}
@@ -666,7 +663,7 @@ func (a *Analyzer) try(t ast.Try, s *scope) {
 	}
 	a.release(body)
 	if finally {
-		left := len(a.flow.leaving)
+		left, final := len(a.flow.leaving), a.leaveFinal()
 		a.block(t.Finally().Stmts(), final)
 		exited := final.exited
 		a.flow.finallies--
@@ -723,9 +720,9 @@ func (a *Analyzer) caught(c ast.Catch) types.Type {
 }
 
 func (a *Analyzer) returnStmt(r ast.Return, s *scope) {
-	a.exitPoint(r.Stmt(), outsideJumps)
 	a.escapes(a.fn.exits, false)
 	if r.Value().IsNil() {
+		a.exitPoint(r.Stmt(), outsideJumps, s)
 		a.flow.returned = append(a.flow.returned, a.arena.Void())
 		a.referencesLeft(s)
 		a.exitThrough(s)
@@ -742,6 +739,7 @@ func (a *Analyzer) returnStmt(r ast.Return, s *scope) {
 	}
 	t := a.expand(a.annotated(token.TextNone, held.typ))
 	a.handed, a.closurePlace = handed, lambdaPlace{}
+	a.exitPoint(r.Stmt(), outsideJumps, s)
 	a.flow.returned = append(a.flow.returned, t)
 	a.referencesLeft(s)
 	a.exitThrough(s)
@@ -751,6 +749,9 @@ func (a *Analyzer) returnStmt(r ast.Return, s *scope) {
 	a.returnsMixed(r.Value(), t, s)
 	a.returnsUndeclared(r.Value(), t)
 	a.returnsConverted(r.Value(), t)
+	if isVoid(t) {
+		t = a.arena.Null()
+	}
 	a.returnedValue(t, r.Span())
 }
 

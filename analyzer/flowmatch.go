@@ -75,7 +75,7 @@ func (a *Analyzer) armTaken(m *matching, conds ast.Nodes[ast.Expr], rest *scope,
 			a.flow.last = cond.ID()
 		}
 		v := a.evaluate(cond, rest)
-		a.maskAmbiguity(m.subject, m.whole, v.typ, true, cond.Span())
+		a.maskAmbiguity(m.subject, m.whole, v.typ, true, cond.Span(), rest)
 		d := a.armTruth(m, cond, v)
 		next := a.clone(rest)
 		if m.conditions {

@@ -819,12 +819,12 @@ func (s *scanner) method(m ast.Method) {
 	}
 	for i, p := range m.Params().All() {
 		if p.Modifiers().Len() > 0 {
-			s.promoted(p, s.f.params[r.params.first+uint32(i)])
+			s.promoted(p, &s.f.params[r.params.first+uint32(i)])
 		}
 	}
 }
 
-func (s *scanner) promoted(p ast.Param, param paramRecord) {
+func (s *scanner) promoted(p ast.Param, param *paramRecord) {
 	vis, set, flags := symbols.PropertyModifiers(p.Modifiers(), s.scope.flags)
 	r := memberRecord{
 		kind: symbols.Property, name: param.name, span: p.Span(), nameSpan: p.Var().Span(),
@@ -839,6 +839,9 @@ func (s *scanner) promoted(p ast.Param, param paramRecord) {
 		r.docFlags = docFlags(doc)
 		if t, ok := BestTag(doc, phpdoc.TagVar, s.src, AnyName); ok {
 			r.docType = s.docType(t.Type)
+			if param.docType == 0 {
+				param.docType = r.docType
+			}
 		}
 	}
 	s.f.members = append(s.f.members, r)

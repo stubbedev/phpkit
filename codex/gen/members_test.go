@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"maps"
 	"path/filepath"
 	"slices"
@@ -17,6 +18,9 @@ const (
 	membersReflection = "testdata/members.php"
 	membersStorm      = "testdata/members_storm.php"
 	membersGolden     = "testdata/members.txt"
+	propertiesStorm   = "testdata/properties_storm.php"
+	propertiesGolden  = "testdata/properties.txt"
+	genericProperty   = "%s::$%s %s\n"
 	methodsReflection = "testdata/methods.php"
 	methodsStorm      = "testdata/methods_storm.php"
 	methodsStub       = "testdata/methods.stub"
@@ -41,6 +45,22 @@ func TestMissingMembers(t *testing.T) {
 		out.WriteString(v.String() + token.TextNewline + p.b.String())
 	}
 	golden.Check(t, membersGolden, out.String())
+}
+
+func TestGenericProperties(t *testing.T) {
+	b, _ := scanBase(t, membersReflection)
+	files, m := readStormFixture(t, propertiesStorm)
+	decls, err := readStormProperties(files, m, b.classes)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var out strings.Builder
+	for _, d := range decls {
+		for _, m := range d.class.members {
+			fmt.Fprintf(&out, genericProperty, d.key, m.name, m.tags[0].text)
+		}
+	}
+	golden.Check(t, propertiesGolden, out.String())
 }
 
 func TestAddedMethods(t *testing.T) {

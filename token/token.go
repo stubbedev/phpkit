@@ -51,6 +51,8 @@ func ParseVersion(s string) (Version, error) {
 const (
 	versionSeparator   = "."
 	versionOnwards     = "+"
+	majorIDStep        = 10000
+	minorIDStep        = 100
 	msgFutureVersion   = "a major version after PHP 8"
 	errVersionFormat   = "PHP version %q: want major.minor"
 	errVersionNumber   = errVersionFormat + ": %w"
@@ -70,10 +72,20 @@ func (v Version) Digits() string {
 }
 
 func (v Version) parts() (major, minor string) {
+	x, y := v.numbers()
+	return strconv.Itoa(x), strconv.Itoa(y)
+}
+
+func (v Version) numbers() (major, minor int) {
 	if v == PHP74 {
-		return strconv.Itoa(7), strconv.Itoa(4)
+		return 7, 4
 	}
-	return strconv.Itoa(8), strconv.Itoa(int(v - PHP80))
+	return 8, int(v - PHP80)
+}
+
+func (v Version) ID() int64 {
+	major, minor := v.numbers()
+	return int64(major)*majorIDStep + int64(minor)*minorIDStep
 }
 
 type Kind uint8

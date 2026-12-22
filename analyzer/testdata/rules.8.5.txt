@@ -422,7 +422,7 @@ referencesleft.php:156:7 invalid-reference-assignment parameter &$i of Rules\End
 referencesleft.php:157:5 non-nullable-coalesce $i on the left side of ?? is always set and never null
 referencesleft.php:157:5 invalid-reference-assignment parameter &$i of Rules\Ends\refs expects int, 'q'|'zz' given
 referencesleft.php:164:16 invalid-reference-assignment parameter &$l of Rules\Ends\popped expects list<string>, non-empty-list<1|string> given
-referencesleft.php:165:5 invalid-reference-assignment parameter &$l of Rules\Ends\popped expects list<string>, non-empty-array<int<0, max>, 1|string> given
+referencesleft.php:165:5 invalid-reference-assignment parameter &$l of Rules\Ends\popped expects list<string>, non-empty-list<1|string> given
 referencesleft.php:166:11 invalid-reference-assignment parameter &$l of Rules\Ends\popped expects list<string>, array<int<1, max>, 1|string> given
 sorts.php:54:20 invalid-argument argument $callback of uksort expects callable(int<0, max>, int<0, max>): int, Closure(string, string): int<-1, 1> given
 strictplace.php:5:1 invalid-declare strict_types must be declared by the first statement

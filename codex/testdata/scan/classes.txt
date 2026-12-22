@@ -14,7 +14,7 @@ class App\Collection [final] doc=deprecated,immutable,consistent-constructor par
   property items private/private [] doc= origin=0 native=array doc-type=array<TKey, TModel> value=array{} self-out=- throws=
   property label public/public [static] doc= origin=0 native=string|null doc-type=- value=null self-out=- throws=
   method __construct public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
-    param $rows [promoted] native=array doc-type=- out=- default=- doc=
+    param $rows [promoted] native=array doc-type=list<Row> out=- default=- doc=
     param $id [promoted,optional] native=int|string doc-type=- out=- default='x' doc=
     param $model [promoted,optional] native=App\Model|null doc-type=- out=- default=null doc=
   property rows public/protected [readonly,promoted] doc= origin=0 native=array doc-type=list<Row> value=- self-out=- throws=

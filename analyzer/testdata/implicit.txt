@@ -335,16 +335,15 @@ checkedkeys.php:32:81 possibly-invalid-array-offset array key $key might have th
 checkedkeys.php:30:5 unread-variable variable $g is never read
 checkedkeys.php:32:23 unread-variable variable $h is never read
 checkedkeys.php:37:67 invalid-argument argument $type of Checkedkeys\show expects Checkedkeys\Nothing, mixed given
-checkedkeys.php:37:77 invalid-argument argument $type of Checkedkeys\show expects Checkedkeys\Nothing, list<Checkedkeys\C>|null given
+checkedkeys.php:37:77 invalid-argument argument $type of Checkedkeys\show expects Checkedkeys\Nothing, array{Checkedkeys\C}|null given
 checkedkeys.php:37:96 possibly-invalid-array-offset array key $n might have the invalid type mixed
-checkedkeys.php:37:90 possibly-undefined-array-index offset mixed might not exist on list<Checkedkeys\C>|null
+checkedkeys.php:37:90 possibly-undefined-array-index offset mixed might not exist on array{Checkedkeys\C}|null
 checkedkeys.php:37:90 redundant-condition $list[$n] instanceof C is always true
-checkedkeys.php:37:122 possibly-invalid-array-offset array key $n might have the invalid type mixed
 checkedkeys.php:38:60 possibly-invalid-array-offset array key $n might have the invalid type mixed
-checkedkeys.php:38:54 possibly-undefined-array-index offset mixed might not exist on list<Checkedkeys\C>|null
+checkedkeys.php:38:54 possibly-undefined-array-index offset mixed might not exist on array{Checkedkeys\C}|null
 checkedkeys.php:38:54 array-to-string-conversion echo converts Checkedkeys\C to a string
 checkedkeys.php:39:59 possibly-invalid-array-offset array key $n might have the invalid type mixed
-checkedkeys.php:39:53 possibly-undefined-array-index offset mixed might not exist on list<Checkedkeys\C>|null
+checkedkeys.php:39:53 possibly-undefined-array-index offset mixed might not exist on array{Checkedkeys\C}|null
 checkedkeys.php:39:53 array-to-string-conversion echo converts Checkedkeys\C to a string
 checkedkeys.php:37:5 unread-variable variable $u is never read
 checkedkeys.php:38:5 unread-variable variable $u is never read
@@ -505,15 +504,15 @@ compoundoffset.php:8:5 mixed-array-access offset 'label' accessed on mixed
 compoundoffset.php:8:5 invalid-operand . on mixed and 'x'
 compoundoffset.php:9:5 mixed-array-access offset 'value' accessed on mixed
 countedloops.php:14:12 invalid-argument argument $type of Countedloops\show expects Countedloops\Nothing, array{int, string, int} given
-countedloops.php:17:14 invalid-argument argument $type of Countedloops\show expects Countedloops\Nothing, non-empty-array<int<0, max>, array{int, string, int}|string> given
-countedloops.php:19:14 invalid-argument argument $type of Countedloops\show expects Countedloops\Nothing, non-empty-array<int<0, max>, array{int, string, int}|string> given
-countedloops.php:23:12 invalid-argument argument $type of Countedloops\show expects Countedloops\Nothing, array<int<0, max>, array{int, string, int}|string> given
+countedloops.php:17:14 invalid-argument argument $type of Countedloops\show expects Countedloops\Nothing, non-empty-list<array{int, string, int}|string> given
+countedloops.php:19:14 invalid-argument argument $type of Countedloops\show expects Countedloops\Nothing, non-empty-list<array{int, string, int}|string> given
+countedloops.php:23:12 invalid-argument argument $type of Countedloops\show expects Countedloops\Nothing, non-empty-list<array{int, string, int}|string> given
 countedloops.php:25:12 invalid-argument argument $type of Countedloops\show expects Countedloops\Nothing, int<0, max> given
 countedloops.php:26:12 invalid-argument argument $type of Countedloops\show expects Countedloops\Nothing, int<0, max> given
-countedloops.php:29:10 invalid-argument argument $type of Countedloops\show expects Countedloops\Nothing, array<int<0, max>, array{int, string, int}|string> given
+countedloops.php:29:10 invalid-argument argument $type of Countedloops\show expects Countedloops\Nothing, list<array{int, string, int}|string> given
 countedloops.php:37:12 invalid-argument argument $type of Countedloops\show expects Countedloops\Nothing, array{int, string, int} given
-countedloops.php:41:14 invalid-argument argument $type of Countedloops\show expects Countedloops\Nothing, non-empty-array<int<0, max>, array{int, string, int}|string> given
-countedloops.php:44:10 invalid-argument argument $type of Countedloops\show expects Countedloops\Nothing, array<int<0, max>, array{int, string, int}|string> given
+countedloops.php:41:14 invalid-argument argument $type of Countedloops\show expects Countedloops\Nothing, non-empty-list<array{int, string, int}|string> given
+countedloops.php:44:10 invalid-argument argument $type of Countedloops\show expects Countedloops\Nothing, list<array{int, string, int}|string> given
 countednarrowing.php:10:17 possibly-invalid-argument argument $value of count expects array<int<0, max>, int>|Countable, list<int>|false given
 countednarrowing.php:11:25 invalid-argument argument $type of Countednarrowing\show expects Countednarrowing\Nothing, mixed given
 countednarrowing.php:11:35 invalid-argument argument $type of Countednarrowing\show expects Countednarrowing\Nothing, list<int>|false given
@@ -1266,14 +1265,14 @@ keycallbacks.php:12:55 unread-variable variable $c is never read
 keycallbacks.php:38:14 invalid-argument argument $c of Keycallbacks\Z::b expects callable(int|string): int, Closure(string): 1 given
 keycallbacks.php:38:50 invalid-argument argument $c of Keycallbacks\Z::b expects callable(int|string): int, callable(string): int given
 loopednests.php:7:1 missing-iterable-value-type Loopednests\a has parameter $x with no value type in iterable type array
-loopednests.php:12:10 invalid-argument argument $type of Loopednests\show expects Loopednests\Nothing, array<int, non-empty-array<int, non-empty-array<string, string>>> given
+loopednests.php:12:10 invalid-argument argument $type of Loopednests\show expects Loopednests\Nothing, array<int<0, max>, non-empty-array<int, array{c: string}>> given
 loopednests.php:15:1 missing-iterable-value-type Loopednests\b has parameter $x with no value type in iterable type array
 loopednests.php:21:10 invalid-argument argument $type of Loopednests\show expects Loopednests\Nothing, array<int, non-empty-array<int, array>> given
 loopednests.php:24:1 missing-iterable-value-type Loopednests\c has parameter $x with no value type in iterable type array
-loopednests.php:30:10 invalid-argument argument $type of Loopednests\show expects Loopednests\Nothing, array<int, non-empty-array<int, array>> given
+loopednests.php:30:10 invalid-argument argument $type of Loopednests\show expects Loopednests\Nothing, array<int<0, max>, non-empty-array<int, array>> given
 loopednests.php:33:1 missing-iterable-value-type Loopednests\d has parameter $x with no value type in iterable type array
-loopednests.php:37:14 invalid-argument argument $type of Loopednests\show expects Loopednests\Nothing, non-empty-array<int, non-empty-array<int, array>> given
-loopednests.php:39:14 invalid-argument argument $type of Loopednests\show expects Loopednests\Nothing, non-empty-array<int, non-empty-array<int, array>> given
+loopednests.php:37:14 invalid-argument argument $type of Loopednests\show expects Loopednests\Nothing, non-empty-array<int<0, max>, non-empty-array<int, array>> given
+loopednests.php:39:14 invalid-argument argument $type of Loopednests\show expects Loopednests\Nothing, non-empty-array<int<0, max>, non-empty-array<int, array>> given
 loopednests.php:43:1 missing-iterable-value-type Loopednests\e has parameter $x with no value type in iterable type array
 loopednests.php:49:10 invalid-argument argument $type of Loopednests\show expects Loopednests\Nothing, array<int, non-empty-array<int, array>> given
 loopedrows.php:8:1 missing-iterable-value-type Loopedrows\T::copyRow has parameter $rows with no value type in iterable type array
@@ -1282,12 +1281,12 @@ loopedrows.php:10:1 missing-iterable-value-type Loopedrows\T::a has parameter $r
 loopedrows.php:8:59 invalid-return-statement Loopedrows\T::copyRow returns mixed, declared array
 loopedrows.php:13:18 mixed-iterator foreach over mixed, which is not iterable
 loopedrows.php:16:21 mixed-array-access offset mixed accessed on mixed
-loopedrows.php:19:30 invalid-argument argument $type of Loopedrows\show expects Loopedrows\Nothing, array<int, non-empty-array<int<min, -1>|int<1, max>, array>> given
-loopedrows.php:21:30 invalid-argument argument $type of Loopedrows\show expects Loopedrows\Nothing, non-empty-array<int, non-empty-array<int<min, -1>|int<1, max>, array>> given
-loopedrows.php:23:26 invalid-argument argument $type of Loopedrows\show expects Loopedrows\Nothing, non-empty-array<int, non-empty-array<int<min, -1>|int<1, max>, array>> given
+loopedrows.php:19:30 invalid-argument argument $type of Loopedrows\show expects Loopedrows\Nothing, array<int<0, max>, non-empty-array<int<min, -1>|int<1, max>, array>> given
+loopedrows.php:21:30 invalid-argument argument $type of Loopedrows\show expects Loopedrows\Nothing, non-empty-array<int<0, max>, non-empty-array<int<min, -1>|int<1, max>, array>> given
+loopedrows.php:23:26 invalid-argument argument $type of Loopedrows\show expects Loopedrows\Nothing, non-empty-array<int<0, max>, non-empty-array<int<min, -1>|int<1, max>, array>> given
 loopedrows.php:24:54 possibly-invalid-array-offset array key $column might have the invalid type mixed
-loopedrows.php:25:26 invalid-argument argument $type of Loopedrows\show expects Loopedrows\Nothing, non-empty-array<int, non-empty-array<int<min, -1>|int<1, max>, array>> given
-loopedrows.php:30:10 invalid-argument argument $type of Loopedrows\show expects Loopedrows\Nothing, array<int, non-empty-array<int<min, -1>|int<1, max>, array>> given
+loopedrows.php:25:26 invalid-argument argument $type of Loopedrows\show expects Loopedrows\Nothing, non-empty-array<int<0, max>, non-empty-array<int<min, -1>|int<1, max>, array>> given
+loopedrows.php:30:10 invalid-argument argument $type of Loopedrows\show expects Loopedrows\Nothing, array<int<0, max>, non-empty-array<int<min, -1>|int<1, max>, array>> given
 loopedrows.php:33:5 unread-variable variable $u is never read
 magicreads.php:3:45 unread-property private property Magicreads\G::$priv is never read
 magicreads.php:10:89 mixed-conversion echo cannot convert mixed
@@ -1397,7 +1396,7 @@ mixedarithmetic.php:39:6 invalid-argument argument $type of Mixedarithmetic\show
 mixedarithmetic.php:40:6 invalid-operand | on mixed and bool
 mixedarithmetic.php:40:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, int given
 mixedarithmetic.php:41:6 invalid-operand << on mixed and 1
-mixedarithmetic.php:41:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, int given
+mixedarithmetic.php:41:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, __benevolent<float|int> given
 mixedarithmetic.php:42:6 invalid-unary-operand unary - on mixed
 mixedarithmetic.php:42:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, __benevolent<float|int> given
 mixedarithmetic.php:43:6 invalid-unary-operand unary + on mixed
@@ -1480,7 +1479,7 @@ mixedcoalesce.php:47:14 invalid-argument argument $type of Mixedcoalesce\show ex
 mixedcoalesce.php:48:14 invalid-argument argument $type of Mixedcoalesce\show expects Mixedcoalesce\Nothing, mixed given
 mixedcoalesce.php:49:14 invalid-method-call method call() called on callable
 mixedcoalesce.php:49:14 invalid-argument argument $type of Mixedcoalesce\show expects Mixedcoalesce\Nothing, mixed given
-mixedcoalesce.php:50:14 invalid-argument argument $type of Mixedcoalesce\show expects Mixedcoalesce\Nothing, string given
+mixedcoalesce.php:50:14 invalid-argument argument $type of Mixedcoalesce\show expects Mixedcoalesce\Nothing, non-empty-string given
 mixedcoalesce.php:51:14 invalid-argument argument $type of Mixedcoalesce\show expects Mixedcoalesce\Nothing, non-empty-list given
 mixedcoalesce.php:55:14 non-existent-class class Mixedcoalesce\Nope does not exist
 mixedcoalesce.php:55:14 invalid-argument argument $type of Mixedcoalesce\show expects Mixedcoalesce\Nothing, mixed given
@@ -2950,7 +2949,7 @@ unsetoffsets.php:54:29 invalid-argument argument $type of Unsetoffsets\show expe
 unsetoffsets.php:55:30 invalid-argument argument $type of Unsetoffsets\show expects Unsetoffsets\Nothing, array<string, array<string, int>> given
 unsetoffsets.php:56:32 invalid-argument argument $type of Unsetoffsets\show expects Unsetoffsets\Nothing, array{a: array{c: int}, d: int} given
 unsetoffsets.php:57:31 invalid-argument argument $type of Unsetoffsets\show expects Unsetoffsets\Nothing, array{a: array{c?: int}, d: int} given
-unsetoffsets.php:58:31 invalid-argument argument $type of Unsetoffsets\show expects Unsetoffsets\Nothing, array{a: array{c?: int}|int, d: array{}|int} given
+unsetoffsets.php:58:31 invalid-argument argument $type of Unsetoffsets\show expects Unsetoffsets\Nothing, array{a: mixed, d: mixed} given
 unsetoffsets.php:59:29 invalid-argument argument $type of Unsetoffsets\show expects Unsetoffsets\Nothing, list<array<int<0, max>, int>> given
 unsetoffsets.php:60:28 invalid-argument argument $type of Unsetoffsets\show expects Unsetoffsets\Nothing, list<array<int<0, max>, int>> given
 unsetoffsets.php:61:11 mixed-array-access offset 'a' accessed on mixed
@@ -3001,14 +3000,13 @@ validatedoffsets.php:35:9 possibly-undefined-variable variable $r might not be d
 validatedoffsets.php:35:9 redundant-condition $r !== null is always true
 validatedoffsets.php:37:9 possibly-undefined-variable variable $t might not be defined
 validatedoffsets.php:37:9 impossible-condition $t != 1 is always false
-validatedoffsets.php:37:25 possibly-undefined-variable variable $t might not be defined
 validatedoffsets.php:24:15 unread-variable variable $m is never read
 validatedoffsets.php:46:12 invalid-argument argument $type of Validatedoffsets\show expects Validatedoffsets\Nothing, array{int, string, int} given
-validatedoffsets.php:50:14 invalid-argument argument $type of Validatedoffsets\show expects Validatedoffsets\Nothing, non-empty-array<int<0, max>, array{int, string, int}|string> given
-validatedoffsets.php:53:12 invalid-argument argument $type of Validatedoffsets\show expects Validatedoffsets\Nothing, array<int<0, max>, array{int, string, int}|string> given
+validatedoffsets.php:50:14 invalid-argument argument $type of Validatedoffsets\show expects Validatedoffsets\Nothing, non-empty-list<array{int, string, int}|string> given
+validatedoffsets.php:53:12 invalid-argument argument $type of Validatedoffsets\show expects Validatedoffsets\Nothing, non-empty-list<array{int, string, int}|string> given
 validatedoffsets.php:54:12 invalid-argument argument $type of Validatedoffsets\show expects Validatedoffsets\Nothing, int<1, max> given
 validatedoffsets.php:55:27 invalid-argument argument $type of Validatedoffsets\show expects Validatedoffsets\Nothing, int<1, max> given
-validatedoffsets.php:57:10 invalid-argument argument $type of Validatedoffsets\show expects Validatedoffsets\Nothing, array<int<0, max>, array{int, string, int}|string> given
+validatedoffsets.php:57:10 invalid-argument argument $type of Validatedoffsets\show expects Validatedoffsets\Nothing, list<array{int, string, int}|string> given
 validatedoffsets.php:45:7 unread-variable variable $text is never read
 variadicproperties.php:7:61 invalid-argument argument $type of Variadicproperties\show expects Variadicproperties\Nothing, array<int<0, max>|string, Variadicproperties\V> given
 variadicproperties.php:7:98 invalid-argument argument $type of Variadicproperties\show expects Variadicproperties\Nothing, int<0, max>|string given

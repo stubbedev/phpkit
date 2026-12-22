@@ -25,10 +25,11 @@ type plainScope struct{}
 func (plainScope) Class(name string, _ uint32) string {
 	return lexer.TrimLeadingSeparator(name)
 }
-func (plainScope) Template(string) (types.Type, bool) { return types.Type{}, false }
-func (plainScope) Alias(string) (types.Type, bool)    { return types.Type{}, false }
-func (plainScope) Self() string                       { return token.TextNone }
-func (plainScope) Parent() string                     { return token.TextNone }
+func (plainScope) Imported(string, uint32) (string, bool) { return token.TextNone, false }
+func (plainScope) Template(string) (types.Type, bool)     { return types.Type{}, false }
+func (plainScope) Alias(string) (types.Type, bool)        { return types.Type{}, false }
+func (plainScope) Self() string                           { return token.TextNone }
+func (plainScope) Parent() string                         { return token.TextNone }
 
 func docType(tb testing.TB, a *types.Arena, src string) types.Type {
 	tb.Helper()

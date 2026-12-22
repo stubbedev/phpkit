@@ -105,3 +105,4 @@ values.php:115:43 redundant-filter-flag filter_var ignores some of the flags: th
 values.php:123:25 string-as-class the string string names a class without being a class-string
 values.php:123:55 string-as-class the string string names a class without being a class-string
 values.php:131:26 string-as-class 'RuntimeException' names a class: compare with ::class instead of a string
+values.php:151:20 int-mask-comparison the bits 7 are compared by value, which only matches one exact set of bits

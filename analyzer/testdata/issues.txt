@@ -1244,7 +1244,7 @@ requirements.php:39:1 missing-required-ancestor trait App\Requirements\Persists 
 requirements.php:39:1 missing-required-ancestor trait App\Requirements\Persists requires the using class to implement App\Requirements\HasName, but it does not
 requirements.php:57:1 disallowed-subtype App\Requirements\Triangle is not allowed to be a subtype of sealed App\Requirements\Shape
 returns.php:13:16 void-result-used the result of write is used, but it returns void
-returns.php:13:9 void-return-value App\Returns\Log::forward returns void, but its return type is void
+returns.php:13:9 void-return-value App\Returns\Log::forward returns null, but its return type is void
 returns.php:18:9 empty-return-statement App\Returns\Log::count should return int, but the return statement is empty
 returns.php:36:9 never-return-statement App\Returns\Log::stop should never return, but has a return statement
 returns.php:41:19 void-result-used the result of write is used, but it returns void
@@ -1705,6 +1705,7 @@ unusedexpressions.php:30:5 unused-expression the result of this expression is no
 unusedexpressions.php:35:5 unused-expression the result of this expression is not used
 unusedexpressions.php:37:5 unused-expression the result of this expression is not used
 unusedexpressions.php:44:5 deprecated-syntax the backtick operator is deprecated since PHP 8.5
+unusedexpressions.php:46:5 redundant-condition $b is always true
 unusedexpressions.php:53:5 unused-expression the result of this expression is not used
 unusedexpressions.php:54:5 unused-expression the result of this expression is not used
 unusedexpressions.php:55:5 invalid-operand / on int and 0
@@ -1736,9 +1737,7 @@ unusedexpressions.php:94:6 unused-expression the result of this expression is no
 unusedexpressions.php:97:5 unused-pure-result calling strlen(...) on its own has no effect: it is pure and its result is not used
 unusedexpressions.php:98:5 unused-pure-result calling $p->m(...) on its own has no effect: it is pure and its result is not used
 unusedexpressions.php:99:5 unused-expression the result of this expression is not used
-unusedexpressions.php:100:12 redundant-condition $b is always true
 unusedexpressions.php:100:5 unused-expression the result of this expression is not used
-unusedexpressions.php:101:12 redundant-condition $b is always true
 unusedexpressions.php:101:18 redundant-condition $x = 1 is always true
 unusedexpressions.php:102:5 unused-expression the result of this expression is not used
 unusedexpressions.php:103:5 impossible-condition $s instanceof P is always false

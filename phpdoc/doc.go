@@ -190,3 +190,13 @@ func (d *Doc) TagsOf(kind TagKind) iter.Seq[*Tag] {
 		}
 	}
 }
+
+func (d *Doc) TypeAliases() iter.Seq[*Tag] {
+	return func(yield func(*Tag) bool) {
+		for i := range d.Tags {
+			if t := &d.Tags[i]; t.Kind == TagTypeAlias && t.Ident.Start < t.Ident.End && !yield(t) {
+				return
+			}
+		}
+	}
+}

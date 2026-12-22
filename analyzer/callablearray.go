@@ -165,7 +165,7 @@ func (a *Analyzer) classResponds(class string, receiver types.Type, method strin
 	if look, ok := k.Method(method); ok {
 		return response{trinaryYes, look.Member().Flags()&symbols.Static != 0}
 	}
-	if _, ok := a.extensionMethod(MemberAccess{Class: k, Receiver: receiver, Name: method}); ok || a.mixesInMethod(k, receiver, method) {
+	if _, ok := a.extensionMethod(accessOf(k, receiver, method)); ok || a.mixesInMethod(k, receiver, method) {
 		return response{trinaryYes, true}
 	}
 	if k.Decl().Flags()&symbols.Final != 0 {

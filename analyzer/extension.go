@@ -37,6 +37,7 @@ type Call struct {
 	args     []argument
 	scope    *scope
 	chain    ast.Expr
+	param    types.Type
 }
 
 type Link struct {
@@ -389,6 +390,7 @@ func (a *Analyzer) hookCall(c Call, args []argument, at ast.Span) Call {
 		a.typeBuf = append(a.typeBuf, arg.typ)
 		h.names = append(h.names, arg.name)
 	}
+	c.Receiver = boundReceiver(c.Receiver)
 	c.Args, c.Names = a.typeBuf[typed:len(a.typeBuf):len(a.typeBuf)], h.names[named:len(h.names):len(h.names)]
 	c.Arena, c.Caller, c.from, c.at, c.args, c.scope = a.arena, a.caller(), a, at, args, a.callScope
 	return c

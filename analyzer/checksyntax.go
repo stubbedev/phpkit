@@ -277,7 +277,8 @@ func (a *Analyzer) unsetProperty(e ast.Expr, s *scope) {
 		a.breach(InvalidUnset, p.Span(), msgUnsetReadonly, owner.Name(), look.Name())
 	case m.Body()&codex.HookedProperty != 0:
 		a.breach(InvalidUnset, p.Span(), msgUnsetHooked, owner.Name(), look.Name())
-	case a.cb.Version() >= token.PHP84 && look.Visibility() != symbols.Private && !implicitlyFinal(m) && owner.Flags()&symbols.Final == 0:
+	case fetched.receiver.Instance() && strings.EqualFold(fetched.receiver.Class(), owner.Name()):
+	case a.runsOnlySince(token.PHP84, s) && look.Visibility() != symbols.Private && !implicitlyFinal(m) && owner.Flags()&symbols.Final == 0:
 		a.breach(InvalidUnset, p.Span(), msgUnsetMayHook, owner.Name(), look.Name())
 	}
 }

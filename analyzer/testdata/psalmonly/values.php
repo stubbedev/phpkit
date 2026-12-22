@@ -130,3 +130,25 @@ function thrown(\Throwable $e): bool
 {
     return $e::class === 'RuntimeException' || $e::class === 'the message' || $e::class === \LogicException::class;
 }
+
+final class Defaults
+{
+    /** @var int-mask-of<Permission::*> */
+    public static int $granted = 0;
+
+    /** @param int-mask-of<Permission::*>|null $granted */
+    public static function reassigned(?int $granted = null): bool
+    {
+        $granted ??= self::$granted;
+
+        return $granted === Permission::READ;
+    }
+
+    /** @param int-mask-of<Permission::*> $granted */
+    public static function captured(int $granted): \Closure
+    {
+        return static function () use ($granted): bool {
+            return $granted === Permission::READ;
+        };
+    }
+}

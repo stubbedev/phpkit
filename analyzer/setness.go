@@ -283,7 +283,7 @@ func (a *Analyzer) propertySetness(e ast.Expr, check setCheck, found setness, s 
 		return maybeSet
 	}
 	if found == maybeSet {
-		found = check.holds(a, a.expand(a.propertyType(p.class, p.look, p.receiver)))
+		found = check.holds(a, a.propertyType(p.class, p.look, p.receiver))
 	}
 	if found == maybeSet || p.object.IsNil() {
 		return found

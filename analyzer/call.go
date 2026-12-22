@@ -125,7 +125,7 @@ func (a *Analyzer) declaredMethod(kind CallKind, k codex.Class, receiver types.T
 		d.member, d.look, d.ok = look.Member(), look, true
 		return d
 	}
-	if m, ok := a.extensionMethod(MemberAccess{Class: k, Receiver: receiver, Name: name}); ok {
+	if m, ok := a.extensionMethod(accessOf(k, receiver, name)); ok {
 		d.callable = m.Callable
 	}
 	return d
@@ -139,7 +139,7 @@ func (a *Analyzer) callableMethod(k codex.Class, receiver types.Type, name strin
 	if a.visible(visibilityQuery{receiver: k, owner: look.Declaring(), kind: symbols.Method, name: look.Name()}, look.Visibility()) {
 		return look, true
 	}
-	if _, extended := a.extensionMethod(MemberAccess{Class: k, Receiver: receiver, Name: name}); extended {
+	if _, extended := a.extensionMethod(accessOf(k, receiver, name)); extended {
 		return codex.Lookup{}, false
 	}
 	return look, true
@@ -607,6 +607,7 @@ func (a *Analyzer) retypedParams(d declared, params []parameter, args []argument
 	var out []parameter
 	for i := range params {
 		t, ok := extendedClosure(a, &a.hooks.parameterTypes, &a.hooks.retyping, d, args, func(e ParameterTypeExtension, c Call) (types.Type, bool) {
+			c.param = params[i].typ
 			return e.ParameterType(c, i)
 		})
 		if !ok {
@@ -738,11 +739,7 @@ func (a *Analyzer) invoke(c callee, args []argument, at ast.Span) (types.Type, [
 			if a.anyOf(want, isConditional) {
 				want = a.conditionals(want, c, matched, binds)
 			}
-			if m.arg.lambda {
-				want = a.bind(want, binds, c)
-			} else {
-				want = a.bindArgument(want, binds, c)
-			}
+			want = a.bindArgument(want, binds, c)
 			issue := Issue{Span: m.arg.span, subject: c.subject, name: m.param.name, position: m.position, types: [2]types.Type{want, m.arg.typ}}
 			if a.builtin(c) && passesItems(c.subject.name) {
 				want = a.withParams(want, a.neverIfUnknown)
@@ -788,7 +785,7 @@ func (a *Analyzer) invoke(c callee, args []argument, at ast.Span) (types.Type, [
 		return types.Type{}, slices.Clone(binds)
 	}
 	binds = a.markReturn(c, returns, binds, at)
-	return a.unwrapped(a.expand(a.bind(returns, binds, c))), slices.Clone(binds)
+	return a.nullForVoid(a.unwrapped(a.expand(a.bind(returns, binds, c)))), slices.Clone(binds)
 }
 
 func (a *Analyzer) writtenBack(m pairing, c callee, matched []pairing, binds []bound) (valued, bool) {
@@ -1588,14 +1585,25 @@ func (a *Analyzer) inferCallable(param, atom types.Type, binds *[]bound) {
 }
 
 func (a *Analyzer) bind(t types.Type, binds []bound, c callee) types.Type {
-	return a.substitute(t, binds, c, func(b bound) types.Type { return b.raw })
+	return a.substitute(t, binds, c, produced)
 }
 
 func (a *Analyzer) bindArgument(t types.Type, binds []bound, c callee) types.Type {
-	return a.substitute(t, binds, c, func(b bound) types.Type { return b.value })
+	return a.substitute(t, binds, c, accepted)
 }
 
-func (a *Analyzer) substitute(t types.Type, binds []bound, c callee, pick func(bound) types.Type) types.Type {
+type substitution struct{ whole, nested func(bound) types.Type }
+
+var (
+	accepted = substitution{whole: bound.inferred, nested: bound.inferred}
+	produced = substitution{whole: bound.inferred, nested: bound.generalized}
+)
+
+func (b bound) inferred() types.Type { return b.raw }
+
+func (b bound) generalized() types.Type { return b.value }
+
+func (a *Analyzer) substitute(t types.Type, binds []bound, c callee, as substitution) types.Type {
 	if t.IsNil() || !types.HasTemplate(t) && c.receiver.IsNil() {
 		return a.arena.Import(t)
 	}
@@ -1604,7 +1612,7 @@ func (a *Analyzer) substitute(t types.Type, binds []bound, c callee, pick func(b
 		case types.KindTemplate:
 			for _, b := range binds {
 				if sameTemplate(b.template, atom) && !b.absorbed() {
-					return pick(b), true
+					return as.whole(b), true
 				}
 			}
 			if v, ok := a.classArg(c, atom); ok {
@@ -1622,25 +1630,25 @@ func (a *Analyzer) substitute(t types.Type, binds []bound, c callee, pick func(b
 			return a.arena.Mixed(types.MixedAny), true
 		case types.KindNamed:
 			if atom.Late() != types.Exact && !c.receiver.IsNil() {
-				return a.lateBound(atom, binds, c), true
+				return a.lateBound(atom, binds, c, as), true
 			}
 			if atom.Len() > 0 && !atom.OwnTemplates() && types.HasTemplate(atom) {
-				return a.boundArguments(atom, atom.Class(), atom.Late(), binds, c), true
+				return a.boundArguments(atom, atom.Class(), atom.Late(), binds, c, as), true
 			}
 		case types.KindIntersection:
 			if types.HasTemplate(atom) {
-				return a.boundIntersection(atom, binds, c, pick)
+				return a.boundIntersection(atom, binds, c, as)
 			}
 		}
 		return types.Type{}, false
 	})
 }
 
-func (a *Analyzer) boundIntersection(atom types.Type, binds []bound, c callee, pick func(bound) types.Type) (types.Type, bool) {
+func (a *Analyzer) boundIntersection(atom types.Type, binds []bound, c callee, as substitution) (types.Type, bool) {
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	for part := range atom.Elems() {
-		if t := a.substitute(part, binds, c, pick); !isUnknown(t) {
+		if t := a.substitute(part, binds, c, as); !isUnknown(t) {
 			a.typeBuf = append(a.typeBuf, t)
 		}
 	}
@@ -1655,11 +1663,11 @@ func (a *Analyzer) boundIntersection(atom types.Type, binds []bound, c callee, p
 	return a.arena.Intersection(a.typeBuf[mark:]...), true
 }
 
-func (a *Analyzer) boundArguments(atom types.Type, class string, late types.Late, binds []bound, c callee) types.Type {
+func (a *Analyzer) boundArguments(atom types.Type, class string, late types.Late, binds []bound, c callee, as substitution) types.Type {
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	for i := range atom.Len() {
-		a.typeBuf = append(a.typeBuf, a.bindArgument(atom.At(i), binds, c))
+		a.typeBuf = append(a.typeBuf, a.substitute(atom.At(i), binds, c, substitution{whole: as.nested, nested: as.nested}))
 	}
 	return a.arena.Named(class, late, a.typeBuf[mark:]...)
 }
@@ -1687,19 +1695,40 @@ func (a *Analyzer) classArg(c callee, atom types.Type) (types.Type, bool) {
 	return arg, ok
 }
 
+func accessOf(k codex.Class, receiver types.Type, name string) MemberAccess {
+	return MemberAccess{Class: k, Receiver: boundReceiver(receiver), Name: name}
+}
+
+func boundReceiver(receiver types.Type) types.Type {
+	for receiver.Kind() == types.KindTemplate && !receiver.Bound().IsNil() {
+		receiver = receiver.Bound()
+	}
+	return receiver
+}
+
+func templateReceiver(object, atom types.Type) types.Type {
+	for held := range object.Atoms() {
+		if held.Kind() == types.KindTemplate && types.Equal(boundReceiver(held), atom) {
+			return held
+		}
+	}
+	return atom
+}
+
 func ownPart(receiver types.Type, k codex.Class) types.Type {
+	receiver = boundReceiver(receiver)
 	if receiver.Kind() != types.KindIntersection {
 		return receiver
 	}
 	for i := range receiver.Len() {
-		if part := receiver.At(i); part.Kind() == types.KindNamed && strings.EqualFold(part.Class(), k.Name()) {
+		if part := boundReceiver(receiver.At(i)); part.Kind() == types.KindNamed && strings.EqualFold(part.Class(), k.Name()) {
 			return part
 		}
 	}
 	return receiver
 }
 
-func (a *Analyzer) lateBound(atom types.Type, binds []bound, c callee) types.Type {
+func (a *Analyzer) lateBound(atom types.Type, binds []bound, c callee, as substitution) types.Type {
 	late := c.receiver.Late()
 	if atom.Len() == 0 && atom.Late() == types.Static && late == types.This {
 		return a.staticOfThis(c.receiver)
@@ -1713,7 +1742,7 @@ func (a *Analyzer) lateBound(atom types.Type, binds []bound, c callee) types.Typ
 	if late != types.Exact {
 		late = atom.Late()
 	}
-	return a.boundArguments(atom, c.receiver.Class(), late, binds, c)
+	return a.boundArguments(atom, c.receiver.Class(), late, binds, c, as)
 }
 
 func (a *Analyzer) staticOfThis(this types.Type) types.Type {
@@ -3009,6 +3038,9 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 			a.quiet++
 		}
 		a.union.opened = joins
+		if receiver == atom {
+			receiver = templateReceiver(object, atom)
+		}
 		t, ok := a.member(x, k, receiver)
 		a.union.opened = false
 		if unchecked {
@@ -3140,7 +3172,7 @@ func (a *Analyzer) objectClass(atom types.Type, x access, s *scope) (codex.Class
 	if atom.Kind() == types.KindIntersection {
 		var found codex.Class
 		for i := range atom.Len() {
-			part := atom.At(i)
+			part := boundReceiver(atom.At(i))
 			if part.Kind() != types.KindNamed {
 				continue
 			}
@@ -3204,7 +3236,7 @@ func (a *Analyzer) callMethod(kind CallKind, k codex.Class, receiver types.Type,
 	}
 	look, ok := a.callableMethod(k, receiver, name)
 	if !ok {
-		return a.missingMethod(kind, MemberAccess{Class: k, Receiver: receiver, Name: name}, args, at)
+		return a.missingMethod(kind, accessOf(k, receiver, name), args, at)
 	}
 	a.nameCase(look.Name(), name, at)
 	a.impure(look.Member(), k, args, at)
@@ -3254,7 +3286,7 @@ func (a *Analyzer) methodReferenced(k codex.Class, receiver types.Type, x access
 		a.memberUsed(k, look, x.at)
 		return a.closureOfMethod(declared{member: look.Member(), look: look, class: k, receiver: receiver, ok: true}), true
 	}
-	of := MemberAccess{Class: k, Receiver: receiver, Name: x.name}
+	of := accessOf(k, receiver, x.name)
 	if m, ok := a.extensionCalled(of); ok {
 		return a.closureOf(m.Callable), true
 	}
@@ -3423,7 +3455,7 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 	}
 	defer a.leaveCallee(a.enterCallee(c.ID()))
 	if !found {
-		x := MemberAccess{Class: k, Receiver: receiver, Name: name}
+		x := accessOf(k, receiver, name)
 		if c.Args().RestPlaceholder() {
 			if m, ok := a.extensionCalled(x); ok {
 				return a.closureOf(m.Callable)
@@ -3662,13 +3694,13 @@ func (a *Analyzer) property(k codex.Class, receiver types.Type, name string, at 
 		}
 		a.memberUsed(k, look, at)
 		a.declareSource(a.boundNative(look.Member().Native(), nil, callee{receiver: receiver, class: k}))
-		return a.refinedProperty(MemberAccess{Class: k, Receiver: receiver, Name: name}, a.shapedProperty(receiver, name, a.orMixed(a.unwrapped(a.propertyType(k, look, receiver))))), true
+		return a.refinedProperty(accessOf(k, receiver, name), a.shapedProperty(receiver, name, a.orMixed(a.unwrapped(a.propertyType(k, look, receiver))))), true
 	}
 	if t, ok := a.enumProperty(k, receiver, name); ok {
 		return t, true
 	}
 	for _, e := range a.hooks.properties {
-		if t, ok := e.Property(a.arena, MemberAccess{Class: k, Receiver: receiver, Name: name}); ok {
+		if t, ok := e.Property(a.arena, accessOf(k, receiver, name)); ok {
 			return t, true
 		}
 	}
@@ -3757,8 +3789,7 @@ func (a *Analyzer) refinedProperty(x MemberAccess, declared types.Type) types.Ty
 }
 
 func (a *Analyzer) propertyType(k codex.Class, look codex.Lookup, receiver types.Type) types.Type {
-	t := a.memberType(look)
-	return a.bind(t, nil, callee{receiver: receiver, class: k})
+	return a.expand(a.bind(a.memberType(look), nil, callee{receiver: receiver, class: k}))
 }
 
 func (a *Analyzer) settableType(k codex.Class, look codex.Lookup, receiver, declared types.Type) types.Type {
@@ -4258,8 +4289,7 @@ func (a *Analyzer) objectTyped(t types.Type) bool {
 }
 
 func (a *Analyzer) constFetch(c ast.ConstFetch, s *scope) types.Type {
-	text := c.Name().Span().Text(a.src.Text)
-	if t, ok := codex.KeywordConstant(a.arena, text); ok {
+	if t, ok := codex.KeywordConstant(a.arena, c.Name().Span().Text(a.src.Text)); ok {
 		return t
 	}
 	k, name, found := a.constantNamed(c.Name())
@@ -4270,10 +4300,7 @@ func (a *Analyzer) constFetch(c ast.ConstFetch, s *scope) types.Type {
 		return a.arena.Mixed(types.MixedAny)
 	}
 	a.used(usage{doc: k.Doc(), owner: k.Name(), what: subject{name: k.Name()}}, c.Span())
-	if held, ok := a.heldConstant(k.Name(), s); ok {
-		return held
-	}
-	return a.constantType(k)
+	return a.heldConstant(k.Name(), a.constantType(k), a.fullyQualified(c), s)
 }
 
 func (a *Analyzer) constantNamed(n ast.Name) (codex.Constant, string, bool) {
@@ -4344,7 +4371,15 @@ func (a *Analyzer) callTemplates(t types.Type, who subject, from int) {
 func (a *Analyzer) resolved(template types.Type, matched []pairing, binds []bound) bool {
 	return indexBound(binds, template) >= 0 ||
 		slices.ContainsFunc(matched, func(m pairing) bool {
-			return m.arg.typ.IsNil() && types.HasTemplateNamed(m.param.typ, template)
+			return m.arg.typ.IsNil() && types.HasTemplateNamed(m.param.typ, template) || a.absorbed(m, template)
+		})
+}
+
+func (a *Analyzer) absorbed(m pairing, template types.Type) bool {
+	return m.param.typ.IsUnion() && isUnknown(m.arg.typ) &&
+		a.anyOf(m.param.typ, func(atom types.Type) bool { return sameTemplate(atom, template) }) &&
+		a.anyOf(m.param.typ, func(atom types.Type) bool {
+			return isTemplate(atom) && !sameTemplate(atom, template) && isUnknown(atom.Bound())
 		})
 }
 

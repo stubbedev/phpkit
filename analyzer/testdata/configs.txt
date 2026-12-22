@@ -5,6 +5,7 @@ pragmas 8 - unused-pragma
 flow 8 - unused-variable,unused-parameter,missing-throws-docblock
 checks 8 - deprecated-usage,internal-usage,impure-function-call
 strict 9 - -
+agreed 9 - -
 implicit 10 bleeding-edge -
 implicitpurity 8 - -
 loose 5 - -

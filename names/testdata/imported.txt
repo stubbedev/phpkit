@@ -1,0 +1,7 @@
+# A class name, the text in the class source at whose offset it is written, and the class a use statement imports it as, or a dash when none does.
+`C` `/** after` `B\C`
+`c` `/** after` `B\C`
+`C` `/** first` -
+`F` `/** after` `D\E`
+`Z` `/** after` -
+`C` `/** braced` -

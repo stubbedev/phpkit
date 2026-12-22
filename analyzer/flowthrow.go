@@ -18,6 +18,42 @@ type catching struct {
 	throws throwFrame
 }
 
+type finalizing struct {
+	scope   *scope
+	catches int
+	exits   int
+}
+
+type covering struct {
+	catches int
+	finals  int
+}
+
+func (a *Analyzer) covering() covering {
+	return covering{catches: len(a.flow.catches), finals: len(a.flow.finals)}
+}
+
+func (a *Analyzer) enterFinal() {
+	left := a.fresh()
+	left.exited = true
+	a.flow.finals = append(a.flow.finals, finalizing{scope: left, catches: len(a.flow.catches), exits: len(a.exits)})
+}
+
+func (a *Analyzer) leaveFinal() *scope {
+	n := len(a.flow.finals) - 1
+	left := a.flow.finals[n].scope
+	a.flow.finals = a.flow.finals[:n]
+	return left
+}
+
+func (a *Analyzer) leaveThrough(target int, s *scope) {
+	for _, f := range a.flow.finals[a.flow.base.finals:] {
+		if target < f.exits {
+			a.absorb(f.scope, s)
+		}
+	}
+}
+
 type throwSite struct {
 	span ast.Span
 	typ  types.Type
@@ -80,7 +116,9 @@ func (a *Analyzer) leaveTry(t ast.Try) (*scope, unreachable) {
 	a.flow.catches = a.flow.catches[:n]
 	dead := a.deadCatches(t, a.flow.points[c.throws.from:])
 	a.uncaught(t, c.throws)
-	a.mayThrow(c.scope)
+	if !a.check.Contains(c.caught, a.arena.Named(token.TextThrowable, types.Exact)) {
+		a.mayThrow(c.scope)
+	}
 	return c.scope, dead
 }
 
@@ -637,8 +675,12 @@ func requiresAncestor(c codex.ClassLike) bool {
 }
 
 func (a *Analyzer) mayThrow(s *scope) {
-	if n := len(a.flow.catches); n > a.flow.base {
-		a.absorb(a.flow.catches[n-1].scope, s)
+	catches := len(a.flow.catches)
+	for i := len(a.flow.finals) - 1; i >= a.flow.base.finals && a.flow.finals[i].catches == catches; i-- {
+		a.absorb(a.flow.finals[i].scope, s)
+	}
+	if catches > a.flow.base.catches {
+		a.absorb(a.flow.catches[catches-1].scope, s)
 	}
 }
 
@@ -650,7 +692,7 @@ func (a *Analyzer) throw(span ast.Span, thrown types.Type) {
 }
 
 func (a *Analyzer) catchesAround(thrown types.Type) bool {
-	for _, c := range a.flow.catches[a.flow.base:] {
+	for _, c := range a.flow.catches[a.flow.base.catches:] {
 		if a.check.Contains(c.caught, thrown) {
 			return true
 		}

@@ -157,12 +157,16 @@ func run(ctx context.Context, cacheDir string, out outDirs, log io.Writer) error
 	if err != nil {
 		return err
 	}
+	properties, err := readStormProperties(jb, g, newBase(reflection).classes)
+	if err != nil {
+		return err
+	}
 	stubbed := stubClasses(stubs)
 	for v := token.PHP74; v <= target; v++ {
 		added[v] = append(added[v], extensions.added(b, v)...)
 		maps.Copy(throws[v], resolveMethodThrows(b, stubbed, methods[v], fms[v]))
 	}
-	overlays, err := buildVersioned(b, g, inputs{fms: fms, docs: docs, throws: throws, stubs: stubs, added: added, at: at}, n, &rep)
+	overlays, err := buildVersioned(b, g, inputs{fms: fms, docs: docs, throws: throws, stubs: slices.Concat(stubs, properties), added: added, at: at}, n, &rep)
 	if err != nil {
 		return err
 	}

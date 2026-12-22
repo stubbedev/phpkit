@@ -208,7 +208,14 @@ func (a *Analyzer) heldAt(key string, s *scope) (types.Type, bool) {
 func (a *Analyzer) mixedOr(v valued) valued { return v.each(a.orMixed) }
 
 func (a *Analyzer) withoutNull(v valued) valued {
-	return v.each(func(t types.Type) types.Type { return a.without(t, types.KindNull) })
+	return v.each(a.nonNull)
+}
+
+func (a *Analyzer) nonNull(t types.Type) types.Type {
+	if t.Kind() == types.KindMixed {
+		return a.check.Subtract(a.arena, t, a.arena.Null(), &a.cases)
+	}
+	return a.without(t, types.KindNull)
 }
 
 func (a *Analyzer) truthy(t types.Type) types.Type {
@@ -230,7 +237,7 @@ func (a *Analyzer) annotationHeld(tag written, s *scope) valued {
 	return normalized(tag.typ, held.native)
 }
 
-func (a *Analyzer) storedIn(d ast.ArrayDimFetch, container, key, value valued) valued {
+func (a *Analyzer) storedIn(d offsetTarget, container, key, value valued) valued {
 	t := a.stored(d, container.typ, key.typ, value.typ)
 	switch {
 	case container.certain() && key.certain() && value.certain():

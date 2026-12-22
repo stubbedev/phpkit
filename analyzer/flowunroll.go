@@ -210,18 +210,41 @@ func (a *Analyzer) unrolledShape(f ast.Foreach, shape, native types.Type, s *sco
 var iterationTargetCodes = offsetWriteCodes.union(arrayKeyCodes)
 
 func (a *Analyzer) bindIteration(f ast.Foreach, it iteration, body *scope) {
+	if a.narrowable(f.Subject()) {
+		if held := a.quietly(f.Subject(), body).typ; !held.IsNil() && a.allOf(held, isArray) && !a.allOf(held, types.Type.NonEmpty) {
+			a.refineNonEmpty(f.Subject(), body)
+		}
+	}
 	outer := a.silence(iterationTargetCodes)
 	if !f.Key().IsNil() {
 		a.assign(f.Key(), it.key, body)
 	}
 	a.assign(f.Value(), it.value, body)
 	a.silent = outer
-	if name, dim, ok := a.iterationDim(f); ok && !it.value.typ.IsNil() {
-		if array, _ := body.get(name); a.allOf(array.typ, isArray) {
-			body.narrowPath(dim, it.value)
-		}
-	}
+	a.trackIteration(f, it.value, body)
 	a.bindKeyed(f, body)
+}
+
+func (a *Analyzer) trackIteration(f ast.Foreach, value valued, body *scope) {
+	if v, ok := ast.As[ast.Variable](f.Value()); ok {
+		body.bind(ast.VariableName(a.src.Text, v), boundByForeach)
+	}
+	key, ok := ast.As[ast.Variable](f.Key())
+	if !ok {
+		return
+	}
+	body.bind(ast.VariableName(a.src.Text, key), boundByForeach)
+	if value.typ.IsNil() || f.ByRef() || !a.narrowable(f.Subject()) {
+		return
+	}
+	name, dim, ok := a.iterationDim(f)
+	if !ok {
+		name = a.pathKey(f.Subject())
+		dim = a.variableDim(name, key)
+	}
+	if array, held := body.get(name); held && a.allOf(array.typ, isArray) || !held && a.allOf(a.quietly(f.Subject(), body).typ, isArray) {
+		body.narrowPath(dim, value)
+	}
 }
 
 func (a *Analyzer) bindKeyed(f ast.Foreach, body *scope) {

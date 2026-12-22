@@ -168,8 +168,15 @@ func (c *Checker) minusAtom(dst *Arena, x, r Type) Type {
 		return dst.prefixedString(stringMinus(x.StringFlags(), r.Literal()), x.typedPrefix(), token.TextNone)
 	case xk == KindString && rk == KindString:
 		return c.stringComplement(dst, x, r)
-	case xk == KindMixed && x.Mixed() == MixedAny && rk == KindNull && x.Subtracted().IsNil():
-		return dst.Mixed(MixedNonNull)
+	case xk == KindMixed && x.Mixed() == MixedAny && rk == KindNull:
+		nonNull := dst.Mixed(MixedNonNull)
+		if x.Explicit() {
+			nonNull = dst.explicitMixed(MixedNonNull)
+		}
+		if x.Subtracted().IsNil() {
+			return nonNull
+		}
+		return dst.mixedWithout(nonNull, dst.Import(x.Subtracted()))
 	case xk == KindMixed && subtractable.has(rk) && c.inMixed(x.Mixed(), r):
 		return dst.mixedWithout(x, dst.subtractedWith(x, r))
 	case xk == KindObject && objectSubtractable.has(rk):

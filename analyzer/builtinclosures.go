@@ -18,23 +18,29 @@ const (
 	iteratedArg      = 0
 	iterationCallArg = 1
 	filterModeArg    = 2
+	mapperArg        = 0
+	mappedArgs       = 1
 	walkExtraArg     = 2
 )
 
-type closureParams func(c Call) ([]types.Type, bool)
+type closureParams struct {
+	arg   int
+	types func(c Call) ([]types.Type, bool)
+}
 
 var builtinClosureParams = map[string]closureParams{
-	functionArrayFilter:  filteredParams,
-	functionArrayFind:    valueKeyParams,
-	functionArrayFindKey: valueKeyParams,
-	functionArrayAny:     valueKeyParams,
-	functionArrayAll:     valueKeyParams,
-	functionArrayWalk:    walkedParams,
+	functionArrayFilter:  {iterationCallArg, filteredParams},
+	functionArrayFind:    {iterationCallArg, valueKeyParams},
+	functionArrayFindKey: {iterationCallArg, valueKeyParams},
+	functionArrayAny:     {iterationCallArg, valueKeyParams},
+	functionArrayAll:     {iterationCallArg, valueKeyParams},
+	functionArrayWalk:    {iterationCallArg, walkedParams},
+	functionArrayMap:     {mapperArg, mappedParams},
 }
 
 func passesItems(function string) bool {
 	_, ok := builtinClosureParams[function]
-	return ok || function == functionArrayMap
+	return ok
 }
 
 type builtinClosureTyping struct{}
@@ -42,10 +48,51 @@ type builtinClosureTyping struct{}
 func (builtinClosureTyping) Callees() []Callee { return calleesOf(builtinClosureParams) }
 
 func (builtinClosureTyping) ClosureParams(c Call, arg int) ([]types.Type, bool) {
-	if arg != iterationCallArg {
+	typing := builtinClosureParams[c.Callee.Name]
+	if arg != typing.arg {
 		return nil, false
 	}
-	return builtinClosureParams[c.Callee.Name](c)
+	return typing.types(c)
+}
+
+func mappedParams(c Call) ([]types.Type, bool) {
+	if len(c.args) <= mappedArgs+1 || len(c.args) != len(c.Args) {
+		return nil, false
+	}
+	params, longest, padded := make([]types.Type, 0, len(c.args)-mappedArgs), 0, true
+	for i, t := range c.Args[mappedArgs:] {
+		if c.args[mappedArgs+i].unpack {
+			return nil, false
+		}
+		size, sized := c.greatestSize(t)
+		longest, padded = max(longest, size), padded && sized
+		params = append(params, c.itemOf(t))
+	}
+	for i, t := range params {
+		if size, _ := c.greatestSize(c.Args[mappedArgs+i]); padded && size != longest {
+			params[i] = c.Arena.Union(t, c.Arena.Null())
+		}
+	}
+	return params, true
+}
+
+func (c Call) itemOf(t types.Type) types.Type {
+	if isUnknown(t) {
+		return c.from.orMixed(t)
+	}
+	_, value := c.from.keyValue(t)
+	return value
+}
+
+func (c Call) greatestSize(t types.Type) (int, bool) {
+	if t.IsNil() || !c.from.allOf(t, sealedShape) {
+		return 0, false
+	}
+	greatest := 0
+	for atom := range t.Atoms() {
+		greatest = max(greatest, atom.Len())
+	}
+	return greatest, true
 }
 
 func (c Call) iterated() (key, value types.Type, ok bool) {

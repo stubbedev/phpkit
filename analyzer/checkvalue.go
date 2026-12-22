@@ -184,7 +184,7 @@ func (a *Analyzer) interpolated(n ast.InterpolatedString, s *scope) types.Type {
 		if part.Kind() != ast.KindStringPart {
 			a.convertsToString(t, conversionInterpolation, part.Span())
 		}
-		return t
+		return a.objectsAsText(t)
 	})
 }
 
@@ -1112,6 +1112,9 @@ func (a *Analyzer) withHeld(container, key, value types.Type) types.Type {
 func (a *Analyzer) withoutOffset(container, key types.Type) types.Type {
 	ar := a.arena
 	literal := literalKey(key)
+	if a.anyOf(container, scalarContainer) {
+		return ar.UnresolvedMixed()
+	}
 	return ar.Map(container, func(atom types.Type) (types.Type, bool) {
 		switch atom.Kind() {
 		case types.KindShape:
@@ -1131,6 +1134,10 @@ func (a *Analyzer) withoutOffset(container, key types.Type) types.Type {
 		}
 		return atom, true
 	})
+}
+
+func scalarContainer(t types.Type) bool {
+	return !isNull(t) && !isArray(t) && notObject(t.Kind())
 }
 
 func (a *Analyzer) shapeWithoutOffset(shape, key types.Type, literal bool) types.Type {

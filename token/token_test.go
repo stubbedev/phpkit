@@ -21,6 +21,7 @@ const (
 	errNamesBoth      = "%s names both %d and %d"
 	errVersionGot     = "%s: got %v, %v"
 	errVersionPrints  = "%v prints as %s"
+	errVersionID      = "%v has ID %d, want %d"
 	errClosestGrammar = "%s lexes with the closest grammar %v, got %v, %v"
 	errMustNotParse   = "%q must not parse"
 	errIntroduced     = "kinds exist from the version that introduced them"
@@ -63,13 +64,16 @@ func TestEveryKindHasAPHPName(t *testing.T) {
 }
 
 func TestParseVersion(t *testing.T) {
-	for _, c := range casefile.Fixed(t, versionCases, 2) {
+	for _, c := range casefile.Fixed(t, versionCases, 3) {
 		in, want := c[0], Version(casefile.Int(t, c[1]))
 		if got, err := ParseVersion(in); err != nil || got != want {
 			t.Errorf(errVersionGot, in, got, err)
 		}
 		if want.String() != in[:versionPrefixLen] {
 			t.Errorf(errVersionPrints, want, want.String())
+		}
+		if got, id := want.ID(), int64(casefile.Int(t, c[2])); got != id {
+			t.Errorf(errVersionID, want, got, id)
 		}
 	}
 	for _, c := range casefile.Fixed(t, closestCases, 2) {

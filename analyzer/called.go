@@ -21,6 +21,7 @@ type walking struct {
 	current string
 	scan    *classScan
 	callers *callerScan
+	guards  []variable
 }
 
 type calledKey struct {

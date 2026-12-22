@@ -23,7 +23,7 @@ func (a *Analyzer) widenedShapes(before, after types.Type, depth int) types.Type
 	case was.Kind() == types.KindNever, types.Equal(was, now):
 		return a.arena.Union(grown, now)
 	}
-	return a.arena.Union(grown, a.widenedAtoms(was, a.arena.Union(was, now)))
+	return a.arena.Union(grown, a.widenedAt(was, a.arena.Union(was, now), depth))
 }
 
 func (a *Analyzer) grownShapes(before, after types.Type, depth int) types.Type {
@@ -208,7 +208,49 @@ func (a *Analyzer) generalized(pair shapePair, depth int) types.Type {
 	if a.bothShaped(pair.before, pair.after) {
 		return a.widenedShapes(pair.before, pair.after, depth)
 	}
-	return a.widenedAtoms(pair.before, a.arena.Union(pair.before, pair.after))
+	return a.widenedAt(pair.before, a.arena.Union(pair.before, pair.after), depth)
+}
+
+func (a *Analyzer) widenedAt(before, after types.Type, depth int) types.Type {
+	switch {
+	case a.bothShaped(before, after):
+		return a.widenedShapes(before, after, depth)
+	case a.anyOf(before, generalArray) && a.anyOf(after, isArray):
+		return a.widenedArrays(before, after, depth)
+	case a.anyOf(after, generalArray), a.anyOf(after, isArray) && !a.anyOf(before, isArray):
+		return a.besides(a.filter(after, isArray), before, after)
+	}
+	return a.widenedAtoms(before, after)
+}
+
+func (a *Analyzer) besides(arrays, before, after types.Type) types.Type {
+	notArray := func(t types.Type) bool { return !isArray(t) }
+	rest := a.filter(after, notArray)
+	if rest.Kind() == types.KindNever {
+		return arrays
+	}
+	return a.arena.Union(arrays, a.widenedAtoms(a.filter(before, notArray), rest))
+}
+
+func (a *Analyzer) widenedArrays(before, after types.Type, depth int) types.Type {
+	was, now := a.filter(before, isArray), a.filter(after, isArray)
+	key, value := a.keyValue(was)
+	nowKey, nowValue := a.keyValue(now)
+	if a.allOf(value, generalArray) && a.allOf(nowValue, generalArray) {
+		if x, y := a.arrayDepth(value), a.arrayDepth(nowValue); x != y && max(x, y)+depth > generalizedDepthLimit {
+			value, nowValue = a.arena.Mixed(types.MixedAny), a.arena.Mixed(types.MixedAny)
+		}
+	}
+	value = a.generalized(shapePair{value, nowValue}, depth+1)
+	size := types.MaybeEmpty
+	if a.allOf(was, types.Type.NonEmpty) && a.allOf(now, types.Type.NonEmpty) {
+		size = types.NonEmptySize
+	}
+	grown := a.arena.Array(a.generalized(shapePair{key, nowKey}, depth+1), value, size)
+	if a.allOf(was, types.Type.IsList) && a.allOf(now, types.Type.IsList) {
+		grown = a.arena.List(value, size)
+	}
+	return a.besides(grown, before, after)
 }
 
 func (a *Analyzer) arrayDepth(t types.Type) int {

@@ -338,7 +338,6 @@ func (a *Analyzer) idle(f function) {
 }
 
 func (a *Analyzer) watched(f function, body ast.Block, s *scope) *effects {
-	defer a.release(s)
 	declared, idle := f.effects, a.mayBeIdle(f.member, f.class, body)
 	if idle && declared == nil {
 		f.effects = a.idleEffects(f.member, body)

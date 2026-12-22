@@ -212,23 +212,23 @@ func (a *Analyzer) traversed(named types.Type) (types.Type, types.Type) {
 	if lifted, ok := a.cb.Lift(a.arena, named, token.TextTraversable); ok && lifted.Len() >= 2 {
 		key, value = lifted.At(0), lifted.At(1)
 	}
-	if !isUnknown(key) && !isUnknown(value) {
-		return key, value
-	}
 	k, ok := a.classNamed(named.Class())
-	if !ok || !k.Extends(token.TextIterator) {
+	if ok && k.Extends(token.TextDOMNamedNodeMap) {
+		return a.arena.ExplicitMixed(), value
+	}
+	if !isUnknown(key) && !isUnknown(value) || !ok || !k.Extends(token.TextIterator) {
 		return key, value
 	}
 	if isUnknown(key) {
-		key = a.iteratorReturn(k, named, methodKey, key)
+		key = a.declaredReturnOf(k, named, methodKey, key)
 	}
 	if isUnknown(value) {
-		value = a.iteratorReturn(k, named, methodCurrent, value)
+		value = a.declaredReturnOf(k, named, methodCurrent, value)
 	}
 	return key, value
 }
 
-func (a *Analyzer) iteratorReturn(k codex.Class, receiver types.Type, method string, fallback types.Type) types.Type {
+func (a *Analyzer) declaredReturnOf(k codex.Class, receiver types.Type, method string, fallback types.Type) types.Type {
 	look, ok := k.Method(method)
 	if !ok {
 		return fallback
@@ -272,6 +272,10 @@ func (a *Analyzer) accepts(declared, given types.Type) acceptance {
 	}
 	declared = a.expand(declared)
 	given = a.expand(given)
+	given = a.withoutStaticInstances(given)
+	if a.anyOf(declared, isVoid) {
+		declared = a.arena.Union(declared, a.arena.Null())
+	}
 	if a.strict&StrictFloats == 0 {
 		declared, given = a.widenFloats(declared), a.widenParamFloats(given)
 	}
@@ -385,6 +389,19 @@ func onlyClosure(t types.Type) bool {
 }
 
 func opaqueCallable(t types.Type) bool { return t.Kind() == types.KindCallable && !t.HasSignature() }
+
+func (a *Analyzer) withoutStaticInstances(t types.Type) types.Type {
+	if !t.IsUnion() || !a.anyOf(t, isStaticObject) {
+		return t
+	}
+	return a.filter(t, func(atom types.Type) bool {
+		return !atom.Instance() || !a.anyOf(t, func(other types.Type) bool {
+			return isStaticObject(other) && (strings.EqualFold(atom.Class(), other.Class()) || a.subclassOf(atom, other))
+		})
+	})
+}
+
+func isStaticObject(t types.Type) bool { return t.Kind() == types.KindNamed && t.Late() != types.Exact }
 
 func (a *Analyzer) checkAccepts(declared, given types.Type) bool {
 	switch {
@@ -913,8 +930,25 @@ func (a *Analyzer) implicitlyAccepted(declared, atom types.Type) bool {
 		return a.anyOf(declared, func(d types.Type) bool {
 			return d.Kind() == types.KindShape && !d.Unsealed() && !d.IsList() && a.check.Contains(d, a.keysOf(atom, d))
 		})
+	case types.KindArray, types.KindList:
+		return a.anyOf(declared, func(d types.Type) bool { return sealedShape(d) && a.itemsAccept(d, atom) })
 	}
 	return false
+}
+
+func (a *Analyzer) itemsAccept(shape, array types.Type) bool {
+	key, value := a.keyValue(array)
+	for item := range shape.Elems() {
+		held := array.NonEmpty() && types.Equal(key, item.Key())
+		switch {
+		case !held && !item.Optional():
+			return false
+		case !a.check.Contains(key, item.Key()):
+		case !a.checkAccepts(item.Value(), value):
+			return false
+		}
+	}
+	return true
 }
 
 func (a *Analyzer) keysOf(given, declared types.Type) types.Type {
@@ -933,6 +967,19 @@ func (a *Analyzer) keysOf(given, declared types.Type) types.Type {
 }
 
 func isPlainString(t types.Type) bool { return t.Kind() == types.KindString && t.StringFlags() == 0 }
+
+func (a *Analyzer) objectsAsText(t types.Type) types.Type {
+	return a.arena.Map(t, func(atom types.Type) (types.Type, bool) {
+		if atom.Kind() != types.KindNamed {
+			return types.Type{}, false
+		}
+		k, ok := a.classNamed(atom.Class())
+		if !ok {
+			return types.Type{}, false
+		}
+		return a.declaredReturnOf(k, atom, token.TextToString, a.arena.String(0)), true
+	})
+}
 
 func isStringable(t types.Type) bool {
 	return t.Kind() == types.KindNamed && strings.EqualFold(t.Class(), token.TextStringable)

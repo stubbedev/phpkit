@@ -22,6 +22,14 @@ const (
 	interpolating  = string(rune(token.CharBackslash)) + token.TextVariablePrefix
 )
 
+type binding uint8
+
+const (
+	boundByWrite binding = iota
+	boundByParameter
+	boundByForeach
+)
+
 type variable struct {
 	name string
 	valued
@@ -29,6 +37,7 @@ type variable struct {
 	alias  uint32
 	maybe  bool
 	path   bool
+	bound  binding
 }
 
 type fact struct {
@@ -99,7 +108,7 @@ func (s *scope) setVariable(name string, t valued) {
 	}
 	for j := range s.vars {
 		if j != i && s.vars[j].alias == alias {
-			s.vars[j].valued, s.vars[j].maybe = t, false
+			s.vars[j].valued, s.vars[j].maybe, s.vars[j].bound = t, false, boundByWrite
 			s.forgetIndexed(s.vars[j].name)
 		}
 	}
@@ -113,6 +122,17 @@ func (s *scope) names() []string {
 		}
 	}
 	return names
+}
+
+func (s *scope) bind(name string, by binding) {
+	if i := s.find(name); i >= 0 {
+		s.vars[i].bound = by
+	}
+}
+
+func (s *scope) holdsBinding(name string, by binding) bool {
+	v, ok := s.get(name)
+	return ok && v.bound == by
 }
 
 func (s *scope) possibly(name string) { s.vars[s.find(name)].maybe = true }
@@ -133,7 +153,7 @@ func (s *scope) forgetIndexed(name string) {
 	s.vars = slices.DeleteFunc(s.vars, func(v variable) bool { return v.path && indexedBy(v.name, name) })
 	s.forgetSetters(func(key string) bool { return indexedBy(key, name) })
 	if len(s.facts) > 0 {
-		s.facts = slices.DeleteFunc(s.facts, func(f fact) bool { return f.path && indexedBy(f.variable, name) })
+		s.facts = slices.DeleteFunc(s.facts, func(f fact) bool { return f.path && indexedBy(f.variable, name) || indexedBy(f.subject, name) })
 	}
 }
 
@@ -305,19 +325,43 @@ func (a *Analyzer) correlate(facts []fact, own, other *scope) []fact {
 	return facts
 }
 
-func (a *Analyzer) sharedFacts(own, other []fact) []fact {
-	shared := own[:0]
-	for _, f := range own {
-		i := slices.IndexFunc(other, func(o fact) bool { return f.matches(o) })
-		if i < 0 {
-			continue
+func (a *Analyzer) joinFacts(own, other *scope) []fact {
+	facts, held := own.facts, len(own.facts)
+	for _, f := range other.facts {
+		if !slices.ContainsFunc(facts[:held], f.matches) && a.holdsAnyway(f, own) {
+			facts = append(facts, f)
 		}
-		if other[i].typ != f.typ {
+	}
+	joined := facts[:0]
+	for _, f := range facts[:held] {
+		i := slices.IndexFunc(other.facts, f.matches)
+		switch {
+		case i < 0 && !a.holdsAnyway(f, other):
+			continue
+		case i >= 0 && other.facts[i].typ != f.typ:
 			f.typ = a.arena.WithoutPrefix(f.typ)
 		}
-		shared = append(shared, f)
+		joined = append(joined, f)
 	}
-	return shared
+	return append(joined, facts[held:]...)
+}
+
+func (a *Analyzer) holdsAnyway(f fact, s *scope) bool {
+	if subject, ok := s.get(f.subject); ok && !subject.maybe && !subject.typ.IsNil() && a.rulesOut(subject.typ, f) {
+		return true
+	}
+	held, ok := s.get(f.variable)
+	if !ok || held.maybe || held.typ.IsNil() || f.typ.IsNil() {
+		return false
+	}
+	return types.Equal(held.typ, f.typ) || a.check.Contains(f.typ, held.typ) && types.Equal(a.arena.Union(f.typ, held.typ), f.typ)
+}
+
+func (a *Analyzer) rulesOut(held types.Type, f fact) bool {
+	if f.guard.IsNil() {
+		return types.Truthiness(held) == ordered(!f.truthy, f.truthy)
+	}
+	return a.check.Intersect(a.arena, held, f.guard).Kind() == types.KindNever
 }
 
 func (f fact) matches(o fact) bool {
@@ -412,9 +456,7 @@ func (a *Analyzer) absorb(dst, src *scope) {
 		return
 	}
 	dst.setters = a.joinSetters(dst, src)
-	if len(dst.facts) > 0 {
-		dst.facts = a.sharedFacts(dst.facts, src.facts)
-	}
+	dst.facts = a.joinFacts(dst, src)
 	dst.facts = a.correlate(a.correlate(dst.facts, dst, src), src, dst)
 	kept := dst.vars[:0]
 	for _, v := range dst.vars {
@@ -423,6 +465,9 @@ func (a *Analyzer) absorb(dst, src *scope) {
 		case ok:
 			v.valued = v.with(other.valued, a.join)
 			v.maybe = v.maybe || other.maybe
+			if v.bound != other.bound {
+				v.bound = boundByWrite
+			}
 			if v.alias != other.alias {
 				v.alias = 0
 			}

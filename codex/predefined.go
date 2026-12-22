@@ -13,7 +13,7 @@ const (
 	constantPHPMajorVersion     = "PHP_MAJOR_VERSION"
 	constantPHPMinorVersion     = "PHP_MINOR_VERSION"
 	constantPHPReleaseVersion   = "PHP_RELEASE_VERSION"
-	constantPHPVersionID        = "PHP_VERSION_ID"
+	ConstantPHPVersionID        = "PHP_VERSION_ID"
 	constantPHPBuildDate        = "PHP_BUILD_DATE"
 	constantPHPBuildProvider    = "PHP_BUILD_PROVIDER"
 	constantPHPZTS              = "PHP_ZTS"
@@ -82,7 +82,7 @@ const (
 	shlibSuffixUnix    = "so"
 	shlibSuffixWindows = "dll"
 
-	minAnalyzableVersionID = 50207
+	MinAnalyzableVersionID = 50207
 	minMajorVersion        = 5
 	minWindowsMajor        = 4
 	int32Size              = 4
@@ -109,8 +109,8 @@ func PredefinedConstant(a *types.Arena, name string) (types.Type, bool) {
 		return atLeast(a, minMajorVersion), true
 	case constantPHPMinorVersion, constantPHPReleaseVersion, constantWindowsVersionMinor:
 		return atLeast(a, 0), true
-	case constantPHPVersionID:
-		return atLeast(a, minAnalyzableVersionID), true
+	case ConstantPHPVersionID:
+		return atLeast(a, MinAnalyzableVersionID), true
 	case constantWindowsVersionMajor:
 		return atLeast(a, minWindowsMajor), true
 	case constantPHPMaxPathLen, constantPHPFloatDig, constantPHPFDSetSize, constantCompilerHaltOffset,

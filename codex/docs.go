@@ -207,7 +207,7 @@ func (s *scanner) template(d templateDecl, o templateOwner, into *[]named) {
 }
 
 func (s *scanner) aliases(doc *phpdoc.Doc) list {
-	for t := range doc.TagsOf(phpdoc.TagTypeAlias) {
+	for t := range doc.TypeAliases() {
 		name := t.Ident.Text(s.src)
 		s.scope.aliases = append(s.scope.aliases, named{name, s.arena.Alias(s.scope.self, name)})
 	}
@@ -215,16 +215,23 @@ func (s *scanner) aliases(doc *phpdoc.Doc) list {
 	s.scope.aliases = s.importedAliases(doc, s.scope.aliases)
 	first := len(s.f.aliases)
 	defer func() { s.scope.fnTemplates = s.scope.fnTemplates[:0] }()
-	for t := range doc.TagsOf(phpdoc.TagTypeAlias) {
+	for t := range doc.TypeAliases() {
 		name := t.Ident.Text(s.src)
 		s.scope.fnTemplates = s.scope.fnTemplates[:0]
 		templates := s.declaredTemplates(t.Templates, templateOwner{class: s.scope.self, member: name}, &s.scope.fnTemplates)
-		s.f.aliases = append(s.f.aliases, aliasRecord{name: s.intern(name), typ: s.docType(t.Type), templates: templates})
+		s.f.aliases = append(s.f.aliases, aliasRecord{name: s.intern(name), typ: s.aliased(t).ID(), templates: templates})
 	}
 	for _, a := range s.scope.aliases[imported:] {
 		s.f.aliases = append(s.f.aliases, aliasRecord{name: s.intern(a.name), typ: a.typ.ID(), imported: true})
 	}
 	return s.since(first, len(s.f.aliases))
+}
+
+func (s *scanner) aliased(t *phpdoc.Tag) types.Type {
+	if t.Flags&phpdoc.TagInvalid != 0 {
+		return s.arena.Mixed(types.MixedAny)
+	}
+	return s.typeOrMixed(t.Type)
 }
 
 func (s *scanner) importedAliases(doc *phpdoc.Doc, into []named) []named {
@@ -246,15 +253,15 @@ func (s *scanner) importedAliases(doc *phpdoc.Doc, into []named) []named {
 func (s *scanner) functionAliases(doc *phpdoc.Doc, owner uint32) {
 	s.scope.fnAliases = s.importedAliases(doc, s.scope.fnAliases)
 	imported, declared := len(s.scope.fnAliases), 0
-	for t := range doc.TagsOf(phpdoc.TagTypeAlias) {
+	for t := range doc.TypeAliases() {
 		s.scope.fnAliases = append(s.scope.fnAliases, named{name: t.Ident.Text(s.src)})
 		declared++
 	}
 	for pass := range declared {
 		i := imported
-		for t := range doc.TagsOf(phpdoc.TagTypeAlias) {
+		for t := range doc.TypeAliases() {
 			if pass == declared-1 {
-				s.scope.fnAliases[i].typ = s.typeOrMixed(t.Type)
+				s.scope.fnAliases[i].typ = s.aliased(t)
 			} else if resolved, err := s.arena.FromDoc(t.Type, s); err == nil {
 				s.scope.fnAliases[i].typ = resolved
 			}
@@ -371,6 +378,8 @@ func (s *scanner) pseudoMethod(t *phpdoc.Tag) {
 }
 
 func (s *scanner) Class(name string, at uint32) string { return s.names.Class(name, at) }
+
+func (s *scanner) Imported(name string, at uint32) (string, bool) { return s.names.Imported(name, at) }
 
 func (s *scanner) Self() string { return s.scope.self }
 

@@ -36,7 +36,7 @@
 83:5 [8.1, 8.6] unused-expression the result of this expression is not used
 84:5 [8.1, 8.6] unused-expression the result of this expression is not used
 90:5 [8.1, 8.6] unused-expression the result of this expression is not used
-92:14 [8.1, 8.6] invalid-argument argument $string of strlen expects string, int given
+92:14 [8.1, 8.6] invalid-argument argument $string of strlen expects string, int<0, max> given
 94:5 [8.1, 8.6] unused-expression the result of this expression is not used
 101:14 [8.1, 8.6] $c(1) => bool
 102:14 [8.1, 8.6] $plain(1) => mixed

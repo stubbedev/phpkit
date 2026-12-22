@@ -111,12 +111,12 @@ callablearrays.php:169:10 possibly-invalid-argument argument $c of Checks\Callab
 callablearrays.php:170:10 invalid-argument argument $c of Checks\CallableArrays\take expects callable, array{'Checks\\CallableArrays\\G', 'M'} given
 callablearrays.php:172:10 possibly-invalid-argument argument $c of Checks\CallableArrays\take expects callable, array{class-string<Checks\CallableArrays\G>, 'parent::s'} given
 callablearrays.php:173:10 possibly-invalid-argument argument $c of Checks\CallableArrays\take expects callable, array{Checks\CallableArrays\G, 'G::m'} given
-callablearrays.php:174:15 invalid-argument argument $callback of array_map expects (callable(int, never ...): mixed)|null, array{class-string<Checks\CallableArrays\G>, 'm'} given
+callablearrays.php:174:15 invalid-argument argument $callback of array_map expects (callable(1, never ...): mixed)|null, array{class-string<Checks\CallableArrays\G>, 'm'} given
 callablearrays.php:175:11 invalid-argument argument $array of usort expects array, object given
 callablearrays.php:175:15 possibly-invalid-argument argument $callback of usort expects callable(mixed, mixed): int, array{class-string<Checks\CallableArrays\G>, 'nope'} given
 callablepairs.php:24:10 possibly-invalid-argument argument $c of CallablePairs\take expects callable, array{object, 'm'} given
 callablepairs.php:25:19 possibly-invalid-argument argument $c of CallablePairs\takeSignature expects callable(int): string, array{object, 'm'} given
-callablepairs.php:26:15 possibly-invalid-argument argument $callback of array_map expects (callable(int, never ...): mixed)|null, array{object, 'm'} given
+callablepairs.php:26:15 possibly-invalid-argument argument $callback of array_map expects (callable(1, never ...): mixed)|null, array{object, 'm'} given
 callablepairs.php:27:5 possibly-invalid-function-call invoking array{object, 'm'}, which might not be callable
 callablepairs.php:28:10 possibly-invalid-argument argument $c of CallablePairs\take expects callable, array{object{foo: int}, 'm'} given
 callablepairs.php:34:5 possibly-invalid-return-statement CallablePairs\returned returns array{object, 'm'}, declared callable
@@ -335,9 +335,9 @@ generictags.php:62:31 incomplete-type-arguments Checks\GenericTags\Two<int> does
 generictags.php:63:38 incomplete-type-arguments Checks\GenericTags\Two<int> does not give all template types of Checks\GenericTags\Two: K, V
 generictags.php:72:3 incomplete-type-arguments Checks\GenericTags\Two<int> does not give all template types of Checks\GenericTags\Two: K, V
 generictags.php:72:3 incomplete-type-arguments Checks\GenericTags\Two<int> does not give all template types of Checks\GenericTags\Two: K, V
-generictags.php:74:3 template-argument-out-of-bound type string in Checks\GenericTags\Two<string> is not within the bound int of template type K of Checks\GenericTags\Two
 generictags.php:74:3 incomplete-type-arguments Checks\GenericTags\Two<string> does not give all template types of Checks\GenericTags\Two: K, V
 generictags.php:74:3 incomplete-type-arguments Checks\GenericTags\Two<int> does not give all template types of Checks\GenericTags\Two: K, V
+generictags.php:74:3 template-argument-out-of-bound type string in Checks\GenericTags\Two<string> is not within the bound int of template type K of Checks\GenericTags\Two
 generictags.php:76:29 incomplete-type-arguments Checks\GenericTags\Two<int> does not give all template types of Checks\GenericTags\Two: K, V
 generictags.php:74:57 incomplete-type-arguments Checks\GenericTags\Two<int> does not give all template types of Checks\GenericTags\Two: K, V
 generictags.php:74:87 incomplete-type-arguments Checks\GenericTags\Two<int> does not give all template types of Checks\GenericTags\Two: K, V
@@ -380,7 +380,6 @@ inarray.php:122:9 redundant-condition in_array('a', ['a', null], true) is always
 inheritedpropertydocs.php:4:85 mismatching-docblock-property-type @var of property Checks\InheritedPropertyDocs\UsesTr::$x is string, which its native type int does not allow
 inheritedpropertydocs.php:5:7 trait-unused trait Checks\InheritedPropertyDocs\Unused is used by no analysed class, so its methods are not analysed
 inheritedpropertydocs.php:7:69 incompatible-property-type property Checks\InheritedPropertyDocs\Promo::$html is int, which is not within the overridden string
-inheritedpropertydocs.php:7:25 missing-parameter-type Checks\InheritedPropertyDocs\Promo::__construct has parameter $html with no type
 inheritedpropertydocs.php:10:31 incompatible-property-type property Checks\InheritedPropertyDocs\Promo2::$html is int, which is not within the overridden string
 inheritedpropertydocs.php:12:51 incompatible-property-type property Checks\InheritedPropertyDocs\Low::$html is int, which is not within the overridden string
 inheritedpropertydocs.php:15:54 incompatible-property-type property class@anonymoustestdata/checks/inheritedpropertydocs.php:707::$html is int, which is not within the overridden string
@@ -589,6 +588,7 @@ propertydocs.php:69:37 mismatching-docblock-property-type @var of property Check
 propertydocs.php:73:34 mismatching-docblock-property-type @var of property Checks\PropertyDocs\D::$l is int, which its native type float does not allow
 propertydocs.php:74:42 mismatching-docblock-property-type @var of property Checks\PropertyDocs\D::$m is callable, which its native type Closure does not allow
 propertydocs.php:75:38 non-existent-class class Checks\PropertyDocs\Undefined does not exist
+propertydocs.php:76:5 mismatching-docblock-param-type @param of $p in __construct is string, which the native int does not allow
 propertydocs.php:76:52 mismatching-docblock-property-type @var of property Checks\PropertyDocs\D::$p is string, which its native type int does not allow
 propertydocs.php:79:1 missing-template-parameter Checks\PropertyDocs\Base is generic but its type arguments are not given
 propertydocs.php:81:74 mismatching-docblock-property-type @var of property Checks\PropertyDocs\G::$o2 is T, which its native type stdClass does not allow
@@ -842,7 +842,7 @@ usage.php:57:1 invalid-purity-tag Checks\Usage\emit is pure unless $sink is pass
 usage.php:68:5 impure-function-call pure Checks\Usage\conditional calls impure code
 usage.php:70:5 impure-function-call pure Checks\Usage\conditional calls impure code
 usage.php:97:5 unused-pure-result calling array_flip on its own has no effect: it is pure and its result is not used
-usage.php:97:16 invalid-argument argument $array of array_flip expects array<int, array-key>, array{Checks\Usage\Inert} given
+usage.php:97:16 invalid-argument argument $array of array_flip expects array<0, array-key>, array{Checks\Usage\Inert} given
 usage.php:98:5 unused-pure-result calling count on its own has no effect: it is pure and its result is not used
 values.php:13:33 unread-property private property Checks\Values\Box::$label is never read
 values.php:19:9 invalid-property-assignment-value property $size of Checks\Values\Box expects int, 'large' given
@@ -910,6 +910,11 @@ values.php:187:10 invalid-operand + on int and int|string
 values.php:188:10 invalid-operand - on int and int|string
 values.php:189:10 invalid-operand % on int|string and 3
 values.php:190:10 invalid-operand << on int|string and 1
+values.php:191:10 array-to-string-conversion echo converts array to a string
+values.php:192:10 array-to-string-conversion echo converts array to a string
+values.php:193:10 array-to-string-conversion echo converts array<int>|int to a string
+values.php:194:10 array-to-string-conversion echo converts array to a string
+values.php:195:10 array-to-string-conversion echo converts array to a string
 values.php:196:10 invalid-operand + on array<int>|int and 1
 values.php:197:10 invalid-operand + on array<int>|null and array<int>|null
 values.php:198:10 invalid-operand + on int|string and array<int>|int
@@ -1006,7 +1011,7 @@ vartagnativevalues.php:108:30 mismatching-docblock-var-type @var of $a is list<s
 vartagnativevalues.php:112:27 mismatching-docblock-var-type @var of $a is int|false, which the assigned int<0, max>|false does not allow
 vartagnativevalues.php:113:22 mismatching-docblock-var-type @var of $a is bool, which the assigned int<0, max>|false does not allow
 vartagnativevalues.php:115:27 mismatching-docblock-var-type @var of $a is DateTime, which the assigned DateTimeImmutable|false does not allow
-vartagnativevalues.php:117:21 mismatching-docblock-var-type @var of $a is int, which the assigned string does not allow
+vartagnativevalues.php:117:21 mismatching-docblock-var-type @var of $a is int, which the assigned non-empty-string does not allow
 vartagnativevalues.php:119:28 mismatching-docblock-var-type @var of $a is array<int>, which the assigned VarTagNativeValues\P|null does not allow
 vartagnativevalues.php:120:80 mismatching-docblock-var-type @var of $a is VarTagNativeValues\P, which the assigned VarTagNativeValues\Q does not allow
 vartagvariables.php:7:5 missing-iterable-value-type Checks\VarTags\C::m has parameter $arr with no value type in iterable type array

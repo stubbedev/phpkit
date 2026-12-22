@@ -119,9 +119,9 @@ absentkeys.php:24:5 unused-assignment value assigned to $l['c']['b'] is never re
 9:5 scope $n: int|null, $list: array, $a: 1, $b: array{1, 'two'}
 12:14 $list => array
 13:14 $key => array-key
-13:9 scope $n: int|null, $list: array, $a: 1, $b: array{1, 'two'}, $c: int?, $key: array-key, $value: mixed
+13:9 scope $n: int|null, $list: non-empty-array, $a: 1, $b: array{1, 'two'}, $c: int?, $key: array-key, $value: mixed
 13:9 paths $list[$key]: mixed
-12:39 scope $n: int|null, $list: array, $a: 1, $b: array{1, 'two'}, $c: int?, $key: array-key, $value: mixed
+12:39 scope $n: int|null, $list: non-empty-array, $a: 1, $b: array{1, 'two'}, $c: int?, $key: array-key, $value: mixed
 12:39 paths $list[$key]: mixed
 12:5 scope $n: int|null, $list: array, $a: 1, $b: array{1, 'two'}, $c: int?
 15:10 $c => int
@@ -924,8 +924,8 @@ builtinproperties.php:38:1 void-without-effects App\BuiltinProperties\constants 
 106:5 scope $list: list<string>, $map: array<string, int>, $filled: list<string>, $rows: list<array{id: int, name: string}>, $path: string, $sliced: list<string>, $kept: array<int<0, max>, string>, $reversed: non-empty-list<string>, $unique: non-empty-array<int<0, max>, string>, $combined: array<string, string>, $filledFrom: non-empty-list<'x'>, $keyed: array<string, 0>, $chunks: list<non-empty-list<string>>, $names: list<string>, $byId: array<int, string>, $replaced: non-empty-array<string, int>, $popped: string|null, $shifted: string, $random: string, $lowered: array<lowercase-string, int>, $counted: array<string, int<1, max>>, $sum: int, $diff: array<string, int>, $found: int|null, $first: string|false, $next: string|false, $key: string|null, $firstKey: 0|null, $values: list<string>, $env: string|false, $everything: array<string, string>, $extension: string, $info: array{dirname?: string, basename: string, extension?: string, filename: string}, $url: array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path?: string, query?: string, fragment?: string}|false, $host: string|false|null, $port: int<0, 65535>|false|null, $chars: list<non-empty-string>, $now: float<0.0, max>, $order: int<-1, 1>, $older: bool, $dice: int<1, 6>
 107:23 $path => string
 107:30 'a,b' => 'a,b'
-107:15 explode($path, 'a,b') => non-empty-list<string>
-107:5 $pieces = explode($path, 'a,b') => non-empty-list<string>
+107:15 explode($path, 'a,b') => non-empty-list<lowercase-string>
+107:5 $pieces = explode($path, 'a,b') => non-empty-list<lowercase-string>
 107:5 scope $list: list<string>, $map: array<string, int>, $filled: list<string>, $rows: list<array{id: int, name: string}>, $path: string, $sliced: list<string>, $kept: array<int<0, max>, string>, $reversed: non-empty-list<string>, $unique: non-empty-array<int<0, max>, string>, $combined: array<string, string>, $filledFrom: non-empty-list<'x'>, $keyed: array<string, 0>, $chunks: list<non-empty-list<string>>, $names: list<string>, $byId: array<int, string>, $replaced: non-empty-array<string, int>, $popped: string|null, $shifted: string, $random: string, $lowered: array<lowercase-string, int>, $counted: array<string, int<1, max>>, $sum: int, $diff: array<string, int>, $found: int|null, $first: string|false, $next: string|false, $key: string|null, $firstKey: 0|null, $values: list<string>, $env: string|false, $everything: array<string, string>, $extension: string, $info: array{dirname?: string, basename: string, extension?: string, filename: string}, $url: array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path?: string, query?: string, fragment?: string}|false, $host: string|false|null, $port: int<0, 65535>|false|null, $chars: list<non-empty-string>, $now: float<0.0, max>, $order: int<-1, 1>, $older: bool, $dice: int<1, 6>, $largest: string
 108:41 $value => int
 108:50 2 => 2
@@ -934,13 +934,13 @@ builtinproperties.php:38:1 void-without-effects App\BuiltinProperties\constants 
 108:53 $map => array<string, int>
 108:16 array_map(fn ($value) => $value * 2, $map) => array<string, int>
 108:5 $doubled = array_map(fn ($value) => $value * 2, $map) => array<string, int>
-108:5 scope $list: list<string>, $map: array<string, int>, $filled: list<string>, $rows: list<array{id: int, name: string}>, $path: string, $sliced: list<string>, $kept: array<int<0, max>, string>, $reversed: non-empty-list<string>, $unique: non-empty-array<int<0, max>, string>, $combined: array<string, string>, $filledFrom: non-empty-list<'x'>, $keyed: array<string, 0>, $chunks: list<non-empty-list<string>>, $names: list<string>, $byId: array<int, string>, $replaced: non-empty-array<string, int>, $popped: string|null, $shifted: string, $random: string, $lowered: array<lowercase-string, int>, $counted: array<string, int<1, max>>, $sum: int, $diff: array<string, int>, $found: int|null, $first: string|false, $next: string|false, $key: string|null, $firstKey: 0|null, $values: list<string>, $env: string|false, $everything: array<string, string>, $extension: string, $info: array{dirname?: string, basename: string, extension?: string, filename: string}, $url: array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path?: string, query?: string, fragment?: string}|false, $host: string|false|null, $port: int<0, 65535>|false|null, $chars: list<non-empty-string>, $now: float<0.0, max>, $order: int<-1, 1>, $older: bool, $dice: int<1, 6>, $largest: string, $pieces: non-empty-list<string>
+108:5 scope $list: list<string>, $map: array<string, int>, $filled: list<string>, $rows: list<array{id: int, name: string}>, $path: string, $sliced: list<string>, $kept: array<int<0, max>, string>, $reversed: non-empty-list<string>, $unique: non-empty-array<int<0, max>, string>, $combined: array<string, string>, $filledFrom: non-empty-list<'x'>, $keyed: array<string, 0>, $chunks: list<non-empty-list<string>>, $names: list<string>, $byId: array<int, string>, $replaced: non-empty-array<string, int>, $popped: string|null, $shifted: string, $random: string, $lowered: array<lowercase-string, int>, $counted: array<string, int<1, max>>, $sum: int, $diff: array<string, int>, $found: int|null, $first: string|false, $next: string|false, $key: string|null, $firstKey: 0|null, $values: list<string>, $env: string|false, $everything: array<string, string>, $extension: string, $info: array{dirname?: string, basename: string, extension?: string, filename: string}, $url: array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path?: string, query?: string, fragment?: string}|false, $host: string|false|null, $port: int<0, 65535>|false|null, $chars: list<non-empty-string>, $now: float<0.0, max>, $order: int<-1, 1>, $older: bool, $dice: int<1, 6>, $largest: string, $pieces: non-empty-list<lowercase-string>
 109:23 $path => string
 109:44 $text => string
 109:30 fn ($text) => $text => pure-Closure(string $text): string
 109:13 transform($path, fn ($text) => $text) => string
 109:5 $same = transform($path, fn ($text) => $text) => string
-109:5 scope $list: list<string>, $map: array<string, int>, $filled: list<string>, $rows: list<array{id: int, name: string}>, $path: string, $sliced: list<string>, $kept: array<int<0, max>, string>, $reversed: non-empty-list<string>, $unique: non-empty-array<int<0, max>, string>, $combined: array<string, string>, $filledFrom: non-empty-list<'x'>, $keyed: array<string, 0>, $chunks: list<non-empty-list<string>>, $names: list<string>, $byId: array<int, string>, $replaced: non-empty-array<string, int>, $popped: string|null, $shifted: string, $random: string, $lowered: array<lowercase-string, int>, $counted: array<string, int<1, max>>, $sum: int, $diff: array<string, int>, $found: int|null, $first: string|false, $next: string|false, $key: string|null, $firstKey: 0|null, $values: list<string>, $env: string|false, $everything: array<string, string>, $extension: string, $info: array{dirname?: string, basename: string, extension?: string, filename: string}, $url: array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path?: string, query?: string, fragment?: string}|false, $host: string|false|null, $port: int<0, 65535>|false|null, $chars: list<non-empty-string>, $now: float<0.0, max>, $order: int<-1, 1>, $older: bool, $dice: int<1, 6>, $largest: string, $pieces: non-empty-list<string>, $doubled: array<string, int>
+109:5 scope $list: list<string>, $map: array<string, int>, $filled: list<string>, $rows: list<array{id: int, name: string}>, $path: string, $sliced: list<string>, $kept: array<int<0, max>, string>, $reversed: non-empty-list<string>, $unique: non-empty-array<int<0, max>, string>, $combined: array<string, string>, $filledFrom: non-empty-list<'x'>, $keyed: array<string, 0>, $chunks: list<non-empty-list<string>>, $names: list<string>, $byId: array<int, string>, $replaced: non-empty-array<string, int>, $popped: string|null, $shifted: string, $random: string, $lowered: array<lowercase-string, int>, $counted: array<string, int<1, max>>, $sum: int, $diff: array<string, int>, $found: int|null, $first: string|false, $next: string|false, $key: string|null, $firstKey: 0|null, $values: list<string>, $env: string|false, $everything: array<string, string>, $extension: string, $info: array{dirname?: string, basename: string, extension?: string, filename: string}, $url: array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path?: string, query?: string, fragment?: string}|false, $host: string|false|null, $port: int<0, 65535>|false|null, $chars: list<non-empty-string>, $now: float<0.0, max>, $order: int<-1, 1>, $older: bool, $dice: int<1, 6>, $largest: string, $pieces: non-empty-list<lowercase-string>, $doubled: array<string, int>
 121:12 $callback => callable(TValue): TReturn
 121:22 $value => TValue
 121:12 $callback($value) => TReturn
@@ -1366,8 +1366,8 @@ builtinproperties.php:38:1 void-without-effects App\BuiltinProperties\constants 
 289:58 '' => ''
 289:48 $name !== '' => bool
 289:34 fn ($name) => $name !== '' => pure-Closure(string $name): bool
-289:13 array_filter($names, fn ($name) => $name !== '') => array<int, string>
-289:5 $kept = array_filter($names, fn ($name) => $name !== '') => array<int, string>
+289:13 array_filter($names, fn ($name) => $name !== '') => array<int, non-empty-string>
+289:5 $kept = array_filter($names, fn ($name) => $name !== '') => array<int, non-empty-string>
 289:5 scope $names: array<int, string>
 290:27 $names => array<int, string>
 290:53 $position => int
@@ -1375,9 +1375,9 @@ builtinproperties.php:38:1 void-without-effects App\BuiltinProperties\constants 
 290:53 $position > 0 => bool
 290:35 fn ($position) => $position > 0 => pure-Closure(int $position): bool
 290:68 ARRAY_FILTER_USE_KEY => 2
-290:14 array_filter($names, fn ($position) => $position > 0, ARRAY_FILTER_USE_KEY) => array<int, string>
-290:5 $byKey = array_filter($names, fn ($position) => $position > 0, ARRAY_FILTER_USE_KEY) => array<int, string>
-290:5 scope $names: array<int, string>, $kept: array<int, string>
+290:14 array_filter($names, fn ($position) => $position > 0, ARRAY_FILTER_USE_KEY) => array<int<1, max>, string>
+290:5 $byKey = array_filter($names, fn ($position) => $position > 0, ARRAY_FILTER_USE_KEY) => array<int<1, max>, string>
+290:5 scope $names: array<int, string>, $kept: array<int, non-empty-string>
 291:28 $names => array<int, string>
 291:61 $position => int
 291:80 $name => string
@@ -1385,9 +1385,9 @@ builtinproperties.php:38:1 void-without-effects App\BuiltinProperties\constants 
 291:61 $position > strlen($name) => bool
 291:36 fn ($name, $position) => $position > strlen($name) => pure-Closure(string $name, int $position): bool
 291:88 ARRAY_FILTER_USE_BOTH => 1
-291:15 array_filter($names, fn ($name, $position) => $position > strlen($name), ARRAY_FILTER_USE_BOTH) => array<int, string>
-291:5 $byBoth = array_filter($names, fn ($name, $position) => $position > strlen($name), ARRAY_FILTER_USE_BOTH) => array<int, string>
-291:5 scope $names: array<int, string>, $kept: array<int, string>, $byKey: array<int, string>
+291:15 array_filter($names, fn ($name, $position) => $position > strlen($name), ARRAY_FILTER_USE_BOTH) => array<int<1, max>, string>
+291:5 $byBoth = array_filter($names, fn ($name, $position) => $position > strlen($name), ARRAY_FILTER_USE_BOTH) => array<int<1, max>, string>
+291:5 scope $names: array<int, string>, $kept: array<int, non-empty-string>, $byKey: array<int<1, max>, string>
 292:25 $names => array<int, string>
 292:58 $position => int
 292:77 $name => string
@@ -1396,7 +1396,7 @@ builtinproperties.php:38:1 void-without-effects App\BuiltinProperties\constants 
 292:33 fn ($name, $position) => $position > strlen($name) => pure-Closure(string $name, int $position): bool
 292:14 array_find($names, fn ($name, $position) => $position > strlen($name)) => string|null
 292:5 $found = array_find($names, fn ($name, $position) => $position > strlen($name)) => string|null
-292:5 scope $names: array<int, string>, $kept: array<int, string>, $byKey: array<int, string>, $byBoth: array<int, string>
+292:5 scope $names: array<int, string>, $kept: array<int, non-empty-string>, $byKey: array<int<1, max>, string>, $byBoth: array<int<1, max>, string>
 293:16 $names => array<int, string>
 294:21 $prefix => '#'
 294:31 $position => int
@@ -1415,7 +1415,7 @@ builtinproperties.php:38:1 void-without-effects App\BuiltinProperties\constants 
 293:5 enforced array_walk($names, function ($name, $position, $prefix): void {
         $labelled = $prefix . $position . $name;
     }, '#')
-293:5 scope $names: array<int, string>, $kept: array<int, string>, $byKey: array<int, string>, $byBoth: array<int, string>, $found: string|null
+293:5 scope $names: array<int, string>, $kept: array<int, non-empty-string>, $byKey: array<int<1, max>, string>, $byBoth: array<int<1, max>, string>, $found: string|null
 298:17 enforced string $text
 300:34 '/\b./u' => '/\\b./u'
 300:88 $match => array{non-falsy-string}
@@ -2050,8 +2050,7 @@ builtins.php:444:5 unread-variable variable $withNan is never read
 28:9 scope $this: $this(Origins\Router), $f: Closure(mixed $value): int, $made: static-Closure(string $path): Origins\Router, $length: pure-Closure(string $string): int<0, max>, $again: Closure(mixed $value): int
 29:18 0 => 0
 29:21 1 => 1
-29:13 rand(0, 1) => int
-29:13 enforced rand(0, 1)
+29:13 rand(0, 1) => int<0, 1>
 29:28 1 => 1
 29:13 rand(0, 1) === 1 => bool
 30:23 $length => pure-Closure(string $string): int<0, max>
@@ -2100,8 +2099,7 @@ builtins.php:444:5 unread-variable variable $withNan is never read
 37:9 scope $this: $this(Origins\Router), $f: Closure(mixed $value): int, $made: static-Closure(string $path): Origins\Router, $length: pure-Closure(string $string): int<0, max>, $again: Closure(mixed $value): int, $either: (Closure(mixed $value): int)|(pure-Closure(string $string): int<0, max>), $plain: pure-Closure(int $x): int, $method: Closure(mixed $value): int, $function: Closure(string $string): int<0, max>, $static: Closure(string $path): Origins\Router
 38:47 0 => 0
 38:50 1 => 1
-38:42 rand(0, 1) => int
-38:42 enforced rand(0, 1)
+38:42 rand(0, 1) => int<0, 1>
 38:57 1 => 1
 38:42 rand(0, 1) === 1 => bool
 38:61 'strlen' => 'strlen'
@@ -2114,8 +2112,7 @@ builtins.php:444:5 unread-variable variable $withNan is never read
 38:9 scope $this: $this(Origins\Router), $f: Closure(mixed $value): int, $made: static-Closure(string $path): Origins\Router, $length: pure-Closure(string $string): int<0, max>, $again: Closure(mixed $value): int, $either: (Closure(mixed $value): int)|(pure-Closure(string $string): int<0, max>), $plain: pure-Closure(int $x): int, $method: Closure(mixed $value): int, $function: Closure(string $string): int<0, max>, $static: Closure(string $path): Origins\Router, $wrapped: Closure(mixed $value): int
 39:26 0 => 0
 39:29 1 => 1
-39:21 rand(0, 1) => int
-39:21 enforced rand(0, 1)
+39:21 rand(0, 1) => int<0, 1>
 39:36 1 => 1
 39:21 rand(0, 1) === 1 => bool
 39:44 enforced int $x
@@ -4262,8 +4259,7 @@ closuresends.php:65:9 invalid-property-assignment-value property $shared of Clos
 460:5 scope 
 463:14 0 => 0
 463:17 1 => 1
-463:9 rand(0, 1) => int
-463:9 enforced rand(0, 1)
+463:9 rand(0, 1) => int<0, 1>
 464:14 null => null
 464:9 $f = null => null
 464:9 scope $f: Closure(mixed $x): void
@@ -4819,9 +4815,9 @@ docunions.php:21:5 unread-variable variable $constructed is never read
 7:30 $__value => mixed
 7:19 $$__key ?? $__value => mixed
 7:9 $$__key = $$__key ?? $__value => mixed
-7:9 scope $post: Inspect\DynamicAssign\Post, $attributes: array<string, mixed>, $__key: string, $__value: mixed
+7:9 scope $post: Inspect\DynamicAssign\Post, $attributes: non-empty-array<string, mixed>, $__key: string, $__value: mixed
 7:9 paths $attributes[$__key]: mixed
-6:49 scope $post: Inspect\DynamicAssign\Post, $attributes: array<string, mixed>, $__key: string, $__value: mixed
+6:49 scope $post: Inspect\DynamicAssign\Post, $attributes: non-empty-array<string, mixed>, $__key: string, $__value: mixed
 6:49 paths $attributes[$__key]: mixed
 6:5 scope $post: Inspect\DynamicAssign\Post, $attributes: array<string, mixed>
 9:12 $post => Inspect\DynamicAssign\Post
@@ -4845,8 +4841,8 @@ docunions.php:21:5 unread-variable variable $constructed is never read
 16:12 $k => string
 16:11 $$k => mixed
 16:18 1 => 1
-16:11 $$k ?? 1 => mixed
-16:5 $$k = $$k ?? 1 => mixed
+16:11 $$k ?? 1 => nonnull
+16:5 $$k = $$k ?? 1 => nonnull
 16:5 scope $post: Inspect\DynamicAssign\Post, $k: string
 17:12 $post => Inspect\DynamicAssign\Post
 17:12 $post->title => string
@@ -4862,8 +4858,8 @@ docunions.php:21:5 unread-variable variable $constructed is never read
 20:12 $k => string
 20:11 $$k => mixed
 20:18 $v => int
-20:11 $$k ?? $v => mixed
-20:5 $$k = $$k ?? $v => mixed
+20:11 $$k ?? $v => nonnull
+20:5 $$k = $$k ?? $v => nonnull
 20:5 scope $post: Inspect\DynamicAssign\Post, $maybe: Inspect\DynamicAssign\Post|null, $k: string, $v: int
 21:10 $post => Inspect\DynamicAssign\Post
 21:10 $post->title => string
@@ -4884,13 +4880,13 @@ docunions.php:21:5 unread-variable variable $constructed is never read
 27:12 $k => string
 27:11 $$k => mixed
 27:18 1 => 1
-27:11 $$k ?? 1 => mixed
-27:5 $$k = $$k ?? 1 => mixed
+27:11 $$k ?? 1 => nonnull
+27:5 $$k = $$k ?? 1 => nonnull
 27:5 scope $b: bool, $k: string, $late: Inspect\DynamicAssign\Post?
-28:14 $late => mixed
+28:14 $late => nonnull
 28:5 var_dump($late) => void
 28:5 enforced var_dump($late)
-28:5 scope $b: bool, $k: string, $late: mixed?
+28:5 scope $b: bool, $k: string, $late: nonnull?
 30:21 enforced Post $post
 30:33 enforced bool $b
 31:10 $b => bool
@@ -4903,8 +4899,8 @@ docunions.php:21:5 unread-variable variable $constructed is never read
 32:12 $k => 'other'|'post'
 32:11 $$k => mixed
 32:18 1 => 1
-32:11 $$k ?? 1 => mixed
-32:5 $$k = $$k ?? 1 => mixed
+32:11 $$k ?? 1 => nonnull
+32:5 $$k = $$k ?? 1 => nonnull
 32:5 scope $post: Inspect\DynamicAssign\Post, $b: bool, $k: 'other'|'post'
 33:14 $post => Inspect\DynamicAssign\Post
 33:21 $other => 1
@@ -4919,8 +4915,8 @@ docunions.php:21:5 unread-variable variable $constructed is never read
 37:12 $k => 'post'
 37:11 $$k => mixed
 37:18 1 => 1
-37:11 $$k ?? 1 => mixed
-37:5 $$k = $$k ?? 1 => mixed
+37:11 $$k ?? 1 => nonnull
+37:5 $$k = $$k ?? 1 => nonnull
 37:5 scope $post: Inspect\DynamicAssign\Post, $k: 'post'
 38:10 'missing' => 'missing'
 38:5 $j = 'missing' => 'missing'
@@ -4929,8 +4925,8 @@ docunions.php:21:5 unread-variable variable $constructed is never read
 39:12 $j => 'missing'
 39:11 $$j => mixed
 39:18 2 => 2
-39:11 $$j ?? 2 => mixed
-39:5 $$j = $$j ?? 2 => mixed
+39:11 $$j ?? 2 => nonnull
+39:5 $$j = $$j ?? 2 => nonnull
 39:5 scope $post: Inspect\DynamicAssign\Post, $k: 'post', $j: 'missing'
 40:14 $post => Inspect\DynamicAssign\Post
 40:21 $missing => 2
@@ -4949,8 +4945,8 @@ docunions.php:21:5 unread-variable variable $constructed is never read
 46:16 $k => 'n'|'this'
 46:15 $$k => mixed
 46:22 1 => 1
-46:15 $$k ?? 1 => mixed
-46:9 $$k = $$k ?? 1 => mixed
+46:15 $$k ?? 1 => nonnull
+46:9 $$k = $$k ?? 1 => nonnull
 46:9 scope $this: $this(Inspect\DynamicAssign\Holder), $b: bool, $n: int, $k: 'n'|'this'
 47:14 $this => $this(Inspect\DynamicAssign\Holder)
 47:14 $this->size => int
@@ -4979,13 +4975,13 @@ docunions.php:21:5 unread-variable variable $constructed is never read
 55:12 $j => string
 55:11 $$j => mixed
 55:18 1 => 1
-55:11 $$j ?? 1 => mixed
-55:5 $$k = $$j ?? 1 => mixed
+55:11 $$j ?? 1 => nonnull
+55:5 $$k = $$j ?? 1 => nonnull
 55:5 scope $post: Inspect\DynamicAssign\Post, $k: string, $j: string
-56:14 $post => mixed
+56:14 $post => nonnull
 56:5 var_dump($post) => void
 56:5 enforced var_dump($post)
-56:5 scope $post: mixed, $k: mixed, $j: mixed
+56:5 scope $post: nonnull, $k: nonnull, $j: nonnull
 58:22 enforced Post $post
 58:34 enforced string $k
 59:6 $k => string
@@ -5028,7 +5024,7 @@ docunions.php:21:5 unread-variable variable $constructed is never read
 69:31 $k => string
 69:30 $$k => mixed
 69:37 1 => 1
-69:30 $$k ?? 1 => mixed
+69:30 $$k ?? 1 => nonnull
 69:11 replace($fresh) + ($$k ?? 1) => __benevolent<float|int>
 69:5 $$k = replace($fresh) + ($$k ?? 1) => __benevolent<float|int>
 69:5 scope $post: Inspect\DynamicAssign\Post, $k: string
@@ -5043,8 +5039,8 @@ docunions.php:21:5 unread-variable variable $constructed is never read
 74:15 $$k => mixed
 74:28 new \LogicException() => LogicException
 74:22 throw new \LogicException() => never
-74:15 $$k ?? throw new \LogicException() => mixed
-74:9 $$k = $$k ?? throw new \LogicException() => mixed
+74:15 $$k ?? throw new \LogicException() => nonnull
+74:9 $$k = $$k ?? throw new \LogicException() => nonnull
 74:9 scope $post: Inspect\DynamicAssign\Post|null, $k: string
 76:18 $post => Inspect\DynamicAssign\Post|null
 76:9 var_dump($post) => void
@@ -5079,11 +5075,11 @@ docunions.php:21:5 unread-variable variable $constructed is never read
 86:38 $k => string
 86:37 $$k => mixed
 86:44 1 => 1
-86:37 $$k ?? 1 => mixed
-86:31 $$k = $$k ?? 1 => mixed
-86:47 $post => mixed
-86:30 [$$k = $$k ?? 1, $post] => array{mixed, mixed}
-86:12 fn (string $k) => [$$k = $$k ?? 1, $post] => pure-Closure(string $k): array{mixed, mixed}
+86:37 $$k ?? 1 => nonnull
+86:31 $$k = $$k ?? 1 => nonnull
+86:47 $post => nonnull
+86:30 [$$k = $$k ?? 1, $post] => array{nonnull, nonnull}
+86:12 fn (string $k) => [$$k = $$k ?? 1, $post] => pure-Closure(string $k): array{nonnull, nonnull}
 86:5 scope $post: Inspect\DynamicAssign\Post
 88:20 enforced Post $post
 88:32 enforced array $data
@@ -5097,14 +5093,14 @@ docunions.php:21:5 unread-variable variable $constructed is never read
 91:12 $k => 'name'
 91:11 $$k => mixed
 91:18 1 => 1
-91:11 $$k ?? 1 => mixed
-91:5 $$k = $$k ?? 1 => mixed
+91:11 $$k ?? 1 => nonnull
+91:5 $$k = $$k ?? 1 => nonnull
 91:5 scope $post: Inspect\DynamicAssign\Post, $data: array, $k: 'name'
-92:14 $name => mixed
+92:14 $name => nonnull
 92:21 $post => Inspect\DynamicAssign\Post
 92:5 var_dump($name, $post) => void
 92:5 enforced var_dump($name, $post)
-92:5 scope $post: Inspect\DynamicAssign\Post, $data: array, $k: 'name', $name: mixed
+92:5 scope $post: Inspect\DynamicAssign\Post, $data: array, $k: 'name', $name: nonnull
 95:16 enforced Post $post
 96:15 'post' => 'post'
 96:23 'width' => 'width'
@@ -5115,8 +5111,8 @@ docunions.php:21:5 unread-variable variable $constructed is never read
 97:22 $sizes => array<string, int>
 97:29 $k => 'post'|'width'
 97:22 $sizes[$k] => int
-97:15 $$k ?? $sizes[$k] => mixed
-97:9 $$k = $$k ?? $sizes[$k] => mixed
+97:15 $$k ?? $sizes[$k] => nonnull
+97:9 $$k = $$k ?? $sizes[$k] => nonnull
 97:9 scope $post: Inspect\DynamicAssign\Post, $sizes: array<string, int>, $k: 'post'|'width'
 96:39 scope $post: Inspect\DynamicAssign\Post, $sizes: array<string, int>, $k: 'post'|'width'
 96:5 scope $post: Inspect\DynamicAssign\Post, $sizes: array<string, int>
@@ -5146,8 +5142,8 @@ docunions.php:21:5 unread-variable variable $constructed is never read
 107:12 $k => 'post'
 107:11 $$k => mixed
 107:18 new Post() => Inspect\DynamicAssign\Post
-107:11 $$k ?? new Post() => mixed
-107:5 $$k = $$k ?? new Post() => mixed
+107:11 $$k ?? new Post() => nonnull
+107:5 $$k = $$k ?? new Post() => nonnull
 107:5 scope $post: Inspect\DynamicAssign\Post|null, $k: 'post'
 108:14 $post => Inspect\DynamicAssign\Post
 108:5 var_dump($post) => void
@@ -6152,8 +6148,8 @@ floats.php:135:1 void-without-effects Inspect\Floats\folded returns nothing and 
 12:55 $items => array<string, int>
 12:85 generatedPairs() => Generator<string, int, mixed, void>
 12:74 yield from generatedPairs() => void
-12:74 scope $items: array<string, int>, $item: int
-12:72 scope $items: array<string, int>, $item: int
+12:74 scope $items: non-empty-array<string, int>, $item: int
+12:72 scope $items: non-empty-array<string, int>, $item: int
 12:46 scope $items: array<string, int>
 12:19 function () use ($items) { foreach ($items as $item) { yield from generatedPairs(); } } => Closure(): Generator<string, int, mixed, void>
 12:5 $delegating = function () use ($items) { foreach ($items as $item) { yield from generatedPairs(); } } => Closure(): Generator<string, int, mixed, void>
@@ -7159,9 +7155,9 @@ keysort.php:20:5 unread-variable variable $d is never read
 44:13 $this->names[] => string
 44:30 $name => string
 44:13 $this->names[] = $name => string
-44:13 scope $this: $this(Inspect\Language\Appending), $given: list<string>, $name: string
+44:13 scope $this: $this(Inspect\Language\Appending), $given: non-empty-list<string>, $name: string
 44:13 paths $this->names: list<string>
-43:35 scope $this: $this(Inspect\Language\Appending), $given: list<string>, $name: string
+43:35 scope $this: $this(Inspect\Language\Appending), $given: non-empty-list<string>, $name: string
 43:35 paths $this->names: list<string>
 43:9 scope $this: $this(Inspect\Language\Appending), $given: list<string>
 43:9 paths $this->names: array{}
@@ -7196,9 +7192,9 @@ keysort.php:20:5 unread-variable variable $d is never read
 70:9 $grouped[$line + 1]['row'] => string
 70:38 $row => string
 70:9 $grouped[$line + 1]['row'] = $row => string
-70:9 scope $rows: array<int, string>, $grouped: array<int, array{row: string}>, $line: int, $row: string
+70:9 scope $rows: non-empty-array<int, string>, $grouped: array<int, array{row: string}>, $line: int, $row: string
 70:9 paths $rows[$line]: string
-69:38 scope $rows: array<int, string>, $grouped: array<int, array{row: string}>, $line: int, $row: string
+69:38 scope $rows: non-empty-array<int, string>, $grouped: array<int, array{row: string}>, $line: int, $row: string
 69:38 paths $rows[$line]: string
 69:5 scope $rows: array<int, string>, $grouped: array{}
 72:16 $grouped => array<int, array{row: string}>
@@ -7214,17 +7210,17 @@ keysort.php:20:5 unread-variable variable $d is never read
 88:24 $named => Inspect\Language\Named
 88:24 $named->name() => string
 88:13 $matched = $named->name() => string
-88:13 scope $all: array<Inspect\Language\Named>, $key: string, $named: Inspect\Language\Named, $matched: string?, $matchedKey: string?
+88:13 scope $all: non-empty-array<Inspect\Language\Named>, $key: string, $named: Inspect\Language\Named, $matched: string?, $matchedKey: string?
 88:13 paths $all[$key]: Inspect\Language\Named, $named->name(): string
 89:27 $key => string
 89:13 $matchedKey = $key => string
-89:13 scope $all: array<Inspect\Language\Named>, $key: string, $named: Inspect\Language\Named, $matched: string, $matchedKey: string?
+89:13 scope $all: non-empty-array<Inspect\Language\Named>, $key: string, $named: Inspect\Language\Named, $matched: string, $matchedKey: string?
 89:13 paths $all[$key]: Inspect\Language\Named, $named->name(): string
-87:38 scope $all: array<Inspect\Language\Named>, $key: string, $named: Inspect\Language\Named, $matched: string?, $matchedKey: string?
+87:38 scope $all: non-empty-array<Inspect\Language\Named>, $key: string, $named: Inspect\Language\Named, $matched: string?, $matchedKey: string?
 87:38 paths $all[$key]: Inspect\Language\Named, $named->name(): string
-87:9 scope $all: array<Inspect\Language\Named>, $key: array-key, $named: Inspect\Language\Named, $matched: string?, $matchedKey: string?
+87:9 scope $all: non-empty-array<Inspect\Language\Named>, $key: array-key, $named: Inspect\Language\Named, $matched: string?, $matchedKey: string?
 87:9 paths $all[$key]: Inspect\Language\Named
-86:38 scope $all: array<Inspect\Language\Named>, $key: array-key, $named: Inspect\Language\Named, $matched: string?, $matchedKey: string?
+86:38 scope $all: non-empty-array<Inspect\Language\Named>, $key: array-key, $named: Inspect\Language\Named, $matched: string?, $matchedKey: string?
 86:38 paths $all[$key]: Inspect\Language\Named
 86:5 scope $all: array<Inspect\Language\Named>
 95:39 enforced int $at
@@ -7533,8 +7529,8 @@ keysort.php:20:5 unread-variable variable $d is never read
 262:38 $part => string
 262:29 ['text', $part] => array{'text', string}
 262:17 $tokens[] = ['text', $part] => array{'text', string}
-262:17 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: true, $name: string, $tokens: list<array{'text', string}|array{'variable', '', string, string, false, true}|array{'variable', non-empty-string, string, string}>, $part: string
-261:24 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: true, $name: string, $tokens: list<array{'text', string}|array{'variable', '', string, string, false, true}|array{'variable', non-empty-string, string, string}>, $part: string
+262:17 scope $this: $this(Inspect\Language\TaggedTokens), $parts: non-empty-list<string>, $text: true, $name: string, $tokens: list<array{'text', string}|array{'variable', '', string, string, false, true}|array{'variable', non-empty-string, string, string}>, $part: string
+261:24 scope $this: $this(Inspect\Language\TaggedTokens), $parts: non-empty-list<string>, $text: true, $name: string, $tokens: list<array{'text', string}|array{'variable', '', string, string, false, true}|array{'variable', non-empty-string, string, string}>, $part: string
 263:23 $part => string
 263:33 '' => ''
 263:23 $part === '' => bool
@@ -7547,8 +7543,8 @@ keysort.php:20:5 unread-variable variable $d is never read
 264:70 true => true
 264:29 ['variable', $part, $name, $name, false, true] => array{'variable', '', string, string, false, true}
 264:17 $tokens[] = ['variable', $part, $name, $name, false, true] => array{'variable', '', string, string, false, true}
-264:17 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: false, $name: string, $tokens: list<array{'text', string}|array{'variable', '', string, string, false, true}|array{'variable', non-empty-string, string, string}>, $part: ''
-263:37 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: false, $name: string, $tokens: list<array{'text', string}|array{'variable', '', string, string, false, true}|array{'variable', non-empty-string, string, string}>, $part: ''
+264:17 scope $this: $this(Inspect\Language\TaggedTokens), $parts: non-empty-list<string>, $text: false, $name: string, $tokens: list<array{'text', string}|array{'variable', '', string, string, false, true}|array{'variable', non-empty-string, string, string}>, $part: ''
+263:37 scope $this: $this(Inspect\Language\TaggedTokens), $parts: non-empty-list<string>, $text: false, $name: string, $tokens: list<array{'text', string}|array{'variable', '', string, string, false, true}|array{'variable', non-empty-string, string, string}>, $part: ''
 266:17 $tokens => list<array{'text', string}|array{'variable', '', string, string, false, true}|array{'variable', non-empty-string, string, string}>
 266:30 'variable' => 'variable'
 266:42 $part => non-empty-string
@@ -7556,10 +7552,10 @@ keysort.php:20:5 unread-variable variable $d is never read
 266:56 $name => string
 266:29 ['variable', $part, $name, $name] => array{'variable', non-empty-string, string, string}
 266:17 $tokens[] = ['variable', $part, $name, $name] => array{'variable', non-empty-string, string, string}
-266:17 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: false, $name: string, $tokens: list<array{'text', string}|array{'variable', '', string, string, false, true}|array{'variable', non-empty-string, string, string}>, $part: non-empty-string
-265:20 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: false, $name: string, $tokens: list<array{'text', string}|array{'variable', '', string, string, false, true}|array{'variable', non-empty-string, string, string}>, $part: non-empty-string
-261:13 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: bool, $name: string, $tokens: list<array{'text', string}|array{'variable', '', string, string, false, true}|array{'variable', non-empty-string, string, string}>, $part: string
-260:35 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: bool, $name: string, $tokens: list<array{'text', string}|array{'variable', '', string, string, false, true}|array{'variable', non-empty-string, string, string}>, $part: string
+266:17 scope $this: $this(Inspect\Language\TaggedTokens), $parts: non-empty-list<string>, $text: false, $name: string, $tokens: list<array{'text', string}|array{'variable', '', string, string, false, true}|array{'variable', non-empty-string, string, string}>, $part: non-empty-string
+265:20 scope $this: $this(Inspect\Language\TaggedTokens), $parts: non-empty-list<string>, $text: false, $name: string, $tokens: list<array{'text', string}|array{'variable', '', string, string, false, true}|array{'variable', non-empty-string, string, string}>, $part: non-empty-string
+261:13 scope $this: $this(Inspect\Language\TaggedTokens), $parts: non-empty-list<string>, $text: bool, $name: string, $tokens: list<array{'text', string}|array{'variable', '', string, string, false, true}|array{'variable', non-empty-string, string, string}>, $part: string
+260:35 scope $this: $this(Inspect\Language\TaggedTokens), $parts: non-empty-list<string>, $text: bool, $name: string, $tokens: list<array{'text', string}|array{'variable', '', string, string, false, true}|array{'variable', non-empty-string, string, string}>, $part: string
 260:9 scope $this: $this(Inspect\Language\TaggedTokens), $parts: list<string>, $text: bool, $name: string, $tokens: array{}
 269:26 $tokens => list<array{'text', string}|array{'variable', '', string, string, false, true}|array{'variable', non-empty-string, string, string}>
 269:19 \count($tokens) => int<0, max>
@@ -7609,9 +7605,9 @@ keysort.php:20:5 unread-variable variable $d is never read
 284:29 [$route, $requiredHost] => array{mixed, mixed}
 285:18 $requiredHost => mixed
 285:17 !$requiredHost => bool
-286:17 scope $this: $this(Inspect\Language\HostMatches), $routes: list<array{mixed, mixed}>, $host: string, $route: mixed, $requiredHost: 0|0.0|''|'0'|array{}|false|null, $hostMatches: array<string>?, $first: mixed?
-285:33 scope $this: $this(Inspect\Language\HostMatches), $routes: list<array{mixed, mixed}>, $host: string, $route: mixed, $requiredHost: 0|0.0|''|'0'|array{}|false|null, $hostMatches: array<string>?, $first: mixed?
-285:13 scope $this: $this(Inspect\Language\HostMatches), $routes: list<array{mixed, mixed}>, $host: string, $route: mixed, $requiredHost: mixed, $hostMatches: array<string>?, $first: mixed?
+286:17 scope $this: $this(Inspect\Language\HostMatches), $routes: non-empty-list<array{mixed, mixed}>, $host: string, $route: mixed, $requiredHost: 0|0.0|''|'0'|array{}|false|null, $hostMatches: array<string>?, $first: mixed?
+285:33 scope $this: $this(Inspect\Language\HostMatches), $routes: non-empty-list<array{mixed, mixed}>, $host: string, $route: mixed, $requiredHost: 0|0.0|''|'0'|array{}|false|null, $hostMatches: array<string>?, $first: mixed?
+285:13 scope $this: $this(Inspect\Language\HostMatches), $routes: non-empty-list<array{mixed, mixed}>, $host: string, $route: mixed, $requiredHost: mixed, $hostMatches: array<string>?, $first: mixed?
 288:17 '{' => '{'
 288:25 $requiredHost => non-empty-mixed
 288:39 0 => 0
@@ -7626,16 +7622,16 @@ keysort.php:20:5 unread-variable variable $d is never read
 288:71 preg_match($requiredHost, $host, $hostMatches) => 0|1|false
 288:70 !preg_match($requiredHost, $host, $hostMatches) => bool
 288:17 '{' !== $requiredHost[0] ? $requiredHost !== $host : !preg_match($requiredHost, $host, $hostMatches) => bool
-289:17 scope $this: $this(Inspect\Language\HostMatches), $routes: list<array{mixed, mixed}>, $host: string, $route: mixed, $requiredHost: non-empty-mixed, $hostMatches: array<string>?, $first: mixed?
+289:17 scope $this: $this(Inspect\Language\HostMatches), $routes: non-empty-list<array{mixed, mixed}>, $host: string, $route: mixed, $requiredHost: non-empty-mixed, $hostMatches: array<string>?, $first: mixed?
 289:17 paths $requiredHost[0]: mixed
-288:119 scope $this: $this(Inspect\Language\HostMatches), $routes: list<array{mixed, mixed}>, $host: string, $route: mixed, $requiredHost: non-empty-mixed, $hostMatches: array<string>?, $first: mixed?
+288:119 scope $this: $this(Inspect\Language\HostMatches), $routes: non-empty-list<array{mixed, mixed}>, $host: string, $route: mixed, $requiredHost: non-empty-mixed, $hostMatches: array<string>?, $first: mixed?
 288:119 paths $requiredHost[0]: mixed
-288:13 scope $this: $this(Inspect\Language\HostMatches), $routes: list<array{mixed, mixed}>, $host: string, $route: mixed, $requiredHost: non-empty-mixed, $hostMatches: array<string>?, $first: mixed?
+288:13 scope $this: $this(Inspect\Language\HostMatches), $routes: non-empty-list<array{mixed, mixed}>, $host: string, $route: mixed, $requiredHost: non-empty-mixed, $hostMatches: array<string>?, $first: mixed?
 291:22 $requiredHost => non-empty-mixed
 291:36 0 => 0
 291:22 $requiredHost[0] => mixed
 291:13 $first = $requiredHost[0] => mixed
-291:13 scope $this: $this(Inspect\Language\HostMatches), $routes: list<array{mixed, mixed}>, $host: string, $route: mixed, $requiredHost: non-empty-mixed, $hostMatches: array<string>?, $first: mixed?
+291:13 scope $this: $this(Inspect\Language\HostMatches), $routes: non-empty-list<array{mixed, mixed}>, $host: string, $route: mixed, $requiredHost: non-empty-mixed, $hostMatches: array<string>?, $first: mixed?
 291:13 paths $requiredHost[0]: mixed
 292:17 '{' => '{'
 292:25 $requiredHost => non-empty-mixed
@@ -7647,13 +7643,13 @@ keysort.php:20:5 unread-variable variable $d is never read
 293:25 $route => mixed
 293:33 $hostMatches => non-empty-array<string>
 293:24 [$route, $hostMatches] => array{mixed, non-empty-array<string>}
-293:17 scope $this: $this(Inspect\Language\HostMatches), $routes: list<array{mixed, mixed}>, $host: string, $route: mixed, $requiredHost: non-empty-mixed, $hostMatches: non-empty-array<string>, $first: mixed
+293:17 scope $this: $this(Inspect\Language\HostMatches), $routes: non-empty-list<array{mixed, mixed}>, $host: string, $route: mixed, $requiredHost: non-empty-mixed, $hostMatches: non-empty-array<string>, $first: mixed
 293:17 paths $requiredHost[0]: '{'
-292:59 scope $this: $this(Inspect\Language\HostMatches), $routes: list<array{mixed, mixed}>, $host: string, $route: mixed, $requiredHost: non-empty-mixed, $hostMatches: non-empty-array<string>, $first: mixed
+292:59 scope $this: $this(Inspect\Language\HostMatches), $routes: non-empty-list<array{mixed, mixed}>, $host: string, $route: mixed, $requiredHost: non-empty-mixed, $hostMatches: non-empty-array<string>, $first: mixed
 292:59 paths $requiredHost[0]: '{'
-292:13 scope $this: $this(Inspect\Language\HostMatches), $routes: list<array{mixed, mixed}>, $host: string, $route: mixed, $requiredHost: non-empty-mixed, $hostMatches: array<string>?, $first: mixed
+292:13 scope $this: $this(Inspect\Language\HostMatches), $routes: non-empty-list<array{mixed, mixed}>, $host: string, $route: mixed, $requiredHost: non-empty-mixed, $hostMatches: array<string>?, $first: mixed
 292:13 paths $requiredHost[0]: mixed
-284:54 scope $this: $this(Inspect\Language\HostMatches), $routes: list<array{mixed, mixed}>, $host: string, $route: mixed, $requiredHost: mixed, $hostMatches: array<string>?, $first: mixed?
+284:54 scope $this: $this(Inspect\Language\HostMatches), $routes: non-empty-list<array{mixed, mixed}>, $host: string, $route: mixed, $requiredHost: mixed, $hostMatches: array<string>?, $first: mixed?
 284:9 scope $this: $this(Inspect\Language\HostMatches), $routes: list<array{mixed, mixed}>, $host: string
 296:16 null => null
 296:9 scope $this: $this(Inspect\Language\HostMatches), $routes: list<array{mixed, mixed}>, $host: string, $route: mixed?, $requiredHost: mixed?, $hostMatches: array<string>?, $first: mixed?
@@ -7675,7 +7671,9 @@ keysort.php:20:5 unread-variable variable $d is never read
 310:18 $counts => non-empty-array<string, int>
 310:9 $found = $counts => non-empty-array<string, int>
 310:9 scope $counts: non-empty-array<string, int>, $key: string
+310:9 paths $counts[$key]: int
 309:42 scope $counts: non-empty-array<string, int>, $key: string
+309:42 paths $counts[$key]: int
 309:5 scope $counts: array<string, int>, $key: string
 317:14 $rows => list<mixed>
 318:9 $row => mixed
@@ -7684,14 +7682,14 @@ keysort.php:20:5 unread-variable variable $d is never read
 318:29 2 => 2
 318:25 [1, 2] => array{1, 2}
 318:9 $row['items'] = [1, 2] => array{1, 2}
-318:9 scope $rows: list<mixed>, $row: mixed, $items: array{1, 2}?
+318:9 scope $rows: non-empty-list<mixed>, $row: mixed, $items: array{1, 2}?
 319:18 $row => mixed
 319:23 'items' => 'items'
 319:18 $row['items'] => array{1, 2}
 319:9 $items = $row['items'] => array{1, 2}
-319:9 scope $rows: list<mixed>, $row: mixed, $items: array{1, 2}?
+319:9 scope $rows: non-empty-list<mixed>, $row: mixed, $items: array{1, 2}?
 319:9 paths $row['items']: array{1, 2}
-317:29 scope $rows: list<mixed>, $row: mixed, $items: array{1, 2}?
+317:29 scope $rows: non-empty-list<mixed>, $row: mixed, $items: array{1, 2}?
 317:5 scope $rows: list<mixed>
 329:14 $enum => class-string<T>
 329:14 $enum::cases() => list<T>
@@ -7723,7 +7721,9 @@ keysort.php:20:5 unread-variable variable $d is never read
 358:23 $callback($result, $item) => TResult
 358:13 $result = $callback($result, $item) => TResult
 358:13 scope $this: $this(Inspect\Language\Bag<TValue>), $callback: callable(TInitial|TResult, TValue): TResult, $initial: TInitial, $result: TInitial|TResult, $item: TValue
+358:13 paths $this->items: non-empty-list<TValue>
 357:41 scope $this: $this(Inspect\Language\Bag<TValue>), $callback: callable(TInitial|TResult, TValue): TResult, $initial: TInitial, $result: TInitial|TResult, $item: TValue
+357:41 paths $this->items: non-empty-list<TValue>
 357:9 scope $this: $this(Inspect\Language\Bag<TValue>), $callback: callable(TInitial|TResult, TValue): TResult, $initial: TInitial, $result: TInitial
 360:16 $result => TInitial|TResult
 360:9 scope $this: $this(Inspect\Language\Bag<TValue>), $callback: callable(TInitial|TResult, TValue): TResult, $initial: TInitial, $result: TInitial|TResult, $item: TValue?
@@ -7778,8 +7778,8 @@ keysort.php:20:5 unread-variable variable $d is never read
 386:33 $item => int
 386:23 $prefix . $item => non-empty-string
 386:13 $walk([], $prefix . $item) => mixed
-386:13 scope $walk: Closure, $items: list<int>, $prefix: string, $item: int
-385:35 scope $walk: Closure, $items: list<int>, $prefix: string, $item: int
+386:13 scope $walk: Closure, $items: non-empty-list<int>, $prefix: string, $item: int
+385:35 scope $walk: Closure, $items: non-empty-list<int>, $prefix: string, $item: int
 385:9 scope $walk: Closure, $items: list<int>, $prefix: string
 384:13 static function ($items, $prefix) use (&$walk): void {
         foreach ($items as $item) {
@@ -7905,7 +7905,7 @@ keysort.php:20:5 unread-variable variable $d is never read
     })
 455:5 scope $quiet: bool
 463:14 $prefixes => array<mixed>
-464:9 $prefixes => array<mixed>
+464:9 $prefixes => non-empty-array<mixed>
 464:19 $locale => array-key
 464:45 $prefix => mixed
 464:35 is_string($prefix) => bool
@@ -7916,9 +7916,9 @@ keysort.php:20:5 unread-variable variable $d is never read
 464:30 trim(is_string($prefix) ? $prefix : '') => string
 464:30 enforced trim(is_string($prefix) ? $prefix : '')
 464:9 $prefixes[$locale] = trim(is_string($prefix) ? $prefix : '') => string
-464:9 scope $prefixes: array<mixed>, $locale: array-key, $prefix: mixed
+464:9 scope $prefixes: non-empty-array<mixed>, $locale: array-key, $prefix: mixed
 464:9 paths $prefixes[$locale]: mixed
-463:47 scope $prefixes: array<mixed>, $locale: array-key, $prefix: mixed
+463:47 scope $prefixes: non-empty-array<mixed>, $locale: array-key, $prefix: mixed
 463:47 paths $prefixes[$locale]: mixed
 463:5 scope $prefixes: array<mixed>
 466:16 $prefixes => array<string>
@@ -8351,8 +8351,8 @@ keysort.php:20:5 unread-variable variable $d is never read
 661:9 $grown => literal-string&lowercase-string&non-falsy-string
 661:19 'b' => 'b'
 661:9 $grown .= 'b' => literal-string&lowercase-string&non-falsy-string
-661:9 scope $any: int, $natural: int<0, max>, $small: int<-2, 2>, $flag: bool, $maybe: string|null, $letter: 'a'|'b', $numeric: numeric-string, $lower: lowercase-string, $text: string, $real: float, $parts: list<string>, $digits: lowercase-string&non-falsy-string&numeric-string&uppercase-string, $signed: lowercase-string&non-falsy-string&uppercase-string, $spaced: non-falsy-string, $suffixed: lowercase-string&non-falsy-string&numeric-string, $flagged: 'a'|'a1', $pairs: 'aa'|'ab'|'ba'|'bb', $optional: non-falsy-string, $cased: lowercase-string&non-falsy-string, $mixedCase: non-falsy-string, $zero: non-empty-string, $finite: '-1'|'-2'|'0'|'1'|'2', $floating: non-falsy-string, $grown: literal-string&lowercase-string&non-falsy-string, $part: string
-660:31 scope $any: int, $natural: int<0, max>, $small: int<-2, 2>, $flag: bool, $maybe: string|null, $letter: 'a'|'b', $numeric: numeric-string, $lower: lowercase-string, $text: string, $real: float, $parts: list<string>, $digits: lowercase-string&non-falsy-string&numeric-string&uppercase-string, $signed: lowercase-string&non-falsy-string&uppercase-string, $spaced: non-falsy-string, $suffixed: lowercase-string&non-falsy-string&numeric-string, $flagged: 'a'|'a1', $pairs: 'aa'|'ab'|'ba'|'bb', $optional: non-falsy-string, $cased: lowercase-string&non-falsy-string, $mixedCase: non-falsy-string, $zero: non-empty-string, $finite: '-1'|'-2'|'0'|'1'|'2', $floating: non-falsy-string, $grown: literal-string&lowercase-string&non-falsy-string, $part: string
+661:9 scope $any: int, $natural: int<0, max>, $small: int<-2, 2>, $flag: bool, $maybe: string|null, $letter: 'a'|'b', $numeric: numeric-string, $lower: lowercase-string, $text: string, $real: float, $parts: non-empty-list<string>, $digits: lowercase-string&non-falsy-string&numeric-string&uppercase-string, $signed: lowercase-string&non-falsy-string&uppercase-string, $spaced: non-falsy-string, $suffixed: lowercase-string&non-falsy-string&numeric-string, $flagged: 'a'|'a1', $pairs: 'aa'|'ab'|'ba'|'bb', $optional: non-falsy-string, $cased: lowercase-string&non-falsy-string, $mixedCase: non-falsy-string, $zero: non-empty-string, $finite: '-1'|'-2'|'0'|'1'|'2', $floating: non-falsy-string, $grown: literal-string&lowercase-string&non-falsy-string, $part: string
+660:31 scope $any: int, $natural: int<0, max>, $small: int<-2, 2>, $flag: bool, $maybe: string|null, $letter: 'a'|'b', $numeric: numeric-string, $lower: lowercase-string, $text: string, $real: float, $parts: non-empty-list<string>, $digits: lowercase-string&non-falsy-string&numeric-string&uppercase-string, $signed: lowercase-string&non-falsy-string&uppercase-string, $spaced: non-falsy-string, $suffixed: lowercase-string&non-falsy-string&numeric-string, $flagged: 'a'|'a1', $pairs: 'aa'|'ab'|'ba'|'bb', $optional: non-falsy-string, $cased: lowercase-string&non-falsy-string, $mixedCase: non-falsy-string, $zero: non-empty-string, $finite: '-1'|'-2'|'0'|'1'|'2', $floating: non-falsy-string, $grown: literal-string&lowercase-string&non-falsy-string, $part: string
 660:5 scope $any: int, $natural: int<0, max>, $small: int<-2, 2>, $flag: bool, $maybe: string|null, $letter: 'a'|'b', $numeric: numeric-string, $lower: lowercase-string, $text: string, $real: float, $parts: list<string>, $digits: lowercase-string&non-falsy-string&numeric-string&uppercase-string, $signed: lowercase-string&non-falsy-string&uppercase-string, $spaced: non-falsy-string, $suffixed: lowercase-string&non-falsy-string&numeric-string, $flagged: 'a'|'a1', $pairs: 'aa'|'ab'|'ba'|'bb', $optional: non-falsy-string, $cased: lowercase-string&non-falsy-string, $mixedCase: non-falsy-string, $zero: non-empty-string, $finite: '-1'|'-2'|'0'|'1'|'2', $floating: non-falsy-string, $grown: 'a'
 663:14 '0' => '0'
 663:5 $zeros = '0' => '0'
@@ -8361,8 +8361,8 @@ keysort.php:20:5 unread-variable variable $d is never read
 665:9 $zeros => literal-string&lowercase-string&non-empty-string&uppercase-string
 665:19 '0' => '0'
 665:9 $zeros .= '0' => literal-string&lowercase-string&non-falsy-string&uppercase-string
-665:9 scope $any: int, $natural: int<0, max>, $small: int<-2, 2>, $flag: bool, $maybe: string|null, $letter: 'a'|'b', $numeric: numeric-string, $lower: lowercase-string, $text: string, $real: float, $parts: list<string>, $digits: lowercase-string&non-falsy-string&numeric-string&uppercase-string, $signed: lowercase-string&non-falsy-string&uppercase-string, $spaced: non-falsy-string, $suffixed: lowercase-string&non-falsy-string&numeric-string, $flagged: 'a'|'a1', $pairs: 'aa'|'ab'|'ba'|'bb', $optional: non-falsy-string, $cased: lowercase-string&non-falsy-string, $mixedCase: non-falsy-string, $zero: non-empty-string, $finite: '-1'|'-2'|'0'|'1'|'2', $floating: non-falsy-string, $grown: literal-string&lowercase-string&non-falsy-string, $part: string, $zeros: literal-string&lowercase-string&non-empty-string&uppercase-string
-664:31 scope $any: int, $natural: int<0, max>, $small: int<-2, 2>, $flag: bool, $maybe: string|null, $letter: 'a'|'b', $numeric: numeric-string, $lower: lowercase-string, $text: string, $real: float, $parts: list<string>, $digits: lowercase-string&non-falsy-string&numeric-string&uppercase-string, $signed: lowercase-string&non-falsy-string&uppercase-string, $spaced: non-falsy-string, $suffixed: lowercase-string&non-falsy-string&numeric-string, $flagged: 'a'|'a1', $pairs: 'aa'|'ab'|'ba'|'bb', $optional: non-falsy-string, $cased: lowercase-string&non-falsy-string, $mixedCase: non-falsy-string, $zero: non-empty-string, $finite: '-1'|'-2'|'0'|'1'|'2', $floating: non-falsy-string, $grown: literal-string&lowercase-string&non-falsy-string, $part: string, $zeros: literal-string&lowercase-string&non-empty-string&uppercase-string
+665:9 scope $any: int, $natural: int<0, max>, $small: int<-2, 2>, $flag: bool, $maybe: string|null, $letter: 'a'|'b', $numeric: numeric-string, $lower: lowercase-string, $text: string, $real: float, $parts: non-empty-list<string>, $digits: lowercase-string&non-falsy-string&numeric-string&uppercase-string, $signed: lowercase-string&non-falsy-string&uppercase-string, $spaced: non-falsy-string, $suffixed: lowercase-string&non-falsy-string&numeric-string, $flagged: 'a'|'a1', $pairs: 'aa'|'ab'|'ba'|'bb', $optional: non-falsy-string, $cased: lowercase-string&non-falsy-string, $mixedCase: non-falsy-string, $zero: non-empty-string, $finite: '-1'|'-2'|'0'|'1'|'2', $floating: non-falsy-string, $grown: literal-string&lowercase-string&non-falsy-string, $part: string, $zeros: literal-string&lowercase-string&non-empty-string&uppercase-string
+664:31 scope $any: int, $natural: int<0, max>, $small: int<-2, 2>, $flag: bool, $maybe: string|null, $letter: 'a'|'b', $numeric: numeric-string, $lower: lowercase-string, $text: string, $real: float, $parts: non-empty-list<string>, $digits: lowercase-string&non-falsy-string&numeric-string&uppercase-string, $signed: lowercase-string&non-falsy-string&uppercase-string, $spaced: non-falsy-string, $suffixed: lowercase-string&non-falsy-string&numeric-string, $flagged: 'a'|'a1', $pairs: 'aa'|'ab'|'ba'|'bb', $optional: non-falsy-string, $cased: lowercase-string&non-falsy-string, $mixedCase: non-falsy-string, $zero: non-empty-string, $finite: '-1'|'-2'|'0'|'1'|'2', $floating: non-falsy-string, $grown: literal-string&lowercase-string&non-falsy-string, $part: string, $zeros: literal-string&lowercase-string&non-empty-string&uppercase-string
 664:5 scope $any: int, $natural: int<0, max>, $small: int<-2, 2>, $flag: bool, $maybe: string|null, $letter: 'a'|'b', $numeric: numeric-string, $lower: lowercase-string, $text: string, $real: float, $parts: list<string>, $digits: lowercase-string&non-falsy-string&numeric-string&uppercase-string, $signed: lowercase-string&non-falsy-string&uppercase-string, $spaced: non-falsy-string, $suffixed: lowercase-string&non-falsy-string&numeric-string, $flagged: 'a'|'a1', $pairs: 'aa'|'ab'|'ba'|'bb', $optional: non-falsy-string, $cased: lowercase-string&non-falsy-string, $mixedCase: non-falsy-string, $zero: non-empty-string, $finite: '-1'|'-2'|'0'|'1'|'2', $floating: non-falsy-string, $grown: literal-string&lowercase-string&non-falsy-string, $part: string?, $zeros: '0'
 667:17 $grown => literal-string&lowercase-string&non-falsy-string
 667:25 $zeros => literal-string&lowercase-string&non-empty-string&uppercase-string
@@ -8516,16 +8516,16 @@ language.php:645:1 void-without-effects Inspect\Language\concatenations returns 
 11:23 'a' => 'a'
 11:30 $x => int
 11:13 $branches['a'] = $x => int
-11:13 scope $xs: array<int>, $flag: true, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int
-10:20 scope $xs: array<int>, $flag: true, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int
+11:13 scope $xs: non-empty-array<int>, $flag: true, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int
+10:20 scope $xs: non-empty-array<int>, $flag: true, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int
 13:13 $branches => array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}
 13:23 'b' => 'b'
 13:30 $x => int
 13:13 $branches['b'] = $x => int
-13:13 scope $xs: array<int>, $flag: false, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int
-12:16 scope $xs: array<int>, $flag: false, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int
-10:9 scope $xs: array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int
-9:25 scope $xs: array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int
+13:13 scope $xs: non-empty-array<int>, $flag: false, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int
+12:16 scope $xs: non-empty-array<int>, $flag: false, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int
+10:9 scope $xs: non-empty-array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int
+9:25 scope $xs: non-empty-array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int
 9:5 scope $xs: array<int>, $flag: bool, $branches: array{i: 0}
 16:16 $branches => array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}
 16:10 count($branches) => int<1, 3>
@@ -8541,8 +8541,8 @@ language.php:645:1 void-without-effects Inspect\Language\concatenations returns 
 19:9 $counter[1] => int<0, max>
 19:9 offset exists $counter[1]
 19:9 $counter[1]++ => int<0, max>
-19:9 scope $xs: array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int, $counter: array{0, int<0, max>}
-18:25 scope $xs: array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int, $counter: array{0, int<0, max>}
+19:9 scope $xs: non-empty-array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int, $counter: array{0, int<0, max>}
+18:25 scope $xs: non-empty-array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int, $counter: array{0, int<0, max>}
 18:5 scope $xs: array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int?, $counter: array{0, 0}
 21:16 $counter => array{0, int<0, max>}
 21:10 count($counter) => 2
@@ -8562,7 +8562,7 @@ language.php:645:1 void-without-effects Inspect\Language\concatenations returns 
 24:9 $record['i'] => int<0, max>
 24:9 offset exists $record['i']
 24:9 $record['i']++ => int<0, max>
-24:9 scope $xs: array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int, $counter: array{0, int<0, max>}, $record: array{i: 0, l: array{}, n: null}|array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}
+24:9 scope $xs: non-empty-array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int, $counter: array{0, int<0, max>}, $record: array{i: 0, l: array{}, n: null}|array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}
 25:9 $record => array{i: int<1, max>, l: array{}, n: null}|array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}
 25:17 'l' => 'l'
 25:9 $record['l'] => list<int>
@@ -8570,7 +8570,7 @@ language.php:645:1 void-without-effects Inspect\Language\concatenations returns 
 25:9 $record['l'][] => int
 25:26 $x => int
 25:9 $record['l'][] = $x => int
-25:9 scope $xs: array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int, $counter: array{0, int<0, max>}, $record: array{i: int<1, max>, l: array{}, n: null}|array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}
+25:9 scope $xs: non-empty-array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int, $counter: array{0, int<0, max>}, $record: array{i: int<1, max>, l: array{}, n: null}|array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}
 25:9 paths $record['i']: int<1, max>
 26:9 $record => array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>|null}
 26:17 'n' => 'n'
@@ -8579,9 +8579,9 @@ language.php:645:1 void-without-effects Inspect\Language\concatenations returns 
 26:24 $record['i'] => int<1, max>
 26:24 offset exists $record['i']
 26:9 $record['n'] = $record['i'] => int<1, max>
-26:9 scope $xs: array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int, $counter: array{0, int<0, max>}, $record: array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>|null}
+26:9 scope $xs: non-empty-array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int, $counter: array{0, int<0, max>}, $record: array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>|null}
 26:9 paths $record['i']: int<1, max>, $record['l']: non-empty-list<int>
-23:25 scope $xs: array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int, $counter: array{0, int<0, max>}, $record: array{i: 0, l: array{}, n: null}|array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}
+23:25 scope $xs: non-empty-array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int, $counter: array{0, int<0, max>}, $record: array{i: 0, l: array{}, n: null}|array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}
 23:5 scope $xs: array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int?, $counter: array{0, int<0, max>}, $record: array{i: 0, l: array{}, n: null}
 28:16 $record => array{i: 0, l: array{}, n: null}|array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}
 28:10 count($record) => 3
@@ -8594,7 +8594,7 @@ language.php:645:1 void-without-effects Inspect\Language\concatenations returns 
 31:17 'k' => 'k'
 31:24 $x => int
 31:9 $filled['k'] = $x => int
-31:9 scope $xs: array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int, $counter: array{0, int<0, max>}, $record: array{i: 0, l: array{}, n: null}|array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}, $filled: array{}|array{k: int, j: int<0, max>}
+31:9 scope $xs: non-empty-array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int, $counter: array{0, int<0, max>}, $record: array{i: 0, l: array{}, n: null}|array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}, $filled: array{}|array{k: int, j: int<0, max>}
 32:19 $filled => array{k: int, j?: int<0, max>}
 32:27 'j' => 'j'
 32:19 $filled['j'] => int<0, max>
@@ -8603,21 +8603,21 @@ language.php:645:1 void-without-effects Inspect\Language\concatenations returns 
 33:21 'j' => 'j'
 33:13 $filled['j'] => int<0, max>
 33:13 $filled['j']++ => int<0, max>
-33:13 scope $xs: array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int, $counter: array{0, int<0, max>}, $record: array{i: 0, l: array{}, n: null}|array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}, $filled: array{k: int, j: int<0, max>}
+33:13 scope $xs: non-empty-array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int, $counter: array{0, int<0, max>}, $record: array{i: 0, l: array{}, n: null}|array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}, $filled: array{k: int, j: int<0, max>}
 33:13 paths $filled['k']: int, $filled['j']: int<0, max>
-32:34 scope $xs: array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int, $counter: array{0, int<0, max>}, $record: array{i: 0, l: array{}, n: null}|array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}, $filled: array{k: int, j: int<0, max>}
+32:34 scope $xs: non-empty-array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int, $counter: array{0, int<0, max>}, $record: array{i: 0, l: array{}, n: null}|array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}, $filled: array{k: int, j: int<0, max>}
 32:34 paths $filled['k']: int, $filled['j']: int<0, max>
 35:13 $filled => array{k: int, j?: int<0, max>}
 35:21 'j' => 'j'
 35:28 0 => 0
 35:13 $filled['j'] = 0 => 0
-35:13 scope $xs: array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int, $counter: array{0, int<0, max>}, $record: array{i: 0, l: array{}, n: null}|array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}, $filled: array{k: int, j?: int<0, max>}
+35:13 scope $xs: non-empty-array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int, $counter: array{0, int<0, max>}, $record: array{i: 0, l: array{}, n: null}|array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}, $filled: array{k: int, j?: int<0, max>}
 35:13 paths $filled['k']: int
-34:16 scope $xs: array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int, $counter: array{0, int<0, max>}, $record: array{i: 0, l: array{}, n: null}|array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}, $filled: array{k: int, j?: int<0, max>}
+34:16 scope $xs: non-empty-array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int, $counter: array{0, int<0, max>}, $record: array{i: 0, l: array{}, n: null}|array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}, $filled: array{k: int, j?: int<0, max>}
 34:16 paths $filled['k']: int
-32:9 scope $xs: array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int, $counter: array{0, int<0, max>}, $record: array{i: 0, l: array{}, n: null}|array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}, $filled: array{k: int, j?: int<0, max>}
+32:9 scope $xs: non-empty-array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int, $counter: array{0, int<0, max>}, $record: array{i: 0, l: array{}, n: null}|array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}, $filled: array{k: int, j?: int<0, max>}
 32:9 paths $filled['k']: int
-30:25 scope $xs: array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int, $counter: array{0, int<0, max>}, $record: array{i: 0, l: array{}, n: null}|array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}, $filled: array{}|array{k: int, j: int<0, max>}
+30:25 scope $xs: non-empty-array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int, $counter: array{0, int<0, max>}, $record: array{i: 0, l: array{}, n: null}|array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}, $filled: array{}|array{k: int, j: int<0, max>}
 30:5 scope $xs: array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int?, $counter: array{0, int<0, max>}, $record: array{i: 0, l: array{}, n: null}|array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}, $filled: array{}
 38:16 $filled => array{}|array{k: int, j: int<0, max>}
 38:10 count($filled) => 0|2
@@ -8633,16 +8633,16 @@ language.php:645:1 void-without-effects Inspect\Language\concatenations returns 
 42:29 0 => 0
 42:21 ['a' => 0] => array{a: 0}
 42:13 $lazy = ['a' => 0] => array{a: 0}
-42:13 scope $xs: array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int, $counter: array{0, int<0, max>}, $record: array{i: 0, l: array{}, n: null}|array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}, $filled: array{}|array{k: int, j: int<0, max>}, $lazy: null
-41:29 scope $xs: array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int, $counter: array{0, int<0, max>}, $record: array{i: 0, l: array{}, n: null}|array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}, $filled: array{}|array{k: int, j: int<0, max>}, $lazy: null
-41:9 scope $xs: array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int, $counter: array{0, int<0, max>}, $record: array{i: 0, l: array{}, n: null}|array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}, $filled: array{}|array{k: int, j: int<0, max>}, $lazy: array{a: int<1, max>}|null
+42:13 scope $xs: non-empty-array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int, $counter: array{0, int<0, max>}, $record: array{i: 0, l: array{}, n: null}|array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}, $filled: array{}|array{k: int, j: int<0, max>}, $lazy: null
+41:29 scope $xs: non-empty-array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int, $counter: array{0, int<0, max>}, $record: array{i: 0, l: array{}, n: null}|array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}, $filled: array{}|array{k: int, j: int<0, max>}, $lazy: null
+41:9 scope $xs: non-empty-array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int, $counter: array{0, int<0, max>}, $record: array{i: 0, l: array{}, n: null}|array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}, $filled: array{}|array{k: int, j: int<0, max>}, $lazy: array{a: int<1, max>}|null
 44:9 $lazy => array{a: int<0, max>}
 44:15 'a' => 'a'
 44:9 $lazy['a'] => int<0, max>
 44:9 offset exists $lazy['a']
 44:9 $lazy['a']++ => int<0, max>
-44:9 scope $xs: array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int, $counter: array{0, int<0, max>}, $record: array{i: 0, l: array{}, n: null}|array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}, $filled: array{}|array{k: int, j: int<0, max>}, $lazy: array{a: int<0, max>}
-40:25 scope $xs: array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int, $counter: array{0, int<0, max>}, $record: array{i: 0, l: array{}, n: null}|array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}, $filled: array{}|array{k: int, j: int<0, max>}, $lazy: array{a: int<1, max>}|null
+44:9 scope $xs: non-empty-array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int, $counter: array{0, int<0, max>}, $record: array{i: 0, l: array{}, n: null}|array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}, $filled: array{}|array{k: int, j: int<0, max>}, $lazy: array{a: int<0, max>}
+40:25 scope $xs: non-empty-array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int, $counter: array{0, int<0, max>}, $record: array{i: 0, l: array{}, n: null}|array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}, $filled: array{}|array{k: int, j: int<0, max>}, $lazy: array{a: int<1, max>}|null
 40:5 scope $xs: array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int?, $counter: array{0, int<0, max>}, $record: array{i: 0, l: array{}, n: null}|array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}, $filled: array{}|array{k: int, j: int<0, max>}, $lazy: null
 46:14 $lazy => array{a: int<1, max>}|null
 46:5 var_dump($lazy) => void
@@ -9134,7 +9134,7 @@ objectsubtract.php:24:5 unread-variable variable $back is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 11:9 $token => array{int, string, int}|string
 11:16 0 => 0
-11:9 $token[0] => int|string
+11:9 $token[0] => int|non-empty-string
 11:23 5 => 5
 11:9 $token[0] === 5 => bool
 12:21 $token => array{5, string, int}
@@ -9146,7 +9146,7 @@ objectsubtract.php:24:5 unread-variable variable $back is never read
 11:5 scope $token: array{int, string, int}|string, $maybe: array{int}|null
 14:17 $token => array{int, string, int}|string
 14:24 0 => 0
-14:17 $token[0] => int|string
+14:17 $token[0] => int|non-empty-string
 14:9 \is_int($token[0]) => bool
 14:9 enforced \is_int($token[0])
 15:21 $token => array{int, string, int}
@@ -9156,7 +9156,7 @@ objectsubtract.php:24:5 unread-variable variable $back is never read
 14:29 scope $token: array{int, string, int}, $maybe: array{int}|null
 14:29 paths $token[0]: int
 14:5 scope $token: array{int, string, int}|string, $maybe: array{int}|null
-14:5 paths $token[0]: int|string
+14:5 paths $token[0]: int|non-empty-string
 17:9 $maybe => array{int}|null
 17:16 0 => 0
 17:9 $maybe[0] => int
@@ -9165,11 +9165,11 @@ objectsubtract.php:24:5 unread-variable variable $back is never read
 18:21 $maybe => array{int}
 18:14 \count($maybe) => 1
 18:9 scope $token: array{int, string, int}|string, $maybe: array{int}
-18:9 paths $token[0]: int|string, $maybe[0]: int
+18:9 paths $token[0]: int|non-empty-string, $maybe[0]: int
 17:29 scope $token: array{int, string, int}|string, $maybe: array{int}
-17:29 paths $token[0]: int|string, $maybe[0]: int
+17:29 paths $token[0]: int|non-empty-string, $maybe[0]: int
 17:5 scope $token: array{int, string, int}|string, $maybe: array{int}|null
-17:5 paths $token[0]: int|string
+17:5 paths $token[0]: int|non-empty-string
 20:9 $maybe => array{int}
 20:16 0 => 0
 20:9 $maybe[0] => int
@@ -9179,11 +9179,11 @@ objectsubtract.php:24:5 unread-variable variable $back is never read
 21:24 $maybe => array{int}
 21:14 \is_array($maybe) => true
 21:9 scope $token: array{int, string, int}|string, $maybe: array{int}
-21:9 paths $token[0]: int|string, $maybe[0]: never
+21:9 paths $token[0]: int|non-empty-string, $maybe[0]: never
 20:29 scope $token: array{int, string, int}|string, $maybe: array{int}
-20:29 paths $token[0]: int|string, $maybe[0]: never
+20:29 paths $token[0]: int|non-empty-string, $maybe[0]: never
 20:5 scope $token: array{int, string, int}|string, $maybe: array{int}
-20:5 paths $token[0]: int|string, $maybe[0]: int
+20:5 paths $token[0]: int|non-empty-string, $maybe[0]: int
 25:17 enforced string $code
 25:31 enforced int $i
 27:30 $code => string
@@ -9202,7 +9202,7 @@ objectsubtract.php:24:5 unread-variable variable $back is never read
 28:43 $i + 1 => int
 28:35 $tokens[$i + 1] => array{int, string, int}|string
 28:51 0 => 0
-28:35 $tokens[$i + 1][0] => int|string
+28:35 $tokens[$i + 1][0] => int|non-empty-string
 28:58 \T_WHITESPACE => 397
 28:35 $tokens[$i + 1][0] === \T_WHITESPACE => bool
 28:9 isset($tokens[$i + 1]) && $tokens[$i + 1][0] === \T_WHITESPACE => bool
@@ -9226,7 +9226,7 @@ objectsubtract.php:24:5 unread-variable variable $back is never read
 29:9 $tokens[$i + 1][1] = 'x' . $tokens[$i + 1][1] => non-falsy-string
 29:9 scope $code: string, $i: int, $tokens: list<array{int, string, int}|string>
 29:9 paths $tokens[$i + 1]: array{397, string, int}, $tokens[$i + 1][0]: 397
-30:9 $tokens => non-empty-array<int, array{int, string, int}|string>
+30:9 $tokens => non-empty-list<array{int, string, int}|string>
 30:17 $i => int
 30:22 1 => 1
 30:17 $i + 1 => int
@@ -9235,7 +9235,7 @@ objectsubtract.php:24:5 unread-variable variable $back is never read
 30:9 $tokens[$i + 1][2] => int
 30:9 offset exists $tokens[$i + 1][2]
 30:9 $tokens[$i + 1][2]-- => int
-30:9 scope $code: string, $i: int, $tokens: non-empty-array<int, array{int, string, int}|string>
+30:9 scope $code: string, $i: int, $tokens: non-empty-list<array{int, string, int}|string>
 30:9 paths $tokens[$i + 1]: array{397, non-falsy-string, int}, $tokens[$i + 1][1]: non-falsy-string
 28:73 scope $code: string, $i: int, $tokens: list<array{int, string, int}|string>
 28:73 paths $tokens[$i + 1]: array{397, string, int}, $tokens[$i + 1][0]: 397
@@ -13362,8 +13362,8 @@ statictemplates.php:18:9 unread-variable variable $name is never read
 48:14 $rows => list<int>
 49:9 $column => literal-string
 49:9 $column++ => literal-string
-49:9 scope $rows: list<int>, $column: literal-string, $row: int
-48:29 scope $rows: list<int>, $column: literal-string, $row: int
+49:9 scope $rows: non-empty-list<int>, $column: literal-string, $row: int
+48:29 scope $rows: non-empty-list<int>, $column: literal-string, $row: int
 48:5 scope $rows: list<int>, $column: 'A'
 51:12 $column => literal-string
 51:5 scope $rows: list<int>, $column: literal-string, $row: int?
@@ -13774,8 +13774,7 @@ templatearrays.php:16:5 unread-variable variable $combined is never read
 147:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
 148:18 0 => 0
 148:21 1 => 1
-148:13 rand(0, 1) => int
-148:13 enforced rand(0, 1)
+148:13 rand(0, 1) => int<0, 1>
 148:26 1 => 1
 148:31 'x' => 'x'
 148:30 ['x'] => array{'x'}
@@ -13972,8 +13971,7 @@ templateinference.php:187:5 unused-pure-result calling SplQueue on its own has n
 37:9 scope $this: $this(Inspect\Uninferred)
 38:18 0 => 0
 38:21 1 => 1
-38:13 rand(0, 1) => int
-38:13 enforced rand(0, 1)
+38:13 rand(0, 1) => int<0, 1>
 39:22 Other::class => Inspect\Other::class
 39:13 $class = Other::class => Inspect\Other::class
 39:13 scope $this: $this(Inspect\Uninferred), $class: Inspect\Resolved::class
@@ -14053,6 +14051,7 @@ uniontemplates.php:52:5 unread-variable variable $defaulted is never read
 14:31 $this->a => array<X>
 14:54 $x => X
 14:47 scope $this: $this(UnresolvedTemplates\Coll<X>), $x: X
+14:47 paths $this->a: non-empty-array<X>
 14:22 scope $this: $this(UnresolvedTemplates\Coll<X>)
 14:64 new \Exception => Exception
 14:58 throw new \Exception => never
@@ -14061,6 +14060,7 @@ uniontemplates.php:52:5 unread-variable variable $defaulted is never read
 18:31 $this->a => array<X>
 18:54 $x => X
 18:47 scope $this: $this(UnresolvedTemplates\Coll<X>), $x: X
+18:47 paths $this->a: non-empty-array<X>
 18:22 scope $this: $this(UnresolvedTemplates\Coll<X>)
 18:65 null => null
 18:58 scope $this: $this(UnresolvedTemplates\Coll<X>)
@@ -14262,8 +14262,8 @@ unresolvedtemplates.php:79:3 unreachable-code code after $it->current() is unrea
 16:23 [$n, [$s]] => array{int, array{string}}
 17:14 $n => int
 17:18 $s => string
-17:9 scope $bag: ArrayAccess<string, int>, $rows: list<array{int, array{string}}>, $list: array{1, 2}, $a: 1, $b: 'x', $n: int, $s: string
-16:35 scope $bag: ArrayAccess<string, int>, $rows: list<array{int, array{string}}>, $list: array{1, 2}, $a: 1, $b: 'x', $n: int, $s: string
+17:9 scope $bag: ArrayAccess<string, int>, $rows: non-empty-list<array{int, array{string}}>, $list: array{1, 2}, $a: 1, $b: 'x', $n: int, $s: string
+16:35 scope $bag: ArrayAccess<string, int>, $rows: non-empty-list<array{int, array{string}}>, $list: array{1, 2}, $a: 1, $b: 'x', $n: int, $s: string
 16:5 scope $bag: ArrayAccess<string, int>, $rows: list<array{int, array{string}}>, $list: array{1, 2}, $a: 1, $b: 'x'
 19:6 'k' => 'k'
 19:13 $k => true

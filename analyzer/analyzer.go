@@ -87,7 +87,7 @@ type Analyzer struct {
 	guards         []guard
 	declared       []written
 	constants      []written
-	defines        bool
+	holdsConstants bool
 	mapped         int
 	siblings       []variable
 	shapePairs     []shapePair
@@ -228,7 +228,7 @@ func (a *Analyzer) Inspect(in Input, dst *types.Arena) Result {
 func (a *Analyzer) run(in Input) {
 	a.tree, a.issues, a.src, a.file, a.fn = in.Tree, a.issues[:0], codex.Source{Text: in.Src, Names: in.Names}, in.Scan, function{}
 	a.anonymous = a.anonymous[:0]
-	a.constants, a.defines = a.constants[:0], false
+	a.constants, a.holdsConstants = a.constants[:0], false
 	clear(a.expanded)
 	clear(a.printfFormats)
 	clear(a.asserting)
@@ -412,6 +412,7 @@ func (a *Analyzer) functionDecl(fd ast.FunctionDecl) {
 		a.functionGenerics(fn)
 		a.functionMissingTypes(fn)
 		a.memberTemplateArguments(fn, memberHead(fn))
+		a.memberTemplateBounds(fn, codex.Class{}, memberHead(fn))
 		a.unknownParamTags(fd.Doc(), fd.Params(), memberHead(fn))
 		a.attributesOn(fd.Attrs(), attributePlace{target: targetFunction, name: placeFunction})
 		a.signatureDeclared(fd.Params(), fd.ReturnType())
@@ -425,6 +426,7 @@ func (a *Analyzer) functionDecl(fd ast.FunctionDecl) {
 		a.purityTags(fn, codex.Class{})
 		f.effects = a.functionEffects(fn, fd.Body())
 		a.declare(a.functionCallable(fn.Name()), a.watched(f, fd.Body(), s))
+		a.release(s)
 		return
 	}
 }
@@ -452,11 +454,11 @@ func (a *Analyzer) classDecl(n ast.Node, decl symbols.ClassDecl) {
 	a.declarations(k, decl, contexts)
 	a.classMissingTypes(k, contexts)
 	a.classVariance(k, contexts)
+	a.classTemplateArguments(k.Decl(), contexts)
 	if trait {
 		a.issues = append(a.issues[:mark], distinctIssues(a.issues[mark:])...)
 	}
 	a.classTemplateTags(k.Decl(), contexts)
-	a.classTemplateArguments(k.Decl())
 	a.aliasTemplateArguments(k.Decl(), contexts)
 	uses := a.memberUses(k, decl)
 	outerNames := a.memberNames
@@ -538,14 +540,33 @@ func (a *Analyzer) methodBodies(k, trait codex.Class, decl symbols.ClassDecl) {
 	outer := a.walking
 	a.walking = walking{class: k, trait: trait, members: decl.Members}
 	defer func() { a.walking = outer }()
+	constructor, constructs := a.guardingConstructor(decl.Members)
+	if constructs {
+		a.methodBody(k, trait, constructor)
+	}
 	for _, m := range decl.Members.All() {
 		a.memberInitializers(m)
-		if method, ok := ast.As[ast.Method](m); ok && !method.Body().IsNil() {
-			a.walking.current = method.Name().Span().Text(a.src.Text)
-			a.method(k, trait, method)
+		if method, ok := ast.As[ast.Method](m); ok && !method.Body().IsNil() && (!constructs || method != constructor) {
+			a.methodBody(k, trait, method)
 		}
 	}
 	a.propertyHookBodies(k, trait, decl.Members)
+}
+
+func (a *Analyzer) guardingConstructor(members ast.Nodes[ast.Member]) (ast.Method, bool) {
+	for _, m := range members.All() {
+		method, ok := ast.As[ast.Method](m)
+		if !ok || method.Body().IsNil() || !strings.EqualFold(method.Name().Span().Text(a.src.Text), token.TextConstructor) {
+			continue
+		}
+		return method, a.checksExistence(method.Body())
+	}
+	return ast.Method{}, false
+}
+
+func (a *Analyzer) methodBody(k, trait codex.Class, m ast.Method) {
+	a.walking.current = m.Name().Span().Text(a.src.Text)
+	a.method(k, trait, m)
 }
 
 var consensusCodes = codes(RedundantCondition, ImpossibleCondition, NonNullableCoalesce, AbsentCoalescedOffset, ImpossibleCoalesce, RedundantIsset, ImpossibleIsset, RedundantEmpty, ImpossibleEmpty, MatchNotExhaustive, RedundantSwitchCase, ImpossibleSwitchCase, UnnecessaryCoalesce)
@@ -688,12 +709,19 @@ func (a *Analyzer) method(k, trait codex.Class, m ast.Method) {
 	if own {
 		f.effects = a.methodEffects(k, f.member, m.Body())
 	}
-	if !own {
-		a.body(f, m.Body(), s)
-		a.release(s)
-		return
+	defer a.release(s)
+	constructs := strings.EqualFold(f.subject.name, token.TextConstructor)
+	if !constructs && !f.static {
+		s.vars = append(s.vars, a.walking.guards...)
 	}
-	a.declare(a.methodCallable(k.Name(), f.member.Name()), a.watched(f, m.Body(), s))
+	if own {
+		a.declare(a.methodCallable(k.Name(), f.member.Name()), a.watched(f, m.Body(), s))
+	} else {
+		a.body(f, m.Body(), s)
+	}
+	if constructs {
+		a.walking.guards = s.appendGuards(a.walking.guards[:0])
+	}
 }
 
 func (a *Analyzer) methodEntry(k, trait codex.Class, m ast.Method) (function, *scope, bool) {
@@ -734,6 +762,7 @@ func (a *Analyzer) methodEntry(k, trait codex.Class, m ast.Method) (function, *s
 func (a *Analyzer) bindParams(params []parameter, nodes ast.Nodes[ast.Param], s *scope) {
 	for i, p := range params {
 		s.set(p.name, normalized(p.typ, p.native).each(func(t types.Type) types.Type { return a.paramType(t, p.flags) }))
+		s.bind(p.name, boundByParameter)
 		if a.rec != nil && i < nodes.Len() {
 			a.rec.note(nodes.At(i).ID(), factEnforced, factDocumented, p.enforced)
 		}
@@ -878,6 +907,8 @@ type docScope struct {
 }
 
 func (d docScope) Class(name string, at uint32) string { return d.names.Class(name, at) }
+
+func (d docScope) Imported(name string, at uint32) (string, bool) { return d.names.Imported(name, at) }
 
 func (d docScope) Alias(name string) (types.Type, bool) {
 	if d.fn.member != (codex.Member{}) {

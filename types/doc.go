@@ -15,6 +15,7 @@ import (
 
 type Scope interface {
 	Class(name string, at uint32) string
+	Imported(name string, at uint32) (string, bool)
 	Template(name string) (Type, bool)
 	Alias(name string) (Type, bool)
 	Self() string
@@ -188,6 +189,11 @@ func (r *docReader) keyword(t phpdoc.Type) (Type, error) {
 		return r.a.Named(parent, Exact), nil
 	case phpdoc.KeywordRecursion:
 		return r.recursion(1)
+	case phpdoc.KeywordInteger, phpdoc.KeywordScalar, phpdoc.KeywordNumber, phpdoc.KeywordNumeric, phpdoc.KeywordBoolean,
+		phpdoc.KeywordDouble, phpdoc.KeywordResource, token.TextNever, phpdoc.KeywordNoreturn, phpdoc.KeywordEmpty:
+		if class, ok := r.scope.Imported(t.Text(), t.Span().Start); ok {
+			return r.a.Class(class), nil
+		}
 	}
 	out, ok := r.a.Keyword(word)
 	if !ok {

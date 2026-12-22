@@ -21,12 +21,13 @@ type evaluation struct {
 type flow struct {
 	evaluated    []evaluation
 	last         ast.NodeID
+	negated      ast.NodeID
 	statement    ast.NodeID
 	voided       ast.NodeID
 	unused       []ast.NodeID
 	unusedAt     int
 	catches      []catching
-	base         int
+	base         covering
 	covers       []types.Type
 	coverFrom    int
 	thrown       []throwSite
@@ -49,6 +50,7 @@ type flow struct {
 	notes        writeNotes
 	finallies    int
 	leaving      []exitPoint
+	finals       []finalizing
 }
 
 func (a *Analyzer) unknownType(e ast.Expr) types.Type {
@@ -293,7 +295,7 @@ func (a *Analyzer) truthAfter(e ast.Expr) decision {
 func (a *Analyzer) walkBody(body ast.Block, s *scope) {
 	base, thrown, returned, mixedReturns := a.flow.base, len(a.flow.thrown), len(a.flow.returned), a.flow.mixedReturns
 	undeclared, converted := a.flow.undeclared, a.flow.converted
-	a.flow.base, a.flow.undeclared, a.flow.converted = len(a.flow.catches), types.Type{}, types.Type{}
+	a.flow.base, a.flow.undeclared, a.flow.converted = a.covering(), types.Type{}, types.Type{}
 	defer a.uncovered()()
 	throws := a.openThrows()
 	notes := a.flow.notes.nest()
