@@ -981,7 +981,7 @@ builtinproperties.php:41:5 unread-variable variable $idle is never read
 140:5 $mapped = array_map(fn (string $name): mixed => $name, $names) => non-empty-array<int, string>
 140:5 scope $names: non-empty-array<int, string>
 143:25 enforced callable $callback
-145:24 $callback => (callable&array)|(callable&ArrayAccess)|callable-string
+145:24 $callback => callable
 145:34 0 => 0
 145:24 $callback[0] => mixed
 145:14 is_string($callback[0]) => bool
@@ -4134,7 +4134,7 @@ closuresends.php:65:9 invalid-property-assignment-value property $shared of Clos
 415:5 scope 
 418:15 0 => 0
 418:10 $i = 0 => 0
-418:18 $i => int<1, 3>
+418:18 $i => int<0, max>
 418:23 3 => 3
 418:18 $i < 3 => bool
 418:26 $i => int<0, 2>
@@ -4459,7 +4459,7 @@ coalescedproperties.php:19:9 unread-variable variable $calls is never read
 coalescedproperties.php:21:9 unread-variable variable $plain is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 6:34 enforced int $limit
-8:9 $counts => non-empty-array<string, int>
+8:9 $counts => array<string, int>
 8:17 'a' => 'a'
 8:9 $counts['a'] => int
 8:24 $limit => int
@@ -7652,7 +7652,7 @@ keysort.php:20:5 unread-variable variable $d is never read
 303:5 scope $value: mixed, $either: int|stdClass, $copy: object
 307:35 enforced string $key
 309:26 $key => string
-309:32 $counts => non-empty-array<string, int>
+309:32 $counts => array<string, int>
 309:9 array_key_exists($key, $counts) => bool
 309:9 enforced array_key_exists($key, $counts)
 310:18 $counts => non-empty-array<string, int>
@@ -7823,7 +7823,7 @@ keysort.php:20:5 unread-variable variable $d is never read
 423:12 scope $keys: TKey
 421:5 scope $keys: array<TKey>|TKey
 429:30 enforced string $url
-431:15 $maybe => array{a: int}
+431:15 $maybe => array{a?: int}|int|false
 431:22 'a' => 'a'
 431:15 $maybe['a'] => int
 431:9 isset($maybe['a']) => bool
@@ -7838,7 +7838,7 @@ keysort.php:20:5 unread-variable variable $d is never read
 434:14 parse_url($url) => array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path?: string, query?: string, fragment?: string}|false
 434:5 $parts = parse_url($url) => array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path?: string, query?: string, fragment?: string}|false
 434:5 scope $maybe: array{a?: int}|int|false, $url: string, $held: array{a: int}?
-435:15 $parts => array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path: string, query?: string, fragment?: string}
+435:15 $parts => array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path?: string, query?: string, fragment?: string}|false
 435:22 'path' => 'path'
 435:15 $parts['path'] => string
 435:9 isset($parts['path']) => bool
@@ -8566,7 +8566,7 @@ language.php:667:5 unread-variable variable $widened is never read
 31:24 $x => int
 31:9 $filled['k'] = $x => int
 31:9 scope $xs: array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int, $counter: array{0, int<0, max>}, $record: array{i: 0, l: array{}, n: null}|array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}, $filled: array{}|array{k: int, j: int<0, max>}
-32:19 $filled => array{k: int, j: int<0, max>}
+32:19 $filled => array{k: int, j?: int<0, max>}
 32:27 'j' => 'j'
 32:19 $filled['j'] => int<0, max>
 32:13 isset($filled['j']) => bool
@@ -8621,6 +8621,41 @@ language.php:667:5 unread-variable variable $widened is never read
 46:5 scope $xs: array<int>, $flag: bool, $branches: array{i: 0, a?: int, b: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int?, $counter: array{0, int<0, max>}, $record: array{i: 0, l: array{}, n: null}|array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}, $filled: array{}|array{k: int, j: int<0, max>}, $lazy: array{a: int<1, max>}|null
 loopshapes.php:18:21 overwritten-foreach-value foreach value $x is overwritten before it is read
 loopshapes.php:40:21 unused-foreach-value foreach value $x is never read
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+5:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+15:33 enforced public readonly Suit $suit
+15:61 enforced private ?Suit $trump
+21:16 $this => $this(Inspect\MatchSubjects\Board)
+21:16 $this->trump => Inspect\MatchSubjects\Suit|null
+21:16 enforced $this->trump
+21:9 scope $this: $this(Inspect\MatchSubjects\Board)
+26:23 $this => $this(Inspect\MatchSubjects\Board)
+26:23 $this->suit => Inspect\MatchSubjects\Suit
+26:23 enforced $this->suit
+27:13 Suit::Hearts => Inspect\MatchSubjects\Suit::Hearts
+27:29 'red' => 'red'
+28:13 Suit::Spades => Inspect\MatchSubjects\Suit::Spades
+28:29 'black' => 'black'
+26:16 match ($this->suit) {
+            Suit::Hearts => 'red',
+            Suit::Spades => 'black',
+        } => 'black'|'red'
+26:9 scope $this: $this(Inspect\MatchSubjects\Board)
+34:23 $this => $this(Inspect\MatchSubjects\Board)
+34:23 $this->trump() => Inspect\MatchSubjects\Suit|null
+34:23 enforced $this->trump()
+35:13 Suit::Hearts => Inspect\MatchSubjects\Suit::Hearts
+35:29 'hearts' => 'hearts'
+36:13 Suit::Spades => Inspect\MatchSubjects\Suit::Spades
+36:29 'spades' => 'spades'
+37:13 null => null
+37:21 null => null
+34:16 match ($this->trump()) {
+            Suit::Hearts => 'hearts',
+            Suit::Spades => 'spades',
+            null => null,
+        } => 'hearts'|'spades'|null
+34:9 scope $this: $this(Inspect\MatchSubjects\Board)
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 8:17 enforced mixed $m
 8:27 enforced int $x
@@ -8890,9 +8925,9 @@ namespaceconstants.php:40:29 empty-magic-constant __NAMESPACE__ is always empty 
 29:16 strlen($payload['iv']) === strlen($payload['value']) => bool
 29:9 scope $this: $this(NarrowedOffsets), $payload: non-empty-array<string, mixed>, $item: 'value'
 29:9 paths $payload['iv']: string, $payload[$item]: string, $payload['value']: string
-35:19 $shape => array{a?: int|null, n: array{x: int}}
+35:19 $shape => array{a?: int|null, n?: array{x?: int|null}}
 35:26 'n' => 'n'
-35:19 $shape['n'] => array{x: int}
+35:19 $shape['n'] => array{x?: int|null}
 35:31 'x' => 'x'
 35:19 $shape['n']['x'] => int|null
 35:13 isset($shape['n']['x']) => bool
@@ -8903,7 +8938,7 @@ namespaceconstants.php:40:29 empty-magic-constant __NAMESPACE__ is always empty 
 35:38 scope $this: $this(NarrowedOffsets), $shape: array{a?: int|null, n: array{x: int}}
 35:38 paths $shape['n']['x']: int, $shape['n']: array{x: int}
 35:9 scope $this: $this(NarrowedOffsets), $shape: array{a?: int|null, n?: array{x?: int|null}}
-36:19 $shape => array{a: int|null, n?: array{x?: int|null}}
+36:19 $shape => array{a?: int|null, n?: array{x?: int|null}}
 36:26 'a' => 'a'
 36:19 $shape['a'] => int|null
 36:13 isset($shape['a']) => bool
@@ -8914,7 +8949,7 @@ namespaceconstants.php:40:29 empty-magic-constant __NAMESPACE__ is always empty 
 36:33 scope $this: $this(NarrowedOffsets), $shape: array{a: int, n?: array{x?: int|null}}, $copy: array{a?: int|null, n: array{x: int}}?
 36:33 paths $shape['a']: int
 36:9 scope $this: $this(NarrowedOffsets), $shape: array{a?: int|null, n?: array{x?: int|null}}, $copy: array{a?: int|null, n: array{x: int}}?
-37:19 $shape => array{a: int|null, n?: array{x?: int|null}}
+37:19 $shape => array{a?: int|null, n?: array{x?: int|null}}
 37:26 'a' => 'a'
 37:19 $shape['a'] => int|null
 37:13 isset($shape['a']) => bool
@@ -8936,7 +8971,7 @@ namespaceconstants.php:40:29 empty-magic-constant __NAMESPACE__ is always empty 
 42:9 $name = 'x' => 'x'
 42:9 scope $this: $this(NarrowedOffsets)
 43:19 $this => $this(NarrowedOffsets)
-43:19 $this->headers => non-empty-array<string, string|null>
+43:19 $this->headers => array<string, string|null>
 43:34 $name => 'x'
 43:19 $this->headers[$name] => string|null
 43:13 isset($this->headers[$name]) => bool
@@ -9092,7 +9127,7 @@ objectsubtract.php:24:5 unread-variable variable $back is never read
 14:29 paths $token[0]: int
 14:5 scope $token: array{int, string, int}|string, $maybe: array{int}|null
 14:5 paths $token[0]: int|string
-17:9 $maybe => array{int}
+17:9 $maybe => array{int}|null
 17:16 0 => 0
 17:9 $maybe[0] => int
 17:23 null => null

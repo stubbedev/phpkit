@@ -111,8 +111,12 @@ func (a *Analyzer) expr(e ast.Expr, s *scope) types.Type {
 	}
 	used := !slices.Contains(a.flow.unused[a.flow.unusedAt:], e.ID())
 	t := a.settle(e, s)
-	if a.rec != nil {
-		a.rec.expr(e, a.after(e, t))
+	switch {
+	case a.rec == nil:
+	case a.quiet > 0:
+		a.rec.reevaluated(e, a.after(e, t))
+	default:
+		a.rec.evaluated(e, a.after(e, t))
 	}
 	if used && a.enabled.has(VoidResultUsed) && a.anyOf(t, isVoid) && a.allOf(t, voidOrNull) {
 		a.voidUsed(e, t, s)
@@ -2207,7 +2211,7 @@ func (a *Analyzer) dimFetchOn(d ast.ArrayDimFetch, array types.Type, s *scope) t
 	a.noteKey(d.Dim(), key)
 	a.arrayKey(array, key, d.Dim())
 	if a.rec != nil {
-		a.rec.note(d.ID(), factOffsetExists, factOffsetMissable, a.offsetExists(array, key))
+		a.noteFact(d.Expr(), factOffsetExists, factOffsetMissable, a.offsetExists(array, key))
 	}
 	if held, ok := a.pathHeld(d.Expr(), s); ok {
 		a.sourced = heldSource(held)

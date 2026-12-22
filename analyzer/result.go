@@ -118,7 +118,19 @@ const (
 	factOffsetMissable
 	factEnforced
 	factDocumented
+	factEvaluated
 )
+
+func (in *inspection) evaluated(e ast.Expr, t valued) {
+	in.facts[e.ID()] |= factEvaluated
+	in.expr(e, t)
+}
+
+func (in *inspection) reevaluated(e ast.Expr, t valued) {
+	if in.facts[e.ID()]&factEvaluated == 0 {
+		in.expr(e, t)
+	}
+}
 
 func (in *inspection) expr(e ast.Expr, t valued) {
 	in.types[e.ID()] = in.arena.Import(t.typ).ID()
@@ -129,6 +141,12 @@ func (in *inspection) expr(e ast.Expr, t valued) {
 		in.natives[e.ID()] = in.arena.Mixed(types.MixedAny).ID()
 	default:
 		in.natives[e.ID()] = in.arena.Import(t.native).ID()
+	}
+}
+
+func (a *Analyzer) noteFact(e ast.Expr, yes, no nodeFact, holds bool) {
+	if a.quiet == 0 || a.rec.facts[e.ID()]&factEvaluated == 0 {
+		a.rec.note(e.ID(), yes, no, holds)
 	}
 }
 
