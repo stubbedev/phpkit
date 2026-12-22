@@ -2429,7 +2429,7 @@ func (a *Analyzer) ternary(t ast.Ternary, s *scope) types.Type {
 	whenTrue, whenFalse := a.clone(s), a.clone(s)
 	a.narrow(t.Cond(), whenTrue, true)
 	a.narrow(t.Cond(), whenFalse, false)
-	excludeArm(truth.truth, whenTrue, whenFalse)
+	excludeArm(truth, whenTrue, whenFalse)
 	then, thenExpr := condition.each(a.truthy), t.Cond()
 	if !t.Then().IsNil() {
 		thenExpr = t.Then()
@@ -2452,7 +2452,7 @@ func (a *Analyzer) ternary(t ast.Ternary, s *scope) types.Type {
 	}
 	a.absorb(whenTrue, whenFalse)
 	a.release(whenFalse)
-	whenTrue.dead = s.dead
+	whenTrue.dead, whenTrue.nativeDead = s.dead, s.nativeDead
 	a.replace(s, whenTrue)
 	joined := then.with(otherwise, a.either)
 	result := valued{

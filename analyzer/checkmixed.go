@@ -214,7 +214,7 @@ func (a *Analyzer) assignedFrom(e ast.Expr, source func(ast.Expr) bool) bool {
 	ast.Walk(a.fn.body.Node(), func(n ast.Node) bool {
 		if n.Kind() == ast.KindAssign {
 			as := ast.Narrow[ast.Assign](n)
-			found = found || source(as.Value()) && a.mentions(as.Target(), names)
+			found = found || source(as.Value()) && a.mentions(as.Target().Node(), names)
 		}
 		return !found
 	})

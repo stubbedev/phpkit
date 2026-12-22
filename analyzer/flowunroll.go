@@ -69,16 +69,16 @@ func (a *Analyzer) writesOffsetWith(f ast.Foreach) bool {
 
 func (a *Analyzer) dimMentions(target ast.Expr, names []string) bool {
 	for d, ok := ast.As[ast.ArrayDimFetch](target); ok; d, ok = ast.As[ast.ArrayDimFetch](d.Array()) {
-		if !d.Dim().IsNil() && a.mentions(d.Dim(), names) {
+		if !d.Dim().IsNil() && a.mentions(d.Dim().Node(), names) {
 			return true
 		}
 	}
 	return false
 }
 
-func (a *Analyzer) mentions(e ast.Expr, names []string) bool {
+func (a *Analyzer) mentions(within ast.Node, names []string) bool {
 	found := false
-	ast.Walk(e.Node(), func(n ast.Node) bool {
+	ast.Walk(within, func(n ast.Node) bool {
 		if v, ok := ast.As[ast.Variable](n); ok {
 			name := ast.VariableName(a.src.Text, v)
 			for _, want := range names {

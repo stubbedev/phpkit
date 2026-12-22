@@ -89,6 +89,7 @@ type scope struct {
 	linked     bool
 	exited     bool
 	dead       uint8
+	nativeDead uint8
 }
 
 func (s *scope) find(name string) int { return s.findNear(name, 0) }
@@ -614,7 +615,7 @@ func (a *Analyzer) fresh() *scope {
 	a.spare = a.spare[:n-1]
 	s.vars, s.facts, s.setters, s.effects = s.vars[:0], s.facts[:0], s.setters[:0], s.effects[:0]
 	s.references = s.references[:0]
-	s.exited, s.dead, s.linked = false, 0, false
+	s.exited, s.dead, s.nativeDead, s.linked = false, 0, 0, false
 	return s
 }
 
@@ -622,7 +623,7 @@ func (a *Analyzer) clone(s *scope) *scope {
 	c := a.fresh()
 	c.vars, c.facts, c.setters = append(c.vars, s.vars...), append(c.facts, s.facts...), append(c.setters, s.setters...)
 	c.effects, c.references = append(c.effects, s.effects...), append(c.references, s.references...)
-	c.exited, c.dead, c.linked = s.exited, s.dead, s.linked
+	c.exited, c.dead, c.nativeDead, c.linked = s.exited, s.dead, s.nativeDead, s.linked
 	return c
 }
 
@@ -634,7 +635,7 @@ func (a *Analyzer) replace(s, with *scope) {
 	s.setters, with.setters = with.setters, s.setters
 	s.effects, with.effects = with.effects, s.effects
 	s.references, with.references = with.references, s.references
-	s.exited, s.dead, s.linked = with.exited, with.dead, with.linked
+	s.exited, s.dead, s.nativeDead, s.linked = with.exited, with.dead, with.nativeDead, with.linked
 	a.release(with)
 }
 
@@ -645,10 +646,16 @@ func (a *Analyzer) absorb(dst, src *scope) {
 		}
 	}
 	switch {
-	case src.exited, src.dead > dst.dead:
+	case src.exited:
+		return
+	case !dst.exited && src.dead > dst.dead:
+		dst.joinNatives(src, a.join)
 		return
 	case dst.exited, dst.dead > src.dead:
-		dst.dead, dst.linked = src.dead, src.linked
+		if !dst.exited {
+			src.joinNatives(dst, a.join)
+		}
+		dst.dead, dst.nativeDead, dst.linked = src.dead, src.nativeDead, src.linked
 		dst.vars, dst.facts, dst.setters, dst.exited = append(dst.vars[:0], src.vars...), append(dst.facts[:0], src.facts...), append(dst.setters[:0], src.setters...), false
 		dst.references = append(dst.references[:0], src.references...)
 		return
@@ -699,6 +706,19 @@ func (a *Analyzer) absorb(dst, src *scope) {
 		}
 	}
 	a.settleReferences(dst)
+}
+
+func (s *scope) joinNatives(excluded *scope, join func(x, y types.Type) types.Type) {
+	if excluded.nativeDead > s.nativeDead {
+		return
+	}
+	in := scopeCursor{scope: excluded}
+	for i := range s.vars {
+		v := &s.vars[i]
+		if other, ok := in.get(v.name); ok && other.native != v.native {
+			v.valued = normalized(v.typ, join(v.native, other.native))
+		}
+	}
 }
 
 func (a *Analyzer) join(x, y types.Type) types.Type {

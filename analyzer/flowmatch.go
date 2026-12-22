@@ -15,6 +15,22 @@ type matching struct {
 	conditions bool
 	settled    bool
 	exhausted  bool
+	natively   coverage
+}
+
+type coverage struct {
+	settled   bool
+	exhausted bool
+}
+
+func (c *coverage) cover(truth types.Truth, remaining types.Type) {
+	c.settled = c.settled || truth == types.AlwaysTruthy
+	c.exhausted = c.exhausted || c.settled || remaining.Kind() == types.KindNever
+}
+
+type armReach struct {
+	documented bool
+	natively   bool
 }
 
 func (a *Analyzer) match(m ast.Match, s *scope) types.Type {
@@ -32,16 +48,21 @@ func (a *Analyzer) match(m ast.Match, s *scope) types.Type {
 		a.flow.unused = append(a.flow.unused, arm.Body().ID())
 		body := a.evaluate(arm.Body(), branch)
 		a.flow.unused = a.flow.unused[:len(a.flow.unused)-1]
-		if taken {
+		if taken.documented {
 			a.typeBuf = append(a.typeBuf, body.typ)
+		}
+		if taken.natively {
 			a.nativeBuf = append(a.nativeBuf, body.native)
 		}
 		branch.exited = branch.exited || body.typ.Kind() == types.KindNever && ends(arm.Body())
 		a.absorb(after, branch)
 		a.release(branch)
 	}
-	if !matched.exhausted {
+	switch {
+	case !matched.exhausted:
 		a.absorb(after, s)
+	case !matched.natively.exhausted && !after.exited:
+		after.joinNatives(s, a.join)
 	}
 	a.flow.last, a.silent = last, silent
 	a.release(rest)
@@ -63,13 +84,14 @@ func (a *Analyzer) armsType(arms []types.Type) types.Type {
 	return a.arena.Union(arms...)
 }
 
-func (a *Analyzer) armTaken(m *matching, conds ast.Nodes[ast.Expr], rest *scope, last bool) (*scope, bool) {
+func (a *Analyzer) armTaken(m *matching, conds ast.Nodes[ast.Expr], rest *scope, last bool) (*scope, armReach) {
 	if conds.Len() == 0 {
-		m.exhausted = true
-		return a.clone(rest), true
+		taken := armReach{documented: true, natively: !m.natively.settled}
+		m.exhausted, m.natively.exhausted = true, true
+		return a.clone(rest), taken
 	}
 	var branch *scope
-	taken := false
+	var taken armReach
 	for _, cond := range conds.All() {
 		if last {
 			a.flow.last = cond.ID()
@@ -94,9 +116,11 @@ func (a *Analyzer) armTaken(m *matching, conds ast.Nodes[ast.Expr], rest *scope,
 				return a.check.Subtract(a.arena, t, v.typ, &a.cases)
 			})
 		}
-		taken = taken || d.truth != types.AlwaysFalsy && !m.settled
+		taken.documented = taken.documented || d.truth != types.AlwaysFalsy && !m.settled
+		taken.natively = taken.natively || d.natively != types.AlwaysFalsy && !m.natively.settled
 		m.settled = m.settled || d.truth == types.AlwaysTruthy
 		m.exhausted = m.exhausted || m.settled || m.remaining.typ.Kind() == types.KindNever
+		m.natively.cover(d.natively, m.remaining.native)
 		if branch == nil {
 			branch = next
 			continue

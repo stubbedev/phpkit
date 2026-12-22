@@ -551,7 +551,7 @@ func (a *Analyzer) ifStmt(i ast.If, s *scope) {
 	a.absorb(then, rest)
 	a.release(rest)
 	if then.dead > s.dead {
-		then.exited, then.dead = true, s.dead
+		then.exited, then.dead, then.nativeDead = true, s.dead, s.nativeDead
 	}
 	a.replace(s, then)
 	a.addFacts(s, a.learned[mark:])
@@ -622,16 +622,22 @@ func (a *Analyzer) branch(cond ast.Expr, s *scope) *scope {
 	then := a.clone(s)
 	a.narrow(cond, then, true)
 	a.narrow(cond, s, false)
-	excludeArm(truth.truth, then, s)
+	excludeArm(truth, then, s)
 	return then
 }
 
-func excludeArm(truth types.Truth, then, otherwise *scope) {
-	switch truth {
+func excludeArm(truth decision, then, otherwise *scope) {
+	switch truth.truth {
 	case types.AlwaysTruthy:
 		otherwise.dead++
 	case types.AlwaysFalsy:
 		then.dead++
+	}
+	switch truth.natively {
+	case types.AlwaysTruthy:
+		otherwise.nativeDead++
+	case types.AlwaysFalsy:
+		then.nativeDead++
 	}
 }
 

@@ -323,6 +323,7 @@ func (a *Analyzer) pass(st ast.Stmt, head *scope) (*scope, *scope) {
 		at := a.clone(head)
 		body, met := a.enterTest(w.Cond(), at)
 		a.loopOperand(met.held, w.Span())
+		a.skipped(met, st, at)
 		a.stmt(w.Body(), body)
 		a.continued(body)
 		if met.truth == types.AlwaysFalsy || !a.exits[len(a.exits)-1].escaped {
@@ -342,7 +343,8 @@ func (a *Analyzer) pass(st ast.Stmt, head *scope) (*scope, *scope) {
 		for k := range n - 1 {
 			a.discardValue(f.Cond().At(k), at)
 		}
-		body, _ := a.enter(f.Cond().At(n-1), at)
+		body, met := a.enter(f.Cond().At(n-1), at)
+		a.skipped(met, st, at)
 		a.forBody(f, body)
 		return body, at
 	case ast.KindForeach:
@@ -399,6 +401,17 @@ func (a *Analyzer) exhausted(st ast.Stmt, back *scope) *scope {
 		a.release(body)
 	}
 	return out
+}
+
+func (a *Analyzer) skipped(met tested, loop ast.Stmt, s *scope) {
+	if met.truth != types.AlwaysFalsy || met.natively == types.AlwaysFalsy {
+		return
+	}
+	for i := range s.vars {
+		if v := &s.vars[i]; v.path || a.mentions(loop.Node(), []string{v.name}) {
+			v.native = a.arena.Mixed(types.MixedAny)
+		}
+	}
 }
 
 func nonEmptyArray(t types.Type) bool { return isArray(t) && t.NonEmpty() }

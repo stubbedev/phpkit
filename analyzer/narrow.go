@@ -157,6 +157,7 @@ func (a *Analyzer) narrowTruthiness(cond ast.Expr, s *scope, truthy bool) {
 
 type refinement struct {
 	to       types.Type
+	native   types.Type
 	removed  types.Type
 	equal    types.Type
 	unequal  types.Type
@@ -166,7 +167,12 @@ type refinement struct {
 }
 
 func (a *Analyzer) refined(v valued, r refinement) valued {
-	return v.each(func(t types.Type) types.Type { return a.refinedType(t, r) })
+	if r.native.IsNil() || r.native == r.to {
+		return v.each(func(t types.Type) types.Type { return a.refinedType(t, r) })
+	}
+	t := a.refinedType(v.typ, r)
+	r.to = r.native
+	return normalized(t, a.refinedType(v.native, r))
 }
 
 func (a *Analyzer) refinedType(t types.Type, r refinement) types.Type {
@@ -1528,7 +1534,8 @@ func (a *Analyzer) chain(b ast.Binary) ast.Expr {
 func (a *Analyzer) joinFailed(b ast.Binary, s, short, both *scope, truthy bool) {
 	failed := a.clone(both)
 	held, identifies := a.identified(b.Left(), !truthy, failed)
-	both.exited = a.rerun(b.Right(), both).truth == ordered(!truthy, truthy) || both.exited
+	settled := a.rerun(b.Right(), both)
+	excluded := settled.truth == ordered(!truthy, truthy)
 	a.narrow(b.Right(), both, truthy)
 	unevaluated, outside := scopeCursor{scope: failed}, scopeCursor{scope: s}
 	both.vars = slices.DeleteFunc(both.vars, func(v variable) bool {
@@ -1537,6 +1544,10 @@ func (a *Analyzer) joinFailed(b ast.Binary, s, short, both *scope, truthy bool) 
 		return v.path && !known && ok && before == v
 	})
 	a.release(failed)
+	if excluded && settled.natively != settled.truth && !both.exited && !short.exited {
+		short.joinNatives(both, a.join)
+	}
+	both.exited = both.exited || excluded
 	a.keepMaybe(b, s, short, truthy)
 	mark := len(a.learned)
 	if identifies && !short.exited && !both.exited {

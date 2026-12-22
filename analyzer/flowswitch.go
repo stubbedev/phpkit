@@ -23,6 +23,7 @@ type switched struct {
 	conditions bool
 	settled    bool
 	exhausted  bool
+	natively   coverage
 }
 
 func (a *Analyzer) switchStmt(sw ast.Switch, s *scope) {
@@ -43,9 +44,12 @@ func (a *Analyzer) switchStmt(sw ast.Switch, s *scope) {
 	if !matched.exhausted {
 		a.absorb(after, rest)
 	}
-	a.release(rest)
 	a.replace(s, after)
 	a.leave(s)
+	if matched.exhausted && !matched.natively.exhausted {
+		s.joinNatives(rest, a.join)
+	}
+	a.release(rest)
 }
 
 func lastCase(cases ast.Nodes[ast.Case]) ast.NodeID {
@@ -60,7 +64,7 @@ func lastCase(cases ast.Nodes[ast.Case]) ast.NodeID {
 
 func (a *Analyzer) caseBranch(m *switched, c ast.Case, subject types.Type, rest *scope) *scope {
 	if c.Cond().IsNil() {
-		m.exhausted = true
+		m.exhausted, m.natively.exhausted = true, true
 		return a.clone(rest)
 	}
 	value := a.evaluate(c.Cond(), rest)
@@ -82,6 +86,7 @@ func (a *Analyzer) caseBranch(m *switched, c ast.Case, subject types.Type, rest 
 	}
 	m.settled = m.settled || truth.truth == types.AlwaysTruthy
 	m.exhausted = m.exhausted || m.settled || m.remaining.typ.Kind() == types.KindNever
+	m.natively.cover(truth.natively, m.remaining.native)
 	return branch
 }
 
@@ -97,13 +102,20 @@ func (a *Analyzer) caseTruth(m *switched, cond ast.Expr, value valued) decision 
 }
 
 func (a *Analyzer) narrowCase(m *switched, value types.Type, branch, rest *scope) {
-	if within := a.matchingCase(m.remaining.typ, value); settled(within) {
-		a.refine(m.subject, branch, refinement{to: within, exact: true})
-	}
+	a.refineCase(m.subject, m.remaining.each(func(t types.Type) types.Type { return a.matchingCase(t, value) }), branch)
 	m.remaining = m.remaining.each(func(t types.Type) types.Type { return a.pastCase(t, value) })
-	if settled(m.remaining.typ) {
-		a.refine(m.subject, rest, refinement{to: m.remaining.typ, exact: true})
+	a.refineCase(m.subject, m.remaining, rest)
+}
+
+func (a *Analyzer) refineCase(subject ast.Expr, to valued, s *scope) {
+	if !settled(to.typ) {
+		return
 	}
+	native := to.native
+	if !settled(native) {
+		native = a.arena.Mixed(types.MixedAny)
+	}
+	a.refine(subject, s, refinement{to: to.typ, native: native, exact: true})
 }
 
 func (a *Analyzer) matchingCase(subject, value types.Type) types.Type {
