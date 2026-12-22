@@ -502,7 +502,16 @@ func (a *Analyzer) same(x, y *scope) bool {
 	}
 	in := scopeCursor{scope: y}
 	for _, v := range x.vars {
-		if i := in.find(v.name); i < 0 || y.vars[i] != v {
+		i := in.find(v.name)
+		if i < 0 {
+			return false
+		}
+		o := y.vars[i]
+		if !x.links.equal(v.links, o.links) {
+			return false
+		}
+		o.links, o.by = v.links, v.by
+		if o != v {
 			return false
 		}
 	}

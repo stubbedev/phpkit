@@ -2708,6 +2708,98 @@ methodsignatures.php:80:3 missing-parameter-type Methodsignatures\F::untyped has
 methodsignatures.php:86:3 missing-return-type Methodsignatures\F::ints has no return type
 methodsignatures.php:90:3 missing-return-type Methodsignatures\F::call has no return type
 methodsignatures.php:97:3 missing-return-type Methodsignatures\F::am has no return type
+mirroredsource.php:17:1 too-wide-reference-type App\MirroredSource\replace never assigns App\MirroredSource\Node to &$node, so it can be removed from the parameter type
+mirroredsource.php:58:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, App\MirroredSource\Node given
+mirroredsource.php:61:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, null given
+mirroredsource.php:64:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, App\MirroredSource\Node given
+mirroredsource.php:67:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, App\MirroredSource\Node given
+mirroredsource.php:70:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, null given
+mirroredsource.php:73:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, App\MirroredSource\Node given
+mirroredsource.php:76:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, App\MirroredSource\Node given
+mirroredsource.php:78:14 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, App\MirroredSource\Node|null given
+mirroredsource.php:84:13 non-boolean-condition if expects a boolean, App\MirroredSource\Node|null given
+mirroredsource.php:85:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, App\MirroredSource\Node given
+mirroredsource.php:87:13 non-boolean-condition ! expects a boolean, App\MirroredSource\Node|null given
+mirroredsource.php:88:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, null given
+mirroredsource.php:91:14 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, App\MirroredSource\Node given
+mirroredsource.php:101:14 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, App\MirroredSource\Node given
+mirroredsource.php:103:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, App\MirroredSource\Node given
+mirroredsource.php:112:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, App\MirroredSource\Node given
+mirroredsource.php:115:14 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, App\MirroredSource\Node|null given
+mirroredsource.php:122:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, App\MirroredSource\Node given
+mirroredsource.php:123:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, App\MirroredSource\Node|null given
+mirroredsource.php:126:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, App\MirroredSource\Node given
+mirroredsource.php:133:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, App\MirroredSource\Node given
+mirroredsource.php:135:13 non-boolean-condition if expects a boolean, App\MirroredSource\Node|null given
+mirroredsource.php:136:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, App\MirroredSource\Node given
+mirroredsource.php:139:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, int<1, max> given
+mirroredsource.php:142:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, App\MirroredSource\Node given
+mirroredsource.php:132:14 unread-variable variable $h is never read
+mirroredsource.php:135:13 unread-variable variable $t is never read
+mirroredsource.php:138:14 unread-variable variable $n is never read
+mirroredsource.php:141:17 unread-variable variable $h is never read
+mirroredsource.php:150:13 non-boolean-condition if expects a boolean, int|null given
+mirroredsource.php:151:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, int<min, -1>|int<1, max> given
+mirroredsource.php:154:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, 0 given
+mirroredsource.php:157:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, int<min, -1>|int<1, max>|null given
+mirroredsource.php:160:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, int<min, -1>|int<1, max> given
+mirroredsource.php:164:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, int|string given
+mirroredsource.php:166:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, int<min, -1>|int<1, max>|string|null given
+mirroredsource.php:169:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, int<min, -1>|int<1, max>|string given
+mirroredsource.php:171:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, int|non-empty-string|null given
+mirroredsource.php:175:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, false given
+mirroredsource.php:177:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, true|null given
+mirroredsource.php:181:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, mixed given
+mirroredsource.php:185:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, non-empty-string given
+mirroredsource.php:187:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, '' given
+mirroredsource.php:191:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, non-empty-list<string> given
+mirroredsource.php:194:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, array{} given
+mirroredsource.php:202:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, App\MirroredSource\Node given
+mirroredsource.php:205:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, App\MirroredSource\Node given
+mirroredsource.php:209:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, App\MirroredSource\Node given
+mirroredsource.php:210:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, App\MirroredSource\Node given
+mirroredsource.php:214:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, int|non-empty-string given
+mirroredsource.php:218:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, App\MirroredSource\Node given
+mirroredsource.php:227:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, App\MirroredSource\Node given
+mirroredsource.php:228:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, array<string, App\MirroredSource\Node|null> given
+mirroredsource.php:232:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, App\MirroredSource\Node given
+mirroredsource.php:237:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, App\MirroredSource\Node|null given
+mirroredsource.php:241:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, null given
+mirroredsource.php:235:9 unused-assignment value assigned to $nodes['p'] is never read
+mirroredsource.php:249:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, App\MirroredSource\Node|null given
+mirroredsource.php:253:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, App\MirroredSource\Node|null given
+mirroredsource.php:257:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, App\MirroredSource\Node|null given
+mirroredsource.php:266:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, App\MirroredSource\Node|null given
+mirroredsource.php:267:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, App\MirroredSource\Node given
+mirroredsource.php:271:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, App\MirroredSource\Node|null given
+mirroredsource.php:276:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, App\MirroredSource\Node|null given
+mirroredsource.php:281:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, App\MirroredSource\Node|null given
+mirroredsource.php:286:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, App\MirroredSource\Node|null given
+mirroredsource.php:292:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, App\MirroredSource\Node|null given
+mirroredsource.php:263:9 overwritten-assignment value assigned to $h is overwritten before it is read
+mirroredsource.php:302:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, App\MirroredSource\Node given
+mirroredsource.php:313:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, App\MirroredSource\Node given
+mirroredsource.php:315:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, App\MirroredSource\Node|null given
+mirroredsource.php:322:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, App\MirroredSource\Node|null given
+mirroredsource.php:326:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, App\MirroredSource\Node given
+mirroredsource.php:334:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, App\MirroredSource\Node given
+mirroredsource.php:335:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, int|null given
+mirroredsource.php:337:13 non-boolean-condition if expects a boolean, int|null given
+mirroredsource.php:338:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, int|null given
+mirroredsource.php:341:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, App\MirroredSource\Node|null given
+mirroredsource.php:345:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, App\MirroredSource\Node given
+mirroredsource.php:350:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, App\MirroredSource\Node given
+mirroredsource.php:357:14 unnecessary-coalesce ?? null is unnecessary: $x is always set
+mirroredsource.php:359:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, App\MirroredSource\Node given
+mirroredsource.php:361:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, null given
+mirroredsource.php:365:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, App\MirroredSource\Node given
+mirroredsource.php:367:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, null given
+mirroredsource.php:371:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, App\MirroredSource\Node given
+mirroredsource.php:373:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, 1|App\MirroredSource\Node given
+mirroredsource.php:377:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, App\MirroredSource\Node|null given
+mirroredsource.php:379:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, null given
+mirroredsource.php:389:22 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, App\MirroredSource\Node given
+mirroredsource.php:392:22 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, App\MirroredSource\Node|null given
 mixedaccumulators.php:14:38 invalid-operand + on __benevolent<array|float|int> and mixed
 mixedaccumulators.php:14:64 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, __benevolent<array|float|int> given
 mixedaccumulators.php:15:69 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, __benevolent<array|float|int> given

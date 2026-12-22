@@ -93,6 +93,17 @@ type Analyzer struct {
 	holdsConstants bool
 	mapped         int
 	siblings       []variable
+	links          linkTable
+	linkBuf        []link
+	reached        []int
+	places         map[string]int
+	elsewhere      []int
+	marked         []bool
+	doubles        []doubledVariable
+	propagations   propagations
+	apart          map[typePair]types.Type
+	joinedPairs    map[[2]valued]valued
+	mirroredTypes  map[mirroring]types.Type
 	shapePairs     []shapePair
 	creating       ast.Expr
 	writing        offsetWriteBack
@@ -107,6 +118,7 @@ type Analyzer struct {
 	union           unionCall
 	argBuf          []argument
 	typeBuf         []types.Type
+	rangeBuf        []types.Range
 	nativeBuf       []types.Type
 	manyKeysSeen    map[types.Type]ast.Span
 	keyPlaces       map[types.Type]int
@@ -212,7 +224,7 @@ func New(cb *codex.Codebase, cfg Config) *Analyzer {
 	a := &Analyzer{
 		cb: cb, check: types.NewChecker(cb), arena: arena, cases: closedClasses{cb: cb},
 		severities: cfg.Severities, enabled: cfg.enabled(), strict: cfg.Strict, features: cfg.Features, hooks: newHooks(withBuiltins(cfg.extensions())),
-		printfFormats: map[string]printfFormat{}, expanded: map[types.Type]types.Type{}, asserting: map[ast.NodeID]asserting{}, keysSeen: map[types.Type]ast.Span{}, manyKeysSeen: map[types.Type]ast.Span{}, keyPlaces: map[types.Type]int{}, siblingPlaces: map[string]int{}, called: map[calledKey]calledExit{}, signatures: map[signatureKey][]parameter{},
+		printfFormats: map[string]printfFormat{}, expanded: map[types.Type]types.Type{}, apart: map[typePair]types.Type{}, places: map[string]int{}, joinedPairs: map[[2]valued]valued{}, mirroredTypes: map[mirroring]types.Type{}, asserting: map[ast.NodeID]asserting{}, keysSeen: map[types.Type]ast.Span{}, manyKeysSeen: map[types.Type]ast.Span{}, keyPlaces: map[types.Type]int{}, siblingPlaces: map[string]int{}, called: map[calledKey]calledExit{}, signatures: map[signatureKey][]parameter{},
 		setterCallees: map[setterCalleeKey]setterCallees{}, setterUntolds: map[string]codex.BodyFlags{}, followedReturns: map[followedKey]types.Type{},
 		patterns: map[string]*pcre.Pattern{}, analysed: cfg.Analysed, collected: map[string]*collectedFile{}, lowerNames: map[string]loweredName{}, usersOf: map[string][]codex.TraitUser{},
 		load: cfg.Load, loaded: map[string]Input{},
@@ -248,6 +260,11 @@ func (a *Analyzer) run(in Input) {
 	a.tree, a.issues, a.src, a.file, a.fn = in.Tree, a.issues[:0], codex.Source{Text: in.Src, Names: in.Names}, in.Scan, function{}
 	a.anonymous = a.anonymous[:0]
 	a.constants, a.holdsConstants = a.constants[:0], false
+	a.links.entries = a.links.entries[:0]
+	a.propagations = propagations{}
+	clear(a.apart)
+	clear(a.joinedPairs)
+	clear(a.mirroredTypes)
 	clear(a.expanded)
 	clear(a.printfFormats)
 	clear(a.asserting)

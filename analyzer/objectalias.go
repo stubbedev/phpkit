@@ -171,8 +171,9 @@ func (s *scope) reconnectObjects(edges []objectAlias, changed func(side string) 
 		survivors []aliasedObject
 	}
 	var groups []group
+	in := scopeCursor{scope: s}
 	for _, e := range edges {
-		if s.find(objectAliasKey(e.side, e.other)) >= 0 {
+		if in.find(objectAliasKey(e.side, e.other)) >= 0 {
 			continue
 		}
 		side, survivor := e.side, e.other

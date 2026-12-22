@@ -1,9 +1,20 @@
 package analyzer
 
 func (a *Analyzer) FactsCarried() int {
-	carried := 0
+	facts, links := 0, 0
 	for _, s := range a.spare {
-		carried = max(carried, cap(s.facts))
+		facts = max(facts, cap(s.facts))
+		for _, v := range s.vars[:cap(s.vars)] {
+			links = max(links, a.links.length(v.links))
+		}
 	}
-	return carried
+	return facts + links
+}
+
+func (t *linkTable) length(id uint32) int {
+	n := 0
+	for ; id != noLinks; id = t.at(id).next {
+		n++
+	}
+	return n
 }

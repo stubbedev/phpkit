@@ -573,7 +573,7 @@ countednarrowing.php:28:24 invalid-argument argument $type of Countednarrowing\s
 countednarrowing.php:28:43 invalid-argument argument $type of Countednarrowing\show expects Countednarrowing\Nothing, float|int<5, max> given
 countednarrowing.php:29:39 invalid-argument argument $type of Countednarrowing\show expects Countednarrowing\Nothing, int<1, max> given
 countednarrowing.php:29:49 invalid-argument argument $type of Countednarrowing\show expects Countednarrowing\Nothing, int<0, max> given
-countednarrowing.php:29:59 invalid-argument argument $type of Countednarrowing\show expects Countednarrowing\Nothing, int given
+countednarrowing.php:29:59 invalid-argument argument $type of Countednarrowing\show expects Countednarrowing\Nothing, int<1, max> given
 countednests.php:3:1 missing-iterable-value-type Countednests\c has parameter $x with no value type in iterable type array
 countranges.php:17:3 missing-parameter-type Countranges\U::a has parameter $im with no type
 countranges.php:18:16 possibly-invalid-argument argument $value of count expects array<int<0, max>, int>|Countable, list<int>|false given

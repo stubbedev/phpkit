@@ -29,3 +29,16 @@ count `if (count($l) > @) { $m = $l[@]; }`
 inarr `if (in_array($z, ['a@', 'b@'], true)) { $m = $z; }`
 dowhile `do { $o = $o?->h; if ($b) { $c = !$c; } } while ($o !== null && $i > @);`
 strcat `if ($z !== null) { $z .= 'a@'; }`
+mirrorprop `$v@ = $o->h; if ($v@ !== null) { echo 'x'; }`
+mirrorvar `$v@ = $p; if ($v@ !== null) { echo 'x'; }`
+mirrorstring `$v@ = $this->s; if ($v@) { echo 'x'; }`
+mirrorchain `$v@ = $p; $w@ = $v@; $x@ = $w@; if ($x@ !== null) { echo 'x'; }`
+mirrorloop `$v@ = $p; foreach ($l as $k) { if ($v@ !== null) { echo 'x'; } }`
+mirrorwhile `$v@ = $o->h; while ($v@ !== null) { $v@ = $v@->h; }`
+mirrornested `$v@ = $o->h; $w@ = $o->h; if ($v@ !== null) { if ($w@ !== null) { echo 'x'; } }`
+mirrorcoalesce `$v@ = $o->h ?? null; if ($v@ !== null) { echo 'x'; }`
+mirrornullsafe `$v@ = $p?->h?->h; if ($v@ !== null) { echo 'x'; }`
+mirrorternary `$v@ = $b ? $p : $o->h; if ($v@ !== null) { echo 'x'; }`
+mirrorcondition `if (($v@ = $o->h) !== null) { echo 'x'; }`
+mirrorclosure `$v@ = $p; $g = function () use ($p, $v@) { if ($v@ !== null) { return 1; } return 2; };`
+mirrorflag `$v@ = $o->h; if ($v@ !== null) { $t = 1; }`

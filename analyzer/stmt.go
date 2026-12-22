@@ -173,6 +173,8 @@ func (a *Analyzer) iterationVarTags(f ast.Foreach, held iteration, s *scope) {
 
 func (a *Analyzer) varTagFits(e ast.Expr, native, annotated types.Type) bool {
 	switch {
+	case native.Kind() == types.KindMixed:
+		return true
 	case a.anyOf(native, isObject) && a.allOf(native, a.iterable) && a.allOf(annotated, a.iterable):
 		return a.varTagMaybeFits(a.withoutArguments(native), annotated)
 	case e.Kind() == ast.KindNew || native.Kind() == types.KindEnumCase:

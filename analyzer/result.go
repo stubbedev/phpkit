@@ -86,6 +86,7 @@ type recorder struct {
 	imports types.Importer
 	nameIDs map[string]uint32
 	sites   []resolution
+	places  []int32
 	passes  uint32
 }
 
@@ -343,6 +344,32 @@ func (in *recorder) finishScopes() {
 		kept = append(kept, s)
 	}
 	in.scopes = kept
+	in.vars = in.reachable(in.vars, func(s *statementScope) *entryRange { return &s.vars })
+	in.paths = in.reachable(in.paths, func(s *statementScope) *entryRange { return &s.paths })
+}
+
+func (in *recorder) reachable(entries []scopeEntry, span func(*statementScope) *entryRange) []scopeEntry {
+	in.places = slices.Grow(in.places[:0], len(entries)+1)[:len(entries)+1]
+	clear(in.places)
+	for i := range in.scopes {
+		r := span(&in.scopes[i])
+		in.places[r.first]++
+		in.places[r.last]--
+	}
+	kept, covering := entries[:0], int32(0)
+	for at, e := range entries {
+		covering += in.places[at]
+		in.places[at] = int32(len(kept))
+		if covering > 0 {
+			kept = append(kept, e)
+		}
+	}
+	in.places[len(entries)] = int32(len(kept))
+	for i := range in.scopes {
+		r := span(&in.scopes[i])
+		r.first, r.last = uint32(in.places[r.first]), uint32(in.places[r.last])
+	}
+	return kept
 }
 
 func (r Result) Callees(n ast.NodeID) []Callee {

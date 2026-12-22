@@ -209,8 +209,7 @@ func (a *Analyzer) refine(target ast.Expr, s *scope, r refinement) {
 			return
 		}
 		if !changed.typ.IsNil() {
-			s.narrowPath(key, changed)
-			a.guarded(s, key, changed.typ)
+			a.guarded(s, s.narrowPath(key, changed), changed.typ)
 		}
 		d, ok := ast.As[ast.ArrayDimFetch](target)
 		switch {
@@ -239,12 +238,19 @@ func (a *Analyzer) refine(target ast.Expr, s *scope, r refinement) {
 	if changed.typ.IsNil() {
 		return
 	}
+	if changed.typ != s.vars[i].typ {
+		s.vars[i].by = narrowedDirectly
+	}
 	s.vars[i].valued = changed
-	a.settled(s, name, changed.typ)
+	a.settled(s, i, changed.typ)
 }
 
-func (a *Analyzer) settled(s *scope, name string, t types.Type) {
-	a.guarded(s, name, t)
+func (a *Analyzer) settled(s *scope, at int, t types.Type) {
+	a.guarded(s, at, t)
+	if s.linked {
+		return
+	}
+	name := s.vars[at].name
 	switch types.Truthiness(t) {
 	case types.AlwaysTruthy:
 		a.when(s, name, true)
@@ -257,7 +263,8 @@ func (a *Analyzer) learnedFrom(s *scope, i int, t types.Type) {
 	before := s.vars[i]
 	s.vars[i].valued, s.vars[i].maybe = before.learned(t), false
 	if before.maybe || !before.typ.IsNil() && !t.IsNil() && !a.check.Contains(t, before.typ) {
-		a.settled(s, before.name, t)
+		s.vars[i].implied()
+		a.settled(s, i, t)
 	}
 }
 
@@ -1092,8 +1099,7 @@ func (a *Analyzer) narrowSize(size ast.Expr, op token.Kind, n types.Type, s *sco
 	a.quiet--
 	narrowed := a.check.Intersect(a.arena, current, a.arena.IntRange(held))
 	key := a.operandKey(size)
-	s.narrowPath(key, documented(narrowed))
-	a.guarded(s, key, narrowed)
+	a.guarded(s, s.narrowPath(key, documented(narrowed)), narrowed)
 }
 
 func intMin(t types.Type) (int64, bool) {
@@ -1124,6 +1130,14 @@ func (a *Analyzer) narrowRange(b ast.Binary, s *scope, truthy bool) {
 	l, r := a.quietly(left, s), a.quietly(right, s)
 	a.compared(left, l, op, r.typ, s, truthy)
 	a.compared(right, r, flipped[op], l.typ, s, truthy)
+	a.comparedSource(b.Left(), op, r.typ, s, truthy)
+	a.comparedSource(b.Right(), flipped[op], l.typ, s, truthy)
+}
+
+func (a *Analyzer) comparedSource(side ast.Expr, op token.Kind, bound types.Type, s *scope, truthy bool) {
+	if as, ok := ast.As[ast.Assign](side); ok && a.mirrors(as) && a.narrowable(as.Value()) {
+		a.compared(as.Value(), a.quietly(as.Value(), s), op, bound, s, truthy)
+	}
 }
 
 func (a *Analyzer) comparedMatch(call ast.Expr, op token.Kind, bound ast.Expr, s *scope, truthy bool) bool {
@@ -1156,7 +1170,7 @@ func (a *Analyzer) compared(target ast.Expr, current valued, op token.Kind, boun
 	switch r := (refinement{to: to, exact: true}); {
 	case !ok:
 	case !chained:
-		if len(s.facts) > 0 {
+		if s.related() {
 			a.hold(target, current, s)
 		}
 		a.refine(target, s, r)
@@ -1483,7 +1497,11 @@ func (a *Analyzer) eitherFailed(b ast.Binary, s *scope, truthy bool) {
 	a.keepMaybe(b, s, short, truthy)
 	mark := len(a.learned)
 	if identifies && !short.exited && !both.exited {
+		a.joinLinks(short, both)
+		a.swapDoubles(short)
 		a.learned = append(a.learned, a.guardedFacts(a.learned[mark:], []guard{held}, both, short)...)
+		a.swapDoubles(short)
+		a.learned = a.withoutLinked(short, a.learned, mark)
 	}
 	a.absorb(short, both)
 	a.release(both)

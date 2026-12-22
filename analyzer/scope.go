@@ -32,14 +32,31 @@ const (
 	boundByForeach
 )
 
+type narrowing uint8
+
+const (
+	unnarrowed narrowing = iota
+	narrowedDirectly
+	narrowedByOther
+)
+
+func (n narrowing) joined(other narrowing) narrowing {
+	if n == narrowedDirectly || other == narrowedDirectly {
+		return unnarrowed
+	}
+	return max(n, other)
+}
+
 type variable struct {
 	name string
 	valued
 	origin ast.Expr
 	alias  uint32
+	links  uint32
 	maybe  bool
 	path   bool
 	bound  binding
+	by     narrowing
 }
 
 const factsPerPairLimit = 16
@@ -63,6 +80,8 @@ type scope struct {
 	vars    []variable
 	facts   []fact
 	setters []setterPath
+	links   *linkTable
+	linked  bool
 	exited  bool
 	dead    uint8
 }
@@ -83,6 +102,9 @@ type scopeCursor struct {
 }
 
 func (c *scopeCursor) find(name string) int {
+	if last := c.next - 1; last >= 0 && last < len(c.scope.vars) && c.scope.vars[last].name == name {
+		return last
+	}
 	i := c.scope.findNear(name, c.next)
 	if i >= 0 {
 		c.next = i + 1
@@ -134,8 +156,9 @@ func (s *scope) setVariable(name string, t valued) {
 	}
 	for j := range s.vars {
 		if j != i && s.vars[j].alias == alias {
-			s.vars[j].valued, s.vars[j].maybe, s.vars[j].bound = t, false, boundByWrite
+			s.vars[j].valued, s.vars[j].maybe, s.vars[j].bound, s.vars[j].links = t, false, boundByWrite, noLinks
 			s.forgetIndexed(s.vars[j].name)
+			s.dropLinks(func(source string) bool { return source == s.vars[j].name })
 		}
 	}
 }
@@ -178,6 +201,7 @@ func (s *scope) hold(name string, origin ast.Expr) {
 func (s *scope) forgetIndexed(name string) {
 	s.vars = slices.DeleteFunc(s.vars, func(v variable) bool { return v.path && indexedBy(v.name, name) })
 	s.forgetSetters(func(key string) bool { return indexedBy(key, name) })
+	s.dropLinks(func(source string) bool { return indexedBy(source, name) })
 	if len(s.facts) > 0 {
 		s.facts = slices.DeleteFunc(s.facts, func(f fact) bool { return f.path && indexedBy(f.variable, name) || indexedBy(f.subject, name) })
 	}
@@ -211,7 +235,9 @@ func (s *scope) replacePath(key string, t valued) {
 	s.put(variable{name: key, valued: t, path: true})
 }
 
-func (s *scope) narrowPath(key string, t valued) { s.put(variable{name: key, valued: t, path: true}) }
+func (s *scope) narrowPath(key string, t valued) int {
+	return s.put(variable{name: key, valued: t, path: true})
+}
 
 func (s *scope) rewritePath(key string, t valued) {
 	s.forget(key)
@@ -232,17 +258,26 @@ func (s *scope) forgetPath(key string) {
 	s.forgetSetters(func(known string) bool { return known == key })
 }
 
-func (s *scope) put(v variable) {
+func (s *scope) put(v variable) int {
 	s.forgetSetters(func(key string) bool { return key == v.name })
 	if i := s.find(v.name); i >= 0 {
 		s.vars[i] = v
-		return
+		return i
 	}
 	s.vars = append(s.vars, v)
+	return len(s.vars) - 1
 }
 
 func (s *scope) forget(name string) {
 	s.forgetPaths(name, everyPath)
+}
+
+func (s *scope) copyFacts(from *scope) {
+	for _, f := range from.facts {
+		if !f.path && s.find(f.subject) >= 0 && s.find(f.variable) >= 0 {
+			s.facts = append(s.facts, f)
+		}
+	}
 }
 
 func everyPath(string) bool { return true }
@@ -258,6 +293,7 @@ func (s *scope) forgetPaths(key string, forgotten func(rest string) bool) {
 func (s *scope) forgetWhere(forgotten func(key string) bool) {
 	s.vars = slices.DeleteFunc(s.vars, func(v variable) bool { return v.path && forgotten(v.name) })
 	s.forgetSetters(forgotten)
+	s.dropLinks(forgotten)
 	if len(s.facts) > 0 {
 		s.facts = slices.DeleteFunc(s.facts, func(f fact) bool { return f.path && forgotten(f.variable) || forgotten(f.subject) })
 	}
@@ -302,6 +338,7 @@ func (s *scope) buffer(level types.Type) {
 }
 
 func (s *scope) unlink(name string) {
+	s.dropLinks(func(source string) bool { return source == name })
 	if len(s.facts) == 0 {
 		return
 	}
@@ -505,30 +542,42 @@ func (a *Analyzer) when(s *scope, subject string, truthy bool) {
 		if f.subject != subject || !f.guard.IsNil() || f.truthy != truthy {
 			continue
 		}
-		switch i := s.find(f.variable); {
-		case i >= 0 && (s.vars[i].maybe || f.narrows):
-			a.learnedFrom(s, i, f.typ)
-		case i < 0 && f.path:
-			s.narrowPath(f.variable, documented(f.typ))
-		}
+		a.assume(s, s.find(f.variable), f)
 	}
 }
 
-func (a *Analyzer) guarded(s *scope, subject string, t types.Type) {
+func (a *Analyzer) assume(s *scope, i int, f fact) {
+	switch {
+	case i >= 0 && (s.vars[i].maybe || f.narrows):
+		a.learnedFrom(s, i, f.typ)
+	case i < 0 && f.path:
+		s.narrowPath(f.variable, documented(f.typ))
+	}
+}
+
+func (a *Analyzer) guarded(s *scope, at int, t types.Type) {
+	if s.linked {
+		a.followLinks(s, at)
+		return
+	}
+	subject := s.vars[at].name
 	for _, f := range s.facts {
 		if f.subject != subject || f.guard.IsNil() || !a.check.Contains(f.guard, t) {
 			continue
 		}
-		i := s.find(f.variable)
-		switch {
-		case i < 0 && f.path:
-			s.narrowPath(f.variable, documented(f.typ))
-		case i < 0:
-		case s.vars[i].maybe:
-			a.learnedFrom(s, i, f.typ)
-		case f.narrows && !s.vars[i].typ.IsNil():
-			a.learnedFrom(s, i, a.check.Intersect(a.arena, s.vars[i].typ, f.typ))
-		}
+		a.enforce(s, s.find(f.variable), f)
+	}
+}
+
+func (a *Analyzer) enforce(s *scope, i int, f fact) {
+	switch {
+	case i < 0 && f.path:
+		s.narrowPath(f.variable, documented(f.typ))
+	case i < 0:
+	case s.vars[i].maybe:
+		a.learnedFrom(s, i, f.typ)
+	case f.narrows && !s.vars[i].typ.IsNil():
+		a.learnedFrom(s, i, a.check.Intersect(a.arena, s.vars[i].typ, f.typ))
 	}
 }
 
@@ -550,19 +599,19 @@ func (s *scope) forgetVariable(name string) {
 func (a *Analyzer) fresh() *scope {
 	n := len(a.spare)
 	if n == 0 {
-		return &scope{}
+		return &scope{links: &a.links}
 	}
 	s := a.spare[n-1]
 	a.spare = a.spare[:n-1]
 	s.vars, s.facts, s.setters = s.vars[:0], s.facts[:0], s.setters[:0]
-	s.exited, s.dead = false, 0
+	s.exited, s.dead, s.linked = false, 0, false
 	return s
 }
 
 func (a *Analyzer) clone(s *scope) *scope {
 	c := a.fresh()
 	c.vars, c.facts, c.setters = append(c.vars, s.vars...), append(c.facts, s.facts...), append(c.setters, s.setters...)
-	c.exited, c.dead = s.exited, s.dead
+	c.exited, c.dead, c.linked = s.exited, s.dead, s.linked
 	return c
 }
 
@@ -572,7 +621,7 @@ func (a *Analyzer) replace(s, with *scope) {
 	s.vars, with.vars = with.vars, s.vars
 	s.facts, with.facts = with.facts, s.facts
 	s.setters, with.setters = with.setters, s.setters
-	s.exited, s.dead = with.exited, with.dead
+	s.exited, s.dead, s.linked = with.exited, with.dead, with.linked
 	a.release(with)
 }
 
@@ -581,21 +630,29 @@ func (a *Analyzer) absorb(dst, src *scope) {
 	case src.exited, src.dead > dst.dead:
 		return
 	case dst.exited, dst.dead > src.dead:
-		dst.dead = src.dead
+		dst.dead, dst.linked = src.dead, src.linked
 		dst.vars, dst.facts, dst.setters, dst.exited = append(dst.vars[:0], src.vars...), append(dst.facts[:0], src.facts...), append(dst.setters[:0], src.setters...), false
 		return
 	}
 	dst.setters = a.joinSetters(dst, src)
+	a.joinLinks(dst, src)
 	dst.facts = a.joinFacts(dst, src)
+	joined := len(dst.facts)
+	a.swapDoubles(dst)
 	dst.facts = a.correlate(a.correlate(dst.facts, dst, src), src, dst)
-	kept := dst.vars[:0]
+	dst.facts = a.withoutLinked(dst, dst.facts, joined)
+	kept, doubles := dst.vars[:0], a.doubles
 	in := scopeCursor{scope: src}
-	for _, v := range dst.vars {
+	for i, v := range dst.vars {
 		other, ok := in.get(v.name)
 		switch {
 		case ok:
-			v.valued = v.with(other.valued, a.join)
-			v.maybe = v.maybe || other.maybe
+			if len(doubles) > 0 && doubles[0].at == i {
+				v.valued, doubles = doubles[0].joined, doubles[1:]
+			} else {
+				v.valued = v.with(other.valued, a.join)
+			}
+			v.maybe, v.by = v.maybe || other.maybe, v.by.joined(other.by)
 			if v.bound != other.bound {
 				v.bound = boundByWrite
 			}
@@ -616,7 +673,7 @@ func (a *Analyzer) absorb(dst, src *scope) {
 	in = scopeCursor{scope: dst}
 	for _, v := range src.vars {
 		if (!v.path || survivesJoin(v.name)) && in.find(v.name) < 0 {
-			v.maybe = true
+			v.maybe, v.links = true, noLinks
 			dst.vars = append(dst.vars, v)
 		}
 	}

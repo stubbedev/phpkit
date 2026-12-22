@@ -2871,7 +2871,7 @@ func (a *Analyzer) methodCallNamed(m ast.MethodCall, object, named types.Type, l
 }
 
 func (a *Analyzer) receiverNamed(m ast.MethodCall, name string, object types.Type, s *scope) types.Type {
-	if m.Name().Kind() != ast.KindVariable || len(s.facts) == 0 {
+	if m.Name().Kind() != ast.KindVariable || !s.related() {
 		return object
 	}
 	as := a.clone(s)

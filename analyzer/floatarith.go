@@ -21,12 +21,13 @@ type numberSet struct {
 	nan    bool
 }
 
-func numbersOf(t types.Type) numberSet {
+func (a *Analyzer) numbersOf(t types.Type) numberSet {
 	var n numberSet
+	mark := len(a.rangeBuf)
 	for atom := range t.Atoms() {
 		switch atom.Kind() {
 		case types.KindIntLit, types.KindInt:
-			n.ints = append(n.ints, atom.Range())
+			a.rangeBuf = append(a.rangeBuf, atom.Range())
 		case types.KindFloatLit:
 			if v := atom.FloatValue(); math.IsNaN(v) {
 				n.nan = true
@@ -41,6 +42,7 @@ func numbersOf(t types.Type) numberSet {
 			n.floats = append(n.floats, floatInterval{min: r.Min, max: r.Max, infinite: true})
 		}
 	}
+	n.ints = slices.Clip(a.rangeBuf[mark:])
 	return n
 }
 
@@ -109,8 +111,9 @@ func integerDivisors(f floatInterval) []floatInterval {
 	return out
 }
 
-func numberOperands(l, r types.Type) (numberSet, numberSet) {
-	left, right := numbersOf(l), numbersOf(r)
+func (a *Analyzer) numberOperands(l, r types.Type) (numberSet, numberSet) {
+	a.rangeBuf = a.rangeBuf[:0]
+	left, right := a.numbersOf(l), a.numbersOf(r)
 	if left.members()*right.members() > types.ScalarsLimit {
 		return left.hull(), right.hull()
 	}
@@ -118,7 +121,7 @@ func numberOperands(l, r types.Type) (numberSet, numberSet) {
 }
 
 func (a *Analyzer) floatArithmetic(op token.Kind, l, r types.Type) types.Type {
-	left, right := numberOperands(l, r)
+	left, right := a.numberOperands(l, r)
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	a.typeBuf = a.operandFloats(op, left, right, a.typeBuf)
@@ -163,7 +166,7 @@ func (a *Analyzer) floatsOf(left, right numberSet, parts []types.Type) types.Typ
 }
 
 func (a *Analyzer) division(l, r types.Type) types.Type {
-	left, right := numberOperands(l, r)
+	left, right := a.numberOperands(l, r)
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	for _, li := range left.ints {
@@ -441,7 +444,8 @@ func innerNeighbours(bound, low, high float64) iter.Seq[float64] {
 
 func (a *Analyzer) negatedFloats(t types.Type) types.Type {
 	ar := a.arena
-	n := numbersOf(t)
+	a.rangeBuf = a.rangeBuf[:0]
+	n := a.numbersOf(t)
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	for _, f := range n.floats {

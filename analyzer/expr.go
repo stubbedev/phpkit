@@ -736,6 +736,7 @@ func (a *Analyzer) assignHeld(as ast.Assign, value valued, s *scope) {
 	if isCall(origin) && !a.heldThrough(origin, name, s) {
 		s.hold(name, origin)
 	}
+	a.mirrorSource(as.Value(), name, value.typ, s)
 }
 
 func cloned(e ast.Expr) ast.Expr {
@@ -2337,6 +2338,9 @@ func (a *Analyzer) ternary(t ast.Ternary, s *scope) types.Type {
 		a.assign(target, a.annotatedTarget(target, otherwise), whenFalse)
 		a.linkObjectAlias(target, thenExpr, false, whenTrue)
 		a.linkObjectAlias(target, t.Else(), false, whenFalse)
+		name := ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](target))
+		a.mirrorSource(thenExpr, name, then.typ, whenTrue)
+		a.mirrorSource(t.Else(), name, otherwise.typ, whenFalse)
 	}
 	a.absorb(whenTrue, whenFalse)
 	a.release(whenFalse)
@@ -2793,9 +2797,6 @@ func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (types.Type,
 		inner.set(token.TextThis, certain(cl.this))
 		inner.keepThisGuards(s)
 	}
-	for _, ref := range cl.refs {
-		inner.set(ref.variable, ref.valued)
-	}
 	for _, use := range c.Uses().All() {
 		if use.ByRef() {
 			continue
@@ -2813,6 +2814,11 @@ func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (types.Type,
 		} else if !superglobals[name] {
 			a.report(named(UndefinedVariable, use.Var().Span(), name))
 		}
+	}
+	inner.copyFacts(s)
+	inner.copyLinks(s)
+	for _, ref := range cl.refs {
+		inner.set(ref.variable, ref.valued)
 	}
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
