@@ -354,7 +354,10 @@ func (u *memberUses) traitMembers(trait codex.Class) []*scannedMethod {
 func (u *memberUses) nameTraitUses(naming []*scannedMethod, uses []dynamicUse, members ast.Nodes[ast.Member]) {
 	a := u.a
 	outer, outerNames := a.walking, a.memberNames
-	defer func() { a.walking, a.memberNames = outer, outerNames }()
+	defer func() {
+		a.leaveWalk(outer)
+		a.memberNames = outerNames
+	}()
 	a.walking = walking{class: u.class, members: members}
 	a.classScan()
 	defer a.enterFile(naming[0].file)()

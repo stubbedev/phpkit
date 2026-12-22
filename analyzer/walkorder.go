@@ -2,6 +2,7 @@ package analyzer
 
 import (
 	"cmp"
+	"slices"
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
@@ -24,12 +25,12 @@ const (
 )
 
 type walkedStmt struct {
+	name        string
 	index       int
+	rank        int
 	kind        walkedKind
 	instance    bool
-	rank        int
 	constructor bool
-	name        string
 }
 
 func compareWalked(a, b walkedStmt) int {
@@ -67,8 +68,8 @@ func compareBool(a, b bool) int {
 	return -1
 }
 
-func (c *classScan) walkPositions(members ast.Nodes[ast.Member], src string) []int {
-	stmts := make([]walkedStmt, 0, members.Len())
+func (c *classScan) walkPositions(members ast.Nodes[ast.Member], src string) {
+	stmts := slices.Grow(c.ranked, members.Len())
 	for i, m := range members.All() {
 		s := walkedStmt{index: i, rank: unranked}
 		switch m.Kind() {
@@ -84,11 +85,11 @@ func (c *classScan) walkPositions(members ast.Nodes[ast.Member], src string) []i
 	}
 	c.rankWalked(stmts)
 	zendsort.Sort(stmts, compareWalked)
-	positions := make([]int, len(stmts))
+	c.ranked = stmts
+	c.positions = slices.Grow(c.positions, len(stmts))[:len(stmts)]
 	for at, s := range stmts {
-		positions[s.index] = at
+		c.positions[s.index] = at
 	}
-	return positions
 }
 
 type walkRanking struct {

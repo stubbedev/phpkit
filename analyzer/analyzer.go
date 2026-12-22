@@ -125,6 +125,7 @@ type Analyzer struct {
 	setterWalk      setterWalk
 	ownWalk         ownWalk
 	letOut          []string
+	spareScans      []*classScan
 	followedReturns map[followedKey]types.Type
 	followedCalls   []ast.NodeID
 	walking         walking
@@ -569,7 +570,7 @@ func (a *Analyzer) rescoped(k codex.Class) func() {
 func (a *Analyzer) methodBodies(k, trait codex.Class, decl symbols.ClassDecl) {
 	outer := a.walking
 	a.walking = walking{class: k, trait: trait, members: decl.Members}
-	defer func() { a.walking = outer }()
+	defer func() { a.leaveWalk(outer) }()
 	constructor, constructs := a.guardingConstructor(decl.Members)
 	if constructs {
 		a.methodBody(k, trait, constructor)

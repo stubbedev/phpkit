@@ -37,6 +37,8 @@ type classScan struct {
 	own              int
 	places           map[string]int
 	positions        []int
+	ranked           []walkedStmt
+	contained        []ast.NodeID
 	closures         scannedMethod
 	nonPlain         []string
 	handedOut        []scannedCall
@@ -59,15 +61,19 @@ type assignment struct {
 }
 
 type bodyScan struct {
-	class     *classScan
-	at        int
-	src       codex.Source
-	contained []ast.NodeID
+	class *classScan
+	at    int
+	src   codex.Source
 }
 
 func (c *classScan) add(m scannedMethod, src codex.Source) {
-	c.methods = append(c.methods, m)
-	b := bodyScan{class: c, at: len(c.methods) - 1, src: src}
+	at := len(c.methods)
+	c.methods = slices.Grow(c.methods, 1)[:at+1]
+	held := c.methods[at]
+	m.writes, m.assigns, m.calls = held.writes[:0], held.assigns[:0], held.calls[:0]
+	c.methods[at] = m
+	c.contained = c.contained[:0]
+	b := bodyScan{class: c, at: at, src: src}
 	b.walk(m.method.Body().Node(), false)
 }
 
@@ -151,7 +157,7 @@ func (b *bodyScan) enter(n ast.Node, closure bool) {
 	e := ast.Narrow[ast.Expr](n)
 	switch n.Kind() {
 	case ast.KindVariable:
-		if codex.IsThis(e, b.src.Text) && !slices.Contains(b.contained, n.ID()) {
+		if codex.IsThis(e, b.src.Text) && !slices.Contains(b.class.contained, n.ID()) {
 			b.unknown(closure)
 			b.class.thisEscapes = true
 		}
@@ -199,7 +205,7 @@ func (b *bodyScan) unknown(closure bool) {
 }
 
 func (b *bodyScan) holdThis(e ast.Expr, use codex.ThisUse) {
-	b.contained = append(b.contained, e.ID())
+	b.class.contained = append(b.class.contained, e.ID())
 	if use == codex.ThisLetOut {
 		b.class.thisEscapes = true
 	}
@@ -297,7 +303,7 @@ func (a *Analyzer) classScan() *classScan {
 	if a.walking.scan != nil {
 		return a.walking.scan
 	}
-	c := &classScan{methods: make([]scannedMethod, 0, scannable(a.walking.members))}
+	c := a.freshScan(scannable(a.walking.members))
 	a.walking.scan = c
 	for i, m := range a.walking.members.All() {
 		if method, ok := ast.As[ast.Method](m); ok && !method.Body().IsNil() {
@@ -315,11 +321,51 @@ func (a *Analyzer) classScan() *classScan {
 	if len(c.methods) > scannedNames {
 		c.places = placesByName(len(c.methods), func(i int) (string, bool) { return c.methods[i].name, true })
 	}
-	c.positions = c.walkPositions(a.walking.members, a.src.Text)
+	c.walkPositions(a.walking.members, a.src.Text)
 	if a.walking.class.Decl().Parent() != token.TextNone {
-		c.overrides = a.overrideWrites(c)
+		a.overrideWrites(c)
 	}
 	return c
+}
+
+func (a *Analyzer) freshScan(methods int) *classScan {
+	n := len(a.spareScans)
+	if n == 0 {
+		return &classScan{methods: make([]scannedMethod, 0, methods)}
+	}
+	c := a.spareScans[n-1]
+	a.spareScans = a.spareScans[:n-1]
+	c.methods = slices.Grow(c.methods, methods)
+	return c
+}
+
+func (a *Analyzer) leaveWalk(outer walking) {
+	if c := a.walking.scan; c != nil && c != outer.scan {
+		c.empty()
+		a.spareScans = append(a.spareScans, c)
+	}
+	a.walking = outer
+}
+
+func (c *classScan) empty() {
+	methods := c.methods[:cap(c.methods)]
+	for i := range methods {
+		methods[i].empty()
+	}
+	c.closures.empty()
+	*c = classScan{
+		methods: methods[:0], positions: c.positions[:0], ranked: emptied(c.ranked), closures: c.closures,
+		nonPlain: emptied(c.nonPlain), handedOut: emptied(c.handedOut), contained: c.contained[:0], overrides: emptied(c.overrides),
+	}
+}
+
+func (m *scannedMethod) empty() {
+	*m = scannedMethod{writes: emptied(m.writes), assigns: emptied(m.assigns), calls: emptied(m.calls)}
+}
+
+func emptied[T any](s []T) []T {
+	clear(s)
+	return s[:0]
 }
 
 func scannable(members ast.Nodes[ast.Member]) int {
@@ -365,10 +411,9 @@ func classDeclAt(tree *ast.File, at ast.Span) symbols.ClassDecl {
 	return found
 }
 
-func (a *Analyzer) overrideWrites(c *classScan) []overrideWrite {
+func (a *Analyzer) overrideWrites(c *classScan) {
 	k := a.walking.class
 	parent, hasParent := a.cb.Class(k.Decl().Parent())
-	var out []overrideWrite
 	for look := range k.Members() {
 		if look.Member().Kind() != symbols.Method || look.Visibility() == symbols.Private || strings.EqualFold(look.Name(), token.TextConstructor) {
 			continue
@@ -382,9 +427,8 @@ func (a *Analyzer) overrideWrites(c *classScan) []overrideWrite {
 				continue
 			}
 		}
-		out = a.overrideWritesOf(c, look.Name(), out)
+		c.overrides = a.overrideWritesOf(c, look.Name(), c.overrides)
 	}
-	return out
 }
 
 func (a *Analyzer) overrideWritesOf(c *classScan, root string, out []overrideWrite) []overrideWrite {
