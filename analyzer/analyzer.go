@@ -116,6 +116,7 @@ type Analyzer struct {
 	setterCallees   map[setterCalleeKey]setterCallees
 	setterUntolds   map[string]codex.BodyFlags
 	setterWalk      setterWalk
+	ownWalk         ownWalk
 	followedReturns map[followedKey]types.Type
 	followedCalls   []ast.NodeID
 	walking         walking

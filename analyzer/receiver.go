@@ -27,6 +27,12 @@ type ownWrites struct {
 	unknown    bool
 }
 
+type ownWalk struct {
+	pending    []ownCall
+	visited    []codex.Member
+	properties []string
+}
+
 func receiverEffectOf(m codex.Member) receiverEffect {
 	returns := m.Type()
 	switch {
@@ -140,33 +146,34 @@ type ownCall struct {
 }
 
 func (a *Analyzer) ownWrites(d declared, exactly bool) ownWrites {
-	var own ownWrites
+	walk := &a.ownWalk
+	walk.pending, walk.visited = append(walk.pending[:0], ownCall{look: d.look, exact: exactly}), walk.visited[:0]
+	own := ownWrites{properties: walk.properties[:0]}
+	defer func() { walk.properties = own.properties }()
 	class := a.fn.class
 	if a.fn.lambda || a.walking.trait != (codex.Class{}) || !a.traitsFollowed(class) {
 		own.unknown = true
 		return own
 	}
-	pending := []ownCall{{look: d.look, exact: exactly}}
-	var visited []codex.Member
 	followedOut := false
 	for {
-		if len(pending) == 0 {
+		if len(walk.pending) == 0 {
 			if !followedOut {
-				own.direct = slices.Clone(own.properties)
+				own.direct = own.properties
 			}
 			if !own.escapes || followedOut {
 				return own
 			}
 			followedOut = true
-			if !a.handedOutCalls(class, &own, &pending) {
+			if !a.handedOutCalls(class, &own) {
 				own.unknown = true
 				return own
 			}
-			pending = thisLetOutCalls(class, pending)
+			walk.thisLetOut(class)
 			continue
 		}
-		call := pending[len(pending)-1]
-		pending = pending[:len(pending)-1]
+		call := walk.pending[len(walk.pending)-1]
+		walk.pending = walk.pending[:len(walk.pending)-1]
 		m := call.look.Member()
 		if !ownCode(class, call.look) || m.Flags()&symbols.Abstract != 0 {
 			own.escapes = true
@@ -175,10 +182,10 @@ func (a *Analyzer) ownWrites(d declared, exactly bool) ownWrites {
 		if !call.exact && !runsExactly(declared{member: m, class: class}) {
 			own.escapes = true
 		}
-		if slices.Contains(visited, m) {
+		if slices.Contains(walk.visited, m) {
 			continue
 		}
-		visited = append(visited, m)
+		walk.visited = append(walk.visited, m)
 		body := m.Body()
 		if body&codex.WritesAnyProperty != 0 {
 			own.unknown = true
@@ -196,14 +203,13 @@ func (a *Analyzer) ownWrites(d declared, exactly bool) ownWrites {
 				own.escapes = true
 				continue
 			}
-			pending = append(pending, ownCall{look: called})
+			walk.pending = append(walk.pending, ownCall{look: called})
 		}
 	}
 }
 
-func (a *Analyzer) handedOutCalls(k codex.Class, own *ownWrites, pending *[]ownCall) bool {
+func (a *Analyzer) handedOutCalls(k codex.Class, own *ownWrites) bool {
 	c := a.classScan()
-	calls := c.handedOut
 	if c.handsOutClosures {
 		if c.closures.unknown {
 			return false
@@ -211,17 +217,23 @@ func (a *Analyzer) handedOutCalls(k codex.Class, own *ownWrites, pending *[]ownC
 		for _, name := range c.closures.writes {
 			own.properties = addName(own.properties, name)
 		}
-		calls = append(slices.Clip(calls), c.closures.calls...)
 	}
-	for _, call := range calls {
-		if look, ok := k.Method(call.name); ok {
-			*pending = append(*pending, ownCall{look: look, exact: call.exact})
-		}
+	a.ownWalk.call(k, c.handedOut)
+	if c.handsOutClosures {
+		a.ownWalk.call(k, c.closures.calls)
 	}
 	return true
 }
 
-func thisLetOutCalls(k codex.Class, pending []ownCall) []ownCall {
+func (w *ownWalk) call(k codex.Class, calls []scannedCall) {
+	for _, call := range calls {
+		if look, ok := k.Method(call.name); ok {
+			w.pending = append(w.pending, ownCall{look: look, exact: call.exact})
+		}
+	}
+}
+
+func (w *ownWalk) thisLetOut(k codex.Class) {
 	letOut := false
 	for look := range k.Members() {
 		if look.Member().Kind() == symbols.Method && ownCode(k, look) && look.Member().Body()&codex.LetsThisOut != 0 {
@@ -230,14 +242,13 @@ func thisLetOutCalls(k codex.Class, pending []ownCall) []ownCall {
 		}
 	}
 	if !letOut {
-		return pending
+		return
 	}
 	for look := range k.Members() {
 		if look.Member().Kind() == symbols.Method && ownCode(k, look) && look.Visibility() != symbols.Private && !strings.EqualFold(look.Name(), token.TextConstructor) {
-			pending = append(pending, ownCall{look: look, exact: true})
+			w.pending = append(w.pending, ownCall{look: look, exact: true})
 		}
 	}
-	return pending
 }
 
 func ownCode(k codex.Class, look codex.Lookup) bool {
