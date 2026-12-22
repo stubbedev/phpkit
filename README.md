@@ -153,6 +153,12 @@ for _, tok := range lexer.Lex(src, token.PHP84) {
 `lexer.LexCode` starts inside `<?php`; `lexer.AppendLex(buf[:0], src,
 version)` reuses one buffer across files.
 
+The tokens cover malformed source too. `lexer.AppendErrors(errs[:0], src,
+tokens, version)` finds its lexical errors: unterminated strings, heredocs and
+comments, invalid characters and octal digits, and a `__halt_compiler` not
+followed by `();`. Each has byte offsets and a kind, whose `Message()`
+describes it.
+
 ## Parser
 
 ```go

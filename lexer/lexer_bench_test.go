@@ -13,6 +13,7 @@ const (
 	benchFileCases     = "bench_files.txt"
 	benchLexer         = "lexer"
 	benchSyntax        = "syntax"
+	benchErrors        = "errors"
 	benchEcho          = "echo"
 	benchDenseThenHTML = "dense-then-html"
 )
@@ -49,6 +50,20 @@ func BenchmarkLex(b *testing.B) {
 		for b.Loop() {
 			for _, src := range sources {
 				buf = AppendSyntax(buf[:0], src, token.Latest)
+			}
+		}
+	})
+	b.Run(benchErrors, func(b *testing.B) {
+		lexed := make([][]Token, len(sources))
+		for i, src := range sources {
+			lexed[i] = AppendSyntax(nil, src, token.Latest)
+		}
+		b.SetBytes(int64(size))
+		b.ReportAllocs()
+		var errs []Error
+		for b.Loop() {
+			for i, src := range sources {
+				errs = AppendErrors(errs[:0], src, lexed[i], token.Latest)
 			}
 		}
 	})
