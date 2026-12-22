@@ -862,6 +862,82 @@ builtinkeys.php:10:1 missing-iterable-value-type Inspect\BuiltinKeys\keys return
 builtinkeys.php:44:1 missing-iterable-value-type Inspect\BuiltinKeys\scalars return type with no value type in iterable type array
 builtinkeys.php:46:5 impossible-condition is_callable($n, true, $name) is always false
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+6:41 enforced \Collator $collator
+6:62 enforced \DateTimeImmutable $at
+6:86 enforced \NumberFormatter $format
+8:13 $names => ArrayIterator<int, string>
+8:13 $names->current() => string
+8:5 $name = $names->current() => string
+8:5 scope $names: ArrayIterator<int, string>, $collator: Collator, $at: DateTimeImmutable, $format: NumberFormatter
+9:12 $names => ArrayIterator<int, string>
+9:12 $names->key() => int
+9:5 $key = $names->key() => int
+9:5 scope $names: ArrayIterator<int, string>, $collator: Collator, $at: DateTimeImmutable, $format: NumberFormatter, $name: string
+10:14 $names => ArrayIterator<int, string>
+10:14 $names->count() => int<0, max>
+10:5 $count = $names->count() => int<0, max>
+10:5 scope $names: ArrayIterator<int, string>, $collator: Collator, $at: DateTimeImmutable, $format: NumberFormatter, $name: string, $key: int
+11:15 $collator => Collator
+11:36 0 => 0
+11:15 $collator->getLocale(0) => string
+11:5 $locale = $collator->getLocale(0) => string
+11:5 scope $names: ArrayIterator<int, string>, $collator: Collator, $at: DateTimeImmutable, $format: NumberFormatter, $name: string, $key: int, $count: int<0, max>
+12:31 3 => 3
+12:14 xml_error_string(3) => string
+12:5 $error = xml_error_string(3) => string
+12:5 scope $names: ArrayIterator<int, string>, $collator: Collator, $at: DateTimeImmutable, $format: NumberFormatter, $name: string, $key: int, $count: int<0, max>, $locale: string
+13:13 $at => DateTimeImmutable
+13:13 $at->getTimestamp() => int
+13:13 enforced $at->getTimestamp()
+13:5 $time = $at->getTimestamp() => int
+13:5 scope $names: ArrayIterator<int, string>, $collator: Collator, $at: DateTimeImmutable, $format: NumberFormatter, $name: string, $key: int, $count: int<0, max>, $locale: string, $error: string
+14:33 [] => array{}
+14:14 new \ArrayIterator([]) => ArrayIterator<never, never>
+14:5 $empty = new \ArrayIterator([]) => ArrayIterator<never, never>
+14:5 scope $names: ArrayIterator<int, string>, $collator: Collator, $at: DateTimeImmutable, $format: NumberFormatter, $name: string, $key: int, $count: int<0, max>, $locale: string, $error: string, $time: int
+15:13 $empty => ArrayIterator<never, never>
+15:13 $empty->current() => null
+15:5 $none = $empty->current() => null
+15:5 scope $names: ArrayIterator<int, string>, $collator: Collator, $at: DateTimeImmutable, $format: NumberFormatter, $name: string, $key: int, $count: int<0, max>, $locale: string, $error: string, $time: int, $empty: ArrayIterator<never, never>
+16:15 5 => 5
+16:5 $offset = 5 => 5
+16:5 scope $names: ArrayIterator<int, string>, $collator: Collator, $at: DateTimeImmutable, $format: NumberFormatter, $name: string, $key: int, $count: int<0, max>, $locale: string, $error: string, $time: int, $empty: ArrayIterator<never, never>, $none: null
+17:15 $format => NumberFormatter
+17:30 '12' => '12'
+17:36 1 => 1
+17:39 $offset => 5
+17:15 $format->parse('12', 1, $offset) => float|false
+17:5 $number = $format->parse('12', 1, $offset) => float|false
+17:5 scope $names: ArrayIterator<int, string>, $collator: Collator, $at: DateTimeImmutable, $format: NumberFormatter, $name: string, $key: int, $count: int<0, max>, $locale: string, $error: string, $time: int, $empty: ArrayIterator<never, never>, $none: null, $offset: 5
+18:15 3 => 3
+18:20 0 => 0
+18:23 'k' => 'k'
+18:30 '' => ''
+18:14 [3 => 0, 'k' => ''] => array{3: 0, k: ''}
+18:5 $items = [3 => 0, 'k' => ''] => array{3: 0, k: ''}
+18:5 scope $names: ArrayIterator<int, string>, $collator: Collator, $at: DateTimeImmutable, $format: NumberFormatter, $name: string, $key: int, $count: int<0, max>, $locale: string, $error: string, $time: int, $empty: ArrayIterator<never, never>, $none: null, $offset: int|null, $number: float|false
+19:5 $collator => Collator
+19:21 $items => array{3: 0, k: ''}
+19:5 $collator->sort($items) => bool
+19:5 enforced $collator->sort($items)
+19:5 scope $names: ArrayIterator<int, string>, $collator: Collator, $at: DateTimeImmutable, $format: NumberFormatter, $name: string, $key: int, $count: int<0, max>, $locale: string, $error: string, $time: int, $empty: ArrayIterator<never, never>, $none: null, $offset: int|null, $number: float|false, $items: array{3: 0, k: ''}
+20:16 $offset => int|null
+20:5 $current = $offset => int|null
+20:5 scope $names: ArrayIterator<int, string>, $collator: Collator, $at: DateTimeImmutable, $format: NumberFormatter, $name: string, $key: int, $count: int<0, max>, $locale: string, $error: string, $time: int, $empty: ArrayIterator<never, never>, $none: null, $offset: int|null, $number: float|false, $items: array
+21:14 $items => array
+21:5 $first = $items => array
+21:5 scope $names: ArrayIterator<int, string>, $collator: Collator, $at: DateTimeImmutable, $format: NumberFormatter, $name: string, $key: int, $count: int<0, max>, $locale: string, $error: string, $time: int, $empty: ArrayIterator<never, never>, $none: null, $offset: int|null, $number: float|false, $items: array, $current: int|null
+builtinmethods.php:8:5 unread-variable variable $name is never read
+builtinmethods.php:9:5 unread-variable variable $key is never read
+builtinmethods.php:10:5 unread-variable variable $count is never read
+builtinmethods.php:11:5 unread-variable variable $locale is never read
+builtinmethods.php:12:5 unread-variable variable $error is never read
+builtinmethods.php:13:5 unread-variable variable $time is never read
+builtinmethods.php:15:5 unread-variable variable $none is never read
+builtinmethods.php:17:5 unread-variable variable $number is never read
+builtinmethods.php:20:5 unread-variable variable $current is never read
+builtinmethods.php:21:5 unread-variable variable $first is never read
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 9:19 enforced \DateInterval $interval
 9:44 enforced \DateTimeInterface $from
 11:10 $interval => DateInterval
@@ -15366,8 +15442,15 @@ uniontemplates.php:52:5 unread-variable variable $defaulted is never read
 77:3 $it = new \ArrayIterator([]) => ArrayIterator<never, never>
 77:3 scope $a: ArrayObject<'x', 1|2|3>, $k: 'x'?, $v: 1|2|3?, $s: SplObjectStorage<stdClass, 1>, $q: SplStack<1>
 78:3 $it => ArrayIterator<never, never>
-78:3 $it->current() => never
+78:3 $it->current() => null
 78:3 scope $a: ArrayObject<'x', 1|2|3>, $k: 'x'?, $v: 1|2|3?, $s: SplObjectStorage<stdClass, 1>, $q: SplStack<1>, $it: ArrayIterator<never, never>
+79:12 $it => ArrayIterator<never, never>
+79:25 $v => never
+79:25 scope $a: ArrayObject<'x', 1|2|3>, $k: 'x'?, $v: never, $s: SplObjectStorage<stdClass, 1>, $q: SplStack<1>, $it: ArrayIterator<never, never>
+79:23 scope $a: ArrayObject<'x', 1|2|3>, $k: 'x'?, $v: never, $s: SplObjectStorage<stdClass, 1>, $q: SplStack<1>, $it: ArrayIterator<never, never>
+79:3 scope $a: ArrayObject<'x', 1|2|3>, $k: 'x'?, $v: 1|2|3?, $s: SplObjectStorage<stdClass, 1>, $q: SplStack<1>, $it: ArrayIterator<never, never>
+80:10 1 => 1
+80:3 scope $a: ArrayObject<'x', 1|2|3>, $k: 'x'?, $v: 1|2|3?, $s: SplObjectStorage<stdClass, 1>, $q: SplStack<1>, $it: ArrayIterator<never, never>
 unresolvedtemplates.php:39:3 unused-expression the result of this expression is not used
 unresolvedtemplates.php:45:3 unreachable-code code after $c->first() is unreachable
 unresolvedtemplates.php:50:36 unreachable-code code after id is unreachable
@@ -15381,7 +15464,7 @@ unresolvedtemplates.php:68:34 unused-expression the result of this expression is
 unresolvedtemplates.php:69:3 unused-expression the result of this expression is not used
 unresolvedtemplates.php:71:3 unused-expression the result of this expression is not used
 unresolvedtemplates.php:75:3 unused-expression the result of this expression is not used
-unresolvedtemplates.php:79:3 unreachable-code code after $it->current() is unreachable
+unresolvedtemplates.php:79:25 unused-expression the result of this expression is not used
 5:15 'filled' => 'filled'
 5:5 $filled = 'filled' => 'filled'
 5:5 scope $filled: mixed

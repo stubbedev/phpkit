@@ -1,6 +1,9 @@
 package analyzer
 
 import (
+	"strings"
+
+	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
 
@@ -122,4 +125,36 @@ func (a *Analyzer) reorderedShape(shape types.Type) types.Type {
 		spec.RestKey, spec.RestValue = shape.Key(), shape.Value()
 	}
 	return a.arena.Shape(spec)
+}
+
+const (
+	functionArrayWalkRecursive   = "array_walk_recursive"
+	methodBindParam              = "bindparam"
+	functionMysqliStmtBindParams = "mysqli_stmt_bind_param"
+	methodBindParams             = "bind_param"
+)
+
+func (a *Analyzer) builtinWrites(by subject, given, declared types.Type) types.Type {
+	lowered := a.hooks.lowered(by.name)
+	if _, hooked := builtinOuts[string(lowered)]; hooked && by.class == token.TextNone || onlyReads[string(lowered)] || declared.IsNil() {
+		return given
+	}
+	return a.arena.Union(given, a.expand(declared))
+}
+
+var onlyReads = map[string]bool{
+	functionEnd: true, functionPrev: true, functionNext: true, functionReset: true,
+	functionArrayWalk: true, functionArrayWalkRecursive: true, functionStreamSelect: true,
+	functionMysqliStmtBindParams: true, methodBindParams: true, methodBindParam: true,
+}
+
+func readsPosition(c callee) bool {
+	return c.subject.class != token.TextNone && (strings.EqualFold(c.subject.name, methodCurrent) || strings.EqualFold(c.subject.name, methodKey))
+}
+
+func (a *Analyzer) pastEnd(c callee, result types.Type) types.Type {
+	if result.Kind() == types.KindNever && readsPosition(c) {
+		return a.arena.Null()
+	}
+	return result
 }

@@ -845,7 +845,11 @@ func (a *Analyzer) invoke(c callee, args []argument, at ast.Span) (types.Type, [
 	}
 	returns = a.boundMembers(returns, binds, c)
 	binds = a.markReturn(c, returns, binds, at)
-	return a.nullForVoid(a.unwrapped(a.expand(a.bind(returns, binds, c)))), a.keepBinds(binds)
+	result := a.nullForVoid(a.unwrapped(a.expand(a.bind(returns, binds, c))))
+	if a.builtin(c) {
+		result = a.pastEnd(c, result)
+	}
+	return result, a.keepBinds(binds)
 }
 
 func (a *Analyzer) keepBinds(binds []bound) []bound {
@@ -876,6 +880,9 @@ func (a *Analyzer) writtenBack(m pairing, c callee, matched []pairing, binds []b
 	out := m.param.written
 	if out.IsNil() {
 		out = a.arena.Unbounded(m.arg.typ)
+		if !out.IsNil() {
+			out = a.builtinWrites(c.subject, out, m.param.typ)
+		}
 	}
 	if out.IsNil() || m.param.written.IsNil() && types.Equal(out, m.arg.typ) {
 		return valued{}, false
