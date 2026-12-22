@@ -26,6 +26,8 @@ const (
 	trinaryYes
 )
 
+func (t trinary) not() trinary { return trinaryYes - t }
+
 func (t trinary) truth() types.Truth {
 	switch t {
 	case trinaryYes:

@@ -307,6 +307,135 @@ arrayrand.php:14:5 unread-variable variable $c is never read
 arrayrand.php:15:5 unread-variable variable $d is never read
 arrayrand.php:16:5 unread-variable variable $e is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+16:73 enforced string $name
+18:24 Keys::NINE => array{a: 1, b: 2, c: 3}
+18:13 array_keys(Keys::NINE) => array{'a', 'b', 'c'}
+18:5 $keys = array_keys(Keys::NINE) => array{'a', 'b', 'c'}
+18:5 scope $map: array<string, int>, $some: array<int, 'a'|'z'>, $partial: array{a: int, b?: int}, $open: array{a: int, ...}, $name: string
+19:13 'a' => 'a'
+19:20 1 => 1
+19:23 'b' => 'b'
+19:30 9 => 9
+19:12 ['a' => 1, 'b' => 9] => array{a: 1, b: 9}
+19:5 $two = ['a' => 1, 'b' => 9] => array{a: 1, b: 9}
+19:5 scope $map: array<string, int>, $some: array<int, 'a'|'z'>, $partial: array{a: int, b?: int}, $open: array{a: int, ...}, $name: string, $keys: array{'a', 'b', 'c'}
+20:27 $keys => array{'a', 'b', 'c'}
+20:45 $two => array{a: 1, b: 9}
+20:34 array_keys($two) => array{'a', 'b'}
+20:16 array_diff($keys, array_keys($two)) => array{2: 'c'}
+20:5 $missing = array_diff($keys, array_keys($two)) => array{2: 'c'}
+20:5 scope $map: array<string, int>, $some: array<int, 'a'|'z'>, $partial: array{a: int, b?: int}, $open: array{a: int, ...}, $name: string, $keys: array{'a', 'b', 'c'}, $two: array{a: 1, b: 9}
+21:35 $two => array{a: 1, b: 9}
+21:24 array_keys($two) => array{'a', 'b'}
+21:42 $keys => array{'a', 'b', 'c'}
+21:13 array_diff(array_keys($two), $keys) => array{}
+21:5 $none = array_diff(array_keys($two), $keys) => array{}
+21:5 scope $map: array<string, int>, $some: array<int, 'a'|'z'>, $partial: array{a: int, b?: int}, $open: array{a: int, ...}, $name: string, $keys: array{'a', 'b', 'c'}, $two: array{a: 1, b: 9}, $missing: array{2: 'c'}
+22:29 Keys::NINE => array{a: 1, b: 2, c: 3}
+22:41 $two => array{a: 1, b: 9}
+22:14 array_diff_key(Keys::NINE, $two) => array{c: 3}
+22:5 $byKey = array_diff_key(Keys::NINE, $two) => array{c: 3}
+22:5 scope $map: array<string, int>, $some: array<int, 'a'|'z'>, $partial: array{a: int, b?: int}, $open: array{a: int, ...}, $name: string, $keys: array{'a', 'b', 'c'}, $two: array{a: 1, b: 9}, $missing: array{2: 'c'}, $none: array{}
+23:32 Keys::NINE => array{a: 1, b: 2, c: 3}
+23:44 $two => array{a: 1, b: 9}
+23:15 array_diff_assoc(Keys::NINE, $two) => array{b: 2, c: 3}
+23:5 $byBoth = array_diff_assoc(Keys::NINE, $two) => array{b: 2, c: 3}
+23:5 scope $map: array<string, int>, $some: array<int, 'a'|'z'>, $partial: array{a: int, b?: int}, $open: array{a: int, ...}, $name: string, $keys: array{'a', 'b', 'c'}, $two: array{a: 1, b: 9}, $missing: array{2: 'c'}, $none: array{}, $byKey: array{c: 3}
+24:31 $keys => array{'a', 'b', 'c'}
+24:39 'b' => 'b'
+24:44 'c' => 'c'
+24:49 'q' => 'q'
+24:38 ['b', 'c', 'q'] => array{'b', 'c', 'q'}
+24:15 array_intersect($keys, ['b', 'c', 'q']) => array{1: 'b', 2: 'c'}
+24:5 $shared = array_intersect($keys, ['b', 'c', 'q']) => array{1: 'b', 2: 'c'}
+24:5 scope $map: array<string, int>, $some: array<int, 'a'|'z'>, $partial: array{a: int, b?: int}, $open: array{a: int, ...}, $name: string, $keys: array{'a', 'b', 'c'}, $two: array{a: 1, b: 9}, $missing: array{2: 'c'}, $none: array{}, $byKey: array{c: 3}, $byBoth: array{b: 2, c: 3}
+25:39 Keys::NINE => array{a: 1, b: 2, c: 3}
+25:51 $two => array{a: 1, b: 9}
+25:58 'b' => 'b'
+25:65 0 => 0
+25:57 ['b' => 0] => array{b: 0}
+25:19 array_intersect_key(Keys::NINE, $two, ['b' => 0]) => array{b: 2}
+25:5 $sharedKeys = array_intersect_key(Keys::NINE, $two, ['b' => 0]) => array{b: 2}
+25:5 scope $map: array<string, int>, $some: array<int, 'a'|'z'>, $partial: array{a: int, b?: int}, $open: array{a: int, ...}, $name: string, $keys: array{'a', 'b', 'c'}, $two: array{a: 1, b: 9}, $missing: array{2: 'c'}, $none: array{}, $byKey: array{c: 3}, $byBoth: array{b: 2, c: 3}, $shared: array{1: 'b', 2: 'c'}
+26:41 Keys::NINE => array{a: 1, b: 2, c: 3}
+26:53 $two => array{a: 1, b: 9}
+26:19 array_intersect_assoc(Keys::NINE, $two) => array{a: 1}
+26:5 $sharedBoth = array_intersect_assoc(Keys::NINE, $two) => array{a: 1}
+26:5 scope $map: array<string, int>, $some: array<int, 'a'|'z'>, $partial: array{a: int, b?: int}, $open: array{a: int, ...}, $name: string, $keys: array{'a', 'b', 'c'}, $two: array{a: 1, b: 9}, $missing: array{2: 'c'}, $none: array{}, $byKey: array{c: 3}, $byBoth: array{b: 2, c: 3}, $shared: array{1: 'b', 2: 'c'}, $sharedKeys: array{b: 2}
+27:27 $keys => array{'a', 'b', 'c'}
+27:34 $some => array<int, 'a'|'z'>
+27:16 array_diff($keys, $some) => array{0?: 'a', 1: 'b', 2: 'c'}
+27:5 $perhaps = array_diff($keys, $some) => array{0?: 'a', 1: 'b', 2: 'c'}
+27:5 scope $map: array<string, int>, $some: array<int, 'a'|'z'>, $partial: array{a: int, b?: int}, $open: array{a: int, ...}, $name: string, $keys: array{'a', 'b', 'c'}, $two: array{a: 1, b: 9}, $missing: array{2: 'c'}, $none: array{}, $byKey: array{c: 3}, $byBoth: array{b: 2, c: 3}, $shared: array{1: 'b', 2: 'c'}, $sharedKeys: array{b: 2}, $sharedBoth: array{a: 1}
+28:27 $keys => array{'a', 'b', 'c'}
+28:35 $name => string
+28:34 [$name] => array{string}
+28:16 array_diff($keys, [$name]) => array{0?: 'a', 1?: 'b', 2?: 'c'}
+28:5 $unknown = array_diff($keys, [$name]) => array{0?: 'a', 1?: 'b', 2?: 'c'}
+28:5 scope $map: array<string, int>, $some: array<int, 'a'|'z'>, $partial: array{a: int, b?: int}, $open: array{a: int, ...}, $name: string, $keys: array{'a', 'b', 'c'}, $two: array{a: 1, b: 9}, $missing: array{2: 'c'}, $none: array{}, $byKey: array{c: 3}, $byBoth: array{b: 2, c: 3}, $shared: array{1: 'b', 2: 'c'}, $sharedKeys: array{b: 2}, $sharedBoth: array{a: 1}, $perhaps: array{0?: 'a', 1: 'b', 2: 'c'}
+29:35 Keys::NINE => array{a: 1, b: 2, c: 3}
+29:47 $partial => array{a: int, b?: int}
+29:20 array_diff_key(Keys::NINE, $partial) => array{b?: 2, c: 3}
+29:5 $lessPartial = array_diff_key(Keys::NINE, $partial) => array{b?: 2, c: 3}
+29:5 scope $map: array<string, int>, $some: array<int, 'a'|'z'>, $partial: array{a: int, b?: int}, $open: array{a: int, ...}, $name: string, $keys: array{'a', 'b', 'c'}, $two: array{a: 1, b: 9}, $missing: array{2: 'c'}, $none: array{}, $byKey: array{c: 3}, $byBoth: array{b: 2, c: 3}, $shared: array{1: 'b', 2: 'c'}, $sharedKeys: array{b: 2}, $sharedBoth: array{a: 1}, $perhaps: array{0?: 'a', 1: 'b', 2: 'c'}, $unknown: array{0?: 'a', 1?: 'b', 2?: 'c'}
+30:32 Keys::NINE => array{a: 1, b: 2, c: 3}
+30:44 $open => array{a: int, ...}
+30:17 array_diff_key(Keys::NINE, $open) => array{b?: 2, c?: 3}
+30:5 $lessOpen = array_diff_key(Keys::NINE, $open) => array{b?: 2, c?: 3}
+30:5 scope $map: array<string, int>, $some: array<int, 'a'|'z'>, $partial: array{a: int, b?: int}, $open: array{a: int, ...}, $name: string, $keys: array{'a', 'b', 'c'}, $two: array{a: 1, b: 9}, $missing: array{2: 'c'}, $none: array{}, $byKey: array{c: 3}, $byBoth: array{b: 2, c: 3}, $shared: array{1: 'b', 2: 'c'}, $sharedKeys: array{b: 2}, $sharedBoth: array{a: 1}, $perhaps: array{0?: 'a', 1: 'b', 2: 'c'}, $unknown: array{0?: 'a', 1?: 'b', 2?: 'c'}, $lessPartial: array{b?: 2, c: 3}
+31:31 Keys::NINE => array{a: 1, b: 2, c: 3}
+31:43 $map => array<string, int>
+31:16 array_diff_key(Keys::NINE, $map) => array{a?: 1, b?: 2, c?: 3}
+31:5 $lessMap = array_diff_key(Keys::NINE, $map) => array{a?: 1, b?: 2, c?: 3}
+31:5 scope $map: array<string, int>, $some: array<int, 'a'|'z'>, $partial: array{a: int, b?: int}, $open: array{a: int, ...}, $name: string, $keys: array{'a', 'b', 'c'}, $two: array{a: 1, b: 9}, $missing: array{2: 'c'}, $none: array{}, $byKey: array{c: 3}, $byBoth: array{b: 2, c: 3}, $shared: array{1: 'b', 2: 'c'}, $sharedKeys: array{b: 2}, $sharedBoth: array{a: 1}, $perhaps: array{0?: 'a', 1: 'b', 2: 'c'}, $unknown: array{0?: 'a', 1?: 'b', 2?: 'c'}, $lessPartial: array{b?: 2, c: 3}, $lessOpen: array{b?: 2, c?: 3}
+32:29 $map => array<string, int>
+32:35 $two => array{a: 1, b: 9}
+32:14 array_diff_key($map, $two) => array<string, int>
+32:5 $ofMap = array_diff_key($map, $two) => array<string, int>
+32:5 scope $map: array<string, int>, $some: array<int, 'a'|'z'>, $partial: array{a: int, b?: int}, $open: array{a: int, ...}, $name: string, $keys: array{'a', 'b', 'c'}, $two: array{a: 1, b: 9}, $missing: array{2: 'c'}, $none: array{}, $byKey: array{c: 3}, $byBoth: array{b: 2, c: 3}, $shared: array{1: 'b', 2: 'c'}, $sharedKeys: array{b: 2}, $sharedBoth: array{a: 1}, $perhaps: array{0?: 'a', 1: 'b', 2: 'c'}, $unknown: array{0?: 'a', 1?: 'b', 2?: 'c'}, $lessPartial: array{b?: 2, c: 3}, $lessOpen: array{b?: 2, c?: 3}, $lessMap: array{a?: 1, b?: 2, c?: 3}
+33:33 $partial => array{a: int, b?: int}
+33:44 'a' => 'a'
+33:51 1 => 1
+33:43 ['a' => 1] => array{a: 1}
+33:18 array_diff_key($partial, ['a' => 1]) => array{b?: int}
+33:5 $ofPartial = array_diff_key($partial, ['a' => 1]) => array{b?: int}
+33:5 scope $map: array<string, int>, $some: array<int, 'a'|'z'>, $partial: array{a: int, b?: int}, $open: array{a: int, ...}, $name: string, $keys: array{'a', 'b', 'c'}, $two: array{a: 1, b: 9}, $missing: array{2: 'c'}, $none: array{}, $byKey: array{c: 3}, $byBoth: array{b: 2, c: 3}, $shared: array{1: 'b', 2: 'c'}, $sharedKeys: array{b: 2}, $sharedBoth: array{a: 1}, $perhaps: array{0?: 'a', 1: 'b', 2: 'c'}, $unknown: array{0?: 'a', 1?: 'b', 2?: 'c'}, $lessPartial: array{b?: 2, c: 3}, $lessOpen: array{b?: 2, c?: 3}, $lessMap: array{a?: 1, b?: 2, c?: 3}, $ofMap: array<string, int>
+34:27 1 => 1
+34:30 2 => 2
+34:33 1.5 => 1.5
+34:38 true => true
+34:44 null => null
+34:26 [1, 2, 1.5, true, null] => array{1, 2, 1.5, true, null}
+34:52 '1' => '1'
+34:57 '1.5' => '1.5'
+34:64 '' => ''
+34:51 ['1', '1.5', ''] => array{'1', '1.5', ''}
+34:15 array_diff([1, 2, 1.5, true, null], ['1', '1.5', '']) => array{1: 2}
+34:5 $asText = array_diff([1, 2, 1.5, true, null], ['1', '1.5', '']) => array{1: 2}
+34:5 scope $map: array<string, int>, $some: array<int, 'a'|'z'>, $partial: array{a: int, b?: int}, $open: array{a: int, ...}, $name: string, $keys: array{'a', 'b', 'c'}, $two: array{a: 1, b: 9}, $missing: array{2: 'c'}, $none: array{}, $byKey: array{c: 3}, $byBoth: array{b: 2, c: 3}, $shared: array{1: 'b', 2: 'c'}, $sharedKeys: array{b: 2}, $sharedBoth: array{a: 1}, $perhaps: array{0?: 'a', 1: 'b', 2: 'c'}, $unknown: array{0?: 'a', 1?: 'b', 2?: 'c'}, $lessPartial: array{b?: 2, c: 3}, $lessOpen: array{b?: 2, c?: 3}, $lessMap: array{a?: 1, b?: 2, c?: 3}, $ofMap: array<string, int>, $ofPartial: array{b?: int}
+35:26 $keys => array{'a', 'b', 'c'}
+35:37 $keys => array{'a', 'b', 'c'}
+35:36 [$keys] => array{array{'a', 'b', 'c'}}
+35:15 array_diff($keys, ...[$keys]) => array<int<0, max>, 'a'|'b'|'c'>
+35:5 $spread = array_diff($keys, ...[$keys]) => array<int<0, max>, 'a'|'b'|'c'>
+35:5 scope $map: array<string, int>, $some: array<int, 'a'|'z'>, $partial: array{a: int, b?: int}, $open: array{a: int, ...}, $name: string, $keys: array{'a', 'b', 'c'}, $two: array{a: 1, b: 9}, $missing: array{2: 'c'}, $none: array{}, $byKey: array{c: 3}, $byBoth: array{b: 2, c: 3}, $shared: array{1: 'b', 2: 'c'}, $sharedKeys: array{b: 2}, $sharedBoth: array{a: 1}, $perhaps: array{0?: 'a', 1: 'b', 2: 'c'}, $unknown: array{0?: 'a', 1?: 'b', 2?: 'c'}, $lessPartial: array{b?: 2, c: 3}, $lessOpen: array{b?: 2, c?: 3}, $lessMap: array{a?: 1, b?: 2, c?: 3}, $ofMap: array<string, int>, $ofPartial: array{b?: int}, $asText: array{1: 2}
+arraysets.php:20:5 unread-variable variable $missing is never read
+arraysets.php:21:5 unread-variable variable $none is never read
+arraysets.php:22:5 unread-variable variable $byKey is never read
+arraysets.php:23:5 unread-variable variable $byBoth is never read
+arraysets.php:24:5 unread-variable variable $shared is never read
+arraysets.php:25:5 unread-variable variable $sharedKeys is never read
+arraysets.php:26:5 unread-variable variable $sharedBoth is never read
+arraysets.php:27:5 unread-variable variable $perhaps is never read
+arraysets.php:28:5 unread-variable variable $unknown is never read
+arraysets.php:29:5 unread-variable variable $lessPartial is never read
+arraysets.php:30:5 unread-variable variable $lessOpen is never read
+arraysets.php:31:5 unread-variable variable $lessMap is never read
+arraysets.php:32:5 unread-variable variable $ofMap is never read
+arraysets.php:33:5 unread-variable variable $ofPartial is never read
+arraysets.php:34:5 unread-variable variable $asText is never read
+arraysets.php:35:5 unread-variable variable $spread is never read
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 11:16 null => null
 11:9 scope $this: $this(Inspect\AssignedNarrowing\Element)
 15:25 enforced ?Element $element
