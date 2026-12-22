@@ -6395,7 +6395,7 @@ inferredgeneralization.php:52:5 unread-variable variable $widened is never read
 35:48 Suit::class => Inspect\Initialisers\Suit::class
 35:64 LIMIT => 7
 35:63 -LIMIT => -7
-35:17 [__CLASS__ => -self::POSITIVE, Suit::class => -LIMIT] => non-empty-array<Inspect\Initialisers\Holder::class|Inspect\Initialisers\Suit::class, -7|-3>
+35:17 [__CLASS__ => -self::POSITIVE, Suit::class => -LIMIT] => array{Inspect\Initialisers\Holder::class: -3, Inspect\Initialisers\Suit::class: -7}
 39:20 self::NEGATIVE => -3
 39:36 self::NEGATIVE_FRACTION => -1.5
 39:61 self::PLUS => 3
@@ -6419,8 +6419,8 @@ inferredgeneralization.php:52:5 unread-variable variable $widened is never read
 41:18 [self::NAME, self::METHOD, Suit::NAME, NOWHERE, $this->name] => array{Inspect\Initialisers\Holder::class, 'Inspect\\Initialisers\\Holder::run', Inspect\Initialisers\Suit::class, '', string}
 41:9 $names = [self::NAME, self::METHOD, Suit::NAME, NOWHERE, $this->name] => array{Inspect\Initialisers\Holder::class, 'Inspect\\Initialisers\\Holder::run', Inspect\Initialisers\Suit::class, '', string}
 41:9 scope $this: $this(Inspect\Initialisers\Holder), $values: array{-3, -1.5, 3, 3, -2, -5, -7}, $lowest: -9223372036854775807|-2147483647
-42:16 self::MAP => non-empty-array<Inspect\Initialisers\Holder::class|Inspect\Initialisers\Suit::class, -7|-3>
-42:9 $map = self::MAP => non-empty-array<Inspect\Initialisers\Holder::class|Inspect\Initialisers\Suit::class, -7|-3>
+42:16 self::MAP => array{Inspect\Initialisers\Holder::class: -3, Inspect\Initialisers\Suit::class: -7}
+42:9 $map = self::MAP => array{Inspect\Initialisers\Holder::class: -3, Inspect\Initialisers\Suit::class: -7}
 42:9 scope $this: $this(Inspect\Initialisers\Holder), $values: array{-3, -1.5, 3, 3, -2, -5, -7}, $lowest: -9223372036854775807|-2147483647, $names: array{Inspect\Initialisers\Holder::class, 'Inspect\\Initialisers\\Holder::run', Inspect\Initialisers\Suit::class, '', string}
 initialisers.php:7:17 empty-magic-constant __CLASS__ is always empty here
 initialisers.php:39:9 unread-variable variable $values is never read

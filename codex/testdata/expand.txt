@@ -9,6 +9,7 @@ E\Derived::valued E\Derived::VALUED => 'cf'
 E\Shapes::bounded Bounded => list<int>
 E\Shapes::forest Forest => list<array{leaf: int}|Forest>
 E\Shapes::keyed array{E\Shapes::KEY: string, E\Shapes::INDEX?: int, E\Shapes::STATUS_ON: bool, E\Suit::Hearts: int, E\Missing::X: float} => non-empty-array<bool|float|int|string>
+E\Shapes::keyedByClass array{E\Shapes::OWN: int} => array{E\Shapes::class: int}
 E\Shapes::keys key-of<E\Shapes::NAMES> => 'a'|'b'
 E\Shapes::limit E\Shapes::LIMIT => 1
 E\Shapes::listKeys key-of<list<string>> => int<0, max>

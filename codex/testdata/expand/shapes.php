@@ -25,12 +25,16 @@ class Shapes
     const QUALIFIED = \E\GLOBAL_LIMIT;
     const KEY = 'name';
     const INDEX = '7';
+    const OWN = self::class;
 
     /** @return Point */
     public function point() {}
 
     /** @return Points */
     public function points() {}
+
+    /** @return array{self::OWN: int} */
+    public function keyedByClass() {}
 
     /** @return self::STATUS_* */
     public function status() {}

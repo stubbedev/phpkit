@@ -348,7 +348,7 @@ func (s *scanner) array(arr ast.Array) types.Type {
 		case types.KindIntLit:
 			list = list && key.IntValue() == next
 			next = max(next, key.IntValue()+1)
-		case types.KindStringLit:
+		case types.KindStringLit, types.KindClassStringLit:
 			list = false
 		case types.KindClassConst:
 			list, constants = false, true
