@@ -107,28 +107,41 @@ func TestTypesHoldAtRunTime(t *testing.T) {
 	var unsound strings.Builder
 	for _, project := range projects {
 		p := load(t, php, project)
-		p.write()
-		p.run()
-		unsound.WriteString(p.report())
+		unsound.WriteString(p.unsound())
 	}
 	golden.Check(t, unsoundGolden, unsound.String())
+}
+
+func (p *program) unsound() string {
+	p.write()
+	p.run()
+	return p.report()
 }
 
 func load(t *testing.T, php phpref.PHP, project string) *program {
 	t.Helper()
 	cb, files := codextest.LoadAt(t, filepath.Join(projectsDir, project), php.Version)
+	return newProgram(t, php, project, cb, files)
+}
+
+func newProgram(t *testing.T, php phpref.PHP, project string, cb *codex.Codebase, files []codextest.File) *program {
+	t.Helper()
 	cfg := analyzer.Configure(analyzer.MaxLevel)
 	cfg.Features = analyzer.BleedingEdge
 	cfg.Load = codextest.Loader(t, files)
 	a := analyzer.New(cb, cfg)
-	m := &membership{t: t, cb: cb}
-	p := &program{t: t, project: project, php: php, dir: t.TempDir(), cb: cb, files: files, m: m}
-	p.g = &sampler{cb: cb, arena: types.NewArena(), m: m, pool: readSamples(t), rng: rand.New(rand.NewPCG(seedHigh, seedLow))}
+	p := &program{t: t, project: project, php: php, dir: t.TempDir(), cb: cb, files: files, m: &membership{t: t, cb: cb}}
+	p.g = newSampler(t, cb, p.m)
 	for _, f := range files {
 		p.results = append(p.results, a.Inspect(f.Input(), types.NewArena()))
 		p.g.classes = slices.AppendSeq(p.g.classes, f.Scan.Classes())
 	}
 	return p
+}
+
+func newSampler(t *testing.T, cb *codex.Codebase, m *membership) *sampler {
+	t.Helper()
+	return &sampler{cb: cb, arena: types.NewArena(), m: m, pool: readSamples(t), rng: rand.New(rand.NewPCG(seedHigh, seedLow))}
 }
 
 func (p *program) save(name, text string) {
