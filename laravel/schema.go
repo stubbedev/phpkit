@@ -792,7 +792,7 @@ func (m Migrations) Schema(keys ModelKeys) Schema {
 
 func (s Schema) alterColumn(o op, keys ModelKeys) {
 	t, ok := s.tables[o.table]
-	if !ok {
+	if !ok || t.unknown {
 		return
 	}
 	switch o.kind {

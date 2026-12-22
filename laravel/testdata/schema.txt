@@ -85,3 +85,11 @@ migrations_raw absent id missing
 migrations_raw_unknown kept id unknown
 migrations_raw_rename other id unknown
 migrations_raw_rename kept id unknown
+migrations_raw_altered documents b unknown
+migrations_raw_altered documents c unknown
+migrations_raw_altered documents id unknown
+migrations_raw_altered documents item_id unknown
+migrations_raw_altered documents d unknown
+migrations_raw_altered files b missing
+migrations_raw_altered again a missing
+migrations_raw_altered again b present string required
