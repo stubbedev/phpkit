@@ -122,6 +122,8 @@ type recorder struct {
 	sites   []resolution
 	places  []int32
 	passes  uint32
+	user    uint32
+	use     traitUse
 	staged  *types.Arena
 	texts   []issueTexts
 }
@@ -220,6 +222,7 @@ func (in *recorder) bindIssue(i *Issue, texts issueTexts) {
 type calleeSite struct {
 	node ast.NodeID
 	pass uint32
+	user uint32
 }
 
 type calleeFrame struct {
@@ -241,7 +244,7 @@ func (a *Analyzer) enterCallee(n ast.NodeID) calleeFrame {
 	outer := calleeFrame{site: a.calleeSite, sources: a.enterSources()}
 	if a.rec != nil {
 		a.rec.passes++
-		a.calleeSite = calleeSite{node: n, pass: a.rec.passes}
+		a.calleeSite = calleeSite{node: n, pass: a.rec.passes, user: a.rec.user}
 		a.rec.sites = append(a.rec.sites, resolution{site: a.calleeSite})
 	}
 	return outer
@@ -264,24 +267,31 @@ func (in *recorder) finishCalls() {
 		return cmp.Or(cmp.Compare(x.site.node, y.site.node), cmp.Compare(x.site.pass, y.site.pass))
 	})
 	for end := len(in.sites); end > 0; {
-		latest := in.sites[end-1].site
-		start := end - 1
-		for start > 0 && in.sites[start-1].site == latest {
-			start--
-		}
+		node := in.sites[end-1].site.node
 		first := uint32(len(in.callees))
-		for _, r := range in.sites[start:end] {
-			if r.callee != (Callee{}) && !slices.ContainsFunc(in.callees[first:], func(c calleeRef) bool { return in.callee(c) == r.callee }) {
-				in.callees = append(in.callees, calleeRef{class: in.arena.Intern(r.callee.Class), name: in.arena.Intern(r.callee.Name)})
+		for end > 0 && in.sites[end-1].site.node == node {
+			latest := in.sites[end-1].site
+			start := end - 1
+			for start > 0 && in.sites[start-1].site == latest {
+				start--
+			}
+			in.addCallees(in.sites[start:end], first)
+			for end = start; end > 0 && in.sites[end-1].site.node == node && in.sites[end-1].site.user == latest.user; end-- {
 			}
 		}
 		if last := uint32(len(in.callees)); last > first {
-			in.calls = append(in.calls, callRange{node: latest.node, first: first, last: last})
-		}
-		for end = start; end > 0 && in.sites[end-1].site.node == latest.node; end-- {
+			in.calls = append(in.calls, callRange{node: node, first: first, last: last})
 		}
 	}
 	slices.Reverse(in.calls)
+}
+
+func (in *recorder) addCallees(sites []resolution, first uint32) {
+	for _, r := range sites {
+		if r.callee != (Callee{}) && !slices.ContainsFunc(in.callees[first:], func(c calleeRef) bool { return in.callee(c) == r.callee }) {
+			in.callees = append(in.callees, calleeRef{class: in.arena.Intern(r.callee.Class), name: in.arena.Intern(r.callee.Name)})
+		}
+	}
 }
 
 type nodeFact uint8
@@ -417,15 +427,7 @@ func (in *recorder) name(name string) uint32 {
 }
 
 func (in *recorder) finishScopes() {
-	slices.SortStableFunc(in.scopes, func(x, y statementScope) int { return cmp.Compare(x.stmt, y.stmt) })
-	kept := in.scopes[:0]
-	for i, s := range in.scopes {
-		if i+1 < len(in.scopes) && in.scopes[i+1].stmt == s.stmt {
-			continue
-		}
-		kept = append(kept, s)
-	}
-	in.scopes = kept
+	in.scopes = latestScopes(in.scopes)
 	in.vars = in.reachable(in.vars, func(s *statementScope) *entryRange { return &s.vars })
 	in.paths = in.reachable(in.paths, func(s *statementScope) *entryRange { return &s.paths })
 }

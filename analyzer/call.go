@@ -2810,7 +2810,11 @@ func (a *Analyzer) methodCall(m ast.MethodCall, s *scope) types.Type {
 	if a.observesClosures() {
 		a.releaseClosures(object)
 	}
-	return a.leaveLink(link, a.methodCallOn(m, object, link.linked, s))
+	returned := a.methodCallOn(m, object, link.linked, s)
+	if object.Kind() == types.KindNever {
+		returned = object
+	}
+	return a.leaveLink(link, returned)
 }
 
 type chainLink struct {

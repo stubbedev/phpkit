@@ -12055,13 +12055,13 @@ setters.php:236:5 unused-expression the result of this expression is not used
 212:16 enforced $this->setHandler(null)->setFallback(null)
 212:9 scope $this: $this(SettersChained\ChainBase)
 220:30 enforced int $limit
-222:9 $this => $this(SettersChained\ChainPassing)
+222:9 $this => $this(SettersChained\ChainChild)|$this(SettersChained\ChainPassing)
 222:9 $this->limit => int
 222:24 $limit => int
 222:9 $this->limit = $limit => int
-222:9 scope $this: $this(SettersChained\ChainPassing), $limit: int
-224:16 $this => $this(SettersChained\ChainPassing)
-224:9 scope $this: $this(SettersChained\ChainPassing), $limit: int
+222:9 scope $this: $this(SettersChained\ChainChild)|$this(SettersChained\ChainPassing), $limit: int
+224:16 $this => $this(SettersChained\ChainChild)|$this(SettersChained\ChainPassing)
+224:9 scope $this: $this(SettersChained\ChainChild)|$this(SettersChained\ChainPassing), $limit: int
 224:9 paths $this->limit: int
 234:16 $this => $this(SettersChained\ChainChild)
 234:35 null => null
@@ -14810,6 +14810,55 @@ templateinference.php:175:5 unresolvable-template-type TemplateInference\Coll::c
 templateinference.php:185:5 unused-pure-result calling SplObjectStorage on its own has no effect: it is pure and its result is not used
 templateinference.php:186:5 unused-pure-result calling WeakMap on its own has no effect: it is pure and its result is not used
 templateinference.php:187:5 unused-pure-result calling SplQueue on its own has no effect: it is pure and its result is not used
+5:27 enforced ?string $given
+7:19 self::PREFIX => 'count'|'name'
+7:9 $prefix = self::PREFIX => 'count'|'name'
+7:9 scope $this: $this(LabelledCount)|$this(LabelledName), $given: string|null
+8:18 $this => $this(LabelledCount)|$this(LabelledName)
+8:18 $this->value => int|string
+8:18 enforced $this->value
+8:9 $value = $this->value => int|string
+8:9 scope $this: $this(LabelledCount)|$this(LabelledName), $given: string|null, $prefix: 'count'|'name'
+9:13 $this => $this(LabelledCount)|$this(LabelledName)
+9:13 $this instanceof LabelledCount => bool
+10:22 1 => 1
+10:13 $extra = 1 => 1
+10:13 scope $this: $this(LabelledCount), $given: string|null, $prefix: 'count'|'name', $value: int|string
+11:20 $prefix => 'count'|'name'
+11:30 $this => $this(LabelledCount)
+11:30 $this->describe() => string
+11:30 enforced $this->describe()
+11:20 $prefix . $this->describe() => non-falsy-string
+11:13 scope $this: $this(LabelledCount), $given: string|null, $prefix: 'count'|'name', $value: int|string, $extra: 1
+9:45 scope $this: $this(LabelledCount), $given: string|null, $prefix: 'count'|'name', $value: int|string
+9:9 scope $this: $this(LabelledCount)|$this(LabelledName), $given: string|null, $prefix: 'count'|'name', $value: int|string
+13:13 $given => string|null
+13:24 null => null
+13:13 $given === null => bool
+14:20 $this => $this(LabelledName)
+14:20 $this->describe() => non-empty-string
+14:13 scope $this: $this(LabelledName), $given: null, $prefix: 'name', $value: string
+13:30 scope $this: $this(LabelledName), $given: null, $prefix: 'name', $value: string
+13:9 scope $this: $this(LabelledName), $given: string|null, $prefix: 'name', $value: string
+17:16 $prefix => 'name'
+17:26 $given => string
+17:16 $prefix . $given => non-falsy-string
+17:35 $value => string
+17:16 $prefix . $given . $value => non-falsy-string
+17:9 scope $this: $this(LabelledName), $given: string, $prefix: 'name', $value: string
+30:16 'n' => 'n'
+30:22 $this => $this(LabelledCount)
+30:22 $this->value => int
+30:22 enforced $this->value
+30:16 'n' . $this->value => lowercase-string&non-falsy-string
+30:9 scope $this: $this(LabelledCount)
+44:16 'name' => 'name'
+44:25 $this => $this(LabelledName)
+44:25 $this->value => string
+44:25 enforced $this->value
+44:16 'name' . $this->value => non-falsy-string
+44:9 scope $this: $this(LabelledName)
+traitusers.php:10:13 unread-variable variable $extra is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 7:25 'élan vital über alles' => 'élan vital über alles'
 7:17 ucwords('élan vital über alles') => 'élan Vital über Alles'

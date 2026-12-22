@@ -648,7 +648,7 @@ func (a *Analyzer) methodBody(k, trait codex.Class, m ast.Method) {
 	a.method(k, trait, m)
 }
 
-var consensusCodes = codes(RedundantCondition, ImpossibleCondition, NonNullableCoalesce, AbsentCoalescedOffset, ImpossibleCoalesce, RedundantIsset, ImpossibleIsset, RedundantEmpty, ImpossibleEmpty, MatchNotExhaustive, RedundantSwitchCase, ImpossibleSwitchCase, UnnecessaryCoalesce)
+var consensusCodes = codes(RedundantCondition, ImpossibleCondition, NonNullableCoalesce, AbsentCoalescedOffset, ImpossibleCoalesce, RedundantIsset, ImpossibleIsset, RedundantEmpty, ImpossibleEmpty, MatchNotExhaustive, RedundantSwitchCase, ImpossibleSwitchCase, UnnecessaryCoalesce, UnreachableCode).union(writeFlowCodes)
 
 func (a *Analyzer) traitUsers(trait codex.Class) []codex.Class {
 	users := a.analysedUsers(trait.Name())
@@ -666,7 +666,16 @@ func (a *Analyzer) traitBodies(trait codex.Class, decl symbols.ClassDecl, users 
 		passes = append(passes, len(a.issues))
 		a.src.In, a.declaring = enclosing(user), user
 		a.strictTypes = user.Decl().File().StrictTypes()
+		if a.rec == nil {
+			a.methodBodies(user, trait, decl)
+			continue
+		}
+		a.rec.enterUser()
 		a.methodBodies(user, trait, decl)
+		a.rec.leaveUser()
+	}
+	if a.rec != nil && len(users) > 0 {
+		a.rec.leaveTrait()
 	}
 	a.src.In, a.declaring = enclosing(trait), trait
 	a.strictTypes = a.file.StrictTypes()
