@@ -708,6 +708,7 @@ invocation.php:25:5 invalid-function-call invoking App\Invocation\Plain, which i
 invocation.php:26:5 invalid-function-call invoking int, which is not callable
 invocation.php:27:5 possibly-invalid-function-call invoking string, which might not be callable
 invocation.php:28:5 possibly-invalid-function-call invoking (callable(int): int)|int, which might not be callable
+invocation.php:30:5 unused-expression the result of this expression is not used
 issetoffsets.php:22:20 invalid-array-access offset 1 accessed on object
 issetoffsets.php:22:39 invalid-array-access offset 1 accessed on App\IssetOffsets\Sealed
 issetoffsets.php:22:58 invalid-array-access offset 1 accessed on App\IssetOffsets\Sealed
@@ -1699,7 +1700,8 @@ unusedexpressions.php:91:5 unused-expression the result of this expression is no
 unusedexpressions.php:92:5 unused-expression the result of this expression is not used
 unusedexpressions.php:93:6 unused-expression the result of this expression is not used
 unusedexpressions.php:94:6 unused-expression the result of this expression is not used
-unusedexpressions.php:97:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+unusedexpressions.php:97:5 unused-pure-result calling strlen(...) on its own has no effect: it is pure and its result is not used
+unusedexpressions.php:98:5 unused-pure-result calling $p->m(...) on its own has no effect: it is pure and its result is not used
 unusedexpressions.php:99:5 unused-expression the result of this expression is not used
 unusedexpressions.php:100:12 redundant-condition $b is always true
 unusedexpressions.php:100:5 unused-expression the result of this expression is not used

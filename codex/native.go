@@ -1,7 +1,6 @@
 package codex
 
 import (
-	"fmt"
 	"slices"
 
 	"github.com/stubbedev/phpkit/ast"
@@ -10,20 +9,13 @@ import (
 	"github.com/stubbedev/phpkit/types"
 )
 
-const (
-	errNativeType  = "unknown type %s"
-	maxNativeParts = 16
-)
+const maxNativeParts = 16
 
 func (s *scanner) native(t ast.Type) types.ID {
 	if t.IsNil() {
 		return 0
 	}
-	out, ok := NativeType(s.arena, t, s.source())
-	if !ok {
-		s.issue(t.Span(), fmt.Sprintf(errNativeType, t.Span().Text(s.src)))
-		return 0
-	}
+	out, _ := NativeType(s.arena, t, s.source())
 	return out.ID()
 }
 

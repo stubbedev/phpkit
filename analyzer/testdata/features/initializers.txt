@@ -6,3 +6,21 @@
 26:18 [8.1, 8.6] $l => Features\Initializers\Logger
 45:8 [8.1, 8.6] invalid-argument argument $l of Features\Initializers\Attr::__construct expects Features\Initializers\Logger, 5 given
 56:14 [8.1, 8.6] GLOBAL_LOGGER => Features\Initializers\Logger
+61:1 [8.1, 8.6] missing-iterable-value-type Features\Initializers\runtime has parameter $keys with no value type in iterable type array
+63:14 [8.1, 8.6] SET_AT_RUNTIME => lowercase-string&numeric-string
+64:14 [8.1, 8.6] $h->{$name} => mixed
+65:14 [8.1, 8.6] $$name => mixed
+66:14 [8.1, 8.6] ${'missing'} => mixed
+66:14 [8.1, 8.6] undefined-variable variable $missing is not defined
+67:11 [8.1, 8.6] possibly-invalid-array-offset array key $key might have the invalid type mixed
+68:14 [8.1, 8.6] $keys => non-empty-array
+75:13 [8.1, 8.6] impossible-condition !__FUNCTION__ is always false
+76:13 [8.1, 8.6] impossible-condition !__METHOD__ is always false
+77:13 [8.1, 8.6] redundant-condition __DIR__ is always true
+78:18 [8.1, 8.6] __FUNCTION__ => 'f'
+79:18 [8.1, 8.6] __METHOD__ => 'Features\\Initializers\\MagicNames::f'
+85:1 [8.1, 8.6] missing-parameter-type Features\Initializers\parenthesized has parameter $a with no type
+85:34 [8.1, 8.6] non-existent-constant constant Logger does not exist
+87:14 [8.1, 8.6] new (LOGGER) => Features\Initializers\Logger
+88:14 [8.1, 8.6] new (Logger::class) => Features\Initializers\Logger
+89:10 [8.1, 8.6] non-existent-constant constant Logger does not exist

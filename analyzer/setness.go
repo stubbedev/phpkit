@@ -65,11 +65,15 @@ func (a *Analyzer) setTruth(found setness, set, unset types.Type) types.Type {
 	return a.arena.Bool()
 }
 
-func (a *Analyzer) allSet(vars ast.Nodes[ast.Expr], s *scope) bool {
+func (a *Analyzer) unrecorded() func() {
 	rec := a.rec
 	a.rec = nil
 	a.quiet++
-	defer func() { a.quiet--; a.rec = rec }()
+	return func() { a.quiet--; a.rec = rec }
+}
+
+func (a *Analyzer) allSet(vars ast.Nodes[ast.Expr], s *scope) bool {
+	defer a.unrecorded()()
 	for _, v := range vars.All() {
 		if a.setness(v, issetCheck, maybeSet, s) != alwaysSet {
 			return false
@@ -342,20 +346,25 @@ func (a *Analyzer) sets(body ast.Block, property string) bool {
 }
 
 func (a *Analyzer) assignsOwn(statement ast.Stmt, property string) bool {
+	_, ok := a.ownAssignment(statement, property)
+	return ok
+}
+
+func (a *Analyzer) ownAssignment(statement ast.Stmt, property string) (ast.Expr, bool) {
 	e, ok := ast.As[ast.ExprStmt](statement)
 	if !ok {
-		return false
+		return ast.Expr{}, false
 	}
 	assign, ok := ast.As[ast.Assign](e.Expr())
 	if !ok || assign.Op() != token.Equals {
-		return false
+		return ast.Expr{}, false
 	}
 	fetch, ok := ast.As[ast.PropertyFetch](assign.Target())
 	if !ok || !isThis(fetch.Object(), a.src.Text) {
-		return false
+		return ast.Expr{}, false
 	}
 	name, ok := codex.MemberName(fetch.Name(), a.src.Text)
-	return ok && name == property
+	return assign.Value(), ok && name == property
 }
 
 func returns(statement ast.Stmt) bool {

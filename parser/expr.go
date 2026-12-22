@@ -305,7 +305,9 @@ func (p *parser) nullsafeResults(body ast.Block) {
 		case ast.KindReturn:
 			p.nullsafeResult(ast.Narrow[ast.Return](n).Value())
 		case ast.KindYield:
-			p.nullsafeResult(ast.Narrow[ast.Yield](n).Value())
+			if p.version >= token.PHP82 {
+				p.nullsafeResult(ast.Narrow[ast.Yield](n).Value())
+			}
 		}
 		return true
 	})
@@ -1048,6 +1050,7 @@ func (p *parser) classReference() ast.Expr {
 		inner := p.expr()
 		p.expect(token.RightParen)
 		p.requires(token.PHP80, start, featureExpressionClassName)
+		p.b.Parenthesize(inner, p.span(start))
 		return inner
 	default:
 		e = p.simpleVariable()
@@ -1118,7 +1121,7 @@ func (p *parser) closure(start uint32, attrs ast.Nodes[ast.AttributeGroup], stat
 		uses = p.closureUses()
 	}
 	returnType := p.returnType()
-	body := p.block()
+	body := p.functionBody()
 	if byRef {
 		p.nullsafeResults(body)
 	}

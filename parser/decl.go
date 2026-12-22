@@ -377,7 +377,7 @@ func (p *parser) functionDecl(start uint32, doc ast.Span, attrs ast.Nodes[ast.At
 	}
 	d.Params = p.params()
 	d.ReturnType = p.returnType()
-	d.Body = p.block()
+	d.Body = p.functionBody()
 	if d.ByRef {
 		p.nullsafeResults(d.Body)
 	}
@@ -419,7 +419,7 @@ func (p *parser) classTail(d *ast.ClassDeclData) {
 		d.Implements = p.declaredNames(roleInterface)
 	}
 	d.Members = p.members()
-	p.staticMagicMethods(d.Members)
+	p.magicMethodsOf(d.Members, token.PHP74)
 	p.classMembers(d.Members, owner{kind: ast.KindClassDecl, modifiers: modifiersOf(d.Modifiers)})
 }
 
@@ -441,24 +441,6 @@ func (p *parser) reservedName(n ast.Name, role string) {
 func (p *parser) declaredClassName(name ast.Identifier, role string) {
 	if text := name.Span().Text(p.src); token.IsReservedClassName(text, p.version) {
 		p.errorAt(name.Span(), fmt.Sprintf(msgReservedClassName, quoted(text), role))
-	}
-}
-
-func (p *parser) staticMagicMethods(members ast.Nodes[ast.Member]) {
-	for _, m := range members.All() {
-		method, ok := ast.As[ast.Method](m)
-		if !ok {
-			continue
-		}
-		name := method.Name().Span().Text(p.src)
-		if !token.EqualFoldASCII(name, token.TextConstructor) && !token.EqualFoldASCII(name, token.TextDestructor) && !token.EqualFoldASCII(name, token.TextCloneMethod) {
-			continue
-		}
-		for _, mod := range method.Modifiers().All() {
-			if mod.Token() == token.Static {
-				p.errorAt(mod.Span(), fmt.Sprintf(msgStaticMagicMethod, name))
-			}
-		}
 	}
 }
 
@@ -487,9 +469,7 @@ func (p *parser) interfaceDecl(start uint32, doc ast.Span, attrs ast.Nodes[ast.A
 		d.Extends = p.declaredNames(roleInterface)
 	}
 	d.Members = p.members()
-	if p.version >= token.PHP80 {
-		p.staticMagicMethods(d.Members)
-	}
+	p.magicMethodsOf(d.Members, token.PHP80)
 	p.classMembers(d.Members, owner{kind: ast.KindInterfaceDecl})
 	d.Span = p.span(start)
 	return p.b.AddInterfaceDecl(d).Stmt()
@@ -500,7 +480,7 @@ func (p *parser) traitDecl(start uint32, doc ast.Span, attrs ast.Nodes[ast.Attri
 	d := ast.TraitDeclData{Attrs: attrs, Doc: doc, Name: p.identifier()}
 	p.declaredClassName(d.Name, roleTrait)
 	d.Members = p.members()
-	p.staticMagicMethods(d.Members)
+	p.magicMethodsOf(d.Members, token.PHP74)
 	p.classMembers(d.Members, owner{kind: ast.KindTraitDecl})
 	d.Span = p.span(start)
 	return p.b.AddTraitDecl(d).Stmt()
@@ -520,7 +500,7 @@ func (p *parser) enumDecl(start uint32, doc ast.Span, attrs ast.Nodes[ast.Attrib
 		d.Implements = p.declaredNames(roleInterface)
 	}
 	d.Members = p.members()
-	p.staticMagicMethods(d.Members)
+	p.magicMethodsOf(d.Members, token.PHP74)
 	p.classMembers(d.Members, owner{kind: ast.KindEnumDecl, backed: !d.BackingType.IsNil()})
 	d.Span = p.span(start)
 	return p.b.AddEnumDecl(d).Stmt()
@@ -629,7 +609,7 @@ func (p *parser) method(start uint32, doc ast.Span, attrs ast.Nodes[ast.Attribut
 	d.Params = p.params()
 	d.ReturnType = p.returnType()
 	if !p.accept(token.Semicolon) {
-		d.Body = p.block()
+		d.Body = p.functionBody()
 		if d.ByRef {
 			p.nullsafeResults(d.Body)
 		}
@@ -733,7 +713,7 @@ func (p *parser) hook() ast.PropertyHook {
 		d.Body = value.Node()
 		p.expect(token.Semicolon)
 	case p.peek() == token.LeftBrace:
-		body := p.block()
+		body := p.functionBody()
 		if d.ByRef {
 			p.nullsafeResults(body)
 		}

@@ -54,3 +54,17 @@ function discards(Discard $d): void
     result(...);
     (void) strlen('a');
 }
+
+function closures(Discard $d): void
+{
+    $long = #[\NoDiscard] function (): int { return random_int(1, 2); };
+    $long();
+    $short = #[\NoDiscard] fn (): int => random_int(1, 2);
+    $short();
+    (void) $short();
+    $used = $short();
+    $made = result(...);
+    $made();
+    $method = $d->f(...);
+    $method();
+}

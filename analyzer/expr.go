@@ -171,11 +171,32 @@ func (a *Analyzer) magicConst(c ast.MagicConst) types.Type {
 		return a.arena.StringLit(a.fn.hooked)
 	}
 	a.magicContext(c, a.magicScope())
+	switch c.Token() {
+	case token.FunctionConst, token.MethodConst:
+		if a.fn.closure || a.fn.lambda {
+			return a.arena.String(types.Literal | types.NonFalsy)
+		}
+		return a.arena.StringLit(a.runningName(c.Token()))
+	}
 	src := a.src
 	if a.traitScope() {
 		src.In.Kind = symbols.Trait
 	}
 	return codex.MagicConstType(a.arena, c, src)
+}
+
+func (a *Analyzer) runningName(constant token.Kind) string {
+	named := a.fn.subject
+	switch {
+	case constant == token.FunctionConst:
+		named.class = token.TextNone
+	case a.fn.trait != (codex.Class{}):
+		named.class = a.fn.trait.Name()
+	}
+	if named.class == token.TextNone {
+		return named.name
+	}
+	return named.class + token.TextDoubleColon + named.name
 }
 
 func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
@@ -192,11 +213,12 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 		return a.variable(ast.Narrow[ast.Variable](e), s)
 	case ast.KindVariableVariable:
 		v := ast.Narrow[ast.VariableVariable](e)
-		a.expr(v.Name(), s)
+		name := a.expr(v.Name(), s)
 		if key, ok := a.dynamicKey(v); ok {
 			held, _ := s.get(key)
-			return held.typ
+			return a.orMixed(held.typ)
 		}
+		return a.namedVariables(v, name, s)
 	case ast.KindAssign:
 		as := ast.Narrow[ast.Assign](e)
 		a.assignmentTarget(as)
@@ -396,7 +418,10 @@ func (a *Analyzer) global(name string) types.Type {
 }
 
 func (a *Analyzer) variable(v ast.Variable, s *scope) types.Type {
-	name := ast.VariableName(a.src.Text, v)
+	return a.variableNamed(ast.VariableName(a.src.Text, v), v.Expr(), s)
+}
+
+func (a *Analyzer) variableNamed(name string, v ast.Expr, s *scope) types.Type {
 	got, ok := s.get(name)
 	switch {
 	case !ok && name == token.TextThis && a.fn.subject.name == token.TextNone && !a.fn.lambda:
@@ -409,12 +434,12 @@ func (a *Analyzer) variable(v ast.Variable, s *scope) types.Type {
 		return a.explicitMixedArray()
 	case !ok && s.extracted():
 		return types.Type{}
-	case !ok && a.creates(v.Expr()):
+	case !ok && a.creates(v):
 		return types.Type{}
 	case !ok:
 		a.report(named(UndefinedVariable, v.Span(), name))
 		return types.Type{}
-	case got.maybe && !a.creates(v.Expr()):
+	case got.maybe && !a.creates(v):
 		a.report(named(PossiblyUndefinedVariable, v.Span(), name))
 	}
 	return got.typ
@@ -526,6 +551,14 @@ func (a *Analyzer) assignVariableVariable(v ast.VariableVariable, s *scope, valu
 			a.assignPossibly(n, valueOf(n), s)
 		}
 	}
+}
+
+func (a *Analyzer) namedVariables(v ast.VariableVariable, name types.Type, s *scope) types.Type {
+	named := constantNames(name)
+	if named.IsNil() {
+		return a.arena.Mixed(types.MixedAny)
+	}
+	return a.eachName(named, func(name string) types.Type { return a.variableNamed(name, v.Expr(), s) })
 }
 
 func (a *Analyzer) dynamicKey(v ast.VariableVariable) (string, bool) {
@@ -672,6 +705,7 @@ func (a *Analyzer) assignTarget(target ast.Expr, value valued, s *scope) {
 		d := ast.Narrow[ast.ArrayDimFetch](target)
 		v, ok := ast.As[ast.Variable](d.Array())
 		if !ok {
+			a.propertyOffsetModified(target, s)
 			inner, nested := ast.As[ast.ArrayDimFetch](d.Array())
 			var before *scope
 			if nested && !rewritable(inner) && dimRooted(inner) {
@@ -1301,8 +1335,9 @@ func (a *Analyzer) arrayOf(arr ast.Array, s *scope, valueOf func(ast.Expr) types
 	ar := a.arena
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
-	next, shaped, implicit, items := int64(0), true, true, 0
-	indexed, fresh, keyed := true, true, len(a.keySpans)
+	keys := autoKeys{resumes: a.cb.Version() >= token.PHP83}
+	shaped, implicit, items := true, true, 0
+	indexed, keyed := true, len(a.keySpans)
 	defer func() { a.keySpans = a.keySpans[:keyed] }()
 	var target ast.Expr
 	for _, item := range arr.Items().All() {
@@ -1316,18 +1351,18 @@ func (a *Analyzer) arrayOf(arr ast.Array, s *scope, valueOf func(ast.Expr) types
 				a.report(named(InvalidArrayUnpacking, item.Span(), written.Describe()))
 			}
 			a.stringKeysUnpacked(written, item.Span(), unpackArray, token.PHP81)
-			if spread, ok := a.spreadItems(value, &next); ok {
-				implicit = implicit && (a.renumbers() || value.IsList())
-				for _, entry := range spread {
-					a.typeBuf = append(a.typeBuf, entry, entry.Key(), entry.Value())
-					if !entry.Optional() {
+			implicit = implicit && (a.renumbers() || a.allOf(value, func(t types.Type) bool { return t.IsList() }))
+			spread := len(a.typeBuf)
+			if a.spreadShape(value, mark, &keys) {
+				for ; spread < len(a.typeBuf); spread += arrayEntry {
+					if !a.typeBuf[spread+entryItem].Optional() {
 						items++
 					}
-					a.keySpans = append(a.keySpans, a.unpackedKeySpan(entry.Key(), item, indexed))
+					a.keySpans = append(a.keySpans, a.unpackedKeySpan(a.typeBuf[spread+entryKey], item, indexed))
 				}
 				continue
 			}
-			shaped, implicit = false, implicit && (a.renumbers() || a.allOf(value, func(t types.Type) bool { return t.IsList() }))
+			shaped = false
 			k, v := a.keyValue(value)
 			if a.renumbers() {
 				k = ar.IntRange(types.Range{HasMin: true})
@@ -1336,23 +1371,28 @@ func (a *Analyzer) arrayOf(arr ast.Array, s *scope, valueOf func(ast.Expr) types
 			a.keySpans, indexed = append(a.keySpans, ast.Span{}), false
 			continue
 		}
-		key := ar.IntLit(next)
-		keySpan := item.Span()
-		if !item.Key().IsNil() {
-			given := valueOf(item.Key())
-			a.literalKey(given, item.Key())
-			key, implicit = ar.CastKey(given), false
-			a.noteKey(item.Key(), key)
-			indexed = indexed && a.allOf(key, literalKey)
-		} else if !indexed {
-			keySpan = ast.Span{}
-		}
-		a.keySpans = append(a.keySpans, keySpan)
-		if key.Kind() == types.KindIntLit {
-			if following := key.IntValue() + 1; following > next || fresh && a.cb.Version() >= token.PHP83 {
-				next = following
+		if item.Key().IsNil() {
+			if keys.most == callableTarget {
+				target = item.Value()
 			}
-			fresh = false
+			at := item.Span()
+			if !indexed {
+				at = ast.Span{}
+			}
+			a.keySpans = append(a.keySpans, at)
+			a.appendItem(value, false, mark, &keys)
+			items++
+			continue
+		}
+		given := valueOf(item.Key())
+		a.literalKey(given, item.Key())
+		key := ar.CastKey(given)
+		implicit = false
+		a.noteKey(item.Key(), key)
+		indexed = indexed && a.allOf(key, literalKey)
+		a.keySpans = append(a.keySpans, item.Span())
+		if key.Kind() == types.KindIntLit {
+			keys.taken(key.IntValue())
 			if key.IntValue() == callableTarget {
 				target = item.Value()
 			}
@@ -1366,11 +1406,11 @@ func (a *Analyzer) arrayOf(arr ast.Array, s *scope, valueOf func(ast.Expr) types
 	a.duplicateKeys(a.typeBuf[mark:], a.keySpans[keyed:])
 	oversized := items > arrayCountLimit
 	if shaped {
-		shape := a.lastByKey(a.entryColumn(mark, entries, entryItem))
+		shape := a.entriesShape(mark)
 		if !oversized {
-			return a.guardedPair(target, ar.Shape(types.ShapeSpec{Items: shape, List: isList(shape) && len(shape) > 0}), s)
+			return a.guardedPair(target, shape, s)
 		}
-		implicit = isList(shape)
+		implicit = shape.IsList()
 	}
 	size := types.MaybeEmpty
 	switch {
@@ -1384,6 +1424,11 @@ func (a *Analyzer) arrayOf(arr ast.Array, s *scope, valueOf func(ast.Expr) types
 	}
 	key := a.orMixed(ar.Union(a.entryColumn(mark, entries, entryKey)...))
 	return ar.Array(key, a.orMixed(ar.Union(a.entryColumn(mark, entries, entryValue)...)), size)
+}
+
+func (a *Analyzer) entriesShape(mark int) types.Type {
+	items := a.lastByKey(a.entryColumn(mark, len(a.typeBuf)-mark, entryItem))
+	return a.arena.Shape(types.ShapeSpec{Items: items, List: isList(items) && len(items) > 0})
 }
 
 func (a *Analyzer) guardedPair(target ast.Expr, shape types.Type, s *scope) types.Type {
@@ -1425,25 +1470,6 @@ func (a *Analyzer) lastByKey(items []types.Type) []types.Type {
 		out = append(out, item)
 	}
 	return out
-}
-
-func (a *Analyzer) spreadItems(value types.Type, next *int64) ([]types.Type, bool) {
-	if value.Kind() != types.KindShape || value.Unsealed() {
-		return nil, false
-	}
-	out := make([]types.Type, 0, value.Len())
-	for item := range value.Elems() {
-		key := item.Key()
-		if a.renumbers() || key.Kind() == types.KindIntLit {
-			if item.Optional() {
-				return nil, false
-			}
-			key = a.arena.IntLit(*next)
-			*next++
-		}
-		out = append(out, a.arena.ShapeItem(key, item.Value(), item.Optional()))
-	}
-	return out, true
 }
 
 const (
@@ -2393,13 +2419,21 @@ func (a *Analyzer) literalPathHeld(d ast.ArrayDimFetch, key types.Type, s *scope
 }
 
 func shapeItem(shape, key types.Type) (types.Type, bool) {
+	item, ok := itemAt(shape, key)
+	if !ok {
+		return types.Type{}, false
+	}
+	return item.Value(), true
+}
+
+func itemAt(shape, key types.Type) (types.Type, bool) {
 	if key.IsNil() {
 		return types.Type{}, false
 	}
 	for i := range shape.Len() {
 		item := shape.At(i)
 		if types.Equal(item.Key(), key) {
-			return item.Value(), true
+			return item, true
 		}
 	}
 	return types.Type{}, false
@@ -2529,6 +2563,8 @@ type closing struct {
 
 func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (types.Type, []valued) {
 	inner := a.fresh()
+	constants := a.inheritConstants(s)
+	defer func() { a.constants = a.constants[:constants] }()
 	if cl.bound && !c.Static() {
 		inner.set(token.TextThis, certain(cl.this))
 	}
@@ -2566,7 +2602,7 @@ func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (types.Type,
 		end[i] = v.valued
 	}
 	a.release(inner)
-	return a.arena.Callable(types.CallableSpec{Form: types.Closure, Static: c.Static(), Pure: pure, Signature: true, Params: params, Return: a.orMixed(a.lambdaReturn(returns, a.flow.result))}), end
+	return a.arena.Callable(types.CallableSpec{Form: types.Closure, Static: c.Static(), NoDiscard: a.marksNoDiscard(c.Attrs()), Pure: pure, Signature: true, Params: params, Return: a.orMixed(a.lambdaReturn(returns, a.flow.result))}), end
 }
 
 func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
@@ -2590,6 +2626,7 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 	params := a.signature(f.Params(), inner)
 	returns := a.native(f.ReturnType())
 	outer := a.enterLambda()
+	defer a.returning(returns)()
 	throws := a.openThrows()
 	base := a.flow.base
 	a.flow.base = len(a.flow.catches)
@@ -2609,7 +2646,16 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 	a.closeThrows(throws)
 	pure := a.leaveLambda(outer, f.Params(), f.Body().Node())
 	a.release(inner)
-	return a.arena.Callable(types.CallableSpec{Form: types.Closure, Static: f.Static(), Pure: pure, Signature: true, Params: params, Return: a.orMixed(returns)})
+	return a.arena.Callable(types.CallableSpec{Form: types.Closure, Static: f.Static(), NoDiscard: a.marksNoDiscard(f.Attrs()), Pure: pure, Signature: true, Params: params, Return: a.orMixed(returns)})
+}
+
+func (a *Analyzer) returning(t types.Type) func() {
+	returns, declared, yields, subjected, closure := a.fn.returns, a.fn.declared, a.fn.yields, a.fn.subject, a.fn.closure
+	a.fn.returns, a.fn.declared, a.fn.yields = t, types.Type{}, [2]types.Type{}
+	a.fn.subject, a.fn.closure = subject{name: token.TextFunction}, true
+	return func() {
+		a.fn.returns, a.fn.declared, a.fn.yields, a.fn.subject, a.fn.closure = returns, declared, yields, subjected, closure
+	}
 }
 
 func (a *Analyzer) signature(ps ast.Nodes[ast.Param], s *scope) []types.Type {

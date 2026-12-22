@@ -1,5 +1,5 @@
 26:18 [8.1, 8.6] $this->hidden(...) => Closure(): int
-44:14 [8.1, 8.6] strlen(...) => Closure(string $string): int<0, max>
+44:14 [8.1, 8.6] strlen(...) => pure-Closure(string $string): int<0, max>
 45:14 [8.1, 8.6] add(...) => Closure(int $a, int ...$rest): int
 46:14 [8.1, 8.6] $s->run(...) => Closure(int $x): string
 47:14 [8.1, 8.6] (add(...))(1, 2) => int
@@ -12,12 +12,31 @@
 57:5 [8.1, 8.6] non-existent-method method Features\Callables\Service::missing() does not exist
 58:5 [8.1, 8.6] non-existent-method method Features\Callables\Service::missing() does not exist
 59:5 [8.1, 8.6] inaccessible-method method Features\Callables\Service::hidden() is not visible here
+59:5 [8.1, 8.6] unused-pure-result calling $s->hidden(...) on its own has no effect: it is pure and its result is not used
 60:5 [8.1, 8.6] static-call-to-instance-method method Features\Callables\Service::run() is not static
+60:5 [8.1, 8.6] unused-pure-result calling Service::run(...) on its own has no effect: it is pure and its result is not used
 61:5 [8.1, 8.6] non-existent-class class Features\Callables\Missing does not exist
+62:5 [8.1, 8.6] unused-expression the result of this expression is not used
 62:19 [8.1, 8.6] invalid-argument argument $string of strlen expects string, 5 given
 63:5 [8.1, 8.6] too-few-arguments strlen expects at least 1 arguments, 0 given
+63:5 [8.1, 8.6] unused-expression the result of this expression is not used
 64:16 [8.1, 8.6] invalid-argument argument $a of Features\Callables\add expects int, 'x' given
 66:11 [8.1, 8.6] invalid-argument argument $c of Features\Callables\takes expects callable(int): string, Closure(string=): Features\Callables\Service given
 67:11 [8.1, 8.6] invalid-argument argument $c of Features\Callables\takes expects callable(int): string, Closure(string): int<0, max> given
 69:5 [8.1, 8.6] invalid-function-call invoking 5, which is not callable
-70:5 [8.1, 8.6] unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+70:5 [8.1, 8.6] unused-pure-result calling strlen(...) on its own has no effect: it is pure and its result is not used
+75:14 [8.1, 8.6] strlen('abc') => 3
+76:14 [8.1, 8.6] strlen('') => 0
+77:14 [8.1, 8.6] $c() => mixed
+78:14 [8.1, 8.6] $closure() => mixed
+79:14 [8.1, 8.6] $any() => mixed
+79:14 [8.1, 8.6] possibly-invalid-function-call invoking mixed, which might not be callable
+80:14 [8.1, 8.6] Service::make(...) => static-Closure(string $name=): Features\Callables\Service
+82:5 [8.1, 8.6] unused-expression the result of this expression is not used
+83:5 [8.1, 8.6] unused-expression the result of this expression is not used
+84:5 [8.1, 8.6] unused-expression the result of this expression is not used
+90:5 [8.1, 8.6] unused-expression the result of this expression is not used
+92:14 [8.1, 8.6] invalid-argument argument $string of strlen expects string, int given
+94:5 [8.1, 8.6] unused-expression the result of this expression is not used
+101:14 [8.1, 8.6] $c(1) => bool
+102:14 [8.1, 8.6] $plain(1) => mixed

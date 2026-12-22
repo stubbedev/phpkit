@@ -151,6 +151,7 @@ const (
 	callablePure
 	callableSignature
 	callableStatic
+	callableNoDiscard
 )
 
 type Variance uint8

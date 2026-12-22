@@ -15,3 +15,26 @@
 70:5 [8.2, 8.3] readonly-property-write property Features\Readonlys\Whole::$id is readonly here
 71:14 [8.2, 8.3, 8.6] $whole->id => 5
 72:5 [8.2, 8.3, 8.6] non-existent-property property Features\Readonlys\Whole::$extra does not exist
+89:9 [8.2, 8.3, 8.6] readonly-property-write property Features\Readonlys\Written::$n is readonly here
+90:9 [8.2, 8.3, 8.6] readonly-property-write property Features\Readonlys\Written::$list is readonly here
+91:15 [8.2, 8.3, 8.6] invalid-unset readonly property Features\Readonlys\Written::$n cannot be unset
+92:15 [8.2, 8.3, 8.6] readonly-property-write property Features\Readonlys\Written::$list is readonly here
+93:18 [8.2, 8.3, 8.6] readonly-property-write property Features\Readonlys\Written::$n is readonly here
+94:14 [8.2, 8.3, 8.6] invalid-pass-by-reference readonly property Features\Readonlys\Written::$list is passed by reference to $array
+99:9 [8.2] readonly-property-write property Features\Readonlys\Written::$n is readonly here
+105:5 [8.6] inaccessible-property property Features\Readonlys\Written::$n is not visible here
+105:5 [8.2, 8.3] readonly-property-write property Features\Readonlys\Written::$n is readonly here
+106:5 [8.6] inaccessible-property property Features\Readonlys\Written::$list is not visible here
+106:5 [8.2, 8.3] readonly-property-write property Features\Readonlys\Written::$list is readonly here
+107:11 [8.6] inaccessible-property property Features\Readonlys\Written::$list is not visible here
+107:11 [8.2, 8.3] readonly-property-write property Features\Readonlys\Written::$list is readonly here
+108:14 [8.6] inaccessible-property property Features\Readonlys\Written::$n is not visible here
+108:14 [8.2, 8.3] readonly-property-write property Features\Readonlys\Written::$n is readonly here
+109:6 [8.6] inaccessible-property property Features\Readonlys\Written::$n is not visible here
+109:6 [8.2, 8.3] readonly-property-write property Features\Readonlys\Written::$n is readonly here
+110:21 [8.6] inaccessible-property property Features\Readonlys\Written::$n is not visible here
+110:21 [8.2, 8.3] readonly-property-write property Features\Readonlys\Written::$n is readonly here
+117:25 [8.2, 8.3, 8.6] uninitialized-readonly-property readonly property Features\Readonlys\Late::$never is never initialized
+118:25 [8.2, 8.3, 8.6] uninitialized-readonly-property readonly property Features\Readonlys\Late::$sometimes is never initialized
+127:14 [8.2, 8.3, 8.6] uninitialized-readonly-property readonly property Features\Readonlys\Late::$early is read before it is initialized
+130:9 [8.2, 8.3, 8.6] readonly-property-write property Features\Readonlys\Late::$twice is readonly here

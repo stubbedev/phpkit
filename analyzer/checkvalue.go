@@ -507,6 +507,9 @@ func (a *Analyzer) literalCallable(name string) trinary {
 	if _, ok := a.cb.Function(name); ok {
 		return trinaryYes
 	}
+	if _, ok := a.constructNamed(name); ok {
+		return trinaryYes
+	}
 	class, method, ok := strings.Cut(name, token.TextDoubleColon)
 	if !ok || !classPattern(class) || !lexer.IsLabel(method) {
 		return trinaryNo
@@ -1016,6 +1019,9 @@ func (a *Analyzer) lacksOffset(container, key types.Type) bool {
 }
 
 func (a *Analyzer) unsetOffset(e ast.Expr, s *scope) {
+	if _, offset := ast.As[ast.ArrayDimFetch](e); offset {
+		a.propertyOffsetModified(e, s)
+	}
 	if e.Kind() == ast.KindVariable {
 		a.noteReleased(e, a.expr(e, s))
 	} else {
@@ -1536,7 +1542,7 @@ func (a *Analyzer) arrayKey(array, key types.Type, dim ast.Expr) {
 }
 
 func (a *Analyzer) literalKey(key types.Type, e ast.Expr) {
-	if isUnknown(key) || !a.reports(arrayKeyCodes) {
+	if a.uncheckedMixed(key) || !a.reports(arrayKeyCodes) {
 		return
 	}
 	fits, ok := a.keyFits(key)
@@ -1557,9 +1563,17 @@ func (a *Analyzer) keyFits(key types.Type) (acceptance, bool) {
 	if kind := key.Kind(); kind == types.KindIntLit || kind == types.KindStringLit {
 		return acceptsAll, true
 	}
+	if isUnknown(key) {
+		return acceptsSome, true
+	}
 	valid, invalid := 0, 0
 	nullable := a.strict&StrictNulls == 0 && !a.allOf(key, isNull)
-	for atom := range a.toCheck(a.expand(key), a.validArrayKey).Atoms() {
+	checked := a.expand(key)
+	if checked.Benevolent() {
+		checked = a.toCheck(checked, a.validArrayKey)
+	}
+	for i := range checked.NumAtoms() {
+		atom := checked.Atom(i)
 		switch {
 		case unresolved(atom), atom.Kind() == types.KindConditional, atom.Kind() == types.KindObject && a.strict&StrictMaybes == 0,
 			unboundTemplate(atom) && a.strict&StrictMixed == 0, a.uncheckedMixed(atom):

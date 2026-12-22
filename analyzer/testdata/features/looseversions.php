@@ -20,3 +20,16 @@ function loose(string $l, int $z, string $s, int $i, array $arr, float $f): void
     if ($s == $i) { echo 1; }
     if ($l == 'c') { echo 1; }
 }
+
+/**
+ * @param class-string $c
+ */
+function classNames(string $c, bool $b): void
+{
+    if ($c == 0) { echo 1; }
+    if ($c == '0') { echo 1; }
+    if ($c == null) { echo 1; }
+    if ($c == A::class) { echo 1; }
+    if ($b xor true) { echo 1; }
+    if ($b xor $b) { echo 1; }
+}

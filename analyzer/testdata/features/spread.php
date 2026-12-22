@@ -33,3 +33,23 @@ function errors(int $i, ?array $n, \stdClass $o): void
 function const_(int $a): void
 {
 }
+
+/**
+ * @param array{0?: int, 1?: string} $optional
+ * @param array{0: int, 1?: string} $tail
+ */
+function optionals(array $optional, array $tail): void
+{
+    dumpType([...$optional]);
+    dumpType([...$tail, 'x']);
+    dumpType(['x', ...$tail]);
+}
+
+function duplicates(): void
+{
+    $a = ['a' => 1, 'b' => 2, 'a' => 3];
+    $b = [1 => 1, '1' => 2, true => 3];
+    $c = [1, 2, 0 => 3];
+    $d = [5 => 1, 2, 6 => 3];
+    $f = ['a' => 1, 'b' => 2];
+}

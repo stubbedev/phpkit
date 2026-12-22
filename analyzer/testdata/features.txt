@@ -32,3 +32,5 @@ unionnames 8.0 8.5
 initializerscopes 8.1 8.6
 sethooks 8.4 8.6
 looseversions 7.4 8.0 8.6
+misplaced 7.4 8.2 8.6
+generators 7.4 8.6

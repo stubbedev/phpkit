@@ -83,8 +83,13 @@ func (a *Analyzer) passedByReference(d declared, i int, arg ast.Arg, s *scope) {
 		a.breach(InvalidPassByReference, arg.Span(), msgNeedsVariable, value.Span().Text(a.src.Text), param.Name())
 		return
 	}
-	if p, ok := a.fetchedInstanceProperty(value, s); ok && readonlyMember(p.look) {
+	p, ok := a.fetchedInstanceProperty(value, s)
+	switch {
+	case !ok:
+	case readonlyMember(p.look):
 		a.breach(InvalidPassByReference, arg.Span(), msgReadonlyReference, p.look.Declaring().Name(), p.look.Name(), param.Name())
+	default:
+		a.referenceModifies(p, value.Span())
 	}
 }
 

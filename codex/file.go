@@ -60,6 +60,10 @@ const (
 	CallsNamedClass
 	LendsToCalls
 	GetHook
+	SetHook
+	FinalGetHook
+	FinalSetHook
+	RefGetHook
 )
 
 const writesUnnamed = WritesAnyProperty | WritesUnnamed

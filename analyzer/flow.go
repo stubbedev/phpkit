@@ -75,7 +75,7 @@ func (a *Analyzer) settle(e ast.Expr, s *scope) types.Type {
 		a.step(operand, op, s)
 	}
 	if as, ok := ast.As[ast.Assign](e); ok && as.ByRef() {
-		a.readonlyReference(as.Value(), s)
+		a.propertyReferenced(as.Value(), s)
 		a.link(as, s)
 	}
 	if a.extracts(e) {
@@ -126,9 +126,7 @@ func (a *Analyzer) step(operand ast.Expr, op token.Kind, s *scope) {
 	held := a.quietly(operand, s)
 	a.rec = rec
 	next := held.each(func(t types.Type) types.Type { return a.stepped(op, t) })
-	if p, ok := a.fetchedInstanceProperty(operand, s); ok {
-		a.readonlyWrite(p.class, p.look, p.receiver, operand.Span())
-	}
+	a.propertyModified(operand, s)
 	a.overwrite(operand, next, s)
 }
 

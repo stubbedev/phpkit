@@ -529,12 +529,16 @@ func (a *Analyzer) accumulated(l lambda, seed []bound, s *scope) []bound {
 }
 
 func (a *Analyzer) probeLambda(l lambda, binds []bound, s *scope) types.Type {
+	a.frameLambda(l.d, l.i, l.args)
+	return a.probeClosure(l.args[l.i].value, a.boundParams(l.expected, binds, l.c), s)
+}
+
+func (a *Analyzer) probeClosure(value ast.Expr, params []types.Type, s *scope) types.Type {
 	issues, thrown, points := len(a.issues), len(a.flow.thrown), len(a.flow.points)
 	probe := a.clone(s)
-	a.frameLambda(l.d, l.i, l.args)
-	a.closureParams = a.boundParams(l.expected, binds, l.c)
+	a.closureParams = params
 	a.quiet++
-	closure := a.expr(l.args[l.i].value, probe)
+	closure := a.expr(value, probe)
 	a.quiet--
 	a.closureParams = nil
 	a.release(probe)
@@ -1777,13 +1781,18 @@ func (a *Analyzer) call(c ast.Call, s *scope) types.Type {
 			return a.invokeObject(c, object, s)
 		}
 		if c.Args().RestPlaceholder() {
+			a.unusedValueReference(c, callable)
+			if closure, ok := a.closureOfCallable(callable); ok {
+				return closure
+			}
 			return a.closureOf(callable)
 		}
 		args := a.arguments(c.Args(), s, a.valueDeclared(callable, c.Span()))
 		defer a.dropArguments(args)
 		a.invoked(callable, args)
+		a.discardedCallable(c, callable)
 		a.recursed(c.Callee(), args)
-		if a.allOf(callable, pureCallable) {
+		if a.allOf(callable, func(atom types.Type) bool { return pureCallable(atom) || a.namesPureFunction(atom, args) }) {
 			a.pureCallee = pureCall{id: c.Expr().ID()}
 			a.invokedPure(c)
 		}
@@ -1795,6 +1804,9 @@ func (a *Analyzer) call(c ast.Call, s *scope) types.Type {
 	}
 	fn, name, ok := a.function(fetch.Name())
 	if !ok {
+		if construct, ok := a.constructNamed(name); ok {
+			return a.constructCalled(construct, c, s)
+		}
 		a.args(c.Args(), s)
 		if !guarded(s, names.Function, name) {
 			a.report(named(NonExistentFunction, fetch.Span(), name))
@@ -1813,6 +1825,7 @@ func (a *Analyzer) call(c ast.Call, s *scope) types.Type {
 	a.collectCall(c.Expr(), []declared{d}, args)
 	defer a.dropArguments(args)
 	a.argumentsWritten(d, args, s)
+	a.defineCalled(fn, args, s)
 	a.impure(fn, args, c.Span())
 	a.pureCalled(c.Expr(), d, args)
 	a.unusedResult(c.Expr(), d, args)
@@ -1824,7 +1837,7 @@ func (a *Analyzer) call(c ast.Call, s *scope) types.Type {
 	defer a.leaveCallee(a.enterCallee(c.ID()))
 	if c.Args().RestPlaceholder() {
 		a.noteCallee(Callee{Name: fn.Name()})
-		return a.closureFrom(types.CallableOrigin{Function: fn.Name()}, params, a.expand(a.functionReturnType(fn)))
+		return a.callableFrom(types.CallableSpec{Form: types.Closure, Pure: fn.Doc()&codex.Pure != 0, NoDiscard: fn.Doc()&codex.NoDiscard != 0, Origin: types.CallableOrigin{Function: fn.Name()}}, params, a.expand(a.functionReturnType(fn)))
 	}
 	return a.prefixedReturn(c.Expr(), d, a.invokeFunction(fn, a.retypedParams(d, params, args), args, c.Span()))
 }
@@ -1862,7 +1875,9 @@ func (a *Analyzer) closureOfMethod(d declared) types.Type {
 		return a.firstClass()
 	}
 	c := callee{receiver: d.receiver, class: d.class}
-	return a.closureFrom(types.CallableOrigin{Class: d.class.Name(), Function: d.look.Name()}, a.lookupParams(d.class, d.look), a.expand(a.bind(a.memberType(d.look), nil, c)))
+	m := d.look.Member()
+	spec := types.CallableSpec{Form: types.Closure, Static: m.Flags()&symbols.Static != 0, Pure: m.Doc()&codex.Pure != 0, NoDiscard: m.Doc()&codex.NoDiscard != 0, Origin: types.CallableOrigin{Class: d.class.Name(), Function: d.look.Name()}}
+	return a.callableFrom(spec, a.lookupParams(d.class, d.look), a.expand(a.bind(a.memberType(d.look), nil, c)))
 }
 
 func (a *Analyzer) invokeFunction(fn codex.Member, params []parameter, args []argument, at ast.Span) types.Type {
@@ -2047,6 +2062,11 @@ func (a *Analyzer) callValue(callable types.Type, args []argument, at ast.Span, 
 }
 
 func (a *Analyzer) returnOfAny(callables types.Type) types.Type {
+	if isUnknown(callables) || a.anyOf(callables, func(atom types.Type) bool {
+		return plainClosure(atom) || atom.Kind() == types.KindCallable && !atom.HasSignature()
+	}) {
+		return a.arena.Mixed(types.MixedAny)
+	}
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	for atom := range callables.Atoms() {
@@ -3394,7 +3414,7 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 	}
 	if c.Args().RestPlaceholder() {
 		a.noteCallee(Callee{Class: k.Name(), Name: look.Name()})
-		return a.closureFrom(types.CallableOrigin{Class: k.Name(), Function: look.Name()}, a.lookupParams(k, look), a.expand(a.bind(a.memberType(look), nil, callee{receiver: receiver, class: k})))
+		return a.closureOfMethod(declared{member: look.Member(), look: look, class: k, receiver: receiver, ok: true})
 	}
 	t := a.callLookup(StaticCall, k, look, receiver, args, c.Span())
 	if closure, ok := a.closureFromCallable(k, look, args); ok {
@@ -3594,7 +3614,7 @@ func (a *Analyzer) propertyFetchOn(p ast.PropertyFetch, object types.Type, linke
 	}
 	named := constantNames(a.dynamicName(p.Name(), s))
 	if named.IsNil() {
-		return types.Type{}
+		return a.arena.Mixed(types.MixedAny)
 	}
 	return a.eachName(named, func(name string) types.Type { return a.fetchNamed(p, object, name, linked, s) })
 }
@@ -3948,7 +3968,7 @@ func (a *Analyzer) staticPropertyFetch(p ast.StaticPropertyFetch, s *scope) type
 	}
 	if !isVariable {
 		a.dynamicStaticName(p, s)
-		return types.Type{}
+		return a.arena.Mixed(types.MixedAny)
 	}
 	name := ast.VariableName(a.src.Text, v)
 	defer a.leaveSources(a.enterSources())
@@ -3977,7 +3997,7 @@ func (a *Analyzer) staticPropertyFetch(p ast.StaticPropertyFetch, s *scope) type
 
 func (a *Analyzer) classConstFetch(c ast.ClassConstFetch, s *scope) types.Type {
 	name, named := codex.MemberName(c.Name(), a.src.Text)
-	if _, isName := codex.ClassOf(c.Class(), a.src); !isName && named && strings.EqualFold(name, token.TextClass) {
+	if _, isName := codex.ClassOf(c.Class(), a.src); !isName && named && strings.EqualFold(name, token.TextClass) && !codex.ClassKeyword(c.Class(), a.src.Text) {
 		object := a.expr(c.Class(), s)
 		a.constantFetchedOn(name, object, c.Span())
 		return a.orMixed(a.classOfObject(object))
@@ -4195,14 +4215,7 @@ func (a *Analyzer) constFetch(c ast.ConstFetch, s *scope) types.Type {
 	if t, ok := codex.KeywordConstant(a.arena, text); ok {
 		return t
 	}
-	name := text
-	if r, ok := a.src.Names.Lookup(c.Name().ID()); ok {
-		name = r.Name
-		if _, found := a.cb.Constant(name); !found && r.Fallback {
-			name = r.Global()
-		}
-	}
-	k, found := a.cb.Constant(name)
+	k, name, found := a.constantNamed(c.Name())
 	if !found {
 		if !guarded(s, names.Constant, name) {
 			a.report(named(NonExistentConstant, c.Span(), name))
@@ -4210,7 +4223,24 @@ func (a *Analyzer) constFetch(c ast.ConstFetch, s *scope) types.Type {
 		return a.arena.Mixed(types.MixedAny)
 	}
 	a.used(usage{doc: k.Doc(), owner: k.Name(), what: subject{name: k.Name()}}, c.Span())
+	if held, ok := a.heldConstant(k.Name(), s); ok {
+		return held
+	}
 	return a.constantType(k)
+}
+
+func (a *Analyzer) constantNamed(n ast.Name) (codex.Constant, string, bool) {
+	name := n.Span().Text(a.src.Text)
+	r, resolved := a.src.Names.Lookup(n.ID())
+	if resolved {
+		name = r.Name
+	}
+	k, found := a.cb.Constant(name)
+	if !found && resolved && r.Fallback {
+		name = r.Global()
+		k, found = a.cb.Constant(name)
+	}
+	return k, name, found
 }
 
 func (a *Analyzer) globalConstant(name string) (types.Type, bool) {
@@ -4225,8 +4255,13 @@ func (a *Analyzer) constantType(k codex.Constant) types.Type {
 	if t, ok := codex.PredefinedConstant(a.arena, k.Name()); ok {
 		return t
 	}
-	return a.expand(k.Type())
+	if t := a.expand(k.Type()); !a.anyOf(t, unresolvedConstant) {
+		return t
+	}
+	return types.Type{}
 }
+
+func unresolvedConstant(t types.Type) bool { return t.Kind() == types.KindClassConst }
 
 func (a *Analyzer) unresolvedTemplates(c callee, returns types.Type, matched []pairing, binds []bound, at ast.Span) {
 	mark := len(a.typeBuf)

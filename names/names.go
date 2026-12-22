@@ -238,7 +238,7 @@ func (r *resolver) relocate(prev *Table, moved ast.Relocation) {
 
 func (r *resolver) claim(e ast.Expr, sym Symbol) {
 	fetch, ok := ast.As[ast.ConstFetch](e)
-	if !ok {
+	if !ok || sym == Class && e.Parenthesized() {
 		return
 	}
 	r.claimed[fetch.ID()/bitsPerWord] |= 1 << (fetch.ID() % bitsPerWord)

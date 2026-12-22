@@ -60,17 +60,19 @@ type dynamicUse struct {
 }
 
 type memberUses struct {
-	a          *Analyzer
-	class      codex.Class
-	properties []usedProperty
-	methods    []usedMember
-	constants  []usedMember
-	method     string
-	written    []ast.NodeID
-	offsets    []ast.NodeID
-	dynamic    []dynamicUse
-	hook       ownHook
-	untracked  bool
+	a           *Analyzer
+	class       codex.Class
+	constructor ast.Block
+	constructed bool
+	properties  []usedProperty
+	methods     []usedMember
+	constants   []usedMember
+	method      string
+	written     []ast.NodeID
+	offsets     []ast.NodeID
+	dynamic     []dynamicUse
+	hook        ownHook
+	untracked   bool
 }
 
 func (a *Analyzer) memberUses(k codex.Class, decl symbols.ClassDecl) memberUses {
@@ -79,6 +81,7 @@ func (a *Analyzer) memberUses(k codex.Class, decl symbols.ClassDecl) memberUses 
 		return uses
 	}
 	uses.untracked = false
+	uses.constructor, uses.constructed = a.ownConstructor(k, decl.Members)
 	shapes := propertyShapes(decl.Members, a.src.Text)
 	for m := range k.Decl().Members() {
 		if m.Origin() != codex.Declared {
@@ -163,9 +166,10 @@ func (u *memberUses) report() {
 			u.a.breach(UnusedClassConstant, m.at, msgUnusedConstant, u.class.Name(), m.name)
 		}
 	}
-	_, constructed := u.class.Method(token.TextConstructor)
+	u.promotedAssigned()
+	_, constructible := u.class.Method(token.TextConstructor)
 	for _, p := range u.properties {
-		if p.fixed && (!p.written || !constructed) {
+		if p.fixed && (u.unsetByConstructor(p) || !p.written || !constructible) {
 			u.a.breach(UninitializedReadonlyProperty, p.at, msgUninitializedReadonly, u.class.Name(), p.name)
 		}
 		if code, ok := p.unused(); ok {

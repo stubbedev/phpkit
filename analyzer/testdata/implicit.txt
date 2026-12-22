@@ -452,7 +452,7 @@ closurereturns.php:15:5 unread-variable variable $f is never read
 closurereturns.php:16:5 unread-variable variable $f is never read
 closurereturns.php:21:51 possibly-invalid-return-statement Closurereturns\U::m returns string|false, declared string
 closurereturns.php:28:25 void-return-value fn returns void, but its return type is void
-closurereturns.php:29:25 void-return-value fn returns int<0, max>, but its return type is void
+closurereturns.php:29:25 void-return-value fn returns 1, but its return type is void
 closurereturns.php:30:25 non-existent-property property Closurereturns\AF::$a does not exist
 closurereturns.php:30:25 void-return-value fn returns 1, but its return type is void
 closurereturns.php:33:26 never-return-statement fn should never return, but has a return statement
@@ -1608,9 +1608,12 @@ mixedkeys.php:24:19 possibly-invalid-array-offset array key $e might have the in
 mixedkeys.php:24:33 possibly-invalid-array-offset array key $e might have the invalid type mixed
 mixedkeys.php:24:30 mixed-conversion echo cannot convert mixed
 mixedkeys.php:24:57 possibly-invalid-array-offset array key $e might have the invalid type mixed
+mixedkeys.php:25:11 possibly-invalid-array-offset array key $e might have the invalid type mixed
+mixedkeys.php:25:27 possibly-invalid-array-offset array key $i might have the invalid type mixed
 mixedkeys.php:27:8 possibly-invalid-array-offset array key $e might have the invalid type mixed
 mixedkeys.php:27:5 invalid-step-operand ++ on mixed
 mixedkeys.php:27:18 possibly-invalid-array-offset array key $e might have the invalid type mixed
+mixedkeys.php:28:6 possibly-invalid-array-offset array key $e might have the invalid type mixed
 mixedkeys.php:29:35 possibly-invalid-array-offset array key $e might have the invalid type scalar
 mixedkeys.php:30:36 possibly-invalid-array-offset array key $e might have the invalid type mixed
 mixedkeys.php:31:32 possibly-invalid-array-offset array key $e might have the invalid type mixed

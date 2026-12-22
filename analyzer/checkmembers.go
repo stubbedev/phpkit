@@ -14,6 +14,8 @@ import (
 
 const (
 	conflictFinal         = "which is final"
+	conflictFinalGetHook  = "whose get hook is final"
+	conflictFinalSetHook  = "whose set hook is final"
 	conflictConcrete      = "whose get hook is not abstract"
 	conflictNotFinal      = "which is not final"
 	conflictStatic        = "which is static"
@@ -163,6 +165,7 @@ func implicitlyFinal(m codex.Member) bool {
 }
 
 func (a *Analyzer) resolvable(declared ast.Type, place string) {
+	a.parentType(declared)
 	if t := a.native(declared); !a.resolves(t) {
 		a.reportFormatted(UnresolvableNativeType, declared.Span(), []any{place, t.Describe()})
 	}
@@ -197,6 +200,13 @@ func (a *Analyzer) propertyOverrides(k codex.Class, m codex.Member) {
 			a.accessConflicts(o)
 		}
 		a.visibilityConflict(o)
+		inherited, own := parent.Member().Body(), m.Body()
+		if inherited&codex.FinalGetHook != 0 && own&codex.GetHook != 0 {
+			a.conflicts(o, conflictFinalGetHook)
+		}
+		if inherited&codex.FinalSetHook != 0 && own&codex.SetHook != 0 {
+			a.conflicts(o, conflictFinalSetHook)
+		}
 		if implicitlyFinal(parent.Member()) || parent.Member().Doc()&codex.Final != 0 {
 			a.conflicts(o, conflictFinal)
 		} else if m.Flags()&symbols.Abstract != 0 && !abstract(parent) && m.Body()&parent.Member().Body()&codex.GetHook != 0 {
@@ -319,17 +329,27 @@ func (a *Analyzer) classConstantValue(k codex.Class, m codex.Member) {
 	a.report(Issue{Code: InvalidConstantValue, Span: m.NameSpan(), name: memberSubject(k.Name(), m), types: [2]types.Type{declared, value}})
 }
 
-func (a *Analyzer) setHookParam(k codex.Class, m codex.Member) {
+func (a *Analyzer) setHookParam(k codex.Class, look codex.Lookup) {
+	m := look.Member()
 	if m.NumParams() == 0 || !a.enabled.has(InvalidSetHookParameter) {
 		return
 	}
 	p := m.Param(0)
 	accepted, declared := p.Native(), m.Native()
-	if accepted.IsNil() && declared.IsNil() {
+	switch {
+	case accepted.IsNil() && declared.IsNil():
 		return
-	}
-	if !accepted.IsNil() && !declared.IsNil() && (a.anyOf(accepted, a.unknownClass) || a.anyOf(declared, a.unknownClass) || a.widens(a.expand(a.arena.Import(declared)), a.expand(a.arena.Import(accepted)))) {
+	case accepted.IsNil() || declared.IsNil():
+	case a.anyOf(accepted, a.unknownClass) || a.anyOf(declared, a.unknownClass):
 		return
+	case a.widens(a.expand(a.arena.Import(declared)), a.expand(a.arena.Import(accepted))):
+		if p.DocType().IsNil() {
+			return
+		}
+		accepted, declared = look.ParamType(a.arena, 0), look.Type(a.arena)
+		if a.widens(a.expand(declared), a.expand(accepted)) || a.anyOf(accepted, a.unknownClass) || a.anyOf(declared, a.unknownClass) {
+			return
+		}
 	}
 	a.report(Issue{Code: InvalidSetHookParameter, Span: p.Span(), name: memberSubject(k.Name(), m), types: [2]types.Type{a.orMixed(accepted), a.orMixed(declared)}})
 }

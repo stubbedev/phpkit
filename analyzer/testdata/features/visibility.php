@@ -69,3 +69,36 @@ class FinalSet extends Asymmetric
 {
     public private(set) int $a = 1;
 }
+
+function modifies(Asymmetric $a): void
+{
+    $a->a++;
+    unset($a->a);
+    $held = &$a->a;
+    [$a->a] = [1];
+}
+
+final class PrivateList
+{
+    /** @var array<int, int> */
+    public private(set) array $list = [];
+
+    public function add(): void
+    {
+        $this->list[] = 1;
+        unset($this->list[0]);
+    }
+}
+
+function modifiesList(PrivateList $p): void
+{
+    $p->list[] = 1;
+    $p->list[0] = 1;
+    unset($p->list[0]);
+    sort($p->list);
+}
+
+function unsetsFinal(Asymmetric $a): void
+{
+    unset($a->a);
+}

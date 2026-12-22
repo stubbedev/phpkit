@@ -3,5 +3,10 @@
 22:7 [8.0, 8.1, 8.6] repeated-attribute #[Features\Attributes\Attr] is repeated but is not repeatable
 27:7 [8.0, 8.1, 8.6] not-an-attribute Features\Attributes\WrongTarget is used as an attribute but is not an attribute class
 40:14 [8.0, 8.1, 8.6] $x => string
-43:3 [8.6] invalid-attribute-target #[SensitiveParameter] cannot be used on a function
+43:3 [8.0, 8.1, 8.6] invalid-attribute-target #[SensitiveParameter] cannot be used on a function
 49:3 [8.0, 8.1, 8.6] invalid-attribute-target #[Features\Attributes\OnMethod] cannot be used on a class
+56:7 [8.0, 8.1, 8.6] invalid-attribute-target #[SensitiveParameter] cannot be used on a property
+57:7 [8.0, 8.1, 8.6] invalid-attribute-target #[NoDiscard] cannot be used on a property
+58:7 [8.0, 8.1, 8.6] invalid-attribute-target #[ReturnTypeWillChange] cannot be used on a property
+60:7 [8.0, 8.1, 8.6] invalid-attribute-target #[AllowDynamicProperties] cannot be used on a method
+61:46 [8.0, 8.1, 8.6] repeated-attribute #[SensitiveParameter] is repeated but is not repeatable

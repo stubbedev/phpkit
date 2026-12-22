@@ -30,8 +30,22 @@ func offsetFits(fits bool) offsetFit {
 	return offsetRejected
 }
 
+func (a *Analyzer) capturedByRef(e ast.Expr) bool {
+	v, ok := root(e)
+	if !ok {
+		return false
+	}
+	name := ast.VariableName(a.src.Text, v)
+	for _, use := range a.fn.head.uses.All() {
+		if use.ByRef() && ast.VariableName(a.src.Text, use.Var()) == name {
+			return true
+		}
+	}
+	return false
+}
+
 func (a *Analyzer) checkOffsetWrite(d ast.ArrayDimFetch, container, key, value types.Type, s *scope) {
-	if !d.Dim().IsNil() && !a.reportedWithin(d.Span(), arrayKeyCodes, d.Dim().Span()) {
+	if !d.Dim().IsNil() && (!isUnknown(key) || !a.capturedByRef(d.Expr())) && !a.reportedWithin(d.Span(), arrayKeyCodes, d.Dim().Span()) {
 		a.arrayKey(container, key, d.Dim())
 	}
 	if !a.reports(offsetWriteCodes) {

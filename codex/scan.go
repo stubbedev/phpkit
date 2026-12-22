@@ -576,7 +576,7 @@ func (s *scanner) parentCall(n ast.Node) (string, bool) {
 	if !ok || call.Class().Kind() != ast.KindConstFetch {
 		return token.TextNone, false
 	}
-	if _, self := SelfNamed(call.Class(), s.source()); self || !parentNamed(call.Class(), s.source()) {
+	if _, self := SelfNamed(call.Class(), s.source()); self || !ParentNamed(call.Class(), s.source()) {
 		return token.TextNone, false
 	}
 	if ClassKeyword(call.Class(), s.src) && !strings.EqualFold(call.Class().Span().Text(s.src), token.TextParent) {
@@ -634,7 +634,7 @@ func (s *scanner) ownStaticCall(call ast.StaticCall) (string, BodyFlags) {
 		return name.Span().Text(s.src), 0
 	case call.Class().Kind() != ast.KindConstFetch:
 		return token.TextNone, writesUnnamed
-	case parentNamed(call.Class(), s.source()):
+	case ParentNamed(call.Class(), s.source()):
 		return token.TextNone, RunsOutside | WritesUnnamed
 	}
 	return token.TextNone, RunsOutside | CallsNamedClass
@@ -953,9 +953,7 @@ func (s *scanner) hooks(hooks ast.Nodes[ast.PropertyHook]) BodyFlags {
 	}
 	for _, h := range hooks.All() {
 		get := IsHook(h, token.TextHookGet, s.src)
-		if get {
-			flags |= GetHook
-		}
+		flags |= s.hookFlags(h, get)
 		doc, ok := s.parse(&s.paramDoc, h.Doc())
 		if !ok {
 			continue
@@ -980,6 +978,20 @@ func (s *scanner) hooks(hooks ast.Nodes[ast.PropertyHook]) BodyFlags {
 				flags |= VoidThrowsSetHook
 			}
 		}
+	}
+	return flags
+}
+
+func (s *scanner) hookFlags(h ast.PropertyHook, get bool) BodyFlags {
+	flags, final := SetHook, FinalSetHook
+	if get {
+		flags, final = GetHook, FinalGetHook
+	}
+	if get && h.ByRef() {
+		flags |= RefGetHook
+	}
+	if _, _, modifiers := symbols.Modifiers(h.Modifiers()); modifiers&symbols.Final != 0 {
+		flags |= final
 	}
 	return flags
 }

@@ -1,0 +1,28 @@
+9:9 [7.4, 8.2, 8.6] invalid-variable-name $this cannot be the target of an assignment
+10:10 [7.4, 8.2, 8.6] invalid-variable-name $this cannot be the target of an assignment
+11:25 [7.4, 8.2, 8.6] invalid-variable-name $this cannot be the target of an assignment
+16:9 [7.4, 8.2, 8.6] invalid-variable-name $this cannot be a global statement
+17:9 [7.4, 8.2, 8.6] invalid-variable-name $this cannot be a static variable
+20:5 [7.4, 8.2, 8.6] missing-return-type Features\Misplaced\Alone::returned has no return type
+20:33 [7.4, 8.2, 8.6] outside-class-scope parent is used in Features\Misplaced\Alone, which does not extend a class
+22:16 [7.4, 8.2, 8.6] outside-class-scope parent is used in Features\Misplaced\Alone, which does not extend a class
+25:28 [7.4, 8.2, 8.6] outside-class-scope parent is used in Features\Misplaced\Alone, which does not extend a class
+27:14 [7.4, 8.2, 8.6] outside-class-scope parent is used in Features\Misplaced\Alone, which does not extend a class
+28:13 [7.4, 8.2, 8.6] outside-class-scope parent is used in Features\Misplaced\Alone, which does not extend a class
+31:5 [7.4, 8.2, 8.6] invalid-constructor-declaration constructor of Features\Misplaced\Alone declares a return type
+33:31 [7.4, 8.2, 8.6] invalid-variable-name $this cannot be a closure's use
+34:9 [7.4, 8.2, 8.6] unused-expression the result of this expression is not used
+55:1 [7.4, 8.2, 8.6] missing-parameter-type Features\Misplaced\named has parameter $_GET with no type
+55:1 [7.4, 8.2, 8.6] missing-parameter-type Features\Misplaced\named has parameter $a with no type
+55:1 [7.4, 8.2, 8.6] missing-parameter-type Features\Misplaced\named has parameter $this with no type
+55:16 [7.4, 8.2, 8.6] invalid-variable-name $this cannot be a parameter
+55:23 [7.4, 8.2, 8.6] invalid-variable-name $_GET cannot be a parameter
+55:34 [7.4, 8.2, 8.6] duplicate-declaration parameter $a is declared twice
+57:29 [7.4, 8.2, 8.6] duplicate-declaration $b is both a parameter and a use of the closure
+57:29 [7.4, 8.2, 8.6] undefined-variable variable $b is not defined
+57:33 [7.4, 8.2, 8.6] invalid-variable-name $_POST cannot be a closure's use
+58:5 [7.4, 8.2, 8.6] unused-expression the result of this expression is not used
+76:17 [7.4, 8.2, 8.6] invalid-jump continue is used outside of a loop or a switch
+80:9 [7.4, 8.2, 8.6] invalid-jump break is used outside of a loop or a switch
+82:5 [7.4, 8.2, 8.6] invalid-jump continue is used outside of a loop or a switch
+88:9 [7.4, 8.2, 8.6] invalid-jump label missing does not exist

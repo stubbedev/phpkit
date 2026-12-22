@@ -6,6 +6,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
@@ -52,6 +53,8 @@ const (
 	functionMin                 = "min"
 	functionMax                 = "max"
 	countNormal                 = 0
+	columnIndexArg              = 2
+	mappedItemsLimit            = 32
 )
 
 const (
@@ -244,6 +247,9 @@ func arrayMap(c Call) (types.Type, bool) {
 	if !ok {
 		return types.Type{}, false
 	}
+	if shape, ok := c.mappedShape(); ok {
+		return shape, true
+	}
 	mapped := c.Returns
 	if a.nonEmpty {
 		mapped = c.from.check.Intersect(c.Arena, mapped, c.Arena.MixedArray(types.NonEmptySize))
@@ -257,6 +263,32 @@ func arrayMap(c Call) (types.Type, bool) {
 		}
 		return c.Arena.BoundedList(a.listKey, atom.Value(), sizeOf(atom.NonEmpty())), true
 	}), true
+}
+
+func (c Call) mappedShape() (types.Type, bool) {
+	a, given, callback := c.from, c.Args[1], c.args[0].value
+	if given.Kind() != types.KindShape || given.Unsealed() || !closureLiteral(callback) {
+		return types.Type{}, false
+	}
+	outer := a.mapped
+	if a.mapped = max(outer, 1) * given.Len(); a.mapped > mappedItemsLimit {
+		a.mapped = outer
+		return types.Type{}, false
+	}
+	defer func() { a.mapped = outer }()
+	missed := false
+	shape, changed := a.withItems(given, func(item types.Type) types.Type {
+		closure := a.probeClosure(callback, []types.Type{item.Value()}, c.scope)
+		if closure.Kind() != types.KindCallable || !closure.HasSignature() {
+			missed = true
+			return item
+		}
+		return c.Arena.ShapeItem(item.Key(), closure.Return(), item.Optional())
+	})
+	if !changed {
+		return given, !missed
+	}
+	return shape, !missed
 }
 
 func arraySplice(c Call) (types.Type, bool) {
@@ -347,54 +379,132 @@ func arrayColumn(c Call) (types.Type, bool) {
 	if !ok || !okColumn || !c.from.allOf(rows, isArray) {
 		return types.Type{}, false
 	}
+	index := c.Arena.Null()
+	if len(c.Args) > columnIndexArg {
+		if index, ok = c.arg(columnIndexArg); !ok {
+			return types.Type{}, false
+		}
+	}
+	if shape, ok := c.shapeColumn(rows, column, index); ok {
+		return shape, true
+	}
 	_, row := c.from.keyValue(rows)
-	values, ok := c.columnOf(row, column)
+	values, certain, ok := c.columnOf(row, column)
 	if !ok {
 		return types.Type{}, false
 	}
-	if len(c.Args) < 3 || c.Args[2].Kind() == types.KindNull {
-		return c.Arena.List(values, types.MaybeEmpty), true
+	if values.Kind() == types.KindNever {
+		return c.Arena.Shape(types.ShapeSpec{}), true
 	}
-	index, okIndex := c.arg(2)
-	if !okIndex {
-		return types.Type{}, false
+	size := sizeOf(certain && c.from.allOf(rows, types.Type.NonEmpty))
+	if index.Kind() == types.KindNull {
+		return c.Arena.List(values, size), true
 	}
-	keys, ok := c.columnOf(row, index)
+	keys, certain, ok := c.columnOf(row, index)
 	if !ok {
 		return types.Type{}, false
 	}
-	return c.Arena.Array(c.keyOf(keys), values, types.MaybeEmpty), true
+	if !certain || keys.Kind() == types.KindNever {
+		keys = c.Arena.Union(keys, c.Arena.Int())
+	}
+	return c.Arena.Array(c.keyOf(keys), values, size), true
 }
 
-func (c Call) columnOf(row, column types.Type) (types.Type, bool) {
+func (c Call) shapeColumn(rows, column, index types.Type) (types.Type, bool) {
+	if rows.Kind() != types.KindShape || rows.Unsealed() || !rows.KeyOrderKnown() || rows.Len() > arrayCountLimit {
+		return types.Type{}, false
+	}
+	a := c.from
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	keys := autoKeys{resumes: a.cb.Version() >= token.PHP83}
+	for row := range rows.Elems() {
+		value, certain, ok := c.columnOf(row.Value(), column)
+		if !ok || !certain {
+			return types.Type{}, false
+		}
+		if value.Kind() == types.KindNever {
+			continue
+		}
+		var key types.Type
+		if index.Kind() != types.KindNull {
+			if key, certain, ok = c.columnOf(row.Value(), index); !ok || !certain {
+				return types.Type{}, false
+			}
+			if key.Kind() != types.KindNever {
+				key = c.keyOf(key)
+			}
+		}
+		switch {
+		case key.IsNil(), key.Kind() == types.KindNever:
+			a.appendItem(value, row.Optional(), mark, &keys)
+			continue
+		case !literalKey(key), key.Kind() == types.KindIntLit && row.Optional():
+			return types.Type{}, false
+		case key.Kind() == types.KindIntLit:
+			keys.taken(key.IntValue())
+		}
+		a.typeBuf = append(a.typeBuf, c.Arena.ShapeItem(key, value, row.Optional()), key, value)
+	}
+	return a.entriesShape(mark), true
+}
+
+func (c Call) columnOf(row, column types.Type) (value types.Type, certain, ok bool) {
 	if column.Kind() == types.KindNull {
-		return row, true
+		return row, true, true
 	}
 	key := c.keyOf(column)
+	certain = true
 	var buf [4]types.Type
 	parts := buf[:0]
 	for atom := range row.Atoms() {
 		switch atom.Kind() {
 		case types.KindShape:
-			if found, ok := shapeItem(atom, key); ok {
-				parts = append(parts, found)
-				continue
+			item, found := itemAt(atom, key)
+			switch {
+			case found:
+				parts, certain = append(parts, item.Value()), certain && !item.Optional()
+			case !literalKey(key) || atom.Unsealed():
+				_, v := c.from.keyValue(atom)
+				parts, certain = append(parts, v), false
 			}
-			if literalKey(key) && !atom.Unsealed() {
-				continue
-			}
-			_, v := c.from.keyValue(atom)
-			parts = append(parts, v)
 		case types.KindArray, types.KindList:
-			parts = append(parts, atom.Value())
+			parts, certain = append(parts, atom.Value()), false
+		case types.KindNamed, types.KindEnumCase:
+			found, known := c.propertyColumn(atom, column)
+			if !found.IsNil() {
+				parts = append(parts, found)
+			}
+			certain = certain && known
 		default:
-			return types.Type{}, false
+			return types.Type{}, false, false
 		}
 		if len(parts) == len(buf) {
-			return types.Type{}, false
+			return types.Type{}, false, false
 		}
 	}
-	return c.Arena.Union(parts...), true
+	if len(parts) == 0 {
+		return c.Arena.Never(), certain, true
+	}
+	return c.Arena.Union(parts...), certain, true
+}
+
+func (c Call) propertyColumn(object, column types.Type) (t types.Type, known bool) {
+	k, ok := c.from.classNamed(object.Class())
+	if !ok || column.Kind() != types.KindStringLit {
+		return c.Arena.Mixed(types.MixedAny), false
+	}
+	if t, ok = c.from.enumProperty(k, object, column.Literal()); ok {
+		return t, true
+	}
+	if k.Decl().Kind() == symbols.Enum {
+		return types.Type{}, true
+	}
+	look, ok := k.Property(column.Literal())
+	if !ok || look.Member().Visibility() != symbols.Public || look.Member().Flags()&symbols.Static != 0 {
+		return c.Arena.Mixed(types.MixedAny), false
+	}
+	return c.from.orMixed(c.from.unwrapped(c.from.propertyType(k, look, object))), true
 }
 
 func arrayReplace(c Call) (types.Type, bool) {

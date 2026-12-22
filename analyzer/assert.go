@@ -234,7 +234,11 @@ func (a *Analyzer) withCallTypes(e ast.Expr, s *scope, apply func(call asserting
 func (a *Analyzer) assertions(call asserting, site callSite, argTypes []types.Type, s *scope, want codex.AssertKind) {
 	mark := len(a.flow.asserted)
 	for _, target := range a.asserted(call, site, argTypes, want) {
-		a.refine(target.arg, s, assertedRefinement(target.typ, target.negated))
+		r := assertedRefinement(target.typ, target.negated)
+		if a.excludesNull(r) {
+			a.nullsafeReached(target.arg, s, r)
+		}
+		a.refine(target.arg, s, r)
 	}
 	a.flow.asserted = a.flow.asserted[:mark]
 	a.memberAssertions(call, site, argTypes, s, want)
@@ -245,6 +249,14 @@ func assertedRefinement(t types.Type, negated bool) refinement {
 		return refinement{removed: t}
 	}
 	return refinement{to: t}
+}
+
+func (a *Analyzer) excludesNull(r refinement) bool {
+	null := a.arena.Null()
+	if !r.removed.IsNil() {
+		return a.check.Contains(r.removed, null)
+	}
+	return a.check.Intersect(a.arena, r.to, null).Kind() == types.KindNever
 }
 
 func memberTarget(assertion codex.Assertion) bool {

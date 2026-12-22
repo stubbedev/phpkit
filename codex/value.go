@@ -85,13 +85,15 @@ func (s *scanner) ternary(t ast.Ternary) types.Type {
 func MagicConstType(a *types.Arena, c ast.MagicConst, src Source) types.Type {
 	switch c.Token() {
 	case token.LineConst:
-		return a.IntRange(types.Range{Min: 1, HasMin: true})
+		return a.IntLit(int64(token.NumLines(src.Text[:c.Span().Start])))
 	case token.NamespaceConst:
 		namespace := src.Names.Namespace(c.Span().Start)
 		if src.In.Kind == symbols.Trait {
 			return a.Prefixed(a.String(types.Literal), namespace)
 		}
 		return a.StringLit(namespace)
+	case token.DirConst, token.FileConst:
+		return a.String(types.Literal | types.NonFalsy)
 	case token.ClassConst:
 		switch {
 		case src.In.Kind == symbols.Trait:
@@ -175,7 +177,7 @@ type ClassRef struct {
 }
 
 func ClassOf(e ast.Expr, src Source) (ClassRef, bool) {
-	if fetch, ok := ast.As[ast.ConstFetch](e); ok {
+	if fetch, ok := ast.As[ast.ConstFetch](e); ok && !e.Parenthesized() {
 		return ClassNamed(fetch.Name(), src)
 	}
 	if name, ok := ast.As[ast.Name](e); ok {
@@ -189,7 +191,7 @@ func SelfNamed(e ast.Expr, src Source) (types.Late, bool) {
 	return r.Late, ok && src.In.Self != token.TextNone && strings.EqualFold(r.Name, src.In.Self) && (src.In.Kind != symbols.Trait || ClassKeyword(e, src.Text))
 }
 
-func parentNamed(e ast.Expr, src Source) bool {
+func ParentNamed(e ast.Expr, src Source) bool {
 	if r, ok := ClassOf(e, src); ok {
 		return src.In.Parent != token.TextNone && strings.EqualFold(r.Name, src.In.Parent)
 	}

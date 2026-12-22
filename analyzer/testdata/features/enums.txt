@@ -53,3 +53,7 @@
 96:35 [8.1, 8.3, 8.6] redundant-condition $suit === Suit::Spades is always true
 99:5 [8.1, 8.3, 8.6] unreachable-code code after if is unreachable
 104:1 [8.1, 8.3, 8.6] unimplemented-abstract-method class Features\Enums\Unimplemented does not implement method label()
+111:14 [8.1, 8.3, 8.6] array_column(Suit::cases(), 'value', 'name') => array{Hearts: 'H', Spades: 'S'}
+112:14 [8.1, 8.3, 8.6] array_column(Suit::cases(), 'name') => array{'Hearts', 'Spades'}
+113:14 [8.1, 8.3, 8.6] array_map(fn (Suit $s): string => $s->value, Suit::cases()) => array{'H', 'S'}
+116:1 [8.1, 8.3, 8.6] duplicate-enum-value case Features\Enums\Lines::B repeats the value 118

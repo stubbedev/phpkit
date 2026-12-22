@@ -5,13 +5,20 @@ import (
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/names"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
 
 func (a *Analyzer) stmt(st ast.Stmt, s *scope) {
-	if st.IsNil() || a.declaration(st.Node()) {
+	if st.IsNil() {
+		return
+	}
+	constants := a.inheritConstants(s)
+	declares := a.declaration(st.Node())
+	a.constants = a.constants[:constants]
+	if declares {
 		return
 	}
 	a.noteSkipped(st, s.exited)
@@ -346,6 +353,7 @@ func (a *Analyzer) dispatch(st ast.Stmt, s *scope) {
 		outer, explicit := a.impurity, a.explicitThrows
 		a.impurity = effectless
 		t := a.expr(e, s)
+		a.unusedReference(e, t)
 		if a.impurity != effectful && a.explicitThrows == explicit {
 			a.unusedExpression(e)
 		}
@@ -402,7 +410,7 @@ func (a *Analyzer) dispatch(st ast.Stmt, s *scope) {
 		}
 	case ast.KindConst:
 		for _, item := range ast.Narrow[ast.Const](st).Items().All() {
-			a.expr(item.Value(), s)
+			a.constantDefined(names.NameOf(a.src.Names, item.Name(), a.src.Text), a.expr(item.Value(), s), s)
 		}
 	case ast.KindStatic:
 		for _, v := range ast.Narrow[ast.Static](st).Vars().All() {

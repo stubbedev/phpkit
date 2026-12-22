@@ -11,6 +11,7 @@ access.php:83:10 inaccessible-class-constant constant Checks\Access\Vault::SEALE
 access.php:85:5 inaccessible-property property Checks\Access\Vault::$count is not visible here
 access.php:86:5 inaccessible-property property Checks\Access\Vault::$owner is not visible here
 access.php:87:5 static-call-to-instance-method method Checks\Access\Vault::open() is not static
+access.php:90:5 unused-pure-result calling $vault->open(...) on its own has no effect: it is pure and its result is not used
 access.php:91:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
 access.php:92:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
 access.php:92:12 invalid-named-argument strlen has no parameter $text
@@ -613,6 +614,7 @@ regexpatterns.php:32:5 invalid-regex regex /(/ cannot be compiled: the pattern i
 regexpatterns.php:34:5 invalid-regex regex /(?<!(a{1,2}).{256})/ cannot be compiled: the pattern is not valid
 regexpatterns.php:36:5 invalid-regex regex /(?<=a|bc)d\1/ cannot be compiled: the pattern is not valid
 regexpatterns.php:39:5 unused-pure-result calling preg_quote on its own has no effect: it is pure and its result is not used
+regexpatterns.php:40:5 unused-pure-result calling preg_match(...) on its own has no effect: it is pure and its result is not used
 returnlines.php:11:8 non-existent-class class Checks\ReturnLines\MissingRow does not exist
 returnlines.php:18:8 non-existent-class class Checks\ReturnLines\MissingDoc does not exist
 returnlines.php:23:5 non-existent-class class Checks\ReturnLines\MissingUntyped does not exist
@@ -987,7 +989,7 @@ vartagnativevalues.php:90:1 missing-iterable-value-type VarTagNativeValues\g has
 vartagnativevalues.php:94:44 mismatching-docblock-var-type @var of $a is VarTagNativeValues\P|null, which the assigned VarTagNativeValues\P does not allow
 vartagnativevalues.php:96:19 mismatching-docblock-var-type @var of $a is VarTagNativeValues\I, which the assigned Countable&VarTagNativeValues\I does not allow
 vartagnativevalues.php:97:28 mismatching-docblock-var-type @var of $a is Countable, which the assigned Countable&VarTagNativeValues\I does not allow
-vartagnativevalues.php:99:24 mismatching-docblock-var-type @var of $a is string, which the assigned int<1, max> does not allow
+vartagnativevalues.php:99:24 mismatching-docblock-var-type @var of $a is string, which the assigned 99 does not allow
 vartagnativevalues.php:101:21 mismatching-docblock-var-type @var of $a is int, which the assigned int<-1, 1> does not allow
 vartagnativevalues.php:102:24 mismatching-docblock-var-type @var of $a is string, which the assigned 2147483647|9223372036854775807 does not allow
 vartagnativevalues.php:104:26 undefined-variable variable $undefined is not defined

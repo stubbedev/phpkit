@@ -206,6 +206,21 @@ func (a *Analyzer) classScope(ref ast.Expr) {
 	a.breach(OutsideClassScope, ref.Span(), msgOutsideClass, strings.ToLower(text))
 }
 
+func (a *Analyzer) parentType(t ast.Type) {
+	switch t.Kind() {
+	case ast.KindNullableType:
+		a.parentType(ast.Narrow[ast.NullableType](t).Inner())
+	case ast.KindUnionType:
+		for _, member := range ast.Narrow[ast.UnionType](t).Types().All() {
+			a.parentType(member)
+		}
+	case ast.KindNamedType:
+		if a.src.In.Self != token.TextNone && a.src.In.Parent == token.TextNone && a.src.In.Kind != symbols.Trait && strings.EqualFold(t.Span().Text(a.src.Text), token.TextParent) {
+			a.breach(OutsideClassScope, t.Span(), msgWithoutParent, a.src.In.Self)
+		}
+	}
+}
+
 func (a *Analyzer) strictTypesDeclaration(d ast.Declare) {
 	for _, directive := range d.Directives().All() {
 		if directive.Name().Span().Text(a.src.Text) != directiveStrictTypes {
@@ -252,7 +267,7 @@ func (a *Analyzer) unsetProperty(e ast.Expr, s *scope) {
 		a.breach(InvalidUnset, p.Span(), msgUnsetReadonly, owner.Name(), look.Name())
 	case m.Body()&codex.HookedProperty != 0:
 		a.breach(InvalidUnset, p.Span(), msgUnsetHooked, owner.Name(), look.Name())
-	case a.cb.Version() >= token.PHP84 && look.Visibility() != symbols.Private && (m.Flags()|owner.Flags())&symbols.Final == 0:
+	case a.cb.Version() >= token.PHP84 && look.Visibility() != symbols.Private && !implicitlyFinal(m) && owner.Flags()&symbols.Final == 0:
 		a.breach(InvalidUnset, p.Span(), msgUnsetMayHook, owner.Name(), look.Name())
 	}
 }
@@ -370,12 +385,4 @@ func (a *Analyzer) instantiatedFrom(source types.Type, at ast.Span) {
 
 func namesOrHoldsClass(atom types.Type) bool {
 	return stringLike(atom) || isObject(atom) || isUnknown(atom) || isTemplate(atom) || atom.Kind() == types.KindIntersection || atom.Kind() == types.KindConditional
-}
-
-func (a *Analyzer) readonlyReference(e ast.Expr, s *scope) {
-	p, ok := a.fetchedInstanceProperty(e, s)
-	if !ok || !readonlyMember(p.look) {
-		return
-	}
-	a.report(member(readonlyCode(p.look), e.Span(), p.look.Declaring().Name(), p.look.Name()))
 }

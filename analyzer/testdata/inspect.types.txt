@@ -2021,51 +2021,51 @@ builtins.php:444:5 unread-variable variable $withNan is never read
 24:9 $this->route($f) => void
 24:9 enforced $this->route($f)
 24:9 scope $this: $this(Origins\Router), $f: Closure(mixed $value): int
-25:17 self::make(...) => Closure(string $path): Origins\Router
+25:17 self::make(...) => static-Closure(string $path): Origins\Router
 25:17 origin self::make(...) => Origins\Router::make
-25:9 $made = self::make(...) => Closure(string $path): Origins\Router
+25:9 $made = self::make(...) => static-Closure(string $path): Origins\Router
 25:9 origin $made = self::make(...) => Origins\Router::make
 25:9 scope $this: $this(Origins\Router), $f: Closure(mixed $value): int
-26:19 strlen(...) => Closure(string $string): int<0, max>
+26:19 strlen(...) => pure-Closure(string $string): int<0, max>
 26:19 origin strlen(...) => strlen
-26:9 $length = strlen(...) => Closure(string $string): int<0, max>
+26:9 $length = strlen(...) => pure-Closure(string $string): int<0, max>
 26:9 origin $length = strlen(...) => strlen
-26:9 scope $this: $this(Origins\Router), $f: Closure(mixed $value): int, $made: Closure(string $path): Origins\Router
+26:9 scope $this: $this(Origins\Router), $f: Closure(mixed $value): int, $made: static-Closure(string $path): Origins\Router
 27:18 $f => Closure(mixed $value): int
 27:18 origin $f => Origins\Router::handle
 27:18 $f(...) => Closure(mixed $value): int
 27:18 origin $f(...) => Origins\Router::handle
 27:9 $again = $f(...) => Closure(mixed $value): int
 27:9 origin $again = $f(...) => Origins\Router::handle
-27:9 scope $this: $this(Origins\Router), $f: Closure(mixed $value): int, $made: Closure(string $path): Origins\Router, $length: Closure(string $string): int<0, max>
+27:9 scope $this: $this(Origins\Router), $f: Closure(mixed $value): int, $made: static-Closure(string $path): Origins\Router, $length: pure-Closure(string $string): int<0, max>
 28:19 $f => Closure(mixed $value): int
 28:19 origin $f => Origins\Router::handle
 28:9 $either = $f => Closure(mixed $value): int
 28:9 origin $either = $f => Origins\Router::handle
-28:9 scope $this: $this(Origins\Router), $f: Closure(mixed $value): int, $made: Closure(string $path): Origins\Router, $length: Closure(string $string): int<0, max>, $again: Closure(mixed $value): int
+28:9 scope $this: $this(Origins\Router), $f: Closure(mixed $value): int, $made: static-Closure(string $path): Origins\Router, $length: pure-Closure(string $string): int<0, max>, $again: Closure(mixed $value): int
 29:18 0 => 0
 29:21 1 => 1
 29:13 rand(0, 1) => int
 29:13 enforced rand(0, 1)
 29:28 1 => 1
 29:13 rand(0, 1) === 1 => bool
-30:23 $length => Closure(string $string): int<0, max>
+30:23 $length => pure-Closure(string $string): int<0, max>
 30:23 origin $length => strlen
-30:13 $either = $length => Closure(string $string): int<0, max>
+30:13 $either = $length => pure-Closure(string $string): int<0, max>
 30:13 origin $either = $length => strlen
-30:13 scope $this: $this(Origins\Router), $f: Closure(mixed $value): int, $made: Closure(string $path): Origins\Router, $length: Closure(string $string): int<0, max>, $again: Closure(mixed $value): int, $either: Closure(mixed $value): int
-29:31 scope $this: $this(Origins\Router), $f: Closure(mixed $value): int, $made: Closure(string $path): Origins\Router, $length: Closure(string $string): int<0, max>, $again: Closure(mixed $value): int, $either: Closure(mixed $value): int
-29:9 scope $this: $this(Origins\Router), $f: Closure(mixed $value): int, $made: Closure(string $path): Origins\Router, $length: Closure(string $string): int<0, max>, $again: Closure(mixed $value): int, $either: Closure(mixed $value): int
+30:13 scope $this: $this(Origins\Router), $f: Closure(mixed $value): int, $made: static-Closure(string $path): Origins\Router, $length: pure-Closure(string $string): int<0, max>, $again: Closure(mixed $value): int, $either: Closure(mixed $value): int
+29:31 scope $this: $this(Origins\Router), $f: Closure(mixed $value): int, $made: static-Closure(string $path): Origins\Router, $length: pure-Closure(string $string): int<0, max>, $again: Closure(mixed $value): int, $either: Closure(mixed $value): int
+29:9 scope $this: $this(Origins\Router), $f: Closure(mixed $value): int, $made: static-Closure(string $path): Origins\Router, $length: pure-Closure(string $string): int<0, max>, $again: Closure(mixed $value): int, $either: Closure(mixed $value): int
 32:9 $this => $this(Origins\Router)
-32:22 $either => (Closure(mixed $value): int)|(Closure(string $string): int<0, max>)
+32:22 $either => (Closure(mixed $value): int)|(pure-Closure(string $string): int<0, max>)
 32:9 $this->route($either) => void
 32:9 enforced $this->route($either)
-32:9 scope $this: $this(Origins\Router), $f: Closure(mixed $value): int, $made: Closure(string $path): Origins\Router, $length: Closure(string $string): int<0, max>, $again: Closure(mixed $value): int, $either: (Closure(mixed $value): int)|(Closure(string $string): int<0, max>)
+32:9 scope $this: $this(Origins\Router), $f: Closure(mixed $value): int, $made: static-Closure(string $path): Origins\Router, $length: pure-Closure(string $string): int<0, max>, $again: Closure(mixed $value): int, $either: (Closure(mixed $value): int)|(pure-Closure(string $string): int<0, max>)
 33:22 enforced int $x
 33:38 $x => int
 33:18 fn (int $x): int => $x => pure-Closure(int $x): int
 33:9 $plain = fn (int $x): int => $x => pure-Closure(int $x): int
-33:9 scope $this: $this(Origins\Router), $f: Closure(mixed $value): int, $made: Closure(string $path): Origins\Router, $length: Closure(string $string): int<0, max>, $again: Closure(mixed $value): int, $either: (Closure(mixed $value): int)|(Closure(string $string): int<0, max>)
+33:9 scope $this: $this(Origins\Router), $f: Closure(mixed $value): int, $made: static-Closure(string $path): Origins\Router, $length: pure-Closure(string $string): int<0, max>, $again: Closure(mixed $value): int, $either: (Closure(mixed $value): int)|(pure-Closure(string $string): int<0, max>)
 34:43 $this => $this(Origins\Router)
 34:50 'handle' => 'handle'
 34:42 [$this, 'handle'] => array{$this(Origins\Router), 'handle'}
@@ -2073,26 +2073,26 @@ builtins.php:444:5 unread-variable variable $withNan is never read
 34:19 origin \Closure::fromCallable([$this, 'handle']) => Origins\Router::handle
 34:9 $method = \Closure::fromCallable([$this, 'handle']) => Closure(mixed $value): int
 34:9 origin $method = \Closure::fromCallable([$this, 'handle']) => Origins\Router::handle
-34:9 scope $this: $this(Origins\Router), $f: Closure(mixed $value): int, $made: Closure(string $path): Origins\Router, $length: Closure(string $string): int<0, max>, $again: Closure(mixed $value): int, $either: (Closure(mixed $value): int)|(Closure(string $string): int<0, max>), $plain: pure-Closure(int $x): int
+34:9 scope $this: $this(Origins\Router), $f: Closure(mixed $value): int, $made: static-Closure(string $path): Origins\Router, $length: pure-Closure(string $string): int<0, max>, $again: Closure(mixed $value): int, $either: (Closure(mixed $value): int)|(pure-Closure(string $string): int<0, max>), $plain: pure-Closure(int $x): int
 35:44 'strlen' => 'strlen'
 35:21 \Closure::fromCallable('strlen') => Closure(string $string): int<0, max>
 35:21 origin \Closure::fromCallable('strlen') => strlen
 35:9 $function = \Closure::fromCallable('strlen') => Closure(string $string): int<0, max>
 35:9 origin $function = \Closure::fromCallable('strlen') => strlen
-35:9 scope $this: $this(Origins\Router), $f: Closure(mixed $value): int, $made: Closure(string $path): Origins\Router, $length: Closure(string $string): int<0, max>, $again: Closure(mixed $value): int, $either: (Closure(mixed $value): int)|(Closure(string $string): int<0, max>), $plain: pure-Closure(int $x): int, $method: Closure(mixed $value): int
+35:9 scope $this: $this(Origins\Router), $f: Closure(mixed $value): int, $made: static-Closure(string $path): Origins\Router, $length: pure-Closure(string $string): int<0, max>, $again: Closure(mixed $value): int, $either: (Closure(mixed $value): int)|(pure-Closure(string $string): int<0, max>), $plain: pure-Closure(int $x): int, $method: Closure(mixed $value): int
 36:42 'Origins\Router::make' => 'Origins\\Router::make'
 36:19 \Closure::fromCallable('Origins\Router::make') => Closure(string $path): Origins\Router
 36:19 origin \Closure::fromCallable('Origins\Router::make') => Origins\Router::make
 36:9 $static = \Closure::fromCallable('Origins\Router::make') => Closure(string $path): Origins\Router
 36:9 origin $static = \Closure::fromCallable('Origins\Router::make') => Origins\Router::make
-36:9 scope $this: $this(Origins\Router), $f: Closure(mixed $value): int, $made: Closure(string $path): Origins\Router, $length: Closure(string $string): int<0, max>, $again: Closure(mixed $value): int, $either: (Closure(mixed $value): int)|(Closure(string $string): int<0, max>), $plain: pure-Closure(int $x): int, $method: Closure(mixed $value): int, $function: Closure(string $string): int<0, max>
+36:9 scope $this: $this(Origins\Router), $f: Closure(mixed $value): int, $made: static-Closure(string $path): Origins\Router, $length: pure-Closure(string $string): int<0, max>, $again: Closure(mixed $value): int, $either: (Closure(mixed $value): int)|(pure-Closure(string $string): int<0, max>), $plain: pure-Closure(int $x): int, $method: Closure(mixed $value): int, $function: Closure(string $string): int<0, max>
 37:43 $f => Closure(mixed $value): int
 37:43 origin $f => Origins\Router::handle
 37:20 \Closure::fromCallable($f) => Closure(mixed $value): int
 37:20 origin \Closure::fromCallable($f) => Origins\Router::handle
 37:9 $wrapped = \Closure::fromCallable($f) => Closure(mixed $value): int
 37:9 origin $wrapped = \Closure::fromCallable($f) => Origins\Router::handle
-37:9 scope $this: $this(Origins\Router), $f: Closure(mixed $value): int, $made: Closure(string $path): Origins\Router, $length: Closure(string $string): int<0, max>, $again: Closure(mixed $value): int, $either: (Closure(mixed $value): int)|(Closure(string $string): int<0, max>), $plain: pure-Closure(int $x): int, $method: Closure(mixed $value): int, $function: Closure(string $string): int<0, max>, $static: Closure(string $path): Origins\Router
+37:9 scope $this: $this(Origins\Router), $f: Closure(mixed $value): int, $made: static-Closure(string $path): Origins\Router, $length: pure-Closure(string $string): int<0, max>, $again: Closure(mixed $value): int, $either: (Closure(mixed $value): int)|(pure-Closure(string $string): int<0, max>), $plain: pure-Closure(int $x): int, $method: Closure(mixed $value): int, $function: Closure(string $string): int<0, max>, $static: Closure(string $path): Origins\Router
 38:47 0 => 0
 38:50 1 => 1
 38:42 rand(0, 1) => int
@@ -2106,7 +2106,7 @@ builtins.php:444:5 unread-variable variable $withNan is never read
 38:42 rand(0, 1) === 1 ? 'strlen' : [self::class, 'make'] => 'strlen'|array{Origins\Router::class, 'make'}
 38:19 \Closure::fromCallable(rand(0, 1) === 1 ? 'strlen' : [self::class, 'make']) => (Closure(string $path): Origins\Router)|(Closure(string $string): int<0, max>)
 38:9 $choice = \Closure::fromCallable(rand(0, 1) === 1 ? 'strlen' : [self::class, 'make']) => (Closure(string $path): Origins\Router)|(Closure(string $string): int<0, max>)
-38:9 scope $this: $this(Origins\Router), $f: Closure(mixed $value): int, $made: Closure(string $path): Origins\Router, $length: Closure(string $string): int<0, max>, $again: Closure(mixed $value): int, $either: (Closure(mixed $value): int)|(Closure(string $string): int<0, max>), $plain: pure-Closure(int $x): int, $method: Closure(mixed $value): int, $function: Closure(string $string): int<0, max>, $static: Closure(string $path): Origins\Router, $wrapped: Closure(mixed $value): int
+38:9 scope $this: $this(Origins\Router), $f: Closure(mixed $value): int, $made: static-Closure(string $path): Origins\Router, $length: pure-Closure(string $string): int<0, max>, $again: Closure(mixed $value): int, $either: (Closure(mixed $value): int)|(pure-Closure(string $string): int<0, max>), $plain: pure-Closure(int $x): int, $method: Closure(mixed $value): int, $function: Closure(string $string): int<0, max>, $static: Closure(string $path): Origins\Router, $wrapped: Closure(mixed $value): int
 39:26 0 => 0
 39:29 1 => 1
 39:21 rand(0, 1) => int
@@ -2123,7 +2123,7 @@ builtins.php:444:5 unread-variable variable $withNan is never read
 39:65 fn (int $x): int => $x + 1 => pure-Closure(int $x): int
 39:21 rand(0, 1) === 1 ? fn (int $x): int => $x : fn (int $x): int => $x + 1 => pure-Closure(int $x): int
 39:9 $literals = rand(0, 1) === 1 ? fn (int $x): int => $x : fn (int $x): int => $x + 1 => pure-Closure(int $x): int
-39:9 scope $this: $this(Origins\Router), $f: Closure(mixed $value): int, $made: Closure(string $path): Origins\Router, $length: Closure(string $string): int<0, max>, $again: Closure(mixed $value): int, $either: (Closure(mixed $value): int)|(Closure(string $string): int<0, max>), $plain: pure-Closure(int $x): int, $method: Closure(mixed $value): int, $function: Closure(string $string): int<0, max>, $static: Closure(string $path): Origins\Router, $wrapped: Closure(mixed $value): int, $choice: (Closure(string $path): Origins\Router)|(Closure(string $string): int<0, max>)
+39:9 scope $this: $this(Origins\Router), $f: Closure(mixed $value): int, $made: static-Closure(string $path): Origins\Router, $length: pure-Closure(string $string): int<0, max>, $again: Closure(mixed $value): int, $either: (Closure(mixed $value): int)|(pure-Closure(string $string): int<0, max>), $plain: pure-Closure(int $x): int, $method: Closure(mixed $value): int, $function: Closure(string $string): int<0, max>, $static: Closure(string $path): Origins\Router, $wrapped: Closure(mixed $value): int, $choice: (Closure(string $path): Origins\Router)|(Closure(string $string): int<0, max>)
 callableorigins.php:25:9 unread-variable variable $made is never read
 callableorigins.php:27:9 unread-variable variable $again is never read
 callableorigins.php:33:9 unread-variable variable $plain is never read
@@ -3498,7 +3498,7 @@ closuresends.php:65:9 invalid-property-assignment-value property $shared of Clos
 191:25 $r(1) => void
 191:15 fn($r) => $r(1) => Closure(Closure(mixed $x): void $r): void
 191:32 $rs => array{Closure(mixed $x): void}
-191:5 array_map(fn($r) => $r(1), $rs) => non-empty-list<void>
+191:5 array_map(fn($r) => $r(1), $rs) => array{void}
 191:5 scope $f: Closure(int $x): void, $fs: array{a: Closure(int $x): void}, $gs: array{a: Closure(int $x): void}, $hs: array{a: Closure(int $x): void}, $h: Closure(int $x): void, $is: array{Closure(1 $x): void}, $i: Closure(1 $x): void, $js: array{Closure(1 $x): void}, $j: Closure(1 $x): void, $ks: array{a: Closure(1 $x): void}, $l: Closure(1 $x): void, $ms: array{Closure(1 $x): void}, $m: Closure(1 $x): void, $ns: array{array{Closure(1 $x): void}}, $os: array{array{Closure(1 $x): void}}, $o: array{Closure(1 $x): void}, $p: Closure(1 $x): void, $rs: array{Closure(mixed $x): void}
 191:5 paths $ks['a']: Closure(1 $x): void
 193:14 $x => mixed
@@ -5365,13 +5365,13 @@ extremes.php:17:5 unread-variable variable $kept is never read
 43:15 fn ($inferred) => $inferred => pure-Closure(1 $inferred): 1
 43:45 1 => 1
 43:44 [1] => array{1}
-43:5 array_map(fn ($inferred) => $inferred, [1]) => non-empty-list<1>
+43:5 array_map(fn ($inferred) => $inferred, [1]) => array{1}
 43:5 scope 
 44:34 $typed => 1
 44:15 fn (int $typed) => $typed => pure-Closure(int $typed): 1
 44:43 1 => 1
 44:42 [1] => array{1}
-44:5 array_map(fn (int $typed) => $typed, [1]) => non-empty-list<1>
+44:5 array_map(fn (int $typed) => $typed, [1]) => array{1}
 44:5 scope 
 facts.php:18:5 missing-parameter-type Inspect\Facts\Box::params has parameter $untyped with no type
 facts.php:30:5 unused-expression the result of this expression is not used
@@ -7092,9 +7092,9 @@ keysort.php:20:5 unread-variable variable $d is never read
 26:15 Status::On->name => 'On'
 26:5 $onName = Status::On->name => 'On'
 26:5 scope $status: Inspect\Language\Status, $text: string, $from: Inspect\Language\Status::On, $tried: null, $cases: array{Inspect\Language\Status::On, Inspect\Language\Status::Off}, $name: 'Off'|'On', $value: 0|1
-27:15 strlen(...) => Closure(string $string): int<0, max>
+27:15 strlen(...) => pure-Closure(string $string): int<0, max>
 27:15 origin strlen(...) => strlen
-27:5 $length = strlen(...) => Closure(string $string): int<0, max>
+27:5 $length = strlen(...) => pure-Closure(string $string): int<0, max>
 27:5 origin $length = strlen(...) => strlen
 27:5 scope $status: Inspect\Language\Status, $text: string, $from: Inspect\Language\Status::On, $tried: null, $cases: array{Inspect\Language\Status::On, Inspect\Language\Status::Off}, $name: 'Off'|'On', $value: 0|1, $onName: 'On'
 28:14 $status => Inspect\Language\Status
@@ -7102,7 +7102,7 @@ keysort.php:20:5 unread-variable variable $d is never read
 28:14 origin $status->label(...) => Inspect\Language\Status::label
 28:5 $label = $status->label(...) => Closure(): string
 28:5 origin $label = $status->label(...) => Inspect\Language\Status::label
-28:5 scope $status: Inspect\Language\Status, $text: string, $from: Inspect\Language\Status::On, $tried: null, $cases: array{Inspect\Language\Status::On, Inspect\Language\Status::Off}, $name: 'Off'|'On', $value: 0|1, $onName: 'On', $length: Closure(string $string): int<0, max>
+28:5 scope $status: Inspect\Language\Status, $text: string, $from: Inspect\Language\Status::On, $tried: null, $cases: array{Inspect\Language\Status::On, Inspect\Language\Status::Off}, $name: 'Off'|'On', $value: 0|1, $onName: 'On', $length: pure-Closure(string $string): int<0, max>
 29:20 'a' => 'a'
 29:27 1 => 1
 29:19 ['a' => 1] => array{a: 1}
@@ -7114,7 +7114,7 @@ keysort.php:20:5 unread-variable variable $d is never read
 29:51 [3, 4] => array{3, 4}
 29:15 [...['a' => 1], ...['b' => 'x'], ...[3, 4]] => array{a: 1, b: 'x', 0: 3, 1: 4}
 29:5 $spread = [...['a' => 1], ...['b' => 'x'], ...[3, 4]] => array{a: 1, b: 'x', 0: 3, 1: 4}
-29:5 scope $status: Inspect\Language\Status, $text: string, $from: Inspect\Language\Status::On, $tried: null, $cases: array{Inspect\Language\Status::On, Inspect\Language\Status::Off}, $name: 'Off'|'On', $value: 0|1, $onName: 'On', $length: Closure(string $string): int<0, max>, $label: Closure(): string
+29:5 scope $status: Inspect\Language\Status, $text: string, $from: Inspect\Language\Status::On, $tried: null, $cases: array{Inspect\Language\Status::On, Inspect\Language\Status::Off}, $name: 'Off'|'On', $value: 0|1, $onName: 'On', $length: pure-Closure(string $string): int<0, max>, $label: Closure(): string
 30:21 'a' => 'a'
 30:28 1 => 1
 30:31 'b' => 'b'
@@ -7124,13 +7124,13 @@ keysort.php:20:5 unread-variable variable $d is never read
 30:44 ['a' => 'x'] => array{a: 'x'}
 30:20 ['a' => 1, 'b' => 2, ...['a' => 'x']] => array{a: 'x', b: 2}
 30:5 $overwritten = ['a' => 1, 'b' => 2, ...['a' => 'x']] => array{a: 'x', b: 2}
-30:5 scope $status: Inspect\Language\Status, $text: string, $from: Inspect\Language\Status::On, $tried: null, $cases: array{Inspect\Language\Status::On, Inspect\Language\Status::Off}, $name: 'Off'|'On', $value: 0|1, $onName: 'On', $length: Closure(string $string): int<0, max>, $label: Closure(): string, $spread: array{a: 1, b: 'x', 0: 3, 1: 4}
+30:5 scope $status: Inspect\Language\Status, $text: string, $from: Inspect\Language\Status::On, $tried: null, $cases: array{Inspect\Language\Status::On, Inspect\Language\Status::Off}, $name: 'Off'|'On', $value: 0|1, $onName: 'On', $length: pure-Closure(string $string): int<0, max>, $label: Closure(): string, $spread: array{a: 1, b: 'x', 0: 3, 1: 4}
 31:14 $text => string
-31:23 strlen(...) => Closure(string $string): int<0, max>
+31:23 strlen(...) => pure-Closure(string $string): int<0, max>
 31:23 origin strlen(...) => strlen
 31:14 $text |> strlen(...) => int<0, max>
 31:5 $piped = $text |> strlen(...) => int<0, max>
-31:5 scope $status: Inspect\Language\Status, $text: string, $from: Inspect\Language\Status::On, $tried: null, $cases: array{Inspect\Language\Status::On, Inspect\Language\Status::Off}, $name: 'Off'|'On', $value: 0|1, $onName: 'On', $length: Closure(string $string): int<0, max>, $label: Closure(): string, $spread: array{a: 1, b: 'x', 0: 3, 1: 4}, $overwritten: array{a: 'x', b: 2}
+31:5 scope $status: Inspect\Language\Status, $text: string, $from: Inspect\Language\Status::On, $tried: null, $cases: array{Inspect\Language\Status::On, Inspect\Language\Status::Off}, $name: 'Off'|'On', $value: 0|1, $onName: 'On', $length: pure-Closure(string $string): int<0, max>, $label: Closure(): string, $spread: array{a: 1, b: 'x', 0: 3, 1: 4}, $overwritten: array{a: 'x', b: 2}
 42:9 $this => $this(Inspect\Language\Appending)
 42:9 $this->names => list<string>|null
 42:24 [] => array{}
@@ -9583,7 +9583,7 @@ overrides.php:94:9 unread-variable variable $seen is never read
 50:9 enforced $this->assignNull()
 50:9 scope $this: $this(Inspect\Overrides2\Helper)
 51:16 'x' => 'x'
-51:9 strlen('x') => int<0, max>
+51:9 strlen('x') => 1
 51:9 scope $this: $this(Inspect\Overrides2\Helper)
 51:9 paths $this->value: null
 56:9 $this => $this(Inspect\Overrides2\Helper)
@@ -9606,7 +9606,7 @@ overrides.php:94:9 unread-variable variable $seen is never read
 72:9 $this->value = 'c' => 'c'
 72:9 scope $this: $this(Inspect\Overrides2\Closures)
 73:16 'x' => 'x'
-73:9 strlen('x') => int<0, max>
+73:9 strlen('x') => 1
 73:9 scope $this: $this(Inspect\Overrides2\Closures)
 73:9 paths $this->value: 'c'
 78:9 $this => $this(Inspect\Overrides2\Closures)
@@ -10981,7 +10981,7 @@ sealed.php:39:5 unread-variable variable $last is never read
 122:12 [1] => array{1}
 120:9 array_map(function (): void {
             $this->reset();
-        }, [1]) => non-empty-list<void>
+        }, [1]) => array{void}
 120:9 scope $this: $this(Setters\Context)
 126:17 enforced Context $ctx
 128:5 $ctx => Setters\Context
@@ -13804,7 +13804,7 @@ templatearrays.php:16:5 unread-variable variable $combined is never read
 162:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
 163:14 1 => 1
 163:6 new Box(1) => TemplateInference\Box<1>
-163:23 strval(...) => Closure(bool|float|GMP|int|resource|string|Stringable|null $value): string
+163:23 strval(...) => pure-Closure(bool|float|GMP|int|resource|string|Stringable|null $value): string
 163:23 origin strval(...) => strval
 163:5 (new Box(1))->map(strval(...)) => TemplateInference\Box<string>
 163:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
@@ -14261,7 +14261,7 @@ written.php:19:13 unread-variable variable $k is never read
 23:12 [1] => array{1}
 21:9 array_map(function () use ($name): void {
             $this->$name = null;
-        }, [1]) => non-empty-list<void>
+        }, [1]) => array{void}
 21:9 scope $this: $this(WrittenBack\Context), $name: string
 27:26 enforced Context $ctx
 29:5 $ctx => WrittenBack\Context
@@ -14517,7 +14517,7 @@ written.php:19:13 unread-variable variable $k is never read
 187:19 fn () => $this->reset() => Closure(): void
 187:45 1 => 1
 187:44 [1] => array{1}
-187:9 array_map(fn () => $this->reset(), [1]) => non-empty-list<void>
+187:9 array_map(fn () => $this->reset(), [1]) => array{void}
 187:9 scope $this: $this(WrittenBack\Unknown), $handler: WrittenBack\Handler
 187:9 paths $this->handler: WrittenBack\Handler
 189:16 $this => $this(WrittenBack\Unknown)

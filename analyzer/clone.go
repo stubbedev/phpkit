@@ -17,13 +17,17 @@ func (a *Analyzer) cloned(c ast.Clone, s *scope) types.Type {
 		a.clonedObject(object, c)
 		return a.clonedAs(object)
 	}
+	return a.clonedCall(c.Args(), c.Span(), s)
+}
+
+func (a *Analyzer) clonedCall(passed ast.ArgList, at ast.Span, s *scope) types.Type {
 	target := a.cloneCallee()
-	if c.Args().RestPlaceholder() {
+	if passed.RestPlaceholder() {
 		return a.closureFrom(types.CallableOrigin{}, target.params, target.returns)
 	}
-	args := a.arguments(c.Args(), s, declared{})
+	args := a.arguments(passed, s, declared{})
 	defer a.dropArguments(args)
-	a.invoke(target, args, c.Span())
+	a.invoke(target, args, at)
 	var object types.Type
 	for i, arg := range args {
 		p, ok := target.paramFor(i, arg.name)

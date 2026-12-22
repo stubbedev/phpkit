@@ -7,6 +7,7 @@ import (
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/consteval"
+	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
@@ -37,7 +38,9 @@ func (a *Analyzer) conclude(e ast.Expr, t types.Type, mark int) (types.Type, dec
 		t = a.arena.Bool()
 	case ast.KindCall, ast.KindMethodCall, ast.KindStaticCall:
 		truth = a.decide(mark, func() types.Truth { return a.callTruth(e, mark) })
-		a.condition(e, truth)
+		if truth.truth != types.MaybeTruthy && a.checked(e) {
+			a.condition(e, truth)
+		}
 	case ast.KindTernary:
 		a.condition(e, a.ownTruth(ast.Narrow[ast.Ternary](e).Cond(), mark))
 		return t, open
@@ -122,10 +125,17 @@ func (a *Analyzer) checked(e ast.Expr) bool {
 			return true
 		}
 		call, ok := a.asserting[e.ID()]
-		return ok && call.asserts
+		return ok && call.asserts && !testsProperty(e)
 	}
 	return false
 }
+
+func testsProperty(call ast.Expr) bool {
+	args := callSiteOf(call).args.Args()
+	return args.Len() > 0 && decidedAround(assigned(args.At(0).Value()))
+}
+
+func decidedAround(tested ast.Expr) bool { return isPropertyFetch(tested) || shortCircuits(tested) }
 
 func settled(t types.Type) bool {
 	if t.IsNil() {
@@ -233,8 +243,7 @@ func (a *Analyzer) binaryTruth(b ast.Binary, mark int) decision {
 	case token.BooleanOr, token.Or:
 		truth = a.logical(b, mark, types.AlwaysTruthy)
 	case token.Xor:
-		a.sideCondition(b, b.Left(), a.sideTruth(b.Left(), mark))
-		a.sideCondition(b, b.Right(), a.sideTruth(b.Right(), mark))
+		truth = a.exclusive(b, mark)
 	}
 	return truth
 }
@@ -435,6 +444,10 @@ func (a *Analyzer) atomsLooselyEqual(x, y types.Type) types.Truth {
 		}
 	}
 	switch enumX, enumY := a.isEnum(x), a.isEnum(y); {
+	case unknownClassString(x) && isBoolean(y):
+		return types.Truthiness(y)
+	case unknownClassString(y) && isBoolean(x):
+		return types.Truthiness(x)
 	case enumX && enumY && x.Kind() == types.KindEnumCase && types.Equal(x, y):
 		return types.AlwaysTruthy
 	case enumX && isBoolean(y):
@@ -443,7 +456,7 @@ func (a *Analyzer) atomsLooselyEqual(x, y types.Type) types.Truth {
 		return types.Truthiness(x)
 	case enumX && (scalarOrNull(y) || isArray(y)), enumY && (scalarOrNull(x) || isArray(x)),
 		(enumX || enumY || isInt(x) && isInt(y) || comparedAsText(x, y)) && a.check.Intersect(a.arena, x, y).Kind() == types.KindNever,
-		a.neverLooselyEqual(x, y), a.neverLooselyEqual(y, x):
+		a.neverLooselyEqual(x, y), a.neverLooselyEqual(y, x), a.neverNamesClass(x, y), a.neverNamesClass(y, x):
 		return types.AlwaysFalsy
 	}
 	return types.MaybeTruthy
@@ -474,6 +487,19 @@ func (a *Analyzer) castsToNumber(text, number types.Type) bool {
 
 func (a *Analyzer) neverLooselyEqual(t, other types.Type) bool {
 	return a.cb.Version() >= token.PHP80 && isInt(t) && nonNumericText(other) || numberOrString(t) && isArray(other)
+}
+
+func (a *Analyzer) neverNamesClass(class, other types.Type) bool {
+	if !unknownClassString(class) {
+		return false
+	}
+	switch other.Kind() {
+	case types.KindNull:
+		return true
+	case types.KindStringLit:
+		return other.Literal() == token.TextNone || lexer.IsNumeric(other.Literal())
+	}
+	return isArray(other) || a.cb.Version() >= token.PHP80 && isNumber(other)
 }
 
 func isNaN(t types.Type) bool { return t.Kind() == types.KindFloatLit && math.IsNaN(t.FloatValue()) }
@@ -522,6 +548,20 @@ func joined(left, right, decisive types.Truth) types.Truth {
 		return negate(decisive)
 	}
 	return types.MaybeTruthy
+}
+
+func (a *Analyzer) exclusive(b ast.Binary, mark int) decision {
+	left, right := a.sideTruth(b.Left(), mark), a.sideTruth(b.Right(), mark)
+	a.sideCondition(b, b.Left(), left)
+	a.sideCondition(b, b.Right(), right)
+	return decision{differing(left.truth, right.truth), differing(left.natively, right.natively)}
+}
+
+func differing(left, right types.Truth) types.Truth {
+	if left == types.MaybeTruthy || right == types.MaybeTruthy {
+		return types.MaybeTruthy
+	}
+	return ordered(left != right, left == right)
 }
 
 func (a *Analyzer) sideCondition(b ast.Binary, side ast.Expr, truth decision) {
@@ -576,7 +616,7 @@ func (a *Analyzer) callTruth(e ast.Expr, mark int) types.Truth {
 		}
 		seen = true
 		arg := argTypes[target.index]
-		if !a.known(arg) || !a.narrowable(assigned(target.arg)) || isPropertyFetch(assigned(target.arg)) {
+		if !a.known(arg) || !a.narrowable(assigned(target.arg)) && !shortCircuits(assigned(target.arg)) {
 			truth = types.MaybeTruthy
 			continue
 		}

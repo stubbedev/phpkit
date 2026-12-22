@@ -109,7 +109,7 @@ func (a *Arena) rebuilt(from Type, n node) Type {
 }
 
 func (a *Arena) MapSignature(callable Type, params, returns func(Type) Type) Type {
-	return a.rebuildSignature(callable, CallableSpec{Form: callable.Form(), Pure: callable.Pure(), Static: callable.Static()}, params, returns)
+	return a.rebuildSignature(callable, CallableSpec{Form: callable.Form(), Pure: callable.Pure(), Static: callable.Static(), NoDiscard: callable.NoDiscard()}, params, returns)
 }
 
 func (a *Arena) rebuildSignature(callable Type, as CallableSpec, params, returns func(Type) Type) Type {

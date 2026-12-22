@@ -334,7 +334,7 @@ generators.php:72:5 unread-variable variable $a is never read
 generators.php:79:10 void-expression-used the result of yield from from(1, null, 1, new \ArrayIterator([])) is used, but it returns void
 generators.php:79:5 unread-variable variable $x is never read
 generators.php:85:5 misplaced-yield yield is used in a function that returns int, not a Generator, an Iterator, a Traversable or an iterable
-generators.php:87:25 misplaced-yield yield is used outside of a function
+generators.php:87:25 misplaced-yield yield is used in a function that returns array, not a Generator, an Iterator, a Traversable or an iterable
 generators.php:88:1 misplaced-yield yield is used outside of a function
 generators.php:89:1 misplaced-yield yield is used outside of a function
 loops.php:12:12 redundant-condition true is always true

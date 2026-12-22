@@ -19,3 +19,10 @@
 55:16 [8.4, 8.6] incompatible-property-override property Features\Visibility\Wider::$b overrides property Features\Visibility\Asymmetric::$b, which has the type string
 65:29 [8.4, 8.6] incompatible-property-override property Features\Visibility\NarrowerChild::$n overrides property Features\Visibility\Narrower::$n, which is public for writes
 70:29 [8.4, 8.6] incompatible-property-override property Features\Visibility\FinalSet::$a overrides property Features\Visibility\Asymmetric::$a, which is final
+75:5 [8.4, 8.6] inaccessible-property property Features\Visibility\Asymmetric::$a is not visible here
+77:14 [8.4, 8.6] inaccessible-property property Features\Visibility\Asymmetric::$a is not visible here
+78:6 [8.4, 8.6] inaccessible-property property Features\Visibility\Asymmetric::$a is not visible here
+95:5 [8.4, 8.6] inaccessible-property property Features\Visibility\PrivateList::$list is not visible here
+96:5 [8.4, 8.6] inaccessible-property property Features\Visibility\PrivateList::$list is not visible here
+97:11 [8.4, 8.6] inaccessible-property property Features\Visibility\PrivateList::$list is not visible here
+98:10 [8.4, 8.6] inaccessible-property property Features\Visibility\PrivateList::$list is not visible here

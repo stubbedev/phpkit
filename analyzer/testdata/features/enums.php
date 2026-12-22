@@ -105,3 +105,16 @@ enum Unimplemented implements HasLabel
 {
     case A;
 }
+
+function shapes(): void
+{
+    dumpType(array_column(Suit::cases(), 'value', 'name'));
+    dumpType(array_column(Suit::cases(), 'name'));
+    dumpType(array_map(fn (Suit $s): string => $s->value, Suit::cases()));
+}
+
+enum Lines: int
+{
+    case A = __LINE__;
+    case B = 118;
+}

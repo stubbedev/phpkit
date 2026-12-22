@@ -43,3 +43,14 @@
 98:15 [8.0, 8.6] unnecessary-nullsafe ?-> on $n?->next in isset() is unnecessary: use -> instead
 99:18 [8.0, 8.6] $n => Features\Nullsafes\Node
 100:18 [8.0, 8.6] $n->next => Features\Nullsafes\Node|null
+112:18 [8.0, 8.6] $x => Features\Nullsafes\Counted
+115:18 [8.0, 8.6] $x => Features\Nullsafes\Counted|null
+117:9 [8.0, 8.6] impossible-condition $sure?->y === null is always false
+117:9 [8.0, 8.6] unnecessary-nullsafe ?-> on Features\Nullsafes\Counted is unnecessary: use -> instead
+125:18 [8.0, 8.6] $x => Features\Nullsafes\Counted|null
+127:18 [8.0, 8.6] $x => Features\Nullsafes\Counted
+130:18 [8.0, 8.6] $x => Features\Nullsafes\Counted|null
+132:18 [8.0, 8.6] $x->y => int
+134:9 [8.0, 8.6] impossible-condition is_null($sure?->y) is always false
+134:17 [8.0, 8.6] unnecessary-nullsafe ?-> on Features\Nullsafes\Counted is unnecessary: use -> instead
+137:9 [8.0, 8.6] impossible-condition !is_int($sure->y) is always false

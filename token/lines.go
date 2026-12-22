@@ -18,3 +18,13 @@ func LineBreak(s string) (at, next int) {
 	}
 	return at, at + 1
 }
+
+func NumLines(s string) int {
+	for n := 1; ; n++ {
+		_, next := LineBreak(s)
+		if next < 0 {
+			return n
+		}
+		s = s[next:]
+	}
+}

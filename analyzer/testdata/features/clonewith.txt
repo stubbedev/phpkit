@@ -23,3 +23,6 @@
 50:11 [8.5, 8.6] invalid-argument argument $object of clone expects object, int given
 51:15 [8.5, 8.6] non-existent-property property Features\Pipes\Money::$0 does not exist
 63:5 [8.5, 8.6] unused-expression the result of this expression is not used
+69:14 [8.5, 8.6] \clone($m) => Features\Pipes\Money
+70:14 [8.5, 8.6] \clone($m, []) => Features\Pipes\Money
+72:12 [8.5, 8.6] invalid-argument argument $object of clone expects object, 5 given

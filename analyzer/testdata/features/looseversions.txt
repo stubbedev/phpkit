@@ -12,3 +12,7 @@
 19:9 [7.4, 8.0, 8.6] impossible-condition $arr == 0 is always false
 19:9 [7.4, 8.0, 8.6] invalid-comparison == compares array with 0
 21:9 [7.4, 8.0, 8.6] impossible-condition $l == 'c' is always false
+29:9 [8.0, 8.6] impossible-condition $c == 0 is always false
+30:9 [7.4, 8.0, 8.6] impossible-condition $c == '0' is always false
+31:9 [7.4, 8.0, 8.6] impossible-condition $c == null is always false
+33:16 [7.4, 8.0, 8.6] redundant-condition true is always true

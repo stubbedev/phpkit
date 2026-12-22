@@ -19,7 +19,8 @@ import (
 )
 
 const (
-	publicMethod = token.TextPublic + space + token.TextFunction + space
+	publicMethod       = token.TextPublic + space + token.TextFunction + space
+	publicStaticMethod = token.TextPublic + space + token.TextStatic + space + token.TextFunction + space
 )
 
 type base struct {
@@ -432,8 +433,11 @@ func variadic(m codex.Member) bool {
 
 func (o *overlays) callable(m codex.Member, key string, stub *callable, owner string) callable {
 	head := publicMethod
-	if owner == token.TextNone {
+	switch {
+	case owner == token.TextNone:
 		head = token.TextFunction + space
+	case m.Flags()&symbols.Static != 0:
+		head = publicStaticMethod
 	}
 	c := callable{name: m.Name(), head: head + lexer.LastSegment(m.Name()), tail: emptyBody, base: m}
 	for p := range m.Params() {

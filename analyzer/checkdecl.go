@@ -125,7 +125,7 @@ func (a *Analyzer) memberDeclarations(decl codex.ClassLike, in codex.Class) {
 				a.overriddenProperty(in, look)
 				a.propertyOverrides(in, m)
 			}
-			a.setHookParam(in, m)
+			a.setHookParam(in, look)
 			if m.Flags()&symbols.Promoted == 0 {
 				a.memberGenerics(in, m, memberHead(m))
 			}

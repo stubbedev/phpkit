@@ -582,6 +582,10 @@ recall    property.override                       0 / 0       100.0%
 recall    classConstant.override                  0 / 0       100.0%
 recall    enum.caseOverride                       0 / 0       100.0%
 recall    property.assignByRef                    0 / 0       100.0%
+recall    assign.readOnlyProperty                 0 / 0       100.0%
+recall    propertySetHook.parameterType           0 / 0       100.0%
+recall    parameter.noParent                      0 / 0       100.0%
+recall    return.noParent                         0 / 0       100.0%
 recall    return.unresolvableNativeType           0 / 0       100.0%
 recall    property.unresolvableNativeType         0 / 0       100.0%
 recall    parameter.missing                       0 / 0       100.0%

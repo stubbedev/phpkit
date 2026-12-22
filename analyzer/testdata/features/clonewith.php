@@ -63,3 +63,11 @@ function private_(PrivateClone $p): void
     clone $p;
     clone($p, []);
 }
+
+function qualified(Money $m): void
+{
+    dumpType(\clone($m));
+    dumpType(\clone($m, []));
+    $copy = \clone(...);
+    \clone(5);
+}

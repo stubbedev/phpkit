@@ -23,12 +23,13 @@ func (a *Analyzer) literalInitializer(e ast.Expr) bool {
 	case ast.KindUnary:
 		return ast.Narrow[ast.Unary](e).Operand().Kind() == ast.KindLiteral
 	case ast.KindArray:
-		for _, item := range ast.Narrow[ast.Array](e).Items().All() {
+		items := ast.Narrow[ast.Array](e).Items()
+		for _, item := range items.All() {
 			if item.IsNil() || item.Unpack() || !literalKeyed(item) || !a.literalInitializer(item.Value()) {
 				return false
 			}
 		}
-		return true
+		return !a.repeatsKeyText(items)
 	}
 	return false
 }

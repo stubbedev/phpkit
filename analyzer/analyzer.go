@@ -83,6 +83,9 @@ type Analyzer struct {
 	learned        []fact
 	guards         []guard
 	declared       []written
+	constants      []written
+	defines        bool
+	mapped         int
 	siblings       []variable
 	shapePairs     []shapePair
 	creating       ast.Expr
@@ -102,6 +105,8 @@ type Analyzer struct {
 	keySpans        []ast.Span
 	keysSeen        map[types.Type]ast.Span
 	bindBuf         []bound
+	lastKey         string
+	textBuf         []string
 	keyBuf          []byte
 	expanded        map[types.Type]types.Type
 	asserting       map[ast.NodeID]asserting
@@ -213,6 +218,7 @@ func (a *Analyzer) Inspect(in Input, dst *types.Arena) Result {
 func (a *Analyzer) run(in Input) {
 	a.tree, a.issues, a.src, a.file, a.fn = in.Tree, a.issues[:0], codex.Source{Text: in.Src, Names: in.Names}, in.Scan, function{}
 	a.anonymous = a.anonymous[:0]
+	a.constants, a.defines = a.constants[:0], false
 	clear(a.expanded)
 	clear(a.printfFormats)
 	clear(a.asserting)

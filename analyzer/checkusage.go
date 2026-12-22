@@ -29,16 +29,14 @@ func (a *Analyzer) used(u usage, at ast.Span) {
 	if u.doc&codex.Deprecated != 0 {
 		a.report(named(DeprecatedUsage, at, u.what.String()))
 	}
-	if u.doc&codex.Internal != 0 && !strings.EqualFold(rootNamespace(u.owner), rootNamespace(a.scopeName())) {
+	if u.doc&codex.Internal != 0 && !strings.EqualFold(rootNamespace(u.owner), a.rootNamespaceAt(at)) {
 		a.report(named(InternalUsage, at, u.what.String()))
 	}
 }
 
-func (a *Analyzer) scopeName() string {
-	if a.src.In.Self != token.TextNone {
-		return a.src.In.Self
-	}
-	return a.fn.subject.name
+func (a *Analyzer) rootNamespaceAt(at ast.Span) string {
+	root, _, _ := strings.Cut(a.src.Names.Namespace(at.Start), token.TextNamespaceSeparator)
+	return root
 }
 
 func rootNamespace(name string) string {
@@ -69,14 +67,10 @@ func (a *Analyzer) impure(callee codex.Member, args []argument, at ast.Span) {
 }
 
 func (a *Analyzer) unusedResult(e ast.Expr, d declared, args []argument) {
-	if !d.ok || e.ID() != a.flow.statement || a.throwingCall == e.ID() || !a.enabled.has(UnusedPureResult) {
+	if !d.ok || e.ID() != a.flow.statement || a.throwingCall == e.ID() || !a.enabled.has(UnusedPureResult) || referencesCallee(e) {
 		return
 	}
-	m := d.member
-	if a.callImpurity(m, args) == effectful || m.Doc()&codex.Impure != 0 || m.NumAssertions() > 0 || !a.sideEffectFree(argumentsOf(e), args) {
-		return
-	}
-	if returns := m.Type(); returns.Kind() == types.KindNever || returns.Kind() == types.KindVoid {
+	if m := d.member; a.callImpurity(m, args) == effectful || !onlyReturns(m) || !a.sideEffectFree(argumentsOf(e), args) {
 		return
 	}
 	a.report(named(UnusedPureResult, e.Span(), d.name))
@@ -95,17 +89,25 @@ type pureCall struct {
 	impurity impurity
 }
 
+func onlyReturns(m codex.Member) bool {
+	returns := m.Type().Kind()
+	return m.Doc()&codex.Impure == 0 && m.NumAssertions() == 0 && returns != types.KindNever && returns != types.KindVoid
+}
+
 func (a *Analyzer) unusedExpression(e ast.Expr) {
 	if !a.reports(codes(UnusedExpression)) {
 		return
 	}
-	writable := func(ast.Expr) bool { return false }
+	writable, reference := func(ast.Expr) bool { return false }, ast.NodeID(0)
 	switch e.Kind() {
 	case ast.KindAssign, ast.KindPostfix, ast.KindNew, ast.KindMethodCall, ast.KindStaticCall, ast.KindClosure:
 		return
 	case ast.KindCall:
 		if _, _, named := a.calledFunction(e); named {
 			return
+		}
+		if callee := ast.Narrow[ast.Call](e).Callee(); referencesCallee(callee) {
+			reference = callee.ID()
 		}
 	case ast.KindBinary:
 		switch ast.Narrow[ast.Binary](e).Op() {
@@ -115,7 +117,7 @@ func (a *Analyzer) unusedExpression(e ast.Expr) {
 	}
 	effective := false
 	ast.Walk(e, func(n ast.Node) bool {
-		effective = effective || !a.possiblyPureNode(n, writable)
+		effective = effective || n.ID() != reference && !a.possiblyPureNode(n, writable)
 		return !effective && n.Kind() != ast.KindClosure && n.Kind() != ast.KindArrowFunction
 	})
 	if !effective {
@@ -365,6 +367,65 @@ func (a *Analyzer) inertConstruction(n ast.New) bool {
 func referencesCallee(e ast.Expr) bool {
 	args, ok := ast.As[ast.ArgList](argumentsOf(e))
 	return ok && args.RestPlaceholder()
+}
+
+func (a *Analyzer) marksNoDiscard(groups ast.Nodes[ast.AttributeGroup]) bool {
+	for _, group := range groups.All() {
+		for _, attr := range group.Attrs().All() {
+			if ref, ok := codex.ClassNamed(attr.Name(), a.src); ok && isNoDiscard(lexer.TrimLeadingSeparator(ref.Name)) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func (a *Analyzer) discardedCallable(c ast.Call, callable types.Type) {
+	if c.ID() == a.flow.statement && a.allOf(callable, types.Type.NoDiscard) {
+		a.report(named(DiscardedResult, c.Span(), callable.Describe()))
+	}
+}
+
+func (a *Analyzer) namesPureFunction(t types.Type, args []argument) bool {
+	if !a.functionName(t) {
+		return false
+	}
+	fn, ok := a.cb.Function(t.Literal())
+	return ok && a.pureCall(fn, args) && onlyReturns(fn)
+}
+
+func (a *Analyzer) inertReference(e ast.Expr) bool {
+	callee := calledOn(e)
+	return isLambda(callee) || a.sideEffectFree(callee.Node(), nil)
+}
+
+func (a *Analyzer) unusedReference(e ast.Expr, closure types.Type) {
+	if !referencesCallee(e) || !a.allOf(closure, types.Type.HasSignature) || callsValue(e) || !a.inertReference(e) {
+		return
+	}
+	a.report(named(UnusedPureResult, e.Span(), e.Span().Text(a.src.Text)))
+}
+
+func (a *Analyzer) unusedValueReference(c ast.Call, callable types.Type) {
+	if c.ID() != a.flow.statement || a.anyOf(callable, func(atom types.Type) bool { return a.callability(atom) == types.AlwaysFalsy }) || !a.inertReference(c.Expr()) {
+		return
+	}
+	a.report(named(UnusedExpression, c.Span(), msgUnusedExpression))
+}
+
+func callsValue(e ast.Expr) bool {
+	c, ok := ast.As[ast.Call](e)
+	return ok && c.Callee().Kind() != ast.KindConstFetch
+}
+
+func calledOn(e ast.Expr) ast.Expr {
+	switch e.Kind() {
+	case ast.KindCall:
+		return ast.Narrow[ast.Call](e).Callee()
+	case ast.KindMethodCall:
+		return ast.Narrow[ast.MethodCall](e).Object()
+	}
+	return ast.Narrow[ast.StaticCall](e).Class()
 }
 
 func (a *Analyzer) resultUse(e ast.Expr, d declared) {

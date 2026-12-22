@@ -302,4 +302,7 @@ piped.php:18:10 $v |> 'Natives\Piped\label' => non-empty-string, natively string
 piped.php:18:5 $a = $v |> 'Natives\Piped\label' => non-empty-string, natively string
 piped.php:19:10 $a => non-empty-string, natively string
 piped.php:20:10 $a => non-empty-string, natively string
+piped.php:22:10 'x' |> 'strlen' => 1, natively int<0, max>
+piped.php:22:5 $c = 'x' |> 'strlen' => 1, natively int<0, max>
+piped.php:23:10 $c => 1, natively int<0, max>
 settype.php:9:10 $d => numeric-string, natively mixed

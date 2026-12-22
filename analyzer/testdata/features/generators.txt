@@ -1,0 +1,25 @@
+9:9 [7.4, 8.6] misplaced-yield yield is used in a function that returns int, not a Generator, an Iterator, a Traversable or an iterable
+12:5 [7.4, 8.6] missing-iterable-value-type Features\Generators\Yields::array_ return type with no value type in iterable type array
+14:9 [7.4, 8.6] misplaced-yield yield is used in a function that returns array, not a Generator, an Iterator, a Traversable or an iterable
+19:9 [7.4, 8.6] misplaced-yield yield is used in a function that returns void, not a Generator, an Iterator, a Traversable or an iterable
+24:9 [7.4, 8.6] misplaced-yield yield is used in a function that returns Features\Generators\Yields, not a Generator, an Iterator, a Traversable or an iterable
+29:9 [7.4, 8.6] misplaced-yield yield is used in a function that returns Generator|null, not a Generator, an Iterator, a Traversable or an iterable
+32:5 [7.4, 8.6] missing-iterable-value-type Features\Generators\Yields::iterable_ return type with no value type in iterable type iterable
+45:9 [7.4, 8.6] misplaced-yield yield is used in a function that returns int, not a Generator, an Iterator, a Traversable or an iterable
+51:32 [7.4, 8.6] misplaced-yield yield is used in a function that returns int, not a Generator, an Iterator, a Traversable or an iterable
+52:28 [7.4, 8.6] misplaced-yield yield is used in a function that returns int, not a Generator, an Iterator, a Traversable or an iterable
+63:13 [7.4, 8.6] overwritten-exit-point this throw is overwritten by a different one in the finally block
+65:9 [7.4, 8.6] overwritten-exit-point this return is overwritten by a different one in the finally block
+67:9 [8.6] deprecated-syntax returning from a finally block is deprecated since PHP 8.6
+67:9 [7.4, 8.6] overwritten-exit-point this return overwrites the ones in the try and catch blocks
+76:17 [7.4, 8.6] overwritten-exit-point this continue is overwritten by a different one in the finally block
+78:13 [7.4, 8.6] overwritten-exit-point this break is overwritten by a different one in the finally block
+80:13 [8.6] deprecated-syntax returning from a finally block is deprecated since PHP 8.6
+80:13 [7.4, 8.6] overwritten-exit-point this return overwrites the ones in the try and catch blocks
+96:1 [7.4, 8.6] missing-iterable-value-type Features\Generators\reference return type with no value type in iterable type array
+108:1 [7.4, 8.6] missing-iterable-value-type Features\Generators\references has parameter $l with no value type in iterable type array
+110:17 [7.4, 8.6] invalid-pass-by-reference [1] is passed by reference to $a, which only takes a variable
+113:17 [7.4, 8.6] invalid-pass-by-reference $l + $l is passed by reference to $a, which only takes a variable
+114:17 [7.4, 8.6] invalid-argument argument $a of Features\Generators\byReference expects array<mixed>, mixed given
+115:16 [8.6] invalid-pass-by-reference [1] is passed by reference to $array, which only takes a variable
+115:16 [7.4] invalid-pass-by-reference [1] is passed by reference to $stack, which only takes a variable

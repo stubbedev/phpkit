@@ -50,3 +50,16 @@ function wrong(): void
 class Delayed
 {
 }
+
+class LaterTargets
+{
+    #[\SensitiveParameter] public int $p = 1;
+    #[\NoDiscard] public int $q = 1;
+    #[\ReturnTypeWillChange] public int $r = 1;
+
+    #[\AllowDynamicProperties]
+    public function m(#[\SensitiveParameter, \SensitiveParameter] int $a): int
+    {
+        return $a;
+    }
+}

@@ -1,7 +1,6 @@
 package analyzer
 
 import (
-	"slices"
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
@@ -45,13 +44,26 @@ const (
 	placeConstant              = "a constant"
 )
 
-var laterAttributes = [...]string{
-	token.TextReturnTypeChange, token.TextDynamicProperties, token.TextSensitiveParam, token.TextOverride,
-	token.TextDeprecatedClass, token.TextNoDiscard, token.TextDelayedTargets,
+var laterAttributes = [...]struct {
+	class string
+	flags attributeTarget
+}{
+	{token.TextReturnTypeChange, targetMethod},
+	{token.TextDynamicProperties, targetClass},
+	{token.TextSensitiveParam, targetParameter},
+	{token.TextOverride, targetMethod | targetProperty},
+	{token.TextDeprecatedClass, targetClass | targetFunction | targetMethod | targetClassConstant | targetConstant},
+	{token.TextNoDiscard, targetFunction | targetMethod},
+	{token.TextDelayedTargets, targetAll},
 }
 
-func laterAttribute(class string) bool {
-	return slices.ContainsFunc(laterAttributes[:], func(name string) bool { return strings.EqualFold(name, class) })
+func laterAttribute(class string) (attributeTarget, bool) {
+	for _, later := range laterAttributes {
+		if strings.EqualFold(later.class, class) {
+			return later.flags, true
+		}
+	}
+	return 0, false
 }
 
 type attributePlace struct {
@@ -78,7 +90,9 @@ func (a *Analyzer) attributesOn(groups ast.Nodes[ast.AttributeGroup], at attribu
 			}
 			k, ok := a.classNamed(class)
 			if !ok {
-				if !laterAttribute(class) {
+				if flags, later := laterAttribute(class); later {
+					a.attributeTargeted(attr, class, flags, at, a.attributeBefore(groups, g, i, class))
+				} else {
 					a.report(named(NonExistentClass, attr.Span(), class))
 				}
 				continue
@@ -88,16 +102,20 @@ func (a *Analyzer) attributesOn(groups ast.Nodes[ast.AttributeGroup], at attribu
 				a.report(named(NotAnAttribute, attr.Span(), k.Name()))
 				continue
 			}
-			if flags&at.target == 0 {
-				a.reportFormatted(InvalidAttributeTarget, attr.Span(), []any{k.Name(), at.name})
-			}
-			if flags&attributeRepeatable == 0 && a.attributeBefore(groups, g, i, class) {
-				a.report(named(RepeatedAttribute, attr.Span(), k.Name()))
-			}
+			a.attributeTargeted(attr, k.Name(), flags, at, a.attributeBefore(groups, g, i, class))
 			a.classNameCase(k, class, attr.Name().Span())
 			a.instantiable(k, types.Exact, attr.Span())
 			a.attributeCall(attr, k)
 		}
+	}
+}
+
+func (a *Analyzer) attributeTargeted(attr ast.Attribute, class string, flags attributeTarget, at attributePlace, repeated bool) {
+	if flags&at.target == 0 {
+		a.reportFormatted(InvalidAttributeTarget, attr.Span(), []any{class, at.name})
+	}
+	if repeated && flags&attributeRepeatable == 0 {
+		a.report(named(RepeatedAttribute, attr.Span(), class))
 	}
 }
 

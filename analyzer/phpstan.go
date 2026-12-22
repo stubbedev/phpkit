@@ -339,6 +339,10 @@ const (
 	idClassConstantOverride                          = "classConstant.override"
 	idEnumCaseOverride                               = "enum.caseOverride"
 	idPropertyAssignByRef                            = "property.assignByRef"
+	idAssignReadOnlyProperty                         = "assign.readOnlyProperty"
+	idPropertySetHookParameterType                   = "propertySetHook.parameterType"
+	idParameterNoParent                              = "parameter.noParent"
+	idReturnNoParent                                 = "return.noParent"
 	idReturnUnresolvableNativeType                   = "return.unresolvableNativeType"
 	idPropertyUnresolvableNativeType                 = "property.unresolvableNativeType"
 	idParameterMissing                               = "parameter.missing"
@@ -705,7 +709,7 @@ var phpstanIdentifiers = []identifier{
 	{idNewProtectedConstructor, []Code{InaccessibleMethod}},
 	{idChildParameterType, []Code{IncompatibleParameterType, IncompatibleOverride}},
 	{idChildReturnType, []Code{IncompatibleReturnType, IncompatibleOverride}},
-	{idParentMethodFinal, []Code{OverrideFinalMethod}},
+	{idParentMethodFinal, []Code{OverrideFinalMethod, IncompatiblePropertyOverride}},
 	{idExtendsFinalClass, []Code{ExtendFinalClass}},
 	{idArgumentUnknown, []Code{InvalidNamedArgument}},
 	{idOffsetNotFound, []Code{UndefinedArrayIndex, PossiblyUndefinedArrayIndex}},
@@ -946,6 +950,10 @@ var phpstanIdentifiers = []identifier{
 	{idClassConstantOverride, []Code{InvalidOverrideAttribute}},
 	{idEnumCaseOverride, []Code{InvalidOverrideAttribute}},
 	{idPropertyAssignByRef, []Code{InaccessibleProperty}},
+	{idAssignReadOnlyProperty, []Code{ReadonlyPropertyWrite}},
+	{idPropertySetHookParameterType, []Code{InvalidSetHookParameter}},
+	{idParameterNoParent, []Code{OutsideClassScope}},
+	{idReturnNoParent, []Code{OutsideClassScope}},
 	{idReturnUnresolvableNativeType, []Code{UnresolvableNativeType}},
 	{idPropertyUnresolvableNativeType, []Code{UnresolvableNativeType}},
 	{idParameterMissing, []Code{IncompatibleOverride}},

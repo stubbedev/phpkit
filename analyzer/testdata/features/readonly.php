@@ -71,3 +71,81 @@ function whole(Whole $whole): void
     dumpType($whole->id);
     $whole->extra = 5;
 }
+
+final class Written
+{
+    public readonly int $n;
+    /** @var array<int, int> */
+    public readonly array $list;
+
+    public function __construct()
+    {
+        $this->n = 1;
+        $this->list = [1];
+    }
+
+    public function change(): void
+    {
+        $this->n++;
+        $this->list[] = 2;
+        unset($this->n);
+        unset($this->list[0]);
+        $held = &$this->n;
+        sort($this->list);
+    }
+
+    public function __clone()
+    {
+        $this->n = 5;
+    }
+}
+
+function writtenOutside(Written $w): void
+{
+    $w->n++;
+    $w->list[] = 2;
+    unset($w->list[0]);
+    $held = &$w->n;
+    [$w->n] = [1];
+    foreach ([1] as $w->n) {
+        echo 1;
+    }
+}
+
+class Late
+{
+    public readonly int $never;
+    public readonly int $sometimes;
+    public readonly int $early;
+    public readonly int $twice;
+
+    public function __construct(bool $b)
+    {
+        if ($b) {
+            $this->sometimes = 1;
+        }
+        echo $this->early;
+        $this->early = 1;
+        $this->twice = 1;
+        $this->twice = 2;
+    }
+}
+
+class Settled
+{
+    public readonly int $id;
+
+    public function __construct(bool $b)
+    {
+        if ($b) {
+            $this->id = 1;
+            return;
+        }
+        $this->init();
+    }
+
+    private function init(): void
+    {
+        $this->id = 2;
+    }
+}

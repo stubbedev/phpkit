@@ -128,6 +128,7 @@ func (p *parser) statementBody() ast.Stmt {
 	case token.Break, token.Continue:
 		p.next()
 		levels := p.optionalExpr()
+		p.jumpLevels(k, levels)
 		p.endStatement()
 		if k == token.Break {
 			return p.b.AddBreak(ast.BreakData{Levels: levels, Span: p.span(start)}).Stmt()
@@ -178,6 +179,9 @@ func (p *parser) statementBody() ast.Stmt {
 		p.endStatement()
 		for _, v := range vars.All() {
 			p.nullsafeWrite(v)
+			if v.Kind() == ast.KindVariable && ast.VariableName(p.src, ast.Narrow[ast.Variable](v)) == token.TextThis {
+				p.errorAt(v.Span(), msgUnsetThis)
+			}
 		}
 		return p.b.AddUnset(ast.UnsetData{Vars: vars, Span: p.span(start)}).Stmt()
 	case token.Try:
@@ -186,6 +190,7 @@ func (p *parser) statementBody() ast.Stmt {
 		p.next()
 		label := p.identifier()
 		p.endStatement()
+		p.named++
 		return p.b.AddGoto(ast.GotoData{Label: label, Span: p.span(start)}).Stmt()
 	case token.Declare:
 		return p.declare()
@@ -224,6 +229,7 @@ func (p *parser) statementBody() ast.Stmt {
 		if p.peekAt(1) == token.Colon {
 			name := p.identifier()
 			p.next()
+			p.named++
 			return p.b.AddLabel(ast.LabelData{Name: name, Span: p.span(start)}).Stmt()
 		}
 	case token.VoidCast:
@@ -299,6 +305,7 @@ func (p *parser) staticVars() ast.Stmt {
 			}
 		}
 		v.Span = p.span(varStart)
+		p.named++
 		vars.Add(p.b.AddStaticVar(v))
 		if !p.accept(token.Comma) || p.peek() != token.Variable {
 			break
@@ -704,6 +711,9 @@ func (p *parser) useItem(start uint32, kind token.Kind, name ast.Name) ast.UseIt
 func (p *parser) catchType() ast.Name {
 	n := p.name()
 	p.classReferenceName(n)
+	if n.Token() != token.NameFullyQualified && token.IsClassFetchWord(n.Span().Text(p.src)) {
+		p.errorAt(n.Span(), msgCaughtClass)
+	}
 	return n
 }
 

@@ -69,3 +69,35 @@ function errors(Service $s): void
     $n(...);
     strlen(...);
 }
+
+function calledResults(callable $c, mixed $any, \Closure $closure): void
+{
+    dumpType(strlen('abc'));
+    dumpType(strlen(''));
+    dumpType($c());
+    dumpType($closure());
+    dumpType($any());
+    dumpType(Service::make(...));
+    $pure = strlen(...);
+    $pure('a');
+    strlen(...)('a');
+    (fn (): int => 1)();
+    (function (): void { echo 1; })();
+}
+
+function calledByName(string $s): void
+{
+    'strlen'($s);
+    'date'('Y');
+    'strlen'(rand());
+    $name = 'strtoupper';
+    $name($s);
+}
+
+/** @param (callable(int): bool)|null $c */
+function calledUnion(?callable $c, \Closure|callable $plain): void
+{
+    $c ??= fn ($v): bool => (bool) $v;
+    dumpType($c(1));
+    dumpType($plain(1));
+}

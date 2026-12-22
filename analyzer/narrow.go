@@ -408,7 +408,7 @@ func (a *Analyzer) lateClassName(e ast.Expr) bool {
 }
 
 func (a *Analyzer) pathOf(e ast.Expr) (string, bool) {
-	if !pathable(e) && !a.lateClassName(e) {
+	if !pathable(e) && !a.lateClassName(e) && !a.definedConstant(e) {
 		return token.TextNone, false
 	}
 	return a.pathKey(e), true
@@ -430,7 +430,10 @@ func (a *Analyzer) pathKey(e ast.Expr) string {
 	if text := strings.TrimPrefix(e.Span().Text(a.src.Text), token.TextVariablePrefix); text == string(a.keyBuf) {
 		return text
 	}
-	return string(a.keyBuf)
+	if a.lastKey != string(a.keyBuf) {
+		a.lastKey = string(a.keyBuf)
+	}
+	return a.lastKey
 }
 
 func (a *Analyzer) appendPath(b []byte, e ast.Expr) []byte {
@@ -443,6 +446,10 @@ func (a *Analyzer) appendPath(b []byte, e ast.Expr) []byte {
 	case ast.KindArrayDimFetch:
 		d := ast.Narrow[ast.ArrayDimFetch](e)
 		return append(a.appendOperand(append(a.appendPath(b, d.Array()), dimOpen...), d.Dim()), token.CharRightBracket)
+	case ast.KindConstFetch:
+		if k, _, found := a.constantNamed(ast.Narrow[ast.ConstFetch](e).Name()); found && a.defines {
+			return append(append(b, constantKey...), k.Name()...)
+		}
 	case ast.KindMethodCall:
 		m := ast.Narrow[ast.MethodCall](e)
 		b = append(append(a.appendPath(b, m.Object()), pathSeparator...), m.Name().Span().Text(a.src.Text)...)
@@ -567,6 +574,7 @@ func (a *Analyzer) narrowBinary(b ast.Binary, s *scope, truthy bool) {
 			return
 		}
 		positive := (b.Op() == token.IsEqual) == truthy
+		a.looselyReached(b, s, positive)
 		if !a.comparedCall(b.Left(), b.Right(), s, positive) {
 			a.comparedCall(b.Right(), b.Left(), s, positive)
 		}
@@ -583,6 +591,20 @@ func (a *Analyzer) narrowBinary(b ast.Binary, s *scope, truthy bool) {
 		return
 	}
 	a.narrowIdentity(b.Left(), b.Right(), s, (b.Op() == token.IsIdentical) == truthy)
+}
+
+func (a *Analyzer) looselyReached(b ast.Binary, s *scope, positive bool) {
+	op := token.IsNotEqual
+	if positive {
+		op = token.IsEqual
+	}
+	target, bound := assigned(b.Left()), b.Right()
+	if !shortCircuits(target) {
+		target, bound = assigned(b.Right()), b.Left()
+	}
+	if shortCircuits(target) {
+		a.reachedBeside(target, op, a.quietly(bound, s).typ, s)
+	}
 }
 
 func (a *Analyzer) narrowIdentity(left, right ast.Expr, s *scope, positive bool) {
@@ -742,12 +764,42 @@ func (a *Analyzer) compared(target ast.Expr, current types.Type, op token.Kind, 
 			s.vars[i].maybe = false
 		}
 	}
-	if !a.narrowable(target) || !a.allOf(current, func(t types.Type) bool { return isNumber(t) || t.Kind() == types.KindNull }) {
+	chained := shortCircuits(target)
+	if chained {
+		a.reachedBeside(target, op, bound, s)
+	}
+	if !chained && !a.narrowable(target) || !a.allOf(current, func(t types.Type) bool { return isNumber(t) || t.Kind() == types.KindNull }) {
 		return
 	}
-	if to, ok := a.comparable(op, bound, truthy); ok {
-		a.refine(target, s, refinement{to: to, exact: true})
+	to, ok := a.comparable(op, bound, truthy)
+	switch r := (refinement{to: to, exact: true}); {
+	case !ok:
+	case !chained:
+		a.refine(target, s, r)
+	case a.excludesNull(r):
+		a.nullsafeReached(target, s, r)
 	}
+}
+
+func (a *Analyzer) reachedBeside(target ast.Expr, op token.Kind, bound types.Type, s *scope) {
+	if !bound.IsNil() && a.nullCompared(op, bound) == types.AlwaysFalsy {
+		a.nullsafeReached(target, s, refinement{removed: a.arena.Null()})
+	}
+}
+
+func (a *Analyzer) nullCompared(op token.Kind, value types.Type) types.Truth {
+	equal := a.looselyEqual(a.arena.Null(), value)
+	switch op {
+	case token.IsEqual, token.IsGreaterOrEqual:
+		return equal
+	case token.IsNotEqual, token.LessThan:
+		return negate(equal)
+	case token.IsSmallerOrEqual:
+		return types.AlwaysTruthy
+	case token.GreaterThan:
+		return types.AlwaysFalsy
+	}
+	return types.MaybeTruthy
 }
 
 func (a *Analyzer) comparable(op token.Kind, bound types.Type, truthy bool) (types.Type, bool) {

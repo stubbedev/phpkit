@@ -1,6 +1,8 @@
 package analyzer
 
 import (
+	"slices"
+
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/types"
 )
@@ -29,4 +31,20 @@ func (a *Analyzer) duplicateKeys(entries []types.Type, spans []ast.Span) {
 			a.keysSeen[key] = at
 		}
 	}
+}
+
+func (a *Analyzer) repeatsKeyText(items ast.Nodes[ast.ArrayItem]) bool {
+	if !a.enabled.has(DuplicateArrayKey) {
+		return false
+	}
+	texts := a.textBuf[:0]
+	for _, item := range items.All() {
+		if !item.IsNil() && !item.Key().IsNil() {
+			texts = append(texts, item.Key().Span().Text(a.src.Text))
+		}
+	}
+	slices.Sort(texts)
+	unique := len(slices.Compact(texts))
+	a.textBuf = texts[:0]
+	return unique < len(texts)
 }

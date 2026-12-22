@@ -52,7 +52,7 @@ function App\wide public/public [] doc= origin=0 native=App\A|App\B|App\C|App\D|
   param $value [] native=App\A|App\B|App\C|App\D|App\E|App\F|App\G|App\H|App\I|App\J|App\K|App\L|App\M|App\N|App\O|App\P|App\Q|App\R doc-type=- out=- default=- doc=
 const App\VERSION value='1.2' doc-type=- doc=
 const App\DEBUG value=false doc-type=- doc=
-const App\ROOT value=non-falsy-string doc-type=- doc=
+const App\ROOT value=literal-string&non-falsy-string doc-type=- doc=
 const App\HOME value='home' doc-type=- doc=
 const App\LEVEL_LOW value=1 doc-type=- doc=
 const App\ONE value=- doc-type=- doc=

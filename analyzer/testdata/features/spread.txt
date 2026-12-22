@@ -24,3 +24,10 @@
 29:5 [7.4, 8.0, 8.1, 8.6] unused-expression the result of this expression is not used
 29:6 [7.4, 8.0, 8.1, 8.6] invalid-array-unpacking unpacking stdClass into an array, which is not iterable
 30:12 [7.4] string-key-unpacking unpacking array{a: 1} into arguments, which PHP 8.0 is the first to allow with string keys
+43:14 [7.4, 8.0, 8.1, 8.6] [...$optional] => list{0?: int|string, 1?: int|string}
+44:14 [7.4, 8.0, 8.1, 8.6] [...$tail, 'x'] => list{0: int|string, 1: int|string, 2?: 'x'}
+45:14 [7.4, 8.0, 8.1, 8.6] ['x', ...$tail] => list{0: 'x', 1: int|string, 2?: int|string}
+50:11 [7.4, 8.0, 8.1, 8.6] duplicate-array-key the array has more than one item with key 'a'
+51:11 [7.4, 8.0, 8.1, 8.6] duplicate-array-key the array has more than one item with key 1
+52:11 [7.4, 8.0, 8.1, 8.6] duplicate-array-key the array has more than one item with key 0
+53:19 [7.4, 8.0, 8.1, 8.6] duplicate-array-key the array has more than one item with key 6

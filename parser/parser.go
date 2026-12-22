@@ -40,6 +40,8 @@ type parser struct {
 	horizon    int
 	peak       int
 	errorCalls int
+	named      int
+	inFunction functionNames
 	trace      *trace
 	from       *reuse
 	shebang    ast.Span
@@ -99,11 +101,12 @@ func InspectTokens(src string, version token.Version, dst []lexer.Token, use fun
 }
 
 type workspace struct {
-	b      *ast.Builder
-	tokens *tokenBuffer
-	stmts  []ast.Stmt
-	holes  []ast.Span
-	p      parser
+	b          *ast.Builder
+	tokens     *tokenBuffer
+	stmts      []ast.Stmt
+	holes      []ast.Span
+	inFunction functionNames
+	p          parser
 }
 
 type tokenBuffer struct {
@@ -123,7 +126,7 @@ func takeWorkspace() *workspace {
 
 func (w *workspace) release() {
 	clear(w.p.stmts)
-	w.stmts, w.holes = w.p.stmts[:0], w.p.holes[:0]
+	w.stmts, w.holes, w.inFunction = w.p.stmts[:0], w.p.holes[:0], w.p.inFunction
 	w.p = parser{}
 	workspaces.Put(w)
 }
@@ -210,7 +213,7 @@ func (p *parser) describe(f *ast.File, mode lexer.Mode) {
 
 func (w *workspace) build(in input, all, toks []lexer.Token, inc *increment) ast.Program {
 	src, b := in.src, w.b
-	w.p = parser{src: src, version: in.version, b: b, toks: toks, stmts: w.stmts, holes: w.holes, shebang: shebangOf(src, all), listItemAt: -1}
+	w.p = parser{src: src, version: in.version, b: b, toks: toks, stmts: w.stmts, holes: w.holes, inFunction: w.inFunction, shebang: shebangOf(src, all), listItemAt: -1}
 	p := &w.p
 	r := reader{p: p, shebang: p.shebang.End}
 	p.commentError(all)
@@ -256,6 +259,7 @@ func (p *parser) file() {
 		}
 		p.ensureProgress(before)
 	}
+	p.fileNames()
 }
 
 func (p *parser) guard(run func()) {

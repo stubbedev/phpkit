@@ -19,3 +19,12 @@
 80:5 [8.4, 8.6] invalid-property-assignment-value property $s of Features\SetHooks\Bag expects int|non-empty-string|null, string given
 82:5 [8.4, 8.6] invalid-property-assignment-value property $s of Features\SetHooks\Bag expects int|non-empty-string|null, 1.5 given
 86:5 [8.4, 8.6] invalid-property-assignment-value property $p of Features\SetHooks\Bag expects int|string, 1.5 given
+101:5 [8.4, 8.6] unwritable-property property Features\SetHooks\Mutated::$computed cannot be written
+102:11 [8.4, 8.6] invalid-unset property Features\SetHooks\Mutated::$computed has hooks and cannot be unset
+105:11 [8.4, 8.6] invalid-unset property Features\SetHooks\Mutated::$stored has hooks and cannot be unset
+114:74 [8.4, 8.6] invalid-set-hook-parameter the set hook of property Features\SetHooks\DocParameter::$narrowed takes array<string>, which does not cover the type array<int> of the property
+117:70 [8.4, 8.6] invalid-set-hook-parameter the set hook of property Features\SetHooks\DocParameter::$positive takes int<1, max>, which does not cover the type int of the property
+123:21 [8.4, 8.6] get-hook-no-read the get hook of non-virtual property Features\SetHooks\FinalHooks::$b does not read its value
+128:16 [8.4, 8.6] incompatible-property-override property Features\SetHooks\OverridesFinalHooks::$a overrides property Features\SetHooks\FinalHooks::$a, whose get hook is final
+129:16 [8.4, 8.6] incompatible-property-override property Features\SetHooks\OverridesFinalHooks::$b overrides property Features\SetHooks\FinalHooks::$b, whose set hook is final
+129:21 [8.4, 8.6] get-hook-no-read the get hook of non-virtual property Features\SetHooks\OverridesFinalHooks::$b does not read its value

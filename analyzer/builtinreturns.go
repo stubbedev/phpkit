@@ -22,6 +22,7 @@ const (
 	functionPregReplaceCallback = "preg_replace_callback"
 	functionAbs                 = "abs"
 	functionStrval              = "strval"
+	functionStrlen              = "strlen"
 	functionIntval              = "intval"
 	functionFloatval            = "floatval"
 	functionDoubleval           = "doubleval"
@@ -82,6 +83,7 @@ var builtinReturns = map[string]builtinReturn{
 	functionConstant:            constantNamed,
 	functionHrtime:              hrtime,
 	functionAbs:                 absolute,
+	functionStrlen:              stringLength,
 	functionStrval:              convertedValue((*types.Arena).ToString),
 	functionIntval:              convertedValue((*types.Arena).ToInt),
 	functionFloatval:            convertedValue((*types.Arena).ToFloat),
@@ -831,6 +833,36 @@ func (cc caseChange) returns(c Call) (types.Type, bool) {
 		out |= types.Uppercase
 	}
 	return c.Arena.String(out), true
+}
+
+func stringLength(c Call) (types.Type, bool) {
+	if len(c.Args) == 0 || isUnknown(c.Args[0]) {
+		return types.Type{}, false
+	}
+	in := c.Arena.ToString(c.Args[0])
+	if lengths, ok := literalLengths(c.Arena, in); ok {
+		return lengths, true
+	}
+	if flags, ok := types.StringFlagsOf(in); !ok || emptiness(flags) == 0 {
+		return types.Type{}, false
+	}
+	return c.Arena.IntRange(types.Range{Min: 1, HasMin: true}), true
+}
+
+func literalLengths(ar *types.Arena, t types.Type) (types.Type, bool) {
+	least, most := math.MaxInt, 0
+	for i := range t.NumAtoms() {
+		if t.Atom(i).Kind() != types.KindStringLit {
+			return types.Type{}, false
+		}
+		n := len(t.Atom(i).Literal())
+		least, most = min(least, n), max(most, n)
+	}
+	lengths := ar.Map(t, func(atom types.Type) (types.Type, bool) { return ar.IntLit(int64(len(atom.Literal()))), true })
+	if lengths.NumAtoms() == most-least+1 {
+		return ar.IntRange(types.Range{Min: int64(least), Max: int64(most), HasMin: true, HasMax: true}), true
+	}
+	return lengths, true
 }
 
 func emptiness(flags types.StringFlags) types.StringFlags {
