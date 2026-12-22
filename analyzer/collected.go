@@ -249,6 +249,13 @@ func (a *Analyzer) possiblyPureNode(n ast.Node, assignable func(ast.Expr) bool) 
 	case ast.KindAssign:
 		as := ast.Narrow[ast.Assign](n)
 		return !as.ByRef() && assignable(as.Target()) && a.safeDivision(compoundOps[as.Op()], as.Value())
+	case ast.KindUnset:
+		for _, v := range ast.Narrow[ast.Unset](n).Vars().All() {
+			if !assignable(v) {
+				return false
+			}
+		}
+		return true
 	case ast.KindUnary:
 		u := ast.Narrow[ast.Unary](n)
 		return u.Op() != token.Increment && u.Op() != token.Decrement || assignable(u.Operand())

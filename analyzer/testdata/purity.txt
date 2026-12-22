@@ -73,13 +73,23 @@ points.php:117:5 impure-function-call pure App\Points\calls calls impure code
 points.php:119:5 impure-function-call pure App\Points\calls calls impure code
 points.php:120:5 impure-function-call pure App\Points\calls calls impure code
 points.php:121:5 impure-function-call pure App\Points\calls calls impure code
+points.php:122:5 impure-function-call pure App\Points\calls calls impure code
 points.php:122:5 non-existent-method method App\Points\Box::nothing() does not exist
 points.php:123:5 non-existent-function function nothing does not exist
+points.php:123:5 impure-function-call pure App\Points\calls calls impure code
 points.php:124:5 impure-function-call pure App\Points\calls calls impure code
 points.php:125:5 impure-function-call pure App\Points\calls calls impure code
+points.php:127:5 impure-function-call pure App\Points\calls calls impure code
+points.php:129:5 impure-function-call pure App\Points\calls calls impure code
+points.php:130:5 impure-function-call pure App\Points\calls calls impure code
+points.php:131:5 impure-function-call pure App\Points\calls calls impure code
 points.php:134:5 impure-function-call pure App\Points\calls calls impure code
 points.php:135:5 impure-function-call pure App\Points\calls calls impure code
 points.php:136:9 non-existent-class class App\Points\Missing does not exist
+points.php:136:5 impure-function-call pure App\Points\calls calls impure code
+points.php:144:12 impure-function-call pure App\Points\calls calls impure code
+points.php:145:10 impure-function-call pure App\Points\calls calls impure code
+points.php:146:10 impure-function-call pure App\Points\calls calls impure code
 points.php:158:5 impure-function-call pure App\Points\builtins calls impure code
 points.php:159:5 impure-function-call pure App\Points\builtins calls impure code
 points.php:160:5 impure-function-call pure App\Points\builtins calls impure code
@@ -126,6 +136,7 @@ tags.php:9:1 void-without-effects App\Tags\returnsOnly returns nothing and has n
 tags.php:17:32 non-existent-function function PHPStan\dumpType does not exist
 tags.php:18:1 void-without-effects App\Tags\loops returns nothing and has no effects
 tags.php:19:1 void-without-effects App\Tags\closes returns nothing and has no effects
+tags.php:20:1 void-without-effects App\Tags\unsets returns nothing and has no effects
 tags.php:21:1 void-without-effects App\Tags\reads returns nothing and has no effects
 tags.php:25:1 void-without-effects App\Tags\ternaries returns nothing and has no effects
 tags.php:27:1 impure-without-effects App\Tags\impureNothing is marked as impure but has no effects

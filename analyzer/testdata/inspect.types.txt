@@ -2342,6 +2342,7 @@ callables.php:53:9 unread-variable variable $ran is never read
         return $n;
     } => Closure(int $n): int
 46:5 scope $previous: callable|null, $job: Inspect\CapturedReferences\Job, $lines: list<string>, $kept: array<0, 1>, $fresh: array{Closure(): void}, $other: 'x'|null
+capturedreferences.php:8:42 unused-constructor-parameter Inspect\CapturedReferences\Job::__construct never uses its parameter $body
 capturedreferences.php:31:9 unread-variable variable $itself is never read
 capturedreferences.php:34:9 unread-variable variable $earlier is never read
 capturedreferences.php:39:16 redundant-condition $n > 0 is always true
@@ -4422,7 +4423,9 @@ closureusages.php:313:1 missing-type-arguments Inspect\ClosureUsages\b8 return t
 closureusages.php:321:1 missing-iterable-value-type Inspect\ClosureUsages\b9 return type with no value type in iterable type array
 closureusages.php:351:10 array-to-string-conversion echo converts Closure(1): void to a string
 closureusages.php:352:11 invalid-throw throwing Closure(1): void, which is not Throwable
+closureusages.php:345:15 unused-local-parameter Inspect\ClosureUsages\c3 never uses its parameter $h
 closureusages.php:362:10 redundant-condition $f instanceof \Closure is always true
+closureusages.php:354:15 unused-local-parameter Inspect\ClosureUsages\c4 never uses its parameter $h
 closureusages.php:362:5 unread-variable variable $z is never read
 closureusages.php:363:5 unread-variable variable $q is never read
 closureusages.php:424:11 overwritten-array-item offset 'f' of the assigned array is overwritten before it is read
@@ -6344,6 +6347,7 @@ hierarchyunion.php:21:1 void-without-effects Inspect\HierarchyUnion\joined retur
 52:16 [new Box($literal), new Box($shape), new Box(Box::class), new Keyed($count), new Keyed($text)] => array{InferredGeneralization\Box<1|2>, InferredGeneralization\Box<array{int<0, 3>, 'x'}>, InferredGeneralization\Box<InferredGeneralization\Box::class>, InferredGeneralization\Keyed<int<0, max>>, InferredGeneralization\Keyed<non-empty-string>}
 52:5 $widened = [new Box($literal), new Box($shape), new Box(Box::class), new Keyed($count), new Keyed($text)] => array{InferredGeneralization\Box<1|2>, InferredGeneralization\Box<array{int<0, 3>, 'x'}>, InferredGeneralization\Box<InferredGeneralization\Box::class>, InferredGeneralization\Keyed<int<0, max>>, InferredGeneralization\Keyed<non-empty-string>}
 52:5 scope $count: int<0, max>, $literal: 1|2, $list: list<5>, $shape: array{int<0, 3>, 'x'}, $partly: 1|string, $text: non-empty-string, $kept: array{InferredGeneralization\Box<int<0, max>>, InferredGeneralization\Box<list<5>>, InferredGeneralization\Box<1|string>, InferredGeneralization\Box<non-empty-string>, InferredGeneralization\Number<int<0, max>>, InferredGeneralization\Number<5>, InferredGeneralization\Producer<1|2>}
+inferredgeneralization.php:18:33 unused-constructor-parameter InferredGeneralization\Producer::__construct never uses its parameter $value
 inferredgeneralization.php:51:5 unread-variable variable $kept is never read
 inferredgeneralization.php:52:5 unread-variable variable $widened is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
@@ -8468,8 +8472,10 @@ language.php:531:5 unread-variable variable $mapped is never read
 language.php:538:19 unused-array-item offset 0 of the assigned array is never read
 language.php:538:22 unused-array-item offset 1 of the assigned array is never read
 language.php:538:25 unused-array-item offset 2 of the assigned array is never read
+language.php:520:1 void-without-effects Inspect\Language\unsets returns nothing and has no effects
 language.php:542:1 missing-iterable-value-type Inspect\Language\unsetsUntyped has parameter $untyped with no value type in iterable type array
 language.php:545:5 unread-variable variable $kept is never read
+language.php:542:1 void-without-effects Inspect\Language\unsetsUntyped returns nothing and has no effects
 language.php:559:5 unread-variable variable $appended is never read
 language.php:567:5 unread-variable variable $collected is never read
 language.php:571:5 unread-variable variable $after is never read
@@ -13951,8 +13957,29 @@ templatearrays.php:16:5 unread-variable variable $combined is never read
 188:24 3 => 3
 188:5 new \SplFixedArray(3) => SplFixedArray<mixed>
 188:5 scope $i: int, $s: string|null, $m: mixed, $im: mixed, $is: int|string, $ao: ArrayObject, $o: object, $str: string
+templateinference.php:17:59 unused-constructor-parameter TemplateInference\Co::__construct never uses its parameter $v
+templateinference.php:24:33 unused-constructor-parameter TemplateInference\Coll::__construct never uses its parameter $items
 templateinference.php:29:41 unsafe-new-static new static() in TemplateInference\Coll is unsafe: a subclass can change the constructor
 templateinference.php:29:34 invalid-return-statement TemplateInference\Coll::concat returns static(TemplateInference\Coll<TK, TV>), declared static(TemplateInference\Coll<TK|TKey, TV|TValue>)
+templateinference.php:36:65 unused-constructor-parameter TemplateInference\Def::__construct never uses its parameter $x
+templateinference.php:42:21 unused-local-parameter TemplateInference\either never uses its parameter $b
+templateinference.php:51:14 unused-local-parameter TemplateInference\put never uses its parameter $b
+templateinference.php:56:19 unused-local-parameter TemplateInference\both never uses its parameter $b
+templateinference.php:60:17 unused-local-parameter TemplateInference\contra never uses its parameter $f
+templateinference.php:65:18 unused-local-parameter TemplateInference\contra2 never uses its parameter $f
+templateinference.php:65:22 unused-local-parameter TemplateInference\contra2 never uses its parameter $t
+templateinference.php:73:13 unused-local-parameter TemplateInference\nn never uses its parameter $t
+templateinference.php:77:18 unused-local-parameter TemplateInference\wrapped never uses its parameter $t
+templateinference.php:85:15 unused-local-parameter TemplateInference\make never uses its parameter $t
+templateinference.php:89:14 unused-local-parameter TemplateInference\key never uses its parameter $t
+templateinference.php:93:15 unused-local-parameter TemplateInference\int_ never uses its parameter $t
+templateinference.php:97:16 unused-local-parameter TemplateInference\shape never uses its parameter $t
+templateinference.php:101:17 unused-local-parameter TemplateInference\oshape never uses its parameter $t
+templateinference.php:108:15 unused-local-parameter TemplateInference\fold never uses its parameter $f
+templateinference.php:108:19 unused-local-parameter TemplateInference\fold never uses its parameter $i
+templateinference.php:108:23 unused-local-parameter TemplateInference\fold never uses its parameter $xs
+templateinference.php:114:15 unused-local-parameter TemplateInference\pipe never uses its parameter $t
+templateinference.php:114:19 unused-local-parameter TemplateInference\pipe never uses its parameter $f
 templateinference.php:116:1 missing-type-arguments TemplateInference\t1 has parameter $ao with generic ArrayObject but no type arguments
 templateinference.php:116:1 missing-parameter-type TemplateInference\t1 has parameter $im with no type
 templateinference.php:139:13 invalid-argument argument $f of TemplateInference\contra2 expects callable('a'): void, Closure(int): void given
@@ -14053,8 +14080,10 @@ uninferred.php:48:9 unread-variable variable $repo is never read
 52:5 $defaulted = rejected(1) => array{never, 1}
 52:5 scope $either: iterable<array-key, T>|T, $any: T, $mixed: mixed, $iterable: iterable<int, string>, $item: UnionTemplates\Item|null, $callback: callable, $items: array{list<iterable<array-key, T>|T>, list<T>, list<mixed>, list<iterable<int, string>>, list<UnionTemplates\Item>}, $kinds: array{'array'|'null'|'other', 'array'|'null'|'other', 'array'|'null'|'other', 'array'|'other', 'null'|'other', 'array'|'other'}
 uniontemplates.php:15:1 required-template-after-optional template type V of UnionTemplates\items has no default but follows K, which has one
+uniontemplates.php:15:16 unused-local-parameter UnionTemplates\items never uses its parameter $value
 uniontemplates.php:26:1 required-template-after-optional template type V of UnionTemplates\kind has no default but follows K, which has one
 uniontemplates.php:37:1 undetermined-template @template V of UnionTemplates\rejected is not used by any parameter
+uniontemplates.php:37:19 unused-local-parameter UnionTemplates\rejected never uses its parameter $reason
 uniontemplates.php:50:5 unread-variable variable $items is never read
 uniontemplates.php:51:5 unread-variable variable $kinds is never read
 uniontemplates.php:52:5 unread-variable variable $defaulted is never read

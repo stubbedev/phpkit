@@ -271,7 +271,9 @@ exits.php:104:13 overwritten-exit-point this return overwrites the ones in the t
 foreachreferences.php:3:1 missing-iterable-value-type Rules\ForeachReferences\a has parameter $rows with no value type in iterable type array
 foreachreferences.php:6:1 missing-iterable-value-type Rules\ForeachReferences\b has parameter $rows with no value type in iterable type array
 foreachreferences.php:9:1 missing-iterable-value-type Rules\ForeachReferences\c has parameter $rows with no value type in iterable type array
+foreachreferences.php:9:1 void-without-effects Rules\ForeachReferences\c returns nothing and has no effects
 foreachreferences.php:14:1 missing-iterable-value-type Rules\ForeachReferences\d has parameter $rows with no value type in iterable type array
+foreachreferences.php:14:1 void-without-effects Rules\ForeachReferences\d returns nothing and has no effects
 foreachreferences.php:19:1 missing-iterable-value-type Rules\ForeachReferences\e has parameter $rows with no value type in iterable type array
 foreachreferences.php:23:3 invalid-array-access offset 'a' accessed on 1
 foreachreferences.php:27:17 dead-catch Exception is caught, but the try block never throws it
@@ -530,6 +532,7 @@ syntax.php:288:1 duplicate-declaration A cannot be declared, because the name is
 syntax.php:5:42 duplicate-argument Syntax\argument_duplicate\g is given its parameter $a twice
 syntax.php:5:37 missing-argument Syntax\argument_duplicate\g is called without its required parameter $b
 syntax.php:21:7 trait-unused trait Syntax\assert_trait\T is used by no analysed class, so its methods are not analysed
+syntax.php:22:29 invalid-docblock-tag Syntax\assert_trait\T is a trait, not a class
 syntax.php:26:22 invalid-assignment-target f() cannot be assigned to
 syntax.php:26:22 void-result-used the result of f is used, but it returns void
 syntax.php:31:29 invalid-variable-name $this cannot be the target of an assignment
@@ -613,6 +616,7 @@ syntax.php:273:32 invalid-unset readonly property Syntax\unset_readOnlyProperty\
 syntax.php:278:29 invalid-property-declaration property Syntax\unset_readOnlyPropertyByPhpDoc\A::$a is readonly, so it cannot have a default value
 syntax.php:279:32 invalid-unset readonly property Syntax\unset_readOnlyPropertyByPhpDoc\A::$a cannot be unset
 syntax.php:283:28 undefined-variable variable $a is not defined
+syntax.php:283:1 void-without-effects Syntax\unset_variable\f returns nothing and has no effects
 syntax.php:292:7 trait-unused trait Syntax\varTag_trait\T is used by no analysed class, so its methods are not analysed
 syntax.php:294:18 invalid-docblock-tag Syntax\varTag_trait\T is a trait, not a class
 templateancestors.php:13:1 conflicting-template-arguments AncestorA gives template T of AncestorBox as int through AncestorWrap<int> and as string through AncestorWrap2<string>

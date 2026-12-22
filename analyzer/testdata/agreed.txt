@@ -448,6 +448,7 @@ maybearguments.php:10:63 invalid-return-statement Agreed\Maybearguments\A::c ret
 maybearguments.php:12:62 possibly-invalid-argument argument $array of array_keys expects array<int|string, mixed>, array<int|string, string>|null given
 maybearguments.php:12:36 possibly-undefined-array-index offset int<0, max> might not exist on array<int|string, string>|null
 maybearguments.php:13:98 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{DOMNode, DOMNodeList<DOMNode>, string|null} given
+maybearguments.php:20:70 unused-constructor-parameter Agreed\Maybearguments\Coll::__construct never uses its parameter $i
 maybearguments.php:25:160 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{non-falsy-string, non-empty-string} given
 maybearguments.php:25:255 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string|Stringable given
 maybearguments.php:30:88 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string|false given
@@ -603,6 +604,7 @@ rememberedcalls.php:12:56 invalid-argument argument $type of Agreed\shown expect
 rememberedcalls.php:13:44 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 'a' given
 rememberedcalls.php:14:51 possibly-invalid-array-offset array key self::$sp might have the invalid type string|null
 rememberedcalls.php:15:81 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-falsy-string given
+staticgenerics.php:4:34 unused-constructor-parameter Agreed\Staticgenerics\Coll::__construct never uses its parameter $m
 staticgenerics.php:32:19 possibly-invalid-return-statement Agreed\Staticgenerics\Rel::a returns Agreed\Staticgenerics\Model, declared T
 substrings.php:13:17 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{non-empty-string, non-empty-string, non-empty-string, non-falsy-string, non-falsy-string, non-falsy-string, non-falsy-string, string, non-empty-string, string, string, string} given
 substrings.php:14:17 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{'', 'abc', 'b', 'b', '', 'bc', 'øå', 'ø', non-empty-string, '', 'a'|'x', string} given
@@ -651,6 +653,7 @@ textconversions.php:37:197 invalid-argument argument $callback of array_map expe
 textconversions.php:39:60 invalid-argument argument $m of Agreed\Textconversions\Id3::__construct expects string, string given
 textconversions.php:39:79 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{string, string} given
 textconversions.php:42:87 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-falsy-string given
+textconversions.php:56:1 invalid-docblock-tag @param of $c has the type class-string<T>, which no value can have
 textconversions.php:56:49 invalid-argument argument $c of Agreed\Textconversions\lo expects class-string<object>, class-string<T> given
 unsetproperties.php:3:105 unsafe-new-static new static() in Agreed\Unsetproperties\A is unsafe: a subclass can change the constructor
 unsetproperties.php:6:28 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Unsetproperties\B given

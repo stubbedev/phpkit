@@ -607,6 +607,7 @@ regexpatterns.php:20:5 invalid-regex regex /a**/ cannot be compiled: the pattern
 regexpatterns.php:21:5 invalid-regex regex /a{3,1}/ cannot be compiled: the pattern is not valid
 regexpatterns.php:22:5 invalid-regex regex /[z-a]/ cannot be compiled: the pattern is not valid
 regexpatterns.php:23:5 invalid-regex regex /(/ cannot be compiled: the pattern is not valid
+regexpatterns.php:26:22 unescaped-pattern-delimiter preg_quote() needs the delimiter / of the pattern to quote it
 regexpatterns.php:27:5 invalid-regex regex /(/ cannot be compiled: the pattern is not valid
 regexpatterns.php:28:5 invalid-regex regex ~(~ cannot be compiled: the pattern is not valid
 regexpatterns.php:29:5 invalid-regex regex /b/z cannot be compiled: the pattern has an unknown modifier

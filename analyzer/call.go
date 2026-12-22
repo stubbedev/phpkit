@@ -320,11 +320,29 @@ func (a *Analyzer) arguments(list ast.ArgList, s *scope, d declared) []argument 
 }
 
 func (a *Analyzer) frameLambda(d declared, i int, args []argument) {
+	a.staticClosure(d, i, args[i])
 	if this, scope, ok := a.closureBinding(d, i, args); ok {
 		a.closureThis, a.closureScope = this, scope
 		return
 	}
 	a.frameThis(a.boundThis(d, i, args[i].name, args))
+}
+
+func staticLambda(e ast.Expr) bool {
+	if e.Kind() == ast.KindClosure {
+		return ast.Narrow[ast.Closure](e).Static()
+	}
+	return e.Kind() == ast.KindArrowFunction && ast.Narrow[ast.ArrowFunction](e).Static()
+}
+
+func (a *Analyzer) staticClosure(d declared, i int, arg argument) {
+	if !d.ok || !a.enabled.has(StaticClosureArgument) || !staticLambda(arg.value) {
+		return
+	}
+	c := callee{params: a.declaredParams(d)}
+	if j, ok := c.paramIndex(i, arg.name); ok && !a.closureThisOf(d, j).IsNil() {
+		a.breach(StaticClosureArgument, arg.span, msgStaticClosure, c.params[j].name, d.name)
+	}
 }
 
 func (a *Analyzer) frameThis(this types.Type) {
@@ -740,6 +758,7 @@ func (a *Analyzer) invoke(c callee, args []argument, at ast.Span) (types.Type, [
 		if a.enabled.has(UnresolvableTemplate) && !spreads(args) && !a.builtin(c) {
 			a.unresolvedTemplates(c, returns, matched, binds, at)
 		}
+		a.resolvableReturn(c, returns, binds, at)
 	}
 	a.literalSearched(c, matched)
 	a.checkFilter(c, matched)
@@ -1873,6 +1892,7 @@ func (a *Analyzer) call(c ast.Call, s *scope) types.Type {
 		if !guarded(s, names.Function, name) {
 			a.report(named(NonExistentFunction, fetch.Span(), name))
 		}
+		a.unknownCallee(c.Span())
 		return types.Type{}
 	}
 	a.nameCase(fn.Name(), name, fetch.Span())
@@ -2282,6 +2302,7 @@ func (a *Analyzer) newExpr(n ast.New, s *scope) types.Type {
 	case !ok:
 		a.instantiatedFrom(target.source, n.Class().Span())
 		a.unknownInstantiated(target.source, n.Span(), s)
+		a.unknownCallee(n.Span())
 		a.throwsAnything()
 		a.args(n.Args(), s)
 		if a.allOf(target.source, func(atom types.Type) bool { return isUnknown(atom) || isString(atom) }) {
@@ -2711,6 +2732,7 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool
 		named := constantNames(a.dynamicMethod(m.Name(), m.Args(), s))
 		switch {
 		case named.IsNil():
+			a.unknownCallee(m.Span())
 			a.args(m.Args(), s)
 			return types.Type{}
 		case named.IsUnion():
@@ -2729,6 +2751,9 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool
 	defer func() { a.targetBuf = a.targetBuf[:mark] }()
 	nullable, resolved := a.receiverMethods(MethodCall, object, name)
 	methods := a.targetBuf[mark:]
+	if !resolved {
+		a.unknownCallee(m.Span())
+	}
 	if !resolved || nullable && !m.Nullsafe() {
 		methods = nil
 	}
@@ -3459,6 +3484,7 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 		if named {
 			a.staticAccessOnScalar(staticMethodAccess, name, target, c.Span())
 		}
+		a.unknownCallee(c.Span())
 		a.args(c.Args(), s)
 		return types.Type{}
 	}
@@ -3495,6 +3521,7 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 	}
 	defer a.leaveCallee(a.enterCallee(c.ID()))
 	if !found {
+		a.unknownCallee(c.Span())
 		x := accessOf(k, receiver, name)
 		if c.Args().RestPlaceholder() {
 			if m, ok := a.extensionCalled(x); ok {

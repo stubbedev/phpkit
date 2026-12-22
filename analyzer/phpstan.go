@@ -693,6 +693,51 @@ const (
 	idNewDateTime                                    = "new.dateTime"
 	idNewDateTimeImmutable                           = "new.dateTimeImmutable"
 	idNewDateInterval                                = "new.dateInterval"
+	idFunctionUnusedParameter                        = "function.unusedParameter"
+	idMethodUnusedParameter                          = "method.unusedParameter"
+	idFunctionUnusedParameterFlow                    = "function.unusedParameterFlow"
+	idMethodUnusedParameterFlow                      = "method.unusedParameterFlow"
+	idConstructorUnusedParameter                     = "constructor.unusedParameter"
+	idConstructorUnusedParameterFlow                 = "constructor.unusedParameterFlow"
+	idTypeAliasDuplicate                             = "typeAlias.duplicate"
+	idTypeAliasInvalidName                           = "typeAlias.invalidName"
+	idTypeAliasInvalidType                           = "typeAlias.invalidType"
+	idTypeAliasUnresolvableType                      = "typeAlias.unresolvableType"
+	idTypeAliasShadowTemplate                        = "typeAlias.shadowTemplate"
+	idTypeAliasImportedTemplateType                  = "typeAlias.importedTemplateType"
+	idAssertAlreadyNarrowedType                      = "assert.alreadyNarrowedType"
+	idAssertImpossibleType                           = "assert.impossibleType"
+	idMethodChildAssertType                          = "method.childAssertType"
+	idAssertUnknownExpr                              = "assert.unknownExpr"
+	idAssertUnresolvableType                         = "assert.unresolvableType"
+	idAssertTrait                                    = "assert.trait"
+	idAssertProperty                                 = "assert.property"
+	idAssertSetHook                                  = "assert.setHook"
+	idSelfOutUnresolvableType                        = "selfOut.unresolvableType"
+	idParamClosureThisNonClosure                     = "paramClosureThis.nonClosure"
+	idParamImmediatelyInvokedCallableNonCallable     = "paramImmediatelyInvokedCallable.nonCallable"
+	idParamLaterInvokedCallableNonCallable           = "paramLaterInvokedCallable.nonCallable"
+	idPhpDocPhpstanTag                               = "phpDoc.phpstanTag"
+	idAssignReadOnlyPropertyByPhpDoc                 = "assign.readOnlyPropertyByPhpDoc"
+	idArgumentStaticClosure                          = "argument.staticClosure"
+	idArgumentInvalidPregQuote                       = "argument.invalidPregQuote"
+	idFunctionUnresolvableReturnType                 = "function.unresolvableReturnType"
+	idMethodUnresolvableReturnType                   = "method.unresolvableReturnType"
+	idStaticMethodUnresolvableReturnType             = "staticMethod.unresolvableReturnType"
+	idCallableUnresolvableReturnType                 = "callable.unresolvableReturnType"
+	idGenericsUnresolvable                           = "generics.unresolvable"
+	idMixinUnresolvableType                          = "mixin.unresolvableType"
+	idPropertyTagUnresolvableType                    = "propertyTag.unresolvableType"
+	idMethodTagUnresolvableType                      = "methodTag.unresolvableType"
+	idClassConstantUnresolvableType                  = "classConstant.unresolvableType"
+	idClassConstantInternal                          = "classConstant.internal"
+	idFunctionInternal                               = "function.internal"
+	idMethodInternal                                 = "method.internal"
+	idPropertyInternal                               = "property.internal"
+	idStaticMethodInternal                           = "staticMethod.internal"
+	idStaticPropertyInternal                         = "staticProperty.internal"
+	idNewInternalClass                               = "new.internalClass"
+	idTraitUseInternalTrait                          = "traitUse.internalTrait"
 )
 
 type identifier struct {
@@ -711,7 +756,7 @@ var (
 	methodOnNonObject   = []Code{NullMethodCall, PossiblyNullMethodCall, InvalidMethodCall, PossiblyInvalidMethodCall, MixedMethodCall}
 	readOnNonObject     = []Code{NullPropertyAccess, PossiblyNullPropertyAccess, InvalidPropertyAccess, PossiblyInvalidPropertyAccess, MixedPropertyAccess}
 	invalidDocblock     = []Code{InvalidDocblock}
-	unresolvableDocType = []Code{InvalidDocblock, UnresolvableConstant}
+	unresolvableDocType = []Code{InvalidDocblock, UnresolvableConstant, InvalidDocblockTag}
 )
 
 var phpstanIdentifiers = []identifier{
@@ -739,7 +784,7 @@ var phpstanIdentifiers = []identifier{
 	{idParameterUnresolvableType, unresolvableDocType},
 	{idReturnUnresolvableType, unresolvableDocType},
 	{idPropertyUnresolvableType, unresolvableDocType},
-	{idVarTagUnresolvableType, invalidDocblock},
+	{idVarTagUnresolvableType, unresolvableDocType},
 	{idIgnoreUnmatched, []Code{UnusedPragma}},
 	{idReturnMissing, []Code{MissingReturnStatement}},
 	{idDeadCodeUnreachable, []Code{UnreachableCode}},
@@ -1405,6 +1450,51 @@ var phpstanIdentifiers = []identifier{
 	{idNewDateTime, []Code{InvalidDate}},
 	{idNewDateTimeImmutable, []Code{InvalidDate}},
 	{idNewDateInterval, []Code{InvalidDuration}},
+	{idFunctionUnusedParameter, []Code{UnusedLocalParameter}},
+	{idMethodUnusedParameter, []Code{UnusedLocalParameter}},
+	{idFunctionUnusedParameterFlow, []Code{UnusedLocalParameterFlow}},
+	{idMethodUnusedParameterFlow, []Code{UnusedLocalParameterFlow}},
+	{idConstructorUnusedParameter, []Code{UnusedConstructorParameter}},
+	{idConstructorUnusedParameterFlow, []Code{UnusedConstructorParameterFlow}},
+	{idTypeAliasDuplicate, []Code{InvalidTypeAlias}},
+	{idTypeAliasInvalidName, []Code{InvalidTypeAlias}},
+	{idTypeAliasInvalidType, []Code{InvalidTypeAlias}},
+	{idTypeAliasUnresolvableType, []Code{InvalidTypeAlias}},
+	{idTypeAliasShadowTemplate, []Code{InvalidTypeAlias}},
+	{idTypeAliasImportedTemplateType, []Code{InvalidTypeAlias}},
+	{idAssertAlreadyNarrowedType, []Code{RedundantAssertTag}},
+	{idAssertImpossibleType, []Code{ImpossibleAssertTag}},
+	{idMethodChildAssertType, []Code{WeakerAssertTag}},
+	{idAssertUnknownExpr, []Code{InvalidDocblockTag}},
+	{idAssertUnresolvableType, []Code{InvalidDocblockTag}},
+	{idAssertTrait, []Code{InvalidDocblockTag}},
+	{idAssertProperty, []Code{InvalidDocblockTag}},
+	{idAssertSetHook, []Code{InvalidDocblockTag}},
+	{idSelfOutUnresolvableType, []Code{InvalidDocblockTag}},
+	{idParamClosureThisNonClosure, []Code{InvalidDocblockTag}},
+	{idParamImmediatelyInvokedCallableNonCallable, []Code{InvalidDocblockTag}},
+	{idParamLaterInvokedCallableNonCallable, []Code{InvalidDocblockTag}},
+	{idPhpDocPhpstanTag, []Code{InvalidDocblockTag}},
+	{idAssignReadOnlyPropertyByPhpDoc, []Code{ReadonlyPropertyWrite}},
+	{idArgumentStaticClosure, []Code{StaticClosureArgument}},
+	{idArgumentInvalidPregQuote, []Code{UnescapedPatternDelimiter}},
+	{idFunctionUnresolvableReturnType, []Code{UnresolvableReturn}},
+	{idMethodUnresolvableReturnType, []Code{UnresolvableReturn}},
+	{idStaticMethodUnresolvableReturnType, []Code{UnresolvableReturn}},
+	{idCallableUnresolvableReturnType, []Code{UnresolvableReturn}},
+	{idGenericsUnresolvable, []Code{InvalidDocblockTag}},
+	{idMixinUnresolvableType, []Code{InvalidDocblockTag}},
+	{idPropertyTagUnresolvableType, []Code{InvalidDocblockTag}},
+	{idMethodTagUnresolvableType, []Code{InvalidDocblockTag}},
+	{idClassConstantUnresolvableType, []Code{InvalidDocblockTag}},
+	{idClassConstantInternal, []Code{InternalUsage}},
+	{idFunctionInternal, []Code{InternalUsage}},
+	{idMethodInternal, []Code{InternalUsage}},
+	{idPropertyInternal, []Code{InternalUsage}},
+	{idStaticMethodInternal, []Code{InternalUsage}},
+	{idStaticPropertyInternal, []Code{InternalUsage}},
+	{idNewInternalClass, []Code{InternalUsage}},
+	{idTraitUseInternalTrait, []Code{InternalUsage}},
 }
 
 var identifierCodes = func() map[string]codeSet {

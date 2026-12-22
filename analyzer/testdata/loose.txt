@@ -182,6 +182,7 @@ callablenames.php:333:8 invalid-argument argument $c of App\CallableNames\tm exp
 callablenames.php:334:8 invalid-argument argument $c of App\CallableNames\ta expects callable, 5 given
 callablenames.php:335:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, 5 given
 callablenames.php:336:8 invalid-argument argument $c of App\CallableNames\tu expects callable(): (int|string), 5 given
+callablenames.php:355:1 invalid-docblock-tag @param of $is has the type array{App\CallableNames\Holder7&Countable, 'vd'}, which no value can have
 callablenames.php:361:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, array{object, string} given
 callablenames.php:368:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, array{class-string, 'x'} given
 callablenames.php:370:8 invalid-argument argument $c of App\CallableNames\tv expects callable(): void, array{class-string<App\CallableNames\Holder7>, 'vd'} given
@@ -285,6 +286,8 @@ nullableoffsets.php:34:11 invalid-offset-unset offset int cannot be unset on boo
 nullablepurity.php:16:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
 nullablewrites.php:21:15 invalid-property-assignment-value property $p of Nullablewrites\U expects int<0, 5>, 18 given
 nullablewrites.php:21:24 invalid-property-assignment-value property $p of Nullablewrites\U expects int<0, 5>, 9 given
+nullablewrites.php:43:19 unused-constructor-parameter Nullablewrites\EP::__construct never uses its parameter $a
+nullablewrites.php:43:19 unused-constructor-parameter Nullablewrites\EP::__construct never uses its parameter $b
 nullablewrites.php:45:57 non-existent-property property Nullablewrites\Dyn::$zz does not exist
 nullablewrites.php:45:65 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
 nullablewrites.php:45:85 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
@@ -341,6 +344,7 @@ unioncalls.php:37:5 unused-pure-result calling strlen on its own has no effect: 
 unioncalls.php:37:13 invalid-argument argument $string of strlen expects string, array given
 unioncalls.php:38:11 invalid-argument argument $c of App\UnionCalls\A::i expects int, array{} given
 unioncalls.php:39:11 invalid-argument argument $c of App\UnionCalls\A::i expects int, array{1} given
+unpacking.php:15:5 unused-constructor-parameter App\Loose\Unpacking\Target::__construct never uses its parameter $values
 unpacking.php:61:11 invalid-array-unpacking unpacking TB into an array, which is not iterable
 unpacking.php:72:11 invalid-array-unpacking unpacking int into an array, which is not iterable
 unpacking.php:73:11 invalid-array-unpacking unpacking int|null into an array, which is not iterable

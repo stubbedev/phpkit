@@ -17,6 +17,7 @@ strict.php:6:138 invalid-step-operand ++ on string
 strict.php:6:153 invalid-operand + on string and 1
 strict.php:6:171 invalid-step-operand -- on string
 strict.php:6:186 invalid-step-operand -- on string
+strict.php:5:27 unused-local-parameter Strict\s_arith\f never uses its parameter $b
 strict.php:6:123 overwritten-step value of $c after the step is overwritten before it is read
 strict.php:6:140 overwritten-step value of $c after the step is overwritten before it is read
 strict.php:6:153 overwritten-assignment value assigned to $c is overwritten before it is read
@@ -77,6 +78,7 @@ strict.php:59:10 invalid-constant-name $n names a class constant but is 1|string
 strict.php:64:6 disallowed-construct empty() is not allowed
 strict.php:69:6 loose-comparison loose comparison with ==
 strict.php:70:6 loose-comparison loose comparison with !=
+strict.php:74:16 unused-local-parameter Strict\s_for_variableOverwrite\f never uses its parameter $i
 strict.php:74:74 overwritten-foreach-value foreach value $i is overwritten before it is read
 strict.php:74:97 unused-foreach-key foreach key $i is never read
 strict.php:74:1 void-without-effects Strict\s_for_variableOverwrite\f returns nothing and has no effects

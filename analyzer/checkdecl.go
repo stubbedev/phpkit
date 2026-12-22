@@ -117,6 +117,7 @@ func (a *Analyzer) memberDeclarations(decl codex.ClassLike, in codex.Class) {
 			a.finalPrivate(in, m)
 			a.overrides(in, look, memberHead(m), a.overrideSignature(in, look, memberHead(m)))
 			a.docblockSignature(m, func(t types.Type) types.Type { return look.InClass(a.arena, t) }, memberHead(m))
+			a.assertTags(m, a.lookupParams(in, look), a.assertedThis(in, m), memberHead(m))
 			a.memberGenerics(in, m, memberHead(m))
 			a.knownClasses(m, memberHead(m))
 		case m.Kind() == symbols.Property:

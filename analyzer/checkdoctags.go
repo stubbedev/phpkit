@@ -25,6 +25,7 @@ const (
 	msgMixinType         = "@mixin needs an object type, not %s"
 	msgShadowedTemplate  = "@template %s of %s shadows the one of class %s"
 	msgAliasTemplate     = "@template %s of %s has the name of a type alias"
+	msgInvokedParam      = "@%s is for a callable parameter, but $%s has the type %s"
 	msgUndeterminedParam = "@template %s of %s is not used by any parameter"
 )
 
@@ -54,7 +55,16 @@ func (a *Analyzer) classTags(decl codex.ClassLike) {
 	if !a.enabled.has(InvalidDocblockTag) {
 		return
 	}
+	a.resolvableAncestors(decl)
+	for m := range decl.Members() {
+		at := memberHead(m)
+		if m.Origin() != codex.Declared {
+			at = headOf(decl)
+		}
+		a.resolvableMember(m, subject{class: decl.Name(), name: m.Name()}, at)
+	}
 	for t := range decl.Mixins() {
+		a.resolvableTag(phpdoc.TagMixin, subject{name: decl.Name()}, t, headOf(decl))
 		if a.allOf(a.expand(t), isScalar) {
 			a.breach(InvalidDocblockTag, headOf(decl), msgMixinType, t.Describe())
 		}
@@ -149,6 +159,8 @@ func (a *Analyzer) memberTags(m codex.Member, class codex.ClassLike, at ast.Span
 	if !a.enabled.has(InvalidDocblockTag) {
 		return
 	}
+	a.resolvableTag(phpdoc.TagSelfOut, owner, m.SelfOut(), at)
+	a.invokedParams(m, at)
 	if returns := m.Type(); a.features&FeatureCheckAssertTags == 0 || m.NumAssertions() == 0 || returns.IsNil() || a.allOf(a.expand(a.branches(returns)), isBoolean) {
 		return
 	}
@@ -174,6 +186,24 @@ func (a *Analyzer) selfOutTag(m codex.Member, owner subject, at ast.Span) {
 	}
 	if t := a.expand(out); !a.check.Contains(a.arena.Class(owner.class), t) {
 		a.breach(InvalidDocblockTag, at, msgForeignSelfOut, phpdoc.TagSelfOut, owner, out, owner.class)
+	}
+}
+
+func (a *Analyzer) invokedParams(m codex.Member, at ast.Span) {
+	for p := range m.Params() {
+		native := a.expand(p.Native())
+		if native.IsNil() || !a.allOf(native, isScalar) {
+			continue
+		}
+		if !p.ClosureThis().IsNil() {
+			a.breach(InvalidDocblockTag, at, msgInvokedParam, phpdoc.TagParamClosureThis, p.Name(), native.Describe())
+		}
+		if p.Doc()&codex.ImmediatelyInvoked != 0 && !a.anyOf(native, isString) {
+			a.breach(InvalidDocblockTag, at, msgInvokedParam, phpdoc.TagParamImmediatelyInvokedCallable, p.Name(), native.Describe())
+		}
+		if p.Doc()&codex.LaterInvoked != 0 && !a.anyOf(native, isString) {
+			a.breach(InvalidDocblockTag, at, msgInvokedParam, phpdoc.TagParamLaterInvokedCallable, p.Name(), native.Describe())
+		}
 	}
 }
 

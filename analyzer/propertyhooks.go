@@ -6,6 +6,7 @@ import (
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/phpdoc"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
@@ -62,7 +63,7 @@ func (a *Analyzer) hookedProperty(k, trait codex.Class, p hookedProperty) {
 		if set {
 			voidHook = codex.VoidThrowsSetHook
 		}
-		f := function{subject: subject{class: k.Name(), name: p.name}, hooked: p.name, voidThrows: look.Member().Body()&voidHook != 0, class: k, trait: trait, inClass: true, returns: typ, head: bodyHead{params: h.Params(), returnsRef: h.ByRef()}}
+		f := function{subject: subject{class: k.Name(), name: p.name}, hooked: p.name, voidThrows: look.Member().Body()&voidHook != 0, class: k, trait: trait, inClass: true, returns: typ, pure: a.pureHook(h), head: bodyHead{params: h.Params(), returnsRef: h.ByRef()}}
 		s := a.fresh()
 		s.set(token.TextThis, certain(this))
 		if set {
@@ -97,6 +98,17 @@ func (a *Analyzer) hookedProperty(k, trait codex.Class, p hookedProperty) {
 		}
 		a.release(s)
 	}
+}
+
+func (a *Analyzer) pureHook(h ast.PropertyHook) bool {
+	if h.Doc() == (ast.Span{}) {
+		return false
+	}
+	a.doc.Parse(a.src.Text, h.Doc())
+	for range a.doc.TagsOf(phpdoc.TagPure) {
+		return true
+	}
+	return false
 }
 
 func (a *Analyzer) parentHook(c ast.StaticCall, s *scope) (types.Type, bool) {

@@ -75,6 +75,7 @@ func (a *Analyzer) overrideSignature(k codex.Class, look codex.Lookup, head ast.
 	a.overrideParams(o)
 	a.overrideNames(o)
 	a.overridePurity(o)
+	a.overrideAsserts(o)
 	a.overrideContract(o)
 	a.overrideReturn(o)
 	return o.broken

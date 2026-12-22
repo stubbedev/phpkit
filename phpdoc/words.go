@@ -73,6 +73,9 @@ const (
 
 	TextParamTag      = string(rune(token.CharAt)) + nameParam
 	TextThrowsTag     = string(rune(token.CharAt)) + nameThrows
+	TextPHPStanTag    = string(rune(token.CharAt)) + prefixPHPStan
+	TextAssertTag     = TextPHPStanTag + nameAssert
+	TextTypeAliasEnd  = string(rune(token.CharMinus)) + nameType
 	TextUnion         = string(rune(token.CharVerticalBar))
 	TextIntersection  = string(rune(token.CharAmpersand))
 	TextListSeparator = string(rune(token.CharComma)) + string(rune(token.CharSpace))
@@ -199,4 +202,11 @@ func isWordIn(words map[string]struct{}, text string, buf *[]byte) bool {
 	*buf = token.AppendLowerASCII((*buf)[:0], text)
 	_, ok := words[string(*buf)]
 	return ok
+}
+
+var objectWords = set(token.TextStatic, token.TextObject, KeywordCallableObject, KeywordPureClosure, KeywordStaticClosure, KeywordStaticPureClosure)
+
+func NamesNonObject(word string) bool {
+	var buf []byte
+	return isWordIn(keywords, word, &buf) && !isWordIn(objectWords, word, &buf)
 }

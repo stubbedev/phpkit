@@ -1,0 +1,467 @@
+arguments.php:44:10 static-closure-argument a static closure passed for $f of Arguments\bind cannot be bound to an object
+arguments.php:50:10 static-closure-argument a static closure passed for $f of Arguments\bind cannot be bound to an object
+arguments.php:51:10 static-closure-argument a static closure passed for $f of Arguments\bind cannot be bound to an object
+arguments.php:52:14 static-closure-argument a static closure passed for $f of bind cannot be bound to an object
+arguments.php:53:20 static-closure-argument a static closure passed for $f of bind cannot be bound to an object
+arguments.php:54:25 static-closure-argument a static closure passed for $f of bindStatic cannot be bound to an object
+arguments.php:54:51 static-closure-argument a static closure passed for $f of bindStatic cannot be bound to an object
+arguments.php:57:17 static-closure-argument a static closure passed for $f of __construct cannot be bound to an object
+arguments.php:58:10 static-closure-argument a static closure passed for $f of Arguments\bind cannot be bound to an object
+arguments.php:65:22 unescaped-pattern-delimiter preg_quote() needs the delimiter / of the pattern to quote it
+arguments.php:69:22 unescaped-pattern-delimiter preg_quote() needs the delimiter ~ of the pattern to quote it
+arguments.php:70:22 unescaped-pattern-delimiter preg_quote() quotes the delimiter /, but the pattern uses ~
+arguments.php:71:23 unescaped-pattern-delimiter preg_quote() needs the delimiter ~ of the pattern to quote it
+arguments.php:71:46 unescaped-pattern-delimiter preg_quote() needs the delimiter ~ of the pattern to quote it
+arguments.php:75:28 unescaped-pattern-delimiter preg_quote() needs the delimiter ~ of the pattern to quote it
+arguments.php:76:25 unescaped-pattern-delimiter preg_quote() needs the delimiter ~ of the pattern to quote it
+arguments.php:77:24 unescaped-pattern-delimiter preg_quote() needs the delimiter ~ of the pattern to quote it
+arguments.php:78:33 unescaped-pattern-delimiter preg_quote() needs the delimiter ~ of the pattern to quote it
+arguments.php:79:31 unescaped-pattern-delimiter preg_quote() needs the delimiter ~ of the pattern to quote it
+arguments.php:80:44 unescaped-pattern-delimiter preg_quote() quotes the delimiter /, but the pattern uses ~
+arguments.php:81:24 unescaped-pattern-delimiter preg_quote() needs the delimiter ~ of the pattern to quote it
+arguments.php:82:21 unescaped-pattern-delimiter preg_quote() needs the delimiter ~ of the pattern to quote it
+arguments.php:83:15 invalid-argument argument $pattern of preg_grep expects string, array{non-falsy-string} given
+arguments.php:86:23 unescaped-pattern-delimiter preg_quote() needs the delimiter / of the pattern to quote it
+arguments.php:87:23 unescaped-pattern-delimiter preg_quote() needs the delimiter / of the pattern to quote it
+arguments.php:91:22 unescaped-pattern-delimiter preg_quote() quotes the delimiter , but the pattern uses /
+arguments.php:100:23 unescaped-pattern-delimiter preg_quote() needs the delimiter / of the pattern to quote it
+arguments.php:106:24 unescaped-pattern-delimiter preg_quote() needs the delimiter / of the pattern to quote it
+assertoverrides.php:8:16 invalid-docblock-tag @phpstan-assert has no effect on property MoreAsserts\Hooked::$plain
+assertoverrides.php:15:9 invalid-docblock-tag @phpstan-assert has no effect on the set hook of MoreAsserts\Hooked::$hooked
+assertoverrides.php:76:5 weaker-assert-tag MoreAsserts\Concrete::b does not narrow $value as MoreAsserts\Generic::b, which it overrides, does
+assertoverrides.php:79:5 weaker-assert-tag MoreAsserts\Concrete::c does not narrow $value as MoreAsserts\Generic::c, which it overrides, does
+assertoverrides.php:82:5 weaker-assert-tag MoreAsserts\Concrete::d does not narrow $value as MoreAsserts\Generic::d, which it overrides, does
+assertoverrides.php:85:5 weaker-assert-tag MoreAsserts\Concrete::e does not narrow $value as MoreAsserts\Generic::e, which it overrides, does
+assertoverrides.php:88:5 weaker-assert-tag MoreAsserts\Concrete::f does not narrow $this->x as MoreAsserts\Generic::f, which it overrides, does
+assertoverrides.php:88:5 invalid-docblock-tag @phpstan-assert names $this->y, which does not exist
+assertoverrides.php:91:5 weaker-assert-tag MoreAsserts\Concrete::g does not narrow $value as MoreAsserts\Generic::g, which it overrides, does
+assertoverrides.php:104:5 weaker-assert-tag MoreAsserts\Third::a does not narrow $value as MoreAsserts\Concrete::a, which it overrides, does
+assertoverrides.php:112:5 impossible-assert-tag @phpstan-assert for $this can never hold: the type is $this(MoreAsserts\Fin)
+assertoverrides.php:135:5 impossible-assert-tag @phpstan-assert for $x can never hold: the type is Countable
+assertoverrides.php:140:5 impossible-assert-tag @phpstan-assert for $x can never hold: the type is stdClass
+assertoverrides.php:160:5 non-existent-class class MoreAsserts\MissingClass does not exist
+assertoverrides.php:175:5 redundant-assert-tag @phpstan-assert for $x tells nothing new: the type is already int
+assertoverrides.php:180:5 impossible-assert-tag @phpstan-assert for $x can never hold: the type is float
+assertoverrides.php:185:5 impossible-assert-tag @phpstan-assert for $x can never hold: the type is string
+assertoverrides.php:194:5 redundant-assert-tag @phpstan-assert for $x tells nothing new: the type is already T
+assertoverrides.php:203:5 impossible-assert-tag @phpstan-assert for $x can never hold: the type is T
+assertoverrides.php:213:5 redundant-assert-tag @phpstan-assert for $x tells nothing new: the type is already DateTime
+assertoverrides.php:150:5 missing-parameter-type MoreAsserts\Fin::h has parameter $x with no type
+assertoverrides.php:165:5 missing-iterable-value-type MoreAsserts\Fin::k has parameter $x with no value type in iterable type array
+assertoverrides.php:170:5 missing-iterable-value-type MoreAsserts\Fin::l has parameter $x with no value type in iterable type array
+assertoverrides.php:218:5 missing-iterable-value-type MoreAsserts\Fin::t has parameter $x with no value type in iterable type iterable
+assertoverrides.php:223:5 missing-iterable-value-type MoreAsserts\Fin::u has parameter $x with no value type in iterable type array
+assertoverrides.php:228:23 implicitly-nullable-parameter parameter $x is implicitly nullable through its default null, which PHP 8.4 deprecates
+asserttags.php:17:5 redundant-assert-tag @phpstan-assert for $this->prop tells nothing new: the type is already int
+asserttags.php:22:5 impossible-assert-tag @phpstan-assert for $this->prop can never hold: the type is int
+asserttags.php:37:5 invalid-docblock-tag @phpstan-assert names $this->missing, which does not exist
+asserttags.php:42:5 invalid-docblock-tag @phpstan-assert names $this->missingProperty, which does not exist
+asserttags.php:47:5 redundant-assert-tag @phpstan-assert for $this tells nothing new: the type is already $this(AssertTags\Holder)
+asserttags.php:57:5 impossible-assert-tag @phpstan-assert for $other->prop can never hold: the type is int
+asserttags.php:63:1 redundant-assert-tag @phpstan-assert for $value tells nothing new: the type is already int
+asserttags.php:68:1 impossible-assert-tag @phpstan-assert for $value can never hold: the type is int
+asserttags.php:73:1 redundant-assert-tag @phpstan-assert for $value tells nothing new: the type is already int
+asserttags.php:78:1 impossible-assert-tag @phpstan-assert for $value can never hold: the type is int
+asserttags.php:83:1 impossible-assert-tag @phpstan-assert-if-true for $value can never hold: the type is int
+asserttags.php:89:1 redundant-assert-tag @phpstan-assert-if-false for $value tells nothing new: the type is already int
+asserttags.php:95:1 invalid-docblock-tag @phpstan-assert for $value has a type no value can have
+asserttags.php:100:1 invalid-docblock-tag AssertTags\Tr is a trait, not a class
+asserttags.php:105:1 redundant-assert-tag @phpstan-assert for $value tells nothing new: the type is already mixed
+asserttags.php:110:1 redundant-assert-tag @phpstan-assert for $value tells nothing new: the type is already int
+asserttags.php:114:7 trait-unused trait AssertTags\Tr is used by no analysed class, so its methods are not analysed
+asserttags.php:123:1 redundant-assert-tag @phpstan-assert for $value tells nothing new: the type is already T
+asserttags.php:151:1 missing-iterable-value-type AssertTags\lists has parameter $value with no value type in iterable type array
+asserttags.php:156:1 missing-iterable-value-type AssertTags\arrays has parameter $value with no value type in iterable type array
+asserttags.php:156:1 redundant-assert-tag @phpstan-assert for $value tells nothing new: the type is already array
+asserttags.php:161:1 missing-iterable-value-type AssertTags\iterables has parameter $value with no value type in iterable type array
+asserttags.php:161:1 redundant-assert-tag @phpstan-assert for $value tells nothing new: the type is already array
+asserttags.php:171:1 redundant-assert-tag @phpstan-assert for $value tells nothing new: the type is already int
+asserttags.php:176:1 redundant-assert-tag @phpstan-assert for $value tells nothing new: the type is already int
+asserttags.php:184:1 redundant-assert-tag @phpstan-assert for $value tells nothing new: the type is already int
+asserttags.php:242:5 weaker-assert-tag AssertTags\ChildAsserts::b does not narrow $value as AssertTags\ParentAsserts::b, which it overrides, does
+asserttags.php:252:5 weaker-assert-tag AssertTags\ChildAsserts::d does not narrow $value as AssertTags\ParentAsserts::d, which it overrides, does
+asserttags.php:252:5 weaker-assert-tag AssertTags\ChildAsserts::d does not narrow $value as AssertTags\ParentAsserts::d, which it overrides, does
+asserttags.php:258:5 weaker-assert-tag AssertTags\ChildAsserts::e does not narrow $value as AssertTags\ParentAsserts::e, which it overrides, does
+asserttags.php:264:5 weaker-assert-tag AssertTags\ChildAsserts::f does not narrow $value as AssertTags\ParentAsserts::f, which it overrides, does
+asserttags.php:270:5 weaker-assert-tag AssertTags\ChildAsserts::g does not narrow $renamed as AssertTags\ParentAsserts::g, which it overrides, does
+asserttags.php:290:5 weaker-assert-tag AssertTags\Implementing::i does not narrow $value as AssertTags\AssertsInterface::i, which it overrides, does
+docs.php:18:11 invalid-docblock class-string<self>: self outside a class
+docs.php:28:115 non-existent-class class Docs\Missing does not exist
+docs.php:28:1 invalid-docblock-tag @return of Docs\names has the type class-string<T>, which no value can have
+docs.php:28:1 invalid-docblock-tag @param of $a has the type class-string<T>, which no value can have
+docs.php:28:1 invalid-docblock-tag @param of $b has the type class-string<U>, which no value can have
+docs.php:28:1 invalid-docblock-tag @param of $e has the type class-string<int>, which no value can have
+docs.php:28:1 invalid-docblock-tag @param of $m has the type int&string, which no value can have
+docs.php:28:1 invalid-docblock-tag @param of $n has the type int<5, 1>, which no value can have
+docs.php:28:1 invalid-docblock-tag @param of $o has the type int&string, which no value can have
+docs.php:28:1 invalid-docblock-tag @param of $p has the type array<class-string<int>>, which no value can have
+docs.php:28:34 unused-local-parameter Docs\names never uses its parameter $b
+docs.php:28:45 unused-local-parameter Docs\names never uses its parameter $c
+docs.php:28:56 unused-local-parameter Docs\names never uses its parameter $d
+docs.php:28:67 unused-local-parameter Docs\names never uses its parameter $e
+docs.php:28:78 unused-local-parameter Docs\names never uses its parameter $f
+docs.php:28:89 unused-local-parameter Docs\names never uses its parameter $g
+docs.php:28:100 unused-local-parameter Docs\names never uses its parameter $h
+docs.php:28:111 unused-local-parameter Docs\names never uses its parameter $i
+docs.php:28:122 unused-local-parameter Docs\names never uses its parameter $j
+docs.php:28:133 unused-local-parameter Docs\names never uses its parameter $k
+docs.php:28:144 unused-local-parameter Docs\names never uses its parameter $l
+docs.php:28:148 unused-local-parameter Docs\names never uses its parameter $m
+docs.php:28:156 unused-local-parameter Docs\names never uses its parameter $n
+docs.php:28:164 unused-local-parameter Docs\names never uses its parameter $o
+docs.php:28:174 unused-local-parameter Docs\names never uses its parameter $p
+docs.php:38:16 invalid-property-default the default of property $b of Docs\Existing is 1, which int&string does not accept
+docs.php:40:19 invalid-property-default the default of property $c of Docs\Existing is '', which class-string<Docs\Existing|null> does not accept
+docs.php:42:19 invalid-property-default the default of property $d of Docs\Existing is '', which class-string<static(Docs\Existing)> does not accept
+docs.php:44:19 invalid-property-default the default of property $e of Docs\Existing is '', which class-string<Docs\Existing> does not accept
+docs.php:52:12 missing-iterable-value-type Docs\Existing::$i type with no value type in iterable type Traversable&Countable
+docs.php:36:12 invalid-docblock-tag @var of Docs\Existing::a has the type int&string, which no value can have
+docs.php:38:16 invalid-docblock-tag @var of Docs\Existing::b has the type int&string, which no value can have
+docs.php:40:19 invalid-docblock-tag @var of Docs\Existing::c has the type class-string<Docs\Existing|null>, which no value can have
+docs.php:46:18 invalid-docblock-tag @var of Docs\Existing::f has the type array<int&string>, which no value can have
+docs.php:54:12 invalid-docblock-tag @var of Docs\Existing::j has the type Docs\Existing&Docs\Final_, which no value can have
+docs.php:56:12 invalid-docblock-tag @var of Docs\Existing::k has the type array{a: int}&array{b: string}, which no value can have
+docs.php:62:12 invalid-docblock-tag @var of Docs\Existing::n has the type Closure&Countable, which no value can have
+docs.php:66:12 invalid-docblock-tag @var of Docs\Existing::p has the type array&Countable, which no value can have
+docs.php:76:12 invalid-docblock-tag @var of Docs\Existing::u has the type DateTime&DateTimeImmutable, which no value can have
+docs.php:78:12 invalid-docblock-tag @var of Docs\Existing::v has the type Docs\Existing&Docs\E, which no value can have
+docs.php:81:5 invalid-docblock-tag @return of Docs\Existing::a has the type int&string, which no value can have
+docs.php:87:5 invalid-docblock-tag @param of Docs\Existing::$x has the type int&string, which no value can have
+docs.php:102:1 invalid-docblock-tag @return of Docs\ret has the type list<class-string<int>>, which no value can have
+docs.php:104:9 invalid-docblock-tag @var of x has the type int&string, which no value can have
+docs.php:105:5 unread-variable variable $x is never read
+docs.php:114:1 invalid-docblock-tag @return of Docs\templated has the type T&string, which no value can have
+docs.php:114:1 invalid-docblock-tag @param of $x has the type T&string, which no value can have
+internals.php:69:9 internal-usage Vendor\Lib\hidden is internal
+internals.php:75:14 internal-usage Vendor\Lib\Open::A is internal
+internals.php:76:14 internal-usage Vendor\Lib\Open::p is internal
+internals.php:77:14 internal-usage Vendor\Lib\Open::s is internal
+internals.php:78:9 internal-usage Vendor\Lib\Open::m is internal
+internals.php:79:9 internal-usage Vendor\Lib\Open::sm is internal
+internals.php:80:9 internal-usage Vendor\Lib\Hidden is internal
+internals.php:80:9 unused-pure-result calling Vendor\Lib\Hidden on its own has no effect: it is pure and its result is not used
+internals.php:81:14 impossible-condition $o instanceof Hidden is always false
+internals.php:83:14 internal-usage Vendor\Lib\Open::m is internal
+internals.php:84:14 internal-usage Vendor\Lib\hidden is internal
+internals.php:83:9 unread-variable variable $f is never read
+internals.php:84:9 unread-variable variable $g is never read
+internals.php:123:5 internal-usage Vendor\Lib\hidden is internal
+phpstantags.php:68:9 invalid-docblock-tag phpstan-unknown is not a tag PHPStan knows
+phpstantags.php:73:9 invalid-docblock-tag phpstan-parm is not a tag PHPStan knows
+phpstantags.php:76:13 invalid-docblock-tag phpstan-foo is not a tag PHPStan knows
+phpstantags.php:78:13 invalid-docblock-tag phpstan-foo is not a tag PHPStan knows
+phpstantags.php:85:13 invalid-docblock-tag phpstan-bar is not a tag PHPStan knows
+phpstantags.php:90:9 invalid-docblock-tag phpstan-prop is not a tag PHPStan knows
+phpstantags.php:93:9 invalid-docblock-tag phpstan-konst is not a tag PHPStan knows
+phpstantags.php:133:5 invalid-docblock-tag phpstan-nonsense is not a tag PHPStan knows
+phpstantags.php:138:5 invalid-docblock-tag phpstan-nonsense2 is not a tag PHPStan knows
+phpstantags.php:5:7 trait-unused trait DocTags\Tr is used by no analysed class, so its methods are not analysed
+phpstantags.php:16:1 invalid-docblock-tag DocTags\Tr is a trait, not a class
+phpstantags.php:19:5 excess-type-arguments DocTags\MixesTrait<DocTags\Tr> gives 1 type arguments, but DocTags\MixesTrait takes 0
+phpstantags.php:19:5 invalid-trait-use DocTags\Tr is a trait, not a class
+phpstantags.php:24:5 invalid-trait-use DocTags\Tr is a trait, not a class
+phpstantags.php:24:5 invalid-docblock-tag @phpstan-self-out of DocTags\MixesTrait::b is DocTags\Tr, which is not a DocTags\MixesTrait
+phpstantags.php:29:5 invalid-docblock-tag @phpstan-self-out of DocTags\MixesTrait::c is int, which is not a DocTags\MixesTrait
+phpstantags.php:44:5 invalid-docblock-tag @phpstan-self-out of DocTags\MixesTrait::f is DocTags\Existing, which is not a DocTags\MixesTrait
+phpstantags.php:54:5 invalid-docblock-tag @phpstan-self-out of DocTags\MixesTrait::h is stdClass, which is not a DocTags\MixesTrait
+phpstantags.php:59:5 invalid-docblock-tag @phpstan-self-out of DocTags\MixesTrait::i is stdClass, which is not a DocTags\MixesTrait
+phpstantags.php:81:13 redundant-condition $a is always true
+phpstantags.php:86:13 redundant-condition $b is always true
+phpstantags.php:126:5 invalid-docblock-tag DocTags\Tr is a trait, not a class
+phpstantags.php:126:10 array-to-string-conversion echo converts DocTags\Tr to a string
+phpstantags.php:128:5 invalid-docblock-tag DocTags\Tr is a trait, not a class
+phpstantags.php:130:5 invalid-docblock-tag DocTags\Tr is a trait, not a class
+phpstantags.php:128:5 unread-variable variable $y is never read
+phpstantags.php:130:5 unread-variable variable $z is never read
+phpstantags.php:153:1 invalid-docblock-tag DocTags\Tr is a trait, not a class
+phpstantags.php:162:1 invalid-template-declaration @template \stdClass of DocTags\templates has the name of the class stdClass
+phpstantags.php:162:1 invalid-template-declaration @template stdClass of DocTags\templates has the name of the class stdClass
+phpstantags.php:162:1 undetermined-template @template \stdClass of DocTags\templates is not used by any parameter
+phpstantags.php:162:1 undetermined-template @template stdClass of DocTags\templates is not used by any parameter
+phpstantags.php:162:1 undetermined-template @template Tr of DocTags\templates is not used by any parameter
+phpstantags.php:176:1 invalid-docblock-tag DocTags\Tr is a trait, not a class
+phpstantags.php:189:1 invalid-docblock-tag @param-closure-this is for a callable parameter, but $b has the type int
+phpstantags.php:203:1 invalid-docblock-tag @param-immediately-invoked-callable is for a callable parameter, but $b has the type int
+phpstantags.php:212:5 invalid-docblock-tag @param-later-invoked-callable is for a callable parameter, but $a has the type int
+phpstantags.php:219:5 invalid-docblock-tag @param-closure-this is for a callable parameter, but $a has the type int
+purity.php:54:13 impure-output pure Purity\Hooked::taggedHook writes output
+purity.php:89:12 impure-function-call pure Purity\concat calls impure code
+purity.php:95:15 impure-function-call pure Purity\interpolated calls impure code
+purity.php:101:12 impure-function-call pure Purity\cast calls impure code
+purity.php:113:12 impure-function-call pure Purity\unsurely calls impure code
+purity.php:119:12 impure-function-call pure Purity\maybeString calls impure code
+purity.php:125:12 impure-function-call pure Purity\stringable calls impure code
+purity.php:156:5 impure-property-write pure Purity\writesNew writes to a property
+purity.php:194:18 impure-function-call pure Purity\unknownCallee calls impure code
+purity.php:200:18 impure-function-call pure Purity\unknownClosure calls impure code
+purity.php:206:18 possibly-invalid-function-call invoking string, which might not be callable
+purity.php:206:18 impure-function-call pure Purity\byName calls impure code
+purity.php:212:12 non-existent-function function doesNotExist does not exist
+purity.php:212:12 impure-function-call pure Purity\missing calls impure code
+purity.php:218:16 non-existent-class class DoesNotExist does not exist
+purity.php:218:12 impure-function-call pure Purity\missingClass calls impure code
+purity.php:224:12 impure-function-call pure Purity\dynamicClass calls impure code
+purity.php:230:12 impure-function-call pure Purity\dynamicMethod calls impure code
+purity.php:236:12 impure-function-call pure Purity\mixedMethod calls impure code
+purity.php:240:1 invalid-purity-tag Purity\voidEcho is marked as pure but returns nothing
+purity.php:242:5 impure-output pure Purity\voidEcho writes output
+purity.php:246:1 invalid-purity-tag Purity\voidNothing is marked as pure but returns nothing
+purity.php:251:1 invalid-purity-tag Purity\voidParam is marked as pure but returns nothing
+purity.php:251:24 unused-local-parameter Purity\voidParam never uses its parameter $a
+purity.php:253:5 unread-variable variable $a is never read
+purity.php:257:1 invalid-purity-tag Purity\voidThrows is marked as pure but returns nothing
+purity.php:265:1 invalid-purity-tag Purity\voidAsserts is marked as pure but returns nothing
+purity.php:267:5 impure-function-call pure Purity\voidAsserts calls impure code
+purity.php:273:5 invalid-purity-tag Purity\Voids::a is marked as pure but returns nothing
+purity.php:283:5 invalid-purity-tag Purity\Voids::b is marked as pure but returns nothing
+purity.php:285:9 impure-output pure Purity\Voids::b writes output
+purity.php:291:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+purity.php:296:5 unused-pure-result calling stdClass on its own has no effect: it is pure and its result is not used
+purity.php:299:24 unused-local-parameter Purity\idleUnset never uses its parameter $a
+purity.php:299:1 void-without-effects Purity\idleUnset returns nothing and has no effects
+purity.php:306:5 unread-variable variable $a is never read
+purity.php:304:1 void-without-effects Purity\idleAssign returns nothing and has no effects
+purity.php:312:5 unused-assignment value assigned to $a['x']['y'] is never read
+purity.php:317:5 unused-pure-result calling Purity\quietly on its own has no effect: it is pure and its result is not used
+purity.php:323:9 impure-function-call pure Purity\guarded calls impure code
+purity.php:324:16 impure-function-call pure Purity\guarded calls impure code
+purity.php:339:12 impure-function-call pure Purity\unionCall calls impure code
+purity.php:345:12 impure-function-call pure Purity\objectCall calls impure code
+purity.php:345:12 non-existent-method method object::foo() does not exist
+purity.php:358:12 impure-function-call pure Purity\staticUnknown calls impure code
+purity.php:364:12 impure-function-call pure Purity\staticMissing calls impure code
+purity.php:364:12 non-existent-method method Purity\Quiet::make() does not exist
+purity.php:370:12 non-existent-class class Nope does not exist
+purity.php:370:12 impure-function-call pure Purity\staticMissingClass calls impure code
+purity.php:376:12 impure-function-call pure Purity\missingMethod calls impure code
+purity.php:376:12 non-existent-method method Purity\Quiet::make() does not exist
+purity.php:394:12 impure-function-call pure Purity\mixedConcat calls impure code
+purity.php:397:1 missing-iterable-value-type Purity\idleUnsetOffset has parameter $a with no value type in iterable type array
+purity.php:397:1 void-without-effects Purity\idleUnsetOffset returns nothing and has no effects
+purity.php:404:5 unread-variable variable $a is never read
+purity.php:409:5 unread-variable variable $a is never read
+purity.php:420:12 impure-function-call pure Purity\exceptionString calls impure code
+purity.php:425:5 missing-iterable-value-type Purity\Magic::__call has parameter $args with no value type in iterable type array
+purity.php:434:12 impure-function-call pure Purity\magicCall calls impure code
+purity.php:440:12 impure-function-call pure Purity\templated calls impure code
+purity.php:444:1 missing-iterable-value-type Purity\unsetWithin has parameter $a with no value type in iterable type array
+purity.php:444:1 missing-iterable-value-type Purity\unsetWithin return type with no value type in iterable type array
+typealiases.php:56:23 invalid-docblock Fine::FOO: Fine takes no type arguments
+typealiases.php:57:23 invalid-docblock array<int, int, int>: array takes 1 to 2 type arguments, got 3
+typealiases.php:13:7 trait-unused trait TypeAliases\TakenTrait is used by no analysed class, so its methods are not analysed
+typealiases.php:29:1 invalid-template-declaration @template T of TypeAliases\Exports has the name of a type alias
+typealiases.php:29:1 invalid-type-alias type alias Taken of TypeAliases\Exports has the name of the class TypeAliases\Taken
+typealiases.php:29:1 invalid-type-alias int cannot be the name of a type alias
+typealiases.php:60:1 invalid-type-alias type alias Taken of TypeAliases\Imports has the name of the class TypeAliases\Taken
+typealiases.php:60:1 invalid-type-alias type alias TakenInterface of TypeAliases\Imports has the name of the interface TypeAliases\TakenInterface
+typealiases.php:60:1 invalid-type-alias type alias TakenTrait of TypeAliases\Imports has the name of the trait TypeAliases\TakenTrait
+typealiases.php:60:1 invalid-type-alias type alias TakenEnum of TypeAliases\Imports has the name of the enum TypeAliases\TakenEnum
+typealiases.php:60:1 invalid-type-alias string cannot be the name of a type alias
+typealiases.php:60:1 invalid-type-alias self cannot be the name of a type alias
+typealiases.php:60:1 invalid-type-alias type alias Exported of TypeAliases\Imports has the name of an alias it imports
+typealiases.php:60:1 invalid-type-alias self cannot be the name of a type alias
+typealiases.php:60:1 invalid-type-alias parent cannot be the name of a type alias
+typealiases.php:60:1 invalid-type-alias mixed cannot be the name of a type alias
+typealiases.php:60:1 invalid-type-alias type alias Fine of TypeAliases\Imports has the name of the class TypeAliases\Fine
+typealiases.php:60:1 invalid-type-alias type alias Unresolvable of TypeAliases\Imports has a type no value can have
+typealiases.php:60:1 invalid-type-alias type alias Unresolvable2 of TypeAliases\Imports has a type no value can have
+typealiases.php:60:1 invalid-type-alias type alias Bad of TypeAliases\Imports has a type no value can have
+typealiases.php:60:1 invalid-type-alias type alias Bad2 of TypeAliases\Imports has no valid type
+typealiases.php:60:1 invalid-type-alias type alias Bad3 of TypeAliases\Imports has no valid type
+typealiases.php:60:1 invalid-type-alias type alias Bad4 of TypeAliases\Imports has no valid type
+typealiases.php:60:1 invalid-type-alias type alias Bad5 of TypeAliases\Imports has no valid type
+typealiases.php:60:1 invalid-type-alias type alias Bad6 of TypeAliases\Imports has no valid type
+typealiases.php:60:1 invalid-type-alias type alias Bad7 of TypeAliases\Imports has no valid type
+typealiases.php:71:1 invalid-type-alias template T of type alias Pair shadows @template T of TypeAliases\Shadowing
+typealiases.php:93:5 undetermined-template @template U of TypeAliases\InMethod::method is not used by any parameter
+typealiases.php:93:5 invalid-type-alias type alias Taken of TypeAliases\InMethod::method has the name of the class TypeAliases\Taken
+typealiases.php:93:5 invalid-type-alias type alias U of TypeAliases\InMethod::method shadows @template U
+typealiases.php:93:5 undefined-type-alias TypeAliases\Exports declares no type alias Missing to import
+typealiases.php:93:5 invalid-type-alias type alias U of TypeAliases\InMethod::method has the name of an alias it imports
+typealiases.php:93:5 invalid-type-alias type alias T of TypeAliases\InMethod::method shadows @template T
+typealiases.php:93:5 invalid-type-alias type alias Taken of TypeAliases\InMethod::method has the name of the class TypeAliases\Taken
+typealiases.php:93:5 invalid-type-alias string cannot be the name of a type alias
+typealiases.php:93:5 invalid-type-alias type alias Unresolvable of TypeAliases\InMethod::method has a type no value can have
+typealiases.php:93:5 invalid-type-alias template U of type alias Pair shadows @template U of TypeAliases\InMethod::method
+typealiases.php:108:1 undetermined-template @template U of TypeAliases\inFunction is not used by any parameter
+typealiases.php:108:1 invalid-type-alias type alias Taken of TypeAliases\inFunction has the name of the class TypeAliases\Taken
+typealiases.php:108:1 invalid-type-alias type alias U of TypeAliases\inFunction shadows @template U
+typealiases.php:108:1 invalid-type-alias type alias Taken of TypeAliases\inFunction has the name of the class TypeAliases\Taken
+typealiases.php:108:1 invalid-type-alias string cannot be the name of a type alias
+typealiases.php:108:1 invalid-type-alias type alias Unresolvable of TypeAliases\inFunction has a type no value can have
+typealiases.php:108:1 non-existent-class class TypeAliases\NoSuchClass does not exist
+typealiases.php:108:1 invalid-docblock-tag TypeAliases\TakenTrait is a trait, not a class
+typealiases.php:119:1 invalid-type-alias template TItem of type alias Own shadows @template TItem of TypeAliases\Collection
+typealiases.php:132:1 invalid-type-alias type alias Items, imported from TypeAliases\Collection, uses its @template TItem, which means only its bound here
+typealiases.php:153:1 invalid-type-alias type alias Items, imported from TypeAliases\Collection, uses its @template TItem, which means only its bound here
+typealiases.php:160:1 invalid-type-alias type alias Keys of TypeAliases\KeyOf has no valid type
+typealiases.php:167:1 invalid-type-alias type alias Keys of TypeAliases\ValueOf has no valid type
+typealiases.php:174:1 invalid-type-alias type alias Keys of TypeAliases\OffsetOf has no valid type
+typealiases.php:181:1 invalid-type-alias type alias Keys of TypeAliases\MaskOf has no valid type
+typealiases.php:193:1 invalid-type-alias type alias Closed of TypeAliases\Fine has a type no value can have
+typealiases.php:221:1 invalid-type-alias resource cannot be the name of a type alias
+typealiases.php:228:1 invalid-type-alias number cannot be the name of a type alias
+typealiases.php:242:1 invalid-type-alias type alias Taken of TypeAliases\AliasTrait has the name of the class TypeAliases\Taken
+typealiases.php:242:7 trait-unused trait TypeAliases\AliasTrait is used by no analysed class, so its methods are not analysed
+typealiases.php:247:1 invalid-type-alias type alias Taken of TypeAliases\AliasInterface has the name of the class TypeAliases\Taken
+typealiases.php:252:1 invalid-type-alias type alias Taken of TypeAliases\AliasEnum has the name of the class TypeAliases\Taken
+unresolvable.php:97:12 invalid-docblock int<T, 1>|T: int range bound T is neither an integer, min nor max
+unresolvable.php:25:5 mismatching-docblock-constant-type constant Unresolvable\Tags::BAD has the value 1, which its documented type int&string does not cover
+unresolvable.php:28:5 mismatching-docblock-constant-type constant Unresolvable\Tags::BAD_RANGE has the value 1, which its documented type int<5, 1> does not cover
+unresolvable.php:31:5 invalid-docblock-tag @self-out of Unresolvable\Tags::selfOut has the type Unresolvable\Tags&int, which no value can have
+unresolvable.php:22:1 invalid-docblock-tag @implements of Unresolvable\Tags has the type int&string, which no value can have
+unresolvable.php:25:5 invalid-docblock-tag @var of Unresolvable\Tags::BAD has the type int&string, which no value can have
+unresolvable.php:28:5 invalid-docblock-tag @var of Unresolvable\Tags::BAD_RANGE has the type int<5, 1>, which no value can have
+unresolvable.php:22:1 invalid-docblock-tag @property of Unresolvable\Tags::bad has the type int&string, which no value can have
+unresolvable.php:22:1 invalid-docblock-tag @property of Unresolvable\Tags::bad3 has the type int<5, 1>, which no value can have
+unresolvable.php:22:1 invalid-docblock-tag @property of Unresolvable\Tags::bad2 has the type key-of<int>, which no value can have
+unresolvable.php:22:1 invalid-docblock-tag @method of Unresolvable\Tags::badReturn has the type int&string, which no value can have
+unresolvable.php:22:1 invalid-docblock-tag @method of Unresolvable\Tags::badParam has the type int&string, which no value can have
+unresolvable.php:22:1 invalid-docblock-tag @method of Unresolvable\Tags::badDefault has the type int<5, 1>, which no value can have
+unresolvable.php:22:1 invalid-docblock-tag @mixin of Unresolvable\Tags has the type int&string, which no value can have
+unresolvable.php:40:1 invalid-docblock-tag @extends of Unresolvable\MixesFine has the type int<5, 1>, which no value can have
+unresolvable.php:40:1 invalid-docblock-tag @use of Unresolvable\MixesFine has the type int&string, which no value can have
+unresolvable.php:40:1 invalid-docblock-tag @mixin of Unresolvable\MixesFine has the type stdClass&DateTime, which no value can have
+unresolvable.php:79:5 invalid-return-statement Unresolvable\keys returns T, declared key-of<T>
+unresolvable.php:140:19 unresolvable-return the return type of Unresolvable\intersect cannot be resolved for these arguments: T&string has no values
+unresolvable.php:138:22 unused-local-parameter Unresolvable\call0 never uses its parameter $calls
+unresolvable.php:138:39 unused-local-parameter Unresolvable\call0 never uses its parameter $c
+unresolvable.php:138:49 unused-local-parameter Unresolvable\call0 never uses its parameter $m
+unresolvable.php:138:57 unused-local-parameter Unresolvable\call0 never uses its parameter $i
+unresolvable.php:138:69 unused-local-parameter Unresolvable\call0 never uses its parameter $o
+unresolvable.php:144:22 unused-local-parameter Unresolvable\call1 never uses its parameter $calls
+unresolvable.php:144:39 unused-local-parameter Unresolvable\call1 never uses its parameter $c
+unresolvable.php:144:49 unused-local-parameter Unresolvable\call1 never uses its parameter $m
+unresolvable.php:144:57 unused-local-parameter Unresolvable\call1 never uses its parameter $i
+unresolvable.php:144:69 unused-local-parameter Unresolvable\call1 never uses its parameter $o
+unresolvable.php:150:22 unused-local-parameter Unresolvable\call2 never uses its parameter $calls
+unresolvable.php:150:39 unused-local-parameter Unresolvable\call2 never uses its parameter $c
+unresolvable.php:150:57 unused-local-parameter Unresolvable\call2 never uses its parameter $i
+unresolvable.php:150:69 unused-local-parameter Unresolvable\call2 never uses its parameter $o
+unresolvable.php:158:19 unresolvable-return the return type of Unresolvable\intersect cannot be resolved for these arguments: T&string has no values
+unresolvable.php:156:22 unused-local-parameter Unresolvable\call3 never uses its parameter $calls
+unresolvable.php:156:39 unused-local-parameter Unresolvable\call3 never uses its parameter $c
+unresolvable.php:156:49 unused-local-parameter Unresolvable\call3 never uses its parameter $m
+unresolvable.php:156:69 unused-local-parameter Unresolvable\call3 never uses its parameter $o
+unresolvable.php:164:19 unresolvable-return the return type of Unresolvable\intersect cannot be resolved for these arguments: T&string has no values
+unresolvable.php:162:22 unused-local-parameter Unresolvable\call4 never uses its parameter $calls
+unresolvable.php:162:39 unused-local-parameter Unresolvable\call4 never uses its parameter $c
+unresolvable.php:162:49 unused-local-parameter Unresolvable\call4 never uses its parameter $m
+unresolvable.php:162:57 unused-local-parameter Unresolvable\call4 never uses its parameter $i
+unresolvable.php:170:19 unresolvable-return the return type of Unresolvable\Calls::m cannot be resolved for these arguments: T&string has no values
+unresolvable.php:168:39 unused-local-parameter Unresolvable\call5 never uses its parameter $c
+unresolvable.php:168:49 unused-local-parameter Unresolvable\call5 never uses its parameter $m
+unresolvable.php:168:57 unused-local-parameter Unresolvable\call5 never uses its parameter $i
+unresolvable.php:168:69 unused-local-parameter Unresolvable\call5 never uses its parameter $o
+unresolvable.php:174:39 unused-local-parameter Unresolvable\call6 never uses its parameter $c
+unresolvable.php:174:49 unused-local-parameter Unresolvable\call6 never uses its parameter $m
+unresolvable.php:174:57 unused-local-parameter Unresolvable\call6 never uses its parameter $i
+unresolvable.php:174:69 unused-local-parameter Unresolvable\call6 never uses its parameter $o
+unresolvable.php:182:19 unresolvable-return the return type of Unresolvable\Calls::s cannot be resolved for these arguments: T&string has no values
+unresolvable.php:180:22 unused-local-parameter Unresolvable\call7 never uses its parameter $calls
+unresolvable.php:180:39 unused-local-parameter Unresolvable\call7 never uses its parameter $c
+unresolvable.php:180:49 unused-local-parameter Unresolvable\call7 never uses its parameter $m
+unresolvable.php:180:57 unused-local-parameter Unresolvable\call7 never uses its parameter $i
+unresolvable.php:180:69 unused-local-parameter Unresolvable\call7 never uses its parameter $o
+unresolvable.php:188:19 unresolvable-return the return type of Unresolvable\Calls::nested cannot be resolved for these arguments: T&string has no values
+unresolvable.php:186:39 unused-local-parameter Unresolvable\call8 never uses its parameter $c
+unresolvable.php:186:49 unused-local-parameter Unresolvable\call8 never uses its parameter $m
+unresolvable.php:186:57 unused-local-parameter Unresolvable\call8 never uses its parameter $i
+unresolvable.php:186:69 unused-local-parameter Unresolvable\call8 never uses its parameter $o
+unresolvable.php:192:22 unused-local-parameter Unresolvable\call9 never uses its parameter $calls
+unresolvable.php:192:49 unused-local-parameter Unresolvable\call9 never uses its parameter $m
+unresolvable.php:192:57 unused-local-parameter Unresolvable\call9 never uses its parameter $i
+unresolvable.php:192:69 unused-local-parameter Unresolvable\call9 never uses its parameter $o
+unresolvable.php:200:19 unresolvable-return the return type of Unresolvable\intersect cannot be resolved for these arguments: T&string has no values
+unresolvable.php:198:23 unused-local-parameter Unresolvable\call10 never uses its parameter $calls
+unresolvable.php:198:40 unused-local-parameter Unresolvable\call10 never uses its parameter $c
+unresolvable.php:198:50 unused-local-parameter Unresolvable\call10 never uses its parameter $m
+unresolvable.php:198:58 unused-local-parameter Unresolvable\call10 never uses its parameter $i
+unresolvable.php:198:70 unused-local-parameter Unresolvable\call10 never uses its parameter $o
+unresolvable.php:206:19 unresolvable-return the return type of Unresolvable\intersect cannot be resolved for these arguments: T&string has no values
+unresolvable.php:204:23 unused-local-parameter Unresolvable\call11 never uses its parameter $calls
+unresolvable.php:204:40 unused-local-parameter Unresolvable\call11 never uses its parameter $c
+unresolvable.php:204:50 unused-local-parameter Unresolvable\call11 never uses its parameter $m
+unresolvable.php:204:58 unused-local-parameter Unresolvable\call11 never uses its parameter $i
+unresolvable.php:204:70 unused-local-parameter Unresolvable\call11 never uses its parameter $o
+unresolvable.php:212:19 unresolvable-return the return type of Unresolvable\intersect cannot be resolved for these arguments: T&string has no values
+unresolvable.php:210:23 unused-local-parameter Unresolvable\call12 never uses its parameter $calls
+unresolvable.php:210:40 unused-local-parameter Unresolvable\call12 never uses its parameter $c
+unresolvable.php:210:50 unused-local-parameter Unresolvable\call12 never uses its parameter $m
+unresolvable.php:210:58 unused-local-parameter Unresolvable\call12 never uses its parameter $i
+unresolvable.php:210:70 unused-local-parameter Unresolvable\call12 never uses its parameter $o
+unresolvable.php:218:19 unresolvable-return the return type of Unresolvable\Calls::m cannot be resolved for these arguments: T&string has no values
+unresolvable.php:216:40 unused-local-parameter Unresolvable\call13 never uses its parameter $c
+unresolvable.php:216:50 unused-local-parameter Unresolvable\call13 never uses its parameter $m
+unresolvable.php:216:58 unused-local-parameter Unresolvable\call13 never uses its parameter $i
+unresolvable.php:216:70 unused-local-parameter Unresolvable\call13 never uses its parameter $o
+unresolvable.php:222:40 unused-local-parameter Unresolvable\call14 never uses its parameter $c
+unresolvable.php:222:50 unused-local-parameter Unresolvable\call14 never uses its parameter $m
+unresolvable.php:222:58 unused-local-parameter Unresolvable\call14 never uses its parameter $i
+unresolvable.php:222:70 unused-local-parameter Unresolvable\call14 never uses its parameter $o
+unresolvable.php:228:23 unused-local-parameter Unresolvable\call15 never uses its parameter $calls
+unresolvable.php:228:40 unused-local-parameter Unresolvable\call15 never uses its parameter $c
+unresolvable.php:228:50 unused-local-parameter Unresolvable\call15 never uses its parameter $m
+unresolvable.php:228:58 unused-local-parameter Unresolvable\call15 never uses its parameter $i
+unresolvable.php:228:70 unused-local-parameter Unresolvable\call15 never uses its parameter $o
+unresolvable.php:234:23 unused-local-parameter Unresolvable\call16 never uses its parameter $calls
+unresolvable.php:234:40 unused-local-parameter Unresolvable\call16 never uses its parameter $c
+unresolvable.php:234:50 unused-local-parameter Unresolvable\call16 never uses its parameter $m
+unresolvable.php:234:58 unused-local-parameter Unresolvable\call16 never uses its parameter $i
+unresolvable.php:234:70 unused-local-parameter Unresolvable\call16 never uses its parameter $o
+unresolvable.php:240:23 unused-local-parameter Unresolvable\call17 never uses its parameter $calls
+unresolvable.php:240:40 unused-local-parameter Unresolvable\call17 never uses its parameter $c
+unresolvable.php:240:50 unused-local-parameter Unresolvable\call17 never uses its parameter $m
+unresolvable.php:240:58 unused-local-parameter Unresolvable\call17 never uses its parameter $i
+unresolvable.php:240:70 unused-local-parameter Unresolvable\call17 never uses its parameter $o
+unusedparameters.php:5:30 unused-local-parameter UnusedParams\idle never uses its parameter $unused
+unusedparameters.php:21:5 unused-assignment value assigned to $c is never read
+unusedparameters.php:27:5 unread-variable variable $dead is never read
+unusedparameters.php:25:1 void-without-effects UnusedParams\feeds returns nothing and has no effects
+unusedparameters.php:30:20 unused-local-parameter-flow parameter $a of UnusedParams\loops only flows into values that are never used
+unusedparameters.php:33:9 unused-assignment-flow value assigned to $a only flows into values that are never used
+unusedparameters.php:37:26 unused-local-parameter UnusedParams\overwritten never uses its parameter $a
+unusedparameters.php:43:22 unused-local-parameter UnusedParams\counted never uses its parameter $a
+unusedparameters.php:53:21 unused-local-parameter UnusedParams\byRef never uses its parameter $a
+unusedparameters.php:59:21 unused-local-parameter UnusedParams\unsets never uses its parameter $a
+unusedparameters.php:77:31 unused-local-parameter UnusedParams\captured never uses its parameter $b
+unusedparameters.php:84:34 unused-local-parameter UnusedParams\variadic never uses its parameter $rest
+unusedparameters.php:89:23 unused-local-parameter UnusedParams\defaults never uses its parameter $a
+unusedparameters.php:89:36 unused-local-parameter UnusedParams\defaults never uses its parameter $b
+unusedparameters.php:155:5 unused-method private method UnusedParams\Constructed::nothing() is never called
+unusedparameters.php:115:13 unused-constructor-parameter UnusedParams\Constructed::__construct never uses its parameter $empty
+unusedparameters.php:118:9 unread-variable variable $x is never read
+unusedparameters.php:126:33 unused-local-parameter UnusedParams\Constructed::closed never uses its parameter $a
+unusedparameters.php:131:46 unused-local-parameter UnusedParams\Constructed::closedStatic never uses its parameter $a
+unusedparameters.php:144:31 unused-local-parameter-flow parameter $a of UnusedParams\Constructed::flow only flows into values that are never used
+unusedparameters.php:144:39 unused-local-parameter UnusedParams\Constructed::flow never uses its parameter $b
+unusedparameters.php:147:13 unused-step-flow value of $a after the step only flows into values that are never used
+unusedparameters.php:162:37 unused-constructor-parameter UnusedParams\EmptyConstructor::__construct never uses its parameter $a
+unusedparameters.php:169:45 unused-constructor-parameter UnusedParams\Child::__construct never uses its parameter $b
+unusedparameters.php:190:34 unused-local-parameter UnusedParams\UsesTrait::inTrait never uses its parameter $a
+unusedparameters.php:208:37 unused-constructor-parameter-flow parameter $a of UnusedParams\LoopedConstructor::__construct only flows into values that are never used
+unusedparameters.php:211:13 unused-step-flow value of $a after the step only flows into values that are never used
+unusedparameters.php:218:45 unused-constructor-parameter UnusedParams\Dead::__construct never uses its parameter $b
+unusedparameters.php:237:31 unused-local-parameter UnusedParams\compacts never uses its parameter $b
+unusedparameters.php:246:14 dead-catch Exception is caught, but the try block never throws it
+unusedparameters.php:242:30 unused-local-parameter UnusedParams\catches never uses its parameter $b
+unusedparameters.php:251:31 unused-local-parameter UnusedParams\branches never uses its parameter $b
+unusedparameters.php:261:1 missing-iterable-value-type UnusedParams\lists has parameter $b with no value type in iterable type array
+unusedparameters.php:261:20 unused-local-parameter UnusedParams\lists never uses its parameter $a
+unusedparameters.php:264:5 unused-assignment value assigned to $b['x'] is never read
+unusedparameters.php:268:1 missing-iterable-value-type UnusedParams\writesOffset has parameter $a with no value type in iterable type array
+unusedparameters.php:270:5 unused-assignment value assigned to $a['x'] is never read
+unusedparameters.php:282:5 unused-assignment value assigned to $a is never read
+unusedparameters.php:298:28 unused-local-parameter UnusedParams\arrow never uses its parameter $b
+unusedparameters.php:308:21 unused-local-parameter UnusedParams\nested never uses its parameter $a
+unusedparameters.php:319:5 unreachable-code code after return is unreachable
+unusedparameters.php:316:19 unused-local-parameter UnusedParams\dead never uses its parameter $a
+unusedparameters.php:322:25 unused-local-parameter UnusedParams\throwsOnly never uses its parameter $a
+unusedparameters.php:340:1 missing-iterable-value-type UnusedParams\generator return type with no value type in iterable type iterable
+unusedparameters.php:340:24 unused-local-parameter UnusedParams\generator never uses its parameter $a
+unusedparameters.php:347:5 unused-assignment value assigned to $a is never read
+unusedparameters.php:353:9 impossible-condition false is always false
+unusedparameters.php:363:40 unused-local-parameter UnusedParams\Suits::hidden never uses its parameter $a
+unusedparameters.php:375:37 unused-constructor-parameter class@anonymoustestdata/contracts/unusedparameters.php:4992::__construct never uses its parameter $a
+unusedparameters.php:138:9 unused-pure-result calling closed on its own has no effect: it is pure and its result is not used
+unusedparameters.php:139:9 unused-pure-result calling closedStatic on its own has no effect: it is pure and its result is not used

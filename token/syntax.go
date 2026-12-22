@@ -243,6 +243,7 @@ const (
 )
 
 const (
+	TextMagicPrefix           = "__"
 	TextConstructor           = "__construct"
 	TextInvoke                = "__invoke"
 	TextCall                  = "__call"

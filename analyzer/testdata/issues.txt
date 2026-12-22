@@ -346,6 +346,7 @@ callablenames.php:334:8 invalid-argument argument $c of App\CallableNames\ta exp
 callablenames.php:335:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, 5 given
 callablenames.php:336:8 invalid-argument argument $c of App\CallableNames\tu expects callable(): (int|string), 5 given
 callablenames.php:355:1 missing-iterable-value-type App\CallableNames\go2 has parameter $ar with no value type in iterable type array
+callablenames.php:355:1 invalid-docblock-tag @param of $is has the type array{App\CallableNames\Holder7&Countable, 'vd'}, which no value can have
 callablenames.php:356:8 possibly-invalid-argument argument $c of App\CallableNames\tv expects callable(): void, array{object, string} given
 callablenames.php:357:8 possibly-invalid-argument argument $c of App\CallableNames\ti expects callable(): int, array{object, string} given
 callablenames.php:358:9 possibly-invalid-argument argument $c of App\CallableNames\tis expects callable(int): string, array{object, string} given
@@ -511,6 +512,7 @@ constructedtemplates.php:16:3 missing-type-arguments ConstructedTemplates\Lz::c 
 constructedtemplates.php:16:46 possibly-invalid-argument argument $iterator of CachingIterator::__construct expects Iterator<mixed, mixed>, Traversable<K, V> given
 constructedtemplates.php:17:51 possibly-invalid-argument argument $iterator of CachingIterator::__construct expects Iterator<mixed, mixed>, Traversable<K, V> given
 constructedtemplates.php:17:77 unused-expression the result of this expression is not used
+constructedtemplates.php:26:3 unused-constructor-parameter ConstructedTemplates\Coll::__construct never uses its parameter $a
 constructedtemplates.php:47:1 missing-return-type ConstructedTemplates\f has no return type
 constructedtemplates.php:49:3 unused-expression the result of this expression is not used
 constructedtemplates.php:52:3 unused-expression the result of this expression is not used
@@ -519,6 +521,7 @@ constructedtemplates.php:57:23 invalid-argument argument $items of ConstructedTe
 corpus.php:9:14 non-existent-class class Missing\ParseException does not exist
 corpus.php:9:14 dead-catch Missing\ParseException is caught, but the try block never throws it
 corpus.php:10:16 non-existent-class class Missing\ParseException does not exist
+corpus.php:18:5 unused-constructor-parameter App\Corpus\Lottery::__construct never uses its parameter $outOf
 corpus.php:25:27 possibly-invalid-argument argument $outOf of App\Corpus\Lottery::__construct expects int<1, max>|null, int|null given
 corpus.php:33:18 non-existent-property property object::$name does not exist
 corpus.php:48:9 invalid-return-statement App\Corpus\Plucked::pluck returns static(App\Corpus\Plucked<TKey, TValue>), declared static(App\Corpus\Plucked<array-key, mixed>)
@@ -703,9 +706,13 @@ inheritedthrows.php:35:29 dead-catch App\InheritedThrows\BarException is caught,
 inheritedthrows.php:36:33 dead-catch App\InheritedThrows\BarException is caught, but the try block never throws it
 inheritedthrows.php:37:33 dead-catch App\InheritedThrows\BarException is caught, but the try block never throws it
 instantiation.php:9:16 unsafe-new-static new static() in App\Instantiation\Open is unsafe: a subclass can change the constructor
+instantiation.php:24:5 unused-constructor-parameter App\Instantiation\Consistent::__construct never uses its parameter $size
+instantiation.php:48:5 unused-constructor-parameter App\Instantiation\Changeable::__construct never uses its parameter $size
 instantiation.php:54:16 unsafe-new-static new static() in App\Instantiation\Changeable is unsafe: a subclass can change the constructor
+instantiation.php:60:5 unused-constructor-parameter App\Instantiation\Unchecked::__construct never uses its parameter $size
 instantiation.php:66:16 unsafe-new-static new static() in App\Instantiation\Unchecked is unsafe: a subclass can change the constructor
 instantiation.php:71:16 unsafe-new-static new static() in App\Instantiation\Unchecked is unsafe: a subclass can change the constructor
+instantiation.php:78:5 unused-constructor-parameter App\Instantiation\Checked::__construct never uses its parameter $size
 instantiation.php:84:27 invalid-argument argument $size of App\Instantiation\Checked::__construct expects int, 'large' given
 instantiation.php:89:16 too-few-arguments App\Instantiation\Checked::__construct expects at least 1 arguments, 0 given
 intersectionmembers.php:19:9 non-existent-method method IntersectionMembers\Left&IntersectionMembers\Right::missing() does not exist
@@ -811,6 +818,7 @@ maybeoffsets.php:56:14 invalid-array-access offset 1 accessed on O
 maybeoffsets.php:57:20 invalid-array-access offset 1 accessed on T
 maybeoffsets.php:58:14 invalid-array-access offset 1 accessed on iterable<int>
 maybeoffsets.php:59:14 invalid-array-access offset 1 accessed on object
+memberasserts.php:37:5 redundant-assert-tag @phpstan-assert for $this tells nothing new: the type is already $this(App\MemberAsserts\Box)
 memberasserts.php:56:14 possibly-invalid-argument argument $value of App\MemberAsserts\takesInt expects int, int|null given
 memberasserts.php:57:21 possibly-invalid-argument argument $value of App\MemberAsserts\takesInt expects int, int|null given
 methodexists.php:29:9 possibly-null-method-call method use() called on App\MethodExists\Item|null, which might be null
@@ -851,7 +859,11 @@ missingtypes.php:9:1 missing-iterable-value-type App\MissingTypes\Declarations h
 missingtypes.php:9:1 missing-iterable-value-type App\MissingTypes\Declarations has PHPDoc tag @method for method magic() parameter $values with no value type in iterable type array
 missingtypes.php:9:1 missing-iterable-value-type App\MissingTypes\Declarations has PHPDoc tag @method for method magic() return type with no value type in iterable type array
 missingtypes.php:16:57 unread-property private property App\MissingTypes\Declarations::$noType is never read
+missingtypes.php:50:5 unused-constructor-parameter App\MissingTypes\Node::__construct never uses its parameter $attributes
+missingtypes.php:58:5 unused-constructor-parameter App\MissingTypes\Arm::__construct never uses its parameter $conditions
+missingtypes.php:58:5 unused-constructor-parameter App\MissingTypes\Arm::__construct never uses its parameter $body
 missingtypes.php:66:5 missing-iterable-value-type App\MissingTypes\Undocumented::__construct has parameter $conditions with no value type in iterable type array
+missingtypes.php:66:5 unused-constructor-parameter App\MissingTypes\Undocumented::__construct never uses its parameter $conditions
 missingtypes.php:72:1 missing-iterable-value-type App\MissingTypes\intersected has parameter $items with no value type in iterable type Countable&Traversable
 multicatch.php:23:27 dead-catch App\MultiCatch\Denied is caught, but the try block never throws it
 multicatch.php:31:14 dead-catch App\MultiCatch\Denied is caught, but the try block never throws it
@@ -1548,11 +1560,13 @@ unknowncallee.php:16:21 undefined-variable variable $absent is not defined
 unknowncallee.php:16:5 non-existent-method method App\UnknownCallee\Plain::missing() does not exist
 unknowncallee.php:21:15 non-existent-function function Safe\preg_match does not exist
 unknownparams.php:11:9 non-existent-class class Vendor\Absent\Client does not exist
+unknownparams.php:9:5 unused-constructor-parameter App\UnknownParams\Repository::__construct never uses its parameter $client
 unknownsummary.php:23:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
 unknownsummary.php:35:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
 unknownsummary.php:62:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
 unknownsummary.php:75:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
 unknownsummary.php:89:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
+unpacking.php:15:5 unused-constructor-parameter App\Unpacking\Target::__construct never uses its parameter $values
 unpacking.php:58:1 missing-parameter-type App\Unpacking\unpack has parameter $im with no type
 unpacking.php:58:1 missing-iterable-value-type App\Unpacking\unpack has parameter $tr with no value type in iterable type Traversable
 unpacking.php:61:11 invalid-array-unpacking unpacking TB into an array, which is not iterable
@@ -1693,6 +1707,7 @@ unsetoffsets.php:144:15 invalid-offset-unset offset 'a' cannot be unset on int
 unsetoffsets.php:145:15 invalid-offset-unset offset 'b' cannot be unset on array{a: int}
 unsetoffsets.php:146:15 invalid-offset-unset offset 'a' cannot be unset on int
 unsetoffsets.php:147:15 invalid-offset-unset offset 'b' cannot be unset on array{a: int}
+unusedconstructors.php:29:5 unused-constructor-parameter UnusedConstructors\Plain::__construct never uses its parameter $unread
 unusedexpressions.php:13:24 impure-without-effects App\UnusedExpressions\impure is marked as impure but has no effects
 unusedexpressions.php:18:1 missing-iterable-value-type App\UnusedExpressions\f has parameter $arr with no value type in iterable type array
 unusedexpressions.php:20:5 unused-expression the result of this expression is not used

@@ -24,7 +24,7 @@ const (
 	StrictMaybes
 )
 
-type Feature uint32
+type Feature uint64
 
 const (
 	FeatureStaticVariablesFromUsages Feature = 1 << iota
@@ -59,6 +59,8 @@ const (
 	FeatureIgnoreClosedResources
 	FeatureCheckForeachReferences
 	FeatureCheckDurations
+	FeatureReportUnusedParameters
+	FeatureReportImportedTemplates
 )
 
 const BleedingEdge = FeatureStaticVariablesFromUsages | FeatureClosureSignaturesFromUsages |
@@ -67,8 +69,8 @@ const BleedingEdge = FeatureStaticVariablesFromUsages | FeatureClosureSignatures
 	FeatureCheckAssertTags | FeatureCheckUnpackedKeys | FeatureCheckLoopConditions | FeatureReportPurityOverrides |
 	FeatureCheckDynamicNames | FeatureReportUnnecessaryCoalesces | FeatureCheckSwitchCases |
 	FeatureReportSortsWithoutEffect | FeatureCheckReplacementCounts | FeatureCheckHaystackValues | FeatureReportTooWideBools |
-	FeatureKeepArraysApart | FeatureSealShapes |
-	FeatureCheckForeachReferences | FeatureCheckDurations
+	FeatureKeepArraysApart | FeatureSealShapes | FeatureCheckForeachReferences | FeatureCheckDurations |
+	FeatureReportUnusedParameters | FeatureReportImportedTemplates
 
 const strictFeatures = FeatureReportLoopOverwrites | FeatureReportMixedMissingReturn | FeatureReportMaybesInSignatures |
 	FeatureIsolateLoopScopes | FeatureReportDynamicProperties | FeatureReportCastKeys
@@ -88,6 +90,8 @@ var featureCodes = [...]struct {
 	{FeatureReportTooWideBools, codes(TooWideBool)},
 	{FeatureCheckForeachReferences, codes(ForeachReferenceOverwrite)},
 	{FeatureCheckDurations, codes(InvalidDuration)},
+	{FeatureReportUnusedParameters, codes(UnusedLocalParameter, UnusedLocalParameterFlow, UnusedConstructorParameterFlow)},
+	{FeatureCheckAssertTags, codes(WeakerAssertTag)},
 }
 
 type Plugin func() Extensions

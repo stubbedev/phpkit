@@ -400,10 +400,14 @@ exits.php:102:13 overwritten-exit-point this return overwrites the ones in the t
 exits.php:104:13 overwritten-exit-point this return overwrites the ones in the try and catch blocks
 exits.php:102:13 deprecated-syntax returning from a finally block is deprecated since PHP 8.6
 foreachreferences.php:3:1 missing-iterable-value-type Rules\ForeachReferences\a has parameter $rows with no value type in iterable type array
+foreachreferences.php:3:30 unused-local-parameter Rules\ForeachReferences\a never uses its parameter $b
 foreachreferences.php:6:1 missing-iterable-value-type Rules\ForeachReferences\b has parameter $rows with no value type in iterable type array
+foreachreferences.php:6:30 unused-local-parameter Rules\ForeachReferences\b never uses its parameter $b
 foreachreferences.php:9:1 missing-iterable-value-type Rules\ForeachReferences\c has parameter $rows with no value type in iterable type array
 foreachreferences.php:12:3 foreach-reference-overwrite $x still refers to the last element of the array a foreach walked by reference, so this overwrites that element
+foreachreferences.php:9:1 void-without-effects Rules\ForeachReferences\c returns nothing and has no effects
 foreachreferences.php:14:1 missing-iterable-value-type Rules\ForeachReferences\d has parameter $rows with no value type in iterable type array
+foreachreferences.php:14:1 void-without-effects Rules\ForeachReferences\d returns nothing and has no effects
 foreachreferences.php:19:1 missing-iterable-value-type Rules\ForeachReferences\e has parameter $rows with no value type in iterable type array
 foreachreferences.php:21:13 foreach-reference-overwrite $x still refers to the last element of the array a foreach walked by reference, so this overwrites that element
 foreachreferences.php:22:3 foreach-reference-overwrite $x still refers to the last element of the array a foreach walked by reference, so this overwrites that element
@@ -656,6 +660,7 @@ references.php:54:1 missing-iterable-value-type Rules\References\out has paramet
 references.php:56:5 invalid-reference-assignment parameter &$i of Rules\References\out expects int, 'a' given
 references.php:57:5 invalid-reference-assignment parameter &$s of Rules\References\out expects string, null given
 references.php:62:5 invalid-reference-assignment parameter &$l of Rules\References\out expects list<int>, array given
+references.php:54:45 unused-local-parameter Rules\References\out never uses its parameter $l
 references.php:66:1 invalid-reference-assignment parameter &$i of Rules\References\never expects int, string given
 references.php:90:5 invalid-reference-assignment parameter &$out of Rules\References\generic expects T, 1 given
 references.php:98:9 invalid-reference-assignment parameter &$i of Rules\References\Box::m expects int, 'a' given
@@ -668,6 +673,7 @@ references.php:143:5 invalid-reference-assignment parameter &$i of Rules\Referen
 references.php:147:1 too-wide-reference-type Rules\References\wide never assigns string to &$v, so it can be removed from the parameter type
 references.php:147:1 too-wide-reference-type Rules\References\wide never assigns null to &$n, so it can be removed from the parameter type
 references.php:147:1 too-wide-bool $b is never false, so its type can be changed to true
+references.php:147:63 unused-local-parameter Rules\References\wide never uses its parameter $u
 references.php:160:1 too-wide-reference-type Rules\References\wideOut never assigns string to &$v, so it can be removed from the parameter type
 references.php:160:1 too-wide-bool $b is never false, so its type can be changed to true
 references.php:160:1 too-wide-bool Rules\References\wideOut is never false, so its type can be changed to true
@@ -690,14 +696,17 @@ referencesleft.php:8:5 invalid-reference-assignment parameter &$i of Rules\Ends\
 referencesleft.php:19:9 invalid-reference-assignment parameter &$i of Rules\Ends\branches expects int, string given
 referencesleft.php:29:5 invalid-reference-assignment parameter &$i of Rules\Ends\afterwards expects int, 1|string given
 referencesleft.php:39:5 invalid-reference-assignment parameter &$i of Rules\Ends\returned expects int, string given
+referencesleft.php:33:27 unused-local-parameter Rules\Ends\returned never uses its parameter $i
 referencesleft.php:43:1 missing-iterable-value-type Rules\Ends\loops has parameter $b with no value type in iterable type array
 referencesleft.php:45:5 invalid-reference-assignment parameter &$i of Rules\Ends\loops expects int, string given
+referencesleft.php:43:24 unused-local-parameter Rules\Ends\loops never uses its parameter $i
 referencesleft.php:51:1 missing-iterable-value-type Rules\Ends\looped has parameter $b with no value type in iterable type array
 referencesleft.php:53:5 invalid-reference-assignment parameter &$i of Rules\Ends\looped expects int, 5|string given
 referencesleft.php:53:20 unused-foreach-value foreach value $x is never read
 referencesleft.php:59:1 missing-iterable-value-type Rules\Ends\matched has parameter $b with no value type in iterable type array
 referencesleft.php:61:28 invalid-reference-assignment parameter &$i of Rules\Ends\matched expects int, array<string> given
 referencesleft.php:61:28 invalid-reference-assignment parameter &$i of Rules\Ends\matched expects int, array{}|array{non-empty-string} given
+referencesleft.php:59:36 unused-local-parameter Rules\Ends\matched never uses its parameter $b
 referencesleft.php:93:5 invalid-reference-assignment parameter &$i of Rules\Ends\switched expects int, 1|string given
 referencesleft.php:114:5 invalid-reference-assignment parameter &$i of Rules\Ends\closing expects int, 1|string given
 referencesleft.php:139:25 invalid-reference-assignment parameter &$i of Rules\Ends\caught expects int, Exception given
@@ -760,6 +769,10 @@ sorts.php:19:5 sort-without-effect ksort sorts array{}, which is empty
 sorts.php:20:5 sort-without-effect ksort sorts list<int>, whose keys are already in order
 sorts.php:26:5 sort-without-effect ksort sorts non-empty-list<int>, whose keys are already in order
 sorts.php:28:5 sort-without-effect sort sorts array{int}, which has at most one item
+sorts.php:14:35 unused-local-parameter Rules\Sorts\sorts never uses its parameter $map
+sorts.php:14:59 unused-local-parameter Rules\Sorts\sorts never uses its parameter $few
+sorts.php:14:71 unused-local-parameter Rules\Sorts\sorts never uses its parameter $maybe
+sorts.php:14:85 unused-local-parameter Rules\Sorts\sorts never uses its parameter $keyed
 sorts.php:46:5 sort-without-effect ksort sorts list<string>, whose keys are already in order
 sorts.php:48:5 sort-without-effect asort sorts array{0?: int}, which has at most one item
 sorts.php:50:5 sort-without-effect asort sorts array{a: int}, which has at most one item
@@ -784,9 +797,12 @@ switchcases.php:110:9 duplicate-switch-case the case 'x' repeats the case 'x'
 switchcases.php:116:9 duplicate-switch-case the case '' repeats the case null
 switchcases.php:119:9 duplicate-switch-case the case false repeats the case null
 switchcases.php:122:9 duplicate-switch-case the case 0 repeats the case null
+switchcases.php:12:31 unused-local-parameter Rules\Cases\cases never uses its parameter $s
 switchcases.php:135:9 duplicate-switch-case the case 1 repeats the case 1
 switchcases.php:140:9 redundant-switch-case a case of type 5 always matches the subject, which is 5 here
 switchcases.php:145:5 unreachable-code code after switch is unreachable
+switchcases.php:130:31 unused-local-parameter Rules\Cases\more never uses its parameter $s
+switchcases.php:130:41 unused-local-parameter Rules\Cases\more never uses its parameter $f
 switchcases.php:174:14 redundant-condition is_int($i) is always true
 switchcases.php:174:9 impossible-switch-case a case of type true never matches the subject, which is false here
 syntax.php:51:1 duplicate-declaration A cannot be declared, because the name is already in use
@@ -794,6 +810,7 @@ syntax.php:288:1 duplicate-declaration A cannot be declared, because the name is
 syntax.php:5:42 duplicate-argument Syntax\argument_duplicate\g is given its parameter $a twice
 syntax.php:5:37 missing-argument Syntax\argument_duplicate\g is called without its required parameter $b
 syntax.php:21:7 trait-unused trait Syntax\assert_trait\T is used by no analysed class, so its methods are not analysed
+syntax.php:22:29 invalid-docblock-tag Syntax\assert_trait\T is a trait, not a class
 syntax.php:26:22 invalid-assignment-target f() cannot be assigned to
 syntax.php:26:22 void-result-used the result of f is used, but it returns void
 syntax.php:31:29 invalid-variable-name $this cannot be the target of an assignment
@@ -882,6 +899,7 @@ syntax.php:273:32 invalid-unset readonly property Syntax\unset_readOnlyProperty\
 syntax.php:278:29 invalid-property-declaration property Syntax\unset_readOnlyPropertyByPhpDoc\A::$a is readonly, so it cannot have a default value
 syntax.php:279:32 invalid-unset readonly property Syntax\unset_readOnlyPropertyByPhpDoc\A::$a cannot be unset
 syntax.php:283:28 undefined-variable variable $a is not defined
+syntax.php:283:1 void-without-effects Syntax\unset_variable\f returns nothing and has no effects
 syntax.php:292:7 trait-unused trait Syntax\varTag_trait\T is used by no analysed class, so its methods are not analysed
 syntax.php:294:18 invalid-docblock-tag Syntax\varTag_trait\T is a trait, not a class
 syntax.php:294:18 unread-variable variable $a is never read

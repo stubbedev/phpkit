@@ -4,6 +4,8 @@ import (
 	"cmp"
 	"math/bits"
 	"slices"
+
+	"github.com/stubbedev/phpkit/ast"
 )
 
 type loopTarget struct {
@@ -112,6 +114,34 @@ func (w *writeFlow) settleUses() {
 		}
 	}
 	w.cover()
+}
+
+type valueUse uint8
+
+const (
+	valueUsed valueUse = iota
+	valueUnused
+	valueFeedsUnused
+)
+
+func (w *writeFlow) valueUse(name string, bound ast.NodeID) valueUse {
+	n := &w.names[w.index[name]]
+	for id := n.writes; id != 0; id = w.writes[id-1].next {
+		write := &w.writes[id-1]
+		switch {
+		case write.target != bound:
+			continue
+		case n.escaped || write.used || write.covered || w.argumentsRead:
+			return valueUsed
+		case write.observed:
+			return valueFeedsUnused
+		}
+		return valueUnused
+	}
+	if n.named > 1 || w.argumentsRead {
+		return valueUsed
+	}
+	return valueUnused
 }
 
 func (w *writeFlow) eachInput(target uint32, each func(source uint32)) {

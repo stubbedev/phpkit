@@ -356,6 +356,17 @@ const (
 	ClassNameOfString
 	InvalidDelegation
 	DuplicateFunction
+	UnusedLocalParameter
+	UnusedLocalParameterFlow
+	UnusedConstructorParameter
+	UnusedConstructorParameterFlow
+	InvalidTypeAlias
+	RedundantAssertTag
+	ImpossibleAssertTag
+	WeakerAssertTag
+	StaticClosureArgument
+	UnescapedPatternDelimiter
+	UnresolvableReturn
 	numCodes
 )
 
@@ -702,6 +713,17 @@ const (
 	codeClassNameOfString                      = "class-name-of-string"
 	codeInvalidDelegation                      = "invalid-delegation"
 	codeDuplicateFunction                      = "duplicate-function"
+	codeUnusedLocalParameter                   = "unused-local-parameter"
+	codeUnusedLocalParameterFlow               = "unused-local-parameter-flow"
+	codeUnusedConstructorParameter             = "unused-constructor-parameter"
+	codeUnusedConstructorParameterFlow         = "unused-constructor-parameter-flow"
+	codeInvalidTypeAlias                       = "invalid-type-alias"
+	codeRedundantAssertTag                     = "redundant-assert-tag"
+	codeImpossibleAssertTag                    = "impossible-assert-tag"
+	codeWeakerAssertTag                        = "weaker-assert-tag"
+	codeStaticClosureArgument                  = "static-closure-argument"
+	codeUnescapedPatternDelimiter              = "unescaped-pattern-delimiter"
+	codeUnresolvableReturn                     = "unresolvable-return"
 
 	psalmInvalidDocblock                        = "InvalidDocblock"
 	psalmUndefinedVariable                      = "UndefinedVariable"
@@ -1020,6 +1042,17 @@ const (
 	psalmClassNameOfString                      = ""
 	psalmInvalidDelegation                      = ""
 	psalmDuplicateFunction                      = "DuplicateFunction"
+	psalmUnusedLocalParameter                   = ""
+	psalmUnusedLocalParameterFlow               = psalmUnusedLocalParameter
+	psalmUnusedConstructorParameter             = psalmUnusedLocalParameter
+	psalmUnusedConstructorParameterFlow         = psalmUnusedLocalParameter
+	psalmInvalidTypeAlias                       = psalmUnusedLocalParameter
+	psalmRedundantAssertTag                     = psalmUnusedLocalParameter
+	psalmImpossibleAssertTag                    = psalmUnusedLocalParameter
+	psalmWeakerAssertTag                        = psalmUnusedLocalParameter
+	psalmStaticClosureArgument                  = ""
+	psalmUnescapedPatternDelimiter              = psalmStaticClosureArgument
+	psalmUnresolvableReturn                     = psalmStaticClosureArgument
 
 	msgUndefinedVariable               = "variable $%s is not defined"
 	msgPossiblyUndefinedVariable       = "variable $%s might not be defined"
@@ -1598,6 +1631,17 @@ var codeTable = [MaxCodes]codeInfo{
 	ClassNameOfString:                      {codeClassNameOfString, psalmClassNameOfString, 0, shapeFormatted, msgSpecific},
 	InvalidDelegation:                      {codeInvalidDelegation, psalmInvalidDelegation, 3, shapeFormatted, msgSpecific},
 	DuplicateFunction:                      {codeDuplicateFunction, psalmDuplicateFunction, psalmRules, shapeFormatted, msgSpecific},
+	UnusedLocalParameter:                   {codeUnusedLocalParameter, psalmUnusedLocalParameter, 4, shapeFormatted, msgSpecific},
+	UnusedLocalParameterFlow:               {codeUnusedLocalParameterFlow, psalmUnusedLocalParameterFlow, 4, shapeFormatted, msgSpecific},
+	UnusedConstructorParameter:             {codeUnusedConstructorParameter, psalmUnusedConstructorParameter, 1, shapeFormatted, msgSpecific},
+	UnusedConstructorParameterFlow:         {codeUnusedConstructorParameterFlow, psalmUnusedConstructorParameterFlow, 1, shapeFormatted, msgSpecific},
+	InvalidTypeAlias:                       {codeInvalidTypeAlias, psalmInvalidTypeAlias, 0, shapeFormatted, msgSpecific},
+	RedundantAssertTag:                     {codeRedundantAssertTag, psalmRedundantAssertTag, 2, shapeFormatted, msgSpecific},
+	ImpossibleAssertTag:                    {codeImpossibleAssertTag, psalmImpossibleAssertTag, 2, shapeFormatted, msgSpecific},
+	WeakerAssertTag:                        {codeWeakerAssertTag, psalmWeakerAssertTag, 0, shapeFormatted, msgSpecific},
+	StaticClosureArgument:                  {codeStaticClosureArgument, psalmStaticClosureArgument, 5, shapeFormatted, msgSpecific},
+	UnescapedPatternDelimiter:              {codeUnescapedPatternDelimiter, psalmUnescapedPatternDelimiter, 5, shapeFormatted, msgSpecific},
+	UnresolvableReturn:                     {codeUnresolvableReturn, psalmUnresolvableReturn, 0, shapeFormatted, msgSpecific},
 }
 
 const (

@@ -273,6 +273,7 @@ func (a *Analyzer) run(in Input) {
 		a.repeatedFunctions(in.Tree.Program().Stmts())
 	}
 	a.fileWhitespace(in.Tree.Program().Stmts())
+	a.tagNames(in.Tree.Program())
 	a.block(in.Tree.Program().Stmts(), top)
 	a.release(top)
 	for n := len(a.anonymous); n > 0; n = len(a.anonymous) {
@@ -437,8 +438,13 @@ func (a *Analyzer) functionDecl(fd ast.FunctionDecl) {
 		a.variantTemplates(fn, subject{name: fn.Name()}, memberHead(fn))
 		a.memberTemplates(fn, codex.ClassLike{}, memberHead(fn))
 		a.memberTags(fn, codex.ClassLike{}, memberHead(fn))
+		if a.enabled.has(InvalidDocblockTag) {
+			a.resolvableMember(fn, subject{name: fn.Name()}, memberHead(fn))
+		}
 		a.misplacedVarTag(fd.Doc(), token.TextFunction, memberHead(fn))
+		a.functionAliasTags(fn, codex.Class{}, fd.Doc())
 		a.docblockSignature(fn, a.arena.Import, memberHead(fn))
+		a.assertTags(fn, a.memberParams(fn), types.Type{}, memberHead(fn))
 		f, s := a.functionEntry(fn, fd)
 		a.purityTags(fn, codex.Class{})
 		f.effects = a.functionEffects(fn, fd.Body())
@@ -497,6 +503,10 @@ func (a *Analyzer) classDecl(n ast.Node, decl symbols.ClassDecl) {
 		a.misplacedVarTag(decl.Doc, decl.Kind.String(), headOf(k.Decl()))
 	}
 	a.circularAliases(k.Decl())
+	if len(contexts) > 0 {
+		a.assertsOutsideFunctions(k, decl)
+	}
+	a.classAliasTags(k, decl.Doc, len(contexts) > 0)
 	a.declarationHooks(k, n, decl.Members)
 	a.memberHookDocs(decl.Members)
 	for _, m := range decl.Members.All() {
@@ -514,6 +524,9 @@ func (a *Analyzer) classDecl(n ast.Node, decl symbols.ClassDecl) {
 				a.parentConstructed(k, method)
 			}
 			a.noDiscardTarget(look.Member(), method.ReturnType(), subject{class: k.Name(), name: look.Name()})
+			if len(contexts) > 0 {
+				a.functionAliasTags(look.Member(), k, method.Doc())
+			}
 		}
 	}
 	if trait {
@@ -718,7 +731,7 @@ func (a *Analyzer) method(k, trait codex.Class, m ast.Method) {
 	if !ok {
 		return
 	}
-	f.head = bodyHead{params: m.Params(), returnsRef: m.ByRef()}
+	f.head = bodyHead{params: m.Params(), returnsRef: m.ByRef(), constructs: m.Params().Len() > 0 && constructor(f.member)}
 	if !m.Body().IsNil() {
 		a.purityTags(f.member, k)
 	}
@@ -1063,6 +1076,9 @@ func (a *Analyzer) inlineVars(out []written) []written {
 		typ, err := a.arena.FromDoc(t.Type, docScope{a.src.Names, a.src.In, &a.fn, a.arena})
 		if err != nil {
 			continue
+		}
+		if a.enabled.has(InvalidDocblockTag) {
+			a.resolvableTag(phpdoc.TagVar, subject{name: name}, typ, t.Span)
 		}
 		out = append(out, written{variable: name, valued: documented(a.expand(typ))})
 	}

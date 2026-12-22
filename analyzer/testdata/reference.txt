@@ -1,4 +1,6 @@
 apartitems.php:17:16 loose-function-call array_filter compares loosely without a callback
+argumentshapes.php:9:23 unused-constructor-parameter Argumentshapes\E::__construct never uses its parameter $i
+argumentshapes.php:9:33 unused-constructor-parameter Argumentshapes\E::__construct never uses its parameter $c
 argumentshapes.php:21:65 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
 argumentshapes.php:24:52 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, stdClass given
 argumentshapes.php:24:67 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string given
@@ -103,6 +105,16 @@ arraypushes.php:36:34 invalid-argument argument $values of PHPStan\dumpType expe
 arraypushes.php:37:56 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{k: array{5}} given
 arraypushes.php:38:39 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<int> given
 arraypushes.php:39:44 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{mixed} given
+assertedmembers.php:22:3 redundant-assert-tag @phpstan-assert-if-true for $this->ps tells nothing new: the type is already string
+assertedmembers.php:25:3 impossible-assert-tag @phpstan-assert-if-true for $this->pi can never hold: the type is int
+assertedmembers.php:28:3 impossible-assert-tag @phpstan-assert-if-true for $this->ni can never hold: the type is int
+assertedmembers.php:31:3 impossible-assert-tag @phpstan-assert-if-true for $this->i can never hold: the type is int
+assertedmembers.php:34:3 redundant-assert-tag @phpstan-assert-if-true for $this->pi tells nothing new: the type is already int
+assertedmembers.php:37:3 redundant-assert-tag @phpstan-assert-if-true for $this->i tells nothing new: the type is already int
+assertedmembers.php:40:3 redundant-assert-tag @phpstan-assert-if-true for $this->ni tells nothing new: the type is already int
+assertedmembers.php:46:3 redundant-assert-tag @phpstan-assert-if-false for $this->nl tells nothing new: the type is already null
+assertedmembers.php:55:3 impossible-assert-tag @phpstan-assert-if-true for $this can never hold: the type is $this(Assertedmembers\C<T>)
+assertedmembers.php:61:3 impossible-assert-tag @phpstan-assert-if-true for $this can never hold: the type is $this(Assertedmembers\C<T>)
 assertedmembers.php:85:7 impossible-condition $n->a1() is always false
 assertedmembers.php:90:7 impossible-condition $i->a5() is always false
 assertedmembers.php:91:7 redundant-condition $i->a6() is always true
@@ -148,6 +160,7 @@ assignedconditions.php:16:12 invalid-argument argument $values of PHPStan\dumpTy
 assignedconditions.php:13:40 unused-assignment value assigned to $e[$k][] is never read
 bitmaskconditions.php:6:7 non-boolean-condition if expects a boolean, int<0, 2> given
 bitmaskconditions.php:7:22 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int<0, 2> given
+bitmaskconditions.php:4:25 unused-local-parameter Bitmaskconditions\a never uses its parameter $c
 bitmaskconditions.php:11:7 non-boolean-condition && expects a boolean, int<0, 2> given
 bitmaskconditions.php:12:22 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int<1, 2> given
 bitmaskconditions.php:14:1 missing-iterable-value-type Bitmaskconditions\c has parameter $f with no value type in iterable type array
@@ -175,6 +188,7 @@ bitmaskmemory.php:12:22 invalid-argument argument $values of PHPStan\dumpType ex
 bitmaskmemory.php:16:7 non-boolean-condition && expects a boolean, int<0, 2> given
 bitmaskmemory.php:17:7 non-boolean-condition && expects a boolean, int<0, 1> given
 bitmaskmemory.php:17:38 non-boolean-condition && expects a boolean, int<1, 2> given
+bitmaskmemory.php:14:25 unused-local-parameter Bitmaskmemory\b never uses its parameter $c
 bitmaskmemory.php:20:7 non-boolean-condition ! expects a boolean, int<0, 2> given
 bitmaskmemory.php:20:29 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 0 given
 bitmaskmemory.php:21:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int<1, 2> given
@@ -188,6 +202,12 @@ bitmaskmemory.php:28:32 invalid-argument argument $values of PHPStan\dumpType ex
 bitmaskmemory.php:29:20 non-boolean-condition if expects a boolean, int<0, 6> given
 bitmaskmemory.php:29:35 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int<1, 6> given
 bitmaskmemory.php:29:49 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int<0, 6> given
+boundtemplates.php:20:22 unused-local-parameter Boundtemplates\make never uses its parameter $c
+boundtemplates.php:24:23 unused-local-parameter Boundtemplates\makem never uses its parameter $c
+boundtemplates.php:29:23 unused-local-parameter Boundtemplates\make2 never uses its parameter $c
+boundtemplates.php:29:27 unused-local-parameter Boundtemplates\make2 never uses its parameter $d
+boundtemplates.php:33:14 unused-local-parameter Boundtemplates\obj never uses its parameter $c
+boundtemplates.php:37:23 unused-local-parameter Boundtemplates\makeb never uses its parameter $c
 boundtemplates.php:40:1 missing-type-arguments Boundtemplates\names has parameter $b with generic Boundtemplates\Box but no type arguments
 boundtemplates.php:41:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Boundtemplates\Box given
 boundtemplates.php:42:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Boundtemplates\BoxI given
@@ -223,6 +243,7 @@ byrefstatics.php:49:86 invalid-argument argument $values of PHPStan\dumpType exp
 callablearity.php:8:20 redundant-condition $x ? $a : $b is always true
 callablearity.php:8:13 invalid-return-statement Callablearity\f returns callable(int, int): mixed, declared callable(int): mixed
 callablearity.php:9:10 impossible-condition $x ? $a : static function (int $i): void { echo $i; } is always false
+callablearity.php:7:20 unused-local-parameter Callablearity\f never uses its parameter $c
 callablearity.php:16:3 invalid-return-statement Callablearity\g returns array{a?: (callable(int, int): mixed)|(Closure(int): void), c?: (callable(int, int): mixed)|(Closure(int): void), b?: string, ...}, declared array{a?: callable(int): mixed, c?: callable(int): mixed, b?: string, ...}
 callableguards.php:9:13 impossible-condition !\is_callable($config['handler']) is always false
 callableguards.php:8:49 unused-assignment value assigned to $config['handler'] is never read
@@ -245,10 +266,14 @@ callablekeys.php:12:17 invalid-argument argument $kv of Callablekeys\f expects a
 callablekeys.php:13:29 invalid-argument argument $callback of array_filter expects (callable(int|string): bool)|null, Closure(int): true given
 callablekeys.php:16:29 invalid-argument argument $callback of array_filter expects (callable(int, int|string): bool)|null, Closure(mixed, string): true given
 callablekeys.php:19:22 invalid-argument argument $callback of array_map expects (callable(int|string): 1)|null, Closure(int): 1 given
+callablekeys.php:9:63 unused-local-parameter Callablekeys\f never uses its parameter $c
+callablekeys.php:9:73 unused-local-parameter Callablekeys\f never uses its parameter $m
 callablekeys.php:26:22 invalid-argument argument $callback of array_map expects (callable(ReflectionType|null): 1)|null, Closure(ReflectionType): 1 given
 callablekeys.php:30:69 invalid-argument argument $b of Callablekeys\h expects callable(int|string): bool, Closure(int): true given
 callablekeys.php:30:93 invalid-argument argument $a of Callablekeys\h expects callable(array-key): bool, Closure(bool): true given
 callablekeys.php:30:115 invalid-argument argument $b of Callablekeys\h expects callable(int|string): bool, Closure(string): true given
+callablekeys.php:30:21 unused-local-parameter Callablekeys\h never uses its parameter $a
+callablekeys.php:30:34 unused-local-parameter Callablekeys\h never uses its parameter $b
 callableoffsets.php:4:40 unwritten-property private property Callableoffsets\A::$c is never written
 callableoffsets.php:5:23 invalid-array-access offset 0 accessed on callable
 callableoffsets.php:5:23 mixed-method-call method m() called on mixed
@@ -296,6 +321,9 @@ callableoffsets.php:11:130 invalid-array-access offset 0 accessed on Callableoff
 callableoffsets.php:11:130 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 callableoffsets.php:11:147 invalid-array-access offset 0 accessed on iterable<int>
 callableoffsets.php:11:147 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
+callableparams.php:25:1 invalid-docblock-tag @param of $x has the type callable&int, which no value can have
+callableparams.php:25:1 invalid-docblock-tag @param of $y has the type string&int, which no value can have
+callableparams.php:25:1 invalid-docblock-tag @param of $v has the type callable&float, which no value can have
 callableparams.php:26:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, callable&int given
 callableparams.php:26:26 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string&int given
 callableparams.php:26:40 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, callable&string given
@@ -306,6 +334,8 @@ callableparams.php:28:13 unresolvable-argument-type argument $m of Callableparam
 callableparams.php:29:11 unresolvable-argument-type argument $m of Callableparams\Stack::str expects never, which no value can satisfy, 'a' given
 callableparams.php:31:13 unresolvable-argument-type argument $m of Callableparams\Stack::count expects never, which no value can satisfy, 'a' given
 callableparams.php:33:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
+callableparams.php:34:12 unresolvable-return the return type of Callableparams\Stack::ret2 cannot be resolved for these arguments: H&callable has no values
+callableparams.php:35:12 unresolvable-return the return type of Callableparams\Stack::ret cannot be resolved for these arguments: H&int has no values
 callableparams.php:43:1 missing-iterable-value-type Callableparams\objs has parameter $a with no value type in iterable type array
 callableparams.php:44:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, object{a: 1}&stdClass given
 callableparams.php:45:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, stdClass given
@@ -332,6 +362,7 @@ callableparams.php:63:72 invalid-argument argument $values of PHPStan\dumpType e
 callableparams.php:64:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array given
 callableparams.php:65:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, object{a: 1, n: array{x: 1}}&stdClass given
 callableparams.php:66:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, bool given
+callableparams.php:73:22 unused-local-parameter Callableparams\make never uses its parameter $c
 callableparams.php:93:3 missing-type-arguments Callableparams\Fin::e return type with generic Callableparams\Fin but no type arguments
 callableparams.php:95:18 invalid-return-statement Callableparams\Fin::f returns Callableparams\Fin<1, U>, declared $this(Callableparams\Fin)
 callableparams.php:97:18 invalid-return-statement Callableparams\Fin::g returns Callableparams\Fin<1, U>, declared static(Callableparams\Fin<T, U>)
@@ -339,6 +370,7 @@ callableparams.php:102:12 invalid-argument argument $values of PHPStan\dumpType 
 callableparams.php:103:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Callableparams\Box<Callableparams\Box<1>> given
 callableparams.php:104:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Callableparams\Box<1> given
 callableparams.php:105:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Callableparams\Fin given
+callablereturnbinds.php:13:72 unused-constructor-parameter Callablereturnbinds\B::__construct never uses its parameter $c
 callablereturnbinds.php:22:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 callablereturnbinds.php:23:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 callablereturnbinds.php:24:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Closure(): list<1> given
@@ -362,6 +394,7 @@ callablereturnbinds.php:46:12 invalid-argument argument $values of PHPStan\dumpT
 callablereturnbinds.php:46:30 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 5|null given
 callablereturnbinds.php:55:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 5|'a'|null given
 callablereturnbinds.php:55:30 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 5|'a'|null given
+callablereturns.php:12:18 unused-local-parameter Callablereturns\tap never uses its parameter $c
 callablereturns.php:38:1 missing-iterable-value-type Callablereturns\run has parameter $arr with no value type in iterable type array
 callablereturns.php:39:6 non-existent-method method Callablereturns\A::nope() does not exist
 callablereturns.php:40:6 non-existent-property property Callablereturns\A::$nope does not exist
@@ -398,6 +431,8 @@ callablereturns.php:66:36 mixed-class-constant-fetch constant class fetched on m
 callablereturns.php:67:13 invalid-argument argument $v of Callablereturns\Coll::__construct expects list, array given
 callablereturns.php:67:36 mixed-method-call method foo() called on mixed
 callablereturns.php:68:36 non-existent-method method Callablereturns\A::nope() does not exist
+callablereturns.php:38:39 unused-local-parameter Callablereturns\run never uses its parameter $n
+callablereturns.php:38:52 unused-local-parameter Callablereturns\run never uses its parameter $u
 callablereturns.php:71:7 non-existent-method method Callablereturns\A::nope() does not exist
 callablereturns.php:71:44 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 callablereturns.php:72:14 non-existent-method method Callablereturns\A::nope() does not exist
@@ -498,6 +533,7 @@ capturewrites.php:7:128 invalid-argument argument $values of PHPStan\dumpType ex
 capturewrites.php:8:87 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 1|null given
 capturewrites.php:9:115 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<string> given
 capturewrites.php:10:97 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 5|null given
+capturewrites.php:5:30 unused-local-parameter Capturewrites\viaClosureRef never uses its parameter $a
 castconditions.php:4:1 missing-iterable-value-type Castconditions\a has parameter $n with no value type in iterable type array
 castconditions.php:5:38 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-falsy-string given
 castconditions.php:5:61 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, ''|'0'|null given
@@ -519,6 +555,7 @@ castconditions.php:11:8 mixed-array-access offset 'e' accessed on mixed
 castconditions.php:11:53 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 5 given
 castconditions.php:12:14 mixed-array-access offset 'f' accessed on mixed
 castconditions.php:12:40 mixed-conversion echo cannot convert mixed
+castconditions.php:4:39 unused-local-parameter Castconditions\a never uses its parameter $b
 castkeys.php:6:2 missing-iterable-value-type Keys::f return type with no value type in iterable type array
 castkeys.php:8:9 possibly-invalid-array-offset array key $k might have the invalid type string|null
 castkeys.php:8:24 invalid-array-offset array key $b has the invalid type bool
@@ -627,6 +664,7 @@ classstringreads.php:10:9 disallowed-construct the short ternary operator is not
 classstringreads.php:10:9 disallowed-construct the short ternary operator is not allowed
 classstringreads.php:10:3 unread-variable variable $x is never read
 classstringreads.php:11:3 unread-variable variable $y is never read
+classstringtemplates.php:9:22 unused-local-parameter Classstringtemplates\make never uses its parameter $c
 classstringtemplates.php:21:31 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Classstringtemplates\Box given
 classstringtemplates.php:22:31 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Classstringtemplates\Box<Classstringtemplates\Box<1>> given
 classstringtemplates.php:23:31 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Classstringtemplates\Fin given
@@ -635,6 +673,7 @@ classstringtemplates.php:24:31 invalid-argument argument $values of PHPStan\dump
 classstringtemplates.php:24:59 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Classstringtemplates\Fin given
 classstringtemplates.php:26:37 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Classstringtemplates\Box<int> given
 closuredefaults.php:11:5 invalid-template-variance template type TValue is declared covariant but occurs in contravariant position in parameter $key of Closuredefaults\Col::every
+closuredefaults.php:9:33 unused-constructor-parameter Closuredefaults\Col::__construct never uses its parameter $items
 closuredefaults.php:23:18 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<string, mixed> given
 closuredefaults.php:25:18 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Closuredefaults\Col<string, mixed> given
 closuredefaults.php:26:48 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
@@ -644,6 +683,9 @@ closuredefaults.php:30:57 invalid-argument argument $values of PHPStan\dumpType 
 closuredefaults.php:30:71 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Closuredefaults\Col<array-key, mixed> given
 closuredefaults.php:31:59 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 closuredefaults.php:31:73 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
+closurereturnkinds.php:12:13 unused-local-parameter Closurereturnkinds\tr never uses its parameter $value
+closurereturnkinds.php:12:30 unused-local-parameter Closurereturnkinds\tr never uses its parameter $callback
+closurereturnkinds.php:20:30 unused-local-parameter Closurereturnkinds\co never uses its parameter $callback
 closurereturnkinds.php:26:12 non-existent-method method Closurereturnkinds\P::t() does not exist
 closurereturnkinds.php:26:47 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{mixed} given
 closurereturnkinds.php:26:61 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
@@ -670,6 +712,8 @@ closurereturnkinds.php:33:3 unread-variable variable $x is never read
 closurereturnkinds.php:34:3 unread-variable variable $x is never read
 closurereturnkinds.php:35:3 unread-variable variable $x is never read
 closurereturnkinds.php:36:3 unread-variable variable $x is never read
+collectedclosures.php:9:23 unused-constructor-parameter Collectedclosures\E::__construct never uses its parameter $i
+collectedclosures.php:9:33 unused-constructor-parameter Collectedclosures\E::__construct never uses its parameter $c
 collectedclosures.php:17:2 missing-iterable-value-type Collectedclosures\P::m has parameter $plain with no value type in iterable type array
 collectedclosures.php:18:47 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int|stdClass given
 collectedclosures.php:18:62 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string given
@@ -694,67 +738,97 @@ collectedclosures.php:37:43 invalid-argument argument $values of PHPStan\dumpTyp
 collectedclosures.php:34:3 unread-variable variable $h1 is never read
 collectedclosures.php:43:34 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
 collectedclosures.php:45:35 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
+collectedclosures.php:42:13 unused-local-parameter Collectedclosures\nw never uses its parameter $g
 collectedclosures.php:46:3 unread-variable variable $o is never read
+collectedclosures.php:48:69 unused-constructor-parameter Collectedclosures\W::__construct never uses its parameter $c
+collectedclosures.php:46:83 unused-constructor-parameter class@anonymoustestdata/reference/collectedclosures.php:1661::__construct never uses its parameter $c
 comparedoffsets.php:4:64 mixed-array-access offset 'a' accessed on mixed
 comparedoffsets.php:4:88 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 comparedoffsets.php:4:103 mixed-conversion echo cannot convert mixed
 comparedoffsets.php:4:130 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 comparedoffsets.php:4:145 mixed-conversion echo cannot convert mixed
 comparedoffsets.php:5:8 mixed-conversion echo cannot convert mixed
+comparedoffsets.php:4:29 unused-local-parameter Comparedoffsets\f1 never uses its parameter $n
+comparedoffsets.php:4:37 unused-local-parameter Comparedoffsets\f1 never uses its parameter $i
+comparedoffsets.php:4:48 unused-local-parameter Comparedoffsets\f1 never uses its parameter $s
 comparedoffsets.php:6:64 mixed-array-access offset 'a' accessed on mixed
 comparedoffsets.php:6:89 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 comparedoffsets.php:6:104 mixed-conversion echo cannot convert mixed
 comparedoffsets.php:6:131 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 comparedoffsets.php:6:146 mixed-conversion echo cannot convert mixed
 comparedoffsets.php:7:8 mixed-conversion echo cannot convert mixed
+comparedoffsets.php:6:29 unused-local-parameter Comparedoffsets\f2 never uses its parameter $n
+comparedoffsets.php:6:37 unused-local-parameter Comparedoffsets\f2 never uses its parameter $i
+comparedoffsets.php:6:48 unused-local-parameter Comparedoffsets\f2 never uses its parameter $s
 comparedoffsets.php:8:64 mixed-array-access offset 'a' accessed on mixed
 comparedoffsets.php:8:88 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 comparedoffsets.php:8:103 mixed-conversion echo cannot convert mixed
 comparedoffsets.php:8:130 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 comparedoffsets.php:8:145 mixed-conversion echo cannot convert mixed
 comparedoffsets.php:9:8 mixed-conversion echo cannot convert mixed
+comparedoffsets.php:8:29 unused-local-parameter Comparedoffsets\f3 never uses its parameter $n
+comparedoffsets.php:8:37 unused-local-parameter Comparedoffsets\f3 never uses its parameter $i
+comparedoffsets.php:8:48 unused-local-parameter Comparedoffsets\f3 never uses its parameter $s
 comparedoffsets.php:10:64 mixed-array-access offset 'a' accessed on mixed
 comparedoffsets.php:10:89 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 comparedoffsets.php:10:104 mixed-conversion echo cannot convert mixed
 comparedoffsets.php:10:131 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 comparedoffsets.php:10:146 mixed-conversion echo cannot convert mixed
 comparedoffsets.php:11:8 mixed-conversion echo cannot convert mixed
+comparedoffsets.php:10:29 unused-local-parameter Comparedoffsets\f4 never uses its parameter $n
+comparedoffsets.php:10:37 unused-local-parameter Comparedoffsets\f4 never uses its parameter $i
+comparedoffsets.php:10:48 unused-local-parameter Comparedoffsets\f4 never uses its parameter $s
 comparedoffsets.php:12:68 mixed-array-access offset 'a' accessed on mixed
 comparedoffsets.php:12:88 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 comparedoffsets.php:12:103 mixed-conversion echo cannot convert mixed
 comparedoffsets.php:12:130 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 comparedoffsets.php:12:145 mixed-conversion echo cannot convert mixed
 comparedoffsets.php:13:8 mixed-conversion echo cannot convert mixed
+comparedoffsets.php:12:29 unused-local-parameter Comparedoffsets\f5 never uses its parameter $n
+comparedoffsets.php:12:37 unused-local-parameter Comparedoffsets\f5 never uses its parameter $i
+comparedoffsets.php:12:48 unused-local-parameter Comparedoffsets\f5 never uses its parameter $s
 comparedoffsets.php:14:64 mixed-array-access offset 'a' accessed on mixed
 comparedoffsets.php:14:89 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 comparedoffsets.php:14:104 mixed-conversion echo cannot convert mixed
 comparedoffsets.php:14:131 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 comparedoffsets.php:14:146 mixed-conversion echo cannot convert mixed
 comparedoffsets.php:15:8 mixed-conversion echo cannot convert mixed
+comparedoffsets.php:14:29 unused-local-parameter Comparedoffsets\f6 never uses its parameter $n
+comparedoffsets.php:14:48 unused-local-parameter Comparedoffsets\f6 never uses its parameter $s
 comparedoffsets.php:16:64 mixed-array-access offset 'a' accessed on mixed
 comparedoffsets.php:16:89 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 comparedoffsets.php:16:104 mixed-conversion echo cannot convert mixed
 comparedoffsets.php:16:131 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 comparedoffsets.php:16:146 mixed-conversion echo cannot convert mixed
 comparedoffsets.php:17:8 mixed-conversion echo cannot convert mixed
+comparedoffsets.php:16:37 unused-local-parameter Comparedoffsets\f7 never uses its parameter $i
+comparedoffsets.php:16:48 unused-local-parameter Comparedoffsets\f7 never uses its parameter $s
 comparedoffsets.php:18:64 mixed-array-access offset 'a' accessed on mixed
 comparedoffsets.php:18:89 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 comparedoffsets.php:18:104 mixed-conversion echo cannot convert mixed
 comparedoffsets.php:18:131 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 comparedoffsets.php:18:146 mixed-conversion echo cannot convert mixed
 comparedoffsets.php:19:8 mixed-conversion echo cannot convert mixed
+comparedoffsets.php:18:29 unused-local-parameter Comparedoffsets\f8 never uses its parameter $n
+comparedoffsets.php:18:37 unused-local-parameter Comparedoffsets\f8 never uses its parameter $i
 comparedoffsets.php:20:64 mixed-array-access offset 'a' accessed on mixed
 comparedoffsets.php:20:90 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 comparedoffsets.php:20:105 mixed-conversion echo cannot convert mixed
 comparedoffsets.php:20:132 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 comparedoffsets.php:20:147 mixed-conversion echo cannot convert mixed
 comparedoffsets.php:21:8 mixed-conversion echo cannot convert mixed
+comparedoffsets.php:20:29 unused-local-parameter Comparedoffsets\f9 never uses its parameter $n
+comparedoffsets.php:20:37 unused-local-parameter Comparedoffsets\f9 never uses its parameter $i
+comparedoffsets.php:20:48 unused-local-parameter Comparedoffsets\f9 never uses its parameter $s
 comparedoffsets.php:22:65 mixed-array-access offset 'a' accessed on mixed
 comparedoffsets.php:22:91 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 comparedoffsets.php:22:106 mixed-conversion echo cannot convert mixed
 comparedoffsets.php:22:133 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 comparedoffsets.php:22:148 mixed-conversion echo cannot convert mixed
 comparedoffsets.php:23:8 mixed-conversion echo cannot convert mixed
+comparedoffsets.php:22:30 unused-local-parameter Comparedoffsets\f10 never uses its parameter $n
+comparedoffsets.php:22:38 unused-local-parameter Comparedoffsets\f10 never uses its parameter $i
+comparedoffsets.php:22:49 unused-local-parameter Comparedoffsets\f10 never uses its parameter $s
 comparedoffsets.php:24:65 mixed-array-access offset 'a' accessed on mixed
 comparedoffsets.php:24:65 loose-comparison loose comparison with ==
 comparedoffsets.php:24:90 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
@@ -762,6 +836,9 @@ comparedoffsets.php:24:105 mixed-conversion echo cannot convert mixed
 comparedoffsets.php:24:132 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 comparedoffsets.php:24:147 mixed-conversion echo cannot convert mixed
 comparedoffsets.php:25:8 mixed-conversion echo cannot convert mixed
+comparedoffsets.php:24:30 unused-local-parameter Comparedoffsets\f11 never uses its parameter $n
+comparedoffsets.php:24:38 unused-local-parameter Comparedoffsets\f11 never uses its parameter $i
+comparedoffsets.php:24:49 unused-local-parameter Comparedoffsets\f11 never uses its parameter $s
 comparedoffsets.php:26:65 mixed-array-access offset 'a' accessed on mixed
 comparedoffsets.php:26:65 loose-comparison loose comparison with ==
 comparedoffsets.php:26:91 mixed-array-access offset 'a' accessed on mixed
@@ -774,6 +851,8 @@ comparedoffsets.php:26:148 mixed-array-access offset 'a' accessed on mixed
 comparedoffsets.php:26:148 mixed-conversion echo cannot convert mixed
 comparedoffsets.php:27:8 mixed-array-access offset 'a' accessed on mixed
 comparedoffsets.php:27:8 mixed-conversion echo cannot convert mixed
+comparedoffsets.php:26:38 unused-local-parameter Comparedoffsets\f12 never uses its parameter $i
+comparedoffsets.php:26:49 unused-local-parameter Comparedoffsets\f12 never uses its parameter $s
 comparedoffsets.php:28:65 mixed-array-access offset 'a' accessed on mixed
 comparedoffsets.php:28:92 mixed-array-access offset 'a' accessed on mixed
 comparedoffsets.php:28:92 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
@@ -785,6 +864,8 @@ comparedoffsets.php:28:149 mixed-array-access offset 'a' accessed on mixed
 comparedoffsets.php:28:149 mixed-conversion echo cannot convert mixed
 comparedoffsets.php:29:8 mixed-array-access offset 'a' accessed on mixed
 comparedoffsets.php:29:8 mixed-conversion echo cannot convert mixed
+comparedoffsets.php:28:38 unused-local-parameter Comparedoffsets\f13 never uses its parameter $i
+comparedoffsets.php:28:49 unused-local-parameter Comparedoffsets\f13 never uses its parameter $s
 comparedoffsets.php:30:71 mixed-array-access offset 'a' accessed on mixed
 comparedoffsets.php:30:71 invalid-argument argument $value of count expects array<mixed, mixed>|Countable, mixed given
 comparedoffsets.php:30:96 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array given
@@ -795,6 +876,9 @@ comparedoffsets.php:30:153 mixed-array-access offset 'a' accessed on mixed
 comparedoffsets.php:30:153 mixed-conversion echo cannot convert mixed
 comparedoffsets.php:31:8 mixed-array-access offset 'a' accessed on mixed
 comparedoffsets.php:31:8 mixed-conversion echo cannot convert mixed
+comparedoffsets.php:30:30 unused-local-parameter Comparedoffsets\f14 never uses its parameter $n
+comparedoffsets.php:30:38 unused-local-parameter Comparedoffsets\f14 never uses its parameter $i
+comparedoffsets.php:30:49 unused-local-parameter Comparedoffsets\f14 never uses its parameter $s
 comparedoffsets.php:32:65 mixed-array-access offset 'a' accessed on mixed
 comparedoffsets.php:32:65 non-boolean-condition if expects a boolean, int<-1, 1> given
 comparedoffsets.php:32:91 mixed-array-access offset 'a' accessed on mixed
@@ -807,6 +891,9 @@ comparedoffsets.php:32:148 mixed-array-access offset 'a' accessed on mixed
 comparedoffsets.php:32:148 mixed-conversion echo cannot convert mixed
 comparedoffsets.php:33:8 mixed-array-access offset 'a' accessed on mixed
 comparedoffsets.php:33:8 mixed-conversion echo cannot convert mixed
+comparedoffsets.php:32:30 unused-local-parameter Comparedoffsets\f15 never uses its parameter $n
+comparedoffsets.php:32:38 unused-local-parameter Comparedoffsets\f15 never uses its parameter $i
+comparedoffsets.php:32:49 unused-local-parameter Comparedoffsets\f15 never uses its parameter $s
 comparedoffsets.php:34:65 mixed-array-access offset 'a' accessed on mixed
 comparedoffsets.php:34:65 invalid-operand + on mixed and 1
 comparedoffsets.php:34:65 non-boolean-condition if expects a boolean, __benevolent<float|int> given
@@ -820,6 +907,9 @@ comparedoffsets.php:34:146 mixed-array-access offset 'a' accessed on mixed
 comparedoffsets.php:34:146 mixed-conversion echo cannot convert mixed
 comparedoffsets.php:35:8 mixed-array-access offset 'a' accessed on mixed
 comparedoffsets.php:35:8 mixed-conversion echo cannot convert mixed
+comparedoffsets.php:34:30 unused-local-parameter Comparedoffsets\f16 never uses its parameter $n
+comparedoffsets.php:34:38 unused-local-parameter Comparedoffsets\f16 never uses its parameter $i
+comparedoffsets.php:34:49 unused-local-parameter Comparedoffsets\f16 never uses its parameter $s
 comparedoffsets.php:36:65 mixed-array-access offset string accessed on mixed
 comparedoffsets.php:36:79 mixed-array-access offset 'a' accessed on mixed
 comparedoffsets.php:36:103 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
@@ -830,6 +920,8 @@ comparedoffsets.php:36:160 mixed-array-access offset 'a' accessed on mixed
 comparedoffsets.php:36:160 mixed-conversion echo cannot convert mixed
 comparedoffsets.php:37:8 mixed-array-access offset 'a' accessed on mixed
 comparedoffsets.php:37:8 mixed-conversion echo cannot convert mixed
+comparedoffsets.php:36:30 unused-local-parameter Comparedoffsets\f17 never uses its parameter $n
+comparedoffsets.php:36:38 unused-local-parameter Comparedoffsets\f17 never uses its parameter $i
 compoundoffsets.php:4:1 too-wide-return-type Compoundoffsets\code never returns false, so it can be removed from the return type
 compoundoffsets.php:7:18 invalid-array-access offset int accessed on list<string>|false
 compoundoffsets.php:8:30 invalid-array-access offset int accessed on list<string>|false
@@ -910,6 +1002,7 @@ conditionalcalls.php:23:19 loose-comparison loose comparison with ==
 conditionalcalls.php:23:5 unresolvable-template-type Conditionalcalls\C::unless cannot infer its template type TUR from the arguments
 conditionalcalls.php:23:5 mixed-method-call method filter() called on mixed
 conditionalcalls.php:29:27 possibly-invalid-return-statement Conditionalcalls\one returns T|null, declared T
+conditionalcalls.php:33:24 unused-local-parameter Conditionalcalls\two never uses its parameter $a
 conditionalcalls.php:35:3 mixed-method-call method foo() called on mixed
 conditionalcalls.php:36:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 conditionalcalls.php:37:15 mixed-method-call method foo() called on mixed
@@ -1133,6 +1226,7 @@ deadbranches.php:20:117 invalid-argument argument $values of PHPStan\dumpType ex
 deadbranches.php:20:151 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array<Deadbranches\Cmd>|null given
 deadbranches.php:7:18 too-wide-property-type property Deadbranches\App::$loader is never assigned Deadbranches\Loader, so it can be removed from the property type
 defaultassertions.php:8:13 invalid-template-variance template type TV is declared covariant but occurs in invariant position in property Defaultassertions\C::$items
+defaultassertions.php:10:24 unused-constructor-parameter Defaultassertions\C::__construct never uses its parameter $v
 defaultassertions.php:40:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-list<string>|null given
 defaultassertions.php:40:35 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-list<string>|null given
 defaultassertions.php:41:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int|null given
@@ -1194,6 +1288,7 @@ elementwrites.php:19:152 invalid-argument argument $values of PHPStan\dumpType e
 elementwrites.php:20:190 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<1|5|null> given
 elementwrites.php:21:135 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<mixed> given
 elementwrites.php:21:116 overwritten-assignment value assigned to $v is overwritten before it is read
+elementwrites.php:23:16 unused-local-parameter Elementwrites\foo never uses its parameter $o
 elementwrites.php:25:103 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string|null given
 elementwrites.php:25:161 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<5|string|null> given
 elementwrites.php:26:99 non-boolean-condition if expects a boolean, int<0, 1> given
@@ -1252,6 +1347,7 @@ evaluatedstatements.php:26:19 unread-variable variable $m is never read
 evaluatedstatements.php:28:17 unread-variable variable $mx is never read
 evaluatedstatements.php:29:17 unread-variable variable $q is never read
 evaluatedstatements.php:30:15 unread-variable variable $r is never read
+everyoverloads.php:9:33 unused-constructor-parameter Everyoverloads\Col::__construct never uses its parameter $items
 everyoverloads.php:25:61 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 everyoverloads.php:27:59 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 everyoverloads.php:28:59 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
@@ -1316,6 +1412,7 @@ falseableoffsets.php:10:24 invalid-argument argument $values of PHPStan\dumpType
 falseableoffsets.php:11:3 possibly-undefined-array-index offset int might not exist on array<string>|null
 falseableoffsets.php:11:27 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array<string> given
 falseableoffsets.php:12:27 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array<string>|non-empty-string given
+falseableoffsets.php:8:46 unused-local-parameter Falseableoffsets\f never uses its parameter $fi
 falseableoffsets.php:15:37 invalid-array-access offset int accessed on list<string>|false
 falseableoffsets.php:15:45 invalid-array-access offset int accessed on list<string>|false
 falseableoffsets.php:15:45 unused-assignment value assigned to $l[$i] is never read
@@ -1326,6 +1423,7 @@ falseableoffsets.php:19:32 invalid-array-access offset int accessed on list<stri
 falseableoffsets.php:19:32 unused-assignment value assigned to $l[$i] is never read
 falseableoffsets.php:19:1 void-without-effects Falseableoffsets\k returns nothing and has no effects
 falseableoffsets.php:21:32 invalid-array-access offset [] accessed on list<string>|false
+falseableoffsets.php:21:20 unused-local-parameter Falseableoffsets\m never uses its parameter $i
 falseableoffsets.php:21:32 unused-assignment value assigned to $l[] is never read
 falseableoffsets.php:21:1 void-without-effects Falseableoffsets\m returns nothing and has no effects
 falseableoffsets.php:22:56 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array|false given
@@ -1365,6 +1463,7 @@ falseableoffsets.php:49:3 invalid-array-access offset 1 accessed on list<int>|fa
 falseableoffsets.php:50:3 invalid-array-access offset 1 accessed on array<int, int>|callable
 falseableoffsets.php:50:3 invalid-operand + on mixed and 1
 falseableoffsets.php:51:3 invalid-array-access offset 1 accessed on iterable<int>
+falseableoffsets.php:39:36 unused-local-parameter Falseableoffsets\w never uses its parameter $f
 falseableoffsets.php:40:3 unused-assignment value assigned to $l[$i] is never read
 falseableoffsets.php:41:3 unused-assignment value assigned to $a[$i] is never read
 falseableoffsets.php:42:3 unused-assignment value assigned to $b['a'] is never read
@@ -1372,6 +1471,7 @@ falseableoffsets.php:43:3 unused-assignment value assigned to $b['z'] is never r
 falseableoffsets.php:46:3 unused-assignment value assigned to $e[1] is never read
 falseableoffsets.php:47:3 unused-assignment value assigned to $g[1] is never read
 falseableoffsets.php:49:3 unused-assignment value assigned to $n['a'][1] is never read
+falsyassertions.php:17:3 impossible-assert-tag @phpstan-assert-if-true for $this->n can never hold: the type is string
 falsyassertions.php:25:53 possibly-invalid-return-statement Falsyassertions\C::first returns (Closure(): TD)|TD|TV, declared TD|TV
 falsyassertions.php:35:30 possibly-invalid-return-statement Falsyassertions\C::sec2 returns array<TD>|TD|TV, declared TD|TV
 falsyassertions.php:42:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int|null given
@@ -1528,6 +1628,9 @@ filescope.php:31:22 mixed-conversion echo cannot convert mixed
 foreachoffsets.php:8:1 missing-type-arguments Foreachoffsets\f has parameter $o with generic ArrayObject but no type arguments
 foreachoffsets.php:10:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string given
 foreachoffsets.php:12:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string|false given
+foreachoffsets.php:8:38 unused-local-parameter Foreachoffsets\f never uses its parameter $x
+foreachoffsets.php:8:55 unused-local-parameter Foreachoffsets\f never uses its parameter $o
+foreachoffsets.php:8:63 unused-local-parameter Foreachoffsets\f never uses its parameter $i
 foreachoffsets.php:11:9 unused-array-item offset 0 of the assigned array is never read
 foreachoffsets.php:19:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string|false given
 foreachoffsets.php:18:3 unused-assignment value assigned to $m[0] is never read
@@ -1577,11 +1680,13 @@ guardedpaths.php:14:7 non-boolean-condition ! expects a boolean, callable&array<
 guardedpaths.php:14:7 impossible-condition !$handler is always false
 guardedpaths.php:15:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Guardedpaths\E given
 guardedpaths.php:16:36 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Guardedpaths\E given
+guardedpaths.php:12:42 unused-local-parameter Guardedpaths\a2 never uses its parameter $h
 guardedpaths.php:20:87 non-boolean-condition ! expects a boolean, callable|null given
 guardedpaths.php:21:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (callable&array<mixed, mixed>)|null given
 guardedpaths.php:22:7 non-boolean-condition ! expects a boolean, (callable&array<mixed, mixed>)|null given
 guardedpaths.php:23:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, callable&array<mixed, mixed> given
 guardedpaths.php:23:32 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Guardedpaths\E given
+guardedpaths.php:18:22 unused-local-parameter Guardedpaths\a3 never uses its parameter $h
 guardedpaths.php:26:28 mixed-conversion echo cannot convert mixed
 guardedpaths.php:28:29 mixed-conversion echo cannot convert mixed
 guardedpaths.php:29:8 disallowed-construct empty() is not allowed
@@ -1591,6 +1696,7 @@ guardedpaths.php:36:22 invalid-argument argument $callback of array_map expects 
 guardedpaths.php:36:76 invalid-argument argument $callback of array_map expects (callable(int): 1)|null, Closure(int, mixed): 1 given
 guardedpaths.php:36:139 invalid-argument argument $array of array_map expects array, mixed given
 guardedpaths.php:36:143 invalid-argument argument $arrays of array_map expects array, mixed given
+guardedpaths.php:42:13 unused-local-parameter Guardedpaths\d1 never uses its parameter $x
 guardedpaths.php:43:1 missing-type-arguments Guardedpaths\d has parameter $p with generic Guardedpaths\PI but no type arguments
 guardedpaths.php:43:54 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 guardedpaths.php:43:63 unresolvable-template-type Guardedpaths\d1 cannot infer its template type T from the arguments
@@ -1619,6 +1725,7 @@ handlerlists.php:11:8 possibly-undefined-variable variable $h might not be defin
 handlerlists.php:17:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{int} given
 handlerlists.php:23:7 non-boolean-condition if expects a boolean, list<int> given
 handlerlists.php:26:7 non-boolean-condition ! expects a boolean, list<int> given
+handlerlists.php:21:27 unused-local-parameter Handlerlists\c never uses its parameter $b
 handlerlists.php:30:27 non-boolean-condition if expects a boolean, 1|null given
 handlerlists.php:32:7 non-boolean-condition if expects a boolean, 0|1 given
 handlerlists.php:36:42 non-boolean-condition ! expects a boolean, int|null given
@@ -1672,6 +1779,7 @@ heldconditions.php:9:39 unread-variable variable $l is never read
 heldconditions.php:10:44 redundant-condition is_string($l = s()) is always true
 heldconditions.php:10:54 unread-variable variable $l is never read
 idempotenttemplates.php:10:1 undetermined-template @template T of Idempotenttemplates\none is not used by any parameter
+idempotenttemplates.php:19:18 unused-local-parameter Idempotenttemplates\two never uses its parameter $w
 idempotenttemplates.php:35:24 non-existent-class class Nope\Cls does not exist
 idempotenttemplates.php:34:2 missing-parameter-type Idempotenttemplates\A::k has parameter $m with no type
 idempotenttemplates.php:23:32 non-existent-method method Idempotenttemplates\A::nope() does not exist
@@ -1834,6 +1942,7 @@ issetscalars.php:31:38 unused-pure-result calling strlen on its own has no effec
 issetscalars.php:31:45 invalid-argument argument $string of strlen expects string, object given
 issetscalars.php:31:55 non-existent-property property object::$zz does not exist
 issetscalars.php:31:55 mixed-conversion echo cannot convert mixed
+issetscalars.php:22:64 unused-local-parameter Issetscalars\b never uses its parameter $on
 issetscalars.php:34:234 mismatching-docblock-property-type @var of property Issetscalars\P::$t is int, which its native type array does not allow
 issetscalars.php:34:3 missing-iterable-value-type Issetscalars\P::__construct has parameter $s with no value type in iterable type array
 issetscalars.php:35:33 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<int> given
@@ -2097,6 +2206,8 @@ loosecomparisons.php:62:14 invalid-argument argument $values of PHPStan\dumpType
 loosecomparisons.php:63:14 invalid-operand + on array<int>|int and mixed
 loosecomparisons.php:63:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 magicreceivers.php:4:65 missing-iterable-value-type Magicreceivers\R::__call has parameter $a with no value type in iterable type array
+magicreceivers.php:18:37 unused-local-parameter Magicreceivers\transform never uses its parameter $callback
+magicreceivers.php:18:48 unused-local-parameter Magicreceivers\transform never uses its parameter $default
 magicreceivers.php:24:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 magicreceivers.php:24:31 non-existent-method method Magicreceivers\P::t() does not exist
 magicreceivers.php:24:31 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
@@ -2134,6 +2245,8 @@ methodexistence.php:4:21 missing-iterable-value-type Methodexistence\Magic::__ca
 methodexistence.php:9:35 unused-method private method Methodexistence\App::p() is never called
 methodexistence.php:39:21 possibly-invalid-argument argument $object_or_class of method_exists expects object|string, Methodexistence\Done|null given
 methodexistence.php:40:21 possibly-invalid-argument argument $object_or_class of method_exists expects object|string, Methodexistence\Done|null given
+methodexistence.php:16:102 unused-local-parameter Methodexistence\h never uses its parameter $cs
+methodexistence.php:16:114 unused-local-parameter Methodexistence\h never uses its parameter $cd
 methodexistence.php:44:3 unread-variable variable $r is never read
 methodsignatures.php:13:3 missing-parameter-type Methodsignatures\Box::untyped has parameter $x with no type
 methodsignatures.php:13:3 missing-return-type Methodsignatures\Box::untyped has no return type
@@ -2519,6 +2632,7 @@ negatedconditions.php:12:47 invalid-argument argument $values of PHPStan\dumpTyp
 negatedconditions.php:13:7 non-boolean-condition if expects a boolean, string|null given
 negatedconditions.php:13:34 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<string> given
 negatedconditions.php:14:33 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<string> given
+negatedconditions.php:7:48 unused-local-parameter Negatedconditions\f never uses its parameter $b
 negatedconditions.php:12:16 unread-variable variable $x is never read
 negatedconditions.php:18:66 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<string> given
 negatedconditions.php:18:80 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string given
@@ -2636,6 +2750,11 @@ offsetincrements.php:12:33 invalid-argument argument $values of PHPStan\dumpType
 offsetincrements.php:13:7 non-boolean-condition if expects a boolean, int|string given
 offsetincrements.php:13:25 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array<int, int>|non-empty-array<int, string> given
 offsetincrements.php:14:54 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array<int, int>|non-empty-array<int, string> given
+optionalcallables.php:14:29 unused-local-parameter Optionalcallables\a never uses its parameter $callback
+optionalcallables.php:14:40 unused-local-parameter Optionalcallables\a never uses its parameter $default
+optionalcallables.php:24:29 unused-local-parameter Optionalcallables\b never uses its parameter $callback
+optionalcallables.php:24:40 unused-local-parameter Optionalcallables\b never uses its parameter $default
+optionalcallables.php:32:29 unused-local-parameter Optionalcallables\c never uses its parameter $callback
 optionalcallables.php:34:15 non-existent-method method Optionalcallables\P::t() does not exist
 optionalcallables.php:34:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{id: mixed} given
 optionalcallables.php:35:15 non-existent-method method Optionalcallables\P::t() does not exist
@@ -2651,6 +2770,7 @@ optionalcallables.php:39:12 invalid-argument argument $values of PHPStan\dumpTyp
 optionalcallables.php:40:11 non-existent-method method Optionalcallables\P::t() does not exist
 optionalcallables.php:41:19 non-existent-method method Optionalcallables\P::t() does not exist
 optionalcallables.php:42:6 non-existent-method method Optionalcallables\P::t() does not exist
+optionalcallables.php:33:26 unused-local-parameter Optionalcallables\run never uses its parameter $m
 optionalcallables.php:40:3 unread-variable variable $x is never read
 optionalcallables.php:41:3 unread-variable variable $x is never read
 optionarrays.php:11:18 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
@@ -2932,6 +3052,12 @@ propertychecks.php:21:3 invalid-method-call method m() called on class-string|ob
 propertychecks.php:21:12 invalid-method-call method m() called on object|string
 propertychecks.php:21:21 non-existent-method method object::m() does not exist
 propertychecks.php:21:30 invalid-method-call method m() called on Propertychecks\P|string
+rawgenericatoms.php:17:12 unused-local-parameter Rawgenericatoms\d never uses its parameter $x
+rawgenericatoms.php:22:12 unused-local-parameter Rawgenericatoms\n never uses its parameter $x
+rawgenericatoms.php:27:12 unused-local-parameter Rawgenericatoms\c never uses its parameter $x
+rawgenericatoms.php:32:13 unused-local-parameter Rawgenericatoms\d1 never uses its parameter $x
+rawgenericatoms.php:37:13 unused-local-parameter Rawgenericatoms\n1 never uses its parameter $x
+rawgenericatoms.php:42:13 unused-local-parameter Rawgenericatoms\dl never uses its parameter $x
 rawgenericatoms.php:55:1 missing-type-arguments Rawgenericatoms\t has parameter $nn with generic Rawgenericatoms\N but no type arguments
 rawgenericatoms.php:55:1 missing-type-arguments Rawgenericatoms\t has parameter $cn with generic Rawgenericatoms\C but no type arguments
 rawgenericatoms.php:55:1 missing-type-arguments Rawgenericatoms\t has parameter $nd with generic Rawgenericatoms\N but no type arguments
@@ -2947,6 +3073,8 @@ rawgenericatoms.php:58:11 invalid-argument argument $values of PHPStan\dumpType 
 rawgenericatoms.php:59:11 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 rawgenericatoms.php:60:11 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 rawgenericatoms.php:61:11 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
+rawgenerics.php:14:23 unused-constructor-parameter Rawgenerics\EP::__construct never uses its parameter $i
+rawgenerics.php:14:33 unused-constructor-parameter Rawgenerics\EP::__construct never uses its parameter $c
 rawgenerics.php:20:47 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 rawgenerics.php:20:62 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array-key given
 rawgenerics.php:20:109 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
@@ -3029,6 +3157,8 @@ reflectedtypes.php:14:101 invalid-argument argument $values of PHPStan\dumpType 
 reflectedtypes.php:14:131 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<string, mixed> given
 reflectedtypes.php:14:162 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<string, string> given
 reflectedtypes.php:15:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<ReflectionProperty> given
+reflectedtypes.php:4:227 unused-local-parameter Reflectedtypes\f never uses its parameter $pa
+reflectedtypes.php:4:257 unused-local-parameter Reflectedtypes\f never uses its parameter $cc
 rethrown.php:13:117 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Rethrown\Pr given
 rethrown.php:14:119 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Rethrown\Pr given
 rethrown.php:14:141 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Rethrown\Pr|null given
@@ -3154,6 +3284,7 @@ shapeconditions.php:13:37 non-boolean-condition || expects a boolean, string giv
 shapeconditions.php:13:37 non-boolean-condition || expects a boolean, int given
 shapeconditions.php:13:68 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{a: string, b: int}|false given
 shapeconditions.php:13:84 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{a: string, b: int}|false given
+shapeconditions.php:13:21 unused-local-parameter Shapeconditions\j never uses its parameter $b
 shapeunions.php:8:1 missing-iterable-value-type Shapeunions\NA::jt has parameter $a with no value type in iterable type array
 shapeunions.php:23:1 missing-iterable-value-type Shapeunions\h has parameter $e with no value type in iterable type array
 shapeunions.php:23:1 missing-return-type Shapeunions\h has no return type
@@ -3173,6 +3304,7 @@ shapeunions.php:24:127 invalid-argument argument $values of PHPStan\dumpType exp
 shapeunions.php:24:141 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
 shapeunions.php:24:170 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{n: 1, r: 5, ...<array-key, int>} given
 shapeunions.php:24:200 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{r: 5, ...<array-key, int>} given
+shapeunions.php:23:35 unused-local-parameter Shapeunions\h never uses its parameter $e
 statictruthiness.php:8:53 unsafe-new-static new static() in Statictruthiness\K is unsafe: a subclass can change the constructor
 statictruthiness.php:8:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, static(Statictruthiness\K) given
 statictruthiness.php:9:14 non-boolean-condition ? expects a boolean, string given
@@ -3246,6 +3378,8 @@ statictruthiness.php:38:140 invalid-argument argument $values of PHPStan\dumpTyp
 templateconditions.php:9:88 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Templateconditions\Box<int|string> given
 templateconditions.php:13:83 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int|string given
 templateconditions.php:16:103 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int|string given
+transformedarrays.php:12:13 unused-local-parameter Transformedarrays\tr never uses its parameter $value
+transformedarrays.php:12:30 unused-local-parameter Transformedarrays\tr never uses its parameter $callback
 transformedarrays.php:14:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{1} given
 transformedarrays.php:15:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{id: 1} given
 transformedarrays.php:16:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{id: 1} given
@@ -3287,6 +3421,7 @@ typedoffsets.php:36:8 possibly-undefined-array-index offset 0|1 might not exist 
 typedoffsets.php:37:8 possibly-undefined-array-index offset int might not exist on string|null
 typedoffsets.php:38:8 possibly-undefined-array-index offset -1 might not exist on string|null
 typedoffsets.php:39:8 possibly-undefined-array-index offset 0 might not exist on string|null
+typedoffsets.php:18:36 unused-local-parameter Typedoffsets\t never uses its parameter $wa
 typedoffsets.php:47:3 unused-assignment value assigned to $n[$s] is never read
 typedoffsets.php:50:35 possibly-undefined-array-index offset string might not exist on array<string, int>|null
 typedoffsets.php:50:35 unused-step value of $n[$s] after the step is never read

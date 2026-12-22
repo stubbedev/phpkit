@@ -653,7 +653,9 @@ for _, issue := range a.File(analyzer.Input{Tree: tree, Src: src, Names: resolve
   gate the codes of one bleeding-edge rule: dynamic member names, unnecessary
   `??`, `switch` cases, sorts without effect, replacement counts, haystack
   values, `bool` types that only ever hold one value, assignments to a variable
-  a `foreach` left bound by reference, and `DateInterval` durations.
+  a `foreach` left bound by reference, `DateInterval` durations, unused
+  parameters of functions and private methods, imported type aliases that use a
+  class template, and overrides that assert less than the method they override.
 - `Config.EnableStrictRules` turns on the codes that match phpstan-strict-rules,
   and `Config.EnablePsalmRules` those only Psalm has, such as missing types on
   closures. No level includes either.

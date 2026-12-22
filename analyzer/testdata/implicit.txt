@@ -13,6 +13,8 @@ absentkeys.php:10:25 mixed-array-access offset 'b' accessed on mixed
 absentkeys.php:10:25 redundant-empty $r[$k]['b'] in empty() is always empty
 absentkeys.php:11:19 mixed-array-access offset 'b' accessed on mixed
 absentkeys.php:11:19 absent-coalesced-offset $t['z']['b'] on the left side of ?? is never set
+absentkeys.php:4:28 unused-local-parameter Absentkeys\wr never uses its parameter $i
+absentkeys.php:4:38 unused-local-parameter Absentkeys\wr never uses its parameter $m
 absentkeys.php:14:1 missing-iterable-value-type Absentkeys\rd has parameter $l with no value type in iterable type array
 absentkeys.php:14:1 missing-iterable-value-type Absentkeys\rd has parameter $u with no value type in iterable type array
 absentkeys.php:14:1 missing-iterable-value-type Absentkeys\rd has parameter $op with no value type in iterable type array
@@ -40,6 +42,10 @@ absentkeys.php:29:17 undefined-array-index offset int does not exist on array{}
 absentkeys.php:29:17 mixed-conversion echo cannot convert mixed
 absentkeys.php:29:30 absent-coalesced-offset $w[$k] on the left side of ?? is never set
 absentkeys.php:30:20 undefined-array-index offset int does not exist on array{a: int, b: string}
+absentkeys.php:14:108 unused-local-parameter Absentkeys\rd never uses its parameter $n
+absentkeys.php:14:117 unused-local-parameter Absentkeys\rd never uses its parameter $b
+absentkeys.php:14:128 unused-local-parameter Absentkeys\rd never uses its parameter $o
+absentkeys.php:14:150 unused-local-parameter Absentkeys\rd never uses its parameter $m
 absentkeys.php:30:10 unread-variable variable $z is never read
 absentkeys.php:30:27 unread-variable variable $zz is never read
 appendedkeys.php:10:13 invalid-template-variance template type TValue is declared covariant but occurs in invariant position in property Appendedkeys\C::$items
@@ -281,6 +287,9 @@ calledcallables.php:25:48 mixed-conversion echo cannot convert mixed
 calledcallables.php:26:5 mixed-method-call method foo() called on mixed
 calledproperties.php:9:117 unsafe-new-static new static() in Calledproperties\P is unsafe: a subclass can change the constructor
 calledproperties.php:9:146 invalid-argument argument #2 of callable(Throwable, static(Calledproperties\P)): bool expects static(Calledproperties\P), Calledproperties\P given
+capturedarrays.php:11:40 unused-constructor-parameter Capturedarrays\EP::__construct never uses its parameter $it
+capturedarrays.php:11:51 unused-constructor-parameter Capturedarrays\EP::__construct never uses its parameter $cfg
+capturedarrays.php:11:72 unused-constructor-parameter Capturedarrays\EP::__construct never uses its parameter $cb
 capturedarrays.php:17:53 invalid-argument argument $type of Capturedarrays\show expects Capturedarrays\Nothing, string given
 capturedarrays.php:17:63 invalid-argument argument $type of Capturedarrays\show expects Capturedarrays\Nothing, int<0, max> given
 capturedarrays.php:20:5 non-existent-method method Capturedarrays\EP::foo() does not exist
@@ -383,6 +392,8 @@ classstringnarrowing.php:26:26 invalid-argument argument $type of Classstringnar
 classstringnarrowing.php:27:24 possibly-invalid-array-offset array key $col might have the invalid type mixed
 classstringnarrowing.php:27:44 invalid-argument argument $type of Classstringnarrowing\show expects Classstringnarrowing\Nothing, non-empty-array<non-empty-array<int<1, max>, array>> given
 classstringnarrowing.php:32:10 invalid-argument argument $type of Classstringnarrowing\show expects Classstringnarrowing\Nothing, array<non-empty-array<int<1, max>, array>> given
+classstringnarrowing.php:34:31 unused-local-parameter Classstringnarrowing\Hold::copy never uses its parameter $rows
+classstringnarrowing.php:34:42 unused-local-parameter Classstringnarrowing\Hold::copy never uses its parameter $i
 classstringnarrowing.php:36:88 possibly-invalid-function-call invoking (callable($this(Classstringnarrowing\Hold)): int)|int, which might not be callable
 classstringnarrowing.php:36:88 invalid-argument argument $type of Classstringnarrowing\show expects Classstringnarrowing\Nothing, int given
 classstringnarrowing.php:36:105 possibly-invalid-function-call invoking (callable($this(Classstringnarrowing\Hold)): int)|int, which might not be callable
@@ -391,6 +402,8 @@ classstringnarrowing.php:36:120 possibly-invalid-function-call invoking Closure|
 classstringnarrowing.php:36:120 invalid-argument argument $type of Classstringnarrowing\show expects Classstringnarrowing\Nothing, mixed given
 classstringnarrowing.php:36:134 possibly-invalid-function-call invoking callable|null, which might not be callable
 classstringnarrowing.php:36:134 invalid-argument argument $type of Classstringnarrowing\show expects Classstringnarrowing\Nothing, mixed given
+closurearrays.php:15:40 unused-constructor-parameter Closurearrays\EP::__construct never uses its parameter $it
+closurearrays.php:15:51 unused-constructor-parameter Closurearrays\EP::__construct never uses its parameter $cfg
 closurearrays.php:32:3 missing-type-arguments Closurearrays\U::d has parameter $raw with generic Closurearrays\PI but no type arguments
 closurearrays.php:32:3 missing-type-arguments Closurearrays\U::d has parameter $u with generic Closurearrays\PI but no type arguments
 closurearrays.php:37:3 missing-type-arguments Closurearrays\U::e has parameter $raw with generic Closurearrays\PI but no type arguments
@@ -847,6 +860,7 @@ excludedcalls.php:22:7 impossible-condition is_int($s) is always false
 excludedcalls.php:22:27 unreachable-code code after exit is unreachable
 excludedcalls.php:23:12 empty-iterator foreach over array{}, which is always empty
 excludedcalls.php:23:32 unreachable-code code after id is unreachable
+excludedcalls.php:12:27 unused-local-parameter Excludedcalls\a never uses its parameter $i
 excludedcalls.php:21:21 unread-variable variable $q is never read
 excludedcalls.php:25:35 impossible-condition is_int($s) is always false
 excludedcalls.php:25:52 unresolvable-argument-type argument $a of Excludedcalls\id expects never, which no value can satisfy, never given
@@ -908,6 +922,8 @@ existingkeys.php:36:10 invalid-argument argument $type of Existingkeys\show expe
 existingkeys.php:37:5 mixed-array-access offset 'c' accessed on mixed
 existingkeys.php:37:5 mixed-array-access offset int accessed on mixed
 existingkeys.php:37:31 invalid-argument argument $type of Existingkeys\show expects Existingkeys\Nothing, array{non-empty-array<int, array{c: 1}>, non-empty-array<int, array{c: 1}>} given
+existingkeys.php:31:16 unused-local-parameter Existingkeys\c never uses its parameter $k
+existingkeys.php:31:26 unused-local-parameter Existingkeys\c never uses its parameter $x
 existingmethods.php:6:35 missing-property-type property Existingmethods\R::$u has no type
 existingmethods.php:10:3 missing-parameter-type Existingmethods\R::a has parameter $n with no type
 existingmethods.php:10:3 missing-parameter-type Existingmethods\R::a has parameter $z with no type
@@ -1268,13 +1284,16 @@ keycallbacks.php:38:14 invalid-argument argument $c of Keycallbacks\Z::b expects
 keycallbacks.php:38:50 invalid-argument argument $c of Keycallbacks\Z::b expects callable(int|string): int, callable(string): int given
 loopednests.php:7:1 missing-iterable-value-type Loopednests\a has parameter $x with no value type in iterable type array
 loopednests.php:12:10 invalid-argument argument $type of Loopednests\show expects Loopednests\Nothing, array<int<0, max>, non-empty-array<int, array{c: string}>> given
+loopednests.php:7:32 unused-local-parameter Loopednests\a never uses its parameter $x
 loopednests.php:15:1 missing-iterable-value-type Loopednests\b has parameter $x with no value type in iterable type array
 loopednests.php:21:10 invalid-argument argument $type of Loopednests\show expects Loopednests\Nothing, array<int, non-empty-array<int, array>> given
 loopednests.php:24:1 missing-iterable-value-type Loopednests\c has parameter $x with no value type in iterable type array
 loopednests.php:30:10 invalid-argument argument $type of Loopednests\show expects Loopednests\Nothing, array<int<0, max>, non-empty-array<int, array>> given
+loopednests.php:24:18 unused-local-parameter Loopednests\c never uses its parameter $lines
 loopednests.php:33:1 missing-iterable-value-type Loopednests\d has parameter $x with no value type in iterable type array
 loopednests.php:37:14 invalid-argument argument $type of Loopednests\show expects Loopednests\Nothing, non-empty-array<int<0, max>, non-empty-array<int, array>> given
 loopednests.php:39:14 invalid-argument argument $type of Loopednests\show expects Loopednests\Nothing, non-empty-array<int<0, max>, non-empty-array<int, array>> given
+loopednests.php:33:18 unused-local-parameter Loopednests\d never uses its parameter $lines
 loopednests.php:43:1 missing-iterable-value-type Loopednests\e has parameter $x with no value type in iterable type array
 loopednests.php:49:10 invalid-argument argument $type of Loopednests\show expects Loopednests\Nothing, array<int, non-empty-array<int, array>> given
 loopedrows.php:8:1 missing-iterable-value-type Loopedrows\T::copyRow has parameter $rows with no value type in iterable type array
@@ -1308,6 +1327,7 @@ magicreads.php:26:3 mixed-array-access offset 'x' accessed on mixed
 magicreads.php:27:41 mixed-conversion echo cannot convert mixed
 magicreads.php:28:8 mixed-property-access property $foo accessed on mixed
 magicreads.php:29:25 mixed-conversion echo cannot convert mixed
+magicreads.php:13:63 unused-local-parameter Magicreads\a never uses its parameter $st
 magicreads.php:28:3 unread-variable variable $q is never read
 magicwrites.php:3:96 mixed-conversion echo cannot convert mixed
 magicwrites.php:5:45 mixed-conversion echo cannot convert mixed
@@ -2328,6 +2348,7 @@ nestedabsentkeys.php:16:1 missing-parameter-type Nestedabsentkeys\a3 has paramet
 nestedabsentkeys.php:20:16 invalid-argument argument $type of Nestedabsentkeys\show expects Nestedabsentkeys\Nothing, non-empty-array<int, non-empty-array<int, array<1>>> given
 nestedabsentkeys.php:21:23 possibly-invalid-array-offset array key $m might have the invalid type mixed
 nestedabsentkeys.php:22:16 invalid-argument argument $type of Nestedabsentkeys\show expects Nestedabsentkeys\Nothing, non-empty-array<int, non-empty-array<int, array<1>>> given
+nestedabsentkeys.php:16:19 unused-local-parameter Nestedabsentkeys\a3 never uses its parameter $rows
 nestedabsentkeys.php:18:20 unused-foreach-value foreach value $row is never read
 nestedabsentkeys.php:25:1 missing-iterable-value-type Nestedabsentkeys\a4 has parameter $rows with no value type in iterable type array
 nestedabsentkeys.php:25:1 missing-iterable-value-type Nestedabsentkeys\a4 has parameter $s with no value type in iterable type array
@@ -2335,11 +2356,19 @@ nestedabsentkeys.php:25:1 missing-parameter-type Nestedabsentkeys\a4 has paramet
 nestedabsentkeys.php:29:16 invalid-argument argument $type of Nestedabsentkeys\show expects Nestedabsentkeys\Nothing, non-empty-array<int, non-empty-array<int, array<1>>> given
 nestedabsentkeys.php:30:23 possibly-invalid-array-offset array key $m might have the invalid type mixed
 nestedabsentkeys.php:31:16 invalid-argument argument $type of Nestedabsentkeys\show expects Nestedabsentkeys\Nothing, non-empty-array<int, non-empty-array<int, array<1>>> given
+nestedabsentkeys.php:25:19 unused-local-parameter Nestedabsentkeys\a4 never uses its parameter $rows
+nestedabsentkeys.php:25:62 unused-local-parameter Nestedabsentkeys\a4 never uses its parameter $b
 nestedabsentkeys.php:27:20 unused-foreach-value foreach value $row is never read
 nestedabsentkeys.php:34:1 missing-iterable-value-type Nestedabsentkeys\a5 has parameter $rows with no value type in iterable type array
 nestedabsentkeys.php:34:1 missing-iterable-value-type Nestedabsentkeys\a5 has parameter $s with no value type in iterable type array
 nestedabsentkeys.php:34:1 missing-parameter-type Nestedabsentkeys\a5 has parameter $m with no type
 nestedabsentkeys.php:36:10 invalid-argument argument $type of Nestedabsentkeys\show expects Nestedabsentkeys\Nothing, array{} given
+nestedabsentkeys.php:34:19 unused-local-parameter Nestedabsentkeys\a5 never uses its parameter $rows
+nestedabsentkeys.php:34:32 unused-local-parameter Nestedabsentkeys\a5 never uses its parameter $s
+nestedabsentkeys.php:34:40 unused-local-parameter Nestedabsentkeys\a5 never uses its parameter $k
+nestedabsentkeys.php:34:44 unused-local-parameter Nestedabsentkeys\a5 never uses its parameter $m
+nestedabsentkeys.php:34:52 unused-local-parameter Nestedabsentkeys\a5 never uses its parameter $lk
+nestedabsentkeys.php:34:62 unused-local-parameter Nestedabsentkeys\a5 never uses its parameter $b
 nestedoffsetwrites.php:12:17 invalid-array-access offset 'z' accessed on int
 nestedoffsetwrites.php:12:17 mixed-array-access offset 'y' accessed on mixed
 nestedoffsetwrites.php:13:14 mixed-array-access offset 'b' accessed on mixed
@@ -2385,6 +2414,8 @@ nestedpropertywrites.php:27:46 invalid-property-assignment-value property $ints 
 nestedpropertywrites.php:27:69 invalid-array-access offset int accessed on 'a'|int
 nestedpropertywrites.php:27:69 invalid-property-assignment-value property $ints of Nestedpropertywrites\U expects array<int, int>, non-empty-array<int, mixed> given
 nestedpropertywrites.php:27:101 invalid-argument argument $type of Nestedpropertywrites\show expects Nestedpropertywrites\Nothing, non-empty-array<int, non-empty-array<int, 'b'>|int|non-empty-string> given
+nullablereceivers.php:16:40 unused-constructor-parameter Nullablereceivers\EP::__construct never uses its parameter $it
+nullablereceivers.php:16:51 unused-constructor-parameter Nullablereceivers\EP::__construct never uses its parameter $cfg
 nullablereceivers.php:21:20 possibly-invalid-return-statement Nullablereceivers\one returns Nullablereceivers\PI<T, int>|T, declared T
 nullablereceivers.php:25:20 possibly-invalid-return-statement Nullablereceivers\two returns Nullablereceivers\PI<T, int>, declared T
 nullablereceivers.php:27:3 missing-type-arguments Nullablereceivers\U::d has parameter $raw with generic Nullablereceivers\PI but no type arguments
@@ -2478,6 +2509,7 @@ objectunions.php:39:5 invalid-property-access property $p accessed on array<int>
 objectunions.php:40:23 possibly-invalid-argument argument $object_or_class of method_exists expects object|string, array<int>|object given
 objectunions.php:40:56 non-existent-method method object::g() does not exist
 objectunions.php:41:27 non-existent-method method object::f() does not exist
+objectunions.php:29:28 unused-local-parameter Objectunions\b never uses its parameter $d
 overloadedbuiltins.php:11:3 missing-iterable-value-type Overloadedbuiltins\D::m has parameter $p with no value type in iterable type array
 overloadedbuiltins.php:12:14 invalid-argument argument $value of max expects non-empty-array, array<int> given
 overloadedbuiltins.php:14:14 invalid-argument argument $value of max expects non-empty-array, array{} given
@@ -2520,6 +2552,9 @@ partialcalls.php:6:94 unread-variable variable $x is never read
 partialcalls.php:6:111 unread-variable variable $x is never read
 partialcalls.php:6:128 unread-variable variable $x is never read
 propertyoverwrites.php:5:14 missing-iterable-value-type Propertyoverwrites\Sink::__construct has parameter $d with no value type in iterable type array
+propertyoverwrites.php:5:48 unused-constructor-parameter Propertyoverwrites\Sink::__construct never uses its parameter $i
+propertyoverwrites.php:5:63 unused-constructor-parameter Propertyoverwrites\Sink::__construct never uses its parameter $r
+propertyoverwrites.php:5:74 unused-constructor-parameter Propertyoverwrites\Sink::__construct never uses its parameter $d
 propertyoverwrites.php:9:10 missing-iterable-value-type Propertyoverwrites\U::$attrs type with no value type in iterable type array
 propertyoverwrites.php:16:17 missing-iterable-value-type Propertyoverwrites\U::$data type with no value type in iterable type array
 propertyoverwrites.php:49:3 missing-parameter-type Propertyoverwrites\U::k has parameter $cs with no type
@@ -2854,6 +2889,7 @@ undefinedmethods.php:41:9 possibly-invalid-argument argument $s of App\Implicit\
 undefinedmethods.php:42:10 non-existent-method method App\Implicit\UndefinedMethods\Bare::nope() does not exist
 undefinedmethods.php:42:10 mixed-array-access offset 'x' accessed on mixed
 undefinedmethods.php:42:10 mixed-conversion echo cannot convert mixed
+undefinedmethods.php:25:67 unused-local-parameter App\Implicit\UndefinedMethods\f never uses its parameter $i
 undefinedoffsets.php:4:3 missing-iterable-value-type Undefinedoffsets\U::a has parameter $a with no value type in iterable type array
 undefinedoffsets.php:6:13 possibly-undefined-variable variable $x might not be defined
 undefinedoffsets.php:6:10 mixed-conversion echo cannot convert mixed
@@ -2896,6 +2932,7 @@ unioncalls.php:25:12 invalid-argument argument $c of App\UnionCalls\A::st expect
 unioncalls.php:29:11 invalid-argument argument $c of App\UnionCalls\A::i expects int|string, mixed given
 unioncalls.php:31:5 too-few-arguments App\UnionCalls\A::i expects at least 1 arguments, 0 given
 unioncalls.php:32:5 too-many-arguments App\UnionCalls\A::i expects at most 1 arguments, 2 given
+unioncalls.php:10:47 unused-local-parameter App\UnionCalls\unionCalls never uses its parameter $e
 unioncalls.php:35:1 missing-iterable-value-type App\UnionCalls\arrayArguments has parameter $arr with no value type in iterable type array
 unioncalls.php:36:11 invalid-argument argument $c of App\UnionCalls\A::i expects int, array given
 unioncalls.php:37:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
@@ -3105,6 +3142,8 @@ vivifiedshapes.php:37:42 possibly-invalid-array-offset array key $v might have t
 vivifiedshapes.php:37:61 invalid-argument argument $type of Vivifiedshapes\show expects Vivifiedshapes\Nothing, non-empty-array<non-empty-list> given
 vivifiedshapes.php:38:25 mixed-array-access offset 'b' accessed on mixed
 vivifiedshapes.php:38:70 invalid-argument argument $type of Vivifiedshapes\show expects Vivifiedshapes\Nothing, array{a: array{b: 1, c: 1}} given
+vivifiedshapes.php:9:47 unused-local-parameter Vivifiedshapes\w never uses its parameter $gen
+vivifiedshapes.php:9:79 unused-local-parameter Vivifiedshapes\w never uses its parameter $na
 capturedarrays.php:22:5 unused-pure-result calling Capturedarrays\EP on its own has no effect: it is pure and its result is not used
 closurearrays.php:23:5 unused-pure-result calling Closurearrays\EP on its own has no effect: it is pure and its result is not used
 closurearrays.php:27:5 unused-pure-result calling Closurearrays\EP on its own has no effect: it is pure and its result is not used

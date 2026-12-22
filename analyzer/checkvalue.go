@@ -110,7 +110,7 @@ func (a *Analyzer) toCheck(t types.Type, keep func(types.Type) bool) types.Type 
 }
 
 func (a *Analyzer) convertsToString(t types.Type, context string, at ast.Span) {
-	a.implicitToString(t)
+	a.implicitToString(t, at)
 	if a.convertsMixed(t, context, at) || isUnknown(t) || !a.enabled.has(ArrayToStringConversion) {
 		return
 	}
@@ -1063,10 +1063,17 @@ func (a *Analyzer) unsetOffset(e ast.Expr, s *scope) {
 		s.dropPath(path)
 	}
 	d, ok := ast.As[ast.ArrayDimFetch](e)
-	if !ok || d.Dim().IsNil() || !repeatable(e) {
+	if !ok {
+		return
+	}
+	if d.Dim().IsNil() || !repeatable(e) {
+		a.impureAt()
 		return
 	}
 	key, container, ok := a.unsetIn(d, s)
+	if !ok || !a.inert(container.typ) {
+		a.impureAt()
+	}
 	if !ok {
 		return
 	}

@@ -1683,8 +1683,8 @@ func (a *Analyzer) binary(op token.Kind, left, right ast.Expr, s *scope) types.T
 	}
 	switch op {
 	case token.Dot:
-		a.implicitToString(l)
-		a.implicitToString(r)
+		a.implicitToString(l, at)
+		a.implicitToString(r, at)
 		return ar.Concat(a.objectsAsText(l), a.objectsAsText(r))
 	case token.Slash, token.Percent:
 		a.divisionThrows(r, at)

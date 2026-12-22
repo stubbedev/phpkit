@@ -1,6 +1,7 @@
 package analyzer
 
 import (
+	"iter"
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
@@ -137,6 +138,35 @@ func (a *Analyzer) impure(callee codex.Member, class codex.Class, args []argumen
 	}
 }
 
+func (a *Analyzer) unknownCallee(at ast.Span) {
+	if a.fn.pure && a.enabled.has(ImpureFunctionCall) {
+		a.report(named(ImpureFunctionCall, at, a.fn.subject.String()))
+	}
+}
+
+func (a *Analyzer) impureConversion(t types.Type, at ast.Span) {
+	if !a.fn.pure || !a.enabled.has(ImpureFunctionCall) {
+		return
+	}
+	for atom := range t.Atoms() {
+		if atom.Kind() == types.KindMixed && atom.Explicit() {
+			a.unknownCallee(at)
+			return
+		}
+		if atom.Kind() != types.KindNamed {
+			continue
+		}
+		k, ok := a.classNamed(atom.Class())
+		if !ok {
+			continue
+		}
+		if look, ok := k.Method(token.TextToString); ok && !a.weaklyPure(look.Member(), k, nil) {
+			a.unknownCallee(at)
+			return
+		}
+	}
+}
+
 func (a *Analyzer) weaklyPure(m codex.Member, class codex.Class, args []argument) bool {
 	if pure, _ := a.purityOf(m, class); pure || m.Body()&codex.WeaklyPure != 0 || a.meetsConditions(m, args) {
 		return true
@@ -218,6 +248,10 @@ func (a *Analyzer) ownParam(e ast.Expr) (codex.Param, bool) {
 }
 
 func (a *Analyzer) impureInvocation(callee ast.Expr, callable types.Type, at ast.Span) {
+	if a.allOf(callable, isPlainString) {
+		a.unknownCallee(at)
+		return
+	}
 	if !a.fn.pure || !a.enabled.has(ImpureFunctionCall) || !a.anyOf(callable, isCallable) || a.allOf(callable, pureCallable) {
 		return
 	}
@@ -270,23 +304,29 @@ func (a *Analyzer) overridePurity(o *overriding) {
 	if pure, known := a.purityOf(o.look.Member(), o.k); pure || !known {
 		return
 	}
-	parent := o.k.Decl().Parent()
-	for ancestor := range o.k.Ancestors() {
-		if ancestor.Kind() != symbols.Interface && !strings.EqualFold(ancestor.Name(), parent) {
-			continue
-		}
-		k, ok := a.classNamed(ancestor.Name())
-		if !ok {
-			continue
-		}
-		look, ok := k.Method(o.look.Name())
-		if !ok || look.Visibility() == symbols.Private {
-			continue
-		}
+	for k, look := range a.overridden(o.k, o.look.Name()) {
 		if pure, _ := a.purityOf(look.Member(), k); pure || conditional(look.Member()) {
 			who := subject{class: o.k.Name(), name: o.look.Name()}
 			a.breach(ImpureOverride, o.head, msgImpureOverride, who, subject{class: look.Declaring().Name(), name: look.Name()})
 			return
+		}
+	}
+}
+
+func (a *Analyzer) overridden(in codex.Class, method string) iter.Seq2[codex.Class, codex.Lookup] {
+	return func(yield func(codex.Class, codex.Lookup) bool) {
+		parent := in.Decl().Parent()
+		for ancestor := range in.Ancestors() {
+			if ancestor.Kind() != symbols.Interface && !strings.EqualFold(ancestor.Name(), parent) {
+				continue
+			}
+			k, ok := a.classNamed(ancestor.Name())
+			if !ok {
+				continue
+			}
+			if look, ok := k.Method(method); ok && look.Visibility() != symbols.Private && !yield(k, look) {
+				return
+			}
 		}
 	}
 }

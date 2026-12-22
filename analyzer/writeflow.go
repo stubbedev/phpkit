@@ -69,6 +69,7 @@ type writtenName struct {
 	targets uint32
 	order   uint32
 	into    uint32
+	named   uint32
 	read    bool
 	escaped bool
 	doubted bool
@@ -153,10 +154,13 @@ type writeFlow struct {
 	at       uint32
 	opaque   bool
 	skipping bool
-	sets     []uint64
-	width    int
-	markers  uint32
-	targets  []loopTarget
+
+	argumentsRead bool
+
+	sets    []uint64
+	width   int
+	markers uint32
+	targets []loopTarget
 
 	value    valueContext
 	loops    uint32
@@ -175,7 +179,7 @@ func (w *writeFlow) reset(a *Analyzer) {
 	}
 	clear(w.index)
 	clear(w.offsets)
-	w.a, w.at, w.opaque, w.skipping = a, rootFlow, false, false
+	w.a, w.at, w.opaque, w.skipping, w.argumentsRead = a, rootFlow, false, false, false
 	w.nodes, w.names, w.writes = append(w.nodes[:0], flowNode{kind: flowSequence}), w.names[:0], w.writes[:0]
 	w.sets, w.targets = w.sets[:0], w.targets[:0]
 	w.value, w.loops, w.own, w.bindings = consumedValue, 0, 0, w.bindings[:0]
@@ -216,6 +220,7 @@ func (w *writeFlow) named(name string) (uint32, bool) {
 		w.index[name] = i
 		w.names = append(w.names, writtenName{name: name, slots: firstOffsetSlot})
 	}
+	w.names[i].named++
 	return i, true
 }
 
@@ -765,6 +770,8 @@ func (w *writeFlow) call(c ast.Call) {
 	switch {
 	case w.a.callsNamed(c, token.TextExtract), w.a.callsNamed(c, functionGetDefinedVars):
 		w.add(flowNode{kind: flowReadAll})
+	case w.a.callsNamed(c, token.TextFuncGetArgs), w.a.callsNamed(c, token.TextFuncGetArg):
+		w.argumentsRead = true
 	case w.a.callsNamed(c, functionCompact):
 		for _, arg := range c.Args().Args().All() {
 			w.compacted(arg.Value())

@@ -87,7 +87,7 @@ const (
 	escapeNewline     = 'R'
 	posixKinds        = ":.="
 	quantifiers       = "*+?"
-	leadingSpace      = token.TextBlanks + "\n\v\f\r"
+	LeadingSpace      = token.TextBlanks + "\n\v\f\r"
 	knownModifiers    = "imsxADSUuXJnr \n\r"
 )
 
@@ -642,7 +642,7 @@ func (p *parser) group() (int, error) {
 }
 
 func split(pattern string) (body, modifiers string, err error) {
-	pattern = strings.TrimLeft(pattern, leadingSpace)
+	pattern = strings.TrimLeft(pattern, LeadingSpace)
 	if pattern == token.TextNone {
 		return token.TextNone, token.TextNone, ErrDelimiter
 	}
