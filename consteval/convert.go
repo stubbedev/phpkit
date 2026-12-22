@@ -2,7 +2,6 @@ package consteval
 
 import (
 	"math"
-	"regexp"
 	"strconv"
 	"strings"
 
@@ -11,21 +10,18 @@ import (
 )
 
 const (
-	arrayText         = "Array"
-	negativeInfText   = string(rune(token.CharMinus)) + token.TextInf
-	falseZero         = "0"
-	exponentMark      = "e"
-	exponentText      = "E"
-	fractionZero      = ".0"
-	floatFormat       = 'g'
-	exponentFormat    = 'e'
-	floatBits         = 64
-	floatPrecision    = 14
-	intWrap           = 1 << 64
-	leadingNumberExpr = `^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?`
+	arrayText       = "Array"
+	negativeInfText = string(rune(token.CharMinus)) + token.TextInf
+	falseZero       = "0"
+	exponentMark    = "e"
+	exponentText    = "E"
+	fractionZero    = ".0"
+	floatFormat     = 'g'
+	exponentFormat  = 'e'
+	floatBits       = 64
+	floatPrecision  = 14
+	intWrap         = 1 << 64
 )
-
-var leadingNumber = regexp.MustCompile(leadingNumberExpr)
 
 func UnknownValue() Value { return Value{kind: Unknown} }
 
@@ -110,7 +106,7 @@ func (v Value) number() Value {
 	case Int, Float:
 		return v
 	case String:
-		lead := leadingNumber.FindString(strings.TrimLeft(v.text, token.TextSpaces))
+		lead := lexer.LeadingNumber(strings.TrimLeft(v.text, token.TextSpaces))
 		if n, err := strconv.ParseInt(lead, decimal, floatBits); err == nil {
 			return IntValue(n)
 		}
@@ -159,7 +155,7 @@ func (v Value) arithmetic() (Value, bool) {
 	if !v.scalar() {
 		return Value{}, false
 	}
-	if v.kind == String && leadingNumber.FindString(strings.TrimLeft(v.text, token.TextSpaces)) == token.TextNone {
+	if v.kind == String && lexer.LeadingNumber(strings.TrimLeft(v.text, token.TextSpaces)) == token.TextNone {
 		return Value{}, false
 	}
 	return v.number(), true

@@ -3,10 +3,13 @@ package lexer
 import "github.com/stubbedev/phpkit/token"
 
 func IsNumeric(s string) bool {
-	i := skipNumericSpace(s, 0)
-	if i < len(s) && (s[i] == token.CharPlus || s[i] == token.CharMinus) {
-		i++
-	}
+	s = s[skipNumericSpace(s, 0):]
+	number := len(LeadingNumber(s))
+	return number > 0 && skipNumericSpace(s, number) == len(s)
+}
+
+func LeadingNumber(s string) string {
+	i := skipSign(s, 0)
 	whole := digitsFrom(s, i)
 	i += whole
 	fraction := 0
@@ -15,20 +18,22 @@ func IsNumeric(s string) bool {
 		i += 1 + fraction
 	}
 	if whole == 0 && fraction == 0 {
-		return false
+		return token.TextNone
 	}
 	if i < len(s) && token.LowerASCII(s[i]) == exponentMarker {
-		j := i + 1
-		if j < len(s) && (s[j] == token.CharPlus || s[j] == token.CharMinus) {
-			j++
+		at := skipSign(s, i+1)
+		if exponent := digitsFrom(s, at); exponent > 0 {
+			i = at + exponent
 		}
-		exponent := digitsFrom(s, j)
-		if exponent == 0 {
-			return false
-		}
-		i = j + exponent
 	}
-	return skipNumericSpace(s, i) == len(s)
+	return s[:i]
+}
+
+func skipSign(s string, i int) int {
+	if i < len(s) && (s[i] == token.CharPlus || s[i] == token.CharMinus) {
+		return i + 1
+	}
+	return i
 }
 
 func digitsFrom(s string, i int) int {
