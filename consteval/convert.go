@@ -6,6 +6,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/token"
 )
 
@@ -22,13 +23,9 @@ const (
 	floatPrecision    = 14
 	intWrap           = 1 << 64
 	leadingNumberExpr = `^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?`
-	numericExpr       = `^[ \t\n\r\v\f]*[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?[ \t\n\r\v\f]*$`
 )
 
-var (
-	leadingNumber  = regexp.MustCompile(leadingNumberExpr)
-	numericPattern = regexp.MustCompile(numericExpr)
-)
+var leadingNumber = regexp.MustCompile(leadingNumberExpr)
 
 func UnknownValue() Value { return Value{kind: Unknown} }
 
@@ -169,10 +166,10 @@ func (v Value) arithmetic() (Value, bool) {
 }
 
 func NumericString(s string) (Value, bool) {
-	if !numericPattern.MatchString(s) {
+	if !lexer.IsNumeric(s) {
 		return Value{}, false
 	}
-	return StringValue(strings.Trim(s, token.TextSpaces)).number(), true
+	return StringValue(s).number(), true
 }
 
 func castToArray(v Value) Value {

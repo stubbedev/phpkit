@@ -452,6 +452,10 @@ nullablereceiver.php:15:5 possibly-null-method-call method queue() called on Nul
 nullsafe.php:6:10 unnecessary-nullsafe ?-> on App\Nullsafe\P is unnecessary: use -> instead
 nullsafe.php:8:10 unnecessary-nullsafe ?-> on $q?->help on the left side of ?? is unnecessary: use -> instead
 nullsafe.php:9:10 unnecessary-nullsafe ?-> on $p?->help on the left side of ?? is unnecessary: use -> instead
+numericstrings.php:9:10 invalid-operand + on '0x1p-2' and 1
+numericstrings.php:10:10 invalid-operand + on '1_0' and 1
+numericstrings.php:16:23 invalid-operand / on int and '0.0'
+numericstrings.php:26:14 dead-catch DivisionByZeroError is caught, but the try block never throws it
 objectaliaswrites.php:39:13 redundant-condition $this->done is always true
 objectaliaswrites.php:49:13 redundant-condition $this->child->flag is always true
 objectaliaswrites.php:104:13 impossible-condition $this->done is always false

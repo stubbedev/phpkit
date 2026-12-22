@@ -2,7 +2,6 @@ package analyzer
 
 import (
 	"slices"
-	"strconv"
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
@@ -21,7 +20,6 @@ const (
 	conversionCast          = "(string)"
 	conversionIntCast       = "(int)"
 	conversionFloatCast     = "(float)"
-	numericStart            = "0123456789+-."
 	classGMP                = "GMP"
 	classBcNumber           = "BcMath\\Number"
 )
@@ -718,7 +716,7 @@ func (a *Analyzer) powerBaseFails(base, exponent types.Type) bool {
 	case types.KindEnumCase, types.KindIntersection, types.KindObjectShape:
 		return a.allOf(exponent, powerNonObject)
 	case types.KindStringLit:
-		return !numericText(base.Literal()) || !a.allOf(exponent, powerScalarExponent)
+		return !lexer.IsNumeric(base.Literal()) || !a.allOf(exponent, powerScalarExponent)
 	case types.KindClassStringLit:
 		return true
 	}
@@ -741,7 +739,7 @@ func powerScalarExponent(atom types.Type) bool {
 		types.KindIterable, types.KindArray, types.KindList, types.KindShape, types.KindResource, types.KindClassStringLit:
 		return false
 	case types.KindStringLit:
-		return numericText(atom.Literal())
+		return lexer.IsNumeric(atom.Literal())
 	}
 	return true
 }
@@ -805,20 +803,11 @@ func (a *Analyzer) arithmeticOperand(atom types.Type) bool {
 func numericString(atom types.Type) bool {
 	switch atom.Kind() {
 	case types.KindStringLit:
-		return numericText(atom.Literal())
+		return lexer.IsNumeric(atom.Literal())
 	case types.KindString:
 		return atom.StringFlags()&types.Numeric != 0
 	}
 	return false
-}
-
-func numericText(s string) bool {
-	s = strings.TrimSpace(s)
-	if s == token.TextNone || !strings.ContainsRune(numericStart, rune(s[0])) {
-		return false
-	}
-	_, err := strconv.ParseFloat(s, 64)
-	return err == nil
 }
 
 func (a *Analyzer) yielded(y ast.Yield, key, value types.Type) {

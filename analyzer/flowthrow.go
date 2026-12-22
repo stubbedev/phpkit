@@ -2,11 +2,11 @@ package analyzer
 
 import (
 	"slices"
-	"strconv"
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/consteval"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
@@ -432,11 +432,8 @@ func nonZero(atom types.Type) bool {
 		r := atom.Range()
 		return r.HasMin && r.Min > 0 || r.HasMax && r.Max < 0
 	case types.KindStringLit:
-		if !numericText(atom.Literal()) {
-			return false
-		}
-		n, err := strconv.ParseInt(strings.TrimSpace(atom.Literal()), 10, 64)
-		return err != nil || n != 0
+		n, numeric := consteval.NumericString(atom.Literal())
+		return numeric && n.FloatCast() != 0
 	}
 	return false
 }
