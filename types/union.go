@@ -80,11 +80,10 @@ func (a *Arena) union(ts []Type, limit func(*Arena, joining)) Type {
 	} else {
 		a.scratch = append(a.scratch, first.id)
 	}
-	for _, t := range ts[1:] {
-		for at := range t.NumAtoms() {
-			atom := t.Atom(at)
-			a.insert(j, a.Import(atom))
-		}
+	if atomsOf(ts) > manyAtoms {
+		a.insertMany(j, ts[1:])
+	} else {
+		a.insertAll(j, ts[1:])
 	}
 	limit(a, j)
 	atoms := a.scratch[mark:]
@@ -107,6 +106,23 @@ func (a *Arena) union(ts []Type, limit func(*Arena, joining)) Type {
 	}
 	joined.flags |= flagBenevolent
 	return a.withIDs(joined, u.ids())
+}
+
+func atomsOf(ts []Type) int {
+	n := 0
+	for _, t := range ts {
+		n += t.NumAtoms()
+	}
+	return n
+}
+
+func (a *Arena) insertAll(j joining, ts []Type) {
+	for _, t := range ts {
+		for at := range t.NumAtoms() {
+			atom := t.Atom(at)
+			a.insert(j, a.Import(atom))
+		}
+	}
 }
 
 func (a *Arena) absorbsBenevolent(u Type, ts []Type) bool {
@@ -245,6 +261,7 @@ func (a *Arena) contains(y, x ID) bool {
 type joining struct {
 	mark       int
 	emptyShape bool
+	outlines   map[ID]shapeOutline
 }
 
 func holdsEmptyShape(t Type) bool {
@@ -338,7 +355,7 @@ func (a *Arena) insert(j joining, x Type) {
 		}
 		ny := &nodes[id]
 		k := ny.kind
-		if (rel.within|same|1<<KindMixed)&(1<<k) == 0 {
+		if (rel.within|same|1<<KindMixed)&(1<<k) == 0 || a.unlike(j, x.id, id) {
 			continue
 		}
 		if k == KindMixed && everything(a.Type(id)) || k == xk && same != 0 && Compare(a.Type(id), x) == 0 || rel.within.has(k) && ny.flags&flagTemplate == 0 && a.contains(id, x.id) {
@@ -350,7 +367,7 @@ func (a *Arena) insert(j joining, x Type) {
 	all := everything(x)
 	for _, id := range a.scratch[mark:] {
 		ny := &nodes[id]
-		if !all && ny.kind != KindNever && (!rel.over.has(ny.kind) || ny.flags&flagTemplate != 0 || !a.contains(x.id, id)) {
+		if !all && ny.kind != KindNever && (!rel.over.has(ny.kind) || ny.flags&flagTemplate != 0 || a.unlike(j, x.id, id) || !a.contains(x.id, id)) {
 			kept = append(kept, id)
 			continue
 		}
@@ -359,7 +376,7 @@ func (a *Arena) insert(j joining, x Type) {
 	a.scratch = kept
 	for i := mark; i < len(a.scratch); i++ {
 		ny := &a.nodes[a.scratch[i]]
-		if !merges[ny.kind].has(xk) && ny.kind != KindMixed && xk != KindMixed {
+		if !merges[ny.kind].has(xk) && ny.kind != KindMixed && xk != KindMixed || a.unlike(j, x.id, a.scratch[i]) {
 			continue
 		}
 		at := a.scratch[i]

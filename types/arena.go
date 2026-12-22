@@ -78,6 +78,8 @@ type Arena struct {
 	parts    []Type
 	keyIndex map[ID]keySlots
 	apart    bool
+	valueIDs map[uint64]ID
+	outlines map[ID]shapeOutline
 }
 
 func NewArena() *Arena {
@@ -92,7 +94,7 @@ func (a *Arena) Reset() {
 
 func (a *Arena) Freeze() {
 	a.nodes, a.lists, a.text = slices.Clip(a.nodes), slices.Clip(a.lists), slices.Clip(a.text)
-	a.texts, a.seen, a.scratch, a.norm, a.parts, a.keyIndex = intern.Set{}, nil, nil, nil, nil, nil
+	a.texts, a.seen, a.scratch, a.norm, a.parts, a.keyIndex, a.valueIDs, a.outlines = intern.Set{}, nil, nil, nil, nil, nil, nil, nil
 }
 
 func (a *Arena) Len() int { return len(a.nodes) - 1 }
