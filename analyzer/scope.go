@@ -6,20 +6,22 @@ import (
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/internal/nearest"
 	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
 
 const (
-	extractedKey   = "\\extract\\"
-	bufferKey      = "\\ob_get_level\\"
-	pathSeparator  = token.TextObjectOperator
-	dimOpen        = string(rune(token.CharLeftBracket))
-	appendedOffset = dimOpen + string(rune(token.CharRightBracket))
-	dimClose       = string(rune(token.CharRightBracket))
-	quotes         = string(rune(token.CharSingleQuote)) + string(rune(token.CharDoubleQuote))
-	interpolating  = string(rune(token.CharBackslash)) + token.TextVariablePrefix
+	extractedKey     = "\\extract\\"
+	bufferKey        = "\\ob_get_level\\"
+	pathSeparator    = token.TextObjectOperator
+	dimOpen          = string(rune(token.CharLeftBracket))
+	appendedOffset   = dimOpen + string(rune(token.CharRightBracket))
+	dimClose         = string(rune(token.CharRightBracket))
+	quotes           = string(rune(token.CharSingleQuote)) + string(rune(token.CharDoubleQuote))
+	searchedSiblings = 32
+	interpolating    = string(rune(token.CharBackslash)) + token.TextVariablePrefix
 )
 
 type binding uint8
@@ -63,13 +65,31 @@ type scope struct {
 	dead    uint8
 }
 
-func (s *scope) find(name string) int {
-	for i := range s.vars {
-		if s.vars[i].name == name {
-			return i
-		}
+func (s *scope) find(name string) int { return s.findNear(name, 0) }
+
+func (s *scope) findNear(name string, near int) int {
+	return nearest.Index(len(s.vars), near, func(at int) bool { return s.vars[at].name == name })
+}
+
+type scopeCursor struct {
+	scope *scope
+	next  int
+}
+
+func (c *scopeCursor) find(name string) int {
+	i := c.scope.findNear(name, c.next)
+	if i >= 0 {
+		c.next = i + 1
 	}
-	return -1
+	return i
+}
+
+func (c *scopeCursor) get(name string) (variable, bool) {
+	i := c.find(name)
+	if i < 0 {
+		return variable{}, false
+	}
+	return c.scope.vars[i], true
 }
 
 func (s *scope) has(key []byte) bool { return s.findKey(key) >= 0 }
@@ -263,11 +283,12 @@ func learn(facts []fact, subject string, truthy bool, then, otherwise *scope) []
 	if then.exited || otherwise.exited {
 		return facts
 	}
+	in := scopeCursor{scope: otherwise}
 	for _, v := range then.vars {
 		if v.path || v.maybe {
 			continue
 		}
-		if other, ok := otherwise.get(v.name); !ok || other.maybe {
+		if other, ok := in.get(v.name); !ok || other.maybe {
 			facts = append(facts, fact{subject: subject, variable: v.name, typ: v.typ, truthy: truthy})
 		}
 	}
@@ -277,11 +298,12 @@ func learn(facts []fact, subject string, truthy bool, then, otherwise *scope) []
 func (a *Analyzer) correlate(facts []fact, own, other *scope) []fact {
 	mark := len(a.guards)
 	defer func() { a.guards = a.guards[:mark] }()
+	in := scopeCursor{scope: other}
 	for _, subject := range own.vars {
 		if subject.maybe || subject.typ.IsNil() {
 			continue
 		}
-		theirs, ok := other.get(subject.name)
+		theirs, ok := in.get(subject.name)
 		if !ok || theirs.maybe || isUnknown(theirs.typ) && theirs.typ.Subtracted().IsNil() || types.Equal(subject.typ, theirs.typ) {
 			continue
 		}
@@ -296,14 +318,15 @@ func (a *Analyzer) correlate(facts []fact, own, other *scope) []fact {
 		if v.maybe || v.path && v.typ.IsNil() {
 			continue
 		}
-		if o, ok := other.get(v.name); ok && !o.maybe {
+		if o, ok := in.get(v.name); ok && !o.maybe {
 			continue
 		}
+		subjects := scopeCursor{scope: other}
 		for _, subject := range own.vars {
 			if subject.maybe || subject.name == v.name || v.path && !fixedScalar(subject.typ) {
 				continue
 			}
-			o, ok := other.get(subject.name)
+			o, ok := subjects.get(subject.name)
 			if !ok || o.maybe {
 				continue
 			}
@@ -320,6 +343,7 @@ func guardedFacts(facts []fact, guards []guard, own, other *scope) []fact {
 	if len(guards) == 0 {
 		return facts
 	}
+	in := scopeCursor{scope: other}
 	for _, v := range own.vars {
 		if v.path && !v.maybe {
 			facts = pathFacts(facts, guards, v, other)
@@ -327,7 +351,7 @@ func guardedFacts(facts []fact, guards []guard, own, other *scope) []fact {
 		if v.path || v.maybe {
 			continue
 		}
-		o, ok := other.get(v.name)
+		o, ok := in.get(v.name)
 		defined := ok && !o.maybe
 		if defined && types.Equal(o.typ, v.typ) {
 			continue
@@ -486,8 +510,9 @@ func (a *Analyzer) absorb(dst, src *scope) {
 	dst.facts = a.joinFacts(dst, src)
 	dst.facts = a.correlate(a.correlate(dst.facts, dst, src), src, dst)
 	kept := dst.vars[:0]
+	in := scopeCursor{scope: src}
 	for _, v := range dst.vars {
-		other, ok := src.get(v.name)
+		other, ok := in.get(v.name)
 		switch {
 		case ok:
 			v.valued = v.with(other.valued, a.join)
@@ -509,8 +534,9 @@ func (a *Analyzer) absorb(dst, src *scope) {
 		kept = append(kept, v)
 	}
 	dst.vars = kept
+	in = scopeCursor{scope: dst}
 	for _, v := range src.vars {
-		if (!v.path || isObjectAliasKey(v.name)) && dst.find(v.name) < 0 {
+		if (!v.path || isObjectAliasKey(v.name)) && in.find(v.name) < 0 {
 			v.maybe = true
 			dst.vars = append(dst.vars, v)
 		}
@@ -565,8 +591,30 @@ func (a *Analyzer) rewriteOffset(w dimWrite, s *scope, write func()) {
 		}
 	}
 	write()
-	for _, v := range a.siblings[mark:] {
-		s.put(v)
+	a.restoreSiblings(s, a.siblings[mark:])
+}
+
+func (a *Analyzer) restoreSiblings(s *scope, siblings []variable) {
+	if len(siblings) <= searchedSiblings {
+		for _, v := range siblings {
+			s.put(v)
+		}
+		return
+	}
+	places := a.siblingPlaces
+	clear(places)
+	for i := range s.vars {
+		places[s.vars[i].name] = i
+	}
+	s.forgetSetters(func(key string) bool {
+		return slices.ContainsFunc(siblings, func(v variable) bool { return v.name == key })
+	})
+	for _, v := range siblings {
+		if i, ok := places[v.name]; ok {
+			s.vars[i] = v
+		} else {
+			s.vars = append(s.vars, v)
+		}
 	}
 }
 

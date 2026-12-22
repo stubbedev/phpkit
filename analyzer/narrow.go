@@ -1362,9 +1362,10 @@ func (a *Analyzer) eitherFailed(b ast.Binary, s *scope, truthy bool) {
 	a.quiet--
 	both.exited = both.exited || a.truthAfter(b.Right()).truth == ordered(!truthy, truthy)
 	a.narrow(b.Right(), both, truthy)
+	unevaluated, outside := scopeCursor{scope: failed}, scopeCursor{scope: s}
 	both.vars = slices.DeleteFunc(both.vars, func(v variable) bool {
-		before, ok := failed.get(v.name)
-		_, known := s.get(v.name)
+		before, ok := unevaluated.get(v.name)
+		_, known := outside.get(v.name)
 		return v.path && !known && ok && before == v
 	})
 	a.release(failed)
@@ -1382,9 +1383,10 @@ func (a *Analyzer) eitherFailed(b ast.Binary, s *scope, truthy bool) {
 
 func (a *Analyzer) keepMaybe(b ast.Binary, entry, narrowed *scope, truthy bool) {
 	var alone *scope
+	in := scopeCursor{scope: entry}
 	for i := range narrowed.vars {
 		v := &narrowed.vars[i]
-		if before, ok := entry.get(v.name); !ok || !before.maybe || v.maybe || a.assigns(b.Left().Node(), v.name) {
+		if before, ok := in.get(v.name); !ok || !before.maybe || v.maybe || a.assigns(b.Left().Node(), v.name) {
 			continue
 		}
 		if alone == nil {
@@ -2066,11 +2068,12 @@ func (a *Analyzer) rememberCondition(as ast.Assign, s *scope) {
 		a.quiet++
 		a.narrow(as.Value(), branch, truthy)
 		a.quiet--
+		in := scopeCursor{scope: s}
 		for _, narrowed := range branch.vars {
 			if narrowed.maybe || narrowed.name == subject || narrowed.typ.IsNil() && !narrowed.path {
 				continue
 			}
-			before, ok := s.get(narrowed.name)
+			before, ok := in.get(narrowed.name)
 			if ok && (before.maybe || before.typ == narrowed.typ) || !ok && !narrowed.path {
 				continue
 			}

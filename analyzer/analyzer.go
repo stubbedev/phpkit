@@ -110,6 +110,7 @@ type Analyzer struct {
 	nativeBuf       []types.Type
 	manyKeysSeen    map[types.Type]ast.Span
 	keyPlaces       map[types.Type]int
+	siblingPlaces   map[string]int
 	keySpans        []ast.Span
 	keysSeen        map[types.Type]ast.Span
 	bindBuf         []bound
@@ -200,7 +201,7 @@ func New(cb *codex.Codebase, cfg Config) *Analyzer {
 	a := &Analyzer{
 		cb: cb, check: types.NewChecker(cb), arena: arena, cases: closedClasses{cb: cb},
 		severities: cfg.Severities, enabled: cfg.enabled(), strict: cfg.Strict, features: cfg.Features, hooks: newHooks(withBuiltins(cfg.extensions())),
-		printfFormats: map[string]printfFormat{}, expanded: map[types.Type]types.Type{}, asserting: map[ast.NodeID]asserting{}, keysSeen: map[types.Type]ast.Span{}, manyKeysSeen: map[types.Type]ast.Span{}, keyPlaces: map[types.Type]int{}, called: map[calledKey]calledExit{}, signatures: map[signatureKey][]parameter{},
+		printfFormats: map[string]printfFormat{}, expanded: map[types.Type]types.Type{}, asserting: map[ast.NodeID]asserting{}, keysSeen: map[types.Type]ast.Span{}, manyKeysSeen: map[types.Type]ast.Span{}, keyPlaces: map[types.Type]int{}, siblingPlaces: map[string]int{}, called: map[calledKey]calledExit{}, signatures: map[signatureKey][]parameter{},
 		setterCallees: map[setterCalleeKey]setterCallees{}, setterUntolds: map[string]codex.BodyFlags{}, followedReturns: map[followedKey]types.Type{},
 		patterns: map[string]*pcre.Pattern{}, analysed: cfg.Analysed, collected: map[string]*collectedFile{}, lowerNames: map[string]string{},
 		load: cfg.Load, loaded: map[string]Input{},

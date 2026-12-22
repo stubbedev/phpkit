@@ -139,8 +139,9 @@ func (a *Analyzer) maybeIntroduced(entry, s *scope) {
 	if entry.exited {
 		return
 	}
+	in := scopeCursor{scope: entry}
 	for i := range s.vars {
-		if !s.vars[i].path && entry.find(s.vars[i].name) < 0 {
+		if !s.vars[i].path && in.find(s.vars[i].name) < 0 {
 			s.vars[i].maybe = true
 		}
 	}
@@ -485,8 +486,9 @@ func (a *Analyzer) same(x, y *scope) bool {
 			return false
 		}
 	}
+	in := scopeCursor{scope: y}
 	for _, v := range x.vars {
-		if i := y.find(v.name); i < 0 || y.vars[i] != v {
+		if i := in.find(v.name); i < 0 || y.vars[i] != v {
 			return false
 		}
 	}
@@ -495,8 +497,9 @@ func (a *Analyzer) same(x, y *scope) bool {
 
 func (a *Analyzer) widen(next, head *scope) {
 	next.setters = slices.DeleteFunc(next.setters, func(p setterPath) bool { return !slices.Contains(head.setters, p) })
+	in := scopeCursor{scope: head}
 	for i := range next.vars {
-		if j := head.find(next.vars[i].name); j >= 0 {
+		if j := in.find(next.vars[i].name); j >= 0 {
 			next.vars[i].valued = head.vars[j].with(next.vars[i].valued, a.widenedPass)
 		}
 	}
