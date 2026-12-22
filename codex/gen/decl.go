@@ -74,10 +74,12 @@ type callable struct {
 func (c *callable) overlaid() bool { return len(c.tags) > 0 || c.readsState }
 
 type member struct {
-	kind symbols.MemberKind
-	name string
-	text string
-	tags []tag
+	kind    symbols.MemberKind
+	name    string
+	text    string
+	private bool
+	added   bool
+	tags    []tag
 }
 
 type class struct {

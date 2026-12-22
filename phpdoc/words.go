@@ -43,6 +43,7 @@ const (
 	nameRequireExtends        = "require-extends"
 	nameRequireImplements     = "require-implements"
 	nameSealed                = "sealed"
+	nameSince                 = "since"
 	nameRemoved               = "removed"
 	nameInheritors            = "inheritors"
 

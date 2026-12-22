@@ -21,35 +21,47 @@ const (
 	methodThrowsGolden     = "testdata/methodthrows.txt"
 )
 
-func TestResolveMethodThrows(t *testing.T) {
-	read := func(path string) string {
-		src, err := os.ReadFile(path)
-		if err != nil {
-			t.Fatal(err)
-		}
-		return string(src)
+func readFixture(t *testing.T, path string) string {
+	t.Helper()
+	src, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
 	}
-	reflection := read(methodThrowsReflection)
+	return string(src)
+}
+
+func scanBase(t *testing.T, path string) base {
+	t.Helper()
 	index := project.New(nil, target)
-	f, err := scanInto(index, codex.New(index, target), methodThrowsReflection, reflection)
+	f, err := scanInto(index, codex.New(index, target), path, readFixture(t, path))
 	if err != nil {
 		t.Fatal(err)
 	}
-	b := newBase(f)
-	stubs, err := readStubs(methodThrowsStub, read(methodThrowsStub), target)
-	if err != nil {
-		t.Fatal(err)
-	}
-	storm := read(methodThrowsStorm)
-	decls, err := readStubs(methodThrowsStorm, storm, target)
+	return newBase(f)
+}
+
+func readStormFixture(t *testing.T, path string) (genfile.Files, stormMap) {
+	t.Helper()
+	src := readFixture(t, path)
+	decls, err := readStubs(path, src, target)
 	if err != nil {
 		t.Fatal(err)
 	}
 	m := stormMap{classes: map[string]string{}}
 	for _, d := range decls {
-		m.classes[d.key] = methodThrowsStorm
+		m.classes[d.key] = path
 	}
-	methods, err := readStormMethods(genfile.Files{methodThrowsStorm: []byte(storm)}, m, b.classes)
+	return genfile.Files{path: []byte(src)}, m
+}
+
+func TestResolveMethodThrows(t *testing.T) {
+	b := scanBase(t, methodThrowsReflection)
+	stubs, err := readStubs(methodThrowsStub, readFixture(t, methodThrowsStub), target)
+	if err != nil {
+		t.Fatal(err)
+	}
+	files, m := readStormFixture(t, methodThrowsStorm)
+	methods, err := readStormMethods(files, m, b.classes)
 	if err != nil {
 		t.Fatal(err)
 	}

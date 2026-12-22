@@ -36,7 +36,7 @@ func (r *reader) tags(at ast.Span, params []param) []tag {
 	var out []tag
 	for i := range r.doc.Tags {
 		t := &r.doc.Tags[i]
-		if t.Kind == phpdoc.TagOther || t.Kind == phpdoc.TagRemoved {
+		if !t.Kind.Modelled() {
 			continue
 		}
 		next := tag{kind: t.Kind, role: tagRoles[t.Kind], name: t.Name.Text(r.src)}

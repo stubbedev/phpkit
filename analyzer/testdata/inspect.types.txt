@@ -348,6 +348,101 @@ arithmeticerrors.php:13:56 invalid-operand + on int|string and 1
 18:5 $seen = $plain & 'x' => string
 18:5 scope $plain: string, $pair: 'ab'|'c', $seen: 'yb'|'{'
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+9:19 enforced \DateInterval $interval
+9:44 enforced \DateTimeInterface $from
+11:10 $interval => DateInterval
+11:10 $interval->days => int|false
+11:27 $interval => DateInterval
+11:27 $interval->f => float
+11:41 $interval => DateInterval
+11:41 $interval->y => int
+11:5 scope $interval: DateInterval, $from: DateTimeInterface
+12:10 $from => DateTimeInterface
+12:22 $from => DateTimeInterface
+12:10 $from->diff($from) => DateInterval&object{days: int}
+12:10 $from->diff($from)->days => int
+12:36 $from => DateTimeInterface
+12:48 $from => DateTimeInterface
+12:36 $from->diff($from) => DateInterval&object{days: int}
+12:36 $from->diff($from)->d => int
+12:69 $from => DateTimeInterface
+12:76 $from => DateTimeInterface
+12:59 date_diff($from, $from) => DateInterval&object{days: int}
+12:59 date_diff($from, $from)->days => int
+12:5 scope $interval: DateInterval, $from: DateTimeInterface
+18:10 $interval => DateInterval&object{days: int, extra: string}
+18:10 $interval->days => int
+18:27 $interval => DateInterval&object{days: int, extra: string}
+18:27 $interval->invert => int
+18:5 scope $interval: DateInterval&object{days: int, extra: string}
+21:17 enforced Bag $bag
+21:27 enforced \stdClass $object
+23:10 $bag => App\BuiltinProperties\Bag
+23:26 $object => stdClass
+23:5 scope $bag: App\BuiltinProperties\Bag, $object: stdClass
+26:19 enforced \SimpleXMLElement $xml
+26:43 enforced Feed $feed
+28:10 $xml => SimpleXMLElement
+28:10 $xml->title => __benevolent<SimpleXMLElement|null>
+28:23 $feed => App\BuiltinProperties\Feed
+28:23 $feed->title => __benevolent<App\BuiltinProperties\Feed|null>
+28:37 $xml => SimpleXMLElement
+28:37 $xml->title => __benevolent<SimpleXMLElement|null>
+28:37 $xml->title->text => __benevolent<SimpleXMLElement|null>
+28:5 scope $xml: SimpleXMLElement, $feed: App\BuiltinProperties\Feed
+29:5 $xml => SimpleXMLElement
+29:5 $xml->title => __benevolent<SimpleXMLElement|null>
+29:19 'text' => 'text'
+29:5 $xml->title = 'text' => 'text'
+29:5 scope $xml: SimpleXMLElement, $feed: App\BuiltinProperties\Feed
+30:16 $xml => SimpleXMLElement
+30:16 $xml->title => __benevolent<SimpleXMLElement|null>
+30:5 $written = $xml->title => __benevolent<SimpleXMLElement|null>
+30:5 scope $xml: SimpleXMLElement, $feed: App\BuiltinProperties\Feed
+30:5 paths $xml->title: __benevolent<SimpleXMLElement|null>
+31:5 $xml => SimpleXMLElement
+31:5 $xml->title => __benevolent<SimpleXMLElement|null>
+31:5 $xml->title->text => __benevolent<SimpleXMLElement|null>
+31:25 3 => 3
+31:5 $xml->title->text = 3 => 3
+31:5 scope $xml: SimpleXMLElement, $feed: App\BuiltinProperties\Feed, $written: __benevolent<SimpleXMLElement|null>
+31:5 paths $xml->title: __benevolent<SimpleXMLElement|null>
+32:15 $xml => SimpleXMLElement
+32:15 $xml->title => __benevolent<SimpleXMLElement|null>
+32:15 $xml->title->text => __benevolent<SimpleXMLElement|null>
+32:5 $nested = $xml->title->text => __benevolent<SimpleXMLElement|null>
+32:5 scope $xml: SimpleXMLElement, $feed: App\BuiltinProperties\Feed, $written: __benevolent<SimpleXMLElement|null>
+32:5 paths $xml->title: __benevolent<SimpleXMLElement|null>, $xml->title->text: __benevolent<SimpleXMLElement|null>
+33:14 $xml => SimpleXMLElement
+33:14 $xml->item => __benevolent<SimpleXMLElement|null>
+34:18 $item => static(SimpleXMLElement)
+34:18 $item->title => __benevolent<SimpleXMLElement|null>
+34:9 $title = $item->title => __benevolent<SimpleXMLElement|null>
+34:9 scope $xml: SimpleXMLElement, $feed: App\BuiltinProperties\Feed, $written: __benevolent<SimpleXMLElement|null>, $nested: __benevolent<SimpleXMLElement|null>, $item: static(SimpleXMLElement), $title: __benevolent<SimpleXMLElement|null>?
+34:9 paths $xml->title: __benevolent<SimpleXMLElement|null>, $xml->title->text: __benevolent<SimpleXMLElement|null>
+33:35 scope $xml: SimpleXMLElement, $feed: App\BuiltinProperties\Feed, $written: __benevolent<SimpleXMLElement|null>, $nested: __benevolent<SimpleXMLElement|null>, $item: static(SimpleXMLElement), $title: __benevolent<SimpleXMLElement|null>?
+33:35 paths $xml->title: __benevolent<SimpleXMLElement|null>, $xml->title->text: __benevolent<SimpleXMLElement|null>
+33:5 scope $xml: SimpleXMLElement, $feed: App\BuiltinProperties\Feed, $written: __benevolent<SimpleXMLElement|null>, $nested: __benevolent<SimpleXMLElement|null>
+33:5 paths $xml->title: __benevolent<SimpleXMLElement|null>, $xml->title->text: __benevolent<SimpleXMLElement|null>
+40:17 \PDO::SQLSRV_ATTR_ENCODING => 1000
+40:5 $encoding = \PDO::SQLSRV_ATTR_ENCODING => 1000
+40:5 scope 
+41:13 \PDO::PGSQL_TRANSACTION_IDLE => 0
+41:5 $idle = \PDO::PGSQL_TRANSACTION_IDLE => 0
+41:5 scope $encoding: 1000
+44:16 enforced \UnitEnum $unit
+44:33 enforced \BackedEnum $backed
+44:54 enforced \Random\IntervalBoundary $boundary
+46:10 $unit => UnitEnum
+46:10 $unit->name => non-empty-string
+46:23 $backed => BackedEnum
+46:23 $backed->name => non-empty-string
+46:38 $backed => BackedEnum
+46:38 $backed->value => int|string
+46:54 $boundary => Random\IntervalBoundary
+46:54 $boundary->name => 'ClosedClosed'|'ClosedOpen'|'OpenClosed'|'OpenOpen'
+46:5 scope $unit: UnitEnum, $backed: BackedEnum, $boundary: Random\IntervalBoundary
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 11:80 enforced string $text
 13:27 'x' => 'x'
 13:32 $list => list<string>

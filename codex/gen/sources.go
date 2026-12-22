@@ -15,6 +15,7 @@ import (
 	"github.com/stubbedev/phpkit/names"
 	"github.com/stubbedev/phpkit/parser"
 	"github.com/stubbedev/phpkit/phpdoc"
+	"github.com/stubbedev/phpkit/project"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 )
@@ -156,6 +157,48 @@ func readStormMethods(files genfile.Files, m stormMap, classes map[string]codex.
 		}
 	}
 	return out, nil
+}
+
+func readStormMembers(files genfile.Files, m stormMap) ([target + 1][]*decl, error) {
+	var out [target + 1][]*decl
+	for v := token.PHP74; v <= target; v++ {
+		index := project.New(nil, v)
+		reflection, err := scanInto(index, codex.New(index, v), builtins.Path, builtins.Reflection(v))
+		if err != nil {
+			return out, err
+		}
+		b := newBase(reflection)
+		if out[v], err = missingMembers(files, m, b, v); err != nil {
+			return out, err
+		}
+	}
+	return out, nil
+}
+
+func missingMembers(files genfile.Files, m stormMap, b base, v token.Version) ([]*decl, error) {
+	var out []*decl
+	err := eachStormDecl(files, m.classes, b.classes, v, func(d *decl) {
+		cl := b.classes[d.key]
+		if d.class == nil || enumLike(cl) {
+			return
+		}
+		missing := class{header: bareHeader(cl)}
+		for _, m := range d.class.members {
+			if m.private || m.kind == symbols.Case || b.has(cl, m.kind, m.name) {
+				continue
+			}
+			m.added = true
+			missing.members = append(missing.members, m)
+		}
+		if len(missing.members) > 0 {
+			out = append(out, &decl{namespace: d.namespace, uses: d.uses, key: d.key, class: &missing})
+		}
+	})
+	return out, err
+}
+
+func enumLike(cl codex.ClassLike) bool {
+	return cl.Kind() == symbols.Enum || strings.EqualFold(cl.Name(), token.TextUnitEnum) || strings.EqualFold(cl.Name(), token.TextBackedEnum)
 }
 
 func methodKey(class, method string) string {

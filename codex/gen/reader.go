@@ -228,7 +228,7 @@ func (r *reader) classMember(c *class, m ast.Member, seen map[string]bool) {
 		}))
 	case ast.KindProperty:
 		p := ast.Narrow[ast.Property](m)
-		if !r.available(p.Attrs(), p.Doc()) {
+		if !r.available(p.Attrs(), p.Doc()) || !r.introduced(p.Doc()) {
 			return
 		}
 		var b strings.Builder
@@ -244,10 +244,10 @@ func (r *reader) classMember(c *class, m ast.Member, seen map[string]bool) {
 		}
 		b.WriteString(statementEnd)
 		first := p.Items().At(0)
-		c.members = append(c.members, member{kind: symbols.Property, name: ast.VariableName(r.src, first.Var()), text: b.String(), tags: r.tags(p.Doc(), nil)})
+		c.members = append(c.members, member{kind: symbols.Property, name: ast.VariableName(r.src, first.Var()), text: b.String(), private: private(p.Modifiers()), tags: r.tags(p.Doc(), nil)})
 	case ast.KindClassConst:
 		k := ast.Narrow[ast.ClassConst](m)
-		if !r.available(k.Attrs(), k.Doc()) {
+		if !r.available(k.Attrs(), k.Doc()) || !r.introduced(k.Doc()) {
 			return
 		}
 		var b strings.Builder
@@ -263,7 +263,7 @@ func (r *reader) classMember(c *class, m ast.Member, seen map[string]bool) {
 			b.WriteString(r.text(item))
 		}
 		b.WriteString(statementEnd)
-		c.members = append(c.members, member{kind: symbols.Constant, name: r.text(k.Items().At(0).Name()), text: b.String(), tags: r.tags(k.Doc(), nil)})
+		c.members = append(c.members, member{kind: symbols.Constant, name: r.text(k.Items().At(0).Name()), text: b.String(), private: private(k.Modifiers()), tags: r.tags(k.Doc(), nil)})
 	case ast.KindEnumCase:
 		e := ast.Narrow[ast.EnumCase](m)
 		text := token.TextCase + space + r.text(e.Name())
@@ -274,6 +274,15 @@ func (r *reader) classMember(c *class, m ast.Member, seen map[string]bool) {
 	case ast.KindTraitUse:
 		c.members = append(c.members, member{text: r.text(m)})
 	}
+}
+
+func private(ms ast.Nodes[ast.Modifier]) bool {
+	for _, m := range ms.All() {
+		if m.Token() == token.Private {
+			return true
+		}
+	}
+	return false
 }
 
 func (r *reader) modifiers(b *strings.Builder, ms ast.Nodes[ast.Modifier]) {
@@ -369,10 +378,8 @@ func (r *reader) args(a ast.Attribute, positional []string) map[string]consteval
 func (r *reader) available(groups ast.Nodes[ast.AttributeGroup], doc ast.Span) bool {
 	if doc.End != doc.Start {
 		r.doc.Parse(r.src, doc)
-		for t := range r.doc.TagsOf(phpdoc.TagRemoved) {
-			if removed, err := token.ParseVersion(t.Description.Text(r.src)); err == nil && removed <= r.version {
-				return false
-			}
+		if removed, ok := r.taggedVersion(phpdoc.TagRemoved); ok && removed <= r.version {
+			return false
 		}
 	}
 	for a := range r.attributes(groups, attributeAvailable) {
@@ -395,6 +402,25 @@ func (r *reader) available(groups ast.Nodes[ast.AttributeGroup], doc ast.Span) b
 		}
 	}
 	return true
+}
+
+func (r *reader) introduced(doc ast.Span) bool {
+	if doc.End == doc.Start {
+		return true
+	}
+	r.doc.Parse(r.src, doc)
+	since, ok := r.taggedVersion(phpdoc.TagSince)
+	return !ok || since <= r.version
+}
+
+func (r *reader) taggedVersion(kind phpdoc.TagKind) (token.Version, bool) {
+	for t := range r.doc.TagsOf(kind) {
+		text, _, _ := strings.Cut(t.Description.Text(r.src), space)
+		if v, err := token.ParseVersion(text); err == nil {
+			return v, true
+		}
+	}
+	return 0, false
 }
 
 func (r *reader) nativeType(groups ast.Nodes[ast.AttributeGroup], declared ast.Type) string {

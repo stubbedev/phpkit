@@ -55,6 +55,14 @@ builtinargumentwrites.php:67:9 impossible-condition $value->on is always false
 builtinargumentwrites.php:85:9 impossible-condition $flag->on is always false
 builtinargumentwrites.php:94:9 impossible-condition $flag->on is always false
 builtinargumentwrites.php:130:9 impossible-condition $span->on is always false
+builtinproperties.php:24:16 non-existent-property property App\BuiltinProperties\Pause::$weeks does not exist
+builtinproperties.php:35:5 possibly-invalid-return-statement App\BuiltinProperties\days returns int|false, declared int
+builtinproperties.php:51:5 invalid-property-assignment-value property $d of DateInterval expects int, 'two' given
+builtinproperties.php:58:12 non-existent-property property DateInterval::$weeks does not exist
+builtinproperties.php:79:5 invalid-property-assignment-value property $items of SimpleXMLElement expects scalar|SimpleXMLElement|null, array{1} given
+builtinproperties.php:80:5 invalid-property-assignment-value property $date of SimpleXMLElement expects scalar|SimpleXMLElement|null, DateTimeImmutable given
+builtinproperties.php:84:26 non-existent-property property SimpleXMLElement::$missing does not exist
+builtinproperties.php:90:69 non-existent-class-constant constant PDO::NO_SUCH_ATTRIBUTE does not exist
 callablekeys.php:11:10 undefined-array-index offset 'nope_fn' does not exist on array<callable-string, int>
 callablekeys.php:12:10 undefined-array-index offset '' does not exist on array<callable-string, int>
 callablekeys.php:15:10 undefined-array-index offset 'App\\CallableKeys\\Open::inst' does not exist on array<callable-string, int>

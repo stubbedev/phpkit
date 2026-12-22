@@ -1,0 +1,139 @@
+7.4
+<?php
+
+namespace {
+
+class Interval
+{
+    public const EARLIER = 3;
+    /**
+     * @var int|false
+     */
+    public $days;
+    public $fraction;
+    public $earlier;
+}
+}
+8.0
+<?php
+
+namespace {
+
+class Interval
+{
+    /**
+     * @var int|false
+     */
+    public $days;
+    public $fraction;
+}
+}
+8.1
+<?php
+
+namespace {
+
+class Interval
+{
+    /**
+     * @var int|false
+     */
+    public $days;
+    public float $fraction;
+}
+}
+8.2
+<?php
+
+namespace {
+
+class Interval
+{
+    public const LATER = 2;
+    /**
+     * @var int|false
+     */
+    public $days;
+    public float $fraction;
+    /**
+     * @var bool
+     */
+    protected bool $later;
+}
+}
+8.3
+<?php
+
+namespace {
+
+class Interval
+{
+    public const LATER = 2;
+    /**
+     * @var int|false
+     */
+    public $days;
+    public float $fraction;
+    /**
+     * @var bool
+     */
+    protected bool $later;
+}
+}
+8.4
+<?php
+
+namespace {
+
+class Interval
+{
+    public const LATER = 2;
+    /**
+     * @var int|false
+     */
+    public $days;
+    public float $fraction;
+    /**
+     * @var bool
+     */
+    protected bool $later;
+}
+}
+8.5
+<?php
+
+namespace {
+
+class Interval
+{
+    public const LATER = 2;
+    /**
+     * @var int|false
+     */
+    public $days;
+    public float $fraction;
+    /**
+     * @var bool
+     */
+    protected bool $later;
+}
+}
+8.6
+<?php
+
+namespace {
+
+class Interval
+{
+    public const LATER = 2;
+    /**
+     * @var int|false
+     */
+    public $days;
+    public float $fraction;
+    /**
+     * @var bool
+     */
+    protected bool $later;
+}
+}

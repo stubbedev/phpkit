@@ -181,6 +181,7 @@ const (
 	TagRequireExtends
 	TagRequireImplements
 	TagSealed
+	TagSince
 	TagRemoved
 	TagParamImmediatelyInvokedCallable
 	TagParamLaterInvokedCallable
@@ -240,6 +241,7 @@ var tagSpecs = [numTagKinds]tagSpec{
 	TagRequireExtends:                  {nameRequireExtends, []string{nameRequireExtends}, (*parser).describedType, onlyPHPStan},
 	TagRequireImplements:               {nameRequireImplements, []string{nameRequireImplements}, (*parser).describedType, onlyPHPStan},
 	TagSealed:                          {nameSealed, []string{nameSealed, nameInheritors}, (*parser).describedType, onlyPHPStan},
+	TagSince:                           {nameSince, []string{nameSince}, (*parser).noGrammar, notPrefixed},
 	TagRemoved:                         {nameRemoved, []string{nameRemoved}, (*parser).noGrammar, notPrefixed},
 	TagParamImmediatelyInvokedCallable: {nameParamImmediatelyInvokedCallable, []string{nameParamImmediatelyInvokedCallable}, (*parser).variableTag, plainOrPHPStan},
 	TagParamLaterInvokedCallable:       {nameParamLaterInvokedCallable, []string{nameParamLaterInvokedCallable}, (*parser).variableTag, plainOrPHPStan},
@@ -265,3 +267,5 @@ var tagNames = func() map[string]tagName {
 }()
 
 func (k TagKind) String() string { return tagSpecs[k].label }
+
+func (k TagKind) Modelled() bool { return k != TagOther && k != TagSince && k != TagRemoved }

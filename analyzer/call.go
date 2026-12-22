@@ -2172,7 +2172,12 @@ func (a *Analyzer) member(x access, k codex.Class, receiver types.Type) (types.T
 	switch x.kind {
 	case methodAccess, staticMethodAccess:
 		return a.callMethod(callKindOf[x.kind], k, receiver, x.name, x.args, x.at)
-	case propertyAccess, staticPropertyAccess:
+	case propertyAccess:
+		if child, ok := a.xmlChild(k, x.name); ok {
+			return child, true
+		}
+		return a.property(k, receiver, x.name, x.at)
+	case staticPropertyAccess:
 		return a.property(k, receiver, x.name, x.at)
 	case propertyWrite:
 		return a.writeProperty(k, receiver, x)
@@ -2777,7 +2782,7 @@ func (a *Analyzer) property(k codex.Class, receiver types.Type, name string, at 
 		a.readHook(look.Member())
 		a.memberUsed(k, look, at)
 		a.noteNativeFetched(a.boundNative(look.Member().Native(), nil, callee{receiver: receiver, class: k}))
-		return a.refinedProperty(MemberAccess{Class: k, Receiver: receiver, Name: name}, a.propertyType(k, look, receiver)), true
+		return a.refinedProperty(MemberAccess{Class: k, Receiver: receiver, Name: name}, a.shapedProperty(receiver, name, a.propertyType(k, look, receiver))), true
 	}
 	if t, ok := a.enumProperty(k, receiver, name); ok {
 		return t, true
@@ -2790,10 +2795,37 @@ func (a *Analyzer) property(k codex.Class, receiver types.Type, name string, at 
 	if t, ok := a.viaMixin(access{kind: propertyAccess, name: name, at: at}, k, receiver); ok {
 		return t, true
 	}
-	if _, magic := k.Method(token.TextGet); !magic && !open(k) && !strings.EqualFold(k.Name(), token.TextStdClass) {
+	if _, magic := k.Method(token.TextGet); !magic && !open(k) && !k.Extends(token.TextStdClass) {
 		a.report(member(NonExistentProperty, at, k.Name(), name))
 	}
 	return types.Type{}, false
+}
+
+func (a *Analyzer) xmlChild(k codex.Class, name string) (types.Type, bool) {
+	if !k.Extends(token.TextSimpleXMLElement) {
+		return types.Type{}, false
+	}
+	if _, declared := k.Property(name); declared {
+		return types.Type{}, false
+	}
+	return a.arena.Benevolent(a.arena.Named(k.Name(), types.Exact), a.arena.Null()), true
+}
+
+func (a *Analyzer) shapedProperty(receiver types.Type, name string, declared types.Type) types.Type {
+	if receiver.Kind() != types.KindIntersection {
+		return declared
+	}
+	for part := range receiver.Elems() {
+		if part.Kind() != types.KindObjectShape {
+			continue
+		}
+		for item := range part.Elems() {
+			if key, ok := item.Key().StringValue(); ok && key == name {
+				declared = a.check.Intersect(a.arena, declared, item.Value())
+			}
+		}
+	}
+	return declared
 }
 
 func (a *Analyzer) refinedProperty(x MemberAccess, declared types.Type) types.Type {
@@ -2859,6 +2891,10 @@ func (a *Analyzer) mixins(k codex.Class, receiver types.Type, out []types.Type) 
 func (a *Analyzer) writeProperty(k codex.Class, receiver types.Type, x access) (types.Type, bool) {
 	look, ok := k.Property(x.name)
 	if !ok {
+		if child, ok := a.xmlChild(k, x.name); ok {
+			a.assignable(k, a.arena.Union(child, a.arena.Scalar()), x)
+			return child, true
+		}
 		if _, magic := k.Method(token.TextSet); magic {
 			return types.Type{}, false
 		}
@@ -2940,6 +2976,9 @@ func (a *Analyzer) storedProperty(object types.Type, p ast.PropertyFetch, value 
 		k, ok := a.classNamed(atom.Class())
 		if !ok {
 			return value
+		}
+		if child, ok := a.xmlChild(k, name); ok {
+			return child
 		}
 		if stored, ok = a.nativelyStored(k, name, stored); !ok {
 			return value

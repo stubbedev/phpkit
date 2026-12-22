@@ -147,7 +147,7 @@ func (s *scanner) overlay() {
 				s.overlayMember(member, m)
 				continue
 			}
-			if m.kind == symbols.Property {
+			if m.kind != symbols.Method {
 				s.redeclared = append(s.redeclared, redeclared{class: at, member: m})
 			}
 		}

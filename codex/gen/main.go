@@ -151,11 +151,15 @@ func run(ctx context.Context, cacheDir string, out outDirs, log io.Writer) error
 	if err != nil {
 		return err
 	}
+	added, err := readStormMembers(jb, g)
+	if err != nil {
+		return err
+	}
 	stubbed := stubClasses(stubs)
 	for v := token.PHP74; v <= target; v++ {
 		maps.Copy(throws[v], resolveMethodThrows(b, stubbed, methods[v], fms[v]))
 	}
-	overlays, err := buildVersioned(b, g, inputs{fms: fms, docs: docs, throws: throws, stubs: stubs}, n, &rep)
+	overlays, err := buildVersioned(b, g, inputs{fms: fms, docs: docs, throws: throws, stubs: stubs, added: added}, n, &rep)
 	if err != nil {
 		return err
 	}

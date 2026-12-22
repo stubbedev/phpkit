@@ -16,3 +16,6 @@ latest function json_encode
 latest function hash_update_stream
 latest function readdir
 latest function var_dump
+latest class DateInterval
+7.4 class DatePeriod
+8.4 class SoapFault

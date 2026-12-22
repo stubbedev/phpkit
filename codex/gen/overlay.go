@@ -76,7 +76,7 @@ func prune(decls []*decl, stats *overlayStats) []*decl {
 		}
 		c := d.class
 		c.methods = slices.DeleteFunc(c.methods, func(m callable) bool { return !m.useful() })
-		c.members = slices.DeleteFunc(c.members, func(m member) bool { return !live(m.tags) })
+		c.members = slices.DeleteFunc(c.members, func(m member) bool { return !m.added && !live(m.tags) })
 		stats.methods += len(c.methods)
 		stats.properties += len(c.members)
 		if live(c.tags) {
@@ -91,6 +91,7 @@ type sources struct {
 	docs   php8Docs
 	throws throwTags
 	stubs  []*decl
+	added  []*decl
 }
 
 type overlays struct {
@@ -114,6 +115,9 @@ func buildOverlays(b base, g stormMap, src sources, n narrower) ([]*decl, overla
 		case d.class != nil:
 			o.class(d.key, d.class)
 		}
+	}
+	for _, d := range src.added {
+		o.addMembers(d)
 	}
 	keys := slices.Concat(slices.Collect(maps.Keys(src.fm)), slices.Collect(maps.Keys(src.docs)), slices.Collect(maps.Keys(src.throws)))
 	slices.Sort(keys)
@@ -171,22 +175,36 @@ func (o *overlays) class(key string, stub *class) {
 		if m.kind != symbols.Property || len(m.tags) == 0 {
 			continue
 		}
-		if o.hasProperty(cl, m.name) {
+		if o.base.has(cl, symbols.Property, m.name) {
 			d.class.members = append(d.class.members, member{kind: symbols.Property, name: m.name, text: token.TextPublic + space + token.TextVariablePrefix + m.name + statementEnd, tags: m.tags})
 		}
 	}
 }
 
-func (o *overlays) hasProperty(cl codex.ClassLike, name string) bool {
-	for {
-		if _, ok := declaredMember(cl, symbols.Property, name); ok {
+func (b base) has(cl codex.ClassLike, kind symbols.MemberKind, name string) bool {
+	if _, ok := declaredMember(cl, kind, name); ok {
+		return true
+	}
+	if parent, ok := b.classes[strings.ToLower(cl.Parent())]; ok && b.has(parent, kind, name) {
+		return true
+	}
+	for parent := range cl.Interfaces() {
+		if from, ok := b.classes[strings.ToLower(parent)]; ok && b.has(from, kind, name) {
 			return true
 		}
-		parent, ok := o.base.classes[strings.ToLower(cl.Parent())]
-		if !ok {
-			return false
-		}
-		cl = parent
+	}
+	return false
+}
+
+func (o *overlays) addMembers(d *decl) {
+	class := *d.class
+	if documented, ok := o.classes[d.key]; ok {
+		class.members = slices.DeleteFunc(slices.Clone(class.members), func(m member) bool {
+			return slices.ContainsFunc(documented.class.members, func(have member) bool { return have.kind == m.kind && have.name == m.name })
+		})
+	}
+	if len(class.members) > 0 {
+		o.decls = append(o.decls, &decl{namespace: d.namespace, uses: d.uses, key: methodKey(d.key, token.TextNone), group: o.groups.class(d.key), class: &class})
 	}
 }
 
@@ -194,13 +212,16 @@ func headTags(tags []tag) []tag {
 	return slices.DeleteFunc(slices.Clone(tags), func(t tag) bool { return t.role != roleHead })
 }
 
+func bareHeader(cl codex.ClassLike) string {
+	return cl.Kind().String() + space + lexer.LastSegment(cl.Name())
+}
+
 func (o *overlays) classDecl(cl codex.ClassLike) *decl {
 	key := strings.ToLower(cl.Name())
 	if d, ok := o.classes[key]; ok {
 		return d
 	}
-	header := cl.Kind().String() + space + lexer.LastSegment(cl.Name())
-	d := &decl{namespace: namespaceOf(cl.Name()), key: key, group: o.groups.class(key), class: &class{header: header}}
+	d := &decl{namespace: namespaceOf(cl.Name()), key: key, group: o.groups.class(key), class: &class{header: bareHeader(cl)}}
 	o.classes[key] = d
 	return d
 }
@@ -401,6 +422,7 @@ type inputs struct {
 	docs   [target + 1]php8Docs
 	throws [target + 1]throwTags
 	stubs  []*decl
+	added  [target + 1][]*decl
 }
 
 func buildVersioned(b base, g stormMap, in inputs, n narrower, rep *report) (versioned, error) {
@@ -412,7 +434,7 @@ func buildVersioned(b base, g stormMap, in inputs, n narrower, rep *report) (ver
 		if v == target {
 			into = rep
 		}
-		decls, stats, err := buildOverlays(b, g, sources{fm: in.fms[v], docs: in.docs[v], throws: in.throws[v], stubs: in.stubs}, n)
+		decls, stats, err := buildOverlays(b, g, sources{fm: in.fms[v], docs: in.docs[v], throws: in.throws[v], stubs: in.stubs, added: in.added[v]}, n)
 		if err != nil {
 			return versioned{}, err
 		}
