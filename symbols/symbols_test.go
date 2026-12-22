@@ -65,6 +65,8 @@ const (
 	caseTree         = "a tree"
 	benchBuild       = "build"
 	benchDecode      = "decode"
+	walkAllocRuns    = 10
+	errWalkAllocs    = "walking a table allocates %v times"
 	benchWalk        = "walk"
 	benchIndex       = "index"
 
@@ -304,6 +306,13 @@ func BenchmarkSymbols(b *testing.B) {
 			}
 		}
 	})
+}
+
+func TestWalkDoesNotAllocate(t *testing.T) {
+	table := build(t, readSample(t))
+	if got := testing.AllocsPerRun(walkAllocRuns, func() { walk(table) }); got != 0 {
+		t.Errorf(errWalkAllocs, got)
+	}
 }
 
 func walk(t *symbols.Table) int {

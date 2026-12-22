@@ -80,3 +80,25 @@ func TestBuiltinsDeclareEachMemberOnce(t *testing.T) {
 		}
 	}
 }
+
+const (
+	walkAllocRuns = 3
+	errWalkAllocs = "walking a file allocates %v times"
+)
+
+func TestWalkDoesNotAllocate(t *testing.T) {
+	f := codex.Builtins(token.Latest)
+	params := 0
+	got := testing.AllocsPerRun(walkAllocRuns, func() {
+		for c := range f.Classes() {
+			for m := range c.Members() {
+				for range m.Params() {
+					params++
+				}
+			}
+		}
+	})
+	if got != 0 || params == 0 {
+		t.Errorf(errWalkAllocs, got)
+	}
+}

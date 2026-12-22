@@ -326,7 +326,13 @@ func (f *File) Path() string { return f.path }
 func (f *File) StrictTypes() bool { return f.strictTypes }
 
 func (f *File) Classes() iter.Seq[ClassLike] {
-	return all(len(f.classes), func(i uint32) ClassLike { return ClassLike{f, i} })
+	return func(yield func(ClassLike) bool) {
+		for i := range f.classes {
+			if !yield(ClassLike{f, uint32(i)}) {
+				return
+			}
+		}
+	}
 }
 
 func (f *File) Functions() iter.Seq[Member] {
