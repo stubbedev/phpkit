@@ -292,7 +292,7 @@ func (a *Analyzer) accepts(declared, given types.Type) acceptance {
 		}
 	}
 	if a.strict&StrictMaybes == 0 && a.anyOf(given, func(atom types.Type) bool {
-		return a.lenient(atom).Kind() == types.KindNever && !a.callableMisses(declared, atom) && !(plainArray(atom) && a.allOf(declared, neverArray))
+		return a.lenient(atom).Kind() == types.KindNever && !a.callableMisses(declared, atom) && (!plainArray(atom) || !a.allOf(declared, neverArray))
 	}) {
 		opaque++
 	}

@@ -2296,7 +2296,7 @@ func (a *Analyzer) offsetValue(d ast.ArrayDimFetch, array, key types.Type) types
 		atom := array.Atom(i)
 		switch atom.Kind() {
 		case types.KindShape, types.KindArray, types.KindList, types.KindIterable:
-			if v, ok := a.arrayElement(atom, a.arena.CastKey(key)); ok && !(generalArray(atom) && a.lacksLiteral(atom, key)) {
+			if v, ok := a.arrayElement(atom, a.arena.CastKey(key)); ok && (!generalArray(atom) || !a.lacksLiteral(atom, key)) {
 				a.typeBuf = append(a.typeBuf, v)
 			}
 		case types.KindString, types.KindStringLit:

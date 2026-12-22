@@ -393,15 +393,17 @@ func (p printfCall) prefix(format types.Type, formats []printfFormat) string {
 		return text
 	}
 	f := formats[0]
-	out := token.TextNone
+	var out strings.Builder
 	for i, at := range f.placeholders {
 		text, whole := p.leading(at)
-		out += f.pieces[i] + text
+		out.WriteString(f.pieces[i])
+		out.WriteString(text)
 		if !whole {
-			return out
+			return out.String()
 		}
 	}
-	return out + f.pieces[len(f.pieces)-1]
+	out.WriteString(f.pieces[len(f.pieces)-1])
+	return out.String()
 }
 
 func (p printfCall) leading(at placeholder) (string, bool) {

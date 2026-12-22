@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
+	"slices"
 
 	"github.com/stubbedev/phpkit/hostfs"
 )
@@ -23,8 +24,8 @@ type taggedLine struct {
 // belongs to and its size.
 func Merge(texts [][]byte) []byte {
 	var lines []taggedLine
-	for v := len(texts) - 1; v >= 0; v-- {
-		lines = mergeLines(lines, texts[v], 1<<v)
+	for v, text := range slices.Backward(texts) {
+		lines = mergeLines(lines, text, 1<<v)
 	}
 	out := binary.AppendUvarint(nil, uint64(len(texts)))
 	for _, text := range texts {
