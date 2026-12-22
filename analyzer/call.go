@@ -277,7 +277,7 @@ func (a *Analyzer) argument(at *argument, arg ast.Arg, i int, s *scope, d declar
 		s.dropNative(at.variable)
 	case d.byRef(i, at.name):
 		outer := a.silence(offsetCodes)
-		at.typ = a.expr(arg.Value(), s)
+		at.typ = a.createdBy(arg.Value(), s)
 		a.silent = outer
 	default:
 		at.typ = a.expr(arg.Value(), s)
@@ -2289,7 +2289,7 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 			if unchecked {
 				a.report(typed(c.possiblyNull, at, x.name, x.describing(object)))
 			}
-			return types.Type{}
+			return a.heldByOthers(a.typeBuf[mark:end], x, t, s)
 		}
 		a.typeBuf = append(a.typeBuf, t)
 	}
@@ -2317,6 +2317,35 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 		a.report(typed(c.possiblyNull, at, x.name, x.describing(object)))
 	}
 	return a.arena.Union(a.typeBuf[end:]...)
+}
+
+func (a *Analyzer) heldByOthers(atoms []types.Type, x access, missing types.Type, s *scope) types.Type {
+	if missing.IsNil() || len(atoms) == 1 {
+		return missing
+	}
+	a.quiet++
+	defer func() { a.quiet-- }()
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	for _, atom := range atoms {
+		if isNull(atom) || notObject(atom.Kind()) {
+			continue
+		}
+		k, receiver, ok := a.objectClass(atom, x, s)
+		if !ok {
+			return types.Type{}
+		}
+		switch t, ok := a.member(x, k, receiver); {
+		case ok:
+			a.typeBuf = append(a.typeBuf, t)
+		case t.IsNil():
+			return types.Type{}
+		}
+	}
+	if len(a.typeBuf) == mark {
+		return missing
+	}
+	return a.arena.Union(a.typeBuf[mark:]...)
 }
 
 func isStdClass(atom types.Type) bool {
@@ -2437,10 +2466,11 @@ func (a *Analyzer) missingMethod(kind CallKind, x MemberAccess, args []argument,
 	}
 	look, found := x.Class.Method(magicCalls[kind])
 	if !found {
-		if !open(x.Class) {
-			a.report(member(NonExistentMethod, at, x.Class.Name(), x.Name))
+		if open(x.Class) {
+			return types.Type{}, false
 		}
-		return types.Type{}, false
+		a.report(member(NonExistentMethod, at, x.Class.Name(), x.Name))
+		return a.arena.Mixed(types.MixedAny), false
 	}
 	a.noteCallee(Callee{Class: x.Class.Name(), Name: look.Name()})
 	if a.features&FeatureReportMagicMethods != 0 && !open(x.Class) {

@@ -31,10 +31,15 @@ func offsetFits(fits bool) offsetFit {
 }
 
 func (a *Analyzer) checkOffsetWrite(d ast.ArrayDimFetch, container, key, value types.Type, s *scope) {
-	if !a.reports(offsetWriteCodes) || !a.checkWrittenOffset(d, container, key, s) {
+	if !a.reports(offsetWriteCodes) {
 		return
 	}
-	a.checkWrittenValue(d, container, value)
+	if a.writtenOffsetInaccessible(d, container, s) {
+		a.report(typed(InvalidArrayAccess, d.Span(), writtenOffset(d, key, a.src.Text), container))
+	} else {
+		a.checkWrittenKey(d, container, key)
+		a.checkWrittenValue(d, container, value)
+	}
 	for {
 		inner, ok := ast.As[ast.ArrayDimFetch](d.Array())
 		if !ok || !rewritable(inner) {
@@ -44,11 +49,67 @@ func (a *Analyzer) checkOffsetWrite(d ast.ArrayDimFetch, container, key, value t
 		container = a.expr(inner.Array(), s)
 		key = a.expr(inner.Dim(), s)
 		a.quiet--
-		if !a.checkWrittenOffset(inner, container, key, s) {
-			return
+		if !a.writtenOffsetInaccessible(inner, container, s) {
+			a.checkWrittenKey(inner, container, key)
 		}
 		d = inner
 	}
+}
+
+func (a *Analyzer) checkFailedContainers(d ast.ArrayDimFetch, s *scope) {
+	if a.strict&StrictImplicitMixed == 0 || !a.reports(codes(MixedArrayAccess)) {
+		return
+	}
+	for {
+		inner, ok := ast.As[ast.ArrayDimFetch](d.Array())
+		if !ok || !rewritable(inner) {
+			return
+		}
+		if a.offsetFails(inner, s) {
+			a.quiet++
+			key := a.expr(d.Dim(), s)
+			a.quiet--
+			a.report(typed(MixedArrayAccess, d.Span(), writtenOffset(d, key, a.src.Text), a.arena.Mixed(types.MixedAny)))
+		}
+		d = inner
+	}
+}
+
+func (a *Analyzer) offsetFails(d ast.ArrayDimFetch, s *scope) bool {
+	if d.Dim().IsNil() {
+		return false
+	}
+	a.quiet++
+	container, offset, held := a.expr(d.Array(), s), a.expr(d.Dim(), s), a.expr(d.Expr(), s)
+	a.quiet--
+	switch {
+	case !held.IsNil() && held.Kind() != types.KindNever:
+		return false
+	case container.Kind() == types.KindMixed:
+		return true
+	case container.IsNil():
+		inner, nested := ast.As[ast.ArrayDimFetch](d.Array())
+		return nested && a.offsetFails(inner, s)
+	}
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	a.typeBuf = a.receivers(container, a.typeBuf)
+	return !slices.ContainsFunc(a.typeBuf[mark:], func(atom types.Type) bool { return !a.lacksElement(atom, offset) })
+}
+
+func (a *Analyzer) lacksElement(atom, offset types.Type) bool {
+	switch {
+	case stringLike(atom):
+		return a.allOf(offset, neverInteger)
+	case emptyShape(atom), scalarOrNull(atom):
+		return true
+	case isArray(atom):
+		key := a.arena.CastKey(offset)
+		return a.allOf(key, literalKey) && !a.arrayMayHold(atom, key)
+	case isObject(atom):
+		return !a.offsetAccessible(atom)
+	}
+	return false
 }
 
 func (a *Analyzer) checkWrittenValue(d ast.ArrayDimFetch, container, value types.Type) {
@@ -99,17 +160,8 @@ func (a *Analyzer) arrayMayHold(atom, key types.Type) bool {
 	return false
 }
 
-func (a *Analyzer) checkWrittenOffset(d ast.ArrayDimFetch, container, key types.Type, s *scope) bool {
-	if a.writtenOffsetInaccessible(d, container, s) {
-		a.report(typed(InvalidArrayAccess, d.Span(), writtenOffset(d, key, a.src.Text), container))
-		return false
-	}
-	a.checkWrittenKey(d, container, key)
-	return true
-}
-
 func (a *Analyzer) writtenOffsetInaccessible(d ast.ArrayDimFetch, container types.Type, s *scope) bool {
-	if isUnknown(container) || d.Array().Kind() == ast.KindArrayDimFetch {
+	if inner, nested := ast.As[ast.ArrayDimFetch](d.Array()); isUnknown(container) || nested && inner.Dim().IsNil() {
 		return false
 	}
 	if _, known := a.pathType(d.Expr(), s); known {

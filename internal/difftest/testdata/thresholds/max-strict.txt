@@ -149,7 +149,7 @@ recall staticProperty.notFound 0.000
 recall classConstant.notFound 0.000
 recall constant.notFound 0.000
 recall arguments.count 0.500
-recall argument.type 0.479
+recall argument.type 0.483
 recall return.type 0.630
 recall method.nonObject 0.761
 recall staticMethod.nonObject 0.666
@@ -234,7 +234,7 @@ recall method.parentMethodFinal 0.000
 recall class.extendsFinalClass 0.000
 recall argument.unknown 0.000
 recall offsetAccess.notFound 0.478
-recall offsetAccess.nonOffsetAccessible 0.145
+recall offsetAccess.nonOffsetAccessible 0.149
 recall binaryOp.invalid 0.953
 recall assignOp.invalid 0.421
 recall echo.nonString 0.000
@@ -347,7 +347,7 @@ recall property.neverWritten 0.000
 recall generics.notGeneric 0.000
 recall generics.moreTypes 0.000
 recall offsetAccess.nonArray 0.500
-recall offsetAssign.dimType 0.600
+recall offsetAssign.dimType 0.800
 recall offsetAssign.valueType 0.500
 recall generics.notCompatible 0.000
 recall regexp.pattern 0.000
@@ -356,4 +356,4 @@ recall unset.offset 0.000
 recall foreach.emptyArray 0.000
 recall arrayUnpacking.nonIterable 0.800
 recall argument.unpackNonIterable 0.666
-recall all 0.711
+recall all 0.714

@@ -283,10 +283,12 @@ func (a *Analyzer) variable(v ast.Variable, s *scope) types.Type {
 		return a.explicitMixedArray()
 	case !ok && s.extracted():
 		return types.Type{}
+	case !ok && v.ID() == a.createdRoot:
+		return types.Type{}
 	case !ok:
 		a.report(named(UndefinedVariable, v.Span(), name))
 		return types.Type{}
-	case got.maybe:
+	case got.maybe && v.ID() != a.createdRoot:
 		a.report(named(PossiblyUndefinedVariable, v.Span(), name))
 	}
 	return got.typ
@@ -520,8 +522,8 @@ func (a *Analyzer) assign(target ast.Expr, value types.Type, s *scope) {
 			if nested && !rewritable(inner) && dimRooted(inner) {
 				before = a.clone(s)
 			}
-			outer := a.silence(offsetCodes)
-			container := a.expr(d.Array(), s)
+			outer := a.silence(missingOffsetCodes)
+			container := a.createdBy(d.Array(), s)
 			key := a.expr(d.Dim(), s)
 			a.silent = outer
 			a.offsetWrite(d, container, key, value, s)
@@ -603,6 +605,16 @@ func (a *Analyzer) assign(target ast.Expr, value types.Type, s *scope) {
 	default:
 		a.expr(target, s)
 	}
+}
+
+func (a *Analyzer) createdBy(written ast.Expr, s *scope) types.Type {
+	outer := a.createdRoot
+	defer func() { a.createdRoot = outer }()
+	if d, ok := ast.As[ast.ArrayDimFetch](written); ok && dimRooted(d) {
+		v, _ := root(written)
+		a.createdRoot = v.ID()
+	}
+	return a.expr(written, s)
 }
 
 func dimRooted(d ast.ArrayDimFetch) bool {
@@ -723,6 +735,10 @@ func (a *Analyzer) integerKey(key types.Type) bool {
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	a.typeBuf = a.receivers(key, a.typeBuf)
 	return !key.IsNil() && !slices.ContainsFunc(a.typeBuf[mark:], func(atom types.Type) bool { return !isInt(atom) })
+}
+
+func neverInteger(key types.Type) bool {
+	return !isInt(key) && scalarOrNull(key) || isArray(key) || isObject(key)
 }
 
 func (a *Analyzer) heldForWrite(d ast.ArrayDimFetch, held types.Type, s *scope) types.Type {
@@ -1912,7 +1928,9 @@ func (a *Analyzer) dimFetch(d ast.ArrayDimFetch, s *scope) types.Type {
 				a.typeBuf = append(a.typeBuf, v)
 			}
 		case types.KindString, types.KindStringLit:
-			a.typeBuf = append(a.typeBuf, a.arena.String(0))
+			if !a.allOf(key, neverInteger) {
+				a.typeBuf = append(a.typeBuf, a.arena.String(0))
+			}
 		case types.KindNamed:
 			t, ok := a.offsetCall(atom, methodOffsetGet, d, key, types.Type{})
 			if !ok {
@@ -1931,7 +1949,9 @@ func (a *Analyzer) dimFetch(d ast.ArrayDimFetch, s *scope) types.Type {
 			}
 			a.typeBuf = append(a.typeBuf, v)
 		default:
-			return types.Type{}
+			if !scalarOrNull(atom) || stringLike(atom) {
+				return types.Type{}
+			}
 		}
 	}
 	return a.arena.Union(a.typeBuf[mark:]...)
@@ -2009,6 +2029,7 @@ func (a *Analyzer) offsetWrite(d ast.ArrayDimFetch, container, key, value types.
 		}
 		return
 	}
+	a.checkFailedContainers(d, s)
 	a.checkOffsetWrite(d, container, key, value, s)
 	for i := range container.NumAtoms() {
 		if atom := container.Atom(i); atom.Kind() == types.KindNamed {

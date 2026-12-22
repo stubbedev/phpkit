@@ -8,7 +8,7 @@ Catalog.php:38 $qty = $stock?->getQty() => int|null
 Catalog.php:39 $code = $stock?->getExtensionAttributes()?->getWarehouseCode() => string|null
 Catalog.php:40 $created = $this->extensionFactory->create() => Magento\Catalog\Api\Data\ProductExtension
 Catalog.php:41 $featured = $created->setIsFeatured(true) => Magento\Catalog\Api\Data\ProductExtension
-Catalog.php:43 $missing = $created->getColour() => 
+Catalog.php:43 $missing = $created->getColour() => mixed
 Catalog.php:44 $results = $this->resultsFactory->create() => Magento\Catalog\Api\Data\ProductSearchResultsInterface
 Catalog.php:45 $items = $results->getItems() => array<Magento\Catalog\Api\Data\ProductInterface>
 Catalog.php:46 $fromRepository = $this->repository->get('sku')->getExtensionAttributes() => Magento\Catalog\Api\Data\ProductExtensionInterface|null
@@ -30,7 +30,7 @@ Catalog.php:69 $wrong = $thing->setColor('a', 'b') => Vendor\Shop\Model\Thing
 Catalog.php:70 $interceptedLabel = $this->intercepted->getLabel() => string
 Catalog.php:71 $productMagic = $this->productFactory->create()->setName('x') => Magento\Catalog\Model\Product
 Catalog.php:72 $getter = $thing->get() => mixed
-Catalog.php:73 $plain = (new \Vendor\Shop\Model\Plain())->setColor('x') => 
+Catalog.php:73 $plain = (new \Vendor\Shop\Model\Plain())->setColor('x') => mixed
 Catalog.php:78 $stock = $stocks->create() => Vendor\Shop\Model\Stock
 Catalog.php:79 $proxy = $this->objectManager->get(\Vendor\Shop\Model\Thing\Proxy::class) => Vendor\Shop\Model\Thing\Proxy
 Catalog.php:80 $label = $proxy->getLabel() => string

@@ -351,9 +351,13 @@ func (a *Analyzer) widen(next, head *scope) {
 }
 
 func (a *Analyzer) widened(before, after types.Type) types.Type {
-	if a.allOf(before, sealedShape) && a.allOf(after, sealedShape) {
-		return a.grownShapes(before, after)
+	if a.bothShaped(before, after) {
+		return a.widenedShapes(before, after, 0)
 	}
+	return a.widenedAtoms(before, after)
+}
+
+func (a *Analyzer) widenedAtoms(before, after types.Type) types.Type {
 	was, okBefore := intBounds(before)
 	now, okAfter := intBounds(after)
 	if !okBefore || !okAfter {
@@ -418,17 +422,3 @@ func (a *Analyzer) collect(dst **scope, s *scope) {
 }
 
 func sealedShape(t types.Type) bool { return t.Kind() == types.KindShape && !t.Unsealed() }
-
-func (a *Analyzer) grownShapes(before, after types.Type) types.Type {
-	ar := a.arena
-	both := ar.Union(before, after)
-	key, value := a.keyValue(both)
-	size := types.MaybeEmpty
-	if a.allOf(both, types.Type.NonEmpty) {
-		size = types.NonEmptySize
-	}
-	if a.allOf(both, types.Type.IsList) {
-		return ar.List(value, size)
-	}
-	return ar.Array(key, value, size)
-}

@@ -77,6 +77,8 @@ type Analyzer struct {
 	guards         []guard
 	declared       []written
 	siblings       []variable
+	shapePairs     []shapePair
+	createdRoot    ast.NodeID
 	declaredFrom   int
 	exits          []exit
 	flow           flow

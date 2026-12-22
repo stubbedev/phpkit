@@ -56,6 +56,17 @@ mixed.php:167:9 mixed-method-call method call() called on mixed
 mixed.php:168:18 mixed-property-access property $read accessed on mixed
 mixed.php:168:32 mixed-array-access offset 'offset' accessed on mixed
 mixed.php:169:18 mixed-iterator foreach over mixed, which is not iterable
+nestedoffsetwrites.php:12:17 invalid-array-access offset 'z' accessed on int
+nestedoffsetwrites.php:12:17 mixed-array-access offset 'y' accessed on mixed
+nestedoffsetwrites.php:13:14 mixed-array-access offset 'b' accessed on mixed
+nestedoffsetwrites.php:14:14 mixed-array-access offset 'b' accessed on mixed
+nestedoffsetwrites.php:15:14 mixed-array-access offset [] accessed on mixed
+nestedoffsetwrites.php:16:18 mixed-array-access offset 'b' accessed on mixed
+nestedoffsetwrites.php:20:16 mixed-array-access offset 'b' accessed on mixed
+nestedoffsetwrites.php:21:13 invalid-array-access offset 'a' accessed on 5
+nestedoffsetwrites.php:21:13 mixed-array-access offset 'b' accessed on mixed
+nestedoffsetwrites.php:22:17 mixed-array-access offset 'b' accessed on mixed
+nestedoffsetwrites.php:22:17 invalid-offset-write offset 'a' cannot be written to string
 scalarpropertyoffsets.php:16:5 invalid-array-access offset 'a' accessed on int
 scalarpropertyoffsets.php:16:5 invalid-property-assignment-value property $count of Implicit\ScalarPropertyOffsets\Counter expects int, mixed given
 scalarpropertyoffsets.php:17:5 mixed-array-access offset [] accessed on mixed
@@ -68,6 +79,35 @@ throwmixed.php:5:1 missing-parameter-type App\Implicit\ThrowMixed\implicit has p
 throwmixed.php:7:11 invalid-throw throwing mixed, which is not Throwable
 throwmixed.php:10:1 missing-parameter-type App\Implicit\ThrowMixed\invoked has parameter $callback with no type
 throwmixed.php:12:5 possibly-invalid-function-call invoking mixed, which might not be callable
+undefinedmethods.php:17:68 invalid-property-assignment-value property $items of App\Implicit\UndefinedMethods\Bag expects array<TKey, TValue>, non-empty-array<''|TKey, TValue> given
+undefinedmethods.php:27:9 non-existent-method method App\Implicit\UndefinedMethods\Two::name() does not exist
+undefinedmethods.php:28:9 non-existent-method method App\Implicit\UndefinedMethods\One::nope() does not exist
+undefinedmethods.php:28:9 invalid-argument argument $s of App\Implicit\UndefinedMethods\str expects string, mixed given
+undefinedmethods.php:29:9 non-existent-method method App\Implicit\UndefinedMethods\One::other() does not exist
+undefinedmethods.php:29:9 invalid-argument argument $s of App\Implicit\UndefinedMethods\str expects string, float|int given
+undefinedmethods.php:30:9 possibly-null-method-call method name() called on App\Implicit\UndefinedMethods\One|App\Implicit\UndefinedMethods\Two|null, which might be null
+undefinedmethods.php:31:9 possibly-invalid-method-call method name() called on App\Implicit\UndefinedMethods\One|string, which might not be an object
+undefinedmethods.php:32:9 non-existent-method method App\Implicit\UndefinedMethods\Bare::nope() does not exist
+undefinedmethods.php:32:9 invalid-argument argument $s of App\Implicit\UndefinedMethods\str expects string, mixed given
+undefinedmethods.php:33:5 non-existent-method method App\Implicit\UndefinedMethods\Bare::nope() does not exist
+undefinedmethods.php:33:5 mixed-method-call method x() called on mixed
+undefinedmethods.php:34:9 non-existent-method method App\Implicit\UndefinedMethods\Bare::nope() does not exist
+undefinedmethods.php:34:9 invalid-argument argument $s of App\Implicit\UndefinedMethods\str expects string, mixed given
+undefinedmethods.php:35:9 non-existent-method method App\Implicit\UndefinedMethods\Bare::made() does not exist
+undefinedmethods.php:35:9 invalid-argument argument $s of App\Implicit\UndefinedMethods\str expects string, mixed given
+undefinedmethods.php:36:10 non-existent-method method App\Implicit\UndefinedMethods\Bare::nope() does not exist
+undefinedmethods.php:36:5 invalid-offset-write offset mixed cannot be written to App\Implicit\UndefinedMethods\Bag<int, int>
+undefinedmethods.php:37:23 non-existent-method method Traversable::current() does not exist
+undefinedmethods.php:37:10 non-existent-method method Traversable::key() does not exist
+undefinedmethods.php:37:5 invalid-offset-write offset mixed cannot be written to App\Implicit\UndefinedMethods\Bag<int, int>
+undefinedmethods.php:38:15 non-existent-method method App\Implicit\UndefinedMethods\Bare::nope() does not exist
+undefinedmethods.php:39:14 non-existent-method method App\Implicit\UndefinedMethods\Bare::nope() does not exist
+undefinedmethods.php:39:14 mixed-iterator foreach over mixed, which is not iterable
+undefinedmethods.php:39:38 invalid-argument argument $s of App\Implicit\UndefinedMethods\str expects string, mixed given
+undefinedmethods.php:41:9 non-existent-method method App\Implicit\UndefinedMethods\Bare::both() does not exist
+undefinedmethods.php:41:9 possibly-invalid-argument argument $s of App\Implicit\UndefinedMethods\str expects string, int|string given
+undefinedmethods.php:42:10 non-existent-method method App\Implicit\UndefinedMethods\Bare::nope() does not exist
+undefinedmethods.php:42:10 mixed-array-access offset 'x' accessed on mixed
 unpacking.php:14:1 missing-parameter-type App\Implicit\Unpacking\unpack has parameter $implicit with no type
 unpacking.php:16:12 invalid-argument-unpacking the arguments of App\Implicit\Unpacking\spread unpack T, which is not iterable
 unpacking.php:17:12 invalid-argument-unpacking the arguments of App\Implicit\Unpacking\spread unpack mixed, which is not iterable

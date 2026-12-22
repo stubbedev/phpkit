@@ -1,0 +1,236 @@
+package analyzer
+
+import (
+	"slices"
+
+	"github.com/stubbedev/phpkit/types"
+)
+
+const generalizedDepthLimit = 2
+
+func (a *Analyzer) bothShaped(before, after types.Type) bool {
+	return a.anyOf(before, sealedShape) && a.anyOf(after, sealedShape) && !a.anyOf(before, generalArray)
+}
+
+func unshaped(t types.Type) bool { return !sealedShape(t) }
+
+func (a *Analyzer) widenedShapes(before, after types.Type, depth int) types.Type {
+	grown := a.grownShapes(a.filter(before, sealedShape), a.filter(after, sealedShape), depth)
+	was, now := a.filter(before, unshaped), a.filter(after, unshaped)
+	switch {
+	case now.Kind() == types.KindNever:
+		return a.arena.Union(grown, was)
+	case was.Kind() == types.KindNever, types.Equal(was, now):
+		return a.arena.Union(grown, now)
+	}
+	return a.arena.Union(grown, a.widenedAtoms(was, a.arena.Union(was, now)))
+}
+
+func (a *Analyzer) grownShapes(before, after types.Type, depth int) types.Type {
+	empties := splitsEmptyShape(before) && splitsEmptyShape(after)
+	if !empties || !a.anyOf(before, emptyShape) && !a.anyOf(after, emptyShape) {
+		return a.grownKeys(before, after, depth)
+	}
+	filled := func(atom types.Type) bool { return !emptyShape(atom) }
+	return a.arena.Union(a.grownKeys(a.filter(before, filled), a.filter(after, filled), depth), a.arena.Shape(types.ShapeSpec{}))
+}
+
+func splitsEmptyShape(shapes types.Type) bool {
+	filled := false
+	for atom := range shapes.Atoms() {
+		if !atom.NonEmpty() && !emptyShape(atom) {
+			return false
+		}
+		filled = filled || atom.NonEmpty()
+	}
+	return filled
+}
+
+func (a *Analyzer) grownKeys(before, after types.Type, depth int) types.Type {
+	was, _ := a.keyValue(before)
+	now, _ := a.keyValue(after)
+	sameKeys := types.Equal(was, now) && fewestItems(after) >= fewestItems(before)
+	all := shapePair{before, after}
+	mark := len(a.shapePairs)
+	defer func() { a.shapePairs = a.shapePairs[:mark] }()
+	switch {
+	case a.pairShapes(before, after):
+		grown := types.Type{}
+		for i := range len(a.shapePairs) - mark {
+			pair := a.shapePairs[mark+i]
+			if sameKeys {
+				grown = a.arena.Union(grown, a.grownItems(pair, all, depth))
+			} else {
+				grown = a.arena.Union(grown, a.generalized(pair, depth))
+			}
+		}
+		return grown
+	case sameKeys:
+		return a.grownItems(all, all, depth)
+	}
+	return a.grownArray(a.arena.Union(before, after))
+}
+
+func (a *Analyzer) grownArray(shapes types.Type) types.Type {
+	key, value := a.keyValue(shapes)
+	size := types.MaybeEmpty
+	if a.allOf(shapes, types.Type.NonEmpty) {
+		size = types.NonEmptySize
+	}
+	if a.allOf(shapes, types.Type.IsList) {
+		return a.arena.List(value, size)
+	}
+	return a.arena.Array(key, value, size)
+}
+
+type shapePair struct{ before, after types.Type }
+
+func (a *Analyzer) pairShapes(before, after types.Type) bool {
+	n := before.NumAtoms()
+	if n < 2 || n != after.NumAtoms() {
+		return false
+	}
+	mark := len(a.shapePairs)
+	for shape := range before.Atoms() {
+		partner, ok := a.partnerShape(shape, after, mark)
+		if !ok {
+			a.shapePairs = a.shapePairs[:mark]
+			return false
+		}
+		a.shapePairs = append(a.shapePairs, shapePair{shape, partner})
+	}
+	return true
+}
+
+func (a *Analyzer) partnerShape(shape, among types.Type, mark int) (types.Type, bool) {
+	var alike, holding types.Type
+	similar, holders := 0, 0
+	for other := range among.Atoms() {
+		if !sameRequiredKeys(shape, other) || slices.ContainsFunc(a.shapePairs[mark:], func(p shapePair) bool { return p.after == other }) {
+			continue
+		}
+		alike = other
+		similar++
+		if a.check.Contains(other, shape) {
+			holding = other
+			holders++
+		}
+	}
+	if similar > 1 {
+		return holding, holders == 1
+	}
+	return alike, similar == 1
+}
+
+func sameRequiredKeys(x, y types.Type) bool {
+	if requiredItems(x) != requiredItems(y) {
+		return false
+	}
+	for item := range x.Elems() {
+		if item.Optional() {
+			continue
+		}
+		if other, ok := shapeEntry(y, item.Key()); !ok || other.Optional() {
+			return false
+		}
+	}
+	return true
+}
+
+func fewestItems(shapes types.Type) int {
+	fewest := requiredItems(shapes.Atom(0))
+	for shape := range shapes.Atoms() {
+		fewest = min(fewest, requiredItems(shape))
+	}
+	return fewest
+}
+
+func (a *Analyzer) grownItems(pair, all shapePair, depth int) types.Type {
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	for _, shapes := range [...]types.Type{pair.before, pair.after} {
+		for shape := range shapes.Atoms() {
+			for item := range shape.Elems() {
+				if !slices.ContainsFunc(a.typeBuf[mark:], func(grown types.Type) bool { return types.Equal(grown.Key(), item.Key()) }) {
+					a.typeBuf = append(a.typeBuf, a.grownItem(item.Key(), pair, all, depth))
+				}
+			}
+		}
+	}
+	return a.arena.Shape(types.ShapeSpec{
+		Items:         a.typeBuf[mark:],
+		List:          a.allOf(pair.before, types.Type.IsList) && a.allOf(pair.after, types.Type.IsList),
+		UnorderedKeys: !sameKeyOrder(pair.before, pair.after),
+	})
+}
+
+func (a *Analyzer) grownItem(key types.Type, pair, all shapePair, depth int) types.Type {
+	was, wasHeld := a.heldItem(pair.before, key)
+	now, nowHeld := a.heldItem(pair.after, key)
+	optional := wasHeld != present || nowHeld != present
+	switch {
+	case wasHeld == absent:
+		return a.arena.ShapeItem(key, now, optional)
+	case nowHeld == absent:
+		return a.arena.ShapeItem(key, was, optional)
+	}
+	allWas, _ := a.heldItem(all.before, key)
+	allNow, _ := a.heldItem(all.after, key)
+	if x, y := a.arrayDepth(allWas), a.arrayDepth(allNow); x != y && max(x, y)+depth > generalizedDepthLimit {
+		return a.arena.ShapeItem(key, a.arena.Mixed(types.MixedAny), optional)
+	}
+	return a.arena.ShapeItem(key, a.generalized(shapePair{was, now}, depth+1), optional)
+}
+
+func (a *Analyzer) heldItem(shapes, key types.Type) (types.Type, presence) {
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	held := present
+	for shape := range shapes.Atoms() {
+		item, ok := shapeEntry(shape, key)
+		if ok {
+			a.typeBuf = append(a.typeBuf, item.Value())
+		}
+		if !ok || item.Optional() {
+			held = maybePresent
+		}
+	}
+	if len(a.typeBuf) == mark {
+		return types.Type{}, absent
+	}
+	return a.arena.Union(a.typeBuf[mark:]...), held
+}
+
+func (a *Analyzer) generalized(pair shapePair, depth int) types.Type {
+	if types.Equal(pair.before, pair.after) {
+		return pair.before
+	}
+	if a.bothShaped(pair.before, pair.after) {
+		return a.widenedShapes(pair.before, pair.after, depth)
+	}
+	return a.widenedAtoms(pair.before, a.arena.Union(pair.before, pair.after))
+}
+
+func (a *Analyzer) arrayDepth(t types.Type) int {
+	depth := 0
+	for a.anyOf(t, isArray) {
+		depth++
+		if !a.allOf(t, isArray) {
+			break
+		}
+		_, t = a.keyValue(t)
+	}
+	return depth
+}
+
+func sameKeyOrder(x, y types.Type) bool {
+	if x.IsUnion() || y.IsUnion() || x.Len() != y.Len() {
+		return false
+	}
+	for i := range x.Len() {
+		if !types.Equal(x.At(i).Key(), y.At(i).Key()) {
+			return false
+		}
+	}
+	return true
+}

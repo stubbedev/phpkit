@@ -431,6 +431,29 @@ multicatch.php:39:27 dead-catch App\MultiCatch\Denied is caught, but the try blo
 multicatch.php:48:27 already-caught App\MultiCatch\Denied is already caught by an earlier catch, so this one never runs
 multicatch.php:56:14 dead-catch LogicException is caught, but the try block never throws it
 multicatch.php:57:14 dead-catch Error is caught, but the try block never throws it
+nestedoffsetwrites.php:49:17 invalid-array-access offset 'z' accessed on int
+nestedoffsetwrites.php:50:17 invalid-array-access offset [] accessed on int
+nestedoffsetwrites.php:51:17 invalid-array-access offset 'z' accessed on int
+nestedoffsetwrites.php:52:17 invalid-array-access offset 'z' accessed on int
+nestedoffsetwrites.php:53:18 invalid-array-access offset 'z' accessed on int
+nestedoffsetwrites.php:54:18 invalid-array-access offset 'z' accessed on int
+nestedoffsetwrites.php:55:18 invalid-array-access offset 'z' accessed on int
+nestedoffsetwrites.php:56:18 invalid-array-access offset 'r' accessed on int
+nestedoffsetwrites.php:58:18 invalid-array-access offset 'z' accessed on App\NestedOffsetWrites\Plain
+nestedoffsetwrites.php:59:18 invalid-array-access offset 'z' accessed on false
+nestedoffsetwrites.php:62:18 invalid-array-access offset 'z' accessed on App\NestedOffsetWrites\Plain
+nestedoffsetwrites.php:64:17 invalid-array-access offset 'z' accessed on App\NestedOffsetWrites\Open
+nestedoffsetwrites.php:65:20 invalid-array-access offset 'z' accessed on object
+nestedoffsetwrites.php:67:20 invalid-offset-write offset 'z' cannot be written to string
+nestedoffsetwrites.php:69:19 invalid-array-access offset 2 accessed on int
+nestedoffsetwrites.php:70:19 invalid-array-access offset 1 accessed on array<int, int>|int
+nestedoffsetwrites.php:71:19 invalid-array-access offset 1 accessed on array<int, int>|int
+nestedoffsetwrites.php:71:19 invalid-array-access offset 2 accessed on int
+nestedoffsetwrites.php:72:17 invalid-array-access offset 'a' accessed on bool
+nestedoffsetwrites.php:83:13 undefined-variable variable $undefined is not defined
+nestedoffsetwrites.php:84:5 undefined-variable variable $joined is not defined
+nestedoffsetwrites.php:85:5 absent-coalesced-offset $defaulted['a']['b'] on the left side of ?? is never set
+nestedoffsetwrites.php:124:13 invalid-array-access offset 'z' accessed on 1|array{0?: int, z: 1}|array{int}|true
 nestedtries.php:23:14 dead-catch Exception is caught, but the try block never throws it
 nestedtries.php:35:14 dead-catch RuntimeException is caught, but the try block never throws it
 nestedtries.php:47:14 dead-catch RuntimeException is caught, but the try block never throws it

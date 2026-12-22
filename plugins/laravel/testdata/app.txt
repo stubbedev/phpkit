@@ -70,7 +70,7 @@ chunks.php:55 $labels = \App\Models\Label::query()->get() => App\Collections\Tag
 chunks.php:57 $labelRows = $rows => App\Collections\TagCollection
 chunks.php:59 $legacies = \App\Models\Legacy::query()->get() => Illuminate\Database\Eloquent\Collection<int, App\Models\Legacy>
 container.php:10 $asserted = $disk->assertExists('a') => Illuminate\Filesystem\FilesystemAdapter
-container.php:11 $missing = $disk->assertGone('a') => 
+container.php:11 $missing = $disk->assertGone('a') => mixed
 container.php:12 $created = $response->assertCreated(1) => Illuminate\Testing\TestResponse
 container.php:13 $wrong = $response->assertCreated('one') => Illuminate\Testing\TestResponse
 container.php:14 $deleted = $response->assertDeleted('x') => 

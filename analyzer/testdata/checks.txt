@@ -258,7 +258,6 @@ offsetwrites.php:63:17 invalid-offset-write offset 'a' cannot be written to list
 offsetwrites.php:64:17 invalid-array-access offset 'a' accessed on int|string
 offsetwrites.php:65:16 invalid-offset-write offset 'b' cannot be written to string
 offsetwrites.php:66:16 invalid-offset-write offset [] cannot be written to string
-offsetwrites.php:67:16 invalid-offset-write offset 'c' cannot be written to string
 offsetwrites.php:67:16 invalid-offset-write offset 'b' cannot be written to string
 offsetwrites.php:68:16 invalid-offset-write offset 'a' cannot be written to string
 offsetwrites.php:69:18 invalid-offset-write offset 'a' cannot be written to 'a'|'b'

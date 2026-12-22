@@ -112,7 +112,7 @@ web/modules/custom/mymod/src/Usage/services.php:29 $fromPsr = $psr->get('node.gr
 web/modules/custom/mymod/src/Usage/services.php:30 $viaContainer = \Drupal::getContainer()->get('mymod.greeter') => Drupal\mymod\Greeter
 web/modules/custom/mymod/src/Usage/services.php:31 $greeting = $greeter->greet('x') => string
 web/modules/custom/mymod/src/Usage/services.php:32 $wrong = \Drupal::service('mymod.greeter')->greet(1) => string
-web/modules/custom/mymod/src/Usage/services.php:33 $nope = \Drupal::service('mymod.greeter')->missing() => 
+web/modules/custom/mymod/src/Usage/services.php:33 $nope = \Drupal::service('mymod.greeter')->missing() => mixed
 web/modules/custom/mymod/src/Usage/services.php:32:53 invalid-argument argument $name of Drupal\mymod\Greeter::greet expects string, 1 given
 web/modules/custom/mymod/src/Usage/services.php:33:11 non-existent-method method Drupal\mymod\Greeter::missing() does not exist
 web/sites/default/modules/sitemod/sitemod.module:3:1 missing-return-type sitemod_cron has no return type
