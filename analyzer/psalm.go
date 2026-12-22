@@ -1,6 +1,9 @@
 package analyzer
 
-import "iter"
+import (
+	"iter"
+	"slices"
+)
 
 const (
 	psalmUndefinedGlobalVariable              = "UndefinedGlobalVariable"
@@ -102,24 +105,52 @@ const (
 	psalmInternalClass                        = "InternalClass"
 	psalmInternalFunction                     = "InternalFunction"
 	psalmInternalProperty                     = "InternalProperty"
+
+	psalmCallableByReferenceMismatch            = "CallableByReferenceMismatch"
+	psalmDeprecatedTrait                        = "DeprecatedTrait"
+	psalmFalseOperand                           = "FalseOperand"
+	psalmNullOperand                            = "NullOperand"
+	psalmInvalidFalsableReturnType              = "InvalidFalsableReturnType"
+	psalmInvalidNullableReturnType              = "InvalidNullableReturnType"
+	psalmMoreSpecificReturnType                 = "MoreSpecificReturnType"
+	psalmInvalidToString                        = "InvalidToString"
+	psalmNullPropertyAssignment                 = "NullPropertyAssignment"
+	psalmPossiblyNullPropertyAssignment         = "PossiblyNullPropertyAssignment"
+	psalmPossiblyInvalidPropertyAssignment      = "PossiblyInvalidPropertyAssignment"
+	psalmPossiblyNullArrayAssignment            = "PossiblyNullArrayAssignment"
+	psalmPossiblyNullArrayOffset                = "PossiblyNullArrayOffset"
+	psalmPossiblyFalseReference                 = "PossiblyFalseReference"
+	psalmPossiblyInvalidCast                    = "PossiblyInvalidCast"
+	psalmRedundantCastGivenDocblockType         = "RedundantCastGivenDocblockType"
+	psalmRedundantFunctionCallGivenDocblockType = "RedundantFunctionCallGivenDocblockType"
+	psalmInvalidDocblockParamName               = "InvalidDocblockParamName"
+	psalmUnusedDocblockParam                    = "UnusedDocblockParam"
+	psalmInvalidParent                          = "InvalidParent"
+	psalmLoopInvalidation                       = "LoopInvalidation"
+	psalmTraitMethodSignatureMismatch           = "TraitMethodSignatureMismatch"
+	psalmConstructorSignatureMismatch           = "ConstructorSignatureMismatch"
 )
 
 var (
-	psalmArgument         = []Code{InvalidArgument, PossiblyInvalidArgument}
-	psalmReturnStatement  = []Code{InvalidReturnStatement, PossiblyInvalidReturnStatement}
-	psalmMethodCall       = []Code{NullMethodCall, PossiblyNullMethodCall, InvalidMethodCall, PossiblyInvalidMethodCall}
-	psalmPropertyAccess   = []Code{NullPropertyAccess, PossiblyNullPropertyAccess, InvalidPropertyAccess, PossiblyInvalidPropertyAccess}
-	psalmAlwaysOrNever    = []Code{RedundantCondition, ImpossibleCondition}
-	psalmPropertyValue    = []Code{InvalidPropertyAssignmentValue, PossiblyInvalidPropertyAssignmentValue}
-	psalmUndefinedIndex   = []Code{UndefinedArrayIndex, PossiblyUndefinedArrayIndex}
-	psalmArrayOffset      = []Code{InvalidArrayOffset, PossiblyInvalidArrayOffset}
-	psalmIterator         = []Code{InvalidIterator, PossiblyInvalidIterator}
-	psalmFunctionCall     = []Code{InvalidFunctionCall, PossiblyInvalidFunctionCall}
-	psalmSignatureParam   = []Code{IncompatibleParameterType}
-	psalmSignatureReturn  = []Code{IncompatibleReturnType}
-	psalmNonExistentProp  = []Code{NonExistentProperty}
-	psalmNonExistentMeth  = []Code{NonExistentMethod}
-	psalmNonExistentClass = []Code{NonExistentClass}
+	psalmOperand           = []Code{InvalidOperand, NonNumericOperand}
+	psalmSignature         = []Code{IncompatibleOverride, IncompatibleParameterType, IncompatibleReturnType}
+	psalmArgument          = []Code{InvalidArgument, PossiblyInvalidArgument}
+	psalmReturnDeclaration = append(slices.Clip(psalmReturnStatement), InvalidReturnDeclaration)
+	psalmReturnStatement   = []Code{InvalidReturnStatement, PossiblyInvalidReturnStatement}
+	psalmMethodCall        = []Code{NullMethodCall, PossiblyNullMethodCall, InvalidMethodCall, PossiblyInvalidMethodCall}
+	psalmPropertyAccess    = []Code{NullPropertyAccess, PossiblyNullPropertyAccess, InvalidPropertyAccess, PossiblyInvalidPropertyAccess}
+	psalmAlwaysOrNever     = []Code{RedundantCondition, ImpossibleCondition}
+	psalmPropertyValue     = []Code{InvalidPropertyAssignmentValue, PossiblyInvalidPropertyAssignmentValue}
+	psalmUnsetProperties   = []Code{UninitializedProperty, UnsetProperty, UninitializedReadonlyProperty}
+	psalmUndefinedIndex    = []Code{UndefinedArrayIndex, PossiblyUndefinedArrayIndex}
+	psalmArrayOffset       = []Code{InvalidArrayOffset, PossiblyInvalidArrayOffset}
+	psalmIterator          = []Code{InvalidIterator, PossiblyInvalidIterator}
+	psalmFunctionCall      = []Code{InvalidFunctionCall, PossiblyInvalidFunctionCall}
+	psalmSignatureParam    = []Code{IncompatibleParameterType}
+	psalmSignatureReturn   = []Code{IncompatibleReturnType}
+	psalmNonExistentProp   = []Code{NonExistentProperty}
+	psalmNonExistentMeth   = []Code{NonExistentMethod}
+	psalmNonExistentClass  = []Code{NonExistentClass}
 )
 
 var psalmIssueTypes = []identifier{
@@ -328,6 +359,69 @@ var psalmIssueTypes = []identifier{
 	{psalmImpureByReferenceAssignment, []Code{ImpurePropertyWrite}},
 	{psalmRiskyTruthyFalsyComparison, []Code{RiskyTruthyFalsyComparison}},
 	{psalmParameterNameMismatch, []Code{ParameterNameMismatch}},
+	{psalmCallableByReferenceMismatch, psalmArgument},
+	{psalmDeprecatedTrait, []Code{DeprecatedUsage}},
+	{psalmFalseOperand, psalmOperand},
+	{psalmNullOperand, psalmOperand},
+	{psalmInvalidFalsableReturnType, psalmReturnDeclaration},
+	{psalmInvalidNullableReturnType, psalmReturnDeclaration},
+	{psalmMoreSpecificReturnType, psalmReturnDeclaration},
+	{psalmInvalidToString, psalmReturnStatement},
+	{psalmNullPropertyAssignment, psalmPropertyAccess},
+	{psalmPossiblyNullPropertyAssignment, psalmPropertyAccess},
+	{psalmPossiblyInvalidPropertyAssignment, psalmPropertyAccess},
+	{psalmPossiblyNullArrayAssignment, []Code{InvalidArrayAccess}},
+	{psalmPossiblyNullArrayOffset, append(slices.Clip(psalmArrayOffset), psalmUndefinedIndex...)},
+	{psalmPossiblyFalseReference, psalmMethodCall},
+	{psalmArrayToStringConversion, []Code{ArrayToStringConversion}},
+	{psalmPossiblyInvalidCast, []Code{ArrayToStringConversion}},
+	{psalmRedundantCastGivenDocblockType, []Code{UselessCast}},
+	{psalmRedundantFunctionCallGivenDocblockType, []Code{RedundantFunctionCall, ArrayValuesOfList}},
+	{psalmInvalidDocblockParamName, []Code{UnknownParamTag}},
+	{psalmUnusedDocblockParam, []Code{UnknownParamTag}},
+	{psalmInvalidParent, []Code{OutsideClassScope}},
+	{psalmLoopInvalidation, []Code{LoopVariableReassigned, ForOverwrite, ForeachValueOverwrite, ForeachKeyOverwrite}},
+	{psalmTraitMethodSignatureMismatch, psalmSignature},
+	{psalmConstructorSignatureMismatch, psalmSignature},
+	{psalmContinueTargetingSwitch, []Code{ContinueTargetingSwitch}},
+	{psalmHiddenGeneratorReturn, []Code{HiddenGeneratorReturn}},
+	{psalmInvalidGlobal, []Code{InvalidGlobal}},
+	{psalmNonVariableReferenceReturn, []Code{NonVariableReferenceReturn}},
+	{psalmInvalidTraversableImplementation, []Code{InvalidTraversableImplementation}},
+	{psalmAmbiguousConstantInheritance, []Code{AmbiguousConstantInheritance}},
+	{psalmNoEnumProperties, []Code{NoEnumProperties}},
+	{psalmRiskyCast, []Code{RiskyCast}},
+	{psalmImplicitFloatToIntCast, []Code{ImplicitFloatToIntCast}},
+	{psalmInvalidLiteralArgument, []Code{InvalidLiteralArgument}},
+	{psalmMixedStringOffsetAssignment, []Code{MixedStringOffsetAssignment}},
+	{psalmUnsafeGenericInstantiation, []Code{UnsafeGenericInstantiation}},
+	{psalmUnusedConstructor, []Code{UnusedConstructor}},
+	{psalmImmutableDependency, []Code{ImmutableDependency, ImpureOverride}},
+	{psalmMutableDependency, []Code{MutableDependency}},
+	{psalmMissingInterfaceContract, []Code{MissingInterfaceContract}},
+	{psalmMissingMethodContract, []Code{MissingMethodContract}},
+	{psalmCircularInheritance, []Code{CircularInheritance}},
+	{psalmUninitializedProperty, psalmUnsetProperties},
+	{psalmUninitializedReadonlyProperty, psalmUnsetProperties},
+	{psalmInitializationCheck, []Code{InitializationCheck, RedundantIsset, NonNullableCoalesce}},
+	{psalmMissingReturnStatement, append(slices.Clip(psalmReturnDeclaration), MissingReturnStatement)},
+	{psalmImplicitStringCast, []Code{ImplicitStringCast}},
+	{psalmUnresolvableConstant, []Code{UnresolvableConstant}},
+	{psalmUndefinedTypeAlias, []Code{UndefinedTypeAlias}},
+	{psalmArrayKeyCoercion, []Code{ArrayKeyCoercion}},
+	{psalmIntMaskComparison, []Code{IntMaskComparison}},
+	{psalmUninitializedRead, []Code{UninitializedRead}},
+	{psalmIfThisIsMismatch, []Code{IfThisIsMismatch}},
+	{psalmRedundantFilterFlag, []Code{RedundantFilterFlag}},
+	{psalmUnnecessaryVarAnnotation, []Code{UnnecessaryVarAnnotation}},
+	{psalmMissingOverrideAttribute, []Code{MissingOverrideAttribute}},
+	{psalmUntypedClassConstant, []Code{UntypedClassConstant}},
+	{psalmWeakHash, []Code{WeakHash}},
+	{psalmWeakCipher, []Code{WeakCipher}},
+	{psalmWeakRandom, []Code{WeakRandom}},
+	{psalmInsecureCookie, []Code{InsecureCookie}},
+	{psalmExternalEntities, []Code{ExternalEntities}},
+	{psalmStringAsClass, []Code{StringAsClass}},
 }
 
 func PsalmIssueTypes() iter.Seq2[string, []Code] { return identifiers(psalmIssueTypes) }

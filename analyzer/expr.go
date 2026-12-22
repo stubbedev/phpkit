@@ -262,8 +262,10 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 			a.convertsToString(operand, conversionCast, c.Span())
 		case token.IntCast:
 			a.convertsMixed(operand, conversionIntCast, c.Span())
+			a.arrayToNumber(operand, conversionIntCast, c.Span())
 		case token.FloatCast:
 			a.convertsMixed(operand, conversionFloatCast, c.Span())
+			a.arrayToNumber(operand, conversionFloatCast, c.Span())
 		}
 		return a.castTo(c.Token(), operand)
 	case ast.KindInstanceOf:
@@ -465,6 +467,7 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 		outer := a.assigning
 		a.assigning = a.assignmentOf(as)
 		value := a.after(as.Value(), a.assignedValue(as, s))
+		a.counterReassigned(as.Target(), value.typ)
 		a.assigning = outer
 		a.noteSame(as.Target(), value, branched && a.branchTarget.IsNil(), s)
 		a.annotationOfAssigned(as, value, s)
@@ -1537,10 +1540,23 @@ func (a *Analyzer) binary(op token.Kind, left, right ast.Expr, s *scope) types.T
 	at := ast.Span{Start: left.Span().Start, End: right.Span().End}
 	a.operands(op, l, r, at)
 	a.numericOperands(op, l, r, at)
+	if op == token.Dot {
+		a.objectToString(a.arena.String(0), l, left.Span())
+		a.objectToString(a.arena.String(0), r, right.Span())
+	}
+	if integerOperators[op] {
+		a.fractionDropped(op, l, left.Span())
+		a.fractionDropped(op, r, right.Span())
+	}
 	if op == token.IsEqual || op == token.IsNotEqual {
 		a.breach(LooseComparison, at, msgLooseComparison, op.Text())
 	}
 	a.comparedOperands(op, l, r, at)
+	a.comparedMask(op, left, right, l, r, at)
+	if equalityOperators[op] {
+		a.literalAsClass(left, l, r)
+		a.literalAsClass(right, r, l)
+	}
 	switch op {
 	case token.Dot:
 		a.implicitToString(l)
@@ -2101,6 +2117,9 @@ func (a *Analyzer) unary(u ast.Unary, s *scope) types.Type {
 	case token.Minus, token.Plus, token.Tilde:
 		if _, ok := a.numberObjectUnary(u.Op(), operand); !ok {
 			a.unaryOperand(u, operand)
+			if u.Op() == token.Tilde {
+				a.fractionDropped(u.Op(), operand, u.Operand().Span())
+			}
 			if u.Op() != token.Tilde {
 				a.numericOperand(u.Op(), operand, u.Span())
 			}
@@ -2248,6 +2267,7 @@ func (a *Analyzer) dimFetchOn(d ast.ArrayDimFetch, array types.Type, s *scope) t
 	a.noteKey(d.Dim(), key)
 	a.arrayKey(array, key, d.Dim())
 	a.mixedKey(array, d, s)
+	a.coercedKey(array, key, d)
 	if a.rec != nil {
 		a.noteFact(d.Expr(), factOffsetExists, factOffsetMissable, a.offsetExists(array, key))
 	}

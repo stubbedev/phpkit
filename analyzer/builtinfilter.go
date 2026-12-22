@@ -34,6 +34,32 @@ const (
 	filterNullOnFailure       = "FILTER_NULL_ON_FAILURE"
 	filterRequireArray        = "FILTER_REQUIRE_ARRAY"
 	filterForceArray          = "FILTER_FORCE_ARRAY"
+	filterRequireScalar       = "FILTER_REQUIRE_SCALAR"
+	filterAllowFraction       = "FILTER_FLAG_ALLOW_FRACTION"
+	filterAllowThousand       = "FILTER_FLAG_ALLOW_THOUSAND"
+	filterAllowScientific     = "FILTER_FLAG_ALLOW_SCIENTIFIC"
+	filterNoEncodeQuotes      = "FILTER_FLAG_NO_ENCODE_QUOTES"
+	filterEmptyStringNull     = "FILTER_FLAG_EMPTY_STRING_NULL"
+	filterEncodeLow           = "FILTER_FLAG_ENCODE_LOW"
+	filterEncodeHigh          = "FILTER_FLAG_ENCODE_HIGH"
+	filterEncodeAmp           = "FILTER_FLAG_ENCODE_AMP"
+	filterEmailUnicode        = "FILTER_FLAG_EMAIL_UNICODE"
+	filterIPv4                = "FILTER_FLAG_IPV4"
+	filterIPv6                = "FILTER_FLAG_IPV6"
+	filterNoPrivateRange      = "FILTER_FLAG_NO_PRIV_RANGE"
+	filterNoReservedRange     = "FILTER_FLAG_NO_RES_RANGE"
+	filterGlobalRange         = "FILTER_FLAG_GLOBAL_RANGE"
+	filterPathRequired        = "FILTER_FLAG_PATH_REQUIRED"
+	filterQueryRequired       = "FILTER_FLAG_QUERY_REQUIRED"
+	filterSchemeRequired      = "FILTER_FLAG_SCHEME_REQUIRED"
+	filterHostRequired        = "FILTER_FLAG_HOST_REQUIRED"
+	filterHostname            = "FILTER_FLAG_HOSTNAME"
+	filterSanitizeFullSpecial = "FILTER_SANITIZE_FULL_SPECIAL_CHARS"
+	filterFlagsKey            = "flags"
+	filterOptionDecimal       = "decimal"
+	filterOptionMinimum       = "min_range"
+	filterOptionMaximum       = "max_range"
+	filterOptionRegexp        = "regexp"
 	filterAllowOctal          = "FILTER_FLAG_ALLOW_OCTAL"
 	filterAllowHex            = "FILTER_FLAG_ALLOW_HEX"
 	filterStripLow            = "FILTER_FLAG_STRIP_LOW"
@@ -48,30 +74,40 @@ const (
 var filterDecimal = regexp.MustCompile(filterDecimalPattern)
 
 type filterResult struct {
-	filter string
-	build  func(*types.Arena) types.Type
+	filter  string
+	build   func(*types.Arena) types.Type
+	flags   []string
+	options []string
 }
 
+var (
+	filterCommonFlags  = []string{filterRequireScalar, filterRequireArray, filterForceArray, constantFilterThrow}
+	filterStripFlags   = []string{filterStripLow, filterStripHigh, filterStripBacktick, filterEncodeHigh}
+	filterRangeOptions = []string{filterOptionMinimum, filterOptionMaximum}
+	filterRawFlags     = append([]string{filterEmptyStringNull, filterEncodeLow, filterEncodeAmp}, filterStripFlags...)
+)
+
 var filterResults = [...]filterResult{
-	{filterUnsafeRaw, plainString},
-	{filterSanitizeEmail, plainString},
-	{filterSanitizeEncoded, plainString},
-	{filterSanitizeNumberFloat, plainString},
-	{filterSanitizeNumberInt, plainString},
-	{filterSanitizeSpecial, plainString},
-	{filterSanitizeString, plainString},
-	{filterSanitizeURL, plainString},
-	{filterSanitizeQuotes, plainString},
-	{filterSanitizeSlashes, plainString},
-	{filterValidateBoolean, (*types.Arena).Bool},
-	{filterValidateDomain, plainString},
-	{filterValidateEmail, nonFalsyString},
-	{filterValidateFloat, (*types.Arena).Float},
-	{filterValidateInt, (*types.Arena).Int},
-	{filterValidateIP, nonFalsyString},
-	{filterValidateMAC, nonFalsyString},
-	{filterValidateRegexp, plainString},
-	{filterValidateURL, nonFalsyString},
+	{filterUnsafeRaw, plainString, filterRawFlags, nil},
+	{filterSanitizeEmail, plainString, nil, nil},
+	{filterSanitizeEncoded, plainString, append([]string{filterEncodeLow}, filterStripFlags...), nil},
+	{filterSanitizeNumberFloat, plainString, []string{filterAllowFraction, filterAllowThousand, filterAllowScientific}, nil},
+	{filterSanitizeNumberInt, plainString, nil, nil},
+	{filterSanitizeSpecial, plainString, filterStripFlags, nil},
+	{filterSanitizeFullSpecial, nil, []string{filterNoEncodeQuotes}, nil},
+	{filterSanitizeString, plainString, append([]string{filterNoEncodeQuotes}, filterRawFlags...), nil},
+	{filterSanitizeURL, plainString, nil, nil},
+	{filterSanitizeQuotes, plainString, nil, nil},
+	{filterSanitizeSlashes, plainString, nil, nil},
+	{filterValidateBoolean, (*types.Arena).Bool, nil, nil},
+	{filterValidateDomain, plainString, []string{filterHostname}, nil},
+	{filterValidateEmail, nonFalsyString, []string{filterEmailUnicode}, nil},
+	{filterValidateFloat, (*types.Arena).Float, []string{filterAllowThousand}, append([]string{filterOptionDecimal}, filterRangeOptions...)},
+	{filterValidateInt, (*types.Arena).Int, []string{filterAllowOctal, filterAllowHex}, filterRangeOptions},
+	{filterValidateIP, nonFalsyString, []string{filterIPv4, filterIPv6, filterNoPrivateRange, filterNoReservedRange, filterGlobalRange}, nil},
+	{filterValidateMAC, nonFalsyString, nil, nil},
+	{filterValidateRegexp, plainString, nil, []string{filterOptionRegexp}},
+	{filterValidateURL, nonFalsyString, []string{filterPathRequired, filterQueryRequired, filterSchemeRequired, filterHostRequired}, nil},
 }
 
 func plainString(ar *types.Arena) types.Type { return ar.String(0) }
@@ -132,9 +168,19 @@ func (f filtering) has(name string) bool {
 	return ok && f.flags&v == v
 }
 
+func (f filtering) known() (filterResult, bool) {
+	i := slices.IndexFunc(filterResults[:], func(r filterResult) bool { return f.is(r.filter) })
+	if i < 0 {
+		return filterResult{}, false
+	}
+	return filterResults[i], true
+}
+
+func (f filtering) validates() bool { return f.filter&filterValidationMask != 0 }
+
 func (f filtering) sanitizes() bool {
 	switch {
-	case f.filter&filterValidationMask != 0:
+	case f.validates():
 		return false
 	case f.is(filterDefault):
 		return f.has(filterStripLow) || f.has(filterStripHigh) || f.has(filterStripBacktick)
@@ -146,11 +192,11 @@ func (f filtering) result(in types.Type) (types.Type, bool) {
 	from, ar := f.call.from, f.call.Arena
 	t, exact := f.exact(in)
 	if !exact {
-		i := slices.IndexFunc(filterResults[:], func(r filterResult) bool { return f.is(r.filter) })
-		if i < 0 {
+		known, ok := f.known()
+		if !ok || known.build == nil {
 			return types.Type{}, true
 		}
-		t = filterResults[i].build(ar)
+		t = known.build(ar)
 	}
 	if from.allOf(in, nonEmptyString) && from.allOf(t, isString) && !f.sanitizes() {
 		flags := types.NonEmpty

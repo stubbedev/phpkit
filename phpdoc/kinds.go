@@ -194,6 +194,11 @@ const (
 	TagAllMethodsImpure
 	TagMutationFree
 	TagWeaklyPure
+	TagExternalMutationFree
+	TagMutable
+	TagCapabilities
+	TagConsistentTemplates
+	TagIfThisIs
 	numTagKinds
 )
 
@@ -256,6 +261,11 @@ var tagSpecs = [numTagKinds]tagSpec{
 	TagAllMethodsPure:                  {nameAllMethodsPure, []string{nameAllMethodsPure}, (*parser).noGrammar, notPrefixed},
 	TagAllMethodsImpure:                {nameAllMethodsImpure, []string{nameAllMethodsImpure}, (*parser).noGrammar, notPrefixed},
 	TagMutationFree:                    {nameMutationFree, []string{nameMutationFree}, (*parser).noGrammar, notPrefixed},
+	TagExternalMutationFree:            {nameExternalMutationFree, []string{nameExternalMutationFree}, (*parser).noGrammar, notPrefixed},
+	TagMutable:                         {nameMutable, []string{nameMutable}, (*parser).noGrammar, notPrefixed},
+	TagCapabilities:                    {nameCapabilities, []string{nameCapabilities}, (*parser).noGrammar, notPrefixed},
+	TagIfThisIs:                        {nameIfThisIs, []string{nameIfThisIs}, (*parser).describedType, notPrefixed},
+	TagConsistentTemplates:             {nameConsistentTemplates, []string{nameConsistentTemplates}, (*parser).noGrammar, notPrefixed},
 }
 
 var tagNames = func() map[string]tagName {

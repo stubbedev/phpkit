@@ -30,7 +30,7 @@ var extraOffsetAccessible = [...]string{
 }
 
 var (
-	propertyCodes      = codes(InvalidPropertyAssignmentValue, PossiblyInvalidPropertyAssignmentValue)
+	propertyCodes      = codes(InvalidPropertyAssignmentValue, PossiblyInvalidPropertyAssignmentValue, ImplicitStringCast)
 	missingOffsetCodes = codes(UndefinedArrayIndex, PossiblyUndefinedArrayIndex)
 	offsetCodes        = missingOffsetCodes.union(codes(InvalidArrayAccess))
 )
@@ -49,6 +49,7 @@ func (a *Analyzer) misassigned(k codex.Class, declared types.Type, x access, fit
 	case acceptsSome:
 		issue.Code = PossiblyInvalidPropertyAssignmentValue
 	default:
+		a.coercedToString(declared, x.value, x.at)
 		return
 	}
 	a.report(issue)

@@ -9,7 +9,10 @@ import (
 	"github.com/stubbedev/phpkit/token"
 )
 
-const msgUninitializedAccess = "readonly property %s::$%s is read before it is initialized"
+const (
+	msgUninitializedAccess = "readonly property %s::$%s is read before it is initialized"
+	msgUninitializedRead   = "property %s::$%s is read before it is initialized"
+)
 
 type initState uint8
 
@@ -23,6 +26,8 @@ const (
 
 type constructorRun struct {
 	a        *Analyzer
+	read     Code
+	message  string
 	class    string
 	property string
 	exposed  bool
@@ -32,7 +37,7 @@ func (u *memberUses) unsetByConstructor(p usedProperty) bool {
 	if !u.constructed {
 		return false
 	}
-	run := constructorRun{a: u.a, class: u.class.Name(), property: p.name}
+	run := constructorRun{a: u.a, read: UninitializedReadonlyProperty, message: msgUninitializedAccess, class: u.class.Name(), property: p.name}
 	state := run.run(u.constructor.Stmts())
 	return (state == uninitialized || state == leaves) && !run.exposed
 }
@@ -45,7 +50,7 @@ func (u *memberUses) promotedAssigned() {
 		if m.Kind() != symbols.Property || m.Origin() != codex.Declared || m.Flags()&symbols.Readonly == 0 || m.Flags()&symbols.Promoted == 0 {
 			continue
 		}
-		run := constructorRun{a: u.a, class: u.class.Name(), property: m.Name()}
+		run := constructorRun{a: u.a, read: UninitializedReadonlyProperty, message: msgUninitializedAccess, class: u.class.Name(), property: m.Name()}
 		for _, statement := range u.constructor.Stmts().All() {
 			run.assignedAgain(statement)
 		}
@@ -187,7 +192,7 @@ func (i *constructorRun) untouched(root ast.Node) bool {
 		}
 		if i.fetches(n) {
 			i.exposed = true
-			i.a.breach(UninitializedReadonlyProperty, n.Span(), msgUninitializedAccess, i.class, i.property)
+			i.a.breach(i.read, n.Span(), i.message, i.class, i.property)
 		}
 		return true
 	})
@@ -209,6 +214,8 @@ func (i *constructorRun) touched(root ast.Node) bool {
 			found = found || !codex.ParentNamed(ast.Narrow[ast.StaticCall](n).Class(), i.a.src)
 		case ast.KindAssign:
 			found = found || i.mentioned(ast.Narrow[ast.Assign](n).Target().Node())
+		case ast.KindUnset:
+			found = found || i.mentioned(n)
 		case ast.KindForeach:
 			loop := ast.Narrow[ast.Foreach](n)
 			found = found || i.mentioned(loop.Value().Node()) || !loop.Key().IsNil() && i.mentioned(loop.Key().Node())
@@ -219,6 +226,9 @@ func (i *constructorRun) touched(root ast.Node) bool {
 }
 
 func (i *constructorRun) assignedAgain(statement ast.Stmt) {
+	if i.read != UninitializedReadonlyProperty {
+		return
+	}
 	codex.WalkOwnCode(statement.Node(), func(n ast.Node) bool {
 		switch n.Kind() {
 		case ast.KindClosure, ast.KindArrowFunction:

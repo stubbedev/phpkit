@@ -241,9 +241,14 @@ func (s *scanner) class(d symbols.ClassDecl, name string, nameSpan ast.Span) {
 	if d.Kind == symbols.Trait {
 		r.docFlags = s.attributeFlags(d.Attrs)
 	}
+	r.allows = s.attributeCapabilities(d.Attrs)
 	doc, hasDoc := s.statementDoc(&s.classDoc, d.Doc)
 	if hasDoc {
 		r.docFlags |= docFlags(doc)
+		if allows := capabilities(doc, s.src); allows != 0 {
+			r.allows = allows
+		}
+		r.templating = templating(doc)
 		s.scope.flags |= positional(doc)
 		r.templates = s.templates(doc, templateOwner{class: name}, &s.scope.templates)
 		r.aliases = s.aliases(doc)
@@ -770,11 +775,14 @@ func (s *scanner) callable(sig signature) memberRecord {
 	for range doc.TagsOf(phpdoc.TagWeaklyPure) {
 		r.bodyFlags |= WeaklyPure
 	}
-	if t, ok := s.bestTag(doc, phpdoc.TagReturn, textAnyName); ok {
+	if t, ok := BestTag(doc, phpdoc.TagReturn, s.src, AnyName); ok {
 		r.docType = s.docType(t.Type)
 	}
-	if t, ok := s.bestTag(doc, phpdoc.TagSelfOut, textAnyName); ok {
+	if t, ok := BestTag(doc, phpdoc.TagSelfOut, s.src, AnyName); ok {
 		d.selfOut = s.docType(t.Type)
+	}
+	if t, ok := BestTag(doc, phpdoc.TagIfThisIs, s.src, AnyName); ok {
+		d.ifThisIs = s.docType(t.Type)
 	}
 	if d != (signatureRecord{}) {
 		s.f.signatures = append(s.f.signatures, d)
@@ -828,7 +836,7 @@ func (s *scanner) promoted(p ast.Param, param paramRecord) {
 	}
 	if doc, ok := s.parse(&s.paramDoc, p.Doc()); ok {
 		r.docFlags = docFlags(doc)
-		if t, ok := s.bestTag(doc, phpdoc.TagVar, textAnyName); ok {
+		if t, ok := BestTag(doc, phpdoc.TagVar, s.src, AnyName); ok {
 			r.docType = s.docType(t.Type)
 		}
 	}
@@ -868,13 +876,13 @@ func (s *scanner) params(ps ast.Nodes[ast.Param], doc *phpdoc.Doc, hasDoc bool) 
 		}
 		r.flags = flags &^ (symbols.Readonly | symbols.Final)
 		if hasDoc {
-			if t, ok := s.bestTag(doc, phpdoc.TagParam, name); ok {
+			if t, ok := BestTag(doc, phpdoc.TagParam, s.src, name); ok {
 				r.docType = s.docType(t.Type)
 			}
-			if t, ok := s.bestTag(doc, phpdoc.TagParamOut, name); ok {
+			if t, ok := BestTag(doc, phpdoc.TagParamOut, s.src, name); ok {
 				r.out = s.docType(t.Type)
 			}
-			if t, ok := s.bestTag(doc, phpdoc.TagParamClosureThis, name); ok {
+			if t, ok := BestTag(doc, phpdoc.TagParamClosureThis, s.src, name); ok {
 				r.closureThis = s.docType(t.Type)
 			}
 			r.docFlags = s.paramDocFlags(doc, name)
@@ -891,7 +899,7 @@ func (s *scanner) property(p ast.Property) {
 	var docs DocFlags
 	if doc, ok := s.statementDoc(&s.doc, p.Doc()); ok {
 		docs = docFlags(doc)
-		if t, ok := s.bestTag(doc, phpdoc.TagVar, textAnyName); ok {
+		if t, ok := BestTag(doc, phpdoc.TagVar, s.src, AnyName); ok {
 			docType = s.docType(t.Type)
 		}
 	}
@@ -1030,7 +1038,7 @@ func (s *scanner) classConst(c ast.ClassConst) {
 	docs := s.attributeFlags(c.Attrs())
 	if doc, ok := s.statementDoc(&s.doc, c.Doc()); ok {
 		docs |= docFlags(doc)
-		if t, ok := s.bestTag(doc, phpdoc.TagVar, textAnyName); ok {
+		if t, ok := BestTag(doc, phpdoc.TagVar, s.src, AnyName); ok {
 			docType = s.docType(t.Type)
 		}
 	}
@@ -1049,7 +1057,7 @@ func (s *scanner) constants(c ast.Const) {
 	docs := s.attributeFlags(c.Attrs())
 	if doc, ok := s.statementDoc(&s.doc, c.Doc()); ok {
 		docs |= docFlags(doc)
-		if t, ok := s.bestTag(doc, phpdoc.TagVar, textAnyName); ok {
+		if t, ok := BestTag(doc, phpdoc.TagVar, s.src, AnyName); ok {
 			docType = s.docType(t.Type)
 		}
 	}

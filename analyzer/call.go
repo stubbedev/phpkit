@@ -725,6 +725,9 @@ func (a *Analyzer) invoke(c callee, args []argument, at ast.Span) (types.Type, [
 			a.unresolvedTemplates(c, returns, matched, binds, at)
 		}
 	}
+	a.literalSearched(c, matched)
+	a.redundantFilter(c, matched)
+	a.insecureCall(c, matched, at)
 	if a.reports(argumentCodes) {
 		for _, m := range matched {
 			if m.param.flags&symbols.ByRef != 0 && !m.param.out.IsNil() {
@@ -755,6 +758,7 @@ func (a *Analyzer) invoke(c callee, args []argument, at ast.Span) (types.Type, [
 			}
 			code, rejected := a.argumentCode(want, m.arg.typ)
 			if !rejected {
+				a.coercedToString(want, m.arg.typ, m.arg.span)
 				continue
 			}
 			if code == InvalidArgument && a.undecided(c, m.param.typ, binds) && a.check.Intersect(a.arena, want, m.arg.typ).Kind() != types.KindNever {
@@ -1470,10 +1474,8 @@ func (a *Analyzer) builtin(c callee) bool {
 }
 
 func (a *Analyzer) argumentOf(name string, c callee, matched []pairing) types.Type {
-	for _, m := range matched {
-		if m.param.name == name {
-			return m.arg.typ
-		}
+	if given := argumentFor(matched, name); !given.IsNil() {
+		return given
 	}
 	for _, p := range c.params {
 		if p.name == name {
@@ -2217,6 +2219,7 @@ func (a *Analyzer) newExpr(n ast.New, s *scope) types.Type {
 		return a.newAnonymous(n, anonymous, s)
 	}
 	target, ok := a.class(n.Class(), s)
+	a.stringAsClass(target.source, n.Class().Span())
 	switch {
 	case target.dynamic:
 		return a.newDynamic(n, target, s)
@@ -2239,6 +2242,8 @@ func (a *Analyzer) newExpr(n ast.New, s *scope) types.Type {
 	ctor, hasCtor := k.Method(token.TextConstructor)
 	if late == types.Static && k.Decl().Kind() == symbols.Class && !a.consistentConstructor(k, ctor, hasCtor) {
 		a.report(named(UnsafeNewStatic, n.Span(), a.declaringName(k)))
+	} else if late == types.Static {
+		a.genericNewStatic(k, n.Span())
 	}
 	t := a.construct(n, k, late, property, s)
 	a.constructed(n, k)
@@ -2506,6 +2511,7 @@ func (a *Analyzer) targetPropertyType(target ast.Expr, s *scope) types.Type {
 	case ast.KindStaticPropertyFetch:
 		p := ast.Narrow[ast.StaticPropertyFetch](target)
 		target, ok := a.class(p.Class(), s)
+		a.stringAsClass(target.source, p.Class().Span())
 		k := target.class
 		v, isVariable := ast.As[ast.Variable](p.Name())
 		if !ok || target.dynamic || !isVariable {
@@ -3263,6 +3269,7 @@ func (a *Analyzer) callLookup(kind CallKind, k codex.Class, look codex.Lookup, r
 		receiver: receiver, class: k, extra: look.Member().Body()&codex.ReadsArguments != 0,
 	}
 	t, binds := a.invoke(c, args, at)
+	a.receiverRequired(c, look, binds, at)
 	call := Call{Kind: kind, Callee: Callee{Class: k.Name(), Name: look.Name()}, Receiver: receiver, Returns: t}
 	if out := look.SelfOut(a.arena); !out.IsNil() {
 		a.receiverOut = a.expand(a.bind(out, binds, c))
@@ -3356,6 +3363,9 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 	}
 	target, ok := a.class(c.Class(), s)
 	name, named := codex.MemberName(c.Name(), a.src.Text)
+	if !a.checksMethodExists(c.Class(), name) {
+		a.stringAsClass(target.source, c.Class().Span())
+	}
 	if !named {
 		if constant := constantNames(a.expr(c.Name(), s)); constant.NumAtoms() == 1 {
 			name, named = constant.Literal(), true
@@ -3907,6 +3917,7 @@ func (a *Analyzer) nativelyStored(k codex.Class, name string, value types.Type) 
 
 func (a *Analyzer) assignStaticProperty(p ast.StaticPropertyFetch, value valued, s *scope) {
 	target, ok := a.class(p.Class(), s)
+	a.stringAsClass(target.source, p.Class().Span())
 	v, isVariable := ast.As[ast.Variable](p.Name())
 	if !isVariable {
 		a.dynamicStaticName(p, s)
@@ -3978,6 +3989,7 @@ func (a *Analyzer) caseNames(k codex.Class, cases types.Type) types.Type {
 
 func (a *Analyzer) staticPropertyFetch(p ast.StaticPropertyFetch, s *scope) types.Type {
 	target, ok := a.class(p.Class(), s)
+	a.stringAsClass(target.source, p.Class().Span())
 	v, isVariable := ast.As[ast.Variable](p.Name())
 	if isVariable && target.receiver.NumAtoms() > 1 {
 		return a.onObjects(target.receiver, false, p.Span(), access{kind: staticPropertyAccess, name: ast.VariableName(a.src.Text, v), at: p.Span(), described: target.source}, s)
@@ -4019,6 +4031,7 @@ func (a *Analyzer) classConstFetch(c ast.ClassConstFetch, s *scope) types.Type {
 		return a.orMixed(a.classOfObject(object))
 	}
 	target, ok := a.class(c.Class(), s)
+	a.stringAsClass(target.source, c.Class().Span())
 	if named {
 		a.constantFetchedOn(name, target.source, c.Span())
 	}

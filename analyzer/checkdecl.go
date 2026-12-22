@@ -18,8 +18,11 @@ var (
 		MissingTemplateParameter, MissingTypeArguments, NonExistentClass, InvalidThrowsTag, MismatchingDocblockPropertyType, IncompatiblePropertyType, StaticAsymmetricVisibility,
 		InvalidEnumMember, DuplicateEnumValue, InvalidAncestorKind, ReadonlyMismatch, DuplicateMember, IncompatiblePropertyOverride, IncompatibleConstantOverride,
 		InvalidConstantValue, InvalidSetHookParameter, MissingMagicSerialization, IncompatibleTentativeReturn, FinalPrivateMethod, IncompatibleOverride, LessVisibleOverride,
-		GenericEnum, InvalidPropertyDeclaration, InvalidConstructorDeclaration, IncompatibleConstantType, MismatchingDocblockConstantType)
-	signatureCodes = codes(MismatchingDocblockParamType, MismatchingDocblockReturnType)
+		GenericEnum, InvalidPropertyDeclaration, InvalidConstructorDeclaration, IncompatibleConstantType, MismatchingDocblockConstantType,
+		InvalidTraversableImplementation, AmbiguousConstantInheritance, NoEnumProperties, ImmutableDependency, MutableDependency, MissingInterfaceContract, MissingMethodContract, CircularInheritance, UninitializedProperty, UnsetProperty, UninitializedRead,
+		UnresolvableConstant, UndefinedTypeAlias, MissingOverrideAttribute, UntypedClassConstant)
+	overrideAttributeCodes = codes(InvalidOverrideAttribute, MissingOverrideAttribute)
+	signatureCodes         = codes(MismatchingDocblockParamType, MismatchingDocblockReturnType)
 )
 
 func headOf(decl codex.ClassLike) ast.Span {
@@ -45,9 +48,11 @@ func (a *Analyzer) declarations(k codex.Class, decl symbols.ClassDecl, contexts 
 	if k.Decl().Kind() == symbols.Trait {
 		return
 	}
+	a.readBeforeSet(k, decl.Members)
 	head := headOf(k.Decl())
 	a.unknownAncestors(k.Decl(), head)
 	a.aliasClasses(k.Decl(), head)
+	a.importedAliases(k.Decl(), head)
 	a.finalParent(k, head)
 	a.classShape(k, head)
 	a.inheritedGenerics(k, head)
@@ -67,32 +72,32 @@ func (a *Analyzer) declarations(k codex.Class, decl symbols.ClassDecl, contexts 
 }
 
 func (a *Analyzer) overrideAttributes(k, in codex.Class, decl symbols.ClassDecl) {
-	if !a.enabled.has(InvalidOverrideAttribute) {
+	if !a.reports(overrideAttributeCodes) {
 		return
 	}
 	for _, member := range decl.Members.All() {
 		switch member.Kind() {
 		case ast.KindMethod:
-			if method := ast.Narrow[ast.Method](member); a.markedOverride(method.Attrs()) {
-				a.memberOverride(k, in, symbols.Method, method.Name().Span().Text(a.src.Text), ast.Span{Start: method.Span().Start, End: method.Name().Span().End})
-			}
+			method := ast.Narrow[ast.Method](member)
+			at := ast.Span{Start: method.Span().Start, End: method.Name().Span().End}
+			a.overrideAttribute(k, in, symbols.Method, method.Name().Span().Text(a.src.Text), a.markedOverride(method.Attrs()), at)
 		case ast.KindProperty:
 			property := ast.Narrow[ast.Property](member)
-			if a.markedOverride(property.Attrs()) {
-				for _, item := range property.Items().All() {
-					a.memberOverride(k, in, symbols.Property, ast.VariableName(a.src.Text, item.Var()), item.Var().Span())
-				}
+			marked := a.markedOverride(property.Attrs())
+			for _, item := range property.Items().All() {
+				a.overrideAttribute(k, in, symbols.Property, ast.VariableName(a.src.Text, item.Var()), marked, item.Var().Span())
 			}
 		case ast.KindClassConst:
-			if constant := ast.Narrow[ast.ClassConst](member); a.markedOverride(constant.Attrs()) {
-				for _, item := range constant.Items().All() {
-					a.memberOverride(k, in, symbols.Constant, item.Name().Span().Text(a.src.Text), ast.Span{Start: constant.Span().Start, End: item.Name().Span().End})
-				}
+			constant := ast.Narrow[ast.ClassConst](member)
+			marked := a.markedOverride(constant.Attrs())
+			for _, item := range constant.Items().All() {
+				at := ast.Span{Start: constant.Span().Start, End: item.Name().Span().End}
+				a.overrideAttribute(k, in, symbols.Constant, item.Name().Span().Text(a.src.Text), marked, at)
 			}
 		case ast.KindEnumCase:
-			if c := ast.Narrow[ast.EnumCase](member); a.markedOverride(c.Attrs()) {
-				a.memberOverride(k, in, symbols.Case, c.Name().Span().Text(a.src.Text), ast.Span{Start: c.Span().Start, End: c.Name().Span().End})
-			}
+			c := ast.Narrow[ast.EnumCase](member)
+			at := ast.Span{Start: c.Span().Start, End: c.Name().Span().End}
+			a.overrideAttribute(k, in, symbols.Case, c.Name().Span().Text(a.src.Text), a.markedOverride(c.Attrs()), at)
 		}
 	}
 }
@@ -131,6 +136,7 @@ func (a *Analyzer) memberDeclarations(decl codex.ClassLike, in codex.Class) {
 			}
 			a.knownClasses(m, memberHead(m))
 		case m.Kind() == symbols.Constant:
+			a.untypedConstant(in, m)
 			a.memberGenerics(in, m, memberHead(m))
 			if decl.Kind() != symbols.Trait {
 				a.constantOverrides(in, m)
@@ -210,6 +216,7 @@ func (a *Analyzer) knownAncestor(name string, head ast.Span) {
 }
 
 func (a *Analyzer) knownClasses(m codex.Member, at ast.Span) {
+	a.resolvableConstants(m, at)
 	if !a.enabled.has(NonExistentClass) {
 		return
 	}
@@ -232,18 +239,23 @@ func (a *Analyzer) knownClasses(m codex.Member, at ast.Span) {
 }
 
 func (a *Analyzer) returnTypeSpan(m codex.Member, head ast.Span) ast.Span {
-	returns := head
+	if returns := declaredReturn(a.declarationOf(m)); !returns.IsNil() {
+		return returns.Span()
+	}
+	return head
+}
+
+func (a *Analyzer) declarationOf(m codex.Member) ast.Node {
+	var declaration ast.Node
 	ast.Walk(a.tree.Program(), func(n ast.Node) bool {
 		span := n.Span()
-		if span == m.Span() {
-			if declared := declaredReturn(n); !declared.IsNil() {
-				returns = declared.Span()
-			}
+		if span == m.Span() && (n.Kind() == ast.KindMethod || n.Kind() == ast.KindFunctionDecl) {
+			declaration = n
 			return false
 		}
-		return span.Start <= m.Span().Start && m.Span().End <= span.End
+		return declaration.IsNil() && span.Start <= m.Span().Start && m.Span().End <= span.End
 	})
-	return returns
+	return declaration
 }
 
 func declaredReturn(n ast.Node) ast.Type {
@@ -479,24 +491,55 @@ func (a *Analyzer) markedOverride(groups ast.Nodes[ast.AttributeGroup]) bool {
 	return false
 }
 
-func (a *Analyzer) memberOverride(k, in codex.Class, kind symbols.MemberKind, name string, at ast.Span) {
+var overrideAttributeSince = [...]token.Version{symbols.Method: token.PHP83, symbols.Property: token.PHP85, symbols.Constant: token.PHP86, symbols.Case: token.PHP86}
+
+func (a *Analyzer) overrideAttribute(k, in codex.Class, kind symbols.MemberKind, name string, marked bool, at ast.Span) {
+	code := MissingOverrideAttribute
+	if marked {
+		code = InvalidOverrideAttribute
+	}
+	if !a.enabled.has(code) || !marked && (a.cb.Version() < overrideAttributeSince[kind] || k.Decl().Kind() == symbols.Trait || a.overridesImplicitly(k, kind, name)) {
+		return
+	}
 	find := memberLookups[kind]
 	own, declared := find(k, name)
 	look, ok := find(in, name)
-	if !ok || !declared || look.Member() != own.Member() {
-		return
+	if ok && declared && look.Member() == own.Member() && a.overridesInherited(in, look, find) != marked {
+		a.reportFormatted(code, at, []any{memberSubject(in.Name(), look.Member())})
 	}
+}
+
+func (a *Analyzer) overridesImplicitly(k codex.Class, kind symbols.MemberKind, name string) bool {
+	if kind != symbols.Method {
+		return false
+	}
+	if strings.EqualFold(name, token.TextToString) {
+		return !implementsDirectly(k.Decl(), token.TextStringable)
+	}
+	return strings.EqualFold(name, token.TextConstructor)
+}
+
+func implementsDirectly(decl codex.ClassLike, name string) bool {
+	for implemented := range decl.Interfaces() {
+		if strings.EqualFold(implemented, name) {
+			return true
+		}
+	}
+	return false
+}
+
+func (a *Analyzer) overridesInherited(in codex.Class, look codex.Lookup, find func(codex.Class, string) (codex.Lookup, bool)) bool {
 	for range a.prototypes(in, look.Member()) {
-		return
+		return true
 	}
 	for name := range in.Decl().Traits() {
 		if trait, ok := a.classNamed(name); ok {
 			if required, ok := find(trait, look.Name()); ok && required.Member().Flags()&symbols.Abstract != 0 {
-				return
+				return true
 			}
 		}
 	}
-	a.reportFormatted(InvalidOverrideAttribute, at, []any{memberSubject(in.Name(), look.Member())})
+	return false
 }
 
 func (a *Analyzer) unimplemented(k codex.Class, head ast.Span) {

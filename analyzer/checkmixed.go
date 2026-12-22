@@ -15,6 +15,8 @@ import (
 
 var untypedLambdaCodes = codes(MissingClosureParameterType, MissingClosureReturnType, MixedArrayOffset)
 
+const msgArrayKeyCoercion = "the key %s may not be one that %s holds"
+
 type lambdaPlace struct {
 	hinted   int
 	direct   bool
@@ -99,6 +101,23 @@ func (a *Analyzer) mixedKey(array types.Type, d ast.ArrayDimFetch, s *scope) {
 		return
 	}
 	a.report(named(MixedArrayOffset, d.Span(), d.Array().Span().Text(a.src.Text)))
+}
+
+func (a *Analyzer) coercedKey(array, key types.Type, d ast.ArrayDimFetch) {
+	if a.quiet > 0 || !a.enabled.has(ArrayKeyCoercion) || !a.anyOf(key, func(k types.Type) bool { return k.Kind() == types.KindArrayKey }) {
+		return
+	}
+	if v, ok := ast.As[ast.Variable](d.Dim()); a.allOf(array, holdsNarrowKeys) && (!ok || !a.provenOffset(ast.VariableName(a.src.Text, v))) {
+		a.breach(ArrayKeyCoercion, d.Span(), msgArrayKeyCoercion, key, array)
+	}
+}
+
+func holdsNarrowKeys(array types.Type) bool {
+	if array.Kind() != types.KindArray {
+		return array.Kind() == types.KindList
+	}
+	accepted := array.Key().Kind()
+	return accepted == types.KindString || accepted == types.KindInt
 }
 
 func (a *Analyzer) restsOnUntyped(e ast.Expr, s *scope) bool {

@@ -58,6 +58,11 @@ const (
 	nameAllMethodsImpure                = "all-methods-impure"
 	nameWeaklyPure                      = "weakly-pure"
 	nameMutationFree                    = "mutation-free"
+	nameExternalMutationFree            = "external-mutation-free"
+	nameIfThisIs                        = "if-this-is"
+	nameMutable                         = "mutable"
+	nameCapabilities                    = "capabilities"
+	nameConsistentTemplates             = "consistent-templates"
 
 	prefixPsalm   = "psalm-"
 	prefixPHPStan = "phpstan-"

@@ -19,12 +19,20 @@ const (
 	relationUses       = "uses"
 	enumMethod         = "the method %s()"
 	enumInterface      = "the interface %s"
+
+	msgEnumProperty      = "enum %s declares the property $%s, but enums cannot have properties"
+	msgTraversable       = "%s implements Traversable, which only Iterator and IteratorAggregate can"
+	msgAmbiguousConstant = "%s inherits the constant %s from both %s and %s"
 )
 
 func (a *Analyzer) classShape(k codex.Class, head ast.Span) {
 	a.ancestorKinds(k, head)
 	a.readonlyMismatch(k, head)
 	a.magicSerialization(k, head)
+	a.traversableDirectly(k, head)
+	a.ambiguousConstants(k, head)
+	a.contracts(k, head)
+	a.uninitializedProperties(k, head)
 	if k.Decl().Kind() == symbols.Enum {
 		a.enumShape(k, head)
 	}
@@ -98,6 +106,8 @@ func (a *Analyzer) enumShape(k codex.Class, head ast.Span) {
 	for m := range k.Decl().Members() {
 		switch {
 		case m.Origin() != codex.Declared:
+		case m.Kind() == symbols.Property:
+			a.breach(NoEnumProperties, memberHead(m), msgEnumProperty, k.Name(), m.Name())
 		case m.Kind() == symbols.Case && !m.Value().IsNil() && a.enabled.has(DuplicateEnumValue):
 			a.enumValue(k, m, mark, head)
 		case m.Kind() == symbols.Method && a.forbiddenInEnum(k.Decl(), m.Name()):
@@ -142,4 +152,49 @@ func (a *Analyzer) forbiddenInEnum(decl codex.ClassLike, method string) bool {
 		return a.cb.Version() < token.PHP86
 	}
 	return slices.ContainsFunc(forbiddenEnumMethods[:], func(name string) bool { return strings.EqualFold(name, method) })
+}
+
+var traversableInterfaces = [...]string{token.TextIterator, token.TextIteratorAggregate}
+
+func (a *Analyzer) traversableDirectly(k codex.Class, head ast.Span) {
+	if !a.enabled.has(InvalidTraversableImplementation) || k.Decl().Kind() != symbols.Class || k.Decl().Flags()&symbols.Abstract != 0 || !k.Extends(token.TextTraversable) {
+		return
+	}
+	for anc := range k.Ancestors() {
+		if a.cb.Builtin(anc.File()) && anc.Kind() == symbols.Class {
+			return
+		}
+	}
+	if !slices.ContainsFunc(traversableInterfaces[:], k.Extends) {
+		a.breach(InvalidTraversableImplementation, head, msgTraversable, k.Name())
+	}
+}
+
+func (a *Analyzer) ambiguousConstants(k codex.Class, head ast.Span) {
+	if !a.enabled.has(AmbiguousConstantInheritance) {
+		return
+	}
+	for look := range k.Members() {
+		if look.Member().Kind() != symbols.Constant || look.Declaring() == k.Decl() {
+			continue
+		}
+		if other, ok := a.otherConstant(k, look); ok {
+			a.breach(AmbiguousConstantInheritance, head, msgAmbiguousConstant, k.Name(), look.Name(), look.Declaring().Name(), other.Name())
+		}
+	}
+}
+
+func (a *Analyzer) otherConstant(k codex.Class, look codex.Lookup) (codex.ClassLike, bool) {
+	from := look.Declaring()
+	for anc := range k.Ancestors() {
+		if anc == from || anc.Kind() == symbols.Trait || a.cb.Extends(from.Name(), anc.Name()) || a.cb.Extends(anc.Name(), from.Name()) {
+			continue
+		}
+		for m := range anc.Members() {
+			if m.Kind() == symbols.Constant && m.Name() == look.Name() && m.Visibility() != symbols.Private {
+				return anc, true
+			}
+		}
+	}
+	return codex.ClassLike{}, false
 }

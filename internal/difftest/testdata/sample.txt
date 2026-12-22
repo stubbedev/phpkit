@@ -254,6 +254,11 @@ precision invalid-purity-tag                      0 / 0       100.0%
 precision impure-without-effects                  0 / 0       100.0%
 precision void-without-effects                    0 / 0       100.0%
 precision impure-override                         0 / 0       100.0%
+precision uninitialized-property                  0 / 0       100.0%
+precision unresolvable-constant                   0 / 0       100.0%
+precision undefined-type-alias                    0 / 0       100.0%
+precision uninitialized-read                      0 / 0       100.0%
+precision missing-override-attribute              0 / 0       100.0%
 precision all                                    24 / 24      100.0%
 recall    variable.undefined                      3 / 3       100.0%
 recall    class.notFound                          0 / 0       100.0%
@@ -438,6 +443,7 @@ recall    generics.lessTypes                      0 / 0       100.0%
 recall    catch.neverThrown                       0 / 0       100.0%
 recall    catch.alreadyCaught                     0 / 0       100.0%
 recall    typeAlias.trait                         0 / 0       100.0%
+recall    typeAlias.notFound                      0 / 0       100.0%
 recall    typeAlias.circular                      0 / 0       100.0%
 recall    throws.unusedType                       0 / 0       100.0%
 recall    throws.notThrowable                     0 / 0       100.0%
@@ -638,6 +644,9 @@ recall    function.nameCase                       0 / 0       100.0%
 recall    method.nameCase                         0 / 0       100.0%
 recall    staticMethod.nameCase                   0 / 0       100.0%
 recall    classConstant.phpDocType                0 / 0       100.0%
+recall    method.missingOverride                  0 / 0       100.0%
+recall    property.missingOverride                0 / 0       100.0%
+recall    classConstant.missingOverride           0 / 0       100.0%
 recall    method.override                         0 / 0       100.0%
 recall    parameter.superglobal                   0 / 0       100.0%
 recall    parameter.this                          0 / 0       100.0%
@@ -746,6 +755,7 @@ recall    match.void                              0 / 0       100.0%
 recall    generator.nonIterable                   0 / 0       100.0%
 recall    property.readOnlyAssignNotOnThis        0 / 0       100.0%
 recall    property.readOnlyAssignByRef            0 / 0       100.0%
+recall    property.uninitialized                  0 / 0       100.0%
 recall    property.uninitializedReadonly          0 / 0       100.0%
 recall    property.uninitializedReadonlyByPhpDoc      0 / 0       100.0%
 recall    new.nonObject                           0 / 0       100.0%

@@ -155,6 +155,9 @@ func (s *scanner) overlay(mode overlayMode) {
 			into.mixins = stub.mixins
 		}
 		into.docFlags |= stub.docFlags
+		if stub.allows != 0 {
+			into.allows = stub.allows
+		}
 		for _, m := range cut(s.f.members, stub.members) {
 			if member, ok := s.matching(cut(s.f.members, into.members), m); ok {
 				s.overlayMember(member, m)
@@ -272,6 +275,9 @@ func (s *scanner) mergeSignature(into, from uint32) uint32 {
 	}
 	if stub.selfOut != 0 {
 		merged.selfOut = stub.selfOut
+	}
+	if stub.ifThisIs != 0 {
+		merged.ifThisIs = stub.ifThisIs
 	}
 	return into
 }

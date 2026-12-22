@@ -20,31 +20,34 @@ type evaluation struct {
 }
 
 type flow struct {
-	evaluated []evaluation
-	last      ast.NodeID
-	statement ast.NodeID
-	voided    ast.NodeID
-	unused    []ast.NodeID
-	unusedAt  int
-	catches   []catching
-	base      int
-	covers    []types.Type
-	coverFrom int
-	thrown    []throwSite
-	points    []throwPoint
-	anything  bool
-	threw     bool
-	natively  bool
-	noted     []ast.NodeID
-	throwing  ast.NodeID
-	asserted  []assertedArg
-	uses      []variableUse
-	aliases   uint32
-	returned  []types.Type
-	result    types.Type
-	notes     writeNotes
-	finallies int
-	leaving   []exitPoint
+	evaluated    []evaluation
+	last         ast.NodeID
+	statement    ast.NodeID
+	voided       ast.NodeID
+	unused       []ast.NodeID
+	unusedAt     int
+	catches      []catching
+	base         int
+	covers       []types.Type
+	coverFrom    int
+	thrown       []throwSite
+	points       []throwPoint
+	anything     bool
+	threw        bool
+	natively     bool
+	noted        []ast.NodeID
+	throwing     ast.NodeID
+	returnedTest ast.NodeID
+	asserted     []assertedArg
+	uses         []variableUse
+	aliases      uint32
+	returned     []types.Type
+	undeclared   types.Type
+	converted    types.Type
+	result       types.Type
+	notes        writeNotes
+	finallies    int
+	leaving      []exitPoint
 }
 
 func (a *Analyzer) unknownType(e ast.Expr) types.Type {
@@ -287,7 +290,8 @@ func (a *Analyzer) truthAfter(e ast.Expr) decision {
 
 func (a *Analyzer) walkBody(body ast.Block, s *scope) {
 	base, thrown, returned := a.flow.base, len(a.flow.thrown), len(a.flow.returned)
-	a.flow.base = len(a.flow.catches)
+	undeclared, converted := a.flow.undeclared, a.flow.converted
+	a.flow.base, a.flow.undeclared, a.flow.converted = len(a.flow.catches), types.Type{}, types.Type{}
 	defer a.uncovered()()
 	throws := a.openThrows()
 	notes := a.flow.notes.nest()
@@ -308,8 +312,9 @@ func (a *Analyzer) walkBody(body ast.Block, s *scope) {
 		}
 	} else {
 		a.tooWideReturn(a.flow.returned[returned:])
+		a.returnDeclaration(a.flow.returned[returned:])
 	}
-	a.flow.returned = a.flow.returned[:returned]
+	a.flow.returned, a.flow.undeclared, a.flow.converted = a.flow.returned[:returned], undeclared, converted
 	a.undeclaredThrows(thrown)
 	a.tooWideThrows(a.flow.points[throws.from:])
 	a.voidThrows(a.flow.points[throws.from:])

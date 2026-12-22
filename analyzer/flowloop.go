@@ -23,6 +23,7 @@ type exit struct {
 	escaped  bool
 	key      valued
 	value    valued
+	counters ast.Nodes[ast.Expr]
 }
 
 func (a *Analyzer) loop(st ast.Stmt, s *scope) {
@@ -32,7 +33,8 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 	defer a.release(entry)
 	switch st.Kind() {
 	case ast.KindFor:
-		a.exprs(ast.Narrow[ast.For](st).Init(), s)
+		e.counters = ast.Narrow[ast.For](st).Init()
+		a.exprs(e.counters, s)
 	case ast.KindForeach:
 		f := ast.Narrow[ast.Foreach](st)
 		t := a.expr(f.Subject(), s)
@@ -498,6 +500,9 @@ func (a *Analyzer) jump(st ast.Stmt, levels ast.Expr, s *scope) {
 		return
 	}
 	target := len(a.exits) - depth
+	if st.Kind() == ast.KindContinue && !a.exits[target].loop {
+		a.breach(ContinueTargetingSwitch, st.Span(), msgContinueSwitch, jumpWord(st))
+	}
 	a.exitPoint(st, target)
 	if st.Kind() == ast.KindContinue {
 		a.escapes(target+1, false)

@@ -9,6 +9,8 @@ import (
 )
 
 const (
+	msgMixedStringOffset = "%s stores a value of unknown type in a string"
+
 	offsetSetKey   = 0
 	offsetSetValue = 1
 )
@@ -48,6 +50,7 @@ func (a *Analyzer) checkOffsetWrite(d ast.ArrayDimFetch, container, key, value t
 	if !d.Dim().IsNil() && (!isUnknown(key) || !a.capturedByRef(d.Expr())) && !a.reportedWithin(d.Span(), arrayKeyCodes, d.Dim().Span()) {
 		a.arrayKey(container, key, d.Dim())
 		a.mixedKey(container, d, s)
+		a.coercedKey(container, key, d)
 	}
 	if !a.reports(offsetWriteCodes) {
 		return
@@ -131,6 +134,9 @@ func (a *Analyzer) lacksElement(atom, offset types.Type) bool {
 }
 
 func (a *Analyzer) checkWrittenValue(d ast.ArrayDimFetch, container, value types.Type) {
+	if isUnknown(value) && a.anyOf(container, isString) {
+		a.breach(MixedStringOffsetAssignment, d.Span(), msgMixedStringOffset, d.Span().Text(a.src.Text))
+	}
 	if !isUnknown(value) && a.rejectsWrite(container, func(atom types.Type) offsetFit { return a.valueFit(atom, value) }) {
 		a.report(typed(InvalidOffsetValue, d.Span(), container.Describe(), value))
 	}

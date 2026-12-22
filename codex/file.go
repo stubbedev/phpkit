@@ -125,8 +125,9 @@ type classRecord struct {
 	nameSpan    ast.Span
 	docFlags    DocFlags
 	flags       symbols.Flags
+	allows      Capabilities
 	kind        symbols.ClassKind
-	_           [3]uint8
+	templating  Templating
 }
 
 type memberRecord struct {
@@ -167,6 +168,7 @@ type signatureRecord struct {
 	throws    list
 	asserts   list
 	selfOut   types.ID
+	ifThisIs  types.ID
 }
 
 type paramRecord struct {
@@ -364,6 +366,8 @@ func (c ClassLike) Name() string                 { return c.f.str(c.r().name) }
 func (c ClassLike) Kind() symbols.ClassKind      { return c.r().kind }
 func (c ClassLike) Flags() symbols.Flags         { return c.r().flags }
 func (c ClassLike) Doc() DocFlags                { return c.r().docFlags }
+func (c ClassLike) Capabilities() Capabilities   { return c.r().allows }
+func (c ClassLike) Templating() Templating       { return c.r().templating }
 func (c ClassLike) Span() ast.Span               { return c.r().span }
 func (c ClassLike) NameSpan() ast.Span           { return c.r().nameSpan }
 func (c ClassLike) Parent() string               { return c.f.str(c.r().parent) }
@@ -462,12 +466,13 @@ func (m Member) WritesAnywhere() iter.Seq[string] {
 	return func(yield func(string) bool) { m.f.nameLists(yield, m.body().writes, m.body().lambdaWrites) }
 }
 
-func (m Member) Span() ast.Span      { return m.r().span }
-func (m Member) NameSpan() ast.Span  { return m.r().nameSpan }
-func (m Member) Native() types.Type  { return m.f.typ(m.r().native) }
-func (m Member) DocType() types.Type { return m.f.typ(m.r().docType) }
-func (m Member) Value() types.Type   { return m.f.typ(m.r().value) }
-func (m Member) SelfOut() types.Type { return m.f.typ(m.signature().selfOut) }
+func (m Member) Span() ast.Span       { return m.r().span }
+func (m Member) NameSpan() ast.Span   { return m.r().nameSpan }
+func (m Member) Native() types.Type   { return m.f.typ(m.r().native) }
+func (m Member) DocType() types.Type  { return m.f.typ(m.r().docType) }
+func (m Member) Value() types.Type    { return m.f.typ(m.r().value) }
+func (m Member) IfThisIs() types.Type { return m.f.typ(m.signature().ifThisIs) }
+func (m Member) SelfOut() types.Type  { return m.f.typ(m.signature().selfOut) }
 
 func (m Member) Throws() iter.Seq[types.Type] {
 	return func(yield func(types.Type) bool) { m.f.typeList(m.signature().throws)(yield) }

@@ -10,6 +10,7 @@ import (
 
 type matching struct {
 	subject    ast.Expr
+	whole      types.Type
 	remaining  valued
 	conditions bool
 	settled    bool
@@ -18,7 +19,7 @@ type matching struct {
 
 func (a *Analyzer) match(m ast.Match, s *scope) types.Type {
 	subject := a.evaluate(m.Subject(), s)
-	matched := matching{subject: m.Subject(), remaining: subject, conditions: subject.typ.Kind() == types.KindTrue}
+	matched := matching{subject: m.Subject(), whole: subject.typ, remaining: subject, conditions: subject.typ.Kind() == types.KindTrue}
 	rest, after := a.clone(s), a.clone(s)
 	after.exited = true
 	last, silent := a.flow.last, a.silent
@@ -74,6 +75,7 @@ func (a *Analyzer) armTaken(m *matching, conds ast.Nodes[ast.Expr], rest *scope,
 			a.flow.last = cond.ID()
 		}
 		v := a.evaluate(cond, rest)
+		a.maskAmbiguity(m.subject, m.whole, v.typ, true, cond.Span())
 		d := a.armTruth(m, cond, v)
 		next := a.clone(rest)
 		if m.conditions {

@@ -31,7 +31,7 @@ const (
 	overloadSeparator = "|"
 )
 
-var overrideCodes = codes(IncompatibleOverride, LessVisibleOverride, IncompatibleTentativeReturn, ParameterNameMismatch, ImpureOverride)
+var overrideCodes = codes(IncompatibleOverride, LessVisibleOverride, IncompatibleTentativeReturn, ParameterNameMismatch, ImpureOverride, ImmutableDependency)
 
 type overriding struct {
 	k         codex.Class
@@ -75,6 +75,7 @@ func (a *Analyzer) overrideSignature(k codex.Class, look codex.Lookup, head ast.
 	a.overrideParams(o)
 	a.overrideNames(o)
 	a.overridePurity(o)
+	a.overrideContract(o)
 	a.overrideReturn(o)
 	return o.broken
 }

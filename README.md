@@ -658,7 +658,7 @@ for _, issue := range a.File(analyzer.Input{Tree: tree, Src: src, Names: resolve
   (`PsalmIssueTypes`) it covers. CI compares it on the Laravel and Symfony
   corpus with PHPStan 2.4 at level max with strict-rules and bleeding edge
   (100% precision, 98.8% recall), at levels 5, 8 and 9 for the per-level
-  gating, and with Psalm 7 at errorLevel 1 (100% precision, 85.1% recall),
+  gating, and with Psalm 7 at errorLevel 1 (100% precision, 86.3% recall),
   and checks each run per code and identifier.
 - `Input.Scan` must be the scan the codebase holds for that file. The same
   holds for what `Config.Load` returns; it is asked again once the codebase

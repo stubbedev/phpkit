@@ -1,0 +1,82 @@
+classes.php:17:1 ambiguous-constant-inheritance App\Classes\Both inherits the constant LABEL from both App\Classes\Labelled and App\Classes\Named
+classes.php:22:5 missing-override-attribute constant App\Classes\Settled::LABEL overrides an inherited member but is not marked #[Override]
+classes.php:26:1 invalid-traversable-implementation App\Classes\Walk implements Traversable, which only Iterator and IteratorAggregate can
+classes.php:41:12 no-enum-properties enum App\Classes\Suit declares the property $colour, but enums cannot have properties
+classes.php:44:1 circular-inheritance App\Classes\Chicken inherits from itself
+classes.php:45:1 circular-inheritance App\Classes\Egg inherits from itself
+classes.php:49:5 untyped-class-constant constant App\Classes\Shape::SIDES has no declared type
+classes.php:63:5 missing-method-contract abstract method App\Classes\Shape::name() does not say what its implementations may change
+classes.php:73:5 missing-override-attribute constant App\Classes\Square::SIDES overrides an inherited member but is not marked #[Override]
+classes.php:75:19 missing-override-attribute property App\Classes\Square::$size overrides an inherited member but is not marked #[Override]
+classes.php:77:5 missing-override-attribute method App\Classes\Square::area() overrides an inherited member but is not marked #[Override]
+classes.php:88:5 missing-override-attribute method App\Classes\Square::count() overrides an inherited member but is not marked #[Override]
+classes.php:114:5 unused-constructor private method App\Classes\Closed::__construct() is never called
+classes.php:151:16 unsafe-generic-instantiation new static() in generic App\Classes\Box is unsafe: a subclass can fix the type arguments
+classes.php:188:36 if-this-is-mismatch App\Classes\Box::increment may only be called on App\Classes\Box<int>, called on App\Classes\Box<string>
+contracts.php:8:16 invalid-property-declaration property App\Contracts\Point::$x is readonly, so it cannot have a default value
+contracts.php:22:1 immutable-dependency App\Contracts\Movable may change more than its parent App\Contracts\Point allows
+contracts.php:41:1 mutable-dependency App\Contracts\Tight promises to change less than App\Contracts\Loose, which it inherits from
+contracts.php:44:1 mutable-dependency App\Contracts\Tighter promises to change less than App\Contracts\Loose, which it inherits from
+contracts.php:54:5 immutable-dependency App\Contracts\Reader::read may change more than App\Contracts\Readable::read, which it overrides, allows
+contracts.php:52:1 immutable-dependency App\Contracts\Reader may change more than its parent App\Contracts\Readable allows
+contracts.php:69:5 missing-method-contract abstract method App\Contracts\Undecided::decide() does not say what its implementations may change
+contracts.php:67:1 missing-interface-contract interface App\Contracts\Undecided does not say what its implementations may change
+doctypes.php:18:12 unresolvable-constant the type of mode names the constant App\DocTypes\Imports::MISSING, which does not exist
+doctypes.php:26:54 unresolvable-constant the type of absent names the constant App\DocTypes\Types::ABSENT, which does not exist
+doctypes.php:26:5 unresolvable-constant the type of read names the constant App\DocTypes\Types::ABSENT, which does not exist
+doctypes.php:15:1 undefined-type-alias App\DocTypes\Types declares no type alias Unknown to import
+doctypes.php:18:12 invalid-property-default the default of property $mode of App\DocTypes\Imports is 1, which App\DocTypes\Imports::MISSING does not accept
+insecure.php:7:10 weak-hash md5 hashes with md5, which collisions break
+insecure.php:7:22 weak-hash sha1_file hashes with sha1, which collisions break
+insecure.php:7:40 weak-hash hash hashes with MD5, which collisions break
+insecure.php:7:60 weak-hash hash hashes with sha1, which collisions break
+insecure.php:7:93 weak-hash openssl_digest hashes with md4, which collisions break
+insecure.php:13:10 weak-cipher openssl_encrypt uses the cipher aes-128-ecb, which is weak
+insecure.php:13:56 weak-cipher openssl_decrypt uses the cipher DES-CBC, which is weak
+insecure.php:19:5 weak-random mt_srand seeds a generator whose values anyone who knows the seed can predict
+insecure.php:20:5 weak-random Random\Engine\Mt19937::__construct seeds a generator whose values anyone who knows the seed can predict
+insecure.php:28:5 insecure-cookie setcookie sets the cookie without the secure flag, so it is also sent over plain HTTP
+insecure.php:29:5 insecure-cookie setcookie sets the cookie without the secure flag, so it is also sent over plain HTTP
+insecure.php:30:5 insecure-cookie setrawcookie sets the cookie without the secure flag, so it is also sent over plain HTTP
+insecure.php:37:5 external-entities simplexml_load_string is given LIBXML_NOENT, so the parser loads the external entities of the document
+insecure.php:38:5 external-entities DOMDocument::loadXML is given LIBXML_DTDLOAD, so the parser loads the external entities of the document
+properties.php:7:16 uninitialized-property property App\Properties\Unset_::$count has no default value and the constructor never sets it
+properties.php:9:12 unset-property property App\Properties\Unset_::$name has no default value and the constructor never sets it
+properties.php:21:5 missing-method-contract abstract method App\Properties\Base::build() does not say what its implementations may change
+properties.php:32:14 uninitialized-read property App\Properties\Derived::$set is read before it is initialized
+properties.php:28:17 uninitialized-property property App\Properties\Derived::$forgotten has no default value and the constructor never sets it
+properties.php:24:1 unset-property property App\Properties\Derived::$path has no default value and the constructor never sets it
+properties.php:28:17 unwritten-property private property App\Properties\Derived::$forgotten is never written
+properties.php:52:20 unwritten-property private property App\Properties\Lazy::$text is never written
+properties.php:64:19 initialization-check property App\Properties\Lazy::$text cannot be null, so the check only finds out whether it was ever set
+returns.php:18:12 hidden-generator-return the returned value cannot be read: the declared return type iterable<int, string> has no Generator
+returns.php:30:12 non-variable-reference-return only a variable can be returned by reference
+returns.php:38:18 implicit-string-cast App\Returns\Name is converted to a string by its __toString() method
+returns.php:51:5 invalid-return-statement App\Returns\filled returns '', declared non-empty-string
+returns.php:48:5 invalid-return-declaration App\Returns\filled declares the return type non-empty-string but returns ''
+returns.php:59:5 invalid-return-statement App\Returns\maybe returns null, declared string
+returns.php:54:29 invalid-return-declaration App\Returns\maybe declares the return type string but returns 'yes'|null
+returns.php:62:31 invalid-return-declaration App\Returns\failing declares the return type string but returns 'yes'|false
+returns.php:74:19 implicit-string-cast App\Returns\Name is converted to a string by its __toString() method
+returns.php:75:18 implicit-string-cast App\Returns\Name is converted to a string by its __toString() method
+values.php:5:1 invalid-global global does nothing outside of a function
+values.php:15:14 risky-cast (int) of array{'hello'} gives 0 or 1, depending on whether the array is empty
+values.php:17:22 implicit-float-to-int-cast | converts 1.5 to an int, which loses part of its value
+values.php:17:42 implicit-float-to-int-cast % converts 5.5 to an int, which loses part of its value
+values.php:22:19 invalid-literal-argument strpos searches the literal '.': its arguments might be swapped
+values.php:29:5 mixed-string-offset-assignment $text[0] stores a value of unknown type in a string
+values.php:41:12 array-key-coercion the key array-key may not be one that array<string, int> holds
+values.php:50:17 continue-targeting-switch continue targets a switch, which makes it a break
+values.php:59:13 loop-variable-reassigned $i counts the enclosing for loop and is set to 0 inside it
+values.php:76:13 int-mask-comparison the bits 7 are compared by value, which only matches one exact set of bits
+values.php:92:13 int-mask-comparison the bits 7 are compared by value, which only matches one exact set of bits
+values.php:102:5 unnecessary-var-annotation the value of $copy already has the type string of its @var
+values.php:110:45 redundant-filter-flag filter_var ignores some of the flags: the filter does not support it
+values.php:111:45 redundant-filter-flag filter_var ignores regexp: the filter does not support it
+values.php:112:45 redundant-filter-flag filter_var ignores min_range: only the keys flags and options are read
+values.php:113:45 redundant-filter-flag filter_var ignores FILTER_NULL_ON_FAILURE: a failure returns the option default
+values.php:114:43 redundant-filter-flag filter_var ignores FILTER_FLAG_ENCODE_LOW: another flag outranks it
+values.php:115:43 redundant-filter-flag filter_var ignores some of the flags: the filter does not support it
+values.php:123:25 string-as-class the string string names a class without being a class-string
+values.php:123:55 string-as-class the string string names a class without being a class-string
+values.php:131:26 string-as-class 'RuntimeException' names a class: compare with ::class instead of a string

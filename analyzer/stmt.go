@@ -101,6 +101,9 @@ func (a *Analyzer) annotationOfAssigned(as ast.Assign, value valued, s *scope) {
 		return
 	}
 	annotated := a.expand(tag.typ)
+	if a.enabled.has(UnnecessaryVarAnnotation) && !isUnknown(annotated) && types.Equal(annotated, value.typ) {
+		a.breach(UnnecessaryVarAnnotation, as.Span(), msgUnnecessaryVarAnnotation, name, annotated)
+	}
 	if !a.allOf(annotated, concreteAnnotation) {
 		return
 	}
@@ -404,6 +407,7 @@ func (a *Analyzer) dispatch(st ast.Stmt, s *scope) {
 	case ast.KindContinue:
 		a.jump(st, ast.Narrow[ast.Continue](st).Levels(), s)
 	case ast.KindGlobal:
+		a.globalPlace(st, s)
 		for _, v := range ast.Narrow[ast.Global](st).Vars().All() {
 			if variable, ok := ast.As[ast.Variable](v); ok {
 				name := ast.VariableName(a.src.Text, variable)
@@ -708,6 +712,7 @@ func (a *Analyzer) returnStmt(r ast.Return, s *scope) {
 		a.emptyReturn(r)
 		return
 	}
+	a.flow.returnedTest = returnedTest(r.Value())
 	handed := a.handed
 	a.handed, a.closurePlace = true, a.returnedPlace(r.Value())
 	t := a.expand(a.annotated(token.TextNone, a.sendExpr(r.Value(), s, a.returnTarget)))
@@ -715,6 +720,10 @@ func (a *Analyzer) returnStmt(r ast.Return, s *scope) {
 	a.flow.returned = append(a.flow.returned, t)
 	a.exitThrough(s)
 	s.exited = true
+	a.returnedReference(r.Value())
+	a.hiddenReturn(t, r.Value())
+	a.returnsUndeclared(r.Value(), t)
+	a.returnsConverted(r.Value(), t)
 	a.returnedValue(t, r.Span())
 }
 

@@ -182,6 +182,7 @@ const (
 	idCatchAlreadyCaught                             = "catch.alreadyCaught"
 	idTypeAliasTrait                                 = "typeAlias.trait"
 	idTypeAliasCircular                              = "typeAlias.circular"
+	idTypeAliasNotFound                              = "typeAlias.notFound"
 	idThrowsUnusedType                               = "throws.unusedType"
 	idThrowsNotThrowable                             = "throws.notThrowable"
 	idThrowsVoid                                     = "throws.void"
@@ -386,6 +387,9 @@ const (
 	idMethodNameCase                                 = "method.nameCase"
 	idStaticMethodNameCase                           = "staticMethod.nameCase"
 	idClassConstantPhpDocType                        = "classConstant.phpDocType"
+	idMethodMissingOverride                          = "method.missingOverride"
+	idPropertyMissingOverride                        = "property.missingOverride"
+	idClassConstantMissingOverride                   = "classConstant.missingOverride"
 	idMethodOverride                                 = "method.override"
 	idParameterSuperglobal                           = "parameter.superglobal"
 	idParameterThis                                  = "parameter.this"
@@ -494,6 +498,7 @@ const (
 	idGeneratorNonIterable                           = "generator.nonIterable"
 	idPropertyReadOnlyAssignNotOnThis                = "property.readOnlyAssignNotOnThis"
 	idPropertyReadOnlyAssignByRef                    = "property.readOnlyAssignByRef"
+	idPropertyUninitialized                          = "property.uninitialized"
 	idPropertyUninitializedReadonly                  = "property.uninitializedReadonly"
 	idPropertyUninitializedReadonlyByPhpDoc          = "property.uninitializedReadonlyByPhpDoc"
 	idNewNonObject                                   = "new.nonObject"
@@ -639,16 +644,17 @@ type identifier struct {
 }
 
 var (
-	undefinedVariable = []Code{UndefinedVariable, PossiblyUndefinedVariable}
-	nonExistentClass  = []Code{NonExistentClass}
-	nonExistentMethod = []Code{NonExistentMethod, NonExistentMagicMethod}
-	nonExistentProp   = []Code{NonExistentProperty, NonExistentMagicProperty}
-	argumentCount     = []Code{TooFewArguments, TooManyArguments}
-	argumentType      = []Code{InvalidArgument, PossiblyInvalidArgument, UncastableArrayValues}
-	returnType        = []Code{InvalidReturnStatement, PossiblyInvalidReturnStatement}
-	methodOnNonObject = []Code{NullMethodCall, PossiblyNullMethodCall, InvalidMethodCall, PossiblyInvalidMethodCall, MixedMethodCall}
-	readOnNonObject   = []Code{NullPropertyAccess, PossiblyNullPropertyAccess, InvalidPropertyAccess, PossiblyInvalidPropertyAccess, MixedPropertyAccess}
-	invalidDocblock   = []Code{InvalidDocblock}
+	undefinedVariable   = []Code{UndefinedVariable, PossiblyUndefinedVariable}
+	nonExistentClass    = []Code{NonExistentClass}
+	nonExistentMethod   = []Code{NonExistentMethod, NonExistentMagicMethod}
+	nonExistentProp     = []Code{NonExistentProperty, NonExistentMagicProperty}
+	argumentCount       = []Code{TooFewArguments, TooManyArguments}
+	argumentType        = []Code{InvalidArgument, PossiblyInvalidArgument, UncastableArrayValues}
+	returnType          = []Code{InvalidReturnStatement, PossiblyInvalidReturnStatement}
+	methodOnNonObject   = []Code{NullMethodCall, PossiblyNullMethodCall, InvalidMethodCall, PossiblyInvalidMethodCall, MixedMethodCall}
+	readOnNonObject     = []Code{NullPropertyAccess, PossiblyNullPropertyAccess, InvalidPropertyAccess, PossiblyInvalidPropertyAccess, MixedPropertyAccess}
+	invalidDocblock     = []Code{InvalidDocblock}
+	unresolvableDocType = []Code{InvalidDocblock, UnresolvableConstant}
 )
 
 var phpstanIdentifiers = []identifier{
@@ -673,9 +679,9 @@ var phpstanIdentifiers = []identifier{
 	{idClassConstantNonObject, []Code{InvalidClassConstantFetch, PossiblyNullClassConstantFetch, MixedClassConstantFetch}},
 	{idVarTagNativeType, []Code{MismatchingDocblockVarType}},
 	{idPhpDocParseError, invalidDocblock},
-	{idParameterUnresolvableType, invalidDocblock},
-	{idReturnUnresolvableType, invalidDocblock},
-	{idPropertyUnresolvableType, invalidDocblock},
+	{idParameterUnresolvableType, unresolvableDocType},
+	{idReturnUnresolvableType, unresolvableDocType},
+	{idPropertyUnresolvableType, unresolvableDocType},
 	{idVarTagUnresolvableType, invalidDocblock},
 	{idIgnoreUnmatched, []Code{UnusedPragma}},
 	{idReturnMissing, []Code{MissingReturnStatement}},
@@ -835,6 +841,7 @@ var phpstanIdentifiers = []identifier{
 	{idCatchNeverThrown, []Code{DeadCatch}},
 	{idCatchAlreadyCaught, []Code{AlreadyCaught}},
 	{idTypeAliasTrait, []Code{InvalidDocblockTag}},
+	{idTypeAliasNotFound, []Code{UndefinedTypeAlias}},
 	{idTypeAliasCircular, []Code{CircularTypeAlias}},
 	{idThrowsUnusedType, []Code{TooWideThrowsType}},
 	{idThrowsNotThrowable, []Code{InvalidThrowsTag}},
@@ -1035,6 +1042,9 @@ var phpstanIdentifiers = []identifier{
 	{idMethodNameCase, []Code{IncorrectNameCase}},
 	{idStaticMethodNameCase, []Code{IncorrectNameCase}},
 	{idClassConstantPhpDocType, []Code{MismatchingDocblockConstantType}},
+	{idMethodMissingOverride, []Code{MissingOverrideAttribute}},
+	{idPropertyMissingOverride, []Code{MissingOverrideAttribute}},
+	{idClassConstantMissingOverride, []Code{MissingOverrideAttribute}},
 	{idMethodOverride, []Code{InvalidOverrideAttribute}},
 	{idParameterSuperglobal, []Code{InvalidVariableName}},
 	{idParameterThis, []Code{InvalidVariableName}},
@@ -1143,6 +1153,7 @@ var phpstanIdentifiers = []identifier{
 	{idGeneratorNonIterable, []Code{InvalidIterator, PossiblyInvalidIterator}},
 	{idPropertyReadOnlyAssignNotOnThis, []Code{ReadonlyPropertyWrite}},
 	{idPropertyReadOnlyAssignByRef, []Code{ReadonlyPropertyWrite}},
+	{idPropertyUninitialized, []Code{UninitializedProperty, UninitializedRead}},
 	{idPropertyUninitializedReadonly, []Code{UninitializedReadonlyProperty}},
 	{idPropertyUninitializedReadonlyByPhpDoc, []Code{UninitializedReadonlyProperty}},
 	{idNewNonObject, []Code{InvalidInstantiation}},

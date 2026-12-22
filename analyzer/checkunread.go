@@ -20,7 +20,7 @@ const (
 	msgUninitializedReadonly = "readonly property %s::$%s is never initialized"
 )
 
-var memberUseCodes = codes(UnreadProperty, UnwrittenProperty, UnusedMethod, UnusedClassConstant, UninitializedReadonlyProperty)
+var memberUseCodes = codes(UnreadProperty, UnwrittenProperty, UnusedMethod, UnusedConstructor, UnusedClassConstant, UninitializedReadonlyProperty)
 
 type usedProperty struct {
 	name     string
@@ -91,7 +91,7 @@ func (a *Analyzer) memberUses(k codex.Class, decl symbols.ClassDecl) memberUses 
 		case symbols.Property:
 			uses.declared(m, shapes[m.Name()])
 		case symbols.Method:
-			if m.Visibility() == symbols.Private && !strings.EqualFold(m.Name(), token.TextConstructor) && !strings.EqualFold(m.Name(), token.TextCloneMethod) && !uses.fromTrait(codex.Class.Method, m.Name()) {
+			if m.Visibility() == symbols.Private && !uses.prevents(m) && !strings.EqualFold(m.Name(), token.TextCloneMethod) && !uses.fromTrait(codex.Class.Method, m.Name()) {
 				uses.methods = append(uses.methods, usedMember{name: m.Name(), at: ast.Span{Start: m.Span().Start, End: memberHead(m).End}})
 			}
 		case symbols.Constant:
@@ -152,13 +152,17 @@ func (u *memberUses) fromTrait(find func(codex.Class, string) (codex.Lookup, boo
 	return false
 }
 
+func (u *memberUses) prevents(m codex.Member) bool {
+	return constructor(m) && (!u.a.enabled.has(UnusedConstructor) || m.NumParams() == 0 && u.constructor.Stmts().Len() == 0)
+}
+
 func (u *memberUses) report() {
 	if u.untracked {
 		return
 	}
 	for _, m := range u.methods {
 		if !m.used {
-			u.a.breach(UnusedMethod, m.at, msgUnusedMethod, u.class.Name(), m.name)
+			u.a.breach(unusedMethodCode(m.name), m.at, msgUnusedMethod, u.class.Name(), m.name)
 		}
 	}
 	for _, m := range u.constants {
@@ -176,6 +180,13 @@ func (u *memberUses) report() {
 			u.a.report(member(code, p.at, u.class.Name(), p.name))
 		}
 	}
+}
+
+func unusedMethodCode(name string) Code {
+	if strings.EqualFold(name, token.TextConstructor) {
+		return UnusedConstructor
+	}
+	return UnusedMethod
 }
 
 func (u *memberUses) awaitsNames() bool { return !u.untracked && len(u.dynamic) > 0 }
@@ -441,7 +452,9 @@ func (u *memberUses) enter(n ast.Node) bool {
 	case ast.KindArray:
 		u.pair(ast.Narrow[ast.Array](n).Items())
 	case ast.KindNew:
-		u.passed(ast.Narrow[ast.New](n).Args(), nil)
+		created := ast.Narrow[ast.New](n)
+		u.instantiated(created)
+		u.passed(created.Args(), nil)
 	case ast.KindPropertyFetch, ast.KindStaticPropertyFetch:
 		u.fetched(ast.Narrow[ast.Expr](n))
 	case ast.KindProperty:
@@ -485,6 +498,15 @@ func (u *memberUses) called(name ast.Expr, own bool) {
 	use(u.methods, func(method string) bool {
 		return !named || strings.EqualFold(method, text) && (!own || !strings.EqualFold(u.method, text))
 	})
+}
+
+func (u *memberUses) instantiated(n ast.New) {
+	if !u.a.enabled.has(UnusedConstructor) || !n.Anonymous().IsNil() {
+		return
+	}
+	if related, _ := u.related(n.Class()); related {
+		use(u.methods, func(method string) bool { return strings.EqualFold(method, token.TextConstructor) })
+	}
 }
 
 func (u *memberUses) constant(c ast.ClassConstFetch) {

@@ -24,6 +24,9 @@ const (
 	msgRepeatedUse       = "$%s is both a parameter and a use of the closure"
 	msgUnassignable      = "%s cannot be assigned to"
 	msgUndefinedLabel    = "label %s does not exist"
+	msgContinueSwitch    = "%s targets a switch, which makes it a break"
+	msgReferenceReturn   = "only a variable can be returned by reference"
+	msgGlobalOutside     = "global does nothing outside of a function"
 	msgJumpOutside       = "%s is used outside of a loop or a switch"
 	msgUnusedLabel       = "label %s is never jumped to"
 	msgOutsideClass      = "%s is used outside of a class"
@@ -385,4 +388,29 @@ func (a *Analyzer) instantiatedFrom(source types.Type, at ast.Span) {
 
 func namesOrHoldsClass(atom types.Type) bool {
 	return stringLike(atom) || isObject(atom) || isUnknown(atom) || isTemplate(atom) || atom.Kind() == types.KindIntersection || atom.Kind() == types.KindConditional
+}
+
+func (a *Analyzer) globalPlace(st ast.Stmt, s *scope) {
+	if !a.fn.body.IsNil() {
+		return
+	}
+	if _, inMethod := s.get(token.TextThis); !inMethod {
+		a.breach(InvalidGlobal, st.Span(), msgGlobalOutside)
+	}
+}
+
+func (a *Analyzer) returnedReference(value ast.Expr) {
+	if a.fn.head.returnsRef && !refersToValue(value) {
+		a.breach(NonVariableReferenceReturn, value.Span(), msgReferenceReturn)
+	}
+}
+
+func refersToValue(e ast.Expr) bool {
+	switch e.Kind() {
+	case ast.KindVariable, ast.KindVariableVariable, ast.KindCall, ast.KindMethodCall, ast.KindStaticCall:
+		return true
+	case ast.KindPropertyFetch, ast.KindStaticPropertyFetch, ast.KindArrayDimFetch:
+		return !usesNullsafe(e)
+	}
+	return false
 }

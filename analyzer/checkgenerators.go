@@ -1,6 +1,8 @@
 package analyzer
 
 import (
+	"strings"
+
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
@@ -9,8 +11,33 @@ import (
 
 const (
 	msgYieldOutside = "yield is used outside of a function"
+	msgHiddenReturn = "the returned value cannot be read: the declared return type %s has no Generator"
 	msgYieldReturn  = "yield is used in a function that returns %s, not a Generator, an Iterator, a Traversable or an iterable"
 )
+
+func (a *Analyzer) hiddenReturn(t types.Type, value ast.Expr) {
+	if a.fn.returns.IsNil() || !a.enabled.has(HiddenGeneratorReturn) || !a.generator() || isNull(t) {
+		return
+	}
+	if returns := a.declaredReturn(); !a.anyOf(returns, a.namesGenerator) {
+		a.breach(HiddenGeneratorReturn, value.Span(), msgHiddenReturn, returns.Describe())
+	}
+}
+
+func (a *Analyzer) namesGenerator(atom types.Type) bool {
+	switch atom.Kind() {
+	case types.KindTemplate:
+		return !atom.Bound().IsNil() && a.anyOf(atom.Bound(), a.namesGenerator)
+	case types.KindIntersection:
+		for part := range atom.Elems() {
+			if a.namesGenerator(part) {
+				return true
+			}
+		}
+		return false
+	}
+	return atom.Kind() == types.KindNamed && (strings.EqualFold(atom.Class(), token.TextGenerator) || a.unknownClass(atom))
+}
 
 func (a *Analyzer) yieldPlace(at ast.Span) {
 	a.escapes(a.fn.exits, false)

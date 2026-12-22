@@ -94,7 +94,10 @@ func (c *Config) EnableStrictRules() {
 	c.enableGroup(strictRules)
 }
 
-func (c *Config) EnablePsalmRules() { c.enableGroup(psalmRules) }
+func (c *Config) EnablePsalmRules() {
+	c.Features |= FeatureReportPurityOverrides
+	c.enableGroup(psalmRules)
+}
 
 func (c *Config) enableGroup(group Level) {
 	for code := range registeredCodes() {

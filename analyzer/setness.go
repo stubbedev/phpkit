@@ -51,6 +51,8 @@ func (a *Analyzer) checkSet(e ast.Expr, check setCheck, s *scope) setness {
 		a.report(named(check.never, e.Span(), text()))
 	case nullsafeFetch(e):
 		a.report(named(UnnecessaryNullsafe, e.Span(), text()+check.place))
+	case check.never != RedundantEmpty && a.enabled.has(InitializationCheck):
+		a.initializationCheck(e, s)
 	}
 	return found
 }

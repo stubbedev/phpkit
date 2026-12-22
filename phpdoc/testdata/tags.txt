@@ -24,6 +24,11 @@
 "@param-closure-this  $this  $callback" `param-closure-this type=$this var="$callback"`
 "@phpstan-param-closure-this static $macro" `param-closure-this prefix=2 type=static var="$macro"`
 "@phpstan-self-out self<T>" `self-out prefix=2 type=self<T>`
+"@psalm-if-this-is self<int>" `if-this-is prefix=1 type=self<int>`
+"@psalm-external-mutation-free" `external-mutation-free prefix=1`
+"@psalm-mutable" `mutable prefix=1`
+"@psalm-capabilities read-props|io" `capabilities prefix=1 desc="read-props|io"`
+"@psalm-consistent-templates" `consistent-templates prefix=1`
 "@deprecated since 2.0" `deprecated desc="since 2.0"`
 "@ORM\\Column(type=\"string\")" `other desc="(type=\"string\")"`
 "@internal" `internal`

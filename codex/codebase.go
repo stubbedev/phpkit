@@ -964,6 +964,10 @@ func (l Lookup) InClass(dst *types.Arena, declared types.Type) types.Type {
 	return l.inClass(dst, declared, l.r.owner)
 }
 
+func (l Lookup) IfThisIs(dst *types.Arena) types.Type {
+	return l.inClass(dst, l.c.docsOf(&l.r).IfThisIs(), l.r.docsOwner)
+}
+
 func (l Lookup) SelfOut(dst *types.Arena) types.Type {
 	return l.inClass(dst, l.c.docsOf(&l.r).SelfOut(), l.r.docsOwner)
 }

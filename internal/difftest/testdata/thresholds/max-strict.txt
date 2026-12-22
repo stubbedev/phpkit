@@ -254,6 +254,11 @@ precision invalid-purity-tag 1.000
 precision impure-without-effects 1.000
 precision void-without-effects 1.000
 precision impure-override 1.000
+precision uninitialized-property 1.000
+precision unresolvable-constant 1.000
+precision undefined-type-alias 1.000
+precision uninitialized-read 1.000
+precision missing-override-attribute 1.000
 precision all 1.000
 recall variable.undefined 0.967
 recall class.notFound 0.974
@@ -883,4 +888,9 @@ recall void.pure 0.000
 recall method.impure 0.000
 recall method.impureOverridePureUnlessCallable 0.000
 recall method.impureOverridePureUnlessParameterPassed 0.000
+recall typeAlias.notFound 0.000
+recall method.missingOverride 0.000
+recall property.missingOverride 0.000
+recall classConstant.missingOverride 0.000
+recall property.uninitialized 0.000
 recall all 0.968

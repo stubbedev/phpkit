@@ -59,6 +59,8 @@ func (a *Analyzer) unnamedVarTags(st ast.Stmt) (unnamed int) {
 	return unnamed
 }
 
+const msgUnnecessaryVarAnnotation = "the value of $%s already has the type %s of its @var"
+
 func (a *Analyzer) varTagNames(st ast.Stmt, s *scope) {
 	if a.unnamedVarTags(st) > 0 || !a.reports(codes(UnknownVarTagVariable)) || st.Kind() == ast.KindConst {
 		return

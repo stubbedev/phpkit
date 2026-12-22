@@ -281,6 +281,46 @@ const (
 	ImpureWithoutEffects
 	VoidWithoutEffects
 	ImpureOverride
+	ContinueTargetingSwitch
+	HiddenGeneratorReturn
+	InvalidGlobal
+	NonVariableReferenceReturn
+	InvalidTraversableImplementation
+	AmbiguousConstantInheritance
+	NoEnumProperties
+	RiskyCast
+	ImplicitFloatToIntCast
+	InvalidLiteralArgument
+	MixedStringOffsetAssignment
+	UnsafeGenericInstantiation
+	UnusedConstructor
+	ImmutableDependency
+	MutableDependency
+	MissingInterfaceContract
+	MissingMethodContract
+	CircularInheritance
+	UninitializedProperty
+	UnsetProperty
+	InitializationCheck
+	InvalidReturnDeclaration
+	ImplicitStringCast
+	UnresolvableConstant
+	UndefinedTypeAlias
+	LoopVariableReassigned
+	ArrayKeyCoercion
+	IntMaskComparison
+	UninitializedRead
+	IfThisIsMismatch
+	RedundantFilterFlag
+	UnnecessaryVarAnnotation
+	MissingOverrideAttribute
+	UntypedClassConstant
+	WeakHash
+	WeakCipher
+	WeakRandom
+	InsecureCookie
+	ExternalEntities
+	StringAsClass
 	numCodes
 )
 
@@ -552,6 +592,46 @@ const (
 	codeImpureWithoutEffects                   = "impure-without-effects"
 	codeVoidWithoutEffects                     = "void-without-effects"
 	codeImpureOverride                         = "impure-override"
+	codeContinueTargetingSwitch                = "continue-targeting-switch"
+	codeHiddenGeneratorReturn                  = "hidden-generator-return"
+	codeInvalidGlobal                          = "invalid-global"
+	codeNonVariableReferenceReturn             = "non-variable-reference-return"
+	codeInvalidTraversableImplementation       = "invalid-traversable-implementation"
+	codeAmbiguousConstantInheritance           = "ambiguous-constant-inheritance"
+	codeNoEnumProperties                       = "no-enum-properties"
+	codeRiskyCast                              = "risky-cast"
+	codeImplicitFloatToIntCast                 = "implicit-float-to-int-cast"
+	codeInvalidLiteralArgument                 = "invalid-literal-argument"
+	codeMixedStringOffsetAssignment            = "mixed-string-offset-assignment"
+	codeUnsafeGenericInstantiation             = "unsafe-generic-instantiation"
+	codeUnusedConstructor                      = "unused-constructor"
+	codeImmutableDependency                    = "immutable-dependency"
+	codeMutableDependency                      = "mutable-dependency"
+	codeMissingInterfaceContract               = "missing-interface-contract"
+	codeMissingMethodContract                  = "missing-method-contract"
+	codeCircularInheritance                    = "circular-inheritance"
+	codeUninitializedProperty                  = "uninitialized-property"
+	codeUnsetProperty                          = "unset-property"
+	codeInitializationCheck                    = "initialization-check"
+	codeInvalidReturnDeclaration               = "invalid-return-declaration"
+	codeImplicitStringCast                     = "implicit-string-cast"
+	codeUnresolvableConstant                   = "unresolvable-constant"
+	codeUndefinedTypeAlias                     = "undefined-type-alias"
+	codeLoopVariableReassigned                 = "loop-variable-reassigned"
+	codeArrayKeyCoercion                       = "array-key-coercion"
+	codeIntMaskComparison                      = "int-mask-comparison"
+	codeUninitializedRead                      = "uninitialized-read"
+	codeIfThisIsMismatch                       = "if-this-is-mismatch"
+	codeRedundantFilterFlag                    = "redundant-filter-flag"
+	codeUnnecessaryVarAnnotation               = "unnecessary-var-annotation"
+	codeMissingOverrideAttribute               = "missing-override-attribute"
+	codeUntypedClassConstant                   = "untyped-class-constant"
+	codeWeakHash                               = "weak-hash"
+	codeWeakCipher                             = "weak-cipher"
+	codeWeakRandom                             = "weak-random"
+	codeInsecureCookie                         = "insecure-cookie"
+	codeExternalEntities                       = "external-entities"
+	codeStringAsClass                          = "string-as-class"
 
 	psalmInvalidDocblock                        = "InvalidDocblock"
 	psalmUndefinedVariable                      = "UndefinedVariable"
@@ -797,6 +877,46 @@ const (
 	psalmImpureWithoutEffects                   = psalmInvalidDocblock
 	psalmVoidWithoutEffects                     = "MissingPureAnnotation"
 	psalmImpureOverride                         = psalmIncompatibleParameterType
+	psalmContinueTargetingSwitch                = "ContinueTargetingSwitch"
+	psalmHiddenGeneratorReturn                  = "HiddenGeneratorReturn"
+	psalmInvalidGlobal                          = "InvalidGlobal"
+	psalmNonVariableReferenceReturn             = "NonVariableReferenceReturn"
+	psalmInvalidTraversableImplementation       = "InvalidTraversableImplementation"
+	psalmAmbiguousConstantInheritance           = "AmbiguousConstantInheritance"
+	psalmNoEnumProperties                       = "NoEnumProperties"
+	psalmRiskyCast                              = "RiskyCast"
+	psalmImplicitFloatToIntCast                 = "ImplicitFloatToIntCast"
+	psalmInvalidLiteralArgument                 = "InvalidLiteralArgument"
+	psalmMixedStringOffsetAssignment            = "MixedStringOffsetAssignment"
+	psalmUnsafeGenericInstantiation             = "UnsafeGenericInstantiation"
+	psalmUnusedConstructor                      = "UnusedConstructor"
+	psalmImmutableDependency                    = "ImmutableDependency"
+	psalmMutableDependency                      = "MutableDependency"
+	psalmMissingInterfaceContract               = "MissingInterfaceImmutableAnnotation"
+	psalmMissingMethodContract                  = "MissingAbstractPureAnnotation"
+	psalmCircularInheritance                    = "CircularReference"
+	psalmUninitializedProperty                  = "PropertyNotSetInConstructor"
+	psalmUnsetProperty                          = psalmUninitializedProperty
+	psalmInitializationCheck                    = "RedundantPropertyInitializationCheck"
+	psalmInvalidReturnDeclaration               = psalmMissingReturnStatement
+	psalmImplicitStringCast                     = "ImplicitToStringCast"
+	psalmUnresolvableConstant                   = "UnresolvableConstant"
+	psalmUndefinedTypeAlias                     = "InvalidTypeImport"
+	psalmLoopVariableReassigned                 = psalmLoopInvalidation
+	psalmArrayKeyCoercion                       = "MixedArrayTypeCoercion"
+	psalmIntMaskComparison                      = "IntMaskComparison"
+	psalmUninitializedRead                      = "UninitializedProperty"
+	psalmIfThisIsMismatch                       = "IfThisIsMismatch"
+	psalmRedundantFilterFlag                    = "RedundantFlag"
+	psalmUnnecessaryVarAnnotation               = "UnnecessaryVarAnnotation"
+	psalmMissingOverrideAttribute               = "MissingOverrideAttribute"
+	psalmUntypedClassConstant                   = "MissingClassConstType"
+	psalmWeakHash                               = "WeakHash"
+	psalmWeakCipher                             = "WeakCipher"
+	psalmWeakRandom                             = "WeakRandom"
+	psalmInsecureCookie                         = "InsecureCookie"
+	psalmExternalEntities                       = "XmlExternalEntity"
+	psalmStringAsClass                          = "InvalidStringClass"
 
 	msgUndefinedVariable               = "variable $%s is not defined"
 	msgPossiblyUndefinedVariable       = "variable $%s might not be defined"
@@ -845,6 +965,7 @@ const (
 	msgIncompatibleReturnType          = "%s returns %s, which the overridden %s does not cover"
 	msgOverrideFinalMethod             = "method %s::%s() is final and cannot be overridden"
 	msgExtendFinalClass                = "class %s is final and cannot be extended"
+	msgMissingOverrideAttribute        = "%s overrides an inherited member but is not marked #[Override]"
 	msgInvalidOverrideAttribute        = "%s is marked #[Override] but overrides nothing"
 	msgInvalidNamedArgument            = "%s has no parameter $%s"
 	msgUndefinedArrayIndex             = "offset %s does not exist on %s"
@@ -1293,6 +1414,46 @@ var codeTable = [MaxCodes]codeInfo{
 	ImpureWithoutEffects:                   {codeImpureWithoutEffects, psalmImpureWithoutEffects, 2, shapeFormatted, msgSpecific},
 	VoidWithoutEffects:                     {codeVoidWithoutEffects, psalmVoidWithoutEffects, 2, shapeFormatted, msgSpecific},
 	ImpureOverride:                         {codeImpureOverride, psalmImpureOverride, 0, shapeFormatted, msgSpecific},
+	ContinueTargetingSwitch:                {codeContinueTargetingSwitch, psalmContinueTargetingSwitch, psalmRules, shapeFormatted, msgSpecific},
+	HiddenGeneratorReturn:                  {codeHiddenGeneratorReturn, psalmHiddenGeneratorReturn, psalmRules, shapeFormatted, msgSpecific},
+	InvalidGlobal:                          {codeInvalidGlobal, psalmInvalidGlobal, psalmRules, shapeFormatted, msgSpecific},
+	NonVariableReferenceReturn:             {codeNonVariableReferenceReturn, psalmNonVariableReferenceReturn, psalmRules, shapeFormatted, msgSpecific},
+	InvalidTraversableImplementation:       {codeInvalidTraversableImplementation, psalmInvalidTraversableImplementation, psalmRules, shapeFormatted, msgSpecific},
+	AmbiguousConstantInheritance:           {codeAmbiguousConstantInheritance, psalmAmbiguousConstantInheritance, psalmRules, shapeFormatted, msgSpecific},
+	NoEnumProperties:                       {codeNoEnumProperties, psalmNoEnumProperties, psalmRules, shapeFormatted, msgSpecific},
+	RiskyCast:                              {codeRiskyCast, psalmRiskyCast, psalmRules, shapeFormatted, msgSpecific},
+	ImplicitFloatToIntCast:                 {codeImplicitFloatToIntCast, psalmImplicitFloatToIntCast, psalmRules, shapeFormatted, msgSpecific},
+	InvalidLiteralArgument:                 {codeInvalidLiteralArgument, psalmInvalidLiteralArgument, psalmRules, shapeFormatted, msgSpecific},
+	MixedStringOffsetAssignment:            {codeMixedStringOffsetAssignment, psalmMixedStringOffsetAssignment, psalmRules, shapeFormatted, msgSpecific},
+	UnsafeGenericInstantiation:             {codeUnsafeGenericInstantiation, psalmUnsafeGenericInstantiation, psalmRules, shapeFormatted, msgSpecific},
+	UnusedConstructor:                      {codeUnusedConstructor, psalmUnusedConstructor, optional, shapeFormatted, msgSpecific},
+	ImmutableDependency:                    {codeImmutableDependency, psalmImmutableDependency, psalmRules, shapeFormatted, msgSpecific},
+	MutableDependency:                      {codeMutableDependency, psalmMutableDependency, psalmRules, shapeFormatted, msgSpecific},
+	MissingInterfaceContract:               {codeMissingInterfaceContract, psalmMissingInterfaceContract, optional, shapeFormatted, msgSpecific},
+	MissingMethodContract:                  {codeMissingMethodContract, psalmMissingMethodContract, optional, shapeFormatted, msgSpecific},
+	CircularInheritance:                    {codeCircularInheritance, psalmCircularInheritance, psalmRules, shapeFormatted, msgSpecific},
+	UninitializedProperty:                  {codeUninitializedProperty, psalmUninitializedProperty, psalmRules, shapeFormatted, msgSpecific},
+	UnsetProperty:                          {codeUnsetProperty, psalmUnsetProperty, psalmRules, shapeFormatted, msgSpecific},
+	InitializationCheck:                    {codeInitializationCheck, psalmInitializationCheck, psalmRules, shapeFormatted, msgSpecific},
+	InvalidReturnDeclaration:               {codeInvalidReturnDeclaration, psalmInvalidReturnDeclaration, psalmRules, shapeFormatted, msgSpecific},
+	ImplicitStringCast:                     {codeImplicitStringCast, psalmImplicitStringCast, psalmRules, shapeFormatted, msgSpecific},
+	UnresolvableConstant:                   {codeUnresolvableConstant, psalmUnresolvableConstant, 2, shapeFormatted, msgSpecific},
+	UndefinedTypeAlias:                     {codeUndefinedTypeAlias, psalmUndefinedTypeAlias, 0, shapeFormatted, msgSpecific},
+	LoopVariableReassigned:                 {codeLoopVariableReassigned, psalmLoopVariableReassigned, psalmRules, shapeFormatted, msgSpecific},
+	ArrayKeyCoercion:                       {codeArrayKeyCoercion, psalmArrayKeyCoercion, psalmRules, shapeFormatted, msgSpecific},
+	IntMaskComparison:                      {codeIntMaskComparison, psalmIntMaskComparison, psalmRules, shapeFormatted, msgSpecific},
+	UninitializedRead:                      {codeUninitializedRead, psalmUninitializedRead, psalmRules, shapeFormatted, msgSpecific},
+	IfThisIsMismatch:                       {codeIfThisIsMismatch, psalmIfThisIsMismatch, psalmRules, shapeFormatted, msgSpecific},
+	RedundantFilterFlag:                    {codeRedundantFilterFlag, psalmRedundantFilterFlag, psalmRules, shapeFormatted, msgSpecific},
+	UnnecessaryVarAnnotation:               {codeUnnecessaryVarAnnotation, psalmUnnecessaryVarAnnotation, optional, shapeFormatted, msgSpecific},
+	MissingOverrideAttribute:               {codeMissingOverrideAttribute, psalmMissingOverrideAttribute, psalmRules, shapeFormatted, msgMissingOverrideAttribute},
+	UntypedClassConstant:                   {codeUntypedClassConstant, psalmUntypedClassConstant, psalmRules, shapeFormatted, msgSpecific},
+	WeakHash:                               {codeWeakHash, psalmWeakHash, psalmRules, shapeFormatted, msgSpecific},
+	WeakCipher:                             {codeWeakCipher, psalmWeakCipher, psalmRules, shapeFormatted, msgSpecific},
+	WeakRandom:                             {codeWeakRandom, psalmWeakRandom, psalmRules, shapeFormatted, msgSpecific},
+	InsecureCookie:                         {codeInsecureCookie, psalmInsecureCookie, psalmRules, shapeFormatted, msgSpecific},
+	ExternalEntities:                       {codeExternalEntities, psalmExternalEntities, psalmRules, shapeFormatted, msgSpecific},
+	StringAsClass:                          {codeStringAsClass, psalmStringAsClass, psalmRules, shapeFormatted, msgSpecific},
 }
 
 const (

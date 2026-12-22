@@ -15,7 +15,7 @@ import (
 
 const (
 	errNotAClass = "%s does not name a class"
-	textAnyName  = token.TextNone
+	AnyName      = token.TextNone
 )
 
 var docFlagOf = [...]DocFlags{
@@ -121,10 +121,10 @@ func (s *scanner) paramDocFlags(doc *phpdoc.Doc, name string) ParamDocFlags {
 	return flags
 }
 
-func (s *scanner) bestTag(doc *phpdoc.Doc, kind phpdoc.TagKind, variable string) (*phpdoc.Tag, bool) {
+func BestTag(doc *phpdoc.Doc, kind phpdoc.TagKind, src, variable string) (*phpdoc.Tag, bool) {
 	var best *phpdoc.Tag
 	for t := range doc.TagsOf(kind) {
-		if t.Type.IsNil() || variable != textAnyName && t.VariableName(s.src) != variable {
+		if t.Type.IsNil() || variable != AnyName && t.VariableName(src) != variable {
 			continue
 		}
 		if best == nil || prefixRank[t.Prefix] > prefixRank[best.Prefix] {

@@ -275,7 +275,7 @@ var (
 	undeclaredCodes = codes(NonExistentProperty, NonExistentMagicProperty)
 	unsetReadCodes  = missingOffsetCodes.union(codes(UndefinedVariable, PossiblyUndefinedVariable))
 	issetReadCodes  = codes(UndefinedVariable, PossiblyUndefinedVariable, NullPropertyAccess, PossiblyNullPropertyAccess, UnnecessaryNullsafe).union(missingOffsetCodes)
-	argumentCodes   = codes(InvalidArgument, PossiblyInvalidArgument, UnresolvableArgument)
+	argumentCodes   = codes(InvalidArgument, PossiblyInvalidArgument, UnresolvableArgument, ImplicitStringCast)
 	callCodes       = argumentCodes.union(codes(TooFewArguments, TooManyArguments))
 	returnCodes     = codes(InvalidReturnStatement, PossiblyInvalidReturnStatement, VoidReturnValue, NeverReturnStatement)
 	classCodes      = codes(NonExistentClass)

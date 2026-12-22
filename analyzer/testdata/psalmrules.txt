@@ -23,6 +23,7 @@ closures.php:70:12 missing-closure-return-type closure has no return type, and r
 closures.php:71:7 undefined-variable variable $list is not defined
 conditions.php:8:45 risky-truthy-falsy-comparison a condition of type string|null is false for more than one kind of value
 conditions.php:21:25 parameter-name-mismatch App\Conditions\Child::run names a parameter $number that the overridden method names $count
+conditions.php:21:5 missing-override-attribute method App\Conditions\Child::run() overrides an inherited member but is not marked #[Override]
 conditions.php:28:9 risky-truthy-falsy-comparison a condition of type string|null is false for more than one kind of value
 conditions.php:29:10 risky-truthy-falsy-comparison a condition of type int|null is false for more than one kind of value
 conditions.php:30:9 risky-truthy-falsy-comparison a condition of type array<int>|null is false for more than one kind of value
@@ -30,6 +31,16 @@ conditions.php:37:9 impossible-condition $n is always false
 conditions.php:37:15 impossible-condition $f is always false
 conditions.php:43:21 unread-property private property App\Conditions\Titled::$title is never read
 names.php:24:25 parameter-name-mismatch App\Names\Middle::run names a parameter $number that the overridden method names $count
+names.php:24:5 missing-override-attribute method App\Names\Middle::run() overrides an inherited member but is not marked #[Override]
 names.php:29:38 parameter-name-mismatch App\Names\Child::run names a parameter $text that the overridden method names $label
 names.php:37:27 parameter-name-mismatch App\Names\Child::count names a parameter $sum that the overridden method names $total
+names.php:29:5 missing-override-attribute method App\Names\Child::run() overrides an inherited member but is not marked #[Override]
+names.php:31:5 missing-override-attribute method App\Names\Child::each() overrides an inherited member but is not marked #[Override]
+names.php:33:5 missing-override-attribute method App\Names\Child::positional() overrides an inherited member but is not marked #[Override]
+names.php:35:5 missing-override-attribute method App\Names\Child::__call() overrides an inherited member but is not marked #[Override]
+names.php:37:5 missing-override-attribute method App\Names\Child::count() overrides an inherited member but is not marked #[Override]
+names.php:39:5 missing-override-attribute method App\Names\Child::offsetExists() overrides an inherited member but is not marked #[Override]
+names.php:41:5 missing-override-attribute method App\Names\Child::offsetGet() overrides an inherited member but is not marked #[Override]
+names.php:43:5 missing-override-attribute method App\Names\Child::offsetSet() overrides an inherited member but is not marked #[Override]
+names.php:45:5 missing-override-attribute method App\Names\Child::offsetUnset() overrides an inherited member but is not marked #[Override]
 closures.php:62:1 unused-pure-result calling App\UntypedClosures\typedItems on its own has no effect: it is pure and its result is not used
