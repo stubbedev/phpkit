@@ -58,5 +58,10 @@ builtin_suites := "^TestBuiltin(Method)?TypesHoldAtRunTime$"
 # Install the corpus, then run the tests, which compare with it. The suites of `builtins` are left out.
 compare: corpus (test "-skip" quote(builtin_suites) "./...")
 
+reports := justfile_directory() / "testdata/reports"
+
+# Run PHPStan and Psalm over the corpus and compare the analyzer with what they report.
+difftest: corpus (install "phpstan") (install "psalm") (run "bridge" "go" "mod" "download") (run "none" "internal/difftest/reports.sh" reports) (run "none" "env" ("DIFFTEST_REPORTS=" + reports) "go" "test" "-count=1" "-timeout" "600s" "-run" quote("^TestReports$") "-v" "./internal/difftest")
+
 # Call every builtin function and method and compare what PHP gives with its type.
 builtins: (test "-timeout" "40m" "-run" quote(builtin_suites) "./internal/soundness")

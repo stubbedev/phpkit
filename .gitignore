@@ -5,3 +5,4 @@
 /testdata/frameworks/vendor/
 /testdata/phpstan/vendor/
 /testdata/psalm/vendor/
+/testdata/reports/

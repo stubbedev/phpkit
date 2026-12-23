@@ -62,7 +62,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        recipe: [compare, builtins]
+        recipe: [compare, builtins, difftest]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -81,47 +81,15 @@ jobs:
           load: true
           cache-from: type=gha
           cache-to: type=gha,mode=max
-      - name: Test, checking the inferred types against the values PHP produces
+      - name: Test, checking the analyzer against what PHP, PHPStan and Psalm do
         env:
           PHPKIT_IMAGE: phpkit-test
         run: just ${{ matrix.recipe }}
-
-  phpstan:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
-        with:
-          php-version: "8.4"
-          tools: composer:v2
-          coverage: none
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version-file: go.mod
-      - name: Locate the Composer cache
-        id: composer-cache
-        run: echo "dir=$(composer config --global cache-files-dir)" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ${{ steps.composer-cache.outputs.dir }}
-          key: composer-${{ hashFiles('testdata/corpus/composer.lock', 'testdata/phpstan/composer.lock', 'testdata/psalm/composer.lock') }}
-      - name: Install the corpus, PHPStan and Psalm
-        run: |
-          composer install --working-dir testdata/corpus --no-interaction --no-progress --prefer-dist --no-scripts
-          composer install --working-dir testdata/phpstan --no-interaction --no-progress --prefer-dist --no-scripts
-          composer install --working-dir testdata/psalm --no-interaction --no-progress --prefer-dist --no-scripts
-      - name: Run PHPStan and Psalm over the compared packages, once per run
-        run: internal/difftest/reports.sh "$RUNNER_TEMP/reports"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() && matrix.recipe == 'difftest' }}
         with:
           name: difftest-reports
-          path: ${{ runner.temp }}/reports
-      - name: Compare the analyzer with PHPStan and Psalm
-        env:
-          DIFFTEST_REPORTS: ${{ runner.temp }}/reports
-        run: go test -timeout 600s -run '^TestReports$' -v ./internal/difftest
+          path: testdata/reports
 
   windows:
     runs-on: windows-latest
