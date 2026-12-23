@@ -26,6 +26,7 @@ import (
 	"github.com/stubbedev/phpkit/internal/codextest"
 	"github.com/stubbedev/phpkit/internal/golden"
 	"github.com/stubbedev/phpkit/internal/phpref"
+	"github.com/stubbedev/phpkit/session"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
@@ -94,6 +95,8 @@ const (
 	logUnsound   = "%s:%d %s => %s, but is %s"
 	logChecked   = "%s: %d values checked"
 	errNoValues  = "%s: no value was checked"
+	unbooted     = 3
+	errBoot      = "booting %s: %s"
 	errRun       = "running %s: %v"
 	errSeen      = "%s: value of node %s: %v"
 )
@@ -104,12 +107,14 @@ var (
 )
 
 type program struct {
-	t        *testing.T
-	project  string
-	php      phpref.PHP
-	dir      string
+	t       *testing.T
+	project string
+	php     phpref.PHP
+	dir     string
+	// booted is the framework the files run in, if any.
+	booted   framework
 	disabled string
-	cb       *codex.Codebase
+	cb       session.Declarations
 	files    []codextest.File
 	results  []analyzer.Result
 	proven   []analyzer.Result
@@ -159,23 +164,36 @@ func load(t *testing.T, php phpref.PHP, project string) *program {
 
 func newProgram(t *testing.T, php phpref.PHP, project string, cb *codex.Codebase, files []codextest.File) *program {
 	t.Helper()
-	cfg := analyzer.Configure(analyzer.MaxLevel)
-	cfg.Features = analyzer.BleedingEdge
-	cfg.Load = codextest.Loader(t, files)
-	a := analyzer.New(cb, cfg)
-	cfg.EnableProofRules()
-	prover := analyzer.New(cb, cfg)
-	p := &program{t: t, project: project, php: php, dir: t.TempDir(), disabled: disabledSetting(t), cb: cb, files: files, m: &membership{t: t, cb: cb}}
-	p.g = newSampler(t, cb, p.m)
+	usual, proving := configurations()
+	usual.Load, proving.Load = codextest.Loader(t, files), codextest.Loader(t, files)
+	a, prover := analyzer.New(cb, usual), analyzer.New(cb, proving)
+	p := &program{t: t, project: project, php: php, disabled: disabledSetting(t), files: files}
 	for _, f := range files {
 		p.results = append(p.results, a.Inspect(f.Input(), types.NewArena()))
 		p.proven = append(p.proven, prover.Inspect(f.Input(), types.NewArena()))
+	}
+	return p.declaredBy(cb)
+}
+
+// configurations are the strictest usual one and that with the proof rules.
+func configurations() (usual, proving analyzer.Config) {
+	usual = analyzer.Configure(analyzer.MaxLevel)
+	usual.Features = analyzer.BleedingEdge
+	proving = usual
+	proving.EnableProofRules()
+	return usual, proving
+}
+
+func (p *program) declaredBy(cb session.Declarations) *program {
+	p.dir, p.cb, p.m = p.t.TempDir(), cb, &membership{t: p.t, cb: cb}
+	p.g = newSampler(p.t, cb, p.m)
+	for _, f := range p.files {
 		p.g.classes = slices.AppendSeq(p.g.classes, f.Scan.Classes())
 	}
 	return p
 }
 
-func newSampler(t *testing.T, cb *codex.Codebase, m *membership) *sampler {
+func newSampler(t *testing.T, cb session.Declarations, m *membership) *sampler {
 	t.Helper()
 	return &sampler{cb: cb, arena: types.NewArena(), m: m, pool: readSamples(t), rng: rand.New(rand.NewPCG(seedHigh, seedLow))}
 }
@@ -296,7 +314,9 @@ func (p *program) runFile(ini, name string) {
 		return
 	}
 	for first, restarts := 0, 0; restarts < restartLimit; restarts++ {
-		p.start(ini, work, name, first)
+		if !p.start(ini, work, name, first) {
+			return
+		}
 		last := lastCall(p.read(name + seenSuffix))
 		if last < 0 || last >= total {
 			return
@@ -305,17 +325,28 @@ func (p *program) runFile(ini, name string) {
 	}
 }
 
-func (p *program) start(ini, work, name string, first int) {
+// start runs a file from a call on, and tells whether it is any use to run it
+// again.
+func (p *program) start(ini, work, name string, first int) bool {
 	ctx, cancel := context.WithTimeout(context.Background(), runTimeout)
 	defer cancel()
-	args := append(slices.Clone(p.php.Command[1:]), iniFlag, ini, settingFlag, p.disabled, settingFlag, openBasedir+p.dir, settingFlag, temporaryDir+work, filepath.Join(p.dir, driverName), p.dir, name, strconv.Itoa(first))
+	args := append(slices.Clone(p.php.Command[1:]), iniFlag, ini, settingFlag, p.disabled, settingFlag, openBasedir+strings.Join(append([]string{p.dir}, p.booted.directories()...), string(os.PathListSeparator)), settingFlag, temporaryDir+work, filepath.Join(p.dir, driverName), p.dir, name, strconv.Itoa(first))
+	args = append(args, p.booted.directories()...)
 	cmd := exec.CommandContext(ctx, p.php.Command[0], args...)
 	cmd.Dir = work
 	cmd.Env = []string{homeVariable + work, pathVariable + assignOperator + os.Getenv(pathVariable)}
 	var exit *exec.ExitError
-	if err := cmd.Run(); err != nil && !errors.As(err, &exit) {
+	var complaint strings.Builder
+	cmd.Stderr = &complaint
+	switch err := cmd.Run(); {
+	case err == nil:
+	case !errors.As(err, &exit):
 		p.t.Errorf(errRun, name, err)
+	case exit.ExitCode() == unbooted:
+		p.t.Errorf(errBoot, p.project, complaint.String())
+		return false
 	}
+	return true
 }
 
 func disabledSetting(t *testing.T) string {

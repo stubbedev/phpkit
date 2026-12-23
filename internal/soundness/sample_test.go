@@ -12,6 +12,7 @@ import (
 
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/phpdoc"
+	"github.com/stubbedev/phpkit/session"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
@@ -54,7 +55,7 @@ var (
 )
 
 type sampler struct {
-	cb      *codex.Codebase
+	cb      session.Declarations
 	classes []codex.ClassLike
 	arena   *types.Arena
 	rng     *rand.Rand

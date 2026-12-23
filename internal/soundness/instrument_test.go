@@ -14,7 +14,7 @@ import (
 )
 
 const (
-	recordOpen     = "\\Phpkit\\Soundness\\seen(%d, ("
+	recordOpen     = "\\Phpkit\\Soundness\\seen(__FILE__, %d, ("
 	recordClose    = "))"
 	recordOverflow = "), true)"
 )

@@ -1,0 +1,30 @@
+laravel/models.php:30 $tags = $book->tags => array<__benevolent<int|string>, mixed>|null
+laravel/models.php:109 $attributes = $author->getAttributes() => array<string, mixed>
+laravel/models.php:110 $array = $author->toArray() => array
+laravel/services.php:30 $store = app('cache.store') => mixed
+laravel/services.php:35 $request = app('request') => mixed
+laravel/services.php:41 $got = Cache::get('key') => mixed
+laravel/services.php:42 $absent = Cache::get('absent') => mixed
+laravel/services.php:46 $pulled = Cache::pull('key') => mixed
+laravel/services.php:52 $names = DB::table('authors')->pluck('name') => Illuminate\Support\Collection<array-key, mixed>
+laravel/services.php:60 $debug = config('app.debug') => mixed
+laravel/services.php:61 $missing = config('app.missing') => mixed
+laravel/services.php:62 $fallback = config('app.missing', 5) => mixed
+laravel/services.php:77 $optional = optional(null)->name => mixed
+laravel/services.php:81 $translated = __('auth.failed') => array|string
+laravel/services.php:82 $untranslated = trans('messages.absent') => array|string
+laravel/services.php:86 $decrypted = decrypt($encrypted) => mixed
+laravel/services.php:90 $session = session('key') => mixed
+laravel/services.php:92 $input = request('key') => mixed
+laravel/services.php:157 $only = Arr::only(['a' => 1, 'b' => 2], ['a']) => array
+laravel/services.php:159 $dotted = Arr::dot(['a' => ['b' => 1]]) => array
+laravel/services.php:165 $all = $request->all() => array
+laravel/services.php:166 $input = $request->input('a') => mixed
+laravel/services.php:167 $none = $request->input('z') => mixed
+laravel/services.php:168 $fallback = $request->input('z', 'default') => mixed
+laravel/services.php:169 $query = $request->query('a') => array|string|null
+laravel/services.php:170 $list = $request->query('b') => array|string|null
+laravel/services.php:178 $header = $request->header('Host') => array|string|null
+laravel/services.php:179 $absent = $request->header('X-Absent') => array|string|null
+laravel/services.php:183 $only = $request->only(['a']) => array
+laravel/services.php:188 $validated = $validator->validated() => array

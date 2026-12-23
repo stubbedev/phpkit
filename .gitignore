@@ -2,5 +2,6 @@
 *.test
 /.direnv
 /testdata/corpus/vendor/
+/testdata/frameworks/vendor/
 /testdata/phpstan/vendor/
 /testdata/psalm/vendor/

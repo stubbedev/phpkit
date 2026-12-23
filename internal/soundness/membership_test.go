@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/session"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
@@ -36,7 +36,7 @@ func isDecimalInt(s string) bool {
 // type alone. It shares nothing with the subtype check of package types.
 type membership struct {
 	t  *testing.T
-	cb *codex.Codebase
+	cb session.Declarations
 }
 
 func (m *membership) isA(class, ancestor string) bool {

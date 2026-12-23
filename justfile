@@ -47,8 +47,11 @@ fmt:
 generate:
     go generate ./ast
 
-# Install the PHP corpus the comparison tests and benchmarks read.
-corpus: (in-image "composer" "install" "--working-dir=testdata/corpus" "--no-interaction" "--no-progress" "--no-scripts")
+# Install the PHP corpus the comparison tests and benchmarks read, and the frameworks the plugins are run with.
+corpus: (install "corpus") (install "frameworks")
+
+[private]
+install project: (in-image "composer" "install" ("--working-dir=testdata/" + project) "--no-interaction" "--no-progress" "--no-scripts")
 
 # Install the corpus, then run the tests, which compare with it.
 compare: corpus test

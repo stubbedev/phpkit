@@ -2,6 +2,8 @@
 
 namespace Phpkit\Soundness;
 
+const UNBOOTED = 3;
+
 final class Stop extends \Error
 {
 }
@@ -20,7 +22,7 @@ final class Recorder
     private int $steps = 0;
 
     /** @param resource $out */
-    public function __construct(private $out)
+    public function __construct(private string $target, private $out)
     {
     }
 
@@ -31,7 +33,7 @@ final class Recorder
         fflush($this->out);
     }
 
-    public function record(int $node, mixed $value, bool $overflows): mixed
+    public function record(string $file, int $node, mixed $value, bool $overflows): mixed
     {
         if ($overflows && is_float($value)) {
             throw new Stop();
@@ -39,7 +41,7 @@ final class Recorder
         if (++$this->steps > self::MAX_STEPS) {
             throw new Stop();
         }
-        if (count($this->seen[$node] ?? []) < self::MAX_VALUES) {
+        if ($file === $this->target && count($this->seen[$node] ?? []) < self::MAX_VALUES) {
             $described = $this->describe($value, 0);
             if (!isset($this->seen[$node][$described])) {
                 $this->seen[$node][$described] = true;
@@ -105,9 +107,9 @@ final class Recorder
     }
 }
 
-function seen(int $node, mixed $value, bool $overflows = false): mixed
+function seen(string $file, int $node, mixed $value, bool $overflows = false): mixed
 {
-    return $GLOBALS['phpkit recorder']->record($node, $value, $overflows);
+    return $GLOBALS['phpkit recorder']->record($file, $node, $value, $overflows);
 }
 
 function drain(mixed $result): void
@@ -115,6 +117,13 @@ function drain(mixed $result): void
     if ($result instanceof \Generator) {
         $result->current();
     }
+}
+
+function boot(string $root, string $vendor, string $work): void
+{
+    require "$vendor/autoload.php";
+    require "$root/bootstrap.php";
+    restore_exception_handler();
 }
 
 [, $dir, $target, $first] = $argv;
@@ -127,7 +136,7 @@ set_error_handler(static function (int $level, string $message, string $file, in
 
     return true;
 });
-$GLOBALS['phpkit recorder'] = new Recorder(fopen("$dir/$target.out", 'a'));
+$GLOBALS['phpkit recorder'] = new Recorder("$dir/$target", fopen("$dir/$target.out", 'a'));
 ob_start(static fn (): string => '', 4096);
 /** @var array<string, string> $classes */
 $classes = require "$dir/classes.php";
@@ -136,6 +145,14 @@ spl_autoload_register(static function (string $class) use ($classes, $dir): void
         require_once $dir . '/' . $classes[strtolower($class)];
     }
 });
+if (isset($argv[5])) {
+    try {
+        boot($argv[4], $argv[5], getcwd());
+    } catch (\Throwable $e) {
+        fwrite(STDERR, $e);
+        exit(UNBOOTED);
+    }
+}
 $GLOBALS['phpkit recorder']->begin(-1);
 try {
     require_once "$dir/$target";
