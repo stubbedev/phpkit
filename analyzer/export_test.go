@@ -1,5 +1,7 @@
 package analyzer
 
+import "math"
+
 func (a *Analyzer) FactsCarried() int {
 	facts, links := 0, 0
 	for _, s := range a.spare {
@@ -18,3 +20,7 @@ func (t *linkTable) length(id uint32) int {
 	}
 	return n
 }
+
+func (a *Analyzer) AnalyseEachTwin() { a.leastTwins = math.MaxInt }
+
+func (a *Analyzer) TypesMade() int { return a.arena.Len() }
