@@ -249,7 +249,7 @@ func fileProblem(src string, file *ast.File, toks []lexer.Token) string {
 			problem = fmt.Sprintf(errOutsideParent, n.Kind(), b.Start, b.End, parent.Start, parent.End)
 			return
 		}
-		if clean && n.Kind() != ast.KindProgram && b.Start < b.End {
+		if clean && n.Kind() != ast.KindProgram && !cutShort(n, toks) && b.Start < b.End {
 			if p := spanProblem(toks, b); p != token.TextNone {
 				problem = fmt.Sprintf(errSpanProblem, n.Kind(), b.Start, b.End, b.Text(src), p)
 				return
@@ -272,6 +272,12 @@ func fileProblem(src string, file *ast.File, toks []lexer.Token) string {
 	root := file.Program()
 	check(root.Span(), root.Node())
 	return problem
+}
+
+// cutShort tells whether n is a __halt_compiler() whose parenthesis PHP 7.4
+// lexes as part of the rest, for the invalid character it skipped before it.
+func cutShort(n ast.Node, toks []lexer.Token) bool {
+	return n.Kind() == ast.KindHaltCompiler && slices.ContainsFunc(toks, func(tok lexer.Token) bool { return tok.Kind == token.BadCharacter })
 }
 
 func spanProblem(toks []lexer.Token, span ast.Span) string {
