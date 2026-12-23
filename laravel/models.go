@@ -142,6 +142,9 @@ type CastTable struct {
 	Partial bool
 }
 
+// Read reports whether every cast the table can hold is in Casts or Unread.
+func (t CastTable) Read() bool { return t.Casts != nil && !t.Partial }
+
 type Model struct {
 	Table              string
 	PrimaryKey         string

@@ -299,25 +299,22 @@ type Migrations struct {
 
 func MigrationsDir(root string) string { return filepath.Join(root, databaseDir, migrationsDir) }
 
-func ReadMigrations(fsys fs.FS, dir string) (Migrations, error) {
+// ReadMigrations reads the migrations in the directories, in the order Laravel
+// runs them. A directory that does not exist has none.
+func ReadMigrations(fsys fs.FS, dirs ...string) (Migrations, error) {
 	var paths []string
-	err := hostfs.Walk(fsys, dir, func(abs string, isDir bool) bool {
-		if !isDir && strings.EqualFold(filepath.Ext(abs), token.TextSourceExtension) {
-			paths = append(paths, strings.Clone(abs))
+	for _, dir := range dirs {
+		found, err := migrationFiles(fsys, dir)
+		if err != nil {
+			return Migrations{}, err
 		}
-		return true
-	})
-	if errors.Is(err, fs.ErrNotExist) {
-		return Migrations{}, nil
-	}
-	if err != nil {
-		return Migrations{}, hostfs.ListError(dir, err)
+		paths = append(paths, found...)
 	}
 	slices.SortFunc(paths, func(a, b string) int {
 		return cmp.Or(strings.Compare(filepath.Base(a), filepath.Base(b)), strings.Compare(a, b))
 	})
 	var r migrationReader
-	for _, path := range paths {
+	for _, path := range slices.Compact(paths) {
 		src, err := hostfs.ReadString(fsys, path)
 		if err != nil {
 			return Migrations{}, hostfs.ReadError(path, err)
@@ -327,6 +324,37 @@ func ReadMigrations(fsys fs.FS, dir string) (Migrations, error) {
 		}
 	}
 	return Migrations{ops: r.ops, slots: r.slots}, nil
+}
+
+// WithUnread gives the migrations as part of those that run: what the others do
+// to the schema is not known.
+func (m Migrations) WithUnread() Migrations {
+	m.ops = append(slices.Clip(m.ops), op{kind: opUnknownSchema, when: alwaysRuns})
+	return m
+}
+
+func migrationFiles(fsys fs.FS, dir string) ([]string, error) {
+	if isSource(dir) {
+		return []string{dir}, nil
+	}
+	var paths []string
+	err := hostfs.Walk(fsys, dir, func(abs string, isDir bool) bool {
+		if !isDir && isSource(abs) {
+			paths = append(paths, strings.Clone(abs))
+		}
+		return true
+	})
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, hostfs.ListError(dir, err)
+	}
+	return paths, nil
+}
+
+func isSource(path string) bool {
+	return strings.EqualFold(filepath.Ext(path), token.TextSourceExtension)
 }
 
 type migrationReader struct {
