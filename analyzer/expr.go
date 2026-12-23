@@ -2615,10 +2615,34 @@ var readTargetCodes = arrayKeyCodes.union(codes(MixedArrayAccess))
 
 var argumentListCodes = codes(InvalidArgument, PossiblyInvalidArgument, TooFewArguments, TooManyArguments, InvalidNamedArgument, MissingArgument, DuplicateArgument)
 
+func (a *Analyzer) arrayAccess(k codex.Class) (codex.Class, bool) {
+	if k.Extends(token.TextArrayAccess) {
+		return k, true
+	}
+	for _, e := range a.hooks.arrayAccesses {
+		if accessed, ok := e.ArrayAccess(k); ok {
+			return accessed, true
+		}
+	}
+	return codex.Class{}, false
+}
+
+func (a *Analyzer) hasArrayAccess(k codex.Class) bool {
+	_, ok := a.arrayAccess(k)
+	return ok
+}
+
 func (a *Analyzer) offsetCall(object types.Type, method string, d ast.ArrayDimFetch, key, value types.Type) (types.Type, bool) {
-	k, ok := a.classNamed(object.Class())
-	if !ok || !k.Extends(token.TextArrayAccess) {
+	declared, ok := a.classNamed(object.Class())
+	if !ok {
 		return types.Type{}, false
+	}
+	k, ok := a.arrayAccess(declared)
+	if !ok {
+		return types.Type{}, false
+	}
+	if k != declared {
+		object = a.arena.Named(k.Name(), types.Exact)
 	}
 	look, ok := k.Method(method)
 	if !ok {

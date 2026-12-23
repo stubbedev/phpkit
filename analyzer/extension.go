@@ -199,6 +199,12 @@ type PropertyTypeExtension interface {
 	PropertyType(dst *types.Arena, x MemberAccess, declared types.Type) (types.Type, bool)
 }
 
+// ArrayAccessExtension names the ArrayAccess class whose offsets the objects of
+// a type that does not extend it have.
+type ArrayAccessExtension interface {
+	ArrayAccess(k codex.Class) (codex.Class, bool)
+}
+
 type GlobalsExtension interface {
 	Global(dst *types.Arena, name string) (types.Type, bool)
 }
@@ -237,6 +243,7 @@ type Extensions struct {
 	Methods        []MethodsExtension
 	Properties     []PropertiesExtension
 	PropertyTypes  []PropertyTypeExtension
+	ArrayAccesses  []ArrayAccessExtension
 	Globals        []GlobalsExtension
 	Contracts      []ContractExtension
 	Checks         []CallCheckExtension
@@ -257,6 +264,7 @@ func join(sets ...Extensions) Extensions {
 		out.Methods = append(out.Methods, s.Methods...)
 		out.Properties = append(out.Properties, s.Properties...)
 		out.PropertyTypes = append(out.PropertyTypes, s.PropertyTypes...)
+		out.ArrayAccesses = append(out.ArrayAccesses, s.ArrayAccesses...)
 		out.Globals = append(out.Globals, s.Globals...)
 		out.Contracts = append(out.Contracts, s.Contracts...)
 		out.Checks = append(out.Checks, s.Checks...)
@@ -345,6 +353,7 @@ type hooks struct {
 	methods        []MethodsExtension
 	properties     []PropertiesExtension
 	propertyTypes  []PropertyTypeExtension
+	arrayAccesses  []ArrayAccessExtension
 	globals        []GlobalsExtension
 	contracts      []ContractExtension
 	declarations   []DeclarationExtension
@@ -373,7 +382,7 @@ func newHooks(e Extensions) hooks {
 		returns: prepare(e.ReturnTypes), parameterOuts: prepare(e.ParameterOuts), parameterTypes: prepare(e.ParameterTypes), specifiers: prepare(e.Specifiers), guards: prepare(e.Guards), closures: prepare(e.ClosureThis),
 		closureParams: prepare(e.ClosureParams),
 		selfOuts:      prepare(e.SelfOuts), checks: prepare(checks),
-		methods: e.Methods, properties: e.Properties, propertyTypes: e.PropertyTypes, globals: e.Globals, contracts: e.Contracts,
+		methods: e.Methods, properties: e.Properties, propertyTypes: e.PropertyTypes, arrayAccesses: e.ArrayAccesses, globals: e.Globals, contracts: e.Contracts,
 		declarations: e.Declarations,
 	}
 }

@@ -317,7 +317,12 @@ func (a *Analyzer) offsetSetFit(container types.Type, parameter int, fits func(d
 		return best
 	case types.KindNamed:
 		k, ok := a.classNamed(container.Class())
-		if !ok || !k.Extends(token.TextArrayAccess) && !k.Extends(token.TextSimpleXMLElement) {
+		if !ok {
+			return offsetInaccessible
+		}
+		if accessed, ok := a.arrayAccess(k); ok {
+			k = accessed
+		} else if !k.Extends(token.TextSimpleXMLElement) {
 			return offsetInaccessible
 		}
 		look, ok := k.Method(methodOffsetSet)

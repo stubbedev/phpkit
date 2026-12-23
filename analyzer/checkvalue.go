@@ -163,7 +163,7 @@ func (a *Analyzer) destructurableAtom(atom types.Type) bool {
 	switch atom.Kind() {
 	case types.KindNamed:
 		k, ok := a.classNamed(atom.Class())
-		return !ok || k.Extends(token.TextArrayAccess)
+		return !ok || a.hasArrayAccess(k)
 	case types.KindIntersection:
 		for part := range atom.Elems() {
 			if a.destructurableAtom(part) {
@@ -240,7 +240,7 @@ func (a *Analyzer) offsetAccessible(atom types.Type) bool {
 		return false
 	case types.KindNamed:
 		k, ok := a.classNamed(atom.Class())
-		return !ok || k.Extends(token.TextArrayAccess) || slices.ContainsFunc(extraOffsetAccessible[:], k.Extends)
+		return !ok || a.hasArrayAccess(k) || slices.ContainsFunc(extraOffsetAccessible[:], k.Extends)
 	case types.KindIntersection:
 		for i := range atom.Len() {
 			if a.offsetAccessible(atom.At(i)) {

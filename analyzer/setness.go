@@ -433,7 +433,7 @@ func (a *Analyzer) offsetContainer(atom types.Type) bool {
 		return true
 	case types.KindNamed:
 		k, ok := a.classNamed(atom.Class())
-		return ok && k.Extends(token.TextArrayAccess)
+		return ok && a.hasArrayAccess(k)
 	}
 	return false
 }
