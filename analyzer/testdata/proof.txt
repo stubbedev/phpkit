@@ -61,6 +61,12 @@ assumptions.php:98:9 possible-integer-overflow int + 1 can leave the integer ran
 assumptions.php:99:9 possible-integer-overflow int + 2 can leave the integer range and become a float
 assumptions.php:105:13 possible-integer-overflow int + 1 can leave the integer range and become a float
 assumptions.php:112:9 unproven-var-tag nothing shows that $other has the type App\Proof\Counter of its @var: it is mixed
+benevolentresults.php:9:36 possibly-invalid-argument argument $subject of str_replace expects array<string>|string, string|false given
+benevolentresults.php:15:5 possibly-invalid-return-statement App\Benevolentresults\contents returns string|false, declared string
+benevolentresults.php:29:5 possibly-invalid-return-statement App\Benevolentresults\replaced returns string|null, declared string
+benevolentresults.php:44:23 possibly-invalid-argument argument $string of strtoupper expects string, string|false given
+benevolentresults.php:49:5 possibly-invalid-return-statement App\Benevolentresults\encoded returns non-empty-string|false, declared string
+benevolentresults.php:54:17 possibly-invalid-argument argument $string of trim expects string, string|false given
 builtins.php:8:5 unread-variable variable $name is never read
 builtins.php:9:5 unread-variable variable $key is never read
 builtins.php:10:5 unread-variable variable $count is never read

@@ -2178,7 +2178,7 @@ func (a *Analyzer) dynamicReturn(exts []ReturnTypeExtension, c Call, args []argu
 	defer a.dropCall(c)
 	for _, e := range exts {
 		if t, ok := e.ReturnType(c); ok {
-			return t
+			return a.provenResult(t)
 		}
 	}
 	return c.Returns

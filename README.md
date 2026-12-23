@@ -683,7 +683,8 @@ for _, issue := range a.File(analyzer.Input{Tree: tree, Src: src, Names: resolve
   may be out of range, readonly properties that may be written twice, and
   operands of `**` that may not be numbers. It also turns on every `Strictness`, so `mixed` is reported wherever it
   is used. A bound, an `isset`, a `count` comparison or a comparison with
-  another integer counts as proof.
+  another integer counts as proof. The `false` or `null` a builtin returns on
+  failure, which PHPStan lets pass in `__benevolent` types, has to be checked.
 - Each code has a Psalm-style name (`ParseCode`) and maps to the PHPStan
   identifiers (`PHPStanIdentifiers`) and Psalm issue types
   (`PsalmIssueTypes`) it covers. CI compares it on the Laravel and Symfony

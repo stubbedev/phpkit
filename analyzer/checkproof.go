@@ -236,12 +236,21 @@ func (a *Analyzer) returnsInEveryCase(declared, t types.Type, s *scope) bool {
 		(truth == types.AlwaysTruthy || a.returnsInEveryCase(declared.Else(), t, s))
 }
 
+// provenResult takes the leniency from a result that may be a failure nobody checks for.
+func (a *Analyzer) provenResult(result types.Type) types.Type {
+	if a.strict&StrictBuiltins == 0 || !result.Benevolent() {
+		return result
+	}
+	return a.withoutLeniency(result)
+}
+
 // declaredResult adds the null and false that PHP declares for a builtin and
 // its documentation leaves out.
 func (a *Analyzer) declaredResult(c callee, result types.Type) types.Type {
 	if a.strict&StrictBuiltins == 0 || isUnknown(result) {
 		return result
 	}
+	result = a.provenResult(result)
 	if readsPosition(c) {
 		return a.arena.Union(result, a.arena.Null())
 	}
