@@ -20,14 +20,14 @@ Home.php:31 $none = $news->find() => list<App\Entities\News>
 Home.php:32 $first = $news->where('id', 1)->first() => App\Entities\News|null
 Home.php:33 $users = model('UserModel')->findAll() => list<array{id: int, email: string, nickname: string|null}>
 Home.php:34 $user = model('UserModel')->find(1) => array{id: int, email: string, nickname: string|null}|null
-Home.php:35 $object = model('ObjectModel')->first() => object{id: int, email: string, nickname: string|null}|null
+Home.php:35 $object = model('ObjectModel')->first() => object{id: __benevolent<int|numeric-string>, email: string, nickname: string|null}|null
 Home.php:36 $plain = model('PlainModel')->first() => array<string, mixed>|null
 Home.php:37 $item = $news->find(1) => App\Entities\News|null
-Home.php:41 $id = $item->id => int
+Home.php:41 $id = $item->id => __benevolent<int|numeric-string>
 Home.php:42 $title = $item->title => string
 Home.php:43 $headline = $item->headline => string
 Home.php:44 $body = $item->body => string|null
-Home.php:45 $views = $item->views => int
+Home.php:45 $views = $item->views => __benevolent<int|numeric-string>
 Home.php:46 $score = $item->score => float|null
 Home.php:47 $published = $item->published => bool
 Home.php:48 $tags = $item->tags => list<string>
@@ -41,7 +41,7 @@ Home.php:56 $get = $incoming->getGet() => array<string, mixed>
 Home.php:57 $post = $incoming->getPost('name') => array|string|null
 Home.php:58 $filteredPost = $incoming->getPost('name', FILTER_VALIDATE_INT) => mixed
 Home.php:59 $server = $incoming->getServer() => array<string, mixed>
-Home.php:60 $time = $incoming->getServer('REQUEST_TIME') => int|null
-Home.php:61 $namedTime = $incoming->getServer(flags: null, index: 'REQUEST_TIME') => int|null
+Home.php:60 $time = $incoming->getServer('REQUEST_TIME') => numeric-string|null
+Home.php:61 $namedTime = $incoming->getServer(flags: null, index: 'REQUEST_TIME') => numeric-string|null
 Home.php:62 $host = $incoming->getServer('HTTP_HOST') => string|null
 Home.php:54:9 non-existent-method method App\Entities\News::missingMethod() does not exist

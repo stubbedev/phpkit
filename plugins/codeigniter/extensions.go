@@ -20,6 +20,10 @@ const (
 	findMethod      = "find"
 	findAllMethod   = "findAll"
 	firstMethod     = "first"
+	asArrayMethod   = "asArray"
+	asObjectMethod  = "asObject"
+	joinMethod      = "join"
+	selectPrefix    = "select"
 	componentModels = "models"
 	componentModel  = "model"
 	componentConfig = configFunction

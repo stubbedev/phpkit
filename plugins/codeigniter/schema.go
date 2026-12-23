@@ -15,6 +15,9 @@ const (
 	affinityReal   = "REAL"
 	affinityFloa   = "FLOA"
 	affinityDouble = "DOUBLE"
+	affinityBool   = "BOOL"
+	affinityDec    = "DEC"
+	affinityNumer  = "NUMERIC"
 )
 
 type columnType uint8
@@ -23,6 +26,7 @@ const (
 	columnString columnType = iota
 	columnInt
 	columnFloat
+	columnDecimal
 )
 
 type column struct {
@@ -47,6 +51,9 @@ var affinities = [...]struct {
 	{affinityReal, columnFloat},
 	{affinityFloa, columnFloat},
 	{affinityDouble, columnFloat},
+	{affinityBool, columnInt},
+	{affinityDec, columnDecimal},
+	{affinityNumer, columnDecimal},
 }
 
 func affinity(sqlType string) columnType {
@@ -59,10 +66,13 @@ func affinity(sqlType string) columnType {
 	return columnString
 }
 
+// columnKinds are what the database drivers give: some of them give numbers as
+// text.
 var columnKinds = [...]func(a *types.Arena) types.Type{
-	columnString: func(a *types.Arena) types.Type { return a.String(0) },
-	columnInt:    (*types.Arena).Int,
-	columnFloat:  (*types.Arena).Float,
+	columnString:  func(a *types.Arena) types.Type { return a.String(0) },
+	columnInt:     func(a *types.Arena) types.Type { return a.Benevolent(a.Int(), a.String(types.Numeric)) },
+	columnFloat:   func(a *types.Arena) types.Type { return a.Benevolent(a.Float(), a.String(types.Numeric)) },
+	columnDecimal: func(a *types.Arena) types.Type { return a.Benevolent(a.Int(), a.Float(), a.String(types.Numeric)) },
 }
 
 func (c column) of(a *types.Arena) types.Type {

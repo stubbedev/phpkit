@@ -30,12 +30,16 @@ func requestReturns() []extension.Return {
 	}
 }
 
+// serverItems are the entries that are no plain text: filter_var() makes text of
+// the numbers.
 var serverItems = map[string]func(a *types.Arena) types.Type{
-	serverTime:      (*types.Arena).Int,
-	serverTimeFloat: (*types.Arena).Float,
-	serverArgc:      (*types.Arena).Int,
+	serverTime:      numericText,
+	serverTimeFloat: numericText,
+	serverArgc:      numericText,
 	serverArgv:      func(a *types.Arena) types.Type { return a.List(a.String(0), types.MaybeEmpty) },
 }
+
+func numericText(a *types.Arena) types.Type { return a.String(types.Numeric) }
 
 func filtered(c analyzer.Call) bool {
 	filter := extension.ArgNamed(c, filterArg, paramFilter)

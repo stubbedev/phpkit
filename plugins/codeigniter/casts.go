@@ -53,7 +53,7 @@ func jsonCast(a *types.Arena, params []string) types.Type {
 	if slices.Contains(params, castArray) {
 		return mixedArray(a)
 	}
-	return objectCast(a, params)
+	return a.Benevolent(objectCast(a, params), mixedArray(a))
 }
 
 func enumCast(a *types.Arena, params []string) types.Type {
