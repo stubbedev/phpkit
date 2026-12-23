@@ -923,8 +923,23 @@ builtinkeys.php:46:5 impossible-condition is_callable($n, true, $name) is always
         $map->jsonSerialize(),
     ] => array{int, array|false, array{int, int}, array|false, string|false, int<0, 5>, string|false, string|null, int|false, array{BcMath\Number, BcMath\Number}, array|false, array|stdClass}
 10:5 scope $stat: EvStat, $unpacker: MessagePackUnpacker, $redis: Redis, $servers: RedisArray, $map: Ds\Map, $draw: ImagickDraw, $buffer: EventBuffer, $request: EventHttpRequest, $number: BcMath\Number, $text: string, $offset: int
+26:20 enforced \EventBuffer $buffer
+26:42 enforced \Grpc\Server $server
+26:64 enforced \Swoole\Coroutine\Http2\Client $client
+28:13 $buffer => EventBuffer
+28:27 1 => 1
+28:13 $buffer->read(1) => string|null
+28:31 $server => Grpc\Server
+28:53 '0.0.0.0:0' => '0.0.0.0:0'
+28:31 $server->addHttp2Port('0.0.0.0:0') => int
+28:67 $client => Swoole\Coroutine\Http2\Client
+28:82 'missing' => 'missing'
+28:67 $client->stats('missing') => array|int|null
+28:12 [$buffer->read(1), $server->addHttp2Port('0.0.0.0:0'), $client->stats('missing')] => array{string|null, int, array|int|null}
+28:5 scope $buffer: EventBuffer, $server: Grpc\Server, $client: Swoole\Coroutine\Http2\Client
 builtinmethodresults.php:5:1 missing-type-arguments BuiltinMethodResults\results has parameter $map with generic Ds\Map but no type arguments
 builtinmethodresults.php:5:1 missing-iterable-value-type BuiltinMethodResults\results return type with no value type in iterable type array
+builtinmethodresults.php:26:1 missing-iterable-value-type BuiltinMethodResults\connected return type with no value type in iterable type array
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 6:41 enforced \Collator $collator
 6:62 enforced \DateTimeImmutable $at

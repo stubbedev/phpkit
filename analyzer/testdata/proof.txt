@@ -131,6 +131,19 @@ raised.php:46:5 uncaught-error Error can be thrown here, and nothing catches or 
 raised.php:47:26 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 raised.php:47:5 uncaught-error Error can be thrown here, and nothing catches or declares it
 raised.php:52:12 unproven-call nothing shows that igbinary_unserialize accepts these arguments
+raised.php:59:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+raised.php:60:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+raised.php:61:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+raised.php:61:5 unused-pure-result calling str_getcsv on its own has no effect: it is pure and its result is not used
+raised.php:63:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+raised.php:64:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+raised.php:70:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+raised.php:70:40 invalid-argument argument $flags of preg_match expects int-mask<0, 256, 512>, 2 given
+raised.php:71:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+raised.php:71:40 invalid-argument argument $flags of preg_match expects int-mask<0, 256, 512>, int given
+raised.php:73:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+raised.php:78:31 invalid-argument argument $reschedule_cb of EvPeriodic::__construct expects (callable(EvPeriodic, float): float)|null, Closure(string): int<0, max> given
+raised.php:81:49 invalid-argument argument $onNewSocket of ZMQContext::getSocket expects (callable(ZMQSocket, string|null): mixed)|null, Closure(string): int<0, max> given
 scopes.php:9:1 missing-type-arguments Scopes\rebound has parameter $builtin with generic ArrayObject but no type arguments
 scopes.php:14:5 unproven-call nothing shows that Closure::bindTo accepts these arguments
 scopes.php:15:5 unused-pure-result calling bind on its own has no effect: it is pure and its result is not used

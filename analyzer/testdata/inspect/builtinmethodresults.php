@@ -22,3 +22,8 @@ function results(\EvStat $stat, \MessagePackUnpacker $unpacker, \Redis $redis, \
         $map->jsonSerialize(),
     ];
 }
+
+function connected(\EventBuffer $buffer, \Grpc\Server $server, \Swoole\Coroutine\Http2\Client $client): array
+{
+    return [$buffer->read(1), $server->addHttp2Port('0.0.0.0:0'), $client->stats('missing')];
+}

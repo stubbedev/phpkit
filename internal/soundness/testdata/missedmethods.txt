@@ -1,8 +1,4 @@
 methods/Closure.php getCurrent( Error: Current function is not a closure
 methods/ReflectionFunction.php \ReflectionFunction( TypeError: {closure:method51449_invoke():1829}(): Argument #1 ($x) must be of type int, array given
-methods/SplTempFileObject.php fputcsv( ValueError: SplFileObject::fputcsv(): Argument #2 ($separator) must be a single character
-methods/EvPeriodic.php \EvPeriodic( ArgumentCountError: strlen() expects exactly 1 argument, 2 given
-methods/EvLoop.php periodic( ArgumentCountError: strlen() expects exactly 1 argument, 2 given
 methods/Swoole_Async_Client.php getSocket( Error: Call to undefined method Swoole\Async\Client::getSocket()
 methods/Swoole_Coroutine_Http_Client.php setData( ValueError: Swoole\Coroutine\Http\Client::setData(): Argument #2 ($length) can only be specified for a stream resource
-methods/ZMQContext.php getSocket( ArgumentCountError: strlen() expects exactly 1 argument, 2 given
