@@ -32,6 +32,7 @@ doctrine/checks.php:106 $value = $connection->fetchOne('SELECT 1') => mixed
 doctrine/checks.php:107 $rows = $connection->fetchAllAssociative('SELECT 1 AS one') => list<array<string, mixed>>
 doctrine/checks.php:108 $column = $connection->fetchFirstColumn('SELECT 1') => list<mixed>
 doctrine/checks.php:109 $pairs = $connection->fetchAllKeyValue('SELECT 1, 2') => array<mixed, mixed>
+laminas/services.php:80 $all = $options->toArray() => array<string, mixed>
 laravel/models.php:30 $tags = $book->tags => array<__benevolent<int|string>, mixed>|null
 laravel/models.php:109 $attributes = $author->getAttributes() => array<string, mixed>
 laravel/models.php:110 $array = $author->toArray() => array
@@ -62,6 +63,78 @@ laravel/services.php:178 $header = $request->header('Host') => array|string|null
 laravel/services.php:179 $absent = $request->header('X-Absent') => array|string|null
 laravel/services.php:183 $only = $request->only(['a']) => array
 laravel/services.php:188 $validated = $validator->validated() => array
+nette/forms.php:24 $titleValue = $title->getValue() => mixed
+nette/forms.php:25 $checked = $check->getValue() => mixed
+nette/forms.php:26 $values = $form->getValues('array') => array<int|string, mixed>
+nette/forms.php:27 $object = $form->getValues() => Nette\Utils\ArrayHash<mixed>
+nette/utils.php:16 $title = $element->getTitle() => mixed
+nette/utils.php:17 $absent = $element->getMissing() => mixed
+nette/utils.php:21 $attributes = $element->attrs => array<string, mixed>
+nette/validators.php:13 $no = $value => mixed~int
+nette/validators.php:28 $no = $value => mixed~string
+nette/validators.php:43 $no = $value => mixed~(int|string)
+nette/validators.php:58 $no = $value => nonnull~int
+nette/validators.php:73 $no = $value => mixed
+nette/validators.php:88 $no = $value => mixed
+nette/validators.php:101 $yes = $value => list
+nette/validators.php:103 $no = $value => mixed~list
+nette/validators.php:110 $checked = $value => list
+nette/validators.php:116 $yes = $value => array
+nette/validators.php:118 $no = $value => mixed~array
+nette/validators.php:125 $checked = $value => array
+nette/validators.php:133 $no = $value => mixed~bool
+nette/validators.php:148 $no = $value => mixed~float
+nette/validators.php:163 $no = $value => mixed~scalar
+nette/validators.php:178 $no = $value => mixed
+nette/validators.php:191 $yes = $value => iterable
+nette/validators.php:193 $no = $value => mixed~iterable
+nette/validators.php:200 $checked = $value => iterable
+nette/validators.php:208 $no = $value => mixed~object
+nette/validators.php:223 $no = $value => nonnull
+nette/validators.php:238 $no = $value => mixed
+nette/validators.php:253 $no = $value => mixed
+nette/validators.php:268 $no = $value => mixed
+nette/validators.php:283 $no = $value => mixed
+nette/validators.php:298 $no = $value => mixed
+nette/validators.php:313 $no = $value => mixed
+nette/validators.php:328 $no = $value => mixed
+nette/validators.php:343 $no = $value => mixed
+nette/validators.php:358 $no = $value => mixed
+nette/validators.php:373 $no = $value => mixed
+nette/validators.php:388 $no = $value => mixed
+nette/validators.php:403 $no = $value => mixed
+nette/validators.php:418 $no = $value => mixed
+nette/validators.php:433 $no = $value => mixed
+nette/validators.php:448 $no = $value => mixed
+nette/validators.php:463 $no = $value => mixed
+nette/validators.php:478 $no = $value => mixed
+nette/validators.php:491 $yes = $value => array
+nette/validators.php:493 $no = $value => mixed
+nette/validators.php:500 $checked = $value => array
+nette/validators.php:506 $yes = $value => mixed
+nette/validators.php:508 $no = $value => mixed
+nette/validators.php:515 $checked = $value => mixed
+nette/validators.php:523 $no = $value => mixed~(float|int)
+nette/validators.php:536 $yes = $value => mixed
+nette/validators.php:545 $checked = $value => mixed
+nette/validators.php:553 $no = $value => mixed~resource
+nette/validators.php:568 $no = $value => mixed~App\Mailer
+nette/validators.php:581 $yes = $value => mixed
+nette/validators.php:583 $no = $value => mixed
+nette/validators.php:590 $checked = $value => mixed
+nette/validators.php:598 $no = $value => mixed
+nette/validators.php:613 $no = $value => mixed~(App\Mailer|string)
+nette/validators.php:628 $no = $value => mixed
+nette/validators.php:637 $no = $value => mixed
+nette/validators.php:646 $no = $value => mixed
+nette/validators.php:653 $yes = $value => list
+nette/validators.php:655 $no = $value => mixed~list
+nette/validators.php:662 $yes = $value => mixed
+nette/validators.php:664 $no = $value => mixed
+nette/validators.php:671 $yes = $value => mixed
+nette/validators.php:673 $no = $value => mixed
+nette/validators.php:707 $yes = $value => list
+nette/validators.php:709 $no = $value => mixed~list
 phpunit/checks.php:47 $array = $value => array
 phpunit/checks.php:77 $iterable = $value => iterable
 phpunit/checks.php:83 $list = $value => list

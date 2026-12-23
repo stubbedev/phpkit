@@ -1,0 +1,5 @@
+services:
+	mailer: App\Mailer
+	clock: App\ClockFactory::create
+	named:
+		create: App\Mailer
