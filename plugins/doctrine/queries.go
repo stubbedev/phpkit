@@ -5,6 +5,7 @@ import (
 
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/plugins/extension"
+	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
@@ -29,10 +30,12 @@ const (
 	methodGetArrayResult     = "getArrayResult"
 	methodToIterable         = "toIterable"
 	methodGetSingleScalar    = "getSingleScalarResult"
-	selectAs                 = " as "
-	selectSeparator          = string(rune(token.CharComma))
-	pathSeparator            = string(rune(token.CharDot))
+	methodGetScalarResult    = "getScalarResult"
+	methodGetSingleColumn    = "getSingleColumnResult"
+	methodSetHydrationMode   = "setHydrationMode"
 
+	hydrateBefore        = -1
+	hydrateOther         = 0
 	hydrateObject        = 1
 	hydrateArray         = 2
 	repositoryIndexByArg = 1
@@ -65,14 +68,60 @@ func (r *resolver) queryReturns() []extension.Return {
 		{On: extension.Callees(classEntityRepository, methodCreateQueryBuilder), Of: r.repositoryBuilder},
 		{On: extension.Callees(classEntityManager, methodCreateQueryBuilder), Of: r.emptyBuilder},
 		{On: extension.Callees(classQueryBuilder, methodGetQuery), Of: r.query},
-		{On: extension.Callees(classAbstractQuery, methodGetResult), Of: r.result(resultModeArg, listOf)},
-		{On: extension.Callees(classAbstractQuery, methodExecute), Of: r.result(executeModeArg, listOf)},
-		{On: extension.Callees(classAbstractQuery, methodGetOneOrNull), Of: r.result(resultModeArg, oneOrNull)},
-		{On: extension.Callees(classAbstractQuery, methodGetSingleResult), Of: r.result(resultModeArg, single)},
-		{On: extension.Callees(classAbstractQuery, methodToIterable), Of: r.result(iterableModeArg, iterable)},
+		{On: extension.Callees(classEntityManager, methodCreateQuery), Of: r.written},
+		{On: extension.Callees(classAbstractQuery, methodGetResult), Of: r.result(resultModeArg, true, listOf)},
+		{On: extension.Callees(classAbstractQuery, methodExecute), Of: r.result(executeModeArg, false, listOf)},
+		{On: extension.Callees(classAbstractQuery, methodGetOneOrNull), Of: r.result(resultModeArg, false, oneOrNull)},
+		{On: extension.Callees(classAbstractQuery, methodGetSingleResult), Of: r.result(resultModeArg, false, single)},
+		{On: extension.Callees(classAbstractQuery, methodToIterable), Of: r.result(iterableModeArg, false, iterable)},
 		{On: extension.Callees(classAbstractQuery, methodGetArrayResult), Of: r.arrayResult},
 		{On: extension.Callees(classAbstractQuery, methodGetSingleScalar), Of: r.singleScalar},
+		{On: extension.Callees(classAbstractQuery, methodGetSingleColumn), Of: r.singleColumn},
 	}
+}
+
+// queryUpdates follow the hydration mode of a query: a call that asks for one
+// leaves it to the later calls that do not.
+func (r *resolver) queryUpdates() []extension.Return {
+	return []extension.Return{
+		{On: extension.Callees(classAbstractQuery, methodGetResult), Of: hydrates(resultModeArg, hydrateObject)},
+		{On: extension.Callees(classAbstractQuery, methodSetHydrationMode, methodGetOneOrNull, methodGetSingleResult), Of: hydrates(resultModeArg, hydrateBefore)},
+		{On: extension.Callees(classAbstractQuery, methodExecute, methodToIterable), Of: hydrates(executeModeArg, hydrateBefore)},
+		{On: extension.Callees(classAbstractQuery, methodGetArrayResult, methodGetScalarResult, methodGetSingleScalar, methodGetSingleColumn), Of: hydratesOtherwise},
+	}
+}
+
+func hydrates(modeArg int, usual int64) func(analyzer.Call) (types.Type, bool) {
+	return func(c analyzer.Call) (types.Type, bool) {
+		mode := usual
+		if given(c.Args, modeArg) {
+			mode = hydrateOther
+			if c.Args[modeArg].Kind() == types.KindIntLit {
+				mode = c.Args[modeArg].IntValue()
+			}
+		}
+		switch mode {
+		case hydrateBefore:
+			return types.Type{}, false
+		case hydrateObject:
+			result, ok := selected(c.Receiver)
+			if !ok {
+				return types.Type{}, false
+			}
+			return c.Arena.Named(c.Receiver.Class(), types.Exact, result), true
+		}
+		return hydratesOtherwise(c)
+	}
+}
+
+// hydratesOtherwise marks a query that no longer gives objects by a second type
+// argument.
+func hydratesOtherwise(c analyzer.Call) (types.Type, bool) {
+	result, ok := selected(c.Receiver)
+	if !ok {
+		return types.Type{}, false
+	}
+	return c.Arena.Named(c.Receiver.Class(), types.Exact, result, c.Arena.IntLit(hydrateOther)), true
 }
 
 type builder struct {
@@ -82,6 +131,22 @@ type builder struct {
 
 func (b builder) build(dst *types.Arena) types.Type {
 	return dst.Named(b.class, types.Exact, b.from, b.alias, b.selection)
+}
+
+func (b builder) dql() string {
+	var dql strings.Builder
+	dql.WriteString(dqlSelect)
+	for item := range b.selection.Elems() {
+		if dql.Len() > len(dqlSelect) {
+			dql.WriteString(dqlListSeparator)
+		}
+		dql.WriteString(item.Value().Literal())
+	}
+	dql.WriteString(dqlFrom)
+	dql.WriteString(b.from.Class())
+	dql.WriteString(dqlSpace)
+	dql.WriteString(b.alias.Literal())
+	return dql.String()
 }
 
 func stateOf(t types.Type) (builder, bool) {
@@ -140,9 +205,7 @@ func (r *resolver) withSelection(dst *types.Arena, b builder, prior types.Type, 
 		if a.Kind() != types.KindStringLit {
 			return dst.Named(b.class, types.Exact)
 		}
-		for part := range strings.SplitSeq(a.Literal(), selectSeparator) {
-			r.items = append(r.items, dst.ShapeItem(dst.IntLit(int64(len(r.items))), dst.StringLit(strings.TrimSpace(part)), false))
-		}
+		r.items = append(r.items, dst.ShapeItem(dst.IntLit(int64(len(r.items))), dst.Import(a), false))
 	}
 	b.selection = dst.Shape(types.ShapeSpec{Items: r.items, List: true})
 	return b.build(dst)
@@ -186,82 +249,30 @@ func (r *resolver) join(c analyzer.Call) (types.Type, bool) {
 
 func (r *resolver) query(c analyzer.Call) (types.Type, bool) {
 	b, ok := stateOf(c.Receiver)
-	if !ok || c.Returns.Kind() != types.KindNamed {
+	if !ok || b.from.Kind() != types.KindNamed || b.alias.Kind() != types.KindStringLit || b.selection.Kind() != types.KindShape {
 		return types.Type{}, false
 	}
-	result, ok := r.resultOf(c.Arena, b)
+	return r.queryOf(c, b.dql())
+}
+
+// written is the query that DQL in a literal asks for.
+func (r *resolver) written(c analyzer.Call) (types.Type, bool) {
+	i, ok := extension.Argument(c, dqlArg, paramDQL)
+	if !ok || c.Args[i].Kind() != types.KindStringLit {
+		return types.Type{}, false
+	}
+	return r.queryOf(c, c.Args[i].Literal())
+}
+
+func (r *resolver) queryOf(c analyzer.Call, dql string) (types.Type, bool) {
+	if c.Returns.Kind() != types.KindNamed {
+		return types.Type{}, false
+	}
+	row, ok := r.rowOf(c.Arena, dql)
 	if !ok {
 		return types.Type{}, false
 	}
-	return c.Arena.Named(c.Returns.Class(), types.Exact, result), true
-}
-
-func (r *resolver) resultOf(dst *types.Arena, b builder) (types.Type, bool) {
-	if b.from.Kind() != types.KindNamed || b.alias.Kind() != types.KindStringLit || b.selection.Kind() != types.KindShape {
-		return types.Type{}, false
-	}
-	m, ok := r.entity(b.from.Class())
-	if !ok {
-		return types.Type{}, false
-	}
-	alias := b.alias.Literal()
-	r.items = r.items[:0]
-	whole := false
-	for item := range b.selection.Elems() {
-		expr, name, ok := splitAlias(item.Value().Literal())
-		if !ok {
-			return types.Type{}, false
-		}
-		if expr == alias && name == token.TextNone && !whole {
-			whole = true
-			continue
-		}
-		path, ok := strings.CutPrefix(expr, alias)
-		if !ok {
-			return types.Type{}, false
-		}
-		path, ok = strings.CutPrefix(path, pathSeparator)
-		if !ok {
-			return types.Type{}, false
-		}
-		col, ok := m.column(path)
-		if !ok || col.link != scalarField {
-			return types.Type{}, false
-		}
-		if name == token.TextNone {
-			name = path
-		}
-		r.items = append(r.items, dst.ShapeItem(dst.StringLit(name), dst.Import(col.typ), false))
-	}
-	switch {
-	case whole && len(r.items) == 0:
-		return dst.Named(m.class, types.Exact), true
-	case !whole && len(r.items) > 0:
-		return dst.Shape(types.ShapeSpec{Items: r.items}), true
-	}
-	return types.Type{}, false
-}
-
-func splitAlias(item string) (expr, name string, ok bool) {
-	for i := 0; i+len(selectAs) <= len(item); i++ {
-		if strings.EqualFold(item[i:i+len(selectAs)], selectAs) {
-			expr, name = item[:i], strings.TrimSpace(item[i+len(selectAs):])
-			return expr, name, identifier(name)
-		}
-	}
-	return item, token.TextNone, true
-}
-
-func identifier(name string) bool {
-	if name == token.TextNone {
-		return false
-	}
-	for i := range len(name) {
-		if name[i] == token.CharBackslash || !nameByte(name[i]) {
-			return false
-		}
-	}
-	return true
+	return c.Arena.Named(c.Returns.Class(), types.Exact, row), true
 }
 
 func single(_ *types.Arena, result types.Type) types.Type { return result }
@@ -270,10 +281,12 @@ func iterable(a *types.Arena, result types.Type) types.Type {
 	return a.Iterable(a.Mixed(types.MixedAny), result)
 }
 
-func (r *resolver) result(modeArg int, shape func(*types.Arena, types.Type) types.Type) func(analyzer.Call) (types.Type, bool) {
+// result is what a method gives that hydrates as its argument says, and without
+// one always objects or what the query was last told.
+func (r *resolver) result(modeArg int, always bool, shape func(*types.Arena, types.Type) types.Type) func(analyzer.Call) (types.Type, bool) {
 	return func(c analyzer.Call) (types.Type, bool) {
-		result, ok := resultType(c.Receiver)
-		if !ok {
+		result, ok := selected(c.Receiver)
+		if !ok || !always && !given(c.Args, modeArg) && c.Receiver.Len() != 1 {
 			return types.Type{}, false
 		}
 		row, ok := hydrated(c.Arena, c.Args, modeArg, result)
@@ -284,8 +297,9 @@ func (r *resolver) result(modeArg int, shape func(*types.Arena, types.Type) type
 	}
 }
 
-func resultType(query types.Type) (types.Type, bool) {
-	if query.Kind() != types.KindNamed || query.Len() != 1 {
+// selected is what a query selects, hydrated as objects.
+func selected(query types.Type) (types.Type, bool) {
+	if query.IsNil() || query.Kind() != types.KindNamed || query.Len() == 0 {
 		return types.Type{}, false
 	}
 	return query.At(0), true
@@ -316,7 +330,7 @@ func arrayRow(dst *types.Arena, result types.Type) types.Type {
 }
 
 func (r *resolver) arrayResult(c analyzer.Call) (types.Type, bool) {
-	result, ok := resultType(c.Receiver)
+	result, ok := selected(c.Receiver)
 	if !ok {
 		return types.Type{}, false
 	}
@@ -324,8 +338,62 @@ func (r *resolver) arrayResult(c analyzer.Call) (types.Type, bool) {
 }
 
 func (r *resolver) singleScalar(c analyzer.Call) (types.Type, bool) {
-	if result, ok := resultType(c.Receiver); ok && result.Kind() == types.KindShape && result.Len() == 1 {
-		return c.Arena.Import(result.At(0).Value()), true
+	if t, ok := r.onlyColumn(c); ok {
+		return t, true
 	}
 	return c.Arena.Import(r.scalar), true
+}
+
+func (r *resolver) singleColumn(c analyzer.Call) (types.Type, bool) {
+	t, ok := r.onlyColumn(c)
+	if !ok {
+		return types.Type{}, false
+	}
+	return listOf(c.Arena, t), true
+}
+
+// onlyColumn is the value of the one column a query selects, as the database
+// gives it: scalar results are not converted.
+func (r *resolver) onlyColumn(c analyzer.Call) (types.Type, bool) {
+	result, ok := selected(c.Receiver)
+	if !ok || result.Kind() != types.KindShape || result.Len() != 1 {
+		return types.Type{}, false
+	}
+	var raw []types.Type
+	for atom := range result.At(0).Value().Atoms() {
+		t, ok := r.stored(c.Arena, atom)
+		if !ok {
+			return types.Type{}, false
+		}
+		raw = append(raw, t)
+	}
+	return c.Arena.Union(raw...), true
+}
+
+// stored is what the drivers give for a column whose field has the type. They
+// disagree on booleans and on numbers with decimals.
+func (r *resolver) stored(dst *types.Arena, field types.Type) (types.Type, bool) {
+	switch field.Kind() {
+	case types.KindNull, types.KindInt, types.KindIntLit:
+		return dst.Import(field), true
+	case types.KindBool, types.KindTrue, types.KindFalse:
+		return dst.Union(dst.Bool(), dst.IntRange(types.Range{Min: 0, Max: 1, HasMin: true, HasMax: true})), true
+	case types.KindFloat:
+		return dst.Union(dst.Int(), dst.Float(), dst.String(types.Numeric)), true
+	case types.KindString:
+		if field.StringFlags()&types.Numeric != 0 {
+			return dst.Union(dst.Int(), dst.Float(), dst.String(types.Numeric)), true
+		}
+		return dst.String(0), true
+	case types.KindNamed:
+		k, ok := r.cb.Class(field.Class())
+		if !ok {
+			return types.Type{}, false
+		}
+		if k.Decl().Kind() == symbols.Enum && !k.Decl().Backing().IsNil() {
+			return dst.Import(k.Decl().Backing()), true
+		}
+		return dst.String(0), k.Extends(token.TextDateTimeInterface) || k.Extends(token.TextDateInterval)
+	}
+	return types.Type{}, false
 }

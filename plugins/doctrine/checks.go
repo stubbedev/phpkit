@@ -3,6 +3,8 @@ package doctrine
 import (
 	"strings"
 
+	sqlast "github.com/ajitpratap0/GoSQLX/pkg/sql/ast"
+
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/plugins/extension"
 	"github.com/stubbedev/phpkit/symbols"
@@ -32,11 +34,10 @@ const (
 	paramCriteria     = "criteria"
 	paramFrom         = "from"
 	paramDQL          = "dql"
-	dqlFrom           = "FROM"
-	dqlJoin           = "JOIN"
 	criteriaArg       = 0
 	orderByArg        = 1
 	fromArg           = 0
+	pathSeparator     = string(rune(token.CharDot))
 	dqlArg            = 0
 )
 
@@ -146,13 +147,16 @@ func (r *resolver) dqlClasses(c analyzer.Call) {
 	if !ok || c.Args[i].Kind() != types.KindStringLit {
 		return
 	}
-	introduced := false
-	for word := range strings.FieldsSeq(c.Args[i].Literal()) {
-		if introduced && strings.Contains(word, token.TextNamespaceSeparator) && nameEnd(word, 0) == len(word) {
-			r.reportClass(c, i, word)
-		}
-		introduced = strings.EqualFold(word, dqlFrom) || strings.EqualFold(word, dqlJoin)
+	tree, ok := parseDQL(c.Args[i].Literal())
+	if !ok {
+		return
 	}
+	sqlast.Inspect(tree, func(n sqlast.Node) bool {
+		if class, ok := className(tableOf(n)); ok {
+			r.reportClass(c, i, class)
+		}
+		return true
+	})
 }
 
 func (r *resolver) reportClass(c analyzer.Call, arg int, class string) {

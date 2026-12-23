@@ -64,7 +64,7 @@ func (m *App) Extend(cb *codex.Codebase) analyzer.Extender {
 			Methods: []analyzer.MethodsExtension{r}, PropertyTypes: []analyzer.PropertyTypeExtension{r},
 			ReturnTypes: extension.ReturnTypes(r.repositoryReturns(), updates, r.queryReturns()),
 			Checks:      extension.Checks(r.checks()),
-			SelfOuts:    extension.SelfOuts(updates),
+			SelfOuts:    extension.SelfOuts(slices.Concat(updates, r.queryUpdates())),
 		}
 	}
 }

@@ -14,7 +14,7 @@ checks.php:17 $bySlug = $users->findBySlug('s') => mixed
 checks.php:18 $userTags = $user->tags => Doctrine\Common\Collections\Collection<int, App\Entity\Tag>
 checks.php:19 $postTags = $post->tags => Doctrine\Common\Collections\Collection<int, App\Entity\Tag>
 checks.php:20 $firstTag = $user->tags->first() => App\Entity\Tag|false
-checks.php:25 $valid = $em->createQuery('SELECT u FROM App\Entity\User u JOIN u.posts p') => Doctrine\ORM\Query
+checks.php:25 $valid = $em->createQuery('SELECT u FROM App\Entity\User u JOIN u.posts p') => Doctrine\ORM\Query<App\Entity\User>
 checks.php:26 $missing = $em->createQuery('SELECT g FROM App\Entity\Ghost g') => Doctrine\ORM\Query
 checks.php:27 $builder = $em->createQueryBuilder()->select('g')->from('App\Entity\Ghost', 'g') => Doctrine\ORM\QueryBuilder
 checks.php:32 $qb = $em->createQueryBuilder() => Doctrine\ORM\QueryBuilder<null, null, null>
@@ -55,8 +55,8 @@ queries.php:26 $fields = $em->createQueryBuilder()->select('u.email, u.nickname 
 queries.php:27 $fieldsOne = $users->createQueryBuilder('u')->select('u.status', 'u.createdAt')->getQuery()->getOneOrNullResult() => array{status: App\Entity\Status, createdAt: DateTimeImmutable}|null
 queries.php:28 $scalar = $users->createQueryBuilder('u')->select('u.email')->getQuery()->getSingleScalarResult() => string
 queries.php:29 $nullableScalar = $em->createQueryBuilder()->select('p.views')->from(Post::class, 'p')->getQuery()->getSingleScalarResult() => int|null
-queries.php:30 $count = $users->createQueryBuilder('u')->select('COUNT(u.id)')->getQuery()->getSingleScalarResult() => bool|float|int|string|null
-queries.php:31 $counted = $users->createQueryBuilder('u')->select('COUNT(u.id)')->getQuery()->getResult() => mixed
+queries.php:30 $count = $users->createQueryBuilder('u')->select('COUNT(u.id)')->getQuery()->getSingleScalarResult() => int<0, max>
+queries.php:31 $counted = $users->createQueryBuilder('u')->select('COUNT(u.id)')->getQuery()->getResult() => list<array{1: int<0, max>}>
 queries.php:32 $joined = $users->createQueryBuilder('u')->leftJoin('u.posts', 'p')->addSelect('p')->getQuery()->getResult() => mixed
 queries.php:33 $joinOnly = $users->createQueryBuilder('u')->join('u.posts', 'p')->getQuery()->getResult() => list<App\Entity\User>
 queries.php:34 $indexed = $users->createQueryBuilder('u', 'u.id')->getQuery()->getResult() => mixed
@@ -65,13 +65,23 @@ queries.php:36 $association = $em->createQueryBuilder()->select('p.author')->fro
 queries.php:37 $unknownField = $em->createQueryBuilder()->select('p.nope')->from(Post::class, 'p')->getQuery()->getResult() => mixed
 queries.php:38 $twoFroms = $em->createQueryBuilder()->select('u')->from(User::class, 'u')->from(Post::class, 'p')->getQuery()->getResult() => mixed
 queries.php:39 $unknownBuilder = $given->getQuery()->getResult() => mixed
-queries.php:40 $dql = $em->createQuery('SELECT u FROM App\Entity\User u')->getResult() => mixed
-queries.php:41 $anyScalar = $em->createQuery('SELECT COUNT(u) FROM App\Entity\User u')->getSingleScalarResult() => bool|float|int|string|null
-queries.php:42 $expr = $qb->expr()->eq('u.email', ':email') => Doctrine\ORM\Query\Expr\Comparison
-queries.php:43 $andX = $qb->expr()->andX($expr, $qb->expr()->like('u.nickname', ':n')) => Doctrine\ORM\Query\Expr\Andx
-queries.php:44 $isNull = $qb->expr()->isNull('u.nickname') => string
-queries.php:45 $where = $qb->where($andX) => Doctrine\ORM\QueryBuilder<App\Entity\User, 'u', array{'u'}>
-queries.php:46 $passed = takesBuilder($qb) => Doctrine\ORM\Query
+queries.php:40 $dql = $em->createQuery('SELECT u FROM App\Entity\User u')->getResult() => list<App\Entity\User>
+queries.php:41 $anyScalar = $em->createQuery('SELECT COUNT(u) FROM App\Entity\User u')->getSingleScalarResult() => int<0, max>
+queries.php:42 $withJoin = $em->createQuery('SELECT DISTINCT u FROM App\Entity\User u LEFT JOIN u.posts p WITH p.views > :views WHERE u.id = ?1')->getResult() => list<App\Entity\User>
+queries.php:43 $written = $em->createQuery('SELECT u.email, u.nickname AS nick, COUNT(u.id) AS total FROM App\Entity\User AS u GROUP BY u.email')->getResult() => list<array{email: string, nick: string|null, total: int<0, max>}>
+queries.php:44 $hidden = $em->createQuery('SELECT u.email AS HIDDEN mail, u FROM App\Entity\User u')->getResult() => mixed
+queries.php:45 $keyed = $em->createQuery('SELECT u FROM App\Entity\User u INDEX BY u.id')->getResult() => mixed
+queries.php:46 $twoRoots = $em->createQuery('SELECT u FROM App\Entity\User u, App\Entity\Post p')->getResult() => mixed
+queries.php:47 $updated = $em->createQuery('UPDATE App\Entity\User u SET u.email = :mail')->execute() => mixed
+queries.php:48 $lostJoin = $em->createQuery('SELECT u FROM App\Entity\User u JOIN App\Entity\Lost l WITH l.id = u.id') => Doctrine\ORM\Query<App\Entity\User>
+queries.php:49 $lostInside = $em->createQuery('SELECT u FROM App\Entity\User u WHERE u.id IN (SELECT l.id FROM App\Entity\Lost l)') => Doctrine\ORM\Query<App\Entity\User>
+queries.php:50 $expr = $qb->expr()->eq('u.email', ':email') => Doctrine\ORM\Query\Expr\Comparison
+queries.php:51 $andX = $qb->expr()->andX($expr, $qb->expr()->like('u.nickname', ':n')) => Doctrine\ORM\Query\Expr\Andx
+queries.php:52 $isNull = $qb->expr()->isNull('u.nickname') => string
+queries.php:53 $where = $qb->where($andX) => Doctrine\ORM\QueryBuilder<App\Entity\User, 'u', array{'u'}>
+queries.php:54 $passed = takesBuilder($qb) => Doctrine\ORM\Query
+queries.php:48:34 doctrine-dql DQL: class App\Entity\Lost is not defined
+queries.php:49:36 doctrine-dql DQL: class App\Entity\Lost is not defined
 repositories.php:16 $users = $em->getRepository(User::class) => App\Repository\UserRepository
 repositories.php:17 $posts = $em->getRepository(Post::class) => App\Repository\PostRepository
 repositories.php:18 $profiles = $em->getRepository(Profile::class) => Doctrine\ORM\EntityRepository<App\Entity\Profile>

@@ -39,6 +39,14 @@ function queries(EntityManagerInterface $em, UserRepository $users, QueryBuilder
     $unknownBuilder = $given->getQuery()->getResult();
     $dql = $em->createQuery('SELECT u FROM App\Entity\User u')->getResult();
     $anyScalar = $em->createQuery('SELECT COUNT(u) FROM App\Entity\User u')->getSingleScalarResult();
+    $withJoin = $em->createQuery('SELECT DISTINCT u FROM App\Entity\User u LEFT JOIN u.posts p WITH p.views > :views WHERE u.id = ?1')->getResult();
+    $written = $em->createQuery('SELECT u.email, u.nickname AS nick, COUNT(u.id) AS total FROM App\Entity\User AS u GROUP BY u.email')->getResult();
+    $hidden = $em->createQuery('SELECT u.email AS HIDDEN mail, u FROM App\Entity\User u')->getResult();
+    $keyed = $em->createQuery('SELECT u FROM App\Entity\User u INDEX BY u.id')->getResult();
+    $twoRoots = $em->createQuery('SELECT u FROM App\Entity\User u, App\Entity\Post p')->getResult();
+    $updated = $em->createQuery('UPDATE App\Entity\User u SET u.email = :mail')->execute();
+    $lostJoin = $em->createQuery('SELECT u FROM App\Entity\User u JOIN App\Entity\Lost l WITH l.id = u.id');
+    $lostInside = $em->createQuery('SELECT u FROM App\Entity\User u WHERE u.id IN (SELECT l.id FROM App\Entity\Lost l)');
     $expr = $qb->expr()->eq('u.email', ':email');
     $andX = $qb->expr()->andX($expr, $qb->expr()->like('u.nickname', ':n'));
     $isNull = $qb->expr()->isNull('u.nickname');
