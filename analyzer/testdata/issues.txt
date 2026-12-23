@@ -1427,6 +1427,7 @@ throwinstance.php:41:14 dead-catch InvalidArgumentException is caught, but the t
 throwinstance.php:58:18 dead-catch App\ThrowInstance\SpecificFailure is caught, but the try block never throws it
 throwinstance.php:69:14 dead-catch App\ThrowInstance\SpecificFailure is caught, but the try block never throws it
 throwinstance.php:87:14 dead-catch App\ThrowInstance\SpecificFailure is caught, but the try block never throws it
+throwinstance.php:93:10 inaccessible-method method App\ThrowInstance\Failure::__clone() is not visible here
 throwinstance.php:96:14 dead-catch App\ThrowInstance\SpecificFailure is caught, but the try block never throws it
 throwpoints.php:10:14 dead-catch DivisionByZeroError is caught, but the try block never throws it
 throwpoints.php:19:14 dead-catch ArithmeticError is caught, but the try block never throws it

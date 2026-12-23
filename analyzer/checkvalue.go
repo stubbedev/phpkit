@@ -1097,6 +1097,7 @@ func (a *Analyzer) unsetOffset(e ast.Expr, s *scope) {
 	if e.Kind() == ast.KindVariable {
 		a.noteReleased(e, a.expr(e, s))
 	} else {
+		a.unsetWithin(e, s)
 		outer := a.enterUndefinedRead(unsetRead)
 		a.noteReleased(e, a.expr(e, s))
 		a.leaveUndefinedRead(outer)

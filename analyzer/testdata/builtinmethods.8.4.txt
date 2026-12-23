@@ -53,6 +53,7 @@ overrides.php:174:5 incompatible-tentative-return App\Overrides\Cursor::current 
 overrides.php:189:5 incompatible-tentative-return App\Overrides\Cursor::rewind returns int, which the tentative return type void does not cover
 overrides.php:202:5 incompatible-override App\Overrides\Connection::quote() misses parameter #2 $type, unlike the overridden method of PDO
 overrides.php:215:5 override-final-method method Exception::getMessage() is final and cannot be overridden
+overrides.php:220:5 non-public-magic-method magic method App\Overrides\Failure::__toString() must be public
 overrides.php:220:5 less-visible-override App\Overrides\Failure::__toString() is protected, but the overridden method of Exception is public
 overrides.php:233:5 incompatible-tentative-return App\Overrides\Document::getElementsByTagName returns an undeclared type, which the tentative return type DOMNodeList does not cover
 overrides.php:228:42 invalid-param-default the default of $value of App\Overrides\Document::createElement is 1, which string does not accept

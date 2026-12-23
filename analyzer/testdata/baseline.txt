@@ -1157,6 +1157,7 @@
 1 too-wide-property-type "thishandedout.php" "property ThisHandedOut\\DynamicCallee::$value is never assigned string, so it can be removed from the property type"
 1 too-wide-property-type "thishandedout.php" "property ThisHandedOut\\NamedCallee::$value is never assigned string, so it can be removed from the property type"
 1 too-wide-property-type "thishandedout.php" "property ThisHandedOut\\Registered::$value is never assigned string, so it can be removed from the property type"
+1 inaccessible-method "throwinstance.php" "method App\\ThrowInstance\\Failure::__clone() is not visible here"
 5 dead-catch "throwinstance.php" "App\\ThrowInstance\\SpecificFailure is caught, but the try block never throws it"
 1 dead-catch "throwinstance.php" "InvalidArgumentException is caught, but the try block never throws it"
 1 dead-catch "throwinstance.php" "RuntimeException is caught, but the try block never throws it"

@@ -4945,8 +4945,8 @@ comparedoffsets.php:15:1 void-without-effects ComparedOffsets\read returns nothi
 22:5 $case = constant('Inspect\ConstantCalls\Suit::Hearts') => Inspect\ConstantCalls\Suit::Hearts
 22:5 scope $name: string, $first: bool, $extension: 10100, $namespaced: 5, $member: 'name'
 23:23 'Inspect\ConstantCalls\Options::class' => 'Inspect\\ConstantCalls\\Options::class'
-23:14 constant('Inspect\ConstantCalls\Options::class') => Inspect\ConstantCalls\Options::class
-23:5 $class = constant('Inspect\ConstantCalls\Options::class') => Inspect\ConstantCalls\Options::class
+23:14 constant('Inspect\ConstantCalls\Options::class') => mixed
+23:5 $class = constant('Inspect\ConstantCalls\Options::class') => mixed
 23:5 scope $name: string, $first: bool, $extension: 10100, $namespaced: 5, $member: 'name', $case: Inspect\ConstantCalls\Suit::Hearts
 24:24 $first => bool
 24:33 'PHP_OS' => 'PHP_OS'
@@ -4954,20 +4954,20 @@ comparedoffsets.php:15:1 void-without-effects ComparedOffsets\read returns nothi
 24:24 $first ? 'PHP_OS' : 'M_PI' => 'M_PI'|'PHP_OS'
 24:15 constant($first ? 'PHP_OS' : 'M_PI') => 3.141592653589793|non-falsy-string
 24:5 $either = constant($first ? 'PHP_OS' : 'M_PI') => 3.141592653589793|non-falsy-string
-24:5 scope $name: string, $first: bool, $extension: 10100, $namespaced: 5, $member: 'name', $case: Inspect\ConstantCalls\Suit::Hearts, $class: Inspect\ConstantCalls\Options::class
+24:5 scope $name: string, $first: bool, $extension: 10100, $namespaced: 5, $member: 'name', $case: Inspect\ConstantCalls\Suit::Hearts, $class: mixed
 25:25 'NO_SUCH_CONSTANT' => 'NO_SUCH_CONSTANT'
 25:16 constant('NO_SUCH_CONSTANT') => mixed
 25:5 $missing = constant('NO_SUCH_CONSTANT') => mixed
-25:5 scope $name: string, $first: bool, $extension: 10100, $namespaced: 5, $member: 'name', $case: Inspect\ConstantCalls\Suit::Hearts, $class: Inspect\ConstantCalls\Options::class, $either: 3.141592653589793|non-falsy-string
+25:5 scope $name: string, $first: bool, $extension: 10100, $namespaced: 5, $member: 'name', $case: Inspect\ConstantCalls\Suit::Hearts, $class: mixed, $either: 3.141592653589793|non-falsy-string
 26:31 'Inspect\ConstantCalls\Options::OTHER' => 'Inspect\\ConstantCalls\\Options::OTHER'
 26:22 constant('Inspect\ConstantCalls\Options::OTHER') => mixed
 26:5 $missingMember = constant('Inspect\ConstantCalls\Options::OTHER') => mixed
-26:5 scope $name: string, $first: bool, $extension: 10100, $namespaced: 5, $member: 'name', $case: Inspect\ConstantCalls\Suit::Hearts, $class: Inspect\ConstantCalls\Options::class, $either: 3.141592653589793|non-falsy-string, $missing: mixed
+26:5 scope $name: string, $first: bool, $extension: 10100, $namespaced: 5, $member: 'name', $case: Inspect\ConstantCalls\Suit::Hearts, $class: mixed, $either: 3.141592653589793|non-falsy-string, $missing: mixed
 27:25 $name => string
 27:16 constant($name) => mixed
 27:16 enforced constant($name)
 27:5 $unknown = constant($name) => mixed
-27:5 scope $name: string, $first: bool, $extension: 10100, $namespaced: 5, $member: 'name', $case: Inspect\ConstantCalls\Suit::Hearts, $class: Inspect\ConstantCalls\Options::class, $either: 3.141592653589793|non-falsy-string, $missing: mixed, $missingMember: mixed
+27:5 scope $name: string, $first: bool, $extension: 10100, $namespaced: 5, $member: 'name', $case: Inspect\ConstantCalls\Suit::Hearts, $class: mixed, $either: 3.141592653589793|non-falsy-string, $missing: mixed, $missingMember: mixed
 constantcalls.php:19:5 unread-variable variable $extension is never read
 constantcalls.php:20:5 unread-variable variable $namespaced is never read
 constantcalls.php:21:5 unread-variable variable $member is never read
@@ -7713,6 +7713,7 @@ intfold.php:24:5 unused-assignment value assigned to $compound is never read
 40:15 enforced $nothing()
 40:5 $result = $nothing() => null
 40:5 scope $nothing: InvokedObjects\Nothing
+invokedobjects.php:6:16 non-public-magic-method magic method InvokedObjects\Hidden::__invoke() must be public
 invokedobjects.php:6:16 unused-method private method InvokedObjects\Hidden::__invoke() is never called
 invokedobjects.php:33:59 possibly-invalid-function-call invoking InvokedObjects\Typed|null, which might not be callable
 invokedobjects.php:35:24 invalid-argument argument $n of InvokedObjects\Typed::__invoke expects int, 'a' given

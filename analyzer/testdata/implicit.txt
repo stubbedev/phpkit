@@ -2724,8 +2724,10 @@ shapefits.php:43:14 invalid-argument argument $p of Shapefits\U::l expects list<
 shapefits.php:44:14 invalid-argument argument $p of Shapefits\U::l expects list<int>, non-empty-array<int<1, max>, int> given
 shapefits.php:45:14 invalid-argument argument $p of Shapefits\U::l expects list<int>, array<int> given
 shapefits.php:46:14 invalid-argument argument $p of Shapefits\U::l expects list<int>, array<int|string, int> given
+shapefits.php:47:11 undefined-variable variable $zz is not defined
 shapefits.php:48:11 mixed-property-access property $a accessed on mixed
 shapefits.php:49:11 undefined-variable variable $zu is not defined
+shapefits.php:50:11 undefined-variable variable $zr is not defined
 shapefits.php:50:15 undefined-variable variable $zs is not defined
 stepoperands.php:9:1 missing-parameter-type App\StepOperands\step has parameter $u with no type
 stepoperands.php:9:1 missing-iterable-value-type App\StepOperands\step has parameter $it with no value type in iterable type iterable
@@ -2996,6 +2998,7 @@ unsetoffsets.php:60:28 invalid-argument argument $type of Unsetoffsets\show expe
 unsetoffsets.php:61:11 mixed-array-access offset 'a' accessed on mixed
 unsetoffsets.php:61:11 mixed-array-access offset 'b' accessed on mixed
 unsetoffsets.php:61:31 invalid-argument argument $type of Unsetoffsets\show expects Unsetoffsets\Nothing, mixed given
+unsetoffsets.php:62:11 undefined-variable variable $zz is not defined
 unsetoffsets.php:63:46 invalid-argument argument $type of Unsetoffsets\show expects Unsetoffsets\Nothing, array<string, int> given
 unsetoffsets.php:63:56 invalid-argument argument $type of Unsetoffsets\show expects Unsetoffsets\Nothing, int|null given
 unsetoffsets.php:64:57 invalid-argument argument $type of Unsetoffsets\show expects Unsetoffsets\Nothing, array{a: array{}} given

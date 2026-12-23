@@ -384,6 +384,7 @@ const (
 	UnprovenVarTag
 	UnprovenReturn
 	UnprovenResult
+	NonPublicMagicMethod
 	numCodes
 )
 
@@ -758,6 +759,7 @@ const (
 	codeUnprovenVarTag                         = "unproven-var-tag"
 	codeUnprovenReturn                         = "unproven-return"
 	codeUnprovenResult                         = "unproven-result"
+	codeNonPublicMagicMethod                   = "non-public-magic-method"
 
 	psalmInvalidDocblock                        = "InvalidDocblock"
 	psalmUndefinedVariable                      = "UndefinedVariable"
@@ -1101,6 +1103,7 @@ const (
 	psalmUnprovenVarTag                         = ""
 	psalmUnprovenReturn                         = ""
 	psalmUnprovenResult                         = ""
+	psalmNonPublicMagicMethod                   = ""
 
 	msgUndefinedVariable               = "variable $%s is not defined"
 	msgPossiblyUndefinedVariable       = "variable $%s might not be defined"
@@ -1271,6 +1274,7 @@ const (
 	msgDeprecatedSyntax                = "%s is deprecated since PHP %s"
 	msgMissingMagicSerialization       = "%s implements Serializable without %s(), which PHP 8.1 deprecates"
 	msgIncompatibleTentativeReturn     = "%s returns %s, which the tentative return type %s does not cover"
+	msgNonPublicMagicMethod            = "magic method %s::%s() must be public"
 	msgFinalPrivateMethod              = "private method %s::%s() cannot be final: no class can override it"
 	msgIgnoredArgument                 = "%s ignores its parameter $%s"
 	msgInvalidClone                    = "cloning %s, which is %s and not an object"
@@ -1709,6 +1713,7 @@ var codeTable = [MaxCodes]codeInfo{
 	UnprovenVarTag:                         {codeUnprovenVarTag, psalmUnprovenVarTag, proofRules, shapeFormatted, msgSpecific},
 	UnprovenReturn:                         {codeUnprovenReturn, psalmUnprovenReturn, proofRules, shapeFormatted, msgSpecific},
 	UnprovenResult:                         {codeUnprovenResult, psalmUnprovenResult, proofRules, shapeFormatted, msgSpecific},
+	NonPublicMagicMethod:                   {codeNonPublicMagicMethod, psalmNonPublicMagicMethod, 0, shapeMember, msgNonPublicMagicMethod},
 }
 
 const (

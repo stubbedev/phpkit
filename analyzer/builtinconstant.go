@@ -43,11 +43,8 @@ func (a *Analyzer) constantValue(name string) (types.Type, bool) {
 		return a.globalConstant(name)
 	}
 	k, ok := a.classNamed(class)
-	switch {
-	case !ok:
+	if !ok || strings.EqualFold(constant, token.TextClass) {
 		return types.Type{}, false
-	case strings.EqualFold(constant, token.TextClass):
-		return a.arena.ClassStringLit(k.Name()), true
 	}
 	a.quiet++
 	defer func() { a.quiet-- }()

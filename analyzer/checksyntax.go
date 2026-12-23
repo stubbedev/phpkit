@@ -299,6 +299,15 @@ func (a *Analyzer) unsetProperty(e ast.Expr, s *scope) {
 	}
 }
 
+func (a *Analyzer) unsetWithin(e ast.Expr, s *scope) {
+	for d, ok := ast.As[ast.ArrayDimFetch](e); ok; d, ok = ast.As[ast.ArrayDimFetch](e) {
+		e = d.Array()
+	}
+	if v, ok := ast.As[ast.Variable](e); ok {
+		a.unsetVariable(v, s)
+	}
+}
+
 func (a *Analyzer) unsetVariable(v ast.Variable, s *scope) {
 	name := ast.VariableName(a.src.Text, v)
 	if _, known := s.get(name); !known && !s.extracted() && !superglobals[name] && name != token.TextThis {

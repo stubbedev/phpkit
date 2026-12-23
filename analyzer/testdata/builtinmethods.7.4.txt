@@ -56,6 +56,7 @@ overrides.php:140:5 incompatible-override App\Overrides\Square::unit() is not st
 overrides.php:202:5 incompatible-override App\Overrides\Connection::quote() takes string as parameter #1 $string, which does not cover mixed, unlike the overridden method of PDO
 overrides.php:202:5 incompatible-override App\Overrides\Connection::quote() misses parameter #2 $paramtype, unlike the overridden method of PDO
 overrides.php:215:5 override-final-method method Exception::getMessage() is final and cannot be overridden
+overrides.php:220:5 non-public-magic-method magic method App\Overrides\Failure::__toString() must be public
 overrides.php:220:5 less-visible-override App\Overrides\Failure::__toString() is protected, but the overridden method of Exception is public
 overrides.php:228:42 invalid-param-default the default of $value of App\Overrides\Document::createElement is 1, which string does not accept
 overrides.php:235:9 invalid-return-statement App\Overrides\Document::getElementsByTagName returns 1, declared DOMNodeList<DOMElement>

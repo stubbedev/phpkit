@@ -1,9 +1,29 @@
 package analyzer
 
 import (
+	"strings"
+
 	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 )
+
+var publicMagicMethods = [...]string{
+	token.TextCall, token.TextCallStatic, token.TextGet, token.TextSet, token.TextIssetMethod, token.TextUnsetMethod, token.TextInvoke, token.TextToString,
+	token.TextSleep, token.TextWakeup, token.TextSerializeMethod, token.TextUnserializeMethod, token.TextDebugInfo, token.TextSetState,
+}
+
+func (a *Analyzer) publicMagic(k codex.Class, m codex.Member) {
+	if m.Visibility() == symbols.Public || !strings.HasPrefix(m.Name(), token.TextMagicPrefix) {
+		return
+	}
+	for _, name := range publicMagicMethods {
+		if strings.EqualFold(m.Name(), name) {
+			a.report(member(NonPublicMagicMethod, memberHead(m), k.Name(), m.Name()))
+		}
+	}
+}
 
 type magicScope struct {
 	class, trait, function bool

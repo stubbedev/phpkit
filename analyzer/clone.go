@@ -15,6 +15,7 @@ func (a *Analyzer) cloned(c ast.Clone, s *scope) types.Type {
 	if c.Args().IsNil() {
 		object := a.expr(c.Operand(), s)
 		a.clonedObject(object, c)
+		a.cloneAccess(object, c.Span())
 		return a.clonedAs(object)
 	}
 	return a.clonedCall(c.Args(), c.Span(), s)
@@ -39,6 +40,7 @@ func (a *Analyzer) clonedCall(passed ast.ArgList, at ast.Span, s *scope) types.T
 			object = arg.typ
 		}
 	}
+	a.cloneAccess(object, at)
 	for i, arg := range args {
 		if p, _ := target.paramFor(i, arg.name); p.name == paramWithProperties {
 			a.clonedWith(object, arg, s)
@@ -76,6 +78,25 @@ func (a *Analyzer) clonedObject(t types.Type, c ast.Clone) {
 		return
 	}
 	a.report(typed(InvalidClone, c.Span(), c.Operand().Span().Text(a.src.Text), t))
+}
+
+func (a *Analyzer) cloneAccess(object types.Type, at ast.Span) {
+	if object.IsNil() || !a.reports(codes(InaccessibleMethod)) {
+		return
+	}
+	for atom := range a.expand(object).Atoms() {
+		if atom.Kind() != types.KindNamed {
+			continue
+		}
+		k, ok := a.classNamed(atom.Class())
+		if !ok {
+			continue
+		}
+		look, ok := k.Method(token.TextCloneMethod)
+		if ok && !a.visible(visibilityQuery{receiver: k, owner: look.Declaring(), kind: symbols.Method, name: look.Name()}, look.Visibility()) {
+			a.report(member(InaccessibleMethod, at, k.Name(), look.Name()))
+		}
+	}
 }
 
 func (a *Analyzer) clonedWith(object types.Type, properties argument, s *scope) {
