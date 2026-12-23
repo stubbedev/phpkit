@@ -2,6 +2,7 @@
 
 namespace App\Uses;
 
+use App\Other\Calling;
 use App\Other\Names;
 
 use function App\Other\made;
@@ -194,4 +195,15 @@ final class Built
 function localName(string $meta): string
 {
     return "App\\Local\\$meta";
+}
+
+final class Caller
+{
+    public function calling(string $meta, callable $made): void
+    {
+        $mapped = Calling::called($meta);
+        $called = Calling::callable($meta, $made);
+        $own = (new Calling())->own($meta, $made);
+        echo $mapped, $called, $own;
+    }
 }
