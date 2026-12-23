@@ -302,6 +302,76 @@ raised.php:132:5 uncaught-error TypeError can be thrown here, and nothing catche
 raised.php:133:5 uncaught-error Error can be thrown here, and nothing catches or declares it
 raised.php:133:5 unused-pure-result calling current on its own has no effect: it is pure and its result is not used
 raised.php:134:5 uncaught-error Error can be thrown here, and nothing catches or declares it
+rough.php:43:12 unproven-offset nothing shows that the offset 1 exists on list<Rough\Animal>
+rough.php:43:12 non-existent-method method Rough\Animal::bark() does not exist
+rough.php:43:5 invalid-return-statement Rough\dogsByReference returns mixed, declared string
+rough.php:69:10 invalid-argument argument $bag of Rough\fill expects Rough\Bag<Rough\Animal>, Rough\Bag<Rough\Dog> given
+rough.php:70:12 unproven-offset nothing shows that the offset 0 exists on list<Rough\Dog>
+rough.php:80:9 unproven-offset nothing shows that the offset string exists on array<string, int>
+rough.php:80:9 possible-integer-overflow int + 1 can leave the integer range and become a float
+rough.php:99:5 invalid-return-statement Rough\decoded returns mixed, declared array{name: string}
+rough.php:107:1 missing-iterable-value-type Rough\narrowedByIsset has parameter $row with no value type in iterable type array
+rough.php:110:9 invalid-return-statement Rough\narrowedByIsset returns mixed, declared string
+rough.php:118:16 unproven-offset nothing shows that the offset 1 exists on non-falsy-string
+rough.php:125:12 invalid-array-access offset 'host' accessed on array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path?: string, query?: string, fragment?: string}|false
+rough.php:131:12 possibly-undefined-array-index offset 1 might not exist on array{}|array{non-empty-string, numeric-string}
+rough.php:138:12 undefined-array-index offset 'c' does not exist on array{a: 'b'}
+rough.php:138:5 invalid-return-statement Rough\lookup returns mixed, declared string
+rough.php:136:13 unused-array-item offset 'a' of the assigned array is never read
+rough.php:143:12 invalid-operand + on string and 1
+rough.php:143:5 invalid-return-statement Rough\sumOf returns mixed, declared int
+rough.php:148:12 invalid-operand * on string and 1.5
+rough.php:148:5 invalid-return-statement Rough\numericText returns mixed, declared float
+rough.php:154:23 possibly-invalid-argument argument $string of strlen expects string, ''|null given
+rough.php:162:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
+rough.php:170:14 empty-iterator foreach over array{}, which is always empty
+rough.php:173:19 invalid-argument argument $string of strlen expects string, null given
+rough.php:179:19 possibly-invalid-array-offset array key array_key_last($items) might have the invalid type array-key|null
+rough.php:179:12 unproven-offset nothing shows that the offset array-key|null exists on array<string>
+rough.php:185:19 possibly-invalid-argument argument $string of strlen expects string, string|null given
+rough.php:191:12 unproven-offset nothing shows that the offset 'a' exists on array<string, non-falsy-string>
+rough.php:198:12 unproven-offset nothing shows that the offset 0 exists on array<string>
+rough.php:205:16 unsafe-new-static new static() in Rough\Model is unsafe: a subclass can change the constructor
+rough.php:205:16 abstract-new-static new static() in a static method of abstract Rough\Model fails when the method is called on that class
+rough.php:237:1 unset-property property Rough\ChildInit::$rows has no default value and the constructor never sets it
+rough.php:260:12 null-property-access property $n accessed on null
+rough.php:260:5 invalid-return-statement Rough\walk returns mixed, declared int
+rough.php:271:20 invalid-argument argument $f of Rough\applied expects callable(string): int, 'strtoupper' given
+rough.php:276:20 invalid-argument argument $f of Rough\applied expects callable(string): int, Closure(string, string): 1 given
+rough.php:281:16 unproven-member nothing shows that $m names a method that exists
+rough.php:281:5 invalid-return-statement Rough\byName returns mixed, declared string
+rough.php:284:1 missing-iterable-value-type Rough\stringified has parameter $a with no value type in iterable type array
+rough.php:286:12 invalid-operand . on 'x' and array
+rough.php:291:13 array-to-string-conversion interpolation converts object to a string
+rough.php:297:12 possibly-invalid-argument argument $stream of fclose expects resource, resource|false given
+rough.php:298:12 unproven-call nothing shows that fgets accepts these arguments
+rough.php:298:18 possibly-invalid-argument argument $stream of fgets expects resource, closed-resource|false given
+rough.php:298:5 possibly-invalid-return-statement Rough\closedResource returns string|false, declared string
+rough.php:307:12 missing-throws-docblock Rough\generatorReturn can throw Exception, which it does not declare
+rough.php:315:20 overwritten-foreach-value foreach value $v is overwritten before it is read
+rough.php:325:5 possibly-invalid-return-statement Rough\tooDeep returns non-empty-string|false, declared string
+rough.php:330:12 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+rough.php:330:5 invalid-return-statement Rough\unpackKeys returns mixed, declared int
+rough.php:330:12 missing-throws-docblock Rough\unpackKeys can throw ValueError, which it does not declare
+rough.php:335:12 unproven-offset nothing shows that the offset -2 exists on string
+rough.php:340:26 unproven-call nothing shows that intval accepts these arguments
+rough.php:340:5 unproven-offset nothing shows that the offset 1 exists on non-empty-list<int>
+rough.php:340:6 unread-variable variable $y is never read
+rough.php:355:22 invalid-argument argument $s of Rough\needsText expects non-empty-string, string given
+rough.php:360:12 uncaught-error Error can be thrown here, and nothing catches or declares it
+rough.php:360:12 mixed-property-access property $value accessed on mixed
+rough.php:360:5 invalid-return-statement Rough\enumCase returns mixed, declared string
+rough.php:360:12 missing-throws-docblock Rough\enumCase can throw Error, which it does not declare
+rough.php:370:26 missing-throws-docblock Rough\Level::next can throw DomainException, which it does not declare
+rough.php:385:5 invalid-return-statement Rough\wrongUnion returns int, declared string
+rough.php:390:12 unproven-offset nothing shows that the offset int exists on array{'mon', 'tue'}
+rough.php:396:5 mixed-array-access offset 'y' accessed on mixed
+rough.php:397:12 undefined-array-index offset 'z' does not exist on array{y: 1}
+rough.php:397:5 invalid-return-statement Rough\assigned returns mixed, declared string
+rough.php:400:1 missing-type-arguments Rough\weakMap has parameter $map with generic WeakMap but no type arguments
+rough.php:402:5 invalid-return-statement Rough\weakMap returns mixed, declared int
+rough.php:409:9 invalid-return-statement function returns 'text', declared int
+rough.php:423:35 unproven-call nothing shows that fgets accepts these arguments
 scopes.php:9:1 missing-type-arguments Scopes\rebound has parameter $builtin with generic ArrayObject but no type arguments
 scopes.php:14:5 unproven-call nothing shows that Closure::bindTo accepts these arguments
 scopes.php:15:5 unused-pure-result calling bind on its own has no effect: it is pure and its result is not used
