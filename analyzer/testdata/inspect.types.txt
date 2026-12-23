@@ -9726,6 +9726,25 @@ loopshapes.php:40:21 unused-foreach-value foreach value $x is never read
 89:17 self::from('h') => MagicDocs\Suit::Hearts
 89:9 $from = self::from('h') => MagicDocs\Suit::Hearts
 89:9 scope $own: array{MagicDocs\Suit::Hearts, MagicDocs\Suit::Spades}, $late: array{MagicDocs\Suit::Hearts, MagicDocs\Suit::Spades}
+107:16 1 => 1
+107:9 scope $this: $this(MagicDocs\Replacing)
+117:16 'a' => 'a'
+117:9 scope $this: $this(MagicDocs\Replacing)
+122:16 'd' => 'd'
+122:9 scope $this: $this(MagicDocs\Replacing)
+126:20 enforced Replacing $r
+128:17 $r => MagicDocs\Replacing
+128:17 $r->replaced() => mixed
+128:5 $replaced = $r->replaced() => mixed
+128:5 scope $r: MagicDocs\Replacing
+129:17 $r => MagicDocs\Replacing
+129:17 $r->demanded() => non-empty-string
+129:5 $demanded = $r->demanded() => non-empty-string
+129:5 scope $r: MagicDocs\Replacing, $replaced: mixed
+130:16 $r => MagicDocs\Replacing
+130:16 $r->brought() => int
+130:5 $brought = $r->brought() => int
+130:5 scope $r: MagicDocs\Replacing, $replaced: mixed, $demanded: non-empty-string
 magicdocs.php:7:12 missing-property-type property MagicDocs\Base::$size has no type
 magicdocs.php:8:15 missing-property-type property MagicDocs\Base::$hidden has no type
 magicdocs.php:10:5 missing-return-type MagicDocs\Base::label has no return type
@@ -9745,6 +9764,10 @@ magicdocs.php:77:5 unread-variable variable $some is never read
 magicdocs.php:87:9 unread-variable variable $own is never read
 magicdocs.php:88:9 unread-variable variable $late is never read
 magicdocs.php:89:9 unread-variable variable $from is never read
+magicdocs.php:115:5 missing-return-type MagicDocs\Replacing::replaced has no return type
+magicdocs.php:128:5 unread-variable variable $replaced is never read
+magicdocs.php:129:5 unread-variable variable $demanded is never read
+magicdocs.php:130:5 unread-variable variable $brought is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 5:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 15:33 enforced public readonly Suit $suit

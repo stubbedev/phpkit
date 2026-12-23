@@ -789,12 +789,22 @@ func (s *memberSet) documented(r resolved) resolved {
 		return r
 	}
 	for _, a := range s.cl.ancestors {
-		if inherited, ok := a.cls.lookup(r.kind, r.name); ok && inherited.visibility != symbols.Private && s.documents(a.cls.docsOf(inherited), m) {
+		if inherited, ok := a.overridden(r.kind, r.name); ok && inherited.visibility != symbols.Private && s.documents(a.cls.docsOf(inherited), m) {
 			r.docs, r.docsOwner = inherited.docs, s.owner(a.cls, inherited.docsOwner)
 			break
 		}
 	}
 	return r
+}
+
+// overridden gives the member of the ancestor that one of that name overrides.
+// The body a trait brings is not overridden but replaced.
+func (a ancestor) overridden(kind symbols.MemberKind, name string) (*resolved, bool) {
+	r, ok := a.cls.lookup(kind, name)
+	if ok && kind == symbols.Method && a.cls.decl.Kind() == symbols.Trait && a.cls.memberOf(r).Flags()&symbols.Abstract == 0 {
+		return nil, false
+	}
+	return r, ok
 }
 
 func (s *memberSet) documents(inherited, m Member) bool {
@@ -1084,7 +1094,7 @@ func (l Lookup) inheritedParamDoc(i int, name string, read func(Lookup, Param) t
 		}
 	}
 	for _, a := range l.c.ancestors {
-		r, ok := a.cls.lookup(l.r.kind, l.r.name)
+		r, ok := a.overridden(l.r.kind, l.r.name)
 		if !ok || byName && l.c.cb.Builtin(a.cls.decl.File()) {
 			continue
 		}

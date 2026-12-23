@@ -89,3 +89,43 @@ enum Suit: string
         $from = self::from('h');
     }
 }
+
+trait Documented
+{
+    /** @return int */
+    public function replaced()
+    {
+        return 1;
+    }
+
+    /** @return non-empty-string */
+    abstract public function demanded();
+
+    /** @return int */
+    public function brought()
+    {
+        return 1;
+    }
+}
+
+class Replacing
+{
+    use Documented;
+
+    public function replaced()
+    {
+        return 'a';
+    }
+
+    public function demanded()
+    {
+        return 'd';
+    }
+}
+
+function replacing(Replacing $r): void
+{
+    $replaced = $r->replaced();
+    $demanded = $r->demanded();
+    $brought = $r->brought();
+}
