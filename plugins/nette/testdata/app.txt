@@ -40,7 +40,7 @@ HomePresenter.php:24 $namedMaybe = $this->getComponent(throw: false, name: 'poll
 HomePresenter.php:25 $form = $this['signInForm'] => Nette\Forms\Form
 HomePresenter.php:26 $byOffset = $this->offsetGet('signInForm') => Nette\Forms\Form
 HomePresenter.php:27 $vote = $this->getComponent('poll-vote') => Nette\Forms\Form
-HomePresenter.php:28 $field = $this->getComponent('signInForm-email') => Nette\Forms\Controls\BaseControl
+HomePresenter.php:28 $field = $this->getComponent('signInForm-email') => __benevolent<Nette\Forms\Container|Nette\Forms\Controls\BaseControl>
 HomePresenter.php:29 $unknown = $this->getComponent('nothing') => Nette\ComponentModel\IComponent
 HomePresenter.php:30 $started = $this->onStartup($this) => null
 HomePresenter.php:30:20 void-result-used the result of onStartup is used, but it returns void

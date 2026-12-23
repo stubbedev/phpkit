@@ -99,7 +99,7 @@ func (r resolver) child(dst *types.Arena, owner types.Type, path string) (types.
 		look, ok := k.Method(componentFactory + name)
 		if !ok {
 			if k.Extends(classFormContainer) {
-				return dst.Named(classBaseControl, types.Exact), true
+				return dst.Benevolent(dst.Named(classBaseControl, types.Exact), dst.Named(classFormContainer, types.Exact)), true
 			}
 			return types.Type{}, false
 		}

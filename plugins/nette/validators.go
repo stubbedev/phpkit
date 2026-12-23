@@ -72,9 +72,19 @@ type loose func(*types.Arena) types.Type
 
 func stringType(dst *types.Arena) types.Type { return dst.String(0) }
 
+// writtenCallable is what is written like a callable: the validators do not look
+// for the function.
+func writtenCallable(dst *types.Arena) types.Type {
+	pair := dst.Shape(types.ShapeSpec{List: true, Items: []types.Type{
+		dst.ShapeItem(dst.IntLit(0), dst.Union(dst.Object(), dst.String(0)), false),
+		dst.ShapeItem(dst.IntLit(1), dst.String(0), false),
+	}})
+	return dst.Union(dst.Callable(types.CallableSpec{}), dst.String(types.NonFalsy), pair)
+}
+
 var looseTypes = map[string]loose{
 	phpdoc.KeywordNumeric: (*types.Arena).Numeric,
-	token.TextCallable:    func(dst *types.Arena) types.Type { return dst.Callable(types.CallableSpec{}) },
+	token.TextCallable:    writtenCallable,
 	expectedNumericInt:    func(dst *types.Arena) types.Type { return dst.Union(dst.Int(), dst.String(types.Numeric)) },
 	expectedUnicode:       stringType, expectedEmail: stringType, expectedURL: stringType, expectedURI: stringType,
 	expectedPattern: stringType, expectedAlnum: stringType, expectedAlpha: stringType, expectedDigit: stringType,
