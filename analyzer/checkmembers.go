@@ -168,6 +168,7 @@ func implicitlyFinal(m codex.Member) bool {
 
 func (a *Analyzer) resolvable(declared ast.Type, place string) {
 	a.parentType(declared)
+	a.redundantNames(declared)
 	if t := a.native(declared); !a.resolves(t) {
 		a.reportFormatted(UnresolvableNativeType, declared.Span(), []any{place, t.Describe()})
 	}

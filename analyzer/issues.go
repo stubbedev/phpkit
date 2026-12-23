@@ -391,6 +391,8 @@ const (
 	UnprovenWrite
 	UnprovenOperand
 	NonPublicMagicMethod
+	InvalidNativeType
+	UnimplementedProperty
 	numCodes
 )
 
@@ -772,6 +774,8 @@ const (
 	codeUnprovenWrite                          = "unproven-write"
 	codeUnprovenOperand                        = "unproven-operand"
 	codeNonPublicMagicMethod                   = "non-public-magic-method"
+	codeInvalidNativeType                      = "invalid-native-type"
+	codeUnimplementedProperty                  = "unimplemented-property"
 
 	psalmInvalidDocblock                        = "InvalidDocblock"
 	psalmUndefinedVariable                      = "UndefinedVariable"
@@ -1122,6 +1126,8 @@ const (
 	psalmUnprovenWrite                          = ""
 	psalmUnprovenOperand                        = ""
 	psalmNonPublicMagicMethod                   = ""
+	psalmInvalidNativeType                      = ""
+	psalmUnimplementedProperty                  = ""
 
 	msgUndefinedVariable               = "variable $%s is not defined"
 	msgPossiblyUndefinedVariable       = "variable $%s might not be defined"
@@ -1738,6 +1744,8 @@ var codeTable = [MaxCodes]codeInfo{
 	UnprovenWrite:                          {codeUnprovenWrite, psalmUnprovenWrite, proofRules, shapeFormatted, msgSpecific},
 	UnprovenOperand:                        {codeUnprovenOperand, psalmUnprovenOperand, proofRules, shapeFormatted, msgSpecific},
 	NonPublicMagicMethod:                   {codeNonPublicMagicMethod, psalmNonPublicMagicMethod, 0, shapeMember, msgNonPublicMagicMethod},
+	InvalidNativeType:                      {codeInvalidNativeType, psalmInvalidNativeType, 0, shapeFormatted, msgSpecific},
+	UnimplementedProperty:                  {codeUnimplementedProperty, psalmUnimplementedProperty, 0, shapeFormatted, msgSpecific},
 }
 
 const (

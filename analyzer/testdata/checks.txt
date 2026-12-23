@@ -1,3 +1,17 @@
+abstractproperties.php:17:1 unimplemented-property class AbstractProperties\Empties does not implement the get hook of property AbstractProperties\Sized::$label
+abstractproperties.php:17:1 unimplemented-property class AbstractProperties\Empties does not implement the set hook of property AbstractProperties\Sized::$label
+abstractproperties.php:17:1 unimplemented-property class AbstractProperties\Empties does not implement the get hook of property AbstractProperties\Sized::$size
+abstractproperties.php:22:19 incompatible-property-override property AbstractProperties\ReadsOnly::$label overrides property AbstractProperties\Sized::$label, which can be written
+abstractproperties.php:19:1 unimplemented-property class AbstractProperties\ReadsOnly does not implement the set hook of property AbstractProperties\Sized::$label
+abstractproperties.php:32:1 unimplemented-property class AbstractProperties\Unnamed does not implement the set hook of property AbstractProperties\Shape::$name
+abstractproperties.php:40:19 incompatible-property-override property AbstractProperties\Named::$name overrides property AbstractProperties\Shape::$name, which can be read
+abstractproperties.php:55:16 incompatible-property-override property AbstractProperties\Now::$size overrides property AbstractProperties\Sized::$size, which can be read
+abstractproperties.php:53:1 unimplemented-property class AbstractProperties\Now does not implement the get hook of property AbstractProperties\Sized::$size
+abstractproperties.php:64:1 unimplemented-property class AbstractProperties\Unmeasured does not implement the get hook of property AbstractProperties\Measured::$width
+abstractproperties.php:69:1 unimplemented-property class AbstractProperties\Colour does not implement the get hook of property AbstractProperties\Sized::$label
+abstractproperties.php:69:1 unimplemented-property class AbstractProperties\Colour does not implement the set hook of property AbstractProperties\Sized::$label
+abstractproperties.php:69:1 unimplemented-property class AbstractProperties\Colour does not implement the get hook of property AbstractProperties\Sized::$size
+abstractproperties.php:74:18 unimplemented-property class class@anonymoustestdata/checks/abstractproperties.php:1112 does not implement the get hook of property AbstractProperties\Sized::$size
 access.php:37:16 unsafe-new-static new static() in Checks\Access\Vault is unsafe: a subclass can change the constructor
 access.php:42:9 readonly-property-write property Checks\Access\Vault::$owner is readonly here
 access.php:56:16 inaccessible-method method Checks\Access\Safe::hidden() is not visible here
@@ -624,6 +638,17 @@ regexpatterns.php:34:5 invalid-regex regex /(?<!(a{1,2}).{256})/ cannot be compi
 regexpatterns.php:36:5 invalid-regex regex /(?<=a|bc)d\1/ cannot be compiled: the pattern is not valid
 regexpatterns.php:39:5 unused-pure-result calling preg_quote on its own has no effect: it is pure and its result is not used
 regexpatterns.php:40:5 unused-pure-result calling preg_match(...) on its own has no effect: it is pure and its result is not used
+repeatednames.php:7:1 missing-iterable-value-type RepeatedNames\a has parameter $x with no value type in iterable type iterable
+repeatednames.php:7:21 invalid-native-type type \Traversable is redundant with type iterable
+repeatednames.php:8:16 invalid-native-type type Uno is redundant with type One
+repeatednames.php:9:16 invalid-native-type type \RepeatedNames\One is redundant with type One
+repeatednames.php:10:22 invalid-native-type type (Two&Uno) is redundant with type (One&Two)
+repeatednames.php:11:28 invalid-native-type type (Two&Uno) is redundant with type (One&Two&Three)
+repeatednames.php:14:1 missing-iterable-value-type RepeatedNames\h has parameter $x with no value type in iterable type iterable
+repeatednames.php:14:21 invalid-native-type type (\Traversable&Two) is redundant with type iterable
+repeatednames.php:15:1 missing-iterable-value-type RepeatedNames\i has parameter $z with no value type in iterable type iterable
+repeatednames.php:16:23 invalid-native-type type A is redundant with type self
+repeatednames.php:17:16 invalid-native-type type One is redundant with type Uno
 returnlines.php:11:8 non-existent-class class Checks\ReturnLines\MissingRow does not exist
 returnlines.php:18:8 non-existent-class class Checks\ReturnLines\MissingDoc does not exist
 returnlines.php:23:5 non-existent-class class Checks\ReturnLines\MissingUntyped does not exist

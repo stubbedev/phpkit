@@ -1013,9 +1013,12 @@ func (s *scanner) hooks(hooks ast.Nodes[ast.PropertyHook]) BodyFlags {
 }
 
 func (s *scanner) hookFlags(h ast.PropertyHook, get bool) BodyFlags {
-	flags, final := SetHook, FinalSetHook
+	flags, final, abstract := SetHook, FinalSetHook, AbstractSetHook
 	if get {
-		flags, final = GetHook, FinalGetHook
+		flags, final, abstract = GetHook, FinalGetHook, AbstractGetHook
+	}
+	if h.Body().IsNil() {
+		flags |= abstract
 	}
 	if get && h.ByRef() {
 		flags |= RefGetHook

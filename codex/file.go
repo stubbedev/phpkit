@@ -68,6 +68,8 @@ const (
 	RefGetHook
 	WeaklyPure
 	MalformedDoc
+	AbstractGetHook
+	AbstractSetHook
 )
 
 const writesUnnamed = WritesAnyProperty | WritesUnnamed

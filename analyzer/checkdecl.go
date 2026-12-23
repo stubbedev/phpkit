@@ -21,9 +21,16 @@ var (
 		InvalidConstantValue, InvalidSetHookParameter, MissingMagicSerialization, IncompatibleTentativeReturn, FinalPrivateMethod, IncompatibleOverride, LessVisibleOverride,
 		GenericEnum, InvalidPropertyDeclaration, InvalidConstructorDeclaration, IncompatibleConstantType, MismatchingDocblockConstantType,
 		InvalidTraversableImplementation, AmbiguousConstantInheritance, NoEnumProperties, ImmutableDependency, MutableDependency, MissingInterfaceContract, MissingMethodContract, CircularInheritance, UninitializedProperty, UnsetProperty, UninitializedRead,
-		UnresolvableConstant, UndefinedTypeAlias, MissingOverrideAttribute, UntypedClassConstant)
+		UnresolvableConstant, UndefinedTypeAlias, MissingOverrideAttribute, UntypedClassConstant, UnimplementedProperty, InvalidNativeType)
+	unimplementedCodes     = codes(UnimplementedAbstractMethod, UnimplementedProperty)
 	overrideAttributeCodes = codes(InvalidOverrideAttribute, MissingOverrideAttribute)
 	signatureCodes         = codes(MismatchingDocblockParamType, MismatchingDocblockReturnType)
+)
+
+const (
+	abstractHooks = codex.AbstractGetHook | codex.AbstractSetHook
+
+	msgUnimplementedProperty = "class %s does not implement the %s hook of property %s::$%s"
 )
 
 func headOf(decl codex.ClassLike) ast.Span {
@@ -586,21 +593,84 @@ func (a *Analyzer) overridesInherited(in codex.Class, look codex.Lookup, find fu
 
 func (a *Analyzer) unimplemented(k codex.Class, head ast.Span) {
 	decl := k.Decl()
-	if !a.enabled.has(UnimplementedAbstractMethod) || decl.Kind() == symbols.Interface || decl.Kind() == symbols.Class && decl.Flags()&symbols.Abstract != 0 {
+	if !a.reports(unimplementedCodes) || decl.Kind() == symbols.Interface || decl.Kind() == symbols.Class && decl.Flags()&symbols.Abstract != 0 {
 		return
 	}
 	for look := range k.Members() {
 		m := look.Member()
-		if m.Kind() != symbols.Method || m.Origin() != codex.Declared || !abstract(look) {
+		if m.Origin() != codex.Declared {
+			continue
+		}
+		if m.Kind() == symbols.Property {
+			a.unimplementedHooks(k, look, head)
+			continue
+		}
+		if m.Kind() != symbols.Method || !abstract(look) {
 			continue
 		}
 		owner := look.Declaring().Name()
 		if (strings.EqualFold(owner, token.TextUnitEnum) || strings.EqualFold(owner, token.TextBackedEnum)) && descendsFromEnum(k) {
 			continue
 		}
-		if !a.implemented(k, look.Name()) {
+		if a.enabled.has(UnimplementedAbstractMethod) && !a.implemented(k, look.Name()) {
 			a.report(member(UnimplementedAbstractMethod, head, k.Name(), look.Name()))
 		}
+	}
+}
+
+// hookNeeds collects, from the class outwards, the hooks its property still lacks.
+type hookNeeds struct {
+	provided, missing codex.BodyFlags
+	getter, setter    string
+}
+
+func (n *hookNeeds) declaration(look codex.Lookup) {
+	m, owner := look.Member(), look.Declaring()
+	abstracts := m.Body() & abstractHooks
+	missing := abstracts &^ (n.provided | n.missing)
+	n.missing |= missing
+	if missing&codex.AbstractGetHook != 0 {
+		n.getter = owner.Name()
+	}
+	if missing&codex.AbstractSetHook != 0 {
+		n.setter = owner.Name()
+	}
+	if owner.Kind() == symbols.Interface {
+		return
+	}
+	if m.Flags()&symbols.Unreadable == 0 {
+		n.provided |= codex.AbstractGetHook &^ abstracts
+	}
+	if m.Flags()&symbols.Unwritable == 0 {
+		n.provided |= codex.AbstractSetHook &^ abstracts
+	}
+}
+
+func (a *Analyzer) unimplementedHooks(k codex.Class, look codex.Lookup, head ast.Span) {
+	if a.cb.Version() < token.PHP84 || !a.enabled.has(UnimplementedProperty) {
+		return
+	}
+	var needs hookNeeds
+	needs.declaration(look)
+	for _, interfaces := range [...]bool{false, true} {
+		for anc := range k.Ancestors() {
+			if (anc.Kind() == symbols.Interface) != interfaces {
+				continue
+			}
+			ak, ok := a.classNamed(anc.Name())
+			if !ok {
+				continue
+			}
+			if inherited, ok := ak.Property(look.Name()); ok && inherited.Visibility() != symbols.Private && inherited.Member().Origin() == codex.Declared {
+				needs.declaration(inherited)
+			}
+		}
+	}
+	if needs.getter != token.TextNone {
+		a.breach(UnimplementedProperty, head, msgUnimplementedProperty, k.Name(), token.TextHookGet, needs.getter, look.Name())
+	}
+	if needs.setter != token.TextNone {
+		a.breach(UnimplementedProperty, head, msgUnimplementedProperty, k.Name(), token.TextHookSet, needs.setter, look.Name())
 	}
 }
 
