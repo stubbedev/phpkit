@@ -333,7 +333,7 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 	case ast.KindInclude:
 		a.expr(ast.Narrow[ast.Include](e).Operand(), s)
 	case ast.KindEval:
-		a.expr(ast.Narrow[ast.Eval](e).Operand(), s)
+		a.compiles(ast.Narrow[ast.Eval](e), a.expr(ast.Narrow[ast.Eval](e).Operand(), s))
 	case ast.KindExit:
 		a.args(ast.Narrow[ast.Exit](e).Args(), s)
 		return ar.Never()

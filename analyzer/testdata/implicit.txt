@@ -762,6 +762,7 @@ documentedarrays.php:81:25 unused-pure-result calling strlen on its own has no e
 documentedarrays.php:81:32 invalid-argument argument $string of strlen expects string, mixed given
 documentedarrays.php:82:27 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
 documentedarrays.php:82:34 invalid-argument argument $string of strlen expects string, mixed given
+documentedarrays.php:83:15 invalid-eval eval cannot compile this code: syntax error, unexpected end of file, expected ';'
 documentedarrays.php:83:21 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
 documentedarrays.php:83:28 invalid-argument argument $string of strlen expects string, mixed given
 documentedarrays.php:84:14 invalid-argument argument $value of max expects non-empty-array, array<int<0, max>|string, mixed> given

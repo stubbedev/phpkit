@@ -396,6 +396,7 @@ const (
 	InvalidImplementation
 	InvalidClassAlias
 	NonVariableReferenceAssignment
+	InvalidEval
 	numCodes
 )
 
@@ -781,6 +782,7 @@ const (
 	codeInvalidTraitComposition                = "invalid-trait-composition"
 	codeInvalidImplementation                  = "invalid-implementation"
 	codeNonVariableReferenceAssignment         = "non-variable-reference-assignment"
+	codeInvalidEval                            = "invalid-eval"
 	codeInvalidClassAlias                      = "invalid-class-alias"
 
 	psalmInvalidDocblock                        = "InvalidDocblock"
@@ -1136,6 +1138,7 @@ const (
 	psalmInvalidTraitComposition                = ""
 	psalmInvalidImplementation                  = ""
 	psalmNonVariableReferenceAssignment         = ""
+	psalmInvalidEval                            = "ParseError"
 	psalmInvalidClassAlias                      = ""
 
 	msgUndefinedVariable               = "variable $%s is not defined"
@@ -1184,6 +1187,7 @@ const (
 	msgIncompatibleReturnType          = "%s returns %s, which the overridden %s does not cover"
 	msgOverrideFinalMethod             = "method %s::%s() is final and cannot be overridden"
 	msgNonVariableReferenceAssignment  = "%s does not return a reference, so nothing can refer to its result"
+	msgInvalidEval                     = "eval cannot compile this code: %s"
 	msgInvalidClassAlias               = "%s is reserved, so it cannot be the alias of a class"
 	msgExtendFinalClass                = "class %s is final and cannot be extended"
 	msgMissingOverrideAttribute        = "%s overrides an inherited member but is not marked #[Override]"
@@ -1759,6 +1763,7 @@ var codeTable = [MaxCodes]codeInfo{
 	InvalidTraitComposition:                {codeInvalidTraitComposition, psalmInvalidTraitComposition, 0, shapeFormatted, msgSpecific},
 	InvalidImplementation:                  {codeInvalidImplementation, psalmInvalidImplementation, 0, shapeFormatted, msgSpecific},
 	NonVariableReferenceAssignment:         {codeNonVariableReferenceAssignment, psalmNonVariableReferenceAssignment, 0, shapeFormatted, msgNonVariableReferenceAssignment},
+	InvalidEval:                            {codeInvalidEval, psalmInvalidEval, 0, shapeFormatted, msgInvalidEval},
 	InvalidClassAlias:                      {codeInvalidClassAlias, psalmInvalidClassAlias, 0, shapeFormatted, msgInvalidClassAlias},
 }
 

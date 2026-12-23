@@ -32,6 +32,7 @@ const (
 	errorMemory        = "Allowed memory"
 	errorLimit         = "Maximum"
 	messageEnd         = " in %s"
+	inheritanceError   = `^(?:Could not (?:check|find)|Type of|Declaration of)`
 	silentLine         = "%s\t%s\n"
 	logSilent          = "%d of the %d compile errors in PHP's own tests are not reported"
 	errNoCompileErrors = "found no compile errors in PHP's own tests"
@@ -40,6 +41,7 @@ const (
 var (
 	sectionHeader  = regexp.MustCompile(sectionPattern)
 	expectedError  = regexp.MustCompile(compileError)
+	inherited      = regexp.MustCompile(inheritanceError)
 	expectSections = [...]string{sectionExpectf, sectionExpect, sectionExpectRegex}
 	// runTimeErrors start the fatal errors that depend on what a script does.
 	runTimeErrors = [...]string{errorUncaught, errorMemory, errorLimit}
@@ -47,7 +49,9 @@ var (
 
 // TestCompileErrorsAreReported lists the fatal errors PHP's own tests expect that
 // neither the parser nor the analyzer reports. The codes in unrelatedcodes.txt say
-// nothing about whether PHP compiles a file, so they count as no report.
+// nothing about whether PHP compiles a file, so they count as no report. A class
+// that does not exist is one of them, but it is what keeps PHP from comparing a
+// member with the one it overrides and from using a trait.
 func TestCompileErrorsAreReported(t *testing.T) {
 	version := phpref.ImagePHP(t).Version
 	root := phpref.SourceFiles(t, engineTests)
@@ -70,7 +74,9 @@ func TestCompileErrorsAreReported(t *testing.T) {
 			return nil
 		}
 		found++
-		if !reported(t, version, src, unrelated) {
+		if !reported(t, version, src, func(code analyzer.Code) bool {
+			return !unrelated[code.String()] || code == analyzer.NonExistentClass && inherited.MatchString(message)
+		}) {
 			missed++
 			fmt.Fprintf(&silent, silentLine, codextest.Rel(t, root, path), message)
 		}
@@ -116,7 +122,7 @@ func hasAnyPrefix(s string, prefixes []string) bool {
 	return false
 }
 
-func reported(t *testing.T, version token.Version, src string, unrelated map[string]bool) bool {
+func reported(t *testing.T, version token.Version, src string, counts func(analyzer.Code) bool) bool {
 	t.Helper()
 	b := codextest.NewBuilder(t, nil, version)
 	f := b.Add(engineTestName, src)
@@ -124,7 +130,7 @@ func reported(t *testing.T, version token.Version, src string, unrelated map[str
 		return true
 	}
 	for _, issue := range analyzer.New(b.Codebase, analyzer.Configure(analyzer.DefaultLevel)).Inspect(f.Input(), types.NewArena()).Issues() {
-		if !unrelated[issue.Code.String()] {
+		if counts(issue.Code) {
 			return true
 		}
 	}
