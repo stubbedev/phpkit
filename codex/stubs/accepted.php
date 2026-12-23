@@ -1230,9 +1230,6 @@ function msgpack_unserialize($str, $object) {}
 /** @throws \TypeError */
 function mysqli_poll($read, $error, $reject, $seconds, $microseconds) {}
 
-/** @return true|null */
-function newrelic_disable_autorum() {}
-
 /** @param \Throwable $exception */
 function newrelic_exception_handler($exception) {}
 

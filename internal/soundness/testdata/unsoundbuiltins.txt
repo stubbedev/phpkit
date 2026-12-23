@@ -1,2 +1,1 @@
 builtins/get_declared_traits.php:4:13 \get_declared_traits() => list<trait-string>, and the proof rules report nothing in that function
-builtins/newrelic_disable_autorum.php:4:13 \newrelic_disable_autorum() => bool, and the proof rules report nothing in that function

@@ -319,6 +319,9 @@ function array_values(array $array): array {}
  */
 function array_map(?callable $callback, array $array, array ...$arrays): array {}
 
+/** @return true|null */
+function newrelic_disable_autorum() {}
+
 /**
  * @template TKey of array-key
  * @template TValue
