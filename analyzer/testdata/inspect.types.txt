@@ -9900,6 +9900,229 @@ magicdocs.php:128:5 unread-variable variable $replaced is never read
 magicdocs.php:129:5 unread-variable variable $demanded is never read
 magicdocs.php:130:5 unread-variable variable $brought is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+5:17 enforced ?int $a
+5:26 enforced ?int $b
+5:35 enforced ?int $c
+5:44 enforced ?int $d
+5:53 enforced ?int $e
+5:62 enforced ?int $f
+5:71 enforced ?int $g
+5:80 enforced ?int $h
+7:9 $a => int|null
+7:16 null => null
+7:9 $a === null => bool
+7:24 $b => int|null
+7:31 null => null
+7:24 $b === null => bool
+7:9 $a === null || $b === null => bool
+7:39 $c => int|null
+7:46 null => null
+7:39 $c === null => bool
+7:9 $a === null || $b === null || $c === null => bool
+7:54 $d => int|null
+7:61 null => null
+7:54 $d === null => bool
+7:9 $a === null || $b === null || $c === null || $d === null => bool
+7:69 $e => int|null
+7:76 null => null
+7:69 $e === null => bool
+7:9 $a === null || $b === null || $c === null || $d === null || $e === null => bool
+7:84 $f => int|null
+7:91 null => null
+7:84 $f === null => bool
+7:9 $a === null || $b === null || $c === null || $d === null || $e === null || $f === null => bool
+7:99 $g => int|null
+7:106 null => null
+7:99 $g === null => bool
+7:9 $a === null || $b === null || $c === null || $d === null || $e === null || $f === null || $g === null => bool
+7:114 $h => int|null
+7:121 null => null
+7:114 $h === null => bool
+7:9 $a === null || $b === null || $c === null || $d === null || $e === null || $f === null || $g === null || $h === null => bool
+8:16 0 => 0
+8:9 scope $a: int|null, $b: int|null, $c: int|null, $d: int|null, $e: int|null, $f: int|null, $g: int|null, $h: int|null
+7:127 scope $a: int|null, $b: int|null, $c: int|null, $d: int|null, $e: int|null, $f: int|null, $g: int|null, $h: int|null
+7:5 scope $a: int|null, $b: int|null, $c: int|null, $d: int|null, $e: int|null, $f: int|null, $g: int|null, $h: int|null
+11:12 $a => int
+11:17 $h => int
+11:12 $a + $h => int
+11:5 scope $a: int, $b: int, $c: int, $d: int, $e: int, $f: int, $g: int, $h: int
+17:16 $o => array<string, int>
+17:19 'a' => 'a'
+17:16 $o['a'] => int
+17:10 isset($o['a']) => bool
+17:27 $o => non-empty-array<string, int>
+17:30 'a' => 'a'
+17:27 $o['a'] => int
+17:37 null => null
+17:10 isset($o['a']) ? $o['a'] : null => int|null
+17:5 $a = isset($o['a']) ? $o['a'] : null => int|null
+17:5 scope $o: array<string, int>
+18:16 $o => array<string, int>
+18:19 'b' => 'b'
+18:16 $o['b'] => int
+18:10 isset($o['b']) => bool
+18:27 $o => non-empty-array<string, int>
+18:30 'b' => 'b'
+18:27 $o['b'] => int
+18:37 null => null
+18:10 isset($o['b']) ? $o['b'] : null => int|null
+18:5 $b = isset($o['b']) ? $o['b'] : null => int|null
+18:5 scope $o: array<string, int>, $a: int|null
+19:16 $o => array<string, int>
+19:19 'c' => 'c'
+19:16 $o['c'] => int
+19:10 isset($o['c']) => bool
+19:27 $o => non-empty-array<string, int>
+19:30 'c' => 'c'
+19:27 $o['c'] => int
+19:37 null => null
+19:10 isset($o['c']) ? $o['c'] : null => int|null
+19:5 $c = isset($o['c']) ? $o['c'] : null => int|null
+19:5 scope $o: array<string, int>, $a: int|null, $b: int|null
+20:16 $o => array<string, int>
+20:19 'd' => 'd'
+20:16 $o['d'] => int
+20:10 isset($o['d']) => bool
+20:27 $o => non-empty-array<string, int>
+20:30 'd' => 'd'
+20:27 $o['d'] => int
+20:37 null => null
+20:10 isset($o['d']) ? $o['d'] : null => int|null
+20:5 $d = isset($o['d']) ? $o['d'] : null => int|null
+20:5 scope $o: array<string, int>, $a: int|null, $b: int|null, $c: int|null
+21:9 $a => int|null
+21:16 null => null
+21:9 $a !== null => bool
+22:14 1 => 1
+22:9 $p = 1 => 1
+22:9 scope $o: non-empty-array<string, int>, $a: int, $b: int|null, $c: int|null, $d: int|null
+22:9 paths $o['a']: int
+23:14 'q' => 'q'
+23:9 $q = 'q' => 'q'
+23:9 scope $o: non-empty-array<string, int>, $a: int, $b: int|null, $c: int|null, $d: int|null, $p: 1
+23:9 paths $o['a']: int
+24:14 1.5 => 1.5
+24:9 $r = 1.5 => 1.5
+24:9 scope $o: non-empty-array<string, int>, $a: int, $b: int|null, $c: int|null, $d: int|null, $p: 1, $q: 'q'
+24:9 paths $o['a']: int
+25:15 1 => 1
+25:14 [1] => array{1}
+25:9 $s = [1] => array{1}
+25:9 scope $o: non-empty-array<string, int>, $a: int, $b: int|null, $c: int|null, $d: int|null, $p: 1, $q: 'q', $r: 1.5
+25:9 paths $o['a']: int
+26:14 true => true
+26:9 $t = true => true
+26:9 scope $o: non-empty-array<string, int>, $a: int, $b: int|null, $c: int|null, $d: int|null, $p: 1, $q: 'q', $r: 1.5, $s: array{1}
+26:9 paths $o['a']: int
+27:14 2 => 2
+27:9 $u = 2 => 2
+27:9 scope $o: non-empty-array<string, int>, $a: int, $b: int|null, $c: int|null, $d: int|null, $p: 1, $q: 'q', $r: 1.5, $s: array{1}, $t: true
+27:9 paths $o['a']: int
+28:14 'v' => 'v'
+28:9 $v = 'v' => 'v'
+28:9 scope $o: non-empty-array<string, int>, $a: int, $b: int|null, $c: int|null, $d: int|null, $p: 1, $q: 'q', $r: 1.5, $s: array{1}, $t: true, $u: 2
+28:9 paths $o['a']: int
+29:14 2.5 => 2.5
+29:9 $w = 2.5 => 2.5
+29:9 scope $o: non-empty-array<string, int>, $a: int, $b: int|null, $c: int|null, $d: int|null, $p: 1, $q: 'q', $r: 1.5, $s: array{1}, $t: true, $u: 2, $v: 'v'
+29:9 paths $o['a']: int
+30:15 2 => 2
+30:14 [2] => array{2}
+30:9 $x = [2] => array{2}
+30:9 scope $o: non-empty-array<string, int>, $a: int, $b: int|null, $c: int|null, $d: int|null, $p: 1, $q: 'q', $r: 1.5, $s: array{1}, $t: true, $u: 2, $v: 'v', $w: 2.5
+30:9 paths $o['a']: int
+31:14 3 => 3
+31:9 $y = 3 => 3
+31:9 scope $o: non-empty-array<string, int>, $a: int, $b: int|null, $c: int|null, $d: int|null, $p: 1, $q: 'q', $r: 1.5, $s: array{1}, $t: true, $u: 2, $v: 'v', $w: 2.5, $x: array{2}
+31:9 paths $o['a']: int
+32:14 'z' => 'z'
+32:9 $z = 'z' => 'z'
+32:9 scope $o: non-empty-array<string, int>, $a: int, $b: int|null, $c: int|null, $d: int|null, $p: 1, $q: 'q', $r: 1.5, $s: array{1}, $t: true, $u: 2, $v: 'v', $w: 2.5, $x: array{2}, $y: 3
+32:9 paths $o['a']: int
+33:14 4 => 4
+33:9 $k = 4 => 4
+33:9 scope $o: non-empty-array<string, int>, $a: int, $b: int|null, $c: int|null, $d: int|null, $p: 1, $q: 'q', $r: 1.5, $s: array{1}, $t: true, $u: 2, $v: 'v', $w: 2.5, $x: array{2}, $y: 3, $z: 'z'
+33:9 paths $o['a']: int
+21:22 scope $o: non-empty-array<string, int>, $a: int, $b: int|null, $c: int|null, $d: int|null
+21:22 paths $o['a']: int
+21:5 scope $o: array<string, int>, $a: int|null, $b: int|null, $c: int|null, $d: int|null
+35:9 $b => int|null
+35:16 null => null
+35:9 $b !== null => bool
+36:14 $b => int
+36:9 $l = $b => int
+36:9 scope $o: non-empty-array<string, int>, $a: int|null, $b: int, $c: int|null, $d: int|null, $p: 1?, $q: 'q'?, $r: 1.5?, $s: array{1}?, $t: true?, $u: 2?, $v: 'v'?, $w: 2.5?, $x: array{2}?, $y: 3?, $z: 'z'?, $k: 4?
+36:9 paths $o['b']: int
+37:14 'm' => 'm'
+37:9 $m = 'm' => 'm'
+37:9 scope $o: non-empty-array<string, int>, $a: int|null, $b: int, $c: int|null, $d: int|null, $p: 1?, $q: 'q'?, $r: 1.5?, $s: array{1}?, $t: true?, $u: 2?, $v: 'v'?, $w: 2.5?, $x: array{2}?, $y: 3?, $z: 'z'?, $k: 4?, $l: int
+37:9 paths $o['b']: int
+35:22 scope $o: non-empty-array<string, int>, $a: int|null, $b: int, $c: int|null, $d: int|null, $p: 1?, $q: 'q'?, $r: 1.5?, $s: array{1}?, $t: true?, $u: 2?, $v: 'v'?, $w: 2.5?, $x: array{2}?, $y: 3?, $z: 'z'?, $k: 4?
+35:22 paths $o['b']: int
+35:5 scope $o: array<string, int>, $a: int|null, $b: int|null, $c: int|null, $d: int|null, $p: 1?, $q: 'q'?, $r: 1.5?, $s: array{1}?, $t: true?, $u: 2?, $v: 'v'?, $w: 2.5?, $x: array{2}?, $y: 3?, $z: 'z'?, $k: 4?
+39:9 $a => int|null
+39:16 null => null
+39:9 $a !== null => bool
+40:16 $p => 1
+40:21 $u => 2
+40:16 $p + $u => 3
+40:26 $y => 3
+40:16 $p + $u + $y => 6
+40:31 $k => 4
+40:16 $p + $u + $y + $k => 10
+40:44 $q => 'q'
+40:49 $v => 'v'
+40:44 $q . $v => 'qv'
+40:54 $z => 'z'
+40:44 $q . $v . $z => 'qvz'
+40:36 \strlen($q . $v . $z) => 3
+40:16 $p + $u + $y + $k + \strlen($q . $v . $z) => 13
+40:60 $s => array{1}
+40:63 0 => 0
+40:60 $s[0] => 1
+40:60 offset exists $s[0]
+40:16 $p + $u + $y + $k + \strlen($q . $v . $z) + $s[0] => 14
+40:68 $x => array{2}
+40:71 0 => 0
+40:68 $x[0] => 2
+40:68 offset exists $x[0]
+40:16 $p + $u + $y + $k + \strlen($q . $v . $z) + $s[0] + $x[0] => 16
+40:83 $r => 1.5
+40:88 $w => 2.5
+40:83 $r + $w => 4.0
+40:76 (int) ($r + $w) => 4
+40:16 $p + $u + $y + $k + \strlen($q . $v . $z) + $s[0] + $x[0] + (int) ($r + $w) => 20
+40:9 scope $o: non-empty-array<string, int>, $a: int, $b: int|null, $c: int|null, $d: int|null, $p: 1, $q: 'q', $r: 1.5, $s: array{1}, $t: true, $u: 2, $v: 'v', $w: 2.5, $x: array{2}, $y: 3, $z: 'z', $k: 4, $l: int?, $m: 'm'?
+40:9 paths $o['a']: int
+39:22 scope $o: non-empty-array<string, int>, $a: int, $b: int|null, $c: int|null, $d: int|null, $p: 1, $q: 'q', $r: 1.5, $s: array{1}, $t: true, $u: 2, $v: 'v', $w: 2.5, $x: array{2}, $y: 3, $z: 'z', $k: 4, $l: int?, $m: 'm'?
+39:22 paths $o['a']: int
+39:5 scope $o: array<string, int>, $a: int|null, $b: int|null, $c: int|null, $d: int|null, $p: 1?, $q: 'q'?, $r: 1.5?, $s: array{1}?, $t: true?, $u: 2?, $v: 'v'?, $w: 2.5?, $x: array{2}?, $y: 3?, $z: 'z'?, $k: 4?, $l: int?, $m: 'm'?
+42:9 $b => int|null
+42:16 null => null
+42:9 $b !== null => bool
+43:16 $l => int
+43:29 $m => 'm'
+43:21 \strlen($m) => 1
+43:16 $l + \strlen($m) => int
+43:36 $c => int|null
+43:42 0 => 0
+43:36 $c ?? 0 => int
+43:16 $l + \strlen($m) + ($c ?? 0) => int
+43:48 $d => int|null
+43:54 0 => 0
+43:48 $d ?? 0 => int
+43:16 $l + \strlen($m) + ($c ?? 0) + ($d ?? 0) => int
+43:9 scope $o: non-empty-array<string, int>, $a: null, $b: int, $c: int|null, $d: int|null, $p: 1?, $q: 'q'?, $r: 1.5?, $s: array{1}?, $t: true?, $u: 2?, $v: 'v'?, $w: 2.5?, $x: array{2}?, $y: 3?, $z: 'z'?, $k: 4?, $l: int, $m: 'm'
+43:9 paths $o['b']: int
+42:22 scope $o: non-empty-array<string, int>, $a: null, $b: int, $c: int|null, $d: int|null, $p: 1?, $q: 'q'?, $r: 1.5?, $s: array{1}?, $t: true?, $u: 2?, $v: 'v'?, $w: 2.5?, $x: array{2}?, $y: 3?, $z: 'z'?, $k: 4?, $l: int, $m: 'm'
+42:22 paths $o['b']: int
+42:5 scope $o: array<string, int>, $a: null, $b: int|null, $c: int|null, $d: int|null, $p: 1?, $q: 'q'?, $r: 1.5?, $s: array{1}?, $t: true?, $u: 2?, $v: 'v'?, $w: 2.5?, $x: array{2}?, $y: 3?, $z: 'z'?, $k: 4?, $l: int?, $m: 'm'?
+46:12 $a => null
+46:5 scope $o: array<string, int>, $a: null, $b: null, $c: int|null, $d: int|null, $p: 1?, $q: 'q'?, $r: 1.5?, $s: array{1}?, $t: true?, $u: 2?, $v: 'v'?, $w: 2.5?, $x: array{2}?, $y: 3?, $z: 'z'?, $k: 4?, $l: int?, $m: 'm'?
+manyfacts.php:46:5 invalid-return-statement ManyFacts\flagged returns null, declared int
+manyfacts.php:26:9 unread-variable variable $t is never read
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 5:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 15:33 enforced public readonly Suit $suit
 15:61 enforced private ?Suit $trump
