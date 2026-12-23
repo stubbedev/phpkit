@@ -641,6 +641,7 @@ exceptions.php:167:1 invalid-throws-tag @throws of App\Exceptions\notThrowable i
 exceptions.php:167:1 too-wide-throws-type App\Exceptions\notThrowable never throws string, so it can be removed from the @throws tag
 exceptions.php:172:1 invalid-throws-tag @throws of App\Exceptions\partlyNotThrowable is App\Exceptions\Missing|App\Exceptions\Plain, which is not Throwable
 exceptions.php:172:1 too-wide-throws-type App\Exceptions\partlyNotThrowable never throws App\Exceptions\Plain, so it can be removed from the @throws tag
+exceptions.php:178:1 invalid-throws-tag @throws of App\Exceptions\unknownThrown is Missing\Unknown, which is not Throwable
 exceptions.php:186:5 too-wide-throws-type App\Exceptions\Repository::load never throws App\Exceptions\Denied, so it can be removed from the @throws tag
 exceptions.php:201:5 too-wide-throws-type App\Exceptions\OpenRepository::fetch never throws App\Exceptions\Denied, so it can be removed from the @throws tag
 exceptions.php:256:14 dead-catch App\Exceptions\Denied is caught, but the try block never throws it

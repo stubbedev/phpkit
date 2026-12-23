@@ -3,7 +3,7 @@ clean 8 - !missing-iterable-value-type,!missing-return-type,!unsafe-new-static,!
 issues 8 - -
 pragmas 8 - unused-pragma
 flow 8 - unused-variable,unused-parameter,unused-closure-parameter,missing-throws-docblock
-checks 8 - deprecated-usage,internal-usage,impure-function-call
+checks 8 internal-usage deprecated-usage,impure-function-call
 strict 9 - -
 agreed 9 - -
 implicit 10 bleeding-edge -
@@ -12,7 +12,7 @@ loose 5 - -
 magic 9 report-magic-members -
 deadwrites 4 loop-overwrites -
 rules 8 bleeding-edge unused-label
-contracts 8 bleeding-edge internal-usage
+contracts 8 bleeding-edge -
 strictrules 8 strict-rules,bleeding-edge -
 strictest 10 strict-rules,bleeding-edge -
 psalmrules 4 psalm-rules -

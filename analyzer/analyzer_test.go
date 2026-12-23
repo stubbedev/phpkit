@@ -58,6 +58,7 @@ const (
 	lineDump           = "%s => %s"
 	lineCode           = "%s %s"
 	bleedingEdge       = "bleeding-edge"
+	internalUsage      = "internal-usage"
 	loopOverwrites     = "loop-overwrites"
 	strictRules        = "strict-rules"
 	psalmRules         = "psalm-rules"
@@ -94,6 +95,8 @@ func configured(t *testing.T, level, features, extra string) analyzer.Config {
 		case noCodes:
 		case bleedingEdge:
 			cfg.Features |= analyzer.BleedingEdge
+		case internalUsage:
+			cfg.Features |= analyzer.FeatureCheckInternalUsage
 		case loopOverwrites:
 			cfg.Features |= analyzer.BleedingEdge | analyzer.FeatureReportLoopOverwrites
 		case strictRules:

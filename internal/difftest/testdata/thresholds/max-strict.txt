@@ -784,7 +784,7 @@ recall preInc.nonNumeric 0.666
 recall preDec.nonNumeric 0.000
 recall postInc.nonNumeric 0.000
 recall postDec.nonNumeric 0.000
-recall staticMethod.dynamicCall 0.625
+recall staticMethod.dynamicCall 0.833
 recall constructor.call 0.000
 recall constructor.missingParentCall 0.980
 recall function.strict 0.980
@@ -1050,4 +1050,4 @@ recall closure.unusedUse 0.000
 recall closure.unusedUseFlow 0.000
 recall callable.notSupported 0.000
 recall class.prefixed 0.000
-recall all 0.975
+recall all 0.976

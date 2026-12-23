@@ -652,8 +652,7 @@ for _, issue := range a.File(analyzer.Input{Tree: tree, Src: src, Names: resolve
 
 - Levels are PHPStan's 0 to 9; `DefaultLevel` is 8. Optional codes
   (`UnusedVariable`, `UnusedParameter`, `UnusedClosureParameter`,
-  `MissingThrowsDocblock`, `DeprecatedUsage`, `InternalUsage`, `UnusedLabel`,
-  `UnusedPragma`) are off until given a severity.
+  `MissingThrowsDocblock`, `DeprecatedUsage`, `UnusedLabel`, `UnusedPragma`) are off until given a severity.
 - `Config.Features` turns on PHPStan's bleeding-edge behaviour (`BleedingEdge`):
   `FeatureStaticVariablesFromUsages` types a `static` variable from what the
   body assigns to it instead of `mixed`. `FeatureReportLoopOverwrites` reports
@@ -663,7 +662,8 @@ for _, issue := range a.File(analyzer.Input{Tree: tree, Src: src, Names: resolve
   values, `bool` types that only ever hold one value, assignments to a variable
   a `foreach` left bound by reference, `DateInterval` durations, unused
   parameters of functions and private methods, closure captures that only feed
-  unused values, imported type aliases that use a class template, and overrides
+  unused values, internal symbols used from another root namespace, imported
+  type aliases that use a class template, and overrides
   that assert less than the method they override.
 - `Config.EnableStrictRules` turns on the codes that match phpstan-strict-rules,
   and `Config.EnablePsalmRules` those only Psalm has, such as missing types on

@@ -645,7 +645,9 @@ func (a *Analyzer) throwsTag(m codex.Member, head ast.Span) {
 	if declared.Kind() == types.KindVoid {
 		return
 	}
-	if a.anyOf(declared, func(atom types.Type) bool { return atom.Kind() == types.KindVoid || a.notThrowable(atom) }) {
+	if a.anyOf(declared, func(atom types.Type) bool {
+		return atom.Kind() == types.KindVoid || a.unknownClass(atom) || a.notThrowable(atom)
+	}) {
 		a.report(typed(InvalidThrowsTag, head, m.Name(), declared))
 	}
 }

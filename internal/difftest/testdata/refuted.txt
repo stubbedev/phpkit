@@ -5,3 +5,5 @@ phpstan vendor/laravel/framework/src/Illuminate/Support/Str.php 1278 method.unus
 phpstan vendor/laravel/framework/src/Illuminate/Container/Container.php 1380 if.alwaysFalse variadicclass.php
 phpstan vendor/nikic/php-parser/lib/PhpParser/NodeTraverser.php 186 function.alreadyNarrowedType traversednull.php
 phpstan vendor/laravel/framework/src/Illuminate/Filesystem/FilesystemAdapter.php 706 function.alreadyNarrowedType closedstream.php
+phpstan vendor/laravel/framework/src/Illuminate/Http/Client/Batch.php 367 staticMethod.dynamicCall instancehandler.php
+phpstan vendor/laravel/framework/src/Illuminate/Http/Client/Pool.php 69 staticMethod.dynamicCall instancehandler.php

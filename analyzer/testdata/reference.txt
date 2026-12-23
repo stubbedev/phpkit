@@ -2365,6 +2365,25 @@ inlineproperties.php:21:32 invalid-argument argument $values of PHPStan\dumpType
 inlineproperties.php:22:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string|Stringable|false|null given
 inlineproperties.php:25:45 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<string, string|Stringable|false> given
 inlineproperties.php:25:66 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<string, string|Stringable|false> given
+internalsymbols.php:34:5 internal-usage Internalsymbols\Inner\Hidden::encode is internal
+internalsymbols.php:35:5 internal-usage Internalsymbols\Inner\Pub::encode is internal
+internalsymbols.php:36:5 internal-usage Internalsymbols\Inner\Pub::run is internal
+internalsymbols.php:37:5 internal-usage Internalsymbols\Inner\helper is internal
+internalsymbols.php:47:20 unsafe-new-static new static() in Internalsymbols\Use2\Fluent is unsafe: a subclass can change the constructor
+internalsymbols.php:60:5 invalid-throws-tag @throws of Internalsymbols\Use2\f is Nowhere\Failed, which is not Throwable
+internalsymbols.php:62:18 disallowed-construct the short ternary operator is not allowed
+internalsymbols.php:62:30 non-existent-class class Nowhere\NoLimiter does not exist
+internalsymbols.php:63:13 non-existent-class class Nowhere\NoLimiter does not exist
+internalsymbols.php:65:9 dynamic-static-method-call static method Internalsymbols\Use2\Fluent::make is called on an object
+internalsymbols.php:66:9 dynamic-static-method-call static method Internalsymbols\Use2\Fluent::make is called on an object
+internalsymbols.php:67:27 non-existent-class class Nowhere\Routes does not exist
+internalsymbols.php:70:9 dynamic-name-access a method is accessed by a dynamic name
+internalsymbols.php:77:48 invalid-argument argument $rest of array_intersect_uassoc expects callable(string, string): int, callable(int, int): int given
+internalsymbols.php:78:43 invalid-argument argument $rest of array_diff_uassoc expects callable(string, string): int, callable(int, int): int given
+internalsymbols.php:79:41 invalid-argument argument $rest of array_diff_ukey expects callable(string, string): int, callable(int, int): int given
+internalsymbols.php:80:46 invalid-argument argument $rest of array_intersect_ukey expects callable(string, string): int, callable(int, int): int given
+internalsymbols.php:81:48 invalid-argument argument $rest of array_udiff_uassoc expects callable(string, string): int, callable(int, int): int given
+internalsymbols.php:82:53 invalid-argument argument $rest of array_uintersect_uassoc expects callable(string, string): int, callable(int, int): int given
 introspection.php:6:24 missing-iterable-value-type Introspection\C::$rt type with no value type in iterable type array
 introspection.php:7:18 missing-property-type property Introspection\C::$res has no type
 introspection.php:8:17 missing-iterable-value-type Introspection\C::$h type with no value type in iterable type array
