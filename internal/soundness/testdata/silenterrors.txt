@@ -37,7 +37,6 @@ Zend/tests/oom_array_fill_003.phpt	Possible integer overflow in memory allocatio
 Zend/tests/oom_array_fill_004.phpt	Possible integer overflow in memory allocation (1073741825 * 32 + 32)
 Zend/tests/property_hooks/set_value_parameter_type_variance_004.phpt	Type of parameter $prop of hook Test::$prop::set must be compatible with property type
 Zend/tests/return_types/internal_functions001.phpt	zend_test_array_return(): Return value must be of type array, null returned in Unknown on line 0
-Zend/tests/type_declarations/variance/class_order_error.phpt	Could not check compatibility between B::method(): C and A::method(): B, because class C is not available
 ext/ffi/tests/bug79177.phpt	Throwing from FFI callbacks is not allowed
 ext/opcache/tests/bug67215.phpt	Cannot redeclare class p (previously declared
 ext/opcache/tests/gh17422/004.phpt	Cannot redeclare function warning() %s

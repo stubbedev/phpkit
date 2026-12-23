@@ -5,6 +5,7 @@ checks/boundtemplates.php:22:12 $value ?? throw new \LogicException() => T, and 
 checks/builtinclasses.php cannot be loaded
 checks/captures.php cannot be loaded
 checks/classmembers.php cannot be loaded
+checks/declarationorder.php cannot be loaded
 checks/declarations.php cannot be loaded
 checks/destructuringtargets.php cannot be loaded
 checks/implementations.php cannot be loaded
