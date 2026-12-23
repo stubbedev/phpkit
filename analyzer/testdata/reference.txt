@@ -574,6 +574,7 @@ callablereturns.php:45:6 non-existent-function function Nope\nofn does not exist
 callablereturns.php:45:3 unresolvable-template-type Callablereturns\id cannot infer its template type T from the arguments
 callablereturns.php:46:6 mixed-method-call method foo() called on mixed
 callablereturns.php:47:6 mixed-class-constant-fetch constant class fetched on mixed
+callablereturns.php:47:3 unresolvable-template-type Callablereturns\id cannot infer its template type T from the arguments
 callablereturns.php:48:6 mixed-method-call method foo() called on mixed
 callablereturns.php:50:6 invalid-array-access offset 0 accessed on int
 callablereturns.php:50:3 unresolvable-template-type Callablereturns\id cannot infer its template type T from the arguments
@@ -603,6 +604,7 @@ callablereturns.php:65:12 mixed-class-constant-fetch constant class fetched on m
 callablereturns.php:65:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 callablereturns.php:66:13 invalid-argument argument $v of Callablereturns\Coll::__construct expects list, array given
 callablereturns.php:66:36 mixed-class-constant-fetch constant class fetched on mixed
+callablereturns.php:66:3 unresolvable-template-type Callablereturns\Coll::map cannot infer its template type R from the arguments
 callablereturns.php:67:13 invalid-argument argument $v of Callablereturns\Coll::__construct expects list, array given
 callablereturns.php:67:36 mixed-method-call method foo() called on mixed
 callablereturns.php:68:36 non-existent-method method Callablereturns\A::nope() does not exist
@@ -1751,8 +1753,10 @@ failedarguments.php:50:43 mixed-method-call method x() called on mixed
 failedarguments.php:50:5 unresolvable-template-type Failedarguments\tap cannot infer its template type T from the arguments
 failedarguments.php:51:9 mixed-class-constant-fetch constant class fetched on mixed
 failedarguments.php:51:42 mixed-method-call method x() called on mixed
+failedarguments.php:51:5 unresolvable-template-type Failedarguments\tap cannot infer its template type T from the arguments
 failedarguments.php:52:9 mixed-class-constant-fetch constant class fetched on mixed
 failedarguments.php:52:42 mixed-method-call method x() called on mixed
+failedarguments.php:52:5 unresolvable-template-type Failedarguments\tap cannot infer its template type T from the arguments
 failedarguments.php:53:9 mixed-method-call method foo() called on mixed
 failedarguments.php:53:42 mixed-method-call method x() called on mixed
 failedarguments.php:54:9 mixed-method-call method foo() called on mixed
@@ -1775,6 +1779,7 @@ failedarguments.php:61:9 undefined-variable variable $undef is not defined
 failedarguments.php:61:39 mixed-method-call method x() called on mixed
 failedarguments.php:61:5 unresolvable-template-type Failedarguments\tap cannot infer its template type T from the arguments
 failedarguments.php:62:29 mixed-class-constant-fetch constant class fetched on mixed
+failedarguments.php:62:10 unresolvable-template-type Failedarguments\Box::map cannot infer its template type R from the arguments
 failedarguments.php:63:13 mixed-conversion interpolation cannot convert mixed
 failedarguments.php:64:9 invalid-method-call method foo() called on string
 failedarguments.php:64:49 mixed-method-call method x() called on mixed
@@ -2449,6 +2454,7 @@ idempotenttemplates.php:33:108 invalid-argument argument $values of PHPStan\dump
 idempotenttemplates.php:34:34 mixed-class-constant-fetch constant class fetched on mixed
 idempotenttemplates.php:34:34 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 idempotenttemplates.php:34:58 mixed-class-constant-fetch constant class fetched on mixed
+idempotenttemplates.php:34:55 unresolvable-template-type Idempotenttemplates\id cannot infer its template type T from the arguments
 idempotenttemplates.php:34:55 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 idempotenttemplates.php:34:80 non-existent-method method Idempotenttemplates\A::nope() does not exist
 idempotenttemplates.php:34:80 mixed-iterator foreach over mixed, which is not iterable

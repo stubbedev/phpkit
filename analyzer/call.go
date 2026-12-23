@@ -517,7 +517,7 @@ func (a *Analyzer) expectation(d declared, i int, args []argument) (callee, int,
 	}
 	a.inferDefaults(c, func(name string) bool { return slices.Contains(passed, name) }, &binds)
 	a.pin(binds, pins)
-	return c, j, binds, true
+	return c, j, slices.DeleteFunc(binds, bound.failed), true
 }
 
 func seeded(expected types.Type, binds []bound) bool {
@@ -572,7 +572,7 @@ func passes(expected, templates types.Type) bool {
 func (a *Analyzer) boundParams(expected types.Type, binds []bound, c callee) []types.Type {
 	params := make([]types.Type, expected.Len())
 	for k := range expected.Len() {
-		params[k] = a.unwrapped(a.expand(a.bind(expected.At(k).ParamType(), binds, c)))
+		params[k] = a.unwrapped(a.expand(a.substitute(expected.At(k).ParamType(), binds, c, returned)))
 	}
 	return params
 }
@@ -4461,7 +4461,10 @@ func (a *Analyzer) classConstFetch(c ast.ClassConstFetch, s *scope) types.Type {
 			a.breach(ClassNameOfString, c.Span(), msgClassNameOfString, c.Class().Span().Text(a.src.Text), object)
 		}
 		a.constantFetchedOn(name, object, c.Span())
-		return a.orMixed(a.classOfObject(object))
+		if t := a.classOfObject(object); !t.IsNil() {
+			return t
+		}
+		return a.arena.UnresolvedMixed()
 	}
 	target, ok := a.class(c.Class(), s)
 	a.deprecatedClass(target, c.Class())
