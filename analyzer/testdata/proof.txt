@@ -177,3 +177,10 @@ unproven.php:85:5 unproven-call nothing shows that callable accepts these argume
 unproven.php:90:13 unproven-call nothing shows that array{App\Proof\Secret, 'hidden'} can be called the way App\Proof\outside calls $plain, which is callable
 unproven.php:91:13 inaccessible-method method App\Proof\Secret::__clone() is not visible here
 unproven.php:91:5 unread-variable variable $copy is never read
+unsetproperties.php:29:15 invalid-property-assignment-value property $filled of App\Proof\Unsets\Registry expects non-empty-array<string, int>, array<string, int> given
+unsetproperties.php:30:15 invalid-property-assignment-value property $shared of App\Proof\Unsets\Registry expects non-empty-array<string, int>, array<string, int> given
+unsetproperties.php:31:15 invalid-property-assignment-value property $listed of App\Proof\Unsets\Registry expects list<int>, array<int<0, max>, int> given
+unsetproperties.php:32:15 invalid-property-assignment-value property $listed of App\Proof\Unsets\Registry expects list<int>, array<int<0, max>, int> given
+unsetproperties.php:33:15 invalid-property-assignment-value property $shaped of App\Proof\Unsets\Registry expects array{a: int, b?: int}, array{b?: int} given
+unsetproperties.php:34:15 invalid-property-assignment-value property $nested of App\Proof\Unsets\Registry expects array<string, non-empty-list<int>>, array<string, array<int<0, max>, int>> given
+unsetproperties.php:35:15 invalid-property-assignment-value property $nested of App\Proof\Unsets\Registry expects array<string, non-empty-list<int>>, array<string, array<int<0, max>, int>> given
