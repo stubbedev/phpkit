@@ -1,0 +1,108 @@
+uninflected	.*[nrlm]ese
+uninflected	.*data
+uninflected	.*deer
+uninflected	.*fish
+uninflected	.*measles
+uninflected	.*ois
+uninflected	.*pox
+uninflected	.*sheep
+uninflected	people
+uninflected	feedback
+uninflected	stadia
+uninflected	.*?media
+uninflected	chassis
+uninflected	clippers
+uninflected	debris
+uninflected	diabetes
+uninflected	equipment
+uninflected	gallows
+uninflected	graffiti
+uninflected	headquarters
+uninflected	information
+uninflected	innings
+uninflected	news
+uninflected	nexus
+uninflected	pokemon
+uninflected	proceedings
+uninflected	research
+uninflected	sea[- ]bass
+uninflected	series
+uninflected	species
+uninflected	weather
+irregular	atlases	atlas
+irregular	beefs	beef
+irregular	briefs	brief
+irregular	brothers	brother
+irregular	cafes	cafe
+irregular	children	child
+irregular	cookies	cookie
+irregular	corpuses	corpus
+irregular	cows	cow
+irregular	criteria	criterion
+irregular	ganglions	ganglion
+irregular	genies	genie
+irregular	genera	genus
+irregular	graffiti	graffito
+irregular	hoofs	hoof
+irregular	loaves	loaf
+irregular	men	man
+irregular	monies	money
+irregular	mongooses	mongoose
+irregular	moves	move
+irregular	mythoi	mythos
+irregular	niches	niche
+irregular	numina	numen
+irregular	occiputs	occiput
+irregular	octopuses	octopus
+irregular	opuses	opus
+irregular	oxen	ox
+irregular	penises	penis
+irregular	people	person
+irregular	sexes	sex
+irregular	soliloquies	soliloquy
+irregular	testes	testis
+irregular	trilbys	trilby
+irregular	turfs	turf
+irregular	potatoes	potato
+irregular	heroes	hero
+irregular	teeth	tooth
+irregular	geese	goose
+irregular	feet	foot
+irregular	foes	foe
+irregular	sieves	sieve
+irregular	caches	cache
+rule	(s)tatuses$	\1\2tatus
+rule	^(.*)(menu)s$	\1\2
+rule	(quiz)zes$	\1
+rule	(matr)ices$	\1ix
+rule	(vert|ind)ices$	\1ex
+rule	^(ox)en	\1
+rule	(alias|lens)(es)*$	\1
+rule	(alumn|bacill|cact|foc|fung|nucle|radi|stimul|syllab|termin|viri?)i$	\1us
+rule	([ftw]ax)es	\1
+rule	(cris|ax|test)es$	\1is
+rule	(shoe)s$	\1
+rule	(o)es$	\1
+rule	(?-i)ouses$	ouse
+rule	(?-i)([^a])uses$	\1us
+rule	([m|l])ice$	\1ouse
+rule	(x|ch|ss|sh)es$	\1
+rule	(m)ovies$	\1\2ovie
+rule	(s)eries$	\1\2eries
+rule	(s)pecies$	\1\2pecies
+rule	([^aeiouy]|qu)ies$	\1y
+rule	(tive)s$	\1
+rule	(hive)s$	\1
+rule	(drive)s$	\1
+rule	([le])ves$	\1f
+rule	([^rfoa])ves$	\1fe
+rule	(^analy)ses$	\1sis
+rule	(analy|diagno|^ba|(p)arenthe|(p)rogno|(s)ynop|(t)he)ses$	\1\2sis
+rule	([ti])a$	\1um
+rule	(p)eople$	\1\2erson
+rule	(m)en$	\1an
+rule	(c)hildren$	\1\2hild
+rule	(n)ews$	\1\2ews
+rule	(?-i)eaus$	eau
+rule	(?-i)^(.*us)$	\1
+rule	s$	
