@@ -351,6 +351,7 @@ generictags.php:80:1 incomplete-type-arguments Checks\GenericTags\Two<int> does 
 generictags.php:81:32 incomplete-type-arguments Checks\GenericTags\Two<int> does not give all template types of Checks\GenericTags\Two: K, V
 generictags.php:82:24 incomplete-type-arguments Checks\GenericTags\Two<int> does not give all template types of Checks\GenericTags\Two: K, V
 hookaliases.php:46:18 possibly-invalid-argument argument $value of Checks\HookAliases\takesInt expects int, int|null given
+hookaliases.php:56:18 possibly-invalid-argument argument $value of Checks\HookAliases\takesInt expects int, int|null given
 inarray.php:17:9 impossible-condition in_array('a', $numbers, true) is always false
 inarray.php:18:9 impossible-condition in_array($text, $numbers, true) is always false
 inarray.php:19:9 impossible-condition in_array(null, $numbers, true) is always false

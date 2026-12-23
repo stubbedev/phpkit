@@ -315,38 +315,45 @@ func (a *Analyzer) linkAssignedObject(name string, value ast.Expr, certain bool,
 			return
 		}
 	}
-	side, root, ok := a.objectAliasSide(value, s)
-	if ok && root != name {
-		s.linkObjects(name, side, certain)
+	if held, ok := a.objectHolder(value, s); ok && held.root != name {
+		s.linkObjects(name, held.key, certain && !held.hooked)
 	}
 }
 
-func (a *Analyzer) objectAliasSide(e ast.Expr, s *scope) (string, string, bool) {
+type objectHolder struct {
+	key    string
+	root   string
+	hooked bool
+}
+
+func (a *Analyzer) objectHolder(e ast.Expr, s *scope) (objectHolder, bool) {
 	switch e.Kind() {
 	case ast.KindVariable:
 		name := ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](e))
-		return name, name, true
+		return objectHolder{key: name, root: name}, true
 	case ast.KindPropertyFetch:
 		p := ast.Narrow[ast.PropertyFetch](e)
 		name, ok := codex.MemberName(p.Name(), a.src.Text)
 		if !ok || p.Nullsafe() {
 			break
 		}
-		object, root, ok := a.objectAliasSide(p.Object(), s)
+		held, ok := a.objectHolder(p.Object(), s)
 		if !ok {
 			break
 		}
 		a.quiet++
 		holder := a.expr(p.Object(), s)
 		a.quiet--
-		if a.nativeStoredProperty(holder, name) {
-			return object + pathSeparator + name, root, true
+		if a.allProperties(holder, name, func(m codex.Member) bool { return m.Origin() == codex.Declared }) {
+			held.key += pathSeparator + name
+			held.hooked = held.hooked || !a.allProperties(holder, name, func(m codex.Member) bool { return m.Body()&codex.GetHook == 0 })
+			return held, true
 		}
 	}
-	return token.TextNone, token.TextNone, false
+	return objectHolder{}, false
 }
 
-func (a *Analyzer) nativeStoredProperty(holder types.Type, name string) bool {
+func (a *Analyzer) allProperties(holder types.Type, name string, holds func(codex.Member) bool) bool {
 	return holder.NumAtoms() > 0 && a.allOf(holder, func(atom types.Type) bool {
 		if atom.Kind() != types.KindNamed {
 			return false
@@ -356,11 +363,7 @@ func (a *Analyzer) nativeStoredProperty(holder types.Type, name string) bool {
 			return false
 		}
 		look, ok := k.Property(name)
-		if !ok {
-			return false
-		}
-		m := look.Member()
-		return m.Origin() == codex.Declared && m.Body()&codex.GetHook == 0
+		return ok && holds(look.Member())
 	})
 }
 
