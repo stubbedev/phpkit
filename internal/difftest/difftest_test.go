@@ -52,7 +52,7 @@ const (
 	errUnused              = "%s:%d %s is verified for run %s, but the analyzer does not report it there"
 	errNoRun               = "%s:%d %s is verified for run %s, which is not in %s"
 	errNotReproduced       = "%s does not reproduce %s at level %d of run %s"
-	errNotFound            = "%s:%d %s is refuted by %s, but %s does not report it in run %s"
+	errNotFound            = "%s:%d %s is refuted by %s, but no run of %s reports it"
 	errNotRefuted          = "%s gives %s in PHP %s, so it does not refute %s:%d %s"
 	corpusPHP              = token.PHP84
 	includePrefix          = "- "
@@ -156,6 +156,12 @@ func TestReports(t *testing.T) {
 	for _, run := range runs {
 		findings[run.Name] = compared(t, root, isAnalysed, readReport(t, run.Tool, filepath.Join(reports, run.Name+reportExt)))
 	}
+	for _, r := range refuted {
+		reports := func(run difftest.Run) bool { return run.Tool.String() == r.Tool && r.ReportedIn(findings[run.Name]) }
+		if !slices.ContainsFunc(runs, reports) {
+			t.Errorf(errNotFound, r.Path, r.Line, r.Identifier, r.Proof, r.Tool)
+		}
+	}
 	for _, run := range runs {
 		t.Run(run.Name, func(t *testing.T) {
 			confirming := make([]difftest.Reference, len(confirmers[run.Name]))
@@ -166,10 +172,7 @@ func TestReports(t *testing.T) {
 			for i := range issues {
 				issues[i].Path = relative(t, root, issues[i].Path)
 			}
-			theirs, unfound := run.Tool.WithoutRefuted(findings[run.Name], refuted)
-			for _, r := range unfound {
-				t.Errorf(errNotFound, r.Path, r.Line, r.Identifier, r.Proof, r.Tool, run.Name)
-			}
+			theirs := run.Tool.WithoutRefuted(findings[run.Name], refuted)
 			result := run.Tool.Compare(issues, theirs, verifiedFor(verified, run), confirming)
 			for _, v := range result.Unused {
 				t.Errorf(errUnused, v.Path, v.Line, v.Code, v.Run)

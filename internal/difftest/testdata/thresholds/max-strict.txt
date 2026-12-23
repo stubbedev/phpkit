@@ -268,6 +268,8 @@ precision redundant-switch-case 1.000
 precision impossible-switch-case 1.000
 precision sort-without-effect 1.000
 precision too-few-replacements 1.000
+precision invalid-placeholder-value 1.000
+precision abstract-new-static 1.000
 precision impossible-haystack-value 1.000
 precision invalid-reference-assignment 1.000
 precision too-wide-reference-type 1.000
@@ -320,8 +322,8 @@ recall staticProperty.notFound 0.000
 recall classConstant.notFound 0.000
 recall constant.notFound 0.000
 recall arguments.count 0.500
-recall argument.type 0.965
-recall return.type 0.929
+recall argument.type 0.975
+recall return.type 0.951
 recall method.nonObject 0.980
 recall staticMethod.nonObject 0.666
 recall property.nonObject 0.980
@@ -337,7 +339,7 @@ recall ignore.unmatched 0.000
 recall return.missing 0.980
 recall deadCode.unreachable 0.937
 recall if.alwaysTrue 0.500
-recall if.alwaysFalse 0.882
+recall if.alwaysFalse 0.937
 recall elseif.alwaysTrue 0.000
 recall elseif.alwaysFalse 0.000
 recall ternary.alwaysTrue 0.833
@@ -360,7 +362,7 @@ recall booleanNot.alwaysTrue 0.000
 recall booleanNot.alwaysFalse 0.500
 recall identical.alwaysTrue 0.500
 recall match.alwaysTrue 0.000
-recall identical.alwaysFalse 0.857
+recall identical.alwaysFalse 0.916
 recall match.alwaysFalse 0.000
 recall notIdentical.alwaysTrue 0.857
 recall notIdentical.alwaysFalse 0.000
@@ -368,10 +370,10 @@ recall equal.alwaysTrue 0.000
 recall equal.alwaysFalse 0.000
 recall notEqual.alwaysTrue 0.000
 recall notEqual.alwaysFalse 0.000
-recall instanceof.alwaysTrue 0.857
+recall instanceof.alwaysTrue 0.928
 recall instanceof.alwaysFalse 0.904
-recall function.alreadyNarrowedType 0.823
-recall function.impossibleType 0.769
+recall function.alreadyNarrowedType 0.906
+recall function.impossibleType 0.846
 recall method.alreadyNarrowedType 0.000
 recall method.impossibleType 0.000
 recall staticMethod.alreadyNarrowedType 0.000
@@ -394,7 +396,7 @@ recall classConstant.protected 0.000
 recall staticMethod.nonStatic 0.000
 recall property.readOnlyAssignOutOfClass 0.000
 recall property.readOnlyAssignNotInConstructor 0.000
-recall assign.propertyType 0.919
+recall assign.propertyType 0.963
 recall new.abstract 0.000
 recall new.interface 0.000
 recall new.enum 0.000
@@ -406,7 +408,7 @@ recall method.childReturnType 0.850
 recall method.parentMethodFinal 0.000
 recall class.extendsFinal 0.000
 recall argument.unknown 0.000
-recall offsetAccess.notFound 0.695
+recall offsetAccess.notFound 0.913
 recall offsetAccess.nonOffsetAccessible 0.978
 recall binaryOp.invalid 0.978
 recall assignOp.invalid 0.975
@@ -418,7 +420,7 @@ recall cast.double 0.666
 recall encapsedStringPart.nonString 0.958
 recall generator.valueType 0.750
 recall generator.keyType 0.500
-recall parameter.phpDocType 0.000
+recall parameter.phpDocType 0.750
 recall return.phpDocType 0.000
 recall missingType.generics 0.980
 recall missingType.iterableValue 0.980
@@ -437,7 +439,7 @@ recall return.never 0.000
 recall parameter.notFound 0.944
 recall smaller.alwaysTrue 0.000
 recall smaller.alwaysFalse 0.777
-recall smallerOrEqual.alwaysTrue 0.250
+recall smallerOrEqual.alwaysTrue 0.750
 recall smallerOrEqual.alwaysFalse 0.000
 recall greater.alwaysTrue 0.000
 recall greater.alwaysFalse 0.000
@@ -455,7 +457,7 @@ recall greater.invalid 0.000
 recall greaterOrEqual.invalid 0.000
 recall spaceship.invalid 0.000
 recall nullCoalesce.variable 0.666
-recall nullCoalesce.offset 0.857
+recall nullCoalesce.offset 0.888
 recall nullCoalesce.expr 0.800
 recall parameter.defaultValue 0.857
 recall property.defaultValue 0.000
@@ -807,11 +809,11 @@ recall property.readOnlyAssignByRef 0.000
 recall property.uninitialized 0.000
 recall property.uninitializedReadonly 0.000
 recall property.uninitializedReadonlyByPhpDoc 0.000
-recall new.nonObject 0.000
+recall new.nonObject 0.888
 recall enum.generic 0.000
 recall enum.caseType 0.000
 recall method.staticCall 0.000
-recall new.staticInAbstractClassStaticMethod 0.000
+recall new.staticInAbstractClassStaticMethod 0.666
 recall property.readOnlyByPhpDocAssignNotOnThis 0.000
 recall property.readOnlyByPhpDocAssignOutOfClass 0.000
 recall property.readOnlyByPhpDocAssignNotInConstructor 0.000
@@ -1048,4 +1050,4 @@ recall closure.unusedUse 0.000
 recall closure.unusedUseFlow 0.000
 recall callable.notSupported 0.000
 recall class.prefixed 0.000
-recall all 0.970
+recall all 0.975

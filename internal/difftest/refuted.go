@@ -53,19 +53,12 @@ func (r Refuted) covers(f Finding) bool {
 	return r.Path == f.Path && r.Line == f.Line && r.Identifier == f.Identifier
 }
 
-// WithoutRefuted is the findings of the tool PHP does not disprove, and the
-// refuted ones the tool no longer makes.
-func (t Tool) WithoutRefuted(findings []Finding, refuted []Refuted) (kept []Finding, unused []Refuted) {
-	kept = findings
-	for _, r := range refuted {
-		if r.Tool != t.String() {
-			continue
-		}
-		before := len(kept)
-		kept = slices.DeleteFunc(slices.Clone(kept), r.covers)
-		if len(kept) == before {
-			unused = append(unused, r)
-		}
-	}
-	return kept, unused
+// WithoutRefuted is the findings of the tool PHP does not disprove.
+func (t Tool) WithoutRefuted(findings []Finding, refuted []Refuted) []Finding {
+	return slices.DeleteFunc(slices.Clone(findings), func(f Finding) bool {
+		return slices.ContainsFunc(refuted, func(r Refuted) bool { return r.Tool == t.String() && r.covers(f) })
+	})
 }
+
+// ReportedIn tells whether one of the findings is the refuted one.
+func (r Refuted) ReportedIn(findings []Finding) bool { return slices.ContainsFunc(findings, r.covers) }

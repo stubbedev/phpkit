@@ -1,5 +1,8 @@
-psalm vendor/laravel/framework/src/Illuminate/Collections/Collection.php 169 mixed-return-coercion coercedmode.php
+max-strict vendor/laravel/framework/src/Illuminate/Collections/Collection.php 169 invalid-return-statement coercedmode.php
+level8 vendor/laravel/framework/src/Illuminate/Collections/Collection.php 169 invalid-return-statement coercedmode.php
+level9 vendor/laravel/framework/src/Illuminate/Collections/Collection.php 169 invalid-return-statement coercedmode.php
 psalm vendor/symfony/routing/Generator/UrlGenerator.php 332 mixed-argument-coercion walkedclosure.php
 max-strict vendor/nikic/php-parser/lib/PhpParser/Node/Name.php 264 invalid-return-statement preparename.php
 level8 vendor/nikic/php-parser/lib/PhpParser/Node/Name.php 264 invalid-return-statement preparename.php
 level9 vendor/nikic/php-parser/lib/PhpParser/Node/Name.php 264 invalid-return-statement preparename.php
+psalm vendor/laravel/framework/src/Illuminate/Http/Client/PendingRequest.php 1003 mixed-assignment settledpromises.php

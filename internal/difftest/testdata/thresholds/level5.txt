@@ -268,6 +268,8 @@ precision redundant-switch-case 1.000
 precision impossible-switch-case 1.000
 precision sort-without-effect 1.000
 precision too-few-replacements 1.000
+precision invalid-placeholder-value 1.000
+precision abstract-new-static 1.000
 precision impossible-haystack-value 1.000
 precision invalid-reference-assignment 1.000
 precision too-wide-reference-type 1.000
@@ -337,7 +339,7 @@ recall ignore.unmatched 0.000
 recall return.missing 0.970
 recall deadCode.unreachable 0.937
 recall if.alwaysTrue 0.500
-recall if.alwaysFalse 0.882
+recall if.alwaysFalse 0.937
 recall elseif.alwaysTrue 0.000
 recall elseif.alwaysFalse 0.000
 recall ternary.alwaysTrue 0.833
@@ -360,7 +362,7 @@ recall booleanNot.alwaysTrue 0.000
 recall booleanNot.alwaysFalse 0.500
 recall identical.alwaysTrue 0.500
 recall match.alwaysTrue 0.000
-recall identical.alwaysFalse 0.857
+recall identical.alwaysFalse 0.916
 recall match.alwaysFalse 0.000
 recall notIdentical.alwaysTrue 0.857
 recall notIdentical.alwaysFalse 0.000
@@ -368,10 +370,10 @@ recall equal.alwaysTrue 0.000
 recall equal.alwaysFalse 0.000
 recall notEqual.alwaysTrue 0.000
 recall notEqual.alwaysFalse 0.000
-recall instanceof.alwaysTrue 0.857
+recall instanceof.alwaysTrue 0.928
 recall instanceof.alwaysFalse 0.904
-recall function.alreadyNarrowedType 0.823
-recall function.impossibleType 0.769
+recall function.alreadyNarrowedType 0.906
+recall function.impossibleType 0.846
 recall method.alreadyNarrowedType 0.000
 recall method.impossibleType 0.000
 recall staticMethod.alreadyNarrowedType 0.000
@@ -418,7 +420,7 @@ recall cast.double 0.000
 recall encapsedStringPart.nonString 0.000
 recall generator.valueType 0.000
 recall generator.keyType 0.000
-recall parameter.phpDocType 0.000
+recall parameter.phpDocType 0.750
 recall return.phpDocType 0.000
 recall missingType.generics 0.000
 recall missingType.iterableValue 0.000
@@ -437,7 +439,7 @@ recall return.never 0.000
 recall parameter.notFound 0.944
 recall smaller.alwaysTrue 0.000
 recall smaller.alwaysFalse 0.777
-recall smallerOrEqual.alwaysTrue 0.250
+recall smallerOrEqual.alwaysTrue 0.750
 recall smallerOrEqual.alwaysFalse 0.000
 recall greater.alwaysTrue 0.000
 recall greater.alwaysFalse 0.000
@@ -455,7 +457,7 @@ recall greater.invalid 0.000
 recall greaterOrEqual.invalid 0.000
 recall spaceship.invalid 0.000
 recall nullCoalesce.variable 0.666
-recall nullCoalesce.offset 0.857
+recall nullCoalesce.offset 0.888
 recall nullCoalesce.expr 0.857
 recall parameter.defaultValue 0.857
 recall property.defaultValue 0.000
@@ -1048,4 +1050,4 @@ recall closure.unusedUse 0.000
 recall closure.unusedUseFlow 0.000
 recall callable.notSupported 0.000
 recall class.prefixed 0.000
-recall all 0.958
+recall all 0.967

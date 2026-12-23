@@ -268,6 +268,8 @@ precision redundant-switch-case                   0 / 0       100.0%
 precision impossible-switch-case                  0 / 0       100.0%
 precision sort-without-effect                     0 / 0       100.0%
 precision too-few-replacements                    0 / 0       100.0%
+precision invalid-placeholder-value               0 / 0       100.0%
+precision abstract-new-static                     0 / 0       100.0%
 precision impossible-haystack-value               0 / 0       100.0%
 precision invalid-reference-assignment            0 / 0       100.0%
 precision too-wide-reference-type                 0 / 0       100.0%
