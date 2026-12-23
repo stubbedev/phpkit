@@ -521,6 +521,8 @@ fmt.Println(name)
 ```
 
 Calls such as `env('APP_NAME', 'x')` evaluate to their defaults.
+A caller that already holds the parsed tree and its names table passes them to
+`phpfile.New` instead of having the file parsed again.
 
 ## Laravel facade aliases
 
