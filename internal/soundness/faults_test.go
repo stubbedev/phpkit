@@ -21,11 +21,21 @@ const (
 	messageGap = " "
 	missedFile = "%s/%s %s\n"
 	ownWarning = `^\w+(::\w+)?\(([^)]*)\): `
+	lacking    = `^Error: (?:Call to undefined function (\w+)\(\)|Undefined constant (\w+)::\w+|Class "(\w+)" not found)$`
 	elsewhere  = ", and that function has other reports"
 	errFault   = "%s: fault %q: %v"
 )
 
-var builtinWarning = regexp.MustCompile(ownWarning)
+const (
+	lackingFunction = iota + 1
+	lackingConstantOf
+	lackingClass
+)
+
+var (
+	builtinWarning = regexp.MustCompile(ownWarning)
+	lackingSymbol  = regexp.MustCompile(lacking)
+)
 
 // fault is a warning or an error PHP raised itself while it ran a file.
 type fault struct {
@@ -43,7 +53,7 @@ func (p *program) faults(f codextest.File) []fault {
 		if !ok {
 			continue
 		}
-		if at := p.fault(recorded); at.file == codextest.Base(f) && !builtinWarning.MatchString(at.message) {
+		if at := p.fault(recorded); at.file == codextest.Base(f) && !builtinWarning.MatchString(at.message) && !p.lacks(at.message) {
 			out = append(out, at)
 		}
 	}
@@ -51,6 +61,19 @@ func (p *program) faults(f codextest.File) []fault {
 		return cmp.Or(cmp.Compare(x.line, y.line), strings.Compare(x.message, y.message))
 	})
 	return out
+}
+
+// lacks tells whether the message is about a builtin this PHP is built without.
+func (p *program) lacks(message string) bool {
+	symbol := lackingSymbol.FindStringSubmatch(message)
+	if symbol == nil {
+		return false
+	}
+	if fn, ok := p.cb.Function(symbol[lackingFunction]); ok {
+		return p.cb.Builtin(fn.File())
+	}
+	k, ok := p.cb.Class(symbol[lackingConstantOf] + symbol[lackingClass])
+	return ok && p.cb.Builtin(k.Decl().File())
 }
 
 func (p *program) fault(recorded string) fault {
