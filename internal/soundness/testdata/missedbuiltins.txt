@@ -1,0 +1,43 @@
+builtins/array_any.php ArgumentCountError: strlen() expects exactly 1 argument, 2 given
+builtins/array_diff_assoc.php Array to string conversion
+builtins/array_diff_uassoc.php ArgumentCountError: array_diff_uassoc() expects at least 2 arguments, 1 given
+builtins/array_diff_ukey.php TypeError: array_diff_ukey(): Argument #2 must be a valid callback, array callback must have exactly two members
+builtins/array_fill.php Error: Cannot add element to the array as the next element is already occupied
+builtins/array_find.php ArgumentCountError: strlen() expects exactly 1 argument, 2 given
+builtins/array_intersect_uassoc.php ArgumentCountError: array_intersect_uassoc() expects at least 2 arguments, 1 given
+builtins/array_intersect_ukey.php TypeError: array_intersect_ukey(): Argument #2 must be a valid callback, first array member is not a valid class name or object
+builtins/array_multisort.php Object of class Closure could not be converted to int
+builtins/array_search.php Object of class ArrayObject could not be converted to float
+builtins/array_udiff.php TypeError: array_udiff(): Argument #2 must be a valid callback, no array or string given
+builtins/array_udiff_assoc.php ArgumentCountError: array_udiff_assoc() expects at least 2 arguments, 1 given
+builtins/array_udiff_uassoc.php ArgumentCountError: array_udiff_uassoc() expects at least 3 arguments, 2 given
+builtins/array_uintersect.php ArgumentCountError: array_uintersect() expects at least 2 arguments, 1 given
+builtins/array_uintersect_assoc.php ArgumentCountError: array_uintersect_assoc() expects at least 2 arguments, 1 given
+builtins/array_uintersect_uassoc.php ArgumentCountError: array_uintersect_uassoc() expects at least 3 arguments, 1 given
+builtins/array_unique.php Object of class stdClass could not be converted to int
+builtins/arsort.php Object of class ArrayObject could not be converted to float
+builtins/asort.php Object of class stdClass could not be converted to int
+builtins/cal_days_in_month.php ValueError: Invalid date
+builtins/cal_to_jd.php ValueError: cal_to_jd(): Argument #4 ($year) must be less than 2147483646
+builtins/date_sun_info.php ValueError: date_sun_info(): Argument #3 ($longitude) must be finite
+builtins/in_array.php Object of class stdClass could not be converted to float
+builtins/intval.php The float NAN is not representable as an int, cast occurred
+builtins/jdtojewish.php ValueError: Year out of range (0-9999)
+builtins/jewishtojd.php ValueError: jewishtojd(): Argument #3 ($year) must be between -2147483648 and 2147483647
+builtins/max.php Object of class Closure could not be converted to float
+builtins/mb_convert_variables.php ValueError: mb_convert_variables(): Argument #1 ($to_encoding) must be a valid encoding, "1e3" given
+builtins/mb_encode_mimeheader.php ValueError: mb_encode_mimeheader(): Argument #2 ($charset) must be a valid encoding, "0" given
+builtins/mb_ereg_match.php ValueError: Option "a" is not supported
+builtins/mb_ereg_replace.php ValueError: Option "a" is not supported
+builtins/mb_ereg_replace_callback.php ValueError: Option "t" is not supported
+builtins/mb_ereg_search.php Error: No pattern was provided
+builtins/mb_ereg_search_init.php ValueError: Option "0" is not supported
+builtins/mb_ereg_search_pos.php Error: No pattern was provided
+builtins/mb_ereg_search_regs.php Error: No pattern was provided
+builtins/mb_ereg_search_setpos.php ValueError: mb_ereg_search_setpos(): Argument #1 ($offset) is out of range
+builtins/mb_substr.php ValueError: mb_substr(): Argument #2 ($start) must be between -9223372036854775807 and 9223372036854775807
+builtins/min.php Object of class ArrayObject could not be converted to int
+builtins/pack.php ValueError: Type i: too few arguments
+builtins/rsort.php Object of class ArrayObject could not be converted to int
+builtins/sort.php Object of class ArrayObject could not be converted to int
+builtins/strval.php unexpected NAN value was coerced to string

@@ -34,6 +34,7 @@ import (
 const (
 	projectsDir   = "../../analyzer/testdata"
 	unsoundGolden = "testdata/unsound.txt"
+	missedGolden  = "testdata/missed.txt"
 	driverPath    = "testdata/driver.php"
 	iniPath       = "testdata/php.ini"
 
@@ -57,6 +58,7 @@ const (
 	callEntry    = "function () { %s },\n"
 	callStart    = "\nfunction () {"
 	callMark     = "call"
+	faultMark    = "fault"
 	staticMethod = "return (static function () { %s })->bindTo(null, \\%s::class)();"
 	objectMethod = "$o = %s; return (function () { %s })->bindTo($o, \\%s::class)();"
 	thisMethod   = "$this->"
@@ -99,19 +101,21 @@ type program struct {
 	cb      *codex.Codebase
 	files   []codextest.File
 	results []analyzer.Result
-	proven  [][]ast.Span
+	proven  []analyzer.Result
 	m       *membership
 	g       *sampler
 }
 
 func TestTypesHoldAtRunTime(t *testing.T) {
 	php := phpref.LocalPHP(t, token.PHP85)
-	var unsound strings.Builder
+	var unsound, missed strings.Builder
 	for _, project := range projects {
 		p := load(t, php, project)
 		unsound.WriteString(p.unsound())
+		missed.WriteString(p.missed())
 	}
 	golden.Check(t, unsoundGolden, unsound.String())
+	golden.Check(t, missedGolden, missed.String())
 }
 
 func (p *program) unsound() string {
@@ -138,7 +142,7 @@ func newProgram(t *testing.T, php phpref.PHP, project string, cb *codex.Codebase
 	p.g = newSampler(t, cb, p.m)
 	for _, f := range files {
 		p.results = append(p.results, a.Inspect(f.Input(), types.NewArena()))
-		p.proven = append(p.proven, reportedBodies(f, prover.File(f.Input())))
+		p.proven = append(p.proven, prover.Inspect(f.Input(), types.NewArena()))
 		p.g.classes = slices.AppendSeq(p.g.classes, f.Scan.Classes())
 	}
 	return p
@@ -311,7 +315,7 @@ func (p *program) report() string {
 			continue
 		}
 		seen := p.seen(name, text)
-		lines, flagged := ast.NewLines(f.Src), reportedBodies(f, p.results[i])
+		lines, flagged, proven := ast.NewLines(f.Src), reportedBodies(f, p.results[i]), reportedBodies(f, p.proven[i])
 		for _, id := range slices.Sorted(maps.Keys(seen)) {
 			checked += len(seen[id])
 			at := f.Tree.Node(id).Span()
@@ -327,7 +331,7 @@ func (p *program) report() string {
 			line, column := lines.Position(at.Start)
 			p.t.Logf(logUnsound, name, line+1, at.Text(f.Src), typ, seen[id][outside])
 			proof := token.TextNone
-			if !covered(p.proven[i], at) {
+			if !covered(proven, at) {
 				proof = silentProof
 			}
 			fmt.Fprintf(&out, unsoundLine, p.project, name, line+1, column+1, at.Text(f.Src), typ, proof)
@@ -346,7 +350,7 @@ func (p *program) seen(name, text string) map[ast.NodeID][]value {
 	lines.Buffer(nil, len(text)+1)
 	for lines.Scan() {
 		node, encoded, _ := strings.Cut(lines.Text(), fieldEnd)
-		if node == callMark {
+		if node == callMark || node == faultMark {
 			continue
 		}
 		id, err := strconv.Atoi(node)

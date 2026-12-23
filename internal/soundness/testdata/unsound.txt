@@ -12,6 +12,7 @@ features/enums.php cannot be loaded
 features/generators.php cannot be loaded
 features/globalconstants.php cannot be loaded
 features/hooks.php cannot be loaded
+features/initializers.php cannot be loaded
 features/misplaced.php cannot be loaded
 features/nevers.php cannot be loaded
 features/nodiscard.php cannot be loaded

@@ -8,6 +8,7 @@ import (
 
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
@@ -199,9 +200,14 @@ func (in *instrumenter) leaveNames(n ast.Node) {
 		m := ast.Narrow[ast.MethodCall](n)
 		in.receiver(m.Object())
 		in.skip(m.Name())
+	case ast.KindVariableVariable:
+		in.skip(ast.Narrow[ast.VariableVariable](n).Name())
 	case ast.KindPropertyFetch:
 		p := ast.Narrow[ast.PropertyFetch](n)
 		in.receiver(p.Object())
+		if codex.IsThis(p.Object(), in.src) {
+			in.skip(p.Object())
+		}
 		in.skip(p.Name())
 	case ast.KindArrayDimFetch:
 		in.receiver(ast.Narrow[ast.ArrayDimFetch](n).Array())

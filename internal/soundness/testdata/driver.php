@@ -15,6 +15,8 @@ final class Recorder
 
     /** @var array<int, array<string, true>> */
     private array $seen = [];
+    /** @var array<string, true> */
+    private array $faults = [];
     private int $steps = 0;
 
     /** @param resource $out */
@@ -46,6 +48,24 @@ final class Recorder
         }
 
         return $value;
+    }
+
+    public function fault(string $file, int $line, string $message): void
+    {
+        $fault = basename($file) . "\t$line\t" . base64_encode($message);
+        if (!isset($this->faults[$fault])) {
+            $this->faults[$fault] = true;
+            fwrite($this->out, "fault\t$fault\n");
+        }
+    }
+
+    public function escaped(\Throwable $e): void
+    {
+        if ($e instanceof Stop || !$e instanceof \Error) {
+            return;
+        }
+        $called = preg_match('/, called in (.+) on line (\d+)$|passed in (.+) on line (\d+) and /', $e->getMessage(), $at, PREG_UNMATCHED_AS_NULL);
+        $this->fault($called ? $at[1] ?? $at[3] : $e->getFile(), (int) ($called ? $at[2] ?? $at[4] : $e->getLine()), $e::class . ': ' . $e->getMessage());
     }
 
     private function describe(mixed $value, int $depth): string
@@ -101,6 +121,7 @@ function drain(mixed $result): void
 error_reporting(E_ALL);
 set_error_handler(static function (int $level, string $message, string $file, int $line): bool {
     if (error_reporting() & $level & ~(E_DEPRECATED | E_USER_DEPRECATED | E_USER_WARNING | E_USER_NOTICE | E_USER_ERROR)) {
+        $GLOBALS['phpkit recorder']->fault($file, $line, $message);
         throw new Stop($message);
     }
 
@@ -118,14 +139,16 @@ spl_autoload_register(static function (string $class) use ($classes, $dir): void
 $GLOBALS['phpkit recorder']->begin(-1);
 try {
     require_once "$dir/$target";
-} catch (\Throwable) {
+} catch (\Throwable $e) {
+    $GLOBALS['phpkit recorder']->escaped($e);
 }
 $calls = require "$dir/$target.calls";
 for ($i = (int) $first; $i < count($calls); $i++) {
     $GLOBALS['phpkit recorder']->begin($i);
     try {
         drain($calls[$i]());
-    } catch (\Throwable) {
+    } catch (\Throwable $e) {
+        $GLOBALS['phpkit recorder']->escaped($e);
     }
 }
 $GLOBALS['phpkit recorder']->begin(count($calls));

@@ -17,14 +17,16 @@ import (
 )
 
 const (
-	builtinsPath    = "testdata/builtins.txt"
-	builtinsGolden  = "testdata/unsoundbuiltins.txt"
-	builtinsName    = "builtins"
-	builtinFile     = "%s.php"
-	objectsPath     = "testdata/objects.txt"
-	methodsGolden   = "testdata/unsoundmethods.txt"
-	methodsName     = "methods"
-	errUnknownClass = "class %s is unknown"
+	builtinsPath         = "testdata/builtins.txt"
+	builtinsGolden       = "testdata/unsoundbuiltins.txt"
+	builtinsName         = "builtins"
+	builtinFile          = "%s.php"
+	missedBuiltinsGolden = "testdata/missedbuiltins.txt"
+	missedMethodsGolden  = "testdata/missedmethods.txt"
+	objectsPath          = "testdata/objects.txt"
+	methodsGolden        = "testdata/unsoundmethods.txt"
+	methodsName          = "methods"
+	errUnknownClass      = "class %s is unknown"
 
 	sourceOpen     = "<?php\n"
 	paramTag       = "/** @param %s %s */\n"
@@ -56,7 +58,9 @@ func TestBuiltinTypesHoldAtRunTime(t *testing.T) {
 		}
 		files = append(files, b.Add(fmt.Sprintf(builtinFile, name), g.callers(fn)))
 	}
-	golden.Check(t, builtinsGolden, newProgram(t, php, builtinsName, b.Codebase, files).unsound())
+	p := newProgram(t, php, builtinsName, b.Codebase, files)
+	golden.Check(t, builtinsGolden, p.unsound())
+	golden.Check(t, missedBuiltinsGolden, p.missedOnce())
 }
 
 func TestBuiltinMethodTypesHoldAtRunTime(t *testing.T) {
@@ -86,7 +90,9 @@ func TestBuiltinMethodTypesHoldAtRunTime(t *testing.T) {
 	for _, class := range names {
 		files = append(files, b.Add(fmt.Sprintf(builtinFile, class), sources[class].String()))
 	}
-	golden.Check(t, methodsGolden, newProgram(t, php, methodsName, b.Codebase, files).unsound())
+	p := newProgram(t, php, methodsName, b.Codebase, files)
+	golden.Check(t, methodsGolden, p.unsound())
+	golden.Check(t, missedMethodsGolden, p.missedOnce())
 }
 
 func (g *sampler) builtinMethodCalls(b *strings.Builder, k codex.Class, object string) {
