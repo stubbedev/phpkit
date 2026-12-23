@@ -7,4 +7,6 @@ const (
 	packageFramework = "codeigniter4/framework"
 )
 
-func Plugin() plugins.Plugin { return plugins.Framework(name, Discover, packageFramework) }
+func Plugin() plugins.Plugin {
+	return plugins.Framework(name, Discover, packageFramework).Reading(Reads)
+}

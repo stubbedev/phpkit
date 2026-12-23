@@ -7,4 +7,4 @@ const (
 	packageCakePHP = "cakephp/cakephp"
 )
 
-func Plugin() plugins.Plugin { return plugins.Framework(name, Discover, packageCakePHP) }
+func Plugin() plugins.Plugin { return plugins.Framework(name, Discover, packageCakePHP).Reading(Reads) }

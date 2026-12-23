@@ -30,12 +30,13 @@ var scanWords = [...][]byte{
 }
 
 func (app *App) scanSources(r *reader, paths []string) {
-	if err := phpfile.Scan(hostfs.NewReader(r.fsys), paths, interesting, func(f *phpfile.File) { app.scan(r, &source{f: f}) }); err != nil {
+	if err := phpfile.Scan(hostfs.NewReader(r.fsys), paths, Reads, func(f *phpfile.File) { app.scan(r, &source{f: f}) }); err != nil {
 		r.fail(err)
 	}
 }
 
-func interesting(src []byte) bool {
+// Reads reports whether Discover reads a source with this text.
+func Reads(src []byte) bool {
 	for i := 0; ; i++ {
 		at := bytes.IndexByte(src[i:], callOpen)
 		if at < 0 {

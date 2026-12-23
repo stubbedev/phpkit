@@ -18,7 +18,7 @@ type App struct {
 
 func Discover(p plugins.Project) (*App, error) {
 	app := &App{schemas: map[string][]field{}}
-	if err := phpfile.Scan(hostfs.NewReader(p.Host.FS), p.Sources, interesting, app.scan); err != nil {
+	if err := phpfile.Scan(hostfs.NewReader(p.Host.FS), p.Sources, Reads, app.scan); err != nil {
 		return nil, err
 	}
 	if app.namespace == token.TextNone {

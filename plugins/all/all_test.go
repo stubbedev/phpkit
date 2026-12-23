@@ -124,12 +124,32 @@ func (f fixture) report(tb testing.TB, root string, s *session.Session) string {
 	return strings.Join(lines, token.TextNewline)
 }
 
+// choosing leaves the sources the plugin does not read out of its project.
+func choosing(tb testing.TB, p plugins.Plugin) plugins.Plugin {
+	tb.Helper()
+	if p.Reads == nil {
+		return p
+	}
+	discover := p.Discover
+	p.Discover = func(to plugins.Project) (plugins.Facts, error) {
+		to.Sources = slices.DeleteFunc(slices.Clone(to.Sources), func(path string) bool {
+			src, err := os.ReadFile(path)
+			if err != nil {
+				tb.Fatal(err)
+			}
+			return !p.Reads(src)
+		})
+		return discover(to)
+	}
+	return p
+}
+
 func TestSessionReportsWhatTheHandWiredPluginDoes(t *testing.T) {
 	for _, f := range fixtures(t) {
 		t.Run(f.golden, func(t *testing.T) {
 			root := f.root(t)
 			p := project.Root{Host: composertest.Host(t, hostfs.OS()), Dir: root, Version: token.Latest}
-			s, err := session.Open(p, f.config(root), f.plugin.Always())
+			s, err := session.Open(p, f.config(root), choosing(t, f.plugin).Always())
 			if err != nil {
 				t.Fatal(err)
 			}

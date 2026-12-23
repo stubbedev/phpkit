@@ -23,7 +23,8 @@ const (
 	defineArgs        = 2
 )
 
-func interesting(src []byte) bool {
+// Reads reports whether Discover reads a source with this text.
+func Reads(src []byte) bool {
 	return bytes.Contains(src, []byte(appNamespaceConst)) || bytes.Contains(src, []byte(returnTypeNeedle)) || bytes.Contains(src, []byte(createTableNeedle))
 }
 

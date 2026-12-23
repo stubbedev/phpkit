@@ -37,7 +37,7 @@ func Discover(p plugins.Project) (*App, error) {
 	if err := app.readNamespace(p.Host.FS, filepath.Join(p.Autoload.Dir(), configDir, appConfig)); err != nil {
 		return nil, err
 	}
-	if err := phpfile.Scan(hostfs.NewReader(p.Host.FS), p.Sources, interesting, app.scan); err != nil {
+	if err := phpfile.Scan(hostfs.NewReader(p.Host.FS), p.Sources, Reads, app.scan); err != nil {
 		return nil, err
 	}
 	return app, nil

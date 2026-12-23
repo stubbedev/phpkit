@@ -93,7 +93,8 @@ type command struct {
 	attributed bool
 }
 
-func interesting(src []byte) bool {
+// Reads reports whether Discover reads a source with this text.
+func Reads(src []byte) bool {
 	for _, needle := range needles {
 		if bytes.Contains(src, []byte(needle)) {
 			return true

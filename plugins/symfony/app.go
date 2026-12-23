@@ -68,7 +68,7 @@ func Discover(p plugins.Project, options ...Option) (*App, error) {
 			own = append(own, path)
 		}
 	}
-	if err := phpfile.Scan(hostfs.NewReader(p.Host.FS), own, interesting, app.scan); err != nil {
+	if err := phpfile.Scan(hostfs.NewReader(p.Host.FS), own, Reads, app.scan); err != nil {
 		return nil, err
 	}
 	app.arena.Freeze()

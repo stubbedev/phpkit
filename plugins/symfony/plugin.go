@@ -8,5 +8,5 @@ const (
 )
 
 func Plugin(options ...Option) plugins.Plugin {
-	return plugins.Framework(name, func(p plugins.Project) (*App, error) { return Discover(p, options...) }, packageFrameworkBundle)
+	return plugins.Framework(name, func(p plugins.Project) (*App, error) { return Discover(p, options...) }, packageFrameworkBundle).Reading(Reads)
 }
