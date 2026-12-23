@@ -8080,6 +8080,18 @@ keysort.php:16:5 unread-variable variable $b is never read
 keysort.php:18:5 unread-variable variable $c is never read
 keysort.php:20:5 unread-variable variable $d is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+20:13 $class => KeywordClasses\Resource
+20:13 $class->id => int
+20:13 enforced $class->id
+20:25 $listed => list<KeywordClasses\Resource>
+20:34 $either => KeywordClasses\Resource|null
+20:43 $handle => resource
+20:52 $number => float|int
+20:61 $boolean => bool
+20:12 [$class->id, $listed, $either, $handle, $number, $boolean] => array{int, list<KeywordClasses\Resource>, KeywordClasses\Resource|null, resource, float|int, bool}
+20:5 scope $class: KeywordClasses\Resource, $listed: list<KeywordClasses\Resource>, $either: KeywordClasses\Resource|null, $handle: resource, $number: float|int, $boolean: bool
+keywordclasses.php:18:1 missing-iterable-value-type KeywordClasses\kinds return type with no value type in iterable type array
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 12:23 $this => $this(Inspect\Language\Status)
 13:13 self::On => Inspect\Language\Status::On
 13:25 'on' => 'on'
