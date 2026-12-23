@@ -389,6 +389,7 @@ typealiases.php:160:1 invalid-type-alias type alias Keys of TypeAliases\KeyOf ha
 typealiases.php:167:1 invalid-type-alias type alias Keys of TypeAliases\ValueOf has no valid type
 typealiases.php:174:1 invalid-type-alias type alias Keys of TypeAliases\OffsetOf has no valid type
 typealiases.php:181:1 invalid-type-alias type alias Keys of TypeAliases\MaskOf has no valid type
+typealiases.php:193:1 missing-iterable-value-type TypeAliases\Fine has type alias Both with no value type in iterable type Countable&Traversable
 typealiases.php:193:1 invalid-type-alias type alias Closed of TypeAliases\Fine has a type no value can have
 typealiases.php:221:1 invalid-type-alias resource cannot be the name of a type alias
 typealiases.php:228:1 invalid-type-alias number cannot be the name of a type alias

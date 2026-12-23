@@ -1,5 +1,7 @@
 3 non-existent-class "aliasclasses.php" "class App\\AliasClasses\\Missing does not exist"
 1 invalid-return-statement "aliasclasses.php" "App\\AliasClasses\\Own::m returns array{id: 'a'}, declared array{id: int}"
+1 missing-iterable-value-type "aliasclasses.php" "App\\AliasClasses\\Own has type alias Loose with no value type in iterable type array"
+1 missing-iterable-value-type "aliasclasses.php" "App\\AliasClasses\\Own::$l type with no value type in iterable type array"
 1 invalid-property-default "aliasclasses.php" "the default of property $b of App\\AliasClasses\\Own is array{}, which Bad does not accept"
 1 non-existent-class "aliasscopes.php" "class App\\AliasScopes\\One does not exist"
 1 invalid-argument "aliasscopes.php" "argument $a of App\\AliasScopes\\fn1 expects array{f: int}, array{f: 'x'} given"

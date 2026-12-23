@@ -56,6 +56,18 @@ accumulators.php:93:38 invalid-argument argument $values of PHPStan\dumpType exp
 accumulators.php:94:102 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 1|'a'|R given
 accumulators.php:94:134 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 1|'a'|R given
 accumulators.php:94:168 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 1|'a'|R given
+aliasvalues.php:13:12 missing-iterable-value-type Aliasvalues\A::$t type with no value type in iterable type array
+aliasvalues.php:16:5 missing-iterable-value-type Aliasvalues\A::a return type with no value type in iterable type array
+aliasvalues.php:23:5 missing-iterable-value-type Aliasvalues\A::b has parameter $x with no value type in iterable type array
+aliasvalues.php:29:5 missing-iterable-value-type Aliasvalues\A::c return type with no value type in iterable type array
+aliasvalues.php:10:1 missing-iterable-value-type Aliasvalues\A has type alias Tree with no value type in iterable type array
+aliasvalues.php:10:1 missing-iterable-value-type Aliasvalues\A has type alias Deep with no value type in iterable type array
+aliasvalues.php:39:5 missing-iterable-value-type Aliasvalues\B::a return type with no value type in iterable type array
+aliasvalues.php:48:5 missing-iterable-value-type Aliasvalues\Arr::toArray return type with no value type in iterable type array
+aliasvalues.php:56:5 missing-iterable-value-type Aliasvalues\C::toArray return type with no value type in iterable type array
+aliasvalues.php:74:5 missing-iterable-value-type Aliasvalues\T::__call has parameter $p with no value type in iterable type array
+aliasvalues.php:74:5 missing-iterable-value-type Aliasvalues\U::macroCall has parameter $p with no value type in iterable type array
+aliasvalues.php:96:5 missing-iterable-value-type Aliasvalues\U::__call has parameter $p with no value type in iterable type array
 apartitems.php:17:16 loose-function-call array_filter compares loosely without a callback
 argumentshapes.php:9:23 unused-constructor-parameter Argumentshapes\E::__construct never uses its parameter $i
 argumentshapes.php:9:33 unused-constructor-parameter Argumentshapes\E::__construct never uses its parameter $c
@@ -3343,19 +3355,19 @@ mixedsums.php:13:74 invalid-argument argument $values of PHPStan\dumpType expect
 narrowedbounds.php:20:27 redundant-condition is_string($o) is always true
 narrowedbounds.php:23:27 redundant-condition is_string($p) is always true
 narrowedbounds.php:27:18 invalid-argument argument $type of Narrowedbounds\show expects Narrowedbounds\Nothing, K&int given
-narrowedbounds.php:29:18 invalid-argument argument $type of Narrowedbounds\show expects Narrowedbounds\Nothing, K given
-narrowedbounds.php:32:18 invalid-argument argument $type of Narrowedbounds\show expects Narrowedbounds\Nothing, (K&int)&1 given
-narrowedbounds.php:34:18 invalid-argument argument $type of Narrowedbounds\show expects Narrowedbounds\Nothing, (K&int)|K given
-narrowedbounds.php:36:13 non-boolean-condition if expects a boolean, ((K&int)&1)|(K&int)|K given
-narrowedbounds.php:37:18 invalid-argument argument $type of Narrowedbounds\show expects Narrowedbounds\Nothing, ((K&int)&1)|((K&int)&mixed)|K given
-narrowedbounds.php:39:18 invalid-argument argument $type of Narrowedbounds\show expects Narrowedbounds\Nothing, ((K&int)&empty)|K given
+narrowedbounds.php:29:18 invalid-argument argument $type of Narrowedbounds\show expects Narrowedbounds\Nothing, K&string given
+narrowedbounds.php:32:18 invalid-argument argument $type of Narrowedbounds\show expects Narrowedbounds\Nothing, K&1 given
+narrowedbounds.php:34:18 invalid-argument argument $type of Narrowedbounds\show expects Narrowedbounds\Nothing, K&(int<min, 0>|int<2, max>|string) given
+narrowedbounds.php:36:13 non-boolean-condition if expects a boolean, K&(int|string) given
+narrowedbounds.php:37:18 invalid-argument argument $type of Narrowedbounds\show expects Narrowedbounds\Nothing, K&(int<min, -1>|int<1, max>|non-falsy-string) given
+narrowedbounds.php:39:18 invalid-argument argument $type of Narrowedbounds\show expects Narrowedbounds\Nothing, K&(0|''|'0') given
 narrowedbounds.php:50:18 invalid-argument argument $type of Narrowedbounds\show expects Narrowedbounds\Nothing, T&null given
-narrowedbounds.php:52:18 invalid-argument argument $type of Narrowedbounds\show expects Narrowedbounds\Nothing, T given
+narrowedbounds.php:52:18 invalid-argument argument $type of Narrowedbounds\show expects Narrowedbounds\Nothing, T&int given
 narrowedbounds.php:54:13 non-boolean-condition if expects a boolean, O given
-narrowedbounds.php:55:18 invalid-argument argument $type of Narrowedbounds\show expects Narrowedbounds\Nothing, O given
+narrowedbounds.php:55:18 invalid-argument argument $type of Narrowedbounds\show expects Narrowedbounds\Nothing, O&(DateTime|DateTimeImmutable) given
 narrowedbounds.php:57:22 invalid-argument argument $type of Narrowedbounds\show expects Narrowedbounds\Nothing, O&DateTime given
-narrowedbounds.php:59:22 invalid-argument argument $type of Narrowedbounds\show expects Narrowedbounds\Nothing, O given
-narrowedbounds.php:62:18 invalid-argument argument $type of Narrowedbounds\show expects Narrowedbounds\Nothing, O given
+narrowedbounds.php:59:22 invalid-argument argument $type of Narrowedbounds\show expects Narrowedbounds\Nothing, O&DateTimeImmutable given
+narrowedbounds.php:62:18 invalid-argument argument $type of Narrowedbounds\show expects Narrowedbounds\Nothing, O&null given
 narrowedcommands.php:7:16 missing-iterable-value-type Narrowedcommands\App::$commands type with no value type in iterable type array
 narrowedcommands.php:9:2 missing-iterable-value-type Narrowedcommands\App::f has parameter $names with no value type in iterable type array
 narrowedcommands.php:30:2 missing-iterable-value-type Narrowedcommands\App::g has parameter $names with no value type in iterable type array

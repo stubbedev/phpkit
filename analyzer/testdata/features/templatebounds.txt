@@ -1,7 +1,7 @@
 10:66 [8.3] unsafe-new-static new static() in Templatebounds\Model is unsafe: a subclass can change the constructor
 30:18 [8.3] $table => class-string<TPivot>|TTable
-32:18 [8.3] $table => class-string<TPivot>|string|TTable
-45:22 [8.3] $table => TTable
+32:18 [8.3] $table => (TTable&string)|class-string<TPivot>|string
+45:22 [8.3] $table => TTable&string
 47:22 [8.3] $table => TTable&null
 50:22 [8.3] $other => TTable&string
 52:18 [8.3] $other ?? 1 => 1|(TTable&string)

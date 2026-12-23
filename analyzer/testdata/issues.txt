@@ -2,6 +2,8 @@ aliasclasses.php:10:32 non-existent-class class App\AliasClasses\Missing does no
 aliasclasses.php:15:44 non-existent-class class App\AliasClasses\Missing does not exist
 aliasclasses.php:8:1 non-existent-class class App\AliasClasses\Missing does not exist
 aliasclasses.php:10:32 invalid-property-default the default of property $b of App\AliasClasses\Own is array{}, which Bad does not accept
+aliasclasses.php:11:34 missing-iterable-value-type App\AliasClasses\Own::$l type with no value type in iterable type array
+aliasclasses.php:8:1 missing-iterable-value-type App\AliasClasses\Own has type alias Loose with no value type in iterable type array
 aliasclasses.php:14:40 invalid-return-statement App\AliasClasses\Own::m returns array{id: 'a'}, declared array{id: int}
 aliasscopes.php:27:24 non-existent-class class App\AliasScopes\One does not exist
 aliasscopes.php:12:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
