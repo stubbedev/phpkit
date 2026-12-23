@@ -232,3 +232,5 @@
 "<?php #[A(a: 1, b: 2)] class X {}" 7.4
 "<?php function f($a = (object) []) {}" 8.5
 "<?php $x = '\\u{zz}';" 7.4
+"<?php One::X->v = 1;" 8.6
+"<?php unset(X[0]->v);" 8.6

@@ -106,10 +106,14 @@ func (p *parser) writeTo(e ast.Expr) {
 	}
 }
 
+func isConstant(e ast.Expr) bool {
+	return e.Kind() == ast.KindConstFetch || e.Kind() == ast.KindClassConstFetch
+}
+
 // writeWithin checks what the offsets and properties of a written place are
 // taken of.
 func (p *parser) writeWithin(e ast.Expr) {
-	outermost := true
+	outermost, ofObject := true, false
 	for ; ; outermost = false {
 		switch e.Kind() {
 		case ast.KindArrayDimFetch:
@@ -119,9 +123,9 @@ func (p *parser) writeWithin(e ast.Expr) {
 				p.errorAt(dim.Span(), msgGlobalsAppend)
 			}
 		case ast.KindPropertyFetch:
-			e = ast.Narrow[ast.PropertyFetch](e).Object()
+			e, ofObject = ast.Narrow[ast.PropertyFetch](e).Object(), true
 		default:
-			if !outermost && !isVariable(e) && e.Kind() != ast.KindBadExpr {
+			if !outermost && !isVariable(e) && (!ofObject || p.version < token.PHP86 || !isConstant(e)) && e.Kind() != ast.KindBadExpr {
 				p.errorAt(e.Span(), msgTemporaryWrite)
 			}
 			return
