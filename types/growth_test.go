@@ -13,6 +13,7 @@ const (
 	manyShapes    = 2048
 	classes       = 128
 	linearGrowth  = 3
+	errGrown      = "adding a class to a union of %d compared %d classes, to one of %d compared %d"
 	errManyShapes = "%s joined with %s: got %s beside many atoms, want %s"
 	errGrowth     = "joining %d shapes compared %d classes, joining %d compared %d"
 )
@@ -48,6 +49,27 @@ func TestJoiningShapesGrowsLinearly(t *testing.T) {
 	once, twice := comparedJoining(manyShapes), comparedJoining(2*manyShapes)
 	if twice > linearGrowth*once {
 		t.Errorf(errGrowth, manyShapes, once, 2*manyShapes, twice)
+	}
+}
+
+func comparedAdding(held int) int {
+	h := &countingHierarchy{}
+	a := types.NewArena()
+	a.NormalizeAgainst(h)
+	named := make([]types.Type, held)
+	for i := range named {
+		named[i] = a.Named(strconv.Itoa(i), types.Exact)
+	}
+	union := a.Union(named...)
+	h.compared = 0
+	a.Union(a.Named(selfClass, types.Exact), union)
+	return h.compared
+}
+
+func TestAddingToAUnionGrowsLinearly(t *testing.T) {
+	once, twice := comparedAdding(classes), comparedAdding(2*classes)
+	if twice > linearGrowth*once {
+		t.Errorf(errGrown, classes, once, 2*classes, twice)
 	}
 }
 
