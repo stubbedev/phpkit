@@ -176,10 +176,10 @@ func TestEncodeRoundTripsTheCorpus(t *testing.T) {
 	for path, src := range phpref.ReadAll(t, phpref.Corpus(t)) {
 		table := build(t, src)
 		var buf bytes.Buffer
-		if err := table.Encode(&buf, src); err != nil {
+		if err := table.Encode(&buf, lexer.StampOf(src)); err != nil {
 			t.Fatal(err)
 		}
-		decoded, err := symbols.Decode(&buf, src, token.Latest, lexer.ModeFile)
+		decoded, err := symbols.Decode(&buf, lexer.StampOf(src), token.Latest, lexer.ModeFile)
 		if err != nil {
 			t.Fatalf(errPath, path, err)
 		}
@@ -221,7 +221,7 @@ func TestDecodeRejects(t *testing.T) {
 	sample := readSample(t)
 	table := build(t, sample)
 	var buf bytes.Buffer
-	if err := table.Encode(&buf, sample); err != nil {
+	if err := table.Encode(&buf, lexer.StampOf(sample)); err != nil {
 		t.Fatal(err)
 	}
 	encoded := buf.Bytes()
@@ -240,7 +240,7 @@ func TestDecodeRejects(t *testing.T) {
 		{caseTruncated, encoded[:len(encoded)-1], sample, token.Latest, symbols.ErrCorrupt},
 		{caseTree, treeBytes(t, sample), sample, token.Latest, symbols.ErrCorrupt},
 	} {
-		if _, err := symbols.Decode(bytes.NewReader(c.data), c.src, c.version, lexer.ModeFile); !errors.Is(err, c.want) {
+		if _, err := symbols.Decode(bytes.NewReader(c.data), lexer.StampOf(c.src), c.version, lexer.ModeFile); !errors.Is(err, c.want) {
 			t.Errorf(errDecodeRejects, c.name, err, c.want)
 		}
 	}
@@ -250,7 +250,7 @@ func treeBytes(t *testing.T, sample string) []byte {
 	tree, err := parser.Parse(sample, token.Latest)
 	tree = treetest.Keep(t, tree, err)
 	var buf bytes.Buffer
-	if err := tree.Encode(&buf, sample); err != nil {
+	if err := tree.Encode(&buf, lexer.StampOf(sample)); err != nil {
 		t.Fatal(err)
 	}
 	return buf.Bytes()
@@ -269,7 +269,7 @@ func BenchmarkSymbols(b *testing.B) {
 		tree = treetest.Keep(b, tree, err)
 		table := names.Resolve(tree, src)
 		var buf bytes.Buffer
-		if err := symbols.Build(tree, src, table).Encode(&buf, src); err != nil {
+		if err := symbols.Build(tree, src, table).Encode(&buf, lexer.StampOf(src)); err != nil {
 			b.Fatal(err)
 		}
 		files = append(files, file{src, tree, table, buf.Bytes()})
@@ -300,7 +300,7 @@ func BenchmarkSymbols(b *testing.B) {
 		b.ReportAllocs()
 		for b.Loop() {
 			for _, f := range files {
-				if _, err := symbols.Decode(bytes.NewReader(f.encoded), f.src, token.Latest, lexer.ModeFile); err != nil {
+				if _, err := symbols.Decode(bytes.NewReader(f.encoded), lexer.StampOf(f.src), token.Latest, lexer.ModeFile); err != nil {
 					b.Fatal(err)
 				}
 			}

@@ -54,7 +54,7 @@ func scanSources(tb testing.TB) map[string]string {
 func encode(tb testing.TB, f *codex.File, src string) []byte {
 	tb.Helper()
 	var buf bytes.Buffer
-	if err := f.Encode(&buf, src); err != nil {
+	if err := f.Encode(&buf, lexer.StampOf(src)); err != nil {
 		tb.Fatal(err)
 	}
 	return buf.Bytes()
@@ -63,7 +63,7 @@ func encode(tb testing.TB, f *codex.File, src string) []byte {
 func TestEncodeRoundTrips(t *testing.T) {
 	for path, src := range scanSources(t) {
 		f := scan(t, path, src)
-		decoded, err := codex.Decode(bytes.NewReader(encode(t, f, src)), path, src, token.Latest, lexer.ModeFile)
+		decoded, err := codex.Decode(bytes.NewReader(encode(t, f, src)), path, lexer.StampOf(src), token.Latest, lexer.ModeFile)
 		if err != nil {
 			t.Fatalf(errPath, path, err)
 		}
@@ -99,7 +99,7 @@ func TestDecodeRejects(t *testing.T) {
 			{caseTruncated, encoded[:len(encoded)-1], path, src, token.Latest, lexer.ModeFile, codex.ErrCorrupt},
 			{caseEmpty, nil, path, src, token.Latest, lexer.ModeFile, codex.ErrCorrupt},
 		} {
-			if _, err := codex.Decode(bytes.NewReader(c.data), c.path, c.src, c.version, c.mode); !errors.Is(err, c.want) {
+			if _, err := codex.Decode(bytes.NewReader(c.data), c.path, lexer.StampOf(c.src), c.version, c.mode); !errors.Is(err, c.want) {
 				t.Errorf(errDecodeRejects, path+sourceSuffix+c.name, err, c.want)
 			}
 		}

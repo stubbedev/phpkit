@@ -47,7 +47,7 @@ const (
 func encode(tb testing.TB, tree *ast.File, src string) []byte {
 	tb.Helper()
 	var buf bytes.Buffer
-	if err := tree.Encode(&buf, src); err != nil {
+	if err := tree.Encode(&buf, lexer.StampOf(src)); err != nil {
 		tb.Fatal(err)
 	}
 	return buf.Bytes()
@@ -58,7 +58,7 @@ func checkRoundTrip(t *testing.T, name, src string, version token.Version, mode 
 	tree, err := run(input{src, version, mode})
 	tree = treetest.Keep(t, tree, err)
 	encoded := encode(t, tree, src)
-	decoded, err := ast.Decode(bytes.NewReader(encoded), src, version, mode)
+	decoded, err := ast.Decode(bytes.NewReader(encoded), lexer.StampOf(src), version, mode)
 	decoded = treetest.Keep(t, decoded, err)
 	if again := encode(t, decoded, src); !bytes.Equal(encoded, again) {
 		t.Errorf(errDecodedEncoding, name)
@@ -111,7 +111,7 @@ func TestDecodeRefusesBytesWrittenForSomethingElse(t *testing.T) {
 		{decodeFlippedTree, flipped(len(encoded) - 1), src, token.PHP84, lexer.ModeFile, ast.ErrCorrupt},
 	}
 	for _, c := range cases {
-		decoded, err := ast.Decode(bytes.NewReader(c.bytes), c.src, c.version, c.mode)
+		decoded, err := ast.Decode(bytes.NewReader(c.bytes), lexer.StampOf(c.src), c.version, c.mode)
 		if !errors.Is(err, c.want) || decoded != nil {
 			t.Errorf(errDecodeRefusal, c.name, err, c.want)
 		}
@@ -134,7 +134,7 @@ func BenchmarkDecode(b *testing.B) {
 	b.ReportAllocs()
 	for b.Loop() {
 		for _, c := range all {
-			tree, err := ast.Decode(bytes.NewReader(c.encoded), c.src, token.Latest, lexer.ModeFile)
+			tree, err := ast.Decode(bytes.NewReader(c.encoded), lexer.StampOf(c.src), token.Latest, lexer.ModeFile)
 			treetest.Close(b, tree, err)
 		}
 	}

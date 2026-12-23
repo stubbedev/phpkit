@@ -260,7 +260,9 @@ ast.Walk(tree.Program(), func(n ast.Node) bool {
   says which parsed cleanly.
 - `File.Encode` and `ast.Decode` cache a tree, about eight times faster than
   parsing; `Decode` returns `ast.ErrStale` when the source, version or
-  module build changed.
+  module build changed. Both take the source's `lexer.StampOf(src)`, as the
+  table's and the scan's do: compute it once, or keep it beside the file's size
+  and modification time and decode without reading the source.
 
 ## Edits
 
