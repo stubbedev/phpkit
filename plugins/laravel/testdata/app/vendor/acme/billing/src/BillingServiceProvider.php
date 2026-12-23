@@ -2,12 +2,6 @@
 
 namespace Acme\Billing;
 
-use Illuminate\Support\ServiceProvider;
-
-class BillingServiceProvider extends ServiceProvider
+class BillingServiceProvider extends ModuleServiceProvider
 {
-    public function boot(): void
-    {
-        $this->loadMigrationsFrom(realpath(__DIR__ . '/../database/migrations'));
-    }
 }

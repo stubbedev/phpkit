@@ -1,0 +1,42 @@
+package laravel_test
+
+import (
+	"fmt"
+	"os"
+	"strings"
+	"testing"
+
+	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/internal/golden"
+	"github.com/stubbedev/phpkit/laravel"
+	"github.com/stubbedev/phpkit/phpfile"
+	"github.com/stubbedev/phpkit/token"
+)
+
+const (
+	loadedMigrationsSource = "testdata/loaded_migrations.php"
+	loadedMigrationsGolden = "testdata/loaded_migrations.txt"
+	loadedMigrationsRoot   = "/app"
+	loadedMigrationsLine   = "%s => %q, known: %t\n"
+)
+
+func TestLoadedMigrations(t *testing.T) {
+	f, err := phpfile.Open(os.DirFS(token.TextCurrentDir), loadedMigrationsSource)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() {
+		if err := f.Close(); err != nil {
+			t.Error(err)
+		}
+	}()
+	var b strings.Builder
+	ast.Walk(f.Tree.Program().Node(), func(n ast.Node) bool {
+		if call, ok := ast.As[ast.MethodCall](n); ok {
+			paths, known := laravel.Environment{Root: loadedMigrationsRoot}.LoadedMigrations(f, call)
+			fmt.Fprintf(&b, loadedMigrationsLine, n.Span().Text(f.Src), paths, known)
+		}
+		return true
+	})
+	golden.Check(t, loadedMigrationsGolden, b.String())
+}

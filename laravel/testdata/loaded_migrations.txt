@@ -1,0 +1,14 @@
+$this->loadMigrationsFrom('modules/billing') => ["/app/modules/billing"], known: true
+$this->loadMigrationsFrom(paths: ['/one', '/two']) => ["/one" "/two"], known: true
+$this->loadMigrationsFrom(['/one', $dir]) => ["/one"], known: false
+$package->loadMigrationsFrom('/other') => [], known: true
+app('migrator')->path('/three') => ["/three"], known: true
+$this->app['migrator']->path('/four') => ["/four"], known: true
+$this->app->make(Migrator::class)->path(path: '/five') => ["/five"], known: true
+$this->app->make(Migrator::class) => [], known: true
+App::make('migrator')->path($dir) => [], known: false
+$registry->path('/six') => ["/six"], known: true
+$this->path('/not') => [], known: true
+app('files')->path('/not') => [], known: true
+$package->runsMigrations() => [], known: false
+$package->hasMigration('create_bills_table') => [], known: true
