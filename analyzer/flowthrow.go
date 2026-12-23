@@ -234,6 +234,11 @@ func (a *Analyzer) noteThrow(t types.Type, origin throwOrigin, at ast.Span) {
 			return
 		}
 	}
+	if origin != thrownImplicitly {
+		for atom := range t.Atoms() {
+			a.throw(at, atom)
+		}
+	}
 	a.flow.threw = true
 	if a.enabled.intersects(throwPointCodes) {
 		a.flow.points = append(a.flow.points, throwPoint{typ: t, origin: origin, at: at})
@@ -459,10 +464,27 @@ func plainTarget(e ast.Expr) bool { return e.Kind() == ast.KindVariable }
 
 func (a *Analyzer) implicitToString(t types.Type, at ast.Span) {
 	if !a.inert(t) {
+		a.conversionThrows(t, at)
 		a.impureConversion(t, at)
 		a.throwsAnything()
 		a.impurity = effectful
 		a.impureAt()
+	}
+}
+
+func (a *Analyzer) conversionThrows(t types.Type, at ast.Span) {
+	if t.IsNil() {
+		return
+	}
+	for atom := range t.Atoms() {
+		if atom.Kind() != types.KindNamed {
+			continue
+		}
+		if k, ok := a.classNamed(atom.Class()); ok {
+			if look, ok := k.Method(token.TextToString); ok {
+				a.declaredThrows(a.inheritedThrows(look), at)
+			}
+		}
 	}
 }
 
@@ -710,15 +732,6 @@ func (a *Analyzer) catchesAround(thrown types.Type) bool {
 	return false
 }
 
-func (a *Analyzer) throwsOf(span ast.Span, m codex.Member) {
-	if !a.enabled.has(MissingThrowsDocblock) {
-		return
-	}
-	for t := range m.Throws() {
-		a.throw(span, a.expand(a.arena.Import(t)))
-	}
-}
-
 func (a *Analyzer) undeclaredThrows(mark int) {
 	if len(a.flow.thrown) == mark || !a.reports(codes(MissingThrowsDocblock)) {
 		return
@@ -733,7 +746,7 @@ func (a *Analyzer) undeclaredThrows(mark int) {
 	}
 	declared := a.typeBuf[typeMark:]
 	for _, site := range a.flow.thrown[mark:] {
-		if !a.declares(declared, site.typ) {
+		if !a.declares(declared, site.typ) && !a.reportedWithin(site.span, codes(UncaughtError), site.span) {
 			a.report(typed(MissingThrowsDocblock, site.span, a.fn.subject.String(), site.typ))
 		}
 	}

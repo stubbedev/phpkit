@@ -681,10 +681,17 @@ for _, issue := range a.File(analyzer.Input{Tree: tree, Src: src, Names: resolve
   byte), calls through a `callable` or `Closure` without a signature, method,
   property and variable names only known at run time, floats cast to `int` that
   may be out of range, readonly properties that may be written twice, and
-  operands of `**` that may not be numbers. It also turns on every `Strictness`, so `mixed` is reported wherever it
+  operands of `**` that may not be numbers, `new` on a string or on a
+  `class-string` of a class that is abstract or whose subclasses may change
+  the constructor, and exceptions no `@throws` declares. It also turns on every `Strictness`, so `mixed` is reported wherever it
   is used. A bound, an `isset`, a `count` comparison or a comparison with
   another integer counts as proof. The `false` or `null` a builtin returns on
   failure, which PHPStan lets pass in `__benevolent` types, has to be checked.
+  What is known of a property does not outlive code that may write it: a call
+  that is not `@phpstan-pure` and whose body can do more than read, an
+  iteration of an object, a `yield`, or a write to the same property of what
+  may be the same object. Readonly properties, and private ones that no
+  reachable method writes, keep what was shown.
 - Each code has a Psalm-style name (`ParseCode`) and maps to the PHPStan
   identifiers (`PHPStanIdentifiers`) and Psalm issue types
   (`PsalmIssueTypes`) it covers. CI compares it on the Laravel and Symfony

@@ -2443,6 +2443,7 @@ func (a *Analyzer) newExpr(n ast.New, s *scope) types.Type {
 	}
 	target, ok := a.class(n.Class(), s)
 	a.stringAsClass(target.source, n.Class().Span())
+	a.provenNew(target, n.Class())
 	switch {
 	case target.dynamic:
 		return a.newDynamic(n, target, s)
@@ -2550,7 +2551,6 @@ func (a *Analyzer) dynamicConstructorThrows(n ast.New, receiver types.Type, args
 	switch {
 	case hasCtor:
 		a.constructorThrows(n, k, ctor, args)
-		a.throwsOf(n.Span(), ctor.Member())
 	case !a.finalClass(k):
 		a.throwsAnything()
 	}
@@ -2631,7 +2631,6 @@ func (a *Analyzer) construct(n ast.New, k codex.Class, late types.Late, property
 		a.constructorless(k, late, args, n.Span())
 	}
 	if hasCtor {
-		a.throwsOf(n.Span(), ctor.Member())
 		if late == types.Static && !a.consistentConstructor(k, ctor, hasCtor) {
 			outer := a.silence(callCodes)
 			defer func() { a.silent = outer }()
@@ -3046,6 +3045,7 @@ func (a *Analyzer) reassign(target ast.Expr, t valued, s *scope) {
 	if target.Kind() == ast.KindMethodCall {
 		return
 	}
+	a.aliasesWritten(target, s)
 	if key, ok := a.pathOf(target); ok {
 		s.setPath(key, t)
 		return

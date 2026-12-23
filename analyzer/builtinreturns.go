@@ -293,6 +293,9 @@ var builtinOuts = map[string]builtinOut{
 	functionNatcasesort: keysKept,
 	functionSettype:     settyped,
 
+	functionArrayWalk:          walkedByReference,
+	functionArrayWalkRecursive: walkedByReference,
+
 	functionOpensslEncrypt: authenticationTag,
 }
 

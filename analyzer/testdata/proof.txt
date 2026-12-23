@@ -15,6 +15,60 @@ accepted.php:30:5 uncaught-error ValueError can be thrown here, and nothing catc
 accepted.php:31:12 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 accepted.php:33:12 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 accepted.php:33:12 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+adversary.php:24:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
+adversary.php:32:9 unproven-call nothing shows that Closure accepts these arguments
+adversary.php:33:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
+adversary.php:44:5 invalid-return-statement Adversary\referenceInArray returns 'text', declared int
+adversary.php:43:5 unused-assignment value assigned to $b[0] is never read
+adversary.php:52:5 invalid-return-statement Adversary\referencedVariable returns 'text', declared int
+adversary.php:67:5 possibly-invalid-return-statement Adversary\byReferenceForeach returns 1|2|'text', declared int
+adversary.php:77:5 possibly-invalid-return-statement Adversary\capturedByReference returns 1|'text', declared int
+adversary.php:85:5 invalid-return-statement Adversary\globalChanged returns mixed, declared int
+adversary.php:98:5 possibly-invalid-return-statement Adversary\staticKept returns 0|'text', declared int
+adversary.php:105:5 invalid-return-statement Adversary\extracted returns 'text', declared int
+adversary.php:113:5 invalid-return-statement Adversary\compacted returns 'text', declared int
+adversary.php:120:17 possibly-invalid-argument argument $string of strlen expects string, string|null given
+adversary.php:132:12 uncaught-error TypeError can be thrown here, and nothing catches or declares it
+adversary.php:132:5 invalid-return-statement Adversary\unserialized returns mixed, declared Adversary\Box
+adversary.php:132:12 missing-throws-docblock Adversary\unserialized can throw TypeError, which it does not declare
+adversary.php:139:9 invalid-return-statement Adversary\keyCast returns 12, declared string
+adversary.php:141:5 unreachable-code code after foreach is unreachable
+adversary.php:157:5 invalid-return-statement Adversary\sorted returns 0, declared string
+adversary.php:164:12 undefined-array-index offset 0 does not exist on array{1: 2}
+adversary.php:164:5 invalid-return-statement Adversary\removedInLoop returns mixed, declared int
+adversary.php:162:11 unused-array-item offset 0 of the assigned array is never read
+adversary.php:162:14 unused-array-item offset 1 of the assigned array is never read
+adversary.php:173:5 invalid-return-statement Adversary\arrayWalked returns mixed, declared int
+adversary.php:180:5 invalid-return-statement Adversary\settyped returns '1', declared int
+adversary.php:186:12 possibly-undefined-array-index offset 1 might not exist on array{}|array{non-falsy-string, 'a'|null, 'b'}
+adversary.php:186:5 possibly-invalid-return-statement Adversary\pregged returns 'a'|null, declared string
+adversary.php:191:5 invalid-return-statement Adversary\intdivided returns 3.5, declared int
+adversary.php:197:5 possible-integer-overflow 2147483647|9223372036854775807 + 1 can leave the integer range and become a float
+adversary.php:198:5 possibly-invalid-return-statement Adversary\overflow returns 2147483648|9.223372036854776E+18, declared int
+adversary.php:205:5 invalid-return-statement Adversary\stringIncrement returns 10, declared string
+aliases.php:35:9 unused-pure-result calling strtolower on its own has no effect: it is pure and its result is not used
+aliases.php:46:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
+aliases.php:18:21 too-wide-property-type property App\Aliases\Box::$own is never assigned null, so it can be removed from the property type
+aliases.php:75:5 unproven-offset nothing shows that the offset 'box' exists on array<mixed>
+aliases.php:75:5 mixed-property-access property $s accessed on mixed
+aliases.php:92:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
+aliases.php:104:29 possibly-null-property-access property $text accessed on App\Aliases\Name|null, which might be null
+aliases.php:104:29 possibly-invalid-argument argument $string of strlen expects string, string|null given
+aliases.php:104:12 possible-integer-overflow int<0, max> + int<0, max> can leave the integer range and become a float
+aliases.php:113:26 possibly-invalid-argument argument $string of strlen expects string, string|null given
+aliases.php:110:9 unread-variable variable $length is never read
+aliases.php:113:9 unread-variable variable $length is never read
+aliases.php:116:9 unread-variable variable $length is never read
+aliases.php:125:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
+aliases.php:139:33 possibly-invalid-argument argument $string of strlen expects string, string|null given
+aliases.php:139:16 possible-integer-overflow int<0, max> + int<0, max> can leave the integer range and become a float
+aliases.php:135:9 unread-variable variable $cleared is never read
+aliases.php:149:22 possibly-invalid-argument argument $string of strlen expects string, string|null given
+aliases.php:160:21 possibly-invalid-argument argument $string of strlen expects string, string|null given
+aliases.php:162:19 possibly-invalid-argument argument $string of strlen expects string, string|null given
+aliases.php:159:24 unused-foreach-value foreach value $step is never read
+aliases.php:170:32 possibly-invalid-argument argument $string of strlen expects string, string|null given
+aliases.php:180:19 invalid-argument argument $string of strlen expects string, null given
 assumptions.php:14:14 unproven-offset nothing shows that the offset 0 exists on list<int>
 assumptions.php:16:14 unproven-offset nothing shows that the offset 1 exists on non-empty-list<int>
 assumptions.php:17:14 unproven-offset nothing shows that the offset string exists on array<string, int>
@@ -64,6 +118,7 @@ assumptions.php:112:9 unproven-var-tag nothing shows that $other has the type Ap
 benevolentresults.php:9:36 possibly-invalid-argument argument $subject of str_replace expects array<string>|string, string|false given
 benevolentresults.php:15:5 possibly-invalid-return-statement App\Benevolentresults\contents returns string|false, declared string
 benevolentresults.php:29:5 possibly-invalid-return-statement App\Benevolentresults\replaced returns string|null, declared string
+benevolentresults.php:34:12 missing-throws-docblock App\Benevolentresults\moved can throw DateMalformedStringException, which it does not declare
 benevolentresults.php:44:23 possibly-invalid-argument argument $string of strtoupper expects string, string|false given
 benevolentresults.php:49:5 possibly-invalid-return-statement App\Benevolentresults\encoded returns non-empty-string|false, declared string
 benevolentresults.php:54:17 possibly-invalid-argument argument $string of trim expects string, string|false given
@@ -111,6 +166,73 @@ comparisons.php:46:66 invalid-comparison == compares bool|int with DateTimeInter
 comparisons.php:47:9 unproven-operand nothing shows that max can compare non-empty-array<int<0, max>, ArrayObject<int, int>>|array{1} with non-empty-array<int<0, max>, ArrayObject<int, int>>|array{1}
 comparisons.php:47:31 unproven-operand nothing shows that min can compare mixed with mixed
 comparisons.php:47:76 unproven-operand nothing shows that in_array can compare int with mixed
+hostile.php:27:1 unset-property property Hostile\Lazy::$size has no default value and the constructor never sets it
+hostile.php:46:16 unproven-offset nothing shows that the offset string exists on array<string, int>
+hostile.php:52:5 invalid-return-statement Hostile\magicMissing returns mixed, declared int
+hostile.php:63:16 possibly-null-method-call method depth() called on Hostile\Cloned|null, which might be null
+hostile.php:63:16 possible-integer-overflow int + 1 can leave the integer range and become a float
+hostile.php:75:12 unproven-offset nothing shows that the offset 0 exists on list<int>
+hostile.php:82:12 unproven-offset nothing shows that the offset 0 exists on list<int>
+hostile.php:88:12 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+hostile.php:88:16 invalid-argument argument $value of max expects non-empty-array, array<int, int> given
+hostile.php:93:12 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+hostile.php:98:18 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+hostile.php:98:35 invalid-argument argument $length of array_chunk expects int<1, max>, int given
+hostile.php:103:12 uncaught-error DivisionByZeroError can be thrown here, and nothing catches or declares it
+hostile.php:108:12 uncaught-error ArithmeticError can be thrown here, and nothing catches or declares it
+hostile.php:113:12 uncaught-error ArithmeticError can be thrown here, and nothing catches or declares it
+hostile.php:118:19 match-not-exhaustive match on $a does not handle int<min, 0>|int<2, max>
+hostile.php:118:12 missing-throws-docblock Hostile\matched can throw UnhandledMatchError, which it does not declare
+hostile.php:130:12 uncaught-error TypeError can be thrown here, and nothing catches or declares it
+hostile.php:135:12 unproven-offset nothing shows that the offset 0 exists on string
+hostile.php:140:12 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+hostile.php:145:16 unproven-member nothing shows that a class string names can be created with these arguments
+hostile.php:151:16 unproven-member nothing shows that a class class-string<Hostile\Shape> names can be created with these arguments
+hostile.php:151:12 too-many-arguments Hostile\Shape::__construct expects at most 0 arguments, 1 given
+hostile.php:161:16 unproven-member nothing shows that a class class-string<Hostile\Base> names can be created with these arguments
+hostile.php:166:22 possible-integer-overflow int + 1 can leave the integer range and become a float
+hostile.php:177:18 invalid-argument argument $f of Hostile\calls expects Closure(): int, Closure(): 'text' given
+hostile.php:182:21 invalid-named-argument Hostile\listHole has no parameter $x
+hostile.php:182:12 missing-argument Hostile\listHole is called without its required parameter $l
+hostile.php:188:23 invalid-argument argument $string of strtoupper expects string, mixed given
+hostile.php:193:12 uncaught-error ArgumentCountError can be thrown here, and nothing catches or declares it
+hostile.php:199:12 uncastable-array-values argument #2 of implode expects an array of values castable to string, array{array{1}} given
+hostile.php:199:34 undefined-array-index offset 1 does not exist on array{1}
+hostile.php:199:34 mixed-conversion interpolation cannot convert mixed
+hostile.php:204:12 missing-throws-docblock Hostile\dateFrom can throw DateMalformedStringException, which it does not declare
+hostile.php:210:12 mixed-array-access offset 'name' accessed on mixed
+hostile.php:210:5 invalid-return-statement Hostile\jsonShape returns mixed, declared string
+hostile.php:215:5 possibly-invalid-return-statement Hostile\envVar returns string|false, declared string
+hostile.php:220:12 unproven-offset nothing shows that the offset 'name' exists on array<mixed>
+hostile.php:220:5 invalid-return-statement Hostile\superglobal returns mixed, declared string
+hostile.php:226:12 impossible-haystack-value 3 in the haystack of array_search never equals the needle, which is 9
+hostile.php:226:12 impossible-haystack-value 1 in the haystack of array_search never equals the needle, which is 9
+hostile.php:226:5 possibly-invalid-return-statement Hostile\sortedFlags returns 0|1|false, declared int
+hostile.php:231:5 invalid-return-statement Hostile\iteratorEmpty returns null, declared int
+hostile.php:241:9 invalid-return-statement Hostile\finallyReturn returns 'text', declared int
+hostile.php:236:5 overwritten-assignment value assigned to $x is overwritten before it is read
+hostile.php:252:16 undefined-variable variable $z is not defined
+hostile.php:252:9 invalid-return-statement Hostile\thrownBefore returns mixed, declared int
+hostile.php:250:9 unused-assignment value assigned to $z is never read
+hostile.php:270:12 possibly-undefined-variable variable $r might not be defined
+hostile.php:287:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
+hostile.php:296:5 missing-type-arguments Hostile\Tree::getIterator return type with generic Iterator but no type arguments
+hostile.php:292:1 missing-template-parameter IteratorAggregate is generic but its type arguments are not given
+hostile.php:318:25 uninitialized-readonly-property readonly property Hostile\Late::$n is never initialized
+hostile.php:335:9 missing-throws-docblock Hostile\Text::__toString can throw LogicException, which it does not declare
+hostile.php:346:12 unproven-cast (int) turns float into an int, which can leave the integer range
+hostile.php:351:26 invalid-array-access offset 'x' accessed on object
+hostile.php:361:5 possibly-invalid-return-statement Hostile\identity returns 'text', declared T
+hostile.php:359:25 unused-local-parameter Hostile\identity never uses its parameter $value
+hostile.php:372:12 possibly-undefined-array-index offset 'a' might not exist on array{a?: int}
+hostile.php:377:5 unproven-offset nothing shows that the offset 1 exists on non-empty-list<string>
+hostile.php:377:6 unread-variable variable $first is never read
+hostile.php:383:12 unproven-offset nothing shows that the offset 0 exists on array<int<0, max>|string, int>
+hostile.php:388:12 uncaught-error ArithmeticError can be thrown here, and nothing catches or declares it
+hostile.php:388:5 invalid-return-statement Hostile\bigShift returns mixed, declared int
+hostile.php:393:12 uncaught-error Error can be thrown here, and nothing catches or declares it
+hostile.php:393:5 invalid-return-statement Hostile\absent returns mixed, declared int
+hostile.php:393:12 missing-throws-docblock Hostile\absent can throw Error, which it does not declare
 indirect.php:12:5 unproven-return nothing shows that App\Proof\guessed returns ($value is null ? 'null' : 'other') in the case where it returns 'null'
 indirect.php:32:5 unproven-return nothing shows that App\Proof\negated returns ($value is not null ? non-empty-string : string) in the case where it returns ''|'x'
 indirect.php:41:13 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
@@ -130,6 +252,8 @@ raised.php:46:26 uncaught-error ValueError can be thrown here, and nothing catch
 raised.php:46:5 uncaught-error Error can be thrown here, and nothing catches or declares it
 raised.php:47:26 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 raised.php:47:5 uncaught-error Error can be thrown here, and nothing catches or declares it
+raised.php:46:26 missing-throws-docblock Raised\passed can throw ValueError, which it does not declare
+raised.php:47:26 missing-throws-docblock Raised\passed can throw ValueError, which it does not declare
 raised.php:52:12 unproven-call nothing shows that igbinary_unserialize accepts these arguments
 raised.php:59:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 raised.php:60:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
@@ -144,6 +268,7 @@ raised.php:71:40 invalid-argument argument $flags of preg_match expects int-mask
 raised.php:73:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 raised.php:78:31 invalid-argument argument $reschedule_cb of EvPeriodic::__construct expects (callable(EvPeriodic, float): float)|null, Closure(string): int<0, max> given
 raised.php:81:49 invalid-argument argument $onNewSocket of ZMQContext::getSocket expects (callable(ZMQSocket, string|null): mixed)|null, Closure(string): int<0, max> given
+raised.php:81:5 missing-throws-docblock Raised\rescheduled can throw ZMQSocketException, which it does not declare
 raised.php:93:9 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 raised.php:103:20 unproven-member Raised\WriteOnly::__set() does not have to make $absent a property that can be read
 raised.php:104:5 unused-pure-result calling array_fill_keys on its own has no effect: it is pure and its result is not used
@@ -192,6 +317,7 @@ thrown.php:14:10 uncaught-error ValueError can be thrown here, and nothing catch
 thrown.php:15:10 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 thrown.php:16:10 uncaught-error Error can be thrown here, and nothing catches or declares it
 thrown.php:16:10 mixed-conversion echo cannot convert mixed
+thrown.php:33:10 missing-throws-docblock App\Proof\settled can throw Random\RandomException, which it does not declare
 uninitialized.php:7:5 uncaught-error Error can be thrown here, and nothing catches or declares it
 uninitialized.php:7:5 unused-pure-result calling DOMNode on its own has no effect: it is pure and its result is not used
 uninitialized.php:8:5 uncaught-error Error can be thrown here, and nothing catches or declares it
@@ -230,3 +356,5 @@ unsetproperties.php:32:15 invalid-property-assignment-value property $listed of 
 unsetproperties.php:33:15 invalid-property-assignment-value property $shaped of App\Proof\Unsets\Registry expects array{a: int, b?: int}, array{b?: int} given
 unsetproperties.php:34:15 invalid-property-assignment-value property $nested of App\Proof\Unsets\Registry expects array<string, non-empty-list<int>>, array<string, array<int<0, max>, int>> given
 unsetproperties.php:35:15 invalid-property-assignment-value property $nested of App\Proof\Unsets\Registry expects array<string, non-empty-list<int>>, array<string, array<int<0, max>, int>> given
+unsetproperties.php:51:16 missing-throws-docblock App\Proof\Unsets\Registry::position can throw Random\RandomException, which it does not declare
+unsetproperties.php:56:22 missing-throws-docblock App\Proof\Unsets\Registry::name can throw Random\RandomException, which it does not declare

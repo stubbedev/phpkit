@@ -26,6 +26,10 @@ const (
 	StrictFloats
 	StrictMaybes
 	StrictBuiltins
+	// StrictAliases forgets what is known of a property once code that may
+	// write it has run, or the same property of what may be the same object is
+	// written.
+	StrictAliases
 )
 
 type Feature uint64

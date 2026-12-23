@@ -58,9 +58,6 @@ func (a *Analyzer) conclude(e ast.Expr, t types.Type, mark int, s *scope) (types
 		a.exhaustive(ast.Narrow[ast.Match](e), mark)
 		return t, open
 	case ast.KindThrow:
-		if thrown, ok := a.evaluatedType(ast.Narrow[ast.Throw](e).Operand(), mark); ok {
-			a.throw(e.Span(), thrown)
-		}
 		return t, undecidable
 	default:
 		return t, open

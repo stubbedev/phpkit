@@ -475,6 +475,7 @@ func (a *Analyzer) dispatch(st ast.Stmt, s *scope) {
 			if variable, ok := ast.As[ast.Variable](v); ok {
 				name := ast.VariableName(a.src.Text, variable)
 				a.thisNamed(name, useGlobal, st.Span())
+				a.fn.globals = append(a.fn.globals, name)
 				s.set(name, documented(a.annotated(name, a.global(name, a.arena.Mixed(types.MixedAny)))))
 			}
 		}
