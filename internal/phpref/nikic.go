@@ -4,6 +4,7 @@ import (
 	"encoding/base64"
 	"fmt"
 	"os"
+	"os/exec"
 	"strings"
 	"testing"
 
@@ -27,6 +28,13 @@ const (
     sort($lines);
     echo $path, "\t", base64_encode(implode("\n", $lines)), "\n";`
 	imageEnvVar      = "PHPKIT_IN_IMAGE"
+	sourceArchive    = "/usr/src/php.tar.xz"
+	tarCommand       = "tar"
+	tarExtract       = "-xJf"
+	tarDirectory     = "-C"
+	tarTopLevel      = "--strip-components=1"
+	tarWildcards     = "--wildcards"
+	errSource        = "unpacking %s from %s: %v\n%s"
 	msgOutsideImage  = "needs PHP with every extension: run it with just test"
 	msgNoLocalPHP    = "needs a local PHP %s or later to load the corpus"
 	msgDecoding      = "decoding the result for %s: %v"
@@ -49,10 +57,27 @@ func NikicPHP(t testing.TB) PHP {
 // the extensions the builtin stubs describe.
 func ImagePHP(t testing.TB) PHP {
 	t.Helper()
+	needsImage(t)
+	return LocalPHP(t, imageVersion)
+}
+
+// SourceFiles unpacks the files of PHP's own source that match a pattern of tar
+// and gives their directory.
+func SourceFiles(t testing.TB, pattern string) string {
+	t.Helper()
+	needsImage(t)
+	dir := t.TempDir()
+	if out, err := exec.Command(tarCommand, tarExtract, sourceArchive, tarDirectory, dir, tarTopLevel, tarWildcards, pattern).CombinedOutput(); err != nil {
+		t.Fatalf(errSource, pattern, sourceArchive, err, out)
+	}
+	return dir
+}
+
+func needsImage(t testing.TB) {
+	t.Helper()
 	if os.Getenv(imageEnvVar) == token.TextNone {
 		t.Skip(msgOutsideImage)
 	}
-	return LocalPHP(t, imageVersion)
 }
 
 func LocalPHP(t testing.TB, minimum token.Version) PHP {

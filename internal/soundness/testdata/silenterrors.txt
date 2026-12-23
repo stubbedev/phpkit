@@ -1,0 +1,115 @@
+Zend/tests/anon/gh13097_a.phpt	class@anonymous%s ...now you don't!
+Zend/tests/attributes/016_custom_attribute_validation.phpt	Only classes can be marked with #[ZendTestAttribute]
+Zend/tests/backtrace/fatal_error_backtraces_001.phpt	Cannot redeclare class Foo (%s)
+Zend/tests/backtrace/fatal_error_backtraces_002.phpt	Cannot redeclare class Foo (%s)
+Zend/tests/backtrace/fatal_error_backtraces_003.phpt	Cannot redeclare class Foo (%s)
+Zend/tests/bug38779.phpt	%s error%sin Loader://qqq.php on line %d
+Zend/tests/bug55007.phpt	Cannot use [] for reading
+Zend/tests/bug69640.phpt	I mess everything up! :trollface:
+Zend/tests/class_alias/class_alias_009.phpt	Interface c cannot implement previously implemented interface a
+Zend/tests/coalesce/gh11108.phpt	Cannot use [] for reading
+Zend/tests/constants/gh18463-class-constant.phpt	Cannot use "string" as a class name as it is reserved
+Zend/tests/constexpr/gh7771_3.phpt	Constant expression contains invalid operations
+Zend/tests/debug_info/debug_info-error-0.0.phpt	__debuginfo() must return an array
+Zend/tests/debug_info/debug_info-error-0.phpt	__debuginfo() must return an array
+Zend/tests/debug_info/debug_info-error-1.0.phpt	__debuginfo() must return an array
+Zend/tests/debug_info/debug_info-error-1.phpt	__debuginfo() must return an array
+Zend/tests/debug_info/debug_info-error-empty_str.phpt	__debuginfo() must return an array
+Zend/tests/debug_info/debug_info-error-false.phpt	__debuginfo() must return an array
+Zend/tests/debug_info/debug_info-error-object.phpt	__debuginfo() must return an array
+Zend/tests/debug_info/debug_info-error-resource.phpt	__debuginfo() must return an array
+Zend/tests/debug_info/debug_info-error-str.phpt	__debuginfo() must return an array
+Zend/tests/debug_info/debug_info-error-true.phpt	__debuginfo() must return an array
+Zend/tests/eval_parse_error_with_doc_comment.phpt	Unclosed '{'
+Zend/tests/exceptions/exception_during_variance_autoload.phpt	During inheritance of B, while autoloading Y: Uncaught Error: Class "Q" not found
+Zend/tests/exceptions/exception_during_variance_autoload_2.phpt	During inheritance of B, while autoloading Y: Uncaught Exception
+Zend/tests/fibers/fatal-error-in-fiber.phpt	Fatal error in fiber
+Zend/tests/fibers/fatal-error-in-nested-fiber.phpt	Fatal error in nested fiber
+Zend/tests/fibers/fatal-error-with-multiple-fibers.phpt	Fatal error in fiber
+Zend/tests/fibers/gh10437.phpt	Bailout in fiber
+Zend/tests/gh13931.phpt	'break' not in the 'loop' or 'switch' context
+Zend/tests/gh19844.phpt	Bail
+Zend/tests/gh8841.phpt	A void function must not return a value
+Zend/tests/heredoc_nowdoc/flexible-nowdoc-error8.phpt	syntax error, unexpected end of file, expecting variable or heredoc end or "${" or "{$"
+Zend/tests/inheritance/gh9407.phpt	Declaration of B::duplicate(): A must be compatible with A::duplicate(): static
+Zend/tests/lazy_objects/init_fatal.phpt	Unclosed '{'
+Zend/tests/line_numbers/gh16509.phpt	Cannot redeclare function test() (previously declared
+Zend/tests/multibyte/multibyte_encoding_006.phpt	Could not convert the script from the detected encoding "UTF-32LE" to a compatible encoding in Unknown on line 0
+Zend/tests/name_collision/declare_already_in_use.phpt	Cannot redeclare class A (previously declared
+Zend/tests/name_collision/delayed_early_binding_redeclaration.phpt	Cannot redeclare class Bar (previously declared
+Zend/tests/oom_array_fill_003.phpt	Possible integer overflow in memory allocation (1073741825 * 32 + 32)
+Zend/tests/oom_array_fill_004.phpt	Possible integer overflow in memory allocation (1073741825 * 32 + 32)
+Zend/tests/property_hooks/gh17234.phpt	Must not use parent::$0::get() in a different property ($a)
+Zend/tests/property_hooks/set_value_parameter_type_variance_004.phpt	Type of parameter $prop of hook Test::$prop::set must be compatible with property type
+Zend/tests/restore_error_reporting.phpt	Cannot use "self" as a class name as it is reserved
+Zend/tests/return_types/internal_functions001.phpt	zend_test_array_return(): Return value must be of type array, null returned in Unknown on line 0
+Zend/tests/traits/bug63219.phpt	Could not find trait Typo
+Zend/tests/traits/bug81192.phpt	Declaration of B::foo(): string must be compatible with A::foo(): int
+Zend/tests/traits/precedence_unknown_class.phpt	Could not find trait WrongClass
+Zend/tests/type_declarations/dnf_types/variance/invalid_invariance1.phpt	Type of B::$prop must be (X&Y)|L (as in class A)
+Zend/tests/type_declarations/dnf_types/variance/invalid_invariance1_var.phpt	Type of B::$prop must be (X&Y&Z)|L (as in class A)
+Zend/tests/type_declarations/intersection_types/variance/invalid4.phpt	Could not check compatibility between Test2::method(): X&Y and Test::method(): object, because class X is not available
+Zend/tests/type_declarations/typed_class_constants_type_error10.phpt	Type of A2::C must be compatible with A1::C of type ?B1
+Zend/tests/type_declarations/union_types/variance/invalid_004.phpt	Type of B::$prop must be X|B (as in class A)
+Zend/tests/type_declarations/variance/abstract_constructor.phpt	Could not check compatibility between C::__construct(Y $x) and A::__construct(X $x), because class Y is not available
+Zend/tests/type_declarations/variance/class_order_autoload_error6.phpt	Could not check compatibility between Y::method(): Unknown and X::method(): X, because class Unknown is not available
+Zend/tests/type_declarations/variance/class_order_autoload_error7.phpt	Could not check compatibility between B::m(): X and A::m(): B, because class X is not available
+Zend/tests/type_declarations/variance/class_order_error.phpt	Could not check compatibility between B::method(): C and A::method(): B, because class C is not available
+Zend/tests/type_declarations/variance/internal_parent/unresolvable_inheritance_check_param.phpt	Could not check compatibility between Test::createFromFormat($format, $datetime, ?Wrong $timezone = null): DateTime|false and DateTime::createFromFormat(string $format, string $datetime, ?DateTimeZone $timezone = null): DateTime|false, because class Wrong is not available
+Zend/tests/type_declarations/variance/internal_parent/unresolvable_inheritance_check_return.phpt	Could not check compatibility between Test::createFromFormat($format, $datetime, $timezone = null): Wrong and DateTime::createFromFormat(string $format, string $datetime, ?DateTimeZone $timezone = null): DateTime|false, because class Wrong is not available
+Zend/tests/type_declarations/variance/trait_error.phpt	Could not check compatibility between U::method($r): B and X::method($a): A, because class B is not available
+Zend/tests/typehints/bug62441.phpt	Could not check compatibility between ns\Foo::method(ns\stdClass $o) and Iface::method(stdClass $o), because class ns\stdClass is not available
+ext/ffi/tests/bug79177.phpt	Throwing from FFI callbacks is not allowed
+ext/opcache/tests/bug67215.phpt	Cannot redeclare class p (previously declared
+ext/opcache/tests/gh17422/004.phpt	Cannot redeclare function warning() %s
+ext/opcache/tests/gh17422/007.phpt	Cannot redeclare function warning() (previously declared
+ext/opcache/tests/gh17422/009.phpt	Declaration of C::getTimestamp(C $arg): int must be compatible with DateTime::getTimestamp(): int
+ext/opcache/tests/gh17422/011.phpt	Declaration of C::getTimestamp(C $arg): int must be compatible with DateTime::getTimestamp(): int %s on line %d
+ext/opcache/tests/gh8063-001.phpt	Declaration of BadClass::dummy() must be compatible with Foo::dummy(): void
+ext/opcache/tests/gh8063-002.phpt	Declaration of BadClass::dummy() must be compatible with Foo::dummy(): void
+ext/opcache/tests/gh8063-003.phpt	Declaration of BadClass2::dummy() must be compatible with Foo2::dummy(): void
+ext/opcache/tests/preload_parse_error.phpt	syntax error, unexpected identifier "error"
+ext/openssl/tests/openssl_libctx_with_zts_argon.phpt	PHP Startup: OpenSSL libctx "default" cannot be used in this configuration in Unknown on line 0
+ext/phar/tests/031.phpt	%s in phar://%s031.phar.php/a.php on line %d
+ext/phar/tests/fatal_error_webphar.phpt	syntax error, unexpected %s, expecting %s in phar://%r([A-Za-z]:)?%r/%sfatal_error_webphar.php/Web/View.php on line 380
+ext/session/tests/gh12504.phpt	Default value for property of type int may not be null. Use the nullable type ?int to allow null default value
+ext/session/tests/gh13680.phpt	Could not check compatibility between Test::createFromFormat($format, $datetime, $timezone = null): Wrong and DateTime::createFromFormat(string $format, string $datetime, ?DateTimeZone $timezone = null): DateTime|false, because class Wrong is not available
+ext/session/tests/user_session_module/bug60860.phpt	PHP Startup: Session save handler "user" cannot be set by ini_set() in Unknown on line 0
+ext/session/tests/user_session_module/session_set_save_handler_class_014.phpt	PHP Startup: Session save handler "user" cannot be set by ini_set() in Unknown on line 0
+ext/snmp/tests/snmp-object-errno-errstr.phpt	Unknown user name"
+ext/snmp/tests/snmp3-error.phpt	Unknown user name
+ext/soap/tests/SoapClient/setSoapHeaders-invalid-headers.phpt	SoapClient::__setSoapHeaders(): Invalid SOAP header
+ext/soap/tests/SoapClient/soapCall-invalid-headers.phpt	SoapClient::__soapCall(): Invalid SOAP header
+ext/soap/tests/interop/Round3/GroupF/r3_groupF_extreq_001w.phpt	SOAP-ERROR: Parsing WSDL: Unknown required WSDL extension 'http://soapinterop.org/ext'
+ext/soap/tests/schema/schema068.phpt	SOAP-ERROR: Encoding: Attribute 'int' has fixed value '5' (value '4' is not allowed)
+ext/spl/tests/RecursiveIteratorIterator_dtor_order.phpt	Cannot use "self" as a class name as it is reserved
+ext/spl/tests/bug67247.phpt	Possible integer overflow in memory allocation (%d * %d + 0)
+ext/spl/tests/bug74372.phpt	syntax error, unexpected identifier "ha"
+ext/standard/tests/array/array_fill_error2.phpt	Possible integer overflow in memory allocation (%d * %d + %d)
+ext/standard/tests/general_functions/error_get_last_002.phpt	Cannot redeclare class Foo (%s)
+ext/standard/tests/general_functions/get_cfg_var_variation8.phpt	Directive 'magic_quotes_gpc' is no longer available in PHP in Unknown on line 0
+ext/standard/tests/streams/user-stream-dir-open-bailout.phpt	Bailout
+ext/standard/tests/streams/user-stream-open-bailout.phpt	Bailout
+ext/standard/tests/strings/chunk_split_variation1_32bit.phpt	%rAllowed memory size of %d bytes exhausted%s\(tried to allocate %d bytes\)|Possible integer overflow in memory allocation \(4294901777 \+ %d\)%r
+ext/standard/tests/strings/chunk_split_variation2_32bit.phpt	Possible integer overflow in memory allocation (65537 * 65537 + %r65556|65560%r)
+ext/standard/tests/strings/gh20906_1.phpt	php_strip_whitespace(): Cannot use output buffering in output buffering display handlers
+ext/standard/tests/strings/gh20906_2.phpt	highlight_file(): Cannot use output buffering in output buffering display handlers
+ext/standard/tests/strings/gh20906_3.phpt	highlight_string(): Cannot use output buffering in output buffering display handlers
+ext/standard/tests/strings/wordwrap_memory_limit_32bit.phpt	%rAllowed memory size of %d bytes exhausted%s\(tried to allocate %d bytes\)|Possible integer overflow in memory allocation \(4294901777 \+ %d\)%r
+ext/tokenizer/tests/token_get_all_heredoc_nowdoc.phpt	syntax error, unexpected end of file, expecting variable or heredoc end or "${" or "{$" on line 2
+ext/zend_test/tests/observer_error_02.phpt	Foo error
+ext/zend_test/tests/observer_error_05.phpt	Foo error
+ext/zend_test/tests/zend_test_compile_string.phpt	syntax error, unexpected token "<", expecting end of file in Source string on line 1
+sapi/cli/tests/011.phpt	%s expecting %s{%s
+sapi/cli/tests/024.phpt	syntax error, unexpected token "private", expecting "{"
+tests/classes/abstract_static.phpt	Class fail declares abstract method func() and must therefore be declared abstract
+tests/classes/type_hinting_005a.phpt	Declaration of D2::f(SomeClass $a) must be compatible with C::f(array $a)
+tests/classes/type_hinting_005c.phpt	Declaration of D::f(array $a) must be compatible with C::f(SomeClass $a)
+tests/lang/019.phpt	syntax error, unexpected %s
+tests/lang/bug71897.phpt	syntax error, unexpected character 0x7F
+tests/output/bug65593.phpt	ob_start(): Cannot use output buffering in output buffering display handlers
+tests/output/bug70970.phpt	ob_start(): Cannot use output buffering in output buffering display handlers
+tests/output/gh20352.phpt	ob_start(): Cannot use output buffering in output buffering display handlers
+tests/output/gh20837.phpt	ob_start(): Cannot use output buffering in output buffering display handlers
+tests/output/ob_011.phpt	ob_get_flush(): Cannot use output buffering in output buffering display handlers
+tests/output/ob_start_error_005.phpt	ob_start(): Cannot use output buffering in output buffering display handlers
