@@ -1,7 +1,9 @@
 package codex_test
 
 import (
+	"bytes"
 	"crypto/sha256"
+	"errors"
 	"fmt"
 	"slices"
 	"strings"
@@ -10,6 +12,7 @@ import (
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/internal/casefile"
 	"github.com/stubbedev/phpkit/internal/caseversion"
+	"github.com/stubbedev/phpkit/internal/frozentest"
 	"github.com/stubbedev/phpkit/internal/golden"
 	"github.com/stubbedev/phpkit/project"
 	"github.com/stubbedev/phpkit/token"
@@ -24,6 +27,7 @@ const (
 	builtinClass        = "class"
 	builtinFunction     = "function"
 	errNoFunction       = "function %s is not in the codebase"
+	errBuiltinsDiffer   = "the decoded builtins differ from the scanned ones"
 	errBuiltinKind      = "unknown builtin kind %q"
 )
 
@@ -64,6 +68,28 @@ func TestBuiltinsDigest(t *testing.T) {
 		fmt.Fprintf(&b, lineDigest, v, sha256.Sum256([]byte(strings.Join(decls, token.TextNewline))))
 	}
 	golden.Check(t, digestGolden, b.String())
+}
+
+func TestDecodedBuiltinsServeACodebase(t *testing.T) {
+	var buf bytes.Buffer
+	if err := codex.EncodeBuiltins(&buf, token.Latest); err != nil {
+		t.Fatal(err)
+	}
+	data := frozentest.Copy(t, buf.Bytes())
+	if _, err := codex.DecodeBuiltins(data, token.PHP80); !errors.Is(err, codex.ErrStale) {
+		t.Errorf(errDecodeRejects, caseOtherVersion, err, codex.ErrStale)
+	}
+	decoded, err := codex.DecodeBuiltins(data, token.Latest)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Equal(describeDecls(decoded), describeDecls(codex.Builtins(token.Latest))) {
+		t.Error(errBuiltinsDiffer)
+	}
+	cb := codex.NewWithBuiltins(project.New(nil, token.Latest), decoded)
+	if k, ok := cb.Class(token.TextStringable); !ok || !cb.Builtin(decoded) || cb.Version() != token.Latest {
+		t.Errorf(errNoClass, k.Name())
+	}
 }
 
 func TestBuiltinsDeclareEachMemberOnce(t *testing.T) {

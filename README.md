@@ -600,6 +600,10 @@ the byte offset of its declaration, so `Scan` must get the same path as
 classes using a trait, directly or through other traits, and
 `TraitUsersWithin` only those in the files a filter accepts.
 
+`codex.New` scans PHP's own declarations once per process. A caller with a
+cache can keep them there with `codex.EncodeBuiltins` and pass what
+`codex.DecodeBuiltins` reads back to `codex.NewWithBuiltins`.
+
 ```go
 dst := types.NewArena()
 repo, ok := cb.Class(`App\Repositories\UserRepository`)
