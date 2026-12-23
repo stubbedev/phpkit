@@ -2,7 +2,7 @@
 <psalm
     errorLevel="1"
     phpVersion="8.4"
-    autoloader="../corpus/vendor/autoload.php"
+    autoloader="autoload.php"
     findUnusedCode="false"
     findUnusedBaselineEntry="false"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
