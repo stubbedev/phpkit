@@ -137,3 +137,5 @@ static-closure pure-closure no
 "array<string, string>" "__recursive<array<string, string|__recursion>>" no
 "__recursive<list<__recursive<array<string, int|__recursion|__recursion<2>>>>>" "list<array<string, list<array<string, int>>>>" yes
 "__recursive<list<__recursive<array<string, int|__recursion|__recursion<2>>>>>" "list<array<string, list<array<string, string>>>>" no
+"list{1: int, 0: string}" "list{0: string, 1: int}" yes
+"list{0: 'a', 1: 2, 2?: 3}" "list{1: 2, 0: 'a'}" yes
