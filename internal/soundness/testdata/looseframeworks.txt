@@ -65,3 +65,5 @@ laravel/services.php:188 $validated = $validator->validated() => array
 phpunit/checks.php:47 $array = $value => array
 phpunit/checks.php:77 $iterable = $value => iterable
 phpunit/checks.php:83 $list = $value => list
+symfony/http.php:26 $all = $request->query->all() => array<string, mixed>
+symfony/http.php:27 $attribute = $request->attributes->get('none') => mixed

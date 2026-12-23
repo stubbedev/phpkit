@@ -1,0 +1,19 @@
+parameters:
+    app.name: 'phpkit'
+    app.limit: 25
+    app.ratio: 1.5
+    app.debug: true
+    app.nothing: null
+    app.locales: ['en', 'da']
+    app.mail:
+        from: 'a@example.com'
+        port: 25
+
+services:
+    App\Mailer:
+        public: true
+    app.mailer:
+        alias: App\Mailer
+        public: true
+    App\Clock:
+        public: true

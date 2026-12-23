@@ -95,6 +95,9 @@ func constant(dst *types.Arena, v consteval.Value) types.Type {
 	case consteval.Int:
 		n, _ := v.Int()
 		return dst.IntLit(n)
+	case consteval.Float:
+		f, _ := v.Float()
+		return dst.FloatLit(f)
 	case consteval.String:
 		s, _ := v.Text()
 		return dst.StringLit(s)
