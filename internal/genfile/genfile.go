@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 )
 
@@ -14,6 +15,7 @@ const (
 	errTemp     = "creating a temporary file for %s: %w"
 	errWrite    = "writing %s: %w"
 	errRename   = "renaming %s to %s: %w"
+	errCommand  = "running %s %v: %w: %s"
 )
 
 func Write(name string, data []byte) error {
@@ -44,4 +46,16 @@ func Gzip(data []byte) ([]byte, error) {
 		return nil, err
 	}
 	return out.Bytes(), nil
+}
+
+func Output(stdin []byte, name string, args ...string) ([]byte, error) {
+	var stderr bytes.Buffer
+	cmd := exec.Command(name, args...) //nolint:gosec // the generators run docker with their own arguments
+	cmd.Stdin = bytes.NewReader(stdin)
+	cmd.Stderr = &stderr
+	out, err := cmd.Output()
+	if err != nil {
+		return nil, fmt.Errorf(errCommand, name, args, err, stderr.String())
+	}
+	return out, nil
 }

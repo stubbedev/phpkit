@@ -111,7 +111,11 @@ func run(ctx context.Context, cacheDir string, out outDirs, log io.Writer) error
 	if err != nil {
 		return err
 	}
-	extensions, err := readExtensions(jb, present)
+	seen, err := reflectImage()
+	if err != nil {
+		return err
+	}
+	extensions, err := readExtensions(jb, present, seen)
 	if err != nil {
 		return err
 	}

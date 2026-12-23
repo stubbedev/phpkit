@@ -33,6 +33,7 @@ const (
 	argSince           = "since"
 	extendsClause      = space + token.TextExtends + space
 	implementsClause   = space + token.TextImplements + space
+	willChange         = token.TextAttribute + token.TextNamespaceSeparator + token.TextReturnTypeChange + string(rune(token.CharRightBracket)) + space
 	errSyntax          = "%s:%d: %s"
 )
 
@@ -175,6 +176,9 @@ func (r *reader) class(d symbols.ClassDecl) {
 	name := r.declared(d.Name)
 	r.templates = r.templates[:0]
 	c := &class{header: r.header(d), concrete: d.Kind == symbols.Class && !hasModifier(d.Modifiers, token.Abstract), parents: r.parents(d)}
+	if !d.Parent.IsNil() {
+		c.extends = r.className(d.Parent)
+	}
 	c.tags = r.tags(d.Doc, nil)
 	classTemplates := len(r.templates)
 	seen := map[string]bool{}
@@ -192,9 +196,13 @@ func (r *reader) parents(d symbols.ClassDecl) []string {
 	}
 	var out []string
 	for _, n := range list.All() {
-		out = append(out, strings.ToLower(names.NameOf(r.names, n, r.src)))
+		out = append(out, r.className(n))
 	}
 	return out
+}
+
+func (r *reader) className(n ast.Name) string {
+	return strings.ToLower(names.NameOf(r.names, n, r.src))
 }
 
 func (r *reader) header(d symbols.ClassDecl) string {
@@ -269,14 +277,10 @@ func (r *reader) classMember(c *class, m ast.Member, seen map[string]bool) {
 		if typ := r.nativeType(k.Attrs(), k.Type()); typ != token.TextNone {
 			b.WriteString(typ + space)
 		}
-		for i, item := range k.Items().All() {
-			if i > 0 {
-				b.WriteString(listSep)
-			}
-			b.WriteString(r.text(item))
+		head, private, tags := b.String(), hasModifier(k.Modifiers(), token.Private), r.tags(k.Doc(), nil)
+		for _, item := range k.Items().All() {
+			c.members = append(c.members, member{kind: symbols.Constant, name: r.text(item.Name()), text: head + r.text(item) + statementEnd, private: private, tags: slices.Clone(tags)})
 		}
-		b.WriteString(statementEnd)
-		c.members = append(c.members, member{kind: symbols.Constant, name: r.text(k.Items().At(0).Name()), text: b.String(), private: hasModifier(k.Modifiers(), token.Private), tags: r.tags(k.Doc(), nil)})
 	case ast.KindEnumCase:
 		e := ast.Narrow[ast.EnumCase](m)
 		text := token.TextCase + space + r.text(e.Name())
@@ -318,6 +322,9 @@ type signature struct {
 
 func (r *reader) callable(sig signature) callable {
 	var head strings.Builder
+	for range r.attributes(sig.attrs, token.TextReturnTypeChange) {
+		head.WriteString(willChange)
+	}
 	if sig.uncallable {
 		head.WriteString(token.TextPrivate + space)
 	} else {
@@ -356,8 +363,9 @@ func (r *reader) callable(sig signature) callable {
 func (r *reader) param(p ast.Param) param {
 	var b strings.Builder
 	r.modifiers(&b, p.Modifiers())
-	if typ := r.nativeType(p.Attrs(), p.Type()); typ != token.TextNone {
-		b.WriteString(typ + space)
+	native := r.nativeType(p.Attrs(), p.Type())
+	if native != token.TextNone {
+		b.WriteString(native + space)
 	}
 	if p.ByRef() {
 		b.WriteString(ampersand)
@@ -369,7 +377,7 @@ func (r *reader) param(p ast.Param) param {
 	if !p.Default().IsNil() {
 		b.WriteString(assign + r.text(p.Default()))
 	}
-	return param{name: ast.VariableName(r.src, p.Var()), text: b.String(), variadic: p.Variadic()}
+	return param{name: ast.VariableName(r.src, p.Var()), native: native, text: b.String(), variadic: p.Variadic()}
 }
 
 func (r *reader) attributes(groups ast.Nodes[ast.AttributeGroup], name string) iter.Seq[ast.Attribute] {

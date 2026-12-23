@@ -89,7 +89,7 @@ func TestAddedMethods(t *testing.T) {
 
 func TestExtensionMembersByVersion(t *testing.T) {
 	files := genfile.Files{fixtureExtension + filepath.Base(extensionsFixture): []byte(readFixture(t, extensionsFixture))}
-	e, err := readExtensions(files, newPresence())
+	e, err := readExtensions(files, newPresence(), reflected{})
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -510,13 +510,19 @@ type extensions struct {
 	counts map[memberKey]int
 }
 
-func readExtensions(files genfile.Files, present presence) (extensions, error) {
+func readExtensions(files genfile.Files, present presence, seen reflected) (extensions, error) {
 	e := extensions{counts: map[memberKey]int{}}
+	latest, err := readExtensionsAt(files, present, target)
+	if err != nil {
+		return e, err
+	}
+	seen.dated = datedMembers(latest)
 	for v := token.PHP74; v <= target; v++ {
 		decls, err := readExtensionsAt(files, present, v)
 		if err != nil {
 			return e, err
 		}
+		decls = seen.correct(decls, present)
 		e.at[v] = decls
 		for _, d := range decls {
 			if d.class == nil {

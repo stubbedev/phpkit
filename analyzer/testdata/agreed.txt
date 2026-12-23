@@ -489,7 +489,8 @@ documentedreturns.php:8:15 invalid-argument argument $type of Agreed\shown expec
 documentedreturns.php:9:15 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array<ReflectionIntersectionType|ReflectionNamedType> given
 documentedreturns.php:10:15 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array<string> given
 documentedreturns.php:11:15 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int<0, max> given
-documentedreturns.php:12:15 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int|string given
+documentedreturns.php:12:26 invalid-argument argument $option of ZMQContext::getOpt expects int, 'x' given
+documentedreturns.php:12:15 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int given
 documentedreturns.php:14:15 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array<string> given
 documentedreturns.php:15:15 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array given
 documentedreturns.php:16:15 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, list<ReflectionClassConstant> given

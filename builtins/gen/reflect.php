@@ -40,7 +40,7 @@ function typeOf(?ReflectionType $t): string
     }
     $name = $t->getName();
     $lower = strtolower($name);
-    $text = $t->isBuiltin() || in_array($lower, RELATIVE_TYPES, true) ? $name : '\\' . $name;
+    $text = $t->isBuiltin() || in_array($lower, RELATIVE_TYPES, true) ? $name : '\\' . ltrim($name, '\\');
     return $t->allowsNull() && !in_array($lower, OPEN_TYPES, true) ? '?' . $text : $text;
 }
 

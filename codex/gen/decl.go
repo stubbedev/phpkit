@@ -54,6 +54,7 @@ type tag struct {
 
 type param struct {
 	name     string
+	native   string
 	text     string
 	variadic bool
 	byRef    bool
@@ -92,6 +93,7 @@ type member struct {
 type class struct {
 	header   string
 	concrete bool
+	extends  string
 	parents  []string
 	tags     []tag
 	members  []member

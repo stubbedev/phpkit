@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"go/format"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"sync"
@@ -73,7 +72,6 @@ var releases = [...]release{
 	errDockerfile    = "writing the PHP %s Dockerfile: %w"
 	errRelease       = "reading the PHP %s release: %w"
 	errExtensionName = "PHP %s extension %q contains the separator %q"
-	errCommand       = "running %s %v: %w: %s"
 )
 
 var (
@@ -152,14 +150,14 @@ func reflect(v token.Version, script []byte) (generated, error) {
 	if err := dockerfile.Execute(&file, v.String()); err != nil {
 		return generated{}, fmt.Errorf(errDockerfile, v, err)
 	}
-	if _, err := command(file.Bytes(), containerCommand, dockerBuild, quietFlag, tagFlag, image, stdinContext); err != nil {
+	if _, err := genfile.Output(file.Bytes(), containerCommand, dockerBuild, quietFlag, tagFlag, image, stdinContext); err != nil {
 		return generated{}, err
 	}
-	stubs, err := command(script, containerCommand, dockerRun, removeFlag, interactiveFlag, image, phpBinary, stdinScript)
+	stubs, err := genfile.Output(script, containerCommand, dockerRun, removeFlag, interactiveFlag, image, phpBinary, stdinScript)
 	if err != nil {
 		return generated{}, err
 	}
-	raw, err := command(script, containerCommand, dockerRun, removeFlag, interactiveFlag, image, phpBinary, stdinScript, metaArg)
+	raw, err := genfile.Output(script, containerCommand, dockerRun, removeFlag, interactiveFlag, image, phpBinary, stdinScript, metaArg)
 	if err != nil {
 		return generated{}, err
 	}
@@ -173,16 +171,4 @@ func reflect(v token.Version, script []byte) (generated, error) {
 		}
 	}
 	return g, nil
-}
-
-func command(stdin []byte, name string, args ...string) ([]byte, error) {
-	var stderr bytes.Buffer
-	cmd := exec.Command(name, args...) //nolint:gosec // the generator runs docker with its own arguments
-	cmd.Stdin = bytes.NewReader(stdin)
-	cmd.Stderr = &stderr
-	out, err := cmd.Output()
-	if err != nil {
-		return nil, fmt.Errorf(errCommand, name, args, err, stderr.String())
-	}
-	return out, nil
 }

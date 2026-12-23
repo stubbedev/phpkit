@@ -10,7 +10,10 @@ class Ds\Pair [final] doc= parent="" interfaces=[JsonSerializable] traits=[] bac
   method copy public/public [] doc= origin=0 native=Ds\Pair doc-type=Ds\Pair<TKey, TValue> value=- self-out=- throws=
   method isEmpty public/public [] doc= origin=0 native=bool doc-type=- value=- self-out=- throws=
   method toArray public/public [] doc= origin=0 native=array doc-type=array{key: TKey, value: TValue} value=- self-out=- throws=
-  method jsonSerialize public/public [] doc= origin=0 native=- doc-type=array value=- self-out=- throws=
+  method jsonSerialize public/public [] doc=return-type-will-change origin=0 native=mixed doc-type=array value=- self-out=- throws=
+  method __serialize public/public [] doc= origin=0 native=array<mixed, mixed> doc-type=- value=- self-out=- throws=
+  method __unserialize public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
+    param $data [] native=- doc-type=- out=- default=- doc=
 interface ArrayAccess [] doc= parent="" interfaces=[] traits=[] backing=-
   template TKey of - super - = - variance=0
   template TValue of - super - = - variance=0
@@ -233,7 +236,7 @@ class ReflectionProperty [] doc= parent="" interfaces=[Reflector Stringable] tra
     param $value [] native=mixed doc-type=- out=- default=- doc=
   method setValue public/public [] doc=return-type-will-change origin=0 native=void doc-type=- value=- self-out=- throws=
     param $objectOrValue [] native=mixed doc-type=- out=- default=- doc=
-    param $value [optional] native=mixed doc-type=- out=- default=UNKNOWN doc=
+    param $value [optional] native=mixed doc-type=- out=- default=mixed doc=
   method skipLazyInitialization public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
     param $object [] native=object doc-type=- out=- default=- doc=
 function iterator_count public/public [] doc=impure origin=0 native=int doc-type=int<0, max> value=- self-out=- throws=
@@ -282,9 +285,9 @@ class DatePeriod [] doc= parent="" interfaces=[Traversable] traits=[] backing=-
   constant EXCLUDE_START_DATE public/public [] doc= origin=0 native=- doc-type=- value=1 self-out=- throws=
   method __construct public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
     param $start [] native=- doc-type=- out=- default=- doc=
-    param $interval [optional] native=- doc-type=- out=- default=UNKNOWN doc=
-    param $end [optional] native=- doc-type=- out=- default=UNKNOWN doc=
-    param $options [optional] native=- doc-type=- out=- default=UNKNOWN doc=
+    param $interval [optional] native=- doc-type=- out=- default=mixed doc=
+    param $end [optional] native=- doc-type=- out=- default=mixed doc=
+    param $options [optional] native=- doc-type=- out=- default=mixed doc=
   method __set_state public/public [static] doc= origin=0 native=- doc-type=- value=- self-out=- throws=
     param $array [] native=array doc-type=- out=- default=- doc=
   method __wakeup public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
@@ -322,39 +325,39 @@ class SimpleXMLElement [] doc= parent="" interfaces=[Countable Traversable] trai
   inherit 1 RecursiveIterator<string, static(SimpleXMLElement)>
   method __construct public/public [final] doc=pure origin=0 native=void doc-type=- value=- self-out=- throws=Exception
     param $data [] native=- doc-type=- out=- default=- doc=
-    param $options [optional] native=- doc-type=- out=- default=UNKNOWN doc=
-    param $data_is_url [optional] native=- doc-type=- out=- default=UNKNOWN doc=
-    param $ns [optional] native=- doc-type=- out=- default=UNKNOWN doc=
-    param $is_prefix [optional] native=- doc-type=- out=- default=UNKNOWN doc=
+    param $options [optional] native=- doc-type=- out=- default=mixed doc=
+    param $data_is_url [optional] native=- doc-type=- out=- default=mixed doc=
+    param $ns [optional] native=- doc-type=- out=- default=mixed doc=
+    param $is_prefix [optional] native=- doc-type=- out=- default=mixed doc=
   method __toString public/public [] doc= origin=0 native=string doc-type=- value=- self-out=- throws=
   method addAttribute public/public [] doc= origin=0 native=- doc-type=void value=- self-out=- throws=
     param $name [] native=- doc-type=string out=- default=- doc=
-    param $value [optional] native=- doc-type=string out=- default=UNKNOWN doc=
-    param $ns [optional] native=- doc-type=string|null out=- default=UNKNOWN doc=
+    param $value [optional] native=- doc-type=string out=- default=mixed doc=
+    param $ns [optional] native=- doc-type=string|null out=- default=mixed doc=
   method addChild public/public [] doc= origin=0 native=- doc-type=__benevolent<static(SimpleXMLElement)|null> value=- self-out=- throws=
     param $name [] native=- doc-type=string out=- default=- doc=
-    param $value [optional] native=- doc-type=string|null out=- default=UNKNOWN doc=
-    param $ns [optional] native=- doc-type=string|null out=- default=UNKNOWN doc=
+    param $value [optional] native=- doc-type=string|null out=- default=mixed doc=
+    param $ns [optional] native=- doc-type=string|null out=- default=mixed doc=
   method asXML public/public [] doc= origin=0 native=- doc-type=($filename is null ? string|false : bool) value=- self-out=- throws=
-    param $filename [optional] native=- doc-type=string|null out=- default=UNKNOWN doc=
+    param $filename [optional] native=- doc-type=string|null out=- default=mixed doc=
   method attributes public/public [] doc= origin=0 native=- doc-type=__benevolent<static(SimpleXMLElement)|null> value=- self-out=- throws=
-    param $ns [optional] native=- doc-type=string|null out=- default=UNKNOWN doc=
-    param $is_prefix [optional] native=- doc-type=bool out=- default=UNKNOWN doc=
+    param $ns [optional] native=- doc-type=string|null out=- default=mixed doc=
+    param $is_prefix [optional] native=- doc-type=bool out=- default=mixed doc=
   method children public/public [] doc=pure origin=0 native=- doc-type=__benevolent<static(SimpleXMLElement)|null> value=- self-out=- throws=
-    param $ns [optional] native=- doc-type=string|null out=- default=UNKNOWN doc=
-    param $is_prefix [optional] native=- doc-type=bool out=- default=UNKNOWN doc=
+    param $ns [optional] native=- doc-type=string|null out=- default=mixed doc=
+    param $is_prefix [optional] native=- doc-type=bool out=- default=mixed doc=
   method count public/public [] doc=pure origin=0 native=- doc-type=int<0, max> value=- self-out=- throws=
   method getDocNamespaces public/public [] doc=pure origin=0 native=- doc-type=array<string>|false value=- self-out=- throws=
-    param $recursve [optional] native=- doc-type=bool out=- default=UNKNOWN doc=
-    param $from_root [optional] native=- doc-type=bool out=- default=UNKNOWN doc=
+    param $recursve [optional] native=- doc-type=bool out=- default=mixed doc=
+    param $from_root [optional] native=- doc-type=bool out=- default=mixed doc=
   method getName public/public [] doc=pure origin=0 native=- doc-type=string value=- self-out=- throws=
   method getNamespaces public/public [] doc=pure origin=0 native=- doc-type=array<string> value=- self-out=- throws=
-    param $recursve [optional] native=- doc-type=bool out=- default=UNKNOWN doc=
+    param $recursve [optional] native=- doc-type=bool out=- default=mixed doc=
   method registerXPathNamespace public/public [] doc= origin=0 native=- doc-type=bool value=- self-out=- throws=
     param $prefix [] native=- doc-type=string out=- default=- doc=
     param $ns [] native=- doc-type=string out=- default=- doc=
   method saveXML public/public [] doc= origin=0 native=- doc-type=($filename is null ? string|false : bool) value=- self-out=- throws=
-    param $filename [optional] native=- doc-type=- out=- default=UNKNOWN doc=
+    param $filename [optional] native=- doc-type=- out=- default=mixed doc=
   method xpath public/public [] doc= origin=0 native=- doc-type=array<static(SimpleXMLElement)>|false|null value=- self-out=- throws=
     param $path [] native=- doc-type=string out=- default=- doc=
   method rewind public/public [] doc= origin=0 native=- doc-type=void value=- self-out=- throws=
