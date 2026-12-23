@@ -79,6 +79,7 @@ migrations_raw commented id unknown
 migrations_raw second id unknown
 migrations_raw conditional id unknown
 migrations_raw column_renamed id unknown
+migrations_raw split_off id unknown
 migrations_raw created id unknown
 migrations_raw absent id missing
 migrations_raw_unknown kept id unknown

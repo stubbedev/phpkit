@@ -17,6 +17,7 @@ return new class extends Migration {
         Schema::create('commented', fn (Blueprint $table) => $table->id());
         Schema::create('second', fn (Blueprint $table) => $table->id());
         Schema::create('conditional', fn (Blueprint $table) => $table->id());
+        Schema::create('split_off', fn (Blueprint $table) => $table->id());
         Schema::create('column_renamed', fn (Blueprint $table) => $table->id());
         DB::statement('ALTER TABLE altered MODIFY id VARCHAR(20) NULL');
         DB::connection('other')->statement("alter table `quoted` add column x int");
@@ -36,5 +37,10 @@ return new class extends Migration {
         DB::statement("UPDATE {$this->table} SET id = 1");
         DB::statement('INSERT INTO ' . $this->table . ' VALUES (1)');
         DB::affectingStatement('DELETE FROM kept');
+        DB::unprepared("INSERT INTO notes VALUES ('; DROP TABLE kept; ')");
+        DB::unprepared('CREATE FUNCTION wipe() RETURNS trigger AS $$ BEGIN DROP TABLE kept; RETURN NEW; END; $$ LANGUAGE plpgsql');
+        DB::statement('ALTER TABLE altered RENAME INDEX old_name TO new_name');
+        DB::statement('CREATE NONSENSE THAT NO DATABASE READS');
+        DB::unprepared("GIBBERISH 'a;b'; ALTER TABLE split_off MODIFY id INT; -- done; DROP TABLE kept");
     }
 };
