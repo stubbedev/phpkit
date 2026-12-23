@@ -630,8 +630,16 @@ func (a *Analyzer) reportedSide(e ast.Expr, truth types.Truth) bool {
 }
 
 func (a *Analyzer) callTruth(e ast.Expr, mark int, s *scope) types.Truth {
-	if name, args, ok := a.calledFunction(e); ok && name == functionInArray {
-		return a.membershipTruth(args, mark)
+	if name, args, ok := a.calledFunction(e); ok {
+		switch name {
+		case functionInArray:
+			return a.membershipTruth(args, mark)
+		case functionMethodExists:
+			return a.methodTruth(args, mark)
+		}
+		if name == functionIsCallable && args.Args().Len() > 0 && args.Args().At(0).Value().Kind() == ast.KindArray {
+			return a.pairTruth(args.Args().At(0).Value(), mark)
+		}
 	}
 	call, ok := a.asserting.at(e.ID())
 	if !ok || !call.asserts || !a.allOf(a.branches(call.declared.member.Type()), isBoolean) {

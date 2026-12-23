@@ -372,7 +372,7 @@ recall notEqual.alwaysTrue 0.000
 recall notEqual.alwaysFalse 0.000
 recall instanceof.alwaysTrue 0.928
 recall instanceof.alwaysFalse 0.904
-recall function.alreadyNarrowedType 0.906
+recall function.alreadyNarrowedType 0.968
 recall function.impossibleType 0.846
 recall method.alreadyNarrowedType 0.000
 recall method.impossibleType 0.000
@@ -409,7 +409,7 @@ recall method.parentMethodFinal 0.000
 recall class.extendsFinal 0.000
 recall argument.unknown 0.000
 recall offsetAccess.notFound 0.913
-recall offsetAccess.nonOffsetAccessible 0.978
+recall offsetAccess.nonOffsetAccessible 0.979
 recall binaryOp.invalid 0.978
 recall assignOp.invalid 0.975
 recall echo.nonString 0.000
@@ -744,14 +744,14 @@ recall use.nameInUse 0.000
 recall equal.notAllowed 0.980
 recall notEqual.notAllowed 0.978
 recall booleanAnd.leftNotBoolean 0.973
-recall booleanAnd.rightNotBoolean 0.972
+recall booleanAnd.rightNotBoolean 0.980
 recall logicalAnd.leftNotBoolean 0.000
 recall logicalAnd.rightNotBoolean 0.000
 recall booleanOr.leftNotBoolean 0.954
 recall booleanOr.rightNotBoolean 0.975
 recall logicalOr.leftNotBoolean 0.000
 recall logicalOr.rightNotBoolean 0.000
-recall booleanNot.exprNotBoolean 0.977
+recall booleanNot.exprNotBoolean 0.980
 recall doWhile.condNotBoolean 0.666
 recall while.condNotBoolean 0.875
 recall if.condNotBoolean 0.980

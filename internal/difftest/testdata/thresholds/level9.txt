@@ -372,7 +372,7 @@ recall notEqual.alwaysTrue 0.000
 recall notEqual.alwaysFalse 0.000
 recall instanceof.alwaysTrue 0.928
 recall instanceof.alwaysFalse 0.904
-recall function.alreadyNarrowedType 0.906
+recall function.alreadyNarrowedType 0.968
 recall function.impossibleType 0.846
 recall method.alreadyNarrowedType 0.000
 recall method.impossibleType 0.000
@@ -1050,4 +1050,4 @@ recall closure.unusedUse 0.000
 recall closure.unusedUseFlow 0.000
 recall callable.notSupported 0.000
 recall class.prefixed 0.000
-recall all 0.962
+recall all 0.963

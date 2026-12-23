@@ -823,7 +823,9 @@ maybeoffsets.php:59:14 invalid-array-access offset 1 accessed on object
 memberasserts.php:37:5 redundant-assert-tag @phpstan-assert for $this tells nothing new: the type is already $this(App\MemberAsserts\Box)
 memberasserts.php:56:14 possibly-invalid-argument argument $value of App\MemberAsserts\takesInt expects int, int|null given
 memberasserts.php:57:21 possibly-invalid-argument argument $value of App\MemberAsserts\takesInt expects int, int|null given
+methodexists.php:28:9 redundant-condition method_exists($holder, 'get') is always true
 methodexists.php:29:9 possibly-null-method-call method use() called on App\MethodExists\Item|null, which might be null
+methodexists.php:35:27 redundant-condition method_exists($holder, 'get') is always true
 methodexists.php:42:9 non-existent-method method App\MethodExists\Holder::missing() does not exist
 methodexists.php:43:9 non-existent-method method App\MethodExists\Holder::missing() does not exist
 methodthrows.php:9:14 dead-catch LogicException is caught, but the try block never throws it

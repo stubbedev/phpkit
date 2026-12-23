@@ -72,6 +72,7 @@ optionalfetches.php:39:56 invalid-method-call method handle() called on class-st
 optionalfetches.php:40:62 invalid-argument argument $type of Optionalfetches\show expects Optionalfetches\Nothing, object given
 optionalfetches.php:41:23 invalid-argument argument $object_or_class of method_exists expects object|string, mixed given
 optionalfetches.php:41:40 invalid-method-call method handle() called on class-string|object
+optionalfetches.php:41:9 non-boolean-condition && expects a boolean, mixed given
 optionalfetches.php:42:24 invalid-argument argument $object_or_class of method_exists expects object|string, mixed given
 optionalfetches.php:42:46 invalid-argument argument $type of Optionalfetches\show expects Optionalfetches\Nothing, mixed given
 optionalfetches.php:43:25 invalid-argument argument $object_or_class of property_exists expects object|string, mixed given

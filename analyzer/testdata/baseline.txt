@@ -681,6 +681,7 @@
 1 redundant-assert-tag "memberasserts.php" "@phpstan-assert for $this tells nothing new: the type is already $this(App\\MemberAsserts\\Box)"
 2 non-existent-method "methodexists.php" "method App\\MethodExists\\Holder::missing() does not exist"
 1 possibly-null-method-call "methodexists.php" "method use() called on App\\MethodExists\\Item|null, which might be null"
+2 redundant-condition "methodexists.php" "method_exists($holder, 'get') is always true"
 3 dead-catch "methodthrows.php" "LogicException is caught, but the try block never throws it"
 1 possibly-invalid-argument "missedreports.php" "argument $string of strlen expects string, 'MissedReports\\\\Fin'|null given"
 1 invalid-method-call "missedreports.php" "method sm() called on int"

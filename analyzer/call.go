@@ -2948,6 +2948,9 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool
 	}
 	a.receiverOut = types.Type{}
 	t := a.onObjects(object, m.Nullsafe(), m.Span(), access{kind: methodAccess, name: name, args: args, at: m.Span(), object: m.Object(), linked: linked, guarded: guarded}, s)
+	if guarded && !d.ok && isUnknown(t) {
+		t = a.arena.Mixed(types.MixedAny)
+	}
 	if out := a.receiverOut; !out.IsNil() && object.NumAtoms() == 1 {
 		a.reassign(m.Object(), documented(out), s)
 	}

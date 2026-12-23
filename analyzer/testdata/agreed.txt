@@ -134,6 +134,7 @@ assignedconditions.php:17:9 impossible-condition !($i = 5) is always false
 assignedconditions.php:18:9 redundant-condition ($i = 5) === 5 is always true
 assignedconditions.php:19:11 redundant-condition ($i = 5) === 5 is always true
 assignedconditions.php:20:11 redundant-condition is_string($i = $l) is always true
+assignedconditions.php:21:10 redundant-condition method_exists($o = $this, 'a') is always true
 assignedconditions.php:22:17 redundant-condition is_string($i = $l) is always true
 assignedconditions.php:22:9 impossible-condition !$z && !is_string($i = $l) is always false
 assignedsources.php:5:2 missing-iterable-value-type Agreed\Assignedsources\P::a has parameter $r with no value type in iterable type array
@@ -926,6 +927,7 @@ negatedchecks.php:8:10 impossible-condition is_int($a = $l) is always false
 negatedchecks.php:10:9 impossible-condition !is_string($b = $l) is always false
 negatedchecks.php:12:10 redundant-condition is_string($cfg['x'] = $l) is always true
 negatedchecks.php:13:10 redundant-condition in_array($d = 5, [5], true) is always true
+negatedchecks.php:14:10 redundant-condition method_exists($e = $this, 'a') is always true
 negatedchecks.php:17:9 impossible-condition !is_string(($i = $l)) is always false
 negatedchecks.php:18:10 redundant-condition ($j = $this) instanceof V is always true
 negatedchecks.php:19:9 impossible-condition !is_string($k = $l) is always false

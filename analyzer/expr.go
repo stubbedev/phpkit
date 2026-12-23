@@ -1166,6 +1166,8 @@ func (a *Analyzer) heldForWrite(d ast.ArrayDimFetch, held types.Type, s *scope) 
 	switch {
 	case outer.Kind() == types.KindMixed:
 		return outer
+	case held.IsNil() && a.anyOf(outer, isObject):
+		return a.arena.Mixed(types.MixedAny)
 	case held.IsNil():
 		return held
 	}

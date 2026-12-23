@@ -273,7 +273,7 @@ recall InvalidDocblock 0.000
 recall MissingDocblockType 0.000
 recall UnusedPsalmSuppress 0.000
 recall UnevaluatedCode 0.000
-recall RedundantCondition 0.360
+recall RedundantCondition 0.400
 recall RedundantConditionGivenDocblockType 0.586
 recall TypeDoesNotContainType 0.378
 recall TypeDoesNotContainNull 0.500
@@ -316,7 +316,7 @@ recall PossiblyNullArrayAccess 0.352
 recall MixedArrayAccess 0.960
 recall InvalidArrayAssignment 0.250
 recall PossiblyInvalidArrayAssignment 0.666
-recall MixedArrayAssignment 0.916
+recall MixedArrayAssignment 0.922
 recall InvalidOperand 0.760
 recall PossiblyInvalidOperand 0.312
 recall PossiblyNullOperand 0.755

@@ -2160,6 +2160,18 @@ guardedancestors.php:21:115 invalid-argument argument $values of PHPStan\dumpTyp
 guardedancestors.php:21:129 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<Guardedancestors\KA|static(Guardedancestors\K)> given
 guardedancestors.php:21:143 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{$this(Guardedancestors\K), Guardedancestors\KA} given
 guardedancestors.php:21:157 possibly-invalid-return-statement Guardedancestors\K::m5 returns Guardedancestors\KA|static(Guardedancestors\K), declared static(Guardedancestors\K)
+guardedlevels.php:13:16 invalid-argument argument $string of strlen expects string, mixed given
+guardedlevels.php:16:16 invalid-argument argument $string of strlen expects string, mixed given
+guardedlevels.php:19:16 invalid-argument argument $string of strlen expects string, mixed given
+guardedlevels.php:21:23 invalid-argument argument $object_or_class of method_exists expects object|string, mixed given
+guardedlevels.php:22:16 invalid-method-call method x() called on class-string|object
+guardedlevels.php:22:16 invalid-argument argument $string of strlen expects string, mixed given
+guardedlevels.php:24:23 invalid-argument argument $object_or_class of method_exists expects object|string, mixed given
+guardedlevels.php:25:16 invalid-method-call method x() called on class-string|object
+guardedlevels.php:25:16 invalid-argument argument $string of strlen expects string, mixed given
+guardedlevels.php:28:16 invalid-argument argument $string of strlen expects string, mixed given
+guardedlevels.php:31:16 invalid-argument argument $string of strlen expects string, mixed given
+guardedlevels.php:10:56 unused-local-parameter Guardedlevels\a never uses its parameter $s
 guardedpaths.php:8:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, callable&array<mixed, mixed> given
 guardedpaths.php:8:32 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Guardedpaths\E given
 guardedpaths.php:9:35 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Guardedpaths\E given
@@ -2266,6 +2278,16 @@ heldconditions.php:9:29 redundant-condition is_string($l = s()) is always true
 heldconditions.php:9:39 unread-variable variable $l is never read
 heldconditions.php:10:44 redundant-condition is_string($l = s()) is always true
 heldconditions.php:10:54 unread-variable variable $l is never read
+hiddencallables.php:44:5 unused-method private method Hiddencallables\Base::own() is never called
+hiddencallables.php:55:9 impossible-condition is_callable([$h, 'p']) is always false
+hiddencallables.php:58:9 impossible-condition is_callable([$h, 'q']) is always false
+hiddencallables.php:61:9 redundant-condition is_callable([$h, 'r']) is always true
+hiddencallables.php:64:9 redundant-condition is_callable([$m, 'any']) is always true
+hiddencallables.php:67:9 impossible-condition is_callable([$p, 'any']) is always false
+hiddencallables.php:70:9 redundant-condition method_exists($h, 'p') is always true
+hiddencallables.php:73:9 impossible-condition method_exists($m, 'any') is always false
+hiddencallables.php:76:9 impossible-condition method_exists($s, 'nope') is always false
+hiddencallables.php:79:9 redundant-condition method_exists($c, 'own') is always true
 idempotenttemplates.php:10:1 undetermined-template @template T of Idempotenttemplates\none is not used by any parameter
 idempotenttemplates.php:19:18 unused-local-parameter Idempotenttemplates\two never uses its parameter $w
 idempotenttemplates.php:35:24 non-existent-class class Nope\Cls does not exist
@@ -2851,8 +2873,33 @@ methodassertions.php:43:1 missing-type-arguments Methodassertions\run2 has param
 methodassertions.php:47:7 impossible-condition $c->isNotEmpty() is always false
 methodexistence.php:4:21 missing-iterable-value-type Methodexistence\Magic::__call has parameter $a with no value type in iterable type array
 methodexistence.php:9:35 unused-method private method Methodexistence\App::p() is never called
+methodexistence.php:12:82 redundant-condition method_exists($this, 'x') is always true
+methodexistence.php:13:44 redundant-condition method_exists($this, 'u') is always true
+methodexistence.php:13:130 redundant-condition method_exists(static::class, 'u') is always true
+methodexistence.php:13:181 redundant-condition method_exists(self::class, 'u') is always true
+methodexistence.php:14:50 impossible-condition method_exists($this, 'v') is always false
+methodexistence.php:14:93 impossible-condition method_exists(self::class, 'v') is always false
+methodexistence.php:17:7 impossible-condition method_exists($d, 'nope') is always false
+methodexistence.php:18:7 redundant-condition method_exists($d, 'sd') is always true
+methodexistence.php:19:7 redundant-condition method_exists($d, 'SD') is always true
+methodexistence.php:20:7 impossible-condition method_exists($g, 'nope') is always false
+methodexistence.php:21:7 impossible-condition method_exists($o, 'nope') is always false
+methodexistence.php:22:7 impossible-condition method_exists($o, 'docced') is always false
+methodexistence.php:23:7 impossible-condition method_exists($x, 'nope') is always false
+methodexistence.php:24:7 impossible-condition method_exists($x, 'sd') is always false
+methodexistence.php:26:7 redundant-condition method_exists($a, 'f') is always true
+methodexistence.php:27:7 redundant-condition method_exists($a, 'p') is always true
+methodexistence.php:28:7 impossible-condition method_exists('Methodexistence\Done', 'nope') is always false
+methodexistence.php:29:7 redundant-condition method_exists(Done::class, 'sd') is always true
+methodexistence.php:31:7 redundant-condition method_exists(App::class, 'f') is always true
+methodexistence.php:34:7 impossible-condition method_exists($e, 'nope') is always false
+methodexistence.php:35:7 redundant-condition method_exists($e, 'cases') is always true
+methodexistence.php:36:7 redundant-condition method_exists($e, 'z') is always true
 methodexistence.php:39:21 possibly-invalid-argument argument $object_or_class of method_exists expects object|string, Methodexistence\Done|null given
 methodexistence.php:40:21 possibly-invalid-argument argument $object_or_class of method_exists expects object|string, Methodexistence\Done|null given
+methodexistence.php:41:7 redundant-condition method_exists($s, 'f') is always true
+methodexistence.php:43:8 impossible-condition method_exists($d, 'nope') is always false
+methodexistence.php:44:8 impossible-condition method_exists($d, 'nope') is always false
 methodexistence.php:16:102 unused-local-parameter Methodexistence\h never uses its parameter $cs
 methodexistence.php:16:114 unused-local-parameter Methodexistence\h never uses its parameter $cd
 methodexistence.php:44:3 unread-variable variable $r is never read
@@ -3475,6 +3522,17 @@ nullableoffsets.php:26:11 unread-variable variable $r is never read
 nullableoffsets.php:28:3 unused-assignment value assigned to $sh['a'] is never read
 nullableoffsets.php:34:94 possibly-undefined-array-index offset string might not exist on array<string, int>|null
 nullableoffsets.php:34:137 possibly-undefined-array-index offset 'x' might not exist on array<string, int>|null
+objectoffsets.php:25:9 invalid-array-access offset 'config' accessed on Objectoffsets\App
+objectoffsets.php:25:9 mixed-array-access offset 'a' accessed on mixed
+objectoffsets.php:26:14 invalid-argument argument $type of Objectoffsets\show expects Objectoffsets\Nothing, Objectoffsets\App&ArrayAccess given
+objectoffsets.php:27:14 invalid-argument argument $type of Objectoffsets\show expects Objectoffsets\Nothing, mixed given
+objectoffsets.php:29:14 invalid-argument argument $type of Objectoffsets\show expects Objectoffsets\Nothing, mixed given
+objectoffsets.php:34:9 invalid-array-access offset 'x' accessed on Objectoffsets\App
+objectoffsets.php:34:9 mixed-array-access offset 'a' accessed on mixed
+objectoffsets.php:35:14 invalid-argument argument $type of Objectoffsets\show expects Objectoffsets\Nothing, mixed given
+objectoffsets.php:37:14 invalid-argument argument $type of Objectoffsets\show expects Objectoffsets\Nothing, 'x' given
+objectoffsets.php:38:9 invalid-offset-write offset 'y' cannot be written to 'x'
+objectoffsets.php:39:14 invalid-argument argument $type of Objectoffsets\show expects Objectoffsets\Nothing, mixed given
 offsetaccumulation.php:10:39 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{a?: int, b: string, s: true, ...} given
 offsetaccumulation.php:11:39 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{a: true, b: string, ...} given
 offsetaccumulation.php:12:39 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{a?: int, b: true, ...} given
