@@ -2,6 +2,7 @@ package analyzer
 
 import (
 	"fmt"
+	"iter"
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
@@ -126,7 +127,7 @@ func (a *Analyzer) overrideHooks(k, in codex.Class, hooks ast.Nodes[ast.Property
 		return
 	}
 	for _, h := range hooks.All() {
-		if a.markedOverride(h.Attrs()) && !a.overridesHook(in, look, h) {
+		if a.markedOverride(h.Attrs()) && !a.overridesHook(in, look, h) && !a.inheritsUnknown(in) && !a.implementsUnknown(in) {
 			a.reportFormatted(InvalidOverrideAttribute, h.Name().Span(), []any{fmt.Sprintf(subjectHook, h.Name().Span().Text(a.src.Text), memberSubject(in.Name(), look.Member()))})
 		}
 	}
@@ -249,6 +250,45 @@ func (a *Analyzer) unknownAncestors(at ast.Span, s *scope) {
 			return
 		}
 	}
+}
+
+// inheritsUnknown reports whether a class has a parent or a trait that is not
+// known, and so may have any member.
+func (a *Analyzer) inheritsUnknown(k codex.Class) bool {
+	return lineage(k, func(decl codex.ClassLike) bool {
+		return decl.Parent() != token.TextNone && !a.isKnown(decl.Parent()) || a.anyUnknown(decl.Traits())
+	})
+}
+
+func (a *Analyzer) implementsUnknown(k codex.Class) bool {
+	return lineage(k, func(decl codex.ClassLike) bool { return a.anyUnknown(decl.Interfaces()) })
+}
+
+// lineage reports whether something holds for a class or one of its ancestors.
+func lineage(k codex.Class, holds func(codex.ClassLike) bool) bool {
+	if holds(k.Decl()) {
+		return true
+	}
+	for anc := range k.Ancestors() {
+		if holds(anc) {
+			return true
+		}
+	}
+	return false
+}
+
+func (a *Analyzer) isKnown(name string) bool {
+	_, ok := a.classNamed(name)
+	return ok
+}
+
+func (a *Analyzer) anyUnknown(names iter.Seq[string]) bool {
+	for name := range names {
+		if !a.isKnown(name) {
+			return true
+		}
+	}
+	return false
 }
 
 func (a *Analyzer) knownAncestor(name string, head ast.Span, s *scope) {
@@ -604,7 +644,10 @@ func (a *Analyzer) overrideAttribute(k, in codex.Class, kind symbols.MemberKind,
 	find := memberLookups[kind]
 	own, declared := find(k, name)
 	look, ok := find(in, name)
-	if ok && declared && look.Member() == own.Member() && a.overridesInherited(in, look, find) != marked {
+	if !ok || !declared || look.Member() != own.Member() || a.overridesInherited(in, look, find) == marked {
+		return
+	}
+	if !marked || !a.inheritsUnknown(in) && !a.implementsUnknown(in) {
 		a.reportFormatted(code, at, []any{memberSubject(in.Name(), look.Member())})
 	}
 }
@@ -674,7 +717,7 @@ func (a *Analyzer) unimplemented(k codex.Class, head ast.Span) {
 		if (strings.EqualFold(owner, token.TextUnitEnum) || strings.EqualFold(owner, token.TextBackedEnum)) && descendsFromEnum(k) {
 			continue
 		}
-		if a.enabled.has(UnimplementedAbstractMethod) {
+		if a.enabled.has(UnimplementedAbstractMethod) && !a.inheritsUnknown(k) {
 			a.report(member(UnimplementedAbstractMethod, head, k.Name(), look.Name()))
 		}
 	}

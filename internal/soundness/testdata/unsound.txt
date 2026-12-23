@@ -13,6 +13,7 @@ checks/redeclared.php cannot be loaded
 checks/repeatednames.php cannot be loaded
 checks/traitcomposition.php cannot be loaded
 checks/traitproperties.php cannot be loaded
+checks/unknownancestors.php cannot be loaded
 checks/unreadproperties.php cannot be loaded
 checks/usednames.php cannot be loaded
 features/attributes.php cannot be loaded

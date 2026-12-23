@@ -1442,6 +1442,13 @@ unknown.php:32:1 non-existent-class class Unknown\Missing\Connection does not ex
 unknown.php:32:1 non-existent-class class Unknown\Missing\Builder does not exist
 unknown.php:35:13 unread-property private property Unknown\Repository::$cache is never read
 unknown.php:37:33 unread-property private property Unknown\Repository::$logger is never read
+unknownancestors.php:4:1 non-existent-class class UnknownAncestors\Missing does not exist
+unknownancestors.php:5:1 non-existent-class class UnknownAncestors\Missing does not exist
+unknownancestors.php:7:18 non-existent-class class UnknownAncestors\Absent does not exist
+unknownancestors.php:8:1 non-existent-class class UnknownAncestors\Unheard does not exist
+unknownancestors.php:9:1 non-existent-class class UnknownAncestors\Unheard does not exist
+unknownancestors.php:9:1 unimplemented-abstract-method class UnknownAncestors\Bow does not implement method area()
+unknownancestors.php:10:15 invalid-override-attribute method UnknownAncestors\Known::f() is marked #[Override] but overrides nothing
 unknownlambdaclasses.php:5:13 non-existent-class class Checks\UnknownLambdaClasses\Missing does not exist
 unknownlambdaclasses.php:7:10 non-existent-class class Checks\UnknownLambdaClasses\MissingDoc does not exist
 unknownlambdaclasses.php:10:5 mismatching-docblock-property-type @var of property Checks\UnknownLambdaClasses\T::$c is int, which its native type Checks\UnknownLambdaClasses\MissingTwo|null does not allow
