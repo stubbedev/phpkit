@@ -859,6 +859,9 @@ analyzer extensions for a codebase. A session does the rest. Every package under
 - Framework packages also have `Discover(project, options...)`, which returns an
   `*App` with what it found, and `app.Extend(cb)`, its `analyzer.Extender`.
   Library packages have `Extend(cb)`.
+- `laravel.Find` gives what one file tells the Laravel plugin, which has
+  `Encode` and `DecodeFindings`. `laravel.DiscoverHeld` takes such findings
+  from the caller and reads only the files it has none for.
 - `Plugin.Reads(src)`, where a plugin has it, tells whether discovery reads a
   source with that text. Keep the answer per file and leave the others out of
   `Project.Sources`; serve text already in memory through `Project.Host.FS`.
