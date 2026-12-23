@@ -1836,6 +1836,10 @@ func (a *Analyzer) binary(op token.Kind, left, right ast.Expr, s *scope) types.T
 		a.divisionThrows(r, at)
 	case token.ShiftLeft, token.ShiftRight:
 		a.provenShift(r, at)
+	case token.LessThan, token.GreaterThan, token.IsSmallerOrEqual, token.IsGreaterOrEqual:
+		if held, ok := a.heldOrdering(op, left, right, l, r, s); ok {
+			return held
+		}
 	case token.Ampersand:
 		if i := s.find(a.maskKey(left, right)); i >= 0 {
 			return s.vars[i].typ

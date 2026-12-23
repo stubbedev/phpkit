@@ -1112,6 +1112,16 @@ comparisoncallbacks.php:22:9 unused-pure-result calling strrev on its own has no
 comparisoncallbacks.php:25:37 invalid-argument argument $rest of array_diff_ukey expects callable(string, string): int, 5 given
 comparisoncallbacks.php:26:33 invalid-argument argument $rest of array_diff_ukey expects array, 5 given
 comparisoncallbacks.php:29:33 invalid-argument argument $rest of array_udiff expects callable(int, int): int, 'strcmp' given
+comparisonorder.php:10:9 impossible-condition $a > $b is always false
+comparisonorder.php:13:9 impossible-condition $b < $a is always false
+comparisonorder.php:16:9 redundant-condition $b >= $a is always true
+comparisonorder.php:69:10 mixed-property-access property $x accessed on mixed
+comparisonorder.php:69:10 mixed-conversion echo cannot convert mixed
+comparisonorder.php:70:5 mixed-property-access property $y accessed on mixed
+comparisonorder.php:71:10 mixed-class-constant-fetch constant class fetched on mixed
+comparisonorder.php:71:10 mixed-property-access property $z accessed on mixed
+comparisonorder.php:71:10 mixed-conversion echo cannot convert mixed
+comparisonorder.php:81:5 mismatched-var-tag @var of $a is callable, which the assigned (callable(int): bool)|string does not allow
 compoundoffsets.php:4:1 too-wide-return-type Compoundoffsets\code never returns false, so it can be removed from the return type
 compoundoffsets.php:7:18 invalid-array-access offset int accessed on list<string>|false
 compoundoffsets.php:8:30 invalid-array-access offset int accessed on list<string>|false

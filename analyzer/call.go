@@ -3678,11 +3678,8 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 		return a.staticCallOnObjects(c, target, name, s)
 	}
 	if !ok || !named {
-		if named && !target.source.IsNil() && isUnknown(target.source) && !a.uncheckedMixed(target.source) {
-			a.report(typed(MixedMethodCall, c.Span(), name, target.source))
-		}
 		if named {
-			a.staticAccessOnScalar(staticMethodAccess, name, target, c.Span())
+			a.staticAccessOnOther(staticMethodAccess, name, target, c.Span())
 		}
 		a.unknownCallee(c.Span())
 		a.args(c.Args(), s)
@@ -3825,9 +3822,18 @@ func (a *Analyzer) staticCallOnObjects(c ast.StaticCall, target classTarget, nam
 	return a.onObjects(objects, false, c.Span(), access{kind: staticMethodAccess, name: name, args: args, at: c.Span(), described: target.source}, s)
 }
 
-func (a *Analyzer) staticAccessOnScalar(kind accessKind, name string, target classTarget, at ast.Span) {
+func (a *Analyzer) staticAccessOnOther(kind accessKind, name string, target classTarget, at ast.Span) {
 	source := target.source
-	if !target.receiver.IsNil() || source.IsNil() || isUnknown(source) || source.Benevolent() || a.allOf(source, isString) {
+	if !target.receiver.IsNil() || source.IsNil() {
+		return
+	}
+	if isUnknown(source) {
+		if !a.uncheckedMixed(source) {
+			a.report(typed(accessCodesOf[kind].mixed, at, name, source))
+		}
+		return
+	}
+	if source.Benevolent() || a.allOf(source, isString) {
 		return
 	}
 	checked := source
@@ -4298,8 +4304,10 @@ func (a *Analyzer) assignStaticProperty(p ast.StaticPropertyFetch, value valued,
 	if !isVariable {
 		a.widths.unknown = true
 		a.dynamicStaticName(p, s)
+		return
 	}
-	if !ok || !isVariable {
+	if !ok {
+		a.staticAccessOnOther(propertyWrite, ast.VariableName(a.src.Text, v), target, p.Span())
 		return
 	}
 	k := target.class
@@ -4379,7 +4387,7 @@ func (a *Analyzer) staticPropertyFetch(p ast.StaticPropertyFetch, s *scope) type
 	name := ast.VariableName(a.src.Text, v)
 	defer a.leaveSources(a.enterSources())
 	if !ok {
-		a.staticAccessOnScalar(staticPropertyAccess, name, target, p.Span())
+		a.staticAccessOnOther(staticPropertyAccess, name, target, p.Span())
 		return a.eachClass(target, func(k codex.Class, receiver types.Type) (types.Type, bool) {
 			return a.property(k, receiver, name, p.Span())
 		})

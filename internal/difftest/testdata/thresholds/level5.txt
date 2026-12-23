@@ -438,7 +438,7 @@ recall return.empty 0.800
 recall return.never 0.000
 recall parameter.notFound 0.944
 recall smaller.alwaysTrue 0.000
-recall smaller.alwaysFalse 0.777
+recall smaller.alwaysFalse 0.888
 recall smallerOrEqual.alwaysTrue 0.750
 recall smallerOrEqual.alwaysFalse 0.000
 recall greater.alwaysTrue 0.000
@@ -1050,4 +1050,4 @@ recall closure.unusedUse 0.000
 recall closure.unusedUseFlow 0.000
 recall callable.notSupported 0.000
 recall class.prefixed 0.000
-recall all 0.970
+recall all 0.971

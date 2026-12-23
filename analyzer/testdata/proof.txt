@@ -104,6 +104,7 @@ assumptions.php:71:5 absent-coalesced-offset $groups['b']['c'] on the left side 
 assumptions.php:72:5 unproven-offset nothing shows that the offset 0 exists on list<int>
 assumptions.php:72:5 unproven-offset nothing shows that the offset 1 exists on list<int>
 assumptions.php:79:9 possible-integer-overflow int - 1 can leave the integer range and become a float
+assumptions.php:81:9 impossible-condition $total < $index is always false
 assumptions.php:83:18 possible-integer-overflow 1 + int can leave the integer range and become a float
 assumptions.php:70:5 unused-assignment value assigned to $groups['a'][] is never read
 assumptions.php:71:5 unused-assignment value assigned to $groups['b']['c'] is never read

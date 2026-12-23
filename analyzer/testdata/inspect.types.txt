@@ -4979,6 +4979,7 @@ closuresends.php:65:9 invalid-property-assignment-value property $shared of Clos
 521:9 scope $this: $this(Inspect\ClosureUsages\K), $a: Closure(int|string $x): void
 522:16 $r => array{a: Closure(int|string $x): void, b: Closure(int|string $x): void}
 522:9 scope $this: $this(Inspect\ClosureUsages\K), $a: Closure(int|string $x): void, $r: array{a: Closure(int|string $x): void, b: Closure(int|string $x): void}
+closureusages.php:107:5 mismatching-docblock-var-type @var of $f is callable(int): void, which the assigned Closure(int): void does not allow
 closureusages.php:199:10 non-nullable-coalesce $ts[0] on the left side of ?? is always set and never null
 closureusages.php:200:9 redundant-condition $t is always true
 closureusages.php:206:12 missing-property-type property Inspect\ClosureUsages\H::$p has no type
@@ -5038,14 +5039,14 @@ coalescedproperties.php:21:9 unread-variable variable $plain is never read
 9:17 $counts => non-empty-array<string, int>
 9:9 $over = $counts => non-empty-array<string, int>
 9:9 scope $counts: non-empty-array<string, int>, $limit: int
-9:9 paths $counts['a']: int
+9:9 paths $counts['a']: int, $$limit < $counts['a']: true
 8:32 scope $counts: non-empty-array<string, int>, $limit: int
-8:32 paths $counts['a']: int
+8:32 paths $counts['a']: int, $$limit < $counts['a']: true
 8:5 scope $counts: array<string, int>, $limit: int
 11:15 $counts => non-empty-array<string, int>
 11:5 $always = $counts => non-empty-array<string, int>
 11:5 scope $counts: non-empty-array<string, int>, $limit: int, $over: non-empty-array<string, int>?
-11:5 paths $counts['a']: int
+11:5 paths $counts['a']: int, $$limit < $counts['a']: bool
 17:13 $counts => array<string, int>
 17:21 'a' => 'a'
 17:13 $counts['a'] => int
@@ -8351,14 +8352,19 @@ keywordclasses.php:18:1 missing-iterable-value-type KeywordClasses\kinds return 
 106:25 $words => non-empty-array<int<0, max>, string>
 106:13 $previous = $words => non-empty-array<int<0, max>, string>
 106:13 scope $words: non-empty-array<int<0, max>, string>, $count: int<1, max>, $i: int<1, max>, $previous: array<int<0, max>, string>|bool?
+106:13 paths $$i < $count: true
 105:23 scope $words: non-empty-array<int<0, max>, string>, $count: int<1, max>, $i: int<1, max>, $previous: array<int<0, max>, string>|bool?
+105:23 paths $$i < $count: true
 105:9 scope $words: array<int<0, max>, string>|false, $count: int<1, max>, $i: int<0, max>, $previous: array<int<0, max>, string>|bool?
+105:9 paths $$i < $count: true
 108:9 $words => array<int<0, max>, string>|false
 108:16 $i => int<0, max>
 108:22 'word' => 'word'
 108:9 $words[$i] = 'word' => 'word'
 108:9 scope $words: array<int<0, max>, string>|false, $count: int<1, max>, $i: int<0, max>, $previous: array<int<0, max>, string>|bool?
+108:9 paths $$i < $count: true
 104:37 scope $words: array<int<0, max>, string>|false, $count: int<1, max>, $i: int<0, max>, $previous: array<int<0, max>, string>|bool?
+104:37 paths $$i < $count: true
 104:5 scope $words: list<string>|false, $count: int
 113:45 enforced ?int $count
 113:58 enforced mixed $anything

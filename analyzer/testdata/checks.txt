@@ -1708,6 +1708,7 @@ vartagnativevalues.php:37:24 mismatching-docblock-var-type @var of $a is string,
 vartagnativevalues.php:38:24 mismatching-docblock-var-type @var of $a is string, which the assigned int<0, max> does not allow
 vartagnativevalues.php:39:21 mismatching-docblock-var-type @var of $a is int, which the assigned int<0, max> does not allow
 vartagnativevalues.php:41:21 mismatching-docblock-var-type @var of $a is int, which the assigned bool does not allow
+vartagnativevalues.php:46:36 mismatching-docblock-var-type @var of $a is callable(int): int, which the assigned Closure does not allow
 vartagnativevalues.php:49:19 mismatching-docblock-var-type @var of $a is VarTagNativeValues\I, which the assigned VarTagNativeValues\P does not allow
 vartagnativevalues.php:50:19 mismatching-docblock-var-type @var of $a is VarTagNativeValues\P, which the assigned VarTagNativeValues\I does not allow
 vartagnativevalues.php:52:24 mismatching-docblock-var-type @var of $a is object, which the assigned VarTagNativeValues\P does not allow
@@ -1719,6 +1720,7 @@ vartagnativevalues.php:63:24 mismatching-docblock-var-type @var of $a is string,
 vartagnativevalues.php:64:24 mismatching-docblock-var-type @var of $a is string, which the assigned bool does not allow
 vartagnativevalues.php:65:24 mismatching-docblock-var-type @var of $a is string, which the assigned bool does not allow
 vartagnativevalues.php:66:24 mismatching-docblock-var-type @var of $a is string, which the assigned Closure(): void does not allow
+vartagnativevalues.php:67:26 mismatching-docblock-var-type @var of $a is callable, which the assigned Closure(): 1 does not allow
 vartagnativevalues.php:68:21 mismatching-docblock-var-type @var of $a is int, which the assigned VarTagNativeValues\P does not allow
 vartagnativevalues.php:72:27 mismatching-docblock-var-type @var of $a is list<int>, which the assigned list<string> does not allow
 vartagnativevalues.php:82:26 void-result-used the result of vd is used, but it returns void
