@@ -53,5 +53,10 @@ corpus: (install "corpus") (install "frameworks")
 [private]
 install project: (in-image "composer" "install" ("--working-dir=testdata/" + project) "--no-interaction" "--no-progress" "--no-scripts")
 
-# Install the corpus, then run the tests, which compare with it.
-compare: corpus test
+builtin_suites := "^TestBuiltin(Method)?TypesHoldAtRunTime$"
+
+# Install the corpus, then run the tests, which compare with it. The suites of `builtins` are left out.
+compare: corpus (test "-skip" quote(builtin_suites) "./...")
+
+# Call every builtin function and method and compare what PHP gives with its type.
+builtins: (test "-timeout" "20m" "-run" quote(builtin_suites) "./internal/soundness")

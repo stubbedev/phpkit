@@ -917,7 +917,8 @@ The tools come from the Nix flake (`nix develop`, or `direnv allow`).
 ```sh
 just check     # vet, lint, test, build
 just test      # test in Docker; takes the arguments of go test, as in just test ./analyzer -update
-just compare   # install the corpus, then test
+just compare   # install the corpus, then test all but the builtins
+just builtins  # call every builtin and compare what PHP gives with its type
 ```
 
 The tests run in the image of `docker/Dockerfile`: Go, and PHP with the
