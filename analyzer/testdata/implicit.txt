@@ -2554,6 +2554,12 @@ partialcalls.php:6:77 unread-variable variable $x is never read
 partialcalls.php:6:94 unread-variable variable $x is never read
 partialcalls.php:6:111 unread-variable variable $x is never read
 partialcalls.php:6:128 unread-variable variable $x is never read
+placeholdervalues.php:11:1 missing-parameter-type Placeholdervalues\values has parameter $stream with no type
+placeholdervalues.php:11:1 missing-iterable-value-type Placeholdervalues\values return type with no value type in iterable type array
+placeholdervalues.php:12:13 invalid-argument argument $stream of fprintf expects resource, mixed given
+placeholdervalues.php:15:147 invalid-placeholder-value placeholder %d of sprintf expects scalar|null, Placeholdervalues\Text given
+placeholdervalues.php:17:46 invalid-placeholder-value placeholder * of sprintf expects int, string given
+placeholdervalues.php:17:120 invalid-argument argument $values of sprintf expects bool|float|int|string|Stringable|null, mixed given
 propertyoverwrites.php:5:14 missing-iterable-value-type Propertyoverwrites\Sink::__construct has parameter $d with no value type in iterable type array
 propertyoverwrites.php:5:48 unused-constructor-parameter Propertyoverwrites\Sink::__construct never uses its parameter $i
 propertyoverwrites.php:5:63 unused-constructor-parameter Propertyoverwrites\Sink::__construct never uses its parameter $r

@@ -70,6 +70,8 @@ const (
 	FeatureCheckCallableUnions
 	FeatureInferFromValidParts
 	FeatureReportConditionsOnce
+	FeatureCheckPlaceholderValues
+	FeatureCheckPlaceholdersStrictly
 	// FeatureTrustCallables keeps what is known of $this when a callable the
 	// analyzer cannot see runs.
 	FeatureTrustCallables
@@ -82,10 +84,12 @@ const BleedingEdge = FeatureStaticVariablesFromUsages | FeatureClosureSignatures
 	FeatureCheckDynamicNames | FeatureReportUnnecessaryCoalesces | FeatureCheckSwitchCases |
 	FeatureReportSortsWithoutEffect | FeatureCheckReplacementCounts | FeatureCheckHaystackValues | FeatureReportTooWideBools |
 	FeatureKeepArraysApart | FeatureSealShapes | FeatureCheckForeachReferences | FeatureCheckDurations |
-	FeatureReportUnusedParameters | FeatureReportImportedTemplates | FeatureCheckWholeVersionRange
+	FeatureReportUnusedParameters | FeatureReportImportedTemplates | FeatureCheckWholeVersionRange |
+	FeatureCheckPlaceholderValues
 
 const strictFeatures = FeatureReportLoopOverwrites | FeatureReportMixedMissingReturn | FeatureReportMaybesInSignatures |
-	FeatureIsolateLoopScopes | FeatureReportDynamicProperties | FeatureReportCastKeys
+	FeatureIsolateLoopScopes | FeatureReportDynamicProperties | FeatureReportCastKeys |
+	FeatureCheckPlaceholdersStrictly
 
 const rejectsCastKeys = BleedingEdge | FeatureReportCastKeys
 
@@ -98,6 +102,7 @@ var featureCodes = [...]struct {
 	{FeatureCheckSwitchCases, codes(DuplicateSwitchCase, RedundantSwitchCase, ImpossibleSwitchCase)},
 	{FeatureReportSortsWithoutEffect, codes(SortWithoutEffect)},
 	{FeatureCheckReplacementCounts, codes(TooFewReplacements)},
+	{FeatureCheckPlaceholderValues, codes(InvalidPlaceholderValue)},
 	{FeatureCheckHaystackValues, codes(ImpossibleHaystackValue)},
 	{FeatureReportTooWideBools, codes(TooWideBool)},
 	{FeatureCheckForeachReferences, codes(ForeachReferenceOverwrite)},

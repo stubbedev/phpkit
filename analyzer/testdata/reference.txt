@@ -3817,6 +3817,23 @@ partlyarrays.php:16:12 invalid-operand + on array<string, true> and mixed
 partlyarrays.php:17:24 possibly-invalid-argument argument $array of array_flip expects array<string>, array<string>|bool|string|null given
 partlyarrays.php:16:12 unused-assignment value assigned to $d is never read
 partlyarrays.php:17:3 unread-variable variable $e is never read
+placeholdervalues.php:11:1 missing-parameter-type Placeholdervalues\values has parameter $stream with no type
+placeholdervalues.php:11:1 missing-iterable-value-type Placeholdervalues\values return type with no value type in iterable type array
+placeholdervalues.php:12:5 invalid-placeholder-value placeholder %d of fprintf expects int|decimal-int-string, string given
+placeholdervalues.php:12:13 invalid-argument argument $stream of fprintf expects resource, mixed given
+placeholdervalues.php:14:9 invalid-placeholder-value placeholder %s of sprintf expects float|int|string|Stringable|null, string|false given
+placeholdervalues.php:14:33 invalid-placeholder-value placeholder %s of sprintf expects float|int|string|Stringable|null, bool given
+placeholdervalues.php:15:9 invalid-placeholder-value placeholder %d of sprintf expects int|decimal-int-string, int|false given
+placeholdervalues.php:15:34 invalid-placeholder-value placeholder %d of sprintf expects int|decimal-int-string, int|null given
+placeholdervalues.php:15:58 invalid-placeholder-value placeholder %d of sprintf expects int|decimal-int-string, float given
+placeholdervalues.php:15:81 invalid-placeholder-value placeholder %d of sprintf expects int|decimal-int-string, string given
+placeholdervalues.php:15:103 invalid-placeholder-value placeholder %d of sprintf expects int|decimal-int-string, numeric-string given
+placeholdervalues.php:15:147 invalid-placeholder-value placeholder %d of sprintf expects int|decimal-int-string, Placeholdervalues\Text given
+placeholdervalues.php:16:54 invalid-placeholder-value placeholder %f of sprintf expects float|int|numeric-string, string given
+placeholdervalues.php:16:76 invalid-placeholder-value placeholder %e of sprintf expects float|int|numeric-string, string|false given
+placeholdervalues.php:17:9 invalid-placeholder-value placeholder %d of sprintf expects int|decimal-int-string, string|false given
+placeholdervalues.php:17:46 invalid-placeholder-value placeholder * of sprintf expects int, string given
+placeholdervalues.php:17:120 invalid-argument argument $values of sprintf expects bool|float|int|string|Stringable|null, mixed given
 promoteddefaults.php:6:21 mismatching-docblock-property-type @var of property Promoteddefaults\A::$b is int, which its native type array does not allow
 promoteddefaults.php:7:21 mismatching-docblock-property-type @var of property Promoteddefaults\A::$c is int, which its native type array does not allow
 promoteddefaults.php:5:30 invalid-param-default the default of $a of Promoteddefaults\A::__construct is 0, which int<1, max> does not accept

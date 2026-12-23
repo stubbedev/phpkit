@@ -756,7 +756,7 @@ var (
 	nonExistentMethod   = []Code{NonExistentMethod, NonExistentMagicMethod}
 	nonExistentProp     = []Code{NonExistentProperty, NonExistentMagicProperty}
 	argumentCount       = []Code{TooFewArguments, TooManyArguments}
-	argumentType        = []Code{InvalidArgument, PossiblyInvalidArgument, UncastableArrayValues}
+	argumentType        = []Code{InvalidArgument, PossiblyInvalidArgument, UncastableArrayValues, InvalidPlaceholderValue}
 	returnType          = []Code{InvalidReturnStatement, PossiblyInvalidReturnStatement}
 	methodOnNonObject   = []Code{NullMethodCall, PossiblyNullMethodCall, InvalidMethodCall, PossiblyInvalidMethodCall, MixedMethodCall}
 	readOnNonObject     = []Code{NullPropertyAccess, PossiblyNullPropertyAccess, InvalidPropertyAccess, PossiblyInvalidPropertyAccess, MixedPropertyAccess}

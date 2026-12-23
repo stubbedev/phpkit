@@ -328,6 +328,7 @@ const (
 	ImpossibleSwitchCase
 	SortWithoutEffect
 	TooFewReplacements
+	InvalidPlaceholderValue
 	ImpossibleHaystackValue
 	InvalidReferenceAssignment
 	TooWideReferenceType
@@ -715,6 +716,7 @@ const (
 	codeImpossibleSwitchCase                   = "impossible-switch-case"
 	codeSortWithoutEffect                      = "sort-without-effect"
 	codeTooFewReplacements                     = "too-few-replacements"
+	codeInvalidPlaceholderValue                = "invalid-placeholder-value"
 	codeImpossibleHaystackValue                = "impossible-haystack-value"
 	codeInvalidReferenceAssignment             = "invalid-reference-assignment"
 	codeTooWideReferenceType                   = "too-wide-reference-type"
@@ -1076,6 +1078,7 @@ const (
 	psalmImpossibleSwitchCase                   = psalmImpossibleCondition
 	psalmSortWithoutEffect                      = psalmRedundantFunctionCall
 	psalmTooFewReplacements                     = psalmInvalidArgument
+	psalmInvalidPlaceholderValue                = ""
 	psalmImpossibleHaystackValue                = psalmImpossibleCondition
 	psalmInvalidReferenceAssignment             = ""
 	psalmTooWideReferenceType                   = ""
@@ -1696,6 +1699,7 @@ var codeTable = [MaxCodes]codeInfo{
 	ImpossibleSwitchCase:                   {codeImpossibleSwitchCase, psalmImpossibleSwitchCase, 4, shapeFormatted, msgSpecific},
 	SortWithoutEffect:                      {codeSortWithoutEffect, psalmSortWithoutEffect, 5, shapeFormatted, msgSpecific},
 	TooFewReplacements:                     {codeTooFewReplacements, psalmTooFewReplacements, 5, shapeFormatted, msgSpecific},
+	InvalidPlaceholderValue:                {codeInvalidPlaceholderValue, psalmInvalidPlaceholderValue, 5, shapeFormatted, msgSpecific},
 	ImpossibleHaystackValue:                {codeImpossibleHaystackValue, psalmImpossibleHaystackValue, 4, shapeFormatted, msgSpecific},
 	InvalidReferenceAssignment:             {codeInvalidReferenceAssignment, psalmInvalidReferenceAssignment, 3, shapeFormatted, msgInvalidReferenceAssignment},
 	TooWideReferenceType:                   {codeTooWideReferenceType, psalmTooWideReferenceType, 4, shapeFormatted, msgTooWideReferenceType},
