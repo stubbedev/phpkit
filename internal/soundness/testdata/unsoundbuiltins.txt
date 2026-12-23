@@ -1,3 +1,1 @@
 builtins/get_declared_traits.php:4:13 \get_declared_traits() => list<trait-string>, and the proof rules report nothing in that function
-builtins/intlcal_from_date_time.php:5:13 \intlcal_from_date_time($a0) => IntlCalendar
-builtins/socket_addrinfo_lookup.php:16:13 \socket_addrinfo_lookup($a0, $a1) => array<AddressInfo>

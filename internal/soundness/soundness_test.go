@@ -423,9 +423,8 @@ func (p *program) report() string {
 				continue
 			}
 			typ := p.results[i].TypeOf(id)
-			expanded := p.cb.Expand(p.g.arena, p.g.arena.Import(typ))
-			outside := slices.IndexFunc(seen[id], func(v value) bool { return !p.m.holds(expanded, v) })
-			if outside < 0 {
+			outside := p.outside(typ, seen[id])
+			if outside < 0 || p.outside(p.proven[i].TypeOf(id), seen[id]) < 0 {
 				continue
 			}
 			line, column := lines.Position(at.Start)
@@ -479,6 +478,12 @@ func brokenProperties(f codextest.File, r analyzer.Result) []string {
 		return true
 	})
 	return out
+}
+
+// outside is the index of the first value that the type does not hold.
+func (p *program) outside(typ types.Type, seen []value) int {
+	expanded := p.cb.Expand(p.g.arena, p.g.arena.Import(typ))
+	return slices.IndexFunc(seen, func(v value) bool { return !p.m.holds(expanded, v) })
 }
 
 func reportedBodies(f codextest.File, r analyzer.Result) []ast.Span {

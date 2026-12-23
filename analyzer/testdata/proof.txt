@@ -5,10 +5,8 @@ accepted.php:11:38 invalid-argument argument $blue of imagecolorallocate expects
 accepted.php:13:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 accepted.php:13:19 invalid-argument argument $operation of flock expects int-mask<LOCK_SH, LOCK_EX, LOCK_UN, LOCK_NB>, int given
 accepted.php:14:5 unused-pure-result calling get on its own has no effect: it is pure and its result is not used
-accepted.php:14:5 unproven-result nothing shows that IntlCalendar::get returns int: PHP declares that it can return false
 accepted.php:15:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 accepted.php:15:5 unused-pure-result calling get on its own has no effect: it is pure and its result is not used
-accepted.php:15:5 unproven-result nothing shows that IntlCalendar::get returns int: PHP declares that it can return false
 accepted.php:16:5 unused-pure-result calling gmp_add on its own has no effect: it is pure and its result is not used
 accepted.php:17:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 accepted.php:17:5 unused-pure-result calling gmp_add on its own has no effect: it is pure and its result is not used
@@ -63,10 +61,6 @@ assumptions.php:98:9 possible-integer-overflow int + 1 can leave the integer ran
 assumptions.php:99:9 possible-integer-overflow int + 2 can leave the integer range and become a float
 assumptions.php:105:13 possible-integer-overflow int + 1 can leave the integer range and become a float
 assumptions.php:112:9 unproven-var-tag nothing shows that $other has the type App\Proof\Counter of its @var: it is mixed
-builtins.php:8:13 unproven-result nothing shows that ArrayIterator::current returns string: PHP declares that it can return null
-builtins.php:9:12 unproven-result nothing shows that ArrayIterator::key returns int: PHP declares that it can return null
-builtins.php:11:15 unproven-result nothing shows that Collator::getLocale returns string: PHP declares that it can return false
-builtins.php:12:14 unproven-result nothing shows that xml_error_string returns string: PHP declares that it can return null
 builtins.php:8:5 unread-variable variable $name is never read
 builtins.php:9:5 unread-variable variable $key is never read
 builtins.php:10:5 unread-variable variable $count is never read

@@ -857,8 +857,7 @@ func (a *Analyzer) invoke(c callee, args []argument, at ast.Span) (types.Type, [
 	binds = a.markReturn(c, returns, binds, at)
 	result := a.nullForVoid(a.unwrapped(a.expand(a.bind(returns, binds, c))))
 	if a.builtin(c) {
-		result = a.pastEnd(c, result)
-		a.provenResult(c, result, at)
+		result = a.declaredResult(c, a.pastEnd(c, result))
 	}
 	return result, a.keepBinds(binds)
 }
