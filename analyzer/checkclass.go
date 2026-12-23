@@ -72,6 +72,7 @@ func (a *Analyzer) usedTraits(k codex.Class, use ast.TraitUse) {
 		}
 		a.classNameCase(trait, r.Name, name.Span())
 		a.classUsed(trait, use.Span())
+		a.traitsCompose(k, trait, name.Span())
 	}
 }
 

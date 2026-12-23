@@ -757,6 +757,36 @@ throwing.php:35:5 unused-pure-result calling tryFrom on its own has no effect: i
 throwing.php:37:5 unused-pure-result calling intdiv on its own has no effect: it is pure and its result is not used
 throwing.php:39:5 unused-pure-result calling Checks\Throwing\quiet on its own has no effect: it is pure and its result is not used
 throwing.php:41:23 invalid-argument argument $length of str_split expects int<1, max>, 0 given
+traitproperties.php:10:12 missing-property-type property Checks\TraitProperties\Same::$loose has no type
+traitproperties.php:12:25 missing-iterable-value-type Checks\TraitProperties\Same::$all type with no value type in iterable type array
+traitproperties.php:10:12 missing-property-type property Checks\TraitProperties\Different::$loose has no type
+traitproperties.php:12:25 missing-iterable-value-type Checks\TraitProperties\Different::$all type with no value type in iterable type array
+traitproperties.php:10:12 missing-property-type property Checks\TraitProperties\Retyped::$loose has no type
+traitproperties.php:12:25 missing-iterable-value-type Checks\TraitProperties\Retyped::$all type with no value type in iterable type array
+traitproperties.php:10:12 missing-property-type property Checks\TraitProperties\Both::$loose has no type
+traitproperties.php:12:25 missing-iterable-value-type Checks\TraitProperties\Both::$all type with no value type in iterable type array
+traitproperties.php:10:12 missing-property-type property Checks\TraitProperties\Inherits::$loose has no type
+traitproperties.php:12:25 missing-iterable-value-type Checks\TraitProperties\Inherits::$all type with no value type in iterable type array
+traitproperties.php:24:12 missing-property-type property Checks\TraitProperties\Same::$loose has no type
+traitproperties.php:26:25 missing-iterable-value-type Checks\TraitProperties\Same::$all type with no value type in iterable type array
+traitproperties.php:27:25 uninitialized-readonly-property readonly property Checks\TraitProperties\Same::$id is never initialized
+traitproperties.php:34:16 incompatible-property-override property Checks\TraitProperties\Different::$limit overrides property Checks\TraitProperties\Settings::$limit, which has the value 5
+traitproperties.php:35:12 incompatible-property-override property Checks\TraitProperties\Different::$loose overrides property Checks\TraitProperties\Settings::$loose, which has the value null
+traitproperties.php:36:23 incompatible-property-override property Checks\TraitProperties\Different::$name overrides property Checks\TraitProperties\Settings::$name, which has the value null
+traitproperties.php:37:18 incompatible-property-override property Checks\TraitProperties\Different::$all overrides property Checks\TraitProperties\Settings::$all, which is static
+traitproperties.php:38:16 incompatible-property-override property Checks\TraitProperties\Different::$id overrides property Checks\TraitProperties\Settings::$id, which is readonly
+traitproperties.php:39:16 incompatible-property-override property Checks\TraitProperties\Different::$hooked overrides property Checks\TraitProperties\Settings::$hooked, and hooked properties of traits cannot be combined
+traitproperties.php:35:12 missing-property-type property Checks\TraitProperties\Different::$loose has no type
+traitproperties.php:37:18 missing-iterable-value-type Checks\TraitProperties\Different::$all type with no value type in iterable type array
+traitproperties.php:46:23 incompatible-property-override property Checks\TraitProperties\Retyped::$limit overrides property Checks\TraitProperties\Settings::$limit, which has the type int
+traitproperties.php:47:17 incompatible-property-override property Checks\TraitProperties\Retyped::$loose overrides property Checks\TraitProperties\Settings::$loose, which has no type
+traitproperties.php:48:20 incompatible-property-override property Checks\TraitProperties\Retyped::$name overrides property Checks\TraitProperties\Settings::$name, which is protected
+traitproperties.php:54:12 missing-property-type property Checks\TraitProperties\Both::$free has no type
+traitproperties.php:54:12 missing-property-type property Checks\TraitProperties\ThroughNested::$free has no type
+traitproperties.php:60:9 incompatible-property-override property Checks\TraitProperties\Others::$limit overrides property Checks\TraitProperties\Settings::$limit, which has the value 5
+traitproperties.php:72:12 incompatible-property-override property Checks\TraitProperties\ThroughNested::$free overrides property Checks\TraitProperties\Others::$free, which has the value 1
+traitproperties.php:72:12 missing-property-type property Checks\TraitProperties\ThroughNested::$free has no type
+traitproperties.php:77:12 missing-property-type property Checks\TraitProperties\Base::$loose has no type
 traitpropertynames.php:14:15 unread-property private property Checks\TraitPropertyNames\A::$w is never read
 traitpropertynames.php:15:15 unread-property private property Checks\TraitPropertyNames\A::$u is never read
 traitpropertynames.php:17:18 unread-property private property Checks\TraitPropertyNames\A::$s is never read

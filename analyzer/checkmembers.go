@@ -29,6 +29,8 @@ const (
 	conflictType          = "which has the type %s"
 	conflictUntyped       = "which has no type"
 	conflictValue         = "which has the value %s"
+	conflictNoValue       = "which has no default value"
+	conflictHooks         = "and hooked properties of traits cannot be combined"
 	subjectMethod         = "method %s::%s()"
 	subjectProperty       = "property %s::$%s"
 	subjectConstant       = "constant %s::%s"
@@ -301,6 +303,117 @@ func (a *Analyzer) traitConstant(o override) {
 	if value := used.Value(); usesTrait(o.class.Decl(), o.parent.Declaring().Name()) && !isUnknown(value) && !isUnknown(own.Value()) && !types.Equal(value, own.Value()) {
 		a.conflicts(o, fmt.Sprintf(conflictValue, value.Describe()))
 	}
+}
+
+// traitProperties compares a property with the ones the traits of the class bring:
+// PHP refuses to compose definitions that differ.
+func (a *Analyzer) traitProperties(k codex.Class, m codex.Member) {
+	if !a.enabled.has(IncompatiblePropertyOverride) {
+		return
+	}
+	for name := range k.Decl().Traits() {
+		trait, ok := a.classNamed(name)
+		if !ok {
+			continue
+		}
+		if look, ok := composedProperty(trait, m.Name()); ok && a.traitProperty(override{code: IncompatiblePropertyOverride, class: k, member: m, parent: look}, memberHead(m)) {
+			return
+		}
+	}
+}
+
+// traitsCompose compares the properties of a used trait with those of the traits
+// named before it.
+func (a *Analyzer) traitsCompose(k, used codex.Class, at ast.Span) {
+	if !a.enabled.has(IncompatiblePropertyOverride) {
+		return
+	}
+	for name := range k.Decl().Traits() {
+		if strings.EqualFold(name, used.Name()) {
+			return
+		}
+		earlier, ok := a.classNamed(name)
+		if !ok {
+			continue
+		}
+		for look := range used.Members() {
+			m := look.Member()
+			if m.Kind() != symbols.Property || m.Origin() != codex.Declared {
+				continue
+			}
+			if own, ok := k.Property(m.Name()); ok && own.Declaring().Name() == k.Name() {
+				continue
+			}
+			if other, ok := composedProperty(earlier, m.Name()); ok && other.Member() != m && a.traitProperty(override{code: IncompatiblePropertyOverride, class: used, member: m, parent: other}, at) {
+				return
+			}
+		}
+	}
+}
+
+func composedProperty(k codex.Class, name string) (codex.Lookup, bool) {
+	look, ok := k.Property(name)
+	return look, ok && look.Member().Origin() == codex.Declared
+}
+
+// traitProperty reports whether it found the two to differ.
+func (a *Analyzer) traitProperty(o override, at ast.Span) bool {
+	reason, differs := a.composition(o.member, o.parent.Member())
+	if differs {
+		a.reportFormatted(o.code, at, []any{memberSubject(o.class.Name(), o.member), memberSubject(o.parent.Declaring().Name(), o.parent.Member()), reason})
+	}
+	return differs
+}
+
+// composition says what a trait's property has that another one of the same name
+// has not.
+func (a *Analyzer) composition(own, used codex.Member) (string, bool) {
+	flags := used.Flags()
+	changed := own.Flags() ^ flags
+	switch {
+	case hasHooks(own) || hasHooks(used):
+		return conflictHooks, true
+	case own.Visibility() != used.Visibility():
+		return fmt.Sprintf(conflictVisibility, used.Visibility()), true
+	case changed&flags&symbols.Static != 0:
+		return conflictStatic, true
+	case changed&symbols.Static != 0:
+		return conflictNotStatic, true
+	case changed&flags&symbols.Readonly != 0:
+		return conflictReadonly, true
+	case changed&symbols.Readonly != 0:
+		return conflictNotReadonly, true
+	}
+	typed, native := own.Native(), used.Native()
+	switch {
+	case native.IsNil() && !typed.IsNil():
+		return conflictUntyped, true
+	case !native.IsNil() && (typed.IsNil() || !a.keeps(a.expand(a.arena.Import(native)), a.expand(a.arena.Import(typed)))):
+		return fmt.Sprintf(conflictType, native.Describe()), true
+	}
+	want, has := a.defaultOf(used), a.defaultOf(own)
+	switch {
+	case want.IsNil() && has.IsNil(), want.Kind() == types.KindMixed, has.Kind() == types.KindMixed:
+		return token.TextNone, false
+	case want.IsNil():
+		return conflictNoValue, true
+	case has.IsNil(), !types.Equal(a.expand(want), a.expand(has)):
+		return fmt.Sprintf(conflictValue, want.Describe()), true
+	}
+	return token.TextNone, false
+}
+
+func hasHooks(m codex.Member) bool {
+	return m.Body()&(codex.GetHook|codex.SetHook) != 0 || m.Flags()&symbols.Abstract != 0
+}
+
+// defaultOf is the default value of a property: null without a type, and nothing
+// for a typed property that states none.
+func (a *Analyzer) defaultOf(m codex.Member) types.Type {
+	if value := m.Value(); !value.IsNil() || !m.Native().IsNil() {
+		return value
+	}
+	return a.arena.Null()
 }
 
 func usesTrait(decl codex.ClassLike, trait string) bool {

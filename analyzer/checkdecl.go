@@ -106,6 +106,9 @@ func (a *Analyzer) memberDeclarations(decl codex.ClassLike, in codex.Class) {
 	for m := range decl.Members() {
 		if in.Decl() == decl && m.Origin() == codex.Declared {
 			a.duplicateMember(in, m)
+			if m.Kind() == symbols.Property {
+				a.traitProperties(in, m)
+			}
 		}
 		switch {
 		case m.Origin() != codex.Declared:
