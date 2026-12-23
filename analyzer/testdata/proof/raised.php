@@ -80,3 +80,56 @@ function rescheduled(\EvLoop $loop, \ZMQContext $context): void
     $loop->periodic(1.0, 0.0, null, static fn (): int => 1);
     $context->getSocket(\ZMQ::SOCKET_REQ, null, strlen(...));
 }
+
+final class WriteOnly
+{
+    public function __set(string $name, int $value): void
+    {
+    }
+
+    public function matched(string $text, int $flags): mixed
+    {
+        $match = $flags > 0 ? 'preg_match_all' : 'preg_match';
+        $match('/\w+/', $text, $matches, $flags | PREG_UNMATCHED_AS_NULL);
+
+        return $matches;
+    }
+}
+
+/** @param list<float> $floats */
+function keyed(WriteOnly $written, array $floats, float $float): void
+{
+    $written->absent = 1;
+    echo $written->absent;
+    array_fill_keys($floats, 0);
+    array_fill_keys([$float], 0);
+    array_fill_keys([1.5, 'a', true], 0);
+    array_combine($floats, $floats);
+    implode(',', $floats);
+    implode(',', [1.5]);
+}
+
+function refused(\Closure $closure, \Swoole\Async\Client $asynchronous, \Swoole\Coroutine\Http\Client $http, string $locale): void
+{
+    $closure->getCurrent();
+    \Closure::getCurrent();
+    $asynchronous->getSocket();
+    $http->setData('a', 3);
+    call_user_func_array('strlen', []);
+    call_user_func_array('strlen', ['a']);
+    call_user_func_array(strlen(...), [1, 2]);
+    numfmt_create('da_DK', \NumberFormatter::DECIMAL);
+    numfmt_create($locale, \NumberFormatter::DECIMAL);
+    \NumberFormatter::create('%s', \NumberFormatter::DECIMAL);
+    new \NumberFormatter('sr-Latn-RS', \NumberFormatter::DECIMAL);
+    socket_addrinfo_lookup('localhost', null, ['ai_family' => AF_INET]);
+    socket_addrinfo_lookup('localhost', null, ['family' => AF_INET]);
+}
+
+function children(\RecursiveArrayIterator $array, \RecursiveIteratorIterator $nested, \SimpleXMLElement $xml): void
+{
+    $array->getChildren();
+    $nested->callGetChildren();
+    $xml->current();
+    $xml->key();
+}

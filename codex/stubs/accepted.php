@@ -3211,8 +3211,26 @@ class MessageFormatter
     public function formatMessage($locale, $pattern, $values) {}
 }
 
+class RecursiveArrayIterator
+{
+    /** @throws \TypeError */
+    public function getChildren() {}
+}
+
+class RecursiveIteratorIterator
+{
+    /** @throws \TypeError */
+    public function callGetChildren() {}
+}
+
 class SimpleXMLElement
 {
+    /** @throws \Error */
+    public function current() {}
+
+    /** @throws \Error */
+    public function key() {}
+
     /** @throws \Error */
     public function offsetExists() {}
 
@@ -3568,6 +3586,9 @@ class Client
      * @throws \Error
      */
     public function __construct($type, $async, $id) {}
+
+    /** @throws \Error */
+    public function getSocket() {}
 }
 
 class Server
@@ -3801,9 +3822,6 @@ class Client
      * @throws \Error
      */
     public function __construct($type) {}
-
-    /** @throws \Error */
-    public function getSocket() {}
 }
 
 }
@@ -3824,7 +3842,9 @@ class Client
 {
     /**
      * @param array|string $data
+     * @param never $length
      * @throws \TypeError
+     * @throws \ValueError
      */
     public function setData($data, $length) {}
 }

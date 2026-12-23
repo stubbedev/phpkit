@@ -1997,6 +1997,11 @@ func (a *Analyzer) call(c ast.Call, s *scope) types.Type {
 		}
 		if a.allOf(callable, a.functionName) {
 			defer a.leaveCallee(a.enterCallee(c.ID()))
+			for name := range callable.Atoms() {
+				if fn, _ := a.cb.Function(name.Literal()); a.cb.Builtin(fn.File()) {
+					a.raised(fn, args, c.Span())
+				}
+			}
 			return a.calledByName(callable, args, c.Span())
 		}
 		a.outsideCalled(callable, s)
@@ -3619,10 +3624,13 @@ func (a *Analyzer) methodDeclared(kind CallKind, object types.Type, name string,
 	}
 	first := declared{name: name, at: at, kind: kind}
 	for _, atom := range a.typeBuf[mark:] {
-		if atom.Kind() != types.KindNamed {
+		class := atom.Class()
+		if atom.Kind() == types.KindCallable && atom.Form() == types.Closure {
+			class = token.TextClosure
+		} else if atom.Kind() != types.KindNamed {
 			continue
 		}
-		k, ok := a.classNamed(atom.Class())
+		k, ok := a.classNamed(class)
 		if !ok {
 			continue
 		}
@@ -3908,7 +3916,9 @@ func (a *Analyzer) propertyFetchOn(p ast.PropertyFetch, object types.Type, linke
 				outer, sourced := a.silence(undeclaredCodes), a.takeSourced()
 				a.fetchNamed(p, object, name, false, s)
 				a.silent, a.sourced = outer, sourced
-			} else if !ok {
+			} else if ok {
+				a.provenRead(object, name, p.Name().Span())
+			} else {
 				a.dynamicProperty(p.Name(), s)
 			}
 			return t

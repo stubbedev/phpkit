@@ -2,7 +2,9 @@ package analyzer
 
 import (
 	"math"
+	"slices"
 	"strings"
+	"unicode"
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
@@ -45,6 +47,10 @@ const (
 	functionForwardStaticCall      = "forward_static_call"
 	functionSessionSetCookieParams = "session_set_cookie_params"
 	functionForwardStaticCallArray = "forward_static_call_array"
+	functionNumfmtCreate           = "numfmt_create"
+	functionSocketAddrinfoLookup   = "socket_addrinfo_lookup"
+	classNumberFormatter           = "NumberFormatter"
+	methodCreate                   = "create"
 
 	packCodes         = "aAhHcCsSnvlLNViIqQJPfgGdeExXZ@"
 	packRepeats       = "0123456789*"
@@ -56,6 +62,8 @@ const (
 	highestCountMode  = 1
 	highestPadMode    = 2
 	highestWordFormat = 2
+	localeMarks       = "_-@=;."
+	addressHintNames  = "ai_flags ai_socktype ai_protocol ai_family"
 	lowestURLPart     = -1
 	highestURLPart    = 7
 )
@@ -158,7 +166,9 @@ var raisedErrors = map[string]raisedError{
 	functionForwardStaticCall:      {token.TextError, func(c thrownCall) bool { return c.from.fn.inClass }},
 	functionForwardStaticCallArray: {token.TextError, func(c thrownCall) bool { return c.from.fn.inClass && passesKnownList(c) }},
 	token.TextDefine:               {token.TextErrorException, func(c thrownCall) bool { return c.holds(firstArg, c.from.undefinedConstant) }},
-	functionCallUserFuncArray:      {token.TextError, passesKnownList},
+	functionCallUserFuncArray:      {token.TextError, func(c thrownCall) bool { return passesKnownList(c) && c.holds(firstArg, c.from.knownCallback) }},
+	functionNumfmtCreate:           raises(namesLocale),
+	functionSocketAddrinfoLookup:   raises(func(c thrownCall) bool { return c.absentOr(thirdArg, addressHints) }),
 }
 
 type builtinMethod struct{ class, name string }
@@ -166,6 +176,7 @@ type builtinMethod struct{ class, name string }
 var raisedByMethods = map[builtinMethod]raisedError{
 	{classSplFileObject, functionFputcsv}:     controlsCSV(secondArg),
 	{classSplFileObject, methodSetCSVControl}: controlsCSV(firstArg),
+	{classNumberFormatter, methodCreate}:      raises(namesLocale),
 }
 
 // controlsCSV is for the functions that take a separator, an enclosure and an
@@ -180,6 +191,34 @@ func controlsCSV(at int) raisedError {
 // no names, so that they can be checked against the callback.
 func passesKnownList(c thrownCall) bool {
 	return c.holds(secondArg, func(atom types.Type) bool { return sealedShape(atom) && atom.IsList() })
+}
+
+// knownCallback tells whether the parameters of a callback are known.
+func (a *Analyzer) knownCallback(atom types.Type) bool {
+	return atom.HasSignature() || a.functionName(atom)
+}
+
+// namesLocale tells whether ICU takes the first argument for a locale.
+func namesLocale(c thrownCall) bool {
+	return c.holds(firstArg, func(atom types.Type) bool {
+		return isTextLiteral(atom) && !strings.ContainsFunc(atom.Literal(), func(r rune) bool {
+			return r > unicode.MaxASCII || !token.IsLetterASCII(byte(r)) && !token.IsDigit(byte(r)) && !strings.ContainsRune(localeMarks, r)
+		})
+	})
+}
+
+var addressHintKeys = strings.Fields(addressHintNames)
+
+func addressHints(atom types.Type) bool {
+	if !sealedShape(atom) {
+		return false
+	}
+	for item := range atom.Elems() {
+		if !isTextLiteral(item.Key()) || !slices.Contains(addressHintKeys, item.Key().Literal()) {
+			return false
+		}
+	}
+	return true
 }
 
 func warns(safe safeCall) raisedError { return raisedError{token.TextErrorException, safe} }

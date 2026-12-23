@@ -138,6 +138,39 @@ raised.php:71:40 invalid-argument argument $flags of preg_match expects int-mask
 raised.php:73:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 raised.php:78:31 invalid-argument argument $reschedule_cb of EvPeriodic::__construct expects (callable(EvPeriodic, float): float)|null, Closure(string): int<0, max> given
 raised.php:81:49 invalid-argument argument $onNewSocket of ZMQContext::getSocket expects (callable(ZMQSocket, string|null): mixed)|null, Closure(string): int<0, max> given
+raised.php:93:9 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+raised.php:103:20 unproven-member Raised\WriteOnly::__set() does not have to make $absent a property that can be read
+raised.php:104:5 unused-pure-result calling array_fill_keys on its own has no effect: it is pure and its result is not used
+raised.php:104:21 unproven-cast float is converted to a string, which warns for NAN
+raised.php:105:5 unused-pure-result calling array_fill_keys on its own has no effect: it is pure and its result is not used
+raised.php:105:21 unproven-cast float is converted to a string, which warns for NAN
+raised.php:106:5 unused-pure-result calling array_fill_keys on its own has no effect: it is pure and its result is not used
+raised.php:107:5 unused-pure-result calling array_combine on its own has no effect: it is pure and its result is not used
+raised.php:107:19 invalid-argument argument $keys of array_combine expects array<int|string>, list<float> given
+raised.php:107:19 unproven-cast float is converted to a string, which warns for NAN
+raised.php:108:5 unused-pure-result calling implode on its own has no effect: it is pure and its result is not used
+raised.php:108:18 unproven-cast float is converted to a string, which warns for NAN
+raised.php:109:5 unused-pure-result calling implode on its own has no effect: it is pure and its result is not used
+raised.php:114:5 uncaught-error Error can be thrown here, and nothing catches or declares it
+raised.php:115:5 uncaught-error Error can be thrown here, and nothing catches or declares it
+raised.php:116:5 uncaught-error Error can be thrown here, and nothing catches or declares it
+raised.php:117:5 uncaught-error TypeError can be thrown here, and nothing catches or declares it
+raised.php:118:5 unused-pure-result calling call_user_func_array on its own has no effect: it is pure and its result is not used
+raised.php:118:5 too-few-arguments strlen expects at least 1 arguments, 0 given
+raised.php:119:5 unused-pure-result calling call_user_func_array on its own has no effect: it is pure and its result is not used
+raised.php:120:5 too-many-arguments strlen expects at most 1 arguments, 2 given
+raised.php:120:40 invalid-argument argument $string of strlen expects string, 1 given
+raised.php:122:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+raised.php:123:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+raised.php:124:5 unused-pure-result calling NumberFormatter on its own has no effect: it is pure and its result is not used
+raised.php:126:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+raised.php:129:1 missing-type-arguments Raised\children has parameter $array with generic RecursiveArrayIterator but no type arguments
+raised.php:129:1 missing-type-arguments Raised\children has parameter $nested with generic RecursiveIteratorIterator but no type arguments
+raised.php:131:5 uncaught-error TypeError can be thrown here, and nothing catches or declares it
+raised.php:132:5 uncaught-error TypeError can be thrown here, and nothing catches or declares it
+raised.php:133:5 uncaught-error Error can be thrown here, and nothing catches or declares it
+raised.php:133:5 unused-pure-result calling current on its own has no effect: it is pure and its result is not used
+raised.php:134:5 uncaught-error Error can be thrown here, and nothing catches or declares it
 scopes.php:9:1 missing-type-arguments Scopes\rebound has parameter $builtin with generic ArrayObject but no type arguments
 scopes.php:14:5 unproven-call nothing shows that Closure::bindTo accepts these arguments
 scopes.php:15:5 unused-pure-result calling bind on its own has no effect: it is pure and its result is not used
