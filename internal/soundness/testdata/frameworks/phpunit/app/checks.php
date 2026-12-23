@@ -103,7 +103,7 @@ function same(int|string $a, int|string $b): void
 {
     Assert::assertNotSame('x', $b);
     $notSame = $b;
-    Assert::assertSame(5, $a);
+    Assert::assertSame(7, $a);
     $same = $a;
 }
 
@@ -135,4 +135,10 @@ function functions(mixed $value, ?int $number): void
     $present = $number;
     assertIsString($value);
     $string = $value;
+}
+
+function passing(): void
+{
+    instances(new Account('a@example.com'), new Account('b@example.com'), 3);
+    same(7, 'y');
 }

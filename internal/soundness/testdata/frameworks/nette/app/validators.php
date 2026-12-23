@@ -709,3 +709,30 @@ function arraysIsList(mixed $value): void
         $no = $value;
     }
 }
+
+function passing(): void
+{
+    is16('a@example.com');
+    asserts16('a@example.com');
+    is17('https://example.com/');
+    asserts17('https://example.com/');
+    is18('mailto:a@example.com');
+    asserts18('mailto:a@example.com');
+    is23('ABC');
+    asserts23('ABC');
+    is24(' ');
+    asserts24(' ');
+    is27(\ArrayObject::class);
+    asserts27(\ArrayObject::class);
+    is28(\Countable::class);
+    asserts28(\Countable::class);
+    is29(\ArrayObject::class);
+    asserts29(\ArrayObject::class);
+    is36(fopen('php://memory', 'r'));
+    asserts36(fopen('php://memory', 'r'));
+    is37(new Mailer());
+    asserts37(new Mailer());
+    isEmail('a@example.com');
+    isUrl('https://example.com/');
+    isUri('mailto:a@example.com');
+}

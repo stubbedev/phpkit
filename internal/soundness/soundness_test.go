@@ -63,6 +63,7 @@ const (
 	callStart    = "\nfunction () {"
 	callMark     = "call"
 	faultMark    = "fault"
+	stopMark     = "stop"
 	staticMethod = "return (static function () { %s })->bindTo(null, \\%s::class)();"
 	objectMethod = "$o = %s; return (function () { %s })->bindTo($o, \\%s::class)();"
 	thisMethod   = "$this->"
@@ -436,7 +437,7 @@ func (p *program) seen(name, text string) map[ast.NodeID][]value {
 	lines.Buffer(nil, len(text)+1)
 	for lines.Scan() {
 		node, encoded, _ := strings.Cut(lines.Text(), fieldEnd)
-		if node == callMark || node == faultMark {
+		if node == callMark || node == faultMark || node == stopMark {
 			continue
 		}
 		id, err := strconv.Atoi(node)

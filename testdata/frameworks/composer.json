@@ -10,9 +10,11 @@
         "codeigniter4/framework": "^4.5",
         "doctrine/orm": "^3.3",
         "drupal/core": "^11.0",
+        "laminas/laminas-code": "^4.13",
         "laminas/laminas-db": "^2.22",
         "laminas/laminas-servicemanager": "^4.0 || ^3.0",
         "laravel/framework": "^13.49",
+        "magento/framework": "^103.0.9",
         "mockery/mockery": "^1.6",
         "nette/application": "^3.2",
         "nette/di": "^3.2",
@@ -37,5 +39,24 @@
         "bower-asset/inputmask": "*",
         "bower-asset/punycode": "*",
         "bower-asset/yii2-pjax": "*"
-    }
+    },
+    "repositories": [
+        {
+            "type": "package",
+            "package": {
+                "name": "magento/framework",
+                "version": "103.0.9",
+                "dist": {
+                    "type": "zip",
+                    "url": "https://mirror.mage-os.org/packages/magento/framework-103.0.9.zip",
+                    "shasum": "b901c68ad7d66f53e9cd1ff9fc7d0839535c0d1c"
+                },
+                "autoload": {
+                    "psr-4": {
+                        "Magento\\Framework\\": ""
+                    }
+                }
+            }
+        }
+    ]
 }

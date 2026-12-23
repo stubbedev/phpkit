@@ -1,0 +1,4 @@
+doctrine/User.php:49 $this->createdAt = new \DateTimeImmutable('2026-01-01')
+doctrine/User.php:50 $this->posts = new ArrayCollection()
+magento/models.php:34 $this->extension = $extension
+nette/validators.php:538 $no = $value

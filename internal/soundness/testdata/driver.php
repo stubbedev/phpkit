@@ -66,6 +66,7 @@ final class Recorder
 
     public function escaped(\Throwable $e): void
     {
+        fwrite($this->out, "stop\t" . base64_encode($e::class . ': ' . $e->getMessage()) . "\n");
         if ($e instanceof Stop || $e instanceof \AssertionError || !$e instanceof \Error) {
             return;
         }

@@ -284,7 +284,7 @@ function either(mixed $value): void
 
 function exact(mixed $value): void
 {
-    Assert::same($value, 5);
+    Assert::same($value, 1);
     $checked = $value;
 }
 
@@ -326,7 +326,7 @@ function nullOrInstances(mixed $value): void
 
 function subclasses(mixed $value): void
 {
-    Assert::subclassOf($value, \ArrayObject::class);
+    Assert::subclassOf($value, \Exception::class);
     $checked = $value;
 }
 
@@ -354,4 +354,15 @@ function methods(object $value): void
 {
     Assert::methodExists($value, 'count');
     $checked = $value;
+}
+
+function passing(): void
+{
+    checksResource(fopen('php://memory', 'r'));
+    checksClassExists(\ArrayObject::class);
+    checksInterfaceExists(\Countable::class);
+    checksAllString(['a']);
+    checksUpper('ABC');
+    checksUuid('123e4567-e89b-42d3-a456-426614174000');
+    subclasses(\RuntimeException::class);
 }

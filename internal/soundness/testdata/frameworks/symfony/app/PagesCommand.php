@@ -8,6 +8,7 @@ use Symfony\Component\Console\Input\InputDefinition;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\Console\Tester\CommandTester;
 
 final class PagesCommand extends Command
 {
@@ -28,4 +29,11 @@ final class PagesCommand extends Command
 
         return Command::SUCCESS;
     }
+}
+
+function pages(): void
+{
+    $pages = new CommandTester(new PagesCommand());
+    $defaults = $pages->execute(['files' => ['a']]);
+    $given = $pages->execute(['files' => ['a', 'b'], '--depth' => '7', '--dry' => true]);
 }

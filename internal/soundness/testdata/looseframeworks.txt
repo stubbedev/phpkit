@@ -21,7 +21,7 @@ assert/checks.php:312 $checked = $value => mixed
 assert/checks.php:318 $checked = $value => iterable<ArrayObject>
 assert/checks.php:343 $checked = $value => array
 assert/checks.php:350 $checked = $value => non-empty-array
-cakephp/ArticlesController.php:19 $query = $request->getQuery('page') => mixed
+cakephp/ArticlesController.php:20 $query = $request->getQuery('page') => mixed
 cakephp/collections.php:14 $named = $collection->map('strval')->toList() => array<int, mixed>
 cakephp/collections.php:18 $extracted = $collection->extract('a')->toArray() => array<string, mixed>
 cakephp/collections.php:20 $grouped = $collection->groupBy(fn (int $number): int => $number)->toArray() => array<mixed, mixed>
@@ -40,7 +40,7 @@ cakephp/queries.php:40 $keyed = $articles->find('list')->toArray() => array
 cakephp/queries.php:80 $options = $article->options => __benevolent<array|scalar|null>
 cakephp/queries.php:91 $got = $article->get('title') => mixed
 cakephp/queries.php:92 $array = $article->toArray() => array<string, mixed>
-cakephp/queries.php:96 $text = $remark->text => mixed
+cakephp/queries.php:95 $text = $remark->text => mixed
 codeigniter/factories.php:37 $all = $request->getGet() => array<string, mixed>
 codeigniter/factories.php:38 $page = $request->getGet('page') => array|string|null
 codeigniter/factories.php:39 $pages = $request->getGet(['page', 'other']) => array<string, mixed>
@@ -104,6 +104,14 @@ laravel/services.php:178 $header = $request->header('Host') => array|string|null
 laravel/services.php:179 $absent = $request->header('X-Absent') => array|string|null
 laravel/services.php:183 $only = $request->only(['a']) => array
 laravel/services.php:188 $validated = $validator->validated() => array
+magento/objects.php:11 $colour = $thing->getColour() => mixed
+magento/objects.php:12 $missing = $thing->getNothing() => mixed
+magento/objects.php:18 $data = $thing->getData('colour') => mixed
+magento/objects.php:19 $all = $thing->getData() => mixed
+magento/objects.php:20 $nested = $thing->getData('size/width') => mixed
+magento/objects.php:23 $array = $thing->toArray() => array
+magento/objects.php:26 $offset = $thing['x'] => mixed
+magento/objects.php:35 $arguments = $phrase->getArguments() => array
 nette/forms.php:24 $titleValue = $title->getValue() => mixed
 nette/forms.php:25 $checked = $check->getValue() => mixed
 nette/forms.php:26 $values = $form->getValues('array') => array<int|string, mixed>
@@ -206,4 +214,4 @@ yii/queries.php:23 $sum = Article::find()->sum('id') => mixed
 yii/queries.php:28 $plain = (new Query())->from('article')->all() => array
 yii/queries.php:29 $plainOne = (new Query())->from('article')->one() => array|bool
 yii/queries.php:30 $commanded = \Yii::$app->db->createCommand('SELECT * FROM article')->queryAll() => array
-yii/queries.php:61 $attributes = $person->attributes => array<string, mixed>
+yii/queries.php:60 $attributes = $person->attributes => array<string, mixed>

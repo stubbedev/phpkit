@@ -3,3 +3,4 @@ services:
 	clock: App\ClockFactory::create
 	named:
 		create: App\Mailer
+		autowired: false

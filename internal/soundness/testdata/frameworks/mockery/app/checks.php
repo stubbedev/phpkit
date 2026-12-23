@@ -30,7 +30,7 @@ function kinds(): void
     $several = Mockery::mock('App\Mailer, Countable');
     $pair = Mockery::mock(Mailer::class, \Countable::class);
     $bare = Mockery::mock();
-    $made = Mockery::mock(Account::class)->makePartial();
+    $made = Mockery::mock(Account::class, ['d@example.com'])->makePartial();
     $own = $made->email();
     $withArgs = Mockery::mock(Account::class, ['c@example.com']);
 }

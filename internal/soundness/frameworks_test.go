@@ -1,6 +1,7 @@
 package soundness
 
 import (
+	"encoding/base64"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -30,6 +31,9 @@ const (
 	allApps                 = "apps"
 	unsoundFrameworksGolden = "testdata/unsoundframeworks.txt"
 	looseFrameworksGolden   = "testdata/looseframeworks.txt"
+	unrunFrameworksGolden   = "testdata/unrunframeworks.txt"
+	unrunLine               = "%s/%s:%d %s\n"
+	logStopped              = "%s: a call ended with %s"
 	looseLine               = "%s/%s:%d %s => %s\n"
 	errAppReported          = "%s/%s:%d: %s: %s, so what that function does is not checked"
 	missedFrameworksGolden  = "testdata/missedframeworks.txt"
@@ -54,13 +58,13 @@ func TestFrameworkTypesHoldAtRunTime(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	unsound, missed, loose := make([]string, len(apps)), make([]string, len(apps)), make([]string, len(apps))
+	unsound, missed, loose, unrun := make([]string, len(apps)), make([]string, len(apps)), make([]string, len(apps)), make([]string, len(apps))
 	t.Run(allApps, func(t *testing.T) {
 		for i, app := range apps {
 			t.Run(app.Name(), func(t *testing.T) {
 				t.Parallel()
 				runFramework(t, php, app.Name(), func(p *program) {
-					unsound[i], missed[i], loose[i] = p.unsound(), p.missed(), p.loose()
+					unsound[i], missed[i], loose[i], unrun[i] = p.unsound(), p.missed(), p.loose(), p.unrun()
 					p.unreportedApp()
 				})
 			})
@@ -69,6 +73,51 @@ func TestFrameworkTypesHoldAtRunTime(t *testing.T) {
 	golden.Check(t, unsoundFrameworksGolden, strings.Join(unsound, token.TextNone))
 	golden.Check(t, missedFrameworksGolden, strings.Join(missed, token.TextNone))
 	golden.Check(t, looseFrameworksGolden, strings.Join(loose, token.TextNone))
+	golden.Check(t, unrunFrameworksGolden, strings.Join(unrun, token.TextNone))
+}
+
+// unrun gives the assignments of a framework app that never happened, so that
+// their types were compared with nothing.
+func (p *program) unrun() string {
+	var out strings.Builder
+	for _, f := range p.files {
+		name := codextest.Base(f)
+		text := p.read(name + seenSuffix)
+		seen, lines, before := p.seen(name, text), ast.NewLines(f.Src), out.Len()
+		ast.Walk(f.Tree.Program(), func(n ast.Node) bool {
+			if as, ok := ast.As[ast.Assign](n); ok && recordable(as.Value().Kind()) && len(seen[as.Value().ID()])+len(seen[n.ID()]) == 0 {
+				line, _ := lines.Position(n.Span().Start)
+				fmt.Fprintf(&out, unrunLine, p.project, name, line+1, n.Span().Text(f.Src))
+			}
+			return true
+		})
+		if out.Len() == before {
+			continue
+		}
+		for _, reason := range stops(p.t, text) {
+			p.t.Logf(logStopped, name, reason)
+		}
+	}
+	return out.String()
+}
+
+// stops are the distinct errors that ended calls, in order.
+func stops(t *testing.T, seen string) []string {
+	t.Helper()
+	var out []string
+	for line := range strings.Lines(seen) {
+		encoded, ok := strings.CutPrefix(line, stopMark+fieldEnd)
+		if !ok {
+			continue
+		}
+		reason, err := base64.StdEncoding.DecodeString(strings.TrimSuffix(encoded, token.TextNewline))
+		if err != nil {
+			t.Fatal(err)
+		}
+		out = append(out, string(reason))
+	}
+	slices.Sort(out)
+	return slices.Compact(out)
 }
 
 // loose gives the values a framework app assigns whose types say little.

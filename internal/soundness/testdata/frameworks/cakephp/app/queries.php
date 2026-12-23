@@ -91,8 +91,8 @@ function columns(int $second): void
         $got = $article->get('title');
         $array = $article->toArray();
         $dirty = $article->isDirty();
-    }
-    foreach ($remarks as $remark) {
-        $text = $remark->text;
+        foreach ($remarks as $remark) {
+            $text = $remark->text;
+        }
     }
 }

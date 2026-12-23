@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use Cake\Controller\Controller;
+use Cake\Http\ServerRequest;
 
 class ArticlesController extends Controller
 {
@@ -19,4 +20,9 @@ class ArticlesController extends Controller
         $query = $request->getQuery('page');
         $view = $this->viewBuilder();
     }
+}
+
+function visits(): void
+{
+    (new ArticlesController(new ServerRequest()))->index();
 }

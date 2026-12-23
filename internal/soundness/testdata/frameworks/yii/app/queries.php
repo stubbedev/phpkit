@@ -55,7 +55,6 @@ function records(): void
         $viaFirst = $person->getFirst()->one();
         $hidden = $person->hide();
         $isHidden = $person->isHidden;
-        $attribute = $person->attribute;
         $owned = $person->owned();
         $createdAttribute = $person->createdAtAttribute;
         $attributes = $person->attributes;

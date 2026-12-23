@@ -5,6 +5,7 @@ use CodeIgniter\Boot;
 use Config\Database;
 use Config\Paths;
 
+mkdir("$work/cache");
 $framework = $vendor . '/codeigniter4/framework/';
 $_SERVER['CI_ENVIRONMENT'] = 'testing';
 $_SERVER['database.tests.DBPrefix'] = '';

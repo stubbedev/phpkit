@@ -2,11 +2,13 @@
 
 namespace App;
 
+use Symfony\Component\Console\Application;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\Console\Tester\CommandTester;
 
 final class ReportCommand extends Command
 {
@@ -54,4 +56,15 @@ final class ReportCommand extends Command
 
         return Command::SUCCESS;
     }
+}
+
+function reports(string $name): void
+{
+    $report = new CommandTester((new Application())->addCommand(new ReportCommand()) ?? new ReportCommand());
+    $plain = $report->execute(['name' => $name]);
+    $full = $report->execute([
+        'name' => $name, 'format' => 'pdf', 'size' => 'a5', 'tags' => ['a', 'b'], '--force' => true, '--limit' => '3', '--page' => '2',
+        '--mail' => 'x', '--mode' => 'slow', '--only' => ['x', 'y'], '--maybe' => ['z'], '--color' => true, '--no-cache' => true,
+    ]);
+    $bare = $report->execute(['name' => $name, '--mail' => null, '--mode' => null, '--maybe' => [null], '--no-color' => true]);
 }
