@@ -6,8 +6,8 @@ LaravelTest.php:17 $partial = $this->partialMock(Mailer::class, function ($mock)
 MockeryTest.php:15 $mailer = Mockery::mock(Mailer::class) => Mockery\MockInterface&App\Mailer
 MockeryTest.php:16 $logger = Mockery::spy(Logger::class) => Mockery\MockInterface&App\Logger
 MockeryTest.php:17 $closed = (new Account('a@example.com'))->close($mailer, $logger) => bool
-MockeryTest.php:18 $expectation = $mailer->shouldReceive('send')->with('a@example.com', 'closed')->andReturn(true) => Mockery\Expectation
-MockeryTest.php:19 $never = $mailer->shouldNotReceive('send', 'other') => Mockery\Expectation
+MockeryTest.php:18 $expectation = $mailer->shouldReceive('send')->with('a@example.com', 'closed')->andReturn(true) => Mockery\CompositeExpectation
+MockeryTest.php:19 $never = $mailer->shouldNotReceive('send', 'other') => Mockery\CompositeExpectation
 MockeryTest.php:20 $named = Mockery::namedMock('FakeMailer', Mailer::class) => Mockery\MockInterface&App\Mailer
 MockeryTest.php:21 $nameOnly = Mockery::namedMock(Mailer::class) => Mockery\MockInterface&App\Mailer
 MockeryTest.php:22 $partial = Mockery::mock(Account::class . '[email]', ['b@example.com']) => Mockery\MockInterface&App\Account
@@ -25,9 +25,9 @@ MockeryTest.php:33 $bare = Mockery::mock() => Mockery\MockInterface
 MockeryTest.php:34 $made = Mockery::mock(Account::class)->makePartial() => Mockery\MockInterface&App\Account
 MockeryTest.php:35 $ignoring = Mockery::spy(Logger::class)->shouldIgnoreMissing() => Mockery\MockInterface&App\Logger
 MockeryTest.php:36 $allows = $mailer->allows() => Mockery\HigherOrderMessage
-MockeryTest.php:37 $higher = $mailer->allows()->send('a', 'b') => Mockery\Expectation
-MockeryTest.php:38 $expects = $mailer->expects()->send('a', 'b') => Mockery\Expectation
-MockeryTest.php:39 $allowsNamed = $mailer->allows('send') => Mockery\Expectation
+MockeryTest.php:37 $higher = $mailer->allows()->send('a', 'b') => Mockery\CompositeExpectation
+MockeryTest.php:38 $expects = $mailer->expects()->send('a', 'b') => Mockery\CompositeExpectation
+MockeryTest.php:39 $allowsNamed = $mailer->allows('send') => Mockery\CompositeExpectation
 MockeryTest.php:40 $received = $logger->shouldHaveReceived('log') => mixed
 MockeryTest.php:45 $mocked = mock(Mailer::class) => Mockery\MockInterface&App\Mailer
 MockeryTest.php:46 $spied = spy(Logger::class) => Mockery\MockInterface&App\Logger
