@@ -2,6 +2,7 @@ package laravel
 
 import (
 	"maps"
+	"path/filepath"
 	"strings"
 	"unicode/utf8"
 
@@ -59,7 +60,7 @@ func (e Environment) Options(file string) consteval.Options {
 	functions := consteval.Builtins(e.Host, e.Version)
 	maps.Copy(functions, e.helpers())
 	return consteval.Options{
-		File:      consteval.StringValue(file),
+		File:      consteval.StringValue(filepath.ToSlash(file)),
 		Functions: functions,
 		Constant:  e.constant,
 		IndexRule: consteval.IndexRuleFor(e.Version),
