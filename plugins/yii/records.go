@@ -13,6 +13,7 @@ const (
 	oneMethod     = "one"
 	allMethod     = "all"
 	asArrayMethod = "asArray"
+	paramValue    = "value"
 )
 
 func (r *resolver) recordReturns() []extension.Return {
@@ -28,8 +29,13 @@ func (r *resolver) recordReturns() []extension.Return {
 
 func (r *resolver) find(c analyzer.Call) (types.Type, bool) {
 	ret := c.Returns
-	if ret.Kind() != types.KindNamed || ret.Len() > 0 {
+	if ret.Kind() != types.KindNamed {
 		return types.Type{}, false
+	}
+	if ret.Len() > 0 {
+		if k, ok := r.cb.Class(c.Callee.Class); !ok || !r.findsOwn(k) {
+			return types.Type{}, false
+		}
 	}
 	return extension.Imported(c.Arena, r.finds.Get(c.Callee.Class, func() types.Type { return r.findQuery(c.Callee.Class, ret.Class()) }))
 }
@@ -50,6 +56,13 @@ func (r *resolver) findQuery(class, declared string) types.Type {
 		return types.Type{}
 	}
 	return r.arena.Named(declared, types.Exact, model)
+}
+
+// findsOwn reports whether the class finds its records with a query class of its
+// own.
+func (r *resolver) findsOwn(k codex.Class) bool {
+	_, own := r.finder(k)
+	return own
 }
 
 func (r *resolver) finder(k codex.Class) (string, bool) {
@@ -119,12 +132,26 @@ func (r *resolver) all(c analyzer.Call) (types.Type, bool) {
 	return c.Arena.Array(c.Arena.ArrayKey(), model, types.MaybeEmpty), true
 }
 
+// asArray changes what the query gives. Turned off again, the query gives
+// records, which its type no longer names once it gave arrays.
 func (r *resolver) asArray(c analyzer.Call) (types.Type, bool) {
-	if c.Receiver.Kind() != types.KindNamed || len(c.Args) > 0 && c.Args[0].Kind() == types.KindFalse {
+	if c.Receiver.Kind() != types.KindNamed {
 		return types.Type{}, false
 	}
-	row := c.Arena.Array(c.Arena.String(0), c.Arena.Mixed(types.MixedAny), types.MaybeEmpty)
-	return c.Arena.Named(c.Receiver.Class(), types.Exact, row), true
+	a := c.Arena
+	row := a.Array(a.String(0), a.Mixed(types.MixedAny), types.MaybeEmpty)
+	value := extension.ArgNamed(c, 0, paramValue)
+	if value.IsNil() || value.Kind() == types.KindTrue {
+		return a.Named(c.Receiver.Class(), types.Exact, row), true
+	}
+	model, ok := r.modelOf(a, c.Receiver)
+	if !ok || model.Kind() == types.KindArray {
+		model = a.Named(classBaseActiveRecord, types.Exact)
+	}
+	if value.Kind() != types.KindFalse {
+		model = a.Union(model, row)
+	}
+	return a.Named(c.Receiver.Class(), types.Exact, model), true
 }
 
 func (r *resolver) modelOf(dst *types.Arena, query types.Type) (types.Type, bool) {

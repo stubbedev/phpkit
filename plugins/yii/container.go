@@ -1,6 +1,9 @@
 package yii
 
 import (
+	"maps"
+	"slices"
+
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/plugins/extension"
 	"github.com/stubbedev/phpkit/token"
@@ -21,6 +24,20 @@ func (r *resolver) containerReturns() []extension.Return {
 		{On: extension.Callees(classModule, getMethod), Of: r.located},
 		{On: extension.Callees(classWebUser, getIdentityMethod), Of: func(c analyzer.Call) (types.Type, bool) { return r.signedIn(c.Arena) }},
 	}
+}
+
+// createdTypes accepts the names the container has a definition for beside what
+// createObject() documents.
+func (r *resolver) createdTypes(c analyzer.Call, param int) (types.Type, bool) {
+	if param != 0 || len(r.app.definitions) == 0 {
+		return types.Type{}, false
+	}
+	a := c.Arena
+	accepted := []types.Type{a.ClassString(types.AnyClass, types.Type{}), a.MixedArray(types.MaybeEmpty), a.Callable(types.CallableSpec{})}
+	for _, id := range slices.Sorted(maps.Keys(r.app.definitions)) {
+		accepted = append(accepted, a.StringLit(id))
+	}
+	return a.Union(accepted...), true
 }
 
 func (r *resolver) instance(c analyzer.Call) (types.Type, bool) {

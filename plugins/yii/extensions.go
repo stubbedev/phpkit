@@ -35,7 +35,10 @@ func (app *App) Extend(cb *codex.Codebase) analyzer.Extender {
 		}
 		return analyzer.Extensions{
 			ReturnTypes: extension.ReturnTypes(r.containerReturns(), r.recordReturns()),
-			Methods:     []analyzer.MethodsExtension{r}, Properties: []analyzer.PropertiesExtension{r},
+			ParameterTypes: extension.ParameterTypes([]extension.ParameterType{
+				{On: extension.Callees(classBaseYii, createObjectMethod), Of: r.createdTypes},
+			}),
+			Methods: []analyzer.MethodsExtension{r}, Properties: []analyzer.PropertiesExtension{r},
 			PropertyTypes: []analyzer.PropertyTypeExtension{r},
 		}
 	}
