@@ -189,7 +189,7 @@ func (a *Analyzer) refinedType(t types.Type, r refinement) types.Type {
 	case r.size > 0:
 		return a.sizedTo(t, r.size)
 	case !r.equal.IsNil():
-		return a.looselyEqualTo(t, r.equal)
+		return a.looselyEqualToAny(t, r.equal)
 	case !r.unequal.IsNil():
 		return a.looselyUnequalTo(t, r.unequal)
 	case !r.removed.IsNil():
@@ -828,6 +828,39 @@ func (a *Analyzer) narrowEquality(target, other ast.Expr, s *scope, positive boo
 	return true
 }
 
+// equalNumber gives the only number of the kind of an atom that equals a value.
+func (a *Analyzer) equalNumber(atom, value types.Type) (types.Type, bool) {
+	v, ok := value.ScalarValue()
+	if !ok || !isNumber(value) && !numericText(value) {
+		return atom, true
+	}
+	n := v.FloatCast()
+	switch {
+	case math.IsNaN(n) || math.Abs(n) >= preciseIntLimit:
+		return atom, true
+	case isFloat(atom) && n != 0:
+		return a.arena.FloatLit(n), true
+	case isInt(atom) && n == math.Trunc(n):
+		return a.arena.IntLit(int64(n)), true
+	}
+	return atom, true
+}
+
+// looselyEqualToAny keeps the part of a type that == finds equal to one of some values.
+func (a *Analyzer) looselyEqualToAny(t, values types.Type) types.Type {
+	if !values.IsUnion() {
+		return a.looselyEqualTo(t, values)
+	}
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	for value := range values.Atoms() {
+		if equal := a.looselyEqualTo(t, value); equal.Kind() != types.KindNever {
+			a.typeBuf = append(a.typeBuf, equal)
+		}
+	}
+	return a.arena.Union(a.typeBuf[mark:]...)
+}
+
 func (a *Analyzer) looselyEqualTo(t, value types.Type) types.Type {
 	if isUnknown(t) {
 		return t
@@ -839,8 +872,10 @@ func (a *Analyzer) looselyEqualTo(t, value types.Type) types.Type {
 			return a.arena.BoolLit(types.Truthiness(value) == types.AlwaysTruthy), true
 		case isInt(atom) && isInt(value), isString(atom) && nonNumericText(value), isArray(atom) && types.IsEmptyShape(value):
 			return value, true
-		case a.cb.Version() >= token.PHP80 && isString(atom) && isNumber(value):
+		case isString(atom) && (numericText(value) || a.cb.Version() >= token.PHP80 && isNumber(value)):
 			return a.check.Intersect(a.arena, atom, a.arena.String(types.Numeric)), true
+		case isInt(atom) || isFloat(atom):
+			return a.equalNumber(atom, value)
 		case value.Kind() == types.KindNull:
 			return a.check.Intersect(a.arena, atom, a.equalsNull()), true
 		}
@@ -1721,6 +1756,7 @@ func (a *Analyzer) narrowCall(c ast.Expr, s *scope, truthy bool) {
 	}
 	if !truthy {
 		a.narrowKeyAbsence(c, s)
+		a.narrowAbsence(c, s)
 	}
 	a.narrowDigits(c, s, truthy)
 	a.narrowNaN(c, s, truthy)
@@ -2031,19 +2067,60 @@ func (a *Analyzer) functionNamed(args ast.ArgList, s *scope) {
 func (a *Analyzer) narrowInArray(args ast.ArgList, s *scope) {
 	needle, hasNeedle := args.Find(0, inArrayNeedle, a.src.Text)
 	haystack, hasHaystack := args.Find(1, inArrayHaystack, a.src.Text)
-	strictArg, hasStrict := args.Find(strictArgument, inArrayStrict, a.src.Text)
-	if !hasNeedle || !hasHaystack || !hasStrict || !a.narrowable(needle) {
+	if !hasNeedle || !hasHaystack {
 		return
 	}
 	a.quiet++
-	strict, values := a.expr(strictArg, s), a.expr(haystack, s)
+	values := a.expr(haystack, s)
 	a.quiet--
-	if strict.Kind() != types.KindTrue || !a.allOf(values, isArray) {
+	if !a.allOf(values, isArray) {
 		return
 	}
-	if _, v := a.keyValue(values); settled(v) {
-		a.refine(needle, s, refinement{to: v, exact: true})
+	a.refineNonEmpty(haystack, s)
+	if !a.narrowable(needle) {
+		return
 	}
+	_, v := a.keyValue(values)
+	switch {
+	case !settled(v):
+	case a.comparesStrictly(args, s):
+		a.refine(needle, s, refinement{to: v, exact: true})
+	case a.allOf(v, fixedScalar):
+		a.refine(needle, s, refinement{equal: v})
+	}
+}
+
+// narrowAbsence keeps from a needle that in_array did not find the values that
+// every haystack holds.
+func (a *Analyzer) narrowAbsence(c ast.Expr, s *scope) {
+	name, args, ok := a.calledFunction(c)
+	if !ok || name != functionInArray {
+		return
+	}
+	needle, hasNeedle := args.Find(0, inArrayNeedle, a.src.Text)
+	haystack, hasHaystack := args.Find(1, inArrayHaystack, a.src.Text)
+	if !hasNeedle || !hasHaystack || !a.narrowable(needle) {
+		return
+	}
+	held := a.quietly(haystack, s).typ
+	if held.Kind() != types.KindShape || held.IsUnion() {
+		return
+	}
+	strict := a.comparesStrictly(args, s)
+	for item := range held.Elems() {
+		switch value := item.Value(); {
+		case item.Optional() || value.IsUnion() || !fixedScalar(value) || isNaN(value):
+		case strict:
+			a.refine(needle, s, refinement{removed: value})
+		default:
+			a.refine(needle, s, refinement{unequal: value})
+		}
+	}
+}
+
+func (a *Analyzer) comparesStrictly(args ast.ArgList, s *scope) bool {
+	strict, given := args.Find(strictArgument, inArrayStrict, a.src.Text)
+	return given && a.quietly(strict, s).typ.Kind() == types.KindTrue
 }
 
 func (a *Analyzer) narrowIsA(args ast.ArgList, s *scope) { a.narrowInstance(args, false, s) }

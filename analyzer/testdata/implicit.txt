@@ -903,9 +903,9 @@ existingkeys.php:13:76 invalid-argument argument $type of Existingkeys\show expe
 existingkeys.php:13:86 invalid-argument argument $type of Existingkeys\show expects Existingkeys\Nothing, non-empty-array<int, array<int>> given
 existingkeys.php:13:100 invalid-argument argument $type of Existingkeys\show expects Existingkeys\Nothing, array<int> given
 existingkeys.php:14:78 invalid-argument argument $type of Existingkeys\show expects Existingkeys\Nothing, array{non-empty-array<int, array<int>>} given
-existingkeys.php:14:105 invalid-argument argument $type of Existingkeys\show expects Existingkeys\Nothing, non-empty-array<0|1, non-empty-array<int, array<int>>> given
+existingkeys.php:14:105 invalid-argument argument $type of Existingkeys\show expects Existingkeys\Nothing, list{0: non-empty-array<int, array<int>>, 1?: non-empty-array<int, array<int>>} given
 existingkeys.php:14:115 invalid-argument argument $type of Existingkeys\show expects Existingkeys\Nothing, non-empty-array<int, array<int>> given
-existingkeys.php:15:10 invalid-argument argument $type of Existingkeys\show expects Existingkeys\Nothing, non-empty-array<0|1, non-empty-array<int, array<int>>> given
+existingkeys.php:15:10 invalid-argument argument $type of Existingkeys\show expects Existingkeys\Nothing, list{0: non-empty-array<int, array<int>>, 1?: non-empty-array<int, array<int>>} given
 existingkeys.php:15:20 invalid-argument argument $type of Existingkeys\show expects Existingkeys\Nothing, non-empty-array<int, array<int>> given
 existingkeys.php:16:10 invalid-argument argument $type of Existingkeys\show expects Existingkeys\Nothing, array<int> given
 existingkeys.php:17:5 unused-assignment value assigned to $u[$k][$l]['c'] is never read
@@ -1509,7 +1509,7 @@ mixedcoalesce.php:48:14 invalid-argument argument $type of Mixedcoalesce\show ex
 mixedcoalesce.php:49:14 invalid-method-call method call() called on callable
 mixedcoalesce.php:49:14 invalid-argument argument $type of Mixedcoalesce\show expects Mixedcoalesce\Nothing, mixed given
 mixedcoalesce.php:50:14 invalid-argument argument $type of Mixedcoalesce\show expects Mixedcoalesce\Nothing, non-empty-string given
-mixedcoalesce.php:51:14 invalid-argument argument $type of Mixedcoalesce\show expects Mixedcoalesce\Nothing, non-empty-list given
+mixedcoalesce.php:51:14 invalid-argument argument $type of Mixedcoalesce\show expects Mixedcoalesce\Nothing, array{mixed, mixed} given
 mixedcoalesce.php:55:14 non-existent-class class Mixedcoalesce\Nope does not exist
 mixedcoalesce.php:55:14 invalid-argument argument $type of Mixedcoalesce\show expects Mixedcoalesce\Nothing, mixed given
 mixedcoalesce.php:56:14 non-existent-class class Mixedcoalesce\Nope does not exist
@@ -3157,7 +3157,7 @@ vivifiedshapes.php:36:60 invalid-argument argument $type of Vivifiedshapes\show 
 vivifiedshapes.php:37:42 possibly-invalid-array-offset array key $v might have the invalid type mixed
 vivifiedshapes.php:37:61 invalid-argument argument $type of Vivifiedshapes\show expects Vivifiedshapes\Nothing, non-empty-array<non-empty-list> given
 vivifiedshapes.php:38:25 mixed-array-access offset 'b' accessed on mixed
-vivifiedshapes.php:38:70 invalid-argument argument $type of Vivifiedshapes\show expects Vivifiedshapes\Nothing, array{a: array{b: 1, c: 1}} given
+vivifiedshapes.php:38:70 invalid-argument argument $type of Vivifiedshapes\show expects Vivifiedshapes\Nothing, array{a: array{b?: 1, c: 1}} given
 vivifiedshapes.php:9:47 unused-local-parameter Vivifiedshapes\w never uses its parameter $gen
 vivifiedshapes.php:9:79 unused-local-parameter Vivifiedshapes\w never uses its parameter $na
 capturedarrays.php:22:5 unused-pure-result calling Capturedarrays\EP on its own has no effect: it is pure and its result is not used

@@ -728,7 +728,7 @@ bitwisestrings.php:8:1 void-without-effects Inspect\BitwiseStrings\strings retur
 33:30 3 => 3
 33:35 'a' => 'a'
 33:29 [3 => 'a'] => array{3: 'a'}
-33:9 array_map('strlen', [3 => 'a']) => non-empty-array<3, int<0, max>>
+33:9 array_map('strlen', [3 => 'a']) => array{3: int<0, max>}
 34:19 null => null
 34:26 3 => 3
 34:31 'a' => 'a'
@@ -781,7 +781,7 @@ bitwisestrings.php:8:1 void-without-effects Inspect\BitwiseStrings\strings retur
         array_pad($named, 5, 0),
         array_change_key_case($named, -1),
         array_change_key_case($named, CASE_LOWER),
-    ] => array{'a'|'b', array<'k'|int<0, max>, 'a'|'b'|'c'>, array{0: 'a', k: 'b'}, non-empty-list<1|2>, array{1}, list<1|2|3>, array<int|string, bool>, array{2, 3}, non-empty-array<3, int<0, max>>, array{3: 'a'}, array<string, list<string>>, non-empty-array<1|7|''|'1.5', 0>, non-empty-array<int|non-falsy-string, 0>, non-empty-array<int|string, int>, array<uppercase-string, int>, array<lowercase-string, int>}
+    ] => array{'a'|'b', array<'k'|int<0, max>, 'a'|'b'|'c'>, array{0: 'a', k: 'b'}, non-empty-list<1|2>, array{1}, list<1|2|3>, array<int|string, bool>, array{2, 3}, array{3: int<0, max>}, array{3: 'a'}, array<string, list<string>>, non-empty-array<1|7|''|'1.5', 0>, non-empty-array<int|non-falsy-string, 0>, non-empty-array<int|string, int>, array<uppercase-string, int>, array<lowercase-string, int>}
 24:5 scope $commands: array<string, array{commands: list<string>}>, $mixedKeys: array<int|string, bool>, $named: array<string, int>, $f: float, $sorted: array{b: 1, a: 2}, $shifted: array<'k'|int<0, max>, 'a'|'b'|'c'>, $unshifted: array{0: 'a', k: 'b'}, $ordered: non-empty-list<1|2>, $spliced: array{1}, $removed: list<1|2|3>, $taken: array<int|string, bool>
 44:18 enforced string $a
 44:29 enforced string $b
@@ -7051,7 +7051,7 @@ getclass.php:46:5 unread-variable variable $name is never read
 60:19 origin strtoupper(...) => strtoupper
 60:37 'a' => 'a'
 60:36 ['a'] => array{'a'}
-60:9 array_map(strtoupper(...), ['a']) => non-empty-list<uppercase-string>
+60:9 array_map(strtoupper(...), ['a']) => array{uppercase-string}
 60:9 scope $this: $this(HeldFacts\Holder), $any: callable(): mixed, $pure: pure-callable(int): int, $open: string|null, $own: string|null, $closed: string|null, $called: string|null, $kept: 'x', $mapped: string|null
 60:9 paths $this->open: 'x'
 61:22 $this => $this(HeldFacts\Holder)
@@ -15159,13 +15159,13 @@ steps.php:48:23 unused-foreach-value foreach value $row is never read
 7:5 scope $rows: list<array{int, string}>, $j: int, $n: 1
 8:15 $n => 2
 8:5 $nested = $n => 2
-8:5 scope $rows: non-empty-array<int, array{int, string}>, $j: int, $n: 2
+8:5 scope $rows: non-empty-array<int, array{int, string}|list{0: 1, 1?: string}>, $j: int, $n: 2
 9:10 1 => 1
 9:5 $n = 1 => 1
-9:5 scope $rows: non-empty-array<int, array{int, string}>, $j: int, $n: 2, $nested: 2
+9:5 scope $rows: non-empty-array<int, array{int, string}|list{0: 1, 1?: string}>, $j: int, $n: 2, $nested: 2
 10:14 [] => array{}
 10:5 $built = [] => array{}
-10:5 scope $rows: non-empty-array<int, array{int, string}>, $j: int, $n: 1, $nested: 2
+10:5 scope $rows: non-empty-array<int, array{int, string}|list{0: 1, 1?: string}>, $j: int, $n: 1, $nested: 2
 11:5 $built => array{}
 11:12 'a' => 'a'
 11:17 $n => 1
@@ -15174,13 +15174,13 @@ steps.php:48:23 unused-foreach-value foreach value $row is never read
 11:5 $built['a'][$n++]['r'] => 1
 11:30 1 => 1
 11:5 $built['a'][$n++]['r'] = 1 => 1
-11:5 scope $rows: non-empty-array<int, array{int, string}>, $j: int, $n: 1, $nested: 2, $built: array{}
+11:5 scope $rows: non-empty-array<int, array{int, string}|list{0: 1, 1?: string}>, $j: int, $n: 1, $nested: 2, $built: array{}
 12:13 $n => 2
 12:5 $deep = $n => 2
-12:5 scope $rows: non-empty-array<int, array{int, string}>, $j: int, $n: 2, $nested: 2, $built: array{a: array{1: array{r: 1}}}
+12:5 scope $rows: non-empty-array<int, array{int, string}|list{0: 1, 1?: string}>, $j: int, $n: 2, $nested: 2, $built: array{a: array{1: array{r: 1}}}
 13:10 1 => 1
 13:5 $n = 1 => 1
-13:5 scope $rows: non-empty-array<int, array{int, string}>, $j: int, $n: 2, $nested: 2, $built: array{a: array{1: array{r: 1}}}, $deep: 2
+13:5 scope $rows: non-empty-array<int, array{int, string}|list{0: 1, 1?: string}>, $j: int, $n: 2, $nested: 2, $built: array{a: array{1: array{r: 1}}}, $deep: 2
 14:5 $built => array{a: array{1: array{r: 1}}}
 14:12 $n => 1
 14:12 $n++ => 1
@@ -15188,19 +15188,19 @@ steps.php:48:23 unused-foreach-value foreach value $row is never read
 14:5 $built[$n++]['q'] => 1
 14:27 1 => 1
 14:5 $built[$n++]['q'] ??= 1 => 1
-14:5 scope $rows: non-empty-array<int, array{int, string}>, $j: int, $n: 1, $nested: 2, $built: array{a: array{1: array{r: 1}}}, $deep: 2
+14:5 scope $rows: non-empty-array<int, array{int, string}|list{0: 1, 1?: string}>, $j: int, $n: 1, $nested: 2, $built: array{a: array{1: array{r: 1}}}, $deep: 2
 15:18 $n => 2
 15:5 $coalesced = $n => 2
-15:5 scope $rows: non-empty-array<int, array{int, string}>, $j: int, $n: 2, $nested: 2, $built: array{a: array{1: array{r: 1}}, 1: array{q: 1}}, $deep: 2
+15:5 scope $rows: non-empty-array<int, array{int, string}|list{0: 1, 1?: string}>, $j: int, $n: 2, $nested: 2, $built: array{a: array{1: array{r: 1}}, 1: array{q: 1}}, $deep: 2
 16:10 1 => 1
 16:5 $n = 1 => 1
-16:5 scope $rows: non-empty-array<int, array{int, string}>, $j: int, $n: 2, $nested: 2, $built: array{a: array{1: array{r: 1}}, 1: array{q: 1}}, $deep: 2, $coalesced: 2
+16:5 scope $rows: non-empty-array<int, array{int, string}|list{0: 1, 1?: string}>, $j: int, $n: 2, $nested: 2, $built: array{a: array{1: array{r: 1}}, 1: array{q: 1}}, $deep: 2, $coalesced: 2
 17:17 1 => 1
 17:20 2 => 2
 17:23 3 => 3
 17:16 [1, 2, 3] => array{1, 2, 3}
 17:5 $numbers = [1, 2, 3] => array{1, 2, 3}
-17:5 scope $rows: non-empty-array<int, array{int, string}>, $j: int, $n: 1, $nested: 2, $built: array{a: array{1: array{r: 1}}, 1: array{q: 1}}, $deep: 2, $coalesced: 2
+17:5 scope $rows: non-empty-array<int, array{int, string}|list{0: 1, 1?: string}>, $j: int, $n: 1, $nested: 2, $built: array{a: array{1: array{r: 1}}, 1: array{q: 1}}, $deep: 2, $coalesced: 2
 18:5 $numbers => array{1, 2, 3}
 18:14 $n => 1
 18:14 $n++ => 1
@@ -15208,25 +15208,25 @@ steps.php:48:23 unused-foreach-value foreach value $row is never read
 18:5 offset exists $numbers[$n++]
 18:23 'a' => 'a'
 18:5 $numbers[$n++] .= 'a' => '2a'
-18:5 scope $rows: non-empty-array<int, array{int, string}>, $j: int, $n: 1, $nested: 2, $built: array{a: array{1: array{r: 1}}, 1: array{q: 1}}, $deep: 2, $coalesced: 2, $numbers: array{1, 2, 3}
+18:5 scope $rows: non-empty-array<int, array{int, string}|list{0: 1, 1?: string}>, $j: int, $n: 1, $nested: 2, $built: array{a: array{1: array{r: 1}}, 1: array{q: 1}}, $deep: 2, $coalesced: 2, $numbers: array{1, 2, 3}
 19:5 $numbers => array{1, '2a', 3}
 19:14 $n => 2
 19:14 $n++ => 2
 19:5 $numbers[$n++] => 3
 19:5 offset exists $numbers[$n++]
 19:5 $numbers[$n++]-- => 3
-19:5 scope $rows: non-empty-array<int, array{int, string}>, $j: int, $n: 2, $nested: 2, $built: array{a: array{1: array{r: 1}}, 1: array{q: 1}}, $deep: 2, $coalesced: 2, $numbers: array{1, '2a', 3}
+19:5 scope $rows: non-empty-array<int, array{int, string}|list{0: 1, 1?: string}>, $j: int, $n: 2, $nested: 2, $built: array{a: array{1: array{r: 1}}, 1: array{q: 1}}, $deep: 2, $coalesced: 2, $numbers: array{1, '2a', 3}
 20:17 $n => 3
 20:5 $compound = $n => 3
-20:5 scope $rows: non-empty-array<int, array{int, string}>, $j: int, $n: 3, $nested: 2, $built: array{a: array{1: array{r: 1}}, 1: array{q: 1}}, $deep: 2, $coalesced: 2, $numbers: array{1, '2a', 2}
+20:5 scope $rows: non-empty-array<int, array{int, string}|list{0: 1, 1?: string}>, $j: int, $n: 3, $nested: 2, $built: array{a: array{1: array{r: 1}}, 1: array{q: 1}}, $deep: 2, $coalesced: 2, $numbers: array{1, '2a', 2}
 21:11 $numbers => array{1, '2a', 2}
 21:20 $n => 3
 21:20 $n++ => 3
 21:11 $numbers[$n++] => mixed
-21:5 scope $rows: non-empty-array<int, array{int, string}>, $j: int, $n: 3, $nested: 2, $built: array{a: array{1: array{r: 1}}, 1: array{q: 1}}, $deep: 2, $coalesced: 2, $numbers: array{1, '2a', 2}, $compound: 3
+21:5 scope $rows: non-empty-array<int, array{int, string}|list{0: 1, 1?: string}>, $j: int, $n: 3, $nested: 2, $built: array{a: array{1: array{r: 1}}, 1: array{q: 1}}, $deep: 2, $coalesced: 2, $numbers: array{1, '2a', 2}, $compound: 3
 22:10 1 => 1
 22:5 $n = 1 => 1
-22:5 scope $rows: non-empty-array<int, array{int, string}>, $j: int, $n: 4, $nested: 2, $built: array{a: array{1: array{r: 1}}, 1: array{q: 1}}, $deep: 2, $coalesced: 2, $numbers: array{1, '2a', 2}, $compound: 3
+22:5 scope $rows: non-empty-array<int, array{int, string}|list{0: 1, 1?: string}>, $j: int, $n: 4, $nested: 2, $built: array{a: array{1: array{r: 1}}, 1: array{q: 1}}, $deep: 2, $coalesced: 2, $numbers: array{1, '2a', 2}, $compound: 3
 23:20 $numbers => array{1, '2a', 2}
 23:29 $n => 1
 23:29 $n++ => 1
@@ -15237,10 +15237,10 @@ steps.php:48:23 unused-foreach-value foreach value $row is never read
 23:43 0 => 0
 23:14 isset($numbers[$n++]) ? $n : 0 => 2
 23:5 $found = isset($numbers[$n++]) ? $n : 0 => 2
-23:5 scope $rows: non-empty-array<int, array{int, string}>, $j: int, $n: 1, $nested: 2, $built: array{a: array{1: array{r: 1}}, 1: array{q: 1}}, $deep: 2, $coalesced: 2, $numbers: array{1, '2a', 2}, $compound: 3
+23:5 scope $rows: non-empty-array<int, array{int, string}|list{0: 1, 1?: string}>, $j: int, $n: 1, $nested: 2, $built: array{a: array{1: array{r: 1}}, 1: array{q: 1}}, $deep: 2, $coalesced: 2, $numbers: array{1, '2a', 2}, $compound: 3
 24:10 1 => 1
 24:5 $n = 1 => 1
-24:5 scope $rows: non-empty-array<int, array{int, string}>, $j: int, $n: 2, $nested: 2, $built: array{a: array{1: array{r: 1}}, 1: array{q: 1}}, $deep: 2, $coalesced: 2, $numbers: array{1, '2a', 2}, $compound: 3, $found: 2
+24:5 scope $rows: non-empty-array<int, array{int, string}|list{0: 1, 1?: string}>, $j: int, $n: 2, $nested: 2, $built: array{a: array{1: array{r: 1}}, 1: array{q: 1}}, $deep: 2, $coalesced: 2, $numbers: array{1, '2a', 2}, $compound: 3, $found: 2
 25:20 $numbers => array{1, '2a', 2}
 25:29 $n => 1
 25:35 2 => 2
@@ -15251,10 +15251,10 @@ steps.php:48:23 unused-foreach-value foreach value $row is never read
 25:45 $n => 3
 25:14 isset($numbers[$n += 2]) ? 0 : $n => 3
 25:5 $grown = isset($numbers[$n += 2]) ? 0 : $n => 3
-25:5 scope $rows: non-empty-array<int, array{int, string}>, $j: int, $n: 1, $nested: 2, $built: array{a: array{1: array{r: 1}}, 1: array{q: 1}}, $deep: 2, $coalesced: 2, $numbers: array{1, '2a', 2}, $compound: 3, $found: 2
+25:5 scope $rows: non-empty-array<int, array{int, string}|list{0: 1, 1?: string}>, $j: int, $n: 1, $nested: 2, $built: array{a: array{1: array{r: 1}}, 1: array{q: 1}}, $deep: 2, $coalesced: 2, $numbers: array{1, '2a', 2}, $compound: 3, $found: 2
 26:10 1 => 1
 26:5 $n = 1 => 1
-26:5 scope $rows: non-empty-array<int, array{int, string}>, $j: int, $n: 3, $nested: 2, $built: array{a: array{1: array{r: 1}}, 1: array{q: 1}}, $deep: 2, $coalesced: 2, $numbers: array{1, '2a', 2}, $compound: 3, $found: 2, $grown: 3
+26:5 scope $rows: non-empty-array<int, array{int, string}|list{0: 1, 1?: string}>, $j: int, $n: 3, $nested: 2, $built: array{a: array{1: array{r: 1}}, 1: array{q: 1}}, $deep: 2, $coalesced: 2, $numbers: array{1, '2a', 2}, $compound: 3, $found: 2, $grown: 3
 27:18 1 => 1
 27:17 [1] => array{1}
 27:23 2 => 2
@@ -15262,7 +15262,7 @@ steps.php:48:23 unused-foreach-value foreach value $row is never read
 27:27 3 => 3
 27:16 [[1], [2], 3] => array{array{1}, array{2}, 3}
 27:5 $ordered = [[1], [2], 3] => array{array{1}, array{2}, 3}
-27:5 scope $rows: non-empty-array<int, array{int, string}>, $j: int, $n: 1, $nested: 2, $built: array{a: array{1: array{r: 1}}, 1: array{q: 1}}, $deep: 2, $coalesced: 2, $numbers: array{1, '2a', 2}, $compound: 3, $found: 2, $grown: 3
+27:5 scope $rows: non-empty-array<int, array{int, string}|list{0: 1, 1?: string}>, $j: int, $n: 1, $nested: 2, $built: array{a: array{1: array{r: 1}}, 1: array{q: 1}}, $deep: 2, $coalesced: 2, $numbers: array{1, '2a', 2}, $compound: 3, $found: 2, $grown: 3
 28:5 $ordered => array{array{1}, array{2}, 3}
 28:14 $n => 1
 28:14 $n++ => 1
@@ -15271,16 +15271,16 @@ steps.php:48:23 unused-foreach-value foreach value $row is never read
 28:5 $ordered[$n++][] => 2
 28:24 $n => 2
 28:5 $ordered[$n++][] = $n => 2
-28:5 scope $rows: non-empty-array<int, array{int, string}>, $j: int, $n: 1, $nested: 2, $built: array{a: array{1: array{r: 1}}, 1: array{q: 1}}, $deep: 2, $coalesced: 2, $numbers: array{1, '2a', 2}, $compound: 3, $found: 2, $grown: 3, $ordered: array{array{1}, array{2}, 3}
+28:5 scope $rows: non-empty-array<int, array{int, string}|list{0: 1, 1?: string}>, $j: int, $n: 1, $nested: 2, $built: array{a: array{1: array{r: 1}}, 1: array{q: 1}}, $deep: 2, $coalesced: 2, $numbers: array{1, '2a', 2}, $compound: 3, $found: 2, $grown: 3, $ordered: array{array{1}, array{2}, 3}
 29:10 0 => 0
 29:5 $i = 0 => 0
-29:5 scope $rows: non-empty-array<int, array{int, string}>, $j: int, $n: 2, $nested: 2, $built: array{a: array{1: array{r: 1}}, 1: array{q: 1}}, $deep: 2, $coalesced: 2, $numbers: array{1, '2a', 2}, $compound: 3, $found: 2, $grown: 3, $ordered: array{array{1}, array{2, 2}, 3}
+29:5 scope $rows: non-empty-array<int, array{int, string}|list{0: 1, 1?: string}>, $j: int, $n: 2, $nested: 2, $built: array{a: array{1: array{r: 1}}, 1: array{q: 1}}, $deep: 2, $coalesced: 2, $numbers: array{1, '2a', 2}, $compound: 3, $found: 2, $grown: 3, $ordered: array{array{1}, array{2, 2}, 3}
 30:12 $i => int<0, max>
 30:12 $i++ => int<0, max>
 30:19 3 => 3
 30:12 $i++ < 3 => bool
-30:22 scope $rows: non-empty-array<int, array{int, string}>, $j: int, $n: 2, $nested: 2, $built: array{a: array{1: array{r: 1}}, 1: array{q: 1}}, $deep: 2, $coalesced: 2, $numbers: array{1, '2a', 2}, $compound: 3, $found: 2, $grown: 3, $ordered: array{array{1}, array{2, 2}, 3}, $i: int<1, max>
-30:5 scope $rows: non-empty-array<int, array{int, string}>, $j: int, $n: 2, $nested: 2, $built: array{a: array{1: array{r: 1}}, 1: array{q: 1}}, $deep: 2, $coalesced: 2, $numbers: array{1, '2a', 2}, $compound: 3, $found: 2, $grown: 3, $ordered: array{array{1}, array{2, 2}, 3}, $i: 0
+30:22 scope $rows: non-empty-array<int, array{int, string}|list{0: 1, 1?: string}>, $j: int, $n: 2, $nested: 2, $built: array{a: array{1: array{r: 1}}, 1: array{q: 1}}, $deep: 2, $coalesced: 2, $numbers: array{1, '2a', 2}, $compound: 3, $found: 2, $grown: 3, $ordered: array{array{1}, array{2, 2}, 3}, $i: int<1, max>
+30:5 scope $rows: non-empty-array<int, array{int, string}|list{0: 1, 1?: string}>, $j: int, $n: 2, $nested: 2, $built: array{a: array{1: array{r: 1}}, 1: array{q: 1}}, $deep: 2, $coalesced: 2, $numbers: array{1, '2a', 2}, $compound: 3, $found: 2, $grown: 3, $ordered: array{array{1}, array{2, 2}, 3}, $i: 0
 33:13 $nested => 2
 33:22 $deep => 2
 33:29 $coalesced => 2
@@ -15290,7 +15290,7 @@ steps.php:48:23 unused-foreach-value foreach value $row is never read
 33:68 $ordered => array{array{1}, array{2, 2}, 3}
 33:78 $i => int<2, max>
 33:12 [$nested, $deep, $coalesced, $compound, $found, $grown, $ordered, $i] => array{2, 2, 2, 3, 2, 3, array{array{1}, array{2, 2}, 3}, int<2, max>}
-33:5 scope $rows: non-empty-array<int, array{int, string}>, $j: int, $n: 2, $nested: 2, $built: array{a: array{1: array{r: 1}}, 1: array{q: 1}}, $deep: 2, $coalesced: 2, $numbers: array{1, '2a', 2}, $compound: 3, $found: 2, $grown: 3, $ordered: array{array{1}, array{2, 2}, 3}, $i: int<2, max>
+33:5 scope $rows: non-empty-array<int, array{int, string}|list{0: 1, 1?: string}>, $j: int, $n: 2, $nested: 2, $built: array{a: array{1: array{r: 1}}, 1: array{q: 1}}, $deep: 2, $coalesced: 2, $numbers: array{1, '2a', 2}, $compound: 3, $found: 2, $grown: 3, $ordered: array{array{1}, array{2, 2}, 3}, $i: int<2, max>
 stepsonce.php:4:1 missing-iterable-value-type stepsOnce return type with no value type in iterable type array
 stepsonce.php:14:5 absent-coalesced-offset $built[$n++]['q'] on the left side of ?? is never set
 stepsonce.php:21:11 invalid-offset-unset offset 3 cannot be unset on array{1, '2a', 2}
@@ -15480,11 +15480,11 @@ subtractedmixed.php:8:5 unread-variable variable $rest is never read
 14:20 $two => 'b'|'c'
 14:13 scope $s: 'b'|'c', $two: 'b'|'c'
 15:14 '1' => '1'
-16:24 $s => string
-16:13 $numeric = $s => string
-16:13 scope $s: string
-17:20 $numeric => string
-17:13 scope $s: string, $numeric: string
+16:24 $s => numeric-string
+16:13 $numeric = $s => numeric-string
+16:13 scope $s: numeric-string
+17:20 $numeric => numeric-string
+17:13 scope $s: numeric-string, $numeric: numeric-string
 19:21 $s => string
 19:13 $rest = $s => string
 19:13 scope $s: string
@@ -15500,11 +15500,11 @@ subtractedmixed.php:8:5 unread-variable variable $rest is never read
 29:20 $one => 1
 29:13 scope $n: 1, $one: 1
 30:14 '2' => '2'
-31:20 $n => int<min, 0>|int<2, max>
-31:13 $two = $n => int<min, 0>|int<2, max>
-31:13 scope $n: int<min, 0>|int<2, max>
-32:20 $two => int<min, 0>|int<2, max>
-32:13 scope $n: int<min, 0>|int<2, max>, $two: int<min, 0>|int<2, max>
+31:20 $n => 2
+31:13 $two = $n => 2
+31:13 scope $n: 2
+32:20 $two => 2
+32:13 scope $n: 2, $two: 2
 26:5 scope $n: int
 34:12 $n => int<min, 0>|int<2, max>
 34:5 scope $n: int<min, 0>|int<2, max>

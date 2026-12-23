@@ -1153,7 +1153,7 @@ func neverInteger(key types.Type) bool {
 
 func (a *Analyzer) heldForWrite(d ast.ArrayDimFetch, held types.Type, s *scope) types.Type {
 	held = element(held)
-	if held.Kind() == types.KindMixed || !held.IsNil() && a.allOf(held, isArray) {
+	if held.Kind() == types.KindMixed || !held.IsNil() && a.allOf(held, generalArray) {
 		return held
 	}
 	if _, known := a.pathType(d.Expr(), s); known {
@@ -1199,7 +1199,7 @@ func (a *Analyzer) withElement(array, key, value types.Type) types.Type {
 			return ar.String(types.NonEmpty), true
 		case keyedShape(atom) && literalKey(key):
 			return a.withItem(atom, key, value), true
-		case keyedShape(atom) && atom.Unsealed():
+		case keyedShape(atom) && (atom.Unsealed() || a.oneOfKeys(key)):
 			return a.withSomeItem(atom, key, value), true
 		}
 		k, v := a.keyValue(atom)
@@ -1214,7 +1214,14 @@ func (a *Analyzer) vivified(key, value types.Type) types.Type {
 	if literalKey(key) {
 		return a.withItem(a.arena.Shape(types.ShapeSpec{}), key, value)
 	}
+	if a.oneOfKeys(key) {
+		return a.withSomeItem(a.arena.Shape(types.ShapeSpec{}), key, value)
+	}
 	return a.arena.Array(key, value, types.NonEmptySize)
+}
+
+func (a *Analyzer) oneOfKeys(key types.Type) bool {
+	return key.NumAtoms() <= maxCountedItems && a.allOf(key, literalKey)
 }
 
 func vivifies(atom types.Type) bool {
@@ -1264,6 +1271,9 @@ func (a *Analyzer) withSomeItem(shape, key, value types.Type) types.Type {
 			spec.Items = append(spec.Items, ar.ShapeItem(literal, value, true))
 		}
 	}
+	added := len(spec.Items) - shape.Len()
+	spec.List = shape.IsList() && (added == 0 || added == 1 && !hasOptionalItem(shape) && isList(spec.Items))
+	spec.UnorderedKeys = !shape.KeyOrderKnown() || added > 1 || hasOptionalItem(shape)
 	return ar.Shape(spec)
 }
 

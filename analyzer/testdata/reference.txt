@@ -776,6 +776,14 @@ checkedkeys.php:22:31 mixed-method-call method foo() called on mixed
 checkedkeys.php:23:31 mixed-method-call method foo() called on mixed
 checkedkeys.php:24:25 mixed-method-call method foo() called on mixed
 checkedkeys.php:25:25 mixed-method-call method foo() called on mixed
+chosenkeys.php:21:10 invalid-argument argument $type of Chosenkeys\show expects Chosenkeys\Nothing, list{0: string, 1?: string} given
+chosenkeys.php:23:5 possibly-undefined-array-index offset 0|1 might not exist on array{'x'}
+chosenkeys.php:24:10 invalid-argument argument $type of Chosenkeys\show expects Chosenkeys\Nothing, list{0: non-falsy-string, 1?: non-falsy-string} given
+chosenkeys.php:26:10 invalid-argument argument $type of Chosenkeys\show expects Chosenkeys\Nothing, array{a: 'z'|int, c: int, b?: 'z'} given
+chosenkeys.php:29:10 invalid-argument argument $type of Chosenkeys\show expects Chosenkeys\Nothing, non-empty-array{a?: string, b?: string} given
+chosenkeys.php:32:10 invalid-argument argument $type of Chosenkeys\show expects Chosenkeys\Nothing, list{0: string, 1: string, 2?: string} given
+chosenkeys.php:35:10 invalid-argument argument $type of Chosenkeys\show expects Chosenkeys\Nothing, array{0: 'x', 1: 'y', a?: string, b?: string} given
+chosenkeys.php:38:10 invalid-argument argument $type of Chosenkeys\show expects Chosenkeys\Nothing, array{a: array{b: 1}|array{b?: 1, c: 1}, b?: array{b?: 1, c: 1}} given
 classstringoffsets.php:4:52 trait-unused trait Classstringoffsets\T is used by no analysed class, so its methods are not analysed
 classstringoffsets.php:12:53 undefined-array-index offset 'zz zz' does not exist on array<interface-string, int>
 classstringoffsets.php:12:53 mixed-conversion echo cannot convert mixed
@@ -2725,6 +2733,45 @@ loosecomparisons.php:62:14 invalid-operand + on mixed and mixed
 loosecomparisons.php:62:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (array|float|int) given
 loosecomparisons.php:63:14 invalid-operand + on array<int>|int and mixed
 loosecomparisons.php:63:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<int>|int given
+loosemembership.php:18:9 loose-function-call in_array compares loosely unless its argument 3 is true
+loosemembership.php:19:14 invalid-argument argument $type of Loosemembership\show expects Loosemembership\Nothing, 'of'|'the'|'à' given
+loosemembership.php:20:14 invalid-argument argument $type of Loosemembership\show expects Loosemembership\Nothing, int<1, 3> given
+loosemembership.php:22:9 loose-function-call in_array compares loosely unless its argument 3 is true
+loosemembership.php:23:14 invalid-argument argument $type of Loosemembership\show expects Loosemembership\Nothing, 'the'|numeric-string given
+loosemembership.php:25:9 loose-function-call in_array compares loosely unless its argument 3 is true
+loosemembership.php:26:14 invalid-argument argument $type of Loosemembership\show expects Loosemembership\Nothing, numeric-string given
+loosemembership.php:28:9 loose-function-call in_array compares loosely unless its argument 3 is true
+loosemembership.php:29:14 invalid-argument argument $type of Loosemembership\show expects Loosemembership\Nothing, 1|2 given
+loosemembership.php:31:9 loose-function-call in_array compares loosely unless its argument 3 is true
+loosemembership.php:31:9 impossible-haystack-value 'a' in the haystack of in_array never equals the needle, which is int
+loosemembership.php:32:14 invalid-argument argument $type of Loosemembership\show expects Loosemembership\Nothing, 1 given
+loosemembership.php:34:9 loose-function-call in_array compares loosely unless its argument 3 is true
+loosemembership.php:35:14 invalid-argument argument $type of Loosemembership\show expects Loosemembership\Nothing, 'a'|'b' given
+loosemembership.php:37:9 loose-function-call in_array compares loosely unless its argument 3 is true
+loosemembership.php:38:14 invalid-argument argument $type of Loosemembership\show expects Loosemembership\Nothing, ''|'a'|null given
+loosemembership.php:40:9 loose-function-call in_array compares loosely unless its argument 3 is true
+loosemembership.php:41:14 invalid-argument argument $type of Loosemembership\show expects Loosemembership\Nothing, mixed given
+loosemembership.php:43:9 loose-function-call in_array compares loosely unless its argument 3 is true
+loosemembership.php:44:14 invalid-argument argument $type of Loosemembership\show expects Loosemembership\Nothing, bool given
+loosemembership.php:46:9 loose-function-call in_array compares loosely unless its argument 3 is true
+loosemembership.php:47:14 invalid-argument argument $type of Loosemembership\show expects Loosemembership\Nothing, true given
+loosemembership.php:49:9 loose-function-call in_array compares loosely unless its argument 3 is true
+loosemembership.php:50:14 invalid-argument argument $type of Loosemembership\show expects Loosemembership\Nothing, string given
+loosemembership.php:51:14 invalid-argument argument $type of Loosemembership\show expects Loosemembership\Nothing, non-empty-list<string> given
+loosemembership.php:53:9 loose-function-call in_array compares loosely unless its argument 3 is true
+loosemembership.php:54:14 invalid-argument argument $type of Loosemembership\show expects Loosemembership\Nothing, 'a' given
+loosemembership.php:56:9 loose-function-call in_array compares loosely unless its argument 3 is true
+loosemembership.php:57:14 invalid-argument argument $type of Loosemembership\show expects Loosemembership\Nothing, 'x'|'y' given
+loosemembership.php:58:14 invalid-argument argument $type of Loosemembership\show expects Loosemembership\Nothing, non-empty-array<int, 'x'|'y'> given
+loosemembership.php:61:14 invalid-argument argument $type of Loosemembership\show expects Loosemembership\Nothing, non-empty-array<int, 'x'|'y'> given
+loosemembership.php:63:9 loose-function-call in_array compares loosely unless its argument 3 is true
+loosemembership.php:64:14 invalid-argument argument $type of Loosemembership\show expects Loosemembership\Nothing, 1.0|2.0 given
+loosemembership.php:66:9 loose-function-call in_array compares loosely unless its argument 3 is true
+loosemembership.php:67:14 invalid-argument argument $type of Loosemembership\show expects Loosemembership\Nothing, 'a'|'b' given
+loosemembership.php:69:10 loose-function-call in_array compares loosely unless its argument 3 is true
+loosemembership.php:70:14 invalid-argument argument $type of Loosemembership\show expects Loosemembership\Nothing, string given
+loosemembership.php:72:10 loose-function-call in_array compares loosely unless its argument 3 is true
+loosemembership.php:73:14 invalid-argument argument $type of Loosemembership\show expects Loosemembership\Nothing, '1'|'b' given
 magicreceivers.php:4:65 missing-iterable-value-type Magicreceivers\R::__call has parameter $a with no value type in iterable type array
 magicreceivers.php:18:37 unused-local-parameter Magicreceivers\transform never uses its parameter $callback
 magicreceivers.php:18:48 unused-local-parameter Magicreceivers\transform never uses its parameter $default
@@ -2749,6 +2796,15 @@ mappedarrays.php:19:22 invalid-argument argument $callback of array_map expects 
 mappedarrays.php:21:22 invalid-argument argument $callback of array_map expects (callable(string, int): int<-1, 1>)|null, Closure(string, string): int<-1, 1> given
 mappedarrays.php:23:22 invalid-argument argument $callback of array_map expects (callable(string): int<-1, 1>)|null, 'strcmp' given
 mappedarrays.php:24:22 invalid-argument argument $callback of array_map expects (callable(mixed, mixed): 1)|null, Closure(int, int): 1 given
+mappedshapes.php:19:20 invalid-argument argument $callback of array_map expects (callable(int<0, 65535>|string): string)|null, 'rawurldecode' given
+mappedshapes.php:20:10 invalid-argument argument $type of Mappedshapes\show expects Mappedshapes\Nothing, array{scheme?: string, host?: string, port?: string, user?: string, pass?: string, path?: string, query?: string, fragment?: string} given
+mappedshapes.php:21:20 invalid-argument argument $callback of array_map expects (callable(int<0, 65535>|string): string)|null, Closure(string): string given
+mappedshapes.php:22:10 invalid-argument argument $type of Mappedshapes\show expects Mappedshapes\Nothing, array{scheme?: string, host?: string, port?: string, user?: string, pass?: string, path?: string, query?: string, fragment?: string} given
+mappedshapes.php:24:10 invalid-argument argument $type of Mappedshapes\show expects Mappedshapes\Nothing, array{scheme?: string, host?: string, port?: decimal-int-string, user?: string, pass?: string, path?: string, query?: string, fragment?: string} given
+mappedshapes.php:33:13 non-boolean-condition ! expects a boolean, 0|1 given
+mappedshapes.php:37:18 invalid-argument argument $type of Mappedshapes\show expects Mappedshapes\Nothing, list{0: string, 1?: string} given
+mappedshapes.php:38:13 possibly-undefined-array-index offset 0|1 might not exist on list{0: string, 1?: string}
+mappedshapes.php:41:10 invalid-argument argument $type of Mappedshapes\show expects Mappedshapes\Nothing, list{0: string, 1?: string} given
 membershipkinds.php:5:27 non-boolean-condition ! expects a boolean, int|false given
 membershipkinds.php:6:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-string given
 membershipkinds.php:7:53 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 'b' given
@@ -2886,6 +2942,14 @@ mirroredsource.php:377:18 invalid-argument argument $shown of App\MirroredSource
 mirroredsource.php:379:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, null given
 mirroredsource.php:389:22 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, App\MirroredSource\Node given
 mirroredsource.php:392:22 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, App\MirroredSource\Node|null given
+missingelements.php:20:10 invalid-argument argument $type of Missingelements\show expects Missingelements\Nothing, non-empty-array<string, array{b: int}|array{b?: int, c: 1}> given
+missingelements.php:21:10 invalid-argument argument $type of Missingelements\show expects Missingelements\Nothing, array{b?: int, c: 1} given
+missingelements.php:23:10 invalid-argument argument $type of Missingelements\show expects Missingelements\Nothing, array{a: array{b?: int, c: 1}} given
+missingelements.php:25:10 invalid-argument argument $type of Missingelements\show expects Missingelements\Nothing, non-empty-array<string, list<int>> given
+missingelements.php:27:10 invalid-argument argument $type of Missingelements\show expects Missingelements\Nothing, non-empty-array<string, array<string, int>> given
+missingelements.php:28:10 possibly-undefined-array-index offset 'b' might not exist on array{b: int}|array{b?: int, c: 1}
+missingelements.php:28:5 unread-variable variable $z is never read
+missingelements.php:36:12 possibly-undefined-array-index offset 'b' might not exist on array{b?: int, c: 1}
 mixedaccumulators.php:14:38 invalid-operand + on (array|float|int) and mixed
 mixedaccumulators.php:14:64 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (array|float|int) given
 mixedaccumulators.php:15:69 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (array|float|int) given
@@ -3324,6 +3388,9 @@ negatedconditions.php:31:12 invalid-argument argument $values of PHPStan\dumpTyp
 negatedconditions.php:32:8 invalid-array-access offset 3 accessed on list<string>|false
 negatedconditions.php:33:3 invalid-array-access offset [] accessed on list<string>|false
 negatedconditions.php:34:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-list<string> given
+nestedwrites.php:18:10 invalid-argument argument $type of Nestedwrites\show expects Nestedwrites\Nothing, array{a: array{b: 1}|array{b?: 1, c: 1}, b?: array{b?: 1, c: 1}} given
+nestedwrites.php:21:10 invalid-argument argument $type of Nestedwrites\show expects Nestedwrites\Nothing, array{a: array{b: 'x'}|array{b: 1}, b?: array{b: 'x'}} given
+nestedwrites.php:24:10 invalid-argument argument $type of Nestedwrites\show expects Nestedwrites\Nothing, array{a: array{b: 1}|array{b?: 1, 0: 2}, b?: array{b?: 1, 0: 2}} given
 nullableoffsets.php:11:8 undefined-array-index offset 'a' does not exist on null
 nullableoffsets.php:11:8 mixed-conversion echo cannot convert mixed
 nullableoffsets.php:12:8 undefined-array-index offset 'a' does not exist on null
