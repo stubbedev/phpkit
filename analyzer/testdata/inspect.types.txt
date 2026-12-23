@@ -862,6 +862,69 @@ builtinkeys.php:10:1 missing-iterable-value-type Inspect\BuiltinKeys\keys return
 builtinkeys.php:44:1 missing-iterable-value-type Inspect\BuiltinKeys\scalars return type with no value type in iterable type array
 builtinkeys.php:46:5 impossible-condition is_callable($n, true, $name) is always false
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+5:18 enforced \EvStat $stat
+5:33 enforced \MessagePackUnpacker $unpacker
+5:65 enforced \Redis $redis
+5:80 enforced \RedisArray $servers
+5:102 enforced \Ds\Map $map
+5:116 enforced \ImagickDraw $draw
+5:136 enforced \EventBuffer $buffer
+5:158 enforced \EventHttpRequest $request
+5:186 enforced \BcMath\Number $number
+5:210 enforced string $text
+7:15 '0' => '0'
+7:5 $offset = '0' => '0'
+7:5 scope $stat: EvStat, $unpacker: MessagePackUnpacker, $redis: Redis, $servers: RedisArray, $map: Ds\Map, $draw: ImagickDraw, $buffer: EventBuffer, $request: EventHttpRequest, $number: BcMath\Number, $text: string
+8:5 $unpacker => MessagePackUnpacker
+8:24 $text => string
+8:31 $offset => '0'
+8:5 $unpacker->execute($text, $offset) => mixed
+8:5 scope $stat: EvStat, $unpacker: MessagePackUnpacker, $redis: Redis, $servers: RedisArray, $map: Ds\Map, $draw: ImagickDraw, $buffer: EventBuffer, $request: EventHttpRequest, $number: BcMath\Number, $text: string, $offset: '0'
+11:9 $offset => int
+12:9 $stat => EvStat
+12:9 $stat->attr() => array|false
+13:9 $redis => Redis
+13:9 $redis->getTransferredBytes() => array{int, int}
+14:9 $redis => Redis
+14:31 $text => string
+14:9 $redis->sortDescAlpha($text) => array|false
+15:9 $draw => ImagickDraw
+15:9 $draw->getClipPath() => string|false
+16:9 $draw => ImagickDraw
+16:9 $draw->getFontStyle() => int<0, 5>
+17:9 $buffer => EventBuffer
+17:25 1 => 1
+17:9 $buffer->substr(1) => string|false
+18:9 $request => EventHttpRequest
+18:9 $request->getUri() => string|null
+19:9 $redis => Redis
+19:9 $redis->getPort() => int|false
+20:9 $number => BcMath\Number
+20:25 3 => 3
+20:9 $number->divmod(3) => array{BcMath\Number, BcMath\Number}
+21:9 $servers => RedisArray
+21:9 $servers->bgsave() => array|false
+22:9 $map => Ds\Map
+22:9 $map->jsonSerialize() => array|stdClass
+10:12 [
+        $offset,
+        $stat->attr(),
+        $redis->getTransferredBytes(),
+        $redis->sortDescAlpha($text),
+        $draw->getClipPath(),
+        $draw->getFontStyle(),
+        $buffer->substr(1),
+        $request->getUri(),
+        $redis->getPort(),
+        $number->divmod(3),
+        $servers->bgsave(),
+        $map->jsonSerialize(),
+    ] => array{int, array|false, array{int, int}, array|false, string|false, int<0, 5>, string|false, string|null, int|false, array{BcMath\Number, BcMath\Number}, array|false, array|stdClass}
+10:5 scope $stat: EvStat, $unpacker: MessagePackUnpacker, $redis: Redis, $servers: RedisArray, $map: Ds\Map, $draw: ImagickDraw, $buffer: EventBuffer, $request: EventHttpRequest, $number: BcMath\Number, $text: string, $offset: int
+builtinmethodresults.php:5:1 missing-type-arguments BuiltinMethodResults\results has parameter $map with generic Ds\Map but no type arguments
+builtinmethodresults.php:5:1 missing-iterable-value-type BuiltinMethodResults\results return type with no value type in iterable type array
+builtinmethodresults.php:17:9 too-few-arguments EventBuffer::substr expects at least 2 arguments, 1 given
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 6:41 enforced \Collator $collator
 6:62 enforced \DateTimeImmutable $at
 6:86 enforced \NumberFormatter $format

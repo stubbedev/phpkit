@@ -817,6 +817,114 @@ function xhprof_disable() {}
 
 /** @return array<string, string>|null */
 function xhprof_sample_disable() {}
+
+class EventBuffer
+{
+    /** @return string|false */
+    public function substr($start, $length) {}
+}
+
+class EventHttpRequest
+{
+    /** @return string|null */
+    public function getHost() {}
+
+    /** @return string|null */
+    public function getUri() {}
+}
+
+class EvStat
+{
+    /** @return array|false */
+    public function attr() {}
+}
+
+class MessagePackUnpacker
+{
+    /** @param-out int $offset */
+    public function execute($str, &$offset) {}
+}
+
+class ImagickDraw
+{
+    /** @return string|false */
+    public function getClipPath() {}
+
+    /** @return string|false */
+    public function getFont() {}
+
+    /** @return string|false */
+    public function getFontFamily() {}
+
+    /** @return int<0, 10> */
+    public function getFontStretch() {}
+
+    /** @return int<0, 5> */
+    public function getFontStyle() {}
+
+    /** @return int */
+    public function getTextDirection() {}
+
+    /** @return string|false */
+    public function getTextEncoding() {}
+}
+
+class Redis
+{
+    /** @return array{int, int} */
+    public function getTransferredBytes() {}
+
+    /** @return int|false */
+    public function getDBNum() {}
+
+    /** @return string|false */
+    public function getHost() {}
+
+    /** @return string|false|null */
+    public function getPersistentID() {}
+
+    /** @return int|false */
+    public function getPort() {}
+
+    /** @return float|false */
+    public function getReadTimeout() {}
+
+    /** @return array|false */
+    public function sortAsc($key) {}
+
+    /** @return array|false */
+    public function sortAscAlpha($key) {}
+
+    /** @return array|false */
+    public function sortDesc($key) {}
+
+    /** @return array|false */
+    public function sortDescAlpha($key) {}
+}
+
+class RedisArray
+{
+    /** @return array|false */
+    public function bgsave() {}
+}
+}
+
+namespace BcMath {
+
+class Number
+{
+    /** @return array{\BcMath\Number, \BcMath\Number} */
+    public function divmod($num) {}
+}
+}
+
+namespace Ds {
+
+class Map
+{
+    /** @return array|\stdClass */
+    public function jsonSerialize() {}
+}
 }
 
 namespace Brotli {
