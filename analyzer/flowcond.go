@@ -163,7 +163,11 @@ func settled(t types.Type) bool {
 			if atom.Subtracted().IsNil() {
 				return false
 			}
-		case types.KindNone, types.KindNever, types.KindVoid, types.KindTemplate, types.KindParamRef,
+		case types.KindTemplate:
+			if !settled(atom.Bound()) {
+				return false
+			}
+		case types.KindNone, types.KindNever, types.KindVoid, types.KindParamRef,
 			types.KindConditional, types.KindOperator, types.KindClassConst, types.KindAlias:
 			return false
 		}
@@ -176,8 +180,13 @@ func (a *Analyzer) known(t types.Type) bool {
 		return false
 	}
 	for i := range t.NumAtoms() {
-		if atom := t.Atom(i); atom.Kind() == types.KindNamed {
+		switch atom := t.Atom(i); atom.Kind() {
+		case types.KindNamed:
 			if _, ok := a.classNamed(atom.Class()); !ok {
+				return false
+			}
+		case types.KindTemplate:
+			if !a.known(atom.Bound()) {
 				return false
 			}
 		}

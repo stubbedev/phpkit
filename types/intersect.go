@@ -92,6 +92,12 @@ func (c *Checker) intersectKinds(dst *Arena, x, y Type) Type {
 	if c.boundExcludes(dst, x, y) || c.boundExcludes(dst, y, x) || c.memberExcludes(dst, x, y) || c.memberExcludes(dst, y, x) {
 		return dst.Never()
 	}
+	if x.Kind() == KindTemplate && !freeBound(x.Bound()) && y.Kind() == KindMixed {
+		return dst.withBound(x, c.intersect(dst, x.Bound(), y))
+	}
+	if y.Kind() == KindTemplate && !freeBound(y.Bound()) && x.Kind() == KindMixed {
+		return dst.withBound(y, c.intersect(dst, y.Bound(), x))
+	}
 	if deferred.has(x.Kind()) || deferred.has(y.Kind()) {
 		return dst.Intersection(x, y)
 	}

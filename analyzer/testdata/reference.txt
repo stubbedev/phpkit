@@ -327,6 +327,26 @@ bitmaskmemory.php:28:32 invalid-argument argument $values of PHPStan\dumpType ex
 bitmaskmemory.php:29:20 non-boolean-condition if expects a boolean, int<0, 6> given
 bitmaskmemory.php:29:35 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int<1, 6> given
 bitmaskmemory.php:29:49 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int<0, 6> given
+boundedconditions.php:23:18 redundant-condition $case instanceof \BackedEnum is always true
+boundedconditions.php:32:13 redundant-condition $x instanceof \BackedEnum is always true
+boundedconditions.php:35:13 impossible-condition $x === null is always false
+boundedconditions.php:38:13 redundant-condition is_object($x) is always true
+boundedconditions.php:41:13 impossible-condition is_int($x) is always false
+boundedconditions.php:53:13 impossible-condition $o === null is always false
+boundedconditions.php:56:13 impossible-condition $o === false is always false
+boundedconditions.php:62:27 redundant-condition is_string($o) is always true
+boundedconditions.php:65:13 redundant-condition is_scalar($o) is always true
+boundedconditions.php:68:13 loose-comparison loose comparison with ==
+boundedconditions.php:82:35 redundant-condition \is_scalar($default) is always true
+boundedconditions.php:82:13 impossible-condition null !== $default && !\is_scalar($default) is always false
+boundedconditions.php:82:13 impossible-condition null !== $default && !\is_scalar($default) && !$default instanceof \Stringable is always false
+boundedconditions.php:90:20 mixed-conversion (string) cannot convert mixed
+boundedconditions.php:100:18 dead-catch Exception is caught, but the try block never throws it
+boundedconditions.php:96:43 unused-local-parameter Boundedconditions\C::g never uses its parameter $fallback
+boundedconditions.php:107:9 dynamic-name-access a method is accessed by a dynamic name
+boundedconditions.php:108:9 dynamic-name-access a method is accessed by a dynamic name
+boundedconditions.php:109:9 dynamic-name-access a method is accessed by a dynamic name
+boundedconditions.php:109:9 non-existent-method method Boundedconditions\C::Boundedconditions\C::h() does not exist
 boundtemplates.php:20:22 unused-local-parameter Boundtemplates\make never uses its parameter $c
 boundtemplates.php:24:23 unused-local-parameter Boundtemplates\makem never uses its parameter $c
 boundtemplates.php:29:23 unused-local-parameter Boundtemplates\make2 never uses its parameter $c
@@ -3320,6 +3340,22 @@ mixedsums.php:13:31 invalid-argument argument $values of PHPStan\dumpType expect
 mixedsums.php:13:41 invalid-operand + on mixed and mixed
 mixedsums.php:13:59 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (float|int) given
 mixedsums.php:13:74 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
+narrowedbounds.php:20:27 redundant-condition is_string($o) is always true
+narrowedbounds.php:23:27 redundant-condition is_string($p) is always true
+narrowedbounds.php:27:18 invalid-argument argument $type of Narrowedbounds\show expects Narrowedbounds\Nothing, K&int given
+narrowedbounds.php:29:18 invalid-argument argument $type of Narrowedbounds\show expects Narrowedbounds\Nothing, K given
+narrowedbounds.php:32:18 invalid-argument argument $type of Narrowedbounds\show expects Narrowedbounds\Nothing, (K&int)&1 given
+narrowedbounds.php:34:18 invalid-argument argument $type of Narrowedbounds\show expects Narrowedbounds\Nothing, (K&int)|K given
+narrowedbounds.php:36:13 non-boolean-condition if expects a boolean, ((K&int)&1)|(K&int)|K given
+narrowedbounds.php:37:18 invalid-argument argument $type of Narrowedbounds\show expects Narrowedbounds\Nothing, ((K&int)&1)|((K&int)&mixed)|K given
+narrowedbounds.php:39:18 invalid-argument argument $type of Narrowedbounds\show expects Narrowedbounds\Nothing, ((K&int)&empty)|K given
+narrowedbounds.php:50:18 invalid-argument argument $type of Narrowedbounds\show expects Narrowedbounds\Nothing, T&null given
+narrowedbounds.php:52:18 invalid-argument argument $type of Narrowedbounds\show expects Narrowedbounds\Nothing, T given
+narrowedbounds.php:54:13 non-boolean-condition if expects a boolean, O given
+narrowedbounds.php:55:18 invalid-argument argument $type of Narrowedbounds\show expects Narrowedbounds\Nothing, O given
+narrowedbounds.php:57:22 invalid-argument argument $type of Narrowedbounds\show expects Narrowedbounds\Nothing, O&DateTime given
+narrowedbounds.php:59:22 invalid-argument argument $type of Narrowedbounds\show expects Narrowedbounds\Nothing, O given
+narrowedbounds.php:62:18 invalid-argument argument $type of Narrowedbounds\show expects Narrowedbounds\Nothing, O given
 narrowedcommands.php:7:16 missing-iterable-value-type Narrowedcommands\App::$commands type with no value type in iterable type array
 narrowedcommands.php:9:2 missing-iterable-value-type Narrowedcommands\App::f has parameter $names with no value type in iterable type array
 narrowedcommands.php:30:2 missing-iterable-value-type Narrowedcommands\App::g has parameter $names with no value type in iterable type array
