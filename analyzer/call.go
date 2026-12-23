@@ -2038,7 +2038,7 @@ func (a *Analyzer) call(c ast.Call, s *scope) types.Type {
 	}
 	a.pureCalled(c.Expr(), d, args)
 	a.unusedResult(c.Expr(), d, args)
-	params := a.memberParams(fn)
+	params := a.comparatorParams(fn, a.memberParams(fn), c.Args(), args)
 	if !c.Args().RestPlaceholder() {
 		a.looseCall(fn, params, args, c.Span())
 		a.builtinCall(c.Expr(), fn.Name(), params, args)
