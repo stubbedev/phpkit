@@ -1429,7 +1429,11 @@ func (a *Analyzer) inferAtom(param, atom types.Type, binds *[]bound) {
 
 func (a *Analyzer) inferIntersection(param, atom types.Type, binds *[]bound) {
 	met := (*binds)[len(*binds):]
+	callable := callableIntersection(atom)
 	for part := range atom.Elems() {
+		if callable && (part.Kind() == types.KindArray || part.Kind() == types.KindList) {
+			part = a.arena.CallableArray()
+		}
 		inner := met[len(met):]
 		a.infer(param, part, &inner)
 		for _, b := range inner {
@@ -2367,16 +2371,39 @@ func (a *Analyzer) class(ref ast.Expr, s *scope) (classTarget, bool) {
 
 func (a *Analyzer) classOfType(t types.Type) (classTarget, bool) {
 	target := a.classesOfType(t)
-	object := target.receiver
-	if object.NumAtoms() == 1 && object.Kind() == types.KindTemplate {
-		object = object.Bound()
-	}
+	object := declaringPart(target.receiver)
 	if object.NumAtoms() == 1 && object.Kind() == types.KindNamed {
 		k, ok := a.classNamed(object.Class())
 		target.class = k
 		return target, ok
 	}
 	return target, false
+}
+
+// declaringPart gives the one class that an object is known by.
+func declaringPart(t types.Type) types.Type {
+	if t.NumAtoms() != 1 {
+		return t
+	}
+	switch t.Kind() {
+	case types.KindTemplate:
+		return declaringPart(t.Bound())
+	case types.KindIntersection:
+		var named types.Type
+		for part := range t.Elems() {
+			switch part = declaringPart(part); {
+			case part.Kind() != types.KindNamed:
+			case named.IsNil():
+				named = part
+			default:
+				return t
+			}
+		}
+		if !named.IsNil() {
+			return named
+		}
+	}
+	return t
 }
 
 func (a *Analyzer) classesOfType(t types.Type) classTarget {

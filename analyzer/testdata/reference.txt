@@ -402,6 +402,11 @@ callablearity.php:8:13 invalid-return-statement Callablearity\f returns callable
 callablearity.php:9:10 impossible-condition $x ? $a : static function (int $i): void { echo $i; } is always false
 callablearity.php:7:20 unused-local-parameter Callablearity\f never uses its parameter $c
 callablearity.php:16:3 invalid-return-statement Callablearity\g returns array{a?: (callable(int, int): mixed)|(Closure(int): void), c?: (callable(int, int): mixed)|(Closure(int): void), b?: string, ...}, declared array{a?: callable(int): mixed, c?: callable(int): mixed, b?: string, ...}
+callablearrays.php:45:5 undetermined-template @template TV of Callablearrays\It::d is not used by any parameter
+callablearrays.php:55:5 undetermined-template @template TK of Callablearrays\It::e is not used by any parameter
+callablearrays.php:15:9 invalid-return-statement Callablearrays\It::a returns ArrayIterator<0|1|TK, object|non-falsy-string|TV>, declared Traversable<TK, TV>
+callablearrays.php:26:9 invalid-return-statement Callablearrays\It::b returns ArrayIterator<int|TK, mixed>, declared Traversable<TK, TV>
+callablearrays.php:69:13 invalid-return-statement Callablearrays\It::f returns ArrayIterator<0|1|TK, object|non-falsy-string|TV>, declared Traversable<TK, TV>
 callableguards.php:9:13 impossible-condition !\is_callable($config['handler']) is always false
 callableguards.php:8:49 unused-assignment value assigned to $config['handler'] is never read
 callableguards.php:12:78 impossible-condition !is_callable($config['handler']) is always false
@@ -858,9 +863,9 @@ closuredefaults.php:26:48 invalid-argument argument $values of PHPStan\dumpType 
 closuredefaults.php:27:82 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 closuredefaults.php:27:9 unused-expression the result of this expression is not used
 closuredefaults.php:30:57 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, callable&array<mixed, mixed> given
-closuredefaults.php:30:71 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Closuredefaults\Col<array-key, mixed> given
-closuredefaults.php:31:59 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
-closuredefaults.php:31:73 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
+closuredefaults.php:30:71 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Closuredefaults\Col<0|1, object|non-falsy-string> given
+closuredefaults.php:31:59 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, object|non-falsy-string given
+closuredefaults.php:31:73 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 0|1 given
 closurereturnkinds.php:12:13 unused-local-parameter Closurereturnkinds\tr never uses its parameter $value
 closurereturnkinds.php:12:30 unused-local-parameter Closurereturnkinds\tr never uses its parameter $callback
 closurereturnkinds.php:20:30 unused-local-parameter Closurereturnkinds\co never uses its parameter $callback
@@ -1601,6 +1606,10 @@ emptiedaccumulators.php:12:22 invalid-argument argument $values of PHPStan\dumpT
 emptiedaccumulators.php:15:22 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{k: int} given
 emptiedaccumulators.php:18:18 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{k: int, j: int<0, max>} given
 emptiedaccumulators.php:20:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{}|array{k: int, j: int<0, max>} given
+enumstrings.php:18:13 invalid-return-statement Enumstrings\It::a returns class-string<I&BackedEnum>, declared Enumstrings\P
+enumstrings.php:30:13 invalid-return-statement Enumstrings\It::b returns I&BackedEnum, declared Enumstrings\P
+enumstrings.php:42:45 invalid-argument argument $value of BackedEnum::from expects int|string, mixed given
+enumstrings.php:42:13 invalid-return-statement Enumstrings\It::c returns I&BackedEnum, declared Enumstrings\P
 evaluatedstatements.php:5:135 missing-iterable-value-type Evaluatedstatements\P::sa return type with no value type in iterable type array
 evaluatedstatements.php:8:8 impossible-condition is_null($a = s()) is always false
 evaluatedstatements.php:9:8 impossible-condition is_null($b = static::st()) is always false
