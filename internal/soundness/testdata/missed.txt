@@ -5,6 +5,7 @@ features/templateoperands.php:60 TypeError: Unsupported operand types: ArrayObje
 features/templateoperands.php:63 TypeError: Unsupported operand types: int + array, and that function has other reports
 implicit/magicreads.php:15 Undefined property: Magicreads\S::$magic, and that function has other reports
 inspect/builtinkeys.php:37 unexpected NAN value was coerced to string
+inspect/builtinresults.php:16 ValueError: Path must not be empty, and that function has other reports
 inspect/builtins.php:21 Error: SimpleXMLElement is not properly initialized, and that function has other reports
 inspect/builtins.php:152 ValueError: Variable is not assigned by any conversion specifiers
 inspect/callables.php:30 Error: Iterator not initialized or already consumed

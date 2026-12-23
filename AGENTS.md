@@ -52,4 +52,6 @@ outputs from files under the package's `testdata` directory instead of literals.
 ## Development
 
 Tools come from the Nix flake: run commands through `nix develop --command ...`
-(or `direnv allow`). `just check` runs vet, lint, test and build.
+(or `direnv allow`). `just check` runs vet, lint, test and build. Tests
+run in the Docker image of `docker/Dockerfile`, which has every PHP extension:
+use `just test`, and add a missing extension there instead of skipping a test.

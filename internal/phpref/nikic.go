@@ -3,6 +3,7 @@ package phpref
 import (
 	"encoding/base64"
 	"fmt"
+	"os"
 	"strings"
 	"testing"
 
@@ -12,6 +13,7 @@ import (
 const (
 	Skipped          = "skip"
 	nikicMinVersion  = token.PHP84
+	imageVersion     = token.PHP85
 	containerCommand = "docker"
 	nikicPrologue    = `    static $parser;
     if (!$parser) {
@@ -24,6 +26,8 @@ const (
 	nikicEpilogue = `
     sort($lines);
     echo $path, "\t", base64_encode(implode("\n", $lines)), "\n";`
+	imageEnvVar      = "PHPKIT_IN_IMAGE"
+	msgOutsideImage  = "needs PHP with every extension: run it with just test"
 	msgNoLocalPHP    = "needs a local PHP %s or later to load the corpus"
 	msgDecoding      = "decoding the result for %s: %v"
 	spanFormat       = "%d-%d"
@@ -39,6 +43,16 @@ const (
 func NikicPHP(t testing.TB) PHP {
 	t.Helper()
 	return LocalPHP(t, nikicMinVersion)
+}
+
+// ImagePHP gives the PHP of the image that docker/Dockerfile builds, which has
+// the extensions the builtin stubs describe.
+func ImagePHP(t testing.TB) PHP {
+	t.Helper()
+	if os.Getenv(imageEnvVar) == token.TextNone {
+		t.Skip(msgOutsideImage)
+	}
+	return LocalPHP(t, imageVersion)
 }
 
 func LocalPHP(t testing.TB, minimum token.Version) PHP {

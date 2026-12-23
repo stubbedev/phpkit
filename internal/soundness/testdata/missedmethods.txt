@@ -1,21 +1,20 @@
-methods/ArrayObject.php Undefined array key ""
-methods/ArrayIterator.php Undefined array key ""
+methods/ArrayObject.php Undefined array key "x y"
+methods/ArrayIterator.php Undefined array key "x y"
 methods/SplPriorityQueue.php Object of class Closure could not be converted to float
 methods/RecursiveArrayIterator.php Array to string conversion
-methods/SplTempFileObject.php ValueError: SplFileObject::fputcsv(): Argument #2 ($separator) must be a single character
-methods/SplFileInfo.php TypeError: SplFileInfo::getFileInfo(): Argument #1 ($class) must be a class name derived from SplFileInfo or null, a given
-methods/WeakMap.php Error: Object stdClass#42 not contained in WeakMap
+methods/SplTempFileObject.php ValueError: SplFileObject::fgetcsv(): Argument #1 ($separator) must be a single character
+methods/SplFileInfo.php TypeError: SplFileInfo::getFileInfo(): Argument #1 ($class) must be a class name derived from SplFileInfo or null, 1e3 given
+methods/WeakMap.php Error: Object ArrayObject# not contained in WeakMap
 methods/ReflectionClass.php ValueError: ReflectionClass::getAttributes(): Argument #2 ($flags) must be a valid attribute filter flag
 methods/ReflectionObject.php ValueError: ReflectionClass::getAttributes(): Argument #2 ($flags) must be a valid attribute filter flag
-methods/ReflectionMethod.php ValueError: ReflectionFunctionAbstract::getAttributes(): Argument #2 ($flags) must be a valid attribute filter flag
-methods/ReflectionFunction.php Error: Class "é" not found
+methods/ReflectionFunction.php ValueError: ReflectionFunctionAbstract::getAttributes(): Argument #2 ($flags) must be a valid attribute filter flag
 methods/ReflectionParameter.php ValueError: ReflectionParameter::getAttributes(): Argument #2 ($flags) must be a valid attribute filter flag
-methods/ReflectionProperty.php TypeError: ReflectionProperty::getValue(): Argument #1 ($object) must be provided for instance properties
+methods/ReflectionProperty.php ValueError: ReflectionProperty::getAttributes(): Argument #2 ($flags) must be a valid attribute filter flag
 methods/ReflectionEnum.php ValueError: ReflectionClass::getAttributes(): Argument #2 ($flags) must be a valid attribute filter flag
 methods/DOMDocument.php ValueError: DOMNode::C14N(): Argument #3 ($xpath) must have a "query" key
 methods/DOMElement.php Error: Node must be associated with a document
-methods/SimpleXMLElement.php ValueError: Path must not be empty
+methods/SimpleXMLElement.php Error: Call to undefined method SimpleXMLElement::offsetExists()
 methods/NumberFormatter.php ValueError: NumberFormatter::format(): Argument #2 ($type) must be a NumberFormatter::TYPE_* constant
-methods/Collator.php Object of class stdClass could not be converted to int
-methods/IntlDateFormatter.php ValueError: IntlDateFormatter::create(): Argument #1 ($locale) "1e3" is invalid
-methods/Closure.php Cannot bind closure to scope of internal class ArrayObject, this will be an error in PHP 9
+methods/Collator.php Object of class Closure could not be converted to int
+methods/IntlDateFormatter.php ValueError: IntlDateFormatter::create(): Argument #1 ($locale) "1 " is invalid
+methods/Closure.php Cannot bind closure to scope of internal class DateTimeImmutable, this will be an error in PHP 9

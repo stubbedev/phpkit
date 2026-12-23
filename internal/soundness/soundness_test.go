@@ -37,6 +37,7 @@ const (
 	missedGolden  = "testdata/missed.txt"
 	driverPath    = "testdata/driver.php"
 	iniPath       = "testdata/php.ini"
+	skippedPath   = "testdata/skippedbuiltins.txt"
 
 	projectChecks   = "checks"
 	projectFeatures = "features"
@@ -49,6 +50,8 @@ const (
 
 	classMapName = "classes.php"
 	driverName   = "driver.php"
+	workSuffix   = ".work"
+	workMode     = 0o700
 	callsSuffix  = ".calls"
 	seenSuffix   = ".out"
 
@@ -74,9 +77,13 @@ const (
 	settingFlag    = "-d"
 	openBasedir    = "open_basedir="
 	temporaryDir   = "sys_temp_dir="
+	disabled       = "disable_functions="
 	homeVariable   = "HOME="
 	pathVariable   = "PATH"
 	assignOperator = "="
+	listSeparator  = ","
+
+	positionSeparator = ":"
 
 	unsoundLine  = "%s/%s:%d:%d %s => %s%s\n"
 	silentProof  = ", and the proof rules report nothing in that function"
@@ -107,7 +114,7 @@ type program struct {
 }
 
 func TestTypesHoldAtRunTime(t *testing.T) {
-	php := phpref.LocalPHP(t, token.PHP85)
+	php := phpref.ImagePHP(t)
 	var unsound, missed strings.Builder
 	for _, project := range projects {
 		p := load(t, php, project)
@@ -122,6 +129,19 @@ func (p *program) unsound() string {
 	p.write()
 	p.run()
 	return p.report()
+}
+
+// unsoundOnce gives the first of the findings each file has.
+func (p *program) unsoundOnce() string {
+	var out strings.Builder
+	last := token.TextNone
+	for line := range strings.Lines(p.unsound()) {
+		if file, _, _ := strings.Cut(line, positionSeparator); file != last {
+			out.WriteString(line)
+			last = file
+		}
+	}
+	return out.String()
 }
 
 func load(t *testing.T, php phpref.PHP, project string) *program {
@@ -263,8 +283,13 @@ func (p *program) run() {
 
 func (p *program) runFile(ini, name string) {
 	total := strings.Count(p.read(name+callsSuffix), callStart)
+	work := filepath.Join(p.dir, name+workSuffix)
+	if err := os.Mkdir(work, workMode); err != nil {
+		p.t.Error(err)
+		return
+	}
 	for first, restarts := 0, 0; restarts < restartLimit; restarts++ {
-		p.start(ini, name, first)
+		p.start(ini, work, name, first)
 		last := lastCall(p.read(name + seenSuffix))
 		if last < 0 || last >= total {
 			return
@@ -273,17 +298,28 @@ func (p *program) runFile(ini, name string) {
 	}
 }
 
-func (p *program) start(ini, name string, first int) {
+func (p *program) start(ini, work, name string, first int) {
 	ctx, cancel := context.WithTimeout(context.Background(), runTimeout)
 	defer cancel()
-	args := append(slices.Clone(p.php.Command[1:]), iniFlag, ini, settingFlag, openBasedir+p.dir, settingFlag, temporaryDir+p.dir, filepath.Join(p.dir, driverName), p.dir, name, strconv.Itoa(first))
+	args := append(slices.Clone(p.php.Command[1:]), iniFlag, ini, settingFlag, disabled+strings.Join(skippedBuiltins(p.t), listSeparator), settingFlag, openBasedir+p.dir, settingFlag, temporaryDir+work, filepath.Join(p.dir, driverName), p.dir, name, strconv.Itoa(first))
 	cmd := exec.CommandContext(ctx, p.php.Command[0], args...)
-	cmd.Dir = p.dir
-	cmd.Env = []string{homeVariable + p.dir, pathVariable + assignOperator + os.Getenv(pathVariable)}
+	cmd.Dir = work
+	cmd.Env = []string{homeVariable + work, pathVariable + assignOperator + os.Getenv(pathVariable)}
 	var exit *exec.ExitError
 	if err := cmd.Run(); err != nil && !errors.As(err, &exit) {
 		p.t.Errorf(errRun, name, err)
 	}
+}
+
+// skippedBuiltins gives the functions that are disabled while PHP runs: they
+// leave the process, wait, or change how the rest of the run goes.
+func skippedBuiltins(t *testing.T) []string {
+	t.Helper()
+	names, err := os.ReadFile(skippedPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return strings.Fields(string(names))
 }
 
 func (p *program) read(name string) string {

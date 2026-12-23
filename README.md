@@ -909,11 +909,19 @@ The tools come from the Nix flake (`nix develop`, or `direnv allow`).
 
 ```sh
 just check     # vet, lint, test, build
-just compare   # install the corpus, then test against the PHP on PATH
+just test      # test in Docker; takes the arguments of go test, as in just test ./analyzer -update
+just compare   # install the corpus, then test
 ```
 
-The comparison tests run each PHP named in `PHP_TOKENIZERS`, separated by
-`;`; without the corpus or a PHP they skip locally and fail in CI:
+The tests run in the image of `docker/Dockerfile`: Go, and PHP with the
+extensions the builtin stubs describe, installed with PIE. `internal/soundness`
+calls every builtin function there and checks its result against the inferred
+type. `testdata/absent.txt` in that package lists the builtins the image lacks.
+`just in-image` runs any other command in the image.
+
+Outside the image `go test` skips that package. The comparison tests run each
+PHP named in `PHP_TOKENIZERS`, separated by `;`; without the corpus or a PHP
+they skip locally and fail in CI:
 
 ```sh
 PHP_TOKENIZERS='php;docker run --rm -i -v /tmp:/tmp:ro php:7.4-cli php' go test ./lexer ./parser

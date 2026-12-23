@@ -15,9 +15,25 @@ vet:
 lint:
     golangci-lint run
 
-# Run the test suite for every package.
-test:
-    go test ./...
+prebuilt := env("PHPKIT_IMAGE", "")
+image := if prebuilt == "" { "phpkit-test" } else { prebuilt }
+cache := cache_directory() / "phpkit"
+go_version := `awk '$1 == "go" {print $2}' go.mod`
+
+# Build the image the tests run in, PHP with every extension the stubs know and Go, unless PHPKIT_IMAGE names one.
+image:
+    {{ if prebuilt == "" { "docker build --quiet --tag " + image + " --build-arg GO_VERSION=" + go_version + " docker" } else { "docker image inspect --format '{{.Id}}' " + image } }}
+
+[private]
+run network +command: image
+    mkdir -p {{cache}}
+    docker run --rm --init --network {{network}} --ulimit core=1 --env CI --user "$(id -u):$(id -g)" --volume "$PWD:$PWD" --workdir "$PWD" --volume {{cache}}:/cache {{image}} {{command}}
+
+# Run a command in the image, as the current user and at this path.
+in-image +command: (run "bridge" command)
+
+# Run go test in the image without a network, for every package or with the arguments given.
+test *arguments="./...": (run "bridge" "go" "mod" "download") (run "none" "go" "test" arguments)
 
 # Compile-check every package; the output is discarded.
 build:
@@ -32,9 +48,7 @@ generate:
     go generate ./ast
 
 # Install the PHP corpus the comparison tests and benchmarks read.
-corpus:
-    composer install --working-dir=testdata/corpus --no-interaction --no-progress --no-scripts
+corpus: (in-image "composer" "install" "--working-dir=testdata/corpus" "--no-interaction" "--no-progress" "--no-scripts")
 
-# Run the tests with the corpus installed, comparing with each PHP in PHP_TOKENIZERS (default: php).
-compare: corpus
-    go test ./...
+# Install the corpus, then run the tests, which compare with it.
+compare: corpus test

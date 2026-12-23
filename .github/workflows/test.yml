@@ -56,21 +56,30 @@ jobs:
             php;docker run --rm -i -v /tmp:/tmp:ro php:7.4-cli php;docker run --rm -i -v /tmp:/tmp:ro php:8.0-cli php;docker run --rm -i -v /tmp:/tmp:ro php:8.5-cli php;docker run --rm -i -v /tmp:/tmp:ro php:8.6-cli php
         run: go test -timeout 600s ./lexer ./parser
 
-  soundness:
+  image:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Read the Go version
+        id: go
+        run: echo "version=$(just --evaluate go_version)" >> "$GITHUB_OUTPUT"
+      - name: Build PHP with every extension the stubs know
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
-          php-version: "8.5"
-          coverage: none
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version-file: go.mod
-      - name: Check the inferred types against the values PHP produces
-        run: go test ./internal/soundness
+          context: docker
+          build-args: GO_VERSION=${{ steps.go.outputs.version }}
+          tags: phpkit-test
+          load: true
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Test, checking the inferred types against the values PHP produces
+        env:
+          PHPKIT_IMAGE: phpkit-test
+        run: just compare
 
   phpstan:
     runs-on: ubuntu-latest

@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# usage: pie-source <extension> <git-url> <ref>
+# Installs with PIE an extension that is not published as a PIE package.
+set -euo pipefail
+
+extension=$1 url=$2 ref=$3
+source=/usr/src/pie/$extension
+
+git init --quiet "$source"
+git -C "$source" fetch --quiet --depth 1 "$url" "$ref"
+git -C "$source" checkout --quiet FETCH_HEAD
+git -C "$source" submodule --quiet update --init --recursive --depth 1
+printf '{"name": "phpkit/%s", "type": "php-ext", "license": "PHP-3.01", "php-ext": {"extension-name": "%s"}}\n' \
+  "$extension" "$extension" >"$source/composer.json"
+pie repository:add path "$source"
+pie install "phpkit/$extension:*@dev"

@@ -2,8 +2,11 @@ package soundness
 
 import (
 	"fmt"
+	"hash/fnv"
 	"iter"
+	"math/rand/v2"
 	"os"
+	"slices"
 	"strings"
 	"testing"
 
@@ -17,7 +20,6 @@ import (
 )
 
 const (
-	builtinsPath         = "testdata/builtins.txt"
 	builtinsGolden       = "testdata/unsoundbuiltins.txt"
 	builtinsName         = "builtins"
 	builtinFile          = "%s.php"
@@ -34,6 +36,7 @@ const (
 	literalCaller  = "function literal%d_%s(): array\n{\n%s    return [\\%s(%s), %[5]s];\n}\n"
 	assignedLine   = "    %s = %s;\n"
 	methodCaller   = "function method%d_%s(): array\n{\n    $o = %s;\n%s    return [$o->%s(%s), %[6]s];\n}\n"
+	labelSeparator = "_"
 	literalsPerFn  = 24
 	callsPerObject = 6
 	generalsPerFn  = 3
@@ -41,30 +44,24 @@ const (
 )
 
 func TestBuiltinTypesHoldAtRunTime(t *testing.T) {
-	php := phpref.LocalPHP(t, token.PHP85)
-	names, err := os.ReadFile(builtinsPath)
-	if err != nil {
-		t.Fatal(err)
-	}
+	php := phpref.ImagePHP(t)
+	unsafe := skippedBuiltins(t)
 	b := codextest.NewBuilder(t, nil, php.Version)
 	m := &membership{t: t, cb: b.Codebase}
 	g := newSampler(t, b.Codebase, m)
 	var files []codextest.File
-	for name := range strings.Lines(string(names)) {
-		name = strings.TrimSuffix(name, token.TextNewline)
-		fn, ok := b.Codebase.Function(name)
-		if !ok {
-			continue
+	for fn := range builtinDeclarations(t, b.Codebase).Functions() {
+		if !slices.Contains(unsafe, fn.Name()) {
+			files = append(files, b.Add(fmt.Sprintf(builtinFile, label(fn)), g.callers(fn)))
 		}
-		files = append(files, b.Add(fmt.Sprintf(builtinFile, name), g.callers(fn)))
 	}
 	p := newProgram(t, php, builtinsName, b.Codebase, files)
-	golden.Check(t, builtinsGolden, p.unsound())
+	golden.Check(t, builtinsGolden, p.unsoundOnce())
 	golden.Check(t, missedBuiltinsGolden, p.missedOnce())
 }
 
 func TestBuiltinMethodTypesHoldAtRunTime(t *testing.T) {
-	php := phpref.LocalPHP(t, token.PHP85)
+	php := phpref.ImagePHP(t)
 	objects, err := os.ReadFile(objectsPath)
 	if err != nil {
 		t.Fatal(err)
@@ -84,6 +81,7 @@ func TestBuiltinMethodTypesHoldAtRunTime(t *testing.T) {
 			sources[class].WriteString(sourceOpen)
 			names = append(names, class)
 		}
+		g.reseed(line)
 		g.builtinMethodCalls(sources[class], k, object)
 	}
 	var files []codextest.File
@@ -91,7 +89,7 @@ func TestBuiltinMethodTypesHoldAtRunTime(t *testing.T) {
 		files = append(files, b.Add(fmt.Sprintf(builtinFile, class), sources[class].String()))
 	}
 	p := newProgram(t, php, methodsName, b.Codebase, files)
-	golden.Check(t, methodsGolden, p.unsound())
+	golden.Check(t, methodsGolden, p.unsoundOnce())
 	golden.Check(t, missedMethodsGolden, p.missedOnce())
 }
 
@@ -113,6 +111,7 @@ func (g *sampler) builtinMethodCalls(b *strings.Builder, k codex.Class, object s
 }
 
 func (g *sampler) callers(fn codex.Member) string {
+	g.reseed(fn.Name())
 	var b strings.Builder
 	b.WriteString(sourceOpen)
 	for i := range literalsPerFn {
@@ -139,11 +138,22 @@ func (g *sampler) arity(declared iter.Seq[codex.Param], typed paramTyping) []typ
 	return params
 }
 
+// reseed makes the samples of what name declares independent of the others.
+func (g *sampler) reseed(name string) {
+	h := fnv.New64a()
+	h.Write([]byte(name))
+	g.rng = rand.New(rand.NewPCG(seedHigh, h.Sum64()))
+}
+
+func label(fn codex.Member) string {
+	return strings.ReplaceAll(fn.Name(), token.TextNamespaceSeparator, labelSeparator)
+}
+
 func (g *sampler) literalCall(b *strings.Builder, fn codex.Member, at int) {
 	var assigned strings.Builder
 	names, ok := g.assigned(&assigned, g.arity(fn.Params(), g.declared))
 	if ok {
-		fmt.Fprintf(b, literalCaller, at, fn.Name(), assigned.String(), fn.Name(), strings.Join(names, itemSeparator))
+		fmt.Fprintf(b, literalCaller, at, label(fn), assigned.String(), fn.Name(), strings.Join(names, itemSeparator))
 	}
 }
 
@@ -171,7 +181,7 @@ func (g *sampler) generalCall(b *strings.Builder, fn codex.Member, at int) {
 		fmt.Fprintf(b, paramTag, g.generalized(p), names[i])
 	}
 	joined := strings.Join(names, itemSeparator)
-	fmt.Fprintf(b, generalCaller, at, fn.Name(), joined, fn.Name(), joined)
+	fmt.Fprintf(b, generalCaller, at, label(fn), joined, fn.Name(), joined)
 }
 
 func (g *sampler) generalized(t types.Type) types.Type { return g.arena.GeneralizeSpecific(t) }
