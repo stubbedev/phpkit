@@ -692,7 +692,13 @@ func (c *Checker) arrayKeyIn(container, key Type) bool {
 }
 
 func (c *Checker) strictKey(key Type) bool {
-	return c.accepting && c.strictMixed == EveryStrictMixed && (key.Kind() == KindMixed || key.Kind() == KindArrayKey)
+	switch c.strictMixed {
+	case EveryStrictMixed:
+		return c.accepting && (key.Kind() == KindMixed || key.Kind() == KindArrayKey)
+	case ExplicitStrictMixed:
+		return c.accepting && key.Explicit()
+	}
+	return false
 }
 
 func (c *Checker) keyIn(container, key Type) bool {

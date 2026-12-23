@@ -3598,6 +3598,40 @@ narrowedcommands.php:42:56 possibly-invalid-array-offset array key $n might have
 narrowedcommands.php:42:80 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array given
 narrowedcommands.php:43:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array given
 narrowedcommands.php:8:18 too-wide-property-type property Narrowedcommands\App::$loader is never assigned Narrowedcommands\Loader, so it can be removed from the property type
+narrowedmixed.php:27:17 invalid-argument argument $p of Narrowedmixed\Bag::__construct expects array<string, mixed>, array<mixed, mixed> given
+narrowedmixed.php:28:15 invalid-argument argument $a of Narrowedmixed\takes expects array<string, int>, array<mixed, mixed> given
+narrowedmixed.php:33:13 invalid-argument argument $p of Narrowedmixed\Bag::__construct expects array<string, mixed>, array<mixed, mixed> given
+narrowedmixed.php:36:25 invalid-argument argument $string of strlen expects string, mixed given
+narrowedmixed.php:41:1 missing-parameter-type Narrowedmixed\implicit has parameter $m with no type
+narrowedmixed.php:44:17 invalid-argument argument $p of Narrowedmixed\Bag::__construct expects array<string, mixed>, array<mixed, mixed> given
+narrowedmixed.php:45:15 invalid-argument argument $a of Narrowedmixed\takes expects array<string, int>, array<mixed, mixed> given
+narrowedmixed.php:47:37 invalid-argument argument $string of strlen expects string, mixed given
+narrowedmixed.php:50:13 invalid-argument argument $p of Narrowedmixed\Bag::__construct expects array<string, mixed>, array given
+narrowedmixed.php:59:13 invalid-argument argument $p of Narrowedmixed\Bag::__construct expects array<string, mixed>, array<mixed, mixed> given
+narrowedmixed.php:60:13 invalid-argument argument $p of Narrowedmixed\Bag::__construct expects array<string, mixed>, array<mixed, mixed> given
+narrowedmixed.php:65:10 disallowed-construct the short ternary operator is not allowed
+narrowedmixed.php:65:10 disallowed-construct the short ternary operator is not allowed
+narrowedmixed.php:66:15 invalid-argument argument $string of trim expects string, mixed given
+narrowedmixed.php:68:9 non-boolean-condition if expects a boolean, string|null given
+narrowedmixed.php:69:24 invalid-argument argument $url of parse_url expects string, mixed given
+narrowedmixed.php:74:5 invalid-operand . on mixed and 'x'
+narrowedmixed.php:81:24 invalid-array-access offset 0 accessed on callable
+narrowedmixed.php:81:41 mixed-class-constant-fetch constant class fetched on mixed
+narrowedmixed.php:85:19 invalid-argument argument $read of stream_select expects array<resource>|null, array{1} given
+narrowedmixed.php:85:34 possibly-invalid-argument argument $microseconds of stream_select expects int|null, 0|200000.0 given
+narrowedmixed.php:86:14 mixed-conversion interpolation cannot convert mixed
+narrowedmixed.php:86:23 mixed-conversion interpolation cannot convert mixed
+narrowedmixed.php:92:13 uncastable-array-values argument #1 of array_unique expects an array of values castable to string, array<mixed> given
+narrowedmixed.php:93:13 uncastable-array-values argument #1 of array_unique expects an array of values castable to string, array<mixed> given
+narrowedmixed.php:95:17 uncastable-array-values argument #1 of array_unique expects an array of values castable to string, non-empty-list given
+narrowedmixed.php:104:18 invalid-param-default the default of $e of Narrowedmixed\thr is 'RuntimeException', which (Closure(int): Throwable)|Throwable does not accept
+narrowedmixed.php:109:9 impossible-condition is_string($e) is always false
+narrowedmixed.php:110:18 invalid-instantiation cannot create an object from a value of type never
+narrowedmixed.php:112:11 impossible-condition is_string($e) is always false
+narrowedmixed.php:104:14 unused-local-parameter Narrowedmixed\thr never uses its parameter $c
+narrowedmixed.php:119:15 invalid-argument argument $a of Narrowedmixed\takes expects array<string, int>, array<int|string, string> given
+narrowedmixed.php:123:1 missing-iterable-value-type Narrowedmixed\vals has parameter $values with no value type in iterable type iterable
+narrowedmixed.php:137:15 possibly-invalid-argument argument $c of Narrowedmixed\completes expects (callable(string): list<string>)|null, (Closure(): mixed)|null given
 negatedconditions.php:8:12 invalid-array-access offset 1 accessed on list<string>|false
 negatedconditions.php:8:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string given
 negatedconditions.php:9:45 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<string> given
@@ -5069,6 +5103,12 @@ magicreceivers.php:25:3 unused-pure-result calling Magicreceivers\id on its own 
 magicreceivers.php:26:3 unused-pure-result calling Magicreceivers\id on its own has no effect: it is pure and its result is not used
 magicreceivers.php:27:3 unused-pure-result calling Magicreceivers\id on its own has no effect: it is pure and its result is not used
 magicreceivers.php:28:3 unused-pure-result calling Magicreceivers\id on its own has no effect: it is pure and its result is not used
+narrowedmixed.php:27:9 unused-pure-result calling Narrowedmixed\Bag on its own has no effect: it is pure and its result is not used
+narrowedmixed.php:33:5 unused-pure-result calling Narrowedmixed\Bag on its own has no effect: it is pure and its result is not used
+narrowedmixed.php:44:9 unused-pure-result calling Narrowedmixed\Bag on its own has no effect: it is pure and its result is not used
+narrowedmixed.php:50:5 unused-pure-result calling Narrowedmixed\Bag on its own has no effect: it is pure and its result is not used
+narrowedmixed.php:59:5 unused-pure-result calling Narrowedmixed\Bag on its own has no effect: it is pure and its result is not used
+narrowedmixed.php:60:5 unused-pure-result calling Narrowedmixed\Bag on its own has no effect: it is pure and its result is not used
 promoteddocs.php:16:174 unused-pure-result calling Promoteddocs\R on its own has no effect: it is pure and its result is not used
 rawgenerics.php:23:3 unused-pure-result calling Rawgenerics\EP on its own has no effect: it is pure and its result is not used
 rawgenerics.php:25:3 unused-pure-result calling Rawgenerics\EP on its own has no effect: it is pure and its result is not used

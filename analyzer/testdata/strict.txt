@@ -122,6 +122,8 @@ strictmixedarguments.php:105:26 invalid-argument argument $map of StrictMixedArg
 strictmixedarguments.php:105:32 invalid-argument argument $array of StrictMixedArguments\typed expects array<string, int>, array<string, mixed> given
 strictmixedarguments.php:106:28 invalid-argument argument $map of StrictMixedArguments\typed expects StrictMixedArguments\Map<string, int>, StrictMixedArguments\Map<string, mixed> given
 strictmixedarguments.php:106:34 invalid-argument argument $array of StrictMixedArguments\typed expects array<string, int>, array<string, mixed> given
+strictmixedarguments.php:108:35 invalid-argument argument $array of StrictMixedArguments\anything expects array<string, mixed>, array<mixed, mixed> given
+strictmixedarguments.php:109:37 invalid-argument argument $array of StrictMixedArguments\anything expects array<string, mixed>, array<mixed, mixed> given
 strictmixedarguments.php:110:5 invalid-property-assignment-value property $box of StrictMixedArguments\Holder expects StrictMixedArguments\Box<int>, StrictMixedArguments\Box<mixed> given
 strictmixedarguments.php:125:14 invalid-argument argument $box of StrictMixedArguments\anything expects StrictMixedArguments\Box<mixed>, StrictMixedArguments\Box<int> given
 strictmixedarguments.php:125:29 invalid-argument argument $map of StrictMixedArguments\anything expects StrictMixedArguments\Map<string, mixed>, StrictMixedArguments\Map<string, int> given
