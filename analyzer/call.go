@@ -861,7 +861,7 @@ func (a *Analyzer) invoke(c callee, args []argument, at ast.Span) (types.Type, [
 	}
 	returns = a.boundMembers(returns, binds, c)
 	binds = a.markReturn(c, returns, binds, at)
-	result := a.nullForVoid(a.unwrapped(a.expand(a.bind(returns, binds, c))))
+	result := a.nullForVoid(a.unwrapped(a.expand(a.substitute(returns, binds, c, returned))))
 	if a.builtin(c) {
 		result = a.declaredResult(c, a.pastEnd(c, result))
 	}
@@ -1742,12 +1742,23 @@ func (a *Analyzer) bindArgument(t types.Type, binds []bound, c callee) types.Typ
 	return a.substitute(t, binds, c, accepted)
 }
 
-type substitution struct{ whole, nested func(bound) types.Type }
+type substitution struct {
+	whole, nested func(bound) types.Type
+	undetermined  func(*types.Arena) types.Type
+}
 
 var (
-	accepted = substitution{whole: bound.inferred, nested: bound.inferred}
-	produced = substitution{whole: bound.inferred, nested: bound.generalized}
+	accepted = substitution{whole: bound.inferred, nested: bound.inferred, undetermined: implicitMixed}
+	produced = substitution{whole: bound.inferred, nested: bound.generalized, undetermined: implicitMixed}
+	returned = substitution{whole: bound.inferred, nested: bound.generalized, undetermined: (*types.Arena).ExplicitMixed}
 )
+
+func (as substitution) inArguments() substitution {
+	as.whole = as.nested
+	return as
+}
+
+func implicitMixed(ar *types.Arena) types.Type { return ar.Mixed(types.MixedAny) }
 
 func (b bound) inferred() types.Type { return b.raw }
 
@@ -1777,7 +1788,7 @@ func (a *Analyzer) substitute(t types.Type, binds []bound, c callee, as substitu
 			if limit := atom.Bound(); !limit.IsNil() {
 				return a.resolvedBound(limit, binds), true
 			}
-			return a.arena.Mixed(types.MixedAny), true
+			return as.undetermined(a.arena), true
 		case types.KindNamed:
 			if atom.Late() != types.Exact && !c.receiver.IsNil() {
 				return a.lateBound(atom, binds, c, as), true
@@ -1821,7 +1832,7 @@ func (a *Analyzer) boundArguments(atom types.Type, class string, late types.Late
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	for i := range atom.Len() {
-		a.typeBuf = append(a.typeBuf, a.substitute(atom.At(i), binds, c, substitution{whole: as.nested, nested: as.nested}))
+		a.typeBuf = append(a.typeBuf, a.substitute(atom.At(i), binds, c, as.inArguments()))
 	}
 	return a.arena.Named(class, late, a.typeBuf[mark:]...)
 }

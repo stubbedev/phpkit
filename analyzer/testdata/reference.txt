@@ -3138,6 +3138,88 @@ mixedarguments.php:19:7 invalid-operand + on mixed and mixed
 mixedarguments.php:20:7 invalid-operand . on mixed and mixed
 mixedarguments.php:21:12 invalid-operand % on (array|float|int) and mixed
 mixedarguments.php:22:12 invalid-operand / on mixed and string
+mixedarrays.php:10:1 missing-iterable-value-type Mixedarrays\a has parameter $c with no value type in iterable type array
+mixedarrays.php:10:1 missing-parameter-type Mixedarrays\a has parameter $l with no type
+mixedarrays.php:12:27 invalid-argument argument $array of array_filter expects array, mixed given
+mixedarrays.php:13:14 mixed-property-access property $x accessed on mixed
+mixedarrays.php:13:14 mixed-conversion echo cannot convert mixed
+mixedarrays.php:15:27 invalid-argument argument $array of array_values expects array, mixed given
+mixedarrays.php:16:14 mixed-property-access property $x accessed on mixed
+mixedarrays.php:16:14 mixed-conversion echo cannot convert mixed
+mixedarrays.php:18:27 invalid-argument argument $array of array_unique expects array, mixed given
+mixedarrays.php:19:14 mixed-property-access property $x accessed on mixed
+mixedarrays.php:19:14 mixed-conversion echo cannot convert mixed
+mixedarrays.php:21:28 invalid-argument argument $array of array_reverse expects array, mixed given
+mixedarrays.php:22:14 mixed-property-access property $x accessed on mixed
+mixedarrays.php:22:14 mixed-conversion echo cannot convert mixed
+mixedarrays.php:24:26 invalid-argument argument $array of array_slice expects array, mixed given
+mixedarrays.php:25:14 mixed-property-access property $x accessed on mixed
+mixedarrays.php:25:14 mixed-conversion echo cannot convert mixed
+mixedarrays.php:27:25 invalid-argument argument $array of array_diff expects array, mixed given
+mixedarrays.php:28:14 mixed-property-access property $x accessed on mixed
+mixedarrays.php:28:14 mixed-conversion echo cannot convert mixed
+mixedarrays.php:30:26 invalid-argument argument $arrays of array_merge expects array, mixed given
+mixedarrays.php:30:35 invalid-argument argument $arrays of array_merge expects array, mixed given
+mixedarrays.php:31:14 mixed-property-access property $x accessed on mixed
+mixedarrays.php:31:14 mixed-conversion echo cannot convert mixed
+mixedarrays.php:33:28 invalid-argument argument $array of array_replace expects array, mixed given
+mixedarrays.php:33:37 invalid-argument argument $replacements of array_replace expects array, mixed given
+mixedarrays.php:34:14 mixed-property-access property $x accessed on mixed
+mixedarrays.php:34:14 mixed-conversion echo cannot convert mixed
+mixedarrays.php:36:34 invalid-argument argument $array of array_intersect_key expects array, mixed given
+mixedarrays.php:36:43 invalid-argument argument $arrays of array_intersect_key expects array, mixed given
+mixedarrays.php:37:14 mixed-property-access property $x accessed on mixed
+mixedarrays.php:37:14 mixed-conversion echo cannot convert mixed
+mixedarrays.php:39:20 invalid-argument argument $array of array_pop expects array, mixed given
+mixedarrays.php:39:10 mixed-property-access property $x accessed on mixed
+mixedarrays.php:39:10 mixed-conversion echo cannot convert mixed
+mixedarrays.php:40:10 mixed-property-access property $x accessed on mixed
+mixedarrays.php:40:10 mixed-conversion echo cannot convert mixed
+mixedarrays.php:41:10 mixed-property-access property $x accessed on mixed
+mixedarrays.php:41:10 mixed-conversion echo cannot convert mixed
+mixedarrays.php:42:10 mixed-property-access property $x accessed on mixed
+mixedarrays.php:42:10 mixed-conversion echo cannot convert mixed
+mixedarrays.php:43:10 mixed-property-access property $x accessed on mixed
+mixedarrays.php:43:10 mixed-conversion echo cannot convert mixed
+mixedarrays.php:44:10 invalid-property-access property $x accessed on int<0, max>|string
+mixedarrays.php:44:10 mixed-conversion echo cannot convert mixed
+mixedarrays.php:45:14 invalid-argument argument $value of max expects non-empty-array, array<int<0, max>|string, mixed> given
+mixedarrays.php:45:10 mixed-property-access property $x accessed on mixed
+mixedarrays.php:45:10 mixed-conversion echo cannot convert mixed
+mixedarrays.php:46:10 mixed-property-access property $x accessed on mixed
+mixedarrays.php:46:10 mixed-conversion echo cannot convert mixed
+mixedarrays.php:47:14 invalid-argument argument $value of min expects non-empty-array, array<int<0, max>|string, mixed> given
+mixedarrays.php:47:10 mixed-property-access property $x accessed on mixed
+mixedarrays.php:47:10 mixed-conversion echo cannot convert mixed
+mixedarrays.php:49:14 mixed-property-access property $x accessed on mixed
+mixedarrays.php:49:14 mixed-conversion echo cannot convert mixed
+mixedarrays.php:51:28 invalid-argument argument $keys of array_combine expects array<int|string>, array<int<0, max>|string, mixed> given
+mixedarrays.php:51:37 invalid-argument argument $values of array_combine expects array, mixed given
+mixedarrays.php:51:14 uncastable-array-values argument #1 of array_combine expects an array of values castable to string, array<int<0, max>|string, mixed> given
+mixedarrays.php:52:14 mixed-property-access property $x accessed on mixed
+mixedarrays.php:52:14 mixed-conversion echo cannot convert mixed
+mixedarrays.php:55:14 mixed-property-access property $x accessed on mixed
+mixedarrays.php:55:14 mixed-conversion echo cannot convert mixed
+mixedarrays.php:58:14 mixed-property-access property $x accessed on mixed
+mixedarrays.php:58:14 mixed-conversion echo cannot convert mixed
+mixedarrays.php:61:14 mixed-property-access property $x accessed on mixed
+mixedarrays.php:61:14 mixed-conversion echo cannot convert mixed
+mixedarrays.php:64:14 mixed-property-access property $x accessed on mixed
+mixedarrays.php:64:14 mixed-conversion echo cannot convert mixed
+mixedarrays.php:66:10 null-property-access property $x accessed on null
+mixedarrays.php:66:10 mixed-conversion echo cannot convert mixed
+mixedarrays.php:67:10 mixed-property-access property $x accessed on mixed
+mixedarrays.php:67:10 mixed-conversion echo cannot convert mixed
+mixedarrays.php:68:25 invalid-argument argument $callback of call_user_func expects callable, array<int<0, max>|string, mixed> given
+mixedarrays.php:68:10 mixed-property-access property $x accessed on mixed
+mixedarrays.php:68:10 mixed-conversion echo cannot convert mixed
+mixedarrays.php:69:35 invalid-argument argument $rest of array_udiff expects array, mixed given
+mixedarrays.php:70:14 mixed-property-access property $x accessed on mixed
+mixedarrays.php:70:14 mixed-conversion echo cannot convert mixed
+mixedarrays.php:73:14 mixed-property-access property $x accessed on mixed
+mixedarrays.php:73:14 mixed-conversion echo cannot convert mixed
+mixedarrays.php:76:14 mixed-property-access property $x accessed on mixed
+mixedarrays.php:76:14 mixed-conversion echo cannot convert mixed
 mixedcalls.php:9:12 invalid-operand / on mixed and 2
 mixedcalls.php:10:12 invalid-operand + on mixed and 2
 mixedcalls.php:11:12 invalid-operand . on mixed and 'a'
@@ -4721,6 +4803,39 @@ undefinedcaptures.php:29:24 undefined-variable variable $nope is not defined
 undefinedcaptures.php:29:40 undefined-variable variable $nope is not defined
 undefinedcaptures.php:30:6 undefined-variable variable $nope is not defined
 undefinedcaptures.php:30:6 mixed-conversion echo cannot convert mixed
+undeterminedtemplates.php:14:34 unused-foreach-value foreach value $i is never read
+undeterminedtemplates.php:59:12 missing-iterable-value-type Undeterminedtemplates\U::$jobs type with no value type in iterable type array
+undeterminedtemplates.php:62:5 missing-iterable-value-type Undeterminedtemplates\U::a has parameter $config with no value type in iterable type array
+undeterminedtemplates.php:62:5 missing-parameter-type Undeterminedtemplates\U::a has parameter $loose with no type
+undeterminedtemplates.php:64:18 invalid-argument argument $items of Undeterminedtemplates\Col::__construct expects iterable<array-key, mixed>|null, mixed given
+undeterminedtemplates.php:64:52 mixed-property-access property $y accessed on mixed
+undeterminedtemplates.php:64:41 invalid-argument argument $f of Undeterminedtemplates\Col::filter expects callable(mixed, array-key): bool, Closure(mixed): mixed given
+undeterminedtemplates.php:65:18 invalid-argument argument $items of Undeterminedtemplates\Col::__construct expects iterable<array-key, mixed>|null, mixed given
+undeterminedtemplates.php:65:58 mixed-property-access property $y accessed on mixed
+undeterminedtemplates.php:65:47 invalid-argument argument $f of Undeterminedtemplates\Col::filter expects callable(mixed, array-key): bool, Closure(mixed): mixed given
+undeterminedtemplates.php:66:18 invalid-argument argument $items of Undeterminedtemplates\Col::__construct expects iterable<array-key, mixed>|null, mixed given
+undeterminedtemplates.php:66:55 mixed-property-access property $y accessed on mixed
+undeterminedtemplates.php:66:44 invalid-argument argument $f of Undeterminedtemplates\Col::filter expects callable(mixed, array-key): bool, Closure(mixed): mixed given
+undeterminedtemplates.php:67:18 invalid-argument argument $items of Undeterminedtemplates\Col::__construct expects iterable<array-key, mixed>|null, mixed given
+undeterminedtemplates.php:67:46 mixed-property-access property $y accessed on mixed
+undeterminedtemplates.php:67:35 invalid-argument argument $f of Undeterminedtemplates\Col::filter expects callable(mixed, array-key): bool, Closure(mixed): mixed given
+undeterminedtemplates.php:68:47 mixed-property-access property $y accessed on mixed
+undeterminedtemplates.php:68:36 invalid-argument argument $f of Undeterminedtemplates\Col::filter expects callable(mixed, array-key): bool, Closure(mixed): mixed given
+undeterminedtemplates.php:69:51 mixed-property-access property $y accessed on mixed
+undeterminedtemplates.php:69:40 invalid-argument argument $f of Undeterminedtemplates\Col::filter expects callable(mixed, array-key): bool, Closure(mixed): mixed given
+undeterminedtemplates.php:70:9 mixed-property-access property $y accessed on mixed
+undeterminedtemplates.php:71:18 invalid-argument argument $items of Undeterminedtemplates\Col::__construct expects iterable<array-key, mixed>|null, mixed given
+undeterminedtemplates.php:71:9 mixed-property-access property $y accessed on mixed
+undeterminedtemplates.php:72:9 mixed-property-access property $y accessed on mixed
+undeterminedtemplates.php:73:9 mixed-property-access property $y accessed on mixed
+undeterminedtemplates.php:74:9 unresolvable-template-type Undeterminedtemplates\Col::always cannot infer its template type R from the arguments
+undeterminedtemplates.php:74:9 mixed-method-call method first() called on mixed
+undeterminedtemplates.php:75:35 loose-comparison loose comparison with ==
+undeterminedtemplates.php:75:9 unresolvable-template-type Undeterminedtemplates\Col::unless cannot infer its template type R from the arguments
+undeterminedtemplates.php:75:35 invalid-argument argument $value of Undeterminedtemplates\Col::unless expects (callable(Undeterminedtemplates\Col<0|1, 1|2>): mixed)|null, bool given
+undeterminedtemplates.php:75:9 mixed-method-call method first() called on mixed
+undeterminedtemplates.php:76:18 invalid-argument argument $items of Undeterminedtemplates\Col::__construct expects iterable<array-key, mixed>|null, mixed given
+undeterminedtemplates.php:76:9 mixed-property-access property $y accessed on mixed
 unsealeddocs.php:9:34 invalid-docblock phpdoc: expected ">", found ","
 unsealeddocs.php:11:1 missing-iterable-value-type Unsealeddocs\f has parameter $c with no value type in iterable type array
 unsealeddocs.php:11:1 missing-iterable-value-type Unsealeddocs\f has parameter $e with no value type in iterable type list
