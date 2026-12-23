@@ -41,6 +41,7 @@ type parser struct {
 	peak       int
 	errorCalls int
 	named      int
+	classes    int
 	inFunction functionNames
 	trace      *trace
 	from       *reuse

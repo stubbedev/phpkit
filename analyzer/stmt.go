@@ -431,7 +431,7 @@ func (a *Analyzer) dispatch(st ast.Stmt, s *scope) {
 		}
 		a.typedByCall(s, func() {
 			a.assertedBy(e, s)
-			if name, args, ok := a.calledFunction(e); ok && name == functionAssert && args.Args().Len() > 0 {
+			if name, args, ok := a.calledFunction(e); ok && name == token.TextAssert && args.Args().Len() > 0 {
 				a.narrow(args.Args().At(0).Value(), s, true)
 			}
 		})

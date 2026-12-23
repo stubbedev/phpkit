@@ -198,3 +198,37 @@
 "<?php while (1) { goto a; while (1) { goto a; goto b; } a: } b: switch (1) { case 1: goto c; case 2: c: }" 7.4
 "<?php class C { function m() { static $a; new class { function n() { static $a; a: } }; a: } function n() { static $a; if (1): a: endif; goto a; } }" 7.4
 "<?php class C { function &f() { yield 1 => $a->b; } }" 7.4
+"<?php f()[0] = 1;" 7.4
+"<?php f()->a = 1;" 7.4
+"<?php f()[0]->b = 1;" 7.4
+"<?php \"x\"::$a = 1;" 7.4
+"<?php f($a[]);" 7.4
+"<?php $a[]['x'] = 1;" 7.4
+"<?php isset(($a));" 7.4
+"<?php isset(f()['a']);" 7.4
+"<?php isset(One::X[0]);" 7.4
+"<?php $GLOBALS['x'] = 1;" 7.4
+"<?php $GLOBALS['x']['y'] = 1;" 7.4
+"<?php $GLOBALS->x = 1;" 7.4
+"<?php $x = &$GLOBALS['a'];" 7.4
+"<?php unset($GLOBALS['x']);" 7.4
+"<?php unset($GLOBALS['x']['y']);" 7.4
+"<?php isset($GLOBALS);" 7.4
+"<?php foreach ($GLOBALS as &$v) {}" 7.4
+"<?php [&$a] = f();" 7.4
+"<?php [&$a] = $b;" 7.4
+"<?php [&$a] = $b['x'];" 7.4
+"<?php foreach ([[1]] as [&$a]) {}" 7.4
+"<?php foreach (f() as [&$a]) {}" 7.4
+"<?php list($a, list($b)) = [1, [2]];" 7.4
+"<?php class A { function f() { function g() { class B {} } } }" 7.4
+"<?php class A { function f() { return new class {}; } }" 7.4
+"<?php function f() { try { } finally { goto a; a: } }" 7.4
+"<?php function f() { while (1) { try { } finally { while (1) { break; } } } }" 7.4
+"<?php function f() { while (1) { try { break; } finally { } } }" 7.4
+"<?php class A { const NULL = 1; }" 7.4
+"<?php class A { function assert() {} }" 7.4
+"<?php use function A\\int;" 7.4
+"<?php #[A(a: 1, b: 2)] class X {}" 7.4
+"<?php function f($a = (object) []) {}" 8.5
+"<?php $x = '\\u{zz}';" 7.4

@@ -1902,7 +1902,6 @@ func typed(code Code, at ast.Span, name string, t types.Type) Issue {
 }
 
 const (
-	superGlobals = "GLOBALS"
 	superServer  = "_SERVER"
 	superGet     = "_GET"
 	superPost    = "_POST"
@@ -1914,7 +1913,7 @@ const (
 )
 
 var superglobals = map[string]bool{
-	superGlobals: true, superServer: true, superGet: true, superPost: true, superFiles: true,
+	token.TextGlobals: true, superServer: true, superGet: true, superPost: true, superFiles: true,
 	superCookie: true, superSession: true, superRequest: true, superEnv: true,
 }
 
