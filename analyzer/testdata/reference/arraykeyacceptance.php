@@ -65,3 +65,8 @@ class P { /** @var array<string, mixed> */ private $p = [];
  function a(array $a): void { $this->p = $a; }
  /** @return array<string, mixed> */ function b(array $a): array { return $a; }
 }
+/** @param array<string, int>|null $a */ function sn(?array $a): void {}
+/** @param array<string, int>|string $a */ function ss($a): void {}
+/** @param array<int> $b
+ * @param array<int>|null $n */
+function unions(array $b, ?array $n): void { sn($b); ss($b); sn($n); }

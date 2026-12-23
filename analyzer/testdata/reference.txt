@@ -83,18 +83,35 @@ argumentshapes.php:31:17 redundant-condition true ? function ($h1) { dumpType($h
 argumentshapes.php:32:49 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 arraykeyacceptance.php:36:1 missing-iterable-value-type Arraykeyacceptance\t has parameter $a with no value type in iterable type array
 arraykeyacceptance.php:36:1 missing-iterable-value-type Arraykeyacceptance\t has parameter $it with no value type in iterable type iterable
+arraykeyacceptance.php:37:6 invalid-argument argument $a of Arraykeyacceptance\sm expects array<string, mixed>, array given
+arraykeyacceptance.php:38:6 invalid-argument argument $a of Arraykeyacceptance\sm expects array<string, mixed>, array<mixed> given
+arraykeyacceptance.php:39:6 invalid-argument argument $a of Arraykeyacceptance\sm expects array<string, mixed>, array<mixed> given
 arraykeyacceptance.php:40:6 invalid-argument argument $a of Arraykeyacceptance\sm expects array<string, mixed>, array<int|string, mixed> given
 arraykeyacceptance.php:41:6 invalid-argument argument $a of Arraykeyacceptance\sm expects array<string, mixed>, array<mixed, mixed> given
 arraykeyacceptance.php:42:6 invalid-argument argument $a of Arraykeyacceptance\si expects array<string, int>, array given
+arraykeyacceptance.php:43:6 invalid-argument argument $a of Arraykeyacceptance\si expects array<string, int>, array<int> given
+arraykeyacceptance.php:44:6 invalid-argument argument $a of Arraykeyacceptance\im expects array<int, mixed>, array given
+arraykeyacceptance.php:45:6 invalid-argument argument $a of Arraykeyacceptance\im expects array<int, mixed>, array<mixed> given
+arraykeyacceptance.php:46:6 invalid-argument argument $a of Arraykeyacceptance\cm expects array<class-string, mixed>, array given
+arraykeyacceptance.php:50:7 invalid-argument argument $a of Arraykeyacceptance\itm expects iterable<string, mixed>, array given
 arraykeyacceptance.php:51:7 invalid-argument argument $a of Arraykeyacceptance\itm expects iterable<string, mixed>, iterable given
 arraykeyacceptance.php:53:6 invalid-argument argument $a of Arraykeyacceptance\lm expects list<mixed>, array given
 arraykeyacceptance.php:54:6 invalid-argument argument $a of Arraykeyacceptance\sh expects array{a: mixed}, array given
 arraykeyacceptance.php:55:6 invalid-argument argument $a of Arraykeyacceptance\nn expects non-empty-array<string, mixed>|null, array given
 arraykeyacceptance.php:56:6 invalid-argument argument $a of Arraykeyacceptance\sm expects array<string, mixed>, array<mixed, mixed> given
+arraykeyacceptance.php:57:6 invalid-argument argument $a of Arraykeyacceptance\sm expects array<string, mixed>, array given
+arraykeyacceptance.php:58:6 invalid-argument argument $a of Arraykeyacceptance\sm expects array<string, mixed>, array<mixed> given
 arraykeyacceptance.php:59:26 invalid-argument argument $a of Arraykeyacceptance\sm expects array<string, mixed>, array<mixed, mixed> given
+arraykeyacceptance.php:61:33 invalid-argument argument $a of Arraykeyacceptance\sm expects array<string, mixed>, non-empty-array given
+arraykeyacceptance.php:62:57 invalid-argument argument $a of Arraykeyacceptance\sm expects array<string, mixed>, array given
 arraykeyacceptance.php:65:2 missing-iterable-value-type Arraykeyacceptance\P::a has parameter $a with no value type in iterable type array
 arraykeyacceptance.php:66:38 missing-iterable-value-type Arraykeyacceptance\P::b has parameter $a with no value type in iterable type array
 arraykeyacceptance.php:64:52 unread-property private property Arraykeyacceptance\P::$p is never read
+arraykeyacceptance.php:65:31 invalid-property-assignment-value property $p of Arraykeyacceptance\P expects array<string, mixed>, array given
+arraykeyacceptance.php:66:68 invalid-return-statement Arraykeyacceptance\P::b returns array, declared array<string, mixed>
+arraykeyacceptance.php:72:49 invalid-argument argument $a of Arraykeyacceptance\sn expects array<string, int>|null, array<int> given
+arraykeyacceptance.php:72:57 invalid-argument argument $a of Arraykeyacceptance\ss expects array<string, int>|string, array<int> given
+arraykeyacceptance.php:72:65 possibly-invalid-argument argument $a of Arraykeyacceptance\sn expects array<string, int>|null, array<int>|null given
 arraykeysof.php:6:1 missing-parameter-type Arraykeysof\f has parameter $n with no type
 arraykeysof.php:6:1 missing-iterable-value-type Arraykeysof\f has parameter $r with no value type in iterable type array
 arraykeysof.php:7:23 invalid-argument argument $array of array_keys expects array<mixed>, mixed given
@@ -1534,14 +1551,18 @@ exceptionhandlers.php:51:60 non-boolean-condition ! expects a boolean, callable|
 exceptionhandlers.php:53:9 non-boolean-condition ! expects a boolean, callable|null given
 exceptionhandlers.php:54:10 array-to-string-conversion echo converts callable to a string
 existingoffsets.php:7:40 possibly-invalid-array-offset array key $m might have the invalid type mixed
+existingoffsets.php:7:31 invalid-property-assignment-value property $c of Existingoffsets\T expects array<string, int>, non-empty-array<int> given
 existingoffsets.php:8:13 possibly-invalid-array-offset array key $m might have the invalid type mixed
 existingoffsets.php:9:13 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array<int> given
 existingoffsets.php:10:13 possibly-invalid-array-offset array key $m might have the invalid type mixed
 existingoffsets.php:11:13 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array<int> given
 existingoffsets.php:12:13 possibly-invalid-array-offset array key $m might have the invalid type mixed
 existingoffsets.php:13:50 possibly-invalid-array-offset array key $m might have the invalid type mixed
+existingoffsets.php:13:41 invalid-property-assignment-value property $c of Existingoffsets\T expects array<string, int>, non-empty-array<int> given
 existingoffsets.php:14:13 possibly-invalid-array-offset array key $o might have the invalid type mixed
+existingoffsets.php:14:4 invalid-property-assignment-value property $c of Existingoffsets\T expects array<string, int>, non-empty-array<int> given
 existingoffsets.php:15:40 possibly-invalid-array-offset array key $m might have the invalid type mixed
+existingoffsets.php:15:31 invalid-property-assignment-value property $c of Existingoffsets\T expects array<string, int>, non-empty-array<int> given
 existingoffsets.php:16:13 possibly-invalid-array-offset array key $m might have the invalid type mixed
 existingoffsets.php:16:4 non-nullable-coalesce $this->c[$m] on the left side of ?? is always set and never null
 existingoffsets.php:17:29 invalid-property-assignment-value property $c of Existingoffsets\T expects array<string, int>, non-empty-array<int|string, int> given
@@ -2284,13 +2305,20 @@ introspection.php:68:16 invalid-argument argument $values of PHPStan\dumpType ex
 introspection.php:70:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array given
 introspection.php:11:23 too-wide-property-type property Introspection\C::$fmt is never assigned false, so it can be removed from the property type
 issetscalars.php:8:40 possibly-invalid-array-offset array key $m might have the invalid type mixed
+issetscalars.php:8:31 invalid-property-assignment-value property $c of Issetscalars\T expects array<string, int>, non-empty-array<int> given
 issetscalars.php:9:40 possibly-invalid-array-offset array key $m might have the invalid type mixed
+issetscalars.php:9:31 invalid-property-assignment-value property $c of Issetscalars\T expects array<string, int>, non-empty-array<int> given
 issetscalars.php:10:40 possibly-invalid-array-offset array key $m might have the invalid type mixed
+issetscalars.php:10:31 invalid-property-assignment-value property $c of Issetscalars\T expects array<string, int>, non-empty-array<int> given
 issetscalars.php:11:40 possibly-invalid-array-offset array key $m might have the invalid type mixed
+issetscalars.php:11:31 invalid-property-assignment-value property $n of Issetscalars\T expects array<string, array<int>>, non-empty-array<array<int>> given
 issetscalars.php:12:40 possibly-invalid-array-offset array key $m might have the invalid type mixed
+issetscalars.php:12:31 invalid-property-assignment-value property $n of Issetscalars\T expects array<string, array<int>>, non-empty-array<array<int>> given
 issetscalars.php:13:40 possibly-invalid-array-offset array key $m might have the invalid type mixed
 issetscalars.php:13:44 possibly-invalid-array-offset array key $m might have the invalid type mixed
+issetscalars.php:13:31 invalid-property-assignment-value property $n of Issetscalars\T expects array<string, array<int>>, non-empty-array<array<int>> given
 issetscalars.php:14:40 possibly-invalid-array-offset array key $m might have the invalid type mixed
+issetscalars.php:14:31 invalid-property-assignment-value property $c of Issetscalars\T expects array<string, int>, non-empty-array<int> given
 issetscalars.php:15:32 invalid-property-assignment-value property $c of Issetscalars\T expects array<string, int>, non-empty-array<string, int|non-falsy-string> given
 issetscalars.php:16:32 invalid-property-assignment-value property $c of Issetscalars\T expects array<string, int>, non-empty-array<string, 'x'|int> given
 issetscalars.php:17:32 invalid-property-assignment-value property $c of Issetscalars\T expects array<string, int>, non-empty-array<string, float|int> given
@@ -3073,7 +3101,9 @@ mixedkeys.php:27:9 invalid-argument argument $array of usort expects array, mixe
 mixedoffsets.php:7:2 missing-iterable-value-type Mixedoffsets\T::f has parameter $plain with no value type in iterable type array
 mixedoffsets.php:8:10 possibly-invalid-array-offset array key $m might have the invalid type mixed
 mixedoffsets.php:9:12 possibly-invalid-array-offset array key $m might have the invalid type mixed
+mixedoffsets.php:9:3 invalid-property-assignment-value property $c of Mixedoffsets\T expects array<string, int>, non-empty-array<int> given
 mixedoffsets.php:10:12 possibly-invalid-array-offset array key $m might have the invalid type mixed
+mixedoffsets.php:10:3 invalid-property-assignment-value property $n of Mixedoffsets\T expects array<string, array<int>>, non-empty-array<array<int>> given
 mixedoffsets.php:11:12 possibly-invalid-array-offset array key $m might have the invalid type mixed
 mixedoffsets.php:11:16 possibly-invalid-array-offset array key $m might have the invalid type mixed
 mixedoffsets.php:12:12 possibly-invalid-array-offset array key $m might have the invalid type mixed
@@ -3084,6 +3114,7 @@ mixedoffsets.php:15:12 possibly-invalid-array-offset array key $m might have the
 mixedoffsets.php:15:3 non-nullable-coalesce $this->n[$m] on the left side of ?? is always set and never null
 mixedoffsets.php:16:12 possibly-invalid-array-offset array key $m might have the invalid type mixed
 mixedoffsets.php:16:3 invalid-offset-write offset mixed cannot be written to array<int, int>|ArrayObject<int, int>
+mixedoffsets.php:16:3 possibly-invalid-property-assignment-value property $u of Mixedoffsets\T expects array<int, int>|ArrayObject<int, int>, non-empty-array<int>|ArrayObject<int, int> given
 mixedoffsets.php:17:3 mixed-array-access offset mixed accessed on mixed
 mixedoffsets.php:18:15 possibly-invalid-array-offset array key $m might have the invalid type mixed
 mixedoffsets.php:19:7 possibly-invalid-array-offset array key $m might have the invalid type mixed
@@ -3093,6 +3124,7 @@ mixedoffsets.php:23:12 mixed-array-access offset mixed accessed on mixed
 mixedoffsets.php:24:12 invalid-array-offset array key 1.5 has the invalid type 1.5
 mixedoffsets.php:24:3 invalid-property-assignment-value property $c of Mixedoffsets\T expects array<string, int>, non-empty-array<int|string, int> given
 mixedoffsets.php:25:12 invalid-array-offset array key [] has the invalid type array{}
+mixedoffsets.php:25:3 invalid-property-assignment-value property $c of Mixedoffsets\T expects array<string, int>, non-empty-array<mixed, int> given
 mixedoffsets.php:26:33 possibly-invalid-array-offset array key $m might have the invalid type mixed
 mixedoffsets.php:27:12 invalid-offset-write offset mixed cannot be written to ''
 mixedoffsets.php:28:3 implicit-array-creation array $new is created implicitly
@@ -4109,6 +4141,7 @@ shapeconditions.php:13:68 invalid-argument argument $values of PHPStan\dumpType 
 shapeconditions.php:13:84 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{a: string, b: int}|false given
 shapeconditions.php:13:21 unused-local-parameter Shapeconditions\j never uses its parameter $b
 shapeunions.php:8:1 missing-iterable-value-type Shapeunions\NA::jt has parameter $a with no value type in iterable type array
+shapeunions.php:17:32 invalid-return-statement Shapeunions\NA::jw returns non-empty-array<int>, declared array<string, int>
 shapeunions.php:23:1 missing-iterable-value-type Shapeunions\h has parameter $e with no value type in iterable type array
 shapeunions.php:23:1 missing-return-type Shapeunions\h has no return type
 shapeunions.php:23:55 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<int> given
