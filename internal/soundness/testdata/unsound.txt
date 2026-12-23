@@ -4,7 +4,6 @@ checks/boundtemplates.php:22:12 $value ?? throw new \LogicException() => T, and 
 checks/declarations.php cannot be loaded
 checks/destructuringtargets.php cannot be loaded
 checks/unreadproperties.php cannot be loaded
-features/addedarrays.php cannot be loaded
 features/attributes.php cannot be loaded
 features/deprecatedtraits.php cannot be loaded
 features/dynamicconstants.php cannot be loaded
@@ -26,21 +25,13 @@ features/traitconstants.php cannot be loaded
 features/typedconstants.php cannot be loaded
 features/typedproperties.php cannot be loaded
 features/visibility.php cannot be loaded
-implicit/appendedkeys.php cannot be loaded
 implicit/calledproperties.php:8:45 $this->cb => callable(Throwable, static(Calledproperties\P)): bool, and the proof rules report nothing in that function
 implicit/calledproperties.php:17:45 $this->cb => callable(Throwable, static(Calledproperties\G<TA>)): bool, and the proof rules report nothing in that function
 implicit/calledproperties.php:29:45 $this->cb => callable(Throwable, static(Calledproperties\H<TA>)): bool, and the proof rules report nothing in that function
 implicit/closurereturns.php cannot be loaded
-implicit/countranges.php cannot be loaded
 implicit/failedoffsetwrites.php:97:12 $result => non-empty-array<string, non-empty-list<string>|string>
-implicit/mixed.php cannot be loaded
-implicit/mixedkeys.php cannot be loaded
-implicit/narrowedelements.php cannot be loaded
-implicit/overloadedbuiltins.php cannot be loaded
 implicit/propertyoffsets.php:17:16 $this->optimized => non-empty-array<string, mixed>
-implicit/propertyoverwrites.php cannot be loaded
 implicit/steppedproperties.php cannot be loaded
-implicit/strictmixedarguments.php cannot be loaded
 implicit/thrownobjects.php cannot be loaded
 implicit/unresolvedtemplates.php:133:47 $this->box->value => int|null, and the proof rules report nothing in that function
 implicit/unresolvedtemplates.php:133:38 (string) $this->box->value => ''|decimal-int-string, and the proof rules report nothing in that function

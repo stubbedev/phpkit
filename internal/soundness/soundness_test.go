@@ -92,6 +92,7 @@ const (
 	unsoundLine  = "%s/%s:%d:%d %s => %s%s\n"
 	silentProof  = ", and the proof rules report nothing in that function"
 	unloadedLine = "%s/%s cannot be loaded\n"
+	logUnloaded  = "%s/%s cannot be loaded: %s"
 	logUnsound   = "%s:%d %s => %s, but is %s"
 	logChecked   = "%s: %d values checked"
 	errNoValues  = "%s: no value was checked"
@@ -269,7 +270,7 @@ func (g *sampler) functionArguments(fn codex.Member) ([]string, bool) {
 
 func (g *sampler) methodCalls(b *strings.Builder, class string, l codex.Lookup) {
 	m := l.Member()
-	if m.Kind() != symbols.Method || l.Name() == token.TextConstructor || l.Name() == token.TextDestructor || m.Flags()&symbols.Abstract != 0 {
+	if m.Kind() != symbols.Method || !g.declares(l.Declaring().Name()) || l.Name() == token.TextConstructor || l.Name() == token.TextDestructor || m.Flags()&symbols.Abstract != 0 {
 		return
 	}
 	for range callsPerMethod {
@@ -287,6 +288,10 @@ func (g *sampler) methodCalls(b *strings.Builder, class string, l codex.Lookup) 
 		}
 		fmt.Fprintf(b, callEntry, body)
 	}
+}
+
+func (g *sampler) declares(class string) bool {
+	return slices.ContainsFunc(g.classes, func(c codex.ClassLike) bool { return strings.EqualFold(c.Name(), class) })
 }
 
 func (p *program) run() {
@@ -346,6 +351,9 @@ func (p *program) start(ini, work, name string, first int) bool {
 		p.t.Errorf(errBoot, p.project, complaint.String())
 		return false
 	}
+	if lastCall(p.read(name+seenSuffix)) < 0 {
+		p.t.Logf(logUnloaded, p.project, name, complaint.String())
+	}
 	return true
 }
 
@@ -392,11 +400,12 @@ func (p *program) report() string {
 			continue
 		}
 		seen := p.seen(name, text)
+		broken := brokenProperties(f, p.results[i])
 		lines, flagged, proven := ast.NewLines(f.Src), reportedBodies(f, p.results[i]), reportedBodies(f, p.proven[i])
 		for _, id := range slices.Sorted(maps.Keys(seen)) {
 			checked += len(seen[id])
 			at := f.Tree.Node(id).Span()
-			if covered(flagged, at) {
+			if covered(flagged, at) || slices.ContainsFunc(broken, func(name string) bool { return strings.Contains(at.Text(f.Src), name) }) {
 				continue
 			}
 			typ := p.results[i].TypeOf(id)
@@ -440,6 +449,21 @@ func (p *program) seen(name, text string) map[ast.NodeID][]value {
 		}
 		out[ast.NodeID(id)] = append(out[ast.NodeID(id)], v)
 	}
+	return out
+}
+
+// brokenProperties are the static properties that a report says get a value they
+// do not take: such a value stays for the calls that follow.
+func brokenProperties(f codextest.File, r analyzer.Result) []string {
+	var out []string
+	ast.Walk(f.Tree.Program(), func(n ast.Node) bool {
+		if n.Kind() == ast.KindStaticPropertyFetch && slices.ContainsFunc(r.Issues(), func(i analyzer.Issue) bool {
+			return i.Code == analyzer.InvalidPropertyAssignmentValue && covers(i.Span, n.Span())
+		}) {
+			out = append(out, n.Span().Text(f.Src))
+		}
+		return true
+	})
 	return out
 }
 

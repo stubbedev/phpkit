@@ -203,6 +203,9 @@ func phpInt(i int64) string {
 }
 
 func (g *sampler) classStrings(of types.Type, depth int) []string {
+	if of.Kind() == types.KindTemplate {
+		of = of.Bound()
+	}
 	if of.IsNil() || of.Kind() == types.KindObject || of.Kind() == types.KindMixed {
 		return g.pool[phpdoc.KeywordClassString]
 	}
@@ -246,9 +249,13 @@ func (g *sampler) keys(t types.Type, depth int) []string {
 	if t.Kind() == types.KindList {
 		return make([]string, listKeys)
 	}
+	key := t.Key()
+	if key.Kind() == types.KindMixed {
+		key = g.arena.ArrayKey()
+	}
 	var keys []string
-	for _, k := range g.samples(t.Key(), depth+1) {
-		if text := strings.Trim(k, quoteMark); text != k && isDecimalInt(text) && !g.m.holds(t.Key(), value{kind: intValue}) {
+	for _, k := range g.samples(key, depth+1) {
+		if text := strings.Trim(k, quoteMark); text != k && isDecimalInt(text) && !g.m.holds(key, value{kind: intValue}) {
 			continue
 		}
 		keys = append(keys, k+arrow)

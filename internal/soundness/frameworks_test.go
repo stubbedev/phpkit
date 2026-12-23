@@ -21,12 +21,14 @@ import (
 	"github.com/stubbedev/phpkit/project"
 	"github.com/stubbedev/phpkit/session"
 	"github.com/stubbedev/phpkit/symbols"
+	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
 
 const (
 	frameworksDir           = "testdata/frameworks"
 	frameworkApp            = "app"
+	allApps                 = "apps"
 	unsoundFrameworksGolden = "testdata/unsoundframeworks.txt"
 	looseFrameworksGolden   = "testdata/looseframeworks.txt"
 	looseLine               = "%s/%s:%d %s => %s\n"
@@ -53,18 +55,21 @@ func TestFrameworkTypesHoldAtRunTime(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	var unsound, missed, loose strings.Builder
-	for _, app := range apps {
-		runFramework(t, php, app.Name(), func(p *program) {
-			unsound.WriteString(p.unsound())
-			missed.WriteString(p.missed())
-			loose.WriteString(p.loose())
-			p.unreportedApp()
-		})
-	}
-	golden.Check(t, unsoundFrameworksGolden, unsound.String())
-	golden.Check(t, missedFrameworksGolden, missed.String())
-	golden.Check(t, looseFrameworksGolden, loose.String())
+	unsound, missed, loose := make([]string, len(apps)), make([]string, len(apps)), make([]string, len(apps))
+	t.Run(allApps, func(t *testing.T) {
+		for i, app := range apps {
+			t.Run(app.Name(), func(t *testing.T) {
+				t.Parallel()
+				runFramework(t, php, app.Name(), func(p *program) {
+					unsound[i], missed[i], loose[i] = p.unsound(), p.missed(), p.loose()
+					p.unreportedApp()
+				})
+			})
+		}
+	})
+	golden.Check(t, unsoundFrameworksGolden, strings.Join(unsound, token.TextNone))
+	golden.Check(t, missedFrameworksGolden, strings.Join(missed, token.TextNone))
+	golden.Check(t, looseFrameworksGolden, strings.Join(loose, token.TextNone))
 }
 
 // loose gives the values a framework app assigns whose types say little.

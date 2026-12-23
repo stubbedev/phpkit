@@ -1,8 +1,8 @@
 checks/other.php:7 Error: Call to undefined function Checks\Usage\hidden()
 features/scopebound.php:9 ParseError: syntax error, unexpected token ")", and that function has other reports
 features/templateoperands.php:60 TypeError: Unsupported operand types: ArrayObject + ArrayObject, and that function has other reports
-features/templateoperands.php:63 TypeError: Unsupported operand types: int + array, and that function has other reports
 implicit/magicreads.php:15 Undefined property: Magicreads\S::$magic, and that function has other reports
+implicit/mixed.php:66 ValueError: preg_match(): Argument #4 ($flags) must be a PREG_* constant
 inspect/builtinkeys.php:37 unexpected NAN value was coerced to string, and that function has other reports
 inspect/builtins.php:21 Error: SimpleXMLElement is not properly initialized, and that function has other reports
 inspect/callables.php:30 Error: Iterator not initialized or already consumed

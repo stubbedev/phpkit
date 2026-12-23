@@ -1,0 +1,11 @@
+{
+    "name": "stubbedev/assert-app",
+    "autoload": {
+        "psr-4": {
+            "App\\": "app/"
+        }
+    },
+    "config": {
+        "vendor-dir": "../../../../../testdata/frameworks/vendor"
+    }
+}

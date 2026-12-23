@@ -1,3 +1,37 @@
+assert/checks.php:94 $checked = $value => array
+assert/checks.php:100 $checked = $value => array|ArrayAccess
+assert/checks.php:106 $checked = $value => array|Countable
+assert/checks.php:112 $checked = $value => iterable
+assert/checks.php:124 $checked = $value => non-empty-mixed
+assert/checks.php:136 $checked = $value => nonnull
+assert/checks.php:154 $checked = $value => mixed~false
+assert/checks.php:160 $checked = $value => list
+assert/checks.php:166 $checked = $value => non-empty-list
+assert/checks.php:172 $checked = $value => array<string, mixed>
+assert/checks.php:209 $checked = $value => iterable<string>
+assert/checks.php:215 $checked = $value => iterable<int>
+assert/checks.php:228 $checked = $value => iterable<string|null>
+assert/checks.php:246 $checked = $value => mixed
+assert/checks.php:252 $checked = $value => mixed
+assert/checks.php:258 $checked = $value => mixed
+assert/checks.php:276 $checked = $value => mixed~ArrayObject
+assert/checks.php:294 $checked = $value => mixed~5
+assert/checks.php:306 $checked = $value => mixed
+assert/checks.php:312 $checked = $value => mixed
+assert/checks.php:318 $checked = $value => iterable<ArrayObject>
+assert/checks.php:343 $checked = $value => array
+assert/checks.php:350 $checked = $value => non-empty-array
+doctrine/checks.php:60 $arrays = $query->getResult(AbstractQuery::HYDRATE_ARRAY) => list<array<string, mixed>>
+doctrine/checks.php:61 $arrayResult = $query->getArrayResult() => list<array<string, mixed>>
+doctrine/checks.php:62 $executed = $query->execute() => mixed
+doctrine/checks.php:64 $iterated = $user => mixed
+doctrine/checks.php:77 $typed = $users->createQueryBuilder('u')->select('u.id', 'u.status', 'u.createdAt', 'u.active', 'u.score', 'u.settings')->getQuery()->getResult() => list<array{id: int, status: App\Entity\Status, createdAt: DateTimeImmutable, active: bool, score: float, settings: mixed}>
+doctrine/checks.php:96 $joined = $em->createQuery('SELECT u, p FROM App\Entity\User u JOIN u.posts p')->getResult() => mixed
+doctrine/checks.php:105 $row = $connection->fetchAssociative('SELECT 1 AS one') => array<string, mixed>|false
+doctrine/checks.php:106 $value = $connection->fetchOne('SELECT 1') => mixed
+doctrine/checks.php:107 $rows = $connection->fetchAllAssociative('SELECT 1 AS one') => list<array<string, mixed>>
+doctrine/checks.php:108 $column = $connection->fetchFirstColumn('SELECT 1') => list<mixed>
+doctrine/checks.php:109 $pairs = $connection->fetchAllKeyValue('SELECT 1, 2') => array<mixed, mixed>
 laravel/models.php:30 $tags = $book->tags => array<__benevolent<int|string>, mixed>|null
 laravel/models.php:109 $attributes = $author->getAttributes() => array<string, mixed>
 laravel/models.php:110 $array = $author->toArray() => array
@@ -28,3 +62,6 @@ laravel/services.php:178 $header = $request->header('Host') => array|string|null
 laravel/services.php:179 $absent = $request->header('X-Absent') => array|string|null
 laravel/services.php:183 $only = $request->only(['a']) => array
 laravel/services.php:188 $validated = $validator->validated() => array
+phpunit/checks.php:47 $array = $value => array
+phpunit/checks.php:77 $iterable = $value => iterable
+phpunit/checks.php:83 $list = $value => list

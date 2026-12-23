@@ -13,12 +13,15 @@ final class Recorder
     private const MAX_DEPTH = 4;
     private const MAX_ITEMS = 40;
     private const MAX_VALUES = 48;
+    private const GENERATED = "eval()'d code";
     private const MAX_STEPS = 4000;
 
     /** @var array<int, array<string, true>> */
     private array $seen = [];
     /** @var array<string, true> */
     private array $faults = [];
+    /** @var array<class-string, string> */
+    private array $lineages = [];
     private int $steps = 0;
 
     /** @param resource $out */
@@ -70,6 +73,14 @@ final class Recorder
         $this->fault($called ? $at[1] ?? $at[3] : $e->getFile(), (int) ($called ? $at[2] ?? $at[4] : $e->getLine()), $e::class . ': ' . $e->getMessage());
     }
 
+    /** Names a class made at run time together with what it extends. */
+    private function lineage(string $class): string
+    {
+        return $this->lineages[$class] ??= str_contains((string) (new \ReflectionClass($class))->getFileName(), self::GENERATED)
+            ? implode('|', [$class, ...class_parents($class), ...class_implements($class)])
+            : $class;
+    }
+
     private function describe(mixed $value, int $depth): string
     {
         switch (true) {
@@ -98,7 +109,7 @@ final class Recorder
 
                 return 'e' . strlen($case) . ':' . $case;
             case is_object($value):
-                $class = $value::class;
+                $class = $this->lineage($value::class);
 
                 return (is_callable($value) ? 'O' : 'o') . strlen($class) . ':' . $class;
         }

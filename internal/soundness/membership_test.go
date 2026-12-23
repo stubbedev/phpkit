@@ -16,6 +16,7 @@ const (
 	numericPattern   = `^[ \t\n\r\v\f]*[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?[ \t\n\r\v\f]*$`
 	uppercasePattern = `[A-Z]`
 	lowercasePattern = `[a-z]`
+	lineageSeparator = "|"
 	anonymousClass   = "@anonymous"
 	callablePair     = 2
 	errUnsure        = "no membership rule for %s"
@@ -40,7 +41,12 @@ type membership struct {
 }
 
 func (m *membership) isA(class, ancestor string) bool {
-	return strings.EqualFold(class, ancestor) || m.cb.Extends(class, ancestor)
+	for name := range strings.SplitSeq(class, lineageSeparator) {
+		if strings.EqualFold(name, ancestor) || m.cb.Extends(name, ancestor) {
+			return true
+		}
+	}
+	return false
 }
 
 func (m *membership) holds(t types.Type, v value) bool {
