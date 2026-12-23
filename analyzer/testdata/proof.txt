@@ -1,3 +1,22 @@
+accepted.php:10:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+accepted.php:10:40 invalid-argument argument $green of imagecolorallocate expects int<0, 255>, int given
+accepted.php:11:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+accepted.php:11:38 invalid-argument argument $blue of imagecolorallocate expects int<0, 255>, 256 given
+accepted.php:13:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+accepted.php:13:19 invalid-argument argument $operation of flock expects int-mask<LOCK_SH, LOCK_EX, LOCK_UN, LOCK_NB>, int given
+accepted.php:14:5 unused-pure-result calling get on its own has no effect: it is pure and its result is not used
+accepted.php:14:5 unproven-result nothing shows that IntlCalendar::get returns int: PHP declares that it can return false
+accepted.php:15:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+accepted.php:15:5 unused-pure-result calling get on its own has no effect: it is pure and its result is not used
+accepted.php:15:5 unproven-result nothing shows that IntlCalendar::get returns int: PHP declares that it can return false
+accepted.php:16:5 unused-pure-result calling gmp_add on its own has no effect: it is pure and its result is not used
+accepted.php:17:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+accepted.php:17:5 unused-pure-result calling gmp_add on its own has no effect: it is pure and its result is not used
+accepted.php:22:36 invalid-argument argument $red of imagecolorallocate expects int<0, 255>, int given
+accepted.php:30:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+accepted.php:31:12 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+accepted.php:33:12 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+accepted.php:33:12 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 assumptions.php:14:14 unproven-offset nothing shows that the offset 0 exists on list<int>
 assumptions.php:16:14 unproven-offset nothing shows that the offset 1 exists on non-empty-list<int>
 assumptions.php:17:14 unproven-offset nothing shows that the offset string exists on array<string, int>

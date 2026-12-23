@@ -27,27 +27,16 @@ builtins/bcdivmod.php ValueError: bcdivmod(): Argument #1 ($num1) is not well-fo
 builtins/bcfloor.php ValueError: bcfloor(): Argument #1 ($num) is not well-formed
 builtins/bcmul.php ValueError: bcmul(): Argument #2 ($num2) is not well-formed
 builtins/bcsub.php ValueError: bcsub(): Argument #1 ($num1) is not well-formed
-builtins/bindtextdomain.php ValueError: bindtextdomain(): Argument #1 ($domain) must not be empty
 builtins/cal_to_jd.php ValueError: cal_to_jd(): Argument #3 ($day) must be between -2147483648 and 2147483647
 builtins/call_user_func_array.php Error: Cannot use positional argument after named argument
-builtins/chroot.php Error: Call to undefined function chroot()
 builtins/class_alias.php Class "Zz9" not found
-builtins/constant.php Error: Undefined constant "1 "
 builtins/date_sun_info.php ValueError: date_sun_info(): Argument #3 ($longitude) must be finite
-builtins/date_sunrise.php ValueError: date_sunrise(): Argument #2 ($returnFormat) must be one of SUNFUNCS_RET_TIMESTAMP, SUNFUNCS_RET_STRING, or SUNFUNCS_RET_DOUBLE
-builtins/date_sunset.php ValueError: date_sunset(): Argument #2 ($returnFormat) must be one of SUNFUNCS_RET_TIMESTAMP, SUNFUNCS_RET_STRING, or SUNFUNCS_RET_DOUBLE
 builtins/datefmt_create.php ValueError: datefmt_create(): Argument #1 ($locale) "%s" is invalid
-builtins/dcgettext.php ValueError: dcgettext(): Argument #1 ($domain) must not be empty
-builtins/dcngettext.php ValueError: dcngettext(): Argument #1 ($domain) must not be empty
 builtins/define.php Constant 42 already defined, this will be an error in PHP 9
-builtins/deflate_init.php ValueError: deflate_init(): Argument #1 ($encoding) must be one of ZLIB_ENCODING_RAW, ZLIB_ENCODING_GZIP, or ZLIB_ENCODING_DEFLATE
 builtins/dns_check_record.php ValueError: dns_check_record(): Argument #2 ($type) must be a valid DNS record type
 builtins/exif_imagetype.php ValueError: Path must not be empty
 builtins/exif_read_data.php ValueError: exif_read_data(): Argument #1 ($file) must not be empty
 builtins/exif_thumbnail.php ValueError: exif_thumbnail(): Argument #1 ($file) must not be empty
-builtins/filter_has_var.php ValueError: filter_has_var(): Argument #1 ($input_type) must be an INPUT_* constant
-builtins/filter_input.php ValueError: filter_input(): Argument #1 ($type) must be an INPUT_* constant
-builtins/filter_input_array.php ValueError: filter_input_array(): Argument #1 ($type) must be an INPUT_* constant
 builtins/fopen.php ValueError: Path must not be empty
 builtins/forward_static_call.php Error: Cannot call forward_static_call() when no class scope is active
 builtins/forward_static_call_array.php Error: Unknown named parameter $/a/
@@ -56,66 +45,24 @@ builtins/func_get_arg.php ValueError: func_get_arg(): Argument #1 ($position) mu
 builtins/get_headers.php ValueError: Path must not be empty
 builtins/get_meta_tags.php ValueError: Path must not be empty
 builtins/get_resources.php ValueError: get_resources(): Argument #1 ($type) must be a valid resource type
-builtins/gmp_abs.php ValueError: gmp_abs(): Argument #1 ($num) is not an integer string
-builtins/gmp_add.php ValueError: gmp_add(): Argument #1 ($num1) is not an integer string
-builtins/gmp_and.php ValueError: gmp_and(): Argument #1 ($num1) is not an integer string
-builtins/gmp_cmp.php ValueError: gmp_cmp(): Argument #2 ($num2) is not an integer string
-builtins/gmp_com.php ValueError: gmp_com(): Argument #1 ($num) is not an integer string
 builtins/gmp_div.php DivisionByZeroError: gmp_div(): Argument #2 ($num2) Division by zero
-builtins/gmp_div_q.php ValueError: gmp_div_q(): Argument #1 ($num1) is not an integer string
-builtins/gmp_div_qr.php ValueError: gmp_div_qr(): Argument #1 ($num1) is not an integer string
-builtins/gmp_div_r.php ValueError: gmp_div_r(): Argument #1 ($num1) is not an integer string
-builtins/gmp_divexact.php ValueError: gmp_divexact(): Argument #1 ($num1) is not an integer string
-builtins/gmp_export.php ValueError: gmp_export(): Argument #2 ($word_size) must be greater than or equal to 1
-builtins/gmp_fact.php ValueError: gmp_fact(): Argument #1 ($num) must be greater than or equal to 0
-builtins/gmp_gcd.php ValueError: gmp_gcd(): Argument #2 ($num2) is not an integer string
-builtins/gmp_gcdext.php ValueError: gmp_gcdext(): Argument #2 ($num2) is not an integer string
-builtins/gmp_hamdist.php ValueError: gmp_hamdist(): Argument #2 ($num2) is not an integer string
+builtins/gmp_div_q.php DivisionByZeroError: gmp_div_q(): Argument #2 ($num2) Division by zero
+builtins/gmp_div_qr.php DivisionByZeroError: gmp_div_qr(): Argument #2 ($num2) Division by zero
+builtins/gmp_export.php ValueError: gmp_export(): Argument #3 ($flags) cannot use multiple endian options
 builtins/gmp_import.php ValueError: gmp_import(): Argument #1 ($data) must be a multiple of argument #2 ($word_size)
 builtins/gmp_init.php ValueError: gmp_init(): Argument #2 ($base) must be 0 or between 2 and 62
-builtins/gmp_intval.php ValueError: gmp_intval(): Argument #1 ($num) is not an integer string
-builtins/gmp_invert.php ValueError: gmp_invert(): Argument #1 ($num1) is not an integer string
-builtins/gmp_jacobi.php ValueError: gmp_jacobi(): Argument #1 ($num1) is not an integer string
-builtins/gmp_kronecker.php ValueError: gmp_kronecker(): Argument #1 ($num1) is not an integer string
-builtins/gmp_lcm.php ValueError: gmp_lcm(): Argument #1 ($num1) is not an integer string
-builtins/gmp_legendre.php ValueError: gmp_legendre(): Argument #2 ($num2) is not an integer string
-builtins/gmp_mod.php ValueError: gmp_mod(): Argument #2 ($num2) is not an integer string
-builtins/gmp_mul.php ValueError: gmp_mul(): Argument #1 ($num1) is not an integer string
-builtins/gmp_neg.php ValueError: gmp_neg(): Argument #1 ($num) is not an integer string
-builtins/gmp_nextprime.php ValueError: gmp_nextprime(): Argument #1 ($num) is not an integer string
-builtins/gmp_or.php ValueError: gmp_or(): Argument #1 ($num1) is not an integer string
-builtins/gmp_perfect_power.php ValueError: gmp_perfect_power(): Argument #1 ($num) is not an integer string
-builtins/gmp_perfect_square.php ValueError: gmp_perfect_square(): Argument #1 ($num) is not an integer string
-builtins/gmp_popcount.php ValueError: gmp_popcount(): Argument #1 ($num) is not an integer string
-builtins/gmp_pow.php ValueError: gmp_pow(): Argument #1 ($num) is not an integer string
-builtins/gmp_powm.php ValueError: gmp_powm(): Argument #2 ($exponent) is not an integer string
-builtins/gmp_prob_prime.php ValueError: gmp_prob_prime(): Argument #1 ($num) is not an integer string
+builtins/gmp_invert.php DivisionByZeroError: Division by zero
+builtins/gmp_powm.php DivisionByZeroError: Modulo by zero
 builtins/gmp_root.php ValueError: gmp_root(): Argument #2 ($nth) must be odd if argument #1 ($a) is negative
-builtins/gmp_rootrem.php ValueError: gmp_rootrem(): Argument #1 ($num) is not an integer string
-builtins/gmp_scan0.php ValueError: gmp_scan0(): Argument #1 ($num1) is not an integer string
-builtins/gmp_scan1.php ValueError: gmp_scan1(): Argument #1 ($num1) is not an integer string
-builtins/gmp_sign.php ValueError: gmp_sign(): Argument #1 ($num) is not an integer string
-builtins/gmp_sqrt.php ValueError: gmp_sqrt(): Argument #1 ($num) is not an integer string
-builtins/gmp_sqrtrem.php ValueError: gmp_sqrtrem(): Argument #1 ($num) is not an integer string
-builtins/gmp_strval.php ValueError: gmp_strval(): Argument #1 ($num) is not an integer string
-builtins/gmp_sub.php ValueError: gmp_sub(): Argument #2 ($num2) is not an integer string
-builtins/gmp_testbit.php ValueError: gmp_testbit(): Argument #1 ($num) is not an integer string
-builtins/gmp_xor.php ValueError: gmp_xor(): Argument #1 ($num1) is not an integer string
-builtins/grapheme_extract.php ValueError: grapheme_extract(): Argument #3 ($type) must be one of GRAPHEME_EXTR_COUNT, GRAPHEME_EXTR_MAXBYTES, or GRAPHEME_EXTR_MAXCHARS
-builtins/grapheme_levenshtein.php ValueError: grapheme_levenshtein(): Argument #4 ($replacement_cost) must be greater than 0 and less than or equal to 1073741823
+builtins/gmp_sqrt.php ValueError: gmp_sqrt(): Argument #1 ($num) must be greater than or equal to 0
+builtins/grapheme_extract.php ValueError: grapheme_extract(): Argument #2 ($size) is too large
 builtins/grapheme_stripos.php ValueError: grapheme_stripos(): Argument #3 ($offset) must be contained in argument #1 ($haystack)
 builtins/grapheme_strpos.php ValueError: grapheme_strpos(): Argument #3 ($offset) must be contained in argument #1 ($haystack)
 builtins/grapheme_strripos.php ValueError: grapheme_strripos(): Argument #3 ($offset) must be contained in argument #1 ($haystack)
 builtins/grapheme_strrpos.php ValueError: grapheme_strrpos(): Argument #3 ($offset) must be contained in argument #1 ($haystack)
 builtins/grapheme_substr.php ValueError: grapheme_substr(): Argument #2 ($offset) is too large
-builtins/gzcompress.php ValueError: gzcompress(): Argument #3 ($encoding) must be one of ZLIB_ENCODING_RAW, ZLIB_ENCODING_GZIP, or ZLIB_ENCODING_DEFLATE
-builtins/gzdecode.php ValueError: gzdecode(): Argument #2 ($max_length) must be greater than or equal to 0
-builtins/gzdeflate.php ValueError: gzdeflate(): Argument #2 ($level) must be between -1 and 9
-builtins/gzencode.php ValueError: gzencode(): Argument #2 ($level) must be between -1 and 9
 builtins/gzfile.php ValueError: Path must not be empty
-builtins/gzinflate.php ValueError: gzinflate(): Argument #2 ($max_length) must be greater than or equal to 0
 builtins/gzopen.php ValueError: Path must not be empty
-builtins/gzuncompress.php ValueError: gzuncompress(): Argument #2 ($max_length) must be greater than or equal to 0
 builtins/hash_file.php ValueError: hash_file(): Argument #1 ($algo) must be a valid hashing algorithm
 builtins/idn_to_ascii.php ValueError: idn_to_ascii(): Argument #2 ($flags) must be INTL_IDNA_VARIANT_UTS46
 builtins/idn_to_utf8.php ValueError: idn_to_utf8(): Argument #2 ($flags) must be INTL_IDNA_VARIANT_UTS46
@@ -125,7 +72,6 @@ builtins/imagecreate.php ValueError: imagecreate(): Argument #1 ($width) must be
 builtins/imagecreatefrombmp.php ValueError: Path must not be empty
 builtins/imagecreatefromgd.php ValueError: Path must not be empty
 builtins/imagecreatefromgd2.php ValueError: Path must not be empty
-builtins/imagecreatefromgd2part.php ValueError: imagecreatefromgd2part(): Argument #4 ($width) must be greater than or equal to 1
 builtins/imagecreatefromgif.php ValueError: Path must not be empty
 builtins/imagecreatefrompng.php ValueError: Path must not be empty
 builtins/imagecreatefromtga.php ValueError: Path must not be empty
@@ -133,17 +79,12 @@ builtins/imagecreatefromwbmp.php ValueError: Path must not be empty
 builtins/imagecreatefromxbm.php ValueError: Path must not be empty
 builtins/imagecreatetruecolor.php ValueError: imagecreatetruecolor(): Argument #2 ($height) must be greater than 0
 builtins/imageloadfont.php ValueError: Path must not be empty
-builtins/in_array.php Object of class ArrayObject could not be converted to int
+builtins/in_array.php Object of class ArrayObject could not be converted to float
 builtins/inflate_init.php ValueError: Encoding mode must be ZLIB_ENCODING_RAW, ZLIB_ENCODING_GZIP or ZLIB_ENCODING_DEFLATE
 builtins/ini_parse_quantity.php Invalid quantity "a b": no valid leading digits, interpreting as "0" for backwards compatibility
 builtins/intlgregcal_create_instance.php TypeError: intlgregcal_create_instance(): Argument #1 ($timezoneOrYear) must be of type int, string given
-builtins/intltz_create_time_zone_id_enumeration.php ValueError: intltz_create_time_zone_id_enumeration(): Argument #1 ($type) must be one of IntlTimeZone::TYPE_ANY, IntlTimeZone::TYPE_CANONICAL, or IntlTimeZone::TYPE_CANONICAL_LOCATION
-builtins/intltz_get_equivalent_id.php ValueError: intltz_get_equivalent_id(): Argument #2 ($offset) must be between -2147483648 and 2147483647
 builtins/intval.php The float NAN is not representable as an int, cast occurred
 builtins/jdtojewish.php ValueError: Year out of range (0-9999)
-builtins/jewishtojd.php ValueError: jewishtojd(): Argument #3 ($year) must be between -2147483648 and 2147483647
-builtins/json_decode.php ValueError: json_decode(): Argument #3 ($depth) must be less than or equal to 2147483647
-builtins/json_validate.php ValueError: json_validate(): Argument #2 ($depth) must be less than or equal to 2147483647
 builtins/locale_lookup.php TypeError: locale_lookup(): Argument #2 ($locale) must only contain string values
 builtins/max.php Object of class Closure could not be converted to float
 builtins/mb_convert_variables.php ValueError: mb_convert_variables(): Argument #1 ($to_encoding) must be a valid encoding, "abc" given
@@ -173,47 +114,21 @@ builtins/mime_content_type.php ValueError: mime_content_type(): Argument #1 ($fi
 builtins/min.php Object of class Closure could not be converted to int
 builtins/msgfmt_format_message.php Error: Object of class Closure could not be converted to string
 builtins/mysqli_poll.php TypeError: mysqli_poll(): Argument #1 ($read) must be an instance of mysqli, string given
-builtins/normalizer_is_normalized.php ValueError: normalizer_is_normalized(): Argument #2 ($form) must be a a valid normalization form
-builtins/normalizer_normalize.php ValueError: normalizer_normalize(): Argument #2 ($form) must be a a valid normalization form
 builtins/opcache_compile_file.php Zend OPcache has not been properly started, can't compile file
-builtins/openssl_cipher_iv_length.php ValueError: openssl_cipher_iv_length(): Argument #1 ($cipher_algo) must not be empty
-builtins/openssl_cipher_key_length.php ValueError: openssl_cipher_key_length(): Argument #1 ($cipher_algo) must not be empty
-builtins/openssl_cms_sign.php ValueError: Key array must be of the form array(0 => key, 1 => phrase)
 builtins/openssl_cms_verify.php ArgumentCountError: openssl_cms_verify() expects at least 2 arguments, 1 given
-builtins/openssl_decrypt.php ValueError: openssl_decrypt(): Argument #2 ($cipher_algo) must not be empty
-builtins/openssl_get_publickey.php ValueError: Key array must be of the form array(0 => key, 1 => phrase)
-builtins/openssl_open.php ValueError: Key array must be of the form array(0 => key, 1 => phrase)
 builtins/openssl_pbkdf2.php ValueError: openssl_pbkdf2(): Argument #3 ($key_length) key is too long
-builtins/openssl_pkcs7_sign.php ValueError: Key array must be of the form array(0 => key, 1 => phrase)
 builtins/openssl_pkcs7_verify.php Array to string conversion
-builtins/openssl_pkey_derive.php ValueError: openssl_pkey_derive(): Argument #3 ($key_length) must be greater than or equal to 0
-builtins/openssl_pkey_export.php ValueError: Key array must be of the form array(0 => key, 1 => phrase)
-builtins/openssl_pkey_export_to_file.php ValueError: Key array must be of the form array(0 => key, 1 => phrase)
-builtins/openssl_pkey_get_public.php ValueError: Key array must be of the form array(0 => key, 1 => phrase)
-builtins/openssl_private_decrypt.php ValueError: Key array must be of the form array(0 => key, 1 => phrase)
-builtins/openssl_private_encrypt.php ValueError: Key array must be of the form array(0 => key, 1 => phrase)
-builtins/openssl_public_decrypt.php ValueError: Key array must be of the form array(0 => key, 1 => phrase)
-builtins/openssl_public_encrypt.php ValueError: Key array must be of the form array(0 => key, 1 => phrase)
-builtins/openssl_random_pseudo_bytes.php ValueError: openssl_random_pseudo_bytes(): Argument #1 ($length) must be greater than 0
-builtins/openssl_seal.php ValueError: openssl_seal(): Argument #4 ($public_key) must not be empty
-builtins/openssl_sign.php ValueError: Key array must be of the form array(0 => key, 1 => phrase)
-builtins/openssl_verify.php ValueError: Key array must be of the form array(0 => key, 1 => phrase)
 builtins/parse_ini_file.php ValueError: parse_ini_file(): Argument #1 ($filename) must not be empty
 builtins/parse_ini_string.php Invalid scanner mode
 builtins/password_hash.php ValueError: password_hash(): Argument #2 ($algo) must be a valid password hashing algorithm
-builtins/pcntl_getpriority.php ValueError: pcntl_getpriority(): Argument #2 ($mode) must be one of PRIO_PGRP, PRIO_USER, or PRIO_PROCESS
-builtins/pcntl_setpriority.php ValueError: pcntl_setpriority(): Argument #3 ($mode) must be one of PRIO_PGRP, PRIO_USER, or PRIO_PROCESS
 builtins/pcntl_signal_get_handler.php ValueError: pcntl_signal_get_handler(): Argument #1 ($signal) must be between 1 and 64
 builtins/pcntl_sigprocmask.php ValueError: pcntl_sigprocmask(): Argument #1 ($mode) must be one of SIG_BLOCK, SIG_UNBLOCK, or SIG_SETMASK
 builtins/pcntl_wait.php Object of class stdClass could not be converted to int
 builtins/pcntl_waitpid.php Object of class stdClass could not be converted to int
 builtins/php_strip_whitespace.php ValueError: Path must not be empty
-builtins/php_uname.php ValueError: php_uname(): Argument #1 ($mode) must be a single character
 builtins/posix_access.php ValueError: posix_access(): Argument #1 ($filename) must not be empty
 builtins/posix_eaccess.php ValueError: posix_eaccess(): Argument #1 ($filename) must not be empty
-builtins/posix_getsid.php ValueError: posix_getsid(): Argument #1 ($process_id) must be between 0 and 2147483647
 builtins/posix_mknod.php ValueError: posix_mknod(): Argument #3 ($major) cannot be 0 for the POSIX_S_IFCHR and POSIX_S_IFBLK modes
-builtins/posix_setpgid.php ValueError: posix_setpgid(): Argument #1 ($process_id) must be between 0 and 2147483647
 builtins/posix_setrlimit.php ValueError: posix_setrlimit(): Argument #3 ($hard_limit) must be greater or equal to -1
 builtins/proc_close.php TypeError: proc_close(): supplied resource is not a valid process resource
 builtins/proc_get_status.php TypeError: proc_get_status(): supplied resource is not a valid process resource
@@ -229,11 +144,8 @@ builtins/setrawcookie.php ValueError: setrawcookie(): "domain" option cannot con
 builtins/sha1_file.php ValueError: Path must not be empty
 builtins/simplexml_load_file.php TypeError: simplexml_load_file(): Argument #2 ($class_name) must be a class name derived from SimpleXMLElement or null, 9223372036854775808 given
 builtins/simplexml_load_string.php TypeError: simplexml_load_string(): Argument #2 ($class_name) must be a class name derived from SimpleXMLElement or null, 00 given
-builtins/socket_cmsg_space.php ValueError: socket_cmsg_space(): Argument #3 ($num) must be greater than or equal to 0
-builtins/socket_create_listen.php ValueError: socket_create_listen(): Argument #1 ($port) must be between 0 and 65535
-builtins/socket_create_pair.php ValueError: socket_create_pair(): Argument #1 ($domain) must be one of AF_UNIX, AF_INET6, or AF_INET
+builtins/socket_cmsg_space.php ValueError: Pair level 2 and/or type 7 is not supported
 builtins/socket_select.php ValueError: socket_select(): At least one array argument must be passed
-builtins/socket_strerror.php ValueError: socket_strerror(): Argument #1 ($error_code) must be between -2147483648 and 2147483647
 builtins/sodium_crypto_pwhash_scryptsalsa208sha256_str_verify.php wrong size for the hashed password
 builtins/sort.php Object of class Closure could not be converted to int
 builtins/stream_bucket_make_writeable.php TypeError: stream_bucket_make_writeable(): supplied resource is not a valid userfilter.bucket brigade resource
@@ -241,17 +153,12 @@ builtins/stream_context_create.php ValueError: Options should have the form ["wr
 builtins/stream_context_get_default.php ValueError: Options should have the form ["wrappername"]["optionname"] = $value
 builtins/stream_context_set_default.php ValueError: Options should have the form ["wrappername"]["optionname"] = $value
 builtins/stream_context_set_option.php TypeError: stream_context_set_option(): Argument #1 ($context) must be of type resource, string given
-builtins/stream_filter_register.php ValueError: stream_filter_register(): Argument #1 ($filter_name) must be a non-empty string
 builtins/stream_filter_remove.php TypeError: stream_filter_remove(): supplied resource is not a valid stream filter resource
 builtins/stream_register_wrapper.php TypeError: stream_register_wrapper(): Argument #2 ($class) must be a valid class name, 0 given
 builtins/stream_select.php ValueError: No stream arrays were passed
 builtins/stream_wrapper_register.php TypeError: stream_wrapper_register(): Argument #2 ($class) must be a valid class name, x given
 builtins/strval.php unexpected NAN value was coerced to string
 builtins/touch.php ValueError: touch(): Argument #2 ($mtime) cannot be null when argument #3 ($atime) is an integer
-builtins/transliterator_create.php ValueError: transliterator_create(): Argument #2 ($direction) must be either Transliterator::FORWARD or Transliterator::REVERSE
-builtins/transliterator_create_from_rules.php ValueError: transliterator_create_from_rules(): Argument #2 ($direction) must be either Transliterator::FORWARD or Transliterator::REVERSE
-builtins/trigger_error.php ValueError: trigger_error(): Argument #2 ($error_level) must be one of E_USER_ERROR, E_USER_WARNING, E_USER_NOTICE, or E_USER_DEPRECATED
-builtins/user_error.php ValueError: user_error(): Argument #2 ($error_level) must be one of E_USER_ERROR, E_USER_WARNING, E_USER_NOTICE, or E_USER_DEPRECATED
 builtins/xml_parser_create.php ValueError: xml_parser_create(): Argument #1 ($encoding) is not a supported source encoding
 builtins/xml_parser_create_ns.php ValueError: xml_parser_create_ns(): Argument #1 ($encoding) is not a supported source encoding
 builtins/zip_entry_close.php TypeError: zip_entry_close(): supplied resource is not a valid Zip Entry resource
@@ -262,72 +169,26 @@ builtins/zip_entry_name.php TypeError: zip_entry_name(): supplied resource is no
 builtins/zip_entry_read.php TypeError: zip_entry_read(): supplied resource is not a valid Zip Entry resource
 builtins/zip_open.php ValueError: zip_open(): Argument #1 ($filename) must not be empty
 builtins/zip_read.php TypeError: zip_read(): supplied resource is not a valid Zip Directory resource
-builtins/zlib_decode.php ValueError: zlib_decode(): Argument #2 ($max_length) must be greater than or equal to 0
-builtins/zlib_encode.php ValueError: zlib_encode(): Argument #3 ($level) must be between -1 and 9
 builtins/Dom_import_simplexml.php TypeError: Dom\import_simplexml(): Argument #1 ($node) is not a valid node type
-builtins/apache_child_terminate.php Error: Call to undefined function apache_child_terminate()
-builtins/apache_get_modules.php Error: Call to undefined function apache_get_modules()
-builtins/apache_get_version.php Error: Call to undefined function apache_get_version()
-builtins/apache_getenv.php Error: Call to undefined function apache_getenv()
-builtins/apache_lookup_uri.php Error: Call to undefined function apache_lookup_uri()
-builtins/apache_note.php Error: Call to undefined function apache_note()
-builtins/apache_reset_timeout.php Error: Call to undefined function apache_reset_timeout()
-builtins/apache_response_headers.php Error: Call to undefined function apache_response_headers()
-builtins/apache_setenv.php Error: Call to undefined function apache_setenv()
-builtins/virtual.php Error: Call to undefined function virtual()
-builtins/apc_cache_info.php Error: Call to undefined function apc_cache_info()
-builtins/apc_clear_cache.php Error: Call to undefined function apc_clear_cache()
-builtins/apc_sma_info.php Error: Call to undefined function apc_sma_info()
-builtins/apc_store.php Error: Call to undefined function apc_store()
-builtins/apc_fetch.php Error: Call to undefined function apc_fetch()
-builtins/apc_delete.php Error: Call to undefined function apc_delete()
-builtins/apc_define_constants.php Error: Call to undefined function apc_define_constants()
-builtins/apc_add.php Error: Call to undefined function apc_add()
-builtins/apc_compile_file.php Error: Call to undefined function apc_compile_file()
-builtins/apc_load_constants.php Error: Call to undefined function apc_load_constants()
-builtins/apc_exists.php Error: Call to undefined function apc_exists()
-builtins/apc_delete_file.php Error: Call to undefined function apc_delete_file()
-builtins/apc_inc.php Error: Call to undefined function apc_inc()
-builtins/apc_dec.php Error: Call to undefined function apc_dec()
-builtins/apc_cas.php Error: Call to undefined function apc_cas()
-builtins/apc_bin_dump.php Error: Call to undefined function apc_bin_dump()
-builtins/apc_bin_dumpfile.php Error: Call to undefined function apc_bin_dumpfile()
-builtins/apc_bin_load.php Error: Call to undefined function apc_bin_load()
-builtins/apc_bin_loadfile.php Error: Call to undefined function apc_bin_loadfile()
 builtins/Brotli_compress.php Brotli\compress(): failed to compression level (-9223372036854775808): must be within 0..11
 builtins/Brotli_uncompress.php Brotli\uncompress(): failed to uncompress
 builtins/Brotli_compress_init.php Brotli\compress_init(): failed to compression level (-1): must be within 0..11
-builtins/bzopen.php ValueError: bzopen(): Argument #2 ($mode) must be either "r" or "w"
 builtins/bzerrno.php TypeError: bzerrno(): Argument #1 ($bz) must be a bz2 stream
 builtins/bzerrstr.php TypeError: bzerrstr(): Argument #1 ($bz) must be a bz2 stream
 builtins/bzerror.php TypeError: bzerror(): Argument #1 ($bz) must be a bz2 stream
 builtins/bzcompress.php ValueError: bzcompress(): Argument #3 ($work_factor) must be between 0 and 250
 builtins/dba_open.php ValueError: dba_open(): Argument #2 ($mode) must be at most 3 characters
 builtins/dba_popen.php ValueError: dba_popen(): Argument #2 ($mode) third character must be "t"
-builtins/fpm_get_status.php Error: Call to undefined function fpm_get_status()
-builtins/fastcgi_finish_request.php Error: Call to undefined function fastcgi_finish_request()
-builtins/headers_send.php Error: Call to undefined function headers_send()
-builtins/frankenphp_handle_request.php Error: Call to undefined function frankenphp_handle_request()
-builtins/frankenphp_finish_request.php Error: Call to undefined function frankenphp_finish_request()
-builtins/frankenphp_request_headers.php Error: Call to undefined function frankenphp_request_headers()
-builtins/frankenphp_response_headers.php Error: Call to undefined function frankenphp_response_headers()
-builtins/mercure_publish.php Error: Call to undefined function mercure_publish()
 builtins/imagecreatefromavif.php ValueError: Path must not be empty
 builtins/imagecreatefromjpeg.php ValueError: Path must not be empty
 builtins/imagecreatefromwebp.php ValueError: Path must not be empty
-builtins/imagecreatefromxpm.php ValueError: Path must not be empty
 builtins/imagettfbbox.php ValueError: imagettfbbox(): Argument #2 ($angle) must be finite
 builtins/imageftbbox.php ValueError: imageftbbox(): Argument #2 ($angle) must be finite
-builtins/imagegrabscreen.php Error: Call to undefined function imagegrabscreen()
-builtins/imagegrabwindow.php Error: Call to undefined function imagegrabwindow()
 builtins/gnupg_init.php TypeError: gnupg_init(): Argument #1 ($options) must be of type array, null given
 builtins/gnupg_clearencryptkeys.php TypeError: gnupg_clearencryptkeys(): supplied resource is not a valid ctx resource
 builtins/gnupg_geterrorinfo.php TypeError: gnupg_geterrorinfo(): Argument #1 ($res) must be of type resource, Closure given
 builtins/igbinary_unserialize.php igbinary_unserialize_header: expected at least 5 bytes of data, got 2 byte(s)
 builtins/imap_mail_compose.php TypeError: imap_mail_compose(): Argument #2 ($bodies) individual body must be of type array, int given
-builtins/imap_mail.php ValueError: imap_mail(): Argument #1 ($to) cannot be empty
-builtins/ldap_8859_to_t61.php Error: Call to undefined function ldap_8859_to_t61()
-builtins/ldap_t61_to_8859.php Error: Call to undefined function ldap_t61_to_8859()
 builtins/ldap_connect.php ValueError: ldap_connect(): Argument #2 ($port) must be between 1 and 65535
 builtins/ldap_get_option.php ArgumentCountError: ldap_get_option() expects exactly 3 arguments, 2 given
 builtins/ldap_set_option.php ValueError: ldap_set_option(): Argument #2 ($option) must be a valid LDAP option
@@ -339,83 +200,9 @@ builtins/mailparse_msg_parse_file.php ValueError: Path must not be empty
 builtins/memcache_get_extended_stats.php ArgumentCountError: memcache_get_extended_stats() expects at least 1 argument, 0 given
 builtins/msgpack_unserialize.php [msgpack] (php_msgpack_unserialize) Extra bytes
 builtins/msgpack_unpack.php [msgpack] (php_msgpack_unserialize) Extra bytes
-builtins/newrelic_add_custom_parameter.php Error: Call to undefined function newrelic_add_custom_parameter()
-builtins/newrelic_add_custom_tracer.php Error: Call to undefined function newrelic_add_custom_tracer()
-builtins/newrelic_custom_metric.php Error: Call to undefined function newrelic_custom_metric()
-builtins/newrelic_enable_params.php Error: Call to undefined function newrelic_enable_params()
-builtins/newrelic_end_transaction.php Error: Call to undefined function newrelic_end_transaction()
-builtins/newrelic_get_browser_timing_footer.php Error: Call to undefined function newrelic_get_browser_timing_footer()
-builtins/newrelic_get_browser_timing_header.php Error: Call to undefined function newrelic_get_browser_timing_header()
-builtins/newrelic_name_transaction.php Error: Call to undefined function newrelic_name_transaction()
-builtins/newrelic_set_appname.php Error: Call to undefined function newrelic_set_appname()
-builtins/newrelic_set_user_attributes.php Error: Call to undefined function newrelic_set_user_attributes()
-builtins/newrelic_set_user_id.php Error: Call to undefined function newrelic_set_user_id()
-builtins/newrelic_start_transaction.php Error: Call to undefined function newrelic_start_transaction()
-builtins/newrelic_record_datastore_segment.php Error: Call to undefined function newrelic_record_datastore_segment()
-builtins/newrelic_accept_distributed_trace_headers.php Error: Call to undefined function newrelic_accept_distributed_trace_headers()
-builtins/newrelic_accept_distributed_trace_payload_httpsafe.php Error: Call to undefined function newrelic_accept_distributed_trace_payload_httpsafe()
-builtins/newrelic_add_custom_span_parameter.php Error: Call to undefined function newrelic_add_custom_span_parameter()
-builtins/newrelic_create_distributed_trace_payload.php Error: Call to undefined function newrelic_create_distributed_trace_payload()
-builtins/newrelic_get_linking_metadata.php Error: Call to undefined function newrelic_get_linking_metadata()
-builtins/newrelic_get_trace_metadata.php Error: Call to undefined function newrelic_get_trace_metadata()
-builtins/newrelic_insert_distributed_trace_headers.php Error: Call to undefined function newrelic_insert_distributed_trace_headers()
-builtins/newrelic_is_sampled.php Error: Call to undefined function newrelic_is_sampled()
-builtins/oci_unregister_taf_callback.php Error: Call to undefined function oci_unregister_taf_callback()
-builtins/oci_execute.php Error: Call to undefined function oci_execute()
-builtins/oci_cancel.php Error: Call to undefined function oci_cancel()
-builtins/oci_fetch.php Error: Call to undefined function oci_fetch()
-builtins/oci_fetch_object.php Error: Call to undefined function oci_fetch_object()
-builtins/oci_fetch_row.php Error: Call to undefined function oci_fetch_row()
-builtins/oci_fetch_assoc.php Error: Call to undefined function oci_fetch_assoc()
-builtins/oci_fetch_array.php Error: Call to undefined function oci_fetch_array()
-builtins/oci_free_statement.php Error: Call to undefined function oci_free_statement()
-builtins/oci_num_fields.php Error: Call to undefined function oci_num_fields()
-builtins/oci_get_implicit_resultset.php Error: Call to undefined function oci_get_implicit_resultset()
-builtins/oci_new_cursor.php Error: Call to undefined function oci_new_cursor()
-builtins/oci_client_version.php Error: Call to undefined function oci_client_version()
-builtins/oci_server_version.php Error: Call to undefined function oci_server_version()
-builtins/oci_statement_type.php Error: Call to undefined function oci_statement_type()
-builtins/oci_num_rows.php Error: Call to undefined function oci_num_rows()
-builtins/oci_close.php Error: Call to undefined function oci_close()
-builtins/oci_connect.php Error: Call to undefined function oci_connect()
-builtins/oci_new_connect.php Error: Call to undefined function oci_new_connect()
-builtins/oci_pconnect.php Error: Call to undefined function oci_pconnect()
-builtins/oci_error.php Error: Call to undefined function oci_error()
-builtins/oci_free_descriptor.php Error: Call to undefined function oci_free_descriptor()
-builtins/oci_commit.php Error: Call to undefined function oci_commit()
-builtins/oci_rollback.php Error: Call to undefined function oci_rollback()
-builtins/oci_new_descriptor.php Error: Call to undefined function oci_new_descriptor()
-builtins/oci_set_edition.php Error: Call to undefined function oci_set_edition()
-builtins/oci_password_change.php Error: Call to undefined function oci_password_change()
-builtins/oci_free_cursor.php Error: Call to undefined function oci_free_cursor()
-builtins/ocifreecursor.php Error: Call to undefined function ocifreecursor()
-builtins/ociexecute.php Error: Call to undefined function ociexecute()
-builtins/ocicancel.php Error: Call to undefined function ocicancel()
-builtins/ocifetch.php Error: Call to undefined function ocifetch()
-builtins/ocifreestatement.php Error: Call to undefined function ocifreestatement()
-builtins/ocinumcols.php Error: Call to undefined function ocinumcols()
-builtins/ocinewcursor.php Error: Call to undefined function ocinewcursor()
-builtins/ociserverversion.php Error: Call to undefined function ociserverversion()
-builtins/ocistatementtype.php Error: Call to undefined function ocistatementtype()
-builtins/ocirowcount.php Error: Call to undefined function ocirowcount()
-builtins/ocilogoff.php Error: Call to undefined function ocilogoff()
-builtins/ocilogon.php Error: Call to undefined function ocilogon()
-builtins/ocinlogon.php Error: Call to undefined function ocinlogon()
-builtins/ociplogon.php Error: Call to undefined function ociplogon()
-builtins/ocierror.php Error: Call to undefined function ocierror()
-builtins/ocifreedesc.php Error: Call to undefined function ocifreedesc()
-builtins/ocicommit.php Error: Call to undefined function ocicommit()
-builtins/ocirollback.php Error: Call to undefined function ocirollback()
-builtins/ocinewdescriptor.php Error: Call to undefined function ocinewdescriptor()
-builtins/ocipasswordchange.php Error: Call to undefined function ocipasswordchange()
 builtins/odbc_connect.php ValueError: odbc_connect(): Argument #4 ($cursor_option) must be one of SQL_CUR_USE_IF_NEEDED, SQL_CUR_USE_ODBC, or SQL_CUR_USE_DRIVER
 builtins/odbc_pconnect.php ValueError: odbc_pconnect(): Argument #4 ($cursor_option) must be one of SQL_CUR_USE_IF_NEEDED, SQL_CUR_USE_ODBC, or SQL_CUR_USE_DRIVER
 builtins/parallel_run.php parallel\Runtime\Error\IllegalFunction: illegal function type (internal)
-builtins/pcntl_getcpu.php Error: Call to undefined function pcntl_getcpu()
-builtins/pcntl_getqos_class.php Error: Call to undefined function pcntl_getqos_class()
-builtins/pcov_collect.php Error: Call to undefined function pcov\collect()
-builtins/pcov_waiting.php Error: Call to undefined function pcov\waiting()
-builtins/pcov_memory.php Error: Call to undefined function pcov\memory()
 builtins/pg_close.php Error: No PostgreSQL connection opened yet
 builtins/pg_host.php Error: No PostgreSQL connection opened yet
 builtins/pg_dbname.php Error: No PostgreSQL connection opened yet
@@ -439,45 +226,7 @@ builtins/pg_set_client_encoding.php TypeError: pg_set_client_encoding(): Argumen
 builtins/pg_errormessage.php Error: No PostgreSQL connection opened yet
 builtins/pg_clientencoding.php Error: No PostgreSQL connection opened yet
 builtins/pg_jit.php Error: No PostgreSQL connection opened yet
-builtins/snmp_set_oid_output_format.php ValueError: snmp_set_oid_output_format(): Argument #1 ($format) must be an SNMP_OID_OUTPUT_* constant
-builtins/snmp_set_oid_numeric_print.php ValueError: snmp_set_oid_numeric_print(): Argument #1 ($format) must be an SNMP_OID_OUTPUT_* constant
 builtins/snmp_set_valueretrieval.php ValueError: snmp_set_valueretrieval(): Argument #1 ($method) must be a bitmask of SNMP_VALUE_LIBRARY, SNMP_VALUE_PLAIN, and SNMP_VALUE_OBJECT
-builtins/socket_wsaprotocol_info_import.php Error: Call to undefined function socket_wsaprotocol_info_import()
-builtins/socket_wsaprotocol_info_release.php Error: Call to undefined function socket_wsaprotocol_info_release()
-builtins/sodium_bin2ip.php Error: Call to undefined function sodium_bin2ip()
-builtins/sodium_ip2bin.php Error: Call to undefined function sodium_ip2bin()
-builtins/sodium_crypto_ipcrypt_encrypt.php Error: Call to undefined function sodium_crypto_ipcrypt_encrypt()
-builtins/sodium_crypto_ipcrypt_decrypt.php Error: Call to undefined function sodium_crypto_ipcrypt_decrypt()
-builtins/sodium_crypto_ipcrypt_keygen.php Error: Call to undefined function sodium_crypto_ipcrypt_keygen()
-builtins/sodium_crypto_ipcrypt_nd_encrypt.php Error: Call to undefined function sodium_crypto_ipcrypt_nd_encrypt()
-builtins/sodium_crypto_ipcrypt_nd_decrypt.php Error: Call to undefined function sodium_crypto_ipcrypt_nd_decrypt()
-builtins/sodium_crypto_ipcrypt_nd_keygen.php Error: Call to undefined function sodium_crypto_ipcrypt_nd_keygen()
-builtins/sodium_crypto_ipcrypt_ndx_encrypt.php Error: Call to undefined function sodium_crypto_ipcrypt_ndx_encrypt()
-builtins/sodium_crypto_ipcrypt_ndx_decrypt.php Error: Call to undefined function sodium_crypto_ipcrypt_ndx_decrypt()
-builtins/sodium_crypto_ipcrypt_ndx_keygen.php Error: Call to undefined function sodium_crypto_ipcrypt_ndx_keygen()
-builtins/sodium_crypto_ipcrypt_pfx_encrypt.php Error: Call to undefined function sodium_crypto_ipcrypt_pfx_encrypt()
-builtins/sodium_crypto_ipcrypt_pfx_decrypt.php Error: Call to undefined function sodium_crypto_ipcrypt_pfx_decrypt()
-builtins/sodium_crypto_ipcrypt_pfx_keygen.php Error: Call to undefined function sodium_crypto_ipcrypt_pfx_keygen()
-builtins/sodium_crypto_xof_shake128.php Error: Call to undefined function sodium_crypto_xof_shake128()
-builtins/sodium_crypto_xof_shake128_init.php Error: Call to undefined function sodium_crypto_xof_shake128_init()
-builtins/sodium_crypto_xof_shake256.php Error: Call to undefined function sodium_crypto_xof_shake256()
-builtins/sodium_crypto_xof_shake256_init.php Error: Call to undefined function sodium_crypto_xof_shake256_init()
-builtins/sodium_crypto_xof_turboshake128.php Error: Call to undefined function sodium_crypto_xof_turboshake128()
-builtins/sodium_crypto_xof_turboshake128_init.php Error: Call to undefined function sodium_crypto_xof_turboshake128_init()
-builtins/sodium_crypto_xof_turboshake256.php Error: Call to undefined function sodium_crypto_xof_turboshake256()
-builtins/sodium_crypto_xof_turboshake256_init.php Error: Call to undefined function sodium_crypto_xof_turboshake256_init()
-builtins/sodium_crypto_kem_keypair.php Error: Call to undefined function sodium_crypto_kem_keypair()
-builtins/sodium_crypto_kem_seed_keypair.php Error: Call to undefined function sodium_crypto_kem_seed_keypair()
-builtins/sodium_crypto_kem_secretkey.php Error: Call to undefined function sodium_crypto_kem_secretkey()
-builtins/sodium_crypto_kem_publickey.php Error: Call to undefined function sodium_crypto_kem_publickey()
-builtins/sodium_crypto_kem_enc.php Error: Call to undefined function sodium_crypto_kem_enc()
-builtins/sodium_crypto_kem_dec.php Error: Call to undefined function sodium_crypto_kem_dec()
-builtins/sodium_crypto_kem_mlkem768_keypair.php Error: Call to undefined function sodium_crypto_kem_mlkem768_keypair()
-builtins/sodium_crypto_kem_mlkem768_seed_keypair.php Error: Call to undefined function sodium_crypto_kem_mlkem768_seed_keypair()
-builtins/sodium_crypto_kem_mlkem768_secretkey.php Error: Call to undefined function sodium_crypto_kem_mlkem768_secretkey()
-builtins/sodium_crypto_kem_mlkem768_publickey.php Error: Call to undefined function sodium_crypto_kem_mlkem768_publickey()
-builtins/sodium_crypto_kem_mlkem768_enc.php Error: Call to undefined function sodium_crypto_kem_mlkem768_enc()
-builtins/sodium_crypto_kem_mlkem768_dec.php Error: Call to undefined function sodium_crypto_kem_mlkem768_dec()
 builtins/sqlsrv_close.php TypeError: sqlsrv_close(): supplied resource is not a valid ss_sqlsrv_conn resource
 builtins/sqlsrv_commit.php TypeError: sqlsrv_commit(): supplied resource is not a valid ss_sqlsrv_conn resource
 builtins/sqlsrv_begin_transaction.php TypeError: sqlsrv_begin_transaction(): supplied resource is not a valid ss_sqlsrv_conn resource
@@ -511,13 +260,6 @@ builtins/PS_UNRESERVE_PREFIX_exit.php Error: Call to undefined function PS_UNRES
 builtins/PS_UNRESERVE_PREFIX_empty.php Error: Call to undefined function PS_UNRESERVE_PREFIX_empty()
 builtins/PS_UNRESERVE_PREFIX_isset.php Error: Call to undefined function PS_UNRESERVE_PREFIX_isset()
 builtins/PS_UNRESERVE_PREFIX_eval.php Error: Call to undefined function PS_UNRESERVE_PREFIX_eval()
-builtins/sapi_windows_cp_get.php Error: Call to undefined function sapi_windows_cp_get()
-builtins/sapi_windows_cp_set.php Error: Call to undefined function sapi_windows_cp_set()
-builtins/sapi_windows_cp_is_utf8.php Error: Call to undefined function sapi_windows_cp_is_utf8()
-builtins/sapi_windows_vt100_support.php Error: Call to undefined function sapi_windows_vt100_support()
-builtins/sapi_windows_set_ctrl_handler.php Error: Call to undefined function sapi_windows_set_ctrl_handler()
-builtins/sapi_windows_generate_ctrl_event.php Error: Call to undefined function sapi_windows_generate_ctrl_event()
-builtins/apache_request_headers.php Error: Call to undefined function apache_request_headers()
 builtins/swoole_coroutine_socketpair.php TypeError: swoole_coroutine_socketpair(): Argument #1 ($domain) must be of type int, stdClass given
 builtins/swoole_hashcode.php TypeError: swoole_hashcode(): Argument #1 ($data) must be of type string, array given
 builtins/swoole_mime_type_add.php TypeError: swoole_mime_type_add(): Argument #2 ($mime_type) must be of type string, Closure given
@@ -544,42 +286,6 @@ builtins/uuid_time.php ValueError: uuid_time(): Argument #1 ($uuid) UUID DCE TIM
 builtins/uuid_mac.php ValueError: uuid_mac(): Argument #1 ($uuid) UUID DCE TIME expected
 builtins/uuid_parse.php ValueError: uuid_parse(): Argument #1 ($uuid) UUID expected
 builtins/uuid_unparse.php ValueError: uuid_unparse(): Argument #1 ($uuid) UUID expected
-builtins/xdebug_info.php Error: Call to undefined function xdebug_info()
-builtins/config_get_hash.php Error: Call to undefined function config_get_hash()
-builtins/xdebug_get_stack_depth.php Error: Call to undefined function xdebug_get_stack_depth()
-builtins/xdebug_get_function_stack.php Error: Call to undefined function xdebug_get_function_stack()
-builtins/xdebug_print_function_stack.php Error: Call to undefined function xdebug_print_function_stack()
-builtins/xdebug_get_declared_vars.php Error: Call to undefined function xdebug_get_declared_vars()
-builtins/xdebug_call_file.php Error: Call to undefined function xdebug_call_file()
-builtins/xdebug_call_class.php Error: Call to undefined function xdebug_call_class()
-builtins/xdebug_call_function.php Error: Call to undefined function xdebug_call_function()
-builtins/xdebug_call_line.php Error: Call to undefined function xdebug_call_line()
-builtins/xdebug_get_monitored_functions.php Error: Call to undefined function xdebug_get_monitored_functions()
-builtins/xdebug_is_enabled.php Error: Call to undefined function xdebug_is_enabled()
-builtins/xdebug_get_collected_errors.php Error: Call to undefined function xdebug_get_collected_errors()
-builtins/xdebug_break.php Error: Call to undefined function xdebug_break()
-builtins/xdebug_start_trace.php Error: Call to undefined function xdebug_start_trace()
-builtins/xdebug_stop_trace.php Error: Call to undefined function xdebug_stop_trace()
-builtins/xdebug_get_tracefile_name.php Error: Call to undefined function xdebug_get_tracefile_name()
-builtins/xdebug_get_profiler_filename.php Error: Call to undefined function xdebug_get_profiler_filename()
-builtins/xdebug_dump_aggr_profiling_data.php Error: Call to undefined function xdebug_dump_aggr_profiling_data()
-builtins/xdebug_clear_aggr_profiling_data.php Error: Call to undefined function xdebug_clear_aggr_profiling_data()
-builtins/xdebug_memory_usage.php Error: Call to undefined function xdebug_memory_usage()
-builtins/xdebug_peak_memory_usage.php Error: Call to undefined function xdebug_peak_memory_usage()
-builtins/xdebug_time_index.php Error: Call to undefined function xdebug_time_index()
-builtins/xdebug_code_coverage_started.php Error: Call to undefined function xdebug_code_coverage_started()
-builtins/xdebug_get_code_coverage.php Error: Call to undefined function xdebug_get_code_coverage()
-builtins/xdebug_get_function_count.php Error: Call to undefined function xdebug_get_function_count()
-builtins/xdebug_get_headers.php Error: Call to undefined function xdebug_get_headers()
-builtins/xdebug_get_formatted_function_stack.php Error: Call to undefined function xdebug_get_formatted_function_stack()
-builtins/xdebug_is_debugger_active.php Error: Call to undefined function xdebug_is_debugger_active()
-builtins/xdebug_start_gcstats.php Error: Call to undefined function xdebug_start_gcstats()
-builtins/xdebug_stop_gcstats.php Error: Call to undefined function xdebug_stop_gcstats()
-builtins/xdebug_get_gcstats_filename.php Error: Call to undefined function xdebug_get_gcstats_filename()
-builtins/xdebug_get_gc_run_count.php Error: Call to undefined function xdebug_get_gc_run_count()
-builtins/xdebug_get_gc_total_collected_roots.php Error: Call to undefined function xdebug_get_gc_total_collected_roots()
-builtins/xdebug_connect_to_client.php Error: Call to undefined function xdebug_connect_to_client()
-builtins/xdebug_notify.php Error: Call to undefined function xdebug_notify()
 builtins/yaml_parse_file.php ValueError: Path must not be empty
 builtins/Zstd_compress.php Zstd\compress(): compression level (9223372036854775807) must be within 1..22 or smaller then 0
 builtins/Zstd_uncompress.php Zstd\uncompress(): it was not compressed by zstd

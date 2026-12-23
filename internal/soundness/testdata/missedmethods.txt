@@ -12,8 +12,6 @@ methods/DOMDocumentType.php Error: Couldn't fetch DOMDocumentType
 methods/DOMElement.php Error: Node must be associated with a document
 methods/DOMEntity.php Error: Couldn't fetch DOMEntity
 methods/DOMEntityReference.php Error: Node must be associated with a document
-methods/DOMImplementation.php ValueError: DOMImplementation::createDocumentType(): Argument #1 ($qualifiedName) must not be empty
-methods/DOMNamedNodeMap.php ValueError: DOMNamedNodeMap::item(): Argument #1 ($index) must be between 0 and 2147483647
 methods/DOMNode.php Error: Couldn't fetch DOMNode
 methods/DOMNotation.php Error: Couldn't fetch DOMNotation
 methods/DOMProcessingInstruction.php Error: Node must be associated with a document
@@ -23,14 +21,13 @@ methods/Fiber.php FiberError: Cannot resume a fiber that is not suspended
 methods/Generator.php Error: The "Generator" class is reserved for internal use and cannot be manually instantiated
 methods/GlobIterator.php TypeError: SplFileInfo::getFileInfo(): Argument #1 ($class) must be a class name derived from SplFileInfo or null,  given
 methods/IntlDateFormatter.php ValueError: IntlDateFormatter::create(): Argument #1 ($locale) "1 " is invalid
-methods/IntlGregorianCalendar.php ValueError: IntlCalendar::add(): Argument #1 ($field) must be a valid field
+methods/IntlGregorianCalendar.php TypeError: IntlGregorianCalendar::__construct(): Argument #1 ($timezoneOrYear) must be of type int, string given
 methods/IntlIterator.php Error: Found unconstructed IntlIterator
 methods/IntlListFormatter.php ValueError: IntlListFormatter::__construct(): Argument #1 ($locale) "0" is invalid
 methods/IntlPartsIterator.php Error: Found unconstructed IntlIterator
 methods/Locale.php TypeError: Locale::lookup(): Argument #2 ($locale) must only contain string values
 methods/MessageFormatter.php Error: Object of class ArrayObject could not be converted to string
-methods/Normalizer.php ValueError: Normalizer::isNormalized(): Argument #2 ($form) must be a a valid normalization form
-methods/NumberFormatter.php ValueError: NumberFormatter::format(): Argument #2 ($type) must be a NumberFormatter::TYPE_* constant
+methods/NumberFormatter.php The float INF is not representable as an int, cast occurred
 methods/PDOStatement.php Error: PDOStatement object is uninitialized
 methods/PharData.php TypeError: SplFileInfo::getFileInfo(): Argument #1 ($class) must be a class name derived from PharFileInfo or null,  given
 methods/RecursiveArrayIterator.php Array to string conversion
@@ -52,9 +49,6 @@ methods/WeakReference.php Error: Direct instantiation of WeakReference is not al
 methods/XMLReader.php Error: Data must be loaded before expanding
 methods/XMLWriter.php Error: Invalid or uninitialized XMLWriter object
 methods/ZipArchive.php ValueError: Invalid or uninitialized Zip object
-methods/Dom_DtdNamedNodeMap.php ValueError: Dom\DtdNamedNodeMap::item(): Argument #1 ($index) must be between 0 and 2147483647
-methods/Dom_NamedNodeMap.php ValueError: Dom\NamedNodeMap::item(): Argument #1 ($index) must be between 0 and 2147483647
-methods/Random_Engine_Mt19937.php ValueError: Random\Engine\Mt19937::__construct(): Argument #2 ($mode) must be either MT_RAND_MT19937 or MT_RAND_PHP
 methods/Uri_WhatWg_InvalidUrlException.php ValueError: Uri\WhatWg\InvalidUrlException::__construct(): Argument #2 ($errors) must be a list of Uri\WhatWg\UrlValidationError
 methods/AMQPDecimal.php TypeError: AMQPDecimal::__construct(): Argument #2 ($significand) must be of type int, array given
 methods/AMQPEnvelope.php ArgumentCountError: AMQPEnvelope::__construct() expects exactly 0 arguments, 14 given

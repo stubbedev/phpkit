@@ -47,13 +47,13 @@ const (
 
 func TestBuiltinTypesHoldAtRunTime(t *testing.T) {
 	php := phpref.ImagePHP(t)
-	unsafe := words(t, skippedPath)
+	skipped := append(words(t, skippedPath), words(t, absentGolden)...)
 	b := codextest.NewBuilder(t, nil, php.Version)
 	m := &membership{t: t, cb: b.Codebase}
 	g := newSampler(t, b.Codebase, m)
 	var files []codextest.File
 	for fn := range builtinDeclarations(t, b.Codebase).Functions() {
-		if !slices.Contains(unsafe, fn.Name()) {
+		if !slices.Contains(skipped, fn.Name()) {
 			files = append(files, b.Add(fmt.Sprintf(builtinFile, label(fn.Name())), g.callers(fn)))
 		}
 	}

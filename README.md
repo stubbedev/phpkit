@@ -668,7 +668,8 @@ for _, issue := range a.File(analyzer.Input{Tree: tree, Src: src, Names: resolve
   `null` or `false` although their type says otherwise, and properties left
   unset. It reports every `Error` a call or operator can throw that nothing
   catches or declares, such as a `ValueError` for a negative `str_repeat` count
-  (not the `ValueError` file functions throw for an empty path or one with a NUL
+  or a colour above 255 (`codex.Accepting` has the values each builtin takes;
+  not the `ValueError` file functions throw for an empty path or one with a NUL
   byte), calls through a `callable` or `Closure` without a signature, method,
   property and variable names only known at run time, floats cast to `int` that
   may be out of range, readonly properties that may be written twice, and
