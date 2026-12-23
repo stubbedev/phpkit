@@ -6,7 +6,6 @@ builtins/array_intersect_assoc.php Array to string conversion
 builtins/array_intersect_uassoc.php TypeError: array_intersect_uassoc(): Argument #2 must be a valid callback, function "12" not found or invalid function name
 builtins/array_intersect_ukey.php ArgumentCountError: array_intersect_ukey() expects at least 2 arguments, 1 given
 builtins/array_multisort.php ValueError: array_multisort(): Argument #2 must be a valid sort flag
-builtins/array_search.php Object of class Closure could not be converted to int
 builtins/array_udiff.php TypeError: array_udiff(): Argument #2 must be a valid callback, first array member is not a valid class name or object
 builtins/array_udiff_assoc.php TypeError: array_udiff_assoc(): Argument #2 must be a valid callback, no array or string given
 builtins/array_udiff_uassoc.php ArgumentCountError: array_udiff_uassoc() expects at least 3 arguments, 1 given
@@ -14,8 +13,6 @@ builtins/array_uintersect.php TypeError: array_uintersect(): Argument #2 must be
 builtins/array_uintersect_assoc.php TypeError: array_uintersect_assoc(): Argument #2 must be a valid callback, function "12" not found or invalid function name
 builtins/array_uintersect_uassoc.php ArgumentCountError: array_uintersect_uassoc() expects at least 3 arguments, 1 given
 builtins/array_walk_recursive.php ArgumentCountError: strlen() expects exactly 1 argument, 3 given
-builtins/arsort.php Object of class stdClass could not be converted to int
-builtins/asort.php Object of class Closure could not be converted to int
 builtins/assert.php AssertionError: assert($a0)
 builtins/bccomp.php ValueError: bccomp(): Argument #1 ($num1) is not well-formed
 builtins/bcdivmod.php ValueError: bcdivmod(): Argument #1 ($num1) is not well-formed
@@ -74,14 +71,12 @@ builtins/imagecreatefromwbmp.php ValueError: Path must not be empty
 builtins/imagecreatefromxbm.php ValueError: Path must not be empty
 builtins/imagecreatetruecolor.php ValueError: imagecreatetruecolor(): Argument #2 ($height) must be greater than 0
 builtins/imageloadfont.php ValueError: Path must not be empty
-builtins/in_array.php Object of class ArrayObject could not be converted to float
 builtins/inflate_init.php ValueError: Encoding mode must be ZLIB_ENCODING_RAW, ZLIB_ENCODING_GZIP or ZLIB_ENCODING_DEFLATE
 builtins/ini_parse_quantity.php Invalid quantity "a b": no valid leading digits, interpreting as "0" for backwards compatibility
 builtins/intlgregcal_create_instance.php TypeError: intlgregcal_create_instance(): Argument #1 ($timezoneOrYear) must be of type int, string given
 builtins/intval.php The float NAN is not representable as an int, cast occurred
 builtins/jdtojewish.php ValueError: Year out of range (0-9999)
 builtins/locale_lookup.php TypeError: locale_lookup(): Argument #2 ($locale) must only contain string values
-builtins/max.php Object of class Closure could not be converted to float
 builtins/mb_convert_variables.php ValueError: mb_convert_variables(): Argument #1 ($to_encoding) must be a valid encoding, "abc" given
 builtins/mb_detect_order.php ValueError: mb_detect_order(): Argument #1 ($encoding) contains invalid encoding "42"
 builtins/mb_encode_mimeheader.php ValueError: mb_encode_mimeheader(): Argument #2 ($charset) must be a valid encoding, "a,b" given
@@ -106,7 +101,6 @@ builtins/mb_substr.php ValueError: mb_substr(): Argument #2 ($start) must be bet
 builtins/md5_file.php ValueError: Path must not be empty
 builtins/mhash_keygen_s2k.php ValueError: mhash_keygen_s2k(): Argument #4 ($length) must be a greater than 0
 builtins/mime_content_type.php ValueError: mime_content_type(): Argument #1 ($filename) must not be empty
-builtins/min.php Object of class Closure could not be converted to int
 builtins/msgfmt_format_message.php Error: Object of class Closure could not be converted to string
 builtins/mysqli_poll.php TypeError: mysqli_poll(): Argument #1 ($read) must be an instance of mysqli, string given
 builtins/opcache_compile_file.php Zend OPcache has not been properly started, can't compile file
@@ -131,7 +125,6 @@ builtins/rand.php ArgumentCountError: rand() expects exactly 2 arguments, 1 give
 builtins/random_int.php ValueError: random_int(): Argument #1 ($min) must be less than or equal to argument #2 ($max)
 builtins/readdir.php TypeError: No resource supplied
 builtins/request_parse_body.php ValueError: Invalid integer key in $options argument
-builtins/rsort.php Object of class Closure could not be converted to int
 builtins/scandir.php ValueError: scandir(): Argument #1 ($directory) must not be empty
 builtins/session_set_cookie_params.php ValueError: session_set_cookie_params(): Argument #2 ($path) must be null when argument #1 ($lifetime_or_options) is an array
 builtins/session_set_save_handler.php TypeError: session_set_save_handler(): Argument #1 ($open) must be of type SessionHandlerInterface, null given
@@ -142,7 +135,6 @@ builtins/simplexml_load_string.php TypeError: simplexml_load_string(): Argument 
 builtins/socket_cmsg_space.php ValueError: Pair level 2 and/or type 7 is not supported
 builtins/socket_select.php ValueError: socket_select(): At least one array argument must be passed
 builtins/sodium_crypto_pwhash_scryptsalsa208sha256_str_verify.php wrong size for the hashed password
-builtins/sort.php Object of class Closure could not be converted to int
 builtins/stream_bucket_make_writeable.php TypeError: stream_bucket_make_writeable(): supplied resource is not a valid userfilter.bucket brigade resource
 builtins/stream_context_create.php ValueError: Options should have the form ["wrappername"]["optionname"] = $value
 builtins/stream_context_get_default.php ValueError: Options should have the form ["wrappername"]["optionname"] = $value

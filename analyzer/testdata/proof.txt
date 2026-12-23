@@ -77,6 +77,33 @@ builtins.php:15:5 unread-variable variable $none is never read
 builtins.php:17:5 unread-variable variable $number is never read
 builtins.php:20:5 unread-variable variable $current is never read
 builtins.php:21:5 unread-variable variable $first is never read
+comparisons.php:15:5 unproven-operand nothing shows that sort can compare Closure|int with Closure|int
+comparisons.php:16:5 unproven-operand nothing shows that asort can compare Closure|int with Closure|int
+comparisons.php:17:5 uncastable-array-values argument #1 of rsort expects an array of values castable to string and float, list<Closure|int> given
+comparisons.php:17:5 unproven-operand nothing shows that rsort can compare Closure|int with Closure|int
+comparisons.php:22:16 unproven-operand nothing shows that array_unique can compare Closure|int with Closure|int
+comparisons.php:24:9 unproven-operand nothing shows that in_array can compare 1 with Closure
+comparisons.php:25:9 impossible-condition in_array(1, $closures, true) is always false
+comparisons.php:27:9 unproven-operand nothing shows that array_search can compare Closure with Closure|int
+comparisons.php:28:9 unproven-operand nothing shows that array_keys can compare 1.5 with Closure
+comparisons.php:31:18 unproven-operand nothing shows that max can compare 1|Closure with 1|Closure
+comparisons.php:31:56 unproven-operand nothing shows that max can compare 1|Closure with 1|Closure
+comparisons.php:22:5 unread-variable variable $unique is never read
+comparisons.php:23:5 unread-variable variable $found is never read
+comparisons.php:31:5 unread-variable variable $extremes is never read
+comparisons.php:38:1 missing-iterable-value-type App\Proof\unknown return type with no value type in iterable type array
+comparisons.php:40:5 unproven-operand nothing shows that sort can compare mixed with mixed
+comparisons.php:41:5 unproven-operand nothing shows that rsort can compare mixed with mixed
+comparisons.php:42:5 uncastable-array-values argument #1 of asort expects an array of values castable to float, non-empty-list<ArrayObject<int, int>> given
+comparisons.php:44:9 unproven-operand nothing shows that == can compare mixed with 1
+comparisons.php:44:59 unproven-operand nothing shows that < can compare mixed with int
+comparisons.php:44:75 unproven-operand nothing shows that == can compare mixed with mixed
+comparisons.php:45:9 unproven-operand nothing shows that == can compare array{mixed} with array{1}
+comparisons.php:45:24 unproven-operand nothing shows that == can compare array{array{1}} with array{non-empty-array<int<0, max>, ArrayObject<int, int>>}
+comparisons.php:46:66 invalid-comparison == compares bool|int with DateTimeInterface|null
+comparisons.php:47:9 unproven-operand nothing shows that max can compare non-empty-array<int<0, max>, ArrayObject<int, int>>|array{1} with non-empty-array<int<0, max>, ArrayObject<int, int>>|array{1}
+comparisons.php:47:31 unproven-operand nothing shows that min can compare mixed with mixed
+comparisons.php:47:76 unproven-operand nothing shows that in_array can compare int with mixed
 indirect.php:12:5 unproven-return nothing shows that App\Proof\guessed returns ($value is null ? 'null' : 'other') in the case where it returns 'null'
 indirect.php:32:5 unproven-return nothing shows that App\Proof\negated returns ($value is not null ? non-empty-string : string) in the case where it returns ''|'x'
 indirect.php:41:13 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
