@@ -2644,7 +2644,7 @@ func (a *Analyzer) arrayAccess(k codex.Class) (codex.Class, bool) {
 	if k.Extends(token.TextArrayAccess) {
 		return k, true
 	}
-	a.showsTwin([]string{k.Name()})
+	a.showsTwin(k.Name())
 	for _, e := range a.hooks.arrayAccesses {
 		if accessed, ok := e.ArrayAccess(k); ok {
 			return accessed, true

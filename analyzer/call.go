@@ -2063,7 +2063,9 @@ func (a *Analyzer) call(c ast.Call, s *scope) types.Type {
 	params := a.comparatorParams(fn, a.memberParams(fn), c.Args(), args)
 	if !c.Args().RestPlaceholder() {
 		a.looseCall(fn, params, args, c.Span())
-		a.builtinCall(c.Expr(), fn.Name(), params, args)
+		if a.cb.Builtin(fn.File()) {
+			a.builtinCall(c.Expr(), fn.Name(), params, args)
+		}
 	}
 	defer a.leaveCallee(a.enterCallee(c.ID()))
 	if c.Args().RestPlaceholder() {
