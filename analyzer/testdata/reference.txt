@@ -4870,6 +4870,26 @@ undeterminedtemplates.php:75:35 invalid-argument argument $value of Undetermined
 undeterminedtemplates.php:75:9 mixed-method-call method first() called on mixed
 undeterminedtemplates.php:76:18 invalid-argument argument $items of Undeterminedtemplates\Col::__construct expects iterable<array-key, mixed>|null, mixed given
 undeterminedtemplates.php:76:9 mixed-property-access property $y accessed on mixed
+unknownitems.php:20:15 invalid-template-variance template type V is declared covariant but occurs in invariant position in property Unknownitems\Col::$items
+unknownitems.php:57:15 missing-iterable-value-type Unknownitems\U::$jobs type with no value type in iterable type array
+unknownitems.php:60:5 missing-iterable-value-type Unknownitems\U::a has parameter $config with no value type in iterable type array
+unknownitems.php:62:18 invalid-argument argument $items of Unknownitems\Col::__construct expects iterable<array-key, mixed>|Unknownitems\Arr<array-key, mixed>|null, mixed given
+unknownitems.php:62:52 mixed-property-access property $y accessed on mixed
+unknownitems.php:62:41 invalid-argument argument $f of Unknownitems\Col::filter expects (callable(mixed, array-key): bool)|null, Closure(mixed): mixed given
+unknownitems.php:63:18 invalid-argument argument $items of Unknownitems\Col::__construct expects iterable<array-key, mixed>|Unknownitems\Arr<array-key, mixed>|null, mixed given
+unknownitems.php:63:55 mixed-property-access property $y accessed on mixed
+unknownitems.php:64:18 invalid-argument argument $items of Unknownitems\Col::__construct expects iterable<array-key, mixed>|Unknownitems\Arr<array-key, mixed>|null, mixed given
+unknownitems.php:64:55 mixed-array-access offset 'y' accessed on mixed
+unknownitems.php:65:18 invalid-argument argument $items of Unknownitems\Col::__construct expects iterable<array-key, mixed>|Unknownitems\Arr<array-key, mixed>|null, mixed given
+unknownitems.php:65:64 mixed-array-access offset 'y' accessed on mixed
+unknownitems.php:66:18 invalid-argument argument $items of Unknownitems\Col::__construct expects iterable<array-key, mixed>|Unknownitems\Arr<array-key, mixed>|null, mixed given
+unknownitems.php:66:61 mixed-array-access offset 'y' accessed on mixed
+unknownitems.php:67:18 invalid-argument argument $items of Unknownitems\Col::__construct expects iterable<array-key, mixed>|Unknownitems\Arr<array-key, mixed>|null, mixed given
+unknownitems.php:67:9 mixed-property-access property $y accessed on mixed
+unknownitems.php:68:18 invalid-argument argument $items of Unknownitems\Col::__construct expects iterable<array-key, mixed>|Unknownitems\Arr<array-key, mixed>|null, mixed given
+unknownitems.php:68:9 mixed-property-access property $y accessed on mixed
+unknownitems.php:69:30 invalid-argument argument $items of Unknownitems\Col::__construct expects iterable<array-key, mixed>|Unknownitems\Arr<array-key, mixed>|null, mixed given
+unknownitems.php:69:14 invalid-operand . on '  ' and mixed
 unsealeddocs.php:9:34 invalid-docblock phpdoc: expected ">", found ","
 unsealeddocs.php:11:1 missing-iterable-value-type Unsealeddocs\f has parameter $c with no value type in iterable type array
 unsealeddocs.php:11:1 missing-iterable-value-type Unsealeddocs\f has parameter $e with no value type in iterable type list

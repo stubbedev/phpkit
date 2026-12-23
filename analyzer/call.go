@@ -2687,7 +2687,6 @@ func (a *Analyzer) construct(n ast.New, k codex.Class, late types.Late, property
 	}
 	unknown := a.arena.ExplicitMixed()
 	if hasCtor && templatedParams(ctor.Member()) {
-		unknown = a.arena.Mixed(types.MixedAny)
 		switch {
 		case len(binds) > 0 || !codex.ClassKeyword(n.Class(), a.src.Text):
 		case late == types.Static:
