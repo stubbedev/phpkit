@@ -759,6 +759,7 @@ and one `Config` serves Analyzers on several goroutines. Each field of
 | `Properties` | `Property(dst, MemberAccess) (Type, bool)` | properties a class has at run time |
 | `PropertyTypes` | `PropertyType(dst, MemberAccess, declared) (Type, bool)` | a refined declared property type |
 | `ArrayAccesses` | `ArrayAccess(Class) (Class, bool)` | the `ArrayAccess` class behind a type that does not extend it |
+| `Generics` | `TypeArguments(Class) int` | how many type arguments a class takes that declares no templates |
 | `ClosureParams` | `ClosureParams(Call, arg) ([]Type, bool)` | the parameter types of a closure argument |
 | `Globals` | `Global(dst, name) (Type, bool)` | the type of `global $x` |
 | `Contracts` | `Contracted(Callee) bool` | functions whose unused parameters a contract requires |
