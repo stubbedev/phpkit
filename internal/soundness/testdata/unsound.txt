@@ -1,8 +1,10 @@
+checks/abstractproperties.php cannot be loaded
 checks/attributedproperties.php cannot be loaded
 checks/boundtemplates.php:12:12 $value => T, and the proof rules report nothing in that function
 checks/boundtemplates.php:22:12 $value ?? throw new \LogicException() => T, and the proof rules report nothing in that function
 checks/declarations.php cannot be loaded
 checks/destructuringtargets.php cannot be loaded
+checks/repeatednames.php cannot be loaded
 checks/traitproperties.php cannot be loaded
 checks/unreadproperties.php cannot be loaded
 features/attributes.php cannot be loaded

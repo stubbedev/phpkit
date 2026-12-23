@@ -117,8 +117,12 @@ func (p *program) unreported(file int) []fault {
 	f, proven := p.files[file], p.proven[file]
 	lines := ast.NewLines(f.Src)
 	known := reportedLines(lines, proven)
+	for _, refused := range f.Tree.Errors {
+		mark(known, lines, refused.Span)
+	}
 	unsetReads(f, lines, proven, known)
 	thrownLines(f, lines, known)
+	declarationLines(f, lines, known)
 	var out []fault
 	for _, at := range p.faults(f) {
 		if !known[at.line] {
@@ -159,6 +163,33 @@ func unsetReads(f codextest.File, lines ast.Lines, r analyzer.Result, out map[in
 	ast.Walk(f.Tree.Program(), func(n ast.Node) bool {
 		if fetch, ok := ast.As[ast.PropertyFetch](n); ok && (unset[fetch.Name().Span().Text(f.Src)] || len(unset) > 0 && fetch.Name().Kind() != ast.KindIdentifierExpr) {
 			mark(out, lines, n.Span())
+		}
+		return true
+	})
+}
+
+var declarations = [...]ast.Kind{ast.KindClassDecl, ast.KindFunctionDecl, ast.KindMethod}
+
+// declarationLines marks the first line of each declaration with a reported
+// line, and the line after a reported attribute: PHP refuses a declaration
+// there, whichever part of it is wrong.
+func declarationLines(f codextest.File, lines ast.Lines, out map[int]bool) {
+	ast.Walk(f.Tree.Program(), func(n ast.Node) bool {
+		attribute := n.Kind() == ast.KindAttributeGroup
+		if !attribute && !slices.Contains(declarations[:], n.Kind()) {
+			return true
+		}
+		first, _ := lines.Position(n.Span().Start)
+		last, _ := lines.Position(n.Span().End)
+		if attribute {
+			out[last+2] = out[last+2] || out[last+1]
+			return true
+		}
+		for line := first + 1; line <= last+1; line++ {
+			if out[line] {
+				out[first+1] = true
+				break
+			}
 		}
 		return true
 	})

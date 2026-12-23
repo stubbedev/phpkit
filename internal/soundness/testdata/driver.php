@@ -157,7 +157,16 @@ set_error_handler(static function (int $level, string $message, string $file, in
     return true;
 });
 $GLOBALS['phpkit recorder'] = new Recorder("$dir/$target", fopen("$dir/$target.out", 'a'), getcwd() . '/');
-ob_start(static fn (): string => '', 4096);
+$recorder = $GLOBALS['phpkit recorder'];
+ob_start(static function () use ($recorder): string {
+    $last = error_get_last();
+    if ($last !== null && $last['type'] & (E_ERROR | E_PARSE | E_COMPILE_ERROR)) {
+        $recorder->fault($last['file'], $last['line'], $last['message']);
+    }
+
+    return '';
+}, 4096);
+unset($recorder);
 /** @var array<string, string> $classes */
 $classes = require "$dir/classes.php";
 spl_autoload_register(static function (string $class) use ($classes, $dir): void {
