@@ -81,6 +81,7 @@ type Analyzer struct {
 	declaring      codex.Class
 	anonymous      []ast.ClassDecl
 	callScope      *scope
+	callObject     ast.Expr
 	receiverOut    types.Type
 	printfFormats  map[string]printfFormat
 	printfPieces   []string
