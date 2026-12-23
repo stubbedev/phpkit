@@ -6108,6 +6108,66 @@ failingoperations.php:42:33 invalid-operand + on string and 1
 failingoperations.php:41:34 unused-foreach-key foreach key $k is never read
 failingoperations.php:48:33 invalid-operand + on T and 1
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+5:23 0 => 0
+5:26 2 => 2
+5:18 rand(0, 2) => int<0, 2>
+6:5 0 => 0
+6:10 'a' => 'a'
+7:5 1 => 1
+7:10 'b' => 'b'
+8:5 2 => 2
+8:10 'c' => 'c'
+5:11 match (rand(0, 2)) {
+    0 => 'a',
+    1 => 'b',
+    2 => 'c',
+} => 'a'|'b'|'c'
+5:1 $letter = match (rand(0, 2)) {
+    0 => 'a',
+    1 => 'b',
+    2 => 'c',
+} => 'a'|'b'|'c'
+5:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+10:14 enforced int $n
+10:40 $n => int
+11:5 1 => 1
+11:10 'a' => 'a'
+10:33 match ($n) {
+    1 => 'a',
+} => 'a'
+10:10 fn (int $n): string => match ($n) {
+    1 => 'a',
+} => pure-Closure(int $n): 'a'
+10:1 $short = fn (int $n): string => match ($n) {
+    1 => 'a',
+} => pure-Closure(int $n): 'a'
+10:1 scope $argv: non-empty-list<string>, $argc: int<1, max>, $letter: 'a'|'b'|'c'
+13:5 $argc => int<1, max>
+13:16 1 => 1
+13:15 -1 => -1
+13:5 $argc === -1 => false
+14:27 0 => 0
+14:30 2 => 2
+14:22 rand(0, 2) => int<0, 2>
+15:9 1 => 1
+15:14 'a' => 'a'
+16:9 2 => 2
+16:14 'b' => 'b'
+14:15 match (rand(0, 2)) {
+        1 => 'a',
+        2 => 'b',
+    } => 'a'|'b'
+14:5 $missed = match (rand(0, 2)) {
+        1 => 'a',
+        2 => 'b',
+    } => 'a'|'b'
+14:5 scope $argv: non-empty-list<string>, $argc: never, $letter: 'a'|'b'|'c', $short: pure-Closure(int $n): 'a'
+13:19 scope $argv: non-empty-list<string>, $argc: never, $letter: 'a'|'b'|'c', $short: pure-Closure(int $n): 'a'
+13:1 scope $argv: non-empty-list<string>, $argc: int<1, max>, $letter: 'a'|'b'|'c', $short: pure-Closure(int $n): 'a'
+filematch.php:10:40 match-not-exhaustive match on $n does not handle int<min, 0>|int<2, max>
+filematch.php:13:5 impossible-condition $argc === -1 is always false
+filematch.php:14:22 match-not-exhaustive match on rand(0, 2) does not handle 0
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 5:19 enforced float $f
 5:29 enforced int|float $n
 5:43 enforced ?float $nullable

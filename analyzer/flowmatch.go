@@ -4,6 +4,7 @@ import (
 	"slices"
 
 	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
@@ -166,6 +167,9 @@ func (a *Analyzer) exhaustive(m ast.Match, mark int) {
 func (a *Analyzer) handles(thrown types.Type) bool {
 	if a.declares(a.flow.covers[a.flow.coverFrom:], thrown) {
 		return true
+	}
+	if a.fn.throws == (codex.Member{}) {
+		return false
 	}
 	for t := range a.fn.throws.Throws() {
 		if a.check.Contains(a.expand(a.arena.Import(t)), thrown) {
