@@ -45,9 +45,10 @@ const (
 	projectImplicit = "implicit"
 	projectInspect  = "inspect"
 
-	unusedPrefix  = "unused"
-	missingPrefix = "missing"
-	unreadPrefix  = "unread"
+	unusedPrefix   = "unused"
+	missingPrefix  = "missing"
+	unreadPrefix   = "unread"
+	internalPrefix = "internal-"
 
 	classMapName = "classes.php"
 	driverName   = "driver.php"
@@ -107,7 +108,7 @@ const (
 
 var (
 	projects     = [...]string{projectChecks, projectFeatures, projectImplicit, projectInspect}
-	ignoredCodes = [...]string{unusedPrefix, missingPrefix, unreadPrefix}
+	ignoredCodes = [...]string{unusedPrefix, missingPrefix, unreadPrefix, internalPrefix}
 )
 
 type program struct {
