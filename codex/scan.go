@@ -318,6 +318,7 @@ func (s *scanner) traitUses(members ast.Nodes[ast.Member]) (list, list) {
 			}
 			if mod := a.Modifier(); !mod.IsNil() {
 				r.visibility, r.changes = symbols.VisibilityOf(mod.Token())
+				r.final = mod.Token() == token.Final
 			}
 			s.f.adaptations = append(s.f.adaptations, r)
 		}

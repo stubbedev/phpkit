@@ -393,6 +393,8 @@ const (
 	NonPublicMagicMethod
 	InvalidNativeType
 	UnimplementedProperty
+	InvalidTraitComposition
+	InvalidImplementation
 	numCodes
 )
 
@@ -776,6 +778,8 @@ const (
 	codeNonPublicMagicMethod                   = "non-public-magic-method"
 	codeInvalidNativeType                      = "invalid-native-type"
 	codeUnimplementedProperty                  = "unimplemented-property"
+	codeInvalidTraitComposition                = "invalid-trait-composition"
+	codeInvalidImplementation                  = "invalid-implementation"
 
 	psalmInvalidDocblock                        = "InvalidDocblock"
 	psalmUndefinedVariable                      = "UndefinedVariable"
@@ -1128,6 +1132,8 @@ const (
 	psalmNonPublicMagicMethod                   = ""
 	psalmInvalidNativeType                      = ""
 	psalmUnimplementedProperty                  = ""
+	psalmInvalidTraitComposition                = ""
+	psalmInvalidImplementation                  = ""
 
 	msgUndefinedVariable               = "variable $%s is not defined"
 	msgPossiblyUndefinedVariable       = "variable $%s might not be defined"
@@ -1638,8 +1644,8 @@ var codeTable = [MaxCodes]codeInfo{
 	HiddenGeneratorReturn:                  {codeHiddenGeneratorReturn, psalmHiddenGeneratorReturn, psalmRules, shapeFormatted, msgSpecific},
 	InvalidGlobal:                          {codeInvalidGlobal, psalmInvalidGlobal, psalmRules, shapeFormatted, msgSpecific},
 	NonVariableReferenceReturn:             {codeNonVariableReferenceReturn, psalmNonVariableReferenceReturn, psalmRules, shapeFormatted, msgSpecific},
-	InvalidTraversableImplementation:       {codeInvalidTraversableImplementation, psalmInvalidTraversableImplementation, psalmRules, shapeFormatted, msgSpecific},
-	AmbiguousConstantInheritance:           {codeAmbiguousConstantInheritance, psalmAmbiguousConstantInheritance, psalmRules, shapeFormatted, msgSpecific},
+	InvalidTraversableImplementation:       {codeInvalidTraversableImplementation, psalmInvalidTraversableImplementation, 0, shapeFormatted, msgSpecific},
+	AmbiguousConstantInheritance:           {codeAmbiguousConstantInheritance, psalmAmbiguousConstantInheritance, 0, shapeFormatted, msgSpecific},
 	NoEnumProperties:                       {codeNoEnumProperties, psalmNoEnumProperties, psalmRules, shapeFormatted, msgSpecific},
 	RiskyCast:                              {codeRiskyCast, psalmRiskyCast, psalmRules, shapeFormatted, msgSpecific},
 	ImplicitFloatToIntCast:                 {codeImplicitFloatToIntCast, psalmImplicitFloatToIntCast, psalmRules, shapeFormatted, msgSpecific},
@@ -1714,7 +1720,7 @@ var codeTable = [MaxCodes]codeInfo{
 	AppendRead:                             {codeAppendRead, psalmAppendRead, 0, shapeFormatted, msgSpecific},
 	ClassNameOfString:                      {codeClassNameOfString, psalmClassNameOfString, 0, shapeFormatted, msgSpecific},
 	InvalidDelegation:                      {codeInvalidDelegation, psalmInvalidDelegation, 3, shapeFormatted, msgSpecific},
-	DuplicateFunction:                      {codeDuplicateFunction, psalmDuplicateFunction, psalmRules, shapeFormatted, msgSpecific},
+	DuplicateFunction:                      {codeDuplicateFunction, psalmDuplicateFunction, 0, shapeFormatted, msgSpecific},
 	UnusedLocalParameter:                   {codeUnusedLocalParameter, psalmUnusedLocalParameter, 4, shapeFormatted, msgSpecific},
 	UnusedLocalParameterFlow:               {codeUnusedLocalParameterFlow, psalmUnusedLocalParameterFlow, 4, shapeFormatted, msgSpecific},
 	UnusedConstructorParameter:             {codeUnusedConstructorParameter, psalmUnusedConstructorParameter, 1, shapeFormatted, msgSpecific},
@@ -1746,6 +1752,8 @@ var codeTable = [MaxCodes]codeInfo{
 	NonPublicMagicMethod:                   {codeNonPublicMagicMethod, psalmNonPublicMagicMethod, 0, shapeMember, msgNonPublicMagicMethod},
 	InvalidNativeType:                      {codeInvalidNativeType, psalmInvalidNativeType, 0, shapeFormatted, msgSpecific},
 	UnimplementedProperty:                  {codeUnimplementedProperty, psalmUnimplementedProperty, 0, shapeFormatted, msgSpecific},
+	InvalidTraitComposition:                {codeInvalidTraitComposition, psalmInvalidTraitComposition, 0, shapeFormatted, msgSpecific},
+	InvalidImplementation:                  {codeInvalidImplementation, psalmInvalidImplementation, 0, shapeFormatted, msgSpecific},
 }
 
 const (

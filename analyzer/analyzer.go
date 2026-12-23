@@ -129,6 +129,7 @@ type Analyzer struct {
 	union           unionCall
 	argBuf          []argument
 	typeBuf         []types.Type
+	brought         []broughtMethod
 	boundBuf        []int
 	rangeBuf        []types.Range
 	floatBuf        []floatInterval

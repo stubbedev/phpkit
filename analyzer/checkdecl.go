@@ -21,7 +21,7 @@ var (
 		InvalidConstantValue, InvalidSetHookParameter, MissingMagicSerialization, IncompatibleTentativeReturn, FinalPrivateMethod, IncompatibleOverride, LessVisibleOverride,
 		GenericEnum, InvalidPropertyDeclaration, InvalidConstructorDeclaration, IncompatibleConstantType, MismatchingDocblockConstantType,
 		InvalidTraversableImplementation, AmbiguousConstantInheritance, NoEnumProperties, ImmutableDependency, MutableDependency, MissingInterfaceContract, MissingMethodContract, CircularInheritance, UninitializedProperty, UnsetProperty, UninitializedRead,
-		UnresolvableConstant, UndefinedTypeAlias, MissingOverrideAttribute, UntypedClassConstant, UnimplementedProperty, InvalidNativeType)
+		UnresolvableConstant, UndefinedTypeAlias, MissingOverrideAttribute, UntypedClassConstant, UnimplementedProperty, InvalidNativeType, InvalidTraitComposition, InvalidImplementation)
 	unimplementedCodes     = codes(UnimplementedAbstractMethod, UnimplementedProperty)
 	overrideAttributeCodes = codes(InvalidOverrideAttribute, MissingOverrideAttribute)
 	signatureCodes         = codes(MismatchingDocblockParamType, MismatchingDocblockReturnType)
@@ -53,6 +53,7 @@ func (a *Analyzer) declarations(k codex.Class, decl symbols.ClassDecl, contexts 
 		a.overrideAttributes(k, in, decl)
 		a.memberRules(in, decl)
 	}
+	a.composeTraits(k, decl.Members)
 	if k.Decl().Kind() == symbols.Trait {
 		return
 	}
@@ -64,6 +65,7 @@ func (a *Analyzer) declarations(k codex.Class, decl symbols.ClassDecl, contexts 
 	a.classShape(k, head)
 	a.inheritedGenerics(k, head)
 	a.unimplemented(k, head)
+	a.inheritedSignatures(k, head)
 	a.enumCases(k)
 	for m := range k.Decl().Members() {
 		if m.Origin() != codex.Declared {
@@ -386,19 +388,33 @@ func (a *Analyzer) ancestorMethod(anc codex.ClassLike, name string) (codex.Class
 func (a *Analyzer) overrides(k codex.Class, look codex.Lookup, head ast.Span, broken bool) {
 	ctor := strings.EqualFold(look.Name(), token.TextConstructor)
 	nearest := a.inheritedFrom(k, look.Name())
+	a.finalOverride(k, look, head)
 	for anc := range k.Ancestors() {
 		ak, parent, ok := a.ancestorMethod(anc, look.Name())
 		if !ok {
 			continue
-		}
-		if parent.Member().Flags()&symbols.Final != 0 || parent.Member().Doc()&codex.Final != 0 {
-			a.report(member(OverrideFinalMethod, head, ak.Name(), look.Name()))
 		}
 		if broken || anc.Kind() == symbols.Class && (!strings.EqualFold(anc.Name(), nearest) || ctor && parent.Member().Flags()&symbols.Abstract == 0) {
 			continue
 		}
 		a.compatible(k, look, ak, parent, head)
 	}
+}
+
+func (a *Analyzer) finalOverride(k codex.Class, look codex.Lookup, head ast.Span) {
+	parent, ok := a.classNamed(k.Decl().Parent())
+	if !ok {
+		return
+	}
+	inherited, ok := parent.Method(look.Name())
+	if !ok || !inherited.Final() && inherited.Member().Doc()&codex.Final == 0 || inherited.Visibility() == symbols.Private && !strings.EqualFold(look.Name(), token.TextConstructor) {
+		return
+	}
+	owner := inherited.Declaring()
+	if owner.Kind() == symbols.Trait {
+		owner = parent.Decl()
+	}
+	a.report(member(OverrideFinalMethod, head, owner.Name(), look.Name()))
 }
 
 func (a *Analyzer) inheritedFrom(k codex.Class, method string) string {
@@ -612,7 +628,7 @@ func (a *Analyzer) unimplemented(k codex.Class, head ast.Span) {
 		if (strings.EqualFold(owner, token.TextUnitEnum) || strings.EqualFold(owner, token.TextBackedEnum)) && descendsFromEnum(k) {
 			continue
 		}
-		if a.enabled.has(UnimplementedAbstractMethod) && !a.implemented(k, look.Name()) {
+		if a.enabled.has(UnimplementedAbstractMethod) {
 			a.report(member(UnimplementedAbstractMethod, head, k.Name(), look.Name()))
 		}
 	}
@@ -688,22 +704,6 @@ func descendsFromEnum(k codex.Class) bool {
 
 func abstract(look codex.Lookup) bool {
 	return look.Member().Flags()&symbols.Abstract != 0 || look.Declaring().Kind() == symbols.Interface
-}
-
-func (a *Analyzer) implemented(k codex.Class, name string) bool {
-	for anc := range k.Ancestors() {
-		if anc.Kind() == symbols.Interface {
-			continue
-		}
-		ak, ok := a.classNamed(anc.Name())
-		if !ok {
-			continue
-		}
-		if look, ok := ak.Method(name); ok && !abstract(look) {
-			return true
-		}
-	}
-	return false
 }
 
 func (a *Analyzer) enumCases(k codex.Class) {

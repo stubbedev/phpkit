@@ -273,37 +273,46 @@ func (a *Analyzer) constantOverrides(k codex.Class, m codex.Member) {
 	if m.Kind() == symbols.Case {
 		return
 	}
-	for anc := range k.Ancestors() {
-		if anc.Kind() != symbols.Trait {
-			continue
-		}
-		if trait, ok := a.classNamed(anc.Name()); ok {
-			if look, ok := trait.Constant(m.Name()); ok && strings.EqualFold(look.Declaring().Name(), anc.Name()) {
-				a.traitConstant(override{code: IncompatibleConstantOverride, class: k, member: m, parent: look})
+	for name := range k.Decl().Traits() {
+		if trait, ok := a.classNamed(name); ok {
+			if look, ok := trait.Constant(m.Name()); ok && look.Member().Kind() == symbols.Constant {
+				if reason, differs := a.constantComposition(m, look.Member()); differs {
+					a.conflicts(override{code: IncompatibleConstantOverride, class: k, member: m, parent: look}, reason)
+				}
 			}
 		}
 	}
 }
 
-func (a *Analyzer) traitConstant(o override) {
-	own, used := o.member, o.parent.Member()
-	if own.Visibility() != used.Visibility() {
-		a.conflicts(o, fmt.Sprintf(conflictVisibility, used.Visibility()))
+// constantComposition says what a trait's constant has that another one of the
+// same name has not.
+func (a *Analyzer) constantComposition(own, used codex.Member) (string, bool) {
+	final := used.Flags() & symbols.Final
+	switch {
+	case own.Visibility() != used.Visibility():
+		return fmt.Sprintf(conflictVisibility, used.Visibility()), true
+	case final != 0 && own.Flags()&symbols.Final == 0:
+		return conflictFinal, true
+	case final == 0 && own.Flags()&symbols.Final != 0:
+		return conflictNotFinal, true
 	}
-	switch final := used.Flags() & symbols.Final; {
-	case final == own.Flags()&symbols.Final:
-	case final != 0:
-		a.conflicts(o, conflictFinal)
-	default:
-		a.conflicts(o, conflictNotFinal)
+	if reason, differs := a.typeComposition(own.Native(), used.Native()); differs {
+		return reason, true
 	}
-	if used.Native().IsNil() && !own.Native().IsNil() {
-		a.conflicts(o, conflictUntyped)
+	if value := used.Value(); !isUnknown(value) && !isUnknown(own.Value()) && !types.Equal(value, own.Value()) {
+		return fmt.Sprintf(conflictValue, value.Describe()), true
 	}
-	a.typeConflict(o, a.keeps)
-	if value := used.Value(); usesTrait(o.class.Decl(), o.parent.Declaring().Name()) && !isUnknown(value) && !isUnknown(own.Value()) && !types.Equal(value, own.Value()) {
-		a.conflicts(o, fmt.Sprintf(conflictValue, value.Describe()))
+	return token.TextNone, false
+}
+
+func (a *Analyzer) typeComposition(own, used types.Type) (string, bool) {
+	switch {
+	case used.IsNil() && !own.IsNil():
+		return conflictUntyped, true
+	case !used.IsNil() && (own.IsNil() || !a.keeps(a.expand(a.arena.Import(used)), a.expand(a.arena.Import(own)))):
+		return fmt.Sprintf(conflictType, used.Describe()), true
 	}
+	return token.TextNone, false
 }
 
 // traitProperties compares a property with the ones the traits of the class bring:
@@ -385,12 +394,8 @@ func (a *Analyzer) composition(own, used codex.Member) (string, bool) {
 	case changed&symbols.Readonly != 0:
 		return conflictNotReadonly, true
 	}
-	typed, native := own.Native(), used.Native()
-	switch {
-	case native.IsNil() && !typed.IsNil():
-		return conflictUntyped, true
-	case !native.IsNil() && (typed.IsNil() || !a.keeps(a.expand(a.arena.Import(native)), a.expand(a.arena.Import(typed)))):
-		return fmt.Sprintf(conflictType, native.Describe()), true
+	if reason, differs := a.typeComposition(own.Native(), used.Native()); differs {
+		return reason, true
 	}
 	want, has := a.defaultOf(used), a.defaultOf(own)
 	switch {

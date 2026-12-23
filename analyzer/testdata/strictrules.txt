@@ -1,5 +1,18 @@
 anonymous.php:8:5 unused-method private method class@anonymoustestdata/strictrules/anonymous.php:53::idle() is never called
 anonymous.php:6:5 unused-class-constant private constant class@anonymoustestdata/strictrules/anonymous.php:53::Q is never used
+strict.php:10:10 duplicate-function function f is already declared in this file
+strict.php:18:10 duplicate-function function f is already declared in this file
+strict.php:29:10 duplicate-function function f is already declared in this file
+strict.php:40:10 duplicate-function function f is already declared in this file
+strict.php:58:10 duplicate-function function f is already declared in this file
+strict.php:63:10 duplicate-function function f is already declared in this file
+strict.php:68:10 duplicate-function function f is already declared in this file
+strict.php:74:10 duplicate-function function f is already declared in this file
+strict.php:78:10 duplicate-function function f is already declared in this file
+strict.php:84:10 duplicate-function function f is already declared in this file
+strict.php:88:10 duplicate-function function f is already declared in this file
+strict.php:93:10 duplicate-function function f is already declared in this file
+strict.php:98:10 duplicate-function function f is already declared in this file
 strict.php:6:6 invalid-unary-operand unary - on string
 strict.php:6:11 invalid-unary-operand unary + on string
 strict.php:6:16 invalid-operand + on string and 1

@@ -366,6 +366,79 @@ generictags.php:81:32 incomplete-type-arguments Checks\GenericTags\Two<int> does
 generictags.php:82:24 incomplete-type-arguments Checks\GenericTags\Two<int> does not give all template types of Checks\GenericTags\Two: K, V
 hookaliases.php:46:18 possibly-invalid-argument argument $value of Checks\HookAliases\takesInt expects int, int|null given
 hookaliases.php:56:18 possibly-invalid-argument argument $value of Checks\HookAliases\takesInt expects int, int|null given
+implementations.php:13:1 ambiguous-constant-inheritance Implementations\Case2\K inherits the constant A from both Implementations\Case2\I and Implementations\Case2\J
+implementations.php:19:1 ambiguous-constant-inheritance Implementations\Case3\C inherits the constant A from both Implementations\Case3\P and Implementations\Case3\I
+implementations.php:24:11 unused-class-constant private constant Implementations\Case4\P::A is never used
+implementations.php:36:1 invalid-implementation Implementations\Case6\C implements Implementations\Case6\I more than once
+implementations.php:41:1 invalid-implementation Implementations\Case7\J implements Implementations\Case7\I more than once
+implementations.php:57:1 invalid-implementation Implementations\Case10\E implements UnitEnum more than once
+implementations.php:61:1 invalid-implementation Implementations\Case11\E implements BackedEnum more than once
+implementations.php:65:1 invalid-implementation Implementations\Case12\E implements BackedEnum, but its cases have no values
+implementations.php:69:1 invalid-implementation Implementations\Case13\E implements UnitEnum more than once
+implementations.php:79:1 invalid-implementation Implementations\Case15\E implements BackedEnum, but its cases have no values
+implementations.php:83:1 invalid-implementation Implementations\Case16\C implements UnitEnum, which only enums can
+implementations.php:83:1 unimplemented-abstract-method class Implementations\Case16\C does not implement method cases()
+implementations.php:88:1 invalid-implementation Implementations\Case17\C implements UnitEnum, which only enums can
+implementations.php:88:1 unimplemented-abstract-method class Implementations\Case17\C does not implement method cases()
+implementations.php:92:1 missing-template-parameter Traversable is generic but its type arguments are not given
+implementations.php:96:1 invalid-traversable-implementation Implementations\Case19\C implements Traversable, which only Iterator and IteratorAggregate can
+implementations.php:96:1 missing-template-parameter Traversable is generic but its type arguments are not given
+implementations.php:100:1 invalid-traversable-implementation Implementations\Case20\E implements Traversable, which only Iterator and IteratorAggregate can
+implementations.php:100:1 missing-template-parameter Traversable is generic but its type arguments are not given
+implementations.php:104:1 missing-template-parameter Traversable is generic but its type arguments are not given
+implementations.php:108:1 invalid-implementation Implementations\Case22\C implements both Iterator and IteratorAggregate
+implementations.php:108:1 missing-template-parameter Iterator is generic but its type arguments are not given
+implementations.php:108:1 missing-template-parameter IteratorAggregate is generic but its type arguments are not given
+implementations.php:112:1 invalid-implementation Implementations\Case23\C implements both Iterator and IteratorAggregate
+implementations.php:112:1 missing-template-parameter ArrayObject is generic but its type arguments are not given
+implementations.php:112:1 missing-template-parameter Iterator is generic but its type arguments are not given
+implementations.php:112:79 missing-return-statement Implementations\Case23\C::current can end without returning mixed
+implementations.php:112:104 missing-return-statement Implementations\Case23\C::key can end without returning mixed
+implementations.php:112:155 missing-return-statement Implementations\Case23\C::valid can end without returning bool
+implementations.php:116:1 missing-template-parameter Iterator is generic but its type arguments are not given
+implementations.php:116:1 missing-template-parameter IteratorAggregate is generic but its type arguments are not given
+implementations.php:120:1 invalid-implementation Implementations\Case25\C implements DateTimeInterface, which only DateTime and DateTimeImmutable can
+implementations.php:120:1 unimplemented-abstract-method class Implementations\Case25\C does not implement method __serialize()
+implementations.php:120:1 unimplemented-abstract-method class Implementations\Case25\C does not implement method __unserialize()
+implementations.php:120:1 unimplemented-abstract-method class Implementations\Case25\C does not implement method __wakeup()
+implementations.php:120:1 unimplemented-abstract-method class Implementations\Case25\C does not implement method diff()
+implementations.php:120:1 unimplemented-abstract-method class Implementations\Case25\C does not implement method format()
+implementations.php:120:1 unimplemented-abstract-method class Implementations\Case25\C does not implement method getMicrosecond()
+implementations.php:120:1 unimplemented-abstract-method class Implementations\Case25\C does not implement method getOffset()
+implementations.php:120:1 unimplemented-abstract-method class Implementations\Case25\C does not implement method getTimestamp()
+implementations.php:120:1 unimplemented-abstract-method class Implementations\Case25\C does not implement method getTimezone()
+implementations.php:128:1 invalid-implementation Implementations\Case27\C implements Throwable, which only Exception and Error can
+implementations.php:128:1 unimplemented-abstract-method class Implementations\Case27\C does not implement method __toString()
+implementations.php:128:1 unimplemented-abstract-method class Implementations\Case27\C does not implement method getCode()
+implementations.php:128:1 unimplemented-abstract-method class Implementations\Case27\C does not implement method getFile()
+implementations.php:128:1 unimplemented-abstract-method class Implementations\Case27\C does not implement method getLine()
+implementations.php:128:1 unimplemented-abstract-method class Implementations\Case27\C does not implement method getMessage()
+implementations.php:128:1 unimplemented-abstract-method class Implementations\Case27\C does not implement method getPrevious()
+implementations.php:128:1 unimplemented-abstract-method class Implementations\Case27\C does not implement method getTrace()
+implementations.php:128:1 unimplemented-abstract-method class Implementations\Case27\C does not implement method getTraceAsString()
+implementations.php:132:1 invalid-implementation Implementations\Case28\C implements Throwable, which only Exception and Error can
+implementations.php:140:64 missing-return-statement Implementations\Case30\C::__toString can end without returning string
+implementations.php:144:1 invalid-implementation Implementations\Case31\C implements Stringable more than once
+implementations.php:144:77 missing-return-statement Implementations\Case31\C::__toString can end without returning string
+implementations.php:152:1 invalid-implementation Implementations\Case33\E implements Throwable, which only Exception and Error can
+implementations.php:152:1 unimplemented-abstract-method class Implementations\Case33\E does not implement method __toString()
+implementations.php:152:1 unimplemented-abstract-method class Implementations\Case33\E does not implement method getCode()
+implementations.php:152:1 unimplemented-abstract-method class Implementations\Case33\E does not implement method getFile()
+implementations.php:152:1 unimplemented-abstract-method class Implementations\Case33\E does not implement method getLine()
+implementations.php:152:1 unimplemented-abstract-method class Implementations\Case33\E does not implement method getMessage()
+implementations.php:152:1 unimplemented-abstract-method class Implementations\Case33\E does not implement method getPrevious()
+implementations.php:152:1 unimplemented-abstract-method class Implementations\Case33\E does not implement method getTrace()
+implementations.php:152:1 unimplemented-abstract-method class Implementations\Case33\E does not implement method getTraceAsString()
+implementations.php:156:1 invalid-implementation Implementations\Case34\E implements DateTimeInterface, which only DateTime and DateTimeImmutable can
+implementations.php:156:1 unimplemented-abstract-method class Implementations\Case34\E does not implement method __serialize()
+implementations.php:156:1 unimplemented-abstract-method class Implementations\Case34\E does not implement method __unserialize()
+implementations.php:156:1 unimplemented-abstract-method class Implementations\Case34\E does not implement method __wakeup()
+implementations.php:156:1 unimplemented-abstract-method class Implementations\Case34\E does not implement method diff()
+implementations.php:156:1 unimplemented-abstract-method class Implementations\Case34\E does not implement method format()
+implementations.php:156:1 unimplemented-abstract-method class Implementations\Case34\E does not implement method getMicrosecond()
+implementations.php:156:1 unimplemented-abstract-method class Implementations\Case34\E does not implement method getOffset()
+implementations.php:156:1 unimplemented-abstract-method class Implementations\Case34\E does not implement method getTimestamp()
+implementations.php:156:1 unimplemented-abstract-method class Implementations\Case34\E does not implement method getTimezone()
 inarray.php:17:9 impossible-condition in_array('a', $numbers, true) is always false
 inarray.php:18:9 impossible-condition in_array($text, $numbers, true) is always false
 inarray.php:19:9 impossible-condition in_array(null, $numbers, true) is always false
@@ -398,6 +471,161 @@ inheritedpropertydocs.php:7:69 incompatible-property-type property Checks\Inheri
 inheritedpropertydocs.php:10:31 incompatible-property-type property Checks\InheritedPropertyDocs\Promo2::$html is int, which is not within the overridden string
 inheritedpropertydocs.php:12:51 incompatible-property-type property Checks\InheritedPropertyDocs\Low::$html is int, which is not within the overridden string
 inheritedpropertydocs.php:15:54 incompatible-property-type property class@anonymoustestdata/checks/inheritedpropertydocs.php:707::$html is int, which is not within the overridden string
+inheritedsignatures.php:5:11 missing-return-type InheritedSignatures\Case1\P::f has no return type
+inheritedsignatures.php:7:21 override-final-method method InheritedSignatures\Case1\P::f() is final and cannot be overridden
+inheritedsignatures.php:7:21 missing-return-type InheritedSignatures\Case1\C::f has no return type
+inheritedsignatures.php:11:11 missing-return-type InheritedSignatures\Case2\P::f has no return type
+inheritedsignatures.php:13:21 override-final-method method InheritedSignatures\Case2\P::f() is final and cannot be overridden
+inheritedsignatures.php:13:21 missing-return-type InheritedSignatures\Case2\C::f has no return type
+inheritedsignatures.php:17:11 missing-return-type InheritedSignatures\Case3\P::f has no return type
+inheritedsignatures.php:19:21 override-final-method method InheritedSignatures\Case3\P::g() is final and cannot be overridden
+inheritedsignatures.php:19:21 missing-return-type InheritedSignatures\Case3\C::g has no return type
+inheritedsignatures.php:23:11 missing-return-type InheritedSignatures\Case4\P::f has no return type
+inheritedsignatures.php:25:21 incompatible-override InheritedSignatures\Case4\C::f() takes string as parameter #1 $a, which does not cover int, unlike the overridden method of InheritedSignatures\Case4\T
+inheritedsignatures.php:25:21 missing-return-type InheritedSignatures\Case4\C::f has no return type
+inheritedsignatures.php:29:11 missing-return-type InheritedSignatures\Case5\P::f has no return type
+inheritedsignatures.php:31:21 incompatible-override InheritedSignatures\Case5\C::g() takes string as parameter #1 $a, which does not cover int, unlike the overridden method of InheritedSignatures\Case5\T
+inheritedsignatures.php:31:21 missing-return-type InheritedSignatures\Case5\C::g has no return type
+inheritedsignatures.php:35:11 missing-return-type InheritedSignatures\Case6\P::f has no return type
+inheritedsignatures.php:37:21 less-visible-override InheritedSignatures\Case6\C::f() is private, but the overridden method of InheritedSignatures\Case6\T is public
+inheritedsignatures.php:37:21 missing-return-type InheritedSignatures\Case6\C::f has no return type
+inheritedsignatures.php:37:21 unused-method private method InheritedSignatures\Case6\C::f() is never called
+inheritedsignatures.php:41:11 missing-return-type InheritedSignatures\Case7\P::f has no return type
+inheritedsignatures.php:43:21 less-visible-override InheritedSignatures\Case7\C::f() is private, but the overridden method of InheritedSignatures\Case7\T is protected
+inheritedsignatures.php:43:21 missing-return-type InheritedSignatures\Case7\C::f has no return type
+inheritedsignatures.php:43:21 unused-method private method InheritedSignatures\Case7\C::f() is never called
+inheritedsignatures.php:47:11 missing-return-type InheritedSignatures\Case8\P::f has no return type
+inheritedsignatures.php:49:21 missing-return-type InheritedSignatures\Case8\C::f has no return type
+inheritedsignatures.php:53:11 incompatible-override InheritedSignatures\Case9\C::f() takes string as parameter #1 $a, which does not cover int, unlike the overridden method of InheritedSignatures\Case9\P
+inheritedsignatures.php:53:11 missing-return-type InheritedSignatures\Case9\C::f has no return type
+inheritedsignatures.php:54:11 missing-return-type InheritedSignatures\Case9\P::f has no return type
+inheritedsignatures.php:59:11 missing-return-type InheritedSignatures\Case10\C::g has no return type
+inheritedsignatures.php:60:11 missing-return-type InheritedSignatures\Case10\P::f has no return type
+inheritedsignatures.php:61:1 incompatible-override InheritedSignatures\Case10\C::f() takes string as parameter #1 $a, which does not cover int, unlike the overridden method of InheritedSignatures\Case10\P
+inheritedsignatures.php:65:11 override-final-method method InheritedSignatures\Case11\P::f() is final and cannot be overridden
+inheritedsignatures.php:65:11 missing-return-type InheritedSignatures\Case11\C::f has no return type
+inheritedsignatures.php:66:11 missing-return-type InheritedSignatures\Case11\P::f has no return type
+inheritedsignatures.php:71:11 missing-return-type InheritedSignatures\Case12\C::g has no return type
+inheritedsignatures.php:72:11 missing-return-type InheritedSignatures\Case12\P::f has no return type
+inheritedsignatures.php:73:1 override-final-method method InheritedSignatures\Case12\P::f() is final and cannot be overridden
+inheritedsignatures.php:77:11 less-visible-override InheritedSignatures\Case13\C::f() is private, but the overridden method of InheritedSignatures\Case13\P is public
+inheritedsignatures.php:77:11 missing-return-type InheritedSignatures\Case13\C::f has no return type
+inheritedsignatures.php:78:11 missing-return-type InheritedSignatures\Case13\P::f has no return type
+inheritedsignatures.php:83:11 missing-return-type InheritedSignatures\Case14\C::f has no return type
+inheritedsignatures.php:84:11 missing-return-type InheritedSignatures\Case14\P::f has no return type
+inheritedsignatures.php:89:11 missing-return-type InheritedSignatures\Case15\C::f has no return type
+inheritedsignatures.php:90:15 missing-return-type InheritedSignatures\Case15\I::f has no return type
+inheritedsignatures.php:95:11 incompatible-override InheritedSignatures\Case16\C::f() misses parameter #1 $a, unlike the overridden method of InheritedSignatures\Case16\I
+inheritedsignatures.php:95:11 missing-return-type InheritedSignatures\Case16\C::f has no return type
+inheritedsignatures.php:96:15 missing-return-type InheritedSignatures\Case16\I::f has no return type
+inheritedsignatures.php:102:18 incompatible-override InheritedSignatures\Case17\C::f() takes string as parameter #1 $a, which does not cover int, unlike the overridden method of InheritedSignatures\Case17\T
+inheritedsignatures.php:102:18 missing-return-type InheritedSignatures\Case17\C::f has no return type
+inheritedsignatures.php:107:11 incompatible-override InheritedSignatures\Case18\C::f() takes string as parameter #1 $a, which does not cover int, unlike the overridden method of InheritedSignatures\Case18\T
+inheritedsignatures.php:107:11 missing-return-type InheritedSignatures\Case18\C::f has no return type
+inheritedsignatures.php:113:11 incompatible-override InheritedSignatures\Case19\C::f() takes string as parameter #1 $a, which does not cover int, unlike the overridden method of InheritedSignatures\Case19\T
+inheritedsignatures.php:113:11 missing-return-type InheritedSignatures\Case19\C::f has no return type
+inheritedsignatures.php:118:11 incompatible-override InheritedSignatures\Case20\C::f() takes int as parameter #1 $a, which does not cover string, unlike the overridden method of InheritedSignatures\Case20\U
+inheritedsignatures.php:126:21 incompatible-override InheritedSignatures\Case21\C::f() misses parameter #2 $b, unlike the overridden method of InheritedSignatures\Case21\U
+inheritedsignatures.php:126:21 missing-parameter-type InheritedSignatures\Case21\C::f has parameter $a with no type
+inheritedsignatures.php:126:21 missing-return-type InheritedSignatures\Case21\C::f has no return type
+inheritedsignatures.php:131:11 missing-return-type InheritedSignatures\Case22\P::f has no return type
+inheritedsignatures.php:132:1 incompatible-override InheritedSignatures\Case22\C::f() takes string as parameter #1 $a, which does not cover int, unlike the overridden method of InheritedSignatures\Case22\T
+inheritedsignatures.php:138:21 missing-return-type InheritedSignatures\Case23\C::f has no return type
+inheritedsignatures.php:138:21 unused-method private method InheritedSignatures\Case23\C::f() is never called
+inheritedsignatures.php:143:18 missing-return-type InheritedSignatures\Case24\C::f has no return type
+inheritedsignatures.php:143:18 unused-method private method InheritedSignatures\Case24\C::f() is never called
+inheritedsignatures.php:148:18 incompatible-override InheritedSignatures\Case25\C::f() is not static, unlike the overridden method of InheritedSignatures\Case25\T
+inheritedsignatures.php:148:18 missing-return-type InheritedSignatures\Case25\C::f has no return type
+inheritedsignatures.php:153:18 incompatible-override InheritedSignatures\Case26\C::f() returns string, which int does not cover, unlike the overridden method of InheritedSignatures\Case26\T
+inheritedsignatures.php:157:15 missing-return-type InheritedSignatures\Case27\I::f has no return type
+inheritedsignatures.php:158:11 missing-parameter-type InheritedSignatures\Case27\P::f has parameter $a with no type
+inheritedsignatures.php:158:11 missing-return-type InheritedSignatures\Case27\P::f has no return type
+inheritedsignatures.php:159:34 incompatible-override InheritedSignatures\Case27\C::f() takes string as parameter #1 $a, which does not cover int, unlike the overridden method of InheritedSignatures\Case27\I
+inheritedsignatures.php:159:34 missing-return-type InheritedSignatures\Case27\C::f has no return type
+inheritedsignatures.php:163:15 missing-return-type InheritedSignatures\Case28\I::f has no return type
+inheritedsignatures.php:164:15 missing-return-type InheritedSignatures\Case28\J::f has no return type
+inheritedsignatures.php:165:27 incompatible-override InheritedSignatures\Case28\C::f() takes int as parameter #1 $a, which does not cover string, unlike the overridden method of InheritedSignatures\Case28\J
+inheritedsignatures.php:165:27 missing-return-type InheritedSignatures\Case28\C::f has no return type
+inheritedsignatures.php:169:15 missing-return-type InheritedSignatures\Case29\I::f has no return type
+inheritedsignatures.php:170:15 missing-return-type InheritedSignatures\Case29\J::f has no return type
+inheritedsignatures.php:171:27 missing-return-type InheritedSignatures\Case29\C::f has no return type
+inheritedsignatures.php:175:15 missing-return-type InheritedSignatures\Case30\I::f has no return type
+inheritedsignatures.php:176:15 missing-return-type InheritedSignatures\Case30\J::f has no return type
+inheritedsignatures.php:177:1 incompatible-override InheritedSignatures\Case30\C::f() takes int as parameter #1 $a, which does not cover string, unlike the overridden method of InheritedSignatures\Case30\J
+inheritedsignatures.php:181:15 missing-return-type InheritedSignatures\Case31\I::f has no return type
+inheritedsignatures.php:182:15 missing-return-type InheritedSignatures\Case31\J::f has no return type
+inheritedsignatures.php:183:1 incompatible-override InheritedSignatures\Case31\K::f() takes int as parameter #1 $a, which does not cover string, unlike the overridden method of InheritedSignatures\Case31\J
+inheritedsignatures.php:187:15 missing-return-type InheritedSignatures\Case32\I::f has no return type
+inheritedsignatures.php:188:15 missing-return-type InheritedSignatures\Case32\J::f has no return type
+inheritedsignatures.php:189:1 incompatible-override InheritedSignatures\Case32\K::f() is not static, unlike the overridden method of InheritedSignatures\Case32\J
+inheritedsignatures.php:193:15 missing-return-type InheritedSignatures\Case33\I::f has no return type
+inheritedsignatures.php:194:11 missing-return-type InheritedSignatures\Case33\P::f has no return type
+inheritedsignatures.php:195:1 incompatible-override InheritedSignatures\Case33\C::f() takes string as parameter #1 $a, which does not cover int, unlike the overridden method of InheritedSignatures\Case33\I
+inheritedsignatures.php:199:15 missing-return-type InheritedSignatures\Case34\I::f has no return type
+inheritedsignatures.php:200:11 missing-return-type InheritedSignatures\Case34\P::f has no return type
+inheritedsignatures.php:201:1 less-visible-override InheritedSignatures\Case34\C::f() is protected, but the overridden method of InheritedSignatures\Case34\I is public
+inheritedsignatures.php:206:11 missing-return-type InheritedSignatures\Case35\P::f has no return type
+inheritedsignatures.php:207:1 incompatible-override InheritedSignatures\Case35\C::f() returns an undeclared type, which int does not cover, unlike the overridden method of InheritedSignatures\Case35\I
+inheritedsignatures.php:213:34 incompatible-override InheritedSignatures\Case36\C::f() returns string, which int does not cover, unlike the overridden method of InheritedSignatures\Case36\I
+inheritedsignatures.php:217:15 missing-return-type InheritedSignatures\Case37\I::f has no return type
+inheritedsignatures.php:218:11 missing-return-type InheritedSignatures\Case37\P::f has no return type
+inheritedsignatures.php:219:34 missing-return-type InheritedSignatures\Case37\C::f has no return type
+inheritedsignatures.php:224:24 incompatible-override InheritedSignatures\Case38\C::__construct() misses parameter #1 $a, unlike the overridden method of InheritedSignatures\Case38\I
+inheritedsignatures.php:228:15 missing-parameter-type InheritedSignatures\Case39\I::__construct has parameter $a with no type
+inheritedsignatures.php:229:24 incompatible-override InheritedSignatures\Case39\C::__construct() misses parameter #1 $a, unlike the overridden method of InheritedSignatures\Case39\I
+inheritedsignatures.php:233:15 missing-parameter-type InheritedSignatures\Case40\I::__construct has parameter $a with no type
+inheritedsignatures.php:234:24 missing-parameter-type InheritedSignatures\Case40\P::__construct has parameter $a with no type
+inheritedsignatures.php:235:21 incompatible-override InheritedSignatures\Case40\C::__construct() misses parameter #1 $a, unlike the overridden method of InheritedSignatures\Case40\I
+inheritedsignatures.php:239:15 missing-parameter-type InheritedSignatures\Case41\I::__construct has parameter $a with no type
+inheritedsignatures.php:241:1 incompatible-override InheritedSignatures\Case41\C::__construct() misses parameter #1 $a, unlike the overridden method of InheritedSignatures\Case41\I
+inheritedsignatures.php:246:21 override-final-method method InheritedSignatures\Case42\P::__construct() is final and cannot be overridden
+inheritedsignatures.php:256:21 override-final-method method InheritedSignatures\Case44\P::__construct() is final and cannot be overridden
+inheritedsignatures.php:262:21 override-final-method method InheritedSignatures\Case45\P::__construct() is final and cannot be overridden
+inheritedsignatures.php:266:11 final-private-method private method InheritedSignatures\Case46\P::f() cannot be final: no class can override it
+inheritedsignatures.php:266:11 missing-return-type InheritedSignatures\Case46\P::f has no return type
+inheritedsignatures.php:266:11 unused-method private method InheritedSignatures\Case46\P::f() is never called
+inheritedsignatures.php:267:21 missing-return-type InheritedSignatures\Case46\C::f has no return type
+inheritedsignatures.php:272:21 incompatible-override InheritedSignatures\Case47\C::__construct() takes string as parameter #1 $a, which does not cover int, unlike the overridden method of InheritedSignatures\Case47\P
+inheritedsignatures.php:272:21 unused-constructor-parameter InheritedSignatures\Case47\C::__construct never uses its parameter $a
+inheritedsignatures.php:277:21 less-visible-override InheritedSignatures\Case48\C::__construct() is private, but the overridden method of InheritedSignatures\Case48\P is public
+inheritedsignatures.php:277:21 unused-constructor-parameter InheritedSignatures\Case48\C::__construct never uses its parameter $a
+inheritedsignatures.php:281:11 unused-constructor-parameter InheritedSignatures\Case49\P::__construct never uses its parameter $a
+inheritedsignatures.php:286:11 missing-return-type InheritedSignatures\Case50\P::f has no return type
+inheritedsignatures.php:287:21 incompatible-override InheritedSignatures\Case50\C::f() requires parameter #1 $a, unlike the overridden method of InheritedSignatures\Case50\P
+inheritedsignatures.php:287:21 missing-return-type InheritedSignatures\Case50\C::f has no return type
+inheritedsignatures.php:291:11 missing-return-type InheritedSignatures\Case51\P::f has no return type
+inheritedsignatures.php:291:11 unused-method private method InheritedSignatures\Case51\P::f() is never called
+inheritedsignatures.php:292:21 missing-return-type InheritedSignatures\Case51\C::f has no return type
+inheritedsignatures.php:296:20 missing-return-type InheritedSignatures\Case52\P::f has no return type
+inheritedsignatures.php:297:21 less-visible-override InheritedSignatures\Case52\C::f() is private, but the overridden method of InheritedSignatures\Case52\P is protected
+inheritedsignatures.php:297:21 missing-return-type InheritedSignatures\Case52\C::f has no return type
+inheritedsignatures.php:297:21 unused-method private method InheritedSignatures\Case52\C::f() is never called
+inheritedsignatures.php:302:21 incompatible-override InheritedSignatures\Case53\C::f() returns InheritedSignatures\Case53\P, which static(InheritedSignatures\Case53\C) does not cover, unlike the overridden method of InheritedSignatures\Case53\P
+inheritedsignatures.php:307:21 incompatible-override InheritedSignatures\Case54\C::f() returns InheritedSignatures\Case54\C, which static(InheritedSignatures\Case54\C) does not cover, unlike the overridden method of InheritedSignatures\Case54\P
+inheritedsignatures.php:317:21 incompatible-override InheritedSignatures\Case56\C::f() returns InheritedSignatures\Case56\C, which static(InheritedSignatures\Case56\C) does not cover, unlike the overridden method of InheritedSignatures\Case56\P
+inheritedsignatures.php:326:11 missing-return-type InheritedSignatures\Case58\P::f has no return type
+inheritedsignatures.php:327:21 incompatible-override InheritedSignatures\Case58\C::f() returns by value, not by reference, unlike the overridden method of InheritedSignatures\Case58\P
+inheritedsignatures.php:327:21 missing-return-type InheritedSignatures\Case58\C::f has no return type
+inheritedsignatures.php:331:11 missing-parameter-type InheritedSignatures\Case59\P::f has parameter $a with no type
+inheritedsignatures.php:331:11 missing-return-type InheritedSignatures\Case59\P::f has no return type
+inheritedsignatures.php:332:21 incompatible-override InheritedSignatures\Case59\C::f() takes parameter #1 $a by value, not by reference, unlike the overridden method of InheritedSignatures\Case59\P
+inheritedsignatures.php:332:21 missing-parameter-type InheritedSignatures\Case59\C::f has parameter $a with no type
+inheritedsignatures.php:332:21 missing-return-type InheritedSignatures\Case59\C::f has no return type
+inheritedsignatures.php:336:11 missing-return-type InheritedSignatures\Case60\P::f has no return type
+inheritedsignatures.php:337:21 incompatible-override InheritedSignatures\Case60\C::f() is abstract, unlike the overridden method of InheritedSignatures\Case60\P
+inheritedsignatures.php:337:1 unimplemented-abstract-method class InheritedSignatures\Case60\C does not implement method f()
+inheritedsignatures.php:337:21 missing-return-type InheritedSignatures\Case60\C::f has no return type
+inheritedsignatures.php:341:11 missing-return-type InheritedSignatures\Case61\P::f has no return type
+inheritedsignatures.php:342:30 incompatible-override InheritedSignatures\Case61\C::f() is abstract, unlike the overridden method of InheritedSignatures\Case61\P
+inheritedsignatures.php:342:30 missing-return-type InheritedSignatures\Case61\C::f has no return type
+inheritedsignatures.php:346:1 unimplemented-abstract-method class InheritedSignatures\Case62\C does not implement method f()
+inheritedsignatures.php:346:11 missing-return-type InheritedSignatures\Case62\C::f has no return type
+inheritedsignatures.php:350:30 override-final-method method Exception::getMessage() is final and cannot be overridden
+inheritedsignatures.php:354:32 incompatible-override InheritedSignatures\Case64\C::count() requires parameter #1 $a, unlike the overridden method of ArrayObject
+inheritedsignatures.php:354:1 missing-template-parameter ArrayObject is generic but its type arguments are not given
+inheritedsignatures.php:358:33 incompatible-tentative-return InheritedSignatures\Case65\C::count returns an undeclared type, which the tentative return type int does not cover
+inheritedsignatures.php:358:50 missing-return-statement InheritedSignatures\Case65\C::count can end without returning int<0, max>
+inheritedsignatures.php:362:33 incompatible-tentative-return InheritedSignatures\Case66\C::count returns string, which the tentative return type int does not cover
 instanceoftargets.php:20:1 missing-parameter-type Checks\Instanceof\f has parameter $im with no type
 instanceoftargets.php:23:24 invalid-instanceof $v is V, which instanceof cannot test against
 instanceoftargets.php:27:24 invalid-instanceof $i is int, which instanceof cannot test against
@@ -782,6 +1010,80 @@ throwing.php:35:5 unused-pure-result calling tryFrom on its own has no effect: i
 throwing.php:37:5 unused-pure-result calling intdiv on its own has no effect: it is pure and its result is not used
 throwing.php:39:5 unused-pure-result calling Checks\Throwing\quiet on its own has no effect: it is pure and its result is not used
 throwing.php:41:23 invalid-argument argument $length of str_split expects int<1, max>, 0 given
+traitcomposition.php:5:35 missing-return-statement TraitComposition\Case1\E::cases can end without returning list<static(TraitComposition\Case1\E)>
+traitcomposition.php:10:34 missing-return-statement TraitComposition\Case2\E::from can end without returning static(TraitComposition\Case2\E)
+traitcomposition.php:15:11 missing-parameter-type TraitComposition\Case3\E::__get has parameter $n with no type
+traitcomposition.php:15:11 missing-return-type TraitComposition\Case3\E::__get has no return type
+traitcomposition.php:16:14 invalid-trait-composition enum TraitComposition\Case3\E cannot use TraitComposition\Case3\T, which has the method __get()
+traitcomposition.php:20:11 missing-parameter-type TraitComposition\Case4\E::__callStatic has parameter $n with no type
+traitcomposition.php:20:11 missing-parameter-type TraitComposition\Case4\E::__callStatic has parameter $a with no type
+traitcomposition.php:20:11 missing-return-type TraitComposition\Case4\E::__callStatic has no return type
+traitcomposition.php:25:11 missing-return-type TraitComposition\Case5\E::__invoke has no return type
+traitcomposition.php:30:25 missing-property-type property TraitComposition\Case6\E::$p has no type
+traitcomposition.php:31:14 invalid-trait-composition enum TraitComposition\Case6\E cannot use TraitComposition\Case6\T, which has the property $p
+traitcomposition.php:35:25 missing-property-type property TraitComposition\Case7\C::$p has no type
+traitcomposition.php:36:24 invalid-trait-composition readonly class TraitComposition\Case7\C cannot use TraitComposition\Case7\T, whose property $p is not readonly
+traitcomposition.php:51:11 incompatible-constant-override constant TraitComposition\Case10\C::A overrides constant TraitComposition\Case10\T::A, which has the value 1
+traitcomposition.php:63:18 invalid-trait-composition constant TraitComposition\Case12\U::A differs from TraitComposition\Case12\T::A, which has the value 1
+traitcomposition.php:69:21 incompatible-constant-override constant TraitComposition\Case13\C::A overrides constant TraitComposition\Case13\U::A, which has the value 2
+traitcomposition.php:75:18 incompatible-constant-override constant TraitComposition\Case14\C::A overrides constant TraitComposition\Case14\T::A, which has the value 1
+traitcomposition.php:81:21 incompatible-constant-override constant TraitComposition\Case15\C::A overrides constant TraitComposition\Case15\T::A, which is final
+traitcomposition.php:93:21 incompatible-constant-override constant TraitComposition\Case17\C::A overrides constant TraitComposition\Case17\T::A, which is public
+traitcomposition.php:93:21 unused-class-constant private constant TraitComposition\Case17\C::A is never used
+traitcomposition.php:97:11 missing-return-type TraitComposition\Case18\C::f has no return type
+traitcomposition.php:99:18 invalid-trait-composition TraitComposition\Case18\U::f() collides with TraitComposition\Case18\T::f() in TraitComposition\Case18\C
+traitcomposition.php:105:21 missing-return-type TraitComposition\Case19\C::f has no return type
+traitcomposition.php:109:11 missing-return-type TraitComposition\Case20\C::f has no return type
+traitcomposition.php:111:22 invalid-trait-composition TraitComposition\Case20\U::F() collides with TraitComposition\Case20\T::f() in TraitComposition\Case20\C
+traitcomposition.php:115:11 missing-return-type TraitComposition\Case21\C::f has no return type
+traitcomposition.php:121:11 missing-return-type TraitComposition\Case22\C::f has no return type
+traitcomposition.php:127:11 missing-return-type TraitComposition\Case23\C::f has no return type
+traitcomposition.php:134:11 missing-return-type TraitComposition\Case24\C::f has no return type
+traitcomposition.php:137:18 invalid-trait-composition TraitComposition\Case24\V::f() collides with TraitComposition\Case24\U::f() in TraitComposition\Case24\C
+traitcomposition.php:141:11 missing-return-type TraitComposition\Case25\C::f has no return type
+traitcomposition.php:146:11 missing-return-type TraitComposition\Case26\C::f has no return type
+traitcomposition.php:147:15 invalid-trait-composition TraitComposition\Case26\T::g() collides with TraitComposition\Case26\T::f() in TraitComposition\Case26\C
+traitcomposition.php:151:7 trait-unused trait TraitComposition\Case27\T is used by no analysed class, so its methods are not analysed
+traitcomposition.php:152:7 trait-unused trait TraitComposition\Case27\U is used by no analysed class, so its methods are not analysed
+traitcomposition.php:153:18 invalid-trait-composition TraitComposition\Case27\U::f() collides with TraitComposition\Case27\T::f() in TraitComposition\Case27\V
+traitcomposition.php:153:7 trait-unused trait TraitComposition\Case27\V is used by no analysed class, so its methods are not analysed
+traitcomposition.php:157:11 missing-return-type TraitComposition\Case28\C::f has no return type
+traitcomposition.php:158:11 missing-return-type TraitComposition\Case28\C::g has no return type
+traitcomposition.php:163:11 missing-return-type TraitComposition\Case29\C::f has no return type
+traitcomposition.php:165:40 invalid-trait-composition TraitComposition\Case29\T and TraitComposition\Case29\U both have a method f(), so the rule must name the trait
+traitcomposition.php:165:18 invalid-trait-composition TraitComposition\Case29\U::f() collides with TraitComposition\Case29\T::f() in TraitComposition\Case29\C
+traitcomposition.php:169:11 missing-return-type TraitComposition\Case30\C::f has no return type
+traitcomposition.php:170:19 invalid-trait-composition no trait of TraitComposition\Case30\C has a method g()
+traitcomposition.php:174:11 missing-return-type TraitComposition\Case31\C::f has no return type
+traitcomposition.php:175:19 invalid-trait-composition no trait of TraitComposition\Case31\C has a method g()
+traitcomposition.php:179:11 missing-return-type TraitComposition\Case32\C::f has no return type
+traitcomposition.php:180:19 invalid-trait-composition TraitComposition\Case32\T has no method g()
+traitcomposition.php:184:11 missing-return-type TraitComposition\Case33\C::f has no return type
+traitcomposition.php:185:7 trait-unused trait TraitComposition\Case33\U is used by no analysed class, so its methods are not analysed
+traitcomposition.php:186:19 invalid-trait-composition TraitComposition\Case33\C does not use the trait TraitComposition\Case33\U
+traitcomposition.php:191:11 missing-return-type TraitComposition\Case34\C::f has no return type
+traitcomposition.php:192:19 invalid-trait-composition TraitComposition\Case34\C does not use the trait TraitComposition\Case34\One
+traitcomposition.php:196:11 missing-return-type TraitComposition\Case35\C::f has no return type
+traitcomposition.php:197:19 non-existent-class class TraitComposition\Case35\Nope does not exist
+traitcomposition.php:201:11 missing-return-type TraitComposition\Case36\C::f has no return type
+traitcomposition.php:207:11 missing-return-type TraitComposition\Case37\C::f has no return type
+traitcomposition.php:209:40 invalid-trait-composition TraitComposition\Case37\U::f() is excluded more than once
+traitcomposition.php:213:11 missing-return-type TraitComposition\Case38\C::f has no return type
+traitcomposition.php:215:55 invalid-trait-composition TraitComposition\Case38\U::f() is excluded more than once
+traitcomposition.php:221:37 invalid-trait-composition TraitComposition\Case39\T::f() is both preferred and excluded
+traitcomposition.php:227:22 invalid-trait-composition TraitComposition\Case40\U has no method f()
+traitcomposition.php:231:11 missing-return-type TraitComposition\Case41\C::f has no return type
+traitcomposition.php:232:7 trait-unused trait TraitComposition\Case41\U is used by no analysed class, so its methods are not analysed
+traitcomposition.php:233:34 invalid-trait-composition TraitComposition\Case41\C does not use the trait TraitComposition\Case41\U
+traitcomposition.php:237:11 missing-return-type TraitComposition\Case42\C::f has no return type
+traitcomposition.php:239:19 invalid-trait-composition TraitComposition\Case42\T and TraitComposition\Case42\U both have a method f(), so the rule must name the trait
+traitcomposition.php:239:33 invalid-trait-composition TraitComposition\Case42\U::f() collides with TraitComposition\Case42\T::f() in TraitComposition\Case42\C
+traitcomposition.php:243:11 missing-return-type TraitComposition\Case43\C::f has no return type
+traitcomposition.php:245:18 invalid-trait-composition TraitComposition\Case43\U::f() collides with TraitComposition\Case43\T::f() in TraitComposition\Case43\C
+traitcomposition.php:249:18 missing-property-type property TraitComposition\Case44\C::$a has no type
+traitcomposition.php:249:26 missing-return-type TraitComposition\Case44\C::f has no return type
+traitcomposition.php:250:18 missing-property-type property TraitComposition\Case44\C::$a has no type
+traitcomposition.php:262:1 ambiguous-constant-inheritance TraitComposition\Case46\C inherits the constant A from both TraitComposition\Case46\I and TraitComposition\Case46\J
 traitproperties.php:10:12 missing-property-type property Checks\TraitProperties\Same::$loose has no type
 traitproperties.php:12:25 missing-iterable-value-type Checks\TraitProperties\Same::$all type with no value type in iterable type array
 traitproperties.php:10:12 missing-property-type property Checks\TraitProperties\Different::$loose has no type
