@@ -73,11 +73,7 @@ func (a *Analyzer) thisWritten(d declared, exactly bool, s *scope) bool {
 		a.stateWritten(token.TextThis, s)
 	case own.unknown:
 	case effect == writesReceiver:
-		s.mutateObject(token.TextThis, func(rest string) bool {
-			property, isProperty := propertyOf(rest)
-			return !isProperty || own.writes(property) || !a.preservable(property, own.escapes)
-		})
-		a.forgetStaticState(a.fn.class, s)
+		a.ownPropertiesWritten(own, s)
 	default:
 		s.mutateObject(token.TextThis, func(rest string) bool {
 			property, isProperty := propertyOf(rest)
@@ -98,6 +94,66 @@ func (a *Analyzer) stateWritten(key string, s *scope) {
 	if key == token.TextThis && a.fn.inClass {
 		a.forgetStaticState(a.fn.class, s)
 	}
+}
+
+func (a *Analyzer) outsideCalled(callable types.Type, s *scope) {
+	if !a.fn.inClass || a.features&FeatureTrustCallables != 0 || a.allOf(callable, func(atom types.Type) bool { return pureCallable(atom) || a.runsElsewhere(atom) }) {
+		return
+	}
+	a.ownPropertiesWritten(a.outsideWrites(), s)
+}
+
+func (a *Analyzer) runsElsewhere(callable types.Type) bool {
+	origin, ok := callable.Origin()
+	if !ok || origin.Class == token.TextNone {
+		return ok
+	}
+	k, ok := a.cb.Class(origin.Class)
+	return ok && !a.withinHierarchyOf(k)
+}
+
+func (a *Analyzer) ownPropertiesWritten(own ownWrites, s *scope) {
+	if own.unknown {
+		a.stateWritten(token.TextThis, s)
+		return
+	}
+	s.mutateObject(token.TextThis, func(rest string) bool {
+		property, isProperty := propertyOf(rest)
+		return !isProperty || own.writes(property) || !a.preservable(property, own.escapes)
+	})
+	a.forgetStaticState(a.fn.class, s)
+}
+
+// outsideWrites gives what code this method does not call itself may write: the
+// class's closures and every method that can be reached from outside of it.
+func (a *Analyzer) outsideWrites() ownWrites {
+	class := a.fn.class
+	if !a.ownFollowed() {
+		return ownWrites{unknown: true}
+	}
+	c := a.classScan()
+	if c.outsideKnown {
+		return c.outside
+	}
+	c.outsideKnown = true
+	if c.closures.unknown {
+		c.outside.unknown = true
+		return c.outside
+	}
+	walk := &a.ownWalk
+	walk.begin()
+	walk.call(class, c.closures.calls)
+	walk.call(class, c.handedOut)
+	walk.reachable(class)
+	own := ownWrites{properties: slices.Clone(c.closures.writes)}
+	walk.follow(class, &own)
+	own.escapes = true
+	c.outside = own
+	return own
+}
+
+func (a *Analyzer) ownFollowed() bool {
+	return !a.fn.lambda && a.walking.trait == (codex.Class{}) && a.traitsFollowed(a.fn.class)
 }
 
 func (a *Analyzer) forgetStaticState(k codex.Class, s *scope) {
@@ -128,6 +184,9 @@ func (a *Analyzer) preservable(property string, escapes bool) bool {
 	look, ok := a.fn.class.Property(property)
 	if !ok || look.Declaring().Name() != a.fn.class.Name() {
 		return false
+	}
+	if readonlyMember(look) {
+		return true
 	}
 	return !escapes || look.Visibility() == symbols.Private
 }
@@ -165,7 +224,7 @@ type ownCall struct {
 
 func (a *Analyzer) ownWrites(d declared, exactly bool) ownWrites {
 	class := a.fn.class
-	if a.fn.lambda || a.walking.trait != (codex.Class{}) || !a.traitsFollowed(class) {
+	if !a.ownFollowed() {
 		return ownWrites{unknown: true}
 	}
 	walk := &a.ownWalk
@@ -270,9 +329,12 @@ func (w *ownWalk) thisLetOut(k codex.Class) {
 			break
 		}
 	}
-	if !letOut {
-		return
+	if letOut {
+		w.reachable(k)
 	}
+}
+
+func (w *ownWalk) reachable(k codex.Class) {
 	for look := range k.Members() {
 		if look.Member().Kind() == symbols.Method && ownCode(k, look) && look.Visibility() != symbols.Private && !strings.EqualFold(look.Name(), token.TextConstructor) {
 			w.pending = append(w.pending, ownCall{look: look, exact: true})

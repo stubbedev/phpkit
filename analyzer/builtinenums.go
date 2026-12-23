@@ -21,7 +21,7 @@ func (enumReturning) Callees() []Callee {
 }
 
 func (enumReturning) ReturnType(c Call) (types.Type, bool) {
-	if c.Receiver.Kind() != types.KindNamed || c.Receiver.Late() != types.Exact {
+	if c.Receiver.Kind() != types.KindNamed {
 		return types.Type{}, false
 	}
 	k, ok := c.from.classNamed(c.Receiver.Class())

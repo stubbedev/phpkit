@@ -693,9 +693,33 @@ func (c *Codebase) members(cl *class, direct directParents) {
 		}
 	}
 	slices.SortStableFunc(set.out, compareResolved)
-	set.out = slices.CompactFunc(set.out, func(a, b resolved) bool { return compareResolved(a, b) == 0 })
+	set.settle()
 	cl.members = slices.Clone(set.out)
 	c.scratch, c.owners = set.out[:0], set.owners[:0]
+}
+
+// settle keeps the first member of each name. A magic member the class itself
+// documents describes the declared one the class inherits.
+func (s *memberSet) settle() {
+	kept := s.out[:0]
+	for _, r := range s.out {
+		if len(kept) == 0 || compareResolved(kept[len(kept)-1], r) != 0 {
+			kept = append(kept, r)
+			continue
+		}
+		if held := &kept[len(kept)-1]; r.owner == ownClass && s.describes(r, *held) {
+			held.docs, held.docsOwner = r.docs, r.docsOwner
+		}
+	}
+	s.out = kept
+}
+
+func (s *memberSet) describes(magic, inherited resolved) bool {
+	if inherited.owner == ownClass || inherited.docsOwner == ownClass || inherited.visibility == symbols.Private {
+		return false
+	}
+	m, declared := s.cl.memberOf(&magic), s.cl.memberOf(&inherited)
+	return documented(m) && m.Origin() != PseudoPropertyWrite && (m.Flags()^declared.Flags())&symbols.Static == 0
 }
 
 func (s *memberSet) owner(from *class, o owner) owner {
@@ -974,7 +998,27 @@ func (l Lookup) decided(dst *types.Arena, native, doc types.Type) types.Type {
 	if l.c.cb.contains(own, l.c.cb.Expand(dst, doc)) {
 		return doc
 	}
+	if inherited, o := l.beneathMagic(); !inherited.IsNil() {
+		return l.inClass(dst, inherited, o)
+	}
 	return own
+}
+
+// beneathMagic gives the doc type a magic member hides from the one it describes.
+func (l Lookup) beneathMagic() (types.Type, owner) {
+	if l.c.docsOf(&l.r).Origin() == Declared {
+		return types.Type{}, ownClass
+	}
+	for _, a := range l.c.ancestors {
+		r, ok := a.cls.lookup(l.r.kind, l.r.name)
+		if !ok {
+			continue
+		}
+		if docs := a.cls.docsOf(r); docs.Origin() == Declared {
+			return docs.DocType(), owner(l.c.ancestorIndex(a.cls.declaring(r.docsOwner).Name()))
+		}
+	}
+	return types.Type{}, ownClass
 }
 
 func (l Lookup) InClass(dst *types.Arena, declared types.Type) types.Type {

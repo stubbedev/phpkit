@@ -45,6 +45,7 @@ implicit/thrownobjects.php cannot be loaded
 implicit/unresolvedtemplates.php:133:47 $this->box->value => int|null, and the proof rules report nothing in that function
 implicit/unresolvedtemplates.php:133:38 (string) $this->box->value => ''|decimal-int-string, and the proof rules report nothing in that function
 inspect/builtins.php:397:15 $lists => non-empty-array<string, list<int>>
+inspect/heldfacts.php:15:16 $item => HeldFacts\Item
 inspect/language.php:208:16 $lists => non-empty-array<string, list<int>>
 inspect/language.php:211:15 $lists => non-empty-array<string, list<int>>
 inspect/slotreferences.php:53:28 $slots->counts => non-empty-array<string, 1|null>

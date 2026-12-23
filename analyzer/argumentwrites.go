@@ -8,6 +8,7 @@ import (
 
 func (a *Analyzer) argumentsWritten(d declared, args []argument, s *scope) {
 	a.argumentsTyped(d, args, s)
+	a.callbacksCalled(d, args, s)
 	if !d.ok || keepsFluentArguments(d) {
 		return
 	}
@@ -24,6 +25,25 @@ func (a *Analyzer) argumentsWritten(d declared, args []argument, s *scope) {
 			a.stateWritten(key, s)
 		}
 	}
+}
+
+func (a *Analyzer) callbacksCalled(d declared, args []argument, s *scope) {
+	if !d.ok {
+		return
+	}
+	for i, arg := range args {
+		p, ok := memberParam(d.member, i, arg.name)
+		if ok && a.callsAtOnce(d, p) && a.anyOf(arg.typ, isCallable) {
+			a.outsideCalled(arg.typ, s)
+		}
+	}
+}
+
+func (a *Analyzer) callsAtOnce(d declared, p codex.Param) bool {
+	if p.Doc()&codex.LaterInvoked != 0 {
+		return false
+	}
+	return p.Doc()&codex.ImmediatelyInvoked != 0 || d.kind == FunctionCall && a.anyOf(a.arena.Import(p.Type()), isCallable)
 }
 
 func (a *Analyzer) writesArguments(d declared) bool {

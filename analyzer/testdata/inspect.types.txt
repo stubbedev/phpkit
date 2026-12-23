@@ -6722,6 +6722,203 @@ getclass.php:43:5 unread-variable variable $name is never read
 getclass.php:44:5 unread-variable variable $name is never read
 getclass.php:45:5 unread-variable variable $name is never read
 getclass.php:46:5 unread-variable variable $name is never read
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+12:13 0 => 0
+12:5 $seen = 0 => 0
+12:5 scope $items: list<mixed>
+14:14 $items => list<mixed>
+15:16 $item => HeldFacts\Item
+15:9 $one = $item => HeldFacts\Item
+15:9 scope $items: non-empty-list<mixed>, $seen: int<0, max>, $item: HeldFacts\Item, $one: HeldFacts\Item?
+16:9 $seen => int<0, max>
+16:9 $seen++ => int<0, max>
+16:9 scope $items: non-empty-list<mixed>, $seen: int<0, max>, $item: HeldFacts\Item, $one: HeldFacts\Item
+14:31 scope $items: non-empty-list<mixed>, $seen: int<0, max>, $item: HeldFacts\Item, $one: HeldFacts\Item?
+14:5 scope $items: list<mixed>, $seen: 0
+18:14 $items => list<mixed>
+18:5 $after = $items => list<mixed>
+18:5 scope $items: list<mixed>, $seen: int<0, max>, $item: HeldFacts\Item?, $one: HeldFacts\Item?
+19:12 $seen => int<0, max>
+19:26 $after => list<mixed>
+19:20 count($after) => int<0, max>
+19:12 $seen + count($after) => int<0, max>
+19:5 scope $items: list<mixed>, $seen: int<0, max>, $item: HeldFacts\Item?, $one: HeldFacts\Item?, $after: list<mixed>
+31:9 $this => $this(HeldFacts\Holder)
+31:9 $this->fixed => string
+31:24 'a' => 'a'
+31:9 $this->fixed = 'a' => 'a'
+31:9 scope $this: $this(HeldFacts\Holder)
+40:9 $this => $this(HeldFacts\Holder)
+40:9 $this->open => string|null
+40:23 'x' => 'x'
+40:9 $this->open = 'x' => 'x'
+40:9 scope $this: $this(HeldFacts\Holder), $any: callable(): mixed, $pure: pure-callable(int): int
+41:9 $this => $this(HeldFacts\Holder)
+41:9 $this->own => string|null
+41:22 'y' => 'y'
+41:9 $this->own = 'y' => 'y'
+41:9 scope $this: $this(HeldFacts\Holder), $any: callable(): mixed, $pure: pure-callable(int): int
+41:9 paths $this->open: 'x'
+42:9 $this => $this(HeldFacts\Holder)
+42:9 $this->closed => string|null
+42:25 'z' => 'z'
+42:9 $this->closed = 'z' => 'z'
+42:9 scope $this: $this(HeldFacts\Holder), $any: callable(): mixed, $pure: pure-callable(int): int
+42:9 paths $this->open: 'x', $this->own: 'y'
+43:9 $any => callable(): mixed
+43:9 $any() => mixed
+43:9 scope $this: $this(HeldFacts\Holder), $any: callable(): mixed, $pure: pure-callable(int): int
+43:9 paths $this->open: 'x', $this->own: 'y', $this->closed: 'z'
+44:17 $this => $this(HeldFacts\Holder)
+44:17 $this->open => string|null
+44:17 enforced $this->open
+44:9 $open = $this->open => string|null
+44:9 scope $this: $this(HeldFacts\Holder), $any: callable(): mixed, $pure: pure-callable(int): int
+45:16 $this => $this(HeldFacts\Holder)
+45:16 $this->own => string|null
+45:16 enforced $this->own
+45:9 $own = $this->own => string|null
+45:9 scope $this: $this(HeldFacts\Holder), $any: callable(): mixed, $pure: pure-callable(int): int, $open: string|null
+46:19 $this => $this(HeldFacts\Holder)
+46:19 $this->closed => string|null
+46:19 enforced $this->closed
+46:9 $closed = $this->closed => string|null
+46:9 scope $this: $this(HeldFacts\Holder), $any: callable(): mixed, $pure: pure-callable(int): int, $open: string|null, $own: string|null
+47:9 $this => $this(HeldFacts\Holder)
+47:9 $this->open => string|null
+47:23 'x' => 'x'
+47:9 $this->open = 'x' => 'x'
+47:9 scope $this: $this(HeldFacts\Holder), $any: callable(): mixed, $pure: pure-callable(int): int, $open: string|null, $own: string|null, $closed: string|null
+48:24 $any => callable(): mixed
+48:9 call_user_func($any) => mixed
+48:9 enforced call_user_func($any)
+48:9 scope $this: $this(HeldFacts\Holder), $any: callable(): mixed, $pure: pure-callable(int): int, $open: string|null, $own: string|null, $closed: string|null
+48:9 paths $this->open: 'x'
+49:19 $this => $this(HeldFacts\Holder)
+49:19 $this->open => string|null
+49:19 enforced $this->open
+49:9 $called = $this->open => string|null
+49:9 scope $this: $this(HeldFacts\Holder), $any: callable(): mixed, $pure: pure-callable(int): int, $open: string|null, $own: string|null, $closed: string|null
+50:9 $this => $this(HeldFacts\Holder)
+50:9 $this->open => string|null
+50:23 'x' => 'x'
+50:9 $this->open = 'x' => 'x'
+50:9 scope $this: $this(HeldFacts\Holder), $any: callable(): mixed, $pure: pure-callable(int): int, $open: string|null, $own: string|null, $closed: string|null, $called: string|null
+51:9 $pure => pure-callable(int): int
+51:15 1 => 1
+51:9 $pure(1) => int
+51:9 scope $this: $this(HeldFacts\Holder), $any: callable(): mixed, $pure: pure-callable(int): int, $open: string|null, $own: string|null, $closed: string|null, $called: string|null
+51:9 paths $this->open: 'x'
+52:17 $this => $this(HeldFacts\Holder)
+52:17 $this->open => 'x'
+52:9 $kept = $this->open => 'x'
+52:9 scope $this: $this(HeldFacts\Holder), $any: callable(): mixed, $pure: pure-callable(int): int, $open: string|null, $own: string|null, $closed: string|null, $called: string|null
+52:9 paths $this->open: 'x'
+53:9 $this => $this(HeldFacts\Holder)
+53:9 $this->open => string|null
+53:23 'x' => 'x'
+53:9 $this->open = 'x' => 'x'
+53:9 scope $this: $this(HeldFacts\Holder), $any: callable(): mixed, $pure: pure-callable(int): int, $open: string|null, $own: string|null, $closed: string|null, $called: string|null, $kept: 'x'
+53:9 paths $this->open: 'x'
+55:13 $this => $this(HeldFacts\Holder)
+55:13 $this->open => string|null
+55:27 null => null
+55:13 $this->open = null => null
+55:13 scope $this: $this(HeldFacts\Holder), $i: 1
+56:20 $i => 1
+56:13 scope $this: $this(HeldFacts\Holder), $i: 1
+56:13 paths $this->open: null
+54:19 function (int $i): int {
+            $this->open = null;
+            return $i;
+        } => Closure(int $i): 1
+57:13 1 => 1
+57:12 [1] => array{1}
+54:9 array_map(function (int $i): int {
+            $this->open = null;
+            return $i;
+        }, [1]) => array{1}
+54:9 scope $this: $this(HeldFacts\Holder), $any: callable(): mixed, $pure: pure-callable(int): int, $open: string|null, $own: string|null, $closed: string|null, $called: string|null, $kept: 'x'
+54:9 paths $this->open: 'x'
+58:19 $this => $this(HeldFacts\Holder)
+58:19 $this->open => string|null
+58:19 enforced $this->open
+58:9 $mapped = $this->open => string|null
+58:9 scope $this: $this(HeldFacts\Holder), $any: callable(): mixed, $pure: pure-callable(int): int, $open: string|null, $own: string|null, $closed: string|null, $called: string|null, $kept: 'x'
+59:9 $this => $this(HeldFacts\Holder)
+59:9 $this->open => string|null
+59:23 'x' => 'x'
+59:9 $this->open = 'x' => 'x'
+59:9 scope $this: $this(HeldFacts\Holder), $any: callable(): mixed, $pure: pure-callable(int): int, $open: string|null, $own: string|null, $closed: string|null, $called: string|null, $kept: 'x', $mapped: string|null
+60:19 strtoupper(...) => pure-Closure(string $string): uppercase-string
+60:19 origin strtoupper(...) => strtoupper
+60:37 'a' => 'a'
+60:36 ['a'] => array{'a'}
+60:9 array_map(strtoupper(...), ['a']) => non-empty-list<uppercase-string>
+60:9 scope $this: $this(HeldFacts\Holder), $any: callable(): mixed, $pure: pure-callable(int): int, $open: string|null, $own: string|null, $closed: string|null, $called: string|null, $kept: 'x', $mapped: string|null
+60:9 paths $this->open: 'x'
+61:22 $this => $this(HeldFacts\Holder)
+61:22 $this->open => 'x'
+61:9 $elsewhere = $this->open => 'x'
+61:9 scope $this: $this(HeldFacts\Holder), $any: callable(): mixed, $pure: pure-callable(int): int, $open: string|null, $own: string|null, $closed: string|null, $called: string|null, $kept: 'x', $mapped: string|null
+61:9 paths $this->open: 'x'
+62:9 $this => $this(HeldFacts\Holder)
+62:9 $this->open => string|null
+62:23 'x' => 'x'
+62:9 $this->open = 'x' => 'x'
+62:9 scope $this: $this(HeldFacts\Holder), $any: callable(): mixed, $pure: pure-callable(int): int, $open: string|null, $own: string|null, $closed: string|null, $called: string|null, $kept: 'x', $mapped: string|null, $elsewhere: 'x'
+62:9 paths $this->open: 'x'
+63:18 1 => 1
+63:28 enforced int $i
+63:44 $i => int
+63:49 1 => 1
+63:44 $i + 1 => int
+63:24 fn (int $i): int => $i + 1 => pure-Closure(int $i): int
+63:18 1 |> (fn (int $i): int => $i + 1) => int
+63:9 $piped = 1 |> (fn (int $i): int => $i + 1) => int
+63:9 scope $this: $this(HeldFacts\Holder), $any: callable(): mixed, $pure: pure-callable(int): int, $open: string|null, $own: string|null, $closed: string|null, $called: string|null, $kept: 'x', $mapped: string|null, $elsewhere: 'x'
+63:9 paths $this->open: 'x'
+64:18 $this => $this(HeldFacts\Holder)
+64:18 $this->open => 'x'
+64:9 $still = $this->open => 'x'
+64:9 scope $this: $this(HeldFacts\Holder), $any: callable(): mixed, $pure: pure-callable(int): int, $open: string|null, $own: string|null, $closed: string|null, $called: string|null, $kept: 'x', $mapped: string|null, $elsewhere: 'x', $piped: int
+64:9 paths $this->open: 'x'
+65:13 $this => $this(HeldFacts\Holder)
+65:13 $this->fixed => string
+65:13 enforced $this->fixed
+65:30 'a' => 'a'
+65:13 $this->fixed === 'a' => bool
+66:13 $any => callable(): mixed
+66:13 $any() => mixed
+66:13 scope $this: $this(HeldFacts\Holder), $any: callable(): mixed, $pure: pure-callable(int): int, $open: string|null, $own: string|null, $closed: string|null, $called: string|null, $kept: 'x', $mapped: string|null, $elsewhere: 'x', $piped: int, $still: 'x'
+66:13 paths $this->open: 'x', $this->fixed: 'a'
+67:22 $this => $this(HeldFacts\Holder)
+67:22 $this->fixed => 'a'
+67:13 $fixed = $this->fixed => 'a'
+67:13 scope $this: $this(HeldFacts\Holder), $any: callable(): mixed, $pure: pure-callable(int): int, $open: string|null, $own: string|null, $closed: string|null, $called: string|null, $kept: 'x', $mapped: string|null, $elsewhere: 'x', $piped: int, $still: 'x'
+67:13 paths $this->fixed: 'a'
+65:35 scope $this: $this(HeldFacts\Holder), $any: callable(): mixed, $pure: pure-callable(int): int, $open: string|null, $own: string|null, $closed: string|null, $called: string|null, $kept: 'x', $mapped: string|null, $elsewhere: 'x', $piped: int, $still: 'x'
+65:35 paths $this->open: 'x', $this->fixed: 'a'
+65:9 scope $this: $this(HeldFacts\Holder), $any: callable(): mixed, $pure: pure-callable(int): int, $open: string|null, $own: string|null, $closed: string|null, $called: string|null, $kept: 'x', $mapped: string|null, $elsewhere: 'x', $piped: int, $still: 'x'
+65:9 paths $this->open: 'x'
+71:25 enforced ?string $own
+73:9 $this => $this(HeldFacts\Holder)
+73:9 $this->own => string|null
+73:22 $own => string|null
+73:9 $this->own = $own => string|null
+73:9 scope $this: $this(HeldFacts\Holder), $own: string|null
+heldfacts.php:15:9 unread-variable variable $one is never read
+heldfacts.php:51:9 unused-expression the result of this expression is not used
+heldfacts.php:44:9 unread-variable variable $open is never read
+heldfacts.php:45:9 unread-variable variable $own is never read
+heldfacts.php:46:9 unread-variable variable $closed is never read
+heldfacts.php:49:9 unread-variable variable $called is never read
+heldfacts.php:52:9 unread-variable variable $kept is never read
+heldfacts.php:58:9 unread-variable variable $mapped is never read
+heldfacts.php:61:9 unread-variable variable $elsewhere is never read
+heldfacts.php:63:9 unread-variable variable $piped is never read
+heldfacts.php:64:9 unread-variable variable $still is never read
+heldfacts.php:67:13 unread-variable variable $fixed is never read
 3:25 enforced string $key
 5:14 1 => 1
 5:5 $first = 1 => 1
@@ -9375,6 +9572,119 @@ language.php:645:1 void-without-effects Inspect\Language\concatenations returns 
 46:5 scope $xs: array<int>, $flag: bool, $branches: array{i: 0, b: int, a?: int}|array{i: 0, b?: int, a: int}|array{i: 0}, $x: int?, $counter: array{0, int<0, max>}, $record: array{i: 0, l: array{}, n: null}|array{i: int<1, max>, l: non-empty-list<int>, n: int<1, max>}, $filled: array{}|array{k: int, j: int<0, max>}, $lazy: array{a: int<1, max>}|null
 loopshapes.php:18:21 overwritten-foreach-value foreach value $x is overwritten before it is read
 loopshapes.php:40:21 unused-foreach-value foreach value $x is never read
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+12:16 'l' => 'l'
+12:9 scope $this: $this(MagicDocs\Base)
+17:16 1 => 1
+17:9 scope $this: $this(MagicDocs\Base)
+23:17 1 => 1
+23:16 [1] => array{1}
+23:9 scope $this: $this(MagicDocs\Base)
+28:16 1 => 1
+28:9 scope $this: $this(MagicDocs\Base)
+46:21 enforced Kid $kid
+46:31 enforced Grandkid $grandkid
+46:51 enforced Base $base
+48:13 $kid => MagicDocs\Kid
+48:13 $kid->size => int
+48:5 $size = $kid->size => int
+48:5 scope $kid: MagicDocs\Kid, $grandkid: MagicDocs\Grandkid, $base: MagicDocs\Base
+49:14 $kid => MagicDocs\Kid
+49:14 $kid->label() => string
+49:5 $label = $kid->label() => string
+49:5 scope $kid: MagicDocs\Kid, $grandkid: MagicDocs\Grandkid, $base: MagicDocs\Base, $size: int
+50:15 $kid => MagicDocs\Kid
+50:15 $kid->typed() => int
+50:15 enforced $kid->typed()
+50:5 $native = $kid->typed() => int
+50:5 scope $kid: MagicDocs\Kid, $grandkid: MagicDocs\Grandkid, $base: MagicDocs\Base, $size: int, $label: string
+51:18 $grandkid => MagicDocs\Grandkid
+51:18 $grandkid->size => int
+51:5 $inherited = $grandkid->size => int
+51:5 scope $kid: MagicDocs\Kid, $grandkid: MagicDocs\Grandkid, $base: MagicDocs\Base, $size: int, $label: string, $native: int
+52:15 $grandkid => MagicDocs\Grandkid
+52:15 $grandkid->label() => string
+52:5 $method = $grandkid->label() => string
+52:5 scope $kid: MagicDocs\Kid, $grandkid: MagicDocs\Grandkid, $base: MagicDocs\Base, $size: int, $label: string, $native: int, $inherited: int
+53:15 $kid => MagicDocs\Kid
+53:15 $kid->listed() => list<int>
+53:5 $listed = $kid->listed() => list<int>
+53:5 scope $kid: MagicDocs\Kid, $grandkid: MagicDocs\Grandkid, $base: MagicDocs\Base, $size: int, $label: string, $native: int, $inherited: int, $method: string
+54:21 $base => MagicDocs\Base
+54:21 $base->size => mixed
+54:5 $undocumented = $base->size => mixed
+54:5 scope $kid: MagicDocs\Kid, $grandkid: MagicDocs\Grandkid, $base: MagicDocs\Base, $size: int, $label: string, $native: int, $inherited: int, $method: string, $listed: list<int>
+62:6 $x => int
+62:10 $y => string
+62:5 [$x, $y] => array{int, string}
+62:16 $pair => callable(): array{int, string}
+62:16 $pair() => array{int, string}
+62:5 [$x, $y] = $pair() => array{int, string}
+62:5 scope $pair: callable(): array{int, string}
+63:14 $x => int
+63:5 $first = $x => int
+63:5 scope $pair: callable(): array{int, string}, $x: int, $y: string
+64:15 $y => string
+64:5 $second = $y => string
+64:5 scope $pair: callable(): array{int, string}, $x: int, $y: string, $first: int
+65:12 $first => int
+65:21 $second => string
+65:12 $first . $second => non-empty-string
+65:5 scope $pair: callable(): array{int, string}, $x: int, $y: string, $first: int, $second: string
+72:42 enforced int $n
+74:25 $map => non-empty-array<string, int>
+74:31 0 => 0
+74:34 20 => 20
+74:13 array_slice($map, 0, 20) => non-empty-array<string, int>
+74:5 $head = array_slice($map, 0, 20) => non-empty-array<string, int>
+74:5 scope $map: non-empty-array<string, int>, $list: non-empty-list<int>, $n: int
+75:26 $list => non-empty-list<int>
+75:33 0 => 0
+75:36 20 => 20
+75:14 array_slice($list, 0, 20) => non-empty-list<int>
+75:5 $start = array_slice($list, 0, 20) => non-empty-list<int>
+75:5 scope $map: non-empty-array<string, int>, $list: non-empty-list<int>, $n: int, $head: non-empty-array<string, int>
+76:26 $list => non-empty-list<int>
+76:33 1 => 1
+76:36 20 => 20
+76:14 array_slice($list, 1, 20) => list<int>
+76:5 $later = array_slice($list, 1, 20) => list<int>
+76:5 scope $map: non-empty-array<string, int>, $list: non-empty-list<int>, $n: int, $head: non-empty-array<string, int>, $start: non-empty-list<int>
+77:25 $list => non-empty-list<int>
+77:32 0 => 0
+77:35 $n => int
+77:13 array_slice($list, 0, $n) => list<int>
+77:5 $some = array_slice($list, 0, $n) => list<int>
+77:5 scope $map: non-empty-array<string, int>, $list: non-empty-list<int>, $n: int, $head: non-empty-array<string, int>, $start: non-empty-list<int>, $later: list<int>
+87:16 self::cases() => array{MagicDocs\Suit::Hearts, MagicDocs\Suit::Spades}
+87:9 $own = self::cases() => array{MagicDocs\Suit::Hearts, MagicDocs\Suit::Spades}
+87:9 scope 
+88:17 static::cases() => array{MagicDocs\Suit::Hearts, MagicDocs\Suit::Spades}
+88:9 $late = static::cases() => array{MagicDocs\Suit::Hearts, MagicDocs\Suit::Spades}
+88:9 scope $own: array{MagicDocs\Suit::Hearts, MagicDocs\Suit::Spades}
+89:28 'h' => 'h'
+89:17 self::from('h') => MagicDocs\Suit::Hearts
+89:9 $from = self::from('h') => MagicDocs\Suit::Hearts
+89:9 scope $own: array{MagicDocs\Suit::Hearts, MagicDocs\Suit::Spades}, $late: array{MagicDocs\Suit::Hearts, MagicDocs\Suit::Spades}
+magicdocs.php:7:12 missing-property-type property MagicDocs\Base::$size has no type
+magicdocs.php:8:15 missing-property-type property MagicDocs\Base::$hidden has no type
+magicdocs.php:10:5 missing-return-type MagicDocs\Base::label has no return type
+magicdocs.php:26:5 missing-return-type MagicDocs\Base::secret has no return type
+magicdocs.php:26:5 unused-method private method MagicDocs\Base::secret() is never called
+magicdocs.php:48:5 unread-variable variable $size is never read
+magicdocs.php:49:5 unread-variable variable $label is never read
+magicdocs.php:50:5 unread-variable variable $native is never read
+magicdocs.php:51:5 unread-variable variable $inherited is never read
+magicdocs.php:52:5 unread-variable variable $method is never read
+magicdocs.php:53:5 unread-variable variable $listed is never read
+magicdocs.php:54:5 unread-variable variable $undocumented is never read
+magicdocs.php:74:5 unread-variable variable $head is never read
+magicdocs.php:75:5 unread-variable variable $start is never read
+magicdocs.php:76:5 unread-variable variable $later is never read
+magicdocs.php:77:5 unread-variable variable $some is never read
+magicdocs.php:87:9 unread-variable variable $own is never read
+magicdocs.php:88:9 unread-variable variable $late is never read
+magicdocs.php:89:9 unread-variable variable $from is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 5:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 15:33 enforced public readonly Suit $suit
@@ -13802,35 +14112,35 @@ siblingoffsets.php:45:9 unread-variable variable $overwritten is never read
 40:28 $map => non-empty-array<string, int>
 40:34 0 => 0
 40:37 1 => 1
-40:16 array_slice($map, 0, 1) => array<string, int>
-40:5 $mapHead = array_slice($map, 0, 1) => array<string, int>
+40:16 array_slice($map, 0, 1) => non-empty-array<string, int>
+40:5 $mapHead = array_slice($map, 0, 1) => non-empty-array<string, int>
 40:5 scope $filled: non-empty-list<int>, $list: list<int>, $map: non-empty-array<string, int>, $n: int, $positive: int<1, max>, $head: array{1}, $constants: array{1}, $tail: array{2}, $past: array{}, $keyed: array{1: 2}, $named: array{2, 3}, $fromEnd: array{2}, $bothEnds: list<1|2|3>, $reversedEmpty: array{}, $mixedKeys: array{a: 1, 0: 2, b: 3}, $unknownOffset: list<1|2|3>, $first: non-empty-list<int>, $all: non-empty-list<int>, $toNull: non-empty-list<int>, $bounded: non-empty-list<int>, $rest: list<int>, $lastOne: list<int>, $keptList: non-empty-list<int>, $none: array{}, $listHead: list<int>
 41:27 $map => non-empty-array<string, int>
 41:33 0 => 0
 41:15 array_slice($map, 0) => non-empty-array<string, int>
 41:5 $mapAll = array_slice($map, 0) => non-empty-array<string, int>
-41:5 scope $filled: non-empty-list<int>, $list: list<int>, $map: non-empty-array<string, int>, $n: int, $positive: int<1, max>, $head: array{1}, $constants: array{1}, $tail: array{2}, $past: array{}, $keyed: array{1: 2}, $named: array{2, 3}, $fromEnd: array{2}, $bothEnds: list<1|2|3>, $reversedEmpty: array{}, $mixedKeys: array{a: 1, 0: 2, b: 3}, $unknownOffset: list<1|2|3>, $first: non-empty-list<int>, $all: non-empty-list<int>, $toNull: non-empty-list<int>, $bounded: non-empty-list<int>, $rest: list<int>, $lastOne: list<int>, $keptList: non-empty-list<int>, $none: array{}, $listHead: list<int>, $mapHead: array<string, int>
+41:5 scope $filled: non-empty-list<int>, $list: list<int>, $map: non-empty-array<string, int>, $n: int, $positive: int<1, max>, $head: array{1}, $constants: array{1}, $tail: array{2}, $past: array{}, $keyed: array{1: 2}, $named: array{2, 3}, $fromEnd: array{2}, $bothEnds: list<1|2|3>, $reversedEmpty: array{}, $mixedKeys: array{a: 1, 0: 2, b: 3}, $unknownOffset: list<1|2|3>, $first: non-empty-list<int>, $all: non-empty-list<int>, $toNull: non-empty-list<int>, $bounded: non-empty-list<int>, $rest: list<int>, $lastOne: list<int>, $keptList: non-empty-list<int>, $none: array{}, $listHead: list<int>, $mapHead: non-empty-array<string, int>
 42:25 $filled => non-empty-list<int>
 42:34 0 => 0
 42:13 array_chunk($filled, 0) => never
 42:5 $zero = array_chunk($filled, 0) => never
-42:5 scope $filled: non-empty-list<int>, $list: list<int>, $map: non-empty-array<string, int>, $n: int, $positive: int<1, max>, $head: array{1}, $constants: array{1}, $tail: array{2}, $past: array{}, $keyed: array{1: 2}, $named: array{2, 3}, $fromEnd: array{2}, $bothEnds: list<1|2|3>, $reversedEmpty: array{}, $mixedKeys: array{a: 1, 0: 2, b: 3}, $unknownOffset: list<1|2|3>, $first: non-empty-list<int>, $all: non-empty-list<int>, $toNull: non-empty-list<int>, $bounded: non-empty-list<int>, $rest: list<int>, $lastOne: list<int>, $keptList: non-empty-list<int>, $none: array{}, $listHead: list<int>, $mapHead: array<string, int>, $mapAll: non-empty-array<string, int>
+42:5 scope $filled: non-empty-list<int>, $list: list<int>, $map: non-empty-array<string, int>, $n: int, $positive: int<1, max>, $head: array{1}, $constants: array{1}, $tail: array{2}, $past: array{}, $keyed: array{1: 2}, $named: array{2, 3}, $fromEnd: array{2}, $bothEnds: list<1|2|3>, $reversedEmpty: array{}, $mixedKeys: array{a: 1, 0: 2, b: 3}, $unknownOffset: list<1|2|3>, $first: non-empty-list<int>, $all: non-empty-list<int>, $toNull: non-empty-list<int>, $bounded: non-empty-list<int>, $rest: list<int>, $lastOne: list<int>, $keptList: non-empty-list<int>, $none: array{}, $listHead: list<int>, $mapHead: non-empty-array<string, int>, $mapAll: non-empty-array<string, int>
 43:33 $filled => non-empty-list<int>
 43:42 Slices::NONE => 0
 43:21 array_chunk($filled, Slices::NONE) => never
 43:5 $constantZero = array_chunk($filled, Slices::NONE) => never
-43:5 scope $filled: non-empty-list<int>, $list: list<int>, $map: non-empty-array<string, int>, $n: int, $positive: int<1, max>, $head: array{1}, $constants: array{1}, $tail: array{2}, $past: array{}, $keyed: array{1: 2}, $named: array{2, 3}, $fromEnd: array{2}, $bothEnds: list<1|2|3>, $reversedEmpty: array{}, $mixedKeys: array{a: 1, 0: 2, b: 3}, $unknownOffset: list<1|2|3>, $first: non-empty-list<int>, $all: non-empty-list<int>, $toNull: non-empty-list<int>, $bounded: non-empty-list<int>, $rest: list<int>, $lastOne: list<int>, $keptList: non-empty-list<int>, $none: array{}, $listHead: list<int>, $mapHead: array<string, int>, $mapAll: non-empty-array<string, int>, $zero: never
+43:5 scope $filled: non-empty-list<int>, $list: list<int>, $map: non-empty-array<string, int>, $n: int, $positive: int<1, max>, $head: array{1}, $constants: array{1}, $tail: array{2}, $past: array{}, $keyed: array{1: 2}, $named: array{2, 3}, $fromEnd: array{2}, $bothEnds: list<1|2|3>, $reversedEmpty: array{}, $mixedKeys: array{a: 1, 0: 2, b: 3}, $unknownOffset: list<1|2|3>, $first: non-empty-list<int>, $all: non-empty-list<int>, $toNull: non-empty-list<int>, $bounded: non-empty-list<int>, $rest: list<int>, $lastOne: list<int>, $keptList: non-empty-list<int>, $none: array{}, $listHead: list<int>, $mapHead: non-empty-array<string, int>, $mapAll: non-empty-array<string, int>, $zero: never
 44:29 $filled => non-empty-list<int>
 44:39 3 => 3
 44:38 -3 => -3
 44:17 array_chunk($filled, -3) => never
 44:5 $negative = array_chunk($filled, -3) => never
-44:5 scope $filled: non-empty-list<int>, $list: list<int>, $map: non-empty-array<string, int>, $n: int, $positive: int<1, max>, $head: array{1}, $constants: array{1}, $tail: array{2}, $past: array{}, $keyed: array{1: 2}, $named: array{2, 3}, $fromEnd: array{2}, $bothEnds: list<1|2|3>, $reversedEmpty: array{}, $mixedKeys: array{a: 1, 0: 2, b: 3}, $unknownOffset: list<1|2|3>, $first: non-empty-list<int>, $all: non-empty-list<int>, $toNull: non-empty-list<int>, $bounded: non-empty-list<int>, $rest: list<int>, $lastOne: list<int>, $keptList: non-empty-list<int>, $none: array{}, $listHead: list<int>, $mapHead: array<string, int>, $mapAll: non-empty-array<string, int>, $zero: never, $constantZero: never
+44:5 scope $filled: non-empty-list<int>, $list: list<int>, $map: non-empty-array<string, int>, $n: int, $positive: int<1, max>, $head: array{1}, $constants: array{1}, $tail: array{2}, $past: array{}, $keyed: array{1: 2}, $named: array{2, 3}, $fromEnd: array{2}, $bothEnds: list<1|2|3>, $reversedEmpty: array{}, $mixedKeys: array{a: 1, 0: 2, b: 3}, $unknownOffset: list<1|2|3>, $first: non-empty-list<int>, $all: non-empty-list<int>, $toNull: non-empty-list<int>, $bounded: non-empty-list<int>, $rest: list<int>, $lastOne: list<int>, $keptList: non-empty-list<int>, $none: array{}, $listHead: list<int>, $mapHead: non-empty-array<string, int>, $mapAll: non-empty-array<string, int>, $zero: never, $constantZero: never
 45:26 $filled => non-empty-list<int>
 45:35 2 => 2
 45:14 array_chunk($filled, 2) => non-empty-list<non-empty-list<int>>
 45:5 $pairs = array_chunk($filled, 2) => non-empty-list<non-empty-list<int>>
-45:5 scope $filled: non-empty-list<int>, $list: list<int>, $map: non-empty-array<string, int>, $n: int, $positive: int<1, max>, $head: array{1}, $constants: array{1}, $tail: array{2}, $past: array{}, $keyed: array{1: 2}, $named: array{2, 3}, $fromEnd: array{2}, $bothEnds: list<1|2|3>, $reversedEmpty: array{}, $mixedKeys: array{a: 1, 0: 2, b: 3}, $unknownOffset: list<1|2|3>, $first: non-empty-list<int>, $all: non-empty-list<int>, $toNull: non-empty-list<int>, $bounded: non-empty-list<int>, $rest: list<int>, $lastOne: list<int>, $keptList: non-empty-list<int>, $none: array{}, $listHead: list<int>, $mapHead: array<string, int>, $mapAll: non-empty-array<string, int>, $zero: never, $constantZero: never, $negative: never
+45:5 scope $filled: non-empty-list<int>, $list: list<int>, $map: non-empty-array<string, int>, $n: int, $positive: int<1, max>, $head: array{1}, $constants: array{1}, $tail: array{2}, $past: array{}, $keyed: array{1: 2}, $named: array{2, 3}, $fromEnd: array{2}, $bothEnds: list<1|2|3>, $reversedEmpty: array{}, $mixedKeys: array{a: 1, 0: 2, b: 3}, $unknownOffset: list<1|2|3>, $first: non-empty-list<int>, $all: non-empty-list<int>, $toNull: non-empty-list<int>, $bounded: non-empty-list<int>, $rest: list<int>, $lastOne: list<int>, $keptList: non-empty-list<int>, $none: array{}, $listHead: list<int>, $mapHead: non-empty-array<string, int>, $mapAll: non-empty-array<string, int>, $zero: never, $constantZero: never, $negative: never
 slicechunk.php:42:34 invalid-argument argument $length of array_chunk expects int<1, max>, 0 given
 slicechunk.php:43:42 invalid-argument argument $length of array_chunk expects int<1, max>, 0 given
 slicechunk.php:44:38 invalid-argument argument $length of array_chunk expects int<1, max>, -3 given
@@ -14697,6 +15007,71 @@ stringcast.php:40:5 unread-variable variable $j is never read
 8:5 scope $value: mixed~(array<mixed, mixed>|int)
 8:5 paths $is_int($value): false, $is_array($value): false
 subtractedmixed.php:8:5 unread-variable variable $rest is never read
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+5:15 enforced string $s
+7:13 $s => string
+8:14 'a' => 'a'
+9:20 $s => 'a'
+9:13 $one = $s => 'a'
+9:13 scope $s: 'a'
+10:20 $one => 'a'
+10:13 scope $s: 'a', $one: 'a'
+11:14 'b' => 'b'
+12:14 'c' => 'c'
+13:20 $s => 'b'|'c'
+13:13 $two = $s => 'b'|'c'
+13:13 scope $s: 'b'|'c'
+14:20 $two => 'b'|'c'
+14:13 scope $s: 'b'|'c', $two: 'b'|'c'
+15:14 '1' => '1'
+16:24 $s => string
+16:13 $numeric = $s => string
+16:13 scope $s: string
+17:20 $numeric => string
+17:13 scope $s: string, $numeric: string
+19:21 $s => string
+19:13 $rest = $s => string
+19:13 scope $s: string
+20:20 $rest => string
+20:13 scope $s: string, $rest: string
+7:5 scope $s: string
+24:18 enforced int $n
+26:13 $n => int
+27:14 1 => 1
+28:20 $n => 1
+28:13 $one = $n => 1
+28:13 scope $n: 1
+29:20 $one => 1
+29:13 scope $n: 1, $one: 1
+30:14 '2' => '2'
+31:20 $n => int<min, 0>|int<2, max>
+31:13 $two = $n => int<min, 0>|int<2, max>
+31:13 scope $n: int<min, 0>|int<2, max>
+32:20 $two => int<min, 0>|int<2, max>
+32:13 scope $n: int<min, 0>|int<2, max>, $two: int<min, 0>|int<2, max>
+26:5 scope $n: int
+34:12 $n => int<min, 0>|int<2, max>
+34:5 scope $n: int<min, 0>|int<2, max>
+37:19 enforced ?string $s
+39:13 $s => string|null
+40:14 'a' => 'a'
+41:18 $s => 'a'
+41:13 $a = $s => 'a'
+41:13 scope $s: 'a'
+42:20 $a => 'a'
+42:13 scope $s: 'a', $a: 'a'
+43:14 '' => ''
+44:22 $s => ''|null
+44:13 $empty = $s => ''|null
+44:13 scope $s: ''|null
+45:20 $empty => ''|null
+45:13 scope $s: ''|null, $empty: ''|null
+39:5 scope $s: string|null
+47:13 $s => non-empty-string
+47:5 $rest = $s => non-empty-string
+47:5 scope $s: non-empty-string
+48:12 $rest => non-empty-string
+48:5 scope $s: non-empty-string, $rest: non-empty-string
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 12:54 enforced bool $preserve
 14:27 $items => array<TKey, TValue>
@@ -15861,7 +16236,6 @@ written.php:19:13 unread-variable variable $k is never read
 187:9 paths $this->handler: WrittenBack\Handler
 189:16 $this => $this(WrittenBack\Unknown)
 189:9 scope $this: $this(WrittenBack\Unknown), $handler: WrittenBack\Handler
-189:9 paths $this->handler: WrittenBack\Handler
 192:35 enforced ?Handler $handler
 194:9 $this => $this(WrittenBack\Unknown)
 194:9 $this->handler => WrittenBack\Handler|null

@@ -1055,11 +1055,20 @@ func (a *Analyzer) inlineDoc(st ast.Stmt, s *scope) {
 	if !ok {
 		return
 	}
-	a.doc.Parse(a.src.Text, at)
-	if ownsDoc(st) {
-		a.docErrors()
+	for doc := range a.tree.DocsBefore(st.Span().Start) {
+		a.doc.Parse(a.src.Text, doc)
+		if doc == at && ownsDoc(st) {
+			a.docErrors()
+		}
+		a.varTagNames(st, s)
+		a.varTags(st)
 	}
-	a.varTagNames(st, s)
+	for range a.doc.TagsOf(phpdoc.TagThrows) {
+		a.throwsAnything()
+	}
+}
+
+func (a *Analyzer) varTags(st ast.Stmt) {
 	mark := len(a.declared)
 	a.declared = a.inlineVars(a.declared)
 	if st.Kind() != ast.KindConst {
@@ -1077,9 +1086,6 @@ func (a *Analyzer) inlineDoc(st ast.Stmt, s *scope) {
 	for i := range a.declared[mark:] {
 		tag := &a.declared[mark+i]
 		tag.valued = tag.each(a.branches)
-	}
-	for range a.doc.TagsOf(phpdoc.TagThrows) {
-		a.throwsAnything()
 	}
 }
 

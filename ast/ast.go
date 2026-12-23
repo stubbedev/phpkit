@@ -320,6 +320,21 @@ func (f *File) DocBefore(off uint32) (Span, bool) {
 	return d.Doc, true
 }
 
+// DocsBefore gives every doc comment that stands before the token at off, in
+// order. DocBefore gives the last of them.
+func (f *File) DocsBefore(off uint32) iter.Seq[Span] {
+	return func(yield func(Span) bool) {
+		f.checkOpen()
+		defer runtime.KeepAlive(f)
+		i, _ := slices.BinarySearchFunc(f.docs, off, func(d DocComment, at uint32) int { return cmp.Compare(d.Next, at) })
+		for ; i < len(f.docs) && f.docs[i].Next == off; i++ {
+			if !yield(f.docs[i].Doc) {
+				return
+			}
+		}
+	}
+}
+
 func (f *File) LastDoc(at uint32) (DocComment, bool) {
 	f.checkOpen()
 	defer runtime.KeepAlive(f)

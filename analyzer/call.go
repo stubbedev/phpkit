@@ -1986,6 +1986,7 @@ func (a *Analyzer) call(c ast.Call, s *scope) types.Type {
 			defer a.leaveCallee(a.enterCallee(c.ID()))
 			return a.calledByName(callable, args, c.Span())
 		}
+		a.outsideCalled(callable, s)
 		return a.callValue(callable, args, c.Span(), subject{value: callable})
 	}
 	fn, name, ok := a.function(fetch.Name())
@@ -2198,6 +2199,7 @@ func (a *Analyzer) piped(b ast.Binary, s *scope) types.Type {
 		a.resultUse(b.Expr(), declared{member: fn, name: fn.Name()})
 		return a.invokeFunction(fn, a.memberParams(fn), args, b.Span())
 	}
+	a.outsideCalled(callable, s)
 	return a.callValue(callable, args, b.Span(), subject{value: callable})
 }
 

@@ -119,7 +119,10 @@ func (a *Analyzer) refineCase(subject ast.Expr, to valued, s *scope) {
 }
 
 func (a *Analyzer) matchingCase(subject, value types.Type) types.Type {
-	return a.filter(subject, func(atom types.Type) bool { return a.looselyEqual(atom, value) != types.AlwaysFalsy })
+	if !settled(subject) {
+		return subject
+	}
+	return a.looselyEqualTo(subject, value)
 }
 
 func (a *Analyzer) pastCase(subject, value types.Type) types.Type {

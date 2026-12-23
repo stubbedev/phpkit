@@ -47,6 +47,8 @@ type classScan struct {
 	overrides        []overrideWrite
 	letOut           ownWrites
 	letOutKnown      bool
+	outside          ownWrites
+	outsideKnown     bool
 }
 
 type overrideWrite struct {

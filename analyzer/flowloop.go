@@ -193,7 +193,7 @@ func (a *Analyzer) iterationElement(f ast.Foreach) string {
 
 func (a *Analyzer) iterationWritten(st ast.Stmt, e *exit, back *scope) iteration {
 	f, ok := ast.As[ast.Foreach](st)
-	if !ok || back.exited || !a.narrowable(f.Subject()) {
+	if !ok || back.exited || !a.narrowable(f.Subject()) || a.itemAnnotated(e.element) {
 		return iteration{}
 	}
 	if e.dim == token.TextNone {
@@ -210,6 +210,12 @@ func (a *Analyzer) iterationWritten(st ast.Stmt, e *exit, back *scope) iteration
 		return iteration{}
 	}
 	return iteration{key: key, value: written.valued}
+}
+
+func (a *Analyzer) itemAnnotated(element string) bool {
+	return slices.ContainsFunc(a.declared[a.declaredFrom:], func(v written) bool {
+		return v.variable == token.TextNone || v.variable == element
+	})
 }
 
 func (s *scope) iterated(name string) (valued, bool) {

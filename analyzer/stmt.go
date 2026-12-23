@@ -1,6 +1,7 @@
 package analyzer
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
@@ -66,7 +67,7 @@ func (a *Analyzer) assignedVariable(st ast.Stmt) string {
 }
 
 func (a *Analyzer) annotation(name string) (types.Type, bool) {
-	for _, v := range a.declared[a.declaredFrom:] {
+	for _, v := range slices.Backward(a.declared[a.declaredFrom:]) {
 		if v.variable == name {
 			return v.typ, true
 		}

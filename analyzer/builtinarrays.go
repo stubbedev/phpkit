@@ -217,7 +217,7 @@ func (c Call) slicedArray(a arrayArg, s sliceSpan) types.Type {
 	if s.length.Kind() == types.KindIntLit && s.length.IntValue() == 0 {
 		return c.Arena.Shape(types.ShapeSpec{})
 	}
-	nonEmpty := a.nonEmpty && s.fromStart() && (s.toEnd() || a.list && positiveInt(s.length))
+	nonEmpty := a.nonEmpty && s.fromStart() && (s.toEnd() || positiveInt(s.length))
 	switch {
 	case !s.preserve:
 		return c.renumbered(a, nonEmpty)

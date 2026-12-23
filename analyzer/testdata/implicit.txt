@@ -807,7 +807,7 @@ documentedarrays.php:99:56 unused-pure-result calling strlen on its own has no e
 documentedarrays.php:99:63 invalid-argument argument $string of strlen expects string, 1 given
 documentedarrays.php:94:31 overwritten-foreach-key foreach key $k is overwritten before it is read
 documentedarrays.php:96:31 unused-foreach-key foreach key $k is never read
-emptiedunpack.php:18:18 empty-iterator foreach over array{}, which is always empty
+emptiedunpack.php:19:29 invalid-argument argument $event of EmptiedUnpack\Deferring::dispatch expects object|string, mixed given
 excludedbranches.php:11:10 redundant-condition $c instanceof Cmd is always true
 excludedbranches.php:11:31 possibly-null-method-call method get() called on Excludedbranches\L|null, which might be null
 excludedbranches.php:12:10 redundant-condition $c instanceof Cmd is always true
@@ -2587,7 +2587,7 @@ propertyoverwrites.php:39:45 non-existent-property property Propertyoverwrites\U
 propertyoverwrites.php:39:45 unnecessary-nullsafe ?-> on $o?->maxWait on the left side of ?? is unnecessary: use -> instead
 propertyoverwrites.php:42:42 invalid-property-access property $maxWait accessed on object|string
 propertyoverwrites.php:43:89 possibly-invalid-argument argument #1 of Closure(Throwable, int): bool expects Throwable, Throwable|null given
-propertyoverwrites.php:43:109 possibly-invalid-argument argument #1 of callable(Throwable, int): bool expects Throwable, Throwable|null given
+propertyoverwrites.php:43:98 possibly-invalid-function-call invoking (callable(Throwable, int): bool)|null, which might not be callable
 propertyoverwrites.php:45:78 possibly-invalid-argument argument #1 of Closure(Throwable): bool expects Throwable, Throwable|null given
 propertyoverwrites.php:45:102 invalid-argument argument #1 of Closure(Throwable): bool expects Throwable, 1 given
 propertyoverwrites.php:45:106 too-few-arguments Closure(Throwable): bool expects at least 1 arguments, 0 given

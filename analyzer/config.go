@@ -69,6 +69,9 @@ const (
 	FeatureCheckCallableUnions
 	FeatureInferFromValidParts
 	FeatureReportConditionsOnce
+	// FeatureTrustCallables keeps what is known of $this when a callable the
+	// analyzer cannot see runs.
+	FeatureTrustCallables
 )
 
 const BleedingEdge = FeatureStaticVariablesFromUsages | FeatureClosureSignaturesFromUsages |
