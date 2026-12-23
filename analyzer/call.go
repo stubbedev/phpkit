@@ -114,6 +114,8 @@ type bound struct {
 
 func (b bound) absorbed() bool { return b.raw.IsNil() }
 
+func (b bound) failed() bool { return !b.absorbed() && b.raw.Unresolved() }
+
 const bindCapacity = 16
 
 type declared struct {
@@ -779,7 +781,9 @@ func (a *Analyzer) invoke(c callee, args []argument, at ast.Span) (types.Type, [
 	a.pin(binds, pins)
 	a.inferCondition(c, matched, &binds)
 	a.widenContravariant(binds, c.returns)
-	binds = slices.DeleteFunc(binds, func(b bound) bool { return !c.owns(b.template) || a.receiverBinds(c, b.template) })
+	binds = slices.DeleteFunc(binds, func(b bound) bool {
+		return b.failed() || !c.owns(b.template) || a.receiverBinds(c, b.template)
+	})
 	if a.observesClosures() {
 		for _, m := range matched {
 			if !m.arg.unpack && a.holdsClosure(m.arg.typ) {
@@ -1190,6 +1194,9 @@ func yieldAll[T any](seq iter.Seq[T], yield func(T) bool) bool {
 func sameTemplate(x, y types.Type) bool { return x.Name() == y.Name() && x.Owner() == y.Owner() }
 
 func (a *Analyzer) bindTo(binds *[]bound, template, value types.Type) {
+	if a.contravariant && isUnknown(value) && !value.Explicit() {
+		return
+	}
 	inner := (*binds)[len(*binds):]
 	a.infer(template.Bound(), value, &inner)
 	value = a.fitting(template, a.arena.WithoutInstances(value), inner)

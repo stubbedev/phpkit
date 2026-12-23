@@ -483,7 +483,7 @@ func (a *Analyzer) variableNamed(name string, v ast.Expr, s *scope) types.Type {
 		if a.atFileLevel() {
 			return a.arena.Mixed(types.MixedAny)
 		}
-		return types.Type{}
+		return a.arena.UnresolvedMixed()
 	case got.maybe && !a.creates(v):
 		a.report(named(PossiblyUndefinedVariable, v.Span(), name))
 	}

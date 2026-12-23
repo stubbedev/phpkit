@@ -15954,6 +15954,7 @@ templateinference.php:114:19 unused-local-parameter TemplateInference\pipe never
 templateinference.php:116:1 missing-type-arguments TemplateInference\t1 has parameter $ao with generic ArrayObject but no type arguments
 templateinference.php:116:1 missing-parameter-type TemplateInference\t1 has parameter $im with no type
 templateinference.php:139:13 invalid-argument argument $f of TemplateInference\contra2 expects callable('a'): void, Closure(int): void given
+templateinference.php:141:5 unresolvable-template-type TemplateInference\contra cannot infer its template type T from the arguments
 templateinference.php:141:12 invalid-argument argument $f of TemplateInference\contra expects callable(mixed): void, Closure(mixed): 1 given
 templateinference.php:150:5 unresolvable-template-type TemplateInference\cnt cannot infer its template type T from the arguments
 templateinference.php:150:9 invalid-argument argument $t of TemplateInference\cnt expects Countable, object given
