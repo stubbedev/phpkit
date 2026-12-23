@@ -38,6 +38,14 @@ const (
 	methodGetQuery         = "getQuery"
 	methodCount            = "count"
 	methodExecute          = "execute"
+	methodGetOwnerID       = "getOwnerId"
+	methodGetCreated       = "getCreatedTime"
+	methodGetChanged       = "getChangedTime"
+	methodGetChangedAcross = "getChangedTimeAcrossTranslations"
+	methodGetRevisionTime  = "getRevisionCreationTime"
+	methodGetRevisionUser  = "getRevisionUserId"
+	methodGetLastAccess    = "getLastAccessedTime"
+	methodGetLastLogin     = "getLastLoginTime"
 	noEntity               = -1
 	countedQueryArgs       = 2
 )
@@ -69,7 +77,9 @@ func (site *App) Extend(cb *codex.Codebase) analyzer.Extender {
 			byStorage: extension.Memo[int]{}, fields: extension.Memo[fieldRole]{},
 		}
 		for i, e := range site.entities {
-			r.byID[e.id] = i
+			if _, declared := r.byID[e.id]; !declared {
+				r.byID[e.id] = i
+			}
 			r.byClass[e.class] = i
 		}
 		returns := []extension.Return{
@@ -81,6 +91,7 @@ func (site *App) Extend(cb *codex.Codebase) analyzer.Extender {
 			{On: []analyzer.Callee{{Class: classEntityStorage, Name: methodGetQuery}}, Of: r.getQueryReturn},
 			{On: []analyzer.Callee{{Class: classQuery, Name: methodCount}}, Of: r.countReturn},
 			{On: []analyzer.Callee{{Class: classQuery, Name: methodExecute}}, Of: r.executeReturn},
+			{On: extension.Callees(classFieldable, storedNumbers[:]...), Of: storedNumber},
 		}
 		for h, spec := range handlers {
 			returns = append(returns, extension.Return{
@@ -95,6 +106,23 @@ func (site *App) Extend(cb *codex.Codebase) analyzer.Extender {
 			Contracts:   []analyzer.ContractExtension{&site.hooks},
 		}
 	}
+}
+
+// storedNumbers are documented as integers, but give what the database driver
+// gave for a field that was not set since: for most drivers a text.
+var storedNumbers = [...]string{
+	methodGetOwnerID, methodGetCreated, methodGetChanged, methodGetChangedAcross,
+	methodGetRevisionTime, methodGetRevisionUser, methodGetLastAccess, methodGetLastLogin,
+}
+
+func storedNumber(c analyzer.Call) (types.Type, bool) {
+	a := c.Arena
+	return a.Map(c.Returns, func(atom types.Type) (types.Type, bool) {
+		if atom.Kind() != types.KindInt {
+			return types.Type{}, false
+		}
+		return a.Benevolent(a.Int(), a.String(types.Numeric)), true
+	}), true
 }
 
 func (r *resolver) serviceReturn(c analyzer.Call) (types.Type, bool) {

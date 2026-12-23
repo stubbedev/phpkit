@@ -108,6 +108,7 @@ func Discover(p plugins.Project) (*App, error) {
 	if err != nil {
 		return nil, err
 	}
+	slices.SortStableFunc(s.extensions, s.testsLast)
 	s.files = found.procedural(s.extensions, s.path(coreDir, includesDir))
 	files := reader{hostfs.NewReader(p.Host.FS)}
 	if s.services, err = readServices(files, found.serviceFiles(s.path(coreDir, coreServices), s.extensions)); err != nil {
@@ -298,17 +299,35 @@ func (f found) procedural(exts []Extension, includes string) []string {
 }
 
 func (f found) serviceFiles(core string, exts []Extension) []string {
-	wanted := make(map[string]bool, len(exts))
-	for _, e := range exts {
-		wanted[filepath.Join(e.Dir, e.Name+servicesSuffix)] = true
+	exist := make(map[string]bool, len(f.serviceYmls))
+	for _, p := range f.serviceYmls {
+		exist[p] = true
 	}
 	out := []string{core}
-	for _, p := range f.serviceYmls {
-		if wanted[p] {
+	for _, e := range exts {
+		if p := filepath.Join(e.Dir, e.Name+servicesSuffix); exist[p] {
 			out = append(out, p)
 		}
 	}
 	return out
+}
+
+// forTests reports whether an extension only exists for tests, which replace
+// services and entity types of others.
+func (s *App) forTests(e Extension) bool {
+	dir, _ := hostfs.Within(s.root, e.Dir)
+	return slices.Contains(strings.Split(filepath.ToSlash(dir), token.TextPathSeparator), testsDir)
+}
+
+// testsLast lets what the site itself declares go before the tests.
+func (s *App) testsLast(x, y Extension) int {
+	switch a, b := s.forTests(x), s.forTests(y); {
+	case a == b:
+		return 0
+	case a:
+		return 1
+	}
+	return -1
 }
 
 func (f found) entityFiles(fsys fs.FS, exts []Extension) ([]string, error) {

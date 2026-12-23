@@ -68,13 +68,14 @@ func resolveService(raw map[string]service, id string, depth int) (service, bool
 	return service{class: s.class, factory: s.factory}, true
 }
 
+// parseServices adds the services the files before did not declare.
 func parseServices(doc yaml.Node, out map[string]service) {
 	services, ok := doc.Get(extension.ServicesKey)
 	if !ok {
 		return
 	}
 	for _, it := range services.Items {
-		if !strings.HasPrefix(it.Key, extension.PrivateServicePrefix) {
+		if _, declared := out[it.Key]; !declared && !strings.HasPrefix(it.Key, extension.PrivateServicePrefix) {
 			out[it.Key] = serviceOf(it.Value)
 		}
 	}
