@@ -138,7 +138,7 @@ func (r *resolver) fromClass(c analyzer.Call) {
 		return
 	}
 	if class, ok := extension.Text(c.Args[i]); ok {
-		r.reportClass(c, i, class)
+		r.reportClass(c, i, strings.TrimPrefix(class, token.TextNamespaceSeparator))
 	}
 }
 
@@ -147,12 +147,12 @@ func (r *resolver) dqlClasses(c analyzer.Call) {
 	if !ok || c.Args[i].Kind() != types.KindStringLit {
 		return
 	}
-	tree, ok := parseDQL(c.Args[i].Literal())
+	query, ok := parseDQL(c.Args[i].Literal())
 	if !ok {
 		return
 	}
-	sqlast.Inspect(tree, func(n sqlast.Node) bool {
-		if class, ok := className(tableOf(n)); ok {
+	sqlast.Inspect(query.tree, func(n sqlast.Node) bool {
+		if class, ok := className(classIn(n)); ok {
 			r.reportClass(c, i, class)
 		}
 		return true
@@ -161,6 +161,6 @@ func (r *resolver) dqlClasses(c analyzer.Call) {
 
 func (r *resolver) reportClass(c analyzer.Call, arg int, class string) {
 	if _, ok := r.cb.Class(class); !ok {
-		c.Report(dqlClass, arg, strings.TrimPrefix(class, token.TextNamespaceSeparator))
+		c.Report(dqlClass, arg, class)
 	}
 }

@@ -69,9 +69,9 @@ func (r *resolver) queryReturns() []extension.Return {
 		{On: extension.Callees(classEntityManager, methodCreateQueryBuilder), Of: r.emptyBuilder},
 		{On: extension.Callees(classQueryBuilder, methodGetQuery), Of: r.query},
 		{On: extension.Callees(classEntityManager, methodCreateQuery), Of: r.written},
-		{On: extension.Callees(classAbstractQuery, methodGetResult), Of: r.result(resultModeArg, true, listOf)},
-		{On: extension.Callees(classAbstractQuery, methodExecute), Of: r.result(executeModeArg, false, listOf)},
-		{On: extension.Callees(classAbstractQuery, methodGetOneOrNull), Of: r.result(resultModeArg, false, oneOrNull)},
+		{On: extension.Callees(classAbstractQuery, methodGetResult), Of: r.result(resultModeArg, true, listed)},
+		{On: extension.Callees(classAbstractQuery, methodExecute), Of: r.result(executeModeArg, false, listed)},
+		{On: extension.Callees(classAbstractQuery, methodGetOneOrNull), Of: r.result(resultModeArg, false, rowOrNull)},
 		{On: extension.Callees(classAbstractQuery, methodGetSingleResult), Of: r.result(resultModeArg, false, single)},
 		{On: extension.Callees(classAbstractQuery, methodToIterable), Of: r.result(iterableModeArg, false, iterable)},
 		{On: extension.Callees(classAbstractQuery, methodGetArrayResult), Of: r.arrayResult},
@@ -268,32 +268,50 @@ func (r *resolver) queryOf(c analyzer.Call, dql string) (types.Type, bool) {
 	if c.Returns.Kind() != types.KindNamed {
 		return types.Type{}, false
 	}
-	row, ok := r.rowOf(c.Arena, dql)
+	row, ok := r.rowsOf(c.Arena, dql)
 	if !ok {
 		return types.Type{}, false
 	}
 	return c.Arena.Named(c.Returns.Class(), types.Exact, row), true
 }
 
-func single(_ *types.Arena, result types.Type) types.Type { return result }
+// rowIn is the row of rows, which are an array where INDEX BY gives them keys.
+func rowIn(rows types.Type) types.Type {
+	if rows.Kind() == types.KindArray {
+		return rows.Value()
+	}
+	return rows
+}
 
-func iterable(a *types.Arena, result types.Type) types.Type {
-	return a.Iterable(a.Mixed(types.MixedAny), result)
+// listed gives a row for each of rows, with the keys they have.
+func listed(a *types.Arena, rows, row types.Type) types.Type {
+	if rows.Kind() == types.KindArray {
+		return a.Array(a.Import(rows.Key()), row, types.MaybeEmpty)
+	}
+	return listOf(a, row)
+}
+
+func rowOrNull(a *types.Arena, _, row types.Type) types.Type { return oneOrNull(a, row) }
+
+func single(_ *types.Arena, _, row types.Type) types.Type { return row }
+
+func iterable(a *types.Arena, _, row types.Type) types.Type {
+	return a.Iterable(a.Mixed(types.MixedAny), row)
 }
 
 // result is what a method gives that hydrates as its argument says, and without
 // one always objects or what the query was last told.
-func (r *resolver) result(modeArg int, always bool, shape func(*types.Arena, types.Type) types.Type) func(analyzer.Call) (types.Type, bool) {
+func (r *resolver) result(modeArg int, always bool, shape func(a *types.Arena, rows, row types.Type) types.Type) func(analyzer.Call) (types.Type, bool) {
 	return func(c analyzer.Call) (types.Type, bool) {
-		result, ok := selected(c.Receiver)
+		rows, ok := selected(c.Receiver)
 		if !ok || !always && !given(c.Args, modeArg) && c.Receiver.Len() != 1 {
 			return types.Type{}, false
 		}
-		row, ok := hydrated(c.Arena, c.Args, modeArg, result)
+		row, ok := r.hydrated(c.Arena, c.Args, modeArg, rowIn(rows))
 		if !ok {
 			return types.Type{}, false
 		}
-		return shape(c.Arena, row), true
+		return shape(c.Arena, rows, row), true
 	}
 }
 
@@ -305,7 +323,7 @@ func selected(query types.Type) (types.Type, bool) {
 	return query.At(0), true
 }
 
-func hydrated(dst *types.Arena, args []types.Type, at int, result types.Type) (types.Type, bool) {
+func (r *resolver) hydrated(dst *types.Arena, args []types.Type, at int, result types.Type) (types.Type, bool) {
 	if !given(args, at) {
 		return dst.Import(result), true
 	}
@@ -317,24 +335,42 @@ func hydrated(dst *types.Arena, args []types.Type, at int, result types.Type) (t
 	case hydrateObject:
 		return dst.Import(result), true
 	case hydrateArray:
-		return arrayRow(dst, result), true
+		return r.arrayRow(dst, result), true
 	}
 	return types.Type{}, false
 }
 
-func arrayRow(dst *types.Arena, result types.Type) types.Type {
-	if result.Kind() == types.KindShape {
-		return dst.Import(result)
+// arrayRow is the row with an array for each entity.
+func (r *resolver) arrayRow(dst *types.Arena, row types.Type) types.Type {
+	if row.Kind() != types.KindShape {
+		return entityRow(dst)
 	}
+	r.items = r.items[:0]
+	for item := range row.Elems() {
+		r.items = append(r.items, dst.ShapeItem(dst.Import(item.Key()), r.arrayValue(dst, item.Value()), false))
+	}
+	return dst.Shape(types.ShapeSpec{Items: r.items, UnorderedKeys: true})
+}
+
+func (r *resolver) arrayValue(dst *types.Arena, value types.Type) types.Type {
+	if value.Kind() == types.KindNamed {
+		if _, ok := r.entity(value.Class()); ok {
+			return entityRow(dst)
+		}
+	}
+	return dst.Import(value)
+}
+
+func entityRow(dst *types.Arena) types.Type {
 	return dst.Array(dst.String(0), dst.Mixed(types.MixedAny), types.MaybeEmpty)
 }
 
 func (r *resolver) arrayResult(c analyzer.Call) (types.Type, bool) {
-	result, ok := selected(c.Receiver)
+	rows, ok := selected(c.Receiver)
 	if !ok {
 		return types.Type{}, false
 	}
-	return listOf(c.Arena, arrayRow(c.Arena, result)), true
+	return listed(c.Arena, rows, r.arrayRow(c.Arena, rowIn(rows))), true
 }
 
 func (r *resolver) singleScalar(c analyzer.Call) (types.Type, bool) {
@@ -355,8 +391,12 @@ func (r *resolver) singleColumn(c analyzer.Call) (types.Type, bool) {
 // onlyColumn is the value of the one column a query selects, as the database
 // gives it: scalar results are not converted.
 func (r *resolver) onlyColumn(c analyzer.Call) (types.Type, bool) {
-	result, ok := selected(c.Receiver)
-	if !ok || result.Kind() != types.KindShape || result.Len() != 1 {
+	rows, ok := selected(c.Receiver)
+	if !ok {
+		return types.Type{}, false
+	}
+	result := rowIn(rows)
+	if result.Kind() != types.KindShape || result.Len() != 1 {
 		return types.Type{}, false
 	}
 	var raw []types.Type

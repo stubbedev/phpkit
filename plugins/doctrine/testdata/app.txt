@@ -69,19 +69,37 @@ queries.php:40 $dql = $em->createQuery('SELECT u FROM App\Entity\User u')->getRe
 queries.php:41 $anyScalar = $em->createQuery('SELECT COUNT(u) FROM App\Entity\User u')->getSingleScalarResult() => int<0, max>
 queries.php:42 $withJoin = $em->createQuery('SELECT DISTINCT u FROM App\Entity\User u LEFT JOIN u.posts p WITH p.views > :views WHERE u.id = ?1')->getResult() => list<App\Entity\User>
 queries.php:43 $written = $em->createQuery('SELECT u.email, u.nickname AS nick, COUNT(u.id) AS total FROM App\Entity\User AS u GROUP BY u.email')->getResult() => list<array{email: string, nick: string|null, total: int<0, max>}>
-queries.php:44 $hidden = $em->createQuery('SELECT u.email AS HIDDEN mail, u FROM App\Entity\User u')->getResult() => mixed
-queries.php:45 $keyed = $em->createQuery('SELECT u FROM App\Entity\User u INDEX BY u.id')->getResult() => mixed
-queries.php:46 $twoRoots = $em->createQuery('SELECT u FROM App\Entity\User u, App\Entity\Post p')->getResult() => mixed
+queries.php:44 $hidden = $em->createQuery('SELECT u.email AS HIDDEN mail, u FROM App\Entity\User u')->getResult() => list<App\Entity\User>
+queries.php:45 $keyed = $em->createQuery('SELECT u FROM App\Entity\User u INDEX BY u.id')->getResult() => array<App\Entity\User>
+queries.php:46 $twoRoots = $em->createQuery('SELECT u FROM App\Entity\User u, App\Entity\Post p')->getResult() => list<App\Entity\User>
 queries.php:47 $updated = $em->createQuery('UPDATE App\Entity\User u SET u.email = :mail')->execute() => mixed
 queries.php:48 $lostJoin = $em->createQuery('SELECT u FROM App\Entity\User u JOIN App\Entity\Lost l WITH l.id = u.id') => Doctrine\ORM\Query<App\Entity\User>
 queries.php:49 $lostInside = $em->createQuery('SELECT u FROM App\Entity\User u WHERE u.id IN (SELECT l.id FROM App\Entity\Lost l)') => Doctrine\ORM\Query<App\Entity\User>
-queries.php:50 $expr = $qb->expr()->eq('u.email', ':email') => Doctrine\ORM\Query\Expr\Comparison
-queries.php:51 $andX = $qb->expr()->andX($expr, $qb->expr()->like('u.nickname', ':n')) => Doctrine\ORM\Query\Expr\Andx
-queries.php:52 $isNull = $qb->expr()->isNull('u.nickname') => string
-queries.php:53 $where = $qb->where($andX) => Doctrine\ORM\QueryBuilder<App\Entity\User, 'u', array{'u'}>
-queries.php:54 $passed = takesBuilder($qb) => Doctrine\ORM\Query
+queries.php:50 $keyedByMail = $em->createQuery('SELECT u.email, u.id FROM App\Entity\User u INDEX BY u.email')->getResult() => array<array{email: string, id: int|null}>
+queries.php:51 $keyedOne = $em->createQuery('SELECT u FROM App\Entity\User u INDEX BY u.id')->getOneOrNullResult() => App\Entity\User|null
+queries.php:52 $keyedArrays = $em->createQuery('SELECT u FROM App\Entity\User u INDEX BY u.id')->getArrayResult() => array<array<string, mixed>>
+queries.php:53 $mixed = $em->createQuery('SELECT u, COUNT(p.id) AS posts FROM App\Entity\User u LEFT JOIN u.posts p GROUP BY u.id')->getResult() => list<array{posts: int<0, max>, 0: App\Entity\User}>
+queries.php:54 $mixedArrays = $em->createQuery('SELECT u AS user, u.id FROM App\Entity\User u')->getArrayResult() => list<array{id: int|null, user: array<string, mixed>}>
+queries.php:55 $onlyHidden = $em->createQuery('SELECT u.email AS HIDDEN mail FROM App\Entity\User u')->getResult() => mixed
+queries.php:56 $kind = $em->createQuery('SELECT u FROM App\Entity\User u WHERE u NOT INSTANCE OF App\Entity\Lost AND u INSTANCE OF (App\Entity\User)')->getResult() => list<App\Entity\User>
+queries.php:57 $member = $em->createQuery('SELECT u FROM App\Entity\User u WHERE :post MEMBER OF u.posts AND u.posts IS NOT EMPTY')->getResult() => list<App\Entity\User>
+queries.php:58 $objects = $em->createQuery('SELECT NEW App\Entity\Profile(u.id, u.email) FROM App\Entity\User u')->getResult() => list<App\Entity\Profile>
+queries.php:59 $lostObjects = $em->createQuery('SELECT NEW App\Entity\Lost(u.id) FROM App\Entity\User u')->getResult() => mixed
+queries.php:60 $partial = $em->createQuery('SELECT PARTIAL u.{id, email} FROM App\Entity\User u')->getResult() => list<App\Entity\User>
+queries.php:61 $linkedField = $em->createQuery('SELECT p.title, u.email FROM App\Entity\User u LEFT JOIN u.posts p')->getResult() => list<array{title: string|null, email: string}>
+queries.php:62 $computed = $em->createQuery('SELECT u.id + 1 AS next, MAX(u.id), CASE WHEN u.id > 1 THEN 1 ELSE 0 END AS big FROM App\Entity\User u')->getResult() => list<array{next: bool|float|int|string|null, 1: bool|float|int|string|null, big: bool|float|int|string|null}>
+queries.php:63 $custom = $em->createQuery('SELECT ROUNDED(u.id) FROM App\Entity\User u')->getResult() => mixed
+queries.php:64 $deleted = $em->createQuery('DELETE App\Entity\Lost l WHERE l.id = 1') => Doctrine\ORM\Query
+queries.php:65 $expr = $qb->expr()->eq('u.email', ':email') => Doctrine\ORM\Query\Expr\Comparison
+queries.php:66 $andX = $qb->expr()->andX($expr, $qb->expr()->like('u.nickname', ':n')) => Doctrine\ORM\Query\Expr\Andx
+queries.php:67 $isNull = $qb->expr()->isNull('u.nickname') => string
+queries.php:68 $where = $qb->where($andX) => Doctrine\ORM\QueryBuilder<App\Entity\User, 'u', array{'u'}>
+queries.php:69 $passed = takesBuilder($qb) => Doctrine\ORM\Query
 queries.php:48:34 doctrine-dql DQL: class App\Entity\Lost is not defined
 queries.php:49:36 doctrine-dql DQL: class App\Entity\Lost is not defined
+queries.php:56:30 doctrine-dql DQL: class App\Entity\Lost is not defined
+queries.php:59:37 doctrine-dql DQL: class App\Entity\Lost is not defined
+queries.php:64:33 doctrine-dql DQL: class App\Entity\Lost is not defined
 repositories.php:16 $users = $em->getRepository(User::class) => App\Repository\UserRepository
 repositories.php:17 $posts = $em->getRepository(Post::class) => App\Repository\PostRepository
 repositories.php:18 $profiles = $em->getRepository(Profile::class) => Doctrine\ORM\EntityRepository<App\Entity\Profile>

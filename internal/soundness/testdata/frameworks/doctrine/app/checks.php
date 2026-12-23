@@ -97,6 +97,28 @@ function dql(): void
     $fields = $em->createQuery('SELECT p.title, p.views FROM App\Entity\Post p')->getResult();
     $total = $em->createQuery('SELECT COUNT(u) FROM App\Entity\User u')->getSingleScalarResult();
     $sum = $em->createQuery('SELECT SUM(p.views) FROM App\Entity\Post p')->getSingleScalarResult();
+    $keyed = $em->createQuery('SELECT u FROM App\Entity\User u INDEX BY u.id')->getResult();
+    $keyedByMail = $em->createQuery('SELECT u FROM App\Entity\User u INDEX BY u.email')->getResult();
+    $keyedArrays = $em->createQuery('SELECT u FROM App\Entity\User u INDEX BY u.id')->getArrayResult();
+    $keyedOne = $em->createQuery('SELECT u FROM App\Entity\User u INDEX BY u.id')->setMaxResults(1)->getOneOrNullResult();
+    $keyedFields = $em->createQuery('SELECT u.email, u.id FROM App\Entity\User u INDEX BY u.email')->getResult();
+    $keyedOther = $em->createQuery('SELECT u.id FROM App\Entity\User u INDEX BY u.email')->getResult();
+    $keyedMixed = $em->createQuery('SELECT u, u.email AS mail FROM App\Entity\User u INDEX BY u.email')->getResult();
+    $hidden = $em->createQuery('SELECT u, u.email AS HIDDEN mail FROM App\Entity\User u ORDER BY mail')->getResult();
+    $mixed = $em->createQuery('SELECT u, COUNT(p.id) AS posts, MAX(p.views) FROM App\Entity\User u LEFT JOIN u.posts p GROUP BY u.id')->getResult();
+    $mixedArrays = $em->createQuery('SELECT u AS user, u.createdAt FROM App\Entity\User u')->getArrayResult();
+    $kind = $em->createQuery('SELECT v FROM App\Entity\Vehicle v WHERE v INSTANCE OF App\Entity\Lorry')->getResult();
+    $kinds = $em->createQuery('SELECT v FROM App\Entity\Vehicle v WHERE v NOT INSTANCE OF (App\Entity\Lorry)')->getResult();
+    $vehicles = $em->createQuery('SELECT v FROM App\Entity\Vehicle v INDEX BY v.id')->getResult();
+    $member = $em->createQuery('SELECT u FROM App\Entity\User u WHERE :post MEMBER OF u.posts')->setParameter('post', 1)->getResult();
+    $filled = $em->createQuery('SELECT u FROM App\Entity\User u WHERE u.posts IS NOT EMPTY')->getResult();
+    $objects = $em->createQuery('SELECT NEW App\Entity\Summary(u.id, u.email) FROM App\Entity\User u')->getResult();
+    $partial = $em->createQuery('SELECT PARTIAL u.{id, email} FROM App\Entity\User u')->getArrayResult();
+    $linked = $em->createQuery('SELECT p.title, p.views AS seen, u.email FROM App\Entity\User u LEFT JOIN u.posts p')->getResult();
+    $computed = $em->createQuery('SELECT p.id + 1 AS next, MAX(p.id), CASE WHEN p.id > 1 THEN 1 ELSE 0 END AS big, LENGTH(p.title) AS long, IDENTITY(p.author) AS author FROM App\Entity\Post p GROUP BY p.id')->getResult();
+    $nested = $em->createQuery('SELECT u.id, (SELECT COUNT(q.id) FROM App\Entity\Post q) AS posts FROM App\Entity\User u')->getResult();
+    $roots = $em->createQuery('SELECT u FROM App\Entity\User u, App\Entity\Post p')->getResult();
+    $joinedClass = $em->createQuery('SELECT p FROM App\Entity\User u JOIN App\Entity\Post p WITH p.author = u')->getResult();
 }
 
 function connection(): void
