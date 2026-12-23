@@ -61,7 +61,7 @@ final class Recorder
 
     public function escaped(\Throwable $e): void
     {
-        if ($e instanceof Stop || !$e instanceof \Error) {
+        if ($e instanceof Stop || $e instanceof \AssertionError || !$e instanceof \Error) {
             return;
         }
         $called = preg_match('/, called in (.+) on line (\d+)$|passed in (.+) on line (\d+) and /', $e->getMessage(), $at, PREG_UNMATCHED_AS_NULL);

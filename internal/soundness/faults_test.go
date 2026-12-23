@@ -19,8 +19,9 @@ const (
 	missedLine = "%s/%s:%d %s%s\n"
 	propertyOf = "::$"
 	messageGap = " "
-	missedFile = "%s/%s %s\n"
-	ownWarning = `^\w+(::\w+)?\(([^)]*)\): `
+	missedFile = "%s/%s %s %s\n"
+	called     = `[\w\\]+\(`
+	ownWarning = `^[\w\\]+(::\w+)?\(([^)]*)\): `
 	numbered   = `(\w)#\d+`
 	anyObject  = "$1#"
 	elsewhere  = ", and that function has other reports"
@@ -29,6 +30,7 @@ const (
 
 var (
 	builtinWarning = regexp.MustCompile(ownWarning)
+	calledName     = regexp.MustCompile(called)
 	objectNumber   = regexp.MustCompile(numbered)
 )
 
@@ -89,11 +91,23 @@ func (p *program) missed() string {
 	return out.String()
 }
 
+// calledIn names what a line of a generated file calls first.
+func calledIn(line string) string {
+	return calledName.FindString(line)
+}
+
+// missedOnce gives the first fault of each function or method called.
 func (p *program) missedOnce() string {
 	var out strings.Builder
 	for i, f := range p.files {
-		if missed := p.unreported(i); len(missed) > 0 {
-			fmt.Fprintf(&out, missedFile, p.project, codextest.Base(f), missed[0].message)
+		reported := map[string]bool{}
+		source := strings.Split(f.Src, token.TextNewline)
+		for _, at := range p.unreported(i) {
+			callee := calledIn(source[at.line-1])
+			if !reported[callee] {
+				reported[callee] = true
+				fmt.Fprintf(&out, missedFile, p.project, codextest.Base(f), callee, at.message)
+			}
 		}
 	}
 	return out.String()

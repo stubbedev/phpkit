@@ -1,17 +1,8 @@
-checks/filenames.php:45 ValueError: Path must not be empty, and that function has other reports
 checks/other.php:7 Error: Call to undefined function Checks\Usage\hidden()
 features/scopebound.php:9 ParseError: syntax error, unexpected token ")", and that function has other reports
 features/templateoperands.php:60 TypeError: Unsupported operand types: ArrayObject + ArrayObject, and that function has other reports
 features/templateoperands.php:63 TypeError: Unsupported operand types: int + array, and that function has other reports
 implicit/magicreads.php:15 Undefined property: Magicreads\S::$magic, and that function has other reports
-inspect/builtinkeys.php:37 unexpected NAN value was coerced to string
-inspect/builtinresults.php:16 ValueError: Path must not be empty, and that function has other reports
+inspect/builtinkeys.php:37 unexpected NAN value was coerced to string, and that function has other reports
 inspect/builtins.php:21 Error: SimpleXMLElement is not properly initialized, and that function has other reports
-inspect/builtins.php:152 ValueError: Variable is not assigned by any conversion specifiers
 inspect/callables.php:30 Error: Iterator not initialized or already consumed
-inspect/dynamicassign.php:46 Error: Cannot re-assign $this
-inspect/language.php:123 Only the first byte will be assigned to the string offset, and that function has other reports
-inspect/language.php:658 unexpected NAN value was coerced to string, and that function has other reports
-inspect/predefined.php:22 unexpected NAN value was coerced to string
-inspect/regex.php:28 AssertionError: assert(\Phpkit\Soundness\seen(149, \Phpkit\Soundness\seen(147, $result) === 1))
-inspect/stringcast.php:15 unexpected NAN value was coerced to string

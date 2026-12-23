@@ -77,6 +77,13 @@ builtins.php:15:5 unread-variable variable $none is never read
 builtins.php:17:5 unread-variable variable $number is never read
 builtins.php:20:5 unread-variable variable $current is never read
 builtins.php:21:5 unread-variable variable $first is never read
+bytes.php:9:5 uncaught-error Error can be thrown here, and nothing catches or declares it
+bytes.php:9:5 unproven-offset nothing shows that string is a single byte, and a string offset stores no more than that
+bytes.php:10:5 unproven-offset nothing shows that non-empty-string is a single byte, and a string offset stores no more than that
+bytes.php:11:5 unproven-offset nothing shows that 'ab' is a single byte, and a string offset stores no more than that
+bytes.php:20:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+bytes.php:30:9 uncaught-error Error can be thrown here, and nothing catches or declares it
+bytes.php:31:9 uncaught-error Error can be thrown here, and nothing catches or declares it
 comparisons.php:15:5 unproven-operand nothing shows that sort can compare Closure|int with Closure|int
 comparisons.php:16:5 unproven-operand nothing shows that asort can compare Closure|int with Closure|int
 comparisons.php:17:5 uncastable-array-values argument #1 of rsort expects an array of values castable to string and float, list<Closure|int> given
@@ -113,6 +120,23 @@ indirect.php:45:36 possibly-numeric-key the key string may be a decimal integer,
 indirect.php:53:13 unset-property property App\Proof\Handler::$callback has no default value and the constructor never sets it
 indirect.php:53:13 unwritten-property private property App\Proof\Handler::$callback is never written
 indirect.php:65:16 possible-integer-overflow int + int can leave the integer range and become a float
+raised.php:9:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+raised.php:22:12 uncaught-error DivisionByZeroError can be thrown here, and nothing catches or declares it
+raised.php:28:5 uncaught-error TypeError can be thrown here, and nothing catches or declares it
+raised.php:30:12 uncaught-error TypeError can be thrown here, and nothing catches or declares it
+raised.php:36:5 unproven-call nothing shows that define accepts these arguments
+raised.php:37:5 unproven-call nothing shows that define accepts these arguments
+raised.php:46:26 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+raised.php:46:5 uncaught-error Error can be thrown here, and nothing catches or declares it
+raised.php:47:26 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+raised.php:47:5 uncaught-error Error can be thrown here, and nothing catches or declares it
+raised.php:52:12 unproven-call nothing shows that igbinary_unserialize accepts these arguments
+scopes.php:9:1 missing-type-arguments Scopes\rebound has parameter $builtin with generic ArrayObject but no type arguments
+scopes.php:14:5 unproven-call nothing shows that Closure::bindTo accepts these arguments
+scopes.php:15:5 unused-pure-result calling bind on its own has no effect: it is pure and its result is not used
+scopes.php:15:5 unproven-call nothing shows that Closure::bind accepts these arguments
+scopes.php:16:5 unused-pure-result calling bind on its own has no effect: it is pure and its result is not used
+scopes.php:18:5 unproven-call nothing shows that Closure::call accepts these arguments
 thrown.php:10:10 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 thrown.php:11:10 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 thrown.php:11:14 invalid-argument argument $value of max expects non-empty-array, list<int> given
@@ -122,6 +146,20 @@ thrown.php:14:10 uncaught-error ValueError can be thrown here, and nothing catch
 thrown.php:15:10 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 thrown.php:16:10 uncaught-error Error can be thrown here, and nothing catches or declares it
 thrown.php:16:10 mixed-conversion echo cannot convert mixed
+uninitialized.php:7:5 uncaught-error Error can be thrown here, and nothing catches or declares it
+uninitialized.php:7:5 unused-pure-result calling DOMNode on its own has no effect: it is pure and its result is not used
+uninitialized.php:8:5 uncaught-error Error can be thrown here, and nothing catches or declares it
+uninitialized.php:8:5 unused-pure-result calling PDOStatement on its own has no effect: it is pure and its result is not used
+uninitialized.php:9:5 uncaught-error Error can be thrown here, and nothing catches or declares it
+uninitialized.php:9:5 unused-pure-result calling Generator on its own has no effect: it is pure and its result is not used
+uninitialized.php:10:5 uncaught-error Error can be thrown here, and nothing catches or declares it
+uninitialized.php:12:9 unused-pure-result calling DOMCharacterData on its own has no effect: it is pure and its result is not used
+uninitialized.php:21:5 uncaught-error Error can be thrown here, and nothing catches or declares it
+uninitialized.php:22:5 uncaught-error Error can be thrown here, and nothing catches or declares it
+uninitialized.php:23:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+uninitialized.php:34:35 invalid-argument argument $callback of array_walk_recursive expects callable(int|string, int<0, max>|string): mixed, 'strlen' given
+uninitialized.php:48:27 unproven-cast float is converted to a string, which warns for NAN
+uninitialized.php:51:12 unproven-call nothing shows that strval accepts these arguments
 unproven.php:17:13 unproven-write nothing shows that the readonly property App\Proof\Counter::$limit is not set yet
 unproven.php:46:5 unproven-call nothing shows that callable accepts these arguments
 unproven.php:47:5 unproven-call nothing shows that Closure accepts these arguments
