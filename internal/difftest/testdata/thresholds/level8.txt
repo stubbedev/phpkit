@@ -322,7 +322,7 @@ recall staticProperty.notFound 0.000
 recall classConstant.notFound 0.000
 recall constant.notFound 0.000
 recall arguments.count 0.500
-recall argument.type 0.970
+recall argument.type 0.971
 recall return.type 0.919
 recall method.nonObject 0.980
 recall staticMethod.nonObject 0.000

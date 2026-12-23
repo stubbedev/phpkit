@@ -1509,6 +1509,15 @@ disjunctions.php:7:101 invalid-argument argument $values of PHPStan\dumpType exp
 disjunctions.php:7:110 possibly-undefined-variable variable $l might not be defined
 disjunctions.php:7:110 non-boolean-condition if expects a boolean, mixed given
 disjunctions.php:7:125 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
+docconstants.php:43:16 non-existent-class class Docconstants\NOT_THERE does not exist
+docconstants.php:50:5 invalid-return-statement Docconstants\gives returns 5, declared 0|1
+docconstants.php:55:9 invalid-argument argument $m of Docconstants\one expects 0|1, int given
+docconstants.php:57:9 invalid-argument argument $m of Docconstants\two expects 1|'b', int given
+docconstants.php:58:9 invalid-argument argument $m of Docconstants\two expects 1|'b', string given
+docconstants.php:60:11 invalid-argument argument $m of Docconstants\three expects 0|4, int given
+docconstants.php:61:10 invalid-argument argument $m of Docconstants\four expects 2147483647|9223372036854775807, int given
+docconstants.php:62:10 invalid-argument argument $m of Docconstants\five expects 1, int given
+docconstants.php:63:9 invalid-argument argument $m of Docconstants\six expects 0, int given
 docpartial.php:32:1 mismatching-docblock-param-type @param of $a in Docpartial\f is float|int|null, which the native float|null does not allow
 docpartial.php:32:1 mismatching-docblock-param-type @param of $b in Docpartial\f is float|int, which the native float does not allow
 docpartial.php:32:1 mismatching-docblock-param-type @param of $c in Docpartial\f is (callable(int): bool)|null, which the native callable does not allow
