@@ -1,20 +1,124 @@
-methods/ArrayObject.php Undefined array key "x y"
 methods/ArrayIterator.php Undefined array key "x y"
-methods/SplPriorityQueue.php Object of class Closure could not be converted to float
+methods/ArrayObject.php Undefined array key "x y"
+methods/Closure.php Cannot bind closure to scope of internal class DateTimeImmutable, this will be an error in PHP 9
+methods/Collator.php Object of class Closure could not be converted to int
+methods/DOMAttr.php Error: Node must be associated with a document
+methods/DOMCdataSection.php Error: Node must be associated with a document
+methods/DOMCharacterData.php Error: Couldn't fetch DOMCharacterData
+methods/DOMComment.php Error: Node must be associated with a document
+methods/DOMDocument.php ValueError: DOMNode::C14N(): Argument #3 ($xpath) must have a "query" key
+methods/DOMDocumentFragment.php Error: Node must be associated with a document
+methods/DOMDocumentType.php Error: Couldn't fetch DOMDocumentType
+methods/DOMElement.php Error: Node must be associated with a document
+methods/DOMEntity.php Error: Couldn't fetch DOMEntity
+methods/DOMEntityReference.php Error: Node must be associated with a document
+methods/DOMImplementation.php ValueError: DOMImplementation::createDocumentType(): Argument #1 ($qualifiedName) must not be empty
+methods/DOMNamedNodeMap.php ValueError: DOMNamedNodeMap::item(): Argument #1 ($index) must be between 0 and 2147483647
+methods/DOMNode.php Error: Couldn't fetch DOMNode
+methods/DOMNotation.php Error: Couldn't fetch DOMNotation
+methods/DOMProcessingInstruction.php Error: Node must be associated with a document
+methods/DOMText.php Error: Node must be associated with a document
+methods/Directory.php Error: Cannot directly construct Directory, use dir() instead
+methods/Fiber.php FiberError: Cannot resume a fiber that is not suspended
+methods/Generator.php Error: The "Generator" class is reserved for internal use and cannot be manually instantiated
+methods/GlobIterator.php TypeError: SplFileInfo::getFileInfo(): Argument #1 ($class) must be a class name derived from SplFileInfo or null,  given
+methods/IntlDateFormatter.php ValueError: IntlDateFormatter::create(): Argument #1 ($locale) "1 " is invalid
+methods/IntlGregorianCalendar.php ValueError: IntlCalendar::add(): Argument #1 ($field) must be a valid field
+methods/IntlIterator.php Error: Found unconstructed IntlIterator
+methods/IntlListFormatter.php ValueError: IntlListFormatter::__construct(): Argument #1 ($locale) "0" is invalid
+methods/IntlPartsIterator.php Error: Found unconstructed IntlIterator
+methods/Locale.php TypeError: Locale::lookup(): Argument #2 ($locale) must only contain string values
+methods/MessageFormatter.php Error: Object of class ArrayObject could not be converted to string
+methods/Normalizer.php ValueError: Normalizer::isNormalized(): Argument #2 ($form) must be a a valid normalization form
+methods/NumberFormatter.php ValueError: NumberFormatter::format(): Argument #2 ($type) must be a NumberFormatter::TYPE_* constant
+methods/PDOStatement.php Error: PDOStatement object is uninitialized
+methods/PharData.php TypeError: SplFileInfo::getFileInfo(): Argument #1 ($class) must be a class name derived from PharFileInfo or null,  given
 methods/RecursiveArrayIterator.php Array to string conversion
-methods/SplTempFileObject.php ValueError: SplFileObject::fgetcsv(): Argument #1 ($separator) must be a single character
-methods/SplFileInfo.php TypeError: SplFileInfo::getFileInfo(): Argument #1 ($class) must be a class name derived from SplFileInfo or null, 1e3 given
-methods/WeakMap.php Error: Object ArrayObject# not contained in WeakMap
 methods/ReflectionClass.php ValueError: ReflectionClass::getAttributes(): Argument #2 ($flags) must be a valid attribute filter flag
-methods/ReflectionObject.php ValueError: ReflectionClass::getAttributes(): Argument #2 ($flags) must be a valid attribute filter flag
+methods/ReflectionEnum.php ValueError: ReflectionClass::getAttributes(): Argument #2 ($flags) must be a valid attribute filter flag
 methods/ReflectionFunction.php ValueError: ReflectionFunctionAbstract::getAttributes(): Argument #2 ($flags) must be a valid attribute filter flag
+methods/ReflectionIntersectionType.php Error: Internal error: Failed to retrieve the reflection object
+methods/ReflectionObject.php ValueError: ReflectionClass::getAttributes(): Argument #2 ($flags) must be a valid attribute filter flag
 methods/ReflectionParameter.php ValueError: ReflectionParameter::getAttributes(): Argument #2 ($flags) must be a valid attribute filter flag
 methods/ReflectionProperty.php ValueError: ReflectionProperty::getAttributes(): Argument #2 ($flags) must be a valid attribute filter flag
-methods/ReflectionEnum.php ValueError: ReflectionClass::getAttributes(): Argument #2 ($flags) must be a valid attribute filter flag
-methods/DOMDocument.php ValueError: DOMNode::C14N(): Argument #3 ($xpath) must have a "query" key
-methods/DOMElement.php Error: Node must be associated with a document
+methods/ReflectionUnionType.php Error: Internal error: Failed to retrieve the reflection object
+methods/SessionHandler.php Error: Session is not active
 methods/SimpleXMLElement.php Error: Call to undefined method SimpleXMLElement::offsetExists()
-methods/NumberFormatter.php ValueError: NumberFormatter::format(): Argument #2 ($type) must be a NumberFormatter::TYPE_* constant
-methods/Collator.php Object of class Closure could not be converted to int
-methods/IntlDateFormatter.php ValueError: IntlDateFormatter::create(): Argument #1 ($locale) "1 " is invalid
-methods/Closure.php Cannot bind closure to scope of internal class DateTimeImmutable, this will be an error in PHP 9
+methods/SplFileInfo.php TypeError: SplFileInfo::getFileInfo(): Argument #1 ($class) must be a class name derived from SplFileInfo or null, 1e3 given
+methods/SplPriorityQueue.php Object of class Closure could not be converted to float
+methods/SplTempFileObject.php ValueError: SplFileObject::fgetcsv(): Argument #1 ($separator) must be a single character
+methods/WeakMap.php Error: Object ArrayObject# not contained in WeakMap
+methods/WeakReference.php Error: Direct instantiation of WeakReference is not allowed, use WeakReference::create instead
+methods/XMLReader.php Error: Data must be loaded before expanding
+methods/XMLWriter.php Error: Invalid or uninitialized XMLWriter object
+methods/ZipArchive.php ValueError: Invalid or uninitialized Zip object
+methods/Dom_DtdNamedNodeMap.php ValueError: Dom\DtdNamedNodeMap::item(): Argument #1 ($index) must be between 0 and 2147483647
+methods/Dom_NamedNodeMap.php ValueError: Dom\NamedNodeMap::item(): Argument #1 ($index) must be between 0 and 2147483647
+methods/Random_Engine_Mt19937.php ValueError: Random\Engine\Mt19937::__construct(): Argument #2 ($mode) must be either MT_RAND_MT19937 or MT_RAND_PHP
+methods/Uri_WhatWg_InvalidUrlException.php ValueError: Uri\WhatWg\InvalidUrlException::__construct(): Argument #2 ($errors) must be a list of Uri\WhatWg\UrlValidationError
+methods/AMQPDecimal.php TypeError: AMQPDecimal::__construct(): Argument #2 ($significand) must be of type int, array given
+methods/AMQPEnvelope.php ArgumentCountError: AMQPEnvelope::__construct() expects exactly 0 arguments, 14 given
+methods/AMQPEnvelopeException.php Error: Typed property AMQPEnvelopeException::$envelope must not be accessed before initialization
+methods/APCUIterator.php Error: APC must be enabled to use APCUIterator
+methods/Ds_Vector.php TypeError: Ds\Vector::filter(): Argument #1 ($callback) must be a valid callback, no array or string given
+methods/Ds_Deque.php Error: Object of class Closure could not be converted to string
+methods/Ds_Map.php TypeError: Ds\Map::filter(): Argument #1 ($callback) must be a valid callback, no array or string given
+methods/Ds_Set.php TypeError: Ds\Set::filter(): Argument #1 ($predicate) must be a valid callback, no array or string given
+methods/Ds_Stack.php Error: Array access by key is not supported
+methods/Ds_Queue.php Error: Array access by key is not supported
+methods/EvPeriodic.php ArgumentCountError: strlen() expects exactly 1 argument, 2 given
+methods/EvLoop.php ArgumentCountError: strlen() expects exactly 1 argument, 2 given
+methods/EventBuffer.php ValueError: EventBuffer::copyout(): Argument #2 ($max_bytes) must be greater than or equal to 0
+methods/EventHttpRequest.php TypeError: EventHttpRequest::findHeader(): Argument #2 ($type) must be of type int, string given
+methods/ExcimerTimer.php TypeError: ExcimerTimer::setPeriod(): Argument #1 ($period) must be of type float, string given
+methods/FFI.php Error: Instantiation of FFI is not allowed
+methods/FFI_CType.php Error: Instantiation of FFI\CType is not allowed
+methods/gnupg.php TypeError: gnupg::__construct(): Argument #1 ($options) must be of type array, string given
+methods/ImagickDraw.php Object of class ArrayObject could not be converted to float
+methods/MaxMind_Db_Reader.php MaxMind\Db\Reader::__construct(): open_basedir restriction in effect. File() is not within the allowed path(s): ()
+methods/MemcachePool.php TypeError: MemcachePool::addserver(): Argument #8 ($status) must be of type bool, Closure given
+methods/Memcache.php ArgumentCountError: MemcachePool::findserver() expects exactly 1 argument, 0 given
+methods/MemcachedException.php TypeError: Exception::__construct(): Argument #1 ($message) must be of type string, array given
+methods/MongoDB_Driver_Exception_BulkWriteException.php Error: Typed property MongoDB\Driver\Exception\BulkWriteException::$writeResult must not be accessed before initialization
+methods/MongoDB_Driver_Exception_CommandException.php Error: Typed property MongoDB\Driver\Exception\CommandException::$resultDocument must not be accessed before initialization
+methods/MessagePack.php TypeError: MessagePack::__construct(): Argument #1 ($opt) must be of type bool, stdClass given
+methods/MessagePackUnpacker.php TypeError: MessagePackUnpacker::execute(): Argument #1 ($str) must be of type string, array given
+methods/parallel_Channel.php TypeError: capacity may be -1 for unlimited, or a positive integer
+methods/parallel_Future.php parallel\Future\Error: construction of Future objects is not allowed
+methods/RdKafka_Consumer.php ArgumentCountError: RdKafka::metadata() expects exactly 3 arguments, 1 given
+methods/RdKafka_Message.php Error: Typed property RdKafka\Message::$err must not be accessed before initialization
+methods/RdKafka_Producer.php ArgumentCountError: RdKafka::metadata() expects exactly 3 arguments, 2 given
+methods/Redis.php ValueError: Invalid connect timeout
+methods/RedisArray.php TypeError: RedisArray::_rehash(): Argument #1 ($fn) must be a valid callback, no array or string given
+methods/RedisSentinel.php ArgumentCountError: RedisSentinel::__construct() expects at most 1 argument, 6 given
+methods/SNMP.php ValueError: SNMP::__construct(): Argument #1 ($version) must be a valid SNMP protocol version
+methods/Swoole_Client.php Error: socket type param is required
+methods/Swoole_Connection_Iterator.php Error: please use the Swoole\Server->connections
+methods/Swoole_Coroutine.php Error: The object of Swoole\Coroutine can not be created for security reasons
+methods/Swoole_Coroutine_Channel.php TypeError: Swoole\Coroutine\Channel::__construct(): Argument #1 ($size) must be of type int, string given
+methods/Swoole_Coroutine_Client.php TypeError: Swoole\Coroutine\Client::__construct(): Argument #1 ($type) must be of type int, array given
+methods/Swoole_Coroutine_Context.php TypeError: ArrayObject::__construct(): Argument #3 ($iteratorClass) must be a class name derived from ArrayIterator, ArrayObject given
+methods/Swoole_Coroutine_Http_Client.php TypeError: Swoole\Coroutine\Http\Client::addData(): Argument #1 ($path) must be of type string, ArrayObject given
+methods/Swoole_Coroutine_Http_Server.php TypeError: Swoole\Coroutine\Http\Server::__construct(): Argument #4 ($reuse_port) must be of type bool, array given
+methods/Swoole_Coroutine_Http2_Client.php TypeError: Swoole\Coroutine\Http2\Client::isStreamExist(): Argument #1 ($stream_id) must be of type int, string given
+methods/Swoole_Coroutine_Iterator.php Undefined array key 0
+methods/Swoole_Coroutine_Scheduler.php ValueError: Swoole\Coroutine\Scheduler::parallel(): Argument #1 ($n) must be greater than 0
+methods/Swoole_Coroutine_Socket.php TypeError: Swoole\Coroutine\Socket::__construct(): Argument #2 ($type) must be of type int, array given
+methods/Swoole_Coroutine_System.php Error: The object of Swoole\Coroutine\System can not be created for security reasons
+methods/Swoole_Event.php Error: The object of Swoole\Event can not be created for security reasons
+methods/Swoole_Http_Request.php TypeError: Swoole\Http\Request::create(): Argument #1 ($options) must be of type array, int given
+methods/Swoole_Http_Response.php Swoole\Http\Response::cookie(): The first argument must be a string or a Http\Cookie object
+methods/Swoole_Http_Server.php TypeError: Swoole\Server::__construct(): Argument #3 ($mode) must be of type int, array given
+methods/Swoole_Lock.php ArgumentCountError: Swoole\Lock::__construct() expects at most 1 argument, 2 given
+methods/Swoole_Process.php TypeError: Swoole\Process::__construct(): Argument #2 ($redirect_stdin_and_stdout) must be of type bool, array given
+methods/Swoole_Process_Pool.php TypeError: Swoole\Process\Pool::__construct(): Argument #1 ($worker_num) must be of type int, stdClass given
+methods/Swoole_Redis_Server.php TypeError: Swoole\Server::__construct(): Argument #1 ($host) must be of type string, array given
+methods/Swoole_Runtime.php Error: The object of Swoole\Runtime can not be created for security reasons
+methods/Swoole_Server.php TypeError: Swoole\Server::__construct(): Argument #1 ($host) must be of type string, stdClass given
+methods/Swoole_Table.php Swoole\Table::column(): the length of string type values has to be more than zero
+methods/Swoole_Timer.php Error: The object of Swoole\Timer can not be created for security reasons
+methods/Swoole_Timer_Iterator.php Array to string conversion
+methods/Swoole_WebSocket_CloseFrame.php TypeError: Swoole\WebSocket\Frame::pack(): Argument #2 ($opcode) must be of type int, array given
+methods/Swoole_WebSocket_Frame.php TypeError: Swoole\WebSocket\Frame::pack(): Argument #2 ($opcode) must be of type int, array given
+methods/Swoole_WebSocket_Server.php TypeError: Swoole\Server::__construct(): Argument #2 ($port) must be of type int, array given
+methods/ZMQContext.php TypeError: ZMQContext::getOpt(): Argument #1 ($option) must be of type int, string given

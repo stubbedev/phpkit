@@ -1,0 +1,16 @@
+parallel\Channel::recv
+parallel\Channel::send
+Ev::run
+Ev::sleep
+EventBase::dispatch
+EventBase::loop
+RdKafka::getControllerId
+RdKafka::getMetadata
+RdKafka::poll
+RdKafka\Consumer::getControllerId
+RdKafka\Consumer::getMetadata
+RdKafka\Consumer::poll
+RdKafka\Producer::getControllerId
+RdKafka\Producer::getMetadata
+RdKafka\Producer::poll
+RdKafka\Producer::flush

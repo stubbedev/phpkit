@@ -84,6 +84,9 @@ const (
 	listSeparator  = ","
 
 	positionSeparator = ":"
+	fieldJoin         = " "
+	listOpen          = "["
+	argumentsOpen     = "("
 
 	unsoundLine  = "%s/%s:%d:%d %s => %s%s\n"
 	silentProof  = ", and the proof rules report nothing in that function"
@@ -101,16 +104,17 @@ var (
 )
 
 type program struct {
-	t       *testing.T
-	project string
-	php     phpref.PHP
-	dir     string
-	cb      *codex.Codebase
-	files   []codextest.File
-	results []analyzer.Result
-	proven  []analyzer.Result
-	m       *membership
-	g       *sampler
+	t        *testing.T
+	project  string
+	php      phpref.PHP
+	dir      string
+	disabled string
+	cb       *codex.Codebase
+	files    []codextest.File
+	results  []analyzer.Result
+	proven   []analyzer.Result
+	m        *membership
+	g        *sampler
 }
 
 func TestTypesHoldAtRunTime(t *testing.T) {
@@ -131,14 +135,17 @@ func (p *program) unsound() string {
 	return p.report()
 }
 
-// unsoundOnce gives the first of the findings each file has.
+// unsoundOnce gives the first finding of each function or method called.
 func (p *program) unsoundOnce() string {
 	var out strings.Builder
-	last := token.TextNone
+	reported := map[string]bool{}
 	for line := range strings.Lines(p.unsound()) {
-		if file, _, _ := strings.Cut(line, positionSeparator); file != last {
+		position, expr, _ := strings.Cut(line, fieldJoin)
+		file, _, _ := strings.Cut(position, positionSeparator)
+		callee, _, _ := strings.Cut(strings.TrimPrefix(expr, listOpen), argumentsOpen)
+		if called := file + callee; !reported[called] {
+			reported[called] = true
 			out.WriteString(line)
-			last = file
 		}
 	}
 	return out.String()
@@ -158,7 +165,7 @@ func newProgram(t *testing.T, php phpref.PHP, project string, cb *codex.Codebase
 	a := analyzer.New(cb, cfg)
 	cfg.EnableProofRules()
 	prover := analyzer.New(cb, cfg)
-	p := &program{t: t, project: project, php: php, dir: t.TempDir(), cb: cb, files: files, m: &membership{t: t, cb: cb}}
+	p := &program{t: t, project: project, php: php, dir: t.TempDir(), disabled: disabledSetting(t), cb: cb, files: files, m: &membership{t: t, cb: cb}}
 	p.g = newSampler(t, cb, p.m)
 	for _, f := range files {
 		p.results = append(p.results, a.Inspect(f.Input(), types.NewArena()))
@@ -301,7 +308,7 @@ func (p *program) runFile(ini, name string) {
 func (p *program) start(ini, work, name string, first int) {
 	ctx, cancel := context.WithTimeout(context.Background(), runTimeout)
 	defer cancel()
-	args := append(slices.Clone(p.php.Command[1:]), iniFlag, ini, settingFlag, disabled+strings.Join(skippedBuiltins(p.t), listSeparator), settingFlag, openBasedir+p.dir, settingFlag, temporaryDir+work, filepath.Join(p.dir, driverName), p.dir, name, strconv.Itoa(first))
+	args := append(slices.Clone(p.php.Command[1:]), iniFlag, ini, settingFlag, p.disabled, settingFlag, openBasedir+p.dir, settingFlag, temporaryDir+work, filepath.Join(p.dir, driverName), p.dir, name, strconv.Itoa(first))
 	cmd := exec.CommandContext(ctx, p.php.Command[0], args...)
 	cmd.Dir = work
 	cmd.Env = []string{homeVariable + work, pathVariable + assignOperator + os.Getenv(pathVariable)}
@@ -311,15 +318,18 @@ func (p *program) start(ini, work, name string, first int) {
 	}
 }
 
-// skippedBuiltins gives the functions that are disabled while PHP runs: they
-// leave the process, wait, or change how the rest of the run goes.
-func skippedBuiltins(t *testing.T) []string {
+func disabledSetting(t *testing.T) string {
 	t.Helper()
-	names, err := os.ReadFile(skippedPath)
+	return disabled + strings.Join(words(t, skippedPath), listSeparator)
+}
+
+func words(t *testing.T, path string) []string {
+	t.Helper()
+	text, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatal(err)
 	}
-	return strings.Fields(string(names))
+	return strings.Fields(string(text))
 }
 
 func (p *program) read(name string) string {

@@ -31,7 +31,7 @@ const (
 // unchecked.
 func TestEveryBuiltinIsPresent(t *testing.T) {
 	php := phpref.ImagePHP(t)
-	args := append(slices.Clone(php.Command[1:]), iniFlag, iniPath, settingFlag, disabled+strings.Join(skippedBuiltins(t), listSeparator), absentScript)
+	args := append(slices.Clone(php.Command[1:]), iniFlag, iniPath, settingFlag, disabledSetting(t), absentScript)
 	cmd := exec.Command(php.Command[0], args...)
 	cmd.Stdin = strings.NewReader(builtinSymbols(t, php.Version))
 	absent, err := cmd.Output()
