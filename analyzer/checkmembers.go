@@ -422,15 +422,6 @@ func (a *Analyzer) defaultOf(m codex.Member) types.Type {
 	return a.arena.Null()
 }
 
-func usesTrait(decl codex.ClassLike, trait string) bool {
-	for name := range decl.Traits() {
-		if strings.EqualFold(name, trait) {
-			return true
-		}
-	}
-	return false
-}
-
 func (a *Analyzer) classConstantValue(k codex.Class, m codex.Member) {
 	if m.Native().IsNil() || !a.enabled.has(InvalidConstantValue) {
 		return
