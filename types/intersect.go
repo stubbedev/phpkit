@@ -92,10 +92,10 @@ func (c *Checker) intersectKinds(dst *Arena, x, y Type) Type {
 	if c.boundExcludes(dst, x, y) || c.boundExcludes(dst, y, x) || c.memberExcludes(dst, x, y) || c.memberExcludes(dst, y, x) {
 		return dst.Never()
 	}
-	if x.Kind() == KindTemplate && !freeBound(x.Bound()) && y.Kind() == KindMixed {
+	if narrowsBound(x, y) {
 		return dst.withBound(x, c.intersect(dst, x.Bound(), y))
 	}
-	if y.Kind() == KindTemplate && !freeBound(y.Bound()) && x.Kind() == KindMixed {
+	if narrowsBound(y, x) {
 		return dst.withBound(y, c.intersect(dst, y.Bound(), x))
 	}
 	if deferred.has(x.Kind()) || deferred.has(y.Kind()) {
@@ -111,6 +111,13 @@ func (c *Checker) intersectKinds(dst *Arena, x, y Type) Type {
 		return dst.Intersection(x, y)
 	}
 	return dst.Never()
+}
+
+func narrowsBound(template, by Type) bool {
+	if template.Kind() != KindTemplate || freeBound(template.Bound()) {
+		return false
+	}
+	return by.Kind() == KindMixed || unionBound(template.Bound()) && !deferred.has(by.Kind())
 }
 
 func falsyMixed(t Type) bool {

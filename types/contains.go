@@ -474,7 +474,7 @@ func isNumericString(x Type) bool {
 func (c *Checker) narrowsMember(container, x Type) bool {
 	for at := range container.NumAtoms() {
 		y := container.Atom(at)
-		if y.Kind() == KindTemplate && y.Name() == x.Name() && y.Owner() == x.Owner() && y.Bound().IsUnion() && c.contains(y.Bound(), x.Bound()) {
+		if sameTemplate(y, x) && (x.has(flagNarrowed) && !y.has(flagNarrowed) || y.Bound().IsUnion() && c.contains(y.Bound(), x.Bound())) {
 			return true
 		}
 	}

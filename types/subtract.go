@@ -136,7 +136,13 @@ func (a *Arena) withBound(template, bound Type) Type {
 	case bound == a.Import(template.Bound()):
 		return a.Import(template)
 	}
-	return a.Template(template.Name(), template.Owner(), bound)
+	n := *a.Template(template.Name(), template.Owner(), bound).n()
+	n.flags |= flagNarrowed
+	return a.add(n)
+}
+
+func sameTemplate(y, x Type) bool {
+	return y.Kind() == KindTemplate && x.Kind() == KindTemplate && y.Name() == x.Name() && y.Owner() == x.Owner()
 }
 
 func names(classes Type, class string) bool {
