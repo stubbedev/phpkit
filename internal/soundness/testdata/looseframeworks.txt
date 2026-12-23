@@ -181,6 +181,23 @@ phpunit/checks.php:77 $iterable = $value => iterable
 phpunit/checks.php:83 $list = $value => list
 symfony/http.php:26 $all = $request->query->all() => array<string, mixed>
 symfony/http.php:27 $attribute = $request->attributes->get('none') => mixed
+wordpress/helpers.php:7 $name = get_option('blogname') => mixed
+wordpress/helpers.php:8 $missing = get_option('nothing', 5) => mixed
+wordpress/helpers.php:12 $transient = get_transient('none') => mixed
+wordpress/helpers.php:14 $cached = wp_cache_get('none') => mixed
+wordpress/helpers.php:53 $args = wp_parse_args(['a' => 1], ['b' => 2]) => array<mixed>
+wordpress/helpers.php:54 $query = wp_parse_args('a=1&b=2') => array<mixed>
+wordpress/posts.php:9 $array = get_post(1, ARRAY_A) => non-empty-array<string, mixed>|null
+wordpress/posts.php:10 $numbered = get_post(1, ARRAY_N) => non-empty-array<int, mixed>|null
+wordpress/posts.php:15 $meta = get_post_meta(1, 'colour', true) => mixed
+wordpress/posts.php:16 $metas = get_post_meta(1, 'colour') => list<mixed>|false
+wordpress/posts.php:27 $published = $count->publish => mixed
+wordpress/posts.php:54 $var = $query->get('post_type') => mixed
+wordpress/users.php:15 $meta = get_user_meta(1, 'nickname', true) => mixed
+wordpress/users.php:16 $metas = get_user_meta(1, 'nickname') => list<mixed>|false
+wordpress/users.php:35 $assoc = $wpdb->get_row("SELECT * FROM $wpdb->posts LIMIT 1", ARRAY_A) => array<mixed>|null
+wordpress/users.php:36 $numbered = $wpdb->get_row("SELECT * FROM $wpdb->posts LIMIT 1", ARRAY_N) => list<mixed>|null
+wordpress/users.php:38 $assocs = $wpdb->get_results("SELECT * FROM $wpdb->posts", ARRAY_A) => list<array<mixed>>
 yii/applications.php:26 $page = Yii::$app->request->get('page') => mixed
 yii/queries.php:14 $row = Person::find()->asArray()->one() => array<string, mixed>|null
 yii/queries.php:15 $rows = Person::find()->asArray()->all() => array<array<string, mixed>>

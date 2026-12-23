@@ -25,7 +25,7 @@ final class Recorder
     private int $steps = 0;
 
     /** @param resource $out */
-    public function __construct(private string $target, private $out)
+    public function __construct(private string $target, private $out, private string $work)
     {
     }
 
@@ -76,9 +76,14 @@ final class Recorder
     /** Names a class made at run time together with what it extends. */
     private function lineage(string $class): string
     {
-        return $this->lineages[$class] ??= str_contains((string) (new \ReflectionClass($class))->getFileName(), self::GENERATED)
+        return $this->lineages[$class] ??= $this->generated((string) (new \ReflectionClass($class))->getFileName())
             ? implode('|', [$class, ...class_parents($class), ...class_implements($class)])
             : $class;
+    }
+
+    private function generated(string $file): bool
+    {
+        return str_contains($file, self::GENERATED) || str_starts_with($file, $this->work);
     }
 
     private function describe(mixed $value, int $depth): string
@@ -150,7 +155,7 @@ set_error_handler(static function (int $level, string $message, string $file, in
 
     return true;
 });
-$GLOBALS['phpkit recorder'] = new Recorder("$dir/$target", fopen("$dir/$target.out", 'a'));
+$GLOBALS['phpkit recorder'] = new Recorder("$dir/$target", fopen("$dir/$target.out", 'a'), getcwd() . '/');
 ob_start(static fn (): string => '', 4096);
 /** @var array<string, string> $classes */
 $classes = require "$dir/classes.php";
