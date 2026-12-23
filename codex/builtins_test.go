@@ -9,6 +9,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/stubbedev/phpkit/builtins"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/internal/casefile"
 	"github.com/stubbedev/phpkit/internal/caseversion"
@@ -86,7 +87,7 @@ func TestDecodedBuiltinsServeACodebase(t *testing.T) {
 	if !slices.Equal(describeDecls(decoded), describeDecls(codex.Builtins(token.Latest))) {
 		t.Error(errBuiltinsDiffer)
 	}
-	cb := codex.NewWithBuiltins(project.New(nil, token.Latest), decoded)
+	cb := codex.NewWithBuiltins(project.NewWithBuiltins(nil, builtins.Table(token.Latest)), decoded)
 	if k, ok := cb.Class(token.TextStringable); !ok || !cb.Builtin(decoded) || cb.Version() != token.Latest {
 		t.Errorf(errNoClass, k.Name())
 	}

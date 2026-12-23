@@ -604,7 +604,9 @@ classes using a trait, directly or through other traits, and
 
 `codex.New` scans PHP's own declarations once per process. A caller with a
 cache can keep them there with `codex.EncodeBuiltins` and pass what
-`codex.DecodeBuiltins` reads back to `codex.NewWithBuiltins`.
+`codex.DecodeBuiltins` reads back to `codex.NewWithBuiltins`. The symbol table
+that `project.New` builds of them is kept the same way, with
+`builtins.EncodeTable`, `builtins.DecodeTable` and `project.NewWithBuiltins`.
 
 ```go
 dst := types.NewArena()

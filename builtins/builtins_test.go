@@ -1,6 +1,8 @@
 package builtins_test
 
 import (
+	"bytes"
+	"errors"
 	"slices"
 	"strings"
 	"testing"
@@ -9,6 +11,7 @@ import (
 	"github.com/stubbedev/phpkit/builtins"
 	"github.com/stubbedev/phpkit/internal/casefile"
 	"github.com/stubbedev/phpkit/internal/caseversion"
+	"github.com/stubbedev/phpkit/internal/frozentest"
 	"github.com/stubbedev/phpkit/names"
 	"github.com/stubbedev/phpkit/parser"
 	"github.com/stubbedev/phpkit/symbols"
@@ -36,6 +39,8 @@ const (
 	errKeyword        = "PHP %s: %s is a language construct, not a function"
 	errRedeclared     = "PHP %s: the extension stubs declare %s, which Reflection declares"
 	errInspectCalls   = "PHP %s: Inspect called its function %d times"
+	errDecodedTable   = "PHP %s: the %s of the decoded table differ from those of Table"
+	errOtherVersion   = "decoding the table of PHP %s for %s: %v, want %v"
 	errInspectTable   = "PHP %s: the %s of the inspected tree differ from those of Table"
 )
 
@@ -103,6 +108,30 @@ func TestInspectSeesTheTreeOfTable(t *testing.T) {
 		})
 		if calls != 1 {
 			t.Errorf(errInspectCalls, v, calls)
+		}
+	}
+}
+
+func TestDecodedTableIsTheOneEncoded(t *testing.T) {
+	for v := token.PHP74; v <= token.Latest; v++ {
+		var buf bytes.Buffer
+		if err := builtins.EncodeTable(&buf, v); err != nil {
+			t.Fatal(err)
+		}
+		data := frozentest.Copy(t, buf.Bytes())
+		decoded, err := builtins.DecodeTable(data, v)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for what, list := range tables {
+			if decoded.Version() != v || !slices.Equal(list(decoded), list(builtins.Table(v))) {
+				t.Errorf(errDecodedTable, v, what)
+			}
+		}
+		if other := v - 1; v > token.PHP74 {
+			if _, err := builtins.DecodeTable(data, other); !errors.Is(err, symbols.ErrStale) {
+				t.Errorf(errOtherVersion, v, other, err, symbols.ErrStale)
+			}
 		}
 	}
 }
