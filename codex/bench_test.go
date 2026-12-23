@@ -69,16 +69,18 @@ func BenchmarkSymbolsBuiltins(b *testing.B) {
 
 const retainedMetric = "retained-B"
 
-func populateAll(b *testing.B, index *project.Index, files []codextest.File, paths, classes []string) *codex.Codebase {
+func populateAll(b *testing.B, index *project.Index, files []codextest.File, paths, classes []string, ask func(codex.Class)) *codex.Codebase {
 	b.Helper()
 	cb := codex.New(index, token.Latest)
 	for i, f := range files {
 		cb.Set(paths[i], f.Scan)
 	}
 	for _, name := range classes {
-		if _, ok := cb.Class(name); !ok {
+		k, ok := cb.Class(name)
+		if !ok {
 			b.Fatalf(errNoClass, name)
 		}
+		ask(k)
 	}
 	return cb
 }
@@ -89,6 +91,7 @@ func retained(use func() any) uint64 {
 	var before, after runtime.MemStats
 	kept = nil
 	runtime.GC()
+	runtime.GC()
 	runtime.ReadMemStats(&before)
 	kept = use()
 	runtime.GC()
@@ -96,7 +99,19 @@ func retained(use func() any) uint64 {
 	return after.HeapAlloc - before.HeapAlloc
 }
 
-func BenchmarkPopulate(b *testing.B) {
+func askNothing(codex.Class) {}
+
+func askMembers(k codex.Class) {
+	for range k.Members() {
+		return
+	}
+}
+
+func BenchmarkPopulate(b *testing.B) { benchmarkPopulate(b, askNothing) }
+
+func BenchmarkPopulateMembers(b *testing.B) { benchmarkPopulate(b, askMembers) }
+
+func benchmarkPopulate(b *testing.B, ask func(codex.Class)) {
 	_, files := codextest.Load(b, projectDir)
 	index := project.New(nil, token.Latest)
 	paths := make([]string, len(files))
@@ -114,9 +129,9 @@ func BenchmarkPopulate(b *testing.B) {
 	}
 	b.ReportAllocs()
 	for b.Loop() {
-		populateAll(b, index, files, paths, classes)
+		populateAll(b, index, files, paths, classes, ask)
 	}
-	b.ReportMetric(float64(retained(func() any { return populateAll(b, index, files, paths, classes) })), retainedMetric)
+	b.ReportMetric(float64(retained(func() any { return populateAll(b, index, files, paths, classes, ask) })), retainedMetric)
 }
 
 func BenchmarkLookupType(b *testing.B) {
