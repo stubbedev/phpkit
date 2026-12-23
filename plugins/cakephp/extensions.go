@@ -1,6 +1,7 @@
 package cakephp
 
 import (
+	"cmp"
 	"iter"
 	"maps"
 	"slices"
@@ -29,6 +30,8 @@ const (
 	findAllByPrefix  = "findAllBy"
 	accessorPrefix   = "_get"
 	magicArguments   = "args"
+	finderList       = "list"
+	paramType        = "type"
 	paramAlias       = "alias"
 	paramName        = "name"
 )
@@ -60,7 +63,7 @@ func (app *App) Extend(cb *codex.Codebase) analyzer.Extender {
 				{On: extension.Callees(classLocator, getMethod), Of: r.registered(tables, paramAlias)},
 				{On: extension.Callees(classController, loadComponent), Of: r.registered(components, paramName)},
 				{On: extension.Callees(classView, loadHelper), Of: r.registered(helpers, paramName)},
-			}),
+			}, r.collectionReturns()),
 			Methods:    []analyzer.MethodsExtension{r},
 			Properties: []analyzer.PropertiesExtension{r},
 		}
@@ -71,6 +74,18 @@ func (r *resolver) tableReturn(c analyzer.Call) (types.Type, bool) {
 	k, ok := r.cb.Class(c.Callee.Class)
 	if !ok {
 		return types.Type{}, false
+	}
+	return r.found(c, k)
+}
+
+// found is what a method of the table returns. The list finder makes an array of
+// keys and values, not of entities.
+func (r *resolver) found(c analyzer.Call, k codex.Class) (types.Type, bool) {
+	if strings.EqualFold(c.Callee.Name, findMethod) {
+		finder := extension.ArgNamed(c, 0, paramType)
+		if !finder.IsNil() && (finder.Kind() != types.KindStringLit || strings.EqualFold(finder.Literal(), finderList)) {
+			return c.Arena.Named(classSelectQuery, types.Exact, c.Arena.Mixed(types.MixedAny)), true
+		}
 	}
 	return extension.Imported(c.Arena, r.reboundReturn(k, c.Callee.Name))
 }
@@ -123,7 +138,7 @@ func (r *resolver) associationFind(c analyzer.Call) (types.Type, bool) {
 	if !ok {
 		return types.Type{}, false
 	}
-	return extension.Imported(c.Arena, r.reboundReturn(k, c.Callee.Name))
+	return r.found(c, k)
 }
 
 func (r *resolver) associationTarget(c analyzer.Call) (types.Type, bool) {
@@ -213,17 +228,16 @@ func (r *resolver) entityOf(k codex.Class) string {
 			return class
 		}
 	}
-	name := k.Name()
-	at := strings.LastIndex(name, tableNeedle+token.TextNamespaceSeparator)
-	if at < 0 {
-		return token.TextNone
+	models, name, ok := strings.CutLast(k.Name(), token.TextNamespaceSeparator)
+	if !ok {
+		return r.existing(classEntity)
 	}
-	base := strings.TrimSuffix(name[at+len(tableNeedle)+1:], suffixTable)
-	prefix := name[:at] + token.TextNamespaceSeparator + dirModelEntity + token.TextNamespaceSeparator
-	if class := r.existing(prefix + singular(base)); class != token.TextNone {
-		return class
+	namespace, _, ok := strings.CutLast(models, token.TextNamespaceSeparator)
+	if !ok || strings.EqualFold(k.Name(), classTable) {
+		return r.existing(classEntity)
 	}
-	return r.existing(prefix + base)
+	conventional := namespace + token.TextNamespaceSeparator + dirEntity + token.TextNamespaceSeparator + classify(underscore(strings.TrimSuffix(name, suffixTable)))
+	return cmp.Or(r.existing(conventional), r.existing(classEntity))
 }
 
 func (r *resolver) declaredEntity(k codex.Class) (string, bool) {
@@ -269,7 +283,7 @@ func (r *resolver) tableOf(entity string) (codex.Class, bool) {
 			if !ok {
 				continue
 			}
-			if e, ok := r.entity(k); ok {
+			if e, ok := r.entity(k); ok && !strings.EqualFold(e, classEntity) {
 				if _, taken := r.tablesOf[e]; !taken {
 					r.tablesOf[e] = name
 				}

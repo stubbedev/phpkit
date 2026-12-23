@@ -8,9 +8,11 @@ const (
 	classHasMany         = `Cake\ORM\Association\HasMany`
 	classBelongsToMany   = `Cake\ORM\Association\BelongsToMany`
 	classSelectQuery     = `Cake\ORM\Query\SelectQuery`
+	classEntity          = `Cake\ORM\Entity`
 	classEntityInterface = `Cake\Datasource\EntityInterface`
 	classLocatorAware    = `Cake\ORM\Locator\LocatorAwareTrait`
 	classLocator         = `Cake\ORM\Locator\LocatorInterface`
+	classCollection      = `Cake\Collection\CollectionInterface`
 	classController      = `Cake\Controller\Controller`
 	classComponent       = `Cake\Controller\Component`
 	classView            = `Cake\View\View`

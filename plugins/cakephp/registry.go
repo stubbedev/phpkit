@@ -14,7 +14,8 @@ const (
 	dirORMBehavior  = `ORM\Behavior`
 	dirComponent    = `Controller\Component`
 	dirHelper       = `View\Helper`
-	dirModelEntity  = `Model\Entity`
+	dirEntity       = "Entity"
+	dirModelEntity  = `Model\` + dirEntity
 	dirController   = `\Controller`
 	suffixTable     = "Table"
 	suffixBehavior  = "Behavior"
