@@ -37,7 +37,14 @@ func (a *Analyzer) conclude(e ast.Expr, t types.Type, mark int, s *scope) (types
 		truth = a.sideTruth(u.Operand(), mark).negated()
 		t = a.arena.Bool()
 	case ast.KindCall, ast.KindMethodCall, ast.KindStaticCall:
+		if name, args, ok := a.calledFunction(e); ok && name == token.TextAssert && args.Args().Len() > 0 {
+			a.condition(e, a.ownTruth(args.Args().At(0).Value(), mark))
+			return t, open
+		}
 		truth = a.decide(mark, func() types.Truth { return a.callTruth(e, mark, s) })
+		if truth.truth == types.MaybeTruthy && t.Kind() == types.KindTrue && a.assertsEquality(e) {
+			truth = certainly(types.AlwaysTruthy)
+		}
 		if truth.truth == types.MaybeTruthy {
 			return t, open
 		}
@@ -672,6 +679,22 @@ func (a *Analyzer) callTruth(e ast.Expr, mark int, s *scope) types.Truth {
 		return types.MaybeTruthy
 	}
 	return truth
+}
+
+// assertsEquality tells whether the outcome of a call narrows its argument only
+// when it holds, so that only the outcome of the same call decides it.
+func (a *Analyzer) assertsEquality(e ast.Expr) bool {
+	call, ok := a.asserting.at(e.ID())
+	if !ok || !call.asserts {
+		return false
+	}
+	m := call.declared.member
+	for n := range m.NumAssertions() {
+		if assertion := m.Assertion(n); assertion.Kind() != codex.AssertsIfTrue || !assertion.Equality() {
+			return false
+		}
+	}
+	return m.NumAssertions() > 0
 }
 
 func both(x, y types.Truth) types.Truth {

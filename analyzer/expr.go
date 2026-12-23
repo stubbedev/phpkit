@@ -375,13 +375,13 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 		a.generate(key, value)
 		return a.generatorPart(from, generatorReturn)
 	case ast.KindCall:
-		return a.callEffect(e, a.sized(e, a.written(a.call(ast.Narrow[ast.Call](e), s), s), s))
+		return a.callEffect(e, a.sized(e, a.written(a.call(ast.Narrow[ast.Call](e), s), s), s), s)
 	case ast.KindNew:
-		return a.callEffect(e, a.written(a.newExpr(ast.Narrow[ast.New](e), s), s))
+		return a.callEffect(e, a.written(a.newExpr(ast.Narrow[ast.New](e), s), s), s)
 	case ast.KindMethodCall:
-		return a.callEffect(e, a.written(a.methodCall(ast.Narrow[ast.MethodCall](e), s), s))
+		return a.callEffect(e, a.written(a.methodCall(ast.Narrow[ast.MethodCall](e), s), s), s)
 	case ast.KindStaticCall:
-		return a.callEffect(e, a.written(a.staticCall(ast.Narrow[ast.StaticCall](e), s), s))
+		return a.callEffect(e, a.written(a.staticCall(ast.Narrow[ast.StaticCall](e), s), s), s)
 	case ast.KindPropertyFetch:
 		return a.propertyFetch(ast.Narrow[ast.PropertyFetch](e), s)
 	case ast.KindStaticPropertyFetch:

@@ -982,6 +982,8 @@ nullableclassstring.php:16:12 possibly-null-method-call method make() called on 
 nullableclassstring.php:21:12 possibly-null-method-call method make() called on App\NullableClassString\Widget|null, which might be null
 nullabledocs.php:8:1 too-wide-return-type App\NullableDocs\lost never returns string, so it can be removed from the return type
 nullabledocs.php:11:1 too-wide-return-type App\NullableDocs\united never returns string, so it can be removed from the return type
+nullabledocs.php:29:1 mismatching-docblock-param-type @param of $x in App\NullableDocs\any is T, which the native string|null does not allow
+nullabledocs.php:29:1 mismatching-docblock-return-type @return of App\NullableDocs\any is T, which the native string|null does not allow
 nullabledocs.php:29:1 too-wide-return-type App\NullableDocs\any never returns string, so it can be removed from the return type
 nullabledocs.php:74:12 possibly-invalid-argument argument $string of strlen expects string, string|null given
 nullabledocs.php:74:21 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used

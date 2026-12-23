@@ -329,6 +329,7 @@ const (
 	SortWithoutEffect
 	TooFewReplacements
 	InvalidPlaceholderValue
+	AbstractNewStatic
 	ImpossibleHaystackValue
 	InvalidReferenceAssignment
 	TooWideReferenceType
@@ -717,6 +718,7 @@ const (
 	codeSortWithoutEffect                      = "sort-without-effect"
 	codeTooFewReplacements                     = "too-few-replacements"
 	codeInvalidPlaceholderValue                = "invalid-placeholder-value"
+	codeAbstractNewStatic                      = "abstract-new-static"
 	codeImpossibleHaystackValue                = "impossible-haystack-value"
 	codeInvalidReferenceAssignment             = "invalid-reference-assignment"
 	codeTooWideReferenceType                   = "too-wide-reference-type"
@@ -1079,6 +1081,7 @@ const (
 	psalmSortWithoutEffect                      = psalmRedundantFunctionCall
 	psalmTooFewReplacements                     = psalmInvalidArgument
 	psalmInvalidPlaceholderValue                = ""
+	psalmAbstractNewStatic                      = ""
 	psalmImpossibleHaystackValue                = psalmImpossibleCondition
 	psalmInvalidReferenceAssignment             = ""
 	psalmTooWideReferenceType                   = ""
@@ -1217,6 +1220,7 @@ const (
 	msgMissingReturnType               = "%s has no return type"
 	msgMissingPropertyType             = "property %s has no type"
 	msgTemplateVarianceViolation       = "template type %s is declared %s but occurs in %s position %s"
+	msgAbstractNewStatic               = "new static() in a static method of abstract %s fails when the method is called on that class"
 	msgUnsafeNewStatic                 = "new static() in %s is unsafe: a subclass can change the constructor"
 	msgVoidResultUsed                  = "the result of %s is used, but it returns void"
 	msgVoidReturnValue                 = "%s returns %s, but its return type is %s"
@@ -1700,6 +1704,7 @@ var codeTable = [MaxCodes]codeInfo{
 	SortWithoutEffect:                      {codeSortWithoutEffect, psalmSortWithoutEffect, 5, shapeFormatted, msgSpecific},
 	TooFewReplacements:                     {codeTooFewReplacements, psalmTooFewReplacements, 5, shapeFormatted, msgSpecific},
 	InvalidPlaceholderValue:                {codeInvalidPlaceholderValue, psalmInvalidPlaceholderValue, 5, shapeFormatted, msgSpecific},
+	AbstractNewStatic:                      {codeAbstractNewStatic, psalmAbstractNewStatic, 0, shapeName, msgAbstractNewStatic},
 	ImpossibleHaystackValue:                {codeImpossibleHaystackValue, psalmImpossibleHaystackValue, 4, shapeFormatted, msgSpecific},
 	InvalidReferenceAssignment:             {codeInvalidReferenceAssignment, psalmInvalidReferenceAssignment, 3, shapeFormatted, msgInvalidReferenceAssignment},
 	TooWideReferenceType:                   {codeTooWideReferenceType, psalmTooWideReferenceType, 4, shapeFormatted, msgTooWideReferenceType},

@@ -34,6 +34,7 @@ const (
 	functionArrayPush      = "array_push"
 	functionArrayUnshift   = "array_unshift"
 	functionIsNaN          = "is_nan"
+	functionIsResource     = "is_resource"
 	functionIsFinite       = "is_finite"
 	functionIsInfinite     = "is_infinite"
 	functionCtypeDigit     = "ctype_digit"
@@ -152,6 +153,7 @@ func (a *Analyzer) narrowTruthiness(cond ast.Expr, s *scope, truthy bool) {
 	}
 	a.refine(cond, s, r)
 	if key, ok := a.pathOf(cond); ok {
+		a.checksResources = a.checksResources || checksResource(key)
 		a.when(s, key, truthy)
 	} else if v, ok := ast.As[ast.Variable](cond); ok {
 		a.when(s, ast.VariableName(a.src.Text, v), truthy)
@@ -1111,14 +1113,19 @@ func (a *Analyzer) narrowSize(size ast.Expr, op token.Kind, n types.Type, s *sco
 	if n.Kind() != types.KindIntLit || !pure(size) {
 		return
 	}
-	held, ok := rangeTo(op, n.IntValue())
-	if !ok {
+	held, ranged := rangeTo(op, n.IntValue())
+	if !ranged && op != token.IsNotIdentical && op != token.IsNotEqual {
 		return
 	}
 	a.quiet++
 	current := a.expr(size, s)
 	a.quiet--
-	narrowed := a.check.Intersect(a.arena, current, a.arena.IntRange(held))
+	var narrowed types.Type
+	if ranged {
+		narrowed = a.check.Intersect(a.arena, current, a.arena.IntRange(held))
+	} else {
+		narrowed = a.check.Subtract(a.arena, current, n, &a.cases)
+	}
 	key := a.operandKey(size)
 	a.guarded(s, s.narrowPath(key, documented(narrowed)), narrowed)
 }

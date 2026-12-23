@@ -120,6 +120,7 @@ docs.php:28:1 invalid-docblock-tag @param of $m has the type int&string, which n
 docs.php:28:1 invalid-docblock-tag @param of $n has the type int<5, 1>, which no value can have
 docs.php:28:1 invalid-docblock-tag @param of $o has the type int&string, which no value can have
 docs.php:28:1 invalid-docblock-tag @param of $p has the type array<class-string<int>>, which no value can have
+docs.php:28:1 mismatching-docblock-return-type @return of Docs\names is class-string<T>, which the native string does not allow
 docs.php:28:34 unused-local-parameter Docs\names never uses its parameter $b
 docs.php:28:45 unused-local-parameter Docs\names never uses its parameter $c
 docs.php:28:56 unused-local-parameter Docs\names never uses its parameter $d

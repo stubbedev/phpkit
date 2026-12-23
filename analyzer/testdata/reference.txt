@@ -417,6 +417,7 @@ callableoffsets.php:6:94 unused-expression the result of this expression is not 
 callableoffsets.php:6:104 invalid-array-access offset 0 accessed on callable
 callableoffsets.php:6:104 possibly-invalid-function-call invoking mixed, which might not be callable
 callableoffsets.php:6:118 invalid-array-access offset 0 accessed on callable
+callableoffsets.php:6:118 mixed-method-call method __construct() called on mixed
 callableoffsets.php:6:134 invalid-array-access offset 0 accessed on callable
 callableoffsets.php:6:134 mixed-iterator foreach over mixed, which is not iterable
 callableoffsets.php:6:156 invalid-array-access offset 0 accessed on callable
@@ -691,6 +692,7 @@ castkeys.php:8:9 possibly-invalid-array-offset array key $k might have the inval
 castkeys.php:8:24 invalid-array-offset array key $b has the invalid type bool
 castkeys.php:8:39 invalid-array-offset array key $f has the invalid type float
 castkeys.php:9:11 possibly-invalid-array-offset array key $i might have the invalid type int|null
+castkeys.php:9:8 possibly-undefined-array-index offset int|null might not exist on array<int, string>
 castkeys.php:9:24 invalid-array-offset array key $b has the invalid type bool
 castkeys.php:9:43 possibly-invalid-array-offset array key $n might have the invalid type 'a'|null
 castkeys.php:9:40 undefined-array-index offset 'a'|null does not exist on array<int, string>
@@ -709,6 +711,7 @@ castkeys.php:12:8 mixed-conversion echo cannot convert mixed
 castkeys.php:12:21 invalid-array-offset array key true has the invalid type true
 castkeys.php:12:31 invalid-array-offset array key 1.0 has the invalid type 1.0
 castkeys.php:13:4 possibly-invalid-array-offset array key $k might have the invalid type string|null
+castkeys.php:13:3 possibly-undefined-array-index offset string|null might not exist on array<int, string>
 castkeys.php:15:20 mixed-conversion echo cannot convert mixed
 castkeys.php:15:33 mixed-conversion echo cannot convert mixed
 castkeys.php:16:3 invalid-offset-write offset bool cannot be written to 'abc'
@@ -802,6 +805,11 @@ classstringtemplates.php:23:59 invalid-argument argument $values of PHPStan\dump
 classstringtemplates.php:24:31 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Classstringtemplates\Box given
 classstringtemplates.php:24:59 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Classstringtemplates\Fin given
 classstringtemplates.php:26:37 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Classstringtemplates\Box<int> given
+closedresources.php:8:62 redundant-condition is_resource($r) is always true
+closedresources.php:9:68 redundant-condition is_resource($r) is always true
+closedresources.php:10:40 unwritten-property private property Closedresources\D::$r is never written
+closedresources.php:18:64 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+closedresources.php:18:81 redundant-condition is_resource($r) is always true
 closuredefaults.php:11:5 invalid-template-variance template type TValue is declared covariant but occurs in contravariant position in parameter $key of Closuredefaults\Col::every
 closuredefaults.php:9:33 unused-constructor-parameter Closuredefaults\Col::__construct never uses its parameter $items
 closuredefaults.php:23:18 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<string, mixed> given
@@ -1361,6 +1369,22 @@ deadbranches.php:20:83 possibly-null-method-call method get() called on Deadbran
 deadbranches.php:20:117 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, null given
 deadbranches.php:20:151 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array<Deadbranches\Cmd>|null given
 deadbranches.php:7:18 too-wide-property-type property Deadbranches\App::$loader is never assigned Deadbranches\Loader, so it can be removed from the property type
+decidedcalls.php:12:27 possibly-invalid-array-offset array key $p might have the invalid type string|null
+decidedcalls.php:12:16 possibly-undefined-array-index offset string|null might not exist on array<class-string, array{int, int}>
+decidedcalls.php:19:14 non-nullable-coalesce $s[0] on the left side of ?? is always set and never null
+decidedcalls.php:21:17 impossible-condition $f === null is always false
+decidedcalls.php:33:51 redundant-condition mb_strlen($v) <= 3 is always true
+decidedcalls.php:36:47 impossible-condition mb_strlen($v) > 2 is always false
+decidedcalls.php:36:9 impossible-condition in_array($v, ['æ', 'øå'], true) && mb_strlen($v) > 2 is always false
+decidedcalls.php:50:12 redundant-condition $i > 0 is always true
+decidedcalls.php:51:5 redundant-condition assert(true) is always true
+decidedcalls.php:52:12 impossible-condition 1 === 2 is always false
+decidedcalls.php:58:5 unreachable-code code after if is unreachable
+decidedcalls.php:70:13 redundant-condition is_resource($r) is always true
+decidedcalls.php:86:13 redundant-condition count($c) > 1 is always true
+decidedcalls.php:90:9 redundant-condition count($c) !== 5 is always true
+decidedcalls.php:90:28 impossible-condition count($c) >= 5 is always false
+decidedcalls.php:90:9 impossible-condition count($c) !== 5 && count($c) >= 5 is always false
 defaultassertions.php:8:13 invalid-template-variance template type TV is declared covariant but occurs in invariant position in property Defaultassertions\C::$items
 defaultassertions.php:10:24 unused-constructor-parameter Defaultassertions\C::__construct never uses its parameter $v
 defaultassertions.php:40:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-list<string>|null given
@@ -1433,6 +1457,40 @@ disjunctions.php:7:101 invalid-argument argument $values of PHPStan\dumpType exp
 disjunctions.php:7:110 possibly-undefined-variable variable $l might not be defined
 disjunctions.php:7:110 non-boolean-condition if expects a boolean, mixed given
 disjunctions.php:7:125 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
+docpartial.php:32:1 mismatching-docblock-param-type @param of $a in Docpartial\f is float|int|null, which the native float|null does not allow
+docpartial.php:32:1 mismatching-docblock-param-type @param of $b in Docpartial\f is float|int, which the native float does not allow
+docpartial.php:32:1 mismatching-docblock-param-type @param of $c in Docpartial\f is (callable(int): bool)|null, which the native callable does not allow
+docpartial.php:32:1 mismatching-docblock-param-type @param of $d in Docpartial\f is T, which the native object does not allow
+docpartial.php:32:1 mismatching-docblock-param-type @param of $e in Docpartial\f is U, which the native Docpartial\A does not allow
+docpartial.php:32:1 mismatching-docblock-param-type @param of $g in Docpartial\f is mixed, which the native int does not allow
+docpartial.php:32:1 mismatching-docblock-param-type @param of $h in Docpartial\f is string|null, which the native string does not allow
+docpartial.php:32:1 mismatching-docblock-param-type @param of $i in Docpartial\f is Docpartial\A|Docpartial\B, which the native Docpartial\A does not allow
+docpartial.php:32:1 mismatching-docblock-param-type @param of $j in Docpartial\f is Docpartial\I, which the native Docpartial\A does not allow
+docpartial.php:32:1 mismatching-docblock-param-type @param of $l in Docpartial\f is iterable<int>, which the native array does not allow
+docpartial.php:32:1 mismatching-docblock-param-type @param of $n in Docpartial\f is array<int|string>|string, which the native array does not allow
+docpartial.php:32:1 mismatching-docblock-param-type @param of $o in Docpartial\f is object, which the native Docpartial\A does not allow
+docpartial.php:32:1 mismatching-docblock-param-type @param of $p in Docpartial\f is int<1, max>|numeric-string, which the native int does not allow
+docpartial.php:32:1 mismatching-docblock-param-type @param of $s in Docpartial\f is bool|int, which the native bool does not allow
+docpartial.php:37:1 mismatching-docblock-return-type @return of Docpartial\g is int|null, which the native int does not allow
+docpartial.php:40:1 mismatching-docblock-return-type @return of Docpartial\h is float|int, which the native float does not allow
+docpartial.php:43:1 mismatching-docblock-return-type @return of Docpartial\i is array<int>|null, which the native iterable does not allow
+docpartial.php:48:16 mismatching-docblock-property-type @var of property Docpartial\C::$a is int|null, which its native type int does not allow
+docpartial.php:50:18 mismatching-docblock-property-type @var of property Docpartial\C::$b is float|int, which its native type float does not allow
+docpartial.php:52:5 mismatching-docblock-constant-type constant Docpartial\C::D is documented as int|string, which its type int does not allow
+docpartial.php:55:5 mismatching-docblock-param-type @param of $x in m is Docpartial\C|null, which the native Docpartial\C does not allow
+docpartial.php:55:5 mismatching-docblock-return-type @return of m is static(Docpartial\C)|null, which the native static(Docpartial\C) does not allow
+docpartial.php:61:1 mismatching-docblock-param-type @param of $x in Docpartial\v is int|null, which the native int does not allow
+dynamicstatics.php:16:17 dynamic-name-access a method is accessed by a dynamic name
+dynamicstatics.php:16:36 invalid-argument argument $b of Dynamicstatics\A::one expects string, mixed given
+dynamicstatics.php:16:36 invalid-argument argument $b of Dynamicstatics\A::two expects int, mixed given
+dynamicstatics.php:21:9 dynamic-name-access a method is accessed by a dynamic name
+dynamicstatics.php:21:9 non-existent-method method Dynamicstatics\A::three() does not exist
+dynamicstatics.php:23:16 dynamic-name-access a method is accessed by a dynamic name
+dynamicstatics.php:23:35 invalid-argument argument $b of Dynamicstatics\A::two expects int, 'b' given
+dynamicstatics.php:38:16 abstract-new-static new static() in a static method of abstract Dynamicstatics\A fails when the method is called on that class
+dynamicstatics.php:49:13 non-boolean-condition if expects a boolean, mixed given
+dynamicstatics.php:50:24 mixed-method-call method __construct() called on mixed
+dynamicstatics.php:53:20 mixed-method-call method __construct() called on mixed
 elementwrites.php:6:141 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<Elementwrites\O> given
 elementwrites.php:7:152 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<Elementwrites\O> given
 elementwrites.php:8:150 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<mixed> given
@@ -4280,8 +4338,10 @@ typedoffsets.php:21:8 possibly-undefined-array-index offset string|null might no
 typedoffsets.php:22:11 possibly-invalid-array-offset array key $m might have the invalid type mixed
 typedoffsets.php:22:8 possibly-undefined-array-index offset mixed might not exist on array<string, int>|null
 typedoffsets.php:23:11 possibly-invalid-array-offset array key $sn might have the invalid type string|null
+typedoffsets.php:23:8 possibly-undefined-array-index offset string|null might not exist on array<class-string, int>
 typedoffsets.php:25:12 possibly-invalid-array-offset array key $sn might have the invalid type string|null
 typedoffsets.php:26:12 possibly-invalid-array-offset array key $sn might have the invalid type string|null
+typedoffsets.php:26:8 possibly-undefined-array-index offset string|null might not exist on array<int, int>
 typedoffsets.php:29:8 possibly-undefined-array-index offset int might not exist on list<int>|null
 typedoffsets.php:30:8 possibly-undefined-array-index offset 0 might not exist on list<int>|null
 typedoffsets.php:31:8 possibly-undefined-array-index offset string might not exist on list<int>|null

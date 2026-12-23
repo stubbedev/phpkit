@@ -801,6 +801,8 @@
 1 possibly-invalid-argument "nullabledocs.php" "argument $string of strlen expects string, non-empty-string|null given"
 2 possibly-invalid-argument "nullabledocs.php" "argument $string of strlen expects string, string|null given"
 1 redundant-condition "nullabledocs.php" "$p->a === null is always true"
+1 mismatching-docblock-param-type "nullabledocs.php" "@param of $x in App\\NullableDocs\\any is T, which the native string|null does not allow"
+1 mismatching-docblock-return-type "nullabledocs.php" "@return of App\\NullableDocs\\any is T, which the native string|null does not allow"
 1 unused-pure-result "nullabledocs.php" "calling strlen on its own has no effect: it is pure and its result is not used"
 1 too-wide-return-type "nullabledocs.php" "App\\NullableDocs\\any never returns string, so it can be removed from the return type"
 1 too-wide-return-type "nullabledocs.php" "App\\NullableDocs\\lost never returns string, so it can be removed from the return type"

@@ -2,6 +2,7 @@ anonymousbodies.php:7:21 too-wide-property-type property AnonymousBodies\Outer::
 app.php:60:25 array-values-of-list array_values of list<string>, which is already a list, has no effect
 byrefcallables.php:18:5 unused-expression the result of this expression is not used
 calibration.php:281:1 undetermined-template @template T of Calibration\unresolvedBag is not used by any parameter
+callables.php:31:1 mismatching-docblock-param-type @param of $callback in Clean\Callables\numbers is (callable(int): int)|float, which the native callable does not allow
 calledmethods.php:137:5 void-without-effects App\CalledMethods\Lazy::prepare returns nothing and has no effects
 closurebind.php:7:28 unread-property private property ClosureBinding\Request::$format is never read
 closurebind.php:9:17 unread-property private property ClosureBinding\Request::$code is never read

@@ -2472,6 +2472,9 @@ func (a *Analyzer) newExpr(n ast.New, s *scope) types.Type {
 	} else if late == types.Static {
 		a.genericNewStatic(k, n.Span())
 	}
+	if late == types.Static && k.Decl().Flags()&symbols.Abstract != 0 && a.fn.static {
+		a.report(named(AbstractNewStatic, n.Span(), a.declaringName(k)))
+	}
 	t := a.construct(n, k, late, property, s)
 	a.constructed(n, k)
 	return t
@@ -3661,7 +3664,10 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 	if !named {
 		constant := constantNames(a.dynamicMethod(c.Name(), c.Args(), s))
 		a.provenName(constant, c.Name(), accessedMethod)
-		if constant.NumAtoms() == 1 {
+		switch {
+		case constant.IsUnion() && ok && target.receiver.NumAtoms() == 1:
+			return a.staticCallNamed(c, target, constant, s)
+		case constant.NumAtoms() == 1:
 			name, named = constant.Literal(), true
 		}
 	}
@@ -3753,6 +3759,27 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 	t = a.recalled(c.Expr(), d, t, s)
 	a.staticStateWritten(k, look.Member(), s)
 	return t
+}
+
+func (a *Analyzer) staticCallNamed(c ast.StaticCall, target classTarget, named types.Type, s *scope) types.Type {
+	k, receiver := target.class, target.receiver
+	args := a.arguments(c.Args(), s, a.declaredMethod(StaticCall, k, receiver, named.Atom(0).Literal(), c.Span()))
+	defer a.dropArguments(args)
+	defer a.leaveCallee(a.enterCallee(c.ID()))
+	a.unknownCallee(c.Span())
+	if c.Args().RestPlaceholder() {
+		return a.firstClass()
+	}
+	return a.eachName(named, func(name string) types.Type {
+		look, found := k.Method(name)
+		if !found {
+			t, _ := a.missingMethod(StaticCall, accessOf(k, receiver, name), args, c.Span())
+			return t
+		}
+		a.staticAccess(k, look, c.Span(), s)
+		a.impure(look.Member(), k, args, c.Span())
+		return a.callLookup(StaticCall, k, look, receiver, args, c.Span())
+	})
 }
 
 func staticMethod(k codex.Class, name string) bool {

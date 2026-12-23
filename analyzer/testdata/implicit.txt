@@ -253,6 +253,7 @@ callbackresults.php:44:18 invalid-argument argument $iterator of iterator_apply 
 callbackresults.php:45:3 mixed-method-call method foo() called on mixed
 callbackresults.php:46:3 mixed-method-call method foo() called on mixed
 callbackresults.php:47:23 invalid-argument argument $type of Callbackresults\show expects Callbackresults\Nothing, object given
+callbackresults.php:48:12 mixed-method-call method __construct() called on mixed
 callbackresults.php:48:23 invalid-argument argument $type of Callbackresults\show expects Callbackresults\Nothing, object given
 callbackresults.php:49:12 invalid-instantiation cannot create an object from a value of type int
 callbackresults.php:49:23 invalid-argument argument $type of Callbackresults\show expects Callbackresults\Nothing, mixed given
@@ -271,7 +272,9 @@ calledcallables.php:10:5 mixed-method-call method foo() called on mixed
 calledcallables.php:11:5 mixed-method-call method foo() called on mixed
 calledcallables.php:13:5 mixed-method-call method foo() called on mixed
 calledcallables.php:15:5 mixed-method-call method foo() called on mixed
+calledcallables.php:16:24 mixed-method-call method __construct() called on mixed
 calledcallables.php:17:5 mixed-method-call method foo() called on mixed
+calledcallables.php:18:24 mixed-method-call method __construct() called on mixed
 calledcallables.php:19:5 invalid-method-call method foo() called on 1|object
 calledcallables.php:20:54 non-existent-method method object::foo() does not exist
 calledcallables.php:20:70 invalid-argument argument $type of Calledcallables\show expects Calledcallables\Nothing, object given
@@ -1489,6 +1492,7 @@ mixedcoalesce.php:34:14 invalid-argument argument $type of Mixedcoalesce\show ex
 mixedcoalesce.php:35:14 invalid-argument argument $type of Mixedcoalesce\show expects Mixedcoalesce\Nothing, mixed given
 mixedcoalesce.php:36:14 invalid-argument argument $type of Mixedcoalesce\show expects Mixedcoalesce\Nothing, mixed given
 mixedcoalesce.php:37:14 invalid-argument argument $type of Mixedcoalesce\show expects Mixedcoalesce\Nothing, object given
+mixedcoalesce.php:38:18 mixed-method-call method __construct() called on mixed
 mixedcoalesce.php:38:14 invalid-argument argument $type of Mixedcoalesce\show expects Mixedcoalesce\Nothing, object given
 mixedcoalesce.php:39:14 mixed-method-call method foo() called on mixed
 mixedcoalesce.php:39:14 invalid-argument argument $type of Mixedcoalesce\show expects Mixedcoalesce\Nothing, mixed given

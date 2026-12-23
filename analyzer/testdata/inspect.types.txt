@@ -10343,6 +10343,7 @@ namedoffsets.php:15:5 unread-variable variable $mac is never read
 33:9 $forwarded = [self::of(1), static::of(1), parent::of(1)] => array{static(Inspect\NamedStatic\Decimal), static(Inspect\NamedStatic\Decimal), static(Inspect\NamedStatic\Decimal)}
 33:9 scope $ancestor: Inspect\NamedStatic\Number, $own: Inspect\NamedStatic\Decimal
 namedstatic.php:9:16 unsafe-new-static new static() in Inspect\NamedStatic\Number is unsafe: a subclass can change the constructor
+namedstatic.php:9:16 abstract-new-static new static() in a static method of abstract Inspect\NamedStatic\Number fails when the method is called on that class
 namedstatic.php:23:9 unread-variable variable $ancestor is never read
 namedstatic.php:24:9 unread-variable variable $own is never read
 namedstatic.php:25:9 unread-variable variable $forwarded is never read
