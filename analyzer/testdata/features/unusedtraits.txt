@@ -1,3 +1,4 @@
+3:3 [8.0, 8.4] non-existent-class class Missing does not exist
 4:7 [8.0, 8.4] trait-unused trait Features\UnusedTraits\T is used by no analysed class, so its methods are not analysed
 9:3 [8.0, 8.4] non-existent-class class Missing does not exist
 11:7 [8.0, 8.4] non-existent-class class Missing does not exist

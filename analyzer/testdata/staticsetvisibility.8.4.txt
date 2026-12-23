@@ -8,4 +8,5 @@ staticsetvisibility.php:74:5 inaccessible-property property StaticSetVisibility\
 staticsetvisibility.php:76:5 inaccessible-property property StaticSetVisibility\Tallied::$implied is not visible here
 staticsetvisibility.php:77:5 inaccessible-property property StaticSetVisibility\Retallied::$own is not visible here
 staticsetvisibility.php:78:10 inaccessible-property property StaticSetVisibility\Tallied::$guarded is not visible here
+staticsetvisibility.php:91:36 invalid-property-declaration property StaticSetVisibility\OtherwiseInvalid::$hooked is virtual and only has one hook, so it cannot have a visibility of its own for writes
 staticsetvisibility.php:87:43 unread-property private property StaticSetVisibility\OtherwiseInvalid::$sealed is never read

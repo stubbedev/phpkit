@@ -1,11 +1,8 @@
 abstractproperties.php:17:1 unimplemented-property class AbstractProperties\Empties does not implement the get hook of property AbstractProperties\Sized::$label
 abstractproperties.php:17:1 unimplemented-property class AbstractProperties\Empties does not implement the set hook of property AbstractProperties\Sized::$label
 abstractproperties.php:17:1 unimplemented-property class AbstractProperties\Empties does not implement the get hook of property AbstractProperties\Sized::$size
-abstractproperties.php:22:19 incompatible-property-override property AbstractProperties\ReadsOnly::$label overrides property AbstractProperties\Sized::$label, which can be written
 abstractproperties.php:19:1 unimplemented-property class AbstractProperties\ReadsOnly does not implement the set hook of property AbstractProperties\Sized::$label
 abstractproperties.php:32:1 unimplemented-property class AbstractProperties\Unnamed does not implement the set hook of property AbstractProperties\Shape::$name
-abstractproperties.php:40:19 incompatible-property-override property AbstractProperties\Named::$name overrides property AbstractProperties\Shape::$name, which can be read
-abstractproperties.php:55:16 incompatible-property-override property AbstractProperties\Now::$size overrides property AbstractProperties\Sized::$size, which can be read
 abstractproperties.php:53:1 unimplemented-property class AbstractProperties\Now does not implement the get hook of property AbstractProperties\Sized::$size
 abstractproperties.php:64:1 unimplemented-property class AbstractProperties\Unmeasured does not implement the get hook of property AbstractProperties\Measured::$width
 abstractproperties.php:69:1 unimplemented-property class AbstractProperties\Colour does not implement the get hook of property AbstractProperties\Sized::$label
@@ -142,6 +139,36 @@ callablepairs.php:92:14 possibly-invalid-argument argument $c of CallablePairs\t
 callablepairs.php:109:18 possibly-invalid-argument argument $c of CallablePairs\take expects callable, array{object, 'm'} given
 callablescalar.php:20:10 invalid-argument argument $s of Checks\CallableScalar\text expects string, callable given
 callablescalar.php:21:11 invalid-argument argument $n of Checks\CallableScalar\count expects int|null, callable given
+captures.php:5:35 duplicate-declaration the closure uses $x twice
+captures.php:5:14 unused-closure-use function never uses the $x it captures
+captures.php:5:14 unused-closure-use function never uses the $x it captures
+captures.php:9:33 duplicate-declaration $x is both a parameter and a use of the closure
+captures.php:9:14 unused-closure-use function never uses the $x it captures
+captures.php:21:35 duplicate-declaration the closure uses $x twice
+captures.php:25:23 invalid-variable-name $this cannot be a closure's use
+captures.php:25:23 undefined-variable variable $this is not defined
+captures.php:29:15 dead-catch Exception is caught, but the try block never throws it
+captures.php:29:26 invalid-variable-name $this cannot be a caught exception
+captures.php:33:1 missing-return-type Captures\Case8\f has no return type
+captures.php:33:16 invalid-variable-name $this cannot be a static variable
+captures.php:37:1 missing-return-type Captures\Case9\f has no return type
+captures.php:37:16 invalid-variable-name $this cannot be a global statement
+captures.php:41:10 empty-iterator foreach over array{}, which is always empty
+captures.php:41:16 invalid-variable-name $this cannot be the target of an assignment
+captures.php:45:10 empty-iterator foreach over array{}, which is always empty
+captures.php:45:16 invalid-variable-name $this cannot be the target of an assignment
+captures.php:49:2 invalid-variable-name $this cannot be the target of an assignment
+captures.php:53:1 invalid-variable-name $this cannot be the target of an assignment
+captures.php:57:1 invalid-variable-name $this cannot be the target of an assignment
+captures.php:73:1 missing-parameter-type Captures\Case18\f has parameter $this with no type
+captures.php:73:1 missing-return-type Captures\Case18\f has no return type
+captures.php:73:12 invalid-variable-name $this cannot be a parameter
+captures.php:77:1 missing-return-type Captures\Case19\f has no return type
+captures.php:77:16 invalid-variable-name $this cannot be the target of an assignment
+captures.php:89:17 undefined-variable variable $b is not defined
+captures.php:97:10 invalid-iterator foreach over 1, which is not iterable
+captures.php:101:1 invalid-assignment-target strlen('x') cannot be assigned to
+captures.php:105:1 invalid-array-access offset 0 accessed on 1
 castable.php:30:10 uncastable-array-values argument #2 of implode expects an array of values castable to string, list<stdClass> given
 castable.php:32:10 uncastable-array-values argument #2 of implode expects an array of values castable to string, list<array<int>|int> given
 castable.php:33:10 uncastable-array-values argument #2 of implode expects an array of values castable to string, list<object> given
@@ -169,6 +196,231 @@ castable.php:52:5 uncastable-array-values argument #1 of array_fill_keys expects
 castable.php:53:5 uncastable-array-values argument #1 of sort expects an array of values castable to string, list<stdClass> given
 castable.php:54:10 uncastable-array-values argument #2 of implode expects an array of values castable to string, list<callable> given
 castable.php:56:5 uncastable-array-values argument #1 of sort expects an array of values castable to float, list<callable> given
+classmembers.php:5:1 missing-parameter-type ClassMembers\Case1\f has parameter $x with no type
+classmembers.php:5:1 missing-return-type ClassMembers\Case1\f has no return type
+classmembers.php:9:1 missing-return-type ClassMembers\Case2\f has no return type
+classmembers.php:13:23 invalid-variable-name $_GET cannot be a closure's use
+classmembers.php:18:20 invalid-class-alias int is reserved, so it cannot be the alias of a class
+classmembers.php:23:22 invalid-class-alias self is reserved, so it cannot be the alias of a class
+classmembers.php:37:3 invalid-attribute-target #[AllowDynamicProperties] cannot be used on a trait
+classmembers.php:37:34 trait-unused trait ClassMembers\Case8\T is used by no analysed class, so its methods are not analysed
+classmembers.php:41:3 invalid-attribute-target #[AllowDynamicProperties] cannot be used on an interface
+classmembers.php:45:3 invalid-attribute-target #[AllowDynamicProperties] cannot be used on an enum
+classmembers.php:49:3 invalid-attribute-target #[AllowDynamicProperties] cannot be used on a readonly class
+classmembers.php:57:3 invalid-attribute-target #[Attribute] cannot be used on a trait
+classmembers.php:57:21 trait-unused trait ClassMembers\Case13\T is used by no analysed class, so its methods are not analysed
+classmembers.php:61:3 invalid-attribute-target #[Attribute] cannot be used on an interface
+classmembers.php:65:3 invalid-attribute-target #[Attribute] cannot be used on an enum
+classmembers.php:69:3 invalid-attribute-target #[Attribute] cannot be used on an abstract class
+classmembers.php:73:13 invalid-attribute-target #[NoDiscard] cannot be used on a __clone method
+classmembers.php:77:13 invalid-attribute-target #[NoDiscard] cannot be used on a constructor
+classmembers.php:81:39 invalid-no-discard #[\NoDiscard] cannot be used on ClassMembers\Case19\C::f, which returns nothing
+classmembers.php:85:39 invalid-no-discard #[\NoDiscard] cannot be used on ClassMembers\Case20\C::f, which returns nothing
+classmembers.php:89:11 missing-return-type ClassMembers\Case21\C::f has no return type
+classmembers.php:93:29 invalid-attribute-target #[NoDiscard] cannot be used on a property hook
+classmembers.php:97:29 invalid-no-discard #[\NoDiscard] cannot be used on ClassMembers\Case23\f, which returns nothing
+classmembers.php:101:35 invalid-property-declaration property ClassMembers\Case24\C::$a is virtual and only has one hook, so it cannot have a visibility of its own for writes
+classmembers.php:109:35 invalid-property-declaration property ClassMembers\Case26\C::$a is virtual and only has one hook, so it cannot have a visibility of its own for writes
+classmembers.php:121:53 invalid-property-declaration property ClassMembers\Case29\C::$a is virtual and only has one hook, so it cannot have a visibility of its own for writes
+classmembers.php:125:55 invalid-property-declaration property ClassMembers\Case30\C::$a is virtual and only has one hook, so it cannot have a visibility of its own for writes
+classmembers.php:129:41 invalid-property-declaration property ClassMembers\Case31\C::$a is virtual and only has one hook, so it cannot have a visibility of its own for writes
+classmembers.php:133:11 missing-return-type ClassMembers\Case32\C::f has no return type
+classmembers.php:133:31 outside-class-scope parent is used in ClassMembers\Case32\C, which does not extend a class
+classmembers.php:137:18 missing-property-type property ClassMembers\Case33\P::$a has no type
+classmembers.php:138:28 missing-property-type property ClassMembers\Case33\C::$a has no type
+classmembers.php:138:33 get-hook-no-read the get hook of non-virtual property ClassMembers\Case33\C::$a does not read its value
+classmembers.php:142:18 missing-property-type property ClassMembers\Case34\P::$a has no type
+classmembers.php:143:28 missing-property-type property ClassMembers\Case34\C::$a has no type
+classmembers.php:143:33 get-hook-no-read the get hook of non-virtual property ClassMembers\Case34\C::$a does not read its value
+classmembers.php:147:18 missing-property-type property ClassMembers\Case35\P::$a has no type
+classmembers.php:148:28 missing-property-type property ClassMembers\Case35\C::$a has no type
+classmembers.php:152:18 missing-property-type property ClassMembers\Case36\P::$a has no type
+classmembers.php:153:28 missing-property-type property ClassMembers\Case36\C::$a has no type
+classmembers.php:158:38 incompatible-property-override property ClassMembers\Case37\C::$p overrides property ClassMembers\Case37\I::$p, whose set hook takes int|string
+classmembers.php:167:22 missing-property-type property ClassMembers\Case39\I::$p has no type
+classmembers.php:168:31 incompatible-property-override property ClassMembers\Case39\C::$p overrides property ClassMembers\Case39\I::$p, whose get hook returns by reference
+classmembers.php:168:31 missing-property-type property ClassMembers\Case39\C::$p has no type
+classmembers.php:172:22 missing-property-type property ClassMembers\Case40\I::$p has no type
+classmembers.php:173:31 missing-property-type property ClassMembers\Case40\C::$p has no type
+classmembers.php:177:22 missing-property-type property ClassMembers\Case41\I::$p has no type
+classmembers.php:178:31 missing-property-type property ClassMembers\Case41\C::$p has no type
+classmembers.php:182:34 invalid-set-hook-parameter the set hook of property ClassMembers\Case42\C::$p takes int, which does not cover the type string of the property
+classmembers.php:190:34 invalid-set-hook-parameter the set hook of property ClassMembers\Case44\C::$p takes mixed, which does not cover the type string of the property
+classmembers.php:194:27 invalid-set-hook-parameter the set hook of property ClassMembers\Case45\C::$p takes string, which does not cover the type mixed of the property
+classmembers.php:194:18 missing-property-type property ClassMembers\Case45\C::$p has no type
+classmembers.php:199:35 incompatible-property-override property ClassMembers\Case46\B::$p overrides property ClassMembers\Case46\A::$p, whose set hook takes int|string
+classmembers.php:204:48 invalid-set-hook-parameter the set hook of property ClassMembers\Case47\B::$p takes int, which does not cover the type int|string of the property
+classmembers.php:204:44 unassigned-set-hook the set hook of ClassMembers\Case47\B::$p does not assign the property on every path
+classmembers.php:208:36 invalid-return-statement ClassMembers\Case48\C::__debugInfo returns 1, declared array<mixed, mixed>|null
+classmembers.php:212:11 missing-return-type ClassMembers\Case49\C::f has no return type
+classmembers.php:216:15 missing-return-type ClassMembers\Case50\I::f has no return type
+classmembers.php:217:20 missing-return-type ClassMembers\Case50\P::f has no return type
+classmembers.php:218:34 incompatible-override ClassMembers\Case50\C::f() is static, unlike the overridden method of ClassMembers\Case50\I
+classmembers.php:218:34 missing-return-type ClassMembers\Case50\C::f has no return type
+classmembers.php:226:18 missing-property-type property ClassMembers\Case52\A::$x has no type
+classmembers.php:227:31 incompatible-property-override property ClassMembers\Case52\B::$x overrides property ClassMembers\Case52\A::$x, which is public
+classmembers.php:227:31 missing-property-type property ClassMembers\Case52\B::$x has no type
+classmembers.php:231:29 duplicate-member property ClassMembers\Case53\C::$a is declared more than once
+classmembers.php:231:18 missing-property-type property ClassMembers\Case53\C::$a has no type
+classmembers.php:231:29 missing-property-type property ClassMembers\Case53\C::$a has no type
+classmembers.php:235:36 duplicate-member method ClassMembers\Case54\C::F() is declared more than once
+classmembers.php:235:11 missing-return-type ClassMembers\Case54\C::f has no return type
+classmembers.php:239:24 duplicate-member constant ClassMembers\Case55\C::A is declared more than once
+classmembers.php:243:23 duplicate-member case ClassMembers\Case56\E::A is declared more than once
+classmembers.php:247:1 duplicate-enum-value case ClassMembers\Case57\E::B repeats the value 1
+classmembers.php:263:18 missing-property-type property ClassMembers\Case61\P::$a has no type
+classmembers.php:264:28 missing-property-type property ClassMembers\Case61\C::$a has no type
+classmembers.php:264:33 get-hook-no-read the get hook of non-virtual property ClassMembers\Case61\C::$a does not read its value
+classmembers.php:268:18 missing-property-type property ClassMembers\Case62\P::$a has no type
+classmembers.php:269:28 missing-property-type property ClassMembers\Case62\C::$a has no type
+classmembers.php:269:33 unassigned-set-hook the set hook of ClassMembers\Case62\C::$a does not assign the property on every path
+classmembers.php:274:37 get-hook-no-read the get hook of non-virtual property ClassMembers\Case63\C::$a does not read its value
+classmembers.php:278:18 missing-property-type property ClassMembers\Case64\P::$a has no type
+classmembers.php:279:28 missing-property-type property ClassMembers\Case64\C::$a has no type
+classmembers.php:279:59 unwritable-property property ClassMembers\Case64\C::$a cannot be written
+classmembers.php:283:36 missing-property-type property ClassMembers\Case65\P::$a has no type
+classmembers.php:284:28 missing-property-type property ClassMembers\Case65\C::$a has no type
+classmembers.php:284:59 unwritable-property property ClassMembers\Case65\C::$a cannot be written
+classmembers.php:288:18 missing-property-type property ClassMembers\Case66\P::$a has no type
+classmembers.php:289:28 missing-property-type property ClassMembers\Case66\C::$a has no type
+classmembers.php:293:18 missing-property-type property ClassMembers\Case67\P::$a has no type
+classmembers.php:294:28 missing-property-type property ClassMembers\Case67\C::$a has no type
+classmembers.php:298:19 missing-property-type property ClassMembers\Case68\P::$a has no type
+classmembers.php:298:19 unread-property private property ClassMembers\Case68\P::$a is never read
+classmembers.php:299:28 missing-property-type property ClassMembers\Case68\C::$a has no type
+classmembers.php:299:59 unwritable-property property ClassMembers\Case68\C::$a cannot be written
+classmembers.php:303:18 missing-property-type property ClassMembers\Case69\G::$a has no type
+classmembers.php:304:28 missing-property-type property ClassMembers\Case69\P::$a has no type
+classmembers.php:304:33 get-hook-no-read the get hook of non-virtual property ClassMembers\Case69\P::$a does not read its value
+classmembers.php:305:28 missing-property-type property ClassMembers\Case69\C::$a has no type
+classmembers.php:309:18 missing-property-type property ClassMembers\Case70\C::$a has no type
+classmembers.php:309:49 unwritable-property property ClassMembers\Case70\C::$a cannot be written
+classmembers.php:313:18 missing-property-type property ClassMembers\Case71\P::$a has no type
+classmembers.php:314:41 incompatible-property-override property ClassMembers\Case71\C::$a overrides property ClassMembers\Case71\P::$a, which is public for writes
+classmembers.php:314:41 missing-property-type property ClassMembers\Case71\C::$a has no type
+classmembers.php:314:46 get-hook-no-read the get hook of non-virtual property ClassMembers\Case71\C::$a does not read its value
+classmembers.php:318:31 invalid-property-declaration property ClassMembers\Case72\C::$a is virtual and only has one hook, so it cannot have a visibility of its own for writes
+classmembers.php:318:31 missing-property-type property ClassMembers\Case72\C::$a has no type
+classmembers.php:318:72 missing-property-type property ClassMembers\Case72\C::$b has no type
+classmembers.php:318:72 unwritten-property private property ClassMembers\Case72\C::$b is never written
+classmembers.php:333:35 incompatible-property-override property ClassMembers\Case75\C::$p overrides property ClassMembers\Case75\P::$p, whose set hook takes int|string
+classmembers.php:338:35 incompatible-property-override property ClassMembers\Case76\C::$p overrides property ClassMembers\Case76\P::$p, whose set hook takes int|string
+classmembers.php:348:35 incompatible-property-override property ClassMembers\Case78\C::$p overrides property ClassMembers\Case78\P::$p, whose set hook takes int|string
+classmembers.php:352:18 missing-property-type property ClassMembers\Case79\P::$p has no type
+classmembers.php:353:28 incompatible-property-override property ClassMembers\Case79\C::$p overrides property ClassMembers\Case79\P::$p, whose get hook returns by reference
+classmembers.php:353:28 missing-property-type property ClassMembers\Case79\C::$p has no type
+classmembers.php:357:18 missing-property-type property ClassMembers\Case80\P::$p has no type
+classmembers.php:358:28 missing-property-type property ClassMembers\Case80\C::$p has no type
+classmembers.php:373:42 incompatible-property-override property ClassMembers\Case83\C::$p overrides property ClassMembers\Case83\I::$p, which has the type int
+classmembers.php:385:35 invalid-return-statement ClassMembers\Case86\C::__toString returns 1, declared string
+classmembers.php:389:35 invalid-return-statement ClassMembers\Case87\C::__toString returns array{}, declared string
+classmembers.php:393:36 invalid-return-statement ClassMembers\Case88\C::__serialize returns 1, declared array<mixed, mixed>
+classmembers.php:397:32 invalid-return-statement ClassMembers\Case89\C::__sleep returns 1, declared array<int, string>
+classmembers.php:401:11 missing-parameter-type ClassMembers\Case90\C::__isset has parameter $n with no type
+classmembers.php:401:34 invalid-return-statement ClassMembers\Case90\C::__isset returns array{}, declared bool
+classmembers.php:405:11 missing-parameter-type ClassMembers\Case91\C::__set_state has parameter $n with no type
+classmembers.php:409:11 missing-return-type ClassMembers\Case92\C::__get has no return type
+classmembers.php:413:11 missing-parameter-type ClassMembers\Case93\C::__call has parameter $a with no type
+classmembers.php:413:11 missing-return-type ClassMembers\Case93\C::__call has no return type
+classmembers.php:417:11 missing-parameter-type ClassMembers\Case94\C::__call has parameter $a with no type
+classmembers.php:417:11 missing-parameter-type ClassMembers\Case94\C::__call has parameter $b with no type
+classmembers.php:417:11 missing-return-type ClassMembers\Case94\C::__call has no return type
+classmembers.php:421:11 missing-parameter-type ClassMembers\Case95\C::__callStatic has parameter $a with no type
+classmembers.php:421:11 missing-parameter-type ClassMembers\Case95\C::__callStatic has parameter $b with no type
+classmembers.php:421:11 missing-return-type ClassMembers\Case95\C::__callStatic has no return type
+classmembers.php:425:11 missing-parameter-type ClassMembers\Case96\C::__set has parameter $a with no type
+classmembers.php:429:11 missing-parameter-type ClassMembers\Case97\C::__clone has parameter $a with no type
+classmembers.php:433:11 missing-parameter-type ClassMembers\Case98\C::__get has parameter $a with no type
+classmembers.php:433:11 missing-return-type ClassMembers\Case98\C::__get has no return type
+classmembers.php:437:11 missing-parameter-type ClassMembers\Case99\C::__isset has parameter $a with no type
+classmembers.php:437:37 missing-return-statement ClassMembers\Case99\C::__isset can end without returning bool
+classmembers.php:441:11 missing-parameter-type ClassMembers\Case100\C::__invoke has parameter $a with no type
+classmembers.php:441:11 missing-return-type ClassMembers\Case100\C::__invoke has no return type
+classmembers.php:445:11 missing-parameter-type ClassMembers\Case101\C::__destruct has parameter $a with no type
+classmembers.php:449:11 invalid-constructor-declaration constructor of ClassMembers\Case102\C declares a return type
+classmembers.php:453:11 missing-return-type ClassMembers\Case103\C::__get has no return type
+classmembers.php:457:11 non-public-magic-method magic method ClassMembers\Case104\C::__get() must be public
+classmembers.php:457:11 missing-parameter-type ClassMembers\Case104\C::__get has parameter $a with no type
+classmembers.php:457:11 missing-return-type ClassMembers\Case104\C::__get has no return type
+classmembers.php:457:11 unused-method private method ClassMembers\Case104\C::__get() is never called
+classmembers.php:461:7 trait-unused trait ClassMembers\Case105\T is used by no analysed class, so its methods are not analysed
+classmembers.php:465:7 trait-unused trait ClassMembers\Case106\T is used by no analysed class, so its methods are not analysed
+classmembers.php:469:7 trait-unused trait ClassMembers\Case107\T is used by no analysed class, so its methods are not analysed
+classmembers.php:473:7 trait-unused trait ClassMembers\Case108\T is used by no analysed class, so its methods are not analysed
+classmembers.php:477:51 invalid-return-statement ClassMembers\Case109\C::foo returns $this(ClassMembers\Case109\C), declared ClassMembers\Case109\C&Iterator
+classmembers.php:490:33 unresolvable-native-type the return value has the type ClassMembers\Case112\E&Iterator, which no value has
+classmembers.php:494:7 trait-unused trait ClassMembers\Case113\T is used by no analysed class, so its methods are not analysed
+classmembers.php:498:18 missing-property-type property ClassMembers\Case114\C::$a has no type
+classmembers.php:498:35 missing-return-type ClassMembers\Case114\C::f has no return type
+classmembers.php:498:57 outside-class-scope parent is used in ClassMembers\Case114\C, which does not extend a class
+classmembers.php:502:18 missing-property-type property ClassMembers\Case115\P::$a has no type
+classmembers.php:502:29 missing-property-type property ClassMembers\Case115\P::$b has no type
+classmembers.php:503:28 missing-property-type property ClassMembers\Case115\C::$a has no type
+classmembers.php:503:33 get-hook-no-read the get hook of non-virtual property ClassMembers\Case115\C::$a does not read its value
+classmembers.php:507:18 missing-property-type property ClassMembers\Case116\P::$a has no type
+classmembers.php:508:28 missing-property-type property ClassMembers\Case116\C::$a has no type
+classmembers.php:508:33 get-hook-no-read the get hook of non-virtual property ClassMembers\Case116\C::$a does not read its value
+classmembers.php:512:18 missing-property-type property ClassMembers\Case117\P::$a has no type
+classmembers.php:513:28 missing-property-type property ClassMembers\Case117\C::$a has no type
+classmembers.php:513:33 get-hook-no-read the get hook of non-virtual property ClassMembers\Case117\C::$a does not read its value
+classmembers.php:513:40 static-access-mismatch property ClassMembers\Case117\P::$a is not static, but is accessed statically
+classmembers.php:517:18 missing-property-type property ClassMembers\Case118\C::$a has no type
+classmembers.php:522:18 missing-property-type property ClassMembers\Case119\P::$a has no type
+classmembers.php:523:28 missing-property-type property ClassMembers\Case119\C::$a has no type
+classmembers.php:523:33 get-hook-no-read the get hook of non-virtual property ClassMembers\Case119\C::$a does not read its value
+classmembers.php:523:40 non-existent-property property ClassMembers\Case119\One::$a does not exist
+classmembers.php:527:18 missing-property-type property ClassMembers\Case120\A::$p has no type
+classmembers.php:528:46 invalid-override-attribute the get hook of property ClassMembers\Case120\B::$p is marked #[Override] but overrides nothing
+classmembers.php:528:28 missing-property-type property ClassMembers\Case120\B::$p has no type
+classmembers.php:532:18 missing-property-type property ClassMembers\Case121\A::$p has no type
+classmembers.php:533:28 missing-property-type property ClassMembers\Case121\B::$p has no type
+classmembers.php:537:18 missing-property-type property ClassMembers\Case122\A::$p has no type
+classmembers.php:538:28 missing-property-type property ClassMembers\Case122\B::$p has no type
+classmembers.php:538:33 get-hook-no-read the get hook of non-virtual property ClassMembers\Case122\B::$p does not read its value
+classmembers.php:542:22 missing-property-type property ClassMembers\Case123\I::$p has no type
+classmembers.php:543:31 missing-property-type property ClassMembers\Case123\B::$p has no type
+classmembers.php:547:22 missing-property-type property ClassMembers\Case124\I::$p has no type
+classmembers.php:548:59 invalid-override-attribute the set hook of property ClassMembers\Case124\B::$p is marked #[Override] but overrides nothing
+classmembers.php:548:31 missing-property-type property ClassMembers\Case124\B::$p has no type
+classmembers.php:552:19 missing-property-type property ClassMembers\Case125\A::$p has no type
+classmembers.php:552:19 unread-property private property ClassMembers\Case125\A::$p is never read
+classmembers.php:553:46 invalid-override-attribute the get hook of property ClassMembers\Case125\B::$p is marked #[Override] but overrides nothing
+classmembers.php:553:28 missing-property-type property ClassMembers\Case125\B::$p has no type
+classmembers.php:557:18 missing-property-type property ClassMembers\Case126\P::$a has no type
+classmembers.php:558:28 missing-property-type property ClassMembers\Case126\C::$a has no type
+classmembers.php:562:18 missing-property-type property ClassMembers\Case127\P::$a has no type
+classmembers.php:563:28 missing-property-type property ClassMembers\Case127\C::$a has no type
+classmembers.php:563:33 get-hook-no-read the get hook of non-virtual property ClassMembers\Case127\C::$a does not read its value
+classmembers.php:567:18 missing-property-type property ClassMembers\Case128\P::$a has no type
+classmembers.php:568:21 missing-parameter-type ClassMembers\Case128\C::__construct has parameter $a with no type
+classmembers.php:572:18 missing-property-type property ClassMembers\Case129\P::$a has no type
+classmembers.php:572:30 missing-return-type ClassMembers\Case129\P::get has no return type
+classmembers.php:573:21 missing-return-type ClassMembers\Case129\C::f has no return type
+classmembers.php:577:18 missing-property-type property ClassMembers\Case130\P::$a has no type
+classmembers.php:577:30 missing-return-type ClassMembers\Case130\P::go has no return type
+classmembers.php:578:21 missing-return-type ClassMembers\Case130\C::f has no return type
+classmembers.php:582:7 trait-unused trait ClassMembers\Case131\T is used by no analysed class, so its methods are not analysed
+classmembers.php:583:15 invalid-trait-composition constant ClassMembers\Case131\U::A differs from ClassMembers\Case131\T::A, which has the value 1
+classmembers.php:583:7 trait-unused trait ClassMembers\Case131\U is used by no analysed class, so its methods are not analysed
+classmembers.php:588:14 invalid-trait-composition constant ClassMembers\Case132\T::A has the name of a case of ClassMembers\Case132\E
+classmembers.php:597:11 non-existent-class class ClassMembers\Case134\Nope does not exist
+classmembers.php:601:3 non-existent-class class ClassMembers\Case135\AllowDynamicProperties does not exist
+classmembers.php:601:33 trait-unused trait ClassMembers\Case135\T is used by no analysed class, so its methods are not analysed
+classmembers.php:605:7 trait-unused trait ClassMembers\Case136\T is used by no analysed class, so its methods are not analysed
+classmembers.php:609:18 missing-property-type property ClassMembers\Case137\P::$a has no type
+classmembers.php:610:28 missing-property-type property ClassMembers\Case137\C::$a has no type
+classmembers.php:614:18 missing-property-type property ClassMembers\Case138\P::$a has no type
+classmembers.php:615:21 missing-parameter-type ClassMembers\Case138\C::__construct has parameter $a with no type
+classmembers.php:619:18 missing-property-type property ClassMembers\Case139\P::$a has no type
+classmembers.php:620:45 incompatible-property-override property ClassMembers\Case139\C::$a overrides property ClassMembers\Case139\P::$a, which is public for writes
+classmembers.php:620:45 incompatible-property-override property ClassMembers\Case139\C::$a overrides property ClassMembers\Case139\P::$a, which has no type
+classmembers.php:620:50 get-hook-no-read the get hook of non-virtual property ClassMembers\Case139\C::$a does not read its value
+classmembers.php:628:11 missing-iterable-value-type ClassMembers\Case141\C::__debugInfo return type with no value type in iterable type array
+classmembers.php:647:18 missing-property-type property ClassMembers\Case145\P::$a has no type
+classmembers.php:648:28 missing-property-type property ClassMembers\Case145\C::$a has no type
+classmembers.php:648:33 get-hook-no-read the get hook of non-virtual property ClassMembers\Case145\C::$a does not read its value
+classmembers.php:648:40 static-access-mismatch property ClassMembers\Case145\P::$a is not static, but is accessed statically
+classmembers.php:563:65 missing-property-type property class@anonymoustestdata/checks/classmembers.php:12659::$b has no type
 cloning.php:21:22 invalid-clone cloning $callable, which is callable(int): int and not an object
 cloning.php:25:22 invalid-clone cloning $values, which is iterable<int> and not an object
 cloning.php:26:22 invalid-clone cloning $maybe, which is Checks\Cloning\I|null and not an object
@@ -258,6 +510,15 @@ declarations.php:127:5 missing-iterable-value-type Checks\Declarations\Bags::all
 declarations.php:150:1 missing-type-arguments Checks\Declarations\generics has parameter $bag with generic Checks\Declarations\Bag but no type arguments
 declarations.php:150:1 missing-type-arguments Checks\Declarations\generics return type with generic Checks\Declarations\Bag but no type arguments
 declarations.php:150:1 too-wide-return-type Checks\Declarations\generics never returns null, so it can be removed from the return type
+declaredirectives.php:3:1 invalid-declare strict_types must be declared by the first statement
+declaredirectives.php:4:1 invalid-declare ticks must be declared with a literal, not TICKS
+declaredirectives.php:5:1 invalid-declare ticks must be declared with a literal, not 1+1
+declaredirectives.php:7:1 invalid-declare foo must be declared with a literal, not BAR
+declaredirectives.php:8:1 invalid-declare encoding must be declared by the first statement
+declaredirectives.php:9:1 invalid-declare encoding must be declared with a literal, not X
+declaredirectives.php:10:1 invalid-declare strict_types can be 0 or 1 only, not 2
+declaredirectives.php:11:1 invalid-declare strict_types cannot be declared for a block
+declaredirectives.php:13:1 invalid-declare strict_types must be declared by the first statement
 destructuringtargets.php:21:1 missing-type-arguments Checks\DestructuringTargets\f has parameter $aa with generic ArrayAccess but no type arguments
 destructuringtargets.php:21:1 missing-type-arguments Checks\DestructuringTargets\f has parameter $ao with generic ArrayObject but no type arguments
 destructuringtargets.php:21:1 missing-type-arguments Checks\DestructuringTargets\f has parameter $nao with generic ArrayObject but no type arguments
@@ -1209,6 +1470,58 @@ usage.php:97:16 invalid-argument argument $array of array_flip expects array<0, 
 usage.php:98:5 unused-pure-result calling count on its own has no effect: it is pure and its result is not used
 usage.php:115:3 deprecated-usage Checks\Usage\OldMark is deprecated
 usage.php:117:3 internal-usage ChecksOther\InnerMark is internal
+usednames.php:5:26 duplicate-function function f is already declared in this file
+usednames.php:9:26 duplicate-function function F is already declared in this file
+usednames.php:21:28 duplicate-declaration f cannot be declared, because the name is already in use
+usednames.php:25:28 duplicate-declaration f cannot be declared, because the name is already in use
+usednames.php:29:30 duplicate-declaration f cannot be imported, because the name is already in use
+usednames.php:33:32 duplicate-declaration f cannot be imported, because the name is already in use
+usednames.php:37:32 duplicate-declaration F cannot be imported, because the name is already in use
+usednames.php:41:32 duplicate-declaration f cannot be imported, because the name is already in use
+usednames.php:45:19 duplicate-declaration f cannot be imported, because the name is already in use
+usednames.php:49:22 duplicate-declaration X cannot be declared, because the name is already in use
+usednames.php:61:26 duplicate-declaration X cannot be imported, because the name is already in use
+usednames.php:69:22 duplicate-declaration X cannot be declared, because the name is already in use
+usednames.php:73:28 duplicate-declaration f cannot be declared, because the name is already in use
+usednames.php:81:20 duplicate-declaration f cannot be imported, because the name is already in use
+usednames.php:94:7 duplicate-declaration A cannot be declared, because the name is already in use
+usednames.php:99:7 duplicate-declaration a cannot be declared, because the name is already in use
+usednames.php:104:11 duplicate-declaration A cannot be declared, because the name is already in use
+usednames.php:116:16 duplicate-declaration B cannot be declared, because the name is already in use
+usednames.php:120:14 duplicate-declaration B cannot be imported, because the name is already in use
+usednames.php:124:14 duplicate-declaration b cannot be imported, because the name is already in use
+usednames.php:128:16 duplicate-declaration B cannot be declared, because the name is already in use
+usednames.php:132:16 duplicate-declaration B cannot be imported, because the name is already in use
+usednames.php:141:31 duplicate-declaration strlen cannot be declared, because the name is already in use
+usednames.php:145:42 duplicate-declaration f cannot be declared, because the name is already in use
+usednames.php:149:30 duplicate-declaration B cannot be declared, because the name is already in use
+usednames.php:157:10 duplicate-declaration B cannot be imported, because the name is already in use
+usednames.php:161:14 duplicate-declaration B cannot be imported, because the name is already in use
+usednames.php:165:19 duplicate-declaration C cannot be imported, because the name is already in use
+usednames.php:169:14 duplicate-declaration B cannot be imported, because the name is already in use
+usednames.php:173:16 duplicate-declaration B cannot be declared, because the name is already in use
+usednames.php:174:7 duplicate-declaration B cannot be declared, because the name is already in use
+usednames.php:178:17 duplicate-declaration B cannot be declared, because the name is already in use
+usednames.php:187:5 duplicate-declaration One cannot be imported, because the name is already in use
+usednames.php:5:1 missing-return-type UsedNames\Case1\f has no return type
+usednames.php:5:17 missing-return-type UsedNames\Case1\f has no return type
+usednames.php:9:1 missing-return-type UsedNames\Case2\f has no return type
+usednames.php:9:17 missing-return-type UsedNames\Case2\F has no return type
+usednames.php:13:1 missing-return-type UsedNames\Case3\f has no return type
+usednames.php:13:31 missing-return-type UsedNames\Case3\f has no return type
+usednames.php:17:15 missing-return-type UsedNames\Case4\f has no return type
+usednames.php:17:40 missing-return-type UsedNames\Case4\f has no return type
+usednames.php:21:19 missing-return-type UsedNames\Case5\f has no return type
+usednames.php:25:19 missing-return-type UsedNames\Case6\f has no return type
+usednames.php:29:1 missing-return-type UsedNames\Case7\f has no return type
+usednames.php:73:19 missing-return-type UsedNames\Case18\f has no return type
+usednames.php:77:33 missing-return-type UsedNames\Case19\g has no return type
+usednames.php:89:17 missing-return-type UsedNames\Case22\strlen has no return type
+usednames.php:136:1 missing-return-type UsedNames\Case33\g has no return type
+usednames.php:141:22 missing-return-type UsedNames\Case34\strlen has no return type
+usednames.php:145:33 missing-return-type UsedNames\Case35\f has no return type
+usednames.php:195:36 invalid-override-attribute the get hook of property UsedNames\Case47\B::$p is marked #[Override] but overrides nothing
+usednames.php:195:18 missing-property-type property UsedNames\Case47\B::$p has no type
 values.php:13:33 unread-property private property Checks\Values\Box::$label is never read
 values.php:19:9 invalid-property-assignment-value property $size of Checks\Values\Box expects int, 'large' given
 values.php:20:9 possibly-invalid-property-assignment-value property $size of Checks\Values\Box expects int, int|string given

@@ -954,6 +954,24 @@ func (l Lookup) Name() string                   { return l.r.name }
 func (l Lookup) Visibility() symbols.Visibility { return l.r.visibility }
 func (l Lookup) Final() bool                    { return l.r.final || l.Member().Flags()&symbols.Final != 0 }
 
+// Restrictions tell that the property cannot be read or cannot be written. A
+// virtual one that lacks a hook still has what its parents give it.
+func (l Lookup) Restrictions() symbols.Flags {
+	missing := l.Member().Flags() & (symbols.Unreadable | symbols.Unwritable)
+	for _, a := range l.c.ancestors {
+		if missing == 0 {
+			break
+		}
+		if a.cls.decl.Kind() != symbols.Class {
+			continue
+		}
+		if inherited, ok := a.cls.lookup(symbols.Property, l.r.name); ok && inherited.visibility != symbols.Private && a.cls.memberOf(inherited).Origin() == Declared {
+			missing &= a.cls.memberOf(inherited).Flags()
+		}
+	}
+	return missing
+}
+
 func (l Lookup) Declaring() ClassLike { return l.c.declaring(l.r.owner) }
 
 func (l Lookup) inClass(dst *types.Arena, t types.Type, o owner) types.Type {

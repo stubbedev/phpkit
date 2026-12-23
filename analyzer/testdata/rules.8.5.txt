@@ -528,42 +528,8 @@ switchcases.php:60:14 redundant-condition is_int($i) is always true
 switchcases.php:71:14 impossible-condition is_string($i) is always false
 switchcases.php:145:5 unreachable-code code after switch is unreachable
 switchcases.php:174:14 redundant-condition is_int($i) is always true
-syntax.php:51:1 duplicate-declaration A cannot be declared, because the name is already in use
-syntax.php:288:1 duplicate-declaration A cannot be declared, because the name is already in use
-syntax.php:9:10 duplicate-function function g is already declared in this file
-syntax.php:13:10 duplicate-function function g is already declared in this file
-syntax.php:17:10 duplicate-function function g is already declared in this file
-syntax.php:26:10 duplicate-function function f is already declared in this file
-syntax.php:36:10 duplicate-function function f is already declared in this file
-syntax.php:40:10 duplicate-function function f is already declared in this file
-syntax.php:69:10 duplicate-function function f is already declared in this file
-syntax.php:73:10 duplicate-function function f is already declared in this file
-syntax.php:95:10 duplicate-function function f is already declared in this file
-syntax.php:99:10 duplicate-function function f is already declared in this file
-syntax.php:104:10 duplicate-function function f is already declared in this file
-syntax.php:108:10 duplicate-function function f is already declared in this file
-syntax.php:113:10 duplicate-function function f is already declared in this file
-syntax.php:147:10 duplicate-function function f is already declared in this file
-syntax.php:153:11 duplicate-function function f is already declared in this file
-syntax.php:154:10 duplicate-function function g is already declared in this file
-syntax.php:158:10 duplicate-function function f is already declared in this file
-syntax.php:165:10 duplicate-function function f is already declared in this file
-syntax.php:172:10 duplicate-function function f is already declared in this file
-syntax.php:179:10 duplicate-function function f is already declared in this file
-syntax.php:183:10 duplicate-function function f is already declared in this file
-syntax.php:187:10 duplicate-function function f is already declared in this file
-syntax.php:194:10 duplicate-function function f is already declared in this file
-syntax.php:200:10 duplicate-function function f is already declared in this file
-syntax.php:216:10 duplicate-function function f is already declared in this file
-syntax.php:226:10 duplicate-function function f is already declared in this file
-syntax.php:250:10 duplicate-function function f is already declared in this file
-syntax.php:261:10 duplicate-function function f is already declared in this file
-syntax.php:267:10 duplicate-function function f is already declared in this file
-syntax.php:273:10 duplicate-function function f is already declared in this file
-syntax.php:279:10 duplicate-function function f is already declared in this file
-syntax.php:283:10 duplicate-function function f is already declared in this file
-syntax.php:293:10 duplicate-function function f is already declared in this file
-syntax.php:295:10 duplicate-function function g is already declared in this file
+syntax.php:51:7 duplicate-declaration A cannot be declared, because the name is already in use
+syntax.php:288:7 duplicate-declaration A cannot be declared, because the name is already in use
 syntax.php:5:42 duplicate-argument Syntax\argument_duplicate\g is given its parameter $a twice
 syntax.php:5:37 missing-argument Syntax\argument_duplicate\g is called without its required parameter $b
 syntax.php:21:7 trait-unused trait Syntax\assert_trait\T is used by no analysed class, so its methods are not analysed

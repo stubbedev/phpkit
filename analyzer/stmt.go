@@ -445,7 +445,7 @@ func (a *Analyzer) dispatch(st ast.Stmt, s *scope) {
 		a.block(ast.Narrow[ast.Namespace](st).Stmts(), s)
 	case ast.KindDeclare:
 		d := ast.Narrow[ast.Declare](st)
-		a.strictTypesDeclaration(d)
+		a.declareDirectives(d)
 		a.stmt(d.Body(), s)
 	case ast.KindLabel:
 		a.jumpedTo(ast.Narrow[ast.Label](st))
@@ -676,6 +676,7 @@ func (a *Analyzer) try(t ast.Try, s *scope) {
 		if !c.Var().IsNil() {
 			branch.set(ast.VariableName(a.src.Text, c.Var()), certain(a.caught(c)))
 			a.referenceAssigned(c.Var().Expr(), branch)
+			a.thisNamed(ast.VariableName(a.src.Text, c.Var()), useCaught, c.Var().Span())
 		}
 		if dead.has(i) {
 			throws, left := a.openThrows(), len(a.flow.leaving)

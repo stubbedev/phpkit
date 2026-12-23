@@ -42,6 +42,7 @@ type parser struct {
 	errorCalls int
 	named      int
 	classes    int
+	contextual int
 	inFunction functionNames
 	trace      *trace
 	from       *reuse

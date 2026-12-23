@@ -822,6 +822,9 @@ func (p *parser) methodCall(object, name ast.Expr, short bool, start uint32) ast
 
 func (p *parser) staticCall(class, name ast.Expr, start uint32) ast.Expr {
 	args := p.args()
+	if class.Kind() == ast.KindStaticPropertyFetch {
+		p.contextual++
+	}
 	return p.b.AddStaticCall(ast.StaticCallData{Class: class, Name: name, Args: args, Span: p.span(start)}).Expr()
 }
 
@@ -1187,7 +1190,7 @@ func (p *parser) closure(start uint32, attrs ast.Nodes[ast.AttributeGroup], stat
 		uses = p.closureUses()
 	}
 	returnType := p.returnType()
-	body := p.functionBody()
+	body := p.functionBody(uses)
 	if byRef {
 		p.nullsafeResults(body)
 	}

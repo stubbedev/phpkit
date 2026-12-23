@@ -30,10 +30,16 @@ type usedTrait struct {
 }
 
 type composition struct {
-	a       *Analyzer
-	k       codex.Class
-	traits  []usedTrait
-	unknown bool
+	a        *Analyzer
+	k        codex.Class
+	traits   []usedTrait
+	excluded []excludedMethod
+	unknown  bool
+}
+
+type excludedMethod struct {
+	trait  codex.Class
+	method string
 }
 
 // broughtMethod is a method a trait gives a class, under the name it gets there.
@@ -89,7 +95,7 @@ func (c *composition) trait(name ast.Name) (codex.Class, bool) {
 }
 
 func (c *composition) rules(use ast.TraitUse) {
-	for i, rule := range use.Adaptations().All() {
+	for _, rule := range use.Adaptations().All() {
 		method := rule.Method().Span().Text(c.a.src.Text)
 		if rule.Trait().IsNil() {
 			c.unnamed(rule, method)
@@ -103,13 +109,17 @@ func (c *composition) rules(use ast.TraitUse) {
 			c.breach(rule.Span(), msgNoTraitMethod, trait.Name(), method)
 			continue
 		}
-		for j, name := range rule.InsteadOf().All() {
+		for _, name := range rule.InsteadOf().All() {
 			switch other, ok := c.named(name); {
 			case !ok:
 			case other == trait:
 				c.breach(name.Span(), msgExcludesPreferred, trait.Name(), method)
-			case c.excludedBefore(use.Adaptations(), i, j, other.Name(), method):
+			case slices.ContainsFunc(c.excluded, func(e excludedMethod) bool {
+				return e.trait == other && token.EqualFoldASCII(e.method, method)
+			}):
 				c.breach(name.Span(), msgExcludedTwice, other.Name(), method)
+			default:
+				c.excluded = append(c.excluded, excludedMethod{other, method})
 			}
 		}
 	}
@@ -148,24 +158,6 @@ func (c *composition) unnamed(rule ast.TraitAdaptation, method string) {
 	if first == (codex.Class{}) && !c.unknown {
 		c.breach(rule.Span(), msgNoTraitsMethod, c.k.Name(), method)
 	}
-}
-
-func (c *composition) excludedBefore(rules ast.Nodes[ast.TraitAdaptation], rule, name int, trait, method string) bool {
-	for i := range rule + 1 {
-		earlier := rules.At(i)
-		if !token.EqualFoldASCII(earlier.Method().Span().Text(c.a.src.Text), method) {
-			continue
-		}
-		for j, other := range earlier.InsteadOf().All() {
-			if i == rule && j == name {
-				return false
-			}
-			if r, ok := codex.ClassNamed(other, c.a.src); ok && token.EqualFoldASCII(r.Name, trait) {
-				return true
-			}
-		}
-	}
-	return false
 }
 
 func hasDeclaredMethod(k codex.Class, name string) bool {
@@ -258,9 +250,13 @@ func (c *composition) members(trait usedTrait, earlier []usedTrait) {
 }
 
 func (c *composition) constant(trait usedTrait, look codex.Lookup, earlier []usedTrait) {
+	if own, ok := c.k.Case(look.Name()); ok && own.Declaring() == c.k.Decl() {
+		c.breach(trait.at, msgTraitCase, trait.Name(), look.Name(), c.k.Name())
+		return
+	}
 	if own, ok := c.k.Constant(look.Name()); ok && own.Declaring() == c.k.Decl() {
-		if own.Member().Kind() == symbols.Case {
-			c.breach(trait.at, msgTraitCase, trait.Name(), look.Name(), c.k.Name())
+		if reason, differs := c.a.constantComposition(own.Member(), look.Member()); differs && c.k.Decl().Kind() == symbols.Trait {
+			c.breach(trait.at, msgTraitConstant, c.k.Name(), look.Name(), trait.Name(), look.Name(), reason)
 		}
 		return
 	}

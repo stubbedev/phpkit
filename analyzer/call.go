@@ -3636,7 +3636,7 @@ func open(k codex.Class) bool { return k.Decl().Kind() == symbols.Trait }
 
 func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 	defer a.leaveCall(a.enterCall(ast.Expr{}, s))
-	if t, ok := a.parentHook(c, s); ok {
+	if t, ok := a.parentHookCall(c, s); ok {
 		return t
 	}
 	target, ok := a.class(c.Class(), s)

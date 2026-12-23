@@ -19,7 +19,6 @@
 87:5 [8.4, 8.6] invalid-property-assignment-value property $wider of Features\Hooks\Hooked expects int|string, array{} given
 89:5 [8.4, 8.6] invalid-property-assignment-value property $writeOnly of Features\Hooks\Hooked expects int, 'x' given
 99:1 [8.4, 8.6] unimplemented-property class Features\Hooks\Implements_ does not implement the set hook of property Features\Hooks\HasName::$both
-102:16 [8.4, 8.6] incompatible-property-override property Features\Hooks\Implements_::$both overrides property Features\Hooks\HasName::$both, which can be written
 107:1 [8.4, 8.6] unimplemented-property class Features\Hooks\Missing does not implement the get hook of property Features\Hooks\HasName::$both
 107:1 [8.4, 8.6] unimplemented-property class Features\Hooks\Missing does not implement the get hook of property Features\Hooks\HasName::$name
 107:1 [8.4, 8.6] unimplemented-property class Features\Hooks\Missing does not implement the set hook of property Features\Hooks\HasName::$both

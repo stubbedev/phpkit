@@ -13,12 +13,13 @@ import (
 const zeroDigits = "0_xXbBoO"
 
 type functionNames struct {
-	statics []ast.Span
-	labels  []ast.Span
-	gotos   []ast.Span
-	loops   []ast.Span
-	finals  []ast.Span
-	leaves  []leave
+	captured int
+	statics  []ast.Span
+	labels   []ast.Span
+	gotos    []ast.Span
+	loops    []ast.Span
+	finals   []ast.Span
+	leaves   []leave
 }
 
 // leave is a break or continue and how many loops it ends.
@@ -68,11 +69,16 @@ func (p *parser) jumpLevels(jump token.Kind, levels ast.Expr) {
 	}
 }
 
-func (p *parser) functionBody() ast.Block {
+// functionBody parses the body of a function, which may capture variables.
+func (p *parser) functionBody(captured ast.Nodes[ast.ClosureUse]) ast.Block {
 	named := p.named
 	body := p.block()
 	if p.named > named || p.from != nil {
 		p.inFunction = p.inFunction.emptied()
+		for _, use := range captured.All() {
+			p.inFunction.statics = append(p.inFunction.statics, use.Var().Span())
+		}
+		p.inFunction.captured = captured.Len()
 		ast.Walk(body, p.enterNamed)
 		p.checkNames()
 	}
@@ -94,7 +100,7 @@ func (p *parser) checkNames() {
 	n := p.inFunction
 	if p.version >= token.PHP83 {
 		for i, v := range n.statics {
-			if repeats(n.statics[:i], v, p.src) {
+			if i >= n.captured && repeats(n.statics[:i], v, p.src) {
 				p.errorAt(v, fmt.Sprintf(msgRepeatedStatic, v.Text(p.src)))
 			}
 		}

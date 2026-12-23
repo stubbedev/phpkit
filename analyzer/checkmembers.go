@@ -22,8 +22,8 @@ const (
 	conflictNotStatic     = "which is not static"
 	conflictReadonly      = "which is readonly"
 	conflictNotReadonly   = "which is not readonly"
-	conflictReadable      = "which can be read"
-	conflictWritable      = "which can be written"
+	conflictReturnsRef    = "whose get hook returns by reference"
+	conflictSetType       = "whose set hook takes %s"
 	conflictVisibility    = "which is %s"
 	conflictSetVisibility = "which is %s for writes"
 	conflictType          = "which has the type %s"
@@ -32,6 +32,7 @@ const (
 	conflictNoValue       = "which has no default value"
 	conflictHooks         = "and hooked properties of traits cannot be combined"
 	subjectMethod         = "method %s::%s()"
+	subjectHook           = "the %s hook of %s"
 	subjectProperty       = "property %s::$%s"
 	subjectConstant       = "constant %s::%s"
 	subjectCase           = "case %s::%s"
@@ -210,6 +211,10 @@ func (a *Analyzer) propertyOverrides(k codex.Class, m codex.Member) {
 		if inherited&codex.FinalSetHook != 0 && own&codex.SetHook != 0 {
 			a.conflicts(o, conflictFinalSetHook)
 		}
+		if inherited&codex.RefGetHook != 0 && own&(codex.GetHook|codex.RefGetHook) == codex.GetHook {
+			a.conflicts(o, conflictReturnsRef)
+		}
+		a.setTypeConflict(o)
 		if implicitlyFinal(parent.Member()) || parent.Member().Doc()&codex.Final != 0 {
 			a.conflicts(o, conflictFinal)
 		} else if m.Flags()&symbols.Abstract != 0 && !abstract(parent) && m.Body()&parent.Member().Body()&codex.GetHook != 0 {
@@ -226,6 +231,26 @@ func (a *Analyzer) propertyOverrides(k codex.Class, m codex.Member) {
 			fits = a.narrows
 		}
 		a.typeConflict(o, fits)
+	}
+}
+
+// setTypeConflict compares what the property takes with what the set hook of the
+// inherited one does.
+func (a *Analyzer) setTypeConflict(o override) {
+	inherited, taken := o.parent.Member(), o.member.Native()
+	if inherited.NumParams() == 0 || o.member.Body()&codex.SetHook == 0 && !abstract(o.parent) {
+		return
+	}
+	if o.member.NumParams() > 0 {
+		taken = o.member.Param(0).Native()
+	}
+	accepted := inherited.Param(0).Native()
+	if taken.IsNil() || accepted.IsNil() {
+		return
+	}
+	taken, accepted = a.expand(a.arena.Import(taken)), a.expand(a.arena.Import(accepted))
+	if !a.anyOf(taken, a.unknownClass) && !a.anyOf(accepted, a.unknownClass) && !a.widens(accepted, taken) {
+		a.conflicts(o, fmt.Sprintf(conflictSetType, accepted.Describe()))
 	}
 }
 
@@ -247,12 +272,6 @@ func (a *Analyzer) modifierConflicts(o override) {
 
 func (a *Analyzer) accessConflicts(o override) {
 	own, inherited := o.member.Flags(), o.parent.Member().Flags()
-	if own&^inherited&symbols.Unreadable != 0 {
-		a.conflicts(o, conflictReadable)
-	}
-	if own&^inherited&symbols.Unwritable != 0 {
-		a.conflicts(o, conflictWritable)
-	}
 	if set := o.parent.Member().SetVisibility(); own&symbols.ExplicitSet != 0 && inherited&symbols.Unwritable == 0 && o.member.SetVisibility() > set {
 		a.conflicts(o, fmt.Sprintf(conflictSetVisibility, set))
 	}

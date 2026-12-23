@@ -255,6 +255,7 @@ prefixedclasses.php:53:11 prefixed-class class _PHPStan_abc\Foo belongs to a too
 prefixedclasses.php:55:23 prefixed-class class _PHPStan_abc\Foo belongs to a tool that bundles it under the prefix _PHPStan_
 prefixedclasses.php:57:14 prefixed-class class _PHPStan_abc\Foo belongs to a tool that bundles it under the prefix _PHPStan_
 prefixedclasses.php:57:20 unused-local-parameter PrefixedUses\d12 never uses its parameter $a
+prefixedclasses.php:58:12 prefixed-class class _PHPStan_abc\Foo belongs to a tool that bundles it under the prefix _PHPStan_
 prefixedclasses.php:58:29 invalid-constant-value constant PrefixedUses\PC::A has the type _PHPStan_abc\Foo, which does not accept its value 1
 prefixedclasses.php:60:1 prefixed-class class _PHPStan_abc\Foo belongs to a tool that bundles it under the prefix _PHPStan_
 prefixedclasses.php:62:1 undefined-type-alias _PHPStan_abc\Foo declares no type alias X to import

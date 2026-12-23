@@ -1,6 +1,7 @@
 package analyzer
 
 import (
+	"fmt"
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
@@ -90,8 +91,15 @@ func (a *Analyzer) overrideAttributes(k, in codex.Class, decl symbols.ClassDecl)
 			method := ast.Narrow[ast.Method](member)
 			at := ast.Span{Start: method.Span().Start, End: method.Name().Span().End}
 			a.overrideAttribute(k, in, symbols.Method, method.Name().Span().Text(a.src.Text), a.markedOverride(method.Attrs()), at)
+			for _, p := range method.Params().All() {
+				if p.Modifiers().Len() > 0 || p.Hooks().Len() > 0 {
+					a.overrideHooks(k, in, p.Hooks(), p.Var())
+					a.overrideAttribute(k, in, symbols.Property, ast.VariableName(a.src.Text, p.Var()), a.markedOverride(p.Attrs()), p.Var().Span())
+				}
+			}
 		case ast.KindProperty:
 			property := ast.Narrow[ast.Property](member)
+			a.overrideHooks(k, in, property.Hooks(), property.Items().At(0).Var())
 			marked := a.markedOverride(property.Attrs())
 			for _, item := range property.Items().All() {
 				a.overrideAttribute(k, in, symbols.Property, ast.VariableName(a.src.Text, item.Var()), marked, item.Var().Span())
@@ -109,6 +117,32 @@ func (a *Analyzer) overrideAttributes(k, in codex.Class, decl symbols.ClassDecl)
 			a.overrideAttribute(k, in, symbols.Case, c.Name().Span().Text(a.src.Text), a.markedOverride(c.Attrs()), at)
 		}
 	}
+}
+
+func (a *Analyzer) overrideHooks(k, in codex.Class, hooks ast.Nodes[ast.PropertyHook], v ast.Variable) {
+	name := ast.VariableName(a.src.Text, v)
+	look, ok := in.Property(name)
+	if own, declared := k.Property(name); !ok || !declared || own.Member() != look.Member() || !a.enabled.has(InvalidOverrideAttribute) {
+		return
+	}
+	for _, h := range hooks.All() {
+		if a.markedOverride(h.Attrs()) && !a.overridesHook(in, look, h) {
+			a.reportFormatted(InvalidOverrideAttribute, h.Name().Span(), []any{fmt.Sprintf(subjectHook, h.Name().Span().Text(a.src.Text), memberSubject(in.Name(), look.Member()))})
+		}
+	}
+}
+
+func (a *Analyzer) overridesHook(in codex.Class, look codex.Lookup, h ast.PropertyHook) bool {
+	hook, lacking := codex.GetHook, symbols.Unreadable
+	if codex.IsHook(h, token.TextHookSet, a.src.Text) {
+		hook, lacking = codex.SetHook, symbols.Unwritable
+	}
+	for inherited := range a.prototypes(in, look.Member()) {
+		if body := inherited.Member().Body(); body&hook != 0 || body&codex.HookedProperty == 0 && inherited.Restrictions()&lacking == 0 {
+			return true
+		}
+	}
+	return false
 }
 
 func (a *Analyzer) memberDeclarations(decl codex.ClassLike, in codex.Class) {
@@ -149,6 +183,7 @@ func (a *Analyzer) memberDeclarations(decl codex.ClassLike, in codex.Class) {
 			}
 			a.knownClasses(m, memberHead(m))
 		case m.Kind() == symbols.Constant:
+			a.knownClasses(m, memberHead(m))
 			a.untypedConstant(in, m)
 			a.memberGenerics(in, m, memberHead(m))
 			if decl.Kind() != symbols.Trait {
@@ -594,6 +629,12 @@ func implementsDirectly(decl codex.ClassLike, name string) bool {
 }
 
 func (a *Analyzer) overridesInherited(in codex.Class, look codex.Lookup, find func(codex.Class, string) (codex.Lookup, bool)) bool {
+	if look.Member().Kind() == symbols.Method && strings.EqualFold(look.Name(), token.TextConstructor) {
+		for range a.methodPrototypes(in, look) {
+			return true
+		}
+		return false
+	}
 	for range a.prototypes(in, look.Member()) {
 		return true
 	}

@@ -395,6 +395,7 @@ const (
 	UnimplementedProperty
 	InvalidTraitComposition
 	InvalidImplementation
+	InvalidClassAlias
 	numCodes
 )
 
@@ -780,6 +781,7 @@ const (
 	codeUnimplementedProperty                  = "unimplemented-property"
 	codeInvalidTraitComposition                = "invalid-trait-composition"
 	codeInvalidImplementation                  = "invalid-implementation"
+	codeInvalidClassAlias                      = "invalid-class-alias"
 
 	psalmInvalidDocblock                        = "InvalidDocblock"
 	psalmUndefinedVariable                      = "UndefinedVariable"
@@ -1134,6 +1136,7 @@ const (
 	psalmUnimplementedProperty                  = ""
 	psalmInvalidTraitComposition                = ""
 	psalmInvalidImplementation                  = ""
+	psalmInvalidClassAlias                      = ""
 
 	msgUndefinedVariable               = "variable $%s is not defined"
 	msgPossiblyUndefinedVariable       = "variable $%s might not be defined"
@@ -1180,6 +1183,7 @@ const (
 	msgIncompatibleParameterType       = "parameter $%s of %s accepts %s, which does not cover the overridden %s"
 	msgIncompatibleReturnType          = "%s returns %s, which the overridden %s does not cover"
 	msgOverrideFinalMethod             = "method %s::%s() is final and cannot be overridden"
+	msgInvalidClassAlias               = "%s is reserved, so it cannot be the alias of a class"
 	msgExtendFinalClass                = "class %s is final and cannot be extended"
 	msgMissingOverrideAttribute        = "%s overrides an inherited member but is not marked #[Override]"
 	msgInvalidOverrideAttribute        = "%s is marked #[Override] but overrides nothing"
@@ -1754,6 +1758,7 @@ var codeTable = [MaxCodes]codeInfo{
 	UnimplementedProperty:                  {codeUnimplementedProperty, psalmUnimplementedProperty, 0, shapeFormatted, msgSpecific},
 	InvalidTraitComposition:                {codeInvalidTraitComposition, psalmInvalidTraitComposition, 0, shapeFormatted, msgSpecific},
 	InvalidImplementation:                  {codeInvalidImplementation, psalmInvalidImplementation, 0, shapeFormatted, msgSpecific},
+	InvalidClassAlias:                      {codeInvalidClassAlias, psalmInvalidClassAlias, 0, shapeFormatted, msgInvalidClassAlias},
 }
 
 const (

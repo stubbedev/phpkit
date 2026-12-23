@@ -824,7 +824,7 @@ func (s *scanner) method(m ast.Method) {
 		s.chainedBy = append(s.chainedBy, chainedReturn{member: len(s.f.members), calls: s.since(len(s.chainedCalls), len(s.chainedCalls)+len(s.chained))})
 		s.chainedCalls, s.chained = append(s.chainedCalls, s.chained...), s.chained[:0]
 	}
-	if magic, ok := magicReturns[string(s.lowered(name))]; ok {
+	if magic, ok := magicReturns[string(s.lowered(name))]; ok && (r.native == 0 || !strings.EqualFold(name, token.TextDebugInfo)) {
 		r.native = magic(s.arena).ID()
 	}
 	var flags symbols.Flags
