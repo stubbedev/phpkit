@@ -565,7 +565,11 @@ func (c *Checker) inNamed(y, x Type) bool {
 			}
 			want, variance = inner, projected
 		}
-		if c.lenientMixed(want, variance) || inherited && isMixed(got) || c.lenientMixed(got, variance) || got.IsNil() || got.Kind() == KindNever {
+		excused := variance
+		if y.Late() == Static && c.accepting && got.Explicit() {
+			excused = Invariant
+		}
+		if c.lenientMixed(want, variance) || inherited && isMixed(got) || c.lenientMixed(got, excused) || got.IsNil() || got.Kind() == KindNever {
 			continue
 		}
 		var fits bool
@@ -574,7 +578,7 @@ func (c *Checker) inNamed(y, x Type) bool {
 			fits = variance == Contravariant
 		case variance == Invariant && isMixed(want) && isFreeTemplate(got):
 			fits = true
-		case variance == Invariant && isFreeTemplate(want) && isMixed(got):
+		case excused == Invariant && isFreeTemplate(want) && isMixed(got):
 		case variance == Covariant:
 			fits = c.contains(want, got)
 		case variance == Contravariant:

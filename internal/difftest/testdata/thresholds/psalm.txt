@@ -316,7 +316,7 @@ recall PossiblyNullArrayAccess 0.352
 recall MixedArrayAccess 0.960
 recall InvalidArrayAssignment 0.250
 recall PossiblyInvalidArrayAssignment 0.666
-recall MixedArrayAssignment 0.922
+recall MixedArrayAssignment 0.927
 recall InvalidOperand 0.760
 recall PossiblyInvalidOperand 0.312
 recall PossiblyNullOperand 0.755

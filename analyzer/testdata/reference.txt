@@ -4683,6 +4683,12 @@ shapeunions.php:24:141 invalid-argument argument $values of PHPStan\dumpType exp
 shapeunions.php:24:170 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{n: 1, r: 5, ...<array-key, int>} given
 shapeunions.php:24:200 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{r: 5, ...<array-key, int>} given
 shapeunions.php:23:35 unused-local-parameter Shapeunions\h never uses its parameter $e
+staticarguments.php:13:48 unused-constructor-parameter Staticarguments\Col::__construct never uses its parameter $i
+staticarguments.php:47:9 invalid-return-statement Staticarguments\Col::flatMap returns static(Staticarguments\Col<int, mixed>), declared static(Staticarguments\Col<FK, FV>)
+staticarguments.php:58:9 invalid-return-statement Staticarguments\Col::flatMap2 returns static(Staticarguments\Col<int, mixed>), declared static(Staticarguments\Col<FK, FV>)
+staticarguments.php:68:9 invalid-return-statement Staticarguments\Col::f3 returns static(Staticarguments\Col<int, TValue>), declared static(Staticarguments\Col<TKey, FV>)
+staticarguments.php:78:9 invalid-return-statement Staticarguments\Col::f4 returns static(Staticarguments\Col<int, mixed>), declared static(Staticarguments\Col<int, FV>)
+staticarguments.php:82:1 missing-template-parameter Staticarguments\Col is generic but its type arguments are not given
 statictruthiness.php:8:53 unsafe-new-static new static() in Statictruthiness\K is unsafe: a subclass can change the constructor
 statictruthiness.php:8:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, static(Statictruthiness\K) given
 statictruthiness.php:9:14 non-boolean-condition ? expects a boolean, string given

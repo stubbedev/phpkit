@@ -323,7 +323,7 @@ recall classConstant.notFound 0.000
 recall constant.notFound 0.000
 recall arguments.count 0.500
 recall argument.type 0.975
-recall return.type 0.953
+recall return.type 0.959
 recall method.nonObject 0.980
 recall staticMethod.nonObject 0.666
 recall property.nonObject 0.980
@@ -409,7 +409,7 @@ recall method.parentMethodFinal 0.000
 recall class.extendsFinal 0.000
 recall argument.unknown 0.000
 recall offsetAccess.notFound 0.913
-recall offsetAccess.nonOffsetAccessible 0.979
+recall offsetAccess.nonOffsetAccessible 0.980
 recall binaryOp.invalid 0.978
 recall assignOp.invalid 0.975
 recall echo.nonString 0.000
@@ -461,7 +461,7 @@ recall nullCoalesce.offset 0.888
 recall nullCoalesce.expr 0.800
 recall parameter.defaultValue 0.857
 recall property.defaultValue 0.000
-recall argument.templateType 0.760
+recall argument.templateType 0.960
 recall generics.notSubtype 0.818
 recall offsetAccess.invalidOffset 0.980
 recall array.invalidKey 0.928

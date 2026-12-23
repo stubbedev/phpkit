@@ -461,7 +461,7 @@ recall nullCoalesce.offset 0.888
 recall nullCoalesce.expr 0.857
 recall parameter.defaultValue 0.857
 recall property.defaultValue 0.000
-recall argument.templateType 0.760
+recall argument.templateType 0.960
 recall generics.notSubtype 0.818
 recall offsetAccess.invalidOffset 0.928
 recall array.invalidKey 0.000
@@ -1050,4 +1050,4 @@ recall closure.unusedUse 0.000
 recall closure.unusedUseFlow 0.000
 recall callable.notSupported 0.000
 recall class.prefixed 0.000
-recall all 0.972
+recall all 0.973
