@@ -2,6 +2,7 @@ package types_test
 
 import (
 	"errors"
+	"iter"
 	"slices"
 	"strings"
 	"testing"
@@ -251,6 +252,10 @@ func (h hierarchy) Extends(class, ancestor string) bool {
 		}
 	}
 	return false
+}
+
+func (h hierarchy) Ancestors(class string) iter.Seq[string] {
+	return slices.Values(h.parents[strings.ToLower(class)])
 }
 
 func (h hierarchy) Filter(class string) types.ClassFilter {

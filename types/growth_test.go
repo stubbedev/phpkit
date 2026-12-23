@@ -15,7 +15,14 @@ const (
 	linearGrowth  = 3
 	errGrown      = "adding a class to a union of %d compared %d classes, to one of %d compared %d"
 	errManyShapes = "%s joined with %s: got %s beside many atoms, want %s"
-	errGrowth     = "joining %d shapes compared %d classes, joining %d compared %d"
+	manyClasses   = 512
+
+	namedAtoms       = "classes"
+	classStringAtoms = "class strings"
+
+	errClasses     = "joining %d %s asked %d times, joining %d asked %d times"
+	errManyClasses = "%s, %s and %s joined: got %s beside many atoms, want %s"
+	errGrowth      = "joining %d shapes compared %d classes, joining %d compared %d"
 )
 
 type countingHierarchy struct {
@@ -70,6 +77,61 @@ func TestAddingToAUnionGrowsLinearly(t *testing.T) {
 	once, twice := comparedAdding(classes), comparedAdding(2*classes)
 	if twice > linearGrowth*once {
 		t.Errorf(errGrown, classes, once, 2*classes, twice)
+	}
+}
+
+func (h *countingHierarchy) Final(string) bool { return true }
+
+func comparedClasses(n int, atom func(a *types.Arena, class string, i int) types.Type) int {
+	h := &countingHierarchy{}
+	a := types.NewArena()
+	a.NormalizeAgainst(h)
+	joined := make([]types.Type, n)
+	for i := range joined {
+		joined[i] = atom(a, strconv.Itoa(i), i)
+	}
+	a.Union(joined...)
+	return h.compared
+}
+
+func TestJoiningClassesGrowsLinearly(t *testing.T) {
+	atoms := map[string]func(a *types.Arena, class string, i int) types.Type{
+		namedAtoms: func(a *types.Arena, class string, _ int) types.Type { return a.Named(class, types.Static) },
+		classStringAtoms: func(a *types.Arena, class string, _ int) types.Type {
+			return a.ClassString(types.AnyClass, a.Named(class, types.Static))
+		},
+	}
+	for name, atom := range atoms {
+		once, twice := comparedClasses(manyClasses, atom), comparedClasses(2*manyClasses, atom)
+		if twice > linearGrowth*once {
+			t.Errorf(errClasses, manyClasses, name, once, 2*manyClasses, twice)
+		}
+	}
+}
+
+func TestClassesJoinAlikeBesideManyAtoms(t *testing.T) {
+	a := types.NewArena()
+	a.NormalizeAgainst(loadHierarchy(t))
+	padding := make([]types.Type, paddingCases)
+	for i := range padding {
+		padding[i] = a.EnumCase(selfClass, strconv.Itoa(i))
+	}
+	var atoms []types.Type
+	for _, c := range casefile.Fixed(t, hierarchyFile, 2) {
+		for _, class := range c {
+			named := a.Named(class, types.Exact)
+			atoms = append(atoms, named, a.Named(class, types.Static), a.ClassString(types.AnyClass, named), a.ClassStringLit(class))
+		}
+	}
+	for _, x := range atoms {
+		for _, y := range atoms {
+			for _, z := range atoms[:len(atoms)/4] {
+				want := a.Union(a.Union(a.Union(x, y), z), a.Union(padding...))
+				if got := a.Union(append(padding[:paddingCases:paddingCases], x, y, z)...); !types.Equal(got, want) {
+					t.Fatalf(errManyClasses, x, y, z, got, want)
+				}
+			}
+		}
 	}
 }
 
