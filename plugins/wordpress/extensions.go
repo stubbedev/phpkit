@@ -19,12 +19,13 @@ func (site *App) Extend(cb *codex.Codebase) analyzer.Extender {
 	return func() analyzer.Extensions {
 		out := analyzer.Extensions{
 			Checks: extension.Checks(hookCallbacks{cb}.checks(), hookDocChecks()),
-			ReturnTypes: extension.ReturnTypes(stringReturns(), []extension.Return{
+			ReturnTypes: extension.ReturnTypes(stringReturns(), listReturns(), []extension.Return{
 				{On: extension.Callees(token.TextNone, applyFilters), Of: site.filtered(passed)},
 				{On: extension.Callees(token.TextNone, applyFiltersRef, applyFiltersOld), Of: site.filtered(firstItem)},
 			}),
-			Specifiers: extension.Specifiers([]*extension.Assertion{errorAssertion(assertError, false), errorAssertion(assertNotError, true)}),
-			Globals:    []analyzer.GlobalsExtension{coreGlobals{}},
+			Specifiers:    extension.Specifiers([]*extension.Assertion{errorAssertion(assertError, false), errorAssertion(assertNotError, true)}),
+			Globals:       []analyzer.GlobalsExtension{coreGlobals{}},
+			PropertyTypes: []analyzer.PropertyTypeExtension{tableNames{}},
 		}
 		if site.present&Core != 0 {
 			r := newRefined(cb)

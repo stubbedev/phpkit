@@ -35,27 +35,28 @@ demo.php:71 $unslashed = stripslashes_from_strings_only('it\\\'s') => 'it\'s'
 demo.php:72 $normalized = normalize_whitespace('  a  ') => non-falsy-string
 demo.php:77 $objects = $db->get_results('SELECT 1') => list<stdClass>|null
 demo.php:78 $arrays = $db->get_results('SELECT 1', ARRAY_A) => list<array<mixed>>
-demo.php:79 $query = new WP_Query(['post_type' => 'post']) => WP_Query
-demo.php:80 $found = $query->get_posts() => array<int|WP_Post>
-demo.php:81 $option = get_option('demo') => mixed
-demo.php:82 $minutes = HOUR_IN_SECONDS => 3600
-demo.php:87 $post = get_post($id) => WP_Post|null
-demo.php:98 $prefix = $wpdb->prefix => string
-demo.php:99 $queried = $wp_query->get_queried_object_id() => int
-demo.php:100 $rules = $wp_rewrite => WP_Rewrite
-demo.php:101 $other = $unknown_global => mixed
-demo.php:152 $unrelated = $id => int
-demo.php:159 $count = apply_filters('demo_filtered', $id, 3) => int
+demo.php:79 $prepared = $db->prepare("SELECT * FROM $db->posts WHERE ID = %d", 1) => string|null
+demo.php:80 $query = new WP_Query(['post_type' => 'post']) => WP_Query
+demo.php:81 $found = $query->get_posts() => array<int|WP_Post>
+demo.php:82 $option = get_option('demo') => mixed
+demo.php:83 $minutes = HOUR_IN_SECONDS => 3600
+demo.php:88 $post = get_post($id) => WP_Post|null
+demo.php:99 $prefix = $wpdb->prefix => literal-string
+demo.php:100 $queried = $wp_query->get_queried_object_id() => int
+demo.php:101 $rules = $wp_rewrite => WP_Rewrite
+demo.php:102 $other = $unknown_global => mixed
+demo.php:153 $unrelated = $id => int
+demo.php:160 $count = apply_filters('demo_filtered', $id, 3) => int
 demo.php:20:14 possibly-null-property-access property $post_title accessed on WP_Post|null, which might be null
 demo.php:69:28 invalid-argument argument $data of esc_sql expects array<'a'|'b', string>|string, array{a: string, b: 1} given
-demo.php:88:12 possibly-null-property-access property $post_title accessed on WP_Post|null, which might be null
-demo.php:113:29 wordpress-hook-arguments callback expects 2 parameters, $accepted_args is set to 1
-demo.php:115:29 wordpress-hook-arguments callback expects 2 parameters, $accepted_args is set to 3
-demo.php:117:24 wordpress-hook-arguments callback expects 0 parameters, $accepted_args is set to 2
-demo.php:121:24 wordpress-action-return action callback returns 1 but should not return anything
-demo.php:124:31 wordpress-filter-return filter callback return statement is missing
-demo.php:144:5 wordpress-hook-param-count expected 1 @param tags, found 2
-demo.php:146:5 wordpress-hook-param-count expected 2 @param tags, found 1
-demo.php:159:14 wordpress-hook-param-count expected 2 @param tags, found 1
+demo.php:89:12 possibly-null-property-access property $post_title accessed on WP_Post|null, which might be null
+demo.php:114:29 wordpress-hook-arguments callback expects 2 parameters, $accepted_args is set to 1
+demo.php:116:29 wordpress-hook-arguments callback expects 2 parameters, $accepted_args is set to 3
+demo.php:118:24 wordpress-hook-arguments callback expects 0 parameters, $accepted_args is set to 2
+demo.php:122:24 wordpress-action-return action callback returns 1 but should not return anything
+demo.php:125:31 wordpress-filter-return filter callback return statement is missing
+demo.php:145:5 wordpress-hook-param-count expected 1 @param tags, found 2
+demo.php:147:5 wordpress-hook-param-count expected 2 @param tags, found 1
+demo.php:160:14 wordpress-hook-param-count expected 2 @param tags, found 1
 includes/class-settings.php:16 $term = apply_filters('demo_settings_term', null) => WP_Term|null
 includes/class-settings.php:17 $label = apply_filters('demo_title', 'fallback') => string

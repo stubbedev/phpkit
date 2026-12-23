@@ -76,6 +76,7 @@ function demo_db(wpdb $db): void
 {
     $objects = $db->get_results('SELECT 1');
     $arrays = $db->get_results('SELECT 1', ARRAY_A);
+    $prepared = $db->prepare("SELECT * FROM $db->posts WHERE ID = %d", 1);
     $query = new WP_Query(['post_type' => 'post']);
     $found = $query->get_posts();
     $option = get_option('demo');
