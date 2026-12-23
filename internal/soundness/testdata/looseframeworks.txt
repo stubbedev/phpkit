@@ -179,3 +179,12 @@ phpunit/checks.php:77 $iterable = $value => iterable
 phpunit/checks.php:83 $list = $value => list
 symfony/http.php:26 $all = $request->query->all() => array<string, mixed>
 symfony/http.php:27 $attribute = $request->attributes->get('none') => mixed
+yii/applications.php:26 $page = Yii::$app->request->get('page') => mixed
+yii/queries.php:14 $row = Person::find()->asArray()->one() => array<string, mixed>|null
+yii/queries.php:15 $rows = Person::find()->asArray()->all() => array<array<string, mixed>>
+yii/queries.php:19 $columned = Article::find()->select('title')->column() => array
+yii/queries.php:23 $sum = Article::find()->sum('id') => mixed
+yii/queries.php:28 $plain = (new Query())->from('article')->all() => array
+yii/queries.php:29 $plainOne = (new Query())->from('article')->one() => array|bool
+yii/queries.php:30 $commanded = \Yii::$app->db->createCommand('SELECT * FROM article')->queryAll() => array
+yii/queries.php:61 $attributes = $person->attributes => array<string, mixed>

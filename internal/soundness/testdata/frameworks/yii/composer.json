@@ -1,0 +1,14 @@
+{
+    "name": "stubbedev/yii-app",
+    "autoload": {
+        "psr-4": {
+            "App\\": "app/"
+        },
+        "classmap": [
+            "../../../../../testdata/frameworks/vendor/yiisoft/yii2/Yii.php"
+        ]
+    },
+    "config": {
+        "vendor-dir": "../../../../../testdata/frameworks/vendor"
+    }
+}
