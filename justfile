@@ -59,4 +59,4 @@ builtin_suites := "^TestBuiltin(Method)?TypesHoldAtRunTime$"
 compare: corpus (test "-skip" quote(builtin_suites) "./...")
 
 # Call every builtin function and method and compare what PHP gives with its type.
-builtins: (test "-timeout" "20m" "-run" quote(builtin_suites) "./internal/soundness")
+builtins: (test "-timeout" "40m" "-run" quote(builtin_suites) "./internal/soundness")

@@ -43,7 +43,6 @@ sem_get
 msg_get_queue
 shm_attach
 pcntl_alarm
-pcntl_signal
 header_register_callback
 register_shutdown_function
 fpassthru

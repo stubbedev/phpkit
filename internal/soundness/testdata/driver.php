@@ -146,6 +146,8 @@ function boot(string $root, string $vendor, string $work): void
     restore_exception_handler();
 }
 
+// Relay handles a crash by running the same instruction again, without end.
+pcntl_signal(SIGSEGV, SIG_DFL);
 [, $dir, $target, $first] = $argv;
 error_reporting(E_ALL);
 set_error_handler(static function (int $level, string $message, string $file, int $line): bool {

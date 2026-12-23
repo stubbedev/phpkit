@@ -52,20 +52,27 @@ const (
 	classNumberFormatter           = "NumberFormatter"
 	methodCreate                   = "create"
 
-	packCodes         = "aAhHcCsSnvlLNViIqQJPfgGdeExXZ@"
-	packRepeats       = "0123456789*"
-	unpackSeparator   = "/"
-	highestCalendar   = 3
-	highestMonth      = 12
-	highestCaseMode   = 7
-	highestCharMode   = 4
-	highestCountMode  = 1
-	highestPadMode    = 2
-	highestWordFormat = 2
-	localeMarks       = "_-@=;."
-	addressHintNames  = "ai_flags ai_socktype ai_protocol ai_family"
-	lowestURLPart     = -1
-	highestURLPart    = 7
+	packCodes           = "aAhHcCsSnvlLNViIqQJPfgGdeExXZ@"
+	packRepeats         = "0123456789*"
+	unpackSeparator     = "/"
+	highestCalendar     = 3
+	highestMonth        = 12
+	highestCaseMode     = 7
+	highestCharMode     = 4
+	highestCountMode    = 1
+	highestPadMode      = 2
+	highestWordFormat   = 2
+	localeMarks         = "_-@."
+	keywordMarks        = "=;"
+	localeLanguageNames = "aa ab ae af ak am an ar as av ay az ba be bg bi bm bn bo br bs ca ce ch co cr cs cu cv cy da de dv " +
+		"dz ee el en eo es et eu fa ff fi fj fo fr fy ga gd gl gn gu gv ha he hi ho hr ht hu hy hz ia id ie " +
+		"ig ii ik in io is it iu iw ja ji jv jw ka kg ki kj kk kl km kn ko kr ks ku kv kw ky la lb lg li ln " +
+		"lo lt lu lv mg mh mi mk ml mn mo mr ms mt my na nb nd ne ng nl nn no nr nv ny oc oj om or os pa pi " +
+		"pl ps pt qu rm rn ro ru rw sa sc sd se sg sh si sk sl sm sn so sq sr ss st su sv sw ta te tg th ti " +
+		"tk tl tn to tr ts tt tw ty ug uk ur uz ve vi vo wa wo xh yi yo za zh zu"
+	addressHintNames = "ai_flags ai_socktype ai_protocol ai_family"
+	lowestURLPart    = -1
+	highestURLPart   = 7
 )
 
 var raisedCodes = codes(UncaughtError, UnprovenCall)
@@ -198,14 +205,27 @@ func (a *Analyzer) knownCallback(atom types.Type) bool {
 	return atom.HasSignature() || a.functionName(atom)
 }
 
-// namesLocale tells whether ICU takes the first argument for a locale.
+// namesLocale tells whether ICU takes the first argument for a locale: nothing
+// or the two letters of a language, and after them scripts, regions and keywords.
 func namesLocale(c thrownCall) bool {
 	return c.holds(firstArg, func(atom types.Type) bool {
-		return isTextLiteral(atom) && !strings.ContainsFunc(atom.Literal(), func(r rune) bool {
-			return r > unicode.MaxASCII || !token.IsLetterASCII(byte(r)) && !token.IsDigit(byte(r)) && !strings.ContainsRune(localeMarks, r)
-		})
+		if !isTextLiteral(atom) {
+			return false
+		}
+		language, rest := atom.Literal(), token.TextNone
+		if end := strings.IndexAny(language, localeMarks); end >= 0 {
+			language, rest = language[:end], language[end:]
+		}
+		return atom.Literal() == token.TextNone || slices.Contains(localeLanguages, token.ToLowerASCII(language)) &&
+			!strings.ContainsFunc(rest, func(r rune) bool {
+				return !isASCIILetter(r) && !token.IsDigit(byte(r)) && !strings.ContainsRune(localeMarks+keywordMarks, r)
+			})
 	})
 }
+
+var localeLanguages = strings.Fields(localeLanguageNames)
+
+func isASCIILetter(r rune) bool { return r <= unicode.MaxASCII && token.IsLetterASCII(byte(r)) }
 
 var addressHintKeys = strings.Fields(addressHintNames)
 

@@ -2,8 +2,9 @@
 # builtin stubs describe, so no builtin goes unchecked for lack of its
 # extension; internal/soundness/testdata/absent.txt lists what is still missing.
 #
-# Left out: xdebug and pcov replace the engine's execution hooks; oci8, relay and
-# newrelic need proprietary software; couchbase has no release for this PHP.
+# xdebug, pcov and newrelic replace the execution hooks of the engine, so they are
+# loaded but switched off. oci8 links with Oracle Instant Client, which Oracle
+# offers for download without an account.
 #
 # internal/phpref runs the tests that need this PHP when PHPKIT_IN_IMAGE is set.
 #
@@ -19,14 +20,17 @@ FROM php:${PHP_VERSION}-zts-trixie AS base
 RUN echo "deb [signed-by=/usr/share/keyrings/debian-archive-keyring.gpg] http://deb.debian.org/debian bookworm main" \
       > /etc/apt/sources.list.d/bookworm.list \
  && apt-get update && apt-get install -y --no-install-recommends \
-      firebird-dev freetds-dev git libacl1-dev libavif-dev libbrotli-dev libbz2-dev libc-client2007e-dev libcurl4-openssl-dev \
-      libenchant-2-dev libev-dev libevent-dev libffi-dev libfreetype-dev libgmp-dev libgpgme-dev libicu-dev \
+      firebird-dev freetds-dev git libacl1-dev libaio-dev libavif-dev libbrotli-dev libbz2-dev libc-client2007e-dev libck-dev libcurl4-openssl-dev \
+      libenchant-2-dev libev-dev libevent-dev libffi-dev libfreetype-dev libgmp-dev libgpgme-dev libhiredis-dev libicu-dev \
       libjpeg-dev libkrb5-dev libldap2-dev liblmdb-dev liblz4-dev libmagickwand-dev libmaxminddb-dev \
-      libmemcached-dev libmpdec-dev libonig-dev libpng-dev libpq-dev libpspell-dev librabbitmq-dev \
-      librdkafka-dev libsasl2-dev libsnmp-dev libssh2-1-dev libssl-dev libtidy-dev libwebp-dev libxml2-dev \
+      libmemcached-dev libmpdec-dev libonig-dev libpcre2-dev libpcre3-dev libpng-dev libpq-dev libprotobuf-c-dev libpspell-dev librabbitmq-dev \
+      librdkafka-dev libsasl2-dev libsnmp-dev libssh2-1-dev libssl-dev libtidy-dev libtool libwebp-dev libxml2-dev \
       libxpm-dev libxslt1-dev \
-      libyaml-dev libzip-dev libzmq3-dev libzstd-dev unixodbc-dev unzip uuid-dev zlib1g-dev \
+      libyaml-dev libzip-dev libzmq3-dev libzstd-dev protobuf-c-compiler unixodbc-dev unzip uuid-dev uuid-runtime zlib1g-dev \
  && find /var/lib/apt/lists -mindepth 1 -delete
+# Debian renamed libaio, which Oracle Instant Client asks for by its old name.
+RUN ln -s "/usr/lib/$(uname -m)-linux-gnu/libaio.so.1t64" "/usr/lib/$(uname -m)-linux-gnu/libaio.so.1" \
+ && echo /opt/oracle/instantclient > /etc/ld.so.conf.d/oracle.conf
 COPY --from=pie /pie /usr/local/bin/pie
 COPY pie-source /usr/local/bin/pie-source
 
@@ -60,6 +64,30 @@ RUN pie install swoole/swoole:6.3.2
 FROM base AS mongodb
 RUN pie install mongodb/mongodb-extension:2.6.0
 
+FROM base AS oracle
+RUN set -e; mkdir -p /opt/oracle; cd /opt/oracle; for package in basiclite sdk; do \
+      curl -fsSLo package.zip "https://download.oracle.com/otn_software/linux/instantclient/2326400/instantclient-$package-linux.x64-23.26.4.0.0.zip"; \
+      unzip -qo package.zip; rm /opt/oracle/package.zip; \
+    done; mv instantclient_* instantclient; ldconfig
+RUN pie install oci8/oci8:3.4.1 --with-oci8=instantclient,/opt/oracle/instantclient \
+ && pie install pecl/pdo_oci:1.2.0 --with-pdo_oci=instantclient,/opt/oracle/instantclient
+
+FROM base AS relay
+RUN pie install cachewerk/ext-relay:0.63.1
+
+# newrelic reads the headers of mysqli.
+FROM bundled AS newrelic
+RUN git clone --quiet --depth 1 --branch v12.15.0.45 https://github.com/newrelic/newrelic-php-agent /usr/src/newrelic \
+ && make -C /usr/src/newrelic -j"$(nproc)" agent \
+ && install /usr/src/newrelic/agent/modules/newrelic.so "$(php-config --extension-dir)" \
+ && docker-php-ext-enable newrelic
+
+FROM base AS couchbase
+RUN curl -fsSL https://github.com/couchbase/couchbase-php-client/releases/download/4.6.0/couchbase-4.6.0-php8.5-zts-linux-x86_64.tgz \
+      | tar -xz -C /tmp \
+ && install "$(find /tmp -name 'couchbase*.so' -print -quit)" "$(php-config --extension-dir)/couchbase.so" \
+ && docker-php-ext-enable couchbase
+
 FROM bundled AS published
 RUN set -e; for package in \
       apcu/apcu:5.2.0 \
@@ -79,6 +107,7 @@ RUN set -e; for package in \
       pecl/lzf:1.7.1 \
       pecl/mailparse:3.2.3 \
       pecl/parallel:1.2.16 \
+      pecl/pcov:1.0.12 \
       pecl/ssh2:1.6.1 \
       pecl/uuid:1.3.0 \
       pecl/yaml:2.3.0 \
@@ -90,6 +119,7 @@ RUN set -e; for package in \
       rdkafka/rdkafka:7.0.0alpha1 \
       wikimedia/excimer:1.2.8 \
       wpelevator/xhprof:2.3.11 \
+      xdebug/xdebug:3.6.0alpha1 \
     ; do pie install "$package"; done
 # imap looks for c-client in the library directory of the architecture.
 RUN ln -s /usr/lib/libc-client.a /usr/lib/libc-client.so "/usr/lib/$(uname -m)-linux-gnu/" \
@@ -111,9 +141,21 @@ COPY --from=mongodb /usr/local/lib/php/extensions /usr/local/lib/php/extensions
 COPY --from=mongodb /usr/local/etc/php/conf.d /usr/local/etc/php/conf.d
 COPY --from=unpublished /usr/local/lib/php/extensions /usr/local/lib/php/extensions
 COPY --from=unpublished /usr/local/etc/php/conf.d /usr/local/etc/php/conf.d
+COPY --from=oracle /usr/local/lib/php/extensions /usr/local/lib/php/extensions
+COPY --from=oracle /usr/local/etc/php/conf.d /usr/local/etc/php/conf.d
+COPY --from=relay /usr/local/lib/php/extensions /usr/local/lib/php/extensions
+COPY --from=relay /usr/local/etc/php/conf.d /usr/local/etc/php/conf.d
+COPY --from=newrelic /usr/local/lib/php/extensions /usr/local/lib/php/extensions
+COPY --from=newrelic /usr/local/etc/php/conf.d /usr/local/etc/php/conf.d
+COPY --from=couchbase /usr/local/lib/php/extensions /usr/local/lib/php/extensions
+COPY --from=couchbase /usr/local/etc/php/conf.d /usr/local/etc/php/conf.d
+COPY --from=oracle /opt/oracle/instantclient /opt/oracle/instantclient
+RUN ldconfig
+COPY extensions.ini /usr/local/etc/php/conf.d/zz-extensions.ini
 # event needs the symbols of sockets, and the files of this directory load by name.
 RUN mv /usr/local/etc/php/conf.d/docker-php-ext-sockets.ini /usr/local/etc/php/conf.d/00-sockets.ini
 COPY --from=composer /usr/bin/composer /usr/local/bin/composer
 COPY --from=go /usr/local/go /usr/local/go
 ENV PHPKIT_IN_IMAGE=1 PATH=/usr/local/go/bin:$PATH GOTOOLCHAIN=local GOCACHE=/cache/build GOMODCACHE=/cache/mod COMPOSER_HOME=/cache/composer \
     GOFLAGS=-buildvcs=false HOME=/cache
+RUN set -e; errors=$(php -r '' 2>&1); test -z "$errors" || { echo "$errors"; exit 1; }

@@ -1,4 +1,7 @@
 builtins/call_user_func_array.php \call_user_func_array( ArgumentCountError: strlen() expects exactly 1 argument, 0 given
 builtins/define.php \define( Constant 42 already defined, this will be an error in PHP 9
-builtins/numfmt_create.php \numfmt_create( ValueError: numfmt_create(): Argument #1 ($locale) "é" is invalid
-builtins/socket_addrinfo_lookup.php \socket_addrinfo_lookup( ValueError: socket_addrinfo_lookup(): Argument #3 ($hints) must only contain array keys "ai_flags", "ai_socktype", "ai_protocol", or "ai_family"
+builtins/Couchbase_Extension_coreSpanAddTag.php \Couchbase\Extension\coreSpanAddTag( TypeError: Couchbase\Extension\coreSpanAddTag(): Argument #1 ($span) must be of type resource, ArrayObject given
+builtins/Couchbase_Extension_coreSpanEnd.php \Couchbase\Extension\coreSpanEnd( TypeError: Couchbase\Extension\coreSpanEnd(): Argument #1 ($span) must be of type resource, ArrayObject given
+builtins/Couchbase_Extension_createDocumentScanResult.php \Couchbase\Extension\createDocumentScanResult( ArgumentCountError: Couchbase\Extension\createDocumentScanResult() expects at least 5 arguments, 0 given
+builtins/Couchbase_Extension_createTransactionContext.php \Couchbase\Extension\createTransactionContext( ArgumentCountError: Couchbase\Extension\createTransactionContext() expects at least 1 argument, 0 given
+builtins/Couchbase_Extension_createTransactions.php \Couchbase\Extension\createTransactions( ArgumentCountError: Couchbase\Extension\createTransactions() expects at least 1 argument, 0 given

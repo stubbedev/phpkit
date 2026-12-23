@@ -1,9 +1,5 @@
-methods/Closure.php getCurrent( Error: Current function is not a closure
-methods/NumberFormatter.php create( ValueError: NumberFormatter::create(): Argument #1 ($locale) "%s" is invalid
-methods/RecursiveArrayIterator.php getChildren( TypeError: ArrayIterator::__construct(): Argument #1 ($array) must be of type array, int given
-methods/RecursiveIteratorIterator.php callGetChildren( TypeError: ArrayIterator::__construct(): Argument #1 ($array) must be of type array, int given
 methods/ReflectionFunction.php \ReflectionFunction( TypeError: {closure:method51449_invoke():1829}(): Argument #1 ($x) must be of type int, array given
-methods/SimpleXMLElement.php current( Error: Iterator not initialized or already consumed
-methods/SimpleXMLElement.php key( Error: Iterator not initialized or already consumed
-methods/Swoole_Async_Client.php getSocket( Error: Call to undefined method Swoole\Async\Client::getSocket()
-methods/Swoole_Coroutine_Http_Client.php setData( ValueError: Swoole\Coroutine\Http\Client::setData(): Argument #2 ($length) can only be specified for a stream resource
+methods/Relay_Cluster_FullscanGenerator.php \Relay\Cluster\FullscanGenerator( Error: The "Relay\Cluster\FullscanGenerator" class is reserved for internal use and cannot be manually instantiated
+methods/Relay_Table_FullscanGenerator.php \Relay\Table\FullscanGenerator( Error: The "Relay\Table\FullscanGenerator" class is reserved for internal use and cannot be manually instantiated
+methods/Relay_Table.php recordMetrics( ValueError: Stats retention must be evenly divisible by resolution
+methods/Relay_Table.php keys( Array to string conversion
