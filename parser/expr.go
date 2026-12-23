@@ -814,14 +814,33 @@ func (p *parser) call(callee ast.Expr, start uint32) ast.Expr {
 
 func (p *parser) methodCall(object, name ast.Expr, short bool, start uint32) ast.Expr {
 	args := p.args()
+	p.methodName(name)
 	if args.CreatesClosure() && (short || nullsafe(object)) {
 		p.errorAt(args.Span(), msgNullsafeCallable)
 	}
 	return p.b.AddMethodCall(ast.MethodCallData{Object: object, Name: name, Nullsafe: short, Args: args, Span: p.span(start)}).Expr()
 }
 
+// methodName reports a constant other than a string that is called as a method.
+func (p *parser) methodName(name ast.Expr) {
+	switch name.Kind() {
+	case ast.KindLiteral:
+		if ast.Narrow[ast.Literal](name).Token() == token.ConstantString {
+			return
+		}
+	case ast.KindConstFetch:
+		if !token.IsSpecialConstant(name.Span().Text(p.src)) {
+			return
+		}
+	default:
+		return
+	}
+	p.errorAt(name.Span(), msgMethodNameType)
+}
+
 func (p *parser) staticCall(class, name ast.Expr, start uint32) ast.Expr {
 	args := p.args()
+	p.methodName(name)
 	if class.Kind() == ast.KindStaticPropertyFetch {
 		p.contextual++
 	}

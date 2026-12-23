@@ -489,3 +489,7 @@
 "<?php class C { public $a { get => parent::$b::get(); } }" "parent::$b::get()" "the hooks of $a can only call those of parent::$a"
 "<?php class C { function __construct(public $a { get => parent::$a::set(1); }) {} }" "parent::$a::set(1)" "the get hook can only call the get hook of the parent"
 "<?php $f = function () use ($y) { static $a; static $y; };" "$y" "duplicate declaration of static variable $y"
+"<?php $c->{0}();" "0" "a method name must be a string"
+"<?php $c?->{null}();" "null" "a method name must be a string"
+"<?php C::{1.5}();" "1.5" "a method name must be a string"
+"<?php class C { public $a { set { $f = parent::$a::set(...); } } }" "parent::$a::set(...)" "cannot create a closure from a call of the parent's hook"

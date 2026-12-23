@@ -2,11 +2,19 @@ checks/abstractproperties.php cannot be loaded
 checks/attributedproperties.php cannot be loaded
 checks/boundtemplates.php:12:12 $value => T, and the proof rules report nothing in that function
 checks/boundtemplates.php:22:12 $value ?? throw new \LogicException() => T, and the proof rules report nothing in that function
+checks/builtinclasses.php cannot be loaded
+checks/captures.php cannot be loaded
+checks/classmembers.php cannot be loaded
 checks/declarations.php cannot be loaded
 checks/destructuringtargets.php cannot be loaded
+checks/implementations.php cannot be loaded
+checks/inheritedsignatures.php cannot be loaded
+checks/redeclared.php cannot be loaded
 checks/repeatednames.php cannot be loaded
+checks/traitcomposition.php cannot be loaded
 checks/traitproperties.php cannot be loaded
 checks/unreadproperties.php cannot be loaded
+checks/usednames.php cannot be loaded
 features/attributes.php cannot be loaded
 features/deprecatedtraits.php cannot be loaded
 features/dynamicconstants.php cannot be loaded

@@ -78,6 +78,8 @@ func (p *parser) parentHookCall(call ast.StaticCall, in hookScope) {
 		return
 	}
 	switch name := ast.VariableName(p.src, property); {
+	case call.Args().CreatesClosure():
+		p.errorAt(call.Span(), msgParentHookClosure)
 	case in == (hookScope{}):
 		p.errorAt(call.Span(), msgParentHookOutside)
 	case name != in.property:

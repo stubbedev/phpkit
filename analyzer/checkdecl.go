@@ -650,11 +650,16 @@ func (a *Analyzer) overridesInherited(in codex.Class, look codex.Lookup, find fu
 
 func (a *Analyzer) unimplemented(k codex.Class, head ast.Span) {
 	decl := k.Decl()
-	if !a.reports(unimplementedCodes) || decl.Kind() == symbols.Interface || decl.Kind() == symbols.Class && decl.Flags()&symbols.Abstract != 0 {
+	if !a.reports(unimplementedCodes) || decl.Kind() == symbols.Interface {
 		return
 	}
+	postpones := decl.Kind() == symbols.Class && decl.Flags()&symbols.Abstract != 0
 	for look := range k.Members() {
 		m := look.Member()
+		private := look.Visibility() == symbols.Private && look.Declaring().Kind() == symbols.Trait
+		if postpones && !private || private && a.inherits(k, look) {
+			continue
+		}
 		if m.Origin() != codex.Declared {
 			continue
 		}
@@ -673,6 +678,15 @@ func (a *Analyzer) unimplemented(k codex.Class, head ast.Span) {
 			a.report(member(UnimplementedAbstractMethod, head, k.Name(), look.Name()))
 		}
 	}
+}
+
+func (a *Analyzer) inherits(k codex.Class, look codex.Lookup) bool {
+	parent, ok := a.classNamed(k.Decl().Parent())
+	if !ok {
+		return false
+	}
+	inherited, ok := parent.Method(look.Name())
+	return ok && inherited.Member() == look.Member()
 }
 
 // hookNeeds collects, from the class outwards, the hooks its property still lacks.

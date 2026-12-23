@@ -16,14 +16,17 @@ import (
 )
 
 const (
-	absentScript   = "testdata/absent.php"
-	absentGolden   = "testdata/absent.txt"
-	absentFunction = "function"
-	absentClass    = "class"
-	absentMethod   = "method"
-	absentConstant = "constant"
-	symbolLine     = "%s\t%s\n"
-	errAbsent      = "asking %v for the builtins it lacks: %v"
+	absentScript    = "testdata/absent.php"
+	permanentScript = "testdata/permanent.php"
+	permanentGolden = "../../builtins/stubs/permanent.txt"
+	errPermanent    = "asking %v for the names it always has: %v"
+	absentGolden    = "testdata/absent.txt"
+	absentFunction  = "function"
+	absentClass     = "class"
+	absentMethod    = "method"
+	absentConstant  = "constant"
+	symbolLine      = "%s\t%s\n"
+	errAbsent       = "asking %v for the builtins it lacks: %v"
 )
 
 // TestEveryBuiltinIsPresent lists what the stubs declare and PHP lacks, so that
@@ -39,6 +42,16 @@ func TestEveryBuiltinIsPresent(t *testing.T) {
 		t.Fatalf(errAbsent, php.Command, err)
 	}
 	golden.Check(t, absentGolden, string(absent))
+}
+
+// TestPermanentBuiltins keeps the names that no build of PHP lacks up to date.
+func TestPermanentBuiltins(t *testing.T) {
+	php := phpref.ImagePHP(t)
+	names, err := exec.Command(php.Command[0], append(slices.Clone(php.Command[1:]), permanentScript)...).Output()
+	if err != nil {
+		t.Fatalf(errPermanent, php.Command, err)
+	}
+	golden.Check(t, permanentGolden, string(names))
 }
 
 func builtinDeclarations(t *testing.T, cb *codex.Codebase) *codex.File {

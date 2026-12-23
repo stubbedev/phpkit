@@ -160,6 +160,8 @@ const (
 	msgNestedClass                 = "a class cannot be declared inside a method"
 	msgObjectCastInMember          = "(object) cannot be used in a class constant, a property default or an enum case"
 	msgRepeatedNamedArgument       = "argument %s is given twice"
+	msgMethodNameType              = "a method name must be a string"
+	msgParentHookClosure           = "cannot create a closure from a call of the parent's hook"
 	msgParentHookOutside           = "a hook of the parent can only be called from a property hook"
 	msgParentHookProperty          = "the hooks of $%[1]s can only call those of parent::$%[1]s"
 	msgParentHookOther             = "the %[1]s hook can only call the %[1]s hook of the parent"

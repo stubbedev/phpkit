@@ -440,6 +440,7 @@ func (a *Analyzer) dispatch(st ast.Stmt, s *scope) {
 			a.echoed(e, s)
 		}
 	case ast.KindBlock:
+		a.repeatedInBlock(ast.Narrow[ast.Block](st).Stmts())
 		a.block(ast.Narrow[ast.Block](st).Stmts(), s)
 	case ast.KindNamespace:
 		a.block(ast.Narrow[ast.Namespace](st).Stmts(), s)

@@ -62,6 +62,10 @@ boundtemplates.php:66:18 invalid-argument argument $value of Checks\BoundTemplat
 boundtemplates.php:69:9 unresolvable-template-type Checks\BoundTemplates\counted cannot infer its template type T from the arguments
 boundtemplates.php:69:17 invalid-argument argument $value of Checks\BoundTemplates\counted expects Countable, string given
 boundtemplates.php:70:16 invalid-argument argument $first of Checks\BoundTemplates\either expects int, string given
+builtinclasses.php:2:10 duplicate-function PHP has a function strlen, so it cannot be declared
+builtinclasses.php:3:7 duplicate-declaration PHP has a class stdClass, so it cannot be declared
+builtinclasses.php:8:10 duplicate-function PHP has a function count, so it cannot be declared
+builtinclasses.php:4:5 impossible-condition class_exists('Stringable') is always false
 callablearrays.php:24:14 possibly-invalid-argument argument $c of Checks\CallableArrays\take expects callable, array{$this(Checks\CallableArrays\G), 'nope'} given
 callablearrays.php:26:14 invalid-argument argument $c of Checks\CallableArrays\take expects callable, array{'Checks\\CallableArrays\\G', 'm'} given
 callablearrays.php:27:14 invalid-argument argument $c of Checks\CallableArrays\take expects callable, array{class-string<static(Checks\CallableArrays\G)>, 'm'} given
@@ -165,6 +169,8 @@ captures.php:73:1 missing-return-type Captures\Case18\f has no return type
 captures.php:73:12 invalid-variable-name $this cannot be a parameter
 captures.php:77:1 missing-return-type Captures\Case19\f has no return type
 captures.php:77:16 invalid-variable-name $this cannot be the target of an assignment
+captures.php:85:7 non-variable-reference-assignment strlen('x') does not return a reference, so nothing can refer to its result
+captures.php:89:7 non-variable-reference-assignment array_pop($b) does not return a reference, so nothing can refer to its result
 captures.php:89:17 undefined-variable variable $b is not defined
 captures.php:97:10 invalid-iterator foreach over 1, which is not iterable
 captures.php:101:1 invalid-assignment-target strlen('x') cannot be assigned to
@@ -791,6 +797,7 @@ inheritedsignatures.php:126:21 missing-parameter-type InheritedSignatures\Case21
 inheritedsignatures.php:126:21 missing-return-type InheritedSignatures\Case21\C::f has no return type
 inheritedsignatures.php:131:11 missing-return-type InheritedSignatures\Case22\P::f has no return type
 inheritedsignatures.php:132:1 incompatible-override InheritedSignatures\Case22\C::f() takes string as parameter #1 $a, which does not cover int, unlike the overridden method of InheritedSignatures\Case22\T
+inheritedsignatures.php:137:1 unimplemented-abstract-method class InheritedSignatures\Case23\P does not implement method f()
 inheritedsignatures.php:138:21 missing-return-type InheritedSignatures\Case23\C::f has no return type
 inheritedsignatures.php:138:21 unused-method private method InheritedSignatures\Case23\C::f() is never called
 inheritedsignatures.php:143:18 missing-return-type InheritedSignatures\Case24\C::f has no return type
@@ -1105,6 +1112,46 @@ readsstate.php:5:3 non-existent-class class JetBrains\PhpStorm\Pure does not exi
 readsstate.php:14:5 unused-pure-result calling date on its own has no effect: it is pure and its result is not used
 readsstate.php:15:5 unused-pure-result calling mb_strlen on its own has no effect: it is pure and its result is not used
 readsstate.php:16:5 unused-pure-result calling getenv on its own has no effect: it is pure and its result is not used
+redeclared.php:54:10 duplicate-function assert() cannot be declared in a namespace, because PHP compiles calls of it specially
+redeclared.php:58:19 duplicate-function assert() cannot be declared in a namespace, because PHP compiles calls of it specially
+redeclared.php:5:11 missing-parameter-type Redeclared\Case1\C::__call has parameter $a with no type
+redeclared.php:5:11 missing-parameter-type Redeclared\Case1\C::__call has parameter $b with no type
+redeclared.php:5:11 missing-return-type Redeclared\Case1\C::__call has no return type
+redeclared.php:9:5 redundant-condition true is always true
+redeclared.php:9:38 duplicate-function function A is already declared in this file
+redeclared.php:9:13 missing-return-type Redeclared\Case2\A has no return type
+redeclared.php:9:29 missing-return-type Redeclared\Case2\A has no return type
+redeclared.php:13:5 redundant-condition true is always true
+redeclared.php:14:7 duplicate-declaration A cannot be declared, because the name is already in use
+redeclared.php:18:5 redundant-condition true is always true
+redeclared.php:18:24 missing-return-type Redeclared\Case4\A has no return type
+redeclared.php:22:1 missing-return-type Redeclared\Case5\q has no return type
+redeclared.php:22:41 duplicate-function function a is already declared in this file
+redeclared.php:22:16 nested-function function A is declared inside another function
+redeclared.php:22:16 missing-return-type Redeclared\Case5\A has no return type
+redeclared.php:22:32 nested-function function a is declared inside another function
+redeclared.php:22:32 missing-return-type Redeclared\Case5\a has no return type
+redeclared.php:26:15 non-variable-reference-assignment abs($a) does not return a reference, so nothing can refer to its result
+redeclared.php:30:7 non-variable-reference-assignment strlen('x') does not return a reference, so nothing can refer to its result
+redeclared.php:34:1 missing-return-type Redeclared\Case8\f has no return type
+redeclared.php:34:34 non-variable-reference-assignment f() does not return a reference, so nothing can refer to its result
+redeclared.php:38:1 missing-return-type Redeclared\Case9\g has no return type
+redeclared.php:42:11 missing-return-type Redeclared\Case10\C::m has no return type
+redeclared.php:42:46 non-variable-reference-assignment (new C)->m() does not return a reference, so nothing can refer to its result
+redeclared.php:46:11 missing-return-type Redeclared\Case11\C::m has no return type
+redeclared.php:46:53 non-variable-reference-assignment C::m() does not return a reference, so nothing can refer to its result
+redeclared.php:50:24 missing-iterable-value-type Redeclared\Case12\C::$a type with no value type in iterable type array
+redeclared.php:50:33 missing-return-type Redeclared\Case12\C::m has no return type
+redeclared.php:54:1 missing-return-type Redeclared\Case13\assert has no return type
+redeclared.php:58:5 redundant-condition 1 is always true
+redeclared.php:58:10 missing-return-type Redeclared\Case14\assert has no return type
+redeclared.php:62:11 missing-return-type Redeclared\Case15\C::assert has no return type
+redeclared.php:66:1 missing-return-type Redeclared\Case16\strlen has no return type
+redeclared.php:75:1 unimplemented-abstract-method class Redeclared\Case18\C does not implement method m()
+redeclared.php:80:27 missing-return-type Redeclared\Case19\C::m has no return type
+redeclared.php:85:1 unimplemented-abstract-method class Redeclared\Case20\C does not implement method m()
+redeclared.php:86:21 missing-return-type Redeclared\Case20\D::m has no return type
+redeclared.php:96:1 unimplemented-abstract-method class Redeclared\Case22\C does not implement method m()
 regexpatterns.php:12:5 invalid-regex regex  cannot be compiled: the pattern has no delimiters
 regexpatterns.php:13:5 invalid-regex regex abc cannot be compiled: the pattern has no delimiters
 regexpatterns.php:14:5 invalid-regex regex /abc cannot be compiled: the pattern has no delimiters

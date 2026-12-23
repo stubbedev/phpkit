@@ -6,6 +6,8 @@ import (
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/builtins"
+	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
@@ -13,6 +15,9 @@ import (
 )
 
 const (
+	msgBuiltinFunction   = "PHP has a function %s, so it cannot be declared"
+	msgBuiltinClass      = "PHP has a class %s, so it cannot be declared"
+	msgCustomAssert      = "assert() cannot be declared in a namespace, because PHP compiles calls of it specially"
 	msgDuplicateFunction = "function %s is already declared in this file"
 	msgNameInUse         = "%s cannot be declared, because the name is already in use"
 	msgImportInUse       = "%s cannot be imported, because the name is already in use"
@@ -78,9 +83,14 @@ func (a *Analyzer) namesInUse(program ast.Program) {
 	}
 	scope := nameScope{end: program.Span().End}
 	a.usedNames = a.usedNames[:0]
+	a.customAsserts()
 	for _, st := range program.Stmts().All() {
 		ns, ok := ast.As[ast.Namespace](st)
 		if !ok {
+			if scope.namespace == token.TextNone {
+				a.redeclaredBuiltin(st, scope.runs)
+			}
+			scope.runs = scope.runs || runsAtOnce(st)
 			scope.imports = a.usedName(st, scope.namespace) || scope.imports
 			continue
 		}
@@ -90,6 +100,10 @@ func (a *Analyzer) namesInUse(program ast.Program) {
 			scope.namespace = ns.Name().Span().Text(a.src.Text)
 		}
 		for _, inner := range ns.Stmts().All() {
+			if scope.namespace == token.TextNone {
+				a.redeclaredBuiltin(inner, scope.runs)
+			}
+			scope.runs = scope.runs || runsAtOnce(inner)
 			scope.imports = a.usedName(inner, scope.namespace) || scope.imports
 		}
 	}
@@ -101,6 +115,8 @@ type nameScope struct {
 	namespace  string
 	start, end uint32
 	imports    bool
+	// runs is set after a statement that runs code, which may leave the file.
+	runs bool
 }
 
 func (s nameScope) until(end uint32) nameScope {
@@ -138,6 +154,71 @@ func (a *Analyzer) usedName(st ast.Stmt, namespace string) bool {
 		}
 	}
 	return false
+}
+
+func (a *Analyzer) customAsserts() {
+	for fn := range a.file.Functions() {
+		if name := fn.NameSpan().Text(a.src.Text); token.EqualFoldASCII(name, token.TextAssert) && len(fn.Name()) > len(name) {
+			a.breach(DuplicateFunction, fn.NameSpan(), msgCustomAssert)
+		}
+	}
+}
+
+func runsAtOnce(st ast.Stmt) bool {
+	switch st.Kind() {
+	case ast.KindUse, ast.KindDeclare, ast.KindConst, ast.KindFunctionDecl, ast.KindClassDecl, ast.KindInterfaceDecl, ast.KindTraitDecl, ast.KindEnumDecl:
+		return false
+	}
+	return true
+}
+
+// redeclaredBuiltin reports a global declaration with the name of a builtin that
+// no build of PHP lacks. PHP declares functions before it runs the file, but a
+// class only when it gets there.
+func (a *Analyzer) redeclaredBuiltin(st ast.Stmt, ran bool) {
+	switch st.Kind() {
+	case ast.KindFunctionDecl:
+		at := ast.Narrow[ast.FunctionDecl](st).Name().Span()
+		name := at.Text(a.src.Text)
+		if !builtins.PermanentFunction(name) {
+			return
+		}
+		for fn := range codex.Builtins(a.cb.Version()).Functions() {
+			if token.EqualFoldASCII(fn.Name(), name) {
+				a.breach(DuplicateFunction, at, msgBuiltinFunction, fn.Name())
+				return
+			}
+		}
+	case ast.KindClassDecl, ast.KindInterfaceDecl, ast.KindTraitDecl, ast.KindEnumDecl:
+		decl, _ := symbols.ClassDeclOf(st.Node())
+		if ran || !builtins.PermanentClass(decl.Name.Span().Text(a.src.Text)) {
+			return
+		}
+		at := decl.Name.Span()
+		for k := range codex.Builtins(a.cb.Version()).Classes() {
+			if token.EqualFoldASCII(k.Name(), at.Text(a.src.Text)) {
+				a.breach(DuplicateDeclaration, at, msgBuiltinClass, k.Name())
+				return
+			}
+		}
+	}
+}
+
+// repeatedInBlock reports functions and classes that a block declares twice. The
+// names at the top of a file are compared by namesInUse.
+func (a *Analyzer) repeatedInBlock(stmts ast.Nodes[ast.Stmt]) {
+	if !a.enabled.intersects(usedNameCodes) {
+		return
+	}
+	a.usedNames = a.usedNames[:0]
+	for _, st := range stmts.All() {
+		if st.Kind() != ast.KindUse && st.Kind() != ast.KindConst {
+			a.usedName(st, token.TextNone)
+		}
+	}
+	if len(a.usedNames) > 1 {
+		a.repeatedNames(nameScope{})
+	}
 }
 
 func (a *Analyzer) nestedNames(scope nameScope) {
