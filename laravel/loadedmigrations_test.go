@@ -3,6 +3,7 @@ package laravel_test
 import (
 	"fmt"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -34,6 +35,9 @@ func TestLoadedMigrations(t *testing.T) {
 	ast.Walk(f.Tree.Program().Node(), func(n ast.Node) bool {
 		if call, ok := ast.As[ast.MethodCall](n); ok {
 			paths, known := laravel.Environment{Root: loadedMigrationsRoot}.LoadedMigrations(f, call)
+			for i, path := range paths {
+				paths[i] = filepath.ToSlash(path)
+			}
 			fmt.Fprintf(&b, loadedMigrationsLine, n.Span().Text(f.Src), paths, known)
 		}
 		return true
