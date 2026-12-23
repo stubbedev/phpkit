@@ -91,9 +91,15 @@ var builtinThrows = map[string]builtinThrow{
 }
 
 func (a *Analyzer) builtinFunctionThrows(fn codex.Member, args []argument, at ast.Span) {
-	declared := a.thrownType(fn)
+	a.raised(fn, args, at)
+	call := thrownCall{from: a, args: args}
+	if call.passes(safeCalls[fn.Name()]) {
+		return
+	}
+	call.declared = a.thrownType(fn)
+	declared := call.declared
 	if throws, ok := builtinThrows[fn.Name()]; ok {
-		a.extensionThrows(throws, thrownCall{from: a, args: args, declared: declared}, at)
+		a.extensionThrows(throws, call, at)
 		return
 	}
 	switch {
@@ -145,13 +151,27 @@ func (c thrownCall) class(name string) types.Type { return c.from.arena.Named(na
 
 func (c thrownCall) nativeLiteral(i int) (types.Type, bool) {
 	arg := c.args[i]
-	switch arg.value.Kind() {
-	case ast.KindLiteral, ast.KindConstFetch:
+	switch {
+	case ofLiterals(arg.value):
 		return arg.typ, settled(arg.typ)
-	case ast.KindClassConstFetch:
+	case arg.value.Kind() == ast.KindClassConstFetch:
 		return arg.typ, arg.typ.Kind() == types.KindEnumCase
 	}
 	return types.Type{}, false
+}
+
+func ofLiterals(e ast.Expr) bool {
+	switch e.Kind() {
+	case ast.KindLiteral, ast.KindConstFetch:
+		return true
+	case ast.KindBinary:
+		b := ast.Narrow[ast.Binary](e)
+		return b.Op() == token.Dot && ofLiterals(b.Left()) && ofLiterals(b.Right())
+	case ast.KindTernary:
+		t := ast.Narrow[ast.Ternary](e)
+		return !t.Then().IsNil() && ofLiterals(t.Then()) && ofLiterals(t.Else())
+	}
+	return false
 }
 
 func (c thrownCall) positiveLiteral(i int) bool {
@@ -584,6 +604,9 @@ var reflectionInvokers = [...]signatureKey{
 }
 
 func (a *Analyzer) builtinMethodThrows(look codex.Lookup, args []argument, at ast.Span) {
+	if (thrownCall{from: a, args: args}).passes(safeMemberCall(look)) {
+		return
+	}
 	if throws, ok := builtinMemberThrow(look); ok {
 		a.extensionThrows(throws, thrownCall{from: a, args: args}, at)
 		return

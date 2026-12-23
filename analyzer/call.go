@@ -748,6 +748,7 @@ func (a *Analyzer) invoke(c callee, args []argument, at ast.Span) (types.Type, [
 	defer func() { a.pairs = a.pairs[:mark] }()
 	matched := a.pair(c, args)
 	if inUnion {
+		a.provenCall(c, args, matched, at)
 		a.joinCallee(c, args, at)
 	} else {
 		a.checkPassed(c, args, matched, at)
@@ -812,6 +813,7 @@ func (a *Analyzer) invoke(c callee, args []argument, at ast.Span) (types.Type, [
 				code, rejected = a.argumentCode(want, a.untypedAs(want, m.arg))
 			}
 			if !rejected {
+				a.provenCallable(c, issue)
 				if !a.leavesOpen(c, m.param.typ, m.arg.typ) {
 					a.coercedArgument(issue, m.arg, want)
 				}
@@ -2236,6 +2238,9 @@ func (a *Analyzer) callValue(callable types.Type, args []argument, at ast.Span, 
 		defer func() { a.quiet-- }()
 	}
 	callable = a.filter(callable, func(atom types.Type) bool { return a.callability(atom) != types.AlwaysFalsy })
+	if a.anyOf(callable, signatureless) {
+		a.unprovenCall(who.String(), at)
+	}
 	if callable.Kind() != types.KindCallable || !callable.HasSignature() {
 		a.callableUnionArity(callable, args, at, who)
 		if a.allOf(callable, func(atom types.Type) bool { return atom.Kind() == types.KindCallable || plainClosure(atom) }) {
@@ -2270,9 +2275,7 @@ func (a *Analyzer) callableUnionArity(callables types.Type, args []argument, at 
 }
 
 func (a *Analyzer) returnOfAny(callables types.Type) types.Type {
-	if isUnknown(callables) || a.anyOf(callables, func(atom types.Type) bool {
-		return plainClosure(atom) || atom.Kind() == types.KindCallable && !atom.HasSignature()
-	}) {
+	if isUnknown(callables) || a.anyOf(callables, signatureless) {
 		return a.arena.Mixed(types.MixedAny)
 	}
 	mark := len(a.typeBuf)
@@ -2865,6 +2868,7 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool
 	name, ok := codex.MemberName(m.Name(), a.src.Text)
 	if !ok {
 		named := constantNames(a.dynamicMethod(m.Name(), m.Args(), s))
+		a.provenName(named, m.Name(), accessedMethod)
 		switch {
 		case named.IsNil():
 			a.unknownCallee(m.Span())
@@ -3613,7 +3617,9 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 		a.stringAsClass(target.source, c.Class().Span())
 	}
 	if !named {
-		if constant := constantNames(a.dynamicMethod(c.Name(), c.Args(), s)); constant.NumAtoms() == 1 {
+		constant := constantNames(a.dynamicMethod(c.Name(), c.Args(), s))
+		a.provenName(constant, c.Name(), accessedMethod)
+		if constant.NumAtoms() == 1 {
 			name, named = constant.Literal(), true
 		}
 	}
@@ -3886,6 +3892,7 @@ func (a *Analyzer) propertyFetchOn(p ast.PropertyFetch, object types.Type, linke
 		return a.fetchNamed(p, object, name, linked, s)
 	}
 	named := constantNames(a.dynamicProperty(p.Name(), s))
+	a.provenName(named, p.Name(), accessedProperty)
 	if named.IsNil() {
 		return a.arena.Mixed(types.MixedAny)
 	}
@@ -4117,11 +4124,20 @@ func (a *Analyzer) assignProperty(p ast.PropertyFetch, value valued, s *scope) {
 	a.widths.unknown = a.widths.unknown || a.anyOf(object, mayLackProperty)
 	var t types.Type
 	sources := a.enterSources()
+	written := func(name string) types.Type {
+		t := a.onObjects(object, p.Nullsafe(), p.Span(), access{kind: propertyWrite, name: name, at: p.Span(), value: value.typ, object: p.Object()}, s)
+		a.provenWrite(p, name, s)
+		return t
+	}
 	if name, ok := codex.MemberName(p.Name(), a.src.Text); ok {
-		t = a.onObjects(object, p.Nullsafe(), p.Span(), access{kind: propertyWrite, name: name, at: p.Span(), value: value.typ, object: p.Object()}, s)
+		t = written(name)
 	} else {
 		a.widths.unknown = true
-		a.dynamicProperty(p.Name(), s)
+		named := constantNames(a.dynamicProperty(p.Name(), s))
+		a.provenName(named, p.Name(), accessedProperty)
+		if !named.IsNil() {
+			t = a.eachName(named, written)
+		}
 	}
 	a.leaveSources(sources)
 	if declared := a.takeSourced(); a.rec != nil {

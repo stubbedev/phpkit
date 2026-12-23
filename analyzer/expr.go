@@ -240,8 +240,12 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 	case ast.KindVariableVariable:
 		v := ast.Narrow[ast.VariableVariable](e)
 		name := a.dynamicName(v.Name(), accessedVariable, s)
-		if key, ok := a.dynamicKey(v); ok {
-			held, _ := s.get(key)
+		key, keyed := a.dynamicKey(v)
+		held, written := s.get(key)
+		if !written && a.undefinedRead == definedRead {
+			a.provenName(constantNames(name), v.Name(), accessedVariable)
+		}
+		if keyed {
 			return a.orMixed(held.typ)
 		}
 		return a.namedVariables(v, name, s)
@@ -287,6 +291,7 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 		case token.IntCast:
 			a.convertsMixed(operand, conversionIntCast, c.Span())
 			a.arrayToNumber(operand, conversionIntCast, c.Span())
+			a.provenInteger(conversionIntCast, operand, c.Span())
 		case token.FloatCast:
 			a.convertsMixed(operand, conversionFloatCast, c.Span())
 			a.arrayToNumber(operand, conversionFloatCast, c.Span())

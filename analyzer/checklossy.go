@@ -28,6 +28,7 @@ var integerOperators = [token.NumKinds]bool{
 }
 
 func (a *Analyzer) fractionDropped(op token.Kind, t types.Type, at ast.Span) {
+	a.provenInteger(op.Text(), t, at)
 	if t.IsNil() || !a.enabled.has(ImplicitFloatToIntCast) || !a.anyOf(t, losesAsInt) {
 		return
 	}

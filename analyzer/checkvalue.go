@@ -686,6 +686,9 @@ func (a *Analyzer) operands(op token.Kind, l, r types.Type, at ast.Span) {
 		a.report(invalid)
 		return
 	}
+	if op == token.Pow {
+		a.provenPower(l, r, at)
+	}
 	l, r = a.operandsToCheck(op, l, r)
 	keep := a.operandOf(op)
 	if !a.operationFails(op, a.operandToCheck(l, keep), a.operandToCheck(r, keep)) {

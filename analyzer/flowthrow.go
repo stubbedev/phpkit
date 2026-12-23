@@ -219,6 +219,11 @@ func (a *Analyzer) closeThrows(f throwFrame) {
 func (a *Analyzer) throwsAnything() { a.flow.anything, a.flow.threw = true, true }
 
 func (a *Analyzer) throwsType(t types.Type, origin throwOrigin, at ast.Span) {
+	a.provenCaught(t, at)
+	a.noteThrow(t, origin, at)
+}
+
+func (a *Analyzer) noteThrow(t types.Type, origin throwOrigin, at ast.Span) {
 	if origin != thrownImplicitly {
 		a.impureAt()
 		a.explicitThrows++
@@ -360,7 +365,7 @@ func (a *Analyzer) throwsAt(e ast.Expr, mark int, s *scope) {
 	case ast.KindThrow:
 		operand := ast.Narrow[ast.Throw](e).Operand()
 		if thrown, ok := a.evaluatedType(operand, mark); ok {
-			a.throwsType(thrown, thrownDirectly, e.Span())
+			a.noteThrow(thrown, thrownDirectly, e.Span())
 		} else {
 			a.throwsAnything()
 		}

@@ -384,6 +384,12 @@ const (
 	UnprovenVarTag
 	UnprovenReturn
 	UnprovenResult
+	UncaughtError
+	UnprovenCall
+	UnprovenMember
+	UnprovenCast
+	UnprovenWrite
+	UnprovenOperand
 	NonPublicMagicMethod
 	numCodes
 )
@@ -759,6 +765,12 @@ const (
 	codeUnprovenVarTag                         = "unproven-var-tag"
 	codeUnprovenReturn                         = "unproven-return"
 	codeUnprovenResult                         = "unproven-result"
+	codeUncaughtError                          = "uncaught-error"
+	codeUnprovenCall                           = "unproven-call"
+	codeUnprovenMember                         = "unproven-member"
+	codeUnprovenCast                           = "unproven-cast"
+	codeUnprovenWrite                          = "unproven-write"
+	codeUnprovenOperand                        = "unproven-operand"
 	codeNonPublicMagicMethod                   = "non-public-magic-method"
 
 	psalmInvalidDocblock                        = "InvalidDocblock"
@@ -1103,6 +1115,12 @@ const (
 	psalmUnprovenVarTag                         = ""
 	psalmUnprovenReturn                         = ""
 	psalmUnprovenResult                         = ""
+	psalmUncaughtError                          = ""
+	psalmUnprovenCall                           = ""
+	psalmUnprovenMember                         = ""
+	psalmUnprovenCast                           = ""
+	psalmUnprovenWrite                          = ""
+	psalmUnprovenOperand                        = ""
 	psalmNonPublicMagicMethod                   = ""
 
 	msgUndefinedVariable               = "variable $%s is not defined"
@@ -1713,6 +1731,12 @@ var codeTable = [MaxCodes]codeInfo{
 	UnprovenVarTag:                         {codeUnprovenVarTag, psalmUnprovenVarTag, proofRules, shapeFormatted, msgSpecific},
 	UnprovenReturn:                         {codeUnprovenReturn, psalmUnprovenReturn, proofRules, shapeFormatted, msgSpecific},
 	UnprovenResult:                         {codeUnprovenResult, psalmUnprovenResult, proofRules, shapeFormatted, msgSpecific},
+	UncaughtError:                          {codeUncaughtError, psalmUncaughtError, proofRules, shapeFormatted, msgSpecific},
+	UnprovenCall:                           {codeUnprovenCall, psalmUnprovenCall, proofRules, shapeFormatted, msgSpecific},
+	UnprovenMember:                         {codeUnprovenMember, psalmUnprovenMember, proofRules, shapeFormatted, msgSpecific},
+	UnprovenCast:                           {codeUnprovenCast, psalmUnprovenCast, proofRules, shapeFormatted, msgSpecific},
+	UnprovenWrite:                          {codeUnprovenWrite, psalmUnprovenWrite, proofRules, shapeFormatted, msgSpecific},
+	UnprovenOperand:                        {codeUnprovenOperand, psalmUnprovenOperand, proofRules, shapeFormatted, msgSpecific},
 	NonPublicMagicMethod:                   {codeNonPublicMagicMethod, psalmNonPublicMagicMethod, 0, shapeMember, msgNonPublicMagicMethod},
 }
 

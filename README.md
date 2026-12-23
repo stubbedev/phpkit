@@ -664,7 +664,13 @@ for _, issue := range a.File(analyzer.Input{Tree: tree, Src: src, Names: resolve
   `@var` tags the value does not bear out, returns that a conditional
   `@return` type may not allow, results of builtins that PHP declares can be
   `null` or `false` although their type says otherwise, and properties left
-  unset. It also turns on every `Strictness`, so `mixed` is reported wherever it
+  unset. It reports every `Error` a call or operator can throw that nothing
+  catches or declares, such as a `ValueError` for a negative `str_repeat` count
+  (not the `ValueError` file functions throw for an empty path or one with a NUL
+  byte), calls through a `callable` or `Closure` without a signature, method,
+  property and variable names only known at run time, floats cast to `int` that
+  may be out of range, readonly properties that may be written twice, and
+  operands of `**` that may not be numbers. It also turns on every `Strictness`, so `mixed` is reported wherever it
   is used. A bound, an `isset`, a `count` comparison or a comparison with
   another integer counts as proof.
 - Each code has a Psalm-style name (`ParseCode`) and maps to the PHPStan

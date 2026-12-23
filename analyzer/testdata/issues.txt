@@ -1235,6 +1235,7 @@ rangemore.php:46:79 undefined-array-index offset 100 does not exist on non-empty
 rangethrows.php:10:14 dead-catch ValueError is caught, but the try block never throws it
 rangethrows.php:20:14 dead-catch ValueError is caught, but the try block never throws it
 rangethrows.php:40:14 dead-catch ValueError is caught, but the try block never throws it
+rangethrows.php:70:14 dead-catch ValueError is caught, but the try block never throws it
 rangethrows.php:80:14 dead-catch ValueError is caught, but the try block never throws it
 rangethrows.php:90:14 dead-catch ValueError is caught, but the try block never throws it
 rangethrows.php:120:14 dead-catch ValueError is caught, but the try block never throws it

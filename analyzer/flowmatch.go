@@ -157,19 +157,18 @@ func (a *Analyzer) exhaustive(m ast.Match, mark int) {
 		return
 	}
 	remaining, ok := a.unmatched(m, mark)
-	if !ok || remaining.Kind() == types.KindNever || a.handlesUnmatched() {
+	if !ok || remaining.Kind() == types.KindNever || a.handles(a.arena.Named(token.TextUnhandledMatch, types.Exact)) {
 		return
 	}
 	a.report(typed(MatchNotExhaustive, m.Subject().Span(), m.Subject().Span().Text(a.src.Text), remaining))
 }
 
-func (a *Analyzer) handlesUnmatched() bool {
-	unhandled := a.arena.Named(token.TextUnhandledMatch, types.Exact)
-	if a.declares(a.flow.covers[a.flow.coverFrom:], unhandled) {
+func (a *Analyzer) handles(thrown types.Type) bool {
+	if a.declares(a.flow.covers[a.flow.coverFrom:], thrown) {
 		return true
 	}
 	for t := range a.fn.throws.Throws() {
-		if a.check.Contains(a.expand(a.arena.Import(t)), unhandled) {
+		if a.check.Contains(a.expand(a.arena.Import(t)), thrown) {
 			return true
 		}
 	}
@@ -177,8 +176,12 @@ func (a *Analyzer) handlesUnmatched() bool {
 }
 
 func (a *Analyzer) matchThrows(m ast.Match, mark int) {
-	if remaining, ok := a.unmatched(m, mark); !ok || remaining.Kind() != types.KindNever {
-		a.throwsType(a.arena.Named(token.TextUnhandledMatch, types.Exact), thrownDirectly, m.Span())
+	unhandled := a.arena.Named(token.TextUnhandledMatch, types.Exact)
+	switch remaining, ok := a.unmatched(m, mark); {
+	case !ok:
+		a.throwsType(unhandled, thrownDirectly, m.Span())
+	case remaining.Kind() != types.KindNever:
+		a.noteThrow(unhandled, thrownDirectly, m.Span())
 	}
 }
 

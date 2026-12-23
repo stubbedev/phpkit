@@ -2,8 +2,11 @@ package analyzer
 
 import (
 	"math"
+	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
@@ -11,12 +14,20 @@ import (
 const (
 	belowKey = "\\below\\"
 	aboveKey = "\\above\\"
+	unsetKey = "\\unset\\"
 
 	msgIntegerOverflow = "%s %s %s can leave the integer range and become a float"
 	msgUnprovenOffset  = "nothing shows that the offset %s exists on %s"
 	msgNumericKey      = "the key %s may be a decimal integer, which PHP stores as an int"
 	msgUnprovenVarTag  = "nothing shows that %s has the type %s of its @var: it is %s"
 	msgUnprovenReturn  = "nothing shows that %s returns %s in the case where it returns %s"
+	msgUncaughtError   = "%s can be thrown here, and nothing catches or declares it"
+	msgUnprovenCall    = "nothing shows that %s accepts these arguments"
+	msgUnprovenPassed  = "nothing shows that %s can be called the way %s calls $%s, which is %s"
+	msgUnprovenMember  = "nothing shows that %s names %s that exists"
+	msgUnprovenCast    = "%s turns %s into an int, which can leave the integer range"
+	msgUnprovenOperand = "nothing shows that %s can be applied to %s and %s"
+	msgUnprovenWrite   = "nothing shows that the readonly property %s::$%s is not set yet"
 	msgUnprovenResult  = "nothing shows that %s returns %s: PHP declares that it can return %s"
 )
 
@@ -249,4 +260,122 @@ func (a *Analyzer) missingResult(c callee, result, absent types.Type, at ast.Spa
 	if !a.check.Contains(result, absent) {
 		a.breach(UnprovenResult, at, msgUnprovenResult, c.subject, result, absent)
 	}
+}
+
+func (a *Analyzer) provenCaught(thrown types.Type, at ast.Span) {
+	if !a.reports(codes(UncaughtError)) {
+		return
+	}
+	failure, asserted := a.arena.Named(token.TextError, types.Exact), a.arena.Named(token.TextAssertionError, types.Exact)
+	for atom := range thrown.Atoms() {
+		if a.check.Contains(failure, atom) && !a.check.Contains(asserted, atom) && !a.handles(atom) && !a.reportedWithin(at, codes(UncaughtError), at) {
+			a.breach(UncaughtError, at, msgUncaughtError, atom)
+		}
+	}
+}
+
+func (a *Analyzer) provenCall(c callee, args []argument, matched []pairing, at ast.Span) {
+	if !a.reports(codes(UnprovenCall)) {
+		return
+	}
+	before, silent := len(a.issues), a.silent
+	a.silent = codeSet{}
+	a.checkPassed(c, args, matched, at)
+	a.silent = silent
+	if len(a.issues) > before {
+		a.issues = a.issues[:before]
+		a.unprovenCall(c.subject.String(), at)
+	}
+}
+
+func (a *Analyzer) unprovenCall(called string, at ast.Span) {
+	if !a.reportedWithin(at, codes(UnprovenCall), at) {
+		a.breach(UnprovenCall, at, msgUnprovenCall, called)
+	}
+}
+
+func signatureless(atom types.Type) bool {
+	return plainClosure(atom) || atom.Kind() == types.KindCallable && !atom.HasSignature()
+}
+
+func (a *Analyzer) provenName(names types.Type, name ast.Expr, accessed string) {
+	if names.IsNil() {
+		a.breach(UnprovenMember, name.Span(), msgUnprovenMember, name.Span().Text(a.src.Text), accessed)
+	}
+}
+
+func (a *Analyzer) provenInteger(by string, t types.Type, at ast.Span) {
+	if !t.IsNil() && a.reports(codes(UnprovenCast)) && a.anyOf(t, leavesIntegers) {
+		a.breach(UnprovenCast, at, msgUnprovenCast, by, t)
+	}
+}
+
+func leavesIntegers(atom types.Type) bool {
+	switch atom.Kind() {
+	case types.KindFloatLit:
+		return !withinIntegers(atom.FloatValue())
+	case types.KindFloat:
+		r, bounded := atom.FloatRange()
+		return !bounded || !withinIntegers(r.Min) || !withinIntegers(r.Max)
+	}
+	return false
+}
+
+func withinIntegers(f float64) bool { return f >= math.MinInt64 && f < -math.MinInt64 }
+
+func (a *Analyzer) awaitWrites(f function, s *scope) {
+	if !a.enabled.has(UnprovenWrite) || f.static || !settlesReadonly(f.subject.name) {
+		return
+	}
+	for m := range f.class.Decl().Members() {
+		if m.Kind() == symbols.Property && m.Flags()&symbols.Readonly != 0 && m.Flags()&(symbols.Promoted|symbols.Static) == 0 {
+			s.narrowPath(unsetKey+m.Name(), documented(a.arena.True()))
+		}
+	}
+}
+
+func settlesReadonly(method string) bool {
+	return strings.EqualFold(method, token.TextConstructor) || strings.EqualFold(method, token.TextCloneMethod) || strings.EqualFold(method, token.TextUnserializeMethod)
+}
+
+func (a *Analyzer) provenWrite(p ast.PropertyFetch, name string, s *scope) {
+	if !a.reports(codes(UnprovenWrite)) || !codex.IsThis(p.Object(), a.src.Text) || !a.fn.inClass || a.reportedWithin(p.Span(), codes(ReadonlyPropertyWrite), p.Span()) {
+		return
+	}
+	look, ok := a.fn.class.Property(name)
+	if !ok || look.Member().Flags()&symbols.Readonly == 0 {
+		return
+	}
+	if a.inClosure() || a.inLoop() || s.find(unsetKey+name) < 0 {
+		a.breach(UnprovenWrite, p.Span(), msgUnprovenWrite, look.Declaring().Name(), name)
+	}
+	s.dropPath(unsetKey + name)
+}
+
+func (a *Analyzer) provenPower(base, exponent types.Type, at ast.Span) {
+	if !a.reports(codes(UnprovenOperand)) || a.allOf(base, a.arithmeticOperand) && a.allOf(exponent, a.arithmeticOperand) {
+		return
+	}
+	if _, _, overloaded := a.numberObjectOperation(token.Pow, base, exponent); !overloaded {
+		a.breach(UnprovenOperand, at, msgUnprovenOperand, token.Pow.Text(), base, exponent)
+	}
+}
+
+func (a *Analyzer) provenCallable(c callee, passed Issue) {
+	want, given := passed.types[0], passed.types[1]
+	if given.IsNil() || !a.reports(codes(UnprovenCall)) || !a.anyOf(want, func(atom types.Type) bool { return atom.Kind() == types.KindCallable }) {
+		return
+	}
+	signed := a.anyOf(want, func(atom types.Type) bool { return atom.Kind() == types.KindCallable && atom.HasSignature() })
+	if signed && a.anyOf(given, signatureless) || a.anyOf(given, func(atom types.Type) bool { return a.hiddenFrom(c, atom) }) {
+		a.breach(UnprovenCall, passed.Span, msgUnprovenPassed, given, c.subject, passed.name, want)
+	}
+}
+
+func (a *Analyzer) hiddenFrom(c callee, pair types.Type) bool {
+	if pair.Kind() != types.KindShape || c.member == (codex.Member{}) || a.cb.Builtin(c.member.File()) {
+		return false
+	}
+	named, ok := a.namedCallee(pair)
+	return ok && named.class != (codex.Class{}) && named.look.Visibility() != symbols.Public && (c.class == (codex.Class{}) || !c.class.Extends(named.look.Declaring().Name()))
 }

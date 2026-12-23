@@ -67,3 +67,29 @@ indirect.php:45:36 possibly-numeric-key the key string may be a decimal integer,
 indirect.php:53:13 unset-property property App\Proof\Handler::$callback has no default value and the constructor never sets it
 indirect.php:53:13 unwritten-property private property App\Proof\Handler::$callback is never written
 indirect.php:65:16 possible-integer-overflow int + int can leave the integer range and become a float
+thrown.php:10:10 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+thrown.php:11:10 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+thrown.php:11:14 invalid-argument argument $value of max expects non-empty-array, list<int> given
+thrown.php:12:10 uncaught-error DivisionByZeroError can be thrown here, and nothing catches or declares it
+thrown.php:13:10 uncaught-error DivisionByZeroError can be thrown here, and nothing catches or declares it
+thrown.php:14:10 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+thrown.php:15:10 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+thrown.php:16:10 uncaught-error Error can be thrown here, and nothing catches or declares it
+thrown.php:16:10 mixed-conversion echo cannot convert mixed
+unproven.php:17:13 unproven-write nothing shows that the readonly property App\Proof\Counter::$limit is not set yet
+unproven.php:46:5 unproven-call nothing shows that callable accepts these arguments
+unproven.php:47:5 unproven-call nothing shows that Closure accepts these arguments
+unproven.php:48:17 unproven-call nothing shows that callable can be called the way App\Proof\takesSigned calls $signed, which is callable(int): int
+unproven.php:54:15 unproven-member nothing shows that $name names a method that exists
+unproven.php:55:20 unproven-member nothing shows that $name names a property that exists
+unproven.php:55:10 mixed-conversion echo cannot convert mixed
+unproven.php:56:11 unproven-member nothing shows that $name names a variable that exists
+unproven.php:56:10 mixed-conversion echo cannot convert mixed
+unproven.php:64:12 unproven-cast (int) turns float into an int, which can leave the integer range
+unproven.php:69:14 unproven-operand nothing shows that ** can be applied to int|string and 2
+unproven.php:69:14 possible-integer-overflow int|string ** 2 can leave the integer range and become a float
+unproven.php:74:5 unused-method private method App\Proof\Secret::hidden() is never called
+unproven.php:85:5 unproven-call nothing shows that callable accepts these arguments
+unproven.php:90:13 unproven-call nothing shows that array{App\Proof\Secret, 'hidden'} can be called the way App\Proof\outside calls $plain, which is callable
+unproven.php:91:13 inaccessible-method method App\Proof\Secret::__clone() is not visible here
+unproven.php:91:5 unread-variable variable $copy is never read

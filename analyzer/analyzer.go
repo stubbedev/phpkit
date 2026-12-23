@@ -802,6 +802,7 @@ func (a *Analyzer) method(k, trait codex.Class, m ast.Method) {
 	if !constructs && !f.static {
 		s.vars = append(s.vars, a.walking.guards...)
 	}
+	a.awaitWrites(f, s)
 	if own {
 		a.declare(a.methodCallable(k.Name(), f.member.Name()), a.watched(f, m.Body(), s))
 	} else {
