@@ -15,6 +15,7 @@ import (
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/consteval"
 	"github.com/stubbedev/phpkit/internal/casefile"
+	"github.com/stubbedev/phpkit/internal/frozentest"
 	"github.com/stubbedev/phpkit/internal/phpref"
 	"github.com/stubbedev/phpkit/internal/treetest"
 	"github.com/stubbedev/phpkit/lexer"
@@ -172,6 +173,17 @@ func TestBuild(t *testing.T) {
 	}
 }
 
+type decoder func(tb testing.TB, data []byte, src lexer.Stamp, version token.Version, mode lexer.Mode) (*symbols.Table, error)
+
+var decoders = [...]decoder{
+	func(_ testing.TB, data []byte, src lexer.Stamp, version token.Version, mode lexer.Mode) (*symbols.Table, error) {
+		return symbols.Decode(bytes.NewReader(data), src, version, mode)
+	},
+	func(tb testing.TB, data []byte, src lexer.Stamp, version token.Version, mode lexer.Mode) (*symbols.Table, error) {
+		return symbols.DecodeBorrowed(frozentest.Copy(tb, data), src, version, mode)
+	},
+}
+
 func TestEncodeRoundTripsTheCorpus(t *testing.T) {
 	for path, src := range phpref.ReadAll(t, phpref.Corpus(t)) {
 		table := build(t, src)
@@ -179,12 +191,14 @@ func TestEncodeRoundTripsTheCorpus(t *testing.T) {
 		if err := table.Encode(&buf, lexer.StampOf(src)); err != nil {
 			t.Fatal(err)
 		}
-		decoded, err := symbols.Decode(&buf, lexer.StampOf(src), token.Latest, lexer.ModeFile)
-		if err != nil {
-			t.Fatalf(errPath, path, err)
-		}
-		if got, want := describe(decoded, src), describe(table, src); !slices.Equal(got, want) {
-			t.Fatalf(errDecodedDiffers, path)
+		for _, decode := range decoders {
+			decoded, err := decode(t, buf.Bytes(), lexer.StampOf(src), token.Latest, lexer.ModeFile)
+			if err != nil {
+				t.Fatalf(errPath, path, err)
+			}
+			if got, want := describe(decoded, src), describe(table, src); !slices.Equal(got, want) {
+				t.Fatalf(errDecodedDiffers, path)
+			}
 		}
 	}
 }
@@ -240,8 +254,10 @@ func TestDecodeRejects(t *testing.T) {
 		{caseTruncated, encoded[:len(encoded)-1], sample, token.Latest, symbols.ErrCorrupt},
 		{caseTree, treeBytes(t, sample), sample, token.Latest, symbols.ErrCorrupt},
 	} {
-		if _, err := symbols.Decode(bytes.NewReader(c.data), lexer.StampOf(c.src), c.version, lexer.ModeFile); !errors.Is(err, c.want) {
-			t.Errorf(errDecodeRejects, c.name, err, c.want)
+		for _, decode := range decoders {
+			if _, err := decode(t, c.data, lexer.StampOf(c.src), c.version, lexer.ModeFile); !errors.Is(err, c.want) {
+				t.Errorf(errDecodeRejects, c.name, err, c.want)
+			}
 		}
 	}
 }

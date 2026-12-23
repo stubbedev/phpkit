@@ -356,6 +356,8 @@ for inc := range table.Includes() {
   similar: it only provides a default.
 - `Table.Encode` and `symbols.Decode` store a table so an index loads
   without parsing.
+- `symbols.DecodeBorrowed` and `codex.DecodeBorrowed` read a table or file in
+  place from bytes the caller keeps, such as a cache file mapped read-only.
 
 ## Constant expressions
 

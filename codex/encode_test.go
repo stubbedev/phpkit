@@ -12,26 +12,32 @@ import (
 	"unsafe"
 
 	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/internal/frozentest"
 	"github.com/stubbedev/phpkit/internal/golden"
 	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/token"
 )
 
 const (
-	sourceSuffix       = " "
-	scribble           = 'x'
-	caseOtherSource    = "other source"
-	caseOtherPath      = "other path"
-	caseOtherVersion   = "other version"
-	caseOtherMode      = "other mode"
-	caseFlippedByte    = "flipped byte"
-	caseTruncated      = "truncated"
-	caseEmpty          = "empty"
-	errDecodedDiffers  = "%s: decoded file differs:\n%s"
-	errDecodeRejects   = "%s: %v, want %v"
-	errPath            = "%s: %v"
-	errSourceChanged   = "%s: the file changed with its source:\n%s"
-	errEncodingDepends = "%s: the encoding changed after scanning other files"
+	sourceSuffix         = " "
+	scribble             = 'x'
+	caseOtherSource      = "other source"
+	caseOtherPath        = "other path"
+	caseOtherVersion     = "other version"
+	caseOtherMode        = "other mode"
+	caseFlippedByte      = "flipped byte"
+	caseTruncated        = "truncated"
+	caseEmpty            = "empty"
+	errDecodedDiffers    = "%s: decoded file differs:\n%s"
+	decoderCopying       = "copying"
+	decoderBorrowing     = "borrowing"
+	borrowedAllocs       = 2
+	errBorrowedAllocs    = "%s: decoding allocates %v times, want at most %d"
+	errMisalignedDecoded = "%s: decoded from misaligned bytes"
+	errDecodeRejects     = "%s: %v, want %v"
+	errPath              = "%s: %v"
+	errSourceChanged     = "%s: the file changed with its source:\n%s"
+	errEncodingDepends   = "%s: the encoding changed after scanning other files"
 )
 
 func scanSources(tb testing.TB) map[string]string {
@@ -60,24 +66,68 @@ func encode(tb testing.TB, f *codex.File, src string) []byte {
 	return buf.Bytes()
 }
 
+type decoder func(tb testing.TB, data []byte, path string, src lexer.Stamp, version token.Version, mode lexer.Mode) (*codex.File, error)
+
+var decoders = map[string]decoder{
+	decoderCopying: func(_ testing.TB, data []byte, path string, src lexer.Stamp, version token.Version, mode lexer.Mode) (*codex.File, error) {
+		return codex.Decode(bytes.NewReader(data), path, src, version, mode)
+	},
+	decoderBorrowing: func(tb testing.TB, data []byte, path string, src lexer.Stamp, version token.Version, mode lexer.Mode) (*codex.File, error) {
+		return codex.DecodeBorrowed(frozentest.Copy(tb, data), path, src, version, mode)
+	},
+}
+
+func eachDecoder(t *testing.T, test func(t *testing.T, decode decoder)) {
+	for name, decode := range decoders {
+		t.Run(name, func(t *testing.T) { test(t, decode) })
+	}
+}
+
 func TestEncodeRoundTrips(t *testing.T) {
+	eachDecoder(t, func(t *testing.T, decode decoder) {
+		for path, src := range scanSources(t) {
+			f := scan(t, path, src)
+			decoded, err := decode(t, encode(t, f, src), path, lexer.StampOf(src), token.Latest, lexer.ModeFile)
+			if err != nil {
+				t.Fatalf(errPath, path, err)
+			}
+			got, want := describe(decoded, src), describe(f, src)
+			if !slices.Equal(got, want) {
+				t.Errorf(errDecodedDiffers, path, golden.Diff(strings.Join(got, token.TextNewline), strings.Join(want, token.TextNewline)))
+			}
+			if again := encode(t, decoded, src); !bytes.Equal(again, encode(t, f, src)) {
+				t.Errorf(errDecodedDiffers, path, again)
+			}
+		}
+	})
+}
+
+func TestDecodeBorrowedNeedsAlignedBytes(t *testing.T) {
 	for path, src := range scanSources(t) {
-		f := scan(t, path, src)
-		decoded, err := codex.Decode(bytes.NewReader(encode(t, f, src)), path, lexer.StampOf(src), token.Latest, lexer.ModeFile)
-		if err != nil {
-			t.Fatalf(errPath, path, err)
-		}
-		got, want := describe(decoded, src), describe(f, src)
-		if !slices.Equal(got, want) {
-			t.Errorf(errDecodedDiffers, path, golden.Diff(strings.Join(got, token.TextNewline), strings.Join(want, token.TextNewline)))
-		}
-		if again := encode(t, decoded, src); !bytes.Equal(again, encode(t, f, src)) {
-			t.Errorf(errDecodedDiffers, path, again)
+		data := frozentest.Copy(t, append([]byte{0}, encode(t, scan(t, path, src), src)...))
+		if _, err := codex.DecodeBorrowed(data[1:], path, lexer.StampOf(src), token.Latest, lexer.ModeFile); err == nil {
+			t.Errorf(errMisalignedDecoded, path)
 		}
 	}
 }
 
-func TestDecodeRejects(t *testing.T) {
+func TestDecodeBorrowedAllocatesOnlyTheFile(t *testing.T) {
+	for path, src := range scanSources(t) {
+		data := frozentest.Copy(t, encode(t, scan(t, path, src), src))
+		stamp := lexer.StampOf(src)
+		if got := testing.AllocsPerRun(walkAllocRuns, func() {
+			if _, err := codex.DecodeBorrowed(data, path, stamp, token.Latest, lexer.ModeFile); err != nil {
+				t.Fatal(err)
+			}
+		}); got > borrowedAllocs {
+			t.Errorf(errBorrowedAllocs, path, got, borrowedAllocs)
+		}
+	}
+}
+
+func TestDecodeRejects(t *testing.T) { eachDecoder(t, testDecodeRejects) }
+
+func testDecodeRejects(t *testing.T, decode decoder) {
 	for path, src := range scanSources(t) {
 		encoded := encode(t, scan(t, path, src), src)
 		flipped := slices.Clone(encoded)
@@ -99,7 +149,7 @@ func TestDecodeRejects(t *testing.T) {
 			{caseTruncated, encoded[:len(encoded)-1], path, src, token.Latest, lexer.ModeFile, codex.ErrCorrupt},
 			{caseEmpty, nil, path, src, token.Latest, lexer.ModeFile, codex.ErrCorrupt},
 		} {
-			if _, err := codex.Decode(bytes.NewReader(c.data), c.path, lexer.StampOf(c.src), c.version, c.mode); !errors.Is(err, c.want) {
+			if _, err := decode(t, c.data, c.path, lexer.StampOf(c.src), c.version, c.mode); !errors.Is(err, c.want) {
 				t.Errorf(errDecodeRejects, path+sourceSuffix+c.name, err, c.want)
 			}
 		}
