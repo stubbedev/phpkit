@@ -20,10 +20,12 @@ phpstan() {
   fi
 }
 
+# Psalm runs outside the corpus: in it, it loads the files with functions before
+# it starts to record which files the autoloader loads, and knows none of them.
 psalm() {
   local config=$1 report=$2 status=0
-  php ../psalm/vendor/bin/psalm --config="$repo/$config" --no-cache --no-progress --threads="$threads" \
-    --output-format=json "${paths[@]}" < /dev/null > "$report" || status=$?
+  (cd ../psalm && php vendor/bin/psalm --config="$repo/$config" --no-cache --no-progress --threads="$threads" \
+    --output-format=json "${paths[@]/#/../corpus/}") < /dev/null > "$report" || status=$?
   if [ "$status" -ne 0 ] && [ "$status" -ne 2 ]; then
     echo "psalm failed with status $status for $config" >&2
     return "$status"
