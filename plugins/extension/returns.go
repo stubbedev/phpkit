@@ -29,6 +29,21 @@ func (p ParameterType) ParameterType(c analyzer.Call, param int) (types.Type, bo
 	return p.Of(c, param)
 }
 
+type ClosureParams struct {
+	On []analyzer.Callee
+	Of func(c analyzer.Call, arg int) ([]types.Type, bool)
+}
+
+func (p ClosureParams) Callees() []analyzer.Callee { return p.On }
+
+func (p ClosureParams) ClosureParams(c analyzer.Call, arg int) ([]types.Type, bool) {
+	return p.Of(c, arg)
+}
+
+func ClosureParamTypes(groups ...[]ClosureParams) []analyzer.ClosureParamsExtension {
+	return flatten(groups, func(p ClosureParams) analyzer.ClosureParamsExtension { return p })
+}
+
 func ParameterTypes(groups ...[]ParameterType) []analyzer.ParameterTypeExtension {
 	return flatten(groups, func(p ParameterType) analyzer.ParameterTypeExtension { return p })
 }

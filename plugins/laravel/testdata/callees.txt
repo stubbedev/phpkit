@@ -173,7 +173,7 @@ factories.php:24:17 Profile::factory(2)->hasUser(3, ['name' => 'a']) => Database
 factories.php:24:17 Profile::factory(2) => App\Models\Profile::factory
 factories.php:25:20 Profile::factory()->hasPosts() => Database\Factories\Profiles\ProfileMaker::__call
 factories.php:25:20 Profile::factory() => App\Models\Profile::factory
-factories.php:26:23 User::factory()->hasPosts() => Database\Factories\UserFactory::__call
+factories.php:26:23 User::factory()->hasPosts() => Database\Factories\UserFactory::hasPosts
 factories.php:26:23 User::factory() => App\Models\User::factory
 keys.php:12:15 app('clock') => app
 keys.php:13:17 resolve('clock') => resolve

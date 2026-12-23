@@ -427,7 +427,7 @@ func (r *resolver) onBuilder(target codex.Class, b, model types.Type) forwarding
 
 func (r *resolver) property(k codex.Class, name string) types.Type {
 	if !k.Extends(classModel) {
-		return types.Type{}
+		return r.mixedInProperty(k, name)
 	}
 	words := strings.ReplaceAll(name, wordSeparator, token.TextNone)
 	if look, ok := k.Method(accessorPrefix + words + accessorSuffix); ok {
@@ -436,7 +436,9 @@ func (r *resolver) property(k codex.Class, name string) types.Type {
 	}
 	if look, ok := k.Method(words); ok {
 		if t := look.Type(r.arena); t.Kind() == types.KindNamed && r.cb.Extends(t.Class(), classAttribute) {
-			return r.concreteArg(t, classAttribute)
+			if read := r.attributeType(k, look); !read.stored {
+				return read.typ
+			}
 		}
 	}
 	if t := r.databaseProperty(k, name); !t.IsNil() {
@@ -446,7 +448,25 @@ func (r *resolver) property(k codex.Class, name string) types.Type {
 		return r.relationCount(k, name)
 	}
 	if look, ok := k.Method(name); ok {
-		return r.relation(look)
+		return r.relation(k, look)
+	}
+	return types.Type{}
+}
+
+func (r *resolver) mixedInProperty(k codex.Class, name string) types.Type {
+	for decl := range extension.Declarations(k) {
+		for m := range decl.Mixins() {
+			if m.Kind() != types.KindNamed {
+				continue
+			}
+			model, ok := r.cb.Class(m.Class())
+			if !ok || !model.Extends(classModel) {
+				continue
+			}
+			if t := r.property(model, name); !t.IsNil() {
+				return t
+			}
+		}
 	}
 	return types.Type{}
 }
@@ -645,8 +665,28 @@ func castArguments(cast string) []string {
 	return strings.Split(arguments, discovery.CastArgumentSeparator)
 }
 
-func (r *resolver) relation(look codex.Lookup) types.Type {
-	t := look.Type(r.arena)
+func (r *resolver) relation(k codex.Class, look codex.Lookup) types.Type {
+	declared := look.Type(r.arena)
+	if declared.Len() > 0 {
+		return r.related(declared)
+	}
+	model := r.app.models[strings.ToLower(look.Declaring().Name())]
+	i := slices.IndexFunc(model.Relations, func(relation discovery.Relation) bool { return strings.EqualFold(relation.Method, look.Name()) })
+	if i < 0 {
+		return r.related(declared)
+	}
+	related, ok := r.cb.Class(model.Relations[i].Related)
+	if !ok {
+		return r.related(declared)
+	}
+	class := declared.Class()
+	if declared.Kind() != types.KindNamed || !r.cb.Extends(class, classRelation) || strings.EqualFold(class, classRelation) {
+		class = relationClasses[model.Relations[i].Kind]
+	}
+	return r.related(r.arena.Named(class, types.Exact, r.arena.Named(related.Name(), types.Exact), r.arena.Named(k.Name(), types.Exact)))
+}
+
+func (r *resolver) related(t types.Type) types.Type {
 	if t.Kind() != types.KindNamed || !r.cb.Extends(t.Class(), classRelation) {
 		return types.Type{}
 	}

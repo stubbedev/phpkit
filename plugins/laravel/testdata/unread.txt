@@ -1,0 +1,4 @@
+reads.php:9 $key = $bill->id => int
+reads.php:10 $reference = $bill->reference => mixed
+reads.php:7:1 void-without-effects App\Http\reads returns nothing and has no effects
+BillingServiceProvider.php:11:60 possibly-invalid-argument argument $path of Illuminate\Contracts\Foundation\Application::databasePath expects string, bool|string given

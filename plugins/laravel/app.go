@@ -12,6 +12,7 @@ import (
 	discovery "github.com/stubbedev/phpkit/laravel"
 	"github.com/stubbedev/phpkit/phpfile"
 	"github.com/stubbedev/phpkit/plugins"
+	"github.com/stubbedev/phpkit/plugins/extension"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
@@ -55,6 +56,8 @@ type App struct {
 	extended     map[string]bool
 	contextuals  []ContextualBinding
 	models       map[string]discovery.Model
+	attributes   map[extension.Member]accessor
+	loading      migrationSources
 	migrations   discovery.Migrations
 	arena        *types.Arena
 	version      token.Version
@@ -71,7 +74,7 @@ func Discover(p plugins.Project, options ...Option) (*App, error) {
 	app := &App{
 		guards: map[string]guard{}, bindings: map[string][]string{}, facades: map[string]string{},
 		accessors: map[string]string{}, keys: map[string]string{}, bound: map[string]bound{}, extended: map[string]bool{},
-		models: map[string]discovery.Model{}, arena: types.NewArena(), version: p.Version, installed: installed,
+		models: map[string]discovery.Model{}, attributes: map[extension.Member]accessor{}, arena: types.NewArena(), version: p.Version, installed: installed, loading: migrationsOf(p),
 	}
 	for _, option := range options {
 		app.options |= option
@@ -88,7 +91,14 @@ func Discover(p plugins.Project, options ...Option) (*App, error) {
 	if err := app.resolveFacades(fsys, autoload); err != nil {
 		return nil, err
 	}
-	if app.migrations, err = discovery.ReadMigrations(fsys, discovery.MigrationsDir(autoload.Dir())); err != nil {
+	providers, err := app.installed.Providers()
+	if err != nil {
+		return nil, err
+	}
+	if err := app.loading.loadedBy(fsys, autoload, providers); err != nil {
+		return nil, err
+	}
+	if app.migrations, err = app.loading.read(fsys); err != nil {
 		return nil, err
 	}
 	app.arena.Freeze()
@@ -208,7 +218,10 @@ func (app *App) Model(class string) (discovery.Model, bool) {
 }
 
 func interesting(src []byte) bool {
-	if bytes.Contains(src, []byte(macroNeedle)) || bytes.Contains(src, []byte(castsNeedle)) || mentionsFacades(src) {
+	if bytes.Contains(src, []byte(macroNeedle)) || bytes.Contains(src, []byte(castsNeedle)) || bytes.Contains(src, []byte(attributeNeedle)) || mentionsFacades(src) {
+		return true
+	}
+	if bytes.Contains(src, []byte(discovery.LoadMigrationsMethod)) {
 		return true
 	}
 	for _, needle := range modelNeedles {

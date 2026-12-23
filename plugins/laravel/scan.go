@@ -33,6 +33,7 @@ func (app *App) walk(f *phpfile.File, root ast.Node, params map[string]string) {
 			}
 			app.binding(f, call)
 			app.contextual(f, call)
+			app.loading.loaded(f, call)
 		case ast.KindMethod:
 			m := ast.Narrow[ast.Method](n)
 			if n.ID() != root.ID() && !m.Body().IsNil() {
@@ -100,6 +101,7 @@ func (app *App) signature(f *phpfile.File, params ast.Nodes[ast.Param], ret ast.
 
 func (app *App) classDecl(f *phpfile.File, class string, decl symbols.ClassDecl) {
 	app.containerDecl(f, class, decl)
+	app.accessorDecls(f, class, decl)
 	model, ok := discovery.ModelOf(f, decl, app.version)
 	if !ok {
 		return

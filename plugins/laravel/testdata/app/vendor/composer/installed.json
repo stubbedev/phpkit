@@ -1,1 +1,9 @@
-{"packages": [{"name": "laravel/framework", "install-path": "../laravel/framework"}]}
+{"packages": [
+    {"name": "laravel/framework", "install-path": "../laravel/framework"},
+    {
+        "name": "acme/billing",
+        "install-path": "../acme/billing",
+        "autoload": {"psr-4": {"Acme\\Billing\\": "src/"}},
+        "extra": {"laravel": {"providers": ["Acme\\Billing\\BillingServiceProvider"]}}
+    }
+]}

@@ -22,6 +22,7 @@ const (
 	deletedAtGetter   = "getDeletedAtColumn"
 	softDeletesTrait  = `Illuminate\Database\Eloquent\SoftDeletes`
 	uniqueIDsMethod   = "uniqueIds"
+	optionalUniqueIDs = eloquentConcerns + "HasUniqueIds"
 	keyTypeGetter     = "getKeyType"
 	incrementingGet   = "getIncrementing"
 	keyNameGetter     = "getKeyName"
@@ -71,7 +72,7 @@ func (m eloquentModels) resolve(k codex.Class) (eloquentModel, bool) {
 		}
 	}
 	_, out.softDeletes = k.Method(deletedAtGetter)
-	if _, unique := k.Method(uniqueIDsMethod); unique {
+	if unique, ok := k.Method(uniqueIDsMethod); ok && !strings.EqualFold(unique.Declaring().Name(), classModel) && !strings.EqualFold(unique.Declaring().Name(), optionalUniqueIDs) {
 		out.keyType, out.incrementing = keyTypeString, false
 	}
 	return out, true
@@ -175,9 +176,24 @@ func (r *resolver) cast(k codex.Class, m eloquentModel, name string) (string, di
 }
 
 func (r *resolver) methodCast(look codex.Lookup, name string) (string, discovery.Presence) {
-	if r.options&ParseModelCastsMethod == 0 {
-		return declaredCast(look.Type(r.arena), name)
+	if r.options&ParseModelCastsMethod != 0 {
+		return r.firstReturnedCast(look, name)
 	}
+	if declared := look.Type(r.arena); declared.Kind() == types.KindShape {
+		return declaredCast(declared, name)
+	}
+	casts := r.returnedCasts(look)
+	if !casts.Read() {
+		return token.TextNone, discovery.Unknown
+	}
+	return castIn(casts.Casts, casts.Unread, name)
+}
+
+func (r *resolver) returnedCasts(look codex.Lookup) discovery.CastTable {
+	return r.app.models[strings.ToLower(look.Declaring().Name())].MethodCasts
+}
+
+func (r *resolver) firstReturnedCast(look codex.Lookup, name string) (string, discovery.Presence) {
 	casts := r.app.models[strings.ToLower(look.Declaring().Name())].FirstReturnedCasts
 	if casts.Partial {
 		return token.TextNone, discovery.Missing
@@ -205,9 +221,6 @@ func (r *resolver) casterCast(call discovery.CasterCall) (string, discovery.Pres
 }
 
 func declaredCast(casts types.Type, name string) (string, discovery.Presence) {
-	if casts.Kind() != types.KindShape {
-		return token.TextNone, discovery.Missing
-	}
 	for item := range casts.Elems() {
 		if key, ok := item.Key().StringValue(); !ok || key != name {
 			continue
@@ -265,12 +278,12 @@ func (r *resolver) databaseProperty(k codex.Class, name string) types.Type {
 func (r *resolver) hidesCasts(k codex.Class) bool {
 	look, ok := k.Method(castsMethod)
 	switch {
-	case !ok || strings.EqualFold(look.Declaring().Name(), classModel):
+	case !ok || laravelOwn(look.Declaring().Name()):
 		return false
 	case r.options&ParseModelCastsMethod != 0:
 		return r.app.models[strings.ToLower(look.Declaring().Name())].FirstReturnedCasts.Partial
 	}
-	return look.Type(r.arena).Kind() != types.KindShape
+	return look.Type(r.arena).Kind() != types.KindShape && !r.returnedCasts(look).Read()
 }
 
 func (r *resolver) converted(k codex.Class, m eloquentModel, name string, column discovery.Column) (types.Type, bool) {

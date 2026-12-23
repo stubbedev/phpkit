@@ -1,0 +1,50 @@
+NoteResource.php:21 $type1 = $this->at => __benevolent<Carbon\Carbon|null>
+NoteResource.php:22 $type2 = $this->id => int
+NoteResource.php:23 $type3 = $this->owner => App\Models\Owner|null
+NoteResource.php:32 $type4 = $this->at => __benevolent<Carbon\Carbon|null>
+NoteResource.php:33 $type5 = $this->owner => App\Models\Owner|null
+NoteResource.php:30:5 missing-iterable-value-type App\Http\NoteJson::toArray return type with no value type in iterable type array
+container.php:10 $type1 = $app->make('cache') => Illuminate\Cache\CacheManager
+container.php:11 $type2 = app()['cache'] => Illuminate\Cache\CacheManager
+container.php:12 $type3 = $app['cache'] => Illuminate\Cache\CacheManager
+container.php:13 $type4 = $container['cache'] => Illuminate\Cache\CacheManager
+container.php:14 $type5 = $container['unbound'] => mixed
+container.php:15 $type6 = isset($container['cache']) => bool
+models.php:12 $type1 = $note->id => int
+models.php:13 $type2 = $note->at => __benevolent<Carbon\Carbon|null>
+models.php:14 $type3 = $note->pinned => __benevolent<bool|null>
+models.php:15 $owners = $note->owners => mixed
+models.php:16 $type4 = $note->created_at => __benevolent<Carbon\Carbon|null>
+models.php:17 $type5 = $note->nick => string
+models.php:18 $type6 = $note->short => int|null
+models.php:19 $type7 = $note->untyped => mixed
+models.php:20 $type8 = $note->written => mixed
+models.php:21 $type9 = $note->absent => mixed
+models.php:22 $type10 = $token->id => string
+models.php:27 $type11 = $note->owner => App\Models\Owner|null
+models.php:28 $type12 = $note->owner() => Illuminate\Database\Eloquent\Relations\BelongsTo
+models.php:29 $type13 = $note->tags => Illuminate\Database\Eloquent\Collection<int, App\Models\Owner>
+models.php:30 $type14 = $note->tags() => mixed
+models.php:31 $type15 = $note->firstTag => App\Models\Owner|null
+models.php:32 $type16 = $owner->notes => Illuminate\Database\Eloquent\Collection<int, App\Models\Note>
+models.php:38 $type17 = $note => App\Models\Note
+models.php:41 $type18 = $note => App\Models\Note
+models.php:47 $factory = Note::factory() => Database\Factories\NoteFactory<App\Models\Note>
+models.php:48 $states = $factory->state([]) => Database\Factories\NoteFactory<App\Models\Note>
+models.php:49 $counted = Note::factory(3) => Database\Factories\NoteFactory<App\Models\Note, int>
+models.php:51 $type19 = Note::factory()->hasTags(3) => Database\Factories\NoteFactory<App\Models\Note>
+models.php:52 $type20 = Note::factory()->forOwner() => Database\Factories\NoteFactory<App\Models\Note>
+models.php:53 $type21 = Note::factory()->hasTags(3)->create() => App\Models\Note
+models.php:58 $key = $bill->id => int<0, max>
+models.php:59 $reference = $bill->reference => string
+models.php:60 $amount = $bill->amount => int|null
+models.php:10:1 void-without-effects App\Http\attributes returns nothing and has no effects
+models.php:56:1 void-without-effects App\Http\loaded returns nothing and has no effects
+Note.php:62 $type1 = $note => App\Models\Note
+Note.php:64 $seen = $note => App\Models\Note
+Note.php:66 $type2 = $note => App\Models\Note
+Note.php:22:5 missing-type-arguments App\Models\Note::owner return type with generic Illuminate\Database\Eloquent\Relations\BelongsTo but no type arguments
+Note.php:15:15 missing-iterable-value-type App\Models\Note::$casts type with no value type in iterable type array
+Note.php:27:5 missing-return-type App\Models\Note::tags has no return type
+Note.php:32:5 missing-return-type App\Models\Note::firstTag has no return type
+Owner.php:12:5 missing-return-type App\Models\Owner::notes has no return type

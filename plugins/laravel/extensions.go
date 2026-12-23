@@ -57,7 +57,9 @@ func (app *App) Extend(cb *codex.Codebase) analyzer.Extender {
 			ReturnTypes:    extension.ReturnTypes(r.returns),
 			ParameterTypes: extension.ParameterTypes(r.retyped),
 			Methods:        []analyzer.MethodsExtension{r}, Properties: []analyzer.PropertiesExtension{r},
-			ClosureThis: []analyzer.ClosureThisExtension{macroThis{r}},
+			ClosureThis:   []analyzer.ClosureThisExtension{macroThis{r}},
+			ClosureParams: extension.ClosureParamTypes(modelEventClosures()),
+			ArrayAccesses: []analyzer.ArrayAccessExtension{r},
 		}
 	}
 }

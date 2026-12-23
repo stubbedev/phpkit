@@ -4,7 +4,9 @@ import (
 	"slices"
 
 	"github.com/stubbedev/phpkit/analyzer"
+	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/plugins/extension"
+	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
 
@@ -22,6 +24,16 @@ func (r *resolver) containerReturns() []extension.Return {
 		extension.Callees(classContainer, offsetGetMethod),
 		extension.Callees(classAppFacade, makeMethod, makeWithMethod),
 	), Of: r.made}}
+}
+
+// ArrayAccess gives the container behind the contracts, which do not extend
+// ArrayAccess themselves.
+func (r *resolver) ArrayAccess(k codex.Class) (codex.Class, bool) {
+	if !k.Extends(classContainerContr) {
+		return codex.Class{}, false
+	}
+	container, ok := r.cb.Class(classContainer)
+	return container, ok && container.Extends(token.TextArrayAccess)
 }
 
 func (r *resolver) made(c analyzer.Call) (types.Type, bool) {

@@ -556,8 +556,10 @@ each attribute. When an entry cannot be evaluated (`...self::BASE`),
 `Unread.Has(FieldCasts)` or `PartialMethodCasts` is set: an unread entry may replace a
 listed cast written before it, or add others.
 `laravel.ReadMigrations` reads `database/migrations` as Larastan's schema
-aggregator does, and `Migrations.Schema` gives each column's type and
-nullability; `laravel.DefaultTable` names a model's table as Eloquent does.
+aggregator does (or whichever directories it is given), and `Migrations.Schema`
+gives each column's type and nullability; `Environment.LoadedMigrations` gives
+the paths a `loadMigrationsFrom()` call registers, and `Migrations.WithUnread`
+makes the schema unknown where a path cannot be told; `laravel.DefaultTable` names a model's table as Eloquent does.
 
 ## Types
 
@@ -753,6 +755,8 @@ and one `Config` serves Analyzers on several goroutines. Each field of
 | `Methods` | `Method(dst, MemberAccess) (ResolvedMethod, bool)` | methods a class has at run time, and the declared method each forwards to |
 | `Properties` | `Property(dst, MemberAccess) (Type, bool)` | properties a class has at run time |
 | `PropertyTypes` | `PropertyType(dst, MemberAccess, declared) (Type, bool)` | a refined declared property type |
+| `ArrayAccesses` | `ArrayAccess(Class) (Class, bool)` | the `ArrayAccess` class behind a type that does not extend it |
+| `ClosureParams` | `ClosureParams(Call, arg) ([]Type, bool)` | the parameter types of a closure argument |
 | `Globals` | `Global(dst, name) (Type, bool)` | the type of `global $x` |
 | `Contracts` | `Contracted(Callee) bool` | functions whose unused parameters a contract requires |
 | `Checks` | `CheckCall(Call)` | issues on a call |
@@ -881,7 +885,7 @@ index and scan `Declared` at its `Path`, add `Sources`, drop `Excludes`, and pas
 
 | Package | Types and reports |
 | --- | --- |
-| `laravel` | auth users, Eloquent builders, scopes, relations, model columns from the migrations with their casts (`$casts`, a constant array declared as `casts()`'s return, or with the option `ParseModelCastsMethod` the array it returns), factories, macros, facades bound in providers and what `app('key')`, `make('key')` and `$app['key']` return, as Larastan; `app.Facades()` lists the facades it resolved and `app.FacadeRootNamed(class)` the root of one, `app.Concrete(abstract)` names the class the container builds, `laravel.CastType(arena, cb, cast, column)` types a cast, with a zero `Column` when none is known |
+| `laravel` | auth users, Eloquent builders, scopes, relations (also untyped ones, from the model their body names), `Attribute` accessors, model events, model columns from the migrations (with those `loadMigrationsFrom()` registers; `app.Migrations()` gives them) with their casts (`$casts`, `casts()`, or with the option `ParseModelCastsMethod` only the first array it returns), the same on a class with the model as `@mixin`, factories, macros, facades bound in providers and what `app('key')`, `make('key')` and `$app['key']` return, as Larastan; `app.Facades()` lists the facades it resolved and `app.FacadeRootNamed(class)` the root of one, `app.Concrete(abstract)` names the class the container builds, `laravel.CastType(arena, cb, cast, column)` types a cast, with a zero `Column` when none is known |
 | `symfony` | container services, parameters, console input, forms, messenger; unknown options and private services |
 | `doctrine` | repositories, magic finders, query results; unknown fields and DQL classes |
 | `wordpress` | core functions by argument, filters, globals; hook callback arity, action and filter returns |

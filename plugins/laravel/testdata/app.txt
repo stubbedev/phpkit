@@ -91,8 +91,8 @@ eloquent.php:13 $badScope = User::active('no') => Illuminate\Database\Eloquent\B
 eloquent.php:14 $dynamic = User::whereEmail('x') => Illuminate\Database\Eloquent\Builder<App\Models\User>
 eloquent.php:15 $first = User::where('email', 'x')->first() => App\Models\User|null
 eloquent.php:16 $posts = $user->posts => Illuminate\Database\Eloquent\Collection<int, App\Models\Post>
-eloquent.php:17 $profile = $user->profile => Illuminate\Database\Eloquent\Model|null
-eloquent.php:18 $author = (new Post())->author => Illuminate\Database\Eloquent\Model|null
+eloquent.php:17 $profile = $user->profile => App\Models\Profile|null
+eloquent.php:18 $author = (new Post())->author => App\Models\User|null
 eloquent.php:19 $active = $user->active => bool
 eloquent.php:20 $logins = $user->logins => int|null
 eloquent.php:21 $seen = $user->seen_at => Carbon\Carbon|null
@@ -109,7 +109,7 @@ eloquent.php:31 $nickname = $user->nickname => string|null
 eloquent.php:32 $role = $user->role => 'admin'|'member'
 eloquent.php:33 $created = $user->created_at => Carbon\Carbon|null
 eloquent.php:34 $ghost = $user->ghost => mixed
-eloquent.php:35 $methodCast = $user->method_cast => string
+eloquent.php:35 $methodCast = $user->method_cast => int
 eloquent.php:36 $userID = (new Post())->user_id => int<0, max>
 eloquent.php:37 $postPublished = (new Post())->published_at => string|null
 eloquent.php:38 $adminID = (new \App\Models\Admin())->id => int
@@ -152,7 +152,7 @@ factories.php:22 $profiles = Profile::factory(2)->create() => Illuminate\Databas
 factories.php:23 $forUser = Profile::factory()->forUser()->create() => App\Models\Profile
 factories.php:24 $hasUsers = Profile::factory(2)->hasUser(3, ['name' => 'a'])->create() => Illuminate\Database\Eloquent\Collection<int, App\Models\Profile>
 factories.php:25 $notRelation = Profile::factory()->hasPosts() => mixed
-factories.php:26 $untypedFactory = User::factory()->hasPosts() => mixed
+factories.php:26 $untypedFactory = User::factory()->hasPosts() => Database\Factories\UserFactory<App\Models\User>
 keys.php:12 $helper = app('clock') => App\Services\Clock
 keys.php:13 $resolved = resolve('clock') => App\Services\Clock
 keys.php:14 $offset = $app['clock'] => App\Services\Clock
@@ -183,6 +183,8 @@ keys.php:38 $container = app() => Illuminate\Foundation\Application
 keys.php:39 $offsetUnknown = $app['nothing'] => mixed
 macros.php:10 $response = $this => Illuminate\Testing\TestResponse
 macros.php:14 $manager = $this => Illuminate\Auth\AuthManager
+packages.php:9 $plan = $subscription->plan => string
+packages.php:7:1 void-without-effects App\Http\packages returns nothing and has no effects
 relations.php:9 $visible = $post->comments()->visible() => Illuminate\Database\Eloquent\Relations\HasMany<App\Models\Comment, App\Models\Post>
 relations.php:10 $first = $post->comments()->visible()->first() => App\Models\Comment|null
 relations.php:12 $chunked = Comment::chunk(10, function ($comments) {
@@ -204,10 +206,10 @@ relations.php:32 $staticFound = \App\Models\Tag::find($ids) => App\Collections\T
 relations.php:33 $staticHydrated = \App\Models\Tag::hydrate([]) => App\Collections\TagCollection
 relations.php:38 $notes = $post->notes => App\Collections\TagCollection
 relations.php:39 $comments = $post->comments => Illuminate\Database\Eloquent\Collection<int, App\Models\Comment>
-relations.php:40 $author = $post->author => Illuminate\Database\Eloquent\Model|null
+relations.php:40 $author = $post->author => App\Models\User|null
 relations.php:41 $tags = $post->tags => App\Collections\TagCollection
 relations.php:42 $pinned = $post->pinned => Illuminate\Database\Eloquent\Collection<int, App\Models\Comment>
-relations.php:43 $drafts = $post->drafts => Illuminate\Database\Eloquent\Collection<int, Illuminate\Database\Eloquent\Model>
+relations.php:43 $drafts = $post->drafts => App\Collections\TagCollection
 relations.php:36:1 void-without-effects App\Http\relationProperties returns nothing and has no effects
 scopes.php:14 $active = Article::query()->active() => Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article>
 scopes.php:15 $badActive = Article::query()->active('no') => Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article>

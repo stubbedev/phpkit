@@ -1,5 +1,7 @@
 package laravel
 
+import discovery "github.com/stubbedev/phpkit/laravel"
+
 const (
 	classApplication     = `Illuminate\Foundation\Application`
 	classContainer       = `Illuminate\Container\Container`
@@ -28,6 +30,8 @@ const (
 	classMorphMany       = `Illuminate\Database\Eloquent\Relations\MorphMany`
 	classBelongsToMany   = `Illuminate\Database\Eloquent\Relations\BelongsToMany`
 	classHasManyThrough  = `Illuminate\Database\Eloquent\Relations\HasManyThrough`
+	classMorphTo         = `Illuminate\Database\Eloquent\Relations\MorphTo`
+	classMorphToMany     = `Illuminate\Database\Eloquent\Relations\MorphToMany`
 	classGuard           = `Illuminate\Contracts\Auth\Guard`
 	classStatefulGuard   = `Illuminate\Contracts\Auth\StatefulGuard`
 	classAuthFactory     = `Illuminate\Contracts\Auth\Factory`
@@ -44,3 +48,17 @@ const (
 	classScope           = `Illuminate\Database\Eloquent\Attributes\Scope`
 	classMacroable       = `Illuminate\Support\Traits\Macroable`
 )
+
+var relationClasses = [discovery.NumRelationKinds]string{
+	discovery.HasOne:         classHasOne,
+	discovery.HasMany:        classHasMany,
+	discovery.BelongsTo:      classBelongsTo,
+	discovery.BelongsToMany:  classBelongsToMany,
+	discovery.HasOneThrough:  classHasOneThrough,
+	discovery.HasManyThrough: classHasManyThrough,
+	discovery.MorphTo:        classMorphTo,
+	discovery.MorphOne:       classMorphOne,
+	discovery.MorphMany:      classMorphMany,
+	discovery.MorphToMany:    classMorphToMany,
+	discovery.MorphedByMany:  classMorphToMany,
+}

@@ -158,11 +158,14 @@ func (r *resolver) factoryStateMethod(dst *types.Arena, x analyzer.MemberAccess)
 	if !relates && x.Name != trashedMethod || x.Receiver.Kind() != types.KindNamed {
 		return analyzer.ResolvedMethod{}, false
 	}
-	lifted, ok := r.cb.Lift(dst, x.Receiver, classFactory)
-	if !ok || lifted.Len() == 0 || lifted.At(0).Kind() != types.KindNamed {
+	made, ok := r.factoryModel(x.Receiver)
+	if !ok {
+		made = r.concreteArg(x.Receiver, classFactory)
+	}
+	if made.Kind() != types.KindNamed {
 		return analyzer.ResolvedMethod{}, false
 	}
-	model, ok := r.cb.Class(lifted.At(0).Class())
+	model, ok := r.cb.Class(made.Class())
 	if !ok {
 		return analyzer.ResolvedMethod{}, false
 	}

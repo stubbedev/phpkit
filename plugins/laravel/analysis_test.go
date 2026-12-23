@@ -12,6 +12,7 @@ import (
 	"github.com/stubbedev/phpkit/internal/casefile"
 	"github.com/stubbedev/phpkit/internal/codextest"
 	"github.com/stubbedev/phpkit/internal/golden"
+	"github.com/stubbedev/phpkit/internal/phpref"
 	schema "github.com/stubbedev/phpkit/laravel"
 	"github.com/stubbedev/phpkit/plugins/laravel"
 	"github.com/stubbedev/phpkit/token"
@@ -22,7 +23,12 @@ const (
 	fixture     = "testdata/app"
 	partial     = "testdata/partial"
 	partialFile = "testdata/partial.txt"
+	framework   = "testdata/framework"
+	realFile    = "testdata/framework.txt"
+	unread      = "testdata/unread"
+	unreadFile  = "testdata/unread.txt"
 	analysedDir = "app/Http"
+	appDir      = "app"
 	castingDir  = "app/Casting"
 	goldenFile  = "testdata/app.txt"
 	calleesFile = "testdata/callees.txt"
@@ -98,6 +104,14 @@ func TestModelCasts(t *testing.T) {
 func TestPartialFramework(t *testing.T) {
 	cb, files, app := discover(t, partial)
 	golden.Check(t, partialFile, codextest.Report(analyzer.New(cb, configured(cb, app)), files, codextest.Base))
+}
+
+func TestInstalledFramework(t *testing.T) {
+	phpref.Corpus(t)
+	for dir, file := range map[string]string{framework: realFile, unread: unreadFile} {
+		cb, files, app := discoverIn(t, dir, appDir)
+		golden.Check(t, file, codextest.Report(analyzer.New(cb, configured(cb, app)), files, codextest.Base))
+	}
 }
 
 func TestCallees(t *testing.T) {

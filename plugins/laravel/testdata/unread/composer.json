@@ -1,0 +1,11 @@
+{
+    "autoload": {
+        "psr-4": {
+            "App\\": "app/",
+            "Database\\Factories\\": "database/factories/"
+        }
+    },
+    "config": {
+        "vendor-dir": "../../../../testdata/corpus/vendor"
+    }
+}
