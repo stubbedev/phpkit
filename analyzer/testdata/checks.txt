@@ -539,6 +539,11 @@ offsetwrites.php:127:15 invalid-operand + on string and 1.5
 offsetwrites.php:128:26 invalid-operand + on string and 1
 offsetwrites.php:129:15 invalid-offset-value Checks\OffsetWrites\Native does not accept float
 other.php:7:12 internal-usage Checks\Usage\hidden is internal
+overfedcallbacks.php:13:25 too-many-arguments strlen expects at most 1 arguments, 2 given
+overfedcallbacks.php:14:25 too-many-arguments strlen expects at most 1 arguments, 2 given
+overfedcallbacks.php:16:35 too-many-arguments strlen expects at most 1 arguments, 2 given
+overfedcallbacks.php:17:56 too-many-arguments strlen expects at most 1 arguments, 2 given
+overfedcallbacks.php:18:24 too-many-arguments DateTimeImmutable::createFromInterface expects at most 1 arguments, 2 given
 oversized.php:795:58 invalid-argument argument $numbers of Checks\Oversized\Tables::numbers expects array<int>, non-empty-list<(literal-string&non-falsy-string)|null> given
 oversized.php:795:83 invalid-argument argument $numbers of Checks\Oversized\Tables::numbers expects array<int>, array{null, 1} given
 power.php:20:10 invalid-operand ** on array<int>|int and 2

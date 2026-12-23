@@ -1,11 +1,7 @@
-builtins/array_all.php ArgumentCountError: strlen() expects exactly 1 argument, 2 given
-builtins/array_any.php ArgumentCountError: strlen() expects exactly 1 argument, 2 given
 builtins/array_diff_assoc.php Error: Object of class ArrayObject could not be converted to string
 builtins/array_diff_uassoc.php TypeError: array_diff_uassoc(): Argument #2 must be a valid callback, no array or string given
 builtins/array_diff_ukey.php TypeError: array_diff_ukey(): Argument #2 must be a valid callback, no array or string given
 builtins/array_fill.php Error: Cannot add element to the array as the next element is already occupied
-builtins/array_find.php ArgumentCountError: strlen() expects exactly 1 argument, 2 given
-builtins/array_find_key.php ArgumentCountError: strlen() expects exactly 1 argument, 2 given
 builtins/array_intersect_assoc.php Array to string conversion
 builtins/array_intersect_uassoc.php TypeError: array_intersect_uassoc(): Argument #2 must be a valid callback, function "12" not found or invalid function name
 builtins/array_intersect_ukey.php ArgumentCountError: array_intersect_ukey() expects at least 2 arguments, 1 given
@@ -17,7 +13,6 @@ builtins/array_udiff_uassoc.php ArgumentCountError: array_udiff_uassoc() expects
 builtins/array_uintersect.php TypeError: array_uintersect(): Argument #2 must be a valid callback, no array or string given
 builtins/array_uintersect_assoc.php TypeError: array_uintersect_assoc(): Argument #2 must be a valid callback, function "12" not found or invalid function name
 builtins/array_uintersect_uassoc.php ArgumentCountError: array_uintersect_uassoc() expects at least 3 arguments, 1 given
-builtins/array_walk.php ArgumentCountError: strlen() expects exactly 1 argument, 2 given
 builtins/array_walk_recursive.php ArgumentCountError: strlen() expects exactly 1 argument, 3 given
 builtins/arsort.php Object of class stdClass could not be converted to int
 builtins/asort.php Object of class Closure could not be converted to int

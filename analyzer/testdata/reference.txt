@@ -374,6 +374,7 @@ callablekeys.php:12:17 invalid-argument argument $kv of Callablekeys\f expects a
 callablekeys.php:13:29 invalid-argument argument $callback of array_filter expects (callable(int|string): bool)|null, Closure(int): true given
 callablekeys.php:16:29 invalid-argument argument $callback of array_filter expects (callable(int, int|string): bool)|null, Closure(mixed, string): true given
 callablekeys.php:19:22 invalid-argument argument $callback of array_map expects (callable(int|string): 1)|null, Closure(int): 1 given
+callablekeys.php:20:34 too-many-arguments strlen expects at most 1 arguments, 2 given
 callablekeys.php:9:63 unused-local-parameter Callablekeys\f never uses its parameter $c
 callablekeys.php:9:73 unused-local-parameter Callablekeys\f never uses its parameter $m
 callablekeys.php:26:22 invalid-argument argument $callback of array_map expects (callable(ReflectionType|null): 1)|null, Closure(ReflectionType): 1 given
