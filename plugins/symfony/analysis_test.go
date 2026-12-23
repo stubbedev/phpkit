@@ -18,6 +18,7 @@ const (
 	containerXML   = "testdata/container.xml"
 	analysedDir    = "src"
 	compiledGolden = "testdata/compiled.txt"
+	varyingGolden  = "testdata/varying.txt"
 	yamlGolden     = "testdata/yaml.txt"
 	plainGolden    = "testdata/plain.txt"
 	benchCompiled  = "compiled"
@@ -68,6 +69,7 @@ func TestExtensions(t *testing.T) {
 		cfg    analyzer.Config
 	}{
 		{compiledGolden, configured(fx.cb, discover(t, fx.project, compiled(t)))},
+		{varyingGolden, configured(fx.cb, discover(t, fx.project, compiled(t), symfony.VaryingContainer()))},
 		{yamlGolden, configured(fx.cb, discover(t, fx.project))},
 		{plainGolden, analyzer.Configure(analyzer.DefaultLevel)},
 	}

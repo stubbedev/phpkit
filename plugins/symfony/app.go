@@ -28,6 +28,10 @@ type Option func(*App)
 // var/cache/dev.
 func Container(path string) Option { return func(app *App) { app.container = path } }
 
+// VaryingContainer says that the code also runs with other containers than the
+// one that is read, so that what has() and hasParameter() answer is not known.
+func VaryingContainer() Option { return func(app *App) { app.varying = true } }
+
 type handler struct {
 	class, method, message string
 }
@@ -36,6 +40,7 @@ type App struct {
 	container  string
 	arena      *types.Arena
 	compiled   bool
+	varying    bool
 	services   map[string]string
 	private    map[string]struct{}
 	parameters map[string]types.Type

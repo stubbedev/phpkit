@@ -150,7 +150,7 @@ func (r *resolver) has(c analyzer.Call) (types.Type, bool) {
 		return r.hasParameter(c)
 	}
 	id, ok := textArg(c, paramID)
-	if !ok || !r.app.compiled {
+	if !ok || !r.app.compiled || r.app.varying {
 		return types.Type{}, false
 	}
 	_, private := r.app.private[id]
@@ -162,7 +162,7 @@ func (r *resolver) has(c analyzer.Call) (types.Type, bool) {
 }
 
 func (app *App) answer(dst *types.Arena, known bool) (types.Type, bool) {
-	if known || app.compiled {
+	if !app.varying && (known || app.compiled) {
 		return dst.BoolLit(known), true
 	}
 	return types.Type{}, false

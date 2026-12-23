@@ -928,7 +928,8 @@ index and scan `Declared` at its `Path`, add `Sources`, drop `Excludes`, and pas
 | `assert` | narrowing after webmozart/assert and beberlei/assert |
 
 `symfony.Container(path)` reads that compiled container in place of the one in
-`var/cache/dev`.
+`var/cache/dev`. With `symfony.VaryingContainer()`, `has()` and
+`hasParameter()` stay `bool` instead of what that one container answers.
 
 
 ## Development
