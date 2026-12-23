@@ -1,6 +1,6 @@
 github.com/ajitpratap0/GoSQLX v1.19.0 h1:GEif1QAm+AAdYruJL6bq/8XHdiJaTqHNMtCu1SIFHIE=
 github.com/ajitpratap0/GoSQLX v1.19.0/go.mod h1:BMU6fUHK20tfgMY2e975lpELVOpmuQQ5KGDErBMlECs=
-github.com/stubbedev/memory-go v0.6.1 h1:4nbou8Her0zvkDbsM9hIfdNz0COA2VwkxCqrnRuM1Bg=
-github.com/stubbedev/memory-go v0.6.1/go.mod h1:xFfvhQ09d56u2cwLypPpEZS/iPQcZ3zW1XAUM8lp66Y=
+github.com/stubbedev/memory-go v0.6.2-0.20261223152615-dc9f76bce78b h1:hdGswxYipYQQcjSZ2o1k6yX0xQuODy4k1wF4boFvE20=
+github.com/stubbedev/memory-go v0.6.2-0.20261223152615-dc9f76bce78b/go.mod h1:xFfvhQ09d56u2cwLypPpEZS/iPQcZ3zW1XAUM8lp66Y=
 golang.org/x/sys v0.51.0 h1:GiQbI5SIsPK6ijvHbEJTccHfVpu1NeUOzk2I0ojkU/s=
 golang.org/x/sys v0.51.0/go.mod h1:hNLxWAXmnKAxqDtdwIYC4bM9oQPEecfsnNMuSxOs3og=
