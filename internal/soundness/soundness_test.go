@@ -72,6 +72,7 @@ const (
 	callsPerMethod   = 20
 	restartLimit     = 200
 	runTimeout       = 20 * time.Second
+	bootTimeout      = 3 * time.Minute
 	processes        = 4
 	fileMode         = 0o600
 
@@ -99,6 +100,7 @@ const (
 	errNoValues  = "%s: no value was checked"
 	unbooted     = 3
 	errBoot      = "booting %s: %s"
+	errTimeout   = "%s/%s did not load within %v"
 	errRun       = "running %s: %v"
 	errSeen      = "%s: value of node %s: %v"
 )
@@ -334,7 +336,7 @@ func (p *program) runFile(ini, name string) {
 // start runs a file from a call on, and tells whether it is any use to run it
 // again.
 func (p *program) start(ini, work, name string, first int) bool {
-	ctx, cancel := context.WithTimeout(context.Background(), runTimeout)
+	ctx, cancel := context.WithTimeout(context.Background(), p.timeout())
 	defer cancel()
 	args := append(slices.Clone(p.php.Command[1:]), iniFlag, ini, settingFlag, p.disabled, settingFlag, openBasedir+strings.Join(append([]string{p.dir}, p.booted.directories()...), string(os.PathListSeparator)), settingFlag, temporaryDir+work, filepath.Join(p.dir, driverName), p.dir, name, strconv.Itoa(first))
 	args = append(args, p.booted.directories()...)
@@ -352,10 +354,21 @@ func (p *program) start(ini, work, name string, first int) bool {
 		p.t.Errorf(errBoot, p.project, complaint.String())
 		return false
 	}
-	if lastCall(p.read(name+seenSuffix)) < 0 {
+	switch {
+	case lastCall(p.read(name+seenSuffix)) >= 0:
+	case ctx.Err() != nil:
+		p.t.Errorf(errTimeout, p.project, name, p.timeout())
+	default:
 		p.t.Logf(logUnloaded, p.project, name, complaint.String())
 	}
 	return true
+}
+
+func (p *program) timeout() time.Duration {
+	if len(p.booted.directories()) > 0 {
+		return bootTimeout
+	}
+	return runTimeout
 }
 
 func disabledSetting(t *testing.T) string {
