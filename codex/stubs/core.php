@@ -1,5 +1,7 @@
 <?php
 
+namespace {
+
 /**
  * @template-covariant TKey
  * @template-covariant TValue
@@ -781,4 +783,47 @@ class RecursiveDirectoryIterator extends FilesystemIterator implements Recursive
 
     /** @psalm-capabilities read-props|io */
     public function getChildren() {}
+}
+
+/** @return array{timed_out: bool, blocked: bool, eof: bool, unread_bytes: int, stream_type: string, wrapper_type: string, wrapper_data?: mixed, mode: string, seekable: bool, uri?: string, mediatype?: string, base64?: bool, crypto?: array{protocol: string, cipher_name: string, cipher_bits: int, cipher_version: string, alpn_protocol?: string}} */
+function stream_get_meta_data($stream): array {}
+
+/** @return array{notification?: string, options: array<mixed>} */
+function stream_context_get_params($context): array {}
+
+/** @return resource|\Brotli\Compress\Context|false */
+function brotli_compress_init() {}
+
+/** @return resource|\Brotli\UnCompress\Context|false */
+function brotli_uncompress_init() {}
+
+/** @return string|false */
+function lzf_compress($data) {}
+
+/** @return array|false */
+function mailparse_uudecode_all($fp) {}
+
+/** @return array|false|null */
+function sqlsrv_errors() {}
+
+/** @return object|false */
+function swoole_get_object_by_handle(int $handle) {}
+
+/** @return array|false|null */
+function swoole_timer_info(int $timer_id) {}
+
+/** @return array|null */
+function xhprof_disable() {}
+
+/** @return array<string, string>|null */
+function xhprof_sample_disable() {}
+}
+
+namespace Brotli {
+
+/** @return resource|Compress\Context|false */
+function compress_init() {}
+
+/** @return resource|UnCompress\Context|false */
+function uncompress_init() {}
 }
