@@ -1,8 +1,14 @@
 <?php
 
+use App\ConfigProvider;
+use Laminas\ServiceManager\ServiceManager;
+use Laminas\Stdlib\ArrayUtils;
+
 const CONFIG = __DIR__ . '/config';
 
-function manager(): Laminas\ServiceManager\ServiceManager
+function manager(): ServiceManager
 {
-    return new Laminas\ServiceManager\ServiceManager((require CONFIG . '/autoload/global.php')['service_manager']);
+    $global = require CONFIG . '/autoload/global.php';
+
+    return new ServiceManager(ArrayUtils::merge((new ConfigProvider())()['dependencies'], $global['service_manager']));
 }

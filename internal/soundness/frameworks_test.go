@@ -11,7 +11,6 @@ import (
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
-	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/internal/codextest"
 	"github.com/stubbedev/phpkit/internal/composertest"
 	"github.com/stubbedev/phpkit/internal/golden"
@@ -128,7 +127,7 @@ func runFramework(t *testing.T, php phpref.PHP, name string, use func(*program))
 	if err != nil {
 		t.Fatal(err)
 	}
-	app := project.Root{Host: composertest.Host(t, hostfs.OS()), Dir: root, Version: php.Version}
+	app := project.Root{Host: composertest.Host(t, filesOf(t, root, vendor)), Dir: root, Version: php.Version}
 	own := slices.DeleteFunc(all.Plugins(), func(p plugins.Plugin) bool { return p.Name != name })
 	usual, proving := configurations()
 	opened := openFramework(t, app, usual, own)

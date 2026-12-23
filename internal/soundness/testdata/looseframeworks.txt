@@ -21,6 +21,45 @@ assert/checks.php:312 $checked = $value => mixed
 assert/checks.php:318 $checked = $value => iterable<ArrayObject>
 assert/checks.php:343 $checked = $value => array
 assert/checks.php:350 $checked = $value => non-empty-array
+cakephp/ArticlesController.php:19 $query = $request->getQuery('page') => mixed
+cakephp/collections.php:14 $named = $collection->map('strval')->toList() => array<int, mixed>
+cakephp/collections.php:18 $extracted = $collection->extract('a')->toArray() => array<string, mixed>
+cakephp/collections.php:20 $grouped = $collection->groupBy(fn (int $number): int => $number)->toArray() => array<mixed, mixed>
+cakephp/collections.php:21 $indexed = $collection->indexBy(fn (int $number): string => "k$number")->toArray() => array<mixed, int>
+cakephp/collections.php:22 $counted = $collection->countBy(fn (int $number): string => "k$number")->toArray() => array<mixed, int>
+cakephp/collections.php:30 $item = $collection->appendItem('y')->toArray() => array<mixed, 'y'|int>
+cakephp/collections.php:35 $through = $collection->through(fn (Collection $all): array => [true])->toArray() => array<mixed, mixed>
+cakephp/collections.php:41 $zipped = $collection->zip([1, 2])->toArray() => array<mixed, mixed>
+cakephp/collections.php:45 $max = $collection->max(fn (int $number): int => $number) => mixed
+cakephp/collections.php:54 $inserted = $rows->insert('b', [1, 2])->toArray() => array<0|1, array>
+cakephp/collections.php:55 $combined = $rows->combine('a', 'a')->toArray() => array<mixed, mixed>
+cakephp/collections.php:58 $transposed = $rows->transpose()->toArray() => array<int, array<mixed>>
+cakephp/queries.php:38 $rows = $articles->find()->disableHydration()->toArray() => array<array<string, mixed>>
+cakephp/queries.php:39 $row = $articles->find()->disableHydration()->first() => array<string, mixed>|null
+cakephp/queries.php:40 $keyed = $articles->find('list')->toArray() => array
+cakephp/queries.php:80 $options = $article->options => __benevolent<array|scalar|null>
+cakephp/queries.php:91 $got = $article->get('title') => mixed
+cakephp/queries.php:92 $array = $article->toArray() => array<string, mixed>
+cakephp/queries.php:96 $text = $remark->text => mixed
+codeigniter/factories.php:37 $all = $request->getGet() => array<string, mixed>
+codeigniter/factories.php:38 $page = $request->getGet('page') => array|string|null
+codeigniter/factories.php:39 $pages = $request->getGet(['page', 'other']) => array<string, mixed>
+codeigniter/factories.php:40 $post = $request->getPost('a') => array|string|null
+codeigniter/factories.php:41 $either = $request->getPostGet('a') => array|string|null
+codeigniter/factories.php:42 $cookie = $request->getCookie('a') => array|string|null
+codeigniter/factories.php:47 $server = $request->getServer() => array<string, mixed>
+codeigniter/factories.php:49 $servers = $request->getServer(['argc']) => mixed
+codeigniter/queries.php:22 $partial = $model->select('id')->find(1) => array<string, mixed>|null
+codeigniter/queries.php:23 $partials = $model->select('id, title AS heading')->findAll() => list<array<string, mixed>>
+codeigniter/queries.php:24 $joined = $model->join('articles b', 'b.id = articles.id')->select('b.id AS other')->first() => array<string, mixed>|null
+codeigniter/queries.php:28 $column = $model->findColumn('title') => list<bool|float|int|list<mixed>|object|string|null>|null
+codeigniter/queries.php:46 $row = $model->find(1) => array{id: int, title: string, body: string|null, published: bool, rating: float|null, score: __benevolent<float|numeric-string>, options: __benevolent<array|stdClass>, flags: array, labels: list<string>, website: CodeIgniter\HTTP\URI, created_at: CodeIgniter\I18n\Time|null, printed_at: string}|null
+codeigniter/queries.php:47 $second = $model->find(2) => array{id: int, title: string, body: string|null, published: bool, rating: float|null, score: __benevolent<float|numeric-string>, options: __benevolent<array|stdClass>, flags: array, labels: list<string>, website: CodeIgniter\HTTP\URI, created_at: CodeIgniter\I18n\Time|null, printed_at: string}|null
+codeigniter/queries.php:48 $all = $model->findAll() => list<array{id: int, title: string, body: string|null, published: bool, rating: float|null, score: __benevolent<float|numeric-string>, options: __benevolent<array|stdClass>, flags: array, labels: list<string>, website: CodeIgniter\HTTP\URI, created_at: CodeIgniter\I18n\Time|null, printed_at: string}>
+codeigniter/queries.php:49 $first = $model->first() => array{id: int, title: string, body: string|null, published: bool, rating: float|null, score: __benevolent<float|numeric-string>, options: __benevolent<array|stdClass>, flags: array, labels: list<string>, website: CodeIgniter\HTTP\URI, created_at: CodeIgniter\I18n\Time|null, printed_at: string}|null
+codeigniter/queries.php:69 $options = $article->options => __benevolent<array|stdClass>
+codeigniter/queries.php:70 $flags = $article->flags => array
+codeigniter/queries.php:77 $raw = $article->toArray() => array<string, mixed>
 doctrine/checks.php:60 $arrays = $query->getResult(AbstractQuery::HYDRATE_ARRAY) => list<array<string, mixed>>
 doctrine/checks.php:61 $arrayResult = $query->getArrayResult() => list<array<string, mixed>>
 doctrine/checks.php:62 $executed = $query->execute() => mixed

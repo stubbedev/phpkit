@@ -1,0 +1,14 @@
+{
+    "name": "stubbedev/cakephp-app",
+    "autoload": {
+        "psr-4": {
+            "App\\": "app/"
+        },
+        "classmap": [
+            "database/"
+        ]
+    },
+    "config": {
+        "vendor-dir": "../../../../../testdata/frameworks/vendor"
+    }
+}

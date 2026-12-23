@@ -132,6 +132,9 @@ function drain(mixed $result): void
 
 function boot(string $root, string $vendor, string $work): void
 {
+    if (is_file("$root/functions.php")) {
+        require "$root/functions.php";
+    }
     require "$vendor/autoload.php";
     require "$root/bootstrap.php";
     restore_exception_handler();

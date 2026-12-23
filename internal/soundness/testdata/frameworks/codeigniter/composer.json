@@ -1,0 +1,19 @@
+{
+    "name": "stubbedev/codeigniter-app",
+    "autoload": {
+        "psr-4": {
+            "App\\": "app/",
+            "Config\\": "../../../../../testdata/frameworks/vendor/codeigniter4/framework/app/Config/",
+            "CodeIgniter\\": "../../../../../testdata/frameworks/vendor/codeigniter4/framework/system/"
+        },
+        "classmap": [
+            "database/"
+        ],
+        "files": [
+            "../../../../../testdata/frameworks/vendor/codeigniter4/framework/system/Common.php"
+        ]
+    },
+    "config": {
+        "vendor-dir": "../../../../../testdata/frameworks/vendor"
+    }
+}
