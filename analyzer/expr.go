@@ -1520,6 +1520,10 @@ func (a *Analyzer) destructured(value, key types.Type) types.Type {
 			if v, ok := a.arrayElement(atom, key); ok {
 				a.typeBuf = append(a.typeBuf, v)
 			}
+		case atom.Kind() == types.KindMixed && atom.Explicit():
+			a.typeBuf = append(a.typeBuf, a.arena.ExplicitMixed())
+		case atom.Kind() == types.KindMixed:
+			return a.arena.Mixed(types.MixedAny)
 		default:
 			return types.Type{}
 		}
@@ -2574,6 +2578,9 @@ func (a *Analyzer) offsetValue(d ast.ArrayDimFetch, array, key types.Type) types
 			}
 		case types.KindNamed:
 			t, ok := a.offsetCall(atom, methodOffsetGet, d, key, types.Type{})
+			if !ok && a.offsetAccessible(atom) {
+				return a.arena.Mixed(types.MixedAny)
+			}
 			if !ok {
 				return types.Type{}
 			}
