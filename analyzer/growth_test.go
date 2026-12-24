@@ -24,6 +24,8 @@ const (
 	growthLimit    = 3
 	growthOperands = 100
 	bytesLimit     = 2
+	countedClass   = "Growth\\A"
+	countedMethod  = "g"
 	conditionCases = "conditions.txt"
 	traitSource    = "growthtrait.php"
 	traitValue     = "/* value */"
@@ -33,13 +35,27 @@ const (
 	usersLimit     = 6
 	errGrowth      = "%d repetitions carry %d facts through their branches, %d carry %d"
 	errBytes       = "a condition of %d operands takes %d bytes, one of %d takes %d"
+	errCalls       = "the calls in a condition of %d operands are asked about %d times, in one of %d %d times"
 	errUsers       = "the types of a trait with %d users take %d bytes, with %d users %d"
 )
 
-func growing(t *testing.T, source, body string) (*analyzer.Analyzer, analyzer.Input) {
+func growing(t *testing.T, source, body string, extenders ...analyzer.Extender) (*analyzer.Analyzer, analyzer.Input) {
 	b := codextest.NewBuilder(t, nil, token.PHP84)
 	f := b.Add(growthSource, strings.Replace(source, growthPlace, body, 1))
-	return analyzer.New(b.Codebase, analyzer.Configure(analyzer.MaxLevel)), f.Input()
+	cfg := analyzer.Configure(analyzer.MaxLevel)
+	cfg.Extenders = extenders
+	return analyzer.New(b.Codebase, cfg), f.Input()
+}
+
+type callCounter struct{ calls *int }
+
+func (callCounter) Callees() []analyzer.Callee {
+	return []analyzer.Callee{{Class: countedClass, Name: countedMethod}}
+}
+
+func (c callCounter) ReturnType(analyzer.Call) (types.Type, bool) {
+	*c.calls++
+	return types.Type{}, false
 }
 
 func repeated(text, separator string, repeats int) string {
@@ -59,10 +75,23 @@ func factsThroughBranches(t *testing.T, source, statement string, repeats int) i
 	return repeats * a.FactsCarried()
 }
 
-func bytesThroughCondition(t *testing.T, source string, condition []string, operands int) uint64 {
+func ofOperands(condition []string, operands int) string {
 	prepared := repeated(condition[0], token.TextNewline, operands)
 	joined := repeated(condition[1], condition[2], operands)
-	a, in := growing(t, source, prepared+strings.Replace(condition[3], growthNumber, joined, 1))
+	return prepared + strings.Replace(condition[3], growthNumber, joined, 1)
+}
+
+func callsThroughCondition(t *testing.T, source string, condition []string, operands int) int {
+	calls := 0
+	a, in := growing(t, source, ofOperands(condition, operands), func() analyzer.Extensions {
+		return analyzer.Extensions{ReturnTypes: []analyzer.ReturnTypeExtension{callCounter{&calls}}}
+	})
+	a.File(in)
+	return calls
+}
+
+func bytesThroughCondition(t *testing.T, source string, condition []string, operands int) uint64 {
+	a, in := growing(t, source, ofOperands(condition, operands))
 	var before, after runtime.MemStats
 	runtime.ReadMemStats(&before)
 	a.File(in)
@@ -108,6 +137,18 @@ func TestBytesOfLongConditionsGrowLinearly(t *testing.T) {
 			once, twice := bytesThroughCondition(t, source, c[1:], growthOperands), bytesThroughCondition(t, source, c[1:], 2*growthOperands)
 			if twice > bytesLimit*once {
 				t.Errorf(errBytes, growthOperands, once, 2*growthOperands, twice)
+			}
+		})
+	}
+}
+
+func TestCallsInLongConditionsAreAskedAboutLinearly(t *testing.T) {
+	source := growthTemplate(t)
+	for _, c := range casefile.Fixed(t, conditionCases, 5) {
+		t.Run(c[0], func(t *testing.T) {
+			once, twice := callsThroughCondition(t, source, c[1:], growthOperands), callsThroughCondition(t, source, c[1:], 2*growthOperands)
+			if twice > growthLimit*once {
+				t.Errorf(errCalls, 2*growthOperands, twice, growthOperands, once)
 			}
 		})
 	}

@@ -1922,13 +1922,12 @@ func isString(t types.Type) bool {
 func (a *Analyzer) shortCircuit(op token.Kind, left, right ast.Expr, s *scope) {
 	at := ast.Span{Start: left.Span().Start, End: right.Span().End}
 	continueWhen := op.Connective() == token.BooleanAnd
-	awaited, chained := at == a.awaited, false
-	if inner, ok := ast.As[ast.Binary](left); ok {
-		chained = inner.Op().Connective() == op.Connective()
-	}
-	a.awaited = ast.Span{}
+	awaited := right == a.awaited
+	inner, chained := ast.As[ast.Binary](left)
+	chained = chained && inner.Op().Connective() == op.Connective()
+	a.awaited = ast.Expr{}
 	if chained {
-		a.awaited = left.Span()
+		a.awaited = inner.Right()
 	}
 	conjoined := continueWhen && at == a.loopTest
 	if conjoined {

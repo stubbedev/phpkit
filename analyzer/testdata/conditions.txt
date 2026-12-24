@@ -9,3 +9,4 @@ andofors `` `($i > @ || $z !== 'k@')` ` && ` `if (@) { $t = 1; }`
 orofands `` `($i > @ && $z !== 'k@')` ` || ` `if (@) { $t = 1; }`
 andvars `$v@ = $this->g();` `$v@ !== null` ` && ` `if (@) { $t = 1; }`
 orvars `$v@ = $this->g();` `$v@ === null` ` || ` `if (@) { $t = 1; }`
+andgroups `` `($this->g() !== null || $i > @)` ` && ` `if (@) { $t = 1; }`

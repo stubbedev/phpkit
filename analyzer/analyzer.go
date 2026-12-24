@@ -56,7 +56,7 @@ type Analyzer struct {
 	performing      int
 	disjuncts       int
 	connected       []ast.Binary
-	awaited         ast.Span
+	awaited         ast.Expr
 	passed          *scope
 	silent          codeSet
 	loopTest        ast.Span
