@@ -348,7 +348,7 @@ func (c *Checker) mayShare(x, y Type) bool {
 	case fy == InterfaceOnly:
 		return !c.final(x)
 	}
-	return fx == numClassFilters || fy == numClassFilters
+	return fx == AnyClass || fy == AnyClass
 }
 
 func (c *Checker) final(t Type) bool { return t.Instance() || c.h.Final(t.Class()) }

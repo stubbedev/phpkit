@@ -5246,6 +5246,14 @@ undeterminedtemplates.php:75:35 invalid-argument argument $value of Undetermined
 undeterminedtemplates.php:75:9 mixed-method-call method first() called on mixed
 undeterminedtemplates.php:76:18 invalid-argument argument $items of Undeterminedtemplates\Col::__construct expects iterable<array-key, mixed>|null, mixed given
 undeterminedtemplates.php:76:9 mixed-property-access property $y accessed on mixed
+unknownclassoverlaps.php:6:19 non-existent-class class UnknownClassOverlaps\Missing\Node does not exist
+unknownclassoverlaps.php:8:64 non-existent-class class UnknownClassOverlaps\Missing\Node does not exist
+unknownclassoverlaps.php:8:118 non-existent-class class UnknownClassOverlaps\Missing\Arrow does not exist
+unknownclassoverlaps.php:15:19 non-existent-class class UnknownClassOverlaps\Missing\Node does not exist
+unknownclassoverlaps.php:17:26 non-existent-class class UnknownClassOverlaps\Missing\Returning does not exist
+unknownclassoverlaps.php:18:27 unused-foreach-value foreach value $child is never read
+unknownclassoverlaps.php:30:27 non-existent-class class UnknownClassOverlaps\Missing\Returning does not exist
+unknownclassoverlaps.php:31:28 unused-foreach-value foreach value $child is never read
 unknownitems.php:20:15 invalid-template-variance template type V is declared covariant but occurs in invariant position in property Unknownitems\Col::$items
 unknownitems.php:57:15 missing-iterable-value-type Unknownitems\U::$jobs type with no value type in iterable type array
 unknownitems.php:60:5 missing-iterable-value-type Unknownitems\U::a has parameter $config with no value type in iterable type array

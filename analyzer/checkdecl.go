@@ -531,10 +531,18 @@ func (a *Analyzer) checkable(t types.Type) bool {
 }
 
 func (a *Analyzer) unknownClass(atom types.Type) bool {
-	if atom.Kind() != types.KindNamed {
-		return unresolved(atom)
+	switch atom.Kind() {
+	case types.KindNamed:
+		return a.undeclaredClass(atom.Class())
+	case types.KindIntersection:
+		for part := range atom.Elems() {
+			if a.unknownClass(part) {
+				return true
+			}
+		}
+		return false
 	}
-	return a.undeclaredClass(atom.Class())
+	return unresolved(atom)
 }
 
 func (a *Analyzer) unrelated(x, y types.Type) bool {
