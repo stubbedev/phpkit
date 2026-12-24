@@ -128,7 +128,7 @@ func (a *Analyzer) lacksElement(atom, offset types.Type) bool {
 	switch {
 	case stringLike(atom):
 		return a.allOf(offset, neverInteger)
-	case emptyShape(atom), scalarOrNull(atom):
+	case types.IsEmptyShape(atom), scalarOrNull(atom):
 		return true
 	case isArray(atom):
 		key := a.arena.CastKey(offset)

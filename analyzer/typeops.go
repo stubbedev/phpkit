@@ -458,7 +458,7 @@ func (a *Analyzer) maybeAccepted(declared, given types.Type) bool {
 }
 
 func (a *Analyzer) maybeIterated(declared, given types.Type) bool {
-	if declared.NonEmpty() && emptyShape(given) {
+	if declared.NonEmpty() && types.IsEmptyShape(given) {
 		return false
 	}
 	if declared.Kind() == types.KindShape && given.Kind() != types.KindShape {

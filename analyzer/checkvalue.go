@@ -1378,7 +1378,7 @@ func (a *Analyzer) notIterable(t types.Type) bool {
 }
 
 func (a *Analyzer) neverIterates(t types.Type) bool {
-	return a.anyOf(t, emptyShape) && a.allOf(t, func(atom types.Type) bool { return emptyShape(atom) || scalarOrNull(atom) })
+	return a.anyOf(t, types.IsEmptyShape) && a.allOf(t, func(atom types.Type) bool { return types.IsEmptyShape(atom) || scalarOrNull(atom) })
 }
 
 func (a *Analyzer) iterableAtom(atom types.Type) bool {

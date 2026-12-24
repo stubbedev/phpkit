@@ -273,7 +273,7 @@ func overlapsAnnotation(e ast.Expr) bool {
 }
 
 func (a *Analyzer) varTagMaybeFits(native, annotated types.Type) bool {
-	if emptyShape(native) {
+	if types.IsEmptyShape(native) {
 		native = a.explicitMixedArray()
 	}
 	return a.varTagOverlaps(native, a.callableNamed(annotated, native))
@@ -282,7 +282,7 @@ func (a *Analyzer) varTagMaybeFits(native, annotated types.Type) bool {
 func (a *Analyzer) varTagOverlaps(native, annotated types.Type) bool {
 	return a.anyOf(native, func(n types.Type) bool {
 		return a.anyOf(annotated, func(t types.Type) bool {
-			if !itemTyped(n) && (n.Kind() != types.KindShape || emptyShape(n)) || !itemTyped(t) {
+			if !itemTyped(n) && (n.Kind() != types.KindShape || types.IsEmptyShape(n)) || !itemTyped(t) {
 				return a.check.Intersect(a.arena, n, t).Kind() != types.KindNever
 			}
 			nk, nv := a.keyValue(n)
@@ -304,7 +304,7 @@ func (a *Analyzer) varTagIterableFits(native, annotated types.Type) bool {
 	if !a.varTagMaybeFits(native, annotated) {
 		return false
 	}
-	if emptyShape(native) {
+	if types.IsEmptyShape(native) {
 		return true
 	}
 	_, value := a.keyValue(native)

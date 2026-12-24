@@ -47,7 +47,7 @@ func (a *Analyzer) filtersNothing(args []argument, at ast.Span) {
 	if isUnknown(array) {
 		return
 	}
-	if a.allOf(array, emptyShape) {
+	if a.allOf(array, types.IsEmptyShape) {
 		a.breach(RedundantFunctionCall, at, msgFilterEmpty, array.Describe())
 		return
 	}

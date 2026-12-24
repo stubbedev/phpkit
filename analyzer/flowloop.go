@@ -47,7 +47,7 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 		a.iterated(t, f.Subject().Span(), s)
 		a.iterationThrows(f, t)
 		a.rewound(f.Subject(), t, s)
-		if a.allOf(t, emptyShape) {
+		if a.allOf(t, types.IsEmptyShape) {
 			a.unentered(f, subject, s)
 			return
 		}
@@ -419,8 +419,6 @@ func (a *Analyzer) skipped(met tested, loop ast.Stmt, s *scope) {
 }
 
 func nonEmptyArray(t types.Type) bool { return isArray(t) && t.NonEmpty() }
-
-func emptyShape(t types.Type) bool { return types.IsSealedShape(t) && t.Len() == 0 }
 
 func (a *Analyzer) unentered(f ast.Foreach, iterated valued, s *scope) {
 	key, value := a.iterateValue(iterated)
