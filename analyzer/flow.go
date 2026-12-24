@@ -395,7 +395,7 @@ func (a *Analyzer) walkBody(body ast.Block, s *scope) {
 	a.reportMixedAssignments(mixed)
 	a.endReferences(s)
 	if !s.exited {
-		a.missingReturn(body)
+		a.missingReturn(body, a.flow.returned[returned:])
 		a.flow.returned = append(a.flow.returned, a.arena.Void())
 	}
 	a.flow.mixedResult = false
@@ -586,7 +586,7 @@ func (a *Analyzer) lambdaReturn(declared, inferred types.Type) types.Type {
 	return a.ownStatics(a.narrowed(declared, inferred))
 }
 
-func (a *Analyzer) missingReturn(body ast.Block) {
+func (a *Analyzer) missingReturn(body ast.Block, returned []types.Type) {
 	if a.fn.returns.IsNil() || !a.reports(codes(MissingReturnStatement)) || a.generator() {
 		return
 	}
@@ -594,11 +594,17 @@ func (a *Analyzer) missingReturn(body ast.Block) {
 	if a.anyOf(declared, returnsNothing) && !a.mixedNeedsReturn(declared) {
 		return
 	}
-	span := body.Span()
-	if n := body.Stmts().Len(); n > 0 {
-		span = body.Stmts().At(n - 1).Span()
+	a.report(typed(MissingReturnStatement, a.missingReturnSpan(body, declared, returned), a.fn.subject.String(), declared))
+}
+
+func (a *Analyzer) missingReturnSpan(body ast.Block, declared types.Type, returned []types.Type) ast.Span {
+	if len(returned) == 0 && !a.fn.closure && a.infersFromValidParts() && !a.anyOf(declared, isNull) {
+		return a.returnDeclarationSpan(a.fn.member)
 	}
-	a.report(typed(MissingReturnStatement, span, a.fn.subject.String(), declared))
+	if n := body.Stmts().Len(); n > 0 {
+		return body.Stmts().At(n - 1).Span()
+	}
+	return body.Span()
 }
 
 func (a *Analyzer) mixedNeedsReturn(declared types.Type) bool {

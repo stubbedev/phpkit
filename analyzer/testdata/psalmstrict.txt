@@ -176,6 +176,23 @@ inferredholders.php:36:13 mixed-assignment $job->next->backoff takes a value who
 iteratedunknowns.php:6:16 non-existent-class class IteratedUnknowns\Missing does not exist
 iteratedunknowns.php:6:32 non-existent-class class IteratedUnknowns\Missing does not exist
 listsamongshapes.php:8:21 possibly-undefined-array-index offset 0 might not exist on array{string, int}|list<array{0: string, 1?: int}>
+mixedreturns.php:22:5 missing-override-attribute method App\MixedReturns\Fake::push() overrides an inherited member but is not marked #[Override]
+mixedreturns.php:100:5 missing-return-type App\MixedReturns\Fake::undocumented has no return type
+mixedreturns.php:20:8 missing-return-statement App\MixedReturns\Fake::push can end without returning mixed
+mixedreturns.php:27:9 missing-return-statement App\MixedReturns\Fake::nothing can end without returning mixed
+mixedreturns.php:33:9 missing-return-statement App\MixedReturns\Fake::first can end without returning mixed
+mixedreturns.php:41:9 missing-return-statement App\MixedReturns\Fake::ends can end without returning mixed
+mixedreturns.php:61:9 invalid-property-assignment-value property $jobs of App\MixedReturns\Fake expects list<string>, array<int<0, max>, non-empty-string> given
+mixedreturns.php:58:9 missing-return-statement App\MixedReturns\Fake::closes can end without returning mixed
+mixedreturns.php:67:9 missing-return-statement App\MixedReturns\Fake::text can end without returning string
+mixedreturns.php:76:9 missing-return-statement App\MixedReturns\Fake::maybeText can end without returning string|null
+mixedreturns.php:85:31 missing-return-statement App\MixedReturns\Fake::native can end without returning mixed
+mixedreturns.php:108:5 missing-override-attribute method App\MixedReturns\Kept::push() overrides an inherited member but is not marked #[Override]
+mixedreturns.php:113:5 missing-override-attribute method App\MixedReturns\Kept::declared() overrides an inherited member but is not marked #[Override]
+mixedreturns.php:108:5 missing-return-statement App\MixedReturns\Kept::push can end without returning mixed
+mixedreturns.php:117:1 missing-iterable-value-type App\MixedReturns\loose has parameter $jobs with no value type in iterable type array
+mixedreturns.php:116:5 missing-return-statement App\MixedReturns\loose can end without returning mixed
+mixedreturns.php:122:5 missing-return-statement App\MixedReturns\looseEmpty can end without returning mixed
 mixedwrites.php:13:9 mixed-property-access property $first accessed on mixed
 mixedwrites.php:14:9 mixed-method-call method second() called on mixed
 mixedwrites.php:15:9 mixed-method-call method third() called on mixed
