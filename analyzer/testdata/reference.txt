@@ -948,6 +948,16 @@ collectedclosures.php:42:13 unused-local-parameter Collectedclosures\nw never us
 collectedclosures.php:46:3 unread-variable variable $o is never read
 collectedclosures.php:48:69 unused-constructor-parameter Collectedclosures\W::__construct never uses its parameter $c
 collectedclosures.php:46:83 unused-constructor-parameter class@anonymoustestdata/reference/collectedclosures.php:1661::__construct never uses its parameter $c
+collectedunderguard.php:16:17 non-boolean-condition ! expects a boolean, Closure|null given
+collectedunderguard.php:22:14 possibly-invalid-function-call invoking Closure|null, which might not be callable
+collectedunderguard.php:31:17 non-boolean-condition ! expects a boolean, Closure|null given
+collectedunderguard.php:38:14 possibly-invalid-function-call invoking Closure|null, which might not be callable
+collectedunderguard.php:51:17 non-boolean-condition ! expects a boolean, Closure|null given
+collectedunderguard.php:57:14 possibly-invalid-function-call invoking Closure|null, which might not be callable
+collectedunderguard.php:66:17 non-boolean-condition ! expects a boolean, Closure|null given
+collectedunderguard.php:74:14 possibly-invalid-function-call invoking Closure|null, which might not be callable
+collectedunderguard.php:84:14 possibly-invalid-function-call invoking Closure|null, which might not be callable
+collectedunderguard.php:94:14 possibly-invalid-function-call invoking Closure|null, which might not be callable
 comparedoffsets.php:4:64 mixed-array-access offset 'a' accessed on mixed
 comparedoffsets.php:4:88 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 comparedoffsets.php:4:103 mixed-conversion echo cannot convert mixed
@@ -2057,6 +2067,12 @@ filescope.php:31:22 undefined-variable variable $ac is not defined
 filescope.php:31:22 mixed-conversion echo cannot convert mixed
 finalclassarms.php:45:19 match-not-exhaustive match on $x::class does not handle 'FinalClassArms\\G'
 finalclassarms.php:90:9 redundant-condition $x::class === G::class is always true
+flaggedproperties.php:34:16 impossible-condition $a->p === null is always false
+flaggedproperties.php:30:30 unused-local-parameter FlaggedProperties\pathFact never uses its parameter $s
+flaggedproperties.php:44:16 impossible-condition $a->p === null is always false
+flaggedproperties.php:54:16 impossible-condition $a === null is always false
+flaggedproperties.php:64:16 impossible-condition $a->p === null is always false
+flaggedproperties.php:78:16 impossible-condition $a->p === null is always false
 foreachoffsets.php:8:1 missing-type-arguments Foreachoffsets\f has parameter $o with generic ArrayObject but no type arguments
 foreachoffsets.php:10:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string given
 foreachoffsets.php:12:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string|false given
@@ -2735,13 +2751,13 @@ iteratedpairs.php:14:43 invalid-argument argument $values of PHPStan\dumpType ex
 iteratedpairs.php:15:45 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<T> given
 iteratedpairs.php:14:18 unused-foreach-value foreach value $v is never read
 iterationkinds.php:11:3 missing-iterable-value-type Iterationkinds\P::f has parameter $i with no value type in iterable type array
-iterationkinds.php:12:35 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<int> given
+iterationkinds.php:12:35 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-list<int> given
 iterationkinds.php:13:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<int> given
-iterationkinds.php:14:41 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<string, int> given
+iterationkinds.php:14:41 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array<string, int> given
 iterationkinds.php:14:57 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<string, int> given
 iterationkinds.php:15:35 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, ArrayObject<int, int>|list<int> given
 iterationkinds.php:15:51 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, ArrayObject<int, int>|list<int> given
-iterationkinds.php:16:41 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{a?: int, b?: string} given
+iterationkinds.php:16:41 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array{a?: int, b?: string} given
 iterationkinds.php:16:57 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{a?: int, b?: string} given
 iterationkinds.php:17:35 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, iterable<int> given
 iterationkinds.php:17:51 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, iterable<int> given
@@ -2754,7 +2770,7 @@ iterationkinds.php:19:51 invalid-argument argument $values of PHPStan\dumpType e
 iterationkinds.php:20:14 possibly-invalid-iterator foreach over array|int, which might not be iterable
 iterationkinds.php:20:35 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array|int given
 iterationkinds.php:20:51 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array|int given
-iterationkinds.php:21:41 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<int> given
+iterationkinds.php:21:41 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-list<int> given
 iterationkinds.php:21:63 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<int> given
 iterationkinds.php:22:47 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<int> given
 iterationkinds.php:23:58 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<string, int> given
@@ -2769,6 +2785,10 @@ iterationkinds.php:19:20 overwritten-foreach-value foreach value $x is overwritt
 iterationkinds.php:20:20 overwritten-foreach-value foreach value $x is overwritten before it is read
 iterationkinds.php:21:26 overwritten-foreach-value foreach value $x is overwritten before it is read
 iterationkinds.php:22:20 overwritten-foreach-value foreach value $x is overwritten before it is read
+joinedthis.php:22:20 invalid-template-variance template type T is declared covariant but occurs in invariant position in property JoinedThis\Fun::$function
+joinedthis.php:43:46 redundant-condition $this->function instanceof Arr is always true
+joinedthis.php:53:29 redundant-condition $this->function instanceof Met is always true
+joinedthis.php:66:29 redundant-condition $this->function instanceof Met is always true
 keyedoptions.php:12:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{a?: int, b: string, c: mixed, d?: mixed, ...} given
 keyedoptions.php:12:33 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{a?: int, c: bool, d?: mixed, b: string, ...} given
 keyedoptions.php:12:52 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{a?: int, b: string, c: bool|int, d?: float|int, ...<string, int>} given
@@ -4213,7 +4233,7 @@ optionarrays.php:48:94 invalid-argument argument $values of PHPStan\dumpType exp
 optionarrays.php:48:118 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, "\n"|"\r\n" given
 optionarrays.php:48:149 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 optionarrays.php:48:177 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
-optionarrays.php:56:16 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<mixed, mixed> given
+optionarrays.php:56:16 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array<mixed> given
 optionarrays.php:58:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<'verify', bool|string> given
 optionarrays.php:59:5 invalid-return-statement Optionarrays\C::normalize returns array<'verify', bool|string>, declared array{verify?: bool|string}
 optionarrays.php:63:65 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
@@ -5234,7 +5254,7 @@ validatedelements.php:42:111 invalid-argument argument $values of PHPStan\dumpTy
 validatedelements.php:44:84 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<int> given
 validatedelements.php:44:119 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
 validatedelements.php:46:57 non-boolean-condition if expects a boolean, mixed given
-validatedelements.php:46:72 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<mixed> given
+validatedelements.php:46:72 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-list<mixed> given
 validatedelements.php:46:90 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<mixed> given
 validatedelements.php:47:52 invalid-operand . on '[' and mixed
 validatedelements.php:47:76 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{non-falsy-string} given

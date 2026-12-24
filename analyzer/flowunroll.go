@@ -223,7 +223,7 @@ var iterationTargetCodes = offsetWriteCodes.union(arrayKeyCodes)
 func (a *Analyzer) entered(st ast.Stmt, s *scope) *scope {
 	start := a.clone(s)
 	f, ok := ast.As[ast.Foreach](st)
-	if !ok || a.features&FeatureIsolateLoopScopes != 0 || !a.narrowable(f.Subject()) {
+	if !ok || !a.narrowable(f.Subject()) {
 		return start
 	}
 	if held := a.quietly(f.Subject(), s).typ; !held.IsNil() && a.allOf(held, isArray) && !a.allOf(held, types.Type.NonEmpty) {
