@@ -3102,6 +3102,7 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool
 		a.provenName(named, m.Name(), accessedMethod)
 		switch {
 		case named.IsNil():
+			a.namelessCall(m, object, s)
 			a.unknownCallee(m.Span())
 			a.args(m.Args(), s)
 			return types.Type{}
@@ -4261,9 +4262,28 @@ func (a *Analyzer) propertyFetchOn(p ast.PropertyFetch, object types.Type, linke
 	named := constantNames(a.dynamicProperty(p.Name(), s))
 	a.provenName(named, p.Name(), accessedProperty)
 	if named.IsNil() {
+		a.namelessFetch(p, object)
 		return a.arena.Mixed(types.MixedAny)
 	}
 	return a.eachName(named, func(name string) types.Type { return a.fetchNamed(p, object, name, linked, s) })
+}
+
+func (a *Analyzer) namelessCall(m ast.MethodCall, held types.Type, s *scope) {
+	if !a.checksNameless(m.Object(), held) || !isUnknown(a.openly(held)) && held.Kind() != types.KindObject || a.methodGuarded(m.Object(), token.TextNone, s) {
+		return
+	}
+	at := ast.Span{Start: m.Object().Span().Start, End: m.Name().Span().End}
+	a.report(typed(MixedMethodCall, at, m.Name().Span().Text(a.src.Text), held))
+}
+
+func (a *Analyzer) namelessFetch(p ast.PropertyFetch, held types.Type) {
+	if a.checksNameless(p.Object(), held) && isUnknown(a.openly(held)) {
+		a.report(typed(MixedPropertyAccess, p.Span(), strings.TrimPrefix(p.Name().Span().Text(a.src.Text), token.TextVariablePrefix), held))
+	}
+}
+
+func (a *Analyzer) checksNameless(object ast.Expr, held types.Type) bool {
+	return a.infersFromValidParts() && !a.uncheckedMixed(held) && !isThis(object, a.src.Text)
 }
 
 func (a *Analyzer) fetchNamed(p ast.PropertyFetch, object types.Type, name string, linked bool, s *scope) types.Type {

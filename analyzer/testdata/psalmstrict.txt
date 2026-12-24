@@ -1,3 +1,34 @@
+dynamicmembers.php:44:5 missing-type-arguments DynamicMembers\Reads::known has parameter $value with generic ArrayObject but no type arguments
+dynamicmembers.php:9:9 dynamic-name-access a method is accessed by a dynamic name
+dynamicmembers.php:9:9 mixed-method-call method $name() called on mixed
+dynamicmembers.php:10:9 dynamic-name-access a method is accessed by a dynamic name
+dynamicmembers.php:10:9 mixed-method-call method $name() called on mixed
+dynamicmembers.php:11:9 dynamic-name-access a method is accessed by a dynamic name
+dynamicmembers.php:11:9 mixed-method-call method $name . 'Later'() called on mixed
+dynamicmembers.php:16:22 dynamic-name-access a property is accessed by a dynamic name
+dynamicmembers.php:16:22 mixed-property-access property $name accessed on mixed
+dynamicmembers.php:17:22 dynamic-name-access a property is accessed by a dynamic name
+dynamicmembers.php:17:22 dynamic-name-access a property is accessed by a dynamic name
+dynamicmembers.php:17:22 mixed-property-access property $name accessed on mixed
+dynamicmembers.php:17:22 mixed-property-access property $name accessed on mixed
+dynamicmembers.php:22:9 dynamic-name-access a property is accessed by a dynamic name
+dynamicmembers.php:23:9 dynamic-name-access a property is accessed by a dynamic name
+dynamicmembers.php:23:9 invalid-array-access offset [] accessed on 1
+dynamicmembers.php:24:15 dynamic-name-access a property is accessed by a dynamic name
+dynamicmembers.php:29:22 dynamic-name-access a property is accessed by a dynamic name
+dynamicmembers.php:29:22 mixed-property-access property $name accessed on mixed
+dynamicmembers.php:34:9 dynamic-name-access a method is accessed by a dynamic name
+dynamicmembers.php:34:9 mixed-method-call method $name() called on object
+dynamicmembers.php:35:22 dynamic-name-access a property is accessed by a dynamic name
+dynamicmembers.php:40:9 dynamic-name-access a method is accessed by a dynamic name
+dynamicmembers.php:41:22 dynamic-name-access a property is accessed by a dynamic name
+dynamicmembers.php:46:9 dynamic-name-access a method is accessed by a dynamic name
+dynamicmembers.php:47:22 dynamic-name-access a property is accessed by a dynamic name
+dynamicmembers.php:53:13 dynamic-name-access a method is accessed by a dynamic name
+dynamicmembers.php:60:13 dynamic-name-access a method is accessed by a dynamic name
+dynamicmembers.php:66:27 invalid-argument argument $object_or_class of method_exists expects object|string, mixed given
+dynamicmembers.php:67:13 dynamic-name-access a method is accessed by a dynamic name
+dynamicmembers.php:75:13 dynamic-name-access a method is accessed by a dynamic name
 failures.php:12:17 possibly-invalid-argument argument $text of App\Failures\takesString expects string, non-falsy-string|false given
 failures.php:13:17 possibly-invalid-argument argument $text of App\Failures\takesString expects string, non-falsy-string|false given
 failures.php:14:17 possibly-invalid-argument argument $text of App\Failures\takesString expects string, non-empty-string|false given

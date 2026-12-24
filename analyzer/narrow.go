@@ -2251,9 +2251,12 @@ func (a *Analyzer) holdsMethod(object, member ast.Expr, s *scope) {
 	object = assigned(object)
 	base, name, ok := a.memberNamed(object, member, s)
 	if !ok {
+		if base, ok := a.objectPath(object); ok {
+			s.narrowPath(methodGuard(base, token.TextNone), valued{})
+		}
 		return
 	}
-	s.narrowPath(base+pathSeparator+strings.ToLower(name)+existsSuffix, valued{})
+	s.narrowPath(methodGuard(base, name), valued{})
 	if strings.EqualFold(name, token.TextToString) {
 		a.refine(object, s, refinement{to: a.arena.Named(token.TextStringable, types.Exact)})
 		return
@@ -2269,6 +2272,10 @@ func (a *Analyzer) holdsMethod(object, member ast.Expr, s *scope) {
 	case !a.allOf(current, stringLike):
 		a.refine(object, s, refinement{to: a.arena.Union(a.arena.Object(), a.arena.ClassString(types.AnyClass, types.Type{}))})
 	}
+}
+
+func methodGuard(object, method string) string {
+	return object + pathSeparator + strings.ToLower(method) + existsSuffix
 }
 
 func guardsMethodOf(rest string) bool {
