@@ -582,6 +582,7 @@ callablereturns.php:42:6 non-existent-class class Nope\Cls does not exist
 callablereturns.php:42:6 mixed-method-call method bar() called on mixed
 callablereturns.php:43:10 non-existent-class class Nope\Cls does not exist
 callablereturns.php:44:6 non-existent-constant constant Nope\X does not exist
+callablereturns.php:44:3 unresolvable-template-type Callablereturns\id cannot infer its template type T from the arguments
 callablereturns.php:45:6 non-existent-function function Nope\nofn does not exist
 callablereturns.php:45:3 unresolvable-template-type Callablereturns\id cannot infer its template type T from the arguments
 callablereturns.php:46:6 mixed-method-call method foo() called on mixed
@@ -606,6 +607,7 @@ callablereturns.php:58:3 unresolvable-template-type Callablereturns\id cannot in
 callablereturns.php:59:6 non-existent-property property Callablereturns\A::$nope does not exist
 callablereturns.php:59:3 unresolvable-template-type Callablereturns\id cannot infer its template type T from the arguments
 callablereturns.php:60:6 invalid-function-call invoking int, which is not callable
+callablereturns.php:60:3 unresolvable-template-type Callablereturns\id cannot infer its template type T from the arguments
 callablereturns.php:61:6 invalid-function-call invoking Callablereturns\A, which is not callable
 callablereturns.php:62:6 possibly-invalid-function-call invoking mixed, which might not be callable
 callablereturns.php:63:12 invalid-operand + on mixed and 1
@@ -1870,7 +1872,8 @@ failedarguments.php:67:5 unresolvable-template-type Failedarguments\tap cannot i
 failedarguments.php:68:9 invalid-function-call invoking Failedarguments\Disk, which is not callable
 failedarguments.php:68:37 mixed-method-call method x() called on mixed
 failedarguments.php:69:9 array-to-string-conversion (string) converts Failedarguments\Disk to a string
-failedarguments.php:69:44 invalid-method-call method x() called on string
+failedarguments.php:69:44 mixed-method-call method x() called on mixed
+failedarguments.php:69:5 unresolvable-template-type Failedarguments\tap cannot infer its template type T from the arguments
 failedarguments.php:70:9 mixed-class-constant-fetch constant X fetched on mixed
 failedarguments.php:70:38 mixed-method-call method x() called on mixed
 failedarguments.php:71:9 mixed-property-access property $y accessed on mixed
@@ -1879,6 +1882,17 @@ failedarguments.php:71:5 unresolvable-template-type Failedarguments\tap cannot i
 failedarguments.php:72:9 undefined-array-index offset 'a' does not exist on string
 failedarguments.php:72:47 mixed-method-call method x() called on mixed
 failedarguments.php:72:5 unresolvable-template-type Failedarguments\tap cannot infer its template type T from the arguments
+failedresults.php:13:6 non-existent-class class Nope\Cls does not exist
+failedresults.php:13:3 unresolvable-template-type Failedresults\id cannot infer its template type T from the arguments
+failedresults.php:14:6 array-to-string-conversion (string) converts Failedresults\S::A to a string
+failedresults.php:14:3 unresolvable-template-type Failedresults\id cannot infer its template type T from the arguments
+failedresults.php:15:6 array-to-string-conversion (string) converts Failedresults\E|Failedresults\F to a string
+failedresults.php:15:3 unresolvable-template-type Failedresults\id cannot infer its template type T from the arguments
+failedresults.php:16:3 unresolvable-template-type Failedresults\id cannot infer its template type T from the arguments
+failedresults.php:17:6 invalid-function-call invoking Failedresults\F, which is not callable
+failedresults.php:17:3 unresolvable-template-type Failedresults\id cannot infer its template type T from the arguments
+failedresults.php:18:6 non-existent-constant constant Nope\X does not exist
+failedresults.php:18:3 unresolvable-template-type Failedresults\id cannot infer its template type T from the arguments
 falseableoffsets.php:9:3 invalid-array-access offset int accessed on list<string>|false
 falseableoffsets.php:9:27 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array<int, string> given
 falseableoffsets.php:10:3 invalid-array-access offset 1 accessed on array<int>|false
@@ -5540,6 +5554,12 @@ failedarguments.php:69:5 unused-pure-result calling Failedarguments\tap on its o
 failedarguments.php:70:5 unused-pure-result calling Failedarguments\tap on its own has no effect: it is pure and its result is not used
 failedarguments.php:71:5 unused-pure-result calling Failedarguments\tap on its own has no effect: it is pure and its result is not used
 failedarguments.php:72:5 unused-pure-result calling Failedarguments\tap on its own has no effect: it is pure and its result is not used
+failedresults.php:13:3 unused-pure-result calling Failedresults\id on its own has no effect: it is pure and its result is not used
+failedresults.php:14:3 unused-pure-result calling Failedresults\id on its own has no effect: it is pure and its result is not used
+failedresults.php:15:3 unused-pure-result calling Failedresults\id on its own has no effect: it is pure and its result is not used
+failedresults.php:16:3 unused-pure-result calling Failedresults\id on its own has no effect: it is pure and its result is not used
+failedresults.php:17:3 unused-pure-result calling Failedresults\id on its own has no effect: it is pure and its result is not used
+failedresults.php:18:3 unused-pure-result calling Failedresults\id on its own has no effect: it is pure and its result is not used
 idempotenttemplates.php:34:117 unused-pure-result calling Idempotenttemplates\id on its own has no effect: it is pure and its result is not used
 idempotenttemplates.php:34:171 unused-pure-result calling Idempotenttemplates\id on its own has no effect: it is pure and its result is not used
 idempotenttemplates.php:34:200 unused-pure-result calling Idempotenttemplates\id on its own has no effect: it is pure and its result is not used

@@ -28,7 +28,7 @@ func constantNamed(c Call) (types.Type, bool) {
 			if builtins.LaterConstant(c.from.cb.Version(), constant) {
 				return types.Type{}, true
 			}
-			return c.Arena.Mixed(types.MixedAny), true
+			return c.Arena.UnresolvedMixed(), true
 		}
 	}
 	return c.Arena.Union(values...), true

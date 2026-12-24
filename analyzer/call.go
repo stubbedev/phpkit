@@ -2361,6 +2361,9 @@ func (a *Analyzer) callValue(callable types.Type, args []argument, at ast.Span, 
 		a.quiet++
 		defer func() { a.quiet-- }()
 	}
+	if callable.Kind() != types.KindNever && a.allOf(callable, a.uninvokable) {
+		return a.arena.UnresolvedMixed()
+	}
 	callable = a.filter(callable, func(atom types.Type) bool { return a.callability(atom) != types.AlwaysFalsy })
 	if a.anyOf(callable, signatureless) {
 		a.unprovenCall(who.String(), at)
@@ -4584,7 +4587,8 @@ func (a *Analyzer) staticPropertyFetch(p ast.StaticPropertyFetch, s *scope) type
 
 func (a *Analyzer) classConstFetch(c ast.ClassConstFetch, s *scope) types.Type {
 	name, named := codex.MemberName(c.Name(), a.src.Text)
-	if _, isName := codex.ClassOf(c.Class(), a.src); !isName && named && strings.EqualFold(name, token.TextClass) && !codex.ClassKeyword(c.Class(), a.src.Text) {
+	_, isName := codex.ClassOf(c.Class(), a.src)
+	if !isName && named && strings.EqualFold(name, token.TextClass) && !codex.ClassKeyword(c.Class(), a.src.Text) {
 		object := a.expr(c.Class(), s)
 		if !object.IsNil() && a.allOf(object, stringLike) && c.Class().Kind() != ast.KindLiteral {
 			a.breach(ClassNameOfString, c.Span(), msgClassNameOfString, c.Class().Span().Text(a.src.Text), object)
@@ -4607,9 +4611,13 @@ func (a *Analyzer) classConstFetch(c ast.ClassConstFetch, s *scope) types.Type {
 	case !ok && !target.dynamic && target.late == types.Exact && !target.receiver.IsNil() && strings.EqualFold(name, token.TextClass):
 		return a.arena.ClassStringLit(target.receiver.Class())
 	case !ok:
-		return a.orMixed(a.eachClass(target, func(k codex.Class, _ types.Type) (types.Type, bool) {
+		fetched := a.eachClass(target, func(k codex.Class, _ types.Type) (types.Type, bool) {
 			return a.fetchedConstant(target, k, name, c.Span())
-		}))
+		})
+		if fetched.IsNil() && isName {
+			return a.arena.UnresolvedMixed()
+		}
+		return a.orMixed(fetched)
 	}
 	k := target.class
 	if look, found := k.Constant(name); found {
@@ -4820,7 +4828,7 @@ func (a *Analyzer) constFetch(c ast.ConstFetch, s *scope) types.Type {
 		if !guarded(s, names.Constant, name) {
 			a.report(named(NonExistentConstant, c.Span(), name))
 		}
-		return a.arena.Mixed(types.MixedAny)
+		return a.arena.UnresolvedMixed()
 	}
 	a.used(usage{doc: k.Doc(), owner: k.Name(), what: subject{name: k.Name()}}, c.Span())
 	return a.heldConstant(k.Name(), a.constantType(k), a.fullyQualified(c), s)
@@ -4855,7 +4863,7 @@ func (a *Analyzer) constantType(k codex.Constant) types.Type {
 	if t := a.expand(k.Type()); !a.anyOf(t, unresolvedConstant) {
 		return t
 	}
-	return types.Type{}
+	return a.arena.UnresolvedMixed()
 }
 
 func unresolvedConstant(t types.Type) bool { return t.Kind() == types.KindClassConst }

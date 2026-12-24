@@ -70,6 +70,8 @@ const (
 	nativesProject     = "natives"
 	inspectProject     = "inspect"
 	inspectGolden      = "inspect.types.txt"
+	unresolvedProject  = "unresolved"
+	lineUnresolved     = "%s:%d:%d %s => %s, unresolved %t"
 	prefixesProject    = "prefixes"
 	linePrefix         = "%s:%d:%d %s => %s starting with %q"
 	extProject         = "extensions"
@@ -379,6 +381,27 @@ func TestInspect(t *testing.T) {
 	for _, arena := range [...]func() *types.Arena{types.NewArena, func() *types.Arena { reused.Reset(); return reused }} {
 		golden.Check(t, filepath.Join(testdata, inspectGolden), strings.Join(inspectLines(t, a, files, arena), token.TextNewline))
 	}
+}
+
+func TestUnresolvedResults(t *testing.T) {
+	cb, files := codextest.Load(t, filepath.Join(testdata, unresolvedProject))
+	a := analyzer.New(cb, analyzer.Configure(analyzer.MaxLevel))
+	var lines []string
+	for _, f := range files {
+		result := a.Inspect(f.Input(), types.NewArena())
+		positions := ast.NewLines(f.Src)
+		for id := range f.Tree.NumNodes() {
+			as, ok := ast.As[ast.Assign](f.Tree.Node(ast.NodeID(id)))
+			if !ok {
+				continue
+			}
+			value := as.Value()
+			line, col := positions.Position(value.Span().Start)
+			typ := result.TypeOf(value.ID())
+			lines = append(lines, fmt.Sprintf(lineUnresolved, filepath.Base(f.Path), line+1, col+1, value.Span().Text(f.Src), typ, typ.Unresolved()))
+		}
+	}
+	golden.Check(t, filepath.Join(testdata, unresolvedProject+goldenExt), strings.Join(lines, token.TextNewline))
 }
 
 func TestNatives(t *testing.T) {

@@ -287,6 +287,9 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 		switch c.Token() {
 		case token.StringCast:
 			a.convertsToString(operand, conversionCast, c.Span())
+			if a.anyOf(operand, a.refusesText) {
+				return ar.UnresolvedMixed()
+			}
 			operand = a.objectsAsText(operand)
 		case token.IntCast:
 			a.convertsMixed(operand, conversionIntCast, c.Span())

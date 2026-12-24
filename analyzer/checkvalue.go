@@ -79,6 +79,17 @@ func (a *Analyzer) stringable(atom types.Type) bool {
 	return true
 }
 
+func (a *Analyzer) refusesText(atom types.Type) bool {
+	switch atom.Kind() {
+	case types.KindEnumCase:
+		return true
+	case types.KindNamed:
+		k, ok := a.classNamed(atom.Class())
+		return ok && !convertsItself(k) && !convertsNumerically(k)
+	}
+	return false
+}
+
 func anonymousObject(atom types.Type) bool {
 	switch atom.Kind() {
 	case types.KindObject, types.KindObjectShape:
@@ -1396,6 +1407,10 @@ func (a *Analyzer) invocable(t types.Type, at ast.Span) {
 	case (no > 0 || maybe > 0) && !a.inTrait():
 		a.report(named(PossiblyInvalidFunctionCall, at, t.Describe()))
 	}
+}
+
+func (a *Analyzer) uninvokable(atom types.Type) bool {
+	return a.callability(atom) == types.AlwaysFalsy && (atom.Kind() != types.KindNamed || a.isFinal(atom))
 }
 
 func (a *Analyzer) callability(atom types.Type) types.Truth {
