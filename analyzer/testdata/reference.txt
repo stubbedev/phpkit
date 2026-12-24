@@ -2380,6 +2380,8 @@ foundoffsets.php:11:7 non-boolean-condition if expects a boolean, int|false give
 foundoffsets.php:11:36 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
 foundoffsets.php:13:7 non-boolean-condition if expects a boolean, 1|null given
 foundoffsets.php:13:30 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 1 given
+functionnames.php:24:9 possibly-invalid-return-statement FunctionNames\missing returns 'nope'|'trim', declared 'nope'
+functionnames.php:47:9 possibly-invalid-return-statement FunctionNames\unknown returns 'nope'|'nopes', declared 'nope'
 generictags.php:165:20 invalid-docblock phpdoc: expected "<", found the end of the tag
 generictags.php:166:13 invalid-docblock phpdoc: expected "<", found the end of the tag
 generictags.php:11:34 excess-type-arguments GenericTags\Plain<int> gives 1 type arguments, but GenericTags\Plain takes 0

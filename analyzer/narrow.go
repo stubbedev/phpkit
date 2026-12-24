@@ -2138,8 +2138,13 @@ func (a *Analyzer) functionNamed(args ast.ArgList, s *scope) {
 	a.quiet++
 	current := a.expr(name, s)
 	a.quiet--
-	if !a.anyOf(current, func(atom types.Type) bool { return atom.Kind() == types.KindStringLit }) {
+	if !a.anyOf(current, isTextLiteral) {
 		a.refine(name, s, refinement{to: a.arena.Callable(types.CallableSpec{})})
+		return
+	}
+	declared := a.filter(current, func(atom types.Type) bool { return !isTextLiteral(atom) || a.functionName(atom) })
+	if declared.Kind() != types.KindNever {
+		a.refine(name, s, refinement{to: declared, exact: true})
 	}
 }
 
