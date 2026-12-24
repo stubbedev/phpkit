@@ -76,9 +76,9 @@ type fact struct {
 }
 
 type guard struct {
-	subject           string
-	typ               types.Type
-	constantElsewhere bool
+	subject    string
+	typ        types.Type
+	tellsPaths bool
 }
 
 // teller is a variable that is true in one of two joined scopes and false in
@@ -588,7 +588,7 @@ func (a *Analyzer) guardedFacts(facts *factList, guards []guard, x side) {
 			if facts.full() {
 				return
 			}
-			if g.subject != v.name && (!v.path || g.constantElsewhere || isExclusionKey(v.name) || !shared && pathUnder(v.name, g.subject)) {
+			if g.subject != v.name && (!v.path || g.tellsPaths || isExclusionKey(v.name) || !shared && pathUnder(v.name, g.subject)) {
 				a.addFact(facts, fact{subject: g.subject, variable: v.name, typ: v.typ, guard: g.typ, narrows: v.path || shared && !theirs.maybe, path: v.path})
 			}
 		}

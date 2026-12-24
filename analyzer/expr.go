@@ -2031,13 +2031,7 @@ func (a *Analyzer) passTest(operand ast.Expr, rest *scope, truthy bool) {
 }
 
 func (a *Analyzer) testedObject(test ast.Expr) (ast.Expr, bool) {
-	for {
-		not, ok := ast.As[ast.Unary](test)
-		if !ok || not.Op() != token.Bang {
-			break
-		}
-		test = not.Operand()
-	}
+	test, _ = unnegated(test, true)
 	if i, ok := ast.As[ast.InstanceOf](test); ok {
 		return i.Operand(), true
 	}

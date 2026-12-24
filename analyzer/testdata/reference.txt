@@ -5407,6 +5407,20 @@ templatevartags.php:14:9 mismatched-var-tag @var of $key is int, which the assig
 templatevartags.php:28:9 mismatched-var-tag @var of $key is stdClass, which the assigned TObj does not allow
 templatevartags.php:35:9 mismatched-var-tag @var of $v is int, which the assigned TValue does not allow
 templatevartags.php:47:9 mismatched-var-tag @var of $key is callable, which the assigned (callable(TValue): bool)|string|TValue does not allow
+testedalternatives.php:7:15 mixed-array-access offset 'v' accessed on mixed
+testedalternatives.php:7:37 mixed-array-access offset 'k' accessed on mixed
+testedalternatives.php:9:21 mixed-array-access offset 'v' accessed on mixed
+testedalternatives.php:66:9 possibly-invalid-return-statement TestedAlternatives\otherwise returns int|string, declared int
+testedalternatives.php:68:5 possibly-invalid-return-statement TestedAlternatives\otherwise returns int|string, declared int
+testedalternatives.php:78:15 redundant-isset $a['v'] in isset() is always set and never null
+testedalternatives.php:79:9 possibly-invalid-return-statement TestedAlternatives\rewritten returns 1|'x', declared int
+testedalternatives.php:81:5 unreachable-code code after if is unreachable
+testedalternatives.php:91:15 redundant-isset $a['v'] in isset() is always set and never null
+testedalternatives.php:92:9 possibly-invalid-return-statement TestedAlternatives\rewrittenBeneath returns int|string, declared int
+testedalternatives.php:94:5 unreachable-code code after if is unreachable
+testedalternatives.php:104:9 possibly-invalid-return-statement TestedAlternatives\several returns int|string, declared int
+testedalternatives.php:126:15 mixed-array-access offset 'v' accessed on mixed
+testedalternatives.php:126:45 mixed-array-access offset 'k' accessed on mixed
 transformedarrays.php:12:13 unused-local-parameter Transformedarrays\tr never uses its parameter $value
 transformedarrays.php:12:30 unused-local-parameter Transformedarrays\tr never uses its parameter $callback
 transformedarrays.php:14:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{1} given

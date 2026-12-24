@@ -491,8 +491,8 @@ func (a *Analyzer) dispatch(st ast.Stmt, s *scope) {
 		}
 		a.typedByCall(s, func() {
 			a.assertedBy(e, s)
-			if name, args, ok := a.calledFunction(e); ok && name == token.TextAssert && args.Args().Len() > 0 {
-				a.narrow(args.Args().At(0).Value(), s, true)
+			if test, ok := a.assertedTest(e); ok {
+				a.narrow(test, s, true)
 			}
 		})
 	case ast.KindEcho:

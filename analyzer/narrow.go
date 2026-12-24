@@ -445,7 +445,7 @@ func (a *Analyzer) isSet(e ast.Expr, s *scope) {
 		key := a.pathKey(e)
 		current := a.quietlyApart(e, s)
 		present := a.refined(current.each(a.orMixed), refinement{removed: null})
-		s.narrowTested(key, present)
+		a.guarded(s, s.narrowTested(key, present), present.typ)
 		if d, ok := ast.As[ast.ArrayDimFetch](e); ok {
 			general := a.allOf(a.quietly(d.Array(), s).typ, generalArray)
 			a.refineContainer(d, present, s)
@@ -1593,7 +1593,7 @@ func (a *Analyzer) chain(b ast.Binary) ast.Expr {
 
 func (a *Analyzer) joinFailed(b ast.Binary, s, short, both *scope, truthy bool) {
 	failed := a.clone(both)
-	held, identifies := a.identified(b.Left(), !truthy, failed)
+	held, identifies := a.identified(b.Left(), !truthy, failed, short)
 	settled := a.rerun(b.Right(), both)
 	excluded := settled.truth == ordered(!truthy, truthy)
 	a.narrow(b.Right(), both, truthy)
@@ -1603,7 +1603,6 @@ func (a *Analyzer) joinFailed(b ast.Binary, s, short, both *scope, truthy bool) 
 		_, known := outside.get(v.name)
 		return v.path && !isExclusionKey(v.name) && !known && ok && before == v
 	})
-	a.release(failed)
 	if excluded && settled.natively != settled.truth && !both.exited && !short.exited {
 		short.joinNatives(both, a.join)
 	}
@@ -1616,14 +1615,25 @@ func (a *Analyzer) joinFailed(b ast.Binary, s, short, both *scope, truthy bool) 
 		a.swapDoubles(short)
 		facts := a.listed.over(a.learned[mark:])
 		a.guardedFacts(facts, []guard{held}, j.src)
-		a.learned = append(a.learned, facts.facts...)
+		for _, f := range facts.facts {
+			if before, ok := failed.get(f.variable); (!ok || before.maybe || before.typ != f.typ) && !a.staysUnknown(f) {
+				a.learned = append(a.learned, f)
+			}
+		}
 		a.swapDoubles(short)
 		a.learned = a.withoutLinked(short, a.learned, mark)
 	}
+	a.release(failed)
 	a.absorb(short, both)
 	a.release(both)
 	a.addFacts(short, a.learned[mark:])
 	a.learned = a.learned[:mark]
+}
+
+// staysUnknown tells whether a fact only says what an unknown value is not. To
+// Psalm the value is still one it knows nothing of.
+func (a *Analyzer) staysUnknown(f fact) bool {
+	return a.infersFromValidParts() && f.path && f.typ.Kind() == types.KindMixed
 }
 
 func (a *Analyzer) keepMaybe(b ast.Binary, entry, narrowed *scope, truthy bool) {
@@ -1646,7 +1656,19 @@ func (a *Analyzer) keepMaybe(b ast.Binary, entry, narrowed *scope, truthy bool) 
 	}
 }
 
-func (a *Analyzer) identified(cond ast.Expr, truthy bool, s *scope) (guard, bool) {
+func (a *Analyzer) identified(cond ast.Expr, truthy bool, met, failed *scope) (guard, bool) {
+	cond, truthy = unnegated(cond, truthy)
+	if i, ok := ast.As[ast.Isset](cond); ok {
+		if !truthy || i.Vars().Len() != 1 {
+			return guard{}, false
+		}
+		subject, ok := a.stateKey(i.Vars().At(0))
+		held, known := met.get(subject)
+		return guard{subject: subject, typ: held.typ, tellsPaths: true}, ok && known && !held.typ.IsNil()
+	}
+	if operand, ok := a.testedOperand(cond); ok {
+		return a.apartWhenTested(operand, met, failed)
+	}
 	b, ok := ast.As[ast.Binary](cond)
 	if !ok || (b.Op() != token.IsIdentical || !truthy) && (b.Op() != token.IsNotIdentical || truthy) {
 		return guard{}, false
@@ -1657,13 +1679,48 @@ func (a *Analyzer) identified(cond ast.Expr, truthy bool, s *scope) (guard, bool
 			continue
 		}
 		a.quiet++
-		value := a.expr(pair[1], s)
+		value := a.expr(pair[1], met)
 		a.quiet--
-		if held, ok := s.get(subject); ok && literal(value) && types.Equal(held.typ, value) {
+		if held, ok := met.get(subject); ok && literal(value) && types.Equal(held.typ, value) {
 			return guard{subject: subject, typ: value}, true
 		}
 	}
 	return guard{}, false
+}
+
+func unnegated(cond ast.Expr, truthy bool) (ast.Expr, bool) {
+	for {
+		not, ok := ast.As[ast.Unary](cond)
+		if !ok || not.Op() != token.Bang {
+			return cond, truthy
+		}
+		cond, truthy = not.Operand(), !truthy
+	}
+}
+
+func (a *Analyzer) testedOperand(cond ast.Expr) (ast.Expr, bool) {
+	if i, ok := ast.As[ast.InstanceOf](cond); ok {
+		return i.Operand(), true
+	}
+	_, args, ok := a.calledFunction(cond)
+	if !ok || args.Args().Len() == 0 {
+		return ast.Expr{}, false
+	}
+	return args.Args().At(0).Value(), true
+}
+
+func (a *Analyzer) apartWhenTested(operand ast.Expr, met, failed *scope) (guard, bool) {
+	subject, ok := a.stateKey(operand)
+	if !ok {
+		return guard{}, false
+	}
+	held, tested := met.get(subject)
+	other, known := failed.get(subject)
+	if !tested || !known || held.maybe || other.maybe || held.typ.IsNil() || other.typ.IsNil() {
+		return guard{}, false
+	}
+	only := a.onlyIn(held.typ, other.typ)
+	return guard{subject: subject, typ: only, tellsPaths: true}, !only.IsNil() && only.Kind() != types.KindNever
 }
 
 func literal(t types.Type) bool {
@@ -1763,6 +1820,9 @@ func (a *Analyzer) narrowCall(c ast.Expr, s *scope, truthy bool) {
 	want := codex.AssertsIfFalse
 	if truthy {
 		want = codex.AssertsIfTrue
+		if test, ok := a.assertedTest(c); ok {
+			a.narrow(test, s, true)
+		}
 		a.narrowGuard(c, s)
 		a.narrowMembership(c, s)
 		a.narrowContaining(c, s)

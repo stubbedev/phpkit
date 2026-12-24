@@ -44,8 +44,8 @@ func (a *Analyzer) conclude(e ast.Expr, t types.Type, mark int, s *scope) (types
 		truth = a.sideTruth(u.Operand(), mark).negated()
 		t = a.arena.Bool()
 	case ast.KindCall, ast.KindMethodCall, ast.KindStaticCall:
-		if name, args, ok := a.calledFunction(e); ok && name == token.TextAssert && args.Args().Len() > 0 {
-			a.condition(e, a.ownTruth(args.Args().At(0).Value(), mark))
+		if test, ok := a.assertedTest(e); ok {
+			a.condition(e, a.ownTruth(test, mark))
 			return t, openDecision
 		}
 		truth = a.decide(mark, func() types.Truth { return a.callTruth(e, mark, s) })

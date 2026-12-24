@@ -228,6 +228,14 @@ func (a *Analyzer) assertedBy(e ast.Expr, s *scope) {
 	a.applyAssertions(e, s, codex.Asserts)
 }
 
+func (a *Analyzer) assertedTest(e ast.Expr) (ast.Expr, bool) {
+	name, args, ok := a.calledFunction(e)
+	if !ok || name != token.TextAssert || args.Args().Len() == 0 {
+		return ast.Expr{}, false
+	}
+	return args.Args().At(0).Value(), true
+}
+
 func (a *Analyzer) applyAssertions(e ast.Expr, s *scope, want codex.AssertKind) {
 	a.withCallTypes(e, s, func(call asserting, site callSite, argTypes []types.Type, receiver types.Type) {
 		told := (!call.specs.empty() || call.guarded) && a.specify(call, site, argTypes, receiver, s, want)
