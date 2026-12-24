@@ -1184,6 +1184,7 @@ templatebounds.php:28:27 incomplete-type-arguments Agreed\Templatebounds\Co<Agre
 templatebounds.php:28:27 template-argument-out-of-bound type Agreed\Templatebounds\Mo in Agreed\Templatebounds\Co<Agreed\Templatebounds\Mo> is not within the bound array-key of template type TK of Agreed\Templatebounds\Co
 templatebounds.php:29:35 template-argument-out-of-bound type Agreed\Templatebounds\NotMo in Agreed\Templatebounds\Co<int, Agreed\Templatebounds\NotMo> is not within the bound Agreed\Templatebounds\Mo of template type TV of Agreed\Templatebounds\Co
 templatebounds.php:30:31 template-argument-out-of-bound type Agreed\Templatebounds\Mo in Agreed\Templatebounds\Co<Agreed\Templatebounds\Mo, Agreed\Templatebounds\Mo> is not within the bound array-key of template type TK of Agreed\Templatebounds\Co
+templatebounds.php:57:3 missing-type-arguments Agreed\Templatebounds\Ie::map3 has parameter $c with generic Agreed\Templatebounds\Ie<Agreed\Templatebounds\Mo> but no type arguments
 templatebounds.php:57:3 missing-type-arguments Agreed\Templatebounds\Ie::map3 has parameter $d with generic Agreed\Templatebounds\Ie<Agreed\Templatebounds\Mo> but no type arguments
 templatebounds.php:57:3 missing-type-arguments Agreed\Templatebounds\Ie::map3 has parameter $e with generic Agreed\Templatebounds\It<Agreed\Templatebounds\Mo> but no type arguments
 templatebounds.php:57:3 template-argument-out-of-bound type M in static(Agreed\Templatebounds\Ie<TK, M>) is not within the bound Agreed\Templatebounds\Mo of template type TV of Agreed\Templatebounds\Ie

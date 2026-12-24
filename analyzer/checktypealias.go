@@ -223,7 +223,7 @@ func (a *Analyzer) contradicts(t types.Type) bool {
 func (a *Analyzer) namesObjects(t types.Type) bool {
 	t = a.expand(a.templateBounds(a.arena.Import(t)))
 	return isUnknown(t) || a.allOf(t, func(atom types.Type) bool {
-		return isObject(atom) || atom.Kind() == types.KindIntersection || unresolved(atom)
+		return isObject(atom) || onlyClosure(atom) || unresolved(atom)
 	})
 }
 

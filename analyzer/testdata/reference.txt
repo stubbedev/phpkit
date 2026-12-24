@@ -389,6 +389,7 @@ boundtemplates.php:29:23 unused-local-parameter Boundtemplates\make2 never uses 
 boundtemplates.php:29:27 unused-local-parameter Boundtemplates\make2 never uses its parameter $d
 boundtemplates.php:33:14 unused-local-parameter Boundtemplates\obj never uses its parameter $c
 boundtemplates.php:37:23 unused-local-parameter Boundtemplates\makeb never uses its parameter $c
+boundtemplates.php:40:1 missing-type-arguments Boundtemplates\names has parameter $s with generic Boundtemplates\Box but no type arguments
 boundtemplates.php:40:1 missing-type-arguments Boundtemplates\names has parameter $b with generic Boundtemplates\Box but no type arguments
 boundtemplates.php:41:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Boundtemplates\Box given
 boundtemplates.php:42:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Boundtemplates\BoxI given
@@ -913,6 +914,20 @@ chosenkeys.php:29:10 invalid-argument argument $type of Chosenkeys\show expects 
 chosenkeys.php:32:10 invalid-argument argument $type of Chosenkeys\show expects Chosenkeys\Nothing, list{0: string, 1: string, 2?: string} given
 chosenkeys.php:35:10 invalid-argument argument $type of Chosenkeys\show expects Chosenkeys\Nothing, array{0: 'x', 1: 'y', a?: string, b?: string} given
 chosenkeys.php:38:10 invalid-argument argument $type of Chosenkeys\show expects Chosenkeys\Nothing, array{a: array{b: 1}|array{b?: 1, c: 1}, b?: array{b?: 1, c: 1}} given
+classstringgenerics.php:18:5 missing-type-arguments ClassStringGenerics\Constants::BUILTIN type with generic ArrayObject but no type arguments
+classstringgenerics.php:20:5 missing-type-arguments ClassStringGenerics\Constants::OWN type with generic ClassStringGenerics\Box but no type arguments
+classstringgenerics.php:22:5 missing-type-arguments ClassStringGenerics\Constants::LISTED type with generic ClassStringGenerics\Box but no type arguments
+classstringgenerics.php:24:5 missing-type-arguments ClassStringGenerics\Constants::KEYED type with generic ClassStringGenerics\Box but no type arguments
+classstringgenerics.php:38:5 mismatching-docblock-constant-type constant ClassStringGenerics\Constants::CALLED has the value 'ClassStringGenerics\\Box', which its documented type class-string<callable> does not cover
+classstringgenerics.php:26:5 missing-iterable-value-type ClassStringGenerics\Constants::VALUELESS type with no value type in iterable type Traversable
+classstringgenerics.php:36:5 invalid-docblock-tag @var of ClassStringGenerics\Constants::NUMBER has the type class-string<int>, which no value can have
+classstringgenerics.php:38:5 invalid-docblock-tag @var of ClassStringGenerics\Constants::CALLED has the type class-string<callable>, which no value can have
+classstringgenerics.php:44:18 missing-type-arguments ClassStringGenerics\Members::$boxes type with generic ClassStringGenerics\Box but no type arguments
+classstringgenerics.php:52:5 missing-type-arguments ClassStringGenerics\Members::kinds has parameter $bare with generic ClassStringGenerics\Box but no type arguments
+classstringgenerics.php:52:5 missing-type-arguments ClassStringGenerics\Members::kinds has parameter $shaped with generic ClassStringGenerics\Box but no type arguments
+classstringgenerics.php:52:5 missing-type-arguments ClassStringGenerics\Members::kinds has parameter $shaped with generic ArrayObject but no type arguments
+classstringgenerics.php:52:5 missing-type-arguments ClassStringGenerics\Members::kinds return type with generic ClassStringGenerics\Box but no type arguments
+classstringgenerics.php:54:16 impossible-condition $shaped->b === $bare is always false
 classstringoffsets.php:4:52 trait-unused trait Classstringoffsets\T is used by no analysed class, so its methods are not analysed
 classstringoffsets.php:12:53 undefined-array-index offset 'zz zz' does not exist on array<interface-string, int>
 classstringoffsets.php:12:53 mixed-conversion echo cannot convert mixed

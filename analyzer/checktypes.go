@@ -223,6 +223,10 @@ func valueless(t types.Type, out []types.Type) []types.Type {
 		if isImplicit(t.Value()) {
 			out = append(out, t)
 		}
+	case types.KindClassString:
+		if of := t.Of(); !of.IsNil() {
+			out = valueless(of, out)
+		}
 	case types.KindShape, types.KindObjectShape:
 		for item := range t.Elems() {
 			out = valueless(item.Value(), out)
