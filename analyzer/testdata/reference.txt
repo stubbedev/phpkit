@@ -68,6 +68,8 @@ aliasvalues.php:56:5 missing-iterable-value-type Aliasvalues\C::toArray return t
 aliasvalues.php:74:5 missing-iterable-value-type Aliasvalues\T::__call has parameter $p with no value type in iterable type array
 aliasvalues.php:74:5 missing-iterable-value-type Aliasvalues\U::macroCall has parameter $p with no value type in iterable type array
 aliasvalues.php:96:5 missing-iterable-value-type Aliasvalues\U::__call has parameter $p with no value type in iterable type array
+annotatedreferences.php:28:13 mismatching-docblock-var-type @var of $node is T, which the assigned AnnotatedReferences\ListNode does not allow
+annotatedreferences.php:42:13 mismatching-docblock-var-type @var of $node is T, which the assigned AnnotatedReferences\ListNode does not allow
 apartitems.php:17:16 loose-function-call array_filter compares loosely without a callback
 argumentshapes.php:9:23 unused-constructor-parameter Argumentshapes\E::__construct never uses its parameter $i
 argumentshapes.php:9:33 unused-constructor-parameter Argumentshapes\E::__construct never uses its parameter $c
