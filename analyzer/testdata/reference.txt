@@ -1686,6 +1686,7 @@ emptiedaccumulators.php:20:14 invalid-argument argument $values of PHPStan\dumpT
 enumstrings.php:18:13 invalid-return-statement Enumstrings\It::a returns class-string<I&BackedEnum>, declared Enumstrings\P
 enumstrings.php:30:13 invalid-return-statement Enumstrings\It::b returns I&BackedEnum, declared Enumstrings\P
 enumstrings.php:42:45 invalid-argument argument $value of BackedEnum::from expects int|string, mixed given
+enumstrings.php:42:20 too-few-arguments Closure(mixed): (I&BackedEnum) expects at least 1 arguments, 0 given
 enumstrings.php:42:13 invalid-return-statement Enumstrings\It::c returns I&BackedEnum, declared Enumstrings\P
 evaluatedstatements.php:5:135 missing-iterable-value-type Evaluatedstatements\P::sa return type with no value type in iterable type array
 evaluatedstatements.php:8:8 impossible-condition is_null($a = s()) is always false
@@ -4876,6 +4877,12 @@ shapeunions.php:24:141 invalid-argument argument $values of PHPStan\dumpType exp
 shapeunions.php:24:170 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{n: 1, r: 5, ...<array-key, int>} given
 shapeunions.php:24:200 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{r: 5, ...<array-key, int>} given
 shapeunions.php:23:35 unused-local-parameter Shapeunions\h never uses its parameter $e
+spreadarity.php:7:12 too-few-arguments strlen expects at least 1 arguments, 0 given
+spreadarity.php:13:12 too-many-arguments strlen expects at most 1 arguments, 2 given
+spreadarity.php:19:12 too-few-arguments strlen expects at least 1 arguments, 0 given
+spreadarity.php:25:12 too-many-arguments strlen expects at most 1 arguments, 2 given
+spreadarity.php:31:44 invalid-named-argument strlen has no parameter $x
+spreadarity.php:43:5 unused-pure-result calling call_user_func_array on its own has no effect: it is pure and its result is not used
 staticarguments.php:13:48 unused-constructor-parameter Staticarguments\Col::__construct never uses its parameter $i
 staticarguments.php:47:9 invalid-return-statement Staticarguments\Col::flatMap returns static(Staticarguments\Col<int, mixed>), declared static(Staticarguments\Col<FK, FV>)
 staticarguments.php:58:9 invalid-return-statement Staticarguments\Col::flatMap2 returns static(Staticarguments\Col<int, mixed>), declared static(Staticarguments\Col<FK, FV>)

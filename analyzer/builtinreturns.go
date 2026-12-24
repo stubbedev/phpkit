@@ -1298,7 +1298,7 @@ func (c Call) listedArguments() ([]argument, bool) {
 	}
 	literal, ok := ast.As[ast.Array](c.args[1].value)
 	if !ok {
-		return nil, false
+		return c.spreadArguments(c.args[1])
 	}
 	c.from.quiet++
 	defer func() { c.from.quiet-- }()
@@ -1320,6 +1320,15 @@ func (c Call) listedArguments() ([]argument, bool) {
 		args = append(args, at)
 	}
 	return args, true
+}
+
+// spreadArguments passes the items of an array whose type names each of them
+// the way unpacking it into the call would.
+func (c Call) spreadArguments(list argument) ([]argument, bool) {
+	if list.unpack || !c.from.allOf(list.typ, sealedShape) {
+		return nil, false
+	}
+	return []argument{{valued: list.valued, unpack: true, span: list.span}}, true
 }
 
 func pathinfo(c Call) (types.Type, bool) {

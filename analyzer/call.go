@@ -1025,9 +1025,45 @@ func (a *Analyzer) checkPassed(c callee, args []argument, matched []pairing, at 
 	switch {
 	case callsByName(c, matched, args):
 		a.namedArguments(c, args, matched, at)
-	case !spreads(args):
-		a.checkArity(arityOf(c, len(args), at))
+	default:
+		if given, counted := countedArguments(args); counted {
+			a.checkArity(arityOf(c, given, at))
+		}
 	}
+}
+
+// countedArguments is how many arguments a list passes, when every array it
+// unpacks has a known number of items.
+func countedArguments(args []argument) (int, bool) {
+	given := 0
+	for _, arg := range args {
+		if !arg.unpack {
+			given++
+			continue
+		}
+		items, ok := sealedLength(arg.typ)
+		if !ok {
+			return 0, false
+		}
+		given += items
+	}
+	return given, true
+}
+
+func sealedLength(t types.Type) (int, bool) {
+	n := -1
+	for atom := range t.Atoms() {
+		if !sealedShape(atom) || n >= 0 && atom.Len() != n {
+			return 0, false
+		}
+		for item := range atom.Elems() {
+			if item.Optional() {
+				return 0, false
+			}
+		}
+		n = atom.Len()
+	}
+	return n, n >= 0
 }
 
 func (a *Analyzer) paired(c callee, i int, name string) (parameter, bool) {

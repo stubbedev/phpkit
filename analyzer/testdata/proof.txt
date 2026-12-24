@@ -352,6 +352,7 @@ rough.php:307:12 missing-throws-docblock Rough\generatorReturn can throw Excepti
 rough.php:315:20 overwritten-foreach-value foreach value $v is overwritten before it is read
 rough.php:325:5 possibly-invalid-return-statement Rough\tooDeep returns non-empty-string|false, declared string
 rough.php:330:12 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+rough.php:330:12 too-few-arguments max expects at least 1 arguments, 0 given
 rough.php:330:5 invalid-return-statement Rough\unpackKeys returns mixed, declared int
 rough.php:330:12 missing-throws-docblock Rough\unpackKeys can throw ValueError, which it does not declare
 rough.php:335:12 unproven-offset nothing shows that the offset -2 exists on string
