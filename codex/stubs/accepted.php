@@ -4363,15 +4363,24 @@ function coreSpanEnd($span) {}
 
 /**
  * @param resource $connection
+ * @throws \TypeError
  * @throws \ArgumentCountError
  */
-function createDocumentScanResult($connection, $bucket, $scope, $collection, $scan_type, $options) {}
+function createDocumentScanResult(mixed $connection, mixed $bucket, mixed $scope, mixed $collection, mixed $scan_type, $options) {}
 
-/** @param resource $transactions */
-function createTransactionContext($transactions, $configuration) {}
+/**
+ * @param resource $transactions
+ * @throws \TypeError
+ * @throws \ArgumentCountError
+ */
+function createTransactionContext(mixed $transactions, $configuration) {}
 
-/** @param resource $connection */
-function createTransactions($connection, $configuration) {}
+/**
+ * @param resource $connection
+ * @throws \TypeError
+ * @throws \ArgumentCountError
+ */
+function createTransactions(mixed $connection, $configuration) {}
 
 /** @param resource $connection */
 function diagnostics($connection, $reportId, $options) {}
