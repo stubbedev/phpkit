@@ -187,9 +187,21 @@ func (a *Analyzer) checkVarTag(v taggedValue, tag types.Type, s *scope) {
 		a.report(Issue{Code: MismatchingDocblockVarType, Span: v.at, name: v.of, types: [2]types.Type{tag, native}})
 		return
 	}
-	if held := a.expand(v.held.typ); !constant && a.enabled.has(MismatchedVarTag) && settled(held) && !a.varTagFits(v.expr, held, annotated) {
+	if held := a.expand(v.held.typ); !constant && a.enabled.has(MismatchedVarTag) && settledBesideTemplates(held) && !a.varTagFits(v.expr, held, annotated) {
 		a.report(Issue{Code: MismatchedVarTag, Span: v.at, name: v.of, types: [2]types.Type{tag, held}})
 	}
+}
+
+func settledBesideTemplates(t types.Type) bool {
+	if t.IsNil() {
+		return false
+	}
+	for atom := range t.Atoms() {
+		if !isTemplate(atom) && !settled(atom) {
+			return false
+		}
+	}
+	return true
 }
 
 func (a *Analyzer) loneVarTag() (types.Type, bool) {

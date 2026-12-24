@@ -4976,6 +4976,10 @@ subclassreceivers.php:40:14 invalid-argument argument $values of PHPStan\dumpTyp
 templateconditions.php:9:88 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Templateconditions\Box<int|string> given
 templateconditions.php:13:83 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int|string given
 templateconditions.php:16:103 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int|string given
+templatevartags.php:14:9 mismatched-var-tag @var of $key is int, which the assigned TValue does not allow
+templatevartags.php:28:9 mismatched-var-tag @var of $key is stdClass, which the assigned TObj does not allow
+templatevartags.php:35:9 mismatched-var-tag @var of $v is int, which the assigned TValue does not allow
+templatevartags.php:47:9 mismatched-var-tag @var of $key is callable, which the assigned (callable(TValue): bool)|string|TValue does not allow
 transformedarrays.php:12:13 unused-local-parameter Transformedarrays\tr never uses its parameter $value
 transformedarrays.php:12:30 unused-local-parameter Transformedarrays\tr never uses its parameter $callback
 transformedarrays.php:14:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{1} given
