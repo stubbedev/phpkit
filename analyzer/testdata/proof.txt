@@ -410,16 +410,14 @@ thrown.php:16:10 mixed-conversion echo cannot convert mixed
 thrown.php:33:10 missing-throws-docblock App\Proof\settled can throw Random\RandomException, which it does not declare
 uninitialized.php:7:5 uncaught-error Error can be thrown here, and nothing catches or declares it
 uninitialized.php:8:5 uncaught-error Error can be thrown here, and nothing catches or declares it
-uninitialized.php:9:5 uncaught-error Error can be thrown here, and nothing catches or declares it
-uninitialized.php:10:5 uncaught-error Error can be thrown here, and nothing catches or declares it
-uninitialized.php:21:5 uncaught-error Error can be thrown here, and nothing catches or declares it
 uninitialized.php:22:5 uncaught-error Error can be thrown here, and nothing catches or declares it
-uninitialized.php:23:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
-uninitialized.php:34:35 invalid-argument argument $callback of array_walk_recursive expects callable(int|string, int<0, max>|string): mixed, 'strlen' given
-uninitialized.php:48:27 unproven-cast float is converted to a string, which warns for NAN
-uninitialized.php:51:12 unproven-call nothing shows that strval accepts these arguments
-uninitialized.php:56:5 unused-pure-result calling Exception on its own has no effect: it is pure and its result is not used
-uninitialized.php:57:5 unused-pure-result calling SplObjectStorage on its own has no effect: it is pure and its result is not used
+uninitialized.php:23:5 uncaught-error Error can be thrown here, and nothing catches or declares it
+uninitialized.php:24:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+uninitialized.php:35:35 invalid-argument argument $callback of array_walk_recursive expects callable(int|string, int<0, max>|string): mixed, 'strlen' given
+uninitialized.php:49:27 unproven-cast float is converted to a string, which warns for NAN
+uninitialized.php:52:12 unproven-call nothing shows that strval accepts these arguments
+uninitialized.php:57:5 unused-pure-result calling Exception on its own has no effect: it is pure and its result is not used
+uninitialized.php:58:5 unused-pure-result calling SplObjectStorage on its own has no effect: it is pure and its result is not used
 unproven.php:17:13 unproven-write nothing shows that the readonly property App\Proof\Counter::$limit is not set yet
 unproven.php:46:5 unproven-call nothing shows that callable accepts these arguments
 unproven.php:47:5 unproven-call nothing shows that Closure accepts these arguments

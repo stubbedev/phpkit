@@ -2,18 +2,19 @@
 
 namespace Uninitialized;
 
-function created(): \DOMText
+function created(): \DOMCharacterData
 {
-    new \DOMNode();
-    new \PDOStatement();
     new \Generator();
     new \WeakReference();
     try {
-        new \DOMCharacterData();
+        new \Directory();
     } catch (\Error) {
     }
+    $node = new \DOMNode();
+    $statement = new \PDOStatement();
+    echo $node::class, $statement::class;
 
-    return new \DOMText('text');
+    return new \DOMCharacterData();
 }
 
 function written(\XMLWriter $writer, \ZipArchive $archive): void

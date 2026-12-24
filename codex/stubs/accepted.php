@@ -3027,9 +3027,6 @@ class ZipArchive
 
 class DOMNode
 {
-    /** @throws \Error */
-    public function __construct() {}
-
     /**
      * @throws \Error
      * @throws \ValueError
@@ -3041,36 +3038,6 @@ class DOMNode
      * @throws \ValueError
      */
     public function C14NFile($uri, $exclusive, $withComments, $xpath, $nsPrefixes) {}
-}
-
-class DOMCharacterData
-{
-    /** @throws \Error */
-    public function __construct() {}
-}
-
-class DOMEntity
-{
-    /** @throws \Error */
-    public function __construct() {}
-}
-
-class DOMNotation
-{
-    /** @throws \Error */
-    public function __construct() {}
-}
-
-class DOMDocumentType
-{
-    /** @throws \Error */
-    public function __construct() {}
-}
-
-class PDOStatement
-{
-    /** @throws \Error */
-    public function __construct() {}
 }
 
 class Directory
@@ -3095,36 +3062,6 @@ class Iterator
 }
 
 class WeakReference
-{
-    /** @throws \Error */
-    public function __construct() {}
-}
-
-class IntlIterator
-{
-    /** @throws \Error */
-    public function __construct() {}
-}
-
-class IntlPartsIterator
-{
-    /** @throws \Error */
-    public function __construct() {}
-}
-
-class ReflectionUnionType
-{
-    /** @throws \Error */
-    public function __construct() {}
-}
-
-class ReflectionIntersectionType
-{
-    /** @throws \Error */
-    public function __construct() {}
-}
-
-class ReflectionNamedType
 {
     /** @throws \Error */
     public function __construct() {}
