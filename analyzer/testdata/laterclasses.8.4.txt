@@ -1,0 +1,14 @@
+sessions.php:6:18 non-existent-class class Openssl\Session does not exist
+sessions.php:6:45 non-existent-class class Openssl\Session does not exist
+sessions.php:6:71 non-existent-class class Openssl\Session does not exist
+sessions.php:8:5 non-existent-class class Openssl\Session does not exist
+sessions.php:8:5 non-existent-method method Openssl\Session::isResumable() does not exist
+sessions.php:9:5 non-existent-class class Openssl\Session does not exist
+sessions.php:9:5 non-existent-method method Openssl\Session::isResumable() does not exist
+sessions.php:10:5 non-existent-class class Openssl\Session does not exist
+sessions.php:10:5 non-existent-method method Openssl\Session::isResumable() does not exist
+sessions.php:11:5 non-existent-class class Openssl\Session does not exist
+sessions.php:11:5 non-existent-method method Openssl\Session::import() does not exist
+sessions.php:14:18 non-existent-class class Nope\Session does not exist
+sessions.php:16:5 non-existent-class class Nope\Session does not exist
+sessions.php:17:5 non-existent-class class Nope\Session does not exist

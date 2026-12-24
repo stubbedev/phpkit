@@ -44,7 +44,7 @@ const (
 	codeOff            = "!"
 	configsFile        = "configs.txt"
 	versionsFile       = "versions.txt"
-	versionFields      = 2
+	versionFields      = 1 + configFields
 	versionGolden      = "%s.%s.txt"
 	configFields       = 4
 	featuresFile       = "features.txt"
@@ -222,7 +222,7 @@ func TestVersions(t *testing.T) {
 		}
 		t.Run(c[0]+c[1], func(t *testing.T) {
 			cb, files := codextest.LoadAt(t, filepath.Join(testdata, c[0]), version)
-			a := analyzer.New(cb, analyzer.Configure(analyzer.DefaultLevel))
+			a := analyzer.New(cb, configured(t, c[2], c[3], c[4]))
 			golden.Check(t, filepath.Join(testdata, fmt.Sprintf(versionGolden, c[0], c[1])), strings.Join(issueLines(a, files), token.TextNewline))
 		})
 	}

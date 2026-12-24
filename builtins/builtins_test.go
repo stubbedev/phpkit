@@ -22,6 +22,7 @@ const (
 	tableCases        = "tables.txt"
 	hostConstantCases = "host_constants.txt"
 	laterConstants    = "later_constants.txt"
+	laterClasses      = "later_classes.txt"
 	tableClasses      = "classes"
 	tableFunctions    = "functions"
 	tableConstants    = "constants"
@@ -35,6 +36,7 @@ const (
 	errTable          = "unknown table %q"
 	errHostConstant   = "%s = %v, which differs between hosts"
 	errConstantAt     = "PHP %s: %s has a value now: %t, later: %t, want it from PHP %s"
+	errClassAt        = "PHP %s: %s comes later: %t, want it from PHP %s"
 	errAllErrors      = "E_ALL = %v"
 	errKeyword        = "PHP %s: %s is a language construct, not a function"
 	errRedeclared     = "PHP %s: the extension stubs declare %s, which Reflection declares"
@@ -160,6 +162,17 @@ func TestLaterConstant(t *testing.T) {
 			_, later := builtins.LaterConstant(v, name)
 			if now != (v >= from) || later == now {
 				t.Errorf(errConstantAt, v, name, now, later, from)
+			}
+		}
+	}
+}
+
+func TestLaterClass(t *testing.T) {
+	for _, c := range casefile.Fixed(t, laterClasses, 2) {
+		name, from := c[0], caseversion.Read(t, c[1])
+		for v := token.PHP74; v <= token.Latest; v++ {
+			if later := builtins.LaterClass(v, name); later != (v < from) {
+				t.Errorf(errClassAt, v, name, later, from)
 			}
 		}
 	}

@@ -1,8 +1,9 @@
-# project PHP version; the golden is <project>.<version>.txt
-readonlywrites 8.3
-readonlywrites 8.4
-staticsetvisibility 8.4
-staticsetvisibility 8.5
-builtinmethods 7.4
-builtinmethods 8.4
-rules 8.5
+# project PHP version, then the level, features and extra codes as configs.txt has them; the golden is <project>.<version>.txt
+readonlywrites 8.3 8 - -
+readonlywrites 8.4 8 - -
+staticsetvisibility 8.4 8 - -
+staticsetvisibility 8.5 8 - -
+builtinmethods 7.4 8 - -
+builtinmethods 8.4 8 - -
+rules 8.5 8 - -
+laterclasses 8.4 4 psalm-rules -

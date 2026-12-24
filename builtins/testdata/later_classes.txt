@@ -1,0 +1,5 @@
+# A class, then the first PHP version that has it.
+ArrayObject 7.4
+WeakMap 8.0
+Random\Randomizer 8.2
+Openssl\Session 8.6

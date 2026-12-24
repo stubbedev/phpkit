@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/builtins"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/names"
 	"github.com/stubbedev/phpkit/symbols"
@@ -3674,8 +3675,19 @@ func (a *Analyzer) knownClass(name string, x access, s *scope) (codex.Class, boo
 		a.classNameCase(k, name, x.at)
 	case !guarded(s, names.Class, name):
 		a.report(named(NonExistentClass, x.at, name))
+		if x.kind.calls() {
+			a.methodOfLaterClass(name, x.name, x.at)
+		}
 	}
 	return k, ok
+}
+
+// methodOfLaterClass reports the method besides its class, as Psalm does for a
+// class it knows from a later PHP.
+func (a *Analyzer) methodOfLaterClass(class, method string, at ast.Span) {
+	if a.infersFromValidParts() && builtins.LaterClass(a.cb.Version(), class) {
+		a.report(member(NonExistentMethod, at, class, method))
+	}
 }
 
 func (a *Analyzer) callMethod(kind CallKind, k codex.Class, receiver types.Type, name string, args []argument, at ast.Span) (types.Type, bool) {
@@ -3888,6 +3900,9 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 	if !ok || !named {
 		if named {
 			a.staticAccessOnOther(staticMethodAccess, name, target, c.Span())
+		}
+		if missing, written := codex.ClassOf(c.Class(), a.src); named && written && !ok && !guarded(s, names.Class, missing.Name) {
+			a.methodOfLaterClass(missing.Name, name, c.Span())
 		}
 		a.unknownCallee(c.Span())
 		a.args(c.Args(), s)
