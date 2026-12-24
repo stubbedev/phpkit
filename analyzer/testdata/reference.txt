@@ -2572,6 +2572,12 @@ idempotenttemplates.php:35:81 unresolvable-template-type Idempotenttemplates\id 
 idempotenttemplates.php:35:96 unresolvable-template-type Idempotenttemplates\id cannot infer its template type T from the arguments
 immutablestatics.php:22:16 absent-coalesced-offset self::$sizes[$s] on the left side of ?? is never set
 immutablestatics.php:29:11 invalid-offset-unset offset string cannot be unset on array{}
+implieddifferences.php:11:24 unused-local-parameter ImpliedDifferences\combine never uses its parameter $parts
+implieddifferences.php:39:9 non-boolean-condition if expects a boolean, list<1> given
+implieddifferences.php:42:20 impossible-condition $found === null is always false
+implieddifferences.php:26:17 unread-variable variable $was is never read
+implieddifferences.php:66:9 non-boolean-condition if expects a boolean, list<1> given
+implieddifferences.php:54:17 unread-variable variable $was is never read
 inlineproperties.php:14:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<string, string|Stringable|false> given
 inlineproperties.php:14:36 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<string, string|Stringable|false> given
 inlineproperties.php:14:59 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<string, string|Stringable|false> given

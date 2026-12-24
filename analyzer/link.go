@@ -338,52 +338,10 @@ func (a *Analyzer) joinLinks(dst, src *scope) {
 			a.double(i, v.valued, other.valued)
 		}
 	}
-	a.doubleImplied(dst, src)
 }
 
 func (a *Analyzer) double(i int, own, other valued) {
 	a.doubles = append(a.doubles, doubledVariable{at: i, joined: a.joinedPair(own, other), other: other})
-}
-
-func (a *Analyzer) doubleImplied(dst, src *scope) {
-	places, hidden, implied := a.places, a.doubles, 0
-	clear(places)
-	a.elsewhere = slices.Grow(a.elsewhere[:0], len(dst.vars))[:len(dst.vars)]
-	in := scopeCursor{scope: src}
-	for i := range dst.vars {
-		v := &dst.vars[i]
-		j := in.find(v.name)
-		if j < 0 || v.maybe || src.vars[j].maybe || !differ(v.valued, src.vars[j].valued) {
-			continue
-		}
-		places[v.name], a.elsewhere[i] = i, j
-		if len(hidden) > 0 && hidden[0].at == i {
-			hidden = hidden[1:]
-		} else if v.by.joined(src.vars[j].by) == narrowedByOther {
-			implied++
-		}
-	}
-	if implied == 0 {
-		return
-	}
-	linked, next := len(a.doubles), 0
-	theirs := a.listed.over(src.facts)
-	for _, f := range dst.facts {
-		i, ok := places[f.variable]
-		if _, differs := places[f.subject]; !ok || !differs || f.guard.IsNil() || !f.narrows {
-			continue
-		}
-		v, other := &dst.vars[i], &src.vars[a.elsewhere[i]]
-		if v.by.joined(other.by) != narrowedByOther || slices.ContainsFunc(a.doubles[:linked], func(d doubledVariable) bool { return d.at == i }) {
-			continue
-		}
-		if at := theirs.matching(f, next); at != noFact {
-			next = at + 1
-			a.double(i, v.valued, other.valued)
-			delete(places, f.variable)
-		}
-	}
-	slices.SortFunc(a.doubles, func(x, y doubledVariable) int { return x.at - y.at })
 }
 
 func differ(x, y valued) bool {

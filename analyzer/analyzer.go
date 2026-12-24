@@ -109,7 +109,6 @@ type Analyzer struct {
 	linkBuf         []link
 	reached         []int
 	places          map[string]int
-	elsewhere       []int
 	marked          []bool
 	doubles         []doubledVariable
 	propagations    propagations
