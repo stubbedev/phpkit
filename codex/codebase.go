@@ -1003,6 +1003,11 @@ func (k Class) MethodFrom(declared Member) (Lookup, bool) {
 			return look, true
 		}
 	}
+	for look := range k.Members() {
+		if look.Member() == declared {
+			return look, true
+		}
+	}
 	return Lookup{}, false
 }
 

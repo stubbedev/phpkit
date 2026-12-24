@@ -3888,6 +3888,8 @@ negatedconditions.php:31:12 invalid-argument argument $values of PHPStan\dumpTyp
 negatedconditions.php:32:8 invalid-array-access offset 3 accessed on list<string>|false
 negatedconditions.php:33:3 invalid-array-access offset [] accessed on list<string>|false
 negatedconditions.php:34:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-list<string> given
+nestedtraitaliases.php:7:5 missing-iterable-value-type Nestedtraitaliases\Uses::innerCall has parameter $parameters with no value type in iterable type array
+nestedtraitaliases.php:7:5 missing-iterable-value-type Nestedtraitaliases\Direct::innerCall has parameter $parameters with no value type in iterable type array
 nestedwrites.php:18:10 invalid-argument argument $type of Nestedwrites\show expects Nestedwrites\Nothing, array{a: array{b: 1}|array{b?: 1, c: 1}, b?: array{b?: 1, c: 1}} given
 nestedwrites.php:21:10 invalid-argument argument $type of Nestedwrites\show expects Nestedwrites\Nothing, array{a: array{b: 'x'}|array{b: 1}, b?: array{b: 'x'}} given
 nestedwrites.php:24:10 invalid-argument argument $type of Nestedwrites\show expects Nestedwrites\Nothing, array{a: array{b: 1}|array{b?: 1, 0: 2}, b?: array{b?: 1, 0: 2}} given
