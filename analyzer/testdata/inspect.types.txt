@@ -16808,7 +16808,8 @@ writtenback.php:217:5 unused-expression the result of this expression is not use
 41:5 scope 
 42:5 yield => mixed
 42:5 scope 
-yields.php:13:1 incomplete-type-arguments Generator<int, string, int|string> does not give all template types of Generator: TKey, TValue, TSend, TReturn
+yields.php:13:1 incomplete-type-arguments Generator<int, string, int> does not give all template types of Generator: TKey, TValue, TSend, TReturn
+yields.php:13:1 incomplete-type-arguments Generator<int, string, string> does not give all template types of Generator: TKey, TValue, TSend, TReturn
 yields.php:41:5 invalid-yield Yields\omitted yields int, declared string
 yields.php:42:5 invalid-yield Yields\omitted yields null, declared string
 yields.php:42:5 invalid-yield Yields\omitted yields int, declared string

@@ -4,6 +4,7 @@ import (
 	"errors"
 	"iter"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -27,6 +28,8 @@ const (
 	interfacesFile  = "interfaces.txt"
 	enumCasesFile   = "cases.txt"
 	sealedFile      = "sealed.txt"
+	covariantFile   = "covariant.txt"
+	unionCases      = "union.txt"
 	intersectCases  = "intersect.txt"
 	subtractCases   = "subtract.txt"
 	subtractedMixed = "subtractedmixed.txt"
@@ -219,11 +222,12 @@ type hierarchy struct {
 	interfaces map[string]bool
 	cases      map[string][]string
 	permitted  map[string][]string
+	covariant  map[string][]string
 }
 
 func loadHierarchy(tb testing.TB) hierarchy {
 	tb.Helper()
-	h := hierarchy{parents: map[string][]string{}, interfaces: map[string]bool{}, cases: map[string][]string{}, permitted: map[string][]string{}}
+	h := hierarchy{parents: map[string][]string{}, interfaces: map[string]bool{}, cases: map[string][]string{}, permitted: map[string][]string{}, covariant: map[string][]string{}}
 	for _, c := range casefile.Fixed(tb, hierarchyFile, 2) {
 		key := strings.ToLower(c[0])
 		h.parents[key] = append(h.parents[key], c[1])
@@ -238,6 +242,10 @@ func loadHierarchy(tb testing.TB) hierarchy {
 	for _, c := range casefile.Fixed(tb, sealedFile, 2) {
 		key := strings.ToLower(c[0])
 		h.permitted[key] = append(h.permitted[key], c[1])
+	}
+	for _, c := range casefile.Fixed(tb, covariantFile, 2) {
+		key := strings.ToLower(c[0])
+		h.covariant[key] = append(h.covariant[key], c[1])
 	}
 	return h
 }
@@ -270,7 +278,13 @@ func (hierarchy) Invokable(string) bool { return false }
 func (hierarchy) Invoked(*types.Arena, types.Type) (types.Type, bool) {
 	return types.Type{}, false
 }
-func (hierarchy) Variance(string, int) types.Variance { return types.Invariant }
+
+func (h hierarchy) Variance(class string, i int) types.Variance {
+	if slices.Contains(h.covariant[strings.ToLower(class)], strconv.Itoa(i)) {
+		return types.Covariant
+	}
+	return types.Invariant
+}
 
 func (hierarchy) Property(*types.Arena, string, string) (types.Type, bool) {
 	return types.Type{}, false
@@ -387,6 +401,17 @@ func TestSubtractedMixed(t *testing.T) {
 		}
 		if got := checker.Contains(m, other); got != (c[4] == yes) {
 			t.Errorf(errContains, m, other, got, c[4] == yes)
+		}
+	}
+}
+
+func TestUnionAgainstHierarchy(t *testing.T) {
+	h := loadHierarchy(t)
+	a := types.NewArena()
+	a.NormalizeAgainst(h)
+	for _, c := range casefile.Fixed(t, unionCases, 2) {
+		if got := h.convert(t, a, c[0]).String(); got != c[1] {
+			t.Errorf(errGot, c[0], got, c[1])
 		}
 	}
 }

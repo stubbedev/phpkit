@@ -1,0 +1,7 @@
+# A union of objects of one generic class, then what it is joined into: only
+# the arguments of covariant templates are merged.
+Foo<int>|Foo<string> Foo<int>|Foo<string>
+Producer<int>|Producer<string> Producer<int|string>
+"Pair<int, string>|Pair<int, float>" "Pair<int, float|string>"
+"Pair<int, string>|Pair<float, string>" "Pair<int, string>|Pair<float, string>"
+"Pair<int, string>|Pair<int, string>" "Pair<int, string>"

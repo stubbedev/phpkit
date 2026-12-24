@@ -112,7 +112,7 @@ list<int>|list<string> list<int|string>
 "array{}|array{a: int}" "array{}|array{a: int}"
 array{}|list<int> list<int>
 "array{a: int, b: int, c: int, d: int, e: int, f: int, g: int, h: int, 9: int}|array{9: string, b: int, c: int, d: int, e: int, f: int, g: int, h: int, a: int}" "array{9: int|string, b: int, c: int, d: int, e: int, f: int, g: int, h: int, a: int}"
-Foo<int>|Foo<string> Foo<int|string>
+Foo<int>|Foo<string> Foo<int>|Foo<string>
 object|Foo object
 Foo|Foo Foo
 float|1.5 float

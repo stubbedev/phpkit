@@ -648,6 +648,12 @@ func (a *Arena) mergeNamed(y, x Type) (Type, bool) {
 	if !strings.EqualFold(y.Class(), x.Class()) || y.Late() != x.Late() || y.Len() != x.Len() || y.Len() == 0 {
 		return Type{}, false
 	}
+	h := a.normalizer().h
+	for i := range y.Len() {
+		if !Equal(y.At(i), x.At(i)) && h.Variance(y.Class(), i) != Covariant {
+			return Type{}, false
+		}
+	}
 	mark := len(a.parts)
 	defer a.drop(mark)
 	for i := range y.Len() {

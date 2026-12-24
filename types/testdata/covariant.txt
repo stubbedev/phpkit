@@ -1,0 +1,3 @@
+# A class, then the position of one of its covariant templates.
+Producer 0
+Pair 1
