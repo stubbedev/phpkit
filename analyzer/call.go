@@ -942,14 +942,56 @@ func indexBound(binds []bound, template types.Type) int {
 }
 
 func (a *Analyzer) conditionals(t types.Type, c callee, matched []pairing, binds []bound) types.Type {
+	return a.conditionalsOf(t, conditionSubjects{c: c, matched: matched, binds: binds})
+}
+
+type conditionSubjects struct {
+	c        callee
+	matched  []pairing
+	binds    []bound
+	narrowed *narrowedArgument
+}
+
+type narrowedArgument struct {
+	name  string
+	typ   types.Type
+	outer *narrowedArgument
+}
+
+func (s conditionSubjects) narrowedTo(name string, t types.Type) conditionSubjects {
+	s.narrowed = &narrowedArgument{name: name, typ: t, outer: s.narrowed}
+	return s
+}
+
+func (a *Analyzer) argumentAt(name string, s conditionSubjects) types.Type {
+	for n := s.narrowed; n != nil; n = n.outer {
+		if n.name == name {
+			return n.typ
+		}
+	}
+	return a.argumentOf(name, s.c, s.matched)
+}
+
+func (a *Analyzer) conditionalsOf(t types.Type, s conditionSubjects) types.Type {
+	c, binds := s.c, s.binds
 	return a.arena.Map(t, func(atom types.Type) (types.Type, bool) {
 		if atom.Kind() != types.KindConditional {
 			return types.Type{}, false
 		}
+		target := a.bind(atom.Target(), binds, c)
 		subject := atom.Subject()
+		inThen, inElse := s, s
 		switch subject.Kind() {
 		case types.KindParamRef:
-			subject = a.argumentOf(subject.Name(), c, matched)
+			name := subject.Name()
+			subject = a.argumentAt(name, s)
+			if !subject.IsNil() && !isUnknown(subject) {
+				holds, fails := a.check.Intersect(a.arena, subject, target), a.check.Subtract(a.arena, subject, target, &a.cases)
+				if atom.Negated() {
+					holds, fails = fails, holds
+				}
+				inThen, inElse = s.narrowedTo(name, holds), s.narrowedTo(name, fails)
+			}
 		case types.KindTemplate:
 			if raw := rawBound(binds, subject); !raw.IsNil() {
 				subject = raw
@@ -957,11 +999,10 @@ func (a *Analyzer) conditionals(t types.Type, c callee, matched []pairing, binds
 				subject = v
 			}
 		}
-		then, otherwise := a.conditionals(atom.Then(), c, matched, binds), a.conditionals(atom.Else(), c, matched, binds)
+		then, otherwise := a.conditionalsOf(atom.Then(), inThen), a.conditionalsOf(atom.Else(), inElse)
 		if atom.Negated() {
 			then, otherwise = otherwise, then
 		}
-		target := a.bind(atom.Target(), binds, c)
 		switch {
 		case subject.Kind() == types.KindTemplate && !subject.Bound().IsNil():
 			return a.distributed(target, subject, then, otherwise), true
