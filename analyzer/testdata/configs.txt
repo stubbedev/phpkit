@@ -2,6 +2,7 @@
 clean 8 - !missing-iterable-value-type,!missing-return-type,!unsafe-new-static,!empty-return-statement,!trait-unused,!too-wide-return-type,!unresolvable-return,!unused-constructor-parameter
 issues 8 - -
 pragmas 8 - unused-pragma
+toolpragmas 8 psalm-pragmas unused-pragma
 flow 8 - unused-variable,unused-parameter,unused-closure-parameter,missing-throws-docblock
 checks 8 internal-usage deprecated-usage,impure-function-call
 strict 9 - -

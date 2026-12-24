@@ -27,11 +27,14 @@ var (
 	mappings  = [numTools]mapping{PHPStan: newMapping(analyzer.PHPStanIdentifiers()), Psalm: newMapping(analyzer.PsalmIssueTypes())}
 	parsers   = [numTools]func(io.Reader) ([]Finding, error){PHPStan: parsePHPStan, Psalm: parsePsalm}
 	features  = [numTools]analyzer.Feature{PHPStan: analyzer.FeatureReportMagicMethods | analyzer.FeatureReportMagicProperties | analyzer.FeatureTrustCallables, Psalm: analyzer.BleedingEdge | analyzer.FeatureTrustCallables}
+	pragmas   = [numTools]analyzer.Pragmas{PHPStan: analyzer.PHPStanPragmas, Psalm: analyzer.PsalmPragmas}
 )
 
 func (t Tool) String() string { return toolNames[t] }
 
 func (t Tool) Features() analyzer.Feature { return features[t] }
+
+func (t Tool) Pragmas() analyzer.Pragmas { return pragmas[t] }
 
 func (t Tool) ParseReport(r io.Reader) ([]Finding, error) { return parsers[t](r) }
 

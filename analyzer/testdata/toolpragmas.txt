@@ -1,0 +1,3 @@
+app.php:7:10 undefined-variable variable $a is not defined
+app.php:9:10 undefined-variable variable $b is not defined
+app.php:11:10 undefined-variable variable $c is not defined

@@ -73,7 +73,9 @@ var samples = [...]sample{
 func (s sample) issues(t *testing.T) []difftest.Issue {
 	t.Helper()
 	cb, files := codextest.Load(t, s.dir)
-	issues := difftest.Analyze(analyzer.New(cb, configure(t, analyzer.DefaultLevel, files)), files)
+	cfg := configure(t, analyzer.DefaultLevel, files)
+	cfg.Pragmas = s.tool.Pragmas()
+	issues := difftest.Analyze(cb, cfg, files)
 	for i := range issues {
 		issues[i].Path = filepath.ToSlash(issues[i].Path)
 	}
@@ -168,7 +170,7 @@ func TestReports(t *testing.T) {
 			for i, by := range confirmers[run.Name] {
 				confirming[i] = difftest.Reference{Tool: by.Tool, Findings: findings[by.Name]}
 			}
-			issues := difftest.Analyze(analyzer.New(cb, configureRun(t, run, files)), files)
+			issues := difftest.Analyze(cb, configureRun(t, run, files), files)
 			for i := range issues {
 				issues[i].Path = relative(t, root, issues[i].Path)
 			}
@@ -208,7 +210,7 @@ func TestVerified(t *testing.T) {
 			continue
 		}
 		repro := filepath.Join(verifiedDir, v.Repro)
-		issues := difftest.Analyze(analyzer.New(cb, configureRun(t, runs[i], files)), files)
+		issues := difftest.Analyze(cb, configureRun(t, runs[i], files), files)
 		if !slices.ContainsFunc(issues, func(issue difftest.Issue) bool { return issue.Path == repro && issue.Code == v.Code }) {
 			t.Errorf(errNotReproduced, repro, v.Code, runs[i].Level, v.Run)
 		}
@@ -282,7 +284,7 @@ func configure(t *testing.T, level analyzer.Level, files []codextest.File) analy
 func configureRun(t *testing.T, run difftest.Run, files []codextest.File) analyzer.Config {
 	t.Helper()
 	cfg := configure(t, run.Level, files)
-	cfg.Features = run.Tool.Features()
+	cfg.Features, cfg.Pragmas = run.Tool.Features(), run.Tool.Pragmas()
 	if run.Tool == difftest.Psalm {
 		cfg.EnableStrictRules()
 		cfg.EnablePsalmRules()

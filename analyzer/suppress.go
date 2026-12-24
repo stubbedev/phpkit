@@ -1,6 +1,7 @@
 package analyzer
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
@@ -31,19 +32,34 @@ const (
 	reachStatement
 )
 
+type Pragmas uint8
+
+const (
+	PHPStanPragmas Pragmas = 1 << iota
+	PsalmPragmas
+	MagoPragmas
+
+	AllPragmas = PHPStanPragmas | PsalmPragmas | MagoPragmas
+)
+
+func (p Pragmas) In(src string) bool {
+	return slices.ContainsFunc(directives[:], func(d directive) bool { return p&d.tool != 0 && strings.Contains(src, d.text) })
+}
+
 type directive struct {
 	text  string
+	tool  Pragmas
 	reach reach
 	codes func(list string) codeSet
 }
 
 var directives = [...]directive{
-	{pragmaPHPStanNextLine, reachNextLine, everyCode},
-	{pragmaPHPStanLine, reachLine, everyCode},
-	{pragmaPHPStan, reachAuto, phpstanCodes},
-	{pragmaPsalm, reachStatement, psalmCodes},
-	{pragmaMagoExpect, reachStatement, magoCodes},
-	{pragmaMagoIgnore, reachStatement, magoCodes},
+	{pragmaPHPStanNextLine, PHPStanPragmas, reachNextLine, everyCode},
+	{pragmaPHPStanLine, PHPStanPragmas, reachLine, everyCode},
+	{pragmaPHPStan, PHPStanPragmas, reachAuto, phpstanCodes},
+	{pragmaPsalm, PsalmPragmas, reachStatement, psalmCodes},
+	{pragmaMagoExpect, MagoPragmas, reachStatement, magoCodes},
+	{pragmaMagoIgnore, MagoPragmas, reachStatement, magoCodes},
 }
 
 func everyCode(string) codeSet {
@@ -114,13 +130,14 @@ type pragma struct {
 }
 
 type pragmas struct {
+	tools  Pragmas
 	list   []pragma
 	tokens []lexer.Token
 }
 
 func (p *pragmas) parse(tree *ast.File, src string) {
 	p.list = p.list[:0]
-	if !strings.Contains(src, pragmaPHPStan) && !strings.Contains(src, pragmaPsalm) && !strings.Contains(src, pragmaMagoExpect) && !strings.Contains(src, pragmaMagoIgnore) {
+	if !p.tools.In(src) {
 		return
 	}
 	p.tokens = lexer.AppendSyntax(p.tokens[:0], src, token.Latest)
@@ -151,6 +168,9 @@ func (p *pragmas) comment(tree *ast.File, src string, c lexer.Token, next uint32
 		}
 		line := strings.TrimRight(strings.TrimSuffix(rest[:end], token.TextBlockCommentEnd), pragmaSpace)
 		for _, d := range directives {
+			if p.tools&d.tool == 0 {
+				continue
+			}
 			list, ok := strings.CutPrefix(line, d.text)
 			if !ok || list != token.TextNone && !separator(rune(list[0])) {
 				continue

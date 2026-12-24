@@ -1,23 +1,45 @@
 package difftest
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/internal/codextest"
 	"github.com/stubbedev/phpkit/token"
 )
 
-func Analyze(a *analyzer.Analyzer, files []codextest.File) []Issue {
+func Analyze(cb *codex.Codebase, cfg analyzer.Config, files []codextest.File) []Issue {
+	a, silenced := analyzer.New(cb, cfg), analyzer.New(cb, silencedByAll(cfg))
 	var issues []Issue
 	for _, f := range files {
+		from := len(issues)
 		issues = appendIssues(issues, f, a.File(f.Input()).Issues())
+		if (analyzer.AllPragmas &^ cfg.Pragmas).In(f.Src) {
+			markIgnored(issues[from:], appendIssues(nil, f, silenced.File(f.Input()).Issues()))
+		}
 	}
 	for _, f := range files {
 		issues = appendIssues(issues, f, a.Collected(f.Scan))
 	}
 	return issues
+}
+
+func silencedByAll(cfg analyzer.Config) analyzer.Config {
+	cfg.Pragmas = analyzer.AllPragmas
+	return cfg
+}
+
+func markIgnored(issues, kept []Issue) {
+	for i := range issues {
+		if at := slices.Index(kept, issues[i]); at >= 0 {
+			kept = slices.Delete(kept, at, at+1)
+		} else {
+			issues[i].Ignored = true
+		}
+	}
 }
 
 const declarationEnds = ";{}"

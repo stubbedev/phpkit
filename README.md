@@ -741,7 +741,8 @@ for _, issue := range a.File(analyzer.Input{Tree: tree, Src: src, Names: resolve
 Comments suppress issues as PHPStan, Psalm and mago spell them:
 `@phpstan-ignore-line`, `@phpstan-ignore-next-line`, `@phpstan-ignore
 argument.type`, `@psalm-suppress PossiblyNullReference`, `@mago-expect
-analysis:undefined-variable`. A baseline filters known issues:
+analysis:undefined-variable`. `Config.Pragmas` limits which tools' comments
+count. A baseline filters known issues:
 
 ```go
 var baseline analyzer.Baseline

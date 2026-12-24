@@ -52,5 +52,23 @@
         "message": "Possibly-mixed return value",
         "file_name": "testdata/documented/documented.php",
         "file_path": "testdata/documented/documented.php"
+    },
+    {
+        "severity": "error",
+        "line_from": 10,
+        "line_to": 10,
+        "type": "MixedArgument",
+        "message": "Argument 1 of echo cannot be mixed, expecting string",
+        "file_name": "testdata/documented/silenced.php",
+        "file_path": "testdata/documented/silenced.php"
+    },
+    {
+        "severity": "error",
+        "line_from": 10,
+        "line_to": 10,
+        "type": "UndefinedVariable",
+        "message": "Cannot find referenced variable $absent",
+        "file_name": "testdata/documented/silenced.php",
+        "file_path": "testdata/documented/silenced.php"
     }
 ]

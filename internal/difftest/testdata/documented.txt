@@ -1,5 +1,5 @@
 precision invalid-docblock                        0 / 0       100.0%
-precision undefined-variable                      0 / 0       100.0%
+precision undefined-variable                      1 / 1       100.0%
 precision possibly-undefined-variable             0 / 0       100.0%
 precision non-existent-class                      2 / 2       100.0%
 precision non-existent-function                   0 / 0       100.0%
@@ -221,8 +221,8 @@ precision forbidden-function                      0 / 0       100.0%
 precision unproven-argument                       0 / 0       100.0%
 precision foreach-reference-overwrite             0 / 0       100.0%
 precision duplicate-function                      0 / 0       100.0%
-precision all                                     3 / 3       100.0%
-recall    UndefinedVariable                       0 / 0       100.0%
+precision all                                     4 / 4       100.0%
+recall    UndefinedVariable                       1 / 1       100.0%
 recall    UndefinedGlobalVariable                 0 / 0       100.0%
 recall    PossiblyUndefinedVariable               0 / 0       100.0%
 recall    PossiblyUndefinedGlobalVariable         0 / 0       100.0%
@@ -252,7 +252,7 @@ recall    PossiblyInvalidArgument                 0 / 0       100.0%
 recall    PossiblyNullArgument                    0 / 0       100.0%
 recall    PossiblyFalseArgument                   0 / 0       100.0%
 recall    ArgumentTypeCoercion                    0 / 0       100.0%
-recall    MixedArgument                           0 / 0       100.0%
+recall    MixedArgument                           0 / 1         0.0%
 recall    MixedArgumentTypeCoercion               0 / 0       100.0%
 recall    InvalidReturnStatement                  1 / 1       100.0%
 recall    NullableReturnStatement                 0 / 0       100.0%
@@ -496,9 +496,10 @@ recall    InvalidStringClass                      0 / 0       100.0%
 recall    MixedAssignment                         0 / 0       100.0%
 recall    ReferenceReusedFromConfusingScope       0 / 0       100.0%
 recall    DuplicateFunction                       0 / 0       100.0%
-recall    all                                     3 / 5        60.0%
+recall    all                                     4 / 7        57.1%
 
 
 testdata/documented/documented.php:19 InvalidReturnType The declared return type 'Sample\Missing' for Sample\Documented::counted is incorrect, got 'int<0, max>'
 testdata/documented/documented.php:28 MixedReturnStatement Could not infer a return type
+testdata/documented/silenced.php:10 MixedArgument Argument 1 of echo cannot be mixed, expecting string
 

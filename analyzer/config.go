@@ -132,12 +132,13 @@ type Config struct {
 	Strict     Strictness
 	Features   Feature
 	Extenders  []Extender
+	Pragmas    Pragmas
 	Analysed   func(path string) bool
 	Load       func(path string) Input
 }
 
 func Configure(level Level) Config {
-	var c Config
+	c := Config{Pragmas: AllPragmas}
 	for code := range registeredCodes() {
 		if codeTable[code].level <= level {
 			c.Severities[code] = Error

@@ -17,6 +17,7 @@ type Issue struct {
 	Lines   Lines
 	Code    analyzer.Code
 	Message string
+	Ignored bool
 }
 
 type Ratio struct {
@@ -138,12 +139,15 @@ func (r *Result) unexpected(issues []Issue, findings []Finding, matchOf []int) {
 	}
 	for i, issue := range issues {
 		p := r.precision[issue.Code]
-		p.Total++
-		if matched[i] || repeatsMatched(issue, issues, matched) || r.mapping.repeated(issue, findings, repeats) || r.isVerified(issue) || r.isConfirmed(issue) {
+		switch {
+		case matched[i] || repeatsMatched(issue, issues, matched) || r.mapping.repeated(issue, findings, repeats) || r.isVerified(issue) || r.isConfirmed(issue):
 			p.Matched++
-		} else {
+		case issue.Ignored:
+			continue
+		default:
 			r.Unexpected = append(r.Unexpected, issue)
 		}
+		p.Total++
 		r.precision[issue.Code] = p
 	}
 }
@@ -209,15 +213,15 @@ func (m mapping) match(issues []Issue, findings []Finding) []int {
 		return false
 	}
 	order := make([]int, 0, len(issues))
-	var repeats []int
+	var last []int
 	for i := range issues {
-		if slices.Contains(issues[:i], issues[i]) {
-			repeats = append(repeats, i)
+		if issues[i].Ignored || slices.Contains(issues[:i], issues[i]) {
+			last = append(last, i)
 			continue
 		}
 		order = append(order, i)
 	}
-	for _, i := range append(order, repeats...) {
+	for _, i := range append(order, last...) {
 		clear(seen)
 		augment(i)
 	}

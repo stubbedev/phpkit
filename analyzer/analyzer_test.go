@@ -64,6 +64,7 @@ const (
 	psalmRules         = "psalm-rules"
 	proofRules         = "proof-rules"
 	reportMagic        = "report-magic-members"
+	psalmPragmas       = "psalm-pragmas"
 	levelsProject      = "issues"
 	levelsGolden       = "levels.txt"
 	baselineGolden     = "baseline.txt"
@@ -109,6 +110,8 @@ func configured(t *testing.T, level, features, extra string) analyzer.Config {
 			cfg.EnableProofRules()
 		case reportMagic:
 			cfg.Features |= analyzer.FeatureReportMagicMethods | analyzer.FeatureReportMagicProperties
+		case psalmPragmas:
+			cfg.Pragmas = analyzer.PsalmPragmas
 		default:
 			t.Fatalf(errUnknownFeatures, features, configsFile)
 		}
