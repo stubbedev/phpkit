@@ -21,6 +21,7 @@ const (
 	functionPregReplace         = "preg_replace"
 	functionPregReplaceCallback = "preg_replace_callback"
 	functionAbs                 = "abs"
+	functionHexDec              = "hexdec"
 	functionStrval              = "strval"
 	functionStrlen              = "strlen"
 	functionIntval              = "intval"
@@ -82,6 +83,7 @@ var builtinReturns = map[string]builtinReturn{
 	functionConstant:            constantNamed,
 	functionHrtime:              hrtime,
 	functionAbs:                 absolute,
+	functionHexDec:              hexParsed,
 	functionStrlen:              stringLength,
 	functionMbStrlen:            characterLength,
 	functionStrval:              convertedValue((*types.Arena).ToString),
@@ -1443,6 +1445,13 @@ func (c Call) randomWithin(low, high types.Type) (types.Type, bool) {
 		return types.Type{}, false
 	}
 	return c.Arena.IntRange(within), true
+}
+
+func hexParsed(c Call) (types.Type, bool) {
+	if !c.from.infersFromValidParts() {
+		return types.Type{}, false
+	}
+	return c.Arena.Benevolent(c.Returns), true
 }
 
 func buffered(c Call) (types.Type, bool) {

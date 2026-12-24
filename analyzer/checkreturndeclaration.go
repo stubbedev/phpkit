@@ -2,6 +2,7 @@ package analyzer
 
 import (
 	"slices"
+	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
@@ -16,7 +17,11 @@ func (a *Analyzer) returnsUndeclared(value ast.Expr, t types.Type) {
 	if a.quiet > 0 || !a.enabled.has(InvalidReturnDeclaration) || !a.flow.undeclared.IsNil() || !a.declaresReturn() || !a.statedElsewhere(value) {
 		return
 	}
-	if declared := a.declaredReturn(); !boundLater(declared) && a.accepts(declared, t) != acceptsAll && !a.returnsAsBuiltin() {
+	declared := a.declaredReturn()
+	if strings.EqualFold(a.fn.member.Name(), token.TextToString) {
+		declared = a.arena.String(0)
+	}
+	if !boundLater(declared) && a.accepts(declared, t) != acceptsAll && !a.returnsAsBuiltin() {
 		a.flow.undeclared = t
 	}
 }

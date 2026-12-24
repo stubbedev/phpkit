@@ -7,10 +7,6 @@ import (
 )
 
 const (
-	functionBinDec = "bindec"
-	functionHexDec = "hexdec"
-	functionOctDec = "octdec"
-
 	msgAbsentJoined   = "%s is joined to a string, and %s becomes an empty string"
 	msgNumbersMixed   = "%s converts %s and %s to one type of number"
 	msgNumberAsString = "%s converts %s to a string"
@@ -70,7 +66,7 @@ func lossyAsString(atom types.Type) bool {
 }
 
 func (a *Analyzer) mixesNumbers(l, r valuedOperand) bool {
-	if l.typ.Benevolent() || r.typ.Benevolent() || a.assignedFrom(l.expr, a.parsesInteger) || a.assignedFrom(r.expr, a.parsesInteger) {
+	if l.typ.Benevolent() || r.typ.Benevolent() {
 		return false
 	}
 	for left := range l.typ.Atoms() {
@@ -81,11 +77,6 @@ func (a *Analyzer) mixesNumbers(l, r valuedOperand) bool {
 		}
 	}
 	return false
-}
-
-func (a *Analyzer) parsesInteger(e ast.Expr) bool {
-	name, _, ok := a.calledFunction(e)
-	return ok && (name == functionBinDec || name == functionHexDec || name == functionOctDec)
 }
 
 type numericSort uint8

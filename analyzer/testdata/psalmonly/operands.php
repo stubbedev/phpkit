@@ -24,6 +24,13 @@ class Sums
         return $color & 0xFF;
     }
 
+    public function parsedAtOnce(string $digits, int $count): string
+    {
+        $octal = octdec($digits);
+
+        return ($count + hexdec($digits)) . ($octal & 7) . (bindec($digits) - 1) . (hexdec($digits) + 1.5);
+    }
+
     public function joined(float $rate, bool $flag, int $count): string
     {
         return $rate . $flag . $count . $this->label;
