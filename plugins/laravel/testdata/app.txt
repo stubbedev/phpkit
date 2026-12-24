@@ -254,30 +254,31 @@ scopes.php:53 $reviewFirst = Review::query()->popular(1)->first() => App\Models\
 scopes.php:54 $reference = Article::query()->popular(...) => Closure(int $votes): Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article>
 scopes.php:55 $instanceReference = $article->popular(...) => Closure(int $votes): Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article>
 scopes.php:56 $staticReference = Article::popular(...) => Closure(int $votes): Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article>
-scopes.php:67 $onRaw = $raw->active() => mixed
-scopes.php:68 $onModel = $model->active() => mixed
-scopes.php:69 $onEither = $either->active() => Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article|App\Models\Scoped\Story>
-scopes.php:70 $onMixed = $mixed->active() => Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article|App\Models\Scoped\Story>
-scopes.php:71 $onMixedLong = $mixed->long() => Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article|App\Models\Scoped\Story>
-scopes.php:72 $onAny = $any->active() => mixed
-scopes.php:73 $onContract = $contract->active() => mixed
-scopes.php:82 $scoped = $builder->active() => Illuminate\Database\Eloquent\Builder<T>
-scopes.php:83 $scopedFirst = $builder->active()->first() => T|null
-scopes.php:90 $native = $this->popular(Article::query(), 3) => null
-scopes.php:91 $queried = static::query()->popular(3) => Illuminate\Database\Eloquent\Builder<static(App\Http\Draft)>
-scopes.php:92 $badQueried = Article::query()->popular('x') => Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article>
-scopes.php:100 $long = $this->long() => $this(App\Http\DraftBuilder)
-scopes.php:101 $native = $this->hidden() => int
+scopes.php:68 $onRaw = $raw->active() => mixed
+scopes.php:69 $onModel = $model->active() => mixed
+scopes.php:70 $onEither = $either->active() => mixed
+scopes.php:71 $onMixed = $mixed->active() => Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article|App\Models\Scoped\Story>
+scopes.php:72 $onMixedLong = $mixed->long() => Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article|App\Models\Scoped\Story>
+scopes.php:73 $onAny = $any->active() => mixed
+scopes.php:74 $onContract = $contract->active() => mixed
+scopes.php:75 $onBoth = $both->active() => Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article>|Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Review>
+scopes.php:84 $scoped = $builder->active() => Illuminate\Database\Eloquent\Builder<T>
+scopes.php:85 $scopedFirst = $builder->active()->first() => T|null
+scopes.php:92 $native = $this->popular(Article::query(), 3) => null
+scopes.php:93 $queried = static::query()->popular(3) => Illuminate\Database\Eloquent\Builder<static(App\Http\Draft)>
+scopes.php:94 $badQueried = Article::query()->popular('x') => Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article>
+scopes.php:102 $long = $this->long() => $this(App\Http\DraftBuilder)
+scopes.php:103 $native = $this->hidden() => int
 scopes.php:15:43 invalid-argument argument $flag of Illuminate\Database\Eloquent\Builder::active expects bool, 'no' given
 scopes.php:20:21 too-few-arguments Illuminate\Database\Eloquent\Builder::titled expects at least 1 arguments, 0 given
 scopes.php:26:45 invalid-argument argument $votes of Illuminate\Database\Eloquent\Builder::popular expects int, 'x' given
 scopes.php:28:42 invalid-argument argument $votes of App\Models\Scoped\Article::popular expects int, 'x' given
 scopes.php:35:16 too-many-arguments Illuminate\Database\Eloquent\Builder::count expects at most 0 arguments, 1 given
 scopes.php:42:65 invalid-argument argument $votes of Illuminate\Database\Eloquent\Relations\HasMany::popular expects int, 'x' given
-scopes.php:65:1 missing-type-arguments App\Http\builders has parameter $raw with generic Illuminate\Database\Eloquent\Builder but no type arguments
-scopes.php:73:19 non-existent-method method Illuminate\Contracts\Database\Eloquent\Builder::active() does not exist
-scopes.php:90:19 void-result-used the result of popular is used, but it returns void
-scopes.php:92:49 invalid-argument argument $votes of Illuminate\Database\Eloquent\Builder::popular expects int, 'x' given
+scopes.php:66:1 missing-type-arguments App\Http\builders has parameter $raw with generic Illuminate\Database\Eloquent\Builder but no type arguments
+scopes.php:74:19 non-existent-method method Illuminate\Contracts\Database\Eloquent\Builder::active() does not exist
+scopes.php:92:19 void-result-used the result of popular is used, but it returns void
+scopes.php:94:49 invalid-argument argument $votes of Illuminate\Database\Eloquent\Builder::popular expects int, 'x' given
 trashed.php:11 $trashed = Parcel::factory()->trashed() => Database\Factories\ParcelFactory<App\Models\Parcel>
 trashed.php:12 $created = Parcel::factory()->trashed()->create() => App\Models\Parcel
 trashed.php:13 $dated = Parcel::factory()->trashed('2024-01-01')->create() => App\Models\Parcel

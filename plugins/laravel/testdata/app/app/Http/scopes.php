@@ -61,8 +61,9 @@ function scopes(Article $article): void
  * @param Builder<Article>|Builder<Story> $either
  * @param Builder<Article|Story> $mixed
  * @param Builder<*> $any
+ * @param Builder<Article>|Builder<Review> $both
  */
-function builders(Builder $raw, Builder $model, $either, $mixed, $any, \Illuminate\Contracts\Database\Eloquent\Builder $contract): void
+function builders(Builder $raw, Builder $model, $either, $mixed, $any, \Illuminate\Contracts\Database\Eloquent\Builder $contract, $both): void
 {
     $onRaw = $raw->active();
     $onModel = $model->active();
@@ -71,6 +72,7 @@ function builders(Builder $raw, Builder $model, $either, $mixed, $any, \Illumina
     $onMixedLong = $mixed->long();
     $onAny = $any->active();
     $onContract = $contract->active();
+    $onBoth = $both->active();
 }
 
 /**
