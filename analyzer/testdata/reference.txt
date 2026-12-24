@@ -3422,6 +3422,16 @@ mirroredsource.php:377:18 invalid-argument argument $shown of App\MirroredSource
 mirroredsource.php:379:18 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, null given
 mirroredsource.php:389:22 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, App\MirroredSource\Node given
 mirroredsource.php:392:22 invalid-argument argument $shown of App\MirroredSource\show expects App\MirroredSource\Shown, App\MirroredSource\Node|null given
+missingconstanttypes.php:13:3 mismatching-docblock-constant-type constant MissingConstantTypes\A::F has the value 1, which its documented type Traversable does not cover
+missingconstanttypes.php:15:3 missing-type-arguments MissingConstantTypes\A::I type with generic ArrayObject but no type arguments
+missingconstanttypes.php:5:3 missing-iterable-value-type MissingConstantTypes\A::A type with no value type in iterable type array
+missingconstanttypes.php:7:3 missing-iterable-value-type MissingConstantTypes\A::B type with no value type in iterable type iterable
+missingconstanttypes.php:11:3 missing-iterable-value-type MissingConstantTypes\A::E type with no value type in iterable type array
+missingconstanttypes.php:13:3 missing-iterable-value-type MissingConstantTypes\A::F type with no value type in iterable type Traversable
+missingconstanttypes.php:19:28 missing-iterable-value-type MissingConstantTypes\E::A type with no value type in iterable type array
+missingconstanttypes.php:20:33 missing-iterable-value-type MissingConstantTypes\I::A type with no value type in iterable type array
+missingconstanttypes.php:21:29 missing-iterable-value-type MissingConstantTypes\U::A type with no value type in iterable type array
+missingconstanttypes.php:23:36 missing-iterable-value-type class@anonymoustestdata/reference/missingconstanttypes.php:533::A type with no value type in iterable type array
 missingelements.php:20:10 invalid-argument argument $type of Missingelements\show expects Missingelements\Nothing, non-empty-array<string, array{b: int}|array{b?: int, c: 1}> given
 missingelements.php:21:10 invalid-argument argument $type of Missingelements\show expects Missingelements\Nothing, array{b?: int, c: 1} given
 missingelements.php:23:10 invalid-argument argument $type of Missingelements\show expects Missingelements\Nothing, array{a: array{b?: int, c: 1}} given

@@ -95,6 +95,8 @@ func (a *Analyzer) memberMissingTypes(decl codex.ClassLike, in codex.Class) {
 				continue
 			}
 			a.iterableValues(typ, missingType{where, place{tag: whereType}, memberHead(m)})
+		case m.Kind() == symbols.Constant:
+			a.iterableValues(m.DocType(), missingType{subject{class: in.Name(), name: m.Name()}, place{tag: whereType}, memberHead(m)})
 		}
 	}
 }
