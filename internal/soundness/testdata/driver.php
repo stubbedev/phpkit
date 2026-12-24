@@ -216,6 +216,13 @@ if (isset($argv[5])) {
     }
 }
 $GLOBALS['phpkit recorder']->begin(-1);
+foreach (require "$dir/$target.loads" as $loaded) {
+    try {
+        require_once "$dir/$loaded";
+    } catch (\Throwable $e) {
+        $GLOBALS['phpkit recorder']->escaped($e);
+    }
+}
 try {
     require_once "$dir/$target";
 } catch (\Throwable $e) {

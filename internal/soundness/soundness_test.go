@@ -55,11 +55,13 @@ const (
 	workSuffix   = ".work"
 	workMode     = 0o700
 	callsSuffix  = ".calls"
+	loadsSuffix  = ".loads"
 	seenSuffix   = ".out"
 
 	mapOpen      = "<?php return [\n"
 	mapClose     = "];"
 	mapEntry     = "%s => %s,\n"
+	listEntry    = "%s,\n"
 	callEntry    = "function () { %s },\n"
 	callStart    = "\nfunction () {"
 	callMark     = "call"
@@ -227,9 +229,45 @@ func (p *program) write() {
 		}
 		p.save(codextest.Base(f), instrument(f.Tree.Program().Node(), f.Src, p.results[i]))
 		p.save(codextest.Base(f)+callsSuffix, p.g.calls(f))
+		p.save(codextest.Base(f)+loadsSuffix, p.loads(i))
 	}
 	classes.WriteString(mapClose)
 	p.save(classMapName, classes.String())
+}
+
+// loads are the other files that declare the functions a file calls, which
+// PHP has no autoloading for.
+func (p *program) loads(i int) string {
+	declaring := map[string]string{}
+	for _, f := range p.files {
+		declaring[p.absolute(f.Path)] = codextest.Base(f)
+	}
+	var b strings.Builder
+	b.WriteString(mapOpen)
+	f, loaded := p.files[i], map[string]bool{}
+	for id := range f.Tree.NumNodes() {
+		for _, c := range p.results[i].Callees(ast.NodeID(id)) {
+			fn, ok := p.cb.Function(c.Name)
+			if c.Class != token.TextNone || !ok {
+				continue
+			}
+			name, ours := declaring[fn.File().Path()]
+			if ours && name != codextest.Base(f) && !loaded[name] {
+				loaded[name] = true
+				fmt.Fprintf(&b, listEntry, quote(name))
+			}
+		}
+	}
+	b.WriteString(mapClose)
+	return b.String()
+}
+
+func (p *program) absolute(path string) string {
+	abs, err := filepath.Abs(path)
+	if err != nil {
+		p.t.Fatal(err)
+	}
+	return abs
 }
 
 func (g *sampler) calls(f codextest.File) string {
