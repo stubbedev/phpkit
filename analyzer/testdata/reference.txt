@@ -5209,6 +5209,13 @@ statictruthiness.php:38:140 invalid-argument argument $values of PHPStan\dumpTyp
 subclassreceivers.php:38:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Subclassreceivers\Fulfilled<int>|Subclassreceivers\Promised<string> given
 subclassreceivers.php:39:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Subclassreceivers\Promised<int> given
 subclassreceivers.php:40:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string given
+taggedstatics.php:6:21 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<string, int> given
+taggedstatics.php:9:21 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<string, int> given
+taggedstatics.php:11:3 invalid-docblock-tag the @var tag does not name the variable it describes
+taggedstatics.php:12:21 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{} given
+taggedstatics.php:13:21 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{} given
+taggedstatics.php:16:21 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int|null given
+taggedstatics.php:3:19 unused-local-parameter TaggedStatics\f never uses its parameter $k
 templateclassnew.php:15:11 possibly-invalid-throw throwing (TValue&TException)|object|TException, which might not be Throwable
 templateclassnew.php:24:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, T given
 templateconditions.php:9:88 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Templateconditions\Box<int|string> given
