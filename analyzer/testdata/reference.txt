@@ -2499,6 +2499,8 @@ idempotenttemplates.php:34:337 invalid-operand . on mixed and 'a'
 idempotenttemplates.php:35:84 non-existent-method method object::foo() does not exist
 idempotenttemplates.php:35:81 unresolvable-template-type Idempotenttemplates\id cannot infer its template type T from the arguments
 idempotenttemplates.php:35:96 unresolvable-template-type Idempotenttemplates\id cannot infer its template type T from the arguments
+immutablestatics.php:22:16 absent-coalesced-offset self::$sizes[$s] on the left side of ?? is never set
+immutablestatics.php:29:11 invalid-offset-unset offset string cannot be unset on array{}
 inlineproperties.php:14:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<string, string|Stringable|false> given
 inlineproperties.php:14:36 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<string, string|Stringable|false> given
 inlineproperties.php:14:59 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<string, string|Stringable|false> given
