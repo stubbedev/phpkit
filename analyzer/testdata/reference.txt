@@ -4541,12 +4541,14 @@ rawgenerics.php:31:56 invalid-argument argument $values of PHPStan\dumpType expe
 readonlyoffsets.php:10:5 missing-iterable-value-type ReadonlyOffsets\N::__construct has parameter $xs with no value type in iterable type array
 readonlyoffsets.php:12:9 readonly-property-write property ReadonlyOffsets\N::$as is readonly here
 readonlyoffsets.php:17:15 readonly-property-write property ReadonlyOffsets\N::$xs is readonly here
-readonlyoffsets.php:34:9 readonly-property-write property ReadonlyOffsets\D::$a is readonly here
+readonlyoffsets.php:35:9 readonly-doc-write property ReadonlyOffsets\D::$as is readonly here
+readonlyoffsets.php:34:9 readonly-doc-write property ReadonlyOffsets\D::$a is readonly here
 readonlyoffsets.php:41:15 readonly-doc-write property ReadonlyOffsets\D::$xs is readonly here
 readonlyoffsets.php:42:15 invalid-unset readonly property ReadonlyOffsets\D::$a cannot be unset
 readonlyoffsets.php:43:9 readonly-doc-write property ReadonlyOffsets\D::$xs is readonly here
 readonlyoffsets.php:49:11 readonly-doc-write property ReadonlyOffsets\D::$xs is readonly here
 readonlyoffsets.php:50:11 invalid-unset readonly property ReadonlyOffsets\D::$a cannot be unset
+readonlyoffsets.php:58:9 readonly-doc-write property ReadonlyOffsets\Pr::$type is readonly here
 recursiveclosures.php:5:37 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{k: int} given
 recursiveclosures.php:6:15 impossible-isset $f['j'] in isset() is never set
 recursiveclosures.php:6:97 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{k: int, j: 0} given

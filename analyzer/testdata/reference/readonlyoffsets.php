@@ -49,3 +49,17 @@ function outside(D $d): void
     unset($d->xs['a']);
     unset($d->a);
 }
+
+/** @psalm-immutable */
+class Pr
+{
+    public function __construct(public string $as = 'o', public ?U $type = null)
+    {
+        $this->type = self::norm($type);
+    }
+
+    private static function norm(?U $x): ?U
+    {
+        return $x;
+    }
+}
