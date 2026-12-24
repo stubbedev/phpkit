@@ -9,3 +9,4 @@ phpstan vendor/laravel/framework/src/Illuminate/Http/Client/Batch.php 367 static
 phpstan vendor/laravel/framework/src/Illuminate/Http/Client/Pool.php 69 staticMethod.dynamicCall instancehandler.php
 phpstan vendor/laravel/framework/src/Illuminate/Bus/Dispatcher.php 176 callable.nonCallable unresolvedqueue.php
 psalm vendor/laravel/framework/src/Illuminate/Bus/Dispatcher.php 176 PossiblyNullFunctionCall unresolvedqueue.php
+phpstan vendor/guzzlehttp/promises/src/Utils.php 87 return.unusedType inspectfulfilled.php
