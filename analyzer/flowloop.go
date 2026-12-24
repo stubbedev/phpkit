@@ -487,8 +487,8 @@ func (a *Analyzer) enter(cond ast.Expr, s *scope) (*scope, tested) {
 }
 
 func (a *Analyzer) enterTest(cond ast.Expr, s *scope) (*scope, tested) {
-	a.loopTest = cond.Span()
-	defer func() { a.loopTest = ast.Span{} }()
+	a.loopTail = conjoinedTail(cond)
+	defer func() { a.loopTail = ast.Expr{} }()
 	return a.enter(cond, s)
 }
 

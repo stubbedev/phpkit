@@ -62,7 +62,7 @@ type Analyzer struct {
 	awaited         ast.Expr
 	passed          *scope
 	silent          codeSet
-	loopTest        ast.Span
+	loopTail        ast.Expr
 	undefinedRead   undefinedRead
 	testedWhole     ast.NodeID
 	outsideRead     codeSet

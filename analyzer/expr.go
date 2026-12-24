@@ -1966,9 +1966,9 @@ func (a *Analyzer) shortCircuit(op token.Kind, left, right ast.Expr, s *scope) {
 	if chained {
 		a.awaited = inner.Right()
 	}
-	conjoined := continueWhen && at == a.loopTest
+	conjoined := right == a.loopTail
 	if conjoined {
-		a.loopTest = left.Span()
+		a.loopTail = conjoinedTail(left)
 	}
 	held := a.expr(left, s)
 	a.booleanOperand(held, op.Text(), at)
@@ -1979,7 +1979,7 @@ func (a *Analyzer) shortCircuit(op token.Kind, left, right ast.Expr, s *scope) {
 		a.passTest(left, rest, continueWhen)
 	}
 	if conjoined {
-		a.loopTest = right.Span()
+		a.loopTail = conjoinedTail(right)
 	}
 	alternative := a.flow.mixed.alternative
 	a.flow.mixed.alternative = alternative || !continueWhen && right.Kind() == ast.KindAssign
@@ -2008,6 +2008,13 @@ func (a *Analyzer) shortCircuit(op token.Kind, left, right ast.Expr, s *scope) {
 		return
 	}
 	a.release(rest)
+}
+
+func conjoinedTail(test ast.Expr) ast.Expr {
+	if b, ok := ast.As[ast.Binary](test); ok && b.Op().Connective() == token.BooleanAnd {
+		return b.Right()
+	}
+	return ast.Expr{}
 }
 
 // passTest narrows the scope of what runs after an operand of && or || that let
