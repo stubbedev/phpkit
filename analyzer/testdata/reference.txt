@@ -445,6 +445,23 @@ callableclasses.php:26:10 invalid-class-constant-fetch constant SIZE fetched on 
 callableclasses.php:26:10 mixed-conversion echo cannot convert mixed
 callableclasses.php:28:14 invalid-class-constant-fetch constant class fetched on callable
 callableclasses.php:28:14 mixed-conversion echo cannot convert mixed
+callableconstants.php:85:5 mismatching-docblock-constant-type constant CallableConstants\Misfits::GONE has the value 'no_such_function', which its documented type callable does not cover
+callableconstants.php:87:5 mismatching-docblock-constant-type constant CallableConstants\Misfits::RETURNS has the value 'strlen', which its documented type callable(string): string does not cover
+callableconstants.php:89:5 mismatching-docblock-constant-type constant CallableConstants\Misfits::TAKES has the value 'strlen', which its documented type callable(array<int>): int does not cover
+callableconstants.php:91:5 mismatching-docblock-constant-type constant CallableConstants\Misfits::FEWER has the value 'strlen', which its documented type callable(): int does not cover
+callableconstants.php:93:5 mismatching-docblock-constant-type constant CallableConstants\Misfits::MORE has the value 'strlen', which its documented type callable(string, int): int does not cover
+callableconstants.php:95:5 mismatching-docblock-constant-type constant CallableConstants\Misfits::CLOSED has the value 'strlen', which its documented type Closure(string): int does not cover
+callableconstants.php:97:5 mismatching-docblock-constant-type constant CallableConstants\Misfits::INSTANCE has the value array{'CallableConstants\\Named', 'inst'}, which its documented type callable does not cover
+callableconstants.php:99:5 mismatching-docblock-constant-type constant CallableConstants\Misfits::NOMETHOD has the value array{'CallableConstants\\Named', 'gone'}, which its documented type callable does not cover
+callableconstants.php:101:5 mismatching-docblock-constant-type constant CallableConstants\Misfits::PERHAPS has the value 'CallableConstants\\Open::gone', which its documented type callable does not cover
+callableconstants.php:103:5 mismatching-docblock-constant-type constant CallableConstants\Misfits::NOCLASS has the value array{'CallableConstants\\None', 'gone'}, which its documented type callable does not cover
+callableconstants.php:105:5 mismatching-docblock-constant-type constant CallableConstants\Misfits::TABLE has the value array{a: 'strlen', b: 'trim'}, which its documented type array<string, callable(string): int> does not cover
+callableconstants.php:107:5 mismatching-docblock-constant-type constant CallableConstants\Misfits::SHAPE has the value array{a: 'strlen', b: 1}, which its documented type array{a: callable(string): int, b: float} does not cover
+callableconstants.php:109:5 mismatching-docblock-constant-type constant CallableConstants\Misfits::EITHER has the value 'no_such_function', which its documented type callable|int does not cover
+callableconstants.php:111:5 mismatching-docblock-constant-type constant CallableConstants\Misfits::IMPURE has the value 'CallableConstants\\impure', which its documented type pure-callable(string): int does not cover
+callableconstants.php:113:5 mismatching-docblock-constant-type constant CallableConstants\Misfits::PLAINIMPURE has the value 'CallableConstants\\impure', which its documented type pure-callable does not cover
+callableconstants.php:116:12 invalid-property-default the default of property $impure of CallableConstants\Misfits is 'CallableConstants\\impure', which pure-callable(string): int does not accept
+callableconstants.php:118:12 invalid-property-default the default of property $plain of CallableConstants\Misfits is 'CallableConstants\\impure', which pure-callable does not accept
 callableguards.php:9:13 impossible-condition !\is_callable($config['handler']) is always false
 callableguards.php:8:49 unused-assignment value assigned to $config['handler'] is never read
 callableguards.php:12:78 impossible-condition !is_callable($config['handler']) is always false

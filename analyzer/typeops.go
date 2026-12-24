@@ -348,7 +348,7 @@ func (a *Analyzer) atomAccepted(declared, atom, given types.Type) acceptance {
 		callable = a.cb.NamesCallable(atom.Literal())
 	}
 	switch {
-	case accepted, a.covered(declared, atom), a.implicitlyAccepted(declared, atom), a.withinLower(declared, atom), a.callableItemsFit(declared, atom):
+	case accepted, a.covered(declared, atom), a.implicitlyAccepted(declared, atom), a.withinLower(declared, atom), a.callableItemsFit(declared, atom, a.acceptsEvery, a.checkAccepts):
 		return acceptsAll
 	case literal && callable == types.MaybeTruthy && a.strict&StrictMaybes == 0:
 		return acceptsSome
@@ -944,7 +944,13 @@ func (a *Analyzer) widenParamFloats(t types.Type) types.Type {
 	})
 }
 
-func (a *Analyzer) callableItemsFit(declared, given types.Type) bool {
+func (a *Analyzer) acceptsEvery(declared, given types.Type) bool {
+	return a.accepts(declared, given) == acceptsAll
+}
+
+type fitness func(declared, given types.Type) bool
+
+func (a *Analyzer) callableItemsFit(declared, given types.Type, item, whole fitness) bool {
 	if given.Kind() != types.KindShape {
 		return false
 	}
@@ -954,13 +960,13 @@ func (a *Analyzer) callableItemsFit(declared, given types.Type) bool {
 		}
 		spec := given.Spec()
 		named := false
-		for i, item := range spec.Items {
-			want := itemWanted(d, item.Key())
-			if a.anyOf(want, func(w types.Type) bool { return callableKind(w) || isArray(w) }) && a.accepts(want, item.Value()) == acceptsAll {
-				spec.Items[i], named = a.arena.ShapeItem(item.Key(), want, item.Optional()), true
+		for i, held := range spec.Items {
+			want := itemWanted(d, held.Key())
+			if a.anyOf(want, func(w types.Type) bool { return callableKind(w) || isArray(w) }) && item(want, held.Value()) {
+				spec.Items[i], named = a.arena.ShapeItem(held.Key(), want, held.Optional()), true
 			}
 		}
-		return named && a.checkAccepts(d, a.arena.Shape(spec))
+		return named && whole(d, a.arena.Shape(spec))
 	})
 }
 
@@ -1065,6 +1071,7 @@ func (a *Analyzer) calleeParams(c namedCallee) []parameter {
 }
 
 func (a *Analyzer) calleeCallable(c namedCallee, spec types.CallableSpec) types.Type {
+	spec.Pure = c.member.Doc()&codex.Pure != 0
 	if c.class == (codex.Class{}) {
 		return a.callableFrom(spec, a.calleeParams(c), a.expand(a.functionReturnType(c.member)))
 	}

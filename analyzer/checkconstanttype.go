@@ -34,7 +34,7 @@ func (a *Analyzer) constantDocType(in codex.Class, m codex.Member) {
 		if a.beyondNative(native, doc) {
 			a.breach(MismatchingDocblockConstantType, memberHead(m), msgConstantNative, in.Name(), m.Name(), doc.Describe(), native.Describe())
 		}
-	case !a.check.Contains(doc, value):
+	case !a.covers(doc, value):
 		a.breach(MismatchingDocblockConstantType, memberHead(m), msgConstantDocType, in.Name(), m.Name(), value.Describe(), doc.Describe())
 	}
 }
