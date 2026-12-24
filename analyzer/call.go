@@ -3265,6 +3265,7 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 	unchecked := !nullsafe && !object.Benevolent() && a.enabled.has(c.possiblyNull) && !a.silent.has(c.possiblyNull) && slices.ContainsFunc(a.typeBuf[mark:end], isNull)
 	var invalid, scalar types.Type
 	nulls, others := 0, 0
+	unknown := false
 	loose := a.strict&StrictMaybes == 0 && (x.guarded || slices.ContainsFunc(a.typeBuf[mark:end], func(atom types.Type) bool {
 		if atom.Kind() != types.KindNamed {
 			return false
@@ -3355,13 +3356,17 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 				}
 				return a.arena.Mixed(types.MixedAny)
 			}
-			a.unknownReceivers(a.typeBuf[i+1:end], x, s)
+			if a.unknownObject(atom) {
+				unknown = true
+				continue
+			}
 			return types.Type{}
 		}
 		if loose && atom.Kind() == types.KindNamed && !x.has(k) {
 			continue
 		}
-		if unchecked {
+		quiet := unchecked || slices.ContainsFunc(a.typeBuf[mark:end], a.unknownObject)
+		if quiet {
 			a.quiet++
 		}
 		a.union.opened = joins
@@ -3370,7 +3375,7 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 		}
 		t, ok := a.member(x, k, receiver)
 		a.union.opened = false
-		if unchecked {
+		if quiet {
 			a.quiet--
 		}
 		if !ok {
@@ -3388,6 +3393,9 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 			return a.arena.Union(held, a.arena.Null())
 		}
 		a.typeBuf = append(a.typeBuf, t)
+	}
+	if unknown && len(a.typeBuf) == end {
+		return types.Type{}
 	}
 	if object.Benevolent() && others > 0 {
 		nulls, invalid = 0, types.Type{}
@@ -3418,15 +3426,8 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 	return a.arena.Union(a.typeBuf[end:]...)
 }
 
-func (a *Analyzer) unknownReceivers(atoms []types.Type, x access, s *scope) {
-	for _, atom := range atoms {
-		if atom.Kind() != types.KindNamed {
-			continue
-		}
-		if _, known := a.classNamed(atom.Class()); !known {
-			a.knownClass(atom.Class(), x, s)
-		}
-	}
+func (a *Analyzer) unknownObject(atom types.Type) bool {
+	return atom.Kind() == types.KindNamed && a.undeclaredClass(atom.Class())
 }
 
 func (a *Analyzer) heldByOthers(atoms []types.Type, x access, missing types.Type, s *scope) types.Type {

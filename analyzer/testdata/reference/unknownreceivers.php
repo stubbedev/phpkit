@@ -21,3 +21,25 @@ function mixed(array $mixed): void
         $limiter->consume(1);
     }
 }
+
+final class Store
+{
+    public function expire(string $key): bool|self { return $this; }
+
+    public function setEx(string $key): bool { return true; }
+}
+
+final class Handler
+{
+    public function __construct(private \Unknownreceivers\Missing|Store $redis) {}
+
+    public function touch(string $key): bool
+    {
+        return $this->redis->expire($key);
+    }
+
+    public function put(string $key): bool
+    {
+        return $this->redis->setex($key);
+    }
+}

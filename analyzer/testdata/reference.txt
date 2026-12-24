@@ -5225,6 +5225,12 @@ unknownreceivers.php:13:9 non-existent-class class Unknownreceivers\Absent does 
 unknownreceivers.php:13:9 non-existent-class class Unknownreceivers\Missing does not exist
 unknownreceivers.php:18:16 non-existent-class class Unknownreceivers\Missing does not exist
 unknownreceivers.php:21:9 non-existent-class class Unknownreceivers\Missing does not exist
+unknownreceivers.php:27:5 too-wide-return-type Unknownreceivers\Store::expire never returns bool, so it can be removed from the return type
+unknownreceivers.php:34:33 non-existent-class class Unknownreceivers\Missing does not exist
+unknownreceivers.php:34:33 non-existent-class class Unknownreceivers\Missing does not exist
+unknownreceivers.php:38:16 non-existent-class class Unknownreceivers\Missing does not exist
+unknownreceivers.php:38:9 possibly-invalid-return-statement Unknownreceivers\Handler::touch returns bool|Unknownreceivers\Store, declared bool
+unknownreceivers.php:43:16 non-existent-class class Unknownreceivers\Missing does not exist
 unsealeddocs.php:9:34 invalid-docblock phpdoc: expected ">", found ","
 unsealeddocs.php:11:1 missing-iterable-value-type Unsealeddocs\f has parameter $c with no value type in iterable type array
 unsealeddocs.php:11:1 missing-iterable-value-type Unsealeddocs\f has parameter $e with no value type in iterable type list
