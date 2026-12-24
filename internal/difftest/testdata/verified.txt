@@ -22,3 +22,14 @@ max-strict vendor/guzzlehttp/guzzle/src/Handler/StreamHandler.php 1269 possibly-
 level8 vendor/guzzlehttp/guzzle/src/Handler/StreamHandler.php 1269 possibly-undefined-array-index wrapperdata.php
 level9 vendor/guzzlehttp/guzzle/src/Handler/StreamHandler.php 1269 possibly-undefined-array-index wrapperdata.php
 psalm vendor/guzzlehttp/guzzle/src/Handler/CurlShareHandleState.php 193 mixed-assignment unknownsource.php
+max-strict vendor/symfony/error-handler/Resources/views/trace.html.php 28 mixed-array-access repeatedoffset.php
+level5 vendor/symfony/error-handler/Resources/views/logs.html.php 44 possibly-undefined-variable emptiedlogs.php
+level5 vendor/symfony/error-handler/Resources/views/logs.html.php 62 possibly-undefined-variable emptiedlogs.php
+level8 vendor/symfony/error-handler/Resources/views/logs.html.php 44 possibly-undefined-variable emptiedlogs.php
+level8 vendor/symfony/error-handler/Resources/views/logs.html.php 62 possibly-undefined-variable emptiedlogs.php
+level9 vendor/symfony/error-handler/Resources/views/logs.html.php 44 possibly-undefined-variable emptiedlogs.php
+level9 vendor/symfony/error-handler/Resources/views/logs.html.php 62 possibly-undefined-variable emptiedlogs.php
+psalm vendor/symfony/error-handler/DebugClassLoader.php 613 mixed-assignment annotatedparameters.php
+psalm vendor/symfony/error-handler/DebugClassLoader.php 614 mixed-array-offset annotatedparameters.php
+psalm vendor/symfony/error-handler/Resources/views/traces.html.php 13 mixed-assignment templatemethod.php
+psalm vendor/symfony/error-handler/Resources/views/traces.html.php 41 mixed-assignment templatemethod.php

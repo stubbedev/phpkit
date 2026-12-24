@@ -43,3 +43,4 @@ vendor/symfony/process
 vendor/symfony/event-dispatcher
 vendor/symfony/uid
 vendor/guzzlehttp/guzzle
+vendor/symfony/error-handler

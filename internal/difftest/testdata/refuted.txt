@@ -93,3 +93,14 @@ psalm vendor/guzzlehttp/guzzle/src/Pool.php 519 PossiblyUndefinedArrayOffset cal
 psalm vendor/guzzlehttp/guzzle/src/Pool.php 527 PossiblyNullFunctionCall callableoption.php
 psalm vendor/guzzlehttp/guzzle/src/Pool.php 532 PossiblyUndefinedArrayOffset callableoption.php
 psalm vendor/guzzlehttp/guzzle/src/Pool.php 534 PossiblyNullFunctionCall callableoption.php
+phpstan vendor/symfony/error-handler/DebugClassLoader.php 437 assign.propertyType namedstaticoffset.php
+phpstan vendor/symfony/error-handler/DebugClassLoader.php 557 assign.propertyType namedstaticoffset.php
+phpstan vendor/symfony/error-handler/DebugClassLoader.php 682 assign.propertyType namedstaticoffset.php
+phpstan vendor/symfony/error-handler/DebugClassLoader.php 723 assign.propertyType namedstaticoffset.php
+phpstan vendor/symfony/error-handler/ErrorRenderer/HtmlErrorRenderer.php 568 offsetAccess.notFound tokenizedcontext.php
+phpstan vendor/symfony/error-handler/ErrorRenderer/HtmlErrorRenderer.php 578 offsetAccess.notFound tokenizedcontext.php
+psalm vendor/symfony/error-handler/ErrorHandler.php 622 PossiblyInvalidMethodCall foundhandler.php
+psalm vendor/symfony/error-handler/ErrorHandler.php 633 PossiblyInvalidMethodCall foundhandler.php
+psalm vendor/symfony/error-handler/ErrorHandler.php 651 PossiblyInvalidMethodCall foundhandler.php
+psalm vendor/symfony/error-handler/Error/FatalError.php 52 MixedArrayAssignment rewrittenoffset.php
+psalm vendor/symfony/error-handler/Error/FatalError.php 54 MixedArrayAssignment rewrittenoffset.php
