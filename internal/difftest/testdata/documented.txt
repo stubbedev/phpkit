@@ -10,7 +10,7 @@ precision non-existent-constant                   0 / 0       100.0%
 precision too-few-arguments                       0 / 0       100.0%
 precision too-many-arguments                      0 / 0       100.0%
 precision invalid-argument                        0 / 0       100.0%
-precision possibly-invalid-argument               0 / 0       100.0%
+precision possibly-invalid-argument               1 / 1       100.0%
 precision invalid-return-statement                1 / 1       100.0%
 precision possibly-invalid-return-statement       0 / 0       100.0%
 precision null-method-call                        0 / 0       100.0%
@@ -43,7 +43,7 @@ precision extend-final-class                      0 / 0       100.0%
 precision invalid-override-attribute              0 / 0       100.0%
 precision invalid-named-argument                  0 / 0       100.0%
 precision undefined-array-index                   0 / 0       100.0%
-precision possibly-undefined-array-index          0 / 0       100.0%
+precision possibly-undefined-array-index          1 / 1       100.0%
 precision invalid-array-access                    0 / 0       100.0%
 precision invalid-operand                         0 / 0       100.0%
 precision array-to-string-conversion              0 / 0       100.0%
@@ -70,6 +70,7 @@ precision possibly-invalid-function-call          0 / 0       100.0%
 precision invalid-throw                           0 / 0       100.0%
 precision possibly-invalid-throw                  0 / 0       100.0%
 precision non-nullable-coalesce                   0 / 0       100.0%
+precision absent-coalesced-offset                 1 / 1       100.0%
 precision invalid-param-default                   0 / 0       100.0%
 precision template-argument-out-of-bound          0 / 0       100.0%
 precision invalid-array-offset                    0 / 0       100.0%
@@ -93,6 +94,7 @@ precision invalid-destructuring                   0 / 0       100.0%
 precision excess-type-arguments                   0 / 0       100.0%
 precision invalid-array-unpacking                 0 / 0       100.0%
 precision unresolvable-argument-type              0 / 0       100.0%
+precision invalid-step-operand                    1 / 1       100.0%
 precision invalid-enum-member                     0 / 0       100.0%
 precision duplicate-enum-value                    0 / 0       100.0%
 precision invalid-ancestor-kind                   0 / 0       100.0%
@@ -221,7 +223,7 @@ precision forbidden-function                      0 / 0       100.0%
 precision unproven-argument                       0 / 0       100.0%
 precision foreach-reference-overwrite             0 / 0       100.0%
 precision duplicate-function                      0 / 0       100.0%
-precision all                                     4 / 4       100.0%
+precision all                                     8 / 8       100.0%
 recall    UndefinedVariable                       1 / 1       100.0%
 recall    UndefinedGlobalVariable                 0 / 0       100.0%
 recall    PossiblyUndefinedVariable               0 / 0       100.0%
@@ -258,7 +260,7 @@ recall    InvalidReturnStatement                  1 / 1       100.0%
 recall    NullableReturnStatement                 0 / 0       100.0%
 recall    FalsableReturnStatement                 0 / 0       100.0%
 recall    LessSpecificReturnStatement             0 / 0       100.0%
-recall    MixedReturnStatement                    0 / 1         0.0%
+recall    MixedReturnStatement                    0 / 2         0.0%
 recall    MixedReturnTypeCoercion                 0 / 0       100.0%
 recall    NullReference                           0 / 0       100.0%
 recall    PossiblyNullReference                   0 / 0       100.0%
@@ -308,8 +310,8 @@ recall    InvalidNamedArgument                    0 / 0       100.0%
 recall    PossiblyUndefinedArrayOffset            0 / 0       100.0%
 recall    PossiblyUndefinedIntArrayOffset         0 / 0       100.0%
 recall    PossiblyUndefinedStringArrayOffset      0 / 0       100.0%
-recall    InvalidArrayOffset                      0 / 0       100.0%
-recall    PossiblyInvalidArrayOffset              0 / 0       100.0%
+recall    InvalidArrayOffset                      1 / 1       100.0%
+recall    PossiblyInvalidArrayOffset              1 / 1       100.0%
 recall    MixedArrayOffset                        0 / 0       100.0%
 recall    InvalidArrayAccess                      0 / 0       100.0%
 recall    PossiblyInvalidArrayAccess              0 / 0       100.0%
@@ -319,7 +321,7 @@ recall    MixedArrayAccess                        0 / 0       100.0%
 recall    InvalidArrayAssignment                  0 / 0       100.0%
 recall    PossiblyInvalidArrayAssignment          0 / 0       100.0%
 recall    MixedArrayAssignment                    0 / 0       100.0%
-recall    InvalidOperand                          0 / 0       100.0%
+recall    InvalidOperand                          1 / 1       100.0%
 recall    PossiblyInvalidOperand                  0 / 0       100.0%
 recall    PossiblyNullOperand                     0 / 0       100.0%
 recall    PossiblyFalseOperand                    0 / 0       100.0%
@@ -343,7 +345,7 @@ recall    PossiblyNullIterator                    0 / 0       100.0%
 recall    PossiblyFalseIterator                   0 / 0       100.0%
 recall    InvalidFunctionCall                     0 / 0       100.0%
 recall    PossiblyInvalidFunctionCall             0 / 0       100.0%
-recall    PossiblyNullFunctionCall                0 / 0       100.0%
+recall    PossiblyNullFunctionCall                1 / 1       100.0%
 recall    MixedFunctionCall                       0 / 0       100.0%
 recall    InvalidThrow                            0 / 0       100.0%
 recall    InvalidParamDefault                     0 / 0       100.0%
@@ -496,10 +498,11 @@ recall    InvalidStringClass                      0 / 0       100.0%
 recall    MixedAssignment                         0 / 0       100.0%
 recall    ReferenceReusedFromConfusingScope       0 / 0       100.0%
 recall    DuplicateFunction                       0 / 0       100.0%
-recall    all                                     4 / 7        57.1%
+recall    all                                     8 / 12       66.7%
 
 
 testdata/documented/documented.php:19 InvalidReturnType The declared return type 'Sample\Missing' for Sample\Documented::counted is incorrect, got 'int<0, max>'
 testdata/documented/documented.php:28 MixedReturnStatement Could not infer a return type
+testdata/documented/mapped.php:15 MixedReturnStatement Could not infer a return type
 testdata/documented/silenced.php:10 MixedArgument Argument 1 of echo cannot be mixed, expecting string
 

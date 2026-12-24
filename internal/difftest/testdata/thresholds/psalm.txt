@@ -70,6 +70,7 @@ precision possibly-invalid-function-call 1.000
 precision invalid-throw 1.000
 precision possibly-invalid-throw 1.000
 precision non-nullable-coalesce 1.000
+precision absent-coalesced-offset 1.000
 precision invalid-param-default 1.000
 precision template-argument-out-of-bound 1.000
 precision invalid-array-offset 1.000
@@ -93,6 +94,7 @@ precision invalid-destructuring 1.000
 precision excess-type-arguments 1.000
 precision invalid-array-unpacking 1.000
 precision unresolvable-argument-type 1.000
+precision invalid-step-operand 1.000
 precision invalid-enum-member 1.000
 precision duplicate-enum-value 1.000
 precision invalid-ancestor-kind 1.000

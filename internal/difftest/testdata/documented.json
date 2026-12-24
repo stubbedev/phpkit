@@ -70,5 +70,59 @@
         "message": "Cannot find referenced variable $absent",
         "file_name": "testdata/documented/silenced.php",
         "file_path": "testdata/documented/silenced.php"
+    },
+    {
+        "severity": "error",
+        "line_from": 9,
+        "line_to": 9,
+        "type": "InvalidOperand",
+        "message": "Cannot add an array to a non-array 1",
+        "file_name": "testdata/documented/mapped.php",
+        "file_path": "testdata/documented/mapped.php"
+    },
+    {
+        "severity": "error",
+        "line_from": 15,
+        "line_to": 15,
+        "type": "InvalidArrayOffset",
+        "message": "Cannot access value on variable $resource using offset value of 'excluded', expecting 'path'",
+        "file_name": "testdata/documented/mapped.php",
+        "file_path": "testdata/documented/mapped.php"
+    },
+    {
+        "severity": "error",
+        "line_from": 15,
+        "line_to": 15,
+        "type": "MixedReturnStatement",
+        "message": "Could not infer a return type",
+        "file_name": "testdata/documented/mapped.php",
+        "file_path": "testdata/documented/mapped.php"
+    },
+    {
+        "severity": "error",
+        "line_from": 15,
+        "line_to": 15,
+        "type": "MixedReturnStatement",
+        "message": "Possibly-mixed return value",
+        "file_name": "testdata/documented/mapped.php",
+        "file_path": "testdata/documented/mapped.php"
+    },
+    {
+        "severity": "error",
+        "line_from": 21,
+        "line_to": 21,
+        "type": "PossiblyInvalidArrayOffset",
+        "message": "Cannot access value on variable (expression) using offset value of '0|1|2|3', expecting 1, 2 or 3",
+        "file_name": "testdata/documented/mapped.php",
+        "file_path": "testdata/documented/mapped.php"
+    },
+    {
+        "severity": "error",
+        "line_from": 26,
+        "line_to": 26,
+        "type": "PossiblyNullFunctionCall",
+        "message": "Cannot call function on possibly null value",
+        "file_name": "testdata/documented/mapped.php",
+        "file_path": "testdata/documented/mapped.php"
     }
 ]
