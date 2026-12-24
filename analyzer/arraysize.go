@@ -10,6 +10,8 @@ import (
 	"github.com/stubbedev/phpkit/types"
 )
 
+const provenEntriesLimit = 16
+
 type sizeChange func(args ast.Nodes[ast.Arg]) (int64, bool)
 
 var sizeChanges = map[string]sizeChange{
@@ -52,13 +54,55 @@ func (a *Analyzer) sizeLeft(call ast.Expr, s *scope) (arraySizeHeld, bool) {
 	if !ok || !a.refinable(array) {
 		return arraySizeHeld{}, false
 	}
+	size, ok := a.sizeOf(array, s)
+	if !ok {
+		return arraySizeHeld{}, false
+	}
+	return arraySizeHeld{array, size.name, size.each(func(held types.Type) types.Type { return a.resized(held, by) })}, true
+}
+
+func (a *Analyzer) sizeOf(array ast.Expr, s *scope) (variable, bool) {
 	of := array.Span().Text(a.src.Text)
 	for _, v := range s.vars {
 		if v.path && !v.typ.IsNil() && isSizeKey(v.name, of) {
-			return arraySizeHeld{array, v.name, v.each(func(size types.Type) types.Type { return a.resized(size, by) })}, true
+			return v, true
 		}
 	}
-	return arraySizeHeld{}, false
+	return variable{}, false
+}
+
+// leastEntries is how many entries the known size of a list proves beyond the
+// first one, which its type tells already.
+func (a *Analyzer) leastEntries(array ast.Expr, held types.Type, s *scope) int {
+	if held.IsNil() || !a.anyOf(held, plainList) || !a.refinable(array) {
+		return 0
+	}
+	size, ok := a.sizeOf(array, s)
+	if !ok {
+		return 0
+	}
+	least, ok := intMin(size.typ)
+	if !ok || least < 2 {
+		return 0
+	}
+	return int(min(least, provenEntriesLimit))
+}
+
+func plainList(t types.Type) bool { return t.Kind() == types.KindList }
+
+// holding gives the lists of a type their first entries.
+func (a *Analyzer) holding(t types.Type, entries int) types.Type {
+	return a.arena.Map(t, func(atom types.Type) (types.Type, bool) {
+		if !plainList(atom) {
+			return atom, true
+		}
+		key, value := a.keyValue(atom)
+		items := make([]types.Type, entries)
+		for i := range items {
+			items[i] = a.arena.ShapeItem(a.arena.IntLit(int64(i)), value, false)
+		}
+		return a.arena.Shape(types.ShapeSpec{Items: items, List: true, Unsealed: true, RestKey: key, RestValue: value}), true
+	})
 }
 
 func isSizeKey(key, array string) bool {

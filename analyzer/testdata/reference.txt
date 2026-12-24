@@ -1428,6 +1428,10 @@ countedarrays.php:31:12 invalid-argument argument $values of PHPStan\dumpType ex
 countedarrays.php:33:112 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int<2, max> given
 countedarrays.php:33:151 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int<0, max> given
 countedarrays.php:33:194 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int<1, max> given
+countedshapes.php:28:5 invalid-return-statement CountedShapes\closed returns non-empty-list<string>, declared array{string, string}
+countedshapes.php:39:11 invalid-argument argument $l of CountedShapes\takes expects array{string, string, ...<string>}, list<string> given
+countedshapes.php:44:15 invalid-argument argument $l of CountedShapes\takes expects array{string, string, ...<string>}, non-empty-list<string> given
+countedshapes.php:50:15 invalid-argument argument $l of CountedShapes\takes expects array{string, string, ...<string>}, non-empty-list<string> given
 deadbranches.php:17:2 missing-iterable-value-type Deadbranches\App::g has parameter $names with no value type in iterable type array
 deadbranches.php:17:2 missing-iterable-value-type Deadbranches\App::g has parameter $z with no value type in iterable type array
 deadbranches.php:11:8 redundant-condition $c instanceof Cmd is always true

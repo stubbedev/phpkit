@@ -34,6 +34,7 @@ type argument struct {
 	span     ast.Span
 	value    ast.Expr
 	variable string
+	entries  int
 }
 
 func (g argument) inferred() types.Type {
@@ -398,6 +399,7 @@ func (a *Analyzer) argument(at *argument, arg ast.Arg, i int, s *scope, d declar
 	default:
 		at.valued, at.passed = a.evaluate(arg.Value(), s), a.passedBefore(arg.Value(), s)
 	}
+	at.entries = a.leastEntries(arg.Value(), at.typ, s)
 }
 
 const (
@@ -826,6 +828,9 @@ func (a *Analyzer) invoke(c callee, args []argument, at ast.Span) (types.Type, [
 				continue
 			}
 			code, rejected := a.argumentCode(want, m.arg.typ)
+			if rejected && m.arg.entries > 0 {
+				_, rejected = a.argumentCode(want, a.holding(m.arg.typ, m.arg.entries))
+			}
 			a.coercedToString(want, m.arg.typ, m.arg.span)
 			if rejected {
 				code, rejected = a.argumentCode(want, a.untypedAs(want, m.arg))

@@ -871,6 +871,11 @@ func (a *Analyzer) returnStmt(r ast.Return, s *scope) {
 	if isVoid(t) {
 		t = a.arena.Null()
 	}
+	if entries := a.leastEntries(r.Value(), t, s); entries > 0 && a.accepts(a.declaredReturn(), t) != acceptsAll {
+		if holding := a.holding(t, entries); a.accepts(a.declaredReturn(), holding) == acceptsAll {
+			t = holding
+		}
+	}
 	a.returnedValue(t, r.Span())
 }
 
