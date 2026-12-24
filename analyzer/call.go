@@ -1236,9 +1236,6 @@ func yieldAll[T any](seq iter.Seq[T], yield func(T) bool) bool {
 func sameTemplate(x, y types.Type) bool { return x.Name() == y.Name() && x.Owner() == y.Owner() }
 
 func (a *Analyzer) bindTo(binds *[]bound, template, value types.Type) {
-	if a.contravariant && isUnknown(value) && !value.Explicit() {
-		return
-	}
 	inner := (*binds)[len(*binds):]
 	a.infer(template.Bound(), value, &inner)
 	value = a.fitting(template, a.arena.WithoutInstances(value), inner)

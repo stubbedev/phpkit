@@ -5277,6 +5277,10 @@ unsetoffsets.php:42:62 invalid-argument argument $values of PHPStan\dumpType exp
 unsetoffsets.php:42:99 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<int> given
 unsetoffsets.php:42:117 impossible-isset $s['a'] in isset() is never set
 unsetoffsets.php:42:138 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<int> given
+untypedclosurebinds.php:10:33 unread-property private property Untypedclosurebinds\Differ::$isEqual is never read
+untypedclosurebinds.php:16:20 unread-property private property Untypedclosurebinds\Printer::$untyped is never read
+untypedclosurebinds.php:19:20 unread-property private property Untypedclosurebinds\Printer::$typed is never read
+untypedclosurebinds.php:23:9 invalid-property-assignment-value property $untyped of Untypedclosurebinds\Printer expects Untypedclosurebinds\Differ<Untypedclosurebinds\Node>, Untypedclosurebinds\Differ<mixed> given
 uselessstatements.php:9:7 redundant-condition is_string($a = s()) is always true
 uselessstatements.php:10:7 impossible-condition !is_string($b = s()) is always false
 uselessstatements.php:11:7 redundant-condition is_string($c = $v) is always true
