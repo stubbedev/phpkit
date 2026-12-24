@@ -950,6 +950,13 @@ negatedchecks.php:20:10 impossible-condition !is_string($n = $l) is always false
 neverreceivers.php:6:2 missing-iterable-value-type Agreed\Neverreceivers\R::k has parameter $z with no value type in iterable type array
 neverreceivers.php:24:33 missing-parameter-type Agreed\Neverreceivers\R::out has parameter $a with no type
 neverreceivers.php:15:3 mismatching-docblock-var-type @var of $r3 is array<string, string>, which the assigned list does not allow
+objectitems.php:17:44 invalid-return-statement ObjectItems\c returns mixed, declared string
+objectitems.php:19:59 invalid-return-statement ObjectItems\d returns mixed, declared string
+objectitems.php:20:1 missing-iterable-value-type ObjectItems\e has parameter $o with no value type in iterable type array
+objectitems.php:21:1 missing-type-arguments ObjectItems\f has parameter $a with generic ArrayObject but no type arguments
+objectitems.php:21:39 invalid-return-statement ObjectItems\f returns mixed, declared string
+objectitems.php:23:49 invalid-return-statement ObjectItems\h returns null, declared string
+objectitems.php:25:62 invalid-return-statement ObjectItems\j returns mixed, declared string
 objectmethods.php:5:78 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string|null given
 objectmethods.php:6:81 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string|null given
 objectmethods.php:7:80 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string|null given

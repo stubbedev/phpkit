@@ -314,6 +314,7 @@ const (
 	TextPsalmExternalMutationFree = `Psalm\ExternalMutationFree`
 	TextDeprecatedClass           = "Deprecated"
 	TextArrayAccess               = "ArrayAccess"
+	TextArrayObject               = "ArrayObject"
 	TextCountable                 = "Countable"
 	TextThrowable                 = "Throwable"
 	TextDivisionByZero            = "DivisionByZeroError"

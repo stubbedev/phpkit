@@ -2846,6 +2846,9 @@ func (a *Analyzer) construct(n ast.New, k codex.Class, late types.Late, property
 		return object
 	}
 	unknown := a.arena.ExplicitMixed()
+	if holdsProperties(k, args) {
+		unknown = a.arena.Mixed(types.MixedAny)
+	}
 	if hasCtor && templatedParams(ctor.Member()) && len(binds) == 0 && late != types.Static && codex.ClassKeyword(n.Class(), a.src.Text) {
 		return object
 	}
@@ -2872,6 +2875,12 @@ func (a *Analyzer) construct(n ast.New, k codex.Class, late types.Late, property
 		a.typeBuf = append(a.typeBuf, value)
 	}
 	return a.instanceOf(k, late, a.typeBuf[mark:]...)
+}
+
+// holdsProperties tells whether an ArrayObject takes the properties of an
+// object for its items, about which its templates say nothing.
+func holdsProperties(k codex.Class, args []argument) bool {
+	return strings.EqualFold(k.Name(), token.TextArrayObject) && len(args) > 0 && isObject(args[0].typ)
 }
 
 func templatedParams(m codex.Member) bool {
