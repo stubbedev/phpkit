@@ -22,7 +22,7 @@ go_version := `awk '$1 == "go" {print $2}' go.mod`
 
 # Build the image the tests run in, PHP with every extension the stubs know and Go, unless PHPKIT_IMAGE names one.
 image:
-    {{ if prebuilt == "" { "docker build --quiet --tag " + image + " --build-arg GO_VERSION=" + go_version + " docker" } else { "docker image inspect --format '{{.Id}}' " + image } }}
+    {{ if prebuilt == "" { "docker build --quiet --provenance=false --tag " + image + " --build-arg GO_VERSION=" + go_version + " docker" } else { "docker image inspect --format '{{.Id}}' " + image } }}
 
 [private]
 run network +command: image
