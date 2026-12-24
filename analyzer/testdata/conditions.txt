@@ -1,9 +1,11 @@
-# name operand connective statement: the operands joined by the connective stand for @ in the statement, and @ in an operand is its number
-orvalues `$m === 'k@'` ` || ` `if (@) { $t = 1; } else { $t = 2; }`
-oroffsets `isset($a['k@'])` ` || ` `while (@) { $t++; }`
-andoffsets `isset($a['k@'])` ` && ` `while (@) { $t++; }`
-andabsent `$a['k@'] !== null` ` && ` `if (!(@)) { return 1; }`
-orcalls `str_contains($z, 'k@')` ` || ` `$t = @;`
-orwords `$i === @` ` or ` `if (@) { $t = 1; }`
-andofors `($i > @ || $z !== 'k@')` ` && ` `if (@) { $t = 1; }`
-orofands `($i > @ && $z !== 'k@')` ` || ` `if (@) { $t = 1; }`
+# name preparation operand connective statement: the operands joined by the connective stand for @ in the statement, @ in a preparation or an operand is its number, and the preparations of all operands come first
+orvalues `` `$m === 'k@'` ` || ` `if (@) { $t = 1; } else { $t = 2; }`
+oroffsets `` `isset($a['k@'])` ` || ` `while (@) { $t++; }`
+andoffsets `` `isset($a['k@'])` ` && ` `while (@) { $t++; }`
+andabsent `` `$a['k@'] !== null` ` && ` `if (!(@)) { return 1; }`
+orcalls `` `str_contains($z, 'k@')` ` || ` `$t = @;`
+orwords `` `$i === @` ` or ` `if (@) { $t = 1; }`
+andofors `` `($i > @ || $z !== 'k@')` ` && ` `if (@) { $t = 1; }`
+orofands `` `($i > @ && $z !== 'k@')` ` || ` `if (@) { $t = 1; }`
+andvars `$v@ = $this->g();` `$v@ !== null` ` && ` `if (@) { $t = 1; }`
+orvars `$v@ = $this->g();` `$v@ === null` ` || ` `if (@) { $t = 1; }`

@@ -52,8 +52,9 @@ func factsThroughBranches(t *testing.T, source, statement string, repeats int) i
 }
 
 func bytesThroughCondition(t *testing.T, source string, condition []string, operands int) uint64 {
-	joined := repeated(condition[0], condition[1], operands)
-	a, in := growing(t, source, strings.Replace(condition[2], growthNumber, joined, 1))
+	prepared := repeated(condition[0], token.TextNewline, operands)
+	joined := repeated(condition[1], condition[2], operands)
+	a, in := growing(t, source, prepared+strings.Replace(condition[3], growthNumber, joined, 1))
 	var before, after runtime.MemStats
 	runtime.ReadMemStats(&before)
 	a.File(in)
@@ -83,7 +84,7 @@ func TestFactsThroughRepeatedStatementsGrowLinearly(t *testing.T) {
 
 func TestBytesOfLongConditionsGrowLinearly(t *testing.T) {
 	source := growthTemplate(t)
-	for _, c := range casefile.Fixed(t, conditionCases, 4) {
+	for _, c := range casefile.Fixed(t, conditionCases, 5) {
 		t.Run(c[0], func(t *testing.T) {
 			once, twice := bytesThroughCondition(t, source, c[1:], growthOperands), bytesThroughCondition(t, source, c[1:], 2*growthOperands)
 			if twice > bytesLimit*once {
