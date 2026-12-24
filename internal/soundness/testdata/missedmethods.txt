@@ -1,4 +1,3 @@
-methods/ReflectionFunction.php \ReflectionFunction( TypeError: {closure:method51449_invoke():1829}(): Argument #1 ($x) must be of type int, array given
 methods/Relay_Cluster_FullscanGenerator.php \Relay\Cluster\FullscanGenerator( Error: The "Relay\Cluster\FullscanGenerator" class is reserved for internal use and cannot be manually instantiated
 methods/Relay_Table_FullscanGenerator.php \Relay\Table\FullscanGenerator( Error: The "Relay\Table\FullscanGenerator" class is reserved for internal use and cannot be manually instantiated
 methods/Relay_Table.php recordMetrics( ValueError: Stats retention must be evenly divisible by resolution

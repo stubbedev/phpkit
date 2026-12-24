@@ -14,6 +14,8 @@ final class Recorder
     private const MAX_ITEMS = 40;
     private const MAX_VALUES = 48;
     private const GENERATED = "eval()'d code";
+    private const REFUSED_ARGUMENT = '(): Argument #';
+    private const TOO_FEW = 'Too few arguments to function ';
     private const MAX_STEPS = 4000;
 
     /** @var array<int, array<string, true>> */
@@ -71,7 +73,36 @@ final class Recorder
             return;
         }
         $called = preg_match('/, called in (.+) on line (\d+)$|passed in (.+) on line (\d+) and /', $e->getMessage(), $at, PREG_UNMATCHED_AS_NULL);
-        $this->fault($called ? $at[1] ?? $at[3] : $e->getFile(), (int) ($called ? $at[2] ?? $at[4] : $e->getLine()), $e::class . ': ' . $e->getMessage());
+        [$file, $line] = $called ? [$at[1] ?? $at[3], (int) ($at[2] ?? $at[4])] : $this->origin($e);
+        $this->fault($file, $line, $e::class . ': ' . $e->getMessage());
+    }
+
+    /**
+     * Where an error comes from: the call a builtin made for code that did not
+     * accept the arguments is where the code calling that builtin is.
+     *
+     * @return array{string, int}
+     */
+    private function origin(\Throwable $e): array
+    {
+        $trace = $e->getTrace();
+        if (isset($trace[0]) && !isset($trace[0]['file']) && $this->refusesArguments($trace[0], $e->getMessage())) {
+            foreach ($trace as $frame) {
+                if (isset($frame['file'], $frame['line'])) {
+                    return [$frame['file'], $frame['line']];
+                }
+            }
+        }
+
+        return [$e->getFile(), $e->getLine()];
+    }
+
+    /** @param array{function: string, class?: string} $frame */
+    private function refusesArguments(array $frame, string $message): bool
+    {
+        $name = isset($frame['class']) ? $frame['class'] . '::' . $frame['function'] : $frame['function'];
+
+        return str_starts_with($message, $name . self::REFUSED_ARGUMENT) || str_starts_with($message, self::TOO_FEW . $name . '(');
     }
 
     /** Names a class made at run time together with what it extends. */
