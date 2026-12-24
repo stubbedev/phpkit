@@ -4724,11 +4724,11 @@ func (a *Analyzer) constantFetchedOn(name string, t types.Type, at ast.Span) {
 		switch {
 		case isNull(atom):
 			nulls++
+		case notObject(atom.Kind()) && !isString(atom) && !isClassString(atom), maybeNoObject(atom):
+			scalars++
 		case isObject(atom):
 		case isString(atom) || isClassString(atom):
 			names++
-		case notObject(atom.Kind()):
-			scalars++
 		default:
 			return
 		}
@@ -4741,6 +4741,19 @@ func (a *Analyzer) constantFetchedOn(name string, t types.Type, at ast.Span) {
 	case names == 0 && plainObject(checked) && !strings.EqualFold(name, token.TextClass):
 		a.report(member(NonExistentClassConstant, at, token.TextObject, name))
 	}
+}
+
+// maybeNoObject tells whether the type covers arrays or strings besides objects.
+func maybeNoObject(atom types.Type) bool {
+	switch atom.Kind() {
+	case types.KindCallable:
+		return !onlyClosure(atom)
+	case types.KindIterable:
+		return true
+	case types.KindIntersection:
+		return anyPart(atom, isArray)
+	}
+	return false
 }
 
 func plainObject(t types.Type) bool {
@@ -4845,12 +4858,17 @@ func (a *Analyzer) classOfObject(object types.Type) types.Type {
 	if isUnknown(object) && a.infersFromValidParts() {
 		return a.arena.ClassString(types.AnyClass, types.Type{})
 	}
-	if object.IsNil() || a.allOf(object, isNull) || !a.allOf(object, func(atom types.Type) bool { return isNull(atom) || a.objectTyped(atom) }) {
+	if object.IsNil() || a.allOf(object, isNull) || !a.allOf(object, func(atom types.Type) bool {
+		return isNull(atom) || onlyClosure(atom) || a.objectTyped(atom) && !maybeNoObject(atom)
+	}) {
 		return types.Type{}
 	}
 	return a.arena.Map(object, func(atom types.Type) (types.Type, bool) {
 		if isNull(atom) {
 			return atom, true
+		}
+		if onlyClosure(atom) {
+			return a.arena.ClassStringLit(token.TextClosure), true
 		}
 		if k, ok := a.classNamed(atom.Class()); ok && atom.Kind() == types.KindNamed && a.cb.Final(k.Name()) {
 			return a.arena.ClassStringLit(k.Name()), true

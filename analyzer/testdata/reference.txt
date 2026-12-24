@@ -419,6 +419,20 @@ callablearrays.php:55:5 undetermined-template @template TK of Callablearrays\It:
 callablearrays.php:15:9 invalid-return-statement Callablearrays\It::a returns ArrayIterator<0|1|TK, object|non-falsy-string|TV>, declared Traversable<TK, TV>
 callablearrays.php:26:9 invalid-return-statement Callablearrays\It::b returns ArrayIterator<int|TK, mixed>, declared Traversable<TK, TV>
 callablearrays.php:69:13 invalid-return-statement Callablearrays\It::f returns ArrayIterator<0|1|TK, object|non-falsy-string|TV>, declared Traversable<TK, TV>
+callableclasses.php:18:10 invalid-class-constant-fetch constant class fetched on callable
+callableclasses.php:18:10 mixed-conversion echo cannot convert mixed
+callableclasses.php:19:10 invalid-class-constant-fetch constant class fetched on callable|CallableClasses\Known
+callableclasses.php:19:10 mixed-conversion echo cannot convert mixed
+callableclasses.php:20:10 invalid-class-constant-fetch constant class fetched on iterable<int>
+callableclasses.php:20:10 mixed-conversion echo cannot convert mixed
+callableclasses.php:24:10 invalid-class-constant-fetch constant class fetched on non-empty-array&callable
+callableclasses.php:24:10 mixed-conversion echo cannot convert mixed
+callableclasses.php:25:10 invalid-class-constant-fetch constant class fetched on callable|null
+callableclasses.php:25:10 mixed-conversion echo cannot convert mixed
+callableclasses.php:26:10 invalid-class-constant-fetch constant SIZE fetched on callable|CallableClasses\Known
+callableclasses.php:26:10 mixed-conversion echo cannot convert mixed
+callableclasses.php:28:14 invalid-class-constant-fetch constant class fetched on callable
+callableclasses.php:28:14 mixed-conversion echo cannot convert mixed
 callableguards.php:9:13 impossible-condition !\is_callable($config['handler']) is always false
 callableguards.php:8:49 unused-assignment value assigned to $config['handler'] is never read
 callableguards.php:12:78 impossible-condition !is_callable($config['handler']) is always false
