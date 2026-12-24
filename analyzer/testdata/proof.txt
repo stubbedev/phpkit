@@ -211,6 +211,39 @@ documenteddead.php:123:5 unreachable-code code after fail is unreachable
 documenteddead.php:120:26 unused-local-parameter DocumentedDead\straight never uses its parameter $x
 documenteddead.php:132:9 redundant-condition is_int($x) is always true
 documenteddead.php:137:54 missing-return-statement function can end without returning int
+heldreferences.php:11:93 possibly-invalid-return-statement HeldReferences\byRef returns 1|'changed', declared int
+heldreferences.php:13:60 invalid-return-statement HeldReferences\inArray returns 'x', declared int
+heldreferences.php:14:68 invalid-return-statement HeldReferences\copied returns 'x', declared int
+heldreferences.php:14:55 unused-assignment value assigned to $c[0] is never read
+heldreferences.php:15:85 invalid-return-statement HeldReferences\viaObject returns 'x', declared int
+heldreferences.php:16:89 unproven-call nothing shows that callable accepts these arguments
+heldreferences.php:16:97 invalid-return-statement HeldReferences\viaObjectPassed returns mixed, declared int
+heldreferences.php:17:62 unproven-call nothing shows that callable accepts these arguments
+heldreferences.php:17:70 invalid-return-statement HeldReferences\passedArray returns mixed, declared int
+heldreferences.php:18:76 invalid-return-statement HeldReferences\byGlobal returns 'x', declared int
+heldreferences.php:18:39 unread-variable variable $a is never read
+heldreferences.php:19:46 unproven-call nothing shows that callable accepts these arguments
+heldreferences.php:22:66 unproven-call nothing shows that callable accepts these arguments
+heldreferences.php:26:35 unused-assignment value assigned to $b[0] is never read
+heldreferences.php:26:1 void-without-effects HeldReferences\writes returns nothing and has no effects
+heldreferences.php:28:35 unused-assignment value assigned to $b[0] is never read
+heldreferences.php:28:1 void-without-effects HeldReferences\spoils returns nothing and has no effects
+heldreferences.php:29:59 invalid-return-statement HeldReferences\spoiled returns mixed, declared int
+heldreferences.php:30:67 unproven-call nothing shows that Closure accepts these arguments
+heldreferences.php:30:75 invalid-return-statement HeldReferences\spoiledByClosure returns mixed, declared int
+heldreferences.php:37:9 unused-assignment value assigned to $b[0] is never read
+heldreferences.php:43:9 unused-assignment value assigned to $b[0] is never read
+heldreferences.php:49:9 unused-assignment value assigned to $b[0] is never read
+heldreferences.php:59:5 invalid-return-statement HeldReferences\spoiledByMethod returns mixed, declared int
+heldreferences.php:68:5 invalid-return-statement HeldReferences\spoiledStatically returns mixed, declared int
+heldreferences.php:77:5 invalid-return-statement HeldReferences\spoiledByConstructor returns mixed, declared int
+heldreferences.php:87:5 invalid-return-statement HeldReferences\spoiledThroughACopy returns mixed, declared int
+heldreferences.php:96:5 invalid-return-statement HeldReferences\spoiledWithin returns mixed, declared int
+heldreferences.php:103:14 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+heldreferences.php:105:5 invalid-return-statement HeldReferences\unknownGlobal returns mixed, declared int
+heldreferences.php:152:9 unproven-call nothing shows that callable accepts these arguments
+heldreferences.php:153:9 possible-integer-overflow int<0, max> + 1|2 can leave the integer range and become a float
+heldreferences.php:169:27 unused-local-parameter HeldReferences\writesNumber never uses its parameter $n
 hostile.php:27:1 unset-property property Hostile\Lazy::$size has no default value and the constructor does not always set it
 hostile.php:46:16 unproven-offset nothing shows that the offset string exists on array<string, int>
 hostile.php:52:5 invalid-return-statement Hostile\magicMissing returns mixed, declared int
@@ -658,3 +691,4 @@ usedgenerators.php:228:16 uncaught-error Error can be thrown here, and nothing c
 usedgenerators.php:306:1 missing-type-arguments UsedGenerators\renew has parameter $g with generic Generator but no type arguments
 usedgenerators.php:319:14 mixed-conversion echo cannot convert mixed
 usedgenerators.php:375:14 missing-throws-docblock UsedGenerators\capturedByValue can throw Exception, which it does not declare
+heldreferences.php:75:5 unused-pure-result calling HeldReferences\Taker on its own has no effect: it is pure and its result is not used

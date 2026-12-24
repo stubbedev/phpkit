@@ -12,6 +12,7 @@ func (a *Analyzer) argumentsWritten(d declared, args []argument, s *scope) {
 	a.codeRan(d, args, s)
 	a.resourcesUsed(d, args, s)
 	a.generatorsPassed(d, args, s)
+	a.referencesLent(d, args, s)
 	if !d.ok || keepsFluentArguments(d) {
 		return
 	}

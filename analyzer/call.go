@@ -2154,6 +2154,7 @@ func (a *Analyzer) call(c ast.Call, s *scope) types.Type {
 			return a.calledByName(callable, args, c.Span())
 		}
 		a.outsideCalled(callable, s)
+		a.referencesLent(declared{}, args, s)
 		return a.callValue(callable, args, c.Span(), subject{value: callable})
 	}
 	fn, name, ok := a.function(fetch.Name())
