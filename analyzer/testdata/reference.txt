@@ -3376,6 +3376,19 @@ missingelements.php:27:10 invalid-argument argument $type of Missingelements\sho
 missingelements.php:28:10 possibly-undefined-array-index offset 'b' might not exist on array{b: int}|array{b?: int, c: 1}
 missingelements.php:28:5 unread-variable variable $z is never read
 missingelements.php:36:12 possibly-undefined-array-index offset 'b' might not exist on array{b?: int, c: 1}
+missingparts.php:24:27 non-existent-class class Nowhere\A does not exist
+missingparts.php:24:50 non-existent-class class Nowhere\B does not exist
+missingparts.php:25:14 non-existent-class class Nowhere\A does not exist
+missingparts.php:25:14 non-existent-class class Nowhere\B does not exist
+missingparts.php:26:9 non-existent-class class Nowhere\A does not exist
+missingparts.php:26:9 non-existent-class class Nowhere\B does not exist
+missingparts.php:27:14 non-existent-class class Nowhere\A does not exist
+missingparts.php:27:14 non-existent-class class Nowhere\B does not exist
+missingparts.php:28:9 non-existent-class class Nowhere\A does not exist
+missingparts.php:28:9 non-existent-class class Nowhere\B does not exist
+missingparts.php:30:33 non-existent-class class Nowhere\A does not exist
+missingparts.php:31:10 non-existent-class class Nowhere\A does not exist
+missingparts.php:32:5 non-existent-class class Nowhere\A does not exist
 mixedaccumulators.php:14:38 invalid-operand + on (array|float|int) and mixed
 mixedaccumulators.php:14:64 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (array|float|int) given
 mixedaccumulators.php:15:69 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (array|float|int) given

@@ -3440,7 +3440,8 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 		if loose && atom.Kind() == types.KindNamed && !x.has(k) {
 			continue
 		}
-		quiet := unchecked || slices.ContainsFunc(a.typeBuf[mark:end], a.unknownObject)
+		undeclared := slices.ContainsFunc(a.typeBuf[mark:end], a.unknownObject)
+		quiet := unchecked || undeclared
 		if quiet {
 			a.quiet++
 		}
@@ -3452,6 +3453,10 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 		a.union.opened = false
 		if quiet {
 			a.quiet--
+		}
+		if !ok && undeclared && !unchecked {
+			unknown = true
+			continue
 		}
 		if !ok {
 			if unchecked {
@@ -3502,6 +3507,9 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 }
 
 func (a *Analyzer) unknownObject(atom types.Type) bool {
+	if isIntersection(atom) {
+		return anyPart(atom, a.unknownObject)
+	}
 	return atom.Kind() == types.KindNamed && a.undeclaredClass(atom.Class())
 }
 
