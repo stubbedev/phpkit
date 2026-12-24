@@ -63,7 +63,7 @@ func (a *Analyzer) misassigned(k codex.Class, declared types.Type, x access, fit
 
 func (a *Analyzer) stringable(atom types.Type) bool {
 	switch atom.Kind() {
-	case types.KindArray, types.KindList, types.KindShape, types.KindObject, types.KindEnumCase, types.KindCallable:
+	case types.KindArray, types.KindList, types.KindShape, types.KindObject, types.KindObjectShape, types.KindEnumCase, types.KindCallable:
 		return false
 	case types.KindNamed:
 		k, ok := a.classNamed(atom.Class())
@@ -81,7 +81,7 @@ func (a *Analyzer) stringable(atom types.Type) bool {
 
 func anonymousObject(atom types.Type) bool {
 	switch atom.Kind() {
-	case types.KindObject:
+	case types.KindObject, types.KindObjectShape:
 		return true
 	case types.KindIntersection:
 		object := false

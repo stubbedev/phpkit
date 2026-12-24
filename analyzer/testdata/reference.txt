@@ -3944,6 +3944,8 @@ objectoffsets.php:35:14 invalid-argument argument $type of Objectoffsets\show ex
 objectoffsets.php:37:14 invalid-argument argument $type of Objectoffsets\show expects Objectoffsets\Nothing, 'x' given
 objectoffsets.php:38:9 invalid-offset-write offset 'y' cannot be written to 'x'
 objectoffsets.php:39:14 invalid-argument argument $type of Objectoffsets\show expects Objectoffsets\Nothing, mixed given
+objectshapestrings.php:17:19 array-to-string-conversion interpolation converts object{a: int} to a string
+objectshapestrings.php:17:33 array-to-string-conversion interpolation converts object{a: int}|string to a string
 offsetaccumulation.php:10:39 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{a?: int, b: string, s: true, ...} given
 offsetaccumulation.php:11:39 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{a: true, b: string, ...} given
 offsetaccumulation.php:12:39 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{a?: int, b: true, ...} given
