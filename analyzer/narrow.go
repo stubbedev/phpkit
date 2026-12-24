@@ -718,11 +718,16 @@ func steady(e ast.Expr) bool {
 		return c.Name().Kind() == ast.KindIdentifierExpr && writtenClass(c.Class()) && constantArguments(c.Args())
 	case ast.KindStaticPropertyFetch:
 		p := ast.Narrow[ast.StaticPropertyFetch](e)
-		return p.Name().Kind() == ast.KindVariable && writtenClass(p.Class())
+		return (p.Name().Kind() == ast.KindVariable || namedByVariable(p.Name())) && writtenClass(p.Class())
 	default:
 		return false
 	}
 	return inner.Kind() == ast.KindVariable || steady(inner)
+}
+
+func namedByVariable(name ast.Expr) bool {
+	v, ok := ast.As[ast.VariableVariable](name)
+	return ok && v.Name().Kind() == ast.KindVariable
 }
 
 func writtenClass(e ast.Expr) bool { return e.Kind() == ast.KindConstFetch || e.Kind() == ast.KindName }

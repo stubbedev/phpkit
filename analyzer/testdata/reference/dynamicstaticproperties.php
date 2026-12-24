@@ -58,3 +58,42 @@ class D {
         if (self::$a !== []) { echo 1; }
     }
 }
+
+final class Chosen {
+    /** @var array<string, mixed> */
+    private static array $a = [];
+    /** @var array<string, mixed> */
+    private static array $b = [];
+    /** @param 'a'|'b' $p */
+    function known(string $p, string $k): void {
+        if (isset(self::${$p}[$k])) { \PHPStan\dumpType(self::${$p}[$k]); }
+        if (isset(self::$$p[$k])) { \PHPStan\dumpType(self::$$p[$k]); }
+    }
+    /** @param 'a'|'b' $p */
+    function renamed(string $p, string $k): void {
+        if (!\is_string(self::${$p}[$k])) { return; }
+        \PHPStan\dumpType(self::${$p}[$k]);
+        $p = $k === 'q' ? 'b' : 'a';
+        \PHPStan\dumpType(self::${$p}[$k]);
+    }
+    /** @param 'a'|'b' $p */
+    function written(string $p, string $k, int $i): void {
+        if (!\is_string(self::${$p}[$k])) { return; }
+        self::$b[$k] = $i;
+        \PHPStan\dumpType(self::${$p}[$k]);
+    }
+    /** @param 'a'|'b' $p */
+    function replaced(string $p, string $k): void {
+        if (!\is_string(self::${$p}[$k])) { return; }
+        self::$b = [];
+        \PHPStan\dumpType(self::${$p}[$k]);
+    }
+    /** @param 'a'|'b' $p */
+    function called(string $p, string $k): void {
+        if (!\is_string(self::${$p}[$k])) { return; }
+        self::fill();
+        \PHPStan\dumpType(self::${$p}[$k]);
+    }
+    /** @phpstan-impure */
+    static function fill(): int { self::$a = ['x' => 1]; return 1; }
+}

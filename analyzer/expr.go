@@ -451,7 +451,7 @@ func (a *Analyzer) willOverwrite(target ast.Expr, value valued) {
 
 func (a *Analyzer) overwrite(target ast.Expr, value valued, s *scope) {
 	if _, pathed := a.pathOf(target); !pathed && target.Kind() != ast.KindArrayDimFetch {
-		a.dynamicStaticWritten(target, s)
+		a.staticWritten(target, s)
 		return
 	}
 	silent, rec, sources, sourced := a.silence(a.enabled.without(assignedCodes)), a.rec, a.sources, a.sourced
@@ -533,7 +533,7 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 		if name, refers := a.referenceTarget(as); refers {
 			slots = a.referencedSlots(name, as.Value(), s)
 			s.detach(name)
-			a.dynamicStaticWritten(as.Value(), s)
+			a.staticWritten(as.Value(), s)
 		}
 		if !branched || !a.branchTarget.IsNil() {
 			a.branchTarget = ast.Expr{}

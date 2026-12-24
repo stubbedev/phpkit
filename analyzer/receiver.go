@@ -164,9 +164,10 @@ func (a *Analyzer) ownFollowed() bool {
 	return !a.fn.lambda && a.walking.class == a.fn.class && a.walking.trait == (codex.Class{}) && a.traitsFollowed(a.fn.class)
 }
 
-// dynamicStaticWritten drops what is known of the static properties of a class
-// when a write names the property only at run time.
-func (a *Analyzer) dynamicStaticWritten(target ast.Expr, s *scope) {
+// staticWritten drops what a write to a static property may change under
+// another name: every property of the class when the write names the property
+// only at run time, and otherwise those the code reads by such a name.
+func (a *Analyzer) staticWritten(target ast.Expr, s *scope) {
 	p, ok := ast.As[ast.StaticPropertyFetch](offsetBase(target))
 	if !ok || p.Name().Kind() == ast.KindVariable {
 		return
@@ -174,12 +175,25 @@ func (a *Analyzer) dynamicStaticWritten(target ast.Expr, s *scope) {
 	a.quiet++
 	class, known := a.class(p.Class(), s)
 	a.quiet--
-	if known {
+	switch {
+	case !known:
+	case p.Name().Kind() == ast.KindVariable:
+		a.forgetStatics(class.class, s, namedAtRunTime)
+	default:
 		a.forgetStaticState(class.class, s)
 	}
 }
 
+func namedAtRunTime(property string) bool {
+	name := strings.TrimPrefix(property, token.TextVariablePrefix)
+	return name != token.TextNone && (name[0] == token.CharDollar || name[0] == token.CharLeftBrace)
+}
+
 func (a *Analyzer) forgetStaticState(k codex.Class, s *scope) {
+	a.forgetStatics(k, s, func(string) bool { return true })
+}
+
+func (a *Analyzer) forgetStatics(k codex.Class, s *scope, forgets func(property string) bool) {
 	short := k.Name()[strings.LastIndexByte(k.Name(), token.CharBackslash)+1:]
 	written := func(v variable) bool {
 		owner, _, ok := strings.Cut(v.name, token.TextDoubleColon)

@@ -1732,10 +1732,31 @@ dynamicstaticproperties.php:41:9 dynamic-name-access a property is accessed by a
 dynamicstaticproperties.php:44:9 dynamic-name-access a property is accessed by a dynamic name
 dynamicstaticproperties.php:47:15 dynamic-name-access a property is accessed by a dynamic name
 dynamicstaticproperties.php:51:32 dynamic-name-access a property is accessed by a dynamic name
+dynamicstaticproperties.php:51:32 invalid-property-assignment-value property $i of DynamicStaticProperties\D expects int, array{}|array{non-empty-string} given
 dynamicstaticproperties.php:54:9 dynamic-name-access a property is accessed by a dynamic name
 dynamicstaticproperties.php:54:9 mixed-array-access offset [] accessed on mixed
 dynamicstaticproperties.php:57:15 dynamic-name-access a property is accessed by a dynamic name
 dynamicstaticproperties.php:57:15 mixed-array-access offset 'q' accessed on mixed
+dynamicstaticproperties.php:69:19 dynamic-name-access a property is accessed by a dynamic name
+dynamicstaticproperties.php:69:57 dynamic-name-access a property is accessed by a dynamic name
+dynamicstaticproperties.php:69:57 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
+dynamicstaticproperties.php:70:19 dynamic-name-access a property is accessed by a dynamic name
+dynamicstaticproperties.php:70:55 dynamic-name-access a property is accessed by a dynamic name
+dynamicstaticproperties.php:70:55 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
+dynamicstaticproperties.php:74:25 dynamic-name-access a property is accessed by a dynamic name
+dynamicstaticproperties.php:75:27 dynamic-name-access a property is accessed by a dynamic name
+dynamicstaticproperties.php:75:27 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string given
+dynamicstaticproperties.php:77:27 dynamic-name-access a property is accessed by a dynamic name
+dynamicstaticproperties.php:77:27 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
+dynamicstaticproperties.php:81:25 dynamic-name-access a property is accessed by a dynamic name
+dynamicstaticproperties.php:83:27 dynamic-name-access a property is accessed by a dynamic name
+dynamicstaticproperties.php:83:27 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
+dynamicstaticproperties.php:87:25 dynamic-name-access a property is accessed by a dynamic name
+dynamicstaticproperties.php:89:27 dynamic-name-access a property is accessed by a dynamic name
+dynamicstaticproperties.php:89:27 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
+dynamicstaticproperties.php:93:25 dynamic-name-access a property is accessed by a dynamic name
+dynamicstaticproperties.php:95:27 dynamic-name-access a property is accessed by a dynamic name
+dynamicstaticproperties.php:95:27 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 dynamicstatics.php:16:17 dynamic-name-access a method is accessed by a dynamic name
 dynamicstatics.php:16:36 invalid-argument argument $b of Dynamicstatics\A::one expects string, mixed given
 dynamicstatics.php:16:36 invalid-argument argument $b of Dynamicstatics\A::two expects int, mixed given
