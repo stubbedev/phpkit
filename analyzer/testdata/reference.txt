@@ -4963,6 +4963,9 @@ statictruthiness.php:38:98 non-boolean-condition ? expects a boolean, int<0, max
 statictruthiness.php:38:98 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Statictruthiness\FF given
 statictruthiness.php:38:140 non-boolean-condition ? expects a boolean, int<0, max> given
 statictruthiness.php:38:140 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Statictruthiness\FF given
+subclassreceivers.php:38:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Subclassreceivers\Fulfilled<int>|Subclassreceivers\Promised<string> given
+subclassreceivers.php:39:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Subclassreceivers\Promised<int> given
+subclassreceivers.php:40:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string given
 templateconditions.php:9:88 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Templateconditions\Box<int|string> given
 templateconditions.php:13:83 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int|string given
 templateconditions.php:16:103 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int|string given

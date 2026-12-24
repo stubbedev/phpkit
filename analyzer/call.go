@@ -3485,7 +3485,7 @@ func (a *Analyzer) subsumedAt(atoms []types.Type, atom types.Type) bool {
 		return false
 	}
 	for _, other := range atoms {
-		if a.subclassOf(atom, other) {
+		if a.subclassOf(atom, other) && a.check.Contains(other, atom) {
 			return true
 		}
 	}
