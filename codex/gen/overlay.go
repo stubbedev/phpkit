@@ -692,17 +692,18 @@ func benevolent(t string) bool {
 }
 
 func purityTags(p purity, params []param) []tag {
+	conditions := append(paramTags(phpdoc.TagPureUnlessCallableIsImpure, p.unlessCallable, params), paramTags(phpdoc.TagPureUnlessParameterPassed, p.unlessPassed, params)...)
 	switch {
 	case p.writesAll:
 		return []tag{{role: roleTail, name: phpdoc.TagImpure.String()}}
 	case p.pure():
 		return []tag{{role: roleTail, name: phpdoc.TagPure.String()}}
 	case p.effectFree || p.readsStateOnly:
-		return append(paramTags(phpdoc.TagPureUnlessCallableIsImpure, p.unlessCallable, params), paramTags(phpdoc.TagPureUnlessParameterPassed, p.unlessPassed, params)...)
+		return conditions
 	}
 	written := slices.ContainsFunc(params, func(q param) bool { return !q.byRef && !q.optional && slices.Contains(p.writes, q.name) })
 	if p.leavesTraces && !written {
-		return []tag{{role: roleTail, name: phpdoc.TagWeaklyPure.String()}}
+		return append(conditions, tag{role: roleTail, name: phpdoc.TagWeaklyPure.String()})
 	}
 	held := slices.DeleteFunc(slices.Clone(params), func(q param) bool { return q.byRef || q.optional })
 	return paramTags(phpdoc.TagPureUnlessParameterPassed, p.writes, held)

@@ -2880,7 +2880,7 @@ func (a *Analyzer) enterLambda() lambdaFrame {
 }
 
 func (a *Analyzer) leaveLambda(outer lambdaFrame, params ast.Nodes[ast.Param], body ast.Node) bool {
-	pure := a.impurity == effectless && !a.impureSyntax(params, body)
+	pure := a.impurity&^leavesError == effectless && !a.impureSyntax(params, body)
 	a.assigning, a.handed = outer.assigning, outer.handed
 	a.fn.pure, a.impurity, a.fn.lambda, a.fn.exit, a.fn.effects = outer.pure, outer.impurity, outer.lambda, outer.exit, outer.effects
 	return pure

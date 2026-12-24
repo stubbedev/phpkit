@@ -39,6 +39,11 @@ function maps($callback, $items) {}
  */
 function mapped($value) {}
 /**
+ * @pure-unless-parameter-passed $found
+ * @weakly-pure
+ */
+function matches($value, &$found) {}
+/**
  * @mutation-free
  */
 function prints($value) {}

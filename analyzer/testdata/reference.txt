@@ -4414,6 +4414,7 @@ propertychecks.php:21:3 invalid-method-call method m() called on class-string|ob
 propertychecks.php:21:12 invalid-method-call method m() called on object|string
 propertychecks.php:21:21 non-existent-method method object::m() does not exist
 propertychecks.php:21:30 invalid-method-call method m() called on Propertychecks\P|string
+purecallbacks.php:57:12 impure-function-call pure Purecallbacks\f6 calls impure code
 rawgenericatoms.php:17:12 unused-local-parameter Rawgenericatoms\d never uses its parameter $x
 rawgenericatoms.php:22:12 unused-local-parameter Rawgenericatoms\n never uses its parameter $x
 rawgenericatoms.php:27:12 unused-local-parameter Rawgenericatoms\c never uses its parameter $x

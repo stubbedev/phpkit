@@ -466,10 +466,10 @@ func (a *Analyzer) dispatch(st ast.Stmt, s *scope) {
 		a.impurity = effectless
 		t := a.expr(e, s)
 		a.unusedReference(e, t)
-		if a.impurity != effectful && a.explicitThrows == explicit {
+		if a.impurity&noticeable == 0 && a.explicitThrows == explicit {
 			a.unusedExpression(e)
 		}
-		a.impurity = max(a.impurity, outer)
+		a.impurity |= outer
 		a.endDiscard(unused)
 		if t.Kind() == types.KindNever && ends(e) && !a.onNever(e, s) && (s.dead == 0 || !a.passesExcluded(e, s)) {
 			a.exitPoint(st, outsideJumps, s)

@@ -11,6 +11,7 @@ function fills(array &$array): bool {}
 function length($value): int {}
 function maps(callable $callback, array $items): array {}
 function mapped($value) {}
+function matches($value, &$found = null) {}
 function prints($value): void {}
 function reads($handle = null): string {}
 function resets($socket = null): void {}
