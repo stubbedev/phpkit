@@ -3085,6 +3085,15 @@ class Generator
     public function __construct() {}
 }
 
+class Iterator
+{
+    /** @throws \Error */
+    public function current() {}
+
+    /** @throws \Error */
+    public function key() {}
+}
+
 class WeakReference
 {
     /** @throws \Error */
