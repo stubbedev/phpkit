@@ -25,4 +25,9 @@ final class Mapped
     {
         call_user_func($resolver);
     }
+
+    public function unknown(object $value): void
+    {
+        $value->later();
+    }
 }

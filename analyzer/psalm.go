@@ -201,7 +201,7 @@ var psalmIssueTypes = []identifier{
 	{psalmPossiblyNullReference, psalmMethodCall},
 	{psalmInvalidMethodCall, psalmMethodCall},
 	{psalmPossiblyInvalidMethodCall, psalmMethodCall},
-	{psalmMixedMethodCall, []Code{MixedMethodCall}},
+	{psalmMixedMethodCall, []Code{MixedMethodCall, NonExistentMethod}},
 	{psalmNullPropertyFetch, psalmPropertyAccess},
 	{psalmPossiblyNullPropertyFetch, psalmPropertyAccess},
 	{psalmInvalidPropertyFetch, append([]Code{UnreadableProperty}, psalmPropertyAccess...)},
