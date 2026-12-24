@@ -1,5 +1,3 @@
-builtins/call_user_func_array.php \call_user_func_array( ArgumentCountError: strlen() expects exactly 1 argument, 0 given
-builtins/define.php \define( Constant 42 already defined, this will be an error in PHP 9
 builtins/Couchbase_Extension_createDocumentScanResult.php \Couchbase\Extension\createDocumentScanResult( ArgumentCountError: Couchbase\Extension\createDocumentScanResult() expects at least 5 arguments, 0 given
 builtins/Couchbase_Extension_createTransactionContext.php \Couchbase\Extension\createTransactionContext( ArgumentCountError: Couchbase\Extension\createTransactionContext() expects at least 1 argument, 0 given
 builtins/Couchbase_Extension_createTransactions.php \Couchbase\Extension\createTransactions( ArgumentCountError: Couchbase\Extension\createTransactions() expects at least 1 argument, 0 given

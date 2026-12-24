@@ -330,6 +330,19 @@ func (c *Codebase) Constant(name string) (Constant, bool) {
 	return Constant{}, false
 }
 
+// DefinesFirst tells whether the define() whose name argument is at nameSpan
+// of path can only find its constant undefined: it is guarded by defined(), or
+// it is the one declaration of the constant.
+func (c *Codebase) DefinesFirst(name, path string, nameSpan ast.Span) bool {
+	declared := c.index.Constants(name)
+	for _, d := range declared {
+		if d.Path == path && d.Symbol.NameSpan() == nameSpan {
+			return len(declared) == 1 || d.Symbol.Flags()&symbols.Guarded != 0
+		}
+	}
+	return false
+}
+
 type ancestor struct {
 	cls  *class
 	args list
