@@ -1637,6 +1637,7 @@ values.php:124:10 undefined-array-index offset 7 does not exist on array<int<0, 
 values.php:125:10 undefined-array-index offset -1 does not exist on array<int<0, max>|string, string>
 values.php:126:10 undefined-array-index offset '' does not exist on array<non-empty-string, string>
 values.php:127:10 possibly-undefined-array-index offset 1|'x' might not exist on array<int, string>
+values.php:136:9 impossible-condition array_key_exists('x', $byNumber) is always false
 values.php:139:15 impossible-isset $list[-1] in isset() is never set
 values.php:148:16 redundant-empty $list['q'] in empty() is always empty
 values.php:149:14 undefined-array-index offset 'q' does not exist on list<string>

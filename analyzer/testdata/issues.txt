@@ -962,6 +962,7 @@ nonlitoffsets.php:4:76 undefined-array-index offset 3 does not exist on array{a:
 nonlitoffsets.php:6:50 undefined-array-index offset 'x' does not exist on list<int>
 nonlitoffsets.php:6:72 undefined-array-index offset -1 does not exist on list<int>
 nonlitoffsets.php:8:61 impossible-isset $a[$k] in isset() is never set
+nonlitoffsets.php:10:59 impossible-condition array_key_exists($k, $a) is always false
 nonlitoffsets.php:14:54 absent-coalesced-offset $a[$k] on the left side of ?? is never set
 nonlitoffsets.php:16:62 impossible-isset $a[$k] in isset() is never set
 nonlitoffsets.php:16:79 redundant-empty $a[$k] in empty() is always empty
@@ -982,6 +983,7 @@ nonlitoffsets.php:39:78 undefined-array-index offset 'z' does not exist on array
 nonlitoffsets.php:41:62 undefined-array-index offset 'xy' does not exist on array{a: int}
 nonlitoffsets.php:41:87 undefined-array-index offset 2 does not exist on array{a: int}
 nonlitoffsets.php:43:78 undefined-array-index offset 'x' does not exist on array{a: int}
+nonlitoffsets.php:49:56 impossible-condition array_key_exists('x', $a) is always false
 nonlitoffsets.php:51:58 impossible-isset $a['x'] in isset() is never set
 nullableclassstring.php:16:12 possibly-null-method-call method make() called on class-string<App\NullableClassString\Widget>|null, which might be null
 nullableclassstring.php:21:12 possibly-null-method-call method make() called on App\NullableClassString\Widget|null, which might be null

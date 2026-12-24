@@ -672,6 +672,15 @@ itemcallbacks.php:18:17 invalid-argument argument $callback of array_walk expect
 itemcallbacks.php:21:12 invalid-argument argument $callback of usort expects callable(mixed, mixed): int, Closure(string, int): bool given
 itemcallbacks.php:22:12 invalid-argument argument $callback of array_map expects (callable(mixed, mixed): bool)|null, Closure(string, int): bool given
 itemcallbacks.php:24:19 invalid-argument argument $callback of array_reduce expects callable(1|bool, mixed): (1|bool), Closure(string, int): bool given
+keytests.php:14:9 redundant-condition array_key_exists('a', $shape) is always true
+keytests.php:16:9 impossible-condition array_key_exists('z', $shape) is always false
+keytests.php:17:10 redundant-condition array_key_exists('a', $open) is always true
+keytests.php:19:9 impossible-condition array_key_exists(1, $byName) is always false
+keytests.php:20:9 redundant-condition array_key_exists('a', $either) is always true
+keytests.php:23:9 redundant-condition array_key_exists('0', $first) is always true
+keytests.php:24:9 impossible-condition array_key_exists('x', $list) is always false
+keytests.php:25:9 redundant-condition key_exists('a', $shape) is always true
+keytests.php:26:12 impossible-condition array_key_exists('z', $shape) is always false
 lateconstants.php:12:30 unresolvable-constant the type of j names the constant Agreed\Lateconstants\A::NOPE, which does not exist
 lateconstants.php:13:87 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int given
 lateconstants.php:13:113 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string given

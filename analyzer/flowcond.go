@@ -670,6 +670,8 @@ func (a *Analyzer) callTruth(e ast.Expr, mark int, s *scope) types.Truth {
 		switch name {
 		case functionInArray:
 			return a.membershipTruth(args, mark)
+		case functionArrayKeyExists, functionKeyExists:
+			return a.keyTruth(args, mark)
 		case functionMethodExists:
 			return a.methodTruth(args, mark)
 		case functionIsA:
@@ -820,6 +822,35 @@ func (a *Analyzer) membershipTruth(args ast.ArgList, mark int) types.Truth {
 		}
 	}
 	return types.MaybeTruthy
+}
+
+func (a *Analyzer) keyTruth(args ast.ArgList, mark int) types.Truth {
+	list := args.Args()
+	if list.Len() != 2 || list.At(0).Unpack() || list.At(1).Unpack() {
+		return types.MaybeTruthy
+	}
+	offset, _ := a.evaluatedType(list.At(0).Value(), mark)
+	array, _ := a.evaluatedType(list.At(1).Value(), mark)
+	if offset.IsNil() || !a.allOf(offset, literalKey) || !a.known(array) || !a.allOf(array, isArray) {
+		return types.MaybeTruthy
+	}
+	key := a.arena.CastKey(offset)
+	switch {
+	case a.offsetExists(array, key) && !a.infersFromValidParts():
+		return types.AlwaysTruthy
+	case a.allOf(array, func(atom types.Type) bool { return a.lacksEvery(atom, key) }):
+		return types.AlwaysFalsy
+	}
+	return types.MaybeTruthy
+}
+
+func (a *Analyzer) lacksEvery(array, keys types.Type) bool {
+	if a.infersFromValidParts() && (generalArray(array) || array.Len() == 0) {
+		return false
+	}
+	return a.allOf(keys, func(key types.Type) bool {
+		return a.shapeLacks(array, key) || generalArray(array) && a.generalArrayLacks(array, key)
+	})
 }
 
 func (a *Analyzer) itemComparisonsUndecided(needle ast.Expr, haystack ast.Array) bool {

@@ -781,6 +781,8 @@
 1 invalid-array-offset "nonlitloops.php" "array key $n has the invalid type null"
 1 invalid-step-operand "nonlitloops.php" "++ on 'a'"
 1 redundant-condition "nonlitoffsets.php" "isset($a[$k]) || empty($a[$k]) is always true"
+1 impossible-condition "nonlitoffsets.php" "array_key_exists($k, $a) is always false"
+1 impossible-condition "nonlitoffsets.php" "array_key_exists('x', $a) is always false"
 1 undefined-array-index "nonlitoffsets.php" "offset 'a' does not exist on array{}"
 1 undefined-array-index "nonlitoffsets.php" "offset 'c' does not exist on array{b: int}"
 8 undefined-array-index "nonlitoffsets.php" "offset 'x' does not exist on array{a: int}"
