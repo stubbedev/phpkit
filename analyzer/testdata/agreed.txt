@@ -889,6 +889,13 @@ mergedarrays.php:35:19 invalid-argument argument $type of Agreed\shown expects A
 mergedarrays.php:36:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array<int> given
 mergedarrays.php:37:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-array<int> given
 mergedarrays.php:38:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-list<int> given
+mixedoperands.php:6:1 missing-parameter-type App\MixedOperands\operands has parameter $none with no type
+mixedoperands.php:8:10 invalid-operand & on mixed and 5
+mixedoperands.php:9:10 invalid-operand + on mixed and 5
+mixedoperands.php:14:10 invalid-operand & on mixed and mixed
+mixedoperands.php:15:10 array-to-string-conversion echo converts array to a string
+mixedoperands.php:16:10 invalid-operand + on mixed and array{}
+mixedoperands.php:16:10 array-to-string-conversion echo converts array to a string
 narrowedconstants.php:4:40 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int<50207, max> given
 narrowedconstants.php:5:46 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int<50207, 80199> given
 narrowedconstants.php:6:16 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int<80200, max> given

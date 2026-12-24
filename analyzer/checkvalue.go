@@ -689,10 +689,10 @@ func (a *Analyzer) operands(op token.Kind, l, r types.Type, at ast.Span) {
 	invalid := Issue{Code: InvalidOperand, Span: at, subject: subject{name: op.Text()}, types: [2]types.Type{l, r}}
 	given := invalid.types
 	l, r = a.operandType(l), a.operandType(r)
-	mixed := a.checkedMixed(l) || a.checkedMixed(r)
-	if !mixed && (isUnknown(l) || isUnknown(r)) {
+	if a.uncheckedMixed(l) || a.uncheckedMixed(r) {
 		return
 	}
+	mixed := isUnknown(l) || isUnknown(r)
 	if op == token.Dot {
 		if mixed {
 			a.report(invalid)
