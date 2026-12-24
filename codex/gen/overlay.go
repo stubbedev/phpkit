@@ -464,6 +464,9 @@ func (o *overlays) callable(m codex.Member, key string, stub *callable, owner st
 	entry := o.src.fm[key]
 	o.used[key] = true
 	c.tags = append(c.tags, purityTags(entry.purity, c.params)...)
+	if entry.purity.writesThis {
+		c.tags = append(c.tags, tag{role: roleTail, name: phpdoc.TagWritesThis.String()})
+	}
 	c.tags = append(c.tags, voidTags(entry, m, o.src.docs[key])...)
 	c.readsState = entry.purity.readsStateOnly
 	if entry.kind == overloadedEntry {

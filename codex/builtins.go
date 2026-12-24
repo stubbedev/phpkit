@@ -293,7 +293,7 @@ func (s *scanner) overlayMember(into *memberRecord, stub memberRecord) {
 		into.docType = stub.docType
 	}
 	into.docFlags |= stub.docFlags
-	into.bodyFlags |= stub.bodyFlags & WeaklyPure
+	into.bodyFlags |= stub.bodyFlags & statedEffects
 	into.signature = s.mergeSignature(into.signature, stub.signature)
 	for i := range min(into.params.count, stub.params.count) {
 		param, from := &s.f.params[into.params.first+i], s.f.params[stub.params.first+i]

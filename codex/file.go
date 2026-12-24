@@ -72,7 +72,10 @@ const (
 	AbstractGetHook
 	AbstractSetHook
 	OnlyReads
+	StatesWritingThis
 )
+
+const statedEffects = WeaklyPure | StatesWritingThis
 
 const writesUnnamed = WritesAnyProperty | WritesUnnamed
 

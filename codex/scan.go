@@ -852,6 +852,9 @@ func (s *scanner) callable(sig signature) memberRecord {
 	for range doc.TagsOf(phpdoc.TagWeaklyPure) {
 		r.bodyFlags |= WeaklyPure
 	}
+	for range doc.TagsOf(phpdoc.TagWritesThis) {
+		r.bodyFlags |= StatesWritingThis
+	}
 	if t, ok := BestTag(doc, phpdoc.TagReturn, s.src, AnyName); ok {
 		r.docType = s.docType(t.Type)
 	}

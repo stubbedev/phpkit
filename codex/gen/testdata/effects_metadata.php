@@ -17,5 +17,6 @@ return [
 	'reads' => ['effects' => [SideEffects::IO, SideEffects::WRITES_ARGS . '($handle)']],
 	'resets' => ['effects' => [SideEffects::WRITES_ARGS . '($socket)']],
 	'sorts' => ['effects' => [SideEffects::WRITES_ARGS . '($array)']],
+	'steps' => ['effects' => [SideEffects::IO, SideEffects::WRITES_THIS]],
 	'writes' => ['effects' => [SideEffects::IO]],
 ];

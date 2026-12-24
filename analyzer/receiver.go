@@ -45,7 +45,7 @@ func receiverEffectOf(m codex.Member) receiverEffect {
 		return writesReceiver
 	case m.Doc()&codex.Pure != 0:
 		return keepsReceiver
-	case m.Doc()&codex.Impure != 0, isThisType(returns), statesWritingReceiver(m):
+	case m.Doc()&codex.Impure != 0, m.Body()&codex.StatesWritingThis != 0, isThisType(returns), statesWritingReceiver(m):
 		return writesReceiver
 	}
 	return mayWriteReceiver

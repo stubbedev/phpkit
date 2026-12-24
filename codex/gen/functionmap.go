@@ -86,6 +86,7 @@ type purity struct {
 	writesAll      bool
 	writesNothing  bool
 	leavesTraces   bool
+	writesThis     bool
 	writes         []string
 	unlessCallable []string
 	unlessPassed   []string
@@ -303,8 +304,9 @@ func (m metadataReader) purityOf(spec ast.Array) (purity, bool) {
 			p.readsStateOnly = !p.effectFree && !slices.ContainsFunc(effects, func(e string) bool { return !isEffect(e, m.readsGlobal) && !isEffect(e, m.varies) })
 			p.writesAll = slices.Equal(effects, []string{anyEffect}) || slices.Contains(effects, m.writesArgs)
 			p.writes = m.writtenParams(effects)
-			p.writesNothing = !p.effectFree && !slices.ContainsFunc(effects, func(e string) bool {
-				return e == anyEffect || strings.HasPrefix(e, m.writesArgs) || isEffect(e, m.writesThis) || isEffect(e, m.writesGlobal)
+			p.writesThis = slices.ContainsFunc(effects, func(e string) bool { return isEffect(e, m.writesThis) })
+			p.writesNothing = !p.effectFree && !p.writesThis && !slices.ContainsFunc(effects, func(e string) bool {
+				return e == anyEffect || strings.HasPrefix(e, m.writesArgs) || isEffect(e, m.writesGlobal)
 			})
 			p.leavesTraces = !p.effectFree && !p.writesAll && !slices.ContainsFunc(effects, func(e string) bool {
 				return !strings.HasPrefix(e, m.writesArgs) && !isEffect(e, m.writesError) && !isEffect(e, m.warns)

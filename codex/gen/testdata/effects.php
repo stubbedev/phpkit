@@ -16,5 +16,6 @@ function prints($value): void {}
 function reads($handle = null): string {}
 function resets($socket = null): void {}
 function sorts(array &$array): bool {}
+function steps(): int {}
 function unlisted($value): void {}
 function writes($value): int {}

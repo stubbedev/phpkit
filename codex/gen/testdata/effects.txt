@@ -59,6 +59,10 @@ function resets($socket) {}
  */
 function sorts(&$array) {}
 /**
+ * @writes-this
+ */
+function steps() {}
+/**
  * @param mixed $value
  * @return void
  */

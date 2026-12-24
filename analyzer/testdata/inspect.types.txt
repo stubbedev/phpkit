@@ -17049,6 +17049,194 @@ writtenback.php:169:5 unused-expression the result of this expression is not use
 writtenback.php:213:5 unused-expression the result of this expression is not used
 writtenback.php:215:5 unused-expression the result of this expression is not used
 writtenback.php:217:5 unused-expression the result of this expression is not used
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+8:9 $q => SplQueue<int>
+8:9 $q->isEmpty() => bool
+8:9 enforced $q->isEmpty()
+9:9 scope $q: SplQueue<int>
+9:9 paths $q->isEmpty(): true
+8:24 scope $q: SplQueue<int>
+8:24 paths $q->isEmpty(): true
+8:5 scope $q: SplQueue<int>
+11:5 $q => SplQueue<int>
+11:5 $q->count() => int<0, max>
+11:5 scope $q: SplQueue<int>
+11:5 paths $q->isEmpty(): false
+12:5 $q => SplQueue<int>
+12:5 $q->isEmpty() => false
+12:5 scope $q: SplQueue<int>
+12:5 paths $q->isEmpty(): false
+13:5 $q => SplQueue<int>
+13:5 $q->dequeue() => int
+13:5 scope $q: SplQueue<int>
+13:5 paths $q->isEmpty(): false
+14:5 $q => SplQueue<int>
+14:5 $q->isEmpty() => bool
+14:5 enforced $q->isEmpty()
+14:5 scope $q: SplQueue<int>
+20:9 $list => SplDoublyLinkedList<int>
+20:9 $list->isEmpty() => bool
+20:9 enforced $list->isEmpty()
+21:9 scope $list: SplDoublyLinkedList<int>
+21:9 paths $list->isEmpty(): true
+20:27 scope $list: SplDoublyLinkedList<int>
+20:27 paths $list->isEmpty(): true
+20:5 scope $list: SplDoublyLinkedList<int>
+23:5 $list => SplDoublyLinkedList<int>
+23:5 $list->current() => int
+23:5 scope $list: SplDoublyLinkedList<int>
+23:5 paths $list->isEmpty(): false
+24:5 $list => SplDoublyLinkedList<int>
+24:5 $list->isEmpty() => false
+24:5 scope $list: SplDoublyLinkedList<int>
+24:5 paths $list->isEmpty(): false
+25:5 $list => SplDoublyLinkedList<int>
+25:5 $list->pop() => int
+25:5 scope $list: SplDoublyLinkedList<int>
+25:5 paths $list->isEmpty(): false
+26:5 $list => SplDoublyLinkedList<int>
+26:5 $list->isEmpty() => bool
+26:5 enforced $list->isEmpty()
+26:5 scope $list: SplDoublyLinkedList<int>
+29:15 enforced \SplFileObject $file
+31:9 $file => SplFileObject
+31:9 $file->eof() => bool
+31:9 enforced $file->eof()
+32:9 scope $file: SplFileObject
+32:9 paths $file->eof(): true
+31:23 scope $file: SplFileObject
+31:23 paths $file->eof(): true
+31:5 scope $file: SplFileObject
+34:5 $file => SplFileObject
+34:5 $file->fgets() => string
+34:5 enforced $file->fgets()
+34:5 scope $file: SplFileObject
+34:5 paths $file->eof(): false
+35:5 $file => SplFileObject
+35:5 $file->eof() => bool
+35:5 enforced $file->eof()
+35:5 scope $file: SplFileObject
+38:17 enforced \XMLReader $reader
+40:9 $reader => XMLReader
+40:9 $reader->depth => int
+40:9 enforced $reader->depth
+40:28 1 => 1
+40:9 $reader->depth === 1 => bool
+41:9 $reader => XMLReader
+41:9 $reader->read() => bool
+41:9 enforced $reader->read()
+41:9 scope $reader: XMLReader
+41:9 paths $reader->depth: 1
+42:9 $reader => XMLReader
+42:9 $reader->depth => int
+42:9 enforced $reader->depth
+42:9 scope $reader: XMLReader
+40:31 scope $reader: XMLReader
+40:31 paths $reader->depth: 1
+40:5 scope $reader: XMLReader
+49:9 $fixed => SplFixedArray<int>
+49:9 $fixed->getSize() => int
+49:9 enforced $fixed->getSize()
+49:31 2 => 2
+49:9 $fixed->getSize() === 2 => bool
+50:9 $fixed => SplFixedArray<int>
+50:25 3 => 3
+50:9 $fixed->setSize(3) => true
+50:9 enforced $fixed->setSize(3)
+50:9 scope $fixed: SplFixedArray<int>
+50:9 paths $fixed->getSize(): 2
+51:9 $fixed => SplFixedArray<int>
+51:9 $fixed->getSize() => int
+51:9 enforced $fixed->getSize()
+51:9 scope $fixed: SplFixedArray<int>
+49:34 scope $fixed: SplFixedArray<int>
+49:34 paths $fixed->getSize(): 2
+49:5 scope $fixed: SplFixedArray<int>
+55:15 enforced \DateTime $date
+57:9 $date => DateTime
+57:23 'Y' => 'Y'
+57:9 $date->format('Y') => numeric-string
+57:32 '2020' => '2020'
+57:9 $date->format('Y') === '2020' => bool
+58:9 $date => DateTime
+58:9 $date->getTimestamp() => int
+58:9 enforced $date->getTimestamp()
+58:9 scope $date: DateTime
+58:9 paths $date->format('Y'): '2020'
+59:9 $date => DateTime
+59:23 'Y' => 'Y'
+59:9 $date->format('Y') => '2020'
+59:9 scope $date: DateTime
+59:9 paths $date->format('Y'): '2020'
+60:9 $date => DateTime
+60:23 '+1 year' => '+1 year'
+60:9 $date->modify('+1 year') => DateTime
+60:9 enforced $date->modify('+1 year')
+60:9 scope $date: DateTime
+60:9 paths $date->format('Y'): '2020'
+61:9 $date => DateTime
+61:23 'Y' => 'Y'
+61:9 $date->format('Y') => numeric-string
+61:9 scope $date: DateTime
+57:40 scope $date: DateTime
+57:40 paths $date->format('Y'): '2020'
+57:5 scope $date: DateTime
+68:9 $object => ArrayObject<int, int>
+68:9 $object->count() => int<0, max>
+68:30 0 => 0
+68:9 $object->count() === 0 => bool
+69:9 $object => ArrayObject<int, int>
+69:33 1 => 1
+69:32 [1] => array{1}
+69:9 $object->exchangeArray([1]) => array
+69:9 enforced $object->exchangeArray([1])
+69:9 scope $object: ArrayObject<int, int>
+69:9 paths $object->count(): 0
+70:9 $object => ArrayObject<int, int>
+70:9 $object->count() => 0
+70:9 scope $object: ArrayObject<int, int>
+70:9 paths $object->count(): 0
+68:33 scope $object: ArrayObject<int, int>
+68:33 paths $object->count(): 0
+68:5 scope $object: ArrayObject<int, int>
+81:16 $this => $this(WrittenReceivers\Undocumented)
+81:16 $this->items => list<int>
+81:33 [] => array{}
+81:16 $this->items === [] => bool
+81:9 scope $this: $this(WrittenReceivers\Undocumented)
+86:28 $this => $this(WrittenReceivers\Undocumented)
+86:28 $this->items => list<int>
+86:16 array_shift($this->items) => int|null
+86:9 scope $this: $this(WrittenReceivers\Undocumented)
+90:23 enforced Undocumented $object
+92:9 $object => WrittenReceivers\Undocumented
+92:9 $object->isEmpty() => bool
+92:9 enforced $object->isEmpty()
+93:9 scope $object: WrittenReceivers\Undocumented
+93:9 paths $object->isEmpty(): true
+92:29 scope $object: WrittenReceivers\Undocumented
+92:29 paths $object->isEmpty(): true
+92:5 scope $object: WrittenReceivers\Undocumented
+95:5 $object => WrittenReceivers\Undocumented
+95:5 $object->shift() => int|null
+95:5 enforced $object->shift()
+95:5 scope $object: WrittenReceivers\Undocumented
+95:5 paths $object->isEmpty(): false
+96:5 $object => WrittenReceivers\Undocumented
+96:5 $object->isEmpty() => false
+96:5 scope $object: WrittenReceivers\Undocumented
+96:5 paths $object->isEmpty(): false
+writtenreceivers.php:11:5 unused-pure-result calling count on its own has no effect: it is pure and its result is not used
+writtenreceivers.php:12:5 unused-pure-result calling isEmpty on its own has no effect: it is pure and its result is not used
+writtenreceivers.php:14:5 unused-pure-result calling isEmpty on its own has no effect: it is pure and its result is not used
+writtenreceivers.php:24:5 unused-pure-result calling isEmpty on its own has no effect: it is pure and its result is not used
+writtenreceivers.php:26:5 unused-pure-result calling isEmpty on its own has no effect: it is pure and its result is not used
+writtenreceivers.php:42:9 unused-expression the result of this expression is not used
+writtenreceivers.php:51:9 unused-pure-result calling getSize on its own has no effect: it is pure and its result is not used
+writtenreceivers.php:58:9 unused-pure-result calling getTimestamp on its own has no effect: it is pure and its result is not used
+writtenreceivers.php:59:9 unused-pure-result calling format on its own has no effect: it is pure and its result is not used
+writtenreceivers.php:61:9 unused-pure-result calling format on its own has no effect: it is pure and its result is not used
+writtenreceivers.php:70:9 unused-pure-result calling count on its own has no effect: it is pure and its result is not used
 2:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 7:19 'a' => 'a'
 7:13 yield 'a' => DateTime
