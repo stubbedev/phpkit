@@ -44,11 +44,11 @@ func (a *Analyzer) argumentPlace(d declared, i int, args []argument) lambdaPlace
 	if !ok {
 		return lambdaPlace{hinted: math.MaxUint32}
 	}
-	j, ok := c.paramIndex(i, args[i].name)
+	p, ok := c.paramFor(i, args[i].name)
 	if !ok {
 		return lambdaPlace{}
 	}
-	return a.typedPlace(c.params[j].typ, !d.ok || d.member.File().Path() != builtins.Path)
+	return a.typedPlace(a.decidedBy(args, p.typ, c, nil), !d.ok || d.member.File().Path() != builtins.Path)
 }
 
 func (a *Analyzer) returnedPlace(value ast.Expr) lambdaPlace {

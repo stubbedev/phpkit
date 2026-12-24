@@ -1251,6 +1251,18 @@ conditionalboxes.php:41:79 invalid-argument argument $values of PHPStan\dumpType
 conditionalboxes.php:45:67 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Conditionalboxes\Box<F|int> given
 conditionalboxes.php:49:65 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Conditionalboxes\Box<int> given
 conditionalboxes.php:49:70 invalid-return-statement Conditionalboxes\Pr::d returns Conditionalboxes\Box<int>, declared Conditionalboxes\Box<F|int>
+conditionalcallables.php:45:51 invalid-argument argument $x of ConditionalCallables\shown expects int, array<int|string, string|null> given
+conditionalcallables.php:46:54 possibly-invalid-return-statement fn returns string|null, declared string
+conditionalcallables.php:48:65 invalid-argument argument $x of ConditionalCallables\shown expects int, array<int|string, array{string|null, int<-1, max>}> given
+conditionalcallables.php:49:98 invalid-argument argument $x of ConditionalCallables\shown expects int, array<int|string, array{string|null, int<-1, max>}> given
+conditionalcallables.php:50:51 invalid-argument argument $x of ConditionalCallables\shown expects int, array<int|string, array{string|null, int<-1, max>}>|array<int|string, string|null> given
+conditionalcallables.php:51:29 invalid-argument argument $replacement of ConditionalCallables\Matcher::replace expects callable(array<int|string, string|null>): string, Closure(int): 'x' given
+conditionalcallables.php:53:29 invalid-argument argument $replacement of ConditionalCallables\Matcher::replace expects callable(array<int|string, string|null>): string, Closure(array<string>): string given
+conditionalcallables.php:54:58 invalid-argument argument $x of ConditionalCallables\shown expects int, array<int|string, string|null> given
+conditionalcallables.php:55:61 possibly-invalid-return-statement fn returns string|null, declared string
+conditionalcallables.php:57:58 invalid-argument argument $x of ConditionalCallables\shown expects int, array<int|string, array{string|null, int<-1, max>}> given
+conditionalcallables.php:67:38 possibly-invalid-argument argument $x of ConditionalCallables\shown expects int, int|string given
+conditionalcallables.php:67:49 invalid-argument argument $x of ConditionalCallables\shown expects int, bool given
 conditionalcalls.php:22:28 loose-comparison loose comparison with ==
 conditionalcalls.php:22:14 unresolvable-template-type Conditionalcalls\C::unless cannot infer its template type TUR from the arguments
 conditionalcalls.php:22:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
@@ -5529,6 +5541,19 @@ capturedtypes.php:18:24 unused-pure-result calling Capturedtypes\id on its own h
 capturedtypes.php:27:28 unused-pure-result calling Capturedtypes\id on its own has no effect: it is pure and its result is not used
 collectedclosures.php:20:3 unused-pure-result calling Collectedclosures\E on its own has no effect: it is pure and its result is not used
 collectedclosures.php:44:3 unused-pure-result calling Collectedclosures\W on its own has no effect: it is pure and its result is not used
+conditionalcallables.php:45:5 unused-pure-result calling replace on its own has no effect: it is pure and its result is not used
+conditionalcallables.php:46:5 unused-pure-result calling replace on its own has no effect: it is pure and its result is not used
+conditionalcallables.php:47:5 unused-pure-result calling replace on its own has no effect: it is pure and its result is not used
+conditionalcallables.php:48:5 unused-pure-result calling replace on its own has no effect: it is pure and its result is not used
+conditionalcallables.php:49:5 unused-pure-result calling replace on its own has no effect: it is pure and its result is not used
+conditionalcallables.php:50:5 unused-pure-result calling replace on its own has no effect: it is pure and its result is not used
+conditionalcallables.php:51:5 unused-pure-result calling replace on its own has no effect: it is pure and its result is not used
+conditionalcallables.php:52:5 unused-pure-result calling replace on its own has no effect: it is pure and its result is not used
+conditionalcallables.php:53:5 unused-pure-result calling replace on its own has no effect: it is pure and its result is not used
+conditionalcallables.php:54:5 unused-pure-result calling replaceEach on its own has no effect: it is pure and its result is not used
+conditionalcallables.php:55:5 unused-pure-result calling replaceEach on its own has no effect: it is pure and its result is not used
+conditionalcallables.php:56:5 unused-pure-result calling replaceEach on its own has no effect: it is pure and its result is not used
+conditionalcallables.php:57:5 unused-pure-result calling replaceEach on its own has no effect: it is pure and its result is not used
 failedarguments.php:46:5 unused-pure-result calling Failedarguments\tap on its own has no effect: it is pure and its result is not used
 failedarguments.php:47:5 unused-pure-result calling Failedarguments\tap on its own has no effect: it is pure and its result is not used
 failedarguments.php:48:5 unused-pure-result calling Failedarguments\tap on its own has no effect: it is pure and its result is not used

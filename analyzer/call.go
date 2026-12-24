@@ -481,12 +481,12 @@ func (a *Analyzer) expectedParams(d declared, i int, args []argument, s *scope) 
 	defer func() { a.params = a.params[:mark] }()
 	reserved := len(a.bindBuf)
 	defer func() { a.bindBuf = a.bindBuf[:reserved] }()
-	c, j, binds, ok := a.expectation(d, i, args)
+	c, want, binds, ok := a.expectation(d, i, args)
 	if !ok {
 		return nil
 	}
-	expected, ok := signatureOf(c.params[j].typ)
-	if !ok || a.bind(c.params[j].typ, binds, c).Explicit() {
+	expected, ok := a.commonSignature(want)
+	if !ok || a.bind(want, binds, c).Explicit() {
 		return nil
 	}
 	if passes(expected, expected.Return()) {
@@ -500,14 +500,16 @@ func (a *Analyzer) expectedParams(d declared, i int, args []argument, s *scope) 
 	return a.boundParams(expected, binds, c)
 }
 
-func (a *Analyzer) expectation(d declared, i int, args []argument) (callee, int, []bound, bool) {
+// expectation gives what the callee takes as the argument, with a condition on
+// the other arguments decided, and what they bind.
+func (a *Analyzer) expectation(d declared, i int, args []argument) (callee, types.Type, []bound, bool) {
 	c, ok := a.expectingCallee(d, args)
 	if !ok {
-		return callee{}, 0, nil, false
+		return callee{}, types.Type{}, nil, false
 	}
-	j, ok := c.paramIndex(i, args[i].name)
+	expecting, ok := c.paramFor(i, args[i].name)
 	if !ok {
-		return callee{}, 0, nil, false
+		return callee{}, types.Type{}, nil, false
 	}
 	binds := a.reserveBinds()
 	var pins []bound
@@ -520,7 +522,18 @@ func (a *Analyzer) expectation(d declared, i int, args []argument) (callee, int,
 	}
 	a.inferDefaults(c, func(name string) bool { return slices.Contains(passed, name) }, &binds)
 	a.pin(binds, pins)
-	return c, j, slices.DeleteFunc(binds, bound.failed), true
+	binds = slices.DeleteFunc(binds, bound.failed)
+	return c, a.decidedBy(args, expecting.typ, c, binds), binds, true
+}
+
+// decidedBy decides the conditions of a parameter type on the arguments.
+func (a *Analyzer) decidedBy(args []argument, want types.Type, c callee, binds []bound) types.Type {
+	if !a.anyOf(want, isConditional) {
+		return want
+	}
+	mark := len(a.pairs)
+	defer func() { a.pairs = a.pairs[:mark] }()
+	return a.conditionals(want, c, a.pair(c, args), binds)
 }
 
 func seeded(expected types.Type, binds []bound) bool {
@@ -641,6 +654,29 @@ func signatureOf(t types.Type) (types.Type, bool) {
 		}
 	}
 	return types.Type{}, false
+}
+
+// commonSignature is a signature that takes and returns what any callable of
+// the type does.
+func (a *Analyzer) commonSignature(t types.Type) (types.Type, bool) {
+	common, ok := signatureOf(t)
+	for atom := range t.Atoms() {
+		if atom.Kind() != types.KindCallable || !atom.HasSignature() || atom == common {
+			continue
+		}
+		params := make([]types.Type, atom.Len())
+		for i := range params {
+			p := atom.At(i)
+			params[i] = p
+			if i < common.Len() {
+				params[i] = a.arena.Param(types.ParamSpec{
+					Type: a.arena.Union(common.At(i).ParamType(), p.ParamType()), Name: p.Name(), ByRef: p.ByRef(), Variadic: p.Variadic(), Optional: p.Optional(),
+				})
+			}
+		}
+		common = a.arena.Callable(types.CallableSpec{Signature: true, Params: params, Return: a.arena.Union(common.Return(), atom.Return())})
+	}
+	return common, ok
 }
 
 func sharesTemplate(t, other types.Type) bool {

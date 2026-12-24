@@ -638,8 +638,8 @@ func fixedKey(key ast.Expr) bool {
 
 func (a *Analyzer) lambdaLiteral(d declared, i int, args []argument, s *scope) {
 	mark, params, reserved := len(a.sends), len(a.params), len(a.bindBuf)
-	if c, j, binds, ok := a.expectation(d, i, args); ok {
-		a.expectItems(args[i].value, a.expand(a.bind(c.params[j].typ, a.withUnbound(binds, c.params[j].typ, c), c)), s)
+	if c, want, binds, ok := a.expectation(d, i, args); ok {
+		a.expectItems(args[i].value, a.expand(a.bind(want, a.withUnbound(binds, want, c), c)), s)
 	}
 	a.params, a.bindBuf = a.params[:params], a.bindBuf[:reserved]
 	handed := a.handed
@@ -684,7 +684,7 @@ func (a *Analyzer) expectItems(literal ast.Expr, container types.Type, s *scope)
 		case holdsLambda(item.Value()):
 			a.expectItems(item.Value(), value, s)
 		case closureLiteral(item.Value()):
-			if signature, ok := signatureOf(value); ok {
+			if signature, ok := a.commonSignature(value); ok {
 				a.sends = append(a.sends, lambdaSend{lambda: item.Value().ID(), params: a.boundParams(signature, nil, callee{})})
 			}
 		}
