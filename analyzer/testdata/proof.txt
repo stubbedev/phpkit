@@ -176,7 +176,7 @@ docbranches.php:17:9 invalid-return-statement DocBranches\native returns mixed, 
 docbranches.php:26:10 impossible-condition is_string($x) is always false
 docbranches.php:29:16 invalid-property-access property $length accessed on string
 docbranches.php:29:9 invalid-return-statement DocBranches\otherwise returns mixed, declared int
-hostile.php:27:1 unset-property property Hostile\Lazy::$size has no default value and the constructor never sets it
+hostile.php:27:1 unset-property property Hostile\Lazy::$size has no default value and the constructor does not always set it
 hostile.php:46:16 unproven-offset nothing shows that the offset string exists on array<string, int>
 hostile.php:52:5 invalid-return-statement Hostile\magicMissing returns mixed, declared int
 hostile.php:63:16 possibly-null-method-call method depth() called on Hostile\Cloned|null, which might be null
@@ -249,7 +249,7 @@ indirect.php:41:13 possibly-numeric-key the key string may be a decimal integer,
 indirect.php:42:22 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
 indirect.php:43:36 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
 indirect.php:45:36 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
-indirect.php:53:13 unset-property property App\Proof\Handler::$callback has no default value and the constructor never sets it
+indirect.php:53:13 unset-property property App\Proof\Handler::$callback has no default value and the constructor does not always set it
 indirect.php:53:13 unwritten-property private property App\Proof\Handler::$callback is never written
 indirect.php:65:16 possible-integer-overflow int + int can leave the integer range and become a float
 raised.php:9:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
@@ -352,7 +352,7 @@ rough.php:191:12 unproven-offset nothing shows that the offset 'a' exists on arr
 rough.php:198:12 unproven-offset nothing shows that the offset 0 exists on array<string>
 rough.php:205:16 unsafe-new-static new static() in Rough\Model is unsafe: a subclass can change the constructor
 rough.php:205:16 abstract-new-static new static() in a static method of abstract Rough\Model fails when the method is called on that class
-rough.php:237:1 unset-property property Rough\ChildInit::$rows has no default value and the constructor never sets it
+rough.php:237:1 unset-property property Rough\ChildInit::$rows has no default value and the constructor does not always set it
 rough.php:260:12 null-property-access property $n accessed on null
 rough.php:260:5 invalid-return-statement Rough\walk returns mixed, declared int
 rough.php:271:20 invalid-argument argument $f of Rough\applied expects callable(string): int, 'strtoupper' given

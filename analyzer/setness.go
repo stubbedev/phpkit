@@ -406,16 +406,26 @@ func (a *Analyzer) ownAssignment(statement ast.Stmt, property string) (ast.Expr,
 	if !ok {
 		return ast.Expr{}, false
 	}
-	assign, ok := ast.As[ast.Assign](e.Expr())
-	if !ok || assign.Op() != token.Equals {
-		return ast.Expr{}, false
+	for assign, ok := ast.As[ast.Assign](e.Expr()); ok && assign.Op() == token.Equals; assign, ok = ast.As[ast.Assign](assign.Value()) {
+		if a.targetsOwn(assign.Target(), property) {
+			return assign.Value(), true
+		}
 	}
-	fetch, ok := ast.As[ast.PropertyFetch](assign.Target())
+	return ast.Expr{}, false
+}
+
+func (a *Analyzer) targetsOwn(target ast.Expr, property string) bool {
+	for _, item := range codex.Destructured(target).All() {
+		if !item.IsNil() && a.targetsOwn(item.Value(), property) {
+			return true
+		}
+	}
+	fetch, ok := ast.As[ast.PropertyFetch](target)
 	if !ok || !isThis(fetch.Object(), a.src.Text) {
-		return ast.Expr{}, false
+		return false
 	}
 	name, ok := codex.MemberName(fetch.Name(), a.src.Text)
-	return assign.Value(), ok && name == property
+	return ok && name == property
 }
 
 func returns(statement ast.Stmt) bool {

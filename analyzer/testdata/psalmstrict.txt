@@ -26,7 +26,7 @@ reach.php:96:61 implicit-string-cast Stringable is converted to a string by its 
 reach.php:96:61 invalid-return-declaration Reach\Converted::falsy declares the return type string but returns string|Stringable|false
 reach.php:103:9 possibly-invalid-return-statement Reach\Converted::number returns int|string|Stringable, declared string
 reach.php:101:60 invalid-return-declaration Reach\Converted::number declares the return type string but returns int|string|Stringable
-reach.php:111:19 uninitialized-property property Reach\Started::$shown has no default value and the constructor never sets it
+reach.php:111:19 uninitialized-property property Reach\Started::$shown has no default value and the constructor does not always set it
 reach.php:163:16 useless-cast  converts a value that is already string
 reach.php:168:16 disallowed-construct the short ternary operator is not allowed
 reach.php:178:16 missing-closure-return-type closure has no return type, and returns 1

@@ -54,10 +54,10 @@ doctypes.php:24:8 invalid-return-declaration App\DocTypes\Imports::read declares
 functions.php:6:10 duplicate-function function One is already declared in this file
 functions.php:19:5 foreach-reference-overwrite $row still refers to the last element of the array a foreach walked by reference, so this overwrites that element
 functions.php:25:23 foreach-reference-overwrite $row still refers to the last element of the array a foreach walked by reference, so this overwrites that element
-initialized.php:8:22 uninitialized-property property App\Initialized\Published::$named has no default value and the constructor never sets it
-initialized.php:68:1 unset-property property App\Initialized\Heir::$named has no default value and the constructor never sets it
-initialized.php:106:1 unset-property property App\Initialized\HiddenTwin::$named has no default value and the constructor never sets it
-initialized.php:120:1 unset-property property App\Initialized\Overriding::$kept has no default value and the constructor never sets it
+initialized.php:8:22 uninitialized-property property App\Initialized\Published::$named has no default value and the constructor does not always set it
+initialized.php:68:1 unset-property property App\Initialized\Heir::$named has no default value and the constructor does not always set it
+initialized.php:106:1 unset-property property App\Initialized\HiddenTwin::$named has no default value and the constructor does not always set it
+initialized.php:120:1 unset-property property App\Initialized\Overriding::$kept has no default value and the constructor does not always set it
 insecure.php:7:10 weak-hash md5 hashes with md5, which collisions break
 insecure.php:7:22 weak-hash sha1_file hashes with sha1, which collisions break
 insecure.php:7:40 weak-hash hash hashes with MD5, which collisions break
@@ -104,12 +104,12 @@ operands.php:29:41 possibly-null-concatenation string|null is joined to a string
 operands.php:34:36 possibly-null-concatenation string|null is joined to a string, and null becomes an empty string
 operands.php:34:50 possibly-false-concatenation int|false is joined to a string, and false becomes an empty string
 operands.php:40:12 implicit-number-conversion + converts int and float to one type of number
-properties.php:7:16 uninitialized-property property App\Properties\Unset_::$count has no default value and the constructor never sets it
-properties.php:9:12 unset-property property App\Properties\Unset_::$name has no default value and the constructor never sets it
+properties.php:7:16 uninitialized-property property App\Properties\Unset_::$count has no default value and the constructor does not always set it
+properties.php:9:12 unset-property property App\Properties\Unset_::$name has no default value and the constructor does not always set it
 properties.php:21:5 missing-method-contract abstract method App\Properties\Base::build() does not say what its implementations may change
 properties.php:32:14 uninitialized-read property App\Properties\Derived::$set is read before it is initialized
-properties.php:28:17 uninitialized-property property App\Properties\Derived::$forgotten has no default value and the constructor never sets it
-properties.php:24:1 unset-property property App\Properties\Derived::$path has no default value and the constructor never sets it
+properties.php:28:17 uninitialized-property property App\Properties\Derived::$forgotten has no default value and the constructor does not always set it
+properties.php:24:1 unset-property property App\Properties\Derived::$path has no default value and the constructor does not always set it
 properties.php:28:17 unwritten-property private property App\Properties\Derived::$forgotten is never written
 properties.php:52:20 unwritten-property private property App\Properties\Lazy::$text is never written
 properties.php:64:19 initialization-check property App\Properties\Lazy::$text cannot be null, so the check only finds out whether it was ever set
@@ -124,6 +124,11 @@ returns.php:54:29 invalid-return-declaration App\Returns\maybe declares the retu
 returns.php:62:31 invalid-return-declaration App\Returns\failing declares the return type string but returns 'yes'|false
 returns.php:74:19 implicit-string-cast App\Returns\Name is converted to a string by its __toString() method
 returns.php:75:18 implicit-string-cast App\Returns\Name is converted to a string by its __toString() method
+sometimesset.php:11:20 uninitialized-property property SometimesSet\Branches::$listedOnce has no default value and the constructor does not always set it
+sometimesset.php:7:19 uninitialized-property property SometimesSet\Branches::$sometimes has no default value and the constructor does not always set it
+sometimesset.php:45:17 unread-property private property SometimesSet\Helped::$byHelper is never read
+sometimesset.php:46:17 unread-property private property SometimesSet\Helped::$byBoth is never read
+sometimesset.php:65:22 uninitialized-property property SometimesSet\Leaving::$left has no default value and the constructor does not always set it
 values.php:5:1 invalid-global global does nothing outside of a function
 values.php:15:14 risky-cast (int) of array{'hello'} gives 0 or 1, depending on whether the array is empty
 values.php:17:13 implicit-number-conversion | converts int and 1.5 to one type of number

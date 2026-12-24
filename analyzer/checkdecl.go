@@ -65,7 +65,7 @@ func (a *Analyzer) declarations(k codex.Class, decl symbols.ClassDecl, contexts 
 	a.aliasClasses(k.Decl(), head)
 	a.importedAliases(k.Decl(), head)
 	a.finalParent(k, head)
-	a.classShape(k, head)
+	a.classShape(k, decl.Members, head)
 	a.inheritedGenerics(k, head)
 	a.unimplemented(k, head)
 	a.inheritedSignatures(k, head)
