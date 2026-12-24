@@ -4550,7 +4550,9 @@ func (a *Analyzer) assignStaticProperty(p ast.StaticPropertyFetch, value valued,
 	v, isVariable := ast.As[ast.Variable](p.Name())
 	if !isVariable {
 		a.widths.unknown = true
-		a.dynamicStaticName(p, s)
+		if names := a.dynamicStaticNames(p, s); ok && !names.IsNil() {
+			a.eachName(names, func(name string) types.Type { return a.staticAssigned(p, target, name, value.typ) })
+		}
 		return
 	}
 	if !ok {
@@ -4559,9 +4561,8 @@ func (a *Analyzer) assignStaticProperty(p ast.StaticPropertyFetch, value valued,
 	}
 	k := target.class
 	name := ast.VariableName(a.src.Text, v)
-	x := access{kind: propertyWrite, name: name, at: p.Span(), value: value.typ, object: p.Class()}
 	sources := a.enterSources()
-	t := a.memberOf(target, func() (types.Type, bool) { return a.writeProperty(k, a.arena.Named(k.Name(), types.Exact), x) })
+	t := a.staticAssigned(p, target, name, value.typ)
 	a.leaveSources(sources)
 	if declared := a.takeSourced(); a.rec != nil {
 		a.rec.expr(p.Expr(), normalized(t, declared.common()))
@@ -4576,6 +4577,13 @@ func (a *Analyzer) assignStaticProperty(p ast.StaticPropertyFetch, value valued,
 		}
 		return t
 	}))
+}
+
+func (a *Analyzer) staticAssigned(p ast.StaticPropertyFetch, target classTarget, name string, value types.Type) types.Type {
+	x := access{kind: propertyWrite, name: name, at: p.Span(), value: value, object: p.Class()}
+	return a.memberOf(target, func() (types.Type, bool) {
+		return a.writeProperty(target.class, a.arena.Named(target.class.Name(), types.Exact), x)
+	})
 }
 
 func (a *Analyzer) enumDeclares(k codex.Class, receiver types.Type, name string) bool {
@@ -4632,8 +4640,7 @@ func (a *Analyzer) staticPropertyFetch(p ast.StaticPropertyFetch, s *scope) type
 		return a.onObjects(target.receiver, false, p.Span(), access{kind: staticPropertyAccess, name: ast.VariableName(a.src.Text, v), at: p.Span(), described: target.source}, s)
 	}
 	if !isVariable {
-		a.dynamicStaticName(p, s)
-		return a.arena.Mixed(types.MixedAny)
+		return a.dynamicStaticFetch(p, target, ok, s)
 	}
 	name := ast.VariableName(a.src.Text, v)
 	defer a.leaveSources(a.enterSources())
@@ -4643,6 +4650,16 @@ func (a *Analyzer) staticPropertyFetch(p ast.StaticPropertyFetch, s *scope) type
 			return a.property(k, receiver, name, p.Span())
 		})
 	}
+	t := a.staticFetched(p, target, name)
+	if key, ok := a.pathOf(p.Expr()); ok {
+		if t, ok := a.heldAt(key, s); ok {
+			return t
+		}
+	}
+	return t
+}
+
+func (a *Analyzer) staticFetched(p ast.StaticPropertyFetch, target classTarget, name string) types.Type {
 	k, receiver := target.class, target.receiver
 	if target.late == types.Exact && strings.EqualFold(p.Class().Span().Text(a.src.Text), token.TextSelf) {
 		receiver = a.arena.Named(k.Name(), types.Static)
@@ -4651,13 +4668,16 @@ func (a *Analyzer) staticPropertyFetch(p ast.StaticPropertyFetch, s *scope) type
 	if look, found := k.Property(name); found {
 		a.privateThroughStatic(p.Class(), k, look, p.Span())
 	}
-	t := a.memberOf(target, func() (types.Type, bool) { return a.property(k, receiver, name, p.Span()) })
-	if key, ok := a.pathOf(p.Expr()); ok {
-		if t, ok := a.heldAt(key, s); ok {
-			return t
-		}
+	return a.memberOf(target, func() (types.Type, bool) { return a.property(k, receiver, name, p.Span()) })
+}
+
+func (a *Analyzer) dynamicStaticFetch(p ast.StaticPropertyFetch, target classTarget, known bool, s *scope) types.Type {
+	names := a.dynamicStaticNames(p, s)
+	if !known || names.IsNil() {
+		return a.arena.Mixed(types.MixedAny)
 	}
-	return t
+	defer a.leaveSources(a.enterSources())
+	return a.eachName(names, func(name string) types.Type { return a.staticFetched(p, target, name) })
 }
 
 func (a *Analyzer) classConstFetch(c ast.ClassConstFetch, s *scope) types.Type {

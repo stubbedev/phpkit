@@ -216,6 +216,7 @@ func (a *Analyzer) assign(target ast.Expr, value valued, s *scope) {
 	a.referenceAssigned(target, s)
 	a.foreachReferenceAssigned(target, s)
 	a.hookedAssigned(target, s)
+	a.dynamicStaticWritten(target, s)
 }
 
 func (a *Analyzer) assignTracked(target ast.Expr, value valued, s *scope) {

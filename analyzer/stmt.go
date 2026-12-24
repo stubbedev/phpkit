@@ -572,6 +572,7 @@ func (a *Analyzer) dispatch(st ast.Stmt, s *scope) {
 				continue
 			}
 			a.unsetOffset(v, s)
+			a.dynamicStaticWritten(v, s)
 		}
 	}
 }

@@ -1682,6 +1682,41 @@ dollarpatterns.php:15:9 non-boolean-condition if expects a boolean, 0|1|false gi
 dollarpatterns.php:16:19 redundant-isset $m[1] in isset() is always set and never null
 dollarpatterns.php:20:9 non-boolean-condition && expects a boolean, 0|1|false given
 dollarpatterns.php:20:58 redundant-isset $m[1] in isset() is always set and never null
+dynamicstaticproperties.php:13:31 dynamic-name-access a property is accessed by a dynamic name
+dynamicstaticproperties.php:13:31 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<string, int>|array<string, array<string, string>> given
+dynamicstaticproperties.php:14:31 dynamic-name-access a property is accessed by a dynamic name
+dynamicstaticproperties.php:14:31 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<string, string>|int given
+dynamicstaticproperties.php:17:27 dynamic-name-access a property is accessed by a dynamic name
+dynamicstaticproperties.php:17:27 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string|null given
+dynamicstaticproperties.php:18:27 dynamic-name-access a property is accessed by a dynamic name
+dynamicstaticproperties.php:18:27 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
+dynamicstaticproperties.php:19:14 dynamic-name-access a property is accessed by a dynamic name
+dynamicstaticproperties.php:19:14 mixed-array-access offset 'q' accessed on mixed
+dynamicstaticproperties.php:19:14 mixed-conversion echo cannot convert mixed
+dynamicstaticproperties.php:21:27 dynamic-name-access a property is accessed by a dynamic name
+dynamicstaticproperties.php:21:27 non-existent-property property DynamicStaticProperties\D::$zip does not exist
+dynamicstaticproperties.php:21:27 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
+dynamicstaticproperties.php:22:27 dynamic-name-access a property is accessed by a dynamic name
+dynamicstaticproperties.php:22:27 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<string, int>|array<string, array<string, string>> given
+dynamicstaticproperties.php:27:9 dynamic-name-access a property is accessed by a dynamic name
+dynamicstaticproperties.php:27:9 invalid-property-assignment-value property $s of DynamicStaticProperties\D expects string|null, 1 given
+dynamicstaticproperties.php:28:9 dynamic-name-access a property is accessed by a dynamic name
+dynamicstaticproperties.php:28:9 invalid-property-assignment-value property $a of DynamicStaticProperties\D expects array<string, int>, 1 given
+dynamicstaticproperties.php:28:9 invalid-property-assignment-value property $b of DynamicStaticProperties\D expects array<string, array<string, string>>, 1 given
+dynamicstaticproperties.php:30:9 dynamic-name-access a property is accessed by a dynamic name
+dynamicstaticproperties.php:31:9 dynamic-name-access a property is accessed by a dynamic name
+dynamicstaticproperties.php:31:9 invalid-property-assignment-value property $a of DynamicStaticProperties\D expects array<string, int>, non-empty-array<string, 'x'|int> given
+dynamicstaticproperties.php:33:9 dynamic-name-access a property is accessed by a dynamic name
+dynamicstaticproperties.php:33:9 non-existent-property property DynamicStaticProperties\D::$zip does not exist
+dynamicstaticproperties.php:38:9 dynamic-name-access a property is accessed by a dynamic name
+dynamicstaticproperties.php:41:9 dynamic-name-access a property is accessed by a dynamic name
+dynamicstaticproperties.php:44:9 dynamic-name-access a property is accessed by a dynamic name
+dynamicstaticproperties.php:47:15 dynamic-name-access a property is accessed by a dynamic name
+dynamicstaticproperties.php:51:32 dynamic-name-access a property is accessed by a dynamic name
+dynamicstaticproperties.php:54:9 dynamic-name-access a property is accessed by a dynamic name
+dynamicstaticproperties.php:54:9 mixed-array-access offset [] accessed on mixed
+dynamicstaticproperties.php:57:15 dynamic-name-access a property is accessed by a dynamic name
+dynamicstaticproperties.php:57:15 mixed-array-access offset 'q' accessed on mixed
 dynamicstatics.php:16:17 dynamic-name-access a method is accessed by a dynamic name
 dynamicstatics.php:16:36 invalid-argument argument $b of Dynamicstatics\A::one expects string, mixed given
 dynamicstatics.php:16:36 invalid-argument argument $b of Dynamicstatics\A::two expects int, mixed given

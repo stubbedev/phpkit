@@ -13,10 +13,7 @@ func (a *Analyzer) propertyOffsetModified(target ast.Expr, s *scope) {
 	if !a.reports(propertyMutationCodes) {
 		return
 	}
-	base := target
-	for d, ok := ast.As[ast.ArrayDimFetch](base); ok; d, ok = ast.As[ast.ArrayDimFetch](base) {
-		base = d.Array()
-	}
+	base := offsetBase(target)
 	if !isPropertyFetch(base) {
 		return
 	}

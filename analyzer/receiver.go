@@ -164,6 +164,21 @@ func (a *Analyzer) ownFollowed() bool {
 	return !a.fn.lambda && a.walking.class == a.fn.class && a.walking.trait == (codex.Class{}) && a.traitsFollowed(a.fn.class)
 }
 
+// dynamicStaticWritten drops what is known of the static properties of a class
+// when a write names the property only at run time.
+func (a *Analyzer) dynamicStaticWritten(target ast.Expr, s *scope) {
+	p, ok := ast.As[ast.StaticPropertyFetch](offsetBase(target))
+	if !ok || p.Name().Kind() == ast.KindVariable {
+		return
+	}
+	a.quiet++
+	class, known := a.class(p.Class(), s)
+	a.quiet--
+	if known {
+		a.forgetStaticState(class.class, s)
+	}
+}
+
 func (a *Analyzer) forgetStaticState(k codex.Class, s *scope) {
 	short := k.Name()[strings.LastIndexByte(k.Name(), token.CharBackslash)+1:]
 	written := func(v variable) bool {

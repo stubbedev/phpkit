@@ -451,6 +451,7 @@ func (a *Analyzer) willOverwrite(target ast.Expr, value valued) {
 
 func (a *Analyzer) overwrite(target ast.Expr, value valued, s *scope) {
 	if _, pathed := a.pathOf(target); !pathed && target.Kind() != ast.KindArrayDimFetch {
+		a.dynamicStaticWritten(target, s)
 		return
 	}
 	silent, rec, sources, sourced := a.silence(a.enabled.without(assignedCodes)), a.rec, a.sources, a.sourced
@@ -532,6 +533,7 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 		if name, refers := a.referenceTarget(as); refers {
 			slots = a.referencedSlots(name, as.Value(), s)
 			s.detach(name)
+			a.dynamicStaticWritten(as.Value(), s)
 		}
 		if !branched || !a.branchTarget.IsNil() {
 			a.branchTarget = ast.Expr{}
@@ -892,10 +894,10 @@ func (a *Analyzer) assignTarget(target ast.Expr, value valued, s *scope) {
 				return
 			}
 			if p, ok := ast.As[ast.StaticPropertyFetch](d.Array()); ok && !container.typ.IsNil() {
-				target, known := a.class(p.Class(), s)
-				if v, named := ast.As[ast.Variable](p.Name()); known && named {
-					name := ast.VariableName(a.src.Text, v)
-					a.offsetWrittenProperty(writtenProperty{p.Expr(), target.class, a.arena.Named(target.class.Name(), types.Exact), name}, offsetWritten{at, container, key, value}, s)
+				if target, known := a.class(p.Class(), s); known {
+					for name := range a.staticNames(p, s) {
+						a.offsetWrittenProperty(writtenProperty{p.Expr(), target.class, a.arena.Named(target.class.Name(), types.Exact), name}, offsetWritten{at, container, key, value}, s)
+					}
 				}
 			}
 			if path, ok := a.pathOf(d.Array()); ok && !container.typ.IsNil() {
