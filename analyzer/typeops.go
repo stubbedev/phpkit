@@ -419,6 +419,9 @@ func (a *Analyzer) strictMixed() types.StrictMixed {
 }
 
 func (a *Analyzer) maybeAccepted(declared, given types.Type) bool {
+	if isTemplate(given) && given.Bound().IsUnion() {
+		return a.accepts(declared, given.Bound()) != acceptsNone
+	}
 	called := given
 	if named, ok := a.namedCallable(given); ok {
 		called = named
