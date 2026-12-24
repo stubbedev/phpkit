@@ -17,7 +17,7 @@ import (
 
 const (
 	encodingMagic      = "phplrv\x00\x01"
-	encodingFormat     = 1
+	encodingFormat     = 2
 	encodingName       = "file of Laravel findings"
 	headerSize         = int(unsafe.Sizeof(header{}))
 	headerSummed       = int(unsafe.Offsetof(header{}.sum))
@@ -95,11 +95,17 @@ func decodeFindings(data []byte, path string, src lexer.Stamp, version token.Ver
 
 func (found *Findings) code(c *codec.Codec) {
 	c.Flag(&found.migrates)
+	c.Flag(&found.ownQuery)
 	found.arena = codeArena(c, found.arena)
 	codec.List(c, &found.macros, func(c *codec.Codec, m *macro) {
 		c.Text(&m.class)
 		c.Text(&m.name)
 		found.codeType(c, &m.signature)
+	})
+	codec.List(c, &found.additions, func(c *codec.Codec, a *addition) {
+		c.Text(&a.class)
+		c.Text(&a.maker)
+		c.Text(&a.name)
 	})
 	codec.List(c, &found.bindings, func(c *codec.Codec, b *foundBinding) {
 		c.Text(&b.abstract)

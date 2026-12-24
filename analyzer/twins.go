@@ -66,6 +66,7 @@ const (
 	askedMethod askKind = iota
 	askedProperty
 	askedPropertyType
+	askedRefusal
 )
 
 type twinAsk struct {
@@ -338,6 +339,8 @@ func (a *Analyzer) answer(q twinAsk) twinAsk {
 		q.gives, q.ok = a.askProperty(q.of)
 	case askedPropertyType:
 		q.gives, q.ok = a.askPropertyType(q.of, q.declared)
+	case askedRefusal:
+		q.ok = a.askRefusal(q.of)
 	}
 	return q
 }

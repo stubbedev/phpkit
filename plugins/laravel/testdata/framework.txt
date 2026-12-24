@@ -4,6 +4,10 @@ NoteResource.php:23 $type3 = $this->owner => App\Models\Owner|null
 NoteResource.php:32 $type4 = $this->at => __benevolent<Carbon\Carbon|null>
 NoteResource.php:33 $type5 = $this->owner => App\Models\Owner|null
 NoteResource.php:30:5 missing-iterable-value-type App\Http\NoteJson::toArray return type with no value type in iterable type array
+builders.php:25 $listing = Note::query() => Illuminate\Database\Eloquent\Builder<App\Models\Note>
+builders.php:12:5 non-existent-method method Illuminate\Database\Eloquent\Builder::nothing() does not exist
+builders.php:13:5 non-existent-method method Illuminate\Database\Eloquent\Builder::nothing() does not exist
+builders.php:14:5 non-existent-method method Illuminate\Database\Eloquent\Builder::nothing() does not exist
 container.php:10 $type1 = $app->make('cache') => Illuminate\Cache\CacheManager
 container.php:11 $type2 = app()['cache'] => Illuminate\Cache\CacheManager
 container.php:12 $type3 = $app['cache'] => Illuminate\Cache\CacheManager

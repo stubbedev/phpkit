@@ -185,6 +185,8 @@ macros.php:10 $response = $this => Illuminate\Testing\TestResponse
 macros.php:14 $manager = $this => Illuminate\Auth\AuthManager
 packages.php:9 $plan = $subscription->plan => string
 packages.php:7:1 void-without-effects App\Http\packages returns nothing and has no effects
+refusals.php:29 $reference = Article::query()->nothing(...) => Closure
+refusals.php:43:34 invalid-argument argument $size of Illuminate\Database\Eloquent\Builder::localMacro expects int, 'a' given
 relations.php:9 $visible = $post->comments()->visible() => Illuminate\Database\Eloquent\Relations\HasMany<App\Models\Comment, App\Models\Post>
 relations.php:10 $first = $post->comments()->visible()->first() => App\Models\Comment|null
 relations.php:12 $chunked = Comment::chunk(10, function ($comments) {

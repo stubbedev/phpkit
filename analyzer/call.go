@@ -181,6 +181,16 @@ func (a *Analyzer) askMethod(x MemberAccess) (ResolvedMethod, bool) {
 	return ResolvedMethod{}, false
 }
 
+func (a *Analyzer) magicRefuses(x MemberAccess) bool {
+	ok := a.askRefusal(x)
+	a.asked(twinAsk{kind: askedRefusal, of: x, ok: ok})
+	return ok
+}
+
+func (a *Analyzer) askRefusal(x MemberAccess) bool {
+	return slices.ContainsFunc(a.hooks.refusals, func(e RefusingExtension) bool { return e.Refuses(a.arena, x) })
+}
+
 func (a *Analyzer) extensionCalled(x MemberAccess) (ResolvedMethod, bool) {
 	m, ok := a.extensionMethod(x)
 	if !ok {
@@ -3368,6 +3378,7 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 		k, ok := a.classNamed(atom.Class())
 		return ok && x.has(k)
 	}))
+	partly := a.strict&StrictMaybes == 0 && a.refusedBySome(a.typeBuf[mark:end], x)
 	if !loose && (x.kind.calls() || a.undefinedRead != issetRead) && a.uncallableUnion(a.typeBuf[mark:end], x) {
 		a.report(typed(c.invalid, at, x.name, x.describing(object)))
 		return types.Type{}
@@ -3462,7 +3473,7 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 			}
 			return types.Type{}
 		}
-		if loose && atom.Kind() == types.KindNamed && !x.has(k) {
+		if loose && atom.Kind() == types.KindNamed && !x.has(k) || partly && a.refusedBy(atom, x) {
 			continue
 		}
 		undeclared := slices.ContainsFunc(a.typeBuf[mark:end], a.unknownObject)
@@ -3593,6 +3604,40 @@ func (a *Analyzer) lackedBySome(atoms []types.Type, x access) bool {
 		k, ok := a.classNamed(atom.Class())
 		return ok && !x.has(k)
 	})
+}
+
+// refusedBySome tells whether an extension knows that some of the objects, but
+// not all, throw for the method.
+func (a *Analyzer) refusedBySome(atoms []types.Type, x access) bool {
+	if len(atoms) < 2 || len(a.hooks.refusals) == 0 {
+		return false
+	}
+	refusing, others := false, false
+	for _, atom := range atoms {
+		switch {
+		case isNull(atom):
+		case a.refusedBy(atom, x):
+			refusing = true
+		default:
+			others = true
+		}
+	}
+	return refusing && others
+}
+
+func (a *Analyzer) refusedBy(atom types.Type, x access) bool {
+	if atom.Kind() != types.KindNamed || x.kind != methodAccess && x.kind != methodReference {
+		return false
+	}
+	k, ok := a.classNamed(atom.Class())
+	if !ok || x.has(k) {
+		return false
+	}
+	of := accessOf(k, atom, x.name)
+	if _, extended := a.extensionMethod(of); extended {
+		return false
+	}
+	return a.magicRefuses(of)
 }
 
 func (a *Analyzer) uncallableUnion(atoms []types.Type, x access) bool {
@@ -3756,8 +3801,10 @@ func (a *Analyzer) magicMethod(kind CallKind, x MemberAccess, at ast.Span) (code
 		if open(x.Class) {
 			return codex.Lookup{}, types.Type{}, false
 		}
-		a.report(member(NonExistentMethod, at, x.Class.Name(), x.Name))
-		return codex.Lookup{}, a.arena.UnresolvedMixed(), false
+		return codex.Lookup{}, a.absentMethod(x, at), false
+	}
+	if len(a.hooks.refusals) > 0 && a.magicRefuses(x) {
+		return codex.Lookup{}, a.absentMethod(x, at), false
 	}
 	a.noteCallee(Callee{Class: x.Class.Name(), Name: look.Name()})
 	if a.features&FeatureReportMagicMethods != 0 && !open(x.Class) {
@@ -3765,6 +3812,11 @@ func (a *Analyzer) magicMethod(kind CallKind, x MemberAccess, at ast.Span) (code
 		return codex.Lookup{}, types.Type{}, false
 	}
 	return look, types.Type{}, true
+}
+
+func (a *Analyzer) absentMethod(x MemberAccess, at ast.Span) types.Type {
+	a.report(member(NonExistentMethod, at, x.Class.Name(), x.Name))
+	return a.arena.UnresolvedMixed()
 }
 
 func (a *Analyzer) methodReferenced(k codex.Class, receiver types.Type, x access) (types.Type, bool) {

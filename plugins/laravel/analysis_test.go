@@ -2,6 +2,7 @@ package laravel_test
 
 import (
 	"fmt"
+	"path/filepath"
 	"slices"
 	"strings"
 	"sync"
@@ -32,6 +33,12 @@ const (
 	castingDir  = "app/Casting"
 	goldenFile  = "testdata/app.txt"
 	calleesFile = "testdata/callees.txt"
+	unknownFile = "testdata/unknown.txt"
+	calledFile  = "refusals.php"
+
+	additionsDir  = "testdata/additions"
+	additionsFile = "testdata/additions.txt"
+
 	facadesFile = "testdata/facades.txt"
 	castsFile   = "testdata/casts_declared.txt"
 	parsedCasts = "testdata/casts_parsed.txt"
@@ -94,6 +101,32 @@ func TestExtensions(t *testing.T) {
 	golden.Check(t, goldenFile, codextest.Report(analyzer.New(cb, configured(cb, app)), files, codextest.Base))
 }
 
+func TestUnknownBuilderMethods(t *testing.T) {
+	cb, files, app := discoverIn(t, fixture, analysedDir, laravel.ReportUnknownBuilderMethods)
+	golden.Check(t, unknownFile, codextest.Report(analyzer.New(cb, configured(cb, app)), files, codextest.Base))
+}
+
+func TestMethodsThatMayBeAdded(t *testing.T) {
+	var b strings.Builder
+	for _, added := range codextest.Sources(t, additionsDir) {
+		p := codextest.Composer(t, fixture)
+		added, err := filepath.Abs(added)
+		if err != nil {
+			t.Fatal(err)
+		}
+		p.Sources = append(p.Sources, added)
+		called := filepath.Join(p.Root, analysedDir, calledFile)
+		cb, files := p.Load(t, token.Latest, nil, called)
+		app, err := laravel.Discover(p.Project, laravel.ReportUnknownBuilderMethods)
+		if err != nil {
+			t.Fatal(err)
+		}
+		b.WriteString(filepath.Base(added) + token.TextNewline)
+		b.WriteString(codextest.Report(analyzer.New(cb, configured(cb, app)), files, codextest.Base) + token.TextNewline)
+	}
+	golden.Check(t, additionsFile, b.String())
+}
+
 func TestModelCasts(t *testing.T) {
 	for file, options := range map[string][]laravel.Option{castsFile: nil, parsedCasts: {laravel.ParseModelCastsMethod}} {
 		cb, files, app := discoverIn(t, fixture, castingDir, options...)
@@ -109,7 +142,7 @@ func TestPartialFramework(t *testing.T) {
 func TestInstalledFramework(t *testing.T) {
 	phpref.Corpus(t)
 	for dir, file := range map[string]string{framework: realFile, unread: unreadFile} {
-		cb, files, app := discoverIn(t, dir, appDir)
+		cb, files, app := discoverIn(t, dir, appDir, laravel.ReportUnknownBuilderMethods)
 		golden.Check(t, file, codextest.Report(analyzer.New(cb, configured(cb, app)), files, codextest.Base))
 	}
 }

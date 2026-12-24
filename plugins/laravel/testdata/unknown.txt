@@ -1,0 +1,302 @@
+auth.php:9 $facade = Auth::user() => App\Models\User|null
+auth.php:10 $helper = auth()->user() => App\Models\User|null
+auth.php:11 $request = $request->user() => App\Models\User|null
+auth.php:12 $admin = auth('admin')->user() => App\Models\Admin|null
+auth.php:13 $adminGuard = Auth::guard('admin') => Illuminate\Contracts\Auth\StatefulGuard<App\Models\Admin>
+auth.php:14 $adminUser = Auth::guard('admin')->user() => App\Models\Admin|null
+auth.php:15 $default = Auth::guard()->user() => App\Models\User|null
+auth.php:16 $token = auth('api') => Illuminate\Contracts\Auth\Guard<App\Models\User>
+auth.php:17 $unknown = auth('nope') => Illuminate\Contracts\Auth\Guard
+auth.php:18 $requested = $req->user('admin') => App\Models\Admin|null
+auth.php:19 $namedHelper = auth(guard: 'admin')->user() => App\Models\Admin|null
+auth.php:20 $namedGuard = Auth::guard(name: 'admin') => Illuminate\Contracts\Auth\StatefulGuard<App\Models\Admin>
+auth.php:21 $namedRequest = $req->user(guard: 'admin') => App\Models\Admin|null
+auth.php:22:19 possibly-invalid-argument argument $user of Illuminate\Contracts\Auth\Factory::login expects Illuminate\Contracts\Auth\Authenticatable, App\Models\Admin|null given
+auth.php:23:5 non-existent-method method Illuminate\Contracts\Auth\Factory::missing() does not exist
+auth.php:24:5 possibly-null-method-call method isAdmin() called on App\Models\User|null, which might be null
+built.php:8 $byProperty = Built\ByProperty::query() => App\Builders\TrendingBuilder
+built.php:9 $byPropertyChild = Built\ByPropertyChild::query() => App\Builders\TrendingBuilder
+built.php:10 $byAttribute = Built\ByAttribute::query() => App\Builders\TrendingBuilder
+built.php:11 $byAttributeChild = Built\ByAttributeChild::query() => App\Builders\TrendingBuilder
+built.php:12 $byNamedArgument = Built\ByNamedArgument::query() => App\Builders\ModelBuilder<App\Models\Built\ByNamedArgument>
+built.php:13 $byString = Built\ByString::query() => App\Builders\ModelBuilder<App\Models\Built\ByString>
+built.php:14 $byTrait = Built\ByTrait::query() => App\Builders\TrendingBuilder
+built.php:15 $attributeOverProperty = Built\AttributeOverProperty::query() => App\Builders\ModelBuilder<App\Models\Built\AttributeOverProperty>
+built.php:16 $notABuilder = Built\NotABuilder::query() => App\Builders\TrendingBuilder
+built.php:17 $byHasBuilder = Built\ByHasBuilder::query() => App\Builders\TrendingBuilder
+built.php:18 $byHasBuilderChild = Built\ByHasBuilderChild::query() => App\Builders\TrendingBuilder
+built.php:19 $byGenericHasBuilder = Built\ByGenericHasBuilder::query() => App\Builders\ModelBuilder<App\Models\Built\ByGenericHasBuilder>
+built.php:20 $byBareHasBuilder = Built\ByBareHasBuilder::query() => App\Builders\TrendingBuilder
+built.php:21 $hasBuilderOverAttribute = Built\HasBuilderOverAttribute::query() => App\Builders\TrendingBuilder
+built.php:22 $methodOverAttribute = Built\MethodOverAttribute::query() => App\Builders\ModelBuilder<App\Models\Built\MethodOverAttribute>
+built.php:23 $untypedMethod = Built\UntypedMethod::query() => Illuminate\Database\Eloquent\Builder<App\Models\Built\UntypedMethod>
+built.php:24 $static = Built\ByAttribute::where('a', 1) => App\Builders\TrendingBuilder
+built.php:25 $staticProperty = Built\ByProperty::where('a', 1) => App\Builders\TrendingBuilder
+built.php:26 $trending = Built\ByProperty::trending() => App\Builders\TrendingBuilder
+built.php:27 $trendingFirst = Built\ByNamedArgument::trending()->first() => App\Models\Built\ByNamedArgument|null
+built.php:28 $own = Built\ByAttribute::popular() => int
+built.php:29 $scopeOverProtected = Built\ByAttribute::hidden() => App\Builders\TrendingBuilder
+built.php:30 $scopeOverQuery = Built\ByAttribute::count() => App\Builders\TrendingBuilder
+built.php:31 $dynamic = Built\ByAttribute::whereTitle('x') => App\Builders\TrendingBuilder
+built.php:32 $newQuery = $attributed->newQuery() => App\Builders\TrendingBuilder
+built.php:33 $newModelQuery = $attributed->newModelQuery() => App\Builders\TrendingBuilder
+built.php:34 $newQueryWithoutRelationships = $attributed->newQueryWithoutRelationships() => App\Builders\TrendingBuilder
+built.php:35 $newQueryWithoutScopes = $attributed->newQueryWithoutScopes() => App\Builders\TrendingBuilder
+built.php:36 $newQueryWithoutScope = $attributed->newQueryWithoutScope('x') => App\Builders\TrendingBuilder
+built.php:37 $newQueryForRestoration = $attributed->newQueryForRestoration([1]) => App\Builders\TrendingBuilder
+built.php:38 $on = Built\ByAttribute::on('x') => App\Builders\TrendingBuilder
+built.php:39 $onWrite = Built\ByAttribute::onWriteConnection() => App\Builders\TrendingBuilder
+built.php:40 $with = Built\ByAttribute::with('x') => App\Builders\TrendingBuilder
+built.php:41 $traitQuery = $hasBuilder->newQuery() => App\Builders\TrendingBuilder
+built.php:42 $traitWith = Built\ByHasBuilder::with('x') => App\Builders\TrendingBuilder
+chunks.php:13 $typedRows = $rows => Illuminate\Support\Collection<int, stdClass>
+chunks.php:16 $byId = $rows => Illuminate\Support\Collection<int, stdClass>
+chunks.php:19 $eachRow = $row => stdClass
+chunks.php:22 $userChunk = $rows => Illuminate\Database\Eloquent\Collection<int, App\Models\User>
+chunks.php:25 $userRows = $rows => Illuminate\Database\Eloquent\Collection<int, App\Models\User>
+chunks.php:28 $eachUser = $user => App\Models\User
+chunks.php:31 $staticRows = $rows => Illuminate\Database\Eloquent\Collection<int, App\Models\User>
+chunks.php:34 $commentRows = $rows => Illuminate\Database\Eloquent\Collection<int, App\Models\Comment>
+chunks.php:37 $eachComment = $comment => App\Models\Comment
+chunks.php:40 $eloquentRows = $rows->load('posts') => Illuminate\Database\Eloquent\Collection<int, App\Models\User>
+chunks.php:43 $loaded = $rows->load('posts') => Illuminate\Database\Eloquent\Collection<int, App\Models\User>
+chunks.php:45 $gotten = $users->get() => Illuminate\Database\Eloquent\Collection<int, App\Models\User>
+chunks.php:46 $tags = \App\Models\Tag::query()->get() => App\Collections\TagCollection
+chunks.php:48 $tagRows = $rows => App\Collections\TagCollection
+chunks.php:50 $notes = \App\Models\Note::query()->get() => App\Collections\TagCollection
+chunks.php:52 $noteRows = $rows => App\Collections\TagCollection
+chunks.php:54 $memos = \App\Models\Memo::query()->get() => Illuminate\Database\Eloquent\Collection<int, App\Models\Memo>
+chunks.php:55 $labels = \App\Models\Label::query()->get() => App\Collections\TagCollection
+chunks.php:57 $labelRows = $rows => App\Collections\TagCollection
+chunks.php:59 $legacies = \App\Models\Legacy::query()->get() => Illuminate\Database\Eloquent\Collection<int, App\Models\Legacy>
+container.php:10 $asserted = $disk->assertExists('a') => Illuminate\Filesystem\FilesystemAdapter
+container.php:11 $missing = $disk->assertGone('a') => mixed
+container.php:12 $created = $response->assertCreated(1) => Illuminate\Testing\TestResponse
+container.php:13 $wrong = $response->assertCreated('one') => Illuminate\Testing\TestResponse
+container.php:14 $deleted = $response->assertDeleted('x') => mixed
+container.php:15 $stored = Storage::disk('local')->assertExists('a') => Illuminate\Filesystem\FilesystemAdapter
+container.php:11:16 non-existent-method method Illuminate\Contracts\Filesystem\Filesystem::assertGone() does not exist
+container.php:13:39 invalid-argument argument $id of Illuminate\Testing\TestResponse::assertCreated expects int, 'one' given
+counts.php:8 $comments = $post->comments_count => int<0, max>
+counts.php:9 $latest = $post->latest_comments_count => int<0, max>
+counts.php:10 $latestCamel = $post->latestComments_count => int<0, max>
+counts.php:11 $plain = $post->summary_count => mixed
+counts.php:12 $missing = $post->missing_count => mixed
+counts.php:6:1 void-without-effects App\Http\counts returns nothing and has no effects
+eloquent.php:9 $where = User::where('email', 'x') => Illuminate\Database\Eloquent\Builder<App\Models\User>
+eloquent.php:10 $whereIn = User::whereIn('id', [1]) => Illuminate\Database\Eloquent\Builder<App\Models\User>
+eloquent.php:11 $count = User::count() => int
+eloquent.php:12 $scope = User::active() => Illuminate\Database\Eloquent\Builder<App\Models\User>
+eloquent.php:13 $badScope = User::active('no') => Illuminate\Database\Eloquent\Builder<App\Models\User>
+eloquent.php:14 $dynamic = User::whereEmail('x') => Illuminate\Database\Eloquent\Builder<App\Models\User>
+eloquent.php:15 $first = User::where('email', 'x')->first() => App\Models\User|null
+eloquent.php:16 $posts = $user->posts => Illuminate\Database\Eloquent\Collection<int, App\Models\Post>
+eloquent.php:17 $profile = $user->profile => App\Models\Profile|null
+eloquent.php:18 $author = (new Post())->author => App\Models\User|null
+eloquent.php:19 $active = $user->active => bool
+eloquent.php:20 $logins = $user->logins => int|null
+eloquent.php:21 $seen = $user->seen_at => Carbon\Carbon|null
+eloquent.php:22 $tags = $user->tags => __benevolent<Illuminate\Support\Collection<__benevolent<int|string>, mixed>|null>
+eloquent.php:23 $secret = $user->secret => array<__benevolent<int|string>, mixed>
+eloquent.php:24 $status = $user->status => App\Enums\Status|null
+eloquent.php:25 $balance = $user->balance => float
+eloquent.php:26 $display = $user->display_name => string
+eloquent.php:27 $age = $user->age => int
+eloquent.php:28 $email = $user->email => string
+eloquent.php:29 $other = $user->unknown_column => mixed
+eloquent.php:30 $id = $user->id => int<0, max>
+eloquent.php:31 $nickname = $user->nickname => string|null
+eloquent.php:32 $role = $user->role => 'admin'|'member'
+eloquent.php:33 $created = $user->created_at => Carbon\Carbon|null
+eloquent.php:34 $ghost = $user->ghost => mixed
+eloquent.php:35 $methodCast = $user->method_cast => int
+eloquent.php:36 $userID = (new Post())->user_id => int<0, max>
+eloquent.php:37 $postPublished = (new Post())->published_at => string|null
+eloquent.php:38 $adminID = (new \App\Models\Admin())->id => int
+eloquent.php:39 $adminColumn = (new \App\Models\Admin())->email => mixed
+eloquent.php:40 $legacyKey = (new \App\Models\Legacy())->legacy_id => int<0, max>
+eloquent.php:41 $legacyCreated = (new \App\Models\Legacy())->created_at => string|null
+eloquent.php:42 $legacyID = (new \App\Models\Legacy())->id => mixed
+eloquent.php:43 $legacyPayload = (new \App\Models\Legacy())->payload => array<__benevolent<int|string>, mixed>|null
+eloquent.php:44 $customColumn = (new \App\Models\Custom())->email => mixed
+eloquent.php:45 $builder = Post::query() => App\Builders\PostBuilder
+eloquent.php:46 $published = Post::published() => App\Builders\PostBuilder
+eloquent.php:47 $instance = $user->where('email', 'x') => Illuminate\Database\Eloquent\Builder<App\Models\User>
+eloquent.php:52 $created = \App\Models\Comment::create([]) => App\Models\Comment
+eloquent.php:53 $selected = User::select('a', 'b') => Illuminate\Database\Eloquent\Builder<App\Models\User>
+eloquent.php:54 $relationFirst = $user->posts()->first() => App\Models\Post|null
+eloquent.php:55 $relationCreate = $user->posts()->create([]) => App\Models\Post
+eloquent.php:60 $label = match ($user->status) {
+        null => 'none',
+        \App\Enums\Status::Active => 'active',
+    } => 'active'|'none'
+eloquent.php:13:30 invalid-argument argument $flag of App\Models\User::active expects bool, 'no' given
+eloquent.php:64:21 possibly-null-property-access property $value accessed on App\Enums\Status::Active|null, which might be null
+facades.php:10 $now = Clock::now() => int
+facades.php:11 $sent = Mail::send('a') => bool
+facades.php:12 $host = Mail::host() => string
+facades.php:14 $unknown = Unbound::anything() => mixed
+facades.php:15 $frozen = \App\Facades\FrozenClock::now() => int
+factories.php:11 $one = User::factory()->create() => App\Models\User
+factories.php:12 $admin = User::factory()->admin()->create() => App\Models\User
+factories.php:13 $many = User::factory()->count(3)->create() => Illuminate\Database\Eloquent\Collection<int, App\Models\User>
+factories.php:14 $counted = User::factory(2)->create() => Illuminate\Database\Eloquent\Collection<int, App\Models\User>
+factories.php:15 $namedCount = User::factory(count: 2)->create() => Illuminate\Database\Eloquent\Collection<int, App\Models\User>
+factories.php:16 $stateOnly = User::factory(state: ['name' => 'a'])->create() => App\Models\User
+factories.php:17 $namedTimes = User::factory()->count(count: 3)->create() => Illuminate\Database\Eloquent\Collection<int, App\Models\User>
+factories.php:18 $route = $request->route('user')->id => mixed
+factories.php:19 $current = $request->route() => Illuminate\Routing\Route|null
+factories.php:20 $table = $responses->table([]) => string
+factories.php:21 $profile = Profile::factory()->create() => App\Models\Profile
+factories.php:22 $profiles = Profile::factory(2)->create() => Illuminate\Database\Eloquent\Collection<int, App\Models\Profile>
+factories.php:23 $forUser = Profile::factory()->forUser()->create() => App\Models\Profile
+factories.php:24 $hasUsers = Profile::factory(2)->hasUser(3, ['name' => 'a'])->create() => Illuminate\Database\Eloquent\Collection<int, App\Models\Profile>
+factories.php:25 $notRelation = Profile::factory()->hasPosts() => mixed
+factories.php:26 $untypedFactory = User::factory()->hasPosts() => Database\Factories\UserFactory<App\Models\User>
+keys.php:12 $helper = app('clock') => App\Services\Clock
+keys.php:13 $resolved = resolve('clock') => App\Services\Clock
+keys.php:14 $offset = $app['clock'] => App\Services\Clock
+keys.php:15 $made = $app->make('clock') => App\Services\Clock
+keys.php:16 $madeWith = $app->makeWith('clock', []) => App\Services\Clock
+keys.php:17 $contract = $container->make('clock') => App\Services\Clock
+keys.php:18 $facade = App::make('clock') => App\Services\Clock
+keys.php:19 $either = app(rand(0, 1) ? 'clock' : 'cache') => App\Services\Clock|Illuminate\Cache\CacheManager
+keys.php:20 $chained = app('mail') => App\Services\SmtpMailer
+keys.php:21 $interface = app(Mailer::class) => App\Services\SmtpMailer
+keys.php:22 $itself = app(Ledger::class) => App\Services\Ledger
+keys.php:23 $coreContract = app(\Illuminate\Contracts\Cache\Factory::class) => Illuminate\Cache\CacheManager
+keys.php:24 $constructed = app('cache') => Illuminate\Cache\CacheManager
+keys.php:25 $extended = app('url') => Illuminate\Routing\UrlGenerator
+keys.php:26 $factory = app('view') => Illuminate\View\Factory
+keys.php:27 $declared = app('declared') => App\Services\Clock
+keys.php:28 $promised = app('promised') => App\Services\SmtpMailer
+keys.php:29 $driver = app('cache.store') => mixed
+keys.php:30 $unseen = app('unseen') => mixed
+keys.php:31 $disputed = app('disputed') => mixed
+keys.php:32 $decorated = app('decorated') => mixed
+keys.php:33 $version = app('version') => mixed
+keys.php:34 $loop = app('loop') => mixed
+keys.php:35 $eitherUnknown = app(rand(0, 1) ? 'clock' : 'nothing') => mixed
+keys.php:36 $unknown = app('nothing') => mixed
+keys.php:37 $dynamic = app($key) => mixed
+keys.php:38 $container = app() => Illuminate\Foundation\Application
+keys.php:39 $offsetUnknown = $app['nothing'] => mixed
+macros.php:10 $response = $this => Illuminate\Testing\TestResponse
+macros.php:14 $manager = $this => Illuminate\Auth\AuthManager
+packages.php:9 $plan = $subscription->plan => string
+packages.php:7:1 void-without-effects App\Http\packages returns nothing and has no effects
+refusals.php:29 $reference = Article::query()->nothing(...) => Closure
+refusals.php:22:5 non-existent-method method Illuminate\Database\Eloquent\Builder::nothing() does not exist
+refusals.php:23:5 non-existent-method method Illuminate\Database\Eloquent\Builder::nothing() does not exist
+refusals.php:24:5 non-existent-method method App\Builders\PageBuilder::nothing() does not exist
+refusals.php:25:5 non-existent-method method App\Builders\PageBuilder::absent() does not exist
+refusals.php:26:5 non-existent-method method Illuminate\Database\Eloquent\Builder::nothing() does not exist
+refusals.php:27:5 non-existent-method method Illuminate\Database\Eloquent\Builder::nothing() does not exist
+refusals.php:28:5 non-existent-method method Illuminate\Database\Eloquent\Builder::nothing() does not exist
+refusals.php:29:18 non-existent-method method Illuminate\Database\Eloquent\Builder::nothing() does not exist
+refusals.php:43:34 invalid-argument argument $size of Illuminate\Database\Eloquent\Builder::localMacro expects int, 'a' given
+relations.php:9 $visible = $post->comments()->visible() => Illuminate\Database\Eloquent\Relations\HasMany<App\Models\Comment, App\Models\Post>
+relations.php:10 $first = $post->comments()->visible()->first() => App\Models\Comment|null
+relations.php:12 $chunked = Comment::chunk(10, function ($comments) {
+        foreach ($comments as $comment) {
+            $comment->approve();
+        }
+    }) => bool
+relations.php:17 $mapped = Comment::chunk(10, fn ($comments, $page) => $page) => bool
+relations.php:23 $related = $post->notes()->get() => App\Collections\TagCollection
+relations.php:24 $plainRelated = $post->comments()->get() => Illuminate\Database\Eloquent\Collection<int, App\Models\Comment>
+relations.php:25 $foundMany = \App\Models\Tag::query()->find($ids) => App\Collections\TagCollection
+relations.php:26 $foundOne = \App\Models\Tag::query()->find($id) => App\Models\Tag|null
+relations.php:27 $findMany = \App\Models\Tag::query()->findMany($ids) => App\Collections\TagCollection
+relations.php:28 $hydrated = \App\Models\Tag::query()->hydrate([]) => App\Collections\TagCollection
+relations.php:29 $relatedMany = $post->notes()->findMany($ids) => App\Collections\TagCollection
+relations.php:30 $relatedFound = $post->notes()->find($ids) => App\Collections\TagCollection
+relations.php:31 $plainHydrated = Comment::query()->hydrate([]) => Illuminate\Database\Eloquent\Collection<int, Illuminate\Database\Eloquent\Model>
+relations.php:32 $staticFound = \App\Models\Tag::find($ids) => App\Collections\TagCollection
+relations.php:33 $staticHydrated = \App\Models\Tag::hydrate([]) => App\Collections\TagCollection
+relations.php:38 $notes = $post->notes => App\Collections\TagCollection
+relations.php:39 $comments = $post->comments => Illuminate\Database\Eloquent\Collection<int, App\Models\Comment>
+relations.php:40 $author = $post->author => App\Models\User|null
+relations.php:41 $tags = $post->tags => App\Collections\TagCollection
+relations.php:42 $pinned = $post->pinned => Illuminate\Database\Eloquent\Collection<int, App\Models\Comment>
+relations.php:43 $drafts = $post->drafts => App\Collections\TagCollection
+relations.php:36:1 void-without-effects App\Http\relationProperties returns nothing and has no effects
+scopes.php:14 $active = Article::query()->active() => Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article>
+scopes.php:15 $badActive = Article::query()->active('no') => Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article>
+scopes.php:16 $chained = Article::query()->active()->titled('a')->popular(1)->first() => App\Models\Scoped\Article|null
+scopes.php:17 $total = Article::query()->total() => Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article>
+scopes.php:18 $staticTotal = Article::total() => Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article>
+scopes.php:19 $titled = Article::query()->titled('a') => Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article>
+scopes.php:20 $missingTitle = Article::query()->titled() => Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article>
+scopes.php:21 $ofClass = Article::query()->ofClass(Article::class, $article) => Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article>
+scopes.php:22 $anyOf = Article::query()->anyOf(1, 2, 3) => Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article>
+scopes.php:23 $count = Article::query()->count() => Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article>
+scopes.php:24 $tagged = Article::query()->tagged(1) => Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article>
+scopes.php:25 $popular = Article::query()->popular(5) => Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article>
+scopes.php:26 $badPopular = Article::query()->popular('x') => Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article>
+scopes.php:27 $staticPopular = Article::popular(5) => Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article>
+scopes.php:28 $badStaticPopular = Article::popular('x') => Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article>
+scopes.php:29 $instancePopular = $article->popular(5) => Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article>
+scopes.php:30 $shared = Article::query()->shared() => Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article>
+scopes.php:31 $secret = Article::query()->secret() => mixed
+scopes.php:32 $nothing = Article::query()->nothing() => mixed
+scopes.php:33 $ownIncrement = $article->increment('votes') => int
+scopes.php:34 $builderIncrement = $article->replies()->increment('votes') => int<0, max>
+scopes.php:35 $tooMany = Article::query()->count(1) => Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article>
+scopes.php:36 $anyCase = Article::query()->ACTIVE() => Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article>
+scopes.php:37 $newQuery = $article->newQuery()->active() => Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article>
+scopes.php:38 $where = Article::where('a', 1)->active() => Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article>
+scopes.php:39 $whereIn = Article::whereIn('a', [1])->active() => Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article>
+scopes.php:40 $related = $article->replies()->active() => Illuminate\Database\Eloquent\Relations\HasMany<App\Models\Scoped\Article, App\Models\Scoped\Article>
+scopes.php:41 $relatedPopular = $article->replies()->popular(1) => Illuminate\Database\Eloquent\Relations\HasMany<App\Models\Scoped\Article, App\Models\Scoped\Article>
+scopes.php:42 $badRelatedPopular = $article->replies()->active()->popular('x') => Illuminate\Database\Eloquent\Relations\HasMany<App\Models\Scoped\Article, App\Models\Scoped\Article>
+scopes.php:43 $relatedWhere = $article->replies()->where('a', 1)->active() => Illuminate\Database\Eloquent\Relations\HasMany<App\Models\Scoped\Article, App\Models\Scoped\Article>
+scopes.php:44 $relatedLong = $article->stories()->long() => Illuminate\Database\Eloquent\Relations\HasMany<App\Models\Scoped\Story, App\Models\Scoped\Article>
+scopes.php:45 $relatedTrending = $article->stories()->trending() => Illuminate\Database\Eloquent\Relations\HasMany<App\Models\Scoped\Story, App\Models\Scoped\Article>
+scopes.php:46 $trending = Story::query()->trending() => App\Builders\ModelBuilder<App\Models\Scoped\Story>
+scopes.php:47 $long = Story::query()->long() => App\Builders\ModelBuilder<App\Models\Scoped\Story>
+scopes.php:48 $longTrending = Story::query()->long()->trending()->first() => App\Models\Scoped\Story|null
+scopes.php:49 $page = Page::query()->long() => App\Builders\PageBuilder
+scopes.php:50 $pageVisible = Page::query()->long()->visible() => App\Builders\PageBuilder
+scopes.php:51 $pageHidden = Page::query()->hidden() => App\Builders\PageBuilder
+scopes.php:52 $review = Review::query()->active() => Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Review>
+scopes.php:53 $reviewFirst = Review::query()->popular(1)->first() => App\Models\Scoped\Review|null
+scopes.php:54 $reference = Article::query()->popular(...) => Closure(int $votes): Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article>
+scopes.php:55 $instanceReference = $article->popular(...) => Closure(int $votes): Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article>
+scopes.php:56 $staticReference = Article::popular(...) => Closure(int $votes): Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article>
+scopes.php:68 $onRaw = $raw->active() => mixed
+scopes.php:69 $onModel = $model->active() => mixed
+scopes.php:70 $onEither = $either->active() => Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article>
+scopes.php:71 $onMixed = $mixed->active() => Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article|App\Models\Scoped\Story>
+scopes.php:72 $onMixedLong = $mixed->long() => Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article|App\Models\Scoped\Story>
+scopes.php:73 $onAny = $any->active() => mixed
+scopes.php:74 $onContract = $contract->active() => mixed
+scopes.php:75 $onBoth = $both->active() => Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article>|Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Review>
+scopes.php:84 $scoped = $builder->active() => Illuminate\Database\Eloquent\Builder<T>
+scopes.php:85 $scopedFirst = $builder->active()->first() => T|null
+scopes.php:92 $native = $this->popular(Article::query(), 3) => null
+scopes.php:93 $queried = static::query()->popular(3) => Illuminate\Database\Eloquent\Builder<static(App\Http\Draft)>
+scopes.php:94 $badQueried = Article::query()->popular('x') => Illuminate\Database\Eloquent\Builder<App\Models\Scoped\Article>
+scopes.php:102 $long = $this->long() => $this(App\Http\DraftBuilder)
+scopes.php:103 $native = $this->hidden() => int
+scopes.php:15:43 invalid-argument argument $flag of Illuminate\Database\Eloquent\Builder::active expects bool, 'no' given
+scopes.php:20:21 too-few-arguments Illuminate\Database\Eloquent\Builder::titled expects at least 1 arguments, 0 given
+scopes.php:26:45 invalid-argument argument $votes of Illuminate\Database\Eloquent\Builder::popular expects int, 'x' given
+scopes.php:28:42 invalid-argument argument $votes of App\Models\Scoped\Article::popular expects int, 'x' given
+scopes.php:31:15 non-existent-method method Illuminate\Database\Eloquent\Builder::secret() does not exist
+scopes.php:32:16 non-existent-method method Illuminate\Database\Eloquent\Builder::nothing() does not exist
+scopes.php:35:16 too-many-arguments Illuminate\Database\Eloquent\Builder::count expects at most 0 arguments, 1 given
+scopes.php:42:65 invalid-argument argument $votes of Illuminate\Database\Eloquent\Relations\HasMany::popular expects int, 'x' given
+scopes.php:66:1 missing-type-arguments App\Http\builders has parameter $raw with generic Illuminate\Database\Eloquent\Builder but no type arguments
+scopes.php:70:17 non-existent-method method Illuminate\Database\Eloquent\Builder::active() does not exist
+scopes.php:74:19 non-existent-method method Illuminate\Contracts\Database\Eloquent\Builder::active() does not exist
+scopes.php:92:19 void-result-used the result of popular is used, but it returns void
+scopes.php:94:49 invalid-argument argument $votes of Illuminate\Database\Eloquent\Builder::popular expects int, 'x' given
+trashed.php:11 $trashed = Parcel::factory()->trashed() => Database\Factories\ParcelFactory<App\Models\Parcel>
+trashed.php:12 $created = Parcel::factory()->trashed()->create() => App\Models\Parcel
+trashed.php:13 $dated = Parcel::factory()->trashed('2024-01-01')->create() => App\Models\Parcel
+trashed.php:14 $many = Parcel::factory(2)->trashed()->create() => Illuminate\Database\Eloquent\Collection<int, App\Models\Parcel>
+trashed.php:15 $counted = Parcel::factory()->trashed()->count(2)->create() => Illuminate\Database\Eloquent\Collection<int, App\Models\Parcel>
+trashed.php:16 $inherited = ExpressParcel::factory()->trashed()->create() => App\Models\ExpressParcel
+trashed.php:17 $declared = $factory->trashed() => Database\Factories\ParcelFactory
+trashed.php:18 $notSoftDeleting = Profile::factory()->trashed() => mixed

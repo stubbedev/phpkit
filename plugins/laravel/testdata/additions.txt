@@ -1,0 +1,71 @@
+addingtrait.php
+refusals.php:29 $reference = Article::query()->nothing(...) => Closure
+refusals.php:25:5 non-existent-method method App\Builders\PageBuilder::absent() does not exist
+refusals.php:43:34 invalid-argument argument $size of Illuminate\Database\Eloquent\Builder::localMacro expects int, 'a' given
+asked.php
+refusals.php:29 $reference = Article::query()->nothing(...) => Closure
+refusals.php:25:5 non-existent-method method App\Builders\PageBuilder::absent() does not exist
+refusals.php:43:34 invalid-argument argument $size of Illuminate\Database\Eloquent\Builder::localMacro expects int, 'a' given
+callablestring.php
+refusals.php:29 $reference = Article::query()->nothing(...) => Closure
+refusals.php:43:34 invalid-argument argument $size of Illuminate\Database\Eloquent\Builder::localMacro expects int, 'a' given
+calluserfunc.php
+refusals.php:29 $reference = Article::query()->nothing(...) => Closure
+refusals.php:43:34 invalid-argument argument $size of Illuminate\Database\Eloquent\Builder::localMacro expects int, 'a' given
+computedcall.php
+refusals.php:29 $reference = Article::query()->nothing(...) => Closure
+refusals.php:43:34 invalid-argument argument $size of Illuminate\Database\Eloquent\Builder::localMacro expects int, 'a' given
+computedclass.php
+refusals.php:29 $reference = Article::query()->nothing(...) => Closure
+refusals.php:25:5 non-existent-method method App\Builders\PageBuilder::absent() does not exist
+refusals.php:43:34 invalid-argument argument $size of Illuminate\Database\Eloquent\Builder::localMacro expects int, 'a' given
+computedname.php
+refusals.php:29 $reference = Article::query()->nothing(...) => Closure
+refusals.php:43:34 invalid-argument argument $size of Illuminate\Database\Eloquent\Builder::localMacro expects int, 'a' given
+extendedconnection.php
+refusals.php:29 $reference = Article::query()->nothing(...) => Closure
+refusals.php:43:34 invalid-argument argument $size of Illuminate\Database\Eloquent\Builder::localMacro expects int, 'a' given
+firstclass.php
+refusals.php:29 $reference = Article::query()->nothing(...) => Closure
+refusals.php:43:34 invalid-argument argument $size of Illuminate\Database\Eloquent\Builder::localMacro expects int, 'a' given
+madebuilder.php
+refusals.php:29 $reference = Article::query()->nothing(...) => Closure
+refusals.php:43:34 invalid-argument argument $size of Illuminate\Database\Eloquent\Builder::localMacro expects int, 'a' given
+mixin.php
+refusals.php:29 $reference = Article::query()->nothing(...) => Closure
+refusals.php:43:34 invalid-argument argument $size of Illuminate\Database\Eloquent\Builder::localMacro expects int, 'a' given
+resolvedconnection.php
+refusals.php:29 $reference = Article::query()->nothing(...) => Closure
+refusals.php:43:34 invalid-argument argument $size of Illuminate\Database\Eloquent\Builder::localMacro expects int, 'a' given
+siblingbuilder.php
+refusals.php:29 $reference = Article::query()->nothing(...) => Closure
+refusals.php:25:5 non-existent-method method App\Builders\PageBuilder::absent() does not exist
+refusals.php:43:34 invalid-argument argument $size of Illuminate\Database\Eloquent\Builder::localMacro expects int, 'a' given
+uncalledname.php
+refusals.php:29 $reference = Article::query()->nothing(...) => Closure
+refusals.php:22:5 non-existent-method method Illuminate\Database\Eloquent\Builder::nothing() does not exist
+refusals.php:23:5 non-existent-method method Illuminate\Database\Eloquent\Builder::nothing() does not exist
+refusals.php:24:5 non-existent-method method App\Builders\PageBuilder::nothing() does not exist
+refusals.php:25:5 non-existent-method method App\Builders\PageBuilder::absent() does not exist
+refusals.php:26:5 non-existent-method method Illuminate\Database\Eloquent\Builder::nothing() does not exist
+refusals.php:27:5 non-existent-method method Illuminate\Database\Eloquent\Builder::nothing() does not exist
+refusals.php:28:5 non-existent-method method Illuminate\Database\Eloquent\Builder::nothing() does not exist
+refusals.php:29:18 non-existent-method method Illuminate\Database\Eloquent\Builder::nothing() does not exist
+refusals.php:43:34 invalid-argument argument $size of Illuminate\Database\Eloquent\Builder::localMacro expects int, 'a' given
+unrelated.php
+refusals.php:29 $reference = Article::query()->nothing(...) => Closure
+refusals.php:22:5 non-existent-method method Illuminate\Database\Eloquent\Builder::nothing() does not exist
+refusals.php:23:5 non-existent-method method Illuminate\Database\Eloquent\Builder::nothing() does not exist
+refusals.php:24:5 non-existent-method method App\Builders\PageBuilder::nothing() does not exist
+refusals.php:25:5 non-existent-method method App\Builders\PageBuilder::absent() does not exist
+refusals.php:26:5 non-existent-method method Illuminate\Database\Eloquent\Builder::nothing() does not exist
+refusals.php:27:5 non-existent-method method Illuminate\Database\Eloquent\Builder::nothing() does not exist
+refusals.php:28:5 non-existent-method method Illuminate\Database\Eloquent\Builder::nothing() does not exist
+refusals.php:29:18 non-existent-method method Illuminate\Database\Eloquent\Builder::nothing() does not exist
+refusals.php:43:34 invalid-argument argument $size of Illuminate\Database\Eloquent\Builder::localMacro expects int, 'a' given
+writtenlocalmacros.php
+refusals.php:29 $reference = Article::query()->nothing(...) => Closure
+refusals.php:43:34 invalid-argument argument $size of Illuminate\Database\Eloquent\Builder::localMacro expects int, 'a' given
+writtenmacros.php
+refusals.php:29 $reference = Article::query()->nothing(...) => Closure
+refusals.php:43:34 invalid-argument argument $size of Illuminate\Database\Eloquent\Builder::localMacro expects int, 'a' given
