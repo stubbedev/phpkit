@@ -9,9 +9,6 @@ import (
 )
 
 const (
-	advancedKey = "\\advanced\\"
-	finishedKey = "\\finished\\"
-
 	functionIteratorCount = "iterator_count"
 	functionIteratorApply = "iterator_apply"
 	methodSend            = "send"
@@ -19,10 +16,6 @@ const (
 )
 
 var traversingFunctions = map[string]bool{functionIteratorToArray: true, functionIteratorCount: true, functionIteratorApply: true}
-
-func isGeneratorKey(name string) bool {
-	return strings.HasPrefix(name, advancedKey) || strings.HasPrefix(name, finishedKey)
-}
 
 // rewound checks that a generator is still at its first yield where PHP rewinds it.
 func (a *Analyzer) rewound(e ast.Expr, t types.Type, s *scope) {
@@ -42,7 +35,7 @@ func (a *Analyzer) traversedOn(e ast.Expr, t types.Type, s *scope) {
 
 func (a *Analyzer) generatorIs(state string, e ast.Expr, t types.Type, s *scope) bool {
 	key, ok := a.generatorKey(e, t)
-	return ok && !a.peeking() && s.find(state+token.TextVariablePrefix+key) >= 0
+	return ok && !a.peeking() && s.inState(state, key)
 }
 
 func (a *Analyzer) finished(e ast.Expr, t types.Type, s *scope) {
@@ -59,23 +52,12 @@ func (a *Analyzer) generatorReached(state string, e ast.Expr, t types.Type, s *s
 	if !ok || a.peeking() {
 		return
 	}
-	s.putGenerator(state, key)
+	s.enterState(state, key)
 	var edgeBuf [aliasBuffer]objectAlias
 	var classBuf [aliasBuffer]aliasedObject
 	for _, alias := range aliasClass(classBuf[:0], key, s.objectAliases(edgeBuf[:0])) {
-		s.putGenerator(state, alias.key)
+		s.enterState(state, alias.key)
 	}
-}
-
-func (s *scope) putGenerator(state, key string) {
-	s.put(variable{name: s.arena.Text(state, token.TextVariablePrefix, key), path: true})
-}
-
-func (s *scope) forgetGenerator(key string) {
-	s.forgetWhere(func(held string) bool {
-		_, label, ok := strings.Cut(held, token.TextVariablePrefix)
-		return ok && label == key && isGeneratorKey(held)
-	})
 }
 
 // generatorKey names what holds a generator. A call may give another one each time.

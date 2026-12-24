@@ -403,6 +403,10 @@ lambdathrows.php:21:1 uncaught-error TypeError can be thrown here, and nothing c
 lambdathrows.php:21:45 missing-throws-docblock class@anonymoustestdata/proof/lambdathrows.php:555::__construct can throw TypeError, which it does not declare
 methodguards.php:36:9 non-existent-method method MethodGuards\Service::prepare() does not exist
 methodguards.php:42:13 non-existent-method method MethodGuards\Service::finish() does not exist
+possiblyclosed.php:19:5 unproven-call nothing shows that fwrite accepts these arguments
+possiblyclosed.php:14:20 unused-local-parameter PossiblyClosed\maybe never uses its parameter $b
+possiblyclosed.php:28:9 unproven-call nothing shows that fwrite accepts these arguments
+possiblyclosed.php:29:9 unproven-call nothing shows that fclose accepts these arguments
 raised.php:9:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 raised.php:22:12 uncaught-error DivisionByZeroError can be thrown here, and nothing catches or declares it
 raised.php:28:5 uncaught-error TypeError can be thrown here, and nothing catches or declares it
@@ -543,6 +547,14 @@ scopes.php:15:5 unused-pure-result calling bind on its own has no effect: it is 
 scopes.php:15:5 unproven-call nothing shows that Closure::bind accepts these arguments
 scopes.php:16:5 unused-pure-result calling bind on its own has no effect: it is pure and its result is not used
 scopes.php:18:5 unproven-call nothing shows that Closure::call accepts these arguments
+sharedresources.php:10:9 missing-throws-docblock SharedResources\open can throw RuntimeException, which it does not declare
+sharedresources.php:20:5 unproven-call nothing shows that fwrite accepts these arguments
+sharedresources.php:28:5 unproven-call nothing shows that fwrite accepts these arguments
+sharedresources.php:29:5 unproven-call nothing shows that fclose accepts these arguments
+sharedresources.php:46:9 unproven-call nothing shows that fwrite accepts these arguments
+sharedresources.php:53:9 unproven-call nothing shows that fwrite accepts these arguments
+sharedresources.php:63:5 unproven-call nothing shows that fwrite accepts these arguments
+sharedresources.php:79:5 overwritten-assignment value assigned to $b is overwritten before it is read
 thrown.php:10:10 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 thrown.php:11:10 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 thrown.php:11:14 invalid-argument argument $value of max expects non-empty-array, list<int> given

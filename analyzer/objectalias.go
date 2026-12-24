@@ -302,7 +302,7 @@ func (a *Analyzer) linkObjectAlias(target, value ast.Expr, certain bool, s *scop
 	}
 	name := ast.VariableName(a.src.Text, v)
 	held, ok := s.get(name)
-	if !ok || a.allOf(held.typ, cannotHoldObject) {
+	if !ok || a.allOf(held.typ, a.cannotShare) {
 		return
 	}
 	a.linkAssignedObject(name, value, certain, s)
@@ -376,6 +376,12 @@ func (a *Analyzer) allProperties(holder types.Type, name string, holds func(code
 		look, ok := k.Property(name)
 		return ok && holds(look.Member())
 	})
+}
+
+// cannotShare tells whether two variables that hold the value hold nothing in
+// common: neither an object nor, where closing one is followed, a resource.
+func (a *Analyzer) cannotShare(t types.Type) bool {
+	return cannotHoldObject(t) && (a.strict&StrictBuiltins == 0 || !isResource(t))
 }
 
 func cannotHoldObject(t types.Type) bool {

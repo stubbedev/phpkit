@@ -26,12 +26,7 @@ func (c capturedWrite) reaches(rest string) bool {
 // capturedWritten forgets what the closures of the function write of the objects
 // they capture, since a callback that runs may be any of them.
 func (a *Analyzer) capturedWritten(s *scope) {
-	if slices.ContainsFunc(s.vars, func(v variable) bool { return isGeneratorKey(v.name) }) {
-		a.capturedWrites()
-		for _, name := range a.fn.capturedByReference {
-			s.forgetGenerator(name)
-		}
-	}
+	a.capturedReplaced(s)
 	if !slices.ContainsFunc(s.vars, showsProperties) {
 		return
 	}
