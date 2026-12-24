@@ -3897,6 +3897,8 @@ narrowedmixed.php:104:14 unused-local-parameter Narrowedmixed\thr never uses its
 narrowedmixed.php:119:15 invalid-argument argument $a of Narrowedmixed\takes expects array<string, int>, array<int|string, string> given
 narrowedmixed.php:123:1 missing-iterable-value-type Narrowedmixed\vals has parameter $values with no value type in iterable type iterable
 narrowedmixed.php:137:15 possibly-invalid-argument argument $c of Narrowedmixed\completes expects (callable(string): list<string>)|null, (Closure(): mixed)|null given
+nativeoverdocmethod.php:10:40 invalid-return-statement Nativeoverdocmethod\Moment::min returns Nativeoverdocmethod\Moment, declared static(Nativeoverdocmethod\Moment)
+nativeoverdocmethod.php:12:69 invalid-argument argument $date of Nativeoverdocmethod\Moment::resolve expects Nativeoverdocmethod\Moment|null, mixed given
 negatedconditions.php:8:12 invalid-array-access offset 1 accessed on list<string>|false
 negatedconditions.php:8:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string given
 negatedconditions.php:9:45 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<string> given
