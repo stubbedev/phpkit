@@ -1263,7 +1263,11 @@ func (a *Analyzer) expand(t types.Type) types.Type {
 	if e, ok := a.expanded[t]; ok {
 		return e
 	}
-	e := a.arena.Normalize(a.arena.Evaluate(a.cb.Expand(a.arena, t)))
+	e := a.arena.Evaluate(a.cb.Expand(a.arena, t))
+	if a.infersFromValidParts() {
+		e = a.shapesMerged(e)
+	}
+	e = a.arena.Normalize(e)
 	a.expanded[t] = e
 	return e
 }

@@ -173,6 +173,12 @@ heldoffsets.php:41:13 mixed-assignment [$a, , $b] takes a value whose type is un
 inferredholders.php:23:9 mixed-assignment $job->backoff takes a value whose type is unknown
 inferredholders.php:29:9 mixed-assignment $job->backoff takes a value whose type is unknown
 inferredholders.php:36:13 mixed-assignment $job->next->backoff takes a value whose type is unknown
+intersectedshapes.php:9:9 invalid-return-statement IntersectedShapes\read returns 'x', declared int
+intersectedshapes.php:6:26 invalid-return-declaration IntersectedShapes\read declares the return type int but returns 'x'|int
+intersectedshapes.php:23:5 invalid-return-statement IntersectedShapes\part returns array{a: 1}, declared array{a: int, b: string}
+intersectedshapes.php:20:5 invalid-return-declaration IntersectedShapes\part declares the return type array{a: int, b: string} but returns array{a: 1}
+intersectedshapes.php:33:1 invalid-docblock-tag @param of $x has the type array{a: int}&array{a: string}, which no value can have
+intersectedshapes.php:51:56 invalid-argument argument $x of IntersectedShapes\read expects array{a: int}&array{b: string}, array{a: 1} given
 iteratedunknowns.php:6:16 non-existent-class class IteratedUnknowns\Missing does not exist
 iteratedunknowns.php:6:32 non-existent-class class IteratedUnknowns\Missing does not exist
 listsamongshapes.php:8:21 possibly-undefined-array-index offset 0 might not exist on array{string, int}|list<array{0: string, 1?: int}>

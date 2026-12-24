@@ -210,7 +210,7 @@ func (a *Analyzer) contradicts(t types.Type) bool {
 			r := atom.Range()
 			found = found || r.HasMin && r.HasMax && r.Min > r.Max
 		case types.KindIntersection:
-			found = found || a.disjoint(atom.Elems())
+			found = found || !a.mergesShapes(atom) && a.disjoint(atom.Elems())
 		case types.KindClassString:
 			of := atom.Of()
 			found = found || !of.IsNil() && !a.namesObjects(of)
