@@ -15,7 +15,11 @@ import (
 
 var untypedLambdaCodes = codes(MissingClosureParameterType, MissingClosureReturnType, MixedArrayOffset)
 
-const msgArrayKeyCoercion = "the key %s may not be one that %s holds"
+const (
+	everyParameter = math.MaxUint32
+
+	msgArrayKeyCoercion = "the key %s may not be one that %s holds"
+)
 
 type handing uint8
 
@@ -43,7 +47,7 @@ func (a *Analyzer) argumentPlace(d declared, i int, args []argument) lambdaPlace
 	}
 	c, ok := a.expectingCallee(d, args)
 	if !ok {
-		return lambdaPlace{hinted: math.MaxUint32}
+		return a.unexpectedPlace()
 	}
 	p, ok := c.paramFor(i, args[i].name)
 	if !ok {
@@ -74,10 +78,32 @@ func (a *Analyzer) typedPlace(t types.Type, complete bool) lambdaPlace {
 	if signature, ok := signatureOf(t); ok {
 		return lambdaPlace{hinted: uint32(signature.Len())}
 	}
-	if complete && a.anyOf(t, isCallable) {
+	callable := a.anyOf(t, isCallable)
+	switch {
+	case !complete && (callable || isUnknown(t) && !t.Explicit()):
+		return lambdaPlace{hinted: everyParameter}
+	case callable:
 		return lambdaPlace{}
 	}
-	return lambdaPlace{hinted: math.MaxUint32}
+	return a.unexpectedPlace()
+}
+
+func (a *Analyzer) unexpectedPlace() lambdaPlace {
+	if a.flow.mixed.lost || !a.insideKnownClass() {
+		return lambdaPlace{hinted: everyParameter}
+	}
+	return lambdaPlace{}
+}
+
+func (a *Analyzer) itemsPlace(array types.Type) lambdaPlace {
+	place := a.unexpectedPlace()
+	array.Walk(func(part types.Type) bool {
+		if part.Kind() == types.KindCallable && part.HasSignature() {
+			place.hinted = everyParameter
+		}
+		return place.hinted == 0
+	})
+	return place
 }
 
 func isCallable(t types.Type) bool { return t.Kind() == types.KindCallable }
@@ -90,7 +116,7 @@ func (a *Analyzer) lambdaHead(lambda ast.Expr) lambdaHead {
 	}
 	head := lambdaHead{hinted: place.hinted}
 	if a.handed == handedInArray {
-		head.hinted = math.MaxUint32
+		head.hinted = a.itemPlace.hinted
 	}
 	doc, ok := a.tree.DocBefore(lambda.Span().Start)
 	if !ok {

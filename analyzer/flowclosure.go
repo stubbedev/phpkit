@@ -638,14 +638,17 @@ func fixedKey(key ast.Expr) bool {
 
 func (a *Analyzer) lambdaLiteral(d declared, i int, args []argument, s *scope) {
 	mark, params, reserved := len(a.sends), len(a.params), len(a.bindBuf)
+	place := a.itemPlace
+	a.itemPlace = a.unexpectedPlace()
 	if c, want, binds, ok := a.expectation(d, i, args); ok {
+		a.itemPlace = a.itemsPlace(want)
 		a.expectItems(args[i].value, a.expand(a.bind(want, a.withUnbound(binds, want, c), c)), s)
 	}
 	a.params, a.bindBuf = a.params[:params], a.bindBuf[:reserved]
 	handed := a.handed
 	a.handed = handedInArray
 	args[i].typ, args[i].lambda = a.expr(args[i].value, s), true
-	a.handed = handed
+	a.handed, a.itemPlace = handed, place
 	a.sends = a.sends[:mark]
 }
 

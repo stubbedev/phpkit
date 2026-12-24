@@ -69,6 +69,7 @@ type Analyzer struct {
 	closureScope    codex.Class
 	closureParams   []types.Type
 	closurePlace    lambdaPlace
+	itemPlace       lambdaPlace
 	closureReturn   types.Type
 	closurePriced   types.Type
 	pricing         bool

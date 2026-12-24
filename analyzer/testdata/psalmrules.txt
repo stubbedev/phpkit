@@ -68,6 +68,21 @@ conditions.php:37:9 impossible-condition $n is always false
 conditions.php:37:15 impossible-condition $f is always false
 conditions.php:43:21 unread-property private property App\Conditions\Titled::$title is never read
 conditions.php:43:21 too-wide-property-type property App\Conditions\Titled::$title is never assigned string, so it can be removed from the property type
+handedclosures.php:34:34 missing-closure-parameter-type closure has parameter $item with no type
+handedclosures.php:36:29 missing-closure-parameter-type closure has parameter $item with no type
+handedclosures.php:37:19 missing-closure-parameter-type closure has parameter $item with no type
+handedclosures.php:43:41 missing-closure-parameter-type closure has parameter $entry with no type
+handedclosures.php:44:38 missing-closure-parameter-type closure has parameter $entry with no type
+handedclosures.php:51:9 unused-pure-result calling array_map on its own has no effect: it is pure and its result is not used
+handedclosures.php:56:9 unused-pure-result calling call_user_func on its own has no effect: it is pure and its result is not used
+handedclosures.php:62:39 missing-closure-parameter-type closure has parameter $more with no type
+handedclosures.php:68:41 missing-closure-parameter-type closure has parameter $item with no type
+handedclosures.php:69:41 missing-closure-parameter-type closure has parameter $item with no type
+handedclosures.php:71:28 missing-closure-parameter-type closure has parameter $item with no type
+handedclosures.php:72:29 missing-closure-parameter-type closure has parameter $item with no type
+handedclosures.php:73:24 missing-closure-parameter-type closure has parameter $item with no type
+handedclosures.php:74:44 missing-closure-parameter-type closure has parameter $item with no type
+handedclosures.php:80:41 missing-closure-parameter-type closure has parameter $item with no type
 keys.php:10:19 unread-property private property Keys\Offsets::$held is never read
 keys.php:16:18 mixed-array-offset the key used on $row has an unknown type
 keys.php:18:17 mixed-array-offset the key used on array has an unknown type
@@ -95,4 +110,11 @@ runtime.php:32:5 missing-override-attribute method Runtime\Sources::malformed() 
 runtime.php:26:55 mixed-assignment $value takes a value whose type is unknown
 runtime.php:39:9 mixed-assignment $before takes a value whose type is unknown
 closures.php:62:1 unused-pure-result calling App\UntypedClosures\typedItems on its own has no effect: it is pure and its result is not used
+handedclosures.php:67:9 unused-pure-result calling App\HandedClosures\hooked on its own has no effect: it is pure and its result is not used
+handedclosures.php:68:9 unused-pure-result calling App\HandedClosures\plainHooks on its own has no effect: it is pure and its result is not used
+handedclosures.php:69:9 unused-pure-result calling App\HandedClosures\options on its own has no effect: it is pure and its result is not used
+handedclosures.php:70:9 unused-pure-result calling App\HandedClosures\nestedHooks on its own has no effect: it is pure and its result is not used
+handedclosures.php:71:9 unused-pure-result calling App\HandedClosures\anything on its own has no effect: it is pure and its result is not used
+handedclosures.php:72:9 unused-pure-result calling App\HandedClosures\anything on its own has no effect: it is pure and its result is not used
+handedclosures.php:73:9 unused-pure-result calling App\HandedClosures\same on its own has no effect: it is pure and its result is not used
 runtime.php:40:9 unused-pure-result calling malformed on its own has no effect: it is pure and its result is not used
