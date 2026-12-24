@@ -3,6 +3,7 @@ package analyzer
 import (
 	"iter"
 	"math"
+	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
@@ -563,7 +564,10 @@ func (a *Analyzer) dynamic(e ast.Expr) bool {
 		return false
 	}
 	ref, ok := codex.ClassOf(fetch.Class(), a.src)
-	return !ok || ref.Late != types.Exact && !a.lateClassName(e)
+	if !ok {
+		return !strings.EqualFold(fetch.Name().Span().Text(a.src.Text), token.TextClass)
+	}
+	return ref.Late != types.Exact && !a.lateClassName(e)
 }
 
 func (a *Analyzer) logical(b ast.Binary, mark int, decisive types.Truth) decision {

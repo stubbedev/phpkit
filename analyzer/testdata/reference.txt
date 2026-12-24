@@ -3845,6 +3845,12 @@ nullableoffsets.php:26:11 unread-variable variable $r is never read
 nullableoffsets.php:28:3 unused-assignment value assigned to $sh['a'] is never read
 nullableoffsets.php:34:94 possibly-undefined-array-index offset string might not exist on array<string, int>|null
 nullableoffsets.php:34:137 possibly-undefined-array-index offset 'x' might not exist on array<string, int>|null
+objectclassnames.php:23:9 redundant-condition $f::class !== G::class is always true
+objectclassnames.php:26:9 redundant-condition $f::class === F::class is always true
+objectclassnames.php:29:9 impossible-condition $g::class === F::class is always false
+objectclassnames.php:41:9 impossible-condition $i::class === F::class is always false
+objectclassnames.php:50:9 impossible-condition $g::class === H::class is always false
+objectclassnames.php:61:9 impossible-condition $f === G::class is always false
 objectoffsets.php:25:9 invalid-array-access offset 'config' accessed on Objectoffsets\App
 objectoffsets.php:25:9 mixed-array-access offset 'a' accessed on mixed
 objectoffsets.php:26:14 invalid-argument argument $type of Objectoffsets\show expects Objectoffsets\Nothing, Objectoffsets\App&ArrayAccess given
