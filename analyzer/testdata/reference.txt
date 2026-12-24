@@ -2692,6 +2692,21 @@ internalsymbols.php:79:41 invalid-argument argument $rest of array_diff_ukey exp
 internalsymbols.php:80:46 invalid-argument argument $rest of array_intersect_ukey expects callable(string, string): int, callable(int, int): int given
 internalsymbols.php:81:48 invalid-argument argument $rest of array_udiff_uassoc expects callable(string, string): int, callable(int, int): int given
 internalsymbols.php:82:53 invalid-argument argument $rest of array_uintersect_uassoc expects callable(string, string): int, callable(int, int): int given
+intersectionclasses.php:20:15 too-few-arguments Intersectionclasses\Uid::__construct expects at least 1 arguments, 0 given
+intersectionclasses.php:20:45 invalid-argument argument $s of Intersectionclasses\Uid::__construct expects string, 1 given
+intersectionclasses.php:21:58 invalid-argument argument $i of Intersectionclasses\Uid::own expects int, 'a' given
+intersectionclasses.php:21:64 too-few-arguments Intersectionclasses\Uid::own expects at least 1 arguments, 0 given
+intersectionclasses.php:22:22 non-existent-method method Intersectionclasses\Uid&Intersectionclasses\Timed::nope() does not exist
+intersectionclasses.php:23:26 invalid-argument argument $i of Intersectionclasses\Other::own expects int, 'a' given
+intersectionclasses.php:23:56 non-existent-method method Intersectionclasses\Other&Intersectionclasses\Timed::nope() does not exist
+intersectionclasses.php:25:14 non-existent-method method Intersectionclasses\Plain::make() does not exist
+intersectionclasses.php:25:38 non-existent-method method Intersectionclasses\Plain::nope() does not exist
+intersectionclasses.php:26:9 static-call-to-instance-method method Intersectionclasses\Uid::inst() is not static
+intersectionclasses.php:27:14 incorrect-name-case make is written as MAKE
+intersectionclasses.php:30:44 invalid-argument argument $i of Intersectionclasses\Uid::own expects int, 'a' given
+intersectionclasses.php:31:22 non-existent-method method Intersectionclasses\Uid&Intersectionclasses\Timed::nope() does not exist
+intersectionclasses.php:31:48 non-existent-property property Intersectionclasses\Uid&Intersectionclasses\Timed::$nope does not exist
+intersectionclasses.php:31:73 non-existent-class-constant constant Intersectionclasses\Uid&Intersectionclasses\Timed::NOPE does not exist
 introspection.php:6:24 missing-iterable-value-type Introspection\C::$rt type with no value type in iterable type array
 introspection.php:7:18 missing-property-type property Introspection\C::$res has no type
 introspection.php:8:17 missing-iterable-value-type Introspection\C::$h type with no value type in iterable type array

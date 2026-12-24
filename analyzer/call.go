@@ -2484,6 +2484,11 @@ type classTarget struct {
 	classString bool
 }
 
+// several tells whether no single class declares the members of the target.
+func (t classTarget) several() bool {
+	return t.receiver.NumAtoms() > 1 || t.class == (codex.Class{}) && !t.receiver.IsNil() && isIntersection(t.receiver)
+}
+
 func (a *Analyzer) class(ref ast.Expr, s *scope) (classTarget, bool) {
 	r, ok := codex.ClassOf(ref, a.src)
 	if ok {
@@ -2571,7 +2576,7 @@ func (a *Analyzer) classObject(t types.Type) (types.Type, bool) {
 		return types.Type{}, false
 	}
 	switch t.Kind() {
-	case types.KindNamed, types.KindObject:
+	case types.KindNamed, types.KindObject, types.KindIntersection:
 		return t, false
 	case types.KindClassString:
 		if t.Of().IsNil() {
@@ -2750,15 +2755,8 @@ func (a *Analyzer) instantiated(target classTarget) []codex.Class {
 		a.typeBuf = a.receivers(target.receiver, a.typeBuf)
 		objects := a.typeBuf[mark:]
 		for _, object := range objects {
-			if object.Kind() != types.KindNamed || a.subsumedAt(objects, object) {
-				continue
-			}
-			k, ok := a.classNamed(object.Class())
-			if !ok {
-				continue
-			}
-			if decl := k.Decl(); decl.Kind() != symbols.Interface && decl.Flags()&symbols.Abstract == 0 {
-				classes = append(classes, k)
+			if !a.subsumedAt(objects, object) {
+				classes = a.appendInstantiable(classes, object)
 			}
 		}
 		a.typeBuf = a.typeBuf[:mark]
@@ -2771,6 +2769,20 @@ func (a *Analyzer) instantiated(target classTarget) []codex.Class {
 			if k, ok := a.classNamed(object.Class()); ok {
 				classes = append(classes, k)
 			}
+		}
+	}
+	return classes
+}
+
+func (a *Analyzer) appendInstantiable(classes []codex.Class, object types.Type) []codex.Class {
+	switch object.Kind() {
+	case types.KindIntersection:
+		for part := range object.Elems() {
+			classes = a.appendInstantiable(classes, part)
+		}
+	case types.KindNamed:
+		if k, ok := a.classNamed(object.Class()); ok && k.Decl().Kind() != symbols.Interface && k.Decl().Flags()&symbols.Abstract == 0 {
+			classes = append(classes, k)
 		}
 	}
 	return classes
@@ -3870,7 +3882,7 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 			name, named = constant.Literal(), true
 		}
 	}
-	if named && target.receiver.NumAtoms() > 1 {
+	if named && target.several() {
 		return a.staticCallOnObjects(c, target, name, s)
 	}
 	if !ok || !named {
@@ -4597,7 +4609,11 @@ func (a *Analyzer) staticPropertyFetch(p ast.StaticPropertyFetch, s *scope) type
 	a.deprecatedClass(target, p.Class())
 	a.stringAsClass(target.source, p.Class().Span())
 	v, isVariable := ast.As[ast.Variable](p.Name())
-	if isVariable && target.receiver.NumAtoms() > 1 {
+	if isVariable && target.several() {
+		if target.classString {
+			outer := a.silence(codes(NonExistentProperty, NonExistentClass))
+			defer func() { a.silent = outer }()
+		}
 		return a.onObjects(target.receiver, false, p.Span(), access{kind: staticPropertyAccess, name: ast.VariableName(a.src.Text, v), at: p.Span(), described: target.source}, s)
 	}
 	if !isVariable {
@@ -4654,6 +4670,8 @@ func (a *Analyzer) classConstFetch(c ast.ClassConstFetch, s *scope) types.Type {
 		return a.dynamicConstant(c, target, ok, s)
 	case !ok && !target.dynamic && target.late == types.Exact && !target.receiver.IsNil() && strings.EqualFold(name, token.TextClass):
 		return a.arena.ClassStringLit(target.receiver.Class())
+	case !ok && target.several() && isIntersection(target.receiver):
+		return a.memberOf(target, func() (types.Type, bool) { return a.constantOfPart(target, name, c.Span()) })
 	case !ok:
 		fetched := a.eachClass(target, func(k codex.Class, _ types.Type) (types.Type, bool) {
 			return a.fetchedConstant(target, k, name, c.Span())
@@ -4795,6 +4813,21 @@ func (a *Analyzer) fetchedConstant(target classTarget, k codex.Class, name strin
 		return a.arena.Mixed(types.MixedAny), true
 	}
 	return a.constantResolved(k, look, a.memberType(look)), true
+}
+
+func (a *Analyzer) constantOfPart(target classTarget, name string, at ast.Span) (types.Type, bool) {
+	for part := range target.receiver.Elems() {
+		if !a.declaresConstant(part, name) {
+			continue
+		}
+		if k, ok := a.classNamed(part.Class()); ok {
+			return a.fetchedConstant(target, k, name, at)
+		}
+	}
+	if !a.unknownObject(target.receiver) {
+		a.report(member(NonExistentClassConstant, at, target.receiver.Describe(), name))
+	}
+	return a.arena.UnresolvedMixed(), false
 }
 
 func (a *Analyzer) onObject(target classTarget) bool {
