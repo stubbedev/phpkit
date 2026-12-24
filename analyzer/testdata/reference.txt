@@ -4641,6 +4641,7 @@ ruledoutclasses.php:174:16 impossible-condition $l instanceof IR is always false
 ruledoutclasses.php:197:29 impossible-condition $a instanceof LS is always false
 ruledoutclasses.php:220:17 invalid-template-variance template type T is declared covariant but occurs in invariant position in property RuledOutClasses\Gen::$function
 ruledoutclasses.php:234:16 redundant-condition $this->function instanceof S is always true
+ruledoutclasses.php:241:43 redundant-condition $this->function instanceof IR is always true
 ruledoutclasses.php:254:28 redundant-condition $this->function instanceof S is always true
 ruledoutclasses.php:281:9 non-boolean-condition if expects a boolean, RuledOutClasses\T|string|null given
 ruledoutclasses.php:308:14 unread-variable variable $other is never read
