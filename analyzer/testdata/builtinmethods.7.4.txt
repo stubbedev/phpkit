@@ -74,3 +74,4 @@ versions.php:40:5 too-many-arguments DOMDocument::saveHTML expects at most 1 arg
 versions.php:51:12 invalid-argument argument $format of printf expects string, Traversable<int, DOMElement> given
 versions.php:52:12 invalid-argument argument $format of printf expects string, int|null given
 versions.php:53:12 invalid-argument argument $format of printf expects string, int|null given
+versions.php:58:5 possibly-invalid-return-statement App\Versions\laterConstant returns 17|'', declared string

@@ -157,7 +157,7 @@ func TestLaterConstant(t *testing.T) {
 		name, from := c[0], caseversion.Read(t, c[1])
 		for v := token.PHP74; v <= token.Latest; v++ {
 			_, now := builtins.Constant(v, name)
-			later := builtins.LaterConstant(v, name)
+			_, later := builtins.LaterConstant(v, name)
 			if now != (v >= from) || later == now {
 				t.Errorf(errConstantAt, v, name, now, later, from)
 			}

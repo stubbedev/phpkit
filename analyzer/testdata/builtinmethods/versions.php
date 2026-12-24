@@ -52,3 +52,8 @@ function elements(DOMNodeList $nodes, ArrayObject $numbers, SplFixedArray $fixed
     printf($numbers->offsetGet('one'));
     printf($fixed->offsetGet(1));
 }
+
+function laterConstant(): string
+{
+    return \defined('AF_PACKET') ? \constant('AF_PACKET') : '';
+}
