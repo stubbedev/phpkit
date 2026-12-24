@@ -1,0 +1,16 @@
+# A heredoc or nowdoc, then the value PHP gives it and whether it has one without evaluating code.
+"<<<EOT\nx\\\"y\\\\z\\$a \\t|$ {a} $5\nEOT" "x\\\"y\\z$a \t|$ {a} $5" true
+"<<<'EOT'\n  a\\t\"\\\"\n    b\n\n  c\n  EOT" "a\\t\"\\\"\n  b\n\nc" true
+"<<<EOT\n  a\n \n   b\n  EOT" "a\n\n b" true
+"<<<EOT\nEOT" "" true
+"<<<EOT\n\nEOT" "" true
+"<<<\"EOT\"\n\ta\n\tEOT" "a" true
+"<<< 'E'\r\n  a\r\n  b\r\n  E" "a\r\nb" true
+"<<<EOT\na\n\nEOT" "a\n" true
+"<<<EOT\n\\x41\\u{42}\\103\nEOT" "ABC" true
+"<<<EOT\na\\\nEOT" "a\\" true
+"<<<EOT\na $b\nEOT" "" false
+"<<<EOT\n{$b}\nEOT" "" false
+"<<<EOT\n\\u{110000}\nEOT" "" false
+"<<<EOT" "" false
+"<<<'EOT'\na $b\nEOT" "a $b" true

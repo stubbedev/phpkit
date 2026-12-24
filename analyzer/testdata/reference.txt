@@ -2444,6 +2444,12 @@ heldconditions.php:9:29 redundant-condition is_string($l = s()) is always true
 heldconditions.php:9:39 unread-variable variable $l is never read
 heldconditions.php:10:44 redundant-condition is_string($l = s()) is always true
 heldconditions.php:10:54 unread-variable variable $l is never read
+heredocpatterns.php:17:93 non-nullable-coalesce $m[0] on the left side of ?? is always set and never null
+heredocpatterns.php:32:13 non-boolean-condition if expects a boolean, 0|1|false given
+heredocpatterns.php:33:18 non-nullable-coalesce $m[1] on the left side of ?? is always set and never null
+heredocpatterns.php:35:13 non-boolean-condition if expects a boolean, 0|1|false given
+heredocpatterns.php:36:18 non-nullable-coalesce $m[1] on the left side of ?? is always set and never null
+heredocpatterns.php:38:13 non-boolean-condition if expects a boolean, 0|1|false given
 hiddencallables.php:44:5 unused-method private method Hiddencallables\Base::own() is never called
 hiddencallables.php:55:9 impossible-condition is_callable([$h, 'p']) is always false
 hiddencallables.php:58:9 impossible-condition is_callable([$h, 'q']) is always false

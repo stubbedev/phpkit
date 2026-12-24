@@ -59,7 +59,7 @@ func AppendUnquoted(dst []byte, lit string) ([]byte, bool) {
 	case lit[0] == token.CharSingleQuote:
 		return appendSingleQuoted(dst, body), true
 	}
-	return appendUnescaped(dst, body)
+	return appendUnescaped(dst, body, token.CharDoubleQuote)
 }
 
 func quotedBody(lit string) (string, bool) {
@@ -103,11 +103,13 @@ func UnescapeStringPart(body string) (string, bool) {
 		return body, true
 	}
 	var buf [literalBuffer]byte
-	out, ok := appendUnescaped(buf[:0], body)
+	out, ok := appendUnescaped(buf[:0], body, token.CharDoubleQuote)
 	return string(out), ok
 }
 
-func appendUnescaped(dst []byte, body string) ([]byte, bool) {
+// appendUnescaped keeps the backslash before a double quote that does not close
+// the text, as in a heredoc.
+func appendUnescaped(dst []byte, body string, quote byte) ([]byte, bool) {
 	start := len(dst)
 	dst = slices.Grow(dst, len(body))
 	for i := 0; i < len(body); i++ {
@@ -117,7 +119,7 @@ func appendUnescaped(dst []byte, body string) ([]byte, bool) {
 			continue
 		}
 		next := body[i+1]
-		if decoded, ok := doubleQuotedEscapes[next]; ok {
+		if decoded, ok := doubleQuotedEscapes[next]; ok && (next != token.CharDoubleQuote || quote == next) {
 			dst = append(dst, decoded)
 			i++
 			continue
