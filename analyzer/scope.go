@@ -147,6 +147,7 @@ func (s *scope) set(name string, t valued) {
 }
 
 func (s *scope) setVariable(name string, t valued) {
+	s.doubtItems(name)
 	s.forget(name)
 	s.forgetIndexed(name)
 	s.unlink(name)

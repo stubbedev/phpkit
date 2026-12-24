@@ -714,6 +714,7 @@ referencesleft.php:139:25 invalid-reference-assignment parameter &$i of Rules\En
 referencesleft.php:143:1 missing-iterable-value-type Rules\Ends\refs has parameter $a with no value type in iterable type array
 referencesleft.php:146:5 invalid-reference-assignment parameter &$i of Rules\Ends\refs expects int, 'a' given
 referencesleft.php:149:9 invalid-reference-assignment parameter &$i of Rules\Ends\refs expects int, 'x' given
+referencesleft.php:151:5 invalid-offset-write offset 'y' cannot be written to 'x'
 referencesleft.php:152:10 invalid-reference-assignment parameter &$i of Rules\Ends\refs expects int, 'z' given
 referencesleft.php:152:10 foreach-reference-overwrite $i still refers to the last element of the array a foreach walked by reference, so this overwrites that element
 referencesleft.php:153:9 invalid-reference-assignment parameter &$i of Rules\Ends\refs expects int, 'zz' given

@@ -2979,6 +2979,19 @@ loopedge.php:25:7 non-boolean-condition ! expects a boolean, iterable given
 loopedge.php:26:8 possibly-undefined-variable variable $k might not be defined
 loopedge.php:26:8 mixed-conversion echo cannot convert mixed
 loopedge.php:30:7 disallowed-construct empty() is not allowed
+loopedreferences.php:32:5 invalid-reference-assignment parameter &$nodes of LoopedReferences\viaCall expects T, array<LoopedReferences\Node> given
+loopedreferences.php:42:5 invalid-reference-assignment parameter &$nodes of LoopedReferences\viaAssign expects T, array<LoopedReferences\Node> given
+loopedreferences.php:58:5 possibly-invalid-return-statement LoopedReferences\viaOffset returns array<LoopedReferences\Node>, declared T
+loopedreferences.php:72:5 possibly-invalid-return-statement LoopedReferences\viaRefReturn returns array<LoopedReferences\Node>, declared T
+loopedreferences.php:95:5 invalid-reference-assignment parameter &$nodes of LoopedReferences\plain expects list<LoopedReferences\Leaf>, list<LoopedReferences\Node> given
+loopedreferences.php:107:5 invalid-reference-assignment parameter &$n of LoopedReferences\single expects T, LoopedReferences\Node given
+loopedreferences.php:116:5 non-boolean-condition while expects a boolean, list<string> given
+loopedreferences.php:117:19 invalid-reference-assignment parameter &$queue of LoopedReferences\drain expects list<never>, list<string> given
+loopedreferences.php:116:5 invalid-reference-assignment parameter &$queue of LoopedReferences\drain expects list<never>, list<string> given
+loopedreferences.php:134:5 possibly-invalid-return-statement LoopedReferences\checkedFirst returns array<LoopedReferences\Node>, declared T
+loopedreferences.php:151:5 possibly-invalid-return-statement LoopedReferences\sometimes returns array<LoopedReferences\Node>, declared T
+loopedreferences.php:180:9 possibly-invalid-return-statement LoopedReferences\insideLoop returns non-empty-array<LoopedReferences\Node>, declared T
+loopedreferences.php:195:9 invalid-return-statement LoopedReferences\insidePlainLoop returns non-empty-list<LoopedReferences\Leaf|LoopedReferences\Node>, declared list<LoopedReferences\Leaf>
 loosecomparisons.php:4:1 missing-template-parameter Traversable is generic but its type arguments are not given
 loosecomparisons.php:24:3 missing-iterable-value-type Loosecomparisons\C::a has parameter $l with no value type in iterable type Traversable
 loosecomparisons.php:24:3 missing-iterable-value-type Loosecomparisons\C::a has parameter $m with no value type in iterable type array
@@ -4676,6 +4689,15 @@ rememberedflags.php:21:31 invalid-argument argument $values of PHPStan\dumpType 
 rememberedflags.php:22:31 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int<1, 4> given
 rememberedflags.php:24:28 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 0 given
 rememberedflags.php:7:37 too-wide-property-type property Rememberedflags\P::$out is never assigned resource, so it can be removed from the property type
+replaceditems.php:100:5 foreach-reference-overwrite $x still refers to the last element of the array a foreach walked by reference, so this overwrites that element
+replaceditems.php:102:5 invalid-return-statement ReplacedItems\lastOne returns list<'text'|int>, declared list<int>
+replaceditems.php:165:5 invalid-return-statement ReplacedItems\appended returns list<'z'|int>, declared list<int>
+replaceditems.php:179:5 invalid-return-statement ReplacedItems\added returns array<string, 'z'|int>, declared array<string, int>
+replaceditems.php:193:5 invalid-return-statement ReplacedItems\rebound returns list<int>, declared list<string>
+replaceditems.php:208:5 invalid-return-statement ReplacedItems\elsewhere returns list<int>, declared list<string>
+replaceditems.php:255:28 invalid-argument argument $callback of array_map expects (callable(int|string|null): string)|null, Closure(int|string): string given
+replaceditems.php:269:5 invalid-return-statement ReplacedItems\addedSameType returns array<string, int|string>, declared array<string, int>
+replaceditems.php:284:9 invalid-return-statement ReplacedItems\Holder::all returns array<string, int|string>, declared array<string, int>
 rethrown.php:13:117 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Rethrown\Pr given
 rethrown.php:14:119 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Rethrown\Pr given
 rethrown.php:14:141 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Rethrown\Pr|null given

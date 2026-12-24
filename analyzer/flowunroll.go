@@ -237,8 +237,16 @@ func (a *Analyzer) bindIteration(f ast.Foreach, it iteration, body *scope) {
 	if !f.Key().IsNil() {
 		a.assign(f.Key(), it.key, body)
 	}
+	element, refers := ast.As[ast.Variable](f.Value())
+	refers = refers && f.ByRef()
+	if refers {
+		body.detach(ast.VariableName(a.src.Text, element))
+	}
 	a.assign(f.Value(), it.value, body)
 	a.silent = outer
+	if refers {
+		a.referToItem(ast.VariableName(a.src.Text, element), f.Subject(), it.key.typ, body)
+	}
 	a.trackIteration(f, it.value, body)
 	a.bindKeyed(f, body)
 }

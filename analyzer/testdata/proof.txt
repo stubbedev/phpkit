@@ -21,7 +21,7 @@ adversary.php:33:23 possibly-invalid-argument argument $string of strlen expects
 adversary.php:44:5 invalid-return-statement Adversary\referenceInArray returns 'text', declared int
 adversary.php:43:5 unused-assignment value assigned to $b[0] is never read
 adversary.php:52:5 invalid-return-statement Adversary\referencedVariable returns 'text', declared int
-adversary.php:67:5 possibly-invalid-return-statement Adversary\byReferenceForeach returns 1|2|'text', declared int
+adversary.php:67:5 invalid-return-statement Adversary\byReferenceForeach returns 'text', declared int
 adversary.php:77:5 possibly-invalid-return-statement Adversary\capturedByReference returns 1|'text', declared int
 adversary.php:85:5 invalid-return-statement Adversary\globalChanged returns mixed, declared int
 adversary.php:98:5 possibly-invalid-return-statement Adversary\staticKept returns 0|'text', declared int

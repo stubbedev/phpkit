@@ -484,7 +484,7 @@
 1 too-wide-throws-type "deadcatchbody.php" "App\\DeadCatchBody\\declaredFromDead never throws LogicException, so it can be removed from the @throws tag"
 1 undefined-array-index "destructuredoffsets.php" "offset 'b' does not exist on array{a: 1}"
 7 undefined-array-index "destructuredoffsets.php" "offset 'b' does not exist on array{a: int}"
-1 undefined-array-index "destructuredoffsets.php" "offset 'b' does not exist on non-empty-array<'a', 1|2>"
+1 undefined-array-index "destructuredoffsets.php" "offset 'b' does not exist on array{array<'a', 2>}"
 1 undefined-array-index "destructuredoffsets.php" "offset 'c' does not exist on array{b: int}"
 1 undefined-array-index "destructuredoffsets.php" "offset 'x' does not exist on array<int, string>"
 2 undefined-array-index "destructuredoffsets.php" "offset 'x' does not exist on list<int>"

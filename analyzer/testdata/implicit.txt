@@ -796,7 +796,7 @@ documentedarrays.php:92:33 invalid-argument argument $string of strlen expects s
 documentedarrays.php:93:58 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
 documentedarrays.php:93:65 invalid-argument argument $string of strlen expects string, mixed given
 documentedarrays.php:94:54 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
-documentedarrays.php:94:61 invalid-argument argument $string of strlen expects string, mixed given
+documentedarrays.php:94:61 invalid-argument argument $string of strlen expects string, 1 given
 documentedarrays.php:95:37 foreach-reference-overwrite $v still refers to the last element of the array a foreach walked by reference, so this overwrites that element
 documentedarrays.php:95:58 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
 documentedarrays.php:95:65 invalid-argument argument $string of strlen expects string, mixed given
