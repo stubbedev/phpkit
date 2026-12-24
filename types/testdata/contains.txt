@@ -148,3 +148,12 @@ static-closure pure-closure no
 "object{a?: int}" "array{a: int}" no
 object{} Foo yes
 object{} int no
+callable-string 'trim' yes
+callable-string 'nope' no
+callable-string 'Gone::make' no
+callable-string&non-falsy-string 'trim' yes
+callable-string&uppercase-string 'trim' no
+callable 'trim' yes
+callable 'nope' no
+"callable(string): string" 'trim' no
+Closure 'trim' no

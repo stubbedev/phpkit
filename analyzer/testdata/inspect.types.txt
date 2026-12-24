@@ -2572,6 +2572,135 @@ builtins.php:442:5 unread-variable variable $fromEither is never read
 builtins.php:443:5 unread-variable variable $fromOptional is never read
 builtins.php:444:5 unread-variable variable $withNan is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+6:33 enforced bool $either
+8:13 $name => callable-string
+8:23 'trim' => 'trim'
+8:13 $name === 'trim' => bool
+8:5 $same = $name === 'trim' => bool
+8:5 scope $name: callable-string, $either: bool
+9:16 $name => callable-string
+9:26 'no_such_function' => 'no_such_function'
+9:16 $name === 'no_such_function' => false
+9:5 $unknown = $name === 'no_such_function' => false
+9:5 scope $name: callable-string, $either: bool, $same: bool
+10:9 $name => callable-string
+10:19 'trim' => 'trim'
+10:9 $name === 'trim' => bool
+11:17 $name => 'trim'
+11:9 $held = $name => 'trim'
+11:9 scope $name: 'trim', $either: bool, $same: bool, $unknown: false
+10:27 scope $name: 'trim', $either: bool, $same: bool, $unknown: false
+13:18 $name => callable-string
+13:9 $other = $name => callable-string
+13:9 scope $name: callable-string, $either: bool, $same: bool, $unknown: false
+12:12 scope $name: callable-string, $either: bool, $same: bool, $unknown: false
+10:5 scope $name: callable-string, $either: bool, $same: bool, $unknown: false
+15:19 $name => callable-string
+15:27 'no_such_function' => 'no_such_function'
+15:47 'trim' => 'trim'
+15:26 ['no_such_function', 'trim'] => array{'no_such_function', 'trim'}
+15:56 true => true
+15:9 \in_array($name, ['no_such_function', 'trim'], true) => bool
+15:9 enforced \in_array($name, ['no_such_function', 'trim'], true)
+16:19 $name => 'trim'
+16:9 $listed = $name => 'trim'
+16:9 scope $name: 'trim', $either: bool, $same: bool, $unknown: false, $held: 'trim'?, $other: callable-string?
+15:63 scope $name: 'trim', $either: bool, $same: bool, $unknown: false, $held: 'trim'?, $other: callable-string?
+15:5 scope $name: callable-string, $either: bool, $same: bool, $unknown: false, $held: 'trim'?, $other: callable-string?
+18:15 $either => bool
+18:25 $name => callable-string
+18:33 'trim' => 'trim'
+18:15 $either ? $name : 'trim' => callable-string
+18:5 $joined = $either ? $name : 'trim' => callable-string
+18:5 scope $name: callable-string, $either: bool, $same: bool, $unknown: false, $held: 'trim'?, $other: callable-string?, $listed: 'trim'?
+19:16 $either => bool
+19:26 $name => callable-string
+19:34 'no_such_function' => 'no_such_function'
+19:16 $either ? $name : 'no_such_function' => 'no_such_function'|callable-string
+19:5 $widened = $either ? $name : 'no_such_function' => 'no_such_function'|callable-string
+19:5 scope $name: callable-string, $either: bool, $same: bool, $unknown: false, $held: 'trim'?, $other: callable-string?, $listed: 'trim'?, $joined: callable-string
+30:22 $mixed => 'nope'|'trim'
+30:9 \is_callable($mixed) => bool
+30:9 enforced \is_callable($mixed)
+31:16 $mixed => 'trim'
+31:9 $yes = $mixed => 'trim'
+31:9 scope $mixed: 'trim', $every: 'ltrim'|'trim', $none: 'none'|'nope', $any: 'nope'|'trim'|Closure|int
+30:31 scope $mixed: 'trim', $every: 'ltrim'|'trim', $none: 'none'|'nope', $any: 'nope'|'trim'|Closure|int
+33:15 $mixed => 'nope'
+33:9 $no = $mixed => 'nope'
+33:9 scope $mixed: 'nope', $every: 'ltrim'|'trim', $none: 'none'|'nope', $any: 'nope'|'trim'|Closure|int
+32:12 scope $mixed: 'nope', $every: 'ltrim'|'trim', $none: 'none'|'nope', $any: 'nope'|'trim'|Closure|int
+30:5 scope $mixed: 'nope'|'trim', $every: 'ltrim'|'trim', $none: 'none'|'nope', $any: 'nope'|'trim'|Closure|int
+35:22 $every => 'ltrim'|'trim'
+35:9 \is_callable($every) => true
+36:16 $every => 'ltrim'|'trim'
+36:9 $all = $every => 'ltrim'|'trim'
+36:9 scope $mixed: 'nope'|'trim', $every: 'ltrim'|'trim', $none: 'none'|'nope', $any: 'nope'|'trim'|Closure|int, $yes: 'trim'?, $no: 'nope'?
+35:31 scope $mixed: 'nope'|'trim', $every: 'ltrim'|'trim', $none: 'none'|'nope', $any: 'nope'|'trim'|Closure|int, $yes: 'trim'?, $no: 'nope'?
+35:5 scope $mixed: 'nope'|'trim', $every: 'ltrim'|'trim', $none: 'none'|'nope', $any: 'nope'|'trim'|Closure|int, $yes: 'trim'?, $no: 'nope'?
+38:22 $none => 'none'|'nope'
+38:9 \is_callable($none) => false
+39:20 $none => never
+39:9 $nothing = $none => never
+39:9 scope $mixed: 'nope'|'trim', $every: 'ltrim'|'trim', $none: never, $any: 'nope'|'trim'|Closure|int, $yes: 'trim'?, $no: 'nope'?, $all: 'ltrim'|'trim'
+38:30 scope $mixed: 'nope'|'trim', $every: 'ltrim'|'trim', $none: never, $any: 'nope'|'trim'|Closure|int, $yes: 'trim'?, $no: 'nope'?, $all: 'ltrim'|'trim'
+38:5 scope $mixed: 'nope'|'trim', $every: 'ltrim'|'trim', $none: 'none'|'nope', $any: 'nope'|'trim'|Closure|int, $yes: 'trim'?, $no: 'nope'?, $all: 'ltrim'|'trim'
+41:22 $any => 'nope'|'trim'|Closure|int
+41:9 \is_callable($any) => bool
+41:9 enforced \is_callable($any)
+42:19 $any => 'trim'|Closure
+42:9 $called = $any => 'trim'|Closure
+42:9 scope $mixed: 'nope'|'trim', $every: 'ltrim'|'trim', $none: 'none'|'nope', $any: 'trim'|Closure, $yes: 'trim'?, $no: 'nope'?, $all: 'ltrim'|'trim'
+41:29 scope $mixed: 'nope'|'trim', $every: 'ltrim'|'trim', $none: 'none'|'nope', $any: 'trim'|Closure, $yes: 'trim'?, $no: 'nope'?, $all: 'ltrim'|'trim'
+44:17 $any => 'nope'|int
+44:9 $rest = $any => 'nope'|int
+44:9 scope $mixed: 'nope'|'trim', $every: 'ltrim'|'trim', $none: 'none'|'nope', $any: 'nope'|int, $yes: 'trim'?, $no: 'nope'?, $all: 'ltrim'|'trim'
+43:12 scope $mixed: 'nope'|'trim', $every: 'ltrim'|'trim', $none: 'none'|'nope', $any: 'nope'|int, $yes: 'trim'?, $no: 'nope'?, $all: 'ltrim'|'trim'
+41:5 scope $mixed: 'nope'|'trim', $every: 'ltrim'|'trim', $none: 'none'|'nope', $any: 'nope'|'trim'|Closure|int, $yes: 'trim'?, $no: 'nope'?, $all: 'ltrim'|'trim'
+48:19 enforced string $text
+50:22 $text => string
+50:9 \is_callable($text) => bool
+50:9 enforced \is_callable($text)
+50:32 $text => callable-string
+50:42 'trim' => 'trim'
+50:32 $text === 'trim' => bool
+50:9 \is_callable($text) && $text === 'trim' => bool
+51:18 $text => 'trim'
+51:9 $named = $text => 'trim'
+51:9 scope $text: 'trim'
+50:50 scope $text: 'trim'
+50:5 scope $text: string
+53:9 $text => string
+53:19 'trim' => 'trim'
+53:9 $text === 'trim' => bool
+53:42 $text => 'trim'
+53:29 \is_callable($text) => true
+53:9 $text === 'trim' && \is_callable($text) => bool
+54:20 $text => 'trim'
+54:9 $checked = $text => 'trim'
+54:9 scope $text: 'trim', $named: 'trim'?
+53:50 scope $text: 'trim', $named: 'trim'?
+53:5 scope $text: string, $named: 'trim'?
+callablenames.php:9:16 impossible-condition $name === 'no_such_function' is always false
+callablenames.php:8:5 unread-variable variable $same is never read
+callablenames.php:9:5 unread-variable variable $unknown is never read
+callablenames.php:11:9 unread-variable variable $held is never read
+callablenames.php:13:9 unread-variable variable $other is never read
+callablenames.php:16:9 unread-variable variable $listed is never read
+callablenames.php:18:5 unread-variable variable $joined is never read
+callablenames.php:19:5 unread-variable variable $widened is never read
+callablenames.php:35:9 redundant-condition \is_callable($every) is always true
+callablenames.php:38:9 impossible-condition \is_callable($none) is always false
+callablenames.php:31:9 unread-variable variable $yes is never read
+callablenames.php:33:9 unread-variable variable $no is never read
+callablenames.php:36:9 unread-variable variable $all is never read
+callablenames.php:39:9 unread-variable variable $nothing is never read
+callablenames.php:42:9 unread-variable variable $called is never read
+callablenames.php:44:9 unread-variable variable $rest is never read
+callablenames.php:53:29 redundant-condition \is_callable($text) is always true
+callablenames.php:51:9 unread-variable variable $named is never read
+callablenames.php:54:9 unread-variable variable $checked is never read
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 7:28 enforced mixed $value
 9:16 1 => 1
 9:9 scope $this: $this(Origins\Router), $value: mixed

@@ -29,6 +29,7 @@ const (
 	enumCasesFile   = "cases.txt"
 	sealedFile      = "sealed.txt"
 	covariantFile   = "covariant.txt"
+	callableNames   = "callablenames.txt"
 	unionCases      = "union.txt"
 	intersectCases  = "intersect.txt"
 	subtractCases   = "subtract.txt"
@@ -223,11 +224,12 @@ type hierarchy struct {
 	cases      map[string][]string
 	permitted  map[string][]string
 	covariant  map[string][]string
+	callables  map[string]types.Truth
 }
 
 func loadHierarchy(tb testing.TB) hierarchy {
 	tb.Helper()
-	h := hierarchy{parents: map[string][]string{}, interfaces: map[string]bool{}, cases: map[string][]string{}, permitted: map[string][]string{}, covariant: map[string][]string{}}
+	h := hierarchy{parents: map[string][]string{}, interfaces: map[string]bool{}, cases: map[string][]string{}, permitted: map[string][]string{}, covariant: map[string][]string{}, callables: map[string]types.Truth{}}
 	for _, c := range casefile.Fixed(tb, hierarchyFile, 2) {
 		key := strings.ToLower(c[0])
 		h.parents[key] = append(h.parents[key], c[1])
@@ -246,6 +248,9 @@ func loadHierarchy(tb testing.TB) hierarchy {
 	for _, c := range casefile.Fixed(tb, covariantFile, 2) {
 		key := strings.ToLower(c[0])
 		h.covariant[key] = append(h.covariant[key], c[1])
+	}
+	for _, c := range casefile.Fixed(tb, callableNames, 2) {
+		h.callables[c[0]] = types.Truth(slices.Index(truthNames[:], c[1]))
 	}
 	return h
 }
@@ -275,6 +280,9 @@ func (h hierarchy) Filter(class string) types.ClassFilter {
 
 func (hierarchy) Final(string) bool     { return false }
 func (hierarchy) Invokable(string) bool { return false }
+
+func (h hierarchy) NamesCallable(name string) types.Truth { return h.callables[name] }
+
 func (hierarchy) Invoked(*types.Arena, types.Type) (types.Type, bool) {
 	return types.Type{}, false
 }

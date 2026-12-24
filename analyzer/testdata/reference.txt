@@ -467,6 +467,15 @@ callablekeys.php:30:93 invalid-argument argument $a of Callablekeys\h expects ca
 callablekeys.php:30:115 invalid-argument argument $b of Callablekeys\h expects callable(int|string): bool, Closure(string): true given
 callablekeys.php:30:21 unused-local-parameter Callablekeys\h never uses its parameter $a
 callablekeys.php:30:34 unused-local-parameter Callablekeys\h never uses its parameter $b
+callablenames.php:65:9 impossible-condition $name === 'no_such_function' is always false
+callablenames.php:68:9 impossible-condition $name === '' is always false
+callablenames.php:71:9 impossible-condition $name === '12' is always false
+callablenames.php:74:9 impossible-condition $name === 'CallableNames\Closed::inst' is always false
+callablenames.php:77:9 impossible-condition $name === 'CallableNames\Closed::nothing' is always false
+callablenames.php:80:9 impossible-condition in_array($name, ['no_such_a', 'no_such_b'], true) is always false
+callablenames.php:90:9 impossible-condition 'no_such_function' is always false
+callablenames.php:105:11 invalid-argument argument $name of CallableNames\wants expects callable-string, 'no_such_function' given
+callablenames.php:106:11 invalid-argument argument $name of CallableNames\wants expects callable-string, 'CallableNames\\Closed::inst' given
 callableoffsets.php:4:40 unwritten-property private property Callableoffsets\A::$c is never written
 callableoffsets.php:5:23 invalid-array-access offset 0 accessed on callable
 callableoffsets.php:5:23 mixed-method-call method m() called on mixed
@@ -1837,6 +1846,7 @@ evaluatedstatements.php:22:7 impossible-condition is_null($o->p = s()) is always
 evaluatedstatements.php:23:7 redundant-condition is_object($j = $o) is always true
 evaluatedstatements.php:24:7 impossible-condition is_int($k = s()) is always false
 evaluatedstatements.php:25:7 redundant-condition is_numeric($l = 5) is always true
+evaluatedstatements.php:26:7 redundant-condition is_callable($m = 'strlen') is always true
 evaluatedstatements.php:27:7 non-boolean-condition and expects a boolean, string given
 evaluatedstatements.php:27:20 redundant-condition is_string($n) is always true
 evaluatedstatements.php:28:7 redundant-condition is_string($mx = s()) is always true

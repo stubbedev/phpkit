@@ -174,6 +174,11 @@ func (c *Checker) refine(dst *Arena, x, y Type) (Type, bool) {
 		return dst.intersectFloats(x, y), true
 	case xk == KindString && yk == KindString:
 		return dst.flaggedString(x.StringFlags() | y.StringFlags()), true
+	case xk == KindString && yk == KindStringLit && x.StringFlags()&CallableString != 0:
+		if !hasFlags(y.Literal(), x.StringFlags()&^CallableString) || c.h.NamesCallable(y.Literal()) == AlwaysFalsy {
+			return dst.Never(), true
+		}
+		return dst.Import(y), true
 	case xk == KindCallable && yk == KindCallable && !x.HasSignature() && !y.HasSignature():
 		return dst.Callable(CallableSpec{Form: max(x.Form(), y.Form()), Pure: x.Pure() || y.Pure(), Static: x.Static() || y.Static()}), true
 	case xk == KindCallable && yk == KindCallable && !y.HasSignature():
@@ -184,7 +189,7 @@ func (c *Checker) refine(dst *Arena, x, y Type) (Type, bool) {
 		}
 		return dst.flaggedString(y.StringFlags() | CallableString), true
 	case xk == KindCallable && yk == KindStringLit:
-		if x.Form() == Closure || isNumericString(y) {
+		if x.Form() == Closure || isNumericString(y) || c.h.NamesCallable(y.Literal()) == AlwaysFalsy {
 			return dst.Never(), true
 		}
 		return dst.Import(y), true

@@ -36,7 +36,7 @@ func (a *Analyzer) nameCertainty(name types.Type) (trinary, bool) {
 		}
 		return trinaryMaybe, true
 	case types.KindStringLit:
-		return a.literalCallable(name.Literal()), true
+		return trinaryOf(a.cb.NamesCallable(name.Literal())), true
 	case types.KindClassString:
 		return trinaryMaybe, true
 	case types.KindShape:

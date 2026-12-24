@@ -18,6 +18,7 @@ type Hierarchy interface {
 	Filter(class string) ClassFilter
 	Final(class string) bool
 	Invokable(class string) bool
+	NamesCallable(name string) Truth
 	Invoked(dst *Arena, named Type) (Type, bool)
 	Lift(dst *Arena, named Type, ancestor string) (Type, bool)
 	Variance(class string, i int) Variance
@@ -276,7 +277,7 @@ func (c *Checker) atom(y, x Type) bool {
 	case KindFloat:
 		return floatIn(y, x)
 	case KindString:
-		return stringIn(y.StringFlags(), x)
+		return c.stringIn(y.StringFlags(), x)
 	case KindStringLit:
 		return x.Kind() == KindClassStringLit && x.Class() == y.Literal()
 	case KindClassString:
@@ -413,12 +414,12 @@ const (
 	maxSplit              = 4
 )
 
-func stringIn(want StringFlags, x Type) bool {
+func (c *Checker) stringIn(want StringFlags, x Type) bool {
 	switch x.Kind() {
 	case KindString:
 		return x.StringFlags()&want == want
 	case KindStringLit:
-		return literalFlags(x.Literal())&want == want
+		return hasFlags(x.Literal(), want&^CallableString) && (want&CallableString == 0 || c.h.NamesCallable(x.Literal()) == AlwaysTruthy)
 	case KindClassStringLit:
 		return want&^satisfiedByClassNames == 0
 	case KindClassString:
@@ -445,6 +446,8 @@ func StringFlagsOf(t Type) (StringFlags, bool) {
 	}
 	return all, !t.IsNil()
 }
+
+func hasFlags(v string, want StringFlags) bool { return literalFlags(v)&want == want }
 
 func literalFlags(v string) StringFlags {
 	f := Literal
@@ -895,8 +898,8 @@ func (c *Checker) inCallable(y, x Type) bool {
 			return closure || c.h.Invokable(x.Class())
 		}
 		return !closure && c.invokedIn(y, x)
-	case KindString:
-		return y.Form() == AnyCallable && !y.Pure() && !y.HasSignature() && x.StringFlags()&CallableString != 0
+	case KindString, KindStringLit:
+		return y.Form() == AnyCallable && !y.Pure() && !y.HasSignature() && c.stringIn(CallableString, x)
 	default:
 		return false
 	}

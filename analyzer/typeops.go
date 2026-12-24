@@ -343,17 +343,16 @@ func (a *Analyzer) atomAccepted(declared, atom, given types.Type) acceptance {
 	}
 	accepted := a.checkAccepts(declared, atom)
 	literal := !accepted && atom.Kind() == types.KindStringLit && a.anyOf(declared, callableString)
-	callable := trinaryYes
+	callable := types.AlwaysTruthy
 	if literal {
-		callable = a.literalCallable(atom.Literal())
+		callable = a.cb.NamesCallable(atom.Literal())
 	}
 	switch {
-	case accepted, literal && callable == trinaryYes && a.callableNameFits(declared, atom),
-		a.covered(declared, atom), a.implicitlyAccepted(declared, atom), a.withinLower(declared, atom), a.callableItemsFit(declared, atom):
+	case accepted, a.covered(declared, atom), a.implicitlyAccepted(declared, atom), a.withinLower(declared, atom), a.callableItemsFit(declared, atom):
 		return acceptsAll
-	case literal && callable == trinaryMaybe && a.strict&StrictMaybes == 0:
+	case literal && callable == types.MaybeTruthy && a.strict&StrictMaybes == 0:
 		return acceptsSome
-	case literal && callable != trinaryYes:
+	case literal && callable != types.AlwaysTruthy:
 		return acceptsNone
 	case a.opaquelyAccepted(declared, atom), a.strict&StrictMaybes == 0 && a.maybeAccepted(declared, atom):
 		return acceptsSome
@@ -979,12 +978,6 @@ func itemWanted(declared, key types.Type) types.Type {
 
 func callableString(t types.Type) bool {
 	return t.Kind() == types.KindString && t.StringFlags()&types.CallableString != 0
-}
-
-func (a *Analyzer) callableNameFits(declared, name types.Type) bool {
-	return a.anyOf(declared, func(d types.Type) bool {
-		return callableString(d) && a.check.Accepts(a.arena.String(d.StringFlags()&^types.CallableString), name)
-	})
 }
 
 type namedCallee struct {

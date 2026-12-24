@@ -316,7 +316,7 @@ func (a *Analyzer) varTagIterableFits(native, annotated types.Type) bool {
 }
 
 func (a *Analyzer) callableNamed(annotated, native types.Type) types.Type {
-	if native.Kind() != types.KindStringLit || a.literalCallable(native.Literal()) == trinaryNo {
+	if native.Kind() != types.KindStringLit || a.cb.NamesCallable(native.Literal()) == types.AlwaysFalsy {
 		return annotated
 	}
 	return a.arena.Map(annotated, func(atom types.Type) (types.Type, bool) {

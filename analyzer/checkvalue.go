@@ -583,47 +583,7 @@ func (a *Analyzer) stringKeyExcludes(atom, key types.Type) bool {
 		return true
 	}
 	name, ok := key.StringValue()
-	return ok && a.literalCallable(name) == trinaryNo
-}
-
-func (a *Analyzer) literalCallable(name string) trinary {
-	if name == token.TextNone {
-		return trinaryNo
-	}
-	if _, ok := a.cb.Function(name); ok {
-		return trinaryYes
-	}
-	if _, ok := a.constructNamed(name); ok {
-		return trinaryYes
-	}
-	class, method, ok := strings.Cut(name, token.TextDoubleColon)
-	if !ok || !classPattern(class) || !lexer.IsLabel(method) {
-		return trinaryNo
-	}
-	k, ok := a.classNamed(class)
-	if !ok {
-		return trinaryMaybe
-	}
-	look, ok := k.Method(method)
-	switch {
-	case ok && look.Member().Flags()&symbols.Static != 0:
-		return trinaryYes
-	case ok, k.Decl().Flags()&symbols.Final != 0:
-		return trinaryNo
-	}
-	return trinaryMaybe
-}
-
-func classPattern(name string) bool {
-	if name == token.TextNone || token.IsDigit(name[0]) {
-		return false
-	}
-	for i := range len(name) {
-		if c := name[i]; c != token.CharBackslash && !lexer.IsLabelChar(c) {
-			return false
-		}
-	}
-	return true
+	return ok && a.cb.NamesCallable(name) == types.AlwaysFalsy
 }
 
 func (a *Analyzer) classStringKeyExcludes(atom, key types.Type) bool {
@@ -1475,7 +1435,7 @@ func (a *Analyzer) callability(atom types.Type) types.Truth {
 		}
 		return types.MaybeTruthy
 	case types.KindStringLit:
-		return a.literalCallable(atom.Literal()).truth()
+		return a.cb.NamesCallable(atom.Literal())
 	case types.KindShape:
 		return a.callableArray(atom).truth()
 	case types.KindTemplate:

@@ -88,3 +88,11 @@ class-string lowercase-string class-string
 "class-string<Base>" lowercase-string "class-string<Base>"
 callable-string class-string class-string
 class-string numeric-string never
+callable-string 'trim' 'trim'
+callable-string 'nope' never
+callable-string 'Gone::make' 'Gone::make'
+callable-string&uppercase-string 'trim' never
+callable-string 'trim'|'nope' 'trim'
+callable 'trim' 'trim'
+callable 'nope' never
+Closure 'trim' never

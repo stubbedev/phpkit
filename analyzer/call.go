@@ -2148,7 +2148,7 @@ func (a *Analyzer) call(c ast.Call, s *scope) types.Type {
 	}
 	fn, name, ok := a.function(fetch.Name())
 	if !ok {
-		if construct, ok := a.constructNamed(name); ok {
+		if construct, ok := a.cb.Construct(name); ok {
 			return a.constructCalled(construct, c, s)
 		}
 		a.args(c.Args(), s)

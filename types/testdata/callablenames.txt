@@ -1,0 +1,3 @@
+# A string, then truthy when it names something callable and falsy when it cannot. Any string not listed might.
+trim truthy
+nope falsy
