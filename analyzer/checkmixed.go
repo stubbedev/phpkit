@@ -34,6 +34,7 @@ type lambdaPlace struct {
 type lambdaHead struct {
 	hinted uint32
 	doc    ast.Span
+	read   bool
 }
 
 func (a *Analyzer) argumentPlace(d declared, i int, args []argument) lambdaPlace {
@@ -96,7 +97,28 @@ func (a *Analyzer) lambdaHead(lambda ast.Expr) lambdaHead {
 		doc, _ = a.tree.DocBefore(place.assigned)
 	}
 	head.doc = doc
+	if doc != (ast.Span{}) && a.infersFromValidParts() {
+		a.lambdaDoc.Parse(a.src.Text, doc)
+		head.read = true
+	}
 	return head
+}
+
+// lambdaParam gives the type that the docblock of a lambda declares for one of
+// its parameters.
+func (a *Analyzer) lambdaParam(head lambdaHead, name string) types.Type {
+	if !head.read {
+		return types.Type{}
+	}
+	for tag := range a.lambdaDoc.TagsOf(phpdoc.TagParam) {
+		if tag.Type.IsNil() || tag.VariableName(a.src.Text) != name {
+			continue
+		}
+		if t, err := a.arena.FromDoc(tag.Type, docScope{a.src.Names, a.src.In, &a.fn, a.arena}); err == nil {
+			return a.expand(t)
+		}
+	}
+	return types.Type{}
 }
 
 func (a *Analyzer) untypedLambdaParam(p ast.Param, head lambdaHead, i int) {

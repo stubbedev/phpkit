@@ -3171,7 +3171,11 @@ func (a *Analyzer) signature(ps ast.Nodes[ast.Param], s *scope, head lambdaHead)
 		a.untypedLambdaParam(p, head, i)
 		native := codex.ParamNative(a.arena, a.native(p.Type()), p.Default(), a.src.Text)
 		t, local := native, native
-		if i < len(expected) && !p.Variadic() && (!isUnknown(expected[i]) || expected[i].Explicit()) {
+		name := ast.VariableName(a.src.Text, p.Var())
+		if declared := a.lambdaParam(head, name); !declared.IsNil() {
+			t = a.narrowed(a.orMixed(native), declared)
+			local = t
+		} else if i < len(expected) && !p.Variadic() && (!isUnknown(expected[i]) || expected[i].Explicit()) {
 			if t.IsNil() {
 				t = expected[i]
 			}
@@ -3180,7 +3184,6 @@ func (a *Analyzer) signature(ps ast.Nodes[ast.Param], s *scope, head lambdaHead)
 				t = types.Type{}
 			}
 		}
-		name := ast.VariableName(a.src.Text, p.Var())
 		s.set(name, valued{typ: local, native: native}.each(func(t types.Type) types.Type { return a.paramType(t, variadic(p)) }))
 		if a.rec != nil {
 			a.rec.note(p.ID(), factEnforced, factDocumented, !native.IsNil() && types.Equal(local, native))

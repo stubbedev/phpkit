@@ -51,7 +51,7 @@ func (a *Analyzer) overriddenDocType(in codex.Class, m codex.Member, doc types.T
 }
 
 func (a *Analyzer) untypedConstant(in codex.Class, m codex.Member) {
-	if a.enabled.has(UntypedClassConstant) && a.cb.Version() >= token.PHP83 && in.Decl().Kind() != symbols.Enum && m.Native().IsNil() && m.DocType().IsNil() && m.Flags()&symbols.Final == 0 && in.Decl().Flags()&symbols.Final == 0 && m.Visibility() != symbols.Private {
+	if a.enabled.has(UntypedClassConstant) && a.cb.Version() >= token.PHP83 && in.Decl().Kind() != symbols.Enum && m.Native().IsNil() && m.DocType().IsNil() && m.Flags()&symbols.Final == 0 && !a.finalClass(in) && m.Visibility() != symbols.Private {
 		a.breach(UntypedClassConstant, m.Span(), msgUntypedConstant, in.Name(), m.Name())
 	}
 }

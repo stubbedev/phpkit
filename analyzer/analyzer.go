@@ -35,6 +35,7 @@ type Analyzer struct {
 
 	tree            *ast.File
 	doc             phpdoc.Doc
+	lambdaDoc       phpdoc.Doc
 	src             codex.Source
 	file            *codex.File
 	issues          []Issue

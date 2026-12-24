@@ -53,7 +53,6 @@ func (a *Analyzer) checkOffsetWrite(d ast.ArrayDimFetch, container, key, value t
 	}
 	if !d.Dim().IsNil() && (!isUnknown(key) || !a.capturedByRef(d.Expr())) && !a.reportedWithin(d.Span(), arrayKeyCodes, d.Dim().Span()) {
 		a.arrayKey(container, key, d.Dim())
-		a.coercedKey(container, key, d)
 		a.provenKey(key, d.Dim().Span())
 	}
 	if !a.reports(offsetWriteCodes) {

@@ -40,8 +40,8 @@ closures.php:54:19 mixed-array-offset the key used on $this->stack has an unknow
 closures.php:61:21 missing-closure-parameter-type closure has parameter $extra with no type
 closures.php:63:16 missing-closure-parameter-type closure has parameter $i with no type
 closures.php:64:15 missing-closure-parameter-type closure has parameter $i with no type
-closures.php:66:15 missing-closure-return-type closure has no return type, and returns mixed
-closures.php:67:31 missing-closure-return-type closure has no return type, and returns mixed
+closures.php:66:15 missing-closure-return-type closure has no return type, and returns int
+closures.php:67:31 missing-closure-return-type closure has no return type, and returns int
 closures.php:68:20 missing-closure-parameter-type closure has parameter $i with no type
 closures.php:68:24 missing-closure-parameter-type closure has parameter $j with no type
 closures.php:68:32 missing-closure-parameter-type closure has parameter $rest with no type
