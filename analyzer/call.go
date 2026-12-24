@@ -3354,7 +3354,13 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 			return types.Type{}
 		case types.KindObjectShape:
 			held := shapeProperty(atom, x.name)
-			if x.kind != propertyAccess || held.IsNil() {
+			if held.IsNil() {
+				return types.Type{}
+			}
+			if x.kind == propertyWrite || x.kind == propertyReplace {
+				a.report(member(UnwritableProperty, x.at, atom.String(), x.name))
+			}
+			if x.kind != propertyAccess {
 				return types.Type{}
 			}
 			others++
