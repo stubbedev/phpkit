@@ -124,5 +124,49 @@
         "message": "Cannot call function on possibly null value",
         "file_name": "testdata/documented/mapped.php",
         "file_path": "testdata/documented/mapped.php"
+    },
+    {
+        "severity": "error",
+        "line_from": 9,
+        "line_to": 9,
+        "column_from": 16,
+        "column_to": 28,
+        "type": "UnsafeInstantiation",
+        "message": "Cannot safely instantiate class Sample\\First with \"new static\" as its constructor might change in child classes",
+        "file_name": "testdata/documented/shared.php",
+        "file_path": "testdata/documented/shared.php"
+    },
+    {
+        "severity": "error",
+        "line_from": 9,
+        "line_to": 9,
+        "column_from": 16,
+        "column_to": 28,
+        "type": "UnsafeInstantiation",
+        "message": "Cannot safely instantiate class Sample\\Second with \"new static\" as its constructor might change in child classes",
+        "file_name": "testdata/documented/shared.php",
+        "file_path": "testdata/documented/shared.php"
+    },
+    {
+        "severity": "error",
+        "line_from": 14,
+        "line_to": 14,
+        "column_from": 16,
+        "column_to": 31,
+        "type": "UndefinedPropertyFetch",
+        "message": "Instance property Sample\\First::$missing is not defined",
+        "file_name": "testdata/documented/shared.php",
+        "file_path": "testdata/documented/shared.php"
+    },
+    {
+        "severity": "error",
+        "line_from": 14,
+        "line_to": 14,
+        "column_from": 16,
+        "column_to": 31,
+        "type": "UndefinedPropertyFetch",
+        "message": "Instance property Sample\\Third::$missing is not defined",
+        "file_name": "testdata/documented/shared.php",
+        "file_path": "testdata/documented/shared.php"
     }
 ]

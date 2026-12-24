@@ -177,6 +177,9 @@ func (m mapping) repeated(issue Issue, findings []Finding, repeats []int) bool {
 
 func (r *Result) found(findings []Finding, matchOf []int) {
 	for j, f := range findings {
+		if matchOf[j] < 0 && restatesMatched(f, findings, matchOf) {
+			continue
+		}
 		q := r.recall[f.Identifier]
 		q.Total++
 		if matchOf[j] >= 0 {
@@ -186,6 +189,15 @@ func (r *Result) found(findings []Finding, matchOf []int) {
 		}
 		r.recall[f.Identifier] = q
 	}
+}
+
+func restatesMatched(f Finding, findings []Finding, matchOf []int) bool {
+	for j, other := range findings {
+		if matchOf[j] >= 0 && f.restates(other) {
+			return true
+		}
+	}
+	return false
 }
 
 func (m mapping) compatible(issue Issue, f Finding) bool {

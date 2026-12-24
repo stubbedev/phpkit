@@ -59,9 +59,14 @@ func documented(src string, declaration uint32) uint32 {
 func appendIssues(issues []Issue, f codextest.File, found []analyzer.Issue) []Issue {
 	positions := ast.NewLines(f.Src)
 	for _, issue := range found {
-		first, _ := positions.Position(documented(f.Src, issue.Span.Start))
-		last, _ := positions.Position(issue.Span.End)
-		issues = append(issues, Issue{Path: f.Path, Lines: Lines{first + 1, last + 1}, Code: issue.Code, Message: issue.Message()})
+		at := ast.Span{Start: documented(f.Src, issue.Span.Start), End: issue.Span.End}
+		issues = append(issues, Issue{Path: f.Path, Lines: linesOf(positions, at), Code: issue.Code, Message: issue.Message()})
 	}
 	return issues
+}
+
+func linesOf(positions ast.Lines, at ast.Span) Lines {
+	first, _ := positions.Position(at.Start)
+	last, _ := positions.Position(at.End)
+	return Lines{first + 1, last + 1}
 }

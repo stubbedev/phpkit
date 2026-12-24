@@ -4,7 +4,7 @@ precision possibly-undefined-variable             0 / 0       100.0%
 precision non-existent-class                      2 / 2       100.0%
 precision non-existent-function                   0 / 0       100.0%
 precision non-existent-method                     0 / 0       100.0%
-precision non-existent-property                   0 / 0       100.0%
+precision non-existent-property                   1 / 1       100.0%
 precision non-existent-class-constant             0 / 0       100.0%
 precision non-existent-constant                   0 / 0       100.0%
 precision too-few-arguments                       0 / 0       100.0%
@@ -58,7 +58,7 @@ precision missing-template-parameter              0 / 0       100.0%
 precision missing-parameter-type                  0 / 0       100.0%
 precision missing-return-type                     0 / 0       100.0%
 precision missing-property-type                   0 / 0       100.0%
-precision unsafe-new-static                       0 / 0       100.0%
+precision unsafe-new-static                       1 / 1       100.0%
 precision invalid-template-variance               0 / 0       100.0%
 precision void-result-used                        0 / 0       100.0%
 precision void-return-value                       0 / 0       100.0%
@@ -223,7 +223,7 @@ precision forbidden-function                      0 / 0       100.0%
 precision unproven-argument                       0 / 0       100.0%
 precision foreach-reference-overwrite             0 / 0       100.0%
 precision duplicate-function                      0 / 0       100.0%
-precision all                                     8 / 8       100.0%
+precision all                                    10 / 10      100.0%
 recall    UndefinedVariable                       1 / 1       100.0%
 recall    UndefinedGlobalVariable                 0 / 0       100.0%
 recall    PossiblyUndefinedVariable               0 / 0       100.0%
@@ -237,7 +237,7 @@ recall    UndefinedMethod                         0 / 0       100.0%
 recall    UndefinedInterfaceMethod                0 / 0       100.0%
 recall    UndefinedMagicMethod                    0 / 0       100.0%
 recall    PossiblyUndefinedMethod                 0 / 0       100.0%
-recall    UndefinedPropertyFetch                  0 / 0       100.0%
+recall    UndefinedPropertyFetch                  1 / 2        50.0%
 recall    UndefinedPropertyAssignment             0 / 0       100.0%
 recall    UndefinedThisPropertyFetch              0 / 0       100.0%
 recall    UndefinedThisPropertyAssignment         0 / 0       100.0%
@@ -335,7 +335,7 @@ recall    MissingClosureParamType                 0 / 0       100.0%
 recall    MissingReturnType                       0 / 0       100.0%
 recall    MissingClosureReturnType                0 / 0       100.0%
 recall    MissingPropertyType                     0 / 0       100.0%
-recall    UnsafeInstantiation                     0 / 0       100.0%
+recall    UnsafeInstantiation                     1 / 1       100.0%
 recall    InvalidTemplateParam                    0 / 0       100.0%
 recall    AssignmentToVoid                        0 / 0       100.0%
 recall    InvalidIterator                         0 / 0       100.0%
@@ -498,11 +498,12 @@ recall    InvalidStringClass                      0 / 0       100.0%
 recall    MixedAssignment                         0 / 0       100.0%
 recall    ReferenceReusedFromConfusingScope       0 / 0       100.0%
 recall    DuplicateFunction                       0 / 0       100.0%
-recall    all                                     8 / 12       66.7%
+recall    all                                    10 / 15       66.7%
 
 
 testdata/documented/documented.php:19 InvalidReturnType The declared return type 'Sample\Missing' for Sample\Documented::counted is incorrect, got 'int<0, max>'
 testdata/documented/documented.php:28 MixedReturnStatement Could not infer a return type
 testdata/documented/mapped.php:15 MixedReturnStatement Could not infer a return type
+testdata/documented/shared.php:14 UndefinedPropertyFetch Instance property Sample\Third::$missing is not defined
 testdata/documented/silenced.php:10 MixedArgument Argument 1 of echo cannot be mixed, expecting string
 

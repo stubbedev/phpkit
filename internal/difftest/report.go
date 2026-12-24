@@ -15,6 +15,12 @@ type Finding struct {
 	Identifier string
 	Message    string
 	Repeats    int
+	span       span
+	shared     string
+}
+
+type span struct {
+	firstColumn, lastLine, lastColumn int
 }
 
 type phpstanReport struct {
@@ -29,10 +35,13 @@ type phpstanReport struct {
 }
 
 type psalmIssue struct {
-	Type     string `json:"type"`
-	Message  string `json:"message"`
-	FilePath string `json:"file_path"`
-	LineFrom int    `json:"line_from"`
+	Type       string `json:"type"`
+	Message    string `json:"message"`
+	FilePath   string `json:"file_path"`
+	LineFrom   int    `json:"line_from"`
+	LineTo     int    `json:"line_to"`
+	ColumnFrom int    `json:"column_from"`
+	ColumnTo   int    `json:"column_to"`
 }
 
 const (
@@ -74,13 +83,13 @@ func parsePsalm(r io.Reader) ([]Finding, error) {
 		if issue.Message == psalmPossiblyReturn {
 			issue.Message = psalmUnknownReturn
 		}
-		findings[i] = Finding{Path: issue.FilePath, Line: issue.LineFrom, Identifier: issue.Type, Message: issue.Message}
+		findings[i] = Finding{Path: issue.FilePath, Line: issue.LineFrom, Identifier: issue.Type, Message: issue.Message, span: span{issue.ColumnFrom, issue.LineTo, issue.ColumnTo}}
 	}
 	return sortFindings(findings), nil
 }
 
 func sortFindings(findings []Finding) []Finding {
-	slices.SortFunc(findings, compareFindings)
+	slices.SortFunc(findings, func(a, b Finding) int { return cmp.Or(compareFindings(a, b), compareSpans(a.span, b.span)) })
 	distinct := findings[:0]
 	for _, f := range findings {
 		if last := len(distinct) - 1; last >= 0 && compareFindings(distinct[last], f) == 0 {
@@ -90,6 +99,10 @@ func sortFindings(findings []Finding) []Finding {
 		distinct = append(distinct, f)
 	}
 	return distinct
+}
+
+func compareSpans(a, b span) int {
+	return cmp.Or(cmp.Compare(a.firstColumn, b.firstColumn), cmp.Compare(a.lastLine, b.lastLine), cmp.Compare(a.lastColumn, b.lastColumn))
 }
 
 func compareFindings(a, b Finding) int {

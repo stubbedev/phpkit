@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/stubbedev/phpkit/analyzer"
+	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/internal/codextest"
 	"github.com/stubbedev/phpkit/internal/difftest"
 	"github.com/stubbedev/phpkit/internal/golden"
@@ -70,9 +71,24 @@ var samples = [...]sample{
 	{difftest.Psalm, documentedDir, documentedReport, documentedGolden},
 }
 
-func (s sample) issues(t *testing.T) []difftest.Issue {
+func (s sample) compare(t *testing.T) difftest.Result {
 	t.Helper()
 	cb, files := codextest.Load(t, s.dir)
+	findings := readReport(t, s.tool, s.report)
+	difftest.ShareInTraits(findings, traitBodies(cb, files, filepath.ToSlash))
+	return s.tool.Compare(s.issues(t, cb, files), findings, nil, nil)
+}
+
+func traitBodies(cb *codex.Codebase, files []codextest.File, named func(path string) string) []difftest.TraitBody {
+	bodies := difftest.TraitBodies(cb, files)
+	for i := range bodies {
+		bodies[i].Path = named(bodies[i].Path)
+	}
+	return bodies
+}
+
+func (s sample) issues(t *testing.T, cb *codex.Codebase, files []codextest.File) []difftest.Issue {
+	t.Helper()
 	cfg := configure(t, analyzer.DefaultLevel, files)
 	cfg.Pragmas = s.tool.Pragmas()
 	issues := difftest.Analyze(cb, cfg, files)
@@ -85,7 +101,7 @@ func (s sample) issues(t *testing.T) []difftest.Issue {
 func TestSample(t *testing.T) {
 	for _, s := range samples {
 		t.Run(s.tool.String(), func(t *testing.T) {
-			result := s.tool.Compare(s.issues(t), readReport(t, s.tool, s.report), nil, nil)
+			result := s.compare(t)
 			got := difftest.FormatMetrics(result.Metrics()) + sectionBreak +
 				difftest.FormatIssues(result.Unexpected, listLimit) + sectionBreak +
 				difftest.FormatFindings(result.Missed, listLimit) + sectionBreak +
@@ -104,7 +120,8 @@ func TestSample(t *testing.T) {
 }
 
 func TestConfirmed(t *testing.T) {
-	issues, findings := samples[0].issues(t), readReport(t, difftest.PHPStan, sampleReport)
+	cb, files := codextest.Load(t, sampleDir)
+	issues, findings := samples[0].issues(t, cb, files), readReport(t, difftest.PHPStan, sampleReport)
 	own := difftest.PHPStan.Compare(issues, findings, nil, nil)
 	confirmed := difftest.PHPStan.Compare(issues, nil, nil, []difftest.Reference{{Tool: difftest.PHPStan, Findings: findings}})
 	if got, want := difftest.FormatIssues(confirmed.Unexpected, listLimit), difftest.FormatIssues(own.Unexpected, listLimit); got != want {
@@ -153,10 +170,12 @@ func TestReports(t *testing.T) {
 	isAnalysed := analysed(t, files)
 	verified, refuted := readVerified(t), readRefuted(t)
 	runs := readRuns(t)
+	bodies := traitBodies(cb, files, func(path string) string { return relative(t, root, path) })
 	confirmers := readConfirmations(t, runs)
 	findings := make(map[string][]difftest.Finding, len(runs))
 	for _, run := range runs {
 		findings[run.Name] = compared(t, root, isAnalysed, readReport(t, run.Tool, filepath.Join(reports, run.Name+reportExt)))
+		difftest.ShareInTraits(findings[run.Name], bodies)
 	}
 	for _, r := range refuted {
 		reports := func(run difftest.Run) bool { return run.Tool.String() == r.Tool && r.ReportedIn(findings[run.Name]) }
