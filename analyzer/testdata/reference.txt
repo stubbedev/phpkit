@@ -4909,6 +4909,8 @@ shapeunions.php:24:141 invalid-argument argument $values of PHPStan\dumpType exp
 shapeunions.php:24:170 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{n: 1, r: 5, ...<array-key, int>} given
 shapeunions.php:24:200 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{r: 5, ...<array-key, int>} given
 shapeunions.php:23:35 unused-local-parameter Shapeunions\h never uses its parameter $e
+sharedproperties.php:65:55 redundant-condition $this->function instanceof Arrow_ is always true
+sharedproperties.php:85:23 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, SharedProperties\Arrow_|SharedProperties\Closure_ given
 spreadarity.php:7:12 too-few-arguments strlen expects at least 1 arguments, 0 given
 spreadarity.php:13:12 too-many-arguments strlen expects at most 1 arguments, 2 given
 spreadarity.php:19:12 too-few-arguments strlen expects at least 1 arguments, 0 given

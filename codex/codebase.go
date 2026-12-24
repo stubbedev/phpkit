@@ -1090,6 +1090,14 @@ func (l Lookup) Type(dst *types.Arena) types.Type {
 	return l.inClass(dst, m.Value(), l.r.owner)
 }
 
+func (l Lookup) Decided(dst *types.Arena, decide func(native, doc types.Type) types.Type) types.Type {
+	native, doc := l.Member().Native(), l.docType()
+	if doc.IsNil() || l.r.docsOwner != l.r.owner || l.Declaring().Kind() == symbols.Trait {
+		return decide(l.inClass(dst, native, l.r.owner), l.Type(dst))
+	}
+	return l.inClass(dst, decide(dst.Import(native), dst.Import(doc)), l.r.owner)
+}
+
 func (l Lookup) Documented() bool { return !l.c.docsOf(&l.r).DocType().IsNil() }
 
 func (l Lookup) docType() types.Type {
