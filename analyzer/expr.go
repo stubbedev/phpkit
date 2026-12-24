@@ -532,7 +532,11 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 		}
 		if !branched || !a.branchTarget.IsNil() {
 			a.branchTarget = ast.Expr{}
-			a.assignHeld(as, a.annotatedTarget(as.Target(), value), s)
+			annotated := a.annotatedTarget(as.Target(), value)
+			a.assignHeld(as, annotated, s)
+			if annotated.typ != value.typ {
+				a.annotatedReferenceAssigned(as.Target(), value)
+			}
 		}
 		a.refer(slots, s)
 		a.storeReferences(as, s)
@@ -817,7 +821,11 @@ func (a *Analyzer) assignTarget(target ast.Expr, value valued, s *scope) {
 	case ast.KindVariable:
 		name := ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](target))
 		a.thisNamed(name, useAssigned, target.Span())
-		s.set(name, a.annotatedValue(name, value))
+		annotated := a.annotatedValue(name, value)
+		s.set(name, annotated)
+		if annotated.typ != value.typ {
+			a.annotatedReferenceAssigned(target, value)
+		}
 		s.replaceSlots(name)
 	case ast.KindVariableVariable:
 		a.assignVariableVariable(ast.Narrow[ast.VariableVariable](target), s, func(string) valued { return value })

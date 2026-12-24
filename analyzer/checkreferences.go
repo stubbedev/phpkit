@@ -99,22 +99,50 @@ func (a *Analyzer) referenceAssigned(target ast.Expr, s *scope) {
 }
 
 func (a *Analyzer) referenceWritten(name string, at ast.Span, s *scope) {
+	r, ok := a.heldReference(name)
+	if !ok {
+		return
+	}
+	if r.out {
+		s.put(variable{name: referenceWrittenKey + name, path: true})
+	}
+	a.checkReference(r, at, s)
+}
+
+func (a *Analyzer) heldReference(name string) (reference, bool) {
 	refs := a.heldReferences()
 	if refs == nil {
-		return
+		return reference{}, false
 	}
 	i := slices.IndexFunc(refs.params, func(r reference) bool { return r.name == name })
 	if i < 0 {
+		return reference{}, false
+	}
+	return refs.params[i], true
+}
+
+// annotatedReferenceAssigned checks what an assignment under a @var tag gives
+// a reference parameter, which the tag does not change.
+func (a *Analyzer) annotatedReferenceAssigned(target ast.Expr, value valued) {
+	v, ok := ast.As[ast.Variable](target)
+	if !ok || value.typ.IsNil() {
 		return
 	}
-	if refs.params[i].out {
-		s.put(variable{name: referenceWrittenKey + name, path: true})
+	if r, ok := a.heldReference(ast.VariableName(a.src.Text, v)); ok {
+		a.checkReferenceHolds(r, target.Span(), value.typ)
 	}
-	a.checkReference(refs.params[i], at, s)
 }
 
 func (a *Analyzer) checkReference(r reference, at ast.Span, s *scope) {
-	held, ok := a.referenceHeld(r, s)
+	held, ok := s.get(r.name)
+	if !ok || held.maybe || held.typ.IsNil() {
+		return
+	}
+	a.checkReferenceHolds(r, at, held.typ)
+}
+
+func (a *Analyzer) checkReferenceHolds(r reference, at ast.Span, t types.Type) {
+	held, ok := a.referenceType(r, t)
 	if !ok || a.uncheckedMixed(held) || a.check.Contains(r.declared, held) {
 		return
 	}
@@ -126,7 +154,11 @@ func (a *Analyzer) referenceHeld(r reference, s *scope) (types.Type, bool) {
 	if !ok || held.maybe || held.typ.IsNil() {
 		return types.Type{}, false
 	}
-	t := a.expand(held.typ)
+	return a.referenceType(r, held.typ)
+}
+
+func (a *Analyzer) referenceType(r reference, held types.Type) (types.Type, bool) {
+	t := a.expand(held)
 	if !r.variadic {
 		return t, true
 	}
