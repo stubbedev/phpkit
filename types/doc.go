@@ -283,7 +283,7 @@ func (a *Arena) iteratingOnly(t, element Type) (Type, bool) {
 		}
 	case KindIterable:
 		if a.normalizer().Contains(t.Value(), element) {
-			return a.Iterable(a.Mixed(MixedAny), element), true
+			return a.Iterable(a.ExplicitMixed(), element), true
 		}
 	}
 	return Type{}, false

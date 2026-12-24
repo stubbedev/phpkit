@@ -183,8 +183,8 @@ func (t Type) appendAt(b []byte, v verbosity) []byte {
 	case KindIterable:
 		b = append(b, token.TextIterable...)
 		switch key, value := t.Key(), t.Value(); {
-		case isImplicitMixed(key) && isImplicitMixed(value):
-		case isImplicitMixed(key):
+		case isMixed(key) && isImplicitMixed(value):
+		case isMixed(key):
 			b = appendAngled(b, value, v)
 		default:
 			b = append(t.appendKeyValue(append(b, token.CharLessThan), v), token.CharGreaterThan)
