@@ -332,7 +332,10 @@ func (a *Analyzer) unsetsBesideArray(container types.Type) bool {
 	return a.infersFromValidParts() && a.undefinedRead == unsetRead && a.anyOf(container, isArray) && !a.anyOf(container, isString)
 }
 
-func (a *Analyzer) offsetRead(d ast.ArrayDimFetch, array, key types.Type) {
+func (a *Analyzer) offsetRead(d ast.ArrayDimFetch, array, key types.Type, s *scope) {
+	if !isUnknown(array) && a.stopsAtUndeclared(array, d.Span(), s) {
+		return
+	}
 	array = a.openly(array)
 	if isUnknown(array) {
 		if !a.uncheckedMixed(array) {
@@ -377,6 +380,8 @@ func (a *Analyzer) offsetInaccessible(array types.Type) bool {
 	accessible, inaccessible := 0, 0
 	for _, atom := range a.typeBuf[mark:] {
 		switch {
+		case a.checksUndeclared(atom) && !a.partOffsetAccessible(atom):
+			inaccessible++
 		case a.offsetAccessible(atom), a.strict&StrictMaybes == 0 && a.maybeOffsetAccessible(atom):
 			accessible++
 		default:
@@ -384,6 +389,10 @@ func (a *Analyzer) offsetInaccessible(array types.Type) bool {
 		}
 	}
 	return inaccessible > 0 && (a.strict&StrictMaybes != 0 && !array.Benevolent() || accessible == 0)
+}
+
+func (a *Analyzer) partOffsetAccessible(atom types.Type) bool {
+	return isIntersection(atom) && anyPart(atom, func(part types.Type) bool { return !a.unknownObject(part) && a.offsetAccessible(part) })
 }
 
 type offsetLookup struct {
@@ -1317,7 +1326,13 @@ func (a *Analyzer) checkIterable(t types.Type, at ast.Span) {
 }
 
 func (a *Analyzer) maybeIterable(atom types.Type) bool {
-	return a.strict&StrictMaybes != 0 && !a.infersFromValidParts() && a.unknownObject(atom) && !a.iterableAtom(atom)
+	return a.checksUndeclared(atom) && !a.iterableAtom(atom)
+}
+
+// checksUndeclared tells whether an object of an unknown class counts as one
+// that may lack what is asked of it, as PHPStan has it beside another type.
+func (a *Analyzer) checksUndeclared(atom types.Type) bool {
+	return a.strict&StrictMaybes != 0 && !a.infersFromValidParts() && a.unknownObject(atom)
 }
 
 func (a *Analyzer) iterability(t types.Type) (checked types.Type, fits, misses int) {
@@ -1358,8 +1373,8 @@ func (a *Analyzer) notIterable(t types.Type) bool {
 	if isUnknown(t) {
 		return a.checkedMixed(t)
 	}
-	_, fits, misses := a.iterability(t)
-	return misses > 0 && (fits == 0 || a.strict&StrictMaybes != 0)
+	checked, fits, misses := a.iterability(t)
+	return misses > 0 && (fits == 0 || a.strict&StrictMaybes != 0) || !a.allOf(checked, ofClass) && a.anyOf(checked, a.maybeIterable)
 }
 
 func (a *Analyzer) neverIterates(t types.Type) bool {

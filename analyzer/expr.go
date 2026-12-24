@@ -2638,7 +2638,7 @@ func (a *Analyzer) dimFetchOn(d ast.ArrayDimFetch, array types.Type, s *scope) t
 	}
 	if held, ok := a.pathHeld(d.Expr(), s); ok {
 		if isUnknown(array) && a.writesBeneathTested(d, s) {
-			a.offsetRead(d, array, key)
+			a.offsetRead(d, array, key, s)
 		}
 		a.sourced = heldSource(held)
 		return held.typ
@@ -2649,7 +2649,7 @@ func (a *Analyzer) dimFetchOn(d ast.ArrayDimFetch, array types.Type, s *scope) t
 	}
 	a.mixedKey(array, key, d, s)
 	if !isUnknown(array) || !a.typeless(d.Array(), s) {
-		a.offsetRead(d, array, key)
+		a.offsetRead(d, array, key, s)
 	}
 	return a.offsetValue(d, array, key)
 }

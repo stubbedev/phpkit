@@ -58,6 +58,9 @@ func (a *Analyzer) checkOffsetWrite(d ast.ArrayDimFetch, container, key, value t
 	if !a.reports(offsetWriteCodes) {
 		return
 	}
+	if a.reportedWithin(d.Span(), codes(NonExistentClass), d.Span()) || !isUnknown(container) && a.stopsAtUndeclared(container, d.Span(), s) {
+		return
+	}
 	if a.writtenOffsetInaccessible(d, container, s) {
 		a.report(typed(InvalidArrayAccess, d.Span(), offsetText(d, key, a.src.Text), container))
 	} else {

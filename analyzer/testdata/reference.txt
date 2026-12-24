@@ -5588,6 +5588,22 @@ unaryoperators.php:42:219 invalid-argument argument $values of PHPStan\dumpType 
 unaryoperators.php:42:238 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
 unaryoperators.php:42:259 invalid-unary-operand unary ~ on bool
 unaryoperators.php:42:259 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
+undeclaredoffsets.php:5:16 non-existent-class class UndeclaredOffsets\Missing does not exist
+undeclaredoffsets.php:7:12 non-existent-class class UndeclaredOffsets\Missing does not exist
+undeclaredoffsets.php:10:17 non-existent-class class UndeclaredOffsets\Missing does not exist
+undeclaredoffsets.php:12:5 non-existent-class class UndeclaredOffsets\Missing does not exist
+undeclaredoffsets.php:15:18 non-existent-class class UndeclaredOffsets\Missing does not exist
+undeclaredoffsets.php:17:5 non-existent-class class UndeclaredOffsets\Missing does not exist
+undeclaredoffsets.php:20:16 non-existent-class class UndeclaredOffsets\Missing does not exist
+undeclaredoffsets.php:22:18 non-existent-class class UndeclaredOffsets\Missing does not exist
+undeclaredoffsets.php:26:17 non-existent-class class UndeclaredOffsets\Missing does not exist
+undeclaredoffsets.php:28:12 invalid-array-access offset 'a' accessed on array<string, int>|UndeclaredOffsets\Missing
+undeclaredoffsets.php:32:15 non-existent-class class UndeclaredOffsets\Missing does not exist
+undeclaredoffsets.php:34:12 non-existent-class class UndeclaredOffsets\Missing does not exist
+undeclaredoffsets.php:46:18 non-existent-class class UndeclaredOffsets\Missing does not exist
+undeclaredoffsets.php:48:19 invalid-array-unpacking unpacking array<int, int>|UndeclaredOffsets\Missing into an array, which is not iterable
+undeclaredoffsets.php:48:35 invalid-argument-unpacking the arguments of UndeclaredOffsets\total unpack array<int, int>|UndeclaredOffsets\Missing, which is not iterable
+undeclaredoffsets.php:52:22 non-existent-class class UndeclaredOffsets\Missing does not exist
 undefinedbyvalue.php:5:25 possibly-undefined-variable variable $l might not be defined
 undefinedbyvalue.php:7:25 undefined-variable variable $n is not defined
 undefinedbyvalue.php:7:38 undefined-variable variable $n is not defined
