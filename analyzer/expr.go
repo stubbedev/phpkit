@@ -1514,6 +1514,7 @@ func (a *Analyzer) destructure(target ast.Expr, value valued, s *scope) {
 			a.rec.expr(item.Value(), bound)
 		}
 	}
+	a.relateParts(target, value.typ, s)
 }
 
 func (a *Analyzer) destructured(value, key types.Type) types.Type {
