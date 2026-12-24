@@ -16,6 +16,8 @@ closuresignatures.php:36:10 invalid-argument argument $closure of Strict\Closure
 closuresignatures.php:37:10 invalid-argument argument $closure of Strict\ClosureSignatures\bare expects Closure, callable given
 closuresignatures.php:39:10 invalid-argument argument $closure of Strict\ClosureSignatures\bare expects Closure, callable-string given
 closuresignatures.php:40:17 invalid-argument argument $callable of Strict\ClosureSignatures\anyCallable expects callable(int): string, Closure(int, int): string given
+disjointcallables.php:24:5 incompatible-parameter-type parameter $callback of Strict\Disjointcallables\Chunks::each accepts callable(Strict\Disjointcallables\Page): bool, which does not cover the overridden callable(Strict\Disjointcallables\Chunk): bool
+disjointcallables.php:30:5 incompatible-return-type Strict\Disjointcallables\Chunks::maker returns callable(): Strict\Disjointcallables\Page, which the overridden callable(): Strict\Disjointcallables\Chunk does not cover
 instanceoftargets.php:20:1 missing-parameter-type Strict\Instanceof\f has parameter $im with no type
 instanceoftargets.php:22:24 invalid-instanceof $u is U, which instanceof cannot test against
 instanceoftargets.php:23:24 invalid-instanceof $v is V, which instanceof cannot test against

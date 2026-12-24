@@ -544,6 +544,21 @@ func (a *Analyzer) unrelated(x, y types.Type) bool {
 	return a.check.Intersect(a.arena, a.expand(x), a.expand(y)).Kind() == types.KindNever
 }
 
+func (a *Analyzer) disjointSignatures(x, y types.Type) bool {
+	if a.unrelated(x, y) {
+		return true
+	}
+	if x.Kind() != types.KindCallable || y.Kind() != types.KindCallable || !x.HasSignature() || !y.HasSignature() {
+		return false
+	}
+	for i := range min(x.Len(), y.Len()) {
+		if a.disjointSignatures(a.boundsOnly(x.At(i).ParamType()), a.boundsOnly(y.At(i).ParamType())) {
+			return true
+		}
+	}
+	return !x.Return().IsNil() && !y.Return().IsNil() && a.disjointSignatures(a.boundsOnly(x.Return()), a.boundsOnly(y.Return()))
+}
+
 func (a *Analyzer) exceedsSignature(wide, narrow types.Type) bool {
 	if a.features&FeatureReportMaybesInSignatures == 0 {
 		return false
@@ -599,7 +614,7 @@ func (a *Analyzer) compatible(k codex.Class, look codex.Lookup, ak codex.Class, 
 		if nativeOnly {
 			child, inherited = a.arena.Import(m.Native()), a.arena.Import(p.Native())
 		}
-		if inherited.Kind() != types.KindVoid && a.unrelated(child, inherited) || inherited.Kind() == types.KindNever && !isUnknown(child) && child.Kind() != types.KindNever ||
+		if inherited.Kind() != types.KindVoid && a.disjointSignatures(child, inherited) || inherited.Kind() == types.KindNever && !isUnknown(child) && child.Kind() != types.KindNever ||
 			!m.DocType().IsNil() && !returnsNothing(inherited) && a.exceedsSignature(inherited, child) {
 			a.report(Issue{Code: IncompatibleReturnType, Span: head, subject: subject, types: [2]types.Type{child, inherited}})
 		}
@@ -612,7 +627,7 @@ func (a *Analyzer) compatible(k codex.Class, look codex.Lookup, ak codex.Class, 
 		if nativeOnly {
 			child, inherited = a.arena.Import(m.Param(i).Native()), a.arena.Import(p.Param(i).Native())
 		}
-		if a.unrelated(child, inherited) || !constructs && !m.Param(i).DocType().IsNil() && a.exceedsSignature(child, inherited) {
+		if a.disjointSignatures(child, inherited) || !constructs && !m.Param(i).DocType().IsNil() && a.exceedsSignature(child, inherited) {
 			a.report(Issue{Code: IncompatibleParameterType, Span: head, subject: subject, name: m.Param(i).Name(), types: [2]types.Type{child, inherited}})
 		}
 	}
