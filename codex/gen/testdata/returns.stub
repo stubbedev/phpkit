@@ -1,0 +1,10 @@
+<?php
+
+/** @return non-empty-string */
+function commented(string $text) {}
+
+class Stubbed
+{
+    /** @return positive-int */
+    public function size() {}
+}

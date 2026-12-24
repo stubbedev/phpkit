@@ -962,50 +962,51 @@ builtinmethodresults.php:26:1 missing-iterable-value-type BuiltinMethodResults\c
 11:5 $locale = $collator->getLocale(0) => string
 11:5 scope $names: ArrayIterator<int, string>, $collator: Collator, $at: DateTimeImmutable, $format: NumberFormatter, $name: string, $key: int, $count: int<0, max>
 12:31 3 => 3
-12:14 xml_error_string(3) => string
-12:5 $error = xml_error_string(3) => string
+12:14 xml_error_string(3) => string|null
+12:14 enforced xml_error_string(3)
+12:5 $error = xml_error_string(3) => string|null
 12:5 scope $names: ArrayIterator<int, string>, $collator: Collator, $at: DateTimeImmutable, $format: NumberFormatter, $name: string, $key: int, $count: int<0, max>, $locale: string
 13:13 $at => DateTimeImmutable
 13:13 $at->getTimestamp() => int
 13:13 enforced $at->getTimestamp()
 13:5 $time = $at->getTimestamp() => int
-13:5 scope $names: ArrayIterator<int, string>, $collator: Collator, $at: DateTimeImmutable, $format: NumberFormatter, $name: string, $key: int, $count: int<0, max>, $locale: string, $error: string
+13:5 scope $names: ArrayIterator<int, string>, $collator: Collator, $at: DateTimeImmutable, $format: NumberFormatter, $name: string, $key: int, $count: int<0, max>, $locale: string, $error: string|null
 14:33 [] => array{}
 14:14 new \ArrayIterator([]) => ArrayIterator<never, never>
 14:5 $empty = new \ArrayIterator([]) => ArrayIterator<never, never>
-14:5 scope $names: ArrayIterator<int, string>, $collator: Collator, $at: DateTimeImmutable, $format: NumberFormatter, $name: string, $key: int, $count: int<0, max>, $locale: string, $error: string, $time: int
+14:5 scope $names: ArrayIterator<int, string>, $collator: Collator, $at: DateTimeImmutable, $format: NumberFormatter, $name: string, $key: int, $count: int<0, max>, $locale: string, $error: string|null, $time: int
 15:13 $empty => ArrayIterator<never, never>
 15:13 $empty->current() => null
 15:5 $none = $empty->current() => null
-15:5 scope $names: ArrayIterator<int, string>, $collator: Collator, $at: DateTimeImmutable, $format: NumberFormatter, $name: string, $key: int, $count: int<0, max>, $locale: string, $error: string, $time: int, $empty: ArrayIterator<never, never>
+15:5 scope $names: ArrayIterator<int, string>, $collator: Collator, $at: DateTimeImmutable, $format: NumberFormatter, $name: string, $key: int, $count: int<0, max>, $locale: string, $error: string|null, $time: int, $empty: ArrayIterator<never, never>
 16:15 5 => 5
 16:5 $offset = 5 => 5
-16:5 scope $names: ArrayIterator<int, string>, $collator: Collator, $at: DateTimeImmutable, $format: NumberFormatter, $name: string, $key: int, $count: int<0, max>, $locale: string, $error: string, $time: int, $empty: ArrayIterator<never, never>, $none: null
+16:5 scope $names: ArrayIterator<int, string>, $collator: Collator, $at: DateTimeImmutable, $format: NumberFormatter, $name: string, $key: int, $count: int<0, max>, $locale: string, $error: string|null, $time: int, $empty: ArrayIterator<never, never>, $none: null
 17:15 $format => NumberFormatter
 17:30 '12' => '12'
 17:36 1 => 1
 17:39 $offset => 5
 17:15 $format->parse('12', 1, $offset) => float|false
 17:5 $number = $format->parse('12', 1, $offset) => float|false
-17:5 scope $names: ArrayIterator<int, string>, $collator: Collator, $at: DateTimeImmutable, $format: NumberFormatter, $name: string, $key: int, $count: int<0, max>, $locale: string, $error: string, $time: int, $empty: ArrayIterator<never, never>, $none: null, $offset: 5
+17:5 scope $names: ArrayIterator<int, string>, $collator: Collator, $at: DateTimeImmutable, $format: NumberFormatter, $name: string, $key: int, $count: int<0, max>, $locale: string, $error: string|null, $time: int, $empty: ArrayIterator<never, never>, $none: null, $offset: 5
 18:15 3 => 3
 18:20 0 => 0
 18:23 'k' => 'k'
 18:30 '' => ''
 18:14 [3 => 0, 'k' => ''] => array{3: 0, k: ''}
 18:5 $items = [3 => 0, 'k' => ''] => array{3: 0, k: ''}
-18:5 scope $names: ArrayIterator<int, string>, $collator: Collator, $at: DateTimeImmutable, $format: NumberFormatter, $name: string, $key: int, $count: int<0, max>, $locale: string, $error: string, $time: int, $empty: ArrayIterator<never, never>, $none: null, $offset: int|null, $number: float|false
+18:5 scope $names: ArrayIterator<int, string>, $collator: Collator, $at: DateTimeImmutable, $format: NumberFormatter, $name: string, $key: int, $count: int<0, max>, $locale: string, $error: string|null, $time: int, $empty: ArrayIterator<never, never>, $none: null, $offset: int|null, $number: float|false
 19:5 $collator => Collator
 19:21 $items => array{3: 0, k: ''}
 19:5 $collator->sort($items) => bool
 19:5 enforced $collator->sort($items)
-19:5 scope $names: ArrayIterator<int, string>, $collator: Collator, $at: DateTimeImmutable, $format: NumberFormatter, $name: string, $key: int, $count: int<0, max>, $locale: string, $error: string, $time: int, $empty: ArrayIterator<never, never>, $none: null, $offset: int|null, $number: float|false, $items: array{3: 0, k: ''}
+19:5 scope $names: ArrayIterator<int, string>, $collator: Collator, $at: DateTimeImmutable, $format: NumberFormatter, $name: string, $key: int, $count: int<0, max>, $locale: string, $error: string|null, $time: int, $empty: ArrayIterator<never, never>, $none: null, $offset: int|null, $number: float|false, $items: array{3: 0, k: ''}
 20:16 $offset => int|null
 20:5 $current = $offset => int|null
-20:5 scope $names: ArrayIterator<int, string>, $collator: Collator, $at: DateTimeImmutable, $format: NumberFormatter, $name: string, $key: int, $count: int<0, max>, $locale: string, $error: string, $time: int, $empty: ArrayIterator<never, never>, $none: null, $offset: int|null, $number: float|false, $items: array
+20:5 scope $names: ArrayIterator<int, string>, $collator: Collator, $at: DateTimeImmutable, $format: NumberFormatter, $name: string, $key: int, $count: int<0, max>, $locale: string, $error: string|null, $time: int, $empty: ArrayIterator<never, never>, $none: null, $offset: int|null, $number: float|false, $items: array
 21:14 $items => array
 21:5 $first = $items => array
-21:5 scope $names: ArrayIterator<int, string>, $collator: Collator, $at: DateTimeImmutable, $format: NumberFormatter, $name: string, $key: int, $count: int<0, max>, $locale: string, $error: string, $time: int, $empty: ArrayIterator<never, never>, $none: null, $offset: int|null, $number: float|false, $items: array, $current: int|null
+21:5 scope $names: ArrayIterator<int, string>, $collator: Collator, $at: DateTimeImmutable, $format: NumberFormatter, $name: string, $key: int, $count: int<0, max>, $locale: string, $error: string|null, $time: int, $empty: ArrayIterator<never, never>, $none: null, $offset: int|null, $number: float|false, $items: array, $current: int|null
 builtinmethods.php:8:5 unread-variable variable $name is never read
 builtinmethods.php:9:5 unread-variable variable $key is never read
 builtinmethods.php:10:5 unread-variable variable $count is never read

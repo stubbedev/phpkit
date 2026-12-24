@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"iter"
 	"slices"
 	"strings"
 
@@ -137,8 +138,16 @@ func (n narrower) callable(c *callable, scanned, at codex.Member) int {
 		native = scanned
 	}
 	dropped := 0
-	if !untyped(at) && !n.narrows(native.Native(), scanned.DocType()) && (!c.decides(roleReturn, 0) || equalText(native.Native(), scanned.DocType())) {
-		dropped += c.drop(roleReturn, 0)
+	switch {
+	case untyped(at):
+	case !n.narrows(native.Native(), scanned.DocType()):
+		if !c.decides(roleReturn, 0) || equalText(native.Native(), scanned.DocType()) {
+			dropped += c.drop(roleReturn, 0)
+		}
+	case !c.returnsAsStated && !c.decides(roleReturn, 0):
+		for member := range n.undescribed(nativeAt(native, at), scanned.DocType()) {
+			c.admit(roleReturn, 0, qualifyGlobal(member.String()))
+		}
 	}
 	nativeParams := slices.Collect(native.Params())
 	for i, p := range slices.Collect(scanned.Params()) {
@@ -153,7 +162,7 @@ func (n narrower) callable(c *callable, scanned, at codex.Member) int {
 				continue
 			}
 			doc = n.arena.Union(doc, n.arena.Null())
-			c.admitNull(i)
+			c.admit(roleParam, i, token.TextNull)
 		}
 		if !untypedParam(at, i) && !n.narrows(nativeType, doc) {
 			dropped += c.drop(roleParam, i)
@@ -182,10 +191,23 @@ func (p *param) dropNative() {
 
 func equalText(x, y types.Type) bool { return x.String() == y.String() }
 
-func (c *callable) admitNull(index int) {
+func (c *callable) admit(r role, index int, member string) {
 	for i := range c.tags {
-		if t := &c.tags[i]; t.role == roleParam && t.index == index && !t.dropped {
-			t.text = token.TextNull + phpdoc.TextUnion + t.text
+		if t := &c.tags[i]; t.role == r && t.index == index && !t.dropped {
+			t.text = member + phpdoc.TextUnion + t.text
+		}
+	}
+}
+
+func (n narrower) undescribed(native, doc types.Type) iter.Seq[types.Type] {
+	return func(yield func(types.Type) bool) {
+		if native.IsNil() || doc.IsNil() || !native.IsUnion() {
+			return
+		}
+		for member := range native.Atoms() {
+			if n.checker.Intersect(n.arena, member, doc).Kind() == types.KindNever && !yield(member) {
+				return
+			}
 		}
 	}
 }
@@ -213,43 +235,48 @@ func (c *callable) drop(r role, index int) int {
 }
 
 func (n narrower) prefers(owner, outer, inner string) (bool, error) {
-	c := callable{
-		name:   probeName,
-		head:   token.TextFunction + space + probeName,
+	m, tags, err := probe(owner, owner, callable{
 		params: []param{{name: probeOuter, text: token.TextVariablePrefix + probeOuter}, {name: probeInner, text: token.TextVariablePrefix + probeInner}},
 		tail:   emptyBody,
 		tags: []tag{
 			{kind: phpdoc.TagParam, role: roleParam, index: 0, name: phpdoc.TagParam.String(), text: outer},
 			{kind: phpdoc.TagParam, role: roleParam, index: 1, name: phpdoc.TagParam.String(), text: inner},
 		},
+	})
+	switch {
+	case err != nil || tags[1].tag.dropped:
+		return false, err
+	case tags[0].tag.dropped:
+		return true, nil
 	}
-	d := &decl{fn: &c}
+	o, i := m.Param(0).DocType(), m.Param(1).DocType()
+	return o.Kind() == types.KindCallable && i.Kind() == types.KindCallable || n.checker.Contains(o, i), nil
+}
+
+func (n narrower) nativeType(within, owner, text string) (types.Type, error) {
+	m, _, err := probe(within, owner, callable{tail: typeSep + text + emptyBody})
+	return m.Native(), err
+}
+
+func probe(within, owner string, c callable) (codex.Member, []tagSpan, error) {
+	c.name, c.head = probeName, token.TextFunction+space+probeName
+	d := &decl{namespace: namespaceOf(within), fn: &c}
 	if owner != token.TextNone {
 		c.head = publicMethod + probeName
-		d = &decl{namespace: namespaceOf(owner), class: &class{header: token.TextClass + space + lexer.LastSegment(owner), methods: []callable{c}}}
+		d = &decl{namespace: d.namespace, class: &class{header: token.TextClass + space + lexer.LastSegment(owner), methods: []callable{c}}}
 	}
 	var p printer
 	p.file([]*decl{d})
-	src := p.b.String()
-	f, err := scanRendered(probePath, probePath, src)
+	f, err := scanRendered(probePath, probePath, p.b.String())
 	if err != nil {
-		return false, err
+		return codex.Member{}, nil, err
 	}
 	for issue := range f.Issues() {
 		if t, ok := p.tagAt(int(issue.Span().Start)); ok {
 			t.dropped = true
 		}
 	}
-	tags := p.spans
-	if tags[1].tag.dropped {
-		return false, nil
-	}
-	if tags[0].tag.dropped {
-		return true, nil
-	}
-	params := slices.Collect(probed(f, owner).Params())
-	o, i := params[0].DocType(), params[1].DocType()
-	return o.Kind() == types.KindCallable && i.Kind() == types.KindCallable || n.checker.Contains(o, i), nil
+	return probed(f, owner), p.spans, nil
 }
 
 func probed(f *codex.File, owner string) codex.Member {
@@ -275,6 +302,13 @@ func (b base) method(class, name string) codex.Member {
 	}
 	m, _ := declaredMember(c, symbols.Method, name)
 	return m
+}
+
+func nativeAt(latest, at codex.Member) types.Type {
+	if at.File() == nil {
+		return latest.Native()
+	}
+	return at.Native()
 }
 
 func untyped(m codex.Member) bool { return m.File() != nil && m.Native().IsNil() }

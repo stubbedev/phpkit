@@ -463,6 +463,7 @@ func (o *overlays) callable(m codex.Member, key string, stub *callable, owner st
 	}
 	entry := o.src.fm[key]
 	o.used[key] = true
+	c.returnsAsStated = !o.nativeDecides(m, key, owner, c.has(roleReturn, 0))
 	c.tags = append(c.tags, purityTags(entry.purity, c.params)...)
 	if entry.purity.writesThis {
 		c.tags = append(c.tags, tag{role: roleTail, name: phpdoc.TagWritesThis.String()})
@@ -554,6 +555,23 @@ func tagText(tags []tag, r role, index int) string {
 		}
 	}
 	return token.TextNone
+}
+
+// nativeDecides tells whether PHPStan adds the members of the native return type
+// a doc type leaves out. A type of its own stubs and a signature of the function
+// map without one of php-8-stubs beside it are taken as they are, and what
+// php-8-stubs declares is taken over a wider type of ours.
+func (o *overlays) nativeDecides(m codex.Member, key, owner string, stubbed bool) bool {
+	if m.Native().IsNil() || stubbed && owner != token.TextNone {
+		return false
+	}
+	documented, ok := o.src.docs[key]
+	if !ok || documented.native == token.TextNone {
+		return o.src.fm[key].kind == unsignedEntry
+	}
+	declared, err := o.ranker.nativeType(cmp.Or(owner, m.Name()), owner, documented.native)
+	o.err = errors.Join(o.err, err)
+	return err == nil && o.ranker.checker.Contains(declared, m.Native())
 }
 
 func (o *overlays) rank(owner, doc, fm string, changed bool) (string, bool) {

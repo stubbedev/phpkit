@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/internal/genfile"
 	"github.com/stubbedev/phpkit/internal/golden"
 	"github.com/stubbedev/phpkit/token"
@@ -26,6 +27,11 @@ const (
 	methodsStub       = "testdata/methods.stub"
 	methodsMap        = "testdata/methods_map.php"
 	methodsGolden     = "testdata/methods.txt"
+	returnsReflection = "testdata/returns.php"
+	returnsDocs       = "testdata/returns_docs.php"
+	returnsStub       = "testdata/returns.stub"
+	returnsMap        = "testdata/returns_map.php"
+	returnsGolden     = "testdata/returns.txt"
 	extensionsFixture = "testdata/extensions.php"
 	extensionsGolden  = "testdata/extensions.txt"
 	fixtureExtension  = "amqp/"
@@ -75,7 +81,27 @@ func TestAddedMethods(t *testing.T) {
 		}
 		in.fms[v], in.added[v] = signatures, added
 	}
-	overlays, err := buildVersioned(b, m, in, narrower{checker: types.NewChecker(cb), arena: types.NewArena()}, &report{})
+	golden.Check(t, methodsGolden, overlaid(t, b, cb, m, in))
+}
+
+func TestReturnTypesKeepWhatOnlyTheNativeTypeHas(t *testing.T) {
+	b, cb := scanBase(t, returnsReflection)
+	_, m := readStormFixture(t, returnsReflection)
+	docs := php8Docs{}
+	for _, d := range readStubFixture(t, returnsDocs) {
+		docs.add(d.key, d)
+	}
+	signatures := readMapFixture(t, returnsMap)
+	in := inputs{fms: &functionMaps{}, stubs: readStubFixture(t, returnsStub)}
+	for v := token.PHP74; v <= target; v++ {
+		in.fms[v], in.docs[v] = signatures, docs
+	}
+	golden.Check(t, returnsGolden, overlaid(t, b, cb, m, in))
+}
+
+func overlaid(t *testing.T, b base, cb *codex.Codebase, g stormMap, in inputs) string {
+	t.Helper()
+	overlays, err := buildVersioned(b, g, in, narrower{checker: types.NewChecker(cb), arena: types.NewArena()}, &report{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -84,7 +110,7 @@ func TestAddedMethods(t *testing.T) {
 	for _, group := range slices.Sorted(maps.Keys(rendered)) {
 		out.WriteString(group + token.TextNewline + rendered[group])
 	}
-	golden.Check(t, methodsGolden, out.String())
+	return out.String()
 }
 
 func TestExtensionMembersByVersion(t *testing.T) {

@@ -62,21 +62,22 @@ type param struct {
 }
 
 type callable struct {
-	name       string
-	head       string
-	params     []param
-	tail       string
-	native     string
-	documented bool
-	tentative  bool
-	deprecated bool
-	private    bool
-	introduced bool
-	inherited  bool
-	added      bool
-	readsState bool
-	tags       []tag
-	base       codex.Member
+	name            string
+	head            string
+	params          []param
+	tail            string
+	native          string
+	documented      bool
+	tentative       bool
+	deprecated      bool
+	private         bool
+	introduced      bool
+	inherited       bool
+	added           bool
+	readsState      bool
+	returnsAsStated bool
+	tags            []tag
+	base            codex.Member
 }
 
 func (c *callable) overlaid() bool { return c.added || len(c.tags) > 0 || c.readsState }

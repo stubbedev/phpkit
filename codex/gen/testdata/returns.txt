@@ -1,0 +1,76 @@
+other
+<?php
+
+namespace {
+
+/**
+ * @return false|non-empty-string
+ */
+function commented($text) {}
+
+/**
+ * @param mixed $value
+ * @return object|int|float
+ */
+function converted($value) {}
+
+/**
+ * @return null|0|positive-int|false
+ */
+function counted($text) {}
+
+/**
+ * @return array<string,string>
+ */
+function declaredhere() {}
+
+/**
+ * @return 0|positive-int|false|null
+ */
+function described($text) {}
+
+/**
+ * @return positive-int
+ */
+function mappedonly($text) {}
+
+/**
+ * @param int $value
+ * @return false|non-empty-string
+ */
+function overloaded($value) {}
+
+/**
+ * @param int $value
+ * @return non-empty-string
+ */
+function overloadedonly($value) {}
+}
+testdata
+<?php
+
+namespace Named {
+
+class Node
+{
+    /**
+     * @return null|static
+     */
+    public function next() {}
+}
+}
+
+namespace {
+
+class Stubbed
+{
+    /**
+     * @return positive-int
+     */
+    public function size() {}
+    /**
+     * @return false|positive-int
+     */
+    public function length() {}
+}
+}

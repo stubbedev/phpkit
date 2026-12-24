@@ -11,12 +11,10 @@ max-strict vendor/guzzlehttp/guzzle/src/Handler/CurlFactory.php 1121 useless-cas
 max-strict vendor/guzzlehttp/guzzle/src/Handler/CurlFactory.php 2595 useless-cast laterconstant.php
 max-strict vendor/guzzlehttp/guzzle/src/Handler/CurlFactory.php 2728 useless-cast laterconstant.php
 max-strict vendor/guzzlehttp/guzzle/src/Handler/CurlMultiHandler.php 1433 useless-cast laterconstant.php
-max-strict vendor/guzzlehttp/guzzle/src/Handler/CurlMultiHandler.php 672 useless-cast multierror.php
 psalm vendor/guzzlehttp/guzzle/src/Handler/CurlFactory.php 1121 useless-cast laterconstant.php
 psalm vendor/guzzlehttp/guzzle/src/Handler/CurlFactory.php 2595 useless-cast laterconstant.php
 psalm vendor/guzzlehttp/guzzle/src/Handler/CurlFactory.php 2728 useless-cast laterconstant.php
 psalm vendor/guzzlehttp/guzzle/src/Handler/CurlMultiHandler.php 1433 useless-cast laterconstant.php
-psalm vendor/guzzlehttp/guzzle/src/Handler/CurlMultiHandler.php 672 useless-cast multierror.php
 max-strict vendor/guzzlehttp/guzzle/src/Client.php 1636 useless-cast keptoption.php
 max-strict vendor/guzzlehttp/guzzle/src/Handler/StreamHandler.php 1269 possibly-undefined-array-index wrapperdata.php
 level8 vendor/guzzlehttp/guzzle/src/Handler/StreamHandler.php 1269 possibly-undefined-array-index wrapperdata.php

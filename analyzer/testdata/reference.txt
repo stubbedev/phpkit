@@ -5813,6 +5813,8 @@ voidreturns.php:61:8 void-expression-used the result of match ($m->l2) { null, '
 voidreturns.php:59:3 unread-variable variable $x is never read
 voidreturns.php:60:3 unread-variable variable $x is never read
 voidreturns.php:61:3 unread-variable variable $x is never read
+widerdeclaredreturns.php:8:10 non-nullable-coalesce strlen($s) on the left side of ?? is always set and never null
+widerdeclaredreturns.php:16:10 non-nullable-coalesce gettype($code) on the left side of ?? is always set and never null
 writtenreceivers.php:26:17 impossible-condition $this->queue->isEmpty() is always false
 writtenreceivers.php:50:17 impossible-condition $this->isEmpty() is always false
 argumentshapes.php:24:3 unused-pure-result calling Argumentshapes\E on its own has no effect: it is pure and its result is not used

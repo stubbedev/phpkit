@@ -169,21 +169,29 @@ func readPHP8Docs(files genfile.Files) ([target + 1]php8Docs, error) {
 			if err != nil {
 				return out, err
 			}
-			docs[name] = d.fn
+			docs.add(name, d)
 		}
 		for name, file := range maps[v].classes {
 			d, err := php8Decl(files, file, name, v)
 			if err != nil {
 				return out, err
 			}
-			for i := range d.class.methods {
-				m := &d.class.methods[i]
-				docs[methodKey(name, m.name)] = m
-			}
+			docs.add(name, d)
 		}
 		out[v] = docs
 	}
 	return out, nil
+}
+
+func (docs php8Docs) add(name string, d *decl) {
+	if d.fn != nil {
+		docs[name] = d.fn
+		return
+	}
+	for i := range d.class.methods {
+		m := &d.class.methods[i]
+		docs[methodKey(name, m.name)] = m
+	}
 }
 
 func php8Decl(files genfile.Files, file, name string, v token.Version) (*decl, error) {
