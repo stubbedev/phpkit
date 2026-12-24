@@ -84,3 +84,7 @@ __benevolent<int|string> int __benevolent<int>
 "callable(int): string" Closure "Closure(int): string"
 "Closure(int): string" Closure "Closure(int): string"
 callable Closure Closure
+class-string lowercase-string class-string
+"class-string<Base>" lowercase-string "class-string<Base>"
+callable-string class-string class-string
+class-string numeric-string never
