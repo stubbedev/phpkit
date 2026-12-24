@@ -307,6 +307,8 @@ raised.php:132:5 uncaught-error TypeError can be thrown here, and nothing catche
 raised.php:133:5 uncaught-error Error can be thrown here, and nothing catches or declares it
 raised.php:133:5 unused-pure-result calling current on its own has no effect: it is pure and its result is not used
 raised.php:134:5 uncaught-error Error can be thrown here, and nothing catches or declares it
+referencedwrites.php:16:18 unproven-write a write through a reference leaves $this->leaves holding list<ReferencedWrites\Leaf|ReferencedWrites\Node>, declared list<ReferencedWrites\Leaf>
+referencedwrites.php:30:19 unproven-write a write through a reference leaves $this->counts holding non-empty-array<int, 'many'|int>, declared array<int, int>
 rough.php:43:12 unproven-offset nothing shows that the offset 1 exists on list<Rough\Animal>
 rough.php:43:12 non-existent-method method Rough\Animal::bark() does not exist
 rough.php:43:5 invalid-return-statement Rough\dogsByReference returns mixed, declared string

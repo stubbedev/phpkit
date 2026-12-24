@@ -31,6 +31,7 @@ const (
 	msgUnprovenCast    = "%s turns %s into an int, which can leave the integer range"
 	msgUnprovenOperand = "nothing shows that %s can be applied to %s and %s"
 	msgUnprovenWrite   = "nothing shows that the readonly property %s::$%s is not set yet"
+	msgReferencedWrite = "a write through a reference leaves %s holding %s, declared %s"
 )
 
 var provenByOthers = codes(MismatchedVarTag, UninitializedProperty, UnsetProperty, UninitializedRead, UnprovenArgument, MissingThrowsDocblock)
@@ -453,4 +454,16 @@ func (a *Analyzer) hiddenFrom(c callee, pair types.Type) bool {
 	}
 	named, ok := a.namedCallee(pair)
 	return ok && named.class != (codex.Class{}) && named.look.Visibility() != symbols.Public && (c.class == (codex.Class{}) || !c.class.Extends(named.look.Declaring().Name()))
+}
+
+// provenReferencedWrite reports a write through a reference that leaves a
+// property holding what its declared type does not take.
+func (a *Analyzer) provenReferencedWrite(property ast.Expr, held types.Type, s *scope) {
+	if !a.reports(codes(UnprovenWrite)) || a.reportedWithin(property.Span(), codes(UnprovenWrite), property.Span()) {
+		return
+	}
+	declared := a.targetPropertyType(property, s)
+	if !declared.IsNil() && a.accepts(declared, held) != acceptsAll {
+		a.breach(UnprovenWrite, property.Span(), msgReferencedWrite, property.Span().Text(a.src.Text), held, declared)
+	}
 }

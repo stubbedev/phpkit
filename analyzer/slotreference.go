@@ -279,6 +279,7 @@ func (a *Analyzer) fill(r slotReference, value valued, s *scope) {
 		s.forgetPath(r.root)
 		return
 	}
+	a.provenReferencedWrite(r.property, filled.typ, s)
 	a.quiet++
 	a.overwrite(r.property, filled, s)
 	a.quiet--
