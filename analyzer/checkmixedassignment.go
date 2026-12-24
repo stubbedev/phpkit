@@ -301,7 +301,7 @@ func (a *Analyzer) assignmentKeepsType(target ast.Expr, s *scope) bool {
 		_, alone := a.annotation(token.TextNone)
 		return !tagged && !alone && (root != target || strings.IndexByte(name, token.CharUnderscore) != 0)
 	case ast.KindPropertyFetch:
-		return root == target && a.fetchesTyped(target, s) && !a.fetchedOnInferred(target)
+		return root == target && a.fetchesTyped(target, s)
 	case ast.KindStaticPropertyFetch, ast.KindArray, ast.KindList:
 		return true
 	}
@@ -312,23 +312,6 @@ func (a *Analyzer) fetchesTyped(e ast.Expr, s *scope) bool {
 	defer a.unrecorded()()
 	p, ok := a.fetchedProperty(e, s)
 	return ok && !isUnknown(p.look.Member().Type())
-}
-
-func (a *Analyzer) fetchedOnInferred(e ast.Expr) bool {
-	for e.Kind() == ast.KindPropertyFetch {
-		e = ast.Narrow[ast.PropertyFetch](e).Object()
-	}
-	v, ok := ast.As[ast.Variable](e)
-	return ok && a.takesUntyped(ast.VariableName(a.src.Text, v))
-}
-
-func (a *Analyzer) takesUntyped(name string) bool {
-	for _, p := range a.fn.head.params.All() {
-		if ast.VariableName(a.src.Text, p.Var()) == name {
-			return a.fn.closure && p.Type().IsNil()
-		}
-	}
-	return false
 }
 
 func (a *Analyzer) typedByChecks(before, then, after *scope) {

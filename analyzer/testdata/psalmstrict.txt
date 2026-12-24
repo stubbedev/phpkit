@@ -148,6 +148,9 @@ heldoffsets.php:42:18 mixed-conversion echo cannot convert mixed
 heldoffsets.php:42:22 mixed-conversion echo cannot convert mixed
 heldoffsets.php:41:26 mixed-assignment $m['a'] takes a value whose type is unknown
 heldoffsets.php:41:13 mixed-assignment [$a, , $b] takes a value whose type is unknown
+inferredholders.php:23:9 mixed-assignment $job->backoff takes a value whose type is unknown
+inferredholders.php:29:9 mixed-assignment $job->backoff takes a value whose type is unknown
+inferredholders.php:36:13 mixed-assignment $job->next->backoff takes a value whose type is unknown
 iteratedunknowns.php:6:16 non-existent-class class IteratedUnknowns\Missing does not exist
 iteratedunknowns.php:6:32 non-existent-class class IteratedUnknowns\Missing does not exist
 listsamongshapes.php:8:21 possibly-undefined-array-index offset 0 might not exist on array{string, int}|list<array{0: string, 1?: int}>
