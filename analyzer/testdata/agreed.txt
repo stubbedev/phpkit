@@ -653,6 +653,9 @@ implicitextremes.php:19:1 missing-template-parameter IteratorAggregate is generi
 implicitextremes.php:21:40 missing-iterable-value-type Agreed\Implicitextremes\J::jsonSerialize return type with no value type in iterable type array
 implicitextremes.php:22:1 missing-template-parameter IteratorIterator is generic but its type arguments are not given
 implicitextremes.php:23:1 missing-template-parameter ArrayObject is generic but its type arguments are not given
+includedbuffers.php:18:5 possibly-invalid-return-statement IncludedBuffers\included returns string|false, declared string
+includedbuffers.php:26:5 possibly-invalid-return-statement IncludedBuffers\required returns string|false, declared string
+includedbuffers.php:34:5 possibly-invalid-return-statement IncludedBuffers\evaluated returns string|false, declared string
 inheritedmagic.php:6:2 missing-iterable-value-type Agreed\Inheritedmagic\I::__debugInfo return type with no value type in iterable type array
 inheritedmagic.php:8:24 missing-iterable-value-type Agreed\Inheritedmagic\B::__debugInfo return type with no value type in iterable type array
 itemcallbacks.php:5:1 missing-iterable-value-type Agreed\Itemcallbacks\a has parameter $m with no value type in iterable type array
