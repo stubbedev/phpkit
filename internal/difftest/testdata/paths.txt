@@ -40,3 +40,4 @@ vendor/laravel/framework/src/Illuminate/Log
 vendor/laravel/framework/src/Illuminate/Bus
 vendor/guzzlehttp/promises/src
 vendor/symfony/process
+vendor/symfony/event-dispatcher
