@@ -4246,6 +4246,21 @@ nestedconditions.php:59:23 invalid-argument argument $values of PHPStan\dumpType
 nestedconditions.php:60:10 non-boolean-condition && expects a boolean, NestedConditions\Inferred given
 nestedconditions.php:60:10 redundant-condition $inferred = Inferred::infer($known) is always true
 nestedconditions.php:63:10 non-boolean-condition && expects a boolean, NestedConditions\Inferred|null given
+nestedpropertywrites.php:18:9 invalid-property-assignment-value property $lists of NestedPropertyWrites\Statics expects array<string, array<string, list<int>>>, non-empty-array<string, array<string, list<'x'|int>>> given
+nestedpropertywrites.php:19:9 invalid-property-assignment-value property $counts of NestedPropertyWrites\Statics expects array<string, array<string, int>>, non-empty-array<string, array<string, 'x'|int>> given
+nestedpropertywrites.php:20:9 dynamic-name-access a property is accessed by a dynamic name
+nestedpropertywrites.php:20:9 invalid-property-assignment-value property $counts of NestedPropertyWrites\Statics expects array<string, array<string, int>>, non-empty-array<string, array<string, 'x'|int>> given
+nestedpropertywrites.php:21:9 invalid-property-assignment-value property $counts of NestedPropertyWrites\Statics expects array<string, array<string, int>>, non-empty-array<string, array<string, 'x'|int>> given
+nestedpropertywrites.php:29:9 dynamic-name-access a property is accessed by a dynamic name
+nestedpropertywrites.php:29:9 invalid-property-assignment-value property $lists of NestedPropertyWrites\Statics expects array<string, array<string, list<int>>>, non-empty-array<string, array<string, list<'x'|int>>> given
+nestedpropertywrites.php:30:9 dynamic-name-access a property is accessed by a dynamic name
+nestedpropertywrites.php:30:9 invalid-property-assignment-value property $lists of NestedPropertyWrites\Statics expects array<string, array<string, list<int>>>, non-empty-array<string, array<string, list<'x'|int>>> given
+nestedpropertywrites.php:31:9 dynamic-name-access a property is accessed by a dynamic name
+nestedpropertywrites.php:51:9 invalid-property-assignment-value property $counts of NestedPropertyWrites\Holder expects array<string, array<string, int>>, non-empty-array<string, array<string, 'x'|int>> given
+nestedpropertywrites.php:52:9 invalid-property-assignment-value property $counts of NestedPropertyWrites\Holder expects array<string, array<string, int>>, non-empty-array<string, array<string, int|non-falsy-string>> given
+nestedpropertywrites.php:53:9 invalid-property-assignment-value property $counts of NestedPropertyWrites\Holder expects array<string, array<string, int>>, non-empty-array<string, array<string, 'x'|int>> given
+nestedpropertywrites.php:54:9 invalid-property-assignment-value property $counts of NestedPropertyWrites\Holder expects array<string, array<string, int>>, non-empty-array<string, array<string, 'x'|int>> given
+nestedpropertywrites.php:55:9 invalid-property-assignment-value property $counts of NestedPropertyWrites\Holder expects array<string, array<string, int>>, non-empty-array<string, array<string, 'x'|int>> given
 nestedtraitaliases.php:7:5 missing-iterable-value-type Nestedtraitaliases\Uses::innerCall has parameter $parameters with no value type in iterable type array
 nestedtraitaliases.php:7:5 missing-iterable-value-type Nestedtraitaliases\Direct::innerCall has parameter $parameters with no value type in iterable type array
 nestedwrites.php:18:10 invalid-argument argument $type of Nestedwrites\show expects Nestedwrites\Nothing, array{a: array{b: 1}|array{b?: 1, c: 1}, b?: array{b?: 1, c: 1}} given

@@ -1067,7 +1067,7 @@ func rewritable(d ast.ArrayDimFetch) bool {
 		return false
 	}
 	switch inner := d.Array(); inner.Kind() {
-	case ast.KindVariable:
+	case ast.KindVariable, ast.KindPropertyFetch, ast.KindStaticPropertyFetch:
 		return true
 	case ast.KindArrayDimFetch:
 		return rewritable(ast.Narrow[ast.ArrayDimFetch](inner))
