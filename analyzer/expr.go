@@ -2600,6 +2600,15 @@ func (a *Analyzer) offsetValue(d ast.ArrayDimFetch, array, key types.Type) types
 		case types.KindIntersection:
 			v, ok := a.callableArrayElement(atom, a.arena.CastKey(key))
 			if !ok {
+				v = a.intersectedOffset(d, atom, key)
+			}
+			if v.IsNil() {
+				return types.Type{}
+			}
+			a.typeBuf = append(a.typeBuf, v)
+		case types.KindTemplate:
+			v := a.offsetValue(d, atom.Bound(), key)
+			if v.IsNil() {
 				return types.Type{}
 			}
 			a.typeBuf = append(a.typeBuf, v)
@@ -2615,6 +2624,24 @@ func (a *Analyzer) offsetValue(d ast.ArrayDimFetch, array, key types.Type) types
 		}
 	}
 	return a.arena.Union(a.typeBuf[mark:]...)
+}
+
+func (a *Analyzer) intersectedOffset(d ast.ArrayDimFetch, intersection, key types.Type) types.Type {
+	var shared types.Type
+	for i := range intersection.Len() {
+		member := intersection.At(i)
+		if !isArray(member) && !isTemplate(member) {
+			continue
+		}
+		switch v := a.offsetValue(d, member, key); {
+		case v.IsNil():
+		case shared.IsNil():
+			shared = v
+		default:
+			shared = a.check.Intersect(a.arena, shared, v)
+		}
+	}
+	return shared
 }
 
 func (a *Analyzer) callableArrayElement(intersection, key types.Type) (types.Type, bool) {

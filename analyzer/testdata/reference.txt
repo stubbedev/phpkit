@@ -40,7 +40,7 @@ accumulators.php:74:48 invalid-argument argument $values of PHPStan\dumpType exp
 accumulators.php:74:11 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array|ArrayAccess|null given
 accumulators.php:75:48 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, R|null given
 accumulators.php:75:11 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, R|null given
-accumulators.php:76:52 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<string, int> given
+accumulators.php:76:52 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array<string, int> given
 accumulators.php:76:11 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array<string, int> given
 accumulators.php:77:48 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<list<R>> given
 accumulators.php:77:11 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<list<list<R>>> given
@@ -2750,6 +2750,21 @@ iteratedpairs.php:13:39 invalid-argument argument $values of PHPStan\dumpType ex
 iteratedpairs.php:14:43 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<T> given
 iteratedpairs.php:15:45 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<T> given
 iteratedpairs.php:14:18 unused-foreach-value foreach value $v is never read
+iteratedtemplates.php:15:24 unused-foreach-key foreach key $k is never read
+iteratedtemplates.php:53:14 invalid-iterator foreach over U, which is not iterable
+iteratedtemplates.php:54:14 mixed-conversion echo cannot convert mixed
+iteratedtemplates.php:57:14 array-to-string-conversion echo converts IteratedTemplates\Node to a string
+iteratedtemplates.php:62:31 non-existent-property property IteratedTemplates\Node::$missing does not exist
+iteratedtemplates.php:62:10 array-to-string-conversion echo converts array<(int|string), mixed> to a string
+iteratedtemplates.php:72:18 array-to-string-conversion echo converts IteratedTemplates\Node to a string
+iteratedtemplates.php:83:20 possibly-undefined-array-index offset 'b' might not exist on T
+iteratedtemplates.php:84:10 undefined-array-index offset 'c' does not exist on T
+iteratedtemplates.php:84:10 mixed-conversion echo cannot convert mixed
+iteratedtemplates.php:85:9 redundant-condition $shape !== [] is always true
+iteratedtemplates.php:86:14 array-to-string-conversion echo converts IteratedTemplates\Node to a string
+iteratedtemplates.php:97:14 array-to-string-conversion echo converts IteratedTemplates\Node to a string
+iteratedtemplates.php:100:14 array-to-string-conversion echo converts IteratedTemplates\Node to a string
+iteratedtemplates.php:110:10 array-to-string-conversion echo converts IteratedTemplates\Node|null to a string
 iterationkinds.php:11:3 missing-iterable-value-type Iterationkinds\P::f has parameter $i with no value type in iterable type array
 iterationkinds.php:12:35 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-list<int> given
 iterationkinds.php:13:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<int> given
