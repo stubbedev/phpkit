@@ -18,7 +18,6 @@ Zend/tests/debug_info/debug_info-error-object.phpt	__debuginfo() must return an 
 Zend/tests/debug_info/debug_info-error-resource.phpt	__debuginfo() must return an array
 Zend/tests/debug_info/debug_info-error-str.phpt	__debuginfo() must return an array
 Zend/tests/debug_info/debug_info-error-true.phpt	__debuginfo() must return an array
-Zend/tests/eval_parse_error_with_doc_comment.phpt	Unclosed '{'
 Zend/tests/exceptions/exception_during_variance_autoload.phpt	During inheritance of B, while autoloading Y: Uncaught Error: Class "Q" not found
 Zend/tests/exceptions/exception_during_variance_autoload_2.phpt	During inheritance of B, while autoloading Y: Uncaught Exception
 Zend/tests/fibers/fatal-error-in-fiber.phpt	Fatal error in fiber
