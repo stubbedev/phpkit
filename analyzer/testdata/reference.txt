@@ -1771,6 +1771,8 @@ exceptionhandlers.php:47:10 possibly-undefined-variable variable $kk might not b
 exceptionhandlers.php:51:60 non-boolean-condition ! expects a boolean, callable|null given
 exceptionhandlers.php:53:9 non-boolean-condition ! expects a boolean, callable|null given
 exceptionhandlers.php:54:10 array-to-string-conversion echo converts callable to a string
+excludedassertions.php:49:40 impossible-condition self::allowed($type) is always false
+excludedassertions.php:78:16 impossible-condition $type instanceof NamedObject is always false
 existingoffsets.php:7:40 possibly-invalid-array-offset array key $m might have the invalid type mixed
 existingoffsets.php:7:31 invalid-property-assignment-value property $c of Existingoffsets\T expects array<string, int>, non-empty-array<int> given
 existingoffsets.php:8:13 possibly-invalid-array-offset array key $m might have the invalid type mixed

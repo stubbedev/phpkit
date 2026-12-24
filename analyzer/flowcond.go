@@ -680,6 +680,9 @@ func (a *Analyzer) callTruth(e ast.Expr, mark int, s *scope) types.Truth {
 			a.asserting.put(e.ID(), call)
 		}
 		relation := a.relation(arg, target.typ)
+		if relation == types.MaybeTruthy && a.excludesAll(s, assigned(target.arg), arg, target.typ) {
+			relation = types.AlwaysFalsy
+		}
 		if target.negated {
 			relation = negate(relation)
 		}
