@@ -4707,13 +4707,14 @@ rememberedflags.php:24:28 invalid-argument argument $values of PHPStan\dumpType 
 rememberedflags.php:7:37 too-wide-property-type property Rememberedflags\P::$out is never assigned resource, so it can be removed from the property type
 replaceditems.php:100:5 foreach-reference-overwrite $x still refers to the last element of the array a foreach walked by reference, so this overwrites that element
 replaceditems.php:102:5 invalid-return-statement ReplacedItems\lastOne returns list<'text'|int>, declared list<int>
-replaceditems.php:165:5 invalid-return-statement ReplacedItems\appended returns list<'z'|int>, declared list<int>
 replaceditems.php:179:5 invalid-return-statement ReplacedItems\added returns array<string, 'z'|int>, declared array<string, int>
 replaceditems.php:193:5 invalid-return-statement ReplacedItems\rebound returns list<int>, declared list<string>
 replaceditems.php:208:5 invalid-return-statement ReplacedItems\elsewhere returns list<int>, declared list<string>
 replaceditems.php:255:28 invalid-argument argument $callback of array_map expects (callable(int|string|null): string)|null, Closure(int|string): string given
 replaceditems.php:269:5 invalid-return-statement ReplacedItems\addedSameType returns array<string, int|string>, declared array<string, int>
 replaceditems.php:284:9 invalid-return-statement ReplacedItems\Holder::all returns array<string, int|string>, declared array<string, int>
+replaceditems.php:300:5 invalid-return-statement ReplacedItems\appendedThenLeft returns list<'z'|int>, declared list<int>
+replaceditems.php:317:5 invalid-return-statement ReplacedItems\appendedUnreplaced returns list<'z'|int>, declared list<int>
 rethrown.php:13:117 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Rethrown\Pr given
 rethrown.php:14:119 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Rethrown\Pr given
 rethrown.php:14:141 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Rethrown\Pr|null given

@@ -927,6 +927,10 @@ func (a *Analyzer) assignTarget(target ast.Expr, value valued, s *scope) {
 				s.set(name, normalized(existing, a.storedIn(at, current.valued, key, value).native))
 				return
 			}
+			if d.Dim().IsNil() {
+				s.extend(name, a.storedIn(at, current.valued, key, value))
+				return
+			}
 			s.set(name, a.storedIn(at, current.valued, key, value))
 		})
 		if path, ok := a.pathOf(target); ok && !value.typ.IsNil() {

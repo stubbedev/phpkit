@@ -284,3 +284,35 @@ class Holder
         return $this->items;
     }
 }
+
+/**
+ * @param list<int> $xs
+ * @return list<int>
+ */
+function appendedThenLeft(array $xs): array
+{
+    foreach ($xs as &$x) {
+        $xs[] = 'z';
+        $x = 1;
+        break;
+    }
+
+    return $xs;
+}
+
+/**
+ * @param list<int> $xs
+ * @return list<int>
+ */
+function appendedUnreplaced(array $xs): array
+{
+    foreach ($xs as &$x) {
+        if (count($xs) < 9) {
+            $xs[] = 'z';
+            continue;
+        }
+        $x = 1;
+    }
+
+    return $xs;
+}

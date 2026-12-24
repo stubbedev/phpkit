@@ -140,6 +140,13 @@ func (s *scope) get(name string) (variable, bool) {
 }
 
 func (s *scope) set(name string, t valued) {
+	s.doubtItems(name)
+	s.extend(name, t)
+}
+
+// extend sets a variable to its array with items added to it: what refers to
+// an item the array held still does.
+func (s *scope) extend(name string, t valued) {
 	var edgeBuf [aliasBuffer]objectAlias
 	edges := s.objectAliases(edgeBuf[:0])
 	s.setVariable(name, t)
@@ -147,7 +154,6 @@ func (s *scope) set(name string, t valued) {
 }
 
 func (s *scope) setVariable(name string, t valued) {
-	s.doubtItems(name)
 	s.forget(name)
 	s.forgetIndexed(name)
 	s.unlink(name)
