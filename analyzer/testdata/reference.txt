@@ -4376,6 +4376,8 @@ objectshapewrites.php:78:5 unwritable-property property object{list: list<int>}:
 objectshapewrites.php:79:5 possibly-null-property-access property $list accessed on object{list: list<int>}|null, which might be null
 objectshapewrites.php:80:5 possibly-null-property-access property $list accessed on object{list: list<int>}|null, which might be null
 objectshapewrites.php:81:5 non-existent-property property object{list?: list<int>}::$list does not exist
+objecttexts.php:72:5 invalid-return-statement ObjectTexts\plain returns string, declared non-empty-string
+objecttexts.php:81:5 invalid-return-statement ObjectTexts\plainIntersected returns string, declared non-empty-string
 offsetaccumulation.php:10:39 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{a?: int, b: string, s: true, ...} given
 offsetaccumulation.php:11:39 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{a: true, b: string, ...} given
 offsetaccumulation.php:12:39 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{a?: int, b: true, ...} given

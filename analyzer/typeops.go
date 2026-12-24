@@ -1146,11 +1146,26 @@ func (a *Analyzer) objectsAsText(t types.Type) types.Type {
 			if k, ok := a.classNamed(atom.Class()); ok {
 				return a.declaredReturnOf(k, atom, token.TextToString, a.arena.String(0)), true
 			}
-		case types.KindIntersection, types.KindTemplate:
-			return types.Type{}, false
+		case types.KindIntersection:
+			return a.intersectionAsText(atom), true
+		case types.KindTemplate:
+			if bound := a.expand(atom.Bound()); !isUnknown(bound) {
+				return a.objectsAsText(bound), true
+			}
+			return a.arena.String(0), true
 		}
 		return atom, true
 	})
+}
+
+func (a *Analyzer) intersectionAsText(intersection types.Type) types.Type {
+	text := a.arena.String(0)
+	for part := range intersection.Elems() {
+		if held := a.objectsAsText(part); a.allOf(held, isString) {
+			text = a.check.Intersect(a.arena, text, held)
+		}
+	}
+	return text
 }
 
 func isStringable(t types.Type) bool {

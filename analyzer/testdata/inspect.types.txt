@@ -16644,13 +16644,13 @@ stepsonce.php:21:20 overwritten-step value of $n after the step is overwritten b
 63:5 $c = (string) $templated => class-string<T>
 63:5 scope $name: class-string<Inspect\StringCast\Texted>, $either: class-string<Inspect\StringCast\Texted>|Inspect\StringCast\Texted, $templated: class-string<T>, $both: Inspect\StringCast\Texted&Countable, $a: class-string<Inspect\StringCast\Texted>, $b: non-empty-string
 64:19 $both => Inspect\StringCast\Texted&Countable
-64:10 (string) $both => string
-64:5 $d = (string) $both => string
+64:10 (string) $both => non-empty-string
+64:5 $d = (string) $both => non-empty-string
 64:5 scope $name: class-string<Inspect\StringCast\Texted>, $either: class-string<Inspect\StringCast\Texted>|Inspect\StringCast\Texted, $templated: class-string<T>, $both: Inspect\StringCast\Texted&Countable, $a: class-string<Inspect\StringCast\Texted>, $b: non-empty-string, $c: class-string<T>
 65:14 $a => class-string<Inspect\StringCast\Texted>
 65:10 new $a() => Inspect\StringCast\Texted
 65:5 $e = new $a() => Inspect\StringCast\Texted
-65:5 scope $name: class-string<Inspect\StringCast\Texted>, $either: class-string<Inspect\StringCast\Texted>|Inspect\StringCast\Texted, $templated: class-string<T>, $both: Inspect\StringCast\Texted&Countable, $a: class-string<Inspect\StringCast\Texted>, $b: non-empty-string, $c: class-string<T>, $d: string
+65:5 scope $name: class-string<Inspect\StringCast\Texted>, $either: class-string<Inspect\StringCast\Texted>|Inspect\StringCast\Texted, $templated: class-string<T>, $both: Inspect\StringCast\Texted&Countable, $a: class-string<Inspect\StringCast\Texted>, $b: non-empty-string, $c: class-string<T>, $d: non-empty-string
 stringcast.php:12:5 unread-variable variable $a is never read
 stringcast.php:13:5 unread-variable variable $b is never read
 stringcast.php:14:5 unread-variable variable $c is never read

@@ -86,7 +86,7 @@ var builtinReturns = map[string]builtinReturn{
 	functionHexDec:              hexParsed,
 	functionStrlen:              stringLength,
 	functionMbStrlen:            characterLength,
-	functionStrval:              convertedValue((*types.Arena).ToString),
+	functionStrval:              textValue,
 	functionIntval:              intConverted,
 	functionStrcmp:              byteDifference,
 	functionStrcasecmp:          byteDifference,
@@ -717,6 +717,14 @@ func convertedValue(convert func(*types.Arena, types.Type) types.Type) builtinRe
 		}
 		return convert(c.Arena, v), true
 	}
+}
+
+func textValue(c Call) (types.Type, bool) {
+	v, ok := c.arg(0)
+	if !ok {
+		return types.Type{}, false
+	}
+	return c.Arena.ToString(c.from.objectsAsText(v)), true
 }
 
 func absolute(c Call) (types.Type, bool) {

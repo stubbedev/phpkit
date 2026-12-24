@@ -55,7 +55,7 @@
 43:73 [8.3] -$x => mixed
 43:73 [8.3] invalid-unary-operand unary - on T
 46:36 [8.3] $x + 1 => int
-46:54 [8.3] $x . 'a' => non-falsy-string
+46:54 [8.3] $x . 'a' => lowercase-string&non-falsy-string
 46:74 [8.3] -$x => float|int
 46:89 [8.3] $x % 2 => int<-1, 1>
 49:35 [8.3] $x + 1 => mixed
