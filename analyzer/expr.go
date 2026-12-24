@@ -1970,7 +1970,7 @@ func (a *Analyzer) shortCircuit(op token.Kind, left, right ast.Expr, s *scope) {
 	a.passed = nil
 	if !chained || rest == nil {
 		rest = a.clone(s)
-		a.narrow(left, rest, continueWhen)
+		a.passTest(left, rest, continueWhen)
 	}
 	if conjoined {
 		a.loopTest = right.Span()
@@ -1997,11 +1997,46 @@ func (a *Analyzer) shortCircuit(op token.Kind, left, right ast.Expr, s *scope) {
 		a.absorb(s, rest)
 	}
 	if awaited {
-		a.narrow(right, rest, continueWhen)
+		a.passTest(right, rest, continueWhen)
 		a.passed = rest
 		return
 	}
 	a.release(rest)
+}
+
+// passTest narrows the scope of what runs after an operand of && or || that let
+// it. To Psalm an offset whose class that operand tested is one it knows from
+// there, whatever the test found.
+func (a *Analyzer) passTest(operand ast.Expr, rest *scope, truthy bool) {
+	a.narrow(operand, rest, truthy)
+	if !a.infersFromValidParts() {
+		return
+	}
+	object, tested := a.testedObject(operand)
+	if !tested || object.Kind() != ast.KindArrayDimFetch {
+		return
+	}
+	if path, ok := a.pathOf(object); ok && rest.find(path) < 0 {
+		rest.narrowPath(path, a.quietly(object, rest))
+	}
+}
+
+func (a *Analyzer) testedObject(test ast.Expr) (ast.Expr, bool) {
+	for {
+		not, ok := ast.As[ast.Unary](test)
+		if !ok || not.Op() != token.Bang {
+			break
+		}
+		test = not.Operand()
+	}
+	if i, ok := ast.As[ast.InstanceOf](test); ok {
+		return i.Operand(), true
+	}
+	name, args, ok := a.calledFunction(test)
+	if !ok || name != functionIsA && name != functionIsSubclassOf || args.Args().Len() == 0 {
+		return ast.Expr{}, false
+	}
+	return args.Args().At(0).Value(), true
 }
 
 func (a *Analyzer) arithmetic(op token.Kind, l, r types.Type) types.Type {

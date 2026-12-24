@@ -1538,9 +1538,9 @@ func (a *Analyzer) withoutFallback(c ast.Binary, fallback types.Type, s *scope) 
 }
 
 func (a *Analyzer) bothRan(b ast.Binary, s *scope, truthy bool) {
-	a.narrow(b.Left(), s, truthy)
+	a.passTest(b.Left(), s, truthy)
 	a.rerun(b.Right(), s)
-	a.narrow(b.Right(), s, truthy)
+	a.passTest(b.Right(), s, truthy)
 }
 
 func (a *Analyzer) rerun(e ast.Expr, s *scope) decision {

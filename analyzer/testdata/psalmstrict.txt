@@ -3,6 +3,71 @@ failures.php:13:17 possibly-invalid-argument argument $text of App\Failures\take
 failures.php:14:17 possibly-invalid-argument argument $text of App\Failures\takesString expects string, non-empty-string|false given
 failures.php:15:17 possibly-invalid-argument argument $text of App\Failures\takesString expects string, non-empty-string|false given
 failures.php:20:12 possibly-invalid-function-call invoking (Closure(): 1)|null, which might not be callable
+heldoffsets.php:4:55 mixed-conversion echo cannot convert mixed
+heldoffsets.php:4:41 mixed-assignment $q takes a value whose type is unknown
+heldoffsets.php:5:55 mixed-conversion echo cannot convert mixed
+heldoffsets.php:5:59 invalid-step-operand ++ on mixed
+heldoffsets.php:5:41 mixed-assignment $q takes a value whose type is unknown
+heldoffsets.php:5:59 mixed-assignment $p takes a value whose type is unknown
+heldoffsets.php:6:62 invalid-argument argument $value of count expects array<mixed, mixed>|Countable, mixed given
+heldoffsets.php:6:67 mixed-array-access offset [] accessed on mixed
+heldoffsets.php:6:42 mixed-assignment $q takes a value whose type is unknown
+heldoffsets.php:9:59 mixed-conversion echo cannot convert mixed
+heldoffsets.php:9:45 mixed-assignment $q takes a value whose type is unknown
+heldoffsets.php:11:43 mixed-assignment $q takes a value whose type is unknown
+heldoffsets.php:11:43 unread-variable variable $q is never read
+heldoffsets.php:12:74 unused-closure-use function never uses the $p it captures
+heldoffsets.php:12:86 unread-variable variable $p is never read
+heldoffsets.php:12:97 unused-expression the result of this expression is not used
+heldoffsets.php:12:43 unread-variable variable $q is never read
+heldoffsets.php:13:58 mixed-array-access offset 0 accessed on mixed
+heldoffsets.php:13:43 mixed-assignment $q takes a value whose type is unknown
+heldoffsets.php:13:43 unread-variable variable $q is never read
+heldoffsets.php:14:59 mixed-array-access offset 0 accessed on mixed
+heldoffsets.php:14:52 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+heldoffsets.php:14:59 invalid-argument argument $string of strlen expects string, mixed given
+heldoffsets.php:14:43 mixed-assignment $q takes a value whose type is unknown
+heldoffsets.php:14:43 unread-variable variable $q is never read
+heldoffsets.php:15:5 missing-iterable-value-type InitializedStatics\o has parameter $r with no value type in iterable type array
+heldoffsets.php:15:49 mixed-assignment $q takes a value whose type is unknown
+heldoffsets.php:15:73 mixed-assignment $p takes a value whose type is unknown
+heldoffsets.php:15:49 unread-variable variable $q is never read
+heldoffsets.php:16:5 missing-iterable-value-type InitializedStatics\p has parameter $r with no value type in iterable type array
+heldoffsets.php:16:49 mixed-assignment $q takes a value whose type is unknown
+heldoffsets.php:16:59 mixed-assignment $a takes a value whose type is unknown
+heldoffsets.php:16:63 mixed-assignment $p takes a value whose type is unknown
+heldoffsets.php:16:49 unread-variable variable $q is never read
+heldoffsets.php:16:59 unread-variable variable $a is never read
+heldoffsets.php:17:5 missing-iterable-value-type InitializedStatics\r has parameter $r with no value type in iterable type array
+heldoffsets.php:17:49 mixed-assignment $q takes a value whose type is unknown
+heldoffsets.php:17:22 unused-local-parameter InitializedStatics\r never uses its parameter $r
+heldoffsets.php:17:49 unread-variable variable $q is never read
+heldoffsets.php:22:71 mixed-array-access offset int accessed on mixed
+heldoffsets.php:22:71 invalid-argument argument $object_or_class of is_subclass_of expects object|string, mixed given
+heldoffsets.php:22:120 invalid-argument argument $object_or_class of is_subclass_of expects object|string, mixed given
+heldoffsets.php:23:72 mixed-array-access offset int accessed on mixed
+heldoffsets.php:23:72 invalid-argument argument $object_or_class of is_subclass_of expects object|string, mixed given
+heldoffsets.php:23:115 mixed-array-access offset int accessed on mixed
+heldoffsets.php:24:72 mixed-array-access offset int accessed on mixed
+heldoffsets.php:24:72 invalid-argument argument $object_or_class of is_subclass_of expects object|string, mixed given
+heldoffsets.php:24:119 possibly-invalid-argument argument $haystack of str_contains expects string, ArrayIterator|class-string<ArrayIterator> given
+heldoffsets.php:24:138 mixed-array-access offset int accessed on mixed
+heldoffsets.php:24:39 unused-local-parameter TestedOffsets\c never uses its parameter $x
+heldoffsets.php:25:77 mixed-array-access offset int accessed on mixed
+heldoffsets.php:25:77 invalid-argument argument $object_or_class of is_subclass_of expects object|string, mixed given
+heldoffsets.php:25:113 mixed-array-access offset int accessed on mixed
+heldoffsets.php:26:78 mixed-array-access offset int accessed on mixed
+heldoffsets.php:26:78 invalid-argument argument $object_or_class of is_subclass_of expects object|string, mixed given
+heldoffsets.php:26:112 redundant-condition $x is always true
+heldoffsets.php:26:121 mixed-array-access offset int accessed on mixed
+heldoffsets.php:27:71 mixed-array-access offset int accessed on mixed
+heldoffsets.php:27:71 invalid-argument argument $object_or_class of is_subclass_of expects object|string, mixed given
+heldoffsets.php:27:119 invalid-argument argument $object_or_class of is_subclass_of expects object|string, mixed given
+heldoffsets.php:27:39 unused-local-parameter TestedOffsets\g never uses its parameter $x
+heldoffsets.php:28:67 mixed-array-access offset int accessed on mixed
+heldoffsets.php:28:67 invalid-argument argument $object_or_class of is_subclass_of expects object|string, mixed given
+heldoffsets.php:28:101 mixed-array-access offset int accessed on mixed
+heldoffsets.php:29:51 mixed-array-access offset int accessed on mixed
 listsamongshapes.php:8:21 possibly-undefined-array-index offset 0 might not exist on array{string, int}|list<array{0: string, 1?: int}>
 reach.php:47:9 invalid-return-statement Reach\Exits::fromMixed returns mixed, declared int
 reach.php:45:9 mixed-assignment $this->exit takes a value whose type is unknown
@@ -72,6 +137,8 @@ unknownvalues.php:31:11 mixed-assignment $fo takes a value whose type is unknown
 unknownvalues.php:32:9 mixed-assignment $s takes a value whose type is unknown
 unknownvalues.php:30:9 unread-variable variable $l is never read
 unknownvalues.php:32:9 unused-assignment value assigned to $s is never read
+unknownvalues.php:37:9 mixed-array-access offset string accessed on mixed
+unknownvalues.php:45:14 mixed-conversion echo cannot convert mixed
 unknownvalues.php:50:13 non-boolean-condition ! expects a boolean, array{a: string}|list<string> given
 unknownvalues.php:51:13 non-boolean-condition ! expects a boolean, array{a: string}|null given
 unknownvalues.php:54:13 non-boolean-condition || expects a boolean, mixed given
@@ -111,3 +178,10 @@ failures.php:12:5 unused-pure-result calling App\Failures\takesString on its own
 failures.php:13:5 unused-pure-result calling App\Failures\takesString on its own has no effect: it is pure and its result is not used
 failures.php:14:5 unused-pure-result calling App\Failures\takesString on its own has no effect: it is pure and its result is not used
 failures.php:15:5 unused-pure-result calling App\Failures\takesString on its own has no effect: it is pure and its result is not used
+heldoffsets.php:22:161 unused-pure-result calling TestedOffsets\f on its own has no effect: it is pure and its result is not used
+heldoffsets.php:23:113 unused-pure-result calling TestedOffsets\f on its own has no effect: it is pure and its result is not used
+heldoffsets.php:24:136 unused-pure-result calling TestedOffsets\f on its own has no effect: it is pure and its result is not used
+heldoffsets.php:25:111 unused-pure-result calling TestedOffsets\f on its own has no effect: it is pure and its result is not used
+heldoffsets.php:26:119 unused-pure-result calling TestedOffsets\f on its own has no effect: it is pure and its result is not used
+heldoffsets.php:27:153 unused-pure-result calling TestedOffsets\f on its own has no effect: it is pure and its result is not used
+heldoffsets.php:28:99 unused-pure-result calling TestedOffsets\f on its own has no effect: it is pure and its result is not used
