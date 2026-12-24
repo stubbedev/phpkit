@@ -121,6 +121,7 @@ func (s *scope) detach(name string) {
 	if i := s.find(name); i >= 0 {
 		s.vars[i].alias = 0
 	}
+	s.letGo(name)
 }
 
 func (s *scope) replaceSlots(variable string) {

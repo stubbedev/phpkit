@@ -212,6 +212,7 @@ documenteddead.php:120:26 unused-local-parameter DocumentedDead\straight never u
 documenteddead.php:132:9 redundant-condition is_int($x) is always true
 documenteddead.php:137:54 missing-return-statement function can end without returning int
 heldreferences.php:11:93 possibly-invalid-return-statement HeldReferences\byRef returns 1|'changed', declared int
+heldreferences.php:12:93 invalid-argument argument $value of count expects array<mixed, mixed>|Countable, mixed given
 heldreferences.php:13:60 invalid-return-statement HeldReferences\inArray returns 'x', declared int
 heldreferences.php:14:68 invalid-return-statement HeldReferences\copied returns 'x', declared int
 heldreferences.php:14:55 unused-assignment value assigned to $c[0] is never read
@@ -468,6 +469,28 @@ indirect.php:45:36 possibly-numeric-key the key string may be a decimal integer,
 indirect.php:53:13 unset-property property App\Proof\Handler::$callback has no default value and the constructor does not always set it
 indirect.php:53:13 unwritten-property private property App\Proof\Handler::$callback is never written
 indirect.php:65:16 possible-integer-overflow int + int can leave the integer range and become a float
+keptreferences.php:31:19 missing-iterable-value-type KeptReferences\Typed::$held type with no value type in iterable type array
+keptreferences.php:58:9 possible-integer-overflow int + 1 can leave the integer range and become a float
+keptreferences.php:104:9 mixed-array-access offset 0 accessed on mixed
+keptreferences.php:115:24 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+keptreferences.php:123:13 possible-integer-overflow int + int can leave the integer range and become a float
+keptreferences.php:146:24 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+keptreferences.php:146:9 invalid-reference-assignment parameter &$tree of KeptReferences\LetsGo::sets expects array<mixed>, mixed given
+keptreferences.php:147:9 invalid-reference-assignment parameter &$tree of KeptReferences\LetsGo::sets expects array<mixed>, 'x' given
+keptreferences.php:163:18 invalid-argument argument $value of count expects array<mixed, mixed>|Countable, mixed given
+keptreferences.php:174:18 invalid-argument argument $value of count expects array<mixed, mixed>|Countable, mixed given
+keptreferences.php:186:18 invalid-argument argument $value of count expects array<mixed, mixed>|Countable, mixed given
+keptreferences.php:196:5 invalid-return-statement KeptReferences\appended returns mixed, declared int
+keptreferences.php:206:5 invalid-return-statement KeptReferences\through returns mixed, declared int
+keptreferences.php:216:5 invalid-return-statement KeptReferences\within returns mixed, declared int
+keptreferences.php:225:5 invalid-return-statement KeptReferences\closure returns mixed, declared int
+keptreferences.php:235:9 invalid-return-statement KeptReferences\typedItems returns mixed, declared int
+keptreferences.php:247:18 invalid-argument argument $values of KeptReferences\Typed::keep expects array<int>, array<mixed, mixed> given
+keptreferences.php:251:18 invalid-argument argument $value of count expects array<mixed, mixed>|Countable, mixed given
+keptreferences.php:263:12 possibly-undefined-variable variable $a might not be defined
+keptreferences.php:351:5 unproven-call nothing shows that Closure accepts these arguments
+keptreferences.php:354:12 possible-integer-overflow int<0, max> + int<0, max> can leave the integer range and become a float
+keptreferences.php:354:12 possible-integer-overflow int<0, max> + int<0, max> can leave the integer range and become a float
 lambdathrows.php:5:42 missing-throws-docblock LambdaThrows\closures can throw TypeError, which it does not declare
 lambdathrows.php:21:1 uncaught-error TypeError can be thrown here, and nothing catches or declares it
 lambdathrows.php:21:45 missing-throws-docblock class@anonymoustestdata/proof/lambdathrows.php:555::__construct can throw TypeError, which it does not declare

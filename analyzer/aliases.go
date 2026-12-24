@@ -32,6 +32,7 @@ func (a *Analyzer) anythingRan(s *scope) {
 	for _, name := range a.fn.globals {
 		s.set(name, documented(a.annotated(name, a.global(name, a.arena.Mixed(types.MixedAny)))))
 	}
+	a.keptWritten(s)
 }
 
 // reachableWritten forgets the properties that code outside of the function can

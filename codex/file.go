@@ -41,6 +41,8 @@ const (
 	PureUnlessCallableIsImpure
 	PureUnlessParameterPassed
 	TypedByProperty
+	KeptByReference
+	KeptUntyped
 )
 
 type BodyFlags uint32

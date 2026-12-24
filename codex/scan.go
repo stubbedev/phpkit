@@ -32,6 +32,7 @@ type scope struct {
 	fnTemplates  []named
 	aliases      []named
 	fnAliases    []named
+	members      ast.Nodes[ast.Member]
 }
 
 type scanner struct {
@@ -66,6 +67,7 @@ type scanner struct {
 	heldParams   []ast.NodeID
 	links        []ast.Expr
 	unspoiled    []string
+	referring    []referringName
 	chained      []string
 	chainedCalls []string
 	chainedBy    []chainedReturn
@@ -276,6 +278,7 @@ func (s *scanner) class(d symbols.ClassDecl, name string, nameSpan ast.Span) {
 	r.attributes = s.attributes(d.Attrs)
 	r.inherits = s.since(inherits, len(s.f.inherits))
 	first := len(s.f.members)
+	s.scope.members = d.Members
 	s.chainedBy, s.chainedCalls = s.chainedBy[:0], s.chainedCalls[:0]
 	for _, m := range d.Members.All() {
 		s.member(m)
@@ -874,6 +877,7 @@ func (s *scanner) method(m ast.Method) {
 	r.span = m.Span()
 	body, bodyFlags := s.body(m.Body())
 	body.handed = s.handed(m, bodyFlags)
+	s.keptReferences(m.Params(), s.f.params[r.params.first:], m.Body())
 	r.body, r.bodyFlags = s.keepBody(body), r.bodyFlags|bodyFlags
 	if len(s.chained) > 0 {
 		s.chainedBy = append(s.chainedBy, chainedReturn{member: len(s.f.members), calls: s.since(len(s.chainedCalls), len(s.chainedCalls)+len(s.chained))})
@@ -926,6 +930,7 @@ func (s *scanner) function(f ast.FunctionDecl) {
 	r := s.callable(signature{name: f.Name(), owner: templateOwner{member: name}, doc: f.Doc(), attrs: f.Attrs(), params: f.Params(), returns: f.ReturnType(), byRef: f.ByRef()})
 	r.name, r.span = s.intern(name), f.Span()
 	body, flags := s.body(f.Body())
+	s.keptReferences(f.Params(), s.f.params[r.params.first:], f.Body())
 	r.body, r.bodyFlags = s.keepBody(body), r.bodyFlags|flags
 	s.f.functions = append(s.f.functions, r)
 	s.scope.fnTemplates = s.scope.fnTemplates[:0]

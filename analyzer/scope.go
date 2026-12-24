@@ -749,6 +749,7 @@ func (s *scope) unset(name string) {
 	var edgeBuf [aliasBuffer]objectAlias
 	edges := s.objectAliases(edgeBuf[:0])
 	s.replaceSlots(name)
+	s.letGo(name)
 	s.forgetVariable(name)
 	s.reconnectReplaced(edges, name)
 }

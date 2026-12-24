@@ -1,0 +1,42 @@
+class Keeper [] doc= parent="" interfaces=[] traits=[] backing=-
+  property typed private/private [] doc= origin=0 native=array doc-type=- value=- self-out=- throws=
+  property nullable private/private [] doc= origin=0 native=array|null doc-type=- value=- self-out=- throws=
+  property untyped private/private [] doc= origin=0 native=- doc-type=- value=- self-out=- throws=
+  method __construct public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
+    param $promoted [byref,promoted] native=int doc-type=- out=- default=- doc=kept-by-reference
+  property promoted private/private [promoted] doc= origin=0 native=int doc-type=- value=- self-out=- throws=
+  method typed public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
+    param $x [byref] native=array doc-type=- out=- default=- doc=kept-by-reference
+  method otherType public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
+    param $x [byref] native=array doc-type=- out=- default=- doc=kept-by-reference,kept-untyped
+  method untyped public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
+    param $x [byref] native=array doc-type=- out=- default=- doc=kept-by-reference,kept-untyped
+    param $apart [byref] native=array doc-type=- out=- default=- doc=
+  method item public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
+    param $x [byref] native=array doc-type=- out=- default=- doc=kept-by-reference
+  method byAlias public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
+    param $x [byref] native=array doc-type=- out=- default=- doc=kept-by-reference,kept-untyped
+  method byForeach public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
+    param $x [byref] native=array doc-type=- out=- default=- doc=kept-by-reference
+  method inArray public/public [] doc= origin=0 native=array doc-type=- value=- self-out=- throws=
+    param $x [byref] native=array doc-type=- out=- default=- doc=kept-by-reference,kept-untyped
+  method inClosure public/public [] doc= origin=0 native=Closure doc-type=- value=- self-out=- throws=
+    param $x [byref] native=array doc-type=- out=- default=- doc=kept-by-reference,kept-untyped
+  method itemsInClosure public/public [] doc= origin=0 native=Closure doc-type=- value=- self-out=- throws=
+    param $x [byref] native=array doc-type=- out=- default=- doc=
+  method withinItself public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
+    param $x [byref] native=array doc-type=- out=- default=- doc=
+  method rebound public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
+    param $x [byref] native=array doc-type=- out=- default=- doc=
+    param $key [] native=string doc-type=- out=- default=- doc=
+  method intoAnother public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
+    param $x [byref] native=array doc-type=- out=- default=- doc=kept-by-reference,kept-untyped
+    param $out [byref] native=array doc-type=- out=- default=- doc=
+  method byValue public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
+    param $x [] native=array doc-type=- out=- default=- doc=
+  method local public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
+    param $x [byref] native=array doc-type=- out=- default=- doc=
+function kept public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
+  param $x [byref] native=array doc-type=- out=- default=- doc=kept-by-reference,kept-untyped
+function apart public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
+  param $x [byref] native=array doc-type=- out=- default=- doc=
