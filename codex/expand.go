@@ -133,7 +133,7 @@ func (c *Codebase) literalKey(dst *types.Arena, constant types.Type) types.Type 
 	if !ok {
 		return types.Type{}
 	}
-	switch key := dst.CastKey(value); key.Kind() {
+	switch key := dst.CastKey(c.Expand(dst, value)); key.Kind() {
 	case types.KindIntLit, types.KindStringLit, types.KindClassStringLit:
 		return key
 	}

@@ -1351,6 +1351,8 @@ constantkeys.php:47:24 possibly-invalid-argument argument $key of array_key_exis
 constantkeys.php:47:52 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 0|1|''|'0'|'1' given
 constantkeys.php:48:24 possibly-invalid-argument argument $key of array_key_exists expects int|string, bool|int|string|null given
 constantkeys.php:48:48 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (int|string) given
+constantvaluekeys.php:28:27 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{2: 'jpeg', 3: 'png'} given
+constantvaluekeys.php:29:27 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{1: 'gif'} given
 constructedstatics.php:44:3 missing-type-arguments Constructedstatics\Box::t return type with generic Constructedstatics\Box but no type arguments
 constructedstatics.php:33:3 missing-return-type Constructedstatics\Box::m has no return type
 constructedstatics.php:34:3 missing-return-type Constructedstatics\Box::n has no return type

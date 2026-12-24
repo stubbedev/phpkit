@@ -375,7 +375,7 @@ func (s *scanner) array(arr ast.Array) types.Type {
 
 func (s *scanner) shapeKey(k ast.Expr) types.Type {
 	t := s.valueType(k)
-	if t.Kind() == types.KindClassConst && t.Class() != token.TextNone {
+	if t.Kind() == types.KindClassConst {
 		return t
 	}
 	return s.arena.CastKey(t)
