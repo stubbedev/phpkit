@@ -183,6 +183,10 @@ type Analyzer struct {
 	spareEffects    []*effects
 	distinct        []Issue
 	distinctTexts   []string
+	distinctNext    []int
+	issueSites      map[issueSite]int
+	siteMessages    map[sitedMessage]int
+	passCounts      map[issueSite]passCount
 	keptBinds       []bound
 	deferredUnrolls int
 }
@@ -710,9 +714,10 @@ func (a *Analyzer) traitBodies(trait codex.Class, decl symbols.ClassDecl, users 
 }
 
 func (a *Analyzer) traitIssues(issues []Issue, passes []int, mark int) []Issue {
+	reporting := a.passesReporting(issues, passes, mark)
 	var out []Issue
 	for _, issue := range a.distinctIssues(issues) {
-		if consensusCodes.has(issue.Code) && !everyPass(issues, passes, mark, issue) {
+		if consensusCodes.has(issue.Code) && reporting[siteOf(issue)].passes != len(passes) {
 			continue
 		}
 		out = append(out, issue)
@@ -720,34 +725,91 @@ func (a *Analyzer) traitIssues(issues []Issue, passes []int, mark int) []Issue {
 	return out
 }
 
+type issueSite struct {
+	span ast.Span
+	code Code
+}
+
+func siteOf(issue Issue) issueSite { return issueSite{span: issue.Span, code: issue.Code} }
+
+type sitedMessage struct {
+	site    issueSite
+	message string
+}
+
+type passCount struct{ passes, last int }
+
+const (
+	noIssue = -1 - iota
+	unsaidIssue
+)
+
 func (a *Analyzer) distinctIssues(issues []Issue) []Issue {
-	out, messages := a.distinct[:0], a.distinctTexts[:0]
+	out, messages, next := a.distinct[:0], a.distinctTexts[:0], a.distinctNext[:0]
+	if a.issueSites == nil {
+		a.issueSites, a.siteMessages = map[issueSite]int{}, map[sitedMessage]int{}
+	}
+	sites, said := a.issueSites, a.siteMessages
+	clear(sites)
+	clear(said)
 	for _, issue := range issues {
-		if slices.Contains(out, issue) {
+		site := siteOf(issue)
+		first, held := sites[site]
+		if !held {
+			sites[site] = len(out)
+			out, messages, next = append(out, issue), append(messages, token.TextNone), append(next, unsaidIssue)
 			continue
 		}
-		message := token.TextNone
-		repeated := false
-		for i, other := range out {
-			if other.Span != issue.Span || other.Code != issue.Code || issue.differsInClass(other) {
-				continue
-			}
-			if message == token.TextNone {
-				message = issue.Message()
-			}
-			if messages[i] == token.TextNone {
-				messages[i] = other.Message()
-			}
-			if repeated = messages[i] == message; repeated {
-				break
-			}
+		if next[first] == unsaidIssue {
+			messages[first], next[first] = out[first].Message(), noIssue
+			said[sitedMessage{site, messages[first]}] = first
 		}
-		if !repeated {
-			out, messages = append(out, issue), append(messages, message)
+		key := sitedMessage{site, issue.Message()}
+		head, known := said[key]
+		if !known {
+			head = noIssue
+		}
+		if repeats(issue, out, next, head) {
+			continue
+		}
+		said[key] = len(out)
+		out, messages, next = append(out, issue), append(messages, key.message), append(next, head)
+	}
+	a.distinct, a.distinctTexts, a.distinctNext = out, messages, next
+	return out
+}
+
+func repeats(issue Issue, kept []Issue, next []int, at int) bool {
+	for ; at != noIssue; at = next[at] {
+		if !issue.differsInClass(kept[at]) {
+			return true
 		}
 	}
-	a.distinct, a.distinctTexts = out, messages
-	return out
+	return false
+}
+
+func (a *Analyzer) passesReporting(issues []Issue, passes []int, mark int) map[issueSite]passCount {
+	if a.passCounts == nil {
+		a.passCounts = map[issueSite]passCount{}
+	}
+	reporting := a.passCounts
+	clear(reporting)
+	for pass, start := range passes {
+		end := mark + len(issues)
+		if pass+1 < len(passes) {
+			end = passes[pass+1]
+		}
+		for _, issue := range issues[start-mark : end-mark] {
+			if !consensusCodes.has(issue.Code) {
+				continue
+			}
+			site := siteOf(issue)
+			if r := reporting[site]; r.passes == 0 || r.last != pass {
+				reporting[site] = passCount{passes: r.passes + 1, last: pass}
+			}
+		}
+	}
+	return reporting
 }
 
 func distinctReports(issues []Issue) []Issue {
@@ -758,21 +820,6 @@ func distinctReports(issues []Issue) []Issue {
 		}
 	}
 	return out
-}
-
-func everyPass(issues []Issue, passes []int, mark int, issue Issue) bool {
-	for i, start := range passes {
-		end := mark + len(issues)
-		if i+1 < len(passes) {
-			end = passes[i+1]
-		}
-		if !slices.ContainsFunc(issues[start-mark:end-mark], func(other Issue) bool {
-			return other.Span == issue.Span && other.Code == issue.Code
-		}) {
-			return false
-		}
-	}
-	return true
 }
 
 func (a *Analyzer) classNamed(name string) (codex.Class, bool) {
