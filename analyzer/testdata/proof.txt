@@ -174,6 +174,43 @@ docbranches.php:17:9 invalid-return-statement DocBranches\native returns mixed, 
 docbranches.php:26:10 impossible-condition is_string($x) is always false
 docbranches.php:29:16 invalid-property-access property $length accessed on string
 docbranches.php:29:9 invalid-return-statement DocBranches\otherwise returns mixed, declared int
+documenteddead.php:8:9 redundant-condition is_int($x) is always true
+documenteddead.php:11:5 unreachable-code code after if is unreachable
+documenteddead.php:11:10 mixed-property-access property $length accessed on mixed
+documenteddead.php:12:19 invalid-argument argument $string of strlen expects string, mixed given
+documenteddead.php:12:12 invalid-operand + on int<0, max> and mixed
+documenteddead.php:18:9 redundant-condition is_int($x) is always true
+documenteddead.php:23:5 unreachable-code code after if is unreachable
+documenteddead.php:23:31 mixed-property-access property $name accessed on mixed
+documenteddead.php:23:31 invalid-argument argument $message of LogicException::__construct expects string, mixed given
+documenteddead.php:21:9 missing-throws-docblock DocumentedDead\elseThrows can throw RuntimeException, which it does not declare
+documenteddead.php:23:5 missing-throws-docblock DocumentedDead\elseThrows can throw LogicException, which it does not declare
+documenteddead.php:32:9 redundant-condition $x === 'b' is always true
+documenteddead.php:32:5 missing-return-statement DocumentedDead\noReturn can end without returning int
+documenteddead.php:46:5 unreachable-code code after switch is unreachable
+documenteddead.php:46:12 invalid-property-access property $length accessed on string
+documenteddead.php:46:5 invalid-return-statement DocumentedDead\switched returns mixed, declared int
+documenteddead.php:52:5 missing-throws-docblock DocumentedDead\fail can throw RuntimeException, which it does not declare
+documenteddead.php:66:5 unproven-var-tag nothing shows that $s has the type string of its @var: it is string|null
+documenteddead.php:67:13 redundant-condition is_string($s) is always true
+documenteddead.php:70:9 unreachable-code code after if is unreachable
+documenteddead.php:70:14 null-property-access property $foo accessed on null
+documenteddead.php:70:14 mixed-conversion echo cannot convert mixed
+documenteddead.php:74:5 unreachable-code code after if is unreachable
+documenteddead.php:74:12 null-property-access property $bar accessed on null
+documenteddead.php:74:5 invalid-return-statement DocumentedDead\nested returns mixed, declared int
+documenteddead.php:81:13 redundant-condition is_int($x) is always true
+documenteddead.php:84:9 unreachable-code code after if is unreachable
+documenteddead.php:84:14 mixed-property-access property $foo accessed on mixed
+documenteddead.php:84:14 mixed-conversion echo cannot convert mixed
+documenteddead.php:92:9 redundant-condition is_int($x) is always true
+documenteddead.php:95:5 unreachable-code code after if is unreachable
+documenteddead.php:104:5 unreachable-code code after if is unreachable
+documenteddead.php:104:5 missing-throws-docblock DocumentedDead\fine can throw InvalidArgumentException, which it does not declare
+documenteddead.php:123:5 unreachable-code code after fail is unreachable
+documenteddead.php:120:26 unused-local-parameter DocumentedDead\straight never uses its parameter $x
+documenteddead.php:132:9 redundant-condition is_int($x) is always true
+documenteddead.php:137:54 missing-return-statement function can end without returning int
 hostile.php:27:1 unset-property property Hostile\Lazy::$size has no default value and the constructor does not always set it
 hostile.php:46:16 unproven-offset nothing shows that the offset string exists on array<string, int>
 hostile.php:52:5 invalid-return-statement Hostile\magicMissing returns mixed, declared int

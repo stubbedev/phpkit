@@ -396,7 +396,9 @@ func (a *Analyzer) walkBody(body ast.Block, s *scope) {
 	a.reportMixedAssignments(mixed)
 	a.endReferences(s)
 	if !s.exited {
-		a.missingReturn(body, a.flow.returned[returned:])
+		if s.dead == 0 || a.fn.member == (codex.Member{}) || !a.fn.member.Native().IsNil() {
+			a.missingReturn(body, a.flow.returned[returned:])
+		}
 		a.flow.returned = append(a.flow.returned, a.arena.Void())
 	}
 	a.flow.mixedResult = false
@@ -428,7 +430,7 @@ func (a *Analyzer) walkBody(body ast.Block, s *scope) {
 }
 
 func (a *Analyzer) block(stmts ast.Nodes[ast.Stmt], s *scope) {
-	live := !s.exited
+	live, dead := !s.exited, s.dead
 	if !live {
 		for _, st := range stmts.All() {
 			a.noteSkipped(st, true)
@@ -445,6 +447,10 @@ func (a *Analyzer) block(stmts ast.Nodes[ast.Stmt], s *scope) {
 			a.land(l.Name().Span().Text(a.src.Text), s)
 			live = !s.exited
 		}
+		if live && last != (ast.Stmt{}) && (s.exited || s.dead > dead) && reachable(st) {
+			a.report(named(UnreachableCode, st.Span(), terminator(last, a.src.Text)))
+			live = false
+		}
 		if !s.exited {
 			a.flow.last = 0
 			if i+1 < stmts.Len() && a.exemptsLast() {
@@ -457,10 +463,6 @@ func (a *Analyzer) block(stmts ast.Nodes[ast.Stmt], s *scope) {
 			a.flow.mixed.leaveStatement(st, lost, s)
 			last = st
 			continue
-		}
-		if live && reachable(st) {
-			a.report(named(UnreachableCode, st.Span(), terminator(last, a.src.Text)))
-			live = false
 		}
 		a.declaration(st.Node(), s)
 	}

@@ -620,11 +620,24 @@ func (a *Analyzer) ifStmt(i ast.If, s *scope) {
 	a.absorb(then, rest)
 	a.release(rest)
 	if then.dead > s.dead {
-		then.exited, then.dead, then.nativeDead = true, s.dead, s.nativeDead
+		natively := then.nativeDead > s.nativeDead
+		then.dead, then.nativeDead = s.dead, s.nativeDead
+		a.leaveDocumented(then, natively)
 	}
 	a.replace(s, then)
 	a.addFacts(s, a.learned[mark:])
 	a.learned = a.learned[:mark]
+}
+
+// leaveDocumented ends a scope that the doc types show nothing reaches. Where
+// the native types let PHP go on, so does the scope, as a dead one.
+func (a *Analyzer) leaveDocumented(s *scope, natively bool) {
+	if natively || a.strict&StrictNativeBranches == 0 {
+		s.exited = true
+		return
+	}
+	a.nativeVariables(s)
+	s.dead = max(s.dead, documentedDead)
 }
 
 func (a *Analyzer) subjectOf(cond ast.Expr) (string, bool, bool) {

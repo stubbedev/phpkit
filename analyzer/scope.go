@@ -89,6 +89,8 @@ type teller struct {
 	scalar  bool
 }
 
+const documentedDead = 1
+
 type scope struct {
 	vars       []variable
 	facts      []fact

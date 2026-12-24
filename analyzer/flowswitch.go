@@ -41,7 +41,14 @@ func (a *Analyzer) switchStmt(sw ast.Switch, s *scope) {
 		a.block(c.Stmts(), branch)
 		a.replace(after, branch)
 	}
-	if !matched.exhausted {
+	switch {
+	case !matched.exhausted:
+		a.absorb(after, rest)
+	case !matched.natively.exhausted && a.strict&StrictNativeBranches != 0:
+		if v, ok := ast.As[ast.Variable](assigned(matched.subject)); ok && !matched.remaining.native.IsNil() {
+			rest.set(ast.VariableName(a.src.Text, v), certain(matched.remaining.native))
+		}
+		a.leaveDocumented(rest, false)
 		a.absorb(after, rest)
 	}
 	a.replace(s, after)
