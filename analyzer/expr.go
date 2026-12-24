@@ -564,10 +564,8 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 		assigned := a.evaluate(as.Value(), s)
 		a.checkCoalesceNeeded(coalescing{op: op, left: as.Target(), right: as.Value(), held: held, fallback: assigned.typ}, s)
 		a.checkCoalescedOffsetValue(as.Target(), assigned.typ, s)
-		if a.strict&StrictMixed != 0 {
-			if offset, ok := a.compoundOffset(as.Target(), s); ok {
-				a.checkOpenOffset(offset)
-			}
+		if offset, ok := a.compoundOffset(as.Target(), s); ok {
+			a.checkCompoundContainer(offset)
 		}
 		value := a.withoutNull(current).with(assigned, a.unionOf)
 		silenced := codes(InvalidOffsetValue)
@@ -587,7 +585,7 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 	}
 	silenced := codes(InvalidOffsetWrite, InvalidArrayAccess)
 	if offset, ok := a.compoundOffset(as.Target(), s); ok {
-		a.checkOpenOffset(offset)
+		a.checkCompoundContainer(offset)
 		if a.compoundOffsetMaybeHeld(offset) {
 			silenced = codes(InvalidArrayAccess)
 		}

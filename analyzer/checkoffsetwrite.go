@@ -191,13 +191,19 @@ func (a *Analyzer) compoundOffset(target ast.Expr, s *scope) (compoundOffset, bo
 	return o, !isUnknown(o.container) && !isUnknown(o.key)
 }
 
-func (a *Analyzer) checkOpenOffset(o compoundOffset) {
-	if a.strict&StrictMixed == 0 || !a.anyOf(o.container, unboundTemplate) {
+func (a *Analyzer) checkCompoundContainer(o compoundOffset) {
+	open := a.strict&StrictMixed != 0 && a.anyOf(o.container, unboundTemplate)
+	if !open && !a.mayRefuseOffset(o.container) {
 		return
 	}
 	if a.anyOf(o.container, func(atom types.Type) bool { return !unboundTemplate(atom) && a.mayHold(atom, o.key) }) {
 		a.report(typed(InvalidOffsetWrite, o.at, o.key.Describe(), o.container))
 	}
+}
+
+func (a *Analyzer) mayRefuseOffset(container types.Type) bool {
+	return a.strict&StrictMaybes != 0 && !container.Benevolent() &&
+		a.anyOf(container, func(atom types.Type) bool { return !a.offsetAccessible(atom) && !a.maybeOffsetAccessible(atom) })
 }
 
 func (a *Analyzer) compoundOffsetMaybeHeld(o compoundOffset) bool {
