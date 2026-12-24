@@ -1,3 +1,36 @@
+declaredreturns.php:20:39 invalid-template-variance template type TValue is declared covariant but occurs in invariant position in property DeclaredReturns\Bag::$items
+declaredreturns.php:27:16 unsafe-generic-instantiation new static() in generic DeclaredReturns\Bag is unsafe: a subclass can fix the type arguments
+declaredreturns.php:33:16 unsafe-generic-instantiation new static() in generic DeclaredReturns\Bag is unsafe: a subclass can fix the type arguments
+declaredreturns.php:39:16 unsafe-generic-instantiation new static() in generic DeclaredReturns\Bag is unsafe: a subclass can fix the type arguments
+declaredreturns.php:39:9 invalid-return-statement DeclaredReturns\Bag::keyed returns static(DeclaredReturns\Bag<int<0, max>, TValue>), declared static(DeclaredReturns\Bag<string, TValue>)
+declaredreturns.php:36:9 invalid-return-declaration DeclaredReturns\Bag::keyed declares the return type static(DeclaredReturns\Bag<string, TValue>) but returns static(DeclaredReturns\Bag<int<0, max>, TValue>)
+declaredreturns.php:65:9 possibly-invalid-return-statement DeclaredReturns\Bag::text returns 'text', declared TValue
+declaredreturns.php:62:9 invalid-return-declaration DeclaredReturns\Bag::text declares the return type TValue but returns 'text'
+declaredreturns.php:78:9 invalid-return-statement DeclaredReturns\Own::other returns DeclaredReturns\Circle, declared DeclaredReturns\Own
+declaredreturns.php:76:30 invalid-return-declaration DeclaredReturns\Own::other declares the return type DeclaredReturns\Own but returns DeclaredReturns\Circle
+declaredreturns.php:99:5 possibly-invalid-return-statement DeclaredReturns\replaced returns 'text', declared T
+declaredreturns.php:95:4 invalid-return-declaration DeclaredReturns\replaced declares the return type T but returns 'text'
+declaredreturns.php:97:25 unused-local-parameter DeclaredReturns\replaced never uses its parameter $value
+declaredreturns.php:113:5 possibly-invalid-return-statement DeclaredReturns\sometimes returns 'text', declared T
+declaredreturns.php:105:4 invalid-return-declaration DeclaredReturns\sometimes declares the return type T but returns 'text'|T
+declaredreturns.php:133:5 possibly-invalid-return-statement DeclaredReturns\bounded returns DeclaredReturns\Circle, declared T
+declaredreturns.php:129:4 invalid-return-declaration DeclaredReturns\bounded declares the return type T but returns DeclaredReturns\Circle
+declaredreturns.php:131:25 unused-local-parameter DeclaredReturns\bounded never uses its parameter $value
+declaredreturns.php:144:9 possibly-invalid-return-statement DeclaredReturns\narrowed returns string, declared T
+declaredreturns.php:139:4 invalid-return-declaration DeclaredReturns\narrowed declares the return type T but returns string|T
+declaredreturns.php:157:5 possibly-invalid-return-statement DeclaredReturns\assignedLater returns 1|'a', declared string
+declaredreturns.php:150:37 invalid-return-declaration DeclaredReturns\assignedLater declares the return type string but returns 1|'a'
+declaredreturns.php:167:5 possibly-invalid-return-statement DeclaredReturns\assignedInLoop returns int<0, max>|(literal-string&non-falsy-string), declared string
+declaredreturns.php:178:5 possibly-invalid-return-statement DeclaredReturns\assignedInTry returns 'a'|int<0, max>, declared string
+declaredreturns.php:183:5 invalid-return-statement DeclaredReturns\assignedAsReturned returns int<0, max>, declared string
+declaredreturns.php:181:44 invalid-return-declaration DeclaredReturns\assignedAsReturned declares the return type string but returns int<0, max>
+declaredreturns.php:183:12 unread-variable variable $length is never read
+declaredreturns.php:188:5 possibly-invalid-return-statement DeclaredReturns\matched returns 2|'one', declared string
+declaredreturns.php:186:30 invalid-return-declaration DeclaredReturns\matched declares the return type string but returns 2|'one'
+declaredreturns.php:196:5 invalid-return-statement DeclaredReturns\anonymous returns class@anonymoustestdata/psalmstrict/declaredreturns.php:2916, declared DeclaredReturns\Circle
+declaredreturns.php:194:23 invalid-return-declaration DeclaredReturns\anonymous declares the return type DeclaredReturns\Circle but returns class@anonymoustestdata/psalmstrict/declaredreturns.php:2916
+declaredreturns.php:203:5 invalid-return-statement DeclaredReturns\named returns DeclaredReturns\Shape, declared DeclaredReturns\Circle
+declaredreturns.php:201:31 invalid-return-declaration DeclaredReturns\named declares the return type DeclaredReturns\Circle but returns DeclaredReturns\Shape
 dynamicmembers.php:44:5 missing-type-arguments DynamicMembers\Reads::known has parameter $value with generic ArrayObject but no type arguments
 dynamicmembers.php:9:9 dynamic-name-access a method is accessed by a dynamic name
 dynamicmembers.php:9:9 mixed-method-call method $name() called on mixed

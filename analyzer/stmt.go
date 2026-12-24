@@ -919,7 +919,11 @@ func (a *Analyzer) returnStmt(r ast.Return, s *scope) {
 			t = holding
 		}
 	}
+	reported := len(a.issues)
 	a.returnedValue(t, r.Span())
+	if len(a.issues) > reported {
+		a.misreturnsLater(t)
+	}
 }
 
 func (a *Analyzer) returnedValue(t types.Type, at ast.Span) {

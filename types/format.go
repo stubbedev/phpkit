@@ -436,7 +436,7 @@ func (t Type) appendElems(b []byte, v verbosity) []byte {
 }
 
 func appendOperand(b []byte, t Type, v verbosity) []byte {
-	if t.is(grouped) || t.Kind() == KindTemplate && t.has(flagNarrowed) {
+	if t.is(grouped) || t.Narrowed() {
 		return append(t.appendAt(append(b, token.CharLeftParen), v), token.CharRightParen)
 	}
 	return t.appendAt(b, v)
