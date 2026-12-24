@@ -251,6 +251,8 @@ indirect.php:45:36 possibly-numeric-key the key string may be a decimal integer,
 indirect.php:53:13 unset-property property App\Proof\Handler::$callback has no default value and the constructor does not always set it
 indirect.php:53:13 unwritten-property private property App\Proof\Handler::$callback is never written
 indirect.php:65:16 possible-integer-overflow int + int can leave the integer range and become a float
+methodguards.php:36:9 non-existent-method method MethodGuards\Service::prepare() does not exist
+methodguards.php:42:13 non-existent-method method MethodGuards\Service::finish() does not exist
 raised.php:9:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 raised.php:22:12 uncaught-error DivisionByZeroError can be thrown here, and nothing catches or declares it
 raised.php:28:5 uncaught-error TypeError can be thrown here, and nothing catches or declares it

@@ -3116,6 +3116,7 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool
 	a.staticCalledOn(m, d)
 	a.noteCall(m.Expr(), d)
 	args := a.arguments(m.Args(), s, d)
+	guarded := a.methodGuarded(m.Object(), name, s)
 	a.calledThrows(m.Expr(), d, args)
 	defer a.dropArguments(args)
 	a.argumentsWritten(d, args, s)
@@ -3137,7 +3138,6 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool
 		a.unusedResult(m.Expr(), d, args)
 	}
 	defer a.leaveCallee(a.enterCallee(m.ID()))
-	guarded := a.methodGuarded(m.Object(), name, s)
 	if guarded {
 		outer := a.silence(codes(NonExistentMethod, NonExistentMagicMethod))
 		defer func() { a.silent = outer }()
