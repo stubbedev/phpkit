@@ -2909,6 +2909,9 @@ keyedreads.php:17:54 invalid-argument argument $values of PHPStan\dumpType expec
 keyedreads.php:17:71 undefined-array-index offset -1 does not exist on list<string>
 keyedreads.php:17:71 mixed-conversion echo cannot convert mixed
 keyedreads.php:18:13 impossible-isset $list[-1] in isset() is never set
+keywordclassconditions.php:21:23 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string given
+keywordclassconditions.php:22:23 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
+keywordclassconditions.php:23:23 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int|string given
 literalconditions.php:8:15 invalid-array-access offset int accessed on list<string>|false
 literalconditions.php:8:40 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<string>|false given
 literalconditions.php:9:15 invalid-array-access offset 0 accessed on list<string>|false

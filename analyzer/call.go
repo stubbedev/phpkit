@@ -978,7 +978,7 @@ func (a *Analyzer) conditionalsOf(t types.Type, s conditionSubjects) types.Type 
 		if atom.Kind() != types.KindConditional {
 			return types.Type{}, false
 		}
-		target := a.bind(atom.Target(), binds, c)
+		target := a.expand(a.bind(atom.Target(), binds, c))
 		subject := atom.Subject()
 		inThen, inElse := s, s
 		switch subject.Kind() {
