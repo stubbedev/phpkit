@@ -1245,6 +1245,26 @@ comparisonorder.php:71:10 mixed-class-constant-fetch constant class fetched on m
 comparisonorder.php:71:10 mixed-property-access property $z accessed on mixed
 comparisonorder.php:71:10 mixed-conversion echo cannot convert mixed
 comparisonorder.php:81:5 mismatched-var-tag @var of $a is callable, which the assigned (callable(int): bool)|string does not allow
+compoundappends.php:8:5 invalid-offset-write offset [] cannot be written to list<string>|false
+compoundappends.php:8:5 append-read $e[] reads from an offset that only a write can create
+compoundappends.php:8:5 invalid-array-access offset [] accessed on list<string>|false
+compoundappends.php:15:5 invalid-offset-write offset [] cannot be written to list<string>|false
+compoundappends.php:15:5 invalid-array-access offset [] accessed on list<string>|false
+compoundappends.php:22:5 invalid-offset-write offset [] cannot be written to list<string>|string
+compoundappends.php:22:5 append-read $e[] reads from an offset that only a write can create
+compoundappends.php:29:5 invalid-offset-write offset [] cannot be written to int|list<int>
+compoundappends.php:29:5 append-read $e[] reads from an offset that only a write can create
+compoundappends.php:29:5 invalid-array-access offset [] accessed on int|list<int>
+compoundappends.php:36:5 invalid-offset-write offset [] cannot be written to list<string>|false
+compoundappends.php:36:5 append-read $e['a'][] reads from an offset that only a write can create
+compoundappends.php:36:5 invalid-array-access offset [] accessed on list<string>|false
+compoundappends.php:43:5 append-read $e[] reads from an offset that only a write can create
+compoundappends.php:50:5 append-read $e[] reads from an offset that only a write can create
+compoundappends.php:57:5 append-read $e[] reads from an offset that only a write can create
+compoundappends.php:63:5 append-read $e[] reads from an offset that only a write can create
+compoundappends.php:63:5 invalid-array-access offset [] accessed on object
+compoundappends.php:64:5 append-read $s[] reads from an offset that only a write can create
+compoundappends.php:64:5 invalid-array-access offset [] accessed on stdClass
 compoundoffsets.php:4:1 too-wide-return-type Compoundoffsets\code never returns false, so it can be removed from the return type
 compoundoffsets.php:7:18 invalid-offset-write offset int cannot be written to list<string>|false
 compoundoffsets.php:7:18 invalid-array-access offset int accessed on list<string>|false
@@ -1255,8 +1275,9 @@ compoundoffsets.php:10:18 invalid-offset-write offset int cannot be written to l
 compoundoffsets.php:10:18 invalid-array-access offset int accessed on list<string>|false
 compoundoffsets.php:11:45 invalid-offset-write offset int cannot be written to list<string>|false
 compoundoffsets.php:11:45 invalid-array-access offset int accessed on list<string>|false
+compoundoffsets.php:12:18 invalid-offset-write offset [] cannot be written to list<string>|false
 compoundoffsets.php:12:18 append-read $e[] reads from an offset that only a write can create
-compoundoffsets.php:12:18 invalid-array-access offset  accessed on list<string>|false
+compoundoffsets.php:12:18 invalid-array-access offset [] accessed on list<string>|false
 compoundoffsets.php:13:18 invalid-array-access offset 'q' accessed on list<string>|false
 compoundoffsets.php:13:18 invalid-operand . on mixed and 'x'
 compoundoffsets.php:14:18 invalid-offset-write offset int cannot be written to list<string>|false

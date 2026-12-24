@@ -59,7 +59,7 @@ func (a *Analyzer) checkOffsetWrite(d ast.ArrayDimFetch, container, key, value t
 		return
 	}
 	if a.writtenOffsetInaccessible(d, container, s) {
-		a.report(typed(InvalidArrayAccess, d.Span(), writtenOffset(d, key, a.src.Text), container))
+		a.report(typed(InvalidArrayAccess, d.Span(), offsetText(d, key, a.src.Text), container))
 	} else {
 		a.checkWrittenKey(d, container, key)
 		a.checkWrittenValue(d, container, value)
@@ -93,7 +93,7 @@ func (a *Analyzer) checkFailedContainers(d ast.ArrayDimFetch, s *scope) {
 			a.quiet++
 			key := a.expr(d.Dim(), s)
 			a.quiet--
-			a.report(typed(MixedArrayAccess, d.Span(), writtenOffset(d, key, a.src.Text), a.arena.Mixed(types.MixedAny)))
+			a.report(typed(MixedArrayAccess, d.Span(), offsetText(d, key, a.src.Text), a.arena.Mixed(types.MixedAny)))
 		}
 		d = inner
 	}
@@ -200,9 +200,47 @@ func (a *Analyzer) checkCompoundContainer(o compoundOffset) {
 	}
 }
 
+func appends(target ast.Expr) bool {
+	d, ok := ast.As[ast.ArrayDimFetch](target)
+	return ok && d.Dim().IsNil()
+}
+
+func (a *Analyzer) checkCompoundAppend(target ast.Expr, s *scope) {
+	if !a.reports(codes(InvalidOffsetWrite)) {
+		return
+	}
+	d := ast.Narrow[ast.ArrayDimFetch](target)
+	a.quiet++
+	container := a.expr(d.Array(), s)
+	a.quiet--
+	if isUnknown(container) && !a.uncheckedMixed(container) || !isUnknown(container) && a.refusesAppend(container) {
+		a.report(typed(InvalidOffsetWrite, d.Span(), appendedOffset, container))
+	}
+}
+
+func (a *Analyzer) refusesAppend(container types.Type) bool {
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	a.typeBuf = a.receivers(container, a.typeBuf)
+	refuses := func(atom types.Type) bool {
+		if unboundTemplate(atom) {
+			return a.strict&StrictMixed != 0
+		}
+		return isString(atom) || a.neverOffsetAccessible(atom)
+	}
+	if a.lenientUnion(container) {
+		return !slices.ContainsFunc(a.typeBuf[mark:], func(atom types.Type) bool { return !refuses(atom) })
+	}
+	return slices.ContainsFunc(a.typeBuf[mark:], refuses)
+}
+
 func (a *Analyzer) mayRefuseOffset(container types.Type) bool {
 	return a.strict&StrictMaybes != 0 && !container.Benevolent() &&
-		a.anyOf(container, func(atom types.Type) bool { return !a.offsetAccessible(atom) && !a.maybeOffsetAccessible(atom) })
+		a.anyOf(container, a.neverOffsetAccessible)
+}
+
+func (a *Analyzer) neverOffsetAccessible(atom types.Type) bool {
+	return !a.offsetAccessible(atom) && !a.maybeOffsetAccessible(atom)
 }
 
 func (a *Analyzer) compoundOffsetMaybeHeld(o compoundOffset) bool {

@@ -336,7 +336,7 @@ func (a *Analyzer) offsetRead(d ast.ArrayDimFetch, array, key types.Type) {
 	array = a.openly(array)
 	if isUnknown(array) {
 		if !a.uncheckedMixed(array) {
-			a.report(typed(MixedArrayAccess, d.Span(), offsetText(d.Dim(), key, a.src.Text), array))
+			a.report(typed(MixedArrayAccess, d.Span(), offsetText(d, key, a.src.Text), array))
 		}
 		return
 	}
@@ -348,7 +348,7 @@ func (a *Analyzer) offsetRead(d ast.ArrayDimFetch, array, key types.Type) {
 	}
 	if a.offsetInaccessible(array) {
 		if a.undefinedRead == definedRead || a.offsetAccessIllegal(array) || a.unsetsBesideArray(array) {
-			a.report(typed(InvalidArrayAccess, d.Span(), offsetText(d.Dim(), key, a.src.Text), array))
+			a.report(typed(InvalidArrayAccess, d.Span(), offsetText(d, key, a.src.Text), array))
 		}
 		if !a.infersFromValidParts() {
 			return
@@ -614,18 +614,14 @@ func constant(e ast.Expr) bool {
 	return false
 }
 
-func writtenOffset(d ast.ArrayDimFetch, key types.Type, src string) string {
-	if d.Dim().IsNil() {
+func offsetText(d ast.ArrayDimFetch, key types.Type, src string) string {
+	switch {
+	case d.Dim().IsNil():
 		return appendedOffset
-	}
-	return offsetText(d.Dim(), key, src)
-}
-
-func offsetText(dim ast.Expr, key types.Type, src string) string {
-	if !key.IsNil() {
+	case !key.IsNil():
 		return key.String()
 	}
-	return dim.Span().Text(src)
+	return d.Dim().Span().Text(src)
 }
 
 func (a *Analyzer) offsetExists(array, key types.Type) bool {

@@ -575,6 +575,9 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 		assigned := a.evaluate(as.Value(), s)
 		a.checkCoalesceNeeded(coalescing{op: op, left: as.Target(), right: as.Value(), held: held, fallback: assigned.typ}, s)
 		a.checkCoalescedOffsetValue(as.Target(), assigned.typ, s)
+		if appends(as.Target()) {
+			a.checkCompoundAppend(as.Target(), s)
+		}
 		if offset, ok := a.compoundOffset(as.Target(), s); ok {
 			a.checkCompoundContainer(offset)
 		}
@@ -598,6 +601,9 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 		return value.typ
 	}
 	silenced := codes(InvalidOffsetWrite, InvalidArrayAccess)
+	if appends(as.Target()) {
+		a.checkCompoundAppend(as.Target(), s)
+	}
 	if offset, ok := a.compoundOffset(as.Target(), s); ok {
 		a.checkCompoundContainer(offset)
 		if a.compoundOffsetMaybeHeld(offset) {
@@ -1860,7 +1866,9 @@ func (a *Analyzer) binary(op token.Kind, left, right ast.Expr, s *scope) types.T
 	}
 	l, r := a.expr(left, s), a.expr(right, s)
 	at := ast.Span{Start: left.Span().Start, End: right.Span().End}
-	a.operands(op, l, r, at)
+	if !appends(left) {
+		a.operands(op, l, r, at)
+	}
 	a.numericOperands(op, l, r, at)
 	a.convertedOperands(op, valuedOperand{l, left}, valuedOperand{r, right}, at)
 	if op == token.Dot {
@@ -2846,7 +2854,7 @@ func (a *Analyzer) offsetWrite(d ast.ArrayDimFetch, container, key, value types.
 	a.arrayKey(container, key, d.Dim())
 	if container.Kind() == types.KindMixed {
 		if _, known := a.pathType(d.Expr(), s); !known && !a.uncheckedMixed(container) && !a.typeless(d.Array(), s) {
-			a.report(typed(MixedArrayAccess, d.Span(), writtenOffset(d, key, a.src.Text), container))
+			a.report(typed(MixedArrayAccess, d.Span(), offsetText(d, key, a.src.Text), container))
 		}
 		return
 	}
