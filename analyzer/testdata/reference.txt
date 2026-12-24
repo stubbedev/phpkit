@@ -2335,6 +2335,8 @@ generictags.php:211:25 invalid-docblock-tag @phpstan-extends names GenericTags\G
 generictags.php:212:28 invalid-docblock-tag @phpstan-implements names GenericTags\GI, which enum GenericTags\B6 does not directly extend or implement
 generictags.php:213:28 invalid-docblock-tag @phpstan-implements names GenericTags\PI, which enum GenericTags\B7 does not directly extend or implement
 generictags.php:214:30 invalid-docblock-tag @phpstan-implements names GenericTags\Nope, which class GenericTags\B8 does not directly extend or implement
+genericvartags.php:19:5 mismatched-var-tag @var of $wider is Genericvartags\Box<int|string>, which the assigned Genericvartags\Box<int> does not allow
+genericvartags.php:25:5 mismatched-var-tag @var of $other is Genericvartags\Box<float>, which the assigned Genericvartags\Box<int|string> does not allow
 globaljoins.php:11:13 disallowed-construct empty() is not allowed
 globaljoins.php:23:10 mixed-conversion echo cannot convert mixed
 globaljoins.php:25:10 non-nullable-coalesce $GLOBALS['loaded'] on the left side of ?? is always set and never null

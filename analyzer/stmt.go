@@ -240,7 +240,7 @@ func (a *Analyzer) varTagFits(e ast.Expr, native, annotated types.Type) bool {
 	case a.allOf(native, constantValue):
 		return a.varTagMaybeFits(native, annotated)
 	}
-	return a.check.Contains(a.classesOnly(native), annotated)
+	return a.check.ContainsCovariant(a.arena.WithoutInstances(native), annotated)
 }
 
 func (a *Analyzer) classesOnly(t types.Type) types.Type {

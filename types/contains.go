@@ -32,6 +32,7 @@ type Checker struct {
 	assumed     []assumption
 	accepting   bool
 	sameArity   bool
+	covariant   bool
 	strictMixed StrictMixed
 }
 
@@ -80,6 +81,13 @@ func (c *Checker) Contains(container, input Type) bool {
 	c.depth++
 	defer c.leave()
 	return c.contains(container, input)
+}
+
+func (c *Checker) ContainsCovariant(container, input Type) bool {
+	outer := c.covariant
+	c.covariant = true
+	defer func() { c.covariant = outer }()
+	return c.Contains(container, input)
 }
 
 func (c *Checker) Accepts(container, input Type) bool {
@@ -567,6 +575,9 @@ func (c *Checker) inNamed(y, x Type) bool {
 			got = inner
 		}
 		variance := c.h.Variance(y.Class(), i)
+		if c.covariant && variance == Invariant {
+			variance = Covariant
+		}
 		inherited := !hasArgument(x, got)
 		if projected, inner, ok := want.Projection(); ok {
 			if inner.IsNil() {
