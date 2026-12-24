@@ -5248,6 +5248,9 @@ unknownreceivers.php:34:33 non-existent-class class Unknownreceivers\Missing doe
 unknownreceivers.php:38:16 non-existent-class class Unknownreceivers\Missing does not exist
 unknownreceivers.php:38:9 possibly-invalid-return-statement Unknownreceivers\Handler::touch returns bool|Unknownreceivers\Store, declared bool
 unknownreceivers.php:43:16 non-existent-class class Unknownreceivers\Missing does not exist
+unresolvedstatic.php:19:16 unsafe-new-static new static() in Unresolvedstatic\Coll is unsafe: a subclass can change the constructor
+unresolvedstatic.php:19:9 invalid-return-statement Unresolvedstatic\Coll::fromJson returns static(Unresolvedstatic\Coll<array-key, mixed>), declared static(Unresolvedstatic\Coll<TKey, TValue>)
+unresolvedstatic.php:25:16 unsafe-new-static new static() in Unresolvedstatic\Coll is unsafe: a subclass can change the constructor
 unsealeddocs.php:9:34 invalid-docblock phpdoc: expected ">", found ","
 unsealeddocs.php:11:1 missing-iterable-value-type Unsealeddocs\f has parameter $c with no value type in iterable type array
 unsealeddocs.php:11:1 missing-iterable-value-type Unsealeddocs\f has parameter $e with no value type in iterable type list

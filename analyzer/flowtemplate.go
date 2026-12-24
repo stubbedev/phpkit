@@ -132,7 +132,7 @@ func (a *Analyzer) unconstrainedSite(site *templateSite, resolve func(types.Type
 	case !isUnknown(site.template.Bound()):
 		return resolve(a.resolvedBound(site.template.Bound(), nil))
 	}
-	return a.arena.Mixed(types.MixedAny)
+	return a.arena.ExplicitMixed()
 }
 
 func (a *Analyzer) unmarked(t types.Type) types.Type {

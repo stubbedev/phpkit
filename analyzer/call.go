@@ -2753,14 +2753,8 @@ func (a *Analyzer) construct(n ast.New, k codex.Class, late types.Late, property
 		return object
 	}
 	unknown := a.arena.ExplicitMixed()
-	if hasCtor && templatedParams(ctor.Member()) {
-		switch {
-		case len(binds) > 0 || !codex.ClassKeyword(n.Class(), a.src.Text):
-		case late == types.Static:
-			return a.unresolvedStatic(k)
-		default:
-			return object
-		}
+	if hasCtor && templatedParams(ctor.Member()) && len(binds) == 0 && late != types.Static && codex.ClassKeyword(n.Class(), a.src.Text) {
+		return object
 	}
 	resolved := slices.ContainsFunc(binds, func(b bound) bool { return strings.EqualFold(b.template.Owner(), k.Name()) })
 	if !resolved && !property.IsNil() {
@@ -2794,15 +2788,6 @@ func templatedParams(m codex.Member) bool {
 		}
 	}
 	return false
-}
-
-func (a *Analyzer) unresolvedStatic(k codex.Class) types.Type {
-	mark := len(a.typeBuf)
-	defer func() { a.typeBuf = a.typeBuf[:mark] }()
-	for range k.Decl().NumTemplates() {
-		a.typeBuf = append(a.typeBuf, a.arena.Mixed(types.MixedAny))
-	}
-	return a.arena.Named(k.Name(), types.Static, a.typeBuf[mark:]...)
 }
 
 func (a *Analyzer) unconstrained(t codex.Template, unknown types.Type) types.Type {
