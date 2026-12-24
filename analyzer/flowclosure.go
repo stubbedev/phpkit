@@ -273,7 +273,7 @@ func (a *Analyzer) markedClosure(t types.Type) *closureSite {
 		if !isClosureMarker(param) {
 			continue
 		}
-		at, err := strconv.Atoi(param.Name())
+		at, err := strconv.ParseUint(param.Name(), 10, 32)
 		if err != nil {
 			panic(err)
 		}
