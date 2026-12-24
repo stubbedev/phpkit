@@ -1777,6 +1777,11 @@ exceptionhandlers.php:53:9 non-boolean-condition ! expects a boolean, callable|n
 exceptionhandlers.php:54:10 array-to-string-conversion echo converts callable to a string
 excludedassertions.php:49:40 impossible-condition self::allowed($type) is always false
 excludedassertions.php:78:16 impossible-condition $type instanceof NamedObject is always false
+excludedclassnames.php:19:41 impossible-condition $c::class === TNonEmptyLiteral::class is always false
+excludedclassnames.php:30:12 impossible-condition $c::class === TNonEmptyLiteral::class is always false
+excludedclassnames.php:25:1 too-wide-bool ExcludedClassNames\g is never true, so its type can be changed to false
+excludedclassnames.php:38:12 impossible-condition get_class($c) === TNonEmptyLiteral::class is always false
+excludedclassnames.php:33:1 too-wide-bool ExcludedClassNames\h is never true, so its type can be changed to false
 existingoffsets.php:7:40 possibly-invalid-array-offset array key $m might have the invalid type mixed
 existingoffsets.php:7:31 invalid-property-assignment-value property $c of Existingoffsets\T expects array<string, int>, non-empty-array<int> given
 existingoffsets.php:8:13 possibly-invalid-array-offset array key $m might have the invalid type mixed

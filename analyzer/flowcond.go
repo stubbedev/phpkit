@@ -32,7 +32,7 @@ func (a *Analyzer) conclude(e ast.Expr, t types.Type, mark int, s *scope) (types
 		}
 		a.condition(e, truth)
 	case ast.KindBinary:
-		truth = a.binaryTruth(ast.Narrow[ast.Binary](e), t, mark)
+		truth = a.binaryTruth(ast.Narrow[ast.Binary](e), t, mark, s)
 	case ast.KindUnary:
 		u := ast.Narrow[ast.Unary](e)
 		if u.Op() != token.Bang {
@@ -247,14 +247,14 @@ func (a *Analyzer) relation(t, against types.Type) types.Truth {
 	return types.MaybeTruthy
 }
 
-func (a *Analyzer) binaryTruth(b ast.Binary, held types.Type, mark int) decision {
+func (a *Analyzer) binaryTruth(b ast.Binary, held types.Type, mark int, s *scope) decision {
 	truth := undecidable
 	switch b.Op() {
 	case token.IsIdentical:
-		truth = a.decide(mark, func() types.Truth { return a.identity(b, mark) })
+		truth = a.decide(mark, func() types.Truth { return a.identity(b, mark, s) })
 		a.condition(b.Expr(), truth)
 	case token.IsNotIdentical:
-		truth = a.decide(mark, func() types.Truth { return negate(a.identity(b, mark)) })
+		truth = a.decide(mark, func() types.Truth { return negate(a.identity(b, mark, s)) })
 		a.condition(b.Expr(), truth)
 	case token.IsEqual:
 		truth = a.decide(mark, func() types.Truth { return a.looseEquality(b, mark) })
@@ -351,7 +351,7 @@ func negate(t types.Truth) types.Truth {
 	return t
 }
 
-func (a *Analyzer) identity(b ast.Binary, mark int) types.Truth {
+func (a *Analyzer) identity(b ast.Binary, mark int, s *scope) types.Truth {
 	l, lok := a.evaluatedType(b.Left(), mark)
 	r, rok := a.evaluatedType(b.Right(), mark)
 	if !lok || !rok || a.dynamic(b.Left()) || a.dynamic(b.Right()) {
@@ -360,7 +360,31 @@ func (a *Analyzer) identity(b ast.Binary, mark int) types.Truth {
 	if a.allOf(r, isNull) && a.maybeUnset(b.Left(), mark) || a.allOf(l, isNull) && a.maybeUnset(b.Right(), mark) {
 		return types.MaybeTruthy
 	}
-	return a.identical(l, r)
+	truth := a.identical(l, r)
+	if truth == types.MaybeTruthy && (a.namesRuledOutClass(b.Left(), r, s) || a.namesRuledOutClass(b.Right(), l, s)) {
+		return types.AlwaysFalsy
+	}
+	return truth
+}
+
+// namesRuledOutClass tells whether the class of an object is compared with
+// names of classes only, each of which an instanceof ruled out for the object.
+func (a *Analyzer) namesRuledOutClass(probing ast.Expr, names types.Type, s *scope) bool {
+	object, p, ok := a.probed(probing)
+	if !ok || p != probeClass {
+		return false
+	}
+	path, ok := a.objectPath(object)
+	if !ok {
+		return false
+	}
+	for atom := range names.Atoms() {
+		class, named := a.classObject(atom)
+		if !named || !a.ruledOut(s, path, class) {
+			return false
+		}
+	}
+	return true
 }
 
 func (a *Analyzer) identical(l, r types.Type) types.Truth {
