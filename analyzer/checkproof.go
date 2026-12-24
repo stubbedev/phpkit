@@ -326,9 +326,10 @@ func (a *Analyzer) provenNew(target classTarget, class ast.Expr) {
 		}
 		if object.Kind() == types.KindNamed {
 			k, ok := a.classNamed(object.Class())
-			if ctor, hasCtor := k.Method(token.TextConstructor); ok && k.Decl().Kind() == symbols.Class &&
-				k.Decl().Flags()&symbols.Abstract == 0 && a.consistentConstructor(k, ctor, hasCtor) {
-				continue
+			if ok && k.Decl().Kind() == symbols.Class && k.Decl().Flags()&symbols.Abstract == 0 {
+				if ctor, hasCtor := k.Method(token.TextConstructor); a.consistentConstructor(k, ctor, hasCtor) {
+					continue
+				}
 			}
 		}
 		a.breach(UnprovenMember, class.Span(), msgUnprovenNew, atom)
