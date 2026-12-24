@@ -265,8 +265,12 @@ func (a *Analyzer) calledThrows(e ast.Expr, d declared, args []argument) {
 		return
 	}
 	a.flow.noted = append(a.flow.noted, e.ID())
+	written := callArgs(e)
+	if written.RestPlaceholder() {
+		return
+	}
 	defer a.throwingWithin(e.ID())()
-	if a.invokesCallback(callArgs(e), d) {
+	if a.invokesCallback(written, d) {
 		a.callbackThrows(d, args, e.Span())
 		return
 	}

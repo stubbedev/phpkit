@@ -258,12 +258,8 @@ raised.php:30:12 uncaught-error TypeError can be thrown here, and nothing catche
 raised.php:35:5 unproven-call nothing shows that define accepts these arguments
 raised.php:36:5 unproven-call nothing shows that define accepts these arguments
 raised.php:37:5 unproven-call nothing shows that define accepts these arguments
-raised.php:46:26 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 raised.php:46:5 uncaught-error Error can be thrown here, and nothing catches or declares it
-raised.php:47:26 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 raised.php:47:5 uncaught-error Error can be thrown here, and nothing catches or declares it
-raised.php:46:26 missing-throws-docblock Raised\passed can throw ValueError, which it does not declare
-raised.php:47:26 missing-throws-docblock Raised\passed can throw ValueError, which it does not declare
 raised.php:52:12 unproven-call nothing shows that igbinary_unserialize accepts these arguments
 raised.php:59:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 raised.php:60:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
@@ -373,7 +369,6 @@ rough.php:330:12 too-few-arguments max expects at least 1 arguments, 0 given
 rough.php:330:5 invalid-return-statement Rough\unpackKeys returns mixed, declared int
 rough.php:330:12 missing-throws-docblock Rough\unpackKeys can throw ValueError, which it does not declare
 rough.php:335:12 unproven-offset nothing shows that the offset -2 exists on string
-rough.php:340:26 unproven-call nothing shows that intval accepts these arguments
 rough.php:340:5 unproven-offset nothing shows that the offset 1 exists on non-empty-list<int>
 rough.php:340:6 unread-variable variable $y is never read
 rough.php:355:22 invalid-argument argument $s of Rough\needsText expects non-empty-string, string given

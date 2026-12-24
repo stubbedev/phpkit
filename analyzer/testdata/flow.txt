@@ -59,6 +59,10 @@ app.php:583:5 invalid-return-statement Flow\inferredMismatch returns 1, declared
 app.php:586:1 missing-iterable-value-type Flow\throwsInLoop has parameter $items with no value type in iterable type array
 app.php:590:13 missing-throws-docblock Flow\throwsInLoop can throw Flow\Failure, which it does not declare
 app.php:606:12 missing-throws-docblock Flow\constructsGuarded can throw Flow\Failure, which it does not declare
+callablethrows.php:36:14 dead-catch RuntimeException is caught, but the try block never throws it
+callablethrows.php:43:12 missing-throws-docblock App\CallableThrows\called can throw RuntimeException, which it does not declare
+callablethrows.php:43:24 missing-throws-docblock App\CallableThrows\called can throw RuntimeException, which it does not declare
+callablethrows.php:43:44 missing-throws-docblock App\CallableThrows\called can throw RuntimeException, which it does not declare
 closureparameters.php:6:32 unused-closure-parameter parameter $b is never read
 closureparameters.php:8:26 unused-closure-parameter parameter $b is never read
 closureparameters.php:8:18 unused-closure-parameter parameter $a is never read
