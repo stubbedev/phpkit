@@ -125,8 +125,11 @@ func (c *Codebase) Property(dst *types.Arena, class, name string) (types.Type, b
 		return types.Type{}, false
 	}
 	p, ok := k.Property(name)
-	if !ok || p.Visibility() != symbols.Public {
+	if !ok || p.Visibility() != symbols.Public || p.Member().Flags()&symbols.Static != 0 {
 		return types.Type{}, false
 	}
-	return p.Type(dst), true
+	if t := p.Type(dst); !t.IsNil() {
+		return t, true
+	}
+	return dst.Mixed(types.MixedAny), true
 }

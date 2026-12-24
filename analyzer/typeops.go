@@ -436,6 +436,8 @@ func (a *Analyzer) maybeAccepted(declared, given types.Type) bool {
 			return given.Kind() == types.KindObject || a.maybeArguments(d, given)
 		case types.KindIntersection:
 			return given.Kind() == types.KindObject
+		case types.KindObjectShape:
+			return a.maybeShapedObject(d, given)
 		case types.KindIntLit, types.KindTrue, types.KindFalse, types.KindNull, types.KindEnumCase:
 			return false
 		}
@@ -516,6 +518,55 @@ func (a *Analyzer) maybeShaped(shape, given types.Type) bool {
 		}
 	}
 	return true
+}
+
+func (a *Analyzer) maybeShapedObject(shape, object types.Type) bool {
+	if !isObject(object) && object.Kind() != types.KindObjectShape {
+		return false
+	}
+	for want := range shape.Elems() {
+		name, _ := want.Key().StringValue()
+		held := a.heldProperty(object, name)
+		switch {
+		case held.IsNil() && !want.Optional() && !a.mayHoldMore(object, name):
+			return false
+		case !held.IsNil() && a.accepts(want.Value(), held) == acceptsNone:
+			return false
+		}
+	}
+	return true
+}
+
+func (a *Analyzer) heldProperty(object types.Type, name string) types.Type {
+	switch object.Kind() {
+	case types.KindIntersection:
+		for part := range object.Elems() {
+			if held := a.heldProperty(part, name); !held.IsNil() {
+				return held
+			}
+		}
+	case types.KindNamed:
+		held, _ := a.cb.Property(a.arena, object.Class(), name)
+		return held
+	}
+	return shapeProperty(object, name)
+}
+
+func (a *Analyzer) mayHoldMore(object types.Type, name string) bool {
+	switch object.Kind() {
+	case types.KindObject:
+		return true
+	case types.KindIntersection:
+		return anyPart(object, func(part types.Type) bool { return a.mayHoldMore(part, name) })
+	case types.KindNamed:
+		k, ok := a.classNamed(object.Class())
+		if !ok || !a.lacksProperty(k) {
+			return true
+		}
+		_, inaccessible := k.Property(name)
+		return !inaccessible && !object.Instance() && !a.cb.Final(object.Class())
+	}
+	return false
 }
 
 func (a *Analyzer) maybeArguments(declared, given types.Type) bool {

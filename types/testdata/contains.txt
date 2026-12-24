@@ -139,3 +139,12 @@ static-closure pure-closure no
 "__recursive<list<__recursive<array<string, int|__recursion|__recursion<2>>>>>" "list<array<string, list<array<string, string>>>>" no
 "list{1: int, 0: string}" "list{0: string, 1: int}" yes
 "list{0: 'a', 1: 2, 2?: 3}" "list{1: 2, 0: 'a'}" yes
+"object{a: int}" "object{a: int, b: int}" yes
+"object{a: int, b: int}" "object{a: int}" no
+"object{a: int}" "object{a: string}" no
+"object{a: int}" "object{a?: int}" no
+"object{a?: int}" "object{a: int}" yes
+"object{a?: int}" "object{b: int}" yes
+"object{a?: int}" "array{a: int}" no
+object{} Foo yes
+object{} int no

@@ -89,7 +89,9 @@ func (a *Analyzer) passedByReference(d declared, i int, arg ast.Arg, s *scope) {
 	}
 	p, ok := a.fetchedInstanceProperty(value, s)
 	switch {
+	case !ok && onlyReads[string(a.hooks.lowered(d.name))]:
 	case !ok:
+		a.propertyModified(value, s)
 	case readonlyMember(p.look):
 		a.breach(InvalidPassByReference, arg.Span(), msgReadonlyReference, p.look.Declaring().Name(), p.look.Name(), param.Name())
 	default:

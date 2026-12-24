@@ -3376,6 +3376,9 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 		outer := a.silence(propertyCodes)
 		defer func() { a.silent = outer }()
 	}
+	if x.kind == propertyWrite || x.kind == propertyReplace {
+		a.shapeWritten(a.typeBuf[mark:end], x.name, x.at)
+	}
 	joins := x.kind.calls() && end-mark > 1
 	if joins {
 		defer a.closeUnionCall(a.openUnionCall())
@@ -3414,19 +3417,15 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 			}
 			return types.Type{}
 		case types.KindObjectShape:
-			held := shapeProperty(atom, x.name)
-			if held.IsNil() {
-				return types.Type{}
+			if held := shapeProperty(atom, x.name); x.kind == propertyAccess && !held.IsNil() {
+				others++
+				a.typeBuf = append(a.typeBuf, held)
+				continue
 			}
-			if x.kind == propertyWrite || x.kind == propertyReplace {
-				a.report(member(UnwritableProperty, x.at, atom.String(), x.name))
+			if unchecked {
+				a.report(typed(c.possiblyNull, at, x.name, x.describing(object)))
 			}
-			if x.kind != propertyAccess {
-				return types.Type{}
-			}
-			others++
-			a.typeBuf = append(a.typeBuf, held)
-			continue
+			return types.Type{}
 		case types.KindMixed:
 			return types.Type{}
 		default:
@@ -4311,6 +4310,15 @@ func (a *Analyzer) shapedProperty(receiver types.Type, name string, declared typ
 	return declared
 }
 
+func objectShapeItem(shape types.Type, name string) (types.Type, bool) {
+	for item := range shape.Elems() {
+		if key, ok := item.Key().StringValue(); ok && key == name {
+			return item, true
+		}
+	}
+	return types.Type{}, false
+}
+
 func shapeProperty(object types.Type, name string) types.Type {
 	switch object.Kind() {
 	case types.KindIntersection:
@@ -4320,10 +4328,8 @@ func shapeProperty(object types.Type, name string) types.Type {
 			}
 		}
 	case types.KindObjectShape:
-		for item := range object.Elems() {
-			if key, ok := item.Key().StringValue(); ok && key == name {
-				return item.Value()
-			}
+		if item, ok := objectShapeItem(object, name); ok {
+			return item.Value()
 		}
 	}
 	return types.Type{}

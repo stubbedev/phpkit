@@ -4214,8 +4214,55 @@ objectoffsets.php:35:14 invalid-argument argument $type of Objectoffsets\show ex
 objectoffsets.php:37:14 invalid-argument argument $type of Objectoffsets\show expects Objectoffsets\Nothing, 'x' given
 objectoffsets.php:38:9 invalid-offset-write offset 'y' cannot be written to 'x'
 objectoffsets.php:39:14 invalid-argument argument $type of Objectoffsets\show expects Objectoffsets\Nothing, mixed given
+objectshapeacceptance.php:39:9 invalid-property-assignment-value property $nested of ObjectShapeAcceptance\Holder expects object{inner: object{on: bool}}, class@anonymoustestdata/reference/objectshapeacceptance.php:1001 given
+objectshapeacceptance.php:46:9 invalid-property-assignment-value property $number of ObjectShapeAcceptance\Holder expects object{n: int}, class@anonymoustestdata/reference/objectshapeacceptance.php:1144 given
+objectshapeacceptance.php:49:9 invalid-property-assignment-value property $number of ObjectShapeAcceptance\Holder expects object{n: int}, class@anonymoustestdata/reference/objectshapeacceptance.php:1232 given
+objectshapeacceptance.php:52:9 invalid-property-assignment-value property $names of ObjectShapeAcceptance\Holder expects object{names: list<string>}, class@anonymoustestdata/reference/objectshapeacceptance.php:1313 given
+objectshapeacceptance.php:56:9 invalid-property-assignment-value property $nested of ObjectShapeAcceptance\Holder expects object{inner: object{on: bool}}, class@anonymoustestdata/reference/objectshapeacceptance.php:1434 given
+objectshapeacceptance.php:59:9 invalid-property-assignment-value property $nested of ObjectShapeAcceptance\Holder expects object{inner: object{on: bool}}, class@anonymoustestdata/reference/objectshapeacceptance.php:1518 given
+objectshapeacceptance.php:66:9 invalid-property-assignment-value property $number of ObjectShapeAcceptance\Holder expects object{n: int}, class@anonymoustestdata/reference/objectshapeacceptance.php:1658 given
+objectshapeacceptance.php:69:9 invalid-property-assignment-value property $number of ObjectShapeAcceptance\Holder expects object{n: int}, class@anonymoustestdata/reference/objectshapeacceptance.php:1748 given
+objectshapeacceptance.php:72:9 invalid-property-assignment-value property $number of ObjectShapeAcceptance\Holder expects object{n: int}, class@anonymoustestdata/reference/objectshapeacceptance.php:1832 given
+objectshapeacceptance.php:75:9 invalid-property-assignment-value property $number of ObjectShapeAcceptance\Holder expects object{n: int}, class@anonymoustestdata/reference/objectshapeacceptance.php:1920 given
+objectshapeacceptance.php:77:9 invalid-property-assignment-value property $names of ObjectShapeAcceptance\Holder expects object{names: list<string>}, class@anonymoustestdata/reference/objectshapeacceptance.php:1969 given
+objectshapeacceptance.php:81:9 invalid-property-assignment-value property $optional of ObjectShapeAcceptance\Holder expects object{n?: int}, class@anonymoustestdata/reference/objectshapeacceptance.php:2094 given
+objectshapeacceptance.php:88:9 invalid-property-assignment-value property $number of ObjectShapeAcceptance\Holder expects object{n: int}, stdClass given
+objectshapeacceptance.php:89:9 invalid-property-assignment-value property $number of ObjectShapeAcceptance\Holder expects object{n: int}, ObjectShapeAcceptance\Dynamic given
+objectshapeacceptance.php:90:9 invalid-property-assignment-value property $number of ObjectShapeAcceptance\Holder expects object{n: int}, ObjectShapeAcceptance\Magic given
+objectshapeacceptance.php:91:9 invalid-property-assignment-value property $number of ObjectShapeAcceptance\Holder expects object{n: int}, ObjectShapeAcceptance\Plain given
+objectshapeacceptance.php:92:9 invalid-property-assignment-value property $number of ObjectShapeAcceptance\Holder expects object{n: int}, object given
+objectshapeacceptance.php:93:9 invalid-property-assignment-value property $number of ObjectShapeAcceptance\Holder expects object{n: int}, ObjectShapeAcceptance\Closed given
+objectshapeacceptance.php:94:9 invalid-property-assignment-value property $number of ObjectShapeAcceptance\Holder expects object{n: int}, ObjectShapeAcceptance\Statics given
+objectshapeacceptance.php:96:9 invalid-property-assignment-value property $number of ObjectShapeAcceptance\Holder expects object{n: int}, object{n: ''}&stdClass given
+objectshapeacceptance.php:109:9 invalid-property-assignment-value property $number of ObjectShapeAcceptance\Holder expects object{n: int}, object{n: int|string} given
+objectshapeacceptance.php:110:9 invalid-property-assignment-value property $number of ObjectShapeAcceptance\Holder expects object{n: int}, object{n?: int} given
+objectshapeacceptance.php:111:9 invalid-property-assignment-value property $number of ObjectShapeAcceptance\Holder expects object{n: int}, object{n: string} given
+objectshapeacceptance.php:112:9 invalid-property-assignment-value property $number of ObjectShapeAcceptance\Holder expects object{n: int}, object{more: int} given
+objectshapeacceptance.php:34:20 missing-property-type property class@anonymoustestdata/reference/objectshapeacceptance.php:831::$n has no type
 objectshapestrings.php:17:19 array-to-string-conversion interpolation converts object{a: int} to a string
 objectshapestrings.php:17:33 array-to-string-conversion interpolation converts object{a: int}|string to a string
+objectshapewrites.php:30:5 unwritable-property property object{tags: array<string, int>, deep: array<string, array<int, int>>, n: int, list: list<int>, text: string, inner: object{list: list<int>}}::$tags cannot be written
+objectshapewrites.php:31:5 unwritable-property property object{tags: array<string, int>, deep: array<string, array<int, int>>, n: int, list: list<int>, text: string, inner: object{list: list<int>}}::$deep cannot be written
+objectshapewrites.php:32:5 unwritable-property property object{tags: array<string, int>, deep: array<string, array<int, int>>, n: int, list: list<int>, text: string, inner: object{list: list<int>}}::$list cannot be written
+objectshapewrites.php:33:5 unwritable-property property object{tags: array<string, int>, deep: array<string, array<int, int>>, n: int, list: list<int>, text: string, inner: object{list: list<int>}}::$text cannot be written
+objectshapewrites.php:34:5 unwritable-property property object{list: list<int>}::$list cannot be written
+objectshapewrites.php:35:5 unwritable-property property object{tags: array<string, int>, deep: array<string, array<int, int>>, n: int, list: list<int>, text: string, inner: object{list: list<int>}}::$tags cannot be written
+objectshapewrites.php:36:5 unwritable-property property object{tags: array<string, int>, deep: array<string, array<int, int>>, n: int, list: list<int>, text: string, inner: object{list: list<int>}}::$n cannot be written
+objectshapewrites.php:37:5 unwritable-property property object{tags: array<string, int>, deep: array<string, array<int, int>>, n: int, list: list<int>, text: string, inner: object{list: list<int>}}::$tags cannot be written
+objectshapewrites.php:38:5 unwritable-property property object{tags: array<string, int>, deep: array<string, array<int, int>>, n: int, list: list<int>, text: string, inner: object{list: list<int>}}::$tags cannot be written
+objectshapewrites.php:39:13 unwritable-property property object{tags: array<string, int>, deep: array<string, array<int, int>>, n: int, list: list<int>, text: string, inner: object{list: list<int>}}::$tags cannot be written
+objectshapewrites.php:40:11 unwritable-property property object{tags: array<string, int>, deep: array<string, array<int, int>>, n: int, list: list<int>, text: string, inner: object{list: list<int>}}::$tags cannot be written
+objectshapewrites.php:41:10 unwritable-property property object{tags: array<string, int>, deep: array<string, array<int, int>>, n: int, list: list<int>, text: string, inner: object{list: list<int>}}::$list cannot be written
+objectshapewrites.php:42:10 unwritable-property property object{tags: array<string, int>, deep: array<string, array<int, int>>, n: int, list: list<int>, text: string, inner: object{list: list<int>}}::$n cannot be written
+objectshapewrites.php:43:10 unwritable-property property object{tags: array<string, int>, deep: array<string, array<int, int>>, n: int, list: list<int>, text: string, inner: object{list: list<int>}}::$list cannot be written
+objectshapewrites.php:55:12 non-numeric-operand + expects a number, int|false given
+objectshapewrites.php:55:12 non-numeric-operand + expects a number, int|false given
+objectshapewrites.php:75:5 unwritable-property property object{list: list<int>}&ObjectShapeWrites\Marker::$list cannot be written
+objectshapewrites.php:76:5 unwritable-property property object{list: list<int>}&ObjectShapeWrites\Marker::$list cannot be written
+objectshapewrites.php:77:5 unwritable-property property object{list: list<int>}::$list cannot be written
+objectshapewrites.php:78:5 unwritable-property property object{list: list<int>}::$list cannot be written
+objectshapewrites.php:79:5 possibly-null-property-access property $list accessed on object{list: list<int>}|null, which might be null
+objectshapewrites.php:80:5 possibly-null-property-access property $list accessed on object{list: list<int>}|null, which might be null
 offsetaccumulation.php:10:39 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{a?: int, b: string, s: true, ...} given
 offsetaccumulation.php:11:39 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{a: true, b: string, ...} given
 offsetaccumulation.php:12:39 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{a?: int, b: true, ...} given
@@ -4899,6 +4946,12 @@ readonlyoffsets.php:43:9 readonly-doc-write property ReadonlyOffsets\D::$xs is r
 readonlyoffsets.php:49:11 readonly-doc-write property ReadonlyOffsets\D::$xs is readonly here
 readonlyoffsets.php:50:11 invalid-unset readonly property ReadonlyOffsets\D::$a cannot be unset
 readonlyoffsets.php:58:9 readonly-doc-write property ReadonlyOffsets\Pr::$type is readonly here
+readonlyoffsetwrites.php:17:9 readonly-property-write property ReadonlyOffsetWrites\Holder::$list is readonly here
+readonlyoffsetwrites.php:18:9 readonly-property-write property ReadonlyOffsetWrites\Holder::$list is readonly here
+readonlyoffsetwrites.php:19:9 readonly-property-write property ReadonlyOffsetWrites\Holder::$text is readonly here
+readonlyoffsetwrites.php:20:14 readonly-property-write property ReadonlyOffsetWrites\Holder::$list is readonly here
+readonlyoffsetwrites.php:41:5 inaccessible-property property ReadonlyOffsetWrites\Holder::$list is not visible here
+readonlyoffsetwrites.php:42:10 inaccessible-property property ReadonlyOffsetWrites\Holder::$list is not visible here
 recursiveclosures.php:5:37 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{k: int} given
 recursiveclosures.php:6:15 impossible-isset $f['j'] in isset() is never set
 recursiveclosures.php:6:97 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{k: int, j: 0} given

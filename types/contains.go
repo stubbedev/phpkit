@@ -663,26 +663,28 @@ func (c *Checker) benevolentGiven(key, declared Type) bool {
 }
 
 func (c *Checker) inObjectShape(y, x Type) bool {
-	switch x.Kind() {
-	case KindObjectShape:
-		return c.shapeItemsIn(y, x)
-	case KindNamed:
-		for at := range y.Len() {
-			item := y.At(at)
-			prop, ok := c.h.Property(c.scratch, x.Class(), item.Key().Literal())
-			if !ok {
-				if item.Optional() {
-					continue
-				}
-				return false
-			}
-			if !c.contains(item.Value(), prop) {
-				return false
-			}
-		}
-		return true
+	if x.Kind() != KindObjectShape && x.Kind() != KindNamed {
+		return false
 	}
-	return false
+	for at := range y.Len() {
+		want := y.At(at)
+		got, held := c.property(x, want.Key(), at)
+		if !held && !want.Optional() || !got.IsNil() && !c.argumentIn(want.Value(), got) {
+			return false
+		}
+	}
+	return true
+}
+
+func (c *Checker) property(object, key Type, near int) (value Type, held bool) {
+	if object.Kind() == KindNamed {
+		return c.h.Property(c.scratch, object.Class(), key.Literal())
+	}
+	item, ok := findItem(object, key, near)
+	if !ok {
+		return Type{}, false
+	}
+	return item.Value(), !item.Optional()
 }
 
 func (c *Checker) inArray(y, x Type) bool {
