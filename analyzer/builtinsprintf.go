@@ -341,7 +341,7 @@ func (c Call) printfValues() printfCall {
 	}
 	_, value := c.from.keyValue(values)
 	call := printfCall{c: c, values: []types.Type{value}}
-	if values.Kind() == types.KindShape && !values.Unsealed() && requiredItems(values) == values.Len() {
+	if types.IsSealedShape(values) && requiredItems(values) == values.Len() {
 		call.count, call.known = values.Len(), true
 	}
 	return call

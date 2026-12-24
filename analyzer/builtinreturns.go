@@ -404,7 +404,7 @@ func (c Call) added() ([]addedItem, bool) {
 		switch {
 		case !arg.unpack:
 			items = append(items, addedItem{value: t})
-		case t.Kind() == types.KindShape && !t.Unsealed():
+		case types.IsSealedShape(t):
 			for item := range t.Elems() {
 				items = append(items, addedItem{value: item.Value(), optional: item.Optional()})
 			}
@@ -1327,7 +1327,7 @@ func (c Call) listedArguments() ([]argument, bool) {
 // spreadArguments passes the items of an array whose type names each of them
 // the way unpacking it into the call would.
 func (c Call) spreadArguments(list argument) ([]argument, bool) {
-	if list.unpack || !c.from.allOf(list.typ, sealedShape) {
+	if list.unpack || !c.from.allOf(list.typ, types.IsSealedShape) {
 		return nil, false
 	}
 	return []argument{{valued: list.valued, unpack: true, span: list.span}}, true

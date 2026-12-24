@@ -286,7 +286,7 @@ func (a *Analyzer) namedArguments(c callee, args []argument, pairs []pairing, at
 	for _, arg := range args {
 		switch {
 		case arg.unpack:
-			complete = complete && a.allOf(arg.typ, sealedShape)
+			complete = complete && a.allOf(arg.typ, types.IsSealedShape)
 			for name := range unpackedNames(arg) {
 				if !slices.ContainsFunc(pairs, func(m pairing) bool { return m.arg.span == arg.span && m.arg.name == name }) {
 					a.report(member(InvalidNamedArgument, arg.span, c.subject.String(), name))

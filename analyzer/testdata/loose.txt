@@ -302,6 +302,11 @@ nullablewrites.php:45:65 unused-pure-result calling strlen on its own has no eff
 nullablewrites.php:45:85 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
 nullablewrites.php:45:111 non-existent-property property Nullablewrites\Dyn::$zz does not exist
 nullablewrites.php:45:104 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+openshapes.php:32:9 invalid-return-statement OpenShapes\Options::wrongValue returns array{a: 'x', b: 'x'}, declared array{a: int, ...<string, mixed>}
+openshapes.php:38:9 invalid-return-statement OpenShapes\Options::missing returns array{b: 'x'}, declared array{a: int, ...<string, mixed>}
+openshapes.php:44:9 invalid-return-statement OpenShapes\Options::aliasMissing returns array{b: 2}, declared array{a: int, ...<string, mixed>}
+openshapes.php:52:9 invalid-property-assignment-value property $held of OpenShapes\Options expects array{a: int, ...<string, mixed>}, array{c: 1} given
+openshapes.php:58:21 invalid-argument argument $options of OpenShapes\Options::hold expects array{a: int}&array<string, mixed>, array{b: 'x'} given
 propertyoffsetwrites.php:15:19 unread-property private property App\PropertyOffsetWrites\Holder::$ints is never read
 propertyoffsetwrites.php:19:33 invalid-property-assignment-value property $shape of App\PropertyOffsetWrites\Holder expects array{a: int, b: array{c: string}}, array{a: 'q', b: array{c: string}} given
 propertyoffsetwrites.php:20:33 invalid-property-assignment-value property $shape of App\PropertyOffsetWrites\Holder expects array{a: int, b: array{c: string}}, array{a: int, b: array{c: 5}} given

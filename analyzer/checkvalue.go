@@ -496,7 +496,7 @@ func (a *Analyzer) unknownKeyPresence(atoms []types.Type, offset types.Type) pre
 }
 
 func (a *Analyzer) shapeLacks(atom, key types.Type) bool {
-	return sealedShape(atom) && !key.IsNil() && a.shapeHolds(atom, key) == absent
+	return types.IsSealedShape(atom) && !key.IsNil() && a.shapeHolds(atom, key) == absent
 }
 
 func generalArrays(atoms []types.Type) bool {

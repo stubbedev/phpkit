@@ -97,7 +97,7 @@ func mappedParams(c Call) ([]types.Type, bool) {
 			continue
 		}
 		for atom := range c.Args[i].Atoms() {
-			if sealedShape(atom) {
+			if types.IsSealedShape(atom) {
 				for item := range atom.Elems() {
 					a.typeBuf = append(a.typeBuf, item.Value())
 				}
@@ -121,7 +121,7 @@ func mappedParams(c Call) ([]types.Type, bool) {
 }
 
 func (a *Analyzer) largestSize(array types.Type) (int, bool) {
-	if array.IsNil() || !a.allOf(array, sealedShape) {
+	if array.IsNil() || !a.allOf(array, types.IsSealedShape) {
 		return 0, false
 	}
 	size := 0

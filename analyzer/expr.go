@@ -37,7 +37,7 @@ func (a *Analyzer) objectCast(operand types.Type) types.Type {
 		switch {
 		case isObject(atom):
 			return atom, true
-		case atom.Kind() == types.KindShape && !atom.Unsealed() && namesProperties(atom):
+		case types.IsSealedShape(atom) && namesProperties(atom):
 			return a.arena.Intersection(a.arena.ObjectShape(slices.Collect(atom.Elems()), false), plain), true
 		}
 		return plain, true

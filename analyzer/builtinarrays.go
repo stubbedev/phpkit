@@ -178,7 +178,7 @@ func (s sliceSpan) window(n int) (from, to int) {
 }
 
 func slicesInOrder(atom types.Type) bool {
-	return atom.Kind() == types.KindShape && !atom.Unsealed() && atom.KeyOrderKnown() && requiredItems(atom) == atom.Len()
+	return types.IsSealedShape(atom) && atom.KeyOrderKnown() && requiredItems(atom) == atom.Len()
 }
 
 func arraySlice(c Call) (types.Type, bool) {
@@ -610,7 +610,7 @@ func (c Call) replacedShapes() (types.Type, bool) {
 	}
 	var items []types.Type
 	for i, t := range c.Args {
-		if c.args[i].unpack || t.IsNil() || !sealedShape(t) {
+		if c.args[i].unpack || t.IsNil() || !types.IsSealedShape(t) {
 			return types.Type{}, false
 		}
 		items = slices.AppendSeq(items, t.Elems())

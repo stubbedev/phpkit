@@ -202,7 +202,7 @@ func recordsMetrics(c thrownCall) bool {
 }
 
 func statsFields(atom types.Type) bool {
-	if !sealedShape(atom) || !atom.NonEmpty() || atom.Len() > mostStatsFields {
+	if !types.IsSealedShape(atom) || !atom.NonEmpty() || atom.Len() > mostStatsFields {
 		return false
 	}
 	for item := range atom.Elems() {
@@ -224,7 +224,7 @@ func controlsCSV(at int) raisedError {
 // passesKnownList tells whether the arguments of an array are known and have
 // no names, so that they can be checked against the callback.
 func passesKnownList(c thrownCall) bool {
-	return c.holds(secondArg, func(atom types.Type) bool { return sealedShape(atom) && atom.IsList() })
+	return c.holds(secondArg, func(atom types.Type) bool { return types.IsSealedShape(atom) && atom.IsList() })
 }
 
 // knownCallback tells whether the parameters of a callback are known.
@@ -257,7 +257,7 @@ func isASCIILetter(r rune) bool { return r <= unicode.MaxASCII && token.IsLetter
 var addressHintKeys = strings.Fields(addressHintNames)
 
 func addressHints(atom types.Type) bool {
-	if !sealedShape(atom) {
+	if !types.IsSealedShape(atom) {
 		return false
 	}
 	for item := range atom.Elems() {

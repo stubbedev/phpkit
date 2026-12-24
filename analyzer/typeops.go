@@ -1044,7 +1044,7 @@ func (a *Analyzer) implicitlyAccepted(declared, atom types.Type) bool {
 		return anyObject(atom.Of()) && a.anyOf(declared, func(d types.Type) bool { return d.Kind() == types.KindClassString && anyObject(d.Of()) })
 	case types.KindShape, types.KindArray, types.KindList:
 		return a.features&FeatureSealShapes == 0 && a.anyOf(declared, func(d types.Type) bool {
-			if !sealedShape(d) || d.IsList() {
+			if !types.IsSealedShape(d) || d.IsList() {
 				return false
 			}
 			if atom.Kind() == types.KindShape {

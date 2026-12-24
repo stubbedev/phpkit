@@ -1131,7 +1131,7 @@ func countedArguments(args []argument) (int, bool) {
 func sealedLength(t types.Type) (int, bool) {
 	n := -1
 	for atom := range t.Atoms() {
-		if !sealedShape(atom) || n >= 0 && atom.Len() != n {
+		if !types.IsSealedShape(atom) || n >= 0 && atom.Len() != n {
 			return 0, false
 		}
 		for item := range atom.Elems() {

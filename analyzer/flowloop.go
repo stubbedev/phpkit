@@ -270,7 +270,7 @@ func (a *Analyzer) rewrite(f ast.Foreach, before, written iteration, s *scope) {
 	}
 	rewritten := func(array, key, value types.Type) types.Type {
 		return a.arena.Map(array, func(atom types.Type) (types.Type, bool) {
-			if atom.Kind() == types.KindShape && !atom.Unsealed() {
+			if types.IsSealedShape(atom) {
 				return a.withItems(atom, func(item types.Type) types.Type {
 					return a.arena.ShapeItem(item.Key(), value, item.Optional())
 				})
@@ -413,7 +413,7 @@ func (a *Analyzer) skipped(met tested, loop ast.Stmt, s *scope) {
 
 func nonEmptyArray(t types.Type) bool { return isArray(t) && t.NonEmpty() }
 
-func emptyShape(t types.Type) bool { return sealedShape(t) && t.Len() == 0 }
+func emptyShape(t types.Type) bool { return types.IsSealedShape(t) && t.Len() == 0 }
 
 func (a *Analyzer) unentered(f ast.Foreach, iterated valued, s *scope) {
 	key, value := a.iterateValue(iterated)
@@ -651,5 +651,3 @@ func (a *Analyzer) collect(dst **scope, s *scope) {
 		a.absorb(*dst, s)
 	}
 }
-
-func sealedShape(t types.Type) bool { return t.Kind() == types.KindShape && !t.Unsealed() }

@@ -86,6 +86,20 @@ heldoffsets.php:41:13 mixed-assignment [$a, , $b] takes a value whose type is un
 iteratedunknowns.php:6:16 non-existent-class class IteratedUnknowns\Missing does not exist
 iteratedunknowns.php:6:32 non-existent-class class IteratedUnknowns\Missing does not exist
 listsamongshapes.php:8:21 possibly-undefined-array-index offset 0 might not exist on array{string, int}|list<array{0: string, 1?: int}>
+openshapes.php:32:9 invalid-return-statement OpenShapes\Options::wrongValue returns array{a: 'x', b: 'x'}, declared array{a: int, ...<string, mixed>}
+openshapes.php:29:9 invalid-return-declaration OpenShapes\Options::wrongValue declares the return type array{a: int, ...<string, mixed>} but returns array{a: 'x', b: 'x'}
+openshapes.php:38:9 invalid-return-statement OpenShapes\Options::missing returns array{b: 'x'}, declared array{a: int, ...<string, mixed>}
+openshapes.php:35:9 invalid-return-declaration OpenShapes\Options::missing declares the return type array{a: int, ...<string, mixed>} but returns array{b: 'x'}
+openshapes.php:44:9 invalid-return-statement OpenShapes\Options::aliasMissing returns array{b: 2}, declared array{a: int, ...<string, mixed>}
+openshapes.php:41:9 invalid-return-declaration OpenShapes\Options::aliasMissing declares the return type array{a: int, ...<string, mixed>} but returns array{b: 2}
+openshapes.php:52:9 invalid-property-assignment-value property $held of OpenShapes\Options expects array{a: int, ...<string, mixed>}, array{c: 1} given
+openshapes.php:58:21 invalid-argument argument $options of OpenShapes\Options::hold expects array{a: int}&array<string, mixed>, array{b: 'x'} given
+openshapes.php:66:9 invalid-return-statement OpenShapes\Options::wrongRest returns array{a: 1, b: 'x'}, declared array{a: int, ...<string, int>}
+openshapes.php:63:9 invalid-return-declaration OpenShapes\Options::wrongRest declares the return type array{a: int, ...<string, int>} but returns array{a: 1, b: 'x'}
+openshapes.php:72:9 invalid-return-statement OpenShapes\Options::wrongKey returns array{a: 1, 3: 'x'}, declared array{a: int, ...<string, mixed>}
+openshapes.php:69:9 invalid-return-declaration OpenShapes\Options::wrongKey declares the return type array{a: int, ...<string, mixed>} but returns array{a: 1, 3: 'x'}
+openshapes.php:78:9 invalid-return-statement OpenShapes\Options::sealed returns array{a: 1, b: 'x'}, declared array{a: int}
+openshapes.php:75:9 invalid-return-declaration OpenShapes\Options::sealed declares the return type array{a: int} but returns array{a: 1, b: 'x'}
 reach.php:47:9 invalid-return-statement Reach\Exits::fromMixed returns mixed, declared int
 reach.php:45:9 mixed-assignment $this->exit takes a value whose type is unknown
 reach.php:54:9 possibly-invalid-return-statement Reach\Exits::fromOther returns int|null, declared int

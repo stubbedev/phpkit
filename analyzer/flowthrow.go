@@ -332,7 +332,7 @@ func (a *Analyzer) forwardedCall(d declared, args []argument) (declared, []argum
 }
 
 func (a *Analyzer) listedItems(list argument) ([]argument, bool) {
-	if list.unpack || list.name != token.TextNone || !sealedShape(list.typ) {
+	if list.unpack || list.name != token.TextNone || !types.IsSealedShape(list.typ) {
 		return nil, false
 	}
 	mark := len(a.argBuf)
