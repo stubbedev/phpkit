@@ -298,6 +298,11 @@ assignedconditions.php:15:24 invalid-argument argument $values of PHPStan\dumpTy
 assignedconditions.php:16:12 non-existent-property property Assignedconditions\P::$zz does not exist
 assignedconditions.php:16:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 assignedconditions.php:13:40 unused-assignment value assigned to $e[$k][] is never read
+benevolentoverrides.php:28:5 incompatible-parameter-type parameter $callback of Benevolentoverrides\C::a accepts callable(Benevolentoverrides\E<TKey, TValue>): bool, which does not cover the overridden callable(Benevolentoverrides\E<int, TValue>): bool
+benevolentoverrides.php:32:5 incompatible-parameter-type parameter $callback of Benevolentoverrides\C::c accepts callable(static(Benevolentoverrides\C<TKey, TValue>)): bool, which does not cover the overridden callable(static(Benevolentoverrides\C<int, TValue>)): bool
+benevolentoverrides.php:34:5 incompatible-parameter-type parameter $callback of Benevolentoverrides\C::d accepts callable(Benevolentoverrides\E<string, int>): bool, which does not cover the overridden callable(Benevolentoverrides\E<int, int>): bool
+benevolentoverrides.php:61:5 incompatible-return-type Benevolentoverrides\Chunks::chunkWhile returns static(Benevolentoverrides\Chunks<int, static(Benevolentoverrides\Chunks<TKey, TValue>)>), which the overridden static(Benevolentoverrides\Chunks<int, static(Benevolentoverrides\Chunks<int, TValue>)>) does not cover
+benevolentoverrides.php:61:5 incompatible-parameter-type parameter $callback of Benevolentoverrides\Chunks::chunkWhile accepts callable(TValue, TKey, static(Benevolentoverrides\Chunks<TKey, TValue>)): bool, which does not cover the overridden callable(TValue, TKey, static(Benevolentoverrides\Chunks<int, TValue>)): bool
 bitmaskconditions.php:6:7 non-boolean-condition if expects a boolean, int<0, 2> given
 bitmaskconditions.php:7:22 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int<1, 2> given
 bitmaskconditions.php:4:25 unused-local-parameter Bitmaskconditions\a never uses its parameter $c
