@@ -32,6 +32,7 @@ const (
 	boundByWrite binding = iota
 	boundByParameter
 	boundByForeach
+	boundByTest
 )
 
 type narrowing uint8
@@ -286,6 +287,18 @@ func (s *scope) replacePath(key string, t valued) {
 
 func (s *scope) narrowPath(key string, t valued) int {
 	return s.put(variable{name: key, valued: t, path: true})
+}
+
+// narrowTested narrows a path a condition tested, which says that it can be
+// read but not, as a write of it does, that something can be written beneath it.
+func (s *scope) narrowTested(key string, t valued) int {
+	held := s.find(key)
+	tested := held < 0 || s.vars[held].bound == boundByTest
+	i := s.narrowPath(key, t)
+	if tested {
+		s.vars[i].bound = boundByTest
+	}
+	return i
 }
 
 func (s *scope) rewritePath(key string, t valued) {

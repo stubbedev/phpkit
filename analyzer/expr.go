@@ -2012,12 +2012,8 @@ func (a *Analyzer) passTest(operand ast.Expr, rest *scope, truthy bool) {
 	if !a.infersFromValidParts() {
 		return
 	}
-	object, tested := a.testedObject(operand)
-	if !tested || object.Kind() != ast.KindArrayDimFetch {
-		return
-	}
-	if path, ok := a.pathOf(object); ok && rest.find(path) < 0 {
-		rest.narrowPath(path, a.quietly(object, rest))
+	if object, tested := a.testedObject(operand); tested && object.Kind() == ast.KindArrayDimFetch {
+		a.rememberUnknown(object, rest)
 	}
 }
 
@@ -2624,6 +2620,9 @@ func (a *Analyzer) dimFetchOn(d ast.ArrayDimFetch, array types.Type, s *scope) t
 		a.noteFact(d.Expr(), factOffsetExists, factOffsetMissable, a.offsetExists(array, key))
 	}
 	if held, ok := a.pathHeld(d.Expr(), s); ok {
+		if isUnknown(array) && a.writesBeneathTested(d, s) {
+			a.offsetRead(d, array, key)
+		}
 		a.sourced = heldSource(held)
 		return held.typ
 	}
@@ -2636,6 +2635,21 @@ func (a *Analyzer) dimFetchOn(d ast.ArrayDimFetch, array types.Type, s *scope) t
 		a.offsetRead(d, array, key)
 	}
 	return a.offsetValue(d, array, key)
+}
+
+// writesBeneathTested tells whether an offset of the one read is written while
+// only a test says that this one is there, which it also is in a string. Only
+// Psalm reports that.
+func (a *Analyzer) writesBeneathTested(d ast.ArrayDimFetch, s *scope) bool {
+	if !a.infersFromValidParts() || !a.creates(d.Expr()) {
+		return false
+	}
+	path, ok := a.pathOf(d.Expr())
+	if !ok {
+		return false
+	}
+	held, ok := s.get(path)
+	return ok && held.bound == boundByTest
 }
 
 func (a *Analyzer) offsetValue(d ast.ArrayDimFetch, array, key types.Type) types.Type {

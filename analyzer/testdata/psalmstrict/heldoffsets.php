@@ -27,4 +27,19 @@ namespace TestedOffsets {
     function g(mixed $m, int $i, bool $x): void { if (!is_subclass_of($m[$i], \ArrayObject::class) && !is_subclass_of($m[$i], \ArrayIterator::class)) { f($m[$i]); } }
     function single(mixed $m, int $i): void { if (!is_subclass_of($m[$i], \ArrayObject::class)) { f($m[$i]); } }
     function either(mixed $m, int $i): void { if ($m[$i] instanceof \ArrayObject || f($m[$i])) { echo 1; } }
+    final class Nested {
+        private static array $table = [];
+        public static function beneathStatic(string $c, string $m): void {
+            if (isset(self::$table[$c][$m])) { self::$table[$c][$m][2] = $c; } else { self::$table[$c][$m] = [$c, $c, '']; }
+        }
+        public static function beneath(string $c, string $m, array $r): array {
+            if (isset($r[$c][$m])) { $r[$c][$m][2] = $c; }
+            if (isset($r[$c])) { $r[$c][2] = $c; }
+            return $r;
+        }
+        public static function destructured(mixed $m): void {
+            [$a, , $b] = $m['a'] ??= self::beneath('a', 'b', []);
+            echo $a, $b;
+        }
+    }
 }

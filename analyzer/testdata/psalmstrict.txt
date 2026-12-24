@@ -68,6 +68,21 @@ heldoffsets.php:28:67 mixed-array-access offset int accessed on mixed
 heldoffsets.php:28:67 invalid-argument argument $object_or_class of is_subclass_of expects object|string, mixed given
 heldoffsets.php:28:101 mixed-array-access offset int accessed on mixed
 heldoffsets.php:29:51 mixed-array-access offset int accessed on mixed
+heldoffsets.php:31:30 missing-iterable-value-type TestedOffsets\Nested::$table type with no value type in iterable type array
+heldoffsets.php:35:9 missing-iterable-value-type TestedOffsets\Nested::beneath has parameter $r with no value type in iterable type array
+heldoffsets.php:35:9 missing-iterable-value-type TestedOffsets\Nested::beneath return type with no value type in iterable type array
+heldoffsets.php:33:48 mixed-array-access offset string accessed on mixed
+heldoffsets.php:33:48 mixed-array-access offset 2 accessed on mixed
+heldoffsets.php:33:87 mixed-array-access offset string accessed on mixed
+heldoffsets.php:36:38 mixed-array-access offset string accessed on mixed
+heldoffsets.php:36:38 mixed-array-access offset 2 accessed on mixed
+heldoffsets.php:37:34 mixed-array-access offset 2 accessed on mixed
+heldoffsets.php:41:26 mixed-array-access offset 'a' accessed on mixed
+heldoffsets.php:41:13 invalid-destructuring destructuring mixed, which might be no array
+heldoffsets.php:42:18 mixed-conversion echo cannot convert mixed
+heldoffsets.php:42:22 mixed-conversion echo cannot convert mixed
+heldoffsets.php:41:26 mixed-assignment $m['a'] takes a value whose type is unknown
+heldoffsets.php:41:13 mixed-assignment [$a, , $b] takes a value whose type is unknown
 listsamongshapes.php:8:21 possibly-undefined-array-index offset 0 might not exist on array{string, int}|list<array{0: string, 1?: int}>
 reach.php:47:9 invalid-return-statement Reach\Exits::fromMixed returns mixed, declared int
 reach.php:45:9 mixed-assignment $this->exit takes a value whose type is unknown

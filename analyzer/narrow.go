@@ -225,7 +225,7 @@ func (a *Analyzer) refine(target ast.Expr, s *scope, r refinement) {
 			return
 		}
 		if !changed.typ.IsNil() {
-			a.guarded(s, s.narrowPath(key, changed), changed.typ)
+			a.guarded(s, s.narrowTested(key, changed), changed.typ)
 		}
 		d, ok := ast.As[ast.ArrayDimFetch](target)
 		switch {
@@ -385,7 +385,7 @@ func (a *Analyzer) rememberUnknown(side ast.Expr, s *scope) {
 		return
 	}
 	if value := a.quietly(side, s); isUnknown(value.typ) {
-		s.narrowPath(key, a.mixedOr(value))
+		s.narrowTested(key, a.mixedOr(value))
 	}
 }
 
@@ -445,7 +445,7 @@ func (a *Analyzer) isSet(e ast.Expr, s *scope) {
 		key := a.pathKey(e)
 		current := a.quietlyApart(e, s)
 		present := a.refined(current.each(a.orMixed), refinement{removed: null})
-		s.narrowPath(key, present)
+		s.narrowTested(key, present)
 		if d, ok := ast.As[ast.ArrayDimFetch](e); ok {
 			general := a.allOf(a.quietly(d.Array(), s).typ, generalArray)
 			a.refineContainer(d, present, s)
