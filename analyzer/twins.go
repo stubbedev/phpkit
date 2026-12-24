@@ -221,12 +221,8 @@ func (a *Analyzer) reach(k codex.Class, m codex.Member) ownWrites {
 	if !ok {
 		return ownWrites{unknown: true}
 	}
-	walk := &a.ownWalk
-	walk.begin()
-	walk.pending = append(walk.pending, ownCall{look: look, exact: true})
-	var own ownWrites
-	walk.follow(k, &own)
-	slices.Sort(own.properties)
+	own := a.writtenBy(k, ownCall{look: look, exact: true}, a.calleeWritesOf)
+	own.properties = slices.Sorted(slices.Values(own.properties))
 	return own
 }
 

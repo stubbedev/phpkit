@@ -11,14 +11,12 @@ import (
 	"github.com/stubbedev/phpkit/types"
 )
 
-const setterCalleesUnresolved = codex.CallsNamedClass | codex.LendsToCalls
-
-type setterCalleeKey struct {
+type calleeKey struct {
 	class  string
 	member codex.Member
 }
 
-type setterSite struct {
+type bodySite struct {
 	class     codex.Class
 	declaring codex.Class
 	member    codex.Member
@@ -26,134 +24,175 @@ type setterSite struct {
 	src       codex.Source
 }
 
-type setterCallees struct {
-	lent    []string
-	unknown bool
+type calleeWrites struct {
+	lent     []string
+	unnamed  bool
+	ancestor bool
 }
 
-func (c setterCallees) writes(property string) bool {
-	return c.unknown || slices.Contains(c.lent, property)
+func (c calleeWrites) unknown() bool { return c.unnamed || c.ancestor }
+
+func (c calleeWrites) writes(property string) bool {
+	return c.unknown() || slices.Contains(c.lent, property)
 }
 
-func (a *Analyzer) setterCalleesOf(k codex.Class, look codex.Lookup) setterCallees {
-	a.readsTwin(look.Member().File())
+func (a *Analyzer) calleeWritesOf(k codex.Class, look codex.Lookup) calleeWrites {
 	m := look.Member()
-	if m.Body()&setterCalleesUnresolved == 0 {
-		return setterCallees{}
+	if !m.LendsProperties() && m.Body()&codex.CallsNamedClass == 0 {
+		return calleeWrites{}
 	}
-	key := setterCalleeKey{class: k.Name(), member: m}
-	if c, ok := a.setterCallees[key]; ok {
+	a.readsTwin(m.File())
+	key := calleeKey{class: k.Name(), member: m}
+	if c, ok := a.calleeWrites[key]; ok {
 		return c
 	}
-	c := a.walkSetterCallees(k, look)
-	a.setterCallees[key] = c
+	c := a.walkCallees(k, look)
+	a.calleeWrites[key] = c
 	return c
 }
 
-func (a *Analyzer) walkSetterCallees(k codex.Class, look codex.Lookup) setterCallees {
+// calleeWritesHere leaves a method of another file unread.
+func (a *Analyzer) calleeWritesHere(k codex.Class, look codex.Lookup) calleeWrites {
+	if look.Member().File() != a.file {
+		return calleeWrites{unnamed: true}
+	}
+	return a.calleeWritesOf(k, look)
+}
+
+func (a *Analyzer) walkCallees(k codex.Class, look codex.Lookup) calleeWrites {
 	m := look.Member()
 	declaring, ok := a.cb.Class(look.Declaring().Name())
 	if !ok || !a.readable(m.File()) {
-		return setterCallees{unknown: true}
+		return calleeWrites{unnamed: true}
 	}
 	in := a.fileInput(m.File())
 	src := codex.Source{Text: in.Src, Names: in.Names, In: enclosing(declaring)}
-	site := setterSite{class: k, declaring: declaring, member: m, body: declarationAt[ast.Method](in.Tree, m.Span()).Body().Node(), src: src}
-	var c setterCallees
+	site := bodySite{class: k, declaring: declaring, member: m, body: declarationAt[ast.Method](in.Tree, m.Span()).Body().Node(), src: src}
+	var c calleeWrites
 	codex.WalkOwnCode(site.body, func(n ast.Node) bool {
 		if call, ok := ast.As[ast.StaticCall](n); ok && a.callsAncestorMethod(site, call) {
-			c.unknown = true
+			c.ancestor = true
 		}
-		if !c.unknown && m.Body()&codex.LendsToCalls != 0 {
-			c = a.lentToCall(site, n, c)
+		if !c.unnamed && m.LendsProperties() {
+			c.unnamed = !a.lentToCall(site, n, func(property string) { c.lent = addName(c.lent, property) })
 		}
-		return !c.unknown
+		return !c.unnamed
 	})
 	return c
 }
 
-func (a *Analyzer) lentToCall(site setterSite, n ast.Node, c setterCallees) setterCallees {
-	args, targets, resolved := a.setterCallTargets(site, n)
+func (a *Analyzer) lentToCall(site bodySite, n ast.Node, lend func(property string)) bool {
+	args := handedArgs(n)
+	if !lendsOwnState(args, site.src.Text) {
+		return true
+	}
+	targets, resolved := a.siteTargets(site, n)
 	unpacked := false
-	for i, arg := range args.Args().All() {
+	for i, arg := range args.All() {
 		unpacked = unpacked || arg.Unpack()
-		property, written := codex.OwnState(arg.Value(), site.src.Text)
+		property, written := codex.LentState(arg.Value(), site.src.Text)
 		if written == 0 || resolved && !unpacked && !takesByRef(targets, i, arg, site.src.Text) {
 			continue
 		}
 		if written != codex.WritesThis {
-			return setterCallees{unknown: true}
+			return false
 		}
-		if !slices.Contains(c.lent, property) {
-			c.lent = append(c.lent, property)
-		}
+		lend(property)
 	}
-	return c
+	return true
 }
 
-func takesByRef(targets []codex.Lookup, i int, arg ast.Arg, src string) bool {
-	name := token.TextNone
-	if !arg.Name().IsNil() {
-		name = arg.Name().Span().Text(src)
-	}
-	for _, target := range targets {
-		if p, ok := memberParam(target.Member(), i, name); ok && p.Flags()&symbols.ByRef != 0 {
+func lendsOwnState(args ast.Nodes[ast.Arg], src string) bool {
+	for _, arg := range args.All() {
+		if _, written := codex.LentState(arg.Value(), src); written != 0 {
 			return true
 		}
 	}
 	return false
 }
 
-func (a *Analyzer) setterCallTargets(site setterSite, n ast.Node) (ast.ArgList, []codex.Lookup, bool) {
+func takesByRef(targets []codex.Member, i int, arg ast.Arg, src string) bool {
+	name := token.TextNone
+	if !arg.Name().IsNil() {
+		name = arg.Name().Span().Text(src)
+	}
+	for _, target := range targets {
+		if p, ok := memberParam(target, i, name); ok && p.Flags()&symbols.ByRef != 0 {
+			return true
+		}
+	}
+	return false
+}
+
+func handedArgs(n ast.Node) ast.Nodes[ast.Arg] {
+	var args ast.ArgList
 	switch n.Kind() {
+	case ast.KindCall:
+		args = ast.Narrow[ast.Call](n).Args()
+	case ast.KindMethodCall:
+		args = ast.Narrow[ast.MethodCall](n).Args()
+	case ast.KindStaticCall:
+		args = ast.Narrow[ast.StaticCall](n).Args()
+	case ast.KindNew:
+		args = codex.ConstructorArgs(ast.Narrow[ast.New](n))
+	}
+	return args.Args()
+}
+
+func (a *Analyzer) siteTargets(site bodySite, n ast.Node) ([]codex.Member, bool) {
+	switch n.Kind() {
+	case ast.KindCall:
+		fetch, ok := ast.As[ast.ConstFetch](ast.Narrow[ast.Call](n).Callee())
+		if !ok {
+			return nil, false
+		}
+		fn, _, found := a.functionIn(site.src, fetch.Name())
+		return []codex.Member{fn}, found
 	case ast.KindMethodCall:
 		call := ast.Narrow[ast.MethodCall](n)
-		classes, ok := a.setterReceiverClasses(site, call.Object())
+		classes, ok := a.siteReceivers(site, call.Object())
 		if !ok {
-			return call.Args(), nil, false
+			return nil, false
 		}
-		targets, found := methodsNamed(classes, call.Name(), site.src.Text)
-		return call.Args(), targets, found
+		return methodsNamed(classes, call.Name(), site.src.Text)
 	case ast.KindStaticCall:
 		call := ast.Narrow[ast.StaticCall](n)
-		class, ok := a.setterClassOf(site, call.Class())
+		class, ok := a.siteClass(site, call.Class())
 		if !ok {
-			return call.Args(), nil, false
+			return nil, false
 		}
-		targets, found := methodsNamed([]codex.Class{class}, call.Name(), site.src.Text)
-		return call.Args(), targets, found
+		return methodsNamed([]codex.Class{class}, call.Name(), site.src.Text)
 	case ast.KindNew:
-		created := ast.Narrow[ast.New](n)
-		class, ok := a.setterCreated(site, created)
+		class, ok := a.siteCreated(site, ast.Narrow[ast.New](n))
 		if !ok {
-			return codex.ConstructorArgs(created), nil, false
+			return nil, false
 		}
 		constructor, found := class.Method(token.TextConstructor)
 		if !found {
-			return codex.ConstructorArgs(created), nil, true
+			return nil, true
 		}
-		return codex.ConstructorArgs(created), []codex.Lookup{constructor}, true
+		return []codex.Member{constructor.Member()}, true
 	}
-	return ast.ArgList{}, nil, false
+	return nil, false
 }
 
-func methodsNamed(classes []codex.Class, name ast.Expr, src string) ([]codex.Lookup, bool) {
+func methodsNamed(classes []codex.Class, name ast.Expr, src string) ([]codex.Member, bool) {
 	id, ok := ast.As[ast.IdentifierExpr](name)
 	if !ok {
 		return nil, false
 	}
-	targets := make([]codex.Lookup, 0, len(classes))
+	targets := make([]codex.Member, 0, len(classes))
 	for _, k := range classes {
 		look, found := k.Method(id.Span().Text(src))
 		if !found {
 			return nil, false
 		}
-		targets = append(targets, look)
+		targets = append(targets, look.Member())
 	}
 	return targets, true
 }
 
-func (a *Analyzer) setterClassOf(site setterSite, e ast.Expr) (codex.Class, bool) {
+func (a *Analyzer) siteClass(site bodySite, e ast.Expr) (codex.Class, bool) {
 	if codex.IsThis(e, site.src.Text) {
 		return site.class, true
 	}
@@ -167,14 +206,14 @@ func (a *Analyzer) setterClassOf(site setterSite, e ast.Expr) (codex.Class, bool
 	return a.cb.Class(ref.Name)
 }
 
-func (a *Analyzer) setterCreated(site setterSite, created ast.New) (codex.Class, bool) {
+func (a *Analyzer) siteCreated(site bodySite, created ast.New) (codex.Class, bool) {
 	if !created.Anonymous().IsNil() {
 		return codex.Class{}, false
 	}
-	return a.setterClassOf(site, created.Class())
+	return a.siteClass(site, created.Class())
 }
 
-func (a *Analyzer) setterReceiverClasses(site setterSite, object ast.Expr) ([]codex.Class, bool) {
+func (a *Analyzer) siteReceivers(site bodySite, object ast.Expr) ([]codex.Class, bool) {
 	if codex.IsThis(object, site.src.Text) {
 		return []codex.Class{site.class}, true
 	}
@@ -188,12 +227,12 @@ func (a *Analyzer) setterReceiverClasses(site setterSite, object ast.Expr) ([]co
 		case !kept:
 			return nil, false
 		case !isParam && uses.assignments == 1:
-			return a.setterReceiverClasses(site, uses.value)
+			return a.siteReceivers(site, uses.value)
 		case isParam && uses.assignments == 0 && param.Flags()&(symbols.ByRef|symbols.Variadic) == 0:
 			declared = param.Type()
 		}
 	case ast.KindNew:
-		class, ok := a.setterCreated(site, ast.Narrow[ast.New](object))
+		class, ok := a.siteCreated(site, ast.Narrow[ast.New](object))
 		return []codex.Class{class}, ok
 	case ast.KindPropertyFetch:
 		fetch := ast.Narrow[ast.PropertyFetch](object)
@@ -227,7 +266,7 @@ func (a *Analyzer) setterReceiverClasses(site setterSite, object ast.Expr) ([]co
 	return classes, true
 }
 
-type setterReceiverUses struct {
+type objectUses struct {
 	value       ast.Expr
 	assignments int
 }
@@ -241,9 +280,9 @@ func parameterNamed(m codex.Member, name string) (codex.Param, bool) {
 	return codex.Param{}, false
 }
 
-func (site setterSite) receiverUses(variable string) (setterReceiverUses, bool) {
+func (site bodySite) receiverUses(variable string) (objectUses, bool) {
 	var held []ast.NodeID
-	var uses setterReceiverUses
+	var uses objectUses
 	kept := true
 	ast.Walk(site.body, func(n ast.Node) bool {
 		switch n.Kind() {
@@ -251,7 +290,7 @@ func (site setterSite) receiverUses(variable string) (setterReceiverUses, bool) 
 			as := ast.Narrow[ast.Assign](n)
 			if v, ok := ast.As[ast.Variable](as.Target()); ok && ast.VariableName(site.src.Text, v) == variable && as.Op() == token.Equals && !as.ByRef() {
 				held = append(held, v.ID())
-				uses = setterReceiverUses{value: as.Value(), assignments: uses.assignments + 1}
+				uses = objectUses{value: as.Value(), assignments: uses.assignments + 1}
 			}
 		case ast.KindMethodCall:
 			held = append(held, ast.Narrow[ast.MethodCall](n).Object().ID())
@@ -270,13 +309,13 @@ func (site setterSite) receiverUses(variable string) (setterReceiverUses, bool) 
 	return uses, kept
 }
 
-func (a *Analyzer) callsAncestorMethod(site setterSite, call ast.StaticCall) bool {
-	class, ok := a.setterClassOf(site, call.Class())
+func (a *Analyzer) callsAncestorMethod(site bodySite, call ast.StaticCall) bool {
+	class, ok := a.siteClass(site, call.Class())
 	if !ok || strings.EqualFold(class.Name(), site.class.Name()) || !site.class.Extends(class.Name()) {
 		return false
 	}
 	targets, found := methodsNamed([]codex.Class{class}, call.Name(), site.src.Text)
-	return !found || targets[0].Member().Flags()&symbols.Static == 0
+	return !found || targets[0].Flags()&symbols.Static == 0
 }
 
 func declarationAt[T ast.View[T]](tree *ast.File, at ast.Span) T {

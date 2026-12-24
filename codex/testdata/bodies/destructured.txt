@@ -25,7 +25,7 @@ Destructured::shared
   lambda writes: []
   lambda calls: []
   parent calls: []
-  lends: [first]
+  lends: []
 Destructured::sharedFrom
   writes: [third]
   calls: []

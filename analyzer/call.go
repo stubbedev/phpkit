@@ -2326,8 +2326,12 @@ func (a *Analyzer) dynamicReturn(exts []ReturnTypeExtension, c Call, args []argu
 }
 
 func (a *Analyzer) function(name ast.Name) (codex.Member, string, bool) {
-	text := name.Span().Text(a.src.Text)
-	r, ok := a.src.Names.Lookup(name.ID())
+	return a.functionIn(a.src, name)
+}
+
+func (a *Analyzer) functionIn(src codex.Source, name ast.Name) (codex.Member, string, bool) {
+	text := name.Span().Text(src.Text)
+	r, ok := src.Names.Lookup(name.ID())
 	if !ok {
 		fn, found := a.cb.Function(text)
 		return fn, text, found

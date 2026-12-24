@@ -550,6 +550,8 @@ func (m Member) Lends() iter.Seq[string] {
 	return func(yield func(string) bool) { m.f.nameLists(yield, m.body().lent) }
 }
 
+func (m Member) LendsProperties() bool { return m.body().lent.count > 0 || m.Body()&LendsToCalls != 0 }
+
 func (m Member) ReturnedChain() iter.Seq[string] {
 	return func(yield func(string) bool) { m.f.nameLists(yield, m.body().chained) }
 }

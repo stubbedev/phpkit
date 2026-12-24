@@ -76,6 +76,8 @@ final class Undocumented
     /** @var list<int> */
     public array $items = [];
 
+    public int $count = 0;
+
     public function isEmpty(): bool
     {
         return $this->items === [];
@@ -94,4 +96,17 @@ function undocumented(Undocumented $object): void
     }
     $object->shift();
     $object->isEmpty();
+}
+
+function undocumentedProperties(Undocumented $object, Undocumented $other): void
+{
+    if ($object->items === [] || $object->count !== 1 || $other->items === []) {
+        return;
+    }
+    $object->isEmpty();
+    $object->items;
+    $object->shift();
+    $object->items;
+    $object->count;
+    $other->items;
 }

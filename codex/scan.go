@@ -383,10 +383,7 @@ func (s *scanner) body(body ast.Block) (bodyRecord, BodyFlags) {
 		}
 	}
 	lend := func(e ast.Expr) {
-		if e.Kind() != ast.KindPropertyFetch && e.Kind() != ast.KindArrayDimFetch {
-			return
-		}
-		name, written := OwnState(e, s.src)
+		name, written := LentState(e, s.src)
 		flags |= written & WritesUnnamed
 		if written == WritesThis {
 			s.lent = add(s.lent, name)
@@ -421,7 +418,6 @@ func (s *scanner) body(body ast.Block) (bodyRecord, BodyFlags) {
 			if runsUnnamed(n) {
 				flags |= writesUnnamed
 			}
-			flags |= s.loopsInto(n)
 			lentBy(n, lend)
 			flags |= lentToCall(n, s.src)
 			switch n.Kind() {
@@ -434,7 +430,6 @@ func (s *scanner) body(body ast.Block) (bodyRecord, BodyFlags) {
 					if runsUnnamed(c) {
 						flags |= WritesUnnamed
 					}
-					flags |= s.loopsInto(c)
 					lentBy(c, lend)
 					flags |= lentToCall(c, s.src)
 					writeTargets(c, lambdaWrite)
@@ -593,8 +588,20 @@ func changesState(n ast.Node, src string) bool {
 func writeTargets(n ast.Node, write func(ast.Expr)) {
 	switch n.Kind() {
 	case ast.KindAssign:
-		if assign := ast.Narrow[ast.Assign](n); assignTargets(assign.Target(), write) {
+		if assign := ast.Narrow[ast.Assign](n); assignTargets(assign.Target(), write) || assign.ByRef() {
 			write(assign.Value())
+		}
+	case ast.KindArrayItem:
+		if item := ast.Narrow[ast.ArrayItem](n); item.ByRef() {
+			write(item.Value())
+		}
+	case ast.KindForeach:
+		loop := ast.Narrow[ast.Foreach](n)
+		if !loop.Key().IsNil() {
+			write(loop.Key())
+		}
+		if assignTargets(loop.Value(), write) || loop.ByRef() {
+			write(loop.Subject())
 		}
 	case ast.KindPostfix:
 		write(ast.Narrow[ast.Postfix](n).Operand())
@@ -742,45 +749,28 @@ func lentToCall(n ast.Node, src string) BodyFlags {
 		return 0
 	}
 	for _, arg := range args.Args().All() {
-		if _, written := OwnState(arg.Value(), src); written != 0 {
+		if _, written := LentState(arg.Value(), src); written != 0 {
 			return LendsToCalls
 		}
 	}
 	return 0
 }
 
-func (s *scanner) loopsInto(n ast.Node) BodyFlags {
-	loop, ok := ast.As[ast.Foreach](n)
+func lentBy(n ast.Node, lend func(ast.Expr)) {
+	call, ok := ast.As[ast.Call](n)
 	if !ok {
-		return 0
+		return
 	}
-	_, key := OwnState(loop.Key(), s.src)
-	_, value := OwnState(loop.Value(), s.src)
-	if key|value != 0 {
-		return WritesUnnamed
+	for _, arg := range call.Args().Args().All() {
+		lend(arg.Value())
 	}
-	return 0
 }
 
-func lentBy(n ast.Node, lend func(ast.Expr)) {
-	switch n.Kind() {
-	case ast.KindCall:
-		for _, arg := range ast.Narrow[ast.Call](n).Args().Args().All() {
-			lend(arg.Value())
-		}
-	case ast.KindArrayItem:
-		if item := ast.Narrow[ast.ArrayItem](n); item.ByRef() {
-			lend(item.Value())
-		}
-	case ast.KindAssign:
-		if as := ast.Narrow[ast.Assign](n); as.ByRef() {
-			lend(as.Value())
-		}
-	case ast.KindForeach:
-		if loop := ast.Narrow[ast.Foreach](n); loop.ByRef() {
-			lend(loop.Subject())
-		}
+func LentState(arg ast.Expr, src string) (string, BodyFlags) {
+	if arg.Kind() != ast.KindPropertyFetch && arg.Kind() != ast.KindArrayDimFetch {
+		return noProperty, 0
 	}
+	return OwnState(arg, src)
 }
 
 func OwnState(target ast.Expr, src string) (string, BodyFlags) {

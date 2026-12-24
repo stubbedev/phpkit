@@ -9889,6 +9889,947 @@ language.php:664:24 unused-foreach-value foreach value $part is never read
 language.php:667:5 unread-variable variable $widened is never read
 language.php:645:1 void-without-effects Inspect\Language\concatenations returns nothing and has no effects
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+5:17 enforced array &$a
+7:10 [] => array{}
+7:5 $a = [] => array{}
+7:5 scope $a: array
+9:12 true => true
+9:5 scope $a: array{}
+12:16 enforced array $a
+14:12 $a => array
+14:19 [] => array{}
+14:12 $a !== [] => bool
+14:5 scope $a: array
+29:26 $this => $this(LentProperties\Stack)
+29:26 $this->a => list<int>
+29:16 array_pop($this->a) => int|null
+29:9 scope $this: $this(LentProperties\Stack)
+34:22 $this => $this(LentProperties\Stack)
+34:22 $this->a => list<int>
+34:16 count($this->a) => int<0, max>
+34:9 scope $this: $this(LentProperties\Stack)
+39:23 $this => $this(LentProperties\Stack)
+39:23 $this->a => list<int>
+39:16 clears($this->a) => bool
+39:16 enforced clears($this->a)
+39:9 scope $this: $this(LentProperties\Stack)
+44:22 $this => $this(LentProperties\Stack)
+44:22 $this->a => list<int>
+44:16 reads($this->a) => bool
+44:16 enforced reads($this->a)
+44:9 scope $this: $this(LentProperties\Stack)
+49:27 '/a/' => '/a/'
+49:34 'a' => 'a'
+49:39 $this => $this(LentProperties\Stack)
+49:39 $this->a => list<int>
+49:16 preg_match('/a/', 'a', $this->a) => 0|1|false
+49:53 1 => 1
+49:16 preg_match('/a/', 'a', $this->a) === 1 => bool
+49:9 scope $this: $this(LentProperties\Stack)
+54:16 $this => $this(LentProperties\Stack)
+54:30 $this => $this(LentProperties\Stack)
+54:30 $this->a => list<int>
+54:16 $this->refill($this->a) => bool
+54:16 enforced $this->refill($this->a)
+54:9 scope $this: $this(LentProperties\Stack)
+57:29 enforced array &$x
+59:14 [] => array{}
+59:9 $x = [] => array{}
+59:9 scope $this: $this(LentProperties\Stack), $x: array
+61:16 true => true
+61:9 scope $this: $this(LentProperties\Stack), $x: array{}
+66:27 $this => $this(LentProperties\Stack)
+66:27 $this->a => list<int>
+66:36 0 => 0
+66:27 $this->a[0] => int
+66:40 1 => 1
+66:16 array_push($this->a[0], 1) => int
+66:16 enforced array_push($this->a[0], 1)
+66:45 0 => 0
+66:16 array_push($this->a[0], 1) > 0 => bool
+66:9 scope $this: $this(LentProperties\Stack)
+69:30 enforced callable $f
+71:16 $f => callable
+71:19 $this => $this(LentProperties\Stack)
+71:19 $this->a => list<int>
+71:16 $f($this->a) => mixed
+71:9 scope $this: $this(LentProperties\Stack), $f: callable
+76:18 $this => $this(LentProperties\Stack)
+76:18 $this->a => list<int>
+77:18 1 => 1
+77:13 $v = 1 => 1
+77:13 scope $this: $this(LentProperties\Stack), $v: int
+77:13 paths $this->a: non-empty-list<int>
+76:35 scope $this: $this(LentProperties\Stack), $v: int
+76:35 paths $this->a: non-empty-list<int>
+76:9 scope $this: $this(LentProperties\Stack)
+80:16 true => true
+80:9 scope $this: $this(LentProperties\Stack), $v: 1?
+80:9 paths $this->a: list<int>
+85:15 $this => $this(LentProperties\Stack)
+85:15 $this->a => list<int>
+85:9 $x = &$this->a => list<int>
+85:9 scope $this: $this(LentProperties\Stack)
+86:14 [] => array{}
+86:9 $x = [] => array{}
+86:9 scope $this: $this(LentProperties\Stack), $x: list<int>
+86:9 paths $this->a: list<int>
+88:16 true => true
+88:9 scope $this: $this(LentProperties\Stack), $x: array{}
+88:9 paths $this->a: array{}
+93:26 $this => $this(LentProperties\Stack)
+93:26 $this->a => list<int>
+93:16 array_pop($this->a) => int|null
+93:40 1 => 1
+93:16 array_pop($this->a) === 1 => bool
+93:9 scope $this: $this(LentProperties\Stack)
+98:13 $this => $this(LentProperties\Stack)
+98:13 $this->a => list<int>
+98:26 [] => array{}
+98:13 $this->a === [] => bool
+98:32 $this => $this(LentProperties\Stack)
+98:32 $this->b => list<int>
+98:45 [] => array{}
+98:32 $this->b === [] => bool
+98:13 $this->a === [] || $this->b === [] => bool
+98:51 $this => $this(LentProperties\Stack)
+98:51 $this->s => string|null
+98:51 enforced $this->s
+98:64 null => null
+98:51 $this->s === null => bool
+98:13 $this->a === [] || $this->b === [] || $this->s === null => bool
+99:13 scope $this: $this(LentProperties\Stack)
+98:70 scope $this: $this(LentProperties\Stack)
+98:9 scope $this: $this(LentProperties\Stack)
+101:9 $this => $this(LentProperties\Stack)
+101:9 $this->a => non-empty-list<int>
+101:9 scope $this: $this(LentProperties\Stack)
+101:9 paths $this->a: non-empty-list<int>, $this->b: non-empty-list<int>, $this->s: string
+102:9 $this => $this(LentProperties\Stack)
+102:9 $this->look() => int
+102:9 enforced $this->look()
+102:9 scope $this: $this(LentProperties\Stack)
+102:9 paths $this->a: non-empty-list<int>, $this->b: non-empty-list<int>, $this->s: string
+103:9 $this => $this(LentProperties\Stack)
+103:9 $this->a => non-empty-list<int>
+103:9 scope $this: $this(LentProperties\Stack)
+103:9 paths $this->a: non-empty-list<int>, $this->b: non-empty-list<int>, $this->s: string
+104:9 $this => $this(LentProperties\Stack)
+104:9 $this->read() => bool
+104:9 enforced $this->read()
+104:9 scope $this: $this(LentProperties\Stack)
+104:9 paths $this->a: non-empty-list<int>, $this->b: non-empty-list<int>, $this->s: string
+105:9 $this => $this(LentProperties\Stack)
+105:9 $this->a => non-empty-list<int>
+105:9 scope $this: $this(LentProperties\Stack)
+105:9 paths $this->a: non-empty-list<int>, $this->b: non-empty-list<int>, $this->s: string
+106:9 $this => $this(LentProperties\Stack)
+106:9 $this->pop() => int|null
+106:9 enforced $this->pop()
+106:9 scope $this: $this(LentProperties\Stack)
+106:9 paths $this->a: non-empty-list<int>, $this->b: non-empty-list<int>, $this->s: string
+107:9 $this => $this(LentProperties\Stack)
+107:9 $this->a => list<int>
+107:9 scope $this: $this(LentProperties\Stack)
+107:9 paths $this->b: non-empty-list<int>, $this->s: string, $this->a: list<int>
+108:9 $this => $this(LentProperties\Stack)
+108:9 $this->b => non-empty-list<int>
+108:9 scope $this: $this(LentProperties\Stack)
+108:9 paths $this->b: non-empty-list<int>, $this->s: string, $this->a: list<int>
+113:13 $this => $this(LentProperties\Stack)
+113:13 $this->a => list<int>
+113:26 [] => array{}
+113:13 $this->a !== [] => bool
+114:13 $this => $this(LentProperties\Stack)
+114:13 $this->clear() => bool
+114:13 enforced $this->clear()
+114:13 scope $this: $this(LentProperties\Stack)
+114:13 paths $this->a: non-empty-list<int>
+115:13 $this => $this(LentProperties\Stack)
+115:13 $this->a => array
+115:13 scope $this: $this(LentProperties\Stack)
+115:13 paths $this->a: array
+113:30 scope $this: $this(LentProperties\Stack)
+113:30 paths $this->a: non-empty-list<int>
+113:9 scope $this: $this(LentProperties\Stack)
+117:13 $this => $this(LentProperties\Stack)
+117:13 $this->a => array
+117:26 [] => array{}
+117:13 $this->a !== [] => bool
+118:13 $this => $this(LentProperties\Stack)
+118:13 $this->matched() => bool
+118:13 enforced $this->matched()
+118:13 scope $this: $this(LentProperties\Stack)
+118:13 paths $this->a: non-empty-array
+119:13 $this => $this(LentProperties\Stack)
+119:13 $this->a => array{}|array{non-empty-string}
+119:13 scope $this: $this(LentProperties\Stack)
+119:13 paths $this->a: array{}|array{non-empty-string}
+117:30 scope $this: $this(LentProperties\Stack)
+117:30 paths $this->a: non-empty-array
+117:9 scope $this: $this(LentProperties\Stack)
+117:9 paths $this->a: array
+121:13 $this => $this(LentProperties\Stack)
+121:13 $this->a => array{}|array{non-empty-string}
+121:26 [] => array{}
+121:13 $this->a !== [] => bool
+122:13 $this => $this(LentProperties\Stack)
+122:13 $this->method() => bool
+122:13 enforced $this->method()
+122:13 scope $this: $this(LentProperties\Stack)
+122:13 paths $this->a: array{non-empty-string}
+123:13 $this => $this(LentProperties\Stack)
+123:13 $this->a => array
+123:13 scope $this: $this(LentProperties\Stack)
+123:13 paths $this->a: array
+121:30 scope $this: $this(LentProperties\Stack)
+121:30 paths $this->a: array{non-empty-string}
+121:9 scope $this: $this(LentProperties\Stack)
+121:9 paths $this->a: array{}|array{non-empty-string}
+125:13 $this => $this(LentProperties\Stack)
+125:13 $this->a => array
+125:26 [] => array{}
+125:13 $this->a !== [] => bool
+126:13 $this => $this(LentProperties\Stack)
+126:13 $this->nested() => bool
+126:13 enforced $this->nested()
+126:13 scope $this: $this(LentProperties\Stack)
+126:13 paths $this->a: non-empty-array
+127:13 $this => $this(LentProperties\Stack)
+127:13 $this->a => list<int>
+127:13 scope $this: $this(LentProperties\Stack)
+125:30 scope $this: $this(LentProperties\Stack)
+125:30 paths $this->a: non-empty-array
+125:9 scope $this: $this(LentProperties\Stack)
+125:9 paths $this->a: array
+129:13 $this => $this(LentProperties\Stack)
+129:13 $this->a => list<int>
+129:26 [] => array{}
+129:13 $this->a !== [] => bool
+130:13 $this => $this(LentProperties\Stack)
+130:39 enforced array $x
+130:57 1 => 1
+130:28 static fn (array $x): int => 1 => static-pure-Closure(array $x): 1
+130:13 $this->dynamic(static fn (array $x): int => 1) => mixed
+130:13 enforced $this->dynamic(static fn (array $x): int => 1)
+130:13 scope $this: $this(LentProperties\Stack)
+130:13 paths $this->a: non-empty-list<int>
+131:13 $this => $this(LentProperties\Stack)
+131:13 $this->a => list<int>
+131:13 scope $this: $this(LentProperties\Stack)
+129:30 scope $this: $this(LentProperties\Stack)
+129:30 paths $this->a: non-empty-list<int>
+129:9 scope $this: $this(LentProperties\Stack)
+133:13 $this => $this(LentProperties\Stack)
+133:13 $this->a => list<int>
+133:26 [] => array{}
+133:13 $this->a !== [] => bool
+134:13 $this => $this(LentProperties\Stack)
+134:13 $this->looped() => bool
+134:13 enforced $this->looped()
+134:13 scope $this: $this(LentProperties\Stack)
+134:13 paths $this->a: non-empty-list<int>
+135:13 $this => $this(LentProperties\Stack)
+135:13 $this->a => list<int>
+135:13 scope $this: $this(LentProperties\Stack)
+135:13 paths $this->a: list<int>
+133:30 scope $this: $this(LentProperties\Stack)
+133:30 paths $this->a: non-empty-list<int>
+133:9 scope $this: $this(LentProperties\Stack)
+137:13 $this => $this(LentProperties\Stack)
+137:13 $this->a => list<int>
+137:26 [] => array{}
+137:13 $this->a !== [] => bool
+138:13 $this => $this(LentProperties\Stack)
+138:13 $this->aliased() => bool
+138:13 enforced $this->aliased()
+138:13 scope $this: $this(LentProperties\Stack)
+138:13 paths $this->a: non-empty-list<int>
+139:13 $this => $this(LentProperties\Stack)
+139:13 $this->a => array{}
+139:13 scope $this: $this(LentProperties\Stack)
+139:13 paths $this->a: array{}
+137:30 scope $this: $this(LentProperties\Stack)
+137:30 paths $this->a: non-empty-list<int>
+137:9 scope $this: $this(LentProperties\Stack)
+137:9 paths $this->a: list<int>
+151:26 $this => $this(LentProperties\Open)
+151:26 $this->a => list<int>
+151:16 array_pop($this->a) => int|null
+151:9 scope $this: $this(LentProperties\Open)
+156:13 $this => $this(LentProperties\Open)
+156:13 $this->a => list<int>
+156:26 [] => array{}
+156:13 $this->a !== [] => bool
+157:13 $this => $this(LentProperties\Open)
+157:13 $this->pop() => int|null
+157:13 enforced $this->pop()
+157:13 scope $this: $this(LentProperties\Open)
+157:13 paths $this->a: non-empty-list<int>
+158:13 $this => $this(LentProperties\Open)
+158:13 $this->a => list<int>
+158:13 scope $this: $this(LentProperties\Open)
+156:30 scope $this: $this(LentProperties\Open)
+156:30 paths $this->a: non-empty-list<int>
+156:9 scope $this: $this(LentProperties\Open)
+164:13 $this => $this(LentProperties\Open)
+164:13 $this->a => list<int>
+164:26 [] => array{}
+164:13 $this->a !== [] => bool
+165:13 self::pop() => int|null
+165:13 enforced self::pop()
+165:13 scope $this: $this(LentProperties\Open)
+165:13 paths $this->a: non-empty-list<int>
+166:13 $this => $this(LentProperties\Open)
+166:13 $this->a => list<int>
+166:13 scope $this: $this(LentProperties\Open)
+166:13 paths $this->a: list<int>
+164:30 scope $this: $this(LentProperties\Open)
+164:30 paths $this->a: non-empty-list<int>
+164:9 scope $this: $this(LentProperties\Open)
+176:31 enforced Reader $s
+178:24 enforced Taker $s
+179:20 $s => LentProperties\Taker
+179:31 $this => $this(LentProperties\Closures)
+179:31 $this->a => list<int>
+179:20 $s->handle($this->a) => bool
+179:20 enforced $s->handle($this->a)
+179:13 scope $this: $this(LentProperties\Closures), $s: LentProperties\Taker
+178:14 function (Taker $s): bool {
+            return $s->handle($this->a);
+        } => Closure(LentProperties\Taker $s): bool
+178:9 $f = function (Taker $s): bool {
+            return $s->handle($this->a);
+        } => Closure(LentProperties\Taker $s): bool
+178:9 scope $this: $this(LentProperties\Closures), $s: LentProperties\Reader
+182:16 $f => Closure(LentProperties\Taker $s): bool
+182:19 new Taker() => LentProperties\Taker
+182:16 $f(new Taker()) => bool
+182:35 $s => LentProperties\Reader
+182:46 $this => $this(LentProperties\Closures)
+182:46 $this->a => list<int>
+182:35 $s->handle($this->a) => bool
+182:35 enforced $s->handle($this->a)
+182:16 $f(new Taker()) && $s->handle($this->a) => bool
+182:9 scope $this: $this(LentProperties\Closures), $s: LentProperties\Reader, $f: Closure(LentProperties\Taker $s): bool
+188:24 1 => 1
+188:23 [1] => array{1}
+188:22 [[1]] => array{array{1}}
+188:31 $this => $this(LentProperties\Closures)
+188:31 $this->a => list<int>
+188:41 scope $this: $this(LentProperties\Closures)
+188:41 paths $this->a: array{1}
+188:13 scope $this: $this(LentProperties\Closures)
+187:14 function (): void {
+            foreach ([[1]] as $this->a) {
+            }
+        } => Closure(): void
+187:9 $f = function (): void {
+            foreach ([[1]] as $this->a) {
+            }
+        } => Closure(): void
+187:9 scope $this: $this(LentProperties\Closures)
+191:9 $f => Closure(): void
+191:9 $f() => void
+191:9 scope $this: $this(LentProperties\Closures), $f: Closure(): void
+193:16 true => true
+193:9 scope $this: $this(LentProperties\Closures), $f: Closure(): void
+198:13 $this => $this(LentProperties\Closures)
+198:13 $this->a => list<int>
+198:26 [] => array{}
+198:13 $this->a !== [] => bool
+199:13 $this => $this(LentProperties\Closures)
+199:29 new Reader() => LentProperties\Reader
+199:13 $this->shadowed(new Reader()) => bool
+199:13 enforced $this->shadowed(new Reader())
+199:13 scope $this: $this(LentProperties\Closures)
+199:13 paths $this->a: non-empty-list<int>
+200:13 $this => $this(LentProperties\Closures)
+200:13 $this->a => list<int>
+200:13 scope $this: $this(LentProperties\Closures)
+198:30 scope $this: $this(LentProperties\Closures)
+198:30 paths $this->a: non-empty-list<int>
+198:9 scope $this: $this(LentProperties\Closures)
+202:13 $this => $this(LentProperties\Closures)
+202:13 $this->a => list<int>
+202:26 [] => array{}
+202:13 $this->a !== [] => bool
+203:13 $this => $this(LentProperties\Closures)
+203:13 $this->assignedInClosure() => bool
+203:13 enforced $this->assignedInClosure()
+203:13 scope $this: $this(LentProperties\Closures)
+203:13 paths $this->a: non-empty-list<int>
+204:13 $this => $this(LentProperties\Closures)
+204:13 $this->a => non-empty-list<int>
+204:13 scope $this: $this(LentProperties\Closures)
+204:13 paths $this->a: non-empty-list<int>
+202:30 scope $this: $this(LentProperties\Closures)
+202:30 paths $this->a: non-empty-list<int>
+202:9 scope $this: $this(LentProperties\Closures)
+214:16 $a => list<int>
+214:23 [] => array{}
+214:16 $a !== [] => bool
+214:9 scope $this: $this(LentProperties\Reader), $a: list<int>
+223:14 [] => array{}
+223:9 $a = [] => array{}
+223:9 scope $this: $this(LentProperties\Taker), $a: list<int>
+225:16 true => true
+225:9 scope $this: $this(LentProperties\Taker), $a: array{}
+238:10 $this => $this(LentProperties\Destructures)
+238:10 $this->n => int
+238:20 $first => 3
+238:9 [$this->n, $first] => array{2, 3}
+238:31 2 => 2
+238:34 3 => 3
+238:30 [2, 3] => array{2, 3}
+238:9 [$this->n, $first] = [2, 3] => array{2, 3}
+238:9 scope $this: $this(LentProperties\Destructures)
+240:16 $first => 3
+240:25 0 => 0
+240:16 $first > 0 => true
+240:9 scope $this: $this(LentProperties\Destructures), $first: 3
+240:9 paths $this->n: 2
+245:11 $first => int
+245:9 [&$first] => list<int>
+245:21 $this => $this(LentProperties\Destructures)
+245:21 $this->a => list<int>
+245:9 [&$first] = $this->a => list<int>
+245:9 scope $this: $this(LentProperties\Destructures)
+246:18 0 => 0
+246:9 $first = 0 => 0
+246:9 scope $this: $this(LentProperties\Destructures), $first: int
+248:16 true => true
+248:9 scope $this: $this(LentProperties\Destructures), $first: 0
+253:20 1 => 1
+253:23 2 => 2
+253:19 [1, 2] => array{1, 2}
+253:18 [[1, 2]] => array{array{1, 2}}
+253:31 $this => $this(LentProperties\Destructures)
+253:31 $this->n => int
+253:41 $second => 2
+253:30 [$this->n, $second] => array{1, 2}
+254:18 $second => 2
+254:13 scope $this: $this(LentProperties\Destructures), $second: 2
+254:13 paths $this->n: 1
+253:51 scope $this: $this(LentProperties\Destructures), $second: 2
+253:51 paths $this->n: 1
+253:9 scope $this: $this(LentProperties\Destructures)
+257:16 true => true
+257:9 scope $this: $this(LentProperties\Destructures), $second: 2
+257:9 paths $this->n: 1
+262:13 $this => $this(LentProperties\Destructures)
+262:13 $this->n => int
+262:13 enforced $this->n
+262:26 1 => 1
+262:13 $this->n === 1 => bool
+262:31 $this => $this(LentProperties\Destructures)
+262:31 $this->a => list<int>
+262:44 [] => array{}
+262:31 $this->a !== [] => bool
+262:13 $this->n === 1 && $this->a !== [] => bool
+263:13 $this => $this(LentProperties\Destructures)
+263:13 $this->shared() => bool
+263:13 enforced $this->shared()
+263:13 scope $this: $this(LentProperties\Destructures)
+263:13 paths $this->n: 1, $this->a: non-empty-list<int>
+264:13 $this => $this(LentProperties\Destructures)
+264:13 $this->a => list<int>
+264:13 scope $this: $this(LentProperties\Destructures)
+264:13 paths $this->n: 1
+265:13 $this => $this(LentProperties\Destructures)
+265:13 $this->n => 1
+265:13 scope $this: $this(LentProperties\Destructures)
+265:13 paths $this->n: 1
+266:13 $this => $this(LentProperties\Destructures)
+266:13 $this->items() => bool
+266:13 enforced $this->items()
+266:13 scope $this: $this(LentProperties\Destructures)
+266:13 paths $this->n: 1
+267:13 $this => $this(LentProperties\Destructures)
+267:13 $this->a => list<int>
+267:13 scope $this: $this(LentProperties\Destructures)
+267:13 paths $this->n: 2
+268:13 $this => $this(LentProperties\Destructures)
+268:13 $this->n => 2
+268:13 scope $this: $this(LentProperties\Destructures)
+268:13 paths $this->n: 2
+262:48 scope $this: $this(LentProperties\Destructures)
+262:48 paths $this->n: 1, $this->a: non-empty-list<int>
+262:9 scope $this: $this(LentProperties\Destructures)
+270:13 $this => $this(LentProperties\Destructures)
+270:13 $this->n => int
+270:13 enforced $this->n
+270:26 1 => 1
+270:13 $this->n === 1 => bool
+270:31 $this => $this(LentProperties\Destructures)
+270:31 $this->a => list<int>
+270:44 [] => array{}
+270:31 $this->a !== [] => bool
+270:13 $this->n === 1 && $this->a !== [] => bool
+271:13 $this => $this(LentProperties\Destructures)
+271:13 $this->loops() => bool
+271:13 enforced $this->loops()
+271:13 scope $this: $this(LentProperties\Destructures)
+271:13 paths $this->n: 1, $this->a: non-empty-list<int>
+272:13 $this => $this(LentProperties\Destructures)
+272:13 $this->a => non-empty-list<int>
+272:13 scope $this: $this(LentProperties\Destructures)
+272:13 paths $this->a: non-empty-list<int>, $this->n: 1
+273:13 $this => $this(LentProperties\Destructures)
+273:13 $this->n => 1
+273:13 scope $this: $this(LentProperties\Destructures)
+273:13 paths $this->a: non-empty-list<int>, $this->n: 1
+270:48 scope $this: $this(LentProperties\Destructures)
+270:48 paths $this->n: 1, $this->a: non-empty-list<int>
+270:9 scope $this: $this(LentProperties\Destructures)
+lentproperties.php:5:1 missing-iterable-value-type LentProperties\clears has parameter $a with no value type in iterable type array
+lentproperties.php:12:1 missing-iterable-value-type LentProperties\reads has parameter $a with no value type in iterable type array
+lentproperties.php:57:5 missing-iterable-value-type LentProperties\Stack::refill has parameter $x with no value type in iterable type array
+lentproperties.php:91:5 unused-method private method LentProperties\Stack::overwritten() is never called
+lentproperties.php:39:23 invalid-property-assignment-value property $a of LentProperties\Stack expects list<int>, array given
+lentproperties.php:49:39 possibly-invalid-property-assignment-value property $a of LentProperties\Stack expects list<int>, array{}|array{non-empty-string} given
+lentproperties.php:54:30 invalid-property-assignment-value property $a of LentProperties\Stack expects list<int>, array given
+lentproperties.php:66:27 invalid-argument argument $array of array_push expects array, int given
+lentproperties.php:101:9 unused-expression the result of this expression is not used
+lentproperties.php:103:9 unused-expression the result of this expression is not used
+lentproperties.php:105:9 unused-expression the result of this expression is not used
+lentproperties.php:107:9 unused-expression the result of this expression is not used
+lentproperties.php:108:9 unused-expression the result of this expression is not used
+lentproperties.php:115:13 unused-expression the result of this expression is not used
+lentproperties.php:119:13 unused-expression the result of this expression is not used
+lentproperties.php:123:13 unused-expression the result of this expression is not used
+lentproperties.php:127:13 unused-expression the result of this expression is not used
+lentproperties.php:131:13 unused-expression the result of this expression is not used
+lentproperties.php:135:13 unused-expression the result of this expression is not used
+lentproperties.php:139:13 unused-expression the result of this expression is not used
+lentproperties.php:25:21 too-wide-property-type property LentProperties\Stack::$s is never assigned string, so it can be removed from the property type
+lentproperties.php:158:13 unused-expression the result of this expression is not used
+lentproperties.php:166:13 unused-expression the result of this expression is not used
+lentproperties.php:200:13 unused-expression the result of this expression is not used
+lentproperties.php:204:13 unused-expression the result of this expression is not used
+lentproperties.php:240:16 redundant-condition $first > 0 is always true
+lentproperties.php:236:5 too-wide-bool LentProperties\Destructures::items is never false, so its type can be changed to true
+lentproperties.php:264:13 unused-expression the result of this expression is not used
+lentproperties.php:265:13 unused-expression the result of this expression is not used
+lentproperties.php:267:13 unused-expression the result of this expression is not used
+lentproperties.php:268:13 unused-expression the result of this expression is not used
+lentproperties.php:272:13 unused-expression the result of this expression is not used
+lentproperties.php:273:13 unused-expression the result of this expression is not used
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+10:14 [] => array{}
+10:9 $a = [] => array{}
+10:9 scope $this: $this(LentThroughCalls\Sink), $a: list<int>
+12:16 true => true
+12:9 scope $this: $this(LentThroughCalls\Sink), $a: array{}
+18:16 $a => list<int>
+18:23 [] => array{}
+18:16 $a !== [] => bool
+18:9 scope $this: $this(LentThroughCalls\Sink), $a: list<int>
+24:14 [] => array{}
+24:9 $a = [] => array{}
+24:9 scope $a: list<int>
+26:16 true => true
+26:9 scope $a: array{}
+42:33 enforced Sink $sink
+44:9 $this => $this(LentThroughCalls\More)
+44:9 $this->sink => LentThroughCalls\Sink
+44:23 $sink => LentThroughCalls\Sink
+44:9 $this->sink = $sink => LentThroughCalls\Sink
+44:9 scope $this: $this(LentThroughCalls\More), $sink: LentThroughCalls\Sink
+49:16 $this => $this(LentThroughCalls\More)
+49:16 $this->sink => LentThroughCalls\Sink
+49:16 enforced $this->sink
+49:34 $this => $this(LentThroughCalls\More)
+49:34 $this->a => list<int>
+49:16 $this->sink->take($this->a) => bool
+49:16 enforced $this->sink->take($this->a)
+49:9 scope $this: $this(LentThroughCalls\More)
+54:16 $this => $this(LentThroughCalls\More)
+54:16 $this->sink => LentThroughCalls\Sink
+54:16 enforced $this->sink
+54:34 $this => $this(LentThroughCalls\More)
+54:34 $this->a => list<int>
+54:16 $this->sink->look($this->a) => bool
+54:16 enforced $this->sink->look($this->a)
+54:9 scope $this: $this(LentThroughCalls\More)
+57:34 enforced Sink $s
+59:16 $s => LentThroughCalls\Sink
+59:25 $this => $this(LentThroughCalls\More)
+59:25 $this->a => list<int>
+59:16 $s->take($this->a) => bool
+59:16 enforced $s->take($this->a)
+59:9 scope $this: $this(LentThroughCalls\More), $s: LentThroughCalls\Sink
+62:41 enforced Sink $s
+64:16 $s => LentThroughCalls\Sink
+64:25 $this => $this(LentThroughCalls\More)
+64:25 $this->a => list<int>
+64:16 $s->look($this->a) => bool
+64:16 enforced $s->look($this->a)
+64:9 scope $this: $this(LentThroughCalls\More), $s: LentThroughCalls\Sink
+69:33 $this => $this(LentThroughCalls\More)
+69:33 $this->a => list<int>
+69:16 Sink::takeStatic($this->a) => bool
+69:16 enforced Sink::takeStatic($this->a)
+69:9 scope $this: $this(LentThroughCalls\More)
+74:19 1 => 1
+74:22 2 => 2
+74:18 [1, 2] => array{1, 2}
+74:28 $this => $this(LentThroughCalls\More)
+74:28 $this->n => int
+74:38 scope $this: $this(LentThroughCalls\More)
+74:38 paths $this->n: 1|2
+74:9 scope $this: $this(LentThroughCalls\More)
+77:16 true => true
+77:9 scope $this: $this(LentThroughCalls\More)
+77:9 paths $this->n: 1|2
+83:30 $this => $this(LentThroughCalls\More)
+83:30 $this->a => list<int>
+83:20 array_pop($this->a) => int|null
+83:44 1 => 1
+83:20 array_pop($this->a) === 1 => bool
+83:13 scope $this: $this(LentThroughCalls\More)
+82:14 function (): bool {
+            return array_pop($this->a) === 1;
+        } => Closure(): bool
+82:9 $f = function (): bool {
+            return array_pop($this->a) === 1;
+        } => Closure(): bool
+82:9 scope $this: $this(LentThroughCalls\More)
+86:16 $f => Closure(): bool
+86:16 $f() => bool
+86:9 scope $this: $this(LentThroughCalls\More), $f: Closure(): bool
+92:30 $this => $this(LentThroughCalls\More)
+92:30 $this->a => list<int>
+92:20 array_pop($this->a) => int|null
+92:44 1 => 1
+92:20 array_pop($this->a) === 1 => bool
+92:13 scope $this: $this(LentThroughCalls\More)
+91:16 function (): bool {
+            return array_pop($this->a) === 1;
+        } => Closure(): bool
+91:9 scope $this: $this(LentThroughCalls\More)
+98:16 $this => $this(LentThroughCalls\More)
+98:16 $this->viaProperty() => bool
+98:16 enforced $this->viaProperty()
+98:9 scope $this: $this(LentThroughCalls\More)
+103:28 SORT_REGULAR => 0
+103:49 $this => $this(LentThroughCalls\More)
+103:49 $this->a => list<int>
+103:16 sort(flags: SORT_REGULAR, array: $this->a) => true
+103:16 enforced sort(flags: SORT_REGULAR, array: $this->a)
+103:9 scope $this: $this(LentThroughCalls\More)
+108:25 1 => 1
+108:28 $this => $this(LentThroughCalls\More)
+108:28 $this->a => list<int>
+108:46 true => true
+108:16 in_array(1, $this->a, strict: true) => bool
+108:16 enforced in_array(1, $this->a, strict: true)
+108:9 scope $this: $this(LentThroughCalls\More)
+113:23 $this => $this(LentThroughCalls\More)
+113:23 $this->a => list<int>
+113:16 max(...$this->a) => mixed
+113:16 enforced max(...$this->a)
+113:35 0 => 0
+113:16 max(...$this->a) > 0 => bool
+113:9 scope $this: $this(LentThroughCalls\More)
+118:22 $this => $this(LentThroughCalls\More)
+118:22 $this->a => list<int>
+118:16 \sort($this->a) => true
+118:16 enforced \sort($this->a)
+118:9 scope $this: $this(LentThroughCalls\More)
+123:21 $this => $this(LentThroughCalls\More)
+123:21 $this->b => list<int>
+123:16 sort($this->b) => true
+123:16 enforced sort($this->b)
+123:9 scope $this: $this(LentThroughCalls\More)
+126:25 enforced Sink $s
+128:13 $this => $this(LentThroughCalls\More)
+128:13 $this->a => list<int>
+128:26 [] => array{}
+128:13 $this->a === [] => bool
+129:13 scope $this: $this(LentThroughCalls\More), $s: LentThroughCalls\Sink
+129:13 paths $this->a: array{}
+128:30 scope $this: $this(LentThroughCalls\More), $s: LentThroughCalls\Sink
+128:30 paths $this->a: array{}
+128:9 scope $this: $this(LentThroughCalls\More), $s: LentThroughCalls\Sink
+131:9 $this => $this(LentThroughCalls\More)
+131:9 $this->viaPropertyByValue() => bool
+131:9 enforced $this->viaPropertyByValue()
+131:9 scope $this: $this(LentThroughCalls\More), $s: LentThroughCalls\Sink
+131:9 paths $this->a: non-empty-list<int>
+132:9 $this => $this(LentThroughCalls\More)
+132:9 $this->a => non-empty-list<int>
+132:9 scope $this: $this(LentThroughCalls\More), $s: LentThroughCalls\Sink
+132:9 paths $this->a: non-empty-list<int>
+133:9 $this => $this(LentThroughCalls\More)
+133:35 $s => LentThroughCalls\Sink
+133:9 $this->viaVariableByValue($s) => bool
+133:9 enforced $this->viaVariableByValue($s)
+133:9 scope $this: $this(LentThroughCalls\More), $s: LentThroughCalls\Sink
+133:9 paths $this->a: non-empty-list<int>
+134:9 $this => $this(LentThroughCalls\More)
+134:9 $this->a => non-empty-list<int>
+134:9 scope $this: $this(LentThroughCalls\More), $s: LentThroughCalls\Sink
+134:9 paths $this->a: non-empty-list<int>
+135:9 $this => $this(LentThroughCalls\More)
+135:9 $this->namedByValue() => bool
+135:9 enforced $this->namedByValue()
+135:9 scope $this: $this(LentThroughCalls\More), $s: LentThroughCalls\Sink
+135:9 paths $this->a: non-empty-list<int>
+136:9 $this => $this(LentThroughCalls\More)
+136:9 $this->a => non-empty-list<int>
+136:9 scope $this: $this(LentThroughCalls\More), $s: LentThroughCalls\Sink
+136:9 paths $this->a: non-empty-list<int>
+137:9 $this => $this(LentThroughCalls\More)
+137:9 $this->other() => bool
+137:9 enforced $this->other()
+137:9 scope $this: $this(LentThroughCalls\More), $s: LentThroughCalls\Sink
+137:9 paths $this->a: non-empty-list<int>
+138:9 $this => $this(LentThroughCalls\More)
+138:9 $this->a => non-empty-list<int>
+138:9 scope $this: $this(LentThroughCalls\More), $s: LentThroughCalls\Sink
+138:9 paths $this->a: non-empty-list<int>, $this->b: list<int>
+139:9 $this => $this(LentThroughCalls\More)
+139:9 $this->unpacked() => bool
+139:9 enforced $this->unpacked()
+139:9 scope $this: $this(LentThroughCalls\More), $s: LentThroughCalls\Sink
+139:9 paths $this->a: non-empty-list<int>, $this->b: list<int>
+140:9 $this => $this(LentThroughCalls\More)
+140:9 $this->a => list<int>
+140:9 scope $this: $this(LentThroughCalls\More), $s: LentThroughCalls\Sink
+140:9 paths $this->b: list<int>
+143:28 enforced Sink $s
+145:13 $this => $this(LentThroughCalls\More)
+145:13 $this->a => list<int>
+145:26 [] => array{}
+145:13 $this->a !== [] => bool
+146:13 $this => $this(LentThroughCalls\More)
+146:13 $this->viaProperty() => bool
+146:13 enforced $this->viaProperty()
+146:13 scope $this: $this(LentThroughCalls\More), $s: LentThroughCalls\Sink
+146:13 paths $this->a: non-empty-list<int>
+147:13 $this => $this(LentThroughCalls\More)
+147:13 $this->a => list<int>
+147:13 scope $this: $this(LentThroughCalls\More), $s: LentThroughCalls\Sink
+147:13 paths $this->a: list<int>
+145:30 scope $this: $this(LentThroughCalls\More), $s: LentThroughCalls\Sink
+145:30 paths $this->a: non-empty-list<int>
+145:9 scope $this: $this(LentThroughCalls\More), $s: LentThroughCalls\Sink
+149:13 $this => $this(LentThroughCalls\More)
+149:13 $this->a => list<int>
+149:26 [] => array{}
+149:13 $this->a !== [] => bool
+150:13 $this => $this(LentThroughCalls\More)
+150:32 $s => LentThroughCalls\Sink
+150:13 $this->viaVariable($s) => bool
+150:13 enforced $this->viaVariable($s)
+150:13 scope $this: $this(LentThroughCalls\More), $s: LentThroughCalls\Sink
+150:13 paths $this->a: non-empty-list<int>
+151:13 $this => $this(LentThroughCalls\More)
+151:13 $this->a => list<int>
+151:13 scope $this: $this(LentThroughCalls\More), $s: LentThroughCalls\Sink
+151:13 paths $this->a: list<int>
+149:30 scope $this: $this(LentThroughCalls\More), $s: LentThroughCalls\Sink
+149:30 paths $this->a: non-empty-list<int>
+149:9 scope $this: $this(LentThroughCalls\More), $s: LentThroughCalls\Sink
+149:9 paths $this->a: list<int>
+153:13 $this => $this(LentThroughCalls\More)
+153:13 $this->a => list<int>
+153:26 [] => array{}
+153:13 $this->a !== [] => bool
+154:13 $this => $this(LentThroughCalls\More)
+154:13 $this->viaStatic() => bool
+154:13 enforced $this->viaStatic()
+154:13 scope $this: $this(LentThroughCalls\More), $s: LentThroughCalls\Sink
+154:13 paths $this->a: non-empty-list<int>
+155:13 $this => $this(LentThroughCalls\More)
+155:13 $this->a => list<int>
+155:13 scope $this: $this(LentThroughCalls\More), $s: LentThroughCalls\Sink
+155:13 paths $this->a: list<int>
+153:30 scope $this: $this(LentThroughCalls\More), $s: LentThroughCalls\Sink
+153:30 paths $this->a: non-empty-list<int>
+153:9 scope $this: $this(LentThroughCalls\More), $s: LentThroughCalls\Sink
+153:9 paths $this->a: list<int>
+157:13 $this => $this(LentThroughCalls\More)
+157:13 $this->n => int
+157:13 enforced $this->n
+157:26 0 => 0
+157:13 $this->n === 0 => bool
+158:13 $this => $this(LentThroughCalls\More)
+158:13 $this->intoLoop() => bool
+158:13 enforced $this->intoLoop()
+158:13 scope $this: $this(LentThroughCalls\More), $s: LentThroughCalls\Sink
+158:13 paths $this->a: list<int>, $this->n: 0
+159:13 $this => $this(LentThroughCalls\More)
+159:13 $this->n => 1|2
+159:13 scope $this: $this(LentThroughCalls\More), $s: LentThroughCalls\Sink
+159:13 paths $this->a: list<int>, $this->n: 1|2
+157:29 scope $this: $this(LentThroughCalls\More), $s: LentThroughCalls\Sink
+157:29 paths $this->a: list<int>, $this->n: 0
+157:9 scope $this: $this(LentThroughCalls\More), $s: LentThroughCalls\Sink
+157:9 paths $this->a: list<int>
+161:13 $this => $this(LentThroughCalls\More)
+161:13 $this->a => list<int>
+161:26 [] => array{}
+161:13 $this->a !== [] => bool
+162:13 $this => $this(LentThroughCalls\More)
+162:13 $this->viaClosure() => bool
+162:13 enforced $this->viaClosure()
+162:13 scope $this: $this(LentThroughCalls\More), $s: LentThroughCalls\Sink
+162:13 paths $this->a: non-empty-list<int>, $this->n: int<min, -1>|int<1, max>
+163:13 $this => $this(LentThroughCalls\More)
+163:13 $this->a => list<int>
+163:13 scope $this: $this(LentThroughCalls\More), $s: LentThroughCalls\Sink
+163:13 paths $this->n: int<min, -1>|int<1, max>
+161:30 scope $this: $this(LentThroughCalls\More), $s: LentThroughCalls\Sink
+161:30 paths $this->a: non-empty-list<int>, $this->n: int<min, -1>|int<1, max>
+161:9 scope $this: $this(LentThroughCalls\More), $s: LentThroughCalls\Sink
+161:9 paths $this->a: list<int>, $this->n: int<min, -1>|int<1, max>
+165:13 $this => $this(LentThroughCalls\More)
+165:13 $this->a => list<int>
+165:26 [] => array{}
+165:13 $this->a !== [] => bool
+166:13 $this => $this(LentThroughCalls\More)
+166:13 $this->closureKept() => Closure
+166:13 enforced $this->closureKept()
+166:13 scope $this: $this(LentThroughCalls\More), $s: LentThroughCalls\Sink
+166:13 paths $this->n: int<min, -1>|int<1, max>, $this->a: non-empty-list<int>
+167:13 $this => $this(LentThroughCalls\More)
+167:13 $this->a => list<int>
+167:13 scope $this: $this(LentThroughCalls\More), $s: LentThroughCalls\Sink
+167:13 paths $this->n: int<min, -1>|int<1, max>
+165:30 scope $this: $this(LentThroughCalls\More), $s: LentThroughCalls\Sink
+165:30 paths $this->n: int<min, -1>|int<1, max>, $this->a: non-empty-list<int>
+165:9 scope $this: $this(LentThroughCalls\More), $s: LentThroughCalls\Sink
+165:9 paths $this->n: int<min, -1>|int<1, max>
+169:13 $this => $this(LentThroughCalls\More)
+169:13 $this->a => list<int>
+169:26 [] => array{}
+169:13 $this->a !== [] => bool
+170:13 $this => $this(LentThroughCalls\More)
+170:13 $this->nested() => bool
+170:13 enforced $this->nested()
+170:13 scope $this: $this(LentThroughCalls\More), $s: LentThroughCalls\Sink
+170:13 paths $this->n: int<min, -1>|int<1, max>, $this->a: non-empty-list<int>
+171:13 $this => $this(LentThroughCalls\More)
+171:13 $this->a => list<int>
+171:13 scope $this: $this(LentThroughCalls\More), $s: LentThroughCalls\Sink
+171:13 paths $this->n: int<min, -1>|int<1, max>, $this->a: list<int>
+169:30 scope $this: $this(LentThroughCalls\More), $s: LentThroughCalls\Sink
+169:30 paths $this->n: int<min, -1>|int<1, max>, $this->a: non-empty-list<int>
+169:9 scope $this: $this(LentThroughCalls\More), $s: LentThroughCalls\Sink
+169:9 paths $this->n: int<min, -1>|int<1, max>
+173:13 $this => $this(LentThroughCalls\More)
+173:13 $this->a => list<int>
+173:26 [] => array{}
+173:13 $this->a !== [] => bool
+174:13 $this => $this(LentThroughCalls\More)
+174:13 $this->named() => bool
+174:13 enforced $this->named()
+174:13 scope $this: $this(LentThroughCalls\More), $s: LentThroughCalls\Sink
+174:13 paths $this->n: int<min, -1>|int<1, max>, $this->a: non-empty-list<int>
+175:13 $this => $this(LentThroughCalls\More)
+175:13 $this->a => list<int>
+175:13 scope $this: $this(LentThroughCalls\More), $s: LentThroughCalls\Sink
+175:13 paths $this->n: int<min, -1>|int<1, max>
+173:30 scope $this: $this(LentThroughCalls\More), $s: LentThroughCalls\Sink
+173:30 paths $this->n: int<min, -1>|int<1, max>, $this->a: non-empty-list<int>
+173:9 scope $this: $this(LentThroughCalls\More), $s: LentThroughCalls\Sink
+173:9 paths $this->n: int<min, -1>|int<1, max>, $this->a: list<int>
+177:13 $this => $this(LentThroughCalls\More)
+177:13 $this->a => list<int>
+177:26 [] => array{}
+177:13 $this->a !== [] => bool
+178:13 $this => $this(LentThroughCalls\More)
+178:13 $this->sorted() => bool
+178:13 enforced $this->sorted()
+178:13 scope $this: $this(LentThroughCalls\More), $s: LentThroughCalls\Sink
+178:13 paths $this->n: int<min, -1>|int<1, max>, $this->a: non-empty-list<int>
+179:13 $this => $this(LentThroughCalls\More)
+179:13 $this->a => list<int>
+179:13 scope $this: $this(LentThroughCalls\More), $s: LentThroughCalls\Sink
+179:13 paths $this->n: int<min, -1>|int<1, max>, $this->a: list<int>
+177:30 scope $this: $this(LentThroughCalls\More), $s: LentThroughCalls\Sink
+177:30 paths $this->n: int<min, -1>|int<1, max>, $this->a: non-empty-list<int>
+177:9 scope $this: $this(LentThroughCalls\More), $s: LentThroughCalls\Sink
+177:9 paths $this->n: int<min, -1>|int<1, max>
+191:16 $this => $this(LentThroughCalls\Draining)
+191:16 $this->a => list<int>
+191:29 [] => array{}
+191:16 $this->a !== [] => bool
+192:13 $this => $this(LentThroughCalls\Draining)
+192:13 $this->step() => int|null
+192:13 enforced $this->step()
+192:13 scope $this: $this(LentThroughCalls\Draining)
+192:13 paths $this->a: non-empty-list<int>
+193:17 $this => $this(LentThroughCalls\Draining)
+193:17 $this->a => list<int>
+193:30 [] => array{}
+193:17 $this->a === [] => bool
+194:24 true => true
+194:17 scope $this: $this(LentThroughCalls\Draining)
+194:17 paths $this->a: array{}
+193:34 scope $this: $this(LentThroughCalls\Draining)
+193:34 paths $this->a: array{}
+193:13 scope $this: $this(LentThroughCalls\Draining)
+191:33 scope $this: $this(LentThroughCalls\Draining)
+191:33 paths $this->a: non-empty-list<int>
+191:9 scope $this: $this(LentThroughCalls\Draining)
+198:16 false => false
+198:9 scope $this: $this(LentThroughCalls\Draining)
+198:9 paths $this->a: array{}
+203:28 $this => $this(LentThroughCalls\Draining)
+203:28 $this->a => list<int>
+203:16 array_shift($this->a) => int|null
+203:9 scope $this: $this(LentThroughCalls\Draining)
+211:16 true => true
+211:9 scope $this: $this(LentThroughCalls\Upper)
+216:16 $this => $this(LentThroughCalls\Upper)
+216:16 $this->hook() => bool
+216:16 enforced $this->hook()
+216:9 scope $this: $this(LentThroughCalls\Upper)
+227:9 $this => $this(LentThroughCalls\Lower)
+227:9 $this->a => list<int>
+227:21 1 => 1
+227:20 [1] => array{1}
+227:9 $this->a = [1] => array{1}
+227:9 scope $this: $this(LentThroughCalls\Lower)
+229:16 parent::step() => bool
+229:16 enforced parent::step()
+229:9 scope $this: $this(LentThroughCalls\Lower)
+229:9 paths $this->a: array{1}
+234:26 $this => $this(LentThroughCalls\Lower)
+234:26 $this->a => list<int>
+234:16 array_pop($this->a) => int|null
+234:40 1 => 1
+234:16 array_pop($this->a) === 1 => bool
+234:9 scope $this: $this(LentThroughCalls\Lower)
+239:9 $this => $this(LentThroughCalls\Lower)
+239:9 $this->fill() => bool
+239:9 enforced $this->fill()
+239:9 scope $this: $this(LentThroughCalls\Lower)
+240:9 $this => $this(LentThroughCalls\Lower)
+240:9 $this->a => list<int>
+240:9 scope $this: $this(LentThroughCalls\Lower)
+lentthroughcalls.php:101:5 too-wide-bool LentThroughCalls\More::named is never false, so its type can be changed to true
+lentthroughcalls.php:116:5 too-wide-bool LentThroughCalls\More::sorted is never false, so its type can be changed to true
+lentthroughcalls.php:121:5 too-wide-bool LentThroughCalls\More::other is never false, so its type can be changed to true
+lentthroughcalls.php:132:9 unused-expression the result of this expression is not used
+lentthroughcalls.php:134:9 unused-expression the result of this expression is not used
+lentthroughcalls.php:136:9 unused-expression the result of this expression is not used
+lentthroughcalls.php:138:9 unused-expression the result of this expression is not used
+lentthroughcalls.php:140:9 unused-expression the result of this expression is not used
+lentthroughcalls.php:147:13 unused-expression the result of this expression is not used
+lentthroughcalls.php:151:13 unused-expression the result of this expression is not used
+lentthroughcalls.php:155:13 unused-expression the result of this expression is not used
+lentthroughcalls.php:159:13 unused-expression the result of this expression is not used
+lentthroughcalls.php:163:13 unused-expression the result of this expression is not used
+lentthroughcalls.php:167:13 unused-expression the result of this expression is not used
+lentthroughcalls.php:171:13 unused-expression the result of this expression is not used
+lentthroughcalls.php:175:13 unused-expression the result of this expression is not used
+lentthroughcalls.php:179:13 unused-expression the result of this expression is not used
+lentthroughcalls.php:240:9 unused-expression the result of this expression is not used
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 6:26 enforced bool $flag
 8:18 'i' => 'i'
 8:25 0 => 0
@@ -12908,7 +13849,8 @@ sealed.php:26:1 void-without-effects Inspect\Sealed\split returns nothing and ha
 168:5 scope $ctx: Setters\Context, $other: Setters\Context
 168:5 paths $ctx->strategy: Setters\Slow
 169:5 $ctx => Setters\Context
-169:5 $ctx->strategy => Setters\Slow
+169:5 $ctx->strategy => Setters\Strategy|null
+169:5 enforced $ctx->strategy
 169:5 scope $ctx: Setters\Context, $other: Setters\Context
 169:5 paths $ctx->strategy: Setters\Fast
 170:12 $other => Setters\Context
@@ -17199,33 +18141,79 @@ writtenback.php:217:5 unused-expression the result of this expression is not use
 68:33 scope $object: ArrayObject<int, int>
 68:33 paths $object->count(): 0
 68:5 scope $object: ArrayObject<int, int>
-81:16 $this => $this(WrittenReceivers\Undocumented)
-81:16 $this->items => list<int>
-81:33 [] => array{}
-81:16 $this->items === [] => bool
-81:9 scope $this: $this(WrittenReceivers\Undocumented)
-86:28 $this => $this(WrittenReceivers\Undocumented)
-86:28 $this->items => list<int>
-86:16 array_shift($this->items) => int|null
-86:9 scope $this: $this(WrittenReceivers\Undocumented)
-90:23 enforced Undocumented $object
-92:9 $object => WrittenReceivers\Undocumented
-92:9 $object->isEmpty() => bool
-92:9 enforced $object->isEmpty()
-93:9 scope $object: WrittenReceivers\Undocumented
-93:9 paths $object->isEmpty(): true
-92:29 scope $object: WrittenReceivers\Undocumented
-92:29 paths $object->isEmpty(): true
-92:5 scope $object: WrittenReceivers\Undocumented
-95:5 $object => WrittenReceivers\Undocumented
-95:5 $object->shift() => int|null
-95:5 enforced $object->shift()
-95:5 scope $object: WrittenReceivers\Undocumented
-95:5 paths $object->isEmpty(): false
-96:5 $object => WrittenReceivers\Undocumented
-96:5 $object->isEmpty() => false
-96:5 scope $object: WrittenReceivers\Undocumented
-96:5 paths $object->isEmpty(): false
+83:16 $this => $this(WrittenReceivers\Undocumented)
+83:16 $this->items => list<int>
+83:33 [] => array{}
+83:16 $this->items === [] => bool
+83:9 scope $this: $this(WrittenReceivers\Undocumented)
+88:28 $this => $this(WrittenReceivers\Undocumented)
+88:28 $this->items => list<int>
+88:16 array_shift($this->items) => int|null
+88:9 scope $this: $this(WrittenReceivers\Undocumented)
+92:23 enforced Undocumented $object
+94:9 $object => WrittenReceivers\Undocumented
+94:9 $object->isEmpty() => bool
+94:9 enforced $object->isEmpty()
+95:9 scope $object: WrittenReceivers\Undocumented
+95:9 paths $object->isEmpty(): true
+94:29 scope $object: WrittenReceivers\Undocumented
+94:29 paths $object->isEmpty(): true
+94:5 scope $object: WrittenReceivers\Undocumented
+97:5 $object => WrittenReceivers\Undocumented
+97:5 $object->shift() => int|null
+97:5 enforced $object->shift()
+97:5 scope $object: WrittenReceivers\Undocumented
+97:5 paths $object->isEmpty(): false
+98:5 $object => WrittenReceivers\Undocumented
+98:5 $object->isEmpty() => false
+98:5 scope $object: WrittenReceivers\Undocumented
+98:5 paths $object->isEmpty(): false
+101:33 enforced Undocumented $object
+101:55 enforced Undocumented $other
+103:9 $object => WrittenReceivers\Undocumented
+103:9 $object->items => list<int>
+103:28 [] => array{}
+103:9 $object->items === [] => bool
+103:34 $object => WrittenReceivers\Undocumented
+103:34 $object->count => int
+103:34 enforced $object->count
+103:53 1 => 1
+103:34 $object->count !== 1 => bool
+103:9 $object->items === [] || $object->count !== 1 => bool
+103:58 $other => WrittenReceivers\Undocumented
+103:58 $other->items => list<int>
+103:76 [] => array{}
+103:58 $other->items === [] => bool
+103:9 $object->items === [] || $object->count !== 1 || $other->items === [] => bool
+104:9 scope $object: WrittenReceivers\Undocumented, $other: WrittenReceivers\Undocumented
+103:80 scope $object: WrittenReceivers\Undocumented, $other: WrittenReceivers\Undocumented
+103:5 scope $object: WrittenReceivers\Undocumented, $other: WrittenReceivers\Undocumented
+106:5 $object => WrittenReceivers\Undocumented
+106:5 $object->isEmpty() => bool
+106:5 enforced $object->isEmpty()
+106:5 scope $object: WrittenReceivers\Undocumented, $other: WrittenReceivers\Undocumented
+106:5 paths $object->items: non-empty-list<int>, $object->count: 1, $other->items: non-empty-list<int>
+107:5 $object => WrittenReceivers\Undocumented
+107:5 $object->items => non-empty-list<int>
+107:5 scope $object: WrittenReceivers\Undocumented, $other: WrittenReceivers\Undocumented
+107:5 paths $object->items: non-empty-list<int>, $object->count: 1, $other->items: non-empty-list<int>
+108:5 $object => WrittenReceivers\Undocumented
+108:5 $object->shift() => int|null
+108:5 enforced $object->shift()
+108:5 scope $object: WrittenReceivers\Undocumented, $other: WrittenReceivers\Undocumented
+108:5 paths $object->items: non-empty-list<int>, $object->count: 1, $other->items: non-empty-list<int>
+109:5 $object => WrittenReceivers\Undocumented
+109:5 $object->items => list<int>
+109:5 scope $object: WrittenReceivers\Undocumented, $other: WrittenReceivers\Undocumented
+109:5 paths $object->count: 1, $other->items: non-empty-list<int>
+110:5 $object => WrittenReceivers\Undocumented
+110:5 $object->count => 1
+110:5 scope $object: WrittenReceivers\Undocumented, $other: WrittenReceivers\Undocumented
+110:5 paths $object->count: 1, $other->items: non-empty-list<int>
+111:5 $other => WrittenReceivers\Undocumented
+111:5 $other->items => non-empty-list<int>
+111:5 scope $object: WrittenReceivers\Undocumented, $other: WrittenReceivers\Undocumented
+111:5 paths $object->count: 1, $other->items: non-empty-list<int>
 writtenreceivers.php:11:5 unused-pure-result calling count on its own has no effect: it is pure and its result is not used
 writtenreceivers.php:12:5 unused-pure-result calling isEmpty on its own has no effect: it is pure and its result is not used
 writtenreceivers.php:14:5 unused-pure-result calling isEmpty on its own has no effect: it is pure and its result is not used
@@ -17237,6 +18225,10 @@ writtenreceivers.php:58:9 unused-pure-result calling getTimestamp on its own has
 writtenreceivers.php:59:9 unused-pure-result calling format on its own has no effect: it is pure and its result is not used
 writtenreceivers.php:61:9 unused-pure-result calling format on its own has no effect: it is pure and its result is not used
 writtenreceivers.php:70:9 unused-pure-result calling count on its own has no effect: it is pure and its result is not used
+writtenreceivers.php:107:5 unused-expression the result of this expression is not used
+writtenreceivers.php:109:5 unused-expression the result of this expression is not used
+writtenreceivers.php:110:5 unused-expression the result of this expression is not used
+writtenreceivers.php:111:5 unused-expression the result of this expression is not used
 2:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 7:19 'a' => 'a'
 7:13 yield 'a' => DateTime

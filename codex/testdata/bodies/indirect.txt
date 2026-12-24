@@ -44,26 +44,26 @@ Bodies\Indirect::offset
   parent calls: []
   lends: [items]
 Bodies\Indirect::reference
-  writes: []
+  writes: [items]
   calls: []
   lambda writes: []
   lambda calls: []
   parent calls: []
-  lends: [items]
+  lends: []
 Bodies\Indirect::item
-  writes: []
+  writes: [items]
   calls: []
   lambda writes: []
   lambda calls: []
   parent calls: []
-  lends: [items]
+  lends: []
 Bodies\Indirect::loop
-  writes: []
+  writes: [items]
   calls: []
   lambda writes: []
   lambda calls: []
   parent calls: []
-  lends: [items]
+  lends: []
 Bodies\Indirect::read
   writes: []
   calls: []
@@ -72,21 +72,19 @@ Bodies\Indirect::read
   parent calls: []
   lends: []
 Bodies\Indirect::target
-  writes: []
+  writes: [items]
   calls: []
   lambda writes: []
   lambda calls: []
   parent calls: []
   lends: []
-  writes unnamed properties
 Bodies\Indirect::key
-  writes: []
+  writes: [items]
   calls: []
   lambda writes: []
   lambda calls: []
   parent calls: []
   lends: []
-  writes unnamed properties
 Bodies\Indirectly::keyword
   writes: []
   calls: []
