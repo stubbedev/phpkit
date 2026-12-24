@@ -1409,6 +1409,21 @@ copiedlocals.php:73:9 impossible-condition $other === null is always false
 copiedlocals.php:77:12 possibly-null-property-access property $n accessed on CopiedLocals\U|null, which might be null
 copiedlocals.php:89:9 redundant-condition $l !== [] is always true
 copiedlocals.php:93:5 unreachable-code code after if is unreachable
+correlatedconditions.php:45:19 redundant-condition !self::allowed($t) is always true
+correlatedconditions.php:57:19 redundant-condition !$b is always true
+correlatedconditions.php:71:17 redundant-condition !self::allowed($t) is always true
+correlatedconditions.php:82:13 non-boolean-condition && expects a boolean, CorrelatedConditions\Atomic|null given
+correlatedconditions.php:82:49 redundant-condition $sub === null is always true
+correlatedconditions.php:92:13 non-boolean-condition && expects a boolean, CorrelatedConditions\Atomic|null given
+correlatedconditions.php:92:49 redundant-condition $sub === null is always true
+correlatedconditions.php:101:66 unnecessary-nullsafe ?-> on CorrelatedConditions\Data is unnecessary: use -> instead
+correlatedconditions.php:110:54 unnecessary-nullsafe ?-> on CorrelatedConditions\Data is unnecessary: use -> instead
+correlatedconditions.php:119:14 non-boolean-condition && expects a boolean, list<int> given
+correlatedconditions.php:119:45 unnecessary-nullsafe ?-> on CorrelatedConditions\Data is unnecessary: use -> instead
+correlatedconditions.php:128:13 redundant-condition count($d?->assertions($s) ?? []) >= 0 is always true
+correlatedconditions.php:128:54 non-boolean-condition ! expects a boolean, bool|null given
+correlatedconditions.php:137:57 non-boolean-condition ! expects a boolean, bool|null given
+correlatedconditions.php:148:13 non-boolean-condition && expects a boolean, CorrelatedConditions\Atomic|null given
 countedarrays.php:7:1 missing-iterable-value-type Countedarrays\a has parameter $u with no value type in iterable type array
 countedarrays.php:8:34 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-list<string> given
 countedarrays.php:8:48 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int<1, max> given

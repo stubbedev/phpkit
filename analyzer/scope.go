@@ -389,7 +389,11 @@ func (a *Analyzer) correlate(facts *factList, own, other *scope) {
 			continue
 		}
 		only := a.check.Subtract(a.arena, subject.typ, theirs.typ, &a.cases)
-		if only.Kind() != types.KindNever && a.check.Intersect(a.arena, only, theirs.typ).Kind() == types.KindNever {
+		switch {
+		case only.Kind() == types.KindNever:
+		case a.check.Intersect(a.arena, only, theirs.typ).Kind() != types.KindNever:
+			a.guardInstance(subject.name, subject.typ, theirs.typ)
+		default:
 			a.guards = append(a.guards, guard{subject.name, only, !subject.path && (fixedScalar(theirs.typ) || types.IsEmptyShape(theirs.typ))})
 		}
 	}

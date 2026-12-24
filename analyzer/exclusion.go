@@ -31,7 +31,7 @@ func exclusion(key string) (path, class string) {
 // exclude remembers that an object is not one of the class, which its type
 // cannot say.
 func (a *Analyzer) exclude(object ast.Expr, class types.Type, s *scope) {
-	if class.Kind() != types.KindNamed || class.Late() != types.Exact || class.Len() > 0 {
+	if !excludable(class) {
 		return
 	}
 	path, ok := a.objectPath(object)
@@ -42,11 +42,29 @@ func (a *Analyzer) exclude(object ast.Expr, class types.Type, s *scope) {
 	if !ok || held.maybe || a.relation(held.typ, class) != types.MaybeTruthy {
 		return
 	}
+	if key := a.exclusionOf(path, class); !s.has(key) {
+		held := documented(a.arena.True())
+		a.guarded(s, s.narrowPath(a.arena.TextOf(key), held), held.typ)
+	}
+}
+
+func excludable(class types.Type) bool {
+	return class.Kind() == types.KindNamed && class.Late() == types.Exact && class.Len() == 0
+}
+
+// exclusionOf gives the key of an exclusion, which holds until the next one is
+// built.
+func (a *Analyzer) exclusionOf(path string, class types.Type) []byte {
 	a.keyBuf = append(append(append(a.keyBuf[:0], exclusionKey...), path...), token.CharSpace)
 	a.keyBuf = names.AppendKey(a.keyBuf, names.Class, class.Class())
-	if !s.has(a.keyBuf) {
-		held := documented(a.arena.True())
-		a.guarded(s, s.narrowPath(a.arena.TextOf(a.keyBuf), held), held.typ)
+	return a.keyBuf
+}
+
+// guardInstance adds as a guard that an instanceof may yet rule out the class
+// the object is of in the other scope, which leaves only the own scope.
+func (a *Analyzer) guardInstance(path string, own, other types.Type) {
+	if excludable(other) && a.known(own) && a.relation(own, other) == types.MaybeTruthy {
+		a.guards = append(a.guards, guard{subject: a.arena.TextOf(a.exclusionOf(path, other)), typ: a.arena.True()})
 	}
 }
 

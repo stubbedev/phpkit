@@ -1064,6 +1064,9 @@ func (a *Analyzer) narrowCount(b ast.Binary, s *scope, truthy bool) bool {
 	defer a.narrowSize(size, op, n, s)
 	switch {
 	case op == token.GreaterThan && limit >= 0, op == token.IsGreaterOrEqual && limit >= 1:
+		if coalesces(target) {
+			a.narrow(target, s, true)
+		}
 		a.refineFilled(target, s)
 	case (op == token.IsNotIdentical || op == token.IsNotEqual) && n.Kind() == types.KindIntLit && limit == 0:
 		a.refineNotEmpty(target, s)
@@ -1415,7 +1418,8 @@ func (a *Analyzer) counted(e ast.Expr) (ast.Expr, bool) {
 		return ast.Expr{}, false
 	}
 	target := args.Args().At(0).Value()
-	return target, a.refinable(target)
+	c, ok := ast.As[ast.Binary](target)
+	return target, a.refinable(target) || ok && c.Op() == token.Coalesce && shortCircuits(c.Left())
 }
 
 func (a *Analyzer) narrowKind(probe, other ast.Expr, s *scope, positive bool) bool {
