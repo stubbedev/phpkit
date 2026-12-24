@@ -76,3 +76,7 @@
 "@psalm-param int" `param prefix=1 type=int flags=64`
 "@phan-return array<int" `return prefix=3 flags=64`
 "@psalm-assert int" `assert prefix=1 type=int flags=64`
+"@var int $a->b the b" `var type=int var="$a" path="$a->b" desc="the b"`
+"@var int $a['b'][0]->c" `var type=int var="$a" path="$a['b'][0]->c"`
+"@var int $a -> b" `var type=int var="$a" desc="-> b"`
+"@var int $a[]" `var type=int var="$a" desc="[]"`

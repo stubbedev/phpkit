@@ -1773,6 +1773,7 @@ vartagvariables.php:22:9 unknown-var-tag-variable @var names $no2, which this st
 vartagvariables.php:24:9 unknown-var-tag-variable @var names $no, which this statement neither assigns nor can read
 vartagvariables.php:32:9 unknown-var-tag-variable @var names $no, which this statement neither assigns nor can read
 vartagvariables.php:36:9 unknown-var-tag-variable @var names $no, which this statement neither assigns nor can read
+vartagvariables.php:38:9 mismatching-docblock-var-type @var of $arr is int, which the assigned array does not allow
 vartagvariables.php:38:18 invalid-iterator foreach over int, which is not iterable
 vartagvariables.php:40:9 unknown-var-tag-variable @var names $i, which this statement neither assigns nor can read
 vartagvariables.php:40:18 invalid-iterator foreach over int, which is not iterable
@@ -1781,6 +1782,7 @@ vartagvariables.php:46:9 unknown-var-tag-variable @var names $no, which this sta
 vartagvariables.php:50:9 unknown-var-tag-variable @var names $no, which this statement neither assigns nor can read
 vartagvariables.php:52:9 unknown-var-tag-variable @var names $no, which this statement neither assigns nor can read
 vartagvariables.php:54:9 unknown-var-tag-variable @var names $no, which this statement neither assigns nor can read
+vartagvariables.php:56:9 mismatching-docblock-var-type @var of $this is Checks\VarTags\C, which the assigned $this(Checks\VarTags\C) does not allow
 vartagvariables.php:61:9 unknown-var-tag-variable @var names $no, which this statement neither assigns nor can read
 vartagvariables.php:61:9 invalid-array-access offset [] accessed on int
 vartagvariables.php:63:9 unknown-var-tag-variable @var names $no, which this statement neither assigns nor can read

@@ -24,6 +24,7 @@ const (
 	fieldLower       = "lower"
 	fieldTemplates   = "templates"
 	fieldMember      = "member"
+	fieldPath        = "path"
 	fieldDefault     = "default"
 	fieldFrom        = "from"
 	fieldVar         = "var"
@@ -111,7 +112,7 @@ func describe(d *phpdoc.Doc, src string, tag *phpdoc.Tag) string {
 	for _, f := range []struct {
 		name string
 		span ast.Span
-	}{{fieldVar, tag.Variable}, {fieldMember, tag.Member}, {fieldIdent, tag.Ident}, {fieldAlias, tag.Alias}, {fieldDesc, tag.Description}} {
+	}{{fieldVar, tag.Variable}, {fieldMember, tag.Member}, {fieldPath, tag.Path}, {fieldIdent, tag.Ident}, {fieldAlias, tag.Alias}, {fieldDesc, tag.Description}} {
 		if f.span.End > 0 {
 			fmt.Fprintf(&b, describeSpan, f.name, f.span.Text(src))
 		}

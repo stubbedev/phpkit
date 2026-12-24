@@ -5131,6 +5131,8 @@ validatedelements.php:48:110 invalid-argument argument $values of PHPStan\dumpTy
 validatedelements.php:48:178 mixed-array-access offset 'sin6_addr' accessed on mixed
 validatedelements.php:48:173 invalid-operand . on '[' and mixed
 validatedelements.php:48:250 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-falsy-string given
+vartagpaths.php:27:5 mismatched-var-tag @var of $b->items is list<string>, which the assigned array<string, list<int>> does not allow
+vartagpaths.php:59:5 mismatching-docblock-var-type @var of $x is string, which the assigned int does not allow
 voidreturns.php:10:3 missing-iterable-value-type Voidreturns\C::r1 return type with no value type in iterable type array
 voidreturns.php:11:3 missing-iterable-value-type Voidreturns\C::r2 return type with no value type in iterable type array
 voidreturns.php:14:3 missing-return-type Voidreturns\C::r5 has no return type

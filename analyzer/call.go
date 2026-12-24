@@ -47,6 +47,7 @@ type written struct {
 	variable string
 	at       ast.Span
 	valued
+	path bool
 }
 
 type overwritten struct {
@@ -854,7 +855,7 @@ func (a *Analyzer) invoke(c callee, args []argument, at ast.Span) (types.Type, [
 		case m.arg.variable == token.TextNone:
 			a.willOverwrite(m.arg.value, out)
 		default:
-			a.outs = append(a.outs, written{m.arg.variable, m.arg.span, out})
+			a.outs = append(a.outs, written{variable: m.arg.variable, at: m.arg.span, valued: out})
 		}
 	}
 	a.observeCall(c, matched, at)

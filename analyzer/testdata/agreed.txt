@@ -230,11 +230,9 @@ closuretemplates.php:6:21 invalid-docblock phpdoc: expected a type, found the en
 closuretemplates.php:7:19 invalid-docblock phpdoc: expected a type, found the end of the tag
 closuretemplates.php:12:111 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{a: int} given
 closuretemplates.php:20:2 missing-iterable-value-type Agreed\Closuretemplates\R::gg return type with no value type in iterable type array
-closuretemplates.php:21:2 invalid-property-access property $thing accessed on array<string, int>
-closuretemplates.php:21:31 invalid-clone cloning $context, which is array<string, int> and not an object
-closuretemplates.php:21:53 invalid-property-access property $foo accessed on array<string, int>
-closuretemplates.php:21:69 invalid-property-access property $foo accessed on array<string, int>
-closuretemplates.php:21:114 invalid-property-access property $foo accessed on array<string, int>
+closuretemplates.php:21:2 non-existent-property property Agreed\Closuretemplates\P::$thing does not exist
+closuretemplates.php:21:53 non-existent-property property Agreed\Closuretemplates\P::$foo does not exist
+closuretemplates.php:21:69 non-existent-property property Agreed\Closuretemplates\P::$foo does not exist
 closuretemplates.php:24:3 mismatching-docblock-var-type @var of $r is list<array{string, int}>, which the assigned list<array{string, int<-1, max>}> does not allow
 closuretemplates.php:24:29 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, list<array{string, int}> given
 closuretemplates.php:24:48 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, list<array{string, int<-1, max>}> given
@@ -837,6 +835,7 @@ maskedoffsets.php:44:18 invalid-argument argument $type of Agreed\shown expects 
 maskedoffsets.php:45:18 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 0|2 given
 maskedoffsets.php:46:18 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 0|1|2|3 given
 matchtags.php:3:11 missing-iterable-value-type Agreed\Matchtags\R::m return type with no value type in iterable type array
+matchtags.php:5:3 mismatching-docblock-var-type @var of $m is array{k: list<int>}, which the assigned array{0: list<string>, k: list<'a'>, 1: list<'a'>, 2: list<''|'b'>} does not allow
 maybearguments.php:10:80 invalid-argument argument $i of Agreed\Maybearguments\Coll::__construct expects iterable<array-key, mixed>|null, mixed given
 maybearguments.php:10:222 possibly-invalid-argument argument $x of Agreed\Maybearguments\A::ks expects string, int|string given
 maybearguments.php:10:63 invalid-return-statement Agreed\Maybearguments\A::c returns Agreed\Maybearguments\Coll<array-key, int>, declared Agreed\Maybearguments\Coll<array-key, mixed>
