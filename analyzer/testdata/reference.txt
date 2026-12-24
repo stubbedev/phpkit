@@ -5412,6 +5412,11 @@ unsealedoffsets.php:17:10 possibly-undefined-array-index offset 'b' might not ex
 unsealedoffsets.php:19:10 possibly-undefined-array-index offset 'q' might not exist on array{a: int, ...<string, int>}|null
 unsealedoffsets.php:20:10 undefined-array-index offset 'q' does not exist on array<int, string>
 unsealedoffsets.php:20:10 mixed-conversion echo cannot convert mixed
+unsealedoffsets.php:30:23 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int|string given
+unsealedoffsets.php:30:36 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int|string given
+unsealedoffsets.php:30:49 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 'q'|float|int given
+unsealedoffsets.php:31:55 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int|string|null given
+unsealedoffsets.php:32:55 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, float|int|null given
 unsetoffsets.php:13:37 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{b?: int|null, c: int, d: int|null, e?: array{x?: int, y: int}} given
 unsetoffsets.php:14:37 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{a?: int, b?: int|null, c: int, d: int|null, e?: array{x?: int, y: int}} given
 unsetoffsets.php:15:16 redundant-isset $s['c'] in isset() is always set and never null

@@ -1575,10 +1575,14 @@ func (a *Analyzer) reachedItems(shape, key types.Type) (types.Type, bool) {
 		}
 	}
 	reached := len(a.typeBuf) - mark
-	if shape.Unsealed() {
+	named := a.allOf(key, func(atom types.Type) bool {
+		_, ok := itemAt(shape, atom)
+		return ok
+	})
+	if shape.Unsealed() && !named {
 		a.typeBuf = append(a.typeBuf, a.orMixed(shape.Value()))
 	}
-	return a.arena.Union(a.typeBuf[mark:]...), reached < shape.Len() && (reached > 0 || shape.Unsealed())
+	return a.arena.Union(a.typeBuf[mark:]...), named || reached < shape.Len() && (reached > 0 || shape.Unsealed())
 }
 
 func reachesKey(key, literal types.Type) bool {

@@ -1995,7 +1995,7 @@ func (a *Analyzer) trackExisting(array, index ast.Expr, offset types.Type, s *sc
 	}
 	held := a.quietly(array, s)
 	if key := a.dimKey(array, index); s.find(key) < 0 && a.allOf(held.typ, isArray) {
-		_, value := a.iterateValue(held)
+		value := held.each(func(t types.Type) types.Type { return a.destructured(t, a.arena.CastKey(offset)) })
 		s.narrowPath(key, a.mixedOr(value))
 	}
 }

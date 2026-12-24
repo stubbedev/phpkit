@@ -12,7 +12,7 @@ const (
 )
 
 func (a *Analyzer) unrolledKeys(f ast.Foreach, iterated types.Type) (int, bool) {
-	if f.ByRef() || f.Value().Kind() != ast.KindVariable || !f.Key().IsNil() && f.Key().Kind() != ast.KindVariable || iterated.IsNil() {
+	if a.infersFromValidParts() || f.ByRef() || f.Value().Kind() != ast.KindVariable || !f.Key().IsNil() && f.Key().Kind() != ast.KindVariable || iterated.IsNil() {
 		return 0, false
 	}
 	keys := 0
