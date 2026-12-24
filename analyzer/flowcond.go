@@ -640,6 +640,8 @@ func (a *Analyzer) callTruth(e ast.Expr, mark int, s *scope) types.Truth {
 			return a.membershipTruth(args, mark)
 		case functionMethodExists:
 			return a.methodTruth(args, mark)
+		case functionIsA:
+			return a.isATruth(args, mark)
 		}
 		if name == functionIsCallable && args.Args().Len() > 0 && args.Args().At(0).Value().Kind() == ast.KindArray {
 			return a.pairTruth(args.Args().At(0).Value(), mark)

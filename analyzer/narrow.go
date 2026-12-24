@@ -47,6 +47,7 @@ const (
 	inArrayNeedle          = "needle"
 	inArrayHaystack        = "haystack"
 	inArrayStrict          = "strict"
+	testedClassArgument    = 1
 	allowStringArgument    = 2
 )
 
@@ -2132,7 +2133,7 @@ func (a *Analyzer) narrowSubclass(args ast.ArgList, s *scope) { a.narrowInstance
 func (a *Analyzer) narrowInstance(args ast.ArgList, stringsByDefault bool, s *scope) {
 	list := args.Args()
 	a.quiet++
-	class, ok := a.isATarget(a.expr(list.At(1).Value(), s))
+	class, ok := a.isATarget(a.expr(list.At(testedClassArgument).Value(), s))
 	allowString := stringsByDefault
 	if list.Len() > allowStringArgument {
 		allowString = a.expr(list.At(allowStringArgument).Value(), s).Kind() != types.KindFalse
@@ -2145,6 +2146,34 @@ func (a *Analyzer) narrowInstance(args ast.ArgList, stringsByDefault bool, s *sc
 		class = a.arena.Union(class, a.arena.ClassString(types.AnyClass, class))
 	}
 	a.refine(list.At(0).Value(), s, refinement{to: class})
+}
+
+func (a *Analyzer) isATruth(args ast.ArgList, mark int) types.Truth {
+	list := args.Args()
+	if list.Len() <= testedClassArgument || list.At(0).Value().Kind() == ast.KindAssign {
+		return types.MaybeTruthy
+	}
+	tested, ok := a.evaluatedType(list.At(0).Value(), mark)
+	named, isNamed := a.evaluatedType(list.At(testedClassArgument).Value(), mark)
+	if !ok || !isNamed || !a.known(tested) || !settled(tested) {
+		return types.MaybeTruthy
+	}
+	class, ok := a.isATarget(named)
+	if !ok {
+		return types.MaybeTruthy
+	}
+	if list.Len() > allowStringArgument {
+		allows, _ := a.evaluatedType(list.At(allowStringArgument).Value(), mark)
+		switch {
+		case allows.IsNil() || !isBoolean(allows):
+			return types.MaybeTruthy
+		case allows.Kind() == types.KindTrue:
+			class = a.arena.Union(class, a.arena.ClassString(types.AnyClass, class))
+		case allows.Kind() != types.KindFalse:
+			return types.MaybeTruthy
+		}
+	}
+	return a.relation(tested, class)
 }
 
 func (a *Analyzer) isATarget(t types.Type) (types.Type, bool) {

@@ -1479,6 +1479,12 @@ decidedcalls.php:86:13 redundant-condition count($c) > 1 is always true
 decidedcalls.php:90:9 redundant-condition count($c) !== 5 is always true
 decidedcalls.php:90:28 impossible-condition count($c) >= 5 is always false
 decidedcalls.php:90:9 impossible-condition count($c) !== 5 && count($c) >= 5 is always false
+decidedisa.php:18:9 redundant-condition is_a($c, U::class, true) is always true
+decidedisa.php:24:14 invalid-argument argument $object_or_class of is_a expects object, class-string<DecidedIsA\U> given
+decidedisa.php:24:9 impossible-condition is_a($c, U::class) is always false
+decidedisa.php:27:9 impossible-condition is_a($c, N::class, true) is always false
+decidedisa.php:30:9 redundant-condition is_a(new U(), U::class) is always true
+decidedisa.php:45:9 impossible-condition is_a($u, N::class) is always false
 defaultassertions.php:8:13 invalid-template-variance template type TV is declared covariant but occurs in invariant position in property Defaultassertions\C::$items
 defaultassertions.php:10:24 unused-constructor-parameter Defaultassertions\C::__construct never uses its parameter $v
 defaultassertions.php:40:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-list<string>|null given
