@@ -4344,6 +4344,13 @@ objectshapeacceptance.php:110:9 invalid-property-assignment-value property $numb
 objectshapeacceptance.php:111:9 invalid-property-assignment-value property $number of ObjectShapeAcceptance\Holder expects object{n: int}, object{n: string} given
 objectshapeacceptance.php:112:9 invalid-property-assignment-value property $number of ObjectShapeAcceptance\Holder expects object{n: int}, object{more: int} given
 objectshapeacceptance.php:34:20 missing-property-type property class@anonymoustestdata/reference/objectshapeacceptance.php:831::$n has no type
+objectshapeproperties.php:25:12 non-existent-property property object{a?: int}::$a does not exist
+objectshapeproperties.php:31:5 non-existent-property property object{a?: int}::$a does not exist
+objectshapeproperties.php:37:5 non-existent-property property object{a: int}::$b does not exist
+objectshapeproperties.php:43:5 unwritable-property property object{a: int}::$a cannot be written
+objectshapeproperties.php:49:5 non-existent-property property object{a: int}::$b does not exist
+objectshapeproperties.php:55:12 non-existent-property property object{a?: int}::$a does not exist
+objectshapeproperties.php:77:12 disallowed-construct empty() is not allowed
 objectshapestrings.php:17:19 object-to-string-conversion interpolation cannot convert object{a: int} to a string
 objectshapestrings.php:17:33 object-to-string-conversion interpolation cannot convert object{a: int}|string to a string
 objectshapewrites.php:30:5 unwritable-property property object{tags: array<string, int>, deep: array<string, array<int, int>>, n: int, list: list<int>, text: string, inner: object{list: list<int>}}::$tags cannot be written
@@ -4368,6 +4375,7 @@ objectshapewrites.php:77:5 unwritable-property property object{list: list<int>}:
 objectshapewrites.php:78:5 unwritable-property property object{list: list<int>}::$list cannot be written
 objectshapewrites.php:79:5 possibly-null-property-access property $list accessed on object{list: list<int>}|null, which might be null
 objectshapewrites.php:80:5 possibly-null-property-access property $list accessed on object{list: list<int>}|null, which might be null
+objectshapewrites.php:81:5 non-existent-property property object{list?: list<int>}::$list does not exist
 offsetaccumulation.php:10:39 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{a?: int, b: string, s: true, ...} given
 offsetaccumulation.php:11:39 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{a: true, b: string, ...} given
 offsetaccumulation.php:12:39 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{a?: int, b: true, ...} given

@@ -3439,9 +3439,13 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 			}
 			return types.Type{}
 		case types.KindObjectShape:
-			if held := shapeProperty(atom, x.name); x.kind == propertyAccess && !held.IsNil() {
+			item, declared := objectShapeItem(atom, x.name)
+			if (!declared || item.Optional() && a.undefinedRead != unsetRead) && !unchecked && a.checksShapeProperty(x) {
+				a.report(member(c.missing, x.at, atom.String(), x.name))
+			}
+			if x.kind == propertyAccess && declared {
 				others++
-				a.typeBuf = append(a.typeBuf, held)
+				a.typeBuf = append(a.typeBuf, item.Value())
 				continue
 			}
 			if unchecked {
@@ -3547,6 +3551,12 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 		a.report(typed(c.possiblyNull, at, x.name, x.describing(object)))
 	}
 	return a.arena.Union(a.typeBuf[end:]...)
+}
+
+// checksShapeProperty tells whether an access is reported on an object shape
+// that does not say the property is there. Psalm lets every shape pass.
+func (a *Analyzer) checksShapeProperty(x access) bool {
+	return !x.kind.calls() && !x.guarded && a.undefinedRead != issetRead && a.strict&StrictMaybes != 0 && !a.infersFromValidParts()
 }
 
 func (a *Analyzer) unknownObject(atom types.Type) bool {
