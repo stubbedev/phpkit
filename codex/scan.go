@@ -580,6 +580,10 @@ func changesState(n ast.Node, src string) bool {
 		if ast.Narrow[ast.Assign](n).ByRef() {
 			return true
 		}
+	case ast.KindArrayItem:
+		if ast.Narrow[ast.ArrayItem](n).ByRef() {
+			return true
+		}
 	}
 	changed := false
 	writeTargets(n, func(target ast.Expr) { changed = changed || target.Kind() != ast.KindVariable })
@@ -589,7 +593,9 @@ func changesState(n ast.Node, src string) bool {
 func writeTargets(n ast.Node, write func(ast.Expr)) {
 	switch n.Kind() {
 	case ast.KindAssign:
-		write(ast.Narrow[ast.Assign](n).Target())
+		if assign := ast.Narrow[ast.Assign](n); assignTargets(assign.Target(), write) {
+			write(assign.Value())
+		}
 	case ast.KindPostfix:
 		write(ast.Narrow[ast.Postfix](n).Operand())
 	case ast.KindUnary:
@@ -601,6 +607,35 @@ func writeTargets(n ast.Node, write func(ast.Expr)) {
 			write(v)
 		}
 	}
+}
+
+// assignTargets writes every item of a destructuring target, and tells whether one
+// of them becomes a reference into the value.
+func assignTargets(target ast.Expr, write func(ast.Expr)) bool {
+	items := Destructured(target)
+	if items.Len() == 0 {
+		write(target)
+		return false
+	}
+	refers := false
+	for _, item := range items.All() {
+		if !item.IsNil() {
+			refers = assignTargets(item.Value(), write) || item.ByRef() || refers
+		}
+	}
+	return refers
+}
+
+// Destructured gives the items that an assignment to the target spreads its value
+// over.
+func Destructured(target ast.Expr) ast.Nodes[ast.ArrayItem] {
+	switch target.Kind() {
+	case ast.KindList:
+		return ast.Narrow[ast.List](target).Items()
+	case ast.KindArray:
+		return ast.Narrow[ast.Array](target).Items()
+	}
+	return ast.Nodes[ast.ArrayItem]{}
 }
 
 func (s *scanner) memberCall(n ast.Node) (name string, flags BodyFlags, ok bool) {

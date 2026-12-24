@@ -130,7 +130,7 @@ func usesNullsafe(e ast.Expr) bool {
 	case ast.KindStaticCall:
 		return usesNullsafe(ast.Narrow[ast.StaticCall](e).Class())
 	}
-	for _, item := range destructured(e).All() {
+	for _, item := range codex.Destructured(e).All() {
 		if usesNullsafe(item.Key()) || usesNullsafe(item.Value()) {
 			return true
 		}
@@ -143,7 +143,7 @@ func assignable(e ast.Expr) bool {
 	case ast.KindVariable, ast.KindVariableVariable, ast.KindPropertyFetch, ast.KindStaticPropertyFetch, ast.KindArrayDimFetch:
 		return true
 	case ast.KindList, ast.KindArray:
-		for _, item := range destructured(e).All() {
+		for _, item := range codex.Destructured(e).All() {
 			if !item.Value().IsNil() && !assignable(item.Value()) {
 				return false
 			}
@@ -151,16 +151,6 @@ func assignable(e ast.Expr) bool {
 		return true
 	}
 	return false
-}
-
-func destructured(e ast.Expr) ast.Nodes[ast.ArrayItem] {
-	switch e.Kind() {
-	case ast.KindList:
-		return ast.Narrow[ast.List](e).Items()
-	case ast.KindArray:
-		return ast.Narrow[ast.Array](e).Items()
-	}
-	return ast.Nodes[ast.ArrayItem]{}
 }
 
 func (a *Analyzer) functionRoot() ast.Node {

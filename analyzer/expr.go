@@ -1495,13 +1495,6 @@ func (a *Analyzer) appendedBound(lists types.Type) types.Type {
 	return a.arena.IntRange(bound)
 }
 
-func destructuredItems(target ast.Expr) ast.Nodes[ast.ArrayItem] {
-	if arr, ok := ast.As[ast.Array](target); ok {
-		return arr.Items()
-	}
-	return ast.Narrow[ast.List](target).Items()
-}
-
 func (a *Analyzer) destructure(target ast.Expr, value valued, s *scope) {
 	if a.rec != nil {
 		a.rec.expr(target, value)
@@ -1512,7 +1505,7 @@ func (a *Analyzer) destructure(target ast.Expr, value valued, s *scope) {
 	}
 	values := a.silence(codes(InvalidOffsetValue))
 	defer func() { a.silent = values }()
-	for i, item := range destructuredItems(target).All() {
+	for i, item := range codex.Destructured(target).All() {
 		if item.IsNil() {
 			continue
 		}

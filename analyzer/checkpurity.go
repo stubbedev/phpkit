@@ -98,7 +98,7 @@ func (a *Analyzer) impureTarget(target ast.Expr) {
 		return
 	}
 	if target.Kind() == ast.KindList || target.Kind() == ast.KindArray {
-		for _, item := range destructuredItems(target).All() {
+		for _, item := range codex.Destructured(target).All() {
 			if !item.IsNil() {
 				a.impureTarget(ast.Narrow[ast.ArrayItem](item).Value())
 			}

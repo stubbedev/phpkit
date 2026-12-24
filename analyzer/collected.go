@@ -379,7 +379,7 @@ func (a *Analyzer) localTarget(e ast.Expr) bool {
 
 func (a *Analyzer) destructures(e ast.Expr) bool {
 	free := true
-	for _, item := range destructuredItems(e).All() {
+	for _, item := range codex.Destructured(e).All() {
 		if item.IsNil() {
 			continue
 		}
