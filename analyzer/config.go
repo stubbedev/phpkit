@@ -30,6 +30,9 @@ const (
 	// write it has run, or the same property of what may be the same object is
 	// written.
 	StrictAliases
+	// StrictNativeBranches checks a branch that only doc types rule out with
+	// the native types its variables have there.
+	StrictNativeBranches
 )
 
 type Feature uint64

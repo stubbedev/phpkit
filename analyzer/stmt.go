@@ -673,7 +673,31 @@ func (a *Analyzer) branch(cond ast.Expr, s *scope) *scope {
 	a.narrow(cond, then, true)
 	a.narrow(cond, s, false)
 	excludeArm(truth, then, s)
+	a.nativelyReached(truth, then, s)
 	return then
+}
+
+// nativelyReached gives the variables of a branch that only doc types rule
+// out their native types, so that what it does is checked against what PHP
+// lets reach it.
+func (a *Analyzer) nativelyReached(truth decision, then, otherwise *scope) {
+	if a.strict&StrictNativeBranches == 0 {
+		return
+	}
+	if truth.truth == types.AlwaysFalsy && truth.natively != types.AlwaysFalsy {
+		a.nativeVariables(then)
+	}
+	if truth.truth == types.AlwaysTruthy && truth.natively != types.AlwaysTruthy {
+		a.nativeVariables(otherwise)
+	}
+}
+
+func (a *Analyzer) nativeVariables(s *scope) {
+	for i := range s.vars {
+		if v := &s.vars[i]; !v.path && v.typ.Kind() == types.KindNever && v.native.Kind() != types.KindNever {
+			v.typ = a.orMixed(v.native)
+		}
+	}
 }
 
 func excludeArm(truth decision, then, otherwise *scope) {

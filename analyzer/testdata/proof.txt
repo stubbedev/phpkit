@@ -170,6 +170,14 @@ comparisons.php:47:76 unproven-operand nothing shows that in_array can compare i
 defines.php:5:1 unproven-call nothing shows that define accepts these arguments
 defines.php:6:1 unproven-call nothing shows that define accepts these arguments
 defines.php:10:1 unproven-call nothing shows that define accepts these arguments
+docbranches.php:7:9 impossible-condition is_string($x) is always false
+docbranches.php:8:29 invalid-property-access property $length accessed on string
+docbranches.php:8:16 invalid-operand + on int<0, max> and mixed
+docbranches.php:16:9 impossible-condition is_string($x) is always false
+docbranches.php:17:9 invalid-return-statement DocBranches\native returns mixed, declared int
+docbranches.php:26:10 impossible-condition is_string($x) is always false
+docbranches.php:29:16 invalid-property-access property $length accessed on string
+docbranches.php:29:9 invalid-return-statement DocBranches\otherwise returns mixed, declared int
 hostile.php:27:1 unset-property property Hostile\Lazy::$size has no default value and the constructor never sets it
 hostile.php:46:16 unproven-offset nothing shows that the offset string exists on array<string, int>
 hostile.php:52:5 invalid-return-statement Hostile\magicMissing returns mixed, declared int

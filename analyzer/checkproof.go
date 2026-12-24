@@ -37,7 +37,7 @@ const (
 var provenByOthers = codes(MismatchedVarTag, UninitializedProperty, UnsetProperty, UninitializedRead, UnprovenArgument, MissingThrowsDocblock)
 
 func (c *Config) EnableProofRules() {
-	c.Strict |= StrictNulls | StrictMixed | StrictImplicitMixed | StrictFloats | StrictMaybes | StrictBuiltins | StrictAliases
+	c.Strict |= StrictNulls | StrictMixed | StrictImplicitMixed | StrictFloats | StrictMaybes | StrictBuiltins | StrictAliases | StrictNativeBranches
 	c.enableGroup(proofRules)
 	for code := range registeredCodes() {
 		if provenByOthers.has(code) {
