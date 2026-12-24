@@ -1,0 +1,5 @@
+# name value user: the trait returns the value, and each user, @ its number, uses the trait
+keyed `['class' => self::class, 'n' => 1]` `class User@ { use Named; }`
+correlated `['class' => self::class, 'static' => static::class, 'call' => [self::class, 'named'], 'object' => new self()]` `class User@ { use Named; }`
+callable `[self::class, 'named']` `class User@ { use Named; }`
+keys `[self::class => 1]` `class User@ { use Named; }`

@@ -12,6 +12,7 @@ import (
 	"github.com/stubbedev/phpkit/internal/casefile"
 	"github.com/stubbedev/phpkit/internal/codextest"
 	"github.com/stubbedev/phpkit/token"
+	"github.com/stubbedev/phpkit/types"
 )
 
 const (
@@ -24,8 +25,15 @@ const (
 	growthOperands = 100
 	bytesLimit     = 2
 	conditionCases = "conditions.txt"
+	traitSource    = "growthtrait.php"
+	traitValue     = "/* value */"
+	traitCases     = "traitusers.txt"
+	traitUsers     = 250
+	usersScale     = 4
+	usersLimit     = 6
 	errGrowth      = "%d repetitions carry %d facts through their branches, %d carry %d"
 	errBytes       = "a condition of %d operands takes %d bytes, one of %d takes %d"
+	errUsers       = "the types of a trait with %d users take %d bytes, with %d users %d"
 )
 
 func growing(t *testing.T, source, body string) (*analyzer.Analyzer, analyzer.Input) {
@@ -62,8 +70,19 @@ func bytesThroughCondition(t *testing.T, source string, condition []string, oper
 	return after.TotalAlloc - before.TotalAlloc
 }
 
-func growthTemplate(t *testing.T) string {
-	source, err := os.ReadFile(filepath.Join(testdata, growthSource))
+func typesOfTraitUsers(t *testing.T, source string, c []string, users int) int {
+	b := codextest.NewBuilder(t, nil, token.PHP84)
+	body := strings.Replace(source, traitValue, c[1], 1)
+	f := b.Add(traitSource, strings.Replace(body, growthPlace, repeated(c[2], token.TextNewline, users), 1))
+	arena := types.NewArena()
+	analyzer.New(b.Codebase, analyzer.Configure(analyzer.MaxLevel)).Inspect(f.Input(), arena)
+	return arena.Size()
+}
+
+func growthTemplate(t *testing.T) string { return readTemplate(t, growthSource) }
+
+func readTemplate(t *testing.T, name string) string {
+	source, err := os.ReadFile(filepath.Join(testdata, name))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -89,6 +108,18 @@ func TestBytesOfLongConditionsGrowLinearly(t *testing.T) {
 			once, twice := bytesThroughCondition(t, source, c[1:], growthOperands), bytesThroughCondition(t, source, c[1:], 2*growthOperands)
 			if twice > bytesLimit*once {
 				t.Errorf(errBytes, growthOperands, once, 2*growthOperands, twice)
+			}
+		})
+	}
+}
+
+func TestTypesOfTraitUsersGrowLinearly(t *testing.T) {
+	source := readTemplate(t, traitSource)
+	for _, c := range casefile.Fixed(t, traitCases, 3) {
+		t.Run(c[0], func(t *testing.T) {
+			few, many := typesOfTraitUsers(t, source, c, traitUsers), typesOfTraitUsers(t, source, c, usersScale*traitUsers)
+			if many > usersLimit*few {
+				t.Errorf(errUsers, traitUsers, few, usersScale*traitUsers, many)
 			}
 		})
 	}
