@@ -63,6 +63,28 @@ dynamicmembers.php:60:13 dynamic-name-access a method is accessed by a dynamic n
 dynamicmembers.php:66:27 invalid-argument argument $object_or_class of method_exists expects object|string, mixed given
 dynamicmembers.php:67:13 dynamic-name-access a method is accessed by a dynamic name
 dynamicmembers.php:75:13 dynamic-name-access a method is accessed by a dynamic name
+failedarrays.php:7:12 invalid-array-access offset 'scheme' accessed on array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path?: string, query?: string, fragment?: string}|false
+failedarrays.php:7:12 possibly-undefined-array-index offset 'scheme' might not exist on array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path?: string, query?: string, fragment?: string}
+failedarrays.php:7:5 possibly-invalid-return-statement App\FailedArrays\scheme returns string|null, declared string
+failedarrays.php:5:31 invalid-return-declaration App\FailedArrays\scheme declares the return type string but returns string|null
+failedarrays.php:28:12 invalid-array-access offset 'name' accessed on array{name: string, size?: int}|false
+failedarrays.php:34:12 invalid-array-access offset 'size' accessed on array{name: string, size?: int}|false
+failedarrays.php:34:12 possibly-undefined-array-index offset 'size' might not exist on array{name: string, size?: int}
+failedarrays.php:34:5 possibly-invalid-return-statement App\FailedArrays\sometimes returns int|null, declared int
+failedarrays.php:32:41 invalid-return-declaration App\FailedArrays\sometimes declares the return type int but returns int|null
+failedarrays.php:40:12 possibly-undefined-array-index offset 'size' might not exist on array{name: string, size?: int}|null
+failedarrays.php:40:5 possibly-invalid-return-statement App\FailedArrays\missing returns int|null, declared int
+failedarrays.php:38:34 invalid-return-declaration App\FailedArrays\missing declares the return type int but returns int|null
+failedarrays.php:46:12 invalid-array-access offset 'size' accessed on array{name: string, size?: int}|int
+failedarrays.php:46:12 possibly-undefined-array-index offset 'size' might not exist on array{name: string, size?: int}
+failedarrays.php:46:5 possibly-invalid-return-statement App\FailedArrays\number returns int|null, declared int
+failedarrays.php:44:36 invalid-return-declaration App\FailedArrays\number declares the return type int but returns int|null
+failedarrays.php:52:12 invalid-array-access offset 'other' accessed on array{name: string}|false
+failedarrays.php:52:12 undefined-array-index offset 'other' does not exist on array{name: string}
+failedarrays.php:58:12 invalid-array-access offset 1 accessed on list<string>|false
+failedarrays.php:63:12 invalid-array-access offset 'name' accessed on false
+failedarrays.php:68:12 invalid-array-access offset 'total' accessed on int|null
+failedarrays.php:68:12 undefined-array-index offset 'total' does not exist on null
 failures.php:12:17 possibly-invalid-argument argument $text of App\Failures\takesString expects string, non-falsy-string|false given
 failures.php:13:17 possibly-invalid-argument argument $text of App\Failures\takesString expects string, non-falsy-string|false given
 failures.php:14:17 possibly-invalid-argument argument $text of App\Failures\takesString expects string, non-empty-string|false given

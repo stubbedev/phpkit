@@ -350,7 +350,13 @@ func (a *Analyzer) offsetRead(d ast.ArrayDimFetch, array, key types.Type) {
 		if a.undefinedRead == definedRead || a.offsetAccessIllegal(array) || a.unsetsBesideArray(array) {
 			a.report(typed(InvalidArrayAccess, d.Span(), offsetText(d.Dim(), key, a.src.Text), array))
 		}
-		return
+		if !a.infersFromValidParts() {
+			return
+		}
+		array = a.filter(array, a.offsetAccessible)
+		if array.Kind() == types.KindNever {
+			return
+		}
 	}
 	if key.IsNil() {
 		return
