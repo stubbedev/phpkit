@@ -28,7 +28,6 @@ adversary.php:113:5 invalid-return-statement Adversary\compacted returns 'text',
 adversary.php:120:17 possibly-invalid-argument argument $string of strlen expects string, string|null given
 adversary.php:132:12 uncaught-error TypeError can be thrown here, and nothing catches or declares it
 adversary.php:132:5 invalid-return-statement Adversary\unserialized returns mixed, declared Adversary\Box
-adversary.php:132:12 missing-throws-docblock Adversary\unserialized can throw TypeError, which it does not declare
 adversary.php:139:9 invalid-return-statement Adversary\keyCast returns 12, declared string
 adversary.php:141:5 unreachable-code code after foreach is unreachable
 adversary.php:157:5 invalid-return-statement Adversary\sorted returns 0, declared string
@@ -241,7 +240,155 @@ hostile.php:388:12 uncaught-error ArithmeticError can be thrown here, and nothin
 hostile.php:388:5 invalid-return-statement Hostile\bigShift returns mixed, declared int
 hostile.php:393:12 uncaught-error Error can be thrown here, and nothing catches or declares it
 hostile.php:393:5 invalid-return-statement Hostile\absent returns mixed, declared int
-hostile.php:393:12 missing-throws-docblock Hostile\absent can throw Error, which it does not declare
+implicitdeclared.php:7:1 missing-template-parameter ArrayAccess is generic but its type arguments are not given
+implicitdeclared.php:72:5 uncaught-error Error can be thrown here, and nothing catches or declares it
+implicitdeclared.php:73:5 uncaught-error Error can be thrown here, and nothing catches or declares it
+implicitdeclared.php:74:10 uncaught-error Error can be thrown here, and nothing catches or declares it
+implicitdeclared.php:75:10 uncaught-error Error can be thrown here, and nothing catches or declares it
+implicitdeclared.php:76:12 uncaught-error Error can be thrown here, and nothing catches or declares it
+implicitdeclared.php:77:5 uncaught-error Error can be thrown here, and nothing catches or declares it
+implicitdeclared.php:78:12 uncaught-error Error can be thrown here, and nothing catches or declares it
+implicitdeclared.php:78:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+implicitdeclared.php:79:10 uncaught-error Error can be thrown here, and nothing catches or declares it
+implicitdeclared.php:79:10 invalid-argument argument $string of trim expects string, ImplicitDeclared\Declared given
+implicitdeclared.php:80:5 uncaught-error Error can be thrown here, and nothing catches or declares it
+implicitdeclared.php:81:5 unused-pure-result calling in_array on its own has no effect: it is pure and its result is not used
+implicitdeclared.php:82:10 uncaught-error Error can be thrown here, and nothing catches or declares it
+implicitdeclared.php:82:10 mixed-conversion echo cannot convert mixed
+implicitdeclared.php:83:5 uncaught-error Error can be thrown here, and nothing catches or declares it
+implicitdeclared.php:84:11 uncaught-error Error can be thrown here, and nothing catches or declares it
+implicitdeclared.php:85:11 uncaught-error Error can be thrown here, and nothing catches or declares it
+implicitdeclared.php:86:10 uncaught-error Error can be thrown here, and nothing catches or declares it
+implicitdeclared.php:87:5 uncaught-error Error can be thrown here, and nothing catches or declares it
+implicitdeclared.php:88:11 uncaught-error Error can be thrown here, and nothing catches or declares it
+implicitdeclared.php:88:11 redundant-isset $s['a'] in isset() is always set and never null
+implicitdeclared.php:89:11 uncaught-error Error can be thrown here, and nothing catches or declares it
+implicitdeclared.php:90:11 uncaught-error Error can be thrown here, and nothing catches or declares it
+implicitthrows.php:18:27 missing-type-arguments ImplicitThrows\Loud::getIterator return type with generic ArrayIterator but no type arguments
+implicitthrows.php:6:1 missing-template-parameter ArrayAccess is generic but its type arguments are not given
+implicitthrows.php:23:27 missing-iterable-value-type ImplicitThrows\Loud::__call has parameter $a with no value type in iterable type array
+implicitthrows.php:24:27 missing-iterable-value-type ImplicitThrows\Loud::__callStatic has parameter $a with no value type in iterable type array
+implicitthrows.php:11:54 missing-throws-docblock ImplicitThrows\Loud::__set can throw ValueError, which it does not declare
+implicitthrows.php:12:48 missing-throws-docblock ImplicitThrows\Loud::__isset can throw UnhandledMatchError, which it does not declare
+implicitthrows.php:13:48 missing-throws-docblock ImplicitThrows\Loud::__unset can throw ArithmeticError, which it does not declare
+implicitthrows.php:29:5 uncaught-error Error can be thrown here, and nothing catches or declares it
+implicitthrows.php:30:5 uncaught-error Error can be thrown here, and nothing catches or declares it
+implicitthrows.php:31:10 uncaught-error Error can be thrown here, and nothing catches or declares it
+implicitthrows.php:32:5 uncaught-error UnhandledMatchError can be thrown here, and nothing catches or declares it
+implicitthrows.php:33:11 uncaught-error UnhandledMatchError can be thrown here, and nothing catches or declares it
+implicitthrows.php:33:5 unused-expression the result of this expression is not used
+implicitthrows.php:34:11 uncaught-error UnhandledMatchError can be thrown here, and nothing catches or declares it
+implicitthrows.php:34:11 mixed-property-access property $y accessed on mixed
+implicitthrows.php:35:11 uncaught-error UnhandledMatchError can be thrown here, and nothing catches or declares it
+implicitthrows.php:36:5 uncaught-error TypeError can be thrown here, and nothing catches or declares it
+implicitthrows.php:36:5 invalid-operand + on mixed and 1
+implicitthrows.php:37:5 uncaught-error TypeError can be thrown here, and nothing catches or declares it
+implicitthrows.php:37:5 possible-integer-overflow __benevolent<float|int> + 1 can leave the integer range and become a float
+implicitthrows.php:38:5 uncaught-error UnhandledMatchError can be thrown here, and nothing catches or declares it
+implicitthrows.php:39:5 uncaught-error UnhandledMatchError can be thrown here, and nothing catches or declares it
+implicitthrows.php:40:11 uncaught-error UnhandledMatchError can be thrown here, and nothing catches or declares it
+implicitthrows.php:41:5 uncaught-error TypeError can be thrown here, and nothing catches or declares it
+implicitthrows.php:41:5 possible-integer-overflow int + 1 can leave the integer range and become a float
+implicitthrows.php:42:19 uncaught-error TypeError can be thrown here, and nothing catches or declares it
+implicitthrows.php:43:14 uncaught-error Error can be thrown here, and nothing catches or declares it
+implicitthrows.php:45:6 uncaught-error Error can be thrown here, and nothing catches or declares it
+implicitthrows.php:46:5 uncaught-error Error can be thrown here, and nothing catches or declares it
+implicitthrows.php:47:5 uncaught-error Error can be thrown here, and nothing catches or declares it
+implicitthrows.php:48:5 uncaught-error Error can be thrown here, and nothing catches or declares it
+implicitthrows.php:49:5 uncaught-error Error can be thrown here, and nothing catches or declares it
+implicitthrows.php:50:5 uncaught-error Error can be thrown here, and nothing catches or declares it
+implicitthrows.php:51:5 uncaught-error Error can be thrown here, and nothing catches or declares it
+implicitthrows.php:52:5 invalid-function-call invoking array{ImplicitThrows\Loud, 'missing'}, which is not callable
+implicitthrows.php:42:13 unread-variable variable $a is never read
+implicitthrows.php:43:20 unused-foreach-value foreach value $v is never read
+implicitthrows.php:56:1 missing-type-arguments ImplicitThrows\silent has parameter $array with generic ArrayObject but no type arguments
+implicitthrows.php:60:11 redundant-isset $o->declared in isset() is always set and never null
+implicitthrows.php:60:5 unused-expression the result of this expression is not used
+implicitthrows.php:61:5 impossible-condition $o === 'a' is always false
+implicitthrows.php:61:5 unused-expression the result of this expression is not used
+implicitthrows.php:62:5 impossible-condition $o == null is always false
+implicitthrows.php:62:5 unused-expression the result of this expression is not used
+implicitthrows.php:63:5 unused-expression the result of this expression is not used
+implicitthrows.php:66:10 mixed-conversion echo cannot convert mixed
+implicitthrows.php:69:14 mixed-conversion echo cannot convert mixed
+implicitthrows.php:64:24 unused-foreach-value foreach value $v is never read
+implicitthrows.php:82:1 missing-template-parameter Iterator is generic but its type arguments are not given
+implicitthrows.php:94:16 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+implicitthrows.php:99:14 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+implicitthrows.php:101:14 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+implicitthrows.php:99:20 overwritten-foreach-value foreach value $v is overwritten before it is read
+implicitthrows.php:101:20 unused-foreach-key foreach key $k is never read
+implicitthrows.php:112:9 overwritten-exit-point this throw is overwritten by a different one in the finally block
+implicitthrows.php:114:9 overwritten-exit-point this return overwrites the ones in the try and catch blocks
+implicitthrows.php:114:9 deprecated-syntax returning from a finally block is deprecated since PHP 8.6
+implicitthrows.php:116:5 unreachable-code code after try is unreachable
+implicitthrows.php:112:9 missing-throws-docblock ImplicitThrows\guarded can throw TypeError, which it does not declare
+implicitthrows.php:105:22 unused-local-parameter ImplicitThrows\guarded never uses its parameter $n
+implicitthrows.php:129:23 unproven-member nothing shows that $name names a property that exists
+implicitthrows.php:129:9 invalid-return-statement ImplicitThrows\Reads::__get returns mixed, declared int
+implicitthrows.php:127:13 missing-throws-docblock ImplicitThrows\Reads::__get can throw Error, which it does not declare
+implicitthrows.php:134:16 uncaught-error Error can be thrown here, and nothing catches or declares it
+implicitthrows.php:134:9 invalid-return-statement ImplicitThrows\Reads::own returns mixed, declared int
+implicitthrows.php:147:9 missing-throws-docblock ImplicitThrows\Made::__construct can throw ValueError, which it does not declare
+implicitthrows.php:145:37 unused-constructor-parameter ImplicitThrows\Made::__construct never uses its parameter $n
+implicitthrows.php:152:19 non-existent-property property ImplicitThrows\Made::$x does not exist
+implicitthrows.php:152:19 unproven-member nothing shows that a class mixed names can be created with these arguments
+implicitthrows.php:152:19 mixed-method-call method __construct() called on mixed
+implicitthrows.php:152:15 invalid-throw throwing object, which is not Throwable
+implicitthrows.php:152:9 missing-throws-docblock ImplicitThrows\Made::make can throw object, which it does not declare
+implicitthrows.php:158:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+implicitthrows.php:164:9 uncaught-error Error can be thrown here, and nothing catches or declares it
+implicitthrows.php:167:5 unreachable-code code after $f is unreachable
+implicitthrows.php:191:16 uninitialized-property property ImplicitThrows\Hooked::$x has no default value and the constructor does not always set it
+implicitthrows.php:193:9 get-hook-no-read the get hook of non-virtual property ImplicitThrows\Hooked::$x does not read its value
+implicitthrows.php:215:5 missing-iterable-value-type ImplicitThrows\Magic::__call has parameter $arguments with no value type in iterable type array
+implicitthrows.php:222:16 invalid-operand + on int and mixed
+implicitthrows.php:222:31 missing-throws-docblock ImplicitThrows\Magic::documentedProperty can throw OutOfBoundsException, which it does not declare
+implicitthrows.php:231:16 possible-integer-overflow int + int can leave the integer range and become a float
+implicitthrows.php:231:83 missing-throws-docblock ImplicitThrows\Magic::guardedCall can throw BadMethodCallException, which it does not declare
+implicitthrows.php:243:5 missing-iterable-value-type ImplicitThrows\Forwards::__call has parameter $arguments with no value type in iterable type array
+implicitthrows.php:249:5 missing-iterable-value-type ImplicitThrows\Forwards::__callStatic has parameter $arguments with no value type in iterable type array
+implicitthrows.php:256:16 missing-throws-docblock ImplicitThrows\Forwards::onThis can throw BadMethodCallException, which it does not declare
+implicitthrows.php:261:16 missing-throws-docblock ImplicitThrows\Forwards::onNothing can throw OutOfBoundsException, which it does not declare
+implicitundeclared.php:7:1 missing-template-parameter ArrayAccess is generic but its type arguments are not given
+implicitundeclared.php:11:9 missing-throws-docblock Implicit\Undeclared::__toString can throw Error, which it does not declare
+implicitundeclared.php:16:9 missing-throws-docblock Implicit\Undeclared::__get can throw TypeError, which it does not declare
+implicitundeclared.php:21:9 missing-throws-docblock Implicit\Undeclared::__set can throw TypeError, which it does not declare
+implicitundeclared.php:26:9 missing-throws-docblock Implicit\Undeclared::__isset can throw TypeError, which it does not declare
+implicitundeclared.php:31:9 missing-throws-docblock Implicit\Undeclared::__unset can throw TypeError, which it does not declare
+implicitundeclared.php:36:9 missing-throws-docblock Implicit\Undeclared::offsetGet can throw ValueError, which it does not declare
+implicitundeclared.php:41:9 missing-throws-docblock Implicit\Undeclared::offsetSet can throw ValueError, which it does not declare
+implicitundeclared.php:46:9 missing-throws-docblock Implicit\Undeclared::offsetExists can throw ValueError, which it does not declare
+implicitundeclared.php:51:9 missing-throws-docblock Implicit\Undeclared::offsetUnset can throw ValueError, which it does not declare
+implicitundeclared.php:57:5 missing-throws-docblock Implicit\plain can throw Error, which it does not declare
+implicitundeclared.php:62:5 uncaught-error Error can be thrown here, and nothing catches or declares it
+implicitundeclared.php:63:5 uncaught-error Error can be thrown here, and nothing catches or declares it
+implicitundeclared.php:64:10 uncaught-error Error can be thrown here, and nothing catches or declares it
+implicitundeclared.php:65:10 uncaught-error Error can be thrown here, and nothing catches or declares it
+implicitundeclared.php:66:12 uncaught-error Error can be thrown here, and nothing catches or declares it
+implicitundeclared.php:67:5 uncaught-error Error can be thrown here, and nothing catches or declares it
+implicitundeclared.php:68:12 uncaught-error Error can be thrown here, and nothing catches or declares it
+implicitundeclared.php:68:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+implicitundeclared.php:69:10 uncaught-error Error can be thrown here, and nothing catches or declares it
+implicitundeclared.php:69:5 unused-pure-result calling trim on its own has no effect: it is pure and its result is not used
+implicitundeclared.php:69:10 invalid-argument argument $string of trim expects string, Implicit\Undeclared given
+implicitundeclared.php:70:5 uncaught-error Error can be thrown here, and nothing catches or declares it
+implicitundeclared.php:70:5 unused-expression the result of this expression is not used
+implicitundeclared.php:71:5 unused-pure-result calling in_array on its own has no effect: it is pure and its result is not used
+implicitundeclared.php:72:10 uncaught-error TypeError can be thrown here, and nothing catches or declares it
+implicitundeclared.php:72:10 mixed-conversion echo cannot convert mixed
+implicitundeclared.php:73:5 uncaught-error TypeError can be thrown here, and nothing catches or declares it
+implicitundeclared.php:74:11 uncaught-error TypeError can be thrown here, and nothing catches or declares it
+implicitundeclared.php:74:5 unused-expression the result of this expression is not used
+implicitundeclared.php:75:11 uncaught-error TypeError can be thrown here, and nothing catches or declares it
+implicitundeclared.php:76:10 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+implicitundeclared.php:77:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+implicitundeclared.php:78:11 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+implicitundeclared.php:78:11 redundant-isset $s['a'] in isset() is always set and never null
+implicitundeclared.php:78:5 unused-expression the result of this expression is not used
+implicitundeclared.php:79:11 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+implicitundeclared.php:80:11 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+implicitundeclared.php:80:5 unused-expression the result of this expression is not used
 indirect.php:12:5 unproven-return nothing shows that App\Proof\guessed returns ($value is null ? 'null' : 'other') in the case where it returns 'null'
 indirect.php:32:5 unproven-return nothing shows that App\Proof\negated returns ($value is not null ? non-empty-string : string) in the case where it returns ''|'x'
 indirect.php:41:13 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
@@ -251,6 +398,9 @@ indirect.php:45:36 possibly-numeric-key the key string may be a decimal integer,
 indirect.php:53:13 unset-property property App\Proof\Handler::$callback has no default value and the constructor does not always set it
 indirect.php:53:13 unwritten-property private property App\Proof\Handler::$callback is never written
 indirect.php:65:16 possible-integer-overflow int + int can leave the integer range and become a float
+lambdathrows.php:5:42 missing-throws-docblock LambdaThrows\closures can throw TypeError, which it does not declare
+lambdathrows.php:21:1 uncaught-error TypeError can be thrown here, and nothing catches or declares it
+lambdathrows.php:21:45 missing-throws-docblock class@anonymoustestdata/proof/lambdathrows.php:555::__construct can throw TypeError, which it does not declare
 methodguards.php:36:9 non-existent-method method MethodGuards\Service::prepare() does not exist
 methodguards.php:42:13 non-existent-method method MethodGuards\Service::finish() does not exist
 raised.php:9:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
@@ -369,7 +519,6 @@ rough.php:325:5 possibly-invalid-return-statement Rough\tooDeep returns non-empt
 rough.php:330:12 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 rough.php:330:12 too-few-arguments max expects at least 1 arguments, 0 given
 rough.php:330:5 invalid-return-statement Rough\unpackKeys returns mixed, declared int
-rough.php:330:12 missing-throws-docblock Rough\unpackKeys can throw ValueError, which it does not declare
 rough.php:335:12 unproven-offset nothing shows that the offset -2 exists on string
 rough.php:340:5 unproven-offset nothing shows that the offset 1 exists on non-empty-list<int>
 rough.php:340:6 unread-variable variable $y is never read
@@ -377,7 +526,6 @@ rough.php:355:22 invalid-argument argument $s of Rough\needsText expects non-emp
 rough.php:360:12 uncaught-error Error can be thrown here, and nothing catches or declares it
 rough.php:360:12 mixed-property-access property $value accessed on mixed
 rough.php:360:5 invalid-return-statement Rough\enumCase returns mixed, declared string
-rough.php:360:12 missing-throws-docblock Rough\enumCase can throw Error, which it does not declare
 rough.php:370:26 missing-throws-docblock Rough\Level::next can throw DomainException, which it does not declare
 rough.php:385:5 invalid-return-statement Rough\wrongUnion returns int, declared string
 rough.php:390:12 unproven-offset nothing shows that the offset int exists on array{'mon', 'tue'}
@@ -416,6 +564,7 @@ uninitialized.php:57:5 unused-pure-result calling Exception on its own has no ef
 uninitialized.php:58:5 unused-pure-result calling SplObjectStorage on its own has no effect: it is pure and its result is not used
 unknownclass.php:6:17 non-existent-class class Not\Known does not exist
 unknownclass.php:8:16 unproven-member nothing shows that a class class-string<Not\Known> names can be created with these arguments
+unknownclass.php:12:5 uncaught-error Error can be thrown here, and nothing catches or declares it
 unproven.php:17:13 unproven-write nothing shows that the readonly property App\Proof\Counter::$limit is not set yet
 unproven.php:46:5 unproven-call nothing shows that callable accepts these arguments
 unproven.php:47:5 unproven-call nothing shows that Closure accepts these arguments

@@ -73,6 +73,7 @@ const (
 	AbstractSetHook
 	OnlyReads
 	StatesWritingThis
+	Throws
 )
 
 const statedEffects = WeaklyPure | StatesWritingThis

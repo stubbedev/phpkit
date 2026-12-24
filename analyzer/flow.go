@@ -135,6 +135,7 @@ func (a *Analyzer) settle(e ast.Expr, s *scope) types.Type {
 		a.mayThrow(s)
 	}
 	a.throwsAt(e, mark, s)
+	a.implicitThrows(e, mark, s)
 	a.noteThrown(e.ID(), threw)
 	undeclared := a.undeclaredProperty(e, mark)
 	result := evaluation{e.ID(), v, truth, undeclared}

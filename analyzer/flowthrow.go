@@ -248,6 +248,7 @@ func (a *Analyzer) noteThrow(t types.Type, origin throwOrigin, at ast.Span) {
 func (a *Analyzer) declaredThrows(m codex.Member, at ast.Span) {
 	if !tagged(m) {
 		a.throwsAnything()
+		a.leaks(m, at)
 		return
 	}
 	mark := len(a.typeBuf)
@@ -270,6 +271,7 @@ func (a *Analyzer) calledThrows(e ast.Expr, d declared, args []argument) {
 		return
 	}
 	defer a.throwingWithin(e.ID())()
+	a.convertedThrows(d, args, e.Span())
 	if a.invokesCallback(written, d) {
 		a.callbackThrows(d, args, e.Span())
 		return
@@ -372,6 +374,7 @@ func (a *Analyzer) constructorThrows(n ast.New, k codex.Class, ctor codex.Lookup
 		a.declaredThrows(documented, n.Span())
 	case n.Expr().ID() != a.flow.throwing || !k.Extends(token.TextThrowable):
 		a.throwsAnything()
+		a.leaks(m, n.Span())
 	}
 }
 
@@ -525,6 +528,7 @@ func (a *Analyzer) inert(t types.Type) bool {
 
 func (a *Analyzer) iterationThrows(f ast.Foreach, iterated types.Type) {
 	defer a.noteThrown(f.Stmt().ID(), a.entersThrowing())
+	a.traversalThrows(iterated, !f.Key().IsNil(), f.Subject().Span())
 	if !a.inert(iterated) {
 		a.impureAt()
 	}
@@ -793,7 +797,11 @@ func (a *Analyzer) throw(span ast.Span, thrown types.Type) {
 	if a.quiet > 0 || !a.enabled.has(MissingThrowsDocblock) || !settled(thrown) || a.catchesAround(thrown) {
 		return
 	}
-	a.flow.thrown = append(a.flow.thrown, throwSite{span: span, typ: thrown})
+	site := throwSite{span: span, typ: thrown}
+	if n := len(a.flow.thrown); n > 0 && a.flow.thrown[n-1] == site || a.reportedWithin(span, codes(UncaughtError), span) {
+		return
+	}
+	a.flow.thrown = append(a.flow.thrown, site)
 }
 
 func (a *Analyzer) catchesAround(thrown types.Type) bool {
@@ -811,6 +819,7 @@ func (a *Analyzer) undeclaredThrows(mark int) {
 	}
 	member, ok := a.current()
 	if !ok {
+		a.undeclarableThrows(a.flow.thrown[mark:])
 		return
 	}
 	typeMark := len(a.typeBuf)
@@ -819,11 +828,25 @@ func (a *Analyzer) undeclaredThrows(mark int) {
 	}
 	declared := a.typeBuf[typeMark:]
 	for _, site := range a.flow.thrown[mark:] {
-		if !a.declares(declared, site.typ) && !a.reportedWithin(site.span, codes(UncaughtError), site.span) {
+		if !a.declares(declared, site.typ) {
 			a.report(typed(MissingThrowsDocblock, site.span, a.fn.subject.String(), site.typ))
 		}
 	}
 	a.typeBuf = a.typeBuf[:typeMark]
+}
+
+// undeclarableThrows checks the errors that a closure or a property hook throws,
+// for which only a hook has a place to declare them.
+func (a *Analyzer) undeclarableThrows(sites []throwSite) {
+	if a.fn.hooked != token.TextNone {
+		look, _ := a.fn.class.Property(a.fn.hooked)
+		if look.Member().Body()&(codex.ThrowingGetHook|codex.ThrowingSetHook) != 0 {
+			return
+		}
+	}
+	for _, site := range sites {
+		a.provenCaught(site.typ, site.span)
+	}
 }
 
 func (a *Analyzer) declares(declared []types.Type, thrown types.Type) bool {

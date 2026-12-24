@@ -3152,6 +3152,9 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool
 		}
 		return closure
 	}
+	if !guarded {
+		a.unnamedThrows(object, name, magicCalls[MethodCall], m.Span())
+	}
 	a.receiverOut = types.Type{}
 	t := a.onObjects(object, m.Nullsafe(), m.Span(), access{kind: methodAccess, name: name, args: args, at: m.Span(), object: m.Object(), linked: linked, guarded: guarded}, s)
 	if guarded && !d.ok && isUnknown(t) {
@@ -4014,6 +4017,8 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 			if m, ok := a.extensionCalled(x); ok {
 				return a.closureOf(m.Callable)
 			}
+		} else {
+			a.unnamedStaticThrows(k, onThis, name, c.Span())
 		}
 		t, _ := a.missingMethod(StaticCall, x, args, c.Span())
 		return t

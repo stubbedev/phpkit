@@ -311,11 +311,13 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 		a.instanceTarget(i.Class(), target.source)
 		return ar.Bool()
 	case ast.KindIsset:
-		outer := a.enterExistenceTest()
+		outer, whole := a.enterExistenceTest(), a.testedWhole
 		vars := ast.Narrow[ast.Isset](e).Vars()
 		for _, v := range vars.All() {
+			a.testedWhole = v.ID()
 			a.expr(v, s)
 		}
+		a.testedWhole = whole
 		a.leaveUndefinedRead(outer)
 		all := alwaysSet
 		for _, v := range vars.All() {

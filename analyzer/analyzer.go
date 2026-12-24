@@ -64,6 +64,7 @@ type Analyzer struct {
 	silent          codeSet
 	loopTest        ast.Span
 	undefinedRead   undefinedRead
+	testedWhole     ast.NodeID
 	outsideRead     codeSet
 	closureThis     types.Type
 	closureScope    codex.Class
@@ -153,6 +154,7 @@ type Analyzer struct {
 	expanded        map[types.Type]types.Type
 	asserting       assertingCalls
 	called          map[calledKey]calledExit
+	leaked          map[codex.Member]types.Type
 	calleeWrites    map[calleeKey]calleeWrites
 	setterUntolds   map[string]codex.BodyFlags
 	setterWalk      setterWalk
@@ -255,7 +257,7 @@ func New(cb *codex.Codebase, cfg Config) *Analyzer {
 		cb: cb, check: types.NewChecker(cb), arena: types.NewArena(), recording: recorder{staged: types.NewArena()}, cases: closedClasses{cb: cb},
 		severities: cfg.Severities, enabled: cfg.enabled(), strict: cfg.Strict, features: cfg.Features, hooks: newHooks(withBuiltins(cfg.extensions())),
 		printfFormats: map[string]printfFormat{}, shapes: map[string]propertyShape{}, expanded: map[types.Type]types.Type{}, apart: map[typePair]types.Type{}, places: map[string]int{}, joinedPairs: map[[2]valued]valued{}, mirroredTypes: map[mirroring]types.Type{}, asserting: newAssertingCalls(), keysSeen: map[types.Type]ast.Span{}, manyKeysSeen: map[types.Type]ast.Span{}, keyPlaces: map[types.Type]int{}, siblingPlaces: map[string]int{}, variablePlaces: map[string]int{}, called: map[calledKey]calledExit{}, signatures: map[signatureKey][]parameter{},
-		calleeWrites: map[calleeKey]calleeWrites{}, setterUntolds: map[string]codex.BodyFlags{}, followedReturns: map[followedKey]types.Type{},
+		calleeWrites: map[calleeKey]calleeWrites{}, leaked: map[codex.Member]types.Type{}, setterUntolds: map[string]codex.BodyFlags{}, followedReturns: map[followedKey]types.Type{},
 		pragmas: pragmas{tools: cfg.Pragmas}, patterns: map[string]*pcre.Pattern{}, matchShapes: map[matchedShape]types.Type{}, analysed: cfg.Analysed, collected: map[string]*collectedFile{}, lowerNames: map[string]loweredName{}, usersOf: map[string][]codex.TraitUser{},
 		load: cfg.Load, loaded: map[string]Input{}, leastTwins: leastTwins,
 	}
@@ -305,6 +307,7 @@ func (a *Analyzer) forgetFollowed() {
 	clear(a.called)
 	clear(a.followedReturns)
 	clear(a.calleeWrites)
+	clear(a.leaked)
 }
 
 func (a *Analyzer) normalize(arena *types.Arena) {

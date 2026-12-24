@@ -1126,8 +1126,10 @@ func (a *Analyzer) unsetOffset(e ast.Expr, s *scope) {
 		a.noteReleased(e, a.expr(e, s))
 	} else {
 		a.unsetWithin(e, s)
-		outer := a.enterUndefinedRead(unsetRead)
+		outer, whole := a.enterUndefinedRead(unsetRead), a.testedWhole
+		a.testedWhole = e.ID()
 		a.noteReleased(e, a.expr(e, s))
+		a.testedWhole = whole
 		a.leaveUndefinedRead(outer)
 	}
 	if path, ok := a.pathOf(e); ok {

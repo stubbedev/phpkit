@@ -457,6 +457,8 @@ func (s *scanner) body(body ast.Block) (bodyRecord, BodyFlags) {
 				}
 			case ast.KindNew:
 				flags |= RunsOutside
+			case ast.KindThrow:
+				flags |= Throws
 			}
 			if name, called, ok := s.memberCall(n); ok {
 				if name != token.TextNone {
