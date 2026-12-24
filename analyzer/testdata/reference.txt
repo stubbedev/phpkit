@@ -751,6 +751,11 @@ capturewrites.php:8:87 invalid-argument argument $values of PHPStan\dumpType exp
 capturewrites.php:9:115 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<string> given
 capturewrites.php:10:97 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 5|null given
 capturewrites.php:5:30 unused-local-parameter Capturewrites\viaClosureRef never uses its parameter $a
+castclassnames.php:28:21 useless-cast  converts a value that is already class-string<CastClassNames\Wrapper>
+castclassnames.php:34:13 useless-cast  converts a value that is already class-string<CastClassNames\Texted>
+castclassnames.php:38:9 impossible-condition $cast === Plain::class is always false
+castclassnames.php:47:12 impossible-condition (string) $either === '' is always false
+castclassnames.php:45:1 too-wide-bool CastClassNames\named is never true, so its type can be changed to false
 castconditions.php:4:1 missing-iterable-value-type Castconditions\a has parameter $n with no value type in iterable type array
 castconditions.php:5:38 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-falsy-string given
 castconditions.php:5:61 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, ''|'0'|null given

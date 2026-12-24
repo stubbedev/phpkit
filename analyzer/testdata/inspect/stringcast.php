@@ -39,3 +39,28 @@ function interpolations(int $number, int $small, string $text, bool $flag, \Stri
     $i = "$number$number";
     $j = `ls $text`;
 }
+
+class Texted
+{
+    /** @return non-empty-string */
+    public function __toString(): string
+    {
+        return 'x';
+    }
+}
+
+/**
+ * @template T of Texted
+ * @param class-string<Texted> $name
+ * @param class-string<Texted>|Texted $either
+ * @param class-string<T> $templated
+ * @param Texted&\Countable $both
+ */
+function classNames(string $name, string|Texted $either, string $templated, $both): void
+{
+    $a = (string) $name;
+    $b = (string) $either;
+    $c = (string) $templated;
+    $d = (string) $both;
+    $e = new $a();
+}

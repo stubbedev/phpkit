@@ -1090,14 +1090,15 @@ func isPlainString(t types.Type) bool { return t.Kind() == types.KindString && t
 
 func (a *Analyzer) objectsAsText(t types.Type) types.Type {
 	return a.arena.Map(t, func(atom types.Type) (types.Type, bool) {
-		if atom.Kind() != types.KindNamed {
+		switch atom.Kind() {
+		case types.KindNamed:
+			if k, ok := a.classNamed(atom.Class()); ok {
+				return a.declaredReturnOf(k, atom, token.TextToString, a.arena.String(0)), true
+			}
+		case types.KindIntersection, types.KindTemplate:
 			return types.Type{}, false
 		}
-		k, ok := a.classNamed(atom.Class())
-		if !ok {
-			return types.Type{}, false
-		}
-		return a.declaredReturnOf(k, atom, token.TextToString, a.arena.String(0)), true
+		return atom, true
 	})
 }
 
