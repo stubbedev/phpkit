@@ -327,16 +327,20 @@ bitmaskconditions.php:28:34 redundant-condition $z is always true
 bitmaskmemory.php:5:7 non-boolean-condition if expects a boolean, int<0, 2> given
 bitmaskmemory.php:5:26 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int<1, 2> given
 bitmaskmemory.php:5:39 non-boolean-condition if expects a boolean, int<1, 2> given
+bitmaskmemory.php:5:39 redundant-condition $f & 2 is always true
 bitmaskmemory.php:7:7 non-boolean-condition && expects a boolean, int<0, 2> given
 bitmaskmemory.php:7:43 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int<1, 2> given
 bitmaskmemory.php:8:22 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int<1, 2> given
 bitmaskmemory.php:9:7 non-boolean-condition && expects a boolean, int<1, 2> given
+bitmaskmemory.php:9:13 redundant-condition $f & 2 is always true
 bitmaskmemory.php:10:13 non-boolean-condition && expects a boolean, int<1, 2> given
 bitmaskmemory.php:10:13 impossible-condition $x is always false
+bitmaskmemory.php:10:19 redundant-condition $f & 2 is always true
 bitmaskmemory.php:12:22 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 2 given
 bitmaskmemory.php:16:7 non-boolean-condition && expects a boolean, int<0, 2> given
 bitmaskmemory.php:17:7 non-boolean-condition && expects a boolean, int<0, 1> given
 bitmaskmemory.php:17:38 non-boolean-condition && expects a boolean, int<1, 2> given
+bitmaskmemory.php:17:44 redundant-condition $f & 2 is always true
 bitmaskmemory.php:14:25 unused-local-parameter Bitmaskmemory\b never uses its parameter $c
 bitmaskmemory.php:20:7 non-boolean-condition ! expects a boolean, int<0, 2> given
 bitmaskmemory.php:20:29 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 0 given

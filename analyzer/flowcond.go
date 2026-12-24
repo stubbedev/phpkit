@@ -20,8 +20,10 @@ const undecided = types.AlwaysFalsy + 1
 
 var undecidable = decision{types.MaybeTruthy, types.MaybeTruthy}
 
+// openDecision leaves the truth of an expression to its type.
+var openDecision = decision{undecided, undecided}
+
 func (a *Analyzer) conclude(e ast.Expr, t types.Type, mark int, s *scope) (types.Type, decision) {
-	open := decision{undecided, undecided}
 	var truth decision
 	switch e.Kind() {
 	case ast.KindInstanceOf:
@@ -36,7 +38,7 @@ func (a *Analyzer) conclude(e ast.Expr, t types.Type, mark int, s *scope) (types
 	case ast.KindUnary:
 		u := ast.Narrow[ast.Unary](e)
 		if u.Op() != token.Bang {
-			return t, open
+			return t, openDecision
 		}
 		a.condition(e, a.ownTruth(u.Operand(), mark).negated())
 		truth = a.sideTruth(u.Operand(), mark).negated()
@@ -44,28 +46,28 @@ func (a *Analyzer) conclude(e ast.Expr, t types.Type, mark int, s *scope) (types
 	case ast.KindCall, ast.KindMethodCall, ast.KindStaticCall:
 		if name, args, ok := a.calledFunction(e); ok && name == token.TextAssert && args.Args().Len() > 0 {
 			a.condition(e, a.ownTruth(args.Args().At(0).Value(), mark))
-			return t, open
+			return t, openDecision
 		}
 		truth = a.decide(mark, func() types.Truth { return a.callTruth(e, mark, s) })
 		if truth.truth == types.MaybeTruthy && t.Kind() == types.KindTrue && a.assertsEquality(e) {
 			truth = certainly(types.AlwaysTruthy)
 		}
 		if truth.truth == types.MaybeTruthy {
-			return t, open
+			return t, openDecision
 		}
 		if a.checked(e) {
 			a.condition(e, truth)
 		}
 	case ast.KindTernary:
 		a.condition(e, a.ownTruth(ast.Narrow[ast.Ternary](e).Cond(), mark))
-		return t, open
+		return t, openDecision
 	case ast.KindMatch:
 		a.exhaustive(ast.Narrow[ast.Match](e), mark)
-		return t, open
+		return t, openDecision
 	case ast.KindThrow:
 		return t, undecidable
 	default:
-		return t, open
+		return t, openDecision
 	}
 	return a.truthType(t, truth.truth), truth
 }
@@ -274,6 +276,8 @@ func (a *Analyzer) binaryTruth(b ast.Binary, held types.Type, mark int, s *scope
 		truth = a.logical(b, mark, types.AlwaysTruthy)
 	case token.Xor:
 		truth = a.exclusive(b, mark)
+	default:
+		return openDecision
 	}
 	return truth
 }
