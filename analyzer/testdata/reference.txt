@@ -2112,6 +2112,14 @@ foreachoffsets.php:43:14 invalid-argument argument $values of PHPStan\dumpType e
 foreachoffsets.php:44:22 useless-cast  converts a value that is already string
 foreachoffsets.php:45:17 useless-cast  converts a value that is already string
 foreachoffsets.php:45:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string given
+forwardedcalls.php:49:23 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
+forwardedcalls.php:50:23 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<'a'> given
+forwardedcalls.php:51:23 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<1> given
+forwardedcalls.php:52:23 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, float given
+forwardedcalls.php:53:23 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, decimal-int-string given
+forwardedcalls.php:54:23 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
+forwardedcalls.php:55:23 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<1> given
+forwardedcalls.php:56:23 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
 foundoffsets.php:8:73 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 foundoffsets.php:9:44 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int|null given
 foundoffsets.php:9:85 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given

@@ -1287,7 +1287,7 @@ func callUserFuncArray(c Call) (types.Type, bool) {
 		return types.Type{}, false
 	}
 	if args, listed := c.listedArguments(); listed {
-		c.passed(args)
+		return c.passed(args), true
 	}
 	return c.Arena.Mixed(types.MixedAny), true
 }
