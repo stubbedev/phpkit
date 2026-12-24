@@ -250,7 +250,7 @@ func (a *Analyzer) relation(t, against types.Type) types.Truth {
 }
 
 func (a *Analyzer) binaryTruth(b ast.Binary, held types.Type, mark int, s *scope) decision {
-	truth := undecidable
+	var truth decision
 	switch b.Op() {
 	case token.IsIdentical:
 		truth = a.decide(mark, func() types.Truth { return a.identity(b, mark, s) })
