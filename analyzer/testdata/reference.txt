@@ -4318,6 +4318,9 @@ pairoffsets.php:27:36 invalid-operand + on mixed and 1
 pairoffsets.php:27:57 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array|ArrayAccess given
 pairoffsets.php:29:36 mixed-array-access offset 1 accessed on mixed
 pairoffsets.php:29:56 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array|ArrayAccess given
+paramouttags.php:6:1 unknown-param-tag @param-out references $missing, which is not a parameter
+paramouttags.php:18:5 unknown-param-tag @param references $absent, which is not a parameter
+paramouttags.php:18:5 unknown-param-tag @param-out references $missing, which is not a parameter
 partialreads.php:4:33 too-wide-return-type Partialreads\af never returns false, so it can be removed from the return type
 partialreads.php:11:3 missing-iterable-value-type Partialreads\C::u has parameter $w with no value type in iterable type array
 partialreads.php:12:28 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
