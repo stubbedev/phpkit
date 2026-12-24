@@ -154,13 +154,47 @@ func (a *Analyzer) mixedItemKey(key types.Type, array ast.Span) {
 	}
 }
 
-func (a *Analyzer) coercedKey(array, key types.Type, d ast.ArrayDimFetch) {
-	if a.quiet > 0 || !a.enabled.has(ArrayKeyCoercion) || !a.anyOf(key, isArrayKey) {
+func (a *Analyzer) coercedKey(array, key types.Type, d ast.ArrayDimFetch, s *scope) {
+	if a.quiet > 0 || !a.enabled.has(ArrayKeyCoercion) {
+		return
+	}
+	if a.undefinedRead == definedRead && isArray(array) && isUnknown(key) && !a.uncheckedMixed(key) && !holdsNarrowKeys(array) && a.partlyKeyed(d.Dim(), s) {
+		a.breach(ArrayKeyCoercion, d.Span(), msgArrayKeyCoercion, key, array)
+		return
+	}
+	if !a.anyOf(key, isArrayKey) {
 		return
 	}
 	if v, ok := ast.As[ast.Variable](d.Dim()); a.allOf(array, holdsNarrowKeys) && (!ok || !a.provenOffset(ast.VariableName(a.src.Text, v))) {
 		a.breach(ArrayKeyCoercion, d.Span(), msgArrayKeyCoercion, key, array)
 	}
+}
+
+// partlyKey tells whether one path assigned an unknown value and the other a
+// key, of which the join says no more than that it is unknown.
+func partlyKey(x, y *variable) bool {
+	return x.mixed != y.mixed && (isUnknown(x.typ) && arrayKeyed(y.typ) || isUnknown(y.typ) && arrayKeyed(x.typ))
+}
+
+func arrayKeyed(t types.Type) bool {
+	if t.IsNil() {
+		return false
+	}
+	for atom := range t.Atoms() {
+		if !isInt(atom) && !isString(atom) && !isArrayKey(atom) && !isNull(atom) {
+			return false
+		}
+	}
+	return true
+}
+
+func (a *Analyzer) partlyKeyed(key ast.Expr, s *scope) bool {
+	v, ok := ast.As[ast.Variable](key)
+	if !ok {
+		return false
+	}
+	held, ok := s.get(ast.VariableName(a.src.Text, v))
+	return ok && held.partly && isUnknown(held.typ)
 }
 
 func holdsNarrowKeys(array types.Type) bool {

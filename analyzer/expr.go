@@ -556,6 +556,9 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 	if op == token.CoalesceEqual {
 		outer := a.enterUndefinedRead(issetRead)
 		a.silence(writableOffsetCodes)
+		if a.infersFromValidParts() {
+			a.silence(codes(MixedArrayAccess))
+		}
 		current := a.evaluate(as.Target(), s)
 		a.leaveUndefinedRead(outer)
 		held := a.checkSet(as.Target(), coalesceCheck, s)
@@ -570,7 +573,7 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 			a.checkCompoundContainer(offset)
 		}
 		value := a.withoutNull(current)
-		if !a.infersFromValidParts() || held != alwaysSet && !(isPropertyFetch(as.Target()) && a.neverNull(current.typ)) {
+		if !a.infersFromValidParts() || held != alwaysSet && (!isPropertyFetch(as.Target()) || !a.neverNull(current.typ)) {
 			value = value.with(assigned, a.unionOf)
 		}
 		silenced := codes(InvalidOffsetValue)
@@ -654,7 +657,11 @@ func (a *Analyzer) assignedValue(as ast.Assign, s *scope) types.Type {
 }
 
 func (a *Analyzer) assignRead(target ast.Expr, value valued, s *scope) {
-	outer := a.silence(readTargetCodes)
+	reported := readTargetCodes
+	if a.infersFromValidParts() {
+		reported = arrayKeyCodes
+	}
+	outer := a.silence(reported)
 	a.assign(target, value, s)
 	a.silent = outer
 }
@@ -2574,7 +2581,7 @@ func (a *Analyzer) dimFetchOn(d ast.ArrayDimFetch, array types.Type, s *scope) t
 	}
 	a.noteKey(d.Dim(), key)
 	a.arrayKey(array, key, d.Dim())
-	a.coercedKey(array, key, d)
+	a.coercedKey(array, key, d, s)
 	if a.creates(d.Expr()) {
 		a.provenKey(key, d.Dim().Span())
 	}

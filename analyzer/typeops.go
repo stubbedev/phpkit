@@ -765,7 +765,9 @@ func (a *Analyzer) templatesAsMixed(t types.Type) types.Type {
 // template of the code around for a value, and one of a called function, which
 // a closure takes before the call resolves it, for unknown.
 func (a *Analyzer) unknownOperand(t types.Type) bool {
-	return isUnknown(t) || a.anyOf(t, func(atom types.Type) bool { return unboundTemplate(atom) && isTemplate(atom) && !a.templateInScope(atom) })
+	return isUnknown(t) || a.anyOf(t, func(atom types.Type) bool {
+		return unboundTemplate(atom) && isTemplate(atom) && !a.templateInScope(atom)
+	})
 }
 
 func (a *Analyzer) templateInScope(template types.Type) bool {

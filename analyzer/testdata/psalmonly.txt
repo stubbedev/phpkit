@@ -137,24 +137,6 @@ sometimesset.php:45:17 unread-property private property SometimesSet\Helped::$by
 sometimesset.php:46:17 unread-property private property SometimesSet\Helped::$byBoth is never read
 sometimesset.php:65:22 uninitialized-property property SometimesSet\Leaving::$left has no default value and the constructor does not always set it
 stringreturns.php:15:9 invalid-return-declaration App\StringReturns\Label::name declares the return type non-empty-string but returns string
-unboundthis.php:3:1 mismatching-docblock-var-type @var of $m is mixed, which the assigned array|string does not allow
-unboundthis.php:5:6 possibly-undefined-variable variable $this might not be defined
-unknownvalues.php:12:14 mixed-array-offset the key used on $a has an unknown type
-unknownvalues.php:9:9 mixed-assignment $this->i takes a value whose type is unknown
-unknownvalues.php:10:9 mixed-assignment $this->i takes a value whose type is unknown
-unknownvalues.php:11:9 mixed-assignment $x takes a value whose type is unknown
-unknownvalues.php:17:59 mixed-assignment $r takes a value whose type is unknown
-unknownvalues.php:17:68 mixed-assignment $z takes a value whose type is unknown
-unknownvalues.php:25:20 mixed-array-offset the key used on self::$off has an unknown type
-unknownvalues.php:29:9 mixed-assignment $fo takes a value whose type is unknown
-unknownvalues.php:30:9 mixed-assignment $l takes a value whose type is unknown
-unknownvalues.php:31:11 mixed-assignment $fo takes a value whose type is unknown
-unknownvalues.php:32:9 mixed-assignment $s takes a value whose type is unknown
-unknownvalues.php:66:9 mixed-assignment $c takes a value whose type is unknown
-unknownvalues.php:70:9 non-nullable-coalesce self::$table on the left side of ?? is always set and never null
-unknownvalues.php:80:14 non-existent-class class Nope\Unknown does not exist
-unknownvalues.php:86:33 invalid-return-statement ReturnsUnknown::b returns 'a', declared int
-unknownvalues.php:86:27 invalid-return-declaration UnknownReturns::b declares the return type int but returns 'a'
 values.php:5:1 invalid-global global does nothing outside of a function
 values.php:15:14 risky-cast (int) of array{'hello'} gives 0 or 1, depending on whether the array is empty
 values.php:17:13 implicit-number-conversion | converts int and 1.5 to one type of number

@@ -534,7 +534,7 @@ func (a *Analyzer) same(x, y *scope) bool {
 		if !x.links.equal(v.links, o.links) {
 			return false
 		}
-		o.links, o.by, o.mixed, o.passed = v.links, v.by, v.mixed, v.passed
+		o.links, o.by, o.mixed, o.passed, o.partly = v.links, v.by, v.mixed, v.passed, v.partly
 		if o != v {
 			return false
 		}

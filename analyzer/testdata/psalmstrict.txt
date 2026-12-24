@@ -35,6 +35,78 @@ spreads.php:11:20 invalid-argument argument $second of Spreads\Spread::two expec
 spreads.php:12:20 invalid-argument argument $first of Spreads\Spread::two expects int, mixed given
 spreads.php:12:20 invalid-argument argument $second of Spreads\Spread::two expects string, mixed given
 spreads.php:23:16 uncastable-array-values argument #2 of implode expects an array of values castable to string, array<string, mixed> given
+unboundthis.php:3:1 mismatching-docblock-var-type @var of $m is mixed, which the assigned array|string does not allow
+unboundthis.php:4:6 mixed-array-access offset 'a' accessed on mixed
+unboundthis.php:4:6 mixed-conversion echo cannot convert mixed
+unboundthis.php:5:6 possibly-undefined-variable variable $this might not be defined
+unknownvalues.php:5:26 missing-iterable-value-type UnknownValues::$off type with no value type in iterable type array
+unknownvalues.php:6:26 missing-iterable-value-type UnknownValues::$table type with no value type in iterable type array
+unknownvalues.php:17:5 missing-iterable-value-type UnknownValues::references has parameter $z with no value type in iterable type array
+unknownvalues.php:80:5 missing-iterable-value-type UnknownValues::keys has parameter $raw with no value type in iterable type array
+unknownvalues.php:10:9 invalid-operand | on mixed and mixed
+unknownvalues.php:11:14 invalid-operand * on mixed and 2
+unknownvalues.php:12:14 mixed-array-offset the key used on $a has an unknown type
+unknownvalues.php:13:32 invalid-argument argument $n of UnknownValues::written expects int, mixed given
+unknownvalues.php:14:9 invalid-return-statement UnknownValues::written returns mixed, declared int
+unknownvalues.php:9:9 mixed-assignment $this->i takes a value whose type is unknown
+unknownvalues.php:10:9 mixed-assignment $this->i takes a value whose type is unknown
+unknownvalues.php:11:9 mixed-assignment $x takes a value whose type is unknown
+unknownvalues.php:17:68 invalid-operand + on array and mixed
+unknownvalues.php:17:59 mixed-assignment $r takes a value whose type is unknown
+unknownvalues.php:17:68 mixed-assignment $z takes a value whose type is unknown
+unknownvalues.php:20:17 mixed-conversion interpolation cannot convert mixed
+unknownvalues.php:24:14 disallowed-construct empty() is not allowed
+unknownvalues.php:25:31 mixed-array-access offset 'q' accessed on mixed
+unknownvalues.php:25:31 possibly-invalid-array-offset array key $m['q'] might have the invalid type mixed
+unknownvalues.php:25:20 mixed-array-offset the key used on self::$off has an unknown type
+unknownvalues.php:26:14 mixed-array-access offset 'a' accessed on mixed
+unknownvalues.php:26:14 mixed-conversion echo cannot convert mixed
+unknownvalues.php:30:14 invalid-operand + on int and mixed
+unknownvalues.php:31:9 invalid-step-operand ++ on mixed
+unknownvalues.php:32:9 invalid-operand + on int and mixed
+unknownvalues.php:33:16 invalid-operand + on 1 and mixed
+unknownvalues.php:33:9 invalid-return-statement UnknownValues::steps returns mixed, declared int
+unknownvalues.php:29:9 mixed-assignment $fo takes a value whose type is unknown
+unknownvalues.php:30:9 mixed-assignment $l takes a value whose type is unknown
+unknownvalues.php:31:11 mixed-assignment $fo takes a value whose type is unknown
+unknownvalues.php:32:9 mixed-assignment $s takes a value whose type is unknown
+unknownvalues.php:30:9 unread-variable variable $l is never read
+unknownvalues.php:32:9 unused-assignment value assigned to $s is never read
+unknownvalues.php:50:13 non-boolean-condition ! expects a boolean, array{a: string}|list<string> given
+unknownvalues.php:51:13 non-boolean-condition ! expects a boolean, array{a: string}|null given
+unknownvalues.php:54:13 non-boolean-condition || expects a boolean, mixed given
+unknownvalues.php:54:78 invalid-operand . on 'a' and mixed
+unknownvalues.php:64:46 invalid-operand + on I and 1
+unknownvalues.php:66:51 invalid-operand + on mixed and int
+unknownvalues.php:67:14 mixed-conversion echo cannot convert mixed
+unknownvalues.php:66:9 mixed-assignment $c takes a value whose type is unknown
+unknownvalues.php:70:9 non-nullable-coalesce self::$table on the left side of ?? is always set and never null
+unknownvalues.php:74:31 invalid-argument argument $n of UnknownValues::names expects string, mixed given
+unknownvalues.php:75:14 mixed-conversion echo cannot convert mixed
+unknownvalues.php:82:19 possibly-invalid-array-offset array key $k might have the invalid type mixed
+unknownvalues.php:82:14 array-key-coercion the key mixed may not be one that array holds
+unknownvalues.php:82:14 mixed-array-offset the key used on $raw has an unknown type
+unknownvalues.php:82:14 mixed-conversion echo cannot convert mixed
+unknownvalues.php:83:19 possibly-invalid-array-offset array key $k might have the invalid type mixed
+unknownvalues.php:83:14 mixed-array-offset the key used on $raw has an unknown type
+unknownvalues.php:83:14 mixed-conversion echo cannot convert mixed
+unknownvalues.php:85:19 possibly-invalid-array-offset array key $m might have the invalid type mixed
+unknownvalues.php:85:14 mixed-array-offset the key used on $raw has an unknown type
+unknownvalues.php:85:14 mixed-conversion echo cannot convert mixed
+unknownvalues.php:87:9 mixed-array-access offset 'a' accessed on mixed
+unknownvalues.php:89:9 mixed-array-access offset 'b' accessed on mixed
+unknownvalues.php:89:9 invalid-operand . on mixed and 'c'
+unknownvalues.php:89:9 mixed-array-access offset 'b' accessed on mixed
+unknownvalues.php:81:37 mixed-assignment $k takes a value whose type is unknown
+unknownvalues.php:86:9 mixed-assignment $a['c'] takes a value whose type is unknown
+unknownvalues.php:87:9 mixed-assignment $m['a'] takes a value whose type is unknown
+unknownvalues.php:88:9 mixed-assignment $m['a'] takes a value whose type is unknown
+unknownvalues.php:86:9 unused-assignment value assigned to $a['c'] is never read
+unknownvalues.php:89:9 unused-assignment value assigned to $raw['a']['b'] is never read
+unknownvalues.php:92:14 non-existent-class class Nope\Unknown does not exist
+unknownvalues.php:92:9 unread-variable variable $x is never read
+unknownvalues.php:98:33 invalid-return-statement ReturnsUnknown::b returns 'a', declared int
+unknownvalues.php:98:27 invalid-return-declaration UnknownReturns::b declares the return type int but returns 'a'
 failures.php:12:5 unused-pure-result calling App\Failures\takesString on its own has no effect: it is pure and its result is not used
 failures.php:13:5 unused-pure-result calling App\Failures\takesString on its own has no effect: it is pure and its result is not used
 failures.php:14:5 unused-pure-result calling App\Failures\takesString on its own has no effect: it is pure and its result is not used

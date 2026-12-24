@@ -76,6 +76,18 @@ class UnknownValues {
     }
     /** @return list<string> */
     function names(string $n): array { return [$n]; }
+    /** @param array<int, int> $a */
+    function keys(mixed $m, array $raw, array $a, int $i, bool $b): void {
+        if ($b) { $k = $i; } else { $k = $m; }
+        echo $raw[$k];
+        echo $raw[$k] ?? 1;
+        if (!\is_string($m)) { echo 'b'; }
+        echo $raw[$m];
+        $a['c'] = $m;
+        $m['a'] ??= 1;
+        $m['a'] ??= 2;
+        $raw['a']['b'] .= 'c';
+    }
     function lost(mixed $m): void {
         $x = \Nope\Unknown::a($m['a'], "a $m");
         echo $m['b'];

@@ -57,6 +57,7 @@ type variable struct {
 	links  uint32
 	mixed  uint32
 	passed bool
+	partly bool
 	maybe  bool
 	path   bool
 	bound  binding
@@ -808,6 +809,7 @@ func (a *Analyzer) absorb(dst, src *scope) {
 		other, ok := j.dst.counterpart(i)
 		switch {
 		case ok:
+			v.partly = v.partly || other.partly || partlyKey(&v, &other)
 			if len(doubles) > 0 && doubles[0].at == i {
 				v.valued, doubles = doubles[0].joined, doubles[1:]
 			} else {
