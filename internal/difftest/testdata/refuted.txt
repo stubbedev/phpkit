@@ -9,3 +9,5 @@ phpstan vendor/laravel/framework/src/Illuminate/Http/Client/Batch.php 367 static
 phpstan vendor/laravel/framework/src/Illuminate/Http/Client/Pool.php 69 staticMethod.dynamicCall instancehandler.php
 phpstan vendor/laravel/framework/src/Illuminate/Bus/Dispatcher.php 176 callable.nonCallable unresolvedqueue.php
 psalm vendor/laravel/framework/src/Illuminate/Bus/Dispatcher.php 176 PossiblyNullFunctionCall unresolvedqueue.php
+phpstan vendor/laravel/framework/src/Illuminate/Collections/Arr.php 457 parameterByRef.type forgetarray.php
+phpstan vendor/laravel/framework/src/Illuminate/Collections/Arr.php 474 parameterByRef.type forgetarray.php
