@@ -46,7 +46,8 @@ dynamicmembers.php:17:22 mixed-property-access property $name accessed on mixed
 dynamicmembers.php:17:22 mixed-property-access property $name accessed on mixed
 dynamicmembers.php:22:9 dynamic-name-access a property is accessed by a dynamic name
 dynamicmembers.php:23:9 dynamic-name-access a property is accessed by a dynamic name
-dynamicmembers.php:23:9 invalid-array-access offset [] accessed on 1
+dynamicmembers.php:23:9 mixed-property-access property $name accessed on mixed
+dynamicmembers.php:23:9 mixed-array-access offset [] accessed on mixed
 dynamicmembers.php:24:15 dynamic-name-access a property is accessed by a dynamic name
 dynamicmembers.php:29:22 dynamic-name-access a property is accessed by a dynamic name
 dynamicmembers.php:29:22 mixed-property-access property $name accessed on mixed
@@ -150,6 +151,37 @@ heldoffsets.php:41:13 mixed-assignment [$a, , $b] takes a value whose type is un
 iteratedunknowns.php:6:16 non-existent-class class IteratedUnknowns\Missing does not exist
 iteratedunknowns.php:6:32 non-existent-class class IteratedUnknowns\Missing does not exist
 listsamongshapes.php:8:21 possibly-undefined-array-index offset 0 might not exist on array{string, int}|list<array{0: string, 1?: int}>
+mixedwrites.php:13:9 mixed-property-access property $first accessed on mixed
+mixedwrites.php:14:9 mixed-method-call method second() called on mixed
+mixedwrites.php:15:9 mixed-method-call method third() called on mixed
+mixedwrites.php:16:14 mixed-property-access property $first accessed on mixed
+mixedwrites.php:16:14 invalid-operand + on mixed and 1
+mixedwrites.php:16:14 mixed-conversion echo cannot convert mixed
+mixedwrites.php:21:9 mixed-property-access property $count accessed on mixed
+mixedwrites.php:23:16 mixed-property-access property $count accessed on mixed
+mixedwrites.php:23:9 invalid-return-statement App\MixedWrites\Holder::read returns mixed, declared int
+mixedwrites.php:28:9 mixed-property-access property $name accessed on mixed
+mixedwrites.php:29:13 mixed-property-access property $name accessed on mixed
+mixedwrites.php:33:16 mixed-property-access property $name accessed on mixed
+mixedwrites.php:33:9 invalid-return-statement App\MixedWrites\Holder::text returns mixed, declared string
+mixedwrites.php:45:9 non-existent-property property object::$count does not exist
+mixedwrites.php:60:9 mixed-property-access property $next accessed on mixed
+mixedwrites.php:60:9 mixed-property-access property $count accessed on mixed
+mixedwrites.php:61:14 mixed-property-access property $next accessed on mixed
+mixedwrites.php:61:14 mixed-property-access property $count accessed on mixed
+mixedwrites.php:61:14 mixed-conversion echo cannot convert mixed
+mixedwrites.php:77:20 mixed-property-access property $count accessed on mixed
+mixedwrites.php:78:20 mixed-property-access property $count accessed on mixed
+mixedwrites.php:86:20 mixed-property-access property $count accessed on mixed
+mixedwrites.php:87:13 mixed-property-access property $count accessed on mixed
+mixedwrites.php:89:20 mixed-property-access property $count accessed on mixed
+mixedwrites.php:89:13 invalid-return-statement App\MixedWrites\Holder::rewritten returns mixed, declared int
+mixedwrites.php:98:20 mixed-property-access property $count accessed on mixed
+mixedwrites.php:99:13 mixed-property-access property $count accessed on mixed
+mixedwrites.php:101:20 mixed-property-access property $count accessed on mixed
+mixedwrites.php:101:13 invalid-return-statement App\MixedWrites\Holder::aliased returns 'a', declared int
+mixedwrites.php:97:9 mixed-assignment $same takes a value whose type is unknown
+mixedwrites.php:95:44 invalid-return-declaration App\MixedWrites\Holder::aliased declares the return type int but returns 0|'a'
 openshapes.php:32:9 invalid-return-statement OpenShapes\Options::wrongValue returns array{a: 'x', b: 'x'}, declared array{a: int, ...<string, mixed>}
 openshapes.php:29:9 invalid-return-declaration OpenShapes\Options::wrongValue declares the return type array{a: int, ...<string, mixed>} but returns array{a: 'x', b: 'x'}
 openshapes.php:38:9 invalid-return-statement OpenShapes\Options::missing returns array{b: 'x'}, declared array{a: int, ...<string, mixed>}

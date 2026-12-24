@@ -4595,6 +4595,9 @@ func (a *Analyzer) assignProperty(p ast.PropertyFetch, value valued, s *scope) {
 	if key, ok := a.pathOf(p.Expr()); ok {
 		s.setPath(key, value.each(func(t types.Type) types.Type { return a.storedProperty(object, p, t) }))
 		a.wroteProperty(p, key)
+		if a.infersFromValidParts() && isUnknown(a.openly(object)) {
+			s.dropPath(key)
+		}
 	}
 }
 
