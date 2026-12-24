@@ -50,3 +50,9 @@ function text(float $any, float $finite): string
 
     return strval($any);
 }
+
+function inert(): void
+{
+    new \Exception('a');
+    new \SplObjectStorage();
+}

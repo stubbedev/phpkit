@@ -4578,6 +4578,10 @@ propertyfacts.php:127:24 impossible-condition $b === null is always false
 propertyfacts.php:145:24 impossible-condition $b === null is always false
 propertyfacts.php:165:24 impossible-condition $b === null is always false
 purecallbacks.php:57:12 impure-function-call pure Purecallbacks\f6 calls impure code
+raisingconstructions.php:19:5 missing-parent-constructor-call Raisingconstructions\Inherits::__construct does not call the constructor of Raisingconstructions\Documented
+raisingconstructions.php:19:37 unused-constructor-parameter Raisingconstructions\Inherits::__construct never uses its parameter $a
+raisingconstructions.php:56:5 unused-pure-result calling Exception on its own has no effect: it is pure and its result is not used
+raisingconstructions.php:57:5 unused-pure-result calling SplObjectStorage on its own has no effect: it is pure and its result is not used
 rawgenericatoms.php:17:12 unused-local-parameter Rawgenericatoms\d never uses its parameter $x
 rawgenericatoms.php:22:12 unused-local-parameter Rawgenericatoms\n never uses its parameter $x
 rawgenericatoms.php:27:12 unused-local-parameter Rawgenericatoms\c never uses its parameter $x
@@ -5502,5 +5506,6 @@ narrowedmixed.php:50:5 unused-pure-result calling Narrowedmixed\Bag on its own h
 narrowedmixed.php:59:5 unused-pure-result calling Narrowedmixed\Bag on its own has no effect: it is pure and its result is not used
 narrowedmixed.php:60:5 unused-pure-result calling Narrowedmixed\Bag on its own has no effect: it is pure and its result is not used
 promoteddocs.php:16:174 unused-pure-result calling Promoteddocs\R on its own has no effect: it is pure and its result is not used
+raisingconstructions.php:55:5 unused-pure-result calling Raisingconstructions\Plain on its own has no effect: it is pure and its result is not used
 rawgenerics.php:23:3 unused-pure-result calling Rawgenerics\EP on its own has no effect: it is pure and its result is not used
 rawgenerics.php:25:3 unused-pure-result calling Rawgenerics\EP on its own has no effect: it is pure and its result is not used

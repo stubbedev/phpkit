@@ -265,12 +265,7 @@ func (a *Analyzer) calledThrows(e ast.Expr, d declared, args []argument) {
 		return
 	}
 	a.flow.noted = append(a.flow.noted, e.ID())
-	explicit := a.explicitThrows
-	defer func() {
-		if a.explicitThrows != explicit {
-			a.throwingCall = e.ID()
-		}
-	}()
+	defer a.throwingWithin(e.ID())()
 	switch {
 	case a.invokesCallback(callArgs(e), d) || d.kind == FunctionCall && a.takesCallback(d.member):
 		a.raisedByCalled(d, args, e.Span())
@@ -283,6 +278,15 @@ func (a *Analyzer) calledThrows(e ast.Expr, d declared, args []argument) {
 		a.builtinFunctionThrows(d.member, args, e.Span())
 	default:
 		a.builtinMethodThrows(d.look, args, e.Span())
+	}
+}
+
+func (a *Analyzer) throwingWithin(id ast.NodeID) func() {
+	explicit := a.explicitThrows
+	return func() {
+		if a.explicitThrows != explicit {
+			a.throwingCall = id
+		}
 	}
 }
 

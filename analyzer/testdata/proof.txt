@@ -6,10 +6,8 @@ accepted.php:13:5 uncaught-error ValueError can be thrown here, and nothing catc
 accepted.php:13:19 invalid-argument argument $operation of flock expects int-mask<LOCK_SH, LOCK_EX, LOCK_UN, LOCK_NB>, int given
 accepted.php:14:5 unused-pure-result calling get on its own has no effect: it is pure and its result is not used
 accepted.php:15:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
-accepted.php:15:5 unused-pure-result calling get on its own has no effect: it is pure and its result is not used
 accepted.php:16:5 unused-pure-result calling gmp_add on its own has no effect: it is pure and its result is not used
 accepted.php:17:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
-accepted.php:17:5 unused-pure-result calling gmp_add on its own has no effect: it is pure and its result is not used
 accepted.php:22:36 invalid-argument argument $red of imagecolorallocate expects int<0, 255>, int given
 accepted.php:30:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 accepted.php:31:12 uncaught-error ValueError can be thrown here, and nothing catches or declares it
@@ -271,7 +269,6 @@ raised.php:52:12 unproven-call nothing shows that igbinary_unserialize accepts t
 raised.php:59:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 raised.php:60:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 raised.php:61:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
-raised.php:61:5 unused-pure-result calling str_getcsv on its own has no effect: it is pure and its result is not used
 raised.php:63:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 raised.php:64:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 raised.php:70:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
@@ -313,10 +310,8 @@ raised.php:129:1 missing-type-arguments Raised\children has parameter $nested wi
 raised.php:131:5 uncaught-error TypeError can be thrown here, and nothing catches or declares it
 raised.php:132:5 uncaught-error TypeError can be thrown here, and nothing catches or declares it
 raised.php:133:5 uncaught-error Error can be thrown here, and nothing catches or declares it
-raised.php:133:5 unused-pure-result calling current on its own has no effect: it is pure and its result is not used
 raised.php:134:5 uncaught-error Error can be thrown here, and nothing catches or declares it
 raised.php:139:5 uncaught-error Error can be thrown here, and nothing catches or declares it
-raised.php:139:5 unused-pure-result calling Relay\Cluster\FullscanGenerator on its own has no effect: it is pure and its result is not used
 raised.php:140:5 unproven-call nothing shows that Relay\Table::keys accepts these arguments
 raised.php:140:5 uncaught-error Error can be thrown here, and nothing catches or declares it
 raised.php:141:5 unproven-call nothing shows that Relay\Table::keys accepts these arguments
@@ -414,19 +409,17 @@ thrown.php:16:10 uncaught-error Error can be thrown here, and nothing catches or
 thrown.php:16:10 mixed-conversion echo cannot convert mixed
 thrown.php:33:10 missing-throws-docblock App\Proof\settled can throw Random\RandomException, which it does not declare
 uninitialized.php:7:5 uncaught-error Error can be thrown here, and nothing catches or declares it
-uninitialized.php:7:5 unused-pure-result calling DOMNode on its own has no effect: it is pure and its result is not used
 uninitialized.php:8:5 uncaught-error Error can be thrown here, and nothing catches or declares it
-uninitialized.php:8:5 unused-pure-result calling PDOStatement on its own has no effect: it is pure and its result is not used
 uninitialized.php:9:5 uncaught-error Error can be thrown here, and nothing catches or declares it
-uninitialized.php:9:5 unused-pure-result calling Generator on its own has no effect: it is pure and its result is not used
 uninitialized.php:10:5 uncaught-error Error can be thrown here, and nothing catches or declares it
-uninitialized.php:12:9 unused-pure-result calling DOMCharacterData on its own has no effect: it is pure and its result is not used
 uninitialized.php:21:5 uncaught-error Error can be thrown here, and nothing catches or declares it
 uninitialized.php:22:5 uncaught-error Error can be thrown here, and nothing catches or declares it
 uninitialized.php:23:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 uninitialized.php:34:35 invalid-argument argument $callback of array_walk_recursive expects callable(int|string, int<0, max>|string): mixed, 'strlen' given
 uninitialized.php:48:27 unproven-cast float is converted to a string, which warns for NAN
 uninitialized.php:51:12 unproven-call nothing shows that strval accepts these arguments
+uninitialized.php:56:5 unused-pure-result calling Exception on its own has no effect: it is pure and its result is not used
+uninitialized.php:57:5 unused-pure-result calling SplObjectStorage on its own has no effect: it is pure and its result is not used
 unproven.php:17:13 unproven-write nothing shows that the readonly property App\Proof\Counter::$limit is not set yet
 unproven.php:46:5 unproven-call nothing shows that callable accepts these arguments
 unproven.php:47:5 unproven-call nothing shows that Closure accepts these arguments

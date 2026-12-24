@@ -2614,10 +2614,12 @@ func (a *Analyzer) newDynamic(n ast.New, target classTarget, s *scope) types.Typ
 		a.constructorCalled(k, ctor, a.arena.Named(k.Name(), types.Exact), args, n.Span())
 		a.dropBinds(mark)
 	}
+	thrown := a.throwingWithin(n.ID())
+	a.dynamicConstructorThrows(n, target.receiver, args)
+	thrown()
 	if len(classes) == 1 {
 		a.unusedDynamicConstruction(n, classes[0], args)
 	}
-	a.dynamicConstructorThrows(n, target.receiver, args)
 	if a.anyOf(target.receiver, isNull) {
 		return types.Type{}
 	}
@@ -2717,6 +2719,7 @@ func (a *Analyzer) construct(n ast.New, k codex.Class, late types.Late, property
 	a.argumentsWritten(d, args, s)
 	a.constructedDate(k, args)
 	a.rejectedArguments(Callee{Class: k.Name(), Name: token.TextConstructor}, args)
+	thrown := a.throwingWithin(n.ID())
 	switch {
 	case late != types.Exact:
 		a.throwsAnything()
@@ -2731,6 +2734,7 @@ func (a *Analyzer) construct(n ast.New, k codex.Class, late types.Late, property
 		}
 		a.constructorless(k, late, args, n.Span())
 	}
+	thrown()
 	if hasCtor {
 		if late == types.Static && !a.consistentConstructor(k, ctor, hasCtor) {
 			outer := a.silence(callCodes)

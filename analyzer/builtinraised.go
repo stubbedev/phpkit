@@ -358,6 +358,7 @@ func (a *Analyzer) raisedByValue(by subject, args []argument, at ast.Span) {
 }
 
 func (a *Analyzer) raises(raised types.Type, by subject, at ast.Span) {
+	a.explicitThrows++
 	if a.anyOf(raised, isWarning) {
 		a.unprovenCall(by.String(), at)
 	}
