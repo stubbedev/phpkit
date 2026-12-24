@@ -72,6 +72,17 @@ func (t *linkTable) within(x, y, end uint32) bool {
 	return true
 }
 
+// lists tells whether the links from x to the end are those of the list.
+func (t *linkTable) lists(x, end uint32, links []link) bool {
+	for i := range links {
+		if x == end || !t.at(x).matches(&links[i]) {
+			return false
+		}
+		x = t.at(x).next
+	}
+	return x == end
+}
+
 func (t *linkTable) without(id uint32, dropped func(source string) bool) uint32 {
 	end := uint32(noLinks)
 	for at := id; at != noLinks; at = t.at(at).next {
@@ -314,27 +325,27 @@ type doubledVariable struct {
 	other  valued
 }
 
-func (a *Analyzer) joinLinks(dst, src *scope) {
+func (a *Analyzer) joinLinks(j joining) {
+	dst, src := j.dst.own, j.src.own
 	a.doubles = a.doubles[:0]
 	if !dst.linked && !src.linked {
 		return
 	}
 	dst.linked = true
 	a.marked = append(a.marked[:0], make([]bool, len(dst.vars))...)
-	in := scopeCursor{scope: src}
 	for i := range dst.vars {
 		v := &dst.vars[i]
 		if v.path {
 			continue
 		}
-		other, ok := in.get(v.name)
+		other, ok := j.dst.counterpart(i)
 		if !ok || v.maybe || other.maybe {
 			v.links = noLinks
 			continue
 		}
 		own := *v
 		v.links = a.joinedLinks(v.links, other.links, dst, src)
-		if v.links != noLinks && differ(v.valued, other.valued) && a.correlateSources(i, own, other, dst, src) {
+		if !j.narrows && v.links != noLinks && differ(v.valued, other.valued) && a.correlateSources(i, own, other, dst, src) {
 			a.double(i, v.valued, other.valued)
 		}
 	}
@@ -349,6 +360,9 @@ func differ(x, y valued) bool {
 }
 
 func (a *Analyzer) joinedPair(x, y valued) valued {
+	if x == y {
+		return x
+	}
 	pair := [2]valued{x, y}
 	joined, ok := a.joinedPairs[pair]
 	if !ok {
@@ -370,6 +384,9 @@ func (a *Analyzer) joinedLinks(x, y uint32, own, other *scope) uint32 {
 	added := slices.DeleteFunc(a.linkBuf[mark:], func(l link) bool {
 		return slices.ContainsFunc(a.linkBuf[:mark], func(o link) bool { return o.matches(&l) })
 	})
+	if len(added) == 0 && own.links.lists(x, end, a.linkBuf[:mark]) {
+		return x
+	}
 	joined := end
 	for _, l := range slices.Backward(a.linkBuf[:mark+len(added)]) {
 		joined = own.links.prepend(joined, l)
@@ -407,11 +424,20 @@ func (a *Analyzer) survives(l *link, held, other *scope) bool {
 }
 
 func (a *Analyzer) apartFrom(own, other types.Type) types.Type {
+	if only := a.onlyIn(own, other); only.Kind() != types.KindNever {
+		return only
+	}
+	return types.Type{}
+}
+
+// onlyIn gives what one type holds and another does not: never when it holds
+// nothing else, no type when what is left overlaps with the other.
+func (a *Analyzer) onlyIn(own, other types.Type) types.Type {
 	pair := typePair{own, other}
 	only, ok := a.apart[pair]
 	if !ok {
 		only = a.check.Subtract(a.arena, own, other, &a.cases)
-		if only.Kind() == types.KindNever || a.check.Intersect(a.arena, only, other).Kind() != types.KindNever {
+		if only.Kind() != types.KindNever && a.check.Intersect(a.arena, only, other).Kind() != types.KindNever {
 			only = types.Type{}
 		}
 		a.apart[pair] = only

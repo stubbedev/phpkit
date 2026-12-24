@@ -24,6 +24,7 @@ const (
 	growthLimit    = 3
 	growthOperands = 100
 	bytesLimit     = 2
+	operandFacts   = 8
 	countedClass   = "Growth\\A"
 	countedMethod  = "g"
 	conditionCases = "conditions.txt"
@@ -35,6 +36,7 @@ const (
 	usersLimit     = 6
 	errGrowth      = "%d repetitions carry %d facts through their branches, %d carry %d"
 	errBytes       = "a condition of %d operands takes %d bytes, one of %d takes %d"
+	errFacts       = "a condition of %d operands carries %d facts"
 	errCalls       = "the calls in a condition of %d operands are asked about %d times, in one of %d %d times"
 	errUsers       = "the types of a trait with %d users take %d bytes, with %d users %d"
 )
@@ -137,6 +139,19 @@ func TestBytesOfLongConditionsGrowLinearly(t *testing.T) {
 			once, twice := bytesThroughCondition(t, source, c[1:], growthOperands), bytesThroughCondition(t, source, c[1:], 2*growthOperands)
 			if twice > bytesLimit*once {
 				t.Errorf(errBytes, growthOperands, once, 2*growthOperands, twice)
+			}
+		})
+	}
+}
+
+func TestFactsOfLongConditionsGrowLinearly(t *testing.T) {
+	source := growthTemplate(t)
+	for _, c := range casefile.Fixed(t, conditionCases, 5) {
+		t.Run(c[0], func(t *testing.T) {
+			a, in := growing(t, source, ofOperands(c[1:], growthOperands))
+			a.File(in)
+			if facts := a.FactsCarried(); facts > operandFacts*growthOperands {
+				t.Errorf(errFacts, growthOperands, facts)
 			}
 		})
 	}

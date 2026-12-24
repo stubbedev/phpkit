@@ -13,15 +13,17 @@ import (
 )
 
 const (
-	extractedKey     = "\\extract\\"
-	bufferKey        = "\\ob_get_level\\"
-	pathSeparator    = token.TextObjectOperator
-	dimOpen          = string(rune(token.CharLeftBracket))
-	appendedOffset   = dimOpen + string(rune(token.CharRightBracket))
-	dimClose         = string(rune(token.CharRightBracket))
-	quotes           = string(rune(token.CharSingleQuote)) + string(rune(token.CharDoubleQuote))
-	searchedSiblings = 32
-	interpolating    = string(rune(token.CharBackslash)) + token.TextVariablePrefix
+	extractedKey      = "\\extract\\"
+	bufferKey         = "\\ob_get_level\\"
+	pathSeparator     = token.TextObjectOperator
+	dimOpen           = string(rune(token.CharLeftBracket))
+	appendedOffset    = dimOpen + string(rune(token.CharRightBracket))
+	dimClose          = string(rune(token.CharRightBracket))
+	quotes            = string(rune(token.CharSingleQuote)) + string(rune(token.CharDoubleQuote))
+	searchedSiblings  = 32
+	searchedVariables = 32
+	relatedVariables  = 32
+	interpolating     = string(rune(token.CharBackslash)) + token.TextVariablePrefix
 )
 
 type binding uint8
@@ -77,6 +79,14 @@ type guard struct {
 	constantElsewhere bool
 }
 
+// teller is a variable that is true in one of two joined scopes and false in
+// the other.
+type teller struct {
+	subject string
+	truthy  bool
+	scalar  bool
+}
+
 type scope struct {
 	vars       []variable
 	facts      []fact
@@ -102,15 +112,40 @@ func (s *scope) holdsPath(key []byte) bool {
 }
 
 type scopeCursor struct {
-	scope *scope
-	next  int
+	scope  *scope
+	next   int
+	places map[string]int
+}
+
+// cursorOver gives a cursor that finds a variable the scope does not hold as
+// cheaply as one it holds.
+func (a *Analyzer) cursorOver(s *scope) scopeCursor {
+	c := scopeCursor{scope: s}
+	if len(s.vars) > searchedVariables {
+		c.places = a.variablePlaces
+		clear(c.places)
+		for i := range s.vars {
+			c.places[s.vars[i].name] = i
+		}
+	}
+	return c
 }
 
 func (c *scopeCursor) find(name string) int {
 	if last := c.next - 1; last >= 0 && last < len(c.scope.vars) && c.scope.vars[last].name == name {
 		return last
 	}
-	i := c.scope.findNear(name, c.next)
+	i := missing
+	switch {
+	case c.next < len(c.scope.vars) && c.scope.vars[c.next].name == name:
+		i = c.next
+	case c.places == nil:
+		i = c.scope.findNear(name, c.next)
+	default:
+		if at, ok := c.places[name]; ok {
+			i = at
+		}
+	}
 	if i >= 0 {
 		c.next = i + 1
 	}
@@ -382,90 +417,158 @@ func learn(facts []fact, subject string, truthy bool, then, otherwise *scope) []
 	return facts
 }
 
-func (a *Analyzer) correlate(facts *factList, own, other *scope) {
+const missing = -1
+
+// counterpart is where the other of two joined scopes holds a variable, and
+// whether the join leaves the variable the type it has.
+type counterpart struct {
+	at   int32
+	kept bool
+}
+
+// side is one of two joined scopes seen beside the other. When many of their
+// variables differ, only those the join changes are related with others.
+type side struct {
+	own, other   *scope
+	counterparts []counterpart
+	changedOnly  bool
+}
+
+func (x side) counterpart(i int) (variable, bool) {
+	at := x.counterparts[i].at
+	if at == missing {
+		return variable{}, false
+	}
+	return x.other.vars[at], true
+}
+
+// joining holds both sides of a join. The source only narrows the destination
+// when the join changes no variable of it, and nothing is learned then.
+type joining struct {
+	dst, src side
+	narrows  bool
+}
+
+func (a *Analyzer) pairUp(dst, src *scope) joining {
+	size := len(dst.vars) + len(src.vars)
+	a.counterparts = slices.Grow(a.counterparts[:0], size)[:size]
+	ours, theirs := a.counterparts[:len(dst.vars)], a.counterparts[len(dst.vars):]
+	for i := range theirs {
+		theirs[i] = counterpart{at: missing}
+	}
+	in, differing, narrows := a.cursorOver(src), 0, true
+	for i, v := range dst.vars {
+		at := in.find(v.name)
+		ours[i] = counterpart{at: int32(at)}
+		if at == missing {
+			narrows = false
+			continue
+		}
+		other := src.vars[at]
+		theirs[at].at = int32(i)
+		if v.maybe || other.maybe {
+			narrows = narrows && v.maybe
+			continue
+		}
+		if v.valued != other.valued {
+			differing++
+		}
+		joined := a.joinedPair(v.valued, other.valued).typ
+		ours[i].kept, theirs[at].kept = types.Equal(joined, v.typ), types.Equal(joined, other.typ)
+		narrows = narrows && ours[i].kept
+	}
+	for i, v := range src.vars {
+		narrows = narrows && (theirs[i].at != missing || !v.joinsAlone())
+	}
+	many := differing > relatedVariables
+	return joining{side{dst, src, ours, many}, side{src, dst, theirs, many}, narrows}
+}
+
+// joinsAlone tells whether a variable only one of two joined scopes holds is
+// in what they join to.
+func (v variable) joinsAlone() bool {
+	return (!v.path || survivesJoin(v.name)) && !superglobals[v.name]
+}
+
+// relateJoined learns what the variables of two joined scopes tell about each other.
+func (a *Analyzer) relateJoined(j joining) {
+	dst := j.dst.own
+	joined := len(dst.facts)
+	a.swapDoubles(dst)
+	facts := a.listed.over(dst.facts)
+	a.correlate(facts, j.dst)
+	a.correlate(facts, j.src)
+	dst.facts = a.withoutLinked(dst, facts.facts, joined)
+}
+
+func (a *Analyzer) correlate(facts *factList, x side) {
+	if facts.full() {
+		return
+	}
 	mark := len(a.guards)
 	defer func() { a.guards = a.guards[:mark] }()
-	in := scopeCursor{scope: other}
-	for _, subject := range own.vars {
-		if subject.maybe || subject.typ.IsNil() {
+	a.tellers = a.tellers[:0]
+	for i, subject := range x.own.vars {
+		theirs, ok := x.counterpart(i)
+		if !ok || subject.maybe || theirs.maybe {
 			continue
 		}
-		theirs, ok := in.get(subject.name)
-		if !ok || theirs.maybe || isUnknown(theirs.typ) && theirs.typ.Subtracted().IsNil() || types.Equal(subject.typ, theirs.typ) {
+		if mine, other := types.Truthiness(subject.typ), types.Truthiness(theirs.typ); mine != types.MaybeTruthy && other != types.MaybeTruthy && mine != other {
+			a.tellers = append(a.tellers, teller{subject: subject.name, truthy: mine == types.AlwaysTruthy, scalar: fixedScalar(subject.typ)})
+		}
+		if subject.typ.IsNil() || isUnknown(theirs.typ) && theirs.typ.Subtracted().IsNil() || types.Equal(subject.typ, theirs.typ) {
 			continue
 		}
-		only := a.check.Subtract(a.arena, subject.typ, theirs.typ, &a.cases)
+		only := a.onlyIn(subject.typ, theirs.typ)
 		switch {
-		case only.Kind() == types.KindNever:
-		case a.check.Intersect(a.arena, only, theirs.typ).Kind() != types.KindNever:
+		case only.IsNil():
 			a.guardInstance(subject.name, subject.typ, theirs.typ)
-		default:
+		case only.Kind() != types.KindNever:
 			a.guards = append(a.guards, guard{subject.name, only, !subject.path && (fixedScalar(theirs.typ) || types.IsEmptyShape(theirs.typ))})
 		}
 	}
-	a.guardExclusions(own, other)
-	guards := a.guards[mark:]
-	a.guardedFacts(facts, guards, own, other)
-	for _, v := range own.vars {
+	a.guardExclusions(x.own, x.other)
+	a.guardedFacts(facts, a.guards[mark:], x)
+	if len(a.tellers) == 0 {
+		return
+	}
+	for i, v := range x.own.vars {
 		if v.maybe || v.path && v.typ.IsNil() {
 			continue
 		}
-		if o, ok := in.get(v.name); ok && !o.maybe {
+		if theirs, ok := x.counterpart(i); ok && !theirs.maybe {
 			continue
 		}
-		subjects := scopeCursor{scope: other}
-		for _, subject := range own.vars {
-			if subject.maybe || subject.name == v.name || v.path && !fixedScalar(subject.typ) {
-				continue
+		for _, t := range a.tellers {
+			if facts.full() {
+				return
 			}
-			o, ok := subjects.get(subject.name)
-			if !ok || o.maybe {
-				continue
-			}
-			mine, theirs := types.Truthiness(subject.typ), types.Truthiness(o.typ)
-			if mine != types.MaybeTruthy && theirs != types.MaybeTruthy && mine != theirs {
-				a.addFact(facts, fact{subject: subject.name, variable: v.name, typ: v.typ, truthy: mine == types.AlwaysTruthy, path: v.path})
+			if t.subject != v.name && (!v.path || t.scalar) {
+				a.addFact(facts, fact{subject: t.subject, variable: v.name, typ: v.typ, truthy: t.truthy, path: v.path})
 			}
 		}
 	}
 }
 
-func (a *Analyzer) guardedFacts(facts *factList, guards []guard, own, other *scope) {
+func (a *Analyzer) guardedFacts(facts *factList, guards []guard, x side) {
 	if len(guards) == 0 {
 		return
 	}
-	in := scopeCursor{scope: other}
-	for _, v := range own.vars {
-		if v.path && !v.maybe {
-			a.pathFacts(facts, guards, v, other)
-		}
-		if v.path || v.maybe {
+	for i, v := range x.own.vars {
+		if v.maybe || x.changedOnly && x.counterparts[i].kept || v.path && v.typ.IsNil() {
 			continue
 		}
-		o, ok := in.get(v.name)
-		defined := ok && !o.maybe
-		if defined && types.Equal(o.typ, v.typ) {
+		theirs, shared := x.counterpart(i)
+		if shared && (v.path || !theirs.maybe) && types.Equal(theirs.typ, v.typ) {
 			continue
 		}
 		for _, g := range guards {
 			if facts.full() {
 				return
 			}
-			if g.subject != v.name {
-				a.addFact(facts, fact{subject: g.subject, variable: v.name, typ: v.typ, guard: g.typ, narrows: defined})
+			if g.subject != v.name && (!v.path || g.constantElsewhere || isExclusionKey(v.name) || !shared && pathUnder(v.name, g.subject)) {
+				a.addFact(facts, fact{subject: g.subject, variable: v.name, typ: v.typ, guard: g.typ, narrows: v.path || shared && !theirs.maybe, path: v.path})
 			}
-		}
-	}
-}
-
-func (a *Analyzer) pathFacts(facts *factList, guards []guard, v variable, other *scope) {
-	theirs, shared := other.get(v.name)
-	if v.typ.IsNil() || shared && types.Equal(theirs.typ, v.typ) {
-		return
-	}
-	for _, g := range guards {
-		if g.subject != v.name && (g.constantElsewhere || isExclusionKey(v.name) || !shared && pathUnder(v.name, g.subject)) {
-			a.addFact(facts, fact{subject: g.subject, variable: v.name, typ: v.typ, guard: g.typ, narrows: true, path: true})
 		}
 	}
 }
@@ -694,24 +797,21 @@ func (a *Analyzer) absorb(dst, src *scope) {
 	a.shareExclusions(dst, src)
 	a.joinReferences(dst, src)
 	dst.setters = a.joinSetters(dst, src)
-	a.joinLinks(dst, src)
+	j := a.pairUp(dst, src)
+	a.joinLinks(j)
 	dst.facts = a.joinFacts(dst, src)
-	joined := len(dst.facts)
-	a.swapDoubles(dst)
-	facts := a.listed.over(dst.facts)
-	a.correlate(facts, dst, src)
-	a.correlate(facts, src, dst)
-	dst.facts = a.withoutLinked(dst, facts.facts, joined)
+	if !j.narrows {
+		a.relateJoined(j)
+	}
 	kept, doubles := dst.vars[:0], a.doubles
-	in := scopeCursor{scope: src}
 	for i, v := range dst.vars {
-		other, ok := in.get(v.name)
+		other, ok := j.dst.counterpart(i)
 		switch {
 		case ok:
 			if len(doubles) > 0 && doubles[0].at == i {
 				v.valued, doubles = doubles[0].joined, doubles[1:]
 			} else {
-				v.valued = v.with(other.valued, a.join)
+				v.valued = a.joinedPair(v.valued, other.valued)
 			}
 			v.maybe, v.by = v.maybe || other.maybe, v.by.joined(other.by)
 			v.mixed, v.passed = a.flow.mixed.joined(v.mixed, other.mixed), v.passed && other.passed
@@ -724,7 +824,7 @@ func (a *Analyzer) absorb(dst, src *scope) {
 			if v.origin != other.origin {
 				v.origin = ast.Expr{}
 			}
-		case v.path && !survivesJoin(v.name), superglobals[v.name]:
+		case !v.joinsAlone():
 			continue
 		default:
 			v.maybe = true
@@ -732,9 +832,8 @@ func (a *Analyzer) absorb(dst, src *scope) {
 		kept = append(kept, v)
 	}
 	dst.vars = kept
-	in = scopeCursor{scope: dst}
-	for _, v := range src.vars {
-		if (!v.path || survivesJoin(v.name)) && !superglobals[v.name] && in.find(v.name) < 0 {
+	for i, v := range src.vars {
+		if j.src.counterparts[i].at == missing && v.joinsAlone() {
 			v.maybe, v.links = true, noLinks
 			dst.vars = append(dst.vars, v)
 		}
