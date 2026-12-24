@@ -94,6 +94,11 @@ func (a *Analyzer) divided(e ast.Expr) bool {
 	return byDivision(e) || a.assignedFrom(e, byDivision)
 }
 
+func isArithmetic(e ast.Expr) bool {
+	b, ok := ast.As[ast.Binary](e)
+	return ok && arithmeticOperators[b.Op()]
+}
+
 func byDivision(e ast.Expr) bool {
 	b, ok := ast.As[ast.Binary](e)
 	return ok && (b.Op() == token.Slash || b.Op() == token.Pow || arithmeticOperators[b.Op()] && (byDivision(b.Left()) || byDivision(b.Right())))

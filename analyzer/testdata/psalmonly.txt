@@ -74,6 +74,19 @@ insecure.php:29:5 insecure-cookie setcookie sets the cookie without the secure f
 insecure.php:30:5 insecure-cookie setrawcookie sets the cookie without the secure flag, so it is also sent over plain HTTP
 insecure.php:37:5 external-entities simplexml_load_string is given LIBXML_NOENT, so the parser loads the external entities of the document
 insecure.php:38:5 external-entities DOMDocument::loadXML is given LIBXML_DTDLOAD, so the parser loads the external entities of the document
+lastconditions.php:9:15 redundant-condition is_int($value) is always true
+lastconditions.php:18:15 redundant-condition is_int($value) is always true
+lastconditions.php:22:5 unreachable-code code after if is unreachable
+lastconditions.php:29:15 redundant-condition is_int($value) is always true
+lastconditions.php:38:9 redundant-condition is_string($value) is always true
+lastconditions.php:42:5 unreachable-code code after if is unreachable
+lastconditions.php:57:15 redundant-condition method_exists($value, 'count') is always true
+lastconditions.php:61:5 unreachable-code code after if is unreachable
+lastconditions.php:66:9 redundant-condition method_exists($value, 'count') is always true
+lastconditions.php:70:5 unreachable-code code after if is unreachable
+lastconditions.php:80:5 unreachable-code code after if is unreachable
+lastconditions.php:97:12 redundant-condition is_string($text) is always true
+lastconditions.php:110:16 redundant-condition is_int($value) is always true
 mixed.php:16:9 mixed-assignment $copy takes a value whose type is unknown
 mixed.php:17:9 mixed-assignment $item takes a value whose type is unknown
 mixed.php:18:9 mixed-assignment $deep takes a value whose type is unknown

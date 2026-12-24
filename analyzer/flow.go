@@ -446,7 +446,7 @@ func (a *Analyzer) block(stmts ast.Nodes[ast.Stmt], s *scope) {
 		}
 		if !s.exited {
 			a.flow.last = 0
-			if i+1 < stmts.Len() {
+			if i+1 < stmts.Len() && a.exemptsLast() {
 				a.flow.last = lastCondition(st, stmts.At(i+1))
 			}
 			lost := a.enterStatement(st, s)
@@ -492,6 +492,8 @@ func reachable(st ast.Stmt) bool {
 	}
 	return !isDeclaration(st.Node())
 }
+
+func (a *Analyzer) exemptsLast() bool { return !a.infersFromValidParts() }
 
 func lastCondition(st, next ast.Stmt) ast.NodeID {
 	i, ok := ast.As[ast.If](st)

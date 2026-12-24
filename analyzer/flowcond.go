@@ -94,10 +94,10 @@ func (a *Analyzer) truthType(t types.Type, truth types.Truth) types.Type {
 func (a *Analyzer) condition(e ast.Expr, d decision) {
 	code := ImpossibleCondition
 	switch {
-	case d.truth == types.MaybeTruthy || !a.reports(conditionCodes) || a.inTrait():
+	case d.truth == types.MaybeTruthy || !a.reports(conditionCodes) || a.inTrait() || a.otherVersion:
 		return
 	case d.truth == types.AlwaysTruthy:
-		if e.ID() == a.flow.last {
+		if e.ID() == a.flow.last || a.checksOverflow(e) {
 			return
 		}
 		code = RedundantCondition
@@ -105,6 +105,11 @@ func (a *Analyzer) condition(e ast.Expr, d decision) {
 	issue := named(code, e.Span(), e.Span().Text(a.src.Text))
 	issue.documented = d.truth != d.natively
 	a.report(issue)
+}
+
+func (a *Analyzer) checksOverflow(e ast.Expr) bool {
+	_, args, ok := a.calledFunction(e)
+	return ok && a.infersFromValidParts() && args.Args().Len() == 1 && a.assignedFrom(args.Args().At(0).Value(), isArithmetic)
 }
 
 func (a *Analyzer) inTrait() bool {

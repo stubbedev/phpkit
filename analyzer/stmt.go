@@ -596,7 +596,7 @@ func (a *Analyzer) ifStmt(i ast.If, s *scope) {
 	case i.Else().IsNil():
 		a.typedByReplacing(i, s, then, rest)
 	}
-	elseLast := i.Else().IsNil() || throwsOnly(i.Else())
+	elseLast := a.exemptsLast() && (i.Else().IsNil() || throwsOnly(i.Else()))
 	for k, elseIf := range i.ElseIfs().All() {
 		a.flow.last = last
 		if k == n-1 && elseLast {

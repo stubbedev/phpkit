@@ -54,6 +54,7 @@ type Analyzer struct {
 	throwingCall    ast.NodeID
 	explicitThrows  int
 	quiet           int
+	otherVersion    bool
 	performing      int
 	rerunning       bool
 	disjuncts       int
@@ -479,18 +480,22 @@ func (a *Analyzer) argumentKey() types.Type {
 }
 
 func (a *Analyzer) declaration(n ast.Node, s *scope) bool {
-	if decl, ok := symbols.ClassDeclOf(n); ok {
-		if !decl.Name.IsNil() {
-			a.unknownAncestors(decl.Span, s)
-			a.classDecl(n, decl)
-		}
-		return true
+	decl, declaresClass := symbols.ClassDeclOf(n)
+	fd, declaresFunction := ast.As[ast.FunctionDecl](n)
+	if !declaresClass && !declaresFunction {
+		return false
 	}
-	if fd, ok := ast.As[ast.FunctionDecl](n); ok {
+	outer := a.otherVersion
+	a.otherVersion = outer || a.outsideAnalysedVersion(s)
+	switch {
+	case declaresFunction:
 		a.functionDecl(fd)
-		return true
+	case !decl.Name.IsNil():
+		a.unknownAncestors(decl.Span, s)
+		a.classDecl(n, decl)
 	}
-	return false
+	a.otherVersion = outer
+	return true
 }
 
 func (a *Analyzer) functionDecl(fd ast.FunctionDecl) {

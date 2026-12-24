@@ -31,3 +31,4 @@ psalm vendor/symfony/error-handler/DebugClassLoader.php 613 mixed-assignment ann
 psalm vendor/symfony/error-handler/DebugClassLoader.php 614 mixed-array-offset annotatedparameters.php
 psalm vendor/symfony/error-handler/Resources/views/traces.html.php 13 mixed-assignment templatemethod.php
 psalm vendor/symfony/error-handler/Resources/views/traces.html.php 41 mixed-assignment templatemethod.php
+psalm vendor/laravel/framework/src/Illuminate/Http/Client/PendingRequest.php 1102 redundant-condition caughtmethod.php
