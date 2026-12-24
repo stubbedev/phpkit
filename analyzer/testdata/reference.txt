@@ -2055,6 +2055,8 @@ filescope.php:31:5 mixed-array-access offset 'x' accessed on mixed
 filescope.php:31:5 non-boolean-condition if expects a boolean, mixed given
 filescope.php:31:22 undefined-variable variable $ac is not defined
 filescope.php:31:22 mixed-conversion echo cannot convert mixed
+finalclassarms.php:45:19 match-not-exhaustive match on $x::class does not handle 'FinalClassArms\\G'
+finalclassarms.php:90:9 redundant-condition $x::class === G::class is always true
 foreachoffsets.php:8:1 missing-type-arguments Foreachoffsets\f has parameter $o with generic ArrayObject but no type arguments
 foreachoffsets.php:10:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string given
 foreachoffsets.php:12:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string|false given
