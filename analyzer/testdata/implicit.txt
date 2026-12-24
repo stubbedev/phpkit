@@ -362,7 +362,7 @@ checkedkeys.php:38:5 unread-variable variable $u is never read
 checkedkeys.php:39:5 unread-variable variable $u is never read
 classstringnarrowing.php:9:94 invalid-argument argument $type of Classstringnarrowing\show expects Classstringnarrowing\Nothing, T&UnitEnum given
 classstringnarrowing.php:9:104 invalid-argument argument $type of Classstringnarrowing\show expects Classstringnarrowing\Nothing, non-empty-string given
-classstringnarrowing.php:9:120 invalid-argument argument $type of Classstringnarrowing\show expects Classstringnarrowing\Nothing, mixed given
+classstringnarrowing.php:9:120 invalid-argument argument $type of Classstringnarrowing\show expects Classstringnarrowing\Nothing, list<UnitEnum> given
 classstringnarrowing.php:9:141 invalid-argument argument $type of Classstringnarrowing\show expects Classstringnarrowing\Nothing, '/a‍/u' given
 classstringnarrowing.php:9:157 invalid-argument argument $type of Classstringnarrowing\show expects Classstringnarrowing\Nothing, '/a/a‍/u/' given
 classstringnarrowing.php:9:173 invalid-argument argument $type of Classstringnarrowing\show expects Classstringnarrowing\Nothing, array{0: 1, a: '/a‍/u'} given
