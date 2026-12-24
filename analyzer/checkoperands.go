@@ -1,6 +1,8 @@
 package analyzer
 
 import (
+	"math/bits"
+
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
@@ -66,24 +68,34 @@ func lossyAsString(atom types.Type) bool {
 }
 
 func (a *Analyzer) mixesNumbers(l, r valuedOperand) bool {
-	if l.typ.Benevolent() || r.typ.Benevolent() {
-		return false
-	}
-	for left := range l.typ.Atoms() {
-		for right := range r.typ.Atoms() {
-			if x, y := numberSort(left), numberSort(right); x != noNumber && y != noNumber && (x != y || x == anyNumber) {
-				return true
-			}
+	left, right := a.numberSorts(l), a.numberSorts(r)
+	return left != 0 && right != 0 && (left&right&anyNumber != 0 || bits.OnesCount8(uint8(left|right)) > 1)
+}
+
+func (a *Analyzer) numberSorts(o valuedOperand) numericSort {
+	onlyInt := o.typ.Benevolent() && !a.divided(o.expr)
+	var sorts numericSort
+	for atom := range o.typ.Atoms() {
+		if sort := numberSort(atom); !onlyInt || sort == intNumber {
+			sorts |= sort
 		}
 	}
-	return false
+	return sorts
+}
+
+func (a *Analyzer) divided(e ast.Expr) bool {
+	return byDivision(e) || a.assignedFrom(e, byDivision)
+}
+
+func byDivision(e ast.Expr) bool {
+	b, ok := ast.As[ast.Binary](e)
+	return ok && (b.Op() == token.Slash || b.Op() == token.Pow || arithmeticOperators[b.Op()] && (byDivision(b.Left()) || byDivision(b.Right())))
 }
 
 type numericSort uint8
 
 const (
-	noNumber numericSort = iota
-	intNumber
+	intNumber numericSort = 1 << iota
 	floatNumber
 	anyNumber
 )
@@ -97,7 +109,7 @@ func numberSort(atom types.Type) numericSort {
 	case numericString(atom), atom.Kind() == types.KindNumeric:
 		return anyNumber
 	}
-	return noNumber
+	return 0
 }
 
 func (a *Analyzer) absentJoined(o valuedOperand) {

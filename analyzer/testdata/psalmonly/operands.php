@@ -64,3 +64,38 @@ function sums(array $names, array $all, string $class): void
         echo $kept;
     }
 }
+
+final class Shares
+{
+    public function kept(int $parts, int $people): float
+    {
+        $share = $parts / $people;
+
+        return $share + 1;
+    }
+
+    public function direct(int $parts, int $people): float
+    {
+        return ($parts / $people + $parts) * 2;
+    }
+
+    public function raised(int $parts): float
+    {
+        return $parts ** -1 + 1;
+    }
+
+    public function whole(int $parts, int $people): int
+    {
+        return intdiv($parts, $people) + 1;
+    }
+
+    public function parsed(string $digits): int
+    {
+        return (int) (hexdec($digits) + 1);
+    }
+
+    public function fractions(float $parts, float $people): float
+    {
+        return $parts / $people + 1.5;
+    }
+}
