@@ -199,3 +199,4 @@ psalm vendor/symfony/uid/UuidV5.php 23 InvalidClassConstantType uuidtype.php
 psalm vendor/symfony/uid/UuidV6.php 25 InvalidClassConstantType uuidtype.php
 psalm vendor/symfony/uid/UuidV7.php 27 InvalidClassConstantType uuidtype.php
 psalm vendor/symfony/uid/UuidV8.php 21 InvalidClassConstantType uuidtype.php
+phpstan vendor/symfony/routing/Matcher/Dumper/CompiledUrlMatcherDumper.php 325 if.alwaysFalse hostvariables.php

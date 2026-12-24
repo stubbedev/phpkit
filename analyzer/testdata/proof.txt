@@ -49,7 +49,6 @@ aliases.php:46:23 possibly-invalid-argument argument $string of strlen expects s
 aliases.php:18:21 too-wide-property-type property App\Aliases\Box::$own is never assigned null, so it can be removed from the property type
 aliases.php:75:5 unproven-offset nothing shows that the offset 'box' exists on array<mixed>
 aliases.php:75:5 mixed-property-access property $s accessed on mixed
-aliases.php:92:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
 aliases.php:104:29 possibly-null-property-access property $text accessed on App\Aliases\Name|null, which might be null
 aliases.php:104:29 possibly-invalid-argument argument $string of strlen expects string, string|null given
 aliases.php:104:12 possible-integer-overflow int<0, max> + int<0, max> can leave the integer range and become a float

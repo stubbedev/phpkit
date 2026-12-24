@@ -132,8 +132,8 @@ func (a *Analyzer) aliasesWritten(target ast.Expr, s *scope) {
 	var classBuf [aliasBuffer]aliasedObject
 	var edgeBuf [aliasBuffer]objectAlias
 	written := classBuf[:0]
-	if key, ok := a.pathOf(p.Object()); ok {
-		written = aliasClass(written, key, s.objectAliases(edgeBuf[:0]))
+	if key, ok := a.stateKey(p.Object()); ok {
+		written = append(aliasClass(written, key, s.objectAliases(edgeBuf[:0])), aliasedObject{key: key, certain: true})
 	}
 	a.forgetMembers(s, func(root, rest string) bool {
 		key := root + rest

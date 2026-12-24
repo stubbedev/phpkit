@@ -228,9 +228,12 @@ type function struct {
 	statics      []staticVar
 	globals      []string
 	closures     []closureSite
+	captured     []capturedWrite
 	effects      *effects
 	references   *references
 	unrollFactor int
+
+	capturedKnown bool
 }
 
 type jumped struct {
@@ -996,7 +999,7 @@ func (a *Analyzer) ownStatics(t types.Type) types.Type {
 
 func (a *Analyzer) body(f function, body ast.Block, s *scope) {
 	outer := a.fn
-	f.body, f.generator, f.exits, f.declared, f.yields, f.generated, f.gotos, f.statics, f.closures = body, generatorUnknown, len(a.exits), types.Type{}, [2]types.Type{}, [2]types.Type{}, nil, nil, nil
+	f.body, f.generator, f.exits, f.declared, f.yields, f.generated, f.gotos, f.statics, f.closures, f.captured, f.capturedKnown = body, generatorUnknown, len(a.exits), types.Type{}, [2]types.Type{}, [2]types.Type{}, nil, nil, nil, nil, false
 	a.fn = f
 	if !f.closure {
 		frame := a.templates

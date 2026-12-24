@@ -234,6 +234,7 @@ func (s *scope) writeObjectPath(key string, t valued, write func(key string, t v
 	object, name, property := splitPropertyPath(key)
 	if property {
 		s.forgetMethodResults(object)
+		s.outdateProperty(object, name, t)
 	}
 	if len(edges) == 0 {
 		write(key, t)
@@ -244,6 +245,7 @@ func (s *scope) writeObjectPath(key string, t valued, write func(key string, t v
 		var classBuf [aliasBuffer]aliasedObject
 		for _, alias := range aliasClass(classBuf[:0], object, edges) {
 			s.forgetMethodResults(alias.key)
+			s.outdateProperty(alias.key, name, t)
 			aliased := s.arena.Text(alias.key, pathSeparator, name)
 			written = append(written, aliased)
 			if held, ok := s.get(aliased); alias.certain && ok && held.path && !held.maybe {
@@ -263,6 +265,10 @@ func methodResult(rest string) bool {
 }
 
 func (s *scope) mutateObject(key string, forgotten func(rest string) bool) {
+	s.writeObject(key, forgotten, valued{})
+}
+
+func (s *scope) writeObject(key string, forgotten func(rest string) bool, written valued) {
 	var edgeBuf [aliasBuffer]objectAlias
 	edges := s.objectAliases(edgeBuf[:0])
 	if s.holdsBinding(key, boundByForeach) {
@@ -270,12 +276,14 @@ func (s *scope) mutateObject(key string, forgotten func(rest string) bool) {
 	}
 	forgotten = keepingMethodGuards(forgotten)
 	s.forgetPaths(key, forgotten)
+	s.outdate(key, forgotten, written)
 	if len(edges) == 0 {
 		return
 	}
 	targets := heldObjects(key, edges)
 	for _, target := range targets {
 		s.forgetPaths(target, forgotten)
+		s.outdate(target, forgotten, written)
 	}
 	targets = append(targets, key)
 	s.reconnectObjects(edges, func(side string) bool {

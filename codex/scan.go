@@ -432,7 +432,7 @@ func (s *scanner) body(body ast.Block) (bodyRecord, BodyFlags) {
 					}
 					lentBy(c, lend)
 					flags |= lentToCall(c, s.src)
-					writeTargets(c, lambdaWrite)
+					WriteTargets(c, lambdaWrite)
 					if name, called, ok := s.memberCall(c); ok {
 						if name != token.TextNone {
 							s.lambdaCalled = add(s.lambdaCalled, name)
@@ -467,7 +467,7 @@ func (s *scanner) body(body ast.Block) (bodyRecord, BodyFlags) {
 			if name, ok := s.parentCall(n); ok {
 				s.parentCalled = add(s.parentCalled, name)
 			}
-			writeTargets(n, write)
+			WriteTargets(n, write)
 			return true
 		})
 		if onlyReads {
@@ -581,11 +581,12 @@ func changesState(n ast.Node, src string) bool {
 		}
 	}
 	changed := false
-	writeTargets(n, func(target ast.Expr) { changed = changed || target.Kind() != ast.KindVariable })
+	WriteTargets(n, func(target ast.Expr) { changed = changed || target.Kind() != ast.KindVariable })
 	return changed
 }
 
-func writeTargets(n ast.Node, write func(ast.Expr)) {
+// WriteTargets gives every expression that a node writes.
+func WriteTargets(n ast.Node, write func(ast.Expr)) {
 	switch n.Kind() {
 	case ast.KindAssign:
 		if assign := ast.Narrow[ast.Assign](n); assignTargets(assign.Target(), write) || assign.ByRef() {
