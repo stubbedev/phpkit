@@ -5219,6 +5219,12 @@ unknownitems.php:68:18 invalid-argument argument $items of Unknownitems\Col::__c
 unknownitems.php:68:9 mixed-property-access property $y accessed on mixed
 unknownitems.php:69:30 invalid-argument argument $items of Unknownitems\Col::__construct expects iterable<array-key, mixed>|Unknownitems\Arr<array-key, mixed>|null, mixed given
 unknownitems.php:69:14 invalid-operand . on '  ' and mixed
+unknownreceivers.php:10:15 non-existent-class class Unknownreceivers\Absent does not exist
+unknownreceivers.php:10:15 non-existent-class class Unknownreceivers\Missing does not exist
+unknownreceivers.php:13:9 non-existent-class class Unknownreceivers\Absent does not exist
+unknownreceivers.php:13:9 non-existent-class class Unknownreceivers\Missing does not exist
+unknownreceivers.php:18:16 non-existent-class class Unknownreceivers\Missing does not exist
+unknownreceivers.php:21:9 non-existent-class class Unknownreceivers\Missing does not exist
 unsealeddocs.php:9:34 invalid-docblock phpdoc: expected ">", found ","
 unsealeddocs.php:11:1 missing-iterable-value-type Unsealeddocs\f has parameter $c with no value type in iterable type array
 unsealeddocs.php:11:1 missing-iterable-value-type Unsealeddocs\f has parameter $e with no value type in iterable type list

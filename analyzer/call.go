@@ -3355,6 +3355,7 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 				}
 				return a.arena.Mixed(types.MixedAny)
 			}
+			a.unknownReceivers(a.typeBuf[i+1:end], x, s)
 			return types.Type{}
 		}
 		if loose && atom.Kind() == types.KindNamed && !x.has(k) {
@@ -3415,6 +3416,17 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 		a.report(typed(c.possiblyNull, at, x.name, x.describing(object)))
 	}
 	return a.arena.Union(a.typeBuf[end:]...)
+}
+
+func (a *Analyzer) unknownReceivers(atoms []types.Type, x access, s *scope) {
+	for _, atom := range atoms {
+		if atom.Kind() != types.KindNamed {
+			continue
+		}
+		if _, known := a.classNamed(atom.Class()); !known {
+			a.knownClass(atom.Class(), x, s)
+		}
+	}
 }
 
 func (a *Analyzer) heldByOthers(atoms []types.Type, x access, missing types.Type, s *scope) types.Type {
