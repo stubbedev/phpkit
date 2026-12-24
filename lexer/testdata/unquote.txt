@@ -22,3 +22,8 @@
 `'` "" false
 `"a\\$b"` "" false
 `"\{$b}"` "" false
+`"/^a$/"` `/^a$/` true
+`"$"` `$` true
+`"$ 5$1"` `$ 5$1` true
+`"${a}"` "" false
+`"{$"` "" false

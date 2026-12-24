@@ -1583,6 +1583,14 @@ docpartial.php:52:5 mismatching-docblock-constant-type constant Docpartial\C::D 
 docpartial.php:55:5 mismatching-docblock-param-type @param of $x in m is Docpartial\C|null, which the native Docpartial\C does not allow
 docpartial.php:55:5 mismatching-docblock-return-type @return of m is static(Docpartial\C)|null, which the native static(Docpartial\C) does not allow
 docpartial.php:61:1 mismatching-docblock-param-type @param of $x in Docpartial\v is int|null, which the native int does not allow
+dollarpatterns.php:7:9 non-boolean-condition && expects a boolean, 0|1|false given
+dollarpatterns.php:7:54 redundant-isset $m[1] in isset() is always set and never null
+dollarpatterns.php:10:9 non-boolean-condition if expects a boolean, 0|1|false given
+dollarpatterns.php:11:19 redundant-isset $m[1] in isset() is always set and never null
+dollarpatterns.php:15:9 non-boolean-condition if expects a boolean, 0|1|false given
+dollarpatterns.php:16:19 redundant-isset $m[1] in isset() is always set and never null
+dollarpatterns.php:20:9 non-boolean-condition && expects a boolean, 0|1|false given
+dollarpatterns.php:20:58 redundant-isset $m[1] in isset() is always set and never null
 dynamicstatics.php:16:17 dynamic-name-access a method is accessed by a dynamic name
 dynamicstatics.php:16:36 invalid-argument argument $b of Dynamicstatics\A::one expects string, mixed given
 dynamicstatics.php:16:36 invalid-argument argument $b of Dynamicstatics\A::two expects int, mixed given

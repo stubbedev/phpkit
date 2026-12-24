@@ -78,11 +78,24 @@ func interpolates(body string) bool {
 		switch body[i] {
 		case token.CharBackslash:
 			i++
-		case token.CharDollar:
-			return true
+		case token.CharDollar, token.CharLeftBrace:
+			if startsInterpolation(body, i) {
+				return true
+			}
 		}
 	}
 	return false
+}
+
+func startsInterpolation(text string, at int) bool {
+	if at+1 >= len(text) {
+		return false
+	}
+	next := text[at+1]
+	if text[at] == token.CharLeftBrace {
+		return next == token.CharDollar
+	}
+	return isLabelStart(next) || next == token.CharLeftBrace
 }
 
 func UnescapeStringPart(body string) (string, bool) {
