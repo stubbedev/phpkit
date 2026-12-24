@@ -376,7 +376,13 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 		a.generate(key, value)
 		return a.generatorPart(from, generatorReturn)
 	case ast.KindCall:
-		return a.callEffect(e, a.sized(e, a.written(a.call(ast.Narrow[ast.Call](e), s), s), s), s)
+		returned := a.call(ast.Narrow[ast.Call](e), s)
+		left, resized := a.sizeLeft(e, s)
+		returned = a.written(returned, s)
+		if resized {
+			a.holdSize(left, s)
+		}
+		return a.callEffect(e, a.sized(e, returned, s), s)
 	case ast.KindNew:
 		return a.callEffect(e, a.written(a.newExpr(ast.Narrow[ast.New](e), s), s), s)
 	case ast.KindMethodCall:

@@ -192,6 +192,9 @@ arraypushes.php:36:34 invalid-argument argument $values of PHPStan\dumpType expe
 arraypushes.php:37:56 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{k: array{5}} given
 arraypushes.php:38:39 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<int> given
 arraypushes.php:39:44 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{mixed} given
+arraysizes.php:12:13 impossible-condition $key === null is always false
+arraysizes.php:26:13 impossible-condition $x === null is always false
+arraysizes.php:33:13 impossible-condition $y === null is always false
 arrowconditions.php:5:22 too-wide-return-type ArrowConditions\V::nu never returns int, so it can be removed from the return type
 arrowconditions.php:12:19 non-boolean-condition && expects a boolean, int|null given
 arrowconditions.php:13:19 non-boolean-condition && expects a boolean, void given
@@ -1419,7 +1422,7 @@ countedarrays.php:22:34 invalid-argument argument $values of PHPStan\dumpType ex
 countedarrays.php:22:57 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array<string, int> given
 countedarrays.php:23:57 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array<int<0, max>, string> given
 countedarrays.php:24:25 redundant-condition \count($c) > 1 is always true
-countedarrays.php:28:51 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int<0, max> given
+countedarrays.php:28:51 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int<1, max> given
 countedarrays.php:29:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int<0, max> given
 countedarrays.php:31:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int<1, max> given
 countedarrays.php:33:112 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int<2, max> given
