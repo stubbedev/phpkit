@@ -24,7 +24,11 @@ func (a *Analyzer) conclude(e ast.Expr, t types.Type, mark int, s *scope) (types
 	var truth decision
 	switch e.Kind() {
 	case ast.KindInstanceOf:
-		truth = a.decide(mark, func() types.Truth { return a.instanceTruth(ast.Narrow[ast.InstanceOf](e), mark) })
+		i := ast.Narrow[ast.InstanceOf](e)
+		truth = a.decide(mark, func() types.Truth { return a.instanceTruth(i, mark) })
+		if truth.truth == types.MaybeTruthy && a.excluded(i, s) {
+			truth = certainly(types.AlwaysFalsy)
+		}
 		a.condition(e, truth)
 	case ast.KindBinary:
 		truth = a.binaryTruth(ast.Narrow[ast.Binary](e), t, mark)

@@ -217,6 +217,7 @@ func (a *Analyzer) refine(target ast.Expr, s *scope, r refinement) {
 	if c, ok := ast.As[ast.Binary](target); ok && a.refineCoalesced(c, s, r) {
 		return
 	}
+	a.exclude(target, r.removed, s)
 	if key, ok := a.pathOf(target); ok {
 		changed := a.refined(a.quietlyApart(target, s), r)
 		if a.lateClassName(target) && changed.typ.Kind() == types.KindNever {
@@ -1587,7 +1588,7 @@ func (a *Analyzer) joinFailed(b ast.Binary, s, short, both *scope, truthy bool) 
 	both.vars = slices.DeleteFunc(both.vars, func(v variable) bool {
 		before, ok := unevaluated.get(v.name)
 		_, known := outside.get(v.name)
-		return v.path && !known && ok && before == v
+		return v.path && !isExclusionKey(v.name) && !known && ok && before == v
 	})
 	a.release(failed)
 	if excluded && settled.natively != settled.truth && !both.exited && !short.exited {
@@ -1645,7 +1646,7 @@ func (a *Analyzer) identified(cond ast.Expr, truthy bool, s *scope) (guard, bool
 		value := a.expr(pair[1], s)
 		a.quiet--
 		if held, ok := s.get(subject); ok && literal(value) && types.Equal(held.typ, value) {
-			return guard{subject, value}, true
+			return guard{subject: subject, typ: value}, true
 		}
 	}
 	return guard{}, false

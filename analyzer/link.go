@@ -520,9 +520,22 @@ func (a *Analyzer) withoutLinked(s *scope, facts []fact, from int) []fact {
 	}
 	kept := slices.DeleteFunc(facts[from:], func(f fact) bool {
 		return s.holdsLink(f.variable, f) || s.holdsLink(f.subject, f) ||
-			a.mirroredOrigin(s, f.subject, f.guard) == a.mirroredOrigin(s, f.variable, f.guard)
+			a.sharesLastingOrigin(s, f)
 	})
 	return facts[:from+len(kept)]
+}
+
+// sharesLastingOrigin tells whether both sides of a fact copy one value that
+// relates them as long as they live, which what a foreach binds does not.
+func (a *Analyzer) sharesLastingOrigin(s *scope, f fact) bool {
+	origin := a.mirroredOrigin(s, f.subject, f.guard)
+	return origin == a.mirroredOrigin(s, f.variable, f.guard) && !s.boundByLoop(origin)
+}
+
+func (s *scope) boundByLoop(origin string) bool {
+	return slices.ContainsFunc(s.vars, func(v variable) bool {
+		return v.bound == boundByForeach && (v.name == origin || pathUnder(origin, v.name))
+	})
 }
 
 func (s *scope) holdsLink(owner string, f fact) bool {

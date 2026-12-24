@@ -299,7 +299,7 @@ assignedconditions.php:16:12 non-existent-property property Assignedconditions\P
 assignedconditions.php:16:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 assignedconditions.php:13:40 unused-assignment value assigned to $e[$k][] is never read
 bitmaskconditions.php:6:7 non-boolean-condition if expects a boolean, int<0, 2> given
-bitmaskconditions.php:7:22 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int<0, 2> given
+bitmaskconditions.php:7:22 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int<1, 2> given
 bitmaskconditions.php:4:25 unused-local-parameter Bitmaskconditions\a never uses its parameter $c
 bitmaskconditions.php:11:7 non-boolean-condition && expects a boolean, int<0, 2> given
 bitmaskconditions.php:12:22 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int<1, 2> given
@@ -320,9 +320,9 @@ bitmaskmemory.php:5:26 invalid-argument argument $values of PHPStan\dumpType exp
 bitmaskmemory.php:5:39 non-boolean-condition if expects a boolean, int<1, 2> given
 bitmaskmemory.php:7:7 non-boolean-condition && expects a boolean, int<0, 2> given
 bitmaskmemory.php:7:43 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int<1, 2> given
-bitmaskmemory.php:8:22 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int<0, 2> given
-bitmaskmemory.php:9:7 non-boolean-condition && expects a boolean, int<0, 2> given
-bitmaskmemory.php:10:13 non-boolean-condition && expects a boolean, int<0, 2> given
+bitmaskmemory.php:8:22 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int<1, 2> given
+bitmaskmemory.php:9:7 non-boolean-condition && expects a boolean, int<1, 2> given
+bitmaskmemory.php:10:13 non-boolean-condition && expects a boolean, int<1, 2> given
 bitmaskmemory.php:10:13 impossible-condition $x is always false
 bitmaskmemory.php:12:22 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 2 given
 bitmaskmemory.php:16:7 non-boolean-condition && expects a boolean, int<0, 2> given
@@ -4429,6 +4429,25 @@ propertychecks.php:21:3 invalid-method-call method m() called on class-string|ob
 propertychecks.php:21:12 invalid-method-call method m() called on object|string
 propertychecks.php:21:21 non-existent-method method object::m() does not exist
 propertychecks.php:21:30 invalid-method-call method m() called on Propertychecks\P|string
+propertyfacts.php:24:27 impossible-condition $i->id === null is always false
+propertyfacts.php:24:12 impossible-condition $d !== null && $i->id === null is always false
+propertyfacts.php:20:26 unused-local-parameter PropertyFacts\a1 never uses its parameter $m
+propertyfacts.php:31:27 impossible-condition $i->id === null is always false
+propertyfacts.php:31:12 impossible-condition $d !== null && $i->id === null is always false
+propertyfacts.php:38:27 impossible-condition $i->id === null is always false
+propertyfacts.php:38:12 impossible-condition $d !== null && $i->id === null is always false
+propertyfacts.php:48:27 impossible-condition $i->id === null is always false
+propertyfacts.php:48:12 impossible-condition $d !== null && $i->id === null is always false
+propertyfacts.php:41:24 unused-local-parameter PropertyFacts\a4 never uses its parameter $b
+propertyfacts.php:58:27 impossible-condition $i->id === null is always false
+propertyfacts.php:58:12 impossible-condition $d !== null && $i->id === null is always false
+propertyfacts.php:68:27 impossible-condition $i->id === null is always false
+propertyfacts.php:68:12 impossible-condition $d !== null && $i->id === null is always false
+propertyfacts.php:74:14 non-boolean-condition ? expects a boolean, int<0, 1> given
+propertyfacts.php:105:5 overwritten-assignment value assigned to $d is overwritten before it is read
+propertyfacts.php:127:24 impossible-condition $b === null is always false
+propertyfacts.php:145:24 impossible-condition $b === null is always false
+propertyfacts.php:165:24 impossible-condition $b === null is always false
 purecallbacks.php:57:12 impure-function-call pure Purecallbacks\f6 calls impure code
 rawgenericatoms.php:17:12 unused-local-parameter Rawgenericatoms\d never uses its parameter $x
 rawgenericatoms.php:22:12 unused-local-parameter Rawgenericatoms\n never uses its parameter $x
@@ -4607,6 +4626,21 @@ rethrown.php:33:146 invalid-argument argument $values of PHPStan\dumpType expect
 rethrown.php:34:170 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{}|array{non-empty-string} given
 rethrown.php:34:184 possibly-undefined-variable variable $n might not be defined
 rethrown.php:34:184 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{}|array{non-empty-string} given
+ruledoutclasses.php:23:9 impossible-condition $r instanceof M is always false
+ruledoutclasses.php:35:9 impossible-condition $r instanceof M is always false
+ruledoutclasses.php:47:44 impossible-condition $r instanceof M is always false
+ruledoutclasses.php:61:33 impossible-condition $c->id === null is always false
+ruledoutclasses.php:80:12 impossible-condition $c->id === null is always false
+ruledoutclasses.php:139:16 redundant-condition $x instanceof M is always true
+ruledoutclasses.php:162:16 impossible-condition $l instanceof IR is always false
+ruledoutclasses.php:162:40 impossible-condition $r instanceof IR is always false
+ruledoutclasses.php:174:16 impossible-condition $l instanceof IR is always false
+ruledoutclasses.php:197:29 impossible-condition $a instanceof LS is always false
+ruledoutclasses.php:220:17 invalid-template-variance template type T is declared covariant but occurs in invariant position in property RuledOutClasses\Gen::$function
+ruledoutclasses.php:234:16 redundant-condition $this->function instanceof S is always true
+ruledoutclasses.php:254:28 redundant-condition $this->function instanceof S is always true
+ruledoutclasses.php:281:9 non-boolean-condition if expects a boolean, RuledOutClasses\T|string|null given
+ruledoutclasses.php:308:14 unread-variable variable $other is never read
 sentclosures.php:22:3 missing-iterable-value-type Sentclosures\C::q has parameter $x with no value type in iterable type array
 sentclosures.php:6:79 unread-property private property Sentclosures\C::$sb is never read
 sentclosures.php:8:91 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string given

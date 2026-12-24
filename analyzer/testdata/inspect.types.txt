@@ -8453,9 +8453,9 @@ keywordclasses.php:18:1 missing-iterable-value-type KeywordClasses\kinds return 
 168:23 $job => object
 168:13 $queued = $job => object
 168:13 scope $this: $this(Inspect\Language\DelayedJobs), $job: object, $delay: nonnull
-168:13 paths $is_object($job): bool
+168:13 paths $is_object($job): true
 167:28 scope $this: $this(Inspect\Language\DelayedJobs), $job: object, $delay: nonnull
-167:28 paths $is_object($job): bool
+167:28 paths $is_object($job): true
 167:9 scope $this: $this(Inspect\Language\DelayedJobs), $job: mixed, $delay: mixed
 167:9 paths $is_object($job): bool
 172:30 enforced mixed $job
@@ -8476,9 +8476,9 @@ keywordclasses.php:18:1 missing-iterable-value-type KeywordClasses\kinds return 
 176:24 $job => object
 176:13 $delayed = $job => object
 176:13 scope $this: $this(Inspect\Language\DelayedJobs), $job: object, $delay: int
-176:13 paths $is_object($job): bool
+176:13 paths $is_object($job): true
 175:30 scope $this: $this(Inspect\Language\DelayedJobs), $job: object, $delay: int
-175:30 paths $is_object($job): bool
+175:30 paths $is_object($job): true
 175:9 scope $this: $this(Inspect\Language\DelayedJobs), $job: mixed, $delay: int|null
 175:9 paths $is_object($job): bool
 184:12 $options => array{flags?: int}
