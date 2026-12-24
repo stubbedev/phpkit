@@ -282,6 +282,15 @@ stringconversions.php:48:31 object-to-string-conversion interpolation cannot con
 stringconversions.php:48:42 array-to-string-conversion interpolation converts array<int>|StringConversions\Texted to a string
 stringconversions.php:47:5 unread-variable variable $casts is never read
 stringconversions.php:57:5 unread-variable variable $casts is never read
+templatearguments.php:40:5 missing-parameter-type App\TemplateArguments\Items::pass has parameter $untyped with no type
+templatearguments.php:17:9 invalid-property-assignment-value property $items of App\TemplateArguments\Items expects array<TKey, TValue>, non-empty-array<int|TKey, TValue> given
+templatearguments.php:42:21 invalid-argument argument $value of App\TemplateArguments\Items::push expects TValue, mixed given
+templatearguments.php:43:21 invalid-argument argument $value of App\TemplateArguments\Items::push expects TValue, mixed given
+templatearguments.php:45:21 possibly-invalid-argument argument $value of App\TemplateArguments\Items::push expects TValue, 1 given
+templatearguments.php:46:22 invalid-argument argument $value of App\TemplateArguments\Items::maybe expects TValue|null, mixed given
+templatearguments.php:47:21 invalid-argument argument $values of App\TemplateArguments\Items::fill expects array<TKey, TValue>, array{mixed} given
+templatearguments.php:48:23 invalid-argument argument $key of App\TemplateArguments\Items::forget expects TKey, mixed given
+templatearguments.php:66:18 invalid-argument argument $value of App\TemplateArguments\Items::push expects string, mixed given
 unboundthis.php:3:1 mismatching-docblock-var-type @var of $m is mixed, which the assigned array|string does not allow
 unboundthis.php:4:6 mixed-array-access offset 'a' accessed on mixed
 unboundthis.php:4:6 mixed-conversion echo cannot convert mixed
@@ -375,3 +384,5 @@ heldoffsets.php:25:111 unused-pure-result calling TestedOffsets\f on its own has
 heldoffsets.php:26:119 unused-pure-result calling TestedOffsets\f on its own has no effect: it is pure and its result is not used
 heldoffsets.php:27:153 unused-pure-result calling TestedOffsets\f on its own has no effect: it is pure and its result is not used
 heldoffsets.php:28:99 unused-pure-result calling TestedOffsets\f on its own has no effect: it is pure and its result is not used
+templatearguments.php:49:9 unused-pure-result calling same on its own has no effect: it is pure and its result is not used
+templatearguments.php:84:5 unused-pure-result calling App\TemplateArguments\identity on its own has no effect: it is pure and its result is not used
