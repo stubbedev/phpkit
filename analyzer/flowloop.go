@@ -42,7 +42,7 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 		f := ast.Narrow[ast.Foreach](st)
 		t := a.expr(f.Subject(), s)
 		subject := a.after(f.Subject(), t)
-		a.iterated(t, f.Subject().Span())
+		a.iterated(t, f.Subject().Span(), s)
 		a.iterationThrows(f, t)
 		if a.allOf(t, emptyShape) {
 			a.unentered(f, subject, s)

@@ -2980,6 +2980,41 @@ iteratedtemplates.php:86:14 array-to-string-conversion echo converts IteratedTem
 iteratedtemplates.php:97:14 array-to-string-conversion echo converts IteratedTemplates\Node to a string
 iteratedtemplates.php:100:14 array-to-string-conversion echo converts IteratedTemplates\Node to a string
 iteratedtemplates.php:110:10 array-to-string-conversion echo converts IteratedTemplates\Node|null to a string
+iteratedunknowns.php:10:20 non-existent-class class IteratedUnknowns\Missing does not exist
+iteratedunknowns.php:12:14 non-existent-class class IteratedUnknowns\Missing does not exist
+iteratedunknowns.php:19:18 non-existent-class class IteratedUnknowns\Missing does not exist
+iteratedunknowns.php:19:14 non-existent-class class IteratedUnknowns\Missing does not exist
+iteratedunknowns.php:30:16 non-existent-class class IteratedUnknowns\Missing does not exist
+iteratedunknowns.php:30:16 non-existent-class class IteratedUnknowns\Other does not exist
+iteratedunknowns.php:30:25 non-existent-class class IteratedUnknowns\Missing does not exist
+iteratedunknowns.php:30:34 non-existent-class class IteratedUnknowns\Missing does not exist
+iteratedunknowns.php:30:48 non-existent-class class IteratedUnknowns\Missing does not exist
+iteratedunknowns.php:32:14 non-existent-class class IteratedUnknowns\Missing does not exist
+iteratedunknowns.php:32:14 non-existent-class class IteratedUnknowns\Other does not exist
+iteratedunknowns.php:35:14 non-existent-class class IteratedUnknowns\Missing does not exist
+iteratedunknowns.php:38:14 non-existent-class class IteratedUnknowns\Missing does not exist
+iteratedunknowns.php:42:18 non-existent-class class IteratedUnknowns\Missing does not exist
+iteratedunknowns.php:52:20 non-existent-class class IteratedUnknowns\Missing does not exist
+iteratedunknowns.php:52:1 non-existent-class class IteratedUnknowns\Missing does not exist
+iteratedunknowns.php:54:14 non-existent-class class IteratedUnknowns\Missing does not exist
+iteratedunknowns.php:63:23 non-existent-class class IteratedUnknowns\Missing does not exist
+iteratedunknowns.php:63:31 non-existent-class class IteratedUnknowns\Missing does not exist
+iteratedunknowns.php:63:39 non-existent-class class IteratedUnknowns\Missing does not exist
+iteratedunknowns.php:65:14 possibly-invalid-iterator foreach over array<int, int>|IteratedUnknowns\Missing, which might not be iterable
+iteratedunknowns.php:68:14 possibly-invalid-iterator foreach over array<int, int>|ArrayObject<int, int>|IteratedUnknowns\Missing, which might not be iterable
+iteratedunknowns.php:71:14 possibly-invalid-iterator foreach over IteratedUnknowns\Missing|null, which might not be iterable
+iteratedunknowns.php:74:14 invalid-iterator foreach over object, which is not iterable
+iteratedunknowns.php:79:17 non-existent-class class IteratedUnknowns\Missing does not exist
+iteratedunknowns.php:79:34 non-existent-class class IteratedUnknowns\Missing does not exist
+iteratedunknowns.php:81:16 non-existent-class class IteratedUnknowns\Missing does not exist
+iteratedunknowns.php:82:10 non-existent-class class IteratedUnknowns\Missing does not exist
+iteratedunknowns.php:83:10 invalid-clone cloning $nullable, which is IteratedUnknowns\Missing|null and not an object
+iteratedunknowns.php:84:10 possibly-invalid-function-call invoking IteratedUnknowns\Missing|null, which might not be callable
+iteratedunknowns.php:87:18 non-existent-class class IteratedUnknowns\Missing does not exist
+iteratedunknowns.php:153:5 missing-type-arguments IteratedUnknowns\Collection::getIterator return type with generic Iterator but no type arguments
+iteratedunknowns.php:160:20 non-existent-class class IteratedUnknowns\Missing does not exist
+iteratedunknowns.php:162:16 possibly-invalid-iterator foreach over IteratedUnknowns\Missing, which might not be iterable
+iteratedunknowns.php:166:22 non-existent-class class IteratedUnknowns\Missing does not exist
 iterationkinds.php:11:3 missing-iterable-value-type Iterationkinds\P::f has parameter $i with no value type in iterable type array
 iterationkinds.php:12:35 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-list<int> given
 iterationkinds.php:13:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<int> given
@@ -5453,8 +5488,11 @@ unknownclassoverlaps.php:8:64 non-existent-class class UnknownClassOverlaps\Miss
 unknownclassoverlaps.php:8:118 non-existent-class class UnknownClassOverlaps\Missing\Arrow does not exist
 unknownclassoverlaps.php:15:19 non-existent-class class UnknownClassOverlaps\Missing\Node does not exist
 unknownclassoverlaps.php:17:26 non-existent-class class UnknownClassOverlaps\Missing\Returning does not exist
+unknownclassoverlaps.php:18:18 non-existent-class class UnknownClassOverlaps\Missing\Node does not exist
+unknownclassoverlaps.php:18:18 non-existent-class class UnknownClassOverlaps\Missing\Returning does not exist
 unknownclassoverlaps.php:18:27 unused-foreach-value foreach value $child is never read
 unknownclassoverlaps.php:30:27 non-existent-class class UnknownClassOverlaps\Missing\Returning does not exist
+unknownclassoverlaps.php:31:18 non-existent-class class UnknownClassOverlaps\Missing\Returning does not exist
 unknownclassoverlaps.php:31:28 unused-foreach-value foreach value $child is never read
 unknownitems.php:20:15 invalid-template-variance template type V is declared covariant but occurs in invariant position in property Unknownitems\Col::$items
 unknownitems.php:57:15 missing-iterable-value-type Unknownitems\U::$jobs type with no value type in iterable type array

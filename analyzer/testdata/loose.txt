@@ -249,6 +249,15 @@ issetoffsets.php:24:33 invalid-array-access offset 1 accessed on Loose\IssetOffs
 issetoffsets.php:30:11 invalid-offset-unset offset 1 cannot be unset on Loose\IssetOffsets\Sealed
 issetoffsets.php:30:11 invalid-array-access offset 1 accessed on Loose\IssetOffsets\Sealed
 issetoffsets.php:31:11 invalid-offset-unset offset 1 cannot be unset on int
+iteratedunknowns.php:9:16 non-existent-class class IteratedUnknowns\Missing does not exist
+iteratedunknowns.php:9:36 non-existent-class class IteratedUnknowns\Missing does not exist
+iteratedunknowns.php:9:50 non-existent-class class IteratedUnknowns\Missing does not exist
+iteratedunknowns.php:11:14 non-existent-class class IteratedUnknowns\Missing does not exist
+iteratedunknowns.php:17:14 non-existent-class class IteratedUnknowns\Missing does not exist
+iteratedunknowns.php:22:17 non-existent-class class IteratedUnknowns\Missing does not exist
+iteratedunknowns.php:22:37 non-existent-class class IteratedUnknowns\Missing does not exist
+iteratedunknowns.php:25:15 non-existent-class class IteratedUnknowns\Missing does not exist
+iteratedunknowns.php:27:11 non-existent-class class IteratedUnknowns\Missing does not exist
 maybeoffsets.php:22:20 invalid-array-access offset 1 accessed on App\Loose\MaybeOffsets\Suit
 maybes.php:60:9 invalid-return-statement App\Loose\Arguments::circle returns App\Loose\Shape, declared App\Loose\Circle
 maybes.php:70:9 invalid-return-statement App\Loose\Arguments::made returns null, declared T

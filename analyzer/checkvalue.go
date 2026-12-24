@@ -496,7 +496,7 @@ func (a *Analyzer) unknownKeyPresence(atoms []types.Type, offset types.Type) pre
 }
 
 func (a *Analyzer) shapeLacks(atom, key types.Type) bool {
-	return atom.Kind() == types.KindShape && !atom.Unsealed() && !key.IsNil() && a.shapeHolds(atom, key) == absent
+	return sealedShape(atom) && !key.IsNil() && a.shapeHolds(atom, key) == absent
 }
 
 func generalArrays(atoms []types.Type) bool {
@@ -1310,7 +1310,7 @@ func (a *Analyzer) unsetsKey(key, itemKey types.Type) bool {
 
 var iteratorCodes = codes(InvalidIterator, PossiblyInvalidIterator)
 
-func (a *Analyzer) iterated(t types.Type, at ast.Span) {
+func (a *Analyzer) iterated(t types.Type, at ast.Span, s *scope) {
 	if a.neverIterates(t) {
 		a.report(named(EmptyIterator, at, t.Describe()))
 	}
@@ -1320,7 +1320,9 @@ func (a *Analyzer) iterated(t types.Type, at ast.Span) {
 		}
 		return
 	}
-	a.checkIterable(t, at)
+	if !a.stopsAtUndeclared(t, at, s) {
+		a.checkIterable(t, at)
+	}
 }
 
 func (a *Analyzer) checkIterable(t types.Type, at ast.Span) {
@@ -1328,12 +1330,16 @@ func (a *Analyzer) checkIterable(t types.Type, at ast.Span) {
 		return
 	}
 	switch checked, fits, misses := a.iterability(t); {
-	case misses == 0:
+	case misses == 0 && !a.anyOf(checked, a.maybeIterable):
 	case fits == 0:
 		a.report(named(InvalidIterator, at, checked.Describe()))
 	default:
 		a.report(named(PossiblyInvalidIterator, at, checked.Describe()))
 	}
+}
+
+func (a *Analyzer) maybeIterable(atom types.Type) bool {
+	return a.strict&StrictMaybes != 0 && !a.infersFromValidParts() && a.unknownObject(atom) && !a.iterableAtom(atom)
 }
 
 func (a *Analyzer) iterability(t types.Type) (checked types.Type, fits, misses int) {
@@ -1403,8 +1409,8 @@ func (a *Analyzer) iterableAtom(atom types.Type) bool {
 
 var invocationCodes = codes(InvalidFunctionCall, PossiblyInvalidFunctionCall)
 
-func (a *Analyzer) invocable(t types.Type, at ast.Span) {
-	if a.uncheckedMixed(t) || !a.reports(invocationCodes) {
+func (a *Analyzer) invocable(t types.Type, at ast.Span, s *scope) {
+	if a.uncheckedMixed(t) || a.stopsAtUndeclared(t, at, s) || !a.reports(invocationCodes) {
 		return
 	}
 	t = a.toCheck(a.expand(t), a.invokes)
@@ -1554,7 +1560,7 @@ func (a *Analyzer) thrown(t types.Type, at ast.Span, s *scope) {
 		return
 	}
 	t = a.expand(t)
-	if a.strict&StrictMaybes == 0 && a.allOf(t, plainObject) || a.unknownThrownClasses(t, at, s) {
+	if a.strict&StrictMaybes == 0 && a.allOf(t, plainObject) || a.undeclaredObjects(t, at, s) {
 		return
 	}
 	t = a.toCheck(t, a.throwable)
@@ -1602,31 +1608,58 @@ func (a *Analyzer) instanceTestable(atom types.Type) bool {
 	return false
 }
 
-func (a *Analyzer) unknownThrownClasses(t types.Type, at ast.Span, s *scope) bool {
+func (a *Analyzer) undeclaredObjects(t types.Type, at ast.Span, s *scope) bool {
+	t = a.expand(t)
+	if a.strict&StrictNulls == 0 && t.IsUnion() {
+		t = a.without(t, types.KindNull)
+	}
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	a.typeBuf = a.receivers(t, a.typeBuf)
+	objects := a.typeBuf[mark:]
+	if slices.ContainsFunc(objects, func(object types.Type) bool { return !ofClass(object) }) {
+		return false
+	}
 	unknown := false
-	for atom := range t.Atoms() {
-		if atom.Kind() == types.KindIntersection {
-			for part := range atom.Elems() {
-				unknown = a.unknownThrownClass(t, part, at, s) || unknown
-			}
+	for _, object := range objects {
+		if !isIntersection(object) {
+			unknown = a.undeclaredObject(t, object, at, s) || unknown
 			continue
 		}
-		unknown = a.unknownThrownClass(t, atom, at, s) || unknown
+		for part := range object.Elems() {
+			unknown = a.undeclaredObject(t, part, at, s) || unknown
+		}
 	}
 	return unknown
 }
 
-func (a *Analyzer) unknownThrownClass(thrown, atom types.Type, at ast.Span, s *scope) bool {
-	if atom.Kind() != types.KindNamed {
+func ofClass(atom types.Type) bool {
+	switch atom.Kind() {
+	case types.KindNamed, types.KindEnumCase:
+		return true
+	case types.KindCallable:
+		return atom.Form() == types.Closure
+	case types.KindIntersection:
+		return anyPart(atom, ofClass)
+	}
+	return false
+}
+
+func (a *Analyzer) undeclaredObject(value, object types.Type, at ast.Span, s *scope) bool {
+	if object.Kind() != types.KindNamed {
 		return false
 	}
-	if k, ok := a.classNamed(atom.Class()); ok && k.Decl().Kind() != symbols.Trait {
+	if k, ok := a.classNamed(object.Class()); ok && (k.Decl().Kind() != symbols.Trait || a.inTrait()) {
 		return false
 	}
-	if !guarded(s, names.Class, atom.Class()) {
-		a.report(Issue{Code: NonExistentClass, Span: at, subject: subject{value: thrown}, name: atom.Class()})
+	if !guarded(s, names.Class, object.Class()) {
+		a.report(Issue{Code: NonExistentClass, Span: at, subject: subject{value: value}, name: object.Class()})
 	}
 	return true
+}
+
+func (a *Analyzer) stopsAtUndeclared(t types.Type, at ast.Span, s *scope) bool {
+	return !a.infersFromValidParts() && a.undeclaredObjects(t, at, s)
 }
 
 func (a *Analyzer) throwable(atom types.Type) bool {

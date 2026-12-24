@@ -2112,7 +2112,7 @@ func (a *Analyzer) call(c ast.Call, s *scope) types.Type {
 		a.handed = handedOver
 		callable := a.expr(c.Callee(), s)
 		a.handed = handed
-		a.invocable(callable, c.Callee().Span())
+		a.invocable(callable, c.Callee().Span(), s)
 		if object := a.without(callable, types.KindNull); a.allOf(object, a.invokableObject) {
 			return a.invokeObject(c, object, s)
 		}
@@ -2344,7 +2344,7 @@ func (a *Analyzer) function(name ast.Name) (codex.Member, string, bool) {
 
 func (a *Analyzer) piped(b ast.Binary, s *scope) types.Type {
 	value, callable := a.expr(b.Left(), s), a.expr(b.Right(), s)
-	a.invocable(callable, b.Right().Span())
+	a.invocable(callable, b.Right().Span(), s)
 	defer a.leaveCallee(a.enterCallee(b.ID()))
 	mark := len(a.argBuf)
 	a.argBuf = append(a.argBuf, argument{typ: value, span: b.Left().Span(), value: b.Left()})

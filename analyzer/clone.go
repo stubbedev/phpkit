@@ -14,7 +14,9 @@ const paramWithProperties = "withProperties"
 func (a *Analyzer) cloned(c ast.Clone, s *scope) types.Type {
 	if c.Args().IsNil() {
 		object := a.expr(c.Operand(), s)
-		a.clonedObject(object, c)
+		if !a.stopsAtUndeclared(object, c.Operand().Span(), s) {
+			a.clonedObject(object, c)
+		}
 		a.cloneAccess(object, c.Span())
 		return a.clonedAs(object)
 	}
