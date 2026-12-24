@@ -196,6 +196,14 @@ unboundthis.php:3:1 mismatching-docblock-var-type @var of $m is mixed, which the
 unboundthis.php:4:6 mixed-array-access offset 'a' accessed on mixed
 unboundthis.php:4:6 mixed-conversion echo cannot convert mixed
 unboundthis.php:5:6 possibly-undefined-variable variable $this might not be defined
+unknownclasses.php:15:20 mixed-method-call method __construct() called on class-string
+unknownclasses.php:21:9 mixed-method-call method of() called on class-string
+unknownclasses.php:28:13 mixed-method-call method of() called on class-string
+unknownclasses.php:35:44 mixed-method-call method __construct() called on class-string
+unknownclasses.php:45:20 mixed-method-call method __construct() called on class-string<T>
+unknownclasses.php:67:20 string-as-class the string string names a class without being a class-string
+unknownclasses.php:72:42 mixed-method-call method __construct() called on class-string
+unknownclasses.php:89:20 mixed-method-call method __construct() called on mixed
 unknownvalues.php:5:26 missing-iterable-value-type UnknownValues::$off type with no value type in iterable type array
 unknownvalues.php:6:26 missing-iterable-value-type UnknownValues::$table type with no value type in iterable type array
 unknownvalues.php:17:5 missing-iterable-value-type UnknownValues::references has parameter $z with no value type in iterable type array

@@ -34,6 +34,22 @@ func (a *Analyzer) literalAsClass(e ast.Expr, own, compared types.Type) {
 	}
 }
 
+func (a *Analyzer) memberOfUnknownClass(source types.Type, method string, at ast.Span) {
+	if a.infersFromValidParts() && a.enabled.has(MixedMethodCall) && !source.IsNil() && a.anyOf(source, namesUnknownClass) {
+		a.report(typed(MixedMethodCall, at, method, source))
+	}
+}
+
+func namesUnknownClass(atom types.Type) bool {
+	if atom.Kind() != types.KindClassString {
+		return false
+	}
+	if of := atom.Of(); isTemplate(of) {
+		return anyObject(of.Bound())
+	}
+	return anyObject(atom.Of())
+}
+
 func (a *Analyzer) checksMethodExists(class ast.Expr, method string) bool {
 	if class.Kind() == ast.KindName || !a.reports(codes(StringAsClass)) {
 		return false

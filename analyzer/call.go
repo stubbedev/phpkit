@@ -2644,6 +2644,7 @@ func (a *Analyzer) newExpr(n ast.New, s *scope) types.Type {
 	}
 	target, ok := a.class(n.Class(), s)
 	a.stringAsClass(target.source, n.Class().Span())
+	a.memberOfUnknownClass(target.source, token.TextConstructor, n.Class().Span())
 	a.provenNew(target, n.Class())
 	switch {
 	case target.dynamic:
@@ -3964,6 +3965,7 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 	}
 	if !ok || !named {
 		if named {
+			a.memberOfUnknownClass(target.source, name, c.Span())
 			a.staticAccessOnOther(staticMethodAccess, name, target, c.Span())
 		}
 		if missing, written := codex.ClassOf(c.Class(), a.src); named && written && !ok && !guarded(s, names.Class, missing.Name) {
