@@ -514,6 +514,7 @@ rough.php:298:12 unproven-call nothing shows that fgets accepts these arguments
 rough.php:298:18 possibly-invalid-argument argument $stream of fgets expects resource, closed-resource|false given
 rough.php:298:5 possibly-invalid-return-statement Rough\closedResource returns string|false, declared string
 rough.php:307:12 missing-throws-docblock Rough\generatorReturn can throw Exception, which it does not declare
+rough.php:317:14 missing-throws-docblock Rough\closedGenerator can throw Exception, which it does not declare
 rough.php:315:20 overwritten-foreach-value foreach value $v is overwritten before it is read
 rough.php:325:5 possibly-invalid-return-statement Rough\tooDeep returns non-empty-string|false, declared string
 rough.php:330:12 uncaught-error ValueError can be thrown here, and nothing catches or declares it
@@ -591,3 +592,20 @@ unsetproperties.php:34:15 invalid-property-assignment-value property $nested of 
 unsetproperties.php:35:15 invalid-property-assignment-value property $nested of App\Proof\Unsets\Registry expects array<string, non-empty-list<int>>, array<string, array<int<0, max>, int>> given
 unsetproperties.php:51:16 missing-throws-docblock App\Proof\Unsets\Registry::position can throw Random\RandomException, which it does not declare
 unsetproperties.php:56:22 missing-throws-docblock App\Proof\Unsets\Registry::name can throw Random\RandomException, which it does not declare
+usedgenerators.php:18:14 missing-throws-docblock UsedGenerators\twice can throw Exception, which it does not declare
+usedgenerators.php:27:20 missing-throws-docblock UsedGenerators\copied can throw Exception, which it does not declare
+usedgenerators.php:33:10 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+usedgenerators.php:33:10 mixed-conversion echo cannot convert mixed
+usedgenerators.php:34:25 missing-throws-docblock UsedGenerators\unpacked can throw Exception, which it does not declare
+usedgenerators.php:44:14 missing-throws-docblock UsedGenerators\aliased can throw Exception, which it does not declare
+usedgenerators.php:53:5 missing-throws-docblock UsedGenerators\advancedByHand can throw Exception, which it does not declare
+usedgenerators.php:59:12 possible-integer-overflow int - 1 can leave the integer range and become a float
+usedgenerators.php:60:18 missing-throws-docblock UsedGenerators\inLoop can throw Exception, which it does not declare
+usedgenerators.php:74:14 missing-throws-docblock UsedGenerators\oneBranch can throw Exception, which it does not declare
+usedgenerators.php:84:14 missing-throws-docblock UsedGenerators\delegated can throw Exception, which it does not declare
+usedgenerators.php:104:18 missing-throws-docblock UsedGenerators\Holder::run can throw Exception, which it does not declare
+usedgenerators.php:168:12 possible-integer-overflow int - 1 can leave the integer range and become a float
+usedgenerators.php:228:16 uncaught-error Error can be thrown here, and nothing catches or declares it
+usedgenerators.php:306:1 missing-type-arguments UsedGenerators\renew has parameter $g with generic Generator but no type arguments
+usedgenerators.php:319:14 mixed-conversion echo cannot convert mixed
+usedgenerators.php:375:14 missing-throws-docblock UsedGenerators\capturedByValue can throw Exception, which it does not declare

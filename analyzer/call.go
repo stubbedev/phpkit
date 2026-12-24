@@ -3166,6 +3166,7 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool
 	a.receiverOut = types.Type{}
 	a.mayThrow(s)
 	defer func() { a.flow.escaped = m.ID() }()
+	a.generatorCalled(m.Object(), object, name, s)
 	held := slices.Clone(s.setters)
 	if d.ok {
 		a.receiverWritten(m.Object(), d, s)

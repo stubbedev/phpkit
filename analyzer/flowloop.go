@@ -32,6 +32,7 @@ type exit struct {
 func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 	e := exit{loop: true}
 	var iterates bool
+	var iterated types.Type
 	entry := a.isolated(s)
 	defer a.release(entry)
 	switch st.Kind() {
@@ -41,9 +42,11 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 	case ast.KindForeach:
 		f := ast.Narrow[ast.Foreach](st)
 		t := a.expr(f.Subject(), s)
+		iterated = t
 		subject := a.after(f.Subject(), t)
 		a.iterated(t, f.Subject().Span(), s)
 		a.iterationThrows(f, t)
+		a.rewound(f.Subject(), t, s)
 		if a.allOf(t, emptyShape) {
 			a.unentered(f, subject, s)
 			return
@@ -76,11 +79,12 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 	next := a.rejoin(start, back)
 	a.release(head)
 	head = next
-	deferred := a.deferredUnrolls
+	deferred, advances := a.deferredUnrolls, false
 	for round := 1; ; round++ {
 		issues, thrown, points := len(a.issues), len(a.flow.thrown), len(a.flow.points)
 		a.flow.mixed.lost = lost
 		back, out = a.pass(st, head)
+		advances = !back.exited
 		keepForeachReferences(out, back)
 		written = a.iterationWritten(st, &a.exits[len(a.exits)-1], back)
 		if iterates || st.Kind() == ast.KindForeach {
@@ -121,6 +125,9 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 		a.rewrite(f, iteration{key: e.key, value: e.value}, written, s)
 	}
 	a.leave(s)
+	if iterating && advances {
+		a.finished(f.Subject(), iterated, s)
+	}
 	switch {
 	case s.exited:
 	case st.Kind() == ast.KindFor, st.Kind() == ast.KindWhile && !iterates:

@@ -26,6 +26,12 @@ func (c capturedWrite) reaches(rest string) bool {
 // capturedWritten forgets what the closures of the function write of the objects
 // they capture, since a callback that runs may be any of them.
 func (a *Analyzer) capturedWritten(s *scope) {
+	if slices.ContainsFunc(s.vars, func(v variable) bool { return isGeneratorKey(v.name) }) {
+		a.capturedWrites()
+		for _, name := range a.fn.capturedByReference {
+			s.forgetGenerator(name)
+		}
+	}
 	if !slices.ContainsFunc(s.vars, showsProperties) {
 		return
 	}
@@ -54,6 +60,11 @@ func (a *Analyzer) capturedWrites() []capturedWrite {
 			return false
 		case ast.KindClosure:
 			c := ast.Narrow[ast.Closure](n)
+			for _, use := range c.Uses().All() {
+				if use.ByRef() {
+					a.fn.capturedByReference = append(a.fn.capturedByReference, ast.VariableName(a.src.Text, use.Var()))
+				}
+			}
 			a.writesWithin(c.Body().Node(), func(variable string) bool { return a.capturedBy(c, variable) })
 			return false
 		case ast.KindArrowFunction:

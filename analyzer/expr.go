@@ -376,6 +376,7 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 		a.yieldPlace(e.Span())
 		from := a.expr(operand, s)
 		a.checkIterable(from, operand.Span())
+		a.traversedOn(operand, from, s)
 		key, value := a.keyValue(from)
 		if isUnknown(from) || a.allOf(from, a.iterableAtom) {
 			a.yielded(e.Span(), key, value)

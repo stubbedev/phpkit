@@ -46,6 +46,9 @@ var convertingFunctions = map[string]string{
 // implicitThrows checks what the methods throw that PHP runs for an expression
 // that does not name them.
 func (a *Analyzer) implicitThrows(e ast.Expr, mark int, s *scope) {
+	if array, ok := ast.As[ast.Array](e); ok {
+		a.spreadThrows(array, mark, s)
+	}
 	if !a.reports(codes(UncaughtError)) {
 		return
 	}
@@ -58,12 +61,6 @@ func (a *Analyzer) implicitThrows(e ast.Expr, mark int, s *scope) {
 			a.methodThrows(a.heldOperand(as.Value(), mark, s), methodOffsetGet, as.Value().Span())
 		}
 		a.accessThrows(as.Target(), accessWrite, mark, s)
-	case ast.KindArray:
-		for _, item := range ast.Narrow[ast.Array](e).Items().All() {
-			if !item.IsNil() && item.Unpack() {
-				a.traversalThrows(a.heldOperand(item.Value(), mark, s), false, item.Span())
-			}
-		}
 	case ast.KindPostfix, ast.KindUnary:
 		if operand, _, steps := stepped(e); steps {
 			a.accessThrows(operand, accessWrite, mark, s)
@@ -77,6 +74,16 @@ func (a *Analyzer) implicitThrows(e ast.Expr, mark int, s *scope) {
 	case ast.KindYieldFrom:
 		operand := ast.Narrow[ast.YieldFrom](e).Operand()
 		a.traversalThrows(a.heldOperand(operand, mark, s), false, operand.Span())
+	}
+}
+
+func (a *Analyzer) spreadThrows(array ast.Array, mark int, s *scope) {
+	for _, item := range array.Items().All() {
+		if !item.IsNil() && item.Unpack() {
+			spread := a.heldOperand(item.Value(), mark, s)
+			a.traversalThrows(spread, false, item.Span())
+			a.traversedWhole(item.Value(), spread, s)
+		}
 	}
 }
 

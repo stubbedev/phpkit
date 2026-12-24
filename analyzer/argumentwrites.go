@@ -11,6 +11,7 @@ func (a *Analyzer) argumentsWritten(d declared, args []argument, s *scope) {
 	a.callbacksCalled(d, args, s)
 	a.codeRan(d, args, s)
 	a.resourcesUsed(d, args, s)
+	a.generatorsPassed(d, args, s)
 	if !d.ok || keepsFluentArguments(d) {
 		return
 	}
