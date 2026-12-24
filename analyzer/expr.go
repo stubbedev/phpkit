@@ -1193,7 +1193,7 @@ func (a *Analyzer) heldForWrite(d ast.ArrayDimFetch, held types.Type, s *scope) 
 	case held.IsNil():
 		return held
 	}
-	if _, known := a.literalPathHeld(d, key, s); known || a.offsetExists(outer, key) || a.anyOf(outer, isObject) {
+	if _, known := a.literalPathHeld(d, key, s); known || a.offsetExists(outer, key) || a.anyOf(outer, isObject) || a.holdsEdge(d, outer) {
 		return held
 	}
 	return a.arena.Union(held, a.arena.Shape(types.ShapeSpec{}))

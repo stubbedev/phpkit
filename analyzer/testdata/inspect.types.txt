@@ -5745,6 +5745,135 @@ dynamicassign.php:33:21 possibly-undefined-variable variable $other might not be
 dynamicassign.php:88:1 missing-iterable-value-type Inspect\DynamicAssign\extracted has parameter $data with no value type in iterable type array
 dynamicassign.php:102:18 undefined-variable variable $undefined is not defined
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+11:15 [] => array{}
+11:5 $groups = [] => array{}
+11:5 scope $flags: list<bool>
+12:14 $flags => list<bool>
+13:19 $groups => list<array{flag: bool, places: list<int<0, max>>}>
+13:13 empty($groups) => bool
+13:31 $groups => non-empty-list<array{flag: bool, places: list<int<0, max>>}>
+13:54 $groups => non-empty-list<array{flag: bool, places: list<int<0, max>>}>
+13:39 array_key_last($groups) => int<0, max>
+13:31 $groups[array_key_last($groups)] => array{flag: bool, places: non-empty-list<int<0, max>>}
+13:64 'flag' => 'flag'
+13:31 $groups[array_key_last($groups)]['flag'] => bool
+13:31 offset exists $groups[array_key_last($groups)]['flag']
+13:76 $flag => bool
+13:31 $groups[array_key_last($groups)]['flag'] !== $flag => bool
+13:13 empty($groups) || $groups[array_key_last($groups)]['flag'] !== $flag => bool
+14:13 $groups => list<array{flag: bool, places: list<int<0, max>>}>
+14:26 'flag' => 'flag'
+14:36 $flag => bool
+14:43 'places' => 'places'
+14:55 [] => array{}
+14:25 ['flag' => $flag, 'places' => []] => array{flag: bool, places: array{}}
+14:13 $groups[] = ['flag' => $flag, 'places' => []] => array{flag: bool, places: array{}}
+14:13 scope $flags: non-empty-list<bool>, $groups: list<array{flag: bool, places: list<int<0, max>>}>, $place: int<0, max>, $flag: bool
+14:13 paths $flags[$place]: bool
+13:83 scope $flags: non-empty-list<bool>, $groups: list<array{flag: bool, places: list<int<0, max>>}>, $place: int<0, max>, $flag: bool
+13:83 paths $flags[$place]: bool
+13:9 scope $flags: non-empty-list<bool>, $groups: list<array{flag: bool, places: list<int<0, max>>}>, $place: int<0, max>, $flag: bool
+13:9 paths $flags[$place]: bool
+16:9 $groups => non-empty-list<array{flag: bool, places: list<int<0, max>>}>
+16:32 $groups => non-empty-list<array{flag: bool, places: list<int<0, max>>}>
+16:17 array_key_last($groups) => int<0, max>
+16:9 $groups[array_key_last($groups)] => array{flag: bool, places: list<int<0, max>>}
+16:42 'places' => 'places'
+16:9 $groups[array_key_last($groups)]['places'] => non-empty-list<int<0, max>>
+16:9 offset exists $groups[array_key_last($groups)]['places']
+16:9 $groups[array_key_last($groups)]['places'][] => int<0, max>
+16:56 $place => int<0, max>
+16:9 $groups[array_key_last($groups)]['places'][] = $place => int<0, max>
+16:9 scope $flags: non-empty-list<bool>, $groups: non-empty-list<array{flag: bool, places: list<int<0, max>>}>, $place: int<0, max>, $flag: bool
+16:9 paths $flags[$place]: bool
+12:41 scope $flags: non-empty-list<bool>, $groups: list<array{flag: bool, places: list<int<0, max>>}>, $place: int<0, max>, $flag: bool
+12:41 paths $flags[$place]: bool
+12:5 scope $flags: list<bool>, $groups: array{}
+18:12 $groups => list<array{flag: bool, places: list<int<0, max>>}>
+18:5 scope $flags: list<bool>, $groups: list<array{flag: bool, places: list<int<0, max>>}>, $place: int<0, max>?, $flag: bool?
+24:5 $groups => non-empty-array<string, array{flag: bool, places: list<int>}>
+24:29 $groups => non-empty-array<string, array{flag: bool, places: list<int>}>
+24:13 array_key_first($groups) => string
+24:5 $groups[array_key_first($groups)] => array{flag: bool, places: list<int>}
+24:39 'places' => 'places'
+24:5 $groups[array_key_first($groups)]['places'] => non-empty-list<int>
+24:5 offset exists $groups[array_key_first($groups)]['places']
+24:5 $groups[array_key_first($groups)]['places'][] => 1
+24:53 1 => 1
+24:5 $groups[array_key_first($groups)]['places'][] = 1 => 1
+24:5 scope $groups: non-empty-array<string, array{flag: bool, places: list<int>}>
+25:15 $groups => non-empty-array<string, array{flag: bool, places: list<int>}>
+25:5 $filled = $groups => non-empty-array<string, array{flag: bool, places: list<int>}>
+25:5 scope $groups: non-empty-array<string, array{flag: bool, places: list<int>}>
+25:5 paths $groups[array_key_first($groups)]: array{flag: bool, places: non-empty-list<int>}, $groups[array_key_first($groups)]['places']: non-empty-list<int>
+31:5 $groups => array<string, array{flag: bool, places: list<int>}>
+31:29 $groups => array<string, array{flag: bool, places: list<int>}>
+31:13 array_key_first($groups) => string|null
+31:5 $groups[array_key_first($groups)] => array{flag: bool, places: list<int>}
+31:39 'places' => 'places'
+31:5 $groups[array_key_first($groups)]['places'] => non-empty-list<int>
+31:5 offset exists $groups[array_key_first($groups)]['places']
+31:5 $groups[array_key_first($groups)]['places'][] => 1
+31:53 1 => 1
+31:5 $groups[array_key_first($groups)]['places'][] = 1 => 1
+31:5 scope $groups: array<string, array{flag: bool, places: list<int>}>
+32:15 $groups => non-empty-array<string, array{flag?: bool, places: list<int>}>
+32:5 $filled = $groups => non-empty-array<string, array{flag?: bool, places: list<int>}>
+32:5 scope $groups: non-empty-array<string, array{flag?: bool, places: list<int>}>
+32:5 paths $groups[array_key_first($groups)]: array{flag?: bool, places: non-empty-list<int>}, $groups[array_key_first($groups)]['places']: non-empty-list<int>
+41:5 $groups => non-empty-array<string, array{flag: bool, places: list<int>}>
+41:29 $others => non-empty-array<string, int>
+41:13 array_key_first($others) => string
+41:5 $groups[array_key_first($others)] => array{flag: bool, places: list<int>}
+41:39 'places' => 'places'
+41:5 $groups[array_key_first($others)]['places'] => non-empty-list<int>
+41:5 offset exists $groups[array_key_first($others)]['places']
+41:5 $groups[array_key_first($others)]['places'][] => 1
+41:53 1 => 1
+41:5 $groups[array_key_first($others)]['places'][] = 1 => 1
+41:5 scope $groups: non-empty-array<string, array{flag: bool, places: list<int>}>, $others: non-empty-array<string, int>
+42:15 $groups => non-empty-array<string, array{flag: bool, places: list<int>}|array{flag?: bool, places: non-empty-list<int>}>
+42:5 $filled = $groups => non-empty-array<string, array{flag: bool, places: list<int>}|array{flag?: bool, places: non-empty-list<int>}>
+42:5 scope $groups: non-empty-array<string, array{flag: bool, places: list<int>}|array{flag?: bool, places: non-empty-list<int>}>, $others: non-empty-array<string, int>
+42:5 paths $groups[array_key_first($others)]: array{flag?: bool, places: non-empty-list<int>}, $groups[array_key_first($others)]['places']: non-empty-list<int>
+45:10 true => true
+45:16 false => false
+45:23 false => false
+45:9 [true, false, false] => array{true, false, false}
+45:1 grouped([true, false, false]) => list<array{flag: bool, places: list<int>}>
+45:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+46:8 'a' => 'a'
+46:16 'flag' => 'flag'
+46:26 true => true
+46:32 'places' => 'places'
+46:44 [] => array{}
+46:15 ['flag' => true, 'places' => []] => array{flag: true, places: array{}}
+46:7 ['a' => ['flag' => true, 'places' => []]] => array{a: array{flag: true, places: array{}}}
+46:1 first(['a' => ['flag' => true, 'places' => []]]) => void
+46:1 enforced first(['a' => ['flag' => true, 'places' => []]])
+46:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+47:12 [] => array{}
+47:1 maybeEmpty([]) => void
+47:1 enforced maybeEmpty([])
+47:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+48:11 'a' => 'a'
+48:19 'flag' => 'flag'
+48:29 true => true
+48:35 'places' => 'places'
+48:47 [] => array{}
+48:18 ['flag' => true, 'places' => []] => array{flag: true, places: array{}}
+48:10 ['a' => ['flag' => true, 'places' => []]] => array{a: array{flag: true, places: array{}}}
+48:54 'b' => 'b'
+48:61 1 => 1
+48:53 ['b' => 1] => array{b: 1}
+48:1 otherKey(['a' => ['flag' => true, 'places' => []]], ['b' => 1]) => void
+48:1 enforced otherKey(['a' => ['flag' => true, 'places' => []]], ['b' => 1])
+48:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+edgewrites.php:25:5 unread-variable variable $filled is never read
+edgewrites.php:31:13 possibly-invalid-array-offset array key array_key_first($groups) might have the invalid type string|null
+edgewrites.php:32:5 unread-variable variable $filled is never read
+edgewrites.php:42:5 unread-variable variable $filled is never read
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 7:12 min() => mixed
 7:12 enforced min()
 7:5 $low = min() => mixed
