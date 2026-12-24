@@ -2186,7 +2186,11 @@ func (a *Analyzer) isATruth(args ast.ArgList, mark int) types.Truth {
 			return types.MaybeTruthy
 		}
 	}
-	return a.relation(tested, class)
+	truth := a.relation(tested, class)
+	if truth == types.AlwaysTruthy && named.Kind() == types.KindClassString {
+		return types.MaybeTruthy
+	}
+	return truth
 }
 
 func (a *Analyzer) isATarget(t types.Type) (types.Type, bool) {

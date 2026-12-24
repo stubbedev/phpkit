@@ -3988,6 +3988,11 @@ mixedsums.php:13:74 invalid-argument argument $values of PHPStan\dumpType expect
 mixedtemplateunions.php:21:43 invalid-return-statement Mixedtemplateunions\Box::either returns Mixedtemplateunions\Box<mixed>, declared Mixedtemplateunions\Box<TOther|TValue>
 mixedtemplateunions.php:24:36 invalid-return-statement Mixedtemplateunions\Box::orInt returns Mixedtemplateunions\Box<mixed>, declared Mixedtemplateunions\Box<int|TValue>
 mixedtemplateunions.php:31:59 invalid-return-statement Mixedtemplateunions\Box::then returns Mixedtemplateunions\Box<mixed>, declared Mixedtemplateunions\Promised<TOther|TValue>
+namedisa.php:25:1 missing-type-arguments NamedIsA\undecided has parameter $list with generic ArrayObject but no type arguments
+namedisa.php:58:9 redundant-condition is_a($child, Base::class) is always true
+namedisa.php:61:9 redundant-condition is_a($child, 'NamedIsA\Base') is always true
+namedisa.php:64:9 redundant-condition is_a($base, Base::class, true) is always true
+namedisa.php:67:9 impossible-condition is_a($sealed, $base) is always false
 narrowedbounds.php:20:27 redundant-condition is_string($o) is always true
 narrowedbounds.php:23:27 redundant-condition is_string($p) is always true
 narrowedbounds.php:27:18 invalid-argument argument $type of Narrowedbounds\show expects Narrowedbounds\Nothing, K&int given
