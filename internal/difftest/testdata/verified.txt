@@ -6,3 +6,4 @@ max-strict vendor/nikic/php-parser/lib/PhpParser/Node/Name.php 264 invalid-retur
 level8 vendor/nikic/php-parser/lib/PhpParser/Node/Name.php 264 invalid-return-statement preparename.php
 level9 vendor/nikic/php-parser/lib/PhpParser/Node/Name.php 264 invalid-return-statement preparename.php
 psalm vendor/laravel/framework/src/Illuminate/Http/Client/PendingRequest.php 1003 mixed-assignment settledpromises.php
+max-strict vendor/symfony/uid/UuidV1.php 58 invalid-argument overriddentype.php
