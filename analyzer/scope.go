@@ -204,12 +204,18 @@ func (s *scope) setVariable(name string, t valued) {
 	if alias == 0 {
 		return
 	}
+	var nameBuf [aliasBuffer]string
+	aliases := nameBuf[:0]
 	for j := range s.vars {
-		if j != i && s.vars[j].alias == alias {
-			s.vars[j].valued, s.vars[j].maybe, s.vars[j].bound, s.vars[j].links = t, false, boundByWrite, noLinks
-			s.forgetIndexed(s.vars[j].name)
-			s.dropLinks(func(source string) bool { return source == s.vars[j].name })
+		if v := &s.vars[j]; j != i && v.alias == alias {
+			v.valued, v.maybe, v.bound, v.links = t, false, boundByWrite, noLinks
+			aliases = append(aliases, v.name)
 		}
+	}
+	for _, name := range aliases {
+		s.forget(name)
+		s.forgetIndexed(name)
+		s.dropLinks(func(source string) bool { return source == name })
 	}
 }
 

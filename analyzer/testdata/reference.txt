@@ -302,6 +302,14 @@ assignedconditions.php:15:24 invalid-argument argument $values of PHPStan\dumpTy
 assignedconditions.php:16:12 non-existent-property property Assignedconditions\P::$zz does not exist
 assignedconditions.php:16:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 assignedconditions.php:13:40 unused-assignment value assigned to $e[$k][] is never read
+assignedreferences.php:19:18 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 'b' given
+assignedreferences.php:33:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
+assignedreferences.php:35:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int|null given
+assignedreferences.php:36:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int|null given
+assignedreferences.php:46:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int|null given
+assignedreferences.php:47:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int|null given
+assignedreferences.php:59:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int|null given
+assignedreferences.php:60:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int|null given
 benevolentoverrides.php:28:5 incompatible-parameter-type parameter $callback of Benevolentoverrides\C::a accepts callable(Benevolentoverrides\E<TKey, TValue>): bool, which does not cover the overridden callable(Benevolentoverrides\E<int, TValue>): bool
 benevolentoverrides.php:32:5 incompatible-parameter-type parameter $callback of Benevolentoverrides\C::c accepts callable(static(Benevolentoverrides\C<TKey, TValue>)): bool, which does not cover the overridden callable(static(Benevolentoverrides\C<int, TValue>)): bool
 benevolentoverrides.php:34:5 incompatible-parameter-type parameter $callback of Benevolentoverrides\C::d accepts callable(Benevolentoverrides\E<string, int>): bool, which does not cover the overridden callable(Benevolentoverrides\E<int, int>): bool
