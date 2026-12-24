@@ -55,3 +55,18 @@ function typed(array $one, int $any): void
     \PHPStan\dumpType(call_user_func('Forwardedcalls\wrap', 1));
     \PHPStan\dumpType(call_user_func_array('Forwardedcalls\twice', [$any]));
 }
+
+function discarded(int $any): void
+{
+    call_user_func_array('Forwardedcalls\shout', ['a']);
+    call_user_func('Forwardedcalls\shout', 'a');
+    call_user_func_array('Forwardedcalls\checked', [$any]);
+    call_user_func('Forwardedcalls\checked', $any);
+    call_user_func_array('intdiv', [1, $any]);
+    call_user_func('intdiv', 1, $any);
+    call_user_func_array('Forwardedcalls\twice', [1]);
+    call_user_func('Forwardedcalls\twice', 1);
+    call_user_func_array([Maths::class, 'half'], [1]);
+    call_user_func_array('intdiv', [1, 2]);
+    call_user_func('intdiv', 1, 2);
+}

@@ -2120,6 +2120,11 @@ forwardedcalls.php:53:23 invalid-argument argument $values of PHPStan\dumpType e
 forwardedcalls.php:54:23 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
 forwardedcalls.php:55:23 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<1> given
 forwardedcalls.php:56:23 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
+forwardedcalls.php:67:5 unused-pure-result calling call_user_func_array on its own has no effect: it is pure and its result is not used
+forwardedcalls.php:68:5 unused-pure-result calling call_user_func on its own has no effect: it is pure and its result is not used
+forwardedcalls.php:69:5 unused-pure-result calling call_user_func_array on its own has no effect: it is pure and its result is not used
+forwardedcalls.php:70:5 unused-pure-result calling call_user_func_array on its own has no effect: it is pure and its result is not used
+forwardedcalls.php:71:5 unused-pure-result calling call_user_func on its own has no effect: it is pure and its result is not used
 foundoffsets.php:8:73 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 foundoffsets.php:9:44 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int|null given
 foundoffsets.php:9:85 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given

@@ -266,19 +266,84 @@ func (a *Analyzer) calledThrows(e ast.Expr, d declared, args []argument) {
 	}
 	a.flow.noted = append(a.flow.noted, e.ID())
 	defer a.throwingWithin(e.ID())()
-	switch {
-	case a.invokesCallback(callArgs(e), d) || d.kind == FunctionCall && a.takesCallback(d.member):
-		a.raisedByCalled(d, args, e.Span())
-		a.throwsAnything()
-	case !a.cb.Builtin(d.member.File()) && d.kind == FunctionCall:
-		a.declaredThrows(d.member, e.Span())
-	case !a.cb.Builtin(d.member.File()):
-		a.declaredThrows(a.inheritedThrows(d.look), e.Span())
-	case d.kind == FunctionCall:
-		a.builtinFunctionThrows(d.member, args, e.Span())
-	default:
-		a.builtinMethodThrows(d.look, args, e.Span())
+	if a.invokesCallback(callArgs(e), d) {
+		a.callbackThrows(d, args, e.Span())
+		return
 	}
+	a.declaredCallThrows(d, args, e.Span())
+}
+
+func (a *Analyzer) declaredCallThrows(d declared, args []argument, at ast.Span) {
+	switch {
+	case d.kind == FunctionCall && a.takesCallback(d.member):
+		a.callbackThrows(d, args, at)
+	case !a.cb.Builtin(d.member.File()) && d.kind == FunctionCall:
+		a.declaredThrows(d.member, at)
+	case !a.cb.Builtin(d.member.File()):
+		a.declaredThrows(a.inheritedThrows(d.look), at)
+	case d.kind == FunctionCall:
+		a.builtinFunctionThrows(d.member, args, at)
+	default:
+		a.builtinMethodThrows(d.look, args, at)
+	}
+}
+
+func (a *Analyzer) callbackThrows(d declared, args []argument, at ast.Span) {
+	a.raisedByCalled(d, args, at)
+	mark := len(a.argBuf)
+	defer func() { a.argBuf = a.argBuf[:mark] }()
+	callee, passed, ok := a.forwardedCall(d, args)
+	if !ok {
+		a.throwsAnything()
+		return
+	}
+	a.declaredCallThrows(callee, passed, at)
+}
+
+func (a *Analyzer) forwardedCall(d declared, args []argument) (declared, []argument, bool) {
+	if d.kind != FunctionCall || len(args) == 0 || args[firstArg].unpack || args[firstArg].name != token.TextNone {
+		return declared{}, nil, false
+	}
+	var passed []argument
+	switch d.member.Name() {
+	case functionCallUserFunc:
+		passed = args[secondArg:]
+	case functionCallUserFuncArray:
+		if len(args) != secondArg+1 {
+			return declared{}, nil, false
+		}
+		listed, ok := a.listedItems(args[secondArg])
+		if !ok {
+			return declared{}, nil, false
+		}
+		passed = listed
+	default:
+		return declared{}, nil, false
+	}
+	c, ok := a.knownCallee(args[firstArg].typ)
+	if !ok {
+		return declared{}, nil, false
+	}
+	kind := FunctionCall
+	if c.class != (codex.Class{}) {
+		kind = MethodCall
+	}
+	return declared{member: c.member, look: c.look, class: c.class, name: c.member.Name(), kind: kind, ok: true}, passed, true
+}
+
+func (a *Analyzer) listedItems(list argument) ([]argument, bool) {
+	if list.unpack || list.name != token.TextNone || !sealedShape(list.typ) {
+		return nil, false
+	}
+	mark := len(a.argBuf)
+	for item := range list.typ.Elems() {
+		if item.Optional() {
+			return nil, false
+		}
+		name, _ := item.Key().StringValue()
+		a.argBuf = append(a.argBuf, argument{name: name, typ: item.Value(), span: list.span})
+	}
+	return a.argBuf[mark:len(a.argBuf):len(a.argBuf)], true
 }
 
 func (a *Analyzer) throwingWithin(id ast.NodeID) func() {
