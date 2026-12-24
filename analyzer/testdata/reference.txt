@@ -1388,6 +1388,17 @@ constructedstatics.php:114:36 invalid-argument argument $v of Constructedstatics
 constructedstatics.php:134:3 missing-type-arguments Constructedstatics\Fin2::e return type with generic Constructedstatics\Fin2 but no type arguments
 constructedstatics.php:129:27 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, static(Constructedstatics\Fin2<T, U>) given
 constructedstatics.php:143:18 invalid-return-statement Constructedstatics\Abs::a returns static(Constructedstatics\Abs<1>), declared static(Constructedstatics\Abs<T>)
+copiedlocals.php:13:28 redundant-condition $filtered !== null is always true
+copiedlocals.php:34:9 redundant-condition $other !== null is always true
+copiedlocals.php:35:16 possibly-null-property-access property $n accessed on CopiedLocals\U|null, which might be null
+copiedlocals.php:38:5 unreachable-code code after if is unreachable
+copiedlocals.php:51:12 possibly-null-property-access property $n accessed on CopiedLocals\U|null, which might be null
+copiedlocals.php:61:14 possibly-null-property-access property $n accessed on CopiedLocals\U|null, which might be null
+copiedlocals.php:61:9 unread-variable variable $n is never read
+copiedlocals.php:73:9 impossible-condition $other === null is always false
+copiedlocals.php:77:12 possibly-null-property-access property $n accessed on CopiedLocals\U|null, which might be null
+copiedlocals.php:89:9 redundant-condition $l !== [] is always true
+copiedlocals.php:93:5 unreachable-code code after if is unreachable
 countedarrays.php:7:1 missing-iterable-value-type Countedarrays\a has parameter $u with no value type in iterable type array
 countedarrays.php:8:34 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-list<string> given
 countedarrays.php:8:48 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int<1, max> given
