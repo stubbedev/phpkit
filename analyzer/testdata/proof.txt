@@ -211,6 +211,16 @@ documenteddead.php:123:5 unreachable-code code after fail is unreachable
 documenteddead.php:120:26 unused-local-parameter DocumentedDead\straight never uses its parameter $x
 documenteddead.php:132:9 redundant-condition is_int($x) is always true
 documenteddead.php:137:54 missing-return-statement function can end without returning int
+dynamicproperties.php:21:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
+dynamicproperties.php:41:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
+dynamicproperties.php:54:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
+dynamicproperties.php:70:9 uncaught-error Error can be thrown here, and nothing catches or declares it
+dynamicproperties.php:70:9 unproven-offset nothing shows that null is a single byte, and a string offset stores no more than that
+dynamicproperties.php:71:23 unproven-offset nothing shows that the offset int exists on array<int, string|null>
+dynamicproperties.php:71:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
+dynamicproperties.php:81:23 unproven-offset nothing shows that the offset int exists on array<int, string|null>
+dynamicproperties.php:81:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
+dynamicproperties.php:91:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
 heldreferences.php:11:93 possibly-invalid-return-statement HeldReferences\byRef returns 1|'changed', declared int
 heldreferences.php:12:93 invalid-argument argument $value of count expects array<mixed, mixed>|Countable, mixed given
 heldreferences.php:13:60 invalid-return-statement HeldReferences\inArray returns 'x', declared int

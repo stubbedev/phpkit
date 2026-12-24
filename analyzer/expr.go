@@ -457,6 +457,7 @@ func (a *Analyzer) willOverwrite(target ast.Expr, value valued) {
 
 func (a *Analyzer) overwrite(target ast.Expr, value valued, s *scope) {
 	if _, pathed := a.pathOf(target); !pathed && target.Kind() != ast.KindArrayDimFetch {
+		a.aliasesWritten(target, s)
 		a.staticWritten(target, s)
 		return
 	}
