@@ -3760,6 +3760,9 @@ mixedsums.php:13:31 invalid-argument argument $values of PHPStan\dumpType expect
 mixedsums.php:13:41 invalid-operand + on mixed and mixed
 mixedsums.php:13:59 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (float|int) given
 mixedsums.php:13:74 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
+mixedtemplateunions.php:21:43 invalid-return-statement Mixedtemplateunions\Box::either returns Mixedtemplateunions\Box<mixed>, declared Mixedtemplateunions\Box<TOther|TValue>
+mixedtemplateunions.php:24:36 invalid-return-statement Mixedtemplateunions\Box::orInt returns Mixedtemplateunions\Box<mixed>, declared Mixedtemplateunions\Box<int|TValue>
+mixedtemplateunions.php:31:59 invalid-return-statement Mixedtemplateunions\Box::then returns Mixedtemplateunions\Box<mixed>, declared Mixedtemplateunions\Promised<TOther|TValue>
 narrowedbounds.php:20:27 redundant-condition is_string($o) is always true
 narrowedbounds.php:23:27 redundant-condition is_string($p) is always true
 narrowedbounds.php:27:18 invalid-argument argument $type of Narrowedbounds\show expects Narrowedbounds\Nothing, K&int given

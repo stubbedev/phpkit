@@ -340,6 +340,15 @@ func intRange(x Type) bool {
 
 func isFreeTemplate(t Type) bool { return t.Kind() == KindTemplate && freeBound(t.Bound()) }
 
+func holdsFreeTemplate(t Type) bool {
+	for atom := range t.Atoms() {
+		if isFreeTemplate(atom) {
+			return true
+		}
+	}
+	return false
+}
+
 func freeBound(b Type) bool { return b.IsNil() || b.Kind() == KindMixed }
 
 func unionBound(b Type) bool { return b.IsUnion() || b.Kind() == KindArrayKey }
@@ -578,7 +587,7 @@ func (c *Checker) inNamed(y, x Type) bool {
 			fits = variance == Contravariant
 		case variance == Invariant && isMixed(want) && isFreeTemplate(got):
 			fits = true
-		case excused == Invariant && isFreeTemplate(want) && isMixed(got):
+		case excused == Invariant && holdsFreeTemplate(want) && isMixed(got):
 		case variance == Covariant:
 			fits = c.contains(want, got)
 		case variance == Contravariant:
