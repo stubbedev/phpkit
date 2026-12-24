@@ -362,7 +362,11 @@ type offsetLookup struct {
 }
 
 func (a *Analyzer) missingOffset(l offsetLookup) {
-	switch a.readOffsetPresence(l.atoms, l.key) {
+	held := a.readOffsetPresence(l.atoms, l.key)
+	if held == present && a.features&FeatureCheckListsAmongShapes != 0 && a.listMayLack(l.atoms, l.key) {
+		held = maybePresent
+	}
+	switch held {
 	case absent:
 		a.report(typed(UndefinedArrayIndex, l.at, l.key.String(), l.array))
 	case maybePresent:
@@ -370,6 +374,14 @@ func (a *Analyzer) missingOffset(l offsetLookup) {
 	case present:
 		a.provenOffsets(l)
 	}
+}
+
+func (a *Analyzer) listMayLack(atoms []types.Type, key types.Type) bool {
+	return literalKey(key) &&
+		slices.ContainsFunc(atoms, func(atom types.Type) bool { return atom.Kind() == types.KindShape }) &&
+		slices.ContainsFunc(atoms, func(atom types.Type) bool {
+			return atom.Kind() == types.KindList && a.atomPresence(atom, key) != present
+		})
 }
 
 func (a *Analyzer) classNamesAsText(t types.Type) types.Type {

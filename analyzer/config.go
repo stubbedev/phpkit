@@ -84,6 +84,9 @@ const (
 	// FeatureTrustCallables keeps what is known of $this when a callable the
 	// analyzer cannot see runs.
 	FeatureTrustCallables
+	// FeatureCheckListsAmongShapes reports an item that a shape holds and a list
+	// in union with it may lack.
+	FeatureCheckListsAmongShapes
 )
 
 const BleedingEdge = FeatureStaticVariablesFromUsages | FeatureClosureSignaturesFromUsages |
@@ -163,7 +166,7 @@ func (c *Config) EnableStrictRules() {
 func (c *Config) EnablePsalmRules() {
 	c.Features |= FeatureReportPurityOverrides | FeatureIgnoreClosedResources | FeatureCheckForeachReferences |
 		FeatureReportMagicMethods | FeatureReportMagicProperties | FeatureReportBuiltinFailures | FeatureCheckCallableUnions |
-		FeatureInferFromValidParts | FeatureReportConditionsOnce | FeatureCheckInstantiatedTypes
+		FeatureInferFromValidParts | FeatureReportConditionsOnce | FeatureCheckInstantiatedTypes | FeatureCheckListsAmongShapes
 	c.Extenders = append(slices.Clone(c.Extenders), RuntimeValues)
 	c.enableGroup(psalmRules)
 	c.Severities[DeprecatedUsage] = Error
