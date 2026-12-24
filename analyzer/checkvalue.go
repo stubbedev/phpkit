@@ -1236,7 +1236,7 @@ func (a *Analyzer) withHeld(container, key, value types.Type) types.Type {
 func (a *Analyzer) withoutOffset(container, key types.Type) types.Type {
 	ar := a.arena
 	literal := literalKey(key)
-	if a.anyOf(container, scalarContainer) {
+	if !a.infersFromValidParts() && a.anyOf(container, scalarContainer) {
 		return ar.UnresolvedMixed()
 	}
 	return ar.Map(container, func(atom types.Type) (types.Type, bool) {

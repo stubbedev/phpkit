@@ -1893,6 +1893,9 @@ func (a *Analyzer) infersFromValidParts() bool { return a.features&FeatureInferF
 func (a *Analyzer) operation(op token.Kind, l, r types.Type) types.Type {
 	ar := a.arena
 	l, r = a.operandType(l), a.operandType(r)
+	if op == token.Plus && a.infersFromValidParts() && a.anyOf(l, isArray) && a.anyOf(r, isArray) {
+		l, r = a.filter(l, isArray), a.filter(r, isArray)
+	}
 	if a.hasNoResult(op, l, r) && (!a.infersFromValidParts() || a.anyOf(l, isArray) || a.anyOf(r, isArray)) {
 		return types.Type{}
 	}

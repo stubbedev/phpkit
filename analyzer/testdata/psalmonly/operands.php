@@ -46,3 +46,21 @@ function outside(int $count, float $rate): float
 {
     return $count + $rate;
 }
+
+/**
+ * @param array<string, string> $names
+ * @param string[]              $all
+ */
+function sums(array $names, array $all, string $class): void
+{
+    foreach ($all + class_uses($class, false) as $used) {
+        echo $used;
+    }
+    $own = class_implements($class, false);
+    foreach ($names as $name) {
+        unset($own[$name]);
+    }
+    foreach ($own ?: [] as $kept) {
+        echo $kept;
+    }
+}

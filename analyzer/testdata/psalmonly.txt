@@ -110,6 +110,7 @@ operands.php:36:41 possibly-null-concatenation string|null is joined to a string
 operands.php:41:36 possibly-null-concatenation string|null is joined to a string, and null becomes an empty string
 operands.php:41:50 possibly-false-concatenation int|false is joined to a string, and false becomes an empty string
 operands.php:47:12 implicit-number-conversion + converts int and float to one type of number
+operands.php:63:14 risky-truthy-falsy-comparison a condition of type array<string, interface-string>|false is false for more than one kind of value
 properties.php:7:16 uninitialized-property property App\Properties\Unset_::$count has no default value and the constructor does not always set it
 properties.php:9:12 unset-property property App\Properties\Unset_::$name has no default value and the constructor does not always set it
 properties.php:21:5 missing-method-contract abstract method App\Properties\Base::build() does not say what its implementations may change
