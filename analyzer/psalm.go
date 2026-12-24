@@ -140,6 +140,7 @@ var (
 	psalmArgument          = []Code{InvalidArgument, PossiblyInvalidArgument}
 	psalmReturnDeclaration = append(slices.Clip(psalmReturnStatement), InvalidReturnDeclaration)
 	psalmReturnStatement   = []Code{InvalidReturnStatement, PossiblyInvalidReturnStatement}
+	psalmTextConversion    = []Code{ArrayToStringConversion, ObjectToStringConversion}
 	psalmMethodCall        = []Code{NullMethodCall, PossiblyNullMethodCall, InvalidMethodCall, PossiblyInvalidMethodCall}
 	psalmPropertyAccess    = []Code{NullPropertyAccess, PossiblyNullPropertyAccess, InvalidPropertyAccess, PossiblyInvalidPropertyAccess}
 	psalmAlwaysOrNever     = []Code{RedundantCondition, ImpossibleCondition}
@@ -380,8 +381,8 @@ var psalmIssueTypes = []identifier{
 	{psalmPossiblyNullArrayAssignment, []Code{InvalidArrayAccess}},
 	{psalmPossiblyNullArrayOffset, append(slices.Clip(psalmArrayOffset), psalmUndefinedIndex...)},
 	{psalmPossiblyFalseReference, psalmMethodCall},
-	{psalmArrayToStringConversion, []Code{ArrayToStringConversion}},
-	{psalmPossiblyInvalidCast, []Code{ArrayToStringConversion}},
+	{psalmArrayToStringConversion, psalmTextConversion},
+	{psalmPossiblyInvalidCast, psalmTextConversion},
 	{psalmRedundantCastGivenDocblockType, []Code{UselessCast}},
 	{psalmRedundantFunctionCallGivenDocblockType, []Code{RedundantFunctionCall, ArrayValuesOfList}},
 	{psalmInvalidDocblockParamName, []Code{UnknownParamTag}},

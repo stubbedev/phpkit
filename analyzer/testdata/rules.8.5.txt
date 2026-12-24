@@ -688,8 +688,8 @@ templatedeclarations.php:140:1 invalid-docblock-tag Rules\TemplateDeclarations\T
 templatedeclarations.php:140:1 template-default-out-of-bound the default string of template Q of Rules\TemplateDeclarations\f is not accepted by its bound int
 templatedeclarations.php:140:1 required-template-after-optional template type C of Rules\TemplateDeclarations\f has no default but follows Q, which has one
 templatedeclarations.php:140:1 invalid-template-variance template type C is declared covariant but occurs in invariant position in the declaration of Rules\TemplateDeclarations\f
-templatedeclarations.php:140:70 array-to-string-conversion interpolation converts Z to a string
-templatedeclarations.php:140:76 array-to-string-conversion interpolation converts Rules\TemplateDeclarations\Out<covariant int> to a string
+templatedeclarations.php:140:70 object-to-string-conversion interpolation cannot convert Z to a string
+templatedeclarations.php:140:76 object-to-string-conversion interpolation cannot convert Rules\TemplateDeclarations\Out<covariant int> to a string
 toowide.php:27:13 non-existent-class class Missing\Client does not exist
 toowide.php:17:24 unread-property private property Rules\TooWide\Properties::$number is never read
 toowide.php:18:24 unread-property private property Rules\TooWide\Properties::$either is never read

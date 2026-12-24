@@ -353,10 +353,10 @@ checkedkeys.php:37:90 possibly-undefined-array-index offset mixed might not exis
 checkedkeys.php:37:90 redundant-condition $list[$n] instanceof C is always true
 checkedkeys.php:38:60 possibly-invalid-array-offset array key $n might have the invalid type mixed
 checkedkeys.php:38:54 possibly-undefined-array-index offset mixed might not exist on array{Checkedkeys\C}|null
-checkedkeys.php:38:54 array-to-string-conversion echo converts Checkedkeys\C to a string
+checkedkeys.php:38:54 object-to-string-conversion echo cannot convert Checkedkeys\C to a string
 checkedkeys.php:39:59 possibly-invalid-array-offset array key $n might have the invalid type mixed
 checkedkeys.php:39:53 possibly-undefined-array-index offset mixed might not exist on array{Checkedkeys\C}|null
-checkedkeys.php:39:53 array-to-string-conversion echo converts Checkedkeys\C to a string
+checkedkeys.php:39:53 object-to-string-conversion echo cannot convert Checkedkeys\C to a string
 checkedkeys.php:37:5 unread-variable variable $u is never read
 checkedkeys.php:38:5 unread-variable variable $u is never read
 checkedkeys.php:39:5 unread-variable variable $u is never read

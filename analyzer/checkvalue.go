@@ -127,27 +127,41 @@ func (a *Analyzer) partsToCheck(t types.Type, keep func(types.Type) bool) types.
 	return t
 }
 
+var stringConversionCodes = codes(ArrayToStringConversion, ObjectToStringConversion)
+
 func (a *Analyzer) convertsToString(t types.Type, context string, at ast.Span) {
 	a.implicitToString(t, at)
 	a.provenText(t, at)
-	if a.convertsMixed(t, context, at) || isUnknown(t) || !a.enabled.has(ArrayToStringConversion) {
+	if a.convertsMixed(t, context, at) || isUnknown(t) || !a.reports(stringConversionCodes) {
 		return
 	}
 	t = a.toCheck(t, a.stringable)
-	if a.misfits(t, a.stringable) {
-		a.report(typed(ArrayToStringConversion, at, context, t))
+	if !a.misfits(t, a.stringable) {
+		return
 	}
+	code := ArrayToStringConversion
+	if a.anyReceiver(t, a.unstringableObject) {
+		code = ObjectToStringConversion
+	}
+	a.report(typed(code, at, context, t))
 }
 
-func (a *Analyzer) misfits(t types.Type, fits func(types.Type) bool) bool {
+func (a *Analyzer) unstringableObject(atom types.Type) bool {
+	return !a.stringable(atom) && !isArray(atom) && (!isIntersection(atom) || !anyPart(atom, isArray))
+}
+
+func (a *Analyzer) anyReceiver(t types.Type, test func(types.Type) bool) bool {
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	a.typeBuf = a.receivers(t, a.typeBuf)
-	atoms := a.typeBuf[mark:]
-	if !slices.ContainsFunc(atoms, func(atom types.Type) bool { return !fits(atom) }) {
+	return slices.ContainsFunc(a.typeBuf[mark:], test)
+}
+
+func (a *Analyzer) misfits(t types.Type, fits func(types.Type) bool) bool {
+	if !a.anyReceiver(t, func(atom types.Type) bool { return !fits(atom) }) {
 		return false
 	}
-	return a.strict&StrictMaybes != 0 || !slices.ContainsFunc(atoms, func(atom types.Type) bool { return fits(atom) || anonymousObject(atom) })
+	return a.strict&StrictMaybes != 0 || !a.anyReceiver(t, func(atom types.Type) bool { return fits(atom) || anonymousObject(atom) })
 }
 
 func (a *Analyzer) destructurable(value types.Type, at ast.Span) bool {

@@ -47,6 +47,7 @@ precision possibly-undefined-array-index          0 / 0       100.0%
 precision invalid-array-access                    0 / 0       100.0%
 precision invalid-operand                         0 / 0       100.0%
 precision array-to-string-conversion              0 / 0       100.0%
+precision object-to-string-conversion             0 / 0       100.0%
 precision deprecated-usage                        0 / 0       100.0%
 precision internal-usage                          0 / 0       100.0%
 precision impure-function-call                    0 / 0       100.0%

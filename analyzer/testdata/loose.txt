@@ -271,7 +271,7 @@ maybes.php:93:21 invalid-argument argument $flag of App\Loose\Arguments::flag ex
 maybes.php:103:18 invalid-array-access offset 0 accessed on int
 maybes.php:125:9 non-existent-method method App\Loose\Circle::radius() does not exist
 maybes.php:127:16 non-existent-property property App\Loose\Circle::$radius does not exist
-maybes.php:142:14 array-to-string-conversion (string) converts App\Loose\Circle to a string
+maybes.php:142:14 object-to-string-conversion (string) cannot convert App\Loose\Circle to a string
 maybes.php:149:9 invalid-return-statement App\Loose\Conversions::flag returns int, declared 8|16
 maybes.php:171:9 invalid-yield App\Loose\Yields::circles yields int, declared App\Loose\Circle
 maybes.php:224:9 invalid-return-statement App\Loose\Items::boxes returns array{App\Loose\Box<int|string>, App\Loose\Box<float>}, declared list<App\Loose\Box<string>>
@@ -347,10 +347,27 @@ stepoperands.php:42:17 invalid-step-operand ++ on 'abc'
 stepoperands.php:43:14 invalid-step-operand -- on array{}
 stepoperands.php:9:1 void-without-effects App\StepOperands\step returns nothing and has no effects
 stringables.php:14:10 array-to-string-conversion (string) converts non-empty-array&callable to a string
-stringables.php:15:10 array-to-string-conversion (string) converts callable&Countable to a string
-stringables.php:18:10 array-to-string-conversion echo converts callable&Countable to a string
-stringables.php:20:13 array-to-string-conversion interpolation converts callable&Countable to a string
+stringables.php:15:10 object-to-string-conversion (string) cannot convert callable&Countable to a string
+stringables.php:18:10 object-to-string-conversion echo cannot convert callable&Countable to a string
+stringables.php:20:13 object-to-string-conversion interpolation cannot convert callable&Countable to a string
 stringables.php:22:10 invalid-operand . on 'a' and callable&Countable
+stringconversions.php:24:15 object-to-string-conversion (string) cannot convert StringConversions\Plain to a string
+stringconversions.php:24:32 object-to-string-conversion (string) cannot convert StringConversions\Suit to a string
+stringconversions.php:24:48 object-to-string-conversion (string) cannot convert StringConversions\Suit::Hearts to a string
+stringconversions.php:24:86 object-to-string-conversion (string) cannot convert Closure to a string
+stringconversions.php:25:10 object-to-string-conversion echo cannot convert StringConversions\Plain to a string
+stringconversions.php:25:18 object-to-string-conversion echo cannot convert StringConversions\Suit to a string
+stringconversions.php:26:5 object-to-string-conversion print cannot convert StringConversions\Plain to a string
+stringconversions.php:27:13 object-to-string-conversion interpolation cannot convert StringConversions\Plain to a string
+stringconversions.php:27:23 object-to-string-conversion interpolation cannot convert StringConversions\Suit to a string
+stringconversions.php:33:15 array-to-string-conversion (string) converts array<int> to a string
+stringconversions.php:33:31 array-to-string-conversion (string) converts array{} to a string
+stringconversions.php:33:44 array-to-string-conversion (string) converts array{1} to a string
+stringconversions.php:34:10 array-to-string-conversion echo converts array<int> to a string
+stringconversions.php:35:5 array-to-string-conversion print converts array{1} to a string
+stringconversions.php:36:13 array-to-string-conversion interpolation converts array<int> to a string
+stringconversions.php:47:15 object-to-string-conversion (string) cannot convert array<int>|StringConversions\Plain to a string
+stringconversions.php:48:11 object-to-string-conversion interpolation cannot convert array<int>|StringConversions\Plain to a string
 templatearguments.php:46:9 invalid-property-assignment-value property $held of App\Loose\TemplateArguments\Paginator expects App\Loose\TemplateArguments\Held<TValue>, App\Loose\TemplateArguments\Held<TSetValue> given
 templatekeywrites.php:46:9 invalid-offset-write offset TKey cannot be written to $this(Loose\TemplateKeyWrites\ArrayKeyNullable<TKey, TValue>)
 traitstrictloose.php:9:23 invalid-argument argument $string of strlen expects string, TraitStrict\Label given

@@ -361,7 +361,7 @@ rough.php:281:16 unproven-member nothing shows that $m names a method that exist
 rough.php:281:5 invalid-return-statement Rough\byName returns mixed, declared string
 rough.php:284:1 missing-iterable-value-type Rough\stringified has parameter $a with no value type in iterable type array
 rough.php:286:12 invalid-operand . on 'x' and array
-rough.php:291:13 array-to-string-conversion interpolation converts object to a string
+rough.php:291:13 object-to-string-conversion interpolation cannot convert object to a string
 rough.php:297:12 possibly-invalid-argument argument $stream of fclose expects resource, resource|false given
 rough.php:298:12 unproven-call nothing shows that fgets accepts these arguments
 rough.php:298:18 possibly-invalid-argument argument $stream of fgets expects resource, closed-resource|false given

@@ -131,6 +131,36 @@ spreads.php:11:20 invalid-argument argument $second of Spreads\Spread::two expec
 spreads.php:12:20 invalid-argument argument $first of Spreads\Spread::two expects int, mixed given
 spreads.php:12:20 invalid-argument argument $second of Spreads\Spread::two expects string, mixed given
 spreads.php:23:16 uncastable-array-values argument #2 of implode expects an array of values castable to string, array<string, mixed> given
+stringconversions.php:24:15 object-to-string-conversion (string) cannot convert StringConversions\Plain to a string
+stringconversions.php:24:32 object-to-string-conversion (string) cannot convert StringConversions\Suit to a string
+stringconversions.php:24:48 object-to-string-conversion (string) cannot convert StringConversions\Suit::Hearts to a string
+stringconversions.php:24:71 object-to-string-conversion (string) cannot convert object to a string
+stringconversions.php:24:86 object-to-string-conversion (string) cannot convert Closure to a string
+stringconversions.php:24:105 object-to-string-conversion (string) cannot convert StringConversions\Plain|null to a string
+stringconversions.php:25:10 object-to-string-conversion echo cannot convert StringConversions\Plain to a string
+stringconversions.php:25:18 object-to-string-conversion echo cannot convert StringConversions\Suit to a string
+stringconversions.php:26:5 object-to-string-conversion print cannot convert StringConversions\Plain to a string
+stringconversions.php:27:13 object-to-string-conversion interpolation cannot convert StringConversions\Plain to a string
+stringconversions.php:27:23 object-to-string-conversion interpolation cannot convert StringConversions\Suit to a string
+stringconversions.php:27:33 object-to-string-conversion interpolation cannot convert StringConversions\Plain|null to a string
+stringconversions.php:24:5 unread-variable variable $casts is never read
+stringconversions.php:33:15 array-to-string-conversion (string) converts array<int> to a string
+stringconversions.php:33:31 array-to-string-conversion (string) converts array{} to a string
+stringconversions.php:33:44 array-to-string-conversion (string) converts array{1} to a string
+stringconversions.php:34:10 array-to-string-conversion echo converts array<int> to a string
+stringconversions.php:35:5 array-to-string-conversion print converts array{1} to a string
+stringconversions.php:36:13 array-to-string-conversion interpolation converts array<int> to a string
+stringconversions.php:33:5 unread-variable variable $casts is never read
+stringconversions.php:47:15 object-to-string-conversion (string) cannot convert array<int>|StringConversions\Plain to a string
+stringconversions.php:47:33 array-to-string-conversion (string) converts array<int>|string to a string
+stringconversions.php:47:49 object-to-string-conversion (string) cannot convert string|StringConversions\Plain to a string
+stringconversions.php:47:67 array-to-string-conversion (string) converts array<int>|StringConversions\Texted to a string
+stringconversions.php:48:11 object-to-string-conversion interpolation cannot convert array<int>|StringConversions\Plain to a string
+stringconversions.php:48:22 array-to-string-conversion interpolation converts array<int>|string to a string
+stringconversions.php:48:31 object-to-string-conversion interpolation cannot convert string|StringConversions\Plain to a string
+stringconversions.php:48:42 array-to-string-conversion interpolation converts array<int>|StringConversions\Texted to a string
+stringconversions.php:47:5 unread-variable variable $casts is never read
+stringconversions.php:57:5 unread-variable variable $casts is never read
 unboundthis.php:3:1 mismatching-docblock-var-type @var of $m is mixed, which the assigned array|string does not allow
 unboundthis.php:4:6 mixed-array-access offset 'a' accessed on mixed
 unboundthis.php:4:6 mixed-conversion echo cannot convert mixed

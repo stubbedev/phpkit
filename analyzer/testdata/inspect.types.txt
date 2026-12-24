@@ -4987,7 +4987,7 @@ closureusages.php:263:13 unread-variable variable $z is never read
 closureusages.php:296:1 missing-iterable-value-type Inspect\ClosureUsages\b5 has parameter $l with no value type in iterable type array
 closureusages.php:313:1 missing-type-arguments Inspect\ClosureUsages\b8 return type with generic Generator but no type arguments
 closureusages.php:321:1 missing-iterable-value-type Inspect\ClosureUsages\b9 return type with no value type in iterable type array
-closureusages.php:351:10 array-to-string-conversion echo converts Closure(1): void to a string
+closureusages.php:351:10 object-to-string-conversion echo cannot convert Closure(1): void to a string
 closureusages.php:352:11 invalid-throw throwing Closure(1): void, which is not Throwable
 closureusages.php:345:15 unused-local-parameter Inspect\ClosureUsages\c3 never uses its parameter $h
 closureusages.php:362:10 redundant-condition $f instanceof \Closure is always true

@@ -1274,7 +1274,7 @@ setness.php:169:16 redundant-empty null in empty() is always empty
 setness.php:170:16 impossible-empty 'a' in empty() is never empty
 setness.php:172:16 impossible-empty $p?->self in empty() is never empty
 setness.php:176:10 non-nullable-coalesce $p on the left side of ?? is always set and never null
-setness.php:176:10 array-to-string-conversion echo converts Checks\Setness\P to a string
+setness.php:176:10 object-to-string-conversion echo cannot convert Checks\Setness\P to a string
 setness.php:177:10 impossible-coalesce $undef on the left side of ?? is always null or undefined
 setness.php:178:10 absent-coalesced-offset $undef['a'] on the left side of ?? is never set
 setness.php:179:10 non-nullable-coalesce $p->int on the left side of ?? is always set and never null
@@ -1285,18 +1285,18 @@ setness.php:189:10 impossible-coalesce $p->alwaysNull on the left side of ?? is 
 setness.php:190:10 non-nullable-coalesce $p->shape['a'] on the left side of ?? is always set and never null
 setness.php:191:10 absent-coalesced-offset $p->shape['c'] on the left side of ?? is never set
 setness.php:192:10 non-nullable-coalesce $p?->self on the left side of ?? is always set and never null
-setness.php:192:10 array-to-string-conversion echo converts Checks\Setness\P to a string
+setness.php:192:10 object-to-string-conversion echo cannot convert Checks\Setness\P to a string
 setness.php:193:10 unnecessary-nullsafe ?-> on $q?->self on the left side of ?? is unnecessary: use -> instead
-setness.php:193:10 array-to-string-conversion echo converts 1|Checks\Setness\P to a string
+setness.php:193:10 object-to-string-conversion echo cannot convert 1|Checks\Setness\P to a string
 setness.php:194:10 unnecessary-nullsafe ?-> on $q?->next on the left side of ?? is unnecessary: use -> instead
-setness.php:194:10 array-to-string-conversion echo converts 1|Checks\Setness\P to a string
+setness.php:194:10 object-to-string-conversion echo cannot convert 1|Checks\Setness\P to a string
 setness.php:196:10 non-nullable-coalesce P::$st on the left side of ?? is always set and never null
 setness.php:198:10 absent-coalesced-offset $s['a'] on the left side of ?? is never set
 setness.php:200:10 non-nullable-coalesce $_GET on the left side of ?? is always set and never null
 setness.php:200:10 array-to-string-conversion echo converts array<mixed> to a string
 setness.php:202:10 non-nullable-coalesce $p->promotedRo on the left side of ?? is always set and never null
 setness.php:203:10 non-nullable-coalesce c(...) on the left side of ?? is always set and never null
-setness.php:203:10 array-to-string-conversion echo converts Closure(Checks\Setness\P, Checks\Setness\P|null, string, int, int|null): void to a string
+setness.php:203:10 object-to-string-conversion echo cannot convert Closure(Checks\Setness\P, Checks\Setness\P|null, string, int, int|null): void to a string
 setness.php:204:10 non-existent-property property Closure::$x does not exist
 setness.php:206:10 impossible-coalesce $n on the left side of ?? is always null or undefined
 setness.php:208:5 non-nullable-coalesce $p->int on the left side of ?? is always set and never null
@@ -1617,9 +1617,9 @@ values.php:66:10 invalid-operand . on 'x' and array
 values.php:68:10 invalid-operand . on string and Checks\Values\Box
 values.php:71:1 missing-iterable-value-type Checks\Values\conversions has parameter $list with no value type in iterable type array
 values.php:73:10 array-to-string-conversion echo converts array to a string
-values.php:75:5 array-to-string-conversion print converts Checks\Values\Box to a string
-values.php:77:10 array-to-string-conversion (string) converts object|null to a string
-values.php:78:14 array-to-string-conversion interpolation converts Checks\Values\Box to a string
+values.php:75:5 object-to-string-conversion print cannot convert Checks\Values\Box to a string
+values.php:77:10 object-to-string-conversion (string) cannot convert object|null to a string
+values.php:78:14 object-to-string-conversion interpolation cannot convert Checks\Values\Box to a string
 values.php:87:5 invalid-yield Checks\Values\produce yields 1, declared string
 values.php:88:5 invalid-yield Checks\Values\produce yields 'key', declared int
 values.php:91:1 missing-iterable-value-type Checks\Values\replaced has parameter $many with no value type in iterable type array
@@ -1641,10 +1641,10 @@ values.php:136:9 impossible-condition array_key_exists('x', $byNumber) is always
 values.php:139:15 impossible-isset $list[-1] in isset() is never set
 values.php:148:16 redundant-empty $list['q'] in empty() is always empty
 values.php:149:14 undefined-array-index offset 'q' does not exist on list<string>
-values.php:155:10 array-to-string-conversion echo converts callable to a string
-values.php:156:10 array-to-string-conversion (string) converts callable to a string
-values.php:157:13 array-to-string-conversion interpolation converts callable to a string
-values.php:158:10 array-to-string-conversion echo converts callable|int to a string
+values.php:155:10 object-to-string-conversion echo cannot convert callable to a string
+values.php:156:10 object-to-string-conversion (string) cannot convert callable to a string
+values.php:157:13 object-to-string-conversion interpolation cannot convert callable to a string
+values.php:158:10 object-to-string-conversion echo cannot convert callable|int to a string
 values.php:167:10 invalid-operand / on int and 0
 values.php:168:10 invalid-operand % on int and bool
 values.php:169:10 invalid-operand / on int and null
@@ -1673,13 +1673,13 @@ values.php:204:10 invalid-operand & on string and string|false
 values.php:215:21 invalid-argument argument $string of str_repeat expects string, object&callable given
 values.php:216:17 invalid-argument argument $num1 of intdiv expects int, object&callable given
 values.php:220:21 invalid-argument argument $string of str_repeat expects string, callable&Countable given
-values.php:231:10 array-to-string-conversion (string) converts object&callable to a string
+values.php:231:10 object-to-string-conversion (string) cannot convert object&callable to a string
 values.php:232:10 array-to-string-conversion (string) converts non-empty-array&callable to a string
-values.php:233:10 array-to-string-conversion (string) converts callable&Countable to a string
-values.php:235:10 array-to-string-conversion echo converts object&callable to a string
-values.php:236:10 array-to-string-conversion echo converts callable&Countable to a string
-values.php:237:13 array-to-string-conversion interpolation converts object&callable to a string
-values.php:238:13 array-to-string-conversion interpolation converts callable&Countable to a string
+values.php:233:10 object-to-string-conversion (string) cannot convert callable&Countable to a string
+values.php:235:10 object-to-string-conversion echo cannot convert object&callable to a string
+values.php:236:10 object-to-string-conversion echo cannot convert callable&Countable to a string
+values.php:237:13 object-to-string-conversion interpolation cannot convert object&callable to a string
+values.php:238:13 object-to-string-conversion interpolation cannot convert callable&Countable to a string
 values.php:239:10 invalid-operand . on 'a' and object&callable
 values.php:240:10 invalid-operand . on 'a' and callable&Countable
 values.php:242:10 invalid-operand . on 'a' and object

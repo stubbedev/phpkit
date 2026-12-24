@@ -1894,7 +1894,7 @@ exceptionhandlers.php:45:9 non-boolean-condition ! expects a boolean, array<int>
 exceptionhandlers.php:47:10 possibly-undefined-variable variable $kk might not be defined
 exceptionhandlers.php:51:60 non-boolean-condition ! expects a boolean, callable|null given
 exceptionhandlers.php:53:9 non-boolean-condition ! expects a boolean, callable|null given
-exceptionhandlers.php:54:10 array-to-string-conversion echo converts callable to a string
+exceptionhandlers.php:54:10 object-to-string-conversion echo cannot convert callable to a string
 excludedassertions.php:49:40 impossible-condition self::allowed($type) is always false
 excludedassertions.php:78:16 impossible-condition $type instanceof NamedObject is always false
 excludedclassnames.php:19:41 impossible-condition $c::class === TNonEmptyLiteral::class is always false
@@ -1987,7 +1987,7 @@ failedarguments.php:67:36 mixed-method-call method x() called on mixed
 failedarguments.php:67:5 unresolvable-template-type Failedarguments\tap cannot infer its template type T from the arguments
 failedarguments.php:68:9 invalid-function-call invoking Failedarguments\Disk, which is not callable
 failedarguments.php:68:37 mixed-method-call method x() called on mixed
-failedarguments.php:69:9 array-to-string-conversion (string) converts Failedarguments\Disk to a string
+failedarguments.php:69:9 object-to-string-conversion (string) cannot convert Failedarguments\Disk to a string
 failedarguments.php:69:44 mixed-method-call method x() called on mixed
 failedarguments.php:69:5 unresolvable-template-type Failedarguments\tap cannot infer its template type T from the arguments
 failedarguments.php:70:9 mixed-class-constant-fetch constant X fetched on mixed
@@ -2000,9 +2000,9 @@ failedarguments.php:72:47 mixed-method-call method x() called on mixed
 failedarguments.php:72:5 unresolvable-template-type Failedarguments\tap cannot infer its template type T from the arguments
 failedresults.php:13:6 non-existent-class class Nope\Cls does not exist
 failedresults.php:13:3 unresolvable-template-type Failedresults\id cannot infer its template type T from the arguments
-failedresults.php:14:6 array-to-string-conversion (string) converts Failedresults\S::A to a string
+failedresults.php:14:6 object-to-string-conversion (string) cannot convert Failedresults\S::A to a string
 failedresults.php:14:3 unresolvable-template-type Failedresults\id cannot infer its template type T from the arguments
-failedresults.php:15:6 array-to-string-conversion (string) converts Failedresults\E|Failedresults\F to a string
+failedresults.php:15:6 object-to-string-conversion (string) cannot convert Failedresults\E|Failedresults\F to a string
 failedresults.php:15:3 unresolvable-template-type Failedresults\id cannot infer its template type T from the arguments
 failedresults.php:16:3 unresolvable-template-type Failedresults\id cannot infer its template type T from the arguments
 failedresults.php:17:6 invalid-function-call invoking Failedresults\F, which is not callable
@@ -2968,18 +2968,18 @@ iteratedpairs.php:14:18 unused-foreach-value foreach value $v is never read
 iteratedtemplates.php:15:24 unused-foreach-key foreach key $k is never read
 iteratedtemplates.php:53:14 invalid-iterator foreach over U, which is not iterable
 iteratedtemplates.php:54:14 mixed-conversion echo cannot convert mixed
-iteratedtemplates.php:57:14 array-to-string-conversion echo converts IteratedTemplates\Node to a string
+iteratedtemplates.php:57:14 object-to-string-conversion echo cannot convert IteratedTemplates\Node to a string
 iteratedtemplates.php:62:31 non-existent-property property IteratedTemplates\Node::$missing does not exist
 iteratedtemplates.php:62:10 array-to-string-conversion echo converts array<(int|string), mixed> to a string
-iteratedtemplates.php:72:18 array-to-string-conversion echo converts IteratedTemplates\Node to a string
+iteratedtemplates.php:72:18 object-to-string-conversion echo cannot convert IteratedTemplates\Node to a string
 iteratedtemplates.php:83:20 possibly-undefined-array-index offset 'b' might not exist on T
 iteratedtemplates.php:84:10 undefined-array-index offset 'c' does not exist on T
 iteratedtemplates.php:84:10 mixed-conversion echo cannot convert mixed
 iteratedtemplates.php:85:9 redundant-condition $shape !== [] is always true
-iteratedtemplates.php:86:14 array-to-string-conversion echo converts IteratedTemplates\Node to a string
-iteratedtemplates.php:97:14 array-to-string-conversion echo converts IteratedTemplates\Node to a string
-iteratedtemplates.php:100:14 array-to-string-conversion echo converts IteratedTemplates\Node to a string
-iteratedtemplates.php:110:10 array-to-string-conversion echo converts IteratedTemplates\Node|null to a string
+iteratedtemplates.php:86:14 object-to-string-conversion echo cannot convert IteratedTemplates\Node to a string
+iteratedtemplates.php:97:14 object-to-string-conversion echo cannot convert IteratedTemplates\Node to a string
+iteratedtemplates.php:100:14 object-to-string-conversion echo cannot convert IteratedTemplates\Node to a string
+iteratedtemplates.php:110:10 object-to-string-conversion echo cannot convert IteratedTemplates\Node|null to a string
 iteratedunknowns.php:10:20 non-existent-class class IteratedUnknowns\Missing does not exist
 iteratedunknowns.php:12:14 non-existent-class class IteratedUnknowns\Missing does not exist
 iteratedunknowns.php:19:18 non-existent-class class IteratedUnknowns\Missing does not exist
@@ -4239,8 +4239,8 @@ objectshapeacceptance.php:110:9 invalid-property-assignment-value property $numb
 objectshapeacceptance.php:111:9 invalid-property-assignment-value property $number of ObjectShapeAcceptance\Holder expects object{n: int}, object{n: string} given
 objectshapeacceptance.php:112:9 invalid-property-assignment-value property $number of ObjectShapeAcceptance\Holder expects object{n: int}, object{more: int} given
 objectshapeacceptance.php:34:20 missing-property-type property class@anonymoustestdata/reference/objectshapeacceptance.php:831::$n has no type
-objectshapestrings.php:17:19 array-to-string-conversion interpolation converts object{a: int} to a string
-objectshapestrings.php:17:33 array-to-string-conversion interpolation converts object{a: int}|string to a string
+objectshapestrings.php:17:19 object-to-string-conversion interpolation cannot convert object{a: int} to a string
+objectshapestrings.php:17:33 object-to-string-conversion interpolation cannot convert object{a: int}|string to a string
 objectshapewrites.php:30:5 unwritable-property property object{tags: array<string, int>, deep: array<string, array<int, int>>, n: int, list: list<int>, text: string, inner: object{list: list<int>}}::$tags cannot be written
 objectshapewrites.php:31:5 unwritable-property property object{tags: array<string, int>, deep: array<string, array<int, int>>, n: int, list: list<int>, text: string, inner: object{list: list<int>}}::$deep cannot be written
 objectshapewrites.php:32:5 unwritable-property property object{tags: array<string, int>, deep: array<string, array<int, int>>, n: int, list: list<int>, text: string, inner: object{list: list<int>}}::$list cannot be written
@@ -5304,6 +5304,36 @@ statictruthiness.php:38:98 non-boolean-condition ? expects a boolean, int<0, max
 statictruthiness.php:38:98 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Statictruthiness\FF given
 statictruthiness.php:38:140 non-boolean-condition ? expects a boolean, int<0, max> given
 statictruthiness.php:38:140 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Statictruthiness\FF given
+stringconversions.php:24:15 object-to-string-conversion (string) cannot convert StringConversions\Plain to a string
+stringconversions.php:24:32 object-to-string-conversion (string) cannot convert StringConversions\Suit to a string
+stringconversions.php:24:48 object-to-string-conversion (string) cannot convert StringConversions\Suit::Hearts to a string
+stringconversions.php:24:71 object-to-string-conversion (string) cannot convert object to a string
+stringconversions.php:24:86 object-to-string-conversion (string) cannot convert Closure to a string
+stringconversions.php:24:105 object-to-string-conversion (string) cannot convert StringConversions\Plain|null to a string
+stringconversions.php:25:10 object-to-string-conversion echo cannot convert StringConversions\Plain to a string
+stringconversions.php:25:18 object-to-string-conversion echo cannot convert StringConversions\Suit to a string
+stringconversions.php:26:5 object-to-string-conversion print cannot convert StringConversions\Plain to a string
+stringconversions.php:27:13 object-to-string-conversion interpolation cannot convert StringConversions\Plain to a string
+stringconversions.php:27:23 object-to-string-conversion interpolation cannot convert StringConversions\Suit to a string
+stringconversions.php:27:33 object-to-string-conversion interpolation cannot convert StringConversions\Plain|null to a string
+stringconversions.php:24:5 unread-variable variable $casts is never read
+stringconversions.php:33:15 array-to-string-conversion (string) converts array<int> to a string
+stringconversions.php:33:31 array-to-string-conversion (string) converts array{} to a string
+stringconversions.php:33:44 array-to-string-conversion (string) converts array{1} to a string
+stringconversions.php:34:10 array-to-string-conversion echo converts array<int> to a string
+stringconversions.php:35:5 array-to-string-conversion print converts array{1} to a string
+stringconversions.php:36:13 array-to-string-conversion interpolation converts array<int> to a string
+stringconversions.php:33:5 unread-variable variable $casts is never read
+stringconversions.php:47:15 object-to-string-conversion (string) cannot convert array<int>|StringConversions\Plain to a string
+stringconversions.php:47:33 array-to-string-conversion (string) converts array<int>|string to a string
+stringconversions.php:47:49 object-to-string-conversion (string) cannot convert string|StringConversions\Plain to a string
+stringconversions.php:47:67 array-to-string-conversion (string) converts array<int>|StringConversions\Texted to a string
+stringconversions.php:48:11 object-to-string-conversion interpolation cannot convert array<int>|StringConversions\Plain to a string
+stringconversions.php:48:22 array-to-string-conversion interpolation converts array<int>|string to a string
+stringconversions.php:48:31 object-to-string-conversion interpolation cannot convert string|StringConversions\Plain to a string
+stringconversions.php:48:42 array-to-string-conversion interpolation converts array<int>|StringConversions\Texted to a string
+stringconversions.php:47:5 unread-variable variable $casts is never read
+stringconversions.php:57:5 unread-variable variable $casts is never read
 subclassreceivers.php:38:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Subclassreceivers\Fulfilled<int>|Subclassreceivers\Promised<string> given
 subclassreceivers.php:39:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Subclassreceivers\Promised<int> given
 subclassreceivers.php:40:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string given

@@ -65,6 +65,7 @@ const (
 	InvalidArrayAccess
 	InvalidOperand
 	ArrayToStringConversion
+	ObjectToStringConversion
 	DeprecatedUsage
 	InternalUsage
 	MissingThrowsDocblock
@@ -454,6 +455,7 @@ const (
 	codeInvalidArrayAccess                     = "invalid-array-access"
 	codeInvalidOperand                         = "invalid-operand"
 	codeArrayToStringConversion                = "array-to-string-conversion"
+	codeObjectToStringConversion               = "object-to-string-conversion"
 	codeDeprecatedUsage                        = "deprecated-usage"
 	codeInternalUsage                          = "internal-usage"
 	codeMissingThrowsDocblock                  = "missing-throws-docblock"
@@ -838,6 +840,7 @@ const (
 	psalmInvalidArrayAccess                     = "InvalidArrayAccess"
 	psalmInvalidOperand                         = "InvalidOperand"
 	psalmArrayToStringConversion                = "InvalidCast"
+	psalmObjectToStringConversion               = psalmArrayToStringConversion
 	psalmDeprecatedUsage                        = "DeprecatedMethod"
 	psalmInternalUsage                          = "InternalMethod"
 	psalmMissingThrowsDocblock                  = "MissingThrowsDocblock"
@@ -1204,6 +1207,7 @@ const (
 	msgInvalidArrayAccess              = "offset %s accessed on %s"
 	msgInvalidOperand                  = "%s on %s and %s"
 	msgArrayToStringConversion         = "%s converts %s to a string"
+	msgObjectToStringConversion        = "%s cannot convert %s to a string"
 	msgDeprecatedUsage                 = "%s is deprecated"
 	msgForbiddenFunction               = "%s() is a debugging or shell function"
 	msgInternalUsage                   = "%s is internal"
@@ -1439,6 +1443,7 @@ var codeTable = [MaxCodes]codeInfo{
 	InvalidArrayAccess:                     {codeInvalidArrayAccess, psalmInvalidArrayAccess, 3, shapeNameType, msgInvalidArrayAccess},
 	InvalidOperand:                         {codeInvalidOperand, psalmInvalidOperand, 2, shapeReturn, msgInvalidOperand},
 	ArrayToStringConversion:                {codeArrayToStringConversion, psalmArrayToStringConversion, 2, shapeNameType, msgArrayToStringConversion},
+	ObjectToStringConversion:               {codeObjectToStringConversion, psalmObjectToStringConversion, 2, shapeNameType, msgObjectToStringConversion},
 	DeprecatedUsage:                        {codeDeprecatedUsage, psalmDeprecatedUsage, optional, shapeName, msgDeprecatedUsage},
 	InternalUsage:                          {codeInternalUsage, psalmInternalUsage, 2, shapeName, msgInternalUsage},
 	MissingThrowsDocblock:                  {codeMissingThrowsDocblock, psalmMissingThrowsDocblock, optional, shapeNameType, msgMissingThrowsDocblock},

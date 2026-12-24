@@ -758,6 +758,7 @@ var (
 	argumentCount       = []Code{TooFewArguments, TooManyArguments}
 	argumentType        = []Code{InvalidArgument, PossiblyInvalidArgument, UncastableArrayValues, InvalidPlaceholderValue}
 	returnType          = []Code{InvalidReturnStatement, PossiblyInvalidReturnStatement}
+	textConversion      = []Code{ArrayToStringConversion, ObjectToStringConversion, MixedConversion}
 	methodOnNonObject   = []Code{NullMethodCall, PossiblyNullMethodCall, InvalidMethodCall, PossiblyInvalidMethodCall, MixedMethodCall}
 	readOnNonObject     = []Code{NullPropertyAccess, PossiblyNullPropertyAccess, InvalidPropertyAccess, PossiblyInvalidPropertyAccess, MixedPropertyAccess}
 	invalidDocblock     = []Code{InvalidDocblock}
@@ -867,12 +868,12 @@ var phpstanIdentifiers = []identifier{
 	{idOffsetNonAccessible, []Code{InvalidArrayAccess, MixedArrayAccess}},
 	{idBinaryOpInvalid, []Code{InvalidOperand}},
 	{idAssignOpInvalid, []Code{InvalidOperand}},
-	{idEchoNonString, []Code{ArrayToStringConversion, MixedConversion}},
-	{idPrintNonString, []Code{ArrayToStringConversion, MixedConversion}},
-	{idCastString, []Code{ArrayToStringConversion, MixedConversion}},
+	{idEchoNonString, textConversion},
+	{idPrintNonString, textConversion},
+	{idCastString, textConversion},
 	{idCastInt, []Code{MixedConversion}},
 	{idCastDouble, []Code{MixedConversion}},
-	{idEncapsedStringPart, []Code{ArrayToStringConversion, MixedConversion}},
+	{idEncapsedStringPart, textConversion},
 	{idGeneratorValueType, []Code{InvalidYield}},
 	{idGeneratorKeyType, []Code{InvalidYield}},
 	{idParameterPhpDocType, []Code{MismatchingDocblockParamType}},

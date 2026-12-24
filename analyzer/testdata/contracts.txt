@@ -194,7 +194,7 @@ phpstantags.php:59:5 invalid-docblock-tag @phpstan-self-out of DocTags\MixesTrai
 phpstantags.php:81:13 redundant-condition $a is always true
 phpstantags.php:86:13 redundant-condition $b is always true
 phpstantags.php:126:5 invalid-docblock-tag DocTags\Tr is a trait, not a class
-phpstantags.php:126:10 array-to-string-conversion echo converts DocTags\Tr to a string
+phpstantags.php:126:10 object-to-string-conversion echo cannot convert DocTags\Tr to a string
 phpstantags.php:128:5 invalid-docblock-tag DocTags\Tr is a trait, not a class
 phpstantags.php:130:5 invalid-docblock-tag DocTags\Tr is a trait, not a class
 phpstantags.php:128:5 unread-variable variable $y is never read

@@ -47,6 +47,7 @@ precision possibly-undefined-array-index 1.000
 precision invalid-array-access 1.000
 precision invalid-operand 1.000
 precision array-to-string-conversion 1.000
+precision object-to-string-conversion 1.000
 precision deprecated-usage 1.000
 precision internal-usage 1.000
 precision impure-function-call 1.000
