@@ -7,8 +7,27 @@ $this->app['migrator']->path('four') => ["/app/four"], known: true
 $this->app->make(Migrator::class)->path(path: 'five') => ["/app/five"], known: true
 $this->app->make(Migrator::class) => [], known: true
 App::make('migrator')->path($dir) => [], known: false
+App::make('migrator') => [], known: true
 $registry->path('six') => ["/app/six"], known: true
 $this->path('not') => [], known: true
 app('files')->path('not') => [], known: true
 $package->runsMigrations() => [], known: false
 $package->hasMigration('create_bills_table') => [], known: true
+Artisan::call('migrate', ['--path' => 'database/migrations/tenant']) => ["/app/database/migrations/tenant"], known: true
+Artisan::call('migrate:fresh', ['--path' => ['seven', '/abs/eight'], '--force' => true]) => ["/app/seven" "/app/abs/eight"], known: true
+\Illuminate\Support\Facades\Artisan::call('migrate', ['--path' => '/abs/nine', '--realpath' => true]) => ["/abs/nine"], known: true
+Artisan::call('migrate', ['--path' => [$dir]]) => [], known: false
+Artisan::call('migrate', ['--path' => 'ten', '--realpath' => $dir]) => ["/app/ten"], known: false
+Artisan::call('migrate --path=eleven --path twelve --realpath') => ["/app/eleven" "/app/twelve"], known: true
+Artisan::call('migrate --path="quoted"') => [], known: false
+Artisan::call('migrate --path=ignored', ['--force' => true]) => [], known: true
+Artisan::call('migrate', ['--force' => true]) => [], known: true
+Artisan::call('migrate', ['--path' => '']) => [], known: true
+Artisan::call('migrate', $dir) => [], known: false
+Artisan::call('migrate:rollback', ['--path' => 'not']) => [], known: true
+Artisan::call('cache:clear') => [], known: true
+Artisan::queue('migrate', ['--path' => 'thirteen']) => ["/app/thirteen"], known: true
+$this->call('migrate', ['--path' => 'fourteen']) => ["/app/fourteen"], known: true
+$this->call('migrate --path=fifteen') => [], known: true
+$this->artisan('migrate --path=sixteen') => ["/app/sixteen"], known: true
+Other::call('migrate', ['--path' => 'not']) => [], known: true

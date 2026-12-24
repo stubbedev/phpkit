@@ -38,6 +38,7 @@ models.php:53 $type21 = Note::factory()->hasTags(3)->create() => App\Models\Note
 models.php:58 $key = $bill->id => int<0, max>
 models.php:59 $reference = $bill->reference => string
 models.php:60 $amount = $bill->amount => int|null
+models.php:61 $paid = $bill->paid => bool
 models.php:10:1 void-without-effects App\Http\attributes returns nothing and has no effects
 models.php:56:1 void-without-effects App\Http\loaded returns nothing and has no effects
 Note.php:62 $type1 = $note => App\Models\Note

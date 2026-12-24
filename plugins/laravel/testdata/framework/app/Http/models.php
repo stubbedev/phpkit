@@ -58,4 +58,5 @@ function loaded(Bill $bill): void
     $key = $bill->id;
     $reference = $bill->reference;
     $amount = $bill->amount;
+    $paid = $bill->paid;
 }

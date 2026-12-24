@@ -20,6 +20,7 @@ const (
 
 func (found *Findings) walk(f *phpfile.File, root ast.Node, params map[string]string) {
 	ast.Walk(root, func(n ast.Node) bool {
+		found.migrates = found.migrates || discovery.RegistersMigrations(f, n)
 		switch n.Kind() {
 		case ast.KindStaticCall:
 			call := ast.Narrow[ast.StaticCall](n)
@@ -31,7 +32,6 @@ func (found *Findings) walk(f *phpfile.File, root ast.Node, params map[string]st
 			}
 			found.binding(f, call)
 			found.contextual(f, call)
-			found.migrates = found.migrates || discovery.RegistersMigrations(f, call)
 		case ast.KindMethod:
 			m := ast.Narrow[ast.Method](n)
 			if n.ID() != root.ID() && !m.Body().IsNil() {

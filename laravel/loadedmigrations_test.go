@@ -33,8 +33,8 @@ func TestLoadedMigrations(t *testing.T) {
 	}()
 	var b strings.Builder
 	ast.Walk(f.Tree.Program().Node(), func(n ast.Node) bool {
-		if call, ok := ast.As[ast.MethodCall](n); ok {
-			paths, known := laravel.Environment{Root: loadedMigrationsRoot}.LoadedMigrations(f, call)
+		if n.Kind() == ast.KindMethodCall || n.Kind() == ast.KindStaticCall {
+			paths, known := laravel.Environment{Root: loadedMigrationsRoot}.LoadedMigrations(f, n)
 			for i, path := range paths {
 				paths[i] = filepath.ToSlash(path)
 			}
