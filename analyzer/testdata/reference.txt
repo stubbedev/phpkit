@@ -4977,6 +4977,8 @@ statictruthiness.php:38:140 invalid-argument argument $values of PHPStan\dumpTyp
 subclassreceivers.php:38:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Subclassreceivers\Fulfilled<int>|Subclassreceivers\Promised<string> given
 subclassreceivers.php:39:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Subclassreceivers\Promised<int> given
 subclassreceivers.php:40:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string given
+templateclassnew.php:15:11 possibly-invalid-throw throwing (TValue&TException)|object|TException, which might not be Throwable
+templateclassnew.php:24:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, T given
 templateconditions.php:9:88 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Templateconditions\Box<int|string> given
 templateconditions.php:13:83 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int|string given
 templateconditions.php:16:103 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int|string given

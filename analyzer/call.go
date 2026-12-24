@@ -2507,8 +2507,23 @@ func (a *Analyzer) classObject(t types.Type) (types.Type, bool) {
 		if k, ok := a.classNamed(t.Literal()); ok {
 			return a.arena.Named(k.Name(), types.Exact), true
 		}
+	case types.KindTemplate:
+		return a.classObjects(t.Bound()), false
 	}
 	return types.Type{}, false
+}
+
+func (a *Analyzer) classObjects(t types.Type) types.Type {
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	for atom := range t.Atoms() {
+		object, _ := a.classObject(atom)
+		if object.IsNil() {
+			return types.Type{}
+		}
+		a.typeBuf = append(a.typeBuf, object)
+	}
+	return a.arena.Union(a.typeBuf[mark:]...)
 }
 
 func (a *Analyzer) className(name ast.Name, s *scope) (string, bool) {
