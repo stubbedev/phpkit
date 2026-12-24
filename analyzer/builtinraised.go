@@ -51,6 +51,10 @@ const (
 	functionSocketAddrinfoLookup   = "socket_addrinfo_lookup"
 	classNumberFormatter           = "NumberFormatter"
 	methodCreate                   = "create"
+	classRelayTable                = `Relay\Table`
+	methodRecordMetrics            = "recordMetrics"
+	statsFieldMarks                = "+~="
+	mostStatsFields                = 256
 
 	packCodes           = "aAhHcCsSnvlLNViIqQJPfgGdeExXZ@"
 	packRepeats         = "0123456789*"
@@ -184,6 +188,29 @@ var raisedByMethods = map[builtinMethod]raisedError{
 	{classSplFileObject, functionFputcsv}:     controlsCSV(secondArg),
 	{classSplFileObject, methodSetCSVControl}: controlsCSV(firstArg),
 	{classNumberFormatter, methodCreate}:      raises(namesLocale),
+	{classRelayTable, methodRecordMetrics}:    raises(recordsMetrics),
+}
+
+// recordsMetrics tells whether Relay\Table::recordMetrics() is given a
+// retention that is a multiple of the resolution, and fields it can keep.
+func recordsMetrics(c thrownCall) bool {
+	return c.holds(thirdArg, func(retention types.Type) bool {
+		return isIntLit(retention) && c.holds(secondArg, func(resolution types.Type) bool {
+			return isIntLit(resolution) && resolution.IntValue() > 0 && retention.IntValue()%resolution.IntValue() == 0
+		})
+	}) && c.holds(fourthArg, statsFields)
+}
+
+func statsFields(atom types.Type) bool {
+	if !sealedShape(atom) || !atom.NonEmpty() || atom.Len() > mostStatsFields {
+		return false
+	}
+	for item := range atom.Elems() {
+		if name, ok := item.Key().StringValue(); !ok || name == token.TextNone || strings.IndexByte(statsFieldMarks, name[0]) < 0 {
+			return false
+		}
+	}
+	return true
 }
 
 // controlsCSV is for the functions that take a separator, an enclosure and an

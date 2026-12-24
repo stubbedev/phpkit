@@ -4225,8 +4225,9 @@ class Table
     public static function getMetrics($key, $from, $to, $namespace) {}
 
     /**
-     * @param string|int|array<string|int> $pattern
+     * @param scalar|null|\Stringable $pattern
      * @throws \ErrorException
+     * @throws \Error
      */
     public static function keys($pattern, $namespace) {}
 
@@ -4235,6 +4236,26 @@ class Table
      * @param int<1, max> $retention
      */
     public static function recordMetrics($key, $resolution, $retention, $metrics, $timestamp, $namespace) {}
+}
+
+}
+
+namespace Relay\Cluster {
+
+class FullscanGenerator
+{
+    /** @throws \Error */
+    public function __construct() {}
+}
+
+}
+
+namespace Relay\Table {
+
+class FullscanGenerator
+{
+    /** @throws \Error */
+    public function __construct() {}
 }
 
 }

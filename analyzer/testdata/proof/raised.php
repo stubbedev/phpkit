@@ -133,3 +133,14 @@ function children(\RecursiveArrayIterator $array, \RecursiveIteratorIterator $ne
     $xml->current();
     $xml->key();
 }
+
+function relay(): void
+{
+    new \Relay\Cluster\FullscanGenerator();
+    \Relay\Table::keys(['a']);
+    \Relay\Table::keys([]);
+    \Relay\Table::recordMetrics('k', 3, 4, ['+a' => 1]);
+    \Relay\Table::recordMetrics('k', 2, 4, ['a' => 1]);
+    \Relay\Table::recordMetrics('k', 2, 4, ['+a' => 1, '~b' => 2.5]);
+    \Couchbase\Extension\createTransactions();
+}
