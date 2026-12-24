@@ -1540,9 +1540,12 @@ func (a *Analyzer) bothRan(b ast.Binary, s *scope, truthy bool) {
 
 func (a *Analyzer) rerun(e ast.Expr, s *scope) decision {
 	mark := len(a.flow.evaluated)
+	outer := a.rerunning
+	a.rerunning = true
 	a.quiet++
 	a.expr(e, s)
 	a.quiet--
+	a.rerunning = outer
 	truth := a.truthAfter(e)
 	a.flow.evaluated = a.flow.evaluated[:mark]
 	return truth

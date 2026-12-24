@@ -91,6 +91,9 @@ func (a *Analyzer) settle(e ast.Expr, s *scope) types.Type {
 	mark := len(a.flow.evaluated)
 	if taken, ok := s.effectOf(e); ok {
 		a.flow.evaluated = append(a.flow.evaluated, taken)
+		if a.rerunning {
+			a.writeAgain(e, taken, s)
+		}
 		return taken.typ
 	}
 	threw := a.entersThrowing()
@@ -140,6 +143,20 @@ func (a *Analyzer) settle(e ast.Expr, s *scope) types.Type {
 		s.effects = append(s.effects, result)
 	}
 	return t
+}
+
+// writeAgain stores what a compound write or a step left in its operand, for a
+// scope that also joins the paths that never ran it.
+func (a *Analyzer) writeAgain(e ast.Expr, taken evaluation, s *scope) {
+	operand, op, steps := stepped(e)
+	switch {
+	case !steps:
+		a.assign(ast.Narrow[ast.Assign](e).Target(), taken.valued, s)
+	case e.Kind() == ast.KindPostfix:
+		a.assign(operand, taken.each(func(t types.Type) types.Type { return a.stepped(op, t) }), s)
+	default:
+		a.assign(operand, taken.valued, s)
+	}
 }
 
 func compounds(e ast.Expr) bool {

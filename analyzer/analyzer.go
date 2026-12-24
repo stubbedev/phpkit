@@ -55,6 +55,7 @@ type Analyzer struct {
 	explicitThrows  int
 	quiet           int
 	performing      int
+	rerunning       bool
 	disjuncts       int
 	connected       []ast.Binary
 	awaited         ast.Expr

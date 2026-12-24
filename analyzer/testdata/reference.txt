@@ -1307,6 +1307,25 @@ conditionalchildreturns.php:34:3 incompatible-return-type Nf\Q::then returns ($f
 conditionalchildreturns.php:43:3 incompatible-return-type Nf\F::then returns ($f is null ? Nf\F<V, R> : Nf\PI<A, R>), which the overridden Nf\PI<($f is null ? V : A), R> does not cover
 conditionalchildreturns.php:52:3 incompatible-return-type Nf\G::then returns Nf\PI<A|V, R>, which the overridden Nf\PI<($f is null ? V : A), R> does not cover
 conditionalchildreturns.php:60:3 incompatible-return-type Nf\H::then returns Nf\PI<A, int>, which the overridden Nf\PI<($f is null ? V : A), int> does not cover
+connectedwrites.php:5:15 invalid-operand & on mixed and 5
+connectedwrites.php:5:9 non-boolean-condition && expects a boolean, int<0, 5> given
+connectedwrites.php:5:44 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int<1, 5> given
+connectedwrites.php:6:9 non-boolean-condition && expects a boolean, int given
+connectedwrites.php:6:9 non-boolean-condition && expects a boolean, int<0, 5> given
+connectedwrites.php:6:44 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int<1, 5> given
+connectedwrites.php:7:9 non-boolean-condition && expects a boolean, array<string, mixed>|null given
+connectedwrites.php:7:19 invalid-operand & on mixed and 5
+connectedwrites.php:7:9 non-boolean-condition && expects a boolean, int<0, 5> given
+connectedwrites.php:7:60 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int<1, 5> given
+connectedwrites.php:8:9 non-boolean-condition && expects a boolean, array<string, mixed>|null given
+connectedwrites.php:8:20 invalid-operand & on mixed and 5
+connectedwrites.php:8:63 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int<3, 5> given
+connectedwrites.php:9:21 redundant-condition $i++ < 3 is always true
+connectedwrites.php:9:51 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 2 given
+connectedwrites.php:10:21 redundant-condition ++$j < 3 is always true
+connectedwrites.php:10:51 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 2 given
+connectedwrites.php:11:21 impossible-condition $k++ > 3 is always false
+connectedwrites.php:12:23 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 2 given
 constantkeys.php:9:1 missing-parameter-type Constantkeys\K::f has parameter $m with no type
 constantkeys.php:9:1 missing-iterable-value-type Constantkeys\K::f has parameter $plain with no value type in iterable type array
 constantkeys.php:30:1 missing-parameter-type Constantkeys\K::g has parameter $m with no type
