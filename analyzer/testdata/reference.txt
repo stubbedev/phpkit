@@ -3020,6 +3020,18 @@ mappedshapes.php:33:13 non-boolean-condition ! expects a boolean, 0|1 given
 mappedshapes.php:37:18 invalid-argument argument $type of Mappedshapes\show expects Mappedshapes\Nothing, list{0: string, 1?: string} given
 mappedshapes.php:38:13 possibly-undefined-array-index offset 0|1 might not exist on list{0: string, 1?: string}
 mappedshapes.php:41:10 invalid-argument argument $type of Mappedshapes\show expects Mappedshapes\Nothing, list{0: string, 1?: string} given
+matchedsubjects.php:7:9 non-boolean-condition if expects a boolean, 0|1|false given
+matchedsubjects.php:9:16 redundant-condition $r !== '' is always true
+matchedsubjects.php:14:9 non-boolean-condition if expects a boolean, 0|1|false given
+matchedsubjects.php:15:16 redundant-condition $p !== '' is always true
+matchedsubjects.php:25:9 non-boolean-condition if expects a boolean, 0|1|false given
+matchedsubjects.php:26:16 impossible-condition $v === '' is always false
+matchedsubjects.php:28:41 impossible-condition $v === '' is always false
+matchedsubjects.php:28:9 impossible-condition preg_match('/^a/', $v) === 1 && $v === '' is always false
+matchedsubjects.php:37:9 non-boolean-condition if expects a boolean, 0|1|false given
+matchedsubjects.php:40:9 non-boolean-condition if expects a boolean, 0|1|false given
+matchedsubjects.php:44:30 possibly-invalid-argument argument $subject of preg_match expects string, int|string given
+matchedsubjects.php:44:12 non-boolean-condition && expects a boolean, 0|1|false given
 membershipkinds.php:5:27 non-boolean-condition ! expects a boolean, int|false given
 membershipkinds.php:6:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-string given
 membershipkinds.php:7:53 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 'b' given
