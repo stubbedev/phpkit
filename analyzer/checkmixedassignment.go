@@ -201,6 +201,9 @@ func (a *Analyzer) argumentsTyped(d declared, args []argument, s *scope) {
 }
 
 func (a *Analyzer) passedBefore(value ast.Expr, s *scope) bool {
+	if b, ok := ast.As[ast.Binary](value); ok && b.Op() == token.Coalesce {
+		return a.passedBefore(b.Right(), s) && !isUnknown(a.quietly(b.Left(), s).typ)
+	}
 	v, ok := ast.As[ast.Variable](value)
 	if !ok {
 		return false
@@ -232,41 +235,45 @@ func (a *Analyzer) enterStatement(st ast.Stmt, s *scope) (lost bool) {
 	}
 	switch st.Kind() {
 	case ast.KindExprStmt:
-		m.lost = a.dependsOnUnknownClass(ast.Narrow[ast.ExprStmt](st).Expr(), s)
+		m.lost = a.losesStatement(ast.Narrow[ast.ExprStmt](st).Expr(), s)
 	case ast.KindReturn:
-		m.lost = a.dependsOnUnknownClass(ast.Narrow[ast.Return](st).Value(), s)
+		m.lost = a.losesStatement(ast.Narrow[ast.Return](st).Value(), s)
 	case ast.KindIf:
-		m.lost = a.dependsOnUnknownClass(ast.Narrow[ast.If](st).Cond(), s)
+		m.lost = a.losesStatement(ast.Narrow[ast.If](st).Cond(), s)
 	case ast.KindForeach:
-		m.lost = a.dependsOnUnknownClass(ast.Narrow[ast.Foreach](st).Subject(), s)
+		m.lost = a.losesStatement(ast.Narrow[ast.Foreach](st).Subject(), s)
 	case ast.KindSwitch:
 		for _, c := range ast.Narrow[ast.Switch](st).Cases().All() {
-			m.lost = m.lost || a.dependsOnUnknownClass(c.Cond(), s)
+			m.lost = m.lost || a.losesStatement(c.Cond(), s)
 		}
 		return false
 	}
 	return m.lost
 }
 
-func (a *Analyzer) dependsOnUnknownClass(e ast.Expr, s *scope) bool {
+// losesStatement tells whether Psalm gives up on the statement of e and what
+// follows it: e is reached through an unknown class or a $this no class binds.
+func (a *Analyzer) losesStatement(e ast.Expr, s *scope) bool {
 	switch e.Kind() {
+	case ast.KindVariable:
+		return a.atFileLevel() && isThis(e, a.src.Text)
 	case ast.KindAssign:
-		return a.dependsOnUnknownClass(ast.Narrow[ast.Assign](e).Value(), s)
+		return a.losesStatement(ast.Narrow[ast.Assign](e).Value(), s)
 	case ast.KindUnary:
-		return a.dependsOnUnknownClass(ast.Narrow[ast.Unary](e).Operand(), s)
+		return a.losesStatement(ast.Narrow[ast.Unary](e).Operand(), s)
 	case ast.KindBinary:
 		b := ast.Narrow[ast.Binary](e)
-		return a.dependsOnUnknownClass(b.Left(), s) || b.Op() != token.Coalesce && a.dependsOnUnknownClass(b.Right(), s)
+		return a.losesStatement(b.Left(), s) || b.Op() != token.Coalesce && a.losesStatement(b.Right(), s)
 	case ast.KindCast:
-		return a.dependsOnUnknownClass(ast.Narrow[ast.Cast](e).Operand(), s)
+		return a.losesStatement(ast.Narrow[ast.Cast](e).Operand(), s)
 	case ast.KindArrayDimFetch:
-		return a.dependsOnUnknownClass(ast.Narrow[ast.ArrayDimFetch](e).Array(), s)
+		return a.losesStatement(ast.Narrow[ast.ArrayDimFetch](e).Array(), s)
 	case ast.KindTernary:
-		return a.dependsOnUnknownClass(ast.Narrow[ast.Ternary](e).Cond(), s)
+		return a.losesStatement(ast.Narrow[ast.Ternary](e).Cond(), s)
 	case ast.KindMethodCall:
-		return a.dependsOnUnknownClass(ast.Narrow[ast.MethodCall](e).Object(), s)
+		return a.losesStatement(ast.Narrow[ast.MethodCall](e).Object(), s)
 	case ast.KindPropertyFetch:
-		return a.dependsOnUnknownClass(ast.Narrow[ast.PropertyFetch](e).Object(), s)
+		return a.losesStatement(ast.Narrow[ast.PropertyFetch](e).Object(), s)
 	case ast.KindStaticCall:
 		return a.namesUnknownClass(ast.Narrow[ast.StaticCall](e).Class(), s)
 	case ast.KindStaticPropertyFetch:

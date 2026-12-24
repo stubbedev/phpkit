@@ -169,7 +169,7 @@ func (a *Analyzer) ownFollowed() bool {
 // only at run time, and otherwise those the code reads by such a name.
 func (a *Analyzer) staticWritten(target ast.Expr, s *scope) {
 	p, ok := ast.As[ast.StaticPropertyFetch](offsetBase(target))
-	if !ok || p.Name().Kind() == ast.KindVariable {
+	if !ok {
 		return
 	}
 	a.quiet++
@@ -196,8 +196,8 @@ func (a *Analyzer) forgetStaticState(k codex.Class, s *scope) {
 func (a *Analyzer) forgetStatics(k codex.Class, s *scope, forgets func(property string) bool) {
 	short := k.Name()[strings.LastIndexByte(k.Name(), token.CharBackslash)+1:]
 	written := func(v variable) bool {
-		owner, _, ok := strings.Cut(v.name, token.TextDoubleColon)
-		if !v.path || !ok {
+		owner, property, ok := strings.Cut(v.name, token.TextDoubleColon)
+		if !v.path || !ok || !forgets(property) {
 			return false
 		}
 		switch strings.ToLower(owner) {

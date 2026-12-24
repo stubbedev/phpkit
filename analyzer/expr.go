@@ -310,7 +310,7 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 		a.instanceTarget(i.Class(), target.source)
 		return ar.Bool()
 	case ast.KindIsset:
-		outer := a.enterUndefinedRead(issetRead)
+		outer := a.enterExistenceTest()
 		vars := ast.Narrow[ast.Isset](e).Vars()
 		for _, v := range vars.All() {
 			a.expr(v, s)
@@ -328,7 +328,7 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 		return a.setTruth(all, ar.True(), ar.False())
 	case ast.KindEmpty:
 		a.breach(DisallowedConstruct, e.Span(), msgDisallowed, constructEmpty)
-		outer := a.enterUndefinedRead(issetRead)
+		outer := a.enterExistenceTest()
 		operand := ast.Narrow[ast.Empty](e).Operand()
 		a.riskyOperand(operand, a.expr(operand, s))
 		a.leaveUndefinedRead(outer)
@@ -569,7 +569,10 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 		if offset, ok := a.compoundOffset(as.Target(), s); ok {
 			a.checkCompoundContainer(offset)
 		}
-		value := a.withoutNull(current).with(assigned, a.unionOf)
+		value := a.withoutNull(current)
+		if !a.infersFromValidParts() || held != alwaysSet && !(isPropertyFetch(as.Target()) && a.neverNull(current.typ)) {
+			value = value.with(assigned, a.unionOf)
+		}
 		silenced := codes(InvalidOffsetValue)
 		if isPropertyFetch(as.Target()) {
 			a.overwrite(as.Target(), assigned, s)
@@ -1892,6 +1895,9 @@ func (a *Analyzer) infersFromValidParts() bool { return a.features&FeatureInferF
 
 func (a *Analyzer) operation(op token.Kind, l, r types.Type) types.Type {
 	ar := a.arena
+	if a.infersFromValidParts() && (arithmeticOperators[op] || bitwiseOperators[op]) && (a.unknownOperand(l) || a.unknownOperand(r)) {
+		return ar.Mixed(types.MixedNonNull)
+	}
 	l, r = a.operandType(l), a.operandType(r)
 	if op == token.Plus && a.infersFromValidParts() && a.anyOf(l, isArray) && a.anyOf(r, isArray) {
 		l, r = a.filter(l, isArray), a.filter(r, isArray)
@@ -1926,6 +1932,8 @@ func (a *Analyzer) operation(op token.Kind, l, r types.Type) types.Type {
 	}
 	return types.Type{}
 }
+
+var bitwiseOperators = [token.NumKinds]bool{token.Ampersand: true, token.BitwiseOr: true, token.BitwiseXor: true, token.ShiftLeft: true, token.ShiftRight: true}
 
 var foldedOperators = [token.NumKinds]bool{token.Slash: true, token.Percent: true, token.Pow: true, token.ShiftLeft: true, token.ShiftRight: true}
 

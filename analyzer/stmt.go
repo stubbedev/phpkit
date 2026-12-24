@@ -926,7 +926,7 @@ func (a *Analyzer) returnedValue(t types.Type, at ast.Span) {
 	if !a.fn.returns.IsNil() && a.observingTemplates() && a.checksReturns() {
 		a.sentTo(a.declaredReturn(), t)
 	}
-	if a.fn.returns.IsNil() || !a.reports(returnCodes) || !a.checksReturns() {
+	if a.fn.returns.IsNil() || !a.reports(returnCodes) || !a.checksReturns() || a.infersFromValidParts() && a.inTraitMethod() && isUnknown(t) {
 		return
 	}
 	a.misreturned(a.fn.subject, a.declaredReturn(), t, at)
@@ -951,7 +951,7 @@ func (a *Analyzer) misreturned(by subject, declared, t types.Type, at ast.Span) 
 		}
 		issue.Code = PossiblyInvalidReturnStatement
 	default:
-		if a.fn.trait == (codex.Class{}) && a.coercesUnknown(declared, t) {
+		if !a.inTraitMethod() && a.coercesUnknown(declared, t) {
 			a.breach(MixedReturnCoercion, at, msgMixedReturnCoercion, by, t, declared)
 		}
 		return

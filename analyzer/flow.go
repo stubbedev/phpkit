@@ -206,7 +206,9 @@ func (a *Analyzer) step(operand ast.Expr, op token.Kind, s *scope) {
 		name := ast.VariableName(a.src.Text, v)
 		if current, ok := s.get(name); ok {
 			a.provenStep(op, operand, current.typ, s)
-			s.set(name, current.each(func(t types.Type) types.Type { return a.stepped(op, t) }))
+			next := current.each(func(t types.Type) types.Type { return a.stepped(op, t) })
+			s.set(name, next)
+			a.mixedAssigned(operand, next.typ, s)
 			a.referenceWritten(name, operand.Span(), s)
 			a.foreachReferenceWritten(name, operand.Span(), s)
 		}
@@ -220,6 +222,7 @@ func (a *Analyzer) step(operand ast.Expr, op token.Kind, s *scope) {
 	next := held.each(func(t types.Type) types.Type { return a.stepped(op, t) })
 	a.propertyModified(operand, s)
 	a.overwrite(operand, next, s)
+	a.mixedAssigned(operand, next.typ, s)
 }
 
 func (a *Analyzer) stepped(op token.Kind, t types.Type) types.Type {

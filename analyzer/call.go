@@ -4538,7 +4538,7 @@ func (a *Analyzer) nativelyStored(k codex.Class, name string, value types.Type) 
 		return types.Type{}, false
 	}
 	native := look.Member().Native()
-	if native.IsNil() {
+	if native.IsNil() || a.infersFromValidParts() && isUnknown(value) {
 		return types.Type{}, false
 	}
 	return a.check.Intersect(a.arena, value, a.expand(a.arena.Import(native))), true
@@ -5053,8 +5053,10 @@ func spreads(args []argument) bool {
 	return slices.ContainsFunc(args, func(arg argument) bool { return arg.unpack })
 }
 
+func (a *Analyzer) inTraitMethod() bool { return a.fn.trait != (codex.Class{}) }
+
 func (a *Analyzer) declaringName(k codex.Class) string {
-	if a.fn.trait != (codex.Class{}) {
+	if a.inTraitMethod() {
 		return a.fn.trait.Name()
 	}
 	return k.Name()

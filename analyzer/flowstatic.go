@@ -1,6 +1,8 @@
 package analyzer
 
 import (
+	"slices"
+
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/types"
 )
@@ -9,21 +11,25 @@ const staticPasses = 4
 
 type staticVar struct {
 	name     string
+	replaced bool
 	declared types.Type
 	typ      types.Type
 }
 
 func (a *Analyzer) staticSites(body ast.Block) []staticVar {
-	if a.features&FeatureStaticVariablesFromUsages == 0 {
+	if a.features&FeatureStaticVariablesFromUsages == 0 && !a.infersFromValidParts() {
 		return nil
 	}
 	var sites []staticVar
+	var replaced []string
 	ast.Walk(body.Node(), func(n ast.Node) bool {
 		switch n.Kind() {
 		case ast.KindStatic:
 			for _, v := range ast.Narrow[ast.Static](n).Vars().All() {
 				sites = append(sites, staticVar{name: ast.VariableName(a.src.Text, v.Var())})
 			}
+		case ast.KindAssign:
+			replaced = a.variableNames(replaced, ast.Narrow[ast.Assign](n).Target())
 		case ast.KindClosure, ast.KindArrowFunction, ast.KindFunctionDecl:
 			return false
 		}
@@ -31,6 +37,9 @@ func (a *Analyzer) staticSites(body ast.Block) []staticVar {
 	})
 	if len(sites) == 0 {
 		return nil
+	}
+	for i := range sites {
+		sites[i].replaced = slices.Contains(replaced, sites[i].name)
 	}
 	u := variableUses{a: a}
 	ast.Walk(body.Node(), u.visit)
@@ -89,6 +98,9 @@ func (a *Analyzer) staticType(name string, declared types.Type) types.Type {
 		v := &a.fn.statics[i]
 		if v.name != name {
 			continue
+		}
+		if a.infersFromValidParts() && !v.replaced && (isNull(declared) || emptyShape(declared)) {
+			declared = a.arena.Mixed(types.MixedAny)
 		}
 		v.declared = declared
 		if v.typ.IsNil() {

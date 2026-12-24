@@ -206,23 +206,32 @@ func (a *Analyzer) provenOffset(name string) bool {
 	return proven
 }
 
+// decidability tells whether parts of a union have a known and an open
+// truthiness. Psalm holds the ints of a union as one part, and its arrays.
+type decidability struct{ decided, open bool }
+
+func (d decidability) wholly() bool { return d.decided && !d.open }
+
 func (a *Analyzer) riskyOperand(e ast.Expr, t types.Type) {
 	if !t.IsUnion() || !a.reports(codes(RiskyTruthyFalsyComparison)) || !a.insideKnownClass() || a.holdsEveryScalar(t) || t.Benevolent() || e.Kind() == ast.KindTernary || a.untypedCall(e) {
 		return
 	}
-	var decided, open, decidedInt, openInt bool
+	var others, ints, arrays decidability
 	for atom := range t.Atoms() {
 		if isUnknown(atom) || unresolved(atom) || atom.Kind() == types.KindTemplate {
 			return
 		}
 		clear := isBoolean(atom) || atom.Kind() == types.KindClassString || a.truthOf(atom) != types.MaybeTruthy
-		if isInt(atom) {
-			decidedInt, openInt = decidedInt || clear, openInt || !clear
-			continue
+		part := &others
+		switch {
+		case isInt(atom):
+			part = &ints
+		case isArray(atom):
+			part = &arrays
 		}
-		decided, open = decided || clear, open || !clear
+		part.decided, part.open = part.decided || clear, part.open || !clear
 	}
-	if (open || openInt) && (decided || decidedInt && !openInt) && !a.assignedFrom(e, a.callsRebound) {
+	if (others.open || ints.open || arrays.open) && (others.decided || ints.wholly() || arrays.wholly()) && !a.assignedFrom(e, a.callsRebound) {
 		a.report(named(RiskyTruthyFalsyComparison, e.Span(), t.Describe()))
 	}
 }

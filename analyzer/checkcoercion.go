@@ -62,7 +62,7 @@ func (a *Analyzer) takenFromList(value ast.Expr) bool {
 }
 
 func (a *Analyzer) coercesUnknown(declared, given types.Type) bool {
-	return a.quiet == 0 && a.reports(coercionCodes) && !isUnknown(given) && a.coercionOf(a.expand(declared), a.expand(given)) == coerced
+	return a.quiet == 0 && !a.flow.mixed.lost && a.reports(coercionCodes) && !isUnknown(given) && a.coercionOf(a.expand(declared), a.expand(given)) == coerced
 }
 
 func (a *Analyzer) declaresCoerced(returned []types.Type) bool {

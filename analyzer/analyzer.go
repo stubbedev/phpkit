@@ -428,6 +428,16 @@ func (a *Analyzer) enterUndefinedRead(read undefinedRead) undefinedReadScope {
 	return outer
 }
 
+// enterExistenceTest starts the operand of isset() or empty(), in which Psalm
+// takes an offset of an unknown value for tested, not for accessed.
+func (a *Analyzer) enterExistenceTest() undefinedReadScope {
+	outer := a.enterUndefinedRead(issetRead)
+	if a.infersFromValidParts() {
+		a.silence(codes(MixedArrayAccess))
+	}
+	return outer
+}
+
 func (a *Analyzer) undefinedReadScope() undefinedReadScope {
 	return undefinedReadScope{silent: a.silent, outside: a.outsideRead, read: a.undefinedRead}
 }

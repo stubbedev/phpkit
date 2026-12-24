@@ -574,7 +574,19 @@ func (a *Analyzer) maybeCalled(declared, given types.Type) bool {
 }
 
 func (a *Analyzer) uncheckedMixed(t types.Type) bool {
-	return isUnknown(t) && (a.strict&StrictMixed == 0 || !t.Explicit() && t.Mixed() != types.MixedFalsy && (a.strict&StrictImplicitMixed == 0 || t.IsNil()))
+	return isUnknown(t) && (a.flow.mixed.lost || a.strict&StrictMixed == 0 || !t.Explicit() && t.Mixed() != types.MixedFalsy && (a.strict&StrictImplicitMixed == 0 || t.IsNil()))
+}
+
+// unknownWritten tells whether a value or key is reported only for being
+// unknown where it is written or read, as Psalm does.
+func (a *Analyzer) unknownWritten(t types.Type) bool {
+	return a.uncheckedMixed(t) || a.infersFromValidParts() && isUnknown(t)
+}
+
+// unknownResult tells whether t is what Psalm makes of an operator on an
+// unknown operand: unknown, but never null.
+func (a *Analyzer) unknownResult(t types.Type) bool {
+	return a.infersFromValidParts() && nonNullMixed(t)
 }
 
 func (a *Analyzer) withinLower(declared, atom types.Type) bool {
@@ -747,6 +759,25 @@ func (a *Analyzer) templatesAsMixed(t types.Type) types.Type {
 		return t
 	}
 	return a.arena.ExplicitMixed()
+}
+
+// unknownOperand tells whether Psalm knows nothing of an operand. It counts a
+// template of the code around for a value, and one of a called function, which
+// a closure takes before the call resolves it, for unknown.
+func (a *Analyzer) unknownOperand(t types.Type) bool {
+	return isUnknown(t) || a.anyOf(t, func(atom types.Type) bool { return unboundTemplate(atom) && isTemplate(atom) && !a.templateInScope(atom) })
+}
+
+func (a *Analyzer) templateInScope(template types.Type) bool {
+	class, method, ok := strings.Cut(template.Owner(), token.TextDoubleColon)
+	if ok {
+		return a.fn.member != (codex.Member{}) && a.fn.class != (codex.Class{}) && strings.EqualFold(method, a.fn.member.Name())
+	}
+	if a.fn.class == (codex.Class{}) {
+		return a.fn.member != (codex.Member{}) && strings.EqualFold(class, a.fn.member.Name())
+	}
+	_, ok = a.classNamed(class)
+	return ok
 }
 
 func (a *Analyzer) operandType(t types.Type) types.Type {

@@ -39,7 +39,7 @@ var (
 )
 
 func (a *Analyzer) assignable(k codex.Class, declared types.Type, x access) {
-	if a.reports(propertyCodes) {
+	if a.reports(propertyCodes) && !a.unknownWritten(x.value) {
 		a.misassigned(k, declared, x, a.accepts(declared, x.value))
 	}
 }
@@ -193,8 +193,14 @@ func (a *Analyzer) convertsMixed(t types.Type, context string, at ast.Span) bool
 	if !a.checkedMixed(t) {
 		return false
 	}
-	a.report(typed(MixedConversion, at, context, t))
+	if !a.infersFromValidParts() || !isCast(context) {
+		a.report(typed(MixedConversion, at, context, t))
+	}
 	return true
+}
+
+func isCast(conversion string) bool {
+	return conversion == conversionCast || conversion == conversionIntCast || conversion == conversionFloatCast
 }
 
 func (a *Analyzer) interpolated(n ast.InterpolatedString, s *scope) types.Type {
@@ -1664,7 +1670,7 @@ func (a *Analyzer) listPresence(list, key types.Type) presence {
 var arrayKeyCodes = codes(InvalidArrayOffset, PossiblyInvalidArrayOffset)
 
 func (a *Analyzer) arrayKey(array, key types.Type, dim ast.Expr) {
-	if dim.IsNil() || isUnknown(array) || a.uncheckedMixed(key) || !a.reports(arrayKeyCodes) {
+	if dim.IsNil() || isUnknown(array) || a.uncheckedMixed(key) || a.unknownResult(key) || !a.reports(arrayKeyCodes) {
 		return
 	}
 	arrays, others := 0, 0
@@ -1691,7 +1697,7 @@ func (a *Analyzer) arrayKey(array, key types.Type, dim ast.Expr) {
 }
 
 func (a *Analyzer) literalKey(key types.Type, e ast.Expr) {
-	if a.uncheckedMixed(key) || !a.reports(arrayKeyCodes) {
+	if a.uncheckedMixed(key) || a.unknownResult(key) || !a.reports(arrayKeyCodes) {
 		return
 	}
 	fits, ok := a.keyFits(key)

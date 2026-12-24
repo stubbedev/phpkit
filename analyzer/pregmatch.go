@@ -136,7 +136,7 @@ type matchReplacing struct{}
 func (matchReplacing) Callees() []Callee { return []Callee{{Name: functionPregCallback}} }
 
 func (matchReplacing) ParameterType(c Call, param int) (types.Type, bool) {
-	if param != pregCallbackArg || len(c.Args) > pregCallbackArg && !isClosureOrUnknown(c.Args[pregCallbackArg]) {
+	if param != pregCallbackArg || c.from.infersFromValidParts() || len(c.Args) > pregCallbackArg && !isClosureOrUnknown(c.Args[pregCallbackArg]) {
 		return types.Type{}, false
 	}
 	pattern, ok := c.arg(pregPatternArg)
