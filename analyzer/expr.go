@@ -275,6 +275,7 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 		p := ast.Narrow[ast.Postfix](e)
 		operand := a.expr(p.Operand(), s)
 		a.stepOperand(p.Op(), operand, p.Span())
+		a.convertedStep(p.Op(), valuedOperand{operand, p.Operand()}, p.Span())
 		a.steppedOperand(p.Op(), operand, p.Span())
 		return operand
 	case ast.KindTernary:
@@ -2466,6 +2467,7 @@ func (a *Analyzer) unary(u ast.Unary, s *scope) types.Type {
 		}
 	case token.Increment, token.Decrement:
 		a.stepOperand(u.Op(), operand, u.Span())
+		a.convertedStep(u.Op(), valuedOperand{operand, u.Operand()}, u.Span())
 		a.steppedOperand(u.Op(), operand, u.Span())
 	case token.Bang:
 		a.booleanOperand(operand, u.Op().Text(), u.Span())

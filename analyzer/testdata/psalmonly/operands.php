@@ -99,3 +99,46 @@ final class Shares
         return $parts / $people + 1.5;
     }
 }
+
+final class Steps
+{
+    public function divided(int $parts, int $people): float
+    {
+        $share = $parts / $people;
+        $share++;
+        --$share;
+
+        return $share;
+    }
+
+    public function either(int|float $either): int|float
+    {
+        ++$either;
+
+        return $either;
+    }
+
+    public function plain(int $count, float $rate): string
+    {
+        $count++;
+        $rate--;
+
+        return $rate . $count;
+    }
+
+    /** @param numeric-string|float $digits */
+    public function numeric(string|float $digits): mixed
+    {
+        $digits++;
+
+        return $digits;
+    }
+
+    public function parsed(string $hex): int|float
+    {
+        $color = hexdec($hex);
+        $color++;
+
+        return $color;
+    }
+}

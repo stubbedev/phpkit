@@ -44,6 +44,13 @@ func (a *Analyzer) convertedOperands(op token.Kind, l, r valuedOperand, at ast.S
 	}
 }
 
+func (a *Analyzer) convertedStep(op token.Kind, operand valuedOperand, at ast.Span) {
+	if a.quiet > 0 || operand.typ.IsNil() || !a.reports(codes(ImplicitNumberConversion)) || !a.insideKnownClass() || a.numberSorts(operand)&^intNumber != floatNumber {
+		return
+	}
+	a.breach(ImplicitNumberConversion, at, msgNumbersMixed, op.Text(), operand.typ.Describe(), a.arena.IntLit(1).Describe())
+}
+
 func (a *Analyzer) convertedFrom(start uint32) bool {
 	for i := len(a.issues) - 1; i >= 0 && a.issues[i].Span.Start >= start; i-- {
 		if a.issues[i].Code == ImplicitNumberConversion && a.issues[i].Span.Start == start {

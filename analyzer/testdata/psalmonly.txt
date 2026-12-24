@@ -115,6 +115,11 @@ operands.php:63:14 risky-truthy-falsy-comparison a condition of type array<strin
 operands.php:74:16 implicit-number-conversion + converts (float|int) and 1 to one type of number
 operands.php:79:17 implicit-number-conversion + converts (float|int) and int to one type of number
 operands.php:84:16 implicit-number-conversion + converts (float|int) and 1 to one type of number
+operands.php:108:9 implicit-number-conversion ++ converts (float|int) and 1 to one type of number
+operands.php:109:9 implicit-number-conversion -- converts (float|int) and 1 to one type of number
+operands.php:116:9 implicit-number-conversion ++ converts float|int and 1 to one type of number
+operands.php:124:9 implicit-number-conversion -- converts float and 1 to one type of number
+operands.php:126:16 implicit-number-conversion . converts float to a string
 properties.php:7:16 uninitialized-property property App\Properties\Unset_::$count has no default value and the constructor does not always set it
 properties.php:9:12 unset-property property App\Properties\Unset_::$name has no default value and the constructor does not always set it
 properties.php:21:5 missing-method-contract abstract method App\Properties\Base::build() does not say what its implementations may change
