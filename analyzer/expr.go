@@ -986,6 +986,22 @@ func (a *Analyzer) undefinedRoot(e ast.Expr, s *scope) bool {
 	return ok && a.presenceOf(ast.VariableName(a.src.Text, v), s) == absent
 }
 
+// typeless tells whether an expression has no type at all, so that nothing done
+// to it is judged. Psalm gives none to a static property of several names.
+func (a *Analyzer) typeless(e ast.Expr, s *scope) bool {
+	p, ok := ast.As[ast.StaticPropertyFetch](e)
+	if !ok {
+		return a.undefinedRoot(e, s)
+	}
+	if !a.infersFromValidParts() || p.Name().Kind() == ast.KindVariable {
+		return false
+	}
+	a.quiet++
+	names := a.dynamicStaticNames(p, s)
+	a.quiet--
+	return names.NumAtoms() != 1
+}
+
 func dimRooted(d ast.ArrayDimFetch) bool {
 	switch inner := d.Array(); inner.Kind() {
 	case ast.KindVariable:
@@ -2563,7 +2579,7 @@ func (a *Analyzer) dimFetchOn(d ast.ArrayDimFetch, array types.Type, s *scope) t
 		return held.typ
 	}
 	a.mixedKey(array, key, d, s)
-	if !isUnknown(array) || !a.undefinedRoot(d.Array(), s) {
+	if !isUnknown(array) || !a.typeless(d.Array(), s) {
 		a.offsetRead(d, array, key)
 	}
 	return a.offsetValue(d, array, key)
@@ -2754,7 +2770,7 @@ func (a *Analyzer) offsetWrite(d ast.ArrayDimFetch, container, key, value types.
 	container = a.openly(container)
 	a.arrayKey(container, key, d.Dim())
 	if container.Kind() == types.KindMixed {
-		if _, known := a.pathType(d.Expr(), s); !known && !a.uncheckedMixed(container) {
+		if _, known := a.pathType(d.Expr(), s); !known && !a.uncheckedMixed(container) && !a.typeless(d.Array(), s) {
 			a.report(typed(MixedArrayAccess, d.Span(), writtenOffset(d, key, a.src.Text), container))
 		}
 		return

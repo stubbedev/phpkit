@@ -67,3 +67,32 @@ final class Lazy
         return $this->cache ?? $this->held;
     }
 }
+
+class DynamicStatic
+{
+    /** @var array<string, int> */
+    private static array $a = [];
+    /** @var array<string, int> */
+    private static array $b = [];
+
+    public function one(string $key): void
+    {
+        $name = 'a';
+        echo self::${$name}[$key];
+        self::${$name}[$key] = 1;
+    }
+
+    public function either(string $key): void
+    {
+        foreach (['a', 'b'] as $name) {
+            echo self::${$name}[$key];
+            self::${$name}[$key] = 1;
+        }
+    }
+
+    public function any(string $key, string $name): void
+    {
+        echo isset(self::${$name}[$key]) ? self::${$name}[$key] : self::${$name}[$key]['q'];
+        self::${$name}[$key] = 1;
+    }
+}

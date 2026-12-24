@@ -713,6 +713,9 @@ func (a *Analyzer) staticNames(p ast.StaticPropertyFetch, s *scope) iter.Seq[str
 			yield(ast.VariableName(a.src.Text, v))
 			return
 		}
+		if a.infersFromValidParts() {
+			return
+		}
 		a.quiet++
 		names := a.dynamicStaticNames(p, s)
 		a.quiet--
@@ -725,15 +728,11 @@ func (a *Analyzer) staticNames(p ast.StaticPropertyFetch, s *scope) iter.Seq[str
 }
 
 // dynamicStaticNames gives the names a dynamic static property may have, or nil
-// where they are unknown. Psalm never resolves them.
+// where they are unknown.
 func (a *Analyzer) dynamicStaticNames(p ast.StaticPropertyFetch, s *scope) types.Type {
 	v, ok := ast.As[ast.VariableVariable](p.Name())
 	if !ok {
 		return types.Type{}
 	}
-	names := constantNames(a.dynamicProperty(v.Name(), s))
-	if a.infersFromValidParts() {
-		return types.Type{}
-	}
-	return names
+	return constantNames(a.dynamicProperty(v.Name(), s))
 }

@@ -4550,7 +4550,7 @@ func (a *Analyzer) assignStaticProperty(p ast.StaticPropertyFetch, value valued,
 	v, isVariable := ast.As[ast.Variable](p.Name())
 	if !isVariable {
 		a.widths.unknown = true
-		if names := a.dynamicStaticNames(p, s); ok && !names.IsNil() {
+		if names := a.dynamicStaticNames(p, s); ok && !names.IsNil() && !a.infersFromValidParts() {
 			a.eachName(names, func(name string) types.Type { return a.staticAssigned(p, target, name, value.typ) })
 		}
 		return
@@ -4673,7 +4673,7 @@ func (a *Analyzer) staticFetched(p ast.StaticPropertyFetch, target classTarget, 
 
 func (a *Analyzer) dynamicStaticFetch(p ast.StaticPropertyFetch, target classTarget, known bool, s *scope) types.Type {
 	names := a.dynamicStaticNames(p, s)
-	if !known || names.IsNil() {
+	if !known || names.IsNil() || a.infersFromValidParts() {
 		return a.arena.Mixed(types.MixedAny)
 	}
 	defer a.leaveSources(a.enterSources())
