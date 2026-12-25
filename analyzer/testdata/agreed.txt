@@ -1299,6 +1299,15 @@ namedassertions.php:10:101 invalid-argument argument $type of Agreed\shown expec
 namedassertions.php:11:101 invalid-argument argument $object_or_class of is_a expects object|string, mixed given
 namedassertions.php:11:139 redundant-condition is_int(value: $i) is always true
 namedassertions.php:11:212 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string given
+namedbuiltins.php:5:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{'a', 'b'} given
+namedbuiltins.php:6:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{'a', 'b'} given
+namedbuiltins.php:7:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{'a,b'} given
+namedbuiltins.php:8:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 'a,b' given
+namedbuiltins.php:9:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{1, 2, 3} given
+namedbuiltins.php:10:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{'b'} given
+namedbuiltins.php:11:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, list<decimal-int-string> given
+namedbuiltins.php:12:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array<int<2, max>, int> given
+namedbuiltins.php:13:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int<0, max> given
 narrowedconstants.php:4:40 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int<50207, max> given
 narrowedconstants.php:5:46 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int<50207, 80199> given
 narrowedconstants.php:6:16 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int<80200, max> given

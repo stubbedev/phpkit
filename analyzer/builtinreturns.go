@@ -241,7 +241,38 @@ func (builtinReturning) ReturnType(c Call) (types.Type, bool) {
 	if !ok {
 		return types.Type{}, false
 	}
+	if c, ok = c.inParameterOrder(); !ok {
+		return types.Type{}, false
+	}
 	return ret(c)
+}
+
+func (c Call) inParameterOrder() (Call, bool) {
+	first := slices.IndexFunc(c.args, func(arg argument) bool { return arg.name != token.TextNone })
+	if first < 0 {
+		return c, true
+	}
+	fn, ok := c.from.cb.Function(c.Callee.Name)
+	if !ok || fn.NumParams() < len(c.args) || slices.ContainsFunc(c.args, func(arg argument) bool { return arg.unpack }) {
+		return c, false
+	}
+	for first < len(c.args) && c.args[first].name == fn.Param(first).Name() {
+		first++
+	}
+	if first == len(c.args) {
+		return c, true
+	}
+	given := c.args[first:]
+	args, typed := slices.Clone(c.args[:first]), slices.Clone(c.Args[:first])
+	for i := first; i < len(c.args); i++ {
+		at := slices.IndexFunc(given, func(arg argument) bool { return arg.name == fn.Param(i).Name() })
+		if at < 0 {
+			return c, false
+		}
+		args, typed = append(args, given[at]), append(typed, given[at].typ)
+	}
+	c.args, c.Args, c.Names = args, typed, nil
+	return c, true
 }
 
 type builtinOut func(c Call, arg int) (types.Type, bool)

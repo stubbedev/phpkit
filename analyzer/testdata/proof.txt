@@ -673,7 +673,6 @@ splittexts.php:12:82 unproven-offset nothing shows that the offset 0 exists on l
 splittexts.php:12:82 unproven-offset nothing shows that the offset 1 exists on list<string>
 splittexts.php:13:90 unproven-offset nothing shows that the offset 1 exists on non-empty-list<string>
 splittexts.php:14:92 uncaught-error ValueError can be thrown here, and nothing catches or declares it
-splittexts.php:14:83 unproven-offset nothing shows that the offset 1 exists on non-empty-list<lowercase-string&uppercase-string>
 thrown.php:10:10 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 thrown.php:11:10 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 thrown.php:11:14 invalid-argument argument $value of max expects non-empty-array, list<int> given
