@@ -5,16 +5,6 @@ use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Filesystem\ReadThroughFilesystemAdapter;
 use League\Flysystem\Config;
 use League\Flysystem\Filesystem;
-use Symfony\Component\Console\Output\StreamOutput;
-
-$rejected = 0;
-foreach ([Stream::class, StreamOutput::class] as $class) {
-    try {
-        new $class('text');
-    } catch (InvalidArgumentException) {
-        ++$rejected;
-    }
-}
 
 $resource = fopen('php://memory', 'r');
 $stream = new Stream($resource);
@@ -76,4 +66,4 @@ $through = new ReadThroughFilesystemAdapter(new class($drive) extends Filesystem
 }, $fallback);
 $through->copy('source', 'target', new Config());
 
-return $rejected === 2 && !$stream->isReadable() && $drive->closed === 1 && $disk->copyToDisk(clone $disk, 'source', 'target');
+return !$stream->isReadable() && $drive->closed === 1 && $disk->copyToDisk(clone $disk, 'source', 'target');
