@@ -1921,10 +1921,10 @@ func (a *Analyzer) operation(op token.Kind, l, r types.Type) types.Type {
 		return ar.Mixed(types.MixedNonNull)
 	}
 	l, r = a.operandType(l), a.operandType(r)
-	if op == token.Plus && a.infersFromValidParts() && a.anyOf(l, isArray) && a.anyOf(r, isArray) {
-		l, r = a.filter(l, isArray), a.filter(r, isArray)
-	}
-	if a.hasNoResult(op, l, r) && (!a.infersFromValidParts() || a.anyOf(l, isArray) || a.anyOf(r, isArray)) {
+	switch {
+	case a.infersFromValidParts() && arithmeticOperators[op]:
+		l, r = a.computableParts(op, l, r)
+	case a.hasNoResult(op, l, r) && (!a.infersFromValidParts() || a.anyOf(l, isArray) || a.anyOf(r, isArray)):
 		return types.Type{}
 	}
 	if number, other, ok := a.numberObjectOperation(op, l, r); ok && a.numberObjectAccepts(number, other) {
@@ -1953,6 +1953,20 @@ func (a *Analyzer) operation(op token.Kind, l, r types.Type) types.Type {
 		return ar.Bool()
 	}
 	return types.Type{}
+}
+
+func (a *Analyzer) computableParts(op token.Kind, l, r types.Type) (types.Type, types.Type) {
+	if op == token.Plus && a.anyOf(l, isArray) && a.anyOf(r, isArray) {
+		return a.filter(l, isArray), a.filter(r, isArray)
+	}
+	return a.partlyNoArray(l), a.partlyNoArray(r)
+}
+
+func (a *Analyzer) partlyNoArray(t types.Type) types.Type {
+	if !a.partlyArray(t) {
+		return t
+	}
+	return a.filter(t, func(atom types.Type) bool { return !isArray(atom) })
 }
 
 var bitwiseOperators = [token.NumKinds]bool{token.Ampersand: true, token.BitwiseOr: true, token.BitwiseXor: true, token.ShiftLeft: true, token.ShiftRight: true}
