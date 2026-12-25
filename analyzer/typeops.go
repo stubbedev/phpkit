@@ -569,12 +569,23 @@ func (a *Analyzer) mayHoldMore(object types.Type, name string) bool {
 }
 
 func (a *Analyzer) maybeArguments(declared, given types.Type) bool {
-	if given.Kind() != types.KindNamed || declared.Len() == 0 || declared.Late() != types.Exact {
+	if declared.Len() == 0 || declared.Late() != types.Exact {
+		return false
+	}
+	if given.Kind() == types.KindIntersection {
+		for part := range given.Elems() {
+			if !a.maybeArguments(declared, part) {
+				return false
+			}
+		}
+		return true
+	}
+	if given.Kind() != types.KindNamed {
 		return false
 	}
 	lifted, ok := a.cb.Lift(a.arena, given, declared.Class())
 	if !ok {
-		return false
+		return !given.Instance() && a.maybeSupertype(a.arena.Named(declared.Class(), types.Exact), given)
 	}
 	for i := range min(declared.Len(), lifted.Len()) {
 		want, got := declared.At(i), lifted.At(i)

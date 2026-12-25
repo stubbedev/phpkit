@@ -246,6 +246,14 @@ declaredvalues.php:4:116 invalid-argument argument $n of Loose\Declaredvalues\Nu
 declaredvalues.php:5:56 unresolvable-constant the type of mode names the constant Loose\Declaredvalues\MissingClass::MODE, which does not exist
 declaredvalues.php:5:102 invalid-property-default the default of property $list of Loose\Declaredvalues\Unknowns is array{'a'}, which list<int> does not accept
 declaredvalues.php:5:161 invalid-property-default the default of property $map of Loose\Declaredvalues\Unknowns is array{a: 1, b: 'x'}, which array<string, int> does not accept
+genericsupertypes.php:29:7 invalid-argument argument $b of Loose\Genericsupertypes\box expects Loose\Genericsupertypes\Box<int>, Loose\Genericsupertypes\Closed given
+genericsupertypes.php:30:7 invalid-argument argument $b of Loose\Genericsupertypes\box expects Loose\Genericsupertypes\Box<int>, Loose\Genericsupertypes\Wrong given
+genericsupertypes.php:35:10 invalid-argument argument $b of Loose\Genericsupertypes\sealed expects Loose\Genericsupertypes\Sealed<int>, Loose\Genericsupertypes\Other given
+genericsupertypes.php:40:7 invalid-argument argument $b of Loose\Genericsupertypes\gen expects Loose\Genericsupertypes\Gen<int>, Loose\Genericsupertypes\Closed given
+genericsupertypes.php:46:7 invalid-argument argument $b of Loose\Genericsupertypes\box expects Loose\Genericsupertypes\Box<int>, Loose\Genericsupertypes\Base given
+genericsupertypes.php:47:7 invalid-argument argument $b of Loose\Genericsupertypes\gen expects Loose\Genericsupertypes\Gen<int>, Loose\Genericsupertypes\Base given
+genericsupertypes.php:49:7 invalid-argument argument $b of Loose\Genericsupertypes\box expects Loose\Genericsupertypes\Box<int>, stdClass given
+genericsupertypes.php:51:48 invalid-return-statement Loose\Genericsupertypes\made returns Loose\Genericsupertypes\Base, declared Loose\Genericsupertypes\Box<int>
 intersectionparts.php:13:38 non-existent-method method Loose\Intersectionparts\Statement&Loose\Intersectionparts\Rows::toArray() does not exist
 intersectionparts.php:17:87 invalid-method-call method __invoke() called on array<int>|object
 intersectionparts.php:17:97 invalid-method-call method __invoke() called on array<int>|object

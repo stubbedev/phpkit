@@ -729,6 +729,34 @@ finallystates.php:15:157 invalid-argument argument $type of Agreed\shown expects
 genericliterals.php:33:93 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 5 given
 genericliterals.php:34:18 invalid-argument argument $x of Agreed\Genericliterals\onex expects 5, 6 given
 genericliterals.php:34:37 invalid-argument argument $x of Agreed\Genericliterals\onex expects 'x', 'y' given
+genericsupertypes.php:25:1 missing-type-arguments Agreed\Genericsupertypes\calls has parameter $r with generic Agreed\Genericsupertypes\Box but no type arguments
+genericsupertypes.php:26:7 invalid-argument argument $b of Agreed\Genericsupertypes\box expects Agreed\Genericsupertypes\Box<int>, Agreed\Genericsupertypes\Base given
+genericsupertypes.php:27:7 invalid-argument argument $b of Agreed\Genericsupertypes\box expects Agreed\Genericsupertypes\Box<int>, Agreed\Genericsupertypes\Face given
+genericsupertypes.php:28:7 invalid-argument argument $b of Agreed\Genericsupertypes\box expects Agreed\Genericsupertypes\Box<int>, Agreed\Genericsupertypes\Other given
+genericsupertypes.php:29:7 invalid-argument argument $b of Agreed\Genericsupertypes\box expects Agreed\Genericsupertypes\Box<int>, Agreed\Genericsupertypes\Closed given
+genericsupertypes.php:30:7 invalid-argument argument $b of Agreed\Genericsupertypes\box expects Agreed\Genericsupertypes\Box<int>, Agreed\Genericsupertypes\Wrong given
+genericsupertypes.php:31:7 invalid-argument argument $b of Agreed\Genericsupertypes\box expects Agreed\Genericsupertypes\Box<int>, Agreed\Genericsupertypes\Base|Agreed\Genericsupertypes\Closed given
+genericsupertypes.php:32:7 invalid-argument argument $b of Agreed\Genericsupertypes\box expects Agreed\Genericsupertypes\Box<int>, Agreed\Genericsupertypes\Base|null given
+genericsupertypes.php:33:10 invalid-argument argument $b of Agreed\Genericsupertypes\sealed expects Agreed\Genericsupertypes\Sealed<int>, Agreed\Genericsupertypes\Base given
+genericsupertypes.php:34:10 invalid-argument argument $b of Agreed\Genericsupertypes\sealed expects Agreed\Genericsupertypes\Sealed<int>, Agreed\Genericsupertypes\Face given
+genericsupertypes.php:35:10 invalid-argument argument $b of Agreed\Genericsupertypes\sealed expects Agreed\Genericsupertypes\Sealed<int>, Agreed\Genericsupertypes\Other given
+genericsupertypes.php:36:7 invalid-argument argument $b of Agreed\Genericsupertypes\gen expects Agreed\Genericsupertypes\Gen<int>, Agreed\Genericsupertypes\Face given
+genericsupertypes.php:37:7 invalid-argument argument $b of Agreed\Genericsupertypes\gen expects Agreed\Genericsupertypes\Gen<int>, Agreed\Genericsupertypes\Other given
+genericsupertypes.php:38:7 invalid-argument argument $b of Agreed\Genericsupertypes\gen expects Agreed\Genericsupertypes\Gen<int>, Agreed\Genericsupertypes\Base given
+genericsupertypes.php:39:7 invalid-argument argument $b of Agreed\Genericsupertypes\gen expects Agreed\Genericsupertypes\Gen<int>, Agreed\Genericsupertypes\Wrong given
+genericsupertypes.php:40:7 invalid-argument argument $b of Agreed\Genericsupertypes\gen expects Agreed\Genericsupertypes\Gen<int>, Agreed\Genericsupertypes\Closed given
+genericsupertypes.php:41:10 invalid-argument argument $b of Agreed\Genericsupertypes\native expects Agreed\Genericsupertypes\Box<int>, Agreed\Genericsupertypes\Base given
+genericsupertypes.php:42:7 invalid-argument argument $b of Agreed\Genericsupertypes\sub expects Agreed\Genericsupertypes\Sub<int>, Agreed\Genericsupertypes\Box<int> given
+genericsupertypes.php:43:7 invalid-argument argument $b of Agreed\Genericsupertypes\sub expects Agreed\Genericsupertypes\Sub<int>, Agreed\Genericsupertypes\Box<string> given
+genericsupertypes.php:44:7 invalid-argument argument $b of Agreed\Genericsupertypes\sub expects Agreed\Genericsupertypes\Sub<int>, Agreed\Genericsupertypes\Box given
+genericsupertypes.php:45:7 invalid-argument argument $b of Agreed\Genericsupertypes\sub expects Agreed\Genericsupertypes\Sub<int>, Agreed\Genericsupertypes\Base given
+genericsupertypes.php:46:7 invalid-argument argument $b of Agreed\Genericsupertypes\box expects Agreed\Genericsupertypes\Box<int>, Agreed\Genericsupertypes\Base given
+genericsupertypes.php:47:7 invalid-argument argument $b of Agreed\Genericsupertypes\gen expects Agreed\Genericsupertypes\Gen<int>, Agreed\Genericsupertypes\Base given
+genericsupertypes.php:48:7 invalid-argument argument $b of Agreed\Genericsupertypes\box expects Agreed\Genericsupertypes\Box<int>, Agreed\Genericsupertypes\Base&Agreed\Genericsupertypes\Face given
+genericsupertypes.php:49:7 invalid-argument argument $b of Agreed\Genericsupertypes\box expects Agreed\Genericsupertypes\Box<int>, stdClass given
+genericsupertypes.php:51:48 invalid-return-statement Agreed\Genericsupertypes\made returns Agreed\Genericsupertypes\Base, declared Agreed\Genericsupertypes\Box<int>
+genericsupertypes.php:52:56 invalid-return-statement Agreed\Genericsupertypes\given returns Agreed\Genericsupertypes\Base, declared Agreed\Genericsupertypes\Box<int>
+genericsupertypes.php:53:87 invalid-property-assignment-value property $box of Agreed\Genericsupertypes\Holder expects Agreed\Genericsupertypes\Box<int>, Agreed\Genericsupertypes\Base given
 guardedcalls.php:9:26 missing-parameter-type Agreed\Guardedcalls\P::dyn has parameter $a with no type
 guardedcalls.php:10:2 missing-parameter-type Agreed\Guardedcalls\P::am has parameter $a with no type
 guardedcalls.php:8:21 unwritten-property private property Agreed\Guardedcalls\P::$z is never written
