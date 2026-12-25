@@ -19,7 +19,7 @@ class Service
  * @param array{'a', 'b'}|array{'c', 'd'} $either
  * @return array<mixed>
  */
-function arrays(array $list, array $filled, array $strings, int $positive, int $count, int $few, string $letter, array $optional, array $either, string $text, int $number): array
+function arrays(array $list, array $filled, array $strings, int $positive, int $count, int $few, string $letter, array $optional, array $either, string $text, int $number, bool $strictly): array
 {
     return [
         array_combine(['a', 'b'], [1, 2]),
@@ -57,10 +57,12 @@ function arrays(array $list, array $filled, array $strings, int $positive, int $
         array_chunk([], 2),
         array_chunk($optional, 1),
         array_chunk($list, 2, true),
+        array_chunk($list, 2, $strictly),
+        array_chunk(['a' => 1, 'b' => 2, 5 => 3], 2, $strictly),
     ];
 }
 
-arrays([4, 5], [6, 7], ['a', '8'], 2, 0, 2, 'b', ['a' => 1, 'b' => 2], ['c', 'd'], 'a', 9);
+arrays([4, 5], [6, 7], ['a', '8'], 2, 0, 2, 'b', ['a' => 1, 'b' => 2], ['c', 'd'], 'a', 9, true);
 
 /**
  * @param list<int> $list

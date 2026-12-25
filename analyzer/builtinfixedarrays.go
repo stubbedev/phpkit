@@ -195,8 +195,11 @@ func arrayChunk(c Call) (types.Type, bool) {
 		}
 	}
 	chunk := c.Arena.List(a.value, types.NonEmptySize)
-	if preserve {
+	switch {
+	case preserve:
 		chunk = c.kept(a, true)
+	case !certain:
+		chunk = c.Arena.Union(chunk, c.kept(a, true))
 	}
 	return c.Arena.List(chunk, sizeOf(a.nonEmpty)), true
 }
