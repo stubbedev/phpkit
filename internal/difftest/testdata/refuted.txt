@@ -266,3 +266,15 @@ psalm vendor/laravel/framework/src/Illuminate/Http/Resources/JsonApi/Concerns/Re
 psalm vendor/laravel/framework/src/Illuminate/Http/Resources/JsonApi/Concerns/ResolvesJsonApiElements.php 459 PossiblyNullArrayAccess countednull.php
 psalm vendor/symfony/clock/DatePoint.php 168 UndefinedAttributeClass polyfilled.php
 phpstan vendor/symfony/routing/Loader/Configurator/Traits/AddTrait.php 40 argument.type parentconfigurator.php
+phpstan vendor/laravel/framework/src/Illuminate/Collections/Arr.php 316 return.type firstofarray.php
+phpstan vendor/laravel/framework/src/Illuminate/Collections/Arr.php 336 argument.type searchedarrays.php
+phpstan vendor/laravel/framework/src/Illuminate/Collections/Arr.php 361 argument.type searchedarrays.php
+phpstan vendor/laravel/framework/src/Illuminate/Collections/Collection.php 170 function.impossibleType countedfloats.php
+phpstan vendor/nikic/php-parser/lib/PhpParser/compatibility_tokens.php 61 isset.offset emulatedtokens.php
+phpstan vendor/symfony/console/Application.php 813 greater.alwaysTrue hiddencommand.php
+phpstan vendor/symfony/routing/Loader/PhpFileLoader.php 47 class.notFound aliasedroutes.php
+phpstan vendor/symfony/finder/Iterator/MultiplePcreFilterIterator.php 44 argument.type iteratortraversable.php
+phpstan vendor/symfony/string/AbstractUnicodeString.php 210 argument.type foldedform.php
+phpstan vendor/symfony/http-foundation/Request.php 1943 assignOp.invalid preparedrequesturi.php
+phpstan vendor/guzzlehttp/psr7/src/Query.php 151 return.type stringablequery.php
+phpstan vendor/guzzlehttp/uri-template/src/UriTemplate.php 555 argument.type listedmembers.php
