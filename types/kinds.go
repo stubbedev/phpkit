@@ -235,6 +235,7 @@ const (
 	flagJoined
 	flagJoinedNull
 	flagJoinedItems
+	flagBesideUntyped
 
 	derivedFlags = flagTemplate | flagPrefixed
 	mixedOrigin  = flagExplicit | flagUnresolved | joinedOrigin

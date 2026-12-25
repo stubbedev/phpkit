@@ -47,6 +47,16 @@ alternativeassignments.php:53:16 unread-variable variable $x is never read
 alternativeassignments.php:56:17 unread-variable variable $y is never read
 alternativeassignments.php:58:32 unread-variable variable $z is never read
 alternativeassignments.php:61:17 unread-variable variable $w is never read
+besideuntyped.php:26:9 invalid-return-statement ListedItems::first returns mixed, declared ListedItem
+besideuntyped.php:39:23 mixed-method-call method count() called on mixed
+besideuntyped.php:39:13 invalid-operand + on mixed and mixed
+besideuntyped.php:42:9 invalid-return-statement ListedItems::total returns mixed, declared int
+besideuntyped.php:38:34 mixed-assignment $item takes a value whose type is unknown
+besideuntyped.php:39:13 mixed-assignment $total takes a value whose type is unknown
+besideuntyped.php:62:31 invalid-argument argument $item of countedItem expects ListedItem, mixed given
+besideuntyped.php:68:31 invalid-argument argument $item of countedItem expects ListedItem, mixed given
+besideuntyped.php:61:30 mixed-assignment $item takes a value whose type is unknown
+besideuntyped.php:67:33 mixed-assignment $item takes a value whose type is unknown
 callableproperties.php:23:9 mixed-property-coercion property $skips expects array<int, Closure(CallableProperties\Message): bool>, and nothing shows that non-empty-array<int, (Closure(CallableProperties\Message): bool)|Closure> is one
 callableproperties.php:28:9 mixed-property-coercion property $queue expects list<(callable(CallableProperties\Message): CallableProperties\Message)|CallableProperties\Message>, and nothing shows that non-empty-list<(callable(CallableProperties\Message): CallableProperties\Message)|callable|CallableProperties\Message> is one
 callableproperties.php:40:9 mixed-property-coercion property $codecs expects array<string, array{encode: callable(string): (string|null), decode: callable(string|null): (string|null)}>, and nothing shows that non-empty-array<string, array{encode: callable(string): (string|null), decode: callable(string|null): (string|null)}|array{encode: callable, decode: callable}> is one

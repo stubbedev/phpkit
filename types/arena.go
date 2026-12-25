@@ -379,6 +379,12 @@ func (a *Arena) copied(t Type) Type {
 	src := *t.n()
 	n := src
 	f := layouts[n.kind]
+	if n.flags&flagBesideUntyped != 0 {
+		if a.joins {
+			return a.withUntyped(t)
+		}
+		n.flags &^= flagBesideUntyped
+	}
 	if f.has(typeA) {
 		n.a = uint32(a.own(t.a.Type(ID(src.a))))
 	}

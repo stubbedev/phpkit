@@ -279,11 +279,11 @@ func (a *Arena) iteratingOnly(t, element Type) (Type, bool) {
 	case KindArray, KindShape:
 		_, value := a.arrayParams(t)
 		if (t.Kind() == KindShape || !t.NonEmpty()) && !t.IsList() && a.normalizer().Contains(value, element) {
-			return a.Array(a.ArrayKey(), element, MaybeEmpty), true
+			return a.besideUntyped(a.Array(a.ArrayKey(), element, MaybeEmpty), value), true
 		}
 	case KindIterable:
 		if a.normalizer().Contains(t.Value(), element) {
-			return a.Iterable(a.ExplicitMixed(), element), true
+			return a.besideUntyped(a.Iterable(a.ExplicitMixed(), element), t.Value()), true
 		}
 	}
 	return Type{}, false

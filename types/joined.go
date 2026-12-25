@@ -25,6 +25,23 @@ func (a *Arena) joinedFrom(u Type, ts ...Type) Type {
 	return a.joinedMixed(u, beside, ts...)
 }
 
+func (a *Arena) besideUntyped(items, value Type) Type {
+	if !a.apart || value.Kind() != KindMixed {
+		return items
+	}
+	n := *items.n()
+	n.flags |= flagBesideUntyped
+	return a.add(n)
+}
+
+func (a *Arena) withUntyped(items Type) Type {
+	n := *items.n()
+	n.flags &^= flagBesideUntyped
+	n.a = uint32(a.own(items.Key()))
+	n.b = uint32(a.own(a.Union(a.ExplicitMixed(), a.Import(items.Value()))))
+	return a.add(n)
+}
+
 func (a *Arena) UnionInMixed(ts ...Type) Type { return a.union(ts) }
 
 func (a *Arena) Unjoined(t Type) Type {
