@@ -53,6 +53,7 @@ const (
 	methodCreate                   = "create"
 	classRelayTable                = `Relay\Table`
 	methodRecordMetrics            = "recordMetrics"
+	methodAddAttribute             = "addAttribute"
 	statsFieldMarks                = "+~="
 	mostStatsFields                = 256
 
@@ -189,6 +190,10 @@ var raisedByMethods = map[builtinMethod]raisedError{
 	{classSplFileObject, methodSetCSVControl}: controlsCSV(firstArg),
 	{classNumberFormatter, methodCreate}:      raises(namesLocale),
 	{classRelayTable, methodRecordMetrics}:    raises(recordsMetrics),
+
+	{token.TextSimpleXMLElement, methodAddAttribute}: warns(func(c thrownCall) bool {
+		return c.absentOr(thirdArg, isNull) || c.holds(firstArg, prefixedName)
+	}),
 }
 
 // recordsMetrics tells whether Relay\Table::recordMetrics() is given a
@@ -266,6 +271,10 @@ func addressHints(atom types.Type) bool {
 		}
 	}
 	return true
+}
+
+func prefixedName(atom types.Type) bool {
+	return isTextLiteral(atom) && strings.Contains(atom.Literal(), token.Colon.Text())
 }
 
 func warns(safe safeCall) raisedError { return raisedError{token.TextErrorException, safe} }

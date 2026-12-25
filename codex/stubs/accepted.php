@@ -2069,7 +2069,12 @@ function socket_cmsg_space($level, $type, $num) {}
 /** @param int<0, 65535> $port */
 function socket_create_listen($port, $backlog) {}
 
-/** @param 1|2|10 $domain */
+/**
+ * @param 1|2|10 $domain
+ * @param int<1, 5>|int<2049, 2053>|int<524289, 524293>|int<526337, 526341> $type
+ * @throws \ErrorException
+ * @throws \ValueError
+ */
 function socket_create_pair($domain, $type, $protocol, $pair) {}
 
 /** @param int<-2147483648, 2147483647> $flags */
@@ -2477,6 +2482,28 @@ function xml_parser_create_ns($encoding, $separator) {}
 
 /** @param non-empty-string $uri */
 function xmlwriter_open_uri($uri) {}
+
+/**
+ * @param scalar|null|array<mixed>|object $data
+ * @param array<string, callable>|null $callbacks
+ * @throws \ErrorException
+ */
+function yaml_emit($data, $encoding, $linebreak, $callbacks) {}
+
+/**
+ * @param non-empty-string $filename
+ * @param scalar|null|array<mixed>|object $data
+ * @param array<string, callable>|null $callbacks
+ * @throws \ValueError
+ * @throws \ErrorException
+ */
+function yaml_emit_file($filename, $data, $encoding, $linebreak, $callbacks) {}
+
+/**
+ * @param array<string, callable>|null $callbacks
+ * @throws \ErrorException
+ */
+function yaml_parse($input, $pos, $ndocs, $callbacks) {}
 
 /** @param non-empty-string $filename */
 function yaml_parse_file($filename, $pos, $ndocs, $callbacks) {}
@@ -3648,6 +3675,18 @@ class SimpleXMLElement
 
     /** @throws \Error */
     public function offsetUnset() {}
+
+    /** @param non-empty-string $qualifiedName */
+    public function addChild($qualifiedName, $value, $namespace) {}
+
+    /** @param non-empty-string $qualifiedName */
+    public function addAttribute($qualifiedName, $value, $namespace) {}
+
+    /** @param non-empty-string|null $filename */
+    public function asXML($filename) {}
+
+    /** @param non-empty-string|null $filename */
+    public function saveXML($filename) {}
 }
 
 class SplPriorityQueue
@@ -3862,6 +3901,39 @@ class RedisCluster
      * @throws \Error
      */
     public function setOption($option, $value) {}
+}
+
+class DirectoryIterator
+{
+    /** @param non-empty-string $directory */
+    public function __construct($directory) {}
+}
+
+class FilesystemIterator
+{
+    /** @param non-empty-string $directory */
+    public function __construct($directory, $flags) {}
+}
+
+class RecursiveDirectoryIterator
+{
+    /** @param non-empty-string $directory */
+    public function __construct($directory, $flags) {}
+}
+
+class GlobIterator
+{
+    /** @param non-empty-string $pattern */
+    public function __construct($pattern, $flags) {}
+}
+
+class DOMElement
+{
+    /** @param non-empty-string $qualifiedName */
+    public function setAttribute($qualifiedName, $value) {}
+
+    /** @param non-empty-string $qualifiedName */
+    public function setAttributeNS($namespace, $qualifiedName, $value) {}
 }
 }
 

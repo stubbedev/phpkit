@@ -314,6 +314,18 @@ dynamicproperties.php:71:23 possibly-invalid-argument argument $string of strlen
 dynamicproperties.php:81:23 unproven-offset nothing shows that the offset int exists on array<int, string|null>
 dynamicproperties.php:81:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
 dynamicproperties.php:91:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
+emptynames.php:4:1 missing-type-arguments EmptyNames\opened return type with generic Iterator but no type arguments
+emptynames.php:4:56 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+emptynames.php:6:1 missing-type-arguments EmptyNames\openedHere return type with generic Iterator but no type arguments
+emptynames.php:8:65 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+emptynames.php:11:66 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+emptynames.php:12:68 unproven-call nothing shows that SimpleXMLElement::addAttribute accepts these arguments
+emptynames.php:14:66 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+emptynames.php:16:40 unproven-call nothing shows that yaml_emit_file accepts these arguments
+emptynames.php:16:40 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+emptynames.php:18:55 unproven-call nothing shows that yaml_emit accepts these arguments
+emptynames.php:20:36 unproven-call nothing shows that socket_create_pair accepts these arguments
+emptynames.php:20:36 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 foundmethods.php:17:9 invalid-return-statement FoundMethods\Magic::own returns mixed, declared int
 foundmethods.php:28:5 unproven-member FoundMethods\Sub::envelope has the type string, while FoundMethods\Magic::__call stands for it with the type int
 foundmethods.php:44:13 invalid-return-statement FoundMethods\Calls::found returns mixed, declared int
