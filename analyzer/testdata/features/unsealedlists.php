@@ -1,6 +1,6 @@
 <?php
 
-namespace Features\Restkeys;
+namespace Features\UnsealedLists;
 
 use function PHPStan\dumpType;
 
