@@ -55,10 +55,11 @@ func (builtinClosureTyping) Callees() []Callee { return calleesOf(builtinClosure
 
 func (builtinClosureTyping) ClosureParams(c Call, arg int) ([]types.Type, bool) {
 	typing := builtinClosureParams[c.Callee.Name]
-	if arg != typing.arg {
+	ordered, ok := c.inParameterOrder()
+	if !ok || ordered.position(c.args[arg]) != typing.arg {
 		return nil, false
 	}
-	return typing.types(c)
+	return typing.types(ordered)
 }
 
 func (c Call) iterated() (key, value types.Type, ok bool) {

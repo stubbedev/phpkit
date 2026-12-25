@@ -53,7 +53,11 @@ func itemsParameter(c Call, param int) (types.Type, bool) {
 	if param != typing.arg {
 		return types.Type{}, false
 	}
-	passed, ok := typing.types(c)
+	ordered, ok := c.inParameterOrder()
+	if !ok {
+		return types.Type{}, false
+	}
+	passed, ok := typing.types(ordered)
 	if !ok {
 		return types.Type{}, false
 	}

@@ -10743,7 +10743,7 @@ lentproperties.php:273:13 unused-expression the result of this expression is not
 175:13 $this => $this(LentThroughCalls\More)
 175:13 $this->a => list<int>
 175:13 scope $this: $this(LentThroughCalls\More), $s: LentThroughCalls\Sink
-175:13 paths $this->n: int<min, -1>|int<1, max>
+175:13 paths $this->n: int<min, -1>|int<1, max>, $this->a: list<int>
 173:30 scope $this: $this(LentThroughCalls\More), $s: LentThroughCalls\Sink
 173:30 paths $this->n: int<min, -1>|int<1, max>, $this->a: non-empty-list<int>
 173:9 scope $this: $this(LentThroughCalls\More), $s: LentThroughCalls\Sink
@@ -10764,7 +10764,7 @@ lentproperties.php:273:13 unused-expression the result of this expression is not
 177:30 scope $this: $this(LentThroughCalls\More), $s: LentThroughCalls\Sink
 177:30 paths $this->n: int<min, -1>|int<1, max>, $this->a: non-empty-list<int>
 177:9 scope $this: $this(LentThroughCalls\More), $s: LentThroughCalls\Sink
-177:9 paths $this->n: int<min, -1>|int<1, max>
+177:9 paths $this->n: int<min, -1>|int<1, max>, $this->a: list<int>
 191:16 $this => $this(LentThroughCalls\Draining)
 191:16 $this->a => list<int>
 191:29 [] => array{}

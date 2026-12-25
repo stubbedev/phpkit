@@ -4368,6 +4368,37 @@ namedisa.php:58:9 redundant-condition is_a($child, Base::class) is always true
 namedisa.php:61:9 redundant-condition is_a($child, 'NamedIsA\Base') is always true
 namedisa.php:64:9 redundant-condition is_a($base, Base::class, true) is always true
 namedisa.php:67:9 impossible-condition is_a($sealed, $base) is always false
+namedouts.php:11:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{}|list{0: non-falsy-string, 1: 'a', 2?: 'b'} given
+namedouts.php:13:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<list{0: string, 1: 'a', 2?: 'b'}> given
+namedouts.php:16:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-list<1|3> given
+namedouts.php:19:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{2, 3} given
+namedouts.php:21:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{'a'} given
+namedouts.php:24:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, '1' given
+namedouts.php:26:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<string, int> given
+namedouts.php:28:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-string given
+namedouts.php:33:9 non-boolean-condition if expects a boolean, 0|1|false given
+namedouts.php:34:18 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{non-falsy-string, 'b'} given
+namedouts.php:35:18 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-falsy-string given
+namedouts.php:38:18 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{non-empty-string, 'a'} given
+namedouts.php:41:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int<0, max> given
+namedouts.php:42:78 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 'a' given
+namedouts.php:42:46 invalid-argument argument $callback of array_filter expects (callable('a'): bool)|null, Closure('a'): void given
+namedouts.php:48:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-string|false given
+namedouts.php:49:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-string given
+namedouts.php:50:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<string, int> given
+namedouts.php:51:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{1: 2, 2: 3} given
+namedouts.php:52:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<string> given
+namedouts.php:53:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<non-empty-string>|false given
+namedouts.php:54:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<non-empty-string>|false given
+namedouts.php:55:14 loose-function-call array_filter compares loosely without a callback
+namedouts.php:55:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<string, int<min, -1>|int<1, max>> given
+namedouts.php:56:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, float<1.0, 2.0> given
+namedouts.php:57:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string given
+namedouts.php:58:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
+namedouts.php:63:5 unused-pure-result calling array_slice on its own has no effect: it is pure and its result is not used
+namedouts.php:63:5 missing-argument array_slice is called without its required parameter $array
+namedouts.php:64:5 unused-pure-result calling array_slice on its own has no effect: it is pure and its result is not used
+namedouts.php:64:25 invalid-named-argument array_slice has no parameter $nope
 narrowedbounds.php:20:27 redundant-condition is_string($o) is always true
 narrowedbounds.php:23:27 redundant-condition is_string($p) is always true
 narrowedbounds.php:27:18 invalid-argument argument $type of Narrowedbounds\show expects Narrowedbounds\Nothing, K&int given

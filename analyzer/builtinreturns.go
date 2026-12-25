@@ -253,26 +253,40 @@ func (c Call) inParameterOrder() (Call, bool) {
 		return c, true
 	}
 	fn, ok := c.from.cb.Function(c.Callee.Name)
-	if !ok || fn.NumParams() < len(c.args) || slices.ContainsFunc(c.args, func(arg argument) bool { return arg.unpack }) {
+	if !ok || slices.ContainsFunc(c.args, func(arg argument) bool { return arg.unpack }) {
 		return c, false
 	}
-	for first < len(c.args) && c.args[first].name == fn.Param(first).Name() {
+	for first < min(len(c.args), fn.NumParams()) && c.args[first].name == fn.Param(first).Name() {
 		first++
 	}
-	if first == len(c.args) {
+	left := len(c.args) - first
+	if left == 0 {
 		return c, true
 	}
-	given := c.args[first:]
+	given, givenTypes := c.args[first:], c.Args[first:]
 	args, typed := slices.Clone(c.args[:first]), slices.Clone(c.Args[:first])
-	for i := first; i < len(c.args); i++ {
-		at := slices.IndexFunc(given, func(arg argument) bool { return arg.name == fn.Param(i).Name() })
-		if at < 0 {
+	for i := first; left > 0; i++ {
+		if i == fn.NumParams() {
 			return c, false
 		}
-		args, typed = append(args, given[at]), append(typed, given[at].typ)
+		p := fn.Param(i)
+		if at := slices.IndexFunc(given, func(arg argument) bool { return arg.name == p.Name() }); at >= 0 {
+			args, typed = append(args, given[at]), append(typed, givenTypes[at])
+			left--
+			continue
+		}
+		if p.Default().IsNil() {
+			return c, false
+		}
+		def := c.from.expand(c.Arena.Import(p.Default()))
+		args, typed = append(args, argument{valued: certain(def)}), append(typed, def)
 	}
 	c.args, c.Args, c.Names = args, typed, nil
 	return c, true
+}
+
+func (c Call) position(arg argument) int {
+	return slices.IndexFunc(c.args, func(other argument) bool { return other.span == arg.span })
 }
 
 type builtinOut func(c Call, arg int) (types.Type, bool)
@@ -359,7 +373,11 @@ type builtinWriting struct{}
 func (builtinWriting) Callees() []Callee { return calleesOf(builtinOuts) }
 
 func (builtinWriting) ParameterOut(c Call, arg int) (types.Type, bool) {
-	return builtinOuts[c.Callee.Name](c, arg)
+	ordered, ok := c.inParameterOrder()
+	if !ok {
+		return types.Type{}, false
+	}
+	return builtinOuts[c.Callee.Name](ordered, ordered.position(c.args[arg]))
 }
 
 func (w builtinWriting) rewritten(c Call, arg int, from valued, out types.Type) valued {
