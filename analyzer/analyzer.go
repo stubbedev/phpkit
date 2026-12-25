@@ -155,7 +155,7 @@ type Analyzer struct {
 	keyBuf          []byte
 	expanded        map[types.Type]types.Type
 	asserting       assertingCalls
-	lent            lentValue
+	lent            []lentValue
 	called          map[calledKey]calledExit
 	leaked          map[codex.Member]types.Type
 	calleeWrites    map[calleeKey]calleeWrites
@@ -332,7 +332,7 @@ func (a *Analyzer) run(in Input) {
 	clear(a.printfFormats)
 	a.printfPieces, a.placed = a.printfPieces[:0], a.placed[:0]
 	a.asserting.clear()
-	a.lent = lentValue{}
+	a.lent = a.lent[:0]
 	clear(a.setterUntolds)
 	clear(a.ownWalk.visited)
 	a.letOut = a.letOut[:0]

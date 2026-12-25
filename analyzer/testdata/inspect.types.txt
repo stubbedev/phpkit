@@ -17598,6 +17598,200 @@ untypedreferences.php:3:1 missing-parameter-type fillUntyped has parameter $fill
 untypedreferences.php:13:1 missing-iterable-value-type passedByReference return type with no value type in iterable type array
 untypedreferences.php:19:15 invalid-argument argument $filled of fillTyped expects string, 2 given
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+5:18 enforced int &$value
+5:31 enforced int|string $key
+7:14 $value => int
+7:23 5 => 5
+7:14 $value % 5 => int<-4, 4>
+7:43 $key => int|string
+7:34 (string) $key => string
+7:27 strlen((string) $key) => int<0, max>
+7:14 $value % 5 + strlen((string) $key) => int<-4, max>
+7:5 $value = $value % 5 + strlen((string) $key) => int<-4, max>
+7:5 scope $value: int, $key: int|string
+11:17 enforced int &$value
+13:14 $value => int
+13:23 2.0 => 2.0
+13:14 $value / 2.0 => float
+13:5 $value = $value / 2.0 => float
+13:5 scope $value: int
+18:34 enforced string &$value
+20:9 $value => string
+20:19 '!' => '!'
+20:9 $value .= '!' => non-falsy-string
+20:9 scope $value: string
+30:20 $texts => array<string, string>
+30:28 $this => $this(Inspect\WalkedCallbacks\Marks)
+30:28 $this->own(...) => Closure(string &$value): void
+30:28 origin $this->own(...) => Inspect\WalkedCallbacks\Marks::own
+30:9 array_walk($texts, $this->own(...)) => true
+30:9 enforced array_walk($texts, $this->own(...))
+30:9 scope $this: $this(Inspect\WalkedCallbacks\Marks), $texts: array<string, string>
+31:20 $texts => array<string, string>
+31:29 $this => $this(Inspect\WalkedCallbacks\Marks)
+31:36 'own' => 'own'
+31:28 [$this, 'own'] => array{$this(Inspect\WalkedCallbacks\Marks), 'own'}
+31:9 array_walk($texts, [$this, 'own']) => true
+31:9 enforced array_walk($texts, [$this, 'own'])
+31:9 scope $this: $this(Inspect\WalkedCallbacks\Marks), $texts: array<string, string>
+33:16 $texts => array<string, string>
+33:9 scope $this: $this(Inspect\WalkedCallbacks\Marks), $texts: array<string, string>
+36:26 enforced string &$value
+38:26 $value => string
+38:18 ucfirst($value) => string
+38:18 enforced ucfirst($value)
+38:9 $value = ucfirst($value) => string
+38:9 scope $this: $this(Inspect\WalkedCallbacks\Marks), $value: string
+50:33 $map => array<string, int>
+50:23 $second = $map => array<string, int>
+50:14 $first = $second = $map => array<string, int>
+50:5 $steps = $first = $second = $map => array<string, int>
+50:5 scope $map: array<string, int>, $texts: array<string, string>
+51:16 $steps => array<string, int>
+51:24 'Inspect\WalkedCallbacks\stepped' => 'Inspect\\WalkedCallbacks\\stepped'
+51:5 array_walk($steps, 'Inspect\WalkedCallbacks\stepped') => true
+51:5 enforced array_walk($steps, 'Inspect\WalkedCallbacks\stepped')
+51:5 scope $map: array<string, int>, $texts: array<string, string>, $second: array<string, int>, $first: array<string, int>, $steps: array<string, int>
+52:16 $first => array<string, int>
+52:24 stepped(...) => Closure(int &$value, int|string $key): void
+52:24 origin stepped(...) => Inspect\WalkedCallbacks\stepped
+52:5 array_walk($first, stepped(...)) => true
+52:5 enforced array_walk($first, stepped(...))
+52:5 scope $map: array<string, int>, $texts: array<string, string>, $second: array<string, int>, $first: array<string, int>, $steps: array<string, int>
+53:16 $second => array<string, int>
+53:25 'Inspect\WalkedCallbacks\halved' => 'Inspect\\WalkedCallbacks\\halved'
+53:5 array_walk($second, 'Inspect\WalkedCallbacks\halved') => true
+53:5 enforced array_walk($second, 'Inspect\WalkedCallbacks\halved')
+53:5 scope $map: array<string, int>, $texts: array<string, string>, $second: array<string, int>, $first: array<string, int>, $steps: array<string, int>
+54:16 $texts => array<string, string>
+54:25 Marks::class => Inspect\WalkedCallbacks\Marks::class
+54:39 'every' => 'every'
+54:24 [Marks::class, 'every'] => array{Inspect\WalkedCallbacks\Marks::class, 'every'}
+54:5 array_walk($texts, [Marks::class, 'every']) => true
+54:5 enforced array_walk($texts, [Marks::class, 'every'])
+54:5 scope $map: array<string, int>, $texts: array<string, string>, $second: array<string, float>, $first: array<string, int>, $steps: array<string, int>
+56:13 $steps => array<string, int>
+56:21 $first => array<string, int>
+56:29 $second => array<string, float>
+56:38 $texts => array<string, string>
+56:12 [$steps, $first, $second, $texts] => array{array<string, int>, array<string, int>, array<string, float>, array<string, string>}
+56:5 scope $map: array<string, int>, $texts: array<string, string>, $second: array<string, float>, $first: array<string, int>, $steps: array<string, int>
+64:27 enforced bool $other
+66:31 enforced mixed &$value
+67:18 'label' => 'label'
+67:9 $value = 'label' => 'label'
+67:9 scope $value: mixed
+66:14 static function (mixed &$value): void {
+        $value = 'label';
+    } => static-Closure(mixed &$value): void
+66:5 $label = static function (mixed &$value): void {
+        $value = 'label';
+    } => static-Closure(mixed &$value): void
+66:5 scope $map: array<string, int>, $other: bool
+69:33 $map => array<string, int>
+69:24 $third = $map => array<string, int>
+69:14 $second = $third = $map => array<string, int>
+69:5 $first = $second = $third = $map => array<string, int>
+69:5 scope $map: array<string, int>, $other: bool, $label: static-Closure(mixed &$value): void
+70:16 $first => array<string, int>
+70:24 $label => static-Closure(mixed &$value): void
+70:5 array_walk($first, $label) => true
+70:5 enforced array_walk($first, $label)
+70:5 scope $map: array<string, int>, $other: bool, $label: static-Closure(mixed &$value): void, $third: array<string, int>, $second: array<string, int>, $first: array<string, int>
+71:9 $other => bool
+72:35 enforced mixed &$value
+73:22 1.5 => 1.5
+73:13 $value = 1.5 => 1.5
+73:13 scope $value: mixed
+72:18 static function (mixed &$value): void {
+            $value = 1.5;
+        } => static-Closure(mixed &$value): void
+72:9 $label = static function (mixed &$value): void {
+            $value = 1.5;
+        } => static-Closure(mixed &$value): void
+72:9 scope $map: array<string, int>, $other: true, $label: static-Closure(mixed &$value): void, $third: array<string, int>, $second: array<string, int>, $first: array<string, 'label'>
+75:20 $second => array<string, int>
+75:29 $label => static-Closure(mixed &$value): void
+75:9 array_walk($second, $label) => true
+75:9 enforced array_walk($second, $label)
+75:9 scope $map: array<string, int>, $other: true, $label: static-Closure(mixed &$value): void, $third: array<string, int>, $second: array<string, int>, $first: array<string, 'label'>
+71:17 scope $map: array<string, int>, $other: true, $label: static-Closure(mixed &$value): void, $third: array<string, int>, $second: array<string, int>, $first: array<string, 'label'>
+71:5 scope $map: array<string, int>, $other: bool, $label: static-Closure(mixed &$value): void, $third: array<string, int>, $second: array<string, int>, $first: array<string, 'label'>
+77:16 $third => array<string, int>
+77:24 $label => static-Closure(mixed &$value): void
+77:5 array_walk($third, $label) => true
+77:5 enforced array_walk($third, $label)
+77:5 scope $map: array<string, int>, $other: bool, $label: static-Closure(mixed &$value): void, $third: array<string, int>, $second: array<string, int>|array<string, 1.5>, $first: array<string, 'label'>
+79:13 $first => array<string, 'label'>
+79:21 $second => array<string, int>|array<string, 1.5>
+79:30 $third => array<string, mixed>
+79:12 [$first, $second, $third] => array{array<string, 'label'>, array<string, int>|array<string, 1.5>, array<string, mixed>}
+79:5 scope $map: array<string, int>, $other: bool, $label: static-Closure(mixed &$value): void, $third: array<string, mixed>, $second: array<string, int>|array<string, 1.5>, $first: array<string, 'label'>
+91:14 $nested => array<string, int|list<int>>
+91:5 $texts = $nested => array<string, int|list<int>>
+91:5 scope $nested: array<string, int|list<int>>, $shape: array{a: int, b: array{c: int, d?: string}}, $unknown: array<string, mixed>
+92:26 $nested => array<string, int|list<int>>
+92:52 enforced int &$value
+93:18 $value => int
+93:27 0 => 0
+93:18 $value > 0 => bool
+93:31 'more' => 'more'
+93:40 null => null
+93:18 $value > 0 ? 'more' : null => 'more'|null
+93:9 $value = $value > 0 ? 'more' : null => 'more'|null
+93:9 scope $value: int
+92:35 static function (int &$value): void {
+        $value = $value > 0 ? 'more' : null;
+    } => static-Closure(int &$value): void
+92:5 array_walk_recursive($nested, static function (int &$value): void {
+        $value = $value > 0 ? 'more' : null;
+    }) => true
+92:5 enforced array_walk_recursive($nested, static function (int &$value): void {
+        $value = $value > 0 ? 'more' : null;
+    })
+92:5 scope $nested: array<string, int|list<int>>, $shape: array{a: int, b: array{c: int, d?: string}}, $unknown: array<string, mixed>, $texts: array<string, int|list<int>>
+95:26 $shape => array{a: int, b: array{c: int, d?: string}}
+95:51 enforced int|string &$value
+96:18 1.5 => 1.5
+96:9 $value = 1.5 => 1.5
+96:9 scope $value: int|string
+95:34 static function (int|string &$value): void {
+        $value = 1.5;
+    } => static-Closure(int|string &$value): void
+95:5 array_walk_recursive($shape, static function (int|string &$value): void {
+        $value = 1.5;
+    }) => true
+95:5 enforced array_walk_recursive($shape, static function (int|string &$value): void {
+        $value = 1.5;
+    })
+95:5 scope $nested: array<string, 'more'|list<'more'|null>|null>, $shape: array{a: int, b: array{c: int, d?: string}}, $unknown: array<string, mixed>, $texts: array<string, int|list<int>>
+98:26 $unknown => array<string, mixed>
+98:53 enforced mixed &$value
+99:18 true => true
+99:9 $value = true => true
+99:9 scope $value: mixed
+98:36 static function (mixed &$value): void {
+        $value = true;
+    } => static-Closure(mixed &$value): void
+98:5 array_walk_recursive($unknown, static function (mixed &$value): void {
+        $value = true;
+    }) => true
+98:5 enforced array_walk_recursive($unknown, static function (mixed &$value): void {
+        $value = true;
+    })
+98:5 scope $nested: array<string, 'more'|list<'more'|null>|null>, $shape: array{a: 1.5, b: array{c: 1.5, d?: 1.5}}, $unknown: array<string, mixed>, $texts: array<string, int|list<int>>
+101:26 $texts => array<string, int|list<int>>
+101:34 'Inspect\WalkedCallbacks\stepped' => 'Inspect\\WalkedCallbacks\\stepped'
+101:5 array_walk_recursive($texts, 'Inspect\WalkedCallbacks\stepped') => true
+101:5 enforced array_walk_recursive($texts, 'Inspect\WalkedCallbacks\stepped')
+101:5 scope $nested: array<string, 'more'|list<'more'|null>|null>, $shape: array{a: 1.5, b: array{c: 1.5, d?: 1.5}}, $unknown: array<string, mixed>, $texts: array<string, int|list<int>>
+103:13 $nested => array<string, 'more'|list<'more'|null>|null>
+103:22 $shape => array{a: 1.5, b: array{c: 1.5, d?: 1.5}}
+103:30 $unknown => array<string, mixed>
+103:40 $texts => array<string, int|list<int>>
+103:12 [$nested, $shape, $unknown, $texts] => array{array<string, 'more'|list<'more'|null>|null>, array{a: 1.5, b: array{c: 1.5, d?: 1.5}}, array<string, mixed>, array<string, int|list<int>>}
+103:5 scope $nested: array<string, 'more'|list<'more'|null>|null>, $shape: array{a: 1.5, b: array{c: 1.5, d?: 1.5}}, $unknown: array<string, mixed>, $texts: array<string, int|list<int>>
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 11:5 $bag => ArrayAccess<string, int>
 11:10 'a' => 'a'
 11:17 1 => 1

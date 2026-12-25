@@ -851,7 +851,7 @@ func (a *Analyzer) assignHeld(as ast.Assign, value valued, s *scope) {
 		s.copyMethodGuards(s, object, name)
 		a.copyUndeclared(s, object, name, value.typ)
 	}
-	if isCall(origin) && !a.heldThrough(origin, name, s) {
+	if isCall(origin) && !a.heldThrough(origin, name, s) || a.lentBy(origin) >= 0 {
 		s.hold(name, origin)
 	}
 	a.mirrorSource(as.Value(), name, value.typ, s)

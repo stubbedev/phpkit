@@ -262,16 +262,42 @@ func walkedByReference(c Call, arg int) (types.Type, bool) {
 	default:
 		written = c.Arena.UnresolvedMixed()
 	}
-	if left, known := c.from.leftBy(c.args[iterationCallArg].value); known && c.Callee.Name == functionArrayWalk {
-		written = left.typ
+	if left, known := c.from.leftBy(c.args[iterationCallArg], c.scope); known {
+		written = left
 	}
-	return c.Arena.Map(c.Args[arg], func(atom types.Type) (types.Type, bool) {
-		if !isArray(atom) {
-			return types.Type{}, false
+	if c.Callee.Name == functionArrayWalkRecursive {
+		return c.from.withLeaves(c.Args[arg], written, 0), true
+	}
+	return c.from.eachArray(c.Args[arg], func(_ types.Type) types.Type { return written }), true
+}
+
+// withLeaves gives arrays whose values that are no arrays, however deep the
+// arrays nest, are replaced.
+func (a *Analyzer) withLeaves(arrays, leaf types.Type, depth int) types.Type {
+	return a.eachArray(arrays, func(value types.Type) types.Type {
+		if depth == deepestLeaves || isUnknown(value) {
+			return a.arena.Mixed(types.MixedAny)
 		}
-		key, _ := c.from.keyValue(atom)
-		return c.from.revalued(atom, key, written), true
-	}), true
+		written := a.arena.Never()
+		for atom := range value.Atoms() {
+			if isArray(atom) {
+				written = a.arena.Union(written, a.withLeaves(atom, leaf, depth+1))
+			} else {
+				written = a.arena.Union(written, leaf)
+			}
+		}
+		return written
+	})
+}
+
+func (a *Analyzer) eachArray(t types.Type, revalue func(value types.Type) types.Type) types.Type {
+	return a.arena.Map(t, func(atom types.Type) (types.Type, bool) {
+		if !isArray(atom) {
+			return atom, true
+		}
+		key, _ := a.keyValue(atom)
+		return a.revalued(atom, key, revalue), true
+	})
 }
 
 func (a *Analyzer) takesValue(callable types.Type) bool {
