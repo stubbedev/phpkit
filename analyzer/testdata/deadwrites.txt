@@ -147,6 +147,7 @@ throwing.php:61:13 unread-variable variable $x is never read
 throwing.php:71:13 overwritten-assignment value assigned to $x is overwritten before it is read
 throwing.php:74:13 overwritten-assignment value assigned to $x is overwritten before it is read
 throwing.php:78:9 unused-assignment value assigned to $x is never read
+throwing.php:92:22 possibly-undefined-variable variable $v might not be defined
 throwing.php:83:9 overwritten-assignment value assigned to $e is overwritten before it is read
 throwing.php:86:17 overwritten-assignment value assigned to $e is overwritten before it is read
 throwing.php:100:9 foreach-value-overwrite foreach value $v replaces a variable that is read after the loop

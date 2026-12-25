@@ -156,10 +156,9 @@ templatecallables.php:36:20 possibly-invalid-argument argument $wait of Strict\T
 templatecallables.php:39:16 possibly-invalid-argument argument $wait of Strict\TemplateCallables\Waiter::on expects (callable(): void)|null, array{N, 'wait'} given
 templatecallables.php:40:16 possibly-invalid-argument argument $wait of Strict\TemplateCallables\Waiter::on expects (callable(): void)|null, array{T, 'then'} given
 templatekeys.php:26:51 invalid-argument argument $counts of App\Strict\TemplateKeys::named expects array<string, int>, array<TKey, int> given
-throwingreads.php:3:85 possibly-undefined-variable variable $line might not be defined
-throwingreads.php:5:26 missing-iterable-value-type Strict\Throwingreads\J2::$n type with no value type in iterable type array
-throwingreads.php:6:53 unsafe-new-static new static() in Strict\Throwingreads\J2 is unsafe: a subclass can change the constructor
-throwingreads.php:6:90 possibly-undefined-variable variable $r might not be defined
+throwingreads.php:3:26 missing-iterable-value-type Strict\Throwingreads\J2::$n type with no value type in iterable type array
+throwingreads.php:4:53 unsafe-new-static new static() in Strict\Throwingreads\J2 is unsafe: a subclass can change the constructor
+throwingreads.php:4:90 possibly-undefined-variable variable $r might not be defined
 throwmixed.php:7:11 invalid-throw throwing mixed, which is not Throwable
 throwmixed.php:15:11 invalid-throw throwing mixed, which is not Throwable
 throwmixed.php:18:1 missing-parameter-type App\Strict\ThrowMixed\implicit has parameter $error with no type

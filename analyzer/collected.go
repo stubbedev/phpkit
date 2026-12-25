@@ -445,13 +445,22 @@ func (a *Analyzer) readHook(p codex.Member) {
 	}
 }
 
-func (a *Analyzer) mayRunGetHook(look codex.Lookup) bool {
+type hookKind struct {
+	declared, voidThrows codex.BodyFlags
+}
+
+var (
+	getHook = hookKind{codex.GetHook, codex.VoidThrowsGetHook}
+	setHook = hookKind{codex.SetHook, codex.VoidThrowsSetHook}
+)
+
+func (a *Analyzer) mayRunHook(look codex.Lookup, hook hookKind) bool {
 	if a.cb.Version() < token.PHP84 {
 		return false
 	}
 	m := look.Member()
-	if m.Body()&codex.GetHook != 0 {
-		return m.Body()&codex.VoidThrowsGetHook == 0
+	if m.Body()&hook.declared != 0 {
+		return m.Body()&hook.voidThrows == 0
 	}
 	return m.Visibility() != symbols.Private && m.Flags()&symbols.Final == 0 && !final(look.Declaring())
 }

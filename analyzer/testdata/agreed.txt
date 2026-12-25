@@ -1228,6 +1228,17 @@ platformchecks.php:6:95 invalid-argument argument $type of Agreed\shown expects 
 platformchecks.php:7:99 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int<80200, max> given
 platformchecks.php:8:114 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int<80200, max> given
 platformchecks.php:10:97 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int<80200, max> given
+propertyhookthrows.php:3:53 uninitialized-readonly-property readonly property Agreed\Propertyhookthrows\Open::$r is never initialized
+propertyhookthrows.php:4:92 possibly-undefined-variable variable $line might not be defined
+propertyhookthrows.php:10:96 possibly-undefined-variable variable $line might not be defined
+propertyhookthrows.php:11:93 possibly-undefined-variable variable $line might not be defined
+propertyhookthrows.php:13:80 possibly-undefined-variable variable $line might not be defined
+propertyhookthrows.php:14:90 unread-property private property Agreed\Propertyhookthrows\Wide::$p is never read
+propertyhookthrows.php:15:90 possibly-undefined-variable variable $line might not be defined
+propertyhookthrows.php:21:93 possibly-undefined-variable variable $line might not be defined
+propertyhookthrows.php:25:54 non-existent-property property object::$p does not exist
+propertyhookthrows.php:26:49 possibly-null-property-access property $q accessed on Agreed\Propertyhookthrows\Wide|null, which might be null
+propertyhookthrows.php:28:102 possibly-undefined-variable variable $x might not be defined
 propertynulls.php:7:81 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{non-empty-array<int, int>, int} given
 propertynulls.php:8:38 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{array<int, int>, int} given
 propertynulls.php:17:2 missing-return-type Agreed\Propertynulls\Vo::e has no return type

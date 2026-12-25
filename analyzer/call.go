@@ -4355,7 +4355,7 @@ func (a *Analyzer) property(k codex.Class, receiver types.Type, name string, at 
 	if ok {
 		a.propertyRead(k, look, at)
 		a.readHook(look.Member())
-		if a.mayRunGetHook(look) {
+		if a.mayRunHook(look, getHook) {
 			a.throwingEffect()
 		}
 		a.memberUsed(k, look, at)

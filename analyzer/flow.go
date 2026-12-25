@@ -133,7 +133,7 @@ func (a *Analyzer) settle(e ast.Expr, s *scope) types.Type {
 		}
 		s.buffer(a.arithmetic(token.Plus, level, a.arena.IntLit(delta)))
 	}
-	if canThrow(e) && a.flow.escaped != e.ID() || readsAnyProperty(e) && !a.peeking() {
+	if canThrow(e) && a.flow.escaped != e.ID() || !a.peeking() && a.catching() && a.propertyMayThrow(e, mark) {
 		a.mayThrow(s)
 	}
 	a.throwsAt(e, mark, s)
@@ -365,9 +365,47 @@ func canThrow(e ast.Expr) bool {
 	return false
 }
 
-func readsAnyProperty(e ast.Expr) bool {
-	p, ok := ast.As[ast.PropertyFetch](e)
-	return ok && p.Name().Kind() != ast.KindIdentifierExpr
+func (a *Analyzer) catching() bool {
+	return len(a.flow.catches) > a.flow.base.catches || len(a.flow.finals) > a.flow.base.finals
+}
+
+func (a *Analyzer) propertyMayThrow(e ast.Expr, mark int) bool {
+	if fetch, ok := ast.As[ast.PropertyFetch](e); ok {
+		return a.hookMayThrow(fetch, getHook, mark)
+	}
+	throws := false
+	codex.WriteTargets(e.Node(), func(target ast.Expr) {
+		if fetch, ok := ast.As[ast.PropertyFetch](target); ok {
+			throws = throws || a.hookMayThrow(fetch, setHook, mark)
+		}
+	})
+	return throws
+}
+
+func (a *Analyzer) hookMayThrow(fetch ast.PropertyFetch, hook hookKind, mark int) bool {
+	if fetch.Name().Kind() != ast.KindIdentifierExpr {
+		return true
+	}
+	undeclared := hook == setHook
+	receiver, ok := a.evaluatedType(fetch.Object(), mark)
+	if !ok {
+		return undeclared
+	}
+	name := fetch.Name().Span().Text(a.src.Text)
+	return a.anyOf(receiver, func(atom types.Type) bool {
+		if atom.Kind() != types.KindNamed {
+			return undeclared && atom.Kind() != types.KindNull
+		}
+		k, ok := a.classNamed(atom.Class())
+		if !ok {
+			return undeclared
+		}
+		look, ok := k.Property(name)
+		if !ok {
+			return undeclared
+		}
+		return a.mayRunHook(look, hook)
+	})
 }
 
 func (a *Analyzer) evaluatedType(e ast.Expr, mark int) (types.Type, bool) {
