@@ -270,6 +270,26 @@ assertedmembers.php:101:7 redundant-condition $i->b7() is always true
 assertedmembers.php:103:7 impossible-condition $i->b8() is always false
 assertedmembers.php:105:7 impossible-condition $i->c1() is always false
 assertedreturns.php:54:7 impossible-condition $m->a() is always false
+assignedalternatives.php:18:13 non-boolean-condition || expects a boolean, AssignedAlternatives\C|null given
+assignedalternatives.php:19:22 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, AssignedAlternatives\C|string given
+assignedalternatives.php:21:22 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, null given
+assignedalternatives.php:23:18 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, AssignedAlternatives\C|string|null given
+assignedalternatives.php:24:34 non-boolean-condition ! expects a boolean, AssignedAlternatives\C|null given
+assignedalternatives.php:25:22 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, AssignedAlternatives\C|string given
+assignedalternatives.php:27:13 non-boolean-condition || expects a boolean, AssignedAlternatives\C|null given
+assignedalternatives.php:30:18 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, null given
+assignedalternatives.php:35:13 non-boolean-condition || expects a boolean, AssignedAlternatives\C|null given
+assignedalternatives.php:36:22 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, AssignedAlternatives\C|string given
+assignedalternatives.php:38:13 non-boolean-condition || expects a boolean, AssignedAlternatives\C|null given
+assignedalternatives.php:39:22 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, AssignedAlternatives\C|string|null given
+assignedalternatives.php:41:34 non-boolean-condition && expects a boolean, AssignedAlternatives\C|null given
+assignedalternatives.php:42:22 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, AssignedAlternatives\C|string given
+assignedalternatives.php:44:22 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, AssignedAlternatives\C|null given
+assignedalternatives.php:50:18 non-boolean-condition || expects a boolean, AssignedAlternatives\C|null given
+assignedalternatives.php:51:18 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{AssignedAlternatives\C|string}|array{null, null} given
+assignedalternatives.php:52:16 non-boolean-condition || expects a boolean, AssignedAlternatives\C|null given
+assignedalternatives.php:53:22 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, AssignedAlternatives\C|string given
+assignedalternatives.php:55:18 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, AssignedAlternatives\C|string|null given
 assignedconditions.php:4:49 missing-property-type property Assignedconditions\P::$u has no type
 assignedconditions.php:5:1 missing-iterable-value-type Assignedconditions\f has parameter $l with no value type in iterable type array
 assignedconditions.php:6:12 absent-coalesced-offset $a['x'] on the left side of ?? is never set

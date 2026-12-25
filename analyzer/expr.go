@@ -819,6 +819,8 @@ func (a *Analyzer) assignHeld(as ast.Assign, value valued, s *scope) {
 	name := ast.VariableName(a.src.Text, v)
 	if before, ok := s.get(name); !ok || before.maybe {
 		a.flow.introduced = as.ID()
+	} else {
+		a.replaces(as, name, before.valued)
 	}
 	a.assign(as.Target(), value, s)
 	a.linkObjectAlias(as.Target(), as.Value(), true, s)
@@ -2004,7 +2006,7 @@ func (a *Analyzer) shortCircuit(op token.Kind, left, right ast.Expr, s *scope) {
 	if conjoined {
 		a.loopTail = conjoinedTail(right)
 	}
-	continued := a.expr(right, rest)
+	continued := a.optionalOperand(right, s, rest)
 	a.booleanOperand(continued, op.Text(), at)
 	if !conjoined {
 		a.riskyOperand(left, held)

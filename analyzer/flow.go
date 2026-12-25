@@ -20,6 +20,8 @@ type evaluation struct {
 
 type flow struct {
 	evaluated    []evaluation
+	replaced     []replacedValue
+	optional     int
 	last         ast.NodeID
 	introduced   ast.NodeID
 	statement    ast.NodeID

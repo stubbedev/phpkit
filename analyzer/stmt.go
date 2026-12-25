@@ -49,7 +49,7 @@ func (a *Analyzer) stmt(st ast.Stmt, s *scope) {
 			s.set(v.variable, a.annotationHeld(v, s))
 		}
 	}
-	evaluated := len(a.flow.evaluated)
+	evaluated, replaced := len(a.flow.evaluated), len(a.flow.replaced)
 	performed := a.perform(s)
 	a.dispatch(st, s)
 	a.followReferences(s)
@@ -62,7 +62,7 @@ func (a *Analyzer) stmt(st ast.Stmt, s *scope) {
 			}
 		}
 	}
-	a.flow.evaluated = a.flow.evaluated[:evaluated]
+	a.flow.evaluated, a.flow.replaced = a.flow.evaluated[:evaluated], a.flow.replaced[:replaced]
 	a.declared, a.declaredFrom = a.declared[:mark], outer
 }
 

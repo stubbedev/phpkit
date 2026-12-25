@@ -1559,6 +1559,9 @@ func (a *Analyzer) rerun(e ast.Expr, s *scope) decision {
 func (a *Analyzer) eitherFailed(b ast.Binary, s *scope, truthy bool) {
 	from := len(a.connected)
 	first := a.chain(b)
+	for _, link := range a.connected[from:] {
+		a.restoreReplaced(link.Right(), s)
+	}
 	short, ran := a.clone(s), a.clone(s)
 	a.disjuncts++
 	a.narrow(first, short, truthy)
