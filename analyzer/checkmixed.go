@@ -228,7 +228,7 @@ func (a *Analyzer) coercedKey(array, key types.Type, d ast.ArrayDimFetch, s *sco
 	if a.quiet > 0 || !a.enabled.has(ArrayKeyCoercion) {
 		return
 	}
-	if a.undefinedRead == definedRead && isArray(array) && isUnknown(key) && !a.uncheckedMixed(key) && !holdsNarrowKeys(array) && a.partlyKeyed(d.Dim(), s) {
+	if isUnknown(key) && !a.uncheckedMixed(key) && (a.undefinedRead == definedRead && isArray(array) && !holdsNarrowKeys(array) && a.partlyKeyed(d.Dim(), s) || a.joinedKey(array, key, d, s)) {
 		a.breach(ArrayKeyCoercion, d.Span(), msgArrayKeyCoercion, key, array)
 		return
 	}
@@ -256,6 +256,14 @@ func arrayKeyed(t types.Type) bool {
 		}
 	}
 	return true
+}
+
+func (a *Analyzer) joinedKey(array, key types.Type, d ast.ArrayDimFetch, s *scope) bool {
+	if !key.Joined() || !key.Subtracted().IsNil() || !a.anyOf(array, func(atom types.Type) bool { return isArray(atom) && !types.IsEmptyShape(atom) }) {
+		return false
+	}
+	_, held := a.pathHeld(d.Expr(), s)
+	return !held
 }
 
 func (a *Analyzer) partlyKeyed(key ast.Expr, s *scope) bool {

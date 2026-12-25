@@ -907,6 +907,21 @@ narrowkeys.php:15:80 possibly-invalid-array-offset array key $name might have th
 narrowkeys.php:15:97 possibly-invalid-array-offset array key $either might have the invalid type int|string
 narrowkeys.php:15:118 possibly-invalid-array-offset array key $either might have the invalid type int|string
 narrowkeys.php:15:138 possibly-invalid-array-offset array key $either might have the invalid type int|string
+narrowlykeyed.php:15:16 array-key-coercion the key nonnull may not be one that array<string, int> holds
+narrowlykeyed.php:15:16 mixed-array-offset the key used on $this->levels has an unknown type
+narrowlykeyed.php:15:16 invalid-property-assignment-value property $levels of NarrowlyKeyed\Narrow expects array<string, int>, non-empty-array<int> given
+narrowlykeyed.php:20:16 array-key-coercion the key nonnull may not be one that array<int> holds
+narrowlykeyed.php:20:16 mixed-array-offset the key used on $this->wide has an unknown type
+narrowlykeyed.php:26:16 array-key-coercion the key nonnull may not be one that array<string, int> holds
+narrowlykeyed.php:26:16 mixed-array-offset the key used on $this->levels has an unknown type
+narrowlykeyed.php:26:16 invalid-property-assignment-value property $levels of NarrowlyKeyed\Narrow expects array<string, int>, non-empty-array<int> given
+narrowlykeyed.php:25:9 mixed-assignment $level takes a value whose type is unknown
+narrowlykeyed.php:32:16 array-key-coercion the key nonnull may not be one that array<int> holds
+narrowlykeyed.php:32:16 mixed-array-offset the key used on $this->wide has an unknown type
+narrowlykeyed.php:31:9 mixed-assignment $level takes a value whose type is unknown
+narrowlykeyed.php:38:16 array-key-coercion the key nonnull may not be one that array<string, int> holds
+narrowlykeyed.php:38:16 mixed-array-offset the key used on $this->levels has an unknown type
+narrowlykeyed.php:37:9 mixed-assignment $level takes a value whose type is unknown
 newstatic.php:12:29 impossible-condition $of < 1 is always false
 newstatic.php:19:16 unsafe-new-static new static() in NewStatic\Odds is unsafe: a subclass can change the constructor
 newstatic.php:19:37 possibly-invalid-argument argument $of of NewStatic\Odds::__construct expects int<1, max>|null, int|null given
@@ -1053,6 +1068,24 @@ partlyarrayoperands.php:39:12 invalid-argument argument $string of strlen expect
 partlyarrayoperands.php:40:10 invalid-operand - on list<int> and int
 partlyarrayoperands.php:41:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
 partlyarrayoperands.php:41:12 invalid-argument argument $string of strlen expects string, float|int given
+partlykeys.php:14:19 array-key-coercion the key nonnull may not be one that array<int> holds
+partlykeys.php:14:19 mixed-array-offset the key used on $this->levels has an unknown type
+partlykeys.php:13:9 mixed-assignment $level takes a value whose type is unknown
+partlykeys.php:24:16 array-key-coercion the key nonnull may not be one that array<int> holds
+partlykeys.php:24:16 mixed-array-offset the key used on $this->levels has an unknown type
+partlykeys.php:31:15 array-key-coercion the key nonnull may not be one that array<int> holds
+partlykeys.php:31:15 mixed-array-offset the key used on $this->levels has an unknown type
+partlykeys.php:30:9 mixed-assignment $level takes a value whose type is unknown
+partlykeys.php:37:30 possibly-invalid-array-offset array key $config['level'] might have the invalid type mixed
+partlykeys.php:37:16 mixed-array-offset the key used on $this->levels has an unknown type
+partlykeys.php:44:9 mixed-array-offset the key used on $this->levels has an unknown type
+partlykeys.php:43:9 mixed-assignment $level takes a value whose type is unknown
+partlykeys.php:63:12 array-key-coercion the key nonnull may not be one that array<string, int>|int holds
+partlykeys.php:63:12 mixed-array-offset the key used on $levels has an unknown type
+partlykeys.php:61:5 mixed-assignment $level takes a value whose type is unknown
+partlykeys.php:74:12 array-key-coercion the key nonnull may not be one that array<int>|int holds
+partlykeys.php:74:12 mixed-array-offset the key used on $levels has an unknown type
+partlykeys.php:72:5 mixed-assignment $level takes a value whose type is unknown
 partlymixed.php:11:26 missing-iterable-value-type PartlyMixed\Items::$cache type with no value type in iterable type array
 partlymixed.php:34:5 missing-iterable-value-type PartlyMixed\Items::underVariable has parameter $c with no value type in iterable type array
 partlymixed.php:35:5 missing-iterable-value-type PartlyMixed\Items::underLiteral has parameter $c with no value type in iterable type array
@@ -1686,6 +1719,7 @@ unknownvalues.php:82:14 array-key-coercion the key mixed may not be one that arr
 unknownvalues.php:82:14 mixed-array-offset the key used on $raw has an unknown type
 unknownvalues.php:82:14 mixed-conversion echo cannot convert mixed
 unknownvalues.php:83:19 possibly-invalid-array-offset array key $k might have the invalid type mixed
+unknownvalues.php:83:14 array-key-coercion the key mixed may not be one that array holds
 unknownvalues.php:83:14 mixed-array-offset the key used on $raw has an unknown type
 unknownvalues.php:83:14 mixed-conversion echo cannot convert mixed
 unknownvalues.php:85:19 possibly-invalid-array-offset array key $m might have the invalid type mixed

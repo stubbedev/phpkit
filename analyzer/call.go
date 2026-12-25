@@ -1139,6 +1139,9 @@ func (a *Analyzer) conditional(t types.Type, s conditionSubjects) types.Type {
 	if t.Negated() {
 		then, otherwise = otherwise, then
 	}
+	if isUnknown(then) != isUnknown(otherwise) {
+		then, otherwise = a.substitute(then, s.binds, s.c, returned), a.substitute(otherwise, s.binds, s.c, returned)
+	}
 	switch {
 	case isUnknown(tested):
 		return a.arena.Union(then, otherwise)
