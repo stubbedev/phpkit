@@ -31,8 +31,8 @@ function load(string $model) {}
 	}
 	defer file.Close()
 	table := names.Resolve(file, src)
+	var doc phpdoc.Doc
 	for comment := range file.Docs() {
-		var doc phpdoc.Doc
 		doc.Parse(src, comment.Doc)
 		fmt.Println(doc.Prose(doc.Summary))
 		templates := map[string]bool{}

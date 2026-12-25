@@ -330,6 +330,9 @@ for comment := range tree.Docs() {
 ```
 
 - A `Doc` reuses its memory for the next comment; copy what you keep.
+- `phpdoc.Inspect(use)` lends such a `Doc`, warm from earlier calls: take one
+  for each file instead of declaring a new one, which grows from nothing.
+  Neither the `Doc` nor a type read from it may outlive the call.
 - `Doc.Names()` lists the class names in its types, template names
   included, to resolve with `resolved.Class(name.Text(), name.Span().Start)`.
 

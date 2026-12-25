@@ -2,6 +2,7 @@ package phpdoc_test
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 	"testing"
 
@@ -65,27 +66,48 @@ func TestCorpusDocsReparseAsPrinted(t *testing.T) {
 	t.Logf(logDocTotals, docs, tags, failed)
 }
 
-func BenchmarkParse(b *testing.B) {
-	type comment struct {
-		src  string
-		span ast.Span
-	}
-	var all []comment
+type comment struct {
+	src  string
+	span ast.Span
+}
+
+func corpusComments(b *testing.B) [][]comment {
+	var files [][]comment
 	size := 0
 	for _, src := range phpref.ReadAll(b, phpref.Corpus(b)) {
 		tree, err := parser.Parse(src, token.Latest)
 		tree = treetest.Keep(b, tree, err)
+		var comments []comment
 		for doc := range tree.Docs() {
-			all = append(all, comment{src, doc.Doc})
+			comments = append(comments, comment{src, doc.Doc})
 			size += int(doc.Doc.End - doc.Doc.Start)
 		}
+		files = append(files, comments)
 	}
 	b.SetBytes(int64(size))
 	b.ReportAllocs()
+	return files
+}
+
+func BenchmarkParse(b *testing.B) {
+	all := slices.Concat(corpusComments(b)...)
 	var d phpdoc.Doc
 	for b.Loop() {
 		for _, c := range all {
 			d.Parse(c.src, c.span)
+		}
+	}
+}
+
+func BenchmarkParseWithDocPerFile(b *testing.B) {
+	files := corpusComments(b)
+	for b.Loop() {
+		for _, comments := range files {
+			phpdoc.Inspect(func(d *phpdoc.Doc) {
+				for _, c := range comments {
+					d.Parse(c.src, c.span)
+				}
+			})
 		}
 	}
 }

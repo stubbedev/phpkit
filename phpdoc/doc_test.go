@@ -7,11 +7,13 @@ import (
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/internal/casefile"
+	"github.com/stubbedev/phpkit/internal/phpref"
 	"github.com/stubbedev/phpkit/phpdoc"
 	"github.com/stubbedev/phpkit/token"
 )
 
 const (
+	allocRuns  = 20
 	typeCases  = "types.txt"
 	tagCases   = "tags.txt"
 	errorCases = "errors.txt"
@@ -67,6 +69,7 @@ const (
 	errShapeItems    = "shape items %v"
 	errCallable      = "callable %s"
 	errParam         = "param %s"
+	errInspectAlloc  = "parsing with a lent Doc allocates %v times"
 	errConditional   = "a conditional has no inner type or elements"
 )
 
@@ -130,14 +133,31 @@ func TestTags(t *testing.T) {
 	for _, c := range casefile.Fixed(t, tagCases, 2) {
 		tag, want := c[0], c[1]
 		src := tagStart + tag + commentEnd
-		d := parse(src)
-		if len(d.Tags) != 1 || len(d.Errors) > 0 {
-			t.Errorf(errTagCount, tag, len(d.Tags), d.Errors)
-			continue
+		check := func(d *phpdoc.Doc) {
+			d.Parse(src, ast.Span{End: uint32(len(src))})
+			if len(d.Tags) != 1 || len(d.Errors) > 0 {
+				t.Errorf(errTagCount, tag, len(d.Tags), d.Errors)
+				return
+			}
+			if got := describe(d, src, &d.Tags[0]); got != want {
+				t.Errorf(errTag, tag, got, want)
+			}
 		}
-		if got := describe(d, src, &d.Tags[0]); got != want {
-			t.Errorf(errTag, tag, got, want)
+		check(new(phpdoc.Doc))
+		phpdoc.Inspect(check)
+	}
+}
+
+func TestInspectDoesNotAllocate(t *testing.T) {
+	phpref.SkipPooledAllocs(t)
+	cases := casefile.Fixed(t, tagCases, 2)
+	parseAll := func(d *phpdoc.Doc) {
+		for _, c := range cases {
+			d.Parse(c[0], ast.Span{End: uint32(len(c[0]))})
 		}
+	}
+	if got := testing.AllocsPerRun(allocRuns, func() { phpdoc.Inspect(parseAll) }); got != 0 {
+		t.Errorf(errInspectAlloc, got)
 	}
 }
 
