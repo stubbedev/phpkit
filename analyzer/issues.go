@@ -957,7 +957,7 @@ const (
 	psalmUnresolvableArgument                   = "NoValue"
 	psalmUnusedAssignment                       = ""
 	psalmOverwrittenAssignment                  = ""
-	psalmInvalidStepOperand                     = ""
+	psalmInvalidStepOperand                     = psalmStringIncrement
 	psalmUnusedExpression                       = ""
 	psalmUnusedAssignmentFlow                   = ""
 	psalmUnreadVariable                         = ""

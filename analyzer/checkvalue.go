@@ -1608,7 +1608,7 @@ func (a *Analyzer) steps(op token.Kind, atom types.Type) bool {
 	if op == token.Increment {
 		deprecated = a.cb.Version() >= token.PHP85
 	}
-	return !deprecated || numericString(atom)
+	return !deprecated && !a.infersFromValidParts() || numericString(atom)
 }
 
 func (a *Analyzer) steppedObject(class string) bool {

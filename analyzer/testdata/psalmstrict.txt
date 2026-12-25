@@ -1229,6 +1229,15 @@ spreads.php:11:20 invalid-argument argument $second of Spreads\Spread::two expec
 spreads.php:12:20 invalid-argument argument $first of Spreads\Spread::two expects int, mixed given
 spreads.php:12:20 invalid-argument argument $second of Spreads\Spread::two expects string, mixed given
 spreads.php:23:16 uncastable-array-values argument #2 of implode expects an array of values castable to string, array<string, mixed> given
+steppedtexts.php:7:5 invalid-step-operand ++ on string
+steppedtexts.php:8:5 invalid-step-operand ++ on string
+steppedtexts.php:9:5 invalid-step-operand ++ on int|string
+steppedtexts.php:11:5 invalid-step-operand ++ on 'az'
+steppedtexts.php:13:28 implicit-number-conversion . converts float|int to a string
+steppedtexts.php:21:5 implicit-number-conversion ++ converts float and 1 to one type of number
+steppedtexts.php:22:5 non-numeric-operand ++ expects a number, int|null given
+steppedtexts.php:26:31 implicit-number-conversion . converts float to a string
+steppedtexts.php:31:5 invalid-step-operand -- on string
 stringconversions.php:24:15 object-to-string-conversion (string) cannot convert StringConversions\Plain to a string
 stringconversions.php:24:32 object-to-string-conversion (string) cannot convert StringConversions\Suit to a string
 stringconversions.php:24:48 object-to-string-conversion (string) cannot convert StringConversions\Suit::Hearts to a string
