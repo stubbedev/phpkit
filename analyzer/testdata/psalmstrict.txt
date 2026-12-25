@@ -588,6 +588,9 @@ openshapes.php:72:9 invalid-return-statement OpenShapes\Options::wrongKey return
 openshapes.php:69:9 invalid-return-declaration OpenShapes\Options::wrongKey declares the return type array{a: int, ...<string, mixed>} but returns array{a: 1, 3: 'x'}
 openshapes.php:78:9 invalid-return-statement OpenShapes\Options::sealed returns array{a: 1, b: 'x'}, declared array{a: int}
 openshapes.php:75:9 invalid-return-declaration OpenShapes\Options::sealed declares the return type array{a: int} but returns array{a: 1, b: 'x'}
+overfedcallables.php:21:16 too-many-arguments (Closure(): true)|callable expects at most 0 arguments, 1 given
+overfedcallables.php:28:16 too-many-arguments (Closure(object): bool)|Closure expects at most 1 arguments, 2 given
+overfedcallables.php:33:16 too-many-arguments Closure|PsalmStrict\OverfedCallables\Sequence expects at most 0 arguments, 2 given
 partlyarrayoperands.php:8:10 invalid-operand + on int|list<int> and 1
 partlyarrayoperands.php:9:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
 partlyarrayoperands.php:9:12 invalid-argument argument $string of strlen expects string, int given

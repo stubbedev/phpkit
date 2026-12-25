@@ -73,3 +73,7 @@ psalm vendor/symfony/error-handler/Resources/views/exception.html.php 29 mixed-a
 psalm vendor/symfony/console/Application.php 1089 mixed-assignment subscribedsignals.php
 max-strict vendor/symfony/process/Pipes/UnixPipes.php 105 possibly-invalid-argument watchedpipes.php
 psalm vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php 89 redundant-function-call loweredextension.php
+psalm vendor/laravel/framework/src/Illuminate/Http/Client/Factory.php 520 too-many-arguments overfedassertions.php
+psalm vendor/laravel/framework/src/Illuminate/Process/Factory.php 185 too-many-arguments overfedassertions.php
+psalm vendor/laravel/framework/src/Illuminate/Process/Factory.php 231 too-many-arguments overfedassertions.php
+psalm vendor/laravel/framework/src/Illuminate/Process/Factory.php 263 too-many-arguments overfedassertions.php

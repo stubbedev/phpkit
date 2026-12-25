@@ -7,11 +7,16 @@ import (
 	"github.com/stubbedev/phpkit/types"
 )
 
-func (a *Analyzer) calleeOf(callable types.Type) (declared, bool) {
+func (a *Analyzer) invokedCallee(callable types.Type) (namedCallee, bool) {
 	c, ok := a.knownCallee(callable)
 	if !ok && callable.Kind() == types.KindNamed {
-		c, ok = a.namedMethod(callable.Class(), token.TextInvoke)
+		return a.namedMethod(callable.Class(), token.TextInvoke)
 	}
+	return c, ok
+}
+
+func (a *Analyzer) calleeOf(callable types.Type) (declared, bool) {
+	c, ok := a.invokedCallee(callable)
 	if !ok {
 		return declared{}, false
 	}

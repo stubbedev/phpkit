@@ -326,6 +326,7 @@ func (a *Analyzer) forgetFollowed() {
 func (a *Analyzer) normalize(arena *types.Arena) {
 	arena.NormalizeAgainst(a.cb)
 	arena.KeepArraysApart(a.features&FeatureKeepArraysApart != 0)
+	arena.KeepSignatures(a.infersFromValidParts())
 }
 
 func (a *Analyzer) run(in Input) {

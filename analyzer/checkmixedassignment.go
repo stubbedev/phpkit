@@ -545,7 +545,7 @@ func (a *Analyzer) everyBranchMixed(e ast.Expr, s *scope) bool {
 			fn, found := a.cb.Function(name)
 			return found && !a.cb.Builtin(fn.File()) && isUnknown(fn.Type())
 		}
-		return a.allOf(a.quietly(ast.Narrow[ast.Call](e).Callee(), s).typ, returnsAnything)
+		return a.anyOf(a.quietly(ast.Narrow[ast.Call](e).Callee(), s).typ, returnsAnything)
 	case ast.KindMethodCall:
 		m := ast.Narrow[ast.MethodCall](e)
 		return a.documentsNoReturn(m, a.quietly(m.Object(), s).typ) || mixed(m.Object())

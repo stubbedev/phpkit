@@ -1,6 +1,11 @@
 package types
 
-import "iter"
+import (
+	"iter"
+	"strings"
+
+	"github.com/stubbedev/phpkit/token"
+)
 
 type valueKinds uint16
 
@@ -172,6 +177,20 @@ func valueArrays(array Type) iter.Seq[Type] {
 }
 
 func (a *Arena) KeepArraysApart(keep bool) { a.apart = keep }
+
+func (a *Arena) KeepSignatures(keep bool) { a.signed = keep }
+
+func (a *Arena) losesSignature(x, y ID) bool {
+	signed, other := a.Type(x), a.Type(y)
+	if signed.Kind() != KindCallable || !signed.HasSignature() {
+		signed, other = other, signed
+	}
+	return signed.Kind() == KindCallable && signed.HasSignature() && takesAnySignature(other)
+}
+
+func takesAnySignature(t Type) bool {
+	return t.Kind() == KindCallable && !t.HasSignature() || t.Kind() == KindNamed && strings.EqualFold(t.Class(), token.TextClosure)
+}
 
 func (a *Arena) separated(atoms []ID) bool {
 	general, arrays := false, 0

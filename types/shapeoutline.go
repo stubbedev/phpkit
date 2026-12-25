@@ -61,6 +61,9 @@ func (a *Arena) plainValue(id ID) bool {
 }
 
 func (a *Arena) unlike(j joining, x, y ID) bool {
+	if a.signed && a.losesSignature(x, y) {
+		return true
+	}
 	if !j.outlined || a.nodes[x].kind != KindShape || a.nodes[y].kind != KindShape {
 		return false
 	}
