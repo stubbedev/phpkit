@@ -636,7 +636,7 @@ func (p *Pattern) CapturedIn(g int, outer []int) bool {
 
 func (p *Pattern) TrailingOptionals(removed []int) int {
 	n := 0
-	for i := len(p.Groups) - 1; i >= 0; i-- {
+	for i := range slices.Backward(p.Groups) {
 		switch {
 		case slices.Contains(removed, i):
 		case !p.Optional(i):
