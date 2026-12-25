@@ -3079,7 +3079,8 @@ func (a *Analyzer) construct(n ast.New, k codex.Class, late types.Late, property
 		return object
 	}
 	resolved := slices.ContainsFunc(binds, func(b bound) bool { return strings.EqualFold(b.template.Owner(), k.Name()) })
-	if !resolved && !property.IsNil() {
+	untold := a.infersFromValidParts() && !a.cb.Builtin(k.Decl().File()) && (!hasCtor || !templatedParams(ctor.Member()))
+	if !resolved && !property.IsNil() && (!untold || !boundedTemplates(k)) {
 		if t := a.check.Intersect(a.arena, property, a.arena.Named(k.Name(), late)); t.Kind() != types.KindNever {
 			return a.declaredInstance(k, late, t)
 		}
@@ -3094,7 +3095,7 @@ func (a *Analyzer) construct(n ast.New, k codex.Class, late types.Late, property
 				value, inferred = b.value, b.raw
 			}
 		}
-		if a.templates != nil {
+		if a.templates != nil && (!untold || !boundedTemplate(t)) {
 			atom := a.templateAtom(t, k.Name())
 			value = a.templateArgument(n.Span(), atom, t.Default(), inferred, value, a.covariantTemplate(atom))
 		}
@@ -3112,6 +3113,17 @@ func holdsProperties(k codex.Class, args []argument) bool {
 func templatedParams(m codex.Member) bool {
 	for p := range m.Params() {
 		if types.HasTemplate(p.Type()) {
+			return true
+		}
+	}
+	return false
+}
+
+func boundedTemplate(t codex.Template) bool { return !isUnknown(t.Bound()) }
+
+func boundedTemplates(k codex.Class) bool {
+	for t := range k.Decl().Templates() {
+		if boundedTemplate(t) {
 			return true
 		}
 	}

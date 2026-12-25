@@ -1147,6 +1147,9 @@ unsignedcallables.php:30:28 mixed-argument-coercion argument $callback of array_
 unsignedcallables.php:31:15 mixed-argument-coercion argument $callback of array_map expects (callable(int): mixed)|null, and nothing shows that callable is one
 unsignedcallables.php:32:26 mixed-argument-coercion argument $callback of array_walk expects callable(int, int<0, max>): mixed, and nothing shows that callable is one
 unsignedcallables.php:48:15 mixed-argument-coercion argument $callback of UnsignedCallables\called expects callable(1): mixed, and nothing shows that callable is one
+untoldtemplates.php:45:9 invalid-property-assignment-value property $query of PsalmStrict\UntoldTemplates\Request expects PsalmStrict\UntoldTemplates\Input<string>, PsalmStrict\UntoldTemplates\Input<int|string|null> given
+untoldtemplates.php:54:9 invalid-return-statement PsalmStrict\UntoldTemplates\Request::input returns PsalmStrict\UntoldTemplates\Input<int|string|null>, declared PsalmStrict\UntoldTemplates\Input<string>
+untoldtemplates.php:51:9 invalid-return-declaration PsalmStrict\UntoldTemplates\Request::input declares the return type PsalmStrict\UntoldTemplates\Input<string> but returns PsalmStrict\UntoldTemplates\Input<int|string|null>
 writtenbeneath.php:28:9 possibly-invalid-return-statement App\WrittenBeneath\Holder::rename returns string|null, declared string
 writtenbeneath.php:21:31 invalid-return-declaration App\WrittenBeneath\Holder::rename declares the return type string but returns string|null
 writtenbeneath.php:38:16 possibly-null-concatenation string|null is joined to a string, and null becomes an empty string
