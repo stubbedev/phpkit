@@ -156,3 +156,38 @@ final class WrittenPaths
         writtenAnyKey($target, $key);
     }
 }
+
+class AskedQuestion
+{
+    /** @param (callable(mixed): mixed)|null $validator */
+    public function check(?callable $validator): void
+    {
+        var_dump($validator);
+    }
+}
+
+final class ConfirmedQuestion extends AskedQuestion
+{
+}
+
+final class ChosenQuestion
+{
+    /** @param (Closure(string): string)|int $validator */
+    public function check(Closure|int $validator): void
+    {
+        var_dump($validator);
+    }
+}
+
+function askedOfEither(AskedQuestion|ConfirmedQuestion $question, Closure $validator): void
+{
+    $question->check($validator);
+    $question->check(null);
+    $question->check(static fn (mixed $value): mixed => $value);
+}
+
+function askedOfOthers(AskedQuestion|ChosenQuestion $question, Closure $validator): void
+{
+    $question->check($validator);
+    $question->check(null);
+}

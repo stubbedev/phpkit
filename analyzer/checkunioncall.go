@@ -23,7 +23,12 @@ type unionCall struct {
 	from      int
 	calls     []joinedCall
 	params    []parameter
-	arguments []Issue
+	arguments []unionArgument
+}
+
+type unionArgument struct {
+	Issue
+	coerced, reported bool
 }
 
 type joinedCall struct {
@@ -63,27 +68,33 @@ func (a *Analyzer) closeUnionCall(mark unionMark) {
 
 func (a *Analyzer) dropTakenByOne(mark unionMark) {
 	arguments := a.union.arguments[mark.arguments:]
-	kept := slices.DeleteFunc(arguments, func(issue Issue) bool {
-		declared, given := issue.types[0], issue.types[1]
+	kept := slices.DeleteFunc(arguments, func(arg unionArgument) bool {
+		declared, given := arg.types[0], arg.types[1]
 		return !isUnknown(given) && a.accepts(declared, given) != acceptsAll && a.widerThan(given, declared) &&
-			slices.ContainsFunc(arguments, func(other Issue) bool {
-				return other.Span == issue.Span && a.accepts(other.types[0], given) == acceptsAll
+			slices.ContainsFunc(arguments, func(other unionArgument) bool {
+				return other.Span == arg.Span && a.accepts(other.types[0], given) == acceptsAll
 			})
 	})
 	a.union.arguments = a.union.arguments[:mark.arguments+len(kept)]
 }
 
-func (a *Analyzer) checkEachArgument(arguments []Issue) {
-	rejected := arguments[:0]
-	for _, issue := range arguments {
-		if !sharesSpan(rejected, issue) && a.checkArgument(issue) {
-			rejected = append(rejected, issue)
+func (a *Analyzer) checkEachArgument(arguments []unionArgument) {
+	for i := range arguments {
+		if arg := &arguments[i]; !reportedAt(arguments, arg.Span) {
+			arg.reported = a.checkArgument(arg.Issue)
+		}
+	}
+	for i := range arguments {
+		if arg := &arguments[i]; arg.coerced && !reportedAt(arguments, arg.Span) {
+			arg.reported = true
+			a.coercedArgument(arg.Issue)
 		}
 	}
 }
 
-func (a *Analyzer) checkJoinedArguments(arguments []Issue) {
-	for i, issue := range arguments {
+func (a *Analyzer) checkJoinedArguments(arguments []unionArgument) {
+	for i, arg := range arguments {
+		issue := arg.Issue
 		if sharesSpan(arguments[:i], issue) {
 			continue
 		}
@@ -137,7 +148,11 @@ func (a *Analyzer) checkJoined(call joinedCall) {
 	a.pairs, a.union.params = a.pairs[:mark], a.union.params[:call.params]
 }
 
-func sharesSpan(issues []Issue, issue Issue) bool {
+func reportedAt(arguments []unionArgument, at ast.Span) bool {
+	return slices.ContainsFunc(arguments, func(arg unionArgument) bool { return arg.reported && arg.Span == at })
+}
+
+func sharesSpan(issues []unionArgument, issue Issue) bool {
 	for i := range issues {
 		if issues[i].Span == issue.Span {
 			return true

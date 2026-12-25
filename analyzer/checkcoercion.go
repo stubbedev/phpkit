@@ -25,11 +25,12 @@ const (
 	mismatched
 )
 
-func (a *Analyzer) coercedArgument(issue Issue, arg argument, declared types.Type) {
-	given := arg.typ
-	if !arg.passed && !a.takenFromList(arg.value) && a.coercesUnknown(declared, given) {
-		a.breach(MixedArgumentCoercion, issue.Span, msgMixedArgumentCoercion, issue.name, issue.subject, declared, given)
-	}
+func (a *Analyzer) coercedArgument(issue Issue) {
+	a.breach(MixedArgumentCoercion, issue.Span, msgMixedArgumentCoercion, issue.name, issue.subject, issue.types[0], issue.types[1])
+}
+
+func (a *Analyzer) coercesArgument(c callee, m pairing, declared types.Type) bool {
+	return !m.arg.passed && a.coercesUnknown(declared, m.arg.typ) && !a.leavesOpen(c, m.param.typ, m.arg.typ) && !a.takenFromList(m.arg.value)
 }
 
 func (a *Analyzer) leavesOpen(c callee, param, given types.Type) bool {
