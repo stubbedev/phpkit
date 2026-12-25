@@ -52,7 +52,29 @@ const (
 	openKey                = "\\open\\"
 )
 
+type narrowings struct{ depth, read int }
+
+const narrowingsLimit = 1 << 11
+
+func (n *narrowings) enter() bool {
+	if n.depth == 0 {
+		n.read = 0
+	}
+	n.depth++
+	n.read++
+	return n.read <= narrowingsLimit
+}
+
+func (n *narrowings) leave() { n.depth-- }
+
 func (a *Analyzer) narrow(cond ast.Expr, s *scope, truthy bool) {
+	defer a.narrowing.leave()
+	if a.narrowing.enter() {
+		a.narrowEach(cond, s, truthy)
+	}
+}
+
+func (a *Analyzer) narrowEach(cond ast.Expr, s *scope, truthy bool) {
 	if !connects(cond) {
 		a.narrowReleases(cond, s, truthy)
 	}

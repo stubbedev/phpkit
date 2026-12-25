@@ -112,6 +112,7 @@ type Analyzer struct {
 	constants       []written
 	holdsConstants  bool
 	checksResources bool
+	narrowing       narrowings
 	mapped          int
 	mappedInAll     int
 	siblings        []variable
