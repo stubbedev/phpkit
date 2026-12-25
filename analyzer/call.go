@@ -4307,22 +4307,23 @@ func (a *Analyzer) propertyFetchOn(p ast.PropertyFetch, object types.Type, linke
 	if p.Nullsafe() && a.anyOf(object, isNull) {
 		defer a.leaveUndefinedRead(a.leaveReadChain())
 	}
-	if a.mayHoldUndeclared(object) {
+	name, named := codex.MemberName(p.Name(), a.src.Text)
+	if a.mayHoldUndeclared(object) || named && a.copiesProperty(p.Object(), name, s) {
 		outer := a.silence(undeclaredCodes)
 		defer func() { a.silent = outer }()
 	}
-	if name, ok := codex.MemberName(p.Name(), a.src.Text); ok {
+	if named {
 		return a.fetchNamed(p, object, name, linked, s)
 	}
-	name := a.dynamicProperty(p.Name(), s)
-	a.dynamicPropertyNamed(p, object, name)
-	named := constantNames(name)
-	a.provenName(named, p.Name(), accessedProperty)
-	if named.IsNil() {
+	dynamic := a.dynamicProperty(p.Name(), s)
+	a.dynamicPropertyNamed(p, object, dynamic)
+	names := constantNames(dynamic)
+	a.provenName(names, p.Name(), accessedProperty)
+	if names.IsNil() {
 		a.namelessFetch(p, object)
 		return a.arena.Mixed(types.MixedAny)
 	}
-	return a.eachName(named, func(name string) types.Type { return a.fetchNamed(p, object, name, linked, s) })
+	return a.eachName(names, func(name string) types.Type { return a.fetchNamed(p, object, name, linked, s) })
 }
 
 func (a *Analyzer) namelessCall(m ast.MethodCall, held types.Type, s *scope) {

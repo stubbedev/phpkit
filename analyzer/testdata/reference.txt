@@ -1001,6 +1001,18 @@ classstringtemplates.php:23:59 invalid-argument argument $values of PHPStan\dump
 classstringtemplates.php:24:31 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Classstringtemplates\Box given
 classstringtemplates.php:24:59 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Classstringtemplates\Fin given
 classstringtemplates.php:26:37 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Classstringtemplates\Box<int> given
+clonedproperties.php:18:17 non-existent-property property object::$other does not exist
+clonedproperties.php:19:17 non-existent-property property object::$other does not exist
+clonedproperties.php:21:15 non-existent-property property ClonedProperties\Node::$attr does not exist
+clonedproperties.php:29:13 non-existent-property property object::$attr does not exist
+clonedproperties.php:36:17 non-existent-property property ClonedProperties\Node::$attr does not exist
+clonedproperties.php:38:15 non-existent-property property ClonedProperties\Node::$attr does not exist
+clonedproperties.php:41:17 non-existent-property property ClonedProperties\Node::$attr does not exist
+clonedproperties.php:43:15 non-existent-property property ClonedProperties\Node::$attr does not exist
+clonedproperties.php:45:17 non-existent-property property ClonedProperties\Node::$attr does not exist
+clonedproperties.php:39:9 overwritten-assignment value assigned to $copy is overwritten before it is read
+clonedproperties.php:52:18 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, ClonedProperties\Node|null given
+clonedproperties.php:54:18 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, ClonedProperties\Node|null given
 closedresources.php:8:62 redundant-condition is_resource($r) is always true
 closedresources.php:9:68 redundant-condition is_resource($r) is always true
 closedresources.php:10:40 unwritten-property private property Closedresources\D::$r is never written

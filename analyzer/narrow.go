@@ -2410,7 +2410,7 @@ func (a *Analyzer) copyUndeclared(s *scope, object, to string, taken types.Type)
 
 func (a *Analyzer) leavesUndeclared(atom types.Type, property string) bool {
 	if atom.Kind() != types.KindNamed {
-		return false
+		return atom.Kind() == types.KindObject
 	}
 	k, ok := a.classNamed(atom.Class())
 	if !ok {
