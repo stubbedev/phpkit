@@ -448,6 +448,9 @@ func (a *Analyzer) written(result types.Type, s *scope) types.Type {
 	a.overwritten = nil
 	for _, w := range replaced {
 		a.overwrite(w.target, w.valued, s)
+		if w.target.Kind() == ast.KindPropertyFetch {
+			a.mixedAssigned(w.target, w.typ, s)
+		}
 	}
 	if a.overwritten == nil {
 		a.overwritten = replaced[:0]
@@ -563,7 +566,7 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 		a.refer(slots, s)
 		a.storeReferences(as, s)
 		if !as.ByRef() && !passed && (!a.inClosure() || !a.fetchesOwnItem(as.Value())) {
-			a.mixedAssigned(as.Target(), a.unlessUnknownClass(as.Value(), value.typ, s), s)
+			a.mixedAssigned(as.Target(), a.unlessUnknownClass(as.Value(), value.typ), s)
 		}
 		a.flow.mixed.summed = false
 		a.rememberCast(as.Value(), s)
@@ -611,7 +614,7 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 		passed := a.passedBefore(as.Value(), s)
 		a.assignRead(as.Target(), value, read, s)
 		if held != alwaysSet && !passed && !a.initialized(as.Target(), current.typ, s) {
-			a.mixedAssigned(as.Target(), a.unlessUnknownClass(as.Value(), value.typ, s), s)
+			a.mixedAssigned(as.Target(), a.unlessUnknownClass(as.Value(), a.either(value.typ, assigned.typ)), s)
 		}
 		a.silent = values
 		a.sourced = heldSource(value)

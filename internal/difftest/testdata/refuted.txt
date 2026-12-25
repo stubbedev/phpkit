@@ -398,3 +398,4 @@ psalm vendor/laravel/framework/src/Illuminate/Support/Testing/Fakes/Notification
 psalm vendor/symfony/error-handler/Resources/views/traces.html.php 41 NoValue reachedcode.php
 psalm vendor/symfony/string/AbstractUnicodeString.php 502 NoValue reachedcode.php
 psalm vendor/symfony/string/AbstractUnicodeString.php 541 NoValue reachedcode.php
+phpstan vendor/guzzlehttp/guzzle/src/Handler/CurlMultiHandler.php 1166 assign.propertyType stillrunning.php

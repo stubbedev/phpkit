@@ -114,7 +114,23 @@ func (a *Analyzer) awaitsPrivately(k codex.Class) bool {
 	for look := range k.Members() {
 		m := look.Member()
 		if m.Kind() == symbols.Property && look.Visibility() == symbols.Private && (look.Declaring().Name() == k.Name() || look.Declaring().Kind() == symbols.Trait) &&
-			startsUnset(m) && (!m.Native().IsNil() || m.DocType().IsNil() || !a.anyOf(m.DocType(), isNull)) {
+			a.staysUnset(m) {
+			return true
+		}
+	}
+	return false
+}
+
+func (a *Analyzer) staysUnset(m codex.Member) bool {
+	return startsUnset(m) && (!m.Native().IsNil() || m.DocType().IsNil() || !a.anyOf(m.DocType(), isNull))
+}
+
+func (a *Analyzer) initializesProperties() bool {
+	if a.inClosure() || !a.fn.head.constructs {
+		return false
+	}
+	for look := range a.fn.class.Members() {
+		if m := look.Member(); m.Kind() == symbols.Property && a.staysUnset(m) {
 			return true
 		}
 	}

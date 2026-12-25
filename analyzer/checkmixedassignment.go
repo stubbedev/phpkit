@@ -156,8 +156,12 @@ func (a *Analyzer) mixedItem(target ast.Expr, array, item types.Type, s *scope) 
 	}
 }
 
-func (a *Analyzer) unlessUnknownClass(e ast.Expr, value types.Type, s *scope) types.Type {
-	if n, ok := ast.As[ast.New](e); ok && a.enabled.has(MixedAssignment) && a.namesUnknownClass(n.Class(), s) {
+func (a *Analyzer) unlessUnknownClass(e ast.Expr, value types.Type) types.Type {
+	n, ok := ast.As[ast.New](e)
+	if !ok || !a.enabled.has(MixedAssignment) {
+		return value
+	}
+	if class, ok := codex.ClassOf(n.Class(), a.src); ok && a.undeclaredClass(class.Name) {
 		return a.arena.Mixed(types.MixedAny)
 	}
 	return value
@@ -217,17 +221,30 @@ func (a *Analyzer) heldVariable(e ast.Expr, s *scope) (variable, bool) {
 func (a *Analyzer) untyped(v *variable) bool { return a.unknownOrFalsy(v.typ) && !v.passed() }
 
 func (a *Analyzer) unknownOrFalsy(t types.Type) bool {
-	return isUnknown(t) || types.Equal(t, a.refinedType(a.arena.Mixed(types.MixedAny), a.truthiness(false)))
+	return isUnknown(t) || a.isFalsyMixed(t, types.MixedAny) || a.isFalsyMixed(t, types.MixedNonNull)
+}
+
+func (a *Analyzer) isFalsyMixed(t types.Type, of types.MixedKind) bool {
+	return types.Equal(t, a.refinedType(a.arena.Mixed(of), a.truthiness(false)))
 }
 
 func (a *Analyzer) takesUnknownClass(s *scope) bool {
-	if !a.enabled.has(MixedAssignment) {
+	if !a.enabled.has(MixedAssignment) || a.initializesProperties() || a.capturesReferences() {
 		return false
 	}
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	for _, p := range a.fn.head.params.All() {
 		if v, ok := s.get(ast.VariableName(a.src.Text, p.Var())); ok && p.Modifiers().Len() == 0 && slices.ContainsFunc(a.unknownClasses(v.typ, types.Type{}), a.unknownClass) {
+			return true
+		}
+	}
+	return false
+}
+
+func (a *Analyzer) capturesReferences() bool {
+	for _, use := range a.fn.head.uses.All() {
+		if use.ByRef() {
 			return true
 		}
 	}

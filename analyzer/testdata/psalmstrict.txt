@@ -427,6 +427,27 @@ looptests.php:40:10 risky-truthy-falsy-comparison a condition of type string|nul
 looptests.php:47:40 non-boolean-condition || expects a boolean, string|null given
 looptests.php:47:40 risky-truthy-falsy-comparison a condition of type string|null is false for more than one kind of value
 looptests.php:71:12 possibly-undefined-variable variable $last might not be defined
+mixedproperties.php:17:33 non-existent-class class Absent\Client does not exist
+mixedproperties.php:22:29 non-existent-class class Absent\Client does not exist
+mixedproperties.php:19:9 mixed-assignment $this->size takes a value whose type is unknown
+mixedproperties.php:17:40 unused-constructor-parameter MixedProperties\Initialized::__construct never uses its parameter $client
+mixedproperties.php:33:33 non-existent-class class Absent\Client does not exist
+mixedproperties.php:33:40 unused-constructor-parameter MixedProperties\Prepared::__construct never uses its parameter $client
+mixedproperties.php:42:22 non-existent-class class Absent\Language does not exist
+mixedproperties.php:49:32 non-existent-class class Absent\Language does not exist
+mixedproperties.php:44:24 uninitialized-property property MixedProperties\Reader::$counted has no default value and the constructor does not always set it
+mixedproperties.php:42:22 uninitialized-property property MixedProperties\Reader::$language has no default value and the constructor does not always set it
+mixedproperties.php:47:13 missing-iterable-value-type MixedProperties\Reader::$items type with no value type in iterable type array
+mixedproperties.php:78:5 missing-iterable-value-type MixedProperties\Reader::captured return type with no value type in iterable type array
+mixedproperties.php:54:9 mixed-assignment $this->language takes a value whose type is unknown
+mixedproperties.php:61:16 initialization-check property MixedProperties\Reader::$counted cannot be null, so the check only finds out whether it was ever set
+mixedproperties.php:61:16 mixed-assignment $this->counted takes a value whose type is unknown
+mixedproperties.php:66:13 non-boolean-condition if expects a boolean, mixed given
+mixedproperties.php:66:13 mixed-assignment $name takes a value whose type is unknown
+mixedproperties.php:75:15 mixed-assignment $this->items takes a value whose type is unknown
+mixedproperties.php:84:25 non-existent-class class Absent\Client does not exist
+mixedproperties.php:84:17 mixed-assignment $code takes a value whose type is unknown
+mixedproperties.php:91:25 non-existent-class class Absent\Client does not exist
 mixedreturns.php:22:5 missing-override-attribute method App\MixedReturns\Fake::push() overrides an inherited member but is not marked #[Override]
 mixedreturns.php:100:5 missing-return-type App\MixedReturns\Fake::undocumented has no return type
 mixedreturns.php:20:8 missing-return-statement App\MixedReturns\Fake::push can end without returning mixed
