@@ -1425,6 +1425,14 @@ namedbuiltins.php:10:19 invalid-argument argument $type of Agreed\shown expects 
 namedbuiltins.php:11:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, list<decimal-int-string> given
 namedbuiltins.php:12:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array<int<2, max>, int> given
 namedbuiltins.php:13:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int<0, max> given
+narrowedarguments.php:31:9 invalid-return-statement NarrowedArguments\object returns NarrowedArguments\Box<T&Countable>, declared NarrowedArguments\Box<T>
+narrowedarguments.php:62:5 invalid-return-statement NarrowedArguments\whole1 returns NarrowedArguments\Box<int>, declared NarrowedArguments\Box<T>
+narrowedarguments.php:129:9 invalid-return-statement NarrowedArguments\text2 returns NarrowedArguments\Box<numeric-string&T>, declared NarrowedArguments\Box<T>
+narrowedarguments.php:174:5 invalid-return-statement NarrowedArguments\anything returns NarrowedArguments\Box<T&null>, declared NarrowedArguments\Box<T>
+narrowedarguments.php:185:9 invalid-return-statement NarrowedArguments\anything1 returns NarrowedArguments\Box<T&int>, declared NarrowedArguments\Box<T>
+narrowedarguments.php:202:5 invalid-return-statement NarrowedArguments\anything2 returns NarrowedArguments\Box<T&empty>, declared NarrowedArguments\Box<T>
+narrowedarguments.php:216:5 invalid-return-statement NarrowedArguments\rows returns NarrowedArguments\Box<T&array{}>, declared NarrowedArguments\Box<T>
+narrowedarguments.php:227:9 invalid-return-statement NarrowedArguments\member returns NarrowedArguments\Box<T&NarrowedArguments\Suit::Hearts>, declared NarrowedArguments\Box<T>
 narrowedconstants.php:4:40 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int<50207, max> given
 narrowedconstants.php:5:46 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int<50207, 80199> given
 narrowedconstants.php:6:16 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int<80200, max> given

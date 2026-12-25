@@ -524,6 +524,18 @@ func isNumericString(x Type) bool {
 	return false
 }
 
+func narrowsTemplate(template, x Type) bool {
+	if x.Kind() != KindIntersection {
+		return sameTemplate(template, x)
+	}
+	for part := range x.Elems() {
+		if !sameTemplate(template, part) && (part.Kind() != KindMixed || falsyMixed(part)) {
+			return false
+		}
+	}
+	return true
+}
+
 func (c *Checker) narrowsMember(container, x Type) bool {
 	for at := range container.NumAtoms() {
 		y := container.Atom(at)
@@ -632,7 +644,7 @@ func (c *Checker) inNamed(y, x Type) bool {
 		switch {
 		case want.Kind() == KindNever:
 			fits = variance == Contravariant
-		case variance == Invariant && (isMixed(want) && isFreeTemplate(got) || want.Kind() == KindObject && isAnyObjectTemplate(got)):
+		case variance == Invariant && (narrowsTemplate(want, got) || isMixed(want) && isFreeTemplate(got) || want.Kind() == KindObject && isAnyObjectTemplate(got)):
 			fits = true
 		case excused == Invariant && holdsFreeTemplate(want) && isMixed(got):
 		case variance == Covariant:

@@ -35,11 +35,46 @@ func (a *Arena) GeneralizeInferred(template, value Type) Type {
 	switch {
 	case scalar && within(value, scalarKinds) && bound.Kind() == KindArrayKey:
 		return a.GeneralizeLessSpecific(value)
-	case !scalar && within(value, constantKinds):
+	case !scalar && isConstant(value):
 		return a.GeneralizeTemplateArgument(value)
 	}
 	return value
 }
+
+func isConstant(t Type) bool {
+	for at := range t.NumAtoms() {
+		if atom := t.Atom(at); !atom.is(constantKinds) && !narrowedToLiteral(atom) {
+			return false
+		}
+	}
+	return true
+}
+
+func narrowedToLiteral(t Type) bool {
+	switch t.Kind() {
+	case KindTemplate:
+		return t.Narrowed() && t.Bound().is(literalKinds)
+	case KindIntersection:
+		return !templateOfLiteral(t).IsNil()
+	}
+	return false
+}
+
+func templateOfLiteral(intersection Type) Type {
+	if intersection.Len() != templateAndLiteral {
+		return Type{}
+	}
+	template, literal := intersection.At(0), intersection.At(1)
+	if literal.Kind() == KindTemplate {
+		template, literal = literal, template
+	}
+	if template.Kind() != KindTemplate || !literal.is(literalKinds) {
+		return Type{}
+	}
+	return template
+}
+
+const templateAndLiteral = 2
 
 func within(t Type, of kindSet) bool {
 	for at := range t.NumAtoms() {
@@ -60,6 +95,13 @@ func (a *Arena) generalizedTemplateArgument(atom Type) (Type, bool) {
 		return a.Int(), true
 	case KindClassStringLit:
 		return a.String(0), true
+	case KindIntersection:
+		template := templateOfLiteral(atom)
+		return template, !template.IsNil()
+	case KindTemplate:
+		if narrowedToLiteral(atom) {
+			return a.generalized(atom.Bound())
+		}
 	case KindShape:
 		mark := len(a.parts)
 		defer a.drop(mark)

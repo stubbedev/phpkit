@@ -4618,6 +4618,16 @@ namedouts.php:63:5 unused-pure-result calling array_slice on its own has no effe
 namedouts.php:63:5 missing-argument array_slice is called without its required parameter $array
 namedouts.php:64:5 unused-pure-result calling array_slice on its own has no effect: it is pure and its result is not used
 namedouts.php:64:25 invalid-named-argument array_slice has no parameter $nope
+narrowedarguments.php:31:9 invalid-return-statement NarrowedArgumentsStrict\object returns NarrowedArgumentsStrict\Box<T&Countable>, declared NarrowedArgumentsStrict\Box<T>
+narrowedarguments.php:104:5 invalid-return-statement NarrowedArgumentsStrict\text returns NarrowedArgumentsStrict\Box<T&''>, declared NarrowedArgumentsStrict\Box<T>
+narrowedarguments.php:115:9 invalid-return-statement NarrowedArgumentsStrict\text1 returns NarrowedArgumentsStrict\Box<T&'x'>, declared NarrowedArgumentsStrict\Box<T>
+narrowedarguments.php:129:9 invalid-return-statement NarrowedArgumentsStrict\text2 returns NarrowedArgumentsStrict\Box<numeric-string&T>, declared NarrowedArgumentsStrict\Box<T>
+narrowedarguments.php:160:5 invalid-return-statement NarrowedArgumentsStrict\number1 returns NarrowedArgumentsStrict\Box<T&3>, declared NarrowedArgumentsStrict\Box<T>
+narrowedarguments.php:174:5 invalid-return-statement NarrowedArgumentsStrict\anything returns NarrowedArgumentsStrict\Box<T&null>, declared NarrowedArgumentsStrict\Box<T>
+narrowedarguments.php:185:9 invalid-return-statement NarrowedArgumentsStrict\anything1 returns NarrowedArgumentsStrict\Box<T&int>, declared NarrowedArgumentsStrict\Box<T>
+narrowedarguments.php:202:5 invalid-return-statement NarrowedArgumentsStrict\anything2 returns NarrowedArgumentsStrict\Box<T&empty>, declared NarrowedArgumentsStrict\Box<T>
+narrowedarguments.php:216:5 invalid-return-statement NarrowedArgumentsStrict\rows returns NarrowedArgumentsStrict\Box<T&array{}>, declared NarrowedArgumentsStrict\Box<T>
+narrowedarguments.php:227:9 invalid-return-statement NarrowedArgumentsStrict\member returns NarrowedArgumentsStrict\Box<T&NarrowedArgumentsStrict\Suit::Hearts>, declared NarrowedArgumentsStrict\Box<T>
 narrowedbounds.php:20:27 redundant-condition is_string($o) is always true
 narrowedbounds.php:23:27 redundant-condition is_string($p) is always true
 narrowedbounds.php:27:18 invalid-argument argument $type of Narrowedbounds\show expects Narrowedbounds\Nothing, K&int given
