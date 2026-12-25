@@ -4413,6 +4413,20 @@ negatedconditions.php:31:12 invalid-argument argument $values of PHPStan\dumpTyp
 negatedconditions.php:32:8 invalid-array-access offset 3 accessed on list<string>|false
 negatedconditions.php:33:3 invalid-array-access offset [] accessed on list<string>|false
 negatedconditions.php:34:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-list<string> given
+nestedassignments.php:22:13 non-boolean-condition && expects a boolean, NestedAssignments\Request|null given
+nestedassignments.php:22:13 non-boolean-condition && expects a boolean, Closure|string|null given
+nestedassignments.php:24:114 invalid-operand . on 'a' and mixed
+nestedassignments.php:24:49 non-boolean-condition || expects a boolean, non-falsy-string given
+nestedassignments.php:24:87 redundant-condition $this->format = strtoupper('a' . ($this->format)()) is always true
+nestedassignments.php:27:13 possibly-invalid-return-statement NestedAssignments\Format::link returns Closure|non-falsy-string, declared string|null
+nestedassignments.php:34:13 non-boolean-condition && expects a boolean, Closure|string|null given
+nestedassignments.php:34:78 invalid-operand . on 'a' and mixed
+nestedassignments.php:34:25 non-boolean-condition || expects a boolean, non-falsy-string given
+nestedassignments.php:34:57 redundant-condition $format = strtoupper('a' . $format()) is always true
+nestedassignments.php:37:13 non-boolean-condition && expects a boolean, NestedAssignments\Request|null given
+nestedassignments.php:37:13 non-boolean-condition && expects a boolean, ''|'0'|int|null given
+nestedassignments.php:38:13 invalid-return-statement NestedAssignments\Format::variable returns int<min, -1>|int<1, max>, declared string|null
+nestedassignments.php:40:9 possibly-invalid-return-statement NestedAssignments\Format::variable returns 0|''|'0'|null, declared string|null
 nestedconditions.php:55:23 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, NestedConditions\Inferred given
 nestedconditions.php:56:23 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, NestedConditions\Inferred|null given
 nestedconditions.php:57:23 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, NestedConditions\Inferred|null given

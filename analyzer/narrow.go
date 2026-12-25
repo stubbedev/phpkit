@@ -766,19 +766,14 @@ func (a *Analyzer) narrowTo(current, target types.Type) types.Type {
 
 func (a *Analyzer) narrowBinary(b ast.Binary, s *scope, truthy bool) {
 	switch b.Op().Canonical() {
-	case token.BooleanAnd, token.And:
-		if truthy {
-			a.bothRan(b, s, true)
+	case token.BooleanAnd, token.And, token.BooleanOr, token.Or:
+		recorded := slices.Clone(a.flow.replaced)
+		if (b.Op().Connective() == token.BooleanAnd) == truthy {
+			a.bothRan(b, s, truthy)
 		} else {
-			a.eitherFailed(b, s, false)
+			a.eitherFailed(b, s, truthy)
 		}
-		return
-	case token.BooleanOr, token.Or:
-		if truthy {
-			a.eitherFailed(b, s, true)
-		} else {
-			a.bothRan(b, s, false)
-		}
+		a.flow.replaced = append(a.flow.replaced[:0], recorded...)
 		return
 	case token.IsIdentical, token.IsNotIdentical:
 	case token.IsEqual, token.IsNotEqual:
@@ -1560,6 +1555,7 @@ func (a *Analyzer) withoutFallback(c ast.Binary, fallback types.Type, s *scope) 
 }
 
 func (a *Analyzer) bothRan(b ast.Binary, s *scope, truthy bool) {
+	a.restoreReplaced(b.Right(), s)
 	a.passTest(b.Left(), s, truthy)
 	a.rerun(b.Right(), s)
 	a.passTest(b.Right(), s, truthy)
