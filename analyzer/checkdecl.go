@@ -668,7 +668,7 @@ func (a *Analyzer) compatible(k codex.Class, look codex.Lookup, ak codex.Class, 
 			child, inherited = a.arena.Import(m.Native()), a.arena.Import(p.Native())
 		}
 		if inherited.Kind() != types.KindVoid && a.disjointSignatures(child, inherited) || a.breaksInvariance(inherited, child) || inherited.Kind() == types.KindNever && !isUnknown(child) && child.Kind() != types.KindNever ||
-			!m.DocType().IsNil() && !returnsNothing(inherited) && a.exceedsSignature(inherited, child) {
+			!returnsNothing(inherited) && a.exceedsSignature(inherited, child) {
 			a.report(Issue{Code: IncompatibleReturnType, Span: head, subject: subject, types: [2]types.Type{child, inherited}})
 		}
 	}
@@ -677,14 +677,13 @@ func (a *Analyzer) compatible(k codex.Class, look codex.Lookup, ak codex.Class, 
 	}
 	for i := range min(m.NumParams(), p.NumParams()) {
 		child, inherited := look.ParamType(a.arena, i), a.inContext(k, ak, parent.ParamType(a.arena, i))
-		stated := !m.Param(i).DocType().IsNil()
-		if !stated && p.Origin() == codex.PseudoMethod && !m.Param(i).Native().IsNil() {
-			child, stated = look.InClass(a.arena, m.Param(i).Native()), true
+		if m.Param(i).DocType().IsNil() && p.Origin() == codex.PseudoMethod && !m.Param(i).Native().IsNil() {
+			child = look.InClass(a.arena, m.Param(i).Native())
 		}
 		if nativeOnly {
 			child, inherited = a.arena.Import(m.Param(i).Native()), a.arena.Import(p.Param(i).Native())
 		}
-		if a.disjointSignatures(child, inherited) || !constructs && (a.breaksInvariance(child, inherited) || stated && a.exceedsSignature(child, inherited)) {
+		if a.disjointSignatures(child, inherited) || !constructs && (a.breaksInvariance(child, inherited) || a.exceedsSignature(child, inherited)) {
 			a.report(Issue{Code: IncompatibleParameterType, Span: a.parameterSpan(m, i, head), subject: subject, name: m.Param(i).Name(), types: [2]types.Type{child, inherited}})
 		}
 	}

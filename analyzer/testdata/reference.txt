@@ -3165,6 +3165,14 @@ impossiblecases.php:172:9 loose-comparison loose comparison with ==
 impossiblecases.php:173:18 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Countable&Stringable given
 impossiblecases.php:175:9 loose-comparison loose comparison with ==
 impossiblecases.php:176:18 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, object given
+inheriteddocs.php:27:5 incompatible-parameter-type parameter $given of InheritedDocs\Narrower::both accepts string, which does not cover the overridden int|string
+inheriteddocs.php:33:5 incompatible-return-type InheritedDocs\Narrower::rows returns array<string, int>, which the overridden list<int> does not cover
+inheriteddocs.php:45:5 incompatible-parameter-type parameter $given of InheritedDocs\Inheriting::both accepts string, which does not cover the overridden int|string
+inheriteddocs.php:50:5 incompatible-return-type InheritedDocs\Inheriting::rows returns array<string, int>, which the overridden list<int> does not cover
+inheriteddocs.php:62:5 missing-iterable-value-type InheritedDocs\Rows::all return type with no value type in iterable type array
+inheriteddocs.php:64:5 missing-iterable-value-type InheritedDocs\Rows::take has parameter $rows with no value type in iterable type array
+inheriteddocs.php:76:5 incompatible-parameter-type parameter $rows of InheritedDocs\DocumentedRows::take accepts list<int>, which does not cover the overridden array
+inheriteddocs.php:88:5 incompatible-parameter-type parameter $rows of InheritedDocs\InheritedRows::take accepts list<int>, which does not cover the overridden array
 inlineproperties.php:14:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<string, string|Stringable|false> given
 inlineproperties.php:14:36 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<string, string|Stringable|false> given
 inlineproperties.php:14:59 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<string, string|Stringable|false> given
