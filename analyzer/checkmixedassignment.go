@@ -211,7 +211,11 @@ func (a *Analyzer) passedBefore(value ast.Expr, s *scope) bool {
 	return ok && held.passed
 }
 
-func (v *variable) untyped() bool { return isUnknown(v.typ) && !v.passed }
+func (a *Analyzer) untyped(v *variable) bool { return a.unknownOrFalsy(v.typ) && !v.passed }
+
+func (a *Analyzer) unknownOrFalsy(t types.Type) bool {
+	return isUnknown(t) || types.Equal(t, a.refinedType(a.arena.Mixed(types.MixedAny), a.truthiness(false)))
+}
 
 func (a *Analyzer) takesUnknownClass(s *scope) bool {
 	if !a.enabled.has(MixedAssignment) {
@@ -318,7 +322,7 @@ func (a *Analyzer) typedByChecks(before, then, after *scope) {
 		return
 	}
 	for i := range after.vars {
-		if v := &after.vars[i]; v.mixed != 0 && (!isUnknown(v.typ) || checkedAndPassed(then, v)) && !typedAlready(before, v) {
+		if v := &after.vars[i]; v.mixed != 0 && (!a.unknownOrFalsy(v.typ) || checkedAndPassed(then, v)) && !a.typedAlready(before, v) {
 			a.typedSince(v.name, v.mixed)
 		}
 	}
@@ -329,9 +333,9 @@ func checkedAndPassed(then *scope, v *variable) bool {
 	return ok && held.passed && held.typ != v.typ
 }
 
-func typedAlready(before *scope, v *variable) bool {
+func (a *Analyzer) typedAlready(before *scope, v *variable) bool {
 	held, ok := before.get(v.name)
-	return ok && held.mixed == v.mixed && !held.untyped()
+	return ok && held.mixed == v.mixed && !a.untyped(&held)
 }
 
 // typedByLastAlternatives takes the assignments in the operands after the first
@@ -347,7 +351,7 @@ func (a *Analyzer) typedByLastAlternatives(cond ast.Expr, otherwise *scope) {
 	m := &a.flow.mixed
 	for i := range otherwise.vars {
 		v := &otherwise.vars[i]
-		if v.mixed == 0 || v.untyped() && v.typ.Mixed() != types.MixedTruthy {
+		if v.mixed == 0 || isUnknown(v.typ) && !v.passed && v.typ.Mixed() != types.MixedTruthy {
 			continue
 		}
 		for assignment := range m.held(v.mixed) {
@@ -374,10 +378,10 @@ func (a *Analyzer) typedByReplacing(i ast.If, before, then, otherwise *scope) {
 	}
 	for k := range otherwise.vars {
 		v := &otherwise.vars[k]
-		if v.mixed == 0 || v.untyped() || typedAlready(before, v) || !a.assigns(i.Then().Node(), v.name) {
+		if v.mixed == 0 || a.untyped(v) || a.typedAlready(before, v) || !a.assigns(i.Then().Node(), v.name) {
 			continue
 		}
-		if left, ok := then.get(v.name); then.exited || !ok || !left.untyped() || !a.flow.mixed.shared(left.mixed, v.mixed) {
+		if left, ok := then.get(v.name); then.exited || !ok || !a.untyped(&left) || !a.flow.mixed.shared(left.mixed, v.mixed) {
 			a.typedSince(v.name, v.mixed)
 		}
 	}
@@ -434,7 +438,8 @@ func (m *mixedAssignments) enterBlock(start uint32) (outer uint32) {
 	return outer
 }
 
-func (m *mixedAssignments) leaveStatement(st ast.Stmt, lost bool, s *scope) {
+func (a *Analyzer) leaveStatement(st ast.Stmt, lost bool, s *scope) {
+	m := &a.flow.mixed
 	switch st.Kind() {
 	case ast.KindWhile, ast.KindDoWhile, ast.KindFor, ast.KindForeach, ast.KindSwitch:
 		m.lost = lost
@@ -444,7 +449,7 @@ func (m *mixedAssignments) leaveStatement(st ast.Stmt, lost bool, s *scope) {
 		if made.target.Span().Start < m.blockStart {
 			return false
 		}
-		if v, ok := s.get(t.variable); s.exited || !ok || !v.untyped() || !m.holds(v.mixed, t.assignment) {
+		if v, ok := s.get(t.variable); s.exited || !ok || !a.untyped(&v) || !m.holds(v.mixed, t.assignment) {
 			made.reported = false
 		}
 		return true

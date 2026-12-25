@@ -536,7 +536,7 @@ func (a *Analyzer) block(stmts ast.Nodes[ast.Stmt], s *scope) {
 			if i+1 == stmts.Len() {
 				a.stmtEnded(st, s)
 			}
-			a.flow.mixed.leaveStatement(st, lost, s)
+			a.leaveStatement(st, lost, s)
 			last = st
 			continue
 		}

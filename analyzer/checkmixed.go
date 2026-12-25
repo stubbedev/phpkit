@@ -249,7 +249,7 @@ func (a *Analyzer) sumsUntyped(e ast.Expr, s *scope) bool {
 		return arithmeticOperators[b.Op()] && (a.sumsUntyped(b.Left(), s) || a.sumsUntyped(b.Right(), s))
 	case ast.KindVariable:
 		held, ok := s.get(ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](e)))
-		return ok && held.untyped()
+		return ok && a.untyped(&held)
 	}
 	return false
 }

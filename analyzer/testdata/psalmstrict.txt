@@ -528,6 +528,14 @@ testedvalues.php:13:43 redundant-condition is_string('a') is always true
 testedvalues.php:13:5 too-wide-bool App\TestedValues\Tested::text is never false, so its type can be changed to true
 testedvalues.php:15:52 redundant-condition is_string($b ? 'a' : 'b') is always true
 testedvalues.php:15:5 too-wide-bool App\TestedValues\Tested::chosen is never false, so its type can be changed to true
+typedlater.php:20:17 non-boolean-condition if expects a boolean, mixed given
+typedlater.php:19:35 mixed-assignment $value takes a value whose type is unknown
+typedlater.php:31:13 non-boolean-condition if expects a boolean, mixed given
+typedlater.php:30:9 mixed-assignment $value takes a value whose type is unknown
+typedlater.php:41:13 non-boolean-condition ! expects a boolean, mixed given
+typedlater.php:40:9 mixed-assignment $value takes a value whose type is unknown
+typedlater.php:51:13 non-boolean-condition ! expects a boolean, mixed given
+typedlater.php:50:9 mixed-assignment $value takes a value whose type is unknown
 unboundthis.php:3:1 mismatching-docblock-var-type @var of $m is mixed, which the assigned array|string does not allow
 unboundthis.php:4:6 mixed-array-access offset 'a' accessed on mixed
 unboundthis.php:4:6 mixed-conversion echo cannot convert mixed
