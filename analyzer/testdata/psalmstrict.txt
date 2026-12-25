@@ -1607,6 +1607,14 @@ textparameters.php:25:28 possibly-invalid-argument argument $data of file_put_co
 textparameters.php:26:28 invalid-argument argument $data of file_put_contents expects array<string>|resource|string, array given
 textparameters.php:27:28 invalid-argument argument $data of file_put_contents expects array<string>|resource|string, object given
 textparameters.php:28:28 implicit-string-cast TextParameters\Written is converted to a string by its __toString() method
+thisarguments.php:23:9 invalid-return-statement App\ThisArguments\Switched::on returns $this(App\ThisArguments\Switched<T, C>), declared App\ThisArguments\Switched<true, C>
+thisarguments.php:20:9 invalid-return-declaration App\ThisArguments\Switched::on declares the return type App\ThisArguments\Switched<true, C> but returns $this(App\ThisArguments\Switched<T, C>)
+thisarguments.php:31:9 invalid-return-statement App\ThisArguments\Switched::held returns $this(App\ThisArguments\Switched<T, C>), declared App\ThisArguments\Switched<true, C>
+thisarguments.php:26:9 invalid-return-declaration App\ThisArguments\Switched::held declares the return type App\ThisArguments\Switched<true, C> but returns $this(App\ThisArguments\Switched<T, C>)
+thisarguments.php:54:9 invalid-return-statement App\ThisArguments\Switched::turned returns $this(App\ThisArguments\Switched<T, C>), declared App\ThisArguments\Switched<S, C>
+thisarguments.php:49:8 invalid-return-declaration App\ThisArguments\Switched::turned declares the return type App\ThisArguments\Switched<S, C> but returns $this(App\ThisArguments\Switched<T, C>)
+thisarguments.php:64:9 invalid-return-statement App\ThisArguments\Off::wrong returns $this(App\ThisArguments\Off), declared App\ThisArguments\Switched<true, int>
+thisarguments.php:61:9 invalid-return-declaration App\ThisArguments\Off::wrong declares the return type App\ThisArguments\Switched<true, int> but returns $this(App\ThisArguments\Off)
 typedlater.php:20:17 non-boolean-condition if expects a boolean, mixed given
 typedlater.php:19:35 mixed-assignment $value takes a value whose type is unknown
 typedlater.php:31:13 non-boolean-condition if expects a boolean, mixed given

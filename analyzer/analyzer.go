@@ -338,6 +338,7 @@ func (a *Analyzer) normalize(arena *types.Arena) {
 	arena.MarkJoinedMixed(a.enabled.has(MissingClosureReturnType))
 	arena.KeepSignatures(a.infersFromValidParts())
 	a.check.KeepTemplateKeysApart(a.infersFromValidParts())
+	a.check.CompareLateArguments(a.infersFromValidParts())
 }
 
 func (a *Analyzer) run(in Input) {

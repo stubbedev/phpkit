@@ -36,6 +36,7 @@ type Checker struct {
 	covariant   bool
 	strictMixed StrictMixed
 	strictKeys  bool
+	strictLate  bool
 	related     related
 }
 
@@ -76,6 +77,8 @@ func NewChecker(h Hierarchy) *Checker {
 }
 
 func (c *Checker) KeepTemplateKeysApart(apart bool) { c.strictKeys = apart }
+
+func (c *Checker) CompareLateArguments(compare bool) { c.strictLate = compare }
 
 func (c *Checker) prepare() {
 	c.scratch = NewArena()
@@ -607,7 +610,8 @@ func (c *Checker) inNamed(y, x Type) bool {
 	if y.Late() == Static && y.Len() > 0 && !y.OwnTemplates() && !c.h.Final(y.Class()) && (x.Late() == This || x.Late() == Static && (x.Len() == 0 || x.OwnTemplates()) || c.accepting && x.Late() != Static) {
 		return false
 	}
-	if y.Len() == 0 || y.Late() == Exact && x.Late() != Exact || y.OwnTemplates() && x.Late() != Exact && c.h.Final(y.Class()) {
+	late := y.Late() == Exact && x.Late() != Exact
+	if y.Len() == 0 || late && !c.strictLate || y.OwnTemplates() && x.Late() != Exact && c.h.Final(y.Class()) {
 		return true
 	}
 	lifted, ok := c.h.Lift(c.scratch, x, y.Class())
@@ -642,6 +646,8 @@ func (c *Checker) inNamed(y, x Type) bool {
 		}
 		var fits bool
 		switch {
+		case late && got.Kind() == KindTemplate && c.contains(want, got.Bound()):
+			fits = true
 		case want.Kind() == KindNever:
 			fits = variance == Contravariant
 		case variance == Invariant && (narrowsTemplate(want, got) || isMixed(want) && isFreeTemplate(got) || want.Kind() == KindObject && isAnyObjectTemplate(got)):
