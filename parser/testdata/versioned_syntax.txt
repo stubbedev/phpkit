@@ -254,3 +254,5 @@
 "<?php declare();" never
 "<?php declare(ticks=1,);" never
 "<?php isset($a,); unset($a,);" 7.4
+"<?php new ('A'); new (\"a$b\"); new ($a); new ([1, $a]); new (UNKNOWN); new (1 . 2); new ((int) 'a');" 8.0
+"<?php ('A')::f(); 'A'::f(); ($a)::f(); [$a, 'b']::f(); (X)::A;" 7.4

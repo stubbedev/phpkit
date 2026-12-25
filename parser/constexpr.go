@@ -198,3 +198,58 @@ func (p *parser) namedBefore(args ast.Nodes[ast.Arg], end int, name ast.Identifi
 	}
 	return false
 }
+
+type compiled uint8
+
+const (
+	compiledLater compiled = iota
+	compiledString
+	compiledNumber
+	compiledOther
+)
+
+// classValue refuses a class named by an expression that PHP knows the value of
+// when it compiles the file, unless that is a string.
+func (p *parser) classValue(class ast.Expr) {
+	if p.compiled(class) >= compiledNumber {
+		p.errorAt(class.Span(), msgValueAsClass)
+	}
+}
+
+func (p *parser) compiled(e ast.Expr) compiled {
+	switch e.Kind() {
+	case ast.KindLiteral:
+		if ast.Narrow[ast.Literal](e).Token() == token.ConstantString {
+			return compiledString
+		}
+		return compiledNumber
+	case ast.KindConstFetch:
+		if token.IsSpecialConstant(ast.Narrow[ast.ConstFetch](e).Name().Span().Text(p.src)) {
+			return compiledOther
+		}
+	case ast.KindUnary:
+		return p.compiledUnary(ast.Narrow[ast.Unary](e))
+	case ast.KindArray:
+		for _, item := range ast.Narrow[ast.Array](e).Items().All() {
+			if item.Unpack() || item.ByRef() || p.compiled(item.Value()) == compiledLater || !item.Key().IsNil() && p.compiled(item.Key()) == compiledLater {
+				return compiledLater
+			}
+		}
+		return compiledOther
+	}
+	return compiledLater
+}
+
+func (p *parser) compiledUnary(u ast.Unary) compiled {
+	switch operand := p.compiled(u.Operand()); u.Op() {
+	case token.Bang:
+		if operand != compiledLater {
+			return compiledOther
+		}
+	case token.Plus, token.Minus, token.Tilde:
+		if operand == compiledNumber {
+			return compiledNumber
+		}
+	}
+	return compiledLater
+}

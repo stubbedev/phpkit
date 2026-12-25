@@ -28,6 +28,7 @@ const (
 	permanentPath     = stubfile.Dir + "/permanent.txt"
 	permanentClass    = "\nclass "
 	permanentFunction = "\nfunction "
+	permanentConstant = "\nconstant "
 	extensionsGlob    = stubfile.Dir + "/extensions/*.php.gz"
 	reflectionPath    = stubfile.Dir + "/" + stubfile.Reflection
 	errParse          = "parsing the embedded PHP %s %s: %v"
@@ -72,13 +73,20 @@ var permanent = sync.OnceValue(func() string {
 
 // PermanentClass reports whether every PHP that has the class was built with it,
 // whichever extensions it loads.
-func PermanentClass(name string) bool { return isPermanent(permanentClass, name) }
+func PermanentClass(name string) bool {
+	return isPermanent(permanentClass, token.ToLowerASCII(name))
+}
 
 // PermanentFunction is PermanentClass for functions.
-func PermanentFunction(name string) bool { return isPermanent(permanentFunction, name) }
+func PermanentFunction(name string) bool {
+	return isPermanent(permanentFunction, token.ToLowerASCII(name))
+}
+
+// PermanentConstant is PermanentClass for constants, whose names have one case.
+func PermanentConstant(name string) bool { return isPermanent(permanentConstant, name) }
 
 func isPermanent(kind, name string) bool {
-	return strings.Contains(permanent(), kind+token.ToLowerASCII(name)+token.TextNewline)
+	return strings.Contains(permanent(), kind+name+token.TextNewline)
 }
 
 func read(v token.Version, extensions ...string) string {

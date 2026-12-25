@@ -16,6 +16,7 @@ import (
 const (
 	msgBuiltinFunction   = "PHP has a function %s, so it cannot be declared"
 	msgBuiltinClass      = "PHP has a class %s, so it cannot be declared"
+	msgBuiltinConstant   = "PHP has a constant %s, so it cannot be declared"
 	msgCustomAssert      = "assert() cannot be declared, because PHP compiles calls of it specially"
 	msgCustomAutoload    = "__autoload() cannot be declared, because PHP no longer calls it: use spl_autoload_register()"
 	msgDuplicateFunction = "function %s is already declared in this file"
@@ -84,13 +85,16 @@ func (a *Analyzer) namesInUse(program ast.Program) {
 	scope := nameScope{end: program.Span().End}
 	a.usedNames = a.usedNames[:0]
 	a.refusedFunctions()
+	a.straightEnd = program.Span().End
+	if start, ok := a.mayLeave(program.Stmts()); ok {
+		a.straightEnd = start
+	}
 	for _, st := range program.Stmts().All() {
 		ns, ok := ast.As[ast.Namespace](st)
 		if !ok {
 			if scope.namespace == token.TextNone {
-				a.redeclaredBuiltin(st, scope.runs)
+				a.redeclaredBuiltin(st)
 			}
-			scope.runs = scope.runs || runsAtOnce(st)
 			scope.imports = a.usedName(st, scope.namespace) || scope.imports
 			continue
 		}
@@ -101,9 +105,8 @@ func (a *Analyzer) namesInUse(program ast.Program) {
 		}
 		for _, inner := range ns.Stmts().All() {
 			if scope.namespace == token.TextNone {
-				a.redeclaredBuiltin(inner, scope.runs)
+				a.redeclaredBuiltin(inner)
 			}
-			scope.runs = scope.runs || runsAtOnce(inner)
 			scope.imports = a.usedName(inner, scope.namespace) || scope.imports
 		}
 	}
@@ -115,8 +118,6 @@ type nameScope struct {
 	namespace  string
 	start, end uint32
 	imports    bool
-	// runs is set after a statement that runs code, which may leave the file.
-	runs bool
 }
 
 func (s nameScope) until(end uint32) nameScope {
@@ -171,18 +172,47 @@ func (a *Analyzer) refusesAssert(name string) bool {
 	return a.cb.Version() >= token.PHP80 && token.EqualFoldASCII(name, token.TextAssert)
 }
 
-func runsAtOnce(st ast.Stmt) bool {
-	switch st.Kind() {
-	case ast.KindUse, ast.KindDeclare, ast.KindConst, ast.KindFunctionDecl, ast.KindClassDecl, ast.KindInterfaceDecl, ast.KindTraitDecl, ast.KindEnumDecl:
+// mayLeave finds the first statement that does more than declare something, so
+// that it may leave the file or run its parts under a condition.
+func (a *Analyzer) mayLeave(stmts ast.Nodes[ast.Stmt]) (start uint32, found bool) {
+	for _, st := range stmts.All() {
+		switch st.Kind() {
+		case ast.KindUse, ast.KindDeclare, ast.KindConst, ast.KindFunctionDecl, ast.KindClassDecl, ast.KindInterfaceDecl, ast.KindTraitDecl, ast.KindEnumDecl:
+			continue
+		case ast.KindNamespace:
+			if start, found := a.mayLeave(ast.Narrow[ast.Namespace](st).Stmts()); found {
+				return start, true
+			}
+			continue
+		case ast.KindExprStmt:
+			if a.defines(ast.Narrow[ast.ExprStmt](st).Expr()) {
+				continue
+			}
+		}
+		return st.Span().Start, true
+	}
+	return 0, false
+}
+
+func (a *Analyzer) defines(e ast.Expr) bool {
+	call, ok := ast.As[ast.Call](e)
+	if !ok {
 		return false
 	}
-	return true
+	name, ok := ast.As[ast.ConstFetch](call.Callee())
+	return ok && token.EqualFoldASCII(lexer.TrimLeadingSeparator(name.Name().Span().Text(a.src.Text)), token.TextDefine)
+}
+
+// runsStraight tells whether nothing but the start of the file decides that the
+// code at the span runs.
+func (a *Analyzer) runsStraight(at ast.Span) bool {
+	return a.fn.body.IsNil() && at.Start < a.straightEnd
 }
 
 // redeclaredBuiltin reports a global declaration with the name of a builtin that
 // no build of PHP lacks. PHP declares functions before it runs the file, but a
-// class only when it gets there.
-func (a *Analyzer) redeclaredBuiltin(st ast.Stmt, ran bool) {
+// class or a constant only when it gets there.
+func (a *Analyzer) redeclaredBuiltin(st ast.Stmt) {
 	switch st.Kind() {
 	case ast.KindFunctionDecl:
 		at := ast.Narrow[ast.FunctionDecl](st).Name().Span()
@@ -198,7 +228,7 @@ func (a *Analyzer) redeclaredBuiltin(st ast.Stmt, ran bool) {
 		}
 	case ast.KindClassDecl, ast.KindInterfaceDecl, ast.KindTraitDecl, ast.KindEnumDecl:
 		decl, _ := symbols.ClassDeclOf(st.Node())
-		if ran || !builtins.PermanentClass(decl.Name.Span().Text(a.src.Text)) {
+		if !a.runsStraight(st.Span()) || !builtins.PermanentClass(decl.Name.Span().Text(a.src.Text)) {
 			return
 		}
 		at := decl.Name.Span()
@@ -208,7 +238,28 @@ func (a *Analyzer) redeclaredBuiltin(st ast.Stmt, ran bool) {
 				return
 			}
 		}
+	case ast.KindConst:
+		if !a.runsStraight(st.Span()) {
+			return
+		}
+		for _, item := range ast.Narrow[ast.Const](st).Items().All() {
+			if at := item.Name().Span(); a.permanentConstant(at.Text(a.src.Text)) {
+				a.breach(DuplicateDeclaration, at, msgBuiltinConstant, at.Text(a.src.Text))
+			}
+		}
 	}
+}
+
+func (a *Analyzer) permanentConstant(name string) bool {
+	if !builtins.PermanentConstant(name) {
+		return false
+	}
+	for k := range a.cb.Builtins().Constants() {
+		if k.Name() == name {
+			return true
+		}
+	}
+	return false
 }
 
 // repeatedInBlock reports functions and classes that a block declares twice. The

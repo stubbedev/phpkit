@@ -566,6 +566,14 @@ declaredirectives.php:9:1 invalid-declare encoding must be declared with a liter
 declaredirectives.php:10:1 invalid-declare strict_types can be 0 or 1 only, not 2
 declaredirectives.php:11:1 invalid-declare strict_types cannot be declared for a block
 declaredirectives.php:13:1 invalid-declare strict_types must be declared by the first statement
+definedconstants.php:3:7 duplicate-declaration PHP has a constant E_ALL, so it cannot be declared
+definedconstants.php:5:8 duplicate-declaration PHP has a constant PHP_VERSION, so it cannot be declared
+definedconstants.php:6:8 duplicate-declaration PHP has a constant PHP_EOL, so it cannot be declared
+definedconstants.php:7:8 duplicate-declaration PHP has a constant JSON_ERROR_NONE, so it cannot be declared
+definedconstants.php:8:8 duplicate-declaration PHP has a constant TRUE, so it cannot be declared
+definedconstants.php:9:8 duplicate-declaration PHP has a constant Null, so it cannot be declared
+definedconstants.php:10:8 invalid-constant-name define() cannot make A::B, a constant of a class
+definedconstants.php:11:8 invalid-constant-name define() cannot make ::, a constant of a class
 destructuringtargets.php:21:1 missing-type-arguments Checks\DestructuringTargets\f has parameter $aa with generic ArrayAccess but no type arguments
 destructuringtargets.php:21:1 missing-type-arguments Checks\DestructuringTargets\f has parameter $ao with generic ArrayObject but no type arguments
 destructuringtargets.php:21:1 missing-type-arguments Checks\DestructuringTargets\f has parameter $nao with generic ArrayObject but no type arguments
@@ -689,6 +697,7 @@ generictags.php:80:1 incomplete-type-arguments Checks\GenericTags\Two<int> does 
 generictags.php:80:1 incomplete-type-arguments Checks\GenericTags\Two<int> does not give all template types of Checks\GenericTags\Two: K, V
 generictags.php:81:32 incomplete-type-arguments Checks\GenericTags\Two<int> does not give all template types of Checks\GenericTags\Two: K, V
 generictags.php:82:24 incomplete-type-arguments Checks\GenericTags\Two<int> does not give all template types of Checks\GenericTags\Two: K, V
+guardedconstants.php:8:13 duplicate-declaration PHP has a constant E_ALL, so it cannot be declared
 hookaliases.php:46:18 possibly-invalid-argument argument $value of Checks\HookAliases\takesInt expects int, int|null given
 hookaliases.php:56:18 possibly-invalid-argument argument $value of Checks\HookAliases\takesInt expects int, int|null given
 implementations.php:13:1 ambiguous-constant-inheritance Implementations\Case2\K inherits the constant A from both Implementations\Case2\I and Implementations\Case2\J

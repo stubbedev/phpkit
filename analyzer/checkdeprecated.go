@@ -15,6 +15,7 @@ const (
 	paramCaseInsensitive  = "case_insensitive"
 	defineCaseInsensitive = 2
 	placeReturn           = "the return value"
+	msgDefinedMember      = "define() cannot make %s, a constant of a class"
 )
 
 func (a *Analyzer) signatureDeclared(params ast.Nodes[ast.Param], returns ast.Type) {
@@ -161,5 +162,19 @@ func (defineChecking) Callees() []Callee { return []Callee{{Name: token.TextDefi
 func (defineChecking) CheckCall(c Call) {
 	if c.from.cb.Version() >= token.PHP80 && len(c.Args) > defineCaseInsensitive {
 		c.Report(IgnoredArgument, defineCaseInsensitive, token.TextDefine, paramCaseInsensitive)
+	}
+	if c, ok := c.inParameterOrder(); ok && len(c.args) > 0 && !c.args[firstArg].unpack {
+		c.from.definedName(c.args[firstArg])
+	}
+}
+
+func (a *Analyzer) definedName(given argument) {
+	name, ok := given.typ.StringValue()
+	switch {
+	case !ok:
+	case strings.Contains(name, token.TextDoubleColon):
+		a.breach(InvalidConstantName, given.span, msgDefinedMember, name)
+	case a.runsStraight(given.span) && (a.permanentConstant(name) || a.cb.Version() >= token.PHP80 && token.IsSpecialConstant(name)):
+		a.breach(DuplicateDeclaration, given.span, msgBuiltinConstant, name)
 	}
 }

@@ -5260,18 +5260,22 @@ func (a *Analyzer) classNameFetched(c ast.ClassConstFetch, k codex.Class) string
 	return r.Name
 }
 
+func (a *Analyzer) noConstantName(e ast.Expr, t types.Type) {
+	a.breach(InvalidConstantName, e.Span(), msgInvalidConstantName, e.Span().Text(a.src.Text), t.Describe())
+}
+
 func (a *Analyzer) dynamicConstant(c ast.ClassConstFetch, target classTarget, known bool, s *scope) types.Type {
 	name := a.expr(c.Name(), s)
 	unchecked := a.arena.Mixed(types.MixedAny)
 	if isUnknown(name) {
 		if !a.uncheckedMixed(name) {
-			a.report(typed(InvalidConstantName, c.Name().Span(), c.Name().Span().Text(a.src.Text), name))
+			a.noConstantName(c.Name(), name)
 		}
 		return unchecked
 	}
 	fits, misses := tally(a.checkedPart(a.expand(name), stringLike), stringLike)
 	if misses > 0 && (fits == 0 || a.strict&StrictMaybes != 0) {
-		a.report(typed(InvalidConstantName, c.Name().Span(), c.Name().Span().Text(a.src.Text), name))
+		a.noConstantName(c.Name(), name)
 		return unchecked
 	}
 	if literal, ok := name.StringValue(); ok && known && !strings.EqualFold(literal, token.TextClass) {

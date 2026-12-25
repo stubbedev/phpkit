@@ -1571,7 +1571,7 @@ var codeTable = [MaxCodes]codeInfo{
 	UnreadableProperty:                     {codeUnreadableProperty, psalmInvalidPropertyFetch, 0, shapeMember, msgUnreadableProperty},
 	InvalidSetHookParameter:                {codeInvalidSetHookParameter, psalmInvalidPropertyDefault, 0, shapeNameTypes, msgInvalidSetHookParameter},
 	TraitConstantAccess:                    {codeTraitConstantAccess, psalmConstantDeclarationInTrait, 0, shapeMember, msgTraitConstantAccess},
-	InvalidConstantName:                    {codeInvalidConstantName, psalmInvalidClassConstantType, 0, shapeNameType, msgInvalidConstantName},
+	InvalidConstantName:                    {codeInvalidConstantName, psalmInvalidClassConstantType, 0, shapeFormatted, msgSpecific},
 	InvalidAttributeTarget:                 {codeInvalidAttributeTarget, psalmInvalidNoDiscard, 0, shapeFormatted, msgInvalidAttributeTarget},
 	RepeatedAttribute:                      {codeRepeatedAttribute, psalmInvalidNoDiscard, 0, shapeName, msgRepeatedAttribute},
 	NotAnAttribute:                         {codeNotAnAttribute, psalmInvalidNoDiscard, 0, shapeName, msgNotAnAttribute},

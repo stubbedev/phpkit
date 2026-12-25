@@ -68,6 +68,7 @@ const (
 	msgHookWithoutBody             = "non-abstract property hook must have a body"
 	msgStandaloneType              = "%s can only be used as a standalone type"
 	msgQualifiedType               = "type declaration %s must be unqualified"
+	msgValueAsClass                = "a class cannot be named by a value that is no string"
 	msgInvalidClassName            = "%s is an invalid class name"
 	msgReservedTypeName            = "cannot use %s as a type name as it is reserved"
 	msgVariadicNotLast             = "only the last parameter can be variadic"

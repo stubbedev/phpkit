@@ -695,6 +695,9 @@ func (p *parser) staticMember(class ast.Expr, start uint32) ast.Expr {
 	if fetch, ok := ast.As[ast.ConstFetch](class); ok && p.peek() != token.Class {
 		p.classReferenceName(fetch.Name())
 	}
+	if class.Parenthesized() || class.Kind() == ast.KindArray {
+		p.classValue(class)
+	}
 	if p.keywordStartsNextStatement() || p.classStartsNextStatement() {
 		return p.missingClassMember(class, start, nameStart)
 	}
@@ -1148,6 +1151,7 @@ func (p *parser) classReference() ast.Expr {
 		p.expect(token.RightParen)
 		p.requires(token.PHP80, start, featureExpressionClassName)
 		p.b.Parenthesize(inner, p.span(start))
+		p.classValue(inner)
 		return inner
 	default:
 		e = p.simpleVariable()

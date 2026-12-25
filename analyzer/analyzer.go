@@ -143,6 +143,7 @@ type Analyzer struct {
 	narrowedSubjects []narrowedSubject
 	brought          []broughtMethod
 	usedNames        []usedName
+	straightEnd      uint32
 	boundBuf         []int
 	rangeBuf         []types.Range
 	floatBuf         []floatInterval
