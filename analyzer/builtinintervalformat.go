@@ -50,6 +50,13 @@ func (intervalReturning) ReturnType(c Call) (types.Type, bool) {
 	return formattedInterval(c, c.Receiver, 0)
 }
 
+func formattedIntervalArgument(c Call) (types.Type, bool) {
+	if len(c.Args) == 0 {
+		return types.Type{}, false
+	}
+	return formattedInterval(c, c.Args[0], 1)
+}
+
 func formattedInterval(c Call, interval types.Type, format int) (types.Type, bool) {
 	t, ok := c.arg(format)
 	if !ok {

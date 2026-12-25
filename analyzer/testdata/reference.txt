@@ -3167,6 +3167,9 @@ intervaldays.php:26:14 invalid-argument argument $values of PHPStan\dumpType exp
 intervaldays.php:27:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-string given
 intervaldays.php:28:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-string given
 intervaldays.php:29:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-string given
+intervalformatarguments.php:19:10 too-few-arguments date_interval_format expects at least 2 arguments, 0 given
+intervalformatarguments.php:20:10 too-few-arguments date_interval_format expects at least 2 arguments, 1 given
+intervalformatarguments.php:21:10 missing-argument date_interval_format is called without its required parameter $object
 introspection.php:6:24 missing-iterable-value-type Introspection\C::$rt type with no value type in iterable type array
 introspection.php:7:18 missing-property-type property Introspection\C::$res has no type
 introspection.php:8:17 missing-iterable-value-type Introspection\C::$h type with no value type in iterable type array
