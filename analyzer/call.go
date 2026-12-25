@@ -3334,7 +3334,7 @@ func (x access) has(k codex.Class) bool {
 func (a *Analyzer) member(x access, k codex.Class, receiver types.Type) (types.Type, bool) {
 	switch x.kind {
 	case methodAccess, staticMethodAccess:
-		return a.callMethod(callKindOf[x.kind], k, receiver, x.name, x.args, x.at)
+		return a.callMethod(k, receiver, x)
 	case methodReference:
 		return a.methodReferenced(k, receiver, x)
 	case propertyAccess:
@@ -3764,17 +3764,28 @@ func (a *Analyzer) methodOfLaterClass(class, method string, at ast.Span) {
 	}
 }
 
-func (a *Analyzer) callMethod(kind CallKind, k codex.Class, receiver types.Type, name string, args []argument, at ast.Span) (types.Type, bool) {
-	if receiver.Kind() == types.KindCallable && strings.EqualFold(name, token.TextInvoke) {
-		return a.callValue(receiver, args, at, subject{value: receiver}), true
+func (a *Analyzer) callMethod(k codex.Class, receiver types.Type, x access) (types.Type, bool) {
+	if receiver.Kind() == types.KindCallable && strings.EqualFold(x.name, token.TextInvoke) {
+		return a.callValue(receiver, x.args, x.at, subject{value: receiver}), true
 	}
-	look, ok := a.callableMethod(k, receiver, name)
-	if !ok {
-		return a.missingMethod(kind, accessOf(k, receiver, name), args, at)
+	kind := callKindOf[x.kind]
+	look, ok := a.callableMethod(k, receiver, x.name)
+	switch {
+	case ok:
+		a.nameCase(look.Name(), x.name, x.at)
+		a.impure(look.Member(), k, x.args, x.at)
+		return a.callLookup(kind, k, look, receiver, x.args, x.at), true
+	case x.guarded:
+		return a.foundMethod(kind, accessOf(k, receiver, x.name), x.args, x.at), true
 	}
-	a.nameCase(look.Name(), name, at)
-	a.impure(look.Member(), k, args, at)
-	return a.callLookup(kind, k, look, receiver, args, at), true
+	return a.missingMethod(kind, accessOf(k, receiver, x.name), x.args, x.at)
+}
+
+func (a *Analyzer) foundMethod(kind CallKind, x MemberAccess, args []argument, at ast.Span) types.Type {
+	if t, ok := a.addedMethod(kind, x, args, at); ok {
+		return t
+	}
+	return a.arena.Mixed(types.MixedAny)
 }
 
 // forwardedReturn is the return type of a call that ends in a method of another
@@ -3793,20 +3804,29 @@ func (a *Analyzer) forwardedReturn(c Call, to Callee, args []argument, at ast.Sp
 
 var magicCalls = [...]string{MethodCall: token.TextCall, StaticCall: token.TextCallStatic}
 
-func (a *Analyzer) missingMethod(kind CallKind, x MemberAccess, args []argument, at ast.Span) (types.Type, bool) {
-	call := Call{Kind: kind, Callee: Callee{Class: x.Class.Name(), Name: x.Name}, Receiver: x.Receiver}
+func (a *Analyzer) addedMethod(kind CallKind, x MemberAccess, args []argument, at ast.Span) (types.Type, bool) {
 	if m, ok := a.extensionCalled(x); ok {
+		call := missingCall(kind, x)
 		call.Returns = a.callValue(m.Callable, args, at, subject{class: x.Class.Name(), name: x.Name})
 		call.Returns = a.forwardedReturn(call, m.Callee, args, at)
 		return a.methodHooks(call, x.Class, args, at), true
 	}
-	if t, ok := a.viaMixin(access{kind: methodAccess, name: x.Name, args: args, at: at}, x.Class, x.Receiver); ok {
+	return a.viaMixin(access{kind: methodAccess, name: x.Name, args: args, at: at}, x.Class, x.Receiver)
+}
+
+func missingCall(kind CallKind, x MemberAccess) Call {
+	return Call{Kind: kind, Callee: Callee{Class: x.Class.Name(), Name: x.Name}, Receiver: x.Receiver}
+}
+
+func (a *Analyzer) missingMethod(kind CallKind, x MemberAccess, args []argument, at ast.Span) (types.Type, bool) {
+	if t, ok := a.addedMethod(kind, x, args, at); ok {
 		return t, true
 	}
 	look, t, ok := a.magicMethod(kind, x, at)
 	if !ok {
 		return t, false
 	}
+	call := missingCall(kind, x)
 	call.Returns = a.expand(a.bind(a.memberType(look), nil, callee{receiver: x.Receiver, class: x.Class}))
 	t = a.methodHooks(call, x.Class, args, at)
 	return t, !t.IsNil()
