@@ -352,6 +352,23 @@ mixedwrites.php:101:20 mixed-property-access property $count accessed on mixed
 mixedwrites.php:101:13 invalid-return-statement App\MixedWrites\Holder::aliased returns 'a', declared int
 mixedwrites.php:97:9 mixed-assignment $same takes a value whose type is unknown
 mixedwrites.php:95:44 invalid-return-declaration App\MixedWrites\Holder::aliased declares the return type int but returns 0|'a'
+namesofclasses.php:8:5 unused-pure-result calling get_parent_class on its own has no effect: it is pure and its result is not used
+namesofclasses.php:8:22 unproven-argument get_parent_class takes class-string, but string is given, and the call fails for the rest
+namesofclasses.php:9:5 unused-pure-result calling get_class_methods on its own has no effect: it is pure and its result is not used
+namesofclasses.php:9:23 unproven-argument get_class_methods takes class-string, but string is given, and the call fails for the rest
+namesofclasses.php:10:5 unused-pure-result calling get_class_vars on its own has no effect: it is pure and its result is not used
+namesofclasses.php:10:20 unproven-argument get_class_vars takes class-string, but string is given, and the call fails for the rest
+namesofclasses.php:11:5 unused-pure-result calling get_parent_class on its own has no effect: it is pure and its result is not used
+namesofclasses.php:11:22 unproven-argument get_parent_class takes class-string, but string is given, and the call fails for the rest
+namesofclasses.php:12:5 unused-pure-result calling get_parent_class on its own has no effect: it is pure and its result is not used
+namesofclasses.php:12:22 unproven-argument get_parent_class takes class-string, but object|string is given, and the call fails for the rest
+namesofclasses.php:18:5 unused-pure-result calling get_parent_class on its own has no effect: it is pure and its result is not used
+namesofclasses.php:19:5 unused-pure-result calling get_parent_class on its own has no effect: it is pure and its result is not used
+namesofclasses.php:20:5 unused-pure-result calling get_parent_class on its own has no effect: it is pure and its result is not used
+namesofclasses.php:21:5 unused-pure-result calling get_class_methods on its own has no effect: it is pure and its result is not used
+namesofclasses.php:22:5 unused-pure-result calling get_class_methods on its own has no effect: it is pure and its result is not used
+namesofclasses.php:24:9 unused-pure-result calling get_parent_class on its own has no effect: it is pure and its result is not used
+namesofclasses.php:27:9 unused-pure-result calling get_class_vars on its own has no effect: it is pure and its result is not used
 newstatic.php:12:29 impossible-condition $of < 1 is always false
 newstatic.php:19:16 unsafe-new-static new static() in NewStatic\Odds is unsafe: a subclass can change the constructor
 newstatic.php:19:37 possibly-invalid-argument argument $of of NewStatic\Odds::__construct expects int<1, max>|null, int|null given

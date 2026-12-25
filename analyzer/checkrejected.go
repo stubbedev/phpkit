@@ -16,15 +16,27 @@ const (
 
 type narrowParams struct {
 	count int
-	needs types.StringFlags
+	needs func(*types.Arena) types.Type
+}
+
+func textOf(flags types.StringFlags) func(*types.Arena) types.Type {
+	return func(arena *types.Arena) types.Type { return arena.String(flags) }
+}
+
+func anyClassName(arena *types.Arena) types.Type {
+	return arena.ClassString(types.AnyClass, types.Type{})
 }
 
 var (
-	patternParam = narrowParams{count: 1, needs: types.NonEmpty}
+	patternParam = narrowParams{count: 1, needs: textOf(types.NonEmpty)}
+	classParam   = narrowParams{count: 1, needs: anyClassName}
 	narrowOf     = map[Callee]narrowParams{
-		{Name: functionBcDiv}:                                        {count: 2, needs: types.Numeric},
-		{Name: functionBcMod}:                                        {count: 2, needs: types.Numeric},
-		{Name: functionBcPowMod}:                                     {count: 3, needs: types.Numeric},
+		{Name: functionBcDiv}:                                        {count: 2, needs: textOf(types.Numeric)},
+		{Name: functionBcMod}:                                        {count: 2, needs: textOf(types.Numeric)},
+		{Name: functionBcPowMod}:                                     {count: 3, needs: textOf(types.Numeric)},
+		{Name: functionGetClassMethods}:                              classParam,
+		{Name: functionGetClassVars}:                                 classParam,
+		{Name: functionGetParentClass}:                               classParam,
 		{Name: functionIdnToASCII}:                                   patternParam,
 		{Name: functionPregMatch}:                                    patternParam,
 		{Name: functionPregMatchAll}:                                 patternParam,
@@ -52,7 +64,7 @@ func (a *Analyzer) rejectedArguments(callee Callee, args []argument) {
 	if !ok || !a.reports(codes(UnprovenArgument)) {
 		return
 	}
-	needs := a.arena.String(narrow.needs)
+	needs := narrow.needs(a.arena)
 	for i := range min(narrow.count, len(args)) {
 		if arg := args[i]; !arg.unpack && arg.name == token.TextNone && a.partlyRejected(arg.typ, needs) {
 			a.breach(UnprovenArgument, arg.span, msgRejected, subject{class: callee.Class, name: callee.Name}, needs, arg.typ)
