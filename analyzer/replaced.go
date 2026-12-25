@@ -7,25 +7,51 @@ import (
 	"github.com/stubbedev/phpkit/types"
 )
 
-// replacedValue is what a variable held before an operand of a condition that
-// may not run assigned it: `!$x instanceof C || $x = f()` tests the former.
+// replacedValue is what a target held before an operand of a condition that may
+// not run assigned it: `!$x instanceof C || $x = f()` tests the former.
 type replacedValue struct {
 	assign ast.Span
+	target ast.Expr
 	name   string
 	valued
 }
 
-func (a *Analyzer) replaces(as ast.Assign, name string, before valued) {
+func (a *Analyzer) replaces(as ast.Assign, s *scope) {
 	if a.flow.optional == 0 {
 		return
 	}
 	at := as.Span()
-	i := slices.IndexFunc(a.flow.replaced, func(r replacedValue) bool { return r.assign == at })
+	for target := as.Target(); ; {
+		if name, ok := a.stateKey(target); ok {
+			if before, ok := a.valueBefore(target, name, s); ok {
+				a.replacedAt(replacedValue{at, target, name, before})
+			}
+		}
+		d, ok := ast.As[ast.ArrayDimFetch](target)
+		if !ok {
+			return
+		}
+		target = d.Array()
+	}
+}
+
+func (a *Analyzer) valueBefore(target ast.Expr, name string, s *scope) (valued, bool) {
+	if held, ok := s.get(name); ok {
+		return held.valued, !held.maybe
+	}
+	if target.Kind() == ast.KindVariable {
+		return valued{}, false
+	}
+	return a.quietly(target, s), true
+}
+
+func (a *Analyzer) replacedAt(r replacedValue) {
+	i := slices.IndexFunc(a.flow.replaced, func(known replacedValue) bool { return known.assign == r.assign && known.name == r.name })
 	if i < 0 {
-		a.flow.replaced = append(a.flow.replaced, replacedValue{at, name, before})
+		a.flow.replaced = append(a.flow.replaced, r)
 		return
 	}
-	a.flow.replaced[i].valued = before
+	a.flow.replaced[i] = r
 }
 
 func (a *Analyzer) optionalOperand(operand ast.Expr, skipped, s *scope) types.Type {
@@ -37,8 +63,8 @@ func (a *Analyzer) optionalOperand(operand ast.Expr, skipped, s *scope) types.Ty
 		if !assignedIn(operand, r) {
 			continue
 		}
-		if held, ok := skipped.get(r.name); ok && !held.maybe {
-			r.valued = held.valued
+		if held, ok := a.valueBefore(r.target, r.name, skipped); ok {
+			a.flow.replaced[i].valued = held
 		}
 	}
 	return t

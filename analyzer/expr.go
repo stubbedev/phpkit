@@ -830,6 +830,7 @@ func literalStrings(names []string, t types.Type) ([]string, bool) {
 }
 
 func (a *Analyzer) assignHeld(as ast.Assign, value valued, s *scope) {
+	a.replaces(as, s)
 	v, ok := ast.As[ast.Variable](as.Target())
 	if !ok {
 		a.assign(as.Target(), value, s)
@@ -839,8 +840,6 @@ func (a *Analyzer) assignHeld(as ast.Assign, value valued, s *scope) {
 	name := ast.VariableName(a.src.Text, v)
 	if before, ok := s.get(name); !ok || before.maybe {
 		a.flow.introduced = as.ID()
-	} else {
-		a.replaces(as, name, before.valued)
 	}
 	a.assign(as.Target(), value, s)
 	a.linkObjectAlias(as.Target(), as.Value(), true, s)

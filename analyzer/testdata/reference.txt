@@ -323,6 +323,31 @@ assignedconditions.php:15:24 invalid-argument argument $values of PHPStan\dumpTy
 assignedconditions.php:16:12 non-existent-property property Assignedconditions\P::$zz does not exist
 assignedconditions.php:16:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 assignedconditions.php:13:40 unused-assignment value assigned to $e[$k][] is never read
+assignedmembers.php:26:13 non-boolean-condition && expects a boolean, Closure|string|null given
+assignedmembers.php:26:31 non-boolean-condition || expects a boolean, string|null given
+assignedmembers.php:27:22 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-falsy-string given
+assignedmembers.php:37:41 non-boolean-condition || expects a boolean, string|null given
+assignedmembers.php:38:22 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string given
+assignedmembers.php:40:13 non-boolean-condition && expects a boolean, Closure|string|null given
+assignedmembers.php:40:31 non-boolean-condition || expects a boolean, string|null given
+assignedmembers.php:41:22 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-falsy-string given
+assignedmembers.php:43:13 non-boolean-condition && expects a boolean, Closure|string|null given
+assignedmembers.php:43:33 non-boolean-condition || expects a boolean, string|null given
+assignedmembers.php:44:22 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-falsy-string given
+assignedmembers.php:50:76 non-boolean-condition ! expects a boolean, string|null given
+assignedmembers.php:53:18 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string given
+assignedmembers.php:59:13 non-boolean-condition && expects a boolean, Closure|string|null given
+assignedmembers.php:59:29 non-boolean-condition || expects a boolean, string|null given
+assignedmembers.php:60:22 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-falsy-string given
+assignedmembers.php:61:22 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{k: Closure|non-falsy-string} given
+assignedmembers.php:67:23 non-boolean-condition || expects a boolean, string|null given
+assignedmembers.php:68:22 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string|null given
+assignedmembers.php:70:18 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Closure|string|null given
+assignedmembers.php:75:13 non-boolean-condition && expects a boolean, Closure|string|null given
+assignedmembers.php:75:68 non-boolean-condition && expects a boolean, AssignedMembers\Links given
+assignedmembers.php:75:68 non-boolean-condition && expects a boolean, string|null given
+assignedmembers.php:75:68 redundant-condition $one = $two is always true
+assignedmembers.php:76:22 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string|null given
 assignedreferences.php:19:18 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 'b' given
 assignedreferences.php:33:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
 assignedreferences.php:35:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int|null given
@@ -1427,7 +1452,7 @@ concatenatedunions.php:71:16 non-boolean-condition ? expects a boolean, int<0, m
 concatenatedunions.php:71:32 non-boolean-condition ? expects a boolean, int<0, max> given
 concatenatedunions.php:76:13 non-boolean-condition && expects a boolean, Closure|string|null given
 concatenatedunions.php:76:31 non-boolean-condition || expects a boolean, Closure|string|null given
-concatenatedunions.php:77:20 invalid-operand . on string and Closure|string|null
+concatenatedunions.php:77:20 invalid-operand . on string and Closure|non-falsy-string
 conditionalboxes.php:31:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Conditionalboxes\PI<F|R|TValue, Throwable|TReason> given
 conditionalboxes.php:37:84 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Conditionalboxes\Box<F|int> given
 conditionalboxes.php:41:79 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, F|int given
