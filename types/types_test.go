@@ -37,6 +37,7 @@ const (
 	generalizeCases = "generalize.txt"
 	evaluateCases   = "evaluate.txt"
 	castKeyCases    = "castkey.txt"
+	importedCases   = "imported.txt"
 	returnStart     = "/** @return "
 	returnEnd       = " */"
 	selfClass       = `App\Model`
@@ -59,6 +60,7 @@ const (
 	errBuiltTwice  = "%s: built twice as %d and %d"
 	errAdopted     = "building the adopted types again grew the arena from %d to %d bytes"
 	errImported    = "%s: imported as %s"
+	errOrder       = "%s: imported as %s, its atoms joined give %s"
 	errWantAnswer  = "%s: want %q, not yes or no"
 	errContains    = "%s contains %s: got %v, want %v"
 	errSubstituted = "%s with T as %s: got %s, want %s"
@@ -477,6 +479,17 @@ func TestTruthiness(t *testing.T) {
 	for _, c := range casefile.Fixed(t, truthCases, 2) {
 		if got := truthNames[types.Truthiness(mustConvert(t, a, c[0]))]; got != c[1] {
 			t.Errorf(errGot, c[0], got, c[1])
+		}
+	}
+}
+
+func TestImportedUnionsAreInOrder(t *testing.T) {
+	apart, joined := types.NewArena(), types.NewArena()
+	apart.KeepArraysApart(true)
+	for _, src := range casefile.Strings(t, importedCases) {
+		got := joined.Import(mustConvert(t, apart, src))
+		if want := joined.Union(slices.Collect(got.Atoms())...); !types.Equal(got, want) {
+			t.Errorf(errOrder, src, got, want)
 		}
 	}
 }

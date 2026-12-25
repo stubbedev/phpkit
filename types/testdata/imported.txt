@@ -1,0 +1,4 @@
+# A union whose arrays are kept apart, and whose members are ordered differently once those are joined.
+"Foo<list<int>|array{a: string}>|Foo<list<int>|array{a?: int}>"
+"Foo<list<int>|array{a: int, c: int}>|Foo<list<int>|array{b: int}>"
+"Foo<list<int>|array{a: int, c: int}>|Foo<list<int>|array{a: 1, b: string}>|Foo<int>"

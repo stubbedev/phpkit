@@ -356,5 +356,8 @@ func (a *Arena) Import(t Type) Type {
 	if n.flags&flagApart != 0 && !a.apart {
 		return a.rejoined(n, a.scratch[mark:])
 	}
+	if n.kind == KindUnion && !a.apart {
+		a.sortAtoms(a.scratch[mark:])
+	}
 	return a.withIDs(n, a.scratch[mark:])
 }

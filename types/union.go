@@ -95,7 +95,7 @@ func (a *Arena) unionOf(atoms []ID, ts []Type) Type {
 	if len(atoms) == 1 {
 		return a.Type(atoms[0])
 	}
-	slices.SortFunc(atoms, func(x, y ID) int { return Compare(a.Type(x), a.Type(y)) })
+	a.sortAtoms(atoms)
 	for _, t := range ts {
 		if t.Benevolent() && t.a == a && slices.Equal(t.ids(), atoms) {
 			return t
@@ -111,6 +111,10 @@ func (a *Arena) unionOf(atoms []ID, ts []Type) Type {
 	}
 	joined.flags |= flagBenevolent
 	return a.withIDs(joined, u.ids())
+}
+
+func (a *Arena) sortAtoms(atoms []ID) {
+	slices.SortFunc(atoms, func(x, y ID) int { return Compare(a.Type(x), a.Type(y)) })
 }
 
 func atomsOf(ts []Type) int {
