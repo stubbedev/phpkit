@@ -58,6 +58,7 @@ type scanner struct {
 	defines      []uint32
 	next         int
 	written      []text
+	beneath      []text
 	called       []text
 	lambdaWrites []text
 	lambdaCalled []text
@@ -363,19 +364,23 @@ func readsArguments(function string) bool {
 
 func (s *scanner) body(body ast.Block) (bodyRecord, BodyFlags) {
 	var flags BodyFlags
-	s.written, s.called, s.lambdaWrites, s.lambdaCalled, s.parentCalled, s.lent = s.written[:0], s.called[:0], s.lambdaWrites[:0], s.lambdaCalled[:0], s.parentCalled[:0], s.lent[:0]
-	add := func(to []text, name string) []text {
-		t := s.intern(name)
+	s.written, s.beneath, s.called, s.lambdaWrites, s.lambdaCalled, s.parentCalled, s.lent = s.written[:0], s.beneath[:0], s.called[:0], s.lambdaWrites[:0], s.lambdaCalled[:0], s.parentCalled[:0], s.lent[:0]
+	addText := func(to []text, t text) []text {
 		if slices.Contains(to, t) {
 			return to
 		}
 		return append(to, t)
 	}
+	add := func(to []text, name string) []text { return addText(to, s.intern(name)) }
 	write := func(target ast.Expr) {
-		name, written := OwnState(target, s.src)
-		flags |= written
-		if written == WritesThis {
-			s.written = add(s.written, name)
+		state := StateOf(target, token.TextThis, s.src)
+		flags |= state.Written
+		switch {
+		case state.Written != WritesThis:
+		case state.Beneath:
+			s.beneath = add(s.beneath, state.Property)
+		default:
+			s.written = add(s.written, state.Property)
 		}
 	}
 	lambdaWrite := func(target ast.Expr) {
@@ -490,7 +495,12 @@ func (s *scanner) body(body ast.Block) (bodyRecord, BodyFlags) {
 		s.f.names = append(s.f.names, names...)
 		return s.since(first, len(s.f.names))
 	}
-	return bodyRecord{writes: kept(s.written), calls: kept(s.called), lambdaWrites: kept(s.lambdaWrites), lambdaCalls: kept(s.lambdaCalled), parentCalls: kept(s.parentCalled), lent: kept(s.lent)}, flags
+	replaced := len(s.written)
+	for _, property := range s.beneath {
+		s.written = addText(s.written, property)
+	}
+	writes := kept(s.written)
+	return bodyRecord{writes: writes, replaces: s.since(int(writes.first), int(writes.first)+replaced), calls: kept(s.called), lambdaWrites: kept(s.lambdaWrites), lambdaCalls: kept(s.lambdaCalled), parentCalls: kept(s.parentCalled), lent: kept(s.lent)}, flags
 }
 
 func (s *scanner) keepBody(b bodyRecord) uint32 {
@@ -780,32 +790,40 @@ func LentState(arg ast.Expr, src string) (string, BodyFlags) {
 }
 
 func OwnState(target ast.Expr, src string) (string, BodyFlags) {
-	return StateOf(target, token.TextThis, src)
+	state := StateOf(target, token.TextThis, src)
+	return state.Property, state.Written
 }
 
-func StateOf(target ast.Expr, variable, src string) (string, BodyFlags) {
+type StateWrite struct {
+	Property string
+	Written  BodyFlags
+	Beneath  bool
+}
+
+func StateOf(target ast.Expr, variable, src string) StateWrite {
+	beneath := false
 	for {
 		switch target.Kind() {
 		case ast.KindPropertyFetch:
 			fetch := ast.Narrow[ast.PropertyFetch](target)
 			v, ok := ast.As[ast.Variable](fetch.Object())
 			if !ok {
-				target = fetch.Object()
+				target, beneath = fetch.Object(), true
 				continue
 			}
 			if ast.VariableName(src, v) != variable {
-				return noProperty, 0
+				return StateWrite{}
 			}
 			if name, ok := ast.As[ast.IdentifierExpr](fetch.Name()); ok {
-				return name.Span().Text(src), WritesThis
+				return StateWrite{Property: name.Span().Text(src), Written: WritesThis, Beneath: beneath}
 			}
-			return noProperty, WritesThis | writesUnnamed
+			return StateWrite{Written: WritesThis | writesUnnamed}
 		case ast.KindArrayDimFetch:
 			target = ast.Narrow[ast.ArrayDimFetch](target).Array()
 		case ast.KindStaticPropertyFetch, ast.KindArray, ast.KindList:
-			return noProperty, WritesThis | writesUnnamed
+			return StateWrite{Written: WritesThis | writesUnnamed}
 		default:
-			return noProperty, 0
+			return StateWrite{}
 		}
 	}
 }

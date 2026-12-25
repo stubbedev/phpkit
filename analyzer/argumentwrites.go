@@ -35,7 +35,7 @@ func (a *Analyzer) argumentsWritten(d declared, args []argument, s *scope) {
 }
 
 func (a *Analyzer) objectPassed(key string, passed passedObject, mayWrite bool, s *scope) {
-	own := paramWritten{ownWrites: ownWrites{unknown: true}}
+	own := paramWritten{unknown: true}
 	if passed.param != (codex.Param{}) && a.trustsDeclaredWrites() {
 		own = a.passedWrites(passed)
 	}

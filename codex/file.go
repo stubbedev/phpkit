@@ -165,6 +165,7 @@ type memberRecord struct {
 
 type bodyRecord struct {
 	writes       list
+	replaces     list
 	calls        list
 	lambdaWrites list
 	lambdaCalls  list
@@ -531,6 +532,10 @@ func (m Member) Body() BodyFlags                   { return m.r().bodyFlags }
 
 func (m Member) Writes() iter.Seq[string] {
 	return func(yield func(string) bool) { m.f.nameLists(yield, m.body().writes) }
+}
+
+func (m Member) Replaces() iter.Seq[string] {
+	return func(yield func(string) bool) { m.f.nameLists(yield, m.body().replaces) }
 }
 
 func (m Member) Calls() iter.Seq[string] {

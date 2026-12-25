@@ -22,6 +22,7 @@ const (
 
 type ownWrites struct {
 	properties []string
+	replaced   []string
 	letOut     []string
 	escapes    bool
 	unknown    bool
@@ -43,6 +44,7 @@ type ownWalk struct {
 	visited    map[codex.Member]uint32
 	walk       uint32
 	properties []string
+	replaced   []string
 }
 
 func receiverEffectOf(m codex.Member) receiverEffect {
@@ -134,11 +136,17 @@ func (w ownWrites) writtenTo(key string, results bool, s *scope) {
 		return
 	}
 	s.mutateObject(key, func(rest string) bool {
-		if _, isProperty := propertyOf(rest); !isProperty {
+		property, isProperty := propertyOf(rest)
+		if !isProperty {
 			return results
 		}
-		return w.writesItself(rest)
+		return slices.Contains(w.replaced, property)
 	})
+	for _, property := range w.properties {
+		if !slices.Contains(w.replaced, property) {
+			s.mutateObject(s.arena.Text(key, pathSeparator, property), everyPath)
+		}
+	}
 }
 
 func (a *Analyzer) staticStateWritten(k codex.Class, look codex.Lookup, s *scope) {
@@ -366,9 +374,9 @@ func (a *Analyzer) declaredWrites(class codex.Class, look codex.Lookup) ownWrite
 	walk := &a.ownWalk
 	walk.begin()
 	walk.pending = append(walk.pending, ownCall{look: look})
-	own := ownWrites{properties: walk.properties[:0]}
+	own := ownWrites{properties: walk.properties[:0], replaced: walk.replaced[:0]}
 	walk.followDeclared(a, class, &own)
-	walk.properties = own.properties
+	walk.properties, walk.replaced = own.properties, own.replaced
 	return own
 }
 
@@ -440,7 +448,8 @@ func (w *ownWalk) followDeclared(a *Analyzer, class codex.Class, own *ownWrites)
 			own.builtinWrites(a.cb, class, m)
 			continue
 		}
-		own.bodyWrites(class, call.look, a.calleeWritesAnalysed)
+		own.replaced = addNames(own.replaced, slices.Values(own.bodyWrites(class, call.look, a.calleeWritesAnalysed)))
+		own.replaced = addNames(own.replaced, m.Replaces())
 		for name := range m.Calls() {
 			if called, ok := class.Method(name); ok {
 				w.pending = append(w.pending, ownCall{look: called})
@@ -466,20 +475,17 @@ func (a *Analyzer) parentMethod(class codex.Class, caller codex.Lookup, name str
 	return parent.Method(name)
 }
 
-func (w *ownWrites) bodyWrites(class codex.Class, look codex.Lookup, lent lentWrites) {
+func (w *ownWrites) bodyWrites(class codex.Class, look codex.Lookup, lent lentWrites) []string {
 	m := look.Member()
 	w.unknown = w.unknown || m.Body()&codex.WritesAnyProperty != 0
-	for property := range m.Writes() {
-		w.properties = addName(w.properties, property)
-	}
+	w.properties = addNames(w.properties, m.Writes())
 	if !m.LendsProperties() {
-		return
+		return nil
 	}
 	callees := lent(class, look)
 	w.unknown = w.unknown || callees.unnamed
-	for _, property := range callees.lent {
-		w.properties = addName(w.properties, property)
-	}
+	w.properties = addNames(w.properties, slices.Values(callees.lent))
+	return callees.lent
 }
 
 func (w *ownWrites) builtinWrites(cb *codex.Codebase, class codex.Class, m codex.Member) {
@@ -488,7 +494,7 @@ func (w *ownWrites) builtinWrites(cb *codex.Codebase, class codex.Class, m codex
 	}
 	for look := range class.Members() {
 		if member := look.Member(); member.Kind() == symbols.Property && cb.Builtin(member.File()) {
-			w.properties = addName(w.properties, look.Name())
+			w.properties, w.replaced = addName(w.properties, look.Name()), addName(w.replaced, look.Name())
 		}
 	}
 }

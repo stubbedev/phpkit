@@ -644,6 +644,22 @@ unsetproperties.php:34:23 possibly-null-property-access property $a accessed on 
 unsetproperties.php:34:11 possibly-null-property-access property $a accessed on App\UnsetProperties\Known|null, which might be null
 unsetproperties.php:35:10 non-existent-property property object::$never does not exist
 unsetproperties.php:35:10 mixed-conversion echo cannot convert mixed
+writtenbeneath.php:28:9 possibly-invalid-return-statement App\WrittenBeneath\Holder::rename returns string|null, declared string
+writtenbeneath.php:21:31 invalid-return-declaration App\WrittenBeneath\Holder::rename declares the return type string but returns string|null
+writtenbeneath.php:38:16 possibly-null-concatenation string|null is joined to a string, and null becomes an empty string
+writtenbeneath.php:38:36 possibly-null-concatenation string|null is joined to a string, and null becomes an empty string
+writtenbeneath.php:31:5 too-wide-return-type App\WrittenBeneath\Holder::keepBoth never returns null, so it can be removed from the return type
+writtenbeneath.php:48:16 null-property-access property $name accessed on null
+writtenbeneath.php:48:9 invalid-return-statement App\WrittenBeneath\Holder::replaced returns mixed, declared string|null
+writtenbeneath.php:58:16 null-property-access property $name accessed on null
+writtenbeneath.php:58:9 invalid-return-statement App\WrittenBeneath\Holder::replacedAndRenamed returns mixed, declared string|null
+writtenbeneath.php:68:51 possibly-invalid-argument argument $string of strlen expects string, string|null given
+writtenbeneath.php:68:16 possibly-null-concatenation string|null is joined to a string, and null becomes an empty string
+writtenbeneath.php:61:5 too-wide-return-type App\WrittenBeneath\Holder::itemRenamed never returns null, so it can be removed from the return type
+writtenbeneath.php:88:9 possibly-invalid-return-statement App\WrittenBeneath\Holder::renamedElsewhere returns string|null, declared string
+writtenbeneath.php:81:53 invalid-return-declaration App\WrittenBeneath\Holder::renamedElsewhere declares the return type string but returns string|null
+writtenbeneath.php:99:9 possibly-invalid-return-statement App\WrittenBeneath\Holder::aliased returns string|null, declared string
+writtenbeneath.php:91:32 invalid-return-declaration App\WrittenBeneath\Holder::aliased declares the return type string but returns string|null
 failures.php:12:5 unused-pure-result calling App\Failures\takesString on its own has no effect: it is pure and its result is not used
 failures.php:13:5 unused-pure-result calling App\Failures\takesString on its own has no effect: it is pure and its result is not used
 failures.php:14:5 unused-pure-result calling App\Failures\takesString on its own has no effect: it is pure and its result is not used

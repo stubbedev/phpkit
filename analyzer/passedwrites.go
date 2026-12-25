@@ -96,15 +96,19 @@ func (w *passedWalk) wrote(target ast.Expr, param codex.Param, site bodySite, by
 	if v, ok := root(target); !ok || ast.VariableName(site.src.Text, v) != param.Name() {
 		return
 	}
-	property, written := codex.StateOf(target, param.Name(), site.src.Text)
-	if written != codex.WritesThis {
+	state := codex.StateOf(target, param.Name(), site.src.Text)
+	if state.Written != codex.WritesThis {
 		w.own.unknown = true
 		return
 	}
-	if computesValue(by) {
-		w.own.computed = addName(w.own.computed, property)
-	} else {
-		w.own.properties = addName(w.own.properties, property)
+	switch {
+	case state.Beneath:
+		w.own.properties = addName(w.own.properties, state.Property)
+	case computesValue(by):
+		w.own.computed = addName(w.own.computed, state.Property)
+	default:
+		w.own.properties = addName(w.own.properties, state.Property)
+		w.own.replaced = addName(w.own.replaced, state.Property)
 	}
 }
 
@@ -135,9 +139,8 @@ func (w *passedWalk) called(site bodySite, param codex.Param, call ast.MethodCal
 		}
 		own := w.a.declaredWrites(target.class, target.look)
 		w.own.unknown = w.own.unknown || own.unknown
-		for _, property := range own.properties {
-			w.own.properties = addName(w.own.properties, property)
-		}
+		w.own.properties = addNames(w.own.properties, slices.Values(own.properties))
+		w.own.replaced = addNames(w.own.replaced, slices.Values(own.replaced))
 	}
 }
 
