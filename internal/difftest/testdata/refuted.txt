@@ -223,3 +223,6 @@ phpstan vendor/guzzlehttp/promises/src/Utils.php 87 return.unusedType inspectedp
 phpstan vendor/guzzlehttp/promises/src/Utils.php 107 notIdentical.alwaysFalse inspectedpromises.php
 phpstan vendor/guzzlehttp/promises/src/Utils.php 117 nullCoalesce.expr inspectedpromises.php
 phpstan vendor/guzzlehttp/promises/src/Utils.php 120 nullCoalesce.expr inspectedpromises.php
+phpstan vendor/symfony/finder/Gitignore.php 72 argument.type absenthaystack.php
+phpstan vendor/symfony/finder/Iterator/VcsIgnoredFilterIterator.php 225 argument.type absenthaystack.php
+phpstan vendor/symfony/finder/Iterator/VcsIgnoredFilterIterator.php 229 argument.type absenthaystack.php

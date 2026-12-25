@@ -307,6 +307,28 @@ intersectedshapes.php:33:1 invalid-docblock-tag @param of $x has the type array{
 intersectedshapes.php:51:56 invalid-argument argument $x of IntersectedShapes\read expects array{a: int}&array{b: string}, array{a: 1} given
 iteratedunknowns.php:6:16 non-existent-class class IteratedUnknowns\Missing does not exist
 iteratedunknowns.php:6:32 non-existent-class class IteratedUnknowns\Missing does not exist
+joined.php:6:25 possibly-invalid-argument argument $haystack of str_starts_with expects string, string|null given
+joined.php:10:18 possibly-null-concatenation string|null is joined to a string, and null becomes an empty string
+joined.php:16:25 possibly-invalid-argument argument $haystack of str_starts_with expects string, string|null given
+joined.php:16:56 possibly-invalid-argument argument $haystack of str_starts_with expects string, string|null given
+joined.php:20:18 possibly-null-concatenation string|null is joined to a string, and null becomes an empty string
+joined.php:26:30 possibly-invalid-argument argument $haystack of str_starts_with expects string, string|null given
+joined.php:32:25 possibly-invalid-argument argument $haystack of str_starts_with expects string, non-empty-string|null given
+joined.php:32:56 possibly-invalid-argument argument $haystack of str_starts_with expects string, non-empty-string|null given
+joined.php:36:18 possibly-null-concatenation non-empty-string|null is joined to a string, and null becomes an empty string
+joined.php:42:22 possibly-invalid-argument argument $haystack of str_contains expects string, string|null given
+joined.php:46:18 possibly-invalid-argument argument $string of ltrim expects string, string|null given
+joined.php:46:27 possibly-null-concatenation string|null is joined to a string, and null becomes an empty string
+joined.php:51:16 possibly-invalid-argument argument $string of strlen expects string, string|null given
+joined.php:52:16 possibly-null-concatenation string|null is joined to a string, and null becomes an empty string
+joined.php:55:18 possibly-invalid-argument argument $string of ltrim expects string, string|null given
+joined.php:55:27 possibly-null-concatenation string|null is joined to a string, and null becomes an empty string
+joined.php:70:9 non-existent-function function takes does not exist
+joined.php:72:34 possibly-null-concatenation string|null is joined to a string, and null becomes an empty string
+joined.php:77:34 possibly-null-concatenation string|null is joined to a string, and null becomes an empty string
+joined.php:82:12 possibly-null-concatenation string|null is joined to a string, and null becomes an empty string
+joined.php:69:24 mixed-assignment $one takes a value whose type is unknown
+joined.php:75:24 mixed-assignment $one takes a value whose type is unknown
 keyoperands.php:13:14 invalid-operand + on array-key and 1
 keyoperands.php:14:14 invalid-operand & on int and array-key
 keyoperands.php:15:14 invalid-unary-operand unary - on array-key
@@ -604,8 +626,12 @@ refusednulls.php:56:9 possibly-invalid-return-statement Typed::late returns Node
 refusednulls.php:51:46 invalid-return-declaration Typed::late declares the return type Node but returns Node|null
 refusednulls.php:73:20 implicitly-nullable-parameter parameter $node is implicitly nullable through its default null, which PHP 8.4 deprecates
 refusednulls.php:86:15 possibly-invalid-argument argument $node of Typed::__construct expects Node, Node|null given
-refusednulls.php:94:11 possibly-invalid-argument argument $node of takes expects Node, Node|null given
-refusednulls.php:102:20 possibly-invalid-argument argument $node of takes expects Node, Node|null given
+refusednulls.php:94:5 non-existent-function function takes does not exist
+refusednulls.php:96:5 possibly-invalid-return-statement called returns Node|null, declared Node
+refusednulls.php:91:30 invalid-return-declaration called declares the return type Node but returns Node|null
+refusednulls.php:102:5 non-existent-function function takes does not exist
+refusednulls.php:104:5 possibly-invalid-return-statement calledByName returns Node|null, declared Node
+refusednulls.php:99:36 invalid-return-declaration calledByName declares the return type Node but returns Node|null
 refusednulls.php:110:16 possibly-invalid-argument argument $node of Node::make expects Node, Node|null given
 refusednulls.php:118:19 possibly-invalid-argument argument $node of Node::closed expects Node, Node|null given
 refusednulls.php:126:17 possibly-invalid-argument argument $node of Node::open expects Node, Node|null given
@@ -616,7 +642,9 @@ refusednulls.php:136:5 possibly-invalid-return-statement documented returns Node
 refusednulls.php:131:34 invalid-return-declaration documented declares the return type Node but returns Node|null
 refusednulls.php:144:5 possibly-invalid-return-statement acceptedNull returns Node|null, declared Node
 refusednulls.php:139:36 invalid-return-declaration acceptedNull declares the return type Node but returns Node|null
-refusednulls.php:150:11 possibly-invalid-argument argument $node of takes expects Node, Node|null given
+refusednulls.php:150:5 non-existent-function function takes does not exist
+refusednulls.php:152:5 possibly-invalid-return-statement reassigned returns Node|null, declared Node
+refusednulls.php:147:34 invalid-return-declaration reassigned declares the return type Node but returns Node|null
 spreads.php:11:20 invalid-argument argument $first of Spreads\Spread::two expects int, mixed given
 spreads.php:11:20 invalid-argument argument $second of Spreads\Spread::two expects string, mixed given
 spreads.php:12:20 invalid-argument argument $first of Spreads\Spread::two expects int, mixed given

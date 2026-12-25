@@ -106,6 +106,7 @@ mixed.php:118:14 possibly-false-concatenation non-falsy-string|false is joined t
 mixed.php:118:31 possibly-null-concatenation string|null is joined to a string, and null becomes an empty string
 mixed.php:119:15 possibly-false-concatenation int<0, max>|false is joined to a string, and false becomes an empty string
 mixed.php:121:21 possibly-null-concatenation string|null is joined to a string, and null becomes an empty string
+mixed.php:136:20 possibly-null-concatenation string|null is joined to a string, and null becomes an empty string
 operands.php:11:16 implicit-number-conversion + converts int and float to one type of number
 operands.php:12:9 implicit-number-conversion + converts float and float|int to one type of number
 operands.php:17:16 implicit-number-conversion + converts float and int to one type of number
