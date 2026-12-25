@@ -793,14 +793,22 @@ func (c *Checker) strictKey(key Type) bool {
 
 func (c *Checker) keyIn(container, key Type) bool {
 	switch {
+	case Equal(container, key):
+		return true
 	case c.strictKey(key):
-		return isMixed(container) || c.contains(container, c.known.integer) && c.contains(container, c.known.str)
+		return isMixed(container) || c.holdsEveryKey(container)
 	case key.Kind() == KindMixed:
 		key = c.known.arrayKey
-	case key.Kind() == KindTemplate && freeBound(key.Bound()):
-		return c.contains(container, c.known.integer) && c.contains(container, c.known.str)
+	case isFreeTemplate(key):
+		return c.holdsEveryKey(container)
+	case c.accepting && c.strictMixed != NoStrictMixed && key.UnprovenKey():
+		return isMixed(container) || c.strictMixed == ExplicitStrictMixed && c.holdsEveryKey(container)
 	}
 	return c.contains(container, key)
+}
+
+func (c *Checker) holdsEveryKey(container Type) bool {
+	return c.contains(container, c.known.integer) && c.contains(container, c.known.str)
 }
 
 func (c *Checker) inList(y, x Type) bool {

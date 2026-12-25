@@ -3418,6 +3418,11 @@ itemcontainers.php:37:43 possibly-invalid-array-offset array key $at might have 
 itemcontainers.php:37:36 invalid-array-access offset mixed accessed on list<string>|false
 itemcontainers.php:40:44 possibly-invalid-array-offset array key $at might have the invalid type mixed
 itemcontainers.php:35:24 invalid-step-operand ++ on mixed
+iterablekeys.php:39:11 invalid-argument argument $values of IterableKeys\bound expects array<V>|object, array<((int&K)|(string&K)), V> given
+iterablekeys.php:40:14 invalid-argument argument $values of IterableKeys\numbered expects array<int, mixed>|object, array<((int&K)|(string&K)), V> given
+iterablekeys.php:41:14 invalid-argument argument $values of IterableKeys\nullable expects array<mixed>|null, array<((int&K)|(string&K)), V> given
+iterablekeys.php:51:11 invalid-argument argument $values of IterableKeys\bound expects array<V>|object, iterable<K, V> given
+iterablekeys.php:52:14 invalid-argument argument $values of IterableKeys\numbered expects array<int, mixed>|object, iterable<K, V> given
 iteratedarguments.php:4:1 missing-iterable-value-type Iteratedarguments\a has parameter $l with no value type in iterable type array
 iteratedarguments.php:4:1 missing-parameter-type Iteratedarguments\a has parameter $un with no type
 iteratedarguments.php:5:44 invalid-argument argument $class of class_exists expects string, mixed given

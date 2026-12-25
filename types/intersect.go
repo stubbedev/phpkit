@@ -98,11 +98,11 @@ func (c *Checker) intersectKinds(dst *Arena, x, y Type) Type {
 		return c.intersectParts(dst, parts[:n], x)
 	}
 	if x.Kind() == KindIterable && y.Kind() != KindIterable {
-		parts := c.IterableParts(dst, x)
+		parts := c.splitIterable(dst, x, c.provenKey(dst, x))
 		return c.intersectParts(dst, parts[:], y)
 	}
 	if y.Kind() == KindIterable && x.Kind() != KindIterable {
-		parts := c.IterableParts(dst, y)
+		parts := c.splitIterable(dst, y, c.provenKey(dst, y))
 		return c.intersectParts(dst, parts[:], x)
 	}
 	if c.boundExcludes(dst, x, y) || c.boundExcludes(dst, y, x) || c.memberExcludes(dst, x, y) || c.memberExcludes(dst, y, x) {
@@ -397,7 +397,7 @@ func (c *Checker) intersectArrays(dst *Arena, x, y Type) Type {
 	}
 	kx, vx := c.iterableParams(x)
 	ky, vy := c.iterableParams(y)
-	key, value := c.intersect(dst, kx, ky), c.intersect(dst, vx, vy)
+	key, value := c.intersectKeys(dst, kx, ky), c.intersect(dst, vx, vy)
 	nonEmpty := x.NonEmpty() || y.NonEmpty()
 	if key.Kind() == KindNever || value.Kind() == KindNever {
 		if nonEmpty {
@@ -413,6 +413,16 @@ func (c *Checker) intersectArrays(dst *Arena, x, y Type) Type {
 		return dst.Array(key, value, s)
 	}
 	return dst.Iterable(key, value)
+}
+
+func (c *Checker) intersectKeys(dst *Arena, x, y Type) Type {
+	switch {
+	case isFreeTemplate(x) && y.Kind() == KindArrayKey:
+		return dst.Import(x)
+	case isFreeTemplate(y) && x.Kind() == KindArrayKey:
+		return dst.Import(y)
+	}
+	return c.intersect(dst, x, y)
 }
 
 func (c *Checker) iterableParams(x Type) (Type, Type) {

@@ -278,12 +278,27 @@ func (a *Arena) rangeMinus(x, r Range, build func(Range) Type) Type {
 }
 
 func (c *Checker) IterableParts(dst *Arena, x Type) [2]Type {
+	return c.splitIterable(dst, x, c.assumedKey(dst, x))
+}
+
+func (c *Checker) assumedKey(dst *Arena, iterable Type) Type {
+	return c.intersect(dst, c.orMixed(iterable.Key()), c.known.arrayKey)
+}
+
+func (c *Checker) provenKey(dst *Arena, iterable Type) Type {
+	if key := iterable.Key(); isFreeTemplate(key) {
+		return key
+	}
+	return c.assumedKey(dst, iterable)
+}
+
+func (c *Checker) splitIterable(dst *Arena, x, arrayKey Type) [2]Type {
 	key, value := x.Key(), x.Value()
 	traversable := dst.Named(token.TextTraversable, Exact)
 	if !key.IsNil() || !value.IsNil() {
 		traversable = dst.Named(token.TextTraversable, Exact, c.orMixed(key), c.orMixed(value))
 	}
-	return [2]Type{dst.Array(c.intersect(dst, c.orMixed(key), c.known.arrayKey), value, MaybeEmpty), traversable}
+	return [2]Type{dst.Array(arrayKey, value, MaybeEmpty), traversable}
 }
 
 func (c *Checker) orMixed(t Type) Type {

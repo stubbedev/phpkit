@@ -1458,6 +1458,9 @@ func (a *Analyzer) fitting(template, value types.Type, inner []bound) types.Type
 	if isUnknown(limit) || value.Kind() == types.KindNever {
 		return value
 	}
+	if value.UnprovenKey() {
+		return types.Type{}
+	}
 	limit = a.expand(a.resolvedBound(limit, inner))
 	fits := func(atom types.Type) bool {
 		if isTemplate(atom) {

@@ -316,6 +316,27 @@ func (t Type) Narrowed() bool { return t.Kind() == KindTemplate && t.has(flagNar
 
 func (t Type) Benevolent() bool { return t.IsUnion() && t.has(flagBenevolent) }
 
+func (t Type) UnprovenKey() bool {
+	if !t.Benevolent() {
+		return false
+	}
+	for atom := range t.Atoms() {
+		if atom.Kind() == KindIntersection && holdsFreePart(atom) {
+			return true
+		}
+	}
+	return false
+}
+
+func holdsFreePart(intersection Type) bool {
+	for part := range intersection.Elems() {
+		if isFreeTemplate(part) {
+			return true
+		}
+	}
+	return false
+}
+
 func (t Type) narrowsBenevolently() bool { return t.Benevolent() || t.Kind() == KindArrayKey }
 
 func (t Type) IsList() bool {
