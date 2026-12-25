@@ -10,7 +10,8 @@ import (
 	"slices"
 	"strings"
 	"testing"
-	"unsafe"
+
+	memory "github.com/stubbedev/memory-go"
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/consteval"
@@ -389,7 +390,7 @@ func walkIndexed(t *symbols.Table) int {
 func TestParseKeepsNoPartOfTheSource(t *testing.T) {
 	sample := readSample(t)
 	buf := []byte(sample)
-	table, err := symbols.Parse(unsafe.String(unsafe.SliceData(buf), len(buf)), token.Latest)
+	table, err := symbols.Parse(memory.BorrowString(buf), token.Latest)
 	if err != nil {
 		t.Fatal(err)
 	}

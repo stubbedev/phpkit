@@ -9,7 +9,8 @@ import (
 	"slices"
 	"strings"
 	"testing"
-	"unsafe"
+
+	memory "github.com/stubbedev/memory-go"
 
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/internal/frozentest"
@@ -159,7 +160,7 @@ func testDecodeRejects(t *testing.T, decode decoder) {
 func TestScanKeepsNoPartOfTheSource(t *testing.T) {
 	for path, src := range scanSources(t) {
 		buf := []byte(src)
-		f := scan(t, path, unsafe.String(unsafe.SliceData(buf), len(buf)))
+		f := scan(t, path, memory.BorrowString(buf))
 		for i := range buf {
 			buf[i] = scribble
 		}

@@ -3,12 +3,16 @@ package packed
 import (
 	"slices"
 	"testing"
+
+	memory "github.com/stubbedev/memory-go"
 )
 
 const (
 	packedText    = "abc"
 	errCut        = "got %v %v %q"
-	errNoPanic    = "cutting past the block did not panic"
+	nameCut       = "cut"
+	nameAt        = "at"
+	errNoPanic    = "reading past the body did not panic"
 	errReserve    = "Reserve(%d) gave length %d, capacity %d"
 	reserveLength = 10
 	errEmptied    = "emptying %d of %d records kept capacity %d"
@@ -24,8 +28,8 @@ func TestCutReadsWhatWasCopied(t *testing.T) {
 	words := []uint16{5, 6, 7}
 	text := packedText
 	block := Block(Size[pair](2) + Size[uint16](3) + len(text))
-	at := copy(block, Bytes(pairs))
-	at += copy(block[at:], Bytes(words))
+	at := copy(block, memory.BorrowBytes(pairs))
+	at += copy(block[at:], memory.BorrowBytes(words))
 	copy(block[at:], text)
 	var gotPairs []pair
 	var gotWords []uint16
@@ -35,14 +39,22 @@ func TestCutReadsWhatWasCopied(t *testing.T) {
 	}
 }
 
-func TestCutRefusesShortBodies(t *testing.T) {
-	defer func() {
-		if recover() == nil {
-			t.Error(errNoPanic)
-		}
-	}()
+func TestReadingPastABodyPanics(t *testing.T) {
+	short := Block(Size[pair](2))[:Size[pair](1)]
 	var dst []pair
-	Cut(&dst, Block(4), 1)
+	for name, read := range map[string]func(){
+		nameCut: func() { Cut(&dst, short, 2) },
+		nameAt:  func() { At[pair](short, 0, 2) },
+	} {
+		t.Run(name, func(t *testing.T) {
+			defer func() {
+				if recover() == nil {
+					t.Error(errNoPanic)
+				}
+			}()
+			read()
+		})
+	}
 }
 
 func TestReserveGrowsAtLeastTwofold(t *testing.T) {

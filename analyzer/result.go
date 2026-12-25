@@ -6,6 +6,8 @@ import (
 	"slices"
 	"strings"
 
+	memory "github.com/stubbedev/memory-go"
+
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/internal/packed"
 	"github.com/stubbedev/phpkit/types"
@@ -177,9 +179,9 @@ func (in *inspection) packed() *inspection {
 }
 
 func (in *inspection) size() int {
-	return len(packed.Bytes(in.types.words)) + len(packed.Bytes(in.types.ids)) + len(packed.Bytes(in.natives)) + len(packed.Bytes(in.facts)) +
-		len(packed.Bytes(in.scopes)) + len(packed.Bytes(in.names)) + len(packed.Bytes(in.vars)) + len(packed.Bytes(in.paths)) +
-		len(packed.Bytes(in.calls)) + len(packed.Bytes(in.callees))
+	return len(memory.BorrowBytes(in.types.words)) + len(memory.BorrowBytes(in.types.ids)) + len(memory.BorrowBytes(in.natives)) + len(memory.BorrowBytes(in.facts)) +
+		len(memory.BorrowBytes(in.scopes)) + len(memory.BorrowBytes(in.names)) + len(memory.BorrowBytes(in.vars)) + len(memory.BorrowBytes(in.paths)) +
+		len(memory.BorrowBytes(in.calls)) + len(memory.BorrowBytes(in.callees))
 }
 
 func (in *recorder) finishNodes() {

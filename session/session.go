@@ -10,7 +10,8 @@ import (
 	"slices"
 	"sync"
 	"sync/atomic"
-	"unsafe"
+
+	memory "github.com/stubbedev/memory-go"
 
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/ast"
@@ -197,7 +198,7 @@ func read(r *hostfs.Reader, path string, version token.Version, analysed bool) (
 	if analysed {
 		return parse(path, string(data), version)
 	}
-	return declare(path, unsafe.String(unsafe.SliceData(data), len(data)), version) //nolint:gosec // declare keeps no part of the source, and the buffer is not reused before it returns
+	return declare(path, memory.BorrowString(data), version)
 }
 
 type update struct {

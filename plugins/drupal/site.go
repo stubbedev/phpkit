@@ -9,7 +9,8 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
-	"unsafe"
+
+	memory "github.com/stubbedev/memory-go"
 
 	"github.com/stubbedev/phpkit/composer"
 	"github.com/stubbedev/phpkit/hostfs"
@@ -141,7 +142,7 @@ func (r reader) read(path string) (string, error) {
 	if err != nil {
 		return token.TextNone, hostfs.ReadError(path, err)
 	}
-	return unsafe.String(unsafe.SliceData(data), len(data)), nil //nolint:gosec
+	return memory.BorrowString(data), nil
 }
 
 func (s *App) Root() string { return s.root }

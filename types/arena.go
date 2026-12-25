@@ -1,7 +1,6 @@
 package types
 
 import (
-	"bytes"
 	"slices"
 
 	"github.com/stubbedev/phpkit/internal/intern"
@@ -206,7 +205,7 @@ func (a *Arena) same(x, y node) bool {
 	}
 	xc, yc := x.c, y.c
 	x.c, y.c = 0, 0
-	return x == y && bytes.Equal(packed.Bytes(a.lists[xc:xc+x.d]), packed.Bytes(a.lists[yc:yc+y.d]))
+	return x == y && slices.Equal(a.lists[xc:xc+x.d], a.lists[yc:yc+y.d])
 }
 
 func (a *Arena) inherited(n node) flag {
