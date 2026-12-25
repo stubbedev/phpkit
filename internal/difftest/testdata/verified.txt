@@ -71,3 +71,4 @@ psalm vendor/laravel/framework/src/Illuminate/Filesystem/FilesystemManager.php 3
 psalm vendor/symfony/error-handler/DebugClassLoader.php 818 mixed-array-access testeditem.php
 psalm vendor/symfony/error-handler/Resources/views/exception.html.php 29 mixed-array-access testeditem.php
 psalm vendor/symfony/console/Application.php 1089 mixed-assignment subscribedsignals.php
+max-strict vendor/symfony/process/Pipes/UnixPipes.php 105 possibly-invalid-argument watchedpipes.php

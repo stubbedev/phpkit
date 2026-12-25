@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"slices"
 	"strconv"
+	"strings"
 )
 
 // Refuted is a finding of a reference tool that running PHP proves wrong, with
@@ -14,17 +15,19 @@ type Refuted struct {
 	Line       int
 	Identifier string
 	Proof      string
+	Message    string
 }
 
 const (
 	refutedName       = "refuted findings"
-	refutedLayout     = "tool path line identifier proof"
+	refutedLayout     = "tool path line identifier proof" + openLayout
 	errRefutedTwice   = "%s:%d %s is listed twice for %s"
 	refutedFieldTool  = 0
 	refutedFieldPath  = 1
 	refutedFieldLine  = 2
 	refutedFieldID    = 3
 	refutedFieldProof = 4
+	refutedMessage    = 5
 )
 
 func ParseRefuted(text string) ([]Refuted, error) {
@@ -34,9 +37,10 @@ func ParseRefuted(text string) ([]Refuted, error) {
 		if err != nil {
 			return err
 		}
-		next := Refuted{Tool: fields[refutedFieldTool], Path: fields[refutedFieldPath], Line: line, Identifier: fields[refutedFieldID], Proof: fields[refutedFieldProof]}
+		next := Refuted{Tool: fields[refutedFieldTool], Path: fields[refutedFieldPath], Line: line, Identifier: fields[refutedFieldID], Proof: fields[refutedFieldProof], Message: strings.Join(fields[refutedMessage:], fieldSeparator)}
 		if slices.ContainsFunc(refuted, func(r Refuted) bool {
-			return r.Tool == next.Tool && r.covers(Finding{Path: next.Path, Line: next.Line, Identifier: next.Identifier})
+			return r.Tool == next.Tool && r.Path == next.Path && r.Line == next.Line && r.Identifier == next.Identifier &&
+				(strings.Contains(r.Message, next.Message) || strings.Contains(next.Message, r.Message))
 		}) {
 			return fmt.Errorf(errRefutedTwice, next.Path, next.Line, next.Identifier, next.Tool)
 		}
@@ -50,7 +54,7 @@ func ParseRefuted(text string) ([]Refuted, error) {
 }
 
 func (r Refuted) covers(f Finding) bool {
-	return r.Path == f.Path && r.Line == f.Line && r.Identifier == f.Identifier
+	return r.Path == f.Path && r.Line == f.Line && r.Identifier == f.Identifier && strings.Contains(f.Message, r.Message)
 }
 
 // WithoutRefuted is the findings of the tool PHP does not disprove.

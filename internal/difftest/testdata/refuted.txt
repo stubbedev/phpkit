@@ -399,3 +399,13 @@ psalm vendor/symfony/error-handler/Resources/views/traces.html.php 41 NoValue re
 psalm vendor/symfony/string/AbstractUnicodeString.php 502 NoValue reachedcode.php
 psalm vendor/symfony/string/AbstractUnicodeString.php 541 NoValue reachedcode.php
 phpstan vendor/guzzlehttp/guzzle/src/Handler/CurlMultiHandler.php 1166 assign.propertyType stillrunning.php
+phpstan vendor/guzzlehttp/promises/src/Promise.php 204 argument.unpackNonIterable forwardedhandlers.php mixed given in argument #2
+phpstan vendor/guzzlehttp/promises/src/Promise.php 206 assign.propertyType forwardedhandlers.php
+phpstan vendor/guzzlehttp/promises/src/Promise.php 208 argument.unpackNonIterable forwardedhandlers.php
+phpstan vendor/guzzlehttp/promises/src/Promise.php 208 assign.propertyType forwardedhandlers.php
+phpstan vendor/symfony/http-foundation/Session/Storage/Handler/PdoSessionHandler.php 581 binaryOp.invalid joinedtexts.php between mixed and ';'
+phpstan vendor/symfony/http-foundation/Session/Storage/Handler/PdoSessionHandler.php 585 binaryOp.invalid joinedtexts.php between mixed and ';'
+phpstan vendor/laravel/framework/src/Illuminate/Filesystem/FilesystemAdapter.php 514 argument.type joinedtexts.php of function trim
+phpstan vendor/laravel/framework/src/Illuminate/Support/Str.php 1076 argument.type splitparts.php of function implode
+phpstan vendor/laravel/framework/src/Illuminate/Support/Str.php 1587 argument.type splitparts.php of function mb_substr
+phpstan vendor/symfony/process/Pipes/UnixPipes.php 105 argument.type watchedstreams.php expects null
