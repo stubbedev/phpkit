@@ -1323,8 +1323,11 @@ func takesPositions(c callee) bool {
 }
 
 func (a *Analyzer) checkUnpacking(arg argument, callee subject) {
-	if arg.unpack && a.reports(codes(InvalidArgumentUnpacking)) && a.notIterable(arg.typ) {
-		a.report(Issue{Code: InvalidArgumentUnpacking, Span: arg.span, subject: callee, name: arg.typ.Describe()})
+	if !arg.unpack || !a.reports(codes(InvalidArgumentUnpacking)) {
+		return
+	}
+	if reason, bad := a.refusesUnpacking(arg.typ); bad {
+		a.report(Issue{Code: InvalidArgumentUnpacking, Span: arg.span, subject: callee, name: reason, types: [2]types.Type{arg.typ}})
 	}
 }
 

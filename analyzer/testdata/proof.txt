@@ -1103,6 +1103,7 @@ spreadarguments.php:8:42 unproven-call nothing shows that SpreadArguments\two ac
 spreadarguments.php:10:47 unproven-call nothing shows that SpreadArguments\two accepts these arguments
 spreadarguments.php:12:39 unproven-call nothing shows that SpreadArguments\two accepts these arguments
 spreadarguments.php:14:41 unproven-call nothing shows that SpreadArguments\two accepts these arguments
+spreadarguments.php:16:55 invalid-argument-unpacking the arguments of SpreadArguments\two unpack Traversable<mixed, int>, which may have keys that are neither int nor string
 spreadarguments.php:16:51 unproven-call nothing shows that SpreadArguments\two accepts these arguments
 spreadarguments.php:18:42 unproven-call nothing shows that strlen accepts these arguments
 spreadarguments.php:20:58 uncaught-error ValueError can be thrown here, and nothing catches or declares it

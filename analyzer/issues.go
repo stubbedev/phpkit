@@ -1299,9 +1299,9 @@ const (
 	msgExcessTypeArguments             = "%s gives %d type arguments, but %s takes %d"
 	msgInvalidOffsetUnset              = "offset %s cannot be unset on %s"
 	msgEmptyIterator                   = "foreach over %s, which is always empty"
-	msgInvalidArrayUnpacking           = "unpacking %s into an array, which is not iterable"
+	msgInvalidArrayUnpacking           = "unpacking %[2]s into an array, %[1]s"
 	msgStringKeyUnpacking              = "unpacking %s into %s, which PHP %s is the first to allow with string keys"
-	msgInvalidArgumentUnpacking        = "the arguments of %s unpack %s, which is not iterable"
+	msgInvalidArgumentUnpacking        = "the arguments of %[1]s unpack %[3]s, %[2]s"
 	msgExcessAliasTypeArguments        = "in a type alias, " + msgExcessTypeArguments
 	msgAliasTypeArgumentOutOfBound     = "in a type alias, " + msgTemplateArgumentOutOfBound
 	msgIncompleteAliasTypeArguments    = "in a type alias, " + msgIncompleteTypeArguments
@@ -1547,9 +1547,9 @@ var codeTable = [MaxCodes]codeInfo{
 	ExcessTypeArguments:                    {codeExcessTypeArguments, psalmExcessTypeArguments, 2, shapeFormatted, msgExcessTypeArguments},
 	InvalidOffsetUnset:                     {codeInvalidOffsetUnset, psalmInvalidOffsetUnset, 0, shapeNameType, msgInvalidOffsetUnset},
 	EmptyIterator:                          {codeEmptyIterator, psalmEmptyIterator, 4, shapeType, msgEmptyIterator},
-	InvalidArrayUnpacking:                  {codeInvalidArrayUnpacking, psalmInvalidArrayUnpacking, 3, shapeType, msgInvalidArrayUnpacking},
+	InvalidArrayUnpacking:                  {codeInvalidArrayUnpacking, psalmInvalidArrayUnpacking, 3, shapeNameType, msgInvalidArrayUnpacking},
 	StringKeyUnpacking:                     {codeStringKeyUnpacking, psalmInvalidArrayUnpacking, 3, shapeFormatted, msgStringKeyUnpacking},
-	InvalidArgumentUnpacking:               {codeInvalidArgumentUnpacking, psalmInvalidArgumentUnpacking, 5, shapeSubjectName, msgInvalidArgumentUnpacking},
+	InvalidArgumentUnpacking:               {codeInvalidArgumentUnpacking, psalmInvalidArgumentUnpacking, 5, shapeSubjectNameType, msgInvalidArgumentUnpacking},
 	ExcessAliasTypeArguments:               {codeExcessAliasTypeArguments, psalmExcessAliasTypeArguments, 0, shapeFormatted, msgExcessAliasTypeArguments},
 	AliasTypeArgumentOutOfBound:            {codeAliasTypeArgumentOutOfBound, psalmAliasTypeArgumentOutOfBound, 0, shapeFormatted, msgAliasTypeArgumentOutOfBound},
 	IncompleteAliasTypeArguments:           {codeIncompleteAliasTypeArguments, psalmIncompleteAliasTypeArguments, 0, shapeFormatted, msgIncompleteAliasTypeArguments},

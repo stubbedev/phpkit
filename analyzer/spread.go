@@ -3,7 +3,13 @@ package analyzer
 import (
 	"slices"
 
+	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
+)
+
+const (
+	reasonNotIterable = "which is not iterable"
+	reasonKeys        = "which may have keys that are neither int nor string"
 )
 
 type autoKeys struct {
@@ -139,4 +145,33 @@ func (a *Analyzer) mayFill(key int64, value types.Type, optional bool, mark int)
 		a.typeBuf[at+entryValue] = value
 		return
 	}
+}
+
+func (a *Analyzer) refusesUnpacking(t types.Type) (reason string, refused bool) {
+	switch {
+	case a.notIterable(t):
+		return reasonNotIterable, true
+	case a.features&FeatureCheckSpreadKeys != 0 && a.anyOf(a.expand(t), a.keyedOtherwise):
+		return reasonKeys, true
+	}
+	return token.TextNone, false
+}
+
+func (a *Analyzer) spreadKey(key types.Type) types.Type {
+	if a.features&FeatureCheckSpreadKeys == 0 || a.fitsKey(key) {
+		return key
+	}
+	return a.arena.ArrayKey()
+}
+
+func (a *Analyzer) fitsKey(key types.Type) bool {
+	return a.check.Contains(a.arena.ArrayKey(), a.orMixed(key))
+}
+
+func (a *Analyzer) keyedOtherwise(atom types.Type) bool {
+	if isArray(atom) || !a.iterableAtom(atom) {
+		return false
+	}
+	key, _ := a.keyValue(atom)
+	return !a.fitsKey(key)
 }

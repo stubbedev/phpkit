@@ -1363,6 +1363,13 @@ reusedkeys.php:56:5 mixed-array-access offset string accessed on mixed
 reusedkeys.php:57:5 mixed-array-access offset 'a' accessed on mixed
 ruledoutkeys.php:10:26 redundant-condition !array_key_exists($key, $values) is always true
 ruledoutkeys.php:24:12 redundant-condition !key_exists($key, $values) is always true
+spreadkeys.php:19:14 invalid-array-unpacking unpacking iterable<App\SpreadKeys\Key, int> into an array, which may have keys that are neither int nor string
+spreadkeys.php:19:29 invalid-array-unpacking unpacking iterable<int> into an array, which may have keys that are neither int nor string
+spreadkeys.php:19:44 invalid-array-unpacking unpacking Traversable<float, int> into an array, which may have keys that are neither int nor string
+spreadkeys.php:19:58 invalid-array-unpacking unpacking iterable<int|null, int> into an array, which may have keys that are neither int nor string
+spreadkeys.php:19:72 invalid-array-unpacking unpacking array<int>|Generator<App\SpreadKeys\Key, int, mixed, mixed> into an array, which may have keys that are neither int nor string
+spreadkeys.php:29:13 invalid-array-unpacking unpacking iterable<TKey, int> into an array, which may have keys that are neither int nor string
+spreadkeys.php:35:16 invalid-argument-unpacking the arguments of App\SpreadKeys\sum unpack iterable<App\SpreadKeys\Key, int>, which may have keys that are neither int nor string
 spreads.php:11:20 invalid-argument argument $first of Spreads\Spread::two expects int, mixed given
 spreads.php:11:20 invalid-argument argument $second of Spreads\Spread::two expects string, mixed given
 spreads.php:12:20 invalid-argument argument $first of Spreads\Spread::two expects int, mixed given

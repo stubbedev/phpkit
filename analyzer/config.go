@@ -87,6 +87,7 @@ const (
 	// FeatureCheckListsAmongShapes reports an item that a shape holds and a list
 	// in union with it may lack.
 	FeatureCheckListsAmongShapes
+	FeatureCheckSpreadKeys
 )
 
 const BleedingEdge = FeatureStaticVariablesFromUsages | FeatureClosureSignaturesFromUsages |
@@ -167,7 +168,8 @@ func (c *Config) EnableStrictRules() {
 func (c *Config) EnablePsalmRules() {
 	c.Features |= FeatureReportPurityOverrides | FeatureFollowResources | FeatureCheckForeachReferences |
 		FeatureReportMagicMethods | FeatureReportMagicProperties | FeatureReportBuiltinFailures | FeatureCheckCallableUnions |
-		FeatureInferFromValidParts | FeatureReportConditionsOnce | FeatureCheckInstantiatedTypes | FeatureCheckListsAmongShapes
+		FeatureInferFromValidParts | FeatureReportConditionsOnce | FeatureCheckInstantiatedTypes | FeatureCheckListsAmongShapes |
+		FeatureCheckSpreadKeys
 	c.Extenders = append(slices.Clone(c.Extenders), RuntimeValues)
 	c.enableGroup(psalmRules)
 	c.Severities[DeprecatedUsage] = Error

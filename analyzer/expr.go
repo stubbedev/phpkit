@@ -1756,8 +1756,10 @@ func (a *Analyzer) arrayOf(arr ast.Array, s *scope, valueOf func(ast.Expr) types
 		written := valueOf(item.Value())
 		value := a.orMixed(written)
 		if item.Unpack() {
-			if a.reports(codes(InvalidArrayUnpacking)) && a.notIterable(written) {
-				a.report(described(InvalidArrayUnpacking, item.Span(), written))
+			if a.reports(codes(InvalidArrayUnpacking)) {
+				if reason, bad := a.refusesUnpacking(written); bad {
+					a.report(typed(InvalidArrayUnpacking, item.Span(), reason, written))
+				}
 			}
 			a.stringKeysUnpacked(written, item.Span(), unpackArray, token.PHP81)
 			spread := len(a.typeBuf)
@@ -1772,6 +1774,7 @@ func (a *Analyzer) arrayOf(arr ast.Array, s *scope, valueOf func(ast.Expr) types
 				continue
 			}
 			k, v := a.keyValue(value)
+			k = a.spreadKey(k)
 			renumbered := a.renumbers() || a.allOf(k, isInt)
 			if renumbered {
 				k = ar.Int()

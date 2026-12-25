@@ -44,6 +44,7 @@ var provenByOthers = codes(MismatchedVarTag, UninitializedProperty, UnsetPropert
 
 func (c *Config) EnableProofRules() {
 	c.Strict |= StrictNulls | StrictMixed | StrictImplicitMixed | StrictFloats | StrictMaybes | StrictBuiltins | StrictAliases | StrictNativeBranches
+	c.Features |= FeatureCheckSpreadKeys
 	c.enableGroup(proofRules)
 	for code := range registeredCodes() {
 		if provenByOthers.has(code) {
