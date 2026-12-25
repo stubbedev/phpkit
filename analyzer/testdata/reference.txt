@@ -5397,6 +5397,19 @@ propertychecks.php:21:3 invalid-method-call method m() called on class-string|ob
 propertychecks.php:21:12 invalid-method-call method m() called on object|string
 propertychecks.php:21:21 non-existent-method method object::m() does not exist
 propertychecks.php:21:30 invalid-method-call method m() called on Propertychecks\P|string
+propertyexistence.php:24:13 redundant-condition property_exists($this, 'open') is always true
+propertyexistence.php:27:13 redundant-condition property_exists($this, 'shared') is always true
+propertyexistence.php:30:13 redundant-condition property_exists($this, 'kept') is always true
+propertyexistence.php:33:14 redundant-condition property_exists($this, 'open') is always true
+propertyexistence.php:36:14 redundant-condition property_exists($this, 'open') is always true
+propertyexistence.php:37:13 non-boolean-condition && expects a boolean, int<0, 1> given
+propertyexistence.php:37:27 redundant-condition property_exists($this, 'open') is always true
+propertyexistence.php:69:13 redundant-condition property_exists($this, 'open') is always true
+propertyexistence.php:95:9 redundant-condition property_exists($known, 'open') is always true
+propertyexistence.php:98:9 redundant-condition property_exists($closed, 'own') is always true
+propertyexistence.php:101:9 redundant-condition property_exists($hooked, 'x') is always true
+propertyexistence.php:104:9 redundant-condition property_exists($both, 'open') is always true
+propertyexistence.php:110:25 possibly-invalid-argument argument $object_or_class of property_exists expects object|string, PropertyExistence\Known|null given
 propertyfacts.php:24:27 impossible-condition $i->id === null is always false
 propertyfacts.php:24:12 impossible-condition $d !== null && $i->id === null is always false
 propertyfacts.php:20:26 unused-local-parameter PropertyFacts\a1 never uses its parameter $m

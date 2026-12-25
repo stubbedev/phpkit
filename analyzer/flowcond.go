@@ -86,7 +86,7 @@ func (a *Analyzer) conclude(e ast.Expr, t types.Type, mark int, s *scope) (types
 
 func (a *Analyzer) asksVersion(e ast.Expr) bool {
 	name, _, ok := a.calledFunction(e)
-	return ok && (name == functionMethodExists || name == functionIsA)
+	return ok && (name == functionMethodExists || name == functionPropertyExists || name == functionIsA)
 }
 
 func (a *Analyzer) truthOf(t types.Type) types.Truth {
@@ -747,7 +747,9 @@ func (a *Analyzer) callTruth(e ast.Expr, mark int, s *scope) types.Truth {
 		case functionArrayKeyExists, functionKeyExists:
 			return a.keyTruth(args, mark, s)
 		case functionMethodExists:
-			return a.methodTruth(args, mark)
+			return a.existsTruth(args, mark, (*Analyzer).hasMethod)
+		case functionPropertyExists:
+			return a.propertyTruth(args, mark)
 		case functionIsA:
 			return a.isATruth(args, mark)
 		case functionIsSubclassOf:
