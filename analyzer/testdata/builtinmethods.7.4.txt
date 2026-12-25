@@ -68,6 +68,7 @@ versions.php:22:5 non-existent-method method tidyNode::getNextSibling() does not
 versions.php:23:5 non-existent-method method tidyNode::getPreviousSibling() does not exist
 versions.php:24:5 non-existent-method method XSLTProcessor::registerPHPFunctionNS() does not exist
 versions.php:25:10 non-existent-property property XSLTProcessor::$maxTemplateDepth does not exist
+versions.php:30:12 non-existent-method method ImagickPixel::clone() does not exist
 versions.php:37:5 too-few-arguments PDO::query expects at least 1 arguments, 0 given
 versions.php:39:25 invalid-argument argument $node of DOMDocument::saveHTML expects DOMNode|null, 'html' given
 versions.php:40:5 too-many-arguments DOMDocument::saveHTML expects at most 1 arguments, 2 given

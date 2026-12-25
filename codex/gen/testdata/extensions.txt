@@ -3,10 +3,6 @@ testdata/extensions.txt
 
 namespace {
 
-/**
- * @method clone()
- * @method \Handle copy()
- */
 class Handle
 {
     public const LASTING = 1;

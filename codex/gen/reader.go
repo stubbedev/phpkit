@@ -186,7 +186,14 @@ func (r *reader) class(d symbols.ClassDecl) {
 		r.templates = r.templates[:classTemplates]
 		r.classMember(c, m, seen)
 	}
+	if !seen[token.TextCall] {
+		c.tags = slices.DeleteFunc(c.tags, namesUnansweredMethod)
+	}
 	r.add(name, &decl{class: c})
+}
+
+func namesUnansweredMethod(t tag) bool {
+	return t.kind == phpdoc.TagMethod && !strings.Contains(t.text, token.TextMagicPrefix)
 }
 
 func (r *reader) parents(d symbols.ClassDecl) []string {
