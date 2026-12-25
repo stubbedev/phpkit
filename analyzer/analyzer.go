@@ -543,7 +543,11 @@ func (a *Analyzer) paramType(t types.Type, flags symbols.Flags) types.Type {
 	case flags&symbols.Positional != 0 || a.cb.Version() < token.PHP80:
 		return a.arena.List(t, types.MaybeEmpty)
 	}
-	return a.arena.Array(a.argumentKey(), t, types.MaybeEmpty)
+	key := a.argumentKey()
+	if a.infersFromValidParts() {
+		key = a.arena.Benevolent(key)
+	}
+	return a.arena.Array(key, t, types.MaybeEmpty)
 }
 
 func (a *Analyzer) argumentKey() types.Type {

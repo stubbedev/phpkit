@@ -130,7 +130,7 @@ func (a *Analyzer) coercionOf(declared, given types.Type) coercion {
 	if isUnknown(declared) || declared.IsNil() || a.anyOf(declared, isTemplate) && !a.unsigned(given) {
 		return fitting
 	}
-	if given.Benevolent() && a.allOf(given, isKeyPart) && a.anyOf(given, isInt) && a.anyOf(given, isString) && a.coercesKey(declared) {
+	if given.Benevolent() && a.allOf(given, isKeyPart) && a.intOrString(given) && !a.allOf(given, func(part types.Type) bool { return a.check.Contains(declared, part) }) {
 		return coerced
 	}
 	worst := fitting
@@ -273,6 +273,12 @@ func (a *Analyzer) arrayCoercion(declared, given types.Type) coercion {
 		}
 	}
 	return best
+}
+
+func (a *Analyzer) intOrString(t types.Type) bool { return a.anyOf(t, isInt) && a.anyOf(t, isString) }
+
+func (a *Analyzer) openKey(t types.Type) bool {
+	return a.anyOf(t, isArrayKey) || t.Benevolent() && a.intOrString(t)
 }
 
 func isKeyPart(t types.Type) bool { return isInt(t) || isString(t) }

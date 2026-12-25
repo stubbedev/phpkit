@@ -1792,7 +1792,10 @@ func (a *Analyzer) arrayKey(array, key types.Type, dim ast.Expr) {
 }
 
 func (a *Analyzer) keyHeld(array, key types.Type) acceptance {
-	if a.allOf(array, func(atom types.Type) bool { return atom.Kind() == types.KindList }) {
+	if a.allOf(array, isListed) {
+		if a.anyOf(key, isString) && !a.openKey(key) {
+			return acceptsSome
+		}
 		return startsBefore(key)
 	}
 	if array.IsUnion() || array.Kind() != types.KindArray || a.anyOf(key, isUnknown) || a.keysByValue(array.Key()) {

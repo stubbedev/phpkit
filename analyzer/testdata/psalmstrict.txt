@@ -532,6 +532,13 @@ keyoperands.php:15:14 invalid-unary-operand unary - on array-key
 keyoperands.php:15:14 mixed-conversion echo cannot convert mixed
 keyoperands.php:16:14 invalid-operand & on int and array-key
 keyoperands.php:22:14 invalid-operand * on string and 2
+keysofeitherkind.php:18:23 array-key-coercion the key array-key may not be one that array<int<0, max>, list<string>> holds
+keysofeitherkind.php:21:31 array-key-coercion the key array-key may not be one that array<string, string> holds
+keysofeitherkind.php:32:13 invalid-property-assignment-value property $named of KeysOfEitherKind\Rows expects array<string, string>, non-empty-array<string> given
+keysofeitherkind.php:45:18 array-key-coercion the key __benevolent<int<0, max>|string> may not be one that array{'code', 'severity', 'message'} holds
+keysofeitherkind.php:70:18 array-key-coercion the key array-key may not be one that non-empty-list<string> holds
+keysofeitherkind.php:71:42 array-key-coercion the key array-key may not be one that non-empty-list<string> holds
+keysofeitherkind.php:95:18 possibly-invalid-array-offset array key $key might have the invalid type int|string
 lackedmethods.php:4:24 missing-override-attribute method LackedMethods\S::open() overrides an inherited member but is not marked #[Override]
 lackedmethods.php:5:72 non-existent-class class Nope\X does not exist
 lackedmethods.php:5:93 non-existent-class class Nope\X does not exist
@@ -1701,6 +1708,7 @@ unknownarguments.php:56:5 missing-iterable-value-type Fixtures\UnknownArguments\
 unknownarguments.php:71:5 missing-iterable-value-type Fixtures\UnknownArguments\Reader::valueOf has parameter $rows with no value type in iterable type array
 unknownarguments.php:76:5 missing-iterable-value-type Fixtures\UnknownArguments\Reader::length has parameter $rows with no value type in iterable type array
 unknownarguments.php:65:5 template-argument-out-of-bound type mixed in Fixtures\UnknownArguments\Table<mixed, int> is not within the bound array-key of template type TKey of Fixtures\UnknownArguments\Table
+unknownarguments.php:51:18 array-key-coercion the key array-key may not be one that array<string, string> holds
 unknownarguments.php:58:16 array-key-coercion the key array-key may not be one that array<string, string> holds
 unknownarguments.php:67:16 array-key-coercion the key array-key may not be one that array<string, string> holds
 unknownarguments.php:73:23 possibly-invalid-array-offset array key (new Table($rows))->first() might have the invalid type mixed

@@ -232,10 +232,10 @@ func (a *Analyzer) coercedKey(array, key types.Type, d ast.ArrayDimFetch, s *sco
 		a.breach(ArrayKeyCoercion, d.Span(), msgArrayKeyCoercion, key, array)
 		return
 	}
-	if !a.anyOf(key, isArrayKey) {
+	if !a.openKey(key) || !a.allOf(a.filter(array, func(atom types.Type) bool { return !isFalseOrNull(atom) }), holdsNarrowKeys) {
 		return
 	}
-	if v, ok := ast.As[ast.Variable](d.Dim()); a.allOf(array, holdsNarrowKeys) && (!ok || !a.provenOffset(ast.VariableName(a.src.Text, v))) {
+	if _, held := a.pathHeld(d.Expr(), s); !held {
 		a.breach(ArrayKeyCoercion, d.Span(), msgArrayKeyCoercion, key, array)
 	}
 }
@@ -275,9 +275,17 @@ func (a *Analyzer) partlyKeyed(key ast.Expr, s *scope) bool {
 	return ok && held.partly && isUnknown(held.typ)
 }
 
+func isListed(array types.Type) bool {
+	return array.Kind() == types.KindList || array.Kind() == types.KindShape && array.IsList() && array.Len() > 0
+}
+
 func holdsNarrowKeys(array types.Type) bool {
-	if array.Kind() != types.KindArray {
-		return array.Kind() == types.KindList
+	switch array.Kind() {
+	case types.KindList, types.KindShape:
+		return isListed(array)
+	case types.KindArray:
+	default:
+		return false
 	}
 	accepted := array.Key().Kind()
 	return accepted == types.KindString || accepted == types.KindInt
@@ -293,29 +301,6 @@ func (a *Analyzer) sumsUntyped(e ast.Expr, s *scope) bool {
 		return ok && a.untyped(&held)
 	}
 	return false
-}
-
-func (a *Analyzer) provenOffset(name string) bool {
-	proven := false
-	names := func(n ast.Node) bool {
-		v, ok := ast.As[ast.Variable](n)
-		proven = proven || ok && ast.VariableName(a.src.Text, v) == name
-		return !proven
-	}
-	ast.Walk(a.fn.body, func(n ast.Node) bool {
-		switch n.Kind() {
-		case ast.KindIsset:
-			ast.Walk(n, names)
-		case ast.KindAssign:
-			names(ast.Narrow[ast.Assign](n).Target().Node())
-		case ast.KindBinary:
-			if b := ast.Narrow[ast.Binary](n); b.Op() == token.Coalesce {
-				ast.Walk(b.Left(), names)
-			}
-		}
-		return !proven
-	})
-	return proven
 }
 
 // decidability tells whether parts of a union have a known and an open
