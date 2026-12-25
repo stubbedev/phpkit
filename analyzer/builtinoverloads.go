@@ -14,9 +14,33 @@ const (
 	methodSetValue  = "setValue"
 	storedInto      = 0
 	storedArguments = 2
+
+	functionCtypeAlnum  = "ctype_alnum"
+	functionCtypeAlpha  = "ctype_alpha"
+	functionCtypeCntrl  = "ctype_cntrl"
+	functionCtypeDigit  = "ctype_digit"
+	functionCtypeGraph  = "ctype_graph"
+	functionCtypeLower  = "ctype_lower"
+	functionCtypePrint  = "ctype_print"
+	functionCtypePunct  = "ctype_punct"
+	functionCtypeSpace  = "ctype_space"
+	functionCtypeUpper  = "ctype_upper"
+	functionCtypeXdigit = "ctype_xdigit"
 )
 
 var overloadedParameters = map[string]func(c Call, param int) (types.Type, bool){
+	functionCtypeAlnum:         textParameter,
+	functionCtypeAlpha:         textParameter,
+	functionCtypeCntrl:         textParameter,
+	functionCtypeDigit:         textParameter,
+	functionCtypeGraph:         textParameter,
+	functionCtypeLower:         textParameter,
+	functionCtypePrint:         textParameter,
+	functionCtypePunct:         textParameter,
+	functionCtypeSpace:         textParameter,
+	functionCtypeUpper:         textParameter,
+	functionCtypeXdigit:        textParameter,
+	functionFilePutContents:    contentsParameter,
 	functionMin:                extremesParameter,
 	functionMax:                extremesParameter,
 	functionSetlocale:          localeParameter,
@@ -70,6 +94,18 @@ func itemsParameter(c Call, param int) (types.Type, bool) {
 		}
 		return c.Arena.Callable(types.CallableSpec{Form: atom.Form(), Signature: true, Params: passed, Return: c.from.orMixed(atom.Return())}), true
 	}), true
+}
+
+func textParameter(c Call, param int) (types.Type, bool) {
+	return c.Arena.String(0), param == firstArg && c.from.infersFromValidParts()
+}
+
+func contentsParameter(c Call, param int) (types.Type, bool) {
+	if param != secondArg || !c.from.infersFromValidParts() {
+		return types.Type{}, false
+	}
+	text := c.Arena.String(0)
+	return c.Arena.Union(c.Arena.Array(c.Arena.ArrayKey(), text, types.MaybeEmpty), c.Arena.Resource(types.AnyResource), text), true
 }
 
 func localeParameter(c Call, param int) (types.Type, bool) {

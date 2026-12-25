@@ -1400,6 +1400,18 @@ testedvalues.php:13:43 redundant-condition is_string('a') is always true
 testedvalues.php:13:5 too-wide-bool App\TestedValues\Tested::text is never false, so its type can be changed to true
 testedvalues.php:15:52 redundant-condition is_string($b ? 'a' : 'b') is always true
 testedvalues.php:15:5 too-wide-bool App\TestedValues\Tested::chosen is never false, so its type can be changed to true
+textparameters.php:16:1 missing-iterable-value-type TextParameters\wider has parameter $list with no value type in iterable type array
+textparameters.php:18:22 invalid-argument argument $text of ctype_digit expects string, mixed given
+textparameters.php:19:22 invalid-argument argument $text of ctype_digit expects string, int given
+textparameters.php:20:22 possibly-invalid-argument argument $text of ctype_digit expects string, string|null given
+textparameters.php:21:22 invalid-argument argument $text of ctype_alpha expects string, bool given
+textparameters.php:22:23 invalid-argument argument $text of ctype_xdigit expects string, array given
+textparameters.php:23:28 invalid-argument argument $data of file_put_contents expects array<string>|resource|string, mixed given
+textparameters.php:24:28 invalid-argument argument $data of file_put_contents expects array<string>|resource|string, int given
+textparameters.php:25:28 possibly-invalid-argument argument $data of file_put_contents expects array<string>|resource|string, string|null given
+textparameters.php:26:28 invalid-argument argument $data of file_put_contents expects array<string>|resource|string, array given
+textparameters.php:27:28 invalid-argument argument $data of file_put_contents expects array<string>|resource|string, object given
+textparameters.php:28:28 implicit-string-cast TextParameters\Written is converted to a string by its __toString() method
 typedlater.php:20:17 non-boolean-condition if expects a boolean, mixed given
 typedlater.php:19:35 mixed-assignment $value takes a value whose type is unknown
 typedlater.php:31:13 non-boolean-condition if expects a boolean, mixed given

@@ -37,7 +37,6 @@ const (
 	functionIsResource     = "is_resource"
 	functionIsFinite       = "is_finite"
 	functionIsInfinite     = "is_infinite"
-	functionCtypeDigit     = "ctype_digit"
 	calledSuffix           = token.TextLeftParen + string(rune(token.CharRightParen))
 	existsSuffix           = string(rune(guardMark))
 	lateClassPath          = token.TextStatic + token.TextDoubleColon + token.TextClass
