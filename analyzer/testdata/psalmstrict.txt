@@ -444,6 +444,7 @@ looptests.php:71:12 possibly-undefined-variable variable $last might not be defi
 lowered.php:12:38 redundant-function-call strtolower() keeps 'lax'|'strict' as it is, which holds no uppercase letters
 lowered.php:18:16 redundant-function-call strtolower() keeps lowercase-string as it is, which holds no uppercase letters
 lowered.php:23:16 redundant-function-call strtolower() keeps lowercase-string as it is, which holds no uppercase letters
+magicreturns.php:10:8 missing-return-statement PsalmStrict\MagicReturns\Documented::__set can end without returning mixed
 mixedproperties.php:17:33 non-existent-class class Absent\Client does not exist
 mixedproperties.php:22:29 non-existent-class class Absent\Client does not exist
 mixedproperties.php:19:9 mixed-assignment $this->size takes a value whose type is unknown
@@ -476,6 +477,7 @@ mixedreturns.php:58:9 missing-return-statement App\MixedReturns\Fake::closes can
 mixedreturns.php:67:9 missing-return-statement App\MixedReturns\Fake::text can end without returning string
 mixedreturns.php:76:9 missing-return-statement App\MixedReturns\Fake::maybeText can end without returning string|null
 mixedreturns.php:85:31 missing-return-statement App\MixedReturns\Fake::native can end without returning mixed
+mixedreturns.php:93:8 missing-return-statement App\MixedReturns\Fake::__set can end without returning mixed
 mixedreturns.php:108:5 missing-override-attribute method App\MixedReturns\Kept::push() overrides an inherited member but is not marked #[Override]
 mixedreturns.php:113:5 missing-override-attribute method App\MixedReturns\Kept::declared() overrides an inherited member but is not marked #[Override]
 mixedreturns.php:108:5 missing-return-statement App\MixedReturns\Kept::push can end without returning mixed

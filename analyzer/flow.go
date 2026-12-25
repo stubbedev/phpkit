@@ -751,8 +751,8 @@ func (a *Analyzer) missingReturn(body ast.Block, returned []types.Type, ends []a
 	if a.fn.returns.IsNil() || !a.reports(codes(MissingReturnStatement)) || a.generator() {
 		return
 	}
-	declared := a.declaredReturn()
-	if a.anyOf(declared, returnsNothing) && !a.mixedNeedsReturn(declared) {
+	declared, native := a.writtenReturn()
+	if a.anyOf(declared, returnsNothing) && !a.mixedNeedsReturn(declared, native) {
 		return
 	}
 	if len(ends) == 0 || a.infersFromValidParts() {
@@ -774,11 +774,21 @@ func (a *Analyzer) missingReturnSpan(body ast.Block, declared types.Type, return
 	return body.Span()
 }
 
-func (a *Analyzer) mixedNeedsReturn(declared types.Type) bool {
+func (a *Analyzer) writtenReturn() (declared, native types.Type) {
+	m := a.fn.member
+	if m == (codex.Member{}) {
+		return a.declaredReturn(), types.Type{}
+	}
+	if doc := m.DocType(); a.infersFromValidParts() && !doc.IsNil() && codex.ImpliesReturn(m.Name()) {
+		return a.expand(a.arena.Import(doc)), types.Type{}
+	}
+	return a.declaredReturn(), m.Native()
+}
+
+func (a *Analyzer) mixedNeedsReturn(declared, native types.Type) bool {
 	if declared.Kind() != types.KindMixed || a.fn.member == (codex.Member{}) {
 		return false
 	}
-	native := a.fn.member.Native()
 	return native.Kind() == types.KindMixed || native.IsNil() && declared.Explicit() && a.features&FeatureReportMixedMissingReturn != 0
 }
 
