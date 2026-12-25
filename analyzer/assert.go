@@ -354,11 +354,7 @@ func (a *Analyzer) memberTargets(call asserting, site callSite, argTypes []types
 			}
 			object := site.object
 			if assertion.Target() != token.TextThis {
-				i := slices.IndexFunc(given.c.params, func(p parameter) bool { return p.name == assertion.Target() })
-				if i < 0 || i >= site.args.Args().Len() {
-					continue
-				}
-				object = site.args.Args().At(i).Value()
+				object = given.argumentFor(assertion.Target(), a.src.Text)
 			}
 			if object.IsNil() {
 				continue
@@ -418,7 +414,8 @@ func (a *Analyzer) refineMember(object ast.Expr, member access, s *scope, r refi
 
 type assertedArg struct {
 	arg        ast.Expr
-	index      int
+	given      types.Type
+	native     types.Type
 	typ        types.Type
 	kind       codex.AssertKind
 	member     access
@@ -449,15 +446,27 @@ func (a *Analyzer) assertionArguments(call asserting, site callSite, argTypes []
 func (g assertionArguments) pairs(src string) iter.Seq[pairing] {
 	return func(yield func(pairing) bool) {
 		for i, arg := range g.site.args.Args().All() {
+			if arg.Unpack() {
+				return
+			}
 			name := token.TextNone
 			if !arg.Name().IsNil() {
 				name = arg.Name().Span().Text(src)
 			}
-			if p, ok := g.c.paramFor(i, name); ok && i < len(g.types) && !yield(pairing{param: p, arg: argument{typ: g.types[i]}, position: i}) {
+			if p, ok := g.c.paramFor(i, name); ok && i < len(g.types) && !yield(pairing{param: p, arg: argument{value: arg.Value(), typ: g.types[i]}, position: i}) {
 				return
 			}
 		}
 	}
+}
+
+func (g assertionArguments) argumentFor(param, src string) ast.Expr {
+	for matched := range g.pairs(src) {
+		if matched.param.name == param {
+			return matched.arg.value
+		}
+	}
+	return ast.Expr{}
 }
 
 func (a *Analyzer) resolvedAssertion(asserted types.Type, given assertionArguments) types.Type {
@@ -479,12 +488,12 @@ func (a *Analyzer) asserted(call asserting, site callSite, argTypes []types.Type
 		if !applies || memberTarget(assertion) {
 			continue
 		}
-		for i, p := range given.c.params {
-			if p.name != assertion.Target() || i >= site.args.Args().Len() || autoload && (constantText(argTypes[i]) || negated && isUnknown(argTypes[i])) {
+		for matched := range given.pairs(a.src.Text) {
+			if matched.param.name != assertion.Target() || autoload && (constantText(matched.arg.typ) || negated && isUnknown(matched.arg.typ)) {
 				continue
 			}
 			target := a.assertedType(call.declared, assertion, given)
-			target.arg, target.index, target.negated = site.args.Args().At(i).Value(), i, negated
+			target.arg, target.given, target.native, target.negated = matched.arg.value, matched.arg.typ, matched.param.native, negated
 			a.flow.asserted = append(a.flow.asserted, target)
 		}
 	}

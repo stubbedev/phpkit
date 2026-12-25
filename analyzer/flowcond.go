@@ -762,8 +762,7 @@ func (a *Analyzer) callTruth(e ast.Expr, mark int, s *scope) types.Truth {
 			continue
 		}
 		seen = true
-		arg := argTypes[target.index]
-		if target.unresolved || !a.known(arg) || !a.narrowable(assigned(target.arg)) && !shortCircuits(assigned(target.arg)) {
+		if target.unresolved || !a.known(target.given) || !a.narrowable(assigned(target.arg)) && !shortCircuits(assigned(target.arg)) {
 			truth = types.MaybeTruthy
 			continue
 		}
@@ -772,7 +771,7 @@ func (a *Analyzer) callTruth(e ast.Expr, mark int, s *scope) types.Truth {
 			a.asserting.put(e.ID(), call)
 		}
 		tested := a.evaluated(target.arg, mark)
-		if !a.letsOverflowIn(call.declared.member.Param(target.index).Native()) {
+		if !a.letsOverflowIn(target.native) {
 			tested.overflows = inRange
 		}
 		relation := a.related(tested, certain(target.typ), a.flow.natively, a.relation)

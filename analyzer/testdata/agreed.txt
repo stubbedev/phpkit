@@ -1122,6 +1122,17 @@ mixedoperands.php:14:10 invalid-operand & on mixed and mixed
 mixedoperands.php:15:10 array-to-string-conversion echo converts array to a string
 mixedoperands.php:16:10 invalid-operand + on mixed and array{}
 mixedoperands.php:16:10 array-to-string-conversion echo converts array to a string
+namedassertions.php:8:101 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int given
+namedassertions.php:8:120 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, bool given
+namedassertions.php:8:183 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int given
+namedassertions.php:9:1 missing-iterable-value-type Agreed\Namedassertions\unpacked has parameter $a with no value type in iterable type array
+namedassertions.php:9:73 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array given
+namedassertions.php:9:120 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array given
+namedassertions.php:10:82 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int given
+namedassertions.php:10:101 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int given
+namedassertions.php:11:101 invalid-argument argument $object_or_class of is_a expects object|string, mixed given
+namedassertions.php:11:139 redundant-condition is_int(value: $i) is always true
+namedassertions.php:11:212 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string given
 narrowedconstants.php:4:40 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int<50207, max> given
 narrowedconstants.php:5:46 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int<50207, 80199> given
 narrowedconstants.php:6:16 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int<80200, max> given
