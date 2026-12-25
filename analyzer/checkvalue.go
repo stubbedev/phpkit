@@ -1038,6 +1038,8 @@ func (a *Analyzer) arithmeticOperand(atom types.Type) bool {
 		return numericString(atom)
 	case types.KindClassString, types.KindClassStringLit:
 		return false
+	case types.KindArrayKey:
+		return !a.infersFromValidParts()
 	}
 	return true
 }
