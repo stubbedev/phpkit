@@ -24,3 +24,5 @@ func (t *linkTable) length(id uint32) int {
 func (a *Analyzer) AnalyseEachTwin() { a.leastTwins = math.MaxInt }
 
 func (a *Analyzer) TypesMade() int { return a.arena.Len() }
+
+func CompareVersions(x, y string) int { return compareVersions(x, y) }

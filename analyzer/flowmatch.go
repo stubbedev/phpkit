@@ -118,6 +118,8 @@ func (a *Analyzer) armTaken(m *matching, conds ast.Nodes[ast.Expr], rest *scope,
 			a.narrowIdentity(m.subject, cond, next, true)
 			a.sizeMatched(m.subject, v.typ, next)
 			a.narrowIdentity(m.subject, cond, rest, false)
+			a.narrowReleasesTo(m.subject, cond, next, true, true)
+			a.narrowReleasesTo(m.subject, cond, rest, true, false)
 		}
 		if constantValue(v.typ) && (settled(m.remaining.typ) || m.remaining.typ.Kind() == types.KindMixed) {
 			m.remaining = m.remaining.each(func(t types.Type) types.Type {

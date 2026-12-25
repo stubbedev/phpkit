@@ -53,7 +53,7 @@ func LooselyEqual(left, right Value) (bool, bool) {
 	case leftArray || rightArray:
 		return looseArrayScalarEqual(left, right)
 	}
-	order, known := looseCompare(left, right)
+	order, known := LooseOrder(left, right)
 	return order == 0, known
 }
 
@@ -103,7 +103,7 @@ func (v Value) item(key Value) (Value, bool) {
 	return Value{}, false
 }
 
-func looseCompare(left, right Value) (int, bool) {
+func LooseOrder(left, right Value) (int, bool) {
 	if !left.scalar() || !right.scalar() {
 		return 0, false
 	}

@@ -329,6 +329,9 @@ func (a *Analyzer) comparison(b ast.Binary, mark int) types.Truth {
 }
 
 func (a *Analyzer) less(l, r types.Type) types.Truth {
+	if a.allOf(l, isTextLiteral) && a.allOf(r, isTextLiteral) || a.allOf(l, isNumberLiteral) && a.allOf(r, isNumberLiteral) {
+		return lessAsConstants(l, r)
+	}
 	ls, okLeft := a.splitOrdered(l)
 	rs, okRight := a.splitOrdered(r)
 	if !okLeft || !okRight {
@@ -346,6 +349,23 @@ func (a *Analyzer) less(l, r types.Type) types.Truth {
 			}
 			of := truth(left, right)
 			always, never = always && of == types.AlwaysTruthy, never && of == types.AlwaysFalsy
+		}
+	}
+	return ordered(always, never)
+}
+
+func isNumberLiteral(atom types.Type) bool {
+	return isIntLit(atom) || atom.Kind() == types.KindFloatLit && !math.IsNaN(atom.FloatValue())
+}
+
+func lessAsConstants(l, r types.Type) types.Truth {
+	always, never := true, true
+	for left := range l.Atoms() {
+		x, _ := left.ScalarValue()
+		for right := range r.Atoms() {
+			y, _ := right.ScalarValue()
+			order, _ := consteval.LooseOrder(x, y)
+			always, never = always && order < 0, never && order >= 0
 		}
 	}
 	return ordered(always, never)

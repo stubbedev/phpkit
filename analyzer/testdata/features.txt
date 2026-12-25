@@ -10,6 +10,8 @@ constantcasts 8.5 8.6
 deprecated 8.4 8.5 8.6
 deprecatedbuiltins 7.4 8.0 8.1 8.2 8.3 8.4 8.5 8.6
 deprecatedcalls 7.4 8.0 8.1 8.2 8.3 8.4 8.5 8.6
+versionbranches 7.4 8.0 8.1 8.2 8.3 8.4 8.5 8.6
+versionmatches 8.0 8.1 8.2 8.3 8.4 8.5 8.6
 deprecatedtraits 8.4 8.5
 deprecations 7.4 8.0 8.1 8.2 8.3 8.4 8.5 8.6
 deprecatedwrites 8.3

@@ -53,6 +53,9 @@ const (
 )
 
 func (a *Analyzer) narrow(cond ast.Expr, s *scope, truthy bool) {
+	if !connects(cond) {
+		a.narrowReleases(cond, s, truthy)
+	}
 	switch cond.Kind() {
 	case ast.KindUnary:
 		switch u := ast.Narrow[ast.Unary](cond); u.Op() {

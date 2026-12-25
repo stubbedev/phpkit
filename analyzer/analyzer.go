@@ -55,6 +55,8 @@ type Analyzer struct {
 	explicitThrows  int
 	quiet           int
 	otherVersion    bool
+	elsewhere       elsewhere
+	versions        versionChecks
 	performing      int
 	rerunning       bool
 	disjuncts       int
@@ -336,6 +338,7 @@ func (a *Analyzer) run(in Input) {
 	a.tree, a.issues, a.src, a.file, a.fn = in.Tree, a.issues[:0], codex.Source{Text: in.Src, Names: in.Names}, in.Scan, function{}
 	a.anonymous = a.anonymous[:0]
 	a.constants, a.holdsConstants, a.checksResources = a.constants[:0], false, false
+	a.versions, a.elsewhere = versionChecks{}, elsewhere{}
 	a.links.entries = a.links.entries[:0]
 	a.aliases.reset()
 	a.forgetTypes()
@@ -401,7 +404,7 @@ var (
 )
 
 func (a *Analyzer) report(i Issue) {
-	if !a.reportable(i) || a.repeatsRead(i) {
+	if !a.reportable(i) || a.repeatsRead(i) || a.onlyHere(i) {
 		return
 	}
 	i.Severity = a.severities[i.Code]
@@ -550,7 +553,7 @@ func (a *Analyzer) declaration(n ast.Node, s *scope) bool {
 		return true
 	}
 	outer := a.otherVersion
-	a.otherVersion = outer || a.infersFromValidParts() && a.outsideAnalysedVersion(s)
+	a.otherVersion = outer || a.infersFromValidParts() && a.releasesReaching(s).only
 	switch {
 	case declaresFunction:
 		a.functionDecl(fd)

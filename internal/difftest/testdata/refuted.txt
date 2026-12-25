@@ -425,3 +425,11 @@ psalm vendor/symfony/http-foundation/HeaderUtils.php 266 MixedAssignment queried
 psalm vendor/symfony/http-foundation/HeaderUtils.php 268 MixedAssignment queriedparts.php
 psalm vendor/symfony/http-foundation/Request.php 2231 MixedOperand forwardedports.php
 psalm vendor/laravel/framework/src/Illuminate/Translation/Translator.php 260 PossiblyInvalidArgument countedcountables.php Argument 2 of Illuminate\Translation\MessageSelector::choose
+phpstan vendor/guzzlehttp/guzzle/src/Handler/CurlFactory.php 397 argument.type olderhandles.php
+phpstan vendor/guzzlehttp/guzzle/src/Handler/CurlFactory.php 1091 argument.type olderhandles.php
+phpstan vendor/guzzlehttp/guzzle/src/Handler/CurlMultiHandler.php 1403 argument.type olderhandles.php
+phpstan vendor/guzzlehttp/guzzle/src/Handler/CurlShareHandleState.php 273 argument.type olderhandles.php
+psalm vendor/guzzlehttp/guzzle/src/Handler/CurlFactory.php 397 InvalidArgument olderhandles.php
+psalm vendor/guzzlehttp/guzzle/src/Handler/CurlFactory.php 1091 InvalidArgument olderhandles.php
+psalm vendor/guzzlehttp/guzzle/src/Handler/CurlMultiHandler.php 1403 InvalidArgument olderhandles.php
+psalm vendor/guzzlehttp/guzzle/src/Handler/CurlShareHandleState.php 273 InvalidArgument olderhandles.php

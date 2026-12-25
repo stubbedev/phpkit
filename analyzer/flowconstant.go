@@ -49,6 +49,9 @@ func (a *Analyzer) fullyQualified(c ast.ConstFetch) bool {
 }
 
 func (a *Analyzer) heldConstant(name string, declared types.Type, qualified bool, s *scope) types.Type {
+	if assumed, ok := a.assumedConstant(name); ok {
+		return assumed
+	}
 	if !a.holdsConstants {
 		return declared
 	}
@@ -114,12 +117,6 @@ func (a *Analyzer) supports(v token.Version, s *scope) bool {
 		return newest >= v.ID()
 	}
 	return oldest >= v.ID()
-}
-
-func (a *Analyzer) outsideAnalysedVersion(s *scope) bool {
-	oldest, newest := a.versionRange(s)
-	version := a.cb.Version().ID()
-	return newest < version || version < oldest
 }
 
 func (a *Analyzer) versionRange(s *scope) (oldest, newest int64) {

@@ -4,8 +4,6 @@
 14:9 [7.4, 8.0, 8.1] invalid-return-statement PaintedWords::natsort returns true, declared \true
 22:16 [8.2, 8.3, 8.4, 8.5, 8.6] deprecated-usage utf8_encode is deprecated
 27:16 [8.2, 8.3, 8.4, 8.5, 8.6] deprecated-usage utf8_encode is deprecated
-52:20 [8.2, 8.3, 8.4, 8.5, 8.6] deprecated-usage utf8_encode is deprecated
-60:73 [7.4, 8.0, 8.1, 8.2, 8.3] non-existent-class class Pdo\Mysql does not exist
 67:42 [8.2, 8.3, 8.4, 8.5, 8.6] deprecated-usage utf8_encode is deprecated
 72:49 [8.2, 8.3, 8.4, 8.5, 8.6] deprecated-usage utf8_encode is deprecated
 79:13 [8.4, 8.5, 8.6] deprecated-usage E_STRICT is deprecated

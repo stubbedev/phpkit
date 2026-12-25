@@ -90,6 +90,8 @@ func (a *Analyzer) caseBranch(m *switched, c ast.Case, subject types.Type, rest 
 		m.pass(a, value.typ)
 	}
 	if !m.conditions {
+		a.narrowReleasesTo(m.subject, c.Cond(), branch, false, true)
+		a.narrowReleasesTo(m.subject, c.Cond(), rest, false, false)
 		a.narrowProbed(m.subject, c.Cond(), value.typ, branch, rest)
 		a.sizeMatched(m.subject, value.typ, branch)
 		a.definesCompared(m.subject, c.Cond(), branch)

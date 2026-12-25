@@ -140,10 +140,11 @@ func (a *Analyzer) resultOf(e ast.Expr, s *scope) types.Type {
 }
 
 func (a *Analyzer) settleReached(e ast.Expr, s *scope) types.Type {
-	if a.holdsConstants && a.outsideAnalysedVersion(s) {
-		outer := a.silence(codes(DeprecatedUsage))
-		defer func() { a.silent = outer }()
+	if !a.holdsConstants {
+		return a.settle(e, s)
 	}
+	outer := a.enterReleases(s)
+	defer func() { a.elsewhere = outer }()
 	return a.settle(e, s)
 }
 

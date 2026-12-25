@@ -110,7 +110,7 @@ func relation(test func(left, right Value) (bool, bool), want bool) func(left, r
 
 func ordered(accept func(order int) bool) func(left, right Value) Value {
 	return func(left, right Value) Value {
-		order, known := looseCompare(left, right)
+		order, known := LooseOrder(left, right)
 		return boolOrUnknown(accept(order), known)
 	}
 }

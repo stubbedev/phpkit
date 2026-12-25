@@ -189,6 +189,7 @@ var builtinReturns = map[string]builtinReturn{
 	functionParseURL:            parseURL,
 	functionMicrotime:           microtime,
 	functionVersionCompare:      versionCompare,
+	functionPHPVersion:          phpVersion,
 	functionStrWordCount:        strWordCount,
 	functionRandomInt:           randomInt,
 	functionSubstr:              substring(byteSubstring),
@@ -1284,6 +1285,7 @@ const (
 	functionMbStrSplit        = "mb_str_split"
 	functionParseURL          = "parse_url"
 	functionVersionCompare    = "version_compare"
+	functionPHPVersion        = "phpversion"
 	functionStrWordCount      = "str_word_count"
 	functionRandomInt         = "random_int"
 	functionMtRand            = "mt_rand"
@@ -1552,17 +1554,6 @@ func parseURL(c Call) (types.Type, bool) {
 		item(urlPass, text), item(urlPath, text), item(urlQuery, text), item(urlFragment, text),
 	}})
 	return ar.Union(shape, ar.False()), true
-}
-
-func versionCompare(c Call) (types.Type, bool) {
-	ar := c.Arena
-	if len(c.Args) < 3 {
-		return ar.IntRange(types.Range{Min: -versionCompareResult, Max: versionCompareResult, HasMin: true, HasMax: true}), true
-	}
-	if _, ok := c.arg(2); !ok || c.from.anyOf(c.Args[2], func(t types.Type) bool { return t.Kind() == types.KindNull }) {
-		return types.Type{}, false
-	}
-	return ar.Bool(), true
 }
 
 func strWordCount(c Call) (types.Type, bool) {

@@ -18,6 +18,7 @@ var usageCodes = codes(DeprecatedUsage, InternalUsage)
 
 type usage struct {
 	doc   codex.DocFlags
+	file  *codex.File
 	owner string
 	what  subject
 }
@@ -26,12 +27,16 @@ func (a *Analyzer) used(u usage, at ast.Span) {
 	if u.doc&(codex.Deprecated|codex.Internal) == 0 || !a.reports(usageCodes) {
 		return
 	}
-	if u.doc&codex.Deprecated != 0 {
+	if u.doc&codex.Deprecated != 0 && !a.deprecatedOnlyHere(u.file) {
 		a.report(named(DeprecatedUsage, at, u.what.String()))
 	}
 	if u.doc&codex.Internal != 0 && !strings.EqualFold(rootNamespace(u.owner), a.rootNamespaceAt(at)) {
 		a.report(named(InternalUsage, at, u.what.String()))
 	}
+}
+
+func (a *Analyzer) deprecatedOnlyHere(file *codex.File) bool {
+	return a.elsewhere.only && a.cb.Builtin(file)
 }
 
 func (a *Analyzer) rootNamespaceAt(at ast.Span) string {
@@ -48,7 +53,7 @@ func rootNamespace(name string) string {
 }
 
 func (a *Analyzer) classUsed(k codex.Class, at ast.Span) {
-	a.used(usage{doc: k.Decl().Doc(), owner: k.Name(), what: subject{name: k.Name()}}, at)
+	a.used(usage{doc: k.Decl().Doc(), file: k.Decl().File(), owner: k.Name(), what: subject{name: k.Name()}}, at)
 }
 
 func (a *Analyzer) deprecatedClass(target classTarget, ref ast.Expr) {
@@ -56,23 +61,23 @@ func (a *Analyzer) deprecatedClass(target classTarget, ref ast.Expr) {
 	if !a.enabled.has(DeprecatedUsage) || k == (codex.Class{}) || k.Decl().Kind() == symbols.Trait || codex.ClassKeyword(ref, a.src.Text) || strings.EqualFold(k.Name(), a.src.In.Self) {
 		return
 	}
-	if k.Decl().Doc()&codex.Deprecated != 0 {
+	if k.Decl().Doc()&codex.Deprecated != 0 && !a.deprecatedOnlyHere(k.Decl().File()) {
 		a.report(named(DeprecatedUsage, ref.Span(), k.Name()))
 	}
 }
 
 func (a *Analyzer) memberUsed(k codex.Class, look codex.Lookup, at ast.Span) {
-	a.used(usage{doc: look.Member().Doc(), owner: look.Declaring().Name(), what: subject{class: k.Name(), name: look.Name()}}, at)
+	a.used(usage{doc: look.Member().Doc(), file: look.Member().File(), owner: look.Declaring().Name(), what: subject{class: k.Name(), name: look.Name()}}, at)
 }
 
 func (a *Analyzer) deprecatedFunctionCall(fn codex.Member, args []argument, at ast.Span) {
-	if a.reports(codes(DeprecatedUsage)) && a.cb.Builtin(fn.File()) {
+	if a.reports(codes(DeprecatedUsage)) && a.cb.Builtin(fn.File()) && !a.elsewhere.only {
 		a.deprecatedCall(codex.DeprecatedCalls(token.TextNone, fn.Name()), args, at)
 	}
 }
 
 func (a *Analyzer) deprecatedMethodCall(look codex.Lookup, args []argument, at ast.Span) {
-	if a.reports(codes(DeprecatedUsage)) && a.cb.Builtin(look.Member().File()) {
+	if a.reports(codes(DeprecatedUsage)) && a.cb.Builtin(look.Member().File()) && !a.elsewhere.only {
 		a.deprecatedCall(codex.DeprecatedCalls(look.Declaring().Name(), look.Name()), args, at)
 	}
 }
