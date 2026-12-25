@@ -481,10 +481,12 @@ func (a *Analyzer) enter(cond ast.Expr, s *scope) (*scope, tested) {
 	held := a.expr(cond, s)
 	condition := tested{decision: a.truthAfter(cond), held: held, checked: a.checked(cond)}
 	body := a.clone(s)
+	untracked := a.untrackedItems(cond, s, looping)
 	a.narrow(cond, body, true)
 	a.quiet++
 	a.narrow(cond, s, false)
 	a.quiet--
+	a.forgetUntracked(untracked, body, s)
 	switch condition.truth {
 	case types.AlwaysTruthy:
 		s.exited = true
@@ -549,7 +551,7 @@ func (a *Analyzer) same(x, y *scope) bool {
 		if !x.links.equal(v.links, o.links) {
 			return false
 		}
-		o.links, o.by, o.mixed, o.taken, o.partly = v.links, v.by, v.mixed, v.taken, v.partly
+		o.links, o.by, o.mixed, o.taken, o.partly, o.beside = v.links, v.by, v.mixed, v.taken, v.partly, v.beside
 		if o != v {
 			return false
 		}

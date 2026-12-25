@@ -207,6 +207,29 @@ failures.php:13:17 possibly-invalid-argument argument $text of App\Failures\take
 failures.php:14:17 possibly-invalid-argument argument $text of App\Failures\takesString expects string, non-empty-string|false given
 failures.php:15:17 possibly-invalid-argument argument $text of App\Failures\takesString expects string, non-empty-string|false given
 failures.php:20:12 possibly-invalid-function-call invoking (Closure(): 1)|null, which might not be callable
+forgottentests.php:7:58 mixed-array-access offset 'a' accessed on mixed
+forgottentests.php:8:78 mixed-array-access offset string accessed on mixed
+forgottentests.php:9:66 mixed-array-access offset 'b' accessed on mixed
+forgottentests.php:10:72 mixed-array-access offset 'a' accessed on mixed
+forgottentests.php:11:87 mixed-array-access offset 'a' accessed on mixed
+forgottentests.php:12:52 mixed-array-access offset 'a' accessed on mixed
+forgottentests.php:13:71 mixed-array-access offset 'a' accessed on mixed
+forgottentests.php:14:75 mixed-array-access offset int accessed on mixed
+forgottentests.php:15:49 mixed-array-access offset 'a' accessed on mixed
+forgottentests.php:15:62 mixed-array-access offset 'a' accessed on mixed
+forgottentests.php:16:50 mixed-array-access offset 'a' accessed on mixed
+forgottentests.php:16:82 mixed-array-access offset 'a' accessed on mixed
+forgottentests.php:17:69 mixed-array-access offset 'b' accessed on mixed
+forgottentests.php:17:83 mixed-array-access offset 'b' accessed on mixed
+forgottentests.php:18:61 mixed-array-access offset 'a' accessed on mixed
+forgottentests.php:18:78 mixed-array-access offset 'a' accessed on mixed
+forgottentests.php:19:116 mixed-array-access offset string accessed on mixed
+forgottentests.php:25:42 non-boolean-condition ! expects a boolean, mixed given
+forgottentests.php:28:36 mixed-array-access offset 'a' accessed on mixed
+forgottentests.php:29:1 missing-iterable-value-type ForgottenTests\known has parameter $m with no value type in iterable type array
+forgottentests.php:31:46 mixed-array-access offset 'a' accessed on mixed
+forgottentests.php:31:41 non-boolean-condition if expects a boolean, mixed given
+forgottentests.php:31:41 mixed-assignment $v takes a value whose type is unknown
 heldoffsets.php:4:55 mixed-conversion echo cannot convert mixed
 heldoffsets.php:4:41 mixed-assignment $q takes a value whose type is unknown
 heldoffsets.php:5:55 mixed-conversion echo cannot convert mixed

@@ -722,8 +722,10 @@ func (a *Analyzer) branch(cond ast.Expr, s *scope) *scope {
 		a.condition(cond, truth)
 	}
 	then := a.clone(s)
+	untracked := a.untrackedItems(cond, s, branching)
 	a.narrow(cond, then, true)
 	a.narrow(cond, s, false)
+	a.forgetUntracked(untracked, then, s)
 	a.typedByLastAlternatives(cond, s)
 	excludeArm(truth, then, s)
 	a.nativelyReached(truth, then, s)

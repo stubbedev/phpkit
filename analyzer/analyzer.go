@@ -59,6 +59,7 @@ type Analyzer struct {
 	rerunning       bool
 	disjuncts       int
 	connected       []ast.Binary
+	untracked       []untrackedItem
 	awaited         ast.Expr
 	passed          *scope
 	silent          codeSet

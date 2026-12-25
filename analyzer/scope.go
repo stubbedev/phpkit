@@ -57,16 +57,18 @@ func (n narrowing) joined(other narrowing) narrowing {
 type variable struct {
 	name string
 	valued
-	origin ast.Expr
-	alias  uint32
-	links  uint32
-	mixed  uint32
-	taken  types.Type
-	partly bool
-	maybe  bool
-	path   bool
-	bound  binding
-	by     narrowing
+	origin    ast.Expr
+	alias     uint32
+	links     uint32
+	mixed     uint32
+	taken     types.Type
+	partly    bool
+	beside    bool
+	maybe     bool
+	path      bool
+	untracked bool
+	bound     binding
+	by        narrowing
 }
 
 type fact struct {
@@ -327,6 +329,37 @@ func (s *scope) narrowPresent(key string, t valued) int {
 	return i
 }
 
+func (s *scope) tracks(path string) bool {
+	held, ok := s.get(path)
+	return ok && !held.untracked
+}
+
+func (s *scope) untrack(path string) {
+	if i := s.find(path); i >= 0 {
+		s.vars[i].untracked = true
+	}
+}
+
+func (s *scope) track(path string) {
+	if i := s.find(path); i >= 0 {
+		s.vars[i].untracked = false
+	}
+}
+
+func (s *scope) presentPath(path string) {
+	if i := s.find(path); i >= 0 && s.vars[i].bound == boundByTest {
+		s.vars[i].bound = boundByPresence
+	}
+}
+
+// indexes tells whether a test said that the value at the path holds an item
+// under a literal key.
+func (s *scope) indexes(path string) bool {
+	return slices.ContainsFunc(s.vars, func(v variable) bool {
+		return v.path && v.bound == boundByPresence && !v.untracked && literalItemOf(path, v.name)
+	})
+}
+
 func (s *scope) rewritePath(key string, t valued) {
 	s.forget(key)
 	s.narrowPath(key, t)
@@ -414,6 +447,11 @@ func readsStatic(key string) bool {
 }
 
 func pathUnder(name, key string) bool { return strings.HasPrefix(name, key) && within(name[len(key):]) }
+
+func literalItemOf(name, key string) bool {
+	return strings.HasPrefix(key, name) && strings.HasPrefix(key[len(name):], dimOpen) && len(key) > len(name)+len(dimOpen) &&
+		(strings.IndexByte(quotes, key[len(name)+len(dimOpen)]) >= 0 || token.IsDigit(key[len(name)+len(dimOpen)]))
+}
 
 func within(rest string) bool {
 	return strings.HasPrefix(rest, pathSeparator) || strings.HasPrefix(rest, dimOpen)
@@ -854,6 +892,8 @@ func (a *Analyzer) absorb(dst, src *scope) {
 		switch {
 		case ok:
 			v.partly = v.partly || other.partly || partlyKey(&v, &other)
+			v.beside = v.beside || other.beside || isUnknown(v.typ) != isUnknown(other.typ)
+			v.untracked = v.untracked || other.untracked
 			if len(doubles) > 0 && doubles[0].at == i {
 				v.valued, doubles = doubles[0].joined, doubles[1:]
 			} else {

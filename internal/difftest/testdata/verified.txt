@@ -67,3 +67,6 @@ level9 vendor/symfony/error-handler/ErrorRenderer/HtmlErrorRenderer.php 569 redu
 level9 vendor/symfony/error-handler/ErrorRenderer/HtmlErrorRenderer.php 574 redundant-isset tokenizedgroups.php
 max-strict vendor/symfony/error-handler/ErrorRenderer/HtmlErrorRenderer.php 569 redundant-condition tokenizedgroups.php
 max-strict vendor/symfony/error-handler/ErrorRenderer/HtmlErrorRenderer.php 574 redundant-isset tokenizedgroups.php
+psalm vendor/laravel/framework/src/Illuminate/Filesystem/FilesystemManager.php 370 mixed-array-access testeditem.php
+psalm vendor/symfony/error-handler/DebugClassLoader.php 818 mixed-array-access testeditem.php
+psalm vendor/symfony/error-handler/Resources/views/exception.html.php 29 mixed-array-access testeditem.php

@@ -2638,8 +2638,10 @@ func (a *Analyzer) ternary(t ast.Ternary, s *scope) types.Type {
 	a.riskyOperand(t.Cond(), a.takenType(t.Cond(), cond, s))
 	truth := a.truthAfter(t.Cond())
 	whenTrue, whenFalse := a.clone(s), a.clone(s)
+	untracked := a.untrackedItems(t.Cond(), s, branching)
 	a.narrow(t.Cond(), whenTrue, true)
 	a.narrow(t.Cond(), whenFalse, false)
+	a.forgetUntracked(untracked, whenTrue, whenFalse)
 	a.typedByLastAlternatives(t.Cond(), whenFalse)
 	excludeArm(truth, whenTrue, whenFalse)
 	then, thenExpr := condition.each(a.truthy), t.Cond()
@@ -2716,7 +2718,7 @@ func (a *Analyzer) dimFetchOn(d ast.ArrayDimFetch, array types.Type, s *scope) t
 		a.noteFact(d.Expr(), factOffsetExists, factOffsetMissable, a.offsetExists(array, key))
 	}
 	if held, ok := a.pathHeld(d.Expr(), s); ok {
-		if isUnknown(array) && a.writesBeneathTested(d, s) {
+		if isUnknown(array) && !a.typeless(d.Array(), s) && (a.untrackedRead(d, s) || a.writesBeneathTested(d, s)) {
 			a.offsetRead(d, array, key, s)
 		}
 		a.sourced = heldSource(held)
@@ -2727,7 +2729,7 @@ func (a *Analyzer) dimFetchOn(d ast.ArrayDimFetch, array types.Type, s *scope) t
 		return held.typ
 	}
 	a.mixedKey(array, key, d, s)
-	if !isUnknown(array) || !a.typeless(d.Array(), s) {
+	if !isUnknown(array) || !a.typeless(d.Array(), s) && !a.indexed(d.Array(), s) {
 		a.offsetRead(d, array, key, s)
 	}
 	return a.offsetValue(d, array, key)
