@@ -1495,6 +1495,37 @@ switchedclasses.php:58:27 invalid-argument argument $type of Agreed\shown expect
 switchedclasses.php:61:27 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, bool given
 switchedclasses.php:68:27 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int|string|null given
 switchedclasses.php:71:27 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int|string|null given
+taggedmethods.php:5:15 missing-return-type Agreed\Taggedmethods\R::setCookie has no return type
+taggedmethods.php:5:54 missing-return-type Agreed\Taggedmethods\R::del has no return type
+taggedmethods.php:6:15 missing-return-type Agreed\Taggedmethods\P::setCookie has no return type
+taggedmethods.php:6:54 missing-return-type Agreed\Taggedmethods\P::del has no return type
+taggedmethods.php:12:20 missing-return-type Agreed\Taggedmethods\A::setCookie has no return type
+taggedmethods.php:12:68 missing-return-type Agreed\Taggedmethods\A::del has no return type
+taggedmethods.php:14:90 too-few-arguments Agreed\Taggedmethods\R::del expects at least 1 arguments, 0 given
+taggedmethods.php:14:115 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Taggedmethods\R given
+taggedmethods.php:14:153 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Taggedmethods\R given
+taggedmethods.php:14:187 invalid-argument argument $e of Agreed\Taggedmethods\R::setCookie expects int|null, 'x' given
+taggedmethods.php:15:92 too-few-arguments Agreed\Taggedmethods\R2::del expects at least 1 arguments, 0 given
+taggedmethods.php:15:117 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Taggedmethods\R2 given
+taggedmethods.php:15:155 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Taggedmethods\R given
+taggedmethods.php:15:189 invalid-argument argument $e of Agreed\Taggedmethods\R2::setCookie expects int|null, 'x' given
+taggedmethods.php:16:90 too-few-arguments Agreed\Taggedmethods\Q::del expects at least 1 arguments, 0 given
+taggedmethods.php:16:115 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Taggedmethods\Q given
+taggedmethods.php:16:153 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Taggedmethods\Q given
+taggedmethods.php:16:187 invalid-argument argument $e of Agreed\Taggedmethods\Q::setCookie expects int|null, 'x' given
+taggedmethods.php:17:90 too-few-arguments Agreed\Taggedmethods\A::del expects at least 1 arguments, 0 given
+taggedmethods.php:17:115 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Taggedmethods\A given
+taggedmethods.php:17:158 invalid-argument argument $e of Agreed\Taggedmethods\A::setCookie expects int|null, 'x' given
+taggedmethods.php:18:25 missing-return-type Agreed\Taggedmethods\I1::setCookie has no return type
+taggedmethods.php:18:81 missing-return-type Agreed\Taggedmethods\I1::del has no return type
+taggedmethods.php:19:1 unimplemented-abstract-method class Agreed\Taggedmethods\I2 does not implement method other()
+taggedmethods.php:19:25 missing-return-type Agreed\Taggedmethods\I2::setCookie has no return type
+taggedmethods.php:19:99 missing-return-type Agreed\Taggedmethods\I2::del has no return type
+taggedmethods.php:20:25 incompatible-override Agreed\Taggedmethods\I3::setCookie() misses parameter #2 $e, unlike the overridden method of Agreed\Taggedmethods\R
+taggedmethods.php:20:25 missing-return-type Agreed\Taggedmethods\I3::setCookie has no return type
+taggedmethods.php:20:73 missing-return-type Agreed\Taggedmethods\I3::del has no return type
+taggedmethods.php:21:46 invalid-argument argument $e of Agreed\Taggedmethods\I1::setCookie expects int, null given
+taggedmethods.php:21:53 too-many-arguments Agreed\Taggedmethods\I1::setCookie expects at most 2 arguments, 3 given
 templatearguments.php:18:3 missing-iterable-value-type Agreed\Templatearguments\Arr::wrap3 return type with no value type in iterable type array
 templatearguments.php:23:66 invalid-return-statement Agreed\Templatearguments\Arr::wrap4 returns array, declared TArray
 templatearguments.php:23:83 possibly-invalid-return-statement Agreed\Templatearguments\Arr::wrap4 returns array{}, declared TArray

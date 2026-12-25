@@ -21,6 +21,11 @@ coalescedassignments.php:6:5 impossible-coalesce $a on the left side of ?? is al
 coalescedassignments.php:9:5 impossible-coalesce $n on the left side of ?? is always null or undefined
 coalescedassignments.php:12:5 non-nullable-coalesce $i on the left side of ?? is always set and never null
 coalescedassignments.php:13:10 possibly-undefined-variable variable $e might not be defined
+concretetags.php:4:11 missing-return-type Strict\Concretetags\C::setCookie has no return type
+concretetags.php:7:26 too-many-arguments Strict\Concretetags\C::setCookie expects at most 2 arguments, 3 given
+concretetags.php:8:46 invalid-argument argument $e of Strict\Concretetags\C::setCookie expects int, null given
+concretetags.php:9:26 too-many-arguments Strict\Concretetags\D::setCookie expects at most 2 arguments, 3 given
+concretetags.php:10:46 invalid-argument argument $e of Strict\Concretetags\D::setCookie expects int, null given
 disjointcallables.php:24:5 incompatible-parameter-type parameter $callback of Strict\Disjointcallables\Chunks::each accepts callable(Strict\Disjointcallables\Page): bool, which does not cover the overridden callable(Strict\Disjointcallables\Chunk): bool
 disjointcallables.php:30:5 incompatible-return-type Strict\Disjointcallables\Chunks::maker returns callable(): Strict\Disjointcallables\Page, which the overridden callable(): Strict\Disjointcallables\Chunk does not cover
 instanceoftargets.php:20:1 missing-parameter-type Strict\Instanceof\f has parameter $im with no type

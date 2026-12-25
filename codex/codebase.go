@@ -585,6 +585,16 @@ func (c ClassLike) DeclaredMethod(name string) (Member, bool) {
 	return Member{}, false
 }
 
+func (c ClassLike) tagged(kind symbols.MemberKind, name string) (uint32, bool) {
+	own := c.r().members
+	for i := own.first; i < own.first+own.count; i++ {
+		if r := &c.f.members[i]; r.origin != Declared && r.kind == kind && kind.CompareName(c.f.str(r.name), name) == 0 {
+			return i, true
+		}
+	}
+	return 0, false
+}
+
 func (cl *class) addAncestor(p *class, args list) bool {
 	if strings.EqualFold(p.decl.Name(), cl.decl.Name()) || cl.ancestorIndex(p.decl.Name()) != ownClass {
 		return false
@@ -1050,6 +1060,26 @@ func (l Lookup) Member() Member                 { return l.c.memberOf(&l.r) }
 func (l Lookup) Name() string                   { return l.r.name }
 func (l Lookup) Visibility() symbols.Visibility { return l.r.visibility }
 func (l Lookup) Final() bool                    { return l.r.final || l.Member().Flags()&symbols.Final != 0 }
+
+func (l Lookup) Called() Lookup {
+	if l.Member().Flags()&symbols.Abstract != 0 || l.Declaring().Kind() == symbols.Interface {
+		if tagged, ok := l.Tagged(); ok {
+			return tagged
+		}
+	}
+	return l
+}
+
+func (l Lookup) Tagged() (Lookup, bool) {
+	for o := owner(ownClass); o <= l.r.owner; o++ {
+		if at, ok := l.c.declaring(o).tagged(l.r.kind, l.r.name); ok {
+			tagged := l.r
+			tagged.member, tagged.owner, tagged.docs, tagged.docsOwner = at, o, at, o
+			return Lookup{l.c, tagged}, true
+		}
+	}
+	return l, false
+}
 
 // Restrictions tell that the property cannot be read or cannot be written. A
 // virtual one that lacks a hook still has what its parents give it.

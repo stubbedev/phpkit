@@ -166,6 +166,9 @@ func (a *Analyzer) abstractCalled(ref ast.Expr, k codex.Class, look codex.Lookup
 	if class, named := codex.ClassOf(ref, a.src); !named || class.Late == types.Static {
 		return false
 	}
+	if declared, ok := k.Method(look.Name()); ok {
+		look = declared
+	}
 	m := look.Member()
 	if m.Origin() != codex.Declared || !instantiatedBySubclass(k) || m.Flags()&symbols.Abstract == 0 && look.Declaring().Kind() != symbols.Interface {
 		return false

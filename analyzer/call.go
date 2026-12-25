@@ -150,8 +150,12 @@ func (a *Analyzer) declaredMethod(kind CallKind, k codex.Class, receiver types.T
 // extension knows.
 func (a *Analyzer) callableMethod(k codex.Class, receiver types.Type, name string) (codex.Lookup, bool) {
 	look, ok := k.Method(name)
-	if !ok || len(a.hooks.methods) == 0 {
-		return look, ok
+	if !ok {
+		return look, false
+	}
+	look = look.Called()
+	if len(a.hooks.methods) == 0 {
+		return look, true
 	}
 	untyped := look.Member().Origin() == codex.PseudoMethod && isUnknown(look.Member().Type())
 	if look.Visibility() == symbols.Public && !untyped {
@@ -2056,6 +2060,11 @@ type signatureKey struct {
 	class, name string
 }
 
+type paramsKey struct {
+	signatureKey
+	origin codex.Origin
+}
+
 func (a *Analyzer) boundNative(native types.Type, binds []bound, c callee) types.Type {
 	if native.IsNil() {
 		return native
@@ -2075,7 +2084,8 @@ func (a *Analyzer) memberParams(m codex.Member) []parameter {
 	})
 }
 
-func (a *Analyzer) cachedParams(key signatureKey, m codex.Member, typesOf func(int) (native, typ, out types.Type)) []parameter {
+func (a *Analyzer) cachedParams(of signatureKey, m codex.Member, typesOf func(int) (native, typ, out types.Type)) []parameter {
+	key := paramsKey{of, m.Origin()}
 	if params, ok := a.signatures[key]; ok {
 		return params
 	}

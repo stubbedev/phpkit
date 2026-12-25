@@ -316,7 +316,7 @@ func (w *ownWalk) follow(class codex.Class, lent lentWrites, own *ownWrites) {
 		call := w.pending[len(w.pending)-1]
 		w.pending = w.pending[:len(w.pending)-1]
 		m := call.look.Member()
-		if !ownCode(class, call.look) || m.Flags()&symbols.Abstract != 0 {
+		if !ownCode(class, call.look) || m.Flags()&symbols.Abstract != 0 || m.Origin() == codex.PseudoMethod {
 			own.escapes = true
 			continue
 		}
