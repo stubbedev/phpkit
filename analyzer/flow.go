@@ -373,13 +373,20 @@ func (a *Analyzer) propertyMayThrow(e ast.Expr, mark int) bool {
 	if fetch, ok := ast.As[ast.PropertyFetch](e); ok {
 		return a.hookMayThrow(fetch, getHook, mark)
 	}
-	throws := false
-	codex.WriteTargets(e.Node(), func(target ast.Expr) {
-		if fetch, ok := ast.As[ast.PropertyFetch](target); ok {
-			throws = throws || a.hookMayThrow(fetch, setHook, mark)
+	assign, ok := ast.As[ast.Assign](e)
+	return ok && a.targetMayThrow(assign.Target(), mark)
+}
+
+func (a *Analyzer) targetMayThrow(target ast.Expr, mark int) bool {
+	if fetch, ok := ast.As[ast.PropertyFetch](target); ok {
+		return a.hookMayThrow(fetch, setHook, mark)
+	}
+	for _, item := range codex.Destructured(target).All() {
+		if !item.IsNil() && a.targetMayThrow(item.Value(), mark) {
+			return true
 		}
-	})
-	return throws
+	}
+	return false
 }
 
 func (a *Analyzer) hookMayThrow(fetch ast.PropertyFetch, hook hookKind, mark int) bool {
