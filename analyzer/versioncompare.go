@@ -174,7 +174,7 @@ func versionCompare(c Call) (types.Type, bool) {
 }
 
 func isVersionLiteral(atom types.Type) bool {
-	return isTextLiteral(atom) && !strings.HasPrefix(atom.Literal(), token.VersionSeparator)
+	return isTextLiteral(atom) && !strings.HasPrefix(atom.Literal(), token.VersionSeparator) && !strings.Contains(atom.Literal(), nulByte)
 }
 
 func (c Call) comparedVersions() (types.Type, bool) {
