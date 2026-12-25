@@ -781,7 +781,7 @@ func (a *Analyzer) narrowBinary(b ast.Binary, s *scope, truthy bool) {
 		}
 		positive := (b.Op() == token.IsEqual) == truthy
 		a.looselyReached(b, s, positive)
-		if !a.comparedCall(b.Left(), b.Right(), s, positive) && !a.comparedCall(b.Right(), b.Left(), s, positive) &&
+		if !a.comparedResult(b.Left(), b.Right(), s, positive) && !a.comparedResult(b.Right(), b.Left(), s, positive) &&
 			!a.narrowEquality(b.Left(), b.Right(), s, positive) {
 			a.narrowEquality(b.Right(), b.Left(), s, positive)
 		}
@@ -949,7 +949,7 @@ func (a *Analyzer) narrowIdentity(left, right ast.Expr, s *scope, positive bool)
 		a.define(left, s)
 		a.define(right, s)
 	}
-	if a.comparedCall(left, right, s, positive) || a.comparedCall(right, left, s, positive) {
+	if a.comparedResult(left, right, s, positive) || a.comparedResult(right, left, s, positive) {
 		return
 	}
 	if a.narrowKind(left, right, s, positive) || a.narrowKind(right, left, s, positive) {
@@ -2540,8 +2540,8 @@ func (a *Analyzer) specified(e ast.Expr) bool {
 	return ok && (call.asserts || !call.specs.empty() || call.guarded)
 }
 
-func (a *Analyzer) comparedCall(side, other ast.Expr, s *scope, positive bool) bool {
-	returns, ok := a.calleeReturn(side)
+func (a *Analyzer) comparedResult(side, other ast.Expr, s *scope, positive bool) bool {
+	returns, ok := a.resultType(side)
 	if !ok {
 		return false
 	}
@@ -2572,7 +2572,10 @@ func (a *Analyzer) comparedCall(side, other ast.Expr, s *scope, positive bool) b
 	return true
 }
 
-func (a *Analyzer) calleeReturn(e ast.Expr) (types.Type, bool) {
+func (a *Analyzer) resultType(e ast.Expr) (types.Type, bool) {
+	if tests(e) || castsToBool(e) {
+		return a.arena.Bool(), true
+	}
 	if call, ok := a.asserting.at(e.ID()); ok {
 		return call.declared.member.Type(), true
 	}

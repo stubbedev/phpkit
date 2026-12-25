@@ -127,9 +127,11 @@ func (a *Analyzer) ownTruth(e ast.Expr, mark int) decision {
 	return a.sideTruth(e, mark)
 }
 
-func checkedApart(e ast.Expr) bool {
+func checkedApart(e ast.Expr) bool { return e.Kind() == ast.KindTernary || tests(e) }
+
+func tests(e ast.Expr) bool {
 	switch e.Kind() {
-	case ast.KindInstanceOf, ast.KindTernary, ast.KindIsset, ast.KindEmpty:
+	case ast.KindInstanceOf, ast.KindIsset, ast.KindEmpty:
 		return true
 	case ast.KindUnary:
 		return ast.Narrow[ast.Unary](e).Op() == token.Bang

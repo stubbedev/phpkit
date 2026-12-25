@@ -799,9 +799,7 @@ castconditions.php:6:52 invalid-argument argument $values of PHPStan\dumpType ex
 castconditions.php:7:30 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{}|null given
 castconditions.php:7:53 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array given
 castconditions.php:8:23 mixed-array-access offset 'x' accessed on mixed
-castconditions.php:8:43 mixed-array-access offset 'x' accessed on mixed
 castconditions.php:8:43 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
-castconditions.php:8:60 mixed-array-access offset 'x' accessed on mixed
 castconditions.php:8:60 mixed-conversion echo cannot convert mixed
 castconditions.php:9:15 mixed-array-access offset 'c' accessed on mixed
 castconditions.php:9:54 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
@@ -1238,6 +1236,22 @@ comparedoffsets.php:37:8 mixed-array-access offset 'a' accessed on mixed
 comparedoffsets.php:37:8 mixed-conversion echo cannot convert mixed
 comparedoffsets.php:36:30 unused-local-parameter Comparedoffsets\f17 never uses its parameter $n
 comparedoffsets.php:36:38 unused-local-parameter Comparedoffsets\f17 never uses its parameter $i
+comparedtests.php:10:18 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list given
+comparedtests.php:15:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list given
+comparedtests.php:21:18 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string given
+comparedtests.php:23:18 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, null given
+comparedtests.php:26:18 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string given
+comparedtests.php:28:10 loose-comparison loose comparison with ==
+comparedtests.php:29:18 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string given
+comparedtests.php:37:18 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{a: int, b: int|null} given
+comparedtests.php:39:9 disallowed-construct empty() is not allowed
+comparedtests.php:40:18 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int<min, -1>|int<1, max> given
+comparedtests.php:43:18 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-falsy-string given
+comparedtests.php:46:18 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, null given
+comparedtests.php:47:18 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, null given
+comparedtests.php:54:18 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string|null given
+comparedtests.php:57:18 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string|null given
+comparedtests.php:60:18 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int|null given
 comparisoncallbacks.php:10:33 invalid-argument argument $rest of array_udiff expects callable(int, int): int, callable(string, string): int given
 comparisoncallbacks.php:11:37 invalid-argument argument $rest of array_udiff expects callable(int, int): int, callable(string, string): int given
 comparisoncallbacks.php:12:39 invalid-argument argument $rest of array_udiff_assoc expects callable(int, int): int, callable(string, string): int given
