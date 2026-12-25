@@ -23,6 +23,7 @@ const (
 	errClasses     = "joining %d %s asked %d times, joining %d asked %d times"
 	errManyClasses = "%s, %s and %s joined: got %s beside many atoms, want %s"
 	errGrowth      = "joining %d shapes compared %d classes, joining %d compared %d"
+	errWidening    = "widening %d shapes compared %d classes, widening %d compared %d"
 )
 
 type countingHierarchy struct {
@@ -56,6 +57,29 @@ func TestJoiningShapesGrowsLinearly(t *testing.T) {
 	once, twice := comparedJoining(manyShapes), comparedJoining(2*manyShapes)
 	if twice > linearGrowth*once {
 		t.Errorf(errGrowth, manyShapes, once, 2*manyShapes, twice)
+	}
+}
+
+func comparedWidening(shapes int) int {
+	h := &countingHierarchy{}
+	a := types.NewArena()
+	a.NormalizeAgainst(h)
+	joined := make([]types.Type, shapes)
+	for i := range joined {
+		class := a.Named(strconv.Itoa(i), types.Exact)
+		joined[i] = a.Shape(types.ShapeSpec{Items: []types.Type{
+			a.ShapeItem(a.IntLit(0), class, false), a.ShapeItem(a.StringLit(selfClass, strconv.Itoa(i)), class, false),
+			a.ShapeItem(a.StringLit(parentClass, strconv.Itoa(i)), class, false),
+		}})
+	}
+	a.Widen(joined...)
+	return h.compared
+}
+
+func TestWideningShapesGrowsLinearly(t *testing.T) {
+	once, twice := comparedWidening(classes), comparedWidening(2*classes)
+	if twice > linearGrowth*once {
+		t.Errorf(errWidening, classes, once, 2*classes, twice)
 	}
 }
 

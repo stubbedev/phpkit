@@ -101,6 +101,7 @@ func (a *Arena) Reset() {
 	a.nodes, a.lists, a.text = append(a.nodes, node{}), packed.Emptied(a.lists), packed.Emptied(a.text)
 	a.texts.Reset()
 	clear(a.seen)
+	clear(a.outlines)
 }
 
 func (a *Arena) Empty() bool { return a.Len() == 0 && len(a.lists) == 0 && len(a.text) == 0 }
@@ -109,6 +110,7 @@ func (a *Arena) Adopt(from *Arena) {
 	a.nodes, a.lists, a.text = append(a.nodes[:0], from.nodes...), append(a.lists[:0], from.lists...), append(a.text[:0], from.text...)
 	a.seen = nil
 	a.texts.Reset()
+	clear(a.outlines)
 }
 
 func (a *Arena) Freeze() {
@@ -357,7 +359,7 @@ func (a *Arena) Import(t Type) Type {
 		return a.rejoined(n, a.scratch[mark:])
 	}
 	if n.kind == KindUnion && !a.apart {
-		a.sortAtoms(a.scratch[mark:])
+		a.sortAtoms(a.scratch[mark:], 0)
 	}
 	return a.withIDs(n, a.scratch[mark:])
 }

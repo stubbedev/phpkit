@@ -23,10 +23,10 @@ func (a *Arena) Widen(ts ...Type) Type {
 	if a.withinShapeLimits(a.scratch[mark:]) {
 		return u
 	}
-	j := joining{mark: mark, emptyShape: holdsEmptyShape(u)}
+	j := joining{mark: mark, emptyShape: holdsEmptyShape(u), outlined: true}
 	a.capGeneralArrays(j, ts)
 	a.capShapes(j)
-	return a.unionOf(a.scratch[mark:], []Type{u})
+	return a.unionOf(a.scratch[mark:], u, u)
 }
 
 func (a *Arena) capGeneralArrays(j joining, joined []Type) {
@@ -83,7 +83,7 @@ func (a *Arena) capGeneric(u Type) Type {
 		a.insert(j, merged)
 		objects = rest
 	}
-	return a.unionOf(a.scratch[mark:], []Type{u})
+	return a.unionOf(a.scratch[mark:], u, u)
 }
 
 func isGeneric(t Type) bool { return t.Kind() == KindNamed && t.Len() > 0 }

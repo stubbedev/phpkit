@@ -10,8 +10,9 @@ import (
 )
 
 const (
-	maxLiterals  = 64
-	indexedMerge = 16
+	maxLiterals   = 64
+	indexedMerge  = 16
+	searchedAtoms = 8
 )
 
 type exact struct{}
@@ -80,7 +81,7 @@ func (a *Arena) Union(ts ...Type) Type {
 		a.insertAll(j, ts, most)
 	}
 	a.capLiterals(j)
-	return a.unionOf(a.scratch[mark:], ts)
+	return a.unionOf(a.scratch[mark:], first, ts...)
 }
 
 func (a *Arena) takeAtoms(t Type) {
@@ -91,11 +92,11 @@ func (a *Arena) takeAtoms(t Type) {
 	}
 }
 
-func (a *Arena) unionOf(atoms []ID, ts []Type) Type {
+func (a *Arena) unionOf(atoms []ID, held Type, ts ...Type) Type {
 	if len(atoms) == 1 {
 		return a.Type(atoms[0])
 	}
-	a.sortAtoms(atoms)
+	a.sortAtoms(atoms, inOrder(held, atoms))
 	for _, t := range ts {
 		if t.Benevolent() && t.a == a && slices.Equal(t.ids(), atoms) {
 			return t
@@ -113,8 +114,35 @@ func (a *Arena) unionOf(atoms []ID, ts []Type) Type {
 	return a.withIDs(joined, u.ids())
 }
 
-func (a *Arena) sortAtoms(atoms []ID) {
-	slices.SortFunc(atoms, func(x, y ID) int { return Compare(a.Type(x), a.Type(y)) })
+func inOrder(held Type, atoms []ID) int {
+	if !held.IsUnion() {
+		return 0
+	}
+	kept := 0
+	for _, id := range held.ids() {
+		if kept < len(atoms) && atoms[kept] == id {
+			kept++
+		}
+	}
+	return kept
+}
+
+func (a *Arena) sortAtoms(atoms []ID, sorted int) {
+	if len(atoms)-sorted > searchedAtoms {
+		slices.SortFunc(atoms, func(x, y ID) int { return Compare(a.Type(x), a.Type(y)) })
+		return
+	}
+	for i := sorted; i < len(atoms); i++ {
+		x := atoms[i]
+		at, _ := slices.BinarySearchFunc(atoms[:i], x, func(atom, x ID) int {
+			if Compare(a.Type(atom), a.Type(x)) > 0 {
+				return 1
+			}
+			return -1
+		})
+		copy(atoms[at+1:i+1], atoms[at:i])
+		atoms[at] = x
+	}
 }
 
 func atomsOf(ts []Type) int {
@@ -288,7 +316,7 @@ func (a *Arena) contains(y, x ID) bool {
 type joining struct {
 	mark       int
 	emptyShape bool
-	outlines   map[ID]shapeOutline
+	outlined   bool
 }
 
 func holdsEmptyShape(t Type) bool {
