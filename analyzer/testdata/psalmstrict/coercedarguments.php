@@ -126,3 +126,33 @@ final class CoercedArguments
         };
     }
 }
+
+/** @param string|array<array-key, mixed> $path */
+function written(mixed $target, $path): mixed
+{
+    return [$target, $path];
+}
+
+/** @param array-key $path */
+function writtenAnyKey(mixed $target, $path): mixed
+{
+    return [$target, $path];
+}
+
+/**
+ * @template TKey of array-key
+ * @template TText of string
+ */
+final class WrittenPaths
+{
+    /**
+     * @param TKey $key
+     * @param TText $text
+     */
+    public function write(mixed $target, $key, $text): void
+    {
+        written($target, $key);
+        written($target, $text);
+        writtenAnyKey($target, $key);
+    }
+}

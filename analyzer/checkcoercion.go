@@ -36,7 +36,7 @@ func (a *Analyzer) leavesOpen(c callee, param, given types.Type) bool {
 	if a.unsigned(given) && a.anyOf(param, types.Type.HasSignature) {
 		return false
 	}
-	open := c.class == (codex.Class{}) && isTemplate(given) || a.builtin(c) && a.anyOf(param, func(t types.Type) bool { return t.Kind() == types.KindArray && t.Key().Kind() == types.KindInt })
+	open := c.class == (codex.Class{}) && isTemplate(given) && !isArrayKey(given.Bound()) || a.builtin(c) && a.anyOf(param, func(t types.Type) bool { return t.Kind() == types.KindArray && t.Key().Kind() == types.KindInt })
 	param.Walk(func(atom types.Type) bool {
 		open = open || isTemplate(atom) && !c.constructs(atom) && (c.class == (codex.Class{}) || !c.subject.declares(atom) && ownPart(c.receiver, c.class).Len() == 0)
 		return !open

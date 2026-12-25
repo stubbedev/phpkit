@@ -124,6 +124,7 @@ coercedarguments.php:100:78 mixed-return-coercion fn returns Promised<mixed, mix
 coercedarguments.php:100:66 mixed-return-coercion function returns Promised<mixed, mixed>, and nothing shows that it is the declared Promised<stdClass, mixed>
 coercedarguments.php:123:21 mixed-return-coercion function returns Promised<mixed, mixed>, and nothing shows that it is the declared Promised<CoercedArguments, mixed>
 coercedarguments.php:121:21 mixed-return-coercion function returns Promised<mixed, mixed>, and nothing shows that it is the declared Promised<CoercedArguments, mixed>
+coercedarguments.php:154:26 mixed-argument-coercion argument $path of written expects array<mixed>|string, and nothing shows that TKey is one
 combinedbits.php:13:23 non-numeric-operand & expects a number, int|null given
 combinedbits.php:19:9 non-numeric-operand | expects a number, bool given
 conditionalreturns.php:15:57 unsafe-generic-instantiation new static() in generic ConditionalReturns\Items is unsafe: a subclass can fix the type arguments
@@ -2019,6 +2020,9 @@ writtenbeneath.php:88:9 possibly-invalid-return-statement App\WrittenBeneath\Hol
 writtenbeneath.php:81:53 invalid-return-declaration App\WrittenBeneath\Holder::renamedElsewhere declares the return type string but returns string|null
 writtenbeneath.php:99:9 possibly-invalid-return-statement App\WrittenBeneath\Holder::aliased returns string|null, declared string
 writtenbeneath.php:91:32 invalid-return-declaration App\WrittenBeneath\Holder::aliased declares the return type string but returns string|null
+coercedarguments.php:154:9 unused-pure-result calling written on its own has no effect: it is pure and its result is not used
+coercedarguments.php:155:9 unused-pure-result calling written on its own has no effect: it is pure and its result is not used
+coercedarguments.php:156:9 unused-pure-result calling writtenAnyKey on its own has no effect: it is pure and its result is not used
 failures.php:12:5 unused-pure-result calling App\Failures\takesString on its own has no effect: it is pure and its result is not used
 failures.php:13:5 unused-pure-result calling App\Failures\takesString on its own has no effect: it is pure and its result is not used
 failures.php:14:5 unused-pure-result calling App\Failures\takesString on its own has no effect: it is pure and its result is not used
