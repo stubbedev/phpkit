@@ -214,6 +214,14 @@ function decoded(string $text, bool $associative): array
         json_decode(''),
         json_decode('[1,]'),
         json_decode('"\ud800"'),
+        json_decode('"\udc00\ud800"'),
+        json_decode('"\ud83d\u0041"'),
+        json_decode('"\ud83dx"'),
+        json_decode('{"\ud83d":1}', true),
+        json_decode('"\ud83d\ude00"'),
+        json_decode('"\\\\ud800"'),
+        json_decode('"\ufffd"'),
+        json_decode('"\"\u00e9"'),
         json_decode('{"\u0000a":1}'),
         json_decode('{"\u0000a":1}', true),
         json_decode('[[1]]', true, 2),
@@ -234,7 +242,7 @@ function refused(int $case): mixed
         1 => array_fill(0, -1, 'a'),
         2 => array_chunk([1], 0),
         3 => str_repeat('a', -1),
-        default => json_decode('x', false, 512, JSON_THROW_ON_ERROR),
+        default => json_decode('"\ud800"', false, 512, JSON_THROW_ON_ERROR),
     };
 }
 

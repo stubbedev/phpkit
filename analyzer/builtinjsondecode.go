@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"strconv"
 	"strings"
+	"unicode"
+	"unicode/utf16"
 	"unicode/utf8"
 
 	"github.com/stubbedev/phpkit/token"
@@ -20,9 +22,11 @@ const (
 	jsonBigIntAsString  = 2
 	jsonThrowOnError    = 4194304
 	jsonTextLimit       = 4096
-	jsonUnicodeEscape   = `\u`
+	jsonEscapeDigits    = 4
+	jsonEscapeLength    = 2 + jsonEscapeDigits
 	jsonFractionMarkers = ".eE"
 	jsonHiddenName      = "\x00"
+	jsonUnicodeMark     = 'u'
 )
 
 type jsonReading uint8
@@ -39,7 +43,6 @@ type jsonReader struct {
 	depth       int64
 	flags       int64
 	associative bool
-	escapes     bool
 	items       int
 }
 
@@ -106,13 +109,48 @@ func (c Call) jsonTexts(associative bool) (types.Type, bool) {
 }
 
 func (a *Analyzer) jsonText(text string, r jsonReader) (types.Type, jsonReading) {
-	if !json.Valid([]byte(text)) {
+	if !json.Valid([]byte(text)) || namesHalfCharacter(text) {
 		return types.Type{}, jsonMalformed
 	}
 	r.in = json.NewDecoder(strings.NewReader(text))
 	r.in.UseNumber()
-	r.from, r.escapes = a, strings.Contains(text, jsonUnicodeEscape)
+	r.from = a
 	return r.value(1)
+}
+
+// namesHalfCharacter finds an escape of valid JSON for one half of a surrogate
+// pair without the other, which PHP refuses and encoding/json replaces.
+func namesHalfCharacter(text string) bool {
+	for {
+		start := strings.IndexByte(text, token.CharBackslash)
+		if start < 0 {
+			return false
+		}
+		text = text[start:]
+		half, ok := escapedUnit(text)
+		switch {
+		case !ok:
+			text = text[2:]
+			continue
+		case !utf16.IsSurrogate(half):
+			text = text[jsonEscapeLength:]
+			continue
+		}
+		text = text[jsonEscapeLength:]
+		other, _ := escapedUnit(text)
+		if utf16.DecodeRune(half, other) == unicode.ReplacementChar {
+			return true
+		}
+		text = text[jsonEscapeLength:]
+	}
+}
+
+func escapedUnit(text string) (rune, bool) {
+	if len(text) < jsonEscapeLength || text[0] != token.CharBackslash || text[1] != jsonUnicodeMark {
+		return 0, false
+	}
+	unit, err := strconv.ParseUint(text[2:jsonEscapeLength], 16, 16)
+	return rune(unit), err == nil
 }
 
 func (r *jsonReader) value(nesting int64) (types.Type, jsonReading) {
@@ -136,9 +174,6 @@ func (r *jsonReader) value(nesting int64) (types.Type, jsonReading) {
 	case json.Number:
 		return r.number(v.String()), jsonRead
 	case string:
-		if r.undecodable(v) {
-			return types.Type{}, jsonUndecided
-		}
 		return ar.StringLit(v), jsonRead
 	case bool:
 		if v {
@@ -147,10 +182,6 @@ func (r *jsonReader) value(nesting int64) (types.Type, jsonReading) {
 		return ar.False(), jsonRead
 	}
 	return ar.Null(), jsonRead
-}
-
-func (r *jsonReader) undecodable(text string) bool {
-	return r.escapes && strings.ContainsRune(text, utf8.RuneError)
 }
 
 func (r *jsonReader) number(digits string) types.Type {
@@ -191,7 +222,7 @@ func (r *jsonReader) object(nesting int64) (types.Type, jsonReading) {
 	for r.in.More() {
 		read, err := r.in.Token()
 		name, ok := read.(string)
-		if err != nil || !ok || r.undecodable(name) {
+		if err != nil || !ok {
 			return types.Type{}, jsonUndecided
 		}
 		if !r.associative && strings.HasPrefix(name, jsonHiddenName) {

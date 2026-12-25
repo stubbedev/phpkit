@@ -12025,31 +12025,47 @@ lentthroughcalls.php:240:9 unused-expression the result of this expression is no
 215:21 '[1,]' => '[1,]'
 215:9 json_decode('[1,]') => null
 216:21 '"\ud800"' => '"\\ud800"'
-216:9 json_decode('"\ud800"') => mixed
-216:9 enforced json_decode('"\ud800"')
-217:21 '{"\u0000a":1}' => '{"\\u0000a":1}'
-217:9 json_decode('{"\u0000a":1}') => null
-218:21 '{"\u0000a":1}' => '{"\\u0000a":1}'
-218:38 true => true
-218:9 json_decode('{"\u0000a":1}', true) => array{' a': 1}
-219:21 '[[1]]' => '[[1]]'
-219:30 true => true
-219:36 2 => 2
-219:9 json_decode('[[1]]', true, 2) => null
-220:21 '[[1]]' => '[[1]]'
-220:30 true => true
-220:36 3 => 3
-220:9 json_decode('[[1]]', true, 3) => array{array{1}}
-221:21 '1' => '1'
-221:26 true => true
-221:32 1 => 1
-221:9 json_decode('1', true, 1) => 1
-222:21 $text => string
-222:28 true => true
-222:9 json_decode($text, true) => mixed~object
-223:21 $text => string
-223:9 json_decode($text) => mixed
-223:9 enforced json_decode($text)
+216:9 json_decode('"\ud800"') => null
+217:21 '"\udc00\ud800"' => '"\\udc00\\ud800"'
+217:9 json_decode('"\udc00\ud800"') => null
+218:21 '"\ud83d\u0041"' => '"\\ud83d\\u0041"'
+218:9 json_decode('"\ud83d\u0041"') => null
+219:21 '"\ud83dx"' => '"\\ud83dx"'
+219:9 json_decode('"\ud83dx"') => null
+220:21 '{"\ud83d":1}' => '{"\\ud83d":1}'
+220:37 true => true
+220:9 json_decode('{"\ud83d":1}', true) => null
+221:21 '"\ud83d\ude00"' => '"\\ud83d\\ude00"'
+221:9 json_decode('"\ud83d\ude00"') => '😀'
+222:21 '"\\\\ud800"' => '"\\\\ud800"'
+222:9 json_decode('"\\\\ud800"') => '\\ud800'
+223:21 '"\ufffd"' => '"\\ufffd"'
+223:9 json_decode('"\ufffd"') => '�'
+224:21 '"\"\u00e9"' => '"\\"\\u00e9"'
+224:9 json_decode('"\"\u00e9"') => '"é'
+225:21 '{"\u0000a":1}' => '{"\\u0000a":1}'
+225:9 json_decode('{"\u0000a":1}') => null
+226:21 '{"\u0000a":1}' => '{"\\u0000a":1}'
+226:38 true => true
+226:9 json_decode('{"\u0000a":1}', true) => array{' a': 1}
+227:21 '[[1]]' => '[[1]]'
+227:30 true => true
+227:36 2 => 2
+227:9 json_decode('[[1]]', true, 2) => null
+228:21 '[[1]]' => '[[1]]'
+228:30 true => true
+228:36 3 => 3
+228:9 json_decode('[[1]]', true, 3) => array{array{1}}
+229:21 '1' => '1'
+229:26 true => true
+229:32 1 => 1
+229:9 json_decode('1', true, 1) => 1
+230:21 $text => string
+230:28 true => true
+230:9 json_decode($text, true) => mixed~object
+231:21 $text => string
+231:9 json_decode($text) => mixed
+231:9 enforced json_decode($text)
 199:12 [
         json_decode('{"a":{"b":[]},"7":null}', true),
         json_decode('{"a":1,"b":2,"a":3}', true),
@@ -12068,6 +12084,14 @@ lentthroughcalls.php:240:9 unused-expression the result of this expression is no
         json_decode(''),
         json_decode('[1,]'),
         json_decode('"\ud800"'),
+        json_decode('"\udc00\ud800"'),
+        json_decode('"\ud83d\u0041"'),
+        json_decode('"\ud83dx"'),
+        json_decode('{"\ud83d":1}', true),
+        json_decode('"\ud83d\ude00"'),
+        json_decode('"\\\\ud800"'),
+        json_decode('"\ufffd"'),
+        json_decode('"\"\u00e9"'),
         json_decode('{"\u0000a":1}'),
         json_decode('{"\u0000a":1}', true),
         json_decode('[[1]]', true, 2),
@@ -12075,68 +12099,68 @@ lentthroughcalls.php:240:9 unused-expression the result of this expression is no
         json_decode('1', true, 1),
         json_decode($text, true),
         json_decode($text),
-    ] => array{array{a: array{b: array{}}, 7: null}, array{a: 3, b: 2}, stdClass, array{a: 1}, stdClass, mixed, array{1, 2.5, 'xé', true, false, null, stdClass}, 0, -0.0, INF, -9223372036854775808, 9.223372036854776E+18, '9223372036854775808', null, null, null, mixed, null, array{' a': 1}, null, array{array{1}}, 1, mixed~object, mixed}
+    ] => array{array{a: array{b: array{}}, 7: null}, array{a: 3, b: 2}, stdClass, array{a: 1}, stdClass, mixed, array{1, 2.5, 'xé', true, false, null, stdClass}, 0, -0.0, INF, -9223372036854775808, 9.223372036854776E+18, '9223372036854775808', null, null, null, null, null, null, null, null, '😀', '\\ud800', '�', '"é', null, array{' a': 1}, null, array{array{1}}, 1, mixed~object, mixed}
 199:5 scope $text: string, $associative: bool
-227:9 '{"a":1}' => '{"a":1}'
-227:20 true => true
-227:1 decoded('{"a":1}', true) => array<mixed>
-227:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
-228:9 'x' => 'x'
-228:14 false => false
-228:1 decoded('x', false) => array<mixed>
-228:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
-230:18 enforced int $case
-232:19 $case => int
-233:9 0 => 0
-233:29 'a' => 'a'
-233:28 ['a'] => array{'a'}
-233:36 1 => 1
-233:39 2 => 2
-233:35 [1, 2] => array{1, 2}
-233:14 array_combine(['a'], [1, 2]) => never
-234:9 1 => 1
-234:25 0 => 0
-234:29 1 => 1
-234:28 -1 => -1
-234:32 'a' => 'a'
-234:14 array_fill(0, -1, 'a') => never
-235:9 2 => 2
-235:27 1 => 1
-235:26 [1] => array{1}
-235:31 0 => 0
-235:14 array_chunk([1], 0) => never
-236:9 3 => 3
-236:25 'a' => 'a'
-236:31 1 => 1
-236:30 -1 => -1
-236:14 str_repeat('a', -1) => never
-237:32 'x' => 'x'
-237:37 false => false
-237:44 512 => 512
-237:49 JSON_THROW_ON_ERROR => 4194304
-237:20 json_decode('x', false, 512, JSON_THROW_ON_ERROR) => never
-232:12 match ($case) {
+235:9 '{"a":1}' => '{"a":1}'
+235:20 true => true
+235:1 decoded('{"a":1}', true) => array<mixed>
+235:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+236:9 'x' => 'x'
+236:14 false => false
+236:1 decoded('x', false) => array<mixed>
+236:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+238:18 enforced int $case
+240:19 $case => int
+241:9 0 => 0
+241:29 'a' => 'a'
+241:28 ['a'] => array{'a'}
+241:36 1 => 1
+241:39 2 => 2
+241:35 [1, 2] => array{1, 2}
+241:14 array_combine(['a'], [1, 2]) => never
+242:9 1 => 1
+242:25 0 => 0
+242:29 1 => 1
+242:28 -1 => -1
+242:32 'a' => 'a'
+242:14 array_fill(0, -1, 'a') => never
+243:9 2 => 2
+243:27 1 => 1
+243:26 [1] => array{1}
+243:31 0 => 0
+243:14 array_chunk([1], 0) => never
+244:9 3 => 3
+244:25 'a' => 'a'
+244:31 1 => 1
+244:30 -1 => -1
+244:14 str_repeat('a', -1) => never
+245:32 '"\ud800"' => '"\\ud800"'
+245:44 false => false
+245:51 512 => 512
+245:56 JSON_THROW_ON_ERROR => 4194304
+245:20 json_decode('"\ud800"', false, 512, JSON_THROW_ON_ERROR) => never
+240:12 match ($case) {
         0 => array_combine(['a'], [1, 2]),
         1 => array_fill(0, -1, 'a'),
         2 => array_chunk([1], 0),
         3 => str_repeat('a', -1),
-        default => json_decode('x', false, 512, JSON_THROW_ON_ERROR),
+        default => json_decode('"\ud800"', false, 512, JSON_THROW_ON_ERROR),
     } => never
-232:5 scope $case: int
-241:14 0 => 0
-241:6 $case = 0 => 0
-241:17 $case => int<0, max>
-241:25 5 => 5
-241:17 $case < 5 => bool
-241:28 $case => int<0, 4>
-241:28 $case++ => int<0, 4>
-243:17 $case => int<0, 4>
-243:9 refused($case) => mixed
-243:9 enforced refused($case)
-243:9 scope $argv: non-empty-list<string>, $argc: int<1, max>, $case: int<0, 4>
-242:5 scope $argv: non-empty-list<string>, $argc: int<1, max>, $case: int<0, 4>
-241:37 scope $argv: non-empty-list<string>, $argc: int<1, max>, $case: int<0, 4>
-241:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+240:5 scope $case: int
+249:14 0 => 0
+249:6 $case = 0 => 0
+249:17 $case => int<0, max>
+249:25 5 => 5
+249:17 $case < 5 => bool
+249:28 $case => int<0, 4>
+249:28 $case++ => int<0, 4>
+251:17 $case => int<0, 4>
+251:9 refused($case) => mixed
+251:9 enforced refused($case)
+251:9 scope $argv: non-empty-list<string>, $argc: int<1, max>, $case: int<0, 4>
+250:5 scope $argv: non-empty-list<string>, $argc: int<1, max>, $case: int<0, 4>
+249:37 scope $argv: non-empty-list<string>, $argc: int<1, max>, $case: int<0, 4>
+249:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 literalcalls.php:27:23 invalid-argument argument $keys of array_combine expects array<int|string>, array{1.5, 1.0, null, false, '7'} given
 literalcalls.php:22:36 unused-local-parameter LiteralCalls\arrays never uses its parameter $filled
 literalcalls.php:105:9 impossible-haystack-value 'a' in the haystack of array_search never equals the needle, which is 'b'
@@ -12145,10 +12169,10 @@ literalcalls.php:114:9 impossible-haystack-value '1' in the haystack of array_se
 literalcalls.php:116:9 impossible-haystack-value 1 in the haystack of array_search never equals the needle, which is '1e1'
 literalcalls.php:117:9 impossible-haystack-value 'a' in the haystack of array_search never equals the needle, which is null
 literalcalls.php:121:9 impossible-haystack-value 'q' in the haystack of array_search never equals the needle, which is int
-literalcalls.php:233:35 invalid-argument argument $values of array_combine expects array{mixed}, array{1, 2} given
-literalcalls.php:234:28 invalid-argument argument $count of array_fill expects int<0, max>, -1 given
-literalcalls.php:235:31 invalid-argument argument $length of array_chunk expects int<1, max>, 0 given
-literalcalls.php:236:30 invalid-argument argument $times of str_repeat expects int<0, max>, -1 given
+literalcalls.php:241:35 invalid-argument argument $values of array_combine expects array{mixed}, array{1, 2} given
+literalcalls.php:242:28 invalid-argument argument $count of array_fill expects int<0, max>, -1 given
+literalcalls.php:243:31 invalid-argument argument $length of array_chunk expects int<1, max>, 0 given
+literalcalls.php:244:30 invalid-argument argument $times of str_repeat expects int<0, max>, -1 given
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 6:26 enforced bool $flag
 8:18 'i' => 'i'
