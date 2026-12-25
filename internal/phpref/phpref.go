@@ -9,6 +9,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -41,7 +42,7 @@ const (
 	msgCommandFailed = "%s: %v"
 	msgOutsideRange  = "skipping %s: PHP %s is outside the lexer's %s to %s"
 	msgNoPHP         = "no PHP %s to %s with the tokenizer extension (set " + tokenizersEnvVar + " to commands separated by '" + commandSeparator + "')"
-	msgRunFailed     = "running PHP %s: %v"
+	msgRunFailed     = "running PHP %s: %v at %s\n%s"
 	corpusMissing    = "the corpus isn't installed: run composer install in testdata/corpus"
 	corpusVendorDir  = "testdata/corpus/vendor"
 	iniShortOpenTag  = "short_open_tag=0"
@@ -189,16 +190,17 @@ func (php PHP) Run(t testing.TB, script string, sources map[string]string, args 
 		if err == nil {
 			break
 		}
+		names = slices.DeleteFunc(names, func(name string) bool {
+			_, done := results[name]
+			return done
+		})
 		if fatal == token.TextNone {
-			t.Fatalf(msgRunFailed, php.Version, err)
-		}
-		remaining := names[:0]
-		for _, name := range names {
-			if _, done := results[name]; !done {
-				remaining = append(remaining, name)
+			var exit *exec.ExitError
+			if !errors.As(err, &exit) {
+				t.Fatal(err)
 			}
+			t.Fatalf(msgRunFailed, php.Version, err, names[:min(len(names), 1)], exit.Stderr)
 		}
-		names = remaining
 	}
 	return results
 }
