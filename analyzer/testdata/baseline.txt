@@ -1318,6 +1318,7 @@
 1 unused-constructor-parameter "unpacking.php" "App\\Unpacking\\Target::__construct never uses its parameter $values"
 1 invalid-argument "unresolvabletemplates.php" "argument $callback of array_filter expects (callable(never): bool)|null, 'strlen' given"
 1 invalid-return-statement "unresolvabletemplates.php" "UnresolvableTemplates\\opt returns UnresolvableTemplates\\Box<T|null>, declared UnresolvableTemplates\\Box<T>"
+1 possibly-invalid-return-statement "unresolvabletemplates.php" "UnresolvableTemplates\\wrap returns array|array<K, V>, declared array<K, V>|array{V}"
 2 unreachable-code "unresolvabletemplates.php" "code after id is unreachable"
 10 redundant-condition "unresolvabletemplates.php" "is_int($i) is always true"
 1 redundant-condition "unresolvabletemplates.php" "is_int($z) is always true"

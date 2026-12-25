@@ -1617,6 +1617,7 @@ unpacking.php:110:8 invalid-argument-unpacking the arguments of Closure unpack i
 unpacking.php:116:11 invalid-argument-unpacking the arguments of Closure(int ...=): 1 unpack int, which is not iterable
 unpacking.php:116:5 unused-expression the result of this expression is not used
 unresolvabletemplates.php:18:1 required-template-after-optional template type V of UnresolvableTemplates\wrap has no default but follows K, which has one
+unresolvabletemplates.php:18:21 possibly-invalid-return-statement UnresolvableTemplates\wrap returns array|array<K, V>, declared array<K, V>|array{V}
 unresolvabletemplates.php:30:20 invalid-return-statement UnresolvableTemplates\opt returns UnresolvableTemplates\Box<T|null>, declared UnresolvableTemplates\Box<T>
 unresolvabletemplates.php:46:1 missing-return-type UnresolvableTemplates\run has no return type
 unresolvabletemplates.php:47:7 redundant-condition is_int($i) is always true

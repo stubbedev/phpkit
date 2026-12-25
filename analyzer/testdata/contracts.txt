@@ -397,6 +397,11 @@ typealiases.php:242:1 invalid-type-alias type alias Taken of TypeAliases\AliasTr
 typealiases.php:242:7 trait-unused trait TypeAliases\AliasTrait is used by no analysed class, so its methods are not analysed
 typealiases.php:247:1 invalid-type-alias type alias Taken of TypeAliases\AliasInterface has the name of the class TypeAliases\Taken
 typealiases.php:252:1 invalid-type-alias type alias Taken of TypeAliases\AliasEnum has the name of the class TypeAliases\Taken
+unknownkeysbesidetemplates.php:13:5 possibly-invalid-return-statement untypedKeys returns array<mixed, mixed>|array<TKey, TValue>, declared array<TKey, TValue>
+unknownkeysbesidetemplates.php:23:1 missing-iterable-value-type namedKeys has parameter $other with no value type in iterable type array
+unknownkeysbesidetemplates.php:25:5 possibly-invalid-return-statement namedKeys returns array|array<TKey, int>, declared array<string, int>
+unknownkeysbesidetemplates.php:35:1 missing-iterable-value-type anyKeys has parameter $other with no value type in iterable type array
+unknownkeysbesidetemplates.php:45:1 missing-iterable-value-type knownKeys has parameter $other with no value type in iterable type array
 unknowntraits.php:3:21 non-existent-class class UnknownTraits\GoneT does not exist
 unknowntraits.php:5:16 non-existent-class class UnknownTraits\GoneU does not exist
 unknowntraits.php:6:52 non-existent-class class UnknownTraits\Guarded does not exist
