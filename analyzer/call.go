@@ -1471,6 +1471,9 @@ func (a *Analyzer) fitting(template, value types.Type, inner []bound) types.Type
 	if a.allOf(value, fits) {
 		return value
 	}
+	if limit.Kind() == types.KindArrayKey && a.anyOf(value, unboundTemplate) {
+		return types.Type{}
+	}
 	if value = a.filter(value, fits); isUnknown(value) || value.Kind() == types.KindNever {
 		return types.Type{}
 	}

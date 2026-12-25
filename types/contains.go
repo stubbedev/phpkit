@@ -806,10 +806,21 @@ func (c *Checker) keyIn(container, key Type) bool {
 		key = c.known.arrayKey
 	case isFreeTemplate(key):
 		return c.holdsEveryKey(container)
+	case key.IsUnion() && holdsFreeTemplate(key):
+		return c.keysIn(container, key)
 	case c.accepting && c.strictMixed != NoStrictMixed && key.UnprovenKey():
 		return isMixed(container) || c.strictMixed == ExplicitStrictMixed && c.holdsEveryKey(container)
 	}
 	return c.contains(container, key)
+}
+
+func (c *Checker) keysIn(container, union Type) bool {
+	for at := range union.NumAtoms() {
+		if !c.keyIn(container, union.Atom(at)) && !c.contains(container, union.Atom(at)) {
+			return false
+		}
+	}
+	return true
 }
 
 func (c *Checker) holdsEveryKey(container Type) bool {

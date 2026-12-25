@@ -3538,6 +3538,8 @@ iterationkinds.php:19:20 overwritten-foreach-value foreach value $x is overwritt
 iterationkinds.php:20:20 overwritten-foreach-value foreach value $x is overwritten before it is read
 iterationkinds.php:21:26 overwritten-foreach-value foreach value $x is overwritten before it is read
 iterationkinds.php:22:20 overwritten-foreach-value foreach value $x is overwritten before it is read
+joinedkeys.php:51:14 invalid-argument argument $values of JoinedKeys\numbered expects array<int, string>, array<int|K, string> given
+joinedkeys.php:63:5 invalid-return-statement JoinedKeys\lost returns array<int|K, V>, declared array<K, V>
 joinedthis.php:22:20 invalid-template-variance template type T is declared covariant but occurs in invariant position in property JoinedThis\Fun::$function
 joinedthis.php:43:46 redundant-condition $this->function instanceof Arr is always true
 joinedthis.php:53:29 redundant-condition $this->function instanceof Met is always true
