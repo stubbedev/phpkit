@@ -4863,6 +4863,7 @@ objectoffsets.php:25:9 invalid-array-access offset 'config' accessed on Objectof
 objectoffsets.php:25:9 mixed-array-access offset 'a' accessed on mixed
 objectoffsets.php:26:14 invalid-argument argument $type of Objectoffsets\show expects Objectoffsets\Nothing, Objectoffsets\App&ArrayAccess given
 objectoffsets.php:27:14 invalid-argument argument $type of Objectoffsets\show expects Objectoffsets\Nothing, mixed given
+objectoffsets.php:28:9 mixed-array-access offset 'b' accessed on mixed
 objectoffsets.php:29:14 invalid-argument argument $type of Objectoffsets\show expects Objectoffsets\Nothing, mixed given
 objectoffsets.php:34:9 invalid-array-access offset 'x' accessed on Objectoffsets\App
 objectoffsets.php:34:9 mixed-array-access offset 'a' accessed on mixed
@@ -4870,6 +4871,16 @@ objectoffsets.php:35:14 invalid-argument argument $type of Objectoffsets\show ex
 objectoffsets.php:37:14 invalid-argument argument $type of Objectoffsets\show expects Objectoffsets\Nothing, 'x' given
 objectoffsets.php:38:9 invalid-offset-write offset 'y' cannot be written to 'x'
 objectoffsets.php:39:14 invalid-argument argument $type of Objectoffsets\show expects Objectoffsets\Nothing, mixed given
+objectparts.php:38:23 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string|null given
+objectparts.php:39:23 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
+objectparts.php:41:23 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string|null given
+objectparts.php:46:9 invalid-array-access offset 0 accessed on callable
+objectparts.php:47:18 mixed-conversion interpolation cannot convert mixed
+objectparts.php:57:23 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
+objectparts.php:59:23 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
+objectparts.php:61:27 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
+objectparts.php:65:27 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, class-string|object given
+objectparts.php:66:27 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-falsy-string given
 objectshapeacceptance.php:39:9 invalid-property-assignment-value property $nested of ObjectShapeAcceptance\Holder expects object{inner: object{on: bool}}, class@anonymoustestdata/reference/objectshapeacceptance.php:1001 given
 objectshapeacceptance.php:46:9 invalid-property-assignment-value property $number of ObjectShapeAcceptance\Holder expects object{n: int}, class@anonymoustestdata/reference/objectshapeacceptance.php:1144 given
 objectshapeacceptance.php:49:9 invalid-property-assignment-value property $number of ObjectShapeAcceptance\Holder expects object{n: int}, class@anonymoustestdata/reference/objectshapeacceptance.php:1232 given

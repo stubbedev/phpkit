@@ -582,7 +582,6 @@ destructuringtargets.php:54:12 invalid-destructuring destructuring string, which
 destructuringtargets.php:55:25 invalid-destructuring destructuring array<int>|int, which might be no array
 destructuringtargets.php:56:24 invalid-destructuring destructuring 1|2, which might be no array
 destructuringtargets.php:57:10 invalid-destructuring destructuring null, which might be no array
-destructuringtargets.php:21:1 void-without-effects Checks\DestructuringTargets\f returns nothing and has no effects
 dynamicproperties.php:9:17 unread-property private property Checks\DynamicProperties\ListedNames::$first is never read
 dynamicproperties.php:10:17 unread-property private property Checks\DynamicProperties\ListedNames::$second is never read
 dynamicproperties.php:11:17 unread-property private property Checks\DynamicProperties\ListedNames::$other is never read

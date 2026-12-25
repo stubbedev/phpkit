@@ -373,7 +373,7 @@ func (a *Analyzer) composedNatively(e ast.Expr, t types.Type, sources nativeSour
 		case a.anyOf(array.native, isObject):
 			return a.fetchedNatively(array, access{kind: methodAccess, name: methodOffsetGet}, sources)
 		}
-		return a.offsetValue(d, array.native, a.evaluated(d.Dim(), mark).native)
+		return a.offsetValue(offsetSiteOf(d), array.native, a.evaluated(d.Dim(), mark).native)
 	case ast.KindClassConstFetch:
 		if fetchedOnVariable(e) {
 			return a.classOfObject(a.evaluated(ast.Narrow[ast.ClassConstFetch](e).Class(), mark).native)

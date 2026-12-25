@@ -1564,6 +1564,7 @@ builtinresults.php:9:1 missing-iterable-value-type BuiltinResults\results return
 146:23 $callback => (callable&array)|(callable&ArrayAccess)|callable-string
 146:33 1 => 1
 146:23 $callback[1] => mixed
+146:23 enforced $callback[1]
 146:12 "{$class}@{$callback[1]}" => non-falsy-string
 146:5 scope $callback: (callable&array)|(callable&ArrayAccess)|callable-string, $class: mixed
 146:5 paths $callback[0]: mixed, $is_string($callback[0]): bool

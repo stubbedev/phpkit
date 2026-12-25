@@ -1617,7 +1617,13 @@ func (a *Analyzer) destructure(target ast.Expr, value valued, s *scope) {
 			a.literalKey(key, item.Key())
 		}
 		a.destructuredOffset(value.typ, key, target.Span())
-		bound := value.each(func(t types.Type) types.Type { return a.destructured(t, a.arena.CastKey(key)) })
+		site := offsetSite{node: target.ID(), span: target.Span(), key: item.Value().Span()}
+		bound := value.each(func(t types.Type) types.Type {
+			if a.anyOf(t, func(atom types.Type) bool { return !isArray(atom) && a.offsetAccessible(atom) }) {
+				return a.offsetValue(site, t, key)
+			}
+			return a.destructured(t, a.arena.CastKey(key))
+		})
 		a.assign(item.Value(), bound, s)
 		a.mixedItem(item.Value(), value.typ, bound.typ, s)
 		if a.rec != nil && item.Value().Kind() == ast.KindVariable {
@@ -2752,7 +2758,7 @@ func (a *Analyzer) dimFetchOn(d ast.ArrayDimFetch, array types.Type, s *scope) t
 	if !isUnknown(array) || !a.typeless(d.Array(), s) && !a.indexed(d.Array(), s) {
 		a.offsetRead(d, array, key, s)
 	}
-	return a.offsetValue(d, array, key)
+	return a.offsetValue(offsetSiteOf(d), array, key)
 }
 
 // writesBeneathTested tells whether an offset of the one read is written while
@@ -2770,7 +2776,7 @@ func (a *Analyzer) writesBeneathTested(d ast.ArrayDimFetch, s *scope) bool {
 	return ok && held.bound.tested()
 }
 
-func (a *Analyzer) offsetValue(d ast.ArrayDimFetch, array, key types.Type) types.Type {
+func (a *Analyzer) offsetValue(at offsetSite, array, key types.Type) types.Type {
 	if array.IsNil() || array.Kind() == types.KindNever {
 		return array
 	}
@@ -2797,9 +2803,9 @@ func (a *Analyzer) offsetValue(d ast.ArrayDimFetch, array, key types.Type) types
 			}
 		case types.KindNamed:
 			if a.infersFromValidParts() && a.undefinedRead == issetRead {
-				a.offsetCall(atom, methodOffsetExists, d, key, types.Type{})
+				a.offsetCall(atom, methodOffsetExists, at, key, types.Type{})
 			}
-			t, ok := a.offsetCall(atom, methodOffsetGet, d, key, types.Type{})
+			t, ok := a.offsetCall(atom, methodOffsetGet, at, key, types.Type{})
 			if !ok && a.offsetAccessible(atom) {
 				return a.arena.Mixed(types.MixedAny)
 			}
@@ -2815,14 +2821,14 @@ func (a *Analyzer) offsetValue(d ast.ArrayDimFetch, array, key types.Type) types
 		case types.KindIntersection:
 			v, ok := a.callableArrayElement(atom, a.arena.CastKey(key))
 			if !ok {
-				v = a.intersectedOffset(d, atom, key)
+				v = a.intersectedOffset(at, atom, key)
 			}
 			if v.IsNil() {
 				return types.Type{}
 			}
 			a.typeBuf = append(a.typeBuf, v)
 		case types.KindTemplate:
-			v := a.offsetValue(d, atom.Bound(), key)
+			v := a.offsetValue(at, atom.Bound(), key)
 			if v.IsNil() {
 				return types.Type{}
 			}
@@ -2841,14 +2847,14 @@ func (a *Analyzer) offsetValue(d ast.ArrayDimFetch, array, key types.Type) types
 	return a.arena.Union(a.typeBuf[mark:]...)
 }
 
-func (a *Analyzer) intersectedOffset(d ast.ArrayDimFetch, intersection, key types.Type) types.Type {
+func (a *Analyzer) intersectedOffset(at offsetSite, intersection, key types.Type) types.Type {
 	var shared types.Type
 	for i := range intersection.Len() {
 		member := intersection.At(i)
-		if !isArray(member) && !isTemplate(member) {
+		if !isArray(member) && !isTemplate(member) && (member.Kind() != types.KindNamed || !a.offsetAccessible(member)) {
 			continue
 		}
-		switch v := a.offsetValue(d, member, key); {
+		switch v := a.offsetValue(at, member, key); {
 		case v.IsNil():
 		case shared.IsNil():
 			shared = v
@@ -2912,7 +2918,20 @@ func (a *Analyzer) hasArrayAccess(k codex.Class) bool {
 	return ok
 }
 
-func (a *Analyzer) offsetCall(object types.Type, method string, d ast.ArrayDimFetch, key, value types.Type) (types.Type, bool) {
+type offsetSite struct {
+	node      ast.NodeID
+	span, key ast.Span
+}
+
+func offsetSiteOf(d ast.ArrayDimFetch) offsetSite {
+	site := offsetSite{node: d.ID(), span: d.Span(), key: d.Span()}
+	if !d.Dim().IsNil() {
+		site.key = d.Dim().Span()
+	}
+	return site
+}
+
+func (a *Analyzer) offsetCall(object types.Type, method string, at offsetSite, key, value types.Type) (types.Type, bool) {
 	declared, ok := a.classNamed(object.Class())
 	if !ok {
 		return types.Type{}, false
@@ -2932,14 +2951,10 @@ func (a *Analyzer) offsetCall(object types.Type, method string, d ast.ArrayDimFe
 	if key.IsNil() {
 		key = a.arena.Null()
 	}
-	keySpan := d.Span()
-	if !d.Dim().IsNil() {
-		keySpan = d.Dim().Span()
-	}
 	mark := len(a.argBuf)
-	a.argBuf = append(a.argBuf, argument{typ: key, span: keySpan})
+	a.argBuf = append(a.argBuf, argument{typ: key, span: at.key})
 	if !value.IsNil() {
-		a.argBuf = append(a.argBuf, argument{typ: value, span: d.Span()})
+		a.argBuf = append(a.argBuf, argument{typ: value, span: at.span})
 	}
 	args := a.argBuf[mark:len(a.argBuf):len(a.argBuf)]
 	defer a.dropArguments(args)
@@ -2947,8 +2962,8 @@ func (a *Analyzer) offsetCall(object types.Type, method string, d ast.ArrayDimFe
 		outer := a.silence(argumentListCodes)
 		defer func() { a.silent = outer }()
 	}
-	defer a.leaveCallee(a.enterCallee(d.ID()))
-	return a.callLookup(MethodCall, k, look, object, args, d.Span()), true
+	defer a.leaveCallee(a.enterCallee(at.node))
+	return a.callLookup(MethodCall, k, look, object, args, at.span), true
 }
 
 func (a *Analyzer) offsetWrite(d ast.ArrayDimFetch, container, key, value types.Type, s *scope) {
@@ -2970,7 +2985,7 @@ func (a *Analyzer) offsetWrite(d ast.ArrayDimFetch, container, key, value types.
 	a.checkOffsetWrite(d, container, key, value, s)
 	for i := range container.NumAtoms() {
 		if atom := container.Atom(i); atom.Kind() == types.KindNamed {
-			a.offsetCall(atom, methodOffsetSet, d, key, value)
+			a.offsetCall(atom, methodOffsetSet, offsetSiteOf(d), key, value)
 		}
 	}
 }
