@@ -94,6 +94,7 @@ precision redundant-isset                         0 / 0       100.0%
 precision invalid-destructuring                   0 / 0       100.0%
 precision invalid-ancestor-type                   0 / 0       100.0%
 precision excess-type-arguments                   0 / 0       100.0%
+precision invalid-offset-unset                    0 / 0       100.0%
 precision invalid-array-unpacking                 0 / 0       100.0%
 precision unresolvable-argument-type              0 / 0       100.0%
 precision invalid-step-operand                    1 / 1       100.0%

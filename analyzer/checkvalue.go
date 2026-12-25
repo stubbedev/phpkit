@@ -1132,11 +1132,15 @@ func (a *Analyzer) checkUnsetOffset(d ast.ArrayDimFetch, s *scope) bool {
 	key := a.expr(d.Dim(), read)
 	a.quiet--
 	a.release(read)
-	if isUnknown(container) || isUnknown(key) || !a.lacksOffset(container, key) {
+	if isUnknown(container) || !a.unsetsText(container) && (isUnknown(key) || !a.lacksOffset(container, key)) {
 		return false
 	}
 	a.report(typed(InvalidOffsetUnset, d.Span(), key.String(), container))
 	return true
+}
+
+func (a *Analyzer) unsetsText(container types.Type) bool {
+	return a.infersFromValidParts() && a.anyOf(container, isString)
 }
 
 func (a *Analyzer) lacksOffset(container, key types.Type) bool {

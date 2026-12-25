@@ -1639,6 +1639,13 @@ unreadarguments.php:18:65 invalid-argument argument $string of strlen expects st
 unreadarguments.php:19:61 mixed-array-access offset 'a' accessed on mixed
 unreadarguments.php:19:45 non-existent-method method object::run() does not exist
 unreadarguments.php:20:56 mixed-array-access offset 'a' accessed on mixed
+unsetcharacters.php:14:15 invalid-offset-unset offset mixed cannot be unset on string
+unsetcharacters.php:14:15 mixed-array-offset the key used on $this->value has an unknown type
+unsetcharacters.php:15:15 invalid-offset-unset offset 0 cannot be unset on string
+unsetcharacters.php:16:15 invalid-offset-unset offset 0 cannot be unset on string|null
+unsetcharacters.php:17:15 invalid-offset-unset offset 0 cannot be unset on int
+unsetcharacters.php:18:15 invalid-offset-unset offset 0 cannot be unset on string
+unsetcharacters.php:25:15 invalid-offset-unset offset 'a' cannot be unset on array<string, string>|string
 unsetproperties.php:16:18 mixed-property-access property $c accessed on mixed
 unsetproperties.php:16:28 mixed-array-access offset 'q' accessed on mixed
 unsetproperties.php:16:28 mixed-property-access property $e accessed on mixed

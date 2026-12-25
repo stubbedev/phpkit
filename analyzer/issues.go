@@ -947,7 +947,7 @@ const (
 	psalmInvalidClone                           = "InvalidClone"
 	psalmInvalidPassByReference                 = "InvalidPassByReference"
 	psalmReservedWord                           = "ReservedWord"
-	psalmInvalidOffsetUnset                     = ""
+	psalmInvalidOffsetUnset                     = psalmInvalidArrayAssignment
 	psalmEmptyIterator                          = ""
 	psalmInvalidArrayUnpacking                  = psalmInvalidOperand
 	psalmInvalidArgumentUnpacking               = ""
