@@ -58,7 +58,7 @@ func (a *Analyzer) nameAcceptedBy(callable, name types.Type, certainty trinary) 
 	if !ok {
 		return acceptsAll
 	}
-	fit := a.accepts(callable, a.arena.MapSignature(a.calleeCallable(c, types.CallableSpec{}), sameType, a.neverIfUnknown))
+	fit := a.acceptsNamed(callable, a.arena.MapSignature(a.calleeCallable(c, types.CallableSpec{}), sameType, a.neverIfUnknown))
 	if fit == acceptsSome && a.cb.Builtin(c.member.File()) {
 		return acceptsAll
 	}

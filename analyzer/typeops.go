@@ -269,6 +269,34 @@ func (a *Analyzer) iterate(t types.Type) (types.Type, types.Type) {
 }
 
 func (a *Analyzer) accepts(declared, given types.Type) acceptance {
+	if a.infersFromValidParts() && a.anyOf(given, mayRefuseArguments) {
+		declared = a.expand(declared)
+		others := a.filter(given, func(atom types.Type) bool { return !mayRefuseArguments(atom) || !overfeeds(declared, atom) })
+		switch {
+		case others == given:
+		case others.Kind() == types.KindNever, a.acceptsNamed(declared, others) == acceptsNone:
+			return acceptsNone
+		default:
+			return acceptsSome
+		}
+	}
+	return a.acceptsNamed(declared, given)
+}
+
+func mayRefuseArguments(t types.Type) bool {
+	return t.Kind() == types.KindCallable && t.Form() == types.AnyCallable && t.HasSignature() && (t.Len() == 0 || !t.At(t.Len()-1).Variadic())
+}
+
+func overfeeds(declared, callable types.Type) bool {
+	for d := range declared.Atoms() {
+		if !scalarOrNull(d) && (d.Kind() != types.KindCallable || !d.HasSignature() || d.Len() <= callable.Len()) {
+			return false
+		}
+	}
+	return true
+}
+
+func (a *Analyzer) acceptsNamed(declared, given types.Type) acceptance {
 	if isUnknown(declared) || given.IsNil() || a.uncheckedMixed(given) {
 		return acceptsAll
 	}

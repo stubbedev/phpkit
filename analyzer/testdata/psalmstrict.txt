@@ -808,6 +808,10 @@ referencedparameters.php:34:5 possibly-invalid-return-statement ReferencedParame
 referencedparameters.php:27:22 invalid-return-declaration ReferencedParameters\nullable declares the return type string but returns string|null
 referencedparameters.php:39:23 missing-closure-parameter-type closure has parameter $out with no type
 referencedparameters.php:44:5 invalid-return-statement ReferencedParameters\untyped returns mixed, declared string
+refusedarguments.php:22:10 invalid-argument argument $callback of PsalmStrict\RefusedArguments\pair expects callable(string, int): mixed, callable(string): mixed given
+refusedarguments.php:23:14 invalid-argument argument $callback of PsalmStrict\RefusedArguments\optional expects (callable(string, int): mixed)|null, callable(string): mixed given
+refusedarguments.php:29:14 possibly-invalid-argument argument $callback of PsalmStrict\RefusedArguments\optional expects (callable(string, int): mixed)|null, (callable(string): mixed)|null given
+refusedarguments.php:35:10 possibly-invalid-argument argument $callback of PsalmStrict\RefusedArguments\pair expects callable(string, int): mixed, (callable(string): mixed)|(callable(string, int): mixed) given
 refusednulls.php:20:22 possibly-invalid-argument argument $node of Node::make expects Node, Node|null given
 refusednulls.php:22:9 possibly-invalid-return-statement Node::makeLate returns Node|null, declared Node
 refusednulls.php:17:50 invalid-return-declaration Node::makeLate declares the return type Node but returns Node|null
