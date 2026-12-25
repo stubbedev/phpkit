@@ -1202,12 +1202,8 @@ maskoperands.php:10:36 invalid-docblock-tag @param of Agreed\Maskoperands\T::$x 
 maskoperands.php:12:41 invalid-docblock-tag @param of Agreed\Maskoperands\T::$x has the type int-mask-of<int<0, 3>>, which no value can have
 maskoperands.php:13:45 invalid-docblock-tag @param of Agreed\Maskoperands\T::$x has the type int-mask-of<Agreed\Maskoperands\Missing::X_*>, which no value can have
 maskoperands.php:14:42 invalid-docblock-tag @param of Agreed\Maskoperands\T::$x has the type int-mask-of<Agreed\Maskoperands\A::NOPE_*>, which no value can have
-maskoperands.php:15:40 invalid-docblock-tag @param of Agreed\Maskoperands\T::$x has the type int-mask-of<Agreed\Maskoperands\A::NOPE>, which no value can have
 maskoperands.php:17:45 invalid-docblock-tag @param of Agreed\Maskoperands\T::$x has the type int-mask-of<key-of<Agreed\Maskoperands\A::S>>, which no value can have
 maskoperands.php:18:37 invalid-docblock-tag @param of Agreed\Maskoperands\T::$x has the type int-mask-of<Agreed\Maskoperands\A::*>, which no value can have
-maskoperands.php:21:37 invalid-docblock-tag @param of Agreed\Maskoperands\T::$x has the type int-mask<Agreed\Maskoperands\A::NOPE>, which no value can have
-maskoperands.php:22:40 invalid-docblock-tag @param of Agreed\Maskoperands\T::$x has the type int-mask<Agreed\Maskoperands\Missing::X>, which no value can have
-maskoperands.php:23:43 invalid-docblock-tag @param of Agreed\Maskoperands\T::$x has the type int-mask<1, Agreed\Maskoperands\Missing::X>, which no value can have
 matchtags.php:3:11 missing-iterable-value-type Agreed\Matchtags\R::m return type with no value type in iterable type array
 matchtags.php:5:3 mismatching-docblock-var-type @var of $m is array{k: list<int>}, which the assigned array{0: list<string>, k: list<'a'>, 1: list<'a'>, 2: list<''|'b'>} does not allow
 maybearguments.php:10:80 invalid-argument argument $i of Agreed\Maybearguments\Coll::__construct expects iterable<array-key, mixed>|null, mixed given
