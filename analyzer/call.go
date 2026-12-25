@@ -130,6 +130,7 @@ type declared struct {
 	name     string
 	at       ast.Span
 	kind     CallKind
+	lambda   ast.Expr
 	ok       bool
 }
 
@@ -290,11 +291,27 @@ func (a *Analyzer) readsReference(d declared, i int, name string) bool {
 }
 
 func (a *Analyzer) refusesUndefined(d declared, i int, name string) bool {
-	if !d.ok || a.cb.Builtin(d.member.File()) {
-		return false
+	var native types.Type
+	switch {
+	case !d.ok:
+		native = a.lambdaNative(d.lambda, i, name)
+	case !a.cb.Builtin(d.member.File()):
+		p, _ := callee{params: a.declaredParams(d)}.paramFor(i, name)
+		native = p.native
 	}
-	p, ok := callee{params: a.declaredParams(d)}.paramFor(i, name)
-	return ok && !p.native.IsNil() && a.neverNull(a.expand(p.native))
+	return !native.IsNil() && a.neverNull(a.expand(native))
+}
+
+func (a *Analyzer) lambdaNative(lambda ast.Expr, i int, name string) types.Type {
+	if lambda.IsNil() {
+		return types.Type{}
+	}
+	for at, p := range lambdaParams(lambda).All() {
+		if name == token.TextNone && (at == i || p.Variadic() && at < i) || name != token.TextNone && ast.VariableName(a.src.Text, p.Var()) == name {
+			return codex.ParamNative(a.arena, a.native(p.Type()), p.Default(), a.src.Text)
+		}
+	}
+	return types.Type{}
 }
 
 func isLambda(e ast.Expr) bool {
@@ -2147,7 +2164,9 @@ func (a *Analyzer) call(c ast.Call, s *scope) types.Type {
 			}
 			return a.closureOf(callable)
 		}
-		args := a.arguments(c.Args(), s, a.valueDeclared(callable, c.Span()))
+		called := a.valueDeclared(callable, c.Span())
+		called.lambda = c.Callee()
+		args := a.arguments(c.Args(), s, called)
 		defer a.dropArguments(args)
 		a.observeCaptures(c.Callee(), s)
 		a.invoked(callable, args)
