@@ -117,15 +117,14 @@ func (c *Checker) AcceptsJointly(dst *Arena, container, input Type, strict Stric
 	return c.Subtract(dst, input, container, cases).Kind() == KindNever
 }
 
-func (c *Checker) enter() {
-	if c.depth == 0 {
-		c.related = related{}
-	}
-	c.depth++
-}
+func (c *Checker) enter() { c.depth++ }
 
 func (c *Checker) leave() {
-	if c.depth--; c.depth == 0 && c.scratch.Len() > scratchLimit {
+	if c.depth--; c.depth > 0 {
+		return
+	}
+	c.related.forget()
+	if c.scratch.Len() > scratchLimit {
 		c.scratch.Reset()
 		c.known = knownIn(c.scratch)
 	}
@@ -149,10 +148,7 @@ func (c *Checker) contains(container, input Type) bool {
 		return held
 	}
 	held := c.containsAtoms(container, input)
-	if c.related.contained == nil {
-		c.related.contained = map[typePair]bool{}
-	}
-	c.related.contained[r] = held
+	keepRelated(&c.related.contained, r, held)
 	return held
 }
 

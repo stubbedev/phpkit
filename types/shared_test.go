@@ -19,6 +19,8 @@ const (
 	intersecting    = "intersecting"
 	describing      = "describing"
 	sharedPasses    = 8
+	reusedAllocs    = 0
+	errKeptAllocs   = "relating two types again took %v allocations, want %d"
 	errRelatedAgain = "relating two types took %d steps, relating them %d times took %d"
 	errSharedGrowth = "%s a type of %d levels took %d steps, one of %d levels %d"
 )
@@ -90,17 +92,18 @@ func TestTypesHeldTwiceAtEveryLevelAreReadOnce(t *testing.T) {
 	}
 }
 
+func relatedValues(a *types.Arena, class string) types.Type {
+	values := make([]types.Type, manyLevels)
+	for i := range values {
+		values[i] = nested(a, a.Array(a.IntLit(int64(i)), a.Named(class, types.Exact), types.MaybeEmpty), manyLevels)
+	}
+	return nested(a, a.Named(class, types.Exact), manyLevels, values...)
+}
+
 func TestTypesRelatedAgainAreComparedOnce(t *testing.T) {
 	h := &wideHierarchy{}
 	a, c := types.NewArena(), types.NewChecker(h)
-	of := func(class string) types.Type {
-		values := make([]types.Type, manyLevels)
-		for i := range values {
-			values[i] = nested(a, a.Array(a.IntLit(int64(i)), a.Named(class, types.Exact), types.MaybeEmpty), manyLevels)
-		}
-		return nested(a, a.Named(class, types.Exact), manyLevels, values...)
-	}
-	container, input := of(selfClass), of(parentClass)
+	container, input := relatedValues(a, selfClass), relatedValues(a, parentClass)
 	steps := func(passes int) int {
 		defer c.Relate().Done()
 		h.compared = 0
@@ -111,5 +114,14 @@ func TestTypesRelatedAgainAreComparedOnce(t *testing.T) {
 	}
 	if once, again := steps(1), steps(sharedPasses); once == 0 || again > linearGrowth*once {
 		t.Errorf(errRelatedAgain, once, sharedPasses, again)
+	}
+}
+
+func TestRelationsReuseWhatTheyKeptBefore(t *testing.T) {
+	a, c := types.NewArena(), types.NewChecker(&wideHierarchy{})
+	container, input := relatedValues(a, selfClass), relatedValues(a, parentClass)
+	allocs := testing.AllocsPerRun(sharedPasses, func() { c.Contains(container, input) })
+	if allocs > reusedAllocs {
+		t.Errorf(errKeptAllocs, allocs, reusedAllocs)
 	}
 }

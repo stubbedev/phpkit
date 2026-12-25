@@ -1,6 +1,9 @@
 package types
 
-const sharedAfter = 1 << 12
+const (
+	sharedAfter   = 1 << 12
+	reusedRelated = 1 << 14
+)
 
 type shared struct {
 	steps int
@@ -46,6 +49,28 @@ type related struct {
 	steps     int
 	contained map[typePair]bool
 	met       map[typePair]Type
+}
+
+func (r *related) forget() {
+	if r.steps > sharedAfter {
+		r.contained, r.met = emptied(r.contained), emptied(r.met)
+	}
+	r.steps = 0
+}
+
+func emptied[V any](held map[typePair]V) map[typePair]V {
+	if len(held) > reusedRelated {
+		return nil
+	}
+	clear(held)
+	return held
+}
+
+func keepRelated[V any](held *map[typePair]V, pair typePair, v V) {
+	if *held == nil {
+		*held = map[typePair]V{}
+	}
+	(*held)[pair] = v
 }
 
 func (c *Checker) mode() checkMode {

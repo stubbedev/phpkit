@@ -44,10 +44,7 @@ func (c *Checker) intersect(dst *Arena, x, y Type) Type {
 		return met
 	}
 	met := c.intersectUnions(dst, x, y)
-	if c.related.met == nil {
-		c.related.met = map[typePair]Type{}
-	}
-	c.related.met[r] = met
+	keepRelated(&c.related.met, r, met)
 	return met
 }
 
