@@ -26,6 +26,7 @@ const (
 	lineUnnamed   = indent + "writes unnamed properties"
 	bodyLends     = "lends"
 	lineFluent    = indent + "returns $this"
+	lineGetter    = indent + "returns a property"
 	lineMalformed = indent + "has a malformed doc"
 	lineChained   = indent + "returns $this if %v do"
 	lineStored    = indent + "stores parameter %d in %s"
@@ -67,6 +68,9 @@ func describeBodies(f *codex.File) description {
 			}
 			if m.Body()&codex.ReturnsThis != 0 {
 				d.add(lineFluent)
+			}
+			if m.Body()&codex.ReturnsProperty != 0 {
+				d.add(lineGetter)
 			}
 			if m.Body()&codex.MalformedDoc != 0 {
 				d.add(lineMalformed)

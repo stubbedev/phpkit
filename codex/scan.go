@@ -503,6 +503,18 @@ func (s *scanner) body(body ast.Block) (bodyRecord, BodyFlags) {
 	return bodyRecord{writes: writes, replaces: s.since(int(writes.first), int(writes.first)+replaced), calls: kept(s.called), lambdaWrites: kept(s.lambdaWrites), lambdaCalls: kept(s.lambdaCalled), parentCalls: kept(s.parentCalled), lent: kept(s.lent)}, flags
 }
 
+func (s *scanner) returnsProperty(body ast.Block) bool {
+	if body.IsNil() || body.Stmts().Len() != 1 {
+		return false
+	}
+	returned, ok := ast.As[ast.Return](body.Stmts().At(0))
+	if !ok {
+		return false
+	}
+	fetch, ok := ast.As[ast.PropertyFetch](returned.Value())
+	return ok && IsThis(fetch.Object(), s.src) && fetch.Name().Kind() == ast.KindIdentifierExpr
+}
+
 func (s *scanner) keepBody(b bodyRecord) uint32 {
 	if b == noBody {
 		return 0
@@ -900,6 +912,9 @@ func (s *scanner) method(m ast.Method) {
 	body, bodyFlags := s.body(m.Body())
 	body.handed = s.handed(m, bodyFlags)
 	s.keptReferences(m.Params(), s.f.params[r.params.first:], m.Body())
+	if m.Params().Len() == 0 && s.returnsProperty(m.Body()) {
+		bodyFlags |= ReturnsProperty
+	}
 	r.body, r.bodyFlags = s.keepBody(body), r.bodyFlags|bodyFlags
 	if len(s.chained) > 0 {
 		s.chainedBy = append(s.chainedBy, chainedReturn{member: len(s.f.members), calls: s.since(len(s.chainedCalls), len(s.chainedCalls)+len(s.chained))})

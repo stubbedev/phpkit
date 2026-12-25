@@ -133,9 +133,29 @@ func (a *Analyzer) impure(callee codex.Member, class codex.Class, args []argumen
 		return
 	}
 	a.impurity |= impurity
-	if a.fn.pure && a.enabled.has(ImpureFunctionCall) && !a.weaklyPure(callee, class, args) {
+	if (a.fn.pure || a.mutates(callee, class)) && a.enabled.has(ImpureFunctionCall) && !a.weaklyPure(callee, class, args) {
 		a.report(named(ImpureFunctionCall, at, a.fn.subject.String()))
 	}
+}
+
+func (a *Analyzer) mutates(callee codex.Member, class codex.Class) bool {
+	if a.inheritsPurity() || a.fn.member == (codex.Member{}) || a.fn.lambda || a.fn.member.Doc()&codex.MutationFree == 0 || class == (codex.Class{}) || a.cb.Builtin(callee.File()) {
+		return false
+	}
+	return contractOf(callee, class.Decl()).Allowed()&^codex.ReadsProperties != 0 && (!constructor(callee) || !setsOnlyThis(callee))
+}
+
+func setsOnlyThis(m codex.Member) bool {
+	if m.Body()&(codex.RunsOutside|codex.WritesUnnamed) != 0 {
+		return false
+	}
+	for range m.Calls() {
+		return false
+	}
+	for range m.ParentCalls() {
+		return false
+	}
+	return true
 }
 
 func (a *Analyzer) unknownCallee(at ast.Span) {
@@ -171,6 +191,9 @@ func (a *Analyzer) weaklyPure(m codex.Member, class codex.Class, args []argument
 	if pure, _ := a.purityOf(m, class); pure || m.Body()&codex.WeaklyPure != 0 || a.meetsConditions(m, args) {
 		return true
 	}
+	if !a.inheritsPurity() && m.Body()&codex.ReturnsProperty != 0 {
+		return true
+	}
 	if !a.cb.Builtin(m.File()) {
 		return false
 	}
@@ -191,7 +214,7 @@ func (a *Analyzer) purityOf(m codex.Member, class codex.Class) (pure, known bool
 		owner = look.Declaring().Doc()
 	}
 	for ancestor := range class.Ancestors() {
-		if doc&(codex.Pure|codex.Impure) != 0 {
+		if doc&(codex.Pure|codex.Impure) != 0 || !a.inheritsPurity() {
 			break
 		}
 		if overridden, ok := ancestor.DeclaredMethod(m.Name()); ok && overridden.Visibility() != symbols.Private && !a.cb.Builtin(overridden.File()) {
@@ -200,6 +223,8 @@ func (a *Analyzer) purityOf(m codex.Member, class codex.Class) (pure, known bool
 	}
 	return declaredPurity(doc, owner, constructor(m) || m.Type().Kind() != types.KindVoid)
 }
+
+func (a *Analyzer) inheritsPurity() bool { return !a.infersFromValidParts() }
 
 func (a *Analyzer) checkedPure(m codex.Member, class codex.Class) bool {
 	pure, known := a.purityOf(m, class)

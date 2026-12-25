@@ -112,6 +112,16 @@ names.php:39:5 missing-override-attribute method App\Names\Child::offsetExists()
 names.php:41:5 missing-override-attribute method App\Names\Child::offsetGet() overrides an inherited member but is not marked #[Override]
 names.php:43:5 missing-override-attribute method App\Names\Child::offsetSet() overrides an inherited member but is not marked #[Override]
 names.php:45:5 missing-override-attribute method App\Names\Child::offsetUnset() overrides an inherited member but is not marked #[Override]
+purity.php:63:5 immutable-dependency Whole::negated may change more than Number::negated, which it overrides, allows
+purity.php:69:5 immutable-dependency Whole::doubled may change more than Number::doubled, which it overrides, allows
+purity.php:63:5 missing-override-attribute method Whole::negated() overrides an inherited member but is not marked #[Override]
+purity.php:69:5 missing-override-attribute method Whole::doubled() overrides an inherited member but is not marked #[Override]
+purity.php:77:16 impure-function-call pure Whole::made calls impure code
+purity.php:77:35 impure-function-call pure Whole::made calls impure code
+purity.php:77:70 impure-function-call pure Whole::made calls impure code
+purity.php:84:19 impure-function-call pure Whole::read calls impure code
+purity.php:92:9 impure-function-call pure Whole::read calls impure code
+purity.php:93:9 impure-function-call pure Whole::read calls impure code
 runtime.php:12:26 invalid-docblock phpdoc: expected ">", found "*"
 runtime.php:32:5 missing-override-attribute method Runtime\Sources::malformed() overrides an inherited member but is not marked #[Override]
 runtime.php:26:55 mixed-assignment $value takes a value whose type is unknown
@@ -124,4 +134,6 @@ handedclosures.php:70:9 unused-pure-result calling App\HandedClosures\nestedHook
 handedclosures.php:71:9 unused-pure-result calling App\HandedClosures\anything on its own has no effect: it is pure and its result is not used
 handedclosures.php:72:9 unused-pure-result calling App\HandedClosures\anything on its own has no effect: it is pure and its result is not used
 handedclosures.php:73:9 unused-pure-result calling App\HandedClosures\same on its own has no effect: it is pure and its result is not used
+purity.php:93:9 unused-pure-result calling computed on its own has no effect: it is pure and its result is not used
+purity.php:94:9 unused-pure-result calling kept on its own has no effect: it is pure and its result is not used
 runtime.php:40:9 unused-pure-result calling malformed on its own has no effect: it is pure and its result is not used

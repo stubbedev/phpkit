@@ -76,6 +76,7 @@ const (
 	OnlyReads
 	StatesWritingThis
 	Throws
+	ReturnsProperty
 )
 
 const statedEffects = WeaklyPure | StatesWritingThis
