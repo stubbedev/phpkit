@@ -988,6 +988,9 @@ lentvalues.php:53:5 non-existent-function function PHPStan\dumpType does not exi
 lentvalues.php:58:5 non-existent-function function PHPStan\dumpType does not exist
 lentvalues.php:62:5 non-existent-function function PHPStan\dumpType does not exist
 lentvalues.php:72:5 non-existent-function function PHPStan\dumpType does not exist
+listtests.php:8:12 redundant-condition array_is_list($values) is always true
+listtests.php:14:12 impossible-condition array_is_list($values) is always false
+listtests.php:32:12 redundant-condition array_is_list($values) is always true
 looseequal.php:7:9 redundant-condition 1 == '1' is always true
 looseequal.php:10:9 impossible-condition 'abc' == 0 is always false
 looseequal.php:13:9 redundant-condition null == false is always true

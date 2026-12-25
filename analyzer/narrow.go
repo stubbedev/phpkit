@@ -2184,8 +2184,11 @@ func (a *Analyzer) trackExisting(array, index ast.Expr, offset types.Type, s *sc
 }
 
 func (a *Analyzer) narrowList(args ast.ArgList, s *scope) {
-	list := a.arena.List(a.arena.Mixed(types.MixedAny), types.MaybeEmpty)
-	a.refine(args.Args().At(0).Value(), s, refinement{to: list})
+	a.refine(args.Args().At(0).Value(), s, refinement{to: a.anyList()})
+}
+
+func (a *Analyzer) anyList() types.Type {
+	return a.arena.List(a.arena.Mixed(types.MixedAny), types.MaybeEmpty)
 }
 
 func (a *Analyzer) narrowOffset(d ast.ArrayDimFetch, offset types.Type, s *scope) {

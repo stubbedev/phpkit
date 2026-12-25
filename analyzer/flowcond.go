@@ -756,6 +756,17 @@ func (a *Analyzer) reportedSide(e ast.Expr, truth types.Truth) bool {
 	return truth != types.MaybeTruthy && (!a.checked(e) || isCall(e) || a.features&FeatureReportConditionsOnce != 0)
 }
 
+func (a *Analyzer) listTruth(args ast.ArgList, mark int) types.Truth {
+	if args.Args().Len() == 0 {
+		return types.MaybeTruthy
+	}
+	tested := a.evaluated(args.Args().At(0).Value(), mark)
+	if !a.known(tested.typ) {
+		return types.MaybeTruthy
+	}
+	return a.related(tested, certain(a.anyList()), a.flow.natively, a.relation)
+}
+
 func (a *Analyzer) callTruth(e ast.Expr, mark int, s *scope) types.Truth {
 	if name, args, ok := a.calledFunction(e); ok {
 		switch name {
@@ -771,6 +782,8 @@ func (a *Analyzer) callTruth(e ast.Expr, mark int, s *scope) types.Truth {
 			return a.isATruth(args, mark)
 		case functionIsSubclassOf:
 			return a.isSubclassTruth(args, mark)
+		case functionArrayIsList:
+			return a.listTruth(args, mark)
 		}
 		if name == functionIsCallable && args.Args().Len() > 0 && args.Args().At(0).Value().Kind() == ast.KindArray {
 			return a.pairTruth(args.Args().At(0).Value(), mark)

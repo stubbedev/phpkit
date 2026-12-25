@@ -2140,6 +2140,7 @@ versionchecks.php:12:36 redundant-condition $this instanceof V is always true
 versionchecks.php:12:72 unreachable-code code after if is unreachable
 versionchecks.php:13:45 redundant-condition is_string($s) is always true
 versionchecks.php:13:76 unreachable-code code after if is unreachable
+versionchecks.php:14:71 redundant-condition array_is_list($s) is always true
 versionchecks.php:14:106 unreachable-code code after if is unreachable
 versionchecks.php:15:45 redundant-condition in_array('a', ['a', 'b'], true) is always true
 versionchecks.php:15:94 unreachable-code code after if is unreachable
