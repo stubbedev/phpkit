@@ -26,15 +26,19 @@ const (
 	functionMbStrstr      = "mb_strstr"
 )
 
-type containingArgs struct{ haystack, needle int }
+type containingArgs struct {
+	haystack, needle int
+	onlyAnswers      bool
+}
 
 var (
 	haystackFirst      = containingArgs{haystack: 0, needle: 1}
+	haystackHasNeedle  = containingArgs{haystack: 0, needle: 1, onlyAnswers: true}
 	containingFunction = map[string]containingArgs{
 		functionFnmatch:       {haystack: 1, needle: 0},
-		functionStrContains:   haystackFirst,
-		functionStrStartsWith: haystackFirst,
-		functionStrEndsWith:   haystackFirst,
+		functionStrContains:   haystackHasNeedle,
+		functionStrStartsWith: haystackHasNeedle,
+		functionStrEndsWith:   haystackHasNeedle,
 		functionStrpos:        haystackFirst,
 		functionStrrpos:       haystackFirst,
 		functionStripos:       haystackFirst,

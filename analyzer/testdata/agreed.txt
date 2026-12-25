@@ -1204,6 +1204,17 @@ repeatedcalls.php:16:327 invalid-argument argument $type of Agreed\shown expects
 repeatedcalls.php:18:1 too-wide-return-type Agreed\Repeatedcalls\fun never returns Agreed\Repeatedcalls\V, so it can be removed from the return type
 repeatedcalls.php:20:24 too-wide-return-type Agreed\Repeatedcalls\imp never returns Agreed\Repeatedcalls\V, so it can be removed from the return type
 repeatedcalls.php:20:24 impure-without-effects Agreed\Repeatedcalls\imp is marked as impure but has no effects
+repeatedconditions.php:10:2 missing-iterable-value-type Agreed\Repeatedconditions\Fa::g has parameter $a with no value type in iterable type array
+repeatedconditions.php:11:2 missing-iterable-value-type Agreed\Repeatedconditions\Fa::h has parameter $a with no value type in iterable type array
+repeatedconditions.php:12:2 missing-iterable-value-type Agreed\Repeatedconditions\Fa::i has parameter $a with no value type in iterable type array
+repeatedconditions.php:6:76 redundant-condition $this->b is always true
+repeatedconditions.php:6:95 possibly-undefined-variable variable $x might not be defined
+repeatedconditions.php:6:101 unreachable-code code after if is unreachable
+repeatedconditions.php:7:126 possibly-undefined-variable variable $x might not be defined
+repeatedconditions.php:10:98 possibly-undefined-variable variable $x might not be defined
+repeatedconditions.php:11:107 possibly-undefined-variable variable $x might not be defined
+repeatedconditions.php:12:103 possibly-undefined-variable variable $x might not be defined
+repeatedconditions.php:13:123 possibly-undefined-variable variable $x might not be defined
 shapekeys.php:3:11 missing-parameter-type Agreed\Shapekeys\M::__get has parameter $k with no type
 shapekeys.php:3:11 missing-return-type Agreed\Shapekeys\M::__get has no return type
 shapekeys.php:6:1 required-template-after-optional template type Z of Agreed\Shapekeys\R has no default but follows A, which has one

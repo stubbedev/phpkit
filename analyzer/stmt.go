@@ -617,6 +617,9 @@ func (a *Analyzer) ifStmt(i ast.If, s *scope) {
 	if subject, truthy, ok := a.subjectOf(i.Cond()); ok && n == 0 && !a.assigns(i.Then().Node(), subject) && !a.assigns(i.Else().Node(), subject) {
 		a.learned = learn(a.learned, subject, truthy, then, rest)
 		a.learned = learn(a.learned, subject, !truthy, rest, then)
+	} else if call, truthy, ok := a.answered(i.Cond()); ok && n == 0 && then.find(call) >= 0 && rest.find(call) >= 0 {
+		a.learned = learn(a.learned, call, truthy, then, rest)
+		a.learned = learn(a.learned, call, !truthy, rest, then)
 	}
 	a.absorb(then, rest)
 	a.release(rest)
@@ -641,15 +644,17 @@ func (a *Analyzer) leaveDocumented(s *scope, natively bool) {
 	s.dead = max(s.dead, documentedDead)
 }
 
-func (a *Analyzer) subjectOf(cond ast.Expr) (string, bool, bool) {
-	truthy := true
-	for {
-		u, ok := ast.As[ast.Unary](cond)
-		if !ok || u.Op() != token.Bang {
-			break
-		}
-		cond, truthy = u.Operand(), !truthy
+func (a *Analyzer) answered(cond ast.Expr) (string, bool, bool) {
+	cond, truthy := unnegated(cond, true)
+	if !isCall(cond) {
+		return token.TextNone, false, false
 	}
+	key, ok := a.pathOf(cond)
+	return key, truthy, ok
+}
+
+func (a *Analyzer) subjectOf(cond ast.Expr) (string, bool, bool) {
+	cond, truthy := unnegated(cond, true)
 	v, ok := ast.As[ast.Variable](cond)
 	if !ok {
 		return token.TextNone, false, false

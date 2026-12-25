@@ -1864,9 +1864,9 @@ builtinresults.php:9:1 missing-iterable-value-type BuiltinResults\results return
 259:17 $text => string|null
 259:9 $cast = $text => string|null
 259:9 scope $option: Inspect\Shortcut, $text: string|null, $direct: non-falsy-string?, $pos: int<0, max>|false, $remembered: non-falsy-string?
-259:9 paths $strpos($text ?? '', '|'): int<0, max>|false
+259:9 paths $strpos($text ?? '', '|'): int<0, max>|false, $str_contains((string) $text, '0'): true
 258:44 scope $option: Inspect\Shortcut, $text: string|null, $direct: non-falsy-string?, $pos: int<0, max>|false, $remembered: non-falsy-string?
-258:44 paths $strpos($text ?? '', '|'): int<0, max>|false
+258:44 paths $strpos($text ?? '', '|'): int<0, max>|false, $str_contains((string) $text, '0'): true
 258:5 scope $option: Inspect\Shortcut, $text: string|null, $direct: non-falsy-string?, $pos: int<0, max>|false, $remembered: non-falsy-string?
 258:5 paths $strpos($text ?? '', '|'): int<0, max>|false
 263:22 enforced string $subject

@@ -1870,10 +1870,10 @@ func (a *Analyzer) narrowKeyAbsence(c ast.Expr, s *scope) {
 }
 
 func (a *Analyzer) narrowsArguments(c ast.Expr) bool {
-	if _, _, ok := a.membershipCall(c); ok {
+	if at, _, ok := a.containingCall(c); ok && !at.onlyAnswers {
 		return true
 	}
-	if _, _, ok := a.containingCall(c); ok {
+	if _, _, ok := a.membershipCall(c); ok {
 		return true
 	}
 	name, _, ok := a.calledFunction(c)
