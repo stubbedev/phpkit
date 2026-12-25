@@ -115,6 +115,8 @@ initialized.php:81:21 uninitialized-property property OpensLazily::$stream has n
 initialized.php:81:21 unwritten-property private property OpensLazily::$stream is never written
 initialized.php:89:18 unset-property property class@anonymoustestdata/psalmrules/initialized.php:1601::$late has no default value and the constructor does not always set it
 initialized.php:90:22 uninitialized-property property class@anonymoustestdata/psalmrules/initialized.php:1601::$name has no default value and the constructor does not always set it
+keptmaximum.php:16:16 non-nullable-coalesce $this->max on the left side of ?? is always set and never null
+keptmaximum.php:33:22 impossible-isset $this->max in isset() is never set
 keys.php:10:19 unread-property private property Keys\Offsets::$held is never read
 keys.php:16:18 mixed-array-offset the key used on $row has an unknown type
 keys.php:18:17 mixed-array-offset the key used on array has an unknown type

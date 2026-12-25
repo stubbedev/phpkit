@@ -283,6 +283,15 @@ func (a *Analyzer) undefinedWithin(e ast.Expr, s *scope) setness {
 	return maybeSet
 }
 
+func (a *Analyzer) heldByProperty(e ast.Expr, p fetchedProperty, s *scope) types.Type {
+	if a.infersFromValidParts() {
+		if held, tracked := a.pathType(e, s); tracked {
+			return held
+		}
+	}
+	return a.propertyType(p.class, p.look, p.receiver)
+}
+
 type fetchedProperty struct {
 	class    codex.Class
 	look     codex.Lookup
@@ -302,7 +311,7 @@ func (a *Analyzer) propertySetness(e ast.Expr, check setCheck, found setness, s 
 		return maybeSet
 	}
 	if found == maybeSet {
-		found = check.holds(a, a.propertyType(p.class, p.look, p.receiver))
+		found = check.holds(a, a.heldByProperty(e, p, s))
 	}
 	if found == maybeSet || p.object.IsNil() {
 		return found
