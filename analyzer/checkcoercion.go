@@ -127,7 +127,7 @@ func (a *Analyzer) dependsOnItself() bool {
 }
 
 func (a *Analyzer) coercionOf(declared, given types.Type) coercion {
-	if isUnknown(declared) || declared.IsNil() || a.anyOf(declared, isTemplate) {
+	if isUnknown(declared) || declared.IsNil() || a.anyOf(declared, isTemplate) && !a.unsigned(given) {
 		return fitting
 	}
 	worst := fitting
