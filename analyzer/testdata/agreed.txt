@@ -1282,6 +1282,7 @@ mixedmatches.php:3:72 match-not-exhaustive match on $l does not handle mixed
 mixedmatches.php:4:81 match-not-exhaustive match on $o['x'] does not handle mixed
 mixedmatches.php:5:67 match-not-exhaustive match on true does not handle true
 mixedmatches.php:8:53 match-not-exhaustive match on json_decode($s) does not handle mixed
+mixedmatches.php:10:64 match-not-exhaustive match on $t does not handle T
 mixedoperands.php:6:1 missing-parameter-type App\MixedOperands\operands has parameter $none with no type
 mixedoperands.php:8:10 invalid-operand & on mixed and 5
 mixedoperands.php:9:10 invalid-operand + on mixed and 5

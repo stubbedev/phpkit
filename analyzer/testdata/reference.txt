@@ -5953,6 +5953,15 @@ templateclassnew.php:24:14 invalid-argument argument $values of PHPStan\dumpType
 templateconditions.php:9:88 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Templateconditions\Box<int|string> given
 templateconditions.php:13:83 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int|string given
 templateconditions.php:16:103 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int|string given
+templatematches.php:11:19 match-not-exhaustive match on $value does not handle T
+templatematches.php:20:19 match-not-exhaustive match on $value does not handle T
+templatematches.php:29:19 match-not-exhaustive match on $value does not handle T&(int<min, 0>|int<3, max>)
+templatematches.php:79:19 match-not-exhaustive match on $value does not handle T|null
+templatematches.php:103:19 match-not-exhaustive match on $value does not handle T&int
+templatematches.php:115:19 match-not-exhaustive match on $value does not handle T
+templatematches.php:128:56 match-not-exhaustive match on $value does not handle T
+templatematches.php:130:49 match-not-exhaustive match on $this->held does not handle T
+templatematches.php:134:47 match-not-exhaustive match on $box->held does not handle int<min, 0>|int<2, max>
 templatevartags.php:14:9 mismatched-var-tag @var of $key is int, which the assigned TValue does not allow
 templatevartags.php:28:9 mismatched-var-tag @var of $key is stdClass, which the assigned TObj does not allow
 templatevartags.php:35:9 mismatched-var-tag @var of $v is int, which the assigned TValue does not allow
