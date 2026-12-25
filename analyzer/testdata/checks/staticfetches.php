@@ -102,15 +102,16 @@ function tested(object $o): int
     return 2;
 }
 
-/**
- * @throws \Error
- */
 function exceptions(object $o): int
 {
     try {
-        $x = $o::$q;
-    } catch (\Exception $e) {
-        return 1;
+        try {
+            $x = $o::$q;
+        } catch (\Exception $e) {
+            return 1;
+        }
+    } catch (\Error $e) {
+        return 3;
     }
     return 2;
 }
