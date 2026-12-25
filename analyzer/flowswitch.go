@@ -123,11 +123,11 @@ func (m *switched) pass(a *Analyzer, value types.Type) {
 }
 
 func (a *Analyzer) refineCase(subject ast.Expr, to valued, s *scope) {
-	if !settled(to.typ) {
+	if to.typ.Kind() != types.KindNever && !settled(to.typ) {
 		return
 	}
 	native := a.withNativeOverflow(to)
-	if !settled(native) {
+	if native.Kind() != types.KindNever && !settled(native) {
 		native = a.arena.Mixed(types.MixedAny)
 	}
 	a.refine(subject, s, refinement{to: a.withOverflow(to), native: native, exact: true})

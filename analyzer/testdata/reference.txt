@@ -2961,6 +2961,35 @@ implieddifferences.php:42:20 impossible-condition $found === null is always fals
 implieddifferences.php:26:17 unread-variable variable $was is never read
 implieddifferences.php:66:9 non-boolean-condition if expects a boolean, list<1> given
 implieddifferences.php:54:17 unread-variable variable $was is never read
+impossiblecases.php:16:9 switch-type-mismatch a case of type 'c' never matches a subject of type 'a'|'b'
+impossiblecases.php:16:9 impossible-switch-case a case of type 'c' never matches the subject, which is 'a'|'b' here
+impossiblecases.php:20:22 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 'a' given
+impossiblecases.php:22:9 switch-type-mismatch a case of type 1 never matches a subject of type 'a'|'b'
+impossiblecases.php:22:9 impossible-switch-case a case of type 1 never matches the subject, which is 'b' here
+impossiblecases.php:26:22 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 'b' given
+impossiblecases.php:29:9 switch-type-mismatch a case of type null never matches a subject of type DateTimeImmutable
+impossiblecases.php:29:9 impossible-switch-case a case of type null never matches the subject, which is DateTimeImmutable here
+impossiblecases.php:33:22 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, DateTimeImmutable given
+impossiblecases.php:43:22 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 1|2 given
+impossiblecases.php:49:9 switch-type-mismatch a case of type 3 never matches a subject of type 1|2
+impossiblecases.php:49:9 impossible-switch-case a case of type 3 never matches the subject, which is 1|2 here
+impossiblecases.php:52:22 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 1 given
+impossiblecases.php:54:9 switch-type-mismatch a case of type 4 never matches a subject of type 1|2
+impossiblecases.php:54:9 impossible-switch-case a case of type 4 never matches the subject, which is 2 here
+impossiblecases.php:58:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 1|2|7 given
+impossiblecases.php:61:22 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, true given
+impossiblecases.php:63:9 redundant-switch-case a case of type false always matches the subject, which is false here
+impossiblecases.php:64:22 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, false given
+impossiblecases.php:66:9 switch-type-mismatch a case of type 1 never matches a subject of type bool
+impossiblecases.php:70:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, bool given
+impossiblecases.php:72:9 switch-type-mismatch a case of type 'a' never matches a subject of type int
+impossiblecases.php:72:9 impossible-switch-case a case of type 'a' never matches the subject, which is int here
+impossiblecases.php:76:22 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 1 given
+impossiblecases.php:79:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
+impossiblecases.php:86:22 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
+impossiblecases.php:91:22 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 1 given
+impossiblecases.php:93:9 switch-type-mismatch a case of type 1.5 never matches a subject of type int
+impossiblecases.php:94:22 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int<min, 0>|int<2, max> given
 inlineproperties.php:14:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<string, string|Stringable|false> given
 inlineproperties.php:14:36 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<string, string|Stringable|false> given
 inlineproperties.php:14:59 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<string, string|Stringable|false> given
