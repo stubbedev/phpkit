@@ -27,3 +27,15 @@ function known(string $class, string $checked, object $object): void
         get_class_vars($checked);
     }
 }
+
+/** @param class-string $class */
+function members(string $name, string|object $given, string $class, object $object): void
+{
+    new \ReflectionMethod($name, 'run');
+    new \ReflectionMethod($given, 'run');
+    new \ReflectionProperty($name, 'run');
+    new \ReflectionClassConstant($name, 'RUN');
+    new \ReflectionMethod($name);
+    new \ReflectionMethod($class, 'run');
+    new \ReflectionMethod($object, 'run');
+}

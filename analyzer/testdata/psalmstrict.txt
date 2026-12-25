@@ -385,6 +385,10 @@ namesofclasses.php:21:5 unused-pure-result calling get_class_methods on its own 
 namesofclasses.php:22:5 unused-pure-result calling get_class_methods on its own has no effect: it is pure and its result is not used
 namesofclasses.php:24:9 unused-pure-result calling get_parent_class on its own has no effect: it is pure and its result is not used
 namesofclasses.php:27:9 unused-pure-result calling get_class_vars on its own has no effect: it is pure and its result is not used
+namesofclasses.php:34:27 unproven-argument ReflectionMethod::__construct takes class-string, but string is given, and the call fails for the rest
+namesofclasses.php:35:27 unproven-argument ReflectionMethod::__construct takes class-string, but object|string is given, and the call fails for the rest
+namesofclasses.php:36:29 unproven-argument ReflectionProperty::__construct takes class-string, but string is given, and the call fails for the rest
+namesofclasses.php:37:34 unproven-argument ReflectionClassConstant::__construct takes class-string, but string is given, and the call fails for the rest
 newstatic.php:12:29 impossible-condition $of < 1 is always false
 newstatic.php:19:16 unsafe-new-static new static() in NewStatic\Odds is unsafe: a subclass can change the constructor
 newstatic.php:19:37 possibly-invalid-argument argument $of of NewStatic\Odds::__construct expects int<1, max>|null, int|null given
