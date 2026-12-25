@@ -143,7 +143,7 @@ func (a *Analyzer) checkReference(r reference, at ast.Span, s *scope) {
 
 func (a *Analyzer) checkReferenceHolds(r reference, at ast.Span, t types.Type) {
 	held, ok := a.referenceType(r, t)
-	if !ok || a.unknownWritten(held) || a.check.Contains(r.declared, held) {
+	if !ok || a.unknownWritten(held) || a.check.Contains(r.declared, held) || a.strict&StrictMaybes == 0 && held.Kind() == types.KindObject && a.accepts(r.declared, held) != acceptsNone {
 		return
 	}
 	a.reportFormatted(InvalidReferenceAssignment, at, []any{r.name, a.fn.subject.String(), r.declared.String(), held.String()})

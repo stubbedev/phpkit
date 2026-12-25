@@ -287,7 +287,7 @@ func (a *Analyzer) varTagOverlaps(native, annotated types.Type) bool {
 			}
 			nk, nv := a.keyValue(n)
 			tk, tv := a.keyValue(t)
-			return a.check.Intersect(a.arena, nk, tk).Kind() != types.KindNever && a.varTagOverlaps(nv, tv)
+			return tv.Kind() == types.KindNever || a.check.Intersect(a.arena, nk, tk).Kind() != types.KindNever && a.varTagOverlaps(nv, tv)
 		})
 	})
 }

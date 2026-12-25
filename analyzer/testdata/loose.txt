@@ -241,6 +241,11 @@ comparisons.php:44:10 invalid-comparison == compares float with array
 comparisons.php:44:10 impossible-condition $float == $array is always false
 comparisons.php:46:10 impossible-condition $intOrString == $array is always false
 comparisons.php:16:1 void-without-effects App\Comparisons\numbers returns nothing and has no effects
+declaredvalues.php:4:85 invalid-property-assignment-value property $rows of Loose\Declaredvalues\Nullish expects null, int given
+declaredvalues.php:4:116 invalid-argument argument $n of Loose\Declaredvalues\Nullish::given expects null, int given
+declaredvalues.php:5:56 unresolvable-constant the type of mode names the constant Loose\Declaredvalues\MissingClass::MODE, which does not exist
+declaredvalues.php:5:102 invalid-property-default the default of property $list of Loose\Declaredvalues\Unknowns is array{'a'}, which list<int> does not accept
+declaredvalues.php:5:161 invalid-property-default the default of property $map of Loose\Declaredvalues\Unknowns is array{a: 1, b: 'x'}, which array<string, int> does not accept
 intersectionparts.php:13:38 non-existent-method method Loose\Intersectionparts\Statement&Loose\Intersectionparts\Rows::toArray() does not exist
 intersectionparts.php:17:87 invalid-method-call method __invoke() called on array<int>|object
 intersectionparts.php:17:97 invalid-method-call method __invoke() called on array<int>|object
@@ -341,6 +346,16 @@ propertyoffsetwrites.php:37:40 invalid-property-assignment-value property $deep 
 propertyoffsetwrites.php:39:70 invalid-property-assignment-value property $deep of App\PropertyOffsetWrites\Holder expects array<string, array<string, int>>, non-empty-array<string, array<string, 's'|int>> given
 propertyoffsetwrites.php:40:59 invalid-property-assignment-value property $deep of App\PropertyOffsetWrites\Holder expects array<string, array<string, int>>, non-empty-array<string, array<string, 1.5|int>> given
 propertyoffsetwrites.php:41:41 invalid-property-assignment-value property $shape of App\PropertyOffsetWrites\Holder expects array{a: int, b: array{c: string}}, array{a: int, b: array{c: 1}} given
+referencedvalues.php:5:62 invalid-reference-assignment parameter &$u of Loose\Referencedvalues\a2 expects int, int|string given
+referencedvalues.php:6:51 invalid-reference-assignment parameter &$u of Loose\Referencedvalues\a3 expects Loose\Referencedvalues\W, Loose\Referencedvalues\U given
+referencedvalues.php:7:63 invalid-reference-assignment parameter &$u of Loose\Referencedvalues\a4 expects Loose\Referencedvalues\U, object|string given
+referencedvalues.php:8:64 invalid-reference-assignment parameter &$u of Loose\Referencedvalues\a5 expects array<int>, array given
+referencedvalues.php:9:61 invalid-reference-assignment parameter &$u of Loose\Referencedvalues\a6 expects int<0, 5>, int given
+referencedvalues.php:10:74 invalid-reference-assignment parameter &$u of Loose\Referencedvalues\a7 expects Loose\Referencedvalues\W, Loose\Referencedvalues\U given
+referencedvalues.php:10:92 invalid-reference-assignment parameter &$u of Loose\Referencedvalues\a7 expects Loose\Referencedvalues\W, Loose\Referencedvalues\W|null given
+referencedvalues.php:11:63 invalid-reference-assignment parameter &$u of Loose\Referencedvalues\a8 expects callable, string given
+referencedvalues.php:12:71 invalid-reference-assignment parameter &$u of Loose\Referencedvalues\a9 expects non-empty-string, string given
+referencedvalues.php:14:64 invalid-reference-assignment parameter &$u of Loose\Referencedvalues\a10 expects array<string, int>, array<int> given
 shapedreturns.php:31:16 invalid-argument argument $first of ShapedReturns\takesFirst expects array{string}, array<string, string> given
 stepoperands.php:13:14 invalid-step-operand ++ on string
 stepoperands.php:14:14 invalid-step-operand -- on string

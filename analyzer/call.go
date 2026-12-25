@@ -4158,12 +4158,12 @@ func (a *Analyzer) staticAccessOnOther(kind accessKind, name string, target clas
 		}
 		return
 	}
-	if source.Benevolent() || a.allOf(source, isString) {
-		return
-	}
 	checked := source
 	if a.strict&StrictNulls == 0 && !a.allOf(source, isNull) {
 		checked = withoutNull(a.arena, source)
+	}
+	if source.Benevolent() || a.allOf(checked, isString) {
+		return
 	}
 	classes, scalars := 0, 0
 	for atom := range checked.Atoms() {

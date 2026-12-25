@@ -946,7 +946,7 @@ func (a *Analyzer) defaults(where subject, declared types.Type, p codex.Param) {
 	if def.IsNil() || def.Kind() == types.KindNull || !a.enabled.has(InvalidParamDefault) || isUnknown(declared) || unresolved(def) {
 		return
 	}
-	if a.accepts(a.templateBounds(declared), def) != acceptsAll && !a.mismatched(p.Native(), declared) {
+	if a.accepts(a.boundsOnly(declared), def) != acceptsAll && !a.mismatched(p.Native(), declared) {
 		a.report(Issue{Code: InvalidParamDefault, Span: p.Span(), subject: where, name: p.Name(), types: [2]types.Type{def, declared}})
 	}
 }
@@ -960,7 +960,7 @@ func (a *Analyzer) propertyDefault(k codex.Class, m codex.Member) {
 	if look, ok := k.Property(m.Name()); ok && look.Member() == m {
 		declared = a.memberType(look)
 	}
-	if isUnknown(declared) || a.accepts(a.templateBounds(declared), def) == acceptsAll {
+	if isUnknown(declared) || a.accepts(a.boundsOnly(declared), def) != acceptsNone {
 		return
 	}
 	a.report(Issue{Code: InvalidPropertyDefault, Span: memberHead(m), subject: subject{name: k.Name()}, name: m.Name(), types: [2]types.Type{def, declared}})

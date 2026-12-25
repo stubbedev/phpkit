@@ -569,6 +569,17 @@ countedshapes.php:29:46 invalid-argument argument $type of Agreed\shown expects 
 countedshapes.php:29:74 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-array given
 countedshapes.php:30:3 missing-return-statement Agreed\Countedshapes\L::b can end without returning mixed
 countedshapes.php:36:88 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string given
+declareddefaults.php:21:24 invalid-param-default the default of $c of Agreed\Declareddefaults\g6 is array{1}, which list<T> does not accept
+declaredvalues.php:4:49 possibly-invalid-property-assignment-value property $rows of Agreed\Declaredvalues\Nullish expects null, int|null given
+declaredvalues.php:4:80 possibly-invalid-argument argument $n of Agreed\Declaredvalues\Nullish::given expects null, int|null given
+declaredvalues.php:4:85 invalid-property-assignment-value property $rows of Agreed\Declaredvalues\Nullish expects null, int given
+declaredvalues.php:4:116 invalid-argument argument $n of Agreed\Declaredvalues\Nullish::given expects null, int given
+declaredvalues.php:5:56 unresolvable-constant the type of mode names the constant Agreed\Declaredvalues\MissingClass::MODE, which does not exist
+declaredvalues.php:5:56 invalid-property-default the default of property $mode of Agreed\Declaredvalues\Unknowns is 1, which Agreed\Declaredvalues\MissingClass::MODE does not accept
+declaredvalues.php:5:102 invalid-property-default the default of property $list of Agreed\Declaredvalues\Unknowns is array{'a'}, which list<int> does not accept
+declaredvalues.php:5:161 invalid-property-default the default of property $map of Agreed\Declaredvalues\Unknowns is array{a: 1, b: 'x'}, which array<string, int> does not accept
+declaredvalues.php:9:69 invalid-method-call method provided() called on string|null
+declaredvalues.php:10:153 possibly-invalid-argument argument $callback of call_user_func_array expects callable, array{object, array-key} given
 documentedreturns.php:3:1 missing-type-arguments Agreed\Documentedreturns\f has parameter $a with generic ArrayObject but no type arguments
 documentedreturns.php:3:1 missing-type-arguments Agreed\Documentedreturns\f has parameter $rc with generic ReflectionClass but no type arguments
 documentedreturns.php:4:15 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, SimpleXMLElement|null given
@@ -1186,6 +1197,18 @@ provenmembers.php:36:54 non-existent-property property Agreed\Provenmembers\Temp
 randomranges.php:6:228 invalid-argument argument $min of rand expects int, string given
 randomranges.php:6:17 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{int<0, max>, int<0, max>, int<1, 5>, int<1, 5>, int<1, 9>, int<1, 9>, int<1, 9>, int<1, 9>, int<3, 5>, int, int<5, max>, 3, float<0.0, 1.0>, int, int} given
 randomranges.php:7:17 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{array{2}, array{a: 1, b: 2}, string, non-empty-string, non-empty-string, non-empty-string, 'bc', string, string} given
+referencedvalues.php:4:56 invalid-reference-assignment parameter &$u of Agreed\Referencedvalues\a1 expects Agreed\Referencedvalues\U, object given
+referencedvalues.php:5:62 invalid-reference-assignment parameter &$u of Agreed\Referencedvalues\a2 expects int, int|string given
+referencedvalues.php:6:51 invalid-reference-assignment parameter &$u of Agreed\Referencedvalues\a3 expects Agreed\Referencedvalues\W, Agreed\Referencedvalues\U given
+referencedvalues.php:7:63 invalid-reference-assignment parameter &$u of Agreed\Referencedvalues\a4 expects Agreed\Referencedvalues\U, object|string given
+referencedvalues.php:8:29 missing-iterable-value-type Agreed\Referencedvalues\a5 has parameter $o with no value type in iterable type array
+referencedvalues.php:8:64 invalid-reference-assignment parameter &$u of Agreed\Referencedvalues\a5 expects array<int>, array given
+referencedvalues.php:9:61 invalid-reference-assignment parameter &$u of Agreed\Referencedvalues\a6 expects int<0, 5>, int given
+referencedvalues.php:10:74 invalid-reference-assignment parameter &$u of Agreed\Referencedvalues\a7 expects Agreed\Referencedvalues\W, Agreed\Referencedvalues\U given
+referencedvalues.php:10:92 invalid-reference-assignment parameter &$u of Agreed\Referencedvalues\a7 expects Agreed\Referencedvalues\W, Agreed\Referencedvalues\W|null given
+referencedvalues.php:11:63 invalid-reference-assignment parameter &$u of Agreed\Referencedvalues\a8 expects callable, string given
+referencedvalues.php:12:71 invalid-reference-assignment parameter &$u of Agreed\Referencedvalues\a9 expects non-empty-string, string given
+referencedvalues.php:14:64 invalid-reference-assignment parameter &$u of Agreed\Referencedvalues\a10 expects array<string, int>, array<int> given
 regexcounts.php:6:63 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{non-falsy-string, non-empty-string, non-empty-string} given
 regexcounts.php:7:57 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{non-empty-string, non-empty-string} given
 regexcounts.php:12:33 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{array{non-empty-string, numeric-string}, array{non-empty-string, numeric-string}} given

@@ -49,7 +49,6 @@ doctypes.php:18:12 unresolvable-constant the type of mode names the constant App
 doctypes.php:26:54 unresolvable-constant the type of absent names the constant App\DocTypes\Types::ABSENT, which does not exist
 doctypes.php:26:5 unresolvable-constant the type of read names the constant App\DocTypes\Types::ABSENT, which does not exist
 doctypes.php:15:1 undefined-type-alias App\DocTypes\Types declares no type alias Unknown to import
-doctypes.php:18:12 invalid-property-default the default of property $mode of App\DocTypes\Imports is 1, which App\DocTypes\Imports::MISSING does not accept
 doctypes.php:24:8 invalid-return-declaration App\DocTypes\Imports::read declares the return type value-of<App\DocTypes\Types::ABSENT> but returns int
 documentedlambdas.php:26:33 mixed-assignment $error takes a value whose type is unknown
 documentedlambdas.php:37:13 mixed-property-coercion property $names expects array<int, string>, and nothing shows that non-empty-array<string> is one

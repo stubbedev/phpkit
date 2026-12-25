@@ -46,7 +46,9 @@ func (a *Analyzer) callableArray(shape types.Type) trinary {
 	}
 	target = a.expand(target)
 	switch {
-	case !a.anyOf(target, namesObject), !a.anyOf(method, func(t types.Type) bool { return isUnknown(t) || isTemplate(t) || isString(t) }):
+	case !a.anyOf(target, namesObject), !a.anyOf(method, func(t types.Type) bool {
+		return isUnknown(t) || isTemplate(t) || isString(t) || t.Kind() == types.KindArrayKey
+	}):
 		return trinaryNo
 	case !a.allOf(method, func(t types.Type) bool { return t.Kind() == types.KindStringLit }):
 		return trinaryMaybe

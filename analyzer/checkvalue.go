@@ -1526,7 +1526,7 @@ func (a *Analyzer) stepOperand(op token.Kind, t types.Type, at ast.Span) {
 func (a *Analyzer) steps(op token.Kind, atom types.Type) bool {
 	strictDecrement := a.cb.Version() >= token.PHP83
 	switch atom.Kind() {
-	case types.KindMixed, types.KindNumeric:
+	case types.KindMixed, types.KindNumeric, types.KindArrayKey:
 		return true
 	case types.KindNull:
 		return op == token.Increment || !strictDecrement

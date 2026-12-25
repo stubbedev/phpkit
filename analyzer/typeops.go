@@ -289,7 +289,7 @@ func (a *Analyzer) accepts(declared, given types.Type) acceptance {
 	if !a.anyOf(declared, callableKind) {
 		given = a.withoutOpaqueCallableParts(given)
 	}
-	if a.strict&StrictNulls == 0 && given.IsUnion() {
+	if a.strict&StrictNulls == 0 && given.IsUnion() && !isNull(declared) {
 		given = a.without(given, types.KindNull)
 	}
 	fits, opaque, misses := 0, 0, 0
