@@ -4565,6 +4565,17 @@ nullableoffsets.php:26:11 unread-variable variable $r is never read
 nullableoffsets.php:28:3 unused-assignment value assigned to $sh['a'] is never read
 nullableoffsets.php:34:94 possibly-undefined-array-index offset string might not exist on array<string, int>|null
 nullableoffsets.php:34:137 possibly-undefined-array-index offset 'x' might not exist on array<string, int>|null
+nullextensions.php:27:43 invalid-argument argument $width of ssh2_shell expects int, null given
+nullextensions.php:27:49 invalid-argument argument $height of ssh2_shell expects int, null given
+nullextensions.php:27:55 invalid-argument argument $width_height_type of ssh2_shell expects int, null given
+nullextensions.php:28:43 invalid-argument argument $width of ssh2_exec expects int, null given
+nullextensions.php:29:50 invalid-argument argument $overwrite of ssh2_publickey_add expects bool, null given
+nullextensions.php:29:56 invalid-argument argument $attributes of ssh2_publickey_add expects array, null given
+nullextensions.php:30:30 invalid-argument argument $row of sqlsrv_fetch expects int, null given
+nullextensions.php:30:36 invalid-argument argument $offset of sqlsrv_fetch expects int, null given
+nullextensions.php:31:56 invalid-argument argument $row of sqlsrv_fetch_array expects int, null given
+nullextensions.php:32:49 invalid-argument argument $row of sqlsrv_fetch_object expects int, null given
+nullextensions.php:33:40 invalid-argument argument $license_key of newrelic_start_transaction expects string, null given
 objectclassnames.php:23:9 redundant-condition $f::class !== G::class is always true
 objectclassnames.php:26:9 redundant-condition $f::class === F::class is always true
 objectclassnames.php:29:9 impossible-condition $g::class === F::class is always false

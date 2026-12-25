@@ -853,6 +853,27 @@ function memcache_add_server($memcache, $host, $port, $tcp_port, $persistent, $w
 /** @return ($errors_and_or_warnings is 0|1|2 ? array|null : false) */
 function sqlsrv_errors($errors_and_or_warnings = SQLSRV_ERR_ALL) {}
 
+/**
+ * @param string|null $class_name
+ * @param array|null $ctor_params
+ */
+function sqlsrv_fetch_object($stmt, $class_name, $ctor_params, $row, $offset) {}
+
+/**
+ * @param array|null $methods
+ * @param array|null $callbacks
+ */
+function ssh2_connect($host, $port, $methods, $callbacks) {}
+
+/**
+ * @param string|null $pty
+ * @param array|null $env
+ */
+function ssh2_exec($session, $command, $pty, $env, $width, $height, $width_height_type) {}
+
+/** @param array|null $env */
+function ssh2_shell($session, $termtype, $env, $width, $height, $width_height_type) {}
+
 /** @return object|false */
 function swoole_get_object_by_handle(int $handle) {}
 

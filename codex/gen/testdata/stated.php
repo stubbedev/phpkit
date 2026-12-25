@@ -19,3 +19,9 @@ class Pool
 
 /** @param callable $failed */
 function pool_add($pool, $host, callable $failed) {}
+
+/**
+ * @param int|null $width
+ * @param string $name
+ */
+function pool_size($pool, $width = null, $name = null, ?array $options = null) {}

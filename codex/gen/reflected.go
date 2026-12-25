@@ -179,7 +179,7 @@ func (c *callable) correct(actual *callable) {
 			continue
 		}
 		now := &params[at]
-		if _, value, given := strings.Cut(p.text, assign); given && strings.HasSuffix(now.text, unknownDefault) {
+		if _, value, given := strings.Cut(p.text, assign); given && strings.HasSuffix(now.text, unknownDefault) && (!strings.EqualFold(value, token.TextNull) || !documentsNull(p, tags, at)) {
 			now.text = strings.TrimSuffix(now.text, unknownDefault) + assign + value
 		}
 		switch {
@@ -207,6 +207,12 @@ func (c *callable) moved(from int, params []param) int {
 		return len(params)
 	}
 	return from
+}
+
+func documentsNull(p param, tags []tag, index int) bool {
+	return p.native != token.TextNone && statesNull(p.native) || slices.ContainsFunc(tags, func(t tag) bool {
+		return t.role == roleParam && t.index == index && statesNull(t.text)
+	})
 }
 
 func statesNull(text string) bool {
