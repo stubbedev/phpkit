@@ -197,7 +197,7 @@ func (a *Analyzer) valuesHanded(d declared, args []argument, s *scope) {
 		}
 		var keyBuf [aliasBuffer]string
 		for _, key := range a.appendHolders(keyBuf[:0], arg.value, depth, s) {
-			does := a.handling(d, args, i).of(can)
+			does := a.handling(d, args, i, s).of(can)
 			if a.refusesClosed(d, args, i) {
 				does &^= operates
 			}
@@ -298,7 +298,7 @@ func (a *Analyzer) valueHolder(e ast.Expr) (string, bool) {
 }
 
 // handling tells what a call may do with one of its arguments.
-func (a *Analyzer) handling(d declared, args []argument, i int) handling {
+func (a *Analyzer) handling(d declared, args []argument, i int, s *scope) handling {
 	if !d.ok {
 		callee, ok := a.knownCallee(d.callable)
 		if !ok {
@@ -308,7 +308,7 @@ func (a *Analyzer) handling(d declared, args []argument, i int) handling {
 	}
 	p, ok := memberParam(d.member, i, args[i].name)
 	if a.cb.Builtin(d.member.File()) {
-		return a.builtinHandling(d, args, i, p)
+		return a.builtinHandling(d, args, i, p, s)
 	}
 	if !ok {
 		return handlesAnyhow
@@ -320,7 +320,7 @@ func (a *Analyzer) handling(d declared, args []argument, i int) handling {
 	return given.handled(p.Name())
 }
 
-func (a *Analyzer) builtinHandling(d declared, args []argument, i int, p codex.Param) handling {
+func (a *Analyzer) builtinHandling(d declared, args []argument, i int, p codex.Param, s *scope) handling {
 	typ := a.arena.Import(p.Type())
 	switch {
 	case d.kind == FunctionCall && i == firstArg && traversingFunctions[d.member.Name()]:
@@ -333,20 +333,10 @@ func (a *Analyzer) builtinHandling(d declared, args []argument, i int, p codex.P
 		return operates
 	case d.kind != FunctionCall && a.anyOf(typ, a.mayGenerate):
 		return handlesGenerator
-	case !a.anyOf(typ, isCallable) && a.givenCallback(d, args):
-		return handlesAnyhow
+	case !a.anyOf(typ, isCallable):
+		return a.callbacksHandling(d, args, s)
 	}
 	return 0
-}
-
-func (a *Analyzer) givenCallback(d declared, args []argument) bool {
-	for i, arg := range args {
-		p, ok := memberParam(d.member, i, arg.name)
-		if ok && a.anyOf(a.arena.Import(p.Type()), isCallable) && !a.allOf(arg.typ, isNull) {
-			return true
-		}
-	}
-	return false
 }
 
 // givenHandling follows the body of a function to see what it does with its
@@ -628,7 +618,7 @@ func (a *Analyzer) givenAway(key string, does handling, s *scope) {
 
 // captured starts to follow the values that a closure captures.
 func (a *Analyzer) captured(c ast.Closure, inner *scope) *givenValues {
-	if !a.followsValues() || c.Uses().Len() == 0 {
+	if given := a.parametersGiven(c.Params(), inner); !given && (!a.followsValues() || c.Uses().Len() == 0) {
 		return nil
 	}
 	for _, use := range c.Uses().All() {
@@ -658,7 +648,7 @@ func (a *Analyzer) captureHandled(name string, at ast.Span, given *givenValues, 
 	does := given.handled(name).of(can)
 	if spent := s.spent(key) & can; spent != 0 {
 		a.breach(SpentValue, at, msgSpentHanded, a.fn.subject, spent.spent())
-	} else if does&spends != 0 && does&unsure == 0 {
+	} else if does&spends != 0 && does&unsure == 0 && at != a.calledNow {
 		a.breach(SpentValue, at, msgSpentAgain, token.TextVariablePrefix+name, does.spent())
 	}
 	a.handleValue(key, does, s)
@@ -680,7 +670,7 @@ func (a *Analyzer) arrowHandled(f ast.ArrowFunction, inner, s *scope) {
 			continue
 		}
 		s.enterState(state.key, key)
-		if !a.reportedWithin(f.Span(), codes(SpentValue), f.Span()) {
+		if f.Span() != a.calledNow && !a.reportedWithin(f.Span(), codes(SpentValue), f.Span()) {
 			a.breach(SpentValue, f.Span(), msgSpentAgain, token.TextVariablePrefix+root, state.entered.spent())
 		}
 	}

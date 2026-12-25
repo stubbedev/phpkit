@@ -886,7 +886,7 @@ func (a *Analyzer) assignHeld(as ast.Assign, value valued, s *scope) {
 		s.copyMethodGuards(s, object, name)
 		a.copyUndeclared(s, object, name, value.typ)
 	}
-	if isCall(origin) && !a.heldThrough(origin, name, s) || a.lentBy(origin) >= 0 {
+	if isCall(origin) && !a.heldThrough(origin, name, s) || a.lentBy(origin) >= 0 || a.followsValues() && isLambda(origin) {
 		s.hold(name, origin)
 	}
 	a.mirrorSource(as.Value(), name, value.typ, s)
@@ -3239,6 +3239,7 @@ func (a *Analyzer) closure(c ast.Closure, s *scope) types.Type {
 	held, _ := pass()
 	a.capturesHeld(c, refs, s)
 	a.closureKeeping(c)
+	a.lambdaHandled(c.Expr(), a.capturedGiven)
 	a.capturesHandled(c, a.capturedGiven, s)
 	a.capturedGiven = nil
 	a.closurePriced, a.sourced = priced, heldSource(held)
@@ -3432,6 +3433,7 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 	enclosing := a.fn
 	a.fn.returns, a.fn.declared, a.fn.yields, a.fn.generated = returns, types.Type{}, [2]types.Type{}, [2]types.Type{}
 	a.fn.head.returns = a.lambdaReturnSpan(f.ReturnType(), head, f.Span())
+	leaveGiven := a.arrowParametersGiven(f, inner)
 	unused := a.discard(f.Body())
 	a.closureParams, a.closureReturn = a.returnedParams(f.Body()), a.returnedReturn(f.Body())
 	inferred := a.sendExpr(f.Body(), inner, func() types.Type { return sent })
@@ -3461,6 +3463,7 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 		a.untypedLambdaReturn(f.ReturnType(), head, a.orMixed(returns), f.Span())
 	}
 	a.noteLeft(f.Expr(), a.lentFirst(f.Params(), f.Body().Node()), inner)
+	leaveGiven(inferred)
 	a.arrowHandled(f, inner, s)
 	a.arrowHolds(f, s)
 	a.release(inner)

@@ -47,18 +47,18 @@ func (a *Analyzer) readProperty(k codex.Class, name string) handling {
 	if _, depth := a.handleable(a.memberType(look)); depth > 0 {
 		return handlesAnyhow
 	}
-	does := a.propertyReadIn(k.Decl(), name)
+	does := a.propertyReadIn(k, k.Decl(), name)
 	for trait := range k.Decl().Traits() {
 		if t, ok := a.classNamed(trait); ok {
-			does |= a.propertyReadIn(t.Decl(), name)
+			does |= a.propertyReadIn(k, t.Decl(), name)
 		}
 	}
 	return does
 }
 
-func (a *Analyzer) propertyReadIn(in codex.ClassLike, name string) handling {
+func (a *Analyzer) propertyReadIn(k codex.Class, in codex.ClassLike, name string) handling {
 	defer a.enterFile(in.File())()
-	r := propertyReads{a: a, name: name}
+	r := propertyReads{a: a, class: k, name: name}
 	for _, m := range classDeclAt(a.tree, in.Span()).Members.All() {
 		ast.Walk(m.Node(), r.visit)
 	}
@@ -70,6 +70,7 @@ func (a *Analyzer) propertyReadIn(in codex.ClassLike, name string) handling {
 
 type propertyReads struct {
 	a               *Analyzer
+	class           codex.Class
 	name            string
 	reads, followed int
 	escapes         bool
@@ -115,6 +116,14 @@ func (r *propertyReads) visit(n ast.Node) bool {
 		if does, known := generatorMethods[strings.ToLower(method)]; literal && known {
 			r.follow(call.Object(), does)
 		}
+		if literal && codex.IsThis(call.Object(), src) {
+			r.ownCall(method, call.Args())
+		}
+	case ast.KindStaticCall:
+		call := ast.Narrow[ast.StaticCall](n)
+		if method, literal := codex.MemberName(call.Name(), src); literal && r.namesClass(call.Class()) {
+			r.ownCall(method, call.Args())
+		}
 	case ast.KindForeach:
 		f := ast.Narrow[ast.Foreach](n)
 		r.escapes = r.escapes || codex.IsThis(f.Subject(), src)
@@ -153,6 +162,7 @@ func (r *propertyReads) call(c ast.Call) {
 	}
 	fn, _ := r.a.cb.Function(name)
 	if !r.a.cb.Builtin(fn.File()) {
+		r.handed(declared{member: fn, name: name, kind: FunctionCall, ok: true}, args)
 		return
 	}
 	callback := false
@@ -169,8 +179,42 @@ func (r *propertyReads) call(c ast.Call) {
 	for i, arg := range args.Args().All() {
 		p, _ := memberParam(fn, i, arg.Name().Span().Text(r.a.src.Text))
 		if p.Flags()&symbols.ByRef == 0 && !arg.Unpack() {
-			r.follow(arg.Value(), r.a.builtinHandling(declared{member: fn, name: name, kind: FunctionCall, ok: true}, nil, i, p))
+			r.follow(arg.Value(), r.a.builtinHandling(declared{member: fn, name: name, kind: FunctionCall, ok: true}, nil, i, p, nil))
 		}
+	}
+}
+
+func (r *propertyReads) namesClass(e ast.Expr) bool {
+	src := r.a.src
+	src.In = codex.Enclosing{Self: r.class.Name()}
+	ref, ok := codex.ClassOf(e, src)
+	return ok && strings.EqualFold(ref.Name, r.class.Name())
+}
+
+func (r *propertyReads) ownCall(method string, args ast.ArgList) {
+	look, ok := r.class.Method(method)
+	if !ok || look.Visibility() != symbols.Private && look.Member().Flags()&symbols.Final == 0 && !r.a.cb.Final(r.class.Name()) {
+		return
+	}
+	r.handed(declared{member: look.Member(), look: look, class: r.class, name: method, kind: MethodCall, ok: true}, args)
+}
+
+func (r *propertyReads) handed(d declared, args ast.ArgList) {
+	var given *givenValues
+	for i, arg := range args.Args().All() {
+		if !r.names(arg.Value()) || arg.Unpack() {
+			continue
+		}
+		p, ok := memberParam(d.member, i, arg.Name().Span().Text(r.a.src.Text))
+		if !ok || p.Flags()&symbols.ByRef != 0 {
+			return
+		}
+		if given == nil {
+			if given = r.a.givenHandling(d); given == nil {
+				return
+			}
+		}
+		r.follow(arg.Value(), given.handled(p.Name()))
 	}
 }
 

@@ -2317,8 +2317,10 @@ func (a *Analyzer) call(c ast.Call, s *scope) types.Type {
 	if !ok {
 		handed := a.handed
 		a.handed = handedOver
+		now := a.calledNow
+		a.calledNow = c.Callee().Span()
 		callable := a.expr(c.Callee(), s)
-		a.handed = handed
+		a.handed, a.calledNow = handed, now
 		a.invocable(callable, c.Callee().Span(), s)
 		if object := a.without(callable, types.KindNull); a.allOf(object, a.invokableObject) {
 			return a.invokeObject(c, object, s)

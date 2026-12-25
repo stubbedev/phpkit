@@ -783,6 +783,26 @@ leftbyerrors.php:104:9 missing-throws-docblock LeftByErrors\Chain::third can thr
 leftbyerrors.php:110:12 uncaught-error TypeError can be thrown here, and nothing catches or declares it
 leftbyerrors.php:119:9 missing-throws-docblock LeftByErrors\rethrowsAll can throw Throwable, which it does not declare
 leftbyerrors.php:125:12 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+lookedatgenerators.php:35:118 redundant-condition $g instanceof \Iterator is always true
+lookedatgenerators.php:40:114 mixed-conversion echo cannot convert mixed
+lookedatgenerators.php:42:178 missing-throws-docblock LookedAtGenerators\mappedAndSpent can throw Exception, which it does not declare
+lookedatgenerators.php:43:202 missing-throws-docblock LookedAtGenerators\mappedAndSpentByClosure can throw Exception, which it does not declare
+lookedatgenerators.php:44:151 missing-throws-docblock LookedAtGenerators\mappedAndSpentByName can throw Exception, which it does not declare
+lookedatgenerators.php:45:96 missing-throws-docblock LookedAtGenerators\calledAndSpent can throw Exception, which it does not declare
+lookedatgenerators.php:46:128 missing-throws-docblock LookedAtGenerators\calledNowAndAgain can throw Exception, which it does not declare
+lookedatgenerators.php:47:102 missing-throws-docblock LookedAtGenerators\arrowNowAndAgain can throw Exception, which it does not declare
+lookedatgenerators.php:48:53 spent-value $g holds a generator that may have been iterated when the closure runs again
+lookedatgenerators.php:49:82 spent-value LookedAtGenerators\calledNowInLoop hands on a generator that may have been iterated
+lookedatgenerators.php:50:119 mixed-conversion echo cannot convert mixed
+lookedatgenerators.php:50:139 missing-throws-docblock LookedAtGenerators\calledNowArgumentAgain can throw Exception, which it does not declare
+lookedatgenerators.php:51:180 missing-throws-docblock LookedAtGenerators\mappedSame can throw Exception, which it does not declare
+lookedatgenerators.php:52:204 missing-throws-docblock LookedAtGenerators\mappedSameByClosure can throw Exception, which it does not declare
+lookedatgenerators.php:53:141 possible-integer-overflow int + int can leave the integer range and become a float
+lookedatgenerators.php:53:186 missing-throws-docblock LookedAtGenerators\mappedInner can throw Exception, which it does not declare
+lookedatproperties.php:27:34 spent-value $this->g is left holding a generator that may have been iterated, and whatever reads it next cannot use that
+lookedatproperties.php:35:34 spent-value $this->g is left holding a generator that may have been iterated, and whatever reads it next cannot use that
+lookedatproperties.php:40:95 missing-throws-docblock LookedAtProperties\drainedThere can throw Exception, which it does not declare
+lookedatproperties.php:41:96 missing-throws-docblock LookedAtProperties\drainedOwn can throw Exception, which it does not declare
 methodguards.php:36:9 non-existent-method method MethodGuards\Service::prepare() does not exist
 methodguards.php:42:13 non-existent-method method MethodGuards\Service::finish() does not exist
 namedkeepers.php:40:5 invalid-return-statement NamedKeepers\byText returns mixed, declared int
@@ -849,7 +869,6 @@ passedresources.php:6:51 unproven-call nothing shows that fwrite accepts these a
 passedresources.php:8:65 unproven-call nothing shows that fwrite accepts these arguments
 passedresources.php:10:54 unproven-call nothing shows that fwrite accepts these arguments
 passedresources.php:12:72 unproven-call nothing shows that fwrite accepts these arguments
-passedresources.php:14:90 unproven-call nothing shows that fwrite accepts these arguments
 passedresources.php:16:54 too-many-arguments fclose expects at most 1 arguments, 2 given
 passedresources.php:16:65 unproven-call nothing shows that fwrite accepts these arguments
 passedresources.php:18:48 invalid-argument argument $stream of fclose expects resource, mixed given
