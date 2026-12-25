@@ -559,6 +559,7 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 		a.rememberCondition(as, s)
 		return value.typ
 	}
+	before := len(a.issues)
 	if op == token.CoalesceEqual {
 		outer := a.enterUndefinedRead(issetRead)
 		a.silence(offsetCodes)
@@ -568,6 +569,7 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 		checked := a.pathHeldIn(as.Target(), s)
 		current := a.evaluate(as.Target(), s)
 		a.leaveUndefinedRead(outer)
+		read := issueRange{before, len(a.issues)}
 		held := a.checkSet(as.Target(), coalesceCheck, s)
 		if held == neverSet {
 			current = certain(a.arena.Never())
@@ -596,7 +598,7 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 		}
 		values := a.silence(silenced)
 		passed := a.passedBefore(as.Value(), s)
-		a.assignRead(as.Target(), value, s)
+		a.assignRead(as.Target(), value, read, s)
 		if held != alwaysSet && !passed && !a.initialized(as.Target(), current.typ, s) {
 			a.mixedAssigned(as.Target(), a.unlessUnknownClass(as.Value(), value.typ, s), s)
 		}
@@ -622,7 +624,7 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 	}
 	if !a.peeking() {
 		outer := a.silence(silenced)
-		a.assignRead(as.Target(), value, s)
+		a.assignRead(as.Target(), value, issueRange{before, len(a.issues)}, s)
 		a.mixedAssigned(as.Target(), value.typ, s)
 		a.silent = outer
 	}
@@ -690,14 +692,11 @@ func (a *Analyzer) assignedValue(as ast.Assign, s *scope) types.Type {
 	return a.expr(as.Value(), s)
 }
 
-func (a *Analyzer) assignRead(target ast.Expr, value valued, s *scope) {
-	reported := readTargetCodes
-	if a.infersFromValidParts() {
-		reported = arrayKeyCodes
-	}
-	outer := a.silence(reported)
+func (a *Analyzer) assignRead(target ast.Expr, value valued, read issueRange, s *scope) {
+	outer := a.reread
+	a.reread = read
 	a.assign(target, value, s)
-	a.silent = outer
+	a.reread = outer
 }
 
 func (a *Analyzer) assignVariableVariable(v ast.VariableVariable, s *scope, valueOf func(name string) valued) {
@@ -940,7 +939,10 @@ func (a *Analyzer) assignTarget(target ast.Expr, value valued, s *scope) {
 				return
 			}
 			if p, ok := ast.As[ast.StaticPropertyFetch](d.Array()); ok && !container.typ.IsNil() {
-				if target, known := a.class(p.Class(), s); known {
+				a.quiet++
+				target, known := a.class(p.Class(), s)
+				a.quiet--
+				if known {
 					for name := range a.staticNames(p, s) {
 						a.offsetWrittenProperty(writtenProperty{p.Expr(), target.class, a.arena.Named(target.class.Name(), types.Exact), name}, offsetWritten{at, container, key, value}, s)
 					}
@@ -2823,8 +2825,6 @@ func (a *Analyzer) callablePart(key types.Type) types.Type {
 	}
 	return ar.Union(method, ar.Object())
 }
-
-var readTargetCodes = arrayKeyCodes.union(codes(MixedArrayAccess))
 
 var argumentListCodes = codes(InvalidArgument, PossiblyInvalidArgument, TooFewArguments, TooManyArguments, InvalidNamedArgument, MissingArgument, DuplicateArgument)
 

@@ -64,6 +64,7 @@ type Analyzer struct {
 	silent          codeSet
 	loopTail        ast.Expr
 	undefinedRead   undefinedRead
+	reread          issueRange
 	testedWhole     ast.NodeID
 	outsideRead     codeSet
 	closureThis     types.Type
@@ -387,11 +388,22 @@ var (
 )
 
 func (a *Analyzer) report(i Issue) {
-	if !a.reportable(i) {
+	if !a.reportable(i) || a.repeatsRead(i) {
 		return
 	}
 	i.Severity = a.severities[i.Code]
 	a.issues = append(a.issues, i)
+}
+
+type issueRange struct{ from, to int }
+
+func (a *Analyzer) repeatsRead(i Issue) bool {
+	if i.Code == MixedArrayAccess && a.infersFromValidParts() {
+		return false
+	}
+	return slices.ContainsFunc(a.issues[a.reread.from:a.reread.to], func(read Issue) bool {
+		return read.Code == i.Code && read.Span == i.Span && read.Message() == i.Message()
+	})
 }
 
 func (a *Analyzer) reportedWithin(within ast.Span, cs codeSet, at ast.Span) bool {

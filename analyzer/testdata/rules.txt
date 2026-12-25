@@ -332,7 +332,6 @@ dynamicnames.php:57:15 invalid-dynamic-name [1] names a property but is array{1}
 dynamicnames.php:59:16 invalid-dynamic-name $p names a property but is Rules\Names\Plain
 dynamicnames.php:60:10 invalid-dynamic-name $p names a property but is Rules\Names\Plain
 dynamicnames.php:61:10 invalid-dynamic-name $p names a property but is Rules\Names\Plain
-dynamicnames.php:61:10 invalid-dynamic-name $p names a property but is Rules\Names\Plain
 dynamicnames.php:62:16 invalid-dynamic-name $p names a property but is Rules\Names\Plain
 dynamicnames.php:62:16 invalid-dynamic-name $p names a property but is Rules\Names\Plain
 dynamicnames.php:63:21 invalid-dynamic-name $p names a property but is Rules\Names\Plain
@@ -361,7 +360,6 @@ dynamicnames.php:106:15 invalid-dynamic-name $p names a property but is Rules\Na
 dynamicnames.php:107:14 invalid-dynamic-name $p names a property but is Rules\Names\Plain
 dynamicnames.php:115:11 invalid-dynamic-name $p names a variable but is Rules\Names\Plain
 dynamicnames.php:116:6 invalid-dynamic-name $p names a variable but is Rules\Names\Plain
-dynamicnames.php:117:6 invalid-dynamic-name $p names a variable but is 1|Rules\Names\Plain
 dynamicnames.php:117:6 invalid-dynamic-name $p names a variable but is 1|Rules\Names\Plain
 dynamicnames.php:118:17 invalid-dynamic-name $p names a variable but is float|int|Rules\Names\Plain
 dynamicnames.php:119:12 invalid-dynamic-name $p names a variable but is float|int|Rules\Names\Plain

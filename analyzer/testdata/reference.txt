@@ -6369,6 +6369,41 @@ widenedvartags.php:135:9 mismatched-var-tag @var of the returned value is Refere
 widenedvartags.php:142:9 mismatched-var-tag @var of the returned value is Reference\WidenedVarTags\Promise<Reference\WidenedVarTags\Response, mixed>, which the assigned Reference\WidenedVarTags\Promise<mixed, Throwable> does not allow
 widerdeclaredreturns.php:8:10 non-nullable-coalesce strlen($s) on the left side of ?? is always set and never null
 widerdeclaredreturns.php:16:10 non-nullable-coalesce gettype($code) on the left side of ?? is always set and never null
+writtenonce.php:12:5 non-existent-class class WrittenOnce\Nope does not exist
+writtenonce.php:12:5 mixed-array-access offset [] accessed on mixed
+writtenonce.php:13:5 non-existent-class class WrittenOnce\Nope does not exist
+writtenonce.php:13:5 mixed-array-access offset 'b' accessed on mixed
+writtenonce.php:14:5 non-existent-class class WrittenOnce\Nope does not exist
+writtenonce.php:14:5 invalid-operand . on mixed and 'x'
+writtenonce.php:15:5 non-existent-class class WrittenOnce\Nope does not exist
+writtenonce.php:16:5 non-existent-class class WrittenOnce\Nope does not exist
+writtenonce.php:16:5 invalid-step-operand ++ on mixed
+writtenonce.php:17:21 non-existent-class class WrittenOnce\Nope does not exist
+writtenonce.php:17:21 mixed-array-access offset [] accessed on mixed
+writtenonce.php:20:10 non-existent-class class WrittenOnce\Missing does not exist
+writtenonce.php:20:5 non-existent-class class WrittenOnce\Missing does not exist
+writtenonce.php:20:5 invalid-operand . on mixed and 'x'
+writtenonce.php:21:5 non-existent-function function missing does not exist
+writtenonce.php:21:5 mixed-property-access property $text accessed on mixed
+writtenonce.php:21:5 invalid-operand . on mixed and 'x'
+writtenonce.php:22:5 non-existent-class class WrittenOnce\Nope does not exist
+writtenonce.php:22:5 mixed-array-access offset 0 accessed on mixed
+writtenonce.php:22:5 mixed-property-access property $text accessed on mixed
+writtenonce.php:22:5 invalid-operand . on mixed and 'x'
+writtenonce.php:27:5 non-existent-property property WrittenOnce\Known::$list does not exist
+writtenonce.php:27:5 mixed-array-access offset [] accessed on mixed
+writtenonce.php:28:5 non-existent-property property WrittenOnce\Known::$text does not exist
+writtenonce.php:28:5 invalid-operand . on mixed and 'x'
+writtenonce.php:29:5 invalid-property-access property $text accessed on int
+writtenonce.php:29:5 invalid-operand . on mixed and 'x'
+writtenonce.php:30:5 possibly-null-property-access property $n accessed on WrittenOnce\Known|null, which might be null
+writtenonce.php:35:16 non-existent-class class WrittenOnce\Nope does not exist
+writtenonce.php:35:5 non-existent-class class WrittenOnce\Nope does not exist
+writtenonce.php:36:5 non-existent-class class WrittenOnce\Nope does not exist
+writtenonce.php:36:17 non-existent-class class WrittenOnce\Nope does not exist
+writtenonce.php:36:5 invalid-operand . on mixed and mixed
+writtenonce.php:37:23 non-existent-property property WrittenOnce\Known::$missing does not exist
+writtenonce.php:37:5 non-existent-property property WrittenOnce\Known::$missing does not exist
 writtenreceivers.php:26:17 impossible-condition $this->queue->isEmpty() is always false
 writtenreceivers.php:50:17 impossible-condition $this->isEmpty() is always false
 argumentshapes.php:24:3 unused-pure-result calling Argumentshapes\E on its own has no effect: it is pure and its result is not used

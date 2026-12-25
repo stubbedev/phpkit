@@ -44,7 +44,6 @@ optionalfetches.php:27:10 mixed-conversion echo cannot convert mixed
 optionalfetches.php:28:9 non-existent-property property Optionalfetches\V::$x does not exist
 optionalfetches.php:29:5 non-existent-property property Optionalfetches\V::$x does not exist
 optionalfetches.php:29:5 unnecessary-nullsafe ?-> on $o?->x on the left side of ?? is unnecessary: use -> instead
-optionalfetches.php:29:5 non-existent-property property Optionalfetches\V::$x does not exist
 optionalfetches.php:30:11 non-existent-property property Optionalfetches\V::$x does not exist
 optionalfetches.php:31:42 unnecessary-nullsafe ?-> on $n?->q on the left side of ?? is unnecessary: use -> instead
 optionalfetches.php:31:42 mixed-conversion echo cannot convert mixed
@@ -154,8 +153,6 @@ undefinedproperties.php:33:38 mixed-conversion echo cannot convert mixed
 undefinedproperties.php:34:11 non-existent-property property Undefinedproperties\V::$x does not exist
 undefinedproperties.php:34:25 non-existent-property property Undefinedproperties\F::$x does not exist
 undefinedproperties.php:35:5 non-existent-property property Undefinedproperties\V::$x does not exist
-undefinedproperties.php:35:5 non-existent-property property Undefinedproperties\V::$x does not exist
-undefinedproperties.php:36:5 non-existent-property property Undefinedproperties\F::$x does not exist
 undefinedproperties.php:36:5 non-existent-property property Undefinedproperties\F::$x does not exist
 unknownconditions.php:8:13 non-existent-class class Strictest\UndeclaredClient does not exist
 unknownconditions.php:17:5 non-existent-class class Strictest\UndeclaredClient does not exist
