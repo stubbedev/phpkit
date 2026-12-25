@@ -261,10 +261,12 @@ iteratedunknowns.php:6:16 non-existent-class class IteratedUnknowns\Missing does
 iteratedunknowns.php:6:32 non-existent-class class IteratedUnknowns\Missing does not exist
 listsamongshapes.php:8:21 possibly-undefined-array-index offset 0 might not exist on array{string, int}|list<array{0: string, 1?: int}>
 looptests.php:7:13 non-boolean-condition && expects a boolean, string|null given
-looptests.php:10:12 non-boolean-condition && expects a boolean, string|null given
+looptests.php:10:12 non-boolean-condition && expects a boolean, ''|'0'|null given
+looptests.php:10:19 impossible-condition $s is always false
 looptests.php:13:13 non-boolean-condition && expects a boolean, string|null given
-looptests.php:16:19 non-boolean-condition && expects a boolean, string|null given
-looptests.php:16:25 redundant-condition $b is always true
+looptests.php:13:19 impossible-condition $b is always false
+looptests.php:16:19 non-boolean-condition && expects a boolean, ''|'0'|null given
+looptests.php:16:19 impossible-condition $s is always false
 looptests.php:21:15 non-boolean-condition && expects a boolean, string|null given
 looptests.php:26:13 non-boolean-condition || expects a boolean, string|null given
 looptests.php:26:13 risky-truthy-falsy-comparison a condition of type string|null is false for more than one kind of value
@@ -274,6 +276,7 @@ looptests.php:40:10 non-boolean-condition && expects a boolean, string|null give
 looptests.php:40:10 risky-truthy-falsy-comparison a condition of type string|null is false for more than one kind of value
 looptests.php:47:40 non-boolean-condition || expects a boolean, string|null given
 looptests.php:47:40 risky-truthy-falsy-comparison a condition of type string|null is false for more than one kind of value
+looptests.php:71:12 possibly-undefined-variable variable $last might not be defined
 mixedreturns.php:22:5 missing-override-attribute method App\MixedReturns\Fake::push() overrides an inherited member but is not marked #[Override]
 mixedreturns.php:100:5 missing-return-type App\MixedReturns\Fake::undocumented has no return type
 mixedreturns.php:20:8 missing-return-statement App\MixedReturns\Fake::push can end without returning mixed

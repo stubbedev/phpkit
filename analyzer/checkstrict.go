@@ -48,7 +48,7 @@ var strictArguments = map[string]int{
 }
 
 func (a *Analyzer) booleanOperand(t types.Type, context string, at ast.Span) {
-	if t.IsNil() || !a.enabled.has(NonBooleanCondition) {
+	if t.IsNil() || t.Kind() == types.KindNever && a.infersFromValidParts() || !a.enabled.has(NonBooleanCondition) {
 		return
 	}
 	if isUnknown(t) {

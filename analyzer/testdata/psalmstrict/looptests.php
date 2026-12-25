@@ -48,3 +48,49 @@ function nested(?string $s): void
         echo 1;
     }
 }
+
+/** @param list<string> $items */
+function counterAfter(array $items): int
+{
+    for ($i = 0; $i < count($items); ++$i) {
+        if ($items[$i] === '') {
+            break;
+        }
+    }
+
+    return $i;
+}
+
+/** @param list<string> $items */
+function definedInside(array $items): string
+{
+    for ($i = 0; $i < count($items); ++$i) {
+        $last = $items[$i];
+    }
+
+    return $last;
+}
+
+function filled(int $size): Counted
+{
+    if ($size < 2) {
+        throw new \RangeException();
+    }
+    $held = new Uncounted();
+    for ($i = 1; $i < $size; ++$i) {
+        $held = new Counted($i);
+    }
+
+    return $held;
+}
+
+class Uncounted
+{
+}
+
+class Counted
+{
+    public function __construct(public int $count)
+    {
+    }
+}

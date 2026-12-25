@@ -142,7 +142,7 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 }
 
 func (a *Analyzer) isolated(s *scope) *scope {
-	if a.features&FeatureIsolateLoopScopes != 0 {
+	if a.features&FeatureIsolateLoopScopes != 0 && !a.infersFromValidParts() {
 		return a.clone(s)
 	}
 	entry := a.fresh()
