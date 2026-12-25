@@ -1,5 +1,5 @@
-addedarrays.php:18:21 invalid-operand + on array{'a'} and array<string, trait-string>|false
-addedarrays.php:19:22 invalid-operand + on array<string, interface-string>|false and array{'a'}
+addedarrays.php:18:21 invalid-operand + on array{'a'} and array<trait-string, trait-string>|false
+addedarrays.php:19:22 invalid-operand + on array<interface-string, interface-string>|false and array{'a'}
 addedarrays.php:20:22 invalid-operand + on array<int>|false and array{1}
 addedarrays.php:21:22 invalid-operand + on array<int>|null and array{1}
 addedarrays.php:22:22 invalid-operand + on array{1} and array<int>|int
@@ -555,8 +555,8 @@ partlyvalid.php:45:40 invalid-argument argument $subject of str_replace expects 
 partlyvalid.php:52:42 invalid-argument argument $subject of preg_replace expects array<float|int|string>|string, mixed given
 partlyvalid.php:52:12 invalid-operand . on '#' and array<string>|string|null
 partlyvalid.php:52:18 possibly-null-concatenation array<string>|string|null is joined to a string, and null becomes an empty string
-partlyvalid.php:57:16 possibly-invalid-argument argument $array of key expects array|object, array<string, interface-string>|false given
-partlyvalid.php:68:14 possibly-invalid-iterator foreach over array<string, interface-string>|false, which might not be iterable
+partlyvalid.php:57:16 possibly-invalid-argument argument $array of key expects array|object, array<interface-string, interface-string>|false given
+partlyvalid.php:68:14 possibly-invalid-iterator foreach over array<interface-string, interface-string>|false, which might not be iterable
 partlyvalid.php:68:42 unused-foreach-value foreach value $interface is never read
 partlyvalid.php:79:26 possibly-invalid-argument argument $array of end expects array|object, non-empty-list<string>|false given
 passedobjects.php:44:24 possibly-invalid-argument argument $string of strlen expects string, string|null given

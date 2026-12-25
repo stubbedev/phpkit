@@ -188,8 +188,8 @@ func (a *Analyzer) argumentsTyped(d declared, args []argument, s *scope) {
 		return
 	}
 	for i, arg := range args {
-		if _, held := a.variablePassed(d, i, arg, s); held >= 0 && (isUnknown(s.vars[held].typ) || isArrayKey(s.vars[held].typ)) {
-			s.vars[held].passed = true
+		if p, held := a.variablePassed(d, i, arg, s); held >= 0 && (isUnknown(s.vars[held].typ) || isArrayKey(s.vars[held].typ)) {
+			s.vars[held].taken = p.Native()
 		}
 	}
 }
@@ -198,15 +198,19 @@ func (a *Analyzer) passedBefore(value ast.Expr, s *scope) bool {
 	if b, ok := ast.As[ast.Binary](value); ok && b.Op() == token.Coalesce {
 		return a.passedBefore(b.Right(), s) && !isUnknown(a.quietly(b.Left(), s).typ)
 	}
-	v, ok := ast.As[ast.Variable](value)
-	if !ok {
-		return false
-	}
-	held, ok := s.get(ast.VariableName(a.src.Text, v))
-	return ok && held.passed
+	v, held := a.heldVariable(value, s)
+	return held && v.passed()
 }
 
-func (a *Analyzer) untyped(v *variable) bool { return a.unknownOrFalsy(v.typ) && !v.passed }
+func (a *Analyzer) heldVariable(e ast.Expr, s *scope) (variable, bool) {
+	v, ok := ast.As[ast.Variable](e)
+	if !ok {
+		return variable{}, false
+	}
+	return s.get(ast.VariableName(a.src.Text, v))
+}
+
+func (a *Analyzer) untyped(v *variable) bool { return a.unknownOrFalsy(v.typ) && !v.passed() }
 
 func (a *Analyzer) unknownOrFalsy(t types.Type) bool {
 	return isUnknown(t) || types.Equal(t, a.refinedType(a.arena.Mixed(types.MixedAny), a.truthiness(false)))
@@ -325,7 +329,7 @@ func (a *Analyzer) typedByChecks(before, then, after *scope) {
 
 func checkedAndPassed(then *scope, v *variable) bool {
 	held, ok := then.get(v.name)
-	return ok && held.passed && held.typ != v.typ
+	return ok && held.passed() && held.typ != v.typ
 }
 
 func (a *Analyzer) typedAlready(before *scope, v *variable) bool {
@@ -346,7 +350,7 @@ func (a *Analyzer) typedByLastAlternatives(cond ast.Expr, otherwise *scope) {
 	m := &a.flow.mixed
 	for i := range otherwise.vars {
 		v := &otherwise.vars[i]
-		if v.mixed == 0 || isUnknown(v.typ) && !v.passed && v.typ.Mixed() != types.MixedTruthy {
+		if v.mixed == 0 || isUnknown(v.typ) && !v.passed() && v.typ.Mixed() != types.MixedTruthy {
 			continue
 		}
 		for assignment := range m.held(v.mixed) {

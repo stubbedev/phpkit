@@ -57,3 +57,4 @@ level8 vendor/dragonmantank/cron-expression/src/Cron/HoursField.php 94 possibly-
 level9 vendor/dragonmantank/cron-expression/src/Cron/HoursField.php 94 possibly-invalid-property-assignment-value offsettimezone.php
 max-strict vendor/dragonmantank/cron-expression/src/Cron/HoursField.php 94 possibly-invalid-property-assignment-value offsettimezone.php
 psalm vendor/dragonmantank/cron-expression/src/Cron/HoursField.php 94 possibly-invalid-property-assignment-value offsettimezone.php
+psalm vendor/laravel/framework/src/Illuminate/Cookie/CookieJar.php 195 risky-truthy-falsy-comparison unqueuedcookie.php

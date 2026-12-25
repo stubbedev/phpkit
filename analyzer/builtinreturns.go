@@ -1632,18 +1632,23 @@ func buffered(c Call) (types.Type, bool) {
 }
 
 func classRelations(c Call) (types.Type, bool) {
+	returns, typed := c.Returns, false
+	if c.from.infersFromValidParts() {
+		classes := c.from.without(returns, types.KindFalse).Value()
+		returns, typed = c.Arena.Union(c.Arena.Array(classes, classes, types.MaybeEmpty), c.Arena.False()), true
+	}
 	of, ok := c.arg(0)
 	switch {
 	case !ok:
-		return types.Type{}, false
+		return returns, typed
 	case c.from.allOf(of, isObject):
-		return c.from.without(c.Returns, types.KindFalse), true
+		return c.from.without(returns, types.KindFalse), true
 	case !c.from.allOf(of, func(t types.Type) bool { return isObject(t) || isClassString(t) }):
-		return types.Type{}, false
+		return returns, typed
 	case len(c.Args) > classAutoloadArg && c.Args[classAutoloadArg].Kind() != types.KindTrue:
-		return c.Returns, true
+		return returns, true
 	}
-	return c.from.oneOf(c.Returns), true
+	return c.from.oneOf(returns), true
 }
 
 func mbConvertEncoding(c Call) (types.Type, bool) {

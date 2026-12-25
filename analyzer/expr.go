@@ -331,7 +331,7 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 		a.breach(DisallowedConstruct, e.Span(), msgDisallowed, constructEmpty)
 		outer := a.enterExistenceTest()
 		operand := ast.Narrow[ast.Empty](e).Operand()
-		a.riskyOperand(operand, a.expr(operand, s))
+		a.riskyOperand(operand, a.emptyOperand(operand, s))
 		a.leaveUndefinedRead(outer)
 		return a.setTruth(a.checkSet(operand, emptyCheck, s), ar.False(), ar.True())
 	case ast.KindInclude:
@@ -2049,6 +2049,7 @@ func (a *Analyzer) shortCircuit(op token.Kind, left, right ast.Expr, s *scope) {
 	}
 	held := a.expr(left, s)
 	a.booleanOperand(held, op.Text(), at)
+	taken := a.takenType(left, held, s)
 	rest := a.passed
 	a.passed = nil
 	if !chained || rest == nil {
@@ -2061,8 +2062,8 @@ func (a *Analyzer) shortCircuit(op token.Kind, left, right ast.Expr, s *scope) {
 	continued := a.optionalOperand(right, s, rest)
 	a.booleanOperand(continued, op.Text(), at)
 	if !conjoined {
-		a.riskyOperand(left, held)
-		a.riskyOperand(right, continued)
+		a.riskyOperand(left, taken)
+		a.riskyOperand(right, a.takenType(right, continued, s))
 	}
 	switch {
 	case continued.Kind() == types.KindNever && ends(right):
@@ -2549,7 +2550,7 @@ func (a *Analyzer) unary(u ast.Unary, s *scope) types.Type {
 		a.steppedOperand(u.Op(), operand, u.Span())
 	case token.Bang:
 		a.booleanOperand(operand, u.Op().Text(), u.Span())
-		a.riskyOperand(u.Operand(), operand)
+		a.riskyOperand(u.Operand(), a.takenType(u.Operand(), operand, s))
 	}
 	return a.unaryResult(u.Op(), operand)
 }
@@ -2623,7 +2624,7 @@ func (a *Analyzer) ternary(t ast.Ternary, s *scope) types.Type {
 	} else {
 		a.booleanOperand(cond, token.Question.Text(), t.Span())
 	}
-	a.riskyOperand(t.Cond(), cond)
+	a.riskyOperand(t.Cond(), a.takenType(t.Cond(), cond, s))
 	truth := a.truthAfter(t.Cond())
 	whenTrue, whenFalse := a.clone(s), a.clone(s)
 	a.narrow(t.Cond(), whenTrue, true)

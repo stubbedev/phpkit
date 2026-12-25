@@ -75,6 +75,15 @@ dynamicnew.php:74:12 unsafe-dynamic-instantiation the class instantiated here ma
 dynamicnew.php:80:12 unsafe-dynamic-instantiation the class instantiated here may be a subclass of DateTimeImmutable, which can change the constructor
 dynamicnew.php:86:12 unsafe-dynamic-instantiation the class instantiated here may be a subclass of App\DynamicNew\Loose, which can change the constructor
 dynamicnew.php:106:12 non-nullable-coalesce new $object() on the left side of ?? is always set and never null
+emptyoffset.php:9:19 risky-truthy-falsy-comparison a condition of type int<0, max>|null is false for more than one kind of value
+emptyoffset.php:10:19 risky-truthy-falsy-comparison a condition of type int|null is false for more than one kind of value
+emptyoffset.php:11:19 risky-truthy-falsy-comparison a condition of type list<string>|null is false for more than one kind of value
+emptyoffset.php:12:19 risky-truthy-falsy-comparison a condition of type string|null is false for more than one kind of value
+emptyoffset.php:13:19 risky-truthy-falsy-comparison a condition of type string|null is false for more than one kind of value
+emptyoffset.php:14:19 risky-truthy-falsy-comparison a condition of type array<string, string>|null is false for more than one kind of value
+emptyoffset.php:17:19 risky-truthy-falsy-comparison a condition of type int|null is false for more than one kind of value
+emptyoffset.php:21:19 risky-truthy-falsy-comparison a condition of type array<string, string>|null is false for more than one kind of value
+emptyoffset.php:23:19 risky-truthy-falsy-comparison a condition of type array<string, string>|null is false for more than one kind of value
 handedclosures.php:34:34 missing-closure-parameter-type closure has parameter $item with no type
 handedclosures.php:36:29 missing-closure-parameter-type closure has parameter $item with no type
 handedclosures.php:37:19 missing-closure-parameter-type closure has parameter $item with no type
@@ -126,6 +135,28 @@ runtime.php:12:26 invalid-docblock phpdoc: expected ">", found "*"
 runtime.php:32:5 missing-override-attribute method Runtime\Sources::malformed() overrides an inherited member but is not marked #[Override]
 runtime.php:26:55 mixed-assignment $value takes a value whose type is unknown
 runtime.php:39:9 mixed-assignment $before takes a value whose type is unknown
+scalartruth.php:9:12 unset-property property ScalarTruth::$scalar has no default value and the constructor does not always set it
+scalartruth.php:14:13 risky-truthy-falsy-comparison a condition of type bool|float|int|resource|string|Traversable|null is false for more than one kind of value
+scalartruth.php:22:13 risky-truthy-falsy-comparison a condition of type string|null is false for more than one kind of value
+scalartruth.php:20:9 mixed-assignment $named takes a value whose type is unknown
+scalartruth.php:25:9 mixed-assignment $counted takes a value whose type is unknown
+scalartruth.php:30:9 mixed-assignment $unknown takes a value whose type is unknown
+ternarytruth.php:6:14 risky-truthy-falsy-comparison a condition of type string|null is false for more than one kind of value
+ternarytruth.php:7:15 risky-truthy-falsy-comparison a condition of type string|null is false for more than one kind of value
+ternarytruth.php:8:15 risky-truthy-falsy-comparison a condition of type string|null is false for more than one kind of value
+ternarytruth.php:9:15 risky-truthy-falsy-comparison a condition of type string|null is false for more than one kind of value
+ternarytruth.php:9:15 risky-truthy-falsy-comparison a condition of type array|string|false is false for more than one kind of value
+ternarytruth.php:10:15 risky-truthy-falsy-comparison a condition of type string|null is false for more than one kind of value
+ternarytruth.php:10:15 risky-truthy-falsy-comparison a condition of type string|false is false for more than one kind of value
+ternarytruth.php:11:15 risky-truthy-falsy-comparison a condition of type string|null is false for more than one kind of value
+ternarytruth.php:12:15 risky-truthy-falsy-comparison a condition of type string|null is false for more than one kind of value
+ternarytruth.php:13:13 risky-truthy-falsy-comparison a condition of type string|null is false for more than one kind of value
+ternarytruth.php:14:13 risky-truthy-falsy-comparison a condition of type string|false|null is false for more than one kind of value
+ternarytruth.php:15:15 risky-truthy-falsy-comparison a condition of type string|null is false for more than one kind of value
+ternarytruth.php:16:15 risky-truthy-falsy-comparison a condition of type bool|string|null is false for more than one kind of value
+ternarytruth.php:17:14 risky-truthy-falsy-comparison a condition of type string|null is false for more than one kind of value
+ternarytruth.php:18:15 risky-truthy-falsy-comparison a condition of type string|null is false for more than one kind of value
+ternarytruth.php:19:15 risky-truthy-falsy-comparison a condition of type string|false|null is false for more than one kind of value
 closures.php:62:1 unused-pure-result calling App\UntypedClosures\typedItems on its own has no effect: it is pure and its result is not used
 handedclosures.php:67:9 unused-pure-result calling App\HandedClosures\hooked on its own has no effect: it is pure and its result is not used
 handedclosures.php:68:9 unused-pure-result calling App\HandedClosures\plainHooks on its own has no effect: it is pure and its result is not used
@@ -137,3 +168,5 @@ handedclosures.php:73:9 unused-pure-result calling App\HandedClosures\same on it
 purity.php:93:9 unused-pure-result calling computed on its own has no effect: it is pure and its result is not used
 purity.php:94:9 unused-pure-result calling kept on its own has no effect: it is pure and its result is not used
 runtime.php:40:9 unused-pure-result calling malformed on its own has no effect: it is pure and its result is not used
+scalartruth.php:21:9 unused-pure-result calling takesText on its own has no effect: it is pure and its result is not used
+scalartruth.php:26:9 unused-pure-result calling takesCount on its own has no effect: it is pure and its result is not used

@@ -302,13 +302,17 @@ type decidability struct{ decided, open bool }
 func (d decidability) wholly() bool { return d.decided && !d.open }
 
 func (a *Analyzer) riskyOperand(e ast.Expr, t types.Type) {
-	if !t.IsUnion() || !a.reports(codes(RiskyTruthyFalsyComparison)) || !a.insideKnownClass() || a.holdsEveryScalar(t) || t.Benevolent() || e.Kind() == ast.KindTernary || a.untypedCall(e) {
+	if !t.IsUnion() || !a.reports(codes(RiskyTruthyFalsyComparison)) || !a.insideKnownClass() || t.Benevolent() || a.untypedCall(e) {
 		return
 	}
+	scalar := a.holdsEveryScalar(t)
 	var others, ints, arrays decidability
 	for atom := range t.Atoms() {
 		if isUnknown(atom) || unresolved(atom) || atom.Kind() == types.KindTemplate {
 			return
+		}
+		if scalar && isBoolean(atom) {
+			continue
 		}
 		clear := isBoolean(atom) || atom.Kind() == types.KindClassString || a.truthOf(atom) != types.MaybeTruthy
 		part := &others
@@ -324,6 +328,27 @@ func (a *Analyzer) riskyOperand(e ast.Expr, t types.Type) {
 		a.report(named(RiskyTruthyFalsyComparison, e.Span(), t.Describe()))
 	}
 }
+
+func (a *Analyzer) takenType(e ast.Expr, t types.Type, s *scope) types.Type {
+	if !isUnknown(t) || !a.reports(codes(RiskyTruthyFalsyComparison)) {
+		return t
+	}
+	if v, held := a.heldVariable(e, s); held && v.passed() {
+		return a.arena.Import(v.taken)
+	}
+	return t
+}
+
+func (a *Analyzer) emptyOperand(e ast.Expr, s *scope) types.Type {
+	t := a.expr(e, s)
+	d, ok := ast.As[ast.ArrayDimFetch](e)
+	if !ok || isUnknown(t) || !a.reports(codes(RiskyTruthyFalsyComparison)) || a.exists(e, s) || a.assignedFrom(d.Array(), buildsArray) {
+		return a.takenType(e, t, s)
+	}
+	return a.arena.Union(t, a.arena.Null())
+}
+
+func buildsArray(e ast.Expr) bool { return e.Kind() == ast.KindArray }
 
 func (a *Analyzer) assignedFrom(e ast.Expr, source func(ast.Expr) bool) bool {
 	v, ok := ast.As[ast.Variable](e)
