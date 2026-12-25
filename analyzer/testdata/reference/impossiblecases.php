@@ -95,3 +95,84 @@ function unknown(mixed $m, int $i): void
             break;
     }
 }
+
+final class Silent
+{
+}
+
+function numbers(int $i, int $b, ?int $n, float $f): void
+{
+    switch ($i) {
+        case '1.5':
+            dumpType($i);
+            break;
+        case NAN:
+            dumpType($i);
+            break;
+        case 2.0:
+            dumpType($i);
+            break;
+        case 1e30:
+            dumpType($i);
+            break;
+        default:
+            dumpType($i);
+    }
+    switch ($i + $b) {
+        case 1e30:
+            dumpType($b);
+            break;
+    }
+    if ($i == 1.5 || $n == 0.5) {
+        echo 'never';
+    }
+    if ($i != 1.5) {
+        echo 'always';
+    }
+    if ($i == $f) {
+        echo 'whole';
+    }
+    if (in_array($i, [1.5, 2])) {
+        dumpType($i);
+    }
+}
+
+function objects(\DateTimeImmutable $date, Silent $silent, Silent|Counter|null $either, \GMP $number, \Countable&\Stringable $text, object $any): void
+{
+    switch ($date) {
+        case 'x':
+            dumpType($date);
+            break;
+        case 1:
+            dumpType($date);
+            break;
+        default:
+            dumpType($date);
+    }
+    switch ($silent) {
+        case 'x':
+            dumpType($silent);
+            break;
+        case 1:
+            dumpType($silent);
+            break;
+    }
+    if ($silent == 'x') {
+        echo 'never';
+    }
+    if ($either == 'x') {
+        dumpType($either);
+    }
+    if ($either == '') {
+        dumpType($either);
+    }
+    if ($number == '5') {
+        dumpType($number);
+    }
+    if ($text == '5') {
+        dumpType($text);
+    }
+    if ($any == '5') {
+        dumpType($any);
+    }
+}

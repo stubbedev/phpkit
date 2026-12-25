@@ -616,7 +616,19 @@ func (a *Analyzer) castsToNumber(text, number types.Type) bool {
 }
 
 func (a *Analyzer) neverLooselyEqual(t, other types.Type) bool {
-	return a.cb.Version() >= token.PHP80 && isInt(t) && nonNumericText(other) || numberOrString(t) && isArray(other) || isObject(t) && other.Kind() == types.KindNull
+	return a.cb.Version() >= token.PHP80 && isInt(t) && (nonNumericText(other) || fractional(other)) || isObject(t) && isString(other) && a.equalToText(t).Kind() == types.KindNever || numberOrString(t) && isArray(other) || isObject(t) && other.Kind() == types.KindNull
+}
+
+func fractional(t types.Type) bool {
+	n, ok := t.ScalarValue()
+	return ok && (isNumber(t) || numericText(t)) && !math.IsInf(n.FloatCast(), 0) && n.FloatCast() != math.Trunc(n.FloatCast())
+}
+
+func (a *Analyzer) equalToText(object types.Type) types.Type {
+	if a.cb.Version() < token.PHP80 || !a.refusesText(object) {
+		return object
+	}
+	return a.check.Intersect(a.arena, object, a.arena.Named(token.TextStringable, types.Exact))
 }
 
 func (a *Analyzer) neverNamesClass(class, other types.Type) bool {

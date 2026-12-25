@@ -2989,7 +2989,50 @@ impossiblecases.php:79:14 invalid-argument argument $values of PHPStan\dumpType 
 impossiblecases.php:86:22 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 impossiblecases.php:91:22 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 1 given
 impossiblecases.php:93:9 switch-type-mismatch a case of type 1.5 never matches a subject of type int
-impossiblecases.php:94:22 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int<min, 0>|int<2, max> given
+impossiblecases.php:93:9 impossible-switch-case a case of type 1.5 never matches the subject, which is int<min, 0>|int<2, max> here
+impossiblecases.php:106:9 switch-type-mismatch a case of type '1.5' never matches a subject of type int
+impossiblecases.php:106:9 impossible-switch-case a case of type '1.5' never matches the subject, which is int here
+impossiblecases.php:109:9 switch-type-mismatch a case of type NAN never matches a subject of type int
+impossiblecases.php:109:9 impossible-switch-case a case of type NAN never matches the subject, which is int here
+impossiblecases.php:112:9 switch-type-mismatch a case of type 2.0 never matches a subject of type int
+impossiblecases.php:113:22 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 2 given
+impossiblecases.php:115:9 switch-type-mismatch a case of type 1.0E+30 never matches a subject of type int
+impossiblecases.php:116:22 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
+impossiblecases.php:119:22 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
+impossiblecases.php:122:9 switch-type-mismatch a case of type 1.0E+30 never matches a subject of type int
+impossiblecases.php:123:22 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
+impossiblecases.php:126:9 loose-comparison loose comparison with ==
+impossiblecases.php:126:9 impossible-condition $i == 1.5 is always false
+impossiblecases.php:126:22 loose-comparison loose comparison with ==
+impossiblecases.php:126:22 impossible-condition $n == 0.5 is always false
+impossiblecases.php:126:9 impossible-condition $i == 1.5 || $n == 0.5 is always false
+impossiblecases.php:129:9 loose-comparison loose comparison with !=
+impossiblecases.php:129:9 redundant-condition $i != 1.5 is always true
+impossiblecases.php:132:9 loose-comparison loose comparison with ==
+impossiblecases.php:135:9 loose-function-call in_array compares loosely unless its argument 3 is true
+impossiblecases.php:135:9 impossible-haystack-value 1.5 in the haystack of in_array never equals the needle, which is int
+impossiblecases.php:136:18 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 2 given
+impossiblecases.php:143:9 switch-type-mismatch a case of type 'x' never matches a subject of type DateTimeImmutable
+impossiblecases.php:144:22 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, DateTimeImmutable&Stringable given
+impossiblecases.php:146:9 switch-type-mismatch a case of type 1 never matches a subject of type DateTimeImmutable
+impossiblecases.php:147:22 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, DateTimeImmutable given
+impossiblecases.php:150:22 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, DateTimeImmutable given
+impossiblecases.php:153:9 switch-type-mismatch a case of type 'x' never matches a subject of type ImpossibleCases\Silent
+impossiblecases.php:153:9 impossible-switch-case a case of type 'x' never matches the subject, which is ImpossibleCases\Silent here
+impossiblecases.php:156:9 switch-type-mismatch a case of type 1 never matches a subject of type ImpossibleCases\Silent
+impossiblecases.php:157:22 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, ImpossibleCases\Silent given
+impossiblecases.php:160:9 loose-comparison loose comparison with ==
+impossiblecases.php:160:9 impossible-condition $silent == 'x' is always false
+impossiblecases.php:163:9 loose-comparison loose comparison with ==
+impossiblecases.php:164:18 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, ImpossibleCases\Counter&Stringable given
+impossiblecases.php:166:9 loose-comparison loose comparison with ==
+impossiblecases.php:167:18 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (ImpossibleCases\Counter&Stringable)|null given
+impossiblecases.php:169:9 loose-comparison loose comparison with ==
+impossiblecases.php:170:18 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, GMP given
+impossiblecases.php:172:9 loose-comparison loose comparison with ==
+impossiblecases.php:173:18 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Countable&Stringable given
+impossiblecases.php:175:9 loose-comparison loose comparison with ==
+impossiblecases.php:176:18 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, object given
 inlineproperties.php:14:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<string, string|Stringable|false> given
 inlineproperties.php:14:36 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<string, string|Stringable|false> given
 inlineproperties.php:14:59 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<string, string|Stringable|false> given

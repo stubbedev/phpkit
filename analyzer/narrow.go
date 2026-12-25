@@ -891,6 +891,8 @@ func (a *Analyzer) looselyEqualTo(t, value types.Type) types.Type {
 			return a.equalNumber(atom, value)
 		case value.Kind() == types.KindNull:
 			return a.check.Intersect(a.arena, atom, a.equalsNull()), true
+		case isObject(atom) && isString(value):
+			return a.equalToText(atom), true
 		}
 		return atom, true
 	})
