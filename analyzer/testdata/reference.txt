@@ -4594,6 +4594,8 @@ mixedsums.php:13:74 invalid-argument argument $values of PHPStan\dumpType expect
 mixedtemplateunions.php:21:43 invalid-return-statement Mixedtemplateunions\Box::either returns Mixedtemplateunions\Box<mixed>, declared Mixedtemplateunions\Box<TOther|TValue>
 mixedtemplateunions.php:24:36 invalid-return-statement Mixedtemplateunions\Box::orInt returns Mixedtemplateunions\Box<mixed>, declared Mixedtemplateunions\Box<int|TValue>
 mixedtemplateunions.php:31:59 invalid-return-statement Mixedtemplateunions\Box::then returns Mixedtemplateunions\Box<mixed>, declared Mixedtemplateunions\Promised<TOther|TValue>
+namedcharacters.php:3:59 invalid-argument argument $callback of IntlChar::enumCharNames expects callable(int, int, string): mixed, 'strlen' given
+namedcharacters.php:4:51 invalid-argument argument $callback of IntlChar::enumCharTypes expects callable(int, int, int): mixed, Closure(string): int<0, max> given
 namedisa.php:25:1 missing-type-arguments NamedIsA\undecided has parameter $list with generic ArrayObject but no type arguments
 namedisa.php:58:9 redundant-condition is_a($child, Base::class) is always true
 namedisa.php:61:9 redundant-condition is_a($child, 'NamedIsA\Base') is always true

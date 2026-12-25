@@ -608,6 +608,15 @@ class NumberFormatter
     public function parse(string $string, int $type = NumberFormatter::TYPE_DOUBLE, &$offset = null): int|float|false {}
 }
 
+class IntlChar
+{
+    /** @param callable(int, int, string): mixed $callback */
+    public static function enumCharNames(int|string $start, int|string $end, callable $callback, int $type = IntlChar::UNICODE_CHAR_NAME): ?bool {}
+
+    /** @param callable(int, int, int): mixed $callback */
+    public static function enumCharTypes(callable $callback): void {}
+}
+
 class ReflectionClass implements Reflector, Stringable
 {
     /**
