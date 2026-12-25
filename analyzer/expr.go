@@ -367,7 +367,7 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 		value := a.yieldedPart(y.Value(), a.sendExpr(y.Value(), s, a.yieldTarget), (*types.Arena).Null)
 		a.yielded(y.Span(), key, value)
 		a.generate(key, value)
-		a.anythingRan(s)
+		a.handedOver(s)
 		return a.orNext(a.generatorPart(a.expand(a.fn.returns), generatorSend))
 	case ast.KindYieldFrom:
 		operand := ast.Narrow[ast.YieldFrom](e).Operand()
@@ -381,6 +381,7 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 		}
 		a.delegated(e.Span(), from)
 		a.generate(key, value)
+		a.handedOver(s)
 		return a.generatorPart(from, generatorReturn)
 	case ast.KindCall:
 		returned := a.call(ast.Narrow[ast.Call](e), s)

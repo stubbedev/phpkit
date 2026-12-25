@@ -4120,7 +4120,7 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 		}
 	}
 	t = a.recalled(c.Expr(), d, t, s)
-	a.staticStateWritten(k, look.Member(), s)
+	a.staticStateWritten(k, look, s)
 	return t
 }
 

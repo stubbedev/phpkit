@@ -83,6 +83,17 @@ declaredreturns.php:196:5 invalid-return-statement DeclaredReturns\anonymous ret
 declaredreturns.php:194:23 invalid-return-declaration DeclaredReturns\anonymous declares the return type DeclaredReturns\Circle but returns class@anonymoustestdata/psalmstrict/declaredreturns.php:2916
 declaredreturns.php:203:5 invalid-return-statement DeclaredReturns\named returns DeclaredReturns\Shape, declared DeclaredReturns\Circle
 declaredreturns.php:201:31 invalid-return-declaration DeclaredReturns\named declares the return type DeclaredReturns\Circle but returns DeclaredReturns\Shape
+declaredwrites.php:108:24 possibly-invalid-argument argument $string of strlen expects string, string|null given
+declaredwrites.php:118:24 possibly-invalid-argument argument $string of strlen expects string, string|null given
+declaredwrites.php:138:24 possibly-invalid-argument argument $string of strlen expects string, string|null given
+declaredwrites.php:148:24 possibly-invalid-argument argument $string of strlen expects string, string|null given
+declaredwrites.php:158:24 possibly-invalid-argument argument $string of strlen expects string, string|null given
+declaredwrites.php:168:24 possibly-invalid-argument argument $string of strlen expects string, string|null given
+declaredwrites.php:188:16 possibly-undefined-array-index offset 'first' might not exist on array{first?: int}
+declaredwrites.php:188:9 possibly-invalid-return-statement App\DeclaredWrites\Holder::writtenItem returns int|null, declared int
+declaredwrites.php:181:36 invalid-return-declaration App\DeclaredWrites\Holder::writtenItem declares the return type int but returns int|null
+declaredwrites.php:209:24 possibly-invalid-argument argument $string of strlen expects string, string|null given
+declaredwrites.php:230:24 possibly-invalid-argument argument $string of strlen expects string, string|null given
 dynamicmembers.php:44:5 missing-type-arguments DynamicMembers\Reads::known has parameter $value with generic ArrayObject but no type arguments
 dynamicmembers.php:9:9 dynamic-name-access a method is accessed by a dynamic name
 dynamicmembers.php:9:9 mixed-method-call method $name() called on mixed

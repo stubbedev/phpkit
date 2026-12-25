@@ -69,6 +69,12 @@ func (a *Analyzer) receiverWritten(object ast.Expr, d declared, s *scope) {
 	if codex.IsThis(object, a.src.Text) && a.fn.inClass {
 		return
 	}
+	if a.trustsDeclaredWrites() {
+		if key, ok := a.stateKey(object); ok {
+			a.declaredWritten(key, d, s)
+		}
+		return
+	}
 	switch receiverEffectOf(d.member) {
 	case writesReceiver:
 		if key, ok := a.stateKey(object); ok {
@@ -86,6 +92,9 @@ func (a *Analyzer) receiverWritten(object ast.Expr, d declared, s *scope) {
 }
 
 func (a *Analyzer) thisWritten(d declared, exactly bool, s *scope) bool {
+	if a.trustsDeclaredWrites() {
+		return a.declaredWritten(token.TextThis, d, s)
+	}
 	effect := receiverEffectOf(d.member)
 	if effect == keepsReceiver {
 		return true
@@ -103,8 +112,34 @@ func (a *Analyzer) thisWritten(d declared, exactly bool, s *scope) bool {
 	return !own.unknown
 }
 
-func (a *Analyzer) staticStateWritten(k codex.Class, m codex.Member, s *scope) {
-	if receiverEffectOf(m) == writesReceiver && a.withinHierarchyOf(k) {
+func (a *Analyzer) trustsDeclaredWrites() bool {
+	return a.infersFromValidParts() && a.fn.exit == nil
+}
+
+func (a *Analyzer) declaredWritten(key string, d declared, s *scope) bool {
+	effect := receiverEffectOf(d.member)
+	if effect == keepsReceiver {
+		return true
+	}
+	own := a.declaredWrites(d.class, d.look)
+	results := effect == writesReceiver || len(own.properties) > 0
+	s.mutateObject(key, func(rest string) bool {
+		if _, isProperty := propertyOf(rest); !isProperty {
+			return results
+		}
+		return own.writesItself(rest)
+	})
+	if own.unknown && a.withinHierarchyOf(d.class) {
+		a.forgetStaticState(d.class, s)
+	}
+	return !own.unknown
+}
+
+func (a *Analyzer) staticStateWritten(k codex.Class, look codex.Lookup, s *scope) {
+	if receiverEffectOf(look.Member()) != writesReceiver || !a.withinHierarchyOf(k) {
+		return
+	}
+	if !a.trustsDeclaredWrites() || a.declaredWrites(k, look).unknown {
 		a.forgetStaticState(k, s)
 	}
 }
@@ -125,6 +160,13 @@ func (a *Analyzer) outsideCalled(callable types.Type, s *scope) {
 		return
 	}
 	a.ownPropertiesWritten(a.outsideWrites(), s)
+}
+
+func (a *Analyzer) handedOver(s *scope) {
+	a.anythingRan(s)
+	if a.fn.inClass && a.infersFromValidParts() {
+		a.ownPropertiesWritten(a.outsideWrites(), s)
+	}
 }
 
 func (a *Analyzer) runsElsewhere(callable types.Type) bool {
@@ -314,6 +356,16 @@ func (a *Analyzer) ownWrites(d declared, exactly bool) ownWrites {
 	return own
 }
 
+func (a *Analyzer) declaredWrites(class codex.Class, look codex.Lookup) ownWrites {
+	walk := &a.ownWalk
+	walk.begin()
+	walk.pending = append(walk.pending, ownCall{look: look})
+	own := ownWrites{properties: walk.properties[:0]}
+	walk.followDeclared(a, class, &own)
+	walk.properties = own.properties
+	return own
+}
+
 // writtenBy gives what a call writes of its object. The properties last until the
 // next call.
 func (a *Analyzer) writtenBy(class codex.Class, call ownCall, lent lentWrites) ownWrites {
@@ -353,25 +405,11 @@ func (w *ownWalk) follow(class codex.Class, lent lentWrites, own *ownWrites) {
 			continue
 		}
 		w.visited[m] = w.walk
-		body := m.Body()
-		if body&codex.WritesAnyProperty != 0 {
-			own.unknown = true
+		own.bodyWrites(class, call.look, lent)
+		if own.unknown {
 			return
 		}
-		own.escapes = own.escapes || body&codex.RunsOutside != 0
-		for property := range m.Writes() {
-			own.properties = addName(own.properties, property)
-		}
-		if m.LendsProperties() {
-			callees := lent(class, call.look)
-			if callees.unnamed {
-				own.unknown = true
-				return
-			}
-			for _, property := range callees.lent {
-				own.properties = addName(own.properties, property)
-			}
-		}
+		own.escapes = own.escapes || m.Body()&codex.RunsOutside != 0
 		for name := range m.Calls() {
 			called, ok := class.Method(name)
 			if !ok {
@@ -379,6 +417,72 @@ func (w *ownWalk) follow(class codex.Class, lent lentWrites, own *ownWrites) {
 				continue
 			}
 			w.pending = append(w.pending, ownCall{look: called})
+		}
+	}
+}
+
+func (w *ownWalk) followDeclared(a *Analyzer, class codex.Class, own *ownWrites) {
+	for len(w.pending) > 0 {
+		call := w.pending[len(w.pending)-1]
+		w.pending = w.pending[:len(w.pending)-1]
+		m := call.look.Member()
+		if w.visited[m] == w.walk {
+			continue
+		}
+		w.visited[m] = w.walk
+		if a.cb.Builtin(m.File()) {
+			own.builtinWrites(a.cb, class, m)
+			continue
+		}
+		own.bodyWrites(class, call.look, a.calleeWritesAnalysed)
+		for name := range m.Calls() {
+			if called, ok := class.Method(name); ok {
+				w.pending = append(w.pending, ownCall{look: called})
+			}
+		}
+		for name := range m.ParentCalls() {
+			if called, ok := a.parentMethod(class, call.look, name); ok {
+				w.pending = append(w.pending, ownCall{look: called})
+			}
+		}
+	}
+}
+
+func (a *Analyzer) parentMethod(class codex.Class, caller codex.Lookup, name string) (codex.Lookup, bool) {
+	from := class
+	if declaring, ok := a.cb.Class(caller.Declaring().Name()); ok && declaring.Decl().Kind() != symbols.Trait {
+		from = declaring
+	}
+	parent, ok := a.classNamed(from.Decl().Parent())
+	if !ok {
+		return codex.Lookup{}, false
+	}
+	return parent.Method(name)
+}
+
+func (w *ownWrites) bodyWrites(class codex.Class, look codex.Lookup, lent lentWrites) {
+	m := look.Member()
+	w.unknown = w.unknown || m.Body()&codex.WritesAnyProperty != 0
+	for property := range m.Writes() {
+		w.properties = addName(w.properties, property)
+	}
+	if !m.LendsProperties() {
+		return
+	}
+	callees := lent(class, look)
+	w.unknown = w.unknown || callees.unnamed
+	for _, property := range callees.lent {
+		w.properties = addName(w.properties, property)
+	}
+}
+
+func (w *ownWrites) builtinWrites(cb *codex.Codebase, class codex.Class, m codex.Member) {
+	if receiverEffectOf(m) == keepsReceiver {
+		return
+	}
+	for look := range class.Members() {
+		if member := look.Member(); member.Kind() == symbols.Property && cb.Builtin(member.File()) {
+			w.properties = addName(w.properties, look.Name())
 		}
 	}
 }

@@ -59,6 +59,13 @@ func (a *Analyzer) calleeWritesHere(k codex.Class, look codex.Lookup) calleeWrit
 	return a.calleeWritesOf(k, look)
 }
 
+func (a *Analyzer) calleeWritesAnalysed(k codex.Class, look codex.Lookup) calleeWrites {
+	if !a.analysed(look.Member().File().Path()) {
+		return calleeWrites{unnamed: true}
+	}
+	return a.calleeWritesOf(k, look)
+}
+
 func (a *Analyzer) walkCallees(k codex.Class, look codex.Lookup) calleeWrites {
 	m := look.Member()
 	declaring, ok := a.cb.Class(look.Declaring().Name())

@@ -3,6 +3,7 @@ phpstan vendor/symfony/routing/Generator/UrlGenerator.php 408 identical.alwaysFa
 phpstan vendor/laravel/framework/src/Illuminate/Support/Str.php 1702 isset.offset snake.php
 phpstan vendor/laravel/framework/src/Illuminate/Support/Str.php 1278 method.unusedParameter stringfallback.php
 phpstan vendor/laravel/framework/src/Illuminate/Container/Container.php 1380 if.alwaysFalse variadicclass.php
+phpstan vendor/laravel/framework/src/Illuminate/Support/Pluralizer.php 52 cast.useless pluralizedminimum.php
 psalm vendor/laravel/framework/src/Illuminate/Support/Pluralizer.php 52 RedundantCastGivenDocblockType pluralizedminimum.php
 phpstan vendor/nikic/php-parser/lib/PhpParser/NodeTraverser.php 186 function.alreadyNarrowedType traversednull.php
 phpstan vendor/laravel/framework/src/Illuminate/Filesystem/FilesystemAdapter.php 706 function.alreadyNarrowedType closedstream.php
@@ -19,6 +20,7 @@ psalm vendor/symfony/event-dispatcher/Debug/TraceableEventDispatcher.php 300 Pos
 psalm vendor/symfony/event-dispatcher/Debug/TraceableEventDispatcher.php 303 PossiblyInvalidMethodCall wrappedlistener.php
 psalm vendor/symfony/event-dispatcher/Debug/TraceableEventDispatcher.php 306 InvalidArgument wrappedlistener.php
 psalm vendor/symfony/event-dispatcher/Debug/TraceableEventDispatcher.php 309 InvalidArgument wrappedlistener.php
+psalm vendor/symfony/event-dispatcher/Debug/TraceableEventDispatcher.php 312 PossiblyUndefinedVariable wrappedlistener.php
 psalm vendor/symfony/event-dispatcher/Debug/TraceableEventDispatcher.php 315 PossiblyInvalidMethodCall wrappedlistener.php
 psalm vendor/symfony/event-dispatcher/EventDispatcher.php 169 PossiblyInvalidArrayAccess subscribedevents.php
 psalm vendor/symfony/event-dispatcher/EventDispatcher.php 180 PossiblyInvalidArrayAccess subscribedevents.php
@@ -209,3 +211,6 @@ phpstan vendor/guzzlehttp/guzzle/src/Handler/StreamHandler.php 164 cast.useless 
 psalm vendor/guzzlehttp/guzzle/src/Handler/CurlHandler.php 54 RedundantCast numberedoptions.php
 psalm vendor/guzzlehttp/guzzle/src/Handler/StreamHandler.php 164 RedundantCast numberedoptions.php
 psalm vendor/symfony/error-handler/DebugClassLoader.php 1302 PossiblyInvalidArrayAccess unreadableclosures.php
+psalm vendor/symfony/error-handler/ErrorHandler.php 274 PossiblyNullReference bootstrappedlogs.php
+psalm vendor/laravel/framework/src/Illuminate/Support/Timebox.php 48 PossiblyUndefinedVariable timedresult.php
+psalm vendor/guzzlehttp/uri-template/src/UriTemplate.php 535 PossiblyUndefinedVariable expandedpairs.php
