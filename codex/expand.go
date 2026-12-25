@@ -1,8 +1,10 @@
 package codex
 
 import (
+	"math"
 	"slices"
 	"strings"
+	"sync"
 
 	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/symbols"
@@ -11,29 +13,85 @@ import (
 )
 
 const (
-	wildcard    = string(rune(token.CharAsterisk))
-	maxExpanded = 32
+	wildcard      = string(rune(token.CharAsterisk))
+	maxExpanded   = 128
+	maxExpansions = 1 << 14
+	expandedAfter = 64
+	maxReapplied  = 4
 )
 
 func (c *Codebase) Expand(dst *types.Arena, t types.Type) types.Type {
-	return c.expand(dst, t, expansion{})
+	known := expandedTypes.Get().(*expanded)
+	defer func() {
+		known.steps, known.open = 0, math.MaxInt
+		clear(known.done)
+		expandedTypes.Put(known)
+	}()
+	return c.expandOnce(dst, t, expansion{known: known})
 }
 
 type expansion struct {
 	depth   int
 	aliases []types.Type
+	known   *expanded
 }
 
-func (e expansion) deeper() expansion { return expansion{e.depth + 1, e.aliases} }
+type expanded struct {
+	steps int
+	open  int
+	done  map[types.Type]types.Type
+}
+
+var expandedTypes = sync.Pool{New: func() any { return &expanded{open: math.MaxInt, done: map[types.Type]types.Type{}} }}
+
+func (e expansion) deeper() expansion {
+	e.depth++
+	return e
+}
 
 func (e expansion) expanding(alias types.Type) bool {
-	return slices.ContainsFunc(e.aliases, func(t types.Type) bool { return types.Equal(t, alias) })
+	at := slices.IndexFunc(e.aliases, func(t types.Type) bool { return types.Equal(t, alias) })
+	if at < 0 {
+		return false
+	}
+	e.known.open = min(e.known.open, at)
+	return true
+}
+
+func (e expansion) reapplying(ref types.Type) bool {
+	times := 0
+	for _, t := range e.aliases {
+		if t.Kind() == types.KindAppliedAlias && types.Equal(t.Alias(), ref) {
+			times++
+		}
+	}
+	return times >= maxReapplied
 }
 
 func (c *Codebase) expand(dst *types.Arena, t types.Type, e expansion) types.Type {
-	if e.depth > maxExpanded {
-		return dst.Import(t)
+	known := e.known
+	if done, ok := known.done[t]; ok {
+		return done
 	}
+	known.steps++
+	if e.depth > maxExpanded || known.steps > maxExpansions {
+		return dst.ExplicitMixed()
+	}
+	around := known.open
+	known.open = math.MaxInt
+	out := c.expandOnce(dst, t, e)
+	if known.open < len(e.aliases) {
+		known.open = min(known.open, around)
+		return out
+	}
+	known.open = around
+	if known.steps > expandedAfter {
+		known.done[t] = out
+	}
+	return out
+}
+
+func (c *Codebase) expandOnce(dst *types.Arena, t types.Type, e expansion) types.Type {
 	return dst.Map(t, func(atom types.Type) (types.Type, bool) {
 		switch atom.Kind() {
 		case types.KindAlias, types.KindAppliedAlias:
@@ -54,6 +112,9 @@ func (c *Codebase) expandAlias(dst *types.Arena, atom types.Type, e expansion) (
 	ref, applied := atom, types.Type{}
 	if atom.Kind() == types.KindAppliedAlias {
 		ref, applied = atom.Alias(), atom
+	}
+	if e.reapplying(ref) {
+		return dst.ExplicitMixed(), true
 	}
 	body, ok := c.alias(dst, ref, applied)
 	if !ok {

@@ -11,3 +11,10 @@ branches `/** @return array<mixed> */ function f(): array { $a = [1];` `$a = ran
 union `function f(): mixed { $a = 1;` `$a = rand(0, 1) ? $a : [$a, $a, @];` `return $a; }` `` ``
 object `function f(): object { $a = (object) ['x' => 1];` `$a = (object) ['x' => $a, 'y' => $a];` `return $a; }` `` ``
 closure `function f(): \Closure { $a = fn () => 1;` `$a = fn () => [$a(), $a()];` `return $a; }` `` ``
+constants `final class C { const C0 = 'xxxxxxxxxxxxxxxx';` `const C@ = self::C~ . self::C~;` `} echo strlen(C::C1);` `` ``
+constantsums `final class C { const C0 = 1;` `const C@ = self::C~ + self::C~;` `} echo C::C1;` `` ``
+constantarrays `final class C { const C0 = [1];` `const C@ = [self::C~, self::C~];` `public array $p = self::C@; } echo count(C::C1);` `` ``
+constantunions `final class C { const C0 = 1;` `const C@ = PHP_INT_SIZE === 8 ? self::C~ : [self::C~, self::C~];` `} echo count([C::C1]);` `` ``
+globals `const C0 = 'xxxxxxxxxxxxxxxx';` `const C@ = C~ . C~;` `echo strlen(C1);` `` ``
+aliases `/** @phpstan-type A0 array{int, int}` ` * @phpstan-type A@ array{A~, A~}` ` */ final class C { /** @param A1 $x */ public function f(array $x): int { return count($x); } }` `` ``
+endlessalias `/** @phpstan-type T<X> array{T<array{X, 1}>, T<array{X, 2}>} */ final class C { /** @param T<int> $x */ public function f(array $x): int { return count($x);` `` `} }` `` ``
