@@ -66,6 +66,7 @@ type variable struct {
 	beside    bool
 	maybe     bool
 	path      bool
+	excluded  bool
 	untracked bool
 	bound     binding
 	by        narrowing
@@ -96,8 +97,6 @@ type teller struct {
 	scalar  bool
 }
 
-const documentedDead = 1
-
 type scope struct {
 	vars       []variable
 	facts      []fact
@@ -109,8 +108,7 @@ type scope struct {
 	arena      *types.Arena
 	linked     bool
 	exited     bool
-	dead       uint8
-	nativeDead uint8
+	exclusion
 }
 
 func (s *scope) find(name string) int { return s.findNear(name, 0) }
@@ -832,7 +830,7 @@ func (a *Analyzer) fresh() *scope {
 	a.spare = a.spare[:n-1]
 	s.vars, s.facts, s.setters, s.effects = s.vars[:0], s.facts[:0], s.setters[:0], s.effects[:0]
 	s.references = s.references[:0]
-	s.exited, s.dead, s.nativeDead, s.linked = false, 0, 0, false
+	s.exited, s.exclusion, s.linked = false, exclusion{}, false
 	return s
 }
 
@@ -840,7 +838,7 @@ func (a *Analyzer) clone(s *scope) *scope {
 	c := a.fresh()
 	c.vars, c.facts, c.setters = append(c.vars, s.vars...), append(c.facts, s.facts...), append(c.setters, s.setters...)
 	c.effects, c.references = append(c.effects, s.effects...), append(c.references, s.references...)
-	c.exited, c.dead, c.nativeDead, c.linked = s.exited, s.dead, s.nativeDead, s.linked
+	c.exited, c.exclusion, c.linked = s.exited, s.exclusion, s.linked
 	return c
 }
 
@@ -852,7 +850,7 @@ func (a *Analyzer) replace(s, with *scope) {
 	s.setters, with.setters = with.setters, s.setters
 	s.effects, with.effects = with.effects, s.effects
 	s.references, with.references = with.references, s.references
-	s.exited, s.dead, s.nativeDead, s.linked = with.exited, with.dead, with.nativeDead, with.linked
+	s.exited, s.exclusion, s.linked = with.exited, with.exclusion, with.linked
 	a.release(with)
 }
 
@@ -871,9 +869,13 @@ func (a *Analyzer) absorb(dst, src *scope) {
 			dst.effects = append(dst.effects, taken)
 		}
 	}
-	switch {
-	case src.exited:
+	if src.exited {
 		return
+	}
+	if !dst.exited {
+		a.joinDocumented(dst, src)
+	}
+	switch {
 	case !dst.exited && src.dead > dst.dead:
 		dst.joinNatives(src, a.join)
 		return
@@ -881,7 +883,7 @@ func (a *Analyzer) absorb(dst, src *scope) {
 		if !dst.exited {
 			src.joinNatives(dst, a.join)
 		}
-		dst.dead, dst.nativeDead, dst.linked = src.dead, src.nativeDead, src.linked
+		dst.exclusion, dst.linked = src.exclusion, src.linked
 		dst.vars, dst.facts, dst.setters, dst.exited = append(dst.vars[:0], src.vars...), append(dst.facts[:0], src.facts...), append(dst.setters[:0], src.setters...), false
 		dst.references = append(dst.references[:0], src.references...)
 		return

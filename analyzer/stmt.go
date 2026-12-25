@@ -587,7 +587,7 @@ func (a *Analyzer) ifStmt(i ast.If, s *scope) {
 	last := a.flow.last
 	rest := a.clone(s)
 	then := a.branch(i.Cond(), rest)
-	a.branchBody(i.Then(), s.dead, then)
+	a.branchBody(i.Then(), s, then)
 	n := i.ElseIfs().Len()
 	leaves := then.exited
 	switch {
@@ -604,7 +604,7 @@ func (a *Analyzer) ifStmt(i ast.If, s *scope) {
 			a.flow.last = elseIf.Cond().ID()
 		}
 		branch := a.branch(elseIf.Cond(), rest)
-		a.branchBody(elseIf.Body(), s.dead, branch)
+		a.branchBody(elseIf.Body(), s, branch)
 		leaves = leaves && branch.exited
 		a.absorb(then, branch)
 		a.release(branch)
@@ -612,7 +612,7 @@ func (a *Analyzer) ifStmt(i ast.If, s *scope) {
 	if n > 0 && leaves && i.Else().IsNil() {
 		a.typedByChecks(i.Cond(), s, rest)
 	}
-	a.branchBody(i.Else(), s.dead, rest)
+	a.branchBody(i.Else(), s, rest)
 	mark := len(a.learned)
 	if subject, truthy, ok := a.subjectOf(i.Cond()); ok && n == 0 && !a.assigns(i.Then().Node(), subject) && !a.assigns(i.Else().Node(), subject) {
 		a.learned = learn(a.learned, subject, truthy, then, rest)
@@ -623,25 +623,10 @@ func (a *Analyzer) ifStmt(i ast.If, s *scope) {
 	}
 	a.absorb(then, rest)
 	a.release(rest)
-	if then.dead > s.dead {
-		natively := then.nativeDead > s.nativeDead
-		then.dead, then.nativeDead = s.dead, s.nativeDead
-		a.leaveDocumented(then, natively)
-	}
+	a.leaveExcluded(then, s.exclusion)
 	a.replace(s, then)
 	a.addFacts(s, a.learned[mark:])
 	a.learned = a.learned[:mark]
-}
-
-// leaveDocumented ends a scope that the doc types show nothing reaches. Where
-// the native types let PHP go on, so does the scope, as a dead one.
-func (a *Analyzer) leaveDocumented(s *scope, natively bool) {
-	if natively || a.strict&StrictNativeBranches == 0 {
-		s.exited = true
-		return
-	}
-	a.nativeVariables(s)
-	s.dead = max(s.dead, documentedDead)
 }
 
 func (a *Analyzer) answered(cond ast.Expr) (string, bool, bool) {
@@ -687,8 +672,8 @@ func (a *Analyzer) assigns(within ast.Node, name string) bool {
 	return found
 }
 
-func (a *Analyzer) branchBody(body ast.Stmt, live uint8, s *scope) {
-	if s.dead == live {
+func (a *Analyzer) branchBody(body ast.Stmt, live, s *scope) {
+	if s.dead == live.dead || a.reachedWith(s, live) {
 		a.branchStmt(body, s)
 		return
 	}
@@ -730,29 +715,6 @@ func (a *Analyzer) branch(cond ast.Expr, s *scope) *scope {
 	excludeArm(truth, then, s)
 	a.nativelyReached(truth, then, s)
 	return then
-}
-
-// nativelyReached gives the variables of a branch that only doc types rule
-// out their native types, so that what it does is checked against what PHP
-// lets reach it.
-func (a *Analyzer) nativelyReached(truth decision, then, otherwise *scope) {
-	if a.strict&StrictNativeBranches == 0 {
-		return
-	}
-	if truth.truth == types.AlwaysFalsy && truth.natively != types.AlwaysFalsy {
-		a.nativeVariables(then)
-	}
-	if truth.truth == types.AlwaysTruthy && truth.natively != types.AlwaysTruthy {
-		a.nativeVariables(otherwise)
-	}
-}
-
-func (a *Analyzer) nativeVariables(s *scope) {
-	for i := range s.vars {
-		if v := &s.vars[i]; !v.path && v.typ.Kind() == types.KindNever && v.native.Kind() != types.KindNever {
-			v.typ = a.orMixed(v.native)
-		}
-	}
 }
 
 func excludeArm(truth decision, then, otherwise *scope) {

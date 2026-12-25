@@ -65,8 +65,13 @@ func (a *Analyzer) match(m ast.Match, s *scope) types.Type {
 	switch {
 	case !matched.exhausted:
 		a.absorb(after, s)
-	case !matched.natively.exhausted && !after.exited:
-		after.joinNatives(s, a.join)
+	case !matched.natively.exhausted:
+		if a.strict&StrictNativeBranches != 0 {
+			a.noteThrow(a.arena.Named(token.TextUnhandledMatch, types.Exact), thrownDirectly, m.Span())
+		}
+		if !after.exited {
+			after.joinNatives(s, a.join)
+		}
 	}
 	a.flow.last, a.silent = last, silent
 	a.release(rest)

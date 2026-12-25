@@ -33,10 +33,11 @@ type exit struct {
 
 func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 	e := exit{loop: true}
-	var iterates bool
+	var iterates, skippable bool
 	var iterated types.Type
 	entry := a.isolated(s)
 	defer a.release(entry)
+	outer := s.exclusion
 	switch st.Kind() {
 	case ast.KindFor:
 		e.counters = ast.Narrow[ast.For](st).Init()
@@ -51,8 +52,11 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 		a.iterationThrows(f, t)
 		a.rewound(f.Subject(), t, s)
 		if a.allOf(t, types.IsEmptyShape) {
-			a.unentered(f, subject, s)
-			return
+			if !a.mayEnter(subject.native) {
+				a.unentered(f, subject, s)
+				return
+			}
+			t, subject = subject.native, certain(subject.native)
 		}
 		if keys, ok := a.unrolledKeys(f, t); ok {
 			a.unroll(f, subject, unrolling{keys: keys, held: e.held}, s)
@@ -64,6 +68,7 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 		e.key, e.value = a.iterateValue(subject)
 		e.dim, e.element = a.iterationDim(f, t), a.iterationElement(f)
 		iterates = a.allOf(t, nonEmptyArray)
+		skippable = iterates && a.maySkip(subject.native)
 		if e.runs = !a.allOf(t, isArray); e.runs {
 			a.anythingRan(s)
 		}
@@ -93,6 +98,9 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 		if iterates || st.Kind() == ast.KindForeach {
 			a.release(out)
 			out = a.exhausted(st, back)
+		}
+		if skippable {
+			a.absorbSkipped(out, s)
 		}
 		if !iterates && st.Kind() == ast.KindForeach {
 			if left := a.exits[len(a.exits)-1].scope; left != nil {
@@ -137,8 +145,9 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 	if iterating && advances {
 		a.finished(f.Subject(), iterated, s)
 	}
+	a.leaveExcluded(s, outer)
 	switch {
-	case s.exited:
+	case s.exited, s.dead > outer.dead:
 	case st.Kind() == ast.KindFor, st.Kind() == ast.KindWhile && !iterates:
 		a.absorbWith(originOfEarlier, s, entry)
 	case st.Kind() == ast.KindForeach && iterates:
@@ -495,10 +504,11 @@ func (a *Analyzer) enter(cond ast.Expr, s *scope) (*scope, tested) {
 	a.narrow(cond, s, false)
 	a.quiet--
 	a.forgetUntracked(untracked, body, s)
-	switch condition.truth {
-	case types.AlwaysTruthy:
+	switch {
+	case a.excludeDocumented(condition.decision, body, s):
+	case condition.truth == types.AlwaysTruthy:
 		s.exited = true
-	case types.AlwaysFalsy:
+	case condition.truth == types.AlwaysFalsy:
 		body.exited = true
 	}
 	return body, condition

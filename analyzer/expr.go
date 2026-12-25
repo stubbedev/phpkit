@@ -2061,6 +2061,7 @@ func (a *Analyzer) shortCircuit(op token.Kind, left, right ast.Expr, s *scope) {
 		a.loopTail = conjoinedTail(left)
 	}
 	held := a.expr(left, s)
+	ruled := a.truthAfter(left)
 	a.booleanOperand(held, op.Text(), at)
 	taken := a.takenType(left, held, s)
 	rest := a.passed
@@ -2069,6 +2070,7 @@ func (a *Analyzer) shortCircuit(op token.Kind, left, right ast.Expr, s *scope) {
 		rest = a.clone(s)
 		a.passTest(left, rest, continueWhen)
 	}
+	a.excludeOperand(ruled, continueWhen, rest)
 	if conjoined {
 		a.loopTail = conjoinedTail(right)
 	}
@@ -2077,6 +2079,10 @@ func (a *Analyzer) shortCircuit(op token.Kind, left, right ast.Expr, s *scope) {
 	if !conjoined {
 		a.riskyOperand(left, taken)
 		a.riskyOperand(right, a.takenType(right, continued, s))
+	}
+	var excluded *scope
+	if awaited && rest.dead != s.dead {
+		excluded = a.clone(rest)
 	}
 	switch {
 	case continued.Kind() == types.KindNever && ends(right):
@@ -2091,6 +2097,10 @@ func (a *Analyzer) shortCircuit(op token.Kind, left, right ast.Expr, s *scope) {
 		a.absorbWith(originOfEarlier, s, rest)
 	}
 	if awaited {
+		if excluded != nil {
+			a.release(rest)
+			rest = excluded
+		}
 		a.passTest(right, rest, continueWhen)
 		a.passed = rest
 		return
@@ -2646,6 +2656,7 @@ func (a *Analyzer) ternary(t ast.Ternary, s *scope) types.Type {
 	a.forgetUntracked(untracked, whenTrue, whenFalse)
 	a.typedByLastAlternatives(t.Cond(), whenFalse)
 	excludeArm(truth, whenTrue, whenFalse)
+	a.nativelyReached(truth, whenTrue, whenFalse)
 	then, thenExpr := condition.each(a.truthy), t.Cond()
 	if !t.Then().IsNil() {
 		thenExpr = t.Then()
@@ -2672,11 +2683,11 @@ func (a *Analyzer) ternary(t ast.Ternary, s *scope) types.Type {
 	}
 	a.absorbWith(origin, whenTrue, whenFalse)
 	a.release(whenFalse)
-	whenTrue.dead, whenTrue.nativeDead = s.dead, s.nativeDead
+	whenTrue.exclusion = s.exclusion
 	a.replace(s, whenTrue)
 	joined := then.with(otherwise, a.either)
 	result := valued{
-		typ:    reached(truth.truth, then.typ, otherwise.typ, joined.typ),
+		typ:    reached(a.reaching(truth), then.typ, otherwise.typ, joined.typ),
 		native: reached(truth.natively, then.native, otherwise.native, joined.native),
 	}.overflowing(joined.overflows)
 	a.sourced = heldSource(result)

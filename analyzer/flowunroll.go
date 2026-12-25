@@ -140,10 +140,14 @@ func (a *Analyzer) unroll(f ast.Foreach, iterated valued, u unrolling, s *scope)
 		ends = a.clone(s)
 		ends.exited = true
 	}
-	if !a.allOf(iterated.typ, nonEmptyArray) {
+	switch {
+	case !a.allOf(iterated.typ, nonEmptyArray):
 		a.neverEntered(f.Subject(), s)
 		a.absorb(ends, s)
+	case a.maySkip(iterated.native):
+		a.absorbSkipped(ends, s)
 	}
+	a.leaveExcluded(ends, s.exclusion)
 	a.replace(s, ends)
 	a.itemsHandled(f, s)
 }

@@ -178,6 +178,70 @@ docbranches.php:17:9 invalid-return-statement DocBranches\native returns mixed, 
 docbranches.php:26:10 impossible-condition is_string($x) is always false
 docbranches.php:29:16 invalid-property-access property $length accessed on string
 docbranches.php:29:9 invalid-return-statement DocBranches\otherwise returns mixed, declared int
+documentedbranches.php:7:12 redundant-condition is_int($x) is always true
+documentedbranches.php:10:5 unreachable-code code after while is unreachable
+documentedbranches.php:10:12 mixed-property-access property $length accessed on mixed
+documentedbranches.php:10:5 invalid-return-statement DocumentedBranches\whileLoop returns mixed, declared int
+documentedbranches.php:17:14 mixed-property-access property $length accessed on mixed
+documentedbranches.php:27:14 redundant-condition is_int($x) is always true
+documentedbranches.php:28:5 unreachable-code code after do is unreachable
+documentedbranches.php:28:12 invalid-property-access property $length accessed on bool|float|null
+documentedbranches.php:28:5 invalid-return-statement DocumentedBranches\doLoop returns mixed, declared int
+documentedbranches.php:34:12 redundant-condition is_int($x) is always true
+documentedbranches.php:37:5 unreachable-code code after for is unreachable
+documentedbranches.php:37:12 mixed-property-access property $length accessed on mixed
+documentedbranches.php:37:5 invalid-return-statement DocumentedBranches\forLoop returns mixed, declared int
+documentedbranches.php:46:5 unreachable-code code after foreach is unreachable
+documentedbranches.php:46:12 invalid-property-access property $length accessed on non-empty-list<int>
+documentedbranches.php:46:5 invalid-return-statement DocumentedBranches\eachLoop returns mixed, declared int
+documentedbranches.php:43:21 unused-foreach-value foreach value $x is never read
+documentedbranches.php:55:12 possibly-undefined-variable variable $last might not be defined
+documentedbranches.php:52:21 unused-foreach-value foreach value $x is never read
+documentedbranches.php:61:14 empty-iterator foreach over array{}, which is always empty
+documentedbranches.php:62:14 mixed-property-access property $foo accessed on mixed
+documentedbranches.php:62:14 mixed-conversion echo cannot convert mixed
+documentedbranches.php:71:10 redundant-condition is_int($x) is always true
+documentedbranches.php:74:5 possibly-invalid-return-statement DocumentedBranches\joinedIf returns 1|'text', declared int
+documentedbranches.php:80:9 redundant-condition is_int($x) is always true
+documentedbranches.php:85:12 possibly-undefined-variable variable $y might not be defined
+documentedbranches.php:83:9 unread-variable variable $z is never read
+documentedbranches.php:91:10 redundant-condition is_int($x) is always true
+documentedbranches.php:92:5 possibly-invalid-return-statement DocumentedBranches\ternary returns 1|'text', declared int
+documentedbranches.php:98:25 redundant-condition is_int($x) is always true
+documentedbranches.php:99:5 possibly-invalid-return-statement DocumentedBranches\matched returns 1|'text', declared int
+documentedbranches.php:105:10 non-nullable-coalesce $x on the left side of ?? is always set and never null
+documentedbranches.php:112:5 redundant-condition is_int($x) is always true
+documentedbranches.php:113:5 redundant-condition is_int($x) is always true
+documentedbranches.php:114:12 possibly-undefined-variable variable $z might not be defined
+documentedbranches.php:112:19 unread-variable variable $y is never read
+documentedbranches.php:128:12 possibly-undefined-variable variable $y might not be defined
+documentedbranches.php:142:5 possibly-invalid-return-statement DocumentedBranches\switchDefault returns 1|'text', declared int
+documentedbranches.php:148:12 missing-throws-docblock DocumentedBranches\matchThrows can throw UnhandledMatchError, which it does not declare
+documentedbranches.php:155:13 redundant-condition is_int($x) is always true
+documentedbranches.php:159:5 possibly-invalid-return-statement DocumentedBranches\whileJoined returns 1|'text', declared int
+documentedbranches.php:174:12 redundant-condition $n > 0 is always true
+documentedbranches.php:174:5 missing-return-statement DocumentedBranches\whileTrue can end without returning int
+documentedbranches.php:183:10 redundant-condition is_int($x) is always true
+documentedbranches.php:186:5 possibly-invalid-return-statement DocumentedBranches\afterOnly returns 'text'|int, declared int
+documentedbranches.php:192:12 redundant-condition is_int($x) is always true
+documentedbranches.php:192:33 mixed-property-access property $name accessed on mixed
+documentedbranches.php:192:33 invalid-argument argument $string of strlen expects string, mixed given
+documentedbranches.php:192:50 mixed-property-access property $length accessed on mixed
+documentedbranches.php:192:50 unproven-operand nothing shows that > can compare mixed with 1
+documentedbranches.php:192:12 redundant-condition is_int($x) || strlen($x->name) > 1 || $x->length > 1 is always true
+documentedbranches.php:190:1 too-wide-bool DocumentedBranches\operand is never false, so its type can be changed to true
+documentedbranches.php:198:10 redundant-condition is_int($x) is always true
+documentedbranches.php:199:9 missing-throws-docblock DocumentedBranches\thrownInside can throw Error, which it does not declare
+documentedbranches.php:206:12 uncaught-error Error can be thrown here, and nothing catches or declares it
+documentedbranches.php:206:25 invalid-argument argument $x of DocumentedBranches\thrownInside expects int, string given
+documentedbranches.php:211:12 redundant-condition is_int($x) is always true
+documentedbranches.php:214:5 unreachable-code code after while is unreachable
+documentedbranches.php:220:10 redundant-condition is_int($x) is always true
+documentedbranches.php:228:10 redundant-condition is_int($x) is always true
+documentedbranches.php:234:12 redundant-condition is_int($x) is always true
+documentedbranches.php:234:33 invalid-argument argument $string of strlen expects string, mixed given
+documentedbranches.php:232:1 too-wide-bool DocumentedBranches\nativeOperand is never false, so its type can be changed to true
+documentedbranches.php:253:10 redundant-condition is_int($x) is always true
 documenteddead.php:8:9 redundant-condition is_int($x) is always true
 documenteddead.php:11:5 unreachable-code code after if is unreachable
 documenteddead.php:11:10 mixed-property-access property $length accessed on mixed
