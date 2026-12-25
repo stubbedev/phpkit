@@ -1280,10 +1280,10 @@ function normalizer_is_normalized($string, $form) {}
 /** @param 4|8|16|32|48 $form */
 function normalizer_normalize($string, $form) {}
 
-/** @param 0|1|2|3|4 $type */
+/** @param 0|1|2|3 $type */
 function numfmt_format($formatter, $num, $type) {}
 
-/** @param 0|1|2|3|4 $type */
+/** @param 1|2|3 $type */
 function numfmt_parse($formatter, $string, $type, $offset) {}
 
 /** @param callable(array<mixed>): string $callback */
@@ -2741,10 +2741,10 @@ class Normalizer
 
 class NumberFormatter
 {
-    /** @param 0|1|2|3|4 $type */
+    /** @param 0|1|2|3 $type */
     public function format($num, $type) {}
 
-    /** @param 0|1|2|3|4 $type */
+    /** @param 1|2|3 $type */
     public function parse($string, $type, $offset) {}
 
     /**

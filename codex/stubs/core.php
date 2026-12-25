@@ -602,6 +602,12 @@ class DateTimeImmutable implements DateTimeInterface
     public function diff(DateTimeInterface $targetObject, bool $absolute = false): DateInterval {}
 }
 
+class NumberFormatter
+{
+    /** @return ($type is 3 ? float|false : int|false) */
+    public function parse(string $string, int $type = NumberFormatter::TYPE_DOUBLE, &$offset = null): int|float|false {}
+}
+
 class ReflectionClass implements Reflector, Stringable
 {
     /**
@@ -858,6 +864,9 @@ function mailparse_uudecode_all($fp) {}
  * @param callable|null $status
  */
 function memcache_add_server($memcache, $host, $port, $tcp_port, $persistent, $weight, $timeout, $retry_interval, $status, $failure_callback) {}
+
+/** @return ($type is 3 ? float|false : int|false) */
+function numfmt_parse(NumberFormatter $formatter, string $string, int $type = NumberFormatter::TYPE_DOUBLE, &$offset = null): int|float|false {}
 
 /** @return ($errors_and_or_warnings is 0|1|2 ? array|null : false) */
 function sqlsrv_errors($errors_and_or_warnings = SQLSRV_ERR_ALL) {}
