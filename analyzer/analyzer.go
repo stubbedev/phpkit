@@ -179,6 +179,7 @@ type Analyzer struct {
 	loaded          map[string]Input
 	collected       map[string]*collectedFile
 	pure            map[callableKey]bool
+	writers         map[callableKey]bool
 	lowerNames      map[string]loweredName
 	numLowerNames   loweredName
 	usersOf         map[string][]codex.TraitUser
@@ -339,7 +340,7 @@ func (a *Analyzer) run(in Input) {
 	}
 	a.declarationBuf, a.dependencyBuf = a.declarationBuf[:0], a.dependencyBuf[:0]
 	clear(a.usersOf)
-	a.pure = nil
+	a.pure, a.writers = nil, nil
 	a.pragmas.parse(in.Tree, in.Src)
 	a.strictTypes = in.Scan.StrictTypes()
 	for i := range in.Scan.Issues() {

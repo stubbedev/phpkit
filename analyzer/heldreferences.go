@@ -76,20 +76,38 @@ func (a *Analyzer) referencesLent(d declared, args []argument, s *scope) {
 	}
 	var nameBuf [aliasBuffer]string
 	lent := nameBuf[:0]
-	a.quiet++
 	for _, arg := range args {
-		for _, given := range a.referencedSlots(token.TextNone, arg.value, s) {
-			for _, r := range s.references {
-				if given.covers(r.slot, false) != absent {
-					lent = append(lent, r.name)
-				}
-			}
-		}
+		lent = a.appendLent(lent, arg.value, s)
 	}
-	a.quiet--
 	for _, name := range lent {
 		s.assignCell(name, documented(a.arena.Mixed(types.MixedAny)))
 	}
+}
+
+func (a *Analyzer) appendLent(names []string, given ast.Expr, s *scope) []string {
+	a.quiet++
+	defer func() { a.quiet-- }()
+	for _, slots := range a.referencedSlots(token.TextNone, given, s) {
+		for _, r := range s.references {
+			if slots.covers(r.slot, false) != absent {
+				names = append(names, r.name)
+			}
+		}
+	}
+	return names
+}
+
+func (a *Analyzer) lendsReferences(args ast.ArgList, s *scope) bool {
+	if len(s.references) == 0 {
+		return false
+	}
+	var nameBuf [aliasBuffer]string
+	for _, arg := range args.Args().All() {
+		if len(a.appendLent(nameBuf[:0], arg.Value(), s)) > 0 {
+			return true
+		}
+	}
+	return false
 }
 
 // globalAssigned follows a write through $GLOBALS to the variables that a global

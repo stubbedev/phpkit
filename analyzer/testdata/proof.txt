@@ -729,4 +729,3 @@ usedgenerators.php:228:16 uncaught-error Error can be thrown here, and nothing c
 usedgenerators.php:306:1 missing-type-arguments UsedGenerators\renew has parameter $g with generic Generator but no type arguments
 usedgenerators.php:319:14 mixed-conversion echo cannot convert mixed
 usedgenerators.php:375:14 missing-throws-docblock UsedGenerators\capturedByValue can throw Exception, which it does not declare
-heldreferences.php:75:5 unused-pure-result calling HeldReferences\Taker on its own has no effect: it is pure and its result is not used

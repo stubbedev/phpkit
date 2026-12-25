@@ -2179,7 +2179,7 @@ func (a *Analyzer) call(c ast.Call, s *scope) types.Type {
 	args := a.arguments(c.Args(), s, d)
 	a.silent = outer
 	a.calledThrows(c.Expr(), d, args)
-	a.collectCall(c.Expr(), []declared{d}, args)
+	a.collectCall(c.Expr(), []declared{d}, args, s)
 	defer a.dropArguments(args)
 	a.argumentsWritten(d, args, s)
 	a.defineCalled(fn, args, s)
@@ -2680,7 +2680,7 @@ func (a *Analyzer) newExpr(n ast.New, s *scope) types.Type {
 		a.report(named(AbstractNewStatic, n.Span(), a.declaringName(k)))
 	}
 	t := a.construct(n, k, late, property, s)
-	a.constructed(n, k)
+	a.constructed(n, k, s)
 	return t
 }
 
@@ -3131,7 +3131,7 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool
 	if !resolved || nullable && !m.Nullsafe() {
 		methods = nil
 	}
-	a.collectCall(m.Expr(), methods, args)
+	a.collectCall(m.Expr(), methods, args, s)
 	if object.NumAtoms() == 1 {
 		a.pureCalled(m.Expr(), d, args)
 	}
@@ -4034,7 +4034,7 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 	a.noteCall(c.Expr(), d)
 	args := a.arguments(c.Args(), s, d)
 	a.calledThrows(c.Expr(), d, args)
-	a.collectCall(c.Expr(), []declared{d}, args)
+	a.collectCall(c.Expr(), []declared{d}, args, s)
 	defer a.dropArguments(args)
 	a.argumentsWritten(d, args, s)
 	a.pureCalled(c.Expr(), d, args)
@@ -4128,7 +4128,7 @@ func (a *Analyzer) staticCallOnObjects(c ast.StaticCall, target classTarget, nam
 	if !resolved || nullable {
 		methods = nil
 	}
-	a.collectCall(c.Expr(), methods, args)
+	a.collectCall(c.Expr(), methods, args, s)
 	if len(methods) > 0 && !target.classString && a.purePerReceiver(methods, args) {
 		a.unusedResult(c.Expr(), d, args)
 	}
