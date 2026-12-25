@@ -482,3 +482,16 @@ psalm vendor/symfony/error-handler/ErrorHandler.php 651 MixedMethodCall fatalhan
 psalm vendor/symfony/console/Command/Command.php 125 UninitializedProperty commanddefaults.php
 psalm vendor/symfony/console/Command/Command.php 454 MixedMethodCall commanddefaults.php
 psalm vendor/symfony/routing/Loader/YamlFileLoader.php 61 MixedMethodCall parsedroutes.php
+psalm vendor/guzzlehttp/guzzle/src/Handler/CurlFactory.php 1268 MixedAssignment transferstats.php
+psalm vendor/guzzlehttp/guzzle/src/Handler/CurlFactory.php 1273 MixedArrayAccess transferstats.php
+psalm vendor/guzzlehttp/guzzle/src/Handler/CurlFactory.php 1283 MixedArgument transferstats.php
+psalm vendor/guzzlehttp/guzzle/src/Handler/CurlFactory.php 1283 MixedArrayAccess transferstats.php
+psalm vendor/guzzlehttp/guzzle/src/Handler/CurlFactory.php 1285 MixedArgument transferstats.php
+psalm vendor/symfony/error-handler/DebugClassLoader.php 1171 MixedArgument patchedoffsets.php
+psalm vendor/symfony/error-handler/DebugClassLoader.php 1171 MixedOperand patchedoffsets.php
+psalm vendor/symfony/finder/Iterator/VcsIgnoredFilterIterator.php 159 MoreSpecificReturnType parentdirectories.php
+psalm vendor/brick/math/src/BigInteger.php 1465 ArgumentTypeCoercion randombytecounts.php
+psalm vendor/guzzlehttp/psr7/src/Query.php 151 MixedReturnStatement stringablequery.php
+psalm vendor/laravel/framework/src/Illuminate/Support/ServiceProvider.php 293 MixedArgument missingclassnames.php
+psalm vendor/symfony/event-dispatcher/Debug/TraceableEventDispatcher.php 349 MixedAssignment wrappedlistener.php
+psalm vendor/symfony/event-dispatcher/Debug/TraceableEventDispatcher.php 353 MixedArrayOffset wrappedlistener.php
