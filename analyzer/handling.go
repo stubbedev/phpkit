@@ -26,7 +26,7 @@ const (
 
 // handling is what code does with a generator or a resource that it is given. It
 // is unsure if the type does not say that the value is one.
-type handling uint8
+type handling uint16
 
 const (
 	rewinds handling = 1 << iota
@@ -36,6 +36,8 @@ const (
 	operates
 	closes
 	unsure
+	keeps
+	keepsUntyped
 )
 
 const (

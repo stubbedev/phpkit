@@ -99,6 +99,48 @@ function kept(array &$x): void
     $GLOBALS['x'] = &$x;
 }
 
+function &perCall(array &$x): Generator
+{
+    yield 1;
+}
+
+function shared(array &$x, array &$y): void
+{
+    static $all = [];
+    global $other;
+    $all[] = &$x;
+    $other = &$y;
+}
+
+function handed(array &$x, array &$y, array &$z): void
+{
+    keep($x);
+    keep([&$y]);
+    keep(count($z));
+}
+
+function carried(array &$x): array
+{
+    $all = [];
+    $all['x'] = &$x;
+    $copy = ['all' => $all];
+    return $copy;
+}
+
+function readInClosure(array &$x): Closure
+{
+    return function () use (&$x): int {
+        return $x[0];
+    };
+}
+
+function steppedInClosure(int &$x): Closure
+{
+    return function () use (&$x): void {
+        $x++;
+    };
+}
+
 function apart(array &$x): void
 {
     $x[] = 1;

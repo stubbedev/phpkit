@@ -23,7 +23,7 @@ class Keeper [] doc= parent="" interfaces=[] traits=[] backing=-
   method inClosure public/public [] doc= origin=0 native=Closure doc-type=- value=- self-out=- throws=
     param $x [byref] native=array doc-type=- out=- default=- doc=kept-by-reference,kept-untyped
   method itemsInClosure public/public [] doc= origin=0 native=Closure doc-type=- value=- self-out=- throws=
-    param $x [byref] native=array doc-type=- out=- default=- doc=
+    param $x [byref] native=array doc-type=- out=- default=- doc=kept-by-reference
   method withinItself public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
     param $x [byref] native=array doc-type=- out=- default=- doc=
   method rebound public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
@@ -38,5 +38,20 @@ class Keeper [] doc= parent="" interfaces=[] traits=[] backing=-
     param $x [byref] native=array doc-type=- out=- default=- doc=
 function kept public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
   param $x [byref] native=array doc-type=- out=- default=- doc=kept-by-reference,kept-untyped
+function perCall public/public [byref] doc= origin=0 native=Generator doc-type=- value=- self-out=- throws=
+  param $x [byref] native=array doc-type=- out=- default=- doc=kept-by-reference,kept-untyped
+function shared public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
+  param $x [byref] native=array doc-type=- out=- default=- doc=kept-by-reference,kept-untyped
+  param $y [byref] native=array doc-type=- out=- default=- doc=
+function handed public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
+  param $x [byref] native=array doc-type=- out=- default=- doc=handed-on
+  param $y [byref] native=array doc-type=- out=- default=- doc=handed-on
+  param $z [byref] native=array doc-type=- out=- default=- doc=handed-on
+function carried public/public [] doc= origin=0 native=array doc-type=- value=- self-out=- throws=
+  param $x [byref] native=array doc-type=- out=- default=- doc=kept-by-reference,kept-untyped
+function readInClosure public/public [] doc= origin=0 native=Closure doc-type=- value=- self-out=- throws=
+  param $x [byref] native=array doc-type=- out=- default=- doc=
+function steppedInClosure public/public [] doc= origin=0 native=Closure doc-type=- value=- self-out=- throws=
+  param $x [byref] native=int doc-type=- out=- default=- doc=kept-by-reference,kept-untyped
 function apart public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
   param $x [byref] native=array doc-type=- out=- default=- doc=

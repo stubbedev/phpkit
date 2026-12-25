@@ -6,6 +6,7 @@ import (
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
@@ -14,28 +15,169 @@ import (
 // that code may write to it.
 const keptKey = "\\kept\\"
 
+const (
+	msgPropertyKept   = "%s keeps a reference to %s, which is %s, and may write %s to it"
+	msgKeptInstead    = "%s keeps a reference to its parameter $%s, which %s does not do"
+	msgKeptByClosure  = "the closure keeps a reference to its parameter $%s, which the code that calls it cannot know"
+	msgKeptByCallable = "%s keeps a reference to its parameter $%s, which the code that calls it as a callable cannot know"
+)
+
+const (
+	functionMysqliBindResult = "mysqli_stmt_bind_result"
+	functionOciBindByName    = "oci_bind_by_name"
+	functionOciBindArray     = "oci_bind_array_by_name"
+	functionOciDefineByName  = "oci_define_by_name"
+	functionOldOciBind       = "ocibindbyname"
+	functionOldOciDefine     = "ocidefinebyname"
+	methodMysqliBindResult   = "mysqli_stmt::bind_result"
+	methodPDOBindColumn      = "pdostatement::bindcolumn"
+	methodPDOBindParam       = "pdostatement::bindparam"
+)
+
+var bindsVariables = map[string]bool{
+	functionMysqliBindResult: true, functionOciBindByName: true, functionOciBindArray: true, functionOciDefineByName: true,
+	functionOldOciBind: true, functionOldOciDefine: true, methodMysqliBindResult: true, methodPDOBindColumn: true, methodPDOBindParam: true,
+}
+
 func isKeptKey(name string) bool { return strings.HasPrefix(name, keptKey) }
 
-// referencesKept marks the variables given by reference to a function that keeps
-// referring to them.
+func (s *scope) holdsKept() bool {
+	return slices.ContainsFunc(s.vars, func(v variable) bool { return isKeptKey(v.name) })
+}
+
 func (a *Analyzer) referencesKept(d declared, args []argument, s *scope) {
 	if a.strict&StrictAliases == 0 || !d.ok {
 		return
 	}
 	for i, arg := range args {
 		p, ok := memberParam(d.member, i, arg.name)
-		if !ok || p.Doc()&codex.KeptByReference == 0 {
-			continue
-		}
-		v, ok := ast.As[ast.Variable](arg.value)
 		if !ok {
 			continue
 		}
-		written := a.arena.Mixed(types.MixedAny)
-		if native := p.Native(); p.Doc()&codex.KeptUntyped == 0 && !native.IsNil() {
-			written = a.boundNative(native, nil, callee{receiver: d.receiver, class: d.class})
+		if p.Flags()&symbols.ByRef == 0 {
+			a.capturesKept(d, p, arg.value, s)
+			if callee, named := a.namedCallee(arg.typ); named && a.anyOf(a.arena.Import(p.Type()), isCallable) {
+				a.callableKeeping(callee.declared(), arg.span)
+			}
+			continue
 		}
-		s.put(variable{name: s.arena.Text(keptKey, ast.VariableName(a.src.Text, v)), valued: documented(written), path: true})
+		kept := a.keptBy(d, p)
+		if kept == 0 {
+			continue
+		}
+		written := a.anyWritten()
+		if native := p.Native(); kept&keepsUntyped == 0 && !native.IsNil() {
+			written = certain(a.boundNative(native, nil, callee{receiver: d.receiver, class: d.class}))
+		}
+		a.keep(arg.value, written, d, s)
+	}
+}
+
+func (a *Analyzer) capturesKept(d declared, p codex.Param, given ast.Expr, s *scope) {
+	closure, ok := ast.As[ast.Closure](given)
+	if !ok || a.cb.Builtin(d.member.File()) && p.Doc()&codex.LaterInvoked == 0 || a.callsAtOnce(d, p) {
+		return
+	}
+	for _, use := range closure.Uses().All() {
+		if use.ByRef() {
+			a.givenKept(ast.VariableName(a.src.Text, use.Var()), keeps|keepsUntyped, s)
+		}
+	}
+}
+
+func (a *Analyzer) keptBy(d declared, p codex.Param) handling {
+	doc := p.Doc()
+	switch {
+	case a.cb.Builtin(d.member.File()):
+		if bindsVariables[d.builtinName()] {
+			return keeps | keepsUntyped
+		}
+		return 0
+	case doc&codex.KeptUntyped != 0:
+		return keeps | keepsUntyped
+	case doc&codex.HandedOn != 0 && a.followsValues():
+		if given := a.givenHandling(d); given != nil {
+			if kept := given.handled(p.Name()) & (keeps | keepsUntyped); kept != 0 {
+				return kept
+			}
+		}
+	}
+	if doc&codex.KeptByReference != 0 {
+		return keeps
+	}
+	return 0
+}
+
+func (d declared) builtinName() string {
+	if d.kind == FunctionCall {
+		return strings.ToLower(d.member.Name())
+	}
+	return strings.ToLower(subject{class: d.look.Declaring().Name(), name: d.look.Name()}.String())
+}
+
+func (a *Analyzer) keep(lent ast.Expr, written valued, d declared, s *scope) {
+	root, within := lent, false
+	for root.Kind() == ast.KindArrayDimFetch {
+		root, within = ast.Narrow[ast.ArrayDimFetch](root).Array(), true
+	}
+	v, ok := ast.As[ast.Variable](root)
+	switch {
+	case !ok:
+		a.keptProperty(lent, root, written, d, s)
+	case within:
+		s.keepReference(s.arena.Text(ast.VariableName(a.src.Text, v), itemSuffix), written)
+	default:
+		name := ast.VariableName(a.src.Text, v)
+		does := keeps
+		if !written.certain() {
+			does |= keepsUntyped
+		}
+		a.givenKept(name, does, s)
+		s.keepReference(name, written)
+	}
+}
+
+func (a *Analyzer) anyWritten() valued { return documented(a.arena.Mixed(types.MixedAny)) }
+
+func (s *scope) keepReference(name string, written valued) {
+	s.put(variable{name: s.arena.Text(keptKey, name), valued: written, path: true})
+}
+
+func (a *Analyzer) givenKept(name string, does handling, s *scope) {
+	if a.fn.given == nil || a.peeking() {
+		return
+	}
+	if param, given := s.givenAs(name); given {
+		a.fn.given.note(param, does)
+	}
+	if i := s.find(name); i >= 0 && s.vars[i].alias != 0 {
+		for _, v := range s.vars {
+			if param, given := s.givenAs(v.name); given && v.alias == s.vars[i].alias && v.name != name {
+				a.fn.given.note(param, does)
+			}
+		}
+	}
+}
+
+func (a *Analyzer) keptProperty(lent, root ast.Expr, written valued, d declared, s *scope) {
+	p, ok := a.fetchedProperty(root, s)
+	if !ok || a.peeking() {
+		return
+	}
+	declared := a.propertyType(p.class, p.look, p.receiver)
+	if lent == root {
+		if native := p.look.Member().Native(); !native.IsNil() {
+			written = certain(a.boundNative(native, nil, callee{receiver: p.receiver, class: p.class}))
+		}
+	}
+	for at := lent; at != root; at = ast.Narrow[ast.ArrayDimFetch](at).Array() {
+		if declared.IsNil() || !a.allOf(declared, isArray) {
+			return
+		}
+		_, declared = a.keyValue(declared)
+	}
+	if !declared.IsNil() && !a.check.Contains(declared, written.typ) {
+		a.breach(KeptReference, lent.Span(), msgPropertyKept, d.subject(), lent.Span().Text(a.src.Text), declared.Describe(), written.typ.Describe())
 	}
 }
 
@@ -50,22 +192,96 @@ func (a *Analyzer) keptWritten(s *scope) {
 		}
 	}
 	for _, v := range kept {
-		name := v.name[len(keptKey):]
+		name, within := strings.CutSuffix(v.name[len(keptKey):], itemSuffix)
 		held, ok := s.get(name)
 		if !ok {
 			continue
 		}
-		s.set(name, documented(a.unionOf(held.typ, v.typ)))
+		join := a.unionOf
+		if within {
+			join = a.itemsJoined
+		}
+		s.set(name, held.with(v.valued, join))
 		if held.maybe {
 			s.possibly(name)
 		}
 	}
 }
 
+func (a *Analyzer) itemsJoined(array, written types.Type) types.Type {
+	if array.IsNil() {
+		return array
+	}
+	return a.arena.Map(array, func(atom types.Type) (types.Type, bool) {
+		if !isArray(atom) {
+			return atom, true
+		}
+		key, _ := a.keyValue(atom)
+		return a.revalued(atom, key, func(value types.Type) types.Type { return a.unionOf(value, written) }), true
+	})
+}
+
 // letGo ends what code elsewhere can write to a variable that refers to
 // something else from here on.
 func (s *scope) letGo(name string) {
-	s.vars = slices.DeleteFunc(s.vars, func(v variable) bool { return isKeptKey(v.name) && v.name[len(keptKey):] == name })
+	s.vars = slices.DeleteFunc(s.vars, func(v variable) bool {
+		return isKeptKey(v.name) && strings.TrimSuffix(v.name[len(keptKey):], itemSuffix) == name
+	})
+}
+
+func (a *Analyzer) arrayKept(value ast.Expr, s *scope) {
+	if len(s.references) == 0 || a.strict&StrictAliases == 0 || a.peeking() {
+		return
+	}
+	var nameBuf [aliasBuffer]string
+	for _, name := range a.appendLent(nameBuf[:0], value, s) {
+		a.keepMixed(name, s)
+	}
+}
+
+func (a *Analyzer) keepMixed(name string, s *scope) {
+	if isSharedCellKey(name) {
+		return
+	}
+	a.givenKept(name, keeps|keepsUntyped, s)
+	s.keepReference(name, a.anyWritten())
+}
+
+func (a *Analyzer) overrideKeeping(o *overriding) {
+	if a.strict&StrictAliases == 0 || a.quiet > 0 || constructor(o.look.Member()) || o.look.Declaring().Name() != o.k.Name() {
+		return
+	}
+	m, inherited := o.look.Member(), o.prototype.look.Member()
+	for i := range min(m.NumParams(), inherited.NumParams()) {
+		p := m.Param(i)
+		if p.Flags()&symbols.ByRef == 0 || a.keptBy(declared{member: m, look: o.look, class: o.k, kind: MethodCall, ok: true}, p) == 0 ||
+			a.keptBy(declared{member: inherited, look: o.prototype.look, class: o.owner, kind: MethodCall, ok: true}, inherited.Param(i)) != 0 {
+			continue
+		}
+		a.breach(KeptReference, o.head, msgKeptInstead, subject{class: o.k.Name(), name: o.look.Name()}, p.Name(), subject{class: o.owner.Name(), name: o.prototype.look.Name()})
+	}
+}
+
+func (a *Analyzer) closureKeeping(c ast.Closure) {
+	if a.strict&StrictAliases == 0 || a.peeking() {
+		return
+	}
+	for _, p := range c.Params().All() {
+		if p.ByRef() && codex.KeepsReference(c, p, a.src.Text) {
+			a.breach(KeptReference, p.Span(), msgKeptByClosure, ast.VariableName(a.src.Text, p.Var()))
+		}
+	}
+}
+
+func (a *Analyzer) callableKeeping(d declared, at ast.Span) {
+	if a.strict&StrictAliases == 0 || !d.ok || a.peeking() {
+		return
+	}
+	for p := range d.member.Params() {
+		if p.Flags()&symbols.ByRef != 0 && a.keptBy(d, p) != 0 {
+			a.breach(KeptReference, at, msgKeptByCallable, d.subject(), p.Name())
+		}
+	}
 }
 
 // referencesLent forgets what the variables hold that an array given to a call
@@ -80,8 +296,39 @@ func (a *Analyzer) referencesLent(d declared, args []argument, s *scope) {
 		lent = a.appendLent(lent, arg.value, s)
 	}
 	for _, name := range lent {
-		s.assignCell(name, documented(a.arena.Mixed(types.MixedAny)))
+		s.assignCell(name, a.anyWritten())
+		if !d.ok || !a.cb.Builtin(d.member.File()) {
+			a.keepMixed(name, s)
+		}
 	}
+}
+
+func (a *Analyzer) capturesHeld(c ast.Closure, refs []written, s *scope) {
+	if a.strict&StrictAliases == 0 {
+		return
+	}
+	for _, ref := range refs {
+		if whole, items := codex.WritesReference(c, ref.variable, a.src.Text); whole || items {
+			s.keepReference(ref.variable, ref.valued)
+		}
+	}
+	for _, use := range c.Uses().All() {
+		if !use.ByRef() {
+			a.arrayKept(use.Var().Expr(), s)
+		}
+	}
+}
+
+func (a *Analyzer) arrowHolds(f ast.ArrowFunction, s *scope) {
+	if len(s.references) == 0 || a.strict&StrictAliases == 0 {
+		return
+	}
+	ast.Walk(f.Body().Node(), func(n ast.Node) bool {
+		if v, ok := ast.As[ast.Variable](n); ok {
+			a.arrayKept(v.Expr(), s)
+		}
+		return true
+	})
 }
 
 func (a *Analyzer) appendLent(names []string, given ast.Expr, s *scope) []string {

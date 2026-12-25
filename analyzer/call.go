@@ -2286,6 +2286,7 @@ func (a *Analyzer) call(c ast.Call, s *scope) types.Type {
 	defer a.leaveCallee(a.enterCallee(c.ID()))
 	if c.Args().RestPlaceholder() {
 		a.noteCallee(Callee{Name: fn.Name()})
+		a.callableKeeping(d, c.Span())
 		return a.callableFrom(types.CallableSpec{Form: types.Closure, Purity: documentedPurity(fn), NoDiscard: fn.Doc()&codex.NoDiscard != 0, Origin: types.CallableOrigin{Function: fn.Name()}}, params, a.expand(a.functionReturnType(fn)))
 	}
 	return a.recalled(c.Expr(), d, a.prefixedReturn(c.Expr(), d, a.withFailure(fn.Name(), a.invokeFunction(fn, a.retypedParams(d, params, args), args, c.Span()))), s)
@@ -3286,6 +3287,7 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool
 	if m.Args().RestPlaceholder() {
 		for _, method := range a.targetBuf[mark:] {
 			a.noteCallee(Callee{Class: method.class.Name(), Name: method.look.Name()})
+			a.callableKeeping(method, method.at)
 		}
 		closure := a.onObjects(object, m.Nullsafe(), m.Span(), access{kind: methodReference, name: name, at: m.Span(), guarded: guarded}, s)
 		if closure.IsNil() {
@@ -4219,7 +4221,9 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 	}
 	if c.Args().RestPlaceholder() {
 		a.noteCallee(Callee{Class: k.Name(), Name: look.Name()})
-		return a.closureOfMethod(declared{member: look.Member(), look: look, class: k, receiver: receiver, ok: true})
+		d := declared{member: look.Member(), look: look, class: k, receiver: receiver, at: c.Span(), ok: true}
+		a.callableKeeping(d, c.Span())
+		return a.closureOfMethod(d)
 	}
 	a.impure(look.Member(), k, args, c.Span())
 	t := a.callLookup(StaticCall, k, look, receiver, args, c.Span())
@@ -4293,6 +4297,7 @@ func (a *Analyzer) staticCallOnObjects(c ast.StaticCall, target classTarget, nam
 	if c.Args().RestPlaceholder() {
 		for _, method := range a.targetBuf[mark:] {
 			a.noteCallee(Callee{Class: method.class.Name(), Name: method.look.Name()})
+			a.callableKeeping(method, method.at)
 		}
 		return a.firstClass()
 	}

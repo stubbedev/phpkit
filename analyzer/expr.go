@@ -850,6 +850,9 @@ func (a *Analyzer) assignHeld(as ast.Assign, value valued, s *scope) {
 	if !ok {
 		a.assign(as.Target(), value, s)
 		a.valueStored(as.Target(), as.Value(), value.typ, s)
+		if as.Target().Kind() == ast.KindPropertyFetch || as.Target().Kind() == ast.KindStaticPropertyFetch {
+			a.arrayKept(as.Value(), s)
+		}
 		return
 	}
 	origin := a.held(as.Value(), s)
@@ -3175,6 +3178,8 @@ func (a *Analyzer) closure(c ast.Closure, s *scope) types.Type {
 	}
 	a.closureSite, a.closurePlace = site, place
 	held, _ := pass()
+	a.capturesHeld(c, refs, s)
+	a.closureKeeping(c)
 	a.capturesHandled(c, a.capturedGiven, s)
 	a.capturedGiven = nil
 	a.closurePriced, a.sourced = priced, heldSource(held)
@@ -3392,6 +3397,7 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 	a.untypedLambdaReturn(f.ReturnType(), head, a.orMixed(returns), f.Span())
 	a.noteLeft(f.Expr(), a.lentFirst(f.Params(), f.Body().Node()), inner)
 	a.arrowHandled(f, inner, s)
+	a.arrowHolds(f, s)
 	a.release(inner)
 	closure := a.arena.Callable(types.CallableSpec{Form: types.Closure, Static: f.Static(), NoDiscard: a.marksNoDiscard(f.Attrs()), Purity: purity, Signature: true, Params: params, Return: a.orMixed(returns)})
 	a.sourced = heldSource(certain(closure).overflowing(returned.overflows.returnedAs(native, documented)))

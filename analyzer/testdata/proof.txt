@@ -291,6 +291,31 @@ foundmethods.php:17:9 invalid-return-statement FoundMethods\Magic::own returns m
 foundmethods.php:44:13 invalid-return-statement FoundMethods\Calls::found returns mixed, declared int
 foundmethods.php:52:9 possibly-invalid-return-statement FoundMethods\Calls::documented returns 0|float, declared int
 foundmethods.php:57:9 invalid-return-statement FoundMethods\Calls::either returns mixed, declared int
+givenreferences.php:14:5 possibly-invalid-return-statement GivenReferences\assignedAfterCapture returns 1|2|'s', declared int
+givenreferences.php:34:5 invalid-return-statement GivenReferences\sharedKept returns mixed, declared int
+givenreferences.php:40:19 unread-property private property GivenReferences\Bus::$all is never read
+givenreferences.php:71:21 kept-reference GivenReferences\Bus::keep keeps a reference to $this->numbers[0], which is int, and may write mixed to it
+givenreferences.php:71:21 invalid-property-assignment-value property $numbers of GivenReferences\Bus expects array<int>, non-empty-array<mixed> given
+givenreferences.php:74:16 unproven-offset nothing shows that the offset 0 exists on array<int>
+givenreferences.php:85:9 invalid-return-statement GivenReferences\Bus::storesLocal returns mixed, declared int
+givenreferences.php:97:13 unproven-call nothing shows that Closure accepts these arguments
+givenreferences.php:131:16 kept-reference GivenReferences\Bus::keep keeps a reference to $bus->documented, which is int, and may write mixed to it
+givenreferences.php:131:16 invalid-property-assignment-value property $documented of GivenReferences\Bus expects int, mixed given
+givenreferences.php:163:33 kept-reference the closure keeps a reference to its parameter $v, which the code that calls it cannot know
+givenreferences.php:171:23 kept-reference GivenReferences\keepsShared keeps a reference to its parameter $v, which the code that calls it as a callable cannot know
+givenreferences.php:176:23 kept-reference GivenReferences\keepsShared keeps a reference to its parameter $v, which the code that calls it as a callable cannot know
+givenreferences.php:190:5 invalid-return-statement GivenReferences\boundColumn returns mixed, declared int
+givenreferences.php:182:10 missing-throws-docblock GivenReferences\boundColumn can throw PDOException, which it does not declare
+givenreferences.php:186:5 missing-throws-docblock GivenReferences\boundColumn can throw PDOException, which it does not declare
+givenreferences.php:188:5 missing-throws-docblock GivenReferences\boundColumn can throw PDOException, which it does not declare
+givenreferences.php:204:5 invalid-return-statement GivenReferences\boundParameter returns mixed, declared int
+givenreferences.php:195:10 missing-throws-docblock GivenReferences\boundParameter can throw PDOException, which it does not declare
+givenreferences.php:200:5 missing-throws-docblock GivenReferences\boundParameter can throw PDOException, which it does not declare
+givenreferences.php:202:5 missing-throws-docblock GivenReferences\boundParameter can throw PDOException, which it does not declare
+givenreferences.php:233:16 invalid-property-assignment-value property $typed of GivenReferences\Bus expects int, mixed given
+givenreferences.php:240:10 missing-throws-docblock GivenReferences\bindsByValue can throw PDOException, which it does not declare
+givenreferences.php:245:5 missing-throws-docblock GivenReferences\bindsByValue can throw PDOException, which it does not declare
+givenreferences.php:246:5 missing-throws-docblock GivenReferences\bindsByValue can throw PDOException, which it does not declare
 handedgenerators.php:41:5 possibly-invalid-return-statement HandedGenerators\peek returns int|null, declared int
 handedgenerators.php:54:14 missing-throws-docblock HandedGenerators\afterCall can throw Exception, which it does not declare
 handedgenerators.php:63:16 missing-throws-docblock HandedGenerators\calledTwice can throw Exception, which it does not declare
@@ -622,6 +647,39 @@ lambdathrows.php:21:1 uncaught-error TypeError can be thrown here, and nothing c
 lambdathrows.php:21:45 missing-throws-docblock class@anonymoustestdata/proof/lambdathrows.php:555::__construct can throw TypeError, which it does not declare
 methodguards.php:36:9 non-existent-method method MethodGuards\Service::prepare() does not exist
 methodguards.php:42:13 non-existent-method method MethodGuards\Service::finish() does not exist
+passedreferences.php:7:5 kept-reference PassedReferences\Impl::keep keeps a reference to its parameter $v, which PassedReferences\Keeper::keep does not do
+passedreferences.php:13:5 kept-reference PassedReferences\Sub::keep keeps a reference to its parameter $v, which PassedReferences\Base::keep does not do
+passedreferences.php:19:5 kept-reference PassedReferences\Override::keep keeps a reference to its parameter $v, which PassedReferences\Plain::keep does not do
+passedreferences.php:28:69 unproven-call nothing shows that callable accepts these arguments
+passedreferences.php:33:19 unread-property private property PassedReferences\Holder::$all is never read
+passedreferences.php:50:81 invalid-return-statement PassedReferences\arrayItem returns mixed, declared int
+passedreferences.php:51:72 invalid-return-statement PassedReferences\onward returns mixed, declared int
+passedreferences.php:52:84 invalid-return-statement PassedReferences\onwardItem returns mixed, declared int
+passedreferences.php:53:89 invalid-return-statement PassedReferences\onwardStatic returns mixed, declared int
+passedreferences.php:57:90 invalid-return-statement PassedReferences\Prop::own returns mixed, declared int
+passedreferences.php:60:1 missing-iterable-value-type PassedReferences\pushes has parameter $values with no value type in iterable type array
+passedreferences.php:61:71 unproven-offset nothing shows that the offset 0 exists on array
+passedreferences.php:61:64 invalid-return-statement PassedReferences\itemWritten returns mixed, declared int
+passedreferences.php:63:1 missing-iterable-value-type PassedReferences\appends has parameter $values with no value type in iterable type array
+passedreferences.php:64:106 invalid-argument argument $n of PassedReferences\twice expects int, mixed given
+passedreferences.php:65:38 possible-integer-overflow int * 2 can leave the integer range and become a float
+passedreferences.php:67:1 missing-iterable-value-type PassedReferences\sorter has parameter $values with no value type in iterable type array
+passedreferences.php:68:1 missing-iterable-value-type PassedReferences\spoilArray has parameter $v with no value type in iterable type array
+passedreferences.php:69:77 mixed-array-access offset 0 accessed on mixed
+passedreferences.php:69:70 invalid-return-statement PassedReferences\passedOnInClosure returns mixed, declared int
+passedreferences.php:75:32 mixed-array-access offset 0 accessed on mixed
+passedreferences.php:76:69 invalid-return-statement PassedReferences\globalKept returns mixed, declared int
+passedreferences.php:78:87 invalid-return-statement PassedReferences\boundParam returns mixed, declared int
+passedreferences.php:79:171 invalid-return-statement PassedReferences\pdoParam returns mixed, declared int
+passedreferences.php:79:49 missing-throws-docblock PassedReferences\pdoParam can throw PDOException, which it does not declare
+passedreferences.php:79:114 missing-throws-docblock PassedReferences\pdoParam can throw PDOException, which it does not declare
+passedreferences.php:79:141 missing-throws-docblock PassedReferences\pdoParam can throw PDOException, which it does not declare
+passedreferences.php:82:59 non-existent-property property object::$r does not exist
+passedreferences.php:82:72 invalid-return-statement PassedReferences\objectKept returns mixed, declared int
+passedreferences.php:84:46 invalid-reference-assignment parameter &$v of PassedReferences\gen expects int, 'x' given
+passedreferences.php:85:70 invalid-return-statement PassedReferences\generatorKeeps returns mixed, declared int
+passedreferences.php:88:92 invalid-return-statement PassedReferences\generatorLater returns mixed, declared int
+passedreferences.php:89:121 invalid-return-statement PassedReferences\arrowKept returns mixed, declared int
 passedresources.php:6:51 unproven-call nothing shows that fwrite accepts these arguments
 passedresources.php:8:65 unproven-call nothing shows that fwrite accepts these arguments
 passedresources.php:10:54 unproven-call nothing shows that fwrite accepts these arguments

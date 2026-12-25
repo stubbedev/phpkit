@@ -43,6 +43,7 @@ const (
 	TypedByProperty
 	KeptByReference
 	KeptUntyped
+	HandedOn
 )
 
 type BodyFlags uint32

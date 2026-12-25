@@ -17,8 +17,14 @@ const (
 )
 
 func (a *Analyzer) codeRan(d declared, args []argument, s *scope) {
-	if a.strict&StrictAliases != 0 && !a.keepsState(d, args) {
+	switch {
+	case a.strict&StrictAliases == 0:
+	case !a.keepsState(d, args):
 		a.anythingRan(s)
+	case s.holdsKept() && a.cb.Builtin(d.member.File()):
+		if pure, _ := a.purityOf(d.member, d.class); !pure {
+			a.keptWritten(s)
+		}
 	}
 }
 
@@ -119,10 +125,16 @@ func (a *Analyzer) aliasesWritten(target ast.Expr, s *scope) {
 	if a.strict&StrictAliases == 0 {
 		return
 	}
+	if target.Kind() == ast.KindArrayDimFetch {
+		a.keptWritten(s)
+	}
 	for target.Kind() == ast.KindArrayDimFetch {
 		target = ast.Narrow[ast.ArrayDimFetch](target).Array()
 	}
 	p, ok := ast.As[ast.PropertyFetch](target)
+	if ok || target.Kind() == ast.KindStaticPropertyFetch {
+		a.keptWritten(s)
+	}
 	if !ok {
 		return
 	}

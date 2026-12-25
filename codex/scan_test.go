@@ -51,7 +51,7 @@ var (
 		docDeprecated, docInternal, docFinal, docImmutable, docReadonly, docPure, docConsistentConstructor, docImpure, docNoDiscard,
 		docAllowPrivateMutation, docAllMethodsPure, docAllMethodsImpure, docMutationFree, token.TextNone, docReadsStateOnly, docReturnTypeWillChange,
 	}
-	paramDocFlagNames = [...]string{paramImmediatelyInvoked, paramLaterInvoked, paramPureUnlessCallableIsImpure, paramPureUnlessParameterPassed, paramTypedByProperty, paramKeptByReference, paramKeptUntyped}
+	paramDocFlagNames = [...]string{paramImmediatelyInvoked, paramLaterInvoked, paramPureUnlessCallableIsImpure, paramPureUnlessParameterPassed, paramTypedByProperty, paramKeptByReference, paramKeptUntyped, paramHandedOn}
 )
 
 const (
@@ -89,6 +89,7 @@ const (
 	paramTypedByProperty            = "typed-by-property"
 	paramKeptByReference            = "kept-by-reference"
 	paramKeptUntyped                = "kept-untyped"
+	paramHandedOn                   = "handed-on"
 )
 
 func setNames(set uint16, words []string) string {
