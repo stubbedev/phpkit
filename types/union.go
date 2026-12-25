@@ -71,6 +71,7 @@ func (a *Arena) Union(ts ...Type) Type {
 	if !slices.ContainsFunc(ts, func(t Type) bool { return !t.IsNil() && (t.a != a || t.id != first.id) }) {
 		return first
 	}
+	defer a.Relate().Done()
 	mark := len(a.scratch)
 	defer a.truncate(mark)
 	j := joining{mark: mark, emptyShape: slices.ContainsFunc(ts, holdsEmptyShape)}

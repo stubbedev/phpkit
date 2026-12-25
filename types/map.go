@@ -9,10 +9,12 @@ type mapping struct {
 }
 
 func (a *Arena) Map(t Type, replace Mapping) Type {
+	defer a.Relate().Done()
 	return a.mapped(t, mapping{replace: replace, shared: &shared{}})
 }
 
 func (a *Arena) Normalize(t Type) Type {
+	defer a.Relate().Done()
 	return a.mapped(t, mapping{replace: unreplaced, renormalize: true, shared: &shared{}})
 }
 

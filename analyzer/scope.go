@@ -815,6 +815,8 @@ func (a *Analyzer) replace(s, with *scope) {
 }
 
 func (a *Analyzer) absorb(dst, src *scope) {
+	defer a.arena.Relate().Done()
+	defer a.check.Relate().Done()
 	for _, taken := range src.effects {
 		if !slices.ContainsFunc(dst.effects, func(held evaluation) bool { return held.id == taken.id }) {
 			dst.effects = append(dst.effects, taken)

@@ -18,6 +18,8 @@ const (
 	containing      = "comparing"
 	intersecting    = "intersecting"
 	describing      = "describing"
+	sharedPasses    = 8
+	errRelatedAgain = "relating two types took %d steps, relating them %d times took %d"
 	errSharedGrowth = "%s a type of %d levels took %d steps, one of %d levels %d"
 )
 
@@ -85,5 +87,29 @@ func TestTypesHeldTwiceAtEveryLevelAreReadOnce(t *testing.T) {
 		if few == 0 || many > linearGrowth*few {
 			t.Errorf(errSharedGrowth, name, fewLevels, few, manyLevels, many)
 		}
+	}
+}
+
+func TestTypesRelatedAgainAreComparedOnce(t *testing.T) {
+	h := &wideHierarchy{}
+	a, c := types.NewArena(), types.NewChecker(h)
+	of := func(class string) types.Type {
+		values := make([]types.Type, manyLevels)
+		for i := range values {
+			values[i] = nested(a, a.Array(a.IntLit(int64(i)), a.Named(class, types.Exact), types.MaybeEmpty), manyLevels)
+		}
+		return nested(a, a.Named(class, types.Exact), manyLevels, values...)
+	}
+	container, input := of(selfClass), of(parentClass)
+	steps := func(passes int) int {
+		defer c.Relate().Done()
+		h.compared = 0
+		for range passes {
+			c.Contains(container, input)
+		}
+		return h.compared
+	}
+	if once, again := steps(1), steps(sharedPasses); once == 0 || again > linearGrowth*once {
+		t.Errorf(errRelatedAgain, once, sharedPasses, again)
 	}
 }

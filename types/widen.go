@@ -13,6 +13,7 @@ const (
 )
 
 func (a *Arena) Widen(ts ...Type) Type {
+	defer a.Relate().Done()
 	u := a.capGeneric(a.Union(ts...))
 	if !hasArrays(u) {
 		return u
