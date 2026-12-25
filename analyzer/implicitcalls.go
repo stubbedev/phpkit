@@ -82,7 +82,9 @@ func (a *Analyzer) implicitThrows(e ast.Expr, mark int, s *scope) {
 	}
 }
 
-func destructor(m codex.Member) bool { return m.Kind() == symbols.Method && token.EqualFoldASCII(m.Name(), token.TextDestructor) }
+func destructor(m codex.Member) bool {
+	return m.Kind() == symbols.Method && token.EqualFoldASCII(m.Name(), token.TextDestructor)
+}
 
 func (a *Analyzer) destructorThrows(k codex.Class, at ast.Span) {
 	if look, ok := k.Method(token.TextDestructor); ok && a.reports(codes(UncaughtError)) {
