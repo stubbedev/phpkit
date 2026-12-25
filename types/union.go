@@ -711,6 +711,19 @@ func (a *Arena) KnownKey(key Type) Type {
 	return key
 }
 
+func (a *Arena) ReadKey(key Type) Type {
+	known := a.KnownKey(key)
+	if !holdsFreeTemplate(known) {
+		return known
+	}
+	return a.Map(known, func(atom Type) (Type, bool) {
+		if !isFreeTemplate(atom) {
+			return atom, true
+		}
+		return a.Union(a.Intersection(a.Int(), atom), a.Intersection(a.String(0), atom)), true
+	})
+}
+
 func (a *Arena) arrayParams(t Type) (Type, Type) {
 	switch t.Kind() {
 	case KindArray:

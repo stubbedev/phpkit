@@ -87,6 +87,12 @@ func (a *Arena) castKeyAtom(t Type) Type {
 		if b := t.Bound(); !b.IsNil() && allAtoms(b, keyBound) {
 			return a.Import(t)
 		}
+	case KindIntersection:
+		for part := range t.Elems() {
+			if keyBound(part) {
+				return a.Import(t)
+			}
+		}
 	}
 	return Type{}
 }

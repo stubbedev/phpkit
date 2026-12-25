@@ -128,6 +128,13 @@ func (a *Analyzer) without(t types.Type, k types.Kind) types.Type {
 	return a.filter(t, func(atom types.Type) bool { return atom.Kind() != k })
 }
 
+func (a *Analyzer) readKey(array types.Type) types.Type {
+	if a.infersFromValidParts() {
+		return a.arena.KnownKey(array.Key())
+	}
+	return a.arena.ReadKey(array.Key())
+}
+
 func (a *Analyzer) keyValue(t types.Type) (types.Type, types.Type) {
 	ar := a.arena
 	mark := len(a.typeBuf)
@@ -137,7 +144,7 @@ func (a *Analyzer) keyValue(t types.Type) (types.Type, types.Type) {
 		atom := t.Atom(i)
 		switch atom.Kind() {
 		case types.KindArray:
-			pair(ar.KnownKey(atom.Key()), atom.Value())
+			pair(a.readKey(atom), atom.Value())
 		case types.KindIterable:
 			pair(atom.Key(), atom.Value())
 		case types.KindList:
@@ -866,10 +873,27 @@ func (a *Analyzer) templateInScope(template types.Type) bool {
 }
 
 func (a *Analyzer) operandType(t types.Type) types.Type {
+	t = a.provenParts(t)
 	if !a.anyOf(t, func(atom types.Type) bool { return isTemplate(atom) || unboundTemplate(atom) }) {
 		return t
 	}
 	return a.expand(a.templateBounds(a.templatesAsMixed(t)))
+}
+
+func (a *Analyzer) provenParts(t types.Type) types.Type {
+	if !a.anyOf(t, narrowedTemplate) {
+		return t
+	}
+	return a.arena.Map(t, func(atom types.Type) (types.Type, bool) {
+		if narrowedTemplate(atom) {
+			for part := range atom.Elems() {
+				if part.Kind() != types.KindMixed && !unboundTemplate(part) {
+					return part, true
+				}
+			}
+		}
+		return atom, true
+	})
 }
 
 func (a *Analyzer) widestTemplates(t types.Type) types.Type {

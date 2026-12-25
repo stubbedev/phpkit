@@ -5694,6 +5694,9 @@ rawgenerics.php:25:132 invalid-argument argument $values of PHPStan\dumpType exp
 rawgenerics.php:31:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Rawgenerics\EP<int, mixed, mixed> given
 rawgenerics.php:31:34 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Rawgenerics\EP<int, mixed, mixed> given
 rawgenerics.php:31:56 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Rawgenerics\EP<int<0, max>, int, string> given
+readkeys.php:82:13 impossible-condition is_object($key) is always false
+readkeys.php:85:13 impossible-condition $key === null is always false
+readkeys.php:98:20 invalid-argument argument $key of ReadKeys\shown expects int|string, K given
 readonlyoffsets.php:10:5 missing-iterable-value-type ReadonlyOffsets\N::__construct has parameter $xs with no value type in iterable type array
 readonlyoffsets.php:12:9 readonly-property-write property ReadonlyOffsets\N::$as is readonly here
 readonlyoffsets.php:17:15 readonly-property-write property ReadonlyOffsets\N::$xs is readonly here
