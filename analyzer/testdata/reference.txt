@@ -2948,6 +2948,7 @@ idempotenttemplates.php:34:315 disallowed-construct the short ternary operator i
 idempotenttemplates.php:34:312 unresolvable-template-type Idempotenttemplates\id cannot infer its template type T from the arguments
 idempotenttemplates.php:34:328 invalid-unary-operand unary - on mixed
 idempotenttemplates.php:34:337 invalid-operand . on mixed and 'a'
+idempotenttemplates.php:35:69 non-existent-class class Nope\Cls does not exist
 idempotenttemplates.php:35:84 non-existent-method method object::foo() does not exist
 idempotenttemplates.php:35:81 unresolvable-template-type Idempotenttemplates\id cannot infer its template type T from the arguments
 idempotenttemplates.php:35:96 unresolvable-template-type Idempotenttemplates\id cannot infer its template type T from the arguments
@@ -5972,6 +5973,36 @@ unknownitems.php:68:18 invalid-argument argument $items of Unknownitems\Col::__c
 unknownitems.php:68:9 mixed-property-access property $y accessed on mixed
 unknownitems.php:69:30 invalid-argument argument $items of Unknownitems\Col::__construct expects iterable<array-key, mixed>|Unknownitems\Arr<array-key, mixed>|null, mixed given
 unknownitems.php:69:14 invalid-operand . on '  ' and mixed
+unknownobjects.php:12:18 non-existent-class class UnknownObjects\Lost does not exist
+unknownobjects.php:12:30 non-existent-class class UnknownObjects\Lost does not exist
+unknownobjects.php:12:50 non-existent-class class UnknownObjects\Lost does not exist
+unknownobjects.php:14:5 non-existent-class class UnknownObjects\Lost does not exist
+unknownobjects.php:15:10 non-existent-class class UnknownObjects\Lost does not exist
+unknownobjects.php:15:10 mixed-conversion echo cannot convert mixed
+unknownobjects.php:16:10 non-existent-class class UnknownObjects\Lost does not exist
+unknownobjects.php:16:10 mixed-conversion echo cannot convert mixed
+unknownobjects.php:17:10 non-existent-class class UnknownObjects\Lost does not exist
+unknownobjects.php:18:9 non-existent-class class UnknownObjects\Lost does not exist
+unknownobjects.php:19:5 non-existent-class class UnknownObjects\Lost does not exist
+unknownobjects.php:21:5 dynamic-name-access a method is accessed by a dynamic name
+unknownobjects.php:21:5 non-existent-class class UnknownObjects\Lost does not exist
+unknownobjects.php:22:10 dynamic-name-access a property is accessed by a dynamic name
+unknownobjects.php:22:10 non-existent-class class UnknownObjects\Lost does not exist
+unknownobjects.php:22:10 mixed-conversion echo cannot convert mixed
+unknownobjects.php:23:10 non-existent-class class UnknownObjects\Lost does not exist
+unknownobjects.php:23:10 mixed-conversion echo cannot convert mixed
+unknownobjects.php:24:10 possibly-null-class-constant-fetch constant K fetched on UnknownObjects\Lost|null, which might be null
+unknownobjects.php:24:10 non-existent-class class UnknownObjects\Lost does not exist
+unknownobjects.php:24:10 mixed-conversion echo cannot convert mixed
+unknownobjects.php:31:18 non-existent-class class UnknownObjects\Lost does not exist
+unknownobjects.php:34:10 mixed-conversion echo cannot convert mixed
+unknownobjects.php:35:10 mixed-conversion echo cannot convert mixed
+unknownobjects.php:39:18 non-existent-class class UnknownObjects\Lost does not exist
+unknownobjects.php:43:14 mixed-conversion echo cannot convert mixed
+unknownobjects.php:44:14 mixed-conversion echo cannot convert mixed
+unknownobjects.php:51:17 non-existent-class class UnknownObjects\Lost does not exist
+unknownobjects.php:55:9 non-existent-class class UnknownObjects\Lost does not exist
+unknownobjects.php:57:14 mixed-conversion echo cannot convert mixed
 unknownreceivers.php:10:15 non-existent-class class Unknownreceivers\Absent does not exist
 unknownreceivers.php:10:15 non-existent-class class Unknownreceivers\Missing does not exist
 unknownreceivers.php:13:9 non-existent-class class Unknownreceivers\Absent does not exist

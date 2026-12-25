@@ -473,6 +473,11 @@ unknownclasses.php:45:20 mixed-method-call method __construct() called on class-
 unknownclasses.php:67:20 string-as-class the string string names a class without being a class-string
 unknownclasses.php:72:42 mixed-method-call method __construct() called on class-string
 unknownclasses.php:89:20 mixed-method-call method __construct() called on mixed
+unknownobjects.php:7:5 untyped-class-constant constant App\UnknownObjects\Known::K has no declared type
+unknownobjects.php:14:17 non-existent-class class App\UnknownObjects\Lost does not exist
+unknownobjects.php:14:17 uninitialized-property property App\UnknownObjects\Holder::$lost has no default value and the constructor does not always set it
+unknownobjects.php:18:9 non-existent-class class App\UnknownObjects\Lost does not exist
+unknownobjects.php:20:14 mixed-conversion echo cannot convert mixed
 unknownvalues.php:5:26 missing-iterable-value-type UnknownValues::$off type with no value type in iterable type array
 unknownvalues.php:6:26 missing-iterable-value-type UnknownValues::$table type with no value type in iterable type array
 unknownvalues.php:17:5 missing-iterable-value-type UnknownValues::references has parameter $z with no value type in iterable type array

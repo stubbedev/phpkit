@@ -2529,6 +2529,22 @@ func (a *Analyzer) class(ref ast.Expr, s *scope) (classTarget, bool) {
 	return a.classOfType(a.expr(ref, s))
 }
 
+func (a *Analyzer) classAccessed(ref ast.Expr, s *scope) (classTarget, bool) {
+	target, ok := a.class(ref, s)
+	if !ok && !target.several() {
+		a.objectOfUnknownClass(target.source, ref.Span(), s)
+	}
+	return target, ok
+}
+
+func (a *Analyzer) objectOfUnknownClass(object types.Type, at ast.Span, s *scope) {
+	for atom := range object.Atoms() {
+		if atom.Kind() == types.KindNamed {
+			a.classOfAccess(atom.Class(), at, s)
+		}
+	}
+}
+
 func (a *Analyzer) classOfType(t types.Type) (classTarget, bool) {
 	target := a.classesOfType(t)
 	object := declaringPart(target.receiver)
@@ -2643,7 +2659,7 @@ func (a *Analyzer) newExpr(n ast.New, s *scope) types.Type {
 	if anonymous := n.Anonymous(); !anonymous.IsNil() {
 		return a.newAnonymous(n, anonymous, s)
 	}
-	target, ok := a.class(n.Class(), s)
+	target, ok := a.classAccessed(n.Class(), s)
 	a.stringAsClass(target.source, n.Class().Span())
 	a.memberOfUnknownClass(target.source, token.TextConstructor, n.Class().Span())
 	a.provenNew(target, n.Class())
@@ -3758,15 +3774,20 @@ func (a *Analyzer) missingOnEveryPart(intersection types.Type, x access) bool {
 }
 
 func (a *Analyzer) knownClass(name string, x access, s *scope) (codex.Class, bool) {
+	k, ok := a.classOfAccess(name, x.at, s)
+	if !ok && x.kind.calls() && !guarded(s, names.Class, name) {
+		a.methodOfLaterClass(name, x.name, x.at)
+	}
+	return k, ok
+}
+
+func (a *Analyzer) classOfAccess(name string, at ast.Span, s *scope) (codex.Class, bool) {
 	k, ok := a.classNamed(name)
 	switch {
 	case ok:
-		a.classNameCase(k, name, x.at)
+		a.classNameCase(k, name, at)
 	case !guarded(s, names.Class, name):
-		a.report(named(NonExistentClass, x.at, name))
-		if x.kind.calls() {
-			a.methodOfLaterClass(name, x.name, x.at)
-		}
+		a.report(named(NonExistentClass, at, name))
 	}
 	return k, ok
 }
@@ -3994,7 +4015,7 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 	if t, ok := a.parentHookCall(c, s); ok {
 		return t
 	}
-	target, ok := a.class(c.Class(), s)
+	target, ok := a.classAccessed(c.Class(), s)
 	a.deprecatedClass(target, c.Class())
 	name, named := codex.MemberName(c.Name(), a.src.Text)
 	if !a.checksMethodExists(c.Class(), name) {
@@ -4705,7 +4726,7 @@ func (a *Analyzer) nativelyStored(k codex.Class, name string, value types.Type) 
 }
 
 func (a *Analyzer) assignStaticProperty(p ast.StaticPropertyFetch, value valued, s *scope) {
-	target, ok := a.class(p.Class(), s)
+	target, ok := a.classAccessed(p.Class(), s)
 	a.stringAsClass(target.source, p.Class().Span())
 	v, isVariable := ast.As[ast.Variable](p.Name())
 	if !isVariable {
@@ -4789,7 +4810,7 @@ func (a *Analyzer) caseNames(k codex.Class, cases types.Type) types.Type {
 }
 
 func (a *Analyzer) staticPropertyFetch(p ast.StaticPropertyFetch, s *scope) types.Type {
-	target, ok := a.class(p.Class(), s)
+	target, ok := a.classAccessed(p.Class(), s)
 	a.deprecatedClass(target, p.Class())
 	a.stringAsClass(target.source, p.Class().Span())
 	v, isVariable := ast.As[ast.Variable](p.Name())
@@ -4849,13 +4870,14 @@ func (a *Analyzer) classConstFetch(c ast.ClassConstFetch, s *scope) types.Type {
 		if !object.IsNil() && a.allOf(object, stringLike) && c.Class().Kind() != ast.KindLiteral {
 			a.breach(ClassNameOfString, c.Span(), msgClassNameOfString, c.Class().Span().Text(a.src.Text), object)
 		}
+		a.objectOfUnknownClass(object, c.Class().Span(), s)
 		a.constantFetchedOn(name, object, c.Span())
 		if t := a.classOfObject(object); !t.IsNil() {
 			return t
 		}
 		return a.arena.UnresolvedMixed()
 	}
-	target, ok := a.class(c.Class(), s)
+	target, ok := a.classAccessed(c.Class(), s)
 	a.deprecatedClass(target, c.Class())
 	a.stringAsClass(target.source, c.Class().Span())
 	if named {
@@ -4869,6 +4891,9 @@ func (a *Analyzer) classConstFetch(c ast.ClassConstFetch, s *scope) types.Type {
 	case !ok && target.several() && isIntersection(target.receiver):
 		return a.memberOf(target, func() (types.Type, bool) { return a.constantOfPart(target, name, c.Span()) })
 	case !ok:
+		if target.several() {
+			a.objectOfUnknownClass(target.source, c.Class().Span(), s)
+		}
 		fetched := a.eachClass(target, func(k codex.Class, _ types.Type) (types.Type, bool) {
 			return a.fetchedConstant(target, k, name, c.Span())
 		})
