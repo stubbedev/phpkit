@@ -35,7 +35,7 @@ func isValueStateKey(name string) bool {
 
 func valueState(name string) (state valueStateKind, key string, ok bool) {
 	for _, state := range valueStates {
-		if key, ok := strings.CutPrefix(name, state.key+token.TextVariablePrefix); ok {
+		if key, ok := labelled(name, state.key); ok {
 			return state, key, true
 		}
 	}
@@ -47,13 +47,13 @@ func (s *scope) enterState(state, key string) {
 }
 
 func (s *scope) leaveState(state, key string) {
-	if i := s.find(state + token.TextVariablePrefix + key); i >= 0 {
+	if i := s.findLabelled(state, key); i >= 0 {
 		s.vars = slices.Delete(s.vars, i, i+1)
 	}
 }
 
 func (s *scope) inState(state, key string) bool {
-	return s.find(state+token.TextVariablePrefix+key) >= 0
+	return s.findLabelled(state, key) >= 0
 }
 
 // reached tells whether a value may be in the state, or an item of the array
@@ -66,9 +66,8 @@ func (s *scope) reached(state, key string) bool {
 	if !ok {
 		return false
 	}
-	prefix := state + token.TextVariablePrefix
 	return slices.ContainsFunc(s.vars, func(v variable) bool {
-		held, ok := strings.CutPrefix(v.name, prefix)
+		held, ok := labelled(v.name, state)
 		return ok && strings.HasPrefix(held, array) && mayHoldOne(held, key)
 	})
 }

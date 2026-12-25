@@ -91,11 +91,11 @@ func (s *scope) give(name string) {
 }
 
 func (s *scope) givenAs(key string) (string, bool) {
-	v, ok := s.get(givenKey + token.TextVariablePrefix + rootOf(key))
-	if !ok {
+	i := s.findLabelled(givenKey, rootOf(key))
+	if i < 0 {
 		return token.TextNone, false
 	}
-	return v.typ.Literal(), true
+	return s.vars[i].typ.Literal(), true
 }
 
 func (a *Analyzer) followsValues() bool { return a.enabled.has(SpentValue) }
@@ -209,7 +209,7 @@ func (a *Analyzer) valueHanded(key string, does handling, at ast.Span, d declare
 		a.provenCaught(a.arena.Named(token.TextError, types.Exact), at)
 	}
 	if met&operates != 0 {
-		a.unprovenCall(d.subject(), d.at)
+		a.unprovenCall(subject{name: d.subject()}, d.at)
 	}
 	a.handleValue(key, does, s)
 }
@@ -347,7 +347,7 @@ func (a *Analyzer) followGiven(d declared) *givenValues {
 		return nil
 	}
 	defer a.enterFile(d.member.File())()
-	defer a.enterFollowed()()
+	defer a.leaveFollowed(a.enterFollowed())
 	f, body, s, ok := a.followedEntry(d)
 	if !ok {
 		return nil
@@ -463,26 +463,22 @@ func (a *Analyzer) itemsHandled(f ast.Foreach, s *scope) {
 	}
 	var heldBuf [aliasBuffer]string
 	array, _ := a.valueHolder(f.Subject())
-	spent := handling(0)
-	for _, item := range a.iteratedItem(f, array) {
-		spent |= s.spent(item)
-	}
-	if spent != 0 {
+	if spent := a.itemSpent(f, array, s); spent != 0 {
 		for _, held := range a.appendHolders(heldBuf[:0], f.Subject(), true) {
 			a.handleValue(held, spent, s)
 		}
 	}
 }
 
-func (a *Analyzer) iteratedItem(f ast.Foreach, array string) []string {
-	var items []string
+func (a *Analyzer) itemSpent(f ast.Foreach, array string, s *scope) handling {
+	var spent handling
 	if v, ok := ast.As[ast.Variable](f.Value()); ok {
-		items = append(items, ast.VariableName(a.src.Text, v))
+		spent |= s.spent(ast.VariableName(a.src.Text, v))
 	}
 	if key, ok := ast.As[ast.Variable](f.Key()); ok && array != token.TextNone {
-		items = append(items, a.variableDim(array, key))
+		spent |= s.spent(a.variableDim(array, key))
 	}
-	return items
+	return spent
 }
 
 // itemsHeld gives what was done with the items of an array before a loop over it.

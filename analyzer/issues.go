@@ -1873,9 +1873,17 @@ func (s subject) String() string {
 	case !s.value.IsNil():
 		return s.value.Describe()
 	case s.class != token.TextNone:
-		return s.class + token.TextDoubleColon + s.name
+		var buf [foldBuffer]byte
+		return string(s.appendName(buf[:0]))
 	}
 	return s.name
+}
+
+func (s subject) appendName(dst []byte) []byte {
+	if s.class != token.TextNone {
+		dst = append(append(dst, s.class...), token.TextDoubleColon...)
+	}
+	return append(dst, s.name...)
 }
 
 type Issue struct {

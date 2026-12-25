@@ -136,7 +136,7 @@ func (s *scope) followAgain(values []variable) {
 
 func (s *scope) sharedWith(key string, visit func(string)) {
 	for _, v := range s.vars {
-		rest, ok := strings.CutPrefix(v.name, sharedValueKey+token.TextVariablePrefix)
+		rest, ok := labelled(v.name, sharedValueKey)
 		if !ok {
 			continue
 		}

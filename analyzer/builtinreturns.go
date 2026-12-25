@@ -1446,7 +1446,7 @@ func (c Call) passed(args []argument) types.Type {
 
 func (a *Analyzer) callPassed(callable types.Type, args []argument, at ast.Span) types.Type {
 	if a.anyOf(callable, signatureless) {
-		a.unprovenCall(subject{value: callable}.String(), at)
+		a.unprovenCall(subject{value: callable}, at)
 	}
 	if closure, ok := a.closureOfCallable(callable); ok {
 		callable = closure

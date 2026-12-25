@@ -64,7 +64,7 @@ func (a *Analyzer) callsWithRest(name string, args []argument, at ast.Span) {
 	if len(args) > thirdArg && !a.allOf(args[thirdArg].typ, isNull) {
 		listed, ok := a.listedItems(args[thirdArg])
 		if !ok {
-			a.unprovenCall(name, at)
+			a.unprovenCall(subject{name: name}, at)
 			return
 		}
 		passed = listed

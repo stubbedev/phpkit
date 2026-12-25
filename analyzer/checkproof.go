@@ -82,17 +82,16 @@ func (a *Analyzer) provenStep(op token.Kind, operand ast.Expr, held types.Type, 
 
 func isOneLit(t types.Type) bool { return t.Kind() == types.KindIntLit && t.IntValue() == 1 }
 
-func (a *Analyzer) limitKey(limit string, e ast.Expr) (string, bool) {
+func (a *Analyzer) limitedPath(e ast.Expr) (string, bool) {
 	if v, ok := ast.As[ast.Variable](e); ok {
-		return limit + token.TextVariablePrefix + ast.VariableName(a.src.Text, v), true
+		return ast.VariableName(a.src.Text, v), true
 	}
-	path, ok := a.pathOf(e)
-	return limit + token.TextVariablePrefix + path, ok
+	return a.pathOf(e)
 }
 
 func (a *Analyzer) holdsLimit(limit string, e ast.Expr, s *scope) bool {
-	key, ok := a.limitKey(limit, e)
-	return ok && s.find(key) >= 0
+	path, ok := a.limitedPath(e)
+	return ok && s.findLabelled(limit, path) >= 0
 }
 
 func (a *Analyzer) limitApart(b ast.Binary, s *scope, truthy bool) {
@@ -117,8 +116,8 @@ func (a *Analyzer) limitApart(b ast.Binary, s *scope, truthy bool) {
 }
 
 func (a *Analyzer) limitTo(limit string, e ast.Expr, s *scope) {
-	if key, ok := a.limitKey(limit, e); ok {
-		s.narrowPath(key, documented(a.arena.True()))
+	if path, ok := a.limitedPath(e); ok {
+		s.narrowPath(a.arena.Text(limit, token.TextVariablePrefix, path), documented(a.arena.True()))
 	}
 }
 
@@ -253,12 +252,12 @@ func (a *Analyzer) provenCall(c callee, args []argument, matched []pairing, at a
 	a.silent = silent
 	if len(a.issues) > before {
 		a.issues = a.issues[:before]
-		a.unprovenCall(c.subject.String(), at)
+		a.unprovenCall(c.subject, at)
 	}
 }
 
-func (a *Analyzer) unprovenCall(called string, at ast.Span) {
-	if !a.reportedWithin(at, codes(UnprovenCall), at) {
+func (a *Analyzer) unprovenCall(called subject, at ast.Span) {
+	if a.reports(codes(UnprovenCall)) && !a.reportedWithin(at, codes(UnprovenCall), at) {
 		a.breach(UnprovenCall, at, msgUnprovenCall, called)
 	}
 }

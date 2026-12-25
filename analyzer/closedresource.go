@@ -34,7 +34,7 @@ func (a *Analyzer) resourcesUsed(d declared, args []argument, s *scope) {
 	for i, arg := range args {
 		p, ok := memberParam(d.member, i, arg.name)
 		if ok && a.anyOf(arg.typ, closedResource) && a.anyOf(a.arena.Import(p.Type()), isResource) && !takesClosedResource[name] {
-			a.unprovenCall(name, d.at)
+			a.unprovenCall(subject{name: name}, d.at)
 		}
 	}
 	if !closesResource[name] || len(args) <= closedArg || !a.anyOf(args[closedArg].typ, isResource) {

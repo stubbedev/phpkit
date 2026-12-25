@@ -352,7 +352,7 @@ func (a *Analyzer) namedMaybe(c callee, args []argument, pairs []pairing, at ast
 			}
 			item := itemOf(arg.typ, a.arena.StringLit(p.name))
 			if !item.IsNil() && item.Optional() || !types.IsSealedShape(arg.typ) && !hasPair(pairs, p.name) {
-				a.unprovenCall(c.subject.String(), at)
+				a.unprovenCall(c.subject, at)
 				return
 			}
 		}

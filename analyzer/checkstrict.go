@@ -48,7 +48,7 @@ var strictArguments = map[string]int{
 }
 
 func (a *Analyzer) booleanOperand(t types.Type, context string, at ast.Span) {
-	if t.IsNil() || t.Kind() == types.KindNever && a.infersFromValidParts() || !a.enabled.has(NonBooleanCondition) {
+	if t.IsNil() || t.Kind() == types.KindNever && a.infersFromValidParts() || !a.reports(codes(NonBooleanCondition)) {
 		return
 	}
 	if isUnknown(t) {
@@ -147,7 +147,7 @@ func (a *Analyzer) checkDynamicName(name ast.Expr, t types.Type, accessed string
 }
 
 func (a *Analyzer) uselessCast(c ast.Cast, operand types.Type) {
-	if isUnknown(operand) || operand.Kind() == types.KindNever || !a.enabled.has(UselessCast) {
+	if isUnknown(operand) || operand.Kind() == types.KindNever || !a.reports(codes(UselessCast)) {
 		return
 	}
 	var held func(types.Type) bool
@@ -189,7 +189,7 @@ func holdsNothing(t types.Type) bool { return isNull(t) || isFalseAtom(t) }
 var arithmeticOperators = map[token.Kind]bool{token.Plus: true, token.Minus: true, token.Asterisk: true, token.Slash: true, token.Percent: true, token.Pow: true}
 
 func (a *Analyzer) numericOperand(op token.Kind, t types.Type, at ast.Span) {
-	if t.IsNil() || !a.enabled.has(NonNumericOperand) || isUnknown(t) || t.Kind() == types.KindNever || a.anyOf(t, notConvertible) {
+	if t.IsNil() || !a.reports(codes(NonNumericOperand)) || isUnknown(t) || t.Kind() == types.KindNever || a.anyOf(t, notConvertible) {
 		return
 	}
 	if a.misfits(a.checkedPart(t, numericOperandAtom), numericOperandAtom) {

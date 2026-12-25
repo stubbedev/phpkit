@@ -45,7 +45,8 @@ func (a *Analyzer) uninitializedProperties(k codex.Class, members ast.Nodes[ast.
 	if constructed && constructor.Member().Flags()&symbols.Abstract != 0 || k.Decl().Flags()&symbols.Abstract != 0 && !own {
 		return
 	}
-	run := constructorReach{class: k, sealed: a.cb.Final(k.Name()), ownOnly: a.awaitsPrivately(k)}
+	run := constructorReach{class: k, sealed: a.cb.Final(k.Name()), ownOnly: a.awaitsPrivately(k), followed: a.reachBuf[:0]}
+	defer func() { a.reachBuf = run.followed }()
 	if constructed = constructed && !a.cb.Builtin(constructor.Declaring().File()); constructed {
 		run.follow(constructor)
 	}

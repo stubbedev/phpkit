@@ -78,7 +78,8 @@ func (a *Analyzer) insecureCall(c callee, matched []pairing, at ast.Span) {
 	if !a.reports(insecureCodes) || !a.builtin(c) {
 		return
 	}
-	if check, ok := securityChecks[c.subject.String()]; ok {
+	var buf [foldBuffer]byte
+	if check, ok := securityChecks[string(c.subject.appendName(buf[:0]))]; ok {
 		check(a, c, matched, at)
 	}
 }

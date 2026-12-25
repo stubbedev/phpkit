@@ -144,6 +144,7 @@ type Analyzer struct {
 	brought          []broughtMethod
 	usedNames        []usedName
 	straightEnd      uint32
+	reachBuf         []reachedMethod
 	boundBuf         []int
 	rangeBuf         []types.Range
 	floatBuf         []floatInterval
@@ -796,19 +797,20 @@ func (a *Analyzer) traitBodies(trait codex.Class, decl symbols.ClassDecl, users 
 		a.report(named(TraitUnused, decl.Name.Span(), trait.Name()))
 		return
 	}
-	a.issues = append(a.issues[:mark], a.traitIssues(a.issues[mark:], passes, mark)...)
+	a.mergePasses(passes, mark)
 }
 
-func (a *Analyzer) traitIssues(issues []Issue, passes []int, mark int) []Issue {
-	reporting := a.passesReporting(issues, passes, mark)
-	var out []Issue
-	for _, issue := range a.distinctIssues(issues) {
+// mergePasses keeps one of each issue that the passes over a trait reported
+// since the mark, and those of a consensus code only when every pass did.
+func (a *Analyzer) mergePasses(passes []int, mark int) {
+	reporting, distinct := a.passesReporting(a.issues[mark:], passes, mark), a.distinctIssues(a.issues[mark:])
+	a.issues = a.issues[:mark]
+	for _, issue := range distinct {
 		if consensusCodes.has(issue.Code) && reporting[siteOf(issue)].passes != len(passes) {
 			continue
 		}
-		out = append(out, issue)
+		a.issues = append(a.issues, issue)
 	}
-	return out
 }
 
 type issueSite struct {

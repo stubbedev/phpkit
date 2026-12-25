@@ -1,7 +1,6 @@
 package analyzer
 
 import (
-	"iter"
 	"slices"
 	"strings"
 
@@ -84,21 +83,30 @@ func (a *Analyzer) keyedAs(declared, returned types.Type) types.Type {
 		if !made.Instance() {
 			return made, made.Kind() == types.KindNamed
 		}
-		for atom := range declared.Atoms() {
-			if !sameGeneric(atom, made) {
-				continue
-			}
-			return a.withElems(made, func(args []types.Type) types.Type {
-				for i, arg := range args {
-					if isArrayKey(arg) {
-						args[i] = atom.At(i)
-					}
-				}
-				return a.arena.Instance(made.Class(), args...)
-			}), true
-		}
-		return made, true
+		return a.keyedLike(declared, made), true
 	})
+}
+
+func (a *Analyzer) keyedLike(declared, made types.Type) types.Type {
+	for atom := range declared.Atoms() {
+		if sameGeneric(atom, made) {
+			return a.withKeysOf(atom, made)
+		}
+	}
+	return made
+}
+
+func (a *Analyzer) withKeysOf(declared, made types.Type) types.Type {
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	for i := range made.Len() {
+		arg := made.At(i)
+		if isArrayKey(arg) {
+			arg = declared.At(i)
+		}
+		a.typeBuf = append(a.typeBuf, arg)
+	}
+	return a.arena.Instance(made.Class(), a.typeBuf[mark:]...)
 }
 
 func sameGeneric(x, y types.Type) bool {
@@ -115,17 +123,7 @@ func holdsUnknown(t types.Type) bool {
 }
 
 func (a *Analyzer) dependsOnItself() bool {
-	if a.fn.closure {
-		return false
-	}
-	for _, calls := range [...]iter.Seq[string]{a.fn.member.CallsAnywhere(), a.fn.member.ParentCalls()} {
-		for name := range calls {
-			if strings.EqualFold(name, a.fn.member.Name()) {
-				return true
-			}
-		}
-	}
-	return false
+	return !a.fn.closure && a.fn.member.CallsItself()
 }
 
 func (a *Analyzer) coercionOf(declared, given types.Type) coercion {

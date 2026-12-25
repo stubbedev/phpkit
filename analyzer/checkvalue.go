@@ -352,7 +352,7 @@ func (a *Analyzer) offsetRead(d ast.ArrayDimFetch, array, key types.Type, s *sco
 	array = a.openly(array)
 	if isUnknown(array) {
 		if !a.uncheckedMixed(array) && !a.leavesUnread(d.Array(), s) && !a.callLeavesNoType(d.Array(), s) {
-			a.report(typed(MixedArrayAccess, d.Span(), offsetText(d, key, a.src.Text), array))
+			a.misaccessed(MixedArrayAccess, d, key, array)
 		}
 		return
 	}
@@ -364,7 +364,7 @@ func (a *Analyzer) offsetRead(d ast.ArrayDimFetch, array, key types.Type, s *sco
 	}
 	if a.offsetInaccessible(array) {
 		if a.undefinedRead == definedRead || a.offsetAccessIllegal(array) || a.unsetsBesideArray(array) {
-			a.report(typed(InvalidArrayAccess, d.Span(), offsetText(d, key, a.src.Text), array))
+			a.misaccessed(InvalidArrayAccess, d, key, array)
 		}
 		if !a.infersFromValidParts() {
 			return
@@ -637,6 +637,12 @@ func constant(e ast.Expr) bool {
 		return constant(ast.Narrow[ast.Unary](e).Operand())
 	}
 	return false
+}
+
+func (a *Analyzer) misaccessed(code Code, d ast.ArrayDimFetch, key, container types.Type) {
+	if a.reports(codes(code)) {
+		a.report(typed(code, d.Span(), offsetText(d, key, a.src.Text), container))
+	}
 }
 
 func offsetText(d ast.ArrayDimFetch, key types.Type, src string) string {

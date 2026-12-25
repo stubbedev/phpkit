@@ -48,13 +48,13 @@ func (a *Analyzer) overrideHookThrows(k codex.Class, head ast.Span) {
 				continue
 			}
 			for _, hook := range [...]hookKind{getHook, setHook} {
-				a.throwsInstead(hook.of(m), hook.of(inherited.Member()), at, memberSubject(k.Name(), m), memberSubject(inherited.Declaring().Name(), inherited.Member()))
+				a.throwsInstead(hook.of(m), hook.of(inherited.Member()), at, subject{name: memberSubject(k.Name(), m)}, subject{name: memberSubject(inherited.Declaring().Name(), inherited.Member())})
 			}
 		}
 	}
 }
 
-func (a *Analyzer) throwsInstead(own, inherited codex.Code, at ast.Span, by, instead any) {
+func (a *Analyzer) throwsInstead(own, inherited codex.Code, at ast.Span, by, instead subject) {
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	for t := range inherited.Throws() {

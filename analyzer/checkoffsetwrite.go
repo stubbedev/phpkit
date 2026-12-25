@@ -62,7 +62,7 @@ func (a *Analyzer) checkOffsetWrite(d ast.ArrayDimFetch, container, key, value t
 		return
 	}
 	if a.writtenOffsetInaccessible(d, container, s) {
-		a.report(typed(InvalidArrayAccess, d.Span(), offsetText(d, key, a.src.Text), container))
+		a.misaccessed(InvalidArrayAccess, d, key, container)
 	} else {
 		a.checkWrittenKey(d, container, key)
 		a.checkWrittenValue(d, container, value)
@@ -96,7 +96,7 @@ func (a *Analyzer) checkFailedContainers(d ast.ArrayDimFetch, s *scope) {
 			a.quiet++
 			key := a.expr(d.Dim(), s)
 			a.quiet--
-			a.report(typed(MixedArrayAccess, d.Span(), offsetText(d, key, a.src.Text), a.arena.Mixed(types.MixedAny)))
+			a.misaccessed(MixedArrayAccess, d, key, a.arena.Mixed(types.MixedAny))
 		}
 		d = inner
 	}

@@ -197,7 +197,7 @@ func (a *Analyzer) whollyMixed(t types.Type) bool {
 }
 
 func (a *Analyzer) untypedLambdaReturn(declared ast.Type, head lambdaHead, inferred types.Type, at ast.Span) {
-	if declared.IsNil() && (a.handed == notHanded || a.flow.mixedResult) && a.enabled.has(MissingClosureReturnType) && !a.documents(head.doc, phpdoc.TagReturn.String()) {
+	if declared.IsNil() && (a.handed == notHanded || a.flow.mixedResult) && a.reports(codes(MissingClosureReturnType)) && !a.documents(head.doc, phpdoc.TagReturn.String()) {
 		a.report(named(MissingClosureReturnType, at, inferred.Describe()))
 	}
 }

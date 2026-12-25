@@ -68,7 +68,7 @@ func (closureScopeChecking) CheckCall(c Call) {
 		at = bindScopeArg - 1
 	}
 	if scope, ok := c.arg(at); ok && !c.from.allOf(scope, c.from.bindableScope) {
-		c.from.unprovenCall(subject{class: c.Callee.Class, name: c.Callee.Name}.String(), c.at)
+		c.from.unprovenCall(subject{class: c.Callee.Class, name: c.Callee.Name}, c.at)
 	}
 }
 

@@ -2996,7 +2996,7 @@ func (a *Analyzer) offsetWrite(d ast.ArrayDimFetch, container, key, value types.
 	if container.Kind() == types.KindMixed {
 		held, known := a.pathVariable(d.Expr(), s)
 		if (!known || held.bound == boundByAbsence) && !a.uncheckedMixed(container) && !a.typeless(d.Array(), s) {
-			a.report(typed(MixedArrayAccess, d.Span(), offsetText(d, key, a.src.Text), container))
+			a.misaccessed(MixedArrayAccess, d, key, container)
 			a.mixedKey(container, key, d, s)
 		}
 		return

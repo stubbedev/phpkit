@@ -61,7 +61,7 @@ func (a *Analyzer) follow(d declared) types.Type {
 		return types.Type{}
 	}
 	defer a.enterFile(file)()
-	defer a.enterFollowed()()
+	defer a.leaveFollowed(a.enterFollowed())
 	f, body, s, ok := a.followedEntry(d)
 	if !ok {
 		return types.Type{}
@@ -76,17 +76,31 @@ func (a *Analyzer) follow(d declared) types.Type {
 	return a.flow.result.typ
 }
 
-func (a *Analyzer) enterFollowed() func() {
-	in, declaring, walk, assigning, target := a.src.In, a.declaring, a.walking, a.assigning, a.branchTarget
-	calls, rec, outs, overwritten := a.followedCalls, a.rec, a.outs, a.overwritten
+// followedFrom is what the analyzer was at when it began to follow a call.
+type followedFrom struct {
+	in           codex.Enclosing
+	declaring    codex.Class
+	walking      walking
+	assigning    pendingAssignment
+	branchTarget ast.Expr
+	calls        []ast.NodeID
+	rec          *recorder
+	outs         []written
+	overwritten  []overwritten
+}
+
+func (a *Analyzer) enterFollowed() followedFrom {
+	from := followedFrom{a.src.In, a.declaring, a.walking, a.assigning, a.branchTarget, a.followedCalls, a.rec, a.outs, a.overwritten}
 	a.src.In, a.declaring, a.walking, a.assigning, a.branchTarget = codex.Enclosing{}, codex.Class{}, walking{}, pendingAssignment{}, ast.Expr{}
 	a.rec, a.outs, a.overwritten = nil, nil, nil
 	a.quiet++
-	return func() {
-		a.quiet--
-		a.src.In, a.declaring, a.walking, a.assigning, a.branchTarget = in, declaring, walk, assigning, target
-		a.followedCalls, a.rec, a.outs, a.overwritten = calls, rec, outs, overwritten
-	}
+	return from
+}
+
+func (a *Analyzer) leaveFollowed(from followedFrom) {
+	a.quiet--
+	a.src.In, a.declaring, a.walking, a.assigning, a.branchTarget = from.in, from.declaring, from.walking, from.assigning, from.branchTarget
+	a.followedCalls, a.rec, a.outs, a.overwritten = from.calls, from.rec, from.outs, from.overwritten
 }
 
 func (a *Analyzer) followedEntry(d declared) (function, ast.Block, *scope, bool) {

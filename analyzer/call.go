@@ -1237,7 +1237,7 @@ func (a *Analyzer) spreadArity(c callee, args []argument, at ast.Span) {
 	}
 	n := arityOf(c, len(args), at)
 	if fewest < int64(n.required) || most > int64(n.allowed) && c.member != (codex.Member{}) && a.cb.Builtin(c.member.File()) {
-		a.unprovenCall(c.subject.String(), at)
+		a.unprovenCall(c.subject, at)
 	}
 }
 
@@ -2596,7 +2596,7 @@ func (a *Analyzer) callValue(callable types.Type, args []argument, at ast.Span, 
 	}
 	callable = a.filter(callable, func(atom types.Type) bool { return a.callability(atom) != types.AlwaysFalsy })
 	if a.anyOf(callable, signatureless) {
-		a.unprovenCall(who.String(), at)
+		a.unprovenCall(who, at)
 	}
 	if callable.Kind() != types.KindCallable || !callable.HasSignature() {
 		if a.allOf(callable, func(atom types.Type) bool { return atom.Kind() == types.KindCallable || plainClosure(atom) }) {

@@ -120,6 +120,22 @@ func (s *scope) findNear(name string, near int) int {
 	return nearest.Index(len(s.vars), near, func(at int) bool { return s.vars[at].name == name })
 }
 
+// findLabelled finds what the label says of a variable or path.
+func (s *scope) findLabelled(label, path string) int {
+	return slices.IndexFunc(s.vars, func(v variable) bool {
+		held, ok := labelled(v.name, label)
+		return ok && held == path
+	})
+}
+
+func labelled(name, label string) (path string, ok bool) {
+	path, ok = strings.CutPrefix(name, label)
+	if !ok {
+		return token.TextNone, false
+	}
+	return strings.CutPrefix(path, token.TextVariablePrefix)
+}
+
 func (s *scope) holdsPath(key []byte) bool {
 	return slices.ContainsFunc(s.vars, func(v variable) bool { return v.path && v.name == string(key) })
 }
