@@ -1,0 +1,11 @@
+arrays.php:5:5 invalid-return-statement negativeStart returns array{-3: 'a', 0: 'a', 1: 'a'}, declared int
+arrays.php:10:26 invalid-argument argument $count of array_fill expects int<0, max>, -1 given
+arrays.php:15:33 invalid-argument argument $values of array_combine expects array{mixed}, array{1, 2} given
+arrays.php:21:5 invalid-return-statement maybeUnequal returns array{a: int, b: int}, declared string
+arrays.php:27:5 invalid-return-statement longerWithTheSecond returns non-empty-array<'a', int>, declared string
+arrays.php:33:5 invalid-return-statement unknownLength returns non-empty-array<'a'|'b', int>, declared string
+arrays.php:38:5 invalid-return-statement equal returns array{a: 1, b: 2}, declared string
+arrays.php:43:29 invalid-argument argument $length of array_chunk expects int<1, max>, 0 given
+arrays.php:48:28 invalid-argument argument $times of str_repeat expects int<0, max>, -1 given
+arrays.php:53:5 invalid-return-statement looselyFound returns false, declared string
+arrays.php:58:5 invalid-return-statement leadingNumber returns float|int, declared string

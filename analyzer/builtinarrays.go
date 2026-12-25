@@ -177,8 +177,10 @@ func (s sliceSpan) window(n int) (from, to int) {
 	return int(start), int(end)
 }
 
+func orderedShape(atom types.Type) bool { return types.IsSealedShape(atom) && atom.KeyOrderKnown() }
+
 func slicesInOrder(atom types.Type) bool {
-	return types.IsSealedShape(atom) && atom.KeyOrderKnown() && requiredItems(atom) == atom.Len()
+	return orderedShape(atom) && requiredItems(atom) == atom.Len()
 }
 
 func arraySlice(c Call) (types.Type, bool) {
@@ -261,11 +263,15 @@ func arrayMap(c Call) (types.Type, bool) {
 		return types.Type{}, false
 	}
 	if len(c.args) > 2 {
+		if c.Args[mapperArg].Kind() == types.KindNull {
+			return c.zipped()
+		}
 		if !c.from.allOf(c.Args[mapperArg], c.from.invokes) {
 			return types.Type{}, false
 		}
 		_, value := c.from.keyValue(c.Returns)
-		return c.Arena.List(value, sizeOf(a.nonEmpty)), true
+		nonEmpty := slices.ContainsFunc(c.Args[mapperArg+1:], func(array types.Type) bool { return c.from.allOf(array, nonEmptyArray) })
+		return c.Arena.List(value, sizeOf(nonEmpty)), true
 	}
 	if shape, ok := c.mappedShape(); ok {
 		return shape, true
@@ -352,63 +358,11 @@ func arrayUnique(c Call) (types.Type, bool) {
 	return c.kept(a, a.nonEmpty), true
 }
 
-func arrayCombine(c Call) (types.Type, bool) {
-	keys, okKeys := c.arrayAt(0)
-	values, okValues := c.arrayAt(1)
-	if !okKeys || !okValues {
-		return types.Type{}, false
-	}
-	combined := c.Arena.Array(c.printedKey(keys.value), values.value, sizeOf(keys.nonEmpty && values.nonEmpty))
-	return c.withFalse(combined), true
-}
-
 func (c Call) withFalse(t types.Type) types.Type {
 	if c.from.anyOf(c.Returns, isFalseAtom) {
 		return c.Arena.Union(t, c.Arena.False())
 	}
 	return t
-}
-
-func arrayFill(c Call) (types.Type, bool) {
-	value, ok := c.arg(2)
-	if !ok {
-		return types.Type{}, false
-	}
-	count, _ := c.arg(1)
-	least, bounded := intMin(count)
-	size := sizeOf(bounded && least > 0)
-	if start, ok := c.intArg(0); ok && start == 0 {
-		return c.Arena.List(value, size), true
-	}
-	return c.Arena.Array(c.Arena.Int(), value, size), true
-}
-
-func arrayFillKeys(c Call) (types.Type, bool) {
-	keys, ok := c.arrayAt(0)
-	value, okValue := c.arg(1)
-	if !ok || !okValue {
-		return types.Type{}, false
-	}
-	return c.Arena.Array(c.printedKey(keys.value), value, sizeOf(keys.nonEmpty)), true
-}
-
-func arrayChunk(c Call) (types.Type, bool) {
-	a, ok := c.arrayAt(0)
-	if !ok {
-		return types.Type{}, false
-	}
-	if length, ok := c.arg(1); ok && nonPositiveInt(length) {
-		if c.from.cb.Version() >= token.PHP80 {
-			return c.Arena.Never(), true
-		}
-		return c.Arena.Null(), true
-	}
-	preserve, _ := c.flagAt(2)
-	chunk := c.Arena.List(a.value, types.NonEmptySize)
-	if preserve {
-		chunk = c.kept(a, true)
-	}
-	return c.Arena.List(chunk, sizeOf(a.nonEmpty)), true
 }
 
 func arrayColumn(c Call) (types.Type, bool) {
@@ -789,20 +743,6 @@ func arrayCountValues(c Call) (types.Type, bool) {
 	return c.Arena.Array(c.keyOf(a.value), counts, sizeOf(a.nonEmpty)), true
 }
 
-func arrayArithmetic(c Call) (types.Type, bool) {
-	a, ok := c.arrayAt(0)
-	if !ok {
-		return types.Type{}, false
-	}
-	switch {
-	case c.from.allOf(a.value, isInt):
-		return c.Arena.Int(), true
-	case c.from.allOf(a.value, isFloat):
-		return c.Arena.Float(), true
-	}
-	return types.Type{}, false
-}
-
 func arrayFind(c Call) (types.Type, bool) {
 	a, ok := c.arrayAt(0)
 	if !ok {
@@ -1027,6 +967,9 @@ func arraySize(c Call) (types.Type, bool) {
 	t, ok := c.arg(0)
 	if !ok {
 		return types.Type{}, false
+	}
+	if c.from.allOf(t, isCallableArray) {
+		return ar.IntLit(callableArrayLen), true
 	}
 	if !c.from.allOf(t, isArray) {
 		countable := ar.Union(ar.MixedArray(types.MaybeEmpty), ar.Named(token.TextCountable, types.Exact))

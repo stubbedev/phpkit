@@ -495,7 +495,7 @@ hostile.php:220:12 unproven-offset nothing shows that the offset 'name' exists o
 hostile.php:220:5 invalid-return-statement Hostile\superglobal returns mixed, declared string
 hostile.php:226:12 impossible-haystack-value 3 in the haystack of array_search never equals the needle, which is 9
 hostile.php:226:12 impossible-haystack-value 1 in the haystack of array_search never equals the needle, which is 9
-hostile.php:226:5 possibly-invalid-return-statement Hostile\sortedFlags returns 0|1|false, declared int
+hostile.php:226:5 invalid-return-statement Hostile\sortedFlags returns false, declared int
 hostile.php:231:5 invalid-return-statement Hostile\iteratorEmpty returns null, declared int
 hostile.php:241:9 invalid-return-statement Hostile\finallyReturn returns 'text', declared int
 hostile.php:236:5 overwritten-assignment value assigned to $x is overwritten before it is read
@@ -858,45 +858,47 @@ raised.php:78:31 invalid-argument argument $reschedule_cb of EvPeriodic::__const
 raised.php:81:49 invalid-argument argument $onNewSocket of ZMQContext::getSocket expects (callable(ZMQSocket, string|null): mixed)|null, Closure(string): int<0, max> given
 raised.php:81:5 missing-throws-docblock Raised\rescheduled can throw ZMQSocketException, which it does not declare
 raised.php:93:9 uncaught-error ValueError can be thrown here, and nothing catches or declares it
-raised.php:103:20 unproven-member Raised\WriteOnly::__set() does not have to make $absent a property that can be read
-raised.php:104:5 unused-pure-result calling array_fill_keys on its own has no effect: it is pure and its result is not used
-raised.php:104:21 unproven-cast float is converted to a string, which warns for NAN
-raised.php:105:5 unused-pure-result calling array_fill_keys on its own has no effect: it is pure and its result is not used
-raised.php:105:21 unproven-cast float is converted to a string, which warns for NAN
-raised.php:106:5 unused-pure-result calling array_fill_keys on its own has no effect: it is pure and its result is not used
-raised.php:107:5 unused-pure-result calling array_combine on its own has no effect: it is pure and its result is not used
-raised.php:107:19 unproven-cast float is converted to a string, which warns for NAN
-raised.php:107:19 invalid-argument argument $keys of array_combine expects array<int|string>, list<float> given
-raised.php:108:5 unused-pure-result calling implode on its own has no effect: it is pure and its result is not used
-raised.php:108:18 unproven-cast float is converted to a string, which warns for NAN
-raised.php:109:5 unused-pure-result calling implode on its own has no effect: it is pure and its result is not used
-raised.php:114:5 uncaught-error Error can be thrown here, and nothing catches or declares it
-raised.php:115:5 uncaught-error Error can be thrown here, and nothing catches or declares it
-raised.php:116:5 uncaught-error Error can be thrown here, and nothing catches or declares it
-raised.php:117:5 uncaught-error TypeError can be thrown here, and nothing catches or declares it
-raised.php:118:5 unused-pure-result calling call_user_func_array on its own has no effect: it is pure and its result is not used
-raised.php:118:5 too-few-arguments strlen expects at least 1 arguments, 0 given
-raised.php:119:5 unused-pure-result calling call_user_func_array on its own has no effect: it is pure and its result is not used
-raised.php:120:5 too-many-arguments strlen expects at most 1 arguments, 2 given
-raised.php:120:40 invalid-argument argument $string of strlen expects string, 1 given
-raised.php:122:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
-raised.php:123:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
-raised.php:124:5 unused-pure-result calling NumberFormatter on its own has no effect: it is pure and its result is not used
-raised.php:126:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
-raised.php:129:1 missing-type-arguments Raised\children has parameter $array with generic RecursiveArrayIterator but no type arguments
-raised.php:129:1 missing-type-arguments Raised\children has parameter $nested with generic RecursiveIteratorIterator but no type arguments
-raised.php:131:5 uncaught-error TypeError can be thrown here, and nothing catches or declares it
-raised.php:132:5 uncaught-error TypeError can be thrown here, and nothing catches or declares it
-raised.php:133:5 uncaught-error Error can be thrown here, and nothing catches or declares it
-raised.php:134:5 uncaught-error Error can be thrown here, and nothing catches or declares it
+raised.php:107:20 unproven-member Raised\WriteOnly::__set() does not have to make $absent a property that can be read
+raised.php:108:5 unused-pure-result calling array_fill_keys on its own has no effect: it is pure and its result is not used
+raised.php:108:21 unproven-cast float is converted to a string, which warns for NAN
+raised.php:109:5 unused-pure-result calling array_fill_keys on its own has no effect: it is pure and its result is not used
+raised.php:109:21 unproven-cast float is converted to a string, which warns for NAN
+raised.php:110:5 unused-pure-result calling array_fill_keys on its own has no effect: it is pure and its result is not used
+raised.php:111:5 unused-pure-result calling array_combine on its own has no effect: it is pure and its result is not used
+raised.php:111:19 unproven-cast float is converted to a string, which warns for NAN
+raised.php:111:19 invalid-argument argument $keys of array_combine expects array<int|string>, list<float> given
+raised.php:112:5 unused-pure-result calling array_combine on its own has no effect: it is pure and its result is not used
+raised.php:113:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+raised.php:114:5 unused-pure-result calling implode on its own has no effect: it is pure and its result is not used
+raised.php:114:18 unproven-cast float is converted to a string, which warns for NAN
+raised.php:115:5 unused-pure-result calling implode on its own has no effect: it is pure and its result is not used
+raised.php:120:5 uncaught-error Error can be thrown here, and nothing catches or declares it
+raised.php:121:5 uncaught-error Error can be thrown here, and nothing catches or declares it
+raised.php:122:5 uncaught-error Error can be thrown here, and nothing catches or declares it
+raised.php:123:5 uncaught-error TypeError can be thrown here, and nothing catches or declares it
+raised.php:124:5 unused-pure-result calling call_user_func_array on its own has no effect: it is pure and its result is not used
+raised.php:124:5 too-few-arguments strlen expects at least 1 arguments, 0 given
+raised.php:125:5 unused-pure-result calling call_user_func_array on its own has no effect: it is pure and its result is not used
+raised.php:126:5 too-many-arguments strlen expects at most 1 arguments, 2 given
+raised.php:126:40 invalid-argument argument $string of strlen expects string, 1 given
+raised.php:128:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+raised.php:129:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+raised.php:130:5 unused-pure-result calling NumberFormatter on its own has no effect: it is pure and its result is not used
+raised.php:132:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+raised.php:135:1 missing-type-arguments Raised\children has parameter $array with generic RecursiveArrayIterator but no type arguments
+raised.php:135:1 missing-type-arguments Raised\children has parameter $nested with generic RecursiveIteratorIterator but no type arguments
+raised.php:137:5 uncaught-error TypeError can be thrown here, and nothing catches or declares it
+raised.php:138:5 uncaught-error TypeError can be thrown here, and nothing catches or declares it
 raised.php:139:5 uncaught-error Error can be thrown here, and nothing catches or declares it
-raised.php:140:5 unproven-call nothing shows that Relay\Table::keys accepts these arguments
 raised.php:140:5 uncaught-error Error can be thrown here, and nothing catches or declares it
-raised.php:141:5 unproven-call nothing shows that Relay\Table::keys accepts these arguments
-raised.php:141:5 uncaught-error Error can be thrown here, and nothing catches or declares it
-raised.php:142:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
-raised.php:143:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
-raised.php:145:5 uncaught-error TypeError can be thrown here, and nothing catches or declares it
+raised.php:145:5 uncaught-error Error can be thrown here, and nothing catches or declares it
+raised.php:146:5 unproven-call nothing shows that Relay\Table::keys accepts these arguments
+raised.php:146:5 uncaught-error Error can be thrown here, and nothing catches or declares it
+raised.php:147:5 unproven-call nothing shows that Relay\Table::keys accepts these arguments
+raised.php:147:5 uncaught-error Error can be thrown here, and nothing catches or declares it
+raised.php:148:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+raised.php:149:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+raised.php:151:5 uncaught-error TypeError can be thrown here, and nothing catches or declares it
 redisoptions.php:3:64 unproven-call nothing shows that Redis::setOption accepts these arguments
 redisoptions.php:3:64 uncaught-error Error can be thrown here, and nothing catches or declares it
 redisoptions.php:5:70 unproven-call nothing shows that Relay\Relay::setOption accepts these arguments

@@ -1,0 +1,12 @@
+arrays.php:5:5 invalid-return-statement negativeStart returns array{-3: 'a', 0: 'a', 1: 'a'}, declared int
+arrays.php:10:5 invalid-return-statement negativeCount returns false, declared string
+arrays.php:15:5 invalid-return-statement unequal returns false, declared string
+arrays.php:21:5 invalid-return-statement maybeUnequal returns array{a: int, b: int}|false, declared string
+arrays.php:27:5 invalid-return-statement longerWithTheSecond returns non-empty-array<'a', int>|false, declared string
+arrays.php:33:5 invalid-return-statement unknownLength returns non-empty-array<'a'|'b', int>|false, declared string
+arrays.php:38:5 invalid-return-statement equal returns array{a: 1, b: 2}, declared string
+arrays.php:43:29 invalid-argument argument $size of array_chunk expects int<1, max>, 0 given
+arrays.php:43:5 invalid-return-statement emptyChunks returns null, declared string
+arrays.php:48:5 invalid-return-statement negativeTimes returns null, declared int
+arrays.php:53:5 invalid-return-statement looselyFound returns 0, declared string
+arrays.php:58:5 invalid-return-statement leadingNumber returns float|int, declared string

@@ -494,6 +494,7 @@ classexistskind.php:36:14 impossible-condition interface_exists(Square::class) i
 closurecalls.php:29:27 possibly-invalid-argument argument $string of strlen expects string, string|null given
 coalescedoffsetvalues.php:38:5 invalid-offset-value App\CoalescedOffsetValues\Counts does not accept 'none'
 combinethrows.php:10:14 dead-catch ValueError is caught, but the try block never throws it
+combinethrows.php:19:42 invalid-argument argument $values of array_combine expects array{mixed, mixed}, array{1} given
 combinethrows.php:34:14 dead-catch ValueError is caught, but the try block never throws it
 combinethrows.php:71:30 invalid-argument argument $keys of array_combine expects array<int|string>, array{1, 1.5, true, null} given
 combinethrows.php:72:14 dead-catch ValueError is caught, but the try block never throws it

@@ -291,7 +291,7 @@ func (s stringSet) numberSuffix(afterInteger bool) bool {
 }
 
 func numberSuffix(v string, afterInteger bool) bool {
-	rest := strings.TrimLeft(v, decimalDigits)
+	rest := strings.TrimLeft(v, DecimalDigits)
 	if len(rest) == len(v) {
 		return false
 	}
@@ -299,7 +299,7 @@ func numberSuffix(v string, afterInteger bool) bool {
 		return rest == token.TextNone
 	}
 	if after, ok := strings.CutPrefix(rest, fractionDot); ok {
-		rest = strings.TrimLeft(after, decimalDigits)
+		rest = strings.TrimLeft(after, DecimalDigits)
 	}
 	if rest == token.TextNone {
 		return true
@@ -311,5 +311,5 @@ func numberSuffix(v string, afterInteger bool) bool {
 	if len(rest[1:])-len(exponent) > 1 {
 		return false
 	}
-	return exponent != token.TextNone && strings.TrimLeft(exponent, decimalDigits) == token.TextNone
+	return exponent != token.TextNone && strings.TrimLeft(exponent, DecimalDigits) == token.TextNone
 }

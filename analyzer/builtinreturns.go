@@ -84,6 +84,7 @@ var builtinReturns = map[string]builtinReturn{
 	functionHrtime:              hrtime,
 	functionAbs:                 absolute,
 	functionHexDec:              hexParsed,
+	functionStrRepeat:           strRepeat,
 	functionStrlen:              stringLength,
 	functionMbStrlen:            characterLength,
 	functionStrval:              textValue,
@@ -141,8 +142,8 @@ var builtinReturns = map[string]builtinReturn{
 	functionArrayRand:           arrayRand,
 	functionArrayChangeKeyCase:  arrayChangeKeyCase,
 	functionArrayCountValues:    arrayCountValues,
-	functionArraySum:            arrayArithmetic,
-	functionArrayProduct:        arrayArithmetic,
+	functionArraySum:            accumulated{op: token.Plus}.returns,
+	functionArrayProduct:        accumulated{op: token.Asterisk, initial: 1}.returns,
 	functionArrayDiff:           comparedArrays{values: true}.returns,
 	functionArrayDiffKey:        comparedArrays{keys: true}.returns,
 	functionArrayDiffAssoc:      comparedArrays{keys: true, values: true}.returns,
@@ -202,7 +203,7 @@ var builtinReturns = map[string]builtinReturn{
 	functionFloor:               rounding{low: math.Floor, high: math.Floor}.returns,
 	functionObGetClean:          buffered,
 	functionJSONEncode:          jsonThrowing(jsonEncodeFlagsArg),
-	functionJSONDecode:          jsonThrowing(jsonDecodeFlagsArg),
+	functionJSONDecode:          jsonDecoded,
 	functionObGetFlush:          buffered,
 	functionClassImplements:     classRelations,
 	functionClassUses:           classRelations,
@@ -408,7 +409,7 @@ func withBuiltins(e Extensions) Extensions {
 	e.ParameterTypes = append(slices.Clone(e.ParameterTypes), matchReplacing{}, overloading{}, propertyStoring{})
 	e.Specifiers = append(slices.Clone(e.Specifiers), regexMatching{})
 	e.ClosureParams = append(slices.Clone(e.ClosureParams), builtinClosureTyping{}, comparatorTyping{})
-	e.Checks = append(slices.Clone(e.Checks), castableChecking{}, closureScopeChecking{}, arrayValuesChecking{}, defineChecking{}, classAliasChecking{}, forbiddenChecking{}, formattedChecking{}, rejectedChecking{}, regexChecking{}, arrayCallChecking{}, comparisonChecking{})
+	e.Checks = append(slices.Clone(e.Checks), castableChecking{}, closureScopeChecking{}, arrayValuesChecking{}, failingChecking{}, defineChecking{}, classAliasChecking{}, forbiddenChecking{}, formattedChecking{}, rejectedChecking{}, regexChecking{}, arrayCallChecking{}, comparisonChecking{})
 	return e
 }
 
@@ -860,15 +861,6 @@ func absoluteFloats(ar *types.Arena, atom types.Type) types.Type {
 	return ar.FloatRange(types.FloatRange{Max: max(-r.Min, r.Max)})
 }
 
-func arraySearch(c Call) (types.Type, bool) {
-	haystack, ok := c.arg(1)
-	if !ok || !c.from.allOf(haystack, isArray) {
-		return types.Type{}, false
-	}
-	key, _ := c.from.keyValue(haystack)
-	return c.Arena.Union(key, c.Arena.False()), true
-}
-
 func base64Decode(c Call) (types.Type, bool) {
 	if len(c.Args) > 1 && c.Args[1].Kind() != types.KindFalse {
 		return types.Type{}, false
@@ -1104,7 +1096,6 @@ const (
 	explodeSeparatorArg = 0
 	explodeStringArg    = 1
 	explodeLimitArg     = 2
-	explodedTextsLimit  = 16
 	piecesWhenContained = 2
 	limitedPiecesLimit  = 3
 )
@@ -1167,10 +1158,10 @@ func limitedPieces(ar *types.Arena, piece types.Type, limit int, contained bool)
 }
 
 func (a *Analyzer) explodedTexts(separator, text types.Type, limit int64) (types.Type, bool) {
-	if separator.NumAtoms()*text.NumAtoms() > explodedTextsLimit || !allAtoms(separator, constantText) || !allAtoms(text, constantText) {
+	if separator.NumAtoms()*text.NumAtoms() > pairedAtomsLimit || !allAtoms(separator, constantText) || !allAtoms(text, constantText) {
 		return types.Type{}, false
 	}
-	var listBuf [explodedTextsLimit]types.Type
+	var listBuf [pairedAtomsLimit]types.Type
 	lists := listBuf[:0]
 	for by := range separator.Atoms() {
 		for atom := range text.Atoms() {
@@ -1274,7 +1265,6 @@ const (
 	functionJSONDecode        = "json_decode"
 	constantJSONThrow         = "JSON_THROW_ON_ERROR"
 	jsonEncodeFlagsArg        = 1
-	jsonDecodeFlagsArg        = 3
 	functionGetenv            = "getenv"
 	functionCallUserFunc      = "call_user_func"
 	functionCallUserFuncArray = "call_user_func_array"

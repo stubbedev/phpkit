@@ -1227,7 +1227,7 @@ issetoffsets.php:36:12 invalid-argument argument $string of strlen expects strin
 issetoffsets.php:37:28 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
 issetoffsets.php:37:35 invalid-argument argument $string of strlen expects string, mixed given
 issetoffsets.php:38:34 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
-issetoffsets.php:38:41 invalid-argument argument $string of strlen expects string, mixed given
+issetoffsets.php:38:41 invalid-argument argument $string of strlen expects string, null given
 issetoffsets.php:39:12 invalid-argument argument $string of strlen expects string, mixed given
 issetoffsets.php:40:28 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
 issetoffsets.php:40:35 invalid-argument argument $string of strlen expects string, mixed given

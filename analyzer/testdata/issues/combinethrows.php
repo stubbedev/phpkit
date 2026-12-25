@@ -84,3 +84,17 @@ function discarded(array $objects, array $keyed, array $values): void
     array_combine($objects, $values);
     array_combine($keyed, $values);
 }
+
+/**
+ * @param array{0: string, 1?: string} $keys
+ * @param array{0: int, 1?: int} $values
+ * @return array<string, int>
+ */
+function optional(array $keys, array $values): array
+{
+    try {
+        return array_combine($keys, $values);
+    } catch (\ValueError $e) {
+        return [];
+    }
+}

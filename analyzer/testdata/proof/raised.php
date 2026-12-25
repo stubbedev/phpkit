@@ -96,8 +96,12 @@ final class WriteOnly
     }
 }
 
-/** @param list<float> $floats */
-function keyed(WriteOnly $written, array $floats, float $float): void
+/**
+ * @param list<float> $floats
+ * @param array{int, int} $pair
+ * @param array{0: int, 1?: int} $optional
+ */
+function keyed(WriteOnly $written, array $floats, array $pair, array $optional, float $float): void
 {
     $written->absent = 1;
     echo $written->absent;
@@ -105,6 +109,8 @@ function keyed(WriteOnly $written, array $floats, float $float): void
     array_fill_keys([$float], 0);
     array_fill_keys([1.5, 'a', true], 0);
     array_combine($floats, $floats);
+    array_combine(['a', 'b'], $pair);
+    array_combine(['a', 'b'], $optional);
     implode(',', $floats);
     implode(',', [1.5]);
 }

@@ -206,7 +206,7 @@ func arrayCombineThrows(c thrownCall) types.Type {
 		return c.declared
 	}
 	if keys, values := c.args[0].typ, c.args[1].typ; keys.Kind() == types.KindShape && values.Kind() == types.KindShape {
-		if keys.Len() != values.Len() {
+		if count := itemCount(keys); !count.HasMax || count.Min < count.Max || count != itemCount(values) {
 			return c.declared
 		}
 		if scalarKeys(keys) {

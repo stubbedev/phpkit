@@ -150,6 +150,11 @@ func (a *Arena) withinShapeLimits(ids []ID) bool {
 	return values <= arrayCountLimit
 }
 
+func ShapeItems(t Type) int {
+	var counted tally
+	return counted.shapeItems(t)
+}
+
 type tally struct {
 	steps int
 	items map[Type]int

@@ -245,7 +245,7 @@ function keptAsMixed(mixed $a): int
     }
     $keeps = new Typed();
     $keeps->keep($a);
-    $a = json_decode('1');
+    $a = json_decode(PHP_VERSION);
     $keeps->reset();
 
     return count($a);

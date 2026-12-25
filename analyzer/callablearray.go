@@ -32,6 +32,18 @@ func callableParts(shape types.Type) (types.Type, types.Type, bool) {
 	return parts[callableTarget], parts[callableMethod], true
 }
 
+func isCallableArray(atom types.Type) bool {
+	if atom.Kind() != types.KindIntersection {
+		return false
+	}
+	array, callable := false, false
+	for part := range atom.Elems() {
+		array = array || isArray(part)
+		callable = callable || part.Kind() == types.KindCallable
+	}
+	return array && callable
+}
+
 func callablePart(key types.Type) bool {
 	return key.Kind() == types.KindIntLit && key.IntValue() >= callableTarget && key.IntValue() <= callableMethod
 }

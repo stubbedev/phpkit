@@ -10,7 +10,7 @@ import (
 )
 
 const (
-	decimalDigits = "0123456789"
+	DecimalDigits = "0123456789"
 	unbounded     = 1<<31 - 1
 	templateArgs  = 3
 )
@@ -24,7 +24,7 @@ func (a *Arena) ArrayKeyLit(key string) Type {
 
 func canonicalInt(key string) (int64, bool) {
 	digits := strings.TrimPrefix(key, string(rune(token.CharMinus)))
-	if len(digits) == 0 || strings.TrimLeft(digits, decimalDigits) != token.TextNone {
+	if len(digits) == 0 || strings.TrimLeft(digits, DecimalDigits) != token.TextNone {
 		return 0, false
 	}
 	if digits[0] == token.CharDigitZero && (len(digits) > 1 || len(digits) != len(key)) {

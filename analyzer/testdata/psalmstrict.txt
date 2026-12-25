@@ -598,7 +598,6 @@ mixedclosures.php:45:16 invalid-operand + on mixed and mixed
 mixedclosures.php:45:7 missing-closure-return-type closure has no return type, and returns mixed
 mixedclosures.php:46:7 missing-closure-return-type closure has no return type, and returns mixed
 mixedclosures.php:48:7 missing-closure-return-type closure has no return type, and returns mixed
-mixedclosures.php:49:7 missing-closure-return-type closure has no return type, and returns mixed
 mixedclosures.php:50:7 missing-closure-return-type closure has no return type, and returns mixed
 mixedclosures.php:56:11 missing-closure-parameter-type closure has parameter $z with no type
 mixedclosures.php:56:7 missing-closure-return-type closure has no return type, and returns mixed

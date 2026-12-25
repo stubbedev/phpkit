@@ -595,6 +595,19 @@ evaluated.php:9:10 invalid-eval eval cannot compile this code: cannot use 'self'
 evaluated.php:10:10 invalid-eval eval cannot compile this code: syntax error, unexpected '', expected ';'
 evaluated.php:11:10 invalid-eval eval cannot compile this code: syntax error, unexpected '<', expected an expression
 evaluated.php:20:10 invalid-eval eval cannot compile this code: syntax error, unexpected end of file, expected ';'
+failingcalls.php:17:30 invalid-argument argument $values of array_combine expects array{mixed}, array{1, 2} given
+failingcalls.php:18:27 invalid-argument argument $values of array_combine expects array{}, array{x: 1} given
+failingcalls.php:19:23 invalid-argument argument $values of array_combine expects array{mixed, mixed}, array{1} given
+failingcalls.php:20:34 invalid-argument argument $values of array_combine expects list{0: mixed, 1?: mixed}, array{1, 2, 3} given
+failingcalls.php:21:32 invalid-argument argument $values of array_combine expects list{0: mixed, 1?: mixed}, array{1, 2, 3} given
+failingcalls.php:22:40 invalid-argument argument $values of array_combine expects array{mixed, mixed, mixed}, array{0: 'a', 1?: 'b'} given
+failingcalls.php:23:27 invalid-argument argument $values of array_combine expects array{}, non-empty-list<int> given
+failingcalls.php:24:32 invalid-argument argument $values of array_combine expects non-empty-array, array{} given
+failingcalls.php:31:27 invalid-argument argument $values of array_combine expects array{}, array{x: 1, ...<string, int>} given
+failingcalls.php:33:23 invalid-argument argument $count of array_fill expects int<0, max>, -1 given
+failingcalls.php:34:23 invalid-argument argument $count of array_fill expects int<0, max>, int<min, -1> given
+failingcalls.php:37:25 invalid-argument argument $times of str_repeat expects int<0, max>, -1 given
+failingcalls.php:38:25 invalid-argument argument $times of str_repeat expects int<0, max>, int<min, -1> given
 fallingclosures.php:18:12 invalid-argument argument $test of Checks\FallingClosures\tested expects callable(int): bool, Closure(int): (true|null) given
 filenames.php:36:19 invalid-argument argument $name of Checks\FileNames\named expects non-empty-string, string given
 filenames.php:38:20 possibly-invalid-argument argument $filename of unlink expects string, string|null given
