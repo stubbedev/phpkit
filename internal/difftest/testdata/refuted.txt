@@ -390,3 +390,8 @@ psalm vendor/laravel/framework/src/Illuminate/Support/helpers.php 339 PossiblyIn
 psalm vendor/laravel/framework/src/Illuminate/Http/Client/PendingRequest.php 1341 InvalidReturnType evaluatedclosures.php
 psalm vendor/laravel/framework/src/Illuminate/Http/Client/PendingRequest.php 1345 InvalidReturnStatement evaluatedclosures.php
 psalm vendor/laravel/framework/src/Illuminate/Http/Resources/JsonApi/RelationResolver.php 66 InvalidReturnStatement evaluatedclosures.php
+psalm vendor/laravel/framework/src/Illuminate/Events/Dispatcher.php 919 InvalidArgument deferredevents.php
+psalm vendor/laravel/framework/src/Illuminate/Collections/Arr.php 474 PossiblyNullArrayOffset lastsegment.php
+psalm vendor/symfony/routing/Loader/AttributeDirectoryLoader.php 38 PossiblyInvalidArgument sortedfiles.php
+psalm vendor/symfony/routing/Loader/Psr4DirectoryLoader.php 73 PossiblyInvalidArgument sortedfiles.php
+psalm vendor/symfony/error-handler/ErrorRenderer/FileLinkFormatter.php 46 PossiblyInvalidPropertyAssignmentValue linkformats.php
