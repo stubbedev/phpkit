@@ -552,6 +552,33 @@ func (a *Analyzer) implicitToString(t types.Type, at ast.Span) {
 	}
 }
 
+func (a *Analyzer) returnedTextThrows(accepted, given types.Type, at ast.Span) {
+	if given.IsNil() || !a.reports(codes(UncaughtError)) || !a.anyOf(accepted, isPlainString) {
+		return
+	}
+	for atom := range given.Atoms() {
+		if !a.check.Contains(accepted, atom) && a.conversionFails(atom) {
+			a.throwsType(a.arena.Named(token.TextTypeError, types.Exact), thrownTagged, at)
+			return
+		}
+	}
+}
+
+func (a *Analyzer) conversionFails(atom types.Type) bool {
+	fails := false
+	a.eachMethod(atom, token.TextToString, func(_ codex.Class, look codex.Lookup) {
+		throws := a.inheritedThrows(look)
+		if !tagged(throws) {
+			fails = fails || len(a.leakedBy(throws)) > 0
+			return
+		}
+		for t := range throws.Throws() {
+			fails = fails || a.arena.Import(t).Kind() != types.KindVoid
+		}
+	})
+	return fails
+}
+
 func (a *Analyzer) conversionThrows(t types.Type, at ast.Span) {
 	if t.IsNil() {
 		return

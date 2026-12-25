@@ -1061,6 +1061,17 @@ replacedtags.php:49:80 unproven-member ReplacedTags\Texts::read has the type int
 replacedtags.php:49:105 unproven-member ReplacedTags\Texts::write has the type string, while ReplacedTags\Listed::write stands for it with the type int
 replacedtags.php:53:1 unproven-member ReplacedTags\Traited::first has the type callable(): string, while ReplacedTags\Listed::first stands for it with the type callable(): int
 replacedtags.php:53:73 unproven-member ReplacedTags\Traited::item cannot be written from everywhere, while ReplacedTags\Listed::item can
+returnedtexts.php:15:38 uncaught-error TypeError can be thrown here, and nothing catches or declares it
+returnedtexts.php:16:48 uncaught-error TypeError can be thrown here, and nothing catches or declares it
+returnedtexts.php:16:1 too-wide-return-type ReturnedTexts\nullable never returns string, so it can be removed from the return type
+returnedtexts.php:17:40 uncaught-error TypeError can be thrown here, and nothing catches or declares it
+returnedtexts.php:17:1 too-wide-return-type ReturnedTexts\either never returns int, so it can be removed from the return type
+returnedtexts.php:17:1 too-wide-return-type ReturnedTexts\either never returns string, so it can be removed from the return type
+returnedtexts.php:20:60 uncaught-error TypeError can be thrown here, and nothing catches or declares it
+returnedtexts.php:23:68 uncaught-error TypeError can be thrown here, and nothing catches or declares it
+returnedtexts.php:28:9 uncaught-error TypeError can be thrown here, and nothing catches or declares it
+returnedtexts.php:29:14 dead-catch RuntimeException is caught, but the try block never throws it
+returnedtexts.php:51:47 missing-throws-docblock ReturnedTexts\passed can throw RuntimeException, which it does not declare
 rough.php:43:12 unproven-offset nothing shows that the offset 1 exists on list<Rough\Animal>
 rough.php:43:12 non-existent-method method Rough\Animal::bark() does not exist
 rough.php:43:5 invalid-return-statement Rough\dogsByReference returns mixed, declared string
@@ -1231,7 +1242,7 @@ textthrows.php:36:57 missing-throws-docblock TextThrows\assigned can throw Runti
 textthrows.php:38:48 impossible-condition in_array('a', [$t], true) is always false
 textthrows.php:38:1 too-wide-bool TextThrows\inArrayStrict is never true, so its type can be changed to false
 textthrows.php:42:56 missing-throws-docblock TextThrows\given can throw RuntimeException, which it does not declare
-textthrows.php:44:38 missing-throws-docblock TextThrows\returned can throw RuntimeException, which it does not declare
+textthrows.php:44:38 uncaught-error TypeError can be thrown here, and nothing catches or declares it
 textthrows.php:47:43 missing-throws-docblock TextThrows\held can throw RuntimeException, which it does not declare
 throwingdestructors.php:6:36 uncaught-error ThrowingDestructors\Destructs::__destruct lets RuntimeException out wherever the object is dropped, where no @throws can tell
 throwingdestructors.php:10:36 missing-throws-docblock ThrowingDestructors\DestructsError::__destruct can throw ValueError, which it does not declare
