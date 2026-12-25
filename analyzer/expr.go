@@ -2841,6 +2841,10 @@ func (a *Analyzer) offsetValue(at offsetSite, array, key types.Type) types.Type 
 				return types.Type{}
 			}
 			a.typeBuf = append(a.typeBuf, a.callablePart(key))
+		case types.KindNull:
+			if a.infersFromValidParts() {
+				a.typeBuf = append(a.typeBuf, atom)
+			}
 		default:
 			if !scalarOrNull(atom) || stringLike(atom) {
 				return types.Type{}
