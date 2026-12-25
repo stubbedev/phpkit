@@ -1242,7 +1242,7 @@ func joinedLiterals(separator, array types.Type) (string, bool) {
 	first := true
 	for item := range array.Elems() {
 		text, ok := literalText(item.Value())
-		if !ok || item.Optional() {
+		if !ok || item.Optional() || joined.Len()+len(glue)+len(text) > types.TextLimit {
 			return token.TextNone, false
 		}
 		if !first {

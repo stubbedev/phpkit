@@ -13,9 +13,9 @@ import (
 
 const (
 	ScalarsLimit = 128
-	// textLimit is the length up to which Concat gives a literal text, so that
+	// TextLimit is the length up to which a computed text is a literal, so that
 	// a text appended to itself over and over does not fill the memory.
-	textLimit = 16384
+	TextLimit = 16384
 )
 
 const (
@@ -82,7 +82,7 @@ func (a *Arena) Concat(l, r Type) Type {
 		return a.stringsOf(right)
 	case right.emptyString():
 		return a.stringsOf(left)
-	case !left.typed && !right.typed && left.constants.count*right.constants.count <= ScalarsLimit && left.constants.longest()+right.constants.longest() <= textLimit:
+	case !left.typed && !right.typed && left.constants.count*right.constants.count <= ScalarsLimit && left.constants.longest()+right.constants.longest() <= TextLimit:
 		mark := len(a.parts)
 		defer a.drop(mark)
 		for x := range left.constants.all() {

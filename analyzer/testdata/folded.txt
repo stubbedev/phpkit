@@ -2,6 +2,9 @@
 text `function f(): string { $a = 'xxxxxxxxxxxxxxxx';` `$a = $a . $a;` `return $a; }` `` ``
 appended `function f(): string { $a = 'xxxxxxxxxxxxxxxx';` `$a .= $a;` `return $a; }` `` ``
 interpolated `function f(): string { $a = 'xxxxxxxxxxxxxxxx';` `$a = "$a$a";` `return $a; }` `` ``
+sprintf `function f(): string { $a = 'xxxxxxxxxxxxxxxx';` `$a = sprintf('%s%s', $a, $a);` `return $a; }` `` ``
+padded `function f(): string { $a = 'x';` `$a = sprintf('%200000000d', @) . sprintf('%.200000000f', @);` `return $a; }` `` ``
+implode `function f(): string { $a = 'xxxxxxxxxxxxxxxx';` `$a = implode($a, [$a, $a]);` `return $a; }` `` ``
 repeated `function f(): string { $a = 'xxxxxxxxxxxxxxxx';` `$a = str_repeat($a, 10);` `return $a; }` `` ``
 array `/** @return array<mixed> */ function f(): array { $a = [1];` `$a = [$a, $a];` `return $a; }` `` ``
 keyed `/** @return array<mixed> */ function f(): array { $a = [1];` `$a = ['a' => $a, 'b' => $a];` `return $a; }` `` ``
