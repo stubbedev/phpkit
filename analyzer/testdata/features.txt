@@ -36,6 +36,7 @@ promoted 8.1 8.6
 readonly 8.2 8.3 8.6
 rebound 8.3
 requiredparameters 8.0 8.1 8.3 8.4 8.6
+restkeys 8.3
 scopebound 8.1 8.5 8.6
 sethooks 8.4 8.6
 sizedbranches 8.3

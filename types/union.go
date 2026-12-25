@@ -741,20 +741,11 @@ func (a *Arena) shapeParams(shape Type) (Type, Type) {
 		key, value = a.Union(key, item.Key()), a.Union(value, item.Value())
 	}
 	if shape.Unsealed() {
-		restKey, restValue := shape.Key(), shape.Value()
-		if restKey.IsNil() {
-			restKey = a.ArrayKey()
-		}
-		if restValue.IsNil() {
-			restValue = a.Mixed(MixedAny)
-		}
+		restKey, restValue := a.RestParams(shape)
 		key, value = a.Union(key, restKey), a.Union(value, restValue)
 	}
 	if key.IsNil() {
 		return a.Never(), a.Never()
-	}
-	if shape.IsList() && shape.Unsealed() {
-		key = a.Union(key, a.listKey())
 	}
 	return key, value
 }
@@ -788,8 +779,8 @@ func (a *Arena) mergeShapes(y, x Type) Type {
 		inKeyOrder(spec.Items, interleavedKeys(y, x))
 	}
 	if spec.Unsealed && !restless(y) && !restless(x) {
-		ky, vy := a.restParams(y)
-		kx, vx := a.restParams(x)
+		ky, vy := a.RestParams(y)
+		kx, vx := a.RestParams(x)
 		spec.RestValue = a.Union(vy, vx, absorbed.value)
 		if !spec.List && !anyKey(y) && !anyKey(x) {
 			spec.RestKey = a.Union(ky, kx, absorbed.key)
@@ -887,7 +878,7 @@ func (a *Arena) mergeIndexed(y, x Type, absorbed *restEntry) {
 
 func restless(shape Type) bool { return shape.Unsealed() && shape.Value().IsNil() }
 
-func (a *Arena) restParams(shape Type) (Type, Type) {
+func (a *Arena) RestParams(shape Type) (Type, Type) {
 	if !shape.Unsealed() {
 		return Type{}, Type{}
 	}

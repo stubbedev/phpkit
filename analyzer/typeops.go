@@ -144,7 +144,7 @@ func (a *Analyzer) keyValue(t types.Type) (types.Type, types.Type) {
 				pair(item.Key(), item.Value())
 			}
 			if atom.Unsealed() {
-				pair(a.arena.KnownKey(atom.Key()), a.orMixed(atom.Value()))
+				pair(ar.RestParams(atom))
 			}
 		case types.KindNamed:
 			pair(a.traversed(atom))
