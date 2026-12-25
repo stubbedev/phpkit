@@ -146,7 +146,7 @@ var (
 	psalmPropertyAccess    = []Code{NullPropertyAccess, PossiblyNullPropertyAccess, InvalidPropertyAccess, PossiblyInvalidPropertyAccess}
 	psalmAlwaysOrNever     = []Code{RedundantCondition, ImpossibleCondition}
 	psalmAlwaysHolds       = []Code{RedundantCondition, RedundantIsset, NonNullableCoalesce}
-	psalmPropertyValue     = []Code{InvalidPropertyAssignmentValue, PossiblyInvalidPropertyAssignmentValue}
+	psalmPropertyValue     = []Code{InvalidPropertyAssignmentValue, PossiblyInvalidPropertyAssignmentValue, InvalidPropertyDefault}
 	psalmUnsetProperties   = []Code{UninitializedProperty, UnsetProperty, UninitializedReadonlyProperty}
 	psalmUndefinedIndex    = []Code{UndefinedArrayIndex, PossiblyUndefinedArrayIndex}
 	psalmArrayOffset       = []Code{InvalidArrayOffset, PossiblyInvalidArrayOffset}
@@ -227,7 +227,7 @@ var psalmIssueTypes = []identifier{
 	{psalmInaccessibleClassConstant, []Code{InaccessibleClassConstant}},
 	{psalmNonStaticSelfCall, []Code{StaticCallToInstanceMethod, OutsideClassScope}},
 	{psalmStaticCallToInstanceMethod, []Code{StaticCallToInstanceMethod}},
-	{psalmInvalidPropertyAssignmentValue, append([]Code{InvalidSetHookParameter, InvalidPropertyDefault}, psalmPropertyValue...)},
+	{psalmInvalidPropertyAssignmentValue, append([]Code{InvalidSetHookParameter}, psalmPropertyValue...)},
 	{psalmPossiblyInvalidPropertyAssignmentValue, psalmPropertyValue},
 	{psalmPossiblyNullPropertyAssignmentValue, psalmPropertyValue},
 	{psalmPossiblyFalsePropertyAssignmentValue, psalmPropertyValue},

@@ -1215,6 +1215,7 @@ templatearguments.php:46:22 invalid-argument argument $value of App\TemplateArgu
 templatearguments.php:47:21 invalid-argument argument $values of App\TemplateArguments\Items::fill expects array<TKey, TValue>, array{mixed} given
 templatearguments.php:48:23 invalid-argument argument $key of App\TemplateArguments\Items::forget expects TKey, mixed given
 templatearguments.php:66:18 invalid-argument argument $value of App\TemplateArguments\Items::push expects string, mixed given
+templatedefaults.php:12:15 invalid-property-default the default of property $async of PsalmStrict\TemplateDefaults\Request is false, which TAsync does not accept
 templatekeys.php:67:5 invalid-template-variance template type TValue is declared covariant but occurs in contravariant position in parameter $others of PsalmStrict\TemplateKeys\Items::with
 templatekeys.php:51:9 invalid-return-statement PsalmStrict\TemplateKeys\Items::sameKeys returns Traversable<array-key, TValue>, declared Traversable<TKey, TValue>
 templatekeys.php:48:9 invalid-return-declaration PsalmStrict\TemplateKeys\Items::sameKeys declares the return type Traversable<TKey, TValue> but returns Traversable<array-key, TValue>

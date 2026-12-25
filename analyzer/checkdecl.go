@@ -1033,6 +1033,13 @@ func (a *Analyzer) defaults(where subject, declared types.Type, p codex.Param) {
 	}
 }
 
+func (a *Analyzer) holdsDefault(property, def types.Type) bool {
+	if a.infersFromValidParts() && !unresolved(property) {
+		return a.accepts(property, def) == acceptsAll
+	}
+	return a.accepts(a.boundsOnly(property), def) != acceptsNone
+}
+
 func (a *Analyzer) propertyDefault(k codex.Class, m codex.Member) {
 	def := a.expand(a.arena.Import(m.Value()))
 	if def.IsNil() || !a.enabled.has(InvalidPropertyDefault) || m.Native().IsNil() && def.Kind() == types.KindNull || unresolved(def) {
@@ -1042,7 +1049,7 @@ func (a *Analyzer) propertyDefault(k codex.Class, m codex.Member) {
 	if look, ok := k.Property(m.Name()); ok && look.Member() == m {
 		declared = a.memberType(look)
 	}
-	if isUnknown(declared) || a.accepts(a.boundsOnly(declared), def) != acceptsNone {
+	if isUnknown(declared) || a.holdsDefault(declared, def) {
 		return
 	}
 	a.report(Issue{Code: InvalidPropertyDefault, Span: memberHead(m), subject: subject{name: k.Name()}, name: m.Name(), types: [2]types.Type{def, declared}})
