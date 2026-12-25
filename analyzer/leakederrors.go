@@ -2,6 +2,7 @@ package analyzer
 
 import (
 	"slices"
+	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
@@ -180,6 +181,7 @@ type leakWalk struct {
 	leaked    []string
 	caught    []caughtError
 	assigned  map[string][]ast.Expr
+	mentioned map[string]int
 	resolving []string
 }
 
@@ -202,6 +204,7 @@ func (w *leakWalk) walk(n ast.Node) {
 		case ast.KindThrow:
 			w.thrown(ast.Narrow[ast.Throw](n).Operand())
 		case ast.KindCall, ast.KindMethodCall, ast.KindStaticCall, ast.KindNew:
+			w.raised(ast.Narrow[ast.Expr](n))
 			w.eachCalled(ast.Narrow[ast.Expr](n), func(c called) { w.add(w.visit(c.throws)...) })
 		case ast.KindPropertyFetch:
 			w.eachProperty(ast.Narrow[ast.PropertyFetch](n), func(look codex.Lookup) {
@@ -307,8 +310,87 @@ func (w *leakWalk) errors(t types.Type) {
 	for atom := range t.Atoms() {
 		if name, ok := w.errorNamed(atom); ok {
 			w.add(name)
+		} else if atom.Kind() == types.KindNamed && strings.EqualFold(atom.Class(), token.TextThrowable) {
+			w.add(token.TextError)
 		}
 	}
+}
+
+func (w *leakWalk) raised(e ast.Expr) {
+	call, ok := ast.As[ast.Call](e)
+	if !ok {
+		return
+	}
+	fetch, ok := ast.As[ast.ConstFetch](call.Callee())
+	if !ok {
+		return
+	}
+	fn, _, found := w.a.functionIn(w.src, fetch.Name())
+	if !found || !w.a.cb.Builtin(fn.File()) {
+		return
+	}
+	args, known := w.arguments(call.Args())
+	if !known {
+		return
+	}
+	c := thrownCall{from: w.a, args: args}
+	w.a.eachRaised(subject{name: fn.Name()}, c, w.errors)
+	thrown, _, _ := w.a.thrownByBuiltin(fn, c)
+	w.errors(thrown)
+}
+
+func (w *leakWalk) arguments(list ast.ArgList) ([]argument, bool) {
+	args := make([]argument, 0, list.Args().Len())
+	for _, arg := range list.Args().All() {
+		t := w.unchecked(arg.Value())
+		if t.IsNil() || !arg.Name().IsNil() || arg.Unpack() {
+			return nil, false
+		}
+		g := argument{valued: documented(t)}
+		if arg.Value().Kind() == ast.KindLiteral {
+			g.value = arg.Value()
+		}
+		args = append(args, g)
+	}
+	return args, !list.RestPlaceholder()
+}
+
+func (w *leakWalk) unchecked(e ast.Expr) types.Type {
+	switch e.Kind() {
+	case ast.KindLiteral:
+		return codex.LiteralType(w.a.arena, ast.Narrow[ast.Literal](e), w.src.Text)
+	case ast.KindUnary:
+		if u := ast.Narrow[ast.Unary](e); u.Op() == token.Minus && u.Operand().Kind() == ast.KindLiteral {
+			return w.a.arithmetic(token.Minus, w.a.arena.IntLit(0), w.unchecked(u.Operand()))
+		}
+	case ast.KindVariable:
+		if name := ast.VariableName(w.src.Text, ast.Narrow[ast.Variable](e)); w.mentions()[name] == 1 && w.awaits(name) {
+			return w.held(name)
+		}
+	}
+	return types.Type{}
+}
+
+func (w *leakWalk) awaits(name string) bool {
+	for p := range w.of.Params() {
+		if p.Name() == name {
+			return p.Flags()&(symbols.Optional|symbols.Variadic) == 0
+		}
+	}
+	return false
+}
+
+func (w *leakWalk) mentions() map[string]int {
+	if w.mentioned == nil {
+		w.mentioned = map[string]int{}
+		ast.Walk(w.body, func(n ast.Node) bool {
+			if v, ok := ast.As[ast.Variable](n); ok {
+				w.mentioned[ast.VariableName(w.src.Text, v)]++
+			}
+			return true
+		})
+	}
+	return w.mentioned
 }
 
 func (w *leakWalk) errorNamed(atom types.Type) (string, bool) {

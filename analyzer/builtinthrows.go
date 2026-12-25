@@ -90,25 +90,24 @@ var builtinThrows = map[string]builtinThrow{
 }
 
 func (a *Analyzer) builtinFunctionThrows(fn codex.Member, args []argument, at ast.Span) {
-	a.raised(fn, args, at)
-	call := thrownCall{from: a, args: args}
-	if call.passes(safeCalls[fn.Name()]) {
-		return
-	}
-	call.declared = a.thrownType(fn)
-	declared := call.declared
-	if throws, ok := builtinThrows[fn.Name()]; ok {
-		a.extensionThrows(throws, call, at)
-		return
-	}
-	switch {
-	case tagged(fn.Code()):
-		if !declared.IsNil() {
-			a.throwsType(declared, thrownTagged, at)
-		}
-	case len(args) > 0 || requiredParams(fn) > 0:
+	a.raised(subject{name: fn.Name()}, args, at)
+	switch thrown, origin, known := a.thrownByBuiltin(fn, thrownCall{from: a, args: args}); {
+	case !thrown.IsNil():
+		a.throwsType(thrown, origin, at)
+	case !known && (len(args) > 0 || requiredParams(fn) > 0):
 		a.throwsAnything()
 	}
+}
+
+func (a *Analyzer) thrownByBuiltin(fn codex.Member, c thrownCall) (thrown types.Type, origin throwOrigin, known bool) {
+	if c.passes(safeCalls[fn.Name()]) {
+		return types.Type{}, thrownDirectly, true
+	}
+	c.declared = a.thrownType(fn)
+	if throws, ok := builtinThrows[fn.Name()]; ok {
+		return throws(c), thrownDirectly, true
+	}
+	return c.declared, thrownTagged, tagged(fn.Code())
 }
 
 func (a *Analyzer) thrownType(m codex.Member) types.Type {

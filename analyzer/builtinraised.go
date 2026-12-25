@@ -363,58 +363,60 @@ func calendarYearAt(at int) raisedError {
 	})
 }
 
-func (a *Analyzer) raised(fn codex.Member, args []argument, at ast.Span) {
-	by := subject{name: fn.Name()}
-	if raised, ok := raisedErrors[by.name]; ok {
-		a.raisedUnless(raised, by, args, at)
-	}
-	if by.name == functionPack && a.reports(raisedCodes) {
-		if raised := packThrows(thrownCall{from: a, args: args}); !raised.IsNil() {
-			a.raises(raised, by, at)
-		}
-	}
-	a.raisedByValue(by, args, at)
-}
-
-func (a *Analyzer) raisedUnless(raised raisedError, by subject, args []argument, at ast.Span) {
-	if a.reports(raisedCodes) && !(thrownCall{from: a, args: args}).passes(raised.safe) {
-		a.raises(a.arena.Named(raised.class, types.Exact), by, at)
-	}
-}
-
 func (a *Analyzer) raisedByCalled(d declared, args []argument, at ast.Span) {
 	switch {
 	case !a.cb.Builtin(d.member.File()):
 	case d.kind == FunctionCall:
-		a.raised(d.member, args, at)
+		a.raised(subject{name: d.member.Name()}, args, at)
 	default:
 		a.raisedByMethod(d.look, args, at)
 	}
 }
 
 func (a *Analyzer) raisedByMethod(look codex.Lookup, args []argument, at ast.Span) {
-	by := subject{class: look.Declaring().Name(), name: look.Name()}
-	if raised, ok := raisedByMethods[builtinMethod{by.class, by.name}]; ok {
-		a.raisedUnless(raised, by, args, at)
-	}
-	a.raisedByValue(by, args, at)
+	a.raised(subject{class: look.Declaring().Name(), name: look.Name()}, args, at)
 }
 
-// raisedByValue reports what a builtin raises that does not accept every value
-// of its native types.
-func (a *Analyzer) raisedByValue(by subject, args []argument, at ast.Span) {
-	if !a.reports(raisedCodes) {
-		return
+func (a *Analyzer) raised(by subject, args []argument, at ast.Span) {
+	if a.reports(raisedCodes) {
+		a.eachRaised(by, thrownCall{from: a, args: args}, func(raised types.Type) { a.raises(raised, by, at) })
 	}
+}
+
+func raisedBy(by subject) (raisedError, bool) {
+	if by.class == token.TextNone {
+		raised, ok := raisedErrors[by.name]
+		return raised, ok
+	}
+	raised, ok := raisedByMethods[builtinMethod{by.class, by.name}]
+	return raised, ok
+}
+
+func (a *Analyzer) eachRaised(by subject, c thrownCall, visit func(types.Type)) {
+	if raised, ok := raisedBy(by); ok && !c.passes(raised.safe) {
+		visit(c.class(raised.class))
+	}
+	if by == (subject{name: functionPack}) {
+		if raised := packThrows(c); !raised.IsNil() {
+			visit(raised)
+		}
+	}
+	if raised := a.raisedByValue(by, c); !raised.IsNil() {
+		visit(raised)
+	}
+}
+
+// raisedByValue is what a builtin raises that does not accept every value of
+// its native types.
+func (a *Analyzer) raisedByValue(by subject, c thrownCall) types.Type {
 	accepting, ok := codex.Accepting(by.class, by.name)
-	if !ok || stated(accepting) && (thrownCall{from: a, args: args}).passes(func(c thrownCall) bool { return c.accepted(accepting) }) {
-		return
+	if !ok || stated(accepting) && c.passes(func(c thrownCall) bool { return c.accepted(accepting) }) {
+		return types.Type{}
 	}
-	raised := a.thrownType(accepting)
-	if raised.IsNil() {
-		raised = a.arena.Named(token.TextValueError, types.Exact)
+	if raised := a.thrownType(accepting); !raised.IsNil() {
+		return raised
 	}
-	a.raises(raised, by, at)
+	return c.class(token.TextValueError)
 }
 
 func (a *Analyzer) raises(raised types.Type, by subject, at ast.Span) {

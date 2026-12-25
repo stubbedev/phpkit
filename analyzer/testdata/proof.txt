@@ -822,6 +822,36 @@ lambdathrows.php:18:10 uncaught-error Error can be thrown here, and nothing catc
 lambdathrows.php:19:5 uncaught-error Error can be thrown here, and nothing catches or declares it
 lambdathrows.php:21:1 uncaught-error TypeError can be thrown here, and nothing catches or declares it
 lambdathrows.php:21:45 missing-throws-docblock class@anonymoustestdata/proof/lambdathrows.php:555::__construct can throw TypeError, which it does not declare
+leakedbybuiltins.php:4:39 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+leakedbybuiltins.php:5:37 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+leakedbybuiltins.php:7:36 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+leakedbybuiltins.php:7:52 invalid-argument argument $times of str_repeat expects int<0, max>, -5 given
+leakedbybuiltins.php:8:40 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+leakedbybuiltins.php:10:37 uncaught-error DivisionByZeroError can be thrown here, and nothing catches or declares it
+leakedbybuiltins.php:11:35 uncaught-error DivisionByZeroError can be thrown here, and nothing catches or declares it
+leakedbybuiltins.php:13:1 missing-iterable-value-type LeakedByBuiltins\pairs has parameter $a with no value type in iterable type array
+leakedbybuiltins.php:13:1 missing-iterable-value-type LeakedByBuiltins\pairs has parameter $b with no value type in iterable type array
+leakedbybuiltins.php:13:1 missing-iterable-value-type LeakedByBuiltins\pairs return type with no value type in iterable type array
+leakedbybuiltins.php:13:52 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+leakedbybuiltins.php:13:66 invalid-argument argument $keys of array_combine expects array<int|string>, array given
+leakedbybuiltins.php:13:52 uncastable-array-values argument #1 of array_combine expects an array of values castable to string, array given
+leakedbybuiltins.php:14:1 missing-iterable-value-type LeakedByBuiltins\usesPairs return type with no value type in iterable type array
+leakedbybuiltins.php:14:38 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+leakedbybuiltins.php:16:43 uncaught-error Error can be thrown here, and nothing catches or declares it
+leakedbybuiltins.php:17:38 uncaught-error Error can be thrown here, and nothing catches or declares it
+leakedbybuiltins.php:32:76 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+leakedthrowables.php:4:42 missing-throws-docblock LeakedThrowables\rethrows can throw Throwable, which it does not declare
+leakedthrowables.php:5:33 uncaught-error Error can be thrown here, and nothing catches or declares it
+leakedthrowables.php:14:13 missing-throws-docblock LeakedThrowables\Held::check can throw Throwable, which it does not declare
+leakedthrowables.php:18:39 uncaught-error Error can be thrown here, and nothing catches or declares it
+leakedthrowables.php:22:32 missing-throws-docblock LeakedThrowables\callsTagged can throw Throwable, which it does not declare
+leakedthrowables.php:23:31 uncaught-error Error can be thrown here, and nothing catches or declares it
+leakedthrowables.php:28:9 missing-throws-docblock LeakedThrowables\withoutErrors can throw Throwable, which it does not declare
+leakedthrowables.php:37:9 missing-throws-docblock LeakedThrowables\withoutExceptions can throw Throwable, which it does not declare
+leakedthrowables.php:41:42 uncaught-error Error can be thrown here, and nothing catches or declares it
+leakedthrowables.php:47:14 dead-catch Throwable is caught, but the try block never throws it
+leakedthrowables.php:49:9 missing-throws-docblock LeakedThrowables\cleansUp can throw Throwable, which it does not declare
+leakedthrowables.php:54:43 missing-throws-docblock LeakedThrowables\exception can throw Exception, which it does not declare
 leftbyerrors.php:8:9 missing-throws-docblock LeftByErrors\leaf can throw ValueError, which it does not declare
 leftbyerrors.php:16:12 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 leftbyerrors.php:21:12 uncaught-error ValueError can be thrown here, and nothing catches or declares it
