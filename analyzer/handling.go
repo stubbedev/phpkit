@@ -12,8 +12,7 @@ import (
 )
 
 const (
-	givenKey   = "\\given\\"
-	itemSuffix = dimOpen + dimClose
+	givenKey = "\\given\\"
 
 	msgSpentLeft    = "%s is left holding %s, and whatever reads it next cannot use that"
 	msgSpentHanded  = "%s hands on %s"
@@ -92,7 +91,7 @@ func (s *scope) give(name string) {
 }
 
 func (s *scope) givenAs(key string) (string, bool) {
-	v, ok := s.get(givenKey + token.TextVariablePrefix + strings.TrimSuffix(key, itemSuffix))
+	v, ok := s.get(givenKey + token.TextVariablePrefix + rootOf(key))
 	if !ok {
 		return token.TextNone, false
 	}
@@ -107,21 +106,20 @@ func (a *Analyzer) handleValue(key string, does handling, s *scope) {
 	if a.peeking() || does&handlesAnyhow == 0 {
 		return
 	}
-	class := s.pushAliasesOf(key)
-	for _, alias := range class {
-		if name, given := s.givenAs(alias.key); given && a.fn.given != nil {
-			a.fn.given.note(name, does&^s.met(alias.key)&^unsure)
+	var sharingBuf [aliasBuffer]string
+	for _, alias := range s.appendSharing(sharingBuf[:0], key) {
+		if name, given := s.givenAs(alias); given && a.fn.given != nil {
+			a.fn.given.note(name, does&^s.met(alias)&^unsure)
 		}
 		if does&unsure != 0 {
 			continue
 		}
 		for _, state := range valueStates {
 			if does&state.entered != 0 {
-				s.enterState(state.key, alias.key)
+				s.enterState(state.key, alias)
 			}
 		}
 	}
-	s.popAliasClass(class)
 }
 
 // met gives what the value was not given for any more, since the function did
@@ -226,6 +224,19 @@ func (a *Analyzer) appendHolders(keys []string, value ast.Expr, items bool) []st
 		}
 		return keys
 	}
+	switch value.Kind() {
+	case ast.KindTernary:
+		t := ast.Narrow[ast.Ternary](value)
+		then := t.Then()
+		if then.IsNil() {
+			then = t.Cond()
+		}
+		return a.appendHolders(a.appendHolders(keys, then, items), t.Else(), items)
+	case ast.KindBinary:
+		if b := ast.Narrow[ast.Binary](value); b.Op() == token.Coalesce {
+			return a.appendHolders(a.appendHolders(keys, b.Left(), items), b.Right(), items)
+		}
+	}
 	key, ok := a.valueHolder(value)
 	switch {
 	case !ok:
@@ -249,7 +260,18 @@ func (d declared) subject() string {
 // valueHolder names what holds a value. A call may give another one each time.
 func (a *Analyzer) valueHolder(e ast.Expr) (string, bool) {
 	key, ok := a.stateKey(e)
-	return key, ok && !strings.Contains(key, token.TextLeftParen)
+	if ok && !strings.Contains(key, token.TextLeftParen) {
+		return key, true
+	}
+	if d, item := ast.As[ast.ArrayDimFetch](e); item {
+		if array, ok := a.valueHolder(d.Array()); ok {
+			if d.Dim().IsNil() {
+				return array + itemSuffix, true
+			}
+			return a.arena.Text(array, dimOpen, someItem, dimClose), true
+		}
+	}
+	return token.TextNone, false
 }
 
 // handling tells what a call may do with one of its arguments.
@@ -413,16 +435,23 @@ func (a *Analyzer) spentLeft(at ast.Span, s *scope) {
 	for _, v := range s.vars {
 		state, key, ok := valueState(v.name)
 		if ok && a.outlives(key) && (state.key != advancedKey || !a.onlyStepped(key)) && !a.reportedWithin(at, codes(SpentValue), at) {
-			a.breach(SpentValue, at, msgSpentLeft, token.TextVariablePrefix+strings.TrimSuffix(key, itemSuffix), state.entered.spent())
+			a.breach(SpentValue, at, msgSpentLeft, token.TextVariablePrefix+rootOf(key), state.entered.spent())
 		}
 	}
+}
+
+func rootOf(key string) string {
+	if array, _, ok := splitItem(key); ok {
+		return array
+	}
+	return key
 }
 
 func (a *Analyzer) outlives(key string) bool {
 	if name, _ := splitLabel(key); readsMember(key[len(name):]) || strings.Contains(key, token.TextDoubleColon) {
 		return true
 	}
-	name := strings.TrimSuffix(key, itemSuffix)
+	name := rootOf(key)
 	return slices.Contains(a.fn.globals, name) || slices.ContainsFunc(a.fn.statics, func(v staticVar) bool { return v.name == name }) ||
 		a.fn.references != nil && slices.ContainsFunc(a.fn.references.params, func(r reference) bool { return r.name == name })
 }
@@ -432,13 +461,15 @@ func (a *Analyzer) itemsHandled(f ast.Foreach, s *scope) {
 	if !a.followsValues() || a.peeking() {
 		return
 	}
-	array, ok := a.valueHolder(f.Subject())
-	if !ok {
-		return
-	}
+	var heldBuf [aliasBuffer]string
+	array, _ := a.valueHolder(f.Subject())
+	spent := handling(0)
 	for _, item := range a.iteratedItem(f, array) {
-		if spent := s.spent(item); spent != 0 {
-			a.handleValue(array+itemSuffix, spent, s)
+		spent |= s.spent(item)
+	}
+	if spent != 0 {
+		for _, held := range a.appendHolders(heldBuf[:0], f.Subject(), true) {
+			a.handleValue(held, spent, s)
 		}
 	}
 }
@@ -448,7 +479,7 @@ func (a *Analyzer) iteratedItem(f ast.Foreach, array string) []string {
 	if v, ok := ast.As[ast.Variable](f.Value()); ok {
 		items = append(items, ast.VariableName(a.src.Text, v))
 	}
-	if key, ok := ast.As[ast.Variable](f.Key()); ok {
+	if key, ok := ast.As[ast.Variable](f.Key()); ok && array != token.TextNone {
 		items = append(items, a.variableDim(array, key))
 	}
 	return items
@@ -456,15 +487,20 @@ func (a *Analyzer) iteratedItem(f ast.Foreach, array string) []string {
 
 // itemsHeld gives what was done with the items of an array before a loop over it.
 func (a *Analyzer) itemsHeld(f ast.Foreach, s *scope) handling {
-	array, ok := a.valueHolder(f.Subject())
-	if !ok || !a.followsValues() {
+	if !a.followsValues() {
 		return 0
 	}
-	spent := s.spent(array + itemSuffix)
-	for _, v := range s.vars {
-		if state, key, ok := valueState(v.name); ok && pathUnder(key, array) && strings.HasPrefix(key[len(array):], dimOpen) {
-			spent |= state.entered
-		}
+	var heldBuf [aliasBuffer]string
+	held := a.appendHolders(heldBuf[:0], f.Subject(), true)
+	spent := handling(0)
+	for _, item := range held {
+		spent |= s.spent(item)
+	}
+	if array, ok := a.valueHolder(f.Subject()); ok {
+		held = s.appendLinkedItems(held[:0], array)
+	}
+	if s.heldTwice(held) {
+		spent |= spends
 	}
 	return spent
 }
@@ -490,29 +526,40 @@ func (a *Analyzer) valueStored(target, value ast.Expr, held types.Type, s *scope
 	if !a.followsValues() || !a.anyOf(held, a.followedValue) {
 		return
 	}
+	switch target.Kind() {
+	case ast.KindArray, ast.KindList:
+		a.itemsTaken(target, value, s)
+		return
+	}
+	to, ok := a.valueHolder(target)
+	if !ok {
+		return
+	}
 	if items, ok := ast.As[ast.Array](value); ok {
-		if key, ok := a.valueHolder(target); ok {
-			for _, item := range items.Items().All() {
-				if !item.IsNil() {
-					a.linkItem(key, item.Value(), s)
-				}
-			}
+		eachItem(items.Items(), func(item ast.ArrayItem, position int) {
+			a.valueKept(s.itemKey(to, item, position, a.src.Text), item.Value(), s)
+		})
+		return
+	}
+	if a.allOf(held, isArray) {
+		if from, ok := a.valueHolder(value); ok {
+			a.itemsShared(from, to, held, s)
 		}
 		return
 	}
-	switch target.Kind() {
-	case ast.KindArrayDimFetch:
-		if array, ok := a.valueHolder(ast.Narrow[ast.ArrayDimFetch](target).Array()); ok {
-			a.linkItem(array, value, s)
-		}
-	case ast.KindArray, ast.KindList:
-		a.itemsTaken(target, value, s)
-	case ast.KindPropertyFetch, ast.KindStaticPropertyFetch:
-		from, known := a.valueHolder(value)
-		if to, ok := a.valueHolder(target); ok && known {
+	if target.Kind() != ast.KindVariable || value.Kind() != ast.KindVariable {
+		a.valueKept(to, value, s)
+	}
+}
+
+func (a *Analyzer) valueKept(to string, value ast.Expr, s *scope) {
+	var fromBuf [aliasBuffer]string
+	holders := a.appendHolders(fromBuf[:0], value, false)
+	for _, from := range holders {
+		if a.outlives(to) {
 			a.givenAway(from, s)
-			s.linkObjects(from, to, true)
 		}
+		s.share(from, to, len(holders) == 1)
 	}
 }
 
@@ -522,17 +569,6 @@ func (a *Analyzer) followedValue(atom types.Type) bool {
 		return a.anyOf(value, func(item types.Type) bool { return a.mayGenerate(item) || isResource(item) })
 	}
 	return a.mayGenerate(atom) || isResource(atom)
-}
-
-func (a *Analyzer) linkItem(array string, item ast.Expr, s *scope) {
-	from, ok := a.valueHolder(item)
-	if !ok {
-		return
-	}
-	if a.outlives(array) {
-		a.givenAway(from, s)
-	}
-	s.linkObjects(from, s.arena.Text(array, itemSuffix), false)
 }
 
 // givenAway notes that a value the function was given is kept where any other
@@ -619,24 +655,11 @@ func (c namedCallee) declared() declared {
 func (s *scope) itemStates(array string) []variable {
 	var held []variable
 	for _, v := range s.vars {
-		if (isValueStateKey(v.name) || isObjectAliasKey(v.name)) && indexedWhere(v.name, array, func(rest string) bool { return strings.HasPrefix(rest, itemSuffix) }) {
+		if (isValueStateKey(v.name) || isObjectAliasKey(v.name)) && indexedWhere(v.name, array, func(rest string) bool { return strings.HasPrefix(rest, dimOpen) }) {
 			held = append(held, v)
 		}
 	}
 	return held
-}
-
-// itemsTaken ties the variables that an array is taken apart into to its items.
-func (a *Analyzer) itemsTaken(target, value ast.Expr, s *scope) {
-	array, ok := a.valueHolder(value)
-	if !ok {
-		return
-	}
-	for _, item := range codex.Destructured(target).All() {
-		if v, ok := ast.As[ast.Variable](item.Value()); ok && !item.IsNil() {
-			a.linkItem(array, v.Expr(), s)
-		}
-	}
 }
 
 // end is the brace that a function which does not return comes to.

@@ -343,6 +343,24 @@ foundmethods.php:28:5 unproven-member FoundMethods\Sub::envelope has the type st
 foundmethods.php:44:13 invalid-return-statement FoundMethods\Calls::found returns mixed, declared int
 foundmethods.php:52:9 possibly-invalid-return-statement FoundMethods\Calls::documented returns 0|float, declared int
 foundmethods.php:57:9 invalid-return-statement FoundMethods\Calls::either returns mixed, declared int
+generatorsinarrays.php:19:119 missing-throws-docblock GeneratorsInArrays\computedFirst can throw Exception, which it does not declare
+generatorsinarrays.php:20:115 missing-throws-docblock GeneratorsInArrays\computedLast can throw Exception, which it does not declare
+generatorsinarrays.php:21:109 missing-throws-docblock GeneratorsInArrays\calculated can throw Exception, which it does not declare
+generatorsinarrays.php:22:81 missing-throws-docblock GeneratorsInArrays\itemFirst can throw Exception, which it does not declare
+generatorsinarrays.php:23:75 missing-throws-docblock GeneratorsInArrays\itemLast can throw Exception, which it does not declare
+generatorsinarrays.php:24:90 missing-throws-docblock GeneratorsInArrays\namedItem can throw Exception, which it does not declare
+generatorsinarrays.php:25:91 missing-throws-docblock GeneratorsInArrays\appended can throw Exception, which it does not declare
+generatorsinarrays.php:26:84 missing-throws-docblock GeneratorsInArrays\copied can throw Exception, which it does not declare
+generatorsinarrays.php:27:80 missing-throws-docblock GeneratorsInArrays\takenOut can throw Exception, which it does not declare
+generatorsinarrays.php:28:86 missing-throws-docblock GeneratorsInArrays\destructured can throw Exception, which it does not declare
+generatorsinarrays.php:29:113 missing-throws-docblock GeneratorsInArrays\destructuredItem can throw Exception, which it does not declare
+generatorsinarrays.php:30:84 missing-throws-docblock GeneratorsInArrays\listedTwice can throw Exception, which it does not declare
+generatorsinarrays.php:31:95 missing-throws-docblock GeneratorsInArrays\heldTwice can throw Exception, which it does not declare
+generatorsinarrays.php:32:84 missing-throws-docblock GeneratorsInArrays\twoItems can throw Exception, which it does not declare
+generatorsinarrays.php:33:91 missing-throws-docblock GeneratorsInArrays\extended can throw Exception, which it does not declare
+generatorsinarrays.php:34:91 missing-throws-docblock GeneratorsInArrays\spentBefore can throw Exception, which it does not declare
+generatorsinarrays.php:35:101 missing-throws-docblock GeneratorsInArrays\chosen can throw Exception, which it does not declare
+generatorsinarrays.php:41:73 unused-array-item offset 1 of the assigned array is never read
 givenreferences.php:14:5 possibly-invalid-return-statement GivenReferences\assignedAfterCapture returns 1|2|'s', declared int
 givenreferences.php:34:5 invalid-return-statement GivenReferences\sharedKept returns mixed, declared int
 givenreferences.php:40:19 unread-property private property GivenReferences\Bus::$all is never read
@@ -830,6 +848,7 @@ passedresources.php:30:37 unproven-call nothing shows that fwrite accepts these 
 passedresources.php:32:42 unproven-call nothing shows that fwrite accepts these arguments
 passedresources.php:34:36 unnecessary-nullsafe ?-> on PassedResources\S is unnecessary: use -> instead
 passedresources.php:34:50 unproven-call nothing shows that fwrite accepts these arguments
+passedresources.php:36:56 unproven-call nothing shows that fwrite accepts these arguments
 passedresources.php:36:29 unread-variable variable $b is never read
 passedresources.php:38:89 spent-value $a->h is left holding a resource that may be closed, and whatever reads it next cannot use that
 passedresources.php:43:49 unproven-call nothing shows that fwrite accepts these arguments

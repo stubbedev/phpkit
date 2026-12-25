@@ -62,8 +62,15 @@ func (s *scope) reached(state, key string) bool {
 	if s.inState(state, key) {
 		return true
 	}
-	i := strings.LastIndex(key, dimOpen)
-	return i > 0 && strings.HasSuffix(key, dimClose) && s.inState(state, key[:i]+itemSuffix)
+	array, _, ok := splitItem(key)
+	if !ok {
+		return false
+	}
+	prefix := state + token.TextVariablePrefix
+	return slices.ContainsFunc(s.vars, func(v variable) bool {
+		held, ok := strings.CutPrefix(v.name, prefix)
+		return ok && strings.HasPrefix(held, array) && mayHoldOne(held, key)
+	})
 }
 
 func (s *scope) leaveStates(key string) {
