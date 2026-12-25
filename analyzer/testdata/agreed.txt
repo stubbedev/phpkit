@@ -716,6 +716,9 @@ guardedcalls.php:8:128 non-existent-method method Countable::gf() does not exist
 guardedcalls.php:9:123 non-existent-method method object::__invoke() does not exist
 guardedcalls.php:9:123 too-many-arguments ArrayObject::count expects at most 0 arguments, 1 given
 guardedcalls.php:10:105 non-existent-method method Countable::valid() does not exist
+heldchecks.php:10:86 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Heldchecks\Sub|false given
+heldchecks.php:10:115 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, true given
+heldchecks.php:16:114 possibly-undefined-variable variable $pv might not be defined
 implicitextremes.php:3:66 missing-iterable-value-type Agreed\Implicitextremes\C::$m type with no value type in iterable type array
 implicitextremes.php:3:97 missing-iterable-value-type Agreed\Implicitextremes\C::$styles type with no value type in iterable type array
 implicitextremes.php:3:121 missing-property-type property Agreed\Implicitextremes\C::$style has no type

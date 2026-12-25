@@ -712,16 +712,7 @@ func (a *Analyzer) when(s *scope, subject string, truthy bool) {
 		if f.subject != subject || !f.guard.IsNil() || f.truthy != truthy {
 			continue
 		}
-		a.assume(s, s.find(f.variable), f)
-	}
-}
-
-func (a *Analyzer) assume(s *scope, i int, f fact) {
-	switch {
-	case i >= 0 && (s.vars[i].maybe || f.narrows):
-		a.learnedFrom(s, i, s.vars[i].learned(f.typ).overflowing(f.overflows))
-	case i < 0 && f.path:
-		s.narrowPath(f.variable, documented(f.typ).overflowing(f.overflows))
+		a.enforce(s, s.find(f.variable), f)
 	}
 }
 

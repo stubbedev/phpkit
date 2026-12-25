@@ -2546,7 +2546,7 @@ func (a *Analyzer) rememberCondition(as ast.Assign, s *scope) {
 				continue
 			}
 			before, ok := in.get(narrowed.name)
-			if ok && (before.maybe || before.typ == narrowed.typ) || !ok && !narrowed.path {
+			if ok && !before.maybe && before.typ == narrowed.typ || !ok && !narrowed.path {
 				continue
 			}
 			a.addFact(facts, fact{subject: subject, variable: narrowed.name, typ: narrowed.typ, overflows: narrowed.overflows, truthy: truthy, narrows: true, path: narrowed.path})

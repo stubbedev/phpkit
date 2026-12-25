@@ -191,7 +191,7 @@ func (a *Analyzer) followFacts(s *scope, reached []int) {
 				a.enforce(s, in.find(f.variable), f)
 			}
 		case !s.vars[i].path && types.Truthiness(held) == ordered(f.truthy, !f.truthy):
-			a.assume(s, in.find(f.variable), f)
+			a.enforce(s, in.find(f.variable), f)
 		}
 	}
 }
