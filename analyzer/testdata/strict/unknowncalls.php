@@ -1,5 +1,5 @@
 <?php
 namespace Strict\Unknowncalls;
 class A extends Missing {
-    public function checkedBefore(): void { if (isset($this->dynamic)) { $this->unk(); $this->dynamic = 3; } }
+    public function assignedAfterCheck(): void { if (isset($this->dynamic)) { $this->dynamic = 1; $this->unk(); echo $this->dynamic; } }
 }

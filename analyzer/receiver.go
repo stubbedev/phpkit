@@ -136,6 +136,32 @@ func (a *Analyzer) runsElsewhere(callable types.Type) bool {
 	return ok && !a.withinHierarchyOf(k)
 }
 
+func (a *Analyzer) unknownMethodCalled(s *scope) {
+	var present []string
+	for _, v := range s.vars {
+		if v.path && v.bound == boundByPresence && a.undeclaredOfThis(v.name) {
+			present = append(present, v.name)
+		}
+	}
+	a.ownPropertiesWritten(a.outsideWrites(), s)
+	for _, key := range present {
+		s.narrowPresent(key, documented(a.arena.Mixed(types.MixedAny)))
+	}
+}
+
+func (a *Analyzer) undeclaredOfThis(key string) bool {
+	rest, ok := strings.CutPrefix(key, token.TextThis)
+	if !ok {
+		return false
+	}
+	property, tail, ok := splitMember(rest)
+	if !ok || tail != token.TextNone {
+		return false
+	}
+	_, declared := a.fn.class.Property(property)
+	return !declared
+}
+
 func (a *Analyzer) ownPropertiesWritten(own ownWrites, s *scope) {
 	if own.unknown {
 		a.stateWritten(token.TextThis, s)

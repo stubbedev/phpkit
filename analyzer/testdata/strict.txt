@@ -186,6 +186,6 @@ traitdocs.php:27:9 invalid-return-statement TraitDocs\Unrelated::with returns $t
 traitdocs.php:27:9 invalid-return-statement TraitDocs\Base::with returns $this(TraitDocs\Base), declared TraitDocs\Message
 traitdocs.php:73:5 invalid-return-statement TraitDocs\declaredOnParent returns array, declared list<string>
 unknowncalls.php:3:1 non-existent-class class Strict\Unknowncalls\Missing does not exist
-unknowncalls.php:4:74 non-existent-method method Strict\Unknowncalls\A::unk() does not exist
-unknowncalls.php:4:88 non-existent-property property Strict\Unknowncalls\A::$dynamic does not exist
+unknowncalls.php:4:99 non-existent-method method Strict\Unknowncalls\A::unk() does not exist
+unknowncalls.php:4:118 non-existent-property property Strict\Unknowncalls\A::$dynamic does not exist
 unserialized.php:21:9 readonly-property-write property Unserialized\Amount::$value is readonly here

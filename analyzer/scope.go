@@ -33,8 +33,11 @@ const (
 	boundByParameter
 	boundByForeach
 	boundByTest
+	boundByPresence
 	boundByKeyTest
 )
+
+func (b binding) tested() bool { return b == boundByTest || b == boundByPresence }
 
 type narrowing uint8
 
@@ -307,11 +310,21 @@ func (s *scope) narrowPath(key string, t valued) int {
 // narrowTested narrows a path a condition tested, which says that it can be
 // read but not, as a write of it does, that something can be written beneath it.
 func (s *scope) narrowTested(key string, t valued) int {
-	held := s.find(key)
-	tested := held < 0 || s.vars[held].bound == boundByTest
+	by := boundByTest
+	if held, ok := s.get(key); ok {
+		by = held.bound
+	}
 	i := s.narrowPath(key, t)
-	if tested {
-		s.vars[i].bound = boundByTest
+	if by.tested() {
+		s.vars[i].bound = by
+	}
+	return i
+}
+
+func (s *scope) narrowPresent(key string, t valued) int {
+	i := s.narrowTested(key, t)
+	if s.vars[i].bound == boundByTest {
+		s.vars[i].bound = boundByPresence
 	}
 	return i
 }

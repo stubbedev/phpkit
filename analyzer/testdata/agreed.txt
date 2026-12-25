@@ -1870,12 +1870,16 @@ unknowncalls.php:19:78 non-existent-property property Agreed\Unknowncalls\A::$dy
 unknowncalls.php:20:48 non-existent-property property Agreed\Unknowncalls\A::$dynamic does not exist
 unknowncalls.php:20:68 non-existent-method method Agreed\Unknowncalls\A::unk() does not exist
 unknowncalls.php:20:87 non-existent-property property Agreed\Unknowncalls\A::$dynamic does not exist
-unknowncalls.php:22:41 non-existent-property property Agreed\Unknowncalls\A::$dynamic does not exist
-unknowncalls.php:22:69 non-existent-method method Agreed\Unknowncalls\A::unk() does not exist
-unknowncalls.php:22:83 non-existent-property property Agreed\Unknowncalls\A::$dynamic does not exist
-unknowncalls.php:24:1 non-existent-class class Agreed\Unknowncalls\Missing does not exist
-unknowncalls.php:28:65 non-existent-method method Agreed\Unknowncalls\B::unk() does not exist
-unknowncalls.php:28:79 possibly-invalid-return-statement Agreed\Unknowncalls\B::unknown returns int|null, declared int
+unknowncalls.php:22:74 non-existent-method method Agreed\Unknowncalls\A::unk() does not exist
+unknowncalls.php:23:81 non-existent-method method Agreed\Unknowncalls\A::unk() does not exist
+unknowncalls.php:24:92 non-existent-method method Agreed\Unknowncalls\A::unk() does not exist
+unknowncalls.php:25:90 non-existent-method method Agreed\Unknowncalls\A::unk() does not exist
+unknowncalls.php:26:41 non-existent-property property Agreed\Unknowncalls\A::$dynamic does not exist
+unknowncalls.php:26:69 non-existent-method method Agreed\Unknowncalls\A::unk() does not exist
+unknowncalls.php:26:83 non-existent-property property Agreed\Unknowncalls\A::$dynamic does not exist
+unknowncalls.php:28:1 non-existent-class class Agreed\Unknowncalls\Missing does not exist
+unknowncalls.php:32:65 non-existent-method method Agreed\Unknowncalls\B::unk() does not exist
+unknowncalls.php:32:79 possibly-invalid-return-statement Agreed\Unknowncalls\B::unknown returns int|null, declared int
 unknownparents.php:3:1 non-existent-class class Missing\P does not exist
 unknownparents.php:4:27 outside-class-scope parent is used in Agreed\Unknownparents\C, which does not extend a class
 unknownparents.php:5:30 outside-class-scope parent is used in Agreed\Unknownparents\C, which does not extend a class

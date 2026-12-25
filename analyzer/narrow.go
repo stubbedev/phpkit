@@ -448,7 +448,7 @@ func (a *Analyzer) isSet(e ast.Expr, s *scope) {
 		key := a.pathKey(e)
 		current := a.quietlyApart(e, s)
 		present := a.refined(current.each(a.orMixed), refinement{removed: null})
-		a.guarded(s, s.narrowTested(key, present), present.typ)
+		a.guarded(s, s.narrowPresent(key, present), present.typ)
 		if d, ok := ast.As[ast.ArrayDimFetch](e); ok {
 			general := a.allOf(a.quietly(d.Array(), s).typ, generalArray)
 			a.refineContainer(d, present, s)
@@ -2328,7 +2328,7 @@ func (a *Analyzer) propertyExists(args ast.ArgList, s *scope) {
 	if s.find(key) >= 0 {
 		return
 	}
-	s.narrowPath(key, a.accessed(object, access{kind: propertyAccess, name: name, at: object.Span()}, s))
+	s.narrowPresent(key, a.accessed(object, access{kind: propertyAccess, name: name, at: object.Span()}, s))
 }
 
 func (a *Analyzer) methodExists(args ast.ArgList, s *scope) {

@@ -3179,7 +3179,7 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool
 	}
 	if codex.IsThis(m.Object(), a.src.Text) {
 		if !d.ok && !guarded && a.fn.inClass {
-			a.ownPropertiesWritten(a.outsideWrites(), s)
+			a.unknownMethodCalled(s)
 		}
 		a.calledOnThis(d, true, s)
 	}

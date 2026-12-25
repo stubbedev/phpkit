@@ -2698,7 +2698,7 @@ func (a *Analyzer) writesBeneathTested(d ast.ArrayDimFetch, s *scope) bool {
 		return false
 	}
 	held, ok := s.get(path)
-	return ok && held.bound == boundByTest
+	return ok && held.bound.tested()
 }
 
 func (a *Analyzer) offsetValue(d ast.ArrayDimFetch, array, key types.Type) types.Type {

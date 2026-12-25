@@ -19,6 +19,10 @@ class A extends Missing {
     public function afterUnknown(): void { $this->dynamic = 1; $this->unk(); $this->dynamic = 2; }
     public function readAfterUnknown(): void { $this->dynamic = 1; $this->unk(); echo $this->dynamic; }
     public function checked(): void { if (isset($this->dynamic)) { $this->known(); $this->dynamic = 3; } }
+    public function checkedBefore(): void { if (isset($this->dynamic)) { $this->unk(); $this->dynamic = 3; } }
+    public function filled(): void { if (empty($this->dynamic)) { return; } if ($this->unk()) { echo 1; } else { echo 2; } echo $this->dynamic; }
+    public function existing(): void { if (!property_exists($this, 'dynamic')) { return; } $this->unk(); echo $this->dynamic; }
+    public function value(): void { if (isset($this->dynamic) && $this->dynamic === 1) { $this->unk(); \Agreed\shown($this->dynamic); } }
     public function empty(): void { if ($this->dynamic) { return; } $this->unk(); $this->dynamic = 6; }
 }
 class B extends Missing {
