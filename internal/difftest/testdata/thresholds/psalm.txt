@@ -93,6 +93,7 @@ precision array-values-of-list 1.000
 precision redundant-isset 1.000
 precision invalid-destructuring 1.000
 precision excess-type-arguments 1.000
+precision invalid-ancestor-type 1.000
 precision invalid-array-unpacking 1.000
 precision unresolvable-argument-type 1.000
 precision invalid-step-operand 1.000

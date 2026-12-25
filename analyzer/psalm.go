@@ -343,7 +343,7 @@ var psalmIssueTypes = []identifier{
 	{psalmExtensionRequirementViolation, []Code{MissingRequiredAncestor}},
 	{psalmImplementationRequirementViolation, []Code{MissingRequiredAncestor}},
 	{psalmInheritorViolation, []Code{DisallowedSubtype}},
-	{psalmTooManyTemplateParams, []Code{ExcessTypeArguments}},
+	{psalmTooManyTemplateParams, []Code{ExcessTypeArguments, InvalidAncestorType}},
 	{psalmEmptyArrayAccess, []Code{UndefinedArrayIndex}},
 	{psalmNullArrayOffset, []Code{UndefinedArrayIndex}},
 	{psalmDeprecatedUsage, []Code{DeprecatedUsage}},

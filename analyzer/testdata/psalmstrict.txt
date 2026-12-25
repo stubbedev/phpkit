@@ -963,6 +963,7 @@ undefinedcomparisons.php:16:6 mixed-conversion echo cannot convert mixed
 undefinedcomparisons.php:18:14 undefined-variable variable $left is not defined
 undefinedcomparisons.php:23:13 undefined-variable variable $text is not defined
 undefinedcomparisons.php:29:6 redundant-condition null !== $defined is always true
+ungenericancestors.php:6:1 invalid-ancestor-type RecursiveDirectoryIterator<string, SplFileInfo> in @extends is no generic class
 unknownarguments.php:19:5 template-argument-out-of-bound type TValue in Fixtures\UnknownArguments\Table<TValue, TKey> is not within the bound array-key of template type TKey of Fixtures\UnknownArguments\Table
 unknownarguments.php:21:36 invalid-argument argument $array of array_flip expects array<TKey, array-key>, array<TKey, TValue> given
 unknownarguments.php:35:9 possibly-invalid-return-statement Fixtures\UnknownArguments\Table::firstKey returns TKey|null, declared TKey
