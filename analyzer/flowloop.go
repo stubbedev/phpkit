@@ -26,6 +26,7 @@ type exit struct {
 	escaped  bool
 	key      valued
 	value    valued
+	iterated types.Type
 	counters ast.Nodes[ast.Expr]
 	held     handling
 	dim      string
@@ -46,8 +47,8 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 	case ast.KindForeach:
 		f := ast.Narrow[ast.Foreach](st)
 		t := a.expr(f.Subject(), s)
-		e.held = a.itemsHeld(f, s)
-		iterated = t
+		e.held = a.itemsHeld(f, t, s)
+		iterated, e.iterated = t, t
 		subject := a.after(f.Subject(), t)
 		a.iterated(t, f.Subject().Span(), s)
 		a.iterationThrows(f, t)
@@ -142,7 +143,7 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 	}
 	a.leave(s)
 	if iterating {
-		a.itemsHandled(f, s)
+		a.itemsHandled(f, iterated, s)
 	}
 	if iterating && advances {
 		a.finished(f.Subject(), iterated, s)

@@ -44,7 +44,7 @@ func (a *Analyzer) readProperty(k codex.Class, name string) handling {
 	if !ok || look.Visibility() != symbols.Private || look.Declaring() != k.Decl() || !a.traitsFollowed(k) || !a.readable(k.Decl().File()) {
 		return handlesAnyhow
 	}
-	if _, items := a.handleable(a.memberType(look)); items {
+	if _, depth := a.handleable(a.memberType(look)); depth > 0 {
 		return handlesAnyhow
 	}
 	does := a.propertyReadIn(k.Decl(), name)

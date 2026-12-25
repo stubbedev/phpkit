@@ -86,8 +86,10 @@ func (g *givenValues) handled(name string) handling {
 	return g.all[i].does
 }
 
-func (s *scope) give(name string) {
-	s.put(variable{name: s.arena.Text(givenKey, token.TextVariablePrefix, name), valued: certain(s.arena.StringLit(name)), path: true})
+func (s *scope) give(name string) { s.giveAs(name, name) }
+
+func (s *scope) giveAs(key, name string) {
+	s.put(variable{name: s.arena.Text(givenKey, token.TextVariablePrefix, key), valued: certain(s.arena.StringLit(name)), path: true})
 }
 
 func (s *scope) givenAs(key string) (string, bool) {
@@ -135,10 +137,10 @@ func (s *scope) met(key string) handling {
 }
 
 // handleable tells what can be done with a value of the type: with itself, or
-// with the items of an array.
-func (a *Analyzer) handleable(t types.Type) (does handling, items bool) {
+// with what is held so many arrays deep in it.
+func (a *Analyzer) handleable(t types.Type) (does handling, depth int) {
 	if t.IsNil() {
-		return handlesAnyhow | unsure, false
+		return handlesAnyhow | unsure, 0
 	}
 	guessed := handling(0)
 	for atom := range t.Atoms() {
@@ -158,15 +160,15 @@ func (a *Analyzer) handleable(t types.Type) (does handling, items bool) {
 			does |= handlesResource
 		case isArray(atom):
 			_, value := a.keyValue(atom)
-			if held, nested := a.handleable(value); !nested && held&unsure == 0 {
-				does, items = does|held, items || held != 0
+			if held, nested := a.handleable(value); held != 0 && held&unsure == 0 {
+				does, depth = does|held, max(depth, nested+1)
 			}
 		}
 	}
 	if does == 0 {
-		return guessed, false
+		return guessed, 0
 	}
-	return does, items
+	return does, depth
 }
 
 func (a *Analyzer) mayGenerate(atom types.Type) bool {
@@ -189,12 +191,12 @@ func (a *Analyzer) valuesHanded(d declared, args []argument, s *scope) {
 			a.traversedWhole(arg.value, arg.typ, s)
 			continue
 		}
-		can, items := a.handleable(arg.typ)
+		can, depth := a.handleable(arg.typ)
 		if can == 0 {
 			continue
 		}
 		var keyBuf [aliasBuffer]string
-		for _, key := range a.appendHolders(keyBuf[:0], arg.value, items) {
+		for _, key := range a.appendHolders(keyBuf[:0], arg.value, depth, s) {
 			does := a.handling(d, args, i).of(can)
 			if a.refusesClosed(d, args, i) {
 				does &^= operates
@@ -202,6 +204,7 @@ func (a *Analyzer) valuesHanded(d declared, args []argument, s *scope) {
 			a.valueHanded(key, does, arg.span, d, s)
 		}
 	}
+	a.itemsMoved(d, args, s)
 }
 
 func (a *Analyzer) valueHanded(key string, does handling, at ast.Span, d declared, s *scope) {
@@ -218,38 +221,54 @@ func (a *Analyzer) valueHanded(key string, does handling, at ast.Span, d declare
 	a.handleValue(key, does, s)
 }
 
-// appendHolders adds what holds the value, or the items of an array.
-func (a *Analyzer) appendHolders(keys []string, value ast.Expr, items bool) []string {
-	if array, ok := ast.As[ast.Array](value); ok && items {
-		for _, item := range array.Items().All() {
-			if !item.IsNil() && !item.Unpack() {
-				keys = a.appendHolders(keys, item.Value(), false)
+// appendHolders adds what holds the value, or what is so many arrays deep in it.
+func (a *Analyzer) appendHolders(keys []string, value ast.Expr, depth int, s *scope) []string {
+	switch value.Kind() {
+	case ast.KindArray:
+		if depth == 0 {
+			return keys
+		}
+		for _, item := range ast.Narrow[ast.Array](value).Items().All() {
+			switch {
+			case item.IsNil():
+			case item.Unpack():
+				keys = a.appendHolders(keys, item.Value(), depth, s)
+			default:
+				keys = a.appendHolders(keys, item.Value(), a.depthOf(item.Value(), depth-1, s), s)
 			}
 		}
 		return keys
-	}
-	switch value.Kind() {
 	case ast.KindTernary:
 		t := ast.Narrow[ast.Ternary](value)
 		then := t.Then()
 		if then.IsNil() {
 			then = t.Cond()
 		}
-		return a.appendHolders(a.appendHolders(keys, then, items), t.Else(), items)
+		return a.appendHolders(a.appendHolders(keys, then, depth, s), t.Else(), depth, s)
 	case ast.KindBinary:
-		if b := ast.Narrow[ast.Binary](value); b.Op() == token.Coalesce {
-			return a.appendHolders(a.appendHolders(keys, b.Left(), items), b.Right(), items)
+		b := ast.Narrow[ast.Binary](value)
+		if b.Op() == token.Coalesce || b.Op() == token.Plus && depth > 0 {
+			return a.appendHolders(a.appendHolders(keys, b.Left(), depth, s), b.Right(), depth, s)
+		}
+	case ast.KindCall:
+		return a.appendPassedOn(keys, ast.Narrow[ast.Call](value), depth, s)
+	}
+	if key, ok := a.valueHolder(value); ok {
+		keys = append(keys, itemsAt(key, depth))
+	}
+	return keys
+}
+
+func (a *Analyzer) depthOf(item ast.Expr, depth int, s *scope) int {
+	if v, ok := ast.As[ast.Variable](item); ok {
+		if held, ok := s.get(ast.VariableName(a.src.Text, v)); ok {
+			_, depth = a.handleable(held.typ)
 		}
 	}
-	key, ok := a.valueHolder(value)
-	switch {
-	case !ok:
-		return keys
-	case items:
-		key += itemSuffix
-	}
-	return append(keys, key)
+	return depth
 }
+
+func itemsAt(key string, depth int) string { return key + strings.Repeat(itemSuffix, depth) }
 
 func (d declared) subject() string {
 	switch {
@@ -405,12 +424,12 @@ func (a *Analyzer) spentHanded(e ast.Expr, held types.Type, s *scope) {
 	if !a.followsValues() {
 		return
 	}
-	can, items := a.handleable(held)
+	can, depth := a.handleable(held)
 	if can == 0 {
 		return
 	}
 	var keyBuf [aliasBuffer]string
-	holders := a.appendHolders(keyBuf[:0], e, items)
+	holders := a.appendHolders(keyBuf[:0], e, depth, s)
 	for _, key := range holders {
 		if spent := s.spent(key) & can; spent != 0 {
 			a.breach(SpentValue, e.Span(), msgSpentHanded, a.fn.subject, spent.spent())
@@ -445,10 +464,13 @@ func (a *Analyzer) spentLeft(at ast.Span, s *scope) {
 }
 
 func rootOf(key string) string {
-	if array, _, ok := splitItem(key); ok {
-		return array
+	for {
+		array, _, ok := splitItem(key)
+		if !ok {
+			return key
+		}
+		key = array
 	}
-	return key
 }
 
 func (a *Analyzer) outlives(key string) bool {
@@ -461,60 +483,75 @@ func (a *Analyzer) outlives(key string) bool {
 }
 
 // itemsHandled passes what a loop did with an item on to the array it is from.
-func (a *Analyzer) itemsHandled(f ast.Foreach, s *scope) {
-	if !a.followsValues() || a.peeking() {
+func (a *Analyzer) itemsHandled(f ast.Foreach, held types.Type, s *scope) {
+	_, depth := a.handleable(held)
+	if !a.followsValues() || a.peeking() || depth == 0 {
 		return
 	}
-	var heldBuf [aliasBuffer]string
 	array, _ := a.valueHolder(f.Subject())
-	if spent := a.itemSpent(f, array, s); spent != 0 {
-		for _, held := range a.appendHolders(heldBuf[:0], f.Subject(), true) {
+	if spent := a.itemSpent(f, array, depth-1, s); spent != 0 {
+		var heldBuf [aliasBuffer]string
+		for _, held := range a.appendHolders(heldBuf[:0], f.Subject(), depth, s) {
 			a.handleValue(held, spent, s)
 		}
 	}
 }
 
-func (a *Analyzer) itemSpent(f ast.Foreach, array string, s *scope) handling {
+func (a *Analyzer) itemSpent(f ast.Foreach, array string, depth int, s *scope) handling {
 	var spent handling
 	if v, ok := ast.As[ast.Variable](f.Value()); ok {
-		spent |= s.spent(ast.VariableName(a.src.Text, v))
+		spent |= s.spent(itemsAt(ast.VariableName(a.src.Text, v), depth))
 	}
 	if key, ok := ast.As[ast.Variable](f.Key()); ok && array != token.TextNone {
-		spent |= s.spent(a.variableDim(array, key))
+		spent |= s.spent(itemsAt(a.variableDim(array, key), depth))
 	}
 	return spent
 }
 
 // itemsHeld gives what was done with the items of an array before a loop over it.
-func (a *Analyzer) itemsHeld(f ast.Foreach, s *scope) handling {
-	if !a.followsValues() {
+func (a *Analyzer) itemsHeld(f ast.Foreach, held types.Type, s *scope) handling {
+	_, depth := a.handleable(held)
+	if !a.followsValues() || depth == 0 {
 		return 0
 	}
 	var heldBuf [aliasBuffer]string
-	held := a.appendHolders(heldBuf[:0], f.Subject(), true)
+	keys := a.appendHolders(heldBuf[:0], f.Subject(), depth, s)
 	spent := handling(0)
-	for _, item := range held {
+	for _, item := range keys {
 		spent |= s.spent(item)
+		if s.reached(repeatedKey, item) {
+			spent |= spends
+		}
 	}
 	if array, ok := a.valueHolder(f.Subject()); ok {
-		held = s.appendLinkedItems(held[:0], array)
+		keys = s.appendLinkedItems(keys[:0], array)
 	}
-	if s.heldTwice(held) {
+	if s.heldTwice(keys) {
 		spent |= spends
 	}
 	return spent
 }
 
 // itemTaken gives the variable of a loop the states that the items had before it.
-func (a *Analyzer) itemTaken(item ast.Expr, s *scope) {
-	held := a.exits[len(a.exits)-1].held
-	if held == 0 {
+func (a *Analyzer) itemTaken(f ast.Foreach, value types.Type, s *scope) {
+	key, ok := a.valueHolder(f.Value())
+	if !ok || !a.followsValues() {
 		return
 	}
-	if key, ok := a.valueHolder(item); ok {
+	if array, ok := a.valueHolder(f.Subject()); ok && a.fn.given != nil {
+		var sharingBuf [aliasBuffer]string
+		for _, holder := range s.appendSharing(sharingBuf[:0], itemsAt(array, 1)) {
+			if name, given := s.givenAs(holder); given {
+				s.giveAs(key, name)
+				break
+			}
+		}
+	}
+	if held := a.exits[len(a.exits)-1].held; held != 0 {
+		_, depth := a.handleable(value)
 		for _, state := range valueStates {
 			if held&state.entered != 0 {
-				s.enterState(state.key, key)
+				s.enterState(state.key, itemsAt(key, depth))
 			}
 		}
 	}
@@ -535,38 +572,48 @@ func (a *Analyzer) valueStored(target, value ast.Expr, held types.Type, s *scope
 	if !ok {
 		return
 	}
-	if items, ok := ast.As[ast.Array](value); ok {
-		eachItem(items.Items(), func(item ast.ArrayItem, position int) {
-			a.valueKept(s.itemKey(to, item, position, a.src.Text), item.Value(), s)
-		})
+	_, depth := a.handleable(held)
+	if from, ok := a.valueHolder(value); ok && depth > 0 {
+		a.itemsShared(from, to, held, depth, s)
 		return
 	}
-	if a.allOf(held, isArray) {
-		if from, ok := a.valueHolder(value); ok {
-			a.itemsShared(from, to, held, s)
-		}
-		return
-	}
-	if target.Kind() != ast.KindVariable || value.Kind() != ast.KindVariable {
-		a.valueKept(to, value, s)
+	if depth > 0 || target.Kind() != ast.KindVariable || value.Kind() != ast.KindVariable {
+		a.valueKept(to, value, depth, s)
 	}
 }
 
-func (a *Analyzer) valueKept(to string, value ast.Expr, s *scope) {
+func (a *Analyzer) valueKept(to string, value ast.Expr, depth int, s *scope) {
+	if array, ok := ast.As[ast.Array](value); ok && depth > 0 {
+		eachItem(array.Items(), func(item ast.ArrayItem, position int) {
+			if item.Unpack() {
+				a.holdersKept(itemsAt(to, depth), item.Value(), depth, s)
+				return
+			}
+			a.valueKept(s.itemKey(to, item, position, a.src.Text), item.Value(), a.depthOf(item.Value(), depth-1, s), s)
+		})
+		return
+	}
+	a.holdersKept(itemsAt(to, depth), value, depth, s)
+}
+
+func (a *Analyzer) holdersKept(to string, value ast.Expr, depth int, s *scope) {
 	var fromBuf [aliasBuffer]string
-	holders := a.appendHolders(fromBuf[:0], value, false)
+	holders := a.appendHolders(fromBuf[:0], value, depth, s)
 	for _, from := range holders {
 		if a.outlives(to) {
 			a.givenAway(from, a.keptIn(to), s)
 		}
 		s.share(from, to, len(holders) == 1)
 	}
+	if depth > 0 && a.repeatsValue(value) {
+		s.enterState(repeatedKey, to)
+	}
 }
 
 func (a *Analyzer) followedValue(atom types.Type) bool {
 	if isArray(atom) {
 		_, value := a.keyValue(atom)
-		return a.anyOf(value, func(item types.Type) bool { return a.mayGenerate(item) || isResource(item) })
+		return a.anyOf(value, a.followedValue)
 	}
 	return a.mayGenerate(atom) || isResource(atom)
 }
@@ -606,11 +653,8 @@ func (a *Analyzer) captureHandled(name string, at ast.Span, given *givenValues, 
 	if !ok {
 		return
 	}
-	key := name
-	can, items := a.handleable(held.typ)
-	if items {
-		key += itemSuffix
-	}
+	can, depth := a.handleable(held.typ)
+	key := itemsAt(name, depth)
 	does := given.handled(name).of(can)
 	if spent := s.spent(key) & can; spent != 0 {
 		a.breach(SpentValue, at, msgSpentHanded, a.fn.subject, spent.spent())

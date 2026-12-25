@@ -104,6 +104,7 @@ type Analyzer struct {
 	visitUnknown    func(types.Type) bool
 	returnTarget    func() types.Type
 	outs            []written
+	taken           takenItem
 	overwritten     []overwritten
 	learned         []fact
 	guards          []guard

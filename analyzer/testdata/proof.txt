@@ -981,6 +981,47 @@ refusedvalues.php:21:49 unproven-call nothing shows that mb_encode_mimeheader ac
 refusedvalues.php:21:49 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 refusedvalues.php:22:73 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 refusedvalues.php:23:42 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+repeatedgenerators.php:19:119 missing-throws-docblock RepeatedGenerators\appendedTwice can throw Exception, which it does not declare
+repeatedgenerators.php:20:138 missing-throws-docblock RepeatedGenerators\appendedInLoop can throw Exception, which it does not declare
+repeatedgenerators.php:21:145 missing-throws-docblock RepeatedGenerators\secondLoop can throw Exception, which it does not declare
+repeatedgenerators.php:22:147 missing-throws-docblock RepeatedGenerators\otherCounter can throw Exception, which it does not declare
+repeatedgenerators.php:23:144 missing-throws-docblock RepeatedGenerators\secondWhile can throw Exception, which it does not declare
+repeatedgenerators.php:24:146 missing-throws-docblock RepeatedGenerators\forThenForeach can throw Exception, which it does not declare
+repeatedgenerators.php:25:143 missing-throws-docblock RepeatedGenerators\foreachThenFor can throw Exception, which it does not declare
+repeatedgenerators.php:26:79 missing-throws-docblock RepeatedGenerators\nestedAgain can throw Exception, which it does not declare
+repeatedgenerators.php:27:193 missing-throws-docblock RepeatedGenerators\nestedLoops can throw Exception, which it does not declare
+repeatedgenerators.php:28:81 missing-throws-docblock RepeatedGenerators\nestedHolder can throw Exception, which it does not declare
+repeatedgenerators.php:29:94 missing-throws-docblock RepeatedGenerators\nestedHolderFirst can throw Exception, which it does not declare
+repeatedgenerators.php:30:125 missing-throws-docblock RepeatedGenerators\nestedRow can throw Exception, which it does not declare
+repeatedgenerators.php:31:62 mixed-array-access offset [] accessed on mixed
+repeatedgenerators.php:31:97 missing-throws-docblock RepeatedGenerators\nestedAppended can throw Exception, which it does not declare
+repeatedgenerators.php:32:92 missing-throws-docblock RepeatedGenerators\nestedTaken can throw Exception, which it does not declare
+repeatedgenerators.php:33:164 missing-throws-docblock RepeatedGenerators\reversed can throw Exception, which it does not declare
+repeatedgenerators.php:34:135 missing-throws-docblock RepeatedGenerators\reversedHolder can throw Exception, which it does not declare
+repeatedgenerators.php:35:99 missing-throws-docblock RepeatedGenerators\merged can throw Exception, which it does not declare
+repeatedgenerators.php:36:112 missing-throws-docblock RepeatedGenerators\mergedTwice can throw Exception, which it does not declare
+repeatedgenerators.php:37:107 missing-throws-docblock RepeatedGenerators\valuesOf can throw Exception, which it does not declare
+repeatedgenerators.php:38:114 missing-throws-docblock RepeatedGenerators\sliced can throw Exception, which it does not declare
+repeatedgenerators.php:39:89 missing-throws-docblock RepeatedGenerators\spread can throw Exception, which it does not declare
+repeatedgenerators.php:40:101 missing-throws-docblock RepeatedGenerators\popped can throw Exception, which it does not declare
+repeatedgenerators.php:41:95 missing-throws-docblock RepeatedGenerators\filled can throw Exception, which it does not declare
+repeatedgenerators.php:42:91 missing-throws-docblock RepeatedGenerators\added can throw Exception, which it does not declare
+repeatedgenerators.php:43:112 missing-throws-docblock RepeatedGenerators\pushed can throw Exception, which it does not declare
+repeatedgenerators.php:44:95 missing-throws-docblock RepeatedGenerators\filledSeparately can throw Exception, which it does not declare
+repeatedgenerators.php:45:97 missing-throws-docblock RepeatedGenerators\filledWithHeld can throw Exception, which it does not declare
+repeatedgenerators.php:46:134 missing-throws-docblock RepeatedGenerators\mixedDepthsAgain can throw Exception, which it does not declare
+repeatedgenerators.php:46:77 unused-array-item offset 0 of the assigned array is never read
+repeatedgenerators.php:47:151 missing-throws-docblock RepeatedGenerators\threeDeep can throw Exception, which it does not declare
+repeatedgenerators.php:48:162 missing-throws-docblock RepeatedGenerators\filteredAgain can throw Exception, which it does not declare
+repeatedgenerators.php:65:70 redundant-condition ($g = current($all)) !== false is always true
+repeatedgenerators.php:66:72 unused-array-item offset 0 of the assigned array is never read
+repeatedgenerators.php:74:142 missing-throws-docblock RepeatedGenerators\chosenArray can throw Exception, which it does not declare
+repeatedgenerators.php:75:115 missing-throws-docblock RepeatedGenerators\chosenItem can throw Exception, which it does not declare
+repeatedgenerators.php:77:66 unproven-offset nothing shows that the offset 0 exists on list<Generator<int, int, mixed, mixed>>
+repeatedgenerators.php:77:106 missing-throws-docblock RepeatedGenerators\given can throw Exception, which it does not declare
+repeatedgenerators.php:81:68 missing-throws-docblock RepeatedGenerators\givenThenAgain can throw Exception, which it does not declare
+repeatedgenerators.php:85:68 missing-throws-docblock RepeatedGenerators\givenDeepAgain can throw Exception, which it does not declare
+repeatedgenerators.php:87:64 possible-integer-overflow int<0, max> + int<0, max> can leave the integer range and become a float
 replacedmagic.php:12:35 invalid-return-statement ReplacedMagic\Magic::read returns mixed, declared int
 replacedmagic.php:16:19 unproven-member ReplacedMagic\Replacing::size has the type string, while ReplacedMagic\Magic::__get stands for it with the type int
 replacedmagic.php:21:5 unproven-member ReplacedMagic\Replacing::envelope has the type string, while ReplacedMagic\Magic::__call stands for it with the type int

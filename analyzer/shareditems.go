@@ -61,11 +61,26 @@ func mayHoldOne(x, y string) bool {
 		return true
 	}
 	array, item, ok := splitItem(x)
-	if !ok || !strings.HasPrefix(y, array) {
+	if !ok {
 		return false
 	}
 	other, held, ok := splitItem(y)
-	return ok && other == array && mayBeOneItem(item, held)
+	return ok && mayBeOneItem(item, held) && mayHoldOne(array, other)
+}
+
+func (s *scope) throughout(key, item string, replaced func(string) bool) string {
+	array, held, ok := splitItem(key)
+	if !ok {
+		return key
+	}
+	outer := s.throughout(array, item, replaced)
+	if replaced(held) {
+		return s.arena.Text(outer, dimOpen, item, dimClose)
+	}
+	if len(outer) == len(array) {
+		return key
+	}
+	return s.arena.Text(outer, dimOpen, held, dimClose)
 }
 
 func (s *scope) appendSharing(keys []string, key string) []string {
@@ -78,8 +93,9 @@ func (s *scope) appendSharing(keys []string, key string) []string {
 	add(key)
 	for next := mark; next < len(keys) && next-mark < objectAliasClassLimit; next++ {
 		key := keys[next]
-		if array, item, ok := splitItem(key); ok && computedItem(item) {
-			add(s.arena.Text(array, dimOpen, someItem, dimClose))
+		add(s.throughout(key, someItem, computedItem))
+		if array, item, ok := splitItem(key); ok && item != everyItem && s.reached(repeatedKey, key) {
+			add(array + itemSuffix)
 		}
 		class := s.pushAliasesOf(key)
 		for _, alias := range class {
@@ -105,6 +121,10 @@ func (s *scope) appendSharing(keys []string, key string) []string {
 }
 
 func (s *scope) share(from, to string, certain bool) {
+	var sharingBuf [aliasBuffer]string
+	if strings.HasSuffix(to, itemSuffix) && slices.Contains(s.appendSharing(sharingBuf[:0], from), to) {
+		s.enterState(repeatedKey, to)
+	}
 	for _, state := range valueStates {
 		if s.reached(state.key, from) {
 			s.enterState(state.key, to)
@@ -181,9 +201,9 @@ func eachItem(items ast.Nodes[ast.ArrayItem], visit func(item ast.ArrayItem, pos
 	}
 }
 
-func (a *Analyzer) itemsShared(from, to string, held types.Type, s *scope) {
+func (a *Analyzer) itemsShared(from, to string, held types.Type, depth int, s *scope) {
 	if held.Kind() != types.KindShape || held.Unsealed() {
-		s.share(from+itemSuffix, to+itemSuffix, true)
+		s.share(itemsAt(from, depth), itemsAt(to, depth), true)
 		return
 	}
 	for item := range held.Elems() {
@@ -194,7 +214,9 @@ func (a *Analyzer) itemsShared(from, to string, held types.Type, s *scope) {
 		case types.KindStringLit:
 			text = string(rune(token.CharSingleQuote)) + key.Literal() + string(rune(token.CharSingleQuote))
 		}
-		s.share(s.arena.Text(from, dimOpen, text, dimClose), s.arena.Text(to, dimOpen, text, dimClose), true)
+		if can, deeper := a.handleable(item.Value()); can&^unsure != 0 {
+			s.share(itemsAt(s.arena.Text(from, dimOpen, text, dimClose), deeper), itemsAt(s.arena.Text(to, dimOpen, text, dimClose), deeper), true)
+		}
 	}
 }
 

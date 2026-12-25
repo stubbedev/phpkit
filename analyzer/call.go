@@ -49,7 +49,8 @@ type written struct {
 	variable string
 	at       ast.Span
 	valued
-	path bool
+	path     bool
+	extended bool
 }
 
 type overwritten struct {

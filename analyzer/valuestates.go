@@ -14,6 +14,7 @@ const (
 	advancedKey = "\\advanced\\"
 	finishedKey = "\\finished\\"
 	closedKey   = "\\closed\\"
+	repeatedKey = "\\repeated\\"
 )
 
 // valueStateKind is a state, what enters it and what cannot be done with a value
@@ -30,7 +31,7 @@ var valueStates = [...]valueStateKind{
 }
 
 func isValueStateKey(name string) bool {
-	return strings.HasPrefix(name, givenKey) || strings.HasPrefix(name, sharedValueKey) || strings.HasPrefix(name, advancedKey) || strings.HasPrefix(name, finishedKey) || strings.HasPrefix(name, closedKey)
+	return strings.HasPrefix(name, givenKey) || strings.HasPrefix(name, sharedValueKey) || strings.HasPrefix(name, advancedKey) || strings.HasPrefix(name, finishedKey) || strings.HasPrefix(name, closedKey) || strings.HasPrefix(name, repeatedKey)
 }
 
 func valueState(name string) (state valueStateKind, key string, ok bool) {
@@ -62,13 +63,12 @@ func (s *scope) reached(state, key string) bool {
 	if s.inState(state, key) {
 		return true
 	}
-	array, _, ok := splitItem(key)
-	if !ok {
+	if _, _, ok := splitItem(key); !ok {
 		return false
 	}
 	return slices.ContainsFunc(s.vars, func(v variable) bool {
 		held, ok := labelled(v.name, state)
-		return ok && strings.HasPrefix(held, array) && mayHoldOne(held, key)
+		return ok && mayHoldOne(held, key)
 	})
 }
 

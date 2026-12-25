@@ -514,6 +514,7 @@ func (a *Analyzer) dispatch(st ast.Stmt, s *scope) {
 		a.ifStmt(ast.Narrow[ast.If](st), s)
 	case ast.KindWhile, ast.KindDoWhile, ast.KindFor, ast.KindForeach:
 		a.loop(st, s)
+		a.loopLeft(s)
 		a.foreachReferenceLeft(st, s)
 	case ast.KindSwitch:
 		a.switchStmt(ast.Narrow[ast.Switch](st), s)

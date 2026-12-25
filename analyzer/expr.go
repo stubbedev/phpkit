@@ -446,7 +446,11 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 
 func (a *Analyzer) written(result types.Type, s *scope) types.Type {
 	for i, w := range a.outs {
-		s.set(w.variable, w.valued)
+		if w.extended {
+			s.extend(w.variable, w.valued)
+		} else {
+			s.set(w.variable, w.valued)
+		}
 		a.referenceWritten(w.variable, w.at, s)
 		if !slices.ContainsFunc(a.outs[:i], func(o written) bool { return o.at == w.at }) {
 			a.foreachReferenceWritten(w.variable, w.at, s)
@@ -2707,6 +2711,8 @@ func (a *Analyzer) ternary(t ast.Ternary, s *scope) types.Type {
 		a.assign(target, a.annotatedTarget(target, otherwise), whenFalse)
 		a.linkObjectAlias(target, thenExpr, false, whenTrue)
 		a.linkObjectAlias(target, t.Else(), false, whenFalse)
+		a.valueStored(target, thenExpr, then.typ, whenTrue)
+		a.valueStored(target, t.Else(), otherwise.typ, whenFalse)
 		name := ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](target))
 		a.mirrorSource(thenExpr, name, then.typ, whenTrue)
 		a.mirrorSource(t.Else(), name, otherwise.typ, whenFalse)

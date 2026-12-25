@@ -42,8 +42,8 @@ func (a *Analyzer) generatorHandled(e ast.Expr, t types.Type, does handling, s *
 	if !ok {
 		return false
 	}
-	can, items := a.handleable(t)
-	if items || can&does == 0 {
+	can, depth := a.handleable(t)
+	if depth > 0 || can&does == 0 {
 		return false
 	}
 	past = s.met(key)&does != 0

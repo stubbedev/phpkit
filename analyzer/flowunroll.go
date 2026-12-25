@@ -96,7 +96,7 @@ type unrolling struct {
 }
 
 func (a *Analyzer) unroll(f ast.Foreach, iterated valued, u unrolling, s *scope) {
-	a.exits = append(a.exits, exit{stmt: f.Stmt(), loop: true, unrolled: true, held: u.held, dim: a.iterationDim(f, iterated.typ), element: a.iterationElement(f)})
+	a.exits = append(a.exits, exit{stmt: f.Stmt(), loop: true, unrolled: true, held: u.held, iterated: iterated.typ, dim: a.iterationDim(f, iterated.typ), element: a.iterationElement(f)})
 	outer := a.fn.unrollFactor
 	a.fn.unrollFactor = max(outer, 1) * u.keys
 	defer func() { a.fn.unrollFactor = outer }()
@@ -149,7 +149,7 @@ func (a *Analyzer) unroll(f ast.Foreach, iterated valued, u unrolling, s *scope)
 	}
 	a.leaveExcluded(ends, s.exclusion)
 	a.replace(s, ends)
-	a.itemsHandled(f, s)
+	a.itemsHandled(f, iterated.typ, s)
 }
 
 func (a *Analyzer) beyondKeys(f ast.Foreach, iterated valued, body, ends *scope) {
@@ -253,10 +253,10 @@ func (a *Analyzer) bindIteration(f ast.Foreach, it iteration, body *scope) {
 		body.detach(ast.VariableName(a.src.Text, element))
 	}
 	if a.exits[len(a.exits)-1].unrolled {
-		a.itemsHandled(f, body)
+		a.itemsHandled(f, a.exits[len(a.exits)-1].iterated, body)
 	}
 	a.assign(f.Value(), it.value, body)
-	a.itemTaken(f.Value(), body)
+	a.itemTaken(f, it.value.typ, body)
 	a.silent = outer
 	if refers {
 		a.referToItem(ast.VariableName(a.src.Text, element), f.Subject(), it.key.typ, body)
