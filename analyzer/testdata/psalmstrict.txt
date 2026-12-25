@@ -467,6 +467,31 @@ reach.php:111:19 uninitialized-property property Reach\Started::$shown has no de
 reach.php:163:16 useless-cast (string) converts a value that is already string
 reach.php:168:16 disallowed-construct the short ternary operator is not allowed
 reach.php:178:16 missing-closure-return-type closure has no return type, and returns 1
+refusednulls.php:20:22 possibly-invalid-argument argument $node of Node::make expects Node, Node|null given
+refusednulls.php:22:9 possibly-invalid-return-statement Node::makeLate returns Node|null, declared Node
+refusednulls.php:17:50 invalid-return-declaration Node::makeLate declares the return type Node but returns Node|null
+refusednulls.php:46:9 unsafe-dynamic-instantiation the class instantiated here may be a subclass of Typed, which can change the constructor
+refusednulls.php:46:20 possibly-invalid-argument argument $node of Typed::__construct expects Node, Node|null given
+refusednulls.php:48:9 possibly-invalid-return-statement Typed::dynamic returns Node|null, declared Node
+refusednulls.php:43:64 invalid-return-declaration Typed::dynamic declares the return type Node but returns Node|null
+refusednulls.php:54:9 unsafe-new-static new static() in Typed is unsafe: a subclass can change the constructor
+refusednulls.php:56:9 possibly-invalid-return-statement Typed::late returns Node|null, declared Node
+refusednulls.php:51:46 invalid-return-declaration Typed::late declares the return type Node but returns Node|null
+refusednulls.php:73:20 implicitly-nullable-parameter parameter $node is implicitly nullable through its default null, which PHP 8.4 deprecates
+refusednulls.php:86:15 possibly-invalid-argument argument $node of Typed::__construct expects Node, Node|null given
+refusednulls.php:94:11 possibly-invalid-argument argument $node of takes expects Node, Node|null given
+refusednulls.php:102:20 possibly-invalid-argument argument $node of takes expects Node, Node|null given
+refusednulls.php:110:16 possibly-invalid-argument argument $node of Node::make expects Node, Node|null given
+refusednulls.php:118:19 possibly-invalid-argument argument $node of Node::closed expects Node, Node|null given
+refusednulls.php:126:17 possibly-invalid-argument argument $node of Node::open expects Node, Node|null given
+refusednulls.php:128:5 possibly-invalid-return-statement calledOverridable returns Node|null, declared Node
+refusednulls.php:123:41 invalid-return-declaration calledOverridable declares the return type Node but returns Node|null
+refusednulls.php:134:20 possibly-invalid-argument argument $node of Documented::__construct expects Node, Node|null given
+refusednulls.php:136:5 possibly-invalid-return-statement documented returns Node|null, declared Node
+refusednulls.php:131:34 invalid-return-declaration documented declares the return type Node but returns Node|null
+refusednulls.php:144:5 possibly-invalid-return-statement acceptedNull returns Node|null, declared Node
+refusednulls.php:139:36 invalid-return-declaration acceptedNull declares the return type Node but returns Node|null
+refusednulls.php:150:11 possibly-invalid-argument argument $node of takes expects Node, Node|null given
 spreads.php:11:20 invalid-argument argument $first of Spreads\Spread::two expects int, mixed given
 spreads.php:11:20 invalid-argument argument $second of Spreads\Spread::two expects string, mixed given
 spreads.php:12:20 invalid-argument argument $first of Spreads\Spread::two expects int, mixed given
@@ -744,5 +769,7 @@ heldoffsets.php:25:111 unused-pure-result calling TestedOffsets\f on its own has
 heldoffsets.php:26:119 unused-pure-result calling TestedOffsets\f on its own has no effect: it is pure and its result is not used
 heldoffsets.php:27:153 unused-pure-result calling TestedOffsets\f on its own has no effect: it is pure and its result is not used
 heldoffsets.php:28:99 unused-pure-result calling TestedOffsets\f on its own has no effect: it is pure and its result is not used
+refusednulls.php:86:5 unused-pure-result calling Typed on its own has no effect: it is pure and its result is not used
+refusednulls.php:134:5 unused-pure-result calling Documented on its own has no effect: it is pure and its result is not used
 templatearguments.php:49:9 unused-pure-result calling same on its own has no effect: it is pure and its result is not used
 templatearguments.php:84:5 unused-pure-result calling App\TemplateArguments\identity on its own has no effect: it is pure and its result is not used

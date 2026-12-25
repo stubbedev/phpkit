@@ -1,6 +1,7 @@
 package analyzer
 
 import (
+	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
@@ -9,6 +10,7 @@ import (
 
 func (a *Analyzer) argumentsWritten(d declared, args []argument, s *scope) {
 	a.argumentsTyped(d, args, s)
+	a.nullsRefused(d, args, s)
 	a.callbacksCalled(d, args, s)
 	a.codeRan(d, args, s)
 	a.resourcesUsed(d, args, s)
@@ -32,6 +34,36 @@ func (a *Analyzer) argumentsWritten(d declared, args []argument, s *scope) {
 			a.objectPassed(key, passedObject{to: d, param: p}, mayWrite, s)
 		}
 	}
+}
+
+func (a *Analyzer) nullsRefused(d declared, args []argument, s *scope) {
+	if !d.ok || !a.infersFromValidParts() || a.cb.Builtin(d.member.File()) || !runsDeclared(d) {
+		return
+	}
+	for i, arg := range args {
+		if !arg.typ.IsUnion() || !a.anyOf(arg.typ, isNull) {
+			continue
+		}
+		p, held := a.variablePassed(d, i, arg, s)
+		if held < 0 || s.vars[held].typ != arg.typ || p.Flags()&symbols.ByRef != 0 || a.anyOf(a.arena.Import(p.Native()), isNull) {
+			continue
+		}
+		a.refine(arg.value, s, refinement{removed: a.arena.Null()})
+	}
+}
+
+func runsDeclared(d declared) bool {
+	named := d.kind == StaticCall || constructor(d.member)
+	return d.kind == FunctionCall || named && d.receiver.Late() == types.Exact || runsExactly(d)
+}
+
+func (a *Analyzer) variablePassed(d declared, i int, arg argument, s *scope) (p codex.Param, held int) {
+	v, isVariable := ast.As[ast.Variable](arg.value)
+	p, ok := memberParam(d.member, i, arg.name)
+	if !isVariable || !ok || arg.unpack || isUnknown(p.Native()) {
+		return p, -1
+	}
+	return p, s.find(ast.VariableName(a.src.Text, v))
 }
 
 func (a *Analyzer) objectPassed(key string, passed passedObject, mayWrite bool, s *scope) {

@@ -188,12 +188,7 @@ func (a *Analyzer) argumentsTyped(d declared, args []argument, s *scope) {
 		return
 	}
 	for i, arg := range args {
-		v, isVariable := ast.As[ast.Variable](arg.value)
-		p, ok := memberParam(d.member, i, arg.name)
-		if !isVariable || !ok || arg.unpack || isUnknown(p.Native()) {
-			continue
-		}
-		if held := s.find(ast.VariableName(a.src.Text, v)); held >= 0 && (isUnknown(s.vars[held].typ) || isArrayKey(s.vars[held].typ)) {
+		if _, held := a.variablePassed(d, i, arg, s); held >= 0 && (isUnknown(s.vars[held].typ) || isArrayKey(s.vars[held].typ)) {
 			s.vars[held].passed = true
 		}
 	}
