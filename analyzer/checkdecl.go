@@ -607,6 +607,35 @@ func (a *Analyzer) missesConditional(wide, narrow types.Type) bool {
 	})
 }
 
+func (a *Analyzer) breaksInvariance(wide, narrow types.Type) bool {
+	if wide.Kind() != types.KindNamed || narrow.Kind() != types.KindNamed || wide.Len() == 0 {
+		return false
+	}
+	lifted, ok := a.cb.Lift(a.arena, narrow, wide.Class())
+	if !ok {
+		return false
+	}
+	for i := range min(wide.Len(), lifted.Len()) {
+		if a.cb.Variance(wide.Class(), i) == types.Invariant && a.differ(wide.At(i), lifted.At(i)) {
+			return true
+		}
+	}
+	return false
+}
+
+func (a *Analyzer) differ(x, y types.Type) bool {
+	if !a.checkable(x) || !a.checkable(y) || a.anyOf(x, undecidedArgument) || a.anyOf(y, undecidedArgument) {
+		return false
+	}
+	x, y = a.expand(x), a.expand(y)
+	return !a.check.Contains(x, y) || !a.check.Contains(y, x)
+}
+
+func undecidedArgument(atom types.Type) bool {
+	_, _, projected := atom.Projection()
+	return projected || isConditional(atom)
+}
+
 func (a *Analyzer) boundsOnly(t types.Type) types.Type {
 	return a.arena.Map(a.orMixed(t), func(atom types.Type) (types.Type, bool) {
 		if !isTemplate(atom) {
@@ -626,7 +655,7 @@ func (a *Analyzer) compatible(k codex.Class, look codex.Lookup, ak codex.Class, 
 		if nativeOnly {
 			child, inherited = a.arena.Import(m.Native()), a.arena.Import(p.Native())
 		}
-		if inherited.Kind() != types.KindVoid && a.disjointSignatures(child, inherited) || inherited.Kind() == types.KindNever && !isUnknown(child) && child.Kind() != types.KindNever ||
+		if inherited.Kind() != types.KindVoid && a.disjointSignatures(child, inherited) || a.breaksInvariance(inherited, child) || inherited.Kind() == types.KindNever && !isUnknown(child) && child.Kind() != types.KindNever ||
 			!m.DocType().IsNil() && !returnsNothing(inherited) && a.exceedsSignature(inherited, child) {
 			a.report(Issue{Code: IncompatibleReturnType, Span: head, subject: subject, types: [2]types.Type{child, inherited}})
 		}
@@ -639,7 +668,7 @@ func (a *Analyzer) compatible(k codex.Class, look codex.Lookup, ak codex.Class, 
 		if nativeOnly {
 			child, inherited = a.arena.Import(m.Param(i).Native()), a.arena.Import(p.Param(i).Native())
 		}
-		if a.disjointSignatures(child, inherited) || !constructs && !m.Param(i).DocType().IsNil() && a.exceedsSignature(child, inherited) {
+		if a.disjointSignatures(child, inherited) || !constructs && a.breaksInvariance(child, inherited) || !constructs && !m.Param(i).DocType().IsNil() && a.exceedsSignature(child, inherited) {
 			a.report(Issue{Code: IncompatibleParameterType, Span: head, subject: subject, name: m.Param(i).Name(), types: [2]types.Type{child, inherited}})
 		}
 	}
