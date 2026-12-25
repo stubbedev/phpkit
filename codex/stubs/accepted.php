@@ -2324,13 +2324,53 @@ function substr_count($haystack, $needle, $offset, $length) {}
 /** @param non-empty-string|null $domain */
 function textdomain($domain) {}
 
-/** @param non-empty-string $filename */
-function tidy_parse_file($filename, $config, $encoding, $useIncludePath) {}
-
-/** @param non-empty-string $filename */
-function tidy_repair_file($filename, $config, $encoding, $useIncludePath) {}
+/** @throws \Error */
+function tidy_get_html_ver($tidy) {}
 
 /** @throws \ValueError */
+function tidy_get_opt_doc($tidy, $option) {}
+
+/** @throws \ValueError */
+function tidy_getopt($tidy, $option) {}
+
+/** @throws \Error */
+function tidy_is_xhtml($tidy) {}
+
+/** @throws \Error */
+function tidy_is_xml($tidy) {}
+
+/**
+ * @param non-empty-string $filename
+ * @param array{}|string|null $config
+ * @throws \ValueError
+ * @throws \TypeError
+ * @throws \Error
+ */
+function tidy_parse_file($filename, $config, $encoding, $useIncludePath) {}
+
+/**
+ * @param array{}|string|null $config
+ * @throws \ValueError
+ * @throws \TypeError
+ * @throws \Error
+ */
+function tidy_parse_string($string, $config, $encoding) {}
+
+/**
+ * @param non-empty-string $filename
+ * @param array{}|string|null $config
+ * @throws \ValueError
+ * @throws \TypeError
+ * @throws \Error
+ */
+function tidy_repair_file($filename, $config, $encoding, $useIncludePath) {}
+
+/**
+ * @param array{}|string|null $config
+ * @throws \ValueError
+ * @throws \TypeError
+ * @throws \Error
+ */
 function tidy_repair_string($string, $config, $encoding) {}
 
 /** @param int $mtime */
@@ -3725,6 +3765,58 @@ class MemcachePool
     public function connect($host, $tcp_port, $udp_port, $persistent, $weight, $timeout, $retry_interval) {}
 }
 
+
+class tidy
+{
+    /**
+     * @param array{}|string|null $config
+     * @throws \ValueError
+     * @throws \TypeError
+     * @throws \Error
+     */
+    public function parseString($string, $config, $encoding) {}
+
+    /**
+     * @param non-empty-string $filename
+     * @param array{}|string|null $config
+     * @throws \ValueError
+     * @throws \TypeError
+     * @throws \Error
+     */
+    public function parseFile($filename, $config, $encoding, $useIncludePath) {}
+
+    /**
+     * @param array{}|string|null $config
+     * @throws \ValueError
+     * @throws \TypeError
+     * @throws \Error
+     */
+    public function repairString($string, $config, $encoding) {}
+
+    /**
+     * @param non-empty-string $filename
+     * @param array{}|string|null $config
+     * @throws \ValueError
+     * @throws \TypeError
+     * @throws \Error
+     */
+    public function repairFile($filename, $config, $encoding, $useIncludePath) {}
+
+    /** @throws \Error */
+    public function getHtmlVer() {}
+
+    /** @throws \Error */
+    public function isXhtml() {}
+
+    /** @throws \Error */
+    public function isXml() {}
+
+    /** @throws \ValueError */
+    public function getOpt($option) {}
+
+    /** @throws \ValueError */
+    public function getOptDoc($option) {}
+}
 }
 
 namespace BcMath {

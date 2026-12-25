@@ -1075,6 +1075,8 @@ thrown.php:15:10 uncaught-error ValueError can be thrown here, and nothing catch
 thrown.php:16:10 uncaught-error Error can be thrown here, and nothing catches or declares it
 thrown.php:16:10 mixed-conversion echo cannot convert mixed
 thrown.php:33:10 missing-throws-docblock App\Proof\settled can throw Random\RandomException, which it does not declare
+tidiedtexts.php:4:72 uncaught-error Error can be thrown here, and nothing catches or declares it
+tidiedtexts.php:6:45 uncaught-error Error can be thrown here, and nothing catches or declares it
 uninitialized.php:7:5 uncaught-error Error can be thrown here, and nothing catches or declares it
 uninitialized.php:8:5 uncaught-error Error can be thrown here, and nothing catches or declares it
 uninitialized.php:22:5 uncaught-error Error can be thrown here, and nothing catches or declares it
