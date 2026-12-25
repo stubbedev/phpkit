@@ -1452,6 +1452,10 @@ func (a *Analyzer) invocable(t types.Type, at ast.Span, s *scope) {
 		return
 	}
 	t = a.toCheck(a.expand(t), a.invokes)
+	if a.infersFromValidParts() && callableOfUnknownTemplate(t) {
+		a.report(described(PossiblyInvalidFunctionCall, at, t))
+		return
+	}
 	var yes, no, maybe int
 	for atom := range t.Atoms() {
 		if a.uncheckedMixed(atom) || a.uncheckedTemplate(atom) {
@@ -1475,6 +1479,18 @@ func (a *Analyzer) invocable(t types.Type, at ast.Span, s *scope) {
 	case (no > 0 || maybe > 0) && !a.inTrait():
 		a.report(described(PossiblyInvalidFunctionCall, at, t))
 	}
+}
+
+func callableOfUnknownTemplate(t types.Type) bool {
+	if t.Kind() != types.KindIntersection || !isCallable(t.At(0)) || isClosure(t.At(0)) {
+		return false
+	}
+	for part := range t.Elems() {
+		if unboundTemplate(part) {
+			return true
+		}
+	}
+	return false
 }
 
 func (a *Analyzer) uninvokable(atom types.Type) bool {

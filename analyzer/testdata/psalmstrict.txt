@@ -47,6 +47,10 @@ alternativeassignments.php:53:16 unread-variable variable $x is never read
 alternativeassignments.php:56:17 unread-variable variable $y is never read
 alternativeassignments.php:58:32 unread-variable variable $z is never read
 alternativeassignments.php:61:17 unread-variable variable $w is never read
+callabletemplates.php:17:5 unsupported-template-bound template T of CallableTemplates\Declared::i is bound by callable, which cannot be a bound
+callabletemplates.php:11:9 possibly-invalid-function-call invoking callable&T, which might not be callable
+callabletemplates.php:68:9 possibly-invalid-function-call invoking callable(int): T&T, which might not be callable
+callabletemplates.php:77:13 possibly-invalid-function-call invoking callable&T, which might not be callable
 calledbynames.php:9:19 unproven-argument preg_match takes non-empty-string, but string is given, and the call fails for the rest
 calledbynames.php:16:18 possibly-invalid-argument argument $string of strtolower expects string, string|null given
 calledbynames.php:23:12 too-many-arguments strtolower expects at most 1 arguments, 2 given
