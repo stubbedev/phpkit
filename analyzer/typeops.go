@@ -193,6 +193,8 @@ func (a *Analyzer) intersectedPair(intersection types.Type) (types.Type, types.T
 	return ar.Mixed(types.MixedAny), ar.Mixed(types.MixedAny)
 }
 
+func holdsCallable(t types.Type) bool { return callableKind(t) || callableIntersection(t) }
+
 func callableIntersection(t types.Type) bool {
 	return isIntersection(t) && anyPart(t, callableKind)
 }
@@ -376,7 +378,7 @@ func (a *Analyzer) acceptsNamed(declared, given types.Type) acceptance {
 }
 
 func (a *Analyzer) atomAccepted(declared, atom, given types.Type) acceptance {
-	if a.anyOf(declared, callableKind) {
+	if a.anyOf(declared, holdsCallable) {
 		if fit, named := a.nameAccepted(declared, atom, given); named {
 			return fit
 		}

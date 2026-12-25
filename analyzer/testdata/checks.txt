@@ -134,6 +134,23 @@ callablearrays.php:173:10 possibly-invalid-argument argument $c of Checks\Callab
 callablearrays.php:174:15 invalid-argument argument $callback of array_map expects (callable(1): mixed)|null, array{class-string<Checks\CallableArrays\G>, 'm'} given
 callablearrays.php:175:11 invalid-argument argument $array of usort expects array, object given
 callablearrays.php:175:15 possibly-invalid-argument argument $callback of usort expects callable(mixed, mixed): int, array{class-string<Checks\CallableArrays\G>, 'nope'} given
+callableintersections.php:101:10 possibly-invalid-argument argument $pair of Checks\CallableIntersections\pair expects callable&array, array{Checks\CallableIntersections\Service, 'none'} given
+callableintersections.php:102:11 possibly-invalid-argument argument $pair of Checks\CallableIntersections\named expects non-empty-array&callable, array{Checks\CallableIntersections\Service, 'none'} given
+callableintersections.php:103:11 invalid-argument argument $pair of Checks\CallableIntersections\bound expects callable&array{object, string}, array{'Checks\\CallableIntersections\\Service', 'make'} given
+callableintersections.php:104:10 invalid-argument argument $pair of Checks\CallableIntersections\pair expects callable&array, array{'Checks\\CallableIntersections\\Service', 'run'} given
+callableintersections.php:105:10 possibly-invalid-argument argument $pair of Checks\CallableIntersections\pair expects callable&array, array{Checks\CallableIntersections\Service, string} given
+callableintersections.php:106:10 possibly-invalid-argument argument $pair of Checks\CallableIntersections\pair expects callable&array, array{'a', 'b'} given
+callableintersections.php:107:10 invalid-argument argument $pair of Checks\CallableIntersections\pair expects callable&array, array{1} given
+callableintersections.php:108:11 invalid-argument argument $pair of Checks\CallableIntersections\named expects non-empty-array&callable, array{} given
+callableintersections.php:109:10 invalid-argument argument $pair of Checks\CallableIntersections\pair expects callable&array, 'strlen' given
+callableintersections.php:110:10 invalid-argument argument $pair of Checks\CallableIntersections\pair expects callable&array, Closure(): 1 given
+callableintersections.php:111:10 invalid-argument argument $pair of Checks\CallableIntersections\pair expects callable&array, callable given
+callableintersections.php:112:10 invalid-argument argument $pair of Checks\CallableIntersections\pair expects callable&array, array<mixed> given
+callableintersections.php:113:10 invalid-argument argument $name of Checks\CallableIntersections\text expects callable&string, 'missing' given
+callableintersections.php:114:10 possibly-invalid-argument argument $name of Checks\CallableIntersections\text expects callable&string, 'Checks\\CallableIntersections\\Service::none' given
+callableintersections.php:115:10 invalid-argument argument $name of Checks\CallableIntersections\name expects callable-string, 'Checks\\CallableIntersections\\Service::none' given
+callableintersections.php:116:10 invalid-argument argument $name of Checks\CallableIntersections\text expects callable&string, array{Checks\CallableIntersections\Service, 'run'} given
+callableintersections.php:117:10 possibly-invalid-argument argument $name of Checks\CallableIntersections\text expects callable&string, string given
 callablepairs.php:24:10 possibly-invalid-argument argument $c of CallablePairs\take expects callable, array{object, 'm'} given
 callablepairs.php:25:19 possibly-invalid-argument argument $c of CallablePairs\takeSignature expects callable(int): string, array{object, 'm'} given
 callablepairs.php:26:15 possibly-invalid-argument argument $callback of array_map expects (callable(1): mixed)|null, array{object, 'm'} given

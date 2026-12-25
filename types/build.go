@@ -361,8 +361,8 @@ func sizeFlag(s Size) flag {
 // CallableArray is what an array that can be called holds: a class or an
 // object, and the name of a method.
 func (a *Arena) CallableArray() Type {
-	method := a.String(NonFalsy)
-	return a.Shape(ShapeSpec{List: true, Items: []Type{a.ShapeItem(a.IntLit(0), a.Union(a.Object(), method), false), a.ShapeItem(a.IntLit(1), method, false)}})
+	target := a.Union(a.ClassString(AnyClass, Type{}), a.Object())
+	return a.Shape(ShapeSpec{List: true, Items: []Type{a.ShapeItem(a.IntLit(0), target, false), a.ShapeItem(a.IntLit(1), a.String(NonFalsy), false)}})
 }
 
 func (a *Arena) Array(key, value Type, s Size) Type {

@@ -18,14 +18,25 @@ func (a *Analyzer) nameAccepted(declared, atom, given types.Type) (acceptance, b
 	}
 	best := acceptsNone
 	for d := range declared.Atoms() {
-		if callableKind(d) {
+		switch {
+		case callableKind(d):
 			best = min(best, a.nameAcceptedBy(d, name, certainty))
+		case callableIntersection(d):
+			best = min(best, a.nameAcceptedByEach(d, atom, given))
 		}
 	}
-	if others := a.filter(declared, func(d types.Type) bool { return !callableKind(d) }); others.Kind() != types.KindNever {
+	if others := a.filter(declared, func(d types.Type) bool { return !holdsCallable(d) }); others.Kind() != types.KindNever {
 		best = min(best, a.atomAccepted(others, atom, given))
 	}
 	return best, true
+}
+
+func (a *Analyzer) nameAcceptedByEach(parts, atom, given types.Type) acceptance {
+	least := acceptsAll
+	for part := range parts.Elems() {
+		least = max(least, a.atomAccepted(part, atom, given))
+	}
+	return least
 }
 
 func (a *Analyzer) nameCertainty(name types.Type) (trinary, bool) {
@@ -73,9 +84,24 @@ func (a *Analyzer) reachableCallee(name types.Type) (namedCallee, bool) {
 func (a *Analyzer) covers(declared, value types.Type) bool {
 	return a.allOf(value, func(atom types.Type) bool {
 		return a.check.Contains(declared, atom) ||
-			a.anyOf(declared, func(d types.Type) bool { return callableKind(d) && a.coversName(d, atom) }) ||
+			a.anyOf(declared, func(d types.Type) bool { return a.coversNamed(d, atom) }) ||
 			a.callableItemsFit(declared, atom, a.covers, a.check.Contains)
 	})
+}
+
+func (a *Analyzer) coversNamed(declared, name types.Type) bool {
+	switch {
+	case callableKind(declared):
+		return a.coversName(declared, name)
+	case callableIntersection(declared):
+		for part := range declared.Elems() {
+			if !a.covers(part, name) {
+				return false
+			}
+		}
+		return true
+	}
+	return false
 }
 
 func (a *Analyzer) coversName(callable, name types.Type) bool {

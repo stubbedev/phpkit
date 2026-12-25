@@ -2910,15 +2910,11 @@ func (a *Analyzer) callableArrayElement(intersection, key types.Type) (types.Typ
 }
 
 func (a *Analyzer) callablePart(key types.Type) types.Type {
-	ar := a.arena
-	method := ar.String(types.NonFalsy)
-	switch {
-	case key.Kind() == types.KindIntLit && key.IntValue() == 0:
-		return ar.Union(ar.ClassString(types.AnyClass, types.Type{}), ar.Object())
-	case key.Kind() == types.KindIntLit && key.IntValue() == 1:
-		return method
+	parts := a.arena.CallableArray()
+	if part, ok := shapeItem(parts, key); ok {
+		return part
 	}
-	return ar.Union(method, ar.Object())
+	return a.arena.Union(parts.At(callableMethod).Value(), a.arena.Object())
 }
 
 var argumentListCodes = codes(InvalidArgument, PossiblyInvalidArgument, TooFewArguments, TooManyArguments, InvalidNamedArgument, MissingArgument, SkippedArgument, DuplicateArgument)
