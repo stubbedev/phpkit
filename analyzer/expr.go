@@ -980,7 +980,8 @@ func (a *Analyzer) assignTarget(target ast.Expr, value valued, s *scope) {
 				return
 			}
 			if existing, ok := a.existingElement(current.typ, key.typ, value.typ); at.tracked && ok {
-				s.set(name, normalized(existing, a.storedIn(at, current.valued, key, value).native))
+				written := a.storedIn(at, current.valued, key, value)
+				s.set(name, normalized(existing, written.native).overflowing(written.overflows))
 				return
 			}
 			if d.Dim().IsNil() {

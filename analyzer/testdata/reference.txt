@@ -5019,6 +5019,16 @@ overflowedtests.php:237:10 redundant-condition is_int(($a + $b) | 1) is always t
 overflowedtests.php:241:12 redundant-condition is_int($a % 3) is always true
 overflowedtests.php:264:23 useless-cast (int) converts a value that is already int
 overflowedtests.php:272:12 useless-cast (int) converts a value that is already int
+overflowingitems.php:13:9 redundant-condition is_int($items['one']) is always true
+overflowingitems.php:25:9 redundant-condition is_int($one) is always true
+overflowingitems.php:30:13 redundant-condition is_int($value) is always true
+overflowingitems.php:39:9 redundant-condition is_int($map['a'] ?? 1) is always true
+overflowingitems.php:50:9 redundant-condition is_array($two[0]) is always true
+overflowingitems.php:64:9 impossible-condition is_float(abs($digit)) is always false
+overflowingitems.php:67:9 impossible-condition is_float(array_sum($small)) is always false
+overflowingitems.php:73:9 impossible-condition is_float(array_sum($few)) is always false
+overflowingitems.php:76:9 impossible-condition is_float(array_product($few)) is always false
+overflowingitems.php:79:9 impossible-condition is_float(max($digit, 2)) is always false
 pairdivision.php:9:5 missing-iterable-value-type Pairdivision\C::r2 has parameter $v with no value type in iterable type non-empty-array
 pairdivision.php:7:46 mixed-array-access offset 1 accessed on mixed
 pairdivision.php:7:46 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given

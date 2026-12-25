@@ -30,31 +30,58 @@ func holdsInt(t types.Type) bool {
 	return false
 }
 
+func mayOverflow(t types.Type) bool {
+	for atom := range t.Atoms() {
+		switch atom.Kind() {
+		case types.KindInt:
+			return true
+		case types.KindShape:
+			for item := range atom.Elems() {
+				if mayOverflow(item.Value()) {
+					return true
+				}
+			}
+		case types.KindArray, types.KindList:
+			if mayOverflow(atom.Value()) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 func (o overflow) of(typ, native types.Type) overflow {
 	if o == inRange {
 		return o
 	}
-	if !holdsInt(typ) {
+	if !mayOverflow(typ) {
 		o &^= overflowsTyped
 	}
-	if !holdsInt(native) {
+	if !mayOverflow(native) {
 		o &^= overflowsNatively
 	}
 	return o
 }
 
+var passesOverflow = map[string]bool{
+	functionAbs: true, functionArraySum: true, functionArrayProduct: true, functionMax: true, functionMin: true,
+}
+
 func (a *Analyzer) orOverflown(t types.Type, overflows bool) types.Type {
-	if !overflows {
+	if !overflows || !holdsInt(t) {
 		return t
 	}
 	return a.arena.Union(t, a.arena.Float())
 }
 
-const firstAboveIntegers = -float64(math.MinInt64)
+const (
+	firstAboveIntegers = -float64(math.MinInt64)
+	maxArrayItems      = 1 << 31
+)
 
 func (a *Analyzer) whichever(t types.Type, overflows bool) iter.Seq[types.Type] {
 	return func(yield func(types.Type) bool) {
-		if !yield(t) || !overflows {
+		if !yield(t) || !overflows || !holdsInt(t) {
 			return
 		}
 		if yield(a.arena.FloatRange(types.FloatRange{Min: math.Inf(-1), Max: -firstAboveIntegers})) {
@@ -100,8 +127,11 @@ func (a *Analyzer) refinedBy(v valued, typed, natively func(types.Type) types.Ty
 
 func (a *Analyzer) refinedOverflown(t types.Type, overflows overflow, derive func(types.Type) types.Type) (types.Type, overflow) {
 	derived := derive(t)
-	if overflows == inRange || derived.IsNil() {
+	switch {
+	case overflows == inRange || derived.IsNil():
 		return derived, inRange
+	case !holdsInt(t):
+		return derived, overflows
 	}
 	left := a.check.Intersect(a.arena, derive(a.arena.Float()), a.arena.Float())
 	switch {
@@ -115,7 +145,7 @@ func (a *Analyzer) refinedOverflown(t types.Type, overflows overflow, derive fun
 
 func (a *Analyzer) intersected(v, known valued) valued {
 	t := a.check.Intersect(a.arena, v.typ, known.typ)
-	if (v.overflows|known.overflows)&overflowsTyped == 0 {
+	if (v.overflows|known.overflows)&overflowsTyped == 0 || !holdsInt(v.typ) {
 		return v.learned(t)
 	}
 	narrowed := overflowsTyped
@@ -237,6 +267,18 @@ func (a *Analyzer) overflowsOf(e ast.Expr, mark int) overflow {
 		case token.Increment, token.Decrement:
 			return a.stepOverflows(u.Op(), operand)
 		}
+	case ast.KindArrayDimFetch:
+		return a.evaluated(ast.Narrow[ast.ArrayDimFetch](e).Array(), mark).overflows
+	case ast.KindArray:
+		items := inRange
+		for _, item := range ast.Narrow[ast.Array](e).Items().All() {
+			if !item.IsNil() {
+				items |= a.evaluated(item.Value(), mark).overflows
+			}
+		}
+		return items
+	case ast.KindCall:
+		return a.calledOverflows(e, mark)
 	case ast.KindBinary:
 		b := ast.Narrow[ast.Binary](e)
 		l, r := a.evaluated(b.Left(), mark), a.evaluated(b.Right(), mark)
@@ -246,6 +288,64 @@ func (a *Analyzer) overflowsOf(e ast.Expr, mark int) overflow {
 		return a.operationOverflows(b.Op().Canonical(), l, r)
 	}
 	return inRange
+}
+
+func (a *Analyzer) calledOverflows(call ast.Expr, mark int) overflow {
+	name, args, ok := a.calledFunction(call)
+	if !ok || !passesOverflow[name] {
+		return inRange
+	}
+	passed := inRange
+	for _, arg := range args.Args().All() {
+		passed |= a.evaluated(arg.Value(), mark).overflows
+	}
+	if args.Args().Len() != 1 {
+		return passed
+	}
+	given := a.evaluated(args.Args().At(0).Value(), mark).typ
+	switch name {
+	case functionAbs:
+		if a.staysInteger(token.Minus, a.arena.IntLit(0), given) {
+			return passed
+		}
+	case functionArraySum:
+		if a.foldStaysInteger(token.Plus, a.arena.IntLit(0), given) {
+			return passed
+		}
+	case functionArrayProduct:
+		if a.foldStaysInteger(token.Asterisk, a.arena.IntLit(1), given) {
+			return passed
+		}
+	default:
+		return passed
+	}
+	return overflowsBoth
+}
+
+func (a *Analyzer) foldStaysInteger(op token.Kind, identity, array types.Type) bool {
+	if array.Kind() != types.KindShape || array.Unsealed() {
+		_, value := a.iterate(array)
+		return a.repeatStaysInteger(op, value)
+	}
+	folded := identity
+	for item := range array.Elems() {
+		value := a.filter(a.asNumber(item.Value()), isInt)
+		if item.Optional() {
+			value = a.arena.Union(value, identity)
+		}
+		if !a.staysInteger(op, folded, value) {
+			return false
+		}
+		folded = a.integerArithmetic(op, folded, value)
+	}
+	return true
+}
+
+func (a *Analyzer) repeatStaysInteger(op token.Kind, value types.Type) bool {
+	if op == token.Asterisk {
+		return a.check.Contains(a.arena.IntRange(types.Range{Min: -1, Max: 1, HasMin: true, HasMax: true}), value)
+	}
+	return a.staysInteger(token.Asterisk, value, a.arena.IntRange(types.Range{Max: maxArrayItems, HasMin: true, HasMax: true}))
 }
 
 func (a *Analyzer) letsOverflowIn(native types.Type) bool {

@@ -3,6 +3,7 @@ phpstan vendor/symfony/routing/Generator/UrlGenerator.php 408 identical.alwaysFa
 phpstan vendor/laravel/framework/src/Illuminate/Support/Str.php 1702 isset.offset snake.php
 phpstan vendor/laravel/framework/src/Illuminate/Support/Str.php 1278 method.unusedParameter stringfallback.php
 phpstan vendor/laravel/framework/src/Illuminate/Container/Container.php 1380 if.alwaysFalse variadicclass.php
+psalm vendor/laravel/framework/src/Illuminate/Support/Pluralizer.php 52 RedundantCastGivenDocblockType pluralizedminimum.php
 phpstan vendor/nikic/php-parser/lib/PhpParser/NodeTraverser.php 186 function.alreadyNarrowedType traversednull.php
 phpstan vendor/laravel/framework/src/Illuminate/Filesystem/FilesystemAdapter.php 706 function.alreadyNarrowedType closedstream.php
 phpstan vendor/laravel/framework/src/Illuminate/Http/Client/Batch.php 367 staticMethod.dynamicCall instancehandler.php

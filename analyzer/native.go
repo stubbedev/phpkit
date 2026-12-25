@@ -245,14 +245,14 @@ func (a *Analyzer) annotationHeld(tag written, s *scope) valued {
 }
 
 func (a *Analyzer) storedIn(d offsetTarget, container, key, value valued) valued {
-	t := a.stored(d, container.typ, key.typ, value.typ)
+	t, overflows := a.stored(d, container.typ, key.typ, value.typ), container.overflows|value.overflows
 	switch {
 	case container.certain() && key.certain() && value.certain():
-		return certain(t)
+		return certain(t).overflowing(overflows)
 	case container.native.IsNil() && !container.certain():
-		return documented(t)
+		return documented(t).overflowing(overflows)
 	}
-	return normalized(t, a.stored(d, container.native, key.native, value.native))
+	return normalized(t, a.stored(d, container.native, key.native, value.native)).overflowing(overflows)
 }
 
 func (a *Analyzer) containerForWrite(d ast.ArrayDimFetch, held valued, s *scope) valued {
@@ -262,24 +262,24 @@ func (a *Analyzer) containerForWrite(d ast.ArrayDimFetch, held valued, s *scope)
 func (a *Analyzer) iterateValue(v valued) (valued, valued) {
 	key, value := a.iterate(v.typ)
 	if v.certain() {
-		return certain(key), certain(value)
+		return certain(key), certain(value).overflowing(v.overflows)
 	}
 	nativeKey, nativeValue := a.iterate(v.native)
-	return normalized(key, nativeKey), normalized(value, nativeValue)
+	return normalized(key, nativeKey), normalized(value, nativeValue).overflowing(v.overflows)
 }
 
-func (a *Analyzer) itemIteration(shape, item, native types.Type) iteration {
+func (a *Analyzer) itemIteration(shape valued, item types.Type) iteration {
 	key, value := item.Key(), item.Value()
-	if shape == native {
-		return iteration{key: certain(key), value: certain(value)}
+	if shape.certain() {
+		return iteration{key: certain(key), value: certain(value).overflowing(shape.overflows)}
 	}
-	if native.Kind() == types.KindShape {
-		if held, ok := shapeItem(native, key); ok {
-			return iteration{key: certain(key), value: normalized(value, held)}
+	if shape.native.Kind() == types.KindShape {
+		if held, ok := shapeItem(shape.native, key); ok {
+			return iteration{key: certain(key), value: normalized(value, held).overflowing(shape.overflows)}
 		}
 	}
-	nativeKey, nativeValue := a.iterate(native)
-	return iteration{key: normalized(key, nativeKey), value: normalized(value, nativeValue)}
+	nativeKey, nativeValue := a.iterate(shape.native)
+	return iteration{key: normalized(key, nativeKey), value: normalized(value, nativeValue).overflowing(shape.overflows)}
 }
 
 func (a *Analyzer) evaluated(e ast.Expr, mark int) valued {
@@ -298,7 +298,7 @@ func (a *Analyzer) valueOf(e ast.Expr, t types.Type, sources nativeSources, mark
 		return certain(t)
 	}
 	value := normalized(t, a.nativeOf(e, t, sources, mark, s))
-	if holdsInt(t) {
+	if mayOverflow(t) {
 		value = value.overflowing(a.overflowsOf(e, mark))
 	}
 	return value
