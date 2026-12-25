@@ -345,6 +345,7 @@ const (
 	TextReflectionConst           = "ReflectionClassConstant"
 	TextReflectionFunc            = "ReflectionFunction"
 	TextReflectionMethod          = "ReflectionMethod"
+	TextReflectionParam           = "ReflectionParameter"
 	TextReflectionProp            = "ReflectionProperty"
 	TextReflectionFailure         = "ReflectionException"
 	TextSimpleXMLElement          = "SimpleXMLElement"
@@ -366,12 +367,14 @@ const (
 	TextDateTimeInterface         = "DateTimeInterface"
 	TextDateInterval              = "DateInterval"
 
-	TextDOMNamedNodeMap          = "DOMNamedNodeMap"
-	TextParentIterator           = "ParentIterator"
-	TextRecursiveCachingIterator = "RecursiveCachingIterator"
-	TextRecursiveFilterIterator  = "RecursiveFilterIterator"
-	TextRecursiveRegexIterator   = "RecursiveRegexIterator"
-	TextReflectionObject         = "ReflectionObject"
+	TextDOMNamedNodeMap            = "DOMNamedNodeMap"
+	TextParentIterator             = "ParentIterator"
+	TextFilesystemIterator         = "FilesystemIterator"
+	TextRecursiveCachingIterator   = "RecursiveCachingIterator"
+	TextRecursiveDirectoryIterator = "RecursiveDirectoryIterator"
+	TextRecursiveFilterIterator    = "RecursiveFilterIterator"
+	TextRecursiveRegexIterator     = "RecursiveRegexIterator"
+	TextReflectionObject           = "ReflectionObject"
 
 	TextDOMNodeList        = "DOMNodeList"
 	TextDomNamedNodeMap    = `Dom\NamedNodeMap`

@@ -901,6 +901,7 @@ redisoptions.php:6:62 uncaught-error ValueError can be thrown here, and nothing 
 referencedwrites.php:16:18 unproven-write a write through a reference leaves $this->leaves holding list<ReferencedWrites\Leaf|ReferencedWrites\Node>, declared list<ReferencedWrites\Leaf>
 referencedwrites.php:30:19 unproven-write a write through a reference leaves $this->counts holding non-empty-array<int, 'many'|int>, declared array<int, int>
 reflectedcalls.php:4:51 uncaught-error Error can be thrown here, and nothing catches or declares it
+reflectedcalls.php:4:110 unproven-argument ReflectionClass::getAttributes takes class-string, but string is given, and the call fails or does nothing for the rest
 reflectedcalls.php:7:73 uncaught-error TypeError can be thrown here, and nothing catches or declares it
 reflectedcalls.php:8:63 uncaught-error Error can be thrown here, and nothing catches or declares it
 refusedvalues.php:4:40 unproven-call nothing shows that file_put_contents accepts these arguments

@@ -1,9 +1,9 @@
 builtins.php:12:5 forbidden-function shell_exec() is a debugging or shell function
 builtins.php:13:5 forbidden-function var_dump() is a debugging or shell function
-builtins.php:19:16 unproven-argument preg_match takes non-empty-string, but string is given, and the call fails for the rest
-builtins.php:21:18 unproven-argument preg_replace takes non-empty-string, but list<string> is given, and the call fails for the rest
-builtins.php:22:16 unproven-argument bcdiv takes numeric-string, but string is given, and the call fails for the rest
-builtins.php:24:23 unproven-argument DateTimeZone::__construct takes non-empty-string, but string is given, and the call fails for the rest
+builtins.php:19:16 unproven-argument preg_match takes non-empty-string, but string is given, and the call fails or does nothing for the rest
+builtins.php:21:18 unproven-argument preg_replace takes non-empty-string, but list<string> is given, and the call fails or does nothing for the rest
+builtins.php:22:16 unproven-argument bcdiv takes numeric-string, but string is given, and the call fails or does nothing for the rest
+builtins.php:24:23 unproven-argument DateTimeZone::__construct takes non-empty-string, but string is given, and the call fails or does nothing for the rest
 builtins.php:32:5 invalid-return-declaration App\Builtins\lazily declares the return type array<string> but returns a Generator
 builtins.php:49:12 too-many-arguments (callable(int, int): int)|(Closure(int): int) expects at most 1 arguments, 2 given
 builtins.php:54:5 immutable-dependency App\Builtins\Size::getSize may change more than SplFileInfo::getSize, which it overrides, allows
@@ -35,7 +35,7 @@ conditions.php:28:26 risky-truthy-falsy-comparison a condition of type string|nu
 conditions.php:31:13 impossible-condition $line is always false
 conditions.php:35:16 deprecated-usage PsalmOnly\Conditions\Stale is deprecated
 conditions.php:35:32 deprecated-usage PsalmOnly\Conditions\Stale is deprecated
-conditions.php:44:68 unproven-argument preg_match takes non-empty-string, but string is given, and the call fails for the rest
+conditions.php:44:68 unproven-argument preg_match takes non-empty-string, but string is given, and the call fails or does nothing for the rest
 contracts.php:8:16 invalid-property-declaration property App\Contracts\Point::$x is readonly, so it cannot have a default value
 contracts.php:22:1 immutable-dependency App\Contracts\Movable may change more than its parent App\Contracts\Point allows
 contracts.php:28:5 immutable-dependency App\Contracts\Fixed::x may change more than App\Contracts\Point::x, which it overrides, allows
@@ -181,5 +181,6 @@ values.php:114:43 redundant-filter-flag filter_var ignores FILTER_FLAG_ENCODE_LO
 values.php:115:43 redundant-filter-flag filter_var ignores some of the flags: the filter does not support it
 values.php:123:25 string-as-class the string string names a class without being a class-string
 values.php:123:55 string-as-class the string string names a class without being a class-string
+values.php:124:23 unproven-argument method_exists takes class-string|object, but string is given, and the call fails or does nothing for the rest
 values.php:131:26 string-as-class 'RuntimeException' names a class: compare with ::class instead of a string
 values.php:151:20 int-mask-comparison the bits 7 are compared by value, which only matches one exact set of bits
