@@ -230,7 +230,7 @@ func (a *Analyzer) determinedAbove(m codex.Member, class codex.ClassLike, templa
 		return false
 	}
 	for i := range m.NumParams() {
-		if holdsTemplate(a.expand(look.ParamType(a.arena, i)), template) {
+		if holdsTemplate(a.expand(a.memberParamType(look, i)), template) {
 			return true
 		}
 	}

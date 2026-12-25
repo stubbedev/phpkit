@@ -703,7 +703,7 @@ func (a *Analyzer) compatible(k codex.Class, look codex.Lookup, ak codex.Class, 
 		return
 	}
 	for i := range min(m.NumParams(), p.NumParams()) {
-		child, inherited := look.ParamType(a.arena, i), a.inContext(k, ak, parent.ParamType(a.arena, i))
+		child, inherited := a.memberParamType(look, i), a.inContext(k, ak, a.memberParamType(parent, i))
 		if m.Param(i).DocType().IsNil() && p.Origin() == codex.PseudoMethod && !m.Param(i).Native().IsNil() {
 			child = look.InClass(a.arena, m.Param(i).Native())
 		}

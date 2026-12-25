@@ -172,7 +172,7 @@ func (a *Analyzer) memberGenerics(in codex.Class, m codex.Member, at ast.Span) {
 			return
 		}
 		for i := range m.NumParams() {
-			a.typeGenerics(look.ParamType(a.arena, i), missingType{where, place{tag: whereParameter, name: m.Param(i).Name()}, at})
+			a.typeGenerics(a.memberParamType(look, i), missingType{where, place{tag: whereParameter, name: m.Param(i).Name()}, at})
 		}
 		a.typeGenerics(look.Type(a.arena), missingType{where, place{tag: whereReturn}, at})
 		a.taggedGenerics(m, where, at)

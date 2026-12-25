@@ -475,6 +475,18 @@ func (c ClassLike) Traits() iter.Seq[string]     { return c.f.nameList(c.r().tra
 func (c ClassLike) Mixins() iter.Seq[types.Type] { return c.f.typeList(c.r().mixins) }
 func (c ClassLike) Backing() types.Type          { return c.f.typ(c.r().backing) }
 
+func (c ClassLike) KeepsConstructor() bool {
+	if c.Kind() == symbols.Class && c.Doc()&ConsistentConstructor != 0 {
+		return true
+	}
+	for m := range c.Members() {
+		if m.Kind() == symbols.Method && strings.EqualFold(m.Name(), token.TextConstructor) {
+			return c.Kind() == symbols.Interface || m.Flags()&symbols.Abstract != 0
+		}
+	}
+	return false
+}
+
 func (c ClassLike) Templates() iter.Seq[Template] {
 	return span(c.r().templates, func(i uint32) Template { return Template{c.f, i} })
 }

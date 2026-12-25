@@ -1269,6 +1269,14 @@ func (l Lookup) Params() iter.Seq[Param] {
 }
 
 func (l Lookup) ParamType(dst *types.Arena, i int) types.Type {
+	return l.paramType(dst, i, func(ClassLike) bool { return true })
+}
+
+func (l Lookup) ParamTypeOfContract(dst *types.Arena, i int) types.Type {
+	return l.paramType(dst, i, ClassLike.KeepsConstructor)
+}
+
+func (l Lookup) paramType(dst *types.Arena, i int, documents func(ClassLike) bool) types.Type {
 	m := l.Member()
 	if i >= m.NumParams() {
 		return types.Type{}
@@ -1277,7 +1285,7 @@ func (l Lookup) ParamType(dst *types.Arena, i int) types.Type {
 	if doc := p.Documented(); !doc.IsNil() {
 		return l.inClass(dst, doc, l.r.owner)
 	}
-	if doc, o, ok := l.inheritedParamDoc(i, p.Name(), Lookup.documented); ok {
+	if doc, o, ok := l.inheritedParamDoc(i, p.Name(), Lookup.documented, documents); ok {
 		return l.inClass(dst, doc, o)
 	}
 	return l.inClass(dst, p.Native(), l.r.owner)
@@ -1292,7 +1300,7 @@ func (l Lookup) ParamOut(dst *types.Arena, i int) types.Type {
 	if out := p.Out(); !out.IsNil() {
 		return l.inClass(dst, out, l.r.owner)
 	}
-	if out, o, ok := l.inheritedParamDoc(i, p.Name(), Lookup.writtenOut); ok {
+	if out, o, ok := l.inheritedParamDoc(i, p.Name(), Lookup.writtenOut, func(ClassLike) bool { return true }); ok {
 		return l.inClass(dst, out, o)
 	}
 	return types.Type{}
@@ -1307,16 +1315,16 @@ func (l Lookup) documented(p Param) types.Type {
 
 func (l Lookup) writtenOut(p Param) types.Type { return p.Out() }
 
-func (l Lookup) inheritedParamDoc(i int, name string, read func(Lookup, Param) types.Type) (types.Type, owner, bool) {
+func (l Lookup) inheritedParamDoc(i int, name string, read func(Lookup, Param) types.Type, documents func(ClassLike) bool) (types.Type, owner, bool) {
 	byName := strings.EqualFold(l.r.name, token.TextConstructor)
-	if l.r.docsOwner != l.r.owner {
+	if l.r.docsOwner != l.r.owner && (!byName || documents(l.c.declaring(l.r.docsOwner))) {
 		if doc, ok := l.paramDoc(l.c.docsOf(&l.r), paramPlace{i, name, byName}, read); ok {
 			return doc, l.r.docsOwner, true
 		}
 	}
 	for _, a := range l.c.ancestors {
 		r, ok := a.overridden(l.r.kind, l.r.name)
-		if !ok || byName && l.c.cb.Builtin(a.cls.decl.File()) {
+		if !ok || byName && (l.c.cb.Builtin(a.cls.decl.File()) || !documents(a.cls.decl)) {
 			continue
 		}
 		if doc, ok := l.paramDoc(a.cls.docsOf(r), paramPlace{i, name, byName}, read); ok {

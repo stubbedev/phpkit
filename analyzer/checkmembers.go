@@ -475,7 +475,7 @@ func (a *Analyzer) setHookParam(k codex.Class, look codex.Lookup) {
 		if p.DocType().IsNil() {
 			return
 		}
-		accepted, declared = look.ParamType(a.arena, 0), look.Type(a.arena)
+		accepted, declared = a.memberParamType(look, 0), look.Type(a.arena)
 		if a.widens(a.expand(declared), a.expand(accepted)) || a.anyOf(accepted, a.unknownClass) || a.anyOf(declared, a.unknownClass) {
 			return
 		}

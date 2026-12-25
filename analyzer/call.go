@@ -2228,9 +2228,16 @@ func (a *Analyzer) boundNative(native types.Type, binds []bound, c callee) types
 	return a.expand(a.bind(a.arena.Import(native), binds, c))
 }
 
+func (a *Analyzer) memberParamType(look codex.Lookup, i int) types.Type {
+	if a.infersFromValidParts() {
+		return look.ParamTypeOfContract(a.arena, i)
+	}
+	return look.ParamType(a.arena, i)
+}
+
 func (a *Analyzer) lookupParams(k codex.Class, look codex.Lookup) []parameter {
 	return a.cachedParams(signatureKey{k.Name(), look.Name()}, look.Member(), func(i int) (native, typ, out types.Type) {
-		return look.InClass(a.arena, look.Member().Param(i).Native()), look.ParamType(a.arena, i), look.ParamOut(a.arena, i)
+		return look.InClass(a.arena, look.Member().Param(i).Native()), a.memberParamType(look, i), look.ParamOut(a.arena, i)
 	})
 }
 
@@ -3250,24 +3257,12 @@ func (a *Analyzer) consistentConstructor(k codex.Class, ctor codex.Lookup, hasCt
 			return true
 		}
 	}
-	if declaresConsistentConstructor(k.Decl()) {
+	if k.Decl().KeepsConstructor() {
 		return true
 	}
 	for c := range k.Ancestors() {
-		if declaresConsistentConstructor(c) {
+		if c.KeepsConstructor() {
 			return true
-		}
-	}
-	return false
-}
-
-func declaresConsistentConstructor(c codex.ClassLike) bool {
-	if c.Kind() == symbols.Class && c.Doc()&codex.ConsistentConstructor != 0 {
-		return true
-	}
-	for m := range c.Members() {
-		if m.Kind() == symbols.Method && strings.EqualFold(m.Name(), token.TextConstructor) {
-			return c.Kind() == symbols.Interface || m.Flags()&symbols.Abstract != 0
 		}
 	}
 	return false
@@ -4874,7 +4869,7 @@ func (a *Analyzer) setHookValue(k codex.Class, look codex.Lookup, receiver, decl
 }
 
 func (a *Analyzer) setHookType(k codex.Class, look codex.Lookup, receiver, declared types.Type) types.Type {
-	t := look.ParamType(a.arena, 0)
+	t := a.memberParamType(look, 0)
 	switch {
 	case t.IsNil():
 		return declared

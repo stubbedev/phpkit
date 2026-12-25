@@ -209,7 +209,7 @@ func (a *Analyzer) weakerAsserts(o *overriding, parent codex.Lookup, want codex.
 			}
 			overriding.target = o.look.Member().Param(at).Name()
 			if path.member == token.TextNone {
-				start = a.expand(a.templateBounds(parent.ParamType(a.arena, at)))
+				start = a.expand(a.templateBounds(a.memberParamType(parent, at)))
 			}
 		} else if path.target != token.TextThis {
 			continue

@@ -111,6 +111,11 @@ constructedkeys.php:75:9 invalid-return-statement ConstructedKeys::unknown retur
 constructedkeys.php:71:8 mixed-return-coercion ConstructedKeys::unknown returns KeyedItems<array-key, mixed>, and nothing shows that it is the declared KeyedItems<int, string>
 constructedkeys.php:84:9 mixed-return-coercion ConstructedKeys::handedOn returns KeyedItems<array-key, string>, and nothing shows that it is the declared KeyedItems<int, string>
 constructedkeys.php:80:8 mixed-return-coercion ConstructedKeys::handedOn returns KeyedItems<array-key, string>, and nothing shows that it is the declared KeyedItems<int, string>
+constructordocs.php:26:5 missing-iterable-value-type ConstructorDocs\PartlyDocumented::__construct has parameter $attributes with no value type in iterable type array
+constructordocs.php:29:9 invalid-property-assignment-value property $attributes of ConstructorDocs\PartlyDocumented expects array<string, mixed>, array given
+constructordocs.php:42:5 missing-override-attribute method ConstructorDocs\Undocumented::replace() overrides an inherited member but is not marked #[Override]
+constructordocs.php:36:5 missing-iterable-value-type ConstructorDocs\Undocumented::__construct has parameter $attributes with no value type in iterable type array
+constructordocs.php:39:9 invalid-property-assignment-value property $attributes of ConstructorDocs\Undocumented expects array<string, mixed>, array given
 declaredclosures.php:14:13 possibly-invalid-return-statement function returns string|false, declared string
 declaredclosures.php:9:49 invalid-return-declaration function declares the return type string but returns string|false
 declaredclosures.php:20:49 possibly-invalid-return-statement fn returns int<0, max>|false, declared int

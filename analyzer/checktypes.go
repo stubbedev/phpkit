@@ -80,7 +80,7 @@ func (a *Analyzer) memberMissingTypes(decl codex.ClassLike, in codex.Class) {
 				where := subject{class: in.Name(), name: look.Name()}
 				a.methodMissingTypes(look, where, memberHead(m))
 				for i := range m.NumParams() {
-					a.defaults(where, look.ParamType(a.arena, i), m.Param(i))
+					a.defaults(where, a.memberParamType(look, i), m.Param(i))
 				}
 			}
 		case m.Kind() == symbols.Property && m.Flags()&symbols.Promoted == 0:
@@ -104,7 +104,7 @@ func (a *Analyzer) memberMissingTypes(decl codex.ClassLike, in codex.Class) {
 func (a *Analyzer) methodMissingTypes(look codex.Lookup, where subject, at ast.Span) {
 	m := look.Member()
 	for i := range m.NumParams() {
-		a.parameterMissingTypes(m.Param(i), look.ParamType(a.arena, i), where, at)
+		a.parameterMissingTypes(m.Param(i), a.memberParamType(look, i), where, at)
 	}
 	a.returnMissingTypes(m.Native(), a.magicReturn(look, look.Type(a.arena)), where, at)
 }
