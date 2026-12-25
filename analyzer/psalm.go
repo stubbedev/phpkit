@@ -363,7 +363,7 @@ var psalmIssueTypes = []identifier{
 	{psalmUnusedPureResult, []Code{UnusedPureResult}},
 	{psalmImpureMethodCall, []Code{ImpureFunctionCall}},
 	{psalmImpureStaticVariable, []Code{ImpureStateAccess}},
-	{psalmImpureStateAccess, []Code{ImpureStateAccess}},
+	{psalmImpureStateAccess, []Code{ImpureStateAccess, ImpurePropertyWrite}},
 	{psalmImpureGlobalVariable, []Code{ImpureStateAccess}},
 	{psalmImpurePropertyWrite, []Code{ImpurePropertyWrite}},
 	{psalmImpureByReferenceAssignment, []Code{ImpurePropertyWrite}},
