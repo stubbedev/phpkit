@@ -38,7 +38,7 @@ $running = $processes->describe()->output('out')->errorOutput('err')->iterations
 $started = $processes->fake(['*' => $running])->start('list');
 $pool = new InvokedProcessPool([$started]);
 $running = count($pool->running());
-$signalled = $pool->signal(SIGTERM)->all() === [$started];
+$signalled = $pool->signal(15)->all() === [$started];
 $stopped = $pool->stop()->all() === [$started];
 $result = $pool->wait()->collect()->first();
 

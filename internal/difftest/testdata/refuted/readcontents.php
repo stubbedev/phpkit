@@ -32,13 +32,12 @@ $refusing = new class {
     }
 };
 stream_wrapper_register('refusing', $refusing::class);
-[$near, $far] = stream_socket_pair(STREAM_PF_UNIX, STREAM_SOCK_STREAM, 0);
-stream_set_blocking($near, false);
-$silent = popen('sleep 0', 'r');
-$streams = [
-    fopen('php://memory', 'w'), fopen('php://temp', 'r+'), fopen('php://output', 'w'), fopen('/dev/null', 'w'), fopen('/', 'r'),
-    fopen('data:,text', 'r'), fopen('refusing://a', 'r'), $near, $silent,
-];
+$sockets = stream_socket_pair(PHP_OS_FAMILY === 'Windows' ? STREAM_PF_INET : STREAM_PF_UNIX, STREAM_SOCK_STREAM, 0);
+stream_set_blocking($sockets[0], false);
+$streams = array_filter([
+    fopen('php://memory', 'w'), fopen('php://temp', 'r+'), fopen('php://output', 'w'), fopen('data:,text', 'r'), fopen('refusing://a', 'r'),
+    $sockets[0], popen('exit', 'r'), @fopen('/dev/null', 'w'), @fopen('/', 'r'),
+]);
 foreach ($streams as $stream) {
     if (!is_string(@stream_get_contents($stream))) {
         return false;
