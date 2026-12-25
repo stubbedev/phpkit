@@ -33,13 +33,16 @@ func (a *Analyzer) absentOnly(declared, t types.Type) bool {
 func (a *Analyzer) misreturnsLater(t types.Type) {
 	declared := a.declaredReturn()
 	if a.quiet > 0 || !a.enabled.has(InvalidReturnDeclaration) || !a.flow.undeclared.IsNil() || !a.declaresReturn() || !boundLater(declared) ||
-		a.fn.returns.Kind() == types.KindConditional || declared.Kind() == types.KindShape || a.keepsStatic(declared, t) || a.absentOfUnbound(declared, t) {
+		a.fn.returns.Kind() == types.KindConditional && a.check.ContainsCovariant(declared, t) || declared.Kind() == types.KindShape || a.keepsStatic(declared, t) || a.absentOfUnbound(declared, t) {
 		return
 	}
 	a.flow.undeclared = t
 }
 
 func (a *Analyzer) keepsStatic(declared, t types.Type) bool {
+	if declared.IsUnion() {
+		return a.anyOf(declared, func(atom types.Type) bool { return a.keepsStatic(atom, t) })
+	}
 	if declared.Kind() != types.KindNamed || t.Kind() != types.KindNamed || declared.Late() == types.Exact || t.Late() == types.Exact {
 		return false
 	}
@@ -121,7 +124,7 @@ func (a *Analyzer) returnDeclaration(returned []types.Type) {
 		a.breach(MixedReturnCoercion, a.ownReturnDeclaration(), msgMixedReturnCoercion, a.declaredSubject(), a.arena.Union(returned...), a.declaredReturn())
 		return
 	}
-	if a.flow.undeclared.IsNil() || slices.ContainsFunc(returned, mayBeMixed) || a.togetherDeclared(returned) {
+	if a.flow.undeclared.IsNil() || slices.ContainsFunc(returned, holdsUnknown) || a.mayMissMixed(a.flow.undeclared) || a.togetherDeclared(returned) {
 		return
 	}
 	a.breach(InvalidReturnDeclaration, a.ownReturnDeclaration(), msgInvalidReturnDeclaration, a.declaredSubject(), a.declaredReturn(), a.arena.Union(returned...))
@@ -144,6 +147,10 @@ func (a *Analyzer) ownReturnDeclaration() ast.Span {
 }
 
 func boundLater(t types.Type) bool { return types.HasTemplate(t) || mentionsStatic(t) }
+
+func (a *Analyzer) mayMissMixed(returned types.Type) bool {
+	return mayBeMixed(returned) && (a.inTraitMethod() || a.coercionOf(a.declaredReturn(), returned) != fitting)
+}
 
 func mayBeMixed(t types.Type) bool { return mentionsAtom(t, isUnknown) }
 

@@ -109,6 +109,19 @@ coercedarguments.php:123:21 mixed-return-coercion function returns Promised<mixe
 coercedarguments.php:121:21 mixed-return-coercion function returns Promised<mixed, mixed>, and nothing shows that it is the declared Promised<CoercedArguments, mixed>
 combinedbits.php:13:23 non-numeric-operand & expects a number, int|null given
 combinedbits.php:19:9 non-numeric-operand | expects a number, bool given
+conditionalreturns.php:15:57 unsafe-generic-instantiation new static() in generic ConditionalReturns\Items is unsafe: a subclass can fix the type arguments
+conditionalreturns.php:24:9 possibly-invalid-return-statement ConditionalReturns\Items::pop returns static(ConditionalReturns\Items<TKey, TValue>), declared static(ConditionalReturns\Items<int, TValue>)|TValue|null
+conditionalreturns.php:17:9 invalid-return-declaration ConditionalReturns\Items::pop declares the return type static(ConditionalReturns\Items<int, TValue>)|TValue|null but returns static(ConditionalReturns\Items<TKey, TValue>)|TValue|null
+conditionalreturns.php:34:9 possibly-invalid-return-statement ConditionalReturns\Items::kept returns static(ConditionalReturns\Items<TKey, TValue>), declared static(ConditionalReturns\Items<TKey, TValue>)|TValue|null
+conditionalreturns.php:44:9 invalid-return-statement ConditionalReturns\Items::split returns static(ConditionalReturns\Items<TKey, TValue>), declared static(ConditionalReturns\Items<int, static(ConditionalReturns\Items)>)
+conditionalreturns.php:37:9 invalid-return-declaration ConditionalReturns\Items::split declares the return type static(ConditionalReturns\Items<int, static(ConditionalReturns\Items)>) but returns static(ConditionalReturns\Items<TKey, TValue>)
+conditionalreturns.php:61:9 possibly-invalid-return-statement ConditionalReturns\Items::wrap returns array<mixed, mixed>|array<K, V>|array{V}, declared array<K, V>|array{V}
+conditionalreturns.php:53:8 invalid-return-declaration ConditionalReturns\Items::wrap declares the return type array<K, V>|array{V} but returns array<mixed>|array<K, V>|array{V}
+conditionalreturns.php:78:1 missing-iterable-value-type ConditionalReturns\spread has parameter $items with no value type in iterable type array
+conditionalreturns.php:80:5 invalid-return-statement ConditionalReturns\spread returns array<mixed>, declared array<string, T>
+conditionalreturns.php:76:4 mixed-return-coercion ConditionalReturns\spread returns array<mixed>, and nothing shows that it is the declared array<string, T>
+conditionalreturns.php:78:26 unused-local-parameter ConditionalReturns\spread never uses its parameter $keep
+conditionalreturns.php:85:5 invalid-return-statement ConditionalReturns\guessed returns mixed, declared string
 constructedkeys.php:37:9 mixed-return-coercion ConstructedKeys::constructed returns KeyedItems<array-key, string>, and nothing shows that it is the declared KeyedItems<int, string>
 constructedkeys.php:48:9 mixed-return-coercion ConstructedKeys::held returns KeyedItems<array-key, string>, and nothing shows that it is the declared KeyedItems<int, string>
 constructedkeys.php:75:9 invalid-return-statement ConstructedKeys::unknown returns KeyedItems<array-key, mixed>, declared KeyedItems<int, string>
