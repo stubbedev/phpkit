@@ -710,7 +710,7 @@ func (k Kind) IsVisibility() bool {
 }
 
 func (k Kind) IsSemiReserved() bool {
-	return k == Identifier || k >= Abstract && k <= TraitConst
+	return k == Identifier || k >= Abstract && k <= TraitConst && k != HaltCompiler
 }
 
 const LongestKeyword = len(TextHaltCompiler)

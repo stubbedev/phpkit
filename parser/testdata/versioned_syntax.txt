@@ -234,3 +234,23 @@
 "<?php $x = '\\u{zz}';" 7.4
 "<?php One::X->v = 1;" 8.6
 "<?php unset(X[0]->v);" 8.6
+"<?php namespace List;" 8.0
+"<?php namespace class { }" 8.0
+"<?php namespace namespace;" never
+"<?php #[static] class A {}" 7.4
+"<?php exit(...);" 8.4
+"<?php exit(1,);" 8.4
+"<?php exit(1, 2);" 8.4
+"<?php exit(status: 1);" 8.4
+"<?php exit(...$a);" 8.4
+"<?php exit(); exit(1); exit;" 7.4
+"<?php echo namespace\\self::class;" 7.4
+"<?php enum E { case __halt_compiler; }" never
+"<?php A::__halt_compiler;" never
+"<?php class A { use T { a as __halt_compiler; } }" never
+"<?php class A { function __halt_compiler() {} }" never
+"<?php isset();" never
+"<?php unset();" never
+"<?php declare();" never
+"<?php declare(ticks=1,);" never
+"<?php isset($a,); unset($a,);" 7.4

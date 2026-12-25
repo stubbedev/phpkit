@@ -66,9 +66,35 @@ func (p *parser) unscopedType(t ast.Type) {
 		for _, member := range ast.Narrow[ast.UnionType](t).Types().All() {
 			p.unscopedType(member)
 		}
+	case ast.KindIntersectionType:
+		p.contextualMembers(ast.Narrow[ast.IntersectionType](t), p.unscopedType)
 	case ast.KindNamedType:
 		if text := t.Span().Text(p.src); token.IsClassFetchWord(text) {
 			p.errorAt(t.Span(), fmt.Sprintf(msgUnscopedType, text))
+		}
+	}
+}
+
+func (p *parser) reboundType(t ast.Type) {
+	switch t.Kind() {
+	case ast.KindUnionType:
+		for _, member := range ast.Narrow[ast.UnionType](t).Types().All() {
+			p.reboundType(member)
+		}
+	case ast.KindIntersectionType:
+		p.contextualMembers(ast.Narrow[ast.IntersectionType](t), func(member ast.Type) {
+			p.errorAt(member.Span(), fmt.Sprintf(msgIntersectedType, quoted(member.Span().Text(p.src))))
+		})
+	}
+}
+
+func (p *parser) contextualMembers(t ast.IntersectionType, visit func(ast.Type)) {
+	if p.version < token.PHP85 {
+		return
+	}
+	for _, member := range t.Types().All() {
+		if text := member.Span().Text(p.src); token.IsClassFetchWord(text) && !token.EqualFoldASCII(text, token.TextStatic) {
+			visit(member)
 		}
 	}
 }
