@@ -303,7 +303,7 @@ func (a *Analyzer) provenShift(by types.Type, at ast.Span) {
 }
 
 func (a *Analyzer) provenInteger(by string, t types.Type, at ast.Span) {
-	if !t.IsNil() && a.reports(codes(UnprovenCast)) && a.anyOf(t, leavesIntegers) {
+	if !t.IsNil() && a.reports(codes(UnprovenCast)) && a.anyOf(t, leavesIntegers) && !a.reportedWithin(at, codes(UnprovenCast), at) {
 		a.breach(UnprovenCast, at, msgUnprovenCast, by, t)
 	}
 }
@@ -329,7 +329,7 @@ func (a *Analyzer) provenRead(object types.Type, name string, at ast.Span) {
 // provenText reports floats that can be NAN, which PHP warns about when it
 // makes them a string.
 func (a *Analyzer) provenText(t types.Type, at ast.Span) {
-	if !t.IsNil() && a.cb.Version() >= token.PHP85 && a.reports(codes(UnprovenCast)) && a.anyOf(t, canBeNaN) {
+	if !t.IsNil() && a.cb.Version() >= token.PHP85 && a.reports(codes(UnprovenCast)) && a.anyOf(t, canBeNaN) && !a.reportedWithin(at, codes(UnprovenCast), at) {
 		a.breach(UnprovenCast, at, msgUnprovenText, t)
 	}
 }

@@ -190,6 +190,19 @@ comparisons.php:46:66 invalid-comparison == compares bool|int with DateTimeInter
 comparisons.php:47:9 unproven-operand nothing shows that max can compare non-empty-array<int<0, max>, ArrayObject<int, int>>|array{1} with non-empty-array<int<0, max>, ArrayObject<int, int>>|array{1}
 comparisons.php:47:31 unproven-operand nothing shows that min can compare mixed with mixed
 comparisons.php:47:76 unproven-operand nothing shows that in_array can compare int with mixed
+convertednumbers.php:7:75 unproven-cast float is converted to a string, which warns for NAN
+convertednumbers.php:7:43 invalid-return-statement ConvertedNumbers\replaced returns array<int<0, max>, string>, declared list<string>
+convertednumbers.php:8:63 unproven-cast float is converted to a string, which warns for NAN
+convertednumbers.php:9:83 unproven-cast sprintf turns float into an int, which can leave the integer range
+convertednumbers.php:11:46 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+convertednumbers.php:11:64 unproven-cast float is converted to a string, which warns for NAN
+convertednumbers.php:12:60 unproven-cast float is converted to a string, which warns for NAN
+convertednumbers.php:12:49 missing-throws-docblock ConvertedNumbers\filtered can throw Filter\FilterFailedException, which it does not declare
+convertednumbers.php:13:63 unproven-cast float is converted to a string, which warns for NAN
+convertednumbers.php:14:84 unproven-cast float is converted to a string, which warns for NAN
+convertednumbers.php:15:65 unproven-cast float is converted to a string, which warns for NAN
+convertednumbers.php:16:70 unproven-cast settype turns float into an int, which can leave the integer range
+convertednumbers.php:20:82 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 createdkeys.php:3:61 possibly-invalid-array-offset array key $key might have the invalid type mixed
 createdkeys.php:5:64 possibly-invalid-array-offset array key $key might have the invalid type int|list<int>
 createdkeys.php:7:59 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
@@ -848,8 +861,8 @@ raised.php:105:5 unused-pure-result calling array_fill_keys on its own has no ef
 raised.php:105:21 unproven-cast float is converted to a string, which warns for NAN
 raised.php:106:5 unused-pure-result calling array_fill_keys on its own has no effect: it is pure and its result is not used
 raised.php:107:5 unused-pure-result calling array_combine on its own has no effect: it is pure and its result is not used
-raised.php:107:19 invalid-argument argument $keys of array_combine expects array<int|string>, list<float> given
 raised.php:107:19 unproven-cast float is converted to a string, which warns for NAN
+raised.php:107:19 invalid-argument argument $keys of array_combine expects array<int|string>, list<float> given
 raised.php:108:5 unused-pure-result calling implode on its own has no effect: it is pure and its result is not used
 raised.php:108:18 unproven-cast float is converted to a string, which warns for NAN
 raised.php:109:5 unused-pure-result calling implode on its own has no effect: it is pure and its result is not used
