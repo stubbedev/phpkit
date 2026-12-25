@@ -1038,6 +1038,14 @@ propertyoffsets.php:33:99 invalid-argument argument $type of Agreed\shown expect
 propertyoffsets.php:34:41 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{a: 7, b: int, workers: list<int>} given
 propertyoffsets.php:35:6 invalid-property-assignment-value property $ip of Agreed\Propertyoffsets\R expects array{a: int, b: int, workers: list<int>}|null, non-empty-array<string, int|list<int>> given
 propertyoffsets.php:35:39 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-array<string, int|list<int>> given
+provenmembers.php:8:62 invalid-argument argument $object_or_class of method_exists expects object|string, mixed given
+provenmembers.php:9:21 invalid-method-call method getKey() called on class-string|object
+provenmembers.php:19:21 non-existent-method method object::getKey() does not exist
+provenmembers.php:29:9 non-existent-property property Agreed\Provenmembers\Template::$base does not exist
+provenmembers.php:29:9 non-existent-property property Agreed\Provenmembers\Template::$user does not exist
+provenmembers.php:35:65 non-existent-property property Agreed\Provenmembers\Template::$base does not exist
+provenmembers.php:35:65 non-existent-property property Agreed\Provenmembers\Template::$user does not exist
+provenmembers.php:36:54 non-existent-property property Agreed\Provenmembers\Template::$other does not exist
 randomranges.php:6:228 invalid-argument argument $min of rand expects int, string given
 randomranges.php:6:17 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{int<0, max>, int<0, max>, int<1, 5>, int<1, 5>, int<1, 9>, int<1, 9>, int<1, 9>, int<1, 9>, int<3, 5>, int, int<5, max>, 3, float<0.0, 1.0>, int, int} given
 randomranges.php:7:17 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{array{2}, array{a: 1, b: 2}, string, non-empty-string, non-empty-string, non-empty-string, 'bc', string, string} given

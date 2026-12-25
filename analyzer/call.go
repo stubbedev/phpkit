@@ -4611,7 +4611,12 @@ func (a *Analyzer) assignProperty(p ast.PropertyFetch, value valued, s *scope) {
 		named := constantNames(a.dynamicProperty(p.Name(), s))
 		a.provenName(named, p.Name(), accessedProperty)
 		if !named.IsNil() {
+			outer := a.silent
+			if a.pathHeldIn(p.Expr(), s) {
+				outer = a.silence(undeclaredCodes)
+			}
 			t = a.eachName(named, written)
+			a.silent = outer
 		}
 	}
 	a.leaveSources(sources)

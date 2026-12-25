@@ -1628,6 +1628,8 @@ func (a *Analyzer) joinFailed(b ast.Binary, s, short, both *scope, truthy bool) 
 		a.learned = a.withoutLinked(short, a.learned, mark)
 	}
 	a.release(failed)
+	a.shareMethodGuards(short, both)
+	a.shareMethodGuards(both, short)
 	a.absorb(short, both)
 	a.release(both)
 	a.addFacts(short, a.learned[mark:])
@@ -2296,6 +2298,9 @@ func (a *Analyzer) propertyExists(args ast.ArgList, s *scope) {
 	object, member := args.Args().At(0).Value(), args.Args().At(1).Value()
 	base, name, ok := a.memberNamed(object, member, s)
 	if !ok {
+		if base, held := a.objectPath(object); held && a.narrowable(member) {
+			s.narrowPath(base+pathSeparator+token.TextVariablePrefix+a.pathKey(member), documented(a.arena.Mixed(types.MixedAny)))
+		}
 		return
 	}
 	key := base + pathSeparator + name
@@ -2359,6 +2364,34 @@ func (s *scope) copyMethodGuards(from *scope, object, to string) {
 			s.narrowPath(to+rest, valued{})
 		}
 	}
+}
+
+func (a *Analyzer) shareMethodGuards(s, from *scope) {
+	if s.exited || from.exited {
+		return
+	}
+	for _, v := range from.vars {
+		at := strings.LastIndex(v.name, pathSeparator)
+		if !v.path || at < 0 || !guardsMethodOf(v.name[at:]) {
+			continue
+		}
+		method := strings.TrimSuffix(v.name[at+len(pathSeparator):], existsSuffix)
+		if held, ok := s.get(v.name[:at]); ok && a.allOf(held.typ, func(atom types.Type) bool { return a.declaresMethod(atom, method) }) {
+			s.narrowPath(v.name, valued{})
+		}
+	}
+}
+
+func (a *Analyzer) declaresMethod(atom types.Type, name string) bool {
+	if atom.Kind() != types.KindNamed {
+		return false
+	}
+	k, ok := a.classNamed(atom.Class())
+	if !ok {
+		return false
+	}
+	_, declared := k.Method(name)
+	return declared
 }
 
 func (a *Analyzer) callablePairExists(args ast.ArgList, s *scope) {
