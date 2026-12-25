@@ -1758,6 +1758,19 @@ unsignedcallables.php:30:28 mixed-argument-coercion argument $callback of array_
 unsignedcallables.php:31:15 mixed-argument-coercion argument $callback of array_map expects (callable(int): mixed)|null, and nothing shows that callable is one
 unsignedcallables.php:32:26 mixed-argument-coercion argument $callback of array_walk expects callable(int, int<0, max>): mixed, and nothing shows that callable is one
 unsignedcallables.php:48:15 mixed-argument-coercion argument $callback of UnsignedCallables\called expects callable(1): mixed, and nothing shows that callable is one
+untoldarguments.php:17:5 incompatible-return-type UntoldArguments\Bag::getIterator returns ArrayIterator, which the overridden Traversable<K, V> does not cover
+untoldarguments.php:17:5 missing-type-arguments UntoldArguments\Bag::getIterator return type with generic ArrayIterator but no type arguments
+untoldarguments.php:17:5 missing-override-attribute method UntoldArguments\Bag::getIterator() overrides an inherited member but is not marked #[Override]
+untoldarguments.php:31:5 missing-type-arguments UntoldArguments\Listing::getIterator return type with generic ArrayIterator but no type arguments
+untoldarguments.php:31:5 missing-override-attribute method UntoldArguments\Listing::getIterator() overrides an inherited member but is not marked #[Override]
+untoldarguments.php:24:1 missing-template-parameter IteratorAggregate is generic but its type arguments are not given
+untoldarguments.php:72:1 missing-type-arguments UntoldArguments\passes has parameter $bag with generic UntoldArguments\Bag but no type arguments
+untoldarguments.php:72:1 missing-type-arguments UntoldArguments\passes has parameter $iterator with generic Iterator but no type arguments
+untoldarguments.php:74:11 mixed-argument-coercion argument $bag of UntoldArguments\texts expects UntoldArguments\Bag<array-key, string>, and nothing shows that UntoldArguments\Bag is one
+untoldarguments.php:77:10 mixed-argument-coercion argument $texts of UntoldArguments\each expects iterable<string>, and nothing shows that UntoldArguments\Bag is one
+untoldarguments.php:80:10 mixed-argument-coercion argument $texts of UntoldArguments\each expects iterable<string>, and nothing shows that Iterator is one
+untoldarguments.php:82:11 mixed-argument-coercion argument $dates of UntoldArguments\dates expects Traversable<string, DateTime>, and nothing shows that UntoldArguments\Bag is one
+untoldarguments.php:83:11 mixed-argument-coercion argument $dates of UntoldArguments\dates expects Traversable<string, DateTime>, and nothing shows that Iterator is one
 untoldtemplates.php:45:9 invalid-property-assignment-value property $query of PsalmStrict\UntoldTemplates\Request expects PsalmStrict\UntoldTemplates\Input<string>, PsalmStrict\UntoldTemplates\Input<int|string|null> given
 untoldtemplates.php:54:9 invalid-return-statement PsalmStrict\UntoldTemplates\Request::input returns PsalmStrict\UntoldTemplates\Input<int|string|null>, declared PsalmStrict\UntoldTemplates\Input<string>
 untoldtemplates.php:51:9 invalid-return-declaration PsalmStrict\UntoldTemplates\Request::input declares the return type PsalmStrict\UntoldTemplates\Input<string> but returns PsalmStrict\UntoldTemplates\Input<int|string|null>

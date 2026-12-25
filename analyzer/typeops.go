@@ -220,8 +220,12 @@ func (a *Analyzer) iterable(atom types.Type) bool {
 
 func (a *Analyzer) traversed(named types.Type) (types.Type, types.Type) {
 	key, value := a.arena.Mixed(types.MixedAny), a.arena.Mixed(types.MixedAny)
-	if lifted, ok := a.cb.Lift(a.arena, named, token.TextTraversable); ok && lifted.Len() >= 2 {
+	lifted, ok := a.cb.Lift(a.arena, named, token.TextTraversable)
+	switch {
+	case ok && lifted.Len() >= 2:
 		key, value = lifted.At(0), lifted.At(1)
+	case ok && lifted.Len() == 1:
+		value = lifted.At(0)
 	}
 	k, ok := a.classNamed(named.Class())
 	if ok && k.Extends(token.TextDOMNamedNodeMap) {

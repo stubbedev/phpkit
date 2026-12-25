@@ -157,6 +157,8 @@ func (a *Analyzer) partCoercion(declared, given types.Type) coercion {
 		return a.returnCoercion(declared, given)
 	case given.Kind() == types.KindNamed && a.anyOf(declared, func(d types.Type) bool { return a.coercesArguments(d, given) }):
 		return a.argumentCoercion(declared, given)
+	case a.anyOf(declared, func(d types.Type) bool { return d.Kind() == types.KindIterable }) && a.iterable(given) && !a.untoldItems(given):
+		return a.arrayCoercion(declared, given)
 	case a.accepts(declared, given) == acceptsNone || a.check.Intersect(a.arena, declared, given).Kind() == types.KindNever:
 		return mismatched
 	}
@@ -189,7 +191,57 @@ func (a *Analyzer) argumentCoercion(declared, given types.Type) coercion {
 	return coerced
 }
 
+func (a *Analyzer) untold(named types.Type) bool {
+	if named.Len() > 0 {
+		return false
+	}
+	k, ok := a.classNamed(named.Class())
+	return ok && k.Decl().NumTemplates() > 0
+}
+
+func (a *Analyzer) untoldItems(given types.Type) bool {
+	if given.Kind() != types.KindNamed || a.untold(given) {
+		return false
+	}
+	for arg := range given.Elems() {
+		if isUnknown(arg) {
+			return false
+		}
+	}
+	_, value := a.keyValue(given)
+	return isUnknown(value)
+}
+
+func (a *Analyzer) untoldArguments(declared, given types.Type) bool {
+	if declared.Kind() != types.KindNamed || declared.Len() == 0 || !a.untold(given) {
+		return false
+	}
+	lifted, ok := a.cb.Lift(a.arena, a.withoutTold(given), declared.Class())
+	if !ok || lifted.Len() != declared.Len() {
+		return false
+	}
+	for i := range declared.Len() {
+		if a.coercionOf(declared.At(i), lifted.At(i)) == coerced {
+			return true
+		}
+	}
+	return false
+}
+
+func (a *Analyzer) withoutTold(named types.Type) types.Type {
+	k, _ := a.classNamed(named.Class())
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	for template := range k.Decl().Templates() {
+		a.typeBuf = append(a.typeBuf, a.unconstrained(template, a.arena.UnresolvedMixed()))
+	}
+	return a.arena.Named(named.Class(), types.Exact, a.typeBuf[mark:]...)
+}
+
 func (a *Analyzer) coercesArguments(declared, given types.Type) bool {
+	if a.untoldArguments(declared, given) {
+		return true
+	}
 	if !sameGeneric(declared, given) {
 		return false
 	}
