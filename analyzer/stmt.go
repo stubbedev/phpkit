@@ -908,6 +908,7 @@ func (a *Analyzer) returnStmt(r ast.Return, s *scope) {
 	a.spentLeft(r.Span(), s)
 	a.exitThrough(s)
 	s.exited = true
+	a.fn.returnsNew = r.Value().Kind() == ast.KindNew
 	a.returnedReference(r.Value())
 	a.hiddenReturn(t, r.Value())
 	a.returnsMixed(r.Value(), t, s)

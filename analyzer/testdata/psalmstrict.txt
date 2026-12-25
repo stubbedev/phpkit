@@ -921,6 +921,8 @@ templatekeys.php:51:9 invalid-return-statement PsalmStrict\TemplateKeys\Items::s
 templatekeys.php:48:9 invalid-return-declaration PsalmStrict\TemplateKeys\Items::sameKeys declares the return type Traversable<TKey, TValue> but returns Traversable<array-key, TValue>
 templatekeys.php:57:9 invalid-return-statement PsalmStrict\TemplateKeys\Items::keyed returns PsalmStrict\TemplateKeys\Items<int, TValue>, declared PsalmStrict\TemplateKeys\Items<TKey, TValue>
 templatekeys.php:54:9 invalid-return-declaration PsalmStrict\TemplateKeys\Items::keyed declares the return type PsalmStrict\TemplateKeys\Items<TKey, TValue> but returns PsalmStrict\TemplateKeys\Items<int, TValue>
+templatekeys.php:69:9 invalid-return-statement PsalmStrict\TemplateKeys\Items::with returns PsalmStrict\TemplateKeys\Items<int, TValue>, declared PsalmStrict\TemplateKeys\Items<TKey|TOther, TValue>
+templatekeys.php:65:8 invalid-return-declaration PsalmStrict\TemplateKeys\Items::with declares the return type PsalmStrict\TemplateKeys\Items<TKey|TOther, TValue> but returns PsalmStrict\TemplateKeys\Items<int, TValue>
 templatekeys.php:97:9 invalid-property-assignment-value property $items of PsalmStrict\TemplateKeys\Page expects PsalmStrict\TemplateKeys\Items<TKey, TValue>, PsalmStrict\TemplateKeys\Items<int, TValue> given
 testedvalues.php:9:5 too-wide-bool App\TestedValues\Tested::constant is never false, so its type can be changed to true
 testedvalues.php:11:5 too-wide-bool App\TestedValues\Tested::literal is never false, so its type can be changed to true

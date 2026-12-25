@@ -233,6 +233,7 @@ type function struct {
 	lambda       bool
 	followed     bool
 	generator    generator
+	returnsNew   bool
 	exits        int
 	exit         *scope
 	assigns      bool
@@ -1082,7 +1083,7 @@ func (a *Analyzer) checksReturns() bool {
 	case generatorNo:
 		return true
 	case generatorNested:
-		return a.fn.closure
+		return a.fn.closure || a.infersFromValidParts() && !a.fn.returnsNew
 	}
 	return false
 }

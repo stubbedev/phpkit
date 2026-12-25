@@ -415,7 +415,7 @@ var psalmIssueTypes = []identifier{
 	{psalmUninitializedProperty, psalmUnsetProperties},
 	{psalmUninitializedReadonlyProperty, psalmUnsetProperties},
 	{psalmInitializationCheck, []Code{InitializationCheck, RedundantIsset, NonNullableCoalesce}},
-	{psalmMissingReturnStatement, append(slices.Clip(psalmReturnDeclaration), MissingReturnStatement)},
+	{psalmMissingReturnStatement, append(slices.Clip(psalmReturnDeclaration), MissingReturnStatement, MixedReturnCoercion)},
 	{psalmImplicitStringCast, []Code{ImplicitStringCast}},
 	{psalmUnresolvableConstant, []Code{UnresolvableConstant}},
 	{psalmUndefinedTypeAlias, []Code{UndefinedTypeAlias}},
