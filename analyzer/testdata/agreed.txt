@@ -261,6 +261,15 @@ bitwiseranges.php:48:16 invalid-argument argument $type of Agreed\shown expects 
 bitwiseranges.php:49:16 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int<0, 3> given
 bitwiseranges.php:50:16 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int<0, 511> given
 bitwiseranges.php:51:16 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int given
+builtnames.php:9:5 missing-iterable-value-type Agreed\Builtnames\Headers::addHeader has parameter $more with no value type in iterable type array
+builtnames.php:11:23 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 'Agreed\\Builtnames\\Mail'|'ArrayObject'|'Exception'|array{'Agreed\\Builtnames\\Text'} given
+builtnames.php:13:23 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 'Agreed\\Builtnames\\Mail'|'Agreed\\Builtnames\\Text'|'ArrayObject'|'Exception' given
+builtnames.php:15:23 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{'Agreed', 'Builtnames', 'Mail'|'Text'}|array{'ArrayObject'}|array{'Exception'} given
+builtnames.php:17:23 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 'ArrayObject'|'Exception'|'Mail'|'Text' given
+builtnames.php:19:23 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 'addArrayObject'|'addException'|'addMail'|'addText' given
+builtnames.php:22:23 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 'addMail'|'addText' given
+builtnames.php:23:9 too-many-arguments Agreed\Builtnames\Headers::addMail expects at most 2 arguments, 3 given
+builtnames.php:23:9 too-many-arguments Agreed\Builtnames\Headers::addText expects at most 2 arguments, 3 given
 callablestrings.php:10:12 undefined-variable variable $q is not defined
 callablestrings.php:10:16 invalid-argument argument $callback of usort expects callable(int, int): int, array{class-string<Agreed\Callablestrings\HB>, 'st'} given
 callresults.php:3:12 too-wide-return-type Agreed\Callresults\fun never returns Agreed\Callresults\V, so it can be removed from the return type
@@ -741,6 +750,17 @@ existencechecks.php:6:148 invalid-argument argument $type of Agreed\shown expect
 existencechecks.php:7:222 non-existent-method method Agreed\Existencechecks\O::yy() does not exist
 existencechecks.php:8:131 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, DateTime given
 existencechecks.php:13:85 invalid-argument argument #3 of callable(V, K, array<K, V>): bool expects array<K, V>, iterable<K, V> given
+explodedtexts.php:6:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{'a', 'b'}|array{'c'} given
+explodedtexts.php:7:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{'a,b'}|array{'c'} given
+explodedtexts.php:8:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{'a,b'}|array{'c'} given
+explodedtexts.php:9:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{'a', 'b,c'} given
+explodedtexts.php:10:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{'a', 'b'} given
+explodedtexts.php:11:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{} given
+explodedtexts.php:12:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{''} given
+explodedtexts.php:13:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{'a', 'b'}|array{'a;b'} given
+explodedtexts.php:14:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{'', ''}|array{';'}|array{'x'} given
+explodedtexts.php:15:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{'ArrayObject'} given
+explodedtexts.php:16:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{'a', 'b', 'a', 'b'}|array{'a', 'b', 'c'}|array{'a', 'b;a', 'b'}|array{'a', 'b;c'}|array{'c', 'a', 'b'}|array{'c', 'c'}|array{'c;a', 'b'}|array{'c;c'} given
 extensionconstants.php:4:1 non-existent-class class Ds\Key does not exist
 fibers.php:4:1 missing-type-arguments Agreed\Fibers\a has parameter $raw with generic Fiber but no type arguments
 fibers.php:4:117 invalid-argument argument $args of Fiber::start expects int, 'x' given
@@ -972,7 +992,7 @@ keyedlists.php:6:115 invalid-argument argument $p of Agreed\Keyedlists\st expect
 keyedlists.php:6:137 invalid-argument argument $p of Agreed\Keyedlists\st expects array<string, mixed>, list<array-key> given
 keyedlists.php:6:159 invalid-argument argument $p of Agreed\Keyedlists\st expects array<string, mixed>, list<mixed> given
 keyedlists.php:6:180 invalid-argument argument $p of Agreed\Keyedlists\sn expects array<non-empty-string, mixed>, list<mixed> given
-keyedlists.php:6:196 invalid-argument argument $p of Agreed\Keyedlists\st expects array<string, mixed>, non-empty-list<string> given
+keyedlists.php:6:196 invalid-argument argument $p of Agreed\Keyedlists\st expects array<string, mixed>, array{'a'} given
 keyedlists.php:6:219 invalid-argument argument $p of Agreed\Keyedlists\si expects array<int<1, max>, mixed>, list<mixed> given
 keyedlists.php:6:254 invalid-argument argument $p of Agreed\Keyedlists\st expects array<string, mixed>, array<int<0, max>, mixed> given
 keyedlists.php:11:37 missing-iterable-value-type Agreed\Keyedlists\r has parameter $raw with no value type in iterable type array

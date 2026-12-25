@@ -1052,6 +1052,7 @@ const (
 	explodeSeparatorArg = 0
 	explodeStringArg    = 1
 	explodeLimitArg     = 2
+	explodedTextsLimit  = 16
 )
 
 func explode(c Call) (types.Type, bool) {
@@ -1066,9 +1067,9 @@ func explode(c Call) (types.Type, bool) {
 	}
 	failure := flags&types.NonEmpty == 0
 	size := types.NonEmptySize
+	limit := int64(math.MaxInt64)
 	if len(c.Args) > explodeLimitArg {
-		limit, ok := c.intArg(explodeLimitArg)
-		if !ok {
+		if limit, ok = c.intArg(explodeLimitArg); !ok {
 			return types.Type{}, false
 		}
 		if limit < 0 {
@@ -1077,6 +1078,9 @@ func explode(c Call) (types.Type, bool) {
 	}
 	var kept types.StringFlags
 	if text, ok := c.arg(explodeStringArg); ok {
+		if pieces, ok := c.from.explodedTexts(separator, text, limit); ok {
+			return pieces, true
+		}
 		held, _ := types.StringFlagsOf(text)
 		kept = held & (types.Lowercase | types.Uppercase)
 	}
@@ -1085,6 +1089,42 @@ func explode(c Call) (types.Type, bool) {
 		return c.withFalse(pieces), true
 	}
 	return pieces, true
+}
+
+func (a *Analyzer) explodedTexts(separator, text types.Type, limit int64) (types.Type, bool) {
+	if separator.NumAtoms()*text.NumAtoms() > explodedTextsLimit || !allAtoms(separator, constantText) || !allAtoms(text, constantText) {
+		return types.Type{}, false
+	}
+	var listBuf [explodedTextsLimit]types.Type
+	lists := listBuf[:0]
+	for by := range separator.Atoms() {
+		for atom := range text.Atoms() {
+			if by.Literal() == token.TextNone || strings.Count(atom.Literal(), by.Literal()) >= arrayCountLimit {
+				return types.Type{}, false
+			}
+			lists = append(lists, a.explodedText(atom.Literal(), by.Literal(), limit))
+		}
+	}
+	return a.arena.Union(lists...), true
+}
+
+func (a *Analyzer) explodedText(text, by string, limit int64) types.Type {
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	for more := true; more; {
+		piece, rest := text, token.TextNone
+		more = false
+		if limit < 0 || int64(len(a.typeBuf)-mark)+1 < limit {
+			piece, rest, more = strings.Cut(text, by)
+		}
+		a.typeBuf = append(a.typeBuf, a.arena.StringLit(piece))
+		text = rest
+	}
+	pieces := a.typeBuf[mark:]
+	if limit < 0 {
+		pieces = pieces[:max(int64(len(pieces))+limit, 0)]
+	}
+	return constantList(a.arena, pieces)
 }
 
 func implode(c Call) (types.Type, bool) {
