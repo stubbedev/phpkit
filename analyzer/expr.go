@@ -564,6 +564,7 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 		if a.infersFromValidParts() {
 			a.silence(codes(MixedArrayAccess))
 		}
+		checked := a.pathHeldIn(as.Target(), s)
 		current := a.evaluate(as.Target(), s)
 		a.leaveUndefinedRead(outer)
 		held := a.checkSet(as.Target(), coalesceCheck, s)
@@ -587,6 +588,9 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 		silenced := codes(InvalidOffsetValue)
 		if isPropertyFetch(as.Target()) {
 			a.overwrite(as.Target(), assigned, s)
+			if !checked {
+				s.forgetPath(a.pathKey(as.Target()))
+			}
 			silenced = silenced.union(propertyCodes)
 		}
 		values := a.silence(silenced)
@@ -842,6 +846,7 @@ func (a *Analyzer) assignHeld(as ast.Assign, value valued, s *scope) {
 	a.linkObjectAlias(as.Target(), as.Value(), true, s)
 	if object, ok := a.objectPath(cloned(as.Value())); ok && object != name {
 		s.copyMethodGuards(s, object, name)
+		a.copyUndeclared(s, object, name, value.typ)
 	}
 	if isCall(origin) && !a.heldThrough(origin, name, s) {
 		s.hold(name, origin)

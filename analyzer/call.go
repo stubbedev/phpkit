@@ -4619,6 +4619,11 @@ func (a *Analyzer) writeProperty(k codex.Class, receiver types.Type, x access) (
 func (a *Analyzer) assignProperty(p ast.PropertyFetch, value valued, s *scope) {
 	object := a.expr(p.Object(), s)
 	a.widths.unknown = a.widths.unknown || a.anyOf(object, mayLackProperty)
+	outer := a.silent
+	if a.pathHeldIn(p.Expr(), s) {
+		outer = a.silence(undeclaredCodes)
+	}
+	defer func() { a.silent = outer }()
 	var t types.Type
 	sources := a.enterSources()
 	written := func(name string) types.Type {
@@ -4633,12 +4638,7 @@ func (a *Analyzer) assignProperty(p ast.PropertyFetch, value valued, s *scope) {
 		named := constantNames(a.dynamicProperty(p.Name(), s))
 		a.provenName(named, p.Name(), accessedProperty)
 		if !named.IsNil() {
-			outer := a.silent
-			if a.pathHeldIn(p.Expr(), s) {
-				outer = a.silence(undeclaredCodes)
-			}
 			t = a.eachName(named, written)
-			a.silent = outer
 		}
 	}
 	a.leaveSources(sources)

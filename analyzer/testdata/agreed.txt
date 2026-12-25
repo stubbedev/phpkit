@@ -1728,6 +1728,11 @@ typelessparams.php:19:5 missing-parameter-type Agreed\Typelessparams\Zz::msg has
 typelessparams.php:13:5 unknown-param-tag @param references $i, which is not a parameter
 uncertainnames.php:6:64 invalid-unset property Agreed\Uncertainnames\Open::$t cannot be unset, because a child class may give it hooks
 uncertainnames.php:10:165 impossible-condition $k['w'] is always false
+undeclaredcopies.php:18:9 non-existent-property property Agreed\Undeclaredcopies\Tok::$other does not exist
+undeclaredcopies.php:19:9 non-existent-property property Agreed\Undeclaredcopies\Tok::$other does not exist
+undeclaredcopies.php:23:23 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{} given
+undeclaredtags.php:9:73 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{} given
+undeclaredtags.php:10:58 unused-expression the result of this expression is not used
 unknownparents.php:3:1 non-existent-class class Missing\P does not exist
 unknownparents.php:4:27 outside-class-scope parent is used in Agreed\Unknownparents\C, which does not extend a class
 unknownparents.php:5:30 outside-class-scope parent is used in Agreed\Unknownparents\C, which does not extend a class

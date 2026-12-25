@@ -2390,6 +2390,29 @@ func (s *scope) copyMethodGuards(from *scope, object, to string) {
 	}
 }
 
+func (a *Analyzer) copyUndeclared(s *scope, object, to string, taken types.Type) {
+	for _, v := range s.vars {
+		if !v.path || v.maybe || !strings.HasPrefix(v.name, object) {
+			continue
+		}
+		if holder, name, ok := splitPropertyPath(v.name); ok && holder == object && a.anyOf(taken, func(atom types.Type) bool { return a.leavesUndeclared(atom, name) }) {
+			s.narrowPath(to+pathSeparator+name, v.valued)
+		}
+	}
+}
+
+func (a *Analyzer) leavesUndeclared(atom types.Type, property string) bool {
+	if atom.Kind() != types.KindNamed {
+		return false
+	}
+	k, ok := a.classNamed(atom.Class())
+	if !ok {
+		return false
+	}
+	_, declared := k.Property(property)
+	return !declared
+}
+
 func (a *Analyzer) shareMethodGuards(s, from *scope) {
 	if s.exited || from.exited {
 		return
