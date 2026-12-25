@@ -2773,14 +2773,14 @@ func (a *Analyzer) dimFetchOn(d ast.ArrayDimFetch, array types.Type, s *scope) t
 	if a.keyLeftOpen(d, array, s) {
 		a.report(typed(PossiblyUndefinedArrayIndex, d.Span(), key.String(), array))
 	}
-	if held, ok := a.pathHeld(d.Expr(), s); ok {
+	if held, ok := a.pathVariable(d.Expr(), s); ok && !a.answersAnew(array, held) {
 		if isUnknown(array) && !a.typeless(d.Array(), s) && (a.untrackedRead(d, s) || a.writesBeneathTested(d, s)) {
 			a.offsetRead(d, array, key, s)
 			a.mixedKey(array, key, d, s)
 		} else if a.creates(d.Expr()) || a.anyOf(array, isObject) {
 			a.mixedKey(array, key, d, s)
 		}
-		a.sourced = heldSource(held)
+		a.sourced = heldSource(held.valued)
 		return held.typ
 	}
 	if held, ok := a.literalPathHeld(d, key, s); ok {
@@ -2803,6 +2803,10 @@ func (a *Analyzer) writesBeneathTested(d ast.ArrayDimFetch, s *scope) bool {
 	}
 	held, ok := a.pathVariable(d.Expr(), s)
 	return ok && held.bound.tested()
+}
+
+func (a *Analyzer) answersAnew(array types.Type, held variable) bool {
+	return a.infersFromValidParts() && held.bound == boundByPresence && a.anyOf(array, isNamed)
 }
 
 func (a *Analyzer) offsetValue(at offsetSite, array, key types.Type) types.Type {

@@ -953,6 +953,17 @@ nulloffsets.php:6:31 invalid-return-declaration PsalmStrict\NullOffsets\first de
 nulloffsets.php:31:12 possibly-undefined-array-index offset 0 might not exist on string|null
 nulloffsets.php:31:5 possibly-invalid-return-statement PsalmStrict\NullOffsets\separator returns non-empty-string|null, declared string
 nulloffsets.php:27:38 invalid-return-declaration PsalmStrict\NullOffsets\separator declares the return type string but returns non-empty-string|null
+objectitems.php:16:5 invalid-return-statement ObjectItems\item returns array{T|null}, declared list<T>
+objectitems.php:8:4 invalid-return-declaration ObjectItems\item declares the return type list<T> but returns array{}|array{T|null}
+objectitems.php:28:5 possibly-invalid-return-statement ObjectItems\counted returns int|null, declared int
+objectitems.php:26:53 invalid-return-declaration ObjectItems\counted declares the return type int but returns int|null
+objectitems.php:43:5 missing-override-attribute method ObjectItems\Keyed::offsetExists() overrides an inherited member but is not marked #[Override]
+objectitems.php:48:5 missing-override-attribute method ObjectItems\Keyed::offsetGet() overrides an inherited member but is not marked #[Override]
+objectitems.php:53:5 missing-override-attribute method ObjectItems\Keyed::offsetSet() overrides an inherited member but is not marked #[Override]
+objectitems.php:57:5 missing-override-attribute method ObjectItems\Keyed::offsetUnset() overrides an inherited member but is not marked #[Override]
+objectitems.php:41:1 missing-template-parameter ArrayAccess is generic but its type arguments are not given
+objectitems.php:64:5 possibly-invalid-return-statement ObjectItems\own returns int|null, declared int
+objectitems.php:62:29 invalid-return-declaration ObjectItems\own declares the return type int but returns int|null
 offsetarguments.php:12:5 missing-override-attribute method App\OffsetArguments\Lines::offsetExists() overrides an inherited member but is not marked #[Override]
 offsetarguments.php:15:5 missing-override-attribute method App\OffsetArguments\Lines::offsetGet() overrides an inherited member but is not marked #[Override]
 offsetarguments.php:21:5 missing-override-attribute method App\OffsetArguments\Lines::offsetSet() overrides an inherited member but is not marked #[Override]
@@ -980,6 +991,7 @@ offsetarguments.php:102:24 invalid-argument argument $object of SplObjectStorage
 offsetarguments.php:105:5 mixed-array-offset the key used on $visited has an unknown type
 offsetarguments.php:105:14 invalid-argument argument $object of SplObjectStorage::offsetSet expects object|null, mixed given
 offsetarguments.php:111:13 invalid-argument argument $key of ArrayObject::offsetSet expects string|null, int given
+offsetarguments.php:112:42 non-numeric-operand + expects a number, int|null given
 offsetarguments.php:118:13 invalid-argument argument $offset of App\OffsetArguments\Lines::offsetSet expects int|null, 'first' given
 openarguments.php:51:5 invalid-return-statement OpenArguments\open returns OpenArguments\Some<S|null>, declared OpenArguments\Option<S>
 openarguments.php:45:15 unused-local-parameter OpenArguments\open never uses its parameter $given
@@ -1373,6 +1385,8 @@ reusedkeys.php:39:28 mixed-assignment $name takes a value whose type is unknown
 reusedkeys.php:50:18 mixed-array-offset the key used on $counts has an unknown type
 reusedkeys.php:50:26 invalid-argument argument $offset of ArrayAccess::offsetExists expects string, mixed given
 reusedkeys.php:50:35 mixed-array-offset the key used on $counts has an unknown type
+reusedkeys.php:50:43 invalid-argument argument $offset of ArrayAccess::offsetGet expects string, mixed given
+reusedkeys.php:50:35 non-numeric-operand + expects a number, int|null given
 reusedkeys.php:55:5 mixed-array-access offset string accessed on mixed
 reusedkeys.php:56:5 mixed-array-access offset string accessed on mixed
 reusedkeys.php:57:5 mixed-array-access offset 'a' accessed on mixed
