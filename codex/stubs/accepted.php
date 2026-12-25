@@ -3348,6 +3348,7 @@ class Locale
 class ReflectionClass
 {
     /**
+     * @param class-string|null $name
      * @param 0|2 $flags
      * @throws \ValueError
      * @throws \Error
@@ -3391,6 +3392,7 @@ class ReflectionClass
 class ReflectionFunctionAbstract
 {
     /**
+     * @param class-string|null $name
      * @param 0|2 $flags
      * @throws \ValueError
      * @throws \Error
@@ -3401,6 +3403,7 @@ class ReflectionFunctionAbstract
 class ReflectionParameter
 {
     /**
+     * @param class-string|null $name
      * @param 0|2 $flags
      * @throws \ValueError
      * @throws \Error
@@ -3411,6 +3414,7 @@ class ReflectionParameter
 class ReflectionProperty
 {
     /**
+     * @param class-string|null $name
      * @param 0|2 $flags
      * @throws \ValueError
      * @throws \Error
@@ -3430,6 +3434,7 @@ class ReflectionProperty
 class ReflectionClassConstant
 {
     /**
+     * @param class-string|null $name
      * @param 0|2 $flags
      * @throws \ValueError
      * @throws \Error
@@ -3440,6 +3445,7 @@ class ReflectionClassConstant
 class ReflectionConstant
 {
     /**
+     * @param class-string|null $name
      * @param 0|2 $flags
      * @throws \ValueError
      * @throws \Error
@@ -3557,6 +3563,7 @@ class ReflectionFunction
     /**
      * @throws \ArgumentCountError
      * @throws \TypeError
+     * @throws \Error
      */
     public function invokeArgs($args) {}
 }
@@ -3816,6 +3823,22 @@ class tidy
 
     /** @throws \ValueError */
     public function getOptDoc($option) {}
+}
+
+class ReflectionMethod
+{
+    /**
+     * @throws \ArgumentCountError
+     * @throws \TypeError
+     */
+    public function invoke($object, ...$args) {}
+
+    /**
+     * @throws \ArgumentCountError
+     * @throws \TypeError
+     * @throws \Error
+     */
+    public function invokeArgs($object, $args) {}
 }
 }
 
