@@ -5741,6 +5741,16 @@ stringconversions.php:48:31 object-to-string-conversion interpolation cannot con
 stringconversions.php:48:42 array-to-string-conversion interpolation converts array<int>|StringConversions\Texted to a string
 stringconversions.php:47:5 unread-variable variable $casts is never read
 stringconversions.php:57:5 unread-variable variable $casts is never read
+subclassofitself.php:21:16 impossible-condition is_subclass_of($this, self::class) is always false
+subclassofitself.php:19:5 too-wide-bool SubclassOfItself\Child::same is never true, so its type can be changed to false
+subclassofitself.php:33:9 impossible-condition is_subclass_of($object, Child::class) is always false
+subclassofitself.php:36:9 impossible-condition is_subclass_of($object, Child::class, false) is always false
+subclassofitself.php:39:9 impossible-condition is_subclass_of($suit, Suit::class) is always false
+subclassofitself.php:42:9 impossible-condition is_subclass_of($child, Child::class) is always false
+subclassofitself.php:45:9 impossible-condition is_subclass_of(new Base(), Base::class) is always false
+subclassofitself.php:48:9 impossible-condition is_subclass_of(Child::class, Child::class) is always false
+subclassofitself.php:51:9 redundant-condition is_subclass_of(Child::class, Base::class) is always true
+subclassofitself.php:54:9 redundant-condition is_subclass_of($object, Named::class) is always true
 subclassreceivers.php:38:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Subclassreceivers\Fulfilled<int>|Subclassreceivers\Promised<string> given
 subclassreceivers.php:39:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Subclassreceivers\Promised<int> given
 subclassreceivers.php:40:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string given

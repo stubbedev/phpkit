@@ -2255,10 +2255,32 @@ func (a *Analyzer) isSubclassTruth(args ast.ArgList, mark int) types.Truth {
 	tested, _ := a.evaluatedType(list.At(0).Value(), mark)
 	named, _ := a.evaluatedType(list.At(testedClassArgument).Value(), mark)
 	parent, _ := a.isATarget(named)
-	if a.allOf(tested, func(t types.Type) bool { return a.isOtherClass(t, parent) }) {
+	switch {
+	case a.allOf(tested, func(t types.Type) bool { return a.isOtherClass(a.testedClass(t), parent) }):
 		return types.AlwaysTruthy
+	case a.allOf(tested, func(t types.Type) bool { return a.isClassItself(a.testedClass(t), parent) }):
+		return types.AlwaysFalsy
 	}
 	return types.MaybeTruthy
+}
+
+func (a *Analyzer) testedClass(t types.Type) types.Type {
+	if t.Kind() == types.KindClassStringLit {
+		return a.arena.Instance(t.Class())
+	}
+	if class, ok := a.isATarget(t); ok {
+		return class
+	}
+	return t
+}
+
+func (a *Analyzer) isClassItself(t, other types.Type) bool {
+	if t.Kind() != types.KindNamed || other.Kind() != types.KindNamed || !t.Instance() && !a.isFinal(t) {
+		return false
+	}
+	class, known := a.classNamed(t.Class())
+	against, named := a.classNamed(other.Class())
+	return known && named && class.Name() == against.Name()
 }
 
 func (a *Analyzer) isOtherClass(t, other types.Type) bool {
