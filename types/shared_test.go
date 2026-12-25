@@ -17,6 +17,7 @@ const (
 	widening        = "widening"
 	containing      = "comparing"
 	intersecting    = "intersecting"
+	describing      = "describing"
 	errSharedGrowth = "%s a type of %d levels took %d steps, one of %d levels %d"
 )
 
@@ -67,6 +68,9 @@ func TestTypesHeldTwiceAtEveryLevelAreReadOnce(t *testing.T) {
 		},
 		intersecting: func(h *wideHierarchy, a *types.Arena, levels int) {
 			types.NewChecker(h).Intersect(a, nested(a, a.Named(selfClass, types.Exact), levels), nested(a, a.Named(parentClass, types.Exact), levels))
+		},
+		describing: func(h *wideHierarchy, a *types.Arena, levels int) {
+			h.compared += len(nested(a, a.Named(selfClass, types.Exact), levels).Describe())
 		},
 	}
 	for name, read := range reads {

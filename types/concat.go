@@ -11,7 +11,12 @@ import (
 	"github.com/stubbedev/phpkit/token"
 )
 
-const ScalarsLimit = 128
+const (
+	ScalarsLimit = 128
+	// textLimit is the length up to which Concat gives a literal text, so that
+	// a text appended to itself over and over does not fill the memory.
+	textLimit = 16384
+)
 
 const (
 	castTrue    = "1"
@@ -37,6 +42,14 @@ func (c *constantSet) add(v string) {
 		c.rest = append(c.rest, v)
 	}
 	c.count++
+}
+
+func (c constantSet) longest() int {
+	n := 0
+	for v := range c.all() {
+		n = max(n, len(v))
+	}
+	return n
 }
 
 func (c constantSet) all() iter.Seq[string] {
@@ -69,7 +82,7 @@ func (a *Arena) Concat(l, r Type) Type {
 		return a.stringsOf(right)
 	case right.emptyString():
 		return a.stringsOf(left)
-	case !left.typed && !right.typed && left.constants.count*right.constants.count <= ScalarsLimit:
+	case !left.typed && !right.typed && left.constants.count*right.constants.count <= ScalarsLimit && left.constants.longest()+right.constants.longest() <= textLimit:
 		mark := len(a.parts)
 		defer a.drop(mark)
 		for x := range left.constants.all() {
