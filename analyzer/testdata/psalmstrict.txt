@@ -110,6 +110,9 @@ declaredwrites.php:181:36 invalid-return-declaration App\DeclaredWrites\Holder::
 declaredwrites.php:209:24 possibly-invalid-argument argument $string of strlen expects string, string|null given
 declaredwrites.php:230:24 possibly-invalid-argument argument $string of strlen expects string, string|null given
 declaredwrites.php:294:25 possibly-undefined-variable variable $context might not be defined
+documentedoverrides.php:30:9 incompatible-parameter-type parameter $weeks of DocumentedOverrides\Narrowed::plus accepts int, which does not cover the overridden float|int
+documentedoverrides.php:37:27 incompatible-parameter-type parameter $weeks of DocumentedOverrides\Narrowed::minus accepts int, which does not cover the overridden float|int
+documentedoverrides.php:42:31 incompatible-parameter-type parameter $time of DocumentedOverrides\Narrowed::at accepts int, which does not cover the overridden int|string
 dynamicmembers.php:44:5 missing-type-arguments DynamicMembers\Reads::known has parameter $value with generic ArrayObject but no type arguments
 dynamicmembers.php:9:9 dynamic-name-access a method is accessed by a dynamic name
 dynamicmembers.php:9:9 mixed-method-call method $name() called on mixed

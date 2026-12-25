@@ -456,10 +456,22 @@ func (a *Analyzer) ancestorMethod(anc codex.ClassLike, name string) (codex.Class
 		return codex.Class{}, codex.Lookup{}, false
 	}
 	look, ok := ak.Method(name)
-	if !ok || look.Visibility() == symbols.Private || look.Member().Origin() != codex.Declared || !strings.EqualFold(look.Declaring().Name(), anc.Name()) {
+	if !ok || look.Visibility() == symbols.Private || look.Member().Origin() != codex.Declared && !a.forwardsDocumented(ak, look.Member()) || !strings.EqualFold(look.Declaring().Name(), anc.Name()) {
 		return codex.Class{}, codex.Lookup{}, false
 	}
 	return ak, look, true
+}
+
+func (a *Analyzer) forwardsDocumented(k codex.Class, m codex.Member) bool {
+	if m.Origin() != codex.PseudoMethod || !a.infersFromValidParts() || k.Decl().Kind() != symbols.Class {
+		return false
+	}
+	kind := MethodCall
+	if m.Flags()&symbols.Static != 0 {
+		kind = StaticCall
+	}
+	forward, ok := k.Method(magicCalls[kind])
+	return ok && !a.cb.Builtin(forward.Member().File())
 }
 
 func (a *Analyzer) overrides(k codex.Class, look codex.Lookup, head ast.Span, broken bool) {
@@ -665,13 +677,24 @@ func (a *Analyzer) compatible(k codex.Class, look codex.Lookup, ak codex.Class, 
 	}
 	for i := range min(m.NumParams(), p.NumParams()) {
 		child, inherited := look.ParamType(a.arena, i), a.inContext(k, ak, parent.ParamType(a.arena, i))
+		stated := !m.Param(i).DocType().IsNil()
+		if !stated && p.Origin() == codex.PseudoMethod && !m.Param(i).Native().IsNil() {
+			child, stated = look.InClass(a.arena, m.Param(i).Native()), true
+		}
 		if nativeOnly {
 			child, inherited = a.arena.Import(m.Param(i).Native()), a.arena.Import(p.Param(i).Native())
 		}
-		if a.disjointSignatures(child, inherited) || !constructs && a.breaksInvariance(child, inherited) || !constructs && !m.Param(i).DocType().IsNil() && a.exceedsSignature(child, inherited) {
-			a.report(Issue{Code: IncompatibleParameterType, Span: head, subject: subject, name: m.Param(i).Name(), types: [2]types.Type{child, inherited}})
+		if a.disjointSignatures(child, inherited) || !constructs && (a.breaksInvariance(child, inherited) || stated && a.exceedsSignature(child, inherited)) {
+			a.report(Issue{Code: IncompatibleParameterType, Span: a.parameterSpan(m, i, head), subject: subject, name: m.Param(i).Name(), types: [2]types.Type{child, inherited}})
 		}
 	}
+}
+
+func (a *Analyzer) parameterSpan(m codex.Member, i int, head ast.Span) ast.Span {
+	if a.infersFromValidParts() && head == memberHead(m) {
+		return m.Param(i).Span()
+	}
+	return head
 }
 
 func (a *Analyzer) markedOverride(groups ast.Nodes[ast.AttributeGroup]) bool {
