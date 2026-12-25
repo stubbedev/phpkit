@@ -396,3 +396,9 @@ psalm vendor/symfony/console/Attribute/Ask.php 77 InvalidScope reboundscopes.php
 psalm vendor/symfony/error-handler/Debug.php 33 DeprecatedFunction defaultsettings.php
 psalm vendor/symfony/error-handler/Debug.php 34 DeprecatedFunction defaultsettings.php
 psalm vendor/symfony/http-foundation/Response.php 368 UndefinedFunction unsupportedinformation.php
+psalm vendor/symfony/finder/Glob.php 72 InvalidOperand addedflags.php ints and floats
+psalm vendor/symfony/finder/Glob.php 132 InvalidOperand addedflags.php ints and floats
+psalm vendor/symfony/string/AbstractUnicodeString.php 400 PossiblyNullArgument typedproperties.php Argument 3 of preg_replace
+psalm vendor/symfony/string/ByteString.php 343 PossiblyNullArgument typedproperties.php Argument 3 of preg_replace
+psalm vendor/guzzlehttp/psr7/src/Stream.php 43 DocblockTypeContradiction nonresources.php
+psalm vendor/symfony/console/Output/StreamOutput.php 45 DocblockTypeContradiction nonresources.php
