@@ -2599,12 +2599,19 @@ func (a *Analyzer) callValue(callable types.Type, args []argument, at ast.Span, 
 }
 
 func (a *Analyzer) callableUnionArity(callables types.Type, args []argument, at ast.Span, who subject) {
-	if a.features&FeatureCheckCallableUnions == 0 || !callables.IsUnion() || spreads(args) {
+	if a.features&FeatureCheckCallableUnions == 0 || spreads(args) {
+		return
+	}
+	members := callables
+	switch {
+	case isUnknown(callables):
+		members = callables.KnownParts()
+	case !callables.IsUnion():
 		return
 	}
 	mark := len(a.params)
 	defer func() { a.params = a.params[:mark] }()
-	for atom := range callables.Atoms() {
+	for atom := range members.Atoms() {
 		params, known := a.signatureParams(atom)
 		if !known {
 			continue
@@ -3618,7 +3625,8 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 		if object.IsNil() {
 			return object
 		}
-		if classes := object.KnownClasses(); a.infersFromValidParts() && !classes.IsNil() {
+		if known := object.KnownParts(); a.infersFromValidParts() && a.anyOf(known, isNamed) {
+			classes := a.filter(known, isNamed)
 			reported := len(a.issues)
 			a.objectOfUnknownClass(classes, at, s)
 			known := a.orMixed(a.onObjects(classes, false, at, x, s))

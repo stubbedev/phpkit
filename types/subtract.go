@@ -202,7 +202,7 @@ func (c *Checker) minusAtom(dst *Arena, x, r Type) Type {
 		}
 		return dst.mixedWithout(nonNull, dst.Import(x.Subtracted()))
 	case xk == KindMixed && subtractable.has(rk) && c.inMixed(x.Mixed(), r):
-		return dst.knowing(dst.mixedWithout(x, dst.subtractedWith(x, r)), c.subtract(dst, x.KnownClasses(), r, nil))
+		return dst.knowing(dst.mixedWithout(x, dst.subtractedWith(x, r)), c.subtract(dst, x.KnownParts(), r, nil))
 	case xk == KindObject && objectSubtractable.has(rk):
 		return dst.objectWithout(dst.subtractedWith(x, r))
 	case xk == KindShape && !x.NonEmpty() && IsEmptyShape(r):

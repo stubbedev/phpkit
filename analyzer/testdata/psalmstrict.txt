@@ -934,6 +934,21 @@ opentemplates.php:39:35 redundant-condition $x !== null is always true
 overfedcallables.php:21:16 too-many-arguments (Closure(): true)|callable expects at most 0 arguments, 1 given
 overfedcallables.php:28:16 too-many-arguments (Closure(object): bool)|Closure expects at most 1 arguments, 2 given
 overfedcallables.php:33:16 too-many-arguments Closure|PsalmStrict\OverfedCallables\Sequence expects at most 0 arguments, 2 given
+overfedmixed.php:11:17 disallowed-construct the short ternary operator is not allowed
+overfedmixed.php:13:16 possibly-invalid-function-call invoking mixed, which might not be callable
+overfedmixed.php:13:16 too-many-arguments mixed expects at most 0 arguments, 1 given
+overfedmixed.php:11:9 mixed-assignment $test takes a value whose type is unknown
+overfedmixed.php:22:16 possibly-invalid-function-call invoking mixed, which might not be callable
+overfedmixed.php:22:16 too-many-arguments mixed expects at most 1 arguments, 2 given
+overfedmixed.php:27:17 disallowed-construct the short ternary operator is not allowed
+overfedmixed.php:29:16 possibly-invalid-function-call invoking mixed, which might not be callable
+overfedmixed.php:27:9 mixed-assignment $test takes a value whose type is unknown
+overfedmixed.php:34:17 disallowed-construct the short ternary operator is not allowed
+overfedmixed.php:37:16 possibly-invalid-function-call invoking mixed|null, which might not be callable
+overfedmixed.php:34:9 mixed-assignment $test takes a value whose type is unknown
+overfedmixed.php:42:17 disallowed-construct the short ternary operator is not allowed
+overfedmixed.php:44:16 mixed-method-call method name() called on mixed
+overfedmixed.php:42:9 mixed-assignment $test takes a value whose type is unknown
 oversizedlists.php:15:9 invalid-property-assignment-value property $callbacks of PsalmStrict\OversizedLists\Table expects array<callable>, non-empty-list<'strlen'|null> given
 partlyarrayoperands.php:8:10 invalid-operand + on int|list<int> and 1
 partlyarrayoperands.php:9:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used

@@ -99,7 +99,7 @@ func (a *Arena) explicitMixed(k MixedKind) Type {
 }
 
 func (a *Arena) mixedWithout(m, subtracted Type) Type {
-	return a.add(node{kind: KindMixed, aux: uint8(m.Mixed()), flags: m.n().flags & mixedOrigin, a: uint32(a.own(subtracted)), e: a.knownClasses(m)})
+	return a.add(node{kind: KindMixed, aux: uint8(m.Mixed()), flags: m.n().flags & mixedOrigin, a: uint32(a.own(subtracted)), e: a.knownParts(m)})
 }
 
 func (a *Arena) objectWithout(subtracted Type) Type {
@@ -112,11 +112,11 @@ func (a *Arena) mixedBesides(m, other Type) Type {
 		origin = flagUnresolved
 	}
 	origin |= (m.n().flags | other.n().flags) & joinedOrigin
-	return a.add(node{kind: KindMixed, aux: uint8(m.Mixed()), flags: origin, a: m.n().a, e: a.knownClasses(m, other)})
+	return a.add(node{kind: KindMixed, aux: uint8(m.Mixed()), flags: origin, a: m.n().a, e: a.knownParts(m, other)})
 }
 
 func (a *Arena) WithOrigin(t, source Type) Type {
-	return a.add(node{kind: KindMixed, aux: uint8(t.Mixed()), flags: joinedIn(t.Mixed(), source.n().flags&mixedOrigin|t.n().flags&joinedOrigin), a: t.n().a, e: a.knownClasses(source)})
+	return a.add(node{kind: KindMixed, aux: uint8(t.Mixed()), flags: joinedIn(t.Mixed(), source.n().flags&mixedOrigin|t.n().flags&joinedOrigin), a: t.n().a, e: a.knownParts(source)})
 }
 
 func (a *Arena) keepOrigin(t, source Type) Type {

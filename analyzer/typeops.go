@@ -1311,6 +1311,8 @@ func convertsItself(k codex.Class) bool {
 	return ok
 }
 
+func isNamed(t types.Type) bool { return t.Kind() == types.KindNamed }
+
 func isObject(t types.Type) bool {
 	switch t.Kind() {
 	case types.KindNamed, types.KindObject, types.KindIntersection:

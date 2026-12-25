@@ -43,7 +43,7 @@ func (a *Arena) MixedItem(item, container Type) Type {
 
 func (a *Arena) joinedMixed(m Type, joined flag, with ...Type) Type {
 	joined = joinedIn(m.Mixed(), joined)
-	known := a.knownClasses(with...)
+	known := a.knownParts(with...)
 	if m.n().flags|joined == m.n().flags && m.n().e == known {
 		return m
 	}
@@ -57,29 +57,32 @@ func joinedIn(m MixedKind, origin flag) flag {
 	return origin
 }
 
-func (t Type) KnownClasses() Type {
+func (t Type) KnownParts() Type {
 	if !t.Joined() {
 		return Type{}
 	}
 	return t.child(t.n().e)
 }
 
-func (a *Arena) knowing(m, classes Type) Type {
+func (a *Arena) knowing(m, parts Type) Type {
 	n := *m.n()
-	n.e = a.knownClasses(classes)
+	n.e = a.knownParts(parts)
 	return a.add(n)
 }
 
-func (a *Arena) knownClasses(ts ...Type) uint32 {
+func (a *Arena) knownParts(ts ...Type) uint32 {
 	mark := len(a.parts)
 	defer a.drop(mark)
 	for _, t := range ts {
-		if known := t.KnownClasses(); !known.IsNil() {
+		if known := t.KnownParts(); !known.IsNil() {
 			a.parts = append(a.parts, known)
 		}
 		for atom := range t.Atoms() {
-			if atom.Kind() == KindNamed && atom.Len() == 0 {
+			switch {
+			case atom.Kind() == KindNamed && atom.Len() == 0:
 				a.parts = append(a.parts, a.Named(atom.Class(), Exact))
+			case a.signed && atom.Kind() == KindCallable && atom.HasSignature():
+				a.parts = append(a.parts, atom)
 			}
 		}
 	}
