@@ -3599,6 +3599,22 @@ membershipkinds.php:6:12 invalid-argument argument $values of PHPStan\dumpType e
 membershipkinds.php:7:53 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 'b' given
 membershipkinds.php:7:73 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int<min, -1>|int<1, max> given
 membershipkinds.php:12:24 non-boolean-condition ! expects a boolean, int|false given
+memcachecallbacks.php:7:5 incorrect-name-case addserver is written as addServer
+memcachecallbacks.php:8:5 incorrect-name-case addserver is written as addServer
+memcachecallbacks.php:9:5 incorrect-name-case setserverparams is written as setServerParams
+memcachecallbacks.php:10:5 incorrect-name-case setfailurecallback is written as setFailureCallback
+memcachecallbacks.php:11:5 incorrect-name-case addserver is written as addServer
+memcachecallbacks.php:18:5 incorrect-name-case addserver is written as addServer
+memcachecallbacks.php:18:31 invalid-argument argument $persistent of Memcache::addserver expects bool, 1 given
+memcachecallbacks.php:18:34 invalid-argument argument $weight of Memcache::addserver expects int, true given
+memcachecallbacks.php:18:53 invalid-argument argument $failure_callback of Memcache::addserver expects callable|null, 'nope' given
+memcachecallbacks.php:19:5 incorrect-name-case setserverparams is written as setServerParams
+memcachecallbacks.php:19:50 invalid-argument argument $failure_callback of Memcache::setserverparams expects callable|null, 'nope' given
+memcachecallbacks.php:20:41 invalid-argument argument $tcp_port of memcache_add_server expects bool, 0 given
+memcachecallbacks.php:20:44 invalid-argument argument $persistent of memcache_add_server expects int, true given
+memcachecallbacks.php:20:56 invalid-argument argument $retry_interval of memcache_add_server expects bool, 15 given
+memcachecallbacks.php:20:60 invalid-argument argument $status of memcache_add_server expects callable|null, true given
+memcachecallbacks.php:21:61 invalid-argument argument $failure_callback of memcache_set_server_params expects callable|null, 'nope' given
 methodassertions.php:30:7 impossible-condition $c->isNotEmpty() is always false
 methodassertions.php:31:7 impossible-condition $n->isNotEmpty() is always false
 methodassertions.php:34:7 redundant-condition $i->has($z) is always true

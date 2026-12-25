@@ -839,6 +839,17 @@ function lzf_compress($data) {}
 /** @return array|false */
 function mailparse_uudecode_all($fp) {}
 
+/**
+ * @param int $port
+ * @param bool $tcp_port
+ * @param int $persistent
+ * @param float $weight
+ * @param int $timeout
+ * @param bool $retry_interval
+ * @param callable|null $status
+ */
+function memcache_add_server($memcache, $host, $port, $tcp_port, $persistent, $weight, $timeout, $retry_interval, $status, $failure_callback) {}
+
 /** @return ($errors_and_or_warnings is 0|1|2 ? array|null : false) */
 function sqlsrv_errors($errors_and_or_warnings = SQLSRV_ERR_ALL) {}
 
@@ -897,6 +908,24 @@ class EvLoop
      * @param callable $callback
      */
     public function periodic($offset, $interval, $reschedule_cb, $callback, $data, $priority) {}
+}
+
+class MemcachePool
+{
+    /** @param float $timeout */
+    public function addserver($host, $tcp_port, $udp_port, $persistent, $weight, $timeout, $retry_interval, $status): bool {}
+
+    /** @param callable|null $failure_callback */
+    public function setserverparams(string $host, int $tcp_port, float $timeout, int $retry_interval, bool $status, $failure_callback): bool {}
+}
+
+class Memcache extends MemcachePool
+{
+    /**
+     * @param float $timeout
+     * @param callable|null $failure_callback
+     */
+    public function addserver($host, $tcp_port, $persistent, $weight, $timeout, $retry_interval, $status, $failure_callback): bool {}
 }
 
 class ZMQContext

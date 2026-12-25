@@ -1,0 +1,24 @@
+<?php
+
+namespace {
+
+class Pool
+{
+    /**
+     * @param int $tcp_port
+     * @param bool $keep
+     * @param bool $status
+     */
+    public function add($host, $tcp_port = 1, $udp_port = \UNKNOWN, $keep = true, $status = true) {}
+    /**
+     * @param null|callable $failed
+     * @param array|null $options
+     */
+    public function configure(string $host, $failed = null, $options = null) {}
+}
+
+/**
+ * @param callable $failed
+ */
+function pool_add($pool, $host, $failed) {}
+}

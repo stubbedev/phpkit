@@ -35,6 +35,9 @@ const (
 	extensionsFixture = "testdata/extensions.php"
 	extensionsGolden  = "testdata/extensions.txt"
 	fixtureExtension  = "amqp/"
+	statedFixture     = "testdata/stated.php"
+	reflectedFixture  = "testdata/reflected.php"
+	correctedGolden   = "testdata/corrected.txt"
 )
 
 func TestMissingMembers(t *testing.T) {
@@ -135,4 +138,17 @@ func TestExtensionMembersByVersion(t *testing.T) {
 		print(v.String(), e.added(b, v))
 	}
 	golden.Check(t, extensionsGolden, out.String())
+}
+
+func TestCorrectedParameters(t *testing.T) {
+	read := func(path string) []*decl {
+		decls, err := readStubs(path, readFixture(t, path), target)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return decls
+	}
+	var p printer
+	p.file(newReflected(read(reflectedFixture)).correct(read(statedFixture), newPresence()))
+	golden.Check(t, correctedGolden, p.b.String())
 }

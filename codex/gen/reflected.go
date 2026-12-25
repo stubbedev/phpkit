@@ -182,8 +182,12 @@ func (c *callable) correct(actual *callable) {
 		if _, value, given := strings.Cut(p.text, assign); given && strings.HasSuffix(now.text, unknownDefault) {
 			now.text = strings.TrimSuffix(now.text, unknownDefault) + assign + value
 		}
-		if p.native != token.TextNone && now.native == token.TextNone && !tagged(tags, roleParam, at) {
+		switch {
+		case p.native == token.TextNone || now.native != token.TextNone:
+		case !tagged(tags, roleParam, at):
 			tags = append(tags, tag{kind: phpdoc.TagParam, role: roleParam, index: at, name: phpdoc.TagParam.String(), text: p.native})
+		case statesNull(p.native):
+			admitNull(tags, at)
 		}
 	}
 	if c.native != token.TextNone && actual.native == token.TextNone && !tagged(tags, roleReturn, 0) {
@@ -195,10 +199,26 @@ func (c *callable) correct(actual *callable) {
 // moved gives the position PHP has the parameter at: that of its name, or the
 // same one when PHP names it otherwise.
 func (c *callable) moved(from int, params []param) int {
-	if at := slices.IndexFunc(params, func(p param) bool { return p.name == c.params[from].name }); at >= 0 {
+	at := slices.IndexFunc(params, func(p param) bool { return p.name == c.params[from].name })
+	switch {
+	case at >= 0:
 		return at
+	case from < len(params) && slices.ContainsFunc(c.params, func(p param) bool { return p.name == params[from].name }):
+		return len(params)
 	}
 	return from
+}
+
+func statesNull(text string) bool {
+	return text[0] == token.CharQuestion || slices.Contains(strings.Split(text, phpdoc.TextUnion), token.TextNull)
+}
+
+func admitNull(tags []tag, index int) {
+	for i := range tags {
+		if t := &tags[i]; t.role == roleParam && t.index == index && !statesNull(t.text) {
+			t.text = token.TextNull + phpdoc.TextUnion + t.text
+		}
+	}
 }
 
 func tagged(tags []tag, r role, index int) bool {
