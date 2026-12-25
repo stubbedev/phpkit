@@ -40,7 +40,7 @@ func (a *Analyzer) referencesOf(params []parameter, body ast.Block) *references 
 		if next.out {
 			next.declared = p.out
 		}
-		next.declared = a.expand(a.orMixed(next.declared))
+		next.declared = a.branches(a.expand(a.orMixed(next.declared)))
 		refs.params = append(refs.params, next)
 	}
 	return refs
