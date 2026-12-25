@@ -3514,6 +3514,19 @@ class Redis
 
     /** @throws \ValueError */
     public function popen($host, $port, $timeout, $persistent_id, $retry_interval, $read_timeout, $context) {}
+
+    /** @throws \ValueError */
+    public function connect($host, $port, $timeout, $persistent_id, $retry_interval, $read_timeout, $context) {}
+
+    /** @throws \ValueError */
+    public function pconnect($host, $port, $timeout, $persistent_id, $retry_interval, $read_timeout, $context) {}
+
+    /**
+     * @param scalar|null $value
+     * @throws \ErrorException
+     * @throws \Error
+     */
+    public function setOption($option, $value) {}
 }
 
 class SNMP
@@ -3839,6 +3852,16 @@ class ReflectionMethod
      * @throws \Error
      */
     public function invokeArgs($object, $args) {}
+}
+
+class RedisCluster
+{
+    /**
+     * @param scalar|null $value
+     * @throws \ErrorException
+     * @throws \Error
+     */
+    public function setOption($option, $value) {}
 }
 }
 
@@ -4409,6 +4432,13 @@ class Cluster
      * @param int<0, 2147483> $command_timeout
      */
     public function __construct($name, $seeds, $connect_timeout, $command_timeout, $persistent, $auth, $context) {}
+
+    /**
+     * @param scalar|null $value
+     * @throws \ErrorException
+     * @throws \Error
+     */
+    public function setOption($option, $value) {}
 }
 
 class Relay
@@ -4419,6 +4449,13 @@ class Relay
      * @param int<0, 2147483> $command_timeout
      */
     public function __construct($host, $port, $connect_timeout, $command_timeout, $context, $database) {}
+
+    /**
+     * @param scalar|null $value
+     * @throws \ErrorException
+     * @throws \Error
+     */
+    public function setOption($option, $value) {}
 }
 
 class Sentinel
@@ -4434,7 +4471,10 @@ class Sentinel
 
 class Table
 {
-    /** @param null $to */
+    /**
+     * @param int<0, max> $from
+     * @param null $to
+     */
     public static function getMetrics($key, $from, $to, $namespace) {}
 
     /**

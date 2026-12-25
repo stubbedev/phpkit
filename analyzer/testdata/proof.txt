@@ -854,6 +854,11 @@ raised.php:141:5 uncaught-error Error can be thrown here, and nothing catches or
 raised.php:142:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 raised.php:143:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 raised.php:145:5 uncaught-error TypeError can be thrown here, and nothing catches or declares it
+redisoptions.php:3:64 unproven-call nothing shows that Redis::setOption accepts these arguments
+redisoptions.php:3:64 uncaught-error Error can be thrown here, and nothing catches or declares it
+redisoptions.php:5:70 unproven-call nothing shows that Relay\Relay::setOption accepts these arguments
+redisoptions.php:5:70 uncaught-error Error can be thrown here, and nothing catches or declares it
+redisoptions.php:6:62 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 referencedwrites.php:16:18 unproven-write a write through a reference leaves $this->leaves holding list<ReferencedWrites\Leaf|ReferencedWrites\Node>, declared list<ReferencedWrites\Leaf>
 referencedwrites.php:30:19 unproven-write a write through a reference leaves $this->counts holding non-empty-array<int, 'many'|int>, declared array<int, int>
 reflectedcalls.php:4:51 uncaught-error Error can be thrown here, and nothing catches or declares it
