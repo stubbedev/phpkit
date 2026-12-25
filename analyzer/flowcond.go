@@ -67,7 +67,7 @@ func (a *Analyzer) conclude(e ast.Expr, t types.Type, mark int, s *scope) (types
 		if a.checked(e) {
 			a.condition(e, truth)
 		}
-		if a.asksVersion(e) {
+		if a.asksVersion(e) || t.Kind() == types.KindVoid {
 			return t, openDecision
 		}
 	case ast.KindTernary:
@@ -760,7 +760,11 @@ func (a *Analyzer) callTruth(e ast.Expr, mark int, s *scope) types.Truth {
 		}
 	}
 	call, ok := a.asserting.at(e.ID())
-	if !ok || !call.asserts || !a.allOf(a.branches(call.declared.member.Type()), isBoolean) {
+	if !ok || !call.asserts {
+		return types.MaybeTruthy
+	}
+	want, tells := a.toldBy(call.declared.member.Type())
+	if !tells {
 		return types.MaybeTruthy
 	}
 	site := callSiteOf(e)
@@ -773,8 +777,8 @@ func (a *Analyzer) callTruth(e ast.Expr, mark int, s *scope) types.Truth {
 	assertedMark := len(a.flow.asserted)
 	truth, seen := types.AlwaysTruthy, false
 	kindExists, autoloads := classExistsKinds[token.ToLowerASCII(call.declared.member.Name())]
-	for _, target := range a.asserted(call, site, argTypes, codex.AssertsIfTrue) {
-		if target.kind != codex.AssertsIfTrue || target.equality && !autoloads {
+	for _, target := range a.asserted(call, site, argTypes, want) {
+		if target.kind != want || target.equality && !autoloads {
 			continue
 		}
 		seen = true
@@ -810,7 +814,7 @@ func (a *Analyzer) callTruth(e ast.Expr, mark int, s *scope) types.Truth {
 		}
 	}
 	a.flow.asserted = a.flow.asserted[:assertedMark]
-	member, membered := a.memberTruth(call, site, argTypes, s)
+	member, membered := a.memberTruth(call, site, argTypes, s, want)
 	truth, seen = both(truth, member), seen || membered
 	a.typeBuf = a.typeBuf[:typeMark]
 	if autoloads && len(argTypes) > 0 && a.namesOtherKind(argTypes[0], kindExists) {
@@ -836,6 +840,13 @@ func (a *Analyzer) testable(e ast.Expr, test codex.Member) bool {
 		return false
 	}
 	return true
+}
+
+func (a *Analyzer) toldBy(returned types.Type) (want codex.AssertKind, tells bool) {
+	if !returned.IsNil() && returned.Kind() == types.KindVoid {
+		return codex.Asserts, true
+	}
+	return codex.AssertsIfTrue, a.allOf(a.branches(returned), isBoolean)
 }
 
 // assertsEquality tells whether the outcome of a call narrows its argument only
@@ -864,9 +875,9 @@ func both(x, y types.Truth) types.Truth {
 	return x
 }
 
-func (a *Analyzer) memberTruth(call asserting, site callSite, argTypes []types.Type, s *scope) (truth types.Truth, seen bool) {
+func (a *Analyzer) memberTruth(call asserting, site callSite, argTypes []types.Type, s *scope, want codex.AssertKind) (truth types.Truth, seen bool) {
 	truth = types.AlwaysTruthy
-	for target := range a.memberTargets(call, site, argTypes, codex.AssertsIfTrue) {
+	for target := range a.memberTargets(call, site, argTypes, want) {
 		if target.equality {
 			continue
 		}

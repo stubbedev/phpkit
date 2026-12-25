@@ -5757,6 +5757,21 @@ sentclosures.php:23:112 invalid-argument argument $type of Closure(string): true
 sentclosures.php:24:87 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string given
 sentclosures.php:24:114 possibly-invalid-argument argument $type of Closure(string): true expects string, string|null given
 sentclosures.php:25:83 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string given
+settledasserts.php:74:5 missing-return-type SettledAsserts\Assert::untyped has no return type
+settledasserts.php:106:5 redundant-condition Assert::notNull($a) is always true
+settledasserts.php:111:5 redundant-condition Assert::int($a) is always true
+settledasserts.php:112:5 redundant-condition assertInt($a) is always true
+settledasserts.php:113:5 redundant-condition Assert::instance($o, \stdClass::class) is always true
+settledasserts.php:114:5 redundant-condition $assert->held($a) is always true
+settledasserts.php:115:5 redundant-condition Assert::both($a, $o) is always true
+settledasserts.php:121:9 impossible-condition Assert::int($a) is always false
+settledasserts.php:123:9 impossible-condition Assert::notNull($b) is always false
+settledasserts.php:130:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
+settledasserts.php:132:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
+settledasserts.php:148:5 redundant-condition Assert::int($a) is always true
+settledasserts.php:154:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
+settledasserts.php:161:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
+settledasserts.php:166:43 redundant-condition Assert::int($a) is always true
 settledpromises.php:9:9 non-boolean-condition ! expects a boolean, list<string>|null given
 settledpromises.php:12:21 possibly-invalid-argument argument $value of count expects array<int<0, max>, string>|Countable, non-empty-list<string>|null given
 settledpromises.php:12:40 possibly-invalid-argument argument $value of count expects array<int<0, max>, string>|Countable, list<string>|null given
