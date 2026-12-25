@@ -94,7 +94,7 @@ func (runtimeReturning) ReturnType(c Call) (types.Type, bool) {
 }
 
 func quotientAndRemainder(ar *types.Arena) types.Type {
-	number := ar.Class(classGMP)
+	number := ar.Class(token.TextGMP)
 	return ar.Shape(types.ShapeSpec{Items: []types.Type{ar.ShapeItem(ar.IntLit(0), number, false), ar.ShapeItem(ar.IntLit(1), number, false)}, List: true})
 }
 

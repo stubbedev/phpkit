@@ -6893,6 +6893,126 @@ failingoperations.php:42:33 invalid-operand + on string and 1
 failingoperations.php:41:34 unused-foreach-key foreach key $k is never read
 failingoperations.php:48:33 invalid-operand + on T and 1
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+8:15 enforced string $xml
+10:37 $xml => string
+10:15 simplexml_load_string($xml) => SimpleXMLElement|false
+10:15 enforced simplexml_load_string($xml)
+10:5 $loaded = simplexml_load_string($xml) => SimpleXMLElement|false
+10:5 scope $xml: string
+11:30 enforced \SimpleXMLElement|\GMP|null $object
+12:13 $object => GMP|SimpleXMLElement|null
+13:20 'true: ' => 'true: '
+13:31 $object => GMP|SimpleXMLElement
+13:20 'true: ' . $object => non-falsy-string
+13:13 scope $object: GMP|SimpleXMLElement
+12:22 scope $object: GMP|SimpleXMLElement
+12:9 scope $object: GMP|SimpleXMLElement|null
+16:16 $object => GMP|SimpleXMLElement|null
+16:28 null => null
+16:16 $object === null => bool
+16:35 'nothing' => 'nothing'
+16:47 'false: ' => 'false: '
+16:59 $object => GMP|SimpleXMLElement
+16:59 $object::class => GMP::class|class-string<SimpleXMLElement>
+16:47 'false: ' . $object::class => non-falsy-string
+16:16 $object === null ? 'nothing' : 'false: ' . $object::class => non-falsy-string
+16:9 scope $object: GMP|SimpleXMLElement|null
+11:13 static function (\SimpleXMLElement|\GMP|null $object): string {
+        if ($object) {
+            return 'true: ' . $object;
+        }
+
+        return $object === null ? 'nothing' : 'false: ' . $object::class;
+    } => static-Closure(GMP|SimpleXMLElement|null $object): non-falsy-string
+11:5 $told = static function (\SimpleXMLElement|\GMP|null $object): string {
+        if ($object) {
+            return 'true: ' . $object;
+        }
+
+        return $object === null ? 'nothing' : 'false: ' . $object::class;
+    } => static-Closure(GMP|SimpleXMLElement|null $object): non-falsy-string
+11:5 scope $xml: string, $loaded: SimpleXMLElement|false
+20:9 $told => static-Closure(GMP|SimpleXMLElement|null $object): non-falsy-string
+20:37 '<a/>' => '<a/>'
+20:15 new \SimpleXMLElement('<a/>') => SimpleXMLElement
+20:9 $told(new \SimpleXMLElement('<a/>')) => non-falsy-string
+21:9 $told => static-Closure(GMP|SimpleXMLElement|null $object): non-falsy-string
+21:37 '<a>1</a>' => '<a>1</a>'
+21:15 new \SimpleXMLElement('<a>1</a>') => SimpleXMLElement
+21:9 $told(new \SimpleXMLElement('<a>1</a>')) => non-falsy-string
+22:9 $told => static-Closure(GMP|SimpleXMLElement|null $object): non-falsy-string
+22:24 '<a/>' => '<a/>'
+22:15 new Feed('<a/>') => Inspect\FalsyObjects\Feed
+22:9 $told(new Feed('<a/>')) => non-falsy-string
+23:9 $told => static-Closure(GMP|SimpleXMLElement|null $object): non-falsy-string
+23:24 0 => 0
+23:15 gmp_init(0) => GMP
+23:15 enforced gmp_init(0)
+23:9 $told(gmp_init(0)) => non-falsy-string
+24:9 $told => static-Closure(GMP|SimpleXMLElement|null $object): non-falsy-string
+24:24 2 => 2
+24:15 gmp_init(2) => GMP
+24:15 enforced gmp_init(2)
+24:9 $told(gmp_init(2)) => non-falsy-string
+25:9 $told => static-Closure(GMP|SimpleXMLElement|null $object): non-falsy-string
+25:15 null => null
+25:9 $told(null) => non-falsy-string
+26:9 $told => static-Closure(GMP|SimpleXMLElement|null $object): non-falsy-string
+26:16 $loaded => SimpleXMLElement|false
+26:15 !$loaded => bool
+26:26 null => null
+26:33 $loaded => SimpleXMLElement
+26:15 !$loaded ? null : $loaded => SimpleXMLElement|null
+26:9 $told(!$loaded ? null : $loaded) => non-falsy-string
+19:12 [
+        $told(new \SimpleXMLElement('<a/>')),
+        $told(new \SimpleXMLElement('<a>1</a>')),
+        $told(new Feed('<a/>')),
+        $told(gmp_init(0)),
+        $told(gmp_init(2)),
+        $told(null),
+        $told(!$loaded ? null : $loaded),
+    ] => array{non-falsy-string, non-falsy-string, non-falsy-string, non-falsy-string, non-falsy-string, non-falsy-string, non-falsy-string}
+19:5 scope $xml: string, $loaded: SimpleXMLElement|false, $told: static-Closure(GMP|SimpleXMLElement|null $object): non-falsy-string
+31:18 enforced string $name
+33:35 '<a/>' => '<a/>'
+33:13 new \SimpleXMLElement('<a/>') => SimpleXMLElement
+33:5 $none = new \SimpleXMLElement('<a/>') => SimpleXMLElement
+33:5 scope $name: string
+34:22 '<' => '<'
+34:28 'a/>' => 'a/>'
+34:22 '<' . 'a/>' => '<a/>'
+34:13 new Feed('<' . 'a/>') => Inspect\FalsyObjects\Feed
+34:5 $feed = new Feed('<' . 'a/>') => Inspect\FalsyObjects\Feed
+34:5 scope $name: string, $none: SimpleXMLElement
+35:22 0 => 0
+35:13 gmp_init(0) => GMP
+35:13 enforced gmp_init(0)
+35:5 $zero = gmp_init(0) => GMP
+35:5 scope $name: string, $none: SimpleXMLElement, $feed: Inspect\FalsyObjects\Feed
+36:13 new \DateTimeImmutable() => DateTimeImmutable
+36:5 $date = new \DateTimeImmutable() => DateTimeImmutable
+36:5 scope $name: string, $none: SimpleXMLElement, $feed: Inspect\FalsyObjects\Feed, $zero: GMP
+38:14 $none => SimpleXMLElement
+38:13 !$none => bool
+38:27 $feed => Inspect\FalsyObjects\Feed
+38:21 empty($feed) => bool
+38:42 $zero => GMP
+38:35 (bool) $zero => bool
+38:49 $none => SimpleXMLElement
+38:58 $name => string
+38:49 $none ?: $name => SimpleXMLElement|string
+38:65 $feed => Inspect\FalsyObjects\Feed
+38:74 $zero => GMP
+38:65 $feed && $zero => bool
+38:82 $date => DateTimeImmutable
+38:81 !$date => false
+38:96 $date => DateTimeImmutable
+38:89 (bool) $date => true
+38:12 [!$none, empty($feed), (bool) $zero, $none ?: $name, $feed && $zero, !$date, (bool) $date] => array{bool, bool, bool, SimpleXMLElement|string, bool, false, true}
+38:5 scope $name: string, $none: SimpleXMLElement, $feed: Inspect\FalsyObjects\Feed, $zero: GMP, $date: DateTimeImmutable
+falsyobjects.php:38:81 impossible-condition !$date is always false
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 5:23 0 => 0
 5:26 2 => 2
 5:18 rand(0, 2) => int<0, 2>

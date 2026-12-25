@@ -397,5 +397,5 @@ func (a *Analyzer) floatable(atom types.Type) bool {
 
 func (a *Analyzer) convertsToNumber(class string) bool {
 	k, ok := a.classNamed(class)
-	return !ok || k.Extends(classGMP) || k.Extends(token.TextSimpleXMLElement)
+	return !ok || k.Extends(token.TextGMP) || k.Extends(token.TextSimpleXMLElement)
 }

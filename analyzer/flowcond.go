@@ -95,10 +95,18 @@ func (a *Analyzer) asksVersion(e ast.Expr) bool {
 }
 
 func (a *Analyzer) truthOf(t types.Type) types.Truth {
-	if !settled(t) || a.anyOf(t, unknownClassString) {
+	if !settled(t) || a.anyOf(t, unknownClassString) || a.anyOf(t, a.holdsXML) {
 		return types.MaybeTruthy
 	}
 	return types.Truthiness(t)
+}
+
+func (a *Analyzer) holdsXML(atom types.Type) bool {
+	if atom.Kind() != types.KindNamed {
+		return false
+	}
+	k, ok := a.classNamed(atom.Class())
+	return ok && k.Extends(token.TextSimpleXMLElement)
 }
 
 func unknownClassString(t types.Type) bool { return t.Kind() == types.KindClassString }

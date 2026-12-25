@@ -20,8 +20,6 @@ const (
 	conversionCast          = "(string)"
 	conversionIntCast       = "(int)"
 	conversionFloatCast     = "(float)"
-	classGMP                = "GMP"
-	classBcNumber           = "BcMath\\Number"
 )
 
 var extraOffsetAccessible = [...]string{
@@ -111,7 +109,7 @@ func anonymousObject(atom types.Type) bool {
 }
 
 func convertsNumerically(k codex.Class) bool {
-	return k.Extends(classGMP) || k.Extends(classBcNumber)
+	return k.Extends(token.TextGMP) || k.Extends(token.TextBcNumber)
 }
 
 func (a *Analyzer) toCheck(t types.Type, keep func(types.Type) bool) types.Type {
@@ -901,7 +899,7 @@ type numberObject struct {
 
 var numberObjects = [...]numberObject{
 	{
-		class: classGMP,
+		class: token.TextGMP,
 		ops: [token.NumKinds]bool{
 			token.Plus: true, token.Minus: true, token.Asterisk: true, token.Slash: true, token.Pow: true, token.Percent: true,
 			token.Ampersand: true, token.BitwiseOr: true, token.BitwiseXor: true, token.ShiftLeft: true, token.ShiftRight: true,
@@ -910,7 +908,7 @@ var numberObjects = [...]numberObject{
 		comparesFloats: true,
 	},
 	{
-		class: classBcNumber,
+		class: token.TextBcNumber,
 		since: token.PHP84,
 		ops: [token.NumKinds]bool{
 			token.Plus: true, token.Minus: true, token.Asterisk: true, token.Slash: true, token.Pow: true, token.Percent: true,

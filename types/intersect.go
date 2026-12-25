@@ -257,10 +257,19 @@ func (c *Checker) falsyOf(dst *Arena, y Type) Type {
 			dst.parts = append(dst.parts, dst.Import(falsy))
 		}
 	}
+	for atom := range y.Atoms() {
+		if atom.Kind() == KindNamed && c.maybeFalsy(atom.Class()) {
+			dst.parts = append(dst.parts, dst.Import(atom))
+		}
+	}
 	if len(dst.parts) == mark {
 		return dst.Never()
 	}
 	return dst.Union(dst.parts[mark:]...)
+}
+
+func (c *Checker) maybeFalsy(class string) bool {
+	return maybeFalsyObject(class) || c.h.Extends(class, token.TextSimpleXMLElement)
 }
 
 func (c *Checker) anyLate(dst *Arena, of Type) Type {

@@ -132,7 +132,7 @@ func Truthiness(t Type) Truth {
 }
 
 var (
-	alwaysTruthy = kinds(KindTrue, KindClassString, KindClassStringLit, KindResource, KindObject, KindObjectShape, KindNamed, KindEnumCase, KindCallable)
+	alwaysTruthy = kinds(KindTrue, KindClassString, KindClassStringLit, KindResource, KindObject, KindObjectShape, KindEnumCase, KindCallable)
 	alwaysFalsy  = kinds(KindNull, KindVoid, KindFalse)
 )
 
@@ -145,6 +145,10 @@ func atomTruth(t Type) Truth {
 		return AlwaysFalsy
 	}
 	switch k {
+	case KindNamed:
+		if !maybeFalsyObject(t.Class()) {
+			return AlwaysTruthy
+		}
 	case KindMixed:
 		return [...]Truth{MixedAny: MaybeTruthy, MixedNonNull: MaybeTruthy, MixedTruthy: AlwaysTruthy, MixedFalsy: AlwaysFalsy}[t.Mixed()]
 	case KindScalar:
@@ -184,6 +188,17 @@ func atomTruth(t Type) Truth {
 		}
 	}
 	return MaybeTruthy
+}
+
+var falsyObjects = [...]string{token.TextSimpleXMLElement, token.TextSimpleXMLIterator, token.TextGMP, token.TextBcNumber}
+
+func maybeFalsyObject(class string) bool {
+	for _, falsy := range falsyObjects {
+		if token.EqualFoldASCII(class, falsy) {
+			return true
+		}
+	}
+	return false
 }
 
 func truthOf(truthy bool) Truth {
