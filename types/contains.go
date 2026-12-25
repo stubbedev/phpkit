@@ -745,7 +745,7 @@ func (c *Checker) inArray(y, x Type) bool {
 	default:
 		return false
 	}
-	if c.accepting && x.Unsealed() {
+	if x.Kind() == KindShape && x.Unsealed() == c.accepting {
 		return c.itemsIn(y, x)
 	}
 	key, value := c.arrayParams(x)
@@ -755,7 +755,7 @@ func (c *Checker) inArray(y, x Type) bool {
 func (c *Checker) itemsIn(array, shape Type) bool {
 	for at := range shape.Len() {
 		item := shape.At(at)
-		if !c.contains(array.Key(), item.Key()) || !c.contains(array.Value(), item.Value()) {
+		if !c.arrayKeyIn(array.Key(), item.Key()) || !c.contains(array.Value(), item.Value()) {
 			return false
 		}
 	}
