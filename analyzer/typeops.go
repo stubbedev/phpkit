@@ -282,6 +282,9 @@ func (a *Analyzer) accepts(declared, given types.Type) acceptance {
 		declared, given = a.widenFloats(declared), a.widenParamFloats(given)
 	}
 	declared = a.looseCallables(declared)
+	if a.infersFromValidParts() && a.anyOf(declared, a.keyedByTemplate) {
+		given = a.listsKeyedByInt(given)
+	}
 	if a.takesKeysForTemplate(declared, given) {
 		return acceptsSome
 	}
@@ -923,6 +926,23 @@ func (a *Analyzer) plainArrayFits(declared, array types.Type) bool {
 			return !traversable && !d.NonEmpty()
 		}
 		return isUnknown(d)
+	})
+}
+
+func (a *Analyzer) keyedByTemplate(t types.Type) bool {
+	return (t.Kind() == types.KindArray || t.Kind() == types.KindIterable) && isTemplate(t.Key())
+}
+
+func (a *Analyzer) listsKeyedByInt(t types.Type) types.Type {
+	return a.arena.Map(t, func(atom types.Type) (types.Type, bool) {
+		if atom.Kind() != types.KindList {
+			return atom, true
+		}
+		size := types.MaybeEmpty
+		if atom.NonEmpty() {
+			size = types.NonEmptySize
+		}
+		return a.arena.Array(a.arena.Int(), atom.Value(), size), true
 	})
 }
 
