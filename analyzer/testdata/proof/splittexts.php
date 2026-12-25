@@ -12,3 +12,6 @@ function whole(string $s): string { if (!str_contains($s, ',')) { return ''; } [
 function dropped(string $s): string { if (!str_contains($s, ',')) { return ''; } [$a, $b] = explode(',', $s, -1); return $a . $b; }
 function insensitive(string $s): string { if (stripos($s, 'x') === false) { return ''; } [$a, $b] = explode('x', $s); return $a . $b; }
 function begun(string $s): string { if (!str_starts_with($s, '/')) { return ''; } [, $b] = explode(string: $s, separator: '/'); return $b; }
+function qualified(string $s): string { if (!\str_contains($s, ',')) { return ''; } [$a, $b] = \explode(',', $s); return $a . $b; }
+function remembered(string $s): string { $at = strpos($s, ','); if ($at === false) { return ''; } [$a, $b] = explode(',', $s); return $a . $b; }
+function rewritten(string $s, string $t): string { $has = str_contains($s, ','); $s = $t; if (!$has) { return ''; } [$a, $b] = explode(',', $s); return $a . $b; }

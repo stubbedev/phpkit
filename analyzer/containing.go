@@ -96,6 +96,9 @@ func (a *Analyzer) rememberNotFalse(value ast.Expr, subject string, s *scope) {
 	branch := a.clone(s)
 	a.quiet++
 	a.narrowNotFalse(value, branch)
+	if a.narrowable(value) {
+		a.refine(value, branch, refinement{removed: a.arena.False()})
+	}
 	a.quiet--
 	facts := a.listed.over(s.facts)
 	in := scopeCursor{scope: s}
@@ -159,9 +162,15 @@ func (c Call) provenToContain(haystack, needle int) bool {
 		if !at.exact {
 			continue
 		}
-		if held, ok := c.scope.get(c.from.binaryCallKey(name, in.value, text.value)); ok && !held.maybe && !held.typ.IsNil() && isFalse(held.typ) == trinaryNo {
+		qualified := c.from.binaryCallKey(token.TextNamespaceSeparator+name, in.value, text.value)
+		if c.scope.excludesFalse(qualified) || c.scope.excludesFalse(qualified[len(token.TextNamespaceSeparator):]) {
 			return true
 		}
 	}
 	return false
+}
+
+func (s *scope) excludesFalse(name string) bool {
+	held, ok := s.get(name)
+	return ok && !held.maybe && !held.typ.IsNil() && isFalse(held.typ) == trinaryNo
 }

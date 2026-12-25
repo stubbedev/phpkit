@@ -1851,9 +1851,9 @@ builtinresults.php:9:1 missing-iterable-value-type BuiltinResults\results return
 256:23 $option->shortcut() => non-falsy-string
 256:9 $remembered = $option->shortcut() => non-falsy-string
 256:9 scope $option: Inspect\Shortcut, $text: string|null, $direct: non-falsy-string?, $pos: int<0, max>
-256:9 paths $strpos($text ?? '', '|'): int<0, max>|false, $option->shortcut(): non-falsy-string
+256:9 paths $strpos($text ?? '', '|'): int<0, max>|false, $option->shortcut(): non-falsy-string, $strpos($option->shortcut() ?? '', '|'): int<0, max>
 255:25 scope $option: Inspect\Shortcut, $text: string|null, $direct: non-falsy-string?, $pos: int<0, max>
-255:25 paths $strpos($text ?? '', '|'): int<0, max>|false, $option->shortcut(): non-falsy-string
+255:25 paths $strpos($text ?? '', '|'): int<0, max>|false, $option->shortcut(): non-falsy-string, $strpos($option->shortcut() ?? '', '|'): int<0, max>
 255:5 scope $option: Inspect\Shortcut, $text: string|null, $direct: non-falsy-string?, $pos: int<0, max>|false
 255:5 paths $strpos($text ?? '', '|'): int<0, max>|false
 258:31 $text => string|null
