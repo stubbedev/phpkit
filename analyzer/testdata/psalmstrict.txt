@@ -974,6 +974,14 @@ offsetarguments.php:105:5 mixed-array-offset the key used on $visited has an unk
 offsetarguments.php:105:14 invalid-argument argument $object of SplObjectStorage::offsetSet expects object|null, mixed given
 offsetarguments.php:111:13 invalid-argument argument $key of ArrayObject::offsetSet expects string|null, int given
 offsetarguments.php:118:13 invalid-argument argument $offset of App\OffsetArguments\Lines::offsetSet expects int|null, 'first' given
+openarguments.php:51:5 invalid-return-statement OpenArguments\open returns OpenArguments\Some<S|null>, declared OpenArguments\Option<S>
+openarguments.php:45:15 unused-local-parameter OpenArguments\open never uses its parameter $given
+openarguments.php:57:5 invalid-return-statement OpenArguments\known returns OpenArguments\Some<int|null>, declared OpenArguments\Option<int>
+openarguments.php:63:5 invalid-return-statement OpenArguments\other returns OpenArguments\Some<string>, declared OpenArguments\Option<int>
+openarguments.php:76:5 invalid-return-statement OpenArguments\held returns OpenArguments\Some<S|null>, declared OpenArguments\Option<S>
+openarguments.php:70:4 invalid-return-declaration OpenArguments\held declares the return type OpenArguments\Option<S> but returns OpenArguments\Some<S|null>
+openarguments.php:72:15 unused-local-parameter OpenArguments\held never uses its parameter $given
+openarguments.php:86:5 invalid-return-statement OpenArguments\item returns OpenArguments\Some<S|null>, declared OpenArguments\Option<S>
 openkeys.php:10:5 missing-iterable-value-type PsalmStrict\OpenKeys\Record::restored has parameter $data with no value type in iterable type array
 openkeys.php:20:5 missing-iterable-value-type PsalmStrict\OpenKeys\Record::untested has parameter $data with no value type in iterable type array
 openkeys.php:25:5 missing-iterable-value-type PsalmStrict\OpenKeys\Record::compared has parameter $data with no value type in iterable type array

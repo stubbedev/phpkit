@@ -7,6 +7,7 @@ import (
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/phpdoc"
+	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
@@ -21,18 +22,45 @@ func (a *Analyzer) returnsUndeclared(value ast.Expr, t types.Type) {
 	if !a.fn.closure && strings.EqualFold(a.fn.member.Name(), token.TextToString) {
 		declared = a.arena.String(0)
 	}
+	if a.argumentsLeftOpen(value, t) {
+		return
+	}
 	if !boundLater(declared) && a.accepts(declared, t) != acceptsAll && (!a.returnsAsBuiltin() || a.absentOnly(declared, t)) {
 		a.flow.undeclared = t
 	}
+}
+
+func (a *Analyzer) argumentsLeftOpen(value ast.Expr, made types.Type) bool {
+	if !a.infersFromValidParts() || value.Kind() != ast.KindNew || made.Kind() != types.KindNamed || made.Len() == 0 {
+		return false
+	}
+	k, ok := a.classNamed(made.Class())
+	return ok && a.takesOwnTemplate(k)
+}
+
+func (a *Analyzer) takesOwnTemplate(k codex.Class) bool {
+	own := func(atom types.Type) bool { return isTemplate(atom) && strings.EqualFold(atom.Owner(), k.Name()) }
+	for look := range k.Members() {
+		m := look.Member()
+		if m.Kind() != symbols.Method || look.Visibility() != symbols.Public || strings.EqualFold(look.Name(), token.TextConstructor) {
+			continue
+		}
+		for i := range m.NumParams() {
+			if mentionsAtom(look.ParamType(a.arena, i), own) {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 func (a *Analyzer) absentOnly(declared, t types.Type) bool {
 	return a.accepts(declared, a.filter(t, isPresent)) == acceptsAll
 }
 
-func (a *Analyzer) misreturnsLater(t types.Type) {
+func (a *Analyzer) misreturnsLater(value ast.Expr, t types.Type) {
 	declared := a.declaredReturn()
-	if a.quiet > 0 || !a.enabled.has(InvalidReturnDeclaration) || !a.flow.undeclared.IsNil() || !a.declaresReturn() || !boundLater(declared) ||
+	if a.quiet > 0 || !a.enabled.has(InvalidReturnDeclaration) || !a.flow.undeclared.IsNil() || !a.declaresReturn() || !boundLater(declared) || a.argumentsLeftOpen(value, t) ||
 		a.fn.returns.Kind() == types.KindConditional && a.check.ContainsCovariant(declared, t) || declared.Kind() == types.KindShape || a.keepsStatic(declared, t) || a.absentOfUnbound(declared, t) {
 		return
 	}

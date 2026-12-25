@@ -924,7 +924,7 @@ func (a *Analyzer) returnStmt(r ast.Return, s *scope) {
 	reported := len(a.issues)
 	a.returnedValue(t, r.Span())
 	if len(a.issues) > reported {
-		a.misreturnsLater(t)
+		a.misreturnsLater(r.Value(), t)
 	}
 }
 
