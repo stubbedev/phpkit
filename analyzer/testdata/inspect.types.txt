@@ -7210,81 +7210,89 @@ getclass.php:46:5 unread-variable variable $name is never read
 40:23 'x' => 'x'
 40:9 $this->open = 'x' => 'x'
 40:9 scope $this: $this(HeldFacts\Holder), $any: callable(): mixed, $pure: pure-callable(int): int
+40:9 paths $this->fixed: 'a'
 41:9 $this => $this(HeldFacts\Holder)
 41:9 $this->own => string|null
 41:22 'y' => 'y'
 41:9 $this->own = 'y' => 'y'
 41:9 scope $this: $this(HeldFacts\Holder), $any: callable(): mixed, $pure: pure-callable(int): int
-41:9 paths $this->open: 'x'
+41:9 paths $this->fixed: 'a', $this->open: 'x'
 42:9 $this => $this(HeldFacts\Holder)
 42:9 $this->closed => string|null
 42:25 'z' => 'z'
 42:9 $this->closed = 'z' => 'z'
 42:9 scope $this: $this(HeldFacts\Holder), $any: callable(): mixed, $pure: pure-callable(int): int
-42:9 paths $this->open: 'x', $this->own: 'y'
+42:9 paths $this->fixed: 'a', $this->open: 'x', $this->own: 'y'
 43:9 $any => callable(): mixed
 43:9 $any() => mixed
 43:9 scope $this: $this(HeldFacts\Holder), $any: callable(): mixed, $pure: pure-callable(int): int
-43:9 paths $this->open: 'x', $this->own: 'y', $this->closed: 'z'
+43:9 paths $this->fixed: 'a', $this->open: 'x', $this->own: 'y', $this->closed: 'z'
 44:17 $this => $this(HeldFacts\Holder)
 44:17 $this->open => string|null
 44:17 enforced $this->open
 44:9 $open = $this->open => string|null
 44:9 scope $this: $this(HeldFacts\Holder), $any: callable(): mixed, $pure: pure-callable(int): int
+44:9 paths $this->fixed: 'a'
 45:16 $this => $this(HeldFacts\Holder)
 45:16 $this->own => string|null
 45:16 enforced $this->own
 45:9 $own = $this->own => string|null
 45:9 scope $this: $this(HeldFacts\Holder), $any: callable(): mixed, $pure: pure-callable(int): int, $open: string|null
+45:9 paths $this->fixed: 'a'
 46:19 $this => $this(HeldFacts\Holder)
 46:19 $this->closed => string|null
 46:19 enforced $this->closed
 46:9 $closed = $this->closed => string|null
 46:9 scope $this: $this(HeldFacts\Holder), $any: callable(): mixed, $pure: pure-callable(int): int, $open: string|null, $own: string|null
+46:9 paths $this->fixed: 'a'
 47:9 $this => $this(HeldFacts\Holder)
 47:9 $this->open => string|null
 47:23 'x' => 'x'
 47:9 $this->open = 'x' => 'x'
 47:9 scope $this: $this(HeldFacts\Holder), $any: callable(): mixed, $pure: pure-callable(int): int, $open: string|null, $own: string|null, $closed: string|null
+47:9 paths $this->fixed: 'a'
 48:24 $any => callable(): mixed
 48:9 call_user_func($any) => mixed
 48:9 enforced call_user_func($any)
 48:9 scope $this: $this(HeldFacts\Holder), $any: callable(): mixed, $pure: pure-callable(int): int, $open: string|null, $own: string|null, $closed: string|null
-48:9 paths $this->open: 'x'
+48:9 paths $this->fixed: 'a', $this->open: 'x'
 49:19 $this => $this(HeldFacts\Holder)
 49:19 $this->open => string|null
 49:19 enforced $this->open
 49:9 $called = $this->open => string|null
 49:9 scope $this: $this(HeldFacts\Holder), $any: callable(): mixed, $pure: pure-callable(int): int, $open: string|null, $own: string|null, $closed: string|null
+49:9 paths $this->fixed: 'a'
 50:9 $this => $this(HeldFacts\Holder)
 50:9 $this->open => string|null
 50:23 'x' => 'x'
 50:9 $this->open = 'x' => 'x'
 50:9 scope $this: $this(HeldFacts\Holder), $any: callable(): mixed, $pure: pure-callable(int): int, $open: string|null, $own: string|null, $closed: string|null, $called: string|null
+50:9 paths $this->fixed: 'a'
 51:9 $pure => pure-callable(int): int
 51:15 1 => 1
 51:9 $pure(1) => int
 51:9 scope $this: $this(HeldFacts\Holder), $any: callable(): mixed, $pure: pure-callable(int): int, $open: string|null, $own: string|null, $closed: string|null, $called: string|null
-51:9 paths $this->open: 'x'
+51:9 paths $this->fixed: 'a', $this->open: 'x'
 52:17 $this => $this(HeldFacts\Holder)
 52:17 $this->open => 'x'
 52:9 $kept = $this->open => 'x'
 52:9 scope $this: $this(HeldFacts\Holder), $any: callable(): mixed, $pure: pure-callable(int): int, $open: string|null, $own: string|null, $closed: string|null, $called: string|null
-52:9 paths $this->open: 'x'
+52:9 paths $this->fixed: 'a', $this->open: 'x'
 53:9 $this => $this(HeldFacts\Holder)
 53:9 $this->open => string|null
 53:23 'x' => 'x'
 53:9 $this->open = 'x' => 'x'
 53:9 scope $this: $this(HeldFacts\Holder), $any: callable(): mixed, $pure: pure-callable(int): int, $open: string|null, $own: string|null, $closed: string|null, $called: string|null, $kept: 'x'
-53:9 paths $this->open: 'x'
+53:9 paths $this->fixed: 'a', $this->open: 'x'
 55:13 $this => $this(HeldFacts\Holder)
 55:13 $this->open => string|null
 55:27 null => null
 55:13 $this->open = null => null
 55:13 scope $this: $this(HeldFacts\Holder), $i: 1
+55:13 paths $this->fixed: 'a'
 56:20 $i => 1
 56:13 scope $this: $this(HeldFacts\Holder), $i: 1
-56:13 paths $this->open: null
+56:13 paths $this->fixed: 'a', $this->open: null
 54:19 function (int $i): int {
             $this->open = null;
             return $i;
@@ -7296,35 +7304,37 @@ getclass.php:46:5 unread-variable variable $name is never read
             return $i;
         }, [1]) => array{1}
 54:9 scope $this: $this(HeldFacts\Holder), $any: callable(): mixed, $pure: pure-callable(int): int, $open: string|null, $own: string|null, $closed: string|null, $called: string|null, $kept: 'x'
-54:9 paths $this->open: 'x'
+54:9 paths $this->fixed: 'a', $this->open: 'x'
 58:19 $this => $this(HeldFacts\Holder)
 58:19 $this->open => string|null
 58:19 enforced $this->open
 58:9 $mapped = $this->open => string|null
 58:9 scope $this: $this(HeldFacts\Holder), $any: callable(): mixed, $pure: pure-callable(int): int, $open: string|null, $own: string|null, $closed: string|null, $called: string|null, $kept: 'x'
+58:9 paths $this->fixed: 'a'
 59:9 $this => $this(HeldFacts\Holder)
 59:9 $this->open => string|null
 59:23 'x' => 'x'
 59:9 $this->open = 'x' => 'x'
 59:9 scope $this: $this(HeldFacts\Holder), $any: callable(): mixed, $pure: pure-callable(int): int, $open: string|null, $own: string|null, $closed: string|null, $called: string|null, $kept: 'x', $mapped: string|null
+59:9 paths $this->fixed: 'a'
 60:19 strtoupper(...) => pure-Closure(string $string): uppercase-string
 60:19 origin strtoupper(...) => strtoupper
 60:37 'a' => 'a'
 60:36 ['a'] => array{'a'}
 60:9 array_map(strtoupper(...), ['a']) => array{uppercase-string}
 60:9 scope $this: $this(HeldFacts\Holder), $any: callable(): mixed, $pure: pure-callable(int): int, $open: string|null, $own: string|null, $closed: string|null, $called: string|null, $kept: 'x', $mapped: string|null
-60:9 paths $this->open: 'x'
+60:9 paths $this->fixed: 'a', $this->open: 'x'
 61:22 $this => $this(HeldFacts\Holder)
 61:22 $this->open => 'x'
 61:9 $elsewhere = $this->open => 'x'
 61:9 scope $this: $this(HeldFacts\Holder), $any: callable(): mixed, $pure: pure-callable(int): int, $open: string|null, $own: string|null, $closed: string|null, $called: string|null, $kept: 'x', $mapped: string|null
-61:9 paths $this->open: 'x'
+61:9 paths $this->fixed: 'a', $this->open: 'x'
 62:9 $this => $this(HeldFacts\Holder)
 62:9 $this->open => string|null
 62:23 'x' => 'x'
 62:9 $this->open = 'x' => 'x'
 62:9 scope $this: $this(HeldFacts\Holder), $any: callable(): mixed, $pure: pure-callable(int): int, $open: string|null, $own: string|null, $closed: string|null, $called: string|null, $kept: 'x', $mapped: string|null, $elsewhere: 'x'
-62:9 paths $this->open: 'x'
+62:9 paths $this->fixed: 'a', $this->open: 'x'
 63:18 1 => 1
 63:28 enforced int $i
 63:44 $i => int
@@ -7334,38 +7344,39 @@ getclass.php:46:5 unread-variable variable $name is never read
 63:18 1 |> (fn (int $i): int => $i + 1) => int
 63:9 $piped = 1 |> (fn (int $i): int => $i + 1) => int
 63:9 scope $this: $this(HeldFacts\Holder), $any: callable(): mixed, $pure: pure-callable(int): int, $open: string|null, $own: string|null, $closed: string|null, $called: string|null, $kept: 'x', $mapped: string|null, $elsewhere: 'x'
-63:9 paths $this->open: 'x'
+63:9 paths $this->fixed: 'a', $this->open: 'x'
 64:18 $this => $this(HeldFacts\Holder)
 64:18 $this->open => 'x'
 64:9 $still = $this->open => 'x'
 64:9 scope $this: $this(HeldFacts\Holder), $any: callable(): mixed, $pure: pure-callable(int): int, $open: string|null, $own: string|null, $closed: string|null, $called: string|null, $kept: 'x', $mapped: string|null, $elsewhere: 'x', $piped: int
-64:9 paths $this->open: 'x'
+64:9 paths $this->fixed: 'a', $this->open: 'x'
 65:13 $this => $this(HeldFacts\Holder)
-65:13 $this->fixed => string
-65:13 enforced $this->fixed
+65:13 $this->fixed => 'a'
 65:30 'a' => 'a'
-65:13 $this->fixed === 'a' => bool
+65:13 $this->fixed === 'a' => true
 66:13 $any => callable(): mixed
 66:13 $any() => mixed
 66:13 scope $this: $this(HeldFacts\Holder), $any: callable(): mixed, $pure: pure-callable(int): int, $open: string|null, $own: string|null, $closed: string|null, $called: string|null, $kept: 'x', $mapped: string|null, $elsewhere: 'x', $piped: int, $still: 'x'
-66:13 paths $this->open: 'x', $this->fixed: 'a'
+66:13 paths $this->fixed: 'a', $this->open: 'x'
 67:22 $this => $this(HeldFacts\Holder)
 67:22 $this->fixed => 'a'
 67:13 $fixed = $this->fixed => 'a'
 67:13 scope $this: $this(HeldFacts\Holder), $any: callable(): mixed, $pure: pure-callable(int): int, $open: string|null, $own: string|null, $closed: string|null, $called: string|null, $kept: 'x', $mapped: string|null, $elsewhere: 'x', $piped: int, $still: 'x'
 67:13 paths $this->fixed: 'a'
 65:35 scope $this: $this(HeldFacts\Holder), $any: callable(): mixed, $pure: pure-callable(int): int, $open: string|null, $own: string|null, $closed: string|null, $called: string|null, $kept: 'x', $mapped: string|null, $elsewhere: 'x', $piped: int, $still: 'x'
-65:35 paths $this->open: 'x', $this->fixed: 'a'
+65:35 paths $this->fixed: 'a', $this->open: 'x'
 65:9 scope $this: $this(HeldFacts\Holder), $any: callable(): mixed, $pure: pure-callable(int): int, $open: string|null, $own: string|null, $closed: string|null, $called: string|null, $kept: 'x', $mapped: string|null, $elsewhere: 'x', $piped: int, $still: 'x'
-65:9 paths $this->open: 'x'
+65:9 paths $this->fixed: 'a', $this->open: 'x'
 71:25 enforced ?string $own
 73:9 $this => $this(HeldFacts\Holder)
 73:9 $this->own => string|null
 73:22 $own => string|null
 73:9 $this->own = $own => string|null
 73:9 scope $this: $this(HeldFacts\Holder), $own: string|null
+73:9 paths $this->fixed: 'a'
 heldfacts.php:15:9 unread-variable variable $one is never read
 heldfacts.php:51:9 unused-expression the result of this expression is not used
+heldfacts.php:65:13 redundant-condition $this->fixed === 'a' is always true
 heldfacts.php:44:9 unread-variable variable $open is never read
 heldfacts.php:45:9 unread-variable variable $own is never read
 heldfacts.php:46:9 unread-variable variable $closed is never read

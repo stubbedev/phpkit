@@ -2358,10 +2358,20 @@ func guardsMethodOf(rest string) bool {
 	return ok && member && !strings.Contains(name, pathSeparator) && !strings.Contains(name, dimOpen)
 }
 
-func (s *scope) keepThisGuards(from *scope) {
+func (a *Analyzer) keepThis(s, from *scope) {
 	outer, _ := from.get(token.TextThis)
-	if inner, _ := s.get(token.TextThis); types.Equal(outer.typ, inner.typ) {
-		s.copyMethodGuards(from, token.TextThis, token.TextThis)
+	inner, _ := s.get(token.TextThis)
+	if !types.Equal(outer.typ, inner.typ) {
+		return
+	}
+	s.copyMethodGuards(from, token.TextThis, token.TextThis)
+	if !a.fn.inClass {
+		return
+	}
+	for _, v := range from.vars {
+		if a.settledProperty(a.fn.class, v) {
+			s.put(v)
+		}
 	}
 }
 

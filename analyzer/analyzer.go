@@ -671,7 +671,7 @@ func (a *Analyzer) methodBodies(k, trait codex.Class, decl symbols.ClassDecl) {
 	outer := a.walking
 	a.walking = walking{class: k, trait: trait, members: decl.Members}
 	defer func() { a.leaveWalk(outer) }()
-	constructor, constructs := a.guardingConstructor(decl.Members)
+	constructor, constructs := a.guardingConstructor(k, decl.Members)
 	if constructs {
 		a.methodBody(k, trait, constructor)
 	}
@@ -684,13 +684,13 @@ func (a *Analyzer) methodBodies(k, trait codex.Class, decl symbols.ClassDecl) {
 	a.propertyHookBodies(k, trait, decl.Members)
 }
 
-func (a *Analyzer) guardingConstructor(members ast.Nodes[ast.Member]) (ast.Method, bool) {
+func (a *Analyzer) guardingConstructor(k codex.Class, members ast.Nodes[ast.Member]) (ast.Method, bool) {
 	for _, m := range members.All() {
 		method, ok := ast.As[ast.Method](m)
 		if !ok || method.Body().IsNil() || !strings.EqualFold(method.Name().Span().Text(a.src.Text), token.TextConstructor) {
 			continue
 		}
-		return method, a.checksExistence(method.Body())
+		return method, setsReadonly(k) || a.checksExistence(method.Body())
 	}
 	return ast.Method{}, false
 }
@@ -914,7 +914,7 @@ func (a *Analyzer) method(k, trait codex.Class, m ast.Method) {
 		a.body(f, m.Body(), s)
 	}
 	if constructs {
-		a.walking.guards = s.appendGuards(a.walking.guards[:0])
+		a.walking.guards = a.constructedBy(k, m.Body(), s, s.appendGuards(a.walking.guards[:0]))
 	}
 }
 

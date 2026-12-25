@@ -8,6 +8,7 @@ castable.php:12:1 missing-iterable-value-type Strict\Castable\castable has param
 castable.php:14:10 uncastable-array-values argument #2 of implode expects an array of values castable to string, array<mixed> given
 castable.php:16:10 uncastable-array-values argument #2 of implode expects an array of values castable to string, array<T> given
 castable.php:17:10 uncastable-array-values argument #2 of implode expects an array of values castable to string, list<int|T> given
+clonedproperties.php:17:16 non-existent-method method Strict\Clonedproperties\A::only() does not exist
 closuresignatures.php:30:12 invalid-argument argument $closure of Strict\ClosureSignatures\signed expects Closure(int): string, callable(int): string given
 closuresignatures.php:31:12 invalid-argument argument $closure of Strict\ClosureSignatures\signed expects Closure(int): string, callable given
 closuresignatures.php:33:12 invalid-argument argument $closure of Strict\ClosureSignatures\signed expects Closure(int): string, Closure(int, int): string given

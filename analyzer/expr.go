@@ -3172,7 +3172,7 @@ func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (types.Type,
 	inner.vars = s.appendGuards(inner.vars)
 	if cl.bound && !c.Static() {
 		inner.set(token.TextThis, certain(cl.this))
-		inner.keepThisGuards(s)
+		a.keepThis(inner, s)
 	}
 	for _, use := range c.Uses().All() {
 		if use.ByRef() {
@@ -3255,7 +3255,7 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 		inner.forgetPath(lateClassPath)
 	case bound:
 		inner.set(token.TextThis, certain(this))
-		inner.keepThisGuards(s)
+		a.keepThis(inner, s)
 	}
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
