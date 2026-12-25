@@ -8292,6 +8292,26 @@ intfold.php:20:5 unread-variable variable $sign is never read
 intfold.php:21:5 unread-variable variable $minimum is never read
 intfold.php:22:5 unread-variable variable $byZero is never read
 intfold.php:24:5 unused-assignment value assigned to $compound is never read
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+5:20 enforced \IntlIterator $values
+5:43 enforced \IntlPartsIterator $parts
+7:17 $values => IntlIterator
+7:17 $values->key() => int
+7:5 $position = $values->key() => int
+7:5 scope $values: IntlIterator, $parts: IntlPartsIterator
+8:13 $parts => IntlPartsIterator
+8:13 $parts->key() => int
+8:5 $part = $parts->key() => int
+8:5 scope $values: IntlIterator, $parts: IntlPartsIterator, $position: int
+9:14 $values => IntlIterator
+10:17 $key => int
+10:9 $seen = $key => int
+10:9 scope $values: IntlIterator, $parts: IntlPartsIterator, $position: int, $part: int, $key: int, $value: mixed, $seen: int?
+9:41 scope $values: IntlIterator, $parts: IntlPartsIterator, $position: int, $part: int, $key: int, $value: mixed, $seen: int?
+9:5 scope $values: IntlIterator, $parts: IntlPartsIterator, $position: int, $part: int
+intliterators.php:7:5 unread-variable variable $position is never read
+intliterators.php:8:5 unread-variable variable $part is never read
+intliterators.php:10:9 unread-variable variable $seen is never read
 2:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 4:40 enforced int $n
 4:74 $n => int

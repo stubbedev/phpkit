@@ -958,6 +958,12 @@ class EventHttpRequest
     public function getUri() {}
 }
 
+class IntlIterator implements Iterator
+{
+    /** @return int */
+    public function key(): mixed {}
+}
+
 class EvPeriodic
 {
     /**

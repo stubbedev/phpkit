@@ -681,14 +681,12 @@ domiteration.php:13:44 invalid-argument argument $type of Agreed\shown expects A
 domiteration.php:13:63 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, DateTimeInterface given
 domiteration.php:14:44 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int given
 domiteration.php:14:63 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, object given
-domiteration.php:16:44 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string given
+domiteration.php:16:44 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, mixed given
 domiteration.php:16:63 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, mixed given
-domiteration.php:17:44 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, mixed given
+domiteration.php:17:44 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, object given
 domiteration.php:17:63 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, mixed given
-domiteration.php:18:44 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, object given
-domiteration.php:18:63 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, mixed given
-domiteration.php:20:44 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int given
-domiteration.php:20:63 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, mixed given
+domiteration.php:19:44 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int given
+domiteration.php:19:63 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, mixed given
 dynamicoffsets.php:5:103 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{$this(Agreed\Dynamicoffsets\A), 'quote'} given
 dynamicoffsets.php:5:141 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{$this(Agreed\Dynamicoffsets\A), 'q'} given
 dynamicoffsets.php:8:100 possibly-invalid-argument argument $c of Agreed\Dynamicoffsets\A::call expects callable|string, array{$this(Agreed\Dynamicoffsets\A), 'run'} given
