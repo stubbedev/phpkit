@@ -470,3 +470,15 @@ psalm vendor/symfony/routing/Router.php 213 LessSpecificReturnStatement routerse
 psalm vendor/symfony/routing/Router.php 236 MoreSpecificReturnType routerservices.php
 psalm vendor/symfony/routing/Router.php 267 LessSpecificReturnStatement routerservices.php
 psalm vendor/symfony/uid/Uuid.php 54 MoreSpecificReturnType parseduuids.php
+psalm vendor/guzzlehttp/promises/src/Promise.php 84 MixedMethodCall settledpromises.php
+psalm vendor/guzzlehttp/promises/src/Promise.php 92 MixedMethodCall settledpromises.php
+psalm vendor/guzzlehttp/promises/src/EachPromise.php 206 MixedMethodCall settledpromises.php
+psalm vendor/symfony/error-handler/ErrorHandler.php 622 MixedMethodCall fatalhandlers.php
+psalm vendor/symfony/error-handler/ErrorHandler.php 633 MixedMethodCall fatalhandlers.php
+psalm vendor/symfony/error-handler/ErrorHandler.php 638 MixedArrayAccess fatalhandlers.php
+psalm vendor/symfony/error-handler/ErrorHandler.php 640 MixedArrayAccess fatalhandlers.php
+psalm vendor/symfony/error-handler/ErrorHandler.php 642 MixedArrayAccess fatalhandlers.php
+psalm vendor/symfony/error-handler/ErrorHandler.php 651 MixedMethodCall fatalhandlers.php
+psalm vendor/symfony/console/Command/Command.php 125 UninitializedProperty commanddefaults.php
+psalm vendor/symfony/console/Command/Command.php 454 MixedMethodCall commanddefaults.php
+psalm vendor/symfony/routing/Loader/YamlFileLoader.php 61 MixedMethodCall parsedroutes.php
