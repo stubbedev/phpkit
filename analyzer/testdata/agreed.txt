@@ -1733,6 +1733,33 @@ undeclaredcopies.php:19:9 non-existent-property property Agreed\Undeclaredcopies
 undeclaredcopies.php:23:23 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{} given
 undeclaredtags.php:9:73 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{} given
 undeclaredtags.php:10:58 unused-expression the result of this expression is not used
+unknowncalls.php:3:1 non-existent-class class Agreed\Unknowncalls\Missing does not exist
+unknowncalls.php:10:71 non-existent-method method Agreed\Unknowncalls\A::unk() does not exist
+unknowncalls.php:10:99 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int|null given
+unknowncalls.php:11:103 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int given
+unknowncalls.php:12:69 non-existent-method method Agreed\Unknowncalls\A::unk() does not exist
+unknowncalls.php:12:97 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int<1, max> given
+unknowncalls.php:13:69 non-existent-method method Agreed\Unknowncalls\A::unk() does not exist
+unknowncalls.php:13:97 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int|null given
+unknowncalls.php:14:67 non-existent-method method Agreed\Unknowncalls\A::unk() does not exist
+unknowncalls.php:14:95 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int|null given
+unknowncalls.php:15:134 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int given
+unknowncalls.php:16:73 non-existent-function function unk does not exist
+unknowncalls.php:16:94 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int given
+unknowncalls.php:17:37 non-existent-property property Agreed\Unknowncalls\A::$dynamic does not exist
+unknowncalls.php:18:42 non-existent-property property Agreed\Unknowncalls\A::$dynamic does not exist
+unknowncalls.php:19:44 non-existent-property property Agreed\Unknowncalls\A::$dynamic does not exist
+unknowncalls.php:19:64 non-existent-method method Agreed\Unknowncalls\A::unk() does not exist
+unknowncalls.php:19:78 non-existent-property property Agreed\Unknowncalls\A::$dynamic does not exist
+unknowncalls.php:20:48 non-existent-property property Agreed\Unknowncalls\A::$dynamic does not exist
+unknowncalls.php:20:68 non-existent-method method Agreed\Unknowncalls\A::unk() does not exist
+unknowncalls.php:20:87 non-existent-property property Agreed\Unknowncalls\A::$dynamic does not exist
+unknowncalls.php:22:41 non-existent-property property Agreed\Unknowncalls\A::$dynamic does not exist
+unknowncalls.php:22:69 non-existent-method method Agreed\Unknowncalls\A::unk() does not exist
+unknowncalls.php:22:83 non-existent-property property Agreed\Unknowncalls\A::$dynamic does not exist
+unknowncalls.php:24:1 non-existent-class class Agreed\Unknowncalls\Missing does not exist
+unknowncalls.php:28:65 non-existent-method method Agreed\Unknowncalls\B::unk() does not exist
+unknowncalls.php:28:79 possibly-invalid-return-statement Agreed\Unknowncalls\B::unknown returns int|null, declared int
 unknownparents.php:3:1 non-existent-class class Missing\P does not exist
 unknownparents.php:4:27 outside-class-scope parent is used in Agreed\Unknownparents\C, which does not extend a class
 unknownparents.php:5:30 outside-class-scope parent is used in Agreed\Unknownparents\C, which does not extend a class

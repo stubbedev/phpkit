@@ -3178,6 +3178,9 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool
 		a.receiverWritten(m.Object(), d, s)
 	}
 	if codex.IsThis(m.Object(), a.src.Text) {
+		if !d.ok && !guarded && a.fn.inClass {
+			a.ownPropertiesWritten(a.outsideWrites(), s)
+		}
 		a.calledOnThis(d, true, s)
 	}
 	if a.rec != nil {
