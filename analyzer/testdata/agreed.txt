@@ -1551,6 +1551,13 @@ stubbedfunctions.php:10:19 invalid-argument argument $type of Agreed\shown expec
 stubbedfunctions.php:11:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, false given
 stubbedfunctions.php:13:1 missing-parameter-type Agreed\Stubbedfunctions\lengths has parameter $bz with no type
 stubbedfunctions.php:14:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string|false given
+stubbedfunctions.php:20:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array given
+stubbedfunctions.php:21:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, bool given
+stubbedfunctions.php:22:13 invalid-argument argument $key of apc_add expects array|string, 5.5 given
+stubbedfunctions.php:23:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, bool given
+stubbedfunctions.php:24:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array given
+stubbedfunctions.php:25:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, bool given
+stubbedfunctions.php:33:16 invalid-argument argument $connection of pg_execute expects PgSql\Connection|string, 5 given
 substrings.php:13:17 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{non-empty-string, non-empty-string, non-empty-string, non-falsy-string, non-falsy-string, non-empty-string, non-falsy-string, string, non-empty-string, string, string, string} given
 substrings.php:14:17 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{'', 'abc', 'b', 'b', '', 'bc', 'øå', 'ø', non-empty-string, '', 'a'|'x', string} given
 switchedclasses.php:14:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Switchedclasses\Node given

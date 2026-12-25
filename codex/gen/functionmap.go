@@ -61,6 +61,7 @@ type mapParam struct {
 	readWrite bool
 	variadic  bool
 	optional  bool
+	overloads []string
 }
 
 type entryKind uint8
@@ -77,6 +78,11 @@ type mapEntry struct {
 	params  []mapParam
 	changed []int
 	purity  purity
+	decided *decidedReturn
+}
+
+type decidedReturn struct {
+	argument, returns, otherwise string
 }
 
 type purity struct {
@@ -107,7 +113,7 @@ func readFunctionMaps(files genfile.Files) (*functionMaps, error) {
 	if err != nil {
 		return nil, err
 	}
-	m, overloaded := functionMap{}, map[string][]string{}
+	m, overloaded := functionMap{}, map[string][]mapEntry{}
 	if err := m.add(functionMapBase, base, overloaded); err != nil {
 		return nil, err
 	}
@@ -120,7 +126,7 @@ func readFunctionMaps(files genfile.Files) (*functionMaps, error) {
 		}
 		replaced := functionMap{}
 		if old, ok := delta.Lookup(deltaOld); ok {
-			if err := replaced.add(name, old, map[string][]string{}); err != nil {
+			if err := replaced.add(name, old, map[string][]mapEntry{}); err != nil {
 				return nil, err
 			}
 			for key := range replaced {
@@ -147,18 +153,37 @@ func readFunctionMaps(files genfile.Files) (*functionMaps, error) {
 		return nil, err
 	}
 	for _, m := range out {
-		for name, returns := range overloaded {
-			if e, ok := m[name]; ok {
-				e.kind = overloadedEntry
-				if slices.ContainsFunc(returns, func(other string) bool { return other != e.returns }) {
-					e.returns = token.TextNone
-				}
-				m[name] = e
-			}
-		}
+		m.overload(overloaded)
 		m.classify(purities)
 	}
 	return &out, nil
+}
+
+func (m functionMap) overload(others map[string][]mapEntry) {
+	for name, entries := range others {
+		if e, ok := m[name]; ok {
+			m[name] = e.overloadedWith(entries)
+		}
+	}
+}
+
+func (e mapEntry) overloadedWith(others []mapEntry) mapEntry {
+	first := others[0]
+	if len(others) == 1 && len(e.params) > 0 && len(first.params) > 0 && e.params[0].typ != first.params[0].typ && first.params[0].typ != token.TextNone && first.returns != token.TextNone {
+		e.decided = &decidedReturn{argument: first.params[0].typ, returns: first.returns, otherwise: e.returns}
+	}
+	e.kind, e.params = overloadedEntry, slices.Clone(e.params)
+	for _, other := range others {
+		for i := range min(len(e.params), len(other.params)) {
+			if typ := other.params[i].typ; typ != token.TextNone {
+				e.params[i].overloads = append(e.params[i].overloads, typ)
+			}
+		}
+	}
+	if slices.ContainsFunc(others, func(other mapEntry) bool { return other.returns != e.returns }) {
+		e.returns = token.TextNone
+	}
+	return e
 }
 
 func (m functionMap) classify(purities map[string]purity) {
@@ -408,7 +433,7 @@ func evalFile(files genfile.Files, name string) (consteval.Value, error) {
 	return value, nil
 }
 
-func (m functionMap) add(file string, entries consteval.Value, overloaded map[string][]string) error {
+func (m functionMap) add(file string, entries consteval.Value, overloaded map[string][]mapEntry) error {
 	for _, item := range entries.Items().All() {
 		key, ok := item.Key.Text()
 		if !ok || item.Value.Kind() != consteval.Array {
@@ -420,7 +445,7 @@ func (m functionMap) add(file string, entries consteval.Value, overloaded map[st
 		}
 		if name, _, alternative := strings.Cut(key, alternativeMarker); alternative {
 			name = strings.ToLower(name)
-			overloaded[name] = append(overloaded[name], entry.returns)
+			overloaded[name] = append(overloaded[name], entry)
 			continue
 		}
 		m[strings.ToLower(key)] = entry

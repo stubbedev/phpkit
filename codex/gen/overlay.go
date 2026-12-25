@@ -471,6 +471,7 @@ func (o *overlays) callable(m codex.Member, key string, stub *callable, owner st
 	c.tags = append(c.tags, voidTags(entry, m, o.src.docs[key])...)
 	c.readsState = entry.purity.readsStateOnly
 	if entry.kind == overloadedEntry {
+		o.overloadTags(&c, entry, owner)
 		if entry.returns != token.TextNone && !c.has(roleReturn, 0) {
 			c.tags = append(c.tags, tag{kind: phpdoc.TagReturn, role: roleReturn, name: phpdoc.TagReturn.String(), text: qualifyGlobal(entry.returns)})
 		}
@@ -523,6 +524,32 @@ func (o *overlays) callable(m codex.Member, key string, stub *callable, owner st
 		o.documentedReturn(owner, &c, docs)
 	}
 	return c
+}
+
+func (o *overlays) overloadTags(c *callable, entry mapEntry, owner string) {
+	params := slices.Collect(c.base.Params())
+	for at := range min(len(entry.params), len(params)) {
+		documented := params[at].DocType()
+		if documented.IsNil() || !params[at].Native().IsNil() || c.has(roleParam, at) {
+			continue
+		}
+		text := documented.String()
+		for _, other := range entry.params[at].overloads {
+			other = qualifyGlobal(other)
+			covers, err := o.ranker.prefers(owner, text, other)
+			o.err = errors.Join(o.err, err)
+			if !covers {
+				text += phpdoc.TextUnion + other
+			}
+		}
+		if text != documented.String() {
+			c.tags = append(c.tags, tag{kind: phpdoc.TagParam, role: roleParam, index: at, name: phpdoc.TagParam.String(), text: text})
+		}
+	}
+	if d := entry.decided; d != nil && len(params) > 0 && params[0].Native().IsNil() && c.base.Native().IsNil() && !c.has(roleReturn, 0) {
+		text := token.TextLeftParen + token.TextVariablePrefix + params[0].Name() + phpdoc.TextIs + d.argument + phpdoc.TextThen + d.returns + phpdoc.TextElse + d.otherwise + token.TextRightParen
+		c.tags = append(c.tags, tag{kind: phpdoc.TagReturn, role: roleReturn, name: phpdoc.TagReturn.String(), text: qualifyGlobal(text)})
+	}
 }
 
 func (o *overlays) documentedReturn(owner string, c *callable, docs []tag) {

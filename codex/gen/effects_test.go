@@ -10,6 +10,7 @@ import (
 	"github.com/stubbedev/phpkit/internal/golden"
 	"github.com/stubbedev/phpkit/project"
 	"github.com/stubbedev/phpkit/token"
+	"github.com/stubbedev/phpkit/types"
 )
 
 const (
@@ -27,10 +28,11 @@ func readMapFixture(t *testing.T, path string) functionMap {
 	if err != nil {
 		t.Fatal(err)
 	}
-	fm := functionMap{}
-	if err := fm.add(path, signatures, map[string][]string{}); err != nil {
+	fm, overloaded := functionMap{}, map[string][]mapEntry{}
+	if err := fm.add(path, signatures, overloaded); err != nil {
 		t.Fatal(err)
 	}
+	fm.overload(overloaded)
 	return fm
 }
 
@@ -50,7 +52,8 @@ func TestSideEffectTags(t *testing.T) {
 	fm := readMapFixture(t, effectsMap)
 	fm.classify(purities)
 	index := project.New(nil, target)
-	f, err := scanInto(index, codex.New(index, target), effectsReflection, string(files[effectsReflection]))
+	cb := codex.New(index, target)
+	f, err := scanInto(index, cb, effectsReflection, string(files[effectsReflection]))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -62,7 +65,7 @@ func TestSideEffectTags(t *testing.T) {
 	for _, d := range decls {
 		stubs[d.fn.name] = d.fn
 	}
-	o := overlays{src: sources{fm: fm}, used: map[string]bool{}}
+	o := overlays{src: sources{fm: fm}, ranker: narrower{checker: types.NewChecker(cb), arena: types.NewArena()}, used: map[string]bool{}}
 	var out strings.Builder
 	for m := range f.Functions() {
 		c := o.callable(m, m.Name(), stubs[m.Name()], token.TextNone)

@@ -35,13 +35,11 @@ function described($text) {}
 function mappedonly($text) {}
 
 /**
- * @param int $value
  * @return false|non-empty-string
  */
 function overloaded($value) {}
 
 /**
- * @param int $value
  * @return non-empty-string
  */
 function overloadedonly($value) {}

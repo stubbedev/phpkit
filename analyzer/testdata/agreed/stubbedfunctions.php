@@ -15,3 +15,20 @@ function lengths($bz): void {
     bzread($bz, 0);
     bzread($bz, -1);
 }
+function shared(): void {
+    apc_add(['a' => 1], null, 5);
+    \Agreed\shown(apc_add(['a' => 1], null, 5));
+    \Agreed\shown(apc_add('a', 1, 5));
+    apc_add(5.5, 1, 5);
+    \Agreed\shown(apc_exists('a'));
+    \Agreed\shown(apc_exists(['a']));
+    \Agreed\shown(apc_store('a', 1));
+}
+/** @param \PgSql\Connection $connection */
+function connected($connection): void {
+    pg_execute('statement', [1]);
+    pg_execute($connection, 'statement', [1]);
+    pg_query_params('select $1', [1]);
+    pg_query_params($connection, 'select $1', [1]);
+    pg_execute(5, [1]);
+}

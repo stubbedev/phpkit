@@ -25,6 +25,10 @@ function every($first, $second) {}
  */
 function fills(&$array) {}
 /**
+ * @param string|string[]|int $key
+ */
+function gets($key) {}
+/**
  * @pure
  */
 function length($value) {}
@@ -47,11 +51,22 @@ function matches($value, &$found) {}
  * @mutation-free
  */
 function prints($value) {}
+/**
+ * @param resource|string $handle
+ * @return bool
+ */
+function opens($handle) {}
+/**
+ * @param string|array $key
+ * @return ($key is array ? array : bool)
+ */
+function puts($key, $value) {}
 function reads($handle) {}
 /**
  * @weakly-pure
  */
 function resets($socket) {}
+function sets($key, $value) {}
 /**
  * @param array $array
  * @return bool
