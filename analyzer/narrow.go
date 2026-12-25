@@ -1496,6 +1496,13 @@ func (a *Analyzer) probed(e ast.Expr) (ast.Expr, probe, bool) {
 	return ast.Expr{}, 0, false
 }
 
+func (a *Analyzer) narrowProbed(subject, cond ast.Expr, value types.Type, matched, rest *scope) {
+	if _, _, ok := a.probed(subject); ok && caseLiteral(value) && stringLike(value) {
+		a.narrowIdentity(subject, cond, matched, true)
+		a.narrowIdentity(subject, cond, rest, false)
+	}
+}
+
 var typeNames = map[string]func(*types.Arena) types.Type{
 	token.TextString:  func(a *types.Arena) types.Type { return a.String(0) },
 	token.TextInteger: (*types.Arena).Int,

@@ -1235,6 +1235,16 @@ staticgenerics.php:4:34 unused-constructor-parameter Agreed\Staticgenerics\Coll:
 staticgenerics.php:32:19 possibly-invalid-return-statement Agreed\Staticgenerics\Rel::a returns Agreed\Staticgenerics\Model, declared T
 substrings.php:13:17 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{non-empty-string, non-empty-string, non-empty-string, non-falsy-string, non-falsy-string, non-empty-string, non-falsy-string, string, non-empty-string, string, string, string} given
 substrings.php:14:17 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{'', 'abc', 'b', 'b', '', 'bc', 'øå', 'ø', non-empty-string, '', 'a'|'x', string} given
+switchedclasses.php:14:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Switchedclasses\Node given
+switchedclasses.php:25:20 non-existent-method method Agreed\Switchedclasses\Node::pattern() does not exist
+switchedclasses.php:33:27 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Switchedclasses\Pattern|Agreed\Switchedclasses\Typed given
+switchedclasses.php:34:20 non-existent-method method Agreed\Switchedclasses\Typed::pattern() does not exist
+switchedclasses.php:49:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 1|Agreed\Switchedclasses\Pattern given
+switchedclasses.php:55:27 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int given
+switchedclasses.php:58:27 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string given
+switchedclasses.php:61:27 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, bool given
+switchedclasses.php:68:27 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int|string|null given
+switchedclasses.php:71:27 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int|string|null given
 templatearguments.php:18:3 missing-iterable-value-type Agreed\Templatearguments\Arr::wrap3 return type with no value type in iterable type array
 templatearguments.php:23:66 invalid-return-statement Agreed\Templatearguments\Arr::wrap4 returns array, declared TArray
 templatearguments.php:23:83 possibly-invalid-return-statement Agreed\Templatearguments\Arr::wrap4 returns array{}, declared TArray
