@@ -63,6 +63,7 @@ const (
 	mostStatsFields                = 256
 
 	unpackSeparator     = "/"
+	xmlRecover          = 1
 	highestCalendar     = 3
 	highestMonth        = 12
 	frenchCalendar      = 3
@@ -186,6 +187,8 @@ var raisedErrors = map[string]raisedError{
 	functionCallUserFuncArray:      {token.TextError, func(c thrownCall) bool { return passesKnownList(c) && c.holds(firstArg, c.from.knownCallback) }},
 	functionNumfmtCreate:           raises(namesLocale),
 	functionFilePutContents:        warnsOutside(secondArg, writtenData),
+	functionLoadXMLString:          recoversNothing(thirdArg),
+	functionLoadXMLFile:            recoversNothing(thirdArg),
 	functionYamlEmit:               warnsOutside(fourthArg, tagCallbacks),
 	functionYamlEmitFile:           warnsOutside(fifthArg, tagCallbacks),
 	functionYamlParse:              warnsOutside(fourthArg, tagCallbacks),
@@ -202,6 +205,7 @@ var raisedByMethods = map[builtinMethod]raisedError{
 	{classNumberFormatter, methodCreate}:      raises(namesLocale),
 	{classRelayTable, methodRecordMetrics}:    raises(recordsMetrics),
 
+	{token.TextSimpleXMLElement, token.TextConstructor}: recoversNothing(secondArg),
 	{token.TextSimpleXMLElement, methodAddAttribute}: warns(func(c thrownCall) bool {
 		return c.absentOr(thirdArg, isNull) || c.holds(firstArg, prefixedName)
 	}),
@@ -293,6 +297,12 @@ func warns(safe safeCall) raisedError { return raisedError{token.TextErrorExcept
 func warnsOutside(at int, accepted func(ar *types.Arena) types.Type) raisedError {
 	return warns(func(c thrownCall) bool {
 		return c.absentOr(at, func(atom types.Type) bool { return c.from.check.Contains(accepted(c.from.arena), atom) })
+	})
+}
+
+func recoversNothing(at int) raisedError {
+	return warns(func(c thrownCall) bool {
+		return c.absentOr(at, func(atom types.Type) bool { return isIntLit(atom) && atom.IntValue()&xmlRecover == 0 })
 	})
 }
 

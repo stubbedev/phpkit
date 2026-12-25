@@ -3823,6 +3823,12 @@ class RedisArray
      * @throws \TypeError
      */
     public function _rehash($fn) {}
+
+    /**
+     * @param array<mixed> $options
+     * @throws \TypeError
+     */
+    public function __construct($name_or_hosts, $options) {}
 }
 
 class OCILob
@@ -4066,6 +4072,12 @@ class PDO
      * @throws \ErrorException
      */
     public function sqliteCreateCollation($name, $callback) {}
+}
+
+class ResourceBundle
+{
+    /** @param int|non-empty-string $index */
+    public function get($index, $fallback) {}
 }
 }
 

@@ -1151,6 +1151,10 @@ uninitialized.php:49:27 unproven-cast float is converted to a string, which warn
 uninitialized.php:52:12 unproven-call nothing shows that strval accepts these arguments
 uninitialized.php:57:5 unused-pure-result calling Exception on its own has no effect: it is pure and its result is not used
 uninitialized.php:58:5 unused-pure-result calling SplObjectStorage on its own has no effect: it is pure and its result is not used
+uninitializedobjects.php:4:62 unproven-call nothing shows that SimpleXMLElement::__construct accepts these arguments
+uninitializedobjects.php:6:73 unproven-call nothing shows that SimpleXMLElement::__construct accepts these arguments
+uninitializedobjects.php:7:65 unproven-call nothing shows that simplexml_load_string accepts these arguments
+uninitializedobjects.php:11:70 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 unknownclass.php:6:17 non-existent-class class Not\Known does not exist
 unknownclass.php:8:16 unproven-member nothing shows that a class class-string<Not\Known> names can be created with these arguments
 unknownclass.php:12:5 uncaught-error Error can be thrown here, and nothing catches or declares it
