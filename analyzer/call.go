@@ -92,7 +92,7 @@ func (c callee) defaultOf(template types.Type) types.Type {
 }
 
 func (s subject) declares(template types.Type) bool {
-	return s.class == token.TextNone || strings.Contains(template.Owner(), token.TextDoubleColon)
+	return s.class == token.TextNone || declaredByMember(template)
 }
 
 func (c callee) owns(template types.Type) bool {

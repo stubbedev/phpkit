@@ -348,6 +348,14 @@ heldoffsets.php:41:13 mixed-assignment [$a, , $b] takes a value whose type is un
 inferredholders.php:23:9 mixed-assignment $job->backoff takes a value whose type is unknown
 inferredholders.php:29:9 mixed-assignment $job->backoff takes a value whose type is unknown
 inferredholders.php:36:13 mixed-assignment $job->next->backoff takes a value whose type is unknown
+inheritedtemplates.php:39:5 incompatible-return-type PsalmStrict\InheritedTemplates\Untyped::all returns array, which the overridden array<TKey, TValue> does not cover
+inheritedtemplates.php:42:35 incompatible-parameter-type parameter $callback of PsalmStrict\InheritedTemplates\Untyped::each accepts callable($this(PsalmStrict\InheritedTemplates\Untyped)): mixed, which does not cover the overridden callable(TValue): mixed
+inheritedtemplates.php:39:5 missing-override-attribute method PsalmStrict\InheritedTemplates\Untyped::all() overrides an inherited member but is not marked #[Override]
+inheritedtemplates.php:42:5 missing-override-attribute method PsalmStrict\InheritedTemplates\Untyped::each() overrides an inherited member but is not marked #[Override]
+inheritedtemplates.php:39:5 missing-iterable-value-type PsalmStrict\InheritedTemplates\Untyped::all return type with no value type in iterable type array
+inheritedtemplates.php:54:5 missing-override-attribute method PsalmStrict\InheritedTemplates\Typed::all() overrides an inherited member but is not marked #[Override]
+inheritedtemplates.php:57:5 missing-override-attribute method PsalmStrict\InheritedTemplates\Typed::each() overrides an inherited member but is not marked #[Override]
+inheritedtemplates.php:66:5 missing-override-attribute method PsalmStrict\InheritedTemplates\Typed::map() overrides an inherited member but is not marked #[Override]
 inheritedunset.php:7:28 missing-type-arguments InheritedUnset\Printer::$output type with generic ArrayObject but no type arguments
 inheritedunset.php:9:26 missing-type-arguments InheritedUnset\Printer::$hidden type with generic ArrayObject but no type arguments
 inheritedunset.php:11:5 missing-type-arguments InheritedUnset\Printer::print has parameter $output with generic ArrayObject but no type arguments

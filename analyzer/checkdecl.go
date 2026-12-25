@@ -599,11 +599,22 @@ func (a *Analyzer) exceedsSignature(wide, narrow types.Type) bool {
 	if a.missesConditional(wide, narrow) {
 		return true
 	}
-	wide, narrow = a.expand(a.boundsOnly(wide)), a.expand(a.boundsOnly(narrow))
+	replaced := isTemplate
+	if a.infersFromValidParts() {
+		replaced = declaredByMember
+	}
+	wide, narrow = a.expand(a.withBounds(wide, replaced)), a.expand(a.withBounds(narrow, replaced))
 	if a.anyOf(wide, isConditional) || a.anyOf(narrow, isConditional) {
 		return false
 	}
-	return !a.anyOf(wide, a.unknownClass) && !a.anyOf(narrow, a.unknownClass) && !a.check.Contains(wide, narrow)
+	if a.anyOf(wide, a.unknownClass) || a.anyOf(narrow, a.unknownClass) || a.check.Contains(wide, narrow) {
+		return false
+	}
+	return !a.infersFromValidParts() || !a.check.Contains(a.withBounds(wide, func(atom types.Type) bool { return isTemplate(atom) && unboundTemplate(atom) }), narrow)
+}
+
+func declaredByMember(atom types.Type) bool {
+	return isTemplate(atom) && strings.Contains(atom.Owner(), token.TextDoubleColon)
 }
 
 func (a *Analyzer) missesConditional(wide, narrow types.Type) bool {
@@ -657,12 +668,14 @@ func undecidedArgument(atom types.Type) bool {
 	return projected || isConditional(atom)
 }
 
-func (a *Analyzer) boundsOnly(t types.Type) types.Type {
+func (a *Analyzer) boundsOnly(t types.Type) types.Type { return a.withBounds(t, isTemplate) }
+
+func (a *Analyzer) withBounds(t types.Type, replaced func(types.Type) bool) types.Type {
 	return a.arena.Map(a.orMixed(t), func(atom types.Type) (types.Type, bool) {
-		if !isTemplate(atom) {
-			return types.Type{}, false
+		if !replaced(atom) {
+			return atom, isTemplate(atom)
 		}
-		return a.boundsOnly(atom.Bound()), true
+		return a.withBounds(atom.Bound(), replaced), true
 	})
 }
 
