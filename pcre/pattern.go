@@ -56,8 +56,12 @@ type Pattern struct {
 }
 
 const (
-	none          = -1
-	literalsLimit = 100
+	none             = -1
+	literalsLimit    = 100
+	alternativeLimit = 1024
+	repeatedLimit    = 1024
+	leastWalked      = 1 << 12
+	walkedPerNode    = 16
 )
 
 func Parse(pattern string) (*Pattern, error) {
@@ -109,7 +113,16 @@ func (r walk) mightBeEmptyLiteral() bool {
 }
 
 func (r walk) withLiterals(l []string, constant bool) walk {
+	if len(l) > alternativeLimit {
+		l, constant = nil, false
+	}
 	r.literals, r.constant = l, constant
+	return r
+}
+
+func (r walk) unknown() walk {
+	r = r.withLiterals(nil, false)
+	r.numeric = no
 	return r
 }
 
@@ -117,6 +130,7 @@ type walker struct {
 	nodes    []node
 	extended bool
 	caseless bool
+	walked   int
 }
 
 type frame struct {
@@ -223,13 +237,14 @@ func (w *walker) text(n int, constants bool) []Text {
 
 func (w *walker) walk(n int, inClass bool, r walk) walk {
 	nd := w.nodes[n]
+	if w.walked++; w.walked > leastWalked+walkedPerNode*len(w.nodes) {
+		return r.unknown()
+	}
 	switch nd.kind {
 	case kindAssertion, kindNegatedAssertion:
 		return r
 	case kindCondition:
-		r = r.withLiterals(nil, false)
-		r.numeric = no
-		return r
+		return r.unknown()
 	case kindConcat:
 		if !r.optional && len(nd.children) > 0 {
 			meaningful := 0
@@ -336,7 +351,9 @@ func (w *walker) alternative(nd node, inClass bool, r walk) walk {
 			next, nextConstant = nil, false
 			continue
 		}
-		next = combine(next, prefix, child.literals)
+		if next = combine(next, prefix, child.literals); len(next) > alternativeLimit {
+			next, nextConstant = nil, false
+		}
 	}
 	r = r.withLiterals(next, nextConstant)
 	r.nonEmpty, r.nonFalsy, r.numeric = r.nonEmpty.or(nonEmpty), r.nonFalsy.or(nonFalsy), r.numeric.and(numeric)
@@ -401,11 +418,20 @@ func repeat(literals []string, low, high int) ([]string, bool) {
 	if low == 0 {
 		collect(token.TextNone)
 	}
-	current := []string{token.TextNone}
-	for k := 1; k <= high; k++ {
+	current, from := []string{token.TextNone}, 1
+	if len(literals) == 1 && low > from {
+		if len(literals[0])*low > repeatedLimit {
+			return nil, false
+		}
+		current, from = []string{strings.Repeat(literals[0], low-1)}, low
+	}
+	for k := from; k <= high; k++ {
 		var next []string
 		for _, prefix := range current {
 			for _, l := range literals {
+				if len(prefix)+len(l) > repeatedLimit {
+					return nil, false
+				}
 				next = append(next, prefix+l)
 			}
 			if len(next) > literalsLimit {

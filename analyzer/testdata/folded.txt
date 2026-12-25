@@ -21,5 +21,9 @@ constantunions `final class C { const C0 = 1;` `const C@ = PHP_INT_SIZE === 8 ? 
 globals `const C0 = 'xxxxxxxxxxxxxxxx';` `const C@ = C~ . C~;` `echo strlen(C1);` `` ``
 aliases `/** @phpstan-type A0 array{int, int}` ` * @phpstan-type A@ array{A~, A~}` ` */ final class C { /** @param A1 $x */ public function f(array $x): int { return count($x); } }` `` ``
 endlessalias `/** @phpstan-type T<X> array{T<array{X, 1}>, T<array{X, 2}>} */ final class C { /** @param T<int> $x */ public function f(array $x): int { return count($x);` `` `} }` `` ``
+alternatives `function f(string $s): void { preg_match('/` `(a|b|c)` `/', $s, $m); echo count($m); }` `` ``
+classes `function f(string $s): void { preg_match('/(` `[abc]` `)/', $s, $m); echo count($m); }` `` ``
+optionals `function f(string $s): void { preg_match('/` `(` `a` `)?` `/', $s, $m); echo count($m); }`
+repeats `function f(string $s): void { preg_match('/` `(` `a` `){60000}` `/', $s, $m); echo count($m); }`
 conditions `function f(bool $a, bool $b): bool { return ` `(` `$a` ` && $b || !$a)` `; }`
 mapped `function f(): mixed { return ` `array_map(fn ($x) => ` `1` `, [1, 2])` `; }`
