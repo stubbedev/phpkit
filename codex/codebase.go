@@ -1191,6 +1191,20 @@ func (l Lookup) docType() (types.Type, owner) {
 	return types.Type{}, l.r.owner
 }
 
+func (l Lookup) GlobalReturn(dst *types.Arena) types.Type {
+	if doc := l.Member().GlobalReturn(); !doc.IsNil() || l.Documented() {
+		return l.InClass(dst, doc)
+	}
+	for _, a := range l.c.ancestors {
+		if r, ok := a.overridden(l.r.kind, l.r.name); ok && r.visibility != symbols.Private {
+			if doc := a.cls.docsOf(r).GlobalReturn(); !doc.IsNil() {
+				return l.inClass(dst, doc, owner(l.c.ancestorIndex(a.cls.declaring(r.docsOwner).Name())))
+			}
+		}
+	}
+	return types.Type{}
+}
+
 func (l Lookup) inheritedType(docs Member) types.Type {
 	if doc := docs.DocType(); !doc.IsNil() || !l.c.cb.Builtin(docs.File()) || l.c.cb.Builtin(l.Member().File()) {
 		return doc

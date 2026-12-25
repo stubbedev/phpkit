@@ -903,6 +903,9 @@ func (s *scanner) callable(sig signature) memberRecord {
 	if t, ok := BestTag(doc, phpdoc.TagReturn, s.src, AnyName); ok {
 		r.docType = s.docType(t.Type)
 	}
+	for t := range doc.TagsMatchingGlobals(phpdoc.TagReturn) {
+		d.globalReturn = s.docType(t.Type)
+	}
 	if t, ok := BestTag(doc, phpdoc.TagSelfOut, s.src, AnyName); ok {
 		d.selfOut = s.docType(t.Type)
 	}

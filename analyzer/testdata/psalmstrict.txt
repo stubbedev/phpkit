@@ -265,6 +265,17 @@ forgottentests.php:29:1 missing-iterable-value-type ForgottenTests\known has par
 forgottentests.php:31:46 mixed-array-access offset 'a' accessed on mixed
 forgottentests.php:31:41 non-boolean-condition if expects a boolean, mixed given
 forgottentests.php:31:41 mixed-assignment $v takes a value whose type is unknown
+globalwildcards.php:13:30 invalid-docblock phpdoc: only the constants of a class can be matched with a wildcard
+globalwildcards.php:16:28 invalid-docblock phpdoc: only the constants of a class can be matched with a wildcard
+globalwildcards.php:19:29 invalid-docblock phpdoc: only the constants of a class can be matched with a wildcard
+globalwildcards.php:22:38 invalid-docblock phpdoc: only the constants of a class can be matched with a wildcard
+globalwildcards.php:26:30 non-existent-class class GlobalWildcards\Undefined does not exist
+globalwildcards.php:14:5 missing-iterable-value-type GlobalWildcards\Subscriber::levels return type with no value type in iterable type array
+globalwildcards.php:17:5 missing-iterable-value-type GlobalWildcards\Subscriber::own return type with no value type in iterable type array
+globalwildcards.php:20:5 missing-iterable-value-type GlobalWildcards\Subscriber::fallback return type with no value type in iterable type array
+globalwildcards.php:23:5 missing-iterable-value-type GlobalWildcards\Subscriber::unmatched return type with no value type in iterable type array
+globalwildcards.php:33:21 invalid-argument argument $s of GlobalWildcards\takesString expects string, 256|512|1024|16384 given
+globalwildcards.php:36:18 possibly-invalid-argument argument $i of GlobalWildcards\takesInt expects int, 1|'high' given
 heldoffsets.php:4:55 mixed-conversion echo cannot convert mixed
 heldoffsets.php:4:41 mixed-assignment $q takes a value whose type is unknown
 heldoffsets.php:5:55 mixed-conversion echo cannot convert mixed

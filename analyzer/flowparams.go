@@ -20,6 +20,11 @@ func (a *Analyzer) memberType(look codex.Lookup) types.Type {
 	if m.Native().Kind() == types.KindVoid && codex.ImpliesReturn(m.Name()) {
 		return a.arena.Void()
 	}
+	if a.infersFromValidParts() {
+		if doc := look.GlobalReturn(a.arena); !doc.IsNil() {
+			return a.described(look.Native(a.arena), doc)
+		}
+	}
 	return look.Decided(a.arena, a.described)
 }
 

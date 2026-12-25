@@ -52,7 +52,7 @@ func TestCorpusDocsReparseAsPrinted(t *testing.T) {
 					t.Errorf(errTagOutside, path, tag.Span, doc.Doc)
 				}
 				for _, typ := range []phpdoc.Type{tag.Type, tag.Bound, tag.Lower, tag.Default, tag.From} {
-					if typ.IsNil() || tag.Kind == phpdoc.TagMethod {
+					if typ.IsNil() || tag.Kind == phpdoc.TagMethod || tag.Flags&phpdoc.TagMatchesGlobals != 0 {
 						continue
 					}
 					printed := typ.String()

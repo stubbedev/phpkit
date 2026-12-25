@@ -2,6 +2,7 @@ package project
 
 import (
 	"hash/maphash"
+	"iter"
 	"slices"
 	"strings"
 	"sync"
@@ -312,6 +313,22 @@ func (x *Index) Function(name string) (Decl[symbols.FunctionSymbol], bool) {
 
 func (x *Index) Constants(name string) []Decl[symbols.ConstantSymbol] {
 	return x.declarations().constants.matches(x.files, lexer.TrimLeadingSeparator(name))
+}
+
+func (x *Index) ConstantNames() iter.Seq[string] {
+	return func(yield func(string) bool) {
+		x.declarations()
+		for _, f := range x.files {
+			if f.table == nil {
+				continue
+			}
+			for k := range f.table.Constants() {
+				if !yield(k.Name()) {
+					return
+				}
+			}
+		}
+	}
 }
 
 func (x *Index) Constant(name string) (Decl[symbols.ConstantSymbol], bool) {

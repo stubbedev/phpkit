@@ -20,6 +20,7 @@ const (
 	TagEquality
 	TagMethodCall
 	TagInvalid
+	TagMatchesGlobals
 )
 
 type Tag struct {
@@ -207,10 +208,16 @@ func (d *Doc) Names() iter.Seq[Type] {
 	}
 }
 
-func (d *Doc) TagsOf(kind TagKind) iter.Seq[*Tag] {
+func (d *Doc) TagsOf(kind TagKind) iter.Seq[*Tag] { return d.tagsWith(kind, 0) }
+
+func (d *Doc) TagsMatchingGlobals(kind TagKind) iter.Seq[*Tag] {
+	return d.tagsWith(kind, TagInvalid|TagMatchesGlobals)
+}
+
+func (d *Doc) tagsWith(kind TagKind, validity TagFlags) iter.Seq[*Tag] {
 	return func(yield func(*Tag) bool) {
 		for i := range d.Tags {
-			if t := &d.Tags[i]; t.Kind == kind && t.Flags&TagInvalid == 0 && !yield(t) {
+			if t := &d.Tags[i]; t.Kind == kind && t.Flags&(TagInvalid|TagMatchesGlobals) == validity && !yield(t) {
 				return
 			}
 		}

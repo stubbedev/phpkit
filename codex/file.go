@@ -181,6 +181,7 @@ type signatureRecord struct {
 	asserts        list
 	selfOut        types.ID
 	ifThisIs       types.ID
+	globalReturn   types.ID
 	allows         Capabilities
 	throwsOfGetter uint16
 }
@@ -578,6 +579,7 @@ func (m Member) Value() types.Type          { return m.f.typ(m.r().value) }
 func (m Member) Capabilities() Capabilities { return m.signature().allows }
 func (m Member) IfThisIs() types.Type       { return m.f.typ(m.signature().ifThisIs) }
 func (m Member) SelfOut() types.Type        { return m.f.typ(m.signature().selfOut) }
+func (m Member) GlobalReturn() types.Type   { return m.f.typ(m.signature().globalReturn) }
 
 func (m Member) Throws() iter.Seq[types.Type] { return m.Code().Throws() }
 

@@ -201,14 +201,41 @@ func (c *Codebase) namedConstant(dst *types.Arena, atom types.Type) (types.Type,
 
 func (c *Codebase) constantType(dst *types.Arena, candidates ...string) (types.Type, bool) {
 	for _, name := range candidates {
-		if k, ok := c.Constant(name); ok {
-			if t, ok := PredefinedConstant(dst, k.Name()); ok {
+		if strings.Contains(name, wildcard) {
+			if t, ok := c.constantsMatching(dst, name); ok {
 				return t, true
 			}
-			return k.Type(), !k.Type().IsNil()
+			continue
+		}
+		if k, ok := c.Constant(name); ok {
+			t := k.valueType(dst)
+			return t, !t.IsNil()
 		}
 	}
 	return types.Type{}, false
+}
+
+func (k Constant) valueType(dst *types.Arena) types.Type {
+	if t, ok := PredefinedConstant(dst, k.Name()); ok {
+		return t
+	}
+	return k.Type()
+}
+
+func (c *Codebase) constantsMatching(dst *types.Arena, pattern string) (types.Type, bool) {
+	var found []types.Type
+	namespace := len(pattern) - len(lexer.LastSegment(pattern))
+	for name := range c.index.ConstantNames() {
+		if len(name)-len(lexer.LastSegment(name)) != namespace || !matches(pattern, name) {
+			continue
+		}
+		if k, ok := c.Constant(name); ok {
+			if t := k.valueType(dst); !t.IsNil() {
+				found = append(found, t)
+			}
+		}
+	}
+	return dst.Union(found...), len(found) > 0
 }
 
 func constantShaped(name string) bool {

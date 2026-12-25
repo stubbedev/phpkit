@@ -3,7 +3,7 @@
 "list<int, string>" "list<int, string>: list takes 1 to 1 type arguments, got 2"
 int-mask "int-mask: unknown type keyword"
 $x `phpdoc: expected a type, found "$x"`
-FILTER_* `phpdoc: expected whitespace before the description, found "*"`
+FILTER_* "phpdoc: only the constants of a class can be matched with a wildcard"
 "list<K of int, K>" "list<K of int, K>: template declaration K of int is only allowed as the key of an array or class-string-map"
 "array<K of float, K>" "array<K of float, K>: the template K of array<K of float, K> is bound by float, which is not array-key"
 "class-string-map<T of int, T>" "class-string-map<T of int, T>: the template T of class-string-map<T of int, T> is bound by int, which is not object"

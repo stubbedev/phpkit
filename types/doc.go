@@ -895,7 +895,7 @@ func (r *docReader) constFetch(t phpdoc.Type) (Type, error) {
 	name := t.Name().Text()
 	class := t.Class()
 	if class.IsNil() {
-		return r.a.ClassConst(token.TextNone, Exact, name), nil
+		return r.a.FallbackConstant(r.scope.Class(name, t.Span().Start)), nil
 	}
 	owner, err := r.read(class)
 	if err != nil {
