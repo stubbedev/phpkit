@@ -102,6 +102,14 @@ func (i *constructorRun) statement(statement ast.Stmt) initState {
 		return i.run(ast.Narrow[ast.Block](statement).Stmts())
 	case ast.KindIf:
 		return i.branches(ast.Narrow[ast.If](statement))
+	case ast.KindUnset:
+		if i.unsets(ast.Narrow[ast.Unset](statement)) {
+			return uninitialized
+		}
+	case ast.KindForeach:
+		if loop := ast.Narrow[ast.Foreach](statement); i.callsSettled && loop.Subject().Kind() == ast.KindVariable && i.touched(loop.Body().Node()) {
+			return uninitialized
+		}
 	case ast.KindReturn:
 		if i.untouched(statement.Node()) {
 			return leaves
@@ -123,6 +131,15 @@ func (i *constructorRun) statement(statement ast.Stmt) initState {
 		return uninitialized
 	}
 	return mayBeInitialized
+}
+
+func (i *constructorRun) unsets(statement ast.Unset) bool {
+	for _, target := range statement.Vars().All() {
+		if i.fetches(target.Node()) {
+			return true
+		}
+	}
+	return false
 }
 
 func (i *constructorRun) branches(branch ast.If) initState {

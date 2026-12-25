@@ -515,6 +515,24 @@ func (s *scanner) returnsProperty(body ast.Block) bool {
 	return ok && IsThis(fetch.Object(), s.src) && fetch.Name().Kind() == ast.KindIdentifierExpr
 }
 
+func (s *scanner) alwaysCallsThis(body ast.Block) bool {
+	if body.IsNil() {
+		return false
+	}
+	found := false
+	for _, statement := range body.Stmts().All() {
+		if statement.Kind() != ast.KindExprStmt {
+			continue
+		}
+		WalkOwnCode(statement.Node(), func(n ast.Node) bool {
+			call, ok := ast.As[ast.MethodCall](n)
+			found = found || ok && IsThis(call.Object(), s.src)
+			return !found
+		})
+	}
+	return found
+}
+
 func (s *scanner) keepBody(b bodyRecord) uint32 {
 	if b == noBody {
 		return 0
@@ -914,6 +932,9 @@ func (s *scanner) method(m ast.Method) {
 	s.keptReferences(m.Params(), s.f.params[r.params.first:], m.Body())
 	if m.Params().Len() == 0 && s.returnsProperty(m.Body()) {
 		bodyFlags |= ReturnsProperty
+	}
+	if strings.EqualFold(name, token.TextConstructor) && s.alwaysCallsThis(m.Body()) {
+		bodyFlags |= AlwaysCallsThis
 	}
 	r.body, r.bodyFlags = s.keepBody(body), r.bodyFlags|bodyFlags
 	if len(s.chained) > 0 {

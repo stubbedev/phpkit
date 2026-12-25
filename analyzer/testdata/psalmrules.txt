@@ -99,6 +99,22 @@ handedclosures.php:72:29 missing-closure-parameter-type closure has parameter $i
 handedclosures.php:73:24 missing-closure-parameter-type closure has parameter $item with no type
 handedclosures.php:74:44 missing-closure-parameter-type closure has parameter $item with no type
 handedclosures.php:80:41 missing-closure-parameter-type closure has parameter $item with no type
+initialized.php:5:23 uninitialized-property property PromotesRoutes::$late has no default value and the constructor does not always set it
+initialized.php:21:1 unset-property property KeepsRoutesUnset::$routes has no default value and the constructor does not always set it
+initialized.php:43:5 missing-override-attribute method HidesTokens::settle() overrides an inherited member but is not marked #[Override]
+initialized.php:38:1 unset-property property HidesTokens::$late has no default value and the constructor does not always set it
+initialized.php:41:17 uninitialized-property property HidesTokens::$settled has no default value and the constructor does not always set it
+initialized.php:40:20 uninitialized-property property HidesTokens::$tokens has no default value and the constructor does not always set it
+initialized.php:40:20 unread-property private property HidesTokens::$tokens is never read
+initialized.php:41:17 unread-property private property HidesTokens::$settled is never read
+initialized.php:51:16 uninitialized-property property SetsInClosure::$code has no default value and the constructor does not always set it
+initialized.php:66:13 unset-property property FillsInLoop::$filled has no default value and the constructor does not always set it
+initialized.php:66:13 unread-property private property FillsInLoop::$filled is never read
+initialized.php:68:13 unread-property private property FillsInLoop::$started is never read
+initialized.php:81:21 uninitialized-property property OpensLazily::$stream has no default value and the constructor does not always set it
+initialized.php:81:21 unwritten-property private property OpensLazily::$stream is never written
+initialized.php:89:18 unset-property property class@anonymoustestdata/psalmrules/initialized.php:1601::$late has no default value and the constructor does not always set it
+initialized.php:90:22 uninitialized-property property class@anonymoustestdata/psalmrules/initialized.php:1601::$name has no default value and the constructor does not always set it
 keys.php:10:19 unread-property private property Keys\Offsets::$held is never read
 keys.php:16:18 mixed-array-offset the key used on $row has an unknown type
 keys.php:18:17 mixed-array-offset the key used on array has an unknown type

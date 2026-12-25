@@ -386,11 +386,12 @@ func (a *Analyzer) callsRebound(e ast.Expr) bool {
 }
 
 func (a *Analyzer) insideKnownClass() bool {
-	if a.fn.class == (codex.Class{}) {
-		return true
-	}
-	at := a.fn.class.Decl().Span()
-	for c := range a.fn.class.Decl().File().Classes() {
+	return a.fn.class == (codex.Class{}) || a.insideKnownClasses(a.fn.class.Decl())
+}
+
+func (a *Analyzer) insideKnownClasses(decl codex.ClassLike) bool {
+	at := decl.Span()
+	for c := range decl.File().Classes() {
 		if c.Span().Start > at.Start || c.Span().End < at.End {
 			continue
 		}
