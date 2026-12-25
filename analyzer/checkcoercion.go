@@ -128,8 +128,32 @@ func (a *Analyzer) partCoercion(declared, given types.Type) coercion {
 		return a.arrayCoercion(declared, given)
 	case a.accepts(declared, given) == acceptsNone || a.check.Intersect(a.arena, declared, given).Kind() == types.KindNever:
 		return mismatched
+	case given.Kind() == types.KindNamed:
+		return a.argumentCoercion(declared, given)
 	}
 	return fitting
+}
+
+func (a *Analyzer) argumentCoercion(declared, given types.Type) coercion {
+	for atom := range declared.Atoms() {
+		if a.accepts(atom, given) != acceptsNone && !a.coercesArguments(atom, given) {
+			return fitting
+		}
+	}
+	return coerced
+}
+
+func (a *Analyzer) coercesArguments(declared, given types.Type) bool {
+	if declared.Kind() != types.KindNamed || declared.Len() != given.Len() || !strings.EqualFold(declared.Class(), given.Class()) {
+		return false
+	}
+	worst := fitting
+	for i := range declared.Len() {
+		if part := given.At(i); !a.anyOf(part, isArrayKey) {
+			worst = max(worst, a.coercionOf(declared.At(i), part))
+		}
+	}
+	return worst == coerced
 }
 
 func (a *Analyzer) arrayCoercion(declared, given types.Type) coercion {
