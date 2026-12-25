@@ -338,7 +338,7 @@ var psalmIssueTypes = []identifier{
 	{psalmRedundantFunctionCall, []Code{RedundantFunctionCall}},
 	{psalmInvalidDocblockTag, []Code{InvalidDocblockTag}},
 	{psalmLessVisibleOverride, []Code{LessVisibleOverride}},
-	{psalmInvalidVariableName, []Code{InvalidVariableName}},
+	{psalmInvalidVariableName, append([]Code{InvalidVariableName}, undefinedVariable...)},
 	{psalmExtensionRequirementViolation, []Code{MissingRequiredAncestor}},
 	{psalmImplementationRequirementViolation, []Code{MissingRequiredAncestor}},
 	{psalmInheritorViolation, []Code{DisallowedSubtype}},
