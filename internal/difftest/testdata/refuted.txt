@@ -275,3 +275,4 @@ psalm vendor/laravel/framework/src/Illuminate/Http/Resources/JsonApi/Concerns/Re
 psalm vendor/laravel/framework/src/Illuminate/Http/Resources/JsonApi/Concerns/ResolvesJsonApiElements.php 464 PossiblyNullArrayOffset jsonapi.php
 psalm vendor/laravel/framework/src/Illuminate/Http/Resources/JsonApi/Concerns/ResolvesJsonApiElements.php 470 PossiblyNullArrayOffset jsonapi.php
 psalm vendor/laravel/framework/src/Illuminate/Http/Resources/JsonApi/Concerns/ResolvesJsonApiElements.php 482 PossiblyNullArgument jsonapi.php
+phpstan vendor/laravel/framework/src/Illuminate/Collections/Enumerable.php 536 generics.notSubtype groupedkeys.php

@@ -1036,81 +1036,117 @@ type conditionSubjects struct {
 	c        callee
 	matched  []pairing
 	binds    []bound
-	narrowed *narrowedArgument
+	narrowed *narrowedSubject
+	nested   bool
 }
 
-type narrowedArgument struct {
-	name  string
-	typ   types.Type
-	outer *narrowedArgument
+type narrowedSubject struct {
+	subject types.Type
+	typ     types.Type
+	outer   *narrowedSubject
 }
 
-func (s conditionSubjects) narrowedTo(name string, t types.Type) conditionSubjects {
-	s.narrowed = &narrowedArgument{name: name, typ: t, outer: s.narrowed}
+func (s conditionSubjects) narrowedTo(subject, t types.Type) conditionSubjects {
+	s.narrowed = &narrowedSubject{subject: subject, typ: t, outer: s.narrowed}
 	return s
 }
 
-func (a *Analyzer) conditionalsOf(t types.Type, s conditionSubjects) types.Type {
-	c, binds := s.c, s.binds
-	return a.arena.Map(t, func(atom types.Type) (types.Type, bool) {
-		if atom.Kind() != types.KindConditional {
-			return types.Type{}, false
+func (s conditionSubjects) narrowedType(subject types.Type) types.Type {
+	for n := s.narrowed; n != nil; n = n.outer {
+		if n.subject.Kind() == subject.Kind() && sameTemplate(n.subject, subject) {
+			return n.typ
 		}
-		target := a.expand(a.bind(atom.Target(), binds, c))
-		subject := atom.Subject()
-		inThen, inElse := s, s
-		switch subject.Kind() {
-		case types.KindParamRef:
-			name := subject.Name()
-			subject = a.testedArgument(atom, name, s)
-			if !subject.IsNil() && !isUnknown(subject) {
-				holds, fails := a.check.Intersect(a.arena, subject, target), a.check.Subtract(a.arena, subject, target, &a.cases)
-				if atom.Negated() {
-					holds, fails = fails, holds
-				}
-				inThen, inElse = s.narrowedTo(name, holds), s.narrowedTo(name, fails)
-			}
-		case types.KindTemplate:
-			if raw := rawBound(binds, subject); !raw.IsNil() {
-				subject = raw
-			} else if v, ok := a.classArg(c, subject); ok {
-				subject = v
-			}
-		}
-		then, otherwise := a.conditionalsOf(atom.Then(), inThen), a.conditionalsOf(atom.Else(), inElse)
-		if atom.Negated() {
-			then, otherwise = otherwise, then
-		}
-		switch {
-		case subject.Kind() == types.KindTemplate && !subject.Bound().IsNil():
-			return a.distributed(target, subject, then, otherwise), true
-		case isUnknown(subject) || subject.Kind() == types.KindTemplate:
-			return a.arena.Union(then, otherwise), true
-		case a.check.Contains(target, subject):
-			return then, true
-		case a.check.Intersect(a.arena, target, subject).Kind() == types.KindNever:
-			return otherwise, true
-		}
-		return a.arena.Widen(then, otherwise), true
-	})
+	}
+	return types.Type{}
 }
 
-func (a *Analyzer) distributed(target, template, then, otherwise types.Type) types.Type {
-	bound := a.expand(template.Bound())
-	outside := a.check.Subtract(a.arena, bound, target, &a.cases)
-	narrowed := a.arena.Map(otherwise, func(atom types.Type) (types.Type, bool) {
-		if atom.Kind() == types.KindTemplate && sameTemplate(atom, template) {
-			return outside, true
+func (a *Analyzer) conditionalsOf(t types.Type, s conditionSubjects) types.Type {
+	return a.arena.Map(t, func(atom types.Type) (types.Type, bool) {
+		switch atom.Kind() {
+		case types.KindTemplate:
+			narrowed := s.narrowedType(atom)
+			if !narrowed.IsNil() && (s.nested || !hasAtom(t, atom)) {
+				narrowed = a.inferredArgument(atom, narrowed)
+			}
+			return narrowed, !narrowed.IsNil()
+		case types.KindConditional:
+			s := s
+			s.nested = s.nested || !hasAtom(t, atom)
+			return a.conditional(atom, s), true
 		}
 		return types.Type{}, false
 	})
+}
+
+func hasAtom(t, atom types.Type) bool {
+	for i := range t.NumAtoms() {
+		if t.Atom(i) == atom {
+			return true
+		}
+	}
+	return false
+}
+
+func (a *Analyzer) conditional(t types.Type, s conditionSubjects) types.Type {
+	target := a.expand(a.bind(t.Target(), s.binds, s.c))
+	subject := a.testedSubject(t, s)
+	tested, open := subject, isTemplate(subject)
+	if open {
+		tested = a.expand(a.orMixed(subject.Bound()))
+	}
+	inThen, inElse := s, s
+	if !subject.IsNil() {
+		holds, fails := s.narrowedTo(t.Subject(), a.check.Intersect(a.arena, subject, target)), s
+		if !isUnknown(tested) {
+			fails = s.narrowedTo(t.Subject(), a.check.Subtract(a.arena, subject, target, &a.cases))
+		}
+		inThen, inElse = holds, fails
+		if t.Negated() {
+			inThen, inElse = fails, holds
+		}
+	}
+	then, otherwise := a.conditionalsOf(t.Then(), inThen), a.conditionalsOf(t.Else(), inElse)
+	if t.Negated() {
+		then, otherwise = otherwise, then
+	}
 	switch {
-	case outside.Kind() == types.KindNever:
+	case isUnknown(tested):
+		return a.arena.Union(then, otherwise)
+	case a.check.Contains(target, tested):
 		return then
-	case a.check.Intersect(a.arena, bound, target).Kind() == types.KindNever:
+	case a.check.Intersect(a.arena, target, tested).Kind() == types.KindNever:
+		return otherwise
+	case open:
+		return a.arena.Union(then, otherwise)
+	}
+	return a.arena.Widen(then, otherwise)
+}
+
+func (a *Analyzer) testedSubject(conditional types.Type, s conditionSubjects) types.Type {
+	subject := conditional.Subject()
+	if narrowed := s.narrowedType(subject); !narrowed.IsNil() {
 		return narrowed
 	}
-	return a.arena.Union(then, narrowed)
+	switch subject.Kind() {
+	case types.KindParamRef:
+		return a.testedArgument(conditional, subject.Name(), s)
+	case types.KindTemplate:
+		given := rawBound(s.binds, subject)
+		if given.IsNil() {
+			given, _ = a.classArg(s.c, subject)
+		}
+		switch {
+		case !given.IsNil() && !isUnknown(given):
+			return given
+		case given.IsNil() && s.c.owns(subject) && !s.c.defaultOf(subject).IsNil():
+			return a.arena.Import(s.c.defaultOf(subject))
+		case !subject.Bound().IsNil():
+			return a.expand(subject.Bound())
+		case !given.IsNil():
+			return given
+		}
+	}
+	return a.arena.Mixed(types.MixedAny)
 }
 
 type pairing struct {
@@ -1768,7 +1804,13 @@ func (a *Analyzer) builtin(c callee) bool {
 }
 
 func (a *Analyzer) argumentOf(name string, c callee, matched []pairing) types.Type {
-	if given := argumentFor(matched, name); !given.IsNil() {
+	var given types.Type
+	for _, m := range matched {
+		if m.param.name == name {
+			given = a.arena.Union(given, m.arg.typ)
+		}
+	}
+	if !given.IsNil() {
 		return given
 	}
 	for _, p := range c.params {

@@ -342,7 +342,7 @@ function array_values(array $array): array {}
  * @template TOut
  * @param callable(TIn, mixed...): TOut $callback
  * @param array<TKey, TIn> $array
- * @return (TKey is int<0, max> ? list<TOut> : array<TKey, TOut>)
+ * @return ($array is list ? list<TOut> : array<TKey, TOut>)
  */
 function array_map(?callable $callback, array $array, array ...$arrays): array {}
 
@@ -361,7 +361,7 @@ function array_filter(array $array, ?callable $callback = null, int $mode = 0): 
  * @template TKey of array-key
  * @template TValue
  * @param array<TKey, TValue> ...$arrays
- * @return (TKey is int ? list<TValue> : array<TKey, TValue>)
+ * @return array<TKey, TValue>
  */
 function array_merge(array ...$arrays): array {}
 

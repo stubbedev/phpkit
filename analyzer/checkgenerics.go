@@ -365,13 +365,14 @@ func (a *Analyzer) templateArguments(outOfBound Code, t types.Type, at ast.Span)
 			if _, inner, ok := arg.Projection(); ok {
 				arg = inner
 			}
-			if arg.IsNil() || isUnknown(arg) && !arg.Explicit() || a.anyOf(arg, isConditional) {
+			if arg.IsNil() || isUnknown(arg) && !arg.Explicit() {
 				continue
 			}
-			if checkedBound(bound) && !a.check.Contains(a.expand(bound), a.expand(a.templateBounds(arg))) {
+			given := a.conditionalsOf(arg, conditionSubjects{})
+			if checkedBound(bound) && !a.check.Contains(a.expand(bound), a.expand(a.templateBounds(given))) {
 				a.reportFormatted(outOfBound, at, []any{arg, atom, bound, tpl.Name(), g.Name()})
 			}
-			if lower := a.arena.Import(tpl.Lower()); checkedBound(lower) && !types.HasTemplate(arg) && !a.check.Contains(a.expand(arg), a.expand(lower)) {
+			if lower := a.arena.Import(tpl.Lower()); checkedBound(lower) && !types.HasTemplate(given) && !a.check.Contains(a.expand(given), a.expand(lower)) {
 				a.reportFormatted(TemplateArgumentBelowLowerBound, at, []any{arg, atom, lower, tpl.Name(), g.Name()})
 			}
 		}

@@ -1590,6 +1590,22 @@ concatenatedunions.php:71:32 non-boolean-condition ? expects a boolean, int<0, m
 concatenatedunions.php:76:13 non-boolean-condition && expects a boolean, Closure|string|null given
 concatenatedunions.php:76:31 non-boolean-condition || expects a boolean, Closure|string|null given
 concatenatedunions.php:77:20 invalid-operand . on string and Closure|non-falsy-string
+conditionalarguments.php:33:5 template-argument-out-of-bound type (TGroup is UnitEnum ? TGroup : array-key) in ConditionalArguments\Table<(TGroup is UnitEnum ? TGroup : array-key), int> is not within the bound array-key of template type TKey of ConditionalArguments\Table
+conditionalarguments.php:42:5 template-argument-out-of-bound type (TGroup is UnitEnum ? int : TGroup) in ConditionalArguments\Table<(TGroup is UnitEnum ? int : TGroup), int> is not within the bound array-key of template type TKey of ConditionalArguments\Table
+conditionalarguments.php:56:5 template-argument-out-of-bound type ($group is string ? string : float) in ConditionalArguments\Table<($group is string ? string : float), int> is not within the bound array-key of template type TKey of ConditionalArguments\Table
+conditionalarguments.php:100:5 invalid-return-statement ConditionalArguments\every returns int<0, max>, declared 1|2
+conditionalarguments.php:109:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
+conditionalarguments.php:110:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 1 given
+conditionalarguments.php:111:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
+conditionalarguments.php:112:21 invalid-argument argument $given of ConditionalArguments\nested expects array-key|Stringable|UnitEnum, mixed given
+conditionalarguments.php:112:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array-key given
+conditionalarguments.php:113:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 1|list<int> given
+conditionalarguments.php:114:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 1 given
+conditionalarguments.php:115:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<string, int>|list<int> given
+conditionalarguments.php:116:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<'a', int>|list<int> given
+conditionalarguments.php:117:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 1 given
+conditionalarguments.php:118:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 1|2 given
+conditionalarguments.php:119:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 2 given
 conditionalboxes.php:31:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Conditionalboxes\PI<F|R|TValue, Throwable|TReason> given
 conditionalboxes.php:37:84 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Conditionalboxes\Box<F|int> given
 conditionalboxes.php:41:79 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, F|int given
@@ -3421,7 +3437,7 @@ iteratedtemplates.php:53:14 invalid-iterator foreach over U, which is not iterab
 iteratedtemplates.php:54:14 mixed-conversion echo cannot convert mixed
 iteratedtemplates.php:57:14 object-to-string-conversion echo cannot convert IteratedTemplates\Node to a string
 iteratedtemplates.php:62:31 non-existent-property property IteratedTemplates\Node::$missing does not exist
-iteratedtemplates.php:62:10 array-to-string-conversion echo converts array<(int|string), mixed> to a string
+iteratedtemplates.php:62:10 array-to-string-conversion echo converts list to a string
 iteratedtemplates.php:72:18 object-to-string-conversion echo cannot convert IteratedTemplates\Node to a string
 iteratedtemplates.php:83:20 possibly-undefined-array-index offset 'b' might not exist on T
 iteratedtemplates.php:84:10 undefined-array-index offset 'c' does not exist on T

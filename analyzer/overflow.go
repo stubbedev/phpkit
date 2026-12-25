@@ -393,11 +393,6 @@ func letsOverflowIn(native types.Type) bool {
 }
 
 func (a *Analyzer) testedArgument(conditional types.Type, name string, s conditionSubjects) types.Type {
-	for n := s.narrowed; n != nil; n = n.outer {
-		if n.name == name {
-			return n.typ
-		}
-	}
 	given := a.argumentOf(name, s.c, s.matched)
 	if !a.allOf(conditional.Then(), isBoolean) || !a.allOf(conditional.Else(), isBoolean) {
 		return given
