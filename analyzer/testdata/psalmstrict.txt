@@ -35,6 +35,21 @@ alternativeassignments.php:53:16 unread-variable variable $x is never read
 alternativeassignments.php:56:17 unread-variable variable $y is never read
 alternativeassignments.php:58:32 unread-variable variable $z is never read
 alternativeassignments.php:61:17 unread-variable variable $w is never read
+closurereturns.php:9:32 invalid-return-statement function returns mixed, declared int
+closurereturns.php:10:12 invalid-argument argument $string of strlen expects string, int given
+closurereturns.php:14:12 invalid-argument argument $string of strlen expects string, list<int> given
+closurereturns.php:15:40 invalid-return-statement fn returns mixed, declared string
+closurereturns.php:16:12 invalid-argument argument $num1 of intdiv expects int, string given
+closurereturns.php:26:26 possibly-invalid-return-statement function returns 'a'|int<min, 0>|int<2, max>, declared int
+closurereturns.php:27:12 invalid-argument argument $string of strlen expects string, int given
+closurereturns.php:33:12 invalid-argument argument $string of strlen expects string, list<int> given
+closurereturns.php:39:5 invalid-return-statement ClosureReturns\passed returns array{'a'}, declared list<int>
+closurereturns.php:36:5 invalid-return-declaration ClosureReturns\passed declares the return type list<int> but returns array{'a'}
+closurereturns.php:49:5 invalid-return-statement ClosureReturns\handed returns Closure(): string, declared Closure(): int
+closurereturns.php:60:13 invalid-return-statement function returns string, declared int
+closurereturns.php:62:12 invalid-argument argument $string of strlen expects string, int given
+closurereturns.php:66:12 invalid-argument argument $string of strlen expects string, Generator<int, string, mixed, mixed> given
+closurereturns.php:70:12 invalid-argument argument $string of strlen expects string, 1 given
 declaredreturns.php:20:39 invalid-template-variance template type TValue is declared covariant but occurs in invariant position in property DeclaredReturns\Bag::$items
 declaredreturns.php:27:16 unsafe-generic-instantiation new static() in generic DeclaredReturns\Bag is unsafe: a subclass can fix the type arguments
 declaredreturns.php:33:16 unsafe-generic-instantiation new static() in generic DeclaredReturns\Bag is unsafe: a subclass can fix the type arguments

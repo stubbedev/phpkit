@@ -136,15 +136,26 @@ func (a *Analyzer) lambdaParam(head lambdaHead, name string) types.Type {
 	if !head.read {
 		return types.Type{}
 	}
-	for tag := range a.lambdaDoc.TagsOf(phpdoc.TagParam) {
-		if tag.Type.IsNil() || tag.VariableName(a.src.Text) != name {
-			continue
-		}
-		if t, err := a.arena.FromDoc(tag.Type, docScope{a.src.Names, a.src.In, &a.fn, a.arena}); err == nil {
-			return a.expand(t)
-		}
+	return a.lambdaTag(phpdoc.TagParam, name)
+}
+
+func (a *Analyzer) lambdaDocReturn(head lambdaHead) types.Type {
+	if !head.read {
+		return types.Type{}
 	}
-	return types.Type{}
+	return a.lambdaTag(phpdoc.TagReturn, codex.AnyName)
+}
+
+func (a *Analyzer) lambdaTag(kind phpdoc.TagKind, name string) types.Type {
+	tag, ok := codex.BestTag(&a.lambdaDoc, kind, a.src.Text, name)
+	if !ok {
+		return types.Type{}
+	}
+	t, err := a.arena.FromDoc(tag.Type, docScope{a.src.Names, a.src.In, &a.fn, a.arena})
+	if err != nil {
+		return types.Type{}
+	}
+	return a.expand(t)
 }
 
 func (a *Analyzer) untypedLambdaParam(p ast.Param, head lambdaHead, i int) {

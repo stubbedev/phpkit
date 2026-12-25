@@ -3185,7 +3185,8 @@ func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (types.Type,
 	head := a.lambdaHead(c.Expr())
 	a.unusedClosureParameters(c.Params(), c.Body().Node())
 	params := a.signature(c.Params(), inner, head)
-	returns := a.native(c.ReturnType())
+	native := a.native(c.ReturnType())
+	returns, documented := a.lambdaReturns(native, head)
 	a.reachableWritten(inner)
 	outer := a.enterLambda()
 	f := a.fn
@@ -3197,8 +3198,8 @@ func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (types.Type,
 	}
 	a.body(f, c.Body(), inner)
 	pure := a.leaveLambda(outer, c.Params(), c.Body().Node()) && len(cl.refs) == 0
-	if !returns.IsNil() && generates(c.Node()) != generatorYes && !a.flow.result.IsNil() && returnsValue(a.flow.result) {
-		a.tooWideLambda(returns, a.flow.result, c.Span())
+	if !native.IsNil() && generates(c.Node()) != generatorYes && !a.flow.result.IsNil() && returnsValue(a.flow.result) {
+		a.tooWideLambda(native, a.flow.result, c.Span())
 	}
 	a.untypedLambdaReturn(c.ReturnType(), head, a.orMixed(a.flow.result), c.Span())
 	end := make([]valued, len(cl.refs))
@@ -3214,7 +3215,10 @@ func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (types.Type,
 		a.writes, a.assigned = a.writes[:writes], a.assigned[:assigned]
 	}
 	a.release(inner)
-	return a.arena.Callable(types.CallableSpec{Form: types.Closure, Static: c.Static(), NoDiscard: a.marksNoDiscard(c.Attrs()), Pure: pure, Signature: true, Params: params, Return: a.orMixed(a.lambdaReturn(returns, a.flow.result))}), end
+	if !documented {
+		returns = a.lambdaReturn(returns, a.flow.result)
+	}
+	return a.arena.Callable(types.CallableSpec{Form: types.Closure, Static: c.Static(), NoDiscard: a.marksNoDiscard(c.Attrs()), Pure: pure, Signature: true, Params: params, Return: a.orMixed(returns)}), end
 }
 
 func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
@@ -3241,7 +3245,8 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 	head := a.lambdaHead(f.Expr())
 	a.unusedClosureParameters(f.Params(), f.Body().Node())
 	params := a.signature(f.Params(), inner, head)
-	returns := a.native(f.ReturnType())
+	native := a.native(f.ReturnType())
+	returns, documented := a.lambdaReturns(native, head)
 	a.reachableWritten(inner)
 	outer := a.enterLambda()
 	defer a.returning(returns)()
@@ -3256,12 +3261,16 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 	if generates(f.Node()) == generatorYes {
 		inferred = a.generatorOf(a.fn.generated, a.arena.Void())
 	} else if !returns.IsNil() && inferred.Kind() != types.KindNever {
-		a.tooWideLambda(returns, inferred, f.Span())
+		if !native.IsNil() {
+			a.tooWideLambda(native, inferred, f.Span())
+		}
 		if a.reports(returnCodes) {
 			a.misreturned(subject{name: token.TextFn}, a.expand(returns), inferred, f.Body().Span())
 		}
 	}
-	returns = a.lambdaReturn(returns, inferred)
+	if !documented {
+		returns = a.lambdaReturn(returns, inferred)
+	}
 	a.fn.returns, a.fn.declared, a.fn.yields, a.fn.generated = enclosing.returns, enclosing.declared, enclosing.yields, enclosing.generated
 	a.flow.base = base
 	a.closeThrows(throws)
@@ -3270,6 +3279,14 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 	a.untypedLambdaReturn(f.ReturnType(), head, a.orMixed(returns), f.Span())
 	a.release(inner)
 	return a.arena.Callable(types.CallableSpec{Form: types.Closure, Static: f.Static(), NoDiscard: a.marksNoDiscard(f.Attrs()), Pure: pure, Signature: true, Params: params, Return: a.orMixed(returns)})
+}
+
+func (a *Analyzer) lambdaReturns(native types.Type, head lambdaHead) (declared types.Type, documented bool) {
+	doc := a.lambdaDocReturn(head)
+	if doc.IsNil() {
+		return native, false
+	}
+	return a.narrowed(a.orMixed(native), doc), true
 }
 
 func (a *Analyzer) returning(t types.Type) func() {
