@@ -821,7 +821,7 @@ class RecursiveDirectoryIterator extends FilesystemIterator implements Recursive
 /** @return string|null */
 function sapi_windows_cp_conv(int|string $in_codepage, int|string $out_codepage, string $subject): ?string {}
 
-/** @return array{timed_out: bool, blocked: bool, eof: bool, unread_bytes: int, stream_type: string, wrapper_type: string, wrapper_data?: mixed, mode: string, seekable: bool, uri?: string, mediatype?: string, base64?: bool, crypto?: array{protocol: string, cipher_name: string, cipher_bits: int, cipher_version: string, alpn_protocol?: string}} */
+/** @return array{timed_out?: bool, blocked?: bool, eof?: bool, unread_bytes: int, stream_type: string, wrapper_type?: string, wrapper_data?: mixed, mode: string, seekable: bool, uri?: string, mediatype?: string, charset?: string, base64?: bool, crypto?: array{protocol: string, cipher_name: string, cipher_bits: int, cipher_version: string, alpn_protocol?: string}} */
 function stream_get_meta_data($stream): array {}
 
 /** @return array{notification?: string, options: array<mixed>} */

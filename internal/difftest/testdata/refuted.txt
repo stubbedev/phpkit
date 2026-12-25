@@ -216,3 +216,4 @@ psalm vendor/guzzlehttp/uri-template/src/UriTemplate.php 535 PossiblyUndefinedVa
 phpstan vendor/symfony/http-foundation/File/UploadedFile.php 246 return.unusedType overflownfilesize.php
 psalm vendor/guzzlehttp/promises/src/EachPromise.php 133 MixedAssignment pendingpromises.php
 psalm vendor/guzzlehttp/promises/src/EachPromise.php 135 MixedMethodCall pendingpromises.php
+phpstan vendor/symfony/console/Helper/QuestionHelper.php 119 nullCoalesce.offset streammeta.php

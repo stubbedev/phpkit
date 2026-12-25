@@ -42,3 +42,9 @@ psalm vendor/symfony/console/Descriptor/MarkdownDescriptor.php 22 unset-property
 psalm vendor/symfony/console/Descriptor/ReStructuredTextDescriptor.php 23 unset-property describedoutput.php
 psalm vendor/symfony/console/Descriptor/TextDescriptor.php 22 unset-property describedoutput.php
 psalm vendor/symfony/console/Descriptor/XmlDescriptor.php 20 unset-property describedoutput.php
+max-strict vendor/guzzlehttp/guzzle/src/Handler/StreamHandler.php 1197 possibly-undefined-array-index streammeta.php
+max-strict vendor/guzzlehttp/guzzle/src/Handler/StreamHandler.php 1293 possibly-undefined-array-index streammeta.php
+level8 vendor/guzzlehttp/guzzle/src/Handler/StreamHandler.php 1197 possibly-undefined-array-index streammeta.php
+level8 vendor/guzzlehttp/guzzle/src/Handler/StreamHandler.php 1293 possibly-undefined-array-index streammeta.php
+level9 vendor/guzzlehttp/guzzle/src/Handler/StreamHandler.php 1197 possibly-undefined-array-index streammeta.php
+level9 vendor/guzzlehttp/guzzle/src/Handler/StreamHandler.php 1293 possibly-undefined-array-index streammeta.php
