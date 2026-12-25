@@ -1990,10 +1990,7 @@ func (a *Analyzer) shortCircuit(op token.Kind, left, right ast.Expr, s *scope) {
 	if conjoined {
 		a.loopTail = conjoinedTail(right)
 	}
-	alternative := a.flow.mixed.alternative
-	a.flow.mixed.alternative = alternative || !continueWhen && right.Kind() == ast.KindAssign
 	continued := a.expr(right, rest)
-	a.flow.mixed.alternative = alternative
 	a.booleanOperand(continued, op.Text(), at)
 	if !conjoined {
 		a.riskyOperand(left, held)
@@ -2563,6 +2560,7 @@ func (a *Analyzer) ternary(t ast.Ternary, s *scope) types.Type {
 	whenTrue, whenFalse := a.clone(s), a.clone(s)
 	a.narrow(t.Cond(), whenTrue, true)
 	a.narrow(t.Cond(), whenFalse, false)
+	a.typedByLastAlternatives(t.Cond(), whenFalse)
 	excludeArm(truth, whenTrue, whenFalse)
 	then, thenExpr := condition.each(a.truthy), t.Cond()
 	if !t.Then().IsNil() {

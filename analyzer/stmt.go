@@ -705,6 +705,7 @@ func (a *Analyzer) branch(cond ast.Expr, s *scope) *scope {
 	then := a.clone(s)
 	a.narrow(cond, then, true)
 	a.narrow(cond, s, false)
+	a.typedByLastAlternatives(cond, s)
 	excludeArm(truth, then, s)
 	a.nativelyReached(truth, then, s)
 	return then

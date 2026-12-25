@@ -94,7 +94,6 @@ type mixedBody struct {
 	typed                 []typedLater
 	blockStart, loopStart uint32
 	lost                  bool
-	alternative           bool
 	summed                bool
 }
 
@@ -110,7 +109,7 @@ func (a *Analyzer) mixedAssigned(target ast.Expr, value types.Type, s *scope) {
 		return
 	}
 	m := &a.flow.mixed
-	if m.lost || m.alternative {
+	if m.lost {
 		return
 	}
 	assignment, made := m.find(target)
@@ -333,6 +332,40 @@ func checkedAndPassed(then *scope, v *variable) bool {
 func typedAlready(before *scope, v *variable) bool {
 	held, ok := before.get(v.name)
 	return ok && held.mixed == v.mixed && !held.untyped()
+}
+
+// typedByLastAlternatives takes the assignments in the operands after the first
+// || of a condition for typed when the condition types them where it is false.
+func (a *Analyzer) typedByLastAlternatives(cond ast.Expr, otherwise *scope) {
+	if !a.enabled.has(MixedAssignment) || a.quiet > 0 {
+		return
+	}
+	from, ok := lastAlternatives(cond)
+	if !ok {
+		return
+	}
+	m := &a.flow.mixed
+	for i := range otherwise.vars {
+		v := &otherwise.vars[i]
+		if v.mixed == 0 || v.untyped() && v.typ.Mixed() != types.MixedTruthy {
+			continue
+		}
+		for assignment := range m.held(v.mixed) {
+			if made := &m.made[assignment]; made.target.Span().Start >= from && made.target.Span().End <= cond.Span().End {
+				made.reported = false
+			}
+		}
+	}
+}
+
+func lastAlternatives(cond ast.Expr) (from uint32, ok bool) {
+	for {
+		b, disjoined := ast.As[ast.Binary](cond)
+		if !disjoined || b.Op().Connective() != token.BooleanOr {
+			return from, ok
+		}
+		from, ok, cond = b.Right().Span().Start, true, b.Left()
+	}
 }
 
 func (a *Analyzer) typedByReplacing(i ast.If, before, then, otherwise *scope) {

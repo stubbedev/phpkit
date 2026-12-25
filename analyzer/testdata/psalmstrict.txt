@@ -1,3 +1,40 @@
+alternativeassignments.php:7:12 non-boolean-condition || expects a boolean, mixed given
+alternativeassignments.php:7:19 mixed-assignment $x takes a value whose type is unknown
+alternativeassignments.php:7:19 unread-variable variable $x is never read
+alternativeassignments.php:12:5 non-boolean-condition || expects a boolean, mixed given
+alternativeassignments.php:13:5 non-boolean-condition or expects a boolean, mixed given
+alternativeassignments.php:13:5 unused-expression the result of this expression is not used
+alternativeassignments.php:12:12 mixed-assignment $x takes a value whose type is unknown
+alternativeassignments.php:13:11 mixed-assignment $y takes a value whose type is unknown
+alternativeassignments.php:12:12 unread-variable variable $x is never read
+alternativeassignments.php:13:11 unread-variable variable $y is never read
+alternativeassignments.php:10:1 void-without-effects AlternativeAssignments\statement returns nothing and has no effects
+alternativeassignments.php:18:12 non-boolean-condition || expects a boolean, mixed given
+alternativeassignments.php:18:19 mixed-assignment $x takes a value whose type is unknown
+alternativeassignments.php:18:19 unread-variable variable $x is never read
+alternativeassignments.php:25:12 non-boolean-condition || expects a boolean, mixed given
+alternativeassignments.php:25:19 mixed-assignment $x takes a value whose type is unknown
+alternativeassignments.php:25:19 unread-variable variable $x is never read
+alternativeassignments.php:32:16 non-boolean-condition || expects a boolean, mixed given
+alternativeassignments.php:35:11 non-boolean-condition || expects a boolean, mixed given
+alternativeassignments.php:32:23 mixed-assignment $x takes a value whose type is unknown
+alternativeassignments.php:35:18 mixed-assignment $y takes a value whose type is unknown
+alternativeassignments.php:32:23 unread-variable variable $x is never read
+alternativeassignments.php:35:18 unread-variable variable $y is never read
+alternativeassignments.php:45:15 non-boolean-condition && expects a boolean, mixed given
+alternativeassignments.php:42:25 mixed-assignment $x takes a value whose type is unknown
+alternativeassignments.php:45:22 mixed-assignment $y takes a value whose type is unknown
+alternativeassignments.php:48:17 mixed-assignment $z takes a value whose type is unknown
+alternativeassignments.php:42:25 unread-variable variable $x is never read
+alternativeassignments.php:45:22 unread-variable variable $y is never read
+alternativeassignments.php:48:17 unread-variable variable $z is never read
+alternativeassignments.php:53:9 non-boolean-condition || expects a boolean, mixed given
+alternativeassignments.php:56:15 non-boolean-condition ! expects a boolean, mixed given
+alternativeassignments.php:58:15 impossible-condition $c is always false
+alternativeassignments.php:53:16 unread-variable variable $x is never read
+alternativeassignments.php:56:17 unread-variable variable $y is never read
+alternativeassignments.php:58:32 unread-variable variable $z is never read
+alternativeassignments.php:61:17 unread-variable variable $w is never read
 declaredreturns.php:20:39 invalid-template-variance template type TValue is declared covariant but occurs in invariant position in property DeclaredReturns\Bag::$items
 declaredreturns.php:27:16 unsafe-generic-instantiation new static() in generic DeclaredReturns\Bag is unsafe: a subclass can fix the type arguments
 declaredreturns.php:33:16 unsafe-generic-instantiation new static() in generic DeclaredReturns\Bag is unsafe: a subclass can fix the type arguments
@@ -409,6 +446,7 @@ unknownvalues.php:50:13 non-boolean-condition ! expects a boolean, array{a: stri
 unknownvalues.php:51:13 non-boolean-condition ! expects a boolean, array{a: string}|null given
 unknownvalues.php:54:13 non-boolean-condition || expects a boolean, mixed given
 unknownvalues.php:54:78 invalid-operand . on 'a' and mixed
+unknownvalues.php:54:46 mixed-assignment $this->u takes a value whose type is unknown
 unknownvalues.php:64:46 invalid-operand + on I and 1
 unknownvalues.php:66:51 invalid-operand + on mixed and int
 unknownvalues.php:67:14 mixed-conversion echo cannot convert mixed
