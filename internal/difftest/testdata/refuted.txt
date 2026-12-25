@@ -215,3 +215,5 @@ psalm vendor/symfony/error-handler/ErrorHandler.php 274 PossiblyNullReference bo
 psalm vendor/laravel/framework/src/Illuminate/Support/Timebox.php 48 PossiblyUndefinedVariable timedresult.php
 psalm vendor/guzzlehttp/uri-template/src/UriTemplate.php 535 PossiblyUndefinedVariable expandedpairs.php
 phpstan vendor/symfony/http-foundation/File/UploadedFile.php 246 return.unusedType overflownfilesize.php
+psalm vendor/guzzlehttp/promises/src/EachPromise.php 133 MixedAssignment pendingpromises.php
+psalm vendor/guzzlehttp/promises/src/EachPromise.php 135 MixedMethodCall pendingpromises.php

@@ -698,7 +698,7 @@ func replaced(c Call, subjectArg int, replacement types.Type) (types.Type, bool)
 	}
 	ar, subject := c.Arena, c.Args[subjectArg]
 	if isUnknown(subject) {
-		return ar.Benevolent(c.Returns), true
+		return c.from.oneOf(c.Returns), true
 	}
 	var partBuf, textBuf [foldedParts]types.Type
 	parts, texts := partBuf[:0], textBuf[:0]
@@ -1611,7 +1611,7 @@ func classRelations(c Call) (types.Type, bool) {
 	case len(c.Args) > classAutoloadArg && c.Args[classAutoloadArg].Kind() != types.KindTrue:
 		return c.Returns, true
 	}
-	return c.Arena.Benevolent(c.Returns), true
+	return c.from.oneOf(c.Returns), true
 }
 
 func mbConvertEncoding(c Call) (types.Type, bool) {

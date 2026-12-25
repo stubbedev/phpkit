@@ -1941,6 +1941,13 @@ func (a *Analyzer) binary(op token.Kind, left, right ast.Expr, s *scope) types.T
 
 func (a *Analyzer) infersFromValidParts() bool { return a.features&FeatureInferFromValidParts != 0 }
 
+func (a *Analyzer) oneOf(between ...types.Type) types.Type {
+	if a.infersFromValidParts() {
+		return a.arena.Union(between...)
+	}
+	return a.arena.Benevolent(between...)
+}
+
 func (a *Analyzer) operation(op token.Kind, l, r types.Type) types.Type {
 	ar := a.arena
 	if a.infersFromValidParts() && (arithmeticOperators[op] || bitwiseOperators[op]) && (a.unknownOperand(l) || a.unknownOperand(r)) {

@@ -397,6 +397,18 @@ partlyarrayoperands.php:39:12 invalid-argument argument $string of strlen expect
 partlyarrayoperands.php:40:10 invalid-operand - on list<int> and int
 partlyarrayoperands.php:41:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
 partlyarrayoperands.php:41:12 invalid-argument argument $string of strlen expects string, float|int given
+partlyvalid.php:11:54 possibly-invalid-argument argument $code of RuntimeException::__construct expects int, int|string given
+partlyvalid.php:17:57 possibly-invalid-argument argument $code of LogicException::__construct expects int, int|string given
+partlyvalid.php:33:48 invalid-argument argument $subject of str_replace expects array<string>|string, mixed given
+partlyvalid.php:33:25 possibly-invalid-argument argument $string of explode expects string, array<string>|string given
+partlyvalid.php:45:40 invalid-argument argument $subject of str_replace expects array<string>|string, mixed given
+partlyvalid.php:52:42 invalid-argument argument $subject of preg_replace expects array<float|int|string>|string, mixed given
+partlyvalid.php:52:12 invalid-operand . on '#' and array<string>|string|null
+partlyvalid.php:52:18 possibly-null-concatenation array<string>|string|null is joined to a string, and null becomes an empty string
+partlyvalid.php:57:16 possibly-invalid-argument argument $array of key expects array|object, array<string, interface-string>|false given
+partlyvalid.php:68:14 possibly-invalid-iterator foreach over array<string, interface-string>|false, which might not be iterable
+partlyvalid.php:68:42 unused-foreach-value foreach value $interface is never read
+partlyvalid.php:79:26 possibly-invalid-argument argument $array of end expects array|object, non-empty-list<string>|false given
 passedobjects.php:44:24 possibly-invalid-argument argument $string of strlen expects string, string|null given
 passedobjects.php:114:9 dynamic-name-access a property is accessed by a dynamic name
 passedobjects.php:155:23 possibly-invalid-argument argument $string of strlen expects string, string|null given

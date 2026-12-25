@@ -876,7 +876,7 @@ func (c Call) partlyRead(t, missing types.Type) (types.Type, bool) {
 		return missing, true
 	case !c.from.allOf(t, func(atom types.Type) bool { return isArray(atom) || scalarOrNull(atom) }):
 		return types.Type{}, false
-	case t.Benevolent():
+	case t.Benevolent() || c.from.infersFromValidParts():
 		return c.from.filter(t, isArray), true
 	}
 	return c.Arena.UnresolvedMixed(), true
@@ -898,6 +898,7 @@ func (r edgeRead) returns(c Call) (types.Type, bool) {
 			return read, ok
 		}
 		t = read
+		nonEmpty = c.from.infersFromValidParts() && c.from.allOf(t, types.Type.NonEmpty)
 	}
 	if t.Kind() == types.KindShape && t.Len() == 0 {
 		return missing, true
