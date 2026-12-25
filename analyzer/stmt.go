@@ -959,6 +959,7 @@ func (a *Analyzer) misreturned(by subject, declared, t types.Type, at ast.Span) 
 		a.report(named(NeverReturnStatement, at, by.String()))
 		return
 	}
+	a.textThrows(declared, t, at)
 	issue := Issue{Span: at, subject: by, types: [2]types.Type{t, declared}}
 	switch a.accepts(declared, t) {
 	case acceptsNone:

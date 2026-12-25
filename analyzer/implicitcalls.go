@@ -11,15 +11,20 @@ import (
 )
 
 const (
-	methodOffsetExists  = "offsetExists"
-	methodOffsetUnset   = "offsetUnset"
-	methodGetIterator   = "getIterator"
-	methodJSONSerialize = "jsonSerialize"
-	methodRewind        = "rewind"
-	methodValid         = "valid"
-	methodNext          = "next"
-	functionSerialize   = "serialize"
+	methodOffsetExists      = "offsetExists"
+	methodOffsetUnset       = "offsetUnset"
+	methodGetIterator       = "getIterator"
+	methodJSONSerialize     = "jsonSerialize"
+	methodRewind            = "rewind"
+	methodValid             = "valid"
+	methodNext              = "next"
+	functionSerialize       = "serialize"
+	functionFilePutContents = "file_put_contents"
 )
+
+var writtenFrom = map[string]int{
+	functionVsprintf: secondArg, functionVprintf: secondArg, functionVfprintf: thirdArg, functionStrval: firstArg, functionFputcsv: secondArg, functionFilePutContents: secondArg,
+}
 
 type accessed uint8
 
@@ -208,12 +213,38 @@ func (a *Analyzer) comparisonThrows(b ast.Binary, mark int, s *scope) {
 	if op := b.Op(); !comparisonOperators[op] && op != token.IsEqual && op != token.IsNotEqual {
 		return
 	}
-	left, right := a.heldOperand(b.Left(), mark, s), a.heldOperand(b.Right(), mark, s)
-	for _, pair := range [...][2]types.Type{{left, right}, {right, left}} {
+	a.comparedThrows(a.heldOperand(b.Left(), mark, s), a.heldOperand(b.Right(), mark, s), b.Span())
+}
+
+func (a *Analyzer) comparedThrows(l, r types.Type, at ast.Span) {
+	if !a.reports(codes(UncaughtError)) {
+		return
+	}
+	for _, pair := range [...][2]types.Type{{l, r}, {r, l}} {
 		if !pair[0].IsNil() && a.anyOf(pair[0], stringLike) {
-			a.methodThrows(pair[1], token.TextToString, b.Span())
+			a.methodThrows(pair[1], token.TextToString, at)
 		}
 	}
+}
+
+func (a *Analyzer) textThrows(accepted, given types.Type, at ast.Span) {
+	if given.IsNil() || accepted.IsNil() || !a.reports(codes(UncaughtError)) || !a.anyOf(accepted, isPlainString) {
+		return
+	}
+	for atom := range given.Atoms() {
+		if !a.check.Contains(accepted, atom) {
+			a.conversionThrows(atom, at)
+		}
+	}
+}
+
+func (a *Analyzer) itemTypes(t types.Type) types.Type {
+	arrays := a.filter(t, isArray)
+	if arrays.Kind() == types.KindNever {
+		return types.Type{}
+	}
+	_, items := a.keyValue(arrays)
+	return items
 }
 
 // convertedThrows checks the methods a builtin runs on the objects it is given.
@@ -232,10 +263,23 @@ func (a *Analyzer) convertedThrows(d declared, args []argument, at ast.Span) {
 	if method, converts := convertingFunctions[d.member.Name()]; converts && len(args) > 0 {
 		a.methodThrows(args[firstArg].typ, method, at)
 	}
+	from, written := formattedFrom[d.member.Name()]
+	if !written {
+		from, written = writtenFrom[d.member.Name()]
+	}
 	for i, arg := range args {
-		if p, ok := memberParam(d.member, i, arg.name); ok && !arg.typ.IsNil() && a.anyOf(a.arena.Import(p.Type()), isString) &&
-			!a.check.Contains(a.arena.Import(p.Type()), arg.typ) {
-			a.methodThrows(arg.typ, token.TextToString, arg.span)
+		p, ok := memberParam(d.member, i, arg.name)
+		if !ok || arg.typ.IsNil() {
+			continue
 		}
+		items := a.itemTypes(arg.typ)
+		if written && i >= from {
+			a.conversionThrows(arg.typ, arg.span)
+			a.conversionThrows(items, arg.span)
+			continue
+		}
+		accepted := a.arena.Import(p.Type())
+		a.textThrows(accepted, arg.typ, arg.span)
+		a.textThrows(a.itemTypes(accepted), items, arg.span)
 	}
 }

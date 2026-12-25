@@ -456,12 +456,8 @@ var (
 func (h hookKind) of(p codex.Member) codex.Code { return codex.Code{Member: p, Accessor: h.accessor} }
 
 func (a *Analyzer) hookThrows(p codex.Member, hook hookKind, at ast.Span) {
-	switch of := hook.of(p); {
-	case p.Body()&hook.declared == 0 || a.fn.hooked == p.Name():
-	case tagged(of):
-		a.declaredThrows(of, at)
-	default:
-		a.leaks(of, at)
+	if p.Body()&hook.declared != 0 && a.fn.hooked != p.Name() {
+		a.knownThrows(hook.of(p), at)
 	}
 }
 

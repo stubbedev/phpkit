@@ -261,6 +261,14 @@ func (a *Analyzer) declaredThrows(m codex.Code, at ast.Span) {
 	}
 }
 
+func (a *Analyzer) knownThrows(c codex.Code, at ast.Span) {
+	if tagged(c) {
+		a.declaredThrows(c, at)
+	} else {
+		a.leaks(c, at)
+	}
+}
+
 func (a *Analyzer) calledThrows(e ast.Expr, d declared, args []argument) {
 	if !d.ok {
 		return
@@ -552,7 +560,7 @@ func (a *Analyzer) conversionThrows(t types.Type, at ast.Span) {
 		}
 		if k, ok := a.classNamed(atom.Class()); ok {
 			if look, ok := k.Method(token.TextToString); ok {
-				a.declaredThrows(a.inheritedThrows(look), at)
+				a.knownThrows(a.inheritedThrows(look), at)
 			}
 		}
 	}

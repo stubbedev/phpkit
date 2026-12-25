@@ -272,6 +272,9 @@ func (castableChecking) CheckCall(c Call) {
 		if cast.to != castToFloat {
 			_, values := a.keyValue(arrays)
 			a.provenText(values, c.args[cast.arg].span)
+			if a.reports(codes(UncaughtError)) {
+				a.conversionThrows(values, c.args[cast.arg].span)
+			}
 		}
 		if a.uncastableValues(arrays, cast.to) {
 			c.Report(UncastableArrayValues, WholeCall, cast.position+1, c.Callee.Name, castTargetNames[cast.to], arrays.Describe())

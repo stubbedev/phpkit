@@ -493,6 +493,7 @@ implicitdeclared.php:79:10 uncaught-error Error can be thrown here, and nothing 
 implicitdeclared.php:79:10 invalid-argument argument $string of trim expects string, ImplicitDeclared\Declared given
 implicitdeclared.php:80:5 uncaught-error Error can be thrown here, and nothing catches or declares it
 implicitdeclared.php:81:5 unused-pure-result calling in_array on its own has no effect: it is pure and its result is not used
+implicitdeclared.php:81:5 uncaught-error Error can be thrown here, and nothing catches or declares it
 implicitdeclared.php:82:10 uncaught-error Error can be thrown here, and nothing catches or declares it
 implicitdeclared.php:82:10 mixed-conversion echo cannot convert mixed
 implicitdeclared.php:83:5 uncaught-error Error can be thrown here, and nothing catches or declares it
@@ -615,10 +616,12 @@ implicitundeclared.php:68:12 uncaught-error Error can be thrown here, and nothin
 implicitundeclared.php:68:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
 implicitundeclared.php:69:10 uncaught-error Error can be thrown here, and nothing catches or declares it
 implicitundeclared.php:69:5 unused-pure-result calling trim on its own has no effect: it is pure and its result is not used
+implicitundeclared.php:69:10 uncaught-error Error can be thrown here, and nothing catches or declares it
 implicitundeclared.php:69:10 invalid-argument argument $string of trim expects string, Implicit\Undeclared given
 implicitundeclared.php:70:5 uncaught-error Error can be thrown here, and nothing catches or declares it
 implicitundeclared.php:70:5 unused-expression the result of this expression is not used
 implicitundeclared.php:71:5 unused-pure-result calling in_array on its own has no effect: it is pure and its result is not used
+implicitundeclared.php:71:5 uncaught-error Error can be thrown here, and nothing catches or declares it
 implicitundeclared.php:72:10 uncaught-error TypeError can be thrown here, and nothing catches or declares it
 implicitundeclared.php:72:10 mixed-conversion echo cannot convert mixed
 implicitundeclared.php:73:5 uncaught-error TypeError can be thrown here, and nothing catches or declares it
@@ -912,6 +915,48 @@ splittexts.php:13:90 unproven-offset nothing shows that the offset 1 exists on n
 splittexts.php:14:92 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 splittexts.php:17:117 unproven-offset nothing shows that the offset 1 exists on non-empty-list<string>
 steppedgenerators.php:43:5 spent-value $this->g is left holding a generator that may have been iterated, and whatever reads it next cannot use that
+textthrows.php:6:42 missing-throws-docblock TextThrows\inArray can throw RuntimeException, which it does not declare
+textthrows.php:7:1 too-wide-return-type TextThrows\search never returns string, so it can be removed from the return type
+textthrows.php:7:53 missing-throws-docblock TextThrows\search can throw RuntimeException, which it does not declare
+textthrows.php:8:48 missing-throws-docblock TextThrows\sorts can throw RuntimeException, which it does not declare
+textthrows.php:9:55 missing-throws-docblock TextThrows\joins can throw RuntimeException, which it does not declare
+textthrows.php:10:59 missing-throws-docblock TextThrows\unique can throw RuntimeException, which it does not declare
+textthrows.php:11:55 missing-throws-docblock TextThrows\diff can throw RuntimeException, which it does not declare
+textthrows.php:12:58 missing-throws-docblock TextThrows\formats can throw RuntimeException, which it does not declare
+textthrows.php:13:60 missing-throws-docblock TextThrows\vformats can throw RuntimeException, which it does not declare
+textthrows.php:14:47 missing-throws-docblock TextThrows\prints can throw RuntimeException, which it does not declare
+textthrows.php:15:67 missing-throws-docblock TextThrows\replaces can throw RuntimeException, which it does not declare
+textthrows.php:16:72 invalid-argument argument $subject of str_replace expects array<string>|string, array{TextThrows\Text} given
+textthrows.php:16:72 missing-throws-docblock TextThrows\replacesIn can throw RuntimeException, which it does not declare
+textthrows.php:17:41 missing-throws-docblock TextThrows\maxes can throw RuntimeException, which it does not declare
+textthrows.php:18:51 missing-throws-docblock TextThrows\strvals can throw RuntimeException, which it does not declare
+textthrows.php:19:61 invalid-return-statement TextThrows\settypes returns mixed, declared string
+textthrows.php:20:48 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+textthrows.php:20:62 invalid-argument argument $keys of array_combine expects array<int|string>, array{TextThrows\Text} given
+textthrows.php:20:62 missing-throws-docblock TextThrows\combines can throw RuntimeException, which it does not declare
+textthrows.php:21:43 missing-throws-docblock TextThrows\compares can throw RuntimeException, which it does not declare
+textthrows.php:22:49 missing-throws-docblock TextThrows\switches can throw RuntimeException, which it does not declare
+textthrows.php:23:56 missing-throws-docblock TextThrows\matches can throw RuntimeException, which it does not declare
+textthrows.php:24:44 missing-throws-docblock TextThrows\keys can throw RuntimeException, which it does not declare
+textthrows.php:25:47 missing-throws-docblock TextThrows\trims can throw RuntimeException, which it does not declare
+textthrows.php:26:63 missing-throws-docblock TextThrows\puts can throw RuntimeException, which it does not declare
+textthrows.php:27:96 missing-throws-docblock TextThrows\csv can throw RuntimeException, which it does not declare
+textthrows.php:28:65 invalid-argument argument $subject of preg_replace expects array<float|int|string>|string, array{TextThrows\Text} given
+textthrows.php:28:65 missing-throws-docblock TextThrows\preg can throw RuntimeException, which it does not declare
+textthrows.php:29:51 missing-throws-docblock TextThrows\interpolates can throw RuntimeException, which it does not declare
+textthrows.php:30:42 missing-throws-docblock TextThrows\casts can throw RuntimeException, which it does not declare
+textthrows.php:31:44 missing-throws-docblock TextThrows\concats can throw RuntimeException, which it does not declare
+textthrows.php:32:39 missing-throws-docblock TextThrows\echoes can throw RuntimeException, which it does not declare
+textthrows.php:33:35 missing-throws-docblock TextThrows\printed can throw RuntimeException, which it does not declare
+textthrows.php:34:47 missing-throws-docblock TextThrows\appends can throw RuntimeException, which it does not declare
+textthrows.php:35:58 unproven-offset nothing shows that the offset string exists on array{a: 1}
+textthrows.php:35:61 missing-throws-docblock TextThrows\indexes can throw RuntimeException, which it does not declare
+textthrows.php:36:57 missing-throws-docblock TextThrows\assigned can throw RuntimeException, which it does not declare
+textthrows.php:38:48 impossible-condition in_array('a', [$t], true) is always false
+textthrows.php:38:1 too-wide-bool TextThrows\inArrayStrict is never true, so its type can be changed to false
+textthrows.php:42:56 missing-throws-docblock TextThrows\given can throw RuntimeException, which it does not declare
+textthrows.php:44:38 missing-throws-docblock TextThrows\returned can throw RuntimeException, which it does not declare
+textthrows.php:47:43 missing-throws-docblock TextThrows\held can throw RuntimeException, which it does not declare
 throwinghooks.php:30:16 uninitialized-property property ThrowingHooks\Hooked::$both has no default value and the constructor does not always set it
 throwinghooks.php:9:16 uninitialized-property property ThrowingHooks\Hooked::$read has no default value and the constructor does not always set it
 throwinghooks.php:32:9 get-hook-no-read the get hook of non-virtual property ThrowingHooks\Hooked::$both does not read its value
