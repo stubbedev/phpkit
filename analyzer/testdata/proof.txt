@@ -862,6 +862,24 @@ possiblyclosed.php:19:5 unproven-call nothing shows that fwrite accepts these ar
 possiblyclosed.php:14:20 unused-local-parameter PossiblyClosed\maybe never uses its parameter $b
 possiblyclosed.php:28:9 unproven-call nothing shows that fwrite accepts these arguments
 possiblyclosed.php:29:9 unproven-call nothing shows that fclose accepts these arguments
+privatelykept.php:15:20 redundant-isset $this->input in isset() is always set and never null
+privatelykept.php:31:59 spent-value $this->input is left holding a resource that may be closed, and whatever reads it next cannot use that
+privatelykept.php:43:31 spent-value $this->input is left holding a resource that may be closed, and whatever reads it next cannot use that
+privatelykept.php:68:58 spent-value $this->input is left holding a resource that may be closed, and whatever reads it next cannot use that
+privatelykept.php:90:64 unproven-member nothing shows that $name names a property that exists
+privatelykept.php:120:58 spent-value $this->input is left holding a resource that may be closed, and whatever reads it next cannot use that
+privatelykept.php:141:5 spent-value $this->items is left holding a generator that may have been iterated, and whatever reads it next cannot use that
+privatelykept.php:161:63 unproven-call nothing shows that fwrite accepts these arguments
+privatelykept.php:163:73 unproven-call nothing shows that fwrite accepts these arguments
+privatelykept.php:163:90 spent-value $r->input() is left holding a resource that may be closed, and whatever reads it next cannot use that
+privatelykept.php:165:46 unproven-call nothing shows that fwrite accepts these arguments
+privatelykept.php:167:52 unproven-call nothing shows that Closure accepts these arguments
+privatelykept.php:167:67 unproven-call nothing shows that fwrite accepts these arguments
+privatelykept.php:169:64 unproven-call nothing shows that fwrite accepts these arguments
+privatelykept.php:171:109 unproven-call nothing shows that fwrite accepts these arguments
+privatelykept.php:173:83 missing-throws-docblock PrivatelyKept\walking can throw Exception, which it does not declare
+privatelykept.php:175:74 unproven-call nothing shows that fwrite accepts these arguments
+privatelykept.php:177:64 unproven-call nothing shows that fwrite accepts these arguments
 raised.php:9:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 raised.php:22:12 uncaught-error DivisionByZeroError can be thrown here, and nothing catches or declares it
 raised.php:28:5 uncaught-error TypeError can be thrown here, and nothing catches or declares it

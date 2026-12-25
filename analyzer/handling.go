@@ -361,7 +361,7 @@ func (a *Analyzer) followGiven(d declared) *givenValues {
 			s.bindParameter(p.Name())
 		}
 		if p.Flags()&symbols.Promoted != 0 {
-			f.given.note(p.Name(), handlesAnyhow)
+			f.given.note(p.Name(), a.propertyHandling(f.class, p.Name()))
 		}
 	}
 	a.body(f, body, s)
@@ -557,7 +557,7 @@ func (a *Analyzer) valueKept(to string, value ast.Expr, s *scope) {
 	holders := a.appendHolders(fromBuf[:0], value, false)
 	for _, from := range holders {
 		if a.outlives(to) {
-			a.givenAway(from, s)
+			a.givenAway(from, a.keptIn(to), s)
 		}
 		s.share(from, to, len(holders) == 1)
 	}
@@ -573,9 +573,9 @@ func (a *Analyzer) followedValue(atom types.Type) bool {
 
 // givenAway notes that a value the function was given is kept where any other
 // code can use it.
-func (a *Analyzer) givenAway(key string, s *scope) {
+func (a *Analyzer) givenAway(key string, does handling, s *scope) {
 	if name, given := s.givenAs(key); given && a.fn.given != nil && !a.peeking() {
-		a.fn.given.note(name, handlesAnyhow)
+		a.fn.given.note(name, does)
 	}
 }
 
