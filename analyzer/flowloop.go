@@ -144,6 +144,9 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 	case st.Kind() == ast.KindForeach && iterates:
 		a.maybeIntroduced(entry, s)
 	}
+	if st.Kind() != ast.KindDoWhile {
+		keepAssignmentsFromBefore(start, s)
+	}
 }
 
 func (a *Analyzer) isolated(s *scope) *scope {

@@ -50,6 +50,22 @@ alternativeassignments.php:61:17 unread-variable variable $w is never read
 calledbynames.php:9:19 unproven-argument preg_match takes non-empty-string, but string is given, and the call fails for the rest
 calledbynames.php:16:18 possibly-invalid-argument argument $string of strtolower expects string, string|null given
 calledbynames.php:23:12 too-many-arguments strtolower expects at most 1 arguments, 2 given
+checkedassignments.php:41:5 missing-iterable-value-type CheckedAssignments\Reader::assignedBeforeLoop has parameter $items with no value type in iterable type array
+checkedassignments.php:20:13 mixed-assignment $value takes a value whose type is unknown
+checkedassignments.php:56:9 overwritten-assignment value assigned to $value is overwritten before it is read
+checkedassignments.php:70:13 non-boolean-condition && expects a boolean, mixed given
+checkedassignments.php:70:36 invalid-argument argument $label of CheckedAssignments\Source::has expects string, mixed given
+checkedassignments.php:69:9 mixed-assignment $label takes a value whose type is unknown
+checkedassignments.php:79:13 non-boolean-condition ! expects a boolean, mixed given
+checkedassignments.php:79:38 invalid-argument argument $label of CheckedAssignments\Source::has expects string, mixed given
+checkedassignments.php:78:9 mixed-assignment $label takes a value whose type is unknown
+checkedassignments.php:88:13 non-boolean-condition ! expects a boolean, mixed given
+checkedassignments.php:88:42 invalid-argument argument $string of strlen expects string, mixed given
+checkedassignments.php:88:24 non-boolean-condition ! expects a boolean, int<0, max> given
+checkedassignments.php:97:34 possibly-invalid-array-offset array key $option might have the invalid type mixed
+checkedassignments.php:97:20 mixed-array-offset the key used on self::OPTIONS has an unknown type
+checkedassignments.php:96:9 mixed-assignment $option takes a value whose type is unknown
+checkedassignments.php:105:9 mixed-assignment $group takes a value whose type is unknown
 closurereturns.php:9:32 invalid-return-statement function returns mixed, declared int
 closurereturns.php:10:12 invalid-argument argument $string of strlen expects string, int given
 closurereturns.php:14:12 invalid-argument argument $string of strlen expects string, list<int> given

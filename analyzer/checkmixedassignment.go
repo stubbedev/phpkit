@@ -89,6 +89,19 @@ func (m *mixedAssignments) shared(x, y uint32) bool {
 	return false
 }
 
+func keepAssignmentsFromBefore(before, after *scope) {
+	in := scopeCursor{scope: before}
+	for i := range after.vars {
+		v := &after.vars[i]
+		if v.mixed == 0 {
+			continue
+		}
+		if held, ok := in.get(v.name); ok && !held.maybe {
+			v.mixed = held.mixed
+		}
+	}
+}
+
 type mixedBody struct {
 	from                  int
 	typed                 []typedLater
@@ -316,20 +329,27 @@ func (a *Analyzer) fetchesTyped(e ast.Expr, s *scope) bool {
 	return ok && !isUnknown(p.look.Member().Type())
 }
 
-func (a *Analyzer) typedByChecks(before, then, after *scope) {
+func (a *Analyzer) typedByChecks(cond ast.Expr, before, after *scope) {
 	if !a.enabled.has(MixedAssignment) || a.quiet > 0 {
 		return
 	}
+	from, disjoined := lastAlternatives(cond)
+	rederived := disjoined && assignsSince(cond, from)
 	for i := range after.vars {
-		if v := &after.vars[i]; v.mixed != 0 && (!a.unknownOrFalsy(v.typ) || checkedAndPassed(then, v)) && !a.typedAlready(before, v) {
+		v := &after.vars[i]
+		typed := !a.unknownOrFalsy(v.typ) || rederived && v.typ.Mixed() == types.MixedTruthy
+		if v.mixed != 0 && typed && v.by != narrowedByOther && !a.typedAlready(before, v) {
 			a.typedSince(v.name, v.mixed)
 		}
 	}
 }
 
-func checkedAndPassed(then *scope, v *variable) bool {
-	held, ok := then.get(v.name)
-	return ok && held.passed() && held.typ != v.typ
+func assignsSince(cond ast.Expr, from uint32) (found bool) {
+	ast.Walk(cond.Node(), func(n ast.Node) bool {
+		found = found || n.Kind() == ast.KindAssign && n.Span().Start >= from
+		return !found
+	})
+	return found
 }
 
 func (a *Analyzer) typedAlready(before *scope, v *variable) bool {
@@ -377,7 +397,7 @@ func (a *Analyzer) typedByReplacing(i ast.If, before, then, otherwise *scope) {
 	}
 	for k := range otherwise.vars {
 		v := &otherwise.vars[k]
-		if v.mixed == 0 || a.untyped(v) || a.typedAlready(before, v) || !a.assigns(i.Then().Node(), v.name) {
+		if v.mixed == 0 || a.untyped(v) || v.by == narrowedByOther || a.typedAlready(before, v) || !a.assigns(i.Then().Node(), v.name) {
 			continue
 		}
 		if left, ok := then.get(v.name); then.exited || !ok || !a.untyped(&left) || !a.flow.mixed.shared(left.mixed, v.mixed) {

@@ -593,7 +593,7 @@ func (a *Analyzer) ifStmt(i ast.If, s *scope) {
 	switch {
 	case n > 0:
 	case leaves:
-		a.typedByChecks(s, then, rest)
+		a.typedByChecks(i.Cond(), s, rest)
 	case i.Else().IsNil():
 		a.typedByReplacing(i, s, then, rest)
 	}
@@ -610,7 +610,7 @@ func (a *Analyzer) ifStmt(i ast.If, s *scope) {
 		a.release(branch)
 	}
 	if n > 0 && leaves && i.Else().IsNil() {
-		a.typedByChecks(s, then, rest)
+		a.typedByChecks(i.Cond(), s, rest)
 	}
 	a.branchBody(i.Else(), s.dead, rest)
 	mark := len(a.learned)
