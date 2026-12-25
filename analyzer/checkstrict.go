@@ -2,6 +2,7 @@ package analyzer
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
@@ -77,9 +78,6 @@ func (a *Analyzer) dynamicNames(e ast.Expr) {
 	case ast.KindVariableVariable:
 		a.breach(DynamicNameAccess, e.Span(), msgDynamicName, accessedVariable)
 		return
-	case ast.KindPropertyFetch:
-		accessed = accessedProperty
-		name = ast.Narrow[ast.PropertyFetch](e).Name()
 	case ast.KindMethodCall:
 		name = ast.Narrow[ast.MethodCall](e).Name()
 	case ast.KindStaticCall:
@@ -95,6 +93,34 @@ func (a *Analyzer) dynamicNames(e ast.Expr) {
 	if name.Kind() != ast.KindIdentifierExpr {
 		a.breach(DynamicNameAccess, e.Span(), msgDynamicName, accessed)
 	}
+}
+
+func (a *Analyzer) dynamicPropertyNamed(p ast.PropertyFetch, object, name types.Type) {
+	if !a.enabled.has(DynamicNameAccess) || a.allOf(name, isLiteralText) {
+		return
+	}
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	a.typeBuf = a.receivers(object, a.typeBuf)
+	if !slices.ContainsFunc(a.typeBuf[mark:], a.namesPropertiesFreely) {
+		a.breach(DynamicNameAccess, p.Span(), msgDynamicName, accessedProperty)
+	}
+}
+
+func isLiteralText(t types.Type) bool {
+	return isTextLiteral(t) || t.Kind() == types.KindClassStringLit || t.Kind() == types.KindString && t.StringFlags()&types.Literal != 0
+}
+
+func (a *Analyzer) namesPropertiesFreely(object types.Type) bool {
+	if isIntersection(object) {
+		return anyPart(object, a.namesPropertiesFreely)
+	}
+	class, ok := calledClass(object)
+	if !ok {
+		return false
+	}
+	k, ok := a.classNamed(class)
+	return ok && (k.Extends(token.TextStdClass) || k.Extends(token.TextSimpleXMLElement))
 }
 
 func (a *Analyzer) dynamicMethod(name ast.Expr, args ast.ArgList, s *scope) types.Type {

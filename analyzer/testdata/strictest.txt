@@ -147,10 +147,8 @@ undefinedproperties.php:31:10 mixed-conversion echo cannot convert mixed
 undefinedproperties.php:32:10 non-existent-property property Undefinedproperties\Dy::$x does not exist
 undefinedproperties.php:32:10 unnecessary-nullsafe ?-> on $nd?->x on the left side of ?? is unnecessary: use -> instead
 undefinedproperties.php:32:10 mixed-conversion echo cannot convert mixed
-undefinedproperties.php:33:20 dynamic-name-access a property is accessed by a dynamic name
 undefinedproperties.php:33:20 non-existent-property property Undefinedproperties\V::$x does not exist
 undefinedproperties.php:33:20 mixed-conversion echo cannot convert mixed
-undefinedproperties.php:33:38 dynamic-name-access a property is accessed by a dynamic name
 undefinedproperties.php:33:38 non-existent-property property Undefinedproperties\F::$x does not exist
 undefinedproperties.php:33:38 mixed-conversion echo cannot convert mixed
 undefinedproperties.php:34:11 non-existent-property property Undefinedproperties\V::$x does not exist

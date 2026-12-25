@@ -93,8 +93,8 @@ dynamicmembers.php:11:9 mixed-method-call method $name . 'Later'() called on mix
 dynamicmembers.php:16:22 dynamic-name-access a property is accessed by a dynamic name
 dynamicmembers.php:16:22 mixed-property-access property $name accessed on mixed
 dynamicmembers.php:17:22 dynamic-name-access a property is accessed by a dynamic name
-dynamicmembers.php:17:22 dynamic-name-access a property is accessed by a dynamic name
 dynamicmembers.php:17:22 mixed-property-access property $name accessed on mixed
+dynamicmembers.php:17:22 dynamic-name-access a property is accessed by a dynamic name
 dynamicmembers.php:17:22 mixed-property-access property $name accessed on mixed
 dynamicmembers.php:22:9 dynamic-name-access a property is accessed by a dynamic name
 dynamicmembers.php:23:9 dynamic-name-access a property is accessed by a dynamic name

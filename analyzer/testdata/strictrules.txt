@@ -1,5 +1,18 @@
 anonymous.php:8:5 unused-method private method class@anonymoustestdata/strictrules/anonymous.php:53::idle() is never called
 anonymous.php:6:5 unused-class-constant private constant class@anonymoustestdata/strictrules/anonymous.php:53::Q is never used
+dynamicproperties.php:13:32 dynamic-name-access a property is accessed by a dynamic name
+dynamicproperties.php:44:5 invalid-array-access offset [] accessed on 2
+dynamicproperties.php:59:1 missing-type-arguments App\DynamicProperties\reported has parameter $access with generic ArrayIterator but no type arguments
+dynamicproperties.php:61:13 dynamic-name-access a property is accessed by a dynamic name
+dynamicproperties.php:62:13 dynamic-name-access a property is accessed by a dynamic name
+dynamicproperties.php:63:13 dynamic-name-access a property is accessed by a dynamic name
+dynamicproperties.php:64:13 dynamic-name-access a property is accessed by a dynamic name
+dynamicproperties.php:65:13 dynamic-name-access a property is accessed by a dynamic name
+dynamicproperties.php:66:13 dynamic-name-access a property is accessed by a dynamic name
+dynamicproperties.php:67:5 dynamic-name-access a property is accessed by a dynamic name
+dynamicproperties.php:68:6 dynamic-name-access a property is accessed by a dynamic name
+dynamicproperties.php:69:11 dynamic-name-access a property is accessed by a dynamic name
+dynamicproperties.php:70:13 dynamic-name-access a property is accessed by a dynamic name
 strict.php:6:6 invalid-unary-operand unary - on string
 strict.php:6:11 invalid-unary-operand unary + on string
 strict.php:6:16 invalid-operand + on string and 1

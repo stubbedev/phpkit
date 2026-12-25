@@ -4297,7 +4297,7 @@ func (a *Analyzer) propertyFetchOn(p ast.PropertyFetch, object types.Type, linke
 			} else if ok {
 				a.provenRead(object, name, p.Name().Span())
 			} else {
-				a.dynamicProperty(p.Name(), s)
+				a.dynamicPropertyNamed(p, object, a.dynamicProperty(p.Name(), s))
 				a.namelessFetch(p, object)
 			}
 			return t
@@ -4314,7 +4314,9 @@ func (a *Analyzer) propertyFetchOn(p ast.PropertyFetch, object types.Type, linke
 	if name, ok := codex.MemberName(p.Name(), a.src.Text); ok {
 		return a.fetchNamed(p, object, name, linked, s)
 	}
-	named := constantNames(a.dynamicProperty(p.Name(), s))
+	name := a.dynamicProperty(p.Name(), s)
+	a.dynamicPropertyNamed(p, object, name)
+	named := constantNames(name)
 	a.provenName(named, p.Name(), accessedProperty)
 	if named.IsNil() {
 		a.namelessFetch(p, object)
@@ -4638,7 +4640,9 @@ func (a *Analyzer) assignProperty(p ast.PropertyFetch, value valued, s *scope) {
 		t = written(name)
 	} else {
 		a.widths.unknown = true
-		named := constantNames(a.dynamicProperty(p.Name(), s))
+		name := a.dynamicProperty(p.Name(), s)
+		a.dynamicPropertyNamed(p, object, name)
+		named := constantNames(name)
 		a.provenName(named, p.Name(), accessedProperty)
 		if !named.IsNil() {
 			t = a.eachName(named, written)
