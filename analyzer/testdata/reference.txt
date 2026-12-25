@@ -3720,6 +3720,11 @@ literalreturns.php:61:6 redundant-condition in_array(1, [1, 2], true) is always 
 literalreturns.php:63:6 non-boolean-condition if expects a boolean, 1 given
 literalreturns.php:63:6 redundant-condition abs(-1) is always true
 literalreturns.php:66:16 non-boolean-condition if expects a boolean, string given
+longcuts.php:6:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string given
+longcuts.php:7:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-string given
+longcuts.php:8:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string given
+longcuts.php:9:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-falsy-string given
+longcuts.php:10:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string given
 longtexts.php:11:12 impossible-condition $text === 'ab' is always false
 longtexts.php:5:1 too-wide-bool LongTexts\known is never true, so its type can be changed to false
 longtexts.php:21:9 impossible-condition $text === '' is always false
