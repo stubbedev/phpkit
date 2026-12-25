@@ -1,0 +1,13 @@
+# name before step middle closing after: the step and the closing are repeated, @ is the number of the repetition and ~ the one before it
+text `function f(): string { $a = 'xxxxxxxxxxxxxxxx';` `$a = $a . $a;` `return $a; }` `` ``
+appended `function f(): string { $a = 'xxxxxxxxxxxxxxxx';` `$a .= $a;` `return $a; }` `` ``
+interpolated `function f(): string { $a = 'xxxxxxxxxxxxxxxx';` `$a = "$a$a";` `return $a; }` `` ``
+repeated `function f(): string { $a = 'xxxxxxxxxxxxxxxx';` `$a = str_repeat($a, 10);` `return $a; }` `` ``
+array `/** @return array<mixed> */ function f(): array { $a = [1];` `$a = [$a, $a];` `return $a; }` `` ``
+keyed `/** @return array<mixed> */ function f(): array { $a = [1];` `$a = ['a' => $a, 'b' => $a];` `return $a; }` `` ``
+spread `/** @return array<mixed> */ function f(): array { $a = [1, 2];` `$a = [...$a, ...$a];` `return $a; }` `` ``
+merged `/** @return array<mixed> */ function f(): array { $a = [1, 2];` `$a = array_merge($a, $a);` `return $a; }` `` ``
+branches `/** @return array<mixed> */ function f(): array { $a = [1];` `$a = rand(0, 1) ? [$a, $a] : ['x' => $a, 'y' => $a];` `return $a; }` `` ``
+union `function f(): mixed { $a = 1;` `$a = rand(0, 1) ? $a : [$a, $a, @];` `return $a; }` `` ``
+object `function f(): object { $a = (object) ['x' => 1];` `$a = (object) ['x' => $a, 'y' => $a];` `return $a; }` `` ``
+closure `function f(): \Closure { $a = fn () => 1;` `$a = fn () => [$a(), $a()];` `return $a; }` `` ``

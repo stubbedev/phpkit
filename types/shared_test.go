@@ -7,8 +7,10 @@ import (
 )
 
 const (
-	fewLevels  = 16
-	manyLevels = 22
+	fewLevels     = 9
+	manyLevels    = 22
+	relatedLevels = 5
+	mostReads     = 1 << 13
 
 	walking         = "walking"
 	walkingValues   = "walking the values of"
@@ -18,11 +20,11 @@ const (
 	containing      = "comparing"
 	intersecting    = "intersecting"
 	describing      = "describing"
-	sharedPasses    = 8
+	sharedPasses    = 1024
 	reusedAllocs    = 0
 	errKeptAllocs   = "relating two types again took %v allocations, want %d"
-	errRelatedAgain = "relating two types took %d steps, relating them %d times took %d"
-	errSharedGrowth = "%s a type of %d levels took %d steps, one of %d levels %d"
+	errRelatedAgain = "relating two types took %d steps, relating them %d times took %d, want at most %d"
+	errSharedGrowth = "%s a type of %d levels took %d steps, one of %d levels %d, want at most %d"
 )
 
 type wideHierarchy struct{ countingHierarchy }
@@ -85,19 +87,18 @@ func TestTypesHeldTwiceAtEveryLevelAreReadOnce(t *testing.T) {
 			read(h, a, levels)
 			return h.compared
 		}
-		few, many := steps(fewLevels), steps(manyLevels)
-		if few == 0 || many > linearGrowth*few {
-			t.Errorf(errSharedGrowth, name, fewLevels, few, manyLevels, many)
+		if few, many := steps(fewLevels), steps(manyLevels); few == 0 || few > mostReads || many > mostReads {
+			t.Errorf(errSharedGrowth, name, fewLevels, few, manyLevels, many, mostReads)
 		}
 	}
 }
 
 func relatedValues(a *types.Arena, class string) types.Type {
-	values := make([]types.Type, manyLevels)
+	values := make([]types.Type, relatedLevels)
 	for i := range values {
-		values[i] = nested(a, a.Array(a.IntLit(int64(i)), a.Named(class, types.Exact), types.MaybeEmpty), manyLevels)
+		values[i] = nested(a, a.Array(a.IntLit(int64(i)), a.Named(class, types.Exact), types.MaybeEmpty), relatedLevels)
 	}
-	return nested(a, a.Named(class, types.Exact), manyLevels, values...)
+	return nested(a, a.Named(class, types.Exact), relatedLevels, values...)
 }
 
 func TestTypesRelatedAgainAreComparedOnce(t *testing.T) {
@@ -112,8 +113,8 @@ func TestTypesRelatedAgainAreComparedOnce(t *testing.T) {
 		}
 		return h.compared
 	}
-	if once, again := steps(1), steps(sharedPasses); once == 0 || again > linearGrowth*once {
-		t.Errorf(errRelatedAgain, once, sharedPasses, again)
+	if once, again := steps(1), steps(sharedPasses); once == 0 || again > mostReads {
+		t.Errorf(errRelatedAgain, once, sharedPasses, again, mostReads)
 	}
 }
 

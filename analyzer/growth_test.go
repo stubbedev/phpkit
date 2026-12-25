@@ -48,6 +48,13 @@ const (
 	joinsCases     = "growthjoins.txt"
 	joinsItems     = "/* items */"
 	joinsSeparator = ", "
+	foldedCases    = "folded.txt"
+	foldedFiles    = "foldedfiles.txt"
+	foldedFile     = "folded@.php"
+	foldedOpening  = token.TextOpenTag + token.TextNewline
+	foldedPrevious = "~"
+	foldedSteps    = 24
+	foldedBytes    = 128 << 20
 	fewestJoins    = 4
 	mostJoins      = 16
 	joinsLimit     = 4
@@ -57,6 +64,7 @@ const (
 	errFacts       = "a condition of %d operands carries %d facts"
 	errCalls       = "the calls in a condition of %d operands are asked about %d times, in one of %d %d times"
 	errJoins       = "%d branches build %d types, %d branches %d"
+	errFolded      = "%d steps take %d bytes, want at most %d"
 	errUsers       = "the types of a trait with %d users take %d bytes, with %d users %d"
 )
 
@@ -274,6 +282,59 @@ func TestTypesOfJoinedBranchesGrowPolynomially(t *testing.T) {
 				}
 				t.Logf(errJoins, branches/2, few, branches, many)
 				few = many
+			}
+		})
+	}
+}
+
+func foldedStep(text string, number int) string {
+	return strings.ReplaceAll(strings.ReplaceAll(text, growthNumber, strconv.Itoa(number)), foldedPrevious, strconv.Itoa(number-1))
+}
+
+func foldedText(c []string) string {
+	var steps, closings strings.Builder
+	for step := range foldedSteps {
+		steps.WriteString(token.TextNewline + foldedStep(c[1], step+1))
+		closings.WriteString(token.TextNewline + c[3])
+	}
+	return foldedOpening + c[0] + steps.String() + token.TextNewline + foldedStep(c[2], foldedSteps) + closings.String() + c[4]
+}
+
+func foldedAcross(c []string) []string {
+	files := []string{foldedOpening + c[0]}
+	for step := range foldedSteps {
+		files = append(files, foldedOpening+foldedStep(c[1], step+1))
+	}
+	return append(files, foldedOpening+foldedStep(c[2], foldedSteps))
+}
+
+func bytesOfFolding(t *testing.T, sources ...string) uint64 {
+	b := codextest.NewBuilder(t, nil, token.PHP84)
+	var before, after runtime.MemStats
+	runtime.ReadMemStats(&before)
+	var last codextest.File
+	for i, source := range sources {
+		last = b.Add(strings.ReplaceAll(foldedFile, growthNumber, strconv.Itoa(i)), source)
+	}
+	analyzer.New(b.Codebase, analyzer.Configure(analyzer.MaxLevel)).File(last.Input())
+	runtime.ReadMemStats(&after)
+	return after.TotalAlloc - before.TotalAlloc
+}
+
+func TestFoldedValuesStayBounded(t *testing.T) {
+	cases := map[string][]string{}
+	for _, c := range casefile.Fixed(t, foldedCases, 6) {
+		cases[c[0]] = []string{foldedText(c[1:])}
+	}
+	for _, c := range casefile.Fixed(t, foldedFiles, 4) {
+		cases[foldedFiles+c[0]] = foldedAcross(c[1:])
+	}
+	for name, sources := range cases {
+		t.Run(name, func(t *testing.T) {
+			if bytes := bytesOfFolding(t, sources...); bytes > foldedBytes {
+				t.Errorf(errFolded, foldedSteps, bytes, foldedBytes)
+			} else {
+				t.Logf(errFolded, foldedSteps, bytes, foldedBytes)
 			}
 		})
 	}

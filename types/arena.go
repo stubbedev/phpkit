@@ -10,15 +10,15 @@ import (
 type ID uint32
 
 type node struct {
-	kind  Kind
-	aux   uint8
-	_     uint16
-	flags flag
-	a     uint32
-	b     uint32
-	c     uint32
-	d     uint32
-	e     uint32
+	kind   Kind
+	aux    uint8
+	weight uint16
+	flags  flag
+	a      uint32
+	b      uint32
+	c      uint32
+	d      uint32
+	e      uint32
 }
 
 type fields uint8
@@ -272,6 +272,15 @@ const (
 )
 
 func (a *Arena) add(n node) Type {
+	weight := a.weigh(n)
+	if weight > maxWeight {
+		return a.withinWeight(n)
+	}
+	return a.weighed(n, weight)
+}
+
+func (a *Arena) weighed(n node, weight int) Type {
+	n.weight = uint16(weight)
 	n.flags = n.flags&^flagTemplate | a.inherited(n)
 	if loadDenom*len(a.nodes) >= loadNumer*len(a.seen) {
 		a.rehash()

@@ -1,0 +1,2 @@
+# name first step read: each step is a file of its own, @ is its number and ~ the one before it
+returns `function f0() { return [1]; }` `function f@() { return [f~(), f~()]; }` `echo count(f@());`
