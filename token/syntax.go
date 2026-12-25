@@ -115,6 +115,7 @@ const (
 	TextTrue     = "true"
 	TextFalse    = "false"
 	TextAssert   = "assert"
+	TextAutoload = "__autoload"
 	TextGlobals  = "GLOBALS"
 	TextBool     = "bool"
 	TextInt      = "int"

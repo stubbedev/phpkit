@@ -10,7 +10,9 @@ checks/declarations.php cannot be loaded
 checks/destructuringtargets.php cannot be loaded
 checks/implementations.php cannot be loaded
 checks/inheritedsignatures.php cannot be loaded
+checks/missingparents.php cannot be loaded
 checks/redeclared.php cannot be loaded
+checks/redeclaredglobal.php cannot be loaded
 checks/repeatednames.php cannot be loaded
 checks/traitcomposition.php cannot be loaded
 checks/traitproperties.php cannot be loaded

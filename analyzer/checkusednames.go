@@ -16,7 +16,8 @@ import (
 const (
 	msgBuiltinFunction   = "PHP has a function %s, so it cannot be declared"
 	msgBuiltinClass      = "PHP has a class %s, so it cannot be declared"
-	msgCustomAssert      = "assert() cannot be declared in a namespace, because PHP compiles calls of it specially"
+	msgCustomAssert      = "assert() cannot be declared, because PHP compiles calls of it specially"
+	msgCustomAutoload    = "__autoload() cannot be declared, because PHP no longer calls it: use spl_autoload_register()"
 	msgDuplicateFunction = "function %s is already declared in this file"
 	msgNameInUse         = "%s cannot be declared, because the name is already in use"
 	msgImportInUse       = "%s cannot be imported, because the name is already in use"
@@ -82,7 +83,7 @@ func (a *Analyzer) namesInUse(program ast.Program) {
 	}
 	scope := nameScope{end: program.Span().End}
 	a.usedNames = a.usedNames[:0]
-	a.customAsserts()
+	a.refusedFunctions()
 	for _, st := range program.Stmts().All() {
 		ns, ok := ast.As[ast.Namespace](st)
 		if !ok {
@@ -155,12 +156,19 @@ func (a *Analyzer) usedName(st ast.Stmt, namespace string) bool {
 	return false
 }
 
-func (a *Analyzer) customAsserts() {
+func (a *Analyzer) refusedFunctions() {
 	for fn := range a.file.Functions() {
-		if name := fn.NameSpan().Text(a.src.Text); token.EqualFoldASCII(name, token.TextAssert) && len(fn.Name()) > len(name) {
-			a.breach(DuplicateFunction, fn.NameSpan(), msgCustomAssert)
+		switch at := fn.NameSpan(); {
+		case a.refusesAssert(at.Text(a.src.Text)):
+			a.breach(DuplicateFunction, at, msgCustomAssert)
+		case a.cb.Version() >= token.PHP80 && token.EqualFoldASCII(fn.Name(), token.TextAutoload):
+			a.breach(DuplicateFunction, at, msgCustomAutoload)
 		}
 	}
+}
+
+func (a *Analyzer) refusesAssert(name string) bool {
+	return a.cb.Version() >= token.PHP80 && token.EqualFoldASCII(name, token.TextAssert)
 }
 
 func runsAtOnce(st ast.Stmt) bool {
@@ -179,7 +187,7 @@ func (a *Analyzer) redeclaredBuiltin(st ast.Stmt, ran bool) {
 	case ast.KindFunctionDecl:
 		at := ast.Narrow[ast.FunctionDecl](st).Name().Span()
 		name := at.Text(a.src.Text)
-		if !builtins.PermanentFunction(name) {
+		if !builtins.PermanentFunction(name) || a.refusesAssert(name) {
 			return
 		}
 		for fn := range a.cb.Builtins().Functions() {

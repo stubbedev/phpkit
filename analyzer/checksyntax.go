@@ -237,6 +237,10 @@ func (a *Analyzer) parentType(t ast.Type) {
 		for _, member := range ast.Narrow[ast.UnionType](t).Types().All() {
 			a.parentType(member)
 		}
+	case ast.KindIntersectionType:
+		for _, member := range ast.Narrow[ast.IntersectionType](t).Types().All() {
+			a.parentType(member)
+		}
 	case ast.KindNamedType:
 		if a.src.In.Self != token.TextNone && a.src.In.Parent == token.TextNone && a.src.In.Kind != symbols.Trait && strings.EqualFold(t.Span().Text(a.src.Text), token.TextParent) {
 			a.withoutParent(t.Span())

@@ -95,3 +95,8 @@ namespace Redeclared\Case22;
 trait T { abstract private function m(int $a); }
 abstract class C { use T; }
 abstract class D extends C { }
+
+namespace Redeclared\Case23;
+
+function __autoload() {}
+class C { function __autoload() {} }

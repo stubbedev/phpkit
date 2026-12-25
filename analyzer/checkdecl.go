@@ -77,8 +77,13 @@ func (a *Analyzer) declarations(k codex.Class, decl symbols.ClassDecl, contexts 
 		}
 	}
 	for _, member := range decl.Members.All() {
-		if property, ok := ast.As[ast.Property](member); ok {
+		switch member.Kind() {
+		case ast.KindProperty:
+			property := ast.Narrow[ast.Property](member)
 			a.resolvable(property.Type(), property.Items().At(0).Var().Span().Text(a.src.Text))
+		case ast.KindClassConst:
+			constant := ast.Narrow[ast.ClassConst](member)
+			a.resolvable(constant.Type(), constant.Items().At(0).Name().Span().Text(a.src.Text))
 		}
 	}
 }

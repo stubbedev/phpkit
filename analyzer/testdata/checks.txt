@@ -1004,6 +1004,11 @@ looseequal.php:42:9 impossible-condition $s == [] is always false
 looseequal.php:45:9 invalid-comparison == compares float with array{1}
 looseequal.php:45:9 impossible-condition $f == [1] is always false
 looseequal.php:60:9 impossible-condition $i == 'abc' is always false
+missingparents.php:18:11 outside-class-scope parent is used in Checks\MissingParents\Alone, which does not extend a class
+missingparents.php:22:5 missing-parameter-type Checks\MissingParents\Alone::either has parameter $value with no type
+missingparents.php:20:26 outside-class-scope parent is used in Checks\MissingParents\Alone, which does not extend a class
+missingparents.php:22:34 outside-class-scope parent is used in Checks\MissingParents\Alone, which does not extend a class
+missingparents.php:25:7 trait-unused trait Checks\MissingParents\Shared is used by no analysed class, so its methods are not analysed
 narrowedtemplates.php:51:14 invalid-argument argument $given of NarrowedTemplates\text expects string, T&ArrayObject given
 narrowedtemplates.php:52:17 invalid-argument argument $given of NarrowedTemplates\numbers expects array<int>, T&ArrayObject given
 narrowedtemplates.php:55:19 possibly-invalid-argument argument $given of NarrowedTemplates\countable expects Countable, (T&SplObjectStorage)|(T&stdClass) given
@@ -1188,8 +1193,8 @@ readsstate.php:5:3 non-existent-class class JetBrains\PhpStorm\Pure does not exi
 readsstate.php:14:5 unused-pure-result calling date on its own has no effect: it is pure and its result is not used
 readsstate.php:15:5 unused-pure-result calling mb_strlen on its own has no effect: it is pure and its result is not used
 readsstate.php:16:5 unused-pure-result calling getenv on its own has no effect: it is pure and its result is not used
-redeclared.php:54:10 duplicate-function assert() cannot be declared in a namespace, because PHP compiles calls of it specially
-redeclared.php:58:19 duplicate-function assert() cannot be declared in a namespace, because PHP compiles calls of it specially
+redeclared.php:54:10 duplicate-function assert() cannot be declared, because PHP compiles calls of it specially
+redeclared.php:58:19 duplicate-function assert() cannot be declared, because PHP compiles calls of it specially
 redeclared.php:5:11 missing-parameter-type Redeclared\Case1\C::__call has parameter $a with no type
 redeclared.php:5:11 missing-parameter-type Redeclared\Case1\C::__call has parameter $b with no type
 redeclared.php:5:11 missing-return-type Redeclared\Case1\C::__call has no return type
@@ -1228,6 +1233,11 @@ redeclared.php:80:27 missing-return-type Redeclared\Case19\C::m has no return ty
 redeclared.php:85:1 unimplemented-abstract-method class Redeclared\Case20\C does not implement method m()
 redeclared.php:86:21 missing-return-type Redeclared\Case20\D::m has no return type
 redeclared.php:96:1 unimplemented-abstract-method class Redeclared\Case22\C does not implement method m()
+redeclared.php:101:1 missing-return-type Redeclared\Case23\__autoload has no return type
+redeclared.php:102:11 missing-return-type Redeclared\Case23\C::__autoload has no return type
+redeclaredglobal.php:5:14 duplicate-function assert() cannot be declared, because PHP compiles calls of it specially
+redeclaredglobal.php:9:14 duplicate-function __autoload() cannot be declared, because PHP no longer calls it: use spl_autoload_register()
+redeclaredglobal.php:5:5 nested-function function assert is declared inside another function
 regexpatterns.php:12:5 invalid-regex regex  cannot be compiled: the pattern has no delimiters
 regexpatterns.php:13:5 invalid-regex regex abc cannot be compiled: the pattern has no delimiters
 regexpatterns.php:14:5 invalid-regex regex /abc cannot be compiled: the pattern has no delimiters
