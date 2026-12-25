@@ -136,8 +136,8 @@ var builtinReturns = map[string]builtinReturn{
 	functionCompact:             compactVariables,
 	functionArrayReplace:        arrayReplace,
 	functionArrayMerge:          arrayMerge,
-	functionArrayPop:            arrayTake,
-	functionArrayShift:          arrayTake,
+	functionArrayPop:            lastEdge.taken,
+	functionArrayShift:          firstEdge.taken,
 	functionArrayRand:           arrayRand,
 	functionArrayChangeKeyCase:  arrayChangeKeyCase,
 	functionArrayCountValues:    arrayCountValues,
@@ -272,7 +272,7 @@ const (
 )
 
 var builtinOuts = map[string]builtinOut{
-	functionArrayPop:       entryRemoved,
+	functionArrayPop:       lastRemoved,
 	functionArrayShift:     firstRemoved,
 	functionArrayMultisort: multisorted,
 	functionIsCallable:     callableName,
@@ -363,6 +363,27 @@ func withBuiltins(e Extensions) Extensions {
 	return e
 }
 
+func lastRemoved(c Call, arg int) (types.Type, bool) {
+	kept := sliceSpan{offset: c.Arena.IntLit(0), length: c.Arena.IntLit(-1), preserve: true}
+	if c.from.allOf(c.Args[0], popsNextKey) {
+		if left, ok := c.shapesLeft(arg, kept); ok {
+			return left, true
+		}
+	}
+	return entryRemoved(c, arg)
+}
+
+func popsNextKey(shape types.Type) bool {
+	return shape.Len() == 0 || shape.IsList() || !isInt(shape.At(shape.Len()-1).Key())
+}
+
+func (c Call) shapesLeft(arg int, kept sliceSpan) (types.Type, bool) {
+	if arg != 0 || !c.from.allOf(c.Args[0], slicesInOrder) {
+		return types.Type{}, false
+	}
+	return c.Arena.Map(c.Args[0], func(shape types.Type) (types.Type, bool) { return c.slicedShape(shape, kept), true }), true
+}
+
 func entryRemoved(c Call, arg int) (types.Type, bool) {
 	if arg != 0 {
 		return types.Type{}, false
@@ -381,6 +402,9 @@ func entryRemoved(c Call, arg int) (types.Type, bool) {
 }
 
 func firstRemoved(c Call, arg int) (types.Type, bool) {
+	if left, ok := c.shapesLeft(arg, sliceSpan{offset: c.Arena.IntLit(1)}); ok {
+		return left, true
+	}
 	left, ok := entryRemoved(c, arg)
 	if !ok {
 		return left, false

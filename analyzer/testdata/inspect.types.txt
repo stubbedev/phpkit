@@ -668,7 +668,7 @@ bitwisestrings.php:8:1 void-without-effects Inspect\BitwiseStrings\strings retur
 14:5 $shifted = [5 => 'a', 'k' => 'b', 9 => 'c'] => array{5: 'a', k: 'b', 9: 'c'}
 14:5 scope $commands: array<string, array{commands: list<string>}>, $mixedKeys: array<int|string, bool>, $named: array<string, int>, $f: float, $sorted: array{b: 1, a: 2}
 15:17 $shifted => array{5: 'a', k: 'b', 9: 'c'}
-15:5 array_shift($shifted) => 'a'|'b'|'c'
+15:5 array_shift($shifted) => 'a'
 15:5 scope $commands: array<string, array{commands: list<string>}>, $mixedKeys: array<int|string, bool>, $named: array<string, int>, $f: float, $sorted: array{b: 1, a: 2}, $shifted: array{5: 'a', k: 'b', 9: 'c'}
 16:19 5 => 5
 16:24 'a' => 'a'
@@ -676,39 +676,39 @@ bitwisestrings.php:8:1 void-without-effects Inspect\BitwiseStrings\strings retur
 16:36 'b' => 'b'
 16:18 [5 => 'a', 'k' => 'b'] => array{5: 'a', k: 'b'}
 16:5 $unshifted = [5 => 'a', 'k' => 'b'] => array{5: 'a', k: 'b'}
-16:5 scope $commands: array<string, array{commands: list<string>}>, $mixedKeys: array<int|string, bool>, $named: array<string, int>, $f: float, $sorted: array{b: 1, a: 2}, $shifted: array<'k'|int<0, max>, 'a'|'b'|'c'>
+16:5 scope $commands: array<string, array{commands: list<string>}>, $mixedKeys: array<int|string, bool>, $named: array<string, int>, $f: float, $sorted: array{b: 1, a: 2}, $shifted: array{k: 'b', 0: 'c'}
 17:19 $unshifted => array{5: 'a', k: 'b'}
 17:5 array_unshift($unshifted) => int<0, max>
-17:5 scope $commands: array<string, array{commands: list<string>}>, $mixedKeys: array<int|string, bool>, $named: array<string, int>, $f: float, $sorted: array{b: 1, a: 2}, $shifted: array<'k'|int<0, max>, 'a'|'b'|'c'>, $unshifted: array{5: 'a', k: 'b'}
+17:5 scope $commands: array<string, array{commands: list<string>}>, $mixedKeys: array<int|string, bool>, $named: array<string, int>, $f: float, $sorted: array{b: 1, a: 2}, $shifted: array{k: 'b', 0: 'c'}, $unshifted: array{5: 'a', k: 'b'}
 18:17 5 => 5
 18:22 2 => 2
 18:25 3 => 3
 18:30 1 => 1
 18:16 [5 => 2, 3 => 1] => array{5: 2, 3: 1}
 18:5 $ordered = [5 => 2, 3 => 1] => array{5: 2, 3: 1}
-18:5 scope $commands: array<string, array{commands: list<string>}>, $mixedKeys: array<int|string, bool>, $named: array<string, int>, $f: float, $sorted: array{b: 1, a: 2}, $shifted: array<'k'|int<0, max>, 'a'|'b'|'c'>, $unshifted: array{0: 'a', k: 'b'}
+18:5 scope $commands: array<string, array{commands: list<string>}>, $mixedKeys: array<int|string, bool>, $named: array<string, int>, $f: float, $sorted: array{b: 1, a: 2}, $shifted: array{k: 'b', 0: 'c'}, $unshifted: array{0: 'a', k: 'b'}
 19:21 $ordered => array{5: 2, 3: 1}
 19:5 array_multisort($ordered) => true
 19:5 enforced array_multisort($ordered)
-19:5 scope $commands: array<string, array{commands: list<string>}>, $mixedKeys: array<int|string, bool>, $named: array<string, int>, $f: float, $sorted: array{b: 1, a: 2}, $shifted: array<'k'|int<0, max>, 'a'|'b'|'c'>, $unshifted: array{0: 'a', k: 'b'}, $ordered: array{5: 2, 3: 1}
+19:5 scope $commands: array<string, array{commands: list<string>}>, $mixedKeys: array<int|string, bool>, $named: array<string, int>, $f: float, $sorted: array{b: 1, a: 2}, $shifted: array{k: 'b', 0: 'c'}, $unshifted: array{0: 'a', k: 'b'}, $ordered: array{5: 2, 3: 1}
 20:17 1 => 1
 20:20 2 => 2
 20:23 3 => 3
 20:16 [1, 2, 3] => array{1, 2, 3}
 20:5 $spliced = [1, 2, 3] => array{1, 2, 3}
-20:5 scope $commands: array<string, array{commands: list<string>}>, $mixedKeys: array<int|string, bool>, $named: array<string, int>, $f: float, $sorted: array{b: 1, a: 2}, $shifted: array<'k'|int<0, max>, 'a'|'b'|'c'>, $unshifted: array{0: 'a', k: 'b'}, $ordered: non-empty-list<1|2>
+20:5 scope $commands: array<string, array{commands: list<string>}>, $mixedKeys: array<int|string, bool>, $named: array<string, int>, $f: float, $sorted: array{b: 1, a: 2}, $shifted: array{k: 'b', 0: 'c'}, $unshifted: array{0: 'a', k: 'b'}, $ordered: non-empty-list<1|2>
 21:29 $spliced => array{1, 2, 3}
 21:39 1 => 1
 21:42 9223372036854775807 => 9223372036854775807
 21:16 array_splice($spliced, 1, 9223372036854775807) => list<1|2|3>
 21:5 $removed = array_splice($spliced, 1, 9223372036854775807) => list<1|2|3>
-21:5 scope $commands: array<string, array{commands: list<string>}>, $mixedKeys: array<int|string, bool>, $named: array<string, int>, $f: float, $sorted: array{b: 1, a: 2}, $shifted: array<'k'|int<0, max>, 'a'|'b'|'c'>, $unshifted: array{0: 'a', k: 'b'}, $ordered: non-empty-list<1|2>, $spliced: array{1, 2, 3}
+21:5 scope $commands: array<string, array{commands: list<string>}>, $mixedKeys: array<int|string, bool>, $named: array<string, int>, $f: float, $sorted: array{b: 1, a: 2}, $shifted: array{k: 'b', 0: 'c'}, $unshifted: array{0: 'a', k: 'b'}, $ordered: non-empty-list<1|2>, $spliced: array{1, 2, 3}
 22:14 $mixedKeys => array<int|string, bool>
 22:5 $taken = $mixedKeys => array<int|string, bool>
-22:5 scope $commands: array<string, array{commands: list<string>}>, $mixedKeys: array<int|string, bool>, $named: array<string, int>, $f: float, $sorted: array{b: 1, a: 2}, $shifted: array<'k'|int<0, max>, 'a'|'b'|'c'>, $unshifted: array{0: 'a', k: 'b'}, $ordered: non-empty-list<1|2>, $spliced: array{1}, $removed: list<1|2|3>
+22:5 scope $commands: array<string, array{commands: list<string>}>, $mixedKeys: array<int|string, bool>, $named: array<string, int>, $f: float, $sorted: array{b: 1, a: 2}, $shifted: array{k: 'b', 0: 'c'}, $unshifted: array{0: 'a', k: 'b'}, $ordered: non-empty-list<1|2>, $spliced: array{1}, $removed: list<1|2|3>
 25:25 $sorted => array{b: 1, a: 2}
 25:9 array_key_first($sorted) => 'a'|'b'
-26:9 $shifted => array<'k'|int<0, max>, 'a'|'b'|'c'>
+26:9 $shifted => array{k: 'b', 0: 'c'}
 27:9 $unshifted => array{0: 'a', k: 'b'}
 28:9 $ordered => non-empty-list<1|2>
 29:9 $spliced => array{1}
@@ -781,8 +781,8 @@ bitwisestrings.php:8:1 void-without-effects Inspect\BitwiseStrings\strings retur
         array_pad($named, 5, 0),
         array_change_key_case($named, -1),
         array_change_key_case($named, CASE_LOWER),
-    ] => array{'a'|'b', array<'k'|int<0, max>, 'a'|'b'|'c'>, array{0: 'a', k: 'b'}, non-empty-list<1|2>, array{1}, list<1|2|3>, array<int|string, bool>, array{2, 3}, array{3: int<0, max>}, array{3: 'a'}, array<string, list<string>>, non-empty-array<1|7|''|'1.5', 0>, non-empty-array<int|non-falsy-string, 0>, non-empty-array<int|string, int>, array<uppercase-string, int>, array<lowercase-string, int>}
-24:5 scope $commands: array<string, array{commands: list<string>}>, $mixedKeys: array<int|string, bool>, $named: array<string, int>, $f: float, $sorted: array{b: 1, a: 2}, $shifted: array<'k'|int<0, max>, 'a'|'b'|'c'>, $unshifted: array{0: 'a', k: 'b'}, $ordered: non-empty-list<1|2>, $spliced: array{1}, $removed: list<1|2|3>, $taken: array<int|string, bool>
+    ] => array{'a'|'b', array{k: 'b', 0: 'c'}, array{0: 'a', k: 'b'}, non-empty-list<1|2>, array{1}, list<1|2|3>, array<int|string, bool>, array{2, 3}, array{3: int<0, max>}, array{3: 'a'}, array<string, list<string>>, non-empty-array<1|7|''|'1.5', 0>, non-empty-array<int|non-falsy-string, 0>, non-empty-array<int|string, int>, array<uppercase-string, int>, array<lowercase-string, int>}
+24:5 scope $commands: array<string, array{commands: list<string>}>, $mixedKeys: array<int|string, bool>, $named: array<string, int>, $f: float, $sorted: array{b: 1, a: 2}, $shifted: array{k: 'b', 0: 'c'}, $unshifted: array{0: 'a', k: 'b'}, $ordered: non-empty-list<1|2>, $spliced: array{1}, $removed: list<1|2|3>, $taken: array<int|string, bool>
 44:18 enforced string $a
 44:29 enforced string $b
 44:40 enforced int $n

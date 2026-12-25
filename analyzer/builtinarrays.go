@@ -696,7 +696,7 @@ func mergeable(atom types.Type) bool {
 	return isArray(atom) || isTemplate(atom)
 }
 
-func arrayTake(c Call) (types.Type, bool) {
+func (at edge) taken(c Call) (types.Type, bool) {
 	a, ok := c.arrayAt(0)
 	if !ok && len(c.Args) > 0 {
 		if read, ok := c.partlyRead(c.Args[0], c.Arena.Null()); ok && !c.from.allOf(read, isArray) {
@@ -704,10 +704,11 @@ func arrayTake(c Call) (types.Type, bool) {
 		}
 		return types.Type{}, !c.Args[0].Explicit()
 	}
+	value := c.edgeValue(c.from.filter(c.Args[0], isArray), at)
 	if a.nonEmpty {
-		return a.value, true
+		return value, true
 	}
-	return c.Arena.Union(a.value, c.Arena.Null()), true
+	return c.Arena.Union(value, c.Arena.Null()), true
 }
 
 func arrayRand(c Call) (types.Type, bool) {
@@ -835,11 +836,17 @@ func (c Call) edgeItem(t types.Type, at edge) (types.Type, bool) {
 }
 
 func (c Call) edgeValue(t types.Type, at edge) types.Type {
-	if item, ok := c.edgeItem(t, at); ok {
-		return item.Value()
+	if at == anyEdge || !c.from.allOf(t, isShape) {
+		_, value := c.from.keyValue(t)
+		return value
 	}
-	_, value := c.from.keyValue(t)
-	return value
+	return c.Arena.Map(t, func(atom types.Type) (types.Type, bool) {
+		if item, ok := c.edgeItem(atom, at); ok {
+			return item.Value(), true
+		}
+		_, value := c.from.keyValue(atom)
+		return value, true
+	})
 }
 
 func (c Call) edgeKey(t types.Type, at edge) types.Type {

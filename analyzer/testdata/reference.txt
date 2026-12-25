@@ -199,6 +199,7 @@ arraypushes.php:39:44 invalid-argument argument $values of PHPStan\dumpType expe
 arraysizes.php:12:13 impossible-condition $key === null is always false
 arraysizes.php:26:13 impossible-condition $x === null is always false
 arraysizes.php:33:13 impossible-condition $y === null is always false
+arraysizes.php:71:16 redundant-condition $k === [] is always true
 arrowconditions.php:5:22 too-wide-return-type ArrowConditions\V::nu never returns int, so it can be removed from the return type
 arrowconditions.php:12:19 non-boolean-condition && expects a boolean, int|null given
 arrowconditions.php:13:19 non-boolean-condition && expects a boolean, void given
