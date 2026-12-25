@@ -921,6 +921,7 @@ castshapewrites.php:20:13 non-boolean-condition if expects a boolean, list<int> 
 castshapewrites.php:25:9 non-boolean-condition if expects a boolean, list<int> given
 castshapewrites.php:40:9 impossible-condition $s->kept === 2 is always false
 castshapewrites.php:48:9 impossible-condition $s->o === 2 is always false
+castwrittenbycall.php:31:9 impossible-condition \is_float($state->size) is always false
 checkedkeys.php:8:2 missing-iterable-value-type Checkedkeys\T::f has parameter $plain with no value type in iterable type array
 checkedkeys.php:8:2 missing-iterable-value-type Checkedkeys\T::f has parameter $tv with no value type in iterable type array
 checkedkeys.php:8:2 missing-parameter-type Checkedkeys\T::f has parameter $im with no type

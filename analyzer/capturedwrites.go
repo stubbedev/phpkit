@@ -140,6 +140,8 @@ func (s *scope) outdate(key string, names func(rest string) bool, written valued
 	if !holdsCastShape(held.valued) {
 		return
 	}
+	s.unlink(key)
+	held.links = noLinks
 	if held.certain() && written.certain() {
 		held.valued = certain(s.outdated(held.typ, names, written.typ))
 		return
