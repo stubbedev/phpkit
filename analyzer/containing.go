@@ -29,21 +29,23 @@ const (
 type containingArgs struct {
 	haystack, needle int
 	onlyAnswers      bool
+	exact            bool
 }
 
 var (
 	haystackFirst      = containingArgs{haystack: 0, needle: 1}
-	haystackHasNeedle  = containingArgs{haystack: 0, needle: 1, onlyAnswers: true}
+	haystackAsWritten  = containingArgs{haystack: 0, needle: 1, exact: true}
+	haystackHasNeedle  = containingArgs{haystack: 0, needle: 1, onlyAnswers: true, exact: true}
 	containingFunction = map[string]containingArgs{
 		functionFnmatch:       {haystack: 1, needle: 0},
 		functionStrContains:   haystackHasNeedle,
 		functionStrStartsWith: haystackHasNeedle,
 		functionStrEndsWith:   haystackHasNeedle,
-		functionStrpos:        haystackFirst,
-		functionStrrpos:       haystackFirst,
+		functionStrpos:        haystackAsWritten,
+		functionStrrpos:       haystackAsWritten,
 		functionStripos:       haystackFirst,
 		functionStrripos:      haystackFirst,
-		functionStrstr:        haystackFirst,
+		functionStrstr:        haystackAsWritten,
 		functionMbStrpos:      haystackFirst,
 		functionMbStrrpos:     haystackFirst,
 		functionMbStripos:     haystackFirst,
@@ -145,4 +147,23 @@ func (a *Analyzer) refineCoalesced(c ast.Binary, s *scope, r refinement) bool {
 	a.refine(c.Left(), s, refinement{removed: a.arena.Null()})
 	a.refine(c.Left(), s, r)
 	return true
+}
+
+func (c Call) provenToContain(haystack, needle int) bool {
+	if !c.from.enabled.has(UnprovenOffset) || c.scope == nil || max(haystack, needle) >= len(c.args) {
+		return false
+	}
+	in, text := c.args[haystack], c.args[needle]
+	if in.unpack || text.unpack || in.value.IsNil() || text.value.IsNil() {
+		return false
+	}
+	for name, at := range containingFunction {
+		if !at.exact {
+			continue
+		}
+		if held, ok := c.scope.get(c.from.binaryCallKey(name, in.value, text.value)); ok && !held.maybe && !held.typ.IsNil() && isFalse(held.typ) == trinaryNo {
+			return true
+		}
+	}
+	return false
 }

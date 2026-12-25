@@ -1053,6 +1053,7 @@ const (
 	explodeStringArg    = 1
 	explodeLimitArg     = 2
 	explodedTextsLimit  = 16
+	piecesWhenContained = 2
 )
 
 func explode(c Call) (types.Type, bool) {
@@ -1084,7 +1085,15 @@ func explode(c Call) (types.Type, bool) {
 		held, _ := types.StringFlagsOf(text)
 		kept = held & (types.Lowercase | types.Uppercase)
 	}
-	pieces := ar.List(ar.String(kept), size)
+	piece := ar.String(kept)
+	pieces := ar.List(piece, size)
+	if limit >= piecesWhenContained && c.provenToContain(explodeStringArg, explodeSeparatorArg) {
+		if limit == piecesWhenContained {
+			pieces = constantList(ar, []types.Type{piece, piece})
+		} else {
+			pieces = c.from.holding(pieces, piecesWhenContained)
+		}
+	}
 	if failure {
 		return c.withFalse(pieces), true
 	}

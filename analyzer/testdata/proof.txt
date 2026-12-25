@@ -663,6 +663,17 @@ sharedresources.php:46:9 unproven-call nothing shows that fwrite accepts these a
 sharedresources.php:53:9 unproven-call nothing shows that fwrite accepts these arguments
 sharedresources.php:63:5 unproven-call nothing shows that fwrite accepts these arguments
 sharedresources.php:79:5 overwritten-assignment value assigned to $b is overwritten before it is read
+splittexts.php:5:80 undefined-array-index offset 2 does not exist on array{string, string}
+splittexts.php:5:123 invalid-operand . on string and mixed
+splittexts.php:8:41 unproven-offset nothing shows that the offset 1 exists on non-empty-list<string>
+splittexts.php:9:80 unproven-offset nothing shows that the offset 1 exists on non-empty-list<string>
+splittexts.php:10:102 unproven-offset nothing shows that the offset 1 exists on non-empty-list<string>
+splittexts.php:11:80 unproven-offset nothing shows that the offset 1 exists on non-empty-list<string>
+splittexts.php:12:82 unproven-offset nothing shows that the offset 0 exists on list<string>
+splittexts.php:12:82 unproven-offset nothing shows that the offset 1 exists on list<string>
+splittexts.php:13:90 unproven-offset nothing shows that the offset 1 exists on non-empty-list<string>
+splittexts.php:14:92 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+splittexts.php:14:83 unproven-offset nothing shows that the offset 1 exists on non-empty-list<lowercase-string&uppercase-string>
 thrown.php:10:10 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 thrown.php:11:10 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 thrown.php:11:14 invalid-argument argument $value of max expects non-empty-array, list<int> given

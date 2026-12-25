@@ -661,6 +661,13 @@ func (a *Analyzer) appendArguments(b []byte, args ast.ArgList) []byte {
 	return append(b, token.CharRightParen)
 }
 
+func (a *Analyzer) binaryCallKey(name string, first, second ast.Expr) string {
+	a.keyBuf = append(append(a.keyBuf[:0], name...), token.CharLeftParen)
+	a.keyBuf = append(a.appendOperand(a.keyBuf, first), phpdoc.TextListSeparator...)
+	a.keyBuf = append(a.appendOperand(a.keyBuf, second), token.CharRightParen)
+	return a.heldKey(token.TextNone)
+}
+
 func (a *Analyzer) appendOperand(b []byte, e ast.Expr) []byte {
 	switch e.Kind() {
 	case ast.KindBinary:
