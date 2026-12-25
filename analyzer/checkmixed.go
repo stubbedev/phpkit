@@ -80,7 +80,7 @@ func (a *Analyzer) typedPlace(t types.Type, complete bool) lambdaPlace {
 	}
 	callable := a.anyOf(t, isCallable)
 	switch {
-	case !complete && (callable || isUnknown(t) && !t.Explicit()):
+	case !complete && (callable && !a.anyOf(t, isClosure) || isUnknown(t) && !t.Explicit()):
 		return lambdaPlace{hinted: everyParameter}
 	case callable:
 		return lambdaPlace{}
@@ -107,6 +107,8 @@ func (a *Analyzer) itemsPlace(array types.Type) lambdaPlace {
 }
 
 func isCallable(t types.Type) bool { return t.Kind() == types.KindCallable }
+
+func isClosure(t types.Type) bool { return isCallable(t) && t.Form() == types.Closure }
 
 func (a *Analyzer) lambdaHead(lambda ast.Expr) lambdaHead {
 	place := a.closurePlace

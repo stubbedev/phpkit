@@ -503,6 +503,9 @@ reach.php:111:19 uninitialized-property property Reach\Started::$shown has no de
 reach.php:163:16 useless-cast (string) converts a value that is already string
 reach.php:168:16 disallowed-construct the short ternary operator is not allowed
 reach.php:178:16 missing-closure-return-type closure has no return type, and returns 1
+reboundclosures.php:7:44 missing-closure-parameter-type closure has parameter $file with no type
+reboundclosures.php:7:51 missing-closure-parameter-type closure has parameter $line with no type
+reboundclosures.php:5:1 too-wide-return-type ReboundClosures\rebound never returns null, so it can be removed from the return type
 referencedparameters.php:34:5 possibly-invalid-return-statement ReferencedParameters\nullable returns string|null, declared string
 referencedparameters.php:27:22 invalid-return-declaration ReferencedParameters\nullable declares the return type string but returns string|null
 referencedparameters.php:39:23 missing-closure-parameter-type closure has parameter $out with no type
