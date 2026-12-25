@@ -61,7 +61,7 @@ func (a *Analyzer) convertedFrom(start uint32) bool {
 }
 
 func (a *Analyzer) numberAsString(op token.Kind, o valuedOperand) {
-	if !o.typ.Benevolent() && a.anyOf(o.typ, lossyAsString) {
+	if a.anyOf(o.typ, lossyAsString) && (!o.typ.Benevolent() || a.divided(o.expr)) {
 		a.breach(ImplicitNumberConversion, o.expr.Span(), msgNumberAsString, op.Text(), o.typ.Describe())
 	}
 }
@@ -101,7 +101,11 @@ func isArithmetic(e ast.Expr) bool {
 
 func byDivision(e ast.Expr) bool {
 	b, ok := ast.As[ast.Binary](e)
-	return ok && (b.Op() == token.Slash || b.Op() == token.Pow || arithmeticOperators[b.Op()] && (byDivision(b.Left()) || byDivision(b.Right())))
+	if !ok {
+		return false
+	}
+	passesOperands := b.Op() == token.Coalesce || arithmeticOperators[b.Op()]
+	return b.Op() == token.Slash || b.Op() == token.Pow || passesOperands && (byDivision(b.Left()) || byDivision(b.Right()))
 }
 
 type numericSort uint8
