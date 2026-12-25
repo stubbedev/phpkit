@@ -1,6 +1,7 @@
 package types
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/stubbedev/phpkit/token"
@@ -270,6 +271,10 @@ func (c *Checker) falsyOf(dst *Arena, y Type) Type {
 
 func (c *Checker) maybeFalsy(class string) bool {
 	return maybeFalsyObject(class) || c.h.Extends(class, token.TextSimpleXMLElement)
+}
+
+func (c *Checker) MaybeFalsyObject(class string) bool {
+	return c.maybeFalsy(class) || slices.ContainsFunc(falsyObjects[:], func(falsy string) bool { return c.h.Extends(falsy, class) })
 }
 
 func (c *Checker) anyLate(dst *Arena, of Type) Type {

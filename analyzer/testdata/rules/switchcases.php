@@ -176,3 +176,91 @@ function fallsThrough(int $i): void
             break;
     }
 }
+
+final class Label
+{
+    public function __construct(private string $text) {}
+
+    public function __toString(): string
+    {
+        return $this->text;
+    }
+}
+
+function converted(Label $label, \Stringable $any, string $s, int $i, mixed $m): int
+{
+    switch ($label) {
+        case 1.5:
+            return 1;
+        case null:
+            return 2;
+        case []:
+            return 3;
+        case false:
+            return 4;
+        case 'b':
+            return 5;
+    }
+    switch ($any) {
+        case 'a':
+            return 1;
+        case false:
+            return 2;
+        case 'b':
+            return 3;
+    }
+    switch ($s) {
+        case new Label('a'):
+            return 1;
+        case '1':
+            return 2;
+        case true:
+            return 3;
+    }
+    switch ($i) {
+        case 0:
+            return 1;
+        case false:
+            return 2;
+        case '1':
+            return 3;
+        case true:
+            return 4;
+    }
+    switch ($m) {
+        case null:
+            return 1;
+        case []:
+            return 2;
+        case 0:
+            return 3;
+        case true:
+            return 4;
+        case 'x':
+            return 5;
+    }
+
+    switch ($label) {
+        case 'a':
+            return 1;
+        case true:
+            return 2;
+    }
+}
+
+function compared(Label $label, \DateTimeInterface $date, \SimpleXMLElement $xml, \Countable $countable): string
+{
+    return match (true) {
+        $label == false => 'never',
+        $label == [] => 'never',
+        $label == 2 => 'never',
+        $date == true => 'always',
+        default => 'none',
+    } . match (true) {
+        $label == 1 => 'one',
+        $label == 'a' => 'a',
+        $xml == false => 'empty',
+        $countable == false => 'empty',
+        default => 'none',
+    };
+}

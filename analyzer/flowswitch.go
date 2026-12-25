@@ -4,10 +4,12 @@ import (
 	"fmt"
 
 	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
 
 const (
+	noNumber          = string(rune(token.CharDigitZero) - 1)
 	msgDuplicateCase  = "the case %s repeats the case %s"
 	msgRedundantCase  = "a case of type %s always matches the subject, which is %s here"
 	msgImpossibleCase = "a case of type %s never matches the subject, which is %s here"
@@ -77,7 +79,7 @@ func (a *Analyzer) caseBranch(m *switched, c ast.Case, subject types.Type, rest 
 	value := a.evaluate(c.Cond(), rest)
 	a.caseMatches(subject, value.typ, c.Span())
 	truth := a.caseTruth(m, c.Cond(), value, rest)
-	a.checkCase(m, c, value, truth)
+	a.checkCase(m, c, subject, value, truth)
 	branch := a.clone(rest)
 	switch {
 	case m.conditions:
@@ -160,8 +162,8 @@ func (a *Analyzer) pastCase(subject, value types.Type) types.Type {
 	return a.check.Subtract(a.arena, rest, value, &a.cases)
 }
 
-func (a *Analyzer) checkCase(m *switched, c ast.Case, value valued, d decision) {
-	if m.settled || !a.reports(switchCaseCodes) || a.inTrait() || a.repeatsCase(m, c, value.typ) || d.truth == types.MaybeTruthy {
+func (a *Analyzer) checkCase(m *switched, c ast.Case, whole types.Type, value valued, d decision) {
+	if m.settled || !a.reports(switchCaseCodes) || a.inTrait() || a.repeatsCase(m, c, whole, value.typ) || d.truth == types.MaybeTruthy {
 		return
 	}
 	subject := m.remaining.typ
@@ -178,18 +180,28 @@ func (a *Analyzer) checkCase(m *switched, c ast.Case, value valued, d decision) 
 	a.reportWith(Issue{Code: code, Span: c.Span(), documented: d.truth != d.natively}, []any{fmt.Sprintf(format, value.typ.Describe(), subject.Describe())})
 }
 
-func (a *Analyzer) repeatsCase(m *switched, c ast.Case, value types.Type) bool {
+func (a *Analyzer) repeatsCase(m *switched, c ast.Case, subject, value types.Type) bool {
 	if !caseLiteral(value) || a.dynamic(c.Cond()) {
 		return false
 	}
 	for _, seen := range a.typeBuf[m.seen:] {
-		if types.Equal(seen, value) || a.looselyEqual(seen, value) == types.AlwaysTruthy {
+		if types.Equal(seen, value) || a.looselyEqual(seen, value) == types.AlwaysTruthy && !a.toldApart(subject, seen, value) {
 			a.breach(DuplicateSwitchCase, c.Span(), msgDuplicateCase, value.Describe(), seen.Describe())
 			return true
 		}
 	}
 	a.typeBuf = append(a.typeBuf, value)
 	return false
+}
+
+func (a *Analyzer) toldApart(subject, seen, value types.Type) bool {
+	ar := a.arena
+	for _, held := range [...]types.Type{ar.Null(), ar.False(), ar.True(), ar.IntLit(0), ar.IntLit(1), ar.IntLit(2), ar.StringLit(token.TextNone), ar.StringLit(string(rune(token.CharDigitZero))), ar.StringLit(string(rune(token.CharDigitZero) + 1)), ar.StringLit(noNumber), ar.Shape(types.ShapeSpec{})} {
+		if a.atomsLooselyEqual(held, value) == types.AlwaysTruthy && a.atomsLooselyEqual(held, seen) == types.AlwaysFalsy && a.check.Contains(subject, held) {
+			return true
+		}
+	}
+	return seen.Kind() != value.Kind() && a.anyOf(subject, isObject)
 }
 
 func caseLiteral(t types.Type) bool { return constantValue(t) || t.Kind() == types.KindFloatLit }

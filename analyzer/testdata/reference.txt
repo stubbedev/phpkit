@@ -3113,7 +3113,7 @@ impossiblecases.php:58:14 invalid-argument argument $values of PHPStan\dumpType 
 impossiblecases.php:61:22 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, true given
 impossiblecases.php:63:9 redundant-switch-case a case of type false always matches the subject, which is false here
 impossiblecases.php:64:22 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, false given
-impossiblecases.php:66:9 switch-type-mismatch a case of type 1 never matches a subject of type bool
+impossiblecases.php:66:9 switch-type-mismatch a case of type 1 and a subject of type bool match only when PHP converts one of them
 impossiblecases.php:70:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, bool given
 impossiblecases.php:72:9 switch-type-mismatch a case of type 'a' never matches a subject of type int
 impossiblecases.php:72:9 impossible-switch-case a case of type 'a' never matches the subject, which is int here
@@ -3127,12 +3127,12 @@ impossiblecases.php:106:9 switch-type-mismatch a case of type '1.5' never matche
 impossiblecases.php:106:9 impossible-switch-case a case of type '1.5' never matches the subject, which is int here
 impossiblecases.php:109:9 switch-type-mismatch a case of type NAN never matches a subject of type int
 impossiblecases.php:109:9 impossible-switch-case a case of type NAN never matches the subject, which is int here
-impossiblecases.php:112:9 switch-type-mismatch a case of type 2.0 never matches a subject of type int
+impossiblecases.php:112:9 switch-type-mismatch a case of type 2.0 and a subject of type int match only when PHP converts one of them
 impossiblecases.php:113:22 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 2 given
-impossiblecases.php:115:9 switch-type-mismatch a case of type 1.0E+30 never matches a subject of type int
+impossiblecases.php:115:9 switch-type-mismatch a case of type 1.0E+30 and a subject of type int match only when PHP converts one of them
 impossiblecases.php:116:22 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
 impossiblecases.php:119:22 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
-impossiblecases.php:122:9 switch-type-mismatch a case of type 1.0E+30 never matches a subject of type int
+impossiblecases.php:122:9 switch-type-mismatch a case of type 1.0E+30 and a subject of type int match only when PHP converts one of them
 impossiblecases.php:123:22 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
 impossiblecases.php:126:9 loose-comparison loose comparison with ==
 impossiblecases.php:126:9 impossible-condition $i == 1.5 is always false
@@ -3145,14 +3145,14 @@ impossiblecases.php:132:9 loose-comparison loose comparison with ==
 impossiblecases.php:135:9 loose-function-call in_array compares loosely unless its argument 3 is true
 impossiblecases.php:135:9 impossible-haystack-value 1.5 in the haystack of in_array never equals the needle, which is int
 impossiblecases.php:136:18 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 2 given
-impossiblecases.php:143:9 switch-type-mismatch a case of type 'x' never matches a subject of type DateTimeImmutable
+impossiblecases.php:143:9 switch-type-mismatch a case of type 'x' and a subject of type DateTimeImmutable match only when PHP converts one of them
 impossiblecases.php:144:22 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, DateTimeImmutable&Stringable given
-impossiblecases.php:146:9 switch-type-mismatch a case of type 1 never matches a subject of type DateTimeImmutable
+impossiblecases.php:146:9 switch-type-mismatch a case of type 1 and a subject of type DateTimeImmutable match only when PHP converts one of them
 impossiblecases.php:147:22 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, DateTimeImmutable given
 impossiblecases.php:150:22 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, DateTimeImmutable given
 impossiblecases.php:153:9 switch-type-mismatch a case of type 'x' never matches a subject of type ImpossibleCases\Silent
 impossiblecases.php:153:9 impossible-switch-case a case of type 'x' never matches the subject, which is ImpossibleCases\Silent here
-impossiblecases.php:156:9 switch-type-mismatch a case of type 1 never matches a subject of type ImpossibleCases\Silent
+impossiblecases.php:156:9 switch-type-mismatch a case of type 1 and a subject of type ImpossibleCases\Silent match only when PHP converts one of them
 impossiblecases.php:157:22 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, ImpossibleCases\Silent given
 impossiblecases.php:160:9 loose-comparison loose comparison with ==
 impossiblecases.php:160:9 impossible-condition $silent == 'x' is always false

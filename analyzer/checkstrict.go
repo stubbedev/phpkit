@@ -38,6 +38,7 @@ const (
 	msgLooseFilter        = "array_filter compares loosely without a callback"
 	msgImplicitArray      = "array $%s is created implicitly"
 	msgSwitchTypeMismatch = "a case of type %s never matches a subject of type %s"
+	msgSwitchConverted    = "a case of type %s and a subject of type %s match only when PHP converts one of them"
 )
 
 var strictArguments = map[string]int{
@@ -416,9 +417,14 @@ func (a *Analyzer) caseMatches(subject, value types.Type, at ast.Span) {
 	if subject.IsNil() || value.IsNil() || !a.enabled.has(SwitchTypeMismatch) {
 		return
 	}
-	if a.unrelated(subject, value) {
-		a.breach(SwitchTypeMismatch, at, msgSwitchTypeMismatch, value.Describe(), subject.Describe())
+	if !a.unrelated(subject, value) {
+		return
 	}
+	format := msgSwitchTypeMismatch
+	if a.looseRelation(subject, value) != types.AlwaysFalsy {
+		format = msgSwitchConverted
+	}
+	a.breach(SwitchTypeMismatch, at, format, value.Describe(), subject.Describe())
 }
 
 type forbiddenChecking struct{}

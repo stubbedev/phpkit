@@ -623,6 +623,10 @@ func (a *Analyzer) atomsLooselyEqual(x, y types.Type) types.Truth {
 		return types.Truthiness(y)
 	case enumY && isBoolean(x):
 		return types.Truthiness(x)
+	case isBoolean(y) && a.alwaysTrueObject(x):
+		return types.Truthiness(y)
+	case isBoolean(x) && a.alwaysTrueObject(y):
+		return types.Truthiness(x)
 	case equalsEmptyArray(x, y), equalsEmptyArray(y, x):
 		return types.AlwaysTruthy
 	case enumX && (scalarOrNull(y) || isArray(y)), enumY && (scalarOrNull(x) || isArray(x)),
@@ -661,7 +665,23 @@ func (a *Analyzer) castsToNumber(text, number types.Type) bool {
 }
 
 func (a *Analyzer) neverLooselyEqual(t, other types.Type) bool {
-	return a.cb.Version() >= token.PHP80 && isInt(t) && (nonNumericText(other) || fractional(other)) || isObject(t) && isString(other) && a.equalToText(t).Kind() == types.KindNever || numberOrString(t) && isArray(other) || isObject(t) && other.Kind() == types.KindNull
+	return a.cb.Version() >= token.PHP80 && isInt(t) && (nonNumericText(other) || fractional(other)) || isObject(t) && isString(other) && a.equalToText(t).Kind() == types.KindNever || numberOrString(t) && isArray(other) || isObject(t) && other.Kind() == types.KindNull || isObject(t) && isArray(other) && !refusesArrays(t) || isNumber(other) && a.alwaysTrueObject(t) && !a.holdsOne(other)
+}
+
+func refusesArrays(object types.Type) bool {
+	return isNamed(object) && token.EqualFoldASCII(object.Class(), token.TextGMP)
+}
+
+func (a *Analyzer) alwaysTrueObject(atom types.Type) bool {
+	if !isNamed(atom) {
+		return false
+	}
+	_, ok := a.classNamed(atom.Class())
+	return ok && !a.check.MaybeFalsyObject(atom.Class())
+}
+
+func (a *Analyzer) holdsOne(number types.Type) bool {
+	return a.check.Contains(number, a.arena.IntLit(1)) || a.check.Contains(number, a.arena.FloatLit(1))
 }
 
 func fractional(t types.Type) bool {

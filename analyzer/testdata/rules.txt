@@ -793,11 +793,10 @@ switchcases.php:71:14 impossible-condition is_string($i) is always false
 switchcases.php:71:9 impossible-switch-case a case of type false never matches the subject, which is true here
 switchcases.php:82:9 duplicate-switch-case the case Rules\Cases\Suit::Hearts repeats the case Rules\Cases\Suit::Hearts
 switchcases.php:93:9 redundant-switch-case a case of type Rules\Cases\Suit::Spades always matches the subject, which is Rules\Cases\Suit::Spades here
-switchcases.php:104:9 duplicate-switch-case the case true repeats the case 1
-switchcases.php:110:9 duplicate-switch-case the case 'x' repeats the case 'x'
+switchcases.php:107:9 duplicate-switch-case the case 'x' repeats the case true
+switchcases.php:110:9 duplicate-switch-case the case 'x' repeats the case true
 switchcases.php:116:9 duplicate-switch-case the case '' repeats the case null
-switchcases.php:119:9 duplicate-switch-case the case false repeats the case null
-switchcases.php:122:9 duplicate-switch-case the case 0 repeats the case null
+switchcases.php:122:9 duplicate-switch-case the case 0 repeats the case false
 switchcases.php:12:31 unused-local-parameter Rules\Cases\cases never uses its parameter $s
 switchcases.php:135:9 duplicate-switch-case the case 1 repeats the case 1
 switchcases.php:140:9 redundant-switch-case a case of type 5 always matches the subject, which is 5 here
@@ -806,6 +805,19 @@ switchcases.php:130:31 unused-local-parameter Rules\Cases\more never uses its pa
 switchcases.php:130:41 unused-local-parameter Rules\Cases\more never uses its parameter $f
 switchcases.php:174:14 redundant-condition is_int($i) is always true
 switchcases.php:174:9 impossible-switch-case a case of type true never matches the subject, which is false here
+switchcases.php:193:9 impossible-switch-case a case of type 1.5 never matches the subject, which is Rules\Cases\Label here
+switchcases.php:195:9 impossible-switch-case a case of type null never matches the subject, which is Rules\Cases\Label here
+switchcases.php:197:9 impossible-switch-case a case of type array{} never matches the subject, which is Rules\Cases\Label here
+switchcases.php:199:9 impossible-switch-case a case of type false never matches the subject, which is Rules\Cases\Label here
+switchcases.php:223:9 duplicate-switch-case the case false repeats the case 0
+switchcases.php:233:9 duplicate-switch-case the case array{} repeats the case null
+switchcases.php:239:9 duplicate-switch-case the case 'x' repeats the case true
+switchcases.php:254:9 impossible-condition $label == false is always false
+switchcases.php:255:9 impossible-condition $label == [] is always false
+switchcases.php:256:9 invalid-comparison == compares Rules\Cases\Label with 2
+switchcases.php:256:9 impossible-condition $label == 2 is always false
+switchcases.php:257:9 redundant-condition $date == true is always true
+switchcases.php:260:9 invalid-comparison == compares Rules\Cases\Label with 1
 syntax.php:51:7 duplicate-declaration A cannot be declared, because the name is already in use
 syntax.php:288:7 duplicate-declaration A cannot be declared, because the name is already in use
 syntax.php:5:42 duplicate-argument Syntax\argument_duplicate\g is given its parameter $a twice

@@ -530,6 +530,12 @@ switchcases.php:60:14 redundant-condition is_int($i) is always true
 switchcases.php:71:14 impossible-condition is_string($i) is always false
 switchcases.php:145:5 unreachable-code code after switch is unreachable
 switchcases.php:174:14 redundant-condition is_int($i) is always true
+switchcases.php:254:9 impossible-condition $label == false is always false
+switchcases.php:255:9 impossible-condition $label == [] is always false
+switchcases.php:256:9 invalid-comparison == compares Rules\Cases\Label with 2
+switchcases.php:256:9 impossible-condition $label == 2 is always false
+switchcases.php:257:9 redundant-condition $date == true is always true
+switchcases.php:260:9 invalid-comparison == compares Rules\Cases\Label with 1
 syntax.php:51:7 duplicate-declaration A cannot be declared, because the name is already in use
 syntax.php:288:7 duplicate-declaration A cannot be declared, because the name is already in use
 syntax.php:5:42 duplicate-argument Syntax\argument_duplicate\g is given its parameter $a twice

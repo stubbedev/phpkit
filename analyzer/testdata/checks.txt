@@ -492,6 +492,7 @@ comparisons.php:58:10 invalid-comparison == compares int with U
 comparisons.php:59:10 invalid-comparison == compares numeric-string with array
 comparisons.php:59:10 impossible-condition $numeric == $array is always false
 comparisons.php:60:10 invalid-comparison == compares SimpleXMLElement with array
+comparisons.php:60:10 impossible-condition $xml == $array is always false
 comparisons.php:61:10 invalid-comparison == compares SimpleXMLElement with object
 comparisons.php:62:10 invalid-comparison == compares float with BcMath\Number
 comparisons.php:63:10 invalid-comparison == compares int|null with array
@@ -501,6 +502,7 @@ comparisons.php:65:10 invalid-comparison == compares bool|int with array
 comparisons.php:66:10 invalid-comparison == compares numeric-string|null with array
 comparisons.php:67:10 invalid-comparison == compares GMP|null with array
 comparisons.php:68:10 impossible-condition $string == $array is always false
+comparisons.php:82:10 impossible-condition $array == $object is always false
 comparisons.php:83:10 impossible-condition $float === $array is always false
 comparisons.php:16:1 void-without-effects App\Comparisons\numbers returns nothing and has no effects
 constructorhelpers.php:34:9 readonly-property-write property ConstructorHelpers\Direct::$c is readonly here
