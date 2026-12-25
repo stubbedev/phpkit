@@ -3894,8 +3894,10 @@ func (a *Analyzer) heldByOthers(atoms []types.Type, x access, missing types.Type
 	case x.kind.calls() && a.infersFromValidParts():
 		return a.arena.Mixed(types.MixedAny)
 	}
-	a.quiet++
-	defer func() { a.quiet-- }()
+	if !a.infersFromValidParts() {
+		a.quiet++
+		defer func() { a.quiet-- }()
+	}
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	for _, atom := range atoms {

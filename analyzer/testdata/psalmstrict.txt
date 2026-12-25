@@ -587,6 +587,13 @@ lackedmethods.php:29:41 mixed-assignment $x takes a value whose type is unknown
 lackedmethods.php:29:41 unread-variable variable $x is never read
 lackedmethods.php:8:56 too-wide-property-type property LackedMethods\A::$promise is never assigned LackedMethods\P, so it can be removed from the property type
 lackedmethods.php:9:37 too-wide-property-type property LackedMethods\A::$cb is never assigned callable, so it can be removed from the property type
+lackingproperties.php:20:14 non-existent-property property App\LackingProperties\Gap::$size does not exist
+lackingproperties.php:20:14 non-existent-property property App\LackingProperties\Hole::$size does not exist
+lackingproperties.php:20:26 non-existent-property property App\LackingProperties\Gap::$size does not exist
+lackingproperties.php:20:26 non-existent-property property Closure::$size does not exist
+lackingproperties.php:20:5 forbidden-function var_dump() is a debugging or shell function
+lackingproperties.php:21:5 non-existent-property property App\LackingProperties\Gap::$size does not exist
+lackingproperties.php:21:5 non-existent-property property App\LackingProperties\Hole::$size does not exist
 limitedpieces.php:7:12 possibly-undefined-array-index offset 1 might not exist on list{0: string, 1?: string}
 limitedpieces.php:7:5 possibly-invalid-return-statement App\LimitedPieces\second returns string|null, declared string
 limitedpieces.php:5:32 invalid-return-declaration App\LimitedPieces\second declares the return type string but returns string|null
