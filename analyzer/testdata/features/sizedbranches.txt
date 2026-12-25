@@ -21,11 +21,11 @@
 43:35 [8.3] $n => non-empty-array<int, int>
 43:58 [8.3] $w[$i] => int
 54:37 [8.3] $o => array{int, int}
-54:60 [8.3] $o => array{0: int, 1?: int}
+54:60 [8.3] $o => array{int}
 55:37 [8.3] $o => array{int}
 55:60 [8.3] $o => array{int, int}
 56:37 [8.3] $q => array{int, int}
-56:60 [8.3] $q => list{0: int, 1?: int}
+56:60 [8.3] $q => array{int}
 57:37 [8.3] $r => non-empty-array<__benevolent<'a'|int<0, max>>, int>
 57:60 [8.3] $r => array<'a'|int<0, max>, int>
 58:37 [8.3] $t => array{0: int, 1?: int, 2?: int}

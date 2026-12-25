@@ -164,13 +164,14 @@ func (a *Analyzer) narrowTruthiness(cond ast.Expr, s *scope, truthy bool) {
 }
 
 type refinement struct {
-	to      types.Type
-	native  types.Type
-	removed types.Type
-	equal   types.Type
-	unequal types.Type
-	size    int
-	exact   bool
+	to        types.Type
+	native    types.Type
+	removed   types.Type
+	equal     types.Type
+	unequal   types.Type
+	size      int
+	otherSize int
+	exact     bool
 }
 
 func (a *Analyzer) refined(v valued, r refinement) valued {
@@ -189,6 +190,8 @@ func (a *Analyzer) refinedType(t types.Type, r refinement) types.Type {
 	switch {
 	case r.size > 0:
 		return a.sizedTo(t, r.size)
+	case r.otherSize > 0:
+		return a.sizedOtherThan(t, r.otherSize)
 	case !r.equal.IsNil():
 		return a.looselyEqualToAny(t, r.equal)
 	case !r.unequal.IsNil():
@@ -1093,6 +1096,8 @@ func (a *Analyzer) narrowCount(b ast.Binary, s *scope, truthy bool) bool {
 		a.refineFilled(target, s)
 	case (op == token.IsNotIdentical || op == token.IsNotEqual) && n.Kind() == types.KindIntLit && limit == 0:
 		a.refineNotEmpty(target, s)
+	case (op == token.IsNotIdentical || op == token.IsNotEqual) && n.Kind() == types.KindIntLit && a.refinable(target) && a.allOf(a.quietly(target, s).typ, isArray):
+		a.refine(target, s, refinement{otherSize: int(limit)})
 	case op == token.IsIdentical || op == token.IsEqual:
 		a.refineSize(size, target, n, s)
 	}
