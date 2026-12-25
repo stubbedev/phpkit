@@ -172,7 +172,7 @@ func (a *Analyzer) statesNothing(t types.Type) bool {
 }
 
 func (a *Analyzer) meaningless(t types.Type) bool {
-	return t.Kind() == types.KindOperator && a.misappliedOperator(t) || a.namesMissingConstant(t) && t.Late() == types.Exact
+	return t.Kind() == types.KindOperator && a.misappliedOperator(t) || a.namesMissingConstant(t)
 }
 
 func (a *Analyzer) iterableValues(t types.Type, m missingType) {

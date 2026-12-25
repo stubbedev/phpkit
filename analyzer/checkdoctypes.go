@@ -71,6 +71,9 @@ func (a *Analyzer) namesMissingConstant(t types.Type) bool {
 	if !ok {
 		return true
 	}
+	if t.Late() != types.Exact && !a.finalClass(k) {
+		return false
+	}
 	_, constant := k.Constant(t.Name())
 	_, enumCase := k.Case(t.Name())
 	return !constant && !enumCase

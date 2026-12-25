@@ -1011,7 +1011,6 @@ keytests.php:23:9 redundant-condition array_key_exists('0', $first) is always tr
 keytests.php:24:9 impossible-condition array_key_exists('x', $list) is always false
 keytests.php:25:9 redundant-condition key_exists('a', $shape) is always true
 keytests.php:26:12 impossible-condition array_key_exists('z', $shape) is always false
-lateconstants.php:12:30 unresolvable-constant the type of j names the constant Agreed\Lateconstants\A::NOPE, which does not exist
 lateconstants.php:13:87 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int given
 lateconstants.php:13:113 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string given
 lateconstants.php:13:139 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int given

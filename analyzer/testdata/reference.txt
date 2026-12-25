@@ -3527,6 +3527,12 @@ keyedreads.php:18:13 impossible-isset $list[-1] in isset() is never set
 keywordclassconditions.php:21:23 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string given
 keywordclassconditions.php:22:23 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
 keywordclassconditions.php:23:23 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int|string given
+lateconstants.php:16:5 unresolvable-constant the type of early names the constant LateConstants\Open::NOPE, which does not exist
+lateconstants.php:16:5 missing-return-type LateConstants\Open::early has no return type
+lateconstants.php:18:9 invalid-return-statement LateConstants\Open::early returns 1, declared LateConstants\Open::NOPE
+lateconstants.php:36:5 unresolvable-constant the type of late names the constant LateConstants\Closed::NOPE, which does not exist
+lateconstants.php:36:5 missing-return-type LateConstants\Closed::late has no return type
+lateconstants.php:38:9 invalid-return-statement LateConstants\Closed::late returns 1, declared LateConstants\Closed::NOPE
 lentitems.php:10:9 unused-assignment value assigned to $a['x'] is never read
 lentitems.php:16:9 unused-assignment value assigned to $a['x'] is never read
 lenttounknown.php:12:9 non-existent-function function nothing does not exist
@@ -3796,7 +3802,6 @@ meaninglessdoctypes.php:30:1 invalid-docblock-tag @param of $x has the type arra
 meaninglessdoctypes.php:42:1 invalid-docblock-tag @param of $x has the type string&int, which no value can have
 meaninglessdoctypes.php:54:12 unresolvable-constant the type of a names the constant MeaninglessDocTypes\Known::NOPE, which does not exist
 meaninglessdoctypes.php:66:5 unresolvable-constant the type of returnedConstant names the constant MeaninglessDocTypes\Known::NOPE, which does not exist
-meaninglessdoctypes.php:69:5 unresolvable-constant the type of heldBySubclass names the constant MeaninglessDocTypes\Members::NOPE, which does not exist
 meaninglessdoctypes.php:72:5 unresolvable-constant the type of nativeBeside names the constant MeaninglessDocTypes\Known::NOPE, which does not exist
 meaninglessdoctypes.php:54:12 missing-property-type property MeaninglessDocTypes\Members::$a has no type
 meaninglessdoctypes.php:57:12 missing-property-type property MeaninglessDocTypes\Members::$b has no type
