@@ -292,14 +292,34 @@ function file($filename, $flags, $context) {}
  */
 function file_get_contents($filename, $use_include_path, $context, $offset, $length) {}
 
+/**
+ * @param non-empty-string $filename
+ * @param resource|object|scalar|null|array<scalar|null|\Stringable> $data
+ * @throws \ErrorException
+ * @throws \Error
+ */
+function file_put_contents($filename, $data, $flags, $context) {}
+
 /** @param 0|1|2|4|5 $input_type */
 function filter_has_var($input_type, $var_name) {}
 
 /** @param 0|1|2|4|5 $type */
 function filter_input($type, $var_name, $filter, $options) {}
 
-/** @param 0|1|2|4|5 $type */
+/**
+ * @param 0|1|2|4|5 $type
+ * @param int|array<non-empty-string, mixed> $options
+ * @throws \TypeError
+ * @throws \ValueError
+ */
 function filter_input_array($type, $options, $add_empty) {}
+
+/**
+ * @param int|array<non-empty-string, mixed> $options
+ * @throws \TypeError
+ * @throws \ValueError
+ */
+function filter_var_array($array, $options, $add_empty) {}
 
 /** @param 1|2|3|5|6|7 $operation */
 function flock($stream, $operation, $would_block) {}
@@ -584,7 +604,10 @@ function gmp_sqrt($num) {}
 /** @param int<0, max> $num */
 function gmp_sqrtrem($num) {}
 
-/** @param \GMP|decimal-int-string|int $num */
+/**
+ * @param \GMP|decimal-int-string|int $num
+ * @param int<2, 62>|int<-36, -2> $base
+ */
 function gmp_strval($num, $base) {}
 
 /**
@@ -1102,8 +1125,10 @@ function mb_detect_encoding($string, $encodings, $strict) {}
 function mb_detect_order($encoding) {}
 
 /**
- * @param 'UTF-8'|null $charset
- * @param 'B'|'Q'|null $transfer_encoding
+ * @param 'UTF-8' $charset
+ * @param 'B'|'Q' $transfer_encoding
+ * @throws \ErrorException
+ * @throws \ValueError
  */
 function mb_encode_mimeheader($string, $charset, $transfer_encoding, $newline, $indent) {}
 
@@ -1211,6 +1236,9 @@ function memcache_pconnect($host, $port, $timeout, $unused4, $unused5, $unused6,
 
 /** @param int<0, max> $max_phonemes */
 function metaphone($string, $max_phonemes) {}
+
+/** @param int<1, 8>|int<10, 17>|int<19, 28> $algo */
+function mhash($algo, $data, $key) {}
 
 /** @param int<1, 1048576> $length */
 function mhash_keygen_s2k($algo, $password, $salt, $length) {}
@@ -1528,6 +1556,9 @@ function openssl_cms_verify($input_filename, $flags, $certificates, $ca_info, $u
 /** @param non-empty-string $cipher_algo */
 function openssl_decrypt($data, $cipher_algo, $passphrase, $options, $iv, $tag, $aad) {}
 
+/** @param int<0, 2147483647> $tag_length */
+function openssl_encrypt($data, $cipher_algo, $passphrase, $options, $iv, $tag, $aad, $tag_length) {}
+
 /** @param \OpenSSLAsymmetricKey|\OpenSSLCertificate|array{mixed, mixed}|string $private_key */
 function openssl_get_privatekey($private_key, $passphrase) {}
 
@@ -1594,6 +1625,13 @@ function openssl_sign($data, $signature, $private_key, $algorithm, $padding) {}
 
 /** @param \OpenSSLAsymmetricKey|\OpenSSLCertificate|array{mixed, mixed}|string $public_key */
 function openssl_verify($data, $signature, $public_key, $algorithm, $padding) {}
+
+/**
+ * @param array<scalar|null|\Stringable> $ca_info
+ * @throws \ErrorException
+ * @throws \Error
+ */
+function openssl_x509_checkpurpose($certificate, $purpose, $ca_info, $untrusted_certificates_file) {}
 
 /**
  * @param non-empty-string $filename
@@ -1934,6 +1972,9 @@ function proc_close($process) {}
 /** @throws \TypeError */
 function proc_get_status($process) {}
 
+/** @throws \TypeError */
+function proc_terminate($process, $signal) {}
+
 /** @param int<1, max> $length */
 function random_bytes($length) {}
 
@@ -1960,6 +2001,13 @@ function session_set_cookie_params($lifetime_or_options, $path, $domain, $secure
 
 /** @throws \TypeError */
 function session_set_save_handler($open, $close, $read, $write, $destroy, $gc, $create_sid, $validate_sid, $update_timestamp) {}
+
+/**
+ * @param array<non-empty-string, string|int|bool> $options
+ * @throws \TypeError
+ * @throws \ValueError
+ */
+function session_start($options) {}
 
 /** @param non-empty-string $name */
 function setcookie($name, $value, $expires_or_options, $path, $domain, $secure, $httponly) {}
@@ -2051,8 +2099,38 @@ function socket_strerror($error_code) {}
 /** @param int<0, max>|null $length */
 function socket_write($socket, $data, $length) {}
 
+/**
+ * @param non-empty-string $password
+ * @throws \ErrorException
+ */
+function sodium_crypto_pwhash($length, $password, $salt, $opslimit, $memlimit, $algo) {}
+
+/**
+ * @param non-empty-string $password
+ * @throws \ErrorException
+ */
+function sodium_crypto_pwhash_scryptsalsa208sha256($length, $password, $salt, $opslimit, $memlimit) {}
+
+/**
+ * @param non-empty-string $password
+ * @throws \ErrorException
+ */
+function sodium_crypto_pwhash_scryptsalsa208sha256_str($password, $opslimit, $memlimit) {}
+
 /** @throws \ErrorException */
 function sodium_crypto_pwhash_scryptsalsa208sha256_str_verify($hash, $password) {}
+
+/**
+ * @param non-empty-string $password
+ * @throws \ErrorException
+ */
+function sodium_crypto_pwhash_str($password, $opslimit, $memlimit) {}
+
+/**
+ * @param non-empty-string $password
+ * @throws \ErrorException
+ */
+function sodium_crypto_pwhash_str_verify($hash, $password) {}
 
 /** @throws \TypeError */
 function sqlsrv_begin_transaction($conn) {}
@@ -2363,6 +2441,9 @@ function xmlwriter_open_uri($uri) {}
 /** @param non-empty-string $filename */
 function yaml_parse_file($filename, $pos, $ndocs, $callbacks) {}
 
+/** @param non-empty-string $url */
+function yaml_parse_url($url, $pos, $ndocs, $callbacks) {}
+
 /** @throws \TypeError */
 function zip_entry_close($zip_entry) {}
 
@@ -2434,6 +2515,12 @@ class DOMDocument
      * @throws \Error
      */
     public function registerNodeClass($baseClass, $extendedClass) {}
+
+    /** @param non-empty-string $filename */
+    public function relaxNGValidate($filename) {}
+
+    /** @param non-empty-string $filename */
+    public function schemaValidate($filename, $flags) {}
 }
 
 class DOMImplementation
@@ -2673,6 +2760,9 @@ class SplFileObject
 
     /** @throws \ValueError */
     public function fscanf($format, ...$vars) {}
+
+    /** @param non-empty-string $filename */
+    public function __construct($filename, $mode, $useIncludePath, $context) {}
 }
 
 class SplFixedArray
@@ -3330,6 +3420,9 @@ class SplFileInfo
      * @throws \TypeError
      */
     public function getPathInfo($class) {}
+
+    /** @throws \ValueError */
+    public function openFile($mode, $useIncludePath, $context) {}
 }
 
 class WeakMap
