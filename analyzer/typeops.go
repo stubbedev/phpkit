@@ -37,6 +37,10 @@ func isArray(t types.Type) bool {
 	return false
 }
 
+func plainMixed(t types.Type) bool {
+	return t.Kind() == types.KindMixed && t.Mixed() == types.MixedAny && t.Subtracted().IsNil()
+}
+
 func isInt(t types.Type) bool { return t.Kind() == types.KindInt || t.Kind() == types.KindIntLit }
 
 func isFloat(t types.Type) bool { return t.Kind() == types.KindFloat || t.Kind() == types.KindFloatLit }

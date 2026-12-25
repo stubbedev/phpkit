@@ -96,11 +96,11 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 		}
 		if !iterates && st.Kind() == ast.KindForeach {
 			if left := a.exits[len(a.exits)-1].scope; left != nil {
-				a.absorb(out, left)
+				a.absorbWith(originOfEarlier, out, left)
 			}
 			unentered := a.clone(s)
 			a.neverEntered(ast.Narrow[ast.Foreach](st).Subject(), unentered)
-			a.absorb(out, unentered)
+			a.absorbWith(originOfEarlier, out, unentered)
 			a.release(unentered)
 		}
 		next = a.rejoin(start, back)
@@ -140,7 +140,7 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 	switch {
 	case s.exited:
 	case st.Kind() == ast.KindFor, st.Kind() == ast.KindWhile && !iterates:
-		a.absorb(s, entry)
+		a.absorbWith(originOfEarlier, s, entry)
 	case st.Kind() == ast.KindForeach && iterates:
 		a.maybeIntroduced(entry, s)
 	}
@@ -519,6 +519,13 @@ func (a *Analyzer) loopCondition(cond ast.Expr, m tested) {
 	}
 }
 
+func (e *exit) jumpOrigin() mixedOrigin {
+	if e.loop {
+		return originOfEarlier
+	}
+	return originOfLater
+}
+
 func (a *Analyzer) escapes(from int, broken bool) {
 	for i := max(from, a.fn.exits); i < len(a.exits); i++ {
 		a.exits[i].escaped = true
@@ -616,7 +623,7 @@ func (a *Analyzer) widenedAtoms(before, after types.Type) types.Type {
 func (a *Analyzer) leave(s *scope) {
 	e := a.exits[len(a.exits)-1]
 	if e.scope != nil {
-		a.absorb(s, e.scope)
+		a.absorbWith(originOfEarlier, s, e.scope)
 		a.release(e.scope)
 	}
 	if e.next != nil {
@@ -637,9 +644,9 @@ func (a *Analyzer) jump(st ast.Stmt, levels ast.Expr, s *scope) {
 		e := &a.exits[i]
 		if st.Kind() == ast.KindContinue && e.loop {
 			a.settleElement(e, s)
-			a.collect(&e.next, s)
+			a.collect(originOfEarlier, &e.next, s)
 		} else {
-			a.collect(&e.scope, s)
+			a.collect(e.jumpOrigin(), &e.scope, s)
 		}
 	} else if i < a.fn.exits {
 		a.breach(InvalidJump, st.Span(), msgJumpOutside, jumpWord(st))
@@ -665,12 +672,12 @@ func jumpWord(st ast.Stmt) string {
 	return token.TextBreak
 }
 
-func (a *Analyzer) collect(dst **scope, s *scope) {
+func (a *Analyzer) collect(origin mixedOrigin, dst **scope, s *scope) {
 	switch {
 	case s.exited:
 	case *dst == nil:
 		*dst = a.clone(s)
 	default:
-		a.absorb(*dst, s)
+		a.absorbWith(origin, *dst, s)
 	}
 }

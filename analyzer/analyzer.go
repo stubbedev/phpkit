@@ -122,6 +122,7 @@ type Analyzer struct {
 	propagations    propagations
 	apart           map[typePair]types.Type
 	joinedPairs     map[[2]valued]valued
+	mixedOrigin     mixedOrigin
 	mirroredTypes   map[mirroring]types.Type
 	shapePairs      []shapePair
 	creating        ast.Expr

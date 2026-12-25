@@ -370,7 +370,31 @@ func (a *Analyzer) joinedPair(x, y valued) valued {
 		joined = x.with(y, a.join)
 		a.joinedPairs[pair] = joined
 	}
-	return joined
+	return a.withMixedOrigin(joined, x.typ, y.typ)
+}
+
+type mixedOrigin uint8
+
+const (
+	originOfLater mixedOrigin = iota
+	originOfEarlier
+	originOfBoth
+)
+
+// withMixedOrigin settles whether the join of an explicit and an implicit mixed
+// is explicit, which PHPStan takes from the branch it merges last.
+func (a *Analyzer) withMixedOrigin(joined valued, x, y types.Type) valued {
+	origin := y
+	switch {
+	case a.mixedOrigin == originOfBoth || !plainMixed(x) || !plainMixed(y):
+		return joined
+	case a.mixedOrigin == originOfEarlier:
+		origin = x
+	}
+	if joined.typ.Explicit() == origin.Explicit() {
+		return joined
+	}
+	return normalized(a.arena.WithOrigin(joined.typ, origin), joined.native).overflowing(joined.overflows)
 }
 
 func (a *Analyzer) joinedLinks(x, y uint32, own, other *scope) uint32 {

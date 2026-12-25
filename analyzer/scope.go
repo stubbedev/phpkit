@@ -856,6 +856,13 @@ func (a *Analyzer) replace(s, with *scope) {
 	a.release(with)
 }
 
+func (a *Analyzer) absorbWith(origin mixedOrigin, dst, src *scope) {
+	outer := a.mixedOrigin
+	a.mixedOrigin = origin
+	a.absorb(dst, src)
+	a.mixedOrigin = outer
+}
+
 func (a *Analyzer) absorb(dst, src *scope) {
 	defer a.arena.Relate().Done()
 	defer a.check.Relate().Done()

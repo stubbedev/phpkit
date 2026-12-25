@@ -109,10 +109,10 @@ func (a *Analyzer) unroll(f ast.Foreach, iterated valued, u unrolling, s *scope)
 		if entries == nil {
 			continue
 		}
-		a.collect(&body, entries)
+		a.collect(originOfEarlier, &body, entries)
 		a.release(entries)
 		if end != nil {
-			a.collect(&ends, end)
+			a.collect(originOfEarlier, &ends, end)
 			a.release(end)
 		}
 	}
@@ -133,7 +133,7 @@ func (a *Analyzer) unroll(f ast.Foreach, iterated valued, u unrolling, s *scope)
 		}
 	}
 	if breaks != nil {
-		a.collect(&ends, breaks)
+		a.collect(originOfEarlier, &ends, breaks)
 		a.release(breaks)
 	}
 	if ends == nil {
@@ -187,7 +187,7 @@ func (a *Analyzer) unrolledShape(f ast.Foreach, shape valued, s *scope) (entries
 		iter := a.clone(chain)
 		held = a.itemIteration(shape, item)
 		a.bindIteration(f, held, iter)
-		a.collect(&entries, iter)
+		a.collect(originOfBoth, &entries, iter)
 		walked++
 		a.quiet++
 		a.stmt(f.Body(), iter)

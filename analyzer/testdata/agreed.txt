@@ -1316,6 +1316,90 @@ mixedoperands.php:14:10 invalid-operand & on mixed and mixed
 mixedoperands.php:15:10 array-to-string-conversion echo converts array to a string
 mixedoperands.php:16:10 invalid-operand + on mixed and array{}
 mixedoperands.php:16:10 array-to-string-conversion echo converts array to a string
+mixedorigins.php:9:1 missing-parameter-type MixedOrigins\untyped has parameter $given with no type
+mixedorigins.php:9:1 missing-return-type MixedOrigins\untyped has no return type
+mixedorigins.php:19:1 missing-iterable-value-type MixedOrigins\joined1 has parameter $rows with no value type in iterable type array
+mixedorigins.php:19:124 invalid-argument argument $string of trim expects string, mixed given
+mixedorigins.php:20:1 missing-iterable-value-type MixedOrigins\joined2 has parameter $rows with no value type in iterable type array
+mixedorigins.php:21:1 missing-iterable-value-type MixedOrigins\joined3 has parameter $rows with no value type in iterable type array
+mixedorigins.php:21:115 invalid-argument argument $string of trim expects string, mixed given
+mixedorigins.php:22:1 missing-iterable-value-type MixedOrigins\joined4 has parameter $rows with no value type in iterable type array
+mixedorigins.php:23:1 missing-iterable-value-type MixedOrigins\joined5 has parameter $rows with no value type in iterable type array
+mixedorigins.php:23:135 invalid-argument argument $string of trim expects string, mixed given
+mixedorigins.php:24:1 missing-iterable-value-type MixedOrigins\joined6 has parameter $rows with no value type in iterable type array
+mixedorigins.php:25:1 missing-iterable-value-type MixedOrigins\joined7 has parameter $rows with no value type in iterable type array
+mixedorigins.php:26:1 missing-iterable-value-type MixedOrigins\joined8 has parameter $rows with no value type in iterable type array
+mixedorigins.php:27:1 missing-iterable-value-type MixedOrigins\joined9 has parameter $rows with no value type in iterable type array
+mixedorigins.php:28:1 missing-iterable-value-type MixedOrigins\joined10 has parameter $rows with no value type in iterable type array
+mixedorigins.php:29:1 missing-iterable-value-type MixedOrigins\joined11 has parameter $rows with no value type in iterable type array
+mixedorigins.php:30:1 missing-iterable-value-type MixedOrigins\joined12 has parameter $rows with no value type in iterable type array
+mixedorigins.php:31:1 missing-iterable-value-type MixedOrigins\joined13 has parameter $rows with no value type in iterable type array
+mixedorigins.php:32:1 missing-iterable-value-type MixedOrigins\joined14 has parameter $rows with no value type in iterable type array
+mixedorigins.php:33:1 missing-iterable-value-type MixedOrigins\joined15 has parameter $rows with no value type in iterable type array
+mixedorigins.php:34:1 missing-iterable-value-type MixedOrigins\joined16 has parameter $rows with no value type in iterable type array
+mixedorigins.php:35:1 missing-iterable-value-type MixedOrigins\joined17 has parameter $rows with no value type in iterable type array
+mixedorigins.php:35:96 invalid-argument argument $string of trim expects string, mixed given
+mixedorigins.php:36:1 missing-iterable-value-type MixedOrigins\joined18 has parameter $rows with no value type in iterable type array
+mixedorigins.php:37:1 missing-iterable-value-type MixedOrigins\joined23 has parameter $rows with no value type in iterable type array
+mixedorigins.php:38:1 missing-iterable-value-type MixedOrigins\joined24 has parameter $rows with no value type in iterable type array
+mixedorigins.php:39:1 missing-iterable-value-type MixedOrigins\joined25 has parameter $rows with no value type in iterable type array
+mixedorigins.php:40:1 missing-iterable-value-type MixedOrigins\joined26 has parameter $rows with no value type in iterable type array
+mixedorigins.php:41:1 missing-iterable-value-type MixedOrigins\joined30 has parameter $rows with no value type in iterable type array
+mixedorigins.php:41:130 invalid-argument argument $string of trim expects string, mixed given
+mixedorigins.php:42:1 missing-iterable-value-type MixedOrigins\joined31 has parameter $rows with no value type in iterable type array
+mixedorigins.php:43:1 missing-iterable-value-type MixedOrigins\joined32 has parameter $rows with no value type in iterable type array
+mixedorigins.php:43:144 invalid-argument argument $string of trim expects string, mixed given
+mixedorigins.php:44:1 missing-iterable-value-type MixedOrigins\joined33 has parameter $rows with no value type in iterable type array
+mixedorigins.php:45:1 missing-iterable-value-type MixedOrigins\joined34 has parameter $rows with no value type in iterable type array
+mixedorigins.php:45:179 invalid-argument argument $string of trim expects string, mixed given
+mixedorigins.php:46:1 missing-iterable-value-type MixedOrigins\joined35 has parameter $rows with no value type in iterable type array
+mixedorigins.php:47:1 missing-iterable-value-type MixedOrigins\joined36 has parameter $rows with no value type in iterable type array
+mixedorigins.php:48:1 missing-iterable-value-type MixedOrigins\joined37 has parameter $rows with no value type in iterable type array
+mixedorigins.php:48:185 possibly-undefined-variable variable $z might not be defined
+mixedorigins.php:49:1 missing-iterable-value-type MixedOrigins\joined38 has parameter $rows with no value type in iterable type array
+mixedorigins.php:49:185 possibly-undefined-variable variable $z might not be defined
+mixedorigins.php:49:185 invalid-argument argument $string of trim expects string, mixed given
+mixedorigins.php:50:1 missing-iterable-value-type MixedOrigins\joined39 has parameter $rows with no value type in iterable type array
+mixedorigins.php:51:1 missing-iterable-value-type MixedOrigins\joined40 has parameter $rows with no value type in iterable type array
+mixedorigins.php:51:161 invalid-argument argument $string of trim expects string, mixed given
+mixedorigins.php:52:1 missing-iterable-value-type MixedOrigins\joined41 has parameter $rows with no value type in iterable type array
+mixedorigins.php:53:1 missing-iterable-value-type MixedOrigins\joined42 has parameter $rows with no value type in iterable type array
+mixedorigins.php:53:152 invalid-argument argument $string of trim expects string, mixed given
+mixedorigins.php:54:1 missing-iterable-value-type MixedOrigins\joined43 has parameter $rows with no value type in iterable type array
+mixedorigins.php:54:138 invalid-argument argument $string of trim expects string, mixed given
+mixedorigins.php:55:1 missing-iterable-value-type MixedOrigins\joined44 has parameter $rows with no value type in iterable type array
+mixedorigins.php:56:1 missing-iterable-value-type MixedOrigins\joined45 has parameter $rows with no value type in iterable type array
+mixedorigins.php:57:1 missing-iterable-value-type MixedOrigins\joined46 has parameter $rows with no value type in iterable type array
+mixedorigins.php:57:110 invalid-argument argument $string of trim expects string, mixed given
+mixedorigins.php:58:1 missing-iterable-value-type MixedOrigins\joined47 has parameter $rows with no value type in iterable type array
+mixedorigins.php:59:1 missing-iterable-value-type MixedOrigins\joined48 has parameter $rows with no value type in iterable type array
+mixedorigins.php:59:110 invalid-argument argument $string of trim expects string, mixed given
+mixedorigins.php:60:1 missing-iterable-value-type MixedOrigins\joined49 has parameter $rows with no value type in iterable type array
+mixedorigins.php:60:150 invalid-argument argument $string of trim expects string, mixed given
+mixedorigins.php:61:1 missing-iterable-value-type MixedOrigins\joined50 has parameter $rows with no value type in iterable type array
+mixedorigins.php:62:1 missing-iterable-value-type MixedOrigins\joined51 has parameter $rows with no value type in iterable type array
+mixedorigins.php:63:1 missing-iterable-value-type MixedOrigins\joined52 has parameter $rows with no value type in iterable type array
+mixedorigins.php:63:162 invalid-argument argument $string of trim expects string, mixed given
+mixedorigins.php:64:1 missing-iterable-value-type MixedOrigins\joined53 has parameter $rows with no value type in iterable type array
+mixedorigins.php:64:148 invalid-argument argument $string of trim expects string, mixed given
+mixedorigins.php:65:1 missing-iterable-value-type MixedOrigins\joined54 has parameter $rows with no value type in iterable type array
+mixedorigins.php:65:116 invalid-argument argument $string of trim expects string, mixed given
+mixedorigins.php:66:1 missing-iterable-value-type MixedOrigins\joined55 has parameter $rows with no value type in iterable type array
+mixedorigins.php:67:1 missing-iterable-value-type MixedOrigins\joined56 has parameter $rows with no value type in iterable type array
+mixedorigins.php:68:1 missing-iterable-value-type MixedOrigins\joined57 has parameter $rows with no value type in iterable type array
+mixedorigins.php:68:151 invalid-argument argument $string of trim expects string, mixed given
+mixedorigins.php:69:1 missing-iterable-value-type MixedOrigins\joined58 has parameter $rows with no value type in iterable type array
+mixedorigins.php:69:122 invalid-argument argument $string of trim expects string, mixed given
+mixedorigins.php:70:1 missing-iterable-value-type MixedOrigins\joined59 has parameter $rows with no value type in iterable type array
+mixedorigins.php:71:1 missing-iterable-value-type MixedOrigins\joined60 has parameter $rows with no value type in iterable type array
+mixedorigins.php:72:1 missing-iterable-value-type MixedOrigins\joined61 has parameter $rows with no value type in iterable type array
+mixedorigins.php:73:1 missing-iterable-value-type MixedOrigins\joined62 has parameter $rows with no value type in iterable type array
+mixedorigins.php:73:99 impossible-condition $b ? $o->value : 1 is always false
+mixedorigins.php:74:1 missing-iterable-value-type MixedOrigins\joined63 has parameter $rows with no value type in iterable type array
+mixedorigins.php:75:1 missing-iterable-value-type MixedOrigins\joined64 has parameter $rows with no value type in iterable type array
+mixedorigins.php:75:115 invalid-argument argument $string of trim expects string, mixed given
+mixedorigins.php:76:1 missing-iterable-value-type MixedOrigins\joined65 has parameter $rows with no value type in iterable type array
+mixedorigins.php:76:115 invalid-argument argument $string of trim expects string, mixed given
 namedassertions.php:8:101 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int given
 namedassertions.php:8:120 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, bool given
 namedassertions.php:8:183 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int given

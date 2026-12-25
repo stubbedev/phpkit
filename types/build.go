@@ -114,11 +114,15 @@ func (a *Arena) mixedBesides(m, other Type) Type {
 	return a.add(node{kind: KindMixed, aux: uint8(m.Mixed()), flags: origin, a: m.n().a})
 }
 
+func (a *Arena) WithOrigin(t, source Type) Type {
+	return a.add(node{kind: KindMixed, aux: uint8(t.Mixed()), flags: source.n().flags & mixedOrigin, a: t.n().a})
+}
+
 func (a *Arena) keepOrigin(t, source Type) Type {
 	if source.Kind() != KindMixed || t.Kind() != KindMixed || t.n().flags&mixedOrigin != 0 {
 		return t
 	}
-	return a.add(node{kind: KindMixed, aux: uint8(t.Mixed()), flags: source.n().flags & mixedOrigin, a: t.n().a})
+	return a.WithOrigin(t, source)
 }
 
 func (a *Arena) keepElementOrigin(t, source Type) Type {

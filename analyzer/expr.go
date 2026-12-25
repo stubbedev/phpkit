@@ -2084,11 +2084,11 @@ func (a *Analyzer) shortCircuit(op token.Kind, left, right ast.Expr, s *scope) {
 	case a.atFileLevel():
 		entry := a.clone(s)
 		a.narrow(left, s, !continueWhen)
-		a.absorb(s, rest)
+		a.absorbWith(originOfEarlier, s, rest)
 		a.maybeIntroduced(entry, s)
 		a.release(entry)
 	default:
-		a.absorb(s, rest)
+		a.absorbWith(originOfEarlier, s, rest)
 	}
 	if awaited {
 		a.passTest(right, rest, continueWhen)
@@ -2666,7 +2666,11 @@ func (a *Analyzer) ternary(t ast.Ternary, s *scope) types.Type {
 		a.mirrorSource(thenExpr, name, then.typ, whenTrue)
 		a.mirrorSource(t.Else(), name, otherwise.typ, whenFalse)
 	}
-	a.absorb(whenTrue, whenFalse)
+	origin := originOfEarlier
+	if !target.IsNil() {
+		origin = originOfBoth
+	}
+	a.absorbWith(origin, whenTrue, whenFalse)
 	a.release(whenFalse)
 	whenTrue.dead, whenTrue.nativeDead = s.dead, s.nativeDead
 	a.replace(s, whenTrue)
