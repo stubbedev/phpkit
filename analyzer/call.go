@@ -2859,6 +2859,9 @@ func (a *Analyzer) newExpr(n ast.New, s *scope) types.Type {
 		a.unknownCallee(n.Span())
 		a.throwsAnything()
 		a.args(n.Args(), s)
+		if r, written := codex.ClassOf(n.Class(), a.src); written && a.infersFromValidParts() && a.undeclaredClass(r.Name) {
+			return a.arena.Mixed(types.MixedAny)
+		}
 		if a.allOf(target.source, func(atom types.Type) bool { return isUnknown(atom) || isString(atom) }) {
 			return a.arena.Object()
 		}
@@ -3592,6 +3595,9 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 		if !a.uncheckedMixed(object) {
 			a.report(typed(c.mixed, at, x.name, object))
 		}
+		if classes := object.KnownClasses(); a.infersFromValidParts() && !classes.IsNil() {
+			a.objectOfUnknownClass(classes, at, s)
+		}
 		if object.IsNil() {
 			return object
 		}
@@ -3621,6 +3627,9 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 	}))
 	partly := a.strict&StrictMaybes == 0 && a.refusedBySome(a.typeBuf[mark:end], x)
 	if !loose && (x.kind.calls() || a.undefinedRead == definedRead) && a.uncallableUnion(a.typeBuf[mark:end], x) {
+		if a.infersFromValidParts() && !x.object.IsNil() && slices.ContainsFunc(a.typeBuf[mark:end], isAnyObject) {
+			a.report(member(c.missing, x.at, token.TextObject, x.name))
+		}
 		a.report(typed(c.invalid, at, x.name, x.describing(object)))
 		return types.Type{}
 	}
@@ -4230,6 +4239,8 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 	name, named := codex.MemberName(c.Name(), a.src.Text)
 	if !a.checksMethodExists(c.Class(), name) {
 		a.stringAsClass(target.source, c.Class().Span())
+	} else if !target.source.IsNil() && a.anyOf(target.source, plainText) {
+		a.memberOfUnknownClass(a.arena.ClassString(types.AnyClass, types.Type{}), name, c.Span())
 	}
 	if !named {
 		constant := constantNames(a.dynamicMethod(c.Name(), c.Args(), s))

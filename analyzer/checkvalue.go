@@ -333,13 +333,27 @@ func (a *Analyzer) unsetsBesideArray(container types.Type) bool {
 	return a.infersFromValidParts() && a.undefinedRead.unsets() && a.anyOf(container, isArray) && !a.anyOf(container, isString)
 }
 
+func (a *Analyzer) callLeavesNoType(e ast.Expr, s *scope) bool {
+	if !a.infersFromValidParts() {
+		return false
+	}
+	switch e.Kind() {
+	case ast.KindMethodCall:
+		return a.undefinedRead == issetRead && isUnknown(a.quietlyApart(ast.Narrow[ast.MethodCall](e).Object(), s).typ)
+	case ast.KindStaticCall:
+		class := ast.Narrow[ast.StaticCall](e).Class()
+		return !writtenClass(class) && a.allOf(a.quietlyApart(class, s).typ, func(atom types.Type) bool { return isUnknown(atom) || isString(atom) })
+	}
+	return false
+}
+
 func (a *Analyzer) offsetRead(d ast.ArrayDimFetch, array, key types.Type, s *scope) {
 	if !isUnknown(array) && a.stopsAtUndeclared(array, d.Span(), s) {
 		return
 	}
 	array = a.openly(array)
 	if isUnknown(array) {
-		if !a.uncheckedMixed(array) && !a.leavesUnread(d.Array(), s) {
+		if !a.uncheckedMixed(array) && !a.leavesUnread(d.Array(), s) && !a.callLeavesNoType(d.Array(), s) {
 			a.report(typed(MixedArrayAccess, d.Span(), offsetText(d, key, a.src.Text), array))
 		}
 		return
@@ -1587,7 +1601,7 @@ func (a *Analyzer) steppedObject(class string) bool {
 var throwCodes = codes(InvalidThrow, PossiblyInvalidThrow)
 
 func (a *Analyzer) thrown(t types.Type, at ast.Span, s *scope) {
-	if a.uncheckedMixed(t) || !a.reports(throwCodes) {
+	if a.uncheckedMixed(t) || isUnknown(t) && a.infersFromValidParts() || !a.reports(throwCodes) {
 		return
 	}
 	t = a.expand(t)

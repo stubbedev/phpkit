@@ -468,6 +468,7 @@ mixedproperties.php:44:24 uninitialized-property property MixedProperties\Reader
 mixedproperties.php:42:22 uninitialized-property property MixedProperties\Reader::$language has no default value and the constructor does not always set it
 mixedproperties.php:47:13 missing-iterable-value-type MixedProperties\Reader::$items type with no value type in iterable type array
 mixedproperties.php:78:5 missing-iterable-value-type MixedProperties\Reader::captured return type with no value type in iterable type array
+mixedproperties.php:56:9 invalid-return-statement MixedProperties\Reader::guarded returns mixed, declared Absent\Language
 mixedproperties.php:54:9 mixed-assignment $this->language takes a value whose type is unknown
 mixedproperties.php:61:16 initialization-check property MixedProperties\Reader::$counted cannot be null, so the check only finds out whether it was ever set
 mixedproperties.php:61:16 mixed-assignment $this->counted takes a value whose type is unknown
@@ -1017,6 +1018,52 @@ unknownobjects.php:14:17 non-existent-class class App\UnknownObjects\Lost does n
 unknownobjects.php:14:17 uninitialized-property property App\UnknownObjects\Holder::$lost has no default value and the constructor does not always set it
 unknownobjects.php:18:9 non-existent-class class App\UnknownObjects\Lost does not exist
 unknownobjects.php:20:14 mixed-conversion echo cannot convert mixed
+unknownreceivers.php:9:26 non-existent-class class Nope\Parser does not exist
+unknownreceivers.php:13:30 non-existent-class class Nope\Parser does not exist
+unknownreceivers.php:17:32 non-existent-class class Nope\Parser does not exist
+unknownreceivers.php:30:45 non-existent-class class Nope\Limiter does not exist
+unknownreceivers.php:11:48 non-existent-class class Nope\Parser does not exist
+unknownreceivers.php:11:64 mixed-method-call method parse() called on mixed
+unknownreceivers.php:11:39 mixed-assignment $p takes a value whose type is unknown
+unknownreceivers.php:12:60 non-existent-class class Nope\Parser does not exist
+unknownreceivers.php:12:76 mixed-method-call method parse() called on mixed
+unknownreceivers.php:12:40 mixed-assignment $this->parser takes a value whose type is unknown
+unknownreceivers.php:13:55 non-existent-class class Nope\Parser does not exist
+unknownreceivers.php:14:48 non-existent-class class Nope\Failure does not exist
+unknownreceivers.php:16:53 non-existent-class class Nope\Parser does not exist
+unknownreceivers.php:16:42 invalid-return-statement UnknownReceivers\Missing::returned returns mixed, declared object
+unknownreceivers.php:19:20 initialization-check property UnknownReceivers\Missing::$parser cannot be null, so the check only finds out whether it was ever set
+unknownreceivers.php:26:9 invalid-return-statement UnknownReceivers\Missing::guarded returns mixed, declared Nope\Parser
+unknownreceivers.php:23:13 mixed-assignment $this->parser takes a value whose type is unknown
+unknownreceivers.php:35:13 non-boolean-condition ! expects a boolean, list<Nope\Limiter> given
+unknownreceivers.php:36:30 non-existent-class class Nope\None does not exist
+unknownreceivers.php:39:13 mixed-method-call method consume() called on mixed
+unknownreceivers.php:39:13 non-existent-class class Nope\Limiter does not exist
+unknownreceivers.php:38:31 mixed-assignment $limiter takes a value whose type is unknown
+unknownreceivers.php:45:38 non-existent-method method object::run() does not exist
+unknownreceivers.php:45:38 invalid-method-call method run() called on class-string|object
+unknownreceivers.php:46:59 non-existent-method method object::run() does not exist
+unknownreceivers.php:46:59 invalid-method-call method run() called on class-string|object
+unknownreceivers.php:47:35 non-existent-method method object::run() does not exist
+unknownreceivers.php:48:48 dynamic-name-access a method is accessed by a dynamic name
+unknownreceivers.php:48:48 non-existent-method method object::run() does not exist
+unknownreceivers.php:48:48 non-existent-method method object::stop() does not exist
+unknownreceivers.php:50:33 possibly-invalid-method-call method run() called on class-string|UnknownReceivers\Runner, which might not be an object
+unknownreceivers.php:52:82 mixed-method-call method make() called on class-string
+unknownreceivers.php:54:50 redundant-condition method_exists($class, 'run') is always true
+unknownreceivers.php:54:82 static-call-to-instance-method method UnknownReceivers\Runner::run() is not static
+unknownreceivers.php:58:26 missing-iterable-value-type UnknownReceivers\Dynamic::$first type with no value type in iterable type array
+unknownreceivers.php:61:56 dynamic-name-access a property is accessed by a dynamic name
+unknownreceivers.php:61:90 dynamic-name-access a property is accessed by a dynamic name
+unknownreceivers.php:61:90 mixed-method-call method run() called on mixed
+unknownreceivers.php:63:78 dynamic-name-access a property is accessed by a dynamic name
+unknownreceivers.php:63:120 dynamic-name-access a property is accessed by a dynamic name
+unknownreceivers.php:63:120 mixed-array-access offset 'a' accessed on mixed
+unknownreceivers.php:63:120 invalid-argument argument $string of strlen expects string, mixed given
+unknownreceivers.php:64:49 mixed-method-call method all() called on mixed
+unknownreceivers.php:65:44 mixed-method-call method all() called on mixed
+unknownreceivers.php:65:44 mixed-array-access offset 'a' accessed on mixed
+unknownreceivers.php:66:53 string-as-class the string string names a class without being a class-string
 unknownvalues.php:5:26 missing-iterable-value-type UnknownValues::$off type with no value type in iterable type array
 unknownvalues.php:6:26 missing-iterable-value-type UnknownValues::$table type with no value type in iterable type array
 unknownvalues.php:17:5 missing-iterable-value-type UnknownValues::references has parameter $z with no value type in iterable type array
@@ -1103,6 +1150,7 @@ unreadarguments.php:15:51 undefined-variable variable $this is not defined
 unreadarguments.php:15:51 mixed-conversion echo cannot convert mixed
 unreadarguments.php:16:63 non-existent-class class Missing does not exist
 unreadarguments.php:16:72 mixed-array-access offset 'a' accessed on mixed
+unreadarguments.php:16:59 mixed-conversion echo cannot convert mixed
 unreadarguments.php:17:58 mixed-array-access offset 'a' accessed on mixed
 unreadarguments.php:17:68 non-existent-class class Missing does not exist
 unreadarguments.php:17:58 invalid-operand . on mixed and mixed

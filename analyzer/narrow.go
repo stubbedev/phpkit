@@ -558,7 +558,21 @@ func (a *Analyzer) pathOf(e ast.Expr) (string, bool) {
 }
 
 func (a *Analyzer) recallable(e ast.Expr) bool {
-	return (pathable(e) || a.lateClassName(e)) && a.repeats(e)
+	return (pathable(e) || a.lateClassName(e)) && a.repeats(e) && (!a.infersFromValidParts() || !throughDynamicName(e))
+}
+
+func throughDynamicName(e ast.Expr) bool {
+	for ; !e.IsNil(); e = inner(e) {
+		switch e.Kind() {
+		case ast.KindPropertyFetch:
+			if ast.Narrow[ast.PropertyFetch](e).Name().Kind() != ast.KindIdentifierExpr {
+				return true
+			}
+		case ast.KindStaticPropertyFetch:
+			return ast.Narrow[ast.StaticPropertyFetch](e).Name().Kind() != ast.KindVariable
+		}
+	}
+	return false
 }
 
 func (a *Analyzer) pathHeldIn(e ast.Expr, s *scope) bool {

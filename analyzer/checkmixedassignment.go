@@ -156,17 +156,6 @@ func (a *Analyzer) mixedItem(target ast.Expr, array, item types.Type, s *scope) 
 	}
 }
 
-func (a *Analyzer) unlessUnknownClass(e ast.Expr, value types.Type) types.Type {
-	n, ok := ast.As[ast.New](e)
-	if !ok || !a.enabled.has(MixedAssignment) {
-		return value
-	}
-	if class, ok := codex.ClassOf(n.Class(), a.src); ok && a.undeclaredClass(class.Name) {
-		return a.arena.Mixed(types.MixedAny)
-	}
-	return value
-}
-
 func (a *Analyzer) fetchesOwnItem(e ast.Expr) bool {
 	d, ok := ast.As[ast.ArrayDimFetch](e)
 	if !ok {

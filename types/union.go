@@ -772,7 +772,7 @@ func (a *Arena) mergeArrays(y, x Type) Type {
 	kx, vx := a.arrayParams(x)
 	s := size(y.NonEmpty() && x.NonEmpty())
 	value := a.union([]Type{vy, vx})
-	if y.Kind() != KindShape && x.Kind() != KindShape {
+	if !purelyMixed(y, x) {
 		value = a.joinedFrom(value, vy, vx)
 	}
 	if y.IsList() && x.IsList() {

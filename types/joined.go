@@ -16,7 +16,7 @@ func (a *Arena) joinedFrom(u Type, ts ...Type) Type {
 	for _, t := range ts {
 		beside |= besideMixed(t)
 	}
-	return a.joinedMixed(u, beside)
+	return a.joinedMixed(u, beside, ts...)
 }
 
 func (a *Arena) UnionInMixed(ts ...Type) Type { return a.union(ts) }
@@ -32,14 +32,41 @@ func (a *Arena) MixedItem(item, container Type) Type {
 	if !container.Joined() || !container.has(flagJoinedItems) {
 		return item
 	}
-	return a.joinedMixed(item, flagJoined)
+	return a.joinedMixed(item, flagJoined, item)
 }
 
-func (a *Arena) joinedMixed(m Type, joined flag) Type {
-	if m.n().flags|joined == m.n().flags {
+func (a *Arena) joinedMixed(m Type, joined flag, with ...Type) Type {
+	known := a.knownClasses(with...)
+	if m.n().flags|joined == m.n().flags && m.n().e == known {
 		return m
 	}
-	return a.add(node{kind: KindMixed, aux: uint8(m.Mixed()), flags: m.n().flags&mixedOrigin | joined, a: m.n().a})
+	return a.add(node{kind: KindMixed, aux: uint8(m.Mixed()), flags: m.n().flags&mixedOrigin | joined, a: m.n().a, e: known})
+}
+
+func (t Type) KnownClasses() Type {
+	if !t.Joined() {
+		return Type{}
+	}
+	return t.child(t.n().e)
+}
+
+func (a *Arena) knownClasses(ts ...Type) uint32 {
+	mark := len(a.parts)
+	defer a.drop(mark)
+	for _, t := range ts {
+		if known := t.KnownClasses(); !known.IsNil() {
+			a.parts = append(a.parts, known)
+		}
+		for atom := range t.Atoms() {
+			if atom.Kind() == KindNamed && atom.Len() == 0 {
+				a.parts = append(a.parts, a.Named(atom.Class(), Exact))
+			}
+		}
+	}
+	if len(a.parts) == mark {
+		return 0
+	}
+	return uint32(a.own(a.union(a.parts[mark:])))
 }
 
 func besideMixed(t Type) flag {
@@ -71,6 +98,18 @@ func typedItems(atom Type) bool {
 		return !unknownValue(atom.Value())
 	}
 	return !itemless.has(atom.Kind())
+}
+
+func purelyMixed(arrays ...Type) bool {
+	shapes, unknown := 0, false
+	for _, t := range arrays {
+		if t.Kind() == KindShape {
+			shapes++
+		} else {
+			unknown = unknownValue(t.Value())
+		}
+	}
+	return shapes == len(arrays) || shapes > 0 && unknown
 }
 
 func unknownValue(t Type) bool { return t.IsNil() || t.Kind() == KindMixed && !t.Joined() }
