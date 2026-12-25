@@ -1103,6 +1103,7 @@ const (
 	explodeLimitArg     = 2
 	explodedTextsLimit  = 16
 	piecesWhenContained = 2
+	limitedPiecesLimit  = 3
 )
 
 func explode(c Call) (types.Type, bool) {
@@ -1136,17 +1137,30 @@ func explode(c Call) (types.Type, bool) {
 	}
 	piece := ar.String(kept)
 	pieces := ar.List(piece, size)
-	if limit >= piecesWhenContained && c.provenToContain(explodeStringArg, explodeSeparatorArg) {
-		if limit == piecesWhenContained {
-			pieces = constantList(ar, []types.Type{piece, piece})
-		} else {
-			pieces = c.from.holding(pieces, piecesWhenContained)
-		}
+	contained := limit >= piecesWhenContained && c.provenToContain(explodeStringArg, explodeSeparatorArg)
+	switch {
+	case contained && limit == piecesWhenContained, limit >= 0 && limit <= limitedPiecesLimit && c.from.infersFromValidParts():
+		pieces = limitedPieces(ar, piece, max(int(limit), 1), contained)
+	case contained:
+		pieces = c.from.holding(pieces, piecesWhenContained)
 	}
 	if failure {
 		return c.withFalse(pieces), true
 	}
 	return pieces, true
+}
+
+func limitedPieces(ar *types.Arena, piece types.Type, limit int, contained bool) types.Type {
+	present := 1
+	if contained {
+		present = piecesWhenContained
+	}
+	var buf [limitedPiecesLimit]types.Type
+	items := buf[:limit]
+	for i := range items {
+		items[i] = ar.ShapeItem(ar.IntLit(int64(i)), piece, i >= present)
+	}
+	return ar.Shape(types.ShapeSpec{Items: items, List: true})
 }
 
 func (a *Analyzer) explodedTexts(separator, text types.Type, limit int64) (types.Type, bool) {

@@ -151,7 +151,7 @@ func (a *Analyzer) refineCoalesced(c ast.Binary, s *scope, r refinement) bool {
 }
 
 func (c Call) provenToContain(haystack, needle int) bool {
-	if !c.from.enabled.has(UnprovenOffset) || c.scope == nil || max(haystack, needle) >= len(c.args) {
+	if !c.from.enabled.has(UnprovenOffset) && !c.from.infersFromValidParts() || c.scope == nil || max(haystack, needle) >= len(c.args) {
 		return false
 	}
 	in, text := c.args[haystack], c.args[needle]
