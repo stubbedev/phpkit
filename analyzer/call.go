@@ -4274,6 +4274,7 @@ func (a *Analyzer) propertyFetchOn(p ast.PropertyFetch, object types.Type, linke
 				a.provenRead(object, name, p.Name().Span())
 			} else {
 				a.dynamicProperty(p.Name(), s)
+				a.namelessFetch(p, object)
 			}
 			return t
 		}

@@ -75,4 +75,17 @@ final class Reads
             $value->$name();
         }
     }
+
+    public function found(mixed $value, string $name): string
+    {
+        if (!property_exists($value, $name) && !isset($value->$name)) {
+            return '';
+        }
+        return gettype($value->$name);
+    }
+
+    public function foundInObject(object $value, string $name): string
+    {
+        return property_exists($value, $name) ? gettype($value->$name) : '';
+    }
 }

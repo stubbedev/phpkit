@@ -101,6 +101,7 @@ dynamicmembers.php:23:9 dynamic-name-access a property is accessed by a dynamic 
 dynamicmembers.php:23:9 mixed-property-access property $name accessed on mixed
 dynamicmembers.php:23:9 mixed-array-access offset [] accessed on mixed
 dynamicmembers.php:24:15 dynamic-name-access a property is accessed by a dynamic name
+dynamicmembers.php:24:15 mixed-property-access property $name accessed on mixed
 dynamicmembers.php:29:22 dynamic-name-access a property is accessed by a dynamic name
 dynamicmembers.php:29:22 mixed-property-access property $name accessed on mixed
 dynamicmembers.php:34:9 dynamic-name-access a method is accessed by a dynamic name
@@ -115,6 +116,12 @@ dynamicmembers.php:60:13 dynamic-name-access a method is accessed by a dynamic n
 dynamicmembers.php:66:27 invalid-argument argument $object_or_class of method_exists expects object|string, mixed given
 dynamicmembers.php:67:13 dynamic-name-access a method is accessed by a dynamic name
 dynamicmembers.php:75:13 dynamic-name-access a method is accessed by a dynamic name
+dynamicmembers.php:81:30 invalid-argument argument $object_or_class of property_exists expects object|string, mixed given
+dynamicmembers.php:81:55 dynamic-name-access a property is accessed by a dynamic name
+dynamicmembers.php:81:55 mixed-property-access property $name accessed on mixed
+dynamicmembers.php:84:24 dynamic-name-access a property is accessed by a dynamic name
+dynamicmembers.php:84:24 mixed-property-access property $name accessed on mixed
+dynamicmembers.php:89:57 dynamic-name-access a property is accessed by a dynamic name
 failedarrays.php:7:12 invalid-array-access offset 'scheme' accessed on array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path?: string, query?: string, fragment?: string}|false
 failedarrays.php:7:12 possibly-undefined-array-index offset 'scheme' might not exist on array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path?: string, query?: string, fragment?: string}
 failedarrays.php:7:5 possibly-invalid-return-statement App\FailedArrays\scheme returns string|null, declared string
