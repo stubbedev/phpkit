@@ -567,7 +567,7 @@ func (a *Analyzer) classDecl(n ast.Node, decl symbols.ClassDecl) {
 		return
 	}
 	outer, outerClass := a.src.In, a.declaring
-	a.src.In, a.declaring = enclosing(k), k
+	a.src.In, a.declaring = k.Decl().Enclosing(), k
 	trait := k.Decl().Kind() == symbols.Trait
 	contexts := []codex.Class{k}
 	if trait {
@@ -647,16 +647,12 @@ func (a *Analyzer) classDecl(n ast.Node, decl symbols.ClassDecl) {
 	a.src.In, a.declaring = outer, outerClass
 }
 
-func enclosing(k codex.Class) codex.Enclosing {
-	return codex.Enclosing{Self: k.Name(), Parent: k.Decl().Parent(), Kind: k.Decl().Kind()}
-}
-
 func (a *Analyzer) rescoped(k codex.Class) func() {
 	if k == (codex.Class{}) {
 		return func() {}
 	}
 	in, declaring, class, outer, inClass := a.src.In, a.declaring, a.fn.class, a.fn.outer, a.fn.inClass
-	a.src.In, a.declaring = enclosing(k), k
+	a.src.In, a.declaring = k.Decl().Enclosing(), k
 	if inClass {
 		a.fn.outer = class
 	}
@@ -721,7 +717,7 @@ func (a *Analyzer) traitBodies(trait codex.Class, decl symbols.ClassDecl, users 
 	twins := a.twinsOf(users, decl)
 	for i, user := range users {
 		passes = append(passes, len(a.issues))
-		a.src.In, a.declaring = enclosing(user), user
+		a.src.In, a.declaring = user.Decl().Enclosing(), user
 		a.strictTypes = user.Decl().File().StrictTypes()
 		if a.rec == nil {
 			a.methodBodies(user, trait, decl)
@@ -739,7 +735,7 @@ func (a *Analyzer) traitBodies(trait codex.Class, decl symbols.ClassDecl, users 
 	if a.rec != nil && len(users) > 0 {
 		a.rec.leaveTrait()
 	}
-	a.src.In, a.declaring = enclosing(trait), trait
+	a.src.In, a.declaring = trait.Decl().Enclosing(), trait
 	a.strictTypes = a.file.StrictTypes()
 	if len(passes) == 0 {
 		a.report(named(TraitUnused, decl.Name.Span(), trait.Name()))
@@ -1117,10 +1113,7 @@ func (d docScope) Alias(name string) (types.Type, bool) {
 	if !d.fn.inClass {
 		return types.Type{}, false
 	}
-	decl := d.fn.class.Decl()
-	if d.fn.trait != (codex.Class{}) {
-		decl = d.fn.trait.Decl()
-	}
+	decl := d.fn.declaring().Decl()
 	if _, ok := decl.Alias(name); !ok {
 		return types.Type{}, false
 	}
@@ -1138,9 +1131,14 @@ func (d docScope) Template(name string) (types.Type, bool) {
 	if !d.fn.inClass {
 		return types.Type{}, false
 	}
-	for t := range d.fn.class.Decl().Templates() {
+	declaring := d.fn.declaring()
+	for t := range declaring.Decl().Templates() {
 		if t.Name() == name {
-			return d.arena.Template(name, d.fn.class.Name(), d.arena.Import(t.Bound())), true
+			declared := d.arena.Template(name, declaring.Name(), d.arena.Import(t.Bound()))
+			if declaring != d.fn.class {
+				return d.fn.class.ArgOf(d.arena, declaring.Name(), declared), true
+			}
+			return declared, true
 		}
 	}
 	return types.Type{}, false
@@ -1148,12 +1146,21 @@ func (d docScope) Template(name string) (types.Type, bool) {
 
 func (f *function) templateOwner() string {
 	if f.inClass {
-		return f.class.Name() + token.TextDoubleColon + f.member.Name()
+		return f.declaring().Name() + token.TextDoubleColon + f.member.Name()
 	}
 	return f.member.Name()
 }
-func (d docScope) Self() string   { return d.in.Self }
-func (d docScope) Parent() string { return d.in.Parent }
+
+func (f *function) declaring() codex.Class {
+	if f.trait != (codex.Class{}) {
+		return f.trait
+	}
+	return f.class
+}
+func (d docScope) Self() string { return d.in.Self }
+func (d docScope) Parent(a *types.Arena) (types.Type, bool) {
+	return d.in.ParentType(a)
+}
 
 func (a *Analyzer) inlineDoc(st ast.Stmt, s *scope) {
 	at, ok := a.tree.DocBefore(st.Span().Start)

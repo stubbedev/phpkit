@@ -29,7 +29,7 @@ func (plainScope) Imported(string, uint32) (string, bool) { return token.TextNon
 func (plainScope) Template(string) (types.Type, bool)     { return types.Type{}, false }
 func (plainScope) Alias(string) (types.Type, bool)        { return types.Type{}, false }
 func (plainScope) Self() string                           { return token.TextNone }
-func (plainScope) Parent() string                         { return token.TextNone }
+func (plainScope) Parent(*types.Arena) (types.Type, bool) { return types.Type{}, false }
 
 func docType(tb testing.TB, a *types.Arena, src string) types.Type {
 	tb.Helper()

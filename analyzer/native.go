@@ -507,5 +507,5 @@ func (a *Analyzer) memberNatively(receiver types.Type, x access) types.Type {
 	if !ok {
 		return types.Type{}
 	}
-	return a.boundNative(look.Member().Native(), nil, callee{receiver: receiver, class: k})
+	return a.boundNative(look.Native(a.arena), nil, callee{receiver: receiver, class: k})
 }

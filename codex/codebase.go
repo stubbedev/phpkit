@@ -946,6 +946,18 @@ func (k Class) ArgsOf(ancestorName string) ([]types.Type, bool) {
 	return slices.Clip(cut(k.c.args, args)), true
 }
 
+func (k Class) ArgOf(dst *types.Arena, ancestorName string, template types.Type) types.Type {
+	i := k.c.ancestorIndex(ancestorName)
+	if i == ownClass {
+		return template
+	}
+	from := k.c.ancestors[i]
+	if arg, ok := from.cls.decl.argOf(cut(k.c.args, from.args), template); ok {
+		return dst.Import(arg)
+	}
+	return template
+}
+
 func (k Class) Binding(dst *types.Arena, named types.Type) types.Mapping {
 	decl := k.c.decl
 	if decl.NumTemplates() == 0 {
@@ -1064,6 +1076,9 @@ func (l Lookup) inClass(dst *types.Arena, t types.Type, o owner) types.Type {
 		if atom.Kind() == types.KindClassConst && (trait || atom.Late() != types.Exact) && strings.EqualFold(atom.Class(), decl.Name()) {
 			return dst.ClassConst(l.c.decl.Name(), atom.Late(), atom.Name()), true
 		}
+		if trait && isTraitParent(atom, decl) {
+			return l.c.parentType(dst), true
+		}
 		if atom.Kind() != types.KindNamed || !strings.EqualFold(atom.Class(), decl.Name()) || !trait && atom.Late() == types.Exact {
 			return decl.argOf(args, atom)
 		}
@@ -1077,6 +1092,17 @@ func (l Lookup) inClass(dst *types.Arena, t types.Type, o owner) types.Type {
 		return dst.Named(l.c.decl.Name(), atom.Late(), mapped...), true
 	}
 	return dst.Map(t, into)
+}
+
+func isTraitParent(atom types.Type, trait ClassLike) bool {
+	return atom.Kind() == types.KindTemplate && atom.Name() == token.TextParent && strings.EqualFold(atom.Owner(), trait.Name())
+}
+
+func (c *class) parentType(dst *types.Arena) types.Type {
+	if parent, ok := c.decl.Enclosing().ParentType(dst); ok {
+		return parent
+	}
+	return dst.Object()
 }
 
 func (l Lookup) Type(dst *types.Arena) types.Type {
@@ -1149,6 +1175,8 @@ func (l Lookup) beneathMagic() (types.Type, owner) {
 func (l Lookup) InClass(dst *types.Arena, declared types.Type) types.Type {
 	return l.inClass(dst, declared, l.r.owner)
 }
+
+func (l Lookup) Native(dst *types.Arena) types.Type { return l.InClass(dst, l.Member().Native()) }
 
 func (l Lookup) IfThisIs(dst *types.Arena) types.Type {
 	return l.inClass(dst, l.c.docsOf(&l.r).IfThisIs(), l.r.docsOwner)

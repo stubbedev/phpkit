@@ -1478,6 +1478,50 @@ textconversions.php:42:87 invalid-argument argument $type of Agreed\shown expect
 textconversions.php:56:1 undetermined-template @template T of Agreed\Textconversions\lon is not used by any parameter
 textconversions.php:56:1 invalid-docblock-tag @param of $c has the type class-string<T>, which no value can have
 textconversions.php:56:49 invalid-argument argument $c of Agreed\Textconversions\lo expects class-string<object>, mixed given
+traitparents.php:9:55 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Traitparents\First given
+traitparents.php:10:59 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Traitparents\Rank given
+traitparents.php:11:51 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Traitparents\First|null given
+traitparents.php:12:54 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Traitparents\Rank|null given
+traitparents.php:12:82 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Traitparents\Rank|null given
+traitparents.php:15:54 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Traitparents\Rank given
+traitparents.php:15:108 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Traitparents\Rank given
+traitparents.php:15:161 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Traitparents\Rank given
+traitparents.php:16:88 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Traitparents\Rank given
+traitparents.php:16:125 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Traitparents\Rank given
+traitparents.php:16:199 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Traitparents\First given
+traitparents.php:16:234 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Traitparents\First given
+traitparents.php:9:55 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Traitparents\Second given
+traitparents.php:10:59 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Traitparents\Base2 given
+traitparents.php:11:51 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Traitparents\Second|null given
+traitparents.php:12:54 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Traitparents\Base2|null given
+traitparents.php:12:82 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Traitparents\Base2|null given
+traitparents.php:15:54 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Traitparents\Base2 given
+traitparents.php:15:108 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Traitparents\Base2 given
+traitparents.php:15:161 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Traitparents\Base2 given
+traitparents.php:16:88 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Traitparents\Base2 given
+traitparents.php:16:125 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Traitparents\Base2 given
+traitparents.php:16:199 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Traitparents\Second given
+traitparents.php:16:234 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Traitparents\Second given
+traitparents.php:9:55 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Traitparents\Third given
+traitparents.php:11:51 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Traitparents\Third|null given
+traitparents.php:16:199 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Traitparents\Third given
+traitparents.php:16:234 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Traitparents\Third given
+traitparents.php:21:57 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Traitparents\First given
+traitparents.php:21:87 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Traitparents\Rank given
+traitparents.php:21:117 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Traitparents\Rank given
+traitparents.php:21:149 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Traitparents\Rank|null given
+traitparents.php:21:177 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Traitparents\Rank|null given
+traitparents.php:21:205 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Traitparents\First|null given
+traitparents.php:21:231 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Traitparents\First|null given
+traitparents.php:21:258 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Traitparents\Rank|null given
+traitparents.php:21:286 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Traitparents\Rank|null given
+traitparents.php:21:321 non-existent-method method Agreed\Traitparents\Rank::nope() does not exist
+traitparents.php:21:354 invalid-argument argument $a of Agreed\Traitparents\First::up expects Agreed\Traitparents\Rank, stdClass given
+traitparents.php:24:114 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Traitparents\Base2 given
+traitparents.php:24:140 invalid-argument argument $a of Agreed\Traitparents\Second::up expects Agreed\Traitparents\Base2, Agreed\Traitparents\First given
+traitparents.php:26:92 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Traitparents\Base2 given
+traitparents.php:26:119 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Traitparents\Base2|null given
+traitparents.php:26:145 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Traitparents\Base2|null given
 unknownparents.php:3:1 non-existent-class class Missing\P does not exist
 unknownparents.php:4:27 outside-class-scope parent is used in Agreed\Unknownparents\C, which does not extend a class
 unknownparents.php:5:30 outside-class-scope parent is used in Agreed\Unknownparents\C, which does not extend a class

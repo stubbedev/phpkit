@@ -187,6 +187,20 @@ type Enclosing struct {
 	Kind   symbols.ClassKind
 }
 
+func (c ClassLike) Enclosing() Enclosing {
+	return Enclosing{Self: c.Name(), Parent: c.Parent(), Kind: c.Kind()}
+}
+
+func (e Enclosing) ParentType(a *types.Arena) (types.Type, bool) {
+	switch {
+	case e.Parent != token.TextNone:
+		return a.Named(e.Parent, types.Exact), true
+	case e.Kind == symbols.Trait:
+		return a.Template(token.TextParent, e.Self, a.Object()), true
+	}
+	return types.Type{}, false
+}
+
 type ClassRef struct {
 	Name string
 	Late types.Late

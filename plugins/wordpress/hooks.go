@@ -184,7 +184,7 @@ func (globalScope) Imported(string, uint32) (string, bool) { return token.TextNo
 func (globalScope) Template(string) (types.Type, bool)     { return types.Type{}, false }
 func (globalScope) Alias(string) (types.Type, bool)        { return types.Type{}, false }
 func (globalScope) Self() string                           { return token.TextNone }
-func (globalScope) Parent() string                         { return token.TextNone }
+func (globalScope) Parent(*types.Arena) (types.Type, bool) { return types.Type{}, false }
 
 type fileScope struct {
 	globalScope

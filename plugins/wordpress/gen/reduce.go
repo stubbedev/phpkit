@@ -119,7 +119,7 @@ func (anyScope) Imported(string, uint32) (string, bool) { return token.TextNone,
 func (anyScope) Template(string) (types.Type, bool)     { return types.Type{}, false }
 func (anyScope) Alias(string) (types.Type, bool)        { return types.Type{}, false }
 func (anyScope) Self() string                           { return token.TextNone }
-func (anyScope) Parent() string                         { return token.TextNone }
+func (anyScope) Parent(*types.Arena) (types.Type, bool) { return types.Type{}, false }
 
 func (r *reducer) global(src string, t *phpdoc.Tag) {
 	if strings.TrimPrefix(t.Name.Text(src), tagStart) != globalTag {

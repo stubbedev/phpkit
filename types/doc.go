@@ -19,7 +19,7 @@ type Scope interface {
 	Template(name string) (Type, bool)
 	Alias(name string) (Type, bool)
 	Self() string
-	Parent() string
+	Parent(a *Arena) (Type, bool)
 }
 
 const (
@@ -185,11 +185,11 @@ func (r *docReader) keyword(t phpdoc.Type) (Type, error) {
 	case token.TextStatic:
 		return r.self(word, Static)
 	case token.TextParent:
-		parent := r.scope.Parent()
-		if parent == token.TextNone {
+		parent, ok := r.scope.Parent(r.a)
+		if !ok {
 			return Type{}, fmt.Errorf(errNotInClass, word)
 		}
-		return r.a.Named(parent, Exact), nil
+		return parent, nil
 	case phpdoc.KeywordRecursion:
 		return r.recursion(1)
 	case phpdoc.KeywordInteger, phpdoc.KeywordScalar, phpdoc.KeywordNumber, phpdoc.KeywordNumeric, phpdoc.KeywordBoolean,

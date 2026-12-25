@@ -2064,26 +2064,25 @@ func (a *Analyzer) boundNative(native types.Type, binds []bound, c callee) types
 }
 
 func (a *Analyzer) lookupParams(k codex.Class, look codex.Lookup) []parameter {
-	return a.cachedParams(signatureKey{k.Name(), look.Name()}, look.Member(), func(i int) (typ, out types.Type) {
-		return look.ParamType(a.arena, i), look.ParamOut(a.arena, i)
+	return a.cachedParams(signatureKey{k.Name(), look.Name()}, look.Member(), func(i int) (native, typ, out types.Type) {
+		return look.InClass(a.arena, look.Member().Param(i).Native()), look.ParamType(a.arena, i), look.ParamOut(a.arena, i)
 	})
 }
 
 func (a *Analyzer) memberParams(m codex.Member) []parameter {
-	return a.cachedParams(signatureKey{name: m.Name()}, m, func(i int) (typ, out types.Type) {
-		return a.arena.Import(m.Param(i).Type()), a.arena.Import(m.Param(i).Out())
+	return a.cachedParams(signatureKey{name: m.Name()}, m, func(i int) (native, typ, out types.Type) {
+		return a.arena.Import(m.Param(i).Native()), a.arena.Import(m.Param(i).Type()), a.arena.Import(m.Param(i).Out())
 	})
 }
 
-func (a *Analyzer) cachedParams(key signatureKey, m codex.Member, typesOf func(int) (typ, out types.Type)) []parameter {
+func (a *Analyzer) cachedParams(key signatureKey, m codex.Member, typesOf func(int) (native, typ, out types.Type)) []parameter {
 	if params, ok := a.signatures[key]; ok {
 		return params
 	}
 	mark := len(a.signed)
 	for i := range m.NumParams() {
 		p := m.Param(i)
-		native := a.arena.Import(p.Native())
-		typ, out := typesOf(i)
+		native, typ, out := typesOf(i)
 		next := parameter{
 			name: p.Name(), typ: a.decided(native, typ, p.Default()), out: out, def: p.Default(),
 			flags: p.Flags() | m.Flags()&symbols.Positional,
@@ -4358,7 +4357,7 @@ func (a *Analyzer) property(k codex.Class, receiver types.Type, name string, at 
 			a.throwingEffect()
 		}
 		a.memberUsed(k, look, at)
-		a.declareSource(a.boundNative(look.Member().Native(), nil, callee{receiver: receiver, class: k}))
+		a.declareSource(a.boundNative(look.Native(a.arena), nil, callee{receiver: receiver, class: k}))
 		return a.refinedProperty(accessOf(k, receiver, name), a.shapedProperty(receiver, name, a.orMixed(a.unwrapped(a.sharedPropertyType(k, look, receiver))))), true
 	}
 	if t, ok := a.enumProperty(k, receiver, name); ok {
@@ -4503,9 +4502,9 @@ func (a *Analyzer) settableType(k codex.Class, look codex.Lookup, receiver, decl
 }
 
 func (a *Analyzer) setHookValue(k codex.Class, look codex.Lookup, receiver, declared types.Type) valued {
-	c, native := callee{receiver: receiver, class: k}, look.Member().Native()
+	c, native := callee{receiver: receiver, class: k}, look.Native(a.arena)
 	if look.Member().NumParams() > 0 && !look.Member().Param(0).Native().IsNil() {
-		native = look.Member().Param(0).Native()
+		native = look.InClass(a.arena, look.Member().Param(0).Native())
 	}
 	return normalized(a.setHookType(k, look, receiver, declared), a.boundNative(native, nil, c))
 }
@@ -4594,7 +4593,7 @@ func (a *Analyzer) writeProperty(k codex.Class, receiver types.Type, x access) (
 		a.readonlyWrite(k, look, receiver, x.at)
 	}
 	a.sources.resolved++
-	a.declareSource(a.boundNative(look.Member().Native(), nil, callee{receiver: receiver, class: k}))
+	a.declareSource(a.boundNative(look.Native(a.arena), nil, callee{receiver: receiver, class: k}))
 	declared := a.propertyType(k, look, receiver)
 	settable := a.settableType(k, look, receiver, declared)
 	a.sentTo(settable, x.value)
@@ -4675,11 +4674,11 @@ func (a *Analyzer) nativelyStored(k codex.Class, name string, value types.Type) 
 	if !ok {
 		return types.Type{}, false
 	}
-	native := look.Member().Native()
+	native := look.Native(a.arena)
 	if native.IsNil() || a.infersFromValidParts() && isUnknown(value) {
 		return types.Type{}, false
 	}
-	return a.check.Intersect(a.arena, value, a.expand(a.arena.Import(native))), true
+	return a.check.Intersect(a.arena, value, a.expand(native)), true
 }
 
 func (a *Analyzer) assignStaticProperty(p ast.StaticPropertyFetch, value valued, s *scope) {

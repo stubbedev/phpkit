@@ -66,7 +66,7 @@ func (a *Analyzer) walkCallees(k codex.Class, look codex.Lookup) calleeWrites {
 		return calleeWrites{unnamed: true}
 	}
 	in := a.fileInput(m.File())
-	src := codex.Source{Text: in.Src, Names: in.Names, In: enclosing(declaring)}
+	src := codex.Source{Text: in.Src, Names: in.Names, In: declaring.Decl().Enclosing()}
 	site := bodySite{class: k, declaring: declaring, member: m, body: declarationAt[ast.Method](in.Tree, m.Span()).Body().Node(), src: src}
 	var c calleeWrites
 	codex.WalkOwnCode(site.body, func(n ast.Node) bool {

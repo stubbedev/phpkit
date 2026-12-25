@@ -112,7 +112,7 @@ func (a *Analyzer) followedEntry(d declared) (function, ast.Block, *scope, bool)
 	default:
 		k = declaring
 	}
-	a.src.In, a.declaring = enclosing(k), k
+	a.src.In, a.declaring = k.Decl().Enclosing(), k
 	f, s, ok := a.methodEntry(k, trait, m)
 	return f, m.Body(), s, ok
 }
