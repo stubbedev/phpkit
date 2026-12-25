@@ -299,10 +299,24 @@ type classAliasChecking struct{}
 func (classAliasChecking) Callees() []Callee { return []Callee{{Name: token.TextClassAlias}} }
 
 func (classAliasChecking) CheckCall(c Call) {
-	if len(c.Args) <= classAliasName || c.Args[classAliasName].Kind() != types.KindStringLit {
+	if len(c.Args) <= classAliasName {
 		return
 	}
-	alias := c.Args[classAliasName].Literal()
+	if alias, ok := c.from.classFetched(c.args[classAliasName].value); ok {
+		c.from.checkAliasExists(alias, c.args[classAliasName].span)
+	}
+	if name := c.Args[classAliasName]; name.Kind() == types.KindStringLit {
+		c.checkAliasName(name.Literal())
+	}
+}
+
+func (a *Analyzer) checkAliasExists(alias string, at ast.Span) {
+	if k, known := a.classNamed(alias); known && !strings.EqualFold(k.Name(), alias) && !a.infersFromValidParts() {
+		a.report(named(NonExistentClass, at, alias))
+	}
+}
+
+func (c Call) checkAliasName(alias string) {
 	if name := alias[strings.LastIndexByte(alias, token.CharBackslash)+1:]; token.IsReservedClassName(name, c.from.cb.Version()) {
 		c.Report(InvalidClassAlias, classAliasName, name)
 	}

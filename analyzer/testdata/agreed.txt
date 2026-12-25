@@ -1,3 +1,4 @@
+aliasedclasses.php:18:37 non-existent-class class AliasedClasses\Renamed does not exist
 alternativeassignments.php:5:57 redundant-condition $tag = $v is always true
 alternativeassignments.php:5:84 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Alternativeassignments\L1 given
 alternativeassignments.php:6:70 possibly-undefined-variable variable $tag might not be defined

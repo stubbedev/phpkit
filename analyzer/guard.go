@@ -102,11 +102,9 @@ func (a *Analyzer) narrowGuard(e ast.Expr, s *scope) {
 		return
 	}
 	arg := args.Args().At(0).Value()
-	if c, ok := ast.As[ast.ClassConstFetch](arg); ok {
-		if ref, ok := codex.ClassOf(c.Class(), a.src); ok && strings.EqualFold(c.Name().Span().Text(a.src.Text), token.TextClass) {
-			s.narrowPath(guardKey(g, ref.Name), valued{})
-			return
-		}
+	if class, ok := a.classFetched(arg); ok {
+		s.narrowPath(guardKey(g, class), valued{})
+		return
 	}
 	a.quiet++
 	t := a.expr(arg, s)
@@ -117,6 +115,15 @@ func (a *Analyzer) narrowGuard(e ast.Expr, s *scope) {
 	case types.KindClassStringLit:
 		s.narrowPath(guardKey(g, t.Class()), valued{})
 	}
+}
+
+func (a *Analyzer) classFetched(e ast.Expr) (string, bool) {
+	c, ok := ast.As[ast.ClassConstFetch](e)
+	if !ok || !strings.EqualFold(c.Name().Span().Text(a.src.Text), token.TextClass) {
+		return token.TextNone, false
+	}
+	ref, ok := codex.ClassOf(c.Class(), a.src)
+	return ref.Name, ok
 }
 
 func (a *Analyzer) silencedArguments(name string) codeSet {

@@ -1044,6 +1044,7 @@ classstringtemplates.php:23:59 invalid-argument argument $values of PHPStan\dump
 classstringtemplates.php:24:31 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Classstringtemplates\Box given
 classstringtemplates.php:24:59 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Classstringtemplates\Fin given
 classstringtemplates.php:26:37 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Classstringtemplates\Box<int> given
+classtests.php:8:23 non-existent-class class ClassTests\Alias does not exist
 classtests.php:16:24 invalid-argument argument $object_or_class of is_subclass_of expects object, string given
 classtests.php:16:9 impossible-condition is_subclass_of($s, X::class, false) is always false
 classtests.php:17:24 invalid-argument argument $object_or_class of is_subclass_of expects object, string given
