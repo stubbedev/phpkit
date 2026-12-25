@@ -1117,6 +1117,11 @@ partlyvalid.php:57:16 possibly-invalid-argument argument $array of key expects a
 partlyvalid.php:68:14 possibly-invalid-iterator foreach over array<interface-string, interface-string>|false, which might not be iterable
 partlyvalid.php:68:42 unused-foreach-value foreach value $interface is never read
 partlyvalid.php:79:26 possibly-invalid-argument argument $array of end expects array|object, non-empty-list<string>|false given
+passedkeys.php:20:37 mixed-argument-coercion argument $text of PassedKeys\Formatter::escape expects string, and nothing shows that array-key is one
+passedkeys.php:20:56 mixed-argument-coercion argument $text of PassedKeys\Formatter::escape expects string, and nothing shows that array-key is one
+passedkeys.php:39:33 mixed-argument-coercion argument $str of preg_quote expects string, and nothing shows that __benevolent<int<min, -1>|int<1, max>|string> is one
+passedkeys.php:54:27 invalid-argument argument $text of PassedKeys\Formatter::escape expects string, mixed given
+passedkeys.php:54:49 invalid-argument argument $text of PassedKeys\Formatter::escape expects string, mixed given
 passedobjects.php:44:24 possibly-invalid-argument argument $string of strlen expects string, string|null given
 passedobjects.php:114:9 dynamic-name-access a property is accessed by a dynamic name
 passedobjects.php:155:23 possibly-invalid-argument argument $string of strlen expects string, string|null given

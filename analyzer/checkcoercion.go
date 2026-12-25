@@ -130,6 +130,9 @@ func (a *Analyzer) coercionOf(declared, given types.Type) coercion {
 	if isUnknown(declared) || declared.IsNil() || a.anyOf(declared, isTemplate) && !a.unsigned(given) {
 		return fitting
 	}
+	if given.Benevolent() && a.allOf(given, isKeyPart) && a.anyOf(given, isInt) && a.anyOf(given, isString) && a.coercesKey(declared) {
+		return coerced
+	}
 	worst := fitting
 	for atom := range given.Atoms() {
 		worst = max(worst, a.partCoercion(declared, atom))
@@ -143,7 +146,7 @@ func (a *Analyzer) partCoercion(declared, given types.Type) coercion {
 		return coerced
 	case isTemplate(given) && !given.Bound().IsNil():
 		return a.partCoercion(declared, given.Bound())
-	case isArrayKey(given) && (!a.check.Contains(declared, a.arena.Int()) || !a.check.Contains(declared, a.arena.String(0))):
+	case isArrayKey(given) && a.coercesKey(declared):
 		return coerced
 	case (opaqueCallable(given) || plainClosure(given)) && a.anyOf(declared, types.Type.HasSignature) &&
 		!a.anyOf(declared, func(d types.Type) bool { return !d.HasSignature() && a.check.Contains(d, given) }):
@@ -158,6 +161,10 @@ func (a *Analyzer) partCoercion(declared, given types.Type) coercion {
 		return mismatched
 	}
 	return fitting
+}
+
+func (a *Analyzer) coercesKey(declared types.Type) bool {
+	return !a.check.Contains(declared, a.arena.Int()) || !a.check.Contains(declared, a.arena.String(0))
 }
 
 func (a *Analyzer) returnCoercion(declared, given types.Type) coercion {
@@ -216,5 +223,7 @@ func (a *Analyzer) arrayCoercion(declared, given types.Type) coercion {
 	}
 	return best
 }
+
+func isKeyPart(t types.Type) bool { return isInt(t) || isString(t) }
 
 func isArrayKey(t types.Type) bool { return t.Kind() == types.KindArrayKey }
