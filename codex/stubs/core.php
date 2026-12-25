@@ -839,8 +839,8 @@ function lzf_compress($data) {}
 /** @return array|false */
 function mailparse_uudecode_all($fp) {}
 
-/** @return array|false|null */
-function sqlsrv_errors() {}
+/** @return ($errors_and_or_warnings is 0|1|2 ? array|null : false) */
+function sqlsrv_errors($errors_and_or_warnings = SQLSRV_ERR_ALL) {}
 
 /** @return object|false */
 function swoole_get_object_by_handle(int $handle) {}

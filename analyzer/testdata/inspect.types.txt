@@ -1147,7 +1147,7 @@ builtinproperties.php:38:1 void-without-effects App\BuiltinProperties\constants 
 23:9 enforced lzf_compress($file)
 24:32 $stream => resource
 24:9 mailparse_uudecode_all($stream) => array|false
-25:9 sqlsrv_errors() => array|false|null
+25:9 sqlsrv_errors() => array|null
 26:37 1 => 1
 26:9 swoole_get_object_by_handle(1) => object|false
 26:9 enforced swoole_get_object_by_handle(1)
@@ -1174,7 +1174,7 @@ builtinproperties.php:38:1 void-without-effects App\BuiltinProperties\constants 
         swoole_timer_info(1),
         xhprof_disable(),
         xhprof_sample_disable(),
-    ] => array{array{lifetime: int<0, max>, path: non-falsy-string, domain: string, secure: bool, httponly: bool, samesite: ''|'Lax'|'lax'|'None'|'none'|'Strict'|'strict', partitioned: bool}, array{timed_out: bool, blocked: bool, eof: bool, unread_bytes: int, stream_type: string, wrapper_type: string, wrapper_data?: mixed, mode: string, seekable: bool, uri?: string, mediatype?: string, base64?: bool, crypto?: array{protocol: string, cipher_name: string, cipher_bits: int, cipher_version: string, alpn_protocol?: string}}, array{notification?: string, options: array<mixed>}, array<int>, (lowercase-string&non-falsy-string)|false, non-falsy-string|false, non-falsy-string|false, Brotli\Compress\Context|resource|false, Brotli\UnCompress\Context|resource|false, Brotli\Compress\Context|resource|false, Brotli\UnCompress\Context|resource|false, string|false, array|false, array|false|null, object|false, array|false|null, array|null, array<string, string>|null}
+    ] => array{array{lifetime: int<0, max>, path: non-falsy-string, domain: string, secure: bool, httponly: bool, samesite: ''|'Lax'|'lax'|'None'|'none'|'Strict'|'strict', partitioned: bool}, array{timed_out: bool, blocked: bool, eof: bool, unread_bytes: int, stream_type: string, wrapper_type: string, wrapper_data?: mixed, mode: string, seekable: bool, uri?: string, mediatype?: string, base64?: bool, crypto?: array{protocol: string, cipher_name: string, cipher_bits: int, cipher_version: string, alpn_protocol?: string}}, array{notification?: string, options: array<mixed>}, array<int>, (lowercase-string&non-falsy-string)|false, non-falsy-string|false, non-falsy-string|false, Brotli\Compress\Context|resource|false, Brotli\UnCompress\Context|resource|false, Brotli\Compress\Context|resource|false, Brotli\UnCompress\Context|resource|false, string|false, array|false, array|null, object|false, array|false|null, array|null, array<string, string>|null}
 11:5 scope $entries: array<string, int>, $stream: resource, $file: string, $binary: bool
 builtinresults.php:9:1 missing-iterable-value-type BuiltinResults\results return type with no value type in iterable type array
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>

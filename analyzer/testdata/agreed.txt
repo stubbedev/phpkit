@@ -1542,6 +1542,13 @@ staticcalls.php:11:415 invalid-argument argument $type of Agreed\shown expects A
 staticcalls.php:13:34 non-existent-class class Agreed\Staticcalls\V does not exist
 staticgenerics.php:4:34 unused-constructor-parameter Agreed\Staticgenerics\Coll::__construct never uses its parameter $m
 staticgenerics.php:32:19 possibly-invalid-return-statement Agreed\Staticgenerics\Rel::a returns Agreed\Staticgenerics\Model, declared T
+stubbedfunctions.php:3:38 unused-constructor-parameter Agreed\Stubbedfunctions\E::__construct never uses its parameter $errors
+stubbedfunctions.php:6:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array|null given
+stubbedfunctions.php:7:11 invalid-argument argument $errors of Agreed\Stubbedfunctions\E::__construct expects bool, array|null given
+stubbedfunctions.php:8:11 invalid-argument argument $errors of Agreed\Stubbedfunctions\E::__construct expects bool, array|null given
+stubbedfunctions.php:9:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array|null given
+stubbedfunctions.php:10:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array|false|null given
+stubbedfunctions.php:11:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, false given
 substrings.php:13:17 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{non-empty-string, non-empty-string, non-empty-string, non-falsy-string, non-falsy-string, non-empty-string, non-falsy-string, string, non-empty-string, string, string, string} given
 substrings.php:14:17 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{'', 'abc', 'b', 'b', '', 'bc', 'øå', 'ø', non-empty-string, '', 'a'|'x', string} given
 switchedclasses.php:14:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Switchedclasses\Node given
@@ -1904,6 +1911,8 @@ walkedarrays.php:8:101 invalid-argument argument $type of Agreed\shown expects A
 walkedarrays.php:9:84 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{a: 1} given
 walkedarrays.php:11:65 invalid-argument argument $callback of array_walk expects callable(1, 'a'): mixed, callable(int, int): void given
 walkedarrays.php:11:84 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{a: 1} given
+stubbedfunctions.php:7:5 unused-pure-result calling Agreed\Stubbedfunctions\E on its own has no effect: it is pure and its result is not used
+stubbedfunctions.php:8:5 unused-pure-result calling Agreed\Stubbedfunctions\E on its own has no effect: it is pure and its result is not used
 templatearguments.php:60:3 unused-pure-result calling wrap on its own has no effect: it is pure and its result is not used
 templatearguments.php:60:18 unused-pure-result calling wrap on its own has no effect: it is pure and its result is not used
 templatearguments.php:61:3 unused-pure-result calling wrap on its own has no effect: it is pure and its result is not used
