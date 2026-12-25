@@ -174,7 +174,6 @@ docbranches.php:7:9 impossible-condition is_string($x) is always false
 docbranches.php:8:29 invalid-property-access property $length accessed on string
 docbranches.php:8:16 invalid-operand + on int<0, max> and mixed
 docbranches.php:16:9 impossible-condition is_string($x) is always false
-docbranches.php:17:9 invalid-return-statement DocBranches\native returns mixed, declared int
 docbranches.php:26:10 impossible-condition is_string($x) is always false
 docbranches.php:29:16 invalid-property-access property $length accessed on string
 docbranches.php:29:9 invalid-return-statement DocBranches\otherwise returns mixed, declared int
@@ -239,7 +238,6 @@ documentedbranches.php:214:5 unreachable-code code after while is unreachable
 documentedbranches.php:220:10 redundant-condition is_int($x) is always true
 documentedbranches.php:228:10 redundant-condition is_int($x) is always true
 documentedbranches.php:234:12 redundant-condition is_int($x) is always true
-documentedbranches.php:234:33 invalid-argument argument $string of strlen expects string, mixed given
 documentedbranches.php:232:1 too-wide-bool DocumentedBranches\nativeOperand is never false, so its type can be changed to true
 documentedbranches.php:253:10 redundant-condition is_int($x) is always true
 documenteddead.php:8:9 redundant-condition is_int($x) is always true

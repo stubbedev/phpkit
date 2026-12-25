@@ -463,6 +463,7 @@ func (a *Analyzer) walkBody(body ast.Block, s *scope) {
 	a.repeatedInBlock(body.Stmts())
 	a.jumpsBack(body.Stmts(), s)
 	a.block(body.Stmts(), s)
+	s.exited = s.exited || s.nativeDead > 0 && a.infersFromValidParts()
 	a.reportMixedAssignments(mixed)
 	a.endReferences(s)
 	if !s.exited {

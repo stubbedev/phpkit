@@ -159,6 +159,18 @@ declaredwrites.php:294:25 possibly-undefined-variable variable $context might no
 divided.php:14:23 implicit-number-conversion / converts int and (float|int) to one type of number
 divided.php:28:16 implicit-number-conversion . converts (float|int) to a string
 divided.php:7:18 too-wide-property-type property Divided\Drawn::$frequency is never assigned int, so it can be removed from the property type
+documentedbranches.php:18:13 redundant-condition is_string($name) is always true
+documentedbranches.php:21:9 unreachable-code code after if is unreachable
+documentedbranches.php:23:23 invalid-argument argument $string of strlen expects string, mixed given
+documentedbranches.php:21:9 mixed-assignment $value takes a value whose type is unknown
+documentedbranches.php:29:14 redundant-condition is_string($name) is always true
+documentedbranches.php:31:25 invalid-argument argument $string of strlen expects string, mixed given
+documentedbranches.php:30:13 mixed-assignment $value takes a value whose type is unknown
+documentedbranches.php:37:13 impossible-condition is_string($this->counts) is always false
+documentedbranches.php:38:13 mixed-assignment $this->counts takes a value whose type is unknown
+documentedbranches.php:45:13 impossible-condition $name instanceof \Exception is always false
+documentedbranches.php:55:13 redundant-condition is_string($name) is always true
+documentedbranches.php:55:9 missing-return-statement DocumentedBranches\Reader::endsNowhere can end without returning int
 documentedoverrides.php:30:9 incompatible-parameter-type parameter $weeks of DocumentedOverrides\Narrowed::plus accepts int, which does not cover the overridden float|int
 documentedoverrides.php:37:27 incompatible-parameter-type parameter $weeks of DocumentedOverrides\Narrowed::minus accepts int, which does not cover the overridden float|int
 documentedoverrides.php:42:31 incompatible-parameter-type parameter $time of DocumentedOverrides\Narrowed::at accepts int, which does not cover the overridden int|string

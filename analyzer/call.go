@@ -3512,7 +3512,7 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 		return a.arena.Mixed(types.MixedAny)
 	}
 	if object.Kind() == types.KindNever {
-		return a.arena.UnresolvedMixed()
+		return object
 	}
 	mark, reported := len(a.typeBuf), len(a.issues)
 	defer func() {

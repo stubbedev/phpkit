@@ -59,11 +59,17 @@ func (a *Analyzer) excludeOperand(left decision, continueWhen bool, s *scope) {
 }
 
 func (a *Analyzer) leaveDocumented(s *scope, natively bool) {
-	if natively || a.strict&StrictNativeBranches == 0 {
+	reachable := !natively && a.strict&StrictNativeBranches != 0
+	if !reachable && !a.infersFromValidParts() {
 		s.exited = true
 		return
 	}
-	a.nativeVariables(s)
+	if natively {
+		s.nativeDead = max(s.nativeDead, documentedDead)
+	}
+	if reachable {
+		a.nativeVariables(s)
+	}
 	s.dead = max(s.dead, documentedDead)
 }
 

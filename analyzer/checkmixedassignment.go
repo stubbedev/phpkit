@@ -126,7 +126,7 @@ func (a *Analyzer) mixedAssigned(target ast.Expr, value types.Type, s *scope) {
 		return
 	}
 	assignment, made := m.find(target)
-	if !isUnknown(value) && (!m.summed || !destructures(target)) || s.dead > 0 || !a.insideKnownClass() || !a.assignmentKeepsType(target, s) {
+	if !isUnknown(value) && (!m.summed || !destructures(target)) || !a.insideKnownClass() || !a.assignmentKeepsType(target, s) {
 		if made && a.quiet == 0 {
 			m.made[assignment].reported = false
 		}
