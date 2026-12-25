@@ -2906,7 +2906,7 @@ func (a *Analyzer) construct(n ast.New, k codex.Class, late types.Late, property
 	}
 	thrown()
 	if hasCtor {
-		if late == types.Static && !a.consistentConstructor(k, ctor, hasCtor) {
+		if late == types.Static && !a.infersFromValidParts() && !a.consistentConstructor(k, ctor, hasCtor) {
 			outer := a.silence(callCodes)
 			defer func() { a.silent = outer }()
 		}

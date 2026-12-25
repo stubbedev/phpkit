@@ -340,6 +340,20 @@ mixedwrites.php:101:20 mixed-property-access property $count accessed on mixed
 mixedwrites.php:101:13 invalid-return-statement App\MixedWrites\Holder::aliased returns 'a', declared int
 mixedwrites.php:97:9 mixed-assignment $same takes a value whose type is unknown
 mixedwrites.php:95:44 invalid-return-declaration App\MixedWrites\Holder::aliased declares the return type int but returns 0|'a'
+newstatic.php:12:29 impossible-condition $of < 1 is always false
+newstatic.php:19:16 unsafe-new-static new static() in NewStatic\Odds is unsafe: a subclass can change the constructor
+newstatic.php:19:37 possibly-invalid-argument argument $of of NewStatic\Odds::__construct expects int<1, max>|null, int|null given
+newstatic.php:24:16 unsafe-new-static new static() in NewStatic\Odds is unsafe: a subclass can change the constructor
+newstatic.php:29:16 unsafe-new-static new static() in NewStatic\Odds is unsafe: a subclass can change the constructor
+newstatic.php:29:27 invalid-argument argument $chances of NewStatic\Odds::__construct expects float, mixed given
+newstatic.php:34:16 unsafe-new-static new static() in NewStatic\Odds is unsafe: a subclass can change the constructor
+newstatic.php:34:35 possibly-invalid-argument argument $name of NewStatic\Odds::__construct expects string, string|false given
+newstatic.php:39:16 unsafe-new-static new static() in NewStatic\Odds is unsafe: a subclass can change the constructor
+newstatic.php:39:32 possibly-invalid-argument argument $name of NewStatic\Odds::__construct expects string, string|null given
+newstatic.php:44:16 unsafe-new-static new static() in NewStatic\Odds is unsafe: a subclass can change the constructor
+newstatic.php:44:16 too-few-arguments NewStatic\Odds::__construct expects at least 1 arguments, 0 given
+newstatic.php:49:20 string-as-class the string string names a class without being a class-string
+newstatic.php:62:27 possibly-invalid-argument argument $size of NewStatic\Consistent::__construct expects int, int|null given
 offsetarguments.php:12:5 missing-override-attribute method App\OffsetArguments\Lines::offsetExists() overrides an inherited member but is not marked #[Override]
 offsetarguments.php:15:5 missing-override-attribute method App\OffsetArguments\Lines::offsetGet() overrides an inherited member but is not marked #[Override]
 offsetarguments.php:21:5 missing-override-attribute method App\OffsetArguments\Lines::offsetSet() overrides an inherited member but is not marked #[Override]
@@ -495,6 +509,7 @@ refusednulls.php:46:20 possibly-invalid-argument argument $node of Typed::__cons
 refusednulls.php:48:9 possibly-invalid-return-statement Typed::dynamic returns Node|null, declared Node
 refusednulls.php:43:64 invalid-return-declaration Typed::dynamic declares the return type Node but returns Node|null
 refusednulls.php:54:9 unsafe-new-static new static() in Typed is unsafe: a subclass can change the constructor
+refusednulls.php:54:20 possibly-invalid-argument argument $node of Typed::__construct expects Node, Node|null given
 refusednulls.php:56:9 possibly-invalid-return-statement Typed::late returns Node|null, declared Node
 refusednulls.php:51:46 invalid-return-declaration Typed::late declares the return type Node but returns Node|null
 refusednulls.php:73:20 implicitly-nullable-parameter parameter $node is implicitly nullable through its default null, which PHP 8.4 deprecates
