@@ -212,6 +212,14 @@ assignedsources.php:12:41 invalid-argument argument $type of Agreed\shown expect
 assignedsources.php:12:69 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, null given
 assignedsources.php:13:47 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, null given
 assignedsources.php:13:78 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string given
+backwardgotos.php:8:33 unreachable-code code after goto is unreachable
+backwardgotos.php:9:1 missing-iterable-value-type Agreed\Backwardgotos\g4 has parameter $q with no value type in iterable type array
+backwardgotos.php:15:93 non-existent-method method Agreed\Backwardgotos\Control::option() does not exist
+backwardgotos.php:15:114 non-existent-method method Agreed\Backwardgotos\Control::form() does not exist
+backwardgotos.php:16:131 redundant-condition $i === 2 is always true
+backwardgotos.php:16:157 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 2 given
+backwardgotos.php:17:213 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, bool given
+backwardgotos.php:26:5 impossible-condition $i === 1 is always false
 bitwiseranges.php:10:1 missing-parameter-type Agreed\Bitwiseranges\f has parameter $m with no type
 bitwiseranges.php:11:16 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 0|1 given
 bitwiseranges.php:12:16 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 0|1|2|3 given

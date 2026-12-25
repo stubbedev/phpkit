@@ -405,6 +405,7 @@ func (a *Analyzer) walkBody(body ast.Block, s *scope) {
 	mixed := a.flow.mixed.nest()
 	a.flow.mixed.lost = mixed.lost && a.inClosure() || a.takesUnknownClass(s)
 	a.repeatedInBlock(body.Stmts())
+	a.jumpsBack(body.Stmts(), s)
 	a.block(body.Stmts(), s)
 	a.reportMixedAssignments(mixed)
 	a.endReferences(s)
@@ -499,6 +500,84 @@ func (a *Analyzer) land(label string, s *scope) {
 		a.release(j.scope)
 	}
 	a.fn.gotos = pending
+	for _, j := range a.fn.back {
+		if j.label == label {
+			a.absorb(s, j.scope)
+		}
+	}
+}
+
+func (a *Analyzer) jumpsBack(stmts ast.Nodes[ast.Stmt], s *scope) {
+	if !a.repeatsLabel(stmts) {
+		return
+	}
+	issues, thrown, points := len(a.issues), len(a.flow.thrown), len(a.flow.points)
+	returned, mixedReturns := len(a.flow.returned), a.flow.mixedReturns
+	a.quiet++
+	defer func() {
+		a.quiet--
+		a.flow.returned, a.flow.mixedReturns = a.flow.returned[:returned], mixedReturns
+	}()
+	for round := 1; round <= maxPasses; round++ {
+		pass := a.clone(s)
+		stop := a.perform(pass)
+		a.block(stmts, pass)
+		stop()
+		a.release(pass)
+		a.issues, a.flow.thrown, a.flow.points = a.issues[:issues], a.flow.thrown[:thrown], a.flow.points[:points]
+		back := a.joinedJumps(a.fn.gotos)
+		a.fn.gotos = nil
+		if round >= widenAfter {
+			for i, j := range back {
+				if k := slices.IndexFunc(a.fn.back, j.sameLabel); k >= 0 {
+					a.widen(back[i].scope, a.fn.back[k].scope)
+				}
+			}
+		}
+		converged := slices.EqualFunc(a.fn.back, back, func(x, y jumped) bool { return x.sameLabel(y) && a.same(x.scope, y.scope) })
+		for _, j := range a.fn.back {
+			a.release(j.scope)
+		}
+		a.fn.back = back
+		if converged {
+			return
+		}
+	}
+}
+
+func (j jumped) sameLabel(o jumped) bool { return j.label == o.label }
+
+func (a *Analyzer) joinedJumps(jumps []jumped) []jumped {
+	joined := jumps[:0]
+	for _, j := range jumps {
+		if i := slices.IndexFunc(joined, j.sameLabel); i >= 0 {
+			a.absorb(joined[i].scope, j.scope)
+			a.release(j.scope)
+			continue
+		}
+		joined = append(joined, j)
+	}
+	return joined
+}
+
+func (a *Analyzer) repeatsLabel(stmts ast.Nodes[ast.Stmt]) bool {
+	var passed []string
+	repeats := false
+	visit := func(n ast.Node) bool {
+		switch n.Kind() {
+		case ast.KindLabel:
+			passed = append(passed, ast.Narrow[ast.Label](n).Name().Span().Text(a.src.Text))
+		case ast.KindGoto:
+			repeats = repeats || slices.Contains(passed, ast.Narrow[ast.Goto](n).Label().Span().Text(a.src.Text))
+		case ast.KindClosure, ast.KindFunctionDecl, ast.KindClassDecl, ast.KindTraitDecl, ast.KindEnumDecl:
+			return false
+		}
+		return !repeats
+	}
+	for _, st := range stmts.All() {
+		ast.Walk(st, visit)
+	}
+	return repeats
 }
 
 func reachable(st ast.Stmt) bool {

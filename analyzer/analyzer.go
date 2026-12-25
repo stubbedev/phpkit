@@ -227,7 +227,7 @@ type function struct {
 	exits        int
 	exit         *scope
 	assigns      bool
-	gotos        []jumped
+	gotos, back  []jumped
 	statics      []staticVar
 	globals      []string
 	closures     []closureSite
@@ -353,7 +353,9 @@ func (a *Analyzer) run(in Input) {
 	a.fileWhitespace(in.Tree.Program().Stmts())
 	a.tagNames(in.Tree.Program())
 	mixed := a.flow.mixed.nest()
-	a.block(in.Tree.Program().Stmts(), top)
+	stmts := in.Tree.Program().Stmts()
+	a.jumpsBack(stmts, top)
+	a.block(stmts, top)
 	a.reportMixedAssignments(mixed)
 	a.release(top)
 	for n := len(a.anonymous); n > 0; n = len(a.anonymous) {
@@ -493,6 +495,9 @@ func (a *Analyzer) declaration(n ast.Node, s *scope) bool {
 	fd, declaresFunction := ast.As[ast.FunctionDecl](n)
 	if !declaresClass && !declaresFunction {
 		return false
+	}
+	if a.quiet > 0 {
+		return true
 	}
 	outer := a.otherVersion
 	a.otherVersion = outer || a.outsideAnalysedVersion(s)
@@ -1004,7 +1009,7 @@ func (a *Analyzer) ownStatics(t types.Type) types.Type {
 
 func (a *Analyzer) body(f function, body ast.Block, s *scope) {
 	outer := a.fn
-	f.body, f.generator, f.exits, f.declared, f.yields, f.generated, f.gotos, f.statics, f.closures, f.captured, f.capturedByReference, f.capturedKnown = body, generatorUnknown, len(a.exits), types.Type{}, [2]types.Type{}, [2]types.Type{}, nil, nil, nil, nil, nil, false
+	f.body, f.generator, f.exits, f.declared, f.yields, f.generated, f.gotos, f.back, f.statics, f.closures, f.captured, f.capturedByReference, f.capturedKnown = body, generatorUnknown, len(a.exits), types.Type{}, [2]types.Type{}, [2]types.Type{}, nil, nil, nil, nil, nil, nil, false
 	a.fn = f
 	if !f.closure {
 		frame := a.templates
