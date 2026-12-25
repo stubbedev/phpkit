@@ -856,6 +856,32 @@ includedbuffers.php:26:5 possibly-invalid-return-statement IncludedBuffers\requi
 includedbuffers.php:34:5 possibly-invalid-return-statement IncludedBuffers\evaluated returns string|false, declared string
 inheritedmagic.php:6:2 missing-iterable-value-type Agreed\Inheritedmagic\I::__debugInfo return type with no value type in iterable type array
 inheritedmagic.php:8:24 missing-iterable-value-type Agreed\Inheritedmagic\B::__debugInfo return type with no value type in iterable type array
+intervalformats.php:5:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, decimal-int-string given
+intervalformats.php:6:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-falsy-string&numeric-string given
+intervalformats.php:7:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-falsy-string&numeric-string given
+intervalformats.php:8:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-decimal-int-string&non-falsy-string given
+intervalformats.php:9:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-falsy-string given
+intervalformats.php:10:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-string given
+intervalformats.php:11:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-decimal-int-string&non-falsy-string given
+intervalformats.php:12:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-decimal-int-string given
+intervalformats.php:13:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-falsy-string given
+intervalformats.php:14:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-falsy-string given
+intervalformats.php:15:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, '%' given
+intervalformats.php:16:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 'days' given
+intervalformats.php:17:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, '' given
+intervalformats.php:18:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string given
+intervalformats.php:19:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-decimal-int-string&non-falsy-string given
+intervalformats.php:20:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, decimal-int-string given
+intervalformats.php:21:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, decimal-int-string given
+intervalformats.php:22:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-string given
+intervalformats.php:23:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, decimal-int-string given
+intervalformats.php:24:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 'x'|decimal-int-string given
+intervalformats.php:25:38 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string given
+intervalformats.php:32:55 invalid-argument argument $n of Agreed\Intervalformats\num expects numeric-string, non-decimal-int-string&non-falsy-string given
+intervalformats.php:32:83 invalid-argument argument $n of Agreed\Intervalformats\num expects numeric-string, non-empty-string given
+intervalformats.php:32:131 invalid-argument argument $n of Agreed\Intervalformats\num expects numeric-string, non-decimal-int-string given
+intervalformats.php:33:8 invalid-argument argument $n of Agreed\Intervalformats\ne expects non-empty-string, non-decimal-int-string given
+intervalformats.php:33:52 invalid-argument argument $n of Agreed\Intervalformats\ne expects non-empty-string, '' given
 issetorder.php:3:66 missing-iterable-value-type Agreed\Issetorder\rbp has parameter $b with no value type in iterable type array
 issetorder.php:6:91 redundant-isset $y->z in isset() is always set and never null
 issetorder.php:11:128 impossible-isset $u in isset() is never set

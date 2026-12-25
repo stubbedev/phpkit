@@ -213,6 +213,7 @@ var builtinReturns = map[string]builtinReturn{
 	functionObGetContents:       buffered,
 	functionObGetLength:         buffered,
 	functionDate:                formattedTimestamp,
+	functionDateIntervalFormat:  func(c Call) (types.Type, bool) { return formattedInterval(c, 1) },
 	functionIniGet:              iniGet,
 	functionMbInternalEncoding:  currentEncoding,
 	functionMbHTTPOutput:        currentEncoding,
@@ -353,7 +354,7 @@ func calleesOf[V any](table map[string]V) []Callee {
 }
 
 func withBuiltins(e Extensions) Extensions {
-	e.ReturnTypes = append(slices.Clone(e.ReturnTypes), builtinReturning{}, enumReturning{}, statReturning{}, throwableReturning{}, dateReturning{}, closureReturning{})
+	e.ReturnTypes = append(slices.Clone(e.ReturnTypes), builtinReturning{}, enumReturning{}, statReturning{}, throwableReturning{}, dateReturning{}, intervalReturning{}, closureReturning{})
 	e.ParameterOuts = append(slices.Clone(e.ParameterOuts), builtinWriting{}, regexMatching{})
 	e.ParameterTypes = append(slices.Clone(e.ParameterTypes), matchReplacing{}, overloading{}, propertyStoring{})
 	e.Specifiers = append(slices.Clone(e.Specifiers), regexMatching{})

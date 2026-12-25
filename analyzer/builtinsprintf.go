@@ -34,7 +34,7 @@ const (
 	printfExpUpper      = 'E'
 	printfSpecifiers    = "bcdeEfFgGhHosuxX%"
 	printfSigns         = "+-"
-	printfEscaped       = string(rune(token.CharPercent)) + string(rune(token.CharPercent))
+	printfEscaped       = token.TextPercent + token.TextPercent
 	printfTrue          = "1"
 	printfZero          = string(rune(token.CharDigitZero))
 	printfScalarsLimit  = 256
@@ -125,7 +125,7 @@ func (a *Analyzer) parsePrintf(format string) printfFormat {
 }
 
 func printfPiece(text string) string {
-	return strings.ReplaceAll(text, printfEscaped, string(rune(token.CharPercent)))
+	return strings.ReplaceAll(text, printfEscaped, token.TextPercent)
 }
 
 func printfPosition(format string, i int) (int, int, bool) {

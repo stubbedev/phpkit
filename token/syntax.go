@@ -78,6 +78,7 @@ const (
 	TextNamespaceSeparator     = string(rune(CharBackslash))
 	TextLeftParen              = string(rune(CharLeftParen))
 	TextRightParen             = string(rune(CharRightParen))
+	TextPercent                = string(rune(CharPercent))
 	TextObjectOperator         = "->"
 	TextNullsafeObjectOperator = "?->"
 	TextEllipsis               = "..."
