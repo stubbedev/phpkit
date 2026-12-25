@@ -478,7 +478,7 @@ func (a *Analyzer) walkBody(body ast.Block, s *scope) {
 	a.flow.result = valued{}
 	if a.inClosure() || a.fn.followed {
 		ends := a.flow.returned[returned:]
-		if !s.exited && slices.ContainsFunc(ends, returnsValue) {
+		if !s.exited && !a.fn.returns.IsNil() && slices.ContainsFunc(ends, returnsValue) {
 			ends = ends[:len(ends)-1]
 		}
 		result := a.inferredReturn(ends)

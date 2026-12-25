@@ -151,6 +151,8 @@ final class Items
                 return true;
             }
             $seen[] = $item;
+
+            return false;
         });
     }
 }

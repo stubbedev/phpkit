@@ -595,6 +595,7 @@ evaluated.php:9:10 invalid-eval eval cannot compile this code: cannot use 'self'
 evaluated.php:10:10 invalid-eval eval cannot compile this code: syntax error, unexpected '', expected ';'
 evaluated.php:11:10 invalid-eval eval cannot compile this code: syntax error, unexpected '<', expected an expression
 evaluated.php:20:10 invalid-eval eval cannot compile this code: syntax error, unexpected end of file, expected ';'
+fallingclosures.php:18:12 invalid-argument argument $test of Checks\FallingClosures\tested expects callable(int): bool, Closure(int): (true|null) given
 filenames.php:36:19 invalid-argument argument $name of Checks\FileNames\named expects non-empty-string, string given
 filenames.php:38:20 possibly-invalid-argument argument $filename of unlink expects string, string|null given
 filenames.php:48:40 possibly-invalid-argument argument $filename of file_get_contents expects string, string|null given

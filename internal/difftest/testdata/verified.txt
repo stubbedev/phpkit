@@ -77,3 +77,6 @@ psalm vendor/laravel/framework/src/Illuminate/Http/Client/Factory.php 520 too-ma
 psalm vendor/laravel/framework/src/Illuminate/Process/Factory.php 185 too-many-arguments overfedassertions.php
 psalm vendor/laravel/framework/src/Illuminate/Process/Factory.php 231 too-many-arguments overfedassertions.php
 psalm vendor/laravel/framework/src/Illuminate/Process/Factory.php 263 too-many-arguments overfedassertions.php
+level8 vendor/laravel/framework/src/Illuminate/Collections/Collection.php 1907 possibly-invalid-argument fallingclosure.php
+level9 vendor/laravel/framework/src/Illuminate/Collections/Collection.php 1907 possibly-invalid-argument fallingclosure.php
+max-strict vendor/laravel/framework/src/Illuminate/Collections/Collection.php 1907 possibly-invalid-argument fallingclosure.php
