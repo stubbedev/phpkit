@@ -1029,6 +1029,29 @@ unknownvalues.php:92:14 non-existent-class class Nope\Unknown does not exist
 unknownvalues.php:92:9 unread-variable variable $x is never read
 unknownvalues.php:98:33 invalid-return-statement ReturnsUnknown::b returns 'a', declared int
 unknownvalues.php:98:27 invalid-return-declaration UnknownReturns::b declares the return type int but returns 'a'
+unreadarguments.php:9:20 uninitialized-property property UnreadArguments\Unread::$own has no default value and the constructor does not always set it
+unreadarguments.php:9:20 unwritten-property private property UnreadArguments\Unread::$own is never written
+unreadarguments.php:11:56 non-existent-class class Missing does not exist
+unreadarguments.php:11:56 mixed-conversion echo cannot convert mixed
+unreadarguments.php:12:59 non-existent-class class Missing does not exist
+unreadarguments.php:12:59 mixed-conversion echo cannot convert mixed
+unreadarguments.php:13:59 undefined-variable variable $this is not defined
+unreadarguments.php:13:59 mixed-conversion echo cannot convert mixed
+unreadarguments.php:14:59 undefined-variable variable $this is not defined
+unreadarguments.php:14:59 mixed-property-access property $own accessed on mixed
+unreadarguments.php:14:59 mixed-conversion echo cannot convert mixed
+unreadarguments.php:15:51 undefined-variable variable $this is not defined
+unreadarguments.php:15:51 mixed-conversion echo cannot convert mixed
+unreadarguments.php:16:63 non-existent-class class Missing does not exist
+unreadarguments.php:16:72 mixed-array-access offset 'a' accessed on mixed
+unreadarguments.php:17:58 mixed-array-access offset 'a' accessed on mixed
+unreadarguments.php:17:68 non-existent-class class Missing does not exist
+unreadarguments.php:17:58 invalid-operand . on mixed and mixed
+unreadarguments.php:18:65 non-existent-class class Missing does not exist
+unreadarguments.php:18:65 invalid-argument argument $string of strlen expects string, mixed given
+unreadarguments.php:19:61 mixed-array-access offset 'a' accessed on mixed
+unreadarguments.php:19:45 non-existent-method method object::run() does not exist
+unreadarguments.php:20:56 mixed-array-access offset 'a' accessed on mixed
 unsetproperties.php:16:18 mixed-property-access property $c accessed on mixed
 unsetproperties.php:16:28 mixed-array-access offset 'q' accessed on mixed
 unsetproperties.php:16:28 mixed-property-access property $e accessed on mixed

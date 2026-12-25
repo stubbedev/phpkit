@@ -3264,7 +3264,10 @@ func (a *Analyzer) methodCall(m ast.MethodCall, s *scope) types.Type {
 	if a.observesClosures() {
 		a.releaseClosures(object)
 	}
+	lost := a.flow.mixed.lost
+	a.flow.mixed.lost = lost || a.leavesUnread(m.Expr(), s)
 	returned := a.methodCallOn(m, object, link.linked, s)
+	a.flow.mixed.lost = lost
 	if object.Kind() == types.KindNever {
 		returned = object
 	}
@@ -4208,6 +4211,9 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 		return t
 	}
 	target, ok := a.classAccessed(c.Class(), s)
+	lost := a.flow.mixed.lost
+	a.flow.mixed.lost = lost || a.leavesUnread(c.Expr(), s)
+	defer func() { a.flow.mixed.lost = lost }()
 	a.deprecatedClass(target, c.Class())
 	name, named := codex.MemberName(c.Name(), a.src.Text)
 	if !a.checksMethodExists(c.Class(), name) {

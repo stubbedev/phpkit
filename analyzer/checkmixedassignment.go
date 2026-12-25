@@ -274,12 +274,20 @@ func (a *Analyzer) enterStatement(st ast.Stmt, s *scope) (lost bool) {
 	return m.lost
 }
 
+func (a *Analyzer) leavesUnread(e ast.Expr, s *scope) bool {
+	return a.enabled.has(MixedAssignment) && a.losesStatement(e, s)
+}
+
 // losesStatement tells whether Psalm gives up on the statement of e and what
 // follows it: e is reached through an unknown class or a $this no class binds.
 func (a *Analyzer) losesStatement(e ast.Expr, s *scope) bool {
 	switch e.Kind() {
 	case ast.KindVariable:
-		return a.atFileLevel() && isThis(e, a.src.Text)
+		if !isThis(e, a.src.Text) {
+			return false
+		}
+		_, bound := s.get(token.TextThis)
+		return !bound || a.atFileLevel()
 	case ast.KindAssign:
 		return a.losesStatement(ast.Narrow[ast.Assign](e).Value(), s)
 	case ast.KindUnary:

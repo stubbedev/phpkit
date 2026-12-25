@@ -339,7 +339,7 @@ func (a *Analyzer) offsetRead(d ast.ArrayDimFetch, array, key types.Type, s *sco
 	}
 	array = a.openly(array)
 	if isUnknown(array) {
-		if !a.uncheckedMixed(array) {
+		if !a.uncheckedMixed(array) && !a.leavesUnread(d.Array(), s) {
 			a.report(typed(MixedArrayAccess, d.Span(), offsetText(d, key, a.src.Text), array))
 		}
 		return
