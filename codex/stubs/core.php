@@ -512,6 +512,12 @@ class DateTime implements DateTimeInterface
     public function setTimezone(DateTimeZone $timezone): DateTime {}
 }
 
+class DateTimeZone
+{
+    /** @return list<array{ts: int, time: string, offset: int, isdst: bool, abbr: string}>|false */
+    public function getTransitions(int $timestampBegin = PHP_INT_MIN, int $timestampEnd = 2147483647): array|false {}
+}
+
 class DateTimeImmutable implements DateTimeInterface
 {
     /** @return static */

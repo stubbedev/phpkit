@@ -1023,6 +1023,7 @@ objectkeyedstorage.php:22:27 invalid-argument argument $value of WeakMap::offset
 objectkeyedstorage.php:23:23 invalid-argument argument $object of WeakMap::offsetUnset expects Checks\ObjectKeyedStorage\Obj, stdClass given
 objectkeyedstorage.php:24:29 invalid-argument argument $object of WeakMap::offsetExists expects Checks\ObjectKeyedStorage\Obj, stdClass given
 objectkeyedstorage.php:24:55 invalid-argument argument $object of WeakMap::offsetGet expects Checks\ObjectKeyedStorage\Obj, stdClass given
+offsettimezone.php:10:9 possibly-invalid-property-assignment-value property $transitions of Transitions expects list<array<string, bool|int|string>>|null, list<array{ts: int, time: string, offset: int, isdst: bool, abbr: string}>|false given
 offsetwrites.php:12:1 missing-template-parameter ArrayAccess is generic but its type arguments are not given
 offsetwrites.php:39:1 missing-parameter-type Checks\OffsetWrites\f has parameter $im with no type
 offsetwrites.php:39:1 template-argument-out-of-bound type K in ArrayObject<K, V> is not within the bound array-key of template type TKey of ArrayObject
