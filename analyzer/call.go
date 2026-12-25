@@ -1010,15 +1010,6 @@ func (s conditionSubjects) narrowedTo(name string, t types.Type) conditionSubjec
 	return s
 }
 
-func (a *Analyzer) argumentAt(name string, s conditionSubjects) types.Type {
-	for n := s.narrowed; n != nil; n = n.outer {
-		if n.name == name {
-			return n.typ
-		}
-	}
-	return a.argumentOf(name, s.c, s.matched)
-}
-
 func (a *Analyzer) conditionalsOf(t types.Type, s conditionSubjects) types.Type {
 	c, binds := s.c, s.binds
 	return a.arena.Map(t, func(atom types.Type) (types.Type, bool) {
@@ -1031,7 +1022,7 @@ func (a *Analyzer) conditionalsOf(t types.Type, s conditionSubjects) types.Type 
 		switch subject.Kind() {
 		case types.KindParamRef:
 			name := subject.Name()
-			subject = a.argumentAt(name, s)
+			subject = a.testedArgument(atom, name, s)
 			if !subject.IsNil() && !isUnknown(subject) {
 				holds, fails := a.check.Intersect(a.arena, subject, target), a.check.Subtract(a.arena, subject, target, &a.cases)
 				if atom.Negated() {
@@ -4630,7 +4621,8 @@ func (a *Analyzer) assignProperty(p ast.PropertyFetch, value valued, s *scope) {
 	a.assignedProperty(p, value.typ)
 	a.flow.storesMixed = a.flow.storesMixed || isUnknown(value.typ)
 	if key, ok := a.pathOf(p.Expr()); ok {
-		s.setPath(key, value.each(func(t types.Type) types.Type { return a.storedProperty(object, p, t) }))
+		stored := func(t types.Type) types.Type { return a.storedProperty(object, p, t) }
+		s.setPath(key, a.refinedBy(value, stored, stored))
 		a.wroteProperty(p, key)
 		if a.infersFromValidParts() && isUnknown(a.openly(object)) {
 			s.dropPath(key)
@@ -4704,12 +4696,13 @@ func (a *Analyzer) assignStaticProperty(p ast.StaticPropertyFetch, value valued,
 	if !ok {
 		return
 	}
-	s.setPath(key, value.each(func(t types.Type) types.Type {
+	stored := func(t types.Type) types.Type {
 		if stored, ok := a.nativelyStored(k, name, t); ok {
 			return stored
 		}
 		return t
-	}))
+	}
+	s.setPath(key, a.refinedBy(value, stored, stored))
 }
 
 func (a *Analyzer) staticAssigned(p ast.StaticPropertyFetch, target classTarget, name string, value types.Type) types.Type {

@@ -283,8 +283,9 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 	case ast.KindCast:
 		c := ast.Narrow[ast.Cast](e)
 		a.deprecatedCast(c)
+		mark := len(a.flow.evaluated)
 		operand := a.expr(c.Operand(), s)
-		a.uselessCast(c, operand)
+		a.uselessCast(c, a.withOverflow(a.evaluated(c.Operand(), mark)))
 		switch c.Token() {
 		case token.StringCast:
 			a.convertsToString(operand, conversionCast, c.Span())
@@ -614,6 +615,9 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 	mark := len(a.flow.evaluated)
 	result := a.binary(compoundOps[op], as.Target(), as.Value(), s)
 	value := normalized(result, a.nativeBinary(compoundOps[op], as.Target(), as.Value(), result, mark))
+	if holdsInt(result) {
+		value = value.overflowing(a.operationOverflows(compoundOps[op], a.evaluated(as.Target(), mark), a.evaluated(as.Value(), mark)))
+	}
 	if !a.peeking() {
 		outer := a.silence(silenced)
 		a.assignRead(as.Target(), value, s)
@@ -2523,10 +2527,7 @@ func (a *Analyzer) unaryResult(op token.Kind, operand types.Type) types.Type {
 		}
 		return ar.Bool()
 	case token.Minus:
-		switch operand.Kind() {
-		case types.KindIntLit:
-			return ar.IntLit(-operand.IntValue())
-		case types.KindFloatLit:
+		if operand.Kind() == types.KindFloatLit {
 			return ar.FloatLit(-operand.FloatValue())
 		}
 		if !isUnknown(operand) && a.allOf(operand, isNumber) && a.anyOf(operand, isFloat) {
@@ -2606,7 +2607,7 @@ func (a *Analyzer) ternary(t ast.Ternary, s *scope) types.Type {
 	result := valued{
 		typ:    reached(truth.truth, then.typ, otherwise.typ, joined.typ),
 		native: reached(truth.natively, then.native, otherwise.native, joined.native),
-	}
+	}.overflowing(joined.overflows)
 	a.sourced = heldSource(result)
 	return result.typ
 }

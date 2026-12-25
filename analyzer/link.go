@@ -210,7 +210,7 @@ func (a *Analyzer) followSources(s *scope, from int) {
 			f.typ = a.reflected(mirroring{source: f.typ, held: held, tracked: i >= 0})
 		}
 		if i >= 0 && !s.vars[i].maybe && f.narrows {
-			a.propagate(s, i, propagation{held: s.vars[i].valued, source: held, guard: l.guard, typ: f.typ})
+			a.propagate(s, i, propagation{held: s.vars[i].valued, source: held, guard: l.guard, typ: f.typ, overflows: f.overflows})
 		} else {
 			a.enforce(s, i, f)
 		}
@@ -237,10 +237,10 @@ func (a *Analyzer) followMirrors(s *scope, backwards bool) {
 			}
 			if l.copies {
 				held := s.vars[i].typ
-				a.propagate(s, k, propagation{held: s.vars[k].valued, source: held, guard: held, typ: held})
+				a.propagate(s, k, propagation{held: s.vars[k].valued, source: held, guard: held, typ: held, overflows: s.vars[i].overflows})
 				continue
 			}
-			a.propagate(s, k, propagation{held: s.vars[k].valued, source: s.vars[i].typ, guard: l.guard, typ: l.typ})
+			a.propagate(s, k, propagation{held: s.vars[k].valued, source: s.vars[i].typ, guard: l.guard, typ: l.typ, overflows: l.overflows})
 		}
 	}
 }
@@ -254,6 +254,7 @@ func (v *variable) implied() {
 type propagation struct {
 	held               valued
 	source, guard, typ types.Type
+	overflows          overflow
 }
 
 const recentPropagations = 4
@@ -288,11 +289,11 @@ func (a *Analyzer) propagation(p propagation) valued {
 	if p.held.typ.IsNil() || !a.check.Contains(p.guard, p.source) {
 		return p.held
 	}
-	t := a.check.Intersect(a.arena, p.held.typ, p.typ)
-	if a.check.Contains(t, p.held.typ) {
+	narrowed := a.intersected(p.held, documented(p.typ).overflowing(p.overflows))
+	if narrowed.overflows == p.held.overflows && a.check.Contains(narrowed.typ, p.held.typ) {
 		return p.held
 	}
-	return p.held.learned(t)
+	return narrowed
 }
 
 func (a *Analyzer) reachedSource(s *scope, l *link) int {
@@ -466,11 +467,11 @@ func (a *Analyzer) correlateSources(i int, v, other variable, dst, src *scope) b
 			continue
 		}
 		there, here := a.apartFrom(x.typ, y.typ), a.apartFrom(y.typ, x.typ)
-		dst.learnReverse(i, x.name, there, v.typ)
-		dst.learnReverse(i, x.name, here, other.typ)
+		dst.learnReverse(i, x.name, there, v.valued)
+		dst.learnReverse(i, x.name, here, other.valued)
 		if !l.mirrors && !x.path {
-			dst.learnForward(i, x.name, a.apartFrom(v.typ, other.typ), x.typ)
-			dst.learnForward(i, x.name, a.apartFrom(other.typ, v.typ), y.typ)
+			dst.learnForward(i, x.name, a.apartFrom(v.typ, other.typ), x.valued)
+			dst.learnForward(i, x.name, a.apartFrom(other.typ, v.typ), y.valued)
 		}
 		repeats := !there.IsNil() && !here.IsNil() && types.Equal(v.typ, x.typ) && types.Equal(other.typ, y.typ)
 		switch {
@@ -484,12 +485,12 @@ func (a *Analyzer) correlateSources(i int, v, other variable, dst, src *scope) b
 	return doubled
 }
 
-func (s *scope) learnReverse(i int, source string, guard, typ types.Type) {
-	s.learnApart(i, link{subject: source, variable: s.vars[i].name, typ: typ, guard: guard, narrows: true, reverse: true})
+func (s *scope) learnReverse(i int, source string, guard types.Type, held valued) {
+	s.learnApart(i, link{subject: source, variable: s.vars[i].name, typ: held.typ, overflows: held.overflows, guard: guard, narrows: true, reverse: true})
 }
 
-func (s *scope) learnForward(i int, source string, guard, typ types.Type) {
-	s.learnApart(i, link{subject: s.vars[i].name, variable: source, typ: typ, guard: guard, narrows: true})
+func (s *scope) learnForward(i int, source string, guard types.Type, held valued) {
+	s.learnApart(i, link{subject: s.vars[i].name, variable: source, typ: held.typ, overflows: held.overflows, guard: guard, narrows: true})
 }
 
 func (s *scope) learnApart(i int, l link) {

@@ -89,7 +89,7 @@ func (a *Analyzer) annotatePath(tag written, held valued, st ast.Stmt, s *scope)
 		return
 	}
 	a.checkNamedTag(tag, held, st, s)
-	s.setPath(tag.variable, normalized(tag.typ, held.native))
+	s.setPath(tag.variable, normalized(tag.typ, held.native).overflowing(held.overflows&overflowsNatively))
 }
 
 // pathBefore gives what a path holds before the statement that reads it.

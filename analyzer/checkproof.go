@@ -47,20 +47,8 @@ func (c *Config) EnableProofRules() {
 }
 
 func (a *Analyzer) provenRange(op token.Kind, l, r types.Type, at ast.Span) {
-	if !a.reports(codes(PossibleIntegerOverflow)) || isUnknown(l) || isUnknown(r) {
-		return
-	}
-	left, right := a.filter(a.asNumber(l), isInt), a.filter(a.asNumber(r), isInt)
-	if left.Kind() == types.KindNever || right.Kind() == types.KindNever {
-		return
-	}
-	for x := range left.Atoms() {
-		for y := range right.Atoms() {
-			if !staysInteger(op, extent(x), extent(y)) {
-				a.breach(PossibleIntegerOverflow, at, msgIntegerOverflow, l, op.Text(), r)
-				return
-			}
-		}
+	if a.reports(codes(PossibleIntegerOverflow)) && !a.staysInteger(op, l, r) {
+		a.breach(PossibleIntegerOverflow, at, msgIntegerOverflow, l, op.Text(), r)
 	}
 }
 
@@ -77,12 +65,12 @@ func (a *Analyzer) provenOperation(op token.Kind, left, right ast.Expr, l, r typ
 }
 
 func (a *Analyzer) provenStep(op token.Kind, operand ast.Expr, held types.Type, s *scope) {
-	by, limit := token.Plus, belowKey
+	limit := belowKey
 	if op == token.Decrement {
-		by, limit = token.Minus, aboveKey
+		limit = aboveKey
 	}
 	if a.reports(codes(PossibleIntegerOverflow)) && !a.holdsLimit(limit, operand, s) {
-		a.provenRange(by, held, a.arena.IntLit(1), operand.Span())
+		a.provenRange(stepOperator(op), held, a.arena.IntLit(1), operand.Span())
 	}
 }
 
@@ -126,39 +114,6 @@ func (a *Analyzer) limitTo(limit string, e ast.Expr, s *scope) {
 	if key, ok := a.limitKey(limit, e); ok {
 		s.narrowPath(key, documented(a.arena.True()))
 	}
-}
-
-func extent(integer types.Type) types.Range {
-	r := integer.Range()
-	if !r.HasMin {
-		r.Min = math.MinInt64
-	}
-	if !r.HasMax {
-		r.Max = math.MaxInt64
-	}
-	return r
-}
-
-func staysInteger(op token.Kind, x, y types.Range) bool {
-	fits := func(l, r int64) bool {
-		_, ok := checkedIntOp(op, l, r)
-		return ok
-	}
-	switch op {
-	case token.Plus:
-		return fits(x.Min, y.Min) && fits(x.Max, y.Max)
-	case token.Minus:
-		return fits(x.Min, y.Max) && fits(x.Max, y.Min)
-	case token.Asterisk:
-		return fits(x.Min, y.Min) && fits(x.Min, y.Max) && fits(x.Max, y.Min) && fits(x.Max, y.Max)
-	case token.Pow:
-		_, low := powChecked(x.Min, y.Max)
-		_, high := powChecked(x.Max, y.Max)
-		return y.Min >= 0 && low && high
-	case token.Slash:
-		return x.Min > math.MinInt64 || y.Min > -1 || y.Max < -1
-	}
-	return true
 }
 
 func (a *Analyzer) provenOffsets(l offsetLookup) {

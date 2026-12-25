@@ -173,12 +173,15 @@ type refinement struct {
 }
 
 func (a *Analyzer) refined(v valued, r refinement) valued {
-	if r.native.IsNil() || r.native == r.to {
-		return v.each(func(t types.Type) types.Type { return a.refinedType(t, r) })
+	natively := r
+	if !r.native.IsNil() {
+		natively.to = r.native
 	}
-	t := a.refinedType(v.typ, r)
-	r.to = r.native
-	return normalized(t, a.refinedType(v.native, r))
+	typedBy := func(t types.Type) types.Type { return a.refinedType(t, r) }
+	if v.overflows == inRange && natively.to == r.to {
+		return v.each(typedBy)
+	}
+	return a.refinedBy(v, typedBy, func(t types.Type) types.Type { return a.refinedType(t, natively) })
 }
 
 func (a *Analyzer) refinedType(t types.Type, r refinement) types.Type {
@@ -275,9 +278,9 @@ func (a *Analyzer) settled(s *scope, at int, t types.Type) {
 	}
 }
 
-func (a *Analyzer) learnedFrom(s *scope, i int, t types.Type) {
-	before := s.vars[i]
-	s.vars[i].valued, s.vars[i].maybe = before.learned(t), false
+func (a *Analyzer) learnedFrom(s *scope, i int, learned valued) {
+	before, t := s.vars[i], learned.typ
+	s.vars[i].valued, s.vars[i].maybe = learned, false
 	if before.maybe || !before.typ.IsNil() && !t.IsNil() && !a.check.Contains(t, before.typ) {
 		s.vars[i].implied()
 		a.settled(s, i, t)
@@ -2521,7 +2524,7 @@ func (a *Analyzer) rememberCondition(as ast.Assign, s *scope) {
 			if ok && (before.maybe || before.typ == narrowed.typ) || !ok && !narrowed.path {
 				continue
 			}
-			a.addFact(facts, fact{subject: subject, variable: narrowed.name, typ: narrowed.typ, truthy: truthy, narrows: true, path: narrowed.path})
+			a.addFact(facts, fact{subject: subject, variable: narrowed.name, typ: narrowed.typ, overflows: narrowed.overflows, truthy: truthy, narrows: true, path: narrowed.path})
 		}
 		s.facts = facts.facts
 		a.release(branch)

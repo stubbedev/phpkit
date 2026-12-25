@@ -4815,6 +4815,24 @@ optionshapes.php:54:7 invalid-argument argument $o of Optionshapes\lst expects a
 optionshapes.php:58:62 invalid-property-assignment-value property $p of Optionshapes\P expects array{a?: int}, array<string, int> given
 optionshapes.php:58:77 invalid-return-statement Optionshapes\P::r returns array<string, int>, declared array{a?: int}
 optionshapes.php:60:62 invalid-return-statement Optionshapes\P::r2 returns array{a: int, z: int}, declared array{a: int}
+overflowedtests.php:21:13 impossible-condition is_float($this->strict) is always false
+overflowedtests.php:55:12 redundant-condition is_int($product) is always true
+overflowedtests.php:93:12 redundant-condition is_int($before) is always true
+overflowedtests.php:91:15 unused-step value of $a after the step is never read
+overflowedtests.php:102:9 impossible-condition $sum === null is always false
+overflowedtests.php:106:12 impossible-condition is_string($sum) is always false
+overflowedtests.php:116:12 impossible-condition in_array($a + $b, [1.5, 2.5], true) is always false
+overflowedtests.php:114:1 too-wide-bool Reference\OverflowedTests\searchedSmall is never true, so its type can be changed to false
+overflowedtests.php:162:16 redundant-condition is_float($copy) is always true
+overflowedtests.php:165:12 redundant-condition is_int($copy) is always true
+overflowedtests.php:196:14 redundant-condition is_int($i) is always true
+overflowedtests.php:202:5 unreachable-code code after if is unreachable
+overflowedtests.php:209:9 impossible-condition $next < 1 is always false
+overflowedtests.php:213:9 switch-type-mismatch a case of type 1 never matches a subject of type int<2, max>
+overflowedtests.php:213:9 impossible-switch-case a case of type 1 never matches the subject, which is int<2, max> here
+overflowedtests.php:217:12 redundant-condition is_numeric($next) is always true
+overflowedtests.php:264:23 useless-cast  converts a value that is already int
+overflowedtests.php:272:12 useless-cast  converts a value that is already int
 pairdivision.php:9:5 missing-iterable-value-type Pairdivision\C::r2 has parameter $v with no value type in iterable type non-empty-array
 pairdivision.php:7:46 mixed-array-access offset 1 accessed on mixed
 pairdivision.php:7:46 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given

@@ -371,7 +371,7 @@ func (a *Analyzer) identity(b ast.Binary, mark int, s *scope) types.Truth {
 	if a.allOf(r, isNull) && a.maybeUnset(b.Left(), mark) || a.allOf(l, isNull) && a.maybeUnset(b.Right(), mark) {
 		return types.MaybeTruthy
 	}
-	truth := a.identical(l, r)
+	truth := a.related(a.evaluated(b.Left(), mark), a.evaluated(b.Right(), mark), a.flow.natively, a.identical)
 	if truth == types.MaybeTruthy && (a.namesRuledOutClass(b.Left(), r, s) || a.namesRuledOutClass(b.Right(), l, s)) {
 		return types.AlwaysFalsy
 	}
@@ -467,12 +467,10 @@ func (a *Analyzer) withoutNativeType(class, property string) bool {
 }
 
 func (a *Analyzer) looseEquality(b ast.Binary, mark int) types.Truth {
-	l, lok := a.evaluatedType(b.Left(), mark)
-	r, rok := a.evaluatedType(b.Right(), mark)
-	if !lok || !rok || a.dynamic(b.Left()) || a.dynamic(b.Right()) {
+	if a.dynamic(b.Left()) || a.dynamic(b.Right()) {
 		return types.MaybeTruthy
 	}
-	return a.looseRelation(l, r)
+	return a.related(a.evaluated(b.Left(), mark), a.evaluated(b.Right(), mark), a.flow.natively, a.looseRelation)
 }
 
 func (a *Analyzer) looseRelation(l, r types.Type) types.Truth {
@@ -511,6 +509,9 @@ func (a *Analyzer) atomsLooselyEqual(x, y types.Type) types.Truth {
 				return ordered(equal, !equal)
 			}
 		}
+	}
+	if isInt(x) && isFloat(y) && beyondFloat(x, y) || isInt(y) && isFloat(x) && beyondFloat(y, x) {
+		return types.AlwaysFalsy
 	}
 	switch enumX, enumY := a.isEnum(x), a.isEnum(y); {
 	case unknownClassString(x) && isBoolean(y):
@@ -716,8 +717,12 @@ func (a *Analyzer) callTruth(e ast.Expr, mark int, s *scope) types.Truth {
 			_, call.held = a.pathType(d.Expr(), s)
 			a.asserting.put(e.ID(), call)
 		}
-		relation := a.relation(arg, target.typ)
-		if relation == types.MaybeTruthy && a.excludesAll(s, assigned(target.arg), arg, target.typ) {
+		tested := a.evaluated(target.arg, mark)
+		if !a.letsOverflowIn(call.declared.member.Param(target.index).Native()) {
+			tested.overflows = inRange
+		}
+		relation := a.related(tested, certain(target.typ), a.flow.natively, a.relation)
+		if relation == types.MaybeTruthy && a.excludesAll(s, assigned(target.arg), a.withOverflow(tested), target.typ) {
 			relation = types.AlwaysFalsy
 		}
 		if target.negated {
@@ -820,7 +825,7 @@ func (a *Analyzer) membershipTruth(args ast.ArgList, mark int) types.Truth {
 	if literal && a.itemComparisonsUndecided(list.At(0).Value(), items) {
 		return types.MaybeTruthy
 	}
-	switch a.membershipRelation(needle, values) {
+	switch a.related(a.evaluated(list.At(0).Value(), mark), certain(values), a.flow.natively, a.membershipRelation) {
 	case types.AlwaysFalsy:
 		return types.AlwaysFalsy
 	case types.AlwaysTruthy:

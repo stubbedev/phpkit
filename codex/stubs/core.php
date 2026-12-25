@@ -378,6 +378,9 @@ function preg_match_all(string $pattern, string $subject, &$matches = null, int 
 /** @return int<0, max> */
 function strlen(string $string): int {}
 
+/** @return int<0, max> */
+function inflate_get_read_len($context) {}
+
 /**
  * @return non-falsy-string|false
  * @pure

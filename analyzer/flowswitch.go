@@ -104,9 +104,9 @@ func (a *Analyzer) caseTruth(m *switched, cond ast.Expr, value valued) decision 
 	if m.settled || a.dynamic(m.subject) || a.dynamic(cond) {
 		return undecidable
 	}
-	d := certainly(a.looseRelation(m.remaining.typ, value.typ))
+	d := certainly(a.related(m.remaining, value, false, a.looseRelation))
 	if d.truth != types.MaybeTruthy && (!m.remaining.certain() || !value.certain()) {
-		d.natively = a.looseRelation(a.orMixed(m.remaining.native), a.orMixed(value.native))
+		d.natively = a.related(m.remaining, value, true, a.looseRelation)
 	}
 	return d
 }
@@ -125,11 +125,11 @@ func (a *Analyzer) refineCase(subject ast.Expr, to valued, s *scope) {
 	if !settled(to.typ) {
 		return
 	}
-	native := to.native
+	native := a.withNativeOverflow(to)
 	if !settled(native) {
 		native = a.arena.Mixed(types.MixedAny)
 	}
-	a.refine(subject, s, refinement{to: to.typ, native: native, exact: true})
+	a.refine(subject, s, refinement{to: a.withOverflow(to), native: native, exact: true})
 }
 
 func (a *Analyzer) matchingCase(subject, value types.Type) types.Type {

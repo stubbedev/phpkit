@@ -710,11 +710,9 @@ toowide.php:64:21 unread-property private property Rules\TooWide\OtherReceiver::
 toowide.php:68:9 non-existent-property property object::$value does not exist
 toowide.php:80:5 too-wide-return-type Rules\TooWide\Returns::sealed never returns string, so it can be removed from the return type
 toowide.php:96:1 too-wide-return-type Rules\TooWide\calledClass never returns string, so it can be removed from the return type
-toowide.php:106:17 redundant-condition is_int($square) is always true
 toowide.php:108:9 impossible-condition $small ** 2 > 81 is always false
 toowide.php:111:9 impossible-condition 3 ** $small < 1 is always false
 toowide.php:114:9 impossible-condition (-$small) ** 3 > 0 is always false
-toowide.php:118:13 redundant-condition is_int($power) is always true
 toowide.php:121:12 too-wide-return-type function never returns null, so it can be removed from the return type
 toowide.php:122:10 too-wide-return-type function never returns string, so it can be removed from the return type
 trailingblank.php:5:1 file-whitespace the file ends with whitespace after ?>, which is sent after the output

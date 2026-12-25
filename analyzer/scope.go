@@ -67,13 +67,14 @@ type variable struct {
 }
 
 type fact struct {
-	subject  string
-	variable string
-	typ      types.Type
-	guard    types.Type
-	truthy   bool
-	narrows  bool
-	path     bool
+	subject   string
+	variable  string
+	typ       types.Type
+	guard     types.Type
+	overflows overflow
+	truthy    bool
+	narrows   bool
+	path      bool
 }
 
 type guard struct {
@@ -434,7 +435,7 @@ func learn(facts []fact, subject string, truthy bool, then, otherwise *scope) []
 			continue
 		}
 		if other, ok := in.get(v.name); !ok || other.maybe {
-			facts = append(facts, fact{subject: subject, variable: v.name, typ: v.typ, truthy: truthy})
+			facts = append(facts, fact{subject: subject, variable: v.name, typ: v.typ, overflows: v.overflows, truthy: truthy})
 		}
 	}
 	return facts
@@ -567,7 +568,7 @@ func (a *Analyzer) correlate(facts *factList, x side) {
 				return
 			}
 			if t.subject != v.name && (!v.path || t.scalar) {
-				a.addFact(facts, fact{subject: t.subject, variable: v.name, typ: v.typ, truthy: t.truthy, path: v.path})
+				a.addFact(facts, fact{subject: t.subject, variable: v.name, typ: v.typ, overflows: v.overflows, truthy: t.truthy, path: v.path})
 			}
 		}
 	}
@@ -590,7 +591,7 @@ func (a *Analyzer) guardedFacts(facts *factList, guards []guard, x side) {
 				return
 			}
 			if g.subject != v.name && (!v.path || g.tellsPaths || isExclusionKey(v.name) || !shared && pathUnder(v.name, g.subject)) {
-				a.addFact(facts, fact{subject: g.subject, variable: v.name, typ: v.typ, guard: g.typ, narrows: v.path || shared && !theirs.maybe, path: v.path})
+				a.addFact(facts, fact{subject: g.subject, variable: v.name, typ: v.typ, overflows: v.overflows, guard: g.typ, narrows: v.path || shared && !theirs.maybe, path: v.path})
 			}
 		}
 	}
@@ -607,9 +608,10 @@ func (a *Analyzer) addFact(facts *factList, f fact) {
 		case !types.Equal(known.typ, f.typ):
 			continue
 		case f.guard.IsNil(), a.check.Contains(known.guard, f.guard):
+			known.overflows |= f.overflows
 			return
 		case a.check.Contains(f.guard, known.guard):
-			known.guard = f.guard
+			known.guard, known.overflows = f.guard, known.overflows|f.overflows
 			return
 		}
 	}
@@ -655,6 +657,9 @@ func (a *Analyzer) joinFacts(own, other *scope) []fact {
 			continue
 		case i != noFact && other.facts[i].typ != f.typ:
 			f.typ = a.arena.WithoutPrefix(f.typ)
+		}
+		if i != noFact {
+			f.overflows |= other.facts[i].overflows
 		}
 		joined = append(joined, f)
 	}
@@ -714,9 +719,9 @@ func (a *Analyzer) when(s *scope, subject string, truthy bool) {
 func (a *Analyzer) assume(s *scope, i int, f fact) {
 	switch {
 	case i >= 0 && (s.vars[i].maybe || f.narrows):
-		a.learnedFrom(s, i, f.typ)
+		a.learnedFrom(s, i, s.vars[i].learned(f.typ).overflowing(f.overflows))
 	case i < 0 && f.path:
-		s.narrowPath(f.variable, documented(f.typ))
+		s.narrowPath(f.variable, documented(f.typ).overflowing(f.overflows))
 	}
 }
 
@@ -737,12 +742,12 @@ func (a *Analyzer) guarded(s *scope, at int, t types.Type) {
 func (a *Analyzer) enforce(s *scope, i int, f fact) {
 	switch {
 	case i < 0 && f.path:
-		s.narrowPath(f.variable, documented(f.typ))
+		s.narrowPath(f.variable, documented(f.typ).overflowing(f.overflows))
 	case i < 0:
 	case s.vars[i].maybe:
-		a.learnedFrom(s, i, f.typ)
+		a.learnedFrom(s, i, s.vars[i].learned(f.typ).overflowing(f.overflows))
 	case f.narrows && !s.vars[i].typ.IsNil():
-		a.learnedFrom(s, i, a.check.Intersect(a.arena, s.vars[i].typ, f.typ))
+		a.learnedFrom(s, i, a.intersected(s.vars[i].valued, documented(f.typ).overflowing(f.overflows)))
 	}
 }
 
@@ -874,7 +879,7 @@ func (s *scope) joinNatives(excluded *scope, join func(x, y types.Type) types.Ty
 	for i := range s.vars {
 		v := &s.vars[i]
 		if other, ok := in.get(v.name); ok && other.native != v.native {
-			v.valued = normalized(v.typ, join(v.native, other.native))
+			v.valued = normalized(v.typ, join(v.native, other.native)).overflowing(v.overflows | other.overflows)
 		}
 	}
 }

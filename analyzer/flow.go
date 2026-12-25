@@ -106,7 +106,7 @@ func (a *Analyzer) settle(e ast.Expr, s *scope) types.Type {
 	}
 	a.sources = outer
 	sources := a.takeSourced()
-	v := normalized(t, a.nativeOf(e, t, sources, mark, s))
+	v := a.valueOf(e, t, sources, mark, s)
 	t, truth := a.conclude(e, t, mark, s)
 	v = a.concluded(v, t, truth)
 	if a.rec != nil && sources.resolved > 0 {
@@ -156,7 +156,7 @@ func (a *Analyzer) writeAgain(e ast.Expr, taken evaluation, s *scope) {
 	case !steps:
 		a.assign(ast.Narrow[ast.Assign](e).Target(), taken.valued, s)
 	case e.Kind() == ast.KindPostfix:
-		a.assign(operand, taken.each(func(t types.Type) types.Type { return a.stepped(op, t) }), s)
+		a.assign(operand, a.steppedValue(op, taken.valued), s)
 	default:
 		a.assign(operand, taken.valued, s)
 	}
@@ -209,7 +209,7 @@ func (a *Analyzer) step(operand ast.Expr, op token.Kind, s *scope) {
 		name := ast.VariableName(a.src.Text, v)
 		if current, ok := s.get(name); ok {
 			a.provenStep(op, operand, current.typ, s)
-			next := current.each(func(t types.Type) types.Type { return a.stepped(op, t) })
+			next := a.steppedValue(op, current.valued)
 			s.set(name, next)
 			a.mixedAssigned(operand, next.typ, s)
 			a.referenceWritten(name, operand.Span(), s)
@@ -222,17 +222,28 @@ func (a *Analyzer) step(operand ast.Expr, op token.Kind, s *scope) {
 	held := a.quietly(operand, s)
 	a.rec = rec
 	a.provenStep(op, operand, held.typ, s)
-	next := held.each(func(t types.Type) types.Type { return a.stepped(op, t) })
+	next := a.steppedValue(op, held)
 	a.propertyModified(operand, s)
 	a.overwrite(operand, next, s)
 	a.mixedAssigned(operand, next.typ, s)
 }
 
+func stepOperator(op token.Kind) token.Kind {
+	if op == token.Decrement {
+		return token.Minus
+	}
+	return token.Plus
+}
+
+func (a *Analyzer) steppedValue(op token.Kind, v valued) valued {
+	return v.each(func(t types.Type) types.Type { return a.stepped(op, t) }).overflowing(a.stepOverflows(op, v))
+}
+
 func (a *Analyzer) stepped(op token.Kind, t types.Type) types.Type {
 	one := a.arena.IntLit(1)
-	by, step := token.Plus, consteval.Increment
+	by, step := stepOperator(op), consteval.Increment
 	if op == token.Decrement {
-		by, step = token.Minus, consteval.Decrement
+		step = consteval.Decrement
 	}
 	if a.allOf(t, isNumber) {
 		return a.arithmetic(by, t, one)
