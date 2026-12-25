@@ -33,3 +33,4 @@ psalm vendor/symfony/error-handler/Resources/views/traces.html.php 13 mixed-assi
 psalm vendor/symfony/error-handler/Resources/views/traces.html.php 41 mixed-assignment templatemethod.php
 psalm vendor/laravel/framework/src/Illuminate/Http/Client/PendingRequest.php 1102 redundant-condition caughtmethod.php
 psalm vendor/laravel/framework/src/Illuminate/Http/Resources/JsonApi/Concerns/ResolvesJsonApiElements.php 454 invalid-argument referencedkey.php
+psalm vendor/laravel/framework/src/Illuminate/Http/Resources/JsonApi/Concerns/ResolvesJsonApiElements.php 454 mixed-array-offset referencedkey.php

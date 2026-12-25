@@ -178,11 +178,15 @@ func (a *Analyzer) documents(doc ast.Span, text string) bool {
 }
 
 func (a *Analyzer) mixedKey(array, key types.Type, d ast.ArrayDimFetch, s *scope) {
-	if d.Dim().IsNil() || !a.reports(codes(MixedArrayOffset)) || !isUnknown(array) && !a.allOf(array, isArray) ||
+	if d.Dim().IsNil() || !a.reports(codes(MixedArrayOffset)) || !isUnknown(array) && !a.anyOf(array, a.keyedByOffset) ||
 		!isUnknown(key) && !a.sumsUntyped(d.Dim(), s) || a.passedBefore(d.Dim(), s) || a.flow.mixed.lost || !a.insideKnownClass() {
 		return
 	}
 	a.report(named(MixedArrayOffset, d.Span(), d.Array().Span().Text(a.src.Text)))
+}
+
+func (a *Analyzer) keyedByOffset(atom types.Type) bool {
+	return !isNull(atom) && a.offsetAccessible(atom)
 }
 
 func (a *Analyzer) mixedItemKey(key types.Type, array ast.Span) {

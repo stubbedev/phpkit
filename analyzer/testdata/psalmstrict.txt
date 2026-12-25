@@ -336,12 +336,15 @@ offsetarguments.php:67:12 absent-coalesced-offset $lines['first'] on the left si
 offsetarguments.php:72:11 invalid-offset-unset offset 'first' cannot be unset on App\OffsetArguments\Lines
 offsetarguments.php:82:12 invalid-argument argument $offset of App\OffsetArguments\Lines::offsetGet expects int, 'first' given
 offsetarguments.php:82:12 invalid-argument argument $offset of App\OffsetArguments\Lines::offsetSet expects int|null, 'first' given
+offsetarguments.php:87:5 mixed-array-offset the key used on $lines has an unknown type
 offsetarguments.php:87:12 invalid-argument argument $offset of App\OffsetArguments\Lines::offsetSet expects int|null, mixed given
 offsetarguments.php:87:5 invalid-argument argument $value of App\OffsetArguments\Lines::offsetSet expects string, mixed given
 offsetarguments.php:88:10 mixed-conversion echo cannot convert mixed
 offsetarguments.php:87:5 mixed-assignment $lines[$key] takes a value whose type is unknown
 offsetarguments.php:95:5 invalid-argument argument $info of SplObjectStorage::offsetSet expects int, string given
+offsetarguments.php:102:15 mixed-array-offset the key used on $visited has an unknown type
 offsetarguments.php:102:24 invalid-argument argument $object of SplObjectStorage::offsetExists expects object, mixed given
+offsetarguments.php:105:5 mixed-array-offset the key used on $visited has an unknown type
 offsetarguments.php:105:14 invalid-argument argument $object of SplObjectStorage::offsetSet expects object|null, mixed given
 offsetarguments.php:111:13 invalid-argument argument $key of ArrayObject::offsetSet expects string|null, int given
 offsetarguments.php:118:13 invalid-argument argument $offset of App\OffsetArguments\Lines::offsetSet expects int|null, 'first' given
@@ -577,6 +580,37 @@ unknownclasses.php:67:20 string-as-class the string string names a class without
 unknownclasses.php:72:42 mixed-method-call method __construct() called on class-string
 unknownclasses.php:84:20 mixed-method-call method __construct() called on object
 unknownclasses.php:89:20 mixed-method-call method __construct() called on mixed
+unknownkeys.php:17:23 possibly-invalid-array-offset array key $at might have the invalid type mixed
+unknownkeys.php:17:16 mixed-array-offset the key used on $lines has an unknown type
+unknownkeys.php:17:16 invalid-array-access offset mixed accessed on list<string>|false
+unknownkeys.php:23:23 possibly-invalid-array-offset array key $at might have the invalid type mixed
+unknownkeys.php:23:16 mixed-array-offset the key used on $lines has an unknown type
+unknownkeys.php:23:16 possibly-undefined-array-index offset mixed might not exist on list<string>|null
+unknownkeys.php:29:23 possibly-invalid-array-offset array key $at might have the invalid type mixed
+unknownkeys.php:29:16 mixed-array-offset the key used on $lines has an unknown type
+unknownkeys.php:34:16 mixed-array-offset the key used on $this->text has an unknown type
+unknownkeys.php:39:22 mixed-array-offset the key used on $this->text has an unknown type
+unknownkeys.php:44:9 mixed-array-offset the key used on $this->text has an unknown type
+unknownkeys.php:44:9 invalid-offset-write offset mixed cannot be written to string
+unknownkeys.php:46:9 invalid-return-statement Fixtures\UnknownKeys\Reader::replacesCharacter returns mixed, declared string
+unknownkeys.php:52:16 possibly-invalid-array-offset array key $at might have the invalid type mixed
+unknownkeys.php:52:9 mixed-array-offset the key used on $lines has an unknown type
+unknownkeys.php:52:9 invalid-array-access offset mixed accessed on list<string>|false
+unknownkeys.php:59:9 mixed-array-access offset mixed accessed on mixed
+unknownkeys.php:59:9 mixed-array-offset the key used on $lines has an unknown type
+unknownkeys.php:67:16 mixed-array-offset the key used on $counts has an unknown type
+unknownkeys.php:67:24 invalid-argument argument $offset of ArrayAccess::offsetGet expects string, mixed given
+unknownkeys.php:67:9 possibly-invalid-return-statement Fixtures\UnknownKeys\Reader::count returns int|null, declared int
+unknownkeys.php:65:61 invalid-return-declaration Fixtures\UnknownKeys\Reader::count declares the return type int but returns int|null
+unknownkeys.php:73:9 mixed-array-offset the key used on $counts has an unknown type
+unknownkeys.php:73:17 invalid-argument argument $object of WeakMap::offsetSet expects object|null, mixed given
+unknownkeys.php:79:16 invalid-array-access offset int accessed on list<string>|false
+unknownkeys.php:89:9 mixed-array-access offset string accessed on mixed
+unknownkeys.php:96:9 mixed-array-access offset [] accessed on mixed
+unknownkeys.php:108:16 invalid-array-access offset mixed accessed on int
+unknownkeys.php:108:9 invalid-return-statement Fixtures\UnknownKeys\Reader::digit returns mixed, declared int
+unknownkeys.php:115:16 undefined-array-index offset mixed does not exist on null
+unknownkeys.php:120:16 invalid-array-access offset mixed accessed on stdClass
 unknownobjects.php:7:5 untyped-class-constant constant App\UnknownObjects\Known::K has no declared type
 unknownobjects.php:14:17 non-existent-class class App\UnknownObjects\Lost does not exist
 unknownobjects.php:14:17 uninitialized-property property App\UnknownObjects\Holder::$lost has no default value and the constructor does not always set it
