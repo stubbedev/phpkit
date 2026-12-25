@@ -35,9 +35,15 @@ func (a *Analyzer) traversedOn(e ast.Expr, t types.Type, s *scope) {
 // generatorHandled follows what is done with a generator, and tells whether it
 // may be past where that can be done.
 func (a *Analyzer) generatorHandled(e ast.Expr, t types.Type, does handling, s *scope) (past bool) {
+	if !a.followsValues() || a.peeking() {
+		return false
+	}
 	key, ok := a.valueHolder(e)
+	if !ok {
+		return false
+	}
 	can, items := a.handleable(t)
-	if !ok || items || !a.followsValues() || a.peeking() || can&does == 0 {
+	if items || can&does == 0 {
 		return false
 	}
 	past = s.met(key)&does != 0
