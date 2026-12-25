@@ -488,6 +488,9 @@ func (a *Analyzer) asserted(call asserting, site callSite, argTypes []types.Type
 			if matched.param.name != assertion.Target() || autoload && (constantText(matched.arg.typ) || negated && isUnknown(matched.arg.typ)) {
 				continue
 			}
+			if a.infersFromValidParts() && assertion.Type().Kind() == types.KindString && assertion.Equality() && isUnknown(matched.arg.typ) && a.cb.Builtin(m.File()) {
+				continue
+			}
 			target := a.assertedType(call.declared, assertion, given)
 			target.arg, target.given, target.native, target.negated = matched.arg.value, matched.arg.typ, matched.param.native, negated
 			a.flow.asserted = append(a.flow.asserted, target)

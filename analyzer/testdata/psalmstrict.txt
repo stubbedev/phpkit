@@ -290,6 +290,12 @@ failures.php:13:17 possibly-invalid-argument argument $text of App\Failures\take
 failures.php:14:17 possibly-invalid-argument argument $text of App\Failures\takesString expects string, non-empty-string|false given
 failures.php:15:17 possibly-invalid-argument argument $text of App\Failures\takesString expects string, non-empty-string|false given
 failures.php:20:12 possibly-invalid-function-call invoking (Closure(): 1)|null, which might not be callable
+filetests.php:7:26 invalid-argument argument $filename of is_executable expects string, mixed given
+filetests.php:7:5 invalid-return-statement FileTests\executable returns mixed, declared string
+filetests.php:12:24 invalid-argument argument $filename of is_readable expects string, mixed given
+filetests.php:12:5 invalid-return-statement FileTests\readable returns mixed, declared string
+filetests.php:31:21 invalid-argument argument $filename of is_writable expects string, mixed given
+filetests.php:32:9 invalid-return-statement FileTests\joined returns mixed, declared string
 forgottengetters.php:61:16 possibly-null-method-call method format() called on PsalmStrict\ForgottenGetters\Style|null, which might be null
 forgottentests.php:7:58 mixed-array-access offset 'a' accessed on mixed
 forgottentests.php:8:78 mixed-array-access offset string accessed on mixed
