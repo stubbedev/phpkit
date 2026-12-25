@@ -404,3 +404,7 @@ psalm vendor/guzzlehttp/psr7/src/Stream.php 43 DocblockTypeContradiction nonreso
 psalm vendor/symfony/console/Output/StreamOutput.php 45 DocblockTypeContradiction nonresources.php
 psalm vendor/laravel/framework/src/Illuminate/Collections/Collection.php 593 UndefinedMagicMethod highorder.php
 psalm vendor/symfony/console/Formatter/OutputFormatter.php 270 PossiblyNullArgument brokenlines.php
+psalm vendor/laravel/framework/src/Illuminate/Support/helpers.php 339 PossiblyInvalidOperand evaluatedclosures.php
+psalm vendor/laravel/framework/src/Illuminate/Http/Client/PendingRequest.php 1341 InvalidReturnType evaluatedclosures.php
+psalm vendor/laravel/framework/src/Illuminate/Http/Client/PendingRequest.php 1345 InvalidReturnStatement evaluatedclosures.php
+psalm vendor/laravel/framework/src/Illuminate/Http/Resources/JsonApi/RelationResolver.php 66 InvalidReturnStatement evaluatedclosures.php
