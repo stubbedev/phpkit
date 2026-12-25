@@ -324,7 +324,7 @@ func (a *Analyzer) applying(m codex.Member, assertion codex.Assertion, want code
 }
 
 func (a *Analyzer) implies(assertion codex.Assertion, want codex.AssertKind) bool {
-	return opposite(assertion.Kind(), want) && (!assertion.Equality() || a.features&FeatureIgnoreClosedResources != 0 && assertion.Type().Kind() == types.KindResource)
+	return opposite(assertion.Kind(), want) && (!assertion.Equality() || a.features&FeatureFollowResources != 0 && assertion.Type().Kind() == types.KindResource)
 }
 
 func (a *Analyzer) memberAssertions(call asserting, site callSite, argTypes []types.Type, s *scope, want codex.AssertKind) {

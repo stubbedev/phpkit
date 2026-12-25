@@ -14,7 +14,7 @@ func (a *Analyzer) argumentsWritten(d declared, args []argument, s *scope) {
 	a.callbacksCalled(d, args, s)
 	a.codeRan(d, args, s)
 	a.valuesHanded(d, args, s)
-	a.resourcesUsed(d, args, s)
+	a.resourcesClosed(d, args, s)
 	a.referencesLent(d, args, s)
 	a.referencesKept(d, args, s)
 	if !d.ok || keepsFluentArguments(d) {

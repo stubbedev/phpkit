@@ -349,6 +349,12 @@ function array_map(?callable $callback, array $array, array ...$arrays): array {
 /** @return true|null */
 function newrelic_disable_autorum() {}
 
+/** @param resource|closed-resource $resource */
+function get_resource_id($resource): int {}
+
+/** @param resource|closed-resource $resource */
+function get_resource_type($resource): string {}
+
 /**
  * @template TKey of array-key
  * @template TValue

@@ -75,6 +75,20 @@ checkedassignments.php:97:34 possibly-invalid-array-offset array key $option mig
 checkedassignments.php:97:20 mixed-array-offset the key used on self::OPTIONS has an unknown type
 checkedassignments.php:96:9 mixed-assignment $option takes a value whose type is unknown
 checkedassignments.php:105:9 mixed-assignment $group takes a value whose type is unknown
+closedresources.php:9:12 invalid-argument argument $stream of fwrite expects resource, closed-resource given
+closedresources.php:18:12 possibly-invalid-argument argument $stream of fwrite expects resource, closed-resource|resource given
+closedresources.php:29:12 invalid-argument argument $stream of rewind expects resource, closed-resource given
+closedresources.php:46:12 possibly-invalid-argument argument $stream of rewind expects resource, closed-resource|resource given
+closedresources.php:48:5 possibly-invalid-return-statement App\ClosedResources\recovered returns closed-resource|resource, declared resource
+closedresources.php:34:4 invalid-return-declaration App\ClosedResources\recovered declares the return type resource but returns closed-resource|resource
+closedresources.php:63:16 possibly-invalid-argument argument $stream of fclose expects resource, closed-resource|resource given
+closedresources.php:72:11 invalid-argument argument $h of App\ClosedResources\store expects resource, closed-resource given
+closedresources.php:79:13 invalid-argument argument $dir_handle of readdir expects resource|null, closed-resource given
+closedresources.php:91:23 invalid-property-assignment-value property $handle of App\ClosedResources\Lock expects resource, closed-resource given
+closedresources.php:96:16 invalid-property-assignment-value property $handle of App\ClosedResources\Lock expects resource, closed-resource given
+closedresources.php:97:16 invalid-argument argument $stream of fwrite expects resource, closed-resource given
+closedresources.php:114:16 possibly-invalid-argument argument $stream of fclose expects resource, closed-resource|resource given
+closedresources.php:164:14 disallowed-construct the short ternary operator is not allowed
 closurereturns.php:9:32 invalid-return-statement function returns mixed, declared int
 closurereturns.php:10:12 invalid-argument argument $string of strlen expects string, int given
 closurereturns.php:14:12 invalid-argument argument $string of strlen expects string, list<int> given

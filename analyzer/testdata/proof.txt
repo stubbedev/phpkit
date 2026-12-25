@@ -422,7 +422,7 @@ handedresources.php:10:9 missing-throws-docblock HandedResources\open can throw 
 handedresources.php:45:1 spent-value $h is left holding a resource that may be closed, and whatever reads it next cannot use that
 handedresources.php:51:5 unproven-call nothing shows that fwrite accepts these arguments
 handedresources.php:58:5 unproven-call nothing shows that HandedResources\write accepts these arguments
-handedresources.php:65:5 unproven-call nothing shows that HandedResources\write accepts these arguments
+handedresources.php:65:11 invalid-argument argument $h of HandedResources\write expects resource, closed-resource given
 handedresources.php:71:10 spent-value $h holds a resource that may be closed when the closure runs again
 handedresources.php:75:5 unproven-call nothing shows that fwrite accepts these arguments
 handedresources.php:81:10 spent-value $h holds a resource that may be closed when the closure runs again
@@ -431,12 +431,13 @@ handedresources.php:92:5 unproven-call nothing shows that fwrite accepts these a
 handedresources.php:99:5 unproven-call nothing shows that fwrite accepts these arguments
 handedresources.php:107:5 unproven-call nothing shows that fwrite accepts these arguments
 handedresources.php:120:5 unproven-call nothing shows that fwrite accepts these arguments
-handedresources.php:128:5 unproven-call nothing shows that fwrite accepts these arguments
+handedresources.php:128:12 invalid-argument argument $stream of fwrite expects resource, closed-resource given
 handedresources.php:146:5 spent-value $this->h is left holding a resource that may be closed, and whatever reads it next cannot use that
 handedresources.php:165:5 unproven-call nothing shows that fclose accepts these arguments
 handedresources.php:173:5 unproven-call nothing shows that fwrite accepts these arguments
 handedresources.php:180:5 unproven-call nothing shows that fwrite accepts these arguments
 handedresources.php:188:12 spent-value HandedResources\returnsClosed hands on a resource that may be closed
+handedresources.php:188:5 invalid-return-statement HandedResources\returnsClosed returns closed-resource, declared resource
 handedresources.php:196:1 missing-parameter-type HandedResources\untyped has parameter $h with no type
 handedresources.php:198:12 invalid-argument argument $stream of fclose expects resource, mixed given
 handedresources.php:205:5 unproven-call nothing shows that fwrite accepts these arguments
@@ -861,15 +862,17 @@ passedresources.php:30:37 unproven-call nothing shows that fwrite accepts these 
 passedresources.php:32:42 unproven-call nothing shows that fwrite accepts these arguments
 passedresources.php:34:36 unnecessary-nullsafe ?-> on PassedResources\S is unnecessary: use -> instead
 passedresources.php:34:50 unproven-call nothing shows that fwrite accepts these arguments
-passedresources.php:36:56 unproven-call nothing shows that fwrite accepts these arguments
+passedresources.php:36:63 invalid-argument argument $stream of fwrite expects resource, closed-resource given
 passedresources.php:36:29 unread-variable variable $b is never read
 passedresources.php:38:89 spent-value $a->h is left holding a resource that may be closed, and whatever reads it next cannot use that
 passedresources.php:43:49 unproven-call nothing shows that fwrite accepts these arguments
 passedresources.php:45:69 spent-value $kept is left holding a resource that may be closed, and whatever reads it next cannot use that
-possiblyclosed.php:19:5 unproven-call nothing shows that fwrite accepts these arguments
+possiblyclosed.php:7:9 impossible-condition is_resource($a) is always false
+possiblyclosed.php:10:14 impossible-condition is_resource($a) is always false
+possiblyclosed.php:19:12 possibly-invalid-argument argument $stream of fwrite expects resource, closed-resource|resource given
 possiblyclosed.php:14:20 unused-local-parameter PossiblyClosed\maybe never uses its parameter $b
-possiblyclosed.php:28:9 unproven-call nothing shows that fwrite accepts these arguments
-possiblyclosed.php:29:9 unproven-call nothing shows that fclose accepts these arguments
+possiblyclosed.php:28:16 possibly-invalid-argument argument $stream of fwrite expects resource, closed-resource|resource given
+possiblyclosed.php:29:16 possibly-invalid-argument argument $stream of fclose expects resource, closed-resource|resource given
 privatelykept.php:15:20 redundant-isset $this->input in isset() is always set and never null
 privatelykept.php:31:59 spent-value $this->input is left holding a resource that may be closed, and whatever reads it next cannot use that
 privatelykept.php:43:31 spent-value $this->input is left holding a resource that may be closed, and whatever reads it next cannot use that
@@ -1040,8 +1043,7 @@ rough.php:284:1 missing-iterable-value-type Rough\stringified has parameter $a w
 rough.php:286:12 invalid-operand . on 'x' and array
 rough.php:291:13 object-to-string-conversion interpolation cannot convert object to a string
 rough.php:297:12 possibly-invalid-argument argument $stream of fclose expects resource, resource|false given
-rough.php:298:12 unproven-call nothing shows that fgets accepts these arguments
-rough.php:298:18 possibly-invalid-argument argument $stream of fgets expects resource, closed-resource|false given
+rough.php:298:18 invalid-argument argument $stream of fgets expects resource, closed-resource|false given
 rough.php:298:5 possibly-invalid-return-statement Rough\closedResource returns string|false, declared string
 rough.php:307:12 missing-throws-docblock Rough\generatorReturn can throw Exception, which it does not declare
 rough.php:317:14 missing-throws-docblock Rough\closedGenerator can throw Exception, which it does not declare
@@ -1065,7 +1067,7 @@ rough.php:397:5 invalid-return-statement Rough\assigned returns mixed, declared 
 rough.php:400:1 missing-type-arguments Rough\weakMap has parameter $map with generic WeakMap but no type arguments
 rough.php:402:5 invalid-return-statement Rough\weakMap returns mixed, declared int
 rough.php:409:9 invalid-return-statement function returns 'text', declared int
-rough.php:423:35 unproven-call nothing shows that fgets accepts these arguments
+rough.php:423:41 invalid-argument argument $stream of fgets expects resource, closed-resource given
 scopes.php:9:1 missing-type-arguments Scopes\rebound has parameter $builtin with generic ArrayObject but no type arguments
 scopes.php:14:5 unproven-call nothing shows that Closure::bindTo accepts these arguments
 scopes.php:15:5 unused-pure-result calling bind on its own has no effect: it is pure and its result is not used
@@ -1073,17 +1075,18 @@ scopes.php:15:5 unproven-call nothing shows that Closure::bind accepts these arg
 scopes.php:16:5 unused-pure-result calling bind on its own has no effect: it is pure and its result is not used
 scopes.php:18:5 unproven-call nothing shows that Closure::call accepts these arguments
 sharedresources.php:10:9 missing-throws-docblock SharedResources\open can throw RuntimeException, which it does not declare
-sharedresources.php:20:5 unproven-call nothing shows that fwrite accepts these arguments
-sharedresources.php:28:5 unproven-call nothing shows that fwrite accepts these arguments
-sharedresources.php:29:5 unproven-call nothing shows that fclose accepts these arguments
-sharedresources.php:46:9 unproven-call nothing shows that fwrite accepts these arguments
+sharedresources.php:20:12 invalid-argument argument $stream of fwrite expects resource, closed-resource given
+sharedresources.php:28:12 invalid-argument argument $stream of fwrite expects resource, closed-resource given
+sharedresources.php:29:12 invalid-argument argument $stream of fclose expects resource, closed-resource given
+sharedresources.php:46:16 invalid-argument argument $stream of fwrite expects resource, closed-resource given
 sharedresources.php:47:5 spent-value $this->h is left holding a resource that may be closed, and whatever reads it next cannot use that
-sharedresources.php:53:9 unproven-call nothing shows that fwrite accepts these arguments
+sharedresources.php:53:16 invalid-argument argument $stream of fwrite expects resource, closed-resource given
 sharedresources.php:54:5 spent-value $this->h is left holding a resource that may be closed, and whatever reads it next cannot use that
 sharedresources.php:63:5 unproven-call nothing shows that fwrite accepts these arguments
 sharedresources.php:79:5 overwritten-assignment value assigned to $b is overwritten before it is read
-sharedresources.php:157:10 spent-value $a holds a resource that may be closed when the closure runs again
-sharedresources.php:161:5 unproven-call nothing shows that fwrite accepts these arguments
+sharedresources.php:98:9 impossible-condition is_resource($b) is always false
+sharedresources.php:160:10 spent-value $a holds a resource that may be closed when the closure runs again
+sharedresources.php:164:5 unproven-call nothing shows that fwrite accepts these arguments
 splittexts.php:5:80 undefined-array-index offset 2 does not exist on array{string, string}
 splittexts.php:5:123 invalid-operand . on string and mixed
 splittexts.php:8:41 unproven-offset nothing shows that the offset 1 exists on non-empty-list<string>

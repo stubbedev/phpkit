@@ -318,7 +318,7 @@ func (c *Checker) atom(y, x Type) bool {
 	case KindArrayKey:
 		return arrayKeyKinds.has(x.Kind())
 	case KindResource:
-		return x.Kind() == KindResource && (y.Resource() == AnyResource || y.Resource() == x.Resource())
+		return x.Kind() == KindResource && (y.Resource() == x.Resource() || y.Resource() == AnyResource && x.Resource() == OpenResource)
 	case KindObject:
 		if !objectKinds.has(x.Kind()) && (x.Kind() != KindCallable || x.Form() != Closure) {
 			return false

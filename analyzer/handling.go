@@ -195,7 +195,11 @@ func (a *Analyzer) valuesHanded(d declared, args []argument, s *scope) {
 		}
 		var keyBuf [aliasBuffer]string
 		for _, key := range a.appendHolders(keyBuf[:0], arg.value, items) {
-			a.valueHanded(key, a.handling(d, args, i).of(can), arg.span, d, s)
+			does := a.handling(d, args, i).of(can)
+			if a.refusesClosed(d, args, i) {
+				does &^= operates
+			}
+			a.valueHanded(key, does, arg.span, d, s)
 		}
 	}
 }
@@ -304,7 +308,7 @@ func (a *Analyzer) builtinHandling(d declared, args []argument, i int, p codex.P
 		return traverses
 	case d.kind == FunctionCall && i == closedArg && closesResource[d.member.Name()]:
 		return handlesResource
-	case d.kind == FunctionCall && takesClosedResource[d.member.Name()]:
+	case a.anyOf(typ, closedResource):
 		return 0
 	case a.anyOf(typ, isResource):
 		return operates

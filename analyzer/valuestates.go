@@ -82,7 +82,7 @@ func (s *scope) leaveStates(key string) {
 // capturedReplaced leaves the states of the variables that a closure of the
 // function captures by reference, since it may have given them another value.
 func (a *Analyzer) capturedReplaced(s *scope) {
-	if !slices.ContainsFunc(s.vars, func(v variable) bool { return isValueStateKey(v.name) }) {
+	if !slices.ContainsFunc(s.vars, func(v variable) bool { return isValueStateKey(v.name) || a.anyOf(v.typ, closedResource) }) {
 		return
 	}
 	a.capturedWrites()

@@ -67,7 +67,7 @@ const (
 	FeatureKeepArraysApart
 	FeatureSealShapes
 	FeatureReportCastKeys
-	FeatureIgnoreClosedResources
+	FeatureFollowResources
 	FeatureCheckForeachReferences
 	FeatureCheckDurations
 	FeatureReportUnusedParameters
@@ -165,7 +165,7 @@ func (c *Config) EnableStrictRules() {
 }
 
 func (c *Config) EnablePsalmRules() {
-	c.Features |= FeatureReportPurityOverrides | FeatureIgnoreClosedResources | FeatureCheckForeachReferences |
+	c.Features |= FeatureReportPurityOverrides | FeatureFollowResources | FeatureCheckForeachReferences |
 		FeatureReportMagicMethods | FeatureReportMagicProperties | FeatureReportBuiltinFailures | FeatureCheckCallableUnions |
 		FeatureInferFromValidParts | FeatureReportConditionsOnce | FeatureCheckInstantiatedTypes | FeatureCheckListsAmongShapes
 	c.Extenders = append(slices.Clone(c.Extenders), RuntimeValues)

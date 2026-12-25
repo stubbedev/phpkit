@@ -125,7 +125,10 @@ final class Reopens
     }
 }
 
-/** @param resource $h */
+/**
+ * @param resource|closed-resource $h
+ * @param-out resource $h
+ */
 function reopen(&$h): void
 {
     $h = open();
