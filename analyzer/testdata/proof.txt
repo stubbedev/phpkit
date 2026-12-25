@@ -720,6 +720,18 @@ leftbyerrors.php:119:9 missing-throws-docblock LeftByErrors\rethrowsAll can thro
 leftbyerrors.php:125:12 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 methodguards.php:36:9 non-existent-method method MethodGuards\Service::prepare() does not exist
 methodguards.php:42:13 non-existent-method method MethodGuards\Service::finish() does not exist
+operandparts.php:4:58 unproven-operand nothing shows that - can be applied to array<int>|int
+operandparts.php:4:58 possible-integer-overflow 0 - array<int>|int can leave the integer range and become a float
+operandparts.php:4:49 mixed-conversion (string) cannot convert mixed
+operandparts.php:6:58 unproven-operand nothing shows that ~ can be applied to array<int>|int
+operandparts.php:9:69 unproven-operand nothing shows that + can be applied to array<int>|int and array<int>|int
+operandparts.php:9:69 possible-integer-overflow array<int>|int + array<int>|int can leave the integer range and become a float
+operandparts.php:11:99 unproven-operand nothing shows that - can be applied to array-key and 1
+operandparts.php:11:99 possible-integer-overflow array-key - 1 can leave the integer range and become a float
+operandparts.php:13:90 unproven-operand nothing shows that -- can be applied to array-key
+operandparts.php:13:90 possible-integer-overflow array-key - 1 can leave the integer range and become a float
+operandparts.php:24:127 unproven-operand nothing shows that + can be applied to __benevolent<array|float|int> and array<int>|int
+operandparts.php:24:127 possible-integer-overflow __benevolent<array|float|int> + array<int>|int can leave the integer range and become a float
 passedreferences.php:7:5 kept-reference PassedReferences\Impl::keep keeps a reference to its parameter $v, which PassedReferences\Keeper::keep does not do
 passedreferences.php:13:5 kept-reference PassedReferences\Sub::keep keeps a reference to its parameter $v, which PassedReferences\Base::keep does not do
 passedreferences.php:19:5 kept-reference PassedReferences\Override::keep keeps a reference to its parameter $v, which PassedReferences\Plain::keep does not do

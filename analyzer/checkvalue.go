@@ -716,14 +716,12 @@ func (a *Analyzer) operands(op token.Kind, l, r types.Type, at ast.Span) {
 		a.report(invalid)
 		return
 	}
-	if op == token.Pow {
-		a.provenPower(l, r, at)
-	}
 	left, right := a.operandsToCheck(op, l, r)
 	keep := a.operandOf(op)
 	if a.operationFails(op, a.operandToCheck(left, keep), a.operandToCheck(right, keep)) {
 		l, r = left, right
 	} else if op != token.Plus || !a.partlyAdds(l, r) {
+		a.provenOperands(op, l, r, at)
 		return
 	}
 	invalid.types = [2]types.Type{shownOperand(given[0], l), shownOperand(given[1], r)}
@@ -1518,15 +1516,18 @@ func (a *Analyzer) unaryOperand(u ast.Unary, given types.Type) {
 		a.report(typed(InvalidUnaryOperand, u.Span(), u.Op().Text(), given))
 		return
 	}
-	check := a.arithmeticOperand
+	check, surely := a.arithmeticOperand, a.surelyNumeric
 	if u.Op() == token.Tilde {
 		check = func(atom types.Type) bool {
 			return isNumber(atom) || isString(atom) || atom.Kind() == types.KindArrayKey
 		}
+		surely = check
 	}
 	if !a.anyOf(a.toCheck(t, check), check) {
 		a.report(typed(InvalidUnaryOperand, u.Span(), u.Op().Text(), given))
+		return
 	}
+	a.provenOperand(u.Op(), t, surely, u.Span())
 }
 
 func (a *Analyzer) stepOperand(op token.Kind, t types.Type, at ast.Span) {
@@ -1541,7 +1542,11 @@ func (a *Analyzer) stepOperand(op token.Kind, t types.Type, at ast.Span) {
 	if a.strict&StrictNulls == 0 && t.IsUnion() && !steps(a.arena.Null()) {
 		t = a.without(t, types.KindNull)
 	}
-	if isUnknown(t) || !a.misfits(a.toCheck(t, steps), steps) {
+	if isUnknown(t) {
+		return
+	}
+	if !a.misfits(a.toCheck(t, steps), steps) {
+		a.provenOperand(op, t, func(atom types.Type) bool { return atom.Kind() != types.KindArrayKey && steps(atom) }, at)
 		return
 	}
 	a.report(typed(InvalidStepOperand, at, op.Text(), t))

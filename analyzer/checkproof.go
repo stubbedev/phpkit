@@ -31,6 +31,7 @@ const (
 	msgUnprovenText    = "%s is converted to a string, which warns for NAN"
 	msgUnprovenCast    = "%s turns %s into an int, which can leave the integer range"
 	msgUnprovenOperand = "nothing shows that %s can be applied to %s and %s"
+	msgUnprovenUnary   = "nothing shows that %s can be applied to %s"
 	msgUnprovenWrite   = "nothing shows that the readonly property %s::$%s is not set yet"
 	msgReferencedWrite = "a write through a reference leaves %s holding %s, declared %s"
 )
@@ -385,12 +386,38 @@ func (a *Analyzer) provenWrite(p ast.PropertyFetch, name string, s *scope) {
 	s.dropPath(unsetKey + name)
 }
 
-func (a *Analyzer) provenPower(base, exponent types.Type, at ast.Span) {
-	if !a.reports(codes(UnprovenOperand)) || a.allOf(base, a.arithmeticOperand) && a.allOf(exponent, a.arithmeticOperand) {
+func (a *Analyzer) provenOperands(op token.Kind, l, r types.Type, at ast.Span) {
+	if !a.reports(codes(UnprovenOperand)) || a.allOf(l, a.surelyNumeric) && a.allOf(r, a.surelyNumeric) || a.operatesOnItself(op, l, r) {
 		return
 	}
-	if _, _, overloaded := a.numberObjectOperation(token.Pow, base, exponent); !overloaded {
-		a.breach(UnprovenOperand, at, msgUnprovenOperand, token.Pow.Text(), base, exponent)
+	if _, _, overloaded := a.numberObjectOperation(op, l, r); !overloaded {
+		a.breach(UnprovenOperand, at, msgUnprovenOperand, op.Text(), l, r)
+	}
+}
+
+func (a *Analyzer) operatesOnItself(op token.Kind, l, r types.Type) bool {
+	switch op {
+	case token.Plus:
+		return a.allOf(l, isArray) && a.allOf(r, isArray)
+	case token.Ampersand, token.BitwiseOr, token.BitwiseXor:
+		return a.allOf(l, isString) && a.allOf(r, isString)
+	}
+	return false
+}
+
+func (a *Analyzer) surelyNumeric(atom types.Type) bool {
+	switch atom.Kind() {
+	case types.KindArrayKey:
+		return false
+	case types.KindTemplate:
+		return a.allOf(a.expand(atom.Bound()), a.surelyNumeric)
+	}
+	return a.arithmeticOperand(atom)
+}
+
+func (a *Analyzer) provenOperand(op token.Kind, t types.Type, fits func(types.Type) bool, at ast.Span) {
+	if a.reports(codes(UnprovenOperand)) && !a.allOf(t, fits) {
+		a.breach(UnprovenOperand, at, msgUnprovenUnary, op.Text(), t)
 	}
 }
 

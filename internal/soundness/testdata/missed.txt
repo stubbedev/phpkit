@@ -1,3 +1,2 @@
 features/templateoperands.php:60 TypeError: Unsupported operand types: ArrayObject + ArrayObject, and that function has other reports
-features/templateoperands.php:63 TypeError: Unsupported operand types: int + string, and that function has other reports
 inspect/builtins.php:21 Error: SimpleXMLElement is not properly initialized, and that function has other reports
