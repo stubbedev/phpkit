@@ -69,6 +69,7 @@ func (a *Analyzer) declarations(k codex.Class, decl symbols.ClassDecl, contexts 
 	a.inheritedGenerics(k, head)
 	a.unimplemented(k, head)
 	a.inheritedSignatures(k, head)
+	a.provenTags(k, head)
 	a.enumCases(k)
 	for m := range k.Decl().Members() {
 		if m.Origin() != codex.Declared {

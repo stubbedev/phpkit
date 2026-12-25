@@ -931,6 +931,20 @@ replacedmagic.php:21:5 unproven-member ReplacedMagic\Replacing::envelope has the
 replacedmagic.php:22:5 unproven-member ReplacedMagic\Replacing::make has the type string, while ReplacedMagic\Magic::__call stands for it with the type int
 replacedmagic.php:22:5 unproven-member ReplacedMagic\Replacing::make has the type string, while ReplacedMagic\Magic::__callStatic stands for it with the type int
 replacedmagic.php:23:5 unproven-member ReplacedMagic\Replacing::maybe has the type int|null, while ReplacedMagic\Magic::__call stands for it with the type int
+replacedtags.php:23:5 unproven-member ReplacedTags\Strict::count has the type callable(): string, while ReplacedTags\Answering::count stands for it with the type callable(): int
+replacedtags.php:22:5 unproven-member ReplacedTags\Strict::greet has the type callable(int $times): string, while ReplacedTags\Answering::greet stands for it with the type callable(string $x): string
+replacedtags.php:24:5 unproven-member ReplacedTags\Strict::make has the type callable(int $x, int $y): int, while ReplacedTags\Answering::make stands for it with the type callable(int $x): int
+replacedtags.php:21:19 unproven-member ReplacedTags\Strict::read has the type string, while ReplacedTags\Answering::read stands for it with the type int
+replacedtags.php:20:19 unproven-member ReplacedTags\Strict::size has the type string, while ReplacedTags\Answering::size stands for it with the type int
+replacedtags.php:35:54 possible-integer-overflow 5 + int can leave the integer range and become a float
+replacedtags.php:35:54 possible-integer-overflow int + int can leave the integer range and become a float
+replacedtags.php:50:5 unproven-member ReplacedTags\Texts::first has the type callable(): string, while ReplacedTags\Listed::first stands for it with the type callable(): int
+replacedtags.php:50:52 unproven-member ReplacedTags\Texts::make is not static, while ReplacedTags\Listed::make declares it as static
+replacedtags.php:49:57 unproven-member ReplacedTags\Texts::item has the type int|string, while ReplacedTags\Listed::item stands for it with the type int
+replacedtags.php:49:80 unproven-member ReplacedTags\Texts::read has the type int|null, while ReplacedTags\Listed::read stands for it with the type int
+replacedtags.php:49:105 unproven-member ReplacedTags\Texts::write has the type string, while ReplacedTags\Listed::write stands for it with the type int
+replacedtags.php:53:1 unproven-member ReplacedTags\Traited::first has the type callable(): string, while ReplacedTags\Listed::first stands for it with the type callable(): int
+replacedtags.php:53:73 unproven-member ReplacedTags\Traited::item cannot be written from everywhere, while ReplacedTags\Listed::item can
 rough.php:43:12 unproven-offset nothing shows that the offset 1 exists on list<Rough\Animal>
 rough.php:43:12 non-existent-method method Rough\Animal::bark() does not exist
 rough.php:43:5 invalid-return-statement Rough\dogsByReference returns mixed, declared string

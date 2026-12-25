@@ -2,6 +2,7 @@ package analyzer
 
 import (
 	"math"
+	"slices"
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
@@ -28,6 +29,8 @@ const (
 	msgUnprovenMember  = "nothing shows that %s names %s that exists"
 	msgUnprovenNew     = "nothing shows that a class %s names can be created with these arguments"
 	msgUnprovenSetter  = "%s::__set() does not have to make $%s a property that can be read"
+	msgUnprovenWritten = "%s cannot be written from everywhere, while %s can"
+	msgUnprovenStatic  = "%s is not static, while %s declares it as static"
 	msgUnprovenReplace = "%s has the type %s, while %s stands for it with the type %s"
 	msgUnprovenText    = "%s is converted to a string, which warns for NAN"
 	msgUnprovenCast    = "%s turns %s into an int, which can leave the integer range"
@@ -476,6 +479,65 @@ func (a *Analyzer) provenReplacement(in codex.Class, look codex.Lookup, magic st
 	if a.accepts(promised, given) != acceptsAll {
 		a.breach(UnprovenMember, at, msgUnprovenReplace, subject{class: in.Name(), name: look.Name()}, given, subject{class: handler.Declaring().Name(), name: handler.Name()}, promised)
 	}
+}
+
+func (a *Analyzer) provenTags(k codex.Class, head ast.Span) {
+	if !a.reports(codes(UnprovenMember)) {
+		return
+	}
+	parent, extends := a.classNamed(k.Decl().Parent())
+	if extends {
+		a.tagsReplaced(k, parent, head)
+	}
+	for name := range k.Decl().Interfaces() {
+		if of, ok := a.classNamed(name); ok && (!extends || !parent.Extends(of.Name())) {
+			a.tagsReplaced(k, of, head)
+		}
+	}
+}
+
+func (a *Analyzer) tagsReplaced(k, of codex.Class, head ast.Span) {
+	for tag := range of.Members() {
+		origin := tag.Member().Origin()
+		if origin == codex.Declared {
+			continue
+		}
+		find := k.Property
+		if origin == codex.PseudoMethod {
+			find = k.Method
+		}
+		look, ok := find(tag.Name())
+		if !ok || look.Member().Origin() != codex.Declared || look.Visibility() != symbols.Public {
+			continue
+		}
+		at := head
+		if look.Declaring() == k.Decl() {
+			at = memberHead(look.Member())
+		}
+		own, tagged := subject{class: k.Name(), name: look.Name()}, subject{class: tag.Declaring().Name(), name: tag.Name()}
+		given, promised := a.seenThrough(k, k, look), a.seenThrough(k, of, tag)
+		reads, writes := origin != codex.PseudoPropertyWrite, origin == codex.PseudoProperty || origin == codex.PseudoPropertyWrite
+		switch {
+		case writes && restrictsWrites(look):
+			a.breach(UnprovenMember, at, msgUnprovenWritten, own, tagged)
+		case tag.Member().Flags()&symbols.Static != 0 && look.Member().Flags()&symbols.Static == 0:
+			a.breach(UnprovenMember, at, msgUnprovenStatic, own, tagged)
+		case reads && a.accepts(promised, given) != acceptsAll, writes && a.accepts(given, promised) != acceptsAll:
+			a.breach(UnprovenMember, at, msgUnprovenReplace, own, given, tagged, promised)
+		}
+	}
+}
+
+func (a *Analyzer) seenThrough(k, of codex.Class, look codex.Lookup) types.Type {
+	t := a.expand(a.inContext(k, of, a.memberType(look)))
+	if look.Member().Kind() == symbols.Property {
+		return t
+	}
+	params := slices.Clone(a.lookupParams(of, look))
+	for i, p := range params {
+		params[i].typ = a.expand(a.inContext(k, of, p.typ))
+	}
+	return a.callableFrom(types.CallableSpec{}, params, t)
 }
 
 func inheritsMember(k codex.Class, m codex.Member) (inherits bool) {
