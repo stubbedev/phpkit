@@ -495,3 +495,10 @@ psalm vendor/guzzlehttp/psr7/src/Query.php 151 MixedReturnStatement stringablequ
 psalm vendor/laravel/framework/src/Illuminate/Support/ServiceProvider.php 293 MixedArgument missingclassnames.php
 psalm vendor/symfony/event-dispatcher/Debug/TraceableEventDispatcher.php 349 MixedAssignment wrappedlistener.php
 psalm vendor/symfony/event-dispatcher/Debug/TraceableEventDispatcher.php 353 MixedArrayOffset wrappedlistener.php
+psalm vendor/symfony/process/Pipes/WindowsPipes.php 155 PossiblyInvalidArgument closedlocks.php
+psalm vendor/symfony/process/Pipes/WindowsPipes.php 156 PossiblyInvalidArgument closedlocks.php
+psalm vendor/symfony/process/Pipes/WindowsPipes.php 180 PossiblyInvalidArgument closedlocks.php
+psalm vendor/symfony/process/Pipes/WindowsPipes.php 181 PossiblyInvalidArgument closedlocks.php
+psalm vendor/symfony/uid/Command/GenerateUlidCommand.php 71 PossiblyInvalidArgument rejectedtimestamps.php
+psalm vendor/symfony/event-dispatcher/Debug/TraceableEventDispatcher.php 276 InvalidArgument wrappedlistener.php
+psalm vendor/laravel/framework/src/Illuminate/Concurrency/Console/InvokeSerializedClosureCommand.php 14 PropertyNotSetInConstructor signedcommand.php InvokeSerializedClosureCommand::$name is not defined

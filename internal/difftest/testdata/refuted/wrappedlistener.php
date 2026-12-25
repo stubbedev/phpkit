@@ -55,13 +55,29 @@ use Symfony\Component\Console\Command\TraceableCommand;
 use Symfony\Component\EventDispatcher\Debug\TraceableEventDispatcher;
 use Symfony\Component\EventDispatcher\Debug\WrappedListener;
 use Symfony\Component\EventDispatcher\EventDispatcher;
+use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Stopwatch\Stopwatch;
 
 final class HeldListener
 {
     public function __invoke(): void {}
 
+    public function listen(): void {}
+
+    public static function hear(): void {}
+
     private function hidden(): void {}
+}
+
+final class RecordedStack extends \SplObjectStorage
+{
+    public array $keys = [];
+
+    public function offsetSet(mixed $object, mixed $info = null): void
+    {
+        $this->keys[] = $object;
+        parent::offsetSet($object, $info);
+    }
 }
 
 $kept = static function (): bool {
@@ -142,4 +158,37 @@ $counted = static function (): bool {
     return array_map(array_is_list(...), $called[0]) === ['a' => true] && array_column($infos[0]['a'], 'count') === [2, 2];
 };
 
-return $dispatched && $kept() && $read() && $counted();
+$keyed = static function (): bool {
+    foreach (['addListener', 'removeListener'] as $method) {
+        foreach ((new \ReflectionMethod(EventDispatcherInterface::class, $method))->getParameters() as $parameter) {
+            if ($parameter->isPassedByReference()) {
+                return false;
+            }
+        }
+    }
+
+    $held = new HeldListener();
+    $listeners = [
+        $held,
+        $held->listen(...),
+        [$held, 'listen'],
+        HeldListener::class . '::hear',
+        static function (): void {},
+        [static fn(): HeldListener => $held, 'listen'],
+        new WrappedListener($held, null, new Stopwatch()),
+    ];
+    $inner = new TraceableEventDispatcher(new EventDispatcher(), new Stopwatch());
+    foreach ($listeners as $listener) {
+        $inner->addListener('a', $listener);
+    }
+    $outer = new TraceableEventDispatcher($inner, new Stopwatch());
+    $property = new \ReflectionProperty(TraceableEventDispatcher::class, 'callStack');
+    $stack = new RecordedStack();
+    $property->setValue($outer, $stack);
+    $outer->dispatch(new \stdClass(), 'a');
+
+    return $property->isPrivate() && count($stack->keys) === count($listeners)
+        && array_unique(array_map(get_class(...), $stack->keys)) === [WrappedListener::class];
+};
+
+return $dispatched && $kept() && $read() && $counted() && $keyed();
