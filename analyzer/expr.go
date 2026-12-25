@@ -3333,7 +3333,7 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 			a.tooWideLambda(native, returned, f.Span())
 		}
 		if a.reports(returnCodes) {
-			a.misreturned(subject{name: token.TextFn}, a.expand(returns), inferred, f.Body().Span())
+			a.lambdaReturned(subject{name: token.TextFn}, a.expand(returns), sent, inferred, f.Body().Span())
 		}
 		a.arrowDeclaration(f.Body(), inferred)
 	}

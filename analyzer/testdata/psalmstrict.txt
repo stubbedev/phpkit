@@ -59,8 +59,8 @@ closurereturns.php:26:26 possibly-invalid-return-statement function returns 'a'|
 closurereturns.php:24:8 invalid-return-declaration function declares the return type int but returns 'a'|int<min, 0>|int<2, max>
 closurereturns.php:27:12 invalid-argument argument $string of strlen expects string, int given
 closurereturns.php:33:12 invalid-argument argument $string of strlen expects string, list<int> given
-closurereturns.php:39:5 invalid-return-statement ClosureReturns\passed returns array{'a'}, declared list<int>
-closurereturns.php:36:5 invalid-return-declaration ClosureReturns\passed declares the return type list<int> but returns array{'a'}
+closurereturns.php:39:5 invalid-return-statement ClosureReturns\passed returns array{string}, declared list<int>
+closurereturns.php:36:5 invalid-return-declaration ClosureReturns\passed declares the return type list<int> but returns array{string}
 closurereturns.php:49:5 invalid-return-statement ClosureReturns\handed returns Closure(): string, declared Closure(): int
 closurereturns.php:46:5 invalid-return-declaration ClosureReturns\handed declares the return type Closure(): int but returns pure-Closure(): string
 closurereturns.php:60:13 invalid-return-statement function returns string, declared int
@@ -75,6 +75,10 @@ coercedarguments.php:43:8 mixed-return-coercion CoercedArguments::keyed returns 
 coercedarguments.php:56:30 mixed-argument-coercion argument $promise of CoercedArguments::stated expects Promised<CoercedArguments, mixed>, and nothing shows that Promised<mixed, mixed> is one
 coercedarguments.php:68:17 mixed-return-coercion function returns Promised<mixed, mixed>, and nothing shows that it is the declared Promised<CoercedArguments, mixed>
 coercedarguments.php:66:17 mixed-return-coercion function returns Promised<mixed, mixed>, and nothing shows that it is the declared Promised<CoercedArguments, mixed>
+coercedarguments.php:79:13 mixed-return-coercion function returns Promised<mixed, mixed>, and nothing shows that it is the declared Promised<stdClass, mixed>
+coercedarguments.php:100:78 mixed-return-coercion fn returns Promised<mixed, mixed>, and nothing shows that it is the declared Promised<stdClass, mixed>
+coercedarguments.php:123:21 mixed-return-coercion function returns Promised<mixed, mixed>, and nothing shows that it is the declared Promised<CoercedArguments, mixed>
+coercedarguments.php:121:21 mixed-return-coercion function returns Promised<mixed, mixed>, and nothing shows that it is the declared Promised<CoercedArguments, mixed>
 constructedkeys.php:37:9 mixed-return-coercion ConstructedKeys::constructed returns KeyedItems<array-key, string>, and nothing shows that it is the declared KeyedItems<int, string>
 constructedkeys.php:48:9 mixed-return-coercion ConstructedKeys::held returns KeyedItems<array-key, string>, and nothing shows that it is the declared KeyedItems<int, string>
 constructedkeys.php:75:9 invalid-return-statement ConstructedKeys::unknown returns KeyedItems<array-key, mixed>, declared KeyedItems<int, string>

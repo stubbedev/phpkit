@@ -68,4 +68,61 @@ final class CoercedArguments
                 return $promise;
             };
     }
+
+    /**
+     * @param Promised<mixed, mixed> $promise
+     * @return callable(): Promised<stdClass, mixed>
+     */
+    public function sent(Promised $promise): callable
+    {
+        return static function () use ($promise): Promised {
+            return $promise;
+        };
+    }
+
+    /**
+     * @param Promised<self, mixed> $promise
+     * @return callable(): Promised<self, mixed>
+     */
+    public function sentStated(Promised $promise): callable
+    {
+        return static function () use ($promise): Promised {
+            return $promise;
+        };
+    }
+
+    /**
+     * @param Promised<mixed, mixed> $promise
+     * @return callable(int): (callable(): Promised<stdClass, mixed>)
+     */
+    public function sentArrow(Promised $promise): callable
+    {
+        return static fn (int $count): callable => static fn (): Promised => $promise;
+    }
+
+    /**
+     * @template TResult
+     * @param callable(): Promised<TResult, mixed> $callback
+     * @return Promised<TResult, mixed>
+     */
+    private function called(callable $callback): Promised
+    {
+        return $callback();
+    }
+
+    /**
+     * @param Promised<mixed, mixed> $promise
+     * @return Closure(): Promised<self, mixed>
+     */
+    public function documented(Promised $promise): Closure
+    {
+        return function () use ($promise): Promised {
+            return $this->called(
+                /** @return Promised<self, mixed> */
+                static function () use ($promise): Promised {
+                    return $promise;
+                }
+            );
+        };
+    }
 }

@@ -113,7 +113,7 @@ func isClosure(t types.Type) bool { return isCallable(t) && t.Form() == types.Cl
 func (a *Analyzer) lambdaHead(lambda ast.Expr) lambdaHead {
 	place := a.closurePlace
 	a.closurePlace = lambdaPlace{}
-	if !a.reports(untypedLambdaCodes) {
+	if !a.infersFromValidParts() && !a.reports(untypedLambdaCodes) {
 		return lambdaHead{}
 	}
 	head := lambdaHead{hinted: place.hinted}

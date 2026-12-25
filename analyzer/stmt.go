@@ -968,7 +968,19 @@ func (a *Analyzer) returnedValue(t types.Type, at ast.Span) {
 	if a.fn.returns.IsNil() || !a.reports(returnCodes) || !a.checksReturns() || a.infersFromValidParts() && a.inTraitMethod() && isUnknown(t) {
 		return
 	}
+	if a.fn.closure {
+		a.lambdaReturned(a.fn.subject, a.declaredReturn(), a.fn.sentReturn, t, at)
+		return
+	}
 	a.misreturned(a.fn.subject, a.declaredReturn(), t, at)
+}
+
+func (a *Analyzer) lambdaReturned(by subject, declared, sent, t types.Type, at ast.Span) {
+	reported := len(a.issues)
+	a.misreturned(by, declared, t, at)
+	if len(a.issues) == reported && !sent.IsNil() && a.coercesUnknown(sent, t) {
+		a.breach(MixedReturnCoercion, at, msgMixedReturnCoercion, by, t, sent)
+	}
 }
 
 func (a *Analyzer) misreturned(by subject, declared, t types.Type, at ast.Span) {
