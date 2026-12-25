@@ -1118,6 +1118,7 @@ reach.php:178:16 missing-closure-return-type closure has no return type, and ret
 reboundclosures.php:7:44 missing-closure-parameter-type closure has parameter $file with no type
 reboundclosures.php:7:51 missing-closure-parameter-type closure has parameter $line with no type
 reboundclosures.php:5:1 too-wide-return-type ReboundClosures\rebound never returns null, so it can be removed from the return type
+reboundclosures.php:13:45 missing-closure-parameter-type closure has parameter $value with no type
 referencedparameters.php:34:5 possibly-invalid-return-statement ReferencedParameters\nullable returns string|null, declared string
 referencedparameters.php:27:22 invalid-return-declaration ReferencedParameters\nullable declares the return type string but returns string|null
 referencedparameters.php:39:23 missing-closure-parameter-type closure has parameter $out with no type
@@ -1514,6 +1515,55 @@ unsignedcallables.php:48:15 mixed-argument-coercion argument $callback of Unsign
 untoldtemplates.php:45:9 invalid-property-assignment-value property $query of PsalmStrict\UntoldTemplates\Request expects PsalmStrict\UntoldTemplates\Input<string>, PsalmStrict\UntoldTemplates\Input<int|string|null> given
 untoldtemplates.php:54:9 invalid-return-statement PsalmStrict\UntoldTemplates\Request::input returns PsalmStrict\UntoldTemplates\Input<int|string|null>, declared PsalmStrict\UntoldTemplates\Input<string>
 untoldtemplates.php:51:9 invalid-return-declaration PsalmStrict\UntoldTemplates\Request::input declares the return type PsalmStrict\UntoldTemplates\Input<string> but returns PsalmStrict\UntoldTemplates\Input<int|string|null>
+untypedcallbacks.php:7:5 missing-iterable-value-type UntypedCallbacks\A::one return type with no value type in iterable type array
+untypedcallbacks.php:13:5 missing-iterable-value-type UntypedCallbacks\A::two return type with no value type in iterable type array
+untypedcallbacks.php:19:5 missing-iterable-value-type UntypedCallbacks\A::three return type with no value type in iterable type array
+untypedcallbacks.php:25:5 missing-iterable-value-type UntypedCallbacks\A::four return type with no value type in iterable type array
+untypedcallbacks.php:31:5 missing-iterable-value-type UntypedCallbacks\A::five return type with no value type in iterable type array
+untypedcallbacks.php:37:5 missing-iterable-value-type UntypedCallbacks\A::six return type with no value type in iterable type array
+untypedcallbacks.php:42:5 missing-iterable-value-type UntypedCallbacks\A::seven has parameter $m with no value type in iterable type array
+untypedcallbacks.php:42:5 missing-iterable-value-type UntypedCallbacks\A::seven return type with no value type in iterable type array
+untypedcallbacks.php:47:5 missing-iterable-value-type UntypedCallbacks\A::eight has parameter $m with no value type in iterable type array
+untypedcallbacks.php:47:5 missing-iterable-value-type UntypedCallbacks\A::eight return type with no value type in iterable type array
+untypedcallbacks.php:52:5 missing-iterable-value-type UntypedCallbacks\A::nine has parameter $m with no value type in iterable type array
+untypedcallbacks.php:57:5 missing-iterable-value-type UntypedCallbacks\A::ten has parameter $m with no value type in iterable type array
+untypedcallbacks.php:95:5 missing-iterable-value-type UntypedCallbacks\A::sixteen return type with no value type in iterable type array
+untypedcallbacks.php:100:5 missing-iterable-value-type UntypedCallbacks\A::seventeen return type with no value type in iterable type array
+untypedcallbacks.php:114:5 missing-iterable-value-type UntypedCallbacks\A::nineteen return type with no value type in iterable type array
+untypedcallbacks.php:120:5 missing-iterable-value-type UntypedCallbacks\A::twenty return type with no value type in iterable type array
+untypedcallbacks.php:132:5 missing-iterable-value-type UntypedCallbacks\A::twentytwo return type with no value type in iterable type array
+untypedcallbacks.php:9:30 missing-closure-parameter-type closure has parameter $b with no type
+untypedcallbacks.php:9:58 invalid-argument argument $array of array_map expects array, mixed given
+untypedcallbacks.php:15:37 missing-closure-parameter-type closure has parameter $b with no type
+untypedcallbacks.php:15:29 invalid-argument argument $array of array_filter expects array, mixed given
+untypedcallbacks.php:21:29 invalid-argument argument $array of array_filter expects array, mixed given
+untypedcallbacks.php:27:34 missing-closure-parameter-type closure has parameter $c with no type
+untypedcallbacks.php:27:76 invalid-argument argument $array of array_map expects array, mixed given
+untypedcallbacks.php:33:34 missing-closure-parameter-type closure has parameter $c with no type
+untypedcallbacks.php:33:81 invalid-argument argument $arrays of array_map expects array, mixed given
+untypedcallbacks.php:39:30 missing-closure-parameter-type closure has parameter $b with no type
+untypedcallbacks.php:39:58 invalid-argument argument $array of array_map expects array, mixed given
+untypedcallbacks.php:59:44 missing-closure-parameter-type closure has parameter $b with no type
+untypedcallbacks.php:59:48 missing-closure-parameter-type closure has parameter $k with no type
+untypedcallbacks.php:71:34 missing-closure-parameter-type closure has parameter $b with no type
+untypedcallbacks.php:71:38 missing-closure-parameter-type closure has parameter $k with no type
+untypedcallbacks.php:71:20 invalid-argument argument $array of array_walk expects array|object, mixed given
+untypedcallbacks.php:77:42 missing-closure-parameter-type closure has parameter $z with no type
+untypedcallbacks.php:83:15 invalid-argument argument $array of usort expects array, mixed given
+untypedcallbacks.php:84:9 unused-pure-result calling array_reduce on its own has no effect: it is pure and its result is not used
+untypedcallbacks.php:91:34 missing-closure-parameter-type closure has parameter $a with no type
+untypedcallbacks.php:91:38 missing-closure-parameter-type closure has parameter $b with no type
+untypedcallbacks.php:91:26 invalid-argument argument $array of array_any expects array, mixed given
+untypedcallbacks.php:91:111 missing-closure-parameter-type closure has parameter $a with no type
+untypedcallbacks.php:91:115 missing-closure-parameter-type closure has parameter $b with no type
+untypedcallbacks.php:91:103 invalid-argument argument $array of array_find expects array, mixed given
+untypedcallbacks.php:97:30 missing-closure-parameter-type closure has parameter $b with no type
+untypedcallbacks.php:97:58 invalid-argument argument $array of array_map expects array, mixed given
+untypedcallbacks.php:116:34 missing-closure-parameter-type closure has parameter $x with no type
+untypedcallbacks.php:122:41 missing-closure-parameter-type closure has parameter $x with no type
+untypedcallbacks.php:128:34 missing-closure-parameter-type closure has parameter $b with no type
+untypedcallbacks.php:128:38 missing-closure-parameter-type closure has parameter $k with no type
+untypedcallbacks.php:128:20 possibly-invalid-argument argument $array of array_walk expects array|object, list<int>|null given
 writtenbeneath.php:28:9 possibly-invalid-return-statement App\WrittenBeneath\Holder::rename returns string|null, declared string
 writtenbeneath.php:21:31 invalid-return-declaration App\WrittenBeneath\Holder::rename declares the return type string but returns string|null
 writtenbeneath.php:38:16 possibly-null-concatenation string|null is joined to a string, and null becomes an empty string

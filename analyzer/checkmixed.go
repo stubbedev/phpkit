@@ -45,6 +45,9 @@ func (a *Analyzer) argumentPlace(d declared, i int, args []argument) lambdaPlace
 	if !a.reports(untypedLambdaCodes) {
 		return lambdaPlace{}
 	}
+	if known, ok := a.knownClosureParams(d, i, args); ok {
+		return lambdaPlace{hinted: uint32(known)}
+	}
 	c, ok := a.expectingCallee(d, args)
 	if !ok {
 		return a.unexpectedPlace()
