@@ -44,6 +44,11 @@ func (a *Analyzer) conclude(e ast.Expr, t types.Type, mark int, s *scope) (types
 		if u.Op() != token.Bang {
 			return t, openDecision
 		}
+		if a.ruledOutKey(u.Operand(), s) {
+			truth = certainly(types.AlwaysTruthy)
+			a.condition(e, truth)
+			break
+		}
 		a.condition(e, a.ownTruth(u.Operand(), mark).negated())
 		truth = a.sideTruth(u.Operand(), mark).negated()
 		t = a.arena.Bool()

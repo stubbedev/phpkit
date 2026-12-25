@@ -772,6 +772,8 @@ refusednulls.php:139:36 invalid-return-declaration acceptedNull declares the ret
 refusednulls.php:150:5 non-existent-function function takes does not exist
 refusednulls.php:152:5 possibly-invalid-return-statement reassigned returns Node|null, declared Node
 refusednulls.php:147:34 invalid-return-declaration reassigned declares the return type Node but returns Node|null
+ruledoutkeys.php:10:26 redundant-condition !array_key_exists($key, $values) is always true
+ruledoutkeys.php:24:12 redundant-condition !key_exists($key, $values) is always true
 spreads.php:11:20 invalid-argument argument $first of Spreads\Spread::two expects int, mixed given
 spreads.php:11:20 invalid-argument argument $second of Spreads\Spread::two expects string, mixed given
 spreads.php:12:20 invalid-argument argument $first of Spreads\Spread::two expects int, mixed given

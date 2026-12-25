@@ -49,6 +49,7 @@ const (
 	inArrayStrict          = "strict"
 	testedClassArgument    = 1
 	allowStringArgument    = 2
+	absentKey              = "\\absent\\"
 )
 
 func (a *Analyzer) narrow(cond ast.Expr, s *scope, truthy bool) {
@@ -1907,9 +1908,14 @@ func (a *Analyzer) narrowCall(c ast.Expr, s *scope, truthy bool) {
 	}
 }
 
-func (a *Analyzer) narrowKeyAbsence(c ast.Expr, s *scope) {
+func (a *Analyzer) keyExistence(c ast.Expr) (args ast.ArgList, ok bool) {
 	name, args, ok := a.calledFunction(c)
-	if !ok || name != functionArrayKeyExists && name != functionKeyExists || args.Args().Len() != 2 {
+	return args, ok && (name == functionArrayKeyExists || name == functionKeyExists) && args.Args().Len() == 2
+}
+
+func (a *Analyzer) narrowKeyAbsence(c ast.Expr, s *scope) {
+	args, ok := a.keyExistence(c)
+	if !ok {
 		return
 	}
 	array := args.Args().At(1).Value()
@@ -1918,7 +1924,28 @@ func (a *Analyzer) narrowKeyAbsence(c ast.Expr, s *scope) {
 	a.quiet--
 	if literalKey(key) && !isUnknown(container) {
 		a.lacksKey(array, container, key, s)
+		return
 	}
+	if path, ok := a.absencePath(args); ok {
+		s.enterState(absentKey, path)
+	}
+}
+
+func (a *Analyzer) ruledOutKey(c ast.Expr, s *scope) bool {
+	args, ok := a.keyExistence(c)
+	if !ok {
+		return false
+	}
+	path, ok := a.absencePath(args)
+	return ok && s.inState(absentKey, path)
+}
+
+func (a *Analyzer) absencePath(args ast.ArgList) (string, bool) {
+	index, array := assigned(args.Args().At(0).Value()), args.Args().At(1).Value()
+	if !a.infersFromValidParts() || !pure(index) || !a.narrowable(array) {
+		return token.TextNone, false
+	}
+	return a.dimKey(array, index), true
 }
 
 func (a *Analyzer) narrowsArguments(c ast.Expr) bool {
