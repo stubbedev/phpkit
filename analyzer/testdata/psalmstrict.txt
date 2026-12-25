@@ -552,6 +552,22 @@ unboundthis.php:3:1 mismatching-docblock-var-type @var of $m is mixed, which the
 unboundthis.php:4:6 mixed-array-access offset 'a' accessed on mixed
 unboundthis.php:4:6 mixed-conversion echo cannot convert mixed
 unboundthis.php:5:6 possibly-undefined-variable variable $this might not be defined
+unknownarguments.php:19:5 template-argument-out-of-bound type TValue in Fixtures\UnknownArguments\Table<TValue, TKey> is not within the bound array-key of template type TKey of Fixtures\UnknownArguments\Table
+unknownarguments.php:21:36 invalid-argument argument $array of array_flip expects array<TKey, array-key>, array<TKey, TValue> given
+unknownarguments.php:35:9 possibly-invalid-return-statement Fixtures\UnknownArguments\Table::firstKey returns TKey|null, declared TKey
+unknownarguments.php:32:9 invalid-return-declaration Fixtures\UnknownArguments\Table::firstKey declares the return type TKey but returns TKey|null
+unknownarguments.php:41:9 possibly-invalid-return-statement Fixtures\UnknownArguments\Table::first returns TValue|false, declared TValue
+unknownarguments.php:38:9 invalid-return-declaration Fixtures\UnknownArguments\Table::first declares the return type TValue but returns TValue|false
+unknownarguments.php:48:5 missing-iterable-value-type Fixtures\UnknownArguments\Reader::eachKey has parameter $rows with no value type in iterable type array
+unknownarguments.php:56:5 missing-iterable-value-type Fixtures\UnknownArguments\Reader::keyOf has parameter $rows with no value type in iterable type array
+unknownarguments.php:71:5 missing-iterable-value-type Fixtures\UnknownArguments\Reader::valueOf has parameter $rows with no value type in iterable type array
+unknownarguments.php:76:5 missing-iterable-value-type Fixtures\UnknownArguments\Reader::length has parameter $rows with no value type in iterable type array
+unknownarguments.php:65:5 template-argument-out-of-bound type mixed in Fixtures\UnknownArguments\Table<mixed, int> is not within the bound array-key of template type TKey of Fixtures\UnknownArguments\Table
+unknownarguments.php:58:16 array-key-coercion the key array-key may not be one that array<string, string> holds
+unknownarguments.php:67:16 array-key-coercion the key array-key may not be one that array<string, string> holds
+unknownarguments.php:73:23 possibly-invalid-array-offset array key (new Table($rows))->first() might have the invalid type mixed
+unknownarguments.php:73:16 mixed-array-offset the key used on $names has an unknown type
+unknownarguments.php:78:23 mixed-argument-coercion argument $string of strlen expects string, and nothing shows that array-key is one
 unknownclasses.php:15:20 mixed-method-call method __construct() called on class-string
 unknownclasses.php:21:9 mixed-method-call method of() called on class-string
 unknownclasses.php:28:13 mixed-method-call method of() called on class-string

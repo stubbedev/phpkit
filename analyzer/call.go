@@ -1986,6 +1986,9 @@ func (a *Analyzer) classArg(c callee, atom types.Type) (types.Type, bool) {
 	if raw {
 		arg = a.resolvedBound(arg, nil)
 	}
+	if limit := atom.Bound(); isUnknown(arg) && !isUnknown(limit) && a.infersFromValidParts() {
+		return a.resolvedBound(limit, nil), ok
+	}
 	return arg, ok
 }
 
