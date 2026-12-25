@@ -182,15 +182,6 @@ func (a *Analyzer) initialized(target ast.Expr, held types.Type, s *scope) bool 
 	return false
 }
 
-func (a *Analyzer) losesDocumentedItems(c callee) {
-	if !a.enabled.has(MixedAssignment) || c.returns.Kind() != types.KindArray || !isUnknown(c.returns.Value()) || c.class == (codex.Class{}) {
-		return
-	}
-	if look, ok := c.class.Method(c.subject.name); ok && look.MalformedDoc() {
-		a.flow.mixed.lost = true
-	}
-}
-
 func (a *Analyzer) sumsUnknown(e ast.Expr, s *scope) bool {
 	b, ok := ast.As[ast.Binary](e)
 	return ok && b.Op() == token.Plus && (isUnknown(a.quietly(b.Left(), s).typ) || isUnknown(a.quietly(b.Right(), s).typ))

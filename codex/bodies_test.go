@@ -16,23 +16,22 @@ import (
 )
 
 const (
-	bodiesGlob    = "testdata/bodies/*.php"
-	lineBody      = "%s::%s"
-	lineNames     = indent + "%s: %v"
-	bodyWrites    = "writes"
-	bodyCalls     = "calls"
-	lambdaWrites  = "lambda writes"
-	lambdaCalls   = "lambda calls"
-	lineUnnamed   = indent + "writes unnamed properties"
-	bodyLends     = "lends"
-	lineFluent    = indent + "returns $this"
-	lineGetter    = indent + "returns a property"
-	lineMalformed = indent + "has a malformed doc"
-	lineChained   = indent + "returns $this if %v do"
-	lineStored    = indent + "stores parameter %d in %s"
-	linePassed    = indent + "passes parameter %d as argument %d of %s"
-	parentCalls   = "parent calls"
-	lineParent    = indent + "passes parameter %d as argument %d of parent::%s"
+	bodiesGlob   = "testdata/bodies/*.php"
+	lineBody     = "%s::%s"
+	lineNames    = indent + "%s: %v"
+	bodyWrites   = "writes"
+	bodyCalls    = "calls"
+	lambdaWrites = "lambda writes"
+	lambdaCalls  = "lambda calls"
+	lineUnnamed  = indent + "writes unnamed properties"
+	bodyLends    = "lends"
+	lineFluent   = indent + "returns $this"
+	lineGetter   = indent + "returns a property"
+	lineChained  = indent + "returns $this if %v do"
+	lineStored   = indent + "stores parameter %d in %s"
+	linePassed   = indent + "passes parameter %d as argument %d of %s"
+	parentCalls  = "parent calls"
+	lineParent   = indent + "passes parameter %d as argument %d of parent::%s"
 )
 
 func TestBodies(t *testing.T) {
@@ -71,9 +70,6 @@ func describeBodies(f *codex.File) description {
 			}
 			if m.Body()&codex.ReturnsProperty != 0 {
 				d.add(lineGetter)
-			}
-			if m.Body()&codex.MalformedDoc != 0 {
-				d.add(lineMalformed)
 			}
 			if chained := slices.Collect(m.ReturnedChain()); len(chained) > 0 {
 				d.add(lineChained, chained)

@@ -951,7 +951,6 @@ func (a *Analyzer) invoke(c callee, args []argument, at ast.Span) (types.Type, [
 		}
 	}
 	a.observeCall(c, matched, at)
-	a.losesDocumentedItems(c)
 	binds = slices.DeleteFunc(binds, bound.absorbed)
 	if returns.IsNil() {
 		return types.Type{}, a.keepBinds(binds)

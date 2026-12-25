@@ -894,9 +894,6 @@ func (s *scanner) callable(sig signature) memberRecord {
 	flags, d.throws, d.asserts = docFlags(doc), s.typeTags(doc, phpdoc.TagThrows), s.assertions(doc)
 	r.docFlags |= flags | Commented
 	r.flags |= positional(doc)
-	if len(doc.Errors) > 0 {
-		r.bodyFlags |= MalformedDoc
-	}
 	for range doc.TagsOf(phpdoc.TagWeaklyPure) {
 		r.bodyFlags |= WeaklyPure
 	}

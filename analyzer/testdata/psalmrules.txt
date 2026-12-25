@@ -153,6 +153,7 @@ runtime.php:12:26 invalid-docblock phpdoc: expected ">", found "*"
 runtime.php:32:5 missing-override-attribute method Runtime\Sources::malformed() overrides an inherited member but is not marked #[Override]
 runtime.php:26:55 mixed-assignment $value takes a value whose type is unknown
 runtime.php:39:9 mixed-assignment $before takes a value whose type is unknown
+runtime.php:41:9 mixed-assignment $after takes a value whose type is unknown
 scalartruth.php:9:12 unset-property property ScalarTruth::$scalar has no default value and the constructor does not always set it
 scalartruth.php:14:13 risky-truthy-falsy-comparison a condition of type bool|float|int|resource|string|Traversable|null is false for more than one kind of value
 scalartruth.php:22:13 risky-truthy-falsy-comparison a condition of type string|null is false for more than one kind of value

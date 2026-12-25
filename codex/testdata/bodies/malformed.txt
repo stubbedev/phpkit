@@ -5,7 +5,6 @@ Malformed\Signals::unreadable
   lambda calls: []
   parent calls: []
   lends: []
-  has a malformed doc
 Malformed\Signals::readable
   writes: []
   calls: []

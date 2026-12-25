@@ -1312,16 +1312,6 @@ func (l Lookup) inheritedParamDoc(i int, name string, read func(Lookup, Param) t
 	return types.Type{}, ownClass, false
 }
 
-func (l Lookup) MalformedDoc() bool {
-	if l.Member().Body()&MalformedDoc != 0 {
-		return true
-	}
-	return slices.ContainsFunc(l.c.ancestors, func(a ancestor) bool {
-		r, ok := a.cls.table().lookup(l.r.kind, l.r.name)
-		return ok && a.cls.memberOf(r).Body()&MalformedDoc != 0
-	})
-}
-
 func (l Lookup) ThrowsDoc() Member {
 	m, _ := l.c.methodThrows(l.r.name)
 	return m

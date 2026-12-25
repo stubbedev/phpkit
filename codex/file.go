@@ -71,7 +71,6 @@ const (
 	FinalSetHook
 	RefGetHook
 	WeaklyPure
-	MalformedDoc
 	AbstractGetHook
 	AbstractSetHook
 	OnlyReads
