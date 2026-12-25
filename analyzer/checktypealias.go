@@ -191,8 +191,10 @@ func (a *Analyzer) misappliedOperator(t types.Type) bool {
 		switch operand := a.expand(a.arena.Import(atom.At(0))); atom.Operator() {
 		case types.KeyOf, types.ValueOf:
 			found = a.allOf(operand, isScalar)
-		case types.IntMask:
-			found = !a.allOf(operand, isIntLit)
+		case types.IntMask, types.IntMaskOf:
+			for bits := range atom.Elems() {
+				found = found || !a.allOf(a.expand(a.arena.Import(bits)), isIntLit)
+			}
 		case types.OffsetOf:
 			key := a.expand(a.arena.Import(atom.At(1)))
 			found = operand.Kind() == types.KindShape && literalKey(key) && a.offsetPresence(operand, key) == absent

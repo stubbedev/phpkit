@@ -327,6 +327,8 @@ func (c *Checker) atom(y, x Type) bool {
 		return c.inCallable(y, x)
 	case KindConditional:
 		return c.atomIn(y.Then(), x) && c.atomIn(y.Else(), x)
+	case KindOperator:
+		return c.accepting && (y.Operator() == IntMask || y.Operator() == IntMaskOf) && intKinds.has(x.Kind())
 	case KindRecursive:
 		if x.Kind() == KindRecursive {
 			return false
