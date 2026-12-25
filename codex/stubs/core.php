@@ -853,13 +853,31 @@ function memcache_add_server($memcache, $host, $port, $tcp_port, $persistent, $w
 /** @return ($errors_and_or_warnings is 0|1|2 ? array|null : false) */
 function sqlsrv_errors($errors_and_or_warnings = SQLSRV_ERR_ALL) {}
 
+/** @return array|false */
+function gnupg_gettrustlist($res, $pattern) {}
+
 /** @param array $options */
 function gnupg_init($options) {}
+
+/** @param bool $secret_only */
+function gnupg_keyinfo($res, $pattern, $secret_only) {}
+
+/** @return array|false|null */
+function gnupg_listsignatures($res, $kyeid) {}
 
 class gnupg
 {
     /** @param array $options */
     public function __construct($options) {}
+
+    /** @return array|false */
+    public function gettrustlist($pattern) {}
+
+    /** @param bool $secret_only */
+    public function keyinfo($pattern, $secret_only) {}
+
+    /** @return array|false|null */
+    public function listsignatures($kyeid) {}
 }
 
 /** @param callable|null $callback */

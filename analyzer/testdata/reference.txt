@@ -4748,6 +4748,7 @@ nullextensions.php:92:55 invalid-argument argument $callback of Ds\Deque::filter
 nullextensions.php:92:80 invalid-argument argument $callback of Ds\Sequence::filter expects callable(int): bool, null given
 nullextensions.php:92:100 invalid-argument argument $callback of Ds\Map::filter expects callable(string, int): bool, null given
 nullextensions.php:92:120 invalid-argument argument $predicate of Ds\Set::filter expects callable(int): bool, null given
+nullextensions.php:100:30 invalid-argument argument $secret_only of gnupg::keyinfo expects bool, array{} given
 objectclassnames.php:23:9 redundant-condition $f::class !== G::class is always true
 objectclassnames.php:26:9 redundant-condition $f::class === F::class is always true
 objectclassnames.php:29:9 impossible-condition $g::class === F::class is always false

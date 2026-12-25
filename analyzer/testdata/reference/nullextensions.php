@@ -94,3 +94,12 @@ function filtersOfDs(\Ds\Vector $vector, \Ds\Deque $deque, \Ds\Sequence $sequenc
 
     return count($refused) + count($taken);
 }
+
+function failuresOfGnupg(\gnupg $keys, string $pattern): bool
+{
+    $keys->keyinfo($pattern, []);
+    $trusted = $keys->gettrustlist($pattern);
+    $signed = $keys->listsignatures($pattern);
+
+    return $trusted === false && ($signed === false || $signed === null);
+}
