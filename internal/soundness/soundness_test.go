@@ -9,7 +9,6 @@ import (
 	"fmt"
 	"io/fs"
 	"maps"
-	"math/rand/v2"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -202,7 +201,7 @@ func (p *program) declaredBy(cb session.Declarations) *program {
 
 func newSampler(t *testing.T, cb session.Declarations, m *membership) *sampler {
 	t.Helper()
-	return &sampler{cb: cb, arena: types.NewArena(), m: m, pool: readSamples(t), rng: rand.New(rand.NewPCG(seedHigh, seedLow))}
+	return &sampler{cb: cb, arena: types.NewArena(), m: m, pool: readSamples(t)}
 }
 
 func (p *program) save(name, text string) {
@@ -274,8 +273,10 @@ func (g *sampler) calls(f codextest.File) string {
 	var b strings.Builder
 	b.WriteString(mapOpen)
 	for fn := range f.Scan.Functions() {
+		g.reseed(fn.Name())
+		left := make([][]string, fn.NumParams())
 		for range callsPerFunction {
-			args, ok := g.functionArguments(fn)
+			args, ok := g.functionArguments(fn, left)
 			if !ok {
 				break
 			}
@@ -290,6 +291,7 @@ func (g *sampler) calls(f codextest.File) string {
 		if !ok || c.Kind() != symbols.Class && c.Kind() != symbols.Enum || isAnonymous(c) {
 			continue
 		}
+		g.reseed(c.Name())
 		for l := range k.Members() {
 			g.methodCalls(&b, c.Name(), l)
 		}
@@ -298,14 +300,17 @@ func (g *sampler) calls(f codextest.File) string {
 	return b.String()
 }
 
-func (g *sampler) functionArguments(fn codex.Member) ([]string, bool) {
-	var args []string
+func (g *sampler) functionArguments(fn codex.Member, left [][]string) ([]string, bool) {
+	args, i := make([]string, len(left)), 0
 	for p := range fn.Params() {
-		s := g.samples(g.cb.Expand(g.arena, g.arena.Import(p.Type())), 0)
-		if len(s) == 0 {
+		if len(left[i]) == 0 {
+			left[i] = g.samples(g.cb.Expand(g.arena, g.arena.Import(p.Type())), 0)
+		}
+		if len(left[i]) == 0 {
 			return nil, false
 		}
-		args = append(args, g.one(s))
+		args[i], left[i] = left[i][0], left[i][1:]
+		i++
 	}
 	return args, true
 }

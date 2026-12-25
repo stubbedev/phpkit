@@ -22,7 +22,6 @@ const (
 	samplesPath = "testdata/samples.txt"
 	fieldEnd    = "\t"
 	seedHigh    = 1
-	seedLow     = 2
 
 	maxDepth        = 4
 	arrayDepth      = 3
