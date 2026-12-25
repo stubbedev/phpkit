@@ -52,6 +52,24 @@ func (a *Analyzer) closeUnionCall(mark unionMark) {
 	}
 	a.union.calls, a.union.from = a.union.calls[:a.union.from], mark.from
 	arguments := a.union.arguments[mark.arguments:]
+	if a.infersFromValidParts() {
+		a.checkEachArgument(arguments)
+	} else {
+		a.checkJoinedArguments(arguments)
+	}
+	a.union.arguments = a.union.arguments[:mark.arguments]
+}
+
+func (a *Analyzer) checkEachArgument(arguments []Issue) {
+	rejected := arguments[:0]
+	for _, issue := range arguments {
+		if !sharesSpan(rejected, issue) && a.checkArgument(issue) {
+			rejected = append(rejected, issue)
+		}
+	}
+}
+
+func (a *Analyzer) checkJoinedArguments(arguments []Issue) {
 	for i, issue := range arguments {
 		if sharesSpan(arguments[:i], issue) {
 			continue
@@ -66,7 +84,6 @@ func (a *Analyzer) closeUnionCall(mark unionMark) {
 		a.typeBuf = a.typeBuf[:buffered]
 		a.checkArgument(issue)
 	}
-	a.union.arguments = a.union.arguments[:mark.arguments]
 }
 
 func (a *Analyzer) joinCallee(c callee, args []argument, at ast.Span) {
@@ -141,11 +158,12 @@ func (a *Analyzer) checkArity(n arity) {
 	}
 }
 
-func (a *Analyzer) checkArgument(issue Issue) {
-	if code, rejected := a.argumentCode(issue.types[0], issue.types[1]); rejected {
-		issue.Code = code
+func (a *Analyzer) checkArgument(issue Issue) (rejected bool) {
+	issue.Code, rejected = a.argumentCode(issue.types[0], issue.types[1])
+	if rejected {
 		a.report(issue)
 	}
+	return rejected
 }
 
 func (a *Analyzer) argumentCode(declared, given types.Type) (code Code, rejected bool) {

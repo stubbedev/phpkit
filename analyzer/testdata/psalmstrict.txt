@@ -50,6 +50,8 @@ alternativeassignments.php:61:17 unread-variable variable $w is never read
 calledbynames.php:9:19 unproven-argument preg_match takes non-empty-string, but string is given, and the call fails for the rest
 calledbynames.php:16:18 possibly-invalid-argument argument $string of strtolower expects string, string|null given
 calledbynames.php:23:12 too-many-arguments strtolower expects at most 1 arguments, 2 given
+calledbynames.php:30:18 invalid-argument argument $string of strtoupper expects string, int given
+calledbynames.php:38:28 possibly-invalid-argument argument $replacement of preg_replace expects array<float|int|string>|string, (Closure(array<string>): string)|string given
 checkedassignments.php:41:5 missing-iterable-value-type CheckedAssignments\Reader::assignedBeforeLoop has parameter $items with no value type in iterable type array
 checkedassignments.php:20:13 mixed-assignment $value takes a value whose type is unknown
 checkedassignments.php:56:9 overwritten-assignment value assigned to $value is overwritten before it is read
@@ -215,6 +217,9 @@ dynamicmembers.php:81:55 mixed-property-access property $name accessed on mixed
 dynamicmembers.php:84:24 dynamic-name-access a property is accessed by a dynamic name
 dynamicmembers.php:84:24 mixed-property-access property $name accessed on mixed
 dynamicmembers.php:89:57 dynamic-name-access a property is accessed by a dynamic name
+eachcallee.php:33:28 possibly-invalid-argument argument $replacement of preg_replace expects array<float|int|string>|string, callable|string given
+eachcallee.php:45:23 invalid-argument argument $value of PsalmStrict\EachCallee\Number::take expects int, string given
+eachcallee.php:46:23 possibly-invalid-argument argument $value of PsalmStrict\EachCallee\Number::take expects int, int|string given
 failedarrays.php:7:12 invalid-array-access offset 'scheme' accessed on array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path?: string, query?: string, fragment?: string}|false
 failedarrays.php:7:12 possibly-undefined-array-index offset 'scheme' might not exist on array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path?: string, query?: string, fragment?: string}
 failedarrays.php:7:5 possibly-invalid-return-statement App\FailedArrays\scheme returns string|null, declared string
