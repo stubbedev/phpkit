@@ -23,6 +23,25 @@ func (a *Analyzer) leaks(c codex.Code, at ast.Span) {
 	}
 }
 
+func (a *Analyzer) overrideThrows(o *overriding) {
+	if !a.reports(codes(UncaughtError)) || constructor(o.look.Member()) {
+		return
+	}
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	for t := range a.inheritedThrows(o.prototype.look).Throws() {
+		a.typeBuf = append(a.typeBuf, a.expand(a.arena.Import(t)))
+	}
+	promised := a.typeBuf[mark:]
+	for t := range a.inheritedThrows(o.look).Throws() {
+		for atom := range a.expand(a.arena.Import(t)).Atoms() {
+			if atom.Kind() != types.KindVoid && !a.declares(promised, atom) {
+				a.breach(UncaughtError, o.head, msgThrowsInstead, subject{class: o.k.Name(), name: o.look.Name()}, atom, subject{class: o.owner.Name(), name: o.prototype.look.Name()})
+			}
+		}
+	}
+}
+
 func (a *Analyzer) leakedBy(c codex.Code) []string {
 	if known, ok := a.leaked[c]; ok {
 		return known
@@ -39,6 +58,8 @@ func (a *Analyzer) leakedBy(c codex.Code) []string {
 	}
 	return a.leaked[c]
 }
+
+const msgThrowsInstead = "%s can throw %s, which %s does not declare"
 
 type leakSearch struct {
 	a       *Analyzer

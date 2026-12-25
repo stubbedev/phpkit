@@ -64,6 +64,7 @@ func (a *Analyzer) overrideSignature(k codex.Class, look codex.Lookup, head ast.
 		if a.breaksSignature(o) {
 			return true
 		}
+		a.overrideThrows(o)
 		if documented {
 			continue
 		}
@@ -118,7 +119,9 @@ func (a *Analyzer) requiredSignatures(k, of codex.Class, head ast.Span) {
 			continue
 		}
 		if owner, ok := a.classNamed(required.Declaring().Name()); ok {
-			a.breaksSignature(&overriding{k: k, look: look, prototype: prototype{owner: owner, look: required}, head: head})
+			o := &overriding{k: k, look: look, prototype: prototype{owner: owner, look: required}, head: head}
+			a.breaksSignature(o)
+			a.overrideThrows(o)
 		}
 	}
 }

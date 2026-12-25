@@ -480,6 +480,10 @@ hostile.php:388:12 uncaught-error ArithmeticError can be thrown here, and nothin
 hostile.php:388:5 invalid-return-statement Hostile\bigShift returns mixed, declared int
 hostile.php:393:12 uncaught-error Error can be thrown here, and nothing catches or declares it
 hostile.php:393:5 invalid-return-statement Hostile\absent returns mixed, declared int
+implicitdeclared.php:40:5 uncaught-error ImplicitDeclared\Declared::offsetGet can throw Error, which ArrayAccess::offsetGet does not declare
+implicitdeclared.php:46:5 uncaught-error ImplicitDeclared\Declared::offsetSet can throw Error, which ArrayAccess::offsetSet does not declare
+implicitdeclared.php:52:5 uncaught-error ImplicitDeclared\Declared::offsetExists can throw Error, which ArrayAccess::offsetExists does not declare
+implicitdeclared.php:58:5 uncaught-error ImplicitDeclared\Declared::offsetUnset can throw Error, which ArrayAccess::offsetUnset does not declare
 implicitdeclared.php:7:1 missing-template-parameter ArrayAccess is generic but its type arguments are not given
 implicitdeclared.php:72:5 uncaught-error Error can be thrown here, and nothing catches or declares it
 implicitdeclared.php:73:5 uncaught-error Error can be thrown here, and nothing catches or declares it
@@ -505,7 +509,14 @@ implicitdeclared.php:88:11 uncaught-error Error can be thrown here, and nothing 
 implicitdeclared.php:88:11 redundant-isset $s['a'] in isset() is always set and never null
 implicitdeclared.php:89:11 uncaught-error Error can be thrown here, and nothing catches or declares it
 implicitdeclared.php:90:11 uncaught-error Error can be thrown here, and nothing catches or declares it
+implicitthrows.php:14:31 uncaught-error ImplicitThrows\Loud::offsetGet can throw TypeError, which ArrayAccess::offsetGet does not declare
+implicitthrows.php:15:32 uncaught-error ImplicitThrows\Loud::offsetSet can throw ValueError, which ArrayAccess::offsetSet does not declare
+implicitthrows.php:16:41 uncaught-error ImplicitThrows\Loud::offsetExists can throw UnhandledMatchError, which ArrayAccess::offsetExists does not declare
+implicitthrows.php:17:37 uncaught-error ImplicitThrows\Loud::offsetUnset can throw ArithmeticError, which ArrayAccess::offsetUnset does not declare
+implicitthrows.php:18:27 uncaught-error ImplicitThrows\Loud::getIterator can throw Error, which IteratorAggregate::getIterator does not declare
 implicitthrows.php:18:27 missing-type-arguments ImplicitThrows\Loud::getIterator return type with generic ArrayIterator but no type arguments
+implicitthrows.php:19:27 uncaught-error ImplicitThrows\Loud::count can throw Error, which Countable::count does not declare
+implicitthrows.php:20:27 uncaught-error ImplicitThrows\Loud::jsonSerialize can throw Error, which JsonSerializable::jsonSerialize does not declare
 implicitthrows.php:6:1 missing-template-parameter ArrayAccess is generic but its type arguments are not given
 implicitthrows.php:23:27 missing-iterable-value-type ImplicitThrows\Loud::__call has parameter $a with no value type in iterable type array
 implicitthrows.php:24:27 missing-iterable-value-type ImplicitThrows\Loud::__callStatic has parameter $a with no value type in iterable type array
@@ -554,6 +565,8 @@ implicitthrows.php:63:5 unused-expression the result of this expression is not u
 implicitthrows.php:66:10 mixed-conversion echo cannot convert mixed
 implicitthrows.php:69:14 mixed-conversion echo cannot convert mixed
 implicitthrows.php:64:24 unused-foreach-value foreach value $v is never read
+implicitthrows.php:84:31 uncaught-error ImplicitThrows\Steps::key can throw TypeError, which Iterator::key does not declare
+implicitthrows.php:85:32 uncaught-error ImplicitThrows\Steps::current can throw ValueError, which Iterator::current does not declare
 implicitthrows.php:82:1 missing-template-parameter Iterator is generic but its type arguments are not given
 implicitthrows.php:94:16 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 implicitthrows.php:99:14 uncaught-error ValueError can be thrown here, and nothing catches or declares it
@@ -581,6 +594,7 @@ implicitthrows.php:152:9 missing-throws-docblock ImplicitThrows\Made::make can t
 implicitthrows.php:158:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 implicitthrows.php:164:9 uncaught-error Error can be thrown here, and nothing catches or declares it
 implicitthrows.php:167:5 unreachable-code code after $f is unreachable
+implicitthrows.php:178:5 uncaught-error ImplicitThrows\NotQuiet::run can throw Error, which ImplicitThrows\Quiet::run does not declare
 implicitthrows.php:191:16 uninitialized-property property ImplicitThrows\Hooked::$x has no default value and the constructor does not always set it
 implicitthrows.php:193:9 get-hook-no-read the get hook of non-virtual property ImplicitThrows\Hooked::$x does not read its value
 implicitthrows.php:201:10 uncaught-error Error can be thrown here, and nothing catches or declares it
@@ -968,6 +982,15 @@ throwinghooks.php:73:12 missing-throws-docblock ThrowingHooks\readsBoth can thro
 throwinghooks.php:78:5 missing-throws-docblock ThrowingHooks\writesBoth can throw LogicException, which it does not declare
 throwinghooks.php:83:12 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 throwinghooks.php:88:12 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+throwingoverrides.php:5:74 uncaught-error ThrowingOverrides\RunsBadly::run can throw RuntimeException, which ThrowingOverrides\Runs::run does not declare
+throwingoverrides.php:6:71 missing-throws-docblock ThrowingOverrides\RunsError::run can throw ValueError, which it does not declare
+throwingoverrides.php:7:76 uncaught-error ThrowingOverrides\RunsDeclaredError::run can throw ValueError, which ThrowingOverrides\Runs::run does not declare
+throwingoverrides.php:9:91 uncaught-error ThrowingOverrides\RunsBoth::run can throw UnexpectedValueException, which ThrowingOverrides\Runs::run does not declare
+throwingoverrides.php:10:74 missing-throws-docblock ThrowingOverrides\Inherits::run can throw RuntimeException, which it does not declare
+throwingoverrides.php:11:49 uncaught-error ThrowingOverrides\ByTrait::run can throw RuntimeException, which ThrowingOverrides\Runs::run does not declare
+throwingoverrides.php:14:1 uncaught-error ThrowingOverrides\ByParent::run can throw LogicException, which ThrowingOverrides\Runs::run does not declare
+throwingoverrides.php:16:75 uncaught-error ThrowingOverrides\Counts::count can throw LogicException, which Countable::count does not declare
+throwingoverrides.php:21:33 uncaught-error ThrowingOverrides\Iterates::current can throw LogicException, which Iterator::current does not declare
 thrown.php:10:10 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 thrown.php:11:10 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 thrown.php:11:14 invalid-argument argument $value of max expects non-empty-array, list<int> given
