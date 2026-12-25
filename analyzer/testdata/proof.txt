@@ -197,7 +197,6 @@ convertednumbers.php:9:83 unproven-cast sprintf turns float into an int, which c
 convertednumbers.php:11:46 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 convertednumbers.php:11:64 unproven-cast float is converted to a string, which warns for NAN
 convertednumbers.php:12:60 unproven-cast float is converted to a string, which warns for NAN
-convertednumbers.php:12:49 missing-throws-docblock ConvertedNumbers\filtered can throw Filter\FilterFailedException, which it does not declare
 convertednumbers.php:13:63 unproven-cast float is converted to a string, which warns for NAN
 convertednumbers.php:14:84 unproven-cast float is converted to a string, which warns for NAN
 convertednumbers.php:15:65 unproven-cast float is converted to a string, which warns for NAN
@@ -338,6 +337,12 @@ emptynames.php:16:40 uncaught-error ValueError can be thrown here, and nothing c
 emptynames.php:18:55 unproven-call nothing shows that yaml_emit accepts these arguments
 emptynames.php:20:36 unproven-call nothing shows that socket_create_pair accepts these arguments
 emptynames.php:20:36 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+filterflags.php:7:47 missing-throws-docblock FilterFlags\thrown can throw Filter\FilterFailedException, which it does not declare
+filterflags.php:8:53 missing-throws-docblock FilterFlags\thrownJoined can throw Filter\FilterFailedException, which it does not declare
+filterflags.php:9:55 missing-throws-docblock FilterFlags\thrownOptioned can throw Filter\FilterFailedException, which it does not declare
+filterflags.php:11:82 missing-throws-docblock FilterFlags\thrownUnknown can throw Filter\FilterFailedException, which it does not declare
+filterflags.php:11:132 missing-throws-docblock FilterFlags\thrownUnknown can throw Filter\FilterFailedException, which it does not declare
+filterflags.php:13:53 missing-throws-docblock FilterFlags\thrownListed can throw Filter\FilterFailedException, which it does not declare
 foundmethods.php:17:9 invalid-return-statement FoundMethods\Magic::own returns mixed, declared int
 foundmethods.php:28:5 unproven-member FoundMethods\Sub::envelope has the type string, while FoundMethods\Magic::__call stands for it with the type int
 foundmethods.php:44:13 invalid-return-statement FoundMethods\Calls::found returns mixed, declared int
@@ -963,7 +968,6 @@ refusedvalues.php:8:31 missing-throws-docblock RefusedValues\hashedWord can thro
 refusedvalues.php:9:44 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 refusedvalues.php:12:49 uncaught-error TypeError can be thrown here, and nothing catches or declares it
 refusedvalues.php:15:51 uncaught-error TypeError can be thrown here, and nothing catches or declares it
-refusedvalues.php:16:43 missing-throws-docblock RefusedValues\filteredByName can throw Filter\FilterFailedException, which it does not declare
 refusedvalues.php:17:46 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 refusedvalues.php:19:41 uncaught-error TypeError can be thrown here, and nothing catches or declares it
 refusedvalues.php:20:66 uncaught-error ValueError can be thrown here, and nothing catches or declares it

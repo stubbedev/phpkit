@@ -173,12 +173,20 @@ values.php:59:13 loop-variable-reassigned $i counts the enclosing for loop and i
 values.php:76:13 int-mask-comparison the bits 7 are compared by value, which only matches one exact set of bits
 values.php:92:13 int-mask-comparison the bits 7 are compared by value, which only matches one exact set of bits
 values.php:102:5 unnecessary-var-annotation the value of $copy already has the type string of its @var
+values.php:110:5 unused-pure-result calling filter_var on its own has no effect: it is pure and its result is not used
 values.php:110:45 redundant-filter-flag filter_var ignores some of the flags: the filter does not support it
+values.php:111:5 unused-pure-result calling filter_var on its own has no effect: it is pure and its result is not used
 values.php:111:45 redundant-filter-flag filter_var ignores regexp: the filter does not support it
+values.php:112:5 unused-pure-result calling filter_var on its own has no effect: it is pure and its result is not used
 values.php:112:45 redundant-filter-flag filter_var ignores min_range: only the keys flags and options are read
+values.php:113:5 unused-pure-result calling filter_var on its own has no effect: it is pure and its result is not used
 values.php:113:45 redundant-filter-flag filter_var ignores FILTER_NULL_ON_FAILURE: a failure returns the option default
+values.php:114:5 unused-pure-result calling filter_var on its own has no effect: it is pure and its result is not used
 values.php:114:43 redundant-filter-flag filter_var ignores FILTER_FLAG_ENCODE_LOW: another flag outranks it
+values.php:115:5 unused-pure-result calling filter_var on its own has no effect: it is pure and its result is not used
 values.php:115:43 redundant-filter-flag filter_var ignores some of the flags: the filter does not support it
+values.php:116:5 unused-pure-result calling filter_var on its own has no effect: it is pure and its result is not used
+values.php:117:5 unused-pure-result calling filter_var on its own has no effect: it is pure and its result is not used
 values.php:123:25 string-as-class the string string names a class without being a class-string
 values.php:123:55 string-as-class the string string names a class without being a class-string
 values.php:124:23 unproven-argument method_exists takes class-string|object, but string is given, and the call fails or does nothing for the rest

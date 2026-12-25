@@ -82,7 +82,7 @@ type filterResult struct {
 }
 
 var (
-	filterCommonFlags  = []string{filterRequireScalar, filterRequireArray, filterForceArray, constantFilterThrow}
+	filterCommonFlags  = []string{filterRequireScalar, filterRequireArray, filterForceArray, filterThrowOnFailure}
 	filterStripFlags   = []string{filterStripLow, filterStripHigh, filterStripBacktick, filterEncodeHigh}
 	filterRangeOptions = []string{filterOptionMinimum, filterOptionMaximum}
 	filterRawFlags     = append([]string{filterEmptyStringNull, filterEncodeLow, filterEncodeAmp}, filterStripFlags...)

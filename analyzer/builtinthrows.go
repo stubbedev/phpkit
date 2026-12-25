@@ -24,7 +24,6 @@ const (
 	functionFilterInput      = "filter_input"
 	functionFilterVarArray   = "filter_var_array"
 	functionFilterInputArray = "filter_input_array"
-	constantFilterThrow      = "FILTER_THROW_ON_FAILURE"
 	operatorLowerThan        = "<"
 	operatorLt               = "lt"
 	operatorLe               = "le"
@@ -84,10 +83,10 @@ var builtinThrows = map[string]builtinThrow{
 	functionTriggerError:     triggerErrorThrows,
 	functionUnserialize:      unserializeThrows,
 	functionVersionCompare:   versionCompareThrows,
-	functionFilterVar:        filterThrows,
-	functionFilterInput:      filterThrows,
-	functionFilterVarArray:   filterThrows,
-	functionFilterInputArray: filterThrows,
+	functionFilterVar:        filterThrows(thirdArg, thrownCall.filtersQuietly),
+	functionFilterInput:      filterThrows(fourthArg, thrownCall.filtersQuietly),
+	functionFilterVarArray:   filterThrows(secondArg, thrownCall.filtersItemsQuietly),
+	functionFilterInputArray: filterThrows(secondArg, thrownCall.filtersItemsQuietly),
 }
 
 func (a *Analyzer) builtinFunctionThrows(fn codex.Member, args []argument, at ast.Span) {
@@ -505,11 +504,33 @@ func versionCompareThrows(c thrownCall) types.Type {
 	return c.declared
 }
 
-func filterThrows(c thrownCall) types.Type {
-	if _, ok := c.from.cb.Constant(constantFilterThrow); !ok || !c.since(token.PHP85) {
-		return types.Type{}
+func filterThrows(optionsAt int, quietly func(c thrownCall, options types.Type) bool) func(thrownCall) types.Type {
+	return func(c thrownCall) types.Type {
+		if !c.since(token.PHP85) || !c.spread() && c.absentOr(optionsAt, func(atom types.Type) bool { return quietly(c, atom) }) {
+			return types.Type{}
+		}
+		return c.class(token.TextFilterFailed)
 	}
-	return c.class(token.TextFilterFailed)
+}
+
+func (c thrownCall) filtersQuietly(options types.Type) bool {
+	if !types.IsSealedShape(options) {
+		return isInt(options) && !c.from.mayHoldFlag(options, filterThrowOnFailure)
+	}
+	flags, given := shapeItem(options, c.from.arena.StringLit(filterFlagsKey))
+	return !given || !isUnknown(flags) && !c.from.mayHoldFlag(flags, filterThrowOnFailure)
+}
+
+func (c thrownCall) filtersItemsQuietly(options types.Type) bool {
+	if !types.IsSealedShape(options) {
+		return isInt(options)
+	}
+	for i := range options.Len() {
+		if item := options.At(i).Value(); isUnknown(item) || !c.from.allOf(item, func(atom types.Type) bool { return isInt(atom) || c.filtersQuietly(atom) }) {
+			return false
+		}
+	}
+	return true
 }
 
 func (a *Analyzer) mayContainConstant(e ast.Expr, t types.Type, name string) bool {
@@ -536,6 +557,10 @@ func (a *Analyzer) mayContainConstant(e ast.Expr, t types.Type, name string) boo
 			return a.mayContainConstant(b.Left(), types.Type{}, name) || a.mayContainConstant(b.Right(), types.Type{}, name)
 		}
 	}
+	return a.mayHoldFlag(t, name)
+}
+
+func (a *Analyzer) mayHoldFlag(t types.Type, name string) bool {
 	k, ok := a.constantSeen(name)
 	if !ok {
 		return false
