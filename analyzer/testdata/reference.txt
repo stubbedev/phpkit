@@ -6135,6 +6135,31 @@ undefinedcaptures.php:29:24 undefined-variable variable $nope is not defined
 undefinedcaptures.php:29:40 undefined-variable variable $nope is not defined
 undefinedcaptures.php:30:6 undefined-variable variable $nope is not defined
 undefinedcaptures.php:30:6 mixed-conversion echo cannot convert mixed
+undefinedreferences.php:8:1 too-wide-reference-type UndefinedReferences\nullable never assigns null to &$x, so it can be removed from the parameter type
+undefinedreferences.php:10:22 implicitly-nullable-parameter parameter $x is implicitly nullable through its default null, which PHP 8.4 deprecates
+undefinedreferences.php:10:1 too-wide-reference-type UndefinedReferences\nullDefault never assigns null to &$x, so it can be removed from the parameter type
+undefinedreferences.php:11:1 missing-parameter-type UndefinedReferences\untyped has parameter $x with no type
+undefinedreferences.php:13:1 too-wide-reference-type UndefinedReferences\either never assigns string to &$x, so it can be removed from the parameter type
+undefinedreferences.php:14:1 too-wide-reference-type UndefinedReferences\union never assigns string to &$x, so it can be removed from the parameter type
+undefinedreferences.php:14:1 too-wide-reference-type UndefinedReferences\union never assigns null to &$x, so it can be removed from the parameter type
+undefinedreferences.php:14:25 unused-local-parameter UndefinedReferences\union never uses its parameter $first
+undefinedreferences.php:17:1 missing-iterable-value-type UndefinedReferences\listed has parameter $x with no value type in iterable type array
+undefinedreferences.php:31:12 undefined-variable variable $a is not defined
+undefinedreferences.php:32:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
+undefinedreferences.php:33:15 undefined-variable variable $b is not defined
+undefinedreferences.php:34:12 undefined-variable variable $d is not defined
+undefinedreferences.php:35:12 undefined-variable variable $e is not defined
+undefinedreferences.php:36:12 undefined-variable variable $f is not defined
+undefinedreferences.php:37:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
+undefinedreferences.php:38:14 undefined-variable variable $g is not defined
+undefinedreferences.php:38:18 undefined-variable variable $h is not defined
+undefinedreferences.php:39:15 undefined-variable variable $i is not defined
+undefinedreferences.php:40:16 undefined-variable variable $j is not defined
+undefinedreferences.php:41:20 undefined-variable variable $k is not defined
+undefinedreferences.php:42:18 undefined-variable variable $l is not defined
+undefinedreferences.php:46:12 possibly-undefined-variable variable $m might not be defined
+undefinedreferences.php:49:11 undefined-variable variable $n is not defined
+undefinedreferences.php:67:13 undefined-variable variable $k is not defined
 undeterminedtemplates.php:14:34 unused-foreach-value foreach value $i is never read
 undeterminedtemplates.php:59:12 missing-iterable-value-type Undeterminedtemplates\U::$jobs type with no value type in iterable type array
 undeterminedtemplates.php:62:5 missing-iterable-value-type Undeterminedtemplates\U::a has parameter $config with no value type in iterable type array

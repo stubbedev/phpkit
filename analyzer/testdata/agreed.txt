@@ -320,6 +320,7 @@ coalescedassignments.php:3:52 possibly-undefined-variable variable $c might not 
 coalescedassignments.php:4:71 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 1|'x' given
 coalescedassignments.php:5:56 possibly-undefined-variable variable $c might not be defined
 coalescedassignments.php:6:90 possibly-undefined-variable variable $c might not be defined
+coalescedassignments.php:7:55 undefined-variable variable $c is not defined
 coalescedassignments.php:7:35 possibly-null-property-access property $p accessed on Agreed\Coalescedassignments\K|null, which might be null
 coalescedassignments.php:7:65 possibly-undefined-variable variable $c might not be defined
 coalescedassignments.php:10:62 possibly-undefined-variable variable $c might not be defined
@@ -1353,6 +1354,7 @@ negatedchecks.php:20:10 impossible-condition !is_string($n = $l) is always false
 neverreceivers.php:6:2 missing-iterable-value-type Agreed\Neverreceivers\R::k has parameter $z with no value type in iterable type array
 neverreceivers.php:24:33 missing-parameter-type Agreed\Neverreceivers\R::out has parameter $a with no type
 neverreceivers.php:15:3 mismatching-docblock-var-type @var of $r3 is array<string, string>, which the assigned list does not allow
+neverreceivers.php:16:14 undefined-variable variable $o2 is not defined
 objectitems.php:17:44 invalid-return-statement ObjectItems\c returns mixed, declared string
 objectitems.php:19:59 invalid-return-statement ObjectItems\d returns mixed, declared string
 objectitems.php:20:1 missing-iterable-value-type ObjectItems\e has parameter $o with no value type in iterable type array

@@ -289,6 +289,14 @@ func (a *Analyzer) readsReference(d declared, i int, name string) bool {
 	return ok && p.Flags()&symbols.ByRef != 0 && p.Out().IsNil()
 }
 
+func (a *Analyzer) refusesUndefined(d declared, i int, name string) bool {
+	if !d.ok || a.cb.Builtin(d.member.File()) {
+		return false
+	}
+	p, ok := callee{params: a.declaredParams(d)}.paramFor(i, name)
+	return ok && !p.native.IsNil() && a.neverNull(a.expand(p.native))
+}
+
 func isLambda(e ast.Expr) bool {
 	switch e.Kind() {
 	case ast.KindClosure, ast.KindArrowFunction:
@@ -402,6 +410,9 @@ func (a *Analyzer) argument(at *argument, arg ast.Arg, i int, s *scope, d declar
 		at.valued = a.evaluate(arg.Value(), s)
 	case isVariable && d.byRef(i, at.name):
 		at.variable = ast.VariableName(a.src.Text, v)
+		if !s.surelyHolds(at.variable) && a.refusesUndefined(d, i, at.name) {
+			a.variable(v, s)
+		}
 		at.valued = a.reference(v, at.variable, s)
 		if !d.ok || !a.cb.Builtin(d.member.File()) {
 			s.dropNative(at.variable)
