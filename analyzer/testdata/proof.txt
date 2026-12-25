@@ -737,6 +737,17 @@ operandparts.php:13:90 unproven-operand nothing shows that -- can be applied to 
 operandparts.php:13:90 possible-integer-overflow array-key - 1 can leave the integer range and become a float
 operandparts.php:24:127 unproven-operand nothing shows that + can be applied to __benevolent<array|float|int> and array<int>|int
 operandparts.php:24:127 possible-integer-overflow __benevolent<array|float|int> + array<int>|int can leave the integer range and become a float
+packedvalues.php:3:53 uncaught-error Error can be thrown here, and nothing catches or declares it
+packedvalues.php:4:53 unproven-call nothing shows that pack accepts these arguments
+packedvalues.php:5:50 unproven-call nothing shows that pack accepts these arguments
+packedvalues.php:6:33 unproven-call nothing shows that pack accepts these arguments
+packedvalues.php:7:37 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+packedvalues.php:8:36 unproven-call nothing shows that pack accepts these arguments
+packedvalues.php:9:36 unproven-call nothing shows that pack accepts these arguments
+packedvalues.php:10:37 unproven-call nothing shows that pack accepts these arguments
+packedvalues.php:11:50 unproven-call nothing shows that pack accepts these arguments
+packedvalues.php:11:50 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+packedvalues.php:12:46 unproven-call nothing shows that pack accepts these arguments
 passedreferences.php:7:5 kept-reference PassedReferences\Impl::keep keeps a reference to its parameter $v, which PassedReferences\Keeper::keep does not do
 passedreferences.php:13:5 kept-reference PassedReferences\Sub::keep keeps a reference to its parameter $v, which PassedReferences\Base::keep does not do
 passedreferences.php:19:5 kept-reference PassedReferences\Override::keep keeps a reference to its parameter $v, which PassedReferences\Plain::keep does not do

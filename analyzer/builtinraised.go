@@ -56,8 +56,6 @@ const (
 	statsFieldMarks                = "+~="
 	mostStatsFields                = 256
 
-	packCodes           = "aAhHcCsSnvlLNViIqQJPfgGdeExXZ@"
-	packRepeats         = "0123456789*"
 	unpackSeparator     = "/"
 	highestCalendar     = 3
 	highestMonth        = 12
@@ -138,7 +136,6 @@ var raisedErrors = map[string]raisedError{
 	functionJoin:                {token.TextTypeError, joinsArray},
 	functionJSONEncode:          raises(func(c thrownCall) bool { return c.absentOr(thirdArg, withinInts(1, math.MaxInt32)) }),
 	functionLog:                 raises(func(c thrownCall) bool { return c.absentOr(secondArg, positiveNumber) }),
-	functionPack:                raises(func(c thrownCall) bool { return c.holds(firstArg, packFormat) }),
 	functionUnpack:              raises(func(c thrownCall) bool { return c.holds(firstArg, unpackFormat) && c.absentOr(thirdArg, isZeroLit) }),
 	functionStrGetCSV:           controlsCSV(secondArg),
 	functionFgetcsv:             controlsCSV(thirdArg),
@@ -327,6 +324,11 @@ func (a *Analyzer) raised(fn codex.Member, args []argument, at ast.Span) {
 	if raised, ok := raisedErrors[by.name]; ok {
 		a.raisedUnless(raised, by, args, at)
 	}
+	if by.name == functionPack && a.reports(raisedCodes) {
+		if raised := packThrows(thrownCall{from: a, args: args}); !raised.IsNil() {
+			a.raises(raised, by, at)
+		}
+	}
 	a.raisedByValue(by, args, at)
 }
 
@@ -453,10 +455,6 @@ func positiveNumber(atom types.Type) bool {
 		return r.Min > 0
 	}
 	return positiveInt(atom) || atom.Kind() == types.KindFloatLit && atom.FloatValue() > 0
-}
-
-func packFormat(atom types.Type) bool {
-	return isTextLiteral(atom) && strings.Trim(atom.Literal(), packCodes+packRepeats) == token.TextNone && !strings.ContainsAny(atom.Literal()[:min(1, len(atom.Literal()))], packRepeats)
 }
 
 func unpackFormat(atom types.Type) bool {
