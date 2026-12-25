@@ -2247,29 +2247,59 @@ func (a *Analyzer) narrowInstance(args ast.ArgList, stringsByDefault bool, s *sc
 }
 
 func (a *Analyzer) isATruth(args ast.ArgList, mark int) types.Truth {
+	return a.instanceTestTruth(args, types.KindFalse, mark)
+}
+
+func (a *Analyzer) isSubclassTruth(args ast.ArgList, mark int) types.Truth {
+	truth := a.instanceTestTruth(args, types.KindTrue, mark)
+	if truth != types.AlwaysTruthy {
+		return truth
+	}
+	list := args.Args()
+	tested, _ := a.evaluatedType(list.At(0).Value(), mark)
+	named, _ := a.evaluatedType(list.At(testedClassArgument).Value(), mark)
+	parent, _ := a.isATarget(named)
+	if a.allOf(tested, func(t types.Type) bool { return a.isOtherClass(t, parent) }) {
+		return types.AlwaysTruthy
+	}
+	return types.MaybeTruthy
+}
+
+func (a *Analyzer) isOtherClass(t, other types.Type) bool {
+	if t.Kind() != types.KindNamed || other.Kind() != types.KindNamed {
+		return false
+	}
+	class, known := a.classNamed(t.Class())
+	against, named := a.classNamed(other.Class())
+	return known && named && class.Name() != against.Name()
+}
+
+func (a *Analyzer) instanceTestTruth(args ast.ArgList, allowsString types.Kind, mark int) types.Truth {
 	list := args.Args()
 	if list.Len() <= testedClassArgument || list.At(0).Value().Kind() == ast.KindAssign {
 		return types.MaybeTruthy
 	}
 	tested, ok := a.evaluatedType(list.At(0).Value(), mark)
 	named, isNamed := a.evaluatedType(list.At(testedClassArgument).Value(), mark)
-	if !ok || !isNamed || !a.known(tested) || !settled(tested) {
+	if !ok || !isNamed || !a.known(tested) {
 		return types.MaybeTruthy
+	}
+	if list.Len() > allowStringArgument {
+		allows, _ := a.evaluatedType(list.At(allowStringArgument).Value(), mark)
+		if allows.IsNil() || allows.Kind() != types.KindTrue && allows.Kind() != types.KindFalse {
+			return types.MaybeTruthy
+		}
+		allowsString = allows.Kind()
+	}
+	if allowsString == types.KindFalse && a.allOf(tested, isString) {
+		return types.AlwaysFalsy
 	}
 	class, ok := a.isATarget(named)
 	if !ok {
 		return types.MaybeTruthy
 	}
-	if list.Len() > allowStringArgument {
-		allows, _ := a.evaluatedType(list.At(allowStringArgument).Value(), mark)
-		switch {
-		case allows.IsNil() || !isBoolean(allows):
-			return types.MaybeTruthy
-		case allows.Kind() == types.KindTrue:
-			class = a.arena.Union(class, a.arena.ClassString(types.AnyClass, class))
-		case allows.Kind() != types.KindFalse:
-			return types.MaybeTruthy
-		}
+	if allowsString == types.KindTrue {
+		class = a.arena.Union(class, a.arena.ClassString(types.AnyClass, class))
 	}
 	truth := a.relation(tested, class)
 	if truth == types.AlwaysTruthy && named.Kind() == types.KindClassString {

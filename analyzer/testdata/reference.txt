@@ -1001,6 +1001,35 @@ classstringtemplates.php:23:59 invalid-argument argument $values of PHPStan\dump
 classstringtemplates.php:24:31 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Classstringtemplates\Box given
 classstringtemplates.php:24:59 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Classstringtemplates\Fin given
 classstringtemplates.php:26:37 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Classstringtemplates\Box<int> given
+classtests.php:16:24 invalid-argument argument $object_or_class of is_subclass_of expects object, string given
+classtests.php:16:9 impossible-condition is_subclass_of($s, X::class, false) is always false
+classtests.php:17:24 invalid-argument argument $object_or_class of is_subclass_of expects object, string given
+classtests.php:17:9 impossible-condition is_subclass_of($s, $c, false) is always false
+classtests.php:18:24 possibly-invalid-argument argument $object_or_class of is_subclass_of expects object, ClassTests\X|string given
+classtests.php:19:9 impossible-condition is_subclass_of($z, X::class) is always false
+classtests.php:20:9 redundant-condition is_subclass_of($y, X::class) is always true
+classtests.php:24:9 impossible-condition is_subclass_of($cz, X::class) is always false
+classtests.php:25:24 invalid-argument argument $object_or_class of is_subclass_of expects object|string, mixed given
+classtests.php:30:9 redundant-condition is_subclass_of($y, Alias::class) is always true
+classtests.php:31:24 invalid-argument argument $object_or_class of is_subclass_of expects object, string given
+classtests.php:31:9 impossible-condition is_subclass_of($s, 'ClassTests\Nope', false) is always false
+classtests.php:32:25 invalid-argument argument $object_or_class of is_subclass_of expects object, string given
+classtests.php:32:10 impossible-condition is_subclass_of($s, $s, false) is always false
+classtests.php:14:130 unused-local-parameter ClassTests\subclass never uses its parameter $i
+classtests.php:39:14 invalid-argument argument $object_or_class of is_a expects object, string given
+classtests.php:39:9 impossible-condition is_a($s, $c) is always false
+classtests.php:40:14 invalid-argument argument $object_or_class of is_a expects object, string given
+classtests.php:40:9 impossible-condition is_a($s, $c, false) is always false
+classtests.php:41:14 invalid-argument argument $object_or_class of is_a expects object, string given
+classtests.php:41:9 impossible-condition is_a($s, $s) is always false
+classtests.php:42:14 invalid-argument argument $object_or_class of is_a expects object, string given
+classtests.php:42:18 invalid-argument argument $class of is_a expects string, mixed given
+classtests.php:42:9 impossible-condition is_a($s, $m) is always false
+classtests.php:43:14 invalid-argument argument $object_or_class of is_a expects object, string given
+classtests.php:43:9 impossible-condition is_a($s, 'ClassTests\Nope') is always false
+classtests.php:46:14 possibly-invalid-argument argument $object_or_class of is_a expects object, ClassTests\X|string given
+classtests.php:47:14 invalid-argument argument $object_or_class of is_a expects object, mixed given
+classtests.php:37:43 unused-local-parameter ClassTests\isa never uses its parameter $cx
 clonedproperties.php:18:17 non-existent-property property object::$other does not exist
 clonedproperties.php:19:17 non-existent-property property object::$other does not exist
 clonedproperties.php:21:15 non-existent-property property ClonedProperties\Node::$attr does not exist
