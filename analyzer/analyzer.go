@@ -327,6 +327,7 @@ func (a *Analyzer) normalize(arena *types.Arena) {
 	arena.NormalizeAgainst(a.cb)
 	arena.KeepArraysApart(a.features&FeatureKeepArraysApart != 0)
 	arena.KeepSignatures(a.infersFromValidParts())
+	a.check.KeepTemplateKeysApart(a.infersFromValidParts())
 }
 
 func (a *Analyzer) run(in Input) {

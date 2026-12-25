@@ -35,6 +35,7 @@ type Checker struct {
 	normalizing bool
 	covariant   bool
 	strictMixed StrictMixed
+	strictKeys  bool
 	related     related
 }
 
@@ -73,6 +74,8 @@ func NewChecker(h Hierarchy) *Checker {
 	c.prepare()
 	return c
 }
+
+func (c *Checker) KeepTemplateKeysApart(apart bool) { c.strictKeys = apart }
 
 func (c *Checker) prepare() {
 	c.scratch = NewArena()
@@ -690,6 +693,9 @@ func (c *Checker) lenientMixed(t Type, variance Variance) bool {
 
 func (c *Checker) BenevolentKey(key, other Type) bool {
 	template := key.Kind() == KindTemplate
+	if template && c.strictKeys && !HasTemplate(other) {
+		return false
+	}
 	if template {
 		key = key.Bound()
 	}
@@ -716,7 +722,7 @@ func (c *Checker) benevolentGiven(key, declared Type) bool {
 	if key.Kind() == KindTemplate {
 		return c.BenevolentKey(key, declared)
 	}
-	if key.Kind() != KindArrayKey {
+	if key.Kind() != KindArrayKey || c.strictKeys && HasTemplate(declared) {
 		return false
 	}
 	for at := range declared.NumAtoms() {

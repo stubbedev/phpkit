@@ -740,9 +740,10 @@ func (a *Analyzer) lenientAtom(atom types.Type) (types.Type, bool) {
 	return types.Type{}, false
 }
 
-func (a *Analyzer) lenientArg(t types.Type) types.Type {
-	return a.arena.Map(t, func(atom types.Type) (types.Type, bool) {
-		if atom.Kind() == types.KindArrayKey || a.uncheckedArray(atom) {
+func (a *Analyzer) lenientArg(named, arg types.Type) types.Type {
+	anyKey := !a.infersFromValidParts() || named.Instance()
+	return a.arena.Map(arg, func(atom types.Type) (types.Type, bool) {
+		if atom.Kind() == types.KindArrayKey && anyKey || a.uncheckedArray(atom) {
 			return a.arena.Never(), true
 		}
 		return a.lenientAtom(atom)
@@ -767,7 +768,7 @@ func (a *Analyzer) lenientArgs(named types.Type) (types.Type, bool) {
 	var first types.Type
 	for i := range named.Len() {
 		if arg := named.At(i); !isUnknown(arg) && !isTemplate(arg) {
-			if l := a.lenientArg(arg); l != arg {
+			if l := a.lenientArg(named, arg); l != arg {
 				changed, first = i, l
 				break
 			}
@@ -784,7 +785,7 @@ func (a *Analyzer) lenientArgs(named types.Type) (types.Type, bool) {
 		case i == changed:
 			arg = first
 		case i > changed && !isUnknown(arg) && !isTemplate(arg):
-			arg = a.lenientArg(arg)
+			arg = a.lenientArg(named, arg)
 		}
 		a.typeBuf = append(a.typeBuf, arg)
 	}

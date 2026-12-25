@@ -869,6 +869,12 @@ templatearguments.php:46:22 invalid-argument argument $value of App\TemplateArgu
 templatearguments.php:47:21 invalid-argument argument $values of App\TemplateArguments\Items::fill expects array<TKey, TValue>, array{mixed} given
 templatearguments.php:48:23 invalid-argument argument $key of App\TemplateArguments\Items::forget expects TKey, mixed given
 templatearguments.php:66:18 invalid-argument argument $value of App\TemplateArguments\Items::push expects string, mixed given
+templatekeys.php:67:5 invalid-template-variance template type TValue is declared covariant but occurs in contravariant position in parameter $others of PsalmStrict\TemplateKeys\Items::with
+templatekeys.php:51:9 invalid-return-statement PsalmStrict\TemplateKeys\Items::sameKeys returns Traversable<array-key, TValue>, declared Traversable<TKey, TValue>
+templatekeys.php:48:9 invalid-return-declaration PsalmStrict\TemplateKeys\Items::sameKeys declares the return type Traversable<TKey, TValue> but returns Traversable<array-key, TValue>
+templatekeys.php:57:9 invalid-return-statement PsalmStrict\TemplateKeys\Items::keyed returns PsalmStrict\TemplateKeys\Items<int, TValue>, declared PsalmStrict\TemplateKeys\Items<TKey, TValue>
+templatekeys.php:54:9 invalid-return-declaration PsalmStrict\TemplateKeys\Items::keyed declares the return type PsalmStrict\TemplateKeys\Items<TKey, TValue> but returns PsalmStrict\TemplateKeys\Items<int, TValue>
+templatekeys.php:97:9 invalid-property-assignment-value property $items of PsalmStrict\TemplateKeys\Page expects PsalmStrict\TemplateKeys\Items<TKey, TValue>, PsalmStrict\TemplateKeys\Items<int, TValue> given
 testedvalues.php:9:5 too-wide-bool App\TestedValues\Tested::constant is never false, so its type can be changed to true
 testedvalues.php:11:5 too-wide-bool App\TestedValues\Tested::literal is never false, so its type can be changed to true
 testedvalues.php:13:43 redundant-condition is_string('a') is always true
