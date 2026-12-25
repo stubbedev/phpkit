@@ -83,6 +83,46 @@ function imagepolygon($image, $points, $num_points_or_color, $color) {}
 #[\Deprecated('inflate_init() with an object of options', since: '8.6')]
 function inflate_init($encoding, $options) {}
 
+/** @param 'iconv.input_encoding'|'iconv.internal_encoding'|'iconv.output_encoding'|'mbstring.http_input'|'mbstring.http_output'|'mbstring.internal_encoding' $option */
+#[\Deprecated('ini_alter() of an iconv or mbstring encoding', since: '7.4')]
+function ini_alter($option, $value) {}
+
+/** @param 'auto_detect_line_endings'|'filter.default' $option */
+#[\Deprecated('ini_alter() of auto_detect_line_endings or filter.default', since: '8.1')]
+function ini_alter($option, $value) {}
+
+/** @param 'assert.active'|'assert.bail'|'assert.callback'|'assert.exception'|'assert.warning' $option */
+#[\Deprecated('ini_alter() of an assert setting', since: '8.3')]
+function ini_alter($option, $value) {}
+
+/** @param 'session.referer_check'|'session.sid_bits_per_character'|'session.sid_length'|'session.trans_sid_hosts'|'session.trans_sid_tags'|'session.use_only_cookies'|'session.use_trans_sid' $option */
+#[\Deprecated('ini_alter() of a setting of session IDs', since: '8.4')]
+function ini_alter($option, $value) {}
+
+/** @param 'intl.error_level'|'report_memleaks' $option */
+#[\Deprecated('ini_alter() of intl.error_level or report_memleaks', since: '8.5')]
+function ini_alter($option, $value) {}
+
+/** @param 'iconv.input_encoding'|'iconv.internal_encoding'|'iconv.output_encoding'|'mbstring.http_input'|'mbstring.http_output'|'mbstring.internal_encoding' $option */
+#[\Deprecated('ini_set() of an iconv or mbstring encoding', since: '7.4')]
+function ini_set($option, $value) {}
+
+/** @param 'auto_detect_line_endings'|'filter.default' $option */
+#[\Deprecated('ini_set() of auto_detect_line_endings or filter.default', since: '8.1')]
+function ini_set($option, $value) {}
+
+/** @param 'assert.active'|'assert.bail'|'assert.callback'|'assert.exception'|'assert.warning' $option */
+#[\Deprecated('ini_set() of an assert setting', since: '8.3')]
+function ini_set($option, $value) {}
+
+/** @param 'session.referer_check'|'session.sid_bits_per_character'|'session.sid_length'|'session.trans_sid_hosts'|'session.trans_sid_tags'|'session.use_only_cookies'|'session.use_trans_sid' $option */
+#[\Deprecated('ini_set() of a setting of session IDs', since: '8.4')]
+function ini_set($option, $value) {}
+
+/** @param 'intl.error_level'|'report_memleaks' $option */
+#[\Deprecated('ini_set() of intl.error_level or report_memleaks', since: '8.5')]
+function ini_set($option, $value) {}
+
 /** @param object $array */
 #[\Deprecated('key() on an object', since: '8.1')]
 function key($array) {}

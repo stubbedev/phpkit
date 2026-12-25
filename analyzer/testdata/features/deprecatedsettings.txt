@@ -1,0 +1,33 @@
+11:9 [8.3, 8.4, 8.5, 8.6] deprecated-usage ini_set() of an assert setting is deprecated
+11:34 [7.4] invalid-argument argument $newvalue of ini_set expects string|null, 1 given
+11:34 [8.0] invalid-argument argument $value of ini_set expects string, 1 given
+12:9 [8.3, 8.4, 8.5, 8.6] deprecated-usage ini_alter() of an assert setting is deprecated
+13:9 [8.3, 8.4, 8.5, 8.6] deprecated-usage ini_set() of an assert setting is deprecated
+14:9 [8.4, 8.5, 8.6] deprecated-usage ini_set() of a setting of session IDs is deprecated
+14:9 [7.4] missing-argument ini_set is called without its required parameter $newvalue
+14:9 [7.4] missing-argument ini_set is called without its required parameter $varname
+14:17 [7.4] invalid-named-argument ini_set has no parameter $value
+14:29 [7.4] invalid-named-argument ini_set has no parameter $option
+15:9 [8.4, 8.5, 8.6] deprecated-usage ini_set() of a setting of session IDs is deprecated
+15:39 [7.4] invalid-argument argument $newvalue of ini_set expects string|null, 32 given
+15:39 [8.0] invalid-argument argument $value of ini_set expects string, 32 given
+16:9 [8.1, 8.2, 8.3, 8.4, 8.5, 8.6] deprecated-usage ini_set() of auto_detect_line_endings or filter.default is deprecated
+17:9 [8.1, 8.2, 8.3, 8.4, 8.5, 8.6] deprecated-usage ini_set() of auto_detect_line_endings or filter.default is deprecated
+17:45 [7.4] invalid-argument argument $newvalue of ini_set expects string|null, true given
+17:45 [8.0] invalid-argument argument $value of ini_set expects string, true given
+18:9 [8.5, 8.6] deprecated-usage ini_alter() of intl.error_level or report_memleaks is deprecated
+18:38 [7.4] invalid-argument argument $newvalue of ini_alter expects string|null, false given
+18:38 [8.0] invalid-argument argument $value of ini_alter expects string, false given
+19:9 [8.5, 8.6] deprecated-usage ini_set() of intl.error_level or report_memleaks is deprecated
+19:37 [7.4] invalid-argument argument $newvalue of ini_set expects string|null, 2 given
+19:37 [8.0] invalid-argument argument $value of ini_set expects string, 2 given
+20:9 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] deprecated-usage ini_set() of an iconv or mbstring encoding is deprecated
+21:9 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] deprecated-usage ini_set() of an iconv or mbstring encoding is deprecated
+22:9 [8.3, 8.4, 8.5, 8.6] deprecated-usage ini_set() of an assert setting is deprecated
+27:36 [7.4] invalid-argument argument $newvalue of ini_set expects string|null, 1 given
+27:36 [8.0] invalid-argument argument $value of ini_set expects string, 1 given
+28:43 [7.4] invalid-argument argument $newvalue of ini_set expects string|null, 10 given
+28:43 [8.0] invalid-argument argument $value of ini_set expects string, 10 given
+29:9 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] unused-pure-result calling ini_get on its own has no effect: it is pure and its result is not used
+32:38 [7.4] invalid-argument argument $newvalue of ini_set expects string|null, 1 given
+32:38 [8.0] invalid-argument argument $value of ini_set expects string, 1 given

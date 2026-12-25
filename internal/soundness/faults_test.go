@@ -23,6 +23,7 @@ const (
 	called     = `[\w\\]+\(`
 	ownWarning = `^[\w\\]+(::\w+)?\(([^)]*)\): `
 	numbered   = `(\w)#\d+`
+	undefined  = `^Error: Call to undefined function (\w+)\(\)`
 	anyObject  = "$1#"
 	elsewhere  = ", and that function has other reports"
 	errFault   = "%s: fault %q: %v"
@@ -32,6 +33,7 @@ var (
 	builtinWarning = regexp.MustCompile(ownWarning)
 	calledName     = regexp.MustCompile(called)
 	objectNumber   = regexp.MustCompile(numbered)
+	undefinedCall  = regexp.MustCompile(undefined)
 )
 
 // fault is a warning or an error PHP raised itself while it ran a file.
@@ -50,7 +52,7 @@ func (p *program) faults(f codextest.File) []fault {
 		if !ok {
 			continue
 		}
-		if at := p.fault(recorded); at.file == codextest.Base(f) && !builtinWarning.MatchString(at.message) {
+		if at := p.fault(recorded); at.file == codextest.Base(f) && !builtinWarning.MatchString(at.message) && !p.callsDisabled(at.message) {
 			out = append(out, at)
 		}
 	}
@@ -58,6 +60,11 @@ func (p *program) faults(f codextest.File) []fault {
 		return cmp.Or(cmp.Compare(x.line, y.line), strings.Compare(x.message, y.message))
 	})
 	return out
+}
+
+func (p *program) callsDisabled(message string) bool {
+	call := undefinedCall.FindStringSubmatch(message)
+	return call != nil && slices.Contains(strings.Split(strings.TrimPrefix(p.disabled, disabled), listSeparator), call[1])
 }
 
 func (p *program) fault(recorded string) fault {
