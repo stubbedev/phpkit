@@ -52,12 +52,11 @@ func (a *Analyzer) generatorReached(state string, e ast.Expr, t types.Type, s *s
 	if !ok || a.peeking() {
 		return
 	}
-	s.enterState(state, key)
-	var edgeBuf [aliasBuffer]objectAlias
-	var classBuf [aliasBuffer]aliasedObject
-	for _, alias := range aliasClass(classBuf[:0], key, s.objectAliases(edgeBuf[:0])) {
+	class := s.pushAliasesOf(key)
+	for _, alias := range class {
 		s.enterState(state, alias.key)
 	}
+	s.popAliasClass(class)
 }
 
 // generatorKey names what holds a generator. A call may give another one each time.

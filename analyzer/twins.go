@@ -384,6 +384,45 @@ func (a *Analyzer) settleTwins(t *twin) {
 	}
 	first.nodes, second.nodes, second.issues = nil, nil, nil
 	first.issues = nil
+	a.reserveTakeovers(g)
+}
+
+func (a *Analyzer) reserveTakeovers(g *twinGroup) {
+	var each marks
+	var vars, paths, dependencies uint32
+	for i, m := range g.methods {
+		if !m.shared {
+			continue
+		}
+		from, to := g.passes[analysedTwins-1].gave[i].from, g.passes[analysedTwins-1].gave[i].to
+		each.scopes += to.scopes - from.scopes
+		each.sites += to.sites - from.sites
+		each.issues += to.issues - from.issues
+		each.declarations += to.declarations - from.declarations
+		if v, p, ok := entriesOf(a.rec.scopes[from.scopes:to.scopes]); ok {
+			vars, paths = vars+v.last-v.first, paths+p.last-p.first
+		}
+		for _, d := range a.declarationBuf[from.declarations:to.declarations] {
+			dependencies += d.to - d.from
+		}
+	}
+	in, twins := a.rec, len(g.classes)-analysedTwins
+	in.scopes, in.sites = slices.Grow(in.scopes, twins*each.scopes), slices.Grow(in.sites, twins*each.sites)
+	in.vars, in.paths = slices.Grow(in.vars, twins*int(vars)), slices.Grow(in.paths, twins*int(paths))
+	a.issues = slices.Grow(a.issues, twins*each.issues)
+	a.declarationBuf = slices.Grow(a.declarationBuf, twins*each.declarations)
+	a.dependencyBuf = slices.Grow(a.dependencyBuf, twins*int(dependencies))
+}
+
+func entriesOf(scopes []statementScope) (vars, paths entryRange, ok bool) {
+	if len(scopes) == 0 {
+		return entryRange{}, entryRange{}, false
+	}
+	vars, paths = scopes[0].vars, scopes[0].paths
+	for _, s := range scopes {
+		vars, paths = vars.with(s.vars), paths.with(s.paths)
+	}
+	return vars, paths, true
 }
 
 func (a *Analyzer) sameNodes(m *twinMethod, x, y *twinPass, forth, back *renamer) bool {
@@ -480,12 +519,9 @@ func (a *Analyzer) takeOver(t *twin, i int) {
 }
 
 func (in *recorder) takeScopes(scopes []statementScope, r *renamer) {
-	if len(scopes) == 0 {
+	vars, paths, ok := entriesOf(scopes)
+	if !ok {
 		return
-	}
-	vars, paths := scopes[0].vars, scopes[0].paths
-	for _, s := range scopes {
-		vars, paths = vars.with(s.vars), paths.with(s.paths)
 	}
 	var atVars, atPaths uint32
 	in.vars, atVars = takeEntries(in.vars, vars, r)

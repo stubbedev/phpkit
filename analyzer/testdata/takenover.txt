@@ -1,0 +1,2 @@
+# user method: each user, @ its number, takes over the methods of the trait, @ theirs
+`<?php namespace Growth; class User@ { use Serves; }` `public function serve@(int $size, string $text): string { $kept = $this->pad@($size); if (strlen($text) > 3) { $kept = trim($text); } absent@(); return $kept . $this->pad@($size); } public function pad@(int $size): string { return str_repeat('a', $size); }`

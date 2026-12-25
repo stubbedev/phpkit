@@ -11,6 +11,7 @@ import (
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/internal/casefile"
 	"github.com/stubbedev/phpkit/internal/codextest"
+	"github.com/stubbedev/phpkit/internal/phpref"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
@@ -34,6 +35,15 @@ const (
 	traitUsers     = 250
 	usersScale     = 4
 	usersLimit     = 6
+	aliasSource    = "aliases.php"
+	aliasCases     = "aliases.txt"
+	aliasRepeats   = 20
+	aliasRuns      = 5
+	aliasLimit     = 2 * aliasRepeats
+	takenSource    = "takenover.php"
+	takenCases     = "takenover.txt"
+	takenMethods   = 20
+	userFile       = "user@.php"
 	joinsSource    = "growthjoins.php"
 	joinsCases     = "growthjoins.txt"
 	joinsItems     = "/* items */"
@@ -41,6 +51,7 @@ const (
 	fewestJoins    = 4
 	mostJoins      = 16
 	joinsLimit     = 4
+	errAliases     = "analysing %d aliases of an object again allocates %v times"
 	errGrowth      = "%d repetitions carry %d facts through their branches, %d carry %d"
 	errBytes       = "a condition of %d operands takes %d bytes, one of %d takes %d"
 	errFacts       = "a condition of %d operands carries %d facts"
@@ -49,7 +60,7 @@ const (
 	errUsers       = "the types of a trait with %d users take %d bytes, with %d users %d"
 )
 
-func growing(t *testing.T, source, body string, extenders ...analyzer.Extender) (*analyzer.Analyzer, analyzer.Input) {
+func growing(t testing.TB, source, body string, extenders ...analyzer.Extender) (*analyzer.Analyzer, analyzer.Input) {
 	b := codextest.NewBuilder(t, nil, token.PHP84)
 	f := b.Add(growthSource, strings.Replace(source, growthPlace, body, 1))
 	cfg := analyzer.Configure(analyzer.MaxLevel)
@@ -127,14 +138,67 @@ func typesOfJoins(t *testing.T, source string, c []string, branches int) int {
 	return arena.Size()
 }
 
-func growthTemplate(t *testing.T) string { return readTemplate(t, growthSource) }
+func growthTemplate(t testing.TB) string { return readTemplate(t, growthSource) }
 
-func readTemplate(t *testing.T, name string) string {
+func readTemplate(t testing.TB, name string) string {
 	source, err := os.ReadFile(filepath.Join(testdata, name))
 	if err != nil {
 		t.Fatal(err)
 	}
 	return string(source)
+}
+
+func aliasing(t testing.TB, source string, c []string) func() {
+	a, in := growing(t, source, repeated(c[1], token.TextNewline, aliasRepeats)+repeated(c[2], token.TextNewline, aliasRepeats))
+	arena := types.NewArena()
+	inspect := func() {
+		arena.Reset()
+		a.Inspect(in, arena)
+	}
+	inspect()
+	return inspect
+}
+
+func TestAliasesAllocateNothingPerStatement(t *testing.T) {
+	phpref.SkipPooledAllocs(t)
+	source := readTemplate(t, aliasSource)
+	for _, c := range casefile.Fixed(t, aliasCases, 3) {
+		t.Run(c[0], func(t *testing.T) {
+			if got := testing.AllocsPerRun(aliasRuns, aliasing(t, source, c)); got > aliasLimit {
+				t.Errorf(errAliases, aliasRepeats, got)
+			}
+		})
+	}
+}
+
+func BenchmarkInspectAliases(b *testing.B) {
+	source := readTemplate(b, aliasSource)
+	for _, c := range casefile.Fixed(b, aliasCases, 3) {
+		b.Run(c[0], func(b *testing.B) {
+			inspect := aliasing(b, source, c)
+			b.ReportAllocs()
+			for b.Loop() {
+				inspect()
+			}
+		})
+	}
+}
+
+func BenchmarkFirstInspectOfTraitUsers(b *testing.B) {
+	source := readTemplate(b, takenSource)
+	for _, c := range casefile.Fixed(b, takenCases, 2) {
+		project := codextest.NewBuilder(b, nil, token.PHP84)
+		trait := project.Add(takenSource, strings.Replace(source, growthPlace, repeated(c[1], token.TextNewline, takenMethods), 1))
+		for i := range traitUsers {
+			number := strconv.Itoa(i)
+			project.Add(strings.ReplaceAll(userFile, growthNumber, number), strings.ReplaceAll(c[0], growthNumber, number))
+		}
+		in := trait.Input()
+		b.ReportAllocs()
+		for b.Loop() {
+			analyzer.New(project.Codebase, analyzer.Configure(analyzer.MaxLevel)).Inspect(in, types.NewArena())
+		}
+	}
 }
 
 func TestFactsThroughRepeatedStatementsGrowLinearly(t *testing.T) {

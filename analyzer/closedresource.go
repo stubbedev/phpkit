@@ -55,12 +55,10 @@ func (a *Analyzer) closeResource(handle argument, s *scope) {
 	if !ok {
 		return
 	}
-	var edgeBuf [aliasBuffer]objectAlias
-	var classBuf [aliasBuffer]aliasedObject
-	shared := aliasClass(classBuf[:0], key, s.objectAliases(edgeBuf[:0]))
+	shared := s.pushAliasesOf(key)
 	a.reassign(handle.value, documented(closed(handle.typ)), s)
 	s.enterState(closedKey, key)
-	for _, alias := range shared {
+	for _, alias := range shared[1:] {
 		s.enterState(closedKey, alias.key)
 		i := s.find(alias.key)
 		switch {
@@ -71,6 +69,7 @@ func (a *Analyzer) closeResource(handle argument, s *scope) {
 			s.vars[i].valued = s.vars[i].each(closed)
 		}
 	}
+	s.popAliasClass(shared)
 }
 
 func (a *Analyzer) mayBeClosed(handle argument, s *scope) bool {

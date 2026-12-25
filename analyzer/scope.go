@@ -103,6 +103,7 @@ type scope struct {
 	effects    []evaluation
 	references []slotReference
 	links      *linkTable
+	aliases    *aliasStacks
 	arena      *types.Arena
 	linked     bool
 	exited     bool
@@ -196,10 +197,7 @@ func (s *scope) set(name string, t valued) {
 // extend sets a variable to its array with items added to it: what refers to
 // an item the array held still does.
 func (s *scope) extend(name string, t valued) {
-	var edgeBuf [aliasBuffer]objectAlias
-	edges := s.objectAliases(edgeBuf[:0])
-	s.setVariable(name, t)
-	s.reconnectReplaced(edges, name)
+	s.replacing(name, func() { s.setVariable(name, t) })
 }
 
 func (s *scope) setVariable(name string, t valued) {
@@ -335,10 +333,7 @@ func (s *scope) rewritePath(key string, t valued) {
 }
 
 func (s *scope) dropPath(key string) {
-	var edgeBuf [aliasBuffer]objectAlias
-	edges := s.objectAliases(edgeBuf[:0])
-	s.forgetPath(key)
-	s.reconnectReplaced(edges, key)
+	s.replacing(key, func() { s.forgetPath(key) })
 }
 
 func (s *scope) forgetPath(key string) {
@@ -761,12 +756,11 @@ func (a *Analyzer) enforce(s *scope, i int, f fact) {
 }
 
 func (s *scope) unset(name string) {
-	var edgeBuf [aliasBuffer]objectAlias
-	edges := s.objectAliases(edgeBuf[:0])
-	s.replaceSlots(name)
-	s.letGo(name)
-	s.forgetVariable(name)
-	s.reconnectReplaced(edges, name)
+	s.replacing(name, func() {
+		s.replaceSlots(name)
+		s.letGo(name)
+		s.forgetVariable(name)
+	})
 }
 
 func (s *scope) forgetVariable(name string) {
@@ -781,7 +775,7 @@ func (s *scope) forgetVariable(name string) {
 func (a *Analyzer) fresh() *scope {
 	n := len(a.spare)
 	if n == 0 {
-		return &scope{links: &a.links, arena: a.arena}
+		return &scope{links: &a.links, aliases: &a.aliases, arena: a.arena}
 	}
 	s := a.spare[n-1]
 	a.spare = a.spare[:n-1]

@@ -372,11 +372,7 @@ func sameSetters(x, y []setterPath) bool {
 	return len(x) == len(y) && !slices.ContainsFunc(x, func(p setterPath) bool { return !slices.Contains(y, p) })
 }
 
-func (s *scope) heldPaths() []variable {
-	if len(s.setters) == 0 {
-		return s.vars
-	}
-	paths := make([]variable, 0, len(s.vars)+len(s.setters))
+func (s *scope) appendHeldPaths(paths []variable) []variable {
 	for _, v := range s.vars {
 		if _, written := s.setterPath(v.name); !written {
 			paths = append(paths, v)

@@ -112,6 +112,7 @@ type Analyzer struct {
 	siblings        []variable
 	links           linkTable
 	linkBuf         []link
+	aliases         aliasStacks
 	reached         []int
 	places          map[string]int
 	marked          []bool
@@ -323,6 +324,7 @@ func (a *Analyzer) run(in Input) {
 	a.anonymous = a.anonymous[:0]
 	a.constants, a.holdsConstants, a.checksResources = a.constants[:0], false, false
 	a.links.entries = a.links.entries[:0]
+	a.aliases.reset()
 	a.forgetTypes()
 	clear(a.printfFormats)
 	a.printfPieces, a.placed = a.printfPieces[:0], a.placed[:0]

@@ -1,0 +1,6 @@
+# name before statement: @ is the number of the repetition
+replaced `$connectionNumber@ = $repositoryOfTheApplication;` `$connectionNumber@ = new Connection;`
+written `$connectionNumber@ = $repositoryOfTheApplication->connectionOfTheRepository;` `$connectionNumber@->nextConnectionOfTheRepository = new Connection;`
+mutated `$connectionNumber@ = $repositoryOfTheApplication->connectionOfTheRepository;` `$connectionNumber@->call();`
+removed `$connectionNumber@ = $repositoryOfTheApplication;` `unset($connectionNumber@);`
+set `$connectionNumber@ = $repositoryOfTheApplication;` `$connectionNumber@->magicNumber@ = @;`
