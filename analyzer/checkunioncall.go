@@ -2,6 +2,7 @@ package analyzer
 
 import (
 	"math"
+	"slices"
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/phpdoc"
@@ -58,6 +59,18 @@ func (a *Analyzer) closeUnionCall(mark unionMark) {
 		a.checkJoinedArguments(arguments)
 	}
 	a.union.arguments = a.union.arguments[:mark.arguments]
+}
+
+func (a *Analyzer) dropTakenByOne(mark unionMark) {
+	arguments := a.union.arguments[mark.arguments:]
+	kept := slices.DeleteFunc(arguments, func(issue Issue) bool {
+		declared, given := issue.types[0], issue.types[1]
+		return !isUnknown(given) && a.accepts(declared, given) != acceptsAll && a.widerThan(given, declared) &&
+			slices.ContainsFunc(arguments, func(other Issue) bool {
+				return other.Span == issue.Span && a.accepts(other.types[0], given) == acceptsAll
+			})
+	})
+	a.union.arguments = a.union.arguments[:mark.arguments+len(kept)]
 }
 
 func (a *Analyzer) checkEachArgument(arguments []Issue) {

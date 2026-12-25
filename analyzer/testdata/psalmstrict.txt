@@ -1623,6 +1623,24 @@ undefinedcomparisons.php:18:14 undefined-variable variable $left is not defined
 undefinedcomparisons.php:23:13 undefined-variable variable $text is not defined
 undefinedcomparisons.php:29:6 redundant-condition null !== $defined is always true
 ungenericancestors.php:6:1 invalid-ancestor-type RecursiveDirectoryIterator<string, SplFileInfo> in @extends is no generic class
+unitedcalls.php:16:5 possibly-invalid-function-call invoking (Closure(int): int)|null, which might not be callable
+unitedcalls.php:16:15 possibly-invalid-argument argument #1 of (Closure(int): int)|null expects int, int|null given
+unitedcalls.php:17:5 possibly-invalid-function-call invoking (Closure(int): int)|null, which might not be callable
+unitedcalls.php:28:20 invalid-argument argument #1 of (Closure(int): int)|(Closure(string): int) expects string, 5 given
+unitedcalls.php:28:33 invalid-argument argument #1 of (Closure(int): int)|(Closure(string): int) expects int, '5' given
+unitedcalls.php:28:48 invalid-argument argument #1 of (Closure(int): int)|(Closure(string): int) expects int, float given
+unitedcalls.php:28:64 invalid-argument argument $value of App\UnitedCalls\Doubled|(Closure(int): int) expects int, float given
+unitedcalls.php:28:74 possibly-invalid-function-call invoking (Closure(int): int)|string, which might not be callable
+unitedcalls.php:28:81 invalid-argument argument #1 of (Closure(int): int)|string expects int, float given
+unitedcalls.php:28:12 invalid-operand + on int and mixed
+unitedcalls.php:28:98 invalid-argument argument #1 of Closure(int): int expects int, float given
+unitedcalls.php:28:12 invalid-operand + on mixed and int
+unitedcalls.php:28:12 invalid-operand + on mixed and int
+unitedcalls.php:28:12 invalid-operand + on mixed and int
+unitedcalls.php:28:5 invalid-return-statement App\UnitedCalls\each returns mixed, declared int
+unitedcalls.php:37:48 invalid-argument argument #1 of (TValue&Closure)|(Closure(TValue): bool) expects TValue, mixed given
+unitedcalls.php:37:5 forbidden-function var_dump() is a debugging or shell function
+unitedcalls.php:45:38 invalid-argument argument #1 of (callable(int): int)|(Closure(int<1, max>): int) expects int, string|null given
 unknownarguments.php:19:5 template-argument-out-of-bound type TValue in Fixtures\UnknownArguments\Table<TValue, TKey> is not within the bound array-key of template type TKey of Fixtures\UnknownArguments\Table
 unknownarguments.php:21:36 invalid-argument argument $array of array_flip expects array<TKey, array-key>, array<TKey, TValue> given
 unknownarguments.php:35:9 possibly-invalid-return-statement Fixtures\UnknownArguments\Table::firstKey returns TKey|null, declared TKey

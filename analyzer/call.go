@@ -2637,13 +2637,58 @@ func (a *Analyzer) callValue(callable types.Type, args []argument, at ast.Span, 
 				a.checkUnpacking(arg, who)
 			}
 		}
-		return a.returnOfAny(callable)
+		return a.callEach(callable, args, at, who)
 	}
 	mark := len(a.params)
 	defer func() { a.params = a.params[:mark] }()
 	defer a.dropBinds(len(a.keptBinds))
 	t, _ := a.invoke(callee{subject: who, params: a.callableParams(callable), returns: callable.Return(), callable: callable}, args, at)
 	return t
+}
+
+func (a *Analyzer) callEach(callables types.Type, args []argument, at ast.Span, who subject) types.Type {
+	known := a.allOf(callables, a.tellsParams)
+	if !callables.IsUnion() || a.anyOf(callables, unboundTemplate) || !known && !a.infersFromValidParts() {
+		return a.returnOfAny(callables)
+	}
+	params, returns := len(a.params), len(a.typeBuf)
+	defer func() { a.params, a.typeBuf = a.params[:params], a.typeBuf[:returns] }()
+	defer a.dropBinds(len(a.keptBinds))
+	mark := a.openUnionCall()
+	defer a.closeUnionCall(mark)
+	for atom := range callables.Atoms() {
+		signed, ok := a.signedCallable(atom)
+		if !ok {
+			continue
+		}
+		a.union.opened = true
+		t, _ := a.invoke(callee{subject: who, params: a.callableParams(signed), returns: signed.Return(), callable: signed, extra: a.features&FeatureCheckCallableUnions != 0}, args, at)
+		a.typeBuf = append(a.typeBuf, a.orMixed(t))
+	}
+	a.dropTakenByOne(mark)
+	if !known {
+		return a.returnOfAny(callables)
+	}
+	return a.arena.Union(a.typeBuf[returns:]...)
+}
+
+func (a *Analyzer) signedCallable(atom types.Type) (types.Type, bool) {
+	if atom.Kind() == types.KindCallable {
+		return atom, atom.HasSignature()
+	}
+	if plainClosure(atom) {
+		return atom, false
+	}
+	c, ok := a.invokedCallee(atom)
+	if !ok {
+		return atom, false
+	}
+	return a.calleeCallable(c, types.CallableSpec{}), true
+}
+
+func (a *Analyzer) tellsParams(callable types.Type) bool {
+	_, ok := a.signedCallable(callable)
+	return ok
 }
 
 func (a *Analyzer) callableUnionArity(callables types.Type, args []argument, at ast.Span, who subject) {
@@ -2660,29 +2705,15 @@ func (a *Analyzer) callableUnionArity(callables types.Type, args []argument, at 
 	mark := len(a.params)
 	defer func() { a.params = a.params[:mark] }()
 	for atom := range members.Atoms() {
-		params, known := a.signatureParams(atom)
-		if !known {
+		signed, ok := a.signedCallable(atom)
+		if !ok {
 			continue
 		}
-		if n := arityOf(callee{subject: who, params: params}, len(args), at); n.given > n.allowed {
+		if n := arityOf(callee{subject: who, params: a.callableParams(signed)}, len(args), at); n.given > n.allowed {
 			a.checkArity(n)
 			return
 		}
 	}
-}
-
-func (a *Analyzer) signatureParams(callable types.Type) ([]parameter, bool) {
-	if callable.Kind() == types.KindCallable {
-		return a.callableParams(callable), callable.HasSignature()
-	}
-	if plainClosure(callable) {
-		return nil, false
-	}
-	c, ok := a.invokedCallee(callable)
-	if !ok {
-		return nil, false
-	}
-	return a.calleeParams(c), true
 }
 
 func (a *Analyzer) returnOfAny(callables types.Type) types.Type {

@@ -154,6 +154,11 @@ undefinedproperties.php:34:11 non-existent-property property Undefinedproperties
 undefinedproperties.php:34:25 non-existent-property property Undefinedproperties\F::$x does not exist
 undefinedproperties.php:35:5 non-existent-property property Undefinedproperties\V::$x does not exist
 undefinedproperties.php:36:5 non-existent-property property Undefinedproperties\F::$x does not exist
+unitedcalls.php:19:20 invalid-argument argument #1 of (Closure(int): int)|(Closure(string): int) expects int|string, float given
+unitedcalls.php:19:36 invalid-argument argument $value of App\UnitedCalls\Doubled|(Closure(int): int) expects int, float given
+unitedcalls.php:25:12 possibly-invalid-function-call invoking (Closure(int): int)|null, which might not be callable
+unitedcalls.php:31:12 too-few-arguments (Closure(int): int)|(Closure(int, int): int) expects at least 1 arguments, 0 given
+unitedcalls.php:31:59 too-many-arguments (Closure(int): int)|(Closure(int, int): int) expects at most 2 arguments, 3 given
 unknownconditions.php:8:13 non-existent-class class Strictest\UndeclaredClient does not exist
 unknownconditions.php:17:5 non-existent-class class Strictest\UndeclaredClient does not exist
 unknownconditions.php:25:32 non-existent-class class Strictest\UndeclaredClient does not exist

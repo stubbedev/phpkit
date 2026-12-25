@@ -76,3 +76,5 @@ psalm vendor/laravel/framework/src/Illuminate/Process/Factory.php 263 too-many-a
 level8 vendor/laravel/framework/src/Illuminate/Collections/Collection.php 1907 possibly-invalid-argument fallingclosure.php
 level9 vendor/laravel/framework/src/Illuminate/Collections/Collection.php 1907 possibly-invalid-argument fallingclosure.php
 max-strict vendor/laravel/framework/src/Illuminate/Collections/Collection.php 1907 possibly-invalid-argument fallingclosure.php
+psalm vendor/laravel/framework/src/Illuminate/Collections/Collection.php 1679 invalid-argument mixedcomparisons.php
+psalm vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php 100 possibly-invalid-argument refusedimage.php
