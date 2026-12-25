@@ -2,6 +2,7 @@ package analyzer
 
 import (
 	"slices"
+	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/token"
@@ -92,6 +93,9 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 			out = a.exhausted(st, back)
 		}
 		if !iterates && st.Kind() == ast.KindForeach {
+			if left := a.exits[len(a.exits)-1].scope; left != nil {
+				a.absorb(out, left)
+			}
 			unentered := a.clone(s)
 			a.neverEntered(ast.Narrow[ast.Foreach](st).Subject(), unentered)
 			a.absorb(out, unentered)
@@ -306,6 +310,7 @@ func (a *Analyzer) rewrite(f ast.Foreach, before, written iteration, s *scope) {
 func (a *Analyzer) rejoin(entry, back *scope) *scope {
 	next := a.clone(entry)
 	back.vars = slices.DeleteFunc(back.vars, func(v variable) bool { return isForeachReferenceKey(v.name) && entry.find(v.name) < 0 })
+	back.facts = slices.DeleteFunc(back.facts, func(f fact) bool { return strings.Contains(f.subject, token.TextLeftParen) })
 	a.absorb(next, back)
 	a.release(back)
 	return next
@@ -550,6 +555,7 @@ func (a *Analyzer) same(x, y *scope) bool {
 func (a *Analyzer) widen(next, head *scope) {
 	next.setters = slices.DeleteFunc(next.setters, func(p setterPath) bool { return !slices.Contains(head.setters, p) })
 	in := scopeCursor{scope: head}
+	next.vars = slices.DeleteFunc(next.vars, func(v variable) bool { return v.path && !isExclusionKey(v.name) && head.find(v.name) < 0 })
 	for i := range next.vars {
 		if j := in.find(next.vars[i].name); j >= 0 {
 			next.vars[i].valued = head.vars[j].with(next.vars[i].valued, a.widenedPass)

@@ -839,6 +839,18 @@ loopedshapes.php:29:169 invalid-argument argument $type of Agreed\shown expects 
 loopedshapes.php:33:80 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{non-falsy-string, non-empty-string} given
 loopedshapes.php:34:69 dead-catch Throwable is caught, but the try block never throws it
 loopedshapes.php:34:141 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, stdClass given
+loopexits.php:6:53 invalid-property-assignment-value property $current of Agreed\Loopexits\Reader expects Agreed\Loopexits\Post, null given
+loopexits.php:6:103 impossible-condition is_null($this->current) is always false
+loopexits.php:15:1 missing-iterable-value-type Agreed\Loopexits\a1 has parameter $a with no value type in iterable type array
+loopexits.php:17:1 missing-iterable-value-type Agreed\Loopexits\a2 has parameter $a with no value type in iterable type array
+loopexits.php:19:1 missing-iterable-value-type Agreed\Loopexits\a3 has parameter $a with no value type in iterable type array
+loopexits.php:21:1 missing-iterable-value-type Agreed\Loopexits\a4 has parameter $a with no value type in iterable type array
+loopexits.php:23:1 missing-iterable-value-type Agreed\Loopexits\a5 has parameter $a with no value type in iterable type array
+loopexits.php:25:1 missing-iterable-value-type Agreed\Loopexits\a6 has parameter $a with no value type in iterable type array
+loopexits.php:27:1 missing-iterable-value-type Agreed\Loopexits\a7 has parameter $a with no value type in iterable type array
+loopexits.php:30:97 possibly-undefined-variable variable $f might not be defined
+loopexits.php:32:96 possibly-undefined-variable variable $f might not be defined
+loopexits.php:34:107 possibly-undefined-variable variable $v might not be defined
 loopfacts.php:6:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, list<string> given
 loopfacts.php:7:43 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-list<string> given
 loopfacts.php:8:32 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-list<string> given
