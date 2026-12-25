@@ -240,7 +240,7 @@ class ReflectionProperty [] doc= parent="" interfaces=[Reflector Stringable] tra
   method skipLazyInitialization public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
     param $object [] native=object doc-type=- out=- default=- doc=
 function iterator_count public/public [] doc=impure origin=0 native=int doc-type=int<0, max> value=- self-out=- throws=
-  param $iterator [] native=array|Traversable doc-type=- out=- default=- doc=
+  param $iterator [] native=array|Traversable doc-type=iterable out=- default=- doc=
 function json_encode public/public [] doc= origin=0 native=string|false doc-type=non-empty-string|false value=- self-out=- throws=
   param $value [] native=mixed doc-type=- out=- default=- doc=
   param $flags [optional] native=int doc-type=- out=- default=0 doc=
