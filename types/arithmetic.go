@@ -39,6 +39,26 @@ func (a *Arena) Binary(op Operator, l, r Type) (Type, bool) {
 	return a.fold(op, l, r)
 }
 
+func (a *Arena) ResultOf(op Operator, l, r Type) (Type, bool) {
+	if !within(l, operandKinds) || !within(r, operandKinds) {
+		return Type{}, false
+	}
+	switch op {
+	case Remainder, LeftShift, RightShift:
+		return a.Int(), true
+	case Difference, Product, Quotient, Power:
+		return a.Benevolent(a.Int(), a.Float()), true
+	case Sum:
+		if within(l, scalarKinds) || within(r, scalarKinds) {
+			return a.Benevolent(a.Int(), a.Float()), true
+		}
+	}
+	if within(l, intKinds) && within(r, intKinds) {
+		return a.Int(), true
+	}
+	return a.Mixed(MixedAny), true
+}
+
 func (a *Arena) fold(op Operator, l, r Type) (Type, bool) {
 	if l.NumAtoms()*r.NumAtoms() > ScalarsLimit {
 		return Type{}, false

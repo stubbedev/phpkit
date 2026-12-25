@@ -1339,9 +1339,9 @@ func (a *Analyzer) withElement(array, key, value types.Type) types.Type {
 			return ar.Union(ar.Array(anything, anything, types.NonEmptySize), ar.Named(token.TextArrayAccess, types.Exact)), true
 		case stringLike(atom):
 			return ar.String(types.NonEmpty), true
-		case keyedShape(atom) && literalKey(key):
+		case types.KeyedShape(atom) && literalKey(key):
 			return a.withItem(atom, key, value), true
-		case keyedShape(atom) && (atom.Unsealed() || a.oneOfKeys(key)):
+		case types.KeyedShape(atom) && (atom.Unsealed() || a.oneOfKeys(key)):
 			return a.withSomeItem(atom, key, value), true
 		}
 		k, v := a.keyValue(atom)
@@ -1403,12 +1403,12 @@ func (a *Analyzer) withSomeItem(shape, key, value types.Type) types.Type {
 	spec := shape.Spec()
 	spec.NonEmpty = true
 	for i, item := range spec.Items {
-		if a.unsetsKey(key, item.Key()) {
+		if a.check.MayBeKey(key, item.Key()) {
 			spec.Items[i] = ar.ShapeItem(item.Key(), ar.Union(item.Value(), value), item.Optional())
 		}
 	}
 	if !a.allOf(key, literalKey) {
-		spec.RestKey, spec.RestValue = a.withRest(shape, key, value)
+		spec.RestKey, spec.RestValue = ar.WithRest(shape, key, value)
 		return ar.Shape(spec)
 	}
 	for literal := range key.Atoms() {
@@ -1544,7 +1544,7 @@ func (a *Analyzer) appendedKey(held types.Type) types.Type {
 }
 
 func appendsItem(atom types.Type) bool {
-	if !keyedShape(atom) || atom.Len() >= arrayCountLimit {
+	if !types.KeyedShape(atom) || atom.Len() >= arrayCountLimit {
 		return false
 	}
 	for item := range atom.Elems() {

@@ -259,7 +259,7 @@ func (a *Arena) offsetAtom(container, key Type) (Type, bool) {
 		return container.Value(), true
 	case KindShape:
 		k := a.CastKey(key)
-		if k.Kind() != KindIntLit && k.Kind() != KindStringLit {
+		if !k.is(literalKeys) {
 			return Type{}, false
 		}
 		if item, ok := findItem(container, k, 0); ok {

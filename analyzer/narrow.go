@@ -2719,7 +2719,7 @@ func (a *Analyzer) required(shape, key types.Type) (types.Type, bool) {
 }
 
 func restHolds(shape, key types.Type) bool {
-	if !keyedShape(shape) || !shape.Unsealed() {
+	if !types.KeyedShape(shape) || !shape.Unsealed() {
 		return false
 	}
 	_, listed := shapeEntry(shape, key)

@@ -429,7 +429,7 @@ func (k Class) constants(dst *types.Arena, pattern string, typeOf func(Lookup, *
 
 func (c *Codebase) operator(dst *types.Arena, op types.Type, e expansion) (types.Type, bool) {
 	if op.Operator().Binary() {
-		return dst.Binary(op.Operator(), c.expand(dst, op.At(0), e.deeper()), c.expand(dst, op.At(1), e.deeper()))
+		return c.binary(dst, op.Operator(), c.expand(dst, op.At(0), e.deeper()), c.expand(dst, op.At(1), e.deeper()))
 	}
 	switch op.Operator() {
 	case types.ClassOr:
@@ -456,6 +456,20 @@ func (c *Codebase) operator(dst *types.Arena, op types.Type, e expansion) (types
 		return types.Type{}, false
 	}
 	return dst.Union(parts...), true
+}
+
+func (c *Codebase) binary(dst *types.Arena, op types.Operator, l, r types.Type) (types.Type, bool) {
+	if result, ok := dst.Binary(op, l, r); ok {
+		return result, true
+	}
+	if op == types.Sum {
+		check := c.checkers.Get().(*types.Checker)
+		defer c.checkers.Put(check)
+		if sum, ok := check.ArrayPlus(dst, l, r); ok {
+			return sum, true
+		}
+	}
+	return dst.ResultOf(op, l, r)
 }
 
 func (c *Codebase) project(dst *types.Arena, op types.Operator, atom types.Type) (types.Type, bool) {

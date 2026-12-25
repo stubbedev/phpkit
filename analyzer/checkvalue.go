@@ -1271,7 +1271,7 @@ func (a *Analyzer) withHeld(container, key, value types.Type) types.Type {
 				switch {
 				case types.Equal(item.Key(), key):
 					spec.Items[i] = ar.ShapeItem(item.Key(), value, item.Optional())
-				case a.unsetsKey(key, item.Key()):
+				case a.check.MayBeKey(key, item.Key()):
 					spec.Items[i] = ar.ShapeItem(item.Key(), ar.Union(item.Value(), value), item.Optional())
 				}
 			}
@@ -1328,7 +1328,7 @@ func (a *Analyzer) shapeWithoutOffset(shape, key types.Type, literal bool) types
 		case literal && types.Equal(item.Key(), key):
 			changed = true
 			continue
-		case !literal && !item.Optional() && a.unsetsKey(key, item.Key()):
+		case !literal && !item.Optional() && a.check.MayBeKey(key, item.Key()):
 			changed = true
 			item = ar.ShapeItem(item.Key(), item.Value(), true)
 		}
@@ -1339,13 +1339,6 @@ func (a *Analyzer) shapeWithoutOffset(shape, key types.Type, literal bool) types
 	}
 	spec.Items, spec.List, spec.NonEmpty = items, false, false
 	return ar.Shape(spec)
-}
-
-func (a *Analyzer) unsetsKey(key, itemKey types.Type) bool {
-	if a.allOf(key, literalKey) {
-		return a.anyOf(key, func(atom types.Type) bool { return types.Equal(atom, itemKey) })
-	}
-	return a.check.Contains(key, itemKey)
 }
 
 var iteratorCodes = codes(InvalidIterator, PossiblyInvalidIterator)

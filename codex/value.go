@@ -339,7 +339,7 @@ func (s *scanner) binary(b ast.Binary) types.Type {
 }
 
 func (s *scanner) folded(op types.Operator, l, r types.Type) types.Type {
-	if deferredValue(l) || deferredValue(r) {
+	if deferredValue(l) || deferredValue(r) || op == types.Sum && l.Kind() == types.KindShape && r.Kind() == types.KindShape {
 		return s.arena.Operator(op, l, r)
 	}
 	t, _ := s.arena.Binary(op, l, r)
