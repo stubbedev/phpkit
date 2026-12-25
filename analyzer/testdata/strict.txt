@@ -16,6 +16,10 @@ closuresignatures.php:36:10 invalid-argument argument $closure of Strict\Closure
 closuresignatures.php:37:10 invalid-argument argument $closure of Strict\ClosureSignatures\bare expects Closure, callable given
 closuresignatures.php:39:10 invalid-argument argument $closure of Strict\ClosureSignatures\bare expects Closure, callable-string given
 closuresignatures.php:40:17 invalid-argument argument $callable of Strict\ClosureSignatures\anyCallable expects callable(int): string, Closure(int, int): string given
+coalescedassignments.php:6:5 impossible-coalesce $a on the left side of ?? is always null or undefined
+coalescedassignments.php:9:5 impossible-coalesce $n on the left side of ?? is always null or undefined
+coalescedassignments.php:12:5 non-nullable-coalesce $i on the left side of ?? is always set and never null
+coalescedassignments.php:13:10 possibly-undefined-variable variable $e might not be defined
 disjointcallables.php:24:5 incompatible-parameter-type parameter $callback of Strict\Disjointcallables\Chunks::each accepts callable(Strict\Disjointcallables\Page): bool, which does not cover the overridden callable(Strict\Disjointcallables\Chunk): bool
 disjointcallables.php:30:5 incompatible-return-type Strict\Disjointcallables\Chunks::maker returns callable(): Strict\Disjointcallables\Page, which the overridden callable(): Strict\Disjointcallables\Chunk does not cover
 instanceoftargets.php:20:1 missing-parameter-type Strict\Instanceof\f has parameter $im with no type

@@ -238,6 +238,18 @@ closuretemplates.php:24:29 invalid-argument argument $type of Agreed\shown expec
 closuretemplates.php:24:48 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, list<array{string, int<-1, max>}> given
 closuretemplates.php:24:70 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{list<array{string, int<-1, max>}>, list<array{''|'b', int<-1, max>}>} given
 closuretemplates.php:26:3 mismatching-docblock-var-type @var of $r2 is array<array{string, int}>, which the assigned list<array{string, int<-1, max>}> does not allow
+coalescedassignments.php:3:52 possibly-undefined-variable variable $c might not be defined
+coalescedassignments.php:4:71 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 1|'x' given
+coalescedassignments.php:5:56 possibly-undefined-variable variable $c might not be defined
+coalescedassignments.php:6:90 possibly-undefined-variable variable $c might not be defined
+coalescedassignments.php:7:35 possibly-null-property-access property $p accessed on Agreed\Coalescedassignments\K|null, which might be null
+coalescedassignments.php:7:65 possibly-undefined-variable variable $c might not be defined
+coalescedassignments.php:10:62 possibly-undefined-variable variable $c might not be defined
+coalescedassignments.php:11:73 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int given
+coalescedassignments.php:13:56 possibly-undefined-variable variable $c might not be defined
+coalescedassignments.php:14:56 possibly-undefined-variable variable $c might not be defined
+coalescedassignments.php:15:56 possibly-undefined-variable variable $c might not be defined
+coalescedassignments.php:21:10 non-nullable-coalesce $a on the left side of ?? is always set and never null
 coalescednulls.php:3:25 missing-iterable-value-type Agreed\Coalescednulls\C::$n type with no value type in iterable type array
 coalescednulls.php:5:2 missing-iterable-value-type Agreed\Coalescednulls\C::a has parameter $r with no value type in iterable type array
 coalescednulls.php:6:31 invalid-property-assignment-value property $n of Agreed\Coalescednulls\C expects array|null, mixed given

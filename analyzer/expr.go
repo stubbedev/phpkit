@@ -574,7 +574,7 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 			current = certain(a.arena.Never())
 		}
 		a.newForProperty(as, s)
-		assigned := a.evaluate(as.Value(), s)
+		assigned := a.fallback(held, as.Value(), s)
 		a.checkCoalesceNeeded(coalescing{op: op, left: as.Target(), right: as.Value(), held: held, fallback: assigned.typ}, s)
 		a.checkCoalescedOffsetValue(as.Target(), assigned.typ, s)
 		if appends(as.Target()) {
@@ -626,6 +626,21 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 	}
 	a.sourced = heldSource(value)
 	return value.typ
+}
+
+func (a *Analyzer) fallback(left setness, right ast.Expr, s *scope) valued {
+	if left == neverSet || right.Kind() == ast.KindLiteral || right.Kind() == ast.KindConstFetch {
+		return a.evaluate(right, s)
+	}
+	skipped := a.clone(s)
+	value := a.evaluate(right, s)
+	if value.typ.Kind() == types.KindNever && ends(right) {
+		a.replace(s, skipped)
+		return value
+	}
+	a.absorb(s, skipped)
+	a.release(skipped)
+	return value
 }
 
 func (a *Analyzer) stepKeys(target ast.Expr, s *scope) {
@@ -1855,7 +1870,7 @@ func (a *Analyzer) binary(op token.Kind, left, right ast.Expr, s *scope) types.T
 		l := a.expr(left, s)
 		a.leaveUndefinedRead(outer)
 		held := a.checkSet(left, coalesceCheck, s)
-		r := a.expr(right, s)
+		r := a.fallback(held, right, s).typ
 		a.checkCoalesceNeeded(coalescing{op: op, left: left, right: right, held: held, fallback: r}, s)
 		switch held {
 		case neverSet:
