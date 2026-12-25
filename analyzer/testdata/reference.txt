@@ -1104,6 +1104,58 @@ closurewrites.php:118:9 dynamic-name-access a property is accessed by a dynamic 
 closurewrites.php:129:12 redundant-condition $c->done === false is always true
 closurewrites.php:124:1 too-wide-bool Closurewrites\ownParameter is never false, so its type can be changed to true
 closurewrites.php:124:29 unused-local-parameter Closurewrites\ownParameter never uses its parameter $items
+coalescedthrows.php:6:73 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
+coalescedthrows.php:6:87 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
+coalescedthrows.php:7:67 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
+coalescedthrows.php:8:73 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
+coalescedthrows.php:8:90 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
+coalescedthrows.php:9:31 unnecessary-nullsafe ?-> on $p->n?->x on the left side of ?? is unnecessary: use -> instead
+coalescedthrows.php:9:77 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, CoalescedThrows\P given
+coalescedthrows.php:9:94 unnecessary-nullsafe ?-> on CoalescedThrows\P is unnecessary: use -> instead
+coalescedthrows.php:9:94 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int|null given
+coalescedthrows.php:9:26 unread-variable variable $b is never read
+coalescedthrows.php:11:79 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array<string, int|null> given
+coalescedthrows.php:11:93 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
+coalescedthrows.php:11:30 unread-variable variable $b is never read
+coalescedthrows.php:12:57 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
+coalescedthrows.php:12:29 unread-variable variable $b is never read
+coalescedthrows.php:13:34 unnecessary-coalesce ?? null is unnecessary: $a is always set
+coalescedthrows.php:13:55 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int|null given
+coalescedthrows.php:13:29 unread-variable variable $b is never read
+coalescedthrows.php:14:17 unused-local-parameter CoalescedThrows\i never uses its parameter $a
+coalescedthrows.php:14:58 unread-variable variable $b is never read
+coalescedthrows.php:15:88 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int|null given
+coalescedthrows.php:15:102 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int|null given
+coalescedthrows.php:15:38 unread-variable variable $b is never read
+coalescedthrows.php:18:69 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
+coalescedthrows.php:19:74 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
+coalescedthrows.php:19:30 unread-variable variable $b is never read
+coalescedthrows.php:20:34 unnecessary-coalesce ?? null is unnecessary: $a is always set
+coalescedthrows.php:21:74 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, CoalescedThrows\P given
+coalescedthrows.php:21:88 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int|null given
+coalescedthrows.php:21:27 unread-variable variable $x is never read
+coalescedthrows.php:22:34 disallowed-construct the short ternary operator is not allowed
+coalescedthrows.php:22:73 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int<min, -1>|int<1, max> given
+coalescedthrows.php:22:29 unread-variable variable $b is never read
+coalescedthrows.php:23:78 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
+coalescedthrows.php:23:26 unread-variable variable $b is never read
+coalescedthrows.php:25:81 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-list<int> given
+coalescedthrows.php:25:30 unread-variable variable $first is never read
+coalescedthrows.php:26:59 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int|null given
+coalescedthrows.php:26:29 unread-variable variable $b is never read
+coalescedthrows.php:27:96 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int|null given
+coalescedthrows.php:27:38 unread-variable variable $b is never read
+coalescedthrows.php:28:69 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
+coalescedthrows.php:29:27 impossible-coalesce $nope on the left side of ?? is always null or undefined
+coalescedthrows.php:29:22 unread-variable variable $b is never read
+coalescedthrows.php:30:33 non-nullable-coalesce $a on the left side of ?? is always set and never null
+coalescedthrows.php:30:72 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
+coalescedthrows.php:30:28 unread-variable variable $b is never read
+coalescedthrows.php:31:77 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, CoalescedThrows\P|null given
+coalescedthrows.php:34:103 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int|null given
+coalescedthrows.php:34:39 unread-variable variable $b is never read
+coalescedthrows.php:35:98 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int|null given
+coalescedthrows.php:35:121 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int|null given
 collectedclosures.php:9:23 unused-constructor-parameter Collectedclosures\E::__construct never uses its parameter $i
 collectedclosures.php:9:33 unused-constructor-parameter Collectedclosures\E::__construct never uses its parameter $c
 collectedclosures.php:17:2 missing-iterable-value-type Collectedclosures\P::m has parameter $plain with no value type in iterable type array

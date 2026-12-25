@@ -574,9 +574,20 @@ func (a *Analyzer) quietlyApart(e ast.Expr, s *scope) valued {
 	if !throughCall(e) {
 		return a.quietly(e, s)
 	}
+	return a.onBranch(e, s)
+}
+
+func (a *Analyzer) onBranch(e ast.Expr, s *scope) valued {
 	branch := a.clone(s)
 	defer a.release(branch)
 	return a.quietly(e, branch)
+}
+
+func (a *Analyzer) fallbackType(c ast.Binary, s *scope) types.Type {
+	if right := c.Right(); constant(right) || right.Kind() == ast.KindVariable {
+		return a.quietly(right, s).typ
+	}
+	return a.onBranch(c.Right(), s).typ
 }
 
 func throughCall(e ast.Expr) bool {
@@ -1537,9 +1548,7 @@ func (a *Analyzer) coalesced(side, other ast.Expr, s *scope) bool {
 	if !ok || c.Op() != token.Coalesce || !a.narrowable(c.Left()) {
 		return false
 	}
-	a.quiet++
-	fallback, value := a.expr(c.Right(), s), a.expr(other, s)
-	a.quiet--
+	fallback, value := a.fallbackType(c, s), a.quietly(other, s).typ
 	if !literal(value) || !types.Equal(fallback, value) {
 		return false
 	}

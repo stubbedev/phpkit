@@ -138,9 +138,7 @@ func (a *Analyzer) refineCoalesced(c ast.Binary, s *scope, r refinement) bool {
 	if c.Op() != token.Coalesce {
 		return false
 	}
-	a.quiet++
-	fallback := a.expr(c.Right(), s)
-	a.quiet--
+	fallback := a.fallbackType(c, s)
 	if fallback.IsNil() || a.refinedType(fallback, r).Kind() != types.KindNever {
 		return false
 	}
