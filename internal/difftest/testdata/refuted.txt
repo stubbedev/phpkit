@@ -373,3 +373,26 @@ phpstan vendor/laravel/framework/src/Illuminate/Filesystem/FilesystemAdapter.php
 phpstan vendor/laravel/framework/src/Illuminate/Support/Str.php 1076 argument.type splitparts.php of function implode
 phpstan vendor/laravel/framework/src/Illuminate/Support/Str.php 1587 argument.type splitparts.php of function mb_substr
 phpstan vendor/symfony/process/Pipes/UnixPipes.php 105 argument.type watchedstreams.php expects null
+psalm vendor/doctrine/inflector/src/Rules/Italian/Rules.php 17 InvalidArgument unpackedrules.php
+psalm vendor/doctrine/inflector/src/Rules/Italian/Rules.php 18 InvalidArgument unpackedrules.php
+psalm vendor/doctrine/inflector/src/Rules/Italian/Rules.php 19 InvalidArgument unpackedrules.php
+psalm vendor/doctrine/inflector/src/Rules/Italian/Rules.php 26 InvalidArgument unpackedrules.php
+psalm vendor/doctrine/inflector/src/Rules/Italian/Rules.php 27 InvalidArgument unpackedrules.php
+psalm vendor/doctrine/inflector/src/Rules/Italian/Rules.php 28 InvalidArgument unpackedrules.php
+psalm vendor/laravel/framework/src/Illuminate/Support/Str.php 1060 PossiblyInvalidArgument pluralizedminimum.php
+psalm vendor/laravel/framework/src/Illuminate/Support/Pluralizer.php 52 PossiblyInvalidArgument pluralizedminimum.php
+psalm vendor/laravel/framework/src/Illuminate/Translation/Translator.php 260 PossiblyInvalidArgument countedcountables.php
+psalm vendor/laravel/framework/src/Illuminate/Support/Str.php 1311 PossiblyInvalidArgument convertedtraversables.php
+psalm vendor/laravel/framework/src/Illuminate/Support/Str.php 1312 PossiblyInvalidArgument convertedtraversables.php
+psalm vendor/laravel/framework/src/Illuminate/Support/Str.php 1495 PossiblyInvalidArgument convertedtraversables.php
+psalm vendor/laravel/framework/src/Illuminate/Support/Str.php 1496 PossiblyInvalidArgument convertedtraversables.php
+psalm vendor/laravel/framework/src/Illuminate/Support/Str.php 945 PossiblyInvalidCast iteratedpatterns.php
+psalm vendor/laravel/framework/src/Illuminate/Support/Str.php 1806 PossiblyInvalidCast iteratedpatterns.php
+psalm vendor/laravel/framework/src/Illuminate/Support/Str.php 1806 PossiblyInvalidArgument iteratedpatterns.php
+psalm vendor/symfony/console/Command/TraceableCommand.php 66 UndefinedThisPropertyFetch wrappedlistener.php
+psalm vendor/symfony/console/Command/TraceableCommand.php 170 UndefinedThisPropertyFetch wrappedlistener.php
+psalm vendor/symfony/http-foundation/RequestStack.php 121 UndefinedPropertyAssignment reboundscopes.php
+psalm vendor/symfony/console/Attribute/Ask.php 77 InvalidScope reboundscopes.php
+psalm vendor/symfony/error-handler/Debug.php 33 DeprecatedFunction defaultsettings.php
+psalm vendor/symfony/error-handler/Debug.php 34 DeprecatedFunction defaultsettings.php
+psalm vendor/symfony/http-foundation/Response.php 368 UndefinedFunction unsupportedinformation.php

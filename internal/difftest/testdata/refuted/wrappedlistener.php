@@ -36,4 +36,13 @@ $dispatcher->addListener('event', static function (\Symfony\Contracts\EventDispa
 }, -1);
 $dispatcher->dispatch(new \Symfony\Contracts\EventDispatcher\Event(), 'event');
 
-return $calls === ['first', 'stopping'] && count($dispatcher->getCalledListeners()) === 2;
+$command = new \Symfony\Component\Console\Command\Command('traced');
+$command->setProcessTitle('title');
+$traced = new \Symfony\Component\Console\Command\TraceableCommand($command, new Stopwatch());
+$title = \Closure::bind(fn (): string => $this->processTitle, $traced, \Symfony\Component\Console\Command\Command::class)();
+$invokable = static fn (): int => 0;
+$traced->setCode(new \Symfony\Component\Console\Command\InvokableCommand($command, $invokable));
+
+return $calls === ['first', 'stopping'] && count($dispatcher->getCalledListeners()) === 2
+    && $title === 'title'
+    && $traced->invokableCommandInfo['line'] === (new \ReflectionFunction($invokable))->getStartLine();
