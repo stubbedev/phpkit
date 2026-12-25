@@ -3087,10 +3087,10 @@ itemcallbacks.php:32:29 invalid-argument argument $callback of array_filter expe
 itemcallbacks.php:33:26 invalid-argument argument $callback of array_any expects callable(string, string): mixed, Closure(string, int): true given
 itemcallbacks.php:34:26 invalid-argument argument $callback of array_all expects callable(string, string): mixed, Closure(int, string): true given
 itemcallbacks.php:35:31 invalid-argument argument $callback of array_find_key expects callable(string, string): mixed, Closure(int, string): true given
-itemcallbacks.php:37:18 invalid-argument argument $callback of array_walk expects callable(string, string): mixed, Closure(string, string, int): void given
+itemcallbacks.php:37:18 invalid-argument argument $callback of array_walk expects callable(mixed, string): mixed, Closure(string, string, int): void given
 itemcallbacks.php:38:14 invalid-argument argument $array of array_walk expects array|object, mixed given
 itemcallbacks.php:38:18 invalid-argument argument $callback of array_walk expects callable(mixed, mixed): mixed, Closure(string, string): void given
-itemcallbacks.php:39:22 invalid-argument argument $callback of array_map expects (callable(string): true)|null, Closure(int): true given
+itemcallbacks.php:39:22 invalid-argument argument $callback of array_map expects (callable(mixed): true)|null, Closure(int): true given
 itemcallbacks.php:40:25 invalid-argument argument $callback of array_filter expects (callable(mixed): bool)|null, Closure(int): true given
 itemcontainers.php:13:29 possibly-invalid-array-offset array key $key might have the invalid type mixed
 itemcontainers.php:13:22 invalid-array-access offset mixed accessed on list<string>|false

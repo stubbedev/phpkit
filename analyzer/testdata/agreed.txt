@@ -1673,6 +1673,19 @@ versionchecks.php:23:37 redundant-condition method_exists($this, 'a') is always 
 versionchecks.php:25:52 impossible-condition method_exists($this, 'nope') is always false
 versionchecks.php:27:35 redundant-condition is_a($this, \Countable::class) is always true
 versionchecks.php:28:36 redundant-condition is_a($this, \Countable::class) is always true
+voidmagic.php:3:91 void-return-value Agreed\Voidmagic\T1::__construct returns true, but its return type is void
+voidmagic.php:4:71 void-return-value Agreed\Voidmagic\T2::__construct returns true, but its return type is void
+voidmagic.php:5:91 void-return-value Agreed\Voidmagic\T3::__construct returns true, but its return type is void
+voidmagic.php:6:91 void-return-value Agreed\Voidmagic\T4::__construct returns 'x', but its return type is void
+voidmagic.php:8:55 empty-return-statement Agreed\Voidmagic\T6::T6 should return bool, but the return statement is empty
+voidmagic.php:9:24 void-result-used the result of __construct is used, but it returns void
+walkedarrays.php:5:119 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-array<0|1, mixed> given
+walkedarrays.php:6:119 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-array<0|1, mixed> given
+walkedarrays.php:7:114 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{array{'T', 'N'}, array{'T', 'M'}} given
+walkedarrays.php:8:101 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-array<'a', mixed> given
+walkedarrays.php:9:84 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{a: 1} given
+walkedarrays.php:11:65 invalid-argument argument $callback of array_walk expects callable(1, 'a'): mixed, callable(int, int): void given
+walkedarrays.php:11:84 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{a: 1} given
 templatearguments.php:60:3 unused-pure-result calling wrap on its own has no effect: it is pure and its result is not used
 templatearguments.php:60:18 unused-pure-result calling wrap on its own has no effect: it is pure and its result is not used
 templatearguments.php:61:3 unused-pure-result calling wrap on its own has no effect: it is pure and its result is not used

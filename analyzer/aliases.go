@@ -249,9 +249,19 @@ func (a *Analyzer) givenCode(d declared, args []argument) bool {
 // walkedByReference types an array whose values a callback took by reference,
 // through which it can write any value.
 func walkedByReference(c Call, arg int) (types.Type, bool) {
-	if arg != iteratedArg || c.from.strict&StrictAliases == 0 || len(c.Args) <= iterationCallArg ||
-		c.from.allOf(c.Args[iterationCallArg], c.from.takesValue) {
+	if arg != iteratedArg || len(c.Args) <= iterationCallArg {
 		return types.Type{}, false
+	}
+	callback, written := c.Args[iterationCallArg], c.Arena.Mixed(types.MixedAny)
+	switch {
+	case c.from.strict&StrictAliases != 0:
+		if c.from.allOf(callback, c.from.takesValue) {
+			return types.Type{}, false
+		}
+	case !c.from.anyOf(callback, c.from.takesReference):
+		return types.Type{}, false
+	default:
+		written = c.Arena.UnresolvedMixed()
 	}
 	return c.Arena.Map(c.Args[arg], func(atom types.Type) (types.Type, bool) {
 		if !isArray(atom) {
@@ -262,15 +272,25 @@ func walkedByReference(c Call, arg int) (types.Type, bool) {
 			size = types.NonEmptySize
 		}
 		key, _ := c.from.keyValue(atom)
-		return c.Arena.Array(key, c.Arena.Mixed(types.MixedAny), size), true
+		return c.Arena.Array(key, written, size), true
 	}), true
 }
 
 func (a *Analyzer) takesValue(callable types.Type) bool {
+	callable, known := a.knownSignature(callable)
+	return known && (callable.Len() == 0 || !callable.At(0).ByRef())
+}
+
+func (a *Analyzer) takesReference(callable types.Type) bool {
+	callable, known := a.knownSignature(callable)
+	return known && callable.Len() > 0 && callable.At(0).ByRef()
+}
+
+func (a *Analyzer) knownSignature(callable types.Type) (types.Type, bool) {
 	if callable.Kind() != types.KindCallable {
 		callable, _ = a.namedCallable(callable)
 	}
-	return !callable.IsNil() && callable.HasSignature() && (callable.Len() == 0 || !callable.At(0).ByRef())
+	return callable, !callable.IsNil() && callable.HasSignature()
 }
 
 func (w *ownWalk) onlyReads(class codex.Class) bool {
