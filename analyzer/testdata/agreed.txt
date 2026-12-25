@@ -600,7 +600,8 @@ countedshapes.php:28:46 invalid-argument argument $type of Agreed\shown expects 
 countedshapes.php:28:74 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array|null given
 countedshapes.php:29:46 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array|null given
 countedshapes.php:29:74 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-array given
-countedshapes.php:30:3 missing-return-statement Agreed\Countedshapes\L::b can end without returning mixed
+countedshapes.php:30:37 missing-return-statement Agreed\Countedshapes\L::b can end without returning mixed
+countedshapes.php:30:70 missing-return-statement Agreed\Countedshapes\L::b can end without returning mixed
 countedshapes.php:36:88 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string given
 declareddefaults.php:21:24 invalid-param-default the default of $c of Agreed\Declareddefaults\g6 is array{1}, which list<T> does not accept
 declaredvalues.php:4:49 possibly-invalid-property-assignment-value property $rows of Agreed\Declaredvalues\Nullish expects null, int|null given
@@ -1207,6 +1208,24 @@ mergedarrays.php:35:19 invalid-argument argument $type of Agreed\shown expects A
 mergedarrays.php:36:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array<int> given
 mergedarrays.php:37:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-array<int> given
 mergedarrays.php:38:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-list<int> given
+missingreturns.php:21:9 missing-return-statement Agreed\Missingreturns\A::set can end without returning $this(Agreed\Missingreturns\A)
+missingreturns.php:26:13 missing-return-statement Agreed\Missingreturns\A::plain can end without returning $this(Agreed\Missingreturns\A)
+missingreturns.php:28:13 missing-return-statement Agreed\Missingreturns\A::plain can end without returning $this(Agreed\Missingreturns\A)
+missingreturns.php:36:13 missing-return-statement Agreed\Missingreturns\A::num can end without returning int
+missingreturns.php:35:9 missing-return-statement Agreed\Missingreturns\A::num can end without returning int
+missingreturns.php:44:9 missing-return-statement Agreed\Missingreturns\B::set can end without returning $this(Agreed\Missingreturns\B)
+missingreturns.php:49:9 missing-return-statement Agreed\Missingreturns\B::plain can end without returning $this(Agreed\Missingreturns\B)
+missingreturns.php:55:9 missing-return-statement Agreed\Missingreturns\B::num can end without returning int
+missingreturns.php:70:14 dead-catch Exception is caught, but the try block never throws it
+missingreturns.php:68:5 missing-return-statement Agreed\Missingreturns\f can end without returning int
+missingreturns.php:79:9 missing-return-statement Agreed\Missingreturns\g can end without returning int
+missingreturns.php:85:9 missing-return-statement Agreed\Missingreturns\g can end without returning int
+missingreturns.php:92:9 missing-return-statement Agreed\Missingreturns\h can end without returning int
+missingreturns.php:94:9 missing-return-statement Agreed\Missingreturns\h can end without returning int
+missingreturns.php:101:12 missing-return-statement Agreed\Missingreturns\i can end without returning int
+missingreturns.php:106:5 missing-return-statement Agreed\Missingreturns\j can end without returning int
+missingreturns.php:112:9 missing-return-statement function can end without returning int
+missingreturns.php:114:9 missing-return-statement function can end without returning int
 mixedmatches.php:3:72 match-not-exhaustive match on $l does not handle mixed
 mixedmatches.php:4:81 match-not-exhaustive match on $o['x'] does not handle mixed
 mixedmatches.php:5:67 match-not-exhaustive match on true does not handle true

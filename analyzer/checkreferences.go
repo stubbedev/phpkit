@@ -24,14 +24,13 @@ type reference struct {
 
 type references struct {
 	params []reference
-	ends   []ast.NodeID
 }
 
 func (a *Analyzer) referencesOf(params []parameter, body ast.Block) *references {
 	if body.IsNil() || !a.reports(referenceCodes) || !slices.ContainsFunc(params, isReference) {
 		return nil
 	}
-	refs := &references{ends: endsOf(body.Stmts(), nil)}
+	refs := &references{}
 	for _, p := range params {
 		if !isReference(p) {
 			continue
@@ -57,29 +56,21 @@ func endsOf(stmts ast.Nodes[ast.Stmt], ends []ast.NodeID) []ast.NodeID {
 	if !ok {
 		return append(ends, last.ID())
 	}
-	mark := len(ends)
-	ends, whole := branchEnds(branched.Then(), ends)
+	ends = append(ends, branchEnd(branched.Then()))
 	for _, other := range branched.ElseIfs().All() {
-		var ended bool
-		ends, ended = branchEnds(other.Body(), ends)
-		whole = whole && ended
+		ends = append(ends, branchEnd(other.Body()))
 	}
-	ends, ended := branchEnds(branched.Else(), ends)
-	switch {
-	case !whole:
-		return append(ends[:mark], last.ID())
-	case !ended:
+	if branched.Else().IsNil() {
 		return append(ends, last.ID())
 	}
-	return ends
+	return append(ends, branchEnd(branched.Else()))
 }
 
-func branchEnds(branch ast.Stmt, ends []ast.NodeID) ([]ast.NodeID, bool) {
-	block, ok := ast.As[ast.Block](branch)
-	if !ok || block.Stmts().Len() == 0 {
-		return ends, false
+func branchEnd(branch ast.Stmt) ast.NodeID {
+	if block, ok := ast.As[ast.Block](branch); ok && block.Stmts().Len() > 0 {
+		return block.Stmts().At(block.Stmts().Len() - 1).ID()
 	}
-	return endsOf(block.Stmts(), ends), true
+	return branch.ID()
 }
 
 func (a *Analyzer) heldReferences() *references {
@@ -170,8 +161,13 @@ func (a *Analyzer) referenceType(r reference, held types.Type) (types.Type, bool
 }
 
 func (a *Analyzer) stmtEnded(st ast.Stmt, s *scope) {
-	refs := a.heldReferences()
-	if refs == nil || !slices.Contains(refs.ends, st.ID()) {
+	if s.dead > 0 || !slices.Contains(a.flow.ends[a.flow.endsFrom:], st.ID()) {
+		return
+	}
+	if !s.exited {
+		a.flow.unreturned = append(a.flow.unreturned, st.Span())
+	}
+	if a.heldReferences() == nil {
 		return
 	}
 	a.referencesLeft(s)
@@ -218,7 +214,7 @@ func (a *Analyzer) endReferences(s *scope) {
 		return
 	}
 	at := a.fn.memberStart()
-	if len(refs.ends) == 0 {
+	if len(a.flow.ends) == a.flow.endsFrom {
 		a.checkUnwritten(at, s)
 		a.referencesLeft(s)
 	}

@@ -55,6 +55,9 @@ type flow struct {
 	notes        writeNotes
 	finallies    int
 	leaving      []exitPoint
+	ends         []ast.NodeID
+	endsFrom     int
+	unreturned   []ast.Span
 	finals       []finalizing
 }
 
@@ -452,6 +455,9 @@ func (a *Analyzer) walkBody(body ast.Block, s *scope) {
 	throws := a.openThrows()
 	notes := a.flow.notes.nest()
 	a.resetReferences()
+	endsFrom, unreturned := a.flow.endsFrom, len(a.flow.unreturned)
+	a.flow.endsFrom = len(a.flow.ends)
+	a.flow.ends = endsOf(body.Stmts(), a.flow.ends)
 	mixed := a.flow.mixed.nest()
 	a.flow.mixed.lost = mixed.lost && a.inClosure() || a.takesUnknownClass(s)
 	a.repeatedInBlock(body.Stmts())
@@ -461,10 +467,11 @@ func (a *Analyzer) walkBody(body ast.Block, s *scope) {
 	a.endReferences(s)
 	if !s.exited {
 		if s.dead == 0 || a.fn.member == (codex.Member{}) || !a.fn.member.Native().IsNil() {
-			a.missingReturn(body, a.flow.returned[returned:])
+			a.missingReturn(body, a.flow.returned[returned:], a.flow.unreturned[unreturned:])
 		}
 		a.flow.returned = append(a.flow.returned, a.arena.Void())
 	}
+	a.flow.ends, a.flow.endsFrom, a.flow.unreturned = a.flow.ends[:a.flow.endsFrom], endsFrom, a.flow.unreturned[:unreturned]
 	a.flow.mixedResult = false
 	a.flow.result = types.Type{}
 	if a.inClosure() || a.fn.followed {
@@ -523,7 +530,9 @@ func (a *Analyzer) block(stmts ast.Nodes[ast.Stmt], s *scope) {
 			lost := a.enterStatement(st, s)
 			a.stmt(st, s)
 			a.noteEnd(st, s.exited)
-			a.stmtEnded(st, s)
+			if i+1 == stmts.Len() {
+				a.stmtEnded(st, s)
+			}
 			a.flow.mixed.leaveStatement(st, lost, s)
 			last = st
 			continue
@@ -731,7 +740,7 @@ func (a *Analyzer) lambdaReturn(declared, inferred types.Type) types.Type {
 	return a.ownStatics(a.narrowed(declared, inferred))
 }
 
-func (a *Analyzer) missingReturn(body ast.Block, returned []types.Type) {
+func (a *Analyzer) missingReturn(body ast.Block, returned []types.Type, ends []ast.Span) {
 	if a.fn.returns.IsNil() || !a.reports(codes(MissingReturnStatement)) || a.generator() {
 		return
 	}
@@ -739,7 +748,13 @@ func (a *Analyzer) missingReturn(body ast.Block, returned []types.Type) {
 	if a.anyOf(declared, returnsNothing) && !a.mixedNeedsReturn(declared) {
 		return
 	}
-	a.report(typed(MissingReturnStatement, a.missingReturnSpan(body, declared, returned), a.fn.subject.String(), declared))
+	if len(ends) == 0 || a.infersFromValidParts() {
+		a.report(typed(MissingReturnStatement, a.missingReturnSpan(body, declared, returned), a.fn.subject.String(), declared))
+		return
+	}
+	for _, end := range ends {
+		a.report(typed(MissingReturnStatement, end, a.fn.subject.String(), declared))
+	}
 }
 
 func (a *Analyzer) missingReturnSpan(body ast.Block, declared types.Type, returned []types.Type) ast.Span {

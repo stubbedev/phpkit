@@ -689,14 +689,25 @@ func (a *Analyzer) assigns(within ast.Node, name string) bool {
 
 func (a *Analyzer) branchBody(body ast.Stmt, live uint8, s *scope) {
 	if s.dead == live {
-		a.stmt(body, s)
+		a.branchStmt(body, s)
 		return
 	}
 	throws, liveExits := a.openThrows(), a.liveExits
 	a.liveExits = len(a.exits)
-	a.stmt(body, s)
+	a.branchStmt(body, s)
 	a.liveExits = liveExits
 	a.closeThrows(throws)
+}
+
+func (a *Analyzer) branchStmt(body ast.Stmt, s *scope) {
+	skipped := s.exited
+	a.stmt(body, s)
+	if body.IsNil() || skipped {
+		return
+	}
+	if block, ok := ast.As[ast.Block](body); !ok || block.Stmts().Len() == 0 {
+		a.stmtEnded(body, s)
+	}
 }
 
 func (a *Analyzer) branch(cond ast.Expr, s *scope) *scope {
