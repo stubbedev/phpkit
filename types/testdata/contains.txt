@@ -157,3 +157,9 @@ callable 'trim' yes
 callable 'nope' no
 "callable(string): string" 'trim' no
 Closure 'trim' no
+"array|object" "iterable<int, string>" yes
+"array<int, string>|object" "iterable<int, string>" yes
+"array<int, string>|object" "iterable<int, int>" no
+"list<string>|object" "iterable<int, string>" no
+array "iterable<int, string>" no
+"array|Countable" "iterable<int, string>" no

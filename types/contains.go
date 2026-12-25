@@ -201,6 +201,9 @@ func (c *Checker) atomIn(container, x Type) bool {
 	switch x.Kind() {
 	case KindShape:
 		return c.accepting && container.IsUnion() && c.splitItemIn(container, x)
+	case KindIterable:
+		parts := c.iterableParts(c.scratch, x)
+		return container.IsUnion() && !holdsKind(container, KindIterable) && c.contains(container, parts[0]) && c.contains(container, parts[1])
 	case KindRecursive:
 		return c.assuming(container, x, func() bool { return c.contains(container, c.scratch.Unfold(x)) })
 	case KindTemplate:
@@ -517,10 +520,11 @@ func filterIn(want, got ClassFilter) bool { return want == AnyClass || want == g
 func (c *Checker) inClassString(y, x Type) bool {
 	switch x.Kind() {
 	case KindStringLit:
-		if !c.h.Extends(x.Literal(), x.Literal()) {
+		class := lexer.TrimLeadingSeparator(x.Literal())
+		if !c.h.Extends(class, class) {
 			return false
 		}
-		return c.inClassString(y, c.scratch.ClassStringLit(x.Literal()))
+		return c.inClassString(y, c.scratch.ClassStringLit(class))
 	case KindClassStringLit:
 		if !filterIn(y.Filter(), c.h.Filter(x.Class())) {
 			return false
@@ -602,7 +606,7 @@ func (c *Checker) inNamed(y, x Type) bool {
 		switch {
 		case want.Kind() == KindNever:
 			fits = variance == Contravariant
-		case variance == Invariant && isMixed(want) && isFreeTemplate(got):
+		case variance == Invariant && (isMixed(want) && isFreeTemplate(got) || want.Kind() == KindObject && isAnyObjectTemplate(got)):
 			fits = true
 		case excused == Invariant && holdsFreeTemplate(want) && isMixed(got):
 		case variance == Covariant:
@@ -626,6 +630,10 @@ func allMixed(named Type) bool {
 		}
 	}
 	return true
+}
+
+func isAnyObjectTemplate(t Type) bool {
+	return t.Kind() == KindTemplate && t.Bound().Kind() == KindObject
 }
 
 func hasArgument(named, arg Type) bool {
@@ -993,4 +1001,13 @@ func paramAt(callable Type, i int) (Type, bool) {
 		return callable.At(callable.Len() - 1), true
 	}
 	return Type{}, false
+}
+
+func holdsKind(t Type, k Kind) bool {
+	for i := range t.NumAtoms() {
+		if t.Atom(i).Kind() == k {
+			return true
+		}
+	}
+	return false
 }

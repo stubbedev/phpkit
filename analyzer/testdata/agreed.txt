@@ -769,6 +769,19 @@ itemcallbacks.php:18:17 invalid-argument argument $callback of array_walk expect
 itemcallbacks.php:21:12 invalid-argument argument $callback of usort expects callable(mixed, mixed): int, Closure(string, int): bool given
 itemcallbacks.php:22:12 invalid-argument argument $callback of array_map expects (callable(mixed, mixed): bool)|null, Closure(string, int): bool given
 itemcallbacks.php:24:19 invalid-argument argument $callback of array_reduce expects callable(1|bool, mixed): (1|bool), Closure(string, int): bool given
+iterablearguments.php:4:50 mismatching-docblock-param-type @param of $values in narrow is iterable<mixed>|stdClass, which the native array|stdClass does not allow
+iterablearguments.php:8:130 invalid-argument argument $t of Agreed\Iterablearguments\handles expects class-string<Agreed\Iterablearguments\Handler>|null, '\\Agreed\\Iterablearguments\\Defaults' given
+iterablearguments.php:8:202 invalid-argument argument $t of Agreed\Iterablearguments\named expects class-string, '\\Nosuch' given
+iterablearguments.php:11:35 missing-type-arguments Agreed\Iterablearguments\wa has parameter $b with generic ArrayObject but no type arguments
+iterablearguments.php:21:1 missing-type-arguments Agreed\Iterablearguments\f has parameter $a with generic ArrayObject but no type arguments
+iterablearguments.php:21:66 invalid-argument argument $b of Agreed\Iterablearguments\wo expects Agreed\Iterablearguments\Bx<object>, Agreed\Iterablearguments\Bx<R> given
+iterablearguments.php:21:74 invalid-argument argument $b of Agreed\Iterablearguments\wo expects Agreed\Iterablearguments\Bx<object>, Agreed\Iterablearguments\Bx<W> given
+iterablearguments.php:21:82 invalid-argument argument $b of Agreed\Iterablearguments\wo expects Agreed\Iterablearguments\Bx<object>, Agreed\Iterablearguments\Bx<ArrayObject> given
+iterablearguments.php:21:98 invalid-argument argument $b of Agreed\Iterablearguments\wa expects Agreed\Iterablearguments\Bx<ArrayObject>, Agreed\Iterablearguments\Bx<R> given
+iterablearguments.php:21:106 invalid-argument argument $b of Agreed\Iterablearguments\wm expects Agreed\Iterablearguments\Bx<mixed>, Agreed\Iterablearguments\Bx<T> given
+iterablearguments.php:21:122 invalid-argument argument $b of Agreed\Iterablearguments\wa expects Agreed\Iterablearguments\Bx<ArrayObject>, Agreed\Iterablearguments\Bx<object> given
+iterablearguments.php:21:130 invalid-argument argument $b of Agreed\Iterablearguments\wa expects Agreed\Iterablearguments\Bx<ArrayObject>, Agreed\Iterablearguments\Bx<T> given
+iterablearguments.php:26:32 invalid-return-statement Agreed\Iterablearguments\g returns Agreed\Iterablearguments\Bx<object>, declared Agreed\Iterablearguments\Bx<T>
 keyedlists.php:6:1 missing-iterable-value-type Agreed\Keyedlists\b has parameter $raw with no value type in iterable type array
 keyedlists.php:6:1 missing-parameter-type Agreed\Keyedlists\b has parameter $u with no type
 keyedlists.php:6:57 invalid-argument argument $p of Agreed\Keyedlists\st expects array<string, mixed>, list<mixed> given
