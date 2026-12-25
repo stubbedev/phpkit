@@ -6230,6 +6230,21 @@ unsetproperties.php:33:23 possibly-invalid-array-offset array key $x->zz might h
 unsetproperties.php:34:23 possibly-null-property-access property $a accessed on UnsetProperties\Known|null, which might be null
 unsetproperties.php:35:10 non-existent-property property object::$never does not exist
 unsetproperties.php:35:10 mixed-conversion echo cannot convert mixed
+unsetproperties.php:44:11 non-existent-property property UnsetProperties\Plain::$a does not exist
+unsetproperties.php:44:11 mixed-array-access offset 'x' accessed on mixed
+unsetproperties.php:45:10 mixed-conversion echo cannot convert mixed
+unsetproperties.php:46:11 non-existent-property property object::$a does not exist
+unsetproperties.php:46:11 mixed-array-access offset 'x' accessed on mixed
+unsetproperties.php:46:11 mixed-array-access offset 'y' accessed on mixed
+unsetproperties.php:47:10 mixed-conversion echo cannot convert mixed
+unsetproperties.php:47:19 non-existent-property property object::$b does not exist
+unsetproperties.php:47:19 mixed-conversion echo cannot convert mixed
+unsetproperties.php:48:11 non-existent-property property UnsetProperties\Plain::$a does not exist
+unsetproperties.php:48:11 mixed-property-access property $b accessed on mixed
+unsetproperties.php:49:10 mixed-conversion echo cannot convert mixed
+unsetproperties.php:50:11 non-existent-property property UnsetProperties\Plain::$a does not exist
+unsetproperties.php:51:10 non-existent-property property UnsetProperties\Plain::$a does not exist
+unsetproperties.php:51:10 mixed-conversion echo cannot convert mixed
 untypedclosurebinds.php:10:33 unread-property private property Untypedclosurebinds\Differ::$isEqual is never read
 untypedclosurebinds.php:16:20 unread-property private property Untypedclosurebinds\Printer::$untyped is never read
 untypedclosurebinds.php:19:20 unread-property private property Untypedclosurebinds\Printer::$typed is never read

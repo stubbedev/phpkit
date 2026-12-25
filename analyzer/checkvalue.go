@@ -1145,6 +1145,7 @@ func (a *Analyzer) unsetOffset(e ast.Expr, s *scope) {
 	if path, ok := a.pathOf(e); ok {
 		s.dropPath(path)
 	}
+	a.createdBeneath(e, s)
 	d, ok := ast.As[ast.ArrayDimFetch](e)
 	if !ok {
 		return
@@ -1195,6 +1196,17 @@ func (a *Analyzer) unsetOffset(e ast.Expr, s *scope) {
 	a.rewriteOffset(dimWrite{container: name, array: container.typ, key: key.typ}, s, remove)
 	if a.holdsAnyOffset(name, s) {
 		a.refineNonEmpty(d.Array(), s)
+	}
+}
+
+func (a *Analyzer) createdBeneath(target ast.Expr, s *scope) {
+	for e := inner(target); !e.IsNil(); e = inner(e) {
+		if e.Kind() != ast.KindPropertyFetch || !a.reportedWithin(e.Span(), undeclaredCodes, e.Span()) {
+			continue
+		}
+		if path, ok := a.pathOf(e); ok {
+			s.narrowPath(path, certain(a.arena.Mixed(types.MixedAny)))
+		}
 	}
 }
 

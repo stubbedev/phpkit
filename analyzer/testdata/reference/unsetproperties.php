@@ -34,3 +34,19 @@ function reported(object $x, Known $known, object $shape, \stdClass $free, int $
     unset($known->map[$key->a]->a);
     echo $x->never;
 }
+
+final class Plain
+{
+}
+
+function created(Plain $plain, object $any, Plain $other, Plain $gone): void
+{
+    unset($plain->a['x']);
+    echo $plain->a;
+    unset($any->a['x']['y']);
+    echo $any->a, $any->b;
+    unset($other->a->b);
+    echo $other->a;
+    unset($gone->a);
+    echo $gone->a;
+}
