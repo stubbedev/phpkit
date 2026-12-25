@@ -1036,23 +1036,25 @@ type conditionSubjects struct {
 	c        callee
 	matched  []pairing
 	binds    []bound
-	narrowed *narrowedSubject
+	narrowed int
 	nested   bool
 }
 
 type narrowedSubject struct {
 	subject types.Type
 	typ     types.Type
-	outer   *narrowedSubject
+	outer   int
 }
 
-func (s conditionSubjects) narrowedTo(subject, t types.Type) conditionSubjects {
-	s.narrowed = &narrowedSubject{subject: subject, typ: t, outer: s.narrowed}
+func (a *Analyzer) narrowSubject(s conditionSubjects, subject, t types.Type) conditionSubjects {
+	a.narrowedSubjects = append(a.narrowedSubjects, narrowedSubject{subject: subject, typ: t, outer: s.narrowed})
+	s.narrowed = len(a.narrowedSubjects)
 	return s
 }
 
-func (s conditionSubjects) narrowedType(subject types.Type) types.Type {
-	for n := s.narrowed; n != nil; n = n.outer {
+func (a *Analyzer) narrowedType(s conditionSubjects, subject types.Type) types.Type {
+	for at := s.narrowed; at > 0; at = a.narrowedSubjects[at-1].outer {
+		n := a.narrowedSubjects[at-1]
 		if n.subject.Kind() == subject.Kind() && sameTemplate(n.subject, subject) {
 			return n.typ
 		}
@@ -1064,7 +1066,7 @@ func (a *Analyzer) conditionalsOf(t types.Type, s conditionSubjects) types.Type 
 	return a.arena.Map(t, func(atom types.Type) (types.Type, bool) {
 		switch atom.Kind() {
 		case types.KindTemplate:
-			narrowed := s.narrowedType(atom)
+			narrowed := a.narrowedType(s, atom)
 			if !narrowed.IsNil() && (s.nested || !hasAtom(t, atom)) {
 				narrowed = a.inferredArgument(atom, narrowed)
 			}
@@ -1095,10 +1097,12 @@ func (a *Analyzer) conditional(t types.Type, s conditionSubjects) types.Type {
 		tested = a.expand(a.orMixed(subject.Bound()))
 	}
 	inThen, inElse := s, s
+	mark := len(a.narrowedSubjects)
+	defer func() { a.narrowedSubjects = a.narrowedSubjects[:mark] }()
 	if !subject.IsNil() {
-		holds, fails := s.narrowedTo(t.Subject(), a.check.Intersect(a.arena, subject, target)), s
+		holds, fails := a.narrowSubject(s, t.Subject(), a.check.Intersect(a.arena, subject, target)), s
 		if !isUnknown(tested) {
-			fails = s.narrowedTo(t.Subject(), a.check.Subtract(a.arena, subject, target, &a.cases))
+			fails = a.narrowSubject(s, t.Subject(), a.check.Subtract(a.arena, subject, target, &a.cases))
 		}
 		inThen, inElse = holds, fails
 		if t.Negated() {
@@ -1124,7 +1128,7 @@ func (a *Analyzer) conditional(t types.Type, s conditionSubjects) types.Type {
 
 func (a *Analyzer) testedSubject(conditional types.Type, s conditionSubjects) types.Type {
 	subject := conditional.Subject()
-	if narrowed := s.narrowedType(subject); !narrowed.IsNil() {
+	if narrowed := a.narrowedType(s, subject); !narrowed.IsNil() {
 		return narrowed
 	}
 	switch subject.Kind() {
