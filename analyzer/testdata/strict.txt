@@ -157,6 +157,8 @@ strictmixedarguments.php:141:12 invalid-argument argument $callback of StrictMix
 strictmixedarguments.php:143:5 unused-pure-result calling array_filter on its own has no effect: it is pure and its result is not used
 strictmixedarguments.php:144:5 unused-pure-result calling array_map on its own has no effect: it is pure and its result is not used
 strictmixedarguments.php:145:5 unused-pure-result calling array_map on its own has no effect: it is pure and its result is not used
+stubbedfunctions.php:5:5 too-many-arguments Memcache::addserver expects at most 8 arguments, 9 given
+stubbedfunctions.php:8:39 possibly-invalid-return-statement Strict\Stubbedfunctions\errors returns array|false|null, declared array<mixed>|null
 subtractedmixed.php:10:14 mixed-iterator foreach over mixed, which is not iterable
 subtractedmixed.php:11:14 mixed-conversion echo cannot convert mixed
 subtractedmixed.php:20:5 possibly-invalid-function-call invoking mixed, which might not be callable
