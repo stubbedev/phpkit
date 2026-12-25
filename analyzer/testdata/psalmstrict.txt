@@ -684,6 +684,11 @@ pastiterators.php:18:28 invalid-return-declaration PastIterators\Children::key d
 pastiterators.php:41:9 possibly-invalid-return-statement PastIterators\Children::produced returns stdClass|null, declared stdClass
 pastiterators.php:39:53 invalid-return-declaration PastIterators\Children::produced declares the return type stdClass but returns stdClass|null
 pastiterators.php:58:5 missing-override-attribute method PastIterators\Files::accept() overrides an inherited member but is not marked #[Override]
+promisedreturns.php:19:9 invalid-return-statement PromisedReturns\Reader::same returns mixed, declared T
+promisedreturns.php:39:9 invalid-return-statement PromisedReturns\Reader::make returns mixed, declared ($id is class-string<T> ? T : mixed)
+promisedreturns.php:49:9 invalid-return-statement PromisedReturns\Reader::handed returns mixed, declared ($id is class-string<T> ? T : mixed)
+promisedreturns.php:55:9 invalid-return-statement PromisedReturns\Reader::option returns mixed, declared ($id is null ? array<string, mixed> : mixed)
+promisedreturns.php:61:9 invalid-return-statement PromisedReturns\Reader::either returns mixed, declared ($id is null ? mixed : mixed)
 reach.php:47:9 invalid-return-statement Reach\Exits::fromMixed returns mixed, declared int
 reach.php:45:9 mixed-assignment $this->exit takes a value whose type is unknown
 reach.php:54:9 possibly-invalid-return-statement Reach\Exits::fromOther returns int|null, declared int

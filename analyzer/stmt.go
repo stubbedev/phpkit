@@ -939,7 +939,16 @@ func (a *Analyzer) returnedValue(t types.Type, at ast.Span) {
 		a.lambdaReturned(a.fn.subject, a.declaredReturn(), a.fn.sentReturn, t, at)
 		return
 	}
+	if a.promisesMore(t) {
+		a.report(Issue{Code: InvalidReturnStatement, Span: at, subject: a.fn.subject, types: [2]types.Type{t, a.fn.returns}})
+		return
+	}
 	a.misreturned(a.fn.subject, a.declaredReturn(), t, at)
+}
+
+func (a *Analyzer) promisesMore(t types.Type) bool {
+	return a.infersFromValidParts() && isUnknown(t) && !a.flow.mixed.lost && !isUnknown(a.expand(a.fn.returns)) &&
+		a.accepts(a.declaredReturn(), t) == acceptsAll
 }
 
 func (a *Analyzer) lambdaReturned(by subject, declared, sent, t types.Type, at ast.Span) {
