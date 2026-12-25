@@ -943,6 +943,8 @@ func (a *Analyzer) widenFloats(t types.Type) types.Type {
 		switch atom.Kind() {
 		case types.KindFloat:
 			return a.arena.Union(a.arena.Int(), atom), true
+		case types.KindNamed:
+			return atom, true
 		case types.KindCallable:
 			return a.arena.MapSignature(atom, a.widenParamFloats, a.widenFloats), true
 		}

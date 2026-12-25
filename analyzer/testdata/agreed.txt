@@ -270,6 +270,7 @@ builtnames.php:19:23 invalid-argument argument $type of Agreed\shown expects Agr
 builtnames.php:22:23 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 'addMail'|'addText' given
 builtnames.php:23:9 too-many-arguments Agreed\Builtnames\Headers::addMail expects at most 2 arguments, 3 given
 builtnames.php:23:9 too-many-arguments Agreed\Builtnames\Headers::addText expects at most 2 arguments, 3 given
+callablefloats.php:33:16 invalid-argument argument $callback of Agreed\Callablefloats\takesItems expects callable(): Agreed\Callablefloats\Items<int, float>, Closure(): Agreed\Callablefloats\Items<int, int> given
 callablestrings.php:10:12 undefined-variable variable $q is not defined
 callablestrings.php:10:16 invalid-argument argument $callback of usort expects callable(int, int): int, array{class-string<Agreed\Callablestrings\HB>, 'st'} given
 callresults.php:3:12 too-wide-return-type Agreed\Callresults\fun never returns Agreed\Callresults\V, so it can be removed from the return type
