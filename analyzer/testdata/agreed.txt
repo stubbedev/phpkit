@@ -2015,6 +2015,7 @@ versionchecks.php:15:94 unreachable-code code after if is unreachable
 versionchecks.php:16:45 redundant-condition is_a($this, V::class) is always true
 versionchecks.php:18:75 redundant-condition array_key_exists('a', $s) is always true
 versionchecks.php:18:118 unreachable-code code after if is unreachable
+versionchecks.php:19:36 redundant-condition is_callable('strlen') is always true
 versionchecks.php:19:75 unreachable-code code after if is unreachable
 versionchecks.php:23:37 redundant-condition method_exists($this, 'a') is always true
 versionchecks.php:25:52 impossible-condition method_exists($this, 'nope') is always false

@@ -4933,11 +4933,16 @@ overflowedtests.php:114:1 too-wide-bool Reference\OverflowedTests\searchedSmall 
 overflowedtests.php:162:16 redundant-condition is_float($copy) is always true
 overflowedtests.php:165:12 redundant-condition is_int($copy) is always true
 overflowedtests.php:196:14 redundant-condition is_int($i) is always true
+overflowedtests.php:198:9 redundant-condition is_int($small + 1) is always true
 overflowedtests.php:202:5 unreachable-code code after if is unreachable
 overflowedtests.php:209:9 impossible-condition $next < 1 is always false
 overflowedtests.php:213:9 switch-type-mismatch a case of type 1 never matches a subject of type int<2, max>
 overflowedtests.php:213:9 impossible-switch-case a case of type 1 never matches the subject, which is int<2, max> here
 overflowedtests.php:217:12 redundant-condition is_numeric($next) is always true
+overflowedtests.php:229:12 redundant-condition isPositive($positive + 1) is always true
+overflowedtests.php:234:10 redundant-condition is_int((int) ($a + $b)) is always true
+overflowedtests.php:237:10 redundant-condition is_int(($a + $b) | 1) is always true
+overflowedtests.php:241:12 redundant-condition is_int($a % 3) is always true
 overflowedtests.php:264:23 useless-cast (int) converts a value that is already int
 overflowedtests.php:272:12 useless-cast (int) converts a value that is already int
 pairdivision.php:9:5 missing-iterable-value-type Pairdivision\C::r2 has parameter $v with no value type in iterable type non-empty-array
@@ -5661,6 +5666,23 @@ testedalternatives.php:94:5 unreachable-code code after if is unreachable
 testedalternatives.php:104:9 possibly-invalid-return-statement TestedAlternatives\several returns int|string, declared int
 testedalternatives.php:126:15 mixed-array-access offset 'v' accessed on mixed
 testedalternatives.php:126:45 mixed-array-access offset 'k' accessed on mixed
+testedvalues.php:12:47 redundant-condition is_callable(self::NAME) is always true
+testedvalues.php:13:45 redundant-condition is_callable(self::NAME) is always true
+testedvalues.php:18:48 redundant-condition is_string($this->me()->p ?? 'a') is always true
+testedvalues.php:19:52 redundant-condition is_string($b ? 'a' : 'b') is always true
+testedvalues.php:21:44 redundant-condition is_string(__CLASS__) is always true
+testedvalues.php:22:51 redundant-condition is_string("a$this->p") is always true
+testedvalues.php:23:43 redundant-condition is_array((array) $this->p) is always true
+testedvalues.php:24:49 redundant-condition is_callable([$this, 'mk']) is always true
+testedvalues.php:25:46 redundant-condition is_callable([new self(), 'mk']) is always true
+testedvalues.php:26:52 redundant-condition is_int($a | 1) is always true
+testedvalues.php:27:46 redundant-condition is_null(null) is always true
+testedvalues.php:28:47 redundant-condition is_iterable([1]) is always true
+testedvalues.php:29:48 redundant-condition is_countable(self::LIST) is always true
+testedvalues.php:30:54 redundant-condition is_object(clone $o) is always true
+testedvalues.php:31:51 redundant-condition is_string(\DIRECTORY_SEPARATOR . 'a') is always true
+testedvalues.php:32:45 redundant-condition is_string($this->text()) is always true
+testedvalues.php:34:45 impossible-condition is_callable(self::NONE) is always false
 transformedarrays.php:12:13 unused-local-parameter Transformedarrays\tr never uses its parameter $value
 transformedarrays.php:12:30 unused-local-parameter Transformedarrays\tr never uses its parameter $callback
 transformedarrays.php:14:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{1} given
@@ -6017,6 +6039,7 @@ uselessstatements.php:19:7 redundant-condition is_string($i = $o->m()) is always
 uselessstatements.php:20:7 non-boolean-condition && expects a boolean, string given
 uselessstatements.php:20:13 redundant-condition is_string($i = $o->m()) is always true
 uselessstatements.php:21:7 redundant-condition is_string($i .= 'a') is always true
+uselessstatements.php:22:7 impossible-condition is_string([$j] = [1]) is always false
 uselessstatements.php:23:7 redundant-condition is_array($k = ar()) is always true
 uselessstatements.php:24:10 redundant-condition is_string($l = s()) is always true
 uselessstatements.php:25:3 unreachable-code code after while is unreachable

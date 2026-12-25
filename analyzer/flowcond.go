@@ -762,7 +762,7 @@ func (a *Analyzer) callTruth(e ast.Expr, mark int, s *scope) types.Truth {
 			continue
 		}
 		seen = true
-		if target.unresolved || !a.known(target.given) || !a.narrowable(assigned(target.arg)) && !shortCircuits(assigned(target.arg)) {
+		if target.unresolved || !a.known(target.given) || !a.testable(assigned(target.arg), call.declared.member) {
 			truth = types.MaybeTruthy
 			continue
 		}
@@ -804,6 +804,22 @@ func (a *Analyzer) callTruth(e ast.Expr, mark int, s *scope) types.Truth {
 		return types.MaybeTruthy
 	}
 	return truth
+}
+
+func (a *Analyzer) testable(e ast.Expr, test codex.Member) bool {
+	switch {
+	case a.narrowable(e) || shortCircuits(e):
+		return true
+	case throughCall(e) || a.infersFromValidParts() && strings.EqualFold(test.Name(), functionIsCallable):
+		return false
+	}
+	switch e.Kind() {
+	case ast.KindClassConstFetch:
+		return !a.infersFromValidParts()
+	case ast.KindInclude, ast.KindEval, ast.KindYield, ast.KindYieldFrom:
+		return false
+	}
+	return true
 }
 
 // assertsEquality tells whether the outcome of a call narrows its argument only
