@@ -133,7 +133,7 @@ func (a *Analyzer) settle(e ast.Expr, s *scope) types.Type {
 		}
 		s.buffer(a.arithmetic(token.Plus, level, a.arena.IntLit(delta)))
 	}
-	if canThrow(e) && a.flow.escaped != e.ID() {
+	if canThrow(e) && a.flow.escaped != e.ID() || readsAnyProperty(e) && !a.peeking() {
 		a.mayThrow(s)
 	}
 	a.throwsAt(e, mark, s)
@@ -363,6 +363,11 @@ func canThrow(e ast.Expr) bool {
 		return true
 	}
 	return false
+}
+
+func readsAnyProperty(e ast.Expr) bool {
+	p, ok := ast.As[ast.PropertyFetch](e)
+	return ok && p.Name().Kind() != ast.KindIdentifierExpr
 }
 
 func (a *Analyzer) evaluatedType(e ast.Expr, mark int) (types.Type, bool) {

@@ -1524,6 +1524,18 @@ textconversions.php:42:87 invalid-argument argument $type of Agreed\shown expect
 textconversions.php:56:1 undetermined-template @template T of Agreed\Textconversions\lon is not used by any parameter
 textconversions.php:56:1 invalid-docblock-tag @param of $c has the type class-string<T>, which no value can have
 textconversions.php:56:49 invalid-argument argument $c of Agreed\Textconversions\lo expects class-string<object>, mixed given
+throwingreads.php:6:66 non-existent-method method object::p() does not exist
+throwingreads.php:8:47 invalid-operand + on string and 2
+throwingreads.php:8:83 dead-catch Error is caught, but the try block never throws it
+throwingreads.php:9:112 possibly-undefined-variable variable $line might not be defined
+throwingreads.php:10:34 too-wide-throws-type Agreed\Throwingreads\foo7 never throws RuntimeException, so it can be removed from the @throws tag
+throwingreads.php:11:55 non-existent-property property object::$q does not exist
+throwingreads.php:11:89 possibly-undefined-variable variable $line might not be defined
+throwingreads.php:12:84 dead-catch Error is caught, but the try block never throws it
+throwingreads.php:18:26 missing-iterable-value-type Agreed\Throwingreads\J2::$n type with no value type in iterable type array
+throwingreads.php:20:52 array-to-string-conversion echo converts array to a string
+throwingreads.php:23:145 possibly-undefined-variable variable $r might not be defined
+throwingreads.php:24:1 missing-iterable-value-type Agreed\Throwingreads\dr has parameter $a with no value type in iterable type array
 traitparents.php:9:55 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Traitparents\First given
 traitparents.php:10:59 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Traitparents\Rank given
 traitparents.php:11:51 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Traitparents\First|null given

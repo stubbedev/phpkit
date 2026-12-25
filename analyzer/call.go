@@ -2830,6 +2830,8 @@ func (a *Analyzer) construct(n ast.New, k codex.Class, late types.Late, property
 		if _, limited := codex.Accepting(k.Name(), token.TextConstructor); limited {
 			a.raisedByValue(subject{class: k.Name(), name: token.TextConstructor}, args, n.Span())
 			a.throwsAnything()
+		} else if late == types.Exact {
+			a.flow.escaped = n.ID()
 		}
 		a.constructorless(k, late, args, n.Span())
 	}
