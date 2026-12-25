@@ -276,6 +276,7 @@ maybes.php:149:9 invalid-return-statement App\Loose\Conversions::flag returns in
 maybes.php:171:9 invalid-yield App\Loose\Yields::circles yields int, declared App\Loose\Circle
 maybes.php:224:9 invalid-return-statement App\Loose\Items::boxes returns array{App\Loose\Box<int|string>, App\Loose\Box<float>}, declared list<App\Loose\Box<string>>
 maybes.php:244:9 invalid-return-statement App\Loose\Bag::map returns $this(App\Loose\Bag<TValue>), declared static(App\Loose\Bag<TMapped>)
+maybes.php:259:12 invalid-operand . on string and stdClass
 nestedplainarrays.php:21:14 invalid-argument argument $p of Nestedplainarrays\K::s expects array<string>, array{array} given
 nestedplainarrays.php:27:15 invalid-argument argument $p of Nestedplainarrays\K::cs expects array<Closure|string>, array{array} given
 nestedplainarrays.php:29:14 invalid-argument argument $p of Nestedplainarrays\K::s expects array<string>, array{iterable} given

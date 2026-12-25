@@ -63,7 +63,7 @@ func (a *Analyzer) misassigned(k codex.Class, declared types.Type, x access, fit
 
 func (a *Analyzer) stringable(atom types.Type) bool {
 	switch atom.Kind() {
-	case types.KindArray, types.KindList, types.KindShape, types.KindObject, types.KindObjectShape, types.KindEnumCase, types.KindCallable:
+	case types.KindArray, types.KindList, types.KindShape, types.KindObject, types.KindObjectShape, types.KindEnumCase, types.KindCallable, types.KindIterable:
 		return false
 	case types.KindNamed:
 		k, ok := a.classNamed(atom.Class())
@@ -699,7 +699,7 @@ func (a *Analyzer) operands(op token.Kind, l, r types.Type, at ast.Span) {
 		if a.strict&StrictMaybes == 0 && (a.allOf(l, anonymousObject) || a.allOf(r, anonymousObject)) {
 			return
 		}
-		if a.strict&StrictMaybes != 0 && (a.anyOf(l, isArray) || a.anyOf(r, isArray)) || !a.anyOf(l, a.stringable) || !a.anyOf(r, a.stringable) {
+		if a.refusesConcatenation(l) || a.refusesConcatenation(r) {
 			invalid.types = [2]types.Type{shownOperand(given[0], l), shownOperand(given[1], r)}
 			a.report(invalid)
 		}
@@ -722,6 +722,10 @@ func (a *Analyzer) operands(op token.Kind, l, r types.Type, at ast.Span) {
 	}
 	invalid.types = [2]types.Type{shownOperand(given[0], l), shownOperand(given[1], r)}
 	a.report(invalid)
+}
+
+func (a *Analyzer) refusesConcatenation(t types.Type) bool {
+	return a.strict&StrictMaybes != 0 && !a.allOf(t, a.stringable) || !a.anyOf(t, a.stringable)
 }
 
 func shownOperand(given, checked types.Type) types.Type {

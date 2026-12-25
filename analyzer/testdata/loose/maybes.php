@@ -253,3 +253,8 @@ class Bag
         return $circles;
     }
 }
+
+function concatenated(\stdClass|string $either, \stdClass $object, ?\stdClass $maybe): string
+{
+    return $either . $maybe . $object;
+}

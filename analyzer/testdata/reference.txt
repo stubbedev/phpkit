@@ -1395,6 +1395,38 @@ concatenatedmixed.php:4:53 invalid-operand . on mixed and '0'
 concatenatedmixed.php:4:53 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-string given
 concatenatedmixed.php:4:73 invalid-operand . on '0' and mixed
 concatenatedmixed.php:4:73 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-string given
+concatenatedunions.php:26:5 missing-type-arguments Reference\ConcatenatedUnions\Concatenated::each has parameter $self with generic Reference\ConcatenatedUnions\Concatenated but no type arguments
+concatenatedunions.php:31:14 invalid-operand . on 'a' and Reference\ConcatenatedUnions\Plain|string
+concatenatedunions.php:32:14 invalid-operand . on 'a' and Reference\ConcatenatedUnions\Open|string
+concatenatedunions.php:33:14 invalid-operand . on 'a' and Reference\ConcatenatedUnions\Face|string
+concatenatedunions.php:35:14 invalid-operand . on 'a' and Reference\ConcatenatedUnions\Suit|string
+concatenatedunions.php:36:14 invalid-operand . on 'a' and object|string
+concatenatedunions.php:37:14 invalid-operand . on 'a' and Reference\ConcatenatedUnions\Plain|Reference\ConcatenatedUnions\Text
+concatenatedunions.php:38:14 invalid-operand . on 'a' and Reference\ConcatenatedUnions\Plain|null
+concatenatedunions.php:39:14 invalid-operand . on 'a' and int|Reference\ConcatenatedUnions\Plain
+concatenatedunions.php:41:14 invalid-operand . on 'a' and string|T
+concatenatedunions.php:42:14 invalid-operand . on 'a' and string|TO
+concatenatedunions.php:43:14 invalid-operand . on 'a' and TS
+concatenatedunions.php:44:14 invalid-operand . on 'a' and array<int>|string
+concatenatedunions.php:45:14 invalid-operand . on 'a' and callable|string
+concatenatedunions.php:46:14 invalid-operand . on 'a' and Closure|callable-string
+concatenatedunions.php:47:14 invalid-operand . on 'a' and iterable<int>|string
+concatenatedunions.php:48:14 invalid-operand . on 'a' and Reference\ConcatenatedUnions\Plain|string
+concatenatedunions.php:49:14 invalid-operand . on 'a' and Reference\ConcatenatedUnions\Plain
+concatenatedunions.php:50:14 invalid-operand . on 'a' and Reference\ConcatenatedUnions\Open|Reference\ConcatenatedUnions\Plain
+concatenatedunions.php:51:14 invalid-operand . on 'a' and DateTimeInterface|string
+concatenatedunions.php:52:14 invalid-operand . on 'a' and Reference\ConcatenatedUnions\Concatenated|string
+concatenatedunions.php:53:14 invalid-operand . on Reference\ConcatenatedUnions\Plain|string and 'a'
+concatenatedunions.php:54:9 invalid-operand . on Reference\ConcatenatedUnions\Plain|string and 'x'
+concatenatedunions.php:56:9 invalid-operand . on 'x' and Reference\ConcatenatedUnions\Open|string
+concatenatedunions.php:58:16 object-to-string-conversion interpolation cannot convert Reference\ConcatenatedUnions\Open|string to a string
+concatenatedunions.php:59:14 object-to-string-conversion echo cannot convert Reference\ConcatenatedUnions\Open|string to a string
+concatenatedunions.php:54:9 unused-assignment value assigned to $a is never read
+concatenatedunions.php:71:16 non-boolean-condition ? expects a boolean, int<0, max> given
+concatenatedunions.php:71:32 non-boolean-condition ? expects a boolean, int<0, max> given
+concatenatedunions.php:76:13 non-boolean-condition && expects a boolean, Closure|string|null given
+concatenatedunions.php:76:31 non-boolean-condition || expects a boolean, Closure|string|null given
+concatenatedunions.php:77:20 invalid-operand . on string and Closure|string|null
 conditionalboxes.php:31:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Conditionalboxes\PI<F|R|TValue, Throwable|TReason> given
 conditionalboxes.php:37:84 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Conditionalboxes\Box<F|int> given
 conditionalboxes.php:41:79 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, F|int given
