@@ -1920,6 +1920,12 @@ walkedarrays.php:8:101 invalid-argument argument $type of Agreed\shown expects A
 walkedarrays.php:9:84 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{a: 1} given
 walkedarrays.php:11:65 invalid-argument argument $callback of array_walk expects callable(1, 'a'): mixed, callable(int, int): void given
 walkedarrays.php:11:84 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{a: 1} given
+windowsfunctions.php:4:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string|false given
+windowsfunctions.php:5:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 1 given
+windowsfunctions.php:6:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, resource|false given
+windowsfunctions.php:7:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, mixed given
+windowsfunctions.php:9:66 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-array<string, mixed>|false given
+windowsfunctions.php:9:102 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, bool given
 stubbedfunctions.php:7:5 unused-pure-result calling Agreed\Stubbedfunctions\E on its own has no effect: it is pure and its result is not used
 stubbedfunctions.php:8:5 unused-pure-result calling Agreed\Stubbedfunctions\E on its own has no effect: it is pure and its result is not used
 templatearguments.php:60:3 unused-pure-result calling wrap on its own has no effect: it is pure and its result is not used

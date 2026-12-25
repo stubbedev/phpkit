@@ -40,10 +40,10 @@ const (
 		"ReflectionClassWithLazyObjects,ReflectionObjectWithLazyObjects,ReflectionEnumWithLazyObjects," +
 		"socket_select_php8,json_validate,bcmath,uri,uri_php86,ext-ds"
 	platformConstantDir = "Core"
-	extensionDirs       = "amqp,apache,apcu,brotli,bz2,couchbase,dba,decimal,ds,enchant,Ev,event,excimer,FFI,fpm,frankenphp,gd,gnupg,grpc,igbinary,imagick," +
-		"imap,inotify,ldap,lzf,mailparse,maxminddb,memcache,memcached,mongodb,msgpack,newrelic,oci8,odbc," +
+	extensionDirs       = "amqp,apache,apcu,brotli,bz2,com_dotnet,couchbase,dba,decimal,ds,enchant,Ev,event,excimer,FFI,fpm,frankenphp,gd,gnupg,grpc,igbinary,imagick," +
+		"ibm_db2,imap,inotify,ldap,lzf,mailparse,maxminddb,memcache,memcached,mongodb,msgpack,newrelic,oci8,odbc," +
 		"opentelemetry,parallel,pcntl,pcov,PDO,pgsql,pspell,rdkafka,redis,relay,simdjson,snmp,sockets,sodium,sqlsrv,ssh2,standard,swoole,tidy," +
-		"uploadprogress,uuid,xdebug,xhprof,xsl,yaml,zmq,zstd"
+		"uploadprogress,uuid,wincache,xdebug,xhprof,xsl,yaml,zmq,zstd"
 	errStormMap   = "%s %s: %s has no %s map"
 	errStormEntry = "%s: entry %s => %s is not a symbol and a path"
 )
