@@ -83,7 +83,9 @@ func (a *Analyzer) narrow(cond ast.Expr, s *scope, truthy bool) {
 	case ast.KindEmpty:
 		operand := ast.Narrow[ast.Empty](cond).Operand()
 		if truthy {
-			if a.atFileLevel() {
+			if a.surelySet(operand, s) {
+				a.narrow(operand, s, false)
+			} else if a.atFileLevel() {
 				a.define(operand, s)
 			}
 			return
@@ -1494,6 +1496,11 @@ func (a *Analyzer) probed(e ast.Expr) (ast.Expr, probe, bool) {
 		return target, probeClass, true
 	}
 	return ast.Expr{}, 0, false
+}
+
+func (a *Analyzer) surelySet(e ast.Expr, s *scope) bool {
+	v, ok := ast.As[ast.Variable](e)
+	return ok && s.surelyHolds(ast.VariableName(a.src.Text, v))
 }
 
 func (a *Analyzer) narrowProbed(subject, cond ast.Expr, value types.Type, matched, rest *scope) {

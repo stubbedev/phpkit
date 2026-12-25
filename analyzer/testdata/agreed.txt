@@ -696,6 +696,36 @@ dynamicoffsets.php:29:456 invalid-argument argument $type of Agreed\shown expect
 dynamicoffsets.php:29:484 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int|non-empty-string given
 dynamicoffsets.php:30:1 missing-iterable-value-type Agreed\Dynamicoffsets\o2 has parameter $a with no value type in iterable type array
 dynamicoffsets.php:30:1 void-without-effects Agreed\Dynamicoffsets\o2 returns nothing and has no effects
+emptycorrelations.php:3:1 missing-iterable-value-type Agreed\Emptycorrelations\keys return type with no value type in iterable type array
+emptycorrelations.php:6:1 missing-iterable-value-type Agreed\Emptycorrelations\f1 has parameter $meta with no value type in iterable type array
+emptycorrelations.php:10:1 missing-iterable-value-type Agreed\Emptycorrelations\f2 has parameter $meta with no value type in iterable type array
+emptycorrelations.php:13:1 missing-type-arguments Agreed\Emptycorrelations\f3 has parameter $old with generic ArrayObject but no type arguments
+emptycorrelations.php:13:1 missing-iterable-value-type Agreed\Emptycorrelations\f3 has parameter $meta with no value type in iterable type array
+emptycorrelations.php:17:1 missing-type-arguments Agreed\Emptycorrelations\f4 has parameter $old with generic ArrayObject but no type arguments
+emptycorrelations.php:17:1 missing-iterable-value-type Agreed\Emptycorrelations\f4 has parameter $meta with no value type in iterable type array
+emptycorrelations.php:22:1 missing-iterable-value-type Agreed\Emptycorrelations\f5 has parameter $meta with no value type in iterable type array
+emptycorrelations.php:22:1 missing-iterable-value-type Agreed\Emptycorrelations\f5 has parameter $x with no value type in iterable type array
+emptycorrelations.php:26:1 missing-type-arguments Agreed\Emptycorrelations\f6 has parameter $old with generic ArrayObject but no type arguments
+emptycorrelations.php:26:1 missing-iterable-value-type Agreed\Emptycorrelations\f6 has parameter $meta with no value type in iterable type array
+emptycorrelations.php:26:1 missing-iterable-value-type Agreed\Emptycorrelations\f6 has parameter $x with no value type in iterable type array
+emptycorrelations.php:33:1 missing-iterable-value-type Agreed\Emptycorrelations\g1 has parameter $meta with no value type in iterable type array
+emptycorrelations.php:34:1 missing-iterable-value-type Agreed\Emptycorrelations\g2 has parameter $meta with no value type in iterable type array
+emptycorrelations.php:36:1 missing-iterable-value-type Agreed\Emptycorrelations\g4 has parameter $meta with no value type in iterable type array
+emptycorrelations.php:37:1 missing-iterable-value-type Agreed\Emptycorrelations\g5 has parameter $meta with no value type in iterable type array
+emptycorrelations.php:38:1 missing-iterable-value-type Agreed\Emptycorrelations\g6 has parameter $meta with no value type in iterable type array
+emptynarrowing.php:5:1 missing-type-arguments Agreed\Emptynarrowing\t1 has parameter $o with generic ArrayObject but no type arguments
+emptynarrowing.php:6:34 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{} given
+emptynarrowing.php:6:62 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-array<string, int> given
+emptynarrowing.php:7:34 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{} given
+emptynarrowing.php:8:34 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, ''|'0' given
+emptynarrowing.php:9:34 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 0|null given
+emptynarrowing.php:10:34 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 0|0.0|''|'0'|array{}|false|null given
+emptynarrowing.php:11:34 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, false given
+emptynarrowing.php:12:34 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, null given
+emptynarrowing.php:13:34 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 0 given
+emptynarrowing.php:14:34 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 0.0 given
+emptynarrowing.php:16:25 possibly-undefined-variable variable $z might not be defined
+emptynarrowing.php:17:34 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 1|'u' given
 existencechecks.php:8:2 missing-parameter-type Agreed\Existencechecks\R::g has parameter $d with no type
 existencechecks.php:4:138 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string given
 existencechecks.php:4:176 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, bool given

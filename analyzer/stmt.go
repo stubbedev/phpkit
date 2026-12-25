@@ -655,6 +655,9 @@ func (a *Analyzer) answered(cond ast.Expr) (string, bool, bool) {
 
 func (a *Analyzer) subjectOf(cond ast.Expr) (string, bool, bool) {
 	cond, truthy := unnegated(cond, true)
+	if e, ok := ast.As[ast.Empty](cond); ok {
+		cond, truthy = e.Operand(), !truthy
+	}
 	v, ok := ast.As[ast.Variable](cond)
 	if !ok {
 		return token.TextNone, false, false

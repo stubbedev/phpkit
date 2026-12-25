@@ -172,6 +172,11 @@ func (s *scope) findKey(key []byte) int {
 	return slices.IndexFunc(s.vars, func(v variable) bool { return v.name == string(key) })
 }
 
+func (s *scope) surelyHolds(name string) bool {
+	held, ok := s.get(name)
+	return ok && !held.maybe
+}
+
 func (s *scope) get(name string) (variable, bool) {
 	i := s.find(name)
 	if i < 0 {
