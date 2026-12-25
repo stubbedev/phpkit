@@ -1039,6 +1039,18 @@ spreadarguments.php:22:40 possible-integer-overflow int + int can leave the inte
 spreadarguments.php:26:41 possible-integer-overflow int + int can leave the integer range and become a float
 spreadarguments.php:26:41 possible-integer-overflow int + int can leave the integer range and become a float
 spreadarguments.php:32:53 invalid-argument argument $a of SpreadArguments\two expects int, mixed given
+statedcallbacks.php:10:47 unproven-call nothing shows that ob_start accepts these arguments
+statedcallbacks.php:11:49 unproven-call nothing shows that ob_start accepts these arguments
+statedcallbacks.php:12:36 unproven-call nothing shows that ob_start accepts these arguments
+statedcallbacks.php:13:36 unproven-call nothing shows that ob_start accepts these arguments
+statedcallbacks.php:23:45 unproven-call nothing shows that xml_set_character_data_handler accepts these arguments
+statedcallbacks.php:29:44 unproven-call nothing shows that Redis::subscribe accepts these arguments
+statedcallbacks.php:31:44 unproven-call nothing shows that callable accepts these arguments
+statedcallbacks.php:32:33 too-few-arguments Closure(string): void expects at least 1 arguments, 0 given
+statedcallbacks.php:35:28 too-few-arguments Closure(int): bool expects at least 1 arguments, 0 given
+statedcallbacks.php:37:53 unproven-call nothing shows that callable accepts these arguments
+statedcallbacks.php:38:1 missing-type-arguments StatedCallbacks\started return type with generic Fiber but no type arguments
+statedcallbacks.php:38:66 unproven-call nothing shows that callable can be called the way Fiber::__construct calls $callback, which is callable
 steppedgenerators.php:43:5 spent-value $this->g is left holding a generator that may have been iterated, and whatever reads it next cannot use that
 storedreferences.php:6:19 unread-property private property StoredReferences\Bus::$all is never read
 storedreferences.php:15:65 mixed-array-access offset 0 accessed on mixed

@@ -32,6 +32,7 @@ func (a *Analyzer) builtinCall(e ast.Expr, name string, params []parameter, args
 	}
 	a.provenResultInteger(name, args, e.Span())
 	a.convertedNumbers(name, params, args)
+	a.callsWithRest(name, args, e.Span())
 	switch name {
 	case token.TextSprintf, functionPrintf, functionVsprintf, functionVprintf, functionSscanf, functionFscanf:
 		a.formatArguments(name, args, e.Span())

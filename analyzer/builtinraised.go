@@ -448,6 +448,13 @@ func stated(accepting codex.Member) bool {
 // as one only through an error handler.
 func isWarning(raised types.Type) bool { return raised.Class() == token.TextErrorException }
 
+func (a *Analyzer) fits(values, given types.Type) bool {
+	if a.anyOf(values, func(atom types.Type) bool { return atom.Kind() == types.KindCallable }) {
+		return a.fitsCallback(values, given)
+	}
+	return a.check.Contains(values, given)
+}
+
 func (c thrownCall) accepted(accepting codex.Member) bool {
 	at := 0
 	for p := range accepting.Params() {
@@ -455,7 +462,7 @@ func (c thrownCall) accepted(accepting codex.Member) bool {
 			return false
 		}
 		values := c.from.arena.Import(p.DocType())
-		if !values.IsNil() && !c.absentOr(at, func(atom types.Type) bool { return c.from.check.Contains(values, atom) }) {
+		if !values.IsNil() && !c.absentOr(at, func(atom types.Type) bool { return c.from.fits(values, atom) }) {
 			return false
 		}
 		at++

@@ -428,7 +428,7 @@ func (a *Analyzer) provenCallable(c callee, passed Issue) {
 		return
 	}
 	signed := a.anyOf(want, func(atom types.Type) bool { return atom.Kind() == types.KindCallable && atom.HasSignature() })
-	if signed && a.anyOf(given, signatureless) || a.anyOf(given, func(atom types.Type) bool { return a.hiddenFrom(c, atom) }) {
+	if (signed || a.callsUnstated(c, passed.name)) && a.anyOf(given, signatureless) || a.anyOf(given, func(atom types.Type) bool { return a.hiddenFrom(c, atom) }) {
 		a.breach(UnprovenCall, passed.Span, msgUnprovenPassed, given, c.subject, passed.name, want)
 	}
 }

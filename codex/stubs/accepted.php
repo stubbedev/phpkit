@@ -2,6 +2,12 @@
 
 namespace {
 
+/**
+ * @param callable(string): mixed $callback
+ * @throws \ErrorException
+ */
+function apcu_entry($key, $callback, $ttl) {}
+
 /** @param int<1, max> $length */
 function array_chunk($array, $length, $preserve_keys) {}
 
@@ -716,6 +722,12 @@ function gzuncompress($data, $max_length) {}
 function hash_file($algo, $filename, $binary, $options) {}
 
 /**
+ * @param callable(): mixed $callback
+ * @throws \ErrorException
+ */
+function header_register_callback($callback) {}
+
+/**
  * @param non-empty-string $domain
  * @param 1 $variant
  */
@@ -1081,6 +1093,18 @@ function ldap_search($ldap, $base, $filter, $attributes, $attributes_only, $size
 function ldap_set_option($ldap, $option, $value) {}
 
 /**
+ * @param callable(\LDAP\Connection, string): mixed|null $callback
+ * @throws \ErrorException
+ */
+function ldap_set_rebind_proc($ldap, $callback) {}
+
+/**
+ * @param callable(string|null, string|null, array<mixed>): mixed|null $resolver_function
+ * @throws \ErrorException
+ */
+function libxml_set_external_entity_loader($resolver_function) {}
+
+/**
  * @param array<string> $languageTag
  * @throws \TypeError
  */
@@ -1283,6 +1307,12 @@ function numfmt_parse($formatter, $string, $type, $offset) {}
 
 /** @param callable(array<mixed>): string $callback */
 function newrelic_set_error_group_callback($callback) {}
+
+/**
+ * @param callable(string, int): mixed|null $callback
+ * @throws \ErrorException
+ */
+function ob_start($callback, $chunk_size, $flags) {}
 
 /** @throws \TypeError */
 function oci_bind_array_by_name($statement, $param, $var, $max_array_length, $max_item_length, $type) {}
@@ -1982,6 +2012,18 @@ function readfile($filename, $use_include_path, $context) {}
 /** @param non-empty-string $filename */
 function readgzfile($filename, $use_include_path) {}
 
+/**
+ * @param callable(string|null): mixed $callback
+ * @throws \ErrorException
+ */
+function readline_callback_handler_install($prompt, $callback) {}
+
+/**
+ * @param callable(string, int, int): mixed $callback
+ * @throws \ErrorException
+ */
+function readline_completion_function($callback) {}
+
 /** @throws \ValueError */
 function request_parse_body($options) {}
 
@@ -1994,7 +2036,18 @@ function scandir($directory, $sorting_order, $context) {}
 /** @param int<0, max>|non-empty-array $lifetime_or_options */
 function session_set_cookie_params($lifetime_or_options, $path, $domain, $secure, $httponly) {}
 
-/** @throws \TypeError */
+/**
+ * @param \SessionHandlerInterface|callable(string, string): bool $open
+ * @param bool|callable(): bool $close
+ * @param callable(string): mixed $read
+ * @param callable(string, string): mixed $write
+ * @param callable(string): mixed $destroy
+ * @param callable(int): mixed $gc
+ * @param callable(): mixed|null $create_sid
+ * @param callable(string): mixed|null $validate_sid
+ * @param callable(string, string): mixed|null $update_timestamp
+ * @throws \TypeError
+ */
 function session_set_save_handler($open, $close, $read, $write, $destroy, $gc, $create_sid, $validate_sid, $update_timestamp) {}
 
 /**
@@ -2474,6 +2527,61 @@ function xml_parser_create($encoding) {}
 
 /** @param 'UTF-8'|'ISO-8859-1'|'US-ASCII'|null $encoding */
 function xml_parser_create_ns($encoding, $separator) {}
+
+/**
+ * @param callable(\XMLParser, string): mixed|string|null $handler
+ * @throws \ErrorException
+ */
+function xml_set_character_data_handler($parser, $handler) {}
+
+/**
+ * @param callable(\XMLParser, string): mixed|string|null $handler
+ * @throws \ErrorException
+ */
+function xml_set_default_handler($parser, $handler) {}
+
+/**
+ * @param callable(\XMLParser, string, array<string, string>): mixed|string|null $start_handler
+ * @param callable(\XMLParser, string): mixed|string|null $end_handler
+ * @throws \ErrorException
+ */
+function xml_set_element_handler($parser, $start_handler, $end_handler) {}
+
+/**
+ * @param callable(\XMLParser, string|false): mixed|string|null $handler
+ * @throws \ErrorException
+ */
+function xml_set_end_namespace_decl_handler($parser, $handler) {}
+
+/**
+ * @param callable(\XMLParser, string, string|false, string|false, string|false): mixed|string|null $handler
+ * @throws \ErrorException
+ */
+function xml_set_external_entity_ref_handler($parser, $handler) {}
+
+/**
+ * @param callable(\XMLParser, string, string|false, string|false, string|false): mixed|string|null $handler
+ * @throws \ErrorException
+ */
+function xml_set_notation_decl_handler($parser, $handler) {}
+
+/**
+ * @param callable(\XMLParser, string, string): mixed|string|null $handler
+ * @throws \ErrorException
+ */
+function xml_set_processing_instruction_handler($parser, $handler) {}
+
+/**
+ * @param callable(\XMLParser, string|false, string): mixed|string|null $handler
+ * @throws \ErrorException
+ */
+function xml_set_start_namespace_decl_handler($parser, $handler) {}
+
+/**
+ * @param callable(\XMLParser, string, string|false, string|false, string|false, string): mixed|string|null $handler
+ * @throws \ErrorException
+ */
+function xml_set_unparsed_entity_decl_handler($parser, $handler) {}
 
 /** @param non-empty-string $uri */
 function xmlwriter_open_uri($uri) {}
@@ -3536,6 +3644,24 @@ class Redis
      * @throws \Error
      */
     public function setOption($option, $value) {}
+
+    /**
+     * @param callable(\Redis, string, string): mixed $cb
+     * @throws \ErrorException
+     */
+    public function subscribe($channels, $cb) {}
+
+    /**
+     * @param callable(\Redis, string, string): mixed $cb
+     * @throws \ErrorException
+     */
+    public function ssubscribe($channels, $cb) {}
+
+    /**
+     * @param callable(\Redis, string, string, string): mixed $cb
+     * @throws \ErrorException
+     */
+    public function psubscribe($patterns, $cb) {}
 }
 
 class SNMP
@@ -3916,6 +4042,30 @@ class DOMElement
 
     /** @param non-empty-string $qualifiedName */
     public function setAttributeNS($namespace, $qualifiedName, $value) {}
+}
+
+class SQLite3
+{
+    /**
+     * @param callable(string, string): mixed $callback
+     * @throws \ErrorException
+     */
+    public function createCollation($name, $callback) {}
+
+    /**
+     * @param callable(int, string|null, string|null, string|null, string|null): mixed|null $callback
+     * @throws \ErrorException
+     */
+    public function setAuthorizer($callback) {}
+}
+
+class PDO
+{
+    /**
+     * @param callable(string, string): mixed $callback
+     * @throws \ErrorException
+     */
+    public function sqliteCreateCollation($name, $callback) {}
 }
 }
 
@@ -4982,6 +5132,25 @@ class CouchbaseException
 {
     /** @param array<mixed> $context */
     public function __construct($message, $code, $previous, $context) {}
+}
+
+}
+
+namespace Pdo {
+
+class Sqlite
+{
+    /**
+     * @param callable(string, string): mixed $callback
+     * @throws \ErrorException
+     */
+    public function createCollation($name, $callback) {}
+
+    /**
+     * @param callable(int, string|null, string|null, string|null, string|null): mixed|null $callback
+     * @throws \ErrorException
+     */
+    public function setAuthorizer($callback) {}
 }
 
 }

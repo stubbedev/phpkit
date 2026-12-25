@@ -1449,11 +1449,17 @@ func callUserFunc(c Call) (types.Type, bool) {
 }
 
 func (c Call) passed(args []argument) types.Type {
-	callable := c.Args[0]
-	if closure, ok := c.from.closureOfCallable(callable); ok {
+	return c.from.callPassed(c.Args[0], args, c.at)
+}
+
+func (a *Analyzer) callPassed(callable types.Type, args []argument, at ast.Span) types.Type {
+	if a.anyOf(callable, signatureless) {
+		a.unprovenCall(subject{value: callable}.String(), at)
+	}
+	if closure, ok := a.closureOfCallable(callable); ok {
 		callable = closure
 	}
-	return c.from.callValue(callable, args, c.at, subject{value: callable})
+	return a.callValue(callable, args, at, subject{value: callable})
 }
 
 func callUserFuncArray(c Call) (types.Type, bool) {

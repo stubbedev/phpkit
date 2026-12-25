@@ -1,0 +1,73 @@
+package analyzer
+
+import (
+	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/token"
+)
+
+const (
+	functionRegisterShutdownFunction = "register_shutdown_function"
+	functionRegisterTickFunction     = "register_tick_function"
+	functionUnregisterTickFunction   = "unregister_tick_function"
+	functionOpcacheJITBlacklist      = "opcache_jit_blacklist"
+	functionSplAutoloadUnregister    = "spl_autoload_unregister"
+)
+
+var callsRest = map[string]bool{functionRegisterShutdownFunction: true, functionRegisterTickFunction: true, functionForwardStaticCall: true}
+
+var callsNothing = map[builtinMethod]bool{
+	{name: functionUnregisterTickFunction}:   true,
+	{name: functionSplAutoloadUnregister}:    true,
+	{name: functionCallUserFunc}:             true,
+	{name: functionCallUserFuncArray}:        true,
+	{name: functionRegisterShutdownFunction}: true,
+	{name: functionRegisterTickFunction}:     true,
+	{name: functionForwardStaticCall}:        true,
+	{name: functionForwardStaticCallArray}:   true,
+	{name: functionIteratorApply}:            true,
+
+	{name: functionOpcacheJITBlacklist}:               true,
+	{token.TextClosure, methodBind}:                   true,
+	{token.TextClosure, methodFromCallable}:           true,
+	{token.TextReflectionFunc, token.TextConstructor}: true,
+}
+
+func (a *Analyzer) callsUnstated(c callee, param string) bool {
+	called := builtinMethod{c.subject.class, c.subject.name}
+	if c.member == (codex.Member{}) || !a.cb.Builtin(c.member.File()) || callsNothing[called] {
+		return false
+	}
+	accepting, limited := codex.Accepting(called.class, called.name)
+	if !limited {
+		return true
+	}
+	p, ok := parameterNamed(accepting, param)
+	return !ok || p.DocType().IsNil()
+}
+
+func (a *Analyzer) callsWithRest(name string, args []argument, at ast.Span) {
+	applies := name == functionIteratorApply
+	if !applies && !callsRest[name] || len(args) == 0 || spreads(args) || !a.reports(codes(UnprovenCall)) {
+		return
+	}
+	if !applies {
+		a.callPassed(args[firstArg].typ, args[secondArg:], at)
+		return
+	}
+	if len(args) < thirdArg {
+		return
+	}
+	mark := len(a.argBuf)
+	defer func() { a.argBuf = a.argBuf[:mark] }()
+	var passed []argument
+	if len(args) > thirdArg && !a.allOf(args[thirdArg].typ, isNull) {
+		listed, ok := a.listedItems(args[thirdArg])
+		if !ok {
+			a.unprovenCall(name, at)
+			return
+		}
+		passed = listed
+	}
+	a.callPassed(args[secondArg].typ, passed, at)
+}
