@@ -155,6 +155,7 @@ var (
 	psalmSignatureParam    = []Code{IncompatibleParameterType}
 	psalmSignatureReturn   = []Code{IncompatibleReturnType}
 	psalmNonExistentProp   = []Code{NonExistentProperty}
+	psalmAnyMissingProp    = []Code{NonExistentProperty, NonExistentMagicProperty}
 	psalmNonExistentMeth   = []Code{NonExistentMethod}
 	psalmNonExistentClass  = []Code{NonExistentClass}
 )
@@ -173,9 +174,9 @@ var psalmIssueTypes = []identifier{
 	{psalmUndefinedInterfaceMethod, psalmNonExistentMeth},
 	{psalmUndefinedMagicMethod, []Code{NonExistentMagicMethod}},
 	{psalmPossiblyUndefinedMethod, psalmNonExistentMeth},
-	{psalmUndefinedPropertyFetch, psalmNonExistentProp},
-	{psalmUndefinedPropertyAssignment, psalmNonExistentProp},
-	{psalmUndefinedThisPropertyFetch, []Code{NonExistentProperty, NonExistentMagicProperty}},
+	{psalmUndefinedPropertyFetch, psalmAnyMissingProp},
+	{psalmUndefinedPropertyAssignment, psalmAnyMissingProp},
+	{psalmUndefinedThisPropertyFetch, psalmAnyMissingProp},
 	{psalmUndefinedThisPropertyAssignment, psalmNonExistentProp},
 	{psalmUndefinedMagicPropertyFetch, []Code{NonExistentMagicProperty}},
 	{psalmUndefinedMagicPropertyAssignment, []Code{NonExistentMagicProperty}},
