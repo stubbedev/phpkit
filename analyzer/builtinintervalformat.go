@@ -25,6 +25,8 @@ const (
 	unknownDays    = "(unknown)"
 	positiveSign   = string(rune(token.CharPlus))
 	negativeSign   = string(rune(token.CharMinus))
+
+	intervalDaysProperty = dateUnitDays
 )
 
 type sampledInterval struct {
@@ -34,6 +36,7 @@ type sampledInterval struct {
 var sampledIntervals = [...]sampledInterval{
 	{zeroPlain, zeroPadded, noMicroseconds, zeroPlain, positiveSign, token.TextNone},
 	{sampleNumber, sampleNumber, noMicroseconds, sampleNumber, negativeSign, negativeSign},
+	{zeroPlain, zeroPadded, noMicroseconds, zeroPlain, negativeSign, negativeSign},
 	{sampleNegative, sampleNegative, sampleNegative, unknownDays, positiveSign, token.TextNone},
 }
 
@@ -43,9 +46,11 @@ func (intervalReturning) Callees() []Callee {
 	return []Callee{{Class: token.TextDateInterval, Name: methodFormat}}
 }
 
-func (intervalReturning) ReturnType(c Call) (types.Type, bool) { return formattedInterval(c, 0) }
+func (intervalReturning) ReturnType(c Call) (types.Type, bool) {
+	return formattedInterval(c, c.Receiver, 0)
+}
 
-func formattedInterval(c Call, format int) (types.Type, bool) {
+func formattedInterval(c Call, interval types.Type, format int) (types.Type, bool) {
 	t, ok := c.arg(format)
 	if !ok {
 		return types.Type{}, false
@@ -55,17 +60,22 @@ func formattedInterval(c Call, format int) (types.Type, bool) {
 	if !ok {
 		return types.Type{}, false
 	}
+	days := shapeProperty(interval, intervalDaysProperty)
+	counted := !days.IsNil() && c.from.allOf(days, isInt)
 	var typeBuf [literalBuffer]types.Type
 	values := typeBuf[:0]
 	for _, format := range formats {
-		values = append(values, intervalText(c.Arena, format))
+		values = append(values, intervalText(c.Arena, format, counted))
 	}
 	return c.Arena.Union(values...), true
 }
 
-func intervalText(ar *types.Arena, format string) types.Type {
+func intervalText(ar *types.Arena, format string, counted bool) types.Type {
 	var texts [len(sampledIntervals)]types.Type
 	for i, interval := range sampledIntervals {
+		if counted && interval.days == unknownDays {
+			interval.days = sampleNumber
+		}
 		texts[i] = ar.StringLit(interval.format(format))
 	}
 	if !slices.ContainsFunc(texts[:], func(t types.Type) bool { return !types.Equal(t, texts[0]) }) {

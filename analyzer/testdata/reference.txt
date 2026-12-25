@@ -3154,6 +3154,19 @@ intersectionclasses.php:30:44 invalid-argument argument $i of Intersectionclasse
 intersectionclasses.php:31:22 non-existent-method method Intersectionclasses\Uid&Intersectionclasses\Timed::nope() does not exist
 intersectionclasses.php:31:48 non-existent-property property Intersectionclasses\Uid&Intersectionclasses\Timed::$nope does not exist
 intersectionclasses.php:31:73 non-existent-class-constant constant Intersectionclasses\Uid&Intersectionclasses\Timed::NOPE does not exist
+intervaldays.php:9:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, decimal-int-string given
+intervaldays.php:10:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, decimal-int-string given
+intervaldays.php:11:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, decimal-int-string given
+intervaldays.php:12:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, decimal-int-string given
+intervaldays.php:13:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, decimal-int-string given
+intervaldays.php:14:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-falsy-string&numeric-string given
+intervaldays.php:15:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, numeric-string given
+intervaldays.php:16:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-decimal-int-string&non-falsy-string&numeric-string given
+intervaldays.php:18:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, decimal-int-string given
+intervaldays.php:26:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-string given
+intervaldays.php:27:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-string given
+intervaldays.php:28:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-string given
+intervaldays.php:29:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-string given
 introspection.php:6:24 missing-iterable-value-type Introspection\C::$rt type with no value type in iterable type array
 introspection.php:7:18 missing-property-type property Introspection\C::$res has no type
 introspection.php:8:17 missing-iterable-value-type Introspection\C::$h type with no value type in iterable type array

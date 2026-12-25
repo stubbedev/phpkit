@@ -213,7 +213,7 @@ var builtinReturns = map[string]builtinReturn{
 	functionObGetContents:       buffered,
 	functionObGetLength:         buffered,
 	functionDate:                formattedTimestamp,
-	functionDateIntervalFormat:  func(c Call) (types.Type, bool) { return formattedInterval(c, 1) },
+	functionDateIntervalFormat:  func(c Call) (types.Type, bool) { return formattedInterval(c, c.Args[0], 1) },
 	functionIniGet:              iniGet,
 	functionMbInternalEncoding:  currentEncoding,
 	functionMbHTTPOutput:        currentEncoding,

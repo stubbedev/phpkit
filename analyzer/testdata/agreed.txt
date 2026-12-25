@@ -942,7 +942,7 @@ intervalformats.php:18:19 invalid-argument argument $type of Agreed\shown expect
 intervalformats.php:19:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-decimal-int-string&non-falsy-string given
 intervalformats.php:20:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, decimal-int-string given
 intervalformats.php:21:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, decimal-int-string given
-intervalformats.php:22:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-string given
+intervalformats.php:22:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, decimal-int-string given
 intervalformats.php:23:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, decimal-int-string given
 intervalformats.php:24:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 'x'|decimal-int-string given
 intervalformats.php:25:38 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string given
