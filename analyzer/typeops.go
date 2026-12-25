@@ -427,6 +427,8 @@ func (a *Analyzer) checkAccepts(declared, given types.Type) bool {
 
 func (a *Analyzer) strictMixed() types.StrictMixed {
 	switch {
+	case a.strict&StrictImplicitMixed != 0 && a.infersFromValidParts():
+		return types.StrictMixedAndTemplates
 	case a.strict&StrictImplicitMixed != 0:
 		return types.EveryStrictMixed
 	case a.strict&StrictMixed != 0:

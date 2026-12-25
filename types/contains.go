@@ -44,6 +44,7 @@ const (
 	NoStrictMixed StrictMixed = iota
 	ExplicitStrictMixed
 	EveryStrictMixed
+	StrictMixedAndTemplates
 )
 
 type assumption struct{ y, x Type }
@@ -648,7 +649,7 @@ func (c *Checker) inNamed(y, x Type) bool {
 			fits = true
 		case excused == Invariant && holdsFreeTemplate(want) && isMixed(got):
 		case variance == Covariant:
-			fits = c.contains(want, got)
+			fits = c.contains(want, got) || c.takenForKey(want, got)
 		case variance == Contravariant:
 			fits = c.contains(got, want)
 		default:
@@ -697,11 +698,15 @@ func (c *Checker) BenevolentKey(key, other Type) bool {
 	}
 	for at := range other.NumAtoms() {
 		x := other.Atom(at)
-		if x.Kind() != KindTemplate && c.atomIn(key, x) || template && x.Kind() == KindTemplate && c.intersect(c.scratch, key, x.Bound()).Kind() != KindNever {
+		if isFreeTemplate(x) && c.strictMixed != StrictMixedAndTemplates || x.Kind() != KindTemplate && c.atomIn(key, x) || template && x.Kind() == KindTemplate && c.intersect(c.scratch, key, x.Bound()).Kind() != KindNever {
 			return true
 		}
 	}
 	return false
+}
+
+func (c *Checker) takenForKey(key, given Type) bool {
+	return c.accepting && key.Kind() == KindArrayKey && c.BenevolentKey(key, given)
 }
 
 func (c *Checker) benevolentGiven(key, declared Type) bool {
@@ -783,7 +788,7 @@ func (c *Checker) arrayKeyIn(container, key Type) bool {
 
 func (c *Checker) strictKey(key Type) bool {
 	switch c.strictMixed {
-	case EveryStrictMixed:
+	case EveryStrictMixed, StrictMixedAndTemplates:
 		return c.accepting && (key.Kind() == KindMixed || key.Kind() == KindArrayKey)
 	case ExplicitStrictMixed:
 		return c.accepting && key.Explicit()
@@ -837,7 +842,7 @@ func (c *Checker) inIterable(y, x Type) bool {
 		if lifted.Len() < traversableArgs {
 			return c.accepting || isMixed(y.Key()) && isMixed(y.Value())
 		}
-		return c.argumentIn(y.Key(), lifted.At(0)) && c.argumentIn(y.Value(), lifted.At(1))
+		return (c.argumentIn(y.Key(), lifted.At(0)) || c.takenForKey(y.Key(), lifted.At(0))) && c.argumentIn(y.Value(), lifted.At(1))
 	}
 	return false
 }
