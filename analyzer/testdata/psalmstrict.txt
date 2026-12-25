@@ -427,6 +427,9 @@ looptests.php:40:10 risky-truthy-falsy-comparison a condition of type string|nul
 looptests.php:47:40 non-boolean-condition || expects a boolean, string|null given
 looptests.php:47:40 risky-truthy-falsy-comparison a condition of type string|null is false for more than one kind of value
 looptests.php:71:12 possibly-undefined-variable variable $last might not be defined
+lowered.php:12:38 redundant-function-call strtolower() keeps 'lax'|'strict' as it is, which holds no uppercase letters
+lowered.php:18:16 redundant-function-call strtolower() keeps lowercase-string as it is, which holds no uppercase letters
+lowered.php:23:16 redundant-function-call strtolower() keeps lowercase-string as it is, which holds no uppercase letters
 mixedproperties.php:17:33 non-existent-class class Absent\Client does not exist
 mixedproperties.php:22:29 non-existent-class class Absent\Client does not exist
 mixedproperties.php:19:9 mixed-assignment $this->size takes a value whose type is unknown

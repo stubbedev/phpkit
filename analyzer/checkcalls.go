@@ -19,6 +19,7 @@ const (
 	msgFilterEmpty       = "array_filter() has no effect on the empty array %s"
 	msgFilterSame        = "array_filter() keeps every value of %s, which holds no falsy values"
 	msgFilterAlwaysEmpty = "array_filter() removes every value of %s, which holds falsy values only"
+	msgLowerSame         = "strtolower() keeps %s as it is, which holds no uppercase letters"
 	msgPrinted           = "%s() prints its result, so its return value says nothing; pass true as the second argument to return it"
 	msgNeedsVariable     = "%s is passed by reference to $%s, which only takes a variable"
 	msgReadonlyReference = "readonly property %s::$%s is passed by reference to $%s"
@@ -36,6 +37,18 @@ func (a *Analyzer) builtinCall(e ast.Expr, name string, params []parameter, args
 		a.filtersNothing(args, e.Span())
 	case functionPrintR, functionVarExport, functionHighlightString:
 		a.printedResult(e, name, params, args)
+	case functionStrToLower:
+		a.lowersNothing(args, e.Span())
+	}
+}
+
+func (a *Analyzer) lowersNothing(args []argument, at ast.Span) {
+	if !a.infersFromValidParts() || len(args) != 1 || args[0].unpack || !a.enabled.has(RedundantFunctionCall) {
+		return
+	}
+	text := a.expand(args[0].typ)
+	if lowercaseString(text) {
+		a.breach(RedundantFunctionCall, at, msgLowerSame, text)
 	}
 }
 
