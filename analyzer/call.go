@@ -4721,7 +4721,6 @@ func (a *Analyzer) assignProperty(p ast.PropertyFetch, value valued, s *scope) {
 		a.rec.expr(p.Expr(), normalized(t, declared.common()))
 	}
 	a.assignedProperty(p, value.typ)
-	a.flow.storesMixed = a.flow.storesMixed || isUnknown(value.typ)
 	if key, ok := a.pathOf(p.Expr()); ok {
 		stored := func(t types.Type) types.Type { return a.storedProperty(object, p, t) }
 		s.setPath(key, a.refinedBy(value, stored, stored))

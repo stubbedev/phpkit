@@ -37,7 +37,6 @@ type flow struct {
 	anything     bool
 	threw        bool
 	natively     bool
-	storesMixed  bool
 	noted        []ast.NodeID
 	throwing     ast.NodeID
 	escaped      ast.NodeID
@@ -450,8 +449,8 @@ func (a *Analyzer) truthAfter(e ast.Expr) decision {
 
 func (a *Analyzer) walkBody(body ast.Block, s *scope) {
 	base, thrown, returned, mixedReturns := a.flow.base, len(a.flow.thrown), len(a.flow.returned), a.flow.mixedReturns
-	undeclared, converted, storesMixed, overflown := a.flow.undeclared, a.flow.converted, a.flow.storesMixed, a.flow.overflown
-	a.flow.base, a.flow.undeclared, a.flow.converted, a.flow.storesMixed, a.flow.overflown = a.covering(), types.Type{}, types.Type{}, false, inRange
+	undeclared, converted, overflown := a.flow.undeclared, a.flow.converted, a.flow.overflown
+	a.flow.base, a.flow.undeclared, a.flow.converted, a.flow.overflown = a.covering(), types.Type{}, types.Type{}, inRange
 	defer a.uncovered()()
 	throws := a.openThrows()
 	notes := a.flow.notes.nest()
@@ -492,7 +491,7 @@ func (a *Analyzer) walkBody(body ast.Block, s *scope) {
 		a.generatorDeclaration()
 	}
 	a.flow.returned, a.flow.undeclared, a.flow.converted = a.flow.returned[:returned], undeclared, converted
-	a.flow.mixedReturns, a.flow.storesMixed, a.flow.overflown = mixedReturns, storesMixed, overflown
+	a.flow.mixedReturns, a.flow.overflown = mixedReturns, overflown
 	a.undeclaredThrows(thrown)
 	a.tooWideThrows(a.flow.points[throws.from:])
 	a.voidThrows(a.flow.points[throws.from:])

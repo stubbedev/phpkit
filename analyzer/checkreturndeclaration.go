@@ -14,7 +14,7 @@ import (
 const msgInvalidReturnDeclaration = "%s declares the return type %s but returns %s"
 
 func (a *Analyzer) returnsUndeclared(value ast.Expr, t types.Type) {
-	if a.quiet > 0 || !a.enabled.has(InvalidReturnDeclaration) || !a.flow.undeclared.IsNil() || !a.declaresReturn() || !a.statedElsewhere(value) {
+	if a.quiet > 0 || !a.enabled.has(InvalidReturnDeclaration) || !a.flow.undeclared.IsNil() || !a.declaresReturn() || !a.statesReturned(value) {
 		return
 	}
 	declared := a.declaredReturn()
@@ -69,6 +69,17 @@ func refinesTemplate(atom types.Type) bool {
 	return atom.Narrowed() || atom.Kind() == types.KindIntersection && types.HasTemplate(atom)
 }
 
+func (a *Analyzer) statesReturned(value ast.Expr) bool {
+	switch value.Kind() {
+	case ast.KindArray:
+		return !a.anyOf(a.declaredReturn(), isCallable)
+	case ast.KindTernary:
+		choice := ast.Narrow[ast.Ternary](value)
+		return a.statesReturned(choice.Else()) && (choice.Then().IsNil() || a.statesReturned(choice.Then()))
+	}
+	return true
+}
+
 func (a *Analyzer) returnsAsBuiltin() bool {
 	if a.fn.class == (codex.Class{}) || !a.fn.member.DocType().IsNil() {
 		return false
@@ -81,11 +92,11 @@ func (a *Analyzer) returnsAsBuiltin() bool {
 	return false
 }
 
-func (a *Analyzer) returnsConverted(value ast.Expr, t types.Type) {
+func (a *Analyzer) returnsConverted(t types.Type) {
 	if a.quiet > 0 || !a.enabled.has(ImplicitStringCast) || a.strictTypes || !a.declaresReturn() || !a.anyOf(a.declaredReturn(), isPlainString) {
 		return
 	}
-	if object, ok := a.convertedObject(a.declaredReturn(), t); ok && a.accepts(a.declaredReturn(), a.filter(t, isPresent)) == acceptsAll && a.statedElsewhere(value) {
+	if object, ok := a.convertedObject(a.declaredReturn(), t); ok && a.accepts(a.declaredReturn(), a.filter(t, isPresent)) == acceptsAll {
 		a.flow.converted = object
 	}
 }
@@ -96,80 +107,6 @@ func (a *Analyzer) declaresReturn() bool {
 	}
 	kind := a.declaredReturn().Kind()
 	return kind != types.KindVoid && kind != types.KindNever && kind != types.KindMixed
-}
-
-func (a *Analyzer) statedElsewhere(value ast.Expr) bool {
-	switch value.Kind() {
-	case ast.KindMethodCall:
-		return a.statedElsewhere(ast.Narrow[ast.MethodCall](value).Object())
-	case ast.KindPropertyFetch:
-		return !a.flow.storesMixed
-	case ast.KindStaticCall, ast.KindStaticPropertyFetch, ast.KindClassConstFetch, ast.KindConstFetch, ast.KindLiteral,
-		ast.KindArrayDimFetch, ast.KindInclude, ast.KindUnary, ast.KindThrow, ast.KindCast:
-		return true
-	case ast.KindArray:
-		return !a.anyOf(a.declaredReturn(), isCallable)
-	case ast.KindNew:
-		r, named := codex.ClassOf(ast.Narrow[ast.New](value).Class(), a.src)
-		k, ok := a.classNamed(r.Name)
-		return !named || ok && k.Decl().NumTemplates() == 0
-	case ast.KindVariable:
-		return a.assignedInOrder(ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](value)))
-	case ast.KindTernary:
-		choice := ast.Narrow[ast.Ternary](value)
-		return a.statedElsewhere(choice.Else()) && (choice.Then().IsNil() || a.statedElsewhere(choice.Then()))
-	case ast.KindBinary:
-		b := ast.Narrow[ast.Binary](value)
-		return b.Op() == token.Dot || (b.Op() == token.Coalesce || arithmeticOperators[b.Op()]) && a.statedElsewhere(b.Left()) && a.statedElsewhere(b.Right())
-	case ast.KindCall:
-		fetch, ok := ast.As[ast.ConstFetch](ast.Narrow[ast.Call](value).Callee())
-		if !ok {
-			return false
-		}
-		fn, _, found := a.function(fetch.Name())
-		return found && a.cb.Builtin(fn.File())
-	case ast.KindAssign:
-		assign := ast.Narrow[ast.Assign](value)
-		return a.statedElsewhere(assign.Target()) && a.statedElsewhere(assign.Value())
-	case ast.KindMatch:
-		for _, arm := range ast.Narrow[ast.Match](value).Arms().All() {
-			if !a.statedElsewhere(arm.Body()) {
-				return false
-			}
-		}
-		return true
-	}
-	return false
-}
-
-func (a *Analyzer) assignedInOrder(name string) bool {
-	count, repeated := 0, false
-	var find func(within bool) func(ast.Node) bool
-	find = func(within bool) func(ast.Node) bool {
-		return func(n ast.Node) bool {
-			switch n.Kind() {
-			case ast.KindFor, ast.KindForeach, ast.KindWhile, ast.KindDoWhile, ast.KindTry:
-				if !within {
-					ast.Walk(n, find(true))
-					return false
-				}
-			case ast.KindStatic:
-				for _, v := range ast.Narrow[ast.Static](n).Vars().All() {
-					if ast.VariableName(a.src.Text, v.Var()) == name {
-						count, repeated = count+1, true
-					}
-				}
-			case ast.KindAssign:
-				if v, ok := ast.As[ast.Variable](ast.Narrow[ast.Assign](n).Target()); ok && ast.VariableName(a.src.Text, v) == name {
-					count++
-					repeated = repeated || within
-				}
-			}
-			return true
-		}
-	}
-	ast.Walk(a.declarationOf(a.fn.member), find(false))
-	return count <= 1 || !repeated
 }
 
 func (a *Analyzer) returnDeclaration(returned []types.Type) {

@@ -46,6 +46,7 @@ closurereturns.php:33:12 invalid-argument argument $string of strlen expects str
 closurereturns.php:39:5 invalid-return-statement ClosureReturns\passed returns array{'a'}, declared list<int>
 closurereturns.php:36:5 invalid-return-declaration ClosureReturns\passed declares the return type list<int> but returns array{'a'}
 closurereturns.php:49:5 invalid-return-statement ClosureReturns\handed returns Closure(): string, declared Closure(): int
+closurereturns.php:46:5 invalid-return-declaration ClosureReturns\handed declares the return type Closure(): int but returns pure-Closure(): string
 closurereturns.php:60:13 invalid-return-statement function returns string, declared int
 closurereturns.php:62:12 invalid-argument argument $string of strlen expects string, int given
 closurereturns.php:66:12 invalid-argument argument $string of strlen expects string, Generator<int, string, mixed, mixed> given
@@ -73,7 +74,9 @@ declaredreturns.php:139:4 invalid-return-declaration DeclaredReturns\narrowed de
 declaredreturns.php:157:5 possibly-invalid-return-statement DeclaredReturns\assignedLater returns 1|'a', declared string
 declaredreturns.php:150:37 invalid-return-declaration DeclaredReturns\assignedLater declares the return type string but returns 1|'a'
 declaredreturns.php:167:5 possibly-invalid-return-statement DeclaredReturns\assignedInLoop returns int<0, max>|(literal-string&non-falsy-string), declared string
+declaredreturns.php:160:38 invalid-return-declaration DeclaredReturns\assignedInLoop declares the return type string but returns int<0, max>|(literal-string&lowercase-string&non-falsy-string)
 declaredreturns.php:178:5 possibly-invalid-return-statement DeclaredReturns\assignedInTry returns 'a'|int<0, max>, declared string
+declaredreturns.php:170:39 invalid-return-declaration DeclaredReturns\assignedInTry declares the return type string but returns 'a'|int<0, max>
 declaredreturns.php:183:5 invalid-return-statement DeclaredReturns\assignedAsReturned returns int<0, max>, declared string
 declaredreturns.php:181:44 invalid-return-declaration DeclaredReturns\assignedAsReturned declares the return type string but returns int<0, max>
 declaredreturns.php:183:12 unread-variable variable $length is never read
