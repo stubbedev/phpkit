@@ -461,7 +461,7 @@ func (a *Analyzer) block(stmts ast.Nodes[ast.Stmt], s *scope) {
 			a.land(l.Name().Span().Text(a.src.Text), s)
 			live = !s.exited
 		}
-		if live && last != (ast.Stmt{}) && (s.exited || s.dead > dead) && reachable(st) {
+		if live && last != (ast.Stmt{}) && (s.exited || s.dead > dead) && reachable(st) && !a.fn.asksUser {
 			a.report(named(UnreachableCode, st.Span(), terminator(last, a.src.Text)))
 			live = false
 		}

@@ -1184,7 +1184,7 @@ func getClass(c Call) (types.Type, bool) {
 	if object.IsNil() {
 		return types.Type{}, false
 	}
-	if inTrait && a.anyOf(object, func(t types.Type) bool { return t.Kind() == types.KindNamed && t.Late() == types.This }) {
+	if inTrait && a.anyOf(object, isThisType) {
 		return ar.ClassString(types.AnyClass, types.Type{}), true
 	}
 	return ar.Map(object, func(atom types.Type) (types.Type, bool) {

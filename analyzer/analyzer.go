@@ -227,6 +227,7 @@ type function struct {
 	exits        int
 	exit         *scope
 	assigns      bool
+	asksUser     bool
 	gotos, back  []jumped
 	statics      []staticVar
 	globals      []string

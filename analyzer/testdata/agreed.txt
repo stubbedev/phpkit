@@ -170,6 +170,7 @@ arraysorobjects.php:25:188 invalid-method-call method zup() called on class-stri
 arraysorobjects.php:26:1 missing-parameter-type Agreed\Arraysorobjects\d has parameter $h with no type
 arraysorobjects.php:26:62 invalid-method-call method zip() called on object|string
 arraysorobjects.php:26:116 invalid-method-call method zip() called on class-string|object
+askedusers.php:10:80 unreachable-code code after if is unreachable
 assignedcalls.php:7:39 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string|null given
 assignedcalls.php:7:74 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string|null given
 assignedcalls.php:10:37 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string|null given

@@ -32,7 +32,11 @@ func (a *Analyzer) conclude(e ast.Expr, t types.Type, mark int, s *scope) (types
 		if truth.truth == types.MaybeTruthy && a.excluded(i, s) {
 			truth = certainly(types.AlwaysFalsy)
 		}
-		a.condition(e, truth)
+		if a.traitScope() && isThis(i.Operand(), a.src.Text) {
+			a.fn.asksUser = a.fn.asksUser || truth.truth != types.MaybeTruthy
+		} else {
+			a.condition(e, truth)
+		}
 	case ast.KindBinary:
 		truth = a.binaryTruth(ast.Narrow[ast.Binary](e), t, mark, s)
 	case ast.KindUnary:
