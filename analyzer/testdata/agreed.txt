@@ -769,6 +769,23 @@ itemcallbacks.php:18:17 invalid-argument argument $callback of array_walk expect
 itemcallbacks.php:21:12 invalid-argument argument $callback of usort expects callable(mixed, mixed): int, Closure(string, int): bool given
 itemcallbacks.php:22:12 invalid-argument argument $callback of array_map expects (callable(mixed, mixed): bool)|null, Closure(string, int): bool given
 itemcallbacks.php:24:19 invalid-argument argument $callback of array_reduce expects callable(1|bool, mixed): (1|bool), Closure(string, int): bool given
+keyedlists.php:6:1 missing-iterable-value-type Agreed\Keyedlists\b has parameter $raw with no value type in iterable type array
+keyedlists.php:6:1 missing-parameter-type Agreed\Keyedlists\b has parameter $u with no type
+keyedlists.php:6:57 invalid-argument argument $p of Agreed\Keyedlists\st expects array<string, mixed>, list<mixed> given
+keyedlists.php:6:65 invalid-argument argument $p of Agreed\Keyedlists\sq expects array<string, int>, list<mixed> given
+keyedlists.php:6:73 invalid-argument argument $p of Agreed\Keyedlists\st expects array<string, mixed>, non-empty-list<mixed> given
+keyedlists.php:6:91 invalid-argument argument $p of Agreed\Keyedlists\st expects array<string, mixed>, list given
+keyedlists.php:6:115 invalid-argument argument $p of Agreed\Keyedlists\st expects array<string, mixed>, list given
+keyedlists.php:6:137 invalid-argument argument $p of Agreed\Keyedlists\st expects array<string, mixed>, list<array-key> given
+keyedlists.php:6:159 invalid-argument argument $p of Agreed\Keyedlists\st expects array<string, mixed>, list<mixed> given
+keyedlists.php:6:180 invalid-argument argument $p of Agreed\Keyedlists\sn expects array<non-empty-string, mixed>, list<mixed> given
+keyedlists.php:6:196 invalid-argument argument $p of Agreed\Keyedlists\st expects array<string, mixed>, non-empty-list<string> given
+keyedlists.php:6:219 invalid-argument argument $p of Agreed\Keyedlists\si expects array<int<1, max>, mixed>, list<mixed> given
+keyedlists.php:6:254 invalid-argument argument $p of Agreed\Keyedlists\st expects array<string, mixed>, array<int<0, max>, mixed> given
+keyedlists.php:11:37 missing-iterable-value-type Agreed\Keyedlists\r has parameter $raw with no value type in iterable type array
+keyedlists.php:11:69 invalid-return-statement Agreed\Keyedlists\r returns list, declared array<string, mixed>
+keyedlists.php:12:67 missing-iterable-value-type Agreed\Keyedlists\P::s has parameter $raw with no value type in iterable type array
+keyedlists.php:12:105 invalid-property-assignment-value property $p of Agreed\Keyedlists\P expects array<string, mixed>, list given
 keytests.php:14:9 redundant-condition array_key_exists('a', $shape) is always true
 keytests.php:16:9 impossible-condition array_key_exists('z', $shape) is always false
 keytests.php:17:10 redundant-condition array_key_exists('a', $open) is always true

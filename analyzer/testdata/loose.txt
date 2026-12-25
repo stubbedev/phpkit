@@ -261,6 +261,13 @@ iteratedunknowns.php:22:17 non-existent-class class IteratedUnknowns\Missing doe
 iteratedunknowns.php:22:37 non-existent-class class IteratedUnknowns\Missing does not exist
 iteratedunknowns.php:25:15 non-existent-class class IteratedUnknowns\Missing does not exist
 iteratedunknowns.php:27:11 non-existent-class class IteratedUnknowns\Missing does not exist
+keyedlists.php:8:55 invalid-argument argument $p of Loose\Keyedlists\st expects array<string, mixed>, list<mixed> given
+keyedlists.php:8:63 invalid-argument argument $p of Loose\Keyedlists\st expects array<string, mixed>, array<int, mixed> given
+keyedlists.php:8:71 invalid-argument argument $p of Loose\Keyedlists\st expects array<string, mixed>, non-empty-list<mixed> given
+keyedlists.php:8:79 invalid-argument argument $p of Loose\Keyedlists\st expects array<string, mixed>, list<int> given
+keyedlists.php:8:87 invalid-argument argument $p of Loose\Keyedlists\st expects array<string, mixed>, list<int|string> given
+keyedlists.php:8:95 invalid-argument argument $p of Loose\Keyedlists\ss expects array<string, string>, list<mixed> given
+keyedlists.php:8:103 invalid-argument argument $p of Loose\Keyedlists\ss expects array<string, string>, list<int> given
 maybeoffsets.php:22:20 invalid-array-access offset 1 accessed on App\Loose\MaybeOffsets\Suit
 maybes.php:60:9 invalid-return-statement App\Loose\Arguments::circle returns App\Loose\Shape, declared App\Loose\Circle
 maybes.php:70:9 invalid-return-statement App\Loose\Arguments::made returns null, declared T

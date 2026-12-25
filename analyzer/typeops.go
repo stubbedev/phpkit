@@ -299,7 +299,7 @@ func (a *Analyzer) accepts(declared, given types.Type) acceptance {
 		}
 	}
 	if a.strict&StrictMaybes == 0 && a.anyOf(given, func(atom types.Type) bool {
-		return a.lenient(atom).Kind() == types.KindNever && !a.callableMisses(declared, atom) && (!plainArray(atom) || !a.allOf(declared, neverArray))
+		return a.lenient(atom).Kind() == types.KindNever && !a.callableMisses(declared, atom) && (!plainArray(atom) || !a.allOf(declared, func(d types.Type) bool { return neverArray(d) || a.keyedApart(d, atom) }))
 	}) {
 		opaque++
 	}
@@ -885,7 +885,7 @@ func (a *Analyzer) plainArrayFits(declared, array types.Type) bool {
 		case types.KindCallable:
 			return d.Form() != types.Closure && a.strict&StrictMaybes == 0
 		case types.KindArray:
-			return !traversable && (!d.NonEmpty() || array.NonEmpty())
+			return !traversable && (!d.NonEmpty() || array.NonEmpty()) && !a.keyedApart(d, array)
 		case types.KindList:
 			return array.Kind() == types.KindList && (!d.NonEmpty() || array.NonEmpty())
 		case types.KindShape:
@@ -893,6 +893,10 @@ func (a *Analyzer) plainArrayFits(declared, array types.Type) bool {
 		}
 		return isUnknown(d)
 	})
+}
+
+func (a *Analyzer) keyedApart(declared, list types.Type) bool {
+	return declared.Kind() == types.KindArray && list.Kind() == types.KindList && !a.plainKeyFits(declared.Key(), list)
 }
 
 func neverArray(t types.Type) bool {
