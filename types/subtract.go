@@ -17,7 +17,7 @@ func (c *Checker) Subtract(dst *Arena, from, remove Type, cases Cases) Type {
 	if from.IsNil() || remove.IsNil() {
 		return dst.Import(from)
 	}
-	c.depth++
+	c.enter()
 	defer c.leave()
 	return dst.keepOrigin(c.subtract(dst, from, remove, cases), from)
 }

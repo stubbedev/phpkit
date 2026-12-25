@@ -31,27 +31,12 @@ func holdsInt(t types.Type) bool {
 }
 
 func mayOverflow(t types.Type) bool {
-	for atom := range t.Atoms() {
-		switch atom.Kind() {
-		case types.KindInt:
-			return true
-		case types.KindShape:
-			for item := range atom.Elems() {
-				if mayOverflow(item.Value()) {
-					return true
-				}
-			}
-		case types.KindArray, types.KindList:
-			if mayOverflow(atom.Value()) {
-				return true
-			}
-		case types.KindCallable:
-			if returned := atom.Return(); !returned.IsNil() && mayOverflow(returned) {
-				return true
-			}
-		}
-	}
-	return false
+	found := false
+	t.WalkValues(func(part types.Type) bool {
+		found = found || part.Kind() == types.KindInt
+		return !found
+	})
+	return found
 }
 
 func (o overflow) returnedAs(native types.Type, documented bool) overflow {

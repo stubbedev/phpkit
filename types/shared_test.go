@@ -1,0 +1,85 @@
+package types_test
+
+import (
+	"testing"
+
+	"github.com/stubbedev/phpkit/types"
+)
+
+const (
+	fewLevels  = 16
+	manyLevels = 22
+
+	walking         = "walking"
+	walkingValues   = "walking the values of"
+	mapping         = "mapping"
+	importing       = "importing"
+	widening        = "widening"
+	containing      = "comparing"
+	intersecting    = "intersecting"
+	errSharedGrowth = "%s a type of %d levels took %d steps, one of %d levels %d"
+)
+
+type wideHierarchy struct{ countingHierarchy }
+
+func (h *wideHierarchy) Extends(string, string) bool {
+	h.compared++
+	return true
+}
+
+func nested(a *types.Arena, held types.Type, levels int, beside ...types.Type) types.Type {
+	for range levels {
+		items := make([]types.Type, 0, 2+len(beside))
+		for i, value := range append([]types.Type{held, held}, beside...) {
+			items = append(items, a.ShapeItem(a.IntLit(int64(i)), value, false))
+		}
+		held = a.Shape(types.ShapeSpec{Items: items})
+	}
+	return held
+}
+
+func TestTypesHeldTwiceAtEveryLevelAreReadOnce(t *testing.T) {
+	reads := map[string]func(h *wideHierarchy, a *types.Arena, levels int){
+		walking: func(h *wideHierarchy, a *types.Arena, levels int) {
+			nested(a, a.Named(selfClass, types.Exact), levels).Walk(func(types.Type) bool { h.compared++; return true })
+		},
+		walkingValues: func(h *wideHierarchy, a *types.Arena, levels int) {
+			nested(a, a.Named(selfClass, types.Exact), levels).WalkValues(func(types.Type) bool { h.compared++; return true })
+		},
+		mapping: func(h *wideHierarchy, a *types.Arena, levels int) {
+			a.Map(nested(a, a.Named(selfClass, types.Exact), levels), func(types.Type) (types.Type, bool) {
+				h.compared++
+				return types.Type{}, false
+			})
+		},
+		importing: func(_ *wideHierarchy, a *types.Arena, levels int) {
+			apart := types.NewArena()
+			apart.KeepArraysApart(true)
+			self, parent := apart.Named(selfClass, types.Exact), apart.Named(parentClass, types.Exact)
+			a.Import(nested(apart, apart.Union(apart.Array(apart.String(0), self, types.MaybeEmpty), apart.List(parent, types.MaybeEmpty)), levels))
+		},
+		widening: func(_ *wideHierarchy, a *types.Arena, levels int) {
+			self, parent := a.Named(selfClass, types.Exact), a.Named(parentClass, types.Exact)
+			a.Widen(nested(a, self, levels, self, parent))
+		},
+		containing: func(h *wideHierarchy, a *types.Arena, levels int) {
+			types.NewChecker(h).Contains(nested(a, a.Named(selfClass, types.Exact), levels), nested(a, a.Named(parentClass, types.Exact), levels))
+		},
+		intersecting: func(h *wideHierarchy, a *types.Arena, levels int) {
+			types.NewChecker(h).Intersect(a, nested(a, a.Named(selfClass, types.Exact), levels), nested(a, a.Named(parentClass, types.Exact), levels))
+		},
+	}
+	for name, read := range reads {
+		steps := func(levels int) int {
+			h := &wideHierarchy{}
+			a := types.NewArena()
+			a.NormalizeAgainst(h)
+			read(h, a, levels)
+			return h.compared
+		}
+		few, many := steps(fewLevels), steps(manyLevels)
+		if few == 0 || many > linearGrowth*few {
+			t.Errorf(errSharedGrowth, name, fewLevels, few, manyLevels, many)
+		}
+	}
+}

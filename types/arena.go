@@ -87,6 +87,8 @@ type builder struct {
 	places    []int
 	constants [2][]string
 	watch     *Watch
+	copying   copying
+	capped    map[ID]ID
 }
 
 func NewArena() *Arena {
@@ -101,6 +103,8 @@ func (a *Arena) Reset() {
 	a.texts.Reset()
 	clear(a.seen)
 	clear(a.outlines)
+	a.copying = copying{}
+	clear(a.capped)
 }
 
 func (a *Arena) Empty() bool { return a.Len() == 0 && len(a.lists) == 0 && len(a.text) == 0 }
@@ -327,6 +331,21 @@ func (a *Arena) Import(t Type) Type {
 	if t.a == a || t.IsNil() {
 		return t
 	}
+	c := &a.copying
+	if c.depth == 0 {
+		c.shared = shared{}
+	}
+	if done, ok := c.seen(t); ok {
+		return done
+	}
+	c.depth++
+	out := a.copied(t)
+	c.depth--
+	c.keep(t, out)
+	return out
+}
+
+func (a *Arena) copied(t Type) Type {
 	src := *t.n()
 	n := src
 	f := layouts[n.kind]

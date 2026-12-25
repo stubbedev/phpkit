@@ -14,7 +14,7 @@ var (
 )
 
 func (c *Checker) Intersect(dst *Arena, x, y Type) Type {
-	c.depth++
+	c.enter()
 	defer c.leave()
 	t := dst.keepOrigin(dst.keepOrigin(c.intersect(dst, x, y), x), y)
 	if x.IsUnion() || y.IsUnion() && x.Kind() == KindIterable {
@@ -36,6 +36,22 @@ func (c *Checker) intersect(dst *Arena, x, y Type) Type {
 	case x.a == dst && casesOfOneEnum(x, y):
 		return dst.sharedCases(x, y)
 	}
+	if !c.remembers() {
+		return c.intersectUnions(dst, x, y)
+	}
+	r := typePair{x: x, y: y, dst: dst, mode: c.mode()}
+	if met, ok := c.related.met[r]; ok {
+		return met
+	}
+	met := c.intersectUnions(dst, x, y)
+	if c.related.met == nil {
+		c.related.met = map[typePair]Type{}
+	}
+	c.related.met[r] = met
+	return met
+}
+
+func (c *Checker) intersectUnions(dst *Arena, x, y Type) Type {
 	mark := len(dst.parts)
 	defer dst.drop(mark)
 	for i := range x.NumAtoms() {

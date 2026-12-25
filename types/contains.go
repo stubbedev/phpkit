@@ -35,6 +35,7 @@ type Checker struct {
 	sameArity   bool
 	covariant   bool
 	strictMixed StrictMixed
+	related     related
 }
 
 type StrictMixed uint8
@@ -79,7 +80,7 @@ func (c *Checker) prepare() {
 }
 
 func (c *Checker) Contains(container, input Type) bool {
-	c.depth++
+	c.enter()
 	defer c.leave()
 	return c.contains(container, input)
 }
@@ -112,6 +113,13 @@ func (c *Checker) AcceptsJointly(dst *Arena, container, input Type, strict Stric
 	return c.Subtract(dst, input, container, cases).Kind() == KindNever
 }
 
+func (c *Checker) enter() {
+	if c.depth == 0 {
+		c.related = related{}
+	}
+	c.depth++
+}
+
 func (c *Checker) leave() {
 	if c.depth--; c.depth == 0 && c.scratch.Len() > scratchLimit {
 		c.scratch.Reset()
@@ -129,6 +137,22 @@ func (c *Checker) contains(container, input Type) bool {
 	if casesOfOneEnum(container, input) {
 		return holdsCases(container, input)
 	}
+	if !c.remembers() {
+		return c.containsAtoms(container, input)
+	}
+	r := typePair{x: container, y: input, mode: c.mode()}
+	if held, ok := c.related.contained[r]; ok {
+		return held
+	}
+	held := c.containsAtoms(container, input)
+	if c.related.contained == nil {
+		c.related.contained = map[typePair]bool{}
+	}
+	c.related.contained[r] = held
+	return held
+}
+
+func (c *Checker) containsAtoms(container, input Type) bool {
 	lenient := c.accepting && input.Benevolent()
 	for at := range input.NumAtoms() {
 		if fits := c.atomIn(container, input.Atom(at)); fits == lenient {

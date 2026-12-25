@@ -5,14 +5,15 @@ type Mapping func(atom Type) (Type, bool)
 type mapping struct {
 	replace     Mapping
 	renormalize bool
+	shared      *shared
 }
 
 func (a *Arena) Map(t Type, replace Mapping) Type {
-	return a.mapped(t, mapping{replace: replace})
+	return a.mapped(t, mapping{replace: replace, shared: &shared{}})
 }
 
 func (a *Arena) Normalize(t Type) Type {
-	return a.mapped(t, mapping{replace: unreplaced, renormalize: true})
+	return a.mapped(t, mapping{replace: unreplaced, renormalize: true, shared: &shared{}})
 }
 
 func unreplaced(Type) (Type, bool) { return Type{}, false }
@@ -21,6 +22,15 @@ func (a *Arena) mapped(t Type, m mapping) Type {
 	if t.IsNil() {
 		return t
 	}
+	if done, ok := m.shared.seen(t); ok {
+		return done
+	}
+	out := a.mappedOnce(t, m)
+	m.shared.keep(t, out)
+	return out
+}
+
+func (a *Arena) mappedOnce(t Type, m mapping) Type {
 	if !t.IsUnion() {
 		if replaced, ok := m.replace(t); ok {
 			return a.Import(replaced)

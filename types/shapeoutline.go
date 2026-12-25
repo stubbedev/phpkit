@@ -49,7 +49,7 @@ func (a *Arena) plainValue(id ID) bool {
 	if a.nodes[id].kind != KindShape {
 		return plainKinds.has(a.nodes[id].kind)
 	}
-	if !a.outlineOf(id).plain {
+	if !a.outline(id).plain {
 		return false
 	}
 	for _, item := range a.list(a.nodes[id]) {
