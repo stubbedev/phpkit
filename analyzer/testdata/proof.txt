@@ -662,6 +662,11 @@ indirect.php:45:36 possibly-numeric-key the key string may be a decimal integer,
 indirect.php:53:13 unset-property property App\Proof\Handler::$callback has no default value and the constructor does not always set it
 indirect.php:53:13 unwritten-property private property App\Proof\Handler::$callback is never written
 indirect.php:65:16 possible-integer-overflow int + int can leave the integer range and become a float
+integerresults.php:4:38 possible-integer-overflow array_sum of list<int> can leave the integer range and become a float
+integerresults.php:5:44 possible-integer-overflow array_sum of array<int<0, max>|string, int> can leave the integer range and become a float
+integerresults.php:7:39 possible-integer-overflow array_sum of array{int, int} can leave the integer range and become a float
+integerresults.php:9:42 possible-integer-overflow array_product of list<int> can leave the integer range and become a float
+integerresults.php:10:41 possible-integer-overflow abs of int can leave the integer range and become a float
 keptreferences.php:31:19 missing-iterable-value-type KeptReferences\Typed::$held type with no value type in iterable type array
 keptreferences.php:58:9 possible-integer-overflow int + 1 can leave the integer range and become a float
 keptreferences.php:104:9 mixed-array-access offset 0 accessed on mixed
@@ -683,6 +688,7 @@ keptreferences.php:251:18 invalid-argument argument $value of count expects arra
 keptreferences.php:263:12 possibly-undefined-variable variable $a might not be defined
 keptreferences.php:351:5 unproven-call nothing shows that Closure accepts these arguments
 keptreferences.php:354:12 possible-integer-overflow int<0, max> + int<0, max> can leave the integer range and become a float
+keptreferences.php:354:44 possible-integer-overflow abs of int can leave the integer range and become a float
 keptreferences.php:354:12 possible-integer-overflow int<0, max> + int<0, max> can leave the integer range and become a float
 lambdathrows.php:5:42 missing-throws-docblock LambdaThrows\closures can throw TypeError, which it does not declare
 lambdathrows.php:13:33 missing-throws-docblock LambdaThrows\Hooked::x can throw Error, which it does not declare

@@ -334,24 +334,36 @@ func (a *Analyzer) calledOverflows(call ast.Expr, mark int) overflow {
 	if args.Args().Len() != 1 {
 		return passed
 	}
-	given := a.evaluated(args.Args().At(0).Value(), mark).typ
-	switch name {
-	case functionAbs:
-		if a.staysInteger(token.Minus, a.arena.IntLit(0), given) {
-			return passed
-		}
-	case functionArraySum:
-		if a.foldStaysInteger(token.Plus, a.arena.IntLit(0), given) {
-			return passed
-		}
-	case functionArrayProduct:
-		if a.foldStaysInteger(token.Asterisk, a.arena.IntLit(1), given) {
-			return passed
-		}
-	default:
+	if a.resultStaysInteger(name, a.evaluated(args.Args().At(0).Value(), mark).typ) {
 		return passed
 	}
 	return overflowsBoth
+}
+
+func (a *Analyzer) resultStaysInteger(name string, given types.Type) bool {
+	switch name {
+	case functionAbs:
+		return a.staysInteger(token.Minus, a.arena.IntLit(0), given)
+	case functionArraySum:
+		return a.foldStaysInteger(token.Plus, a.arena.IntLit(0), given)
+	case functionArrayProduct:
+		return a.foldStaysInteger(token.Asterisk, a.arena.IntLit(1), given)
+	}
+	return true
+}
+
+func (a *Analyzer) provenResultInteger(name string, args []argument, at ast.Span) {
+	if !passesOverflow[name] || len(args) != 1 || args[firstArg].unpack || !a.reports(codes(PossibleIntegerOverflow)) || isUnknown(args[firstArg].typ) {
+		return
+	}
+	given := args[firstArg].typ
+	items := a.itemTypes(given)
+	if items.IsNil() {
+		items = given
+	}
+	if !a.anyOf(a.asNumber(items), isFloat) && !a.resultStaysInteger(name, given) {
+		a.breach(PossibleIntegerOverflow, at, msgCalledOverflow, name, given)
+	}
 }
 
 func (a *Analyzer) foldStaysInteger(op token.Kind, identity, array types.Type) bool {

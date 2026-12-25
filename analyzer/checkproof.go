@@ -17,6 +17,7 @@ const (
 	unsetKey = "\\unset\\"
 
 	msgIntegerOverflow = "%s %s %s can leave the integer range and become a float"
+	msgCalledOverflow  = "%s of %s can leave the integer range and become a float"
 	msgUnprovenOffset  = "nothing shows that the offset %s exists on %s"
 	msgNumericKey      = "the key %s may be a decimal integer, which PHP stores as an int"
 	msgUnprovenVarTag  = "nothing shows that %s has the type %s of its @var: it is %s"
