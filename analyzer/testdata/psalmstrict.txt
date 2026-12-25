@@ -964,6 +964,7 @@ offsetarguments.php:82:12 invalid-argument argument $offset of App\OffsetArgumen
 offsetarguments.php:87:5 mixed-array-offset the key used on $lines has an unknown type
 offsetarguments.php:87:12 invalid-argument argument $offset of App\OffsetArguments\Lines::offsetSet expects int|null, mixed given
 offsetarguments.php:87:5 invalid-argument argument $value of App\OffsetArguments\Lines::offsetSet expects string, mixed given
+offsetarguments.php:88:10 mixed-array-offset the key used on $lines has an unknown type
 offsetarguments.php:88:10 mixed-conversion echo cannot convert mixed
 offsetarguments.php:87:5 mixed-assignment $lines[$key] takes a value whose type is unknown
 offsetarguments.php:95:5 invalid-argument argument $info of SplObjectStorage::offsetSet expects int, string given
@@ -1124,8 +1125,10 @@ partlymixed.php:42:24 mixed-array-offset the key used on $v has an unknown type
 partlymixed.php:43:17 mixed-array-access offset mixed accessed on mixed
 partlymixed.php:43:17 mixed-array-offset the key used on $v has an unknown type
 partlymixed.php:45:19 mixed-array-access offset mixed accessed on mixed
+partlymixed.php:45:19 mixed-array-offset the key used on $v has an unknown type
 partlymixed.php:47:23 mixed-array-access offset string accessed on mixed
 partlymixed.php:48:23 mixed-array-access offset string accessed on mixed
+partlymixed.php:48:13 mixed-array-access offset string accessed on mixed
 partlymixed.php:41:27 mixed-assignment $key takes a value whose type is unknown
 partlymixed.php:55:9 non-boolean-condition while expects a boolean, int<0, 1> given
 partlymixed.php:59:15 mixed-array-access offset string accessed on mixed
@@ -1335,6 +1338,29 @@ returnedclosures.php:57:35 invalid-return-statement fn returns mixed, declared s
 returnedclosures.php:69:58 invalid-return-statement fn returns mixed, declared string
 returnedclosures.php:75:1 missing-type-arguments ReturnedClosures\passes has parameter $promise with generic ReturnedClosures\Promise but no type arguments
 returnedclosures.php:77:11 invalid-argument argument $callback of ReturnedClosures\takes expects callable(int): ReturnedClosures\Promise<string>, Closure(int): ReturnedClosures\Promise<mixed> given
+reusedkeys.php:14:25 possibly-invalid-array-offset array key $name might have the invalid type mixed
+reusedkeys.php:14:13 mixed-array-offset the key used on $this->tags has an unknown type
+reusedkeys.php:15:25 possibly-invalid-array-offset array key $name might have the invalid type mixed
+reusedkeys.php:15:13 mixed-array-offset the key used on $this->tags has an unknown type
+reusedkeys.php:13:28 mixed-assignment $name takes a value whose type is unknown
+reusedkeys.php:27:17 disallowed-construct empty() is not allowed
+reusedkeys.php:27:31 possibly-invalid-array-offset array key $name might have the invalid type mixed
+reusedkeys.php:27:23 mixed-array-offset the key used on $counts has an unknown type
+reusedkeys.php:28:25 possibly-invalid-array-offset array key $name might have the invalid type mixed
+reusedkeys.php:28:17 mixed-array-offset the key used on $counts has an unknown type
+reusedkeys.php:30:21 possibly-invalid-array-offset array key $name might have the invalid type mixed
+reusedkeys.php:30:13 mixed-array-offset the key used on $counts has an unknown type
+reusedkeys.php:26:28 mixed-assignment $name takes a value whose type is unknown
+reusedkeys.php:40:35 possibly-invalid-array-offset array key $name might have the invalid type mixed
+reusedkeys.php:40:23 mixed-array-offset the key used on $this->tags has an unknown type
+reusedkeys.php:41:47 possibly-invalid-array-offset array key $name might have the invalid type mixed
+reusedkeys.php:39:28 mixed-assignment $name takes a value whose type is unknown
+reusedkeys.php:50:18 mixed-array-offset the key used on $counts has an unknown type
+reusedkeys.php:50:26 invalid-argument argument $offset of ArrayAccess::offsetExists expects string, mixed given
+reusedkeys.php:50:35 mixed-array-offset the key used on $counts has an unknown type
+reusedkeys.php:55:5 mixed-array-access offset string accessed on mixed
+reusedkeys.php:56:5 mixed-array-access offset string accessed on mixed
+reusedkeys.php:57:5 mixed-array-access offset 'a' accessed on mixed
 ruledoutkeys.php:10:26 redundant-condition !array_key_exists($key, $values) is always true
 ruledoutkeys.php:24:12 redundant-condition !key_exists($key, $values) is always true
 spreads.php:11:20 invalid-argument argument $first of Spreads\Spread::two expects int, mixed given

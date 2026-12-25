@@ -223,6 +223,9 @@ func (a *Analyzer) step(operand ast.Expr, op token.Kind, s *scope) {
 	a.rec = nil
 	held := a.quietly(operand, s)
 	a.rec = rec
+	if d, ok := ast.As[ast.ArrayDimFetch](operand); ok {
+		a.writtenKey(a.quietly(d.Array(), s).typ, a.quietly(d.Dim(), s).typ, d, s)
+	}
 	a.provenStep(op, operand, held.typ, s)
 	next := a.steppedValue(op, held)
 	a.propertyModified(operand, s)

@@ -2773,6 +2773,9 @@ func (a *Analyzer) dimFetchOn(d ast.ArrayDimFetch, array types.Type, s *scope) t
 	if held, ok := a.pathHeld(d.Expr(), s); ok {
 		if isUnknown(array) && !a.typeless(d.Array(), s) && (a.untrackedRead(d, s) || a.writesBeneathTested(d, s)) {
 			a.offsetRead(d, array, key, s)
+			a.mixedKey(array, key, d, s)
+		} else if a.creates(d.Expr()) || a.anyOf(array, isObject) {
+			a.mixedKey(array, key, d, s)
 		}
 		a.sourced = heldSource(held)
 		return held.typ
@@ -2998,7 +3001,7 @@ func (a *Analyzer) offsetWrite(d ast.ArrayDimFetch, container, key, value types.
 	a.createdKey(d, container, key)
 	if container.Kind() == types.KindMixed {
 		held, known := a.pathVariable(d.Expr(), s)
-		if (!known || held.bound == boundByAbsence) && !a.uncheckedMixed(container) && !a.typeless(d.Array(), s) {
+		if (!known || held.bound == boundByAbsence || a.infersFromValidParts() && !isLiteralText(key)) && !a.uncheckedMixed(container) && !a.typeless(d.Array(), s) {
 			a.misaccessed(MixedArrayAccess, d, key, container)
 			a.mixedKey(container, key, d, s)
 		}
