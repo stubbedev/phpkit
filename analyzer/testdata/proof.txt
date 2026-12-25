@@ -140,6 +140,25 @@ bytes.php:11:5 unproven-offset nothing shows that 'ab' is a single byte, and a s
 bytes.php:20:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 bytes.php:30:9 uncaught-error Error can be thrown here, and nothing catches or declares it
 bytes.php:31:9 uncaught-error Error can be thrown here, and nothing catches or declares it
+callablethrows.php:31:31 missing-throws-docblock CallableThrows\m1 can throw RuntimeException, which it does not declare
+callablethrows.php:33:31 missing-throws-docblock CallableThrows\m2 can throw RuntimeException, which it does not declare
+callablethrows.php:35:31 missing-throws-docblock CallableThrows\m3 can throw RuntimeException, which it does not declare
+callablethrows.php:37:34 invalid-return-statement CallableThrows\m4 returns array{mixed}, declared array<int>
+callablethrows.php:37:41 missing-throws-docblock CallableThrows\m4 can throw RuntimeException, which it does not declare
+callablethrows.php:39:41 missing-throws-docblock CallableThrows\m5 can throw RuntimeException, which it does not declare
+callablethrows.php:41:41 missing-throws-docblock CallableThrows\m6 can throw RuntimeException, which it does not declare
+callablethrows.php:42:29 missing-throws-docblock CallableThrows\r1 can throw RuntimeException, which it does not declare
+callablethrows.php:43:29 missing-throws-docblock CallableThrows\r2 can throw RuntimeException, which it does not declare
+callablethrows.php:44:39 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+callablethrows.php:45:49 missing-throws-docblock CallableThrows\d1 can throw RuntimeException, which it does not declare
+callablethrows.php:46:29 missing-throws-docblock CallableThrows\d2 can throw RuntimeException, which it does not declare
+callablethrows.php:47:29 missing-throws-docblock CallableThrows\d3 can throw RuntimeException, which it does not declare
+callablethrows.php:48:39 missing-throws-docblock CallableThrows\d4 can throw RuntimeException, which it does not declare
+callablethrows.php:49:39 missing-throws-docblock CallableThrows\d5 can throw RuntimeException, which it does not declare
+callablethrows.php:50:32 invalid-return-statement CallableThrows\d6 returns mixed, declared int
+callablethrows.php:50:39 missing-throws-docblock CallableThrows\d6 can throw RuntimeException, which it does not declare
+callablethrows.php:51:58 missing-throws-docblock CallableThrows\d7 can throw RuntimeException, which it does not declare
+callablethrows.php:58:24 invalid-return-statement CallableThrows\c3 returns array{float|int<0, max>}, declared array<int>
 comparisons.php:15:5 unproven-operand nothing shows that sort can compare Closure|int with Closure|int
 comparisons.php:16:5 unproven-operand nothing shows that asort can compare Closure|int with Closure|int
 comparisons.php:17:5 uncastable-array-values argument #1 of rsort expects an array of values castable to string and float, list<Closure|int> given
@@ -520,6 +539,7 @@ implicitthrows.php:49:5 uncaught-error Error can be thrown here, and nothing cat
 implicitthrows.php:50:5 uncaught-error Error can be thrown here, and nothing catches or declares it
 implicitthrows.php:51:5 uncaught-error Error can be thrown here, and nothing catches or declares it
 implicitthrows.php:52:5 invalid-function-call invoking array{ImplicitThrows\Loud, 'missing'}, which is not callable
+implicitthrows.php:53:5 uncaught-error Error can be thrown here, and nothing catches or declares it
 implicitthrows.php:42:13 unread-variable variable $a is never read
 implicitthrows.php:43:20 unused-foreach-value foreach value $v is never read
 implicitthrows.php:56:1 missing-type-arguments ImplicitThrows\silent has parameter $array with generic ArrayObject but no type arguments

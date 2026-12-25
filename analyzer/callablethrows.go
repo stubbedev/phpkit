@@ -1,0 +1,61 @@
+package analyzer
+
+import (
+	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/token"
+	"github.com/stubbedev/phpkit/types"
+)
+
+func (a *Analyzer) calleeOf(callable types.Type) (declared, bool) {
+	c, ok := a.knownCallee(callable)
+	if !ok && callable.Kind() == types.KindNamed {
+		c, ok = a.namedMethod(callable.Class(), token.TextInvoke)
+	}
+	if !ok {
+		return declared{}, false
+	}
+	kind := FunctionCall
+	if c.class != (codex.Class{}) {
+		kind = MethodCall
+	}
+	return declared{member: c.member, look: c.look, class: c.class, name: c.member.Name(), kind: kind, ok: true}, true
+}
+
+func (a *Analyzer) throwsOf(d declared) codex.Code {
+	if d.kind == FunctionCall {
+		return d.member.Code()
+	}
+	return a.inheritedThrows(d.look)
+}
+
+func (a *Analyzer) valueThrows(callable types.Type, args []argument, at ast.Span) {
+	for atom := range callable.Atoms() {
+		switch d, ok := a.calleeOf(atom); {
+		case !ok:
+		case a.cb.Builtin(d.member.File()):
+			a.raisedByCalled(d, args, at)
+		default:
+			a.declaredThrows(a.throwsOf(d), at)
+		}
+	}
+}
+
+func (a *Analyzer) handedThrows(d declared, args []argument, at ast.Span) {
+	for i, arg := range args {
+		p, ok := memberParam(d.member, i, arg.name)
+		if !ok || arg.unpack || arg.typ.IsNil() || !a.anyOf(a.arena.Import(p.Type()), func(t types.Type) bool { return isCallable(t) || plainClosure(t) }) {
+			continue
+		}
+		atOnce := a.callsAtOnce(d, p)
+		for atom := range arg.typ.Atoms() {
+			switch callback, ok := a.calleeOf(atom); {
+			case !ok || a.cb.Builtin(callback.member.File()):
+			case atOnce:
+				a.declaredThrows(a.throwsOf(callback), at)
+			default:
+				a.leaks(a.throwsOf(callback), at)
+			}
+		}
+	}
+}

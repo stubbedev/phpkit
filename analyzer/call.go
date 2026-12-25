@@ -2231,13 +2231,9 @@ func (a *Analyzer) call(c ast.Call, s *scope) types.Type {
 			a.pureCallee = pureCall{id: c.Expr().ID()}
 			a.invokedPure(c)
 		}
+		a.valueThrows(callable, args, c.Span())
 		if a.allOf(callable, a.functionName) {
 			defer a.leaveCallee(a.enterCallee(c.ID()))
-			for name := range callable.Atoms() {
-				if fn, _ := a.cb.Function(name.Literal()); a.cb.Builtin(fn.File()) {
-					a.raised(fn, args, c.Span())
-				}
-			}
 			return a.calledByName(callable, args, c.Span())
 		}
 		a.outsideCalled(callable, s)
@@ -2459,6 +2455,7 @@ func (a *Analyzer) piped(b ast.Binary, s *scope) types.Type {
 	args := a.argBuf[mark:len(a.argBuf):len(a.argBuf)]
 	defer a.dropArguments(args)
 	a.pipedByRef(callable, b.Right().Span())
+	a.valueThrows(callable, args, b.Span())
 	if a.allOf(callable, a.functionName) {
 		return a.calledByName(callable, args, b.Span())
 	}

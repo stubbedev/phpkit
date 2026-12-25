@@ -62,11 +62,21 @@ func (s *leakSearch) visit(c codex.Code) []string {
 }
 
 func (s *leakSearch) leaving(c codex.Code) []string {
-	if s.a.cb.Builtin(c.File()) || !s.a.readable(c.File()) {
+	if s.a.cb.Builtin(c.File()) {
+		return nil
+	}
+	w := leakWalk{leakSearch: s, of: c}
+	if tagged(c) {
+		for t := range c.Throws() {
+			w.errors(s.a.expand(s.a.arena.Import(t)))
+		}
+		return w.leaked
+	}
+	if !s.a.readable(c.File()) {
 		return nil
 	}
 	in := s.a.fileInput(c.File())
-	w := leakWalk{leakSearch: s, of: c, body: bodyOf(in, c), src: codex.Source{Text: in.Src, Names: in.Names}}
+	w.body, w.src = bodyOf(in, c), codex.Source{Text: in.Src, Names: in.Names}
 	if w.body.IsNil() {
 		return nil
 	}
@@ -143,18 +153,18 @@ func (w *leakWalk) walk(n ast.Node) {
 		case ast.KindThrow:
 			w.thrown(ast.Narrow[ast.Throw](n).Operand())
 		case ast.KindCall, ast.KindMethodCall, ast.KindStaticCall, ast.KindNew:
-			w.eachCalled(ast.Narrow[ast.Expr](n), func(c called) { w.leave(c.throws) })
+			w.eachCalled(ast.Narrow[ast.Expr](n), func(c called) { w.add(w.visit(c.throws)...) })
 		case ast.KindPropertyFetch:
 			w.eachProperty(ast.Narrow[ast.PropertyFetch](n), func(look codex.Lookup) {
 				if look.Member().Body()&codex.GetHook != 0 {
-					w.leave(getHook.of(look.Member()))
+					w.add(w.visit(getHook.of(look.Member()))...)
 				}
 			})
 		case ast.KindAssign:
 			if target, ok := ast.As[ast.PropertyFetch](ast.Narrow[ast.Assign](n).Target()); ok {
 				w.eachProperty(target, func(look codex.Lookup) {
 					if look.Member().Body()&codex.SetHook != 0 {
-						w.leave(setHook.of(look.Member()))
+						w.add(w.visit(setHook.of(look.Member()))...)
 					}
 				})
 			}
@@ -258,19 +268,6 @@ func (w *leakWalk) errorNamed(atom types.Type) (string, bool) {
 	}
 	k, ok := w.a.classNamed(atom.Class())
 	return k.Name(), ok
-}
-
-func (w *leakWalk) leave(c codex.Code) {
-	if w.a.cb.Builtin(c.File()) {
-		return
-	}
-	if !tagged(c) {
-		w.add(w.visit(c)...)
-		return
-	}
-	for t := range c.Throws() {
-		w.errors(w.a.expand(w.a.arena.Import(t)))
-	}
 }
 
 type called struct {

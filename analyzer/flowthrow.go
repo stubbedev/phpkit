@@ -272,6 +272,7 @@ func (a *Analyzer) calledThrows(e ast.Expr, d declared, args []argument) {
 	}
 	defer a.throwingWithin(e.ID())()
 	a.convertedThrows(d, args, e.Span())
+	a.handedThrows(d, args, e.Span())
 	if a.invokesCallback(written, d) {
 		a.callbackThrows(d, args, e.Span())
 		return
@@ -283,10 +284,8 @@ func (a *Analyzer) declaredCallThrows(d declared, args []argument, at ast.Span) 
 	switch {
 	case d.kind == FunctionCall && a.takesCallback(d.member):
 		a.callbackThrows(d, args, at)
-	case !a.cb.Builtin(d.member.File()) && d.kind == FunctionCall:
-		a.declaredThrows(d.member.Code(), at)
 	case !a.cb.Builtin(d.member.File()):
-		a.declaredThrows(a.inheritedThrows(d.look), at)
+		a.declaredThrows(a.throwsOf(d), at)
 	case d.kind == FunctionCall:
 		a.builtinFunctionThrows(d.member, args, at)
 	default:
@@ -326,15 +325,8 @@ func (a *Analyzer) forwardedCall(d declared, args []argument) (declared, []argum
 	default:
 		return declared{}, nil, false
 	}
-	c, ok := a.knownCallee(args[firstArg].typ)
-	if !ok {
-		return declared{}, nil, false
-	}
-	kind := FunctionCall
-	if c.class != (codex.Class{}) {
-		kind = MethodCall
-	}
-	return declared{member: c.member, look: c.look, class: c.class, name: c.member.Name(), kind: kind, ok: true}, passed, true
+	callee, ok := a.calleeOf(args[firstArg].typ)
+	return callee, passed, ok
 }
 
 func (a *Analyzer) listedItems(list argument) ([]argument, bool) {
@@ -365,6 +357,7 @@ func (a *Analyzer) constructorThrows(n ast.New, k codex.Class, ctor codex.Lookup
 	m, documented := ctor.Member(), a.inheritedThrows(ctor)
 	throws, extended := builtinMemberThrow(ctor)
 	a.raisedByMethod(ctor, args, n.Span())
+	a.handedThrows(declared{member: m, look: ctor, class: k, kind: MethodCall, ok: true}, args, n.Span())
 	switch {
 	case a.invokesCallback(codex.ConstructorArgs(n), declared{member: m}):
 		a.throwsAnything()
