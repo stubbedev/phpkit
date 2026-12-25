@@ -149,7 +149,7 @@ func (a *Analyzer) impureConversion(t types.Type, at ast.Span) {
 		return
 	}
 	for atom := range t.Atoms() {
-		if atom.Kind() == types.KindMixed && atom.Explicit() {
+		if atom.Kind() == types.KindMixed && atom.Explicit() && a.check.Intersect(a.arena, atom, a.arena.Object()).Kind() != types.KindNever {
 			a.unknownCallee(at)
 			return
 		}
