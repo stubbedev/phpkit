@@ -33,6 +33,7 @@ const (
 	boundByParameter
 	boundByForeach
 	boundByTest
+	boundByKeyTest
 )
 
 type narrowing uint8

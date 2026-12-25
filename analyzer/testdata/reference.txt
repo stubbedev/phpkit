@@ -5161,6 +5161,16 @@ rememberedflags.php:21:31 invalid-argument argument $values of PHPStan\dumpType 
 rememberedflags.php:22:31 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int<1, 4> given
 rememberedflags.php:24:28 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 0 given
 rememberedflags.php:7:37 too-wide-property-type property Rememberedflags\P::$out is never assigned resource, so it can be removed from the property type
+repeatedkeytests.php:9:13 redundant-condition array_key_exists($k, $a) is always true
+repeatedkeytests.php:13:38 redundant-condition array_key_exists('k', $a) is always true
+repeatedkeytests.php:17:14 redundant-condition array_key_exists($k, $a) is always true
+repeatedkeytests.php:27:9 redundant-condition array_key_exists('k', $a) is always true
+repeatedkeytests.php:35:27 redundant-condition array_key_exists('k', $a) is always true
+repeatedkeytests.php:39:9 redundant-condition array_key_exists('z', $a) is always true
+repeatedkeytests.php:129:9 disallowed-construct empty() is not allowed
+repeatedkeytests.php:152:9 non-boolean-condition ! expects a boolean, int|null given
+repeatedkeytests.php:158:38 redundant-condition array_key_exists('n', $a) is always true
+repeatedkeytests.php:161:28 redundant-condition array_key_exists('o', $a) is always true
 replaceditems.php:100:5 foreach-reference-overwrite $x still refers to the last element of the array a foreach walked by reference, so this overwrites that element
 replaceditems.php:102:5 invalid-return-statement ReplacedItems\lastOne returns list<'text'|int>, declared list<int>
 replaceditems.php:179:5 invalid-return-statement ReplacedItems\added returns array<string, 'z'|int>, declared array<string, int>

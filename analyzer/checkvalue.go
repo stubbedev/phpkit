@@ -1175,15 +1175,20 @@ func (a *Analyzer) unsetOffset(e ast.Expr, s *scope) {
 	if !ok {
 		return
 	}
-	a.rewriteOffset(dimWrite{container: name, array: container.typ, key: key.typ}, s, func() {
+	remove := func() {
 		if d.Array().Kind() == ast.KindVariable {
 			s.set(name, left)
 			a.referenceWritten(name, e.Span(), s)
 			return
 		}
 		a.overwrite(d.Array(), left, s)
-	})
-	if literalKey(key.typ) && a.holdsAnyOffset(name, s) {
+	}
+	if !literalKey(key.typ) {
+		remove()
+		return
+	}
+	a.rewriteOffset(dimWrite{container: name, array: container.typ, key: key.typ}, s, remove)
+	if a.holdsAnyOffset(name, s) {
 		a.refineNonEmpty(d.Array(), s)
 	}
 }

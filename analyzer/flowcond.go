@@ -676,7 +676,7 @@ func (a *Analyzer) callTruth(e ast.Expr, mark int, s *scope) types.Truth {
 		case functionInArray:
 			return a.membershipTruth(args, mark)
 		case functionArrayKeyExists, functionKeyExists:
-			return a.keyTruth(args, mark)
+			return a.keyTruth(args, mark, s)
 		case functionMethodExists:
 			return a.methodTruth(args, mark)
 		case functionIsA:
@@ -829,13 +829,24 @@ func (a *Analyzer) membershipTruth(args ast.ArgList, mark int) types.Truth {
 	return types.MaybeTruthy
 }
 
-func (a *Analyzer) keyTruth(args ast.ArgList, mark int) types.Truth {
+func (a *Analyzer) holdsKey(array, index ast.Expr, held, offset types.Type, s *scope) bool {
+	if a.infersFromValidParts() || !pure(index) || !a.narrowable(array) || !a.known(held) || !a.allOf(held, generalArray) {
+		return false
+	}
+	path, ok := s.get(a.dimKey(array, index))
+	return ok && !path.maybe && (path.bound == boundByKeyTest || literalKey(offset) && a.neverNull(path.typ))
+}
+
+func (a *Analyzer) keyTruth(args ast.ArgList, mark int, s *scope) types.Truth {
 	list := args.Args()
 	if list.Len() != 2 || list.At(0).Unpack() || list.At(1).Unpack() {
 		return types.MaybeTruthy
 	}
 	offset, _ := a.evaluatedType(list.At(0).Value(), mark)
 	array, _ := a.evaluatedType(list.At(1).Value(), mark)
+	if a.holdsKey(list.At(1).Value(), list.At(0).Value(), array, offset, s) {
+		return types.AlwaysTruthy
+	}
 	if offset.IsNil() || !a.allOf(offset, literalKey) || !a.known(array) || !a.allOf(array, isArray) {
 		return types.MaybeTruthy
 	}

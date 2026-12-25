@@ -2061,13 +2061,16 @@ func (a *Analyzer) narrowKeyExists(args ast.ArgList, s *scope) {
 }
 
 func (a *Analyzer) trackExisting(array, index ast.Expr, offset types.Type, s *scope) {
-	if literalKey(offset) || !pure(index) || !a.narrowable(array) {
+	if !pure(index) || !a.narrowable(array) {
 		return
 	}
 	held := a.quietly(array, s)
+	if literalKey(offset) && !a.allOf(held.typ, generalArray) {
+		return
+	}
 	if key := a.dimKey(array, index); s.find(key) < 0 && a.allOf(held.typ, isArray) {
 		value := held.each(func(t types.Type) types.Type { return a.destructured(t, a.arena.CastKey(offset)) })
-		s.narrowPath(key, a.mixedOr(value))
+		s.vars[s.narrowPath(key, a.mixedOr(value))].bound = boundByKeyTest
 	}
 }
 
