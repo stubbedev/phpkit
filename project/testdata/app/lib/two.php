@@ -1,1 +1,1 @@
-<?php class Dup {}
+<?php class Dup {} function twice() {} const TWICE = 1;

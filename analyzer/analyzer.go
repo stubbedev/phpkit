@@ -338,7 +338,7 @@ func (a *Analyzer) normalize(arena *types.Arena) {
 }
 
 func (a *Analyzer) run(in Input) {
-	a.tree, a.issues, a.src, a.file, a.fn = in.Tree, a.issues[:0], codex.Source{Text: in.Src, Names: in.Names}, in.Scan, function{}
+	a.tree, a.issues, a.src, a.file, a.fn = in.Tree, a.issues[:0], codex.Source{Path: in.Scan.Path(), Text: in.Src, Names: in.Names}, in.Scan, function{}
 	a.anonymous = a.anonymous[:0]
 	a.constants, a.holdsConstants, a.checksResources = a.constants[:0], false, false
 	a.versions, a.elsewhere = versionChecks{}, elsewhere{}

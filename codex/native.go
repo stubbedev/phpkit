@@ -32,6 +32,7 @@ func ParamNative(a *types.Arena, native types.Type, def ast.Expr, src string) ty
 }
 
 type Source struct {
+	Path  string
 	Text  string
 	Names *names.Table
 	In    Enclosing

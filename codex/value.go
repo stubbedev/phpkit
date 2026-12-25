@@ -178,7 +178,7 @@ func (s *scanner) constFetch(fetch ast.ConstFetch) types.Type {
 }
 
 func (s *scanner) source() Source {
-	return Source{s.src, s.names, Enclosing{Self: s.scope.self, Parent: s.scope.parent, Kind: s.scope.kind}}
+	return Source{s.path, s.src, s.names, Enclosing{Self: s.scope.self, Parent: s.scope.parent, Kind: s.scope.kind}}
 }
 
 type Enclosing struct {

@@ -1,0 +1,8 @@
+user.php:7:10 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int|string given
+user.php:8:10 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string given
+user.php:9:10 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int|string given
+user.php:10:10 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string given
+user.php:11:10 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
+user.php:12:10 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Rivals\Mysql given
+user.php:14:6 non-existent-function function missing does not exist
+user.php:14:17 non-existent-constant constant MISSING does not exist

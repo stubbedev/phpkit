@@ -125,7 +125,7 @@ func (s *leakSearch) leaving(c codex.Code) []string {
 		return nil
 	}
 	in := s.a.fileInput(c.File())
-	w.body, w.src = bodyOf(in, c), codex.Source{Text: in.Src, Names: in.Names}
+	w.body, w.src = bodyOf(in, c), codex.Source{Path: in.Scan.Path(), Text: in.Src, Names: in.Names}
 	if w.body.IsNil() {
 		return nil
 	}

@@ -312,8 +312,10 @@ func (c *Codebase) Builtin(f *File) bool { return f == c.builtins }
 
 func (c *Codebase) Version() token.Version { return c.version }
 
-func (c *Codebase) Function(name string) (Member, bool) {
-	d, ok := c.index.Function(name)
+func (c *Codebase) Function(name string) (Member, bool) { return c.FunctionFrom(token.TextNone, name) }
+
+func (c *Codebase) FunctionFrom(file, name string) (Member, bool) {
+	d, ok := c.index.FunctionFrom(file, name)
 	if !ok {
 		return Member{}, false
 	}
@@ -326,10 +328,18 @@ func (c *Codebase) Function(name string) (Member, bool) {
 }
 
 func (c *Codebase) Constant(name string) (Constant, bool) {
-	d, ok := c.index.Constant(name)
+	return c.ConstantFrom(token.TextNone, name)
+}
+
+func (c *Codebase) ConstantFrom(file, name string) (Constant, bool) {
+	d, ok := c.index.ConstantFrom(file, name)
 	if !ok {
 		return Constant{}, false
 	}
+	return c.declaredConstant(d)
+}
+
+func (c *Codebase) declaredConstant(d project.Decl[symbols.ConstantSymbol]) (Constant, bool) {
 	f, ok := c.file(d.Path)
 	if !ok {
 		return Constant{}, false
@@ -357,12 +367,24 @@ func (c *Codebase) DefinesFirst(name, path string, nameSpan ast.Span) bool {
 	return false
 }
 
-func (c *Codebase) Overridable(k Constant) bool {
-	if c.Builtin(k.File()) {
-		return false
+func (c *Codebase) RivalConstants(file string, k Constant) iter.Seq[Constant] {
+	return func(yield func(Constant) bool) {
+		if c.Builtin(k.File()) {
+			return
+		}
+		declared := c.index.Constants(k.Name())
+		if len(declared) == 1 && declared[0].Symbol.Flags()&symbols.Guarded == 0 {
+			return
+		}
+		for _, d := range declared {
+			if k.File().Path() == file && d.Path != file {
+				continue
+			}
+			if rival, ok := c.declaredConstant(d); ok && !yield(rival) {
+				return
+			}
+		}
 	}
-	declared := c.index.Constants(k.Name())
-	return len(declared) > 1 || len(declared) == 1 && declared[0].Symbol.Flags()&symbols.Guarded != 0
 }
 
 type ancestor struct {

@@ -92,7 +92,7 @@ func (a *Analyzer) methodSite(k codex.Class, look codex.Lookup) (bodySite, bool)
 		return bodySite{}, false
 	}
 	in := a.fileInput(m.File())
-	src := codex.Source{Text: in.Src, Names: in.Names, In: declaring.Decl().Enclosing()}
+	src := codex.Source{Path: in.Scan.Path(), Text: in.Src, Names: in.Names, In: declaring.Decl().Enclosing()}
 	return bodySite{class: k, declaring: declaring, member: m, body: declarationAt[ast.Method](in.Tree, m.Span()).Body().Node(), src: src}, true
 }
 
@@ -107,7 +107,7 @@ func (a *Analyzer) siteOf(d declared) (bodySite, bool) {
 	case !ok:
 	case d.kind == FunctionCall:
 		in := a.fileInput(m.File())
-		site = bodySite{member: m, body: declarationAt[ast.FunctionDecl](in.Tree, m.Span()).Body().Node(), src: codex.Source{Text: in.Src, Names: in.Names}}
+		site = bodySite{member: m, body: declarationAt[ast.FunctionDecl](in.Tree, m.Span()).Body().Node(), src: codex.Source{Path: in.Scan.Path(), Text: in.Src, Names: in.Names}}
 	default:
 		site, ok = a.methodSite(d.class, d.look)
 	}

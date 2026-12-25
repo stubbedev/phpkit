@@ -868,5 +868,5 @@ func (a *Analyzer) current() (codex.Member, bool) {
 		look, ok := a.fn.class.Method(a.fn.subject.name)
 		return look.Member(), ok
 	}
-	return a.cb.Function(a.fn.subject.name)
+	return a.functionSeen(a.fn.subject.name)
 }

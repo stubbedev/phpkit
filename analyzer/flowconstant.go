@@ -19,7 +19,7 @@ const (
 func isConstantKey(key string) bool { return strings.HasPrefix(key, constantKey) }
 
 func (a *Analyzer) constantDefined(name string, value types.Type, s *scope) {
-	k, found := a.cb.Constant(name)
+	k, found := a.constantSeen(name)
 	if !found || value.IsNil() || types.Equal(a.constantType(k), value) {
 		return
 	}

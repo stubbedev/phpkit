@@ -110,7 +110,7 @@ func (e evaluation) constantValue(name string) (string, bool) {
 	e.seen[key] = true
 	defer delete(e.seen, key)
 	constants := &e.x.declarations().constants
-	if d, ok := chosen(constants, e.x.files, name, constantPolicy, e.order); ok {
+	if d, ok := chosen(constants, e.x.files, name, anywhere, constantValuePolicy, e.order); ok {
 		return e.declared(d)
 	}
 	return e.agreed(constants.matches(e.x.files, name))

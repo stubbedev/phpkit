@@ -406,7 +406,7 @@ func (a *Analyzer) scanTrait(c *classScan, name string, at int) {
 	file := trait.Decl().File()
 	in := a.fileInput(file)
 	decl := classDeclAt(in.Tree, trait.Decl().Span())
-	src := codex.Source{Text: in.Src, Names: in.Names, In: trait.Decl().Enclosing()}
+	src := codex.Source{Path: in.Scan.Path(), Text: in.Src, Names: in.Names, In: trait.Decl().Enclosing()}
 	for _, m := range decl.Members.All() {
 		method, ok := ast.As[ast.Method](m)
 		if !ok || method.Body().IsNil() {

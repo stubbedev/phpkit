@@ -152,7 +152,7 @@ func (c Call) filterArg(i int, missing string) (int64, bool) {
 }
 
 func (a *Analyzer) intConstant(name string) (int64, bool) {
-	k, ok := a.cb.Constant(name)
+	k, ok := a.constantSeen(name)
 	if !ok || k.Type().Kind() != types.KindIntLit {
 		return 0, false
 	}

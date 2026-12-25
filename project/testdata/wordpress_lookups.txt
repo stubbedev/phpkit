@@ -1,6 +1,6 @@
 # The files PHP runs first (comma-separated, or none), the constant, then the file whose declaration PHP uses, or none.
-none ABSPATH none
-none DB_NAME none
+none ABSPATH wp-load.php
+none DB_NAME wp-config.php
 none WP_CONTENT_DIR wp-config.php
 none WP_DEBUG wp-content/debug.php
 none WPINC wp-settings.php

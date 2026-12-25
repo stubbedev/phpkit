@@ -1433,7 +1433,7 @@ func (a *Analyzer) ownerTemplates(owner string) iter.Seq[codex.Template] {
 		if k, found := a.classNamed(owner); found && !yieldAll(k.Decl().Templates(), yield) {
 			return
 		}
-		if fn, found := a.cb.Function(owner); found {
+		if fn, found := a.functionSeen(owner); found {
 			yieldAll(fn.Templates(), yield)
 		}
 	}
@@ -2438,7 +2438,7 @@ func (a *Analyzer) functionName(t types.Type) bool {
 	if t.Kind() != types.KindStringLit || strings.Contains(t.Literal(), token.TextDoubleColon) {
 		return false
 	}
-	_, ok := a.cb.Function(t.Literal())
+	_, ok := a.functionSeen(t.Literal())
 	return ok
 }
 
@@ -2454,7 +2454,7 @@ func (a *Analyzer) calledByName(names types.Type, args []argument, at ast.Span) 
 		defer func() { a.quiet-- }()
 	}
 	for name := range names.Atoms() {
-		fn, _ := a.cb.Function(name.Literal())
+		fn, _ := a.functionSeen(name.Literal())
 		a.union.opened = joins
 		a.typeBuf = append(a.typeBuf, a.invokeFunction(fn, a.memberParams(fn), args, at))
 	}
@@ -2491,7 +2491,7 @@ func (a *Analyzer) valueDeclared(callable types.Type, at ast.Span) declared {
 		if !a.functionName(atom) {
 			continue
 		}
-		fn, _ := a.cb.Function(atom.Literal())
+		fn, _ := a.functionSeen(atom.Literal())
 		return declared{member: fn, name: fn.Name(), at: at, kind: FunctionCall, ok: true}
 	}
 	return declared{callable: callable}
@@ -2512,18 +2512,22 @@ func (a *Analyzer) function(name ast.Name) (codex.Member, string, bool) {
 	return a.functionIn(a.src, name)
 }
 
+func (a *Analyzer) functionSeen(name string) (codex.Member, bool) {
+	return a.cb.FunctionFrom(a.src.Path, name)
+}
+
 func (a *Analyzer) functionIn(src codex.Source, name ast.Name) (codex.Member, string, bool) {
 	text := name.Span().Text(src.Text)
 	r, ok := src.Names.Lookup(name.ID())
 	if !ok {
-		fn, found := a.cb.Function(text)
+		fn, found := a.cb.FunctionFrom(src.Path, text)
 		return fn, text, found
 	}
-	if fn, found := a.cb.Function(r.Name); found {
+	if fn, found := a.cb.FunctionFrom(src.Path, r.Name); found {
 		return fn, r.Name, true
 	}
 	if r.Fallback {
-		fn, found := a.cb.Function(r.Global())
+		fn, found := a.cb.FunctionFrom(src.Path, r.Global())
 		return fn, r.Global(), found
 	}
 	return codex.Member{}, r.Name, false
@@ -2572,7 +2576,7 @@ func (a *Analyzer) originFunction(callable types.Type) (codex.Member, bool) {
 	if !ok || origin.Class != token.TextNone {
 		return codex.Member{}, false
 	}
-	return a.cb.Function(origin.Function)
+	return a.functionSeen(origin.Function)
 }
 
 func (a *Analyzer) callValue(callable types.Type, args []argument, at ast.Span, who subject) types.Type {
@@ -5503,16 +5507,20 @@ func (a *Analyzer) constantNamed(n ast.Name) (codex.Constant, string, bool) {
 	if resolved {
 		name = r.Name
 	}
-	k, found := a.cb.Constant(name)
+	k, found := a.constantSeen(name)
 	if !found && resolved && r.Fallback {
 		name = r.Global()
-		k, found = a.cb.Constant(name)
+		k, found = a.constantSeen(name)
 	}
 	return k, name, found
 }
 
+func (a *Analyzer) constantSeen(name string) (codex.Constant, bool) {
+	return a.cb.ConstantFrom(a.src.Path, name)
+}
+
 func (a *Analyzer) globalConstant(name string) (types.Type, bool) {
-	k, found := a.cb.Constant(name)
+	k, found := a.constantSeen(name)
 	if !found {
 		return types.Type{}, false
 	}
@@ -5523,10 +5531,19 @@ func (a *Analyzer) constantType(k codex.Constant) types.Type {
 	if t, ok := codex.PredefinedConstant(a.arena, k.Name()); ok {
 		return t
 	}
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	for rival := range a.cb.RivalConstants(a.src.Path, k) {
+		a.typeBuf = append(a.typeBuf, a.arena.Generalize(a.declaredConstantType(rival)))
+	}
+	if len(a.typeBuf) > mark {
+		return a.arena.Union(a.typeBuf[mark:]...)
+	}
+	return a.declaredConstantType(k)
+}
+
+func (a *Analyzer) declaredConstantType(k codex.Constant) types.Type {
 	if t := a.expand(k.Type()); !a.anyOf(t, unresolvedConstant) {
-		if a.cb.Overridable(k) {
-			return a.arena.Generalize(t)
-		}
 		return t
 	}
 	return a.arena.UnresolvedMixed()

@@ -419,7 +419,7 @@ func (a *Analyzer) untypedCall(e ast.Expr) bool {
 	if !ok {
 		return false
 	}
-	fn, ok := a.cb.Function(name)
+	fn, ok := a.functionSeen(name)
 	return ok && fn.Type().IsNil()
 }
 

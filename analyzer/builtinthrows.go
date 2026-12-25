@@ -524,10 +524,10 @@ func (a *Analyzer) mayContainConstant(e ast.Expr, t types.Type, name string) boo
 			return false
 		}
 		if r, ok := a.src.Names.Lookup(fetch.Name().ID()); ok {
-			if _, found := a.cb.Constant(r.Name); found {
+			if _, found := a.constantSeen(r.Name); found {
 				return false
 			}
-			if _, found := a.cb.Constant(r.Global()); found {
+			if _, found := a.constantSeen(r.Global()); found {
 				return false
 			}
 		}
@@ -536,7 +536,7 @@ func (a *Analyzer) mayContainConstant(e ast.Expr, t types.Type, name string) boo
 			return a.mayContainConstant(b.Left(), types.Type{}, name) || a.mayContainConstant(b.Right(), types.Type{}, name)
 		}
 	}
-	k, ok := a.cb.Constant(name)
+	k, ok := a.constantSeen(name)
 	if !ok {
 		return false
 	}

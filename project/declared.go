@@ -139,7 +139,7 @@ func (d *declared[S]) matches(files []indexed, name string) []Decl[S] {
 	return all
 }
 
-func chosen[S declaration](d *declared[S], files []indexed, name string, p policy[S], order precedence) (Decl[S], bool) {
+func chosen[S declaration](d *declared[S], files []indexed, name, from string, p policy[S], order precedence) (Decl[S], bool) {
 	first, next, ok := d.matching(files, d.heads[d.hash(name)], name)
 	if !ok {
 		return Decl[S]{}, false
@@ -154,5 +154,5 @@ func chosen[S declaration](d *declared[S], files []indexed, name string, p polic
 	if onePath {
 		return first, true
 	}
-	return choose(d.matches(files, name), p, order)
+	return choose(d.matches(files, name), from, p, order)
 }

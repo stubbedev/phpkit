@@ -157,7 +157,7 @@ func (a *Analyzer) predicate(callback types.Type) (declared, bool) {
 		return declared{}, false
 	}
 	if origin.Class == token.TextNone {
-		fn, ok := a.cb.Function(origin.Function)
+		fn, ok := a.functionSeen(origin.Function)
 		return declared{kind: FunctionCall, member: fn}, ok
 	}
 	k, ok := a.classNamed(origin.Class)

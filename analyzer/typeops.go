@@ -1126,7 +1126,7 @@ func (a *Analyzer) namedCallee(atom types.Type) (namedCallee, bool) {
 		if class, method, ok := strings.Cut(atom.Literal(), token.TextDoubleColon); ok {
 			return a.namedMethod(class, method)
 		}
-		fn, ok := a.cb.Function(atom.Literal())
+		fn, ok := a.functionSeen(atom.Literal())
 		return namedCallee{member: fn}, ok
 	case types.KindShape:
 		target, method, ok := callableParts(atom)

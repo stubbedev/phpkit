@@ -487,7 +487,7 @@ func (a *Analyzer) namesPureFunction(t types.Type, args []argument) bool {
 	if !a.functionName(t) {
 		return false
 	}
-	fn, ok := a.cb.Function(t.Literal())
+	fn, ok := a.functionSeen(t.Literal())
 	return ok && a.pureCall(fn, args) && onlyReturns(fn)
 }
 

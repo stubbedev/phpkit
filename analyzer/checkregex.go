@@ -45,7 +45,7 @@ var patternCodes = codes(InvalidRegex, UnescapedPatternDelimiter)
 
 func (regexChecking) CheckCall(c Call) {
 	a := c.from
-	fn, ok := a.cb.Function(c.Callee.Name)
+	fn, ok := a.functionSeen(c.Callee.Name)
 	if !ok || !a.reports(patternCodes) {
 		return
 	}
