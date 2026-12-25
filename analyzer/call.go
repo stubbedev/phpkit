@@ -1830,12 +1830,7 @@ func (a *Analyzer) inferUnion(param, arg types.Type, binds *[]bound) {
 	inner := (*binds)[len(*binds):]
 	defer func() { a.mergeBounds(binds, inner) }()
 	for i := range arg.NumAtoms() {
-		atom := arg.Atom(i)
-		if member := a.absorber(param, atom); !member.IsNil() {
-			a.infer(member, atom, &inner)
-			continue
-		}
-		a.typeBuf = append(a.typeBuf, atom)
+		a.inferAbsorbed(param, arg.Atom(i), &inner)
 	}
 	rest := len(a.typeBuf)
 	if rest == mark {
@@ -1856,6 +1851,20 @@ func (a *Analyzer) inferUnion(param, arg types.Type, binds *[]bound) {
 		if _, naked := nakedTemplate(member); naked {
 			a.infer(member, given, &inner)
 		}
+	}
+}
+
+func (a *Analyzer) inferAbsorbed(param, atom types.Type, binds *[]bound) {
+	if member := a.absorber(param, atom); !member.IsNil() {
+		a.infer(member, atom, binds)
+		return
+	}
+	if atom.Kind() != types.KindIterable {
+		a.typeBuf = append(a.typeBuf, atom)
+		return
+	}
+	for _, part := range a.check.IterableParts(a.arena, atom) {
+		a.inferAbsorbed(param, part, binds)
 	}
 }
 

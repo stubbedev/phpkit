@@ -226,7 +226,7 @@ func (c *Checker) atomIn(container, x Type) bool {
 	case KindShape:
 		return c.accepting && container.IsUnion() && c.splitItemIn(container, x)
 	case KindIterable:
-		parts := c.iterableParts(c.scratch, x)
+		parts := c.IterableParts(c.scratch, x)
 		return container.IsUnion() && !holdsKind(container, KindIterable) && c.contains(container, parts[0]) && c.contains(container, parts[1])
 	case KindRecursive:
 		return c.assuming(container, x, func() bool { return c.contains(container, c.scratch.Unfold(x)) })

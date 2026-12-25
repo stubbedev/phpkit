@@ -47,7 +47,7 @@ func (c *Checker) subtractAtom(dst *Arena, x, remove Type, cases Cases) Type {
 		return c.subtractParts(dst, x, parts[:n], remove, cases)
 	}
 	if x.Kind() == KindIterable {
-		parts := c.iterableParts(dst, x)
+		parts := c.IterableParts(dst, x)
 		if c.contains(remove, parts[0]) || c.contains(remove, parts[1]) {
 			return c.subtractParts(dst, x, parts[:], remove, cases)
 		}
@@ -277,7 +277,7 @@ func (a *Arena) rangeMinus(x, r Range, build func(Range) Type) Type {
 	return a.Union(below, above)
 }
 
-func (c *Checker) iterableParts(dst *Arena, x Type) [2]Type {
+func (c *Checker) IterableParts(dst *Arena, x Type) [2]Type {
 	key, value := x.Key(), x.Value()
 	traversable := dst.Named(token.TextTraversable, Exact)
 	if !key.IsNil() || !value.IsNil() {

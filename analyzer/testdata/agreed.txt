@@ -580,7 +580,7 @@ countedobjects.php:13:39 invalid-argument argument $type of Agreed\shown expects
 countedobjects.php:13:67 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, ArrayObject given
 countedobjects.php:14:37 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-array|ArrayObject given
 countedobjects.php:14:65 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array|ArrayObject given
-countedobjects.php:15:12 invalid-argument argument $value of count expects array<mixed, mixed>|Countable, iterable given
+countedobjects.php:15:12 invalid-argument argument $value of count expects array|Countable, iterable given
 countedobjects.php:15:37 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, iterable given
 countedobjects.php:15:65 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, iterable given
 countedobjects.php:16:12 possibly-invalid-argument argument $value of count expects array<mixed, mixed>|Countable, Countable|null given
@@ -993,6 +993,11 @@ iterablearguments.php:21:106 invalid-argument argument $b of Agreed\Iterableargu
 iterablearguments.php:21:122 invalid-argument argument $b of Agreed\Iterablearguments\wa expects Agreed\Iterablearguments\Bx<ArrayObject>, Agreed\Iterablearguments\Bx<object> given
 iterablearguments.php:21:130 invalid-argument argument $b of Agreed\Iterablearguments\wa expects Agreed\Iterablearguments\Bx<ArrayObject>, Agreed\Iterablearguments\Bx<T> given
 iterablearguments.php:26:32 invalid-return-statement Agreed\Iterablearguments\g returns Agreed\Iterablearguments\Bx<object>, declared Agreed\Iterablearguments\Bx<T>
+iterableparts.php:19:5 invalid-return-statement IterableParts\sum returns int, declared string
+iterableparts.php:26:9 possibly-invalid-return-statement IterableParts\firstOf returns 'a'|int, declared string
+iterableparts.php:45:20 invalid-argument argument $items of IterableParts\counted expects array<int>|Countable, iterable<int> given
+iterableparts.php:45:5 possibly-invalid-return-statement IterableParts\refused returns int|null, declared string|null
+iterableparts.php:43:1 too-wide-return-type IterableParts\refused never returns string, so it can be removed from the return type
 keyedlists.php:6:1 missing-iterable-value-type Agreed\Keyedlists\b has parameter $raw with no value type in iterable type array
 keyedlists.php:6:1 missing-parameter-type Agreed\Keyedlists\b has parameter $u with no type
 keyedlists.php:6:57 invalid-argument argument $p of Agreed\Keyedlists\st expects array<string, mixed>, list<mixed> given

@@ -85,11 +85,11 @@ appendedkeys.php:41:96 non-existent-property property object::$x does not exist
 appendedkeys.php:41:105 non-existent-property property object::$y does not exist
 appendedkeys.php:41:96 mixed-conversion echo cannot convert mixed
 appendedkeys.php:42:63 unused-pure-result calling count on its own has no effect: it is pure and its result is not used
-appendedkeys.php:42:69 invalid-argument argument $value of count expects array<mixed, mixed>|Countable, iterable given
+appendedkeys.php:42:69 invalid-argument argument $value of count expects array|Countable, iterable given
 appendedkeys.php:42:113 invalid-argument argument $type of Appendedkeys\show expects Appendedkeys\Nothing, iterable given
 appendedkeys.php:42:118 unused-pure-result calling count on its own has no effect: it is pure and its result is not used
-appendedkeys.php:42:124 invalid-argument argument $value of count expects array<mixed, mixed>|Countable, iterable given
-appendedkeys.php:42:168 invalid-argument argument $value of count expects array<mixed, mixed>|Countable, iterable given
+appendedkeys.php:42:124 invalid-argument argument $value of count expects array|Countable, iterable given
+appendedkeys.php:42:168 invalid-argument argument $value of count expects array|Countable, iterable given
 appendedkeys.php:42:144 unused-foreach-key foreach key $kk is never read
 appendedkeys.php:44:92 invalid-argument argument $object_or_class of method_exists expects object|string, mixed given
 appendedkeys.php:44:136 invalid-argument argument $type of Appendedkeys\show expects Appendedkeys\Nothing, mixed given
@@ -594,7 +594,7 @@ countranges.php:24:16 invalid-argument argument $value of count expects array<mi
 countranges.php:24:10 invalid-argument argument $type of Countranges\show expects Countranges\Nothing, int<0, max> given
 countranges.php:25:16 invalid-argument argument $value of count expects array<mixed, mixed>|Countable, mixed given
 countranges.php:25:10 invalid-argument argument $type of Countranges\show expects Countranges\Nothing, int<0, max> given
-countranges.php:26:16 invalid-argument argument $value of count expects array<mixed, mixed>|Countable, iterable<int> given
+countranges.php:26:16 invalid-argument argument $value of count expects array<int>|Countable, iterable<int> given
 countranges.php:26:10 invalid-argument argument $type of Countranges\show expects Countranges\Nothing, int<0, max> given
 countranges.php:27:10 invalid-argument argument $type of Countranges\show expects Countranges\Nothing, int<0, max> given
 countranges.php:28:16 invalid-argument argument $value of count expects array<mixed, mixed>|Countable, object given
@@ -2135,7 +2135,7 @@ narrowedelements.php:62:120 invalid-argument argument $string of strlen expects 
 narrowedelements.php:62:108 unread-variable variable $z is never read
 narrowedelements.php:63:120 invalid-argument argument $string of strlen expects string, mixed given
 narrowedelements.php:63:108 unread-variable variable $z is never read
-narrowedelements.php:64:71 invalid-argument argument $value of count expects array<mixed, mixed>|Countable, iterable given
+narrowedelements.php:64:71 invalid-argument argument $value of count expects array|Countable, iterable given
 narrowedelements.php:64:115 invalid-argument argument $string of strlen expects string, mixed given
 narrowedelements.php:64:103 unread-variable variable $z is never read
 narrowedelements.php:65:112 invalid-argument argument $string of strlen expects string, mixed given
@@ -2327,7 +2327,7 @@ narrowedelements.php:135:104 invalid-argument argument $string of strlen expects
 narrowedelements.php:135:92 unread-variable variable $z is never read
 narrowedelements.php:136:104 invalid-argument argument $string of strlen expects string, mixed given
 narrowedelements.php:136:92 unread-variable variable $z is never read
-narrowedelements.php:137:55 invalid-argument argument $value of count expects array<mixed, mixed>|Countable, iterable given
+narrowedelements.php:137:55 invalid-argument argument $value of count expects array|Countable, iterable given
 narrowedelements.php:137:99 invalid-argument argument $string of strlen expects string, mixed given
 narrowedelements.php:137:87 unread-variable variable $z is never read
 narrowedelements.php:138:96 invalid-argument argument $string of strlen expects string, mixed given
@@ -2606,7 +2606,7 @@ propertyoverwrites.php:45:152 invalid-argument argument #1 of Closure(Throwable)
 propertyoverwrites.php:47:77 possibly-invalid-argument argument #1 of Closure(Throwable): bool expects Throwable, Closure|Exception given
 propertyoverwrites.php:47:101 invalid-argument argument #1 of Closure(Throwable): bool expects Throwable, 1 given
 propertyoverwrites.php:49:67 unused-pure-result calling count on its own has no effect: it is pure and its result is not used
-propertyoverwrites.php:49:73 invalid-argument argument $value of count expects array<mixed, mixed>|Countable, iterable<string> given
+propertyoverwrites.php:49:73 invalid-argument argument $value of count expects array<string>|Countable, iterable<string> given
 propertyoverwrites.php:49:79 unused-pure-result calling count on its own has no effect: it is pure and its result is not used
 propertyoverwrites.php:49:85 invalid-argument argument $value of count expects array<mixed, mixed>|Countable, mixed given
 propertyoverwrites.php:49:91 unused-pure-result calling count on its own has no effect: it is pure and its result is not used

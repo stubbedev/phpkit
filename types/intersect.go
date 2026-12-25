@@ -98,11 +98,11 @@ func (c *Checker) intersectKinds(dst *Arena, x, y Type) Type {
 		return c.intersectParts(dst, parts[:n], x)
 	}
 	if x.Kind() == KindIterable && y.Kind() != KindIterable {
-		parts := c.iterableParts(dst, x)
+		parts := c.IterableParts(dst, x)
 		return c.intersectParts(dst, parts[:], y)
 	}
 	if y.Kind() == KindIterable && x.Kind() != KindIterable {
-		parts := c.iterableParts(dst, y)
+		parts := c.IterableParts(dst, y)
 		return c.intersectParts(dst, parts[:], x)
 	}
 	if c.boundExcludes(dst, x, y) || c.boundExcludes(dst, y, x) || c.memberExcludes(dst, x, y) || c.memberExcludes(dst, y, x) {

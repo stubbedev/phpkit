@@ -17313,17 +17313,17 @@ uninferred.php:48:9 unread-variable variable $repo is never read
 48:59 enforced ?Item $item
 48:72 enforced callable $callback
 50:21 $either => iterable<array-key, T>|T
-50:15 items($either) => list<iterable<array-key, T>|T>
+50:15 items($either) => list<T|Traversable<array-key, T>>
 50:37 $any => T
 50:31 items($any) => list<T>
 50:50 $mixed => mixed
 50:44 items($mixed) => list<mixed>
 50:65 $iterable => iterable<int, string>
-50:59 items($iterable) => list<iterable<int, string>>
+50:59 items($iterable) => list<string|Traversable<int, string>>
 50:83 $item => UnionTemplates\Item|null
 50:77 items($item) => list<UnionTemplates\Item>
-50:14 [items($either), items($any), items($mixed), items($iterable), items($item)] => array{list<iterable<array-key, T>|T>, list<T>, list<mixed>, list<iterable<int, string>>, list<UnionTemplates\Item>}
-50:5 $items = [items($either), items($any), items($mixed), items($iterable), items($item)] => array{list<iterable<array-key, T>|T>, list<T>, list<mixed>, list<iterable<int, string>>, list<UnionTemplates\Item>}
+50:14 [items($either), items($any), items($mixed), items($iterable), items($item)] => array{list<T|Traversable<array-key, T>>, list<T>, list<mixed>, list<string|Traversable<int, string>>, list<UnionTemplates\Item>}
+50:5 $items = [items($either), items($any), items($mixed), items($iterable), items($item)] => array{list<T|Traversable<array-key, T>>, list<T>, list<mixed>, list<string|Traversable<int, string>>, list<UnionTemplates\Item>}
 50:5 scope $either: iterable<array-key, T>|T, $any: T, $mixed: mixed, $iterable: iterable<int, string>, $item: UnionTemplates\Item|null, $callback: callable
 51:20 $either => iterable<array-key, T>|T
 51:15 kind($either) => 'array'|'null'|'other'
@@ -17339,11 +17339,11 @@ uninferred.php:48:9 unread-variable variable $repo is never read
 51:86 kind($callback) => 'array'|'other'
 51:14 [kind($either), kind($any), kind($mixed), kind($iterable), kind($item), kind($callback)] => array{'array'|'null'|'other', 'array'|'null'|'other', 'array'|'null'|'other', 'array'|'other', 'null'|'other', 'array'|'other'}
 51:5 $kinds = [kind($either), kind($any), kind($mixed), kind($iterable), kind($item), kind($callback)] => array{'array'|'null'|'other', 'array'|'null'|'other', 'array'|'null'|'other', 'array'|'other', 'null'|'other', 'array'|'other'}
-51:5 scope $either: iterable<array-key, T>|T, $any: T, $mixed: mixed, $iterable: iterable<int, string>, $item: UnionTemplates\Item|null, $callback: callable, $items: array{list<iterable<array-key, T>|T>, list<T>, list<mixed>, list<iterable<int, string>>, list<UnionTemplates\Item>}
+51:5 scope $either: iterable<array-key, T>|T, $any: T, $mixed: mixed, $iterable: iterable<int, string>, $item: UnionTemplates\Item|null, $callback: callable, $items: array{list<T|Traversable<array-key, T>>, list<T>, list<mixed>, list<string|Traversable<int, string>>, list<UnionTemplates\Item>}
 52:27 1 => 1
 52:18 rejected(1) => array{never, 1}
 52:5 $defaulted = rejected(1) => array{never, 1}
-52:5 scope $either: iterable<array-key, T>|T, $any: T, $mixed: mixed, $iterable: iterable<int, string>, $item: UnionTemplates\Item|null, $callback: callable, $items: array{list<iterable<array-key, T>|T>, list<T>, list<mixed>, list<iterable<int, string>>, list<UnionTemplates\Item>}, $kinds: array{'array'|'null'|'other', 'array'|'null'|'other', 'array'|'null'|'other', 'array'|'other', 'null'|'other', 'array'|'other'}
+52:5 scope $either: iterable<array-key, T>|T, $any: T, $mixed: mixed, $iterable: iterable<int, string>, $item: UnionTemplates\Item|null, $callback: callable, $items: array{list<T|Traversable<array-key, T>>, list<T>, list<mixed>, list<string|Traversable<int, string>>, list<UnionTemplates\Item>}, $kinds: array{'array'|'null'|'other', 'array'|'null'|'other', 'array'|'null'|'other', 'array'|'other', 'null'|'other', 'array'|'other'}
 uniontemplates.php:15:1 required-template-after-optional template type V of UnionTemplates\items has no default but follows K, which has one
 uniontemplates.php:15:16 unused-local-parameter UnionTemplates\items never uses its parameter $value
 uniontemplates.php:26:1 required-template-after-optional template type V of UnionTemplates\kind has no default but follows K, which has one
