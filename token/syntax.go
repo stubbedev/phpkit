@@ -298,6 +298,7 @@ const (
 	TextClosure                   = "Closure"
 	TextTraversable               = "Traversable"
 	TextIterator                  = "Iterator"
+	TextFilterIterator            = "FilterIterator"
 	TextIteratorAggregate         = "IteratorAggregate"
 	TextRecursiveIterator         = "RecursiveIterator"
 	TextSeekableIterator          = "SeekableIterator"

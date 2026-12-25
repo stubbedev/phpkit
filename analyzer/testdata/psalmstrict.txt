@@ -628,6 +628,18 @@ passedobjects.php:249:13 possibly-invalid-array-offset array key $state->mark mi
 passedobjects.php:249:12 mixed-array-offset the key used on array has an unknown type
 passedobjects.php:249:5 invalid-return-statement App\PassedObjects\reset returns non-empty-array<'a'>, declared array<int, string>
 passedobjects.php:242:5 mixed-return-coercion App\PassedObjects\reset returns non-empty-array<'a'>, and nothing shows that it is the declared array<int, string>
+pastiterators.php:13:5 missing-override-attribute method PastIterators\Children::current() overrides an inherited member but is not marked #[Override]
+pastiterators.php:18:5 missing-override-attribute method PastIterators\Children::key() overrides an inherited member but is not marked #[Override]
+pastiterators.php:23:5 missing-override-attribute method PastIterators\Children::next() overrides an inherited member but is not marked #[Override]
+pastiterators.php:28:5 missing-override-attribute method PastIterators\Children::rewind() overrides an inherited member but is not marked #[Override]
+pastiterators.php:33:5 missing-override-attribute method PastIterators\Children::valid() overrides an inherited member but is not marked #[Override]
+pastiterators.php:15:9 possibly-invalid-return-statement PastIterators\Children::current returns stdClass|null, declared stdClass
+pastiterators.php:13:32 invalid-return-declaration PastIterators\Children::current declares the return type stdClass but returns stdClass|null
+pastiterators.php:20:9 possibly-invalid-return-statement PastIterators\Children::key returns int|null, declared int
+pastiterators.php:18:28 invalid-return-declaration PastIterators\Children::key declares the return type int but returns int|null
+pastiterators.php:41:9 possibly-invalid-return-statement PastIterators\Children::produced returns stdClass|null, declared stdClass
+pastiterators.php:39:53 invalid-return-declaration PastIterators\Children::produced declares the return type stdClass but returns stdClass|null
+pastiterators.php:58:5 missing-override-attribute method PastIterators\Files::accept() overrides an inherited member but is not marked #[Override]
 reach.php:47:9 invalid-return-statement Reach\Exits::fromMixed returns mixed, declared int
 reach.php:45:9 mixed-assignment $this->exit takes a value whose type is unknown
 reach.php:54:9 possibly-invalid-return-statement Reach\Exits::fromOther returns int|null, declared int

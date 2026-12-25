@@ -168,8 +168,13 @@ func readsPosition(c callee) bool {
 }
 
 func (a *Analyzer) pastEnd(c callee, result types.Type) types.Type {
-	if result.Kind() == types.KindNever && readsPosition(c) {
+	switch {
+	case !readsPosition(c):
+		return result
+	case result.Kind() == types.KindNever:
 		return a.arena.Null()
+	case a.infersFromValidParts() && !c.class.Extends(token.TextFilterIterator):
+		return a.arena.Union(result, a.arena.Null())
 	}
 	return result
 }

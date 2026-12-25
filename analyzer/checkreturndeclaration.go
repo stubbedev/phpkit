@@ -21,9 +21,13 @@ func (a *Analyzer) returnsUndeclared(value ast.Expr, t types.Type) {
 	if !a.fn.closure && strings.EqualFold(a.fn.member.Name(), token.TextToString) {
 		declared = a.arena.String(0)
 	}
-	if !boundLater(declared) && a.accepts(declared, t) != acceptsAll && !a.returnsAsBuiltin() {
+	if !boundLater(declared) && a.accepts(declared, t) != acceptsAll && (!a.returnsAsBuiltin() || a.absentOnly(declared, t)) {
 		a.flow.undeclared = t
 	}
+}
+
+func (a *Analyzer) absentOnly(declared, t types.Type) bool {
+	return a.accepts(declared, a.filter(t, isPresent)) == acceptsAll
 }
 
 func (a *Analyzer) misreturnsLater(t types.Type) {
@@ -96,7 +100,7 @@ func (a *Analyzer) returnsConverted(t types.Type) {
 	if a.quiet > 0 || !a.enabled.has(ImplicitStringCast) || a.strictTypes || !a.declaresReturn() || !a.anyOf(a.declaredReturn(), isPlainString) {
 		return
 	}
-	if object, ok := a.convertedObject(a.declaredReturn(), t); ok && a.accepts(a.declaredReturn(), a.filter(t, isPresent)) == acceptsAll {
+	if object, ok := a.convertedObject(a.declaredReturn(), t); ok && a.absentOnly(a.declaredReturn(), t) {
 		a.flow.converted = object
 	}
 }
