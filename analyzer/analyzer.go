@@ -377,8 +377,8 @@ func (a *Analyzer) run(in Input) {
 
 var (
 	undeclaredCodes = codes(NonExistentProperty, NonExistentMagicProperty)
-	unsetReadCodes  = createdOffsetCodes.union(codes(UndefinedVariable, PossiblyUndefinedVariable))
-	issetReadCodes  = codes(UndefinedVariable, PossiblyUndefinedVariable, NullPropertyAccess, PossiblyNullPropertyAccess, PossiblyInvalidPropertyAccess, UnnecessaryNullsafe).union(createdOffsetCodes)
+	unsetReadCodes  = testedOffsetCodes.union(codes(UndefinedVariable, PossiblyUndefinedVariable))
+	issetReadCodes  = codes(UndefinedVariable, PossiblyUndefinedVariable, NullPropertyAccess, PossiblyNullPropertyAccess, PossiblyInvalidPropertyAccess, UnnecessaryNullsafe).union(testedOffsetCodes)
 	argumentCodes   = codes(InvalidArgument, PossiblyInvalidArgument, UnresolvableArgument, ImplicitStringCast)
 	callCodes       = argumentCodes.union(codes(TooFewArguments, TooManyArguments))
 	returnCodes     = codes(InvalidReturnStatement, PossiblyInvalidReturnStatement, VoidReturnValue, NeverReturnStatement)

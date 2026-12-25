@@ -1364,6 +1364,7 @@ comparisonorder.php:81:5 mismatched-var-tag @var of $a is callable, which the as
 compoundappends.php:8:5 invalid-offset-write offset [] cannot be written to list<string>|false
 compoundappends.php:8:5 append-read $e[] reads from an offset that only a write can create
 compoundappends.php:8:5 invalid-array-access offset [] accessed on list<string>|false
+compoundappends.php:15:5 append-read $e[] reads from an offset that only a write can create
 compoundappends.php:15:5 invalid-offset-write offset [] cannot be written to list<string>|false
 compoundappends.php:15:5 invalid-array-access offset [] accessed on list<string>|false
 compoundappends.php:22:5 invalid-offset-write offset [] cannot be written to list<string>|string
@@ -5359,6 +5360,21 @@ reflectedvalues.php:12:25 invalid-argument argument $objectOrValue of Reflection
 reflectedvalues.php:14:35 invalid-argument argument $objectOrValue of ReflectionProperty::setValue expects object|null, string given
 reflectedvalues.php:31:25 invalid-argument argument $objectOrValue of Reference\ReflectedValues\NamedProperty::setValue expects object|null, string given
 reflectedvalues.php:36:22 invalid-argument argument $objectOrValue of ReflectionProperty::setValue expects object|null, mixed given
+refusedappends.php:8:5 append-read $items['a'][] reads from an offset that only a write can create
+refusedappends.php:9:5 append-read $holder->list[] reads from an offset that only a write can create
+refusedappends.php:9:5 mixed-array-access offset [] accessed on mixed
+refusedappends.php:9:5 invalid-offset-write offset [] cannot be written to mixed
+refusedappends.php:9:5 non-existent-property property object::$list does not exist
+refusedappends.php:10:5 append-read $items[] reads from an offset that only a write can create
+refusedappends.php:11:10 append-read $items[] reads from an offset that only a write can create
+refusedappends.php:11:10 array-to-string-conversion echo converts 1|list<int> to a string
+refusedappends.php:12:20 append-read $items[] reads from an offset that only a write can create
+refusedappends.php:12:37 append-read $items[] reads from an offset that only a write can create
+refusedappends.php:12:51 disallowed-construct empty() is not allowed
+refusedappends.php:12:57 append-read $items[] reads from an offset that only a write can create
+refusedappends.php:13:11 append-read $items[] reads from an offset that only a write can create
+refusedappends.php:14:11 append-read $items[] reads from an offset that only a write can create
+refusedappends.php:27:10 possibly-invalid-argument argument $array of sort expects list<int>, list<int>|null given
 relatedparts.php:14:30 redundant-condition $source !== null is always true
 relatedparts.php:25:16 redundant-condition $source === null is always true
 relatedparts.php:67:9 invalid-return-statement RelatedParts\rewritten returns string, declared int

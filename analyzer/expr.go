@@ -560,7 +560,7 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 	}
 	if op == token.CoalesceEqual {
 		outer := a.enterUndefinedRead(issetRead)
-		a.silence(writableOffsetCodes)
+		a.silence(offsetCodes)
 		if a.infersFromValidParts() {
 			a.silence(codes(MixedArrayAccess))
 		}

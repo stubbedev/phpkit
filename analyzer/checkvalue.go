@@ -33,8 +33,9 @@ var (
 	propertyCodes       = codes(InvalidPropertyAssignmentValue, PossiblyInvalidPropertyAssignmentValue, ImplicitStringCast)
 	assignedCodes       = propertyCodes.union(codes(InvalidReferenceAssignment))
 	missingOffsetCodes  = codes(UndefinedArrayIndex, PossiblyUndefinedArrayIndex)
-	offsetCodes         = missingOffsetCodes.union(codes(InvalidArrayAccess, UnprovenOffset))
-	createdOffsetCodes  = missingOffsetCodes.union(codes(AppendRead, UnprovenOffset))
+	testedOffsetCodes   = missingOffsetCodes.union(codes(UnprovenOffset))
+	offsetCodes         = testedOffsetCodes.union(codes(InvalidArrayAccess))
+	createdOffsetCodes  = testedOffsetCodes.union(codes(AppendRead))
 	writableOffsetCodes = offsetCodes.union(createdOffsetCodes)
 )
 
