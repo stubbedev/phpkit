@@ -76,7 +76,7 @@ func (a *Analyzer) caseBranch(m *switched, c ast.Case, subject types.Type, rest 
 	}
 	value := a.evaluate(c.Cond(), rest)
 	a.caseMatches(subject, value.typ, c.Span())
-	truth := a.caseTruth(m, c.Cond(), value)
+	truth := a.caseTruth(m, c.Cond(), value, rest)
 	a.checkCase(m, c, value, truth)
 	branch := a.clone(rest)
 	switch {
@@ -101,13 +101,20 @@ func (a *Analyzer) caseBranch(m *switched, c ast.Case, subject types.Type, rest 
 	return branch
 }
 
-func (a *Analyzer) caseTruth(m *switched, cond ast.Expr, value valued) decision {
+func (a *Analyzer) caseTruth(m *switched, cond ast.Expr, value valued, rest *scope) decision {
 	if m.settled || a.dynamic(m.subject) || a.dynamic(cond) {
 		return undecidable
 	}
-	d := certainly(a.related(m.remaining, value, false, a.looseRelation))
+	relation := func(held, with types.Type) types.Truth {
+		truth := a.looseRelation(held, with)
+		if truth == types.MaybeTruthy && a.excludesText(rest, assigned(m.subject), held, with) {
+			return types.AlwaysFalsy
+		}
+		return truth
+	}
+	d := certainly(a.related(m.remaining, value, false, relation))
 	if d.truth != types.MaybeTruthy && (!m.remaining.certain() || !value.certain()) {
-		d.natively = a.related(m.remaining, value, true, a.looseRelation)
+		d.natively = a.related(m.remaining, value, true, relation)
 	}
 	return d
 }

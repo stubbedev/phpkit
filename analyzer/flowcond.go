@@ -283,10 +283,10 @@ func (a *Analyzer) binaryTruth(b ast.Binary, held types.Type, mark int, s *scope
 		truth = a.decide(mark, func() types.Truth { return negate(a.identity(b, mark, s)) })
 		a.condition(b.Expr(), truth)
 	case token.IsEqual:
-		truth = a.decide(mark, func() types.Truth { return a.looseEquality(b, mark) })
+		truth = a.decide(mark, func() types.Truth { return a.looseEquality(b, mark, s) })
 		a.condition(b.Expr(), truth)
 	case token.IsNotEqual:
-		truth = a.decide(mark, func() types.Truth { return negate(a.looseEquality(b, mark)) })
+		truth = a.decide(mark, func() types.Truth { return negate(a.looseEquality(b, mark, s)) })
 		a.condition(b.Expr(), truth)
 	case token.LessThan, token.IsSmallerOrEqual, token.GreaterThan, token.IsGreaterOrEqual:
 		truth = certainly(types.Truthiness(held))
@@ -425,11 +425,17 @@ func (a *Analyzer) identity(b ast.Binary, mark int, s *scope) types.Truth {
 	if a.allOf(r, isNull) && a.maybeUnset(b.Left(), mark) || a.allOf(l, isNull) && a.maybeUnset(b.Right(), mark) {
 		return types.MaybeTruthy
 	}
-	truth := a.related(a.evaluated(b.Left(), mark), a.evaluated(b.Right(), mark), a.flow.natively, a.identical)
-	if truth == types.MaybeTruthy && (a.namesRuledOutClass(b.Left(), r, s) || a.namesRuledOutClass(b.Right(), l, s)) {
-		return types.AlwaysFalsy
-	}
-	return truth
+	return a.related(a.evaluated(b.Left(), mark), a.evaluated(b.Right(), mark), a.flow.natively, func(l, r types.Type) types.Truth {
+		truth := a.identical(l, r)
+		if truth == types.MaybeTruthy && (a.identityRuledOut(b.Left(), l, r, s) || a.identityRuledOut(b.Right(), r, l, s)) {
+			return types.AlwaysFalsy
+		}
+		return truth
+	})
+}
+
+func (a *Analyzer) identityRuledOut(e ast.Expr, held, with types.Type, s *scope) bool {
+	return a.namesRuledOutClass(e, with, s) || a.excludesAll(s, assigned(e), held, with, a.identical)
 }
 
 // namesRuledOutClass tells whether the class of an object is compared with
@@ -520,11 +526,17 @@ func (a *Analyzer) withoutNativeType(class, property string) bool {
 	return ok && look.Member().Native().IsNil()
 }
 
-func (a *Analyzer) looseEquality(b ast.Binary, mark int) types.Truth {
+func (a *Analyzer) looseEquality(b ast.Binary, mark int, s *scope) types.Truth {
 	if a.dynamic(b.Left()) || a.dynamic(b.Right()) {
 		return types.MaybeTruthy
 	}
-	return a.related(a.evaluated(b.Left(), mark), a.evaluated(b.Right(), mark), a.flow.natively, a.looseRelation)
+	return a.related(a.evaluated(b.Left(), mark), a.evaluated(b.Right(), mark), a.flow.natively, func(l, r types.Type) types.Truth {
+		truth := a.looseRelation(l, r)
+		if truth == types.MaybeTruthy && (a.excludesText(s, assigned(b.Left()), l, r) || a.excludesText(s, assigned(b.Right()), r, l)) {
+			return types.AlwaysFalsy
+		}
+		return truth
+	})
 }
 
 func (a *Analyzer) looseRelation(l, r types.Type) types.Truth {
@@ -795,7 +807,7 @@ func (a *Analyzer) callTruth(e ast.Expr, mark int, s *scope) types.Truth {
 			tested.overflows = inRange
 		}
 		relation := a.related(tested, certain(target.typ), a.flow.natively, a.relation)
-		if relation == types.MaybeTruthy && a.excludesAll(s, assigned(target.arg), a.withOverflow(tested), target.typ) {
+		if relation == types.MaybeTruthy && a.excludesAll(s, assigned(target.arg), a.withOverflow(tested), target.typ, a.relation) {
 			relation = types.AlwaysFalsy
 		}
 		if target.negated {

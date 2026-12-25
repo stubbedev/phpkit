@@ -395,7 +395,9 @@ func checksResource(key string) bool {
 func (s *scope) forgetStatics() { s.forgetWhere(readsStatic) }
 
 func (s *scope) forgetMethodResults(object string) {
-	s.forgetWhere(func(key string) bool { return pathUnder(key, object) && methodResult(key[len(object):]) })
+	s.forgetWhere(func(key string) bool {
+		return pathUnder(key, object) && methodResult(key[len(object):]) || isExclusionKey(key) && indexedWhere(key, object, methodResult)
+	})
 }
 
 func readsStatic(key string) bool {
@@ -566,7 +568,7 @@ func (a *Analyzer) correlate(facts *factList, x side) {
 		only := a.onlyIn(subject.typ, theirs.typ)
 		switch {
 		case only.IsNil():
-			a.guardInstance(subject.name, subject.typ, theirs.typ)
+			a.guardExclusion(subject.name, subject.typ, theirs.typ)
 		case only.Kind() != types.KindNever:
 			a.guards = append(a.guards, guard{subject.name, only, !subject.path && (fixedScalar(theirs.typ) || types.IsEmptyShape(theirs.typ))})
 		}
@@ -694,7 +696,7 @@ func (a *Analyzer) joinFacts(own, other *scope) []fact {
 }
 
 func (a *Analyzer) outlivesJoin(f fact, held, other *scope) bool {
-	if isExclusionKey(f.subject) && a.isOfExcluded(other, f.subject) {
+	if isExclusionKey(f.subject) && a.relatesExcluded(other, f.subject, f.guard, types.AlwaysTruthy) {
 		return true
 	}
 	if a.givenBy(f, other) {

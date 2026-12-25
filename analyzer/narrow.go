@@ -221,7 +221,12 @@ func (a *Analyzer) refine(target ast.Expr, s *scope, r refinement) {
 	if c, ok := ast.As[ast.Binary](target); ok && a.refineCoalesced(c, s, r) {
 		return
 	}
+	a.refineHeld(target, s, r)
 	a.exclude(target, r.removed, s)
+	a.excludeText(target, r.unequal, s)
+}
+
+func (a *Analyzer) refineHeld(target ast.Expr, s *scope, r refinement) {
 	if key, ok := a.pathOf(target); ok {
 		changed := a.refined(a.quietlyApart(target, s), r)
 		if a.lateClassName(target) && changed.typ.Kind() == types.KindNever {

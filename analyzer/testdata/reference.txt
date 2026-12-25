@@ -2193,6 +2193,21 @@ excludedclassnames.php:30:12 impossible-condition $c::class === TNonEmptyLiteral
 excludedclassnames.php:25:1 too-wide-bool ExcludedClassNames\g is never true, so its type can be changed to false
 excludedclassnames.php:38:12 impossible-condition get_class($c) === TNonEmptyLiteral::class is always false
 excludedclassnames.php:33:1 too-wide-bool ExcludedClassNames\h is never true, so its type can be changed to false
+excludedtexts.php:16:22 redundant-condition $character !== "\n" is always true
+excludedtexts.php:19:9 redundant-condition !$carriage is always true
+excludedtexts.php:31:9 impossible-condition $text === 'x' is always false
+excludedtexts.php:43:9 loose-comparison loose comparison with !=
+excludedtexts.php:47:13 impossible-switch-case a case of type 'x' never matches the subject, which is string here
+excludedtexts.php:63:9 impossible-condition 'x' is always false
+excludedtexts.php:74:12 impossible-condition 'y' === $text is always false
+excludedtexts.php:83:30 impossible-condition $other === $text is always false
+excludedtexts.php:83:12 impossible-condition $other === 'x' && $other === $text is always false
+excludedtexts.php:77:1 too-wide-bool ExcludedTexts\throughAnother is never true, so its type can be changed to false
+excludedtexts.php:105:12 impossible-condition $text === 'x' is always false
+excludedtexts.php:110:9 loose-comparison loose comparison with !=
+excludedtexts.php:123:12 loose-comparison loose comparison with ==
+excludedtexts.php:169:12 redundant-condition $text === 'x' is always true
+excludedtexts.php:182:16 impossible-condition $this->text === 'x' is always false
 existingoffsets.php:7:40 possibly-invalid-array-offset array key $m might have the invalid type mixed
 existingoffsets.php:7:31 invalid-property-assignment-value property $c of Existingoffsets\T expects array<string, int>, non-empty-array<int> given
 existingoffsets.php:8:13 possibly-invalid-array-offset array key $m might have the invalid type mixed

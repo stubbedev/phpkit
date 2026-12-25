@@ -2605,8 +2605,8 @@ builtins.php:444:5 unread-variable variable $withNan is never read
 15:9 enforced \in_array($name, ['no_such_function', 'trim'], true)
 16:19 $name => 'trim'
 16:9 $listed = $name => 'trim'
-16:9 scope $name: 'trim', $either: bool, $same: bool, $unknown: false, $held: 'trim'?, $other: callable-string?
-15:63 scope $name: 'trim', $either: bool, $same: bool, $unknown: false, $held: 'trim'?, $other: callable-string?
+16:9 scope $name: 'trim', $either: bool, $same: bool, $unknown: false, $held: 'trim', $other: callable-string?
+15:63 scope $name: 'trim', $either: bool, $same: bool, $unknown: false, $held: 'trim', $other: callable-string?
 15:5 scope $name: callable-string, $either: bool, $same: bool, $unknown: false, $held: 'trim'?, $other: callable-string?
 18:15 $either => bool
 18:25 $name => callable-string

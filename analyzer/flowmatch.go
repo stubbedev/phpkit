@@ -102,7 +102,7 @@ func (a *Analyzer) armTaken(m *matching, conds ast.Nodes[ast.Expr], rest *scope,
 		}
 		v := a.evaluate(cond, rest)
 		a.maskAmbiguity(m.subject, m.whole, v.typ, true, cond.Span(), rest)
-		d := a.armTruth(m, cond, v)
+		d := a.armTruth(m, cond, v, rest)
 		next := a.clone(rest)
 		if m.conditions {
 			a.narrow(cond, next, true)
@@ -135,7 +135,7 @@ func (a *Analyzer) armTaken(m *matching, conds ast.Nodes[ast.Expr], rest *scope,
 	return branch, taken
 }
 
-func (a *Analyzer) armTruth(m *matching, cond ast.Expr, v valued) decision {
+func (a *Analyzer) armTruth(m *matching, cond ast.Expr, v valued, rest *scope) decision {
 	switch {
 	case m.settled:
 		return certainly(types.MaybeTruthy)
@@ -148,9 +148,16 @@ func (a *Analyzer) armTruth(m *matching, cond ast.Expr, v valued) decision {
 	case a.dynamic(m.subject) || a.dynamic(cond):
 		return certainly(types.MaybeTruthy)
 	}
-	d := certainly(a.related(m.remaining, v, false, a.identical))
+	relation := func(held, with types.Type) types.Truth {
+		truth := a.identical(held, with)
+		if truth == types.MaybeTruthy && a.excludesAll(rest, assigned(m.subject), held, with, a.identical) {
+			return types.AlwaysFalsy
+		}
+		return truth
+	}
+	d := certainly(a.related(m.remaining, v, false, relation))
 	if d.truth != types.MaybeTruthy && (!m.remaining.certain() || !v.certain()) {
-		d.natively = a.related(m.remaining, v, true, a.identical)
+		d.natively = a.related(m.remaining, v, true, relation)
 	}
 	a.condition(cond, d)
 	return d
