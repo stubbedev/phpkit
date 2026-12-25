@@ -433,3 +433,13 @@ psalm vendor/guzzlehttp/guzzle/src/Handler/CurlFactory.php 397 InvalidArgument o
 psalm vendor/guzzlehttp/guzzle/src/Handler/CurlFactory.php 1091 InvalidArgument olderhandles.php
 psalm vendor/guzzlehttp/guzzle/src/Handler/CurlMultiHandler.php 1403 InvalidArgument olderhandles.php
 psalm vendor/guzzlehttp/guzzle/src/Handler/CurlShareHandleState.php 273 InvalidArgument olderhandles.php
+psalm vendor/symfony/console/Helper/QuestionHelper.php 209 MixedAssignment numericwidths.php
+psalm vendor/symfony/console/Helper/QuestionHelper.php 212 MixedArgument numericwidths.php
+psalm vendor/symfony/console/Helper/QuestionHelper.php 212 MixedOperand numericwidths.php
+psalm vendor/symfony/console/Helper/Table.php 379 MixedAssignment numericwidths.php
+psalm vendor/symfony/console/Helper/Table.php 408 MixedArgument numericwidths.php of str_repeat
+psalm vendor/symfony/console/Helper/Table.php 408 MixedOperand numericwidths.php
+psalm vendor/symfony/console/Helper/Table.php 415 MixedArgument numericwidths.php
+psalm vendor/laravel/framework/src/Illuminate/Http/Middleware/TrustProxies.php 138 MixedArgument trustedproxylists.php
+psalm vendor/laravel/framework/src/Illuminate/Http/Middleware/TrustProxies.php 139 MixedArrayAssignment trustedproxylists.php
+psalm vendor/laravel/framework/src/Illuminate/Http/Request.php 399 MixedArgument mergedinput.php
