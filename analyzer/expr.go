@@ -2755,6 +2755,9 @@ func (a *Analyzer) dimFetchOn(d ast.ArrayDimFetch, array types.Type, s *scope) t
 	if a.rec != nil {
 		a.noteFact(d.Expr(), factOffsetExists, factOffsetMissable, a.offsetExists(array, key))
 	}
+	if a.keyLeftOpen(d, array, s) {
+		a.report(typed(PossiblyUndefinedArrayIndex, d.Span(), key.String(), array))
+	}
 	if held, ok := a.pathHeld(d.Expr(), s); ok {
 		if isUnknown(array) && !a.typeless(d.Array(), s) && (a.untrackedRead(d, s) || a.writesBeneathTested(d, s)) {
 			a.offsetRead(d, array, key, s)

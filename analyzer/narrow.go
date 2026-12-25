@@ -50,6 +50,7 @@ const (
 	testedClassArgument    = 1
 	allowStringArgument    = 2
 	absentKey              = "\\absent\\"
+	openKey                = "\\open\\"
 )
 
 func (a *Analyzer) narrow(cond ast.Expr, s *scope, truthy bool) {
@@ -447,6 +448,7 @@ func (a *Analyzer) isSet(e ast.Expr, s *scope) {
 		a.quiet--
 		a.requireKey(d.Array(), offset, s)
 		a.narrowOffset(d, offset, s)
+		a.findsKey(e, s)
 	}
 	null := a.arena.Null()
 	if shortCircuits(e) {

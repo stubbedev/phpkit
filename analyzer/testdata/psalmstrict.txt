@@ -806,6 +806,16 @@ offsetarguments.php:105:5 mixed-array-offset the key used on $visited has an unk
 offsetarguments.php:105:14 invalid-argument argument $object of SplObjectStorage::offsetSet expects object|null, mixed given
 offsetarguments.php:111:13 invalid-argument argument $key of ArrayObject::offsetSet expects string|null, int given
 offsetarguments.php:118:13 invalid-argument argument $offset of App\OffsetArguments\Lines::offsetSet expects int|null, 'first' given
+openkeys.php:10:5 missing-iterable-value-type PsalmStrict\OpenKeys\Record::restored has parameter $data with no value type in iterable type array
+openkeys.php:20:5 missing-iterable-value-type PsalmStrict\OpenKeys\Record::untested has parameter $data with no value type in iterable type array
+openkeys.php:25:5 missing-iterable-value-type PsalmStrict\OpenKeys\Record::compared has parameter $data with no value type in iterable type array
+openkeys.php:34:5 missing-iterable-value-type PsalmStrict\OpenKeys\Record::found has parameter $data with no value type in iterable type array
+openkeys.php:43:5 missing-iterable-value-type PsalmStrict\OpenKeys\Record::set has parameter $data with no value type in iterable type array
+openkeys.php:56:5 missing-iterable-value-type PsalmStrict\OpenKeys\Record::replaced has parameter $data with no value type in iterable type array
+openkeys.php:56:5 missing-iterable-value-type PsalmStrict\OpenKeys\Record::replaced has parameter $other with no value type in iterable type array
+openkeys.php:65:5 missing-iterable-value-type PsalmStrict\OpenKeys\Record::joined has parameter $data with no value type in iterable type array
+openkeys.php:16:23 possibly-undefined-array-index offset 'path' might not exist on array
+openkeys.php:17:23 possibly-undefined-array-index offset 'host' might not exist on array
 openshapes.php:32:9 invalid-return-statement OpenShapes\Options::wrongValue returns array{a: 'x', b: 'x'}, declared array{a: int, ...<string, mixed>}
 openshapes.php:29:9 invalid-return-declaration OpenShapes\Options::wrongValue declares the return type array{a: int, ...<string, mixed>} but returns array{a: 'x', b: 'x'}
 openshapes.php:38:9 invalid-return-statement OpenShapes\Options::missing returns array{b: 'x'}, declared array{a: int, ...<string, mixed>}

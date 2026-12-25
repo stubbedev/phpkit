@@ -46,6 +46,12 @@ func (s *scope) enterState(state, key string) {
 	s.put(variable{name: s.arena.Text(state, token.TextVariablePrefix, key), path: true})
 }
 
+func (s *scope) leaveState(state, key string) {
+	if i := s.find(state + token.TextVariablePrefix + key); i >= 0 {
+		s.vars = slices.Delete(s.vars, i, i+1)
+	}
+}
+
 func (s *scope) inState(state, key string) bool {
 	return s.find(state+token.TextVariablePrefix+key) >= 0
 }

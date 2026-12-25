@@ -143,11 +143,36 @@ func (a *Analyzer) refineCoalesced(c ast.Binary, s *scope, r refinement) bool {
 	}
 	fallback := a.fallbackType(c, s)
 	if fallback.IsNil() || a.refinedType(fallback, r).Kind() != types.KindNever {
+		a.leavesKeyOpen(c.Left(), r.removed, s)
 		return false
 	}
+	a.findsKey(c.Left(), s)
 	a.refine(c.Left(), s, refinement{removed: a.arena.Null()})
 	a.refine(c.Left(), s, r)
 	return true
+}
+
+func (a *Analyzer) leavesKeyOpen(read ast.Expr, removed types.Type, s *scope) {
+	if !a.infersFromValidParts() || removed.IsNil() || literal(removed) || read.Kind() != ast.KindArrayDimFetch {
+		return
+	}
+	if path, ok := a.pathOf(read); ok {
+		s.enterState(openKey, path)
+	}
+}
+
+func (a *Analyzer) findsKey(read ast.Expr, s *scope) {
+	if path, ok := a.pathOf(read); ok && a.infersFromValidParts() {
+		s.leaveState(openKey, path)
+	}
+}
+
+func (a *Analyzer) keyLeftOpen(d ast.ArrayDimFetch, array types.Type, s *scope) bool {
+	if a.undefinedRead != definedRead || !a.infersFromValidParts() || a.creates(d.Expr()) || !a.allOf(array, generalArray) {
+		return false
+	}
+	path, ok := a.pathOf(d.Expr())
+	return ok && s.inState(openKey, path)
 }
 
 func (c Call) provenToContain(haystack, needle int) bool {
