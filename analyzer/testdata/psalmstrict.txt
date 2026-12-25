@@ -392,6 +392,9 @@ intersectedshapes.php:23:5 invalid-return-statement IntersectedShapes\part retur
 intersectedshapes.php:20:5 invalid-return-declaration IntersectedShapes\part declares the return type array{a: int, b: string} but returns array{a: 1}
 intersectedshapes.php:33:1 invalid-docblock-tag @param of $x has the type array{a: int}&array{a: string}, which no value can have
 intersectedshapes.php:51:56 invalid-argument argument $x of IntersectedShapes\read expects array{a: int}&array{b: string}, array{a: 1} given
+iterableparams.php:18:26 redundant-condition \is_array($aliases) is always true
+iterableparams.php:27:9 invalid-return-declaration PsalmStrict\IterableParams\Command::aliases declares the return type array<string> but returns a Generator
+iterableparams.php:35:22 invalid-argument argument $aliases of PsalmStrict\IterableParams\Command::named expects array<string>, ArrayIterator<array-key, string> given
 iteratedunknowns.php:6:16 non-existent-class class IteratedUnknowns\Missing does not exist
 iteratedunknowns.php:6:32 non-existent-class class IteratedUnknowns\Missing does not exist
 joined.php:6:25 possibly-invalid-argument argument $haystack of str_starts_with expects string, string|null given

@@ -29,7 +29,7 @@ func (a *Analyzer) memberType(look codex.Lookup) types.Type {
 }
 
 func (a *Analyzer) decided(native, doc, def types.Type) types.Type {
-	t := a.described(native, doc)
+	t := a.describedParam(native, doc)
 	if def.Kind() == types.KindNull && (native.IsNil() && !t.IsNil() && isUnknown(t) || settled(t) && a.neverNull(t)) {
 		return a.arena.Union(t, a.arena.Null())
 	}
@@ -37,6 +37,15 @@ func (a *Analyzer) decided(native, doc, def types.Type) types.Type {
 }
 
 func isNull(t types.Type) bool { return t.Kind() == types.KindNull }
+
+func (a *Analyzer) describedParam(native, doc types.Type) types.Type {
+	if a.infersFromValidParts() && takesIterable(native) && !doc.IsNil() && a.allOf(doc, isArray) {
+		return doc
+	}
+	return a.described(native, doc)
+}
+
+func takesIterable(native types.Type) bool { return native.Kind() == types.KindIterable }
 
 func (a *Analyzer) described(native, doc types.Type) types.Type {
 	switch {
@@ -58,7 +67,7 @@ func (a *Analyzer) described(native, doc types.Type) types.Type {
 	if !nullable && a.anyOf(doc, isNull) {
 		doc = a.without(doc, types.KindNull)
 	}
-	if a.without(native, types.KindNull).Kind() == types.KindIterable {
+	if takesIterable(a.without(native, types.KindNull)) {
 		doc = a.arena.Map(doc, func(atom types.Type) (types.Type, bool) {
 			if atom.Kind() != types.KindArray {
 				return atom, true
