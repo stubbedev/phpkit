@@ -1102,22 +1102,23 @@ partlyreceivers.php:31:18 invalid-argument argument $name of PartlyReceivers\Cou
 partlyreceivers.php:32:5 invalid-property-assignment-value property $count of PartlyReceivers\Counter expects int, 'many' given
 partlyreceivers.php:32:5 possibly-invalid-property-access property $count accessed on PartlyReceivers\Counter|string, which might not be an object
 partlyusedarguments.php:6:1 missing-iterable-value-type PartlyUsedArguments\whole return type with no value type in iterable type array
-partlyusedarguments.php:28:1 missing-iterable-value-type PartlyUsedArguments\partly return type with no value type in iterable type array
-partlyusedarguments.php:31:23 unproven-argument method_exists takes class-string|object, but string is given, and the call fails or does nothing for the rest
-partlyusedarguments.php:32:23 unproven-argument method_exists takes class-string|object, but object|string is given, and the call fails or does nothing for the rest
-partlyusedarguments.php:33:23 unproven-argument is_a takes class-string, but string is given, and the call fails or does nothing for the rest
-partlyusedarguments.php:34:23 unproven-argument is_a takes class-string, but 'NotThere' is given, and the call fails or does nothing for the rest
-partlyusedarguments.php:35:33 unproven-argument is_subclass_of takes class-string, but string is given, and the call fails or does nothing for the rest
-partlyusedarguments.php:36:19 unproven-argument glob takes int<0, 1073746108>, but int is given, and the call fails or does nothing for the rest
-partlyusedarguments.php:37:38 unproven-argument FilesystemIterator::__construct takes 0|16|32|48|256|272|288|304|4096|4112|4128|4144|4352|4368|4384|4400|8192|8208|8224|8240|8448|8464|8480|8496|12288|12304|12320|12336|12544|12560|12576|12592|16384|16400|16416|16432|16640|16656|16672|16688|20480|20496|20512|20528|20736|20752|20768|20784|24576|24592|24608|24624|24832|24848|24864|24880|28672|28688|28704|28720|28928|28944|28960|28976, but int is given, and the call fails or does nothing for the rest
-partlyusedarguments.php:38:46 unproven-argument RecursiveDirectoryIterator::__construct takes 0|16|32|48|256|272|288|304|4096|4112|4128|4144|4352|4368|4384|4400|8192|8208|8224|8240|8448|8464|8480|8496|12288|12304|12320|12336|12544|12560|12576|12592|16384|16400|16416|16432|16640|16656|16672|16688|20480|20496|20512|20528|20736|20752|20768|20784|24576|24592|24608|24624|24832|24848|24864|24880|28672|28688|28704|28720|28928|28944|28960|28976, but int is given, and the call fails or does nothing for the rest
-partlyusedarguments.php:39:57 unproven-argument ReflectionObject::getAttributes takes class-string, but string is given, and the call fails or does nothing for the rest
-partlyusedarguments.php:40:56 unproven-argument ReflectionClass::getAttributes takes class-string, but string is given, and the call fails or does nothing for the rest
-partlyusedarguments.php:41:62 unproven-argument ReflectionMethod::getAttributes takes class-string, but string is given, and the call fails or does nothing for the rest
-partlyusedarguments.php:42:60 unproven-argument ReflectionFunction::getAttributes takes class-string, but string is given, and the call fails or does nothing for the rest
-partlyusedarguments.php:43:64 unproven-argument ReflectionProperty::getAttributes takes class-string, but string is given, and the call fails or does nothing for the rest
-partlyusedarguments.php:44:64 unproven-argument ReflectionParameter::getAttributes takes class-string, but string is given, and the call fails or does nothing for the rest
-partlyusedarguments.php:45:69 unproven-argument ReflectionClassConstant::getAttributes takes class-string, but string is given, and the call fails or does nothing for the rest
+partlyusedarguments.php:30:1 missing-iterable-value-type PartlyUsedArguments\partly return type with no value type in iterable type array
+partlyusedarguments.php:33:23 unproven-argument method_exists takes class-string|object, but string is given, and the call fails or does nothing for the rest
+partlyusedarguments.php:34:23 unproven-argument method_exists takes class-string|object, but object|string is given, and the call fails or does nothing for the rest
+partlyusedarguments.php:35:23 unproven-argument is_a takes class-string, but string is given, and the call fails or does nothing for the rest
+partlyusedarguments.php:36:23 unproven-argument is_a takes class-string, but 'NotThere' is given, and the call fails or does nothing for the rest
+partlyusedarguments.php:37:33 unproven-argument is_subclass_of takes class-string, but string is given, and the call fails or does nothing for the rest
+partlyusedarguments.php:38:19 unproven-argument glob takes int<0, 1073746108>, but int is given, and the call fails or does nothing for the rest
+partlyusedarguments.php:39:38 unproven-argument FilesystemIterator::__construct takes 0|16|32|48|256|272|288|304|4096|4112|4128|4144|4352|4368|4384|4400|8192|8208|8224|8240|8448|8464|8480|8496|12288|12304|12320|12336|12544|12560|12576|12592|16384|16400|16416|16432|16640|16656|16672|16688|20480|20496|20512|20528|20736|20752|20768|20784|24576|24592|24608|24624|24832|24848|24864|24880|28672|28688|28704|28720|28928|28944|28960|28976, but int is given, and the call fails or does nothing for the rest
+partlyusedarguments.php:40:46 unproven-argument RecursiveDirectoryIterator::__construct takes 0|16|32|48|256|272|288|304|4096|4112|4128|4144|4352|4368|4384|4400|8192|8208|8224|8240|8448|8464|8480|8496|12288|12304|12320|12336|12544|12560|12576|12592|16384|16400|16416|16432|16640|16656|16672|16688|20480|20496|20512|20528|20736|20752|20768|20784|24576|24592|24608|24624|24832|24848|24864|24880|28672|28688|28704|28720|28928|28944|28960|28976, but int is given, and the call fails or does nothing for the rest
+partlyusedarguments.php:41:57 unproven-argument ReflectionObject::getAttributes takes class-string, but string is given, and the call fails or does nothing for the rest
+partlyusedarguments.php:42:56 unproven-argument ReflectionClass::getAttributes takes class-string, but string is given, and the call fails or does nothing for the rest
+partlyusedarguments.php:43:62 unproven-argument ReflectionMethod::getAttributes takes class-string, but string is given, and the call fails or does nothing for the rest
+partlyusedarguments.php:44:60 unproven-argument ReflectionFunction::getAttributes takes class-string, but string is given, and the call fails or does nothing for the rest
+partlyusedarguments.php:45:64 unproven-argument ReflectionProperty::getAttributes takes class-string, but string is given, and the call fails or does nothing for the rest
+partlyusedarguments.php:46:64 unproven-argument ReflectionParameter::getAttributes takes class-string, but string is given, and the call fails or does nothing for the rest
+partlyusedarguments.php:47:69 unproven-argument ReflectionClassConstant::getAttributes takes class-string, but string is given, and the call fails or does nothing for the rest
+partlyusedarguments.php:48:33 unproven-argument ReflectionFunction::__construct takes callable-string, but string is given, and the call fails or does nothing for the rest
 partlyvalid.php:11:54 possibly-invalid-argument argument $code of RuntimeException::__construct expects int, int|string given
 partlyvalid.php:17:57 possibly-invalid-argument argument $code of LogicException::__construct expects int, int|string given
 partlyvalid.php:33:48 invalid-argument argument $subject of str_replace expects array<string>|string, mixed given

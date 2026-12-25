@@ -19,6 +19,8 @@ function whole(string $class, object $object): array
         (new \ReflectionObject($object))->getAttributes($class),
         (new \ReflectionObject($object))->getAttributes(),
         (new \ReflectionObject($object))->getAttributes(null),
+        new \ReflectionFunction('strlen'),
+        new \ReflectionFunction(strlen(...)),
         class_exists($class),
         property_exists($class, 'a'),
     ];
@@ -43,6 +45,7 @@ function partly(string $text, int $number, object $object, object|string $either
         (new \ReflectionProperty($object, 'a'))->getAttributes($text),
         (new \ReflectionParameter('strlen', 0))->getAttributes($text),
         (new \ReflectionClassConstant($object, 'A'))->getAttributes($text),
+        new \ReflectionFunction($text),
         class_exists($text),
         property_exists($text, 'a'),
     ];

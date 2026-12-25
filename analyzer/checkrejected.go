@@ -69,6 +69,7 @@ func maskOf(constants ...string) func(*Analyzer) types.Type {
 
 var (
 	patternParam   = narrowParams{params: []narrowParam{{firstArg, textOf(types.NonEmpty)}}}
+	functionParam  = narrowParams{params: []narrowParam{{firstArg, textOf(types.CallableString)}}}
 	classParam     = narrowParams{params: []narrowParam{{firstArg, anyClassName}}}
 	ownerParam     = narrowParams{least: 2, params: []narrowParam{{firstArg, anyClassName}}}
 	directoryFlags = narrowParams{params: []narrowParam{{secondArg, maskOf(constantCurrentAsPathname, constantCurrentAsSelf, constantKeyAsFilename, constantFollowSymlinks, constantSkipDots, constantUnixPaths)}}}
@@ -97,6 +98,7 @@ var (
 		{Class: token.TextReflectionConst, Name: methodGetAttributes}:              classParam,
 		{Class: token.TextReflectionConst, Name: token.TextConstructor}:            ownerParam,
 		{Class: token.TextReflectionFunc, Name: methodGetAttributes}:               classParam,
+		{Class: token.TextReflectionFunc, Name: token.TextConstructor}:             functionParam,
 		{Class: token.TextReflectionMethod, Name: methodGetAttributes}:             classParam,
 		{Class: token.TextReflectionMethod, Name: token.TextConstructor}:           ownerParam,
 		{Class: token.TextReflectionObject, Name: methodGetAttributes}:             classParam,
