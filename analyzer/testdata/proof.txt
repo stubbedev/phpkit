@@ -311,6 +311,7 @@ dynamicproperties.php:81:23 unproven-offset nothing shows that the offset int ex
 dynamicproperties.php:81:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
 dynamicproperties.php:91:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
 foundmethods.php:17:9 invalid-return-statement FoundMethods\Magic::own returns mixed, declared int
+foundmethods.php:28:5 unproven-member FoundMethods\Sub::envelope has the type string, while FoundMethods\Magic::__call stands for it with the type int
 foundmethods.php:44:13 invalid-return-statement FoundMethods\Calls::found returns mixed, declared int
 foundmethods.php:52:9 possibly-invalid-return-statement FoundMethods\Calls::documented returns 0|float, declared int
 foundmethods.php:57:9 invalid-return-statement FoundMethods\Calls::either returns mixed, declared int
@@ -855,6 +856,12 @@ raised.php:143:5 uncaught-error ValueError can be thrown here, and nothing catch
 raised.php:145:5 uncaught-error TypeError can be thrown here, and nothing catches or declares it
 referencedwrites.php:16:18 unproven-write a write through a reference leaves $this->leaves holding list<ReferencedWrites\Leaf|ReferencedWrites\Node>, declared list<ReferencedWrites\Leaf>
 referencedwrites.php:30:19 unproven-write a write through a reference leaves $this->counts holding non-empty-array<int, 'many'|int>, declared array<int, int>
+replacedmagic.php:12:35 invalid-return-statement ReplacedMagic\Magic::read returns mixed, declared int
+replacedmagic.php:16:19 unproven-member ReplacedMagic\Replacing::size has the type string, while ReplacedMagic\Magic::__get stands for it with the type int
+replacedmagic.php:21:5 unproven-member ReplacedMagic\Replacing::envelope has the type string, while ReplacedMagic\Magic::__call stands for it with the type int
+replacedmagic.php:22:5 unproven-member ReplacedMagic\Replacing::make has the type string, while ReplacedMagic\Magic::__call stands for it with the type int
+replacedmagic.php:22:5 unproven-member ReplacedMagic\Replacing::make has the type string, while ReplacedMagic\Magic::__callStatic stands for it with the type int
+replacedmagic.php:23:5 unproven-member ReplacedMagic\Replacing::maybe has the type int|null, while ReplacedMagic\Magic::__call stands for it with the type int
 rough.php:43:12 unproven-offset nothing shows that the offset 1 exists on list<Rough\Animal>
 rough.php:43:12 non-existent-method method Rough\Animal::bark() does not exist
 rough.php:43:5 invalid-return-statement Rough\dogsByReference returns mixed, declared string

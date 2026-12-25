@@ -28,6 +28,7 @@ const (
 	msgUnprovenMember  = "nothing shows that %s names %s that exists"
 	msgUnprovenNew     = "nothing shows that a class %s names can be created with these arguments"
 	msgUnprovenSetter  = "%s::__set() does not have to make $%s a property that can be read"
+	msgUnprovenReplace = "%s has the type %s, while %s stands for it with the type %s"
 	msgUnprovenText    = "%s is converted to a string, which warns for NAN"
 	msgUnprovenCast    = "%s turns %s into an int, which can leave the integer range"
 	msgUnprovenOperand = "nothing shows that %s can be applied to %s and %s"
@@ -450,4 +451,31 @@ func (a *Analyzer) provenReferencedWrite(property ast.Expr, held types.Type, s *
 	if !declared.IsNil() && a.accepts(declared, held) != acceptsAll {
 		a.breach(UnprovenWrite, property.Span(), msgReferencedWrite, property.Span().Text(a.src.Text), held, declared)
 	}
+}
+
+func (a *Analyzer) provenReplacement(in codex.Class, look codex.Lookup, magic string, at ast.Span) {
+	if !a.reports(codes(UnprovenMember)) || look.Visibility() == symbols.Private {
+		return
+	}
+	parent, ok := a.classNamed(in.Decl().Parent())
+	if !ok || inheritsMember(parent, look.Member()) {
+		return
+	}
+	handler, ok := parent.Method(magic)
+	if !ok {
+		return
+	}
+	given, promised := a.expand(a.memberType(look)), a.expand(a.memberType(handler))
+	if a.accepts(promised, given) != acceptsAll {
+		a.breach(UnprovenMember, at, msgUnprovenReplace, subject{class: in.Name(), name: look.Name()}, given, subject{class: handler.Declaring().Name(), name: handler.Name()}, promised)
+	}
+}
+
+func inheritsMember(k codex.Class, m codex.Member) (inherits bool) {
+	if m.Kind() == symbols.Property {
+		_, inherits = k.Property(m.Name())
+	} else {
+		_, inherits = k.Method(m.Name())
+	}
+	return inherits
 }

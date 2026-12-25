@@ -165,6 +165,12 @@ func (a *Analyzer) memberDeclarations(decl codex.ClassLike, in codex.Class) {
 			a.finalPrivate(in, m)
 			a.publicMagic(in, m)
 			a.overrides(in, look, memberHead(m), a.overrideSignature(in, look, memberHead(m)))
+			if !constructor(m) {
+				a.provenReplacement(in, look, token.TextCall, memberHead(m))
+			}
+			if m.Flags()&symbols.Static != 0 {
+				a.provenReplacement(in, look, token.TextCallStatic, memberHead(m))
+			}
 			a.docblockSignature(m, func(t types.Type) types.Type { return look.InClass(a.arena, t) }, memberHead(m))
 			a.assertTags(m, a.lookupParams(in, look), a.assertedThis(in, m), memberHead(m))
 			a.memberGenerics(in, m, memberHead(m))
@@ -175,6 +181,9 @@ func (a *Analyzer) memberDeclarations(decl codex.ClassLike, in codex.Class) {
 				continue
 			}
 			a.docblockProperty(in, m)
+			if m.Flags()&symbols.Static == 0 {
+				a.provenReplacement(in, look, token.TextGet, memberHead(m))
+			}
 			if decl.Kind() != symbols.Trait {
 				a.overriddenProperty(in, look)
 				a.propertyOverrides(in, m)
