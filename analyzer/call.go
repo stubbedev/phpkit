@@ -2498,7 +2498,9 @@ func (a *Analyzer) callableParams(callable types.Type) []parameter {
 		var written types.Type
 		if p.ByRef() {
 			flags |= symbols.ByRef
-			written = a.arena.Mixed(types.MixedAny)
+			if written = p.ParamType(); written.IsNil() || !a.infersFromValidParts() {
+				written = a.arena.Mixed(types.MixedAny)
+			}
 		}
 		a.params = append(a.params, parameter{name: p.Name(), typ: p.ParamType(), def: p.ParamDefault(), flags: flags, written: written})
 	}

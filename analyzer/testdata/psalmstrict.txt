@@ -483,6 +483,10 @@ reach.php:111:19 uninitialized-property property Reach\Started::$shown has no de
 reach.php:163:16 useless-cast (string) converts a value that is already string
 reach.php:168:16 disallowed-construct the short ternary operator is not allowed
 reach.php:178:16 missing-closure-return-type closure has no return type, and returns 1
+referencedparameters.php:34:5 possibly-invalid-return-statement ReferencedParameters\nullable returns string|null, declared string
+referencedparameters.php:27:22 invalid-return-declaration ReferencedParameters\nullable declares the return type string but returns string|null
+referencedparameters.php:39:23 missing-closure-parameter-type closure has parameter $out with no type
+referencedparameters.php:44:5 invalid-return-statement ReferencedParameters\untyped returns mixed, declared string
 refusednulls.php:20:22 possibly-invalid-argument argument $node of Node::make expects Node, Node|null given
 refusednulls.php:22:9 possibly-invalid-return-statement Node::makeLate returns Node|null, declared Node
 refusednulls.php:17:50 invalid-return-declaration Node::makeLate declares the return type Node but returns Node|null
