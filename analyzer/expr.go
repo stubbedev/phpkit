@@ -643,6 +643,9 @@ func (a *Analyzer) fallback(left ast.Expr, held setness, right ast.Expr, s *scop
 		a.isSet(left, s)
 		return value
 	}
+	if !slices.Equal(s.vars, skipped.vars) {
+		a.isSet(left, skipped)
+	}
 	a.absorb(s, skipped)
 	a.release(skipped)
 	return value

@@ -323,6 +323,38 @@ assignedconditions.php:15:24 invalid-argument argument $values of PHPStan\dumpTy
 assignedconditions.php:16:12 non-existent-property property Assignedconditions\P::$zz does not exist
 assignedconditions.php:16:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 assignedconditions.php:13:40 unused-assignment value assigned to $e[$k][] is never read
+assignedfallbacks.php:19:10 invalid-argument argument $given of AssignedFallbacks\show expects null, int given
+assignedfallbacks.php:20:10 invalid-argument argument $given of AssignedFallbacks\show expects null, int given
+assignedfallbacks.php:25:10 invalid-argument argument $given of AssignedFallbacks\show expects null, int given
+assignedfallbacks.php:26:10 invalid-argument argument $given of AssignedFallbacks\show expects null, int given
+assignedfallbacks.php:31:10 invalid-argument argument $given of AssignedFallbacks\show expects null, 'x'|int given
+assignedfallbacks.php:32:10 possibly-invalid-argument argument $given of AssignedFallbacks\show expects null, int|null given
+assignedfallbacks.php:33:10 possibly-invalid-argument argument $given of AssignedFallbacks\show expects null, string|null given
+assignedfallbacks.php:38:10 invalid-argument argument $given of AssignedFallbacks\show expects null, int given
+assignedfallbacks.php:39:10 possibly-invalid-argument argument $given of AssignedFallbacks\show expects null, int|null given
+assignedfallbacks.php:40:10 possibly-invalid-argument argument $given of AssignedFallbacks\show expects null, int|null given
+assignedfallbacks.php:45:10 invalid-argument argument $given of AssignedFallbacks\show expects null, array{3, null}|int given
+assignedfallbacks.php:46:10 possibly-invalid-argument argument $given of AssignedFallbacks\show expects null, int|null given
+assignedfallbacks.php:45:17 overwritten-assignment value assigned to $a is overwritten before it is read
+assignedfallbacks.php:51:10 invalid-argument argument $given of AssignedFallbacks\show expects null, int given
+assignedfallbacks.php:52:10 invalid-argument argument $given of AssignedFallbacks\show expects null, int given
+assignedfallbacks.php:57:10 unnecessary-nullsafe ?-> on $node->next?->value on the left side of ?? is unnecessary: use -> instead
+assignedfallbacks.php:57:10 possibly-invalid-argument argument $given of AssignedFallbacks\show expects null, int|null given
+assignedfallbacks.php:58:10 invalid-argument argument $given of AssignedFallbacks\show expects null, AssignedFallbacks\Node given
+assignedfallbacks.php:64:10 invalid-argument argument $given of AssignedFallbacks\show expects null, string given
+assignedfallbacks.php:65:10 invalid-argument argument $given of AssignedFallbacks\show expects null, string given
+assignedfallbacks.php:66:10 invalid-argument argument $given of AssignedFallbacks\show expects null, non-empty-array<string, string> given
+assignedfallbacks.php:74:10 invalid-argument argument $given of AssignedFallbacks\show expects null, 5|'k' given
+assignedfallbacks.php:75:10 invalid-argument argument $given of AssignedFallbacks\show expects null, 5|'k' given
+assignedfallbacks.php:80:10 disallowed-construct the short ternary operator is not allowed
+assignedfallbacks.php:80:10 invalid-argument argument $given of AssignedFallbacks\show expects null, int<min, -1>|int<1, max> given
+assignedfallbacks.php:81:10 invalid-argument argument $given of AssignedFallbacks\show expects null, int<min, -1>|int<1, max> given
+assignedfallbacks.php:86:10 invalid-argument argument $given of AssignedFallbacks\show expects null, int given
+assignedfallbacks.php:87:10 invalid-argument argument $given of AssignedFallbacks\show expects null, int given
+assignedfallbacks.php:92:9 non-boolean-condition || expects a boolean, 3 given
+assignedfallbacks.php:92:25 redundant-condition $a = 3 is always true
+assignedfallbacks.php:93:14 invalid-argument argument $given of AssignedFallbacks\show expects null, int given
+assignedfallbacks.php:95:10 invalid-argument argument $given of AssignedFallbacks\show expects null, int given
 assignedmembers.php:26:13 non-boolean-condition && expects a boolean, Closure|string|null given
 assignedmembers.php:26:31 non-boolean-condition || expects a boolean, string|null given
 assignedmembers.php:27:22 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-falsy-string given
@@ -1151,7 +1183,7 @@ coalescedthrows.php:23:78 invalid-argument argument $values of PHPStan\dumpType 
 coalescedthrows.php:23:26 unread-variable variable $b is never read
 coalescedthrows.php:25:81 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-list<int> given
 coalescedthrows.php:25:30 unread-variable variable $first is never read
-coalescedthrows.php:26:59 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int|null given
+coalescedthrows.php:26:59 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
 coalescedthrows.php:26:29 unread-variable variable $b is never read
 coalescedthrows.php:27:96 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int|null given
 coalescedthrows.php:27:38 unread-variable variable $b is never read
