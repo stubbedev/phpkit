@@ -21,8 +21,6 @@ function writes(array $e, \ArrayAccess $object, mixed $mixed, string $key): void
     if (is_string($e['a']) && is_int($e['b']) && is_int($e[3])) {
         $e['c'] = 1;
         $keptLiteral = $e['a'];
-        $e[$key] = 1;
-        $keptUnknown = $e['a'];
         unset($e['c']);
         $keptUnset = $e['a'];
         $e['b'] = 'x';
@@ -33,6 +31,8 @@ function writes(array $e, \ArrayAccess $object, mixed $mixed, string $key): void
         $renumbered = $e[3];
         $e['b']['x'] = 1;
         $nested = $e['b'];
+        $e[$key] = 1;
+        $anything = $e['a'];
     }
     if (is_string($object['a'])) {
         $object['b'] = 1;

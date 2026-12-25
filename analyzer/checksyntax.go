@@ -319,7 +319,7 @@ func (a *Analyzer) unsetProperty(e ast.Expr, s *scope) {
 	case m.Body()&codex.HookedProperty != 0:
 		a.breach(InvalidUnset, p.Span(), msgUnsetHooked, owner.Name(), look.Name())
 	case fetched.receiver.Instance() && strings.EqualFold(fetched.receiver.Class(), owner.Name()):
-	case a.supports(token.PHP84, s) && look.Visibility() != symbols.Private && !implicitlyFinal(m) && owner.Flags()&symbols.Final == 0:
+	case a.supports(token.PHP84, s) && look.Visibility() != symbols.Private && !implicitlyFinal(m) && !declaredFinal(owner):
 		a.breach(InvalidUnset, p.Span(), msgUnsetMayHook, owner.Name(), look.Name())
 	}
 }

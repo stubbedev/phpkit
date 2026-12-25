@@ -1595,6 +1595,8 @@ traitparents.php:24:140 invalid-argument argument $a of Agreed\Traitparents\Seco
 traitparents.php:26:92 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Traitparents\Base2 given
 traitparents.php:26:119 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Traitparents\Base2|null given
 traitparents.php:26:145 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Traitparents\Base2|null given
+uncertainnames.php:6:64 invalid-unset property Agreed\Uncertainnames\Open::$t cannot be unset, because a child class may give it hooks
+uncertainnames.php:10:165 impossible-condition $k['w'] is always false
 unknownparents.php:3:1 non-existent-class class Missing\P does not exist
 unknownparents.php:4:27 outside-class-scope parent is used in Agreed\Unknownparents\C, which does not extend a class
 unknownparents.php:5:30 outside-class-scope parent is used in Agreed\Unknownparents\C, which does not extend a class

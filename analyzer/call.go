@@ -2675,6 +2675,9 @@ func (a *Analyzer) newExpr(n ast.New, s *scope) types.Type {
 }
 
 func (a *Analyzer) unknownInstantiated(t types.Type, at ast.Span, s *scope) {
+	if !a.allOf(t, isTextLiteral) {
+		return
+	}
 	for atom := range t.Atoms() {
 		if atom.Kind() != types.KindStringLit {
 			continue

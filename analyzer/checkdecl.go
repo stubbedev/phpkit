@@ -346,6 +346,10 @@ func (a *Analyzer) declarationOf(m codex.Member) ast.Node {
 	return declaration
 }
 
+func declaredFinal(k codex.ClassLike) bool {
+	return k.Flags()&symbols.Final != 0 || k.Doc()&codex.Final != 0
+}
+
 func declaredReturn(n ast.Node) ast.Type {
 	switch n.Kind() {
 	case ast.KindMethod:
@@ -438,7 +442,7 @@ func (a *Analyzer) finalParent(k codex.Class, head ast.Span) {
 	if parent == token.TextNone {
 		return
 	}
-	if p, ok := a.classNamed(parent); ok && p.Decl().Kind() == symbols.Class && (p.Decl().Flags()&symbols.Final != 0 || p.Decl().Doc()&codex.Final != 0) {
+	if p, ok := a.classNamed(parent); ok && p.Decl().Kind() == symbols.Class && declaredFinal(p.Decl()) {
 		a.report(named(ExtendFinalClass, head, p.Name()))
 	}
 }

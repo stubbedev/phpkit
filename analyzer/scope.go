@@ -967,13 +967,12 @@ func (w dimWrite) leaves(path string) bool {
 	if !ok {
 		return false
 	}
-	switch w.key.Kind() {
-	case types.KindStringLit:
-		return offset != w.key.Literal()
-	case types.KindIntLit:
-		return offset != strconv.FormatInt(w.key.IntValue(), decimalBase)
+	for atom := range w.key.Atoms() {
+		if written, ok := literalText(atom); !ok || written == offset {
+			return false
+		}
 	}
-	return true
+	return !w.key.IsNil()
 }
 
 func plainOffset(operand string) (string, bool) {
