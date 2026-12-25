@@ -37,9 +37,6 @@ type closureSites struct {
 }
 
 func (a *Analyzer) closureSites(body ast.Block) []closureSite {
-	if a.features&FeatureClosureSignaturesFromUsages == 0 {
-		return nil
-	}
 	c := closureSites{a: a}
 	ast.Walk(body.Node(), c.visit)
 	if len(c.sites) == 0 || !c.closed(body) {
@@ -116,13 +113,7 @@ func (c *closureSites) hold(value ast.Expr, self string) {
 }
 
 func (c *closureSites) site(value ast.Expr, self string) {
-	params := lambdaParams(value)
-	site := closureSite{name: self, span: value.Span()}
-	for i, p := range params.All() {
-		if i < maxClosureArgs && p.Type().IsNil() && !p.ByRef() && !p.Variadic() {
-			site.marked |= 1 << i
-		}
-	}
+	site := closureSite{name: self, span: value.Span(), marked: c.a.untypedParams(value)}
 	if closure, ok := ast.As[ast.Closure](value); ok && self != token.TextNone {
 		for _, use := range closure.Uses().All() {
 			name := ast.VariableName(c.a.src.Text, use.Var())
@@ -139,6 +130,20 @@ func (c *closureSites) site(value ast.Expr, self string) {
 		return
 	}
 	c.sites = append(c.sites, site)
+}
+
+func (a *Analyzer) untypedParams(lambda ast.Expr) uint32 {
+	if a.features&FeatureClosureSignaturesFromUsages == 0 {
+		return 0
+	}
+	var untyped uint32
+	params := lambdaParams(lambda)
+	for i, p := range params.All() {
+		if i < maxClosureArgs && p.Type().IsNil() && !p.ByRef() && !p.Variadic() {
+			untyped |= 1 << i
+		}
+	}
+	return untyped
 }
 
 func (c *closureSites) closed(body ast.Block) bool {

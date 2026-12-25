@@ -148,6 +148,7 @@ callablepairs.php:92:14 possibly-invalid-argument argument $c of CallablePairs\t
 callablepairs.php:109:18 possibly-invalid-argument argument $c of CallablePairs\take expects callable, array{object, 'm'} given
 callablescalar.php:20:10 invalid-argument argument $s of Checks\CallableScalar\text expects string, callable given
 callablescalar.php:21:11 invalid-argument argument $n of Checks\CallableScalar\count expects int|null, callable given
+calledcaptures.php:33:12 impossible-coalesce $held() on the left side of ?? is always null or undefined
 calledlambdas.php:11:8 undefined-variable variable $closure is not defined
 calledlambdas.php:12:30 undefined-variable variable $arrow is not defined
 calledlambdas.php:15:11 undefined-variable variable $second is not defined
