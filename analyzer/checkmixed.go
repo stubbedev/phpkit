@@ -334,7 +334,7 @@ func (a *Analyzer) takenType(e ast.Expr, t types.Type, s *scope) types.Type {
 		return t
 	}
 	if v, held := a.heldVariable(e, s); held && v.passed() {
-		return a.arena.Import(v.taken)
+		return a.arena.Type(v.taken)
 	}
 	return t
 }

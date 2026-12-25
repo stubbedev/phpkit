@@ -64,7 +64,7 @@ type variable struct {
 	alias     uint32
 	links     uint32
 	mixed     uint32
-	taken     types.Type
+	taken     types.ID
 	partly    bool
 	maybe     bool
 	path      bool
@@ -572,7 +572,7 @@ func (a *Analyzer) pairUp(dst, src *scope) joining {
 
 // joinsAlone tells whether a variable only one of two joined scopes holds is
 // in what they join to.
-func (v variable) passed() bool { return !v.taken.IsNil() }
+func (v variable) passed() bool { return v.taken != 0 }
 
 func (v variable) holdsWrittenItems() bool {
 	return v.path && v.typ.Kind() == types.KindArray && v.typ.Value().Joined() && v.native.Kind() == types.KindArray && !strings.Contains(v.name, dimOpen)
@@ -918,7 +918,7 @@ func (a *Analyzer) absorb(dst, src *scope) {
 			v.maybe, v.by = v.maybe || other.maybe, v.by.joined(other.by)
 			v.mixed = a.flow.mixed.joined(v.mixed, other.mixed)
 			if !other.passed() {
-				v.taken = types.Type{}
+				v.taken = 0
 			}
 			if v.bound != other.bound {
 				v.bound = boundByWrite

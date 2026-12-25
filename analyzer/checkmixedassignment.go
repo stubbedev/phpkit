@@ -186,7 +186,7 @@ func (a *Analyzer) argumentsTyped(d declared, args []argument, s *scope) {
 	}
 	for i, arg := range args {
 		if p, held := a.variablePassed(d, i, arg, s); held >= 0 && (isUnknown(s.vars[held].typ) || isArrayKey(s.vars[held].typ)) {
-			s.vars[held].taken = p.Native()
+			s.vars[held].taken = a.arena.Import(p.Native()).ID()
 		}
 	}
 }
