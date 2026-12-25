@@ -621,6 +621,7 @@ declaredvalues.php:4:85 invalid-property-assignment-value property $rows of Agre
 declaredvalues.php:4:116 invalid-argument argument $n of Agreed\Declaredvalues\Nullish::given expects null, int given
 declaredvalues.php:5:56 unresolvable-constant the type of mode names the constant Agreed\Declaredvalues\MissingClass::MODE, which does not exist
 declaredvalues.php:5:56 invalid-property-default the default of property $mode of Agreed\Declaredvalues\Unknowns is 1, which Agreed\Declaredvalues\MissingClass::MODE does not accept
+declaredvalues.php:5:56 missing-property-type property Agreed\Declaredvalues\Unknowns::$mode has no type
 declaredvalues.php:5:102 invalid-property-default the default of property $list of Agreed\Declaredvalues\Unknowns is array{'a'}, which list<int> does not accept
 declaredvalues.php:5:161 invalid-property-default the default of property $map of Agreed\Declaredvalues\Unknowns is array{a: 1, b: 'x'}, which array<string, int> does not accept
 declaredvalues.php:9:69 invalid-method-call method provided() called on string|null
@@ -1170,6 +1171,13 @@ magicreturns.php:4:143 missing-iterable-value-type Agreed\Magicreturns\B::__unse
 magicreturns.php:4:185 missing-iterable-value-type Agreed\Magicreturns\B::__set_state has parameter $x with no value type in iterable type array
 magicreturns.php:5:87 missing-iterable-value-type Agreed\Magicreturns\C::__debugInfo return type with no value type in iterable type array
 magicreturns.php:5:146 missing-iterable-value-type Agreed\Magicreturns\C::__serialize return type with no value type in iterable type array
+maskedconstants.php:14:12 missing-property-type property Agreed\Maskedconstants\A::$p has no type
+maskedconstants.php:16:12 missing-property-type property Agreed\Maskedconstants\A::$q has no type
+maskedconstants.php:30:5 missing-parameter-type Agreed\Maskedconstants\A::f has parameter $a with no type
+maskedconstants.php:30:5 missing-parameter-type Agreed\Maskedconstants\A::f has parameter $b with no type
+maskedconstants.php:30:5 missing-parameter-type Agreed\Maskedconstants\A::f has parameter $n with no type
+maskedconstants.php:30:5 missing-parameter-type Agreed\Maskedconstants\A::f has parameter $o with no type
+maskedconstants.php:30:5 missing-return-type Agreed\Maskedconstants\A::f has no return type
 maskedconstants.php:14:12 invalid-docblock-tag @var of Agreed\Maskedconstants\A::p has the type int-mask-of<Agreed\Maskedconstants\A::M_*>|null, which no value can have
 maskedconstants.php:16:12 invalid-docblock-tag @var of Agreed\Maskedconstants\A::q has the type int-mask<1, 'x'>, which no value can have
 maskedconstants.php:30:5 invalid-docblock-tag @return of Agreed\Maskedconstants\A::f has the type int-mask-of<Agreed\Maskedconstants\A::M_*>, which no value can have
@@ -1178,6 +1186,8 @@ maskedconstants.php:30:5 invalid-docblock-tag @param of Agreed\Maskedconstants\A
 maskedconstants.php:30:5 invalid-docblock-tag @param of Agreed\Maskedconstants\A::$f has the type list<int-mask-of<Agreed\Maskedconstants\A::M_*>>, which no value can have
 maskedconstants.php:30:5 invalid-docblock-tag @param of Agreed\Maskedconstants\A::$n has the type int-mask-of<Agreed\Maskedconstants\A::N>, which no value can have
 maskedconstants.php:30:5 invalid-docblock-tag @param of Agreed\Maskedconstants\A::$o has the type int-mask-of<Agreed\Maskedconstants\A::R>, which no value can have
+maskedconstants.php:37:1 missing-parameter-type Agreed\Maskedconstants\g has parameter $m with no type
+maskedconstants.php:37:1 missing-return-type Agreed\Maskedconstants\g has no return type
 maskedconstants.php:37:1 invalid-docblock-tag @return of Agreed\Maskedconstants\g has the type int-mask<Agreed\Maskedconstants\A::Z>, which no value can have
 maskedconstants.php:37:1 invalid-docblock-tag @param of $m has the type int-mask-of<Agreed\Maskedconstants\A::M_*>, which no value can have
 maskedoffsets.php:6:42 invalid-docblock phpdoc: expected the end of the line, found "trailing"

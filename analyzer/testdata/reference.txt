@@ -3767,6 +3767,30 @@ matchedsubjects.php:37:9 non-boolean-condition if expects a boolean, 0|1|false g
 matchedsubjects.php:40:9 non-boolean-condition if expects a boolean, 0|1|false given
 matchedsubjects.php:44:30 possibly-invalid-argument argument $subject of preg_match expects string, int|string given
 matchedsubjects.php:44:12 non-boolean-condition && expects a boolean, 0|1|false given
+meaninglessdoctypes.php:12:26 unresolvable-constant the type of x names the constant MeaninglessDocTypes\Known::NOPE, which does not exist
+meaninglessdoctypes.php:12:1 missing-parameter-type MeaninglessDocTypes\missingConstant has parameter $x with no type
+meaninglessdoctypes.php:15:32 unresolvable-constant the type of x names the constant MeaninglessDocTypes\Known::NOPE, which does not exist
+meaninglessdoctypes.php:15:1 missing-parameter-type MeaninglessDocTypes\missingConstantOrNull has parameter $x with no type
+meaninglessdoctypes.php:18:23 unresolvable-constant the type of x names the constant MeaninglessDocTypes\Known::NOPE, which does not exist
+meaninglessdoctypes.php:21:1 missing-parameter-type MeaninglessDocTypes\valueOfInt has parameter $x with no type
+meaninglessdoctypes.php:21:1 invalid-docblock-tag @param of $x has the type value-of<int>, which no value can have
+meaninglessdoctypes.php:24:1 missing-parameter-type MeaninglessDocTypes\valueOfIntOrNull has parameter $x with no type
+meaninglessdoctypes.php:24:1 invalid-docblock-tag @param of $x has the type value-of<int>|null, which no value can have
+meaninglessdoctypes.php:27:1 missing-parameter-type MeaninglessDocTypes\maskOfString has parameter $x with no type
+meaninglessdoctypes.php:27:1 invalid-docblock-tag @param of $x has the type int-mask-of<MeaninglessDocTypes\Known::B>, which no value can have
+meaninglessdoctypes.php:30:1 missing-parameter-type MeaninglessDocTypes\missingOffset has parameter $x with no type
+meaninglessdoctypes.php:30:1 invalid-docblock-tag @param of $x has the type array{a: int}['b'], which no value can have
+meaninglessdoctypes.php:42:1 invalid-docblock-tag @param of $x has the type string&int, which no value can have
+meaninglessdoctypes.php:54:12 unresolvable-constant the type of a names the constant MeaninglessDocTypes\Known::NOPE, which does not exist
+meaninglessdoctypes.php:66:5 unresolvable-constant the type of returnedConstant names the constant MeaninglessDocTypes\Known::NOPE, which does not exist
+meaninglessdoctypes.php:69:5 unresolvable-constant the type of heldBySubclass names the constant MeaninglessDocTypes\Members::NOPE, which does not exist
+meaninglessdoctypes.php:72:5 unresolvable-constant the type of nativeBeside names the constant MeaninglessDocTypes\Known::NOPE, which does not exist
+meaninglessdoctypes.php:54:12 missing-property-type property MeaninglessDocTypes\Members::$a has no type
+meaninglessdoctypes.php:57:12 missing-property-type property MeaninglessDocTypes\Members::$b has no type
+meaninglessdoctypes.php:63:5 missing-return-type MeaninglessDocTypes\Members::returned has no return type
+meaninglessdoctypes.php:66:5 missing-return-type MeaninglessDocTypes\Members::returnedConstant has no return type
+meaninglessdoctypes.php:57:12 invalid-docblock-tag @var of MeaninglessDocTypes\Members::b has the type value-of<int>, which no value can have
+meaninglessdoctypes.php:63:5 invalid-docblock-tag @return of MeaninglessDocTypes\Members::returned has the type key-of<int>, which no value can have
 membershipkinds.php:5:27 non-boolean-condition ! expects a boolean, int|false given
 membershipkinds.php:6:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-string given
 membershipkinds.php:7:53 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 'b' given
