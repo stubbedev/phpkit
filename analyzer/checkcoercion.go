@@ -34,12 +34,19 @@ func (a *Analyzer) coercedArgument(issue Issue, arg argument, declared types.Typ
 }
 
 func (a *Analyzer) leavesOpen(c callee, param, given types.Type) bool {
+	if a.unsigned(given) && a.anyOf(param, types.Type.HasSignature) {
+		return false
+	}
 	open := c.class == (codex.Class{}) && isTemplate(given) || a.builtin(c) && a.anyOf(param, func(t types.Type) bool { return t.Kind() == types.KindArray && t.Key().Kind() == types.KindInt })
 	param.Walk(func(atom types.Type) bool {
 		open = open || isTemplate(atom) && (c.class == (codex.Class{}) || !c.subject.declares(atom) && ownPart(c.receiver, c.class).Len() == 0)
 		return !open
 	})
 	return open
+}
+
+func (a *Analyzer) unsigned(given types.Type) bool {
+	return a.anyOf(given, func(t types.Type) bool { return opaqueCallable(t) || plainClosure(t) })
 }
 
 func (a *Analyzer) takenFromList(value ast.Expr) bool {

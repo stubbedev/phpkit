@@ -786,6 +786,14 @@ unsetproperties.php:34:23 possibly-null-property-access property $a accessed on 
 unsetproperties.php:34:11 possibly-null-property-access property $a accessed on App\UnsetProperties\Known|null, which might be null
 unsetproperties.php:35:10 non-existent-property property object::$never does not exist
 unsetproperties.php:35:10 mixed-conversion echo cannot convert mixed
+unsignedcallables.php:17:23 mixed-argument-coercion argument $change of UnsignedCallables\Box::change expects callable(T): T, and nothing shows that callable is one
+unsignedcallables.php:18:23 mixed-argument-coercion argument $change of UnsignedCallables\Box::change expects callable(T): T, and nothing shows that Closure is one
+unsignedcallables.php:28:18 mixed-argument-coercion argument $change of UnsignedCallables\Box::change expects callable(int): int, and nothing shows that callable is one
+unsignedcallables.php:29:21 mixed-argument-coercion argument $callback of usort expects callable(int, int): int, and nothing shows that callable is one
+unsignedcallables.php:30:28 mixed-argument-coercion argument $callback of array_reduce expects callable(mixed, int): mixed, and nothing shows that Closure is one
+unsignedcallables.php:31:15 mixed-argument-coercion argument $callback of array_map expects (callable(int): mixed)|null, and nothing shows that callable is one
+unsignedcallables.php:32:26 mixed-argument-coercion argument $callback of array_walk expects callable(int, int<0, max>): mixed, and nothing shows that callable is one
+unsignedcallables.php:48:15 mixed-argument-coercion argument $callback of UnsignedCallables\called expects callable(1): mixed, and nothing shows that callable is one
 writtenbeneath.php:28:9 possibly-invalid-return-statement App\WrittenBeneath\Holder::rename returns string|null, declared string
 writtenbeneath.php:21:31 invalid-return-declaration App\WrittenBeneath\Holder::rename declares the return type string but returns string|null
 writtenbeneath.php:38:16 possibly-null-concatenation string|null is joined to a string, and null becomes an empty string
