@@ -1,3 +1,15 @@
+addedarrays.php:18:21 invalid-operand + on array{'a'} and array<string, trait-string>|false
+addedarrays.php:19:22 invalid-operand + on array<string, interface-string>|false and array{'a'}
+addedarrays.php:20:22 invalid-operand + on array<int>|false and array{1}
+addedarrays.php:21:22 invalid-operand + on array<int>|null and array{1}
+addedarrays.php:22:22 invalid-operand + on array{1} and array<int>|int
+addedarrays.php:25:23 disallowed-construct the short ternary operator is not allowed
+addedarrays.php:25:23 risky-truthy-falsy-comparison a condition of type array<int>|false is false for more than one kind of value
+addedarrays.php:30:28 invalid-operand + on mixed and array{1}
+addedarrays.php:30:28 invalid-argument argument $value of count expects array<mixed, mixed>|Countable, mixed given
+addedarrays.php:35:18 possibly-invalid-argument argument $string of trim expects string, string|false given
+addedarrays.php:35:55 possibly-invalid-argument argument $string of trim expects string, non-empty-string|false given
+addedarrays.php:35:81 possibly-invalid-argument argument $string of trim expects string, string|false given
 alternativeassignments.php:7:12 non-boolean-condition || expects a boolean, mixed given
 alternativeassignments.php:7:19 mixed-assignment $x takes a value whose type is unknown
 alternativeassignments.php:7:19 unread-variable variable $x is never read
@@ -402,6 +414,7 @@ partlyarrayoperands.php:35:12 invalid-argument argument $value of count expects 
 partlyarrayoperands.php:36:10 invalid-operand + on list<int> and 1
 partlyarrayoperands.php:37:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
 partlyarrayoperands.php:37:12 invalid-argument argument $string of strlen expects string, float|int given
+partlyarrayoperands.php:38:10 invalid-operand + on float|list<int> and list<int>
 partlyarrayoperands.php:39:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
 partlyarrayoperands.php:39:12 invalid-argument argument $string of strlen expects string, list<int> given
 partlyarrayoperands.php:40:10 invalid-operand - on list<int> and int

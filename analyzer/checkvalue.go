@@ -716,9 +716,11 @@ func (a *Analyzer) operands(op token.Kind, l, r types.Type, at ast.Span) {
 	if op == token.Pow {
 		a.provenPower(l, r, at)
 	}
-	l, r = a.operandsToCheck(op, l, r)
+	left, right := a.operandsToCheck(op, l, r)
 	keep := a.operandOf(op)
-	if !a.operationFails(op, a.operandToCheck(l, keep), a.operandToCheck(r, keep)) {
+	if a.operationFails(op, a.operandToCheck(left, keep), a.operandToCheck(right, keep)) {
+		l, r = left, right
+	} else if op != token.Plus || !a.partlyAdds(l, r) {
 		return
 	}
 	invalid.types = [2]types.Type{shownOperand(given[0], l), shownOperand(given[1], r)}
@@ -840,6 +842,10 @@ func (a *Analyzer) operandsToCheck(op token.Kind, l, r types.Type) (types.Type, 
 		right = a.partsToCheck(right, func(atom types.Type) bool { return !a.operationFails(op, left, atom) })
 	}
 	return left, right
+}
+
+func (a *Analyzer) partlyAdds(l, r types.Type) bool {
+	return a.infersFromValidParts() && a.strict&StrictMaybes != 0 && (a.allOf(l, isArray) && a.partlyArray(r) || a.allOf(r, isArray) && a.partlyArray(l))
 }
 
 func (a *Analyzer) partlyArray(t types.Type) bool { return a.anyOf(t, isArray) && !a.allOf(t, isArray) }
