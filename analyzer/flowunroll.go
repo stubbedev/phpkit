@@ -293,5 +293,9 @@ func (a *Analyzer) bindKeyed(f ast.Foreach, body *scope) {
 		return
 	}
 	_, value := a.iterateValue(a.quietly(array, body))
-	body.narrowPath(a.variableDim(a.pathKey(array), key), a.mixedOr(value))
+	path := a.variableDim(a.pathKey(array), key)
+	body.narrowPath(path, a.mixedOr(value))
+	if a.infersFromValidParts() {
+		body.untrack(path)
+	}
 }

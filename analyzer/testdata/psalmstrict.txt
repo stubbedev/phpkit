@@ -1244,6 +1244,98 @@ templatekeys.php:54:9 invalid-return-declaration PsalmStrict\TemplateKeys\Items:
 templatekeys.php:69:9 invalid-return-statement PsalmStrict\TemplateKeys\Items::with returns PsalmStrict\TemplateKeys\Items<int, TValue>, declared PsalmStrict\TemplateKeys\Items<TKey|TOther, TValue>
 templatekeys.php:65:8 invalid-return-declaration PsalmStrict\TemplateKeys\Items::with declares the return type PsalmStrict\TemplateKeys\Items<TKey|TOther, TValue> but returns PsalmStrict\TemplateKeys\Items<int, TValue>
 templatekeys.php:97:9 invalid-property-assignment-value property $items of PsalmStrict\TemplateKeys\Page expects PsalmStrict\TemplateKeys\Items<TKey, TValue>, PsalmStrict\TemplateKeys\Items<int, TValue> given
+testednesteditems.php:20:45 mixed-array-access offset 'b' accessed on mixed
+testednesteditems.php:28:50 mixed-array-access offset 'b' accessed on mixed
+testednesteditems.php:28:50 mixed-array-access offset 'c' accessed on mixed
+testednesteditems.php:74:19 mixed-property-access property $config accessed on mixed
+testednesteditems.php:82:14 disallowed-construct empty() is not allowed
+testednesteditems.php:90:59 mixed-array-access offset 'b' accessed on mixed
+testednesteditems.php:98:45 mixed-array-access offset 'b' accessed on mixed
+testednesteditems.php:106:44 mixed-array-access offset 'a' accessed on mixed
+testednesteditems.php:106:44 mixed-array-access offset 'b' accessed on mixed
+testednesteditems.php:106:44 invalid-argument argument $value of count expects array<mixed, mixed>|Countable, mixed given
+testednesteditems.php:112:45 mixed-array-access offset 'b' accessed on mixed
+testednesteditems.php:112:45 invalid-argument argument $value of count expects array<mixed, mixed>|Countable, mixed given
+testednesteditems.php:118:46 mixed-array-access offset 'b' accessed on mixed
+testednesteditems.php:118:46 invalid-argument argument $value of count expects array<mixed, mixed>|Countable, mixed given
+testednesteditems.php:124:63 mixed-array-access offset 'b' accessed on mixed
+testednesteditems.php:124:63 invalid-argument argument $value of count expects array<mixed, mixed>|Countable, mixed given
+testednesteditems.php:130:61 invalid-argument argument $value of count expects array<mixed, mixed>|Countable, mixed given
+testednesteditems.php:136:45 invalid-argument argument $value of count expects array<mixed, mixed>|Countable, mixed given
+testednesteditems.php:142:22 mixed-property-access property $x accessed on mixed
+testednesteditems.php:142:43 invalid-argument argument $value of count expects array<mixed, mixed>|Countable, mixed given
+testednesteditems.php:148:22 mixed-property-access property $x accessed on mixed
+testednesteditems.php:148:48 mixed-array-access offset 'c' accessed on mixed
+testednesteditems.php:148:48 invalid-argument argument $value of count expects array<mixed, mixed>|Countable, mixed given
+testednesteditems.php:154:68 mixed-array-access offset 'd' accessed on mixed
+testednesteditems.php:154:68 invalid-argument argument $value of count expects array<mixed, mixed>|Countable, mixed given
+testednesteditems.php:160:45 mixed-array-access offset 'd' accessed on mixed
+testednesteditems.php:160:45 invalid-argument argument $value of count expects array<mixed, mixed>|Countable, mixed given
+testednesteditems.php:166:5 untyped-class-constant constant TestedNestedItems\NamedOffsets::K has no declared type
+testednesteditems.php:217:45 mixed-array-access offset 'b' accessed on mixed
+testednesteditems.php:256:45 mixed-array-access offset 'b' accessed on mixed
+testednesteditems.php:269:45 mixed-array-access offset 'k' accessed on mixed
+testednesteditems.php:282:22 mixed-property-access property $p accessed on mixed
+testednesteditems.php:295:22 mixed-property-access property $p accessed on mixed
+testednesteditems.php:295:22 mixed-property-access property $q accessed on mixed
+testednesteditems.php:308:22 mixed-property-access property $p accessed on mixed
+testednesteditems.php:308:44 mixed-array-access offset 'b' accessed on mixed
+testednesteditems.php:321:22 mixed-property-access property $p accessed on mixed
+testednesteditems.php:334:46 mixed-array-access offset 'c' accessed on mixed
+testednesteditems.php:360:22 mixed-property-access property $q accessed on mixed
+testednesteditems.php:386:41 mixed-array-access offset 'b' accessed on mixed
+testednesteditems.php:412:46 mixed-array-access offset 'c' accessed on mixed
+testednesteditems.php:424:22 mixed-array-access offset 'b' accessed on mixed
+testednesteditems.php:426:39 impossible-condition $z is always false
+testednesteditems.php:426:47 mixed-array-access offset 'b' accessed on mixed
+testednesteditems.php:435:18 mixed-array-access offset 'a' accessed on mixed
+testednesteditems.php:435:18 mixed-array-access offset 'b' accessed on mixed
+testednesteditems.php:441:41 mixed-array-access offset 'b' accessed on mixed
+testednesteditems.php:441:60 mixed-array-access offset 'b' accessed on mixed
+testednesteditems.php:441:58 redundant-condition f($m['a']['b']) is always true
+testednesteditems.php:453:64 mixed-array-access offset 'b' accessed on mixed
+testednesteditems.php:459:48 mixed-array-access offset 'b' accessed on mixed
+testednesteditems.php:465:41 mixed-array-access offset 'b' accessed on mixed
+testednesteditems.php:466:20 mixed-array-access offset 'b' accessed on mixed
+testednesteditems.php:473:36 mixed-array-access offset 'b' accessed on mixed
+testednesteditems.php:481:17 disallowed-construct empty() is not allowed
+testednesteditems.php:487:25 mixed-array-access offset 'a' accessed on mixed
+testednesteditems.php:493:14 mixed-array-access offset 'a' accessed on mixed
+testednesteditems.php:494:41 mixed-array-access offset 'c' accessed on mixed
+testednesteditems.php:493:9 mixed-assignment $x takes a value whose type is unknown
+testednesteditems.php:501:5 missing-iterable-value-type TestedNestedItems\ReadKeys::one has parameter $o with no value type in iterable type array
+testednesteditems.php:508:5 missing-iterable-value-type TestedNestedItems\ReadKeys::two has parameter $o with no value type in iterable type array
+testednesteditems.php:515:5 missing-iterable-value-type TestedNestedItems\ReadKeys::three has parameter $o with no value type in iterable type array
+testednesteditems.php:522:5 missing-iterable-value-type TestedNestedItems\ReadKeys::four has parameter $o with no value type in iterable type array
+testednesteditems.php:534:5 missing-iterable-value-type TestedNestedItems\ReadKeys::six has parameter $o with no value type in iterable type array
+testednesteditems.php:542:5 missing-iterable-value-type TestedNestedItems\ReadKeys::seven has parameter $o with no value type in iterable type array
+testednesteditems.php:503:29 invalid-argument argument $array of array_keys expects array<mixed>, mixed given
+testednesteditems.php:504:19 mixed-array-access offset int|string accessed on mixed
+testednesteditems.php:510:29 invalid-argument argument $array of array_keys expects array<mixed>, mixed given
+testednesteditems.php:511:26 mixed-array-access offset int|string accessed on mixed
+testednesteditems.php:517:25 invalid-argument argument $array of array_keys expects array<mixed>, mixed given
+testednesteditems.php:519:22 mixed-array-access offset 'a' accessed on mixed
+testednesteditems.php:524:15 mixed-array-access offset 'a' accessed on mixed
+testednesteditems.php:530:15 mixed-array-access offset 'a' accessed on mixed
+testednesteditems.php:531:15 mixed-array-access offset 'a' accessed on mixed
+testednesteditems.php:531:15 mixed-array-access offset 'b' accessed on mixed
+testednesteditems.php:536:9 unused-expression the result of this expression is not used
+testednesteditems.php:537:18 mixed-iterator foreach over mixed, which is not iterable
+testednesteditems.php:538:26 mixed-array-offset the key used on $o['h'] has an unknown type
+testednesteditems.php:538:26 mixed-array-access offset mixed accessed on mixed
+testednesteditems.php:537:37 mixed-assignment $v takes a value whose type is unknown
+testednesteditems.php:537:29 mixed-assignment $key takes a value whose type is unknown
+testednesteditems.php:544:36 invalid-argument argument $array of array_key_exists expects array, mixed given
+testednesteditems.php:547:22 mixed-array-access offset string accessed on mixed
+testednesteditems.php:553:29 invalid-argument argument $array of array_keys expects array<mixed>, mixed given
+testednesteditems.php:554:26 mixed-array-access offset int|string accessed on mixed
+testednesteditems.php:561:18 mixed-iterator foreach over mixed, which is not iterable
+testednesteditems.php:562:26 mixed-array-offset the key used on $m has an unknown type
+testednesteditems.php:562:26 mixed-array-access offset mixed accessed on mixed
+testednesteditems.php:561:32 mixed-assignment $v takes a value whose type is unknown
+testednesteditems.php:561:24 mixed-assignment $key takes a value whose type is unknown
+testednesteditems.php:569:29 invalid-argument argument $array of array_keys expects array<mixed>, mixed given
+testednesteditems.php:571:23 mixed-array-access offset 'a' accessed on mixed
 testedvalues.php:9:5 too-wide-bool App\TestedValues\Tested::constant is never false, so its type can be changed to true
 testedvalues.php:11:5 too-wide-bool App\TestedValues\Tested::literal is never false, so its type can be changed to true
 testedvalues.php:13:43 redundant-condition is_string('a') is always true
@@ -1595,3 +1687,4 @@ refusednulls.php:86:5 unused-pure-result calling Typed on its own has no effect:
 refusednulls.php:134:5 unused-pure-result calling Documented on its own has no effect: it is pure and its result is not used
 templatearguments.php:49:9 unused-pure-result calling same on its own has no effect: it is pure and its result is not used
 templatearguments.php:84:5 unused-pure-result calling App\TemplateArguments\identity on its own has no effect: it is pure and its result is not used
+testednesteditems.php:474:13 unused-pure-result calling TestedNestedItems\f on its own has no effect: it is pure and its result is not used

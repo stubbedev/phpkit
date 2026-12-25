@@ -455,11 +455,17 @@ func (a *Analyzer) isSet(e ast.Expr, s *scope) {
 		a.nullsafeReached(e, s, refinement{removed: null})
 		return
 	}
+	named := a.infersFromValidParts()
 	for ; steady(e); e = inner(e) {
 		key := a.pathKey(e)
 		current := a.quietlyApart(e, s)
 		present := a.refined(current.each(a.orMixed), refinement{removed: null})
+		named = named && a.namesItem(e, s)
+		untracked := named && isUnknown(present.typ) && a.itemOfUnknownItem(e, s)
 		a.guarded(s, s.narrowPresent(key, present), present.typ)
+		if untracked {
+			s.untrack(key)
+		}
 		if d, ok := ast.As[ast.ArrayDimFetch](e); ok {
 			general := a.allOf(a.quietly(d.Array(), s).typ, generalArray)
 			a.refineContainer(d, present, s)

@@ -94,6 +94,20 @@ func (a *Analyzer) trackAbsent(path string, s *scope) {
 	}
 }
 
+func (a *Analyzer) namesItem(e ast.Expr, s *scope) bool {
+	d, ok := ast.As[ast.ArrayDimFetch](e)
+	return ok && !d.Dim().IsNil() && constant(d.Dim()) && a.arena.CastKey(a.quietly(d.Dim(), s).typ).Kind() == types.KindStringLit
+}
+
+func (a *Analyzer) itemOfUnknownItem(e ast.Expr, s *scope) bool {
+	container := inner(e)
+	if !a.namesItem(container, s) {
+		return false
+	}
+	held := a.quietlyApart(container, s).typ
+	return isUnknown(held) && held.Mixed() != types.MixedTruthy && isUnknown(a.quietlyApart(inner(container), s).typ)
+}
+
 func literalOffset(item ast.Expr) bool {
 	d, ok := ast.As[ast.ArrayDimFetch](item)
 	return ok && d.Dim().Kind() == ast.KindLiteral
@@ -114,7 +128,7 @@ func (a *Analyzer) testsMissing(cond ast.Expr, path string) bool {
 
 func (a *Analyzer) untrackedRead(d ast.ArrayDimFetch, s *scope) bool {
 	path, ok := a.pathOf(d.Expr())
-	return ok && !s.tracks(path)
+	return ok && !s.tracks(path) && !s.indexes(a.pathKey(d.Array()))
 }
 
 // indexed tells whether Psalm knows from a test that an unknown value has an
