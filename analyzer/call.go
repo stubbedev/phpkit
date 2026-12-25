@@ -2312,6 +2312,7 @@ func (a *Analyzer) call(c ast.Call, s *scope) types.Type {
 			a.invokedPure(c)
 		}
 		a.valueThrows(callable, args, c.Span())
+		a.deprecatedCallback(callable, c.Span())
 		if a.allOf(callable, a.functionName) {
 			defer a.leaveCallee(a.enterCallee(c.ID()))
 			return a.calledByName(callable, args, c.Span())
@@ -2409,6 +2410,7 @@ func (a *Analyzer) invokeFunction(fn codex.Member, params []parameter, args []ar
 	call := a.functionCalled(fn, params, args, at)
 	a.checkCall(call, codex.Class{}, args, at)
 	a.deprecatedFunctionCall(fn, args, at)
+	a.deprecatedCallbacks(fn, args)
 	return call.Returns
 }
 
@@ -3192,6 +3194,7 @@ func (a *Analyzer) constructorCalled(k codex.Class, ctor codex.Lookup, object ty
 	a.methodAccess(k, ctor, at)
 	a.memberUsed(k, ctor, at)
 	a.deprecatedMethodCall(ctor, args, at)
+	a.deprecatedCallbacks(ctor.Member(), args)
 	_, binds := a.invoke(callee{subject: subject{class: k.Name(), name: ctor.Name()}, params: a.lookupParams(k, ctor), receiver: object, member: ctor.Member()}, args, at)
 	return binds
 }
@@ -4163,6 +4166,7 @@ func (a *Analyzer) callLookup(kind CallKind, k codex.Class, look codex.Lookup, r
 	a.methodAccess(k, look, at)
 	a.memberUsed(k, look, at)
 	a.deprecatedMethodCall(look, args, at)
+	a.deprecatedCallbacks(look.Member(), args)
 	params := a.retypedParams(declared{class: k, receiver: receiver, name: look.Name(), at: at, kind: kind}, a.lookupParams(k, look), args)
 	c := callee{
 		subject: subject{class: k.Name(), name: look.Name()}, params: params, returns: a.memberType(look), member: look.Member(),

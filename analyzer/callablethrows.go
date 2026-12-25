@@ -46,10 +46,19 @@ func (a *Analyzer) valueThrows(callable types.Type, args []argument, at ast.Span
 	}
 }
 
+func (a *Analyzer) handsCallback(m codex.Member, i int, arg argument) bool {
+	p, ok := memberParam(m, i, arg.name)
+	return ok && !arg.unpack && !arg.typ.IsNil() && a.takesCallable(p)
+}
+
+func (a *Analyzer) takesCallable(p codex.Param) bool {
+	return a.anyOf(a.arena.Import(p.Type()), func(t types.Type) bool { return isCallable(t) || plainClosure(t) })
+}
+
 func (a *Analyzer) handedThrows(d declared, args []argument, at ast.Span) {
 	for i, arg := range args {
 		p, ok := memberParam(d.member, i, arg.name)
-		if !ok || arg.unpack || arg.typ.IsNil() || !a.anyOf(a.arena.Import(p.Type()), func(t types.Type) bool { return isCallable(t) || plainClosure(t) }) {
+		if !ok || !a.handsCallback(d.member, i, arg) {
 			continue
 		}
 		atOnce := a.callsAtOnce(d, p)

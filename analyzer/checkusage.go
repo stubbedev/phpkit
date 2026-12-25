@@ -57,17 +57,52 @@ func (a *Analyzer) classUsed(k codex.Class, at ast.Span) {
 }
 
 func (a *Analyzer) deprecatedClass(target classTarget, ref ast.Expr) {
-	k := target.class
-	if !a.enabled.has(DeprecatedUsage) || k == (codex.Class{}) || k.Decl().Kind() == symbols.Trait || codex.ClassKeyword(ref, a.src.Text) || strings.EqualFold(k.Name(), a.src.In.Self) {
+	if !codex.ClassKeyword(ref, a.src.Text) {
+		a.deprecatedClassNamed(target.class, ref.Span())
+	}
+}
+
+func (a *Analyzer) deprecatedClassNamed(k codex.Class, at ast.Span) {
+	if !a.enabled.has(DeprecatedUsage) || k == (codex.Class{}) || k.Decl().Kind() == symbols.Trait || strings.EqualFold(k.Name(), a.src.In.Self) {
 		return
 	}
 	if k.Decl().Doc()&codex.Deprecated != 0 && !a.deprecatedOnlyHere(k.Decl().File()) {
-		a.report(named(DeprecatedUsage, ref.Span(), k.Name()))
+		a.report(named(DeprecatedUsage, at, k.Name()))
 	}
 }
 
 func (a *Analyzer) memberUsed(k codex.Class, look codex.Lookup, at ast.Span) {
 	a.used(usage{doc: look.Member().Doc(), file: look.Member().File(), owner: look.Declaring().Name(), what: subject{class: k.Name(), name: look.Name()}}, at)
+}
+
+func (a *Analyzer) deprecatedCallbacks(m codex.Member, args []argument) {
+	if !a.reports(codes(DeprecatedUsage)) {
+		return
+	}
+	for i, arg := range args {
+		if a.handsCallback(m, i, arg) {
+			a.deprecatedCallback(arg.typ, arg.span)
+		}
+	}
+}
+
+func (a *Analyzer) deprecatedCallback(callable types.Type, at ast.Span) {
+	if !a.reports(codes(DeprecatedUsage)) || callable.IsNil() {
+		return
+	}
+	c, ok := a.namedCallee(callable)
+	if !ok {
+		return
+	}
+	if pairsClassName(callable) {
+		a.deprecatedClassNamed(c.class, at)
+	}
+	a.used(usage{doc: c.member.Doc() & codex.Deprecated, file: c.member.File(), owner: c.member.Name(), what: subject{class: c.origin().Class, name: c.member.Name()}}, at)
+}
+
+func pairsClassName(callable types.Type) bool {
+	target, _, ok := callableParts(callable)
+	return !ok || isTextLiteral(target)
 }
 
 func (a *Analyzer) deprecatedFunctionCall(fn codex.Member, args []argument, at ast.Span) {

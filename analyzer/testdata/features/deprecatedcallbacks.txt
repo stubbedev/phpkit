@@ -1,0 +1,20 @@
+43:23 [8.2, 8.3, 8.4, 8.5, 8.6] deprecated-usage utf8_encode is deprecated
+44:23 [8.2, 8.3, 8.4, 8.5, 8.6] deprecated-usage utf8_encode is deprecated
+45:23 [8.2, 8.3, 8.4, 8.5, 8.6] deprecated-usage utf8_decode is deprecated
+46:23 [8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] deprecated-usage outdated is deprecated
+47:23 [8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] deprecated-usage Callbacks::still is deprecated
+48:23 [8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] deprecated-usage Callbacks::still is deprecated
+49:23 [8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] deprecated-usage Callbacks::still is deprecated
+50:23 [8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] deprecated-usage Callbacks::moving is deprecated
+51:23 [8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] deprecated-usage Outdated is deprecated
+52:24 [8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] deprecated-usage Outdated is deprecated
+53:24 [8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] deprecated-usage Outdated is deprecated
+54:28 [8.2, 8.3, 8.4, 8.5, 8.6] deprecated-usage utf8_encode is deprecated
+55:34 [8.2, 8.3, 8.4, 8.5, 8.6] deprecated-usage utf8_encode is deprecated
+56:35 [8.2, 8.3, 8.4, 8.5, 8.6] deprecated-usage utf8_encode is deprecated
+57:20 [8.2, 8.3, 8.4, 8.5, 8.6] deprecated-usage utf8_encode is deprecated
+58:35 [8.2, 8.3, 8.4, 8.5, 8.6] deprecated-usage utf8_encode is deprecated
+59:67 [8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] deprecated-usage outdated is deprecated
+60:13 [8.2, 8.3, 8.4, 8.5, 8.6] deprecated-usage utf8_decode is deprecated
+61:13 [8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] deprecated-usage Callbacks::still is deprecated
+64:13 [8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] redundant-condition is_callable('utf8_encode') is always true

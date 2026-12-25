@@ -432,7 +432,7 @@ func (a *Analyzer) takesCallback(m codex.Member) bool {
 		if p.Doc()&codex.LaterInvoked != 0 {
 			continue
 		}
-		if a.anyOf(a.arena.Import(p.Type()), func(t types.Type) bool { return t.Kind() == types.KindCallable || plainClosure(t) }) {
+		if a.takesCallable(p) {
 			return true
 		}
 	}
