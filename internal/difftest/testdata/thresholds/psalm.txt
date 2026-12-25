@@ -72,6 +72,7 @@ precision possibly-invalid-throw 1.000
 precision non-nullable-coalesce 1.000
 precision absent-coalesced-offset 1.000
 precision invalid-param-default 1.000
+precision invalid-property-default 1.000
 precision template-argument-out-of-bound 1.000
 precision invalid-array-offset 1.000
 precision possibly-invalid-array-offset 1.000
