@@ -76,7 +76,33 @@ func (a *Analyzer) declaresCoerced(returned []types.Type) bool {
 	if a.quiet > 0 || !a.enabled.has(MixedReturnCoercion) || !a.declaresReturn() || slices.ContainsFunc(returned, holdsUnknown) || a.dependsOnItself() {
 		return false
 	}
-	return a.coercionOf(a.declaredReturn(), a.arena.Union(returned...)) == coerced
+	return a.coercionOf(a.declaredReturn(), a.keyedAs(a.declaredReturn(), a.arena.Union(returned...))) == coerced
+}
+
+func (a *Analyzer) keyedAs(declared, returned types.Type) types.Type {
+	return a.arena.Map(returned, func(made types.Type) (types.Type, bool) {
+		if !made.Instance() {
+			return made, made.Kind() == types.KindNamed
+		}
+		for atom := range declared.Atoms() {
+			if !sameGeneric(atom, made) {
+				continue
+			}
+			return a.withElems(made, func(args []types.Type) types.Type {
+				for i, arg := range args {
+					if isArrayKey(arg) {
+						args[i] = atom.At(i)
+					}
+				}
+				return a.arena.Instance(made.Class(), args...)
+			}), true
+		}
+		return made, true
+	})
+}
+
+func sameGeneric(x, y types.Type) bool {
+	return x.Kind() == types.KindNamed && y.Kind() == types.KindNamed && x.Len() == y.Len() && strings.EqualFold(x.Class(), y.Class())
 }
 
 func holdsUnknown(t types.Type) bool {
@@ -126,10 +152,10 @@ func (a *Analyzer) partCoercion(declared, given types.Type) coercion {
 		return coerced
 	case isArray(given):
 		return a.arrayCoercion(declared, given)
+	case given.Kind() == types.KindNamed && a.anyOf(declared, func(d types.Type) bool { return a.coercesArguments(d, given) }):
+		return a.argumentCoercion(declared, given)
 	case a.accepts(declared, given) == acceptsNone || a.check.Intersect(a.arena, declared, given).Kind() == types.KindNever:
 		return mismatched
-	case given.Kind() == types.KindNamed:
-		return a.argumentCoercion(declared, given)
 	}
 	return fitting
 }
@@ -144,14 +170,16 @@ func (a *Analyzer) argumentCoercion(declared, given types.Type) coercion {
 }
 
 func (a *Analyzer) coercesArguments(declared, given types.Type) bool {
-	if declared.Kind() != types.KindNamed || declared.Len() != given.Len() || !strings.EqualFold(declared.Class(), given.Class()) {
+	if !sameGeneric(declared, given) {
 		return false
 	}
 	worst := fitting
 	for i := range declared.Len() {
-		if part := given.At(i); !a.anyOf(part, isArrayKey) {
-			worst = max(worst, a.coercionOf(declared.At(i), part))
+		want, got := declared.At(i), given.At(i)
+		if isTemplate(want) && isTemplate(got) && !sameTemplate(want, got) {
+			return false
 		}
+		worst = max(worst, a.coercionOf(want, got))
 	}
 	return worst == coerced
 }

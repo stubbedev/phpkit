@@ -70,9 +70,17 @@ closurereturns.php:66:12 invalid-argument argument $string of strlen expects str
 closurereturns.php:70:12 invalid-argument argument $string of strlen expects string, 1 given
 coercedarguments.php:29:9 mixed-return-coercion CoercedArguments::item returns Promised<mixed, mixed>, and nothing shows that it is the declared Promised<CoercedArguments, mixed>
 coercedarguments.php:25:8 mixed-return-coercion CoercedArguments::item returns Promised<mixed, mixed>, and nothing shows that it is the declared Promised<CoercedArguments, mixed>
+coercedarguments.php:47:9 mixed-return-coercion CoercedArguments::keyed returns Listed<array-key, CoercedArguments>, and nothing shows that it is the declared Listed<string, CoercedArguments>
+coercedarguments.php:43:8 mixed-return-coercion CoercedArguments::keyed returns Listed<array-key, CoercedArguments>, and nothing shows that it is the declared Listed<string, CoercedArguments>
 coercedarguments.php:56:30 mixed-argument-coercion argument $promise of CoercedArguments::stated expects Promised<CoercedArguments, mixed>, and nothing shows that Promised<mixed, mixed> is one
 coercedarguments.php:68:17 mixed-return-coercion function returns Promised<mixed, mixed>, and nothing shows that it is the declared Promised<CoercedArguments, mixed>
 coercedarguments.php:66:17 mixed-return-coercion function returns Promised<mixed, mixed>, and nothing shows that it is the declared Promised<CoercedArguments, mixed>
+constructedkeys.php:37:9 mixed-return-coercion ConstructedKeys::constructed returns KeyedItems<array-key, string>, and nothing shows that it is the declared KeyedItems<int, string>
+constructedkeys.php:48:9 mixed-return-coercion ConstructedKeys::held returns KeyedItems<array-key, string>, and nothing shows that it is the declared KeyedItems<int, string>
+constructedkeys.php:75:9 invalid-return-statement ConstructedKeys::unknown returns KeyedItems<array-key, mixed>, declared KeyedItems<int, string>
+constructedkeys.php:71:8 mixed-return-coercion ConstructedKeys::unknown returns KeyedItems<array-key, mixed>, and nothing shows that it is the declared KeyedItems<int, string>
+constructedkeys.php:84:9 mixed-return-coercion ConstructedKeys::handedOn returns KeyedItems<array-key, string>, and nothing shows that it is the declared KeyedItems<int, string>
+constructedkeys.php:80:8 mixed-return-coercion ConstructedKeys::handedOn returns KeyedItems<array-key, string>, and nothing shows that it is the declared KeyedItems<int, string>
 declaredclosures.php:14:13 possibly-invalid-return-statement function returns string|false, declared string
 declaredclosures.php:9:49 invalid-return-declaration function declares the return type string but returns string|false
 declaredclosures.php:20:49 possibly-invalid-return-statement fn returns int<0, max>|false, declared int
