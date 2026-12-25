@@ -41,7 +41,8 @@ const (
 RUN . /etc/os-release \
  && if [ "$VERSION_CODENAME" = bullseye ]; then sed -i "s|deb.debian.org/debian-security|archive.debian.org/debian-security|" /etc/apt/sources.list; fi \
  && apt-get update \
- && apt-get install -y --no-install-recommends libgmp-dev libicu-dev libonig-dev libpng-dev libxml2-dev libzip-dev \
+ && apt-get install -y --no-install-recommends libgmp-dev libicu-dev libonig-dev libpng-dev libssl-dev libxml2-dev libzip-dev \
+ && docker-php-ext-configure ftp "$(php -r 'echo PHP_VERSION_ID < 80400 ? "--with-openssl-dir=/usr" : "--with-ftp-ssl";')" \
  && docker-php-ext-install -j"$(nproc)" $(for e in bcmath calendar exif ftp gd gettext gmp intl mbstring mysqli pcntl pdo_mysql shmop soap sockets sysvmsg sysvsem sysvshm zip; do php -r "exit(extension_loaded('$e') ? 1 : 0);" && echo "$e"; done) \
  && if [ -e "$(php-config --extension-dir)/opcache.so" ]; then docker-php-ext-enable opcache; fi
 `

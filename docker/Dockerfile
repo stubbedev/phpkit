@@ -37,6 +37,7 @@ COPY pie-source /usr/local/bin/pie-source
 FROM base AS bundled
 RUN docker-php-ext-configure gd --with-avif --with-freetype --with-jpeg --with-webp --with-xpm \
  && docker-php-ext-configure dba --with-lmdb \
+ && docker-php-ext-configure ftp --with-ftp-ssl \
  && docker-php-ext-configure pdo_odbc --with-pdo-odbc=unixODBC,/usr \
  && docker-php-ext-configure ldap --with-ldap-sasl --with-libdir=lib/$(uname -m)-linux-gnu \
  && docker-php-ext-configure pdo_dblib --with-libdir=lib/$(uname -m)-linux-gnu \

@@ -5774,6 +5774,9 @@ ruledoutclasses.php:241:43 redundant-condition $this->function instanceof IR is 
 ruledoutclasses.php:254:28 redundant-condition $this->function instanceof S is always true
 ruledoutclasses.php:281:9 non-boolean-condition if expects a boolean, RuledOutClasses\T|string|null given
 ruledoutclasses.php:308:14 unread-variable variable $other is never read
+securedftp.php:18:5 possibly-invalid-return-statement SecuredFtp\unchecked returns FTP\Connection|false, declared FTP\Connection
+securedftp.php:23:21 invalid-argument argument $hostname of ftp_ssl_connect expects string, int given
+securedftp.php:24:5 too-few-arguments ftp_ssl_connect expects at least 1 arguments, 0 given
 sentclosures.php:22:3 missing-iterable-value-type Sentclosures\C::q has parameter $x with no value type in iterable type array
 sentclosures.php:6:79 unread-property private property Sentclosures\C::$sb is never read
 sentclosures.php:8:91 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string given
