@@ -3200,7 +3200,9 @@ func (a *Analyzer) methodCallNamed(m ast.MethodCall, object, named types.Type, l
 		return a.firstClass()
 	}
 	return a.eachName(named, func(name string) types.Type {
-		return a.onObjects(a.receiverNamed(m, name, object, s), m.Nullsafe(), m.Span(), access{kind: methodAccess, name: name, args: args, at: m.Span(), linked: linked}, s)
+		receiver := a.receiverNamed(m, name, object, s)
+		foundByName := receiver != object && a.anyOf(receiver, isAnyObject)
+		return a.onObjects(receiver, m.Nullsafe(), m.Span(), access{kind: methodAccess, name: name, args: args, at: m.Span(), linked: linked, guarded: foundByName}, s)
 	})
 }
 
@@ -3215,6 +3217,8 @@ func (a *Analyzer) receiverNamed(m ast.MethodCall, name string, object types.Typ
 	defer func() { a.quiet-- }()
 	return a.expr(m.Object(), as)
 }
+
+func isAnyObject(t types.Type) bool { return t.Kind() == types.KindObject }
 
 func constantNames(t types.Type) types.Type {
 	for atom := range t.Atoms() {
@@ -3377,7 +3381,7 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 		return ok && x.has(k)
 	}))
 	partly := a.strict&StrictMaybes == 0 && a.refusedBySome(a.typeBuf[mark:end], x)
-	if !loose && (x.kind.calls() || a.undefinedRead != issetRead) && a.uncallableUnion(a.typeBuf[mark:end], x) {
+	if !loose && (x.kind.calls() || a.undefinedRead == definedRead) && a.uncallableUnion(a.typeBuf[mark:end], x) {
 		a.report(typed(c.invalid, at, x.name, x.describing(object)))
 		return types.Type{}
 	}
@@ -3462,6 +3466,9 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 		}
 		if !ok {
 			if atom.Kind() == types.KindIntersection && a.missingOnEveryPart(atom, x) {
+				if loose {
+					continue
+				}
 				if unchecked {
 					a.report(typed(c.possiblyNull, at, x.name, x.describing(object)))
 				} else {
@@ -3652,7 +3659,7 @@ func (a *Analyzer) uncallableUnion(atoms []types.Type, x access) bool {
 	uncallable := false
 	for _, atom := range atoms {
 		switch {
-		case atom.Kind() == types.KindNull, atom.Kind() == types.KindObject && a.strict&StrictMaybes != 0:
+		case atom.Kind() == types.KindNull, atom.Kind() == types.KindObject:
 		case notObject(atom.Kind()), x.kind.calls() && isStdClass(atom), atom.Kind() == types.KindCallable && atom.Form() != types.Closure:
 			uncallable = true
 		case atom.Kind() == types.KindNamed || atom.Kind() == types.KindEnumCase:

@@ -110,6 +110,66 @@ arraykeytests.php:13:150 invalid-argument argument $type of Agreed\shown expects
 arraykeytests.php:13:184 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{jpeg: 2, png: 3, gif: 1} given
 arraykeytests.php:13:226 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{1: 'b', 2: 'c'} given
 arraykeytests.php:13:296 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{jpeg: 2, png: 3, gif: 1, jpg: 2} given
+arraysorobjects.php:4:75 invalid-property-access property $scan accessed on array<string, mixed>|object
+arraysorobjects.php:4:85 invalid-method-call method foo() called on array<string, mixed>|object
+arraysorobjects.php:4:96 invalid-property-access property $w accessed on array<string, mixed>|object
+arraysorobjects.php:5:70 possibly-invalid-property-access property $x accessed on Agreed\Arraysorobjects\P|array<string, mixed>, which might not be an object
+arraysorobjects.php:5:82 possibly-invalid-method-call method m() called on Agreed\Arraysorobjects\P|array<string, mixed>, which might not be an object
+arraysorobjects.php:6:61 invalid-property-access property $x accessed on object|string
+arraysorobjects.php:6:73 invalid-method-call method m() called on object|string
+arraysorobjects.php:7:67 invalid-property-access property $x accessed on class-string|object
+arraysorobjects.php:7:79 invalid-method-call method m() called on class-string|object
+arraysorobjects.php:8:53 possibly-invalid-property-access property $x accessed on Agreed\Arraysorobjects\P|int, which might not be an object
+arraysorobjects.php:8:65 possibly-invalid-method-call method m() called on Agreed\Arraysorobjects\P|int, which might not be an object
+arraysorobjects.php:9:1 missing-iterable-value-type Agreed\Arraysorobjects\a6 has parameter $c with no value type in iterable type array
+arraysorobjects.php:9:43 invalid-property-access property $x accessed on array|object
+arraysorobjects.php:9:55 invalid-method-call method m() called on array|object
+arraysorobjects.php:10:44 invalid-property-access property $x accessed on object|string
+arraysorobjects.php:10:56 invalid-method-call method m() called on object|string
+arraysorobjects.php:11:59 possibly-null-property-access property $x accessed on object|null, which might be null
+arraysorobjects.php:11:71 possibly-null-method-call method m() called on object|null, which might be null
+arraysorobjects.php:12:31 missing-iterable-value-type Agreed\Arraysorobjects\a9 has parameter $c with no value type in iterable type array
+arraysorobjects.php:12:60 invalid-property-access property $x accessed on array|object
+arraysorobjects.php:12:72 invalid-method-call method m() called on array|object
+arraysorobjects.php:13:60 invalid-property-access property $x accessed on bool|object
+arraysorobjects.php:13:72 invalid-method-call method m() called on bool|object
+arraysorobjects.php:14:91 invalid-property-access property $x accessed on array<mixed, mixed>|object
+arraysorobjects.php:14:103 invalid-method-call method m() called on array<mixed, mixed>|object
+arraysorobjects.php:15:62 invalid-property-access property $x accessed on object|scalar
+arraysorobjects.php:15:74 invalid-method-call method m() called on object|scalar
+arraysorobjects.php:16:66 possibly-invalid-property-access property $x accessed on Agreed\Arraysorobjects\P|class-string<Agreed\Arraysorobjects\P>, which might not be an object
+arraysorobjects.php:16:78 possibly-invalid-method-call method m() called on Agreed\Arraysorobjects\P|class-string<Agreed\Arraysorobjects\P>, which might not be an object
+arraysorobjects.php:17:31 missing-iterable-value-type Agreed\Arraysorobjects\b1 has parameter $c with no value type in iterable type array
+arraysorobjects.php:17:124 possibly-invalid-argument argument $object_or_class of method_exists expects object|string, array|object given
+arraysorobjects.php:17:172 possibly-invalid-argument argument $object_or_class of property_exists expects object|string, array|object given
+arraysorobjects.php:17:189 invalid-property-access property $z accessed on array|object
+arraysorobjects.php:17:233 non-existent-property property object::$k does not exist
+arraysorobjects.php:18:33 missing-iterable-value-type Agreed\Arraysorobjects\b2 has parameter $c with no value type in iterable type array
+arraysorobjects.php:18:62 invalid-property-access property $x accessed on array|object
+arraysorobjects.php:19:59 mixed-property-access property $x accessed on mixed
+arraysorobjects.php:19:93 mixed-method-call method m() called on mixed
+arraysorobjects.php:20:31 missing-iterable-value-type Agreed\Arraysorobjects\b4 has parameter $c with no value type in iterable type array
+arraysorobjects.php:20:55 invalid-property-access property $n accessed on array|object
+arraysorobjects.php:20:68 invalid-property-access property $v accessed on array|object
+arraysorobjects.php:20:82 unused-expression the result of this expression is not used
+arraysorobjects.php:21:41 missing-iterable-value-type Agreed\Arraysorobjects\b5 has parameter $c with no value type in iterable type array
+arraysorobjects.php:21:70 possibly-invalid-property-access property $x accessed on array|object{x: int}, which might not be an object
+arraysorobjects.php:21:82 non-existent-property property object{x: int}::$y does not exist
+arraysorobjects.php:22:1 missing-parameter-type Agreed\Arraysorobjects\a has parameter $h with no type
+arraysorobjects.php:22:59 invalid-method-call method handle() called on class-string|object
+arraysorobjects.php:23:1 missing-parameter-type Agreed\Arraysorobjects\b has parameter $h with no type
+arraysorobjects.php:23:1 missing-parameter-type Agreed\Arraysorobjects\b has parameter $c with no type
+arraysorobjects.php:23:86 invalid-method-call method handle() called on class-string|object
+arraysorobjects.php:23:100 invalid-method-call method handle() called on class-string|object
+arraysorobjects.php:25:1 missing-parameter-type Agreed\Arraysorobjects\c has parameter $c with no type
+arraysorobjects.php:25:86 invalid-method-call method __invoke() called on object|string
+arraysorobjects.php:25:86 invalid-method-call method handle() called on class-string|object
+arraysorobjects.php:25:132 invalid-method-call method zip() called on class-string|object
+arraysorobjects.php:25:143 invalid-method-call method zap() called on class-string|object
+arraysorobjects.php:25:188 invalid-method-call method zup() called on class-string|object
+arraysorobjects.php:26:1 missing-parameter-type Agreed\Arraysorobjects\d has parameter $h with no type
+arraysorobjects.php:26:62 invalid-method-call method zip() called on object|string
+arraysorobjects.php:26:116 invalid-method-call method zip() called on class-string|object
 assignedcalls.php:7:39 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string|null given
 assignedcalls.php:7:74 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string|null given
 assignedcalls.php:10:37 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string|null given

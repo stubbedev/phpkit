@@ -241,6 +241,9 @@ comparisons.php:44:10 invalid-comparison == compares float with array
 comparisons.php:44:10 impossible-condition $float == $array is always false
 comparisons.php:46:10 impossible-condition $intOrString == $array is always false
 comparisons.php:16:1 void-without-effects App\Comparisons\numbers returns nothing and has no effects
+intersectionparts.php:13:38 non-existent-method method Loose\Intersectionparts\Statement&Loose\Intersectionparts\Rows::toArray() does not exist
+intersectionparts.php:17:87 invalid-method-call method __invoke() called on array<int>|object
+intersectionparts.php:17:97 invalid-method-call method __invoke() called on array<int>|object
 issetoffsets.php:22:39 invalid-array-access offset 1 accessed on Loose\IssetOffsets\Sealed
 issetoffsets.php:22:58 invalid-array-access offset 1 accessed on Loose\IssetOffsets\Sealed
 issetoffsets.php:23:20 invalid-array-access offset 1 accessed on Closure
