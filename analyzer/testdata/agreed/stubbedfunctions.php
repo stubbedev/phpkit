@@ -10,3 +10,8 @@ function errors(int $n): void {
     \Agreed\shown(sqlsrv_errors($n));
     \Agreed\shown(sqlsrv_errors(7));
 }
+function lengths($bz): void {
+    \Agreed\shown(bzread($bz, 512));
+    bzread($bz, 0);
+    bzread($bz, -1);
+}

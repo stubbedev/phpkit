@@ -1549,6 +1549,8 @@ stubbedfunctions.php:8:11 invalid-argument argument $errors of Agreed\Stubbedfun
 stubbedfunctions.php:9:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array|null given
 stubbedfunctions.php:10:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array|false|null given
 stubbedfunctions.php:11:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, false given
+stubbedfunctions.php:13:1 missing-parameter-type Agreed\Stubbedfunctions\lengths has parameter $bz with no type
+stubbedfunctions.php:14:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string|false given
 substrings.php:13:17 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{non-empty-string, non-empty-string, non-empty-string, non-falsy-string, non-falsy-string, non-empty-string, non-falsy-string, string, non-empty-string, string, string, string} given
 substrings.php:14:17 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{'', 'abc', 'b', 'b', '', 'bc', 'øå', 'ø', non-empty-string, '', 'a'|'x', string} given
 switchedclasses.php:14:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Switchedclasses\Node given

@@ -106,6 +106,30 @@ type narrower struct {
 	arena   *types.Arena
 }
 
+func (n narrower) refuted(d *decl, f *codex.File) int {
+	if d.fn == nil {
+		return 0
+	}
+	dropped := 0
+	for m := range f.Functions() {
+		accepting, ok := codex.Accepting(token.TextNone, m.Name())
+		if !ok {
+			continue
+		}
+		taken := slices.Collect(accepting.Params())
+		for i, p := range slices.Collect(m.Params()) {
+			if i < len(taken) && !p.DocType().IsNil() && !taken[i].DocType().IsNil() && n.widens(taken[i].DocType(), p.DocType()) {
+				dropped += d.fn.drop(roleParam, i)
+			}
+		}
+	}
+	return dropped
+}
+
+func (n narrower) widens(wide, narrow types.Type) bool {
+	return n.checker.Contains(wide, narrow) && !n.checker.Contains(narrow, wide)
+}
+
 func (n narrower) filter(d *decl, f *codex.File, at base) int {
 	dropped := 0
 	if d.fn != nil {

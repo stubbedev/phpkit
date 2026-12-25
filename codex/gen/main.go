@@ -150,7 +150,7 @@ func run(ctx context.Context, cacheDir string, out outDirs, log io.Writer) error
 	}
 	n := narrower{checker: types.NewChecker(cb), arena: types.NewArena()}
 	for i, d := range exts {
-		rep.narrowed += n.filter(d, extFiles[i], base{})
+		rep.narrowed += n.filter(d, extFiles[i], base{}) + n.refuted(d, extFiles[i])
 	}
 	b := newBase(scanned...)
 	methods, err := readStormMethods(jb, g, b.classes)
