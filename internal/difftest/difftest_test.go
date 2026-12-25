@@ -32,7 +32,7 @@ const (
 	refutedFile            = "testdata/refuted.txt"
 	refutedDir             = "testdata/refuted"
 	refutedHolds           = "true"
-	refutedScript          = `require_once $argv[1]; echo $path . "\t" . var_export(eval("?>" . $source), true) . "\n";`
+	refutedScript          = `require_once $argv[1]; echo $path . "\t" . var_export(eval(substr($source, strlen("` + token.TextOpenTag + `"))), true) . "\n";`
 	thresholdsDir          = "testdata/thresholds"
 	thresholdsGlob         = "*.txt"
 	thresholdsExt          = ".txt"
