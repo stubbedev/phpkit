@@ -169,6 +169,7 @@ func (a *Analyzer) stateWritten(key string, s *scope) {
 }
 
 func (a *Analyzer) outsideCalled(callable types.Type, s *scope) {
+	defer s.followAgain(s.valuesFollowed())
 	if !a.allOf(callable, pureCallable) {
 		a.anythingRan(s)
 		a.capturedWritten(s)
@@ -180,6 +181,7 @@ func (a *Analyzer) outsideCalled(callable types.Type, s *scope) {
 }
 
 func (a *Analyzer) handedOver(s *scope) {
+	defer s.followAgain(s.valuesFollowed())
 	a.anythingRan(s)
 	if a.fn.inClass && a.infersFromValidParts() {
 		a.ownPropertiesWritten(a.outsideWrites(), s)

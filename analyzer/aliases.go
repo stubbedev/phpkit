@@ -64,10 +64,12 @@ func (a *Analyzer) forgetMembers(s *scope, forgotten func(root, rest string) boo
 			}
 		}
 	}
+	kept := s.valuesFollowed()
 	for _, root := range roots {
 		s.mutateObject(root, func(rest string) bool { return readsMember(rest) && forgotten(root, rest) })
 	}
 	s.forgetWhere(readsStatic)
+	s.followAgain(kept)
 }
 
 func readsMember(rest string) bool { return strings.Contains(rest, pathSeparator) }

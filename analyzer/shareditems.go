@@ -12,9 +12,10 @@ import (
 )
 
 const (
-	everyItem  = token.TextNone
-	someItem   = string(rune(token.CharAsterisk))
-	itemSuffix = dimOpen + everyItem + dimClose
+	everyItem      = token.TextNone
+	someItem       = string(rune(token.CharAsterisk))
+	sharedValueKey = "\\shared\\"
+	itemSuffix     = dimOpen + everyItem + dimClose
 )
 
 func splitItem(key string) (array, item string, ok bool) {
@@ -85,6 +86,7 @@ func (s *scope) appendSharing(keys []string, key string) []string {
 			add(alias.key)
 		}
 		s.popAliasClass(class)
+		s.sharedWith(key, add)
 		if _, _, ok := splitItem(key); !ok {
 			continue
 		}
@@ -109,6 +111,43 @@ func (s *scope) share(from, to string, certain bool) {
 		}
 	}
 	s.linkObjects(from, to, certain && namesOne(from) && namesOne(to))
+	if readsMember(from) || readsMember(to) || readsStatic(from) || readsStatic(to) {
+		s.put(variable{name: s.arena.Text(sharedValueKey, token.TextVariablePrefix, from, objectAliasSeparator, token.TextVariablePrefix, to), path: true})
+	}
+}
+
+func (s *scope) valuesFollowed() []variable {
+	var followed []variable
+	for _, v := range s.vars {
+		if isValueStateKey(v.name) && (readsMember(v.name) || readsStatic(v.name)) {
+			followed = append(followed, v)
+		}
+	}
+	return followed
+}
+
+func (s *scope) followAgain(values []variable) {
+	for _, v := range values {
+		if s.find(v.name) < 0 {
+			s.vars = append(s.vars, v)
+		}
+	}
+}
+
+func (s *scope) sharedWith(key string, visit func(string)) {
+	for _, v := range s.vars {
+		rest, ok := strings.CutPrefix(v.name, sharedValueKey+token.TextVariablePrefix)
+		if !ok {
+			continue
+		}
+		from, to, _ := strings.Cut(rest, objectAliasSeparator+token.TextVariablePrefix)
+		if mayHoldOne(key, from) {
+			visit(to)
+		}
+		if mayHoldOne(key, to) {
+			visit(from)
+		}
+	}
 }
 
 func namesOne(key string) bool {
