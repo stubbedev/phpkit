@@ -1186,6 +1186,8 @@ func (a *Analyzer) checkPassed(c callee, args []argument, matched []pairing, at 
 	default:
 		if given, counted := countedArguments(args); counted {
 			a.checkArity(arityOf(c, given, at))
+		} else {
+			a.spreadArity(c, args, at)
 		}
 	}
 }
@@ -1206,6 +1208,50 @@ func countedArguments(args []argument) (int, bool) {
 		given += items
 	}
 	return given, true
+}
+
+func (a *Analyzer) spreadArity(c callee, args []argument, at ast.Span) {
+	if !a.reports(codes(UnprovenCall)) {
+		return
+	}
+	fewest, most := passedLengths(args)
+	for _, arg := range args {
+		if name, _, called := a.calledFunction(arg.value); arg.unpack && called && name == token.TextFuncGetArgs && !a.inClosure() {
+			fewest += int64(requiredParams(a.fn.member))
+		}
+	}
+	n := arityOf(c, len(args), at)
+	if fewest < int64(n.required) || most > int64(n.allowed) && c.member != (codex.Member{}) && a.cb.Builtin(c.member.File()) {
+		a.unprovenCall(c.subject.String(), at)
+	}
+}
+
+func passedLengths(args []argument) (fewest, most int64) {
+	for _, arg := range args {
+		if !arg.unpack {
+			fewest, most = fewest+1, most+1
+			continue
+		}
+		least, all := spreadLengths(arg.typ)
+		fewest, most = fewest+least, most+all
+	}
+	return fewest, most
+}
+
+func spreadLengths(t types.Type) (fewest, most int64) {
+	fewest = maxArrayItems
+	for atom := range t.Atoms() {
+		least, all := int64(0), int64(maxArrayItems)
+		if isArray(atom) {
+			count := itemCount(atom)
+			least = max(count.Min, 0)
+			if count.HasMax {
+				all = count.Max
+			}
+		}
+		fewest, most = min(fewest, least), max(most, all)
+	}
+	return fewest, most
 }
 
 func sealedLength(t types.Type) (int, bool) {
@@ -1262,10 +1308,6 @@ func (a *Analyzer) pairUnpacked(c callee, arg argument, at int) {
 	}
 	n := -1
 	for atom := range arg.typ.Atoms() {
-		if atom.Unsealed() {
-			n = 0
-			break
-		}
 		if n < 0 || atom.Len() < n {
 			n = atom.Len()
 		}

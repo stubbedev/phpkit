@@ -325,6 +325,7 @@ func (a *Analyzer) namedArguments(c callee, args []argument, pairs []pairing, at
 			a.report(Issue{Code: DuplicateArgument, Span: m.arg.span, subject: c.subject, name: m.param.name})
 		}
 	}
+	a.namedMaybe(c, args, pairs, at)
 	last := lastPassed(c.params, pairs)
 	for i, p := range c.params {
 		switch {
@@ -333,6 +334,27 @@ func (a *Analyzer) namedArguments(c callee, args []argument, pairs []pairing, at
 			a.report(Issue{Code: MissingArgument, Span: at, subject: c.subject, name: p.name})
 		case i < last && !p.def.IsNil() && isUnknown(p.def) && a.cb.Builtin(c.member.File()):
 			a.report(Issue{Code: SkippedArgument, Span: at, subject: c.subject, name: p.name})
+		}
+	}
+}
+
+func (a *Analyzer) namedMaybe(c callee, args []argument, pairs []pairing, at ast.Span) {
+	if !a.reports(codes(UnprovenCall)) {
+		return
+	}
+	for _, p := range c.params {
+		if p.flags&(symbols.Optional|symbols.Variadic) != 0 {
+			continue
+		}
+		for _, arg := range args {
+			if !arg.unpack {
+				continue
+			}
+			item := itemOf(arg.typ, a.arena.StringLit(p.name))
+			if !item.IsNil() && item.Optional() || !types.IsSealedShape(arg.typ) && !hasPair(pairs, p.name) {
+				a.unprovenCall(c.subject.String(), at)
+				return
+			}
 		}
 	}
 }

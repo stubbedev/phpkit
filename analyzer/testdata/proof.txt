@@ -444,6 +444,7 @@ hostile.php:166:22 possible-integer-overflow int + 1 can leave the integer range
 hostile.php:177:18 invalid-argument argument $f of Hostile\calls expects Closure(): int, Closure(): 'text' given
 hostile.php:182:21 invalid-named-argument Hostile\listHole has no parameter $x
 hostile.php:182:12 missing-argument Hostile\listHole is called without its required parameter $l
+hostile.php:188:12 unproven-call nothing shows that strtoupper accepts these arguments
 hostile.php:188:23 invalid-argument argument $string of strtoupper expects string, mixed given
 hostile.php:193:12 uncaught-error ArgumentCountError can be thrown here, and nothing catches or declares it
 hostile.php:199:12 uncastable-array-values argument #2 of implode expects an array of values castable to string, array{array{1}} given
@@ -930,6 +931,21 @@ splittexts.php:12:82 unproven-offset nothing shows that the offset 1 exists on l
 splittexts.php:13:90 unproven-offset nothing shows that the offset 1 exists on non-empty-list<string>
 splittexts.php:14:92 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 splittexts.php:17:117 unproven-offset nothing shows that the offset 1 exists on non-empty-list<string>
+spreadarguments.php:6:41 unproven-call nothing shows that SpreadArguments\two accepts these arguments
+spreadarguments.php:8:42 unproven-call nothing shows that SpreadArguments\two accepts these arguments
+spreadarguments.php:10:47 unproven-call nothing shows that SpreadArguments\two accepts these arguments
+spreadarguments.php:12:39 unproven-call nothing shows that SpreadArguments\two accepts these arguments
+spreadarguments.php:14:41 unproven-call nothing shows that SpreadArguments\two accepts these arguments
+spreadarguments.php:16:51 unproven-call nothing shows that SpreadArguments\two accepts these arguments
+spreadarguments.php:18:42 unproven-call nothing shows that strlen accepts these arguments
+spreadarguments.php:20:58 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+spreadarguments.php:22:53 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+spreadarguments.php:22:40 invalid-operand + on int and mixed
+spreadarguments.php:26:41 possible-integer-overflow int + int can leave the integer range and become a float
+spreadarguments.php:26:41 invalid-operand + on int and 1|non-empty-list<int>
+spreadarguments.php:26:41 possible-integer-overflow int + 1|non-empty-list<int> can leave the integer range and become a float
+spreadarguments.php:26:34 invalid-return-statement SpreadArguments\filled returns mixed, declared int
+spreadarguments.php:32:53 invalid-argument argument $a of SpreadArguments\two expects int, mixed given
 steppedgenerators.php:43:5 spent-value $this->g is left holding a generator that may have been iterated, and whatever reads it next cannot use that
 storedreferences.php:6:19 unread-property private property StoredReferences\Bus::$all is never read
 storedreferences.php:15:65 mixed-array-access offset 0 accessed on mixed
@@ -1060,6 +1076,7 @@ unsetproperties.php:56:22 missing-throws-docblock App\Proof\Unsets\Registry::nam
 usedgenerators.php:18:14 missing-throws-docblock UsedGenerators\twice can throw Exception, which it does not declare
 usedgenerators.php:27:20 missing-throws-docblock UsedGenerators\copied can throw Exception, which it does not declare
 usedgenerators.php:33:10 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+usedgenerators.php:33:10 unproven-call nothing shows that max accepts these arguments
 usedgenerators.php:33:10 mixed-conversion echo cannot convert mixed
 usedgenerators.php:34:25 missing-throws-docblock UsedGenerators\unpacked can throw Exception, which it does not declare
 usedgenerators.php:44:14 missing-throws-docblock UsedGenerators\aliased can throw Exception, which it does not declare
