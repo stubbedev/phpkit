@@ -1099,10 +1099,45 @@ final class Sync
 
 namespace Ds {
 
+/** @template TValue */
+class Deque
+{
+    /** @param callable(TValue): bool $callback */
+    public function filter(callable $callback) {}
+}
+
+/**
+ * @template TKey
+ * @template TValue
+ */
 class Map
 {
+    /** @param callable(TKey, TValue): bool $callback */
+    public function filter(callable $callback) {}
+
     /** @return array|\stdClass */
     public function jsonSerialize() {}
+}
+
+/** @template TValue */
+interface Sequence
+{
+    /** @param callable(TValue): bool $callback */
+    public function filter(callable $callback);
+}
+
+/** @template TValue */
+class Set
+{
+    /** @param callable(TValue): bool $predicate */
+    public function filter(callable $predicate) {}
+}
+
+/** @template TValue */
+class Vector
+{
+    /** @param callable(TValue): bool $callback */
+    public function filter(callable $callback) {}
 }
 }
 

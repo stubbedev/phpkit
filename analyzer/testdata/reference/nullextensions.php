@@ -79,3 +79,18 @@ function refusedDefaults($session, $statement, \PgSql\Connection $connection): v
     (new \Memcache())->getstats(null);
     (new \MemcachePool())->addserver('host', 11211, 0, true, null);
 }
+
+/**
+ * @param \Ds\Vector<int> $vector
+ * @param \Ds\Deque<int> $deque
+ * @param \Ds\Sequence<int> $sequence
+ * @param \Ds\Map<string, int> $map
+ * @param \Ds\Set<int> $set
+ */
+function filtersOfDs(\Ds\Vector $vector, \Ds\Deque $deque, \Ds\Sequence $sequence, \Ds\Map $map, \Ds\Set $set): int
+{
+    $refused = [$vector->filter(null), $deque->filter(null), $sequence->filter(null), $map->filter(null), $set->filter(null)];
+    $taken = [$vector->filter(), $map->filter(), $set->filter(static fn (int $value): bool => $value > 1), $vector->sorted(null)];
+
+    return count($refused) + count($taken);
+}

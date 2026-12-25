@@ -4743,6 +4743,11 @@ nullextensions.php:78:38 invalid-argument argument $flags of Memcache::set expec
 nullextensions.php:78:44 invalid-argument argument $exptime of Memcache::set expects int, null given
 nullextensions.php:79:33 invalid-argument argument $type of Memcache::getstats expects string, null given
 nullextensions.php:80:62 invalid-argument argument $weight of MemcachePool::addserver expects int, null given
+nullextensions.php:92:33 invalid-argument argument $callback of Ds\Vector::filter expects callable(int): bool, null given
+nullextensions.php:92:55 invalid-argument argument $callback of Ds\Deque::filter expects callable(int): bool, null given
+nullextensions.php:92:80 invalid-argument argument $callback of Ds\Sequence::filter expects callable(int): bool, null given
+nullextensions.php:92:100 invalid-argument argument $callback of Ds\Map::filter expects callable(string, int): bool, null given
+nullextensions.php:92:120 invalid-argument argument $predicate of Ds\Set::filter expects callable(int): bool, null given
 objectclassnames.php:23:9 redundant-condition $f::class !== G::class is always true
 objectclassnames.php:26:9 redundant-condition $f::class === F::class is always true
 objectclassnames.php:29:9 impossible-condition $g::class === F::class is always false
