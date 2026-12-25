@@ -2600,6 +2600,9 @@ func (a *Analyzer) bitwiseNot(atom types.Type) (types.Type, bool) {
 	if flags, ok := types.StringFlagsOf(atom); ok {
 		return a.arena.String(flags & types.NonEmpty), true
 	}
+	if isArrayKey(atom) {
+		return atom, true
+	}
 	if !isInt(atom) {
 		return a.arena.Int(), true
 	}

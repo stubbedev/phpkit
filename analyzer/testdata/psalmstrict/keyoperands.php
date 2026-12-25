@@ -13,6 +13,7 @@ function keys(array $counts, array $named, array $listed): void
         echo $key + 1;
         echo $count & $key;
         echo -$key;
+        echo $count & ~$key;
         if (is_int($key)) {
             echo $key + 1;
         }

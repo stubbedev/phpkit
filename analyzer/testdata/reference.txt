@@ -3216,7 +3216,7 @@ introspection.php:48:9 non-boolean-condition ! expects a boolean, list<string> g
 introspection.php:52:59 non-boolean-condition ! expects a boolean, int|false given
 introspection.php:54:26 non-numeric-operand + expects a number, int|false given
 introspection.php:57:93 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array-key given
-introspection.php:57:124 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
+introspection.php:57:124 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array-key given
 introspection.php:57:142 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int<0, 5> given
 introspection.php:60:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 introspection.php:62:16 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
@@ -6166,11 +6166,11 @@ unaryoperators.php:36:52 invalid-argument argument $values of PHPStan\dumpType e
 unaryoperators.php:37:66 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{1, 'q', 'r', 3} given
 unaryoperators.php:38:51 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<string> given
 unaryoperators.php:38:65 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<string> given
-unaryoperators.php:42:81 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
+unaryoperators.php:42:81 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array-key given
 unaryoperators.php:42:96 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int|string given
 unaryoperators.php:42:111 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string given
 unaryoperators.php:42:126 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
-unaryoperators.php:42:171 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
+unaryoperators.php:42:171 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array-key given
 unaryoperators.php:42:187 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
 unaryoperators.php:42:203 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
 unaryoperators.php:42:219 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int<0, 5> given

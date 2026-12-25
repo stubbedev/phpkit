@@ -290,7 +290,8 @@ keyoperands.php:13:14 invalid-operand + on array-key and 1
 keyoperands.php:14:14 invalid-operand & on int and array-key
 keyoperands.php:15:14 invalid-unary-operand unary - on array-key
 keyoperands.php:15:14 mixed-conversion echo cannot convert mixed
-keyoperands.php:21:14 invalid-operand * on string and 2
+keyoperands.php:16:14 invalid-operand & on int and array-key
+keyoperands.php:22:14 invalid-operand * on string and 2
 listsamongshapes.php:8:21 possibly-undefined-array-index offset 0 might not exist on array{string, int}|list<array{0: string, 1?: int}>
 looptests.php:7:13 non-boolean-condition && expects a boolean, string|null given
 looptests.php:10:12 non-boolean-condition && expects a boolean, ''|'0'|null given
