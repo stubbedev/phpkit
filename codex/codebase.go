@@ -51,6 +51,7 @@ type Codebase struct {
 	misses    int
 	users     map[string][]*class
 	traitUses map[string][]string
+	aliases   map[string]int
 	shadows   map[ClassLike]*class
 	visiting  []string
 	parents   []*class
@@ -67,7 +68,7 @@ func New(index *project.Index, version token.Version) *Codebase {
 // NewWithBuiltins creates a codebase on builtins a caller kept from an earlier
 // process, see DecodeBuiltins, instead of scanning them.
 func NewWithBuiltins(index *project.Index, builtins *File) *Codebase {
-	c := &Codebase{index: index, builtins: builtins, version: builtins.version, files: map[string]source{}, users: map[string][]*class{}, traitUses: map[string][]string{}}
+	c := &Codebase{index: index, builtins: builtins, version: builtins.version, files: map[string]source{}, users: map[string][]*class{}, traitUses: map[string][]string{}, aliases: map[string]int{}}
 	c.checkers.New = func() any { return types.NewChecker(c) }
 	c.read.Store(&classMap{})
 	return c
@@ -82,6 +83,7 @@ func (c *Codebase) Set(path string, f *File) []string {
 	c.indexTraitUses(key, old.file, f)
 	now := source{path: path, file: f, aliases: c.aliasKeys(path)}
 	c.files[key] = now
+	c.indexAliases(old.aliases, now.aliases)
 	return c.retrySupply(c.invalidateAll(old, now))
 }
 
@@ -111,6 +113,7 @@ func (c *Codebase) Remove(path string) []string {
 		return nil
 	}
 	delete(c.files, key)
+	c.indexAliases(old.aliases, nil)
 	c.dropShadows(old.file)
 	c.indexTraitUses(key, old.file, nil)
 	return c.retrySupply(c.invalidateAll(old, source{aliases: c.aliasKeys(path)}))
@@ -126,6 +129,17 @@ func (c *Codebase) aliasKeys(path string) []string {
 		keys = append(keys, token.ToLowerASCII(a.Name()))
 	}
 	return keys
+}
+
+func (c *Codebase) indexAliases(old, now []string) {
+	for _, key := range now {
+		c.aliases[key]++
+	}
+	for _, key := range old {
+		if c.aliases[key]--; c.aliases[key] == 0 {
+			delete(c.aliases, key)
+		}
+	}
 }
 
 func (c *Codebase) invalidateAll(sources ...source) []string {
@@ -1459,6 +1473,14 @@ func (c *Codebase) TraitUsersWithin(trait string, within func(path string) bool)
 	traits := []string{trait}
 	for next := 0; next < len(traits); next++ {
 		name := traits[next]
+		for alias := range c.aliases {
+			if len(c.traitUses[alias]) == 0 {
+				continue
+			}
+			if original, ok := c.decl(alias); ok && sameTrait(original.Name(), name) {
+				traits = withTrait(traits, alias)
+			}
+		}
 		var buf [keyBuffer]byte
 		for _, key := range c.traitUses[string(appendTraitKey(buf[:0], name))] {
 			src := c.files[key]
@@ -1473,9 +1495,7 @@ func (c *Codebase) TraitUsersWithin(trait string, within func(path string) bool)
 					out = append(out, TraitUser{Path: src.path, Class: k})
 					continue
 				}
-				if !slices.ContainsFunc(traits, func(seen string) bool { return sameTrait(seen, k.Name()) }) {
-					traits = append(traits, k.Name())
-				}
+				traits = withTrait(traits, k.Name())
 			}
 		}
 	}
@@ -1483,6 +1503,13 @@ func (c *Codebase) TraitUsersWithin(trait string, within func(path string) bool)
 		return cmp.Or(cmp.Compare(x.Path, y.Path), cmp.Compare(x.Class.Span().Start, y.Class.Span().Start))
 	})
 	return out
+}
+
+func withTrait(traits []string, name string) []string {
+	if slices.ContainsFunc(traits, func(seen string) bool { return sameTrait(seen, name) }) {
+		return traits
+	}
+	return append(traits, name)
 }
 
 func traitKey(name string) string { return token.ToLowerASCII(lexer.TrimLeadingSeparator(name)) }

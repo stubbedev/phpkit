@@ -97,6 +97,106 @@ absentkeys.php:22:5 unused-assignment value assigned to $i['a']['b'] is never re
 absentkeys.php:23:5 unused-assignment value assigned to $s[1]['b'] is never read
 absentkeys.php:24:5 unused-assignment value assigned to $l['c']['b'] is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+10:13 Shape::class => AliasedTraits\Shape::class
+10:27 'AliasedTraits\Form' => 'AliasedTraits\\Form'
+10:1 class_alias(Shape::class, 'AliasedTraits\Form') => bool
+10:1 enforced class_alias(Shape::class, 'AliasedTraits\Form')
+10:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+17:17 self::class => AliasedTraits\Original::class
+17:30 static::class => class-string<static(AliasedTraits\Original)>
+17:16 [self::class, static::class] => array{AliasedTraits\Original::class, class-string<static(AliasedTraits\Original)>}
+17:9 scope $this: $this(AliasedTraits\Original)
+22:16 'one' => 'one'
+22:9 scope $this: $this(AliasedTraits\Original)
+26:13 Named::class => AliasedTraits\Named::class
+26:27 'AliasedTraits\Labelled' => 'AliasedTraits\\Labelled'
+26:1 class_alias(Named::class, 'AliasedTraits\Labelled') => bool
+26:1 enforced class_alias(Named::class, 'AliasedTraits\Labelled')
+26:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+33:13 Deeper::class => AliasedTraits\Deeper::class
+33:28 'AliasedTraits\Lower' => 'AliasedTraits\\Lower'
+33:1 class_alias(Deeper::class, 'AliasedTraits\Lower') => bool
+33:1 enforced class_alias(Deeper::class, 'AliasedTraits\Lower')
+33:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+41:16 static::class => class-string<static(AliasedTraits\Original)>
+41:9 scope 
+45:13 Original::class => AliasedTraits\Original::class
+45:30 'AliasedTraits\Renamed' => 'AliasedTraits\\Renamed'
+45:1 class_alias(Original::class, 'AliasedTraits\Renamed') => bool
+45:1 enforced class_alias(Original::class, 'AliasedTraits\Renamed')
+45:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+51:16 1 => 1
+51:9 scope $this: $this(AliasedTraits\Square)
+55:13 Square::class => AliasedTraits\Square::class
+55:28 'AliasedTraits\Quad' => 'AliasedTraits\\Quad'
+55:1 class_alias(Square::class, 'AliasedTraits\Quad') => bool
+55:1 enforced class_alias(Square::class, 'AliasedTraits\Quad')
+55:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+60:16 $class => class-string<AliasedTraits\Original>
+60:12 new $class() => AliasedTraits\Original
+60:5 scope $class: class-string<AliasedTraits\Original>
+64:20 enforced Quad $quad
+64:32 enforced Square $square
+67:9 $quad => AliasedTraits\Square
+67:9 $quad::class => AliasedTraits\Square::class
+67:33 $square => AliasedTraits\Square
+67:23 get_class($square) => class-string<AliasedTraits\Square>
+67:43 $quad => AliasedTraits\Square
+67:43 $quad::class => AliasedTraits\Square::class
+67:60 Square::class => AliasedTraits\Square::class
+67:43 $quad::class === Square::class => true
+67:75 $square => AliasedTraits\Square
+67:75 $square::class => AliasedTraits\Square::class
+67:94 Quad::class => AliasedTraits\Quad::class
+67:75 $square::class === Quad::class => false
+67:117 $quad => AliasedTraits\Square
+67:107 get_class($quad) => class-string<AliasedTraits\Square>
+67:128 'AliasedTraits\Square' => 'AliasedTraits\\Square'
+67:107 get_class($quad) === 'AliasedTraits\Square' => bool
+68:31 Quad::class => AliasedTraits\Quad::class
+68:10 new \ReflectionClass(Quad::class) => ReflectionClass<AliasedTraits\Quad>
+68:9 (new \ReflectionClass(Quad::class))->getName() => class-string<AliasedTraits\Square>
+68:79 Renamed::class => AliasedTraits\Renamed::class
+68:58 new \ReflectionClass(Renamed::class) => ReflectionClass<AliasedTraits\Renamed>
+68:57 (new \ReflectionClass(Renamed::class))->name => class-string<AliasedTraits\Original>
+68:126 new Renamed() => AliasedTraits\Original
+68:104 new \ReflectionObject(new Renamed()) => ReflectionObject<AliasedTraits\Original>
+68:103 (new \ReflectionObject(new Renamed()))->getName() => class-string<AliasedTraits\Original>
+69:9 Renamed::kind() => string
+69:9 enforced Renamed::kind()
+69:27 Renamed::class => AliasedTraits\Renamed::class
+69:43 'kind' => 'kind'
+69:26 [Renamed::class, 'kind'] => array{AliasedTraits\Renamed::class, 'kind'}
+69:26 [Renamed::class, 'kind']() => string
+69:60 Original::class => AliasedTraits\Original::class
+69:54 named(Original::class) => AliasedTraits\Original
+69:54 enforced named(Original::class)
+69:84 Renamed::class => AliasedTraits\Renamed::class
+69:78 named(Renamed::class) => AliasedTraits\Original
+69:78 enforced named(Renamed::class)
+69:101 $square => AliasedTraits\Square
+69:101 $square instanceof Form => true
+69:126 $quad => AliasedTraits\Square
+69:126 $quad instanceof Shape => true
+66:12 [
+        $quad::class, get_class($square), $quad::class === Square::class, $square::class === Quad::class, get_class($quad) === 'AliasedTraits\Square',
+        (new \ReflectionClass(Quad::class))->getName(), (new \ReflectionClass(Renamed::class))->name, (new \ReflectionObject(new Renamed()))->getName(),
+        Renamed::kind(), [Renamed::class, 'kind'](), named(Original::class), named(Renamed::class), $square instanceof Form, $quad instanceof Shape,
+    ] => array{AliasedTraits\Square::class, class-string<AliasedTraits\Square>, true, false, bool, class-string<AliasedTraits\Square>, class-string<AliasedTraits\Original>, class-string<AliasedTraits\Original>, string, string, AliasedTraits\Original, AliasedTraits\Original, true, true}
+66:5 scope $quad: AliasedTraits\Square, $square: AliasedTraits\Square
+73:11 new Square() => AliasedTraits\Square
+73:25 new Quad() => AliasedTraits\Square
+73:1 reflected(new Square(), new Quad()) => array<mixed>
+73:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+74:2 new Renamed() => AliasedTraits\Original
+74:1 (new Renamed())->names() => array{class-string, class-string}
+74:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+aliasedtraits.php:22:9 invalid-return-statement AliasedTraits\Original::wrong returns 'one', declared int
+aliasedtraits.php:67:43 redundant-condition $quad::class === Square::class is always true
+aliasedtraits.php:67:75 impossible-condition $square::class === Quad::class is always false
+aliasedtraits.php:69:101 redundant-condition $square instanceof Form is always true
+aliasedtraits.php:69:126 redundant-condition $quad instanceof Shape is always true
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 5:18 enforced ?int $n
 5:27 enforced array $list
 7:10 1 => 1
