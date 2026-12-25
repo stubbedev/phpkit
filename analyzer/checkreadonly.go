@@ -32,9 +32,7 @@ type constructorRun struct {
 	class    string
 	property string
 	exposed  bool
-	// callsSettled says that no method the constructor calls on $this sets the
-	// property.
-	callsSettled bool
+	path     *constructorPath
 }
 
 func (u *memberUses) unsetByConstructor(p usedProperty) bool {
@@ -107,11 +105,15 @@ func (i *constructorRun) statement(statement ast.Stmt) initState {
 			return uninitialized
 		}
 	case ast.KindForeach:
-		if loop := ast.Narrow[ast.Foreach](statement); i.callsSettled && loop.Subject().Kind() == ast.KindVariable && i.touched(loop.Body().Node()) {
+		if loop := ast.Narrow[ast.Foreach](statement); i.path != nil && loop.Subject().Kind() == ast.KindVariable && i.touched(loop.Body().Node()) {
 			return uninitialized
 		}
 	case ast.KindReturn:
-		if i.untouched(statement.Node()) {
+		value := ast.Narrow[ast.Return](statement).Value()
+		if state := i.passes(value); state != uninitialized {
+			return state
+		}
+		if i.path != nil && codex.IsThis(value, i.a.src.Text) || i.untouched(statement.Node()) {
 			return leaves
 		}
 		return mayBeInitialized
@@ -120,11 +122,14 @@ func (i *constructorRun) statement(statement ast.Stmt) initState {
 		if e.Kind() == ast.KindThrow || e.Kind() == ast.KindExit {
 			return throwsOut
 		}
-		if value, ok := i.a.ownAssignment(statement, i.property); ok {
+		if value, ok := i.a.ownAssignment(statement, i.property); ok && !i.outside() {
 			if i.untouched(value.Node()) {
 				return initialized
 			}
 			return mayBeInitialized
+		}
+		if state := i.passes(e); state != uninitialized {
+			return state
 		}
 	}
 	if i.untouched(statement.Node()) {
@@ -143,7 +148,7 @@ func (i *constructorRun) unsets(statement ast.Unset) bool {
 }
 
 func (i *constructorRun) branches(branch ast.If) initState {
-	if !i.untouched(branch.Cond().Node()) {
+	if i.path != nil && i.mentioned(branch.Cond().Node()) || !i.untouched(branch.Cond().Node()) {
 		return mayBeInitialized
 	}
 	merged := i.branch(branch.Then())
@@ -161,19 +166,23 @@ func (i *constructorRun) branches(branch ast.If) initState {
 
 func (i *constructorRun) branch(body ast.Stmt) initState {
 	state := i.statement(body)
-	if state == uninitialized && mayNotReturn(body) {
+	if state == uninitialized && i.mayNotReturn(body) {
 		return mayBeInitialized
 	}
 	return state
 }
 
-func mayNotReturn(body ast.Stmt) bool {
+func (i *constructorRun) mayNotReturn(body ast.Stmt) bool {
 	if block, ok := ast.As[ast.Block](body); ok {
 		statements := block.Stmts()
-		return statements.Len() > 0 && mayNotReturn(statements.At(statements.Len()-1))
+		return statements.Len() > 0 && i.mayNotReturn(statements.At(statements.Len()-1))
 	}
 	e, ok := ast.As[ast.ExprStmt](body)
-	return ok && canThrow(e.Expr())
+	if !ok || !canThrow(e.Expr()) {
+		return false
+	}
+	look, own := i.callee(e.Expr().Node())
+	return !own || i.abandons(look)
 }
 
 func joinInitStates(x, y initState) initState {
@@ -192,7 +201,7 @@ func joinInitStates(x, y initState) initState {
 
 func (i *constructorRun) fetches(n ast.Node) bool {
 	fetch, ok := ast.As[ast.PropertyFetch](n)
-	if !ok || !codex.IsThis(fetch.Object(), i.a.src.Text) {
+	if !ok || i.outside() || !codex.IsThis(fetch.Object(), i.a.src.Text) {
 		return false
 	}
 	name, named := codex.MemberName(fetch.Name(), i.a.src.Text)
@@ -239,13 +248,17 @@ func (i *constructorRun) touched(root ast.Node) bool {
 				return false
 			}
 		case ast.KindMethodCall:
-			if i.callsSettled {
-				settled = ast.Narrow[ast.MethodCall](n).Object().ID()
+			if i.path != nil {
+				found, settled = found || i.sets(n), ast.Narrow[ast.MethodCall](n).Object().ID()
 			}
 		case ast.KindVariable:
 			found = found || n.ID() != settled && ast.VariableName(src, ast.Narrow[ast.Variable](n)) == token.TextThis
 		case ast.KindStaticCall:
-			found = found || !codex.ParentNamed(ast.Narrow[ast.StaticCall](n).Class(), i.a.src)
+			if _, own := i.callee(n); own {
+				found = found || i.sets(n)
+			} else {
+				found = found || !codex.ParentNamed(ast.Narrow[ast.StaticCall](n).Class(), i.a.src)
+			}
 		case ast.KindAssign:
 			found = found || i.mentioned(ast.Narrow[ast.Assign](n).Target().Node())
 		case ast.KindUnset:

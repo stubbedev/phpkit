@@ -36,7 +36,7 @@ func (a *Analyzer) initializationCheck(e ast.Expr, s *scope) {
 
 var initializationCodes = codes(UninitializedProperty, UnsetProperty)
 
-func (a *Analyzer) uninitializedProperties(k codex.Class, members ast.Nodes[ast.Member], head ast.Span) {
+func (a *Analyzer) uninitializedProperties(k codex.Class, head ast.Span) {
 	if !a.reports(initializationCodes) || k.Decl().Kind() != symbols.Class || !a.initializable(k) || !a.ancestorsKnown(k) {
 		return
 	}
@@ -45,18 +45,17 @@ func (a *Analyzer) uninitializedProperties(k codex.Class, members ast.Nodes[ast.
 	if constructed && constructor.Member().Flags()&symbols.Abstract != 0 || k.Decl().Flags()&symbols.Abstract != 0 && !own {
 		return
 	}
-	run := constructorReach{class: k, sealed: a.cb.Final(k.Name()), ownOnly: a.awaitsPrivately(k), followed: a.reachBuf[:0]}
+	run := constructorReach{a: a, class: k, sealed: a.cb.Final(k.Name()), ownOnly: a.awaitsPrivately(k), followed: a.reachBuf[:0]}
 	defer func() { a.reachBuf = run.followed }()
 	if constructed = constructed && !a.cb.Builtin(constructor.Declaring().File()); constructed {
 		run.follow(constructor)
 	}
-	body, _ := a.ownConstructor(k, members)
 	for look := range k.Members() {
 		m := look.Member()
 		if awaits := a.awaitsValue(look) || own && run.leavesPromoted(look); m.Kind() != symbols.Property || !awaits {
 			continue
 		}
-		if run.writes(look) && (body.IsNil() || run.writesBesides(constructor.Member(), look) || !a.skips(body, look)) {
+		if run.writes(look) && !a.skips(&run, constructor, look) {
 			continue
 		}
 		switch declared := look.Declaring().Name() == k.Name(); {
@@ -77,11 +76,11 @@ func (a *Analyzer) initializable(k codex.Class) bool {
 // skips tells whether the constructor can end without setting the property. A
 // private property that is unset where it returns early may be one that the class
 // only reads once it is set.
-func (a *Analyzer) skips(constructor ast.Block, property codex.Lookup) bool {
+func (a *Analyzer) skips(reach *constructorReach, constructor, property codex.Lookup) bool {
 	a.quiet++
 	defer func() { a.quiet-- }()
-	run := constructorRun{a: a, property: property.Name(), callsSettled: true}
-	state := run.run(constructor.Stmts())
+	run := constructorRun{a: a, property: property.Name(), path: &constructorPath{reach: reach, look: property, left: map[codex.Member]initState{}, abandoned: map[codex.Member]bool{}}}
+	state := run.called(constructor)
 	return state == uninitialized || state == leaves && property.Visibility() != symbols.Private
 }
 
@@ -139,6 +138,7 @@ func (a *Analyzer) initializesProperties() bool {
 }
 
 type constructorReach struct {
+	a        *Analyzer
 	class    codex.Class
 	sealed   bool
 	ownOnly  bool
@@ -151,7 +151,7 @@ type reachedMethod struct {
 }
 
 func (r *constructorReach) sets(m reachedMethod, property codex.Lookup) bool {
-	if property.Visibility() == symbols.Private && m.of.Kind() != symbols.Trait && m.of.Name() != r.class.Name() {
+	if r.outside(m.of, property) {
 		return false
 	}
 	for name := range m.member.Writes() {
@@ -160,6 +160,10 @@ func (r *constructorReach) sets(m reachedMethod, property codex.Lookup) bool {
 		}
 	}
 	return false
+}
+
+func (r *constructorReach) outside(of codex.ClassLike, property codex.Lookup) bool {
+	return property.Visibility() == symbols.Private && of.Kind() != symbols.Trait && of.Name() != r.class.Name()
 }
 
 func (r *constructorReach) follow(look codex.Lookup) { r.reach(look.Member(), look.Declaring()) }
@@ -172,18 +176,41 @@ func (r *constructorReach) reach(m codex.Member, of codex.ClassLike) {
 	for name := range m.ParentCalls() {
 		r.followAncestors(name)
 	}
-	if constructor(m) && of.Name() != r.class.Name() && m.Body()&codex.AlwaysCallsThis == 0 {
+	if constructor(m) && of.Name() != r.class.Name() && m.Body()&codex.AlwaysCallsThis == 0 && !r.a.hasTree(m.File()) {
 		return
 	}
 	for name := range m.CallsAnywhere() {
-		if look, ok := r.class.Method(name); ok && (!r.ownOnly || r.settles(look)) {
+		if look, ok := r.method(of, name); ok && (!r.ownOnly || r.settles(look)) {
 			r.follow(look)
 		}
 	}
 }
 
+func (r *constructorReach) method(caller codex.ClassLike, name string) (codex.Lookup, bool) {
+	if k, ok := r.a.cb.Class(caller.Name()); ok {
+		if look, ok := k.Method(name); ok && look.Visibility() == symbols.Private && look.Declaring() == caller {
+			return look, true
+		}
+	}
+	return r.class.Method(name)
+}
+
+func (r *constructorReach) user(of codex.ClassLike) codex.ClassLike {
+	if of.Kind() != symbols.Trait {
+		return of
+	}
+	for ancestor := range r.class.Ancestors() {
+		for name := range ancestor.Traits() {
+			if strings.EqualFold(name, of.Name()) {
+				return ancestor
+			}
+		}
+	}
+	return r.class.Decl()
+}
+
 func (r *constructorReach) settles(look codex.Lookup) bool {
-	return look.Visibility() == symbols.Private || look.Member().Flags()&symbols.Final != 0 || r.sealed && look.Declaring().Name() == r.class.Name()
+	return look.Visibility() == symbols.Private || look.Member().Flags()&symbols.Final != 0 || r.sealed
 }
 
 func (r *constructorReach) followAncestors(name string) {
@@ -202,10 +229,6 @@ func (r *constructorReach) reaches(m codex.Member) bool {
 
 func (r *constructorReach) writes(property codex.Lookup) bool {
 	return slices.ContainsFunc(r.followed, func(m reachedMethod) bool { return r.sets(m, property) })
-}
-
-func (r *constructorReach) writesBesides(constructor codex.Member, property codex.Lookup) bool {
-	return slices.ContainsFunc(r.followed, func(m reachedMethod) bool { return m.member != constructor && r.sets(m, property) })
 }
 
 func (r *constructorReach) leavesPromoted(property codex.Lookup) bool {

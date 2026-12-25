@@ -146,6 +146,10 @@ func (a *Analyzer) enterFile(f *codex.File) func() {
 
 func (a *Analyzer) readable(f *codex.File) bool { return f == a.file || a.load != nil }
 
+func (a *Analyzer) hasTree(f *codex.File) bool {
+	return f == a.file || a.load != nil && !a.cb.Builtin(f) && a.analysed(f.Path())
+}
+
 func (a *Analyzer) fileInput(f *codex.File) Input {
 	a.readsTwin(f)
 	if f == a.file {

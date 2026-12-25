@@ -36,6 +36,20 @@ conditions.php:31:13 impossible-condition $line is always false
 conditions.php:35:16 deprecated-usage PsalmOnly\Conditions\Stale is deprecated
 conditions.php:35:32 deprecated-usage PsalmOnly\Conditions\Stale is deprecated
 conditions.php:44:68 unproven-argument preg_match takes non-empty-string, but string is given, and the call fails or does nothing for the rest
+constructorchains.php:7:25 uninitialized-property property App\ConstructorChains\Chained::$held has no default value and the constructor does not always set it
+constructorpaths.php:43:5 missing-override-attribute method App\ConstructorPaths\Drops::hold() overrides an inherited member but is not marked #[Override]
+constructorpaths.php:41:1 unset-property property App\ConstructorPaths\Drops::$held has no default value and the constructor does not always set it
+constructorpaths.php:50:5 missing-override-attribute method App\ConstructorPaths\HoldsSometimes::hold() overrides an inherited member but is not marked #[Override]
+constructorpaths.php:48:1 unset-property property App\ConstructorPaths\HoldsSometimes::$held has no default value and the constructor does not always set it
+constructorpaths.php:61:5 missing-override-attribute method App\ConstructorPaths\Refuses::hold() overrides an inherited member but is not marked #[Override]
+constructorpaths.php:69:5 missing-override-attribute method App\ConstructorPaths\Demands::hold() overrides an inherited member but is not marked #[Override]
+constructorpaths.php:73:5 missing-override-attribute method App\ConstructorPaths\Demands::check() overrides an inherited member but is not marked #[Override]
+constructorpaths.php:75:20 initialization-check property App\ConstructorPaths\Base::$held cannot be null, so the check only finds out whether it was ever set
+constructorpaths.php:83:5 missing-override-attribute method App\ConstructorPaths\Stops::hold() overrides an inherited member but is not marked #[Override]
+constructorpaths.php:87:5 missing-override-attribute method App\ConstructorPaths\Stops::check() overrides an inherited member but is not marked #[Override]
+constructorpaths.php:98:1 unset-property property App\ConstructorPaths\Waits::$held has no default value and the constructor does not always set it
+constructorpaths.php:174:25 uninitialized-property property App\ConstructorPaths\Tested::$held has no default value and the constructor does not always set it
+constructorpaths.php:211:1 unset-property property App\ConstructorPaths\FillsSometimes::$held has no default value and the constructor does not always set it
 contracts.php:8:16 invalid-property-declaration property App\Contracts\Point::$x is readonly, so it cannot have a default value
 contracts.php:22:1 immutable-dependency App\Contracts\Movable may change more than its parent App\Contracts\Point allows
 contracts.php:28:5 immutable-dependency App\Contracts\Fixed::x may change more than App\Contracts\Point::x, which it overrides, allows
@@ -57,7 +71,6 @@ functions.php:19:5 foreach-reference-overwrite $row still refers to the last ele
 functions.php:25:23 foreach-reference-overwrite $row still refers to the last element of the array a foreach walked by reference, so this overwrites that element
 initialized.php:8:22 uninitialized-property property App\Initialized\Published::$named has no default value and the constructor does not always set it
 initialized.php:68:1 unset-property property App\Initialized\Heir::$named has no default value and the constructor does not always set it
-initialized.php:106:1 unset-property property App\Initialized\HiddenTwin::$named has no default value and the constructor does not always set it
 initialized.php:120:1 unset-property property App\Initialized\Overriding::$kept has no default value and the constructor does not always set it
 insecure.php:7:10 weak-hash md5 hashes with md5, which collisions break
 insecure.php:7:22 weak-hash sha1_file hashes with sha1, which collisions break
