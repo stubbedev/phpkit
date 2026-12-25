@@ -142,7 +142,7 @@ func (a *Analyzer) modified(p fetchedProperty, at ast.Span) {
 }
 
 func (p fetchedProperty) query() visibilityQuery {
-	return visibilityQuery{receiver: p.class, owner: p.look.Declaring(), kind: symbols.Property, name: p.look.Name()}
+	return propertyQuery(p.class, p.look)
 }
 
 func (a *Analyzer) accessedProperty(e ast.Expr, s *scope) (fetchedProperty, bool) {

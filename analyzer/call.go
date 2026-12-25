@@ -4359,7 +4359,7 @@ func (a *Analyzer) askProperty(x MemberAccess) (types.Type, bool) {
 
 func (a *Analyzer) property(k codex.Class, receiver types.Type, name string, at ast.Span) (types.Type, bool) {
 	a.sources.resolved++
-	look, ok := k.Property(name)
+	look, ok := a.reachedProperty(k, name, token.TextGet)
 	if ok && look.Member().Origin() != codex.Declared && look.Member().DocType().Kind() == types.KindMixed {
 		if t, ok := a.extensionProperty(accessOf(k, receiver, name)); ok {
 			return t, true
@@ -4582,7 +4582,7 @@ func (a *Analyzer) mixins(k codex.Class, receiver types.Type, out []types.Type) 
 }
 
 func (a *Analyzer) writeProperty(k codex.Class, receiver types.Type, x access) (types.Type, bool) {
-	look, ok := k.Property(x.name)
+	look, ok := a.reachedProperty(k, x.name, token.TextSet)
 	if !ok {
 		a.widths.unknown = true
 		if child, ok := a.xmlChild(k, x.name); ok {
@@ -4685,7 +4685,7 @@ func (a *Analyzer) storedProperty(object types.Type, p ast.PropertyFetch, value 
 }
 
 func (a *Analyzer) nativelyStored(k codex.Class, name string, value types.Type) (types.Type, bool) {
-	look, ok := k.Property(name)
+	look, ok := a.reachedProperty(k, name, token.TextSet)
 	if !ok {
 		return types.Type{}, false
 	}

@@ -339,7 +339,7 @@ func (a *Analyzer) fetchedProperty(e ast.Expr, s *scope) (fetchedProperty, bool)
 		}
 		name, p.class, p.receiver = ast.VariableName(a.src.Text, v), target.class, target.receiver
 	}
-	look, ok := p.class.Property(name)
+	look, ok := a.reachedProperty(p.class, name, token.TextGet)
 	p.look = look
 	return p, ok
 }
@@ -357,7 +357,7 @@ func (a *Analyzer) mayBeUninitialized(e ast.Expr, p fetchedProperty, s *scope) b
 
 func (a *Analyzer) fetchable(e ast.Expr, p fetchedProperty) bool {
 	m := p.look.Member()
-	q := visibilityQuery{receiver: p.class, owner: p.look.Declaring(), kind: symbols.Property, name: p.look.Name()}
+	q := p.query()
 	static := m.Flags()&symbols.Static != 0
 	return m.Origin() != codex.PseudoProperty && static == (e.Kind() == ast.KindStaticPropertyFetch) &&
 		(q.owner.Name() == p.class.Name() || a.visible(q, p.look.Visibility()))

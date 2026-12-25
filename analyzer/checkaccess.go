@@ -85,6 +85,21 @@ func (a *Analyzer) hidden(q visibilityQuery, v symbols.Visibility, magic string)
 	return !ok
 }
 
+func (a *Analyzer) reachedProperty(k codex.Class, name, magic string) (codex.Lookup, bool) {
+	look, ok := k.Property(name)
+	if !ok || look.Visibility() == symbols.Public || look.Member().Flags()&symbols.Static != 0 || a.visible(propertyQuery(k, look), look.Visibility()) {
+		return look, ok
+	}
+	if _, handled := k.Method(magic); handled {
+		look, _ = look.Tagged()
+	}
+	return look, true
+}
+
+func propertyQuery(k codex.Class, look codex.Lookup) visibilityQuery {
+	return visibilityQuery{receiver: k, owner: look.Declaring(), kind: symbols.Property, name: look.Name()}
+}
+
 func (a *Analyzer) methodAccess(k codex.Class, look codex.Lookup, at ast.Span) {
 	q := visibilityQuery{receiver: k, owner: look.Declaring(), kind: symbols.Method, name: look.Name()}
 	if a.enabled.has(InaccessibleMethod) && a.hidden(q, look.Visibility(), token.TextCall) {
@@ -93,7 +108,7 @@ func (a *Analyzer) methodAccess(k codex.Class, look codex.Lookup, at ast.Span) {
 }
 
 func (a *Analyzer) propertyRead(k codex.Class, look codex.Lookup, at ast.Span) {
-	q := visibilityQuery{receiver: k, owner: look.Declaring(), kind: symbols.Property, name: look.Name()}
+	q := propertyQuery(k, look)
 	if a.enabled.has(InaccessibleProperty) && !a.mayBeAbsent(look.Declaring()) && a.hidden(q, look.Visibility(), token.TextGet) {
 		a.report(member(InaccessibleProperty, at, a.accessedClass(k, look), look.Name()))
 	} else if look.Restrictions()&symbols.Unreadable != 0 {
@@ -106,7 +121,7 @@ func (a *Analyzer) propertyWritable(k codex.Class, look codex.Lookup, at ast.Spa
 	if a.cb.Version() >= token.PHP84 {
 		v = look.Member().SetVisibility()
 	}
-	q := visibilityQuery{receiver: k, owner: look.Declaring(), kind: symbols.Property, name: look.Name()}
+	q := propertyQuery(k, look)
 	if a.visible(q, v) {
 		if look.Restrictions()&symbols.Unwritable != 0 {
 			a.report(member(UnwritableProperty, at, k.Name(), look.Name()))

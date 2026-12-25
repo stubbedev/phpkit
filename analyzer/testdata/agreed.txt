@@ -839,6 +839,22 @@ guardedcalls.php:10:105 non-existent-method method Countable::valid() does not e
 heldchecks.php:10:86 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Heldchecks\Sub|false given
 heldchecks.php:10:115 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, true given
 heldchecks.php:16:114 possibly-undefined-variable variable $pv might not be defined
+hiddenproperties.php:10:19 missing-iterable-value-type Agreed\Hiddenproperties\H::$a type with no value type in iterable type array
+hiddenproperties.php:13:51 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string given
+hiddenproperties.php:13:72 non-nullable-coalesce $this->name on the left side of ?? is always set and never null
+hiddenproperties.php:16:49 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string|null given
+hiddenproperties.php:16:77 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string given
+hiddenproperties.php:19:30 unread-property private property Agreed\Hiddenproperties\NoGet::$x is never read
+hiddenproperties.php:21:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string|null given
+hiddenproperties.php:21:44 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string|null given
+hiddenproperties.php:21:69 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string given
+hiddenproperties.php:22:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string|null given
+hiddenproperties.php:23:34 non-nullable-coalesce $h->pub on the left side of ?? is always set and never null
+hiddenproperties.php:24:39 invalid-property-assignment-value property $pub of Agreed\Hiddenproperties\H expects string, null given
+hiddenproperties.php:24:55 invalid-property-assignment-value property $name of Agreed\Hiddenproperties\H expects string|null, 5 given
+hiddenproperties.php:26:44 inaccessible-property property Agreed\Hiddenproperties\NoGet::$x is not visible here
+hiddenproperties.php:26:44 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string given
+hiddenproperties.php:26:57 inaccessible-property property Agreed\Hiddenproperties\NoGet::$x is not visible here
 implicitextremes.php:3:66 missing-iterable-value-type Agreed\Implicitextremes\C::$m type with no value type in iterable type array
 implicitextremes.php:3:97 missing-iterable-value-type Agreed\Implicitextremes\C::$styles type with no value type in iterable type array
 implicitextremes.php:3:121 missing-property-type property Agreed\Implicitextremes\C::$style has no type
