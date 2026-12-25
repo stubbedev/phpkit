@@ -20,7 +20,6 @@ psalm vendor/symfony/event-dispatcher/Debug/TraceableEventDispatcher.php 300 Pos
 psalm vendor/symfony/event-dispatcher/Debug/TraceableEventDispatcher.php 303 PossiblyInvalidMethodCall wrappedlistener.php
 psalm vendor/symfony/event-dispatcher/Debug/TraceableEventDispatcher.php 306 InvalidArgument wrappedlistener.php
 psalm vendor/symfony/event-dispatcher/Debug/TraceableEventDispatcher.php 309 InvalidArgument wrappedlistener.php
-psalm vendor/symfony/event-dispatcher/Debug/TraceableEventDispatcher.php 312 PossiblyUndefinedVariable wrappedlistener.php
 psalm vendor/symfony/event-dispatcher/Debug/TraceableEventDispatcher.php 315 PossiblyInvalidMethodCall wrappedlistener.php
 psalm vendor/symfony/event-dispatcher/EventDispatcher.php 169 PossiblyInvalidArrayAccess subscribedevents.php
 psalm vendor/symfony/event-dispatcher/EventDispatcher.php 180 PossiblyInvalidArrayAccess subscribedevents.php

@@ -125,6 +125,9 @@ func (a *Analyzer) declaredWritten(key string, d declared, s *scope) bool {
 	}
 	own := a.declaredWrites(d.class, d.look)
 	own.writtenTo(key, effect == writesReceiver || len(own.properties) > 0, s)
+	if effect == writesReceiver {
+		s.forgetFactsOn(key)
+	}
 	if own.unknown && a.withinHierarchyOf(d.class) {
 		a.forgetStaticState(d.class, s)
 	}

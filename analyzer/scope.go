@@ -438,6 +438,13 @@ func (s *scope) unlink(name string) {
 	s.facts = slices.DeleteFunc(s.facts, func(f fact) bool { return f.subject == name || f.variable == name })
 }
 
+func (s *scope) forgetFactsOn(object string) {
+	s.facts = slices.DeleteFunc(s.facts, func(f fact) bool {
+		rest, ok := strings.CutPrefix(f.subject, object)
+		return ok && strings.HasPrefix(rest, pathSeparator)
+	})
+}
+
 func learn(facts []fact, subject string, truthy bool, then, otherwise *scope) []fact {
 	if then.exited || otherwise.exited {
 		return facts

@@ -272,3 +272,36 @@ class Emptied extends Holder
         $this->name = null;
     }
 }
+
+final class Told
+{
+    public function __construct(private ?\Countable $listener = null)
+    {
+    }
+
+    private function show(string $text): void
+    {
+        echo $text;
+    }
+
+    public function told(string $text): void
+    {
+        if ($this->listener !== null) {
+            $context = ['text' => $text];
+        }
+        $this->show($text);
+        if ($this->listener !== null) {
+            echo \count($context);
+        }
+    }
+
+    public function toldAtOnce(string $text): void
+    {
+        if ($this->listener !== null) {
+            $context = ['text' => $text];
+        }
+        if ($this->listener !== null) {
+            echo \count($context);
+        }
+    }
+}
