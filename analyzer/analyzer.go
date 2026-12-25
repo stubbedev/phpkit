@@ -113,6 +113,7 @@ type Analyzer struct {
 	holdsConstants  bool
 	checksResources bool
 	mapped          int
+	mappedInAll     int
 	siblings        []variable
 	links           linkTable
 	linkBuf         []link

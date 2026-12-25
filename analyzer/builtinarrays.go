@@ -56,6 +56,7 @@ const (
 	countNormal                 = 0
 	columnIndexArg              = 2
 	mappedItemsLimit            = 32
+	mappedInAllLimit            = 256
 
 	functionArrayDiffUkey         = "array_diff_ukey"
 	functionArrayUdiff            = "array_udiff"
@@ -313,11 +314,15 @@ func (c Call) mappedShape() (types.Type, bool) {
 		}
 		return mapped, true
 	}
-	outer := a.mapped
-	if a.mapped = max(outer, 1) * given.Len(); a.mapped > mappedItemsLimit {
-		a.mapped = outer
+	outer, probes := a.mapped, given.Len()
+	if outer == 0 {
+		a.mappedInAll = 0
+	}
+	within := max(outer, 1) * probes
+	if within > mappedItemsLimit || a.mappedInAll+probes > mappedInAllLimit {
 		return types.Type{}, false
 	}
+	a.mapped, a.mappedInAll = within, a.mappedInAll+probes
 	defer func() { a.mapped = outer }()
 	missed := false
 	shape, changed := a.withItems(given, func(item types.Type) types.Type {
