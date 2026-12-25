@@ -3447,7 +3447,8 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 	}()
 	a.typeBuf = a.receivers(object, a.typeBuf)
 	end := len(a.typeBuf)
-	unchecked := !nullsafe && !object.Benevolent() && a.enabled.has(c.possiblyNull) && !a.silent.has(c.possiblyNull) && slices.ContainsFunc(a.typeBuf[mark:end], isNull)
+	possiblyNull := !nullsafe && !object.Benevolent() && a.enabled.has(c.possiblyNull) && !a.silent.has(c.possiblyNull) && slices.ContainsFunc(a.typeBuf[mark:end], isNull)
+	unchecked := possiblyNull && !a.infersFromValidParts()
 	var invalid, scalar types.Type
 	nulls, others := 0, 0
 	unknown := false
@@ -3463,11 +3464,11 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 		a.report(typed(c.invalid, at, x.name, x.describing(object)))
 		return types.Type{}
 	}
-	if x.kind.calls() && a.strict&StrictMaybes != 0 && end-mark > 1 && a.lackedBySome(a.typeBuf[mark:end], x) {
+	if x.kind.calls() && a.strict&StrictMaybes != 0 && !a.infersFromValidParts() && end-mark > 1 && a.lackedBySome(a.typeBuf[mark:end], x) {
 		outer := a.silence(argumentCodes)
 		defer func() { a.silent = outer }()
 	}
-	if x.kind == propertyWrite && slices.ContainsFunc(a.typeBuf[mark:end], func(atom types.Type) bool { return isNull(atom) || notObject(atom.Kind()) }) {
+	if x.kind == propertyWrite && !a.infersFromValidParts() && slices.ContainsFunc(a.typeBuf[mark:end], func(atom types.Type) bool { return isNull(atom) || notObject(atom.Kind()) }) {
 		outer := a.silence(propertyCodes)
 		defer func() { a.silent = outer }()
 	}
@@ -3503,7 +3504,7 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 				others++
 				continue
 			}
-			if unchecked {
+			if possiblyNull {
 				a.report(typed(c.possiblyNull, at, x.name, x.describing(object)))
 				return types.Type{}
 			}
@@ -3521,7 +3522,7 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 				a.typeBuf = append(a.typeBuf, item.Value())
 				continue
 			}
-			if unchecked {
+			if possiblyNull {
 				a.report(typed(c.possiblyNull, at, x.name, x.describing(object)))
 			}
 			return types.Type{}
@@ -3547,9 +3548,10 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 				if loose {
 					continue
 				}
-				if unchecked {
+				if possiblyNull {
 					a.report(typed(c.possiblyNull, at, x.name, x.describing(object)))
-				} else {
+				}
+				if !unchecked {
 					a.report(member(c.missing, x.at, atom.String(), x.name))
 				}
 				return a.arena.Mixed(types.MixedAny)
@@ -3582,7 +3584,7 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 			continue
 		}
 		if !ok {
-			if unchecked {
+			if possiblyNull {
 				a.report(typed(c.possiblyNull, at, x.name, x.describing(object)))
 			}
 			held := a.heldByOthers(a.typeBuf[mark:end], x, t, s)

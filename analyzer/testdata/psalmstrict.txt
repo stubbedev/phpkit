@@ -469,6 +469,23 @@ partlyarrayoperands.php:39:12 invalid-argument argument $string of strlen expect
 partlyarrayoperands.php:40:10 invalid-operand - on list<int> and int
 partlyarrayoperands.php:41:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
 partlyarrayoperands.php:41:12 invalid-argument argument $string of strlen expects string, float|int given
+partlyreceivers.php:21:5 possibly-null-method-call method add() called on PartlyReceivers\Counter|null, which might be null
+partlyreceivers.php:21:17 invalid-argument argument $name of PartlyReceivers\Counter::add expects string, mixed given
+partlyreceivers.php:22:5 possibly-null-method-call method add() called on PartlyReceivers\Counter|null, which might be null
+partlyreceivers.php:22:18 invalid-argument argument $name of PartlyReceivers\Counter::add expects string, array{} given
+partlyreceivers.php:23:5 invalid-property-assignment-value property $count of PartlyReceivers\Counter expects int, 'many' given
+partlyreceivers.php:23:5 possibly-null-property-access property $count accessed on PartlyReceivers\Counter|null, which might be null
+partlyreceivers.php:24:5 non-existent-method method PartlyReceivers\Counter::missing() does not exist
+partlyreceivers.php:24:5 possibly-null-method-call method missing() called on PartlyReceivers\Counter|null, which might be null
+partlyreceivers.php:25:10 non-existent-property property PartlyReceivers\Counter::$absent does not exist
+partlyreceivers.php:25:10 possibly-null-property-access property $absent accessed on PartlyReceivers\Counter|null, which might be null
+partlyreceivers.php:25:10 mixed-conversion echo cannot convert mixed
+partlyreceivers.php:30:5 non-existent-method method PartlyReceivers\Label::add() does not exist
+partlyreceivers.php:30:18 invalid-argument argument $name of PartlyReceivers\Counter::add expects string, array{} given
+partlyreceivers.php:31:5 possibly-invalid-method-call method add() called on PartlyReceivers\Counter|string, which might not be an object
+partlyreceivers.php:31:18 invalid-argument argument $name of PartlyReceivers\Counter::add expects string, array{} given
+partlyreceivers.php:32:5 invalid-property-assignment-value property $count of PartlyReceivers\Counter expects int, 'many' given
+partlyreceivers.php:32:5 possibly-invalid-property-access property $count accessed on PartlyReceivers\Counter|string, which might not be an object
 partlyvalid.php:11:54 possibly-invalid-argument argument $code of RuntimeException::__construct expects int, int|string given
 partlyvalid.php:17:57 possibly-invalid-argument argument $code of LogicException::__construct expects int, int|string given
 partlyvalid.php:33:48 invalid-argument argument $subject of str_replace expects array<string>|string, mixed given
@@ -805,6 +822,7 @@ unsetproperties.php:21:11 possibly-null-property-access property $map accessed o
 unsetproperties.php:21:37 possibly-null-property-access property $map accessed on App\UnsetProperties\Known|null, which might be null
 unsetproperties.php:27:11 mixed-array-access offset 'x' accessed on mixed
 unsetproperties.php:28:11 non-existent-property property App\UnsetProperties\Known::$zz does not exist
+unsetproperties.php:29:11 non-existent-property property App\UnsetProperties\Known::$zz does not exist
 unsetproperties.php:29:11 possibly-null-property-access property $zz accessed on App\UnsetProperties\Known|null, which might be null
 unsetproperties.php:32:11 invalid-property-access property $a accessed on int
 unsetproperties.php:33:23 non-existent-property property object::$zz does not exist

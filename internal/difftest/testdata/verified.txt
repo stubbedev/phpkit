@@ -48,3 +48,4 @@ level8 vendor/guzzlehttp/guzzle/src/Handler/StreamHandler.php 1197 possibly-unde
 level8 vendor/guzzlehttp/guzzle/src/Handler/StreamHandler.php 1293 possibly-undefined-array-index streammeta.php
 level9 vendor/guzzlehttp/guzzle/src/Handler/StreamHandler.php 1197 possibly-undefined-array-index streammeta.php
 level9 vendor/guzzlehttp/guzzle/src/Handler/StreamHandler.php 1293 possibly-undefined-array-index streammeta.php
+psalm vendor/laravel/framework/src/Illuminate/Http/Client/PendingRequest.php 1233 invalid-argument promisedmessage.php
