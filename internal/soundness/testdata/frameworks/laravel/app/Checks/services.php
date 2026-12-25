@@ -153,7 +153,7 @@ function strings(): void
     $explode = Str::of('a,b')->explode(',');
     $matched = Str::of('a1')->match('/\d/');
     $get = Arr::get(['a' => ['b' => 1]], 'a.b');
-    $first = Arr::first(explode(',', '1,2'), fn (string $number): bool => $number === '5');
+    $first = Arr::first(explode(',', Str::lower('1,2')), fn (string $number): bool => $number === '5');
     $only = Arr::only(['a' => 1, 'b' => 2], ['a']);
     $wrapped = Arr::wrap('a');
     $dotted = Arr::dot(['a' => ['b' => 1]]);
