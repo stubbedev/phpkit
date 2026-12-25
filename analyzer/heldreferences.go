@@ -15,6 +15,8 @@ import (
 // that code may write to it.
 const keptKey = "\\kept\\"
 
+const parameterKey = "\\parameter\\"
+
 const (
 	msgPropertyKept   = "%s keeps a reference to %s, which is %s, and may write %s to it"
 	msgKeptInstead    = "%s keeps a reference to its parameter $%s, which %s does not do"
@@ -147,17 +149,23 @@ func (a *Analyzer) givenKept(name string, does handling, s *scope) {
 	if a.fn.given == nil || a.peeking() {
 		return
 	}
-	if param, given := s.givenAs(name); given {
-		a.fn.given.note(param, does)
+	if s.bindsParameter(name) {
+		a.fn.given.note(name, does)
 	}
 	if i := s.find(name); i >= 0 && s.vars[i].alias != 0 {
 		for _, v := range s.vars {
-			if param, given := s.givenAs(v.name); given && v.alias == s.vars[i].alias && v.name != name {
-				a.fn.given.note(param, does)
+			if v.alias == s.vars[i].alias && v.name != name && s.bindsParameter(v.name) {
+				a.fn.given.note(v.name, does)
 			}
 		}
 	}
 }
+
+func (s *scope) bindParameter(name string) {
+	s.put(variable{name: s.arena.Text(parameterKey, name), path: true})
+}
+
+func (s *scope) bindsParameter(name string) bool { return s.find(parameterKey+name) >= 0 }
 
 func (a *Analyzer) keptProperty(lent, root ast.Expr, written valued, d declared, s *scope) {
 	p, ok := a.fetchedProperty(root, s)
@@ -225,7 +233,7 @@ func (a *Analyzer) itemsJoined(array, written types.Type) types.Type {
 // something else from here on.
 func (s *scope) letGo(name string) {
 	s.vars = slices.DeleteFunc(s.vars, func(v variable) bool {
-		return isKeptKey(v.name) && strings.TrimSuffix(v.name[len(keptKey):], itemSuffix) == name
+		return v.name == parameterKey+name || isKeptKey(v.name) && strings.TrimSuffix(v.name[len(keptKey):], itemSuffix) == name
 	})
 }
 
@@ -287,13 +295,19 @@ func (a *Analyzer) callableKeeping(d declared, at ast.Span) {
 // referencesLent forgets what the variables hold that an array given to a call
 // refers to: a copy of the array still refers to them.
 func (a *Analyzer) referencesLent(d declared, args []argument, s *scope) {
-	if len(s.references) == 0 || a.strict&StrictAliases == 0 || a.keepsState(d, args) {
+	if a.strict&StrictAliases == 0 || a.keepsState(d, args) {
 		return
 	}
 	var nameBuf [aliasBuffer]string
 	lent := nameBuf[:0]
 	for _, arg := range args {
-		lent = a.appendLent(lent, arg.value, s)
+		if arg.value.IsNil() {
+			continue
+		}
+		lent = a.appendReferring(lent, arg.value)
+		if len(s.references) > 0 {
+			lent = a.appendLent(lent, arg.value, s)
+		}
 	}
 	for _, name := range lent {
 		s.assignCell(name, a.anyWritten())
@@ -301,6 +315,30 @@ func (a *Analyzer) referencesLent(d declared, args []argument, s *scope) {
 			a.keepMixed(name, s)
 		}
 	}
+}
+
+func (a *Analyzer) appendReferring(names []string, given ast.Expr) []string {
+	array, ok := ast.As[ast.Array](given)
+	if !ok {
+		return names
+	}
+	for _, item := range array.Items().All() {
+		if item.IsNil() {
+			continue
+		}
+		if !item.ByRef() {
+			names = a.appendReferring(names, item.Value())
+			continue
+		}
+		root := item.Value()
+		for root.Kind() == ast.KindArrayDimFetch {
+			root = ast.Narrow[ast.ArrayDimFetch](root).Array()
+		}
+		if v, ok := ast.As[ast.Variable](root); ok && !codex.IsThis(root, a.src.Text) {
+			names = append(names, ast.VariableName(a.src.Text, v))
+		}
+	}
+	return names
 }
 
 func (a *Analyzer) capturesHeld(c ast.Closure, refs []written, s *scope) {

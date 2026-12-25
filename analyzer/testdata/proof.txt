@@ -318,8 +318,10 @@ givenreferences.php:71:21 invalid-property-assignment-value property $numbers of
 givenreferences.php:74:16 unproven-offset nothing shows that the offset 0 exists on array<int>
 givenreferences.php:85:9 invalid-return-statement GivenReferences\Bus::storesLocal returns mixed, declared int
 givenreferences.php:97:13 unproven-call nothing shows that Closure accepts these arguments
+givenreferences.php:116:5 invalid-return-statement GivenReferences\arrayStored returns mixed, declared int
 givenreferences.php:131:16 kept-reference GivenReferences\Bus::keep keeps a reference to $bus->documented, which is int, and may write mixed to it
 givenreferences.php:131:16 invalid-property-assignment-value property $documented of GivenReferences\Bus expects int, mixed given
+givenreferences.php:144:5 invalid-return-statement GivenReferences\listened returns mixed, declared int
 givenreferences.php:163:33 kept-reference the closure keeps a reference to its parameter $v, which the code that calls it cannot know
 givenreferences.php:171:23 kept-reference GivenReferences\keepsShared keeps a reference to its parameter $v, which the code that calls it as a callable cannot know
 givenreferences.php:176:23 kept-reference GivenReferences\keepsShared keeps a reference to its parameter $v, which the code that calls it as a callable cannot know
@@ -929,6 +931,12 @@ splittexts.php:13:90 unproven-offset nothing shows that the offset 1 exists on n
 splittexts.php:14:92 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 splittexts.php:17:117 unproven-offset nothing shows that the offset 1 exists on non-empty-list<string>
 steppedgenerators.php:43:5 spent-value $this->g is left holding a generator that may have been iterated, and whatever reads it next cannot use that
+storedreferences.php:6:19 unread-property private property StoredReferences\Bus::$all is never read
+storedreferences.php:15:65 mixed-array-access offset 0 accessed on mixed
+storedreferences.php:15:97 mixed-array-access offset 0 accessed on mixed
+storedreferences.php:15:90 invalid-return-statement StoredReferences\item returns mixed, declared int
+storedreferences.php:16:86 invalid-return-statement StoredReferences\nested returns mixed, declared int
+storedreferences.php:17:80 invalid-return-statement StoredReferences\first returns mixed, declared int
 textthrows.php:6:42 missing-throws-docblock TextThrows\inArray can throw RuntimeException, which it does not declare
 textthrows.php:7:1 too-wide-return-type TextThrows\search never returns string, so it can be removed from the return type
 textthrows.php:7:53 missing-throws-docblock TextThrows\search can throw RuntimeException, which it does not declare

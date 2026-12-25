@@ -335,6 +335,9 @@ func (a *Analyzer) followGiven(d declared) *givenValues {
 	f.given = &givenValues{}
 	for p := range d.member.Params() {
 		s.give(p.Name())
+		if p.Flags()&symbols.ByRef != 0 {
+			s.bindParameter(p.Name())
+		}
 		if p.Flags()&symbols.Promoted != 0 {
 			f.given.note(p.Name(), handlesAnyhow)
 		}
