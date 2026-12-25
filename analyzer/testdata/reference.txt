@@ -3092,6 +3092,27 @@ itemcallbacks.php:38:14 invalid-argument argument $array of array_walk expects a
 itemcallbacks.php:38:18 invalid-argument argument $callback of array_walk expects callable(mixed, mixed): mixed, Closure(string, string): void given
 itemcallbacks.php:39:22 invalid-argument argument $callback of array_map expects (callable(string): true)|null, Closure(int): true given
 itemcallbacks.php:40:25 invalid-argument argument $callback of array_filter expects (callable(mixed): bool)|null, Closure(int): true given
+itemcontainers.php:13:29 possibly-invalid-array-offset array key $key might have the invalid type mixed
+itemcontainers.php:13:22 invalid-array-access offset mixed accessed on list<string>|false
+itemcontainers.php:14:18 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<string> given
+itemcontainers.php:16:16 possibly-invalid-array-offset array key $number might have the invalid type bool|float
+itemcontainers.php:16:9 invalid-array-access offset bool|float accessed on list<string>|false
+itemcontainers.php:16:9 non-boolean-condition if expects a boolean, string given
+itemcontainers.php:17:18 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<string> given
+itemcontainers.php:19:27 possibly-invalid-array-offset array key $key might have the invalid type mixed
+itemcontainers.php:19:19 invalid-array-access offset mixed accessed on array<string>|int|string|false
+itemcontainers.php:19:9 redundant-condition is_string($either[$key]) is always true
+itemcontainers.php:20:18 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<string>|string given
+itemcontainers.php:22:16 possibly-invalid-array-offset array key $key might have the invalid type mixed
+itemcontainers.php:22:9 impossible-condition $lines[$key] === null is always false
+itemcontainers.php:23:18 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<string> given
+itemcontainers.php:25:22 possibly-invalid-array-offset array key $key might have the invalid type mixed
+itemcontainers.php:25:15 redundant-isset $lines[$key] in isset() is always set and never null
+itemcontainers.php:26:18 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-list<string> given
+itemcontainers.php:37:43 possibly-invalid-array-offset array key $at might have the invalid type mixed
+itemcontainers.php:37:36 invalid-array-access offset mixed accessed on list<string>|false
+itemcontainers.php:40:44 possibly-invalid-array-offset array key $at might have the invalid type mixed
+itemcontainers.php:35:24 invalid-step-operand ++ on mixed
 iteratedarguments.php:4:1 missing-iterable-value-type Iteratedarguments\a has parameter $l with no value type in iterable type array
 iteratedarguments.php:4:1 missing-parameter-type Iteratedarguments\a has parameter $un with no type
 iteratedarguments.php:5:44 invalid-argument argument $class of class_exists expects string, mixed given

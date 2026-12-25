@@ -298,7 +298,10 @@ func (a *Analyzer) refineContainer(d ast.ArrayDimFetch, value valued, s *scope) 
 	a.quiet++
 	container, key := a.expr(d.Array(), s), a.arena.CastKey(a.expr(d.Dim(), s))
 	a.quiet--
-	if key.IsNil() || !a.allOf(key, isInt) && !a.allOf(key, stringLike) || isUnknown(container) || !a.anyOf(container, mayBeArray) {
+	if key.IsNil() || isUnknown(container) || !a.anyOf(container, mayBeArray) {
+		return
+	}
+	if !a.allOf(key, isInt) && !a.allOf(key, stringLike) && !a.neverNull(value.typ) {
 		return
 	}
 	literal := literalKey(key)
@@ -306,7 +309,7 @@ func (a *Analyzer) refineContainer(d ast.ArrayDimFetch, value valued, s *scope) 
 		a.rememberLiteral(d, key, value, s)
 	}
 	if !a.allOf(container, isArray) {
-		to := a.offsetContainers(isInt(key))
+		to := a.offsetContainers(!a.allOf(key, stringLike))
 		if literal && !value.typ.IsNil() && !a.anyOf(value.typ, isUnknown) {
 			to = a.filter(to, func(atom types.Type) bool { return a.mayHoldAt(atom, key, value.typ) })
 		}
