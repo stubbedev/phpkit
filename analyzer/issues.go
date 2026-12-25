@@ -1884,6 +1884,14 @@ type Issue struct {
 
 func (i Issue) RestsOnPHPDoc() bool { return i.documented }
 
+func (i Issue) tellsSame(other Issue) bool {
+	if i.Code != other.Code || i.Span != other.Span {
+		return false
+	}
+	return i.subject == other.subject && i.name == other.name && i.position == other.position && i.counts == other.counts &&
+		types.Equal(i.types[0], other.types[0]) && types.Equal(i.types[1], other.types[1]) || i.Message() == other.Message()
+}
+
 func (i Issue) Message() string {
 	info := &codeTable[i.Code]
 	switch info.shape {

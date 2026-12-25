@@ -404,9 +404,7 @@ func (a *Analyzer) repeatsRead(i Issue) bool {
 	if i.Code == MixedArrayAccess && a.infersFromValidParts() {
 		return false
 	}
-	return slices.ContainsFunc(a.issues[a.reread.from:a.reread.to], func(read Issue) bool {
-		return read.Code == i.Code && read.Span == i.Span && read.Message() == i.Message()
-	})
+	return slices.ContainsFunc(a.issues[a.reread.from:a.reread.to], i.tellsSame)
 }
 
 func (a *Analyzer) reportedWithin(within ast.Span, cs codeSet, at ast.Span) bool {
