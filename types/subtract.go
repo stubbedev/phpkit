@@ -53,6 +53,10 @@ func (c *Checker) subtractAtom(dst *Arena, x, remove Type, cases Cases) Type {
 		}
 		return dst.Import(x)
 	}
+	if dst.joins && x.Kind() == KindCallable && x.Form() != Closure && !x.HasSignature() {
+		parts := dst.callableParts()
+		return c.subtractParts(dst, x, parts[:], remove, cases)
+	}
 	if x.Kind() == KindTemplate && !freeBound(x.Bound()) {
 		return dst.withBound(x, c.subtract(dst, x.Bound(), remove, cases))
 	}
@@ -60,6 +64,10 @@ func (c *Checker) subtractAtom(dst *Arena, x, remove Type, cases Cases) Type {
 		return c.subtract(dst, all, remove, nil)
 	}
 	return c.minusAll(dst, dst.Import(x), remove)
+}
+
+func (a *Arena) callableParts() [3]Type {
+	return [...]Type{a.String(CallableString), a.callableArray(), a.callableObject()}
 }
 
 func (c *Checker) subtractParts(dst *Arena, x Type, parts []Type, remove Type, cases Cases) Type {

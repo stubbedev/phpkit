@@ -99,6 +99,12 @@ func (a *Arena) castKeyAtom(t Type) Type {
 
 func (a *Arena) anyCallable() Type { return a.Callable(CallableSpec{}) }
 
+func (a *Arena) callableObject() Type { return a.Intersection(a.Object(), a.anyCallable()) }
+
+func (a *Arena) callableArray() Type {
+	return a.Intersection(a.MixedArray(NonEmptySize), a.anyCallable())
+}
+
 func stringOf(f StringFlags) func(*Arena) Type { return func(a *Arena) Type { return a.String(f) } }
 
 func rangeOf(r Range) func(*Arena) Type { return func(a *Arena) Type { return a.IntRange(r) } }
@@ -240,8 +246,8 @@ var keywordTypes = withTables(map[string]func(*Arena) Type{
 	phpdoc.KeywordInterfaceString:         classString(InterfaceOnly),
 	phpdoc.KeywordTraitString:             classString(TraitOnly),
 	phpdoc.KeywordEnumString:              classString(EnumOnly),
-	phpdoc.KeywordCallableObject:          func(a *Arena) Type { return a.Intersection(a.Object(), a.anyCallable()) },
-	phpdoc.KeywordCallableArray:           func(a *Arena) Type { return a.Intersection(a.MixedArray(NonEmptySize), a.anyCallable()) },
+	phpdoc.KeywordCallableObject:          (*Arena).callableObject,
+	phpdoc.KeywordCallableArray:           (*Arena).callableArray,
 	phpdoc.KeywordEmptyScalar: func(a *Arena) Type {
 		return a.Union(a.False(), a.IntLit(0), a.FloatLit(0), a.StringLit(token.TextNone), a.StringLit(falsyDigit))
 	},

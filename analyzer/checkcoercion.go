@@ -212,7 +212,6 @@ func (a *Analyzer) coercesArguments(declared, given types.Type) bool {
 
 func (a *Analyzer) arrayCoercion(declared, given types.Type) coercion {
 	key, value := a.keyValue(given)
-	value = a.filter(value, func(t types.Type) bool { return !opaqueCallable(t) })
 	best := mismatched
 	for i := range declared.NumAtoms() {
 		d := declared.Atom(i)

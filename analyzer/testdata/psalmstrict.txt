@@ -47,6 +47,9 @@ alternativeassignments.php:53:16 unread-variable variable $x is never read
 alternativeassignments.php:56:17 unread-variable variable $y is never read
 alternativeassignments.php:58:32 unread-variable variable $z is never read
 alternativeassignments.php:61:17 unread-variable variable $w is never read
+callableproperties.php:23:9 mixed-property-coercion property $skips expects array<int, Closure(CallableProperties\Message): bool>, and nothing shows that non-empty-array<int, (Closure(CallableProperties\Message): bool)|Closure> is one
+callableproperties.php:28:9 mixed-property-coercion property $queue expects list<(callable(CallableProperties\Message): CallableProperties\Message)|CallableProperties\Message>, and nothing shows that non-empty-list<(callable(CallableProperties\Message): CallableProperties\Message)|callable|CallableProperties\Message> is one
+callableproperties.php:40:9 mixed-property-coercion property $codecs expects array<string, array{encode: callable(string): (string|null), decode: callable(string|null): (string|null)}>, and nothing shows that non-empty-array<string, array{encode: callable(string): (string|null), decode: callable(string|null): (string|null)}|array{encode: callable, decode: callable}> is one
 callabletemplates.php:17:5 unsupported-template-bound template T of CallableTemplates\Declared::i is bound by callable, which cannot be a bound
 callabletemplates.php:11:9 possibly-invalid-function-call invoking callable&T, which might not be callable
 callabletemplates.php:68:9 possibly-invalid-function-call invoking callable(int): T&T, which might not be callable
@@ -243,7 +246,7 @@ dynamicmembers.php:81:55 mixed-property-access property $name accessed on mixed
 dynamicmembers.php:84:24 dynamic-name-access a property is accessed by a dynamic name
 dynamicmembers.php:84:24 mixed-property-access property $name accessed on mixed
 dynamicmembers.php:89:57 dynamic-name-access a property is accessed by a dynamic name
-eachcallee.php:33:28 possibly-invalid-argument argument $replacement of preg_replace expects array<float|int|string>|string, callable|string given
+eachcallee.php:33:28 possibly-invalid-argument argument $replacement of preg_replace expects array<float|int|string>|string, (callable&array<mixed, mixed>)|(object&callable)|string given
 eachcallee.php:45:23 invalid-argument argument $value of PsalmStrict\EachCallee\Number::take expects int, string given
 eachcallee.php:46:23 possibly-invalid-argument argument $value of PsalmStrict\EachCallee\Number::take expects int, int|string given
 failedarrays.php:7:12 invalid-array-access offset 'scheme' accessed on array{scheme?: string, host?: string, port?: int<0, 65535>, user?: string, pass?: string, path?: string, query?: string, fragment?: string}|false
