@@ -1,6 +1,9 @@
 package analyzer
 
-import "github.com/stubbedev/phpkit/types"
+import (
+	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/types"
+)
 
 const documentedDead = 1
 
@@ -11,6 +14,41 @@ type exclusion struct {
 
 func (a *Analyzer) onlyDocumented(d decision) bool {
 	return a.strict&StrictNativeBranches != 0 && d.truth != types.MaybeTruthy && d.natively != d.truth
+}
+
+func (a *Analyzer) entersScope(s *scope) (outer bool) {
+	outer, a.flow.unreached = a.flow.unreached, a.strict&StrictNativeBranches != 0 && s.nativeDead > 0
+	return outer
+}
+
+func (a *Analyzer) excludeEvaluated(documented, natively bool, s *scope) exclusion {
+	outer := s.exclusion
+	if a.strict&StrictNativeBranches != 0 {
+		if documented {
+			s.dead++
+		}
+		if natively {
+			s.nativeDead++
+		}
+	}
+	return outer
+}
+
+func (a *Analyzer) onlyDocumentedSet(e ast.Expr, v valued, held setness, s *scope) bool {
+	return a.strict&StrictNativeBranches != 0 && held == alwaysSet && (isUnknown(v.native) || a.anyOf(v.native, isNull) || !a.staysInitialized(e, s))
+}
+
+func (a *Analyzer) staysInitialized(e ast.Expr, s *scope) bool {
+	if e.Kind() != ast.KindPropertyFetch && e.Kind() != ast.KindStaticPropertyFetch {
+		return true
+	}
+	defer a.unrecorded()()
+	p, ok := a.fetchedProperty(e, s)
+	if !ok {
+		return false
+	}
+	_, tracked := a.pathType(e, s)
+	return tracked || !p.look.Member().Value().IsNil() || a.finalClass(p.class)
 }
 
 func (a *Analyzer) reachedWith(s, live *scope) bool {

@@ -26,6 +26,7 @@ type flow struct {
 	introduced   ast.NodeID
 	statement    ast.NodeID
 	voided       ast.NodeID
+	unreached    bool
 	unused       []ast.NodeID
 	unusedAt     int
 	catches      []catching
@@ -100,7 +101,7 @@ func (a *Analyzer) settle(e ast.Expr, s *scope) types.Type {
 		}
 		return taken.typ
 	}
-	threw := a.entersThrowing()
+	threw, unreached := a.entersThrowing(), a.entersScope(s)
 	outer := a.sources
 	t := a.exprType(e, s)
 	if t.IsNil() && !a.creates(e) && !fetchesConstant(e) {
@@ -141,6 +142,7 @@ func (a *Analyzer) settle(e ast.Expr, s *scope) types.Type {
 	a.throwsAt(e, mark, s)
 	a.implicitThrows(e, mark, s)
 	a.noteThrown(e.ID(), threw)
+	a.flow.unreached = unreached
 	undeclared := a.undeclaredProperty(e, mark)
 	result := evaluation{e.ID(), v, truth, undeclared}
 	a.flow.evaluated = append(a.flow.evaluated[:mark], result)

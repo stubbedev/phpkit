@@ -265,7 +265,7 @@ func (a *Analyzer) refineHeld(target ast.Expr, s *scope, r refinement) {
 		switch {
 		case !ok || a.disjuncts > 0:
 		case changed.typ.Kind() == types.KindNever && !r.removed.IsNil():
-			a.excludeHolders(d, s)
+			a.excludeHolders(d, changed.native.Kind() == types.KindNever, s)
 		default:
 			a.refineContainer(d, changed, s)
 		}
@@ -318,23 +318,26 @@ func (a *Analyzer) learnedFrom(s *scope, i int, learned valued) {
 	}
 }
 
-func (a *Analyzer) excludeHolders(d ast.ArrayDimFetch, s *scope) {
-	a.quiet++
-	container, key := a.expr(d.Array(), s), a.expr(d.Dim(), s)
-	a.quiet--
-	if isUnknown(container) || !a.anyOf(container, isArray) {
+func (a *Analyzer) excludeHolders(d ast.ArrayDimFetch, natively bool, s *scope) {
+	container, key := a.quietly(d.Array(), s), a.quietly(d.Dim(), s).typ
+	if isUnknown(container.typ) || !a.anyOf(container.typ, isArray) {
 		return
 	}
-	a.refine(d.Array(), s, refinement{exact: true, to: a.filter(container, func(atom types.Type) bool {
-		return !literalKey(key) && (!isArray(atom) || !atom.NonEmpty())
-	})})
+	lacking := func(t types.Type) types.Type {
+		return a.filter(t, func(atom types.Type) bool {
+			return !literalKey(key) && (!isArray(atom) || !atom.NonEmpty())
+		})
+	}
+	r := refinement{exact: true, to: lacking(container.typ), native: container.native}
+	if natively || container.certain() {
+		r.native = r.to
+	}
+	a.refine(d.Array(), s, r)
 }
 
 func (a *Analyzer) refineContainer(d ast.ArrayDimFetch, value valued, s *scope) {
-	a.quiet++
-	container, key := a.expr(d.Array(), s), a.arena.CastKey(a.expr(d.Dim(), s))
-	a.quiet--
-	if key.IsNil() || isUnknown(container) || !a.anyOf(container, mayBeArray) {
+	container, key := a.quietly(d.Array(), s), a.arena.CastKey(a.quietly(d.Dim(), s).typ)
+	if key.IsNil() || isUnknown(container.typ) || !a.anyOf(container.typ, mayBeArray) {
 		return
 	}
 	if !a.allOf(key, isInt) && !a.allOf(key, stringLike) && !a.neverNull(value.typ) {
@@ -344,36 +347,44 @@ func (a *Analyzer) refineContainer(d ast.ArrayDimFetch, value valued, s *scope) 
 	if literal && !value.typ.IsNil() {
 		a.rememberLiteral(d, key, value, s)
 	}
-	if !a.allOf(container, isArray) {
-		to := a.offsetContainers(!a.allOf(key, stringLike))
-		if literal && !value.typ.IsNil() && !a.anyOf(value.typ, isUnknown) {
-			to = a.filter(to, func(atom types.Type) bool { return a.mayHoldAt(atom, key, value.typ) })
-		}
-		a.refine(d.Array(), s, refinement{to: to, exact: true})
+	if !a.allOf(container.typ, isArray) {
+		containers := a.offsetContainers(!a.allOf(key, stringLike))
+		holders := value.each(func(held types.Type) types.Type {
+			if !literal || held.IsNil() || a.anyOf(held, isUnknown) {
+				return containers
+			}
+			return a.filter(containers, func(atom types.Type) bool { return a.mayHoldAt(atom, key, held) })
+		})
+		a.refine(d.Array(), s, refinement{to: holders.typ, native: holders.native, exact: true})
 		if value.typ.IsNil() {
 			return
 		}
-		a.quiet++
-		container = a.expr(d.Array(), s)
-		a.quiet--
-		if !a.allOf(container, isArray) {
+		container = a.quietly(d.Array(), s)
+		if !a.allOf(container.typ, isArray) {
 			return
 		}
 	}
 	if !literal {
 		return
 	}
-	if a.allOf(container, generalArray) {
+	if a.allOf(container.typ, generalArray) {
 		defer a.refineNonEmpty(d.Array(), s)
 	}
 	if value.typ.IsNil() {
 		return
 	}
-	held := a.filter(container, func(atom types.Type) bool { return a.mayHoldAt(atom, key, value.typ) })
-	held = a.arena.Map(held, func(atom types.Type) (types.Type, bool) { return a.holdingAt(atom, key, value.typ) })
-	if held.Kind() != types.KindNever && !types.Equal(held, container) {
-		a.refine(d.Array(), s, refinement{to: held, exact: true})
+	held := container.with(value, func(array, item types.Type) types.Type { return a.withItemAt(array, key, item) })
+	if held.typ.Kind() != types.KindNever && !types.Equal(held.typ, container.typ) {
+		if held.native.IsNil() {
+			held.native = container.native
+		}
+		a.refine(d.Array(), s, refinement{to: held.typ, native: held.native, exact: true})
 	}
+}
+
+func (a *Analyzer) withItemAt(array, key, item types.Type) types.Type {
+	held := a.filter(array, func(atom types.Type) bool { return a.mayHoldAt(atom, key, item) })
+	return a.arena.Map(held, func(atom types.Type) (types.Type, bool) { return a.holdingAt(atom, key, item) })
 }
 
 func (a *Analyzer) holdingAt(shape, key, value types.Type) (types.Type, bool) {

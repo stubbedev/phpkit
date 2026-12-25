@@ -163,6 +163,19 @@ callablethrows.php:50:32 invalid-return-statement CallableThrows\d6 returns mixe
 callablethrows.php:50:39 missing-throws-docblock CallableThrows\d6 can throw RuntimeException, which it does not declare
 callablethrows.php:51:58 missing-throws-docblock CallableThrows\d7 can throw RuntimeException, which it does not declare
 callablethrows.php:58:24 invalid-return-statement CallableThrows\c3 returns array{float|int<0, max>}, declared array<int>
+checkeditems.php:7:9 possibly-undefined-array-index offset 'limit' might not exist on array{size: int, limit?: int}
+checkeditems.php:7:9 redundant-condition $c['limit'] !== null is always true
+checkeditems.php:10:10 redundant-condition is_int($c['size']) is always true
+checkeditems.php:11:9 missing-throws-docblock CheckedItems\after can throw LogicException, which it does not declare
+checkeditems.php:18:9 possibly-undefined-array-index offset 'limit' might not exist on array{size: int, limit?: int}
+checkeditems.php:19:14 redundant-condition is_int($c['size']) is always true
+checkeditems.php:20:13 missing-throws-docblock CheckedItems\within can throw LogicException, which it does not declare
+checkeditems.php:29:13 possibly-undefined-array-index offset 'limit'|'size' might not exist on array{size: int, limit?: int}
+checkeditems.php:29:13 redundant-condition $c[$k] !== null is always true
+checkeditems.php:33:9 impossible-condition !is_int($c['size']) is always false
+checkeditems.php:34:9 missing-throws-docblock CheckedItems\looped can throw LogicException, which it does not declare
+checkeditems.php:44:31 redundant-condition $c['limit'] === 4 is always true
+checkeditems.php:47:10 redundant-condition is_int($c['size']) is always true
 comparisons.php:15:5 unproven-operand nothing shows that sort can compare Closure|int with Closure|int
 comparisons.php:16:5 unproven-operand nothing shows that asort can compare Closure|int with Closure|int
 comparisons.php:17:5 uncastable-array-values argument #1 of rsort expects an array of values castable to string and float, list<Closure|int> given
@@ -251,6 +264,7 @@ documentedbranches.php:92:5 possibly-invalid-return-statement DocumentedBranches
 documentedbranches.php:98:25 redundant-condition is_int($x) is always true
 documentedbranches.php:99:5 possibly-invalid-return-statement DocumentedBranches\matched returns 1|'text', declared int
 documentedbranches.php:105:10 non-nullable-coalesce $x on the left side of ?? is always set and never null
+documentedbranches.php:106:5 possibly-invalid-return-statement DocumentedBranches\coalesce returns 'text'|int, declared int
 documentedbranches.php:112:5 redundant-condition is_int($x) is always true
 documentedbranches.php:113:5 redundant-condition is_int($x) is always true
 documentedbranches.php:114:12 possibly-undefined-variable variable $z might not be defined
@@ -319,6 +333,19 @@ documenteddead.php:123:5 unreachable-code code after fail is unreachable
 documenteddead.php:120:26 unused-local-parameter DocumentedDead\straight never uses its parameter $x
 documenteddead.php:132:9 redundant-condition is_int($x) is always true
 documenteddead.php:137:54 missing-return-statement function can end without returning int
+documentedfallback.php:5:33 non-nullable-coalesce $x on the left side of ?? is always set and never null
+documentedfallback.php:5:26 possibly-invalid-return-statement DocumentedFallback\text returns 'text'|int, declared int
+documentedfallback.php:8:36 non-nullable-coalesce $x on the left side of ?? is always set and never null
+documentedfallback.php:8:29 possibly-invalid-return-statement DocumentedFallback\nothing returns int|null, declared int
+documentedfallback.php:11:42 non-nullable-coalesce $x on the left side of ?? is always set and never null
+documentedfallback.php:11:42 possibly-invalid-argument argument $num1 of intdiv expects int, 'text'|int given
+documentedfallback.php:14:39 non-nullable-coalesce $x['a'] on the left side of ?? is always set and never null
+documentedfallback.php:14:32 possibly-invalid-return-statement DocumentedFallback\item returns 'text'|int, declared int
+documentedfallback.php:17:30 non-nullable-coalesce $x on the left side of ?? is always set and never null
+documentedfallback.php:17:45 possibly-invalid-return-statement DocumentedFallback\assigned returns 'text'|int, declared int
+documentedfallback.php:20:36 non-nullable-coalesce $x on the left side of ?? is always set and never null
+documentedfallback.php:22:39 non-nullable-coalesce $x on the left side of ?? is always set and never null
+documentedfallback.php:24:42 non-nullable-coalesce $x on the left side of ?? is always set and never null
 dynamicproperties.php:21:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
 dynamicproperties.php:41:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
 dynamicproperties.php:54:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
@@ -340,6 +367,36 @@ emptynames.php:16:40 uncaught-error ValueError can be thrown here, and nothing c
 emptynames.php:18:55 unproven-call nothing shows that yaml_emit accepts these arguments
 emptynames.php:20:36 unproven-call nothing shows that socket_create_pair accepts these arguments
 emptynames.php:20:36 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+excludedthrows.php:9:10 redundant-condition is_int($x) is always true
+excludedthrows.php:17:10 redundant-condition is_int($x) is always true
+excludedthrows.php:23:50 non-nullable-coalesce $x on the left side of ?? is always set and never null
+excludedthrows.php:24:54 non-nullable-coalesce $x on the left side of ?? is always set and never null
+excludedthrows.php:25:49 non-nullable-coalesce $x on the left side of ?? is always set and never null
+excludedthrows.php:26:48 redundant-condition is_int($x) is always true
+excludedthrows.php:27:40 redundant-condition is_int($x) is always true
+excludedthrows.php:28:63 redundant-condition is_int($x) is always true
+excludedthrows.php:33:10 redundant-condition is_int($x) is always true
+excludedthrows.php:34:9 missing-throws-docblock ExcludedThrows\documented can throw LogicException, which it does not declare
+excludedthrows.php:40:48 non-nullable-coalesce $x on the left side of ?? is always set and never null
+excludedthrows.php:40:54 missing-throws-docblock ExcludedThrows\documentedCoalesced can throw LogicException, which it does not declare
+excludedthrows.php:43:46 redundant-condition is_int($x) is always true
+excludedthrows.php:43:64 missing-throws-docblock ExcludedThrows\documentedTernary can throw LogicException, which it does not declare
+excludedthrows.php:46:61 redundant-condition is_int($x) is always true
+excludedthrows.php:46:89 missing-throws-docblock ExcludedThrows\documentedMatched can throw LogicException, which it does not declare
+excludedthrows.php:51:10 redundant-condition is_int($x) is always true
+excludedthrows.php:58:45 non-nullable-coalesce $x on the left side of ?? is always set and never null
+excludedthrows.php:61:43 redundant-condition is_int($x) is always true
+excludedthrows.php:64:35 redundant-condition is_int($x) is always true
+excludedthrows.php:67:58 redundant-condition is_int($x) is always true
+excludedthrows.php:70:39 non-nullable-coalesce $x on the left side of ?? is always set and never null
+excludedthrows.php:70:45 missing-throws-docblock ExcludedThrows\otherError can throw Error, which it does not declare
+excludedthrows.php:72:66 missing-throws-docblock ExcludedThrows\possible can throw TypeError, which it does not declare
+excludedthrows.php:80:42 non-nullable-coalesce $this->size on the left side of ?? is always set and never null
+excludedthrows.php:80:57 missing-throws-docblock ExcludedThrows\Prepared::size can throw LogicException, which it does not declare
+excludedthrows.php:81:42 non-nullable-coalesce $this->held on the left side of ?? is always set and never null
+excludedthrows.php:89:42 non-nullable-coalesce $this->size on the left side of ?? is always set and never null
+excludedthrows.php:98:13 redundant-condition is_string($one) is always true
+excludedthrows.php:99:24 missing-throws-docblock ExcludedThrows\lastArm can throw LogicException, which it does not declare
 filterflags.php:7:47 missing-throws-docblock FilterFlags\thrown can throw Filter\FilterFailedException, which it does not declare
 filterflags.php:8:53 missing-throws-docblock FilterFlags\thrownJoined can throw Filter\FilterFailedException, which it does not declare
 filterflags.php:9:55 missing-throws-docblock FilterFlags\thrownOptioned can throw Filter\FilterFailedException, which it does not declare

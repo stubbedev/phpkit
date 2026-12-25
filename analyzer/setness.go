@@ -67,6 +67,7 @@ type coalescing struct {
 	op          token.Kind
 	left, right ast.Expr
 	held        setness
+	reached     bool
 	fallback    types.Type
 }
 

@@ -232,7 +232,7 @@ func (a *Analyzer) declaredResult(c callee, result types.Type) types.Type {
 }
 
 func (a *Analyzer) provenCaught(thrown types.Type, at ast.Span) {
-	if !a.reports(codes(UncaughtError)) {
+	if a.flow.unreached || !a.reports(codes(UncaughtError)) {
 		return
 	}
 	failure, asserted := a.arena.Named(token.TextError, types.Exact), a.arena.Named(token.TextAssertionError, types.Exact)

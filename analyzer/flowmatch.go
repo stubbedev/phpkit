@@ -43,12 +43,15 @@ func (a *Analyzer) match(m ast.Match, s *scope) types.Type {
 	mark, nativeMark := len(a.typeBuf), len(a.nativeBuf)
 	var overflows overflow
 	for i, arm := range m.Arms().All() {
+		before := matched
 		branch, taken := a.armTaken(&matched, arm.Conds(), rest, i == m.Arms().Len()-1)
 		if matched.settled {
 			a.silence(conditionCodes)
 		}
 		a.flow.unused = append(a.flow.unused, arm.Body().ID())
+		outer := a.excludeEvaluated(before.exhausted || !taken.documented, before.natively.exhausted || !taken.natively, branch)
 		body := a.evaluate(arm.Body(), branch)
+		branch.exclusion = outer
 		a.flow.unused = a.flow.unused[:len(a.flow.unused)-1]
 		if taken.documented {
 			a.typeBuf = append(a.typeBuf, body.typ)
@@ -121,14 +124,7 @@ func (a *Analyzer) armTaken(m *matching, conds ast.Nodes[ast.Expr], rest *scope,
 			a.narrowReleasesTo(m.subject, cond, next, true, true)
 			a.narrowReleasesTo(m.subject, cond, rest, true, false)
 		}
-		if constantValue(v.typ) && (settled(m.remaining.typ) || m.remaining.typ.Kind() == types.KindMixed) {
-			m.remaining = m.remaining.each(func(t types.Type) types.Type {
-				if t.IsNil() {
-					return t
-				}
-				return a.check.Subtract(a.arena, t, v.typ, &a.cases)
-			})
-		}
+		m.remaining = a.remainingAfter(m.remaining, v)
 		taken.documented = taken.documented || d.truth != types.AlwaysFalsy && !m.settled
 		taken.natively = taken.natively || d.natively != types.AlwaysFalsy && !m.natively.settled
 		m.settled = m.settled || d.truth == types.AlwaysTruthy
@@ -142,6 +138,19 @@ func (a *Analyzer) armTaken(m *matching, conds ast.Nodes[ast.Expr], rest *scope,
 		a.release(next)
 	}
 	return branch, taken
+}
+
+func (a *Analyzer) remainingAfter(remaining, matched valued) valued {
+	left := remaining.with(matched, func(t, value types.Type) types.Type {
+		if value.IsNil() || !constantValue(value) || !settled(t) && t.Kind() != types.KindMixed {
+			return t
+		}
+		return a.check.Subtract(a.arena, t, value, &a.cases)
+	})
+	if matched.native.IsNil() {
+		left.native = remaining.native
+	}
+	return left
 }
 
 func (a *Analyzer) armTruth(m *matching, cond ast.Expr, v valued, rest *scope) decision {

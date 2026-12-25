@@ -605,7 +605,8 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 			current = certain(a.arena.Never())
 		}
 		a.newForProperty(as, s)
-		assigned := a.fallback(as.Target(), held, as.Value(), s)
+		reached := held != alwaysSet || a.onlyDocumentedSet(as.Target(), current, held, s)
+		assigned := a.fallback(coalescing{left: as.Target(), right: as.Value(), held: held, reached: reached}, s)
 		a.checkCoalesceNeeded(coalescing{op: op, left: as.Target(), right: as.Value(), held: held, fallback: assigned.typ}, s)
 		a.checkCoalescedOffsetValue(as.Target(), assigned.typ, s)
 		if appends(as.Target()) {
@@ -662,12 +663,15 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 	return value.typ
 }
 
-func (a *Analyzer) fallback(left ast.Expr, held setness, right ast.Expr, s *scope) valued {
-	if held == neverSet || right.Kind() == ast.KindLiteral || right.Kind() == ast.KindConstFetch {
+func (a *Analyzer) fallback(c coalescing, s *scope) valued {
+	left, right := c.left, c.right
+	if c.held == neverSet || right.Kind() == ast.KindLiteral || right.Kind() == ast.KindConstFetch {
 		return a.evaluate(right, s)
 	}
 	skipped := a.clone(s)
+	outer := a.excludeEvaluated(c.held == alwaysSet, !c.reached, s)
 	value := a.evaluate(right, s)
+	s.exclusion = outer
 	if value.typ.Kind() == types.KindNever && ends(right) {
 		a.replace(s, skipped)
 		a.isSet(left, s)
@@ -1941,18 +1945,19 @@ func (a *Analyzer) binary(op token.Kind, left, right ast.Expr, s *scope) types.T
 	switch op {
 	case token.Coalesce:
 		outer := a.enterUndefinedRead(issetRead)
-		l := a.expr(left, s)
+		l := a.evaluate(left, s)
 		a.leaveUndefinedRead(outer)
 		held := a.checkSet(left, coalesceCheck, s)
-		r := a.fallback(left, held, right, s).typ
+		reached := held != alwaysSet || a.onlyDocumentedSet(left, l, held, s)
+		r := a.fallback(coalescing{left: left, right: right, held: held, reached: reached}, s).typ
 		a.checkCoalesceNeeded(coalescing{op: op, left: left, right: right, held: held, fallback: r}, s)
-		switch held {
-		case neverSet:
+		switch {
+		case held == neverSet:
 			return r
-		case alwaysSet:
-			return a.nonNull(l)
+		case !reached:
+			return a.nonNull(l.typ)
 		}
-		return ar.Union(a.nonNull(l), r)
+		return ar.Union(a.nonNull(l.typ), r)
 	case token.BooleanAnd, token.And:
 		a.shortCircuit(op, left, right, s)
 		return ar.Bool()
@@ -2112,7 +2117,9 @@ func (a *Analyzer) shortCircuit(op token.Kind, left, right ast.Expr, s *scope) {
 	if conjoined {
 		a.loopTail = conjoinedTail(right)
 	}
+	outer := a.excludeEvaluated(false, ruled.natively == skipping(continueWhen), rest)
 	continued := a.optionalOperand(right, s, rest)
+	rest.exclusion = outer
 	a.booleanOperand(continued, op.Text(), at)
 	if !conjoined {
 		a.riskyOperand(left, taken)
@@ -2673,6 +2680,13 @@ func (a *Analyzer) bitwiseNot(atom types.Type) (types.Type, bool) {
 	}
 	r := atom.Range()
 	return a.arena.IntRange(types.Range{Min: ^r.Max, Max: ^r.Min, HasMin: r.HasMax, HasMax: r.HasMin}), true
+}
+
+func skipping(continueWhen bool) types.Truth {
+	if continueWhen {
+		return types.AlwaysFalsy
+	}
+	return types.AlwaysTruthy
 }
 
 func (a *Analyzer) ternary(t ast.Ternary, s *scope) types.Type {

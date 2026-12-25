@@ -226,6 +226,9 @@ func (a *Analyzer) throwsType(t types.Type, origin throwOrigin, at ast.Span) {
 }
 
 func (a *Analyzer) noteThrow(t types.Type, origin throwOrigin, at ast.Span) {
+	if a.flow.unreached {
+		return
+	}
 	if origin != thrownImplicitly {
 		a.impureAt()
 		a.explicitThrows++
@@ -450,7 +453,9 @@ func (a *Analyzer) throwsAt(e ast.Expr, mark int, s *scope) {
 		}
 	case ast.KindThrow:
 		operand := ast.Narrow[ast.Throw](e).Operand()
-		if thrown, ok := a.evaluatedType(operand, mark); ok {
+		if thrown, ok := a.evaluatedType(operand, mark); ok && a.breaksPromise(thrown, s) {
+			return
+		} else if ok {
 			a.noteThrow(thrown, thrownDirectly, e.Span())
 		} else {
 			a.throwsAnything()
@@ -550,6 +555,10 @@ func (a *Analyzer) implicitToString(t types.Type, at ast.Span) {
 		a.impurity |= effectful
 		a.impureAt()
 	}
+}
+
+func (a *Analyzer) breaksPromise(thrown types.Type, s *scope) bool {
+	return a.strict&StrictNativeBranches != 0 && s.dead > 0 && a.check.Contains(a.arena.Named(token.TextTypeError, types.Exact), thrown)
 }
 
 func (a *Analyzer) returnedTextThrows(accepted, given types.Type, at ast.Span) {
