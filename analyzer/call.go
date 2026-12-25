@@ -3197,7 +3197,7 @@ func (a *Analyzer) constructorCalled(k codex.Class, ctor codex.Lookup, object ty
 	a.noteCallee(Callee{Class: k.Name(), Name: ctor.Name()})
 	a.methodAccess(k, ctor, at)
 	a.memberUsed(k, ctor, at)
-	a.deprecatedMethodCall(ctor, args, at)
+	a.deprecatedMethodCall(MethodCall, ctor, object, args, at)
 	a.deprecatedCallbacks(ctor.Member(), args)
 	_, binds := a.invoke(callee{subject: subject{class: k.Name(), name: ctor.Name()}, params: a.lookupParams(k, ctor), receiver: object, member: ctor.Member()}, args, at)
 	return binds
@@ -3372,6 +3372,7 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool
 	a.staticCalledOn(m, d)
 	a.noteCall(m.Expr(), d)
 	args := a.arguments(m.Args(), s, d)
+	a.csvWithoutEscape(m, name, object, args)
 	guarded := a.methodGuarded(m.Object(), name, s)
 	a.calledThrows(m.Expr(), d, args)
 	defer a.dropArguments(args)
@@ -4169,7 +4170,7 @@ func (a *Analyzer) callLookup(kind CallKind, k codex.Class, look codex.Lookup, r
 	a.noteCallee(Callee{Class: k.Name(), Name: look.Name()})
 	a.methodAccess(k, look, at)
 	a.memberUsed(k, look, at)
-	a.deprecatedMethodCall(look, args, at)
+	a.deprecatedMethodCall(kind, look, receiver, args, at)
 	a.deprecatedCallbacks(look.Member(), args)
 	params := a.retypedParams(declared{class: k, receiver: receiver, name: look.Name(), at: at, kind: kind}, a.lookupParams(k, look), args)
 	c := callee{
@@ -4278,6 +4279,7 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 	a.flow.mixed.lost = lost || a.leavesUnread(c.Expr(), s)
 	defer func() { a.flow.mixed.lost = lost }()
 	a.deprecatedClass(target, c.Class())
+	a.traitAccessed(target, c.Class())
 	name, named := codex.MemberName(c.Name(), a.src.Text)
 	if !a.checksMethodExists(c.Class(), name) {
 		a.stringAsClass(target.source, c.Class().Span())
@@ -5053,6 +5055,7 @@ func (a *Analyzer) nativelyStored(k codex.Class, name string, value types.Type) 
 
 func (a *Analyzer) assignStaticProperty(p ast.StaticPropertyFetch, value valued, s *scope) {
 	target, ok := a.classAccessed(p.Class(), s)
+	a.traitAccessed(target, p.Class())
 	a.stringAsClass(target.source, p.Class().Span())
 	v, isVariable := ast.As[ast.Variable](p.Name())
 	if !isVariable {
@@ -5138,6 +5141,7 @@ func (a *Analyzer) caseNames(k codex.Class, cases types.Type) types.Type {
 func (a *Analyzer) staticPropertyFetch(p ast.StaticPropertyFetch, s *scope) types.Type {
 	target, ok := a.classAccessed(p.Class(), s)
 	a.deprecatedClass(target, p.Class())
+	a.traitAccessed(target, p.Class())
 	a.stringAsClass(target.source, p.Class().Span())
 	v, isVariable := ast.As[ast.Variable](p.Name())
 	held := ok && isVariable && holdsStatic(target.class, ast.VariableName(a.src.Text, v))

@@ -107,19 +107,22 @@ func pairsClassName(callable types.Type) bool {
 
 func (a *Analyzer) deprecatedFunctionCall(fn codex.Member, args []argument, at ast.Span) {
 	if a.reports(codes(DeprecatedUsage)) && a.cb.Builtin(fn.File()) && !a.elsewhere.only {
-		a.deprecatedCall(codex.DeprecatedCalls(token.TextNone, fn.Name()), args, at)
+		a.deprecatedCall(FunctionCall, codex.DeprecatedCalls(token.TextNone, fn.Name()), args, at)
+		a.deprecatedArguments(fn, args, at)
 	}
 }
 
-func (a *Analyzer) deprecatedMethodCall(look codex.Lookup, args []argument, at ast.Span) {
+func (a *Analyzer) deprecatedMethodCall(kind CallKind, look codex.Lookup, receiver types.Type, args []argument, at ast.Span) {
 	if a.reports(codes(DeprecatedUsage)) && a.cb.Builtin(look.Member().File()) && !a.elsewhere.only {
-		a.deprecatedCall(codex.DeprecatedCalls(look.Declaring().Name(), look.Name()), args, at)
+		a.deprecatedCall(kind, codex.DeprecatedCalls(look.Declaring().Name(), look.Name()), args, at)
+		a.missingConstantRead(look, receiver, args, at)
+		a.serializedFetch(look, args, at)
 	}
 }
 
-func (a *Analyzer) deprecatedCall(ways []codex.DeprecatedCall, args []argument, at ast.Span) {
+func (a *Analyzer) deprecatedCall(kind CallKind, ways []codex.DeprecatedCall, args []argument, at ast.Span) {
 	for _, way := range ways {
-		if a.cb.Version() >= way.Since && a.surelyCalls(way.Takes, args) {
+		if a.cb.Version() >= way.Since && (kind == StaticCall || way.Takes.Flags()&symbols.Static == 0) && a.surelyCalls(way.Takes, args) {
 			a.report(named(DeprecatedUsage, at, way.Written))
 		}
 	}

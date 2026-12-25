@@ -34,8 +34,8 @@
 48:9 [8.5, 8.6] deprecated-usage an object as the array of ArrayObject is deprecated
 51:9 [8.5, 8.6] deprecated-usage an object as the array of ArrayIterator is deprecated
 52:9 [8.5, 8.6] deprecated-usage an object as the array of ArrayObject is deprecated
-57:9 [8.2, 8.3, 8.4, 8.5, 8.6] deprecated-usage mb_convert_encoding() to an encoding that is not of characters is deprecated
-58:9 [8.2, 8.3, 8.4, 8.5, 8.6] deprecated-usage mb_convert_encoding() to an encoding that is not of characters is deprecated
+57:9 [8.2, 8.3, 8.4, 8.5, 8.6] deprecated-usage mb_convert_encoding() with an encoding that is not of characters is deprecated
+58:9 [8.2, 8.3, 8.4, 8.5, 8.6] deprecated-usage mb_convert_encoding() with an encoding that is not of characters is deprecated
 61:9 [8.1, 8.2, 8.3, 8.4, 8.5, 8.6] deprecated-usage mb_check_encoding() without a value is deprecated
 61:9 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] unused-pure-result calling mb_check_encoding on its own has no effect: it is pure and its result is not used
 62:9 [8.1, 8.2, 8.3, 8.4, 8.5, 8.6] deprecated-usage mb_check_encoding() without a value is deprecated
@@ -45,7 +45,7 @@
 64:9 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] unused-pure-result calling mb_strimwidth on its own has no effect: it is pure and its result is not used
 65:9 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] unused-pure-result calling mb_strimwidth on its own has no effect: it is pure and its result is not used
 66:9 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] unused-pure-result calling mb_strimwidth on its own has no effect: it is pure and its result is not used
-67:9 [8.5, 8.6] deprecated-usage ord() of an empty string is deprecated
+67:9 [8.5, 8.6] deprecated-usage ord() of a string that is not one byte is deprecated
 67:9 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] unused-pure-result calling ord on its own has no effect: it is pure and its result is not used
 68:9 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] unused-pure-result calling ord on its own has no effect: it is pure and its result is not used
 73:9 [8.4, 8.5, 8.6] deprecated-usage trigger_error() with E_USER_ERROR is deprecated

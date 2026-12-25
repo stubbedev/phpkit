@@ -169,18 +169,26 @@ func (c *closureSites) captured(uses ast.Nodes[ast.ClosureUse]) {
 	}
 }
 
-func (c *closureSites) scan(n ast.Node) bool {
+func (a *Analyzer) opensScope(n ast.Node) bool {
 	switch n.Kind() {
 	case ast.KindVariableVariable, ast.KindInclude, ast.KindEval, ast.KindGlobal:
-		c.open = true
+		return true
 	case ast.KindVariable:
-		c.open = c.open || ast.VariableName(c.a.src.Text, ast.Narrow[ast.Variable](n)) == token.TextGlobals
+		return ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](n)) == token.TextGlobals
 	case ast.KindCall:
 		call := ast.Narrow[ast.Call](n)
-		if v, ok := ast.As[ast.Variable](call.Callee()); ok {
+		return a.callsNamed(call, functionCompact) || a.callsNamed(call, token.TextExtract) || a.callsNamed(call, functionGetDefinedVars)
+	}
+	return false
+}
+
+func (c *closureSites) scan(n ast.Node) bool {
+	c.open = c.open || c.a.opensScope(n)
+	switch n.Kind() {
+	case ast.KindCall:
+		if v, ok := ast.As[ast.Variable](ast.Narrow[ast.Call](n).Callee()); ok {
 			c.called = append(c.called, ast.VariableName(c.a.src.Text, v))
 		}
-		c.open = c.open || c.a.callsNamed(call, functionCompact) || c.a.callsNamed(call, token.TextExtract) || c.a.callsNamed(call, functionGetDefinedVars)
 	case ast.KindClosure, ast.KindArrowFunction:
 		params := lambdaParams(ast.Narrow[ast.Expr](n))
 		c.referenced(params)

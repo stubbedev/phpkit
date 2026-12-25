@@ -1512,6 +1512,7 @@ traitmissingtypes.php:14:5 missing-iterable-value-type App\TraitMissingTypes\Nes
 traitmissingtypes.php:44:7 trait-unused trait App\TraitMissingTypes\Unused is used by no analysed class, so its methods are not analysed
 traitpropertyuses.php:20:17 unread-property private property App\TraitPropertyUses\UsesTrait::$onlyWritten is never read
 traitpropertyuses.php:21:17 unwritten-property private property App\TraitPropertyUses\UsesTrait::$onlyRead is never written
+traitselfname.php:9:9 deprecated-syntax accessing a static member of the trait TraitSelfName\Helps itself is deprecated since PHP 8.1
 traitselfname.php:40:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
 traitselfname.php:32:21 too-wide-property-type property TraitSelfName\User::$secret is never assigned string, so it can be removed from the property type
 traitvariance.php:11:5 invalid-template-variance template type TValue is declared covariant but occurs in contravariant position in parameter $value of App\TraitVariance\First::put

@@ -1229,6 +1229,7 @@
 1 unread-property "traitpropertyuses.php" "private property App\\TraitPropertyUses\\UsesTrait::$onlyWritten is never read"
 1 unwritten-property "traitpropertyuses.php" "private property App\\TraitPropertyUses\\UsesTrait::$onlyRead is never written"
 1 possibly-invalid-argument "traitselfname.php" "argument $string of strlen expects string, string|null given"
+1 deprecated-syntax "traitselfname.php" "accessing a static member of the trait TraitSelfName\\Helps itself is deprecated since PHP 8.1"
 1 too-wide-property-type "traitselfname.php" "property TraitSelfName\\User::$secret is never assigned string, so it can be removed from the property type"
 1 invalid-template-variance "traitvariance.php" "template type TValue is declared covariant but occurs in contravariant position in parameter $value of App\\TraitVariance\\First::put"
 1 invalid-template-variance "traitvariance.php" "template type TValue is declared covariant but occurs in contravariant position in parameter $value of App\\TraitVariance\\Second::put"

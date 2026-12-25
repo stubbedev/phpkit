@@ -1968,6 +1968,9 @@ func (a *Analyzer) binary(op token.Kind, left, right ast.Expr, s *scope) types.T
 		a.fractionDropped(op, l, left.Span())
 		a.fractionDropped(op, r, right.Span())
 	}
+	if op == token.Pow {
+		a.zeroRaised(l, r, at)
+	}
 	if (op == token.IsEqual || op == token.IsNotEqual) && a.enabled.has(LooseComparison) {
 		a.breach(LooseComparison, at, msgLooseComparison, op.Text())
 	}

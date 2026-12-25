@@ -1,0 +1,80 @@
+9:16 [8.1, 8.2, 8.3, 8.4, 8.5, 8.6] deprecated-syntax accessing a static member of the trait Counting itself is deprecated since PHP 8.1
+9:49 [8.1, 8.2, 8.3, 8.4, 8.5, 8.6] deprecated-syntax accessing a static member of the trait Counting itself is deprecated since PHP 8.1
+25:5 [8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] missing-iterable-value-type Arguments::traits return type with no value type in iterable type array
+27:9 [8.1, 8.2, 8.3, 8.4, 8.5, 8.6] deprecated-syntax accessing a static member of the trait Counting itself is deprecated since PHP 8.1
+28:17 [8.1, 8.2, 8.3, 8.4, 8.5, 8.6] deprecated-syntax accessing a static member of the trait Counting itself is deprecated since PHP 8.1
+28:34 [8.1, 8.2, 8.3, 8.4, 8.5, 8.6] deprecated-syntax accessing a static member of the trait Counting itself is deprecated since PHP 8.1
+28:58 [8.1, 8.2, 8.3, 8.4, 8.5, 8.6] deprecated-syntax accessing a static member of the trait Counting itself is deprecated since PHP 8.1
+28:58 [8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] redundant-isset Counting::$count in isset() is always set and never null
+28:77 [8.1, 8.2, 8.3, 8.4, 8.5, 8.6] deprecated-syntax accessing a static member of the trait Counting itself is deprecated since PHP 8.1
+31:5 [8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] missing-iterable-value-type Arguments::encodings return type with no value type in iterable type array
+34:13 [8.2, 8.3, 8.4, 8.5, 8.6] deprecated-usage mb_strlen() with an encoding that is not of characters is deprecated
+35:13 [8.2, 8.3, 8.4, 8.5, 8.6] deprecated-usage mb_substr() with an encoding that is not of characters is deprecated
+36:13 [8.2, 8.3, 8.4, 8.5, 8.6] deprecated-usage mb_convert_encoding() with an encoding that is not of characters is deprecated
+37:13 [8.2, 8.3, 8.4, 8.5, 8.6] deprecated-usage mb_convert_encoding() with an encoding that is not of characters is deprecated
+38:13 [8.2, 8.3, 8.4, 8.5, 8.6] deprecated-usage mb_encode_mimeheader() with an encoding that is not of characters is deprecated
+39:13 [8.2, 8.3, 8.4, 8.5, 8.6] deprecated-usage mb_check_encoding() with an encoding that is not of characters is deprecated
+47:5 [8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] missing-iterable-value-type Arguments::numbers return type with no value type in iterable type array
+50:9 [8.4, 8.5, 8.6] deprecated-syntax raising 0 to a negative power is deprecated since PHP 8.4
+52:13 [8.5, 8.6] deprecated-usage ord() of a string that is not one byte is deprecated
+52:24 [8.5, 8.6] deprecated-usage ord() of a string that is not one byte is deprecated
+52:33 [8.5, 8.6] deprecated-usage ord() of a string that is not one byte is deprecated
+52:44 [8.5, 8.6] deprecated-usage ord() of a string that is not one byte is deprecated
+53:13 [8.4, 8.5, 8.6] deprecated-syntax raising 0 to a negative power is deprecated since PHP 8.4
+53:22 [8.4, 8.5, 8.6] deprecated-syntax raising 0 to a negative power is deprecated since PHP 8.4
+53:35 [8.4, 8.5, 8.6] deprecated-syntax raising 0 to a negative power is deprecated since PHP 8.4
+53:46 [8.4, 8.5, 8.6] deprecated-syntax raising 0 to a negative power is deprecated since PHP 8.4
+53:79 [8.4, 8.5, 8.6] deprecated-usage pow() of 0 with a negative exponent is deprecated
+53:91 [8.4, 8.5, 8.6] deprecated-usage pow() of 0 with a negative exponent is deprecated
+53:122 [8.4, 8.5, 8.6] deprecated-usage pow() of 0 with a negative exponent is deprecated
+53:126 [8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] invalid-argument argument $num of pow expects float|int, null given
+55:39 [8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] invalid-argument argument $character of ord expects string, 5 given
+55:43 [8.0, 8.1, 8.2, 8.3] non-existent-function function fpow does not exist
+59:5 [8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] missing-iterable-value-type Arguments::constants return type with no value type in iterable type array
+59:5 [8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] missing-type-arguments Arguments::constants has parameter $any with generic ReflectionClass but no type arguments
+62:13 [8.5, 8.6] deprecated-usage ReflectionClass::getConstant() of a missing constant is deprecated
+72:9 [8.4, 8.5, 8.6] deprecated-usage xml_set_default_handler() with a string that is not callable is deprecated
+73:9 [8.4, 8.5, 8.6] deprecated-usage xml_set_character_data_handler() with a string that is not callable is deprecated
+74:9 [8.4, 8.5, 8.6] deprecated-usage xml_set_element_handler() with a string that is not callable is deprecated
+75:9 [8.4, 8.5, 8.6] deprecated-usage xml_set_element_handler() with a string that is not callable is deprecated
+75:48 [8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] invalid-argument argument $end_handler of xml_set_element_handler expects callable|string|null, false given
+83:5 [8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] missing-iterable-value-type Arguments::connections return type with no value type in iterable type array
+86:13 [8.1, 8.2, 8.3, 8.4, 8.5, 8.6] deprecated-usage pg_last_error() without a connection is deprecated
+86:30 [8.1, 8.2, 8.3, 8.4, 8.5, 8.6] deprecated-usage pg_version() without a connection is deprecated
+86:48 [8.1, 8.2, 8.3, 8.4, 8.5, 8.6] deprecated-usage pg_query() without a connection is deprecated
+86:70 [8.1, 8.2, 8.3, 8.4, 8.5, 8.6] deprecated-usage pg_escape_string() without a connection is deprecated
+86:93 [8.1, 8.2, 8.3, 8.4, 8.5, 8.6] deprecated-usage pg_trace() without a connection is deprecated
+86:117 [8.1, 8.2, 8.3, 8.4, 8.5, 8.6] deprecated-usage pg_lo_create() without a connection is deprecated
+86:130 [8.1, 8.2, 8.3, 8.4, 8.5, 8.6] invalid-argument argument $connection of pg_lo_create expects PgSql\Connection, 5 given
+86:130 [8.0] invalid-argument argument $connection of pg_lo_create expects resource, 5 given
+86:134 [8.1, 8.2, 8.3, 8.4, 8.5, 8.6] deprecated-usage pg_lo_import() without a connection is deprecated
+88:50 [8.0] invalid-argument argument $connection of pg_query expects resource|string, PgSql\Connection given
+88:93 [8.0] invalid-argument argument $connection of pg_escape_string expects resource|string, PgSql\Connection given
+88:167 [8.0] invalid-argument argument $connection of pg_lo_create expects resource, PgSql\Connection given
+88:194 [8.0] invalid-argument argument $connection of pg_lo_import expects resource|string, PgSql\Connection given
+92:5 [8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] missing-iterable-value-type Arguments::modes return type with no value type in iterable type array
+94:9 [8.1, 8.2, 8.3, 8.4, 8.5, 8.6] deprecated-usage PDOStatement::setFetchMode() in the mode PDO::FETCH_SERIALIZE is deprecated
+96:13 [8.1, 8.2, 8.3, 8.4, 8.5, 8.6] deprecated-usage PDO::query() in the mode PDO::FETCH_SERIALIZE is deprecated
+97:13 [8.1, 8.2, 8.3, 8.4, 8.5, 8.6] deprecated-usage PDOStatement::fetchAll() in the mode PDO::FETCH_SERIALIZE is deprecated
+98:13 [8.1, 8.2, 8.3, 8.4, 8.5, 8.6] deprecated-usage PDOStatement::fetch() in the mode PDO::FETCH_SERIALIZE is deprecated
+104:5 [8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] missing-iterable-value-type Arguments::foreign return type with no value type in iterable type array
+106:17 [8.3, 8.4, 8.5, 8.6] deprecated-usage FFI::new() without an instance is deprecated
+106:34 [8.3, 8.4, 8.5, 8.6] deprecated-usage FFI::type() without an instance is deprecated
+109:5 [8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] missing-iterable-value-type Arguments::files return type with no value type in iterable type array
+114:13 [8.6] deprecated-usage SplFileObject::fgetcsv is deprecated
+114:13 [8.4, 8.5, 8.6] deprecated-usage SplFileObject::fgetcsv() without $escape is deprecated
+116:9 [8.6] deprecated-usage SplFileObject::fputcsv is deprecated
+116:9 [8.4, 8.5, 8.6] deprecated-usage SplFileObject::fputcsv() without $escape is deprecated
+118:13 [8.4, 8.5, 8.6] deprecated-usage SplFileObject::fgetcsv() without $escape is deprecated
+118:13 [8.6] deprecated-usage SplTempFileObject::fgetcsv is deprecated
+120:13 [8.6] deprecated-usage SplFileObject::fgetcsv is deprecated
+121:13 [8.6] deprecated-usage SplFileObject::fgetcsv is deprecated
+122:13 [8.6] deprecated-usage SplFileObject::fgetcsv is deprecated
+126:5 [8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] missing-iterable-value-type Arguments::controlled return type with no value type in iterable type array
+129:9 [8.6] deprecated-usage SplFileObject::setCsvControl is deprecated
+130:9 [8.0] possibly-invalid-return-statement Arguments::controlled returns non-empty-list<string|null>|false|null, declared array|false
+130:16 [8.6] deprecated-usage SplFileObject::fgetcsv is deprecated
+133:5 [8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] missing-iterable-value-type Arguments::handed return type with no value type in iterable type array
+137:9 [8.0] possibly-invalid-return-statement Arguments::handed returns non-empty-list<string|null>|false|null, declared array|false
+137:16 [8.6] deprecated-usage SplFileObject::fgetcsv is deprecated
+142:9 [8.6] deprecated-usage SplFileObject::setCsvControl is deprecated

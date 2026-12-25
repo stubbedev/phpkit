@@ -134,10 +134,6 @@ function ldap_connect($uri = \UNKNOWN, $port) {}
 #[\Deprecated('mb_check_encoding() without a value', since: '8.1')]
 function mb_check_encoding($value = \UNKNOWN, $encoding = \UNKNOWN) {}
 
-/** @param 'BASE64'|'HTML'|'HTML-ENTITIES'|'QPrint'|'Quoted-Printable'|'qprint'|'UUENCODE'|'html'|'html-entities' $to_encoding */
-#[\Deprecated('mb_convert_encoding() to an encoding that is not of characters', since: '8.2')]
-function mb_convert_encoding($string, $to_encoding, $from_encoding = \UNKNOWN) {}
-
 /** @param negative-int $width */
 #[\Deprecated('mb_strimwidth() to a negative width', since: '8.3')]
 function mb_strimwidth($string, $start, $width, $trim_marker = \UNKNOWN, $encoding = \UNKNOWN) {}
@@ -156,16 +152,110 @@ function next($array) {}
 #[\Deprecated('the $key_length of openssl_pkey_derive()', since: '8.5')]
 function openssl_pkey_derive($public_key, $private_key, $key_length) {}
 
-/** @param '' $character */
-#[\Deprecated('ord() of an empty string', since: '8.5')]
-function ord($character) {}
+/** @param null $connection */
+#[\Deprecated('pg_client_encoding() without a connection', since: '8.1')]
+function pg_client_encoding($connection = \UNKNOWN) {}
 
-/**
- * @param 0|0.0|'0' $num
- * @param negative-int $exponent
- */
-#[\Deprecated('pow() of 0 with a negative exponent', since: '8.4')]
-function pow($num, $exponent) {}
+/** @param null $connection */
+#[\Deprecated('pg_close() without a connection', since: '8.1')]
+function pg_close($connection = \UNKNOWN) {}
+
+/** @param null $connection */
+#[\Deprecated('pg_dbname() without a connection', since: '8.1')]
+function pg_dbname($connection = \UNKNOWN) {}
+
+/** @param null $connection */
+#[\Deprecated('pg_end_copy() without a connection', since: '8.1')]
+function pg_end_copy($connection = \UNKNOWN) {}
+
+#[\Deprecated('pg_escape_bytea() without a connection', since: '8.1')]
+function pg_escape_bytea($string) {}
+
+#[\Deprecated('pg_escape_identifier() without a connection', since: '8.1')]
+function pg_escape_identifier($string) {}
+
+#[\Deprecated('pg_escape_literal() without a connection', since: '8.1')]
+function pg_escape_literal($string) {}
+
+#[\Deprecated('pg_escape_string() without a connection', since: '8.1')]
+function pg_escape_string($string) {}
+
+#[\Deprecated('pg_execute() without a connection', since: '8.1')]
+function pg_execute($statement_name, $params) {}
+
+/** @param null $connection */
+#[\Deprecated('pg_host() without a connection', since: '8.1')]
+function pg_host($connection = \UNKNOWN) {}
+
+/** @param null $connection */
+#[\Deprecated('pg_last_error() without a connection', since: '8.1')]
+function pg_last_error($connection = \UNKNOWN) {}
+
+/** @param int|string $oid */
+#[\Deprecated('pg_lo_create() without a connection', since: '8.1')]
+function pg_lo_create($oid = \UNKNOWN) {}
+
+#[\Deprecated('pg_lo_export() without a connection', since: '8.1')]
+function pg_lo_export($oid, $filename) {}
+
+/** @param string $filename */
+#[\Deprecated('pg_lo_import() without a connection', since: '8.1')]
+function pg_lo_import($filename, $oid = \UNKNOWN) {}
+
+#[\Deprecated('pg_lo_open() without a connection', since: '8.1')]
+function pg_lo_open($oid, $mode) {}
+
+#[\Deprecated('pg_lo_unlink() without a connection', since: '8.1')]
+function pg_lo_unlink($oid) {}
+
+/** @param null $connection */
+#[\Deprecated('pg_options() without a connection', since: '8.1')]
+function pg_options($connection = \UNKNOWN) {}
+
+#[\Deprecated('pg_parameter_status() without a connection', since: '8.1')]
+function pg_parameter_status($name) {}
+
+/** @param null $connection */
+#[\Deprecated('pg_ping() without a connection', since: '8.1')]
+function pg_ping($connection = \UNKNOWN) {}
+
+/** @param null $connection */
+#[\Deprecated('pg_port() without a connection', since: '8.1')]
+function pg_port($connection = \UNKNOWN) {}
+
+#[\Deprecated('pg_prepare() without a connection', since: '8.1')]
+function pg_prepare($statement_name, $query) {}
+
+#[\Deprecated('pg_put_line() without a connection', since: '8.1')]
+function pg_put_line($query) {}
+
+#[\Deprecated('pg_query() without a connection', since: '8.1')]
+function pg_query($query) {}
+
+#[\Deprecated('pg_query_params() without a connection', since: '8.1')]
+function pg_query_params($query, $params) {}
+
+#[\Deprecated('pg_set_client_encoding() without a connection', since: '8.1')]
+function pg_set_client_encoding($encoding) {}
+
+#[\Deprecated('pg_set_error_verbosity() without a connection', since: '8.1')]
+function pg_set_error_verbosity($verbosity) {}
+
+/** @param null $connection */
+#[\Deprecated('pg_trace() without a connection', since: '8.1')]
+function pg_trace($filename, $mode = \UNKNOWN, $connection = \UNKNOWN) {}
+
+/** @param null $connection */
+#[\Deprecated('pg_tty() without a connection', since: '8.1')]
+function pg_tty($connection = \UNKNOWN) {}
+
+/** @param null $connection */
+#[\Deprecated('pg_untrace() without a connection', since: '8.1')]
+function pg_untrace($connection = \UNKNOWN) {}
+
+/** @param null $connection */
+#[\Deprecated('pg_version() without a connection', since: '8.1')]
+function pg_version($connection = \UNKNOWN) {}
 
 /** @param object $array */
 #[\Deprecated('prev() on an object', since: '8.1')]
@@ -227,6 +317,18 @@ class DatePeriod
     /** @param string $start */
     #[\Deprecated('new DatePeriod() of an ISO 8601 text', since: '8.4')]
     public function __construct($start, $interval = \UNKNOWN) {}
+}
+
+class FFI
+{
+    #[\Deprecated('FFI::cast() without an instance', since: '8.3')]
+    public static function cast($type, $ptr) {}
+
+    #[\Deprecated('FFI::new() without an instance', since: '8.3')]
+    public static function new($type, $owned = \UNKNOWN, $persistent = \UNKNOWN) {}
+
+    #[\Deprecated('FFI::type() without an instance', since: '8.3')]
+    public static function type($type) {}
 }
 
 class IntlCalendar
