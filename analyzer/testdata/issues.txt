@@ -562,7 +562,7 @@ destructuredoffsets.php:30:35 undefined-array-index offset 'x' does not exist on
 destructuredoffsets.php:30:53 undefined-array-index offset -1 does not exist on list<int>
 destructuredoffsets.php:32:68 undefined-array-index offset 5 does not exist on array{a: 1}
 destructuredoffsets.php:32:82 undefined-array-index offset 'b' does not exist on array{a: 1}
-destructuredoffsets.php:34:90 undefined-array-index offset 'b' does not exist on array{array<'a', 2>}
+destructuredoffsets.php:34:90 undefined-array-index offset 'b' does not exist on array{a: 2}
 destructuredoffsets.php:36:73 undefined-array-index offset 'x' does not exist on list<int>
 docerrors.php:20:21 invalid-docblock phpdoc: expected ">", found the end of the tag
 docerrors.php:8:25 invalid-docblock phpdoc: expected a type, found the end of the tag

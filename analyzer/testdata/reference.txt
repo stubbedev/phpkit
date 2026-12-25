@@ -3298,11 +3298,11 @@ itemcallbacks.php:32:29 invalid-argument argument $callback of array_filter expe
 itemcallbacks.php:33:26 invalid-argument argument $callback of array_any expects callable(string, string): mixed, Closure(string, int): true given
 itemcallbacks.php:34:26 invalid-argument argument $callback of array_all expects callable(string, string): mixed, Closure(int, string): true given
 itemcallbacks.php:35:31 invalid-argument argument $callback of array_find_key expects callable(string, string): mixed, Closure(int, string): true given
-itemcallbacks.php:37:18 invalid-argument argument $callback of array_walk expects callable(mixed, string): mixed, Closure(string, string, int): void given
+itemcallbacks.php:37:18 invalid-argument argument $callback of array_walk expects callable(string, string): mixed, Closure(string, string, int): void given
 itemcallbacks.php:38:14 invalid-argument argument $array of array_walk expects array|object, mixed given
 itemcallbacks.php:38:18 invalid-argument argument $callback of array_walk expects callable(mixed, mixed): mixed, Closure(string, string): void given
-itemcallbacks.php:39:22 invalid-argument argument $callback of array_map expects (callable(mixed): true)|null, Closure(int): true given
-itemcallbacks.php:40:25 invalid-argument argument $callback of array_filter expects (callable(mixed): bool)|null, Closure(int): true given
+itemcallbacks.php:39:22 invalid-argument argument $callback of array_map expects (callable(string): true)|null, Closure(int): true given
+itemcallbacks.php:40:25 invalid-argument argument $callback of array_filter expects (callable(string): bool)|null, Closure(int): true given
 itemcontainers.php:13:29 possibly-invalid-array-offset array key $key might have the invalid type mixed
 itemcontainers.php:13:22 invalid-array-access offset mixed accessed on list<string>|false
 itemcontainers.php:14:18 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<string> given
@@ -6601,6 +6601,19 @@ voidreturns.php:61:8 void-expression-used the result of match ($m->l2) { null, '
 voidreturns.php:59:3 unread-variable variable $x is never read
 voidreturns.php:60:3 unread-variable variable $x is never read
 voidreturns.php:61:3 unread-variable variable $x is never read
+walkedvalues.php:17:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<string, decimal-int-string> given
+walkedvalues.php:21:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<int<0, max>> given
+walkedvalues.php:25:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{a: 1.5, b?: 1.5} given
+walkedvalues.php:33:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array<int, 'x'|int<min, 3>> given
+walkedvalues.php:43:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<string, 'big'|null> given
+walkedvalues.php:47:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<string, 2.5> given
+walkedvalues.php:51:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<string, 'z'> given
+walkedvalues.php:55:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<string, true> given
+walkedvalues.php:58:42 unread-variable variable $v is never read
+walkedvalues.php:59:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<string, int> given
+walkedvalues.php:63:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<string, int> given
+walkedvalues.php:67:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{} given
+walkedvalues.php:74:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<string, array{n: int, name: string}> given
 widenedvartags.php:30:5 mismatched-var-tag @var of $anything is Reference\WidenedVarTags\Box<mixed>, which the assigned Reference\WidenedVarTags\Box<string> does not allow
 widenedvartags.php:32:5 missing-type-arguments PHPDoc tag @var for variable $untold with generic Reference\WidenedVarTags\Box but no type arguments
 widenedvartags.php:32:5 mismatched-var-tag @var of $untold is Reference\WidenedVarTags\Box, which the assigned Reference\WidenedVarTags\Box<string> does not allow

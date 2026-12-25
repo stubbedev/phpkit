@@ -3246,7 +3246,8 @@ func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (valued, []v
 	f := a.fn
 	f.returns, f.subject, f.closure, f.sentReturn, f.head = returns, subject{name: token.TextFunction}, true, cl.sent, bodyHead{params: c.Params(), uses: c.Uses(), returnsRef: c.ByRef(), hinted: head.hinted, closure: c.Span()}
 	writes, assigned := len(a.writes), len(a.assigned)
-	if len(cl.refs) > 0 {
+	lent := a.lentFirst(c.Params(), c.Body().Node())
+	if len(cl.refs) > 0 || lent != token.TextNone {
 		f.exit = a.fresh()
 		f.exit.exited = true
 	}
@@ -3258,8 +3259,9 @@ func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (valued, []v
 	}
 	a.untypedLambdaReturn(c.ReturnType(), head, a.orMixed(a.flow.result.typ), c.Span())
 	end := make([]valued, len(cl.refs))
-	if len(cl.refs) > 0 {
+	if f.exit != nil {
 		a.absorb(f.exit, inner)
+		a.noteLeft(c.Expr(), lent, f.exit)
 		for i, ref := range cl.refs {
 			v, assigned := f.exit.get(ref.variable)
 			if end[i] = ref.valued; assigned && (!v.typ.IsNil() || !ref.typ.IsNil()) {
@@ -3267,6 +3269,8 @@ func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (valued, []v
 			}
 		}
 		a.release(f.exit)
+	}
+	if len(cl.refs) > 0 {
 		a.writes, a.assigned = a.writes[:writes], a.assigned[:assigned]
 	}
 	a.release(inner)
@@ -3334,6 +3338,7 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 	pure := a.leaveLambda(outer, f.Params(), f.Body().Node())
 	a.flow.mixedResult = a.whollyMixed(f.Body(), inferred, inner)
 	a.untypedLambdaReturn(f.ReturnType(), head, a.orMixed(returns), f.Span())
+	a.noteLeft(f.Expr(), a.lentFirst(f.Params(), f.Body().Node()), inner)
 	a.release(inner)
 	closure := a.arena.Callable(types.CallableSpec{Form: types.Closure, Static: f.Static(), NoDiscard: a.marksNoDiscard(f.Attrs()), Pure: pure, Signature: true, Params: params, Return: a.orMixed(returns)})
 	a.sourced = heldSource(certain(closure).overflowing(returned.overflows.returnedAs(native, documented)))

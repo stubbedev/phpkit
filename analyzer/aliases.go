@@ -262,16 +262,15 @@ func walkedByReference(c Call, arg int) (types.Type, bool) {
 	default:
 		written = c.Arena.UnresolvedMixed()
 	}
+	if left, known := c.from.leftBy(c.args[iterationCallArg].value); known && c.Callee.Name == functionArrayWalk {
+		written = left.typ
+	}
 	return c.Arena.Map(c.Args[arg], func(atom types.Type) (types.Type, bool) {
 		if !isArray(atom) {
 			return types.Type{}, false
 		}
-		size := types.MaybeEmpty
-		if atom.NonEmpty() {
-			size = types.NonEmptySize
-		}
 		key, _ := c.from.keyValue(atom)
-		return c.Arena.Array(key, written, size), true
+		return c.from.revalued(atom, key, written), true
 	}), true
 }
 

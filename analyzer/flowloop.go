@@ -280,22 +280,9 @@ func (a *Analyzer) rewrite(f ast.Foreach, before, written iteration, s *scope) {
 		return
 	}
 	rewritten := func(array, key, value types.Type) types.Type {
-		return a.arena.Map(array, func(atom types.Type) (types.Type, bool) {
-			if types.IsSealedShape(atom) {
-				return a.withItems(atom, func(item types.Type) types.Type {
-					return a.arena.ShapeItem(item.Key(), value, item.Optional())
-				})
-			}
-			size := types.MaybeEmpty
-			if atom.NonEmpty() {
-				size = types.NonEmptySize
-			}
-			if atom.Kind() == types.KindList {
-				return a.arena.List(value, size), true
-			}
-			return a.arena.Array(key, value, size), true
-		})
+		return a.arena.Map(array, func(atom types.Type) (types.Type, bool) { return a.revalued(atom, key, value), true })
 	}
+
 	after := certain(rewritten(array.typ, written.key.typ, written.value.typ))
 	if !array.certain() || !written.key.certain() || !written.value.certain() {
 		after = normalized(after.typ, rewritten(array.native, a.orArrayKey(written.key.native), a.orMixed(written.value.native)))
@@ -305,6 +292,19 @@ func (a *Analyzer) rewrite(f ast.Foreach, before, written iteration, s *scope) {
 		return
 	}
 	s.rewritePath(name, after)
+}
+
+func (a *Analyzer) revalued(array, key, value types.Type) types.Type {
+	switch {
+	case types.IsSealedShape(array):
+		if shape, changed := a.withItems(array, func(item types.Type) types.Type { return a.arena.ShapeItem(item.Key(), value, item.Optional()) }); changed {
+			return shape
+		}
+		return array
+	case array.Kind() == types.KindList:
+		return a.arena.List(value, sizeOf(array.NonEmpty()))
+	}
+	return a.arena.Array(key, value, sizeOf(array.NonEmpty()))
 }
 
 func (a *Analyzer) rejoin(entry, back *scope) *scope {

@@ -963,6 +963,19 @@ lateclass.php:150:13 impossible-condition $class === Unrelated::class is always 
 lateclass.php:153:13 impossible-condition $class === '' is always false
 lateclass.php:167:13 redundant-condition static::class === self::class is always true
 lateclass.php:170:13 impossible-condition static::class === Base::class is always false
+lentvalues.php:17:5 non-existent-function function PHPStan\dumpType does not exist
+lentvalues.php:21:5 non-existent-function function PHPStan\dumpType does not exist
+lentvalues.php:25:5 non-existent-function function PHPStan\dumpType does not exist
+lentvalues.php:29:5 non-existent-function function PHPStan\dumpType does not exist
+lentvalues.php:33:5 non-existent-function function PHPStan\dumpType does not exist
+lentvalues.php:37:5 non-existent-function function PHPStan\dumpType does not exist
+lentvalues.php:41:5 non-existent-function function PHPStan\dumpType does not exist
+lentvalues.php:45:5 non-existent-function function PHPStan\dumpType does not exist
+lentvalues.php:49:5 non-existent-function function PHPStan\dumpType does not exist
+lentvalues.php:53:5 non-existent-function function PHPStan\dumpType does not exist
+lentvalues.php:58:5 non-existent-function function PHPStan\dumpType does not exist
+lentvalues.php:62:5 non-existent-function function PHPStan\dumpType does not exist
+lentvalues.php:72:5 non-existent-function function PHPStan\dumpType does not exist
 looseequal.php:7:9 redundant-condition 1 == '1' is always true
 looseequal.php:10:9 impossible-condition 'abc' == 0 is always false
 looseequal.php:13:9 redundant-condition null == false is always true
