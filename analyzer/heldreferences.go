@@ -48,8 +48,15 @@ func (s *scope) holdsKept() bool {
 }
 
 func (a *Analyzer) referencesKept(d declared, args []argument, s *scope) {
-	if a.strict&StrictAliases == 0 || !d.ok {
+	if a.strict&StrictAliases == 0 {
 		return
+	}
+	if !d.ok {
+		named, known := a.knownCallee(d.callable)
+		if !known {
+			return
+		}
+		d = named.declared()
 	}
 	for i, arg := range args {
 		p, ok := memberParam(d.member, i, arg.name)

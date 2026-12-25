@@ -2301,6 +2301,7 @@ func (a *Analyzer) call(c ast.Call, s *scope) types.Type {
 		args := a.arguments(c.Args(), s, called)
 		defer a.dropArguments(args)
 		a.valuesHanded(called, args, s)
+		a.referencesKept(called, args, s)
 		a.observeCaptures(c.Callee(), s)
 		a.invoked(callable, args)
 		a.discardedCallable(c, callable)
