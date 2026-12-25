@@ -47,6 +47,9 @@ alternativeassignments.php:53:16 unread-variable variable $x is never read
 alternativeassignments.php:56:17 unread-variable variable $y is never read
 alternativeassignments.php:58:32 unread-variable variable $z is never read
 alternativeassignments.php:61:17 unread-variable variable $w is never read
+calledbynames.php:9:19 unproven-argument preg_match takes non-empty-string, but string is given, and the call fails for the rest
+calledbynames.php:16:18 possibly-invalid-argument argument $string of strtolower expects string, string|null given
+calledbynames.php:23:12 too-many-arguments strtolower expects at most 1 arguments, 2 given
 closurereturns.php:9:32 invalid-return-statement function returns mixed, declared int
 closurereturns.php:10:12 invalid-argument argument $string of strlen expects string, int given
 closurereturns.php:14:12 invalid-argument argument $string of strlen expects string, list<int> given

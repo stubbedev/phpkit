@@ -2292,12 +2292,17 @@ func (a *Analyzer) functionName(t types.Type) bool {
 func (a *Analyzer) calledByName(names types.Type, args []argument, at ast.Span) types.Type {
 	mark, outs := len(a.typeBuf), len(a.outs)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
-	if names.IsUnion() {
+	joins := names.IsUnion() && a.infersFromValidParts()
+	switch {
+	case joins:
+		defer a.closeUnionCall(a.openUnionCall())
+	case names.IsUnion():
 		a.quiet++
 		defer func() { a.quiet-- }()
 	}
 	for name := range names.Atoms() {
 		fn, _ := a.cb.Function(name.Literal())
+		a.union.opened = joins
 		a.typeBuf = append(a.typeBuf, a.invokeFunction(fn, a.memberParams(fn), args, at))
 	}
 	a.outs = append(a.outs[:outs], a.mergedWrites(a.outs[outs:])...)
