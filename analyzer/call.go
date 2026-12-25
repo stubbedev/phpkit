@@ -3422,8 +3422,13 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool
 	return a.recalled(m.Expr(), d, t, s)
 }
 
+func (a *Analyzer) keepsResult(d declared) bool {
+	overridable := d.look.Visibility() != symbols.Private && !d.look.Final() && d.class.Decl().Flags()&symbols.Final == 0
+	return !overridable || mutationFree.Allows(contractOf(d.member, d.look.Declaring()))
+}
+
 func (a *Analyzer) recalled(call ast.Expr, d declared, t types.Type, s *scope) types.Type {
-	if d.ok && d.member.Doc()&codex.Impure != 0 {
+	if d.ok && (d.member.Doc()&codex.Impure != 0 || a.infersFromValidParts() && d.class != (codex.Class{}) && !a.keepsResult(d)) {
 		return t
 	}
 	if !a.recallable(call) || !a.pathHeldIn(call, s) {

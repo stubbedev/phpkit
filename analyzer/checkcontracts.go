@@ -78,6 +78,8 @@ func (a *Analyzer) overrideContract(o *overriding) {
 	}
 }
 
+const mutationFree = codex.Restricted | codex.ReadsProperties
+
 func contractOf(m codex.Member, owner codex.ClassLike) codex.Capabilities {
 	if allows := m.Capabilities(); allows != 0 {
 		return allows
@@ -86,7 +88,7 @@ func contractOf(m codex.Member, owner codex.ClassLike) codex.Capabilities {
 	case doc&codex.Pure != 0:
 		return codex.Restricted
 	case doc&codex.MutationFree != 0:
-		return codex.Restricted | codex.ReadsProperties
+		return mutationFree
 	case doc&codex.Impure != 0:
 		return codex.Unrestricted
 	}
