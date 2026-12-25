@@ -322,11 +322,7 @@ func (a *Analyzer) destructible(t types.Type) bool {
 		return a.anyOf(t.Bound(), a.destructible)
 	case types.KindNamed:
 		k, ok := a.classNamed(t.Class())
-		if !ok {
-			return false
-		}
-		_, declared := k.Method(token.TextDestructor)
-		return declared
+		return ok && destructs(k)
 	case types.KindIntersection:
 		for part := range t.Elems() {
 			if a.destructible(part) {
@@ -335,6 +331,11 @@ func (a *Analyzer) destructible(t types.Type) bool {
 		}
 	}
 	return false
+}
+
+func destructs(k codex.Class) bool {
+	_, declared := k.Method(token.TextDestructor)
+	return declared
 }
 
 func (a *Analyzer) deadWrites(body ast.Block) {

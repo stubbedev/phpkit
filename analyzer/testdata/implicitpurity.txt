@@ -52,6 +52,10 @@ calls.php:38:5 unused-pure-result calling late on its own has no effect: it is p
 calls.php:40:5 unused-pure-result calling sget on its own has no effect: it is pure and its result is not used
 calls.php:41:5 unused-pure-result calling get on its own has no effect: it is pure and its result is not used
 declarations.php:129:9 unused-pure-result calling hidden on its own has no effect: it is pure and its result is not used
+destructors.php:53:5 unused-pure-result calling ImplicitPurity\Destructors\Plain on its own has no effect: it is pure and its result is not used
+destructors.php:68:5 unused-pure-result calling ImplicitPurity\Destructors\Plain on its own has no effect: it is pure and its result is not used
+destructors.php:93:5 unused-pure-result calling ImplicitPurity\Destructors\Plain on its own has no effect: it is pure and its result is not used
+destructors.php:94:5 unused-pure-result calling ImplicitPurity\Destructors\plain on its own has no effect: it is pure and its result is not used
 hooks.php:71:5 unused-pure-result calling quiet on its own has no effect: it is pure and its result is not used
 hooks.php:85:5 unused-pure-result calling App\HookPurity\takesPure on its own has no effect: it is pure and its result is not used
 hooks.php:86:5 unused-pure-result calling App\HookPurity\takesPure on its own has no effect: it is pure and its result is not used

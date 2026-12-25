@@ -1177,7 +1177,6 @@ throwingdestructors.php:29:35 missing-throws-docblock ThrowingDestructors\destru
 throwingdestructors.php:30:40 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 throwingdestructors.php:31:42 uncaught-error DivisionByZeroError can be thrown here, and nothing catches or declares it
 throwingdestructors.php:32:1 void-without-effects ThrowingDestructors\dropped returns nothing and has no effects
-throwingdestructors.php:33:26 unused-pure-result calling ThrowingDestructors\Child on its own has no effect: it is pure and its result is not used
 throwinghookoverrides.php:32:16 uninitialized-property property ThrowingHookOverrides\Failing::$written has no default value and the constructor does not always set it
 throwinghookoverrides.php:27:16 uncaught-error property ThrowingHookOverrides\Failing::$size can throw RuntimeException, which property ThrowingHookOverrides\Base::$size does not declare
 throwinghookoverrides.php:32:16 uncaught-error property ThrowingHookOverrides\Failing::$written can throw RuntimeException, which property ThrowingHookOverrides\Base::$written does not declare

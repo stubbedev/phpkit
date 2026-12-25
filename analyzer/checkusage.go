@@ -159,7 +159,7 @@ func (a *Analyzer) unusedResult(e ast.Expr, d declared, args []argument) {
 	if !d.ok || e.ID() != a.flow.statement || a.throwingCall == e.ID() || !a.enabled.has(UnusedPureResult) || referencesCallee(e) {
 		return
 	}
-	if m := d.member; a.callImpurity(m, args)&noticeable != 0 || !onlyReturns(m) || !a.sideEffectFree(argumentsOf(e), args) {
+	if m := d.member; a.callImpurity(m, args)&noticeable != 0 || !onlyReturns(m) || !a.sideEffectFree(argumentsOf(e), args) || a.anyOf(a.expand(m.Type()), a.destructible) {
 		return
 	}
 	a.report(named(UnusedPureResult, e.Span(), d.name))
@@ -225,7 +225,7 @@ func (a *Analyzer) ownTarget(e ast.Expr) bool {
 }
 
 func (a *Analyzer) unusedConstruction(n ast.New, k codex.Class, args []argument) {
-	if !a.discardedConstruction(n, args) || !a.pureConstructor(k, args) {
+	if !a.discardedConstruction(n, args) || !a.pureConstructor(k, args) || destructs(k) {
 		return
 	}
 	a.report(named(UnusedPureResult, n.Span(), constructed(k)))
@@ -233,7 +233,7 @@ func (a *Analyzer) unusedConstruction(n ast.New, k codex.Class, args []argument)
 
 func (a *Analyzer) unusedDynamicConstruction(n ast.New, k codex.Class, args []argument) {
 	_, hasCtor := k.Method(token.TextConstructor)
-	if !a.discardedConstruction(n, args) || !a.sideEffectFree(n.Class().Node(), nil) || !hasCtor && k.Decl().Flags()&symbols.Final == 0 || !a.pureConstructor(k, args) {
+	if !a.discardedConstruction(n, args) || !a.sideEffectFree(n.Class().Node(), nil) || !hasCtor && k.Decl().Flags()&symbols.Final == 0 || !a.pureConstructor(k, args) || destructs(k) {
 		return
 	}
 	a.report(named(UnusedPureResult, n.Span(), constructed(k)))
@@ -457,7 +457,7 @@ func (a *Analyzer) inertConstruction(n ast.New) bool {
 		return false
 	}
 	k, ok := a.classNamed(r.Name)
-	if !ok {
+	if !ok || destructs(k) {
 		return false
 	}
 	ctor, hasCtor := k.Method(token.TextConstructor)

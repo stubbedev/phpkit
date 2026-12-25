@@ -534,6 +534,11 @@ func (a *Analyzer) invokedPure(c ast.Call) {
 }
 
 func (a *Analyzer) constructed(n ast.New, k codex.Class, s *scope) {
+	if destructs(k) {
+		a.impurity |= effectful
+		a.impureAt()
+		return
+	}
 	ctor, hasCtor := k.Method(token.TextConstructor)
 	if !hasCtor {
 		if a.fn.effects != nil && !a.cb.Builtin(k.Decl().File()) {
