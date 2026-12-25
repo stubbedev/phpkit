@@ -496,6 +496,13 @@ namesofclasses.php:34:27 unproven-argument ReflectionMethod::__construct takes c
 namesofclasses.php:35:27 unproven-argument ReflectionMethod::__construct takes class-string, but object|string is given, and the call fails for the rest
 namesofclasses.php:36:29 unproven-argument ReflectionProperty::__construct takes class-string, but string is given, and the call fails for the rest
 namesofclasses.php:37:34 unproven-argument ReflectionClassConstant::__construct takes class-string, but string is given, and the call fails for the rest
+narrowkeys.php:15:25 possibly-invalid-array-offset array key $name might have the invalid type string
+narrowkeys.php:15:42 invalid-array-offset array key $number has the invalid type int
+narrowkeys.php:15:63 invalid-array-offset array key $name has the invalid type string
+narrowkeys.php:15:80 possibly-invalid-array-offset array key $name might have the invalid type string
+narrowkeys.php:15:97 possibly-invalid-array-offset array key $either might have the invalid type int|string
+narrowkeys.php:15:118 possibly-invalid-array-offset array key $either might have the invalid type int|string
+narrowkeys.php:15:138 possibly-invalid-array-offset array key $either might have the invalid type int|string
 newstatic.php:12:29 impossible-condition $of < 1 is always false
 newstatic.php:19:16 unsafe-new-static new static() in NewStatic\Odds is unsafe: a subclass can change the constructor
 newstatic.php:19:37 possibly-invalid-argument argument $of of NewStatic\Odds::__construct expects int<1, max>|null, int|null given

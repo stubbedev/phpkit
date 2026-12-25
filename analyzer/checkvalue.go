@@ -371,8 +371,8 @@ func (a *Analyzer) offsetRead(d ast.ArrayDimFetch, array, key types.Type, s *sco
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	a.typeBuf = a.receivers(a.toCheck(array, a.offsetAccessible), a.typeBuf)
-	if a.undefinedRead == definedRead && a.beforeList(array, key) {
-		a.invalidKey(key, acceptsSome, true, d.Dim())
+	if a.undefinedRead == definedRead && a.infersFromValidParts() && !constant(d.Array()) && a.allOf(key, a.validArrayKey) {
+		a.invalidKey(key, a.keyHeld(array, key), true, d.Dim())
 	}
 	a.missingOffset(offsetLookup{atoms: a.typeBuf[mark:], array: array, key: key, at: d.Span()})
 }
@@ -1755,12 +1755,34 @@ func (a *Analyzer) arrayKey(array, key types.Type, dim ast.Expr) {
 	a.invalidKey(key, fits, ok, dim)
 }
 
-func (a *Analyzer) beforeList(array, key types.Type) bool {
-	if !a.infersFromValidParts() || key.Kind() != types.KindInt || !a.allOf(array, func(atom types.Type) bool { return atom.Kind() == types.KindList }) {
-		return false
+func (a *Analyzer) keyHeld(array, key types.Type) acceptance {
+	if a.allOf(array, func(atom types.Type) bool { return atom.Kind() == types.KindList }) {
+		return startsBefore(key)
 	}
-	positions := key.Range()
-	return positions.HasMin && positions.Min < 0 && (!positions.HasMax || positions.Max >= 0)
+	if array.IsUnion() || array.Kind() != types.KindArray || a.anyOf(key, isUnknown) || a.keysByValue(array.Key()) {
+		return acceptsAll
+	}
+	fits := a.accepts(array.Key(), key)
+	if fits == acceptsNone && a.accepts(key, array.Key()) != acceptsNone {
+		return acceptsSome
+	}
+	return fits
+}
+
+func (a *Analyzer) keysByValue(keys types.Type) bool {
+	return isUnknown(keys) || a.anyOf(keys, func(key types.Type) bool {
+		return isTemplate(key) || literalKey(key) || key.Kind() == types.KindClassStringLit || key.Kind() == types.KindInt && key.Range() != types.Range{}
+	})
+}
+
+func startsBefore(position types.Type) acceptance {
+	if position.Kind() != types.KindInt {
+		return acceptsAll
+	}
+	if r := position.Range(); r.HasMin && r.Min < 0 && (!r.HasMax || r.Max >= 0) {
+		return acceptsSome
+	}
+	return acceptsAll
 }
 
 func (a *Analyzer) createdKey(d ast.ArrayDimFetch, container, key types.Type) {
