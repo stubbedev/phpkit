@@ -593,7 +593,6 @@ unknownkeys.php:34:16 mixed-array-offset the key used on $this->text has an unkn
 unknownkeys.php:39:22 mixed-array-offset the key used on $this->text has an unknown type
 unknownkeys.php:44:9 mixed-array-offset the key used on $this->text has an unknown type
 unknownkeys.php:44:9 invalid-offset-write offset mixed cannot be written to string
-unknownkeys.php:46:9 invalid-return-statement Fixtures\UnknownKeys\Reader::replacesCharacter returns mixed, declared string
 unknownkeys.php:52:16 possibly-invalid-array-offset array key $at might have the invalid type mixed
 unknownkeys.php:52:9 mixed-array-offset the key used on $lines has an unknown type
 unknownkeys.php:52:9 invalid-array-access offset mixed accessed on list<string>|false

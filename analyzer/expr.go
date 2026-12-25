@@ -1187,14 +1187,17 @@ func (a *Analyzer) storedAt(d ast.ArrayDimFetch, container, key, value types.Typ
 		}
 	}
 	if a.anyOf(container, stringLike) && (d.Dim().IsNil() || !a.integerKey(key)) {
-		container = a.filter(container, func(atom types.Type) bool { return !stringLike(atom) })
+		others := a.filter(container, func(atom types.Type) bool { return !stringLike(atom) })
+		refused := d.Dim().IsNil() || a.allOf(key, refusedByText)
 		switch {
-		case container.Kind() != types.KindNever:
-		case !d.Dim().IsNil() && key.IsNil():
-			return types.Type{}
-		default:
+		case others.Kind() == types.KindNever && refused:
 			return failed
+		case others.Kind() == types.KindNever:
+			return a.rewrittenText(container)
+		case !refused:
+			return a.arena.Union(a.storedAt(d, others, key, value), a.rewrittenText(container))
 		}
+		container = others
 	}
 	if !a.allOf(container, isObject) && a.spoiledByWrite(d, container, key, value) {
 		return failed
@@ -1203,6 +1206,20 @@ func (a *Analyzer) storedAt(d ast.ArrayDimFetch, container, key, value types.Typ
 		return a.appended(container, value)
 	}
 	return a.withElement(container, a.arena.CastKey(key), value)
+}
+
+func refusedByText(key types.Type) bool {
+	text, literal := key.StringValue()
+	digits := strings.TrimLeft(text, token.TextSpaces+printfSigns)
+	return isArray(key) || isObject(key) || literal && (digits == token.TextNone || !token.IsDigit(digits[0]))
+}
+
+func (a *Analyzer) rewrittenText(container types.Type) types.Type {
+	texts := a.filter(container, stringLike)
+	if a.allOf(texts, nonEmptyText) {
+		return a.arena.String(types.NonEmpty)
+	}
+	return a.arena.String(0)
 }
 
 func (a *Analyzer) offsetReceiver(container types.Type) types.Type {

@@ -4365,6 +4365,7 @@ mixedoffsets.php:19:4 unused-assignment value assigned to $z[$m] is never read
 mixedoffsets.php:19:12 unread-variable variable $a is never read
 mixedoffsets.php:20:19 unused-foreach-value foreach value $z[$m] is never read
 mixedoffsets.php:23:12 unused-assignment value assigned to $y['a'][$m] is never read
+mixedoffsets.php:27:12 unused-assignment value assigned to $e[$m] is never read
 mixedoffsets.php:28:3 unused-assignment value assigned to $new[$m] is never read
 mixedoperands.php:9:5 missing-iterable-value-type Mixedoperands\C::r1 has parameter $a with no value type in iterable type non-empty-array
 mixedoperands.php:9:5 missing-parameter-type Mixedoperands\C::r1 has parameter $u with no type
@@ -5703,6 +5704,17 @@ rethrown.php:33:146 invalid-argument argument $values of PHPStan\dumpType expect
 rethrown.php:34:170 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{}|array{non-empty-string} given
 rethrown.php:34:184 possibly-undefined-variable variable $n might not be defined
 rethrown.php:34:184 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{}|array{non-empty-string} given
+rewrittentext.php:9:5 invalid-offset-write offset mixed cannot be written to string
+rewrittentext.php:17:5 invalid-offset-write offset mixed cannot be written to non-empty-string
+rewrittentext.php:18:9 impossible-condition $text === '' is always false
+rewrittentext.php:27:5 invalid-offset-write offset mixed cannot be written to string
+rewrittentext.php:41:13 possibly-invalid-array-offset array key $key might have the invalid type mixed
+rewrittentext.php:41:5 invalid-offset-write offset mixed cannot be written to array<int, string>|string
+rewrittentext.php:55:5 invalid-offset-write offset 'key' cannot be written to array<string, string>|string
+rewrittentext.php:62:5 invalid-offset-write offset string cannot be written to string
+rewrittentext.php:67:1 missing-iterable-value-type RewrittenText\returnsArray return type with no value type in iterable type array
+rewrittentext.php:69:5 invalid-offset-write offset mixed cannot be written to string
+rewrittentext.php:71:5 invalid-return-statement RewrittenText\returnsArray returns string, declared array
 ruledoutclasses.php:23:9 impossible-condition $r instanceof M is always false
 ruledoutclasses.php:35:9 impossible-condition $r instanceof M is always false
 ruledoutclasses.php:47:44 impossible-condition $r instanceof M is always false
