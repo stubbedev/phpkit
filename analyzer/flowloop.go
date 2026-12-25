@@ -15,6 +15,7 @@ const (
 )
 
 type exit struct {
+	stmt     ast.Stmt
 	scope    *scope
 	next     *scope
 	loop     bool
@@ -32,7 +33,7 @@ type exit struct {
 }
 
 func (a *Analyzer) loop(st ast.Stmt, s *scope) {
-	e := exit{loop: true}
+	e := exit{stmt: st, loop: true}
 	var iterates, skippable bool
 	var iterated types.Type
 	entry := a.isolated(s)
@@ -466,7 +467,7 @@ func nonEmptyArray(t types.Type) bool { return isArray(t) && t.NonEmpty() }
 
 func (a *Analyzer) unentered(f ast.Foreach, iterated valued, s *scope) {
 	key, value := a.iterateValue(iterated)
-	a.exits = append(a.exits, exit{loop: true, final: true, key: key, value: value})
+	a.exits = append(a.exits, exit{stmt: f.Stmt(), loop: true, final: true, key: key, value: value})
 	outer := a.silent
 	if f.Subject().Kind() == ast.KindArray {
 		a.silence(codes(UnresolvableArgument))

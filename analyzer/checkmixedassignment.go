@@ -306,7 +306,40 @@ func (a *Analyzer) losesStatement(e ast.Expr, s *scope) bool {
 
 func (a *Analyzer) namesUnknownClass(ref ast.Expr, s *scope) bool {
 	r, ok := codex.ClassOf(ref, a.src)
-	return ok && !guarded(s, names.Class, r.Name) && a.undeclaredClass(r.Name)
+	return ok && !guarded(s, names.Class, r.Name) && a.undeclaredClass(r.Name) && !a.inRepeatedLoop()
+}
+
+func (a *Analyzer) inRepeatedLoop() bool {
+	return slices.ContainsFunc(a.exits[a.fn.exits:], func(e exit) bool { return e.loop && !endsInBreak(e.stmt) && repeatsWrites(e.stmt) })
+}
+
+func repeatsWrites(loop ast.Stmt) bool {
+	repeats := false
+	writes := func(ast.Expr) { repeats = true }
+	passes := func(args ast.ArgList) {
+		for _, arg := range args.Args().All() {
+			_, held := root(arg.Value())
+			repeats = repeats || held
+		}
+	}
+	ast.Walk(loop.Node(), func(n ast.Node) bool {
+		if n != loop.Node() {
+			codex.WriteTargets(n, writes)
+		}
+		switch n.Kind() {
+		case ast.KindCall:
+			passes(ast.Narrow[ast.Call](n).Args())
+		case ast.KindStaticCall:
+			passes(ast.Narrow[ast.StaticCall](n).Args())
+		case ast.KindMethodCall:
+			call := ast.Narrow[ast.MethodCall](n)
+			_, held := root(call.Object())
+			repeats = repeats || held
+			passes(call.Args())
+		}
+		return !repeats
+	})
+	return repeats
 }
 
 func (a *Analyzer) assignmentKeepsType(target ast.Expr, s *scope) bool {
@@ -489,4 +522,24 @@ func (a *Analyzer) reportMixedAssignments(outer mixedBody) {
 		}
 	}
 	m.mixedBody = outer
+}
+
+func endsInBreak(loop ast.Stmt) bool {
+	var body ast.Stmt
+	switch loop.Kind() {
+	case ast.KindWhile:
+		body = ast.Narrow[ast.While](loop).Body()
+	case ast.KindDoWhile:
+		body = ast.Narrow[ast.DoWhile](loop).Body()
+	case ast.KindFor:
+		body = ast.Narrow[ast.For](loop).Body()
+	case ast.KindForeach:
+		body = ast.Narrow[ast.Foreach](loop).Body()
+	}
+	block, ok := ast.As[ast.Block](body)
+	if !ok {
+		return body.Kind() == ast.KindBreak
+	}
+	stmts := block.Stmts()
+	return stmts.Len() > 0 && stmts.At(stmts.Len()-1).Kind() == ast.KindBreak
 }

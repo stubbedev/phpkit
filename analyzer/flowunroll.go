@@ -96,7 +96,7 @@ type unrolling struct {
 }
 
 func (a *Analyzer) unroll(f ast.Foreach, iterated valued, u unrolling, s *scope) {
-	a.exits = append(a.exits, exit{loop: true, unrolled: true, held: u.held, dim: a.iterationDim(f, iterated.typ), element: a.iterationElement(f)})
+	a.exits = append(a.exits, exit{stmt: f.Stmt(), loop: true, unrolled: true, held: u.held, dim: a.iterationDim(f, iterated.typ), element: a.iterationElement(f)})
 	outer := a.fn.unrollFactor
 	a.fn.unrollFactor = max(outer, 1) * u.keys
 	defer func() { a.fn.unrollFactor = outer }()
