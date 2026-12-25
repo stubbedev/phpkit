@@ -569,8 +569,11 @@ func (c *Checker) inNamed(y, x Type) bool {
 		return true
 	}
 	lifted, ok := c.h.Lift(c.scratch, x, y.Class())
-	if !ok || lifted.Len() == 0 {
+	switch {
+	case !ok:
 		return true
+	case lifted.Len() == 0:
+		return !c.covariant || allMixed(y)
 	}
 	for i := range min(y.Len(), lifted.Len()) {
 		want, got := y.At(i), lifted.At(i)
@@ -592,7 +595,7 @@ func (c *Checker) inNamed(y, x Type) bool {
 		if y.Late() == Static && c.accepting && got.Explicit() {
 			excused = Invariant
 		}
-		if c.lenientMixed(want, variance) || inherited && isMixed(got) || c.lenientMixed(got, excused) || got.IsNil() || got.Kind() == KindNever {
+		if c.lenientMixed(want, variance) || !c.covariant && (inherited && isMixed(got) || c.lenientMixed(got, excused)) || got.IsNil() || got.Kind() == KindNever {
 			continue
 		}
 		var fits bool
@@ -610,6 +613,15 @@ func (c *Checker) inNamed(y, x Type) bool {
 			fits = c.contains(want, got) && c.contains(got, want) || c.BenevolentKey(want, got) || c.benevolentGiven(got, want)
 		}
 		if !fits {
+			return false
+		}
+	}
+	return true
+}
+
+func allMixed(named Type) bool {
+	for arg := range named.Elems() {
+		if !isMixed(arg) {
 			return false
 		}
 	}

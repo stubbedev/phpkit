@@ -176,10 +176,11 @@ func (a *Analyzer) templateArgument(at ast.Span, template, def, inferred, fallba
 	case covariant && !inferred.IsNil() && inferred.Kind() != types.KindNever:
 		return inferred
 	case !frame.observing:
-		if i := frame.siteOf(at, template); i >= 0 {
-			return frame.sites[i].solved
+		i := frame.siteOf(at, template)
+		if i < 0 || frame.sites[i].initial.IsNil() && !inferred.IsNil() {
+			return fallback
 		}
-		return fallback
+		return frame.sites[i].solved
 	}
 	i := frame.add(at, template, def)
 	site := &frame.sites[i]

@@ -6012,6 +6012,16 @@ voidreturns.php:61:8 void-expression-used the result of match ($m->l2) { null, '
 voidreturns.php:59:3 unread-variable variable $x is never read
 voidreturns.php:60:3 unread-variable variable $x is never read
 voidreturns.php:61:3 unread-variable variable $x is never read
+widenedvartags.php:30:5 mismatched-var-tag @var of $anything is Reference\WidenedVarTags\Box<mixed>, which the assigned Reference\WidenedVarTags\Box<string> does not allow
+widenedvartags.php:32:5 missing-type-arguments PHPDoc tag @var for variable $untold with generic Reference\WidenedVarTags\Box but no type arguments
+widenedvartags.php:32:5 mismatched-var-tag @var of $untold is Reference\WidenedVarTags\Box, which the assigned Reference\WidenedVarTags\Box<string> does not allow
+widenedvartags.php:34:5 mismatched-var-tag @var of $inner is Reference\WidenedVarTags\Box<Reference\WidenedVarTags\Box<mixed>>, which the assigned Reference\WidenedVarTags\Box<Reference\WidenedVarTags\Box<string>> does not allow
+widenedvartags.php:36:5 mismatched-var-tag @var of $each is array<string, Reference\WidenedVarTags\Box<mixed>>, which the assigned array<string, Reference\WidenedVarTags\Box<int>> does not allow
+widenedvartags.php:38:5 mismatched-var-tag @var of $read is Reference\WidenedVarTags\Source<mixed>, which the assigned Reference\WidenedVarTags\Source<string> does not allow
+widenedvartags.php:40:5 mismatched-var-tag @var of $defaulted is Reference\WidenedVarTags\Bag, which the assigned Reference\WidenedVarTags\Bag<string> does not allow
+widenedvartags.php:52:1 missing-type-arguments Reference\WidenedVarTags\narrowed has parameter $raw with generic Reference\WidenedVarTags\Box but no type arguments
+widenedvartags.php:135:9 mismatched-var-tag @var of the returned value is Reference\WidenedVarTags\Promise<mixed, mixed>, which the assigned Reference\WidenedVarTags\Promise<Reference\WidenedVarTags\Response, mixed> does not allow
+widenedvartags.php:142:9 mismatched-var-tag @var of the returned value is Reference\WidenedVarTags\Promise<Reference\WidenedVarTags\Response, mixed>, which the assigned Reference\WidenedVarTags\Promise<mixed, Throwable> does not allow
 widerdeclaredreturns.php:8:10 non-nullable-coalesce strlen($s) on the left side of ?? is always set and never null
 widerdeclaredreturns.php:16:10 non-nullable-coalesce gettype($code) on the left side of ?? is always set and never null
 writtenreceivers.php:26:17 impossible-condition $this->queue->isEmpty() is always false

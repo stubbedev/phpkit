@@ -312,7 +312,7 @@ func (a *Analyzer) varTagIterableFits(native, annotated types.Type) bool {
 	if !types.Equal(native, value) && !types.Equal(annotated, tagged) && a.allOf(value, a.iterable) && a.allOf(tagged, a.iterable) {
 		return a.varTagIterableFits(value, tagged)
 	}
-	return a.check.Contains(value, tagged)
+	return a.check.ContainsCovariant(value, tagged)
 }
 
 func (a *Analyzer) callableNamed(annotated, native types.Type) types.Type {
