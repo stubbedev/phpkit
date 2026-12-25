@@ -140,6 +140,10 @@ bytes.php:11:5 unproven-offset nothing shows that 'ab' is a single byte, and a s
 bytes.php:20:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 bytes.php:30:9 uncaught-error Error can be thrown here, and nothing catches or declares it
 bytes.php:31:9 uncaught-error Error can be thrown here, and nothing catches or declares it
+calendaryears.php:3:39 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+calendaryears.php:4:31 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+calendaryears.php:5:31 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+calendaryears.php:6:31 possible-integer-overflow int + int can leave the integer range and become a float
 callablethrows.php:31:31 missing-throws-docblock CallableThrows\m1 can throw RuntimeException, which it does not declare
 callablethrows.php:33:31 missing-throws-docblock CallableThrows\m2 can throw RuntimeException, which it does not declare
 callablethrows.php:35:31 missing-throws-docblock CallableThrows\m3 can throw RuntimeException, which it does not declare

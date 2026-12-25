@@ -61,6 +61,9 @@ const (
 	unpackSeparator     = "/"
 	highestCalendar     = 3
 	highestMonth        = 12
+	frenchCalendar      = 3
+	highestFrenchYear   = 14
+	highestYear         = 5879610
 	highestCaseMode     = 7
 	highestCharMode     = 4
 	highestCountMode    = 1
@@ -126,7 +129,7 @@ var raisedErrors = map[string]raisedError{
 	functionMbPreferredMimeName: encodes(firstArg),
 	functionMbDetectEncoding:    encodes(secondArg),
 	functionArrayPad:            raises(func(c thrownCall) bool { return c.holds(secondArg, withinInts(-largestPadding, largestPadding)) }),
-	functionCalDaysInMonth:      calendarMonthAt(firstArg),
+	functionCalDaysInMonth:      calendarYearAt(firstArg),
 	functionCalToJD:             calendarMonthAt(firstArg),
 	functionGetClassMethods:     {token.TextTypeError, func(c thrownCall) bool { return c.holds(firstArg, objectOrClass) }},
 	functionGetClassVars:        {token.TextTypeError, func(c thrownCall) bool { return c.holds(firstArg, isClassString) }},
@@ -306,6 +309,17 @@ func calendarAt(at int) raisedError {
 func calendarMonthAt(at int) raisedError {
 	calendar := calendarAt(at)
 	return raises(func(c thrownCall) bool { return calendar.safe(c) && c.holds(at+1, withinInts(1, highestMonth)) })
+}
+
+func calendarYearAt(at int) raisedError {
+	month := calendarMonthAt(at)
+	return raises(func(c thrownCall) bool {
+		highest := int64(highestYear)
+		if !c.holds(at, withinInts(0, frenchCalendar-1)) {
+			highest = highestFrenchYear
+		}
+		return month.safe(c) && c.holds(at+2, withinInts(1, highest))
+	})
 }
 
 func (a *Analyzer) raised(fn codex.Member, args []argument, at ast.Span) {
