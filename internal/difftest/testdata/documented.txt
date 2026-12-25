@@ -183,6 +183,7 @@ precision implicit-float-to-int-cast              0 / 0       100.0%
 precision invalid-literal-argument                0 / 0       100.0%
 precision mixed-string-offset-assignment          0 / 0       100.0%
 precision unsafe-generic-instantiation            0 / 0       100.0%
+precision unsafe-dynamic-instantiation            0 / 0       100.0%
 precision unused-constructor                      0 / 0       100.0%
 precision immutable-dependency                    0 / 0       100.0%
 precision mutable-dependency                      0 / 0       100.0%

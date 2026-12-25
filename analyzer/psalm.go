@@ -272,7 +272,7 @@ var psalmIssueTypes = []identifier{
 	{psalmMissingReturnType, []Code{MissingReturnType}},
 	{psalmMissingClosureReturnType, []Code{MissingClosureReturnType}},
 	{psalmMissingPropertyType, []Code{MissingPropertyType}},
-	{psalmUnsafeNewStatic, []Code{UnsafeNewStatic}},
+	{psalmUnsafeNewStatic, []Code{UnsafeNewStatic, UnsafeDynamicInstantiation}},
 	{psalmTemplateVarianceViolation, []Code{TemplateVarianceViolation, TemplateArgumentOutOfBound}},
 	{psalmVoidResultUsed, []Code{VoidResultUsed, VoidExpressionUsed}},
 	{psalmInvalidIterator, psalmIterator},

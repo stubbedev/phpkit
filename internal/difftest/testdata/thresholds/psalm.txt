@@ -183,6 +183,7 @@ precision implicit-float-to-int-cast 1.000
 precision invalid-literal-argument 1.000
 precision mixed-string-offset-assignment 1.000
 precision unsafe-generic-instantiation 1.000
+precision unsafe-dynamic-instantiation 1.000
 precision unused-constructor 1.000
 precision immutable-dependency 1.000
 precision mutable-dependency 1.000

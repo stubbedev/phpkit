@@ -68,6 +68,13 @@ conditions.php:37:9 impossible-condition $n is always false
 conditions.php:37:15 impossible-condition $f is always false
 conditions.php:43:21 unread-property private property App\Conditions\Titled::$title is never read
 conditions.php:43:21 too-wide-property-type property App\Conditions\Titled::$title is never assigned string, so it can be removed from the property type
+dynamicnew.php:53:12 unsafe-dynamic-instantiation the class instantiated here may be a subclass of App\DynamicNew\Plain, which can change the constructor
+dynamicnew.php:58:12 unsafe-dynamic-instantiation the class instantiated here may be a subclass of App\DynamicNew\Plain, which can change the constructor
+dynamicnew.php:64:12 unsafe-dynamic-instantiation the class instantiated here may be a subclass of App\DynamicNew\Plain, which can change the constructor
+dynamicnew.php:74:12 unsafe-dynamic-instantiation the class instantiated here may be a subclass of App\DynamicNew\Loose, which can change the constructor
+dynamicnew.php:80:12 unsafe-dynamic-instantiation the class instantiated here may be a subclass of DateTimeImmutable, which can change the constructor
+dynamicnew.php:86:12 unsafe-dynamic-instantiation the class instantiated here may be a subclass of App\DynamicNew\Loose, which can change the constructor
+dynamicnew.php:106:12 non-nullable-coalesce new $object() on the left side of ?? is always set and never null
 handedclosures.php:34:34 missing-closure-parameter-type closure has parameter $item with no type
 handedclosures.php:36:29 missing-closure-parameter-type closure has parameter $item with no type
 handedclosures.php:37:19 missing-closure-parameter-type closure has parameter $item with no type

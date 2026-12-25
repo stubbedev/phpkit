@@ -2738,6 +2738,7 @@ func (a *Analyzer) unknownInstantiated(t types.Type, at ast.Span, s *scope) {
 }
 
 func (a *Analyzer) newDynamic(n ast.New, target classTarget, s *scope) types.Type {
+	a.dynamicNew(target.source, n.Span())
 	classes := a.instantiated(target)
 	var callee declared
 	if len(classes) > 0 {

@@ -294,6 +294,7 @@ const (
 	InvalidLiteralArgument
 	MixedStringOffsetAssignment
 	UnsafeGenericInstantiation
+	UnsafeDynamicInstantiation
 	UnusedConstructor
 	ImmutableDependency
 	MutableDependency
@@ -684,6 +685,7 @@ const (
 	codeInvalidLiteralArgument                 = "invalid-literal-argument"
 	codeMixedStringOffsetAssignment            = "mixed-string-offset-assignment"
 	codeUnsafeGenericInstantiation             = "unsafe-generic-instantiation"
+	codeUnsafeDynamicInstantiation             = "unsafe-dynamic-instantiation"
 	codeUnusedConstructor                      = "unused-constructor"
 	codeImmutableDependency                    = "immutable-dependency"
 	codeMutableDependency                      = "mutable-dependency"
@@ -1673,6 +1675,7 @@ var codeTable = [MaxCodes]codeInfo{
 	InvalidLiteralArgument:                 {codeInvalidLiteralArgument, psalmInvalidLiteralArgument, psalmRules, shapeFormatted, msgSpecific},
 	MixedStringOffsetAssignment:            {codeMixedStringOffsetAssignment, psalmMixedStringOffsetAssignment, psalmRules, shapeFormatted, msgSpecific},
 	UnsafeGenericInstantiation:             {codeUnsafeGenericInstantiation, psalmUnsafeGenericInstantiation, psalmRules, shapeFormatted, msgSpecific},
+	UnsafeDynamicInstantiation:             {codeUnsafeDynamicInstantiation, psalmUnsafeNewStatic, psalmRules, shapeFormatted, msgSpecific},
 	UnusedConstructor:                      {codeUnusedConstructor, psalmUnusedConstructor, optional, shapeFormatted, msgSpecific},
 	ImmutableDependency:                    {codeImmutableDependency, psalmImmutableDependency, psalmRules, shapeFormatted, msgSpecific},
 	MutableDependency:                      {codeMutableDependency, psalmMutableDependency, psalmRules, shapeFormatted, msgSpecific},
