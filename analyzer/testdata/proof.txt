@@ -971,6 +971,15 @@ textthrows.php:38:1 too-wide-bool TextThrows\inArrayStrict is never true, so its
 textthrows.php:42:56 missing-throws-docblock TextThrows\given can throw RuntimeException, which it does not declare
 textthrows.php:44:38 missing-throws-docblock TextThrows\returned can throw RuntimeException, which it does not declare
 textthrows.php:47:43 missing-throws-docblock TextThrows\held can throw RuntimeException, which it does not declare
+throwingdestructors.php:6:36 uncaught-error ThrowingDestructors\Destructs::__destruct lets RuntimeException out wherever the object is dropped, where no @throws can tell
+throwingdestructors.php:10:36 missing-throws-docblock ThrowingDestructors\DestructsError::__destruct can throw ValueError, which it does not declare
+throwingdestructors.php:16:41 uncaught-error DivisionByZeroError can be thrown here, and nothing catches or declares it
+throwingdestructors.php:20:36 missing-throws-docblock ThrowingDestructors\Base::__destruct can throw LogicException, which it does not declare
+throwingdestructors.php:29:35 missing-throws-docblock ThrowingDestructors\destructs can throw RuntimeException, which it does not declare
+throwingdestructors.php:30:40 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+throwingdestructors.php:31:42 uncaught-error DivisionByZeroError can be thrown here, and nothing catches or declares it
+throwingdestructors.php:32:1 void-without-effects ThrowingDestructors\dropped returns nothing and has no effects
+throwingdestructors.php:33:26 unused-pure-result calling ThrowingDestructors\Child on its own has no effect: it is pure and its result is not used
 throwinghooks.php:30:16 uninitialized-property property ThrowingHooks\Hooked::$both has no default value and the constructor does not always set it
 throwinghooks.php:9:16 uninitialized-property property ThrowingHooks\Hooked::$read has no default value and the constructor does not always set it
 throwinghooks.php:32:9 get-hook-no-read the get hook of non-virtual property ThrowingHooks\Hooked::$both does not read its value

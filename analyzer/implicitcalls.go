@@ -82,6 +82,14 @@ func (a *Analyzer) implicitThrows(e ast.Expr, mark int, s *scope) {
 	}
 }
 
+func destructor(m codex.Member) bool { return m.Kind() == symbols.Method && token.EqualFoldASCII(m.Name(), token.TextDestructor) }
+
+func (a *Analyzer) destructorThrows(k codex.Class, at ast.Span) {
+	if look, ok := k.Method(token.TextDestructor); ok && a.reports(codes(UncaughtError)) {
+		a.knownThrows(a.inheritedThrows(look), at)
+	}
+}
+
 func (a *Analyzer) spreadThrows(array ast.Array, mark int, s *scope) {
 	for _, item := range array.Items().All() {
 		if !item.IsNil() && item.Unpack() {

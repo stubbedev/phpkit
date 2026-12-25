@@ -2973,6 +2973,7 @@ func (a *Analyzer) construct(n ast.New, k codex.Class, late types.Late, property
 	a.constructedDate(k, args)
 	a.rejectedArguments(Callee{Class: k.Name(), Name: token.TextConstructor}, args)
 	thrown := a.throwingWithin(n.ID())
+	a.destructorThrows(k, n.Span())
 	switch {
 	case late != types.Exact:
 		a.throwsAnything()

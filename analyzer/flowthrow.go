@@ -62,6 +62,8 @@ type throwSite struct {
 type throwOrigin uint8
 
 const (
+	msgDestructorThrows = "%s lets %s out wherever the object is dropped, where no @throws can tell"
+
 	thrownDirectly throwOrigin = iota
 	thrownTagged
 	thrownImplicitly
@@ -831,8 +833,11 @@ func (a *Analyzer) undeclaredThrows(mark int) {
 	}
 	declared := a.typeBuf[typeMark:]
 	for _, site := range a.flow.thrown[mark:] {
-		if !a.declares(declared, site.typ) {
+		switch {
+		case !a.declares(declared, site.typ):
 			a.report(typed(MissingThrowsDocblock, site.span, a.fn.subject.String(), site.typ))
+		case a.fn.inClass && destructor(from.Member) && a.reports(codes(UncaughtError)):
+			a.breach(UncaughtError, site.span, msgDestructorThrows, a.fn.subject, site.typ)
 		}
 	}
 	a.typeBuf = a.typeBuf[:typeMark]
