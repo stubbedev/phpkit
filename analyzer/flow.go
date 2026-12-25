@@ -47,7 +47,6 @@ type flow struct {
 	returned     []types.Type
 	overflown    overflow
 	mixed        mixedAssignments
-	mixedReturns int
 	mixedResult  bool
 	undeclared   types.Type
 	converted    types.Type
@@ -448,7 +447,7 @@ func (a *Analyzer) truthAfter(e ast.Expr) decision {
 }
 
 func (a *Analyzer) walkBody(body ast.Block, s *scope) {
-	base, thrown, returned, mixedReturns := a.flow.base, len(a.flow.thrown), len(a.flow.returned), a.flow.mixedReturns
+	base, thrown, returned := a.flow.base, len(a.flow.thrown), len(a.flow.returned)
 	undeclared, converted, overflown := a.flow.undeclared, a.flow.converted, a.flow.overflown
 	a.flow.base, a.flow.undeclared, a.flow.converted, a.flow.overflown = a.covering(), types.Type{}, types.Type{}, inRange
 	defer a.uncovered()()
@@ -482,7 +481,7 @@ func (a *Analyzer) walkBody(body ast.Block, s *scope) {
 			ends = ends[:len(ends)-1]
 		}
 		result := a.inferredReturn(ends)
-		a.flow.mixedResult = len(ends) > 0 && a.flow.mixedReturns-mixedReturns == len(a.flow.returned)-returned
+		a.flow.mixedResult = a.whollyMixed(result)
 		if a.generator() {
 			result = a.generatorOf(a.fn.generated, result)
 		}
@@ -496,7 +495,7 @@ func (a *Analyzer) walkBody(body ast.Block, s *scope) {
 		a.generatorDeclaration()
 	}
 	a.flow.returned, a.flow.undeclared, a.flow.converted = a.flow.returned[:returned], undeclared, converted
-	a.flow.mixedReturns, a.flow.overflown = mixedReturns, overflown
+	a.flow.overflown = overflown
 	a.undeclaredThrows(thrown)
 	a.tooWideThrows(a.flow.points[throws.from:])
 	a.voidThrows(a.flow.points[throws.from:])
@@ -578,11 +577,11 @@ func (a *Analyzer) jumpsBack(stmts ast.Nodes[ast.Stmt], s *scope) {
 		return
 	}
 	issues, thrown, points := len(a.issues), len(a.flow.thrown), len(a.flow.points)
-	returned, mixedReturns := len(a.flow.returned), a.flow.mixedReturns
+	returned := len(a.flow.returned)
 	a.quiet++
 	defer func() {
 		a.quiet--
-		a.flow.returned, a.flow.mixedReturns = a.flow.returned[:returned], mixedReturns
+		a.flow.returned = a.flow.returned[:returned]
 	}()
 	for round := 1; round <= maxPasses; round++ {
 		pass := a.clone(s)

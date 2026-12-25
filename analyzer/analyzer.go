@@ -327,6 +327,7 @@ func (a *Analyzer) forgetFollowed() {
 func (a *Analyzer) normalize(arena *types.Arena) {
 	arena.NormalizeAgainst(a.cb)
 	arena.KeepArraysApart(a.features&FeatureKeepArraysApart != 0)
+	arena.MarkJoinedMixed(a.enabled.has(MissingClosureReturnType))
 	arena.KeepSignatures(a.infersFromValidParts())
 	a.check.KeepTemplateKeysApart(a.infersFromValidParts())
 }

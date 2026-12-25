@@ -4,17 +4,21 @@ const joinedOrigin = flagJoined | flagJoinedItems
 
 var itemless = kinds(KindNamed, KindObject, KindObjectShape, KindCallable, KindIntersection, KindTemplate, KindVoid, KindNever)
 
+func (a *Arena) MarkJoinedMixed(mark bool) { a.joins = mark }
+
 func (t Type) Joined() bool { return t.Kind() == KindMixed && t.has(flagJoined) }
 
 func (a *Arena) Union(ts ...Type) Type { return a.joinedFrom(a.union(ts), ts...) }
 
 func (a *Arena) joinedFrom(u Type, ts ...Type) Type {
-	if !a.apart || u.Kind() != KindMixed {
+	if !a.apart && !a.joins || u.Kind() != KindMixed {
 		return u
 	}
 	var beside flag
 	for _, t := range ts {
-		beside |= besideMixed(t)
+		if !a.everyFalsy(t) {
+			beside |= besideMixed(t)
+		}
 	}
 	return a.joinedMixed(u, beside, ts...)
 }
@@ -50,6 +54,12 @@ func (t Type) KnownClasses() Type {
 	return t.child(t.n().e)
 }
 
+func (a *Arena) knowing(m, classes Type) Type {
+	n := *m.n()
+	n.e = a.knownClasses(classes)
+	return a.add(n)
+}
+
 func (a *Arena) knownClasses(ts ...Type) uint32 {
 	mark := len(a.parts)
 	defer a.drop(mark)
@@ -67,6 +77,10 @@ func (a *Arena) knownClasses(ts ...Type) uint32 {
 		return 0
 	}
 	return uint32(a.own(a.union(a.parts[mark:])))
+}
+
+func (a *Arena) everyFalsy(t Type) bool {
+	return t.IsUnion() && t.NumAtoms() == a.normalizer().known.falsy.NumAtoms() && Truthiness(t) == AlwaysFalsy
 }
 
 func besideMixed(t Type) flag {

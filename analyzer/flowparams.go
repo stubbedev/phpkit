@@ -30,7 +30,7 @@ func (a *Analyzer) memberType(look codex.Lookup) types.Type {
 
 func (a *Analyzer) decided(native, doc, def types.Type) types.Type {
 	t := a.described(native, doc)
-	if def.Kind() == types.KindNull && settled(t) && a.neverNull(t) {
+	if def.Kind() == types.KindNull && (native.IsNil() && !t.IsNil() && isUnknown(t) || settled(t) && a.neverNull(t)) {
 		return a.arena.Union(t, a.arena.Null())
 	}
 	return t

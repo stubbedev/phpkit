@@ -81,6 +81,7 @@ type builder struct {
 	parts     []Type
 	keyIndex  map[ID]keySlots
 	apart     bool
+	joins     bool
 	signed    bool
 	valueIDs  map[uint64]ID
 	lineages  map[uint64]lineage

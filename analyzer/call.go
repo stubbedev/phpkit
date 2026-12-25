@@ -3600,11 +3600,15 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 		if !a.uncheckedMixed(object) {
 			a.report(typed(c.mixed, at, x.name, object))
 		}
-		if classes := object.KnownClasses(); a.infersFromValidParts() && !classes.IsNil() {
-			a.objectOfUnknownClass(classes, at, s)
-		}
 		if object.IsNil() {
 			return object
+		}
+		if classes := object.KnownClasses(); a.infersFromValidParts() && !classes.IsNil() {
+			reported := len(a.issues)
+			a.objectOfUnknownClass(classes, at, s)
+			known := a.orMixed(a.onObjects(classes, false, at, x, s))
+			a.issues = a.issues[:reported+len(distinctReports(a.issues[reported:]))]
+			return a.arena.Union(a.arena.Mixed(types.MixedAny), known)
 		}
 		return a.arena.Mixed(types.MixedAny)
 	}

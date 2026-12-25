@@ -61,6 +61,7 @@ type variable struct {
 	name string
 	valued
 	origin    ast.Expr
+	since     ast.NodeID
 	alias     uint32
 	links     uint32
 	mixed     uint32
@@ -214,7 +215,7 @@ func (s *scope) setVariable(name string, t valued) {
 		return
 	}
 	alias := s.vars[i].alias
-	s.vars[i] = variable{name: name, valued: t, alias: alias}
+	s.vars[i] = variable{name: name, valued: t, since: s.vars[i].since, alias: alias}
 	if alias == 0 {
 		return
 	}
@@ -259,6 +260,12 @@ func (s *scope) possibly(name string) { s.vars[s.find(name)].maybe = true }
 func (s *scope) dropNative(name string) {
 	if i := s.find(name); i >= 0 {
 		s.vars[i].native = types.Type{}
+	}
+}
+
+func (s *scope) assigned(name string, at ast.NodeID) {
+	if i := s.find(name); i >= 0 {
+		s.vars[i].since = at
 	}
 }
 
@@ -908,12 +915,16 @@ func (a *Analyzer) absorb(dst, src *scope) {
 		other, ok := j.dst.counterpart(i)
 		switch {
 		case ok:
+			own := v
 			v.partly = v.partly || other.partly || partlyKey(&v, &other)
 			v.untracked = v.untracked || other.untracked
 			if len(doubles) > 0 && doubles[0].at == i {
 				v.valued, doubles = doubles[0].joined, doubles[1:]
 			} else {
 				v.valued = a.joinedPair(v.valued, other.valued)
+			}
+			if a.keptApart(own, other) {
+				v.typ = a.arena.Unjoined(v.typ)
 			}
 			v.maybe, v.by = v.maybe || other.maybe, v.by.joined(other.by)
 			v.mixed = a.flow.mixed.joined(v.mixed, other.mixed)
@@ -925,6 +936,9 @@ func (a *Analyzer) absorb(dst, src *scope) {
 			}
 			if v.alias != other.alias {
 				v.alias = 0
+			}
+			if v.since != other.since {
+				v.since = max(v.since, other.since)
 			}
 			if v.origin != other.origin {
 				v.origin = ast.Expr{}
@@ -953,6 +967,10 @@ func (a *Analyzer) absorb(dst, src *scope) {
 		}
 	}
 	a.settleReferences(dst)
+}
+
+func (a *Analyzer) keptApart(v, other variable) bool {
+	return a.infersFromValidParts() && !v.path && v.since == other.since && !v.typ.Joined() && !other.typ.Joined()
 }
 
 func (s *scope) joinNatives(excluded *scope, join func(x, y types.Type) types.Type) {

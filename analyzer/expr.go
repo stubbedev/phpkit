@@ -897,6 +897,7 @@ func (a *Analyzer) assignTarget(target ast.Expr, value valued, s *scope) {
 		a.thisNamed(name, useAssigned, target.Span())
 		annotated := a.annotatedValue(name, value)
 		s.set(name, annotated)
+		s.assigned(name, target.ID())
 		if annotated.typ != value.typ {
 			a.annotatedReferenceAssigned(target, value)
 		}
@@ -2694,6 +2695,8 @@ func (a *Analyzer) ternary(t ast.Ternary, s *scope) types.Type {
 		name := ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](target))
 		a.mirrorSource(thenExpr, name, then.typ, whenTrue)
 		a.mirrorSource(t.Else(), name, otherwise.typ, whenFalse)
+		whenTrue.assigned(name, thenExpr.ID())
+		whenFalse.assigned(name, t.Else().ID())
 	}
 	origin := originOfEarlier
 	if !target.IsNil() {
@@ -3422,7 +3425,7 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 	a.flow.base = base
 	a.closeThrows(throws)
 	purity := a.leaveLambda(outer, f.Params(), f.Body().Node())
-	a.flow.mixedResult = a.whollyMixed(f.Body(), inferred, inner)
+	a.flow.mixedResult = a.whollyMixed(inferred)
 	a.untypedLambdaReturn(f.ReturnType(), head, a.orMixed(returns), f.Span())
 	a.noteLeft(f.Expr(), a.lentFirst(f.Params(), f.Body().Node()), inner)
 	a.arrowHandled(f, inner, s)

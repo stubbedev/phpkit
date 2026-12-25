@@ -28,7 +28,7 @@ func ParamNative(a *types.Arena, native types.Type, def ast.Expr, src string) ty
 	if null, ok := KeywordConstant(a, fetch.Name().Span().Text(src)); !ok || null.Kind() != types.KindNull {
 		return native
 	}
-	return a.Union(native, a.Null())
+	return a.UnionInMixed(native, a.Null())
 }
 
 type Source struct {

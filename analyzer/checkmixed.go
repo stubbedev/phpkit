@@ -181,6 +181,10 @@ func (a *Analyzer) untypedLambdaParam(p ast.Param, head lambdaHead, i int) {
 	}
 }
 
+func (a *Analyzer) whollyMixed(t types.Type) bool {
+	return isUnknown(t) && !t.Joined() && !a.flow.mixed.lost && a.insideKnownClass()
+}
+
 func (a *Analyzer) untypedLambdaReturn(declared ast.Type, head lambdaHead, inferred types.Type, at ast.Span) {
 	if declared.IsNil() && (a.handed == notHanded || a.flow.mixedResult) && a.enabled.has(MissingClosureReturnType) && !a.documents(head.doc, phpdoc.TagReturn.String()) {
 		a.report(named(MissingClosureReturnType, at, inferred.Describe()))

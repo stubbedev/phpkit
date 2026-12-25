@@ -416,6 +416,34 @@ joined.php:77:34 possibly-null-concatenation string|null is joined to a string, 
 joined.php:82:12 possibly-null-concatenation string|null is joined to a string, and null becomes an empty string
 joined.php:69:24 mixed-assignment $one takes a value whose type is unknown
 joined.php:75:24 mixed-assignment $one takes a value whose type is unknown
+joinedreceivers.php:5:96 possibly-invalid-iterator foreach over array<mixed>|JoinedReceivers\Q, which might not be iterable
+joinedreceivers.php:5:108 mixed-method-call method bar() called on mixed
+joinedreceivers.php:5:119 mixed-method-call method foo() called on mixed
+joinedreceivers.php:5:102 mixed-assignment $m takes a value whose type is unknown
+joinedreceivers.php:5:21 unused-local-parameter JoinedReceivers\g never uses its parameter $b
+joinedreceivers.php:7:57 mixed-method-call method bar() called on mixed
+joinedreceivers.php:7:89 mixed-method-call method bar() called on mixed
+joinedreceivers.php:7:89 non-existent-method method JoinedReceivers\Q::bar() does not exist
+joinedreceivers.php:7:106 non-boolean-condition if expects a boolean, mixed given
+joinedreceivers.php:7:112 mixed-method-call method bar() called on mixed
+joinedreceivers.php:7:112 non-existent-method method JoinedReceivers\Q::bar() does not exist
+joinedreceivers.php:7:147 mixed-method-call method bar() called on mixed
+joinedreceivers.php:7:147 non-existent-method method JoinedReceivers\Q::bar() does not exist
+joinedreceivers.php:7:21 unused-local-parameter JoinedReceivers\h never uses its parameter $b
+joinedreceivers.php:9:33 mixed-method-call method bar() called on mixed
+joinedreceivers.php:9:33 non-existent-method method JoinedReceivers\Q::bar() does not exist
+joinedreceivers.php:9:44 mixed-method-call method foo() called on mixed
+joinedreceivers.php:9:44 too-many-arguments JoinedReceivers\Q::foo expects at most 0 arguments, 1 given
+joinedreceivers.php:9:61 mixed-method-call method foo() called on mixed
+joinedreceivers.php:9:72 mixed-property-access property $zip accessed on mixed
+joinedreceivers.php:9:72 non-existent-property property JoinedReceivers\Q::$zip does not exist
+joinedreceivers.php:9:72 unused-expression the result of this expression is not used
+joinedreceivers.php:9:81 non-existent-method method JoinedReceivers\Q::bar() does not exist
+joinedreceivers.php:9:116 non-existent-method method JoinedReceivers\R::bar() does not exist
+joinedreceivers.php:9:152 non-existent-method method JoinedReceivers\Q::bar() does not exist
+joinedreceivers.php:9:56 mixed-assignment $x takes a value whose type is unknown
+joinedreceivers.php:9:21 unused-local-parameter JoinedReceivers\i never uses its parameter $b
+joinedreceivers.php:9:56 unread-variable variable $x is never read
 keyoperands.php:13:14 invalid-operand + on array-key and 1
 keyoperands.php:14:14 invalid-operand & on int and array-key
 keyoperands.php:15:14 invalid-unary-operand unary - on array-key
@@ -462,6 +490,176 @@ lowered.php:12:38 redundant-function-call strtolower() keeps 'lax'|'strict' as i
 lowered.php:18:16 redundant-function-call strtolower() keeps lowercase-string as it is, which holds no uppercase letters
 lowered.php:23:16 redundant-function-call strtolower() keeps lowercase-string as it is, which holds no uppercase letters
 magicreturns.php:10:8 missing-return-statement PsalmStrict\MagicReturns\Documented::__set can end without returning mixed
+mixedclosures.php:5:24 uninitialized-property property MixedClosures\A::$m has no default value and the constructor does not always set it
+mixedclosures.php:8:3 missing-return-type MixedClosures\A::un has no return type
+mixedclosures.php:10:3 missing-return-type MixedClosures\A::stu has no return type
+mixedclosures.php:11:44 missing-parameter-type MixedClosures\A::id has parameter $t with no type
+mixedclosures.php:11:44 missing-return-type MixedClosures\A::id has no return type
+mixedclosures.php:12:3 missing-iterable-value-type MixedClosures\A::t has parameter $l with no value type in iterable type array
+mixedclosures.php:11:44 undetermined-template @template T of MixedClosures\A::id is not used by any parameter
+mixedclosures.php:13:7 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:19:16 unnecessary-coalesce ?? null is unnecessary: $m is always set
+mixedclosures.php:21:16 disallowed-construct the short ternary operator is not allowed
+mixedclosures.php:22:7 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:23:7 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:24:7 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:25:7 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:26:7 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:27:7 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:28:7 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:29:7 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:30:7 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:31:7 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:32:7 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:34:7 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:35:7 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:36:16 mixed-method-call method foo() called on mixed
+mixedclosures.php:36:7 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:37:16 mixed-property-access property $foo accessed on mixed
+mixedclosures.php:37:7 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:38:16 mixed-method-call method foo() called on mixed
+mixedclosures.php:38:7 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:39:16 string-as-class the string string names a class without being a class-string
+mixedclosures.php:39:7 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:40:16 non-existent-method method object::foo() does not exist
+mixedclosures.php:40:7 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:44:16 invalid-operand + on mixed and 1
+mixedclosures.php:44:7 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:45:16 invalid-operand + on mixed and mixed
+mixedclosures.php:45:7 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:46:7 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:48:7 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:49:7 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:50:7 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:56:11 missing-closure-parameter-type closure has parameter $z with no type
+mixedclosures.php:56:7 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:57:7 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:58:11 missing-closure-parameter-type closure has parameter $z with no type
+mixedclosures.php:58:7 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:59:16 non-existent-function function value does not exist
+mixedclosures.php:59:7 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:66:7 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:68:34 non-boolean-condition ! expects a boolean, mixed given
+mixedclosures.php:68:7 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:70:8 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:71:8 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:46:16 mixed-assignment $x takes a value whose type is unknown
+mixedclosures.php:46:16 unread-variable variable $x is never read
+mixedclosures.php:74:149 missing-return-type MixedClosures\Q::un has no return type
+mixedclosures.php:77:51 missing-closure-parameter-type closure has parameter $p with no type
+mixedclosures.php:77:64 mixed-property-access property $c accessed on mixed
+mixedclosures.php:78:17 missing-closure-parameter-type closure has parameter $job with no type
+mixedclosures.php:78:90 mixed-method-call method with() called on mixed
+mixedclosures.php:78:25 mixed-assignment $job takes a value whose type is unknown
+mixedclosures.php:79:17 missing-closure-parameter-type closure has parameter $job with no type
+mixedclosures.php:79:90 mixed-method-call method with() called on mixed
+mixedclosures.php:79:101 invalid-argument argument $i of MixedClosures\Q::with expects int, 'a' given
+mixedclosures.php:79:25 mixed-assignment $job takes a value whose type is unknown
+mixedclosures.php:80:17 missing-closure-parameter-type closure has parameter $job with no type
+mixedclosures.php:80:90 mixed-method-call method nope() called on mixed
+mixedclosures.php:80:90 non-existent-method method MixedClosures\Q::nope() does not exist
+mixedclosures.php:80:25 mixed-assignment $job takes a value whose type is unknown
+mixedclosures.php:80:7 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:81:17 missing-closure-parameter-type closure has parameter $job with no type
+mixedclosures.php:81:90 mixed-method-call method un() called on mixed
+mixedclosures.php:81:25 mixed-assignment $job takes a value whose type is unknown
+mixedclosures.php:81:7 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:82:17 missing-closure-parameter-type closure has parameter $job with no type
+mixedclosures.php:82:90 mixed-property-access property $p accessed on mixed
+mixedclosures.php:82:25 mixed-assignment $job takes a value whose type is unknown
+mixedclosures.php:83:17 missing-closure-parameter-type closure has parameter $job with no type
+mixedclosures.php:83:88 mixed-method-call method with() called on mixed
+mixedclosures.php:83:25 mixed-assignment $job takes a value whose type is unknown
+mixedclosures.php:83:83 mixed-assignment $z takes a value whose type is unknown
+mixedclosures.php:84:17 missing-closure-parameter-type closure has parameter $job with no type
+mixedclosures.php:84:88 mixed-method-call method vo() called on mixed
+mixedclosures.php:84:25 mixed-assignment $job takes a value whose type is unknown
+mixedclosures.php:84:83 mixed-assignment $z takes a value whose type is unknown
+mixedclosures.php:85:17 missing-closure-parameter-type closure has parameter $pair with no type
+mixedclosures.php:85:59 mixed-array-access offset 0 accessed on mixed
+mixedclosures.php:85:69 mixed-array-access offset 1 accessed on mixed
+mixedclosures.php:85:49 too-many-arguments (Closure(mixed): bool)|Closure expects at most 1 arguments, 2 given
+mixedclosures.php:85:7 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:86:11 missing-closure-parameter-type closure has parameter $pair with no type
+mixedclosures.php:86:7 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:87:11 missing-closure-parameter-type closure has parameter $result with no type
+mixedclosures.php:87:20 missing-closure-parameter-type closure has parameter $value with no type
+mixedclosures.php:87:7 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:88:11 missing-closure-parameter-type closure has parameter $result with no type
+mixedclosures.php:88:20 missing-closure-parameter-type closure has parameter $value with no type
+mixedclosures.php:88:7 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:89:11 missing-closure-parameter-type closure has parameter $result with no type
+mixedclosures.php:89:20 missing-closure-parameter-type closure has parameter $value with no type
+mixedclosures.php:89:7 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:90:11 missing-closure-parameter-type closure has parameter $result with no type
+mixedclosures.php:90:20 missing-closure-parameter-type closure has parameter $value with no type
+mixedclosures.php:90:31 non-boolean-condition ? expects a boolean, mixed given
+mixedclosures.php:90:7 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:91:11 missing-closure-parameter-type closure has parameter $result with no type
+mixedclosures.php:91:23 non-boolean-condition ? expects a boolean, mixed given
+mixedclosures.php:91:7 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:92:11 missing-closure-parameter-type closure has parameter $result with no type
+mixedclosures.php:93:11 missing-closure-parameter-type closure has parameter $result with no type
+mixedclosures.php:93:23 non-boolean-condition || expects a boolean, mixed given
+mixedclosures.php:93:7 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:94:34 non-boolean-condition ! expects a boolean, mixed given
+mixedclosures.php:94:7 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:95:34 non-boolean-condition if expects a boolean, mixed given
+mixedclosures.php:96:34 non-boolean-condition if expects a boolean, mixed given
+mixedclosures.php:96:7 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:97:7 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:98:7 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:99:34 non-boolean-condition && expects a boolean, array<mixed, mixed> given
+mixedclosures.php:99:7 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:100:7 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:102:7 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:103:7 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:104:7 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:105:63 mixed-assignment $m takes a value whose type is unknown
+mixedclosures.php:105:7 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:106:80 non-boolean-condition && expects a boolean, int|null given
+mixedclosures.php:106:99 risky-truthy-falsy-comparison a condition of type int|null is false for more than one kind of value
+mixedclosures.php:106:63 mixed-assignment $m takes a value whose type is unknown
+mixedclosures.php:106:7 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:107:34 non-boolean-condition && expects a boolean, int|null given
+mixedclosures.php:107:53 risky-truthy-falsy-comparison a condition of type int|null is false for more than one kind of value
+mixedclosures.php:107:7 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:108:7 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:116:1 missing-parameter-type MixedClosures\defaults has parameter $e with no type
+mixedclosures.php:116:1 missing-parameter-type MixedClosures\defaults has parameter $f with no type
+mixedclosures.php:116:1 missing-parameter-type MixedClosures\defaults has parameter $g with no type
+mixedclosures.php:116:1 missing-parameter-type MixedClosures\defaults has parameter $i with no type
+mixedclosures.php:116:1 missing-parameter-type MixedClosures\defaults has parameter $l with no type
+mixedclosures.php:116:1 missing-parameter-type MixedClosures\defaults has parameter $n with no type
+mixedclosures.php:117:7 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:119:7 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:121:7 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:122:7 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:123:7 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:124:7 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:125:7 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:126:7 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:127:7 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:128:7 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:129:11 missing-closure-parameter-type closure has parameter $x with no type
+mixedclosures.php:129:7 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:130:11 missing-closure-parameter-type closure has parameter $x with no type
+mixedclosures.php:130:7 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:131:17 missing-closure-parameter-type closure has parameter $x with no type
+mixedclosures.php:131:7 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:132:17 missing-closure-parameter-type closure has parameter $x with no type
+mixedclosures.php:132:7 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:133:9 non-boolean-condition if expects a boolean, mixed given
+mixedclosures.php:133:18 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:134:37 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:134:24 mixed-assignment $e takes a value whose type is unknown
+mixedclosures.php:140:155 missing-property-type property MixedClosures\Declared::$s has no type
+mixedclosures.php:140:166 missing-property-type property MixedClosures\Declared::$u has no type
+mixedclosures.php:140:184 missing-property-type property MixedClosures\Declared::$v has no type
+mixedclosures.php:147:7 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:149:7 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:150:7 missing-closure-return-type closure has no return type, and returns mixed
+mixedclosures.php:151:7 missing-closure-return-type closure has no return type, and returns mixed
 mixedproperties.php:17:33 non-existent-class class Absent\Client does not exist
 mixedproperties.php:22:29 non-existent-class class Absent\Client does not exist
 mixedproperties.php:19:9 mixed-assignment $this->size takes a value whose type is unknown
@@ -1114,6 +1312,7 @@ unknownvalues.php:54:78 invalid-operand . on 'a' and mixed
 unknownvalues.php:54:46 mixed-assignment $this->u takes a value whose type is unknown
 unknownvalues.php:64:46 invalid-operand + on I and 1
 unknownvalues.php:66:51 invalid-operand + on mixed and int
+unknownvalues.php:66:29 missing-closure-return-type closure has no return type, and returns mixed
 unknownvalues.php:67:14 mixed-conversion echo cannot convert mixed
 unknownvalues.php:66:9 mixed-assignment $c takes a value whose type is unknown
 unknownvalues.php:70:9 non-nullable-coalesce self::$table on the left side of ?? is always set and never null
