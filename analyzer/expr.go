@@ -3247,7 +3247,7 @@ func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (valued, []v
 	a.reachableWritten(inner)
 	outer := a.enterLambda()
 	f := a.fn
-	f.returns, f.subject, f.closure, f.sentReturn, f.head = returns, subject{name: token.TextFunction}, true, cl.sent, bodyHead{params: c.Params(), uses: c.Uses(), returnsRef: c.ByRef(), hinted: head.hinted, closure: c.Span()}
+	f.returns, f.subject, f.closure, f.sentReturn, f.head = returns, subject{name: token.TextFunction}, true, cl.sent, bodyHead{params: c.Params(), uses: c.Uses(), returnsRef: c.ByRef(), hinted: head.hinted, closure: c.Span(), returns: a.lambdaReturnSpan(c.ReturnType(), head, c.Span())}
 	writes, assigned := len(a.writes), len(a.assigned)
 	lent := a.lentFirst(c.Params(), c.Body().Node())
 	if len(cl.refs) > 0 || lent != token.TextNone {
@@ -3318,6 +3318,7 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 	a.flow.base = a.covering()
 	enclosing := a.fn
 	a.fn.returns, a.fn.declared, a.fn.yields, a.fn.generated = returns, types.Type{}, [2]types.Type{}, [2]types.Type{}
+	a.fn.head.returns = a.lambdaReturnSpan(f.ReturnType(), head, f.Span())
 	unused := a.discard(f.Body())
 	inferred := a.sendExpr(f.Body(), inner, func() types.Type { return sent })
 	returned := a.after(f.Body(), inferred)
@@ -3331,11 +3332,12 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 		if a.reports(returnCodes) {
 			a.misreturned(subject{name: token.TextFn}, a.expand(returns), inferred, f.Body().Span())
 		}
+		a.arrowDeclaration(f.Body(), inferred)
 	}
 	if !documented {
 		returns = a.lambdaReturn(returns, inferred)
 	}
-	a.fn.returns, a.fn.declared, a.fn.yields, a.fn.generated = enclosing.returns, enclosing.declared, enclosing.yields, enclosing.generated
+	a.fn.returns, a.fn.declared, a.fn.yields, a.fn.generated, a.fn.head = enclosing.returns, enclosing.declared, enclosing.yields, enclosing.generated, enclosing.head
 	a.flow.base = base
 	a.closeThrows(throws)
 	pure := a.leaveLambda(outer, f.Params(), f.Body().Node())

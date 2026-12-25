@@ -56,6 +56,7 @@ closurereturns.php:14:12 invalid-argument argument $string of strlen expects str
 closurereturns.php:15:40 invalid-return-statement fn returns mixed, declared string
 closurereturns.php:16:12 invalid-argument argument $num1 of intdiv expects int, string given
 closurereturns.php:26:26 possibly-invalid-return-statement function returns 'a'|int<min, 0>|int<2, max>, declared int
+closurereturns.php:24:8 invalid-return-declaration function declares the return type int but returns 'a'|int<min, 0>|int<2, max>
 closurereturns.php:27:12 invalid-argument argument $string of strlen expects string, int given
 closurereturns.php:33:12 invalid-argument argument $string of strlen expects string, list<int> given
 closurereturns.php:39:5 invalid-return-statement ClosureReturns\passed returns array{'a'}, declared list<int>
@@ -63,9 +64,16 @@ closurereturns.php:36:5 invalid-return-declaration ClosureReturns\passed declare
 closurereturns.php:49:5 invalid-return-statement ClosureReturns\handed returns Closure(): string, declared Closure(): int
 closurereturns.php:46:5 invalid-return-declaration ClosureReturns\handed declares the return type Closure(): int but returns pure-Closure(): string
 closurereturns.php:60:13 invalid-return-statement function returns string, declared int
+closurereturns.php:57:13 invalid-return-declaration function declares the return type int but returns string
 closurereturns.php:62:12 invalid-argument argument $string of strlen expects string, int given
 closurereturns.php:66:12 invalid-argument argument $string of strlen expects string, Generator<int, string, mixed, mixed> given
 closurereturns.php:70:12 invalid-argument argument $string of strlen expects string, 1 given
+declaredclosures.php:14:13 possibly-invalid-return-statement function returns string|false, declared string
+declaredclosures.php:9:49 invalid-return-declaration function declares the return type string but returns string|false
+declaredclosures.php:20:49 possibly-invalid-return-statement fn returns int<0, max>|false, declared int
+declaredclosures.php:20:42 invalid-return-declaration function declares the return type int but returns int<0, max>|false
+declaredclosures.php:26:13 invalid-return-statement function returns array{string}, declared list<int>
+declaredclosures.php:25:20 invalid-return-declaration function declares the return type list<int> but returns array{string}
 declaredreturns.php:20:39 invalid-template-variance template type TValue is declared covariant but occurs in invariant position in property DeclaredReturns\Bag::$items
 declaredreturns.php:27:16 unsafe-generic-instantiation new static() in generic DeclaredReturns\Bag is unsafe: a subclass can fix the type arguments
 declaredreturns.php:33:16 unsafe-generic-instantiation new static() in generic DeclaredReturns\Bag is unsafe: a subclass can fix the type arguments

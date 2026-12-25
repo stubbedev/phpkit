@@ -18,7 +18,7 @@ func (a *Analyzer) returnsUndeclared(value ast.Expr, t types.Type) {
 		return
 	}
 	declared := a.declaredReturn()
-	if strings.EqualFold(a.fn.member.Name(), token.TextToString) {
+	if !a.fn.closure && strings.EqualFold(a.fn.member.Name(), token.TextToString) {
 		declared = a.arena.String(0)
 	}
 	if !boundLater(declared) && a.accepts(declared, t) != acceptsAll && !a.returnsAsBuiltin() {
@@ -81,7 +81,7 @@ func (a *Analyzer) statesReturned(value ast.Expr) bool {
 }
 
 func (a *Analyzer) returnsAsBuiltin() bool {
-	if a.fn.class == (codex.Class{}) || !a.fn.member.DocType().IsNil() {
+	if a.fn.closure || a.fn.class == (codex.Class{}) || !a.fn.member.DocType().IsNil() {
 		return false
 	}
 	for ancestor := range a.fn.class.Ancestors() {
@@ -102,7 +102,7 @@ func (a *Analyzer) returnsConverted(t types.Type) {
 }
 
 func (a *Analyzer) declaresReturn() bool {
-	if a.fn.member == (codex.Member{}) || a.fn.returns.IsNil() || a.generator() || !a.checksReturns() {
+	if a.fn.member == (codex.Member{}) && !a.fn.closure || a.fn.returns.IsNil() || a.generator() || !a.checksReturns() {
 		return false
 	}
 	kind := a.declaredReturn().Kind()
@@ -111,16 +111,32 @@ func (a *Analyzer) declaresReturn() bool {
 
 func (a *Analyzer) returnDeclaration(returned []types.Type) {
 	if !a.flow.converted.IsNil() {
-		a.breach(ImplicitStringCast, a.returnDeclarationSpan(a.fn.member), msgImplicitStringCast, a.flow.converted)
+		a.breach(ImplicitStringCast, a.ownReturnDeclaration(), msgImplicitStringCast, a.flow.converted)
 	}
 	if a.declaresCoerced(returned) {
-		a.breach(MixedReturnCoercion, a.returnDeclarationSpan(a.fn.member), msgMixedReturnCoercion, a.declaredSubject(), a.arena.Union(returned...), a.declaredReturn())
+		a.breach(MixedReturnCoercion, a.ownReturnDeclaration(), msgMixedReturnCoercion, a.declaredSubject(), a.arena.Union(returned...), a.declaredReturn())
 		return
 	}
 	if a.flow.undeclared.IsNil() || slices.ContainsFunc(returned, mayBeMixed) || a.togetherDeclared(returned) {
 		return
 	}
-	a.breach(InvalidReturnDeclaration, a.returnDeclarationSpan(a.fn.member), msgInvalidReturnDeclaration, a.declaredSubject(), a.declaredReturn(), a.arena.Union(returned...))
+	a.breach(InvalidReturnDeclaration, a.ownReturnDeclaration(), msgInvalidReturnDeclaration, a.declaredSubject(), a.declaredReturn(), a.arena.Union(returned...))
+}
+
+func (a *Analyzer) arrowDeclaration(value ast.Expr, t types.Type) {
+	undeclared, converted := a.flow.undeclared, a.flow.converted
+	a.flow.undeclared, a.flow.converted = types.Type{}, types.Type{}
+	a.returnsUndeclared(value, t)
+	a.returnsConverted(t)
+	a.returnDeclaration([]types.Type{t})
+	a.flow.undeclared, a.flow.converted = undeclared, converted
+}
+
+func (a *Analyzer) ownReturnDeclaration() ast.Span {
+	if a.fn.closure {
+		return a.fn.head.returns
+	}
+	return a.returnDeclarationSpan(a.fn.member)
 }
 
 func boundLater(t types.Type) bool { return types.HasTemplate(t) || mentionsStatic(t) }
@@ -152,7 +168,7 @@ func docOf(n ast.Node) ast.Span {
 }
 
 func (a *Analyzer) declaredSubject() subject {
-	if a.fn.trait == (codex.Class{}) {
+	if a.fn.closure || a.fn.trait == (codex.Class{}) {
 		return a.fn.subject
 	}
 	return subject{class: a.fn.trait.Name(), name: a.fn.subject.name}

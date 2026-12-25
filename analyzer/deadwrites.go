@@ -111,6 +111,7 @@ type bodyHead struct {
 	constructs bool
 	hinted     uint32
 	closure    ast.Span
+	returns    ast.Span
 }
 
 func (a *Analyzer) tracksWrites() bool {

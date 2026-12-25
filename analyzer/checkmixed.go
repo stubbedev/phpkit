@@ -148,6 +148,18 @@ func (a *Analyzer) lambdaDocReturn(head lambdaHead) types.Type {
 	return a.lambdaTag(phpdoc.TagReturn, codex.AnyName)
 }
 
+func (a *Analyzer) lambdaReturnSpan(native ast.Type, head lambdaHead, lambda ast.Span) ast.Span {
+	if head.read {
+		if t, ok := codex.BestTag(&a.lambdaDoc, phpdoc.TagReturn, a.src.Text, codex.AnyName); ok {
+			return t.Span
+		}
+	}
+	if !native.IsNil() {
+		return native.Span()
+	}
+	return lambda
+}
+
 func (a *Analyzer) lambdaTag(kind phpdoc.TagKind, name string) types.Type {
 	tag, ok := codex.BestTag(&a.lambdaDoc, kind, a.src.Text, name)
 	if !ok {

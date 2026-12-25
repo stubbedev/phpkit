@@ -485,6 +485,9 @@ func (a *Analyzer) walkBody(body ast.Block, s *scope) {
 			result = a.generatorOf(a.fn.generated, result)
 		}
 		a.flow.result = certain(result).overflowing(a.flow.overflown)
+		if a.inClosure() {
+			a.returnDeclaration(ends)
+		}
 	} else {
 		a.tooWideReturn(a.flow.returned[returned:])
 		a.returnDeclaration(a.flow.returned[returned:])

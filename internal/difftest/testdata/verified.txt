@@ -50,3 +50,6 @@ level9 vendor/guzzlehttp/guzzle/src/Handler/StreamHandler.php 1197 possibly-unde
 level9 vendor/guzzlehttp/guzzle/src/Handler/StreamHandler.php 1293 possibly-undefined-array-index streammeta.php
 psalm vendor/laravel/framework/src/Illuminate/Http/Client/PendingRequest.php 1233 invalid-argument promisedmessage.php
 psalm vendor/symfony/css-selector/Parser/Parser.php 96 redundant-isset splitseries.php
+psalm vendor/symfony/string/AbstractUnicodeString.php 257 invalid-return-declaration transliterated.php
+psalm vendor/symfony/string/AbstractUnicodeString.php 436 invalid-return-declaration transliterated.php
+psalm vendor/symfony/string/AbstractUnicodeString.php 579 invalid-return-declaration transliterated.php

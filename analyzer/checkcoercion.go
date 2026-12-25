@@ -89,6 +89,9 @@ func holdsUnknown(t types.Type) bool {
 }
 
 func (a *Analyzer) dependsOnItself() bool {
+	if a.fn.closure {
+		return false
+	}
 	for _, calls := range [...]iter.Seq[string]{a.fn.member.CallsAnywhere(), a.fn.member.ParentCalls()} {
 		for name := range calls {
 			if strings.EqualFold(name, a.fn.member.Name()) {
