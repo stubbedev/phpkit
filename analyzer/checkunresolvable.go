@@ -26,12 +26,17 @@ func (a *Analyzer) resolvableTag(tag phpdoc.TagKind, of subject, t types.Type, a
 }
 
 func (a *Analyzer) resolvableDeclared(tag phpdoc.TagKind, of subject, t types.Type, at ast.Span) {
-	if !a.unresolvableType(t) {
-		return
-	}
-	if _, missing := a.missingConstant(t); !missing || !a.enabled.has(UnresolvableConstant) {
+	if a.unresolvableDeclared(t) {
 		a.unresolvableTag(tag, of, t, at)
 	}
+}
+
+func (a *Analyzer) unresolvableDeclared(t types.Type) bool {
+	if !a.unresolvableType(t) {
+		return false
+	}
+	_, missing := a.missingConstant(t)
+	return !missing || !a.enabled.has(UnresolvableConstant)
 }
 
 func (a *Analyzer) unresolvableTag(tag phpdoc.TagKind, of subject, t types.Type, at ast.Span) {
@@ -56,7 +61,9 @@ func (a *Analyzer) resolvableMember(m codex.Member, of subject, at ast.Span) {
 	case m.Origin() == codex.Declared:
 		a.resolvableDeclared(phpdoc.TagReturn, of, m.DocType(), at)
 		for p := range m.Params() {
-			a.resolvableDeclared(phpdoc.TagParam, subject{class: of.class, name: token.TextVariablePrefix + p.Name()}, p.DocType(), at)
+			if t := p.DocType(); a.unresolvableDeclared(t) {
+				a.unresolvableTag(phpdoc.TagParam, subject{class: of.class, name: token.TextVariablePrefix + p.Name()}, t, at)
+			}
 		}
 	case m.Kind() == symbols.Property:
 		a.resolvableTag(phpdoc.TagProperty, of, m.DocType(), at)
