@@ -2728,6 +2728,9 @@ func (a *Analyzer) offsetValue(d ast.ArrayDimFetch, array, key types.Type) types
 				a.typeBuf = append(a.typeBuf, a.arena.String(types.NonEmpty))
 			}
 		case types.KindNamed:
+			if a.infersFromValidParts() && a.undefinedRead == issetRead {
+				a.offsetCall(atom, methodOffsetExists, d, key, types.Type{})
+			}
 			t, ok := a.offsetCall(atom, methodOffsetGet, d, key, types.Type{})
 			if !ok && a.offsetAccessible(atom) {
 				return a.arena.Mixed(types.MixedAny)
@@ -2874,8 +2877,10 @@ func (a *Analyzer) offsetCall(object types.Type, method string, d ast.ArrayDimFe
 	}
 	args := a.argBuf[mark:len(a.argBuf):len(a.argBuf)]
 	defer a.dropArguments(args)
-	outer := a.silence(argumentListCodes)
-	defer func() { a.silent = outer }()
+	if !a.infersFromValidParts() || method == methodOffsetGet && a.undefinedRead != definedRead {
+		outer := a.silence(argumentListCodes)
+		defer func() { a.silent = outer }()
+	}
 	defer a.leaveCallee(a.enterCallee(d.ID()))
 	return a.callLookup(MethodCall, k, look, object, args, d.Span()), true
 }

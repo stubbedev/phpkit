@@ -314,6 +314,30 @@ mixedwrites.php:101:20 mixed-property-access property $count accessed on mixed
 mixedwrites.php:101:13 invalid-return-statement App\MixedWrites\Holder::aliased returns 'a', declared int
 mixedwrites.php:97:9 mixed-assignment $same takes a value whose type is unknown
 mixedwrites.php:95:44 invalid-return-declaration App\MixedWrites\Holder::aliased declares the return type int but returns 0|'a'
+offsetarguments.php:12:5 missing-override-attribute method App\OffsetArguments\Lines::offsetExists() overrides an inherited member but is not marked #[Override]
+offsetarguments.php:15:5 missing-override-attribute method App\OffsetArguments\Lines::offsetGet() overrides an inherited member but is not marked #[Override]
+offsetarguments.php:21:5 missing-override-attribute method App\OffsetArguments\Lines::offsetSet() overrides an inherited member but is not marked #[Override]
+offsetarguments.php:32:5 missing-override-attribute method App\OffsetArguments\Lines::offsetUnset() overrides an inherited member but is not marked #[Override]
+offsetarguments.php:47:17 invalid-argument argument $offset of App\OffsetArguments\Lines::offsetGet expects int, 'first' given
+offsetarguments.php:52:12 invalid-argument argument $offset of App\OffsetArguments\Lines::offsetSet expects int|null, 'first' given
+offsetarguments.php:57:5 invalid-argument argument $value of App\OffsetArguments\Lines::offsetSet expects string, 1 given
+offsetarguments.php:62:25 invalid-argument argument $offset of App\OffsetArguments\Lines::offsetExists expects int, 'first' given
+offsetarguments.php:62:18 impossible-isset $lines['first'] in isset() is never set
+offsetarguments.php:60:1 too-wide-bool App\OffsetArguments\check is never true, so its type can be changed to false
+offsetarguments.php:67:19 invalid-argument argument $offset of App\OffsetArguments\Lines::offsetExists expects int, 'first' given
+offsetarguments.php:67:12 absent-coalesced-offset $lines['first'] on the left side of ?? is never set
+offsetarguments.php:72:11 invalid-offset-unset offset 'first' cannot be unset on App\OffsetArguments\Lines
+offsetarguments.php:82:12 invalid-argument argument $offset of App\OffsetArguments\Lines::offsetGet expects int, 'first' given
+offsetarguments.php:82:12 invalid-argument argument $offset of App\OffsetArguments\Lines::offsetSet expects int|null, 'first' given
+offsetarguments.php:87:12 invalid-argument argument $offset of App\OffsetArguments\Lines::offsetSet expects int|null, mixed given
+offsetarguments.php:87:5 invalid-argument argument $value of App\OffsetArguments\Lines::offsetSet expects string, mixed given
+offsetarguments.php:88:10 mixed-conversion echo cannot convert mixed
+offsetarguments.php:87:5 mixed-assignment $lines[$key] takes a value whose type is unknown
+offsetarguments.php:95:5 invalid-argument argument $info of SplObjectStorage::offsetSet expects int, string given
+offsetarguments.php:102:24 invalid-argument argument $object of SplObjectStorage::offsetExists expects object, mixed given
+offsetarguments.php:105:14 invalid-argument argument $object of SplObjectStorage::offsetSet expects object|null, mixed given
+offsetarguments.php:111:13 invalid-argument argument $key of ArrayObject::offsetSet expects string|null, int given
+offsetarguments.php:118:13 invalid-argument argument $offset of App\OffsetArguments\Lines::offsetSet expects int|null, 'first' given
 openshapes.php:32:9 invalid-return-statement OpenShapes\Options::wrongValue returns array{a: 'x', b: 'x'}, declared array{a: int, ...<string, mixed>}
 openshapes.php:29:9 invalid-return-declaration OpenShapes\Options::wrongValue declares the return type array{a: int, ...<string, mixed>} but returns array{a: 'x', b: 'x'}
 openshapes.php:38:9 invalid-return-statement OpenShapes\Options::missing returns array{b: 'x'}, declared array{a: int, ...<string, mixed>}
