@@ -100,7 +100,9 @@ coercedarguments.php:56:30 mixed-argument-coercion argument $promise of CoercedA
 coercedarguments.php:68:17 mixed-return-coercion function returns Promised<mixed, mixed>, and nothing shows that it is the declared Promised<CoercedArguments, mixed>
 coercedarguments.php:66:17 mixed-return-coercion function returns Promised<mixed, mixed>, and nothing shows that it is the declared Promised<CoercedArguments, mixed>
 coercedarguments.php:79:13 mixed-return-coercion function returns Promised<mixed, mixed>, and nothing shows that it is the declared Promised<stdClass, mixed>
+coercedarguments.php:78:51 mixed-return-coercion function returns Promised<mixed, mixed>, and nothing shows that it is the declared Promised<stdClass, mixed>
 coercedarguments.php:100:78 mixed-return-coercion fn returns Promised<mixed, mixed>, and nothing shows that it is the declared Promised<stdClass, mixed>
+coercedarguments.php:100:66 mixed-return-coercion function returns Promised<mixed, mixed>, and nothing shows that it is the declared Promised<stdClass, mixed>
 coercedarguments.php:123:21 mixed-return-coercion function returns Promised<mixed, mixed>, and nothing shows that it is the declared Promised<CoercedArguments, mixed>
 coercedarguments.php:121:21 mixed-return-coercion function returns Promised<mixed, mixed>, and nothing shows that it is the declared Promised<CoercedArguments, mixed>
 combinedbits.php:13:23 non-numeric-operand & expects a number, int|null given
@@ -455,6 +457,12 @@ joinedreceivers.php:9:152 non-existent-method method JoinedReceivers\Q::bar() do
 joinedreceivers.php:9:56 mixed-assignment $x takes a value whose type is unknown
 joinedreceivers.php:9:21 unused-local-parameter JoinedReceivers\i never uses its parameter $b
 joinedreceivers.php:9:56 unread-variable variable $x is never read
+keptcallbacks.php:15:13 possibly-invalid-function-call invoking (Closure('err'|'out', string): bool)|null, which might not be callable
+keptcallbacks.php:15:23 invalid-argument argument #1 of (Closure('err'|'out', string): bool)|null expects 'err'|'out', string given
+keptcallbacks.php:17:30 invalid-argument argument #1 of callable('err'|'out', string): bool expects 'err'|'out', string given
+keptcallbacks.php:36:9 possibly-invalid-function-call invoking (callable(int): void)|null, which might not be callable
+keptcallbacks.php:36:19 possibly-invalid-argument argument #1 of (callable(int): void)|null expects int, int|null given
+keptcallbacks.php:37:9 possibly-invalid-function-call invoking (callable(int): void)|null, which might not be callable
 keyoperands.php:13:14 invalid-operand + on array-key and 1
 keyoperands.php:14:14 invalid-operand & on int and array-key
 keyoperands.php:15:14 invalid-unary-operand unary - on array-key
@@ -1215,6 +1223,23 @@ repeatedloops.php:48:13 mixed-assignment $x takes a value whose type is unknown
 repeatedloops.php:61:20 non-existent-class class Nope\Emoji does not exist
 repeatedloops.php:63:9 unreachable-code code after foreach is unreachable
 repeatedloops.php:75:18 non-existent-class class Nope\Emoji does not exist
+returnedclosures.php:13:1 missing-type-arguments ReturnedClosures\typed has parameter $promise with generic ReturnedClosures\Promise but no type arguments
+returnedclosures.php:16:9 invalid-return-statement function returns ReturnedClosures\Promise<mixed>, declared ReturnedClosures\Promise<string>
+returnedclosures.php:15:54 mixed-return-coercion function returns ReturnedClosures\Promise<mixed>, and nothing shows that it is the declared ReturnedClosures\Promise<string>
+returnedclosures.php:21:1 missing-type-arguments ReturnedClosures\untyped has parameter $promise with generic ReturnedClosures\Promise but no type arguments
+returnedclosures.php:24:9 invalid-return-statement function returns ReturnedClosures\Promise<mixed>, declared ReturnedClosures\Promise<string>
+returnedclosures.php:23:12 mixed-return-coercion function returns ReturnedClosures\Promise<mixed>, and nothing shows that it is the declared ReturnedClosures\Promise<string>
+returnedclosures.php:29:1 missing-type-arguments ReturnedClosures\nested has parameter $promise with generic ReturnedClosures\Promise but no type arguments
+returnedclosures.php:33:13 invalid-return-statement function returns ReturnedClosures\Promise<mixed>, declared ReturnedClosures\Promise<string>
+returnedclosures.php:32:58 mixed-return-coercion function returns ReturnedClosures\Promise<mixed>, and nothing shows that it is the declared ReturnedClosures\Promise<string>
+returnedclosures.php:42:9 mixed-return-coercion function returns callable, and nothing shows that it is the declared callable(int): string
+returnedclosures.php:41:55 mixed-return-coercion function returns callable, and nothing shows that it is the declared callable(int): string
+returnedclosures.php:51:5 invalid-return-statement ReturnedClosures\held returns Closure(int): mixed, declared callable(int): string
+returnedclosures.php:46:5 mixed-return-coercion ReturnedClosures\held returns static-pure-Closure(int $at): mixed, and nothing shows that it is the declared callable(int): string
+returnedclosures.php:57:35 invalid-return-statement fn returns mixed, declared string
+returnedclosures.php:69:58 invalid-return-statement fn returns mixed, declared string
+returnedclosures.php:75:1 missing-type-arguments ReturnedClosures\passes has parameter $promise with generic ReturnedClosures\Promise but no type arguments
+returnedclosures.php:77:11 invalid-argument argument $callback of ReturnedClosures\takes expects callable(int): ReturnedClosures\Promise<string>, Closure(int): ReturnedClosures\Promise<mixed> given
 ruledoutkeys.php:10:26 redundant-condition !array_key_exists($key, $values) is always true
 ruledoutkeys.php:24:12 redundant-condition !key_exists($key, $values) is always true
 spreads.php:11:20 invalid-argument argument $first of Spreads\Spread::two expects int, mixed given

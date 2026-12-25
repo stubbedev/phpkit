@@ -892,7 +892,7 @@ func (a *Analyzer) returnStmt(r ast.Return, s *scope) {
 	}
 	a.flow.returnedTest = returnedTest(r.Value())
 	handed := a.handed
-	a.handed, a.closurePlace, a.closureParams = handedBack, a.returnedPlace(r.Value()), a.returnedParams(r.Value())
+	a.handed, a.closurePlace, a.closureParams, a.closureReturn = handedBack, a.returnedPlace(r.Value()), a.returnedParams(r.Value()), a.returnedReturn(r.Value())
 	held := a.after(r.Value(), a.sendExpr(r.Value(), s, a.returnTarget))
 	if tag, ok := a.loneVarTag(); ok && a.quiet == 0 {
 		a.checkVarTag(taggedValue{expr: r.Value(), of: msgReturnedValue, at: r.Span(), held: held}, tag, s)
@@ -954,8 +954,14 @@ func (a *Analyzer) promisesMore(t types.Type) bool {
 func (a *Analyzer) lambdaReturned(by subject, declared, sent, t types.Type, at ast.Span) {
 	reported := len(a.issues)
 	a.misreturned(by, declared, t, at)
-	if len(a.issues) == reported && !sent.IsNil() && a.coercesUnknown(sent, t) {
-		a.breach(MixedReturnCoercion, at, msgMixedReturnCoercion, by, t, sent)
+	if len(a.issues) == reported && !sent.IsNil() {
+		a.coercedReturn(by, sent, t, at)
+	}
+}
+
+func (a *Analyzer) coercedReturn(by subject, declared, t types.Type, at ast.Span) {
+	if a.coercesUnknown(declared, t) {
+		a.breach(MixedReturnCoercion, at, msgMixedReturnCoercion, by, t, declared)
 	}
 }
 
@@ -979,8 +985,8 @@ func (a *Analyzer) misreturned(by subject, declared, t types.Type, at ast.Span) 
 		}
 		issue.Code = PossiblyInvalidReturnStatement
 	default:
-		if !a.inTraitMethod() && a.coercesUnknown(declared, t) {
-			a.breach(MixedReturnCoercion, at, msgMixedReturnCoercion, by, t, declared)
+		if !a.inTraitMethod() {
+			a.coercedReturn(by, declared, t, at)
 		}
 		return
 	}

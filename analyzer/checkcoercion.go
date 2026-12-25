@@ -152,12 +152,27 @@ func (a *Analyzer) partCoercion(declared, given types.Type) coercion {
 		return coerced
 	case isArray(given):
 		return a.arrayCoercion(declared, given)
+	case given.HasSignature() && a.anyOf(declared, types.Type.HasSignature):
+		return a.returnCoercion(declared, given)
 	case given.Kind() == types.KindNamed && a.anyOf(declared, func(d types.Type) bool { return a.coercesArguments(d, given) }):
 		return a.argumentCoercion(declared, given)
 	case a.accepts(declared, given) == acceptsNone || a.check.Intersect(a.arena, declared, given).Kind() == types.KindNever:
 		return mismatched
 	}
 	return fitting
+}
+
+func (a *Analyzer) returnCoercion(declared, given types.Type) coercion {
+	best := mismatched
+	for atom := range declared.Atoms() {
+		switch {
+		case atom.HasSignature():
+			best = min(best, a.coercionOf(atom.Return(), given.Return()))
+		case a.accepts(atom, given) != acceptsNone:
+			return fitting
+		}
+	}
+	return best
 }
 
 func (a *Analyzer) argumentCoercion(declared, given types.Type) coercion {

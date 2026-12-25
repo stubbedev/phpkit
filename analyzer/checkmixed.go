@@ -77,6 +77,14 @@ func (a *Analyzer) returnedParams(value ast.Expr) []types.Type {
 	return a.boundParams(signature, nil, callee{})
 }
 
+func (a *Analyzer) returnedReturn(value ast.Expr) types.Type {
+	if !closureLiteral(value) || a.fn.returns.IsNil() || !a.infersFromValidParts() || a.declaredReturn().IsUnion() {
+		return types.Type{}
+	}
+	signature, _ := signatureOf(a.declaredReturn())
+	return signature.Return()
+}
+
 func (a *Analyzer) typedPlace(t types.Type, complete bool) lambdaPlace {
 	if signature, ok := signatureOf(t); ok {
 		return lambdaPlace{hinted: uint32(signature.Len())}

@@ -3330,11 +3330,11 @@ func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (valued, []v
 	a.unusedClosureParameters(c.Params(), c.Body().Node())
 	params := a.signature(c.Params(), inner, head)
 	native := a.native(c.ReturnType())
-	returns, documented := a.lambdaReturns(native, head)
+	returns, sent, documented := a.lambdaReturns(native, cl.sent, head)
 	a.reachableWritten(inner)
 	outer := a.enterLambda()
 	f := a.fn
-	f.returns, f.subject, f.closure, f.sentReturn, f.head = returns, subject{name: token.TextFunction}, true, cl.sent, bodyHead{params: c.Params(), uses: c.Uses(), returnsRef: c.ByRef(), hinted: head.hinted, closure: c.Span(), returns: a.lambdaReturnSpan(c.ReturnType(), head, c.Span())}
+	f.returns, f.subject, f.closure, f.sentReturn, f.head = returns, subject{name: token.TextFunction}, true, sent, bodyHead{params: c.Params(), uses: c.Uses(), returnsRef: c.ByRef(), hinted: head.hinted, closure: c.Span(), returns: a.lambdaReturnSpan(c.ReturnType(), head, c.Span())}
 	writes, assigned := len(a.writes), len(a.assigned)
 	f.given = a.captured(c, inner)
 	lent := a.lentFirst(c.Params(), c.Body().Node())
@@ -3352,7 +3352,9 @@ func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (valued, []v
 	if !native.IsNil() && generates(c.Node()) != generatorYes && !a.flow.result.typ.IsNil() && returnsValue(a.flow.result.typ) {
 		a.tooWideLambda(native, a.flow.result, c.Span())
 	}
-	a.untypedLambdaReturn(c.ReturnType(), head, a.orMixed(a.flow.result.typ), c.Span())
+	if !documented {
+		a.untypedLambdaReturn(c.ReturnType(), head, a.orMixed(a.flow.result.typ), c.Span())
+	}
 	end := make([]valued, len(cl.refs))
 	if f.exit != nil {
 		a.absorb(f.exit, inner)
@@ -3401,7 +3403,7 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 	a.unusedClosureParameters(f.Params(), f.Body().Node())
 	params := a.signature(f.Params(), inner, head)
 	native := a.native(f.ReturnType())
-	returns, documented := a.lambdaReturns(native, head)
+	returns, sent, documented := a.lambdaReturns(native, sent, head)
 	a.reachableWritten(inner)
 	outer := a.enterLambda()
 	defer a.returning(returns)()
@@ -3412,7 +3414,9 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 	a.fn.returns, a.fn.declared, a.fn.yields, a.fn.generated = returns, types.Type{}, [2]types.Type{}, [2]types.Type{}
 	a.fn.head.returns = a.lambdaReturnSpan(f.ReturnType(), head, f.Span())
 	unused := a.discard(f.Body())
+	a.closureParams, a.closureReturn = a.returnedParams(f.Body()), a.returnedReturn(f.Body())
 	inferred := a.sendExpr(f.Body(), inner, func() types.Type { return sent })
+	a.closureParams = nil
 	returned := a.after(f.Body(), inferred)
 	a.endDiscard(unused)
 	if generates(f.Node()) == generatorYes {
@@ -3434,7 +3438,9 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 	a.closeThrows(throws)
 	purity := a.leaveLambda(outer, f.Params(), f.Body().Node())
 	a.flow.mixedResult = a.whollyMixed(inferred)
-	a.untypedLambdaReturn(f.ReturnType(), head, a.orMixed(returns), f.Span())
+	if !documented {
+		a.untypedLambdaReturn(f.ReturnType(), head, a.orMixed(returns), f.Span())
+	}
 	a.noteLeft(f.Expr(), a.lentFirst(f.Params(), f.Body().Node()), inner)
 	a.arrowHandled(f, inner, s)
 	a.arrowHolds(f, s)
@@ -3444,12 +3450,15 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 	return closure
 }
 
-func (a *Analyzer) lambdaReturns(native types.Type, head lambdaHead) (declared types.Type, documented bool) {
-	doc := a.lambdaDocReturn(head)
-	if doc.IsNil() {
-		return native, false
+func (a *Analyzer) lambdaReturns(native, sent types.Type, head lambdaHead) (declared, open types.Type, documented bool) {
+	declared = native
+	if doc := a.lambdaDocReturn(head); !doc.IsNil() {
+		declared, documented = a.narrowed(a.orMixed(native), doc), true
 	}
-	return a.narrowed(a.orMixed(native), doc), true
+	if !sent.IsNil() && a.infersFromValidParts() && (declared.IsNil() || a.accepts(a.expand(declared), sent) == acceptsAll) {
+		return sent, types.Type{}, true
+	}
+	return declared, sent, documented
 }
 
 func (a *Analyzer) returning(t types.Type) func() {

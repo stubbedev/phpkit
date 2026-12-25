@@ -2587,7 +2587,7 @@ func (a *Analyzer) callValue(callable types.Type, args []argument, at ast.Span, 
 		return a.functionCalled(fn, a.memberParams(fn), args, at).Returns
 	}
 	a.callableUnionArity(callable, args, at, who)
-	if !a.allOf(a.toCheck(callable, a.invokes), a.invokes) {
+	if !a.infersFromValidParts() && !a.allOf(a.toCheck(callable, a.invokes), a.invokes) {
 		a.quiet++
 		defer func() { a.quiet-- }()
 	}
