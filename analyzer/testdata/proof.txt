@@ -449,6 +449,10 @@ heldreferences.php:105:5 invalid-return-statement HeldReferences\unknownGlobal r
 heldreferences.php:152:9 unproven-call nothing shows that callable accepts these arguments
 heldreferences.php:153:9 possible-integer-overflow int<0, max> + 1|2 can leave the integer range and become a float
 heldreferences.php:169:27 unused-local-parameter HeldReferences\writesNumber never uses its parameter $n
+hiddencallbacks.php:15:59 unproven-call nothing shows that array{HiddenCallbacks\Formatter, 'quoted'} can be called the way array_map calls $callback, which is (callable('a'): string)|null
+hiddencallbacks.php:18:66 unproven-call nothing shows that array{HiddenCallbacks\Formatter, 'quoted'} can be called the way array_map calls $callback, which is (callable('a'): string)|null
+hiddencallbacks.php:20:44 unproven-call nothing shows that 'HiddenCallbacks\\Formatter::trimmed' can be called the way array_map calls $callback, which is (callable('a'): string)|null
+hiddencallbacks.php:21:58 unproven-call nothing shows that array{HiddenCallbacks\Formatter, 'quoted'} can be called the way ob_start calls $callback, which is callable|null
 hostile.php:27:1 unset-property property Hostile\Lazy::$size has no default value and the constructor does not always set it
 hostile.php:46:16 unproven-offset nothing shows that the offset string exists on array<string, int>
 hostile.php:52:5 invalid-return-statement Hostile\magicMissing returns mixed, declared int

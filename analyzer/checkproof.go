@@ -433,12 +433,19 @@ func (a *Analyzer) provenCallable(c callee, passed Issue) {
 	}
 }
 
-func (a *Analyzer) hiddenFrom(c callee, pair types.Type) bool {
-	if pair.Kind() != types.KindShape || c.member == (codex.Member{}) || a.cb.Builtin(c.member.File()) {
+func (a *Analyzer) hiddenFrom(c callee, name types.Type) bool {
+	if name.Kind() != types.KindShape && name.Kind() != types.KindStringLit || c.member == (codex.Member{}) {
 		return false
 	}
-	named, ok := a.namedCallee(pair)
-	return ok && named.class != (codex.Class{}) && named.look.Visibility() != symbols.Public && (c.class == (codex.Class{}) || !c.class.Extends(named.look.Declaring().Name()))
+	named, ok := a.namedCallee(name)
+	if !ok || named.class == (codex.Class{}) || named.look.Visibility() == symbols.Public {
+		return false
+	}
+	owner := named.look.Declaring()
+	if a.cb.Builtin(c.member.File()) {
+		return !a.visible(visibilityQuery{receiver: named.class, owner: owner, kind: symbols.Method, name: named.look.Name()}, named.look.Visibility())
+	}
+	return c.class == (codex.Class{}) || !c.class.Extends(owner.Name())
 }
 
 // provenReferencedWrite reports a write through a reference that leaves a
