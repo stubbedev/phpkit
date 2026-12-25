@@ -855,7 +855,15 @@ func (a *Analyzer) invoke(c callee, args []argument, at ast.Span) (types.Type, [
 	binds := a.reserveBinds()
 	var pins []bound
 	for _, m := range matched {
-		pins = a.inferArgument(m.param.typ, m.arg.inferred(), &binds, pins)
+		if !genericCallable(m.arg.typ) {
+			pins = a.inferArgument(m.param.typ, m.arg.inferred(), &binds, pins)
+		}
+	}
+	for i := range matched {
+		if m := &matched[i]; genericCallable(m.arg.typ) {
+			m.arg.typ = a.calledAs(m.arg.typ, a.bindArgument(m.param.typ, binds, c))
+			pins = a.inferArgument(m.param.typ, m.arg.typ, &binds, pins)
+		}
 	}
 	a.inferDefaults(c, func(name string) bool {
 		return slices.ContainsFunc(matched, func(m pairing) bool { return m.param.name == name })
@@ -2268,7 +2276,7 @@ func (a *Analyzer) closureOfMethod(d declared) types.Type {
 	if !d.ok || d.class == (codex.Class{}) {
 		return a.firstClass()
 	}
-	c := callee{receiver: d.receiver, class: d.class}
+	c := callee{receiver: d.receiver, class: d.class, callable: a.firstClass()}
 	m := d.look.Member()
 	spec := types.CallableSpec{Form: types.Closure, Static: m.Flags()&symbols.Static != 0, Pure: m.Doc()&codex.Pure != 0, NoDiscard: m.Doc()&codex.NoDiscard != 0, Origin: types.CallableOrigin{Class: d.class.Name(), Function: d.look.Name()}}
 	return a.callableFrom(spec, a.lookupParams(d.class, d.look), a.expand(a.bind(a.memberType(d.look), nil, c)))
@@ -4342,17 +4350,41 @@ func (a *Analyzer) closureFrom(origin types.CallableOrigin, params []parameter, 
 func (a *Analyzer) callableFrom(spec types.CallableSpec, params []parameter, returns types.Type) types.Type {
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	returns = a.branches(returns)
+	for _, p := range params {
+		a.ownTemplates(spec.Origin, p.typ, mark)
+	}
+	a.ownTemplates(spec.Origin, returns, mark)
+	from := len(a.typeBuf)
 	for _, p := range params {
 		a.typeBuf = append(a.typeBuf, a.arena.Param(types.ParamSpec{
-			Type: a.orMixed(a.unbound(p.typ)), Name: p.name, ByRef: p.flags&symbols.ByRef != 0,
+			Type: a.orMixed(a.unboundBut(a.typeBuf[mark:from], p.typ)), Name: p.name, ByRef: p.flags&symbols.ByRef != 0,
 			Variadic: p.flags&symbols.Variadic != 0, Optional: p.flags&(symbols.Optional|symbols.Variadic) == symbols.Optional,
 		}))
 	}
-	spec.Signature, spec.Params, spec.Return = true, a.typeBuf[mark:], a.orMixed(a.unbound(a.branches(returns)))
+	spec.Signature, spec.Templates, spec.Params, spec.Return = true, a.typeBuf[mark:from], a.typeBuf[from:], a.orMixed(a.unboundBut(a.typeBuf[mark:from], returns))
 	return a.arena.Callable(spec)
 }
 
-func (a *Analyzer) unbound(t types.Type) types.Type {
+func (a *Analyzer) ownTemplates(origin types.CallableOrigin, t types.Type, mark int) {
+	if t.IsNil() || !types.HasTemplate(t) {
+		return
+	}
+	t.Walk(func(atom types.Type) bool {
+		if isTemplate(atom) && origin.Declares(atom) && !amongTemplates(a.typeBuf[mark:], atom) {
+			a.typeBuf = append(a.typeBuf, atom)
+		}
+		return !isTemplate(atom)
+	})
+}
+
+func amongTemplates(templates []types.Type, template types.Type) bool {
+	return slices.ContainsFunc(templates, func(own types.Type) bool { return sameTemplate(own, template) })
+}
+
+func (a *Analyzer) unbound(t types.Type) types.Type { return a.unboundBut(nil, t) }
+
+func (a *Analyzer) unboundBut(kept []types.Type, t types.Type) types.Type {
 	if t.IsNil() || !types.HasTemplate(t) {
 		return t
 	}
@@ -4360,8 +4392,29 @@ func (a *Analyzer) unbound(t types.Type) types.Type {
 		if !isTemplate(atom) {
 			return types.Type{}, false
 		}
+		if amongTemplates(kept, atom) {
+			return atom, true
+		}
 		return a.orMixed(atom.Bound()), true
 	})
+}
+
+func genericCallable(t types.Type) bool {
+	return t.Kind() == types.KindCallable && t.NumTemplates() > 0
+}
+
+func (a *Analyzer) calledAs(callable, want types.Type) types.Type {
+	reserved := len(a.bindBuf)
+	defer func() { a.bindBuf = a.bindBuf[:reserved] }()
+	binds := a.reserveBinds()
+	if expected, ok := signatureOf(want); ok {
+		for i := range min(expected.Len(), callable.Len()) {
+			a.infer(callable.At(i).ParamType(), a.unwrapped(a.expand(expected.At(i).ParamType())), &binds)
+		}
+	}
+	c := callee{callable: callable}
+	value := func(t types.Type) types.Type { return a.substitute(t, binds, c, produced) }
+	return a.arena.Instantiate(callable, value)
 }
 
 func (a *Analyzer) firstClass() types.Type {

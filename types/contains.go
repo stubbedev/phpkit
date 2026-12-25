@@ -985,6 +985,9 @@ func (c *Checker) signatureIn(y, x Type) bool {
 	if c.normalizing && x.Len() < y.Len() {
 		return false
 	}
+	if x.NumTemplates() > 0 && y.NumTemplates() == 0 {
+		x = c.scratch.Instantiate(x, func(t Type) Type { return c.scratch.bounded(x, t) })
+	}
 	n := x.Len()
 	if lastVariadic(x) {
 		n = max(n, y.Len())
@@ -1010,6 +1013,23 @@ func (c *Checker) signatureIn(y, x Type) bool {
 	default:
 		return c.contains(ret, x.Return())
 	}
+}
+
+func (a *Arena) bounded(callable, t Type) Type {
+	return a.Map(t, func(atom Type) (Type, bool) {
+		if atom.Kind() != KindTemplate {
+			return Type{}, false
+		}
+		for own := range callable.Templates() {
+			if sameTemplate(own, atom) {
+				if bound := atom.Bound(); !bound.IsNil() {
+					return a.Import(bound), true
+				}
+				return a.Mixed(MixedAny), true
+			}
+		}
+		return atom, true
+	})
 }
 
 func optionalParam(p Type) bool { return p.Optional() || p.Variadic() }

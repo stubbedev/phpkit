@@ -154,11 +154,19 @@ func (a *Arena) MapSignature(callable Type, params, returns func(Type) Type) Typ
 	return a.rebuildSignature(callable, CallableSpec{Form: callable.Form(), Pure: callable.Pure(), Static: callable.Static(), NoDiscard: callable.NoDiscard()}, params, returns)
 }
 
+func (a *Arena) Instantiate(callable Type, value func(Type) Type) Type {
+	return a.signature(callable, nil, CallableSpec{Form: callable.Form(), Pure: callable.Pure(), Static: callable.Static(), NoDiscard: callable.NoDiscard()}, value, value)
+}
+
 func (a *Arena) rebuildSignature(callable Type, as CallableSpec, params, returns func(Type) Type) Type {
+	return a.signature(callable, callable.templateIDs(), as, params, returns)
+}
+
+func (a *Arena) signature(callable Type, own []ID, as CallableSpec, params, returns func(Type) Type) Type {
 	mark := len(a.parts)
 	defer a.drop(mark)
-	for tpl := range callable.Templates() {
-		a.parts = append(a.parts, tpl)
+	for _, id := range own {
+		a.parts = append(a.parts, Type{callable.a, id})
 	}
 	templates := len(a.parts)
 	for p := range callable.Elems() {

@@ -821,6 +821,13 @@ finallystates.php:13:134 invalid-argument argument $type of Agreed\shown expects
 finallystates.php:14:149 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 1|2|6|7 given
 finallystates.php:15:136 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 2|7 given
 finallystates.php:15:157 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 2|7 given
+genericcallables.php:72:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Genericcallables\Items<int, list<string>> given
+genericcallables.php:73:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Genericcallables\Items<string, Agreed\Genericcallables\Items<int, float>> given
+genericcallables.php:74:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Genericcallables\Items<string, Agreed\Genericcallables\Items<int, int>> given
+genericcallables.php:75:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, list<list<int>> given
+genericcallables.php:77:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, list<float> given
+genericcallables.php:78:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Genericcallables\Items<int, list<string>> given
+genericcallables.php:94:18 invalid-argument argument $callback of Agreed\Genericcallables\takesStrings expects callable(int): list<string>, Closure(int): list<int> given
 genericliterals.php:33:93 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 5 given
 genericliterals.php:34:18 invalid-argument argument $x of Agreed\Genericliterals\onex expects 5, 6 given
 genericliterals.php:34:37 invalid-argument argument $x of Agreed\Genericliterals\onex expects 'x', 'y' given

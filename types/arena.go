@@ -235,7 +235,26 @@ func (a *Arena) inherited(n node) flag {
 			held |= a.nodes[id].flags
 		}
 	}
+	if n.kind == KindCallable && n.b > 0 && !a.mentionsOuter(n) {
+		held &^= flagTemplate
+	}
 	return held & derivedFlags
+}
+
+func (a *Arena) mentionsOuter(callable node) bool {
+	all := a.list(callable)
+	own, outer := all[:callable.b], false
+	walk := func(id ID) {
+		a.Type(id).Walk(func(atom Type) bool {
+			outer = outer || atom.Kind() == KindTemplate && !slices.ContainsFunc(own, func(o ID) bool { return sameTemplate(a.Type(o), atom) })
+			return !outer && HasTemplate(atom) && atom.Kind() != KindTemplate
+		})
+	}
+	walk(ID(callable.a))
+	for _, id := range all[callable.b:] {
+		walk(id)
+	}
+	return outer
 }
 
 type slot struct {

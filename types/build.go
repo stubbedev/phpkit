@@ -502,6 +502,14 @@ func (o CallableOrigin) String() string {
 	return o.Class + token.TextDoubleColon + o.Function
 }
 
+func (o CallableOrigin) Declares(template Type) bool {
+	if o.Class == token.TextNone {
+		return template.Owner() == o.Function
+	}
+	_, member, ok := strings.Cut(template.Owner(), token.TextDoubleColon)
+	return ok && strings.EqualFold(member, o.Function)
+}
+
 func (a *Arena) callableOrigin(o CallableOrigin) Type {
 	if o.Function == token.TextNone {
 		return Type{}

@@ -343,6 +343,8 @@ func (t Type) templateIDs() []ID {
 	return t.all()[:t.n().b]
 }
 
+func (t Type) NumTemplates() int { return len(t.templateIDs()) }
+
 func (t Type) Templates() iter.Seq[Type] {
 	return func(yield func(Type) bool) {
 		for _, id := range t.templateIDs() {
