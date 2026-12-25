@@ -200,3 +200,11 @@ psalm vendor/symfony/uid/UuidV6.php 25 InvalidClassConstantType uuidtype.php
 psalm vendor/symfony/uid/UuidV7.php 27 InvalidClassConstantType uuidtype.php
 psalm vendor/symfony/uid/UuidV8.php 21 InvalidClassConstantType uuidtype.php
 phpstan vendor/symfony/routing/Matcher/Dumper/CompiledUrlMatcherDumper.php 325 if.alwaysFalse hostvariables.php
+phpstan vendor/symfony/error-handler/DebugClassLoader.php 248 argument.type unregisteredloaders.php
+phpstan vendor/symfony/error-handler/DebugClassLoader.php 1302 offsetAccess.nonOffsetAccessible unreadableclosures.php
+phpstan vendor/symfony/error-handler/Error/FatalError.php 62 offsetAccess.nonOffsetAccessible unsetframes.php
+phpstan vendor/guzzlehttp/guzzle/src/Handler/CurlHandler.php 54 cast.useless numberedoptions.php
+phpstan vendor/guzzlehttp/guzzle/src/Handler/StreamHandler.php 164 cast.useless numberedoptions.php
+psalm vendor/guzzlehttp/guzzle/src/Handler/CurlHandler.php 54 RedundantCast numberedoptions.php
+psalm vendor/guzzlehttp/guzzle/src/Handler/StreamHandler.php 164 RedundantCast numberedoptions.php
+psalm vendor/symfony/error-handler/DebugClassLoader.php 1302 PossiblyInvalidArrayAccess unreadableclosures.php
