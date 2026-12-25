@@ -1,0 +1,10 @@
+# name statement item branch: the statement holds the items and the branches, @ is the number of the repetition
+ifs `/* repeated */` `` `if (picks('k@')) { $s['p']['k@'] = ['description' => 'x@', 'type' => 'object', 'properties' => ['raw' => ['type' => 'string'], 'rendered' => ['type' => 'string']]]; }`
+deep `/* repeated */` `` `if (picks('k@')) { $s['p']['q']['r']['k@'] = ['description' => 'x@', 'type' => 'object', 'properties' => ['raw' => ['type' => 'string'], 'rendered' => ['type' => 'string']]]; }`
+template `/* repeated */` `` `if (picks('k@')) { $s['p']['k@'] = ['type' => 'x@', 'n' => ['raw' => $t, 'rendered' => [$t]]]; }`
+general `/* repeated */` `` `if (picks('k@')) { $s['p'][$key]['k@'] = ['description' => 'x@', 'type' => 'object', 'properties' => ['raw' => ['type' => 'string'], 'rendered' => ['type' => 'string']]]; }`
+generaltemplate `/* repeated */` `` `if (picks('k@')) { $s['p'][$key]['k@'] = ['type' => 'x@', 'n' => ['raw' => $t, 'rendered' => [$t]]]; }`
+list `/* repeated */` `` `if (picks('k@')) { $s['p']['q'][] = ['type' => 'x@', 'k@' => ['type' => 'string']]; }`
+switch `foreach ([/* items */] as $at) { if (!picks($at)) { continue; } switch ($at) { /* repeated */ } }` `'k@'` `case 'k@': $s['p']['k@'] = ['description' => 'x@', 'type' => 'object', 'properties' => ['raw' => ['type' => 'string'], 'rendered' => ['type' => 'string']]]; break;`
+twoarrays `$q = $s; foreach ([/* items */] as $at) { if (!picks($at)) { continue; } switch ($at) { /* repeated */ } }` `'k@'` `case 'k@': $s['p'][$at] = ['description' => 'x@', 'type' => 'object', 'properties' => ['raw' => ['type' => 'string'], 'rendered' => ['type' => 'string']]]; $q['q']['k@'] = $s['p']; break;`
+generic `/* repeated */` `` `if (picks('k@')) { $o = $o->with(['k@' => @]); }`

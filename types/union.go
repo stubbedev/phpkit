@@ -55,17 +55,7 @@ func (a *Arena) NormalizeAgainst(h Hierarchy) {
 	}
 }
 
-func (a *Arena) Union(ts ...Type) Type { return a.union(ts, (*Arena).capLiterals) }
-
-func (a *Arena) Widen(ts ...Type) Type {
-	u := a.Union(ts...)
-	if !u.IsUnion() || a.withinShapeLimits(u.ids()) {
-		return u
-	}
-	return a.union(slices.Collect(u.Atoms()), (*Arena).capShapes)
-}
-
-func (a *Arena) union(ts []Type, limit func(*Arena, joining)) Type {
+func (a *Arena) Union(ts ...Type) Type {
 	for len(ts) > 0 && ts[0].IsNil() {
 		ts = ts[1:]
 	}
@@ -83,18 +73,25 @@ func (a *Arena) union(ts []Type, limit func(*Arena, joining)) Type {
 	mark := len(a.scratch)
 	defer a.truncate(mark)
 	j := joining{mark: mark, emptyShape: slices.ContainsFunc(ts, holdsEmptyShape)}
-	if first.IsUnion() {
-		a.scratch = append(a.scratch, first.ids()...)
-	} else {
-		a.scratch = append(a.scratch, first.id)
-	}
+	a.takeAtoms(first)
 	if atomsOf(ts) > manyAtoms {
 		a.insertMany(j, ts, most)
 	} else {
 		a.insertAll(j, ts, most)
 	}
-	limit(a, j)
-	atoms := a.scratch[mark:]
+	a.capLiterals(j)
+	return a.unionOf(a.scratch[mark:], ts)
+}
+
+func (a *Arena) takeAtoms(t Type) {
+	if t.IsUnion() {
+		a.scratch = append(a.scratch, t.ids()...)
+	} else {
+		a.scratch = append(a.scratch, t.id)
+	}
+}
+
+func (a *Arena) unionOf(atoms []ID, ts []Type) Type {
 	if len(atoms) == 1 {
 		return a.Type(atoms[0])
 	}
@@ -646,7 +643,7 @@ func wholeFloats(r Range) bool {
 }
 
 func (a *Arena) mergeNamed(y, x Type) (Type, bool) {
-	if !strings.EqualFold(y.Class(), x.Class()) || y.Late() != x.Late() || y.Len() != x.Len() || y.Len() == 0 {
+	if !sameGeneric(y, x) || y.Len() == 0 {
 		return Type{}, false
 	}
 	h := a.normalizer().h
@@ -655,12 +652,16 @@ func (a *Arena) mergeNamed(y, x Type) (Type, bool) {
 			return Type{}, false
 		}
 	}
+	return a.mergeArguments(y, x, a.Union), true
+}
+
+func (a *Arena) mergeArguments(y, x Type, join func(...Type) Type) Type {
 	mark := len(a.parts)
 	defer a.drop(mark)
 	for i := range y.Len() {
-		a.parts = append(a.parts, a.Union(y.At(i), x.At(i)))
+		a.parts = append(a.parts, join(y.At(i), x.At(i)))
 	}
-	return a.named(y.Class(), y.Late(), y.n().flags&x.n().flags&flagInstance, a.parts[mark:]), true
+	return a.named(y.Class(), y.Late(), y.n().flags&x.n().flags&flagInstance, a.parts[mark:])
 }
 
 func size(nonEmpty bool) Size {

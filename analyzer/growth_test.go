@@ -34,10 +34,18 @@ const (
 	traitUsers     = 250
 	usersScale     = 4
 	usersLimit     = 6
+	joinsSource    = "growthjoins.php"
+	joinsCases     = "growthjoins.txt"
+	joinsItems     = "/* items */"
+	joinsSeparator = ", "
+	fewestJoins    = 4
+	mostJoins      = 16
+	joinsLimit     = 4
 	errGrowth      = "%d repetitions carry %d facts through their branches, %d carry %d"
 	errBytes       = "a condition of %d operands takes %d bytes, one of %d takes %d"
 	errFacts       = "a condition of %d operands carries %d facts"
 	errCalls       = "the calls in a condition of %d operands are asked about %d times, in one of %d %d times"
+	errJoins       = "%d branches build %d types, %d branches %d"
 	errUsers       = "the types of a trait with %d users take %d bytes, with %d users %d"
 )
 
@@ -110,6 +118,15 @@ func typesOfTraitUsers(t *testing.T, source string, c []string, users int) int {
 	return arena.Size()
 }
 
+func typesOfJoins(t *testing.T, source string, c []string, branches int) int {
+	body := strings.Replace(c[1], joinsItems, repeated(c[2], joinsSeparator, branches), 1)
+	body = strings.Replace(body, growthPlace, repeated(c[3], token.TextNewline, branches), 1)
+	a, in := growing(t, source, body)
+	arena := types.NewArena()
+	a.Inspect(in, arena)
+	return arena.Size()
+}
+
 func growthTemplate(t *testing.T) string { return readTemplate(t, growthSource) }
 
 func readTemplate(t *testing.T, name string) string {
@@ -176,6 +193,23 @@ func TestTypesOfTraitUsersGrowLinearly(t *testing.T) {
 			few, many := typesOfTraitUsers(t, source, c, traitUsers), typesOfTraitUsers(t, source, c, usersScale*traitUsers)
 			if many > usersLimit*few {
 				t.Errorf(errUsers, traitUsers, few, usersScale*traitUsers, many)
+			}
+		})
+	}
+}
+
+func TestTypesOfJoinedBranchesGrowPolynomially(t *testing.T) {
+	source := readTemplate(t, joinsSource)
+	for _, c := range casefile.Fixed(t, joinsCases, 4) {
+		t.Run(c[0], func(t *testing.T) {
+			few := typesOfJoins(t, source, c, fewestJoins)
+			for branches := 2 * fewestJoins; branches <= mostJoins; branches *= 2 {
+				many := typesOfJoins(t, source, c, branches)
+				if many > joinsLimit*few {
+					t.Fatalf(errJoins, branches/2, few, branches, many)
+				}
+				t.Logf(errJoins, branches/2, few, branches, many)
+				few = many
 			}
 		})
 	}
