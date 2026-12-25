@@ -181,7 +181,7 @@ func (a *Analyzer) readonlyWrite(k codex.Class, look codex.Lookup, receiver type
 	m := look.Member()
 	code := readonlyCode(look)
 	native := code == ReadonlyPropertyWrite
-	if !native && !documentedReadonly(look) || !a.reportable(code, at) {
+	if !native && !documentedReadonly(look) || !a.reportable(Issue{Code: code, Span: at}) {
 		return
 	}
 	switch a.vantage() {

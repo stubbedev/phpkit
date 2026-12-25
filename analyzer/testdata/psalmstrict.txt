@@ -319,6 +319,36 @@ stringconversions.php:48:31 object-to-string-conversion interpolation cannot con
 stringconversions.php:48:42 array-to-string-conversion interpolation converts array<int>|StringConversions\Texted to a string
 stringconversions.php:47:5 unread-variable variable $casts is never read
 stringconversions.php:57:5 unread-variable variable $casts is never read
+suppressednames.php:17:5 invalid-destructuring destructuring int, which might be no array
+suppressednames.php:17:6 mixed-assignment $a takes a value whose type is unknown
+suppressednames.php:22:1 missing-iterable-value-type SuppressedNames\nullable has parameter $a with no value type in iterable type array
+suppressednames.php:25:5 invalid-destructuring destructuring int, which might be no array
+suppressednames.php:24:6 mixed-assignment $b takes a value whose type is unknown
+suppressednames.php:25:6 mixed-assignment $c takes a value whose type is unknown
+suppressednames.php:32:32 invalid-argument argument $string of strlen expects string, int given
+suppressednames.php:38:32 invalid-argument argument $string of strlen expects string, int given
+suppressednames.php:44:24 invalid-operand * on string and 1
+suppressednames.php:44:13 implicit-number-conversion * converts int and float|int to one type of number
+suppressednames.php:44:5 possibly-invalid-return-statement SuppressedNames\operands returns float|int, declared int
+suppressednames.php:42:40 invalid-return-declaration SuppressedNames\operands declares the return type int but returns float|int
+suppressednames.php:53:5 possibly-invalid-return-statement SuppressedNames\returned returns int<min, 0>|int<2, max>|null, declared int
+suppressednames.php:60:9 invalid-return-statement SuppressedNames\returnedNull returns mixed, declared int
+suppressednames.php:66:1 missing-iterable-value-type SuppressedNames\called has parameter $a with no value type in iterable type array
+suppressednames.php:66:1 missing-iterable-value-type SuppressedNames\called has parameter $f with no value type in iterable type array
+suppressednames.php:66:1 missing-iterable-value-type SuppressedNames\called has parameter $i with no value type in iterable type array
+suppressednames.php:69:5 possibly-invalid-function-call invoking Closure|null, which might not be callable
+suppressednames.php:79:14 possibly-invalid-iterator foreach over array|int, which might not be iterable
+suppressednames.php:88:17 invalid-argument argument $string of strlen expects string, int given
+suppressednames.php:89:17 invalid-argument argument $string of strlen expects string, mixed given
+suppressednames.php:96:17 invalid-argument argument $string of strlen expects string, stdClass given
+suppressednames.php:97:17 possibly-invalid-argument argument $string of strlen expects string, string|null given
+suppressednames.php:105:17 invalid-argument argument $string of strlen expects string, mixed given
+suppressednames.php:106:32 invalid-argument argument $objectOrClass of ReflectionClass::__construct expects class-string<object>|object, string given
+suppressednames.php:112:17 possibly-invalid-argument argument $string of strlen expects string, stdClass|string|null given
+suppressednames.php:118:5 invalid-return-statement SuppressedNames\declaredReturn returns stdClass, declared int
+suppressednames.php:130:5 invalid-return-statement SuppressedNames\widerReturn returns stdClass, declared non-empty-string
+suppressednames.php:122:4 invalid-return-declaration SuppressedNames\widerReturn declares the return type non-empty-string but returns stdClass|string
+suppressednames.php:142:9 invalid-property-assignment-value property $text of SuppressedNames\Suppressed expects non-empty-string, stdClass given
 templatearguments.php:40:5 missing-parameter-type App\TemplateArguments\Items::pass has parameter $untyped with no type
 templatearguments.php:17:9 invalid-property-assignment-value property $items of App\TemplateArguments\Items expects array<TKey, TValue>, non-empty-array<int|TKey, TValue> given
 templatearguments.php:42:21 invalid-argument argument $value of App\TemplateArguments\Items::push expects TValue, mixed given

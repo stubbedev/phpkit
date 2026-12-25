@@ -1,6 +1,7 @@
 package analyzer
 
 import (
+	"fmt"
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
@@ -160,7 +161,7 @@ func (a *Analyzer) numericOperand(op token.Kind, t types.Type, at ast.Span) {
 		return
 	}
 	if a.misfits(a.checkedPart(t, numericOperandAtom), numericOperandAtom) {
-		a.breach(NonNumericOperand, at, msgNonNumeric, op.Text(), t.Describe())
+		a.reportWith(described(NonNumericOperand, at, t), []any{fmt.Sprintf(msgNonNumeric, op.Text(), t.Describe())})
 	}
 }
 

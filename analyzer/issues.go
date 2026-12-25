@@ -1381,6 +1381,7 @@ const (
 	shapeSubjectName
 	shapeSubjectNameType
 	shapeNameTypes
+	shapeType
 )
 
 type codeInfo struct {
@@ -1465,12 +1466,12 @@ var codeTable = [MaxCodes]codeInfo{
 	EmptyReturn:                            {codeEmptyReturn, psalmEmptyReturn, 3, shapeNameType, msgEmptyReturn},
 	NeverReturnStatement:                   {codeNeverReturnStatement, psalmNeverReturnStatement, 0, shapeName, msgNeverReturnStatement},
 	UnknownParamTag:                        {codeUnknownParamTag, psalmUnknownParamTag, 2, shapeFormatted, msgSpecific},
-	InvalidIterator:                        {codeInvalidIterator, psalmInvalidIterator, 3, shapeName, msgInvalidIterator},
-	PossiblyInvalidIterator:                {codePossiblyInvalidIterator, psalmPossiblyInvalidIterator, 7, shapeName, msgPossiblyInvalidIterator},
-	InvalidFunctionCall:                    {codeInvalidFunctionCall, psalmInvalidFunctionCall, 2, shapeName, msgInvalidFunctionCall},
-	PossiblyInvalidFunctionCall:            {codePossiblyInvalidFunctionCall, psalmPossiblyInvalidFunctionCall, 7, shapeName, msgPossiblyInvalidFunctionCall},
-	InvalidThrow:                           {codeInvalidThrow, psalmInvalidThrow, 3, shapeName, msgInvalidThrow},
-	PossiblyInvalidThrow:                   {codePossiblyInvalidThrow, psalmPossiblyInvalidThrow, 7, shapeName, msgPossiblyInvalidThrow},
+	InvalidIterator:                        {codeInvalidIterator, psalmInvalidIterator, 3, shapeType, msgInvalidIterator},
+	PossiblyInvalidIterator:                {codePossiblyInvalidIterator, psalmPossiblyInvalidIterator, 7, shapeType, msgPossiblyInvalidIterator},
+	InvalidFunctionCall:                    {codeInvalidFunctionCall, psalmInvalidFunctionCall, 2, shapeType, msgInvalidFunctionCall},
+	PossiblyInvalidFunctionCall:            {codePossiblyInvalidFunctionCall, psalmPossiblyInvalidFunctionCall, 7, shapeType, msgPossiblyInvalidFunctionCall},
+	InvalidThrow:                           {codeInvalidThrow, psalmInvalidThrow, 3, shapeType, msgInvalidThrow},
+	PossiblyInvalidThrow:                   {codePossiblyInvalidThrow, psalmPossiblyInvalidThrow, 7, shapeType, msgPossiblyInvalidThrow},
 	InvalidUnaryOperand:                    {codeInvalidUnaryOperand, psalmInvalidUnaryOperand, 2, shapeNameType, msgInvalidUnaryOperand},
 	InvalidComparison:                      {codeInvalidComparison, psalmInvalidComparison, 2, shapeReturn, msgInvalidComparison},
 	NonNullableCoalesce:                    {codeNonNullableCoalesce, psalmNonNullableCoalesce, 1, shapeName, msgNonNullableCoalesce},
@@ -1500,7 +1501,7 @@ var codeTable = [MaxCodes]codeInfo{
 	MixedMethodCall:                        {codeMixedMethodCall, psalmMixedMethodCall, mixedLevel, shapeNameType, msgInvalidMethodCall},
 	MixedPropertyAccess:                    {codeMixedPropertyAccess, psalmMixedPropertyFetch, mixedLevel, shapeNameType, msgInvalidPropertyAccess},
 	MixedArrayAccess:                       {codeMixedArrayAccess, psalmMixedArrayAccess, mixedLevel, shapeNameType, msgInvalidArrayAccess},
-	MixedIterator:                          {codeMixedIterator, psalmMixedIterator, mixedLevel, shapeName, msgInvalidIterator},
+	MixedIterator:                          {codeMixedIterator, psalmMixedIterator, mixedLevel, shapeType, msgInvalidIterator},
 	MixedConversion:                        {codeMixedConversion, psalmMixedConversion, mixedLevel, shapeNameType, msgMixedConversion},
 	InvalidClassConstantFetch:              {codeInvalidClassConstantFetch, psalmClassConstantFetch, 2, shapeNameType, msgInvalidConstantFetch},
 	PossiblyNullClassConstantFetch:         {codePossiblyNullClassConstantFetch, psalmClassConstantFetch, 8, shapeNameType, msgPossiblyNullConstantFetch},
@@ -1526,7 +1527,7 @@ var codeTable = [MaxCodes]codeInfo{
 	MismatchingDocblockPropertyType:        {codeMismatchingDocblockPropertyType, psalmMismatchingDocblockPropertyType, 2, shapeReturn, msgMismatchingDocblockPropertyType},
 	IncompatiblePropertyType:               {codeIncompatiblePropertyType, psalmIncompatiblePropertyType, 3, shapeReturn, msgIncompatiblePropertyType},
 	UnreadProperty:                         {codeUnreadProperty, psalmUnreadProperty, 4, shapeMember, msgUnreadProperty},
-	InvalidDestructuring:                   {codeInvalidDestructuring, psalmInvalidDestructuring, 3, shapeName, msgInvalidDestructuring},
+	InvalidDestructuring:                   {codeInvalidDestructuring, psalmInvalidDestructuring, 3, shapeType, msgInvalidDestructuring},
 	InvalidOffsetWrite:                     {codeInvalidOffsetWrite, psalmInvalidOffsetWrite, 3, shapeNameType, msgInvalidOffsetWrite},
 	InvalidOffsetValue:                     {codeInvalidOffsetValue, psalmInvalidOffsetValue, 3, shapeNameType, msgInvalidOffsetValue},
 	InvalidAncestorType:                    {codeInvalidAncestorType, psalmInvalidAncestorType, 2, shapeFormatted, msgInvalidAncestorType},
@@ -1534,8 +1535,8 @@ var codeTable = [MaxCodes]codeInfo{
 	UnwrittenProperty:                      {codeUnwrittenProperty, psalmUnwrittenProperty, 4, shapeMember, msgUnwrittenProperty},
 	ExcessTypeArguments:                    {codeExcessTypeArguments, psalmExcessTypeArguments, 2, shapeFormatted, msgExcessTypeArguments},
 	InvalidOffsetUnset:                     {codeInvalidOffsetUnset, psalmInvalidOffsetUnset, 0, shapeNameType, msgInvalidOffsetUnset},
-	EmptyIterator:                          {codeEmptyIterator, psalmEmptyIterator, 4, shapeName, msgEmptyIterator},
-	InvalidArrayUnpacking:                  {codeInvalidArrayUnpacking, psalmInvalidArrayUnpacking, 3, shapeName, msgInvalidArrayUnpacking},
+	EmptyIterator:                          {codeEmptyIterator, psalmEmptyIterator, 4, shapeType, msgEmptyIterator},
+	InvalidArrayUnpacking:                  {codeInvalidArrayUnpacking, psalmInvalidArrayUnpacking, 3, shapeType, msgInvalidArrayUnpacking},
 	StringKeyUnpacking:                     {codeStringKeyUnpacking, psalmInvalidArrayUnpacking, 3, shapeFormatted, msgStringKeyUnpacking},
 	InvalidArgumentUnpacking:               {codeInvalidArgumentUnpacking, psalmInvalidArgumentUnpacking, 5, shapeSubjectName, msgInvalidArgumentUnpacking},
 	ExcessAliasTypeArguments:               {codeExcessAliasTypeArguments, psalmExcessAliasTypeArguments, 0, shapeFormatted, msgExcessAliasTypeArguments},
@@ -1897,6 +1898,8 @@ func (i Issue) Message() string {
 		return fmt.Sprintf(info.format, i.subject, i.name)
 	case shapeSubjectNameType:
 		return fmt.Sprintf(info.format, i.subject, i.name, i.types[0].Describe())
+	case shapeType:
+		return fmt.Sprintf(info.format, i.types[0].Describe())
 	case shapeFormatted:
 		return i.name
 	}
@@ -1927,6 +1930,10 @@ func named(code Code, at ast.Span, name string) Issue {
 
 func member(code Code, at ast.Span, class, name string) Issue {
 	return Issue{Code: code, Span: at, subject: subject{class: class, name: name}}
+}
+
+func described(code Code, at ast.Span, t types.Type) Issue {
+	return Issue{Code: code, Span: at, types: [2]types.Type{t}}
 }
 
 func typed(code Code, at ast.Span, name string, t types.Type) Issue {

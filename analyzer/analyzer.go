@@ -380,7 +380,7 @@ var (
 )
 
 func (a *Analyzer) report(i Issue) {
-	if !a.reportable(i.Code, i.Span) {
+	if !a.reportable(i) {
 		return
 	}
 	i.Severity = a.severities[i.Code]
@@ -396,8 +396,8 @@ func (a *Analyzer) reportedWithin(within ast.Span, cs codeSet, at ast.Span) bool
 	return false
 }
 
-func (a *Analyzer) reportable(c Code, at ast.Span) bool {
-	return a.quiet == 0 && a.enabled.has(c) && !a.silent.has(c) && !a.pragmas.suppress(c, at)
+func (a *Analyzer) reportable(i Issue) bool {
+	return a.quiet == 0 && a.enabled.has(i.Code) && !a.silent.has(i.Code) && !a.suppressed(i)
 }
 
 func (a *Analyzer) silence(cs codeSet) codeSet {

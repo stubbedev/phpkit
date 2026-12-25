@@ -166,7 +166,7 @@ func (a *Analyzer) misfits(t types.Type, fits func(types.Type) bool) bool {
 
 func (a *Analyzer) destructurable(value types.Type, at ast.Span) bool {
 	if a.checkedMixed(value) {
-		a.report(named(InvalidDestructuring, at, value.Describe()))
+		a.report(described(InvalidDestructuring, at, value))
 		return false
 	}
 	if a.strict&StrictNulls == 0 && value.IsUnion() {
@@ -175,7 +175,7 @@ func (a *Analyzer) destructurable(value types.Type, at ast.Span) bool {
 	if isUnknown(value) || !a.misfits(a.toCheck(value, a.destructurableAtom), a.destructurableAtom) {
 		return true
 	}
-	a.report(named(InvalidDestructuring, at, value.Describe()))
+	a.report(described(InvalidDestructuring, at, value))
 	return false
 }
 
@@ -1299,11 +1299,11 @@ var iteratorCodes = codes(InvalidIterator, PossiblyInvalidIterator)
 
 func (a *Analyzer) iterated(t types.Type, at ast.Span, s *scope) {
 	if a.neverIterates(t) {
-		a.report(named(EmptyIterator, at, t.Describe()))
+		a.report(described(EmptyIterator, at, t))
 	}
 	if isUnknown(t) {
 		if !a.uncheckedMixed(t) {
-			a.report(named(MixedIterator, at, t.Describe()))
+			a.report(described(MixedIterator, at, t))
 		}
 		return
 	}
@@ -1319,9 +1319,9 @@ func (a *Analyzer) checkIterable(t types.Type, at ast.Span) {
 	switch checked, fits, misses := a.iterability(t); {
 	case misses == 0 && !a.anyOf(checked, a.maybeIterable):
 	case fits == 0:
-		a.report(named(InvalidIterator, at, checked.Describe()))
+		a.report(described(InvalidIterator, at, checked))
 	default:
-		a.report(named(PossiblyInvalidIterator, at, checked.Describe()))
+		a.report(described(PossiblyInvalidIterator, at, checked))
 	}
 }
 
@@ -1426,9 +1426,9 @@ func (a *Analyzer) invocable(t types.Type, at ast.Span, s *scope) {
 	}
 	switch {
 	case no > 0 && yes == 0 && maybe == 0:
-		a.report(named(InvalidFunctionCall, at, t.Describe()))
+		a.report(described(InvalidFunctionCall, at, t))
 	case (no > 0 || maybe > 0) && !a.inTrait():
-		a.report(named(PossiblyInvalidFunctionCall, at, t.Describe()))
+		a.report(described(PossiblyInvalidFunctionCall, at, t))
 	}
 }
 
@@ -1570,9 +1570,9 @@ func (a *Analyzer) thrown(t types.Type, at ast.Span, s *scope) {
 	switch {
 	case misses == 0:
 	case fits == 0:
-		a.report(named(InvalidThrow, at, t.Describe()))
+		a.report(described(InvalidThrow, at, t))
 	default:
-		a.report(named(PossiblyInvalidThrow, at, t.Describe()))
+		a.report(described(PossiblyInvalidThrow, at, t))
 	}
 }
 

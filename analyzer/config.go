@@ -214,8 +214,6 @@ func (s codeSet) intersects(o codeSet) bool {
 	return false
 }
 
-func (s codeSet) empty() bool { return s == codeSet{} }
-
 func codes(cs ...Code) codeSet {
 	var s codeSet
 	for _, c := range cs {

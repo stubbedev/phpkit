@@ -1669,7 +1669,7 @@ func (a *Analyzer) arrayOf(arr ast.Array, s *scope, valueOf func(ast.Expr) types
 		value := a.orMixed(written)
 		if item.Unpack() {
 			if a.reports(codes(InvalidArrayUnpacking)) && a.notIterable(written) {
-				a.report(named(InvalidArrayUnpacking, item.Span(), written.Describe()))
+				a.report(described(InvalidArrayUnpacking, item.Span(), written))
 			}
 			a.stringKeysUnpacked(written, item.Span(), unpackArray, token.PHP81)
 			spread := len(a.typeBuf)

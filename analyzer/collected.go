@@ -571,7 +571,7 @@ func final(c codex.ClassLike) bool {
 }
 
 func (a *Analyzer) possiblyUnused(e ast.Expr, targets []declared) {
-	if len(targets) == 0 || slices.ContainsFunc(targets, undeclared) || e.ID() != a.flow.statement || a.inTrait() || !a.reportable(UnusedPureResult, e.Span()) {
+	if len(targets) == 0 || slices.ContainsFunc(targets, undeclared) || e.ID() != a.flow.statement || a.inTrait() || !a.reportable(Issue{Code: UnusedPureResult, Span: e.Span()}) {
 		return
 	}
 	d := targets[len(targets)-1]
