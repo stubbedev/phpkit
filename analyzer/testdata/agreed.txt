@@ -1094,6 +1094,15 @@ objectmethods.php:22:65 invalid-property-declaration property Agreed\Objectmetho
 objectmethods.php:23:45 missing-iterable-value-type Agreed\Objectmethods\H::x has parameter $hs with no value type in iterable type array
 objectmethods.php:24:105 unresolvable-template-type Agreed\Objectmethods\C::timed cannot infer its template type R from the arguments
 objectmethods.php:24:114 possibly-invalid-argument argument $f of Agreed\Objectmethods\C::timed expects callable(Agreed\Objectmethods\HE): mixed, array{class-string<Agreed\Objectmethods\HI>, 'nope'} given
+orderedintegers.php:3:68 impossible-condition $c < 0 is always false
+orderedintegers.php:3:92 redundant-condition $c >= 0 is always true
+orderedintegers.php:3:166 impossible-condition 0 > $c is always false
+orderedintegers.php:4:68 impossible-condition $c < 0 is always false
+orderedintegers.php:5:62 impossible-condition $c < 0 is always false
+orderedintegers.php:5:86 redundant-condition $c >= 0 is always true
+orderedintegers.php:5:111 impossible-condition $c > 9 is always false
+orderedintegers.php:6:61 impossible-condition $c > 9 is always false
+orderedintegers.php:6:85 redundant-condition $c < 10 is always true
 platformchecks.php:4:95 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int<80200, max> given
 platformchecks.php:5:89 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int<80200, max> given
 platformchecks.php:6:95 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int<80200, max> given

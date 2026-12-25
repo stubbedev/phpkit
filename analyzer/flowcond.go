@@ -299,24 +299,61 @@ func (a *Analyzer) comparison(b ast.Binary, mark int) types.Truth {
 	if !lok || !rok || a.dynamic(b.Left()) || a.dynamic(b.Right()) {
 		return types.MaybeTruthy
 	}
-	lr, ok := intBounds(l)
-	if !ok {
-		return types.MaybeTruthy
-	}
-	rr, ok := intBounds(r)
-	if !ok {
-		return types.MaybeTruthy
-	}
 	switch b.Op() {
 	case token.GreaterThan:
-		lr, rr = rr, lr
-		fallthrough
-	case token.LessThan:
-		return ordered(lr.HasMax && rr.HasMin && lr.Max < rr.Min, lr.HasMin && rr.HasMax && lr.Min >= rr.Max)
+		return a.less(r, l)
 	case token.IsGreaterOrEqual:
-		lr, rr = rr, lr
+		return negate(a.less(l, r))
+	case token.IsSmallerOrEqual:
+		return negate(a.less(r, l))
 	}
-	return ordered(lr.HasMax && rr.HasMin && lr.Max <= rr.Min, lr.HasMin && rr.HasMax && lr.Min > rr.Max)
+	return a.less(l, r)
+}
+
+func (a *Analyzer) less(l, r types.Type) types.Truth {
+	ls, okLeft := a.splitOrdered(l)
+	rs, okRight := a.splitOrdered(r)
+	if !okLeft || !okRight {
+		return types.MaybeTruthy
+	}
+	always, never := true, true
+	for _, left := range ls {
+		for _, right := range rs {
+			if left.IsNil() || right.IsNil() {
+				continue
+			}
+			truth := lessAsInts
+			if a.anyOf(left, isBooleanOrNull) || a.anyOf(right, isBooleanOrNull) {
+				truth = lessAsBooleans
+			}
+			of := truth(left, right)
+			always, never = always && of == types.AlwaysTruthy, never && of == types.AlwaysFalsy
+		}
+	}
+	return ordered(always, never)
+}
+
+func lessAsBooleans(l, r types.Type) types.Truth {
+	left, right := types.Truthiness(l), types.Truthiness(r)
+	return ordered(left == types.AlwaysFalsy && right == types.AlwaysTruthy, left == types.AlwaysTruthy || right == types.AlwaysFalsy)
+}
+
+func lessAsInts(l, r types.Type) types.Truth {
+	lr, _ := intBounds(l)
+	rr, _ := intBounds(r)
+	return ordered(lr.HasMax && rr.HasMin && lr.Max < rr.Min, lr.HasMin && rr.HasMax && lr.Min >= rr.Max)
+}
+
+func isBooleanOrNull(t types.Type) bool { return isBoolean(t) || isNull(t) }
+
+func (a *Analyzer) splitOrdered(t types.Type) ([2]types.Type, bool) {
+	if _, ok := intBounds(t); ok {
+		return [2]types.Type{t}, true
+	}
+	if t.IsNil() || !a.anyOf(t, isInt) || !a.allOf(t, func(atom types.Type) bool { return isInt(atom) || isBooleanOrNull(atom) }) {
+		return [2]types.Type{}, false
+	}
+	return [2]types.Type{a.filter(t, isInt), a.filter(t, isBooleanOrNull)}, true
 }
 
 func ordered(always, never bool) types.Truth {

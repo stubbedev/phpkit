@@ -104,6 +104,9 @@ mixedreceivers.php:18:12 possibly-invalid-method-call method path() called on li
 mixedreceivers.php:23:12 possibly-null-method-call method path() called on MixedReceivers\File|null, which might be null
 narrowedtemplates.php:35:9 invalid-return-statement NarrowedTemplates\Tokens::wrong returns T&(int|string), declared string
 neverarguments.php:29:5 invalid-return-statement NeverArguments\wanted returns NeverArguments\Pair<int, string>, declared NeverArguments\Pair<never, string>
+orderedintegers.php:5:168 impossible-condition $e > 0 is always false
+orderedintegers.php:5:192 impossible-condition $d < 0 is always false
+orderedintegers.php:5:216 redundant-condition $d >= 0 is always true
 parenttemplates.php:42:9 invalid-return-statement ParentTemplates\Map::keys returns array<T>, declared array<K, K>
 returnvar.php:24:9 unknown-var-tag-variable @var names $other, which this statement neither assigns nor can read
 returnvar.php:24:9 invalid-return-statement ReturnVar\Digits::otherVariable returns int, declared int<1, max>
