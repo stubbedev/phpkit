@@ -502,3 +502,10 @@ psalm vendor/symfony/process/Pipes/WindowsPipes.php 181 PossiblyInvalidArgument 
 psalm vendor/symfony/uid/Command/GenerateUlidCommand.php 71 PossiblyInvalidArgument rejectedtimestamps.php
 psalm vendor/symfony/event-dispatcher/Debug/TraceableEventDispatcher.php 276 InvalidArgument wrappedlistener.php
 psalm vendor/laravel/framework/src/Illuminate/Concurrency/Console/InvokeSerializedClosureCommand.php 14 PropertyNotSetInConstructor signedcommand.php InvokeSerializedClosureCommand::$name is not defined
+psalm vendor/guzzlehttp/promises/src/EachPromise.php 206 MixedPropertyTypeCoercion pendingpromises.php
+psalm vendor/guzzlehttp/promises/src/Utils.php 108 MixedReturnTypeCoercion inspectedpromises.php
+psalm vendor/guzzlehttp/promises/src/Utils.php 117 MixedReturnTypeCoercion inspectedpromises.php
+psalm vendor/guzzlehttp/psr7/src/MessageTrait.php 173 MixedPropertyTypeCoercion trimmedheaders.php
+psalm vendor/guzzlehttp/psr7/src/MessageTrait.php 176 MixedPropertyTypeCoercion trimmedheaders.php
+psalm vendor/symfony/uid/BinaryUtil.php 87 MixedArrayOffset mappeddigits.php
+psalm vendor/symfony/uid/BinaryUtil.php 87 MixedArrayTypeCoercion mappeddigits.php
