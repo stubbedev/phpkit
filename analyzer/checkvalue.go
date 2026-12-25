@@ -330,7 +330,7 @@ const (
 // unsetsBesideArray tells whether an unset takes an offset of what may be an
 // array or a scalar, which only Psalm reports as an access.
 func (a *Analyzer) unsetsBesideArray(container types.Type) bool {
-	return a.infersFromValidParts() && a.undefinedRead == unsetRead && a.anyOf(container, isArray) && !a.anyOf(container, isString)
+	return a.infersFromValidParts() && a.undefinedRead.unsets() && a.anyOf(container, isArray) && !a.anyOf(container, isString)
 }
 
 func (a *Analyzer) offsetRead(d ast.ArrayDimFetch, array, key types.Type, s *scope) {
@@ -1136,7 +1136,7 @@ func (a *Analyzer) unsetOffset(e ast.Expr, s *scope) {
 		a.noteReleased(e, a.expr(e, s))
 	} else {
 		a.unsetWithin(e, s)
-		outer, whole := a.enterUndefinedRead(unsetRead), a.testedWhole
+		outer, whole := a.enterUnset(e), a.testedWhole
 		a.testedWhole = e.ID()
 		a.noteReleased(e, a.expr(e, s))
 		a.testedWhole = whole

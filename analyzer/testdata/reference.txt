@@ -6150,6 +6150,24 @@ unsetoffsets.php:42:62 invalid-argument argument $values of PHPStan\dumpType exp
 unsetoffsets.php:42:99 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<int> given
 unsetoffsets.php:42:117 impossible-isset $s['a'] in isset() is never set
 unsetoffsets.php:42:138 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<int> given
+unsetproperties.php:16:18 mixed-property-access property $c accessed on mixed
+unsetproperties.php:16:28 mixed-array-access offset 'q' accessed on mixed
+unsetproperties.php:16:28 mixed-property-access property $e accessed on mixed
+unsetproperties.php:20:11 mixed-property-access property $b accessed on mixed
+unsetproperties.php:20:11 mixed-array-access offset 'q' accessed on mixed
+unsetproperties.php:21:11 possibly-null-property-access property $map accessed on UnsetProperties\Known|null, which might be null
+unsetproperties.php:21:37 possibly-null-property-access property $map accessed on UnsetProperties\Known|null, which might be null
+unsetproperties.php:27:11 non-existent-property property object::$a does not exist
+unsetproperties.php:27:11 mixed-array-access offset 'x' accessed on mixed
+unsetproperties.php:28:11 non-existent-property property UnsetProperties\Known::$zz does not exist
+unsetproperties.php:29:11 non-existent-property property UnsetProperties\Known::$zz does not exist
+unsetproperties.php:30:11 non-existent-property property object{b: int}::$a does not exist
+unsetproperties.php:32:11 invalid-property-access property $a accessed on int
+unsetproperties.php:33:23 non-existent-property property object::$zz does not exist
+unsetproperties.php:33:23 possibly-invalid-array-offset array key $x->zz might have the invalid type mixed
+unsetproperties.php:34:23 possibly-null-property-access property $a accessed on UnsetProperties\Known|null, which might be null
+unsetproperties.php:35:10 non-existent-property property object::$never does not exist
+unsetproperties.php:35:10 mixed-conversion echo cannot convert mixed
 untypedclosurebinds.php:10:33 unread-property private property Untypedclosurebinds\Differ::$isEqual is never read
 untypedclosurebinds.php:16:20 unread-property private property Untypedclosurebinds\Printer::$untyped is never read
 untypedclosurebinds.php:19:20 unread-property private property Untypedclosurebinds\Printer::$typed is never read

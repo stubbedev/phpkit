@@ -105,7 +105,7 @@ func (a *Analyzer) readThrows(e ast.Expr, mark int, s *scope) {
 	case a.undefinedRead == issetRead:
 		a.accessThrows(e, accessTest, mark, s)
 		a.accessThrows(e, accessRead, mark, s)
-	case a.undefinedRead == unsetRead && whole:
+	case a.undefinedRead.unsets() && whole:
 		a.accessThrows(e, accessUnset, mark, s)
 	default:
 		a.accessThrows(e, accessRead, mark, s)

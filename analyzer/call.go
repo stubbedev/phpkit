@@ -3462,13 +3462,13 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 				a.report(typed(c.possiblyNull, at, x.name, x.describing(object)))
 				return types.Type{}
 			}
-			if a.strict&StrictMaybes != 0 && (!x.kind.calls() || a.onlyObject(object)) && a.undefinedRead != issetRead {
+			if a.strict&StrictMaybes != 0 && (!x.kind.calls() || a.onlyObject(object)) && a.readsMissingProperty() {
 				a.report(member(accessCodesOf[x.kind].missing, x.at, token.TextObject, x.name))
 			}
 			return types.Type{}
 		case types.KindObjectShape:
 			item, declared := objectShapeItem(atom, x.name)
-			if (!declared || item.Optional() && a.undefinedRead != unsetRead) && !unchecked && a.checksShapeProperty(x) {
+			if (!declared || item.Optional() && !a.undefinedRead.unsets()) && !unchecked && a.checksShapeProperty(x) {
 				a.report(member(c.missing, x.at, atom.String(), x.name))
 			}
 			if x.kind == propertyAccess && declared {
@@ -4304,8 +4304,16 @@ func (a *Analyzer) firstClass() types.Type {
 
 func (a *Analyzer) propertyFetch(p ast.PropertyFetch, s *scope) types.Type {
 	link := a.enterLink()
-	object := a.receiver(p.Object(), s)
+	object := a.propertyOwner(p, s)
 	return a.leaveLink(link, a.propertyFetchOn(p, object, link.linked, s))
+}
+
+func (a *Analyzer) propertyOwner(p ast.PropertyFetch, s *scope) types.Type {
+	if a.undefinedRead != unsetRead {
+		return a.receiver(p.Object(), s)
+	}
+	defer a.leaveUndefinedRead(a.enterUnset(p.Expr()))
+	return a.receiver(p.Object(), s)
 }
 
 func (a *Analyzer) propertyFetchOn(p ast.PropertyFetch, object types.Type, linked bool, s *scope) types.Type {

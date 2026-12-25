@@ -549,6 +549,33 @@ unknownvalues.php:92:14 non-existent-class class Nope\Unknown does not exist
 unknownvalues.php:92:9 unread-variable variable $x is never read
 unknownvalues.php:98:33 invalid-return-statement ReturnsUnknown::b returns 'a', declared int
 unknownvalues.php:98:27 invalid-return-declaration UnknownReturns::b declares the return type int but returns 'a'
+unsetproperties.php:16:18 mixed-property-access property $c accessed on mixed
+unsetproperties.php:16:28 mixed-array-access offset 'q' accessed on mixed
+unsetproperties.php:16:28 mixed-property-access property $e accessed on mixed
+unsetproperties.php:17:11 possibly-null-property-access property $a accessed on App\UnsetProperties\Known|null, which might be null
+unsetproperties.php:17:22 possibly-null-property-access property $in accessed on App\UnsetProperties\Known|null, which might be null
+unsetproperties.php:17:22 possibly-null-property-access property $a accessed on App\UnsetProperties\Known|null, which might be null
+unsetproperties.php:17:37 possibly-null-property-access property $map accessed on App\UnsetProperties\Known|null, which might be null
+unsetproperties.php:17:37 possibly-null-property-access property $a accessed on App\UnsetProperties\Known|null, which might be null
+unsetproperties.php:18:11 possibly-null-property-access property $a accessed on object|null, which might be null
+unsetproperties.php:20:11 mixed-property-access property $b accessed on mixed
+unsetproperties.php:20:11 mixed-array-access offset 'q' accessed on mixed
+unsetproperties.php:21:11 possibly-null-property-access property $in accessed on App\UnsetProperties\Known|null, which might be null
+unsetproperties.php:21:11 possibly-null-property-access property $in accessed on App\UnsetProperties\Known|null, which might be null
+unsetproperties.php:21:11 possibly-null-property-access property $map accessed on App\UnsetProperties\Known|null, which might be null
+unsetproperties.php:21:37 possibly-null-property-access property $map accessed on App\UnsetProperties\Known|null, which might be null
+unsetproperties.php:27:11 mixed-array-access offset 'x' accessed on mixed
+unsetproperties.php:28:11 non-existent-property property App\UnsetProperties\Known::$zz does not exist
+unsetproperties.php:29:11 possibly-null-property-access property $zz accessed on App\UnsetProperties\Known|null, which might be null
+unsetproperties.php:32:11 invalid-property-access property $a accessed on int
+unsetproperties.php:33:23 non-existent-property property object::$zz does not exist
+unsetproperties.php:33:23 possibly-invalid-array-offset array key $x->zz might have the invalid type mixed
+unsetproperties.php:33:11 mixed-array-offset the key used on $known->map has an unknown type
+unsetproperties.php:33:11 possibly-null-property-access property $a accessed on App\UnsetProperties\Known|null, which might be null
+unsetproperties.php:34:23 possibly-null-property-access property $a accessed on App\UnsetProperties\Known|null, which might be null
+unsetproperties.php:34:11 possibly-null-property-access property $a accessed on App\UnsetProperties\Known|null, which might be null
+unsetproperties.php:35:10 non-existent-property property object::$never does not exist
+unsetproperties.php:35:10 mixed-conversion echo cannot convert mixed
 failures.php:12:5 unused-pure-result calling App\Failures\takesString on its own has no effect: it is pure and its result is not used
 failures.php:13:5 unused-pure-result calling App\Failures\takesString on its own has no effect: it is pure and its result is not used
 failures.php:14:5 unused-pure-result calling App\Failures\takesString on its own has no effect: it is pure and its result is not used

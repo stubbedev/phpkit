@@ -378,6 +378,7 @@ func (a *Analyzer) run(in Input) {
 var (
 	undeclaredCodes = codes(NonExistentProperty, NonExistentMagicProperty)
 	unsetReadCodes  = testedOffsetCodes.union(codes(UndefinedVariable, PossiblyUndefinedVariable))
+	unsetFetchCodes = unsetReadCodes.union(codes(PossiblyNullPropertyAccess))
 	issetReadCodes  = codes(UndefinedVariable, PossiblyUndefinedVariable, NullPropertyAccess, PossiblyNullPropertyAccess, PossiblyInvalidPropertyAccess, UnnecessaryNullsafe).union(testedOffsetCodes)
 	argumentCodes   = codes(InvalidArgument, PossiblyInvalidArgument, UnresolvableArgument, ImplicitStringCast)
 	callCodes       = argumentCodes.union(codes(TooFewArguments, TooManyArguments))
@@ -417,12 +418,18 @@ type undefinedRead uint8
 const (
 	definedRead undefinedRead = iota
 	unsetRead
+	unsetPropertyRead
 	issetRead
 )
 
+func (r undefinedRead) unsets() bool { return r == unsetRead || r == unsetPropertyRead }
+
 func (r undefinedRead) silenced() codeSet {
-	if r == issetRead {
+	switch r {
+	case issetRead:
 		return issetReadCodes
+	case unsetPropertyRead:
+		return unsetFetchCodes
 	}
 	return unsetReadCodes
 }
@@ -451,6 +458,23 @@ func (a *Analyzer) enterExistenceTest() undefinedReadScope {
 		a.silence(codes(MixedArrayAccess))
 	}
 	return outer
+}
+
+func (a *Analyzer) enterUnset(target ast.Expr) undefinedReadScope {
+	if target.Kind() == ast.KindPropertyFetch && !a.infersFromValidParts() {
+		return a.enterUndefinedRead(unsetPropertyRead)
+	}
+	return a.enterUndefinedRead(unsetRead)
+}
+
+func (a *Analyzer) readsMissingProperty() bool {
+	switch a.undefinedRead {
+	case issetRead, unsetPropertyRead:
+		return false
+	case unsetRead:
+		return !a.infersFromValidParts()
+	}
+	return true
 }
 
 func (a *Analyzer) undefinedReadScope() undefinedReadScope {
