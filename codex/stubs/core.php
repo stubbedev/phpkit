@@ -258,6 +258,33 @@ class SplMaxHeap extends SplHeap
 }
 
 /**
+ * @template TStart
+ * @template TResume
+ * @template TReturn
+ * @template TSuspend
+ */
+final class Fiber
+{
+    /**
+     * @param TStart ...$args
+     * @return TSuspend|null
+     */
+    public function start(mixed ...$args): mixed {}
+
+    /**
+     * @param TResume $value
+     * @return TSuspend|null
+     */
+    public function resume(mixed $value = null): mixed {}
+
+    /** @return TSuspend|null */
+    public function throw(Throwable $exception): mixed {}
+
+    /** @return TReturn */
+    public function getReturn(): mixed {}
+}
+
+/**
  * @template TKey of object
  * @template TValue
  * @implements ArrayAccess<TKey, TValue>

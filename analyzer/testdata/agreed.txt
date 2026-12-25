@@ -601,6 +601,7 @@ declaredvalues.php:5:161 invalid-property-default the default of property $map o
 declaredvalues.php:9:69 invalid-method-call method provided() called on string|null
 declaredvalues.php:10:153 possibly-invalid-argument argument $callback of call_user_func_array expects callable, array{object, array-key} given
 documentedreturns.php:3:1 missing-type-arguments Agreed\Documentedreturns\f has parameter $a with generic ArrayObject but no type arguments
+documentedreturns.php:3:1 missing-type-arguments Agreed\Documentedreturns\f has parameter $fi with generic Fiber but no type arguments
 documentedreturns.php:3:1 missing-type-arguments Agreed\Documentedreturns\f has parameter $rc with generic ReflectionClass but no type arguments
 documentedreturns.php:4:15 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, SimpleXMLElement|null given
 documentedreturns.php:5:15 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, mixed given
@@ -697,6 +698,12 @@ existencechecks.php:7:222 non-existent-method method Agreed\Existencechecks\O::y
 existencechecks.php:8:131 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, DateTime given
 existencechecks.php:13:85 invalid-argument argument #3 of callable(V, K, array<K, V>): bool expects array<K, V>, iterable<K, V> given
 extensionconstants.php:4:1 non-existent-class class Ds\Key does not exist
+fibers.php:4:1 missing-type-arguments Agreed\Fibers\a has parameter $raw with generic Fiber but no type arguments
+fibers.php:4:117 invalid-argument argument $args of Fiber::start expects int, 'x' given
+fibers.php:4:134 invalid-argument argument $value of Fiber::resume expects string, 5 given
+fibers.php:5:93 invalid-return-statement function returns mixed, declared string
+fibers.php:5:149 mixed-conversion echo cannot convert mixed
+fibers.php:6:138 missing-type-arguments Agreed\Fibers\M::$fs type with generic Fiber but no type arguments
 filteredtypes.php:6:31 invalid-property-declaration property Agreed\Filteredtypes\Named::$extra is readonly, so it cannot have a default value
 filteredtypes.php:6:31 invalid-property-declaration property Agreed\Filteredtypes\Named3::$extra is readonly, so it cannot have a default value
 filteredtypes.php:6:31 missing-iterable-value-type Agreed\Filteredtypes\Named::$extra type with no value type in iterable type array
