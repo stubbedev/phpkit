@@ -1007,6 +1007,10 @@ mergedarrays.php:35:19 invalid-argument argument $type of Agreed\shown expects A
 mergedarrays.php:36:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array<int> given
 mergedarrays.php:37:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-array<int> given
 mergedarrays.php:38:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-list<int> given
+mixedmatches.php:3:72 match-not-exhaustive match on $l does not handle mixed
+mixedmatches.php:4:81 match-not-exhaustive match on $o['x'] does not handle mixed
+mixedmatches.php:5:67 match-not-exhaustive match on true does not handle true
+mixedmatches.php:8:53 match-not-exhaustive match on json_decode($s) does not handle mixed
 mixedoperands.php:6:1 missing-parameter-type App\MixedOperands\operands has parameter $none with no type
 mixedoperands.php:8:10 invalid-operand & on mixed and 5
 mixedoperands.php:9:10 invalid-operand + on mixed and 5

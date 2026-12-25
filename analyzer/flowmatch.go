@@ -161,6 +161,10 @@ func (a *Analyzer) exhaustive(m ast.Match, mark int) {
 		return
 	}
 	remaining, ok := a.unmatched(m, mark)
+	if !ok {
+		remaining, ok = a.evaluatedType(m.Subject(), mark)
+		ok = ok && remaining.Kind() == types.KindMixed && !remaining.Unresolved()
+	}
 	if !ok || remaining.Kind() == types.KindNever || a.handles(a.arena.Named(token.TextUnhandledMatch, types.Exact)) {
 		return
 	}
