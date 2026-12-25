@@ -5129,6 +5129,9 @@ func (a *Analyzer) constantType(k codex.Constant) types.Type {
 		return t
 	}
 	if t := a.expand(k.Type()); !a.anyOf(t, unresolvedConstant) {
+		if a.cb.Overridable(k) {
+			return a.arena.Generalize(t)
+		}
 		return t
 	}
 	return a.arena.UnresolvedMixed()

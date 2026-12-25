@@ -441,6 +441,26 @@ constantkeys.php:12:67 invalid-argument argument $type of Agreed\shown expects A
 constantkeys.php:13:10 undefined-array-index offset 'nope' does not exist on array{a: 1, b: 'x'}
 constantkeys.php:17:73 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{a: 1, b: 'x'} given
 constantkeys.php:17:123 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{a: 1, b: 'x'} given
+constantvalues.php:9:63 redundant-condition !CV_DEBUG is always true
+constantvalues.php:9:88 unreachable-code code after if is unreachable
+constantvalues.php:10:29 impossible-condition CV_FIXED > 20 is always false
+constantvalues.php:10:62 redundant-condition PLAIN === 7 is always true
+constantvalues.php:10:89 unreachable-code code after if is unreachable
+constantvalues.php:11:41 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, bool given
+constantvalues.php:11:66 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string given
+constantvalues.php:11:90 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int given
+constantvalues.php:11:115 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 5 given
+constantvalues.php:11:140 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 7 given
+constantvalues.php:18:81 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 'k|ki' given
+constantvalues.php:18:123 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, '1,1,,a' given
+constantvalues.php:18:174 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, '' given
+constantvalues.php:18:202 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 'a' given
+constantvalues.php:18:238 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, literal-string&non-falsy-string given
+constantvalues.php:18:278 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, literal-string&non-falsy-string given
+constantvalues.php:18:311 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string given
+constantvalues.php:18:344 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string given
+constantvalues.php:18:384 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-falsy-string given
+constantvalues.php:18:424 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 'kki' given
 constructedproperties.php:8:36 non-existent-method method Agreed\Constructedproperties\A::only() does not exist
 constructedproperties.php:10:34 redundant-condition $this->i === 5 is always true
 constructedproperties.php:12:54 non-existent-method method Agreed\Constructedproperties\A::only() does not exist

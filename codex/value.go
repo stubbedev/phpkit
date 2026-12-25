@@ -436,7 +436,7 @@ func (j *arrayJoin) add(s *scanner, item ast.ArrayItem) {
 	a := s.arena
 	if item.Unpack() {
 		j.list = false
-		j.key, j.value = a.Union(j.key, a.ArrayKey()), a.Union(j.value, a.Mixed(types.MixedAny))
+		j.key, j.value = a.Union(j.key, a.ArrayKey()), a.UnresolvedMixed()
 		return
 	}
 	j.size = types.NonEmptySize

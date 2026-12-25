@@ -343,6 +343,14 @@ func (c *Codebase) DefinesFirst(name, path string, nameSpan ast.Span) bool {
 	return false
 }
 
+func (c *Codebase) Overridable(k Constant) bool {
+	if c.Builtin(k.File()) {
+		return false
+	}
+	declared := c.index.Constants(k.Name())
+	return len(declared) > 1 || len(declared) == 1 && declared[0].Symbol.Flags()&symbols.Guarded != 0
+}
+
 type ancestor struct {
 	cls  *class
 	args list

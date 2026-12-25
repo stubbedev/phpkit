@@ -1076,6 +1076,9 @@ func implode(c Call) (types.Type, bool) {
 	if isUnknown(array) || !c.from.allOf(array, isArray) {
 		return types.Type{}, false
 	}
+	if text, ok := joinedLiterals(separator, array); ok {
+		return ar.StringLit(text), true
+	}
 	sep, ok := types.StringFlagsOf(separator)
 	if !ok {
 		sep = 0
@@ -1096,6 +1099,27 @@ func implode(c Call) (types.Type, bool) {
 	}
 	out |= values & sep & (types.Lowercase | types.Uppercase | types.Literal)
 	return ar.String(out), true
+}
+
+func joinedLiterals(separator, array types.Type) (string, bool) {
+	glue, ok := literalText(separator)
+	if !ok || array.Kind() != types.KindShape || array.Unsealed() {
+		return token.TextNone, false
+	}
+	var joined strings.Builder
+	first := true
+	for item := range array.Elems() {
+		text, ok := literalText(item.Value())
+		if !ok || item.Optional() {
+			return token.TextNone, false
+		}
+		if !first {
+			joined.WriteString(glue)
+		}
+		joined.WriteString(text)
+		first = false
+	}
+	return joined.String(), true
 }
 
 const (
