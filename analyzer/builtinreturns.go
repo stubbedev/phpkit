@@ -930,6 +930,9 @@ func nonEmptyString(t types.Type) bool {
 }
 
 func mbEncoded(c Call) (types.Type, bool) {
+	if c.from.infersFromValidParts() {
+		return types.Type{}, false
+	}
 	if len(c.Args) <= mbEncodingArg {
 		return c.from.without(c.Returns, types.KindFalse), true
 	}

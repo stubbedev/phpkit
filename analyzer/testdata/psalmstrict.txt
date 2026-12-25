@@ -84,6 +84,8 @@ closurereturns.php:57:13 invalid-return-declaration function declares the return
 closurereturns.php:62:12 invalid-argument argument $string of strlen expects string, int given
 closurereturns.php:66:12 invalid-argument argument $string of strlen expects string, Generator<int, string, mixed, mixed> given
 closurereturns.php:70:12 invalid-argument argument $string of strlen expects string, 1 given
+codepoints.php:9:9 possibly-invalid-return-statement CodePoints\Reader::first returns int|false, declared int
+codepoints.php:7:42 invalid-return-declaration CodePoints\Reader::first declares the return type int but returns int|false
 coercedarguments.php:29:9 mixed-return-coercion CoercedArguments::item returns Promised<mixed, mixed>, and nothing shows that it is the declared Promised<CoercedArguments, mixed>
 coercedarguments.php:25:8 mixed-return-coercion CoercedArguments::item returns Promised<mixed, mixed>, and nothing shows that it is the declared Promised<CoercedArguments, mixed>
 coercedarguments.php:47:9 mixed-return-coercion CoercedArguments::keyed returns Listed<array-key, CoercedArguments>, and nothing shows that it is the declared Listed<string, CoercedArguments>
