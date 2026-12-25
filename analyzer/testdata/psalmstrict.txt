@@ -835,6 +835,7 @@ namesofclasses.php:34:27 unproven-argument ReflectionMethod::__construct takes c
 namesofclasses.php:35:27 unproven-argument ReflectionMethod::__construct takes class-string, but object|string is given, and the call fails or does nothing for the rest
 namesofclasses.php:36:29 unproven-argument ReflectionProperty::__construct takes class-string, but string is given, and the call fails or does nothing for the rest
 namesofclasses.php:37:34 unproven-argument ReflectionClassConstant::__construct takes class-string, but string is given, and the call fails or does nothing for the rest
+namesofclasses.php:38:5 deprecated-usage new ReflectionMethod() with one argument is deprecated
 narrowkeys.php:15:25 possibly-invalid-array-offset array key $name might have the invalid type string
 narrowkeys.php:15:42 invalid-array-offset array key $number has the invalid type int
 narrowkeys.php:15:63 invalid-array-offset array key $name has the invalid type string

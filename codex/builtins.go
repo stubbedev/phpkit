@@ -22,12 +22,14 @@ import (
 )
 
 const (
-	coreStubs     = "stubs/core.php"
-	acceptedStubs = "stubs/accepted.php"
-	functionsDir  = "stubs/functions"
-	AddedStubs    = "added"
-	stubsPattern  = "*.php.gz"
-	errBuiltins   = "scanning the embedded PHP %s %s: %v"
+	coreStubs       = "stubs/core.php"
+	acceptedStubs   = "stubs/accepted.php"
+	deprecatedStubs = "stubs/deprecated.php"
+	functionsDir    = "stubs/functions"
+	AddedStubs      = "added"
+	stubsPattern    = "*.php.gz"
+	errBuiltins     = "scanning the embedded PHP %s %s: %v"
+	errDeprecation  = "%s: the deprecation of %s: %v"
 )
 
 //go:embed stubs
@@ -65,21 +67,25 @@ type byName struct {
 
 type callable struct{ class, name string }
 
-var accepting = sync.OnceValue(func() map[callable]Member {
+func scanCallables(stub string, found func(callable, Member)) {
 	s := scanners.Get().(*scanner)
 	defer s.release()
-	s.path = acceptedStubs
-	s.scanStub(token.Latest, acceptedStubs)
+	s.path = stub
+	s.scanStub(token.Latest, stub)
 	f := s.finish(token.Latest, lexer.ModeFile)
-	found := make(map[callable]Member, len(f.functions))
 	for fn := range f.Functions() {
-		found[callable{name: fn.Name()}] = fn
+		found(callable{name: fn.Name()}, fn)
 	}
 	for class := range f.Classes() {
 		for method := range class.Members() {
-			found[callable{class.Name(), method.Name()}] = method
+			found(callable{class.Name(), method.Name()}, method)
 		}
 	}
+}
+
+var accepting = sync.OnceValue(func() map[callable]Member {
+	found := map[callable]Member{}
+	scanCallables(acceptedStubs, func(c callable, m Member) { found[c] = m })
 	return found
 })
 
@@ -92,6 +98,43 @@ var accepting = sync.OnceValue(func() map[callable]Member {
 func Accepting(class, name string) (Member, bool) {
 	m, ok := accepting()[callable{class, name}]
 	return m, ok
+}
+
+type DeprecatedCall struct {
+	Written string
+	Since   token.Version
+	Takes   Member
+}
+
+var deprecated = sync.OnceValue(func() map[callable][]DeprecatedCall {
+	found := map[callable][]DeprecatedCall{}
+	scanCallables(deprecatedStubs, func(c callable, m Member) {
+		for attr := range m.Attributes() {
+			found[c] = append(found[c], deprecatedCall(attr, m))
+		}
+	})
+	return found
+})
+
+func deprecatedCall(attr Attribute, m Member) DeprecatedCall {
+	d := DeprecatedCall{Takes: m}
+	for item := range attr.Args().Elems() {
+		text, _ := item.Value().StringValue()
+		if key, _ := item.Key().StringValue(); key != token.TextSince {
+			d.Written = text
+			continue
+		}
+		since, err := token.ParseVersion(text)
+		if err != nil {
+			panic(fmt.Sprintf(errDeprecation, deprecatedStubs, m.Name(), err))
+		}
+		d.Since = since
+	}
+	return d
+}
+
+func DeprecatedCalls(class, name string) []DeprecatedCall {
+	return deprecated()[callable{class, name}]
 }
 
 func scanBuiltins(v token.Version) *File {

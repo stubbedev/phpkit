@@ -1963,7 +1963,7 @@ func (a *Analyzer) binary(op token.Kind, left, right ast.Expr, s *scope) types.T
 		a.objectToString(a.arena.String(0), l, left.Span())
 		a.objectToString(a.arena.String(0), r, right.Span())
 	}
-	if integerOperators[op] {
+	if integerOperators[op] && !a.operatesOnItself(op, l, r) {
 		a.fractionDropped(op, l, left.Span())
 		a.fractionDropped(op, r, right.Span())
 	}

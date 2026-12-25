@@ -1,0 +1,85 @@
+5:25 [7.4] invalid-property-default the default of property $exported of Exporter is null, which \mixed does not accept
+5:25 [7.4] non-existent-class class mixed does not exist
+10:9 [8.4, 8.5, 8.6] deprecated-usage fputcsv() without $escape is deprecated
+11:9 [8.4, 8.5, 8.6] deprecated-usage fputcsv() without $escape is deprecated
+13:33 [7.4] invalid-named-argument fputcsv has no parameter $escape
+14:33 [7.4, 8.0] invalid-named-argument fputcsv has no parameter $eol
+16:9 [8.4, 8.5, 8.6] deprecated-usage fgetcsv() without $escape is deprecated
+17:9 [7.4] skipped-argument fgetcsv has no known default for its skipped parameter $delimiter
+17:9 [7.4] skipped-argument fgetcsv has no known default for its skipped parameter $enclosure
+17:9 [7.4] skipped-argument fgetcsv has no known default for its skipped parameter $length
+18:9 [8.4, 8.5, 8.6] deprecated-usage str_getcsv() without $escape is deprecated
+18:9 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] unused-pure-result calling str_getcsv on its own has no effect: it is pure and its result is not used
+19:9 [7.4] skipped-argument str_getcsv has no known default for its skipped parameter $delimiter
+19:9 [7.4] skipped-argument str_getcsv has no known default for its skipped parameter $enclosure
+19:9 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] unused-pure-result calling str_getcsv on its own has no effect: it is pure and its result is not used
+21:9 [8.6] deprecated-usage SplFileObject::setCsvControl is deprecated
+21:9 [8.4, 8.5, 8.6] deprecated-usage SplFileObject::setCsvControl() without $escape is deprecated
+22:9 [8.6] deprecated-usage SplFileObject::setCsvControl is deprecated
+27:9 [8.5, 8.6] deprecated-usage readdir() without a directory is deprecated
+28:9 [8.5, 8.6] deprecated-usage readdir() without a directory is deprecated
+28:17 [7.4] invalid-argument argument $dir_handle of readdir expects resource, null given
+29:9 [8.5, 8.6] deprecated-usage rewinddir() without a directory is deprecated
+30:9 [8.5, 8.6] deprecated-usage closedir() without a directory is deprecated
+36:17 [7.4] possibly-invalid-argument argument $dir_handle of readdir expects resource, resource|null given
+40:5 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] missing-iterable-value-type Exporter::walked has parameter $either with no value type in iterable type array
+42:9 [8.1, 8.2, 8.3, 8.4, 8.5, 8.6] deprecated-usage key() on an object is deprecated
+42:9 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] unused-pure-result calling key on its own has no effect: it is pure and its result is not used
+43:9 [8.1, 8.2, 8.3, 8.4, 8.5, 8.6] deprecated-usage reset() on an object is deprecated
+44:9 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] unused-pure-result calling key on its own has no effect: it is pure and its result is not used
+45:9 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] unused-pure-result calling key on its own has no effect: it is pure and its result is not used
+46:9 [8.6] deprecated-usage array_walk() on an object is deprecated
+47:9 [8.6] deprecated-usage http_build_query() of an object is deprecated
+47:9 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] unused-pure-result calling http_build_query on its own has no effect: it is pure and its result is not used
+48:9 [8.5, 8.6] deprecated-usage an object as the array of ArrayObject is deprecated
+51:9 [8.5, 8.6] deprecated-usage an object as the array of ArrayIterator is deprecated
+52:9 [8.5, 8.6] deprecated-usage an object as the array of ArrayObject is deprecated
+57:9 [8.2, 8.3, 8.4, 8.5, 8.6] deprecated-usage mb_convert_encoding() to an encoding that is not of characters is deprecated
+58:9 [8.2, 8.3, 8.4, 8.5, 8.6] deprecated-usage mb_convert_encoding() to an encoding that is not of characters is deprecated
+61:9 [8.1, 8.2, 8.3, 8.4, 8.5, 8.6] deprecated-usage mb_check_encoding() without a value is deprecated
+61:9 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] unused-pure-result calling mb_check_encoding on its own has no effect: it is pure and its result is not used
+62:9 [8.1, 8.2, 8.3, 8.4, 8.5, 8.6] deprecated-usage mb_check_encoding() without a value is deprecated
+62:9 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] unused-pure-result calling mb_check_encoding on its own has no effect: it is pure and its result is not used
+63:9 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] unused-pure-result calling mb_check_encoding on its own has no effect: it is pure and its result is not used
+64:9 [8.3, 8.4, 8.5, 8.6] deprecated-usage mb_strimwidth() to a negative width is deprecated
+64:9 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] unused-pure-result calling mb_strimwidth on its own has no effect: it is pure and its result is not used
+65:9 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] unused-pure-result calling mb_strimwidth on its own has no effect: it is pure and its result is not used
+66:9 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] unused-pure-result calling mb_strimwidth on its own has no effect: it is pure and its result is not used
+67:9 [8.5, 8.6] deprecated-usage ord() of an empty string is deprecated
+67:9 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] unused-pure-result calling ord on its own has no effect: it is pure and its result is not used
+68:9 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] unused-pure-result calling ord on its own has no effect: it is pure and its result is not used
+73:9 [8.4, 8.5, 8.6] deprecated-usage trigger_error() with E_USER_ERROR is deprecated
+77:9 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] unused-pure-result calling trigger_error(...) on its own has no effect: it is pure and its result is not used
+80:47 [7.4] non-existent-class class mixed does not exist
+82:9 [8.4, 8.5, 8.6] deprecated-usage new ReflectionMethod() with one argument is deprecated
+85:9 [8.3, 8.4, 8.5, 8.6] deprecated-usage ReflectionProperty::setValue() with one argument is deprecated
+86:9 [8.3, 8.4, 8.5, 8.6] deprecated-usage ReflectionProperty::setValue() without an object or null is deprecated
+86:29 [7.4] invalid-argument argument $object of ReflectionProperty::setValue expects object|null, 'Exporter' given
+86:29 [8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] invalid-argument argument $objectOrValue of ReflectionProperty::setValue expects object|null, 'Exporter' given
+89:29 [8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] invalid-argument argument $objectOrValue of ReflectionProperty::setValue expects object|null, mixed given
+94:9 [8.4, 8.5, 8.6] deprecated-usage new DatePeriod() of an ISO 8601 text is deprecated
+100:9 [8.4, 8.5, 8.6] deprecated-usage hash() with a seed that is not an int is deprecated
+100:9 [7.4, 8.0] too-many-arguments hash expects at most 3 arguments, 4 given
+100:9 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] unused-pure-result calling hash on its own has no effect: it is pure and its result is not used
+101:9 [8.4, 8.5, 8.6] deprecated-usage hash() with a seed that is not an int is deprecated
+101:29 [7.4, 8.0] invalid-named-argument hash has no parameter $options
+102:9 [7.4, 8.0] too-many-arguments hash expects at most 3 arguments, 4 given
+102:9 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] unused-pure-result calling hash on its own has no effect: it is pure and its result is not used
+103:9 [7.4, 8.0] too-many-arguments hash expects at most 3 arguments, 4 given
+103:9 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] unused-pure-result calling hash on its own has no effect: it is pure and its result is not used
+104:9 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] unused-pure-result calling hash on its own has no effect: it is pure and its result is not used
+105:9 [8.4, 8.5, 8.6] deprecated-usage pow() of 0 with a negative exponent is deprecated
+105:9 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] unused-pure-result calling pow on its own has no effect: it is pure and its result is not used
+106:9 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] unused-pure-result calling pow on its own has no effect: it is pure and its result is not used
+107:21 [8.3, 8.4, 8.5, 8.6] deprecated-usage MT_RAND_PHP is deprecated
+113:16 [8.3, 8.4, 8.5, 8.6] deprecated-usage get_class() without an object is deprecated
+119:9 [8.4, 8.5, 8.6] deprecated-usage session_set_save_handler() with a callback for each operation is deprecated
+120:9 [8.4, 8.5, 8.6] deprecated-usage stream_context_set_option() with an array of options is deprecated
+127:5 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] missing-iterable-value-type Masks::lossy return type with no value type in iterable type array
+130:15 [8.1, 8.2, 8.3, 8.4, 8.5, 8.6] deprecated-syntax | converting 2.5 to an int, which loses part of its value, is deprecated since PHP 8.1
+131:17 [8.1, 8.2, 8.3, 8.4, 8.5, 8.6] deprecated-syntax % converting 5.5 to an int, which loses part of its value, is deprecated since PHP 8.1
+131:32 [8.1, 8.2, 8.3, 8.4, 8.5, 8.6] deprecated-syntax << converting 1.5 to an int, which loses part of its value, is deprecated since PHP 8.1
+131:38 [8.1, 8.2, 8.3, 8.4, 8.5, 8.6] deprecated-syntax ~ converting 5.5 to an int, which loses part of its value, is deprecated since PHP 8.1
+131:43 [8.1, 8.2, 8.3, 8.4, 8.5, 8.6] deprecated-syntax % converting '12.5' to an int, which loses part of its value, is deprecated since PHP 8.1
+131:55 [8.1, 8.2, 8.3, 8.4, 8.5, 8.6] deprecated-syntax | converting 1.0E+30 to an int, which loses part of its value, is deprecated since PHP 8.1
+134:5 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] missing-iterable-value-type Masks::exact return type with no value type in iterable type array

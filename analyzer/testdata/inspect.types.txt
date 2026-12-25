@@ -8195,6 +8195,8 @@ intarith.php:111:5 unread-variable variable $negated is never read
 intarith.php:112:5 unread-variable variable $byOne is never read
 intarith.php:113:5 unread-variable variable $byNumber is never read
 intarith.php:114:5 unread-variable variable $overflow is never read
+intarith.php:124:17 deprecated-syntax & converting '1.5' to an int, which loses part of its value, is deprecated since PHP 8.1
+intarith.php:130:17 deprecated-syntax & converting 1.5 to an int, which loses part of its value, is deprecated since PHP 8.1
 intarith.php:122:5 unread-variable variable $numericAnd is never read
 intarith.php:123:5 unread-variable variable $numericOr is never read
 intarith.php:124:5 unread-variable variable $fraction is never read
@@ -12348,6 +12350,7 @@ manyfacts.php:26:9 unread-variable variable $t is never read
 19:13 $m % $m => int
 19:5 $seen = $m % $m => int
 19:5 scope $m: mixed, $x: int, $f: float, $small: int<0, 10>, $n: int|null, $seen: int<-2, 2>
+modulo.php:14:18 deprecated-syntax % converting 1.5 to an int, which loses part of its value, is deprecated since PHP 8.1
 modulo.php:10:5 unread-variable variable $seen is never read
 modulo.php:11:5 unread-variable variable $seen is never read
 modulo.php:12:5 unread-variable variable $seen is never read

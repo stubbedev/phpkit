@@ -65,6 +65,53 @@ func (a *Analyzer) memberUsed(k codex.Class, look codex.Lookup, at ast.Span) {
 	a.used(usage{doc: look.Member().Doc(), owner: look.Declaring().Name(), what: subject{class: k.Name(), name: look.Name()}}, at)
 }
 
+func (a *Analyzer) deprecatedFunctionCall(fn codex.Member, args []argument, at ast.Span) {
+	if a.reports(codes(DeprecatedUsage)) && a.cb.Builtin(fn.File()) {
+		a.deprecatedCall(codex.DeprecatedCalls(token.TextNone, fn.Name()), args, at)
+	}
+}
+
+func (a *Analyzer) deprecatedMethodCall(look codex.Lookup, args []argument, at ast.Span) {
+	if a.reports(codes(DeprecatedUsage)) && a.cb.Builtin(look.Member().File()) {
+		a.deprecatedCall(codex.DeprecatedCalls(look.Declaring().Name(), look.Name()), args, at)
+	}
+}
+
+func (a *Analyzer) deprecatedCall(ways []codex.DeprecatedCall, args []argument, at ast.Span) {
+	for _, way := range ways {
+		if a.cb.Version() >= way.Since && a.surelyCalls(way.Takes, args) {
+			a.report(named(DeprecatedUsage, at, way.Written))
+		}
+	}
+}
+
+func (a *Analyzer) surelyCalls(way codex.Member, args []argument) bool {
+	for i, arg := range args {
+		p, ok := memberParam(way, i, arg.name)
+		if !ok || arg.unpack {
+			return false
+		}
+		if taken := a.arena.Import(p.DocType()); !taken.IsNil() && !a.surelyWithin(taken, arg.typ) {
+			return false
+		}
+	}
+	for i := range way.NumParams() {
+		if p := way.Param(i); p.Default().IsNil() && !givenFor(args, i, p.Name()) {
+			return false
+		}
+	}
+	return true
+}
+
+func (a *Analyzer) surelyWithin(taken, given types.Type) bool {
+	return !isUnknown(given) && given.Kind() != types.KindNever &&
+		a.allOf(a.expand(given), func(atom types.Type) bool { return a.check.Contains(taken, atom) })
+}
+
+func givenFor(args []argument, i int, name string) bool {
+	return i < len(args) && args[i].name == token.TextNone || slices.ContainsFunc(args, func(arg argument) bool { return arg.name == name })
+}
+
 func (a *Analyzer) unusedResult(e ast.Expr, d declared, args []argument) {
 	if !d.ok || e.ID() != a.flow.statement || a.throwingCall == e.ID() || !a.enabled.has(UnusedPureResult) || referencesCallee(e) {
 		return
