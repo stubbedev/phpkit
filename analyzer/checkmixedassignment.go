@@ -463,12 +463,31 @@ func (a *Analyzer) typedByCall(s *scope, assert func()) {
 func (a *Analyzer) typedSince(name string, held uint32) {
 	m := &a.flow.mixed
 	for assignment := range m.held(held) {
-		if m.made[assignment].target.Span().Start >= m.blockStart {
+		switch target := m.made[assignment].target; {
+		case target.Span().Start >= m.blockStart:
 			m.made[assignment].reported = false
-		} else {
+		case !a.assignedBefore(name, target):
 			m.typed = append(m.typed, typedLater{name, assignment})
 		}
 	}
+}
+
+func (a *Analyzer) assignedBefore(name string, target ast.Expr) bool {
+	if a.takes(a.fn.head.params, name) {
+		return true
+	}
+	before := false
+	assigned := func(written ast.Expr) {
+		v, ok := ast.As[ast.Variable](written)
+		before = before || ok && written.Span().Start < target.Span().Start && ast.VariableName(a.src.Text, v) == name
+	}
+	ast.Walk(a.fn.body, func(n ast.Node) bool {
+		if n.Span().Start < target.Span().Start {
+			codex.WriteTargets(n, assigned)
+		}
+		return !before && n.Span().Start < target.Span().Start
+	})
+	return before
 }
 
 func repeatedFrom(loop ast.Stmt) uint32 {
