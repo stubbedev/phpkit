@@ -38,8 +38,8 @@ type typePair struct {
 }
 
 type checkMode struct {
-	accepting, sameArity, covariant bool
-	strictMixed                     StrictMixed
+	accepting, normalizing, covariant bool
+	strictMixed                       StrictMixed
 }
 
 type related struct {
@@ -49,7 +49,7 @@ type related struct {
 }
 
 func (c *Checker) mode() checkMode {
-	return checkMode{accepting: c.accepting, sameArity: c.sameArity, covariant: c.covariant, strictMixed: c.strictMixed}
+	return checkMode{accepting: c.accepting, normalizing: c.normalizing, covariant: c.covariant, strictMixed: c.strictMixed}
 }
 
 func (c *Checker) remembers() bool {

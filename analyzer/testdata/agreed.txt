@@ -1288,6 +1288,14 @@ missingreturns.php:101:12 missing-return-statement Agreed\Missingreturns\i can e
 missingreturns.php:106:5 missing-return-statement Agreed\Missingreturns\j can end without returning int
 missingreturns.php:112:9 missing-return-statement function can end without returning int
 missingreturns.php:114:9 missing-return-statement function can end without returning int
+mixedarguments.php:19:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Mixedarguments\Box<mixed> given
+mixedarguments.php:20:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, mixed given
+mixedarguments.php:26:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Mixedarguments\Box<mixed> given
+mixedarguments.php:27:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, mixed given
+mixedarguments.php:36:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Mixedarguments\Box<mixed> given
+mixedarguments.php:37:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Mixedarguments\Box<mixed> given
+mixedarguments.php:39:16 invalid-argument argument $box of Agreed\Mixedarguments\mixedFirst expects Agreed\Mixedarguments\Box<mixed>, Agreed\Mixedarguments\Box<Agreed\Mixedarguments\Item> given
+mixedarguments.php:45:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Mixedarguments\Box<Agreed\Mixedarguments\Item>|Agreed\Mixedarguments\Box<stdClass> given
 mixedmatches.php:3:72 match-not-exhaustive match on $l does not handle mixed
 mixedmatches.php:4:81 match-not-exhaustive match on $o['x'] does not handle mixed
 mixedmatches.php:5:67 match-not-exhaustive match on true does not handle true

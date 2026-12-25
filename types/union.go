@@ -33,7 +33,7 @@ func (exact) Lift(_ *Arena, named Type, ancestor string) (Type, bool) {
 func (exact) Property(*Arena, string, string) (Type, bool) { return Type{}, false }
 
 func newNormalizer(h Hierarchy) *Checker {
-	return &Checker{h: h, sameArity: true}
+	return &Checker{h: h, normalizing: true}
 }
 
 func (a *Arena) normalizer() *Checker {

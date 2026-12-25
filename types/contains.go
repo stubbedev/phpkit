@@ -32,7 +32,7 @@ type Checker struct {
 	depth       int
 	assumed     []assumption
 	accepting   bool
-	sameArity   bool
+	normalizing bool
 	covariant   bool
 	strictMixed StrictMixed
 	related     related
@@ -625,7 +625,7 @@ func (c *Checker) inNamed(y, x Type) bool {
 		if y.Late() == Static && c.accepting && got.Explicit() {
 			excused = Invariant
 		}
-		if c.lenientMixed(want, variance) || !c.covariant && (inherited && isMixed(got) || c.lenientMixed(got, excused)) || got.IsNil() || got.Kind() == KindNever {
+		if c.lenientMixed(want, variance) || !c.covariant && (inherited && isMixed(got) || !c.normalizing && c.lenientMixed(got, excused)) || got.IsNil() || got.Kind() == KindNever {
 			continue
 		}
 		var fits bool
@@ -982,7 +982,7 @@ func (a *Arena) neverIfMixed(t Type) Type {
 }
 
 func (c *Checker) signatureIn(y, x Type) bool {
-	if c.sameArity && x.Len() < y.Len() {
+	if c.normalizing && x.Len() < y.Len() {
 		return false
 	}
 	n := x.Len()
