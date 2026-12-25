@@ -90,10 +90,15 @@ func (a *Analyzer) mentions(within ast.Node, names []string) bool {
 	return found
 }
 
-func (a *Analyzer) unroll(f ast.Foreach, iterated valued, keys int, s *scope) {
-	a.exits = append(a.exits, exit{loop: true, unrolled: true, dim: a.iterationDim(f, iterated.typ), element: a.iterationElement(f)})
+type unrolling struct {
+	keys int
+	held handling
+}
+
+func (a *Analyzer) unroll(f ast.Foreach, iterated valued, u unrolling, s *scope) {
+	a.exits = append(a.exits, exit{loop: true, unrolled: true, held: u.held, dim: a.iterationDim(f, iterated.typ), element: a.iterationElement(f)})
 	outer := a.fn.unrollFactor
-	a.fn.unrollFactor = max(outer, 1) * keys
+	a.fn.unrollFactor = max(outer, 1) * u.keys
 	defer func() { a.fn.unrollFactor = outer }()
 	thrown, points := len(a.flow.thrown), len(a.flow.points)
 	start := a.entered(f.Stmt(), s)
@@ -140,6 +145,7 @@ func (a *Analyzer) unroll(f ast.Foreach, iterated valued, keys int, s *scope) {
 		a.absorb(ends, s)
 	}
 	a.replace(s, ends)
+	a.itemsHandled(f, s)
 }
 
 func (a *Analyzer) beyondKeys(f ast.Foreach, iterated valued, body, ends *scope) {
@@ -242,7 +248,11 @@ func (a *Analyzer) bindIteration(f ast.Foreach, it iteration, body *scope) {
 	if refers {
 		body.detach(ast.VariableName(a.src.Text, element))
 	}
+	if a.exits[len(a.exits)-1].unrolled {
+		a.itemsHandled(f, body)
+	}
 	a.assign(f.Value(), it.value, body)
+	a.itemTaken(f.Value(), body)
 	a.silent = outer
 	if refers {
 		a.referToItem(ast.VariableName(a.src.Text, element), f.Subject(), it.key.typ, body)

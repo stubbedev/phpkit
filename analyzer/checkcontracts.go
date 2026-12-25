@@ -58,6 +58,7 @@ func (a *Analyzer) contractWithAncestors(k codex.Class, head ast.Span) {
 }
 
 func (a *Analyzer) overrideContract(o *overriding) {
+	a.overrideHandling(o)
 	if !a.enabled.has(ImmutableDependency) || constructor(o.look.Member()) {
 		return
 	}

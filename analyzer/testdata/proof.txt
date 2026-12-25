@@ -229,6 +229,51 @@ foundmethods.php:17:9 invalid-return-statement FoundMethods\Magic::own returns m
 foundmethods.php:44:13 invalid-return-statement FoundMethods\Calls::found returns mixed, declared int
 foundmethods.php:52:9 possibly-invalid-return-statement FoundMethods\Calls::documented returns 0|float, declared int
 foundmethods.php:57:9 invalid-return-statement FoundMethods\Calls::either returns mixed, declared int
+handedgenerators.php:41:5 possibly-invalid-return-statement HandedGenerators\peek returns int|null, declared int
+handedgenerators.php:54:14 missing-throws-docblock HandedGenerators\afterCall can throw Exception, which it does not declare
+handedgenerators.php:63:16 missing-throws-docblock HandedGenerators\calledTwice can throw Exception, which it does not declare
+handedgenerators.php:72:18 missing-throws-docblock HandedGenerators\calledUsed can throw Exception, which it does not declare
+handedgenerators.php:79:18 missing-throws-docblock HandedGenerators\calledThrough can throw Exception, which it does not declare
+handedgenerators.php:86:16 missing-throws-docblock HandedGenerators\stepped can throw Exception, which it does not declare
+handedgenerators.php:92:10 spent-value $g holds a generator that may have been iterated when the closure runs again
+handedgenerators.php:104:10 spent-value $g holds a generator that may have been iterated when the closure runs again
+handedgenerators.php:110:14 missing-throws-docblock HandedGenerators\byClosureThen can throw Exception, which it does not declare
+handedgenerators.php:118:10 spent-value $g holds a generator that may have been iterated when the closure runs again
+handedgenerators.php:133:5 spent-value $this->rows is left holding a generator that may have been iterated, and whatever reads it next cannot use that
+handedgenerators.php:138:9 spent-value $this->rows is left holding a generator that may have been iterated, and whatever reads it next cannot use that
+handedgenerators.php:164:14 missing-throws-docblock HandedGenerators\givenAway can throw Exception, which it does not declare
+handedgenerators.php:181:14 missing-throws-docblock HandedGenerators\returned can throw Exception, which it does not declare
+handedgenerators.php:196:12 spent-value HandedGenerators\usedOnce hands on a generator that may have been iterated
+handedgenerators.php:213:18 missing-throws-docblock HandedGenerators\inArray can throw Exception, which it does not declare
+handedgenerators.php:222:15 spent-value $g holds a generator that may have been iterated when the closure runs again
+handedgenerators.php:243:17 missing-throws-docblock HandedGenerators\byInterface can throw Exception, which it does not declare
+handedgenerators.php:251:14 missing-throws-docblock HandedGenerators\byCallable can throw Exception, which it does not declare
+handedgenerators.php:260:20 missing-throws-docblock HandedGenerators\loops can throw Exception, which it does not declare
+handedgenerators.php:298:30 unused-local-parameter HandedGenerators\replaces never uses its parameter $g
+handedgenerators.php:315:18 missing-throws-docblock HandedGenerators\iterableTwice can throw Exception, which it does not declare
+handedresources.php:10:9 missing-throws-docblock HandedResources\open can throw RuntimeException, which it does not declare
+handedresources.php:45:1 spent-value $h is left holding a resource that may be closed, and whatever reads it next cannot use that
+handedresources.php:51:5 unproven-call nothing shows that fwrite accepts these arguments
+handedresources.php:58:5 unproven-call nothing shows that HandedResources\write accepts these arguments
+handedresources.php:65:5 unproven-call nothing shows that HandedResources\write accepts these arguments
+handedresources.php:71:10 spent-value $h holds a resource that may be closed when the closure runs again
+handedresources.php:75:5 unproven-call nothing shows that fwrite accepts these arguments
+handedresources.php:81:10 spent-value $h holds a resource that may be closed when the closure runs again
+handedresources.php:83:5 unproven-call nothing shows that fwrite accepts these arguments
+handedresources.php:92:5 unproven-call nothing shows that fwrite accepts these arguments
+handedresources.php:99:5 unproven-call nothing shows that fwrite accepts these arguments
+handedresources.php:107:5 unproven-call nothing shows that fwrite accepts these arguments
+handedresources.php:120:5 unproven-call nothing shows that fwrite accepts these arguments
+handedresources.php:128:5 unproven-call nothing shows that fwrite accepts these arguments
+handedresources.php:146:5 spent-value $this->h is left holding a resource that may be closed, and whatever reads it next cannot use that
+handedresources.php:165:5 unproven-call nothing shows that fclose accepts these arguments
+handedresources.php:173:5 unproven-call nothing shows that fwrite accepts these arguments
+handedresources.php:180:5 unproven-call nothing shows that fwrite accepts these arguments
+handedresources.php:188:12 spent-value HandedResources\returnsClosed hands on a resource that may be closed
+handedresources.php:196:1 missing-parameter-type HandedResources\untyped has parameter $h with no type
+handedresources.php:198:12 invalid-argument argument $stream of fclose expects resource, mixed given
+handedresources.php:205:5 unproven-call nothing shows that fwrite accepts these arguments
+handedresources.php:280:5 spent-value HandedResources\ClosingWriter::put leaves its parameter $h holding a resource that may be closed, which HandedResources\Writer::put does not do
 heldreferences.php:11:93 possibly-invalid-return-statement HeldReferences\byRef returns 1|'changed', declared int
 heldreferences.php:12:93 invalid-argument argument $value of count expects array<mixed, mixed>|Countable, mixed given
 heldreferences.php:13:60 invalid-return-statement HeldReferences\inArray returns 'x', declared int
@@ -515,6 +560,27 @@ lambdathrows.php:21:1 uncaught-error TypeError can be thrown here, and nothing c
 lambdathrows.php:21:45 missing-throws-docblock class@anonymoustestdata/proof/lambdathrows.php:555::__construct can throw TypeError, which it does not declare
 methodguards.php:36:9 non-existent-method method MethodGuards\Service::prepare() does not exist
 methodguards.php:42:13 non-existent-method method MethodGuards\Service::finish() does not exist
+passedresources.php:6:51 unproven-call nothing shows that fwrite accepts these arguments
+passedresources.php:8:65 unproven-call nothing shows that fwrite accepts these arguments
+passedresources.php:10:54 unproven-call nothing shows that fwrite accepts these arguments
+passedresources.php:12:72 unproven-call nothing shows that fwrite accepts these arguments
+passedresources.php:14:90 unproven-call nothing shows that fwrite accepts these arguments
+passedresources.php:16:54 too-many-arguments fclose expects at most 1 arguments, 2 given
+passedresources.php:16:65 unproven-call nothing shows that fwrite accepts these arguments
+passedresources.php:18:48 invalid-argument argument $stream of fclose expects resource, mixed given
+passedresources.php:18:61 unproven-call nothing shows that fwrite accepts these arguments
+passedresources.php:20:47 unproven-call nothing shows that fwrite accepts these arguments
+passedresources.php:22:50 unproven-call nothing shows that fwrite accepts these arguments
+passedresources.php:24:89 unproven-call nothing shows that fwrite accepts these arguments
+passedresources.php:27:45 unproven-call nothing shows that fwrite accepts these arguments
+passedresources.php:30:37 unproven-call nothing shows that fwrite accepts these arguments
+passedresources.php:32:42 unproven-call nothing shows that fwrite accepts these arguments
+passedresources.php:34:36 unnecessary-nullsafe ?-> on PassedResources\S is unnecessary: use -> instead
+passedresources.php:34:50 unproven-call nothing shows that fwrite accepts these arguments
+passedresources.php:36:29 unread-variable variable $b is never read
+passedresources.php:38:89 spent-value $a->h is left holding a resource that may be closed, and whatever reads it next cannot use that
+passedresources.php:43:49 unproven-call nothing shows that fwrite accepts these arguments
+passedresources.php:45:69 spent-value $kept is left holding a resource that may be closed, and whatever reads it next cannot use that
 possiblyclosed.php:19:5 unproven-call nothing shows that fwrite accepts these arguments
 possiblyclosed.php:14:20 unused-local-parameter PossiblyClosed\maybe never uses its parameter $b
 possiblyclosed.php:28:9 unproven-call nothing shows that fwrite accepts these arguments
@@ -664,9 +730,13 @@ sharedresources.php:20:5 unproven-call nothing shows that fwrite accepts these a
 sharedresources.php:28:5 unproven-call nothing shows that fwrite accepts these arguments
 sharedresources.php:29:5 unproven-call nothing shows that fclose accepts these arguments
 sharedresources.php:46:9 unproven-call nothing shows that fwrite accepts these arguments
+sharedresources.php:47:5 spent-value $this->h is left holding a resource that may be closed, and whatever reads it next cannot use that
 sharedresources.php:53:9 unproven-call nothing shows that fwrite accepts these arguments
+sharedresources.php:54:5 spent-value $this->h is left holding a resource that may be closed, and whatever reads it next cannot use that
 sharedresources.php:63:5 unproven-call nothing shows that fwrite accepts these arguments
 sharedresources.php:79:5 overwritten-assignment value assigned to $b is overwritten before it is read
+sharedresources.php:157:10 spent-value $a holds a resource that may be closed when the closure runs again
+sharedresources.php:161:5 unproven-call nothing shows that fwrite accepts these arguments
 splittexts.php:5:80 undefined-array-index offset 2 does not exist on array{string, string}
 splittexts.php:5:123 invalid-operand . on string and mixed
 splittexts.php:8:41 unproven-offset nothing shows that the offset 1 exists on non-empty-list<string>
@@ -678,6 +748,7 @@ splittexts.php:12:82 unproven-offset nothing shows that the offset 1 exists on l
 splittexts.php:13:90 unproven-offset nothing shows that the offset 1 exists on non-empty-list<string>
 splittexts.php:14:92 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 splittexts.php:17:117 unproven-offset nothing shows that the offset 1 exists on non-empty-list<string>
+steppedgenerators.php:43:5 spent-value $this->g is left holding a generator that may have been iterated, and whatever reads it next cannot use that
 thrown.php:10:10 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 thrown.php:11:10 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 thrown.php:11:14 invalid-argument argument $value of max expects non-empty-array, list<int> given
@@ -738,9 +809,12 @@ usedgenerators.php:59:12 possible-integer-overflow int - 1 can leave the integer
 usedgenerators.php:60:18 missing-throws-docblock UsedGenerators\inLoop can throw Exception, which it does not declare
 usedgenerators.php:74:14 missing-throws-docblock UsedGenerators\oneBranch can throw Exception, which it does not declare
 usedgenerators.php:84:14 missing-throws-docblock UsedGenerators\delegated can throw Exception, which it does not declare
+usedgenerators.php:107:5 spent-value $this->g is left holding a generator that may have been iterated, and whatever reads it next cannot use that
 usedgenerators.php:104:18 missing-throws-docblock UsedGenerators\Holder::run can throw Exception, which it does not declare
 usedgenerators.php:168:12 possible-integer-overflow int - 1 can leave the integer range and become a float
 usedgenerators.php:228:16 uncaught-error Error can be thrown here, and nothing catches or declares it
+usedgenerators.php:263:5 spent-value $this->g is left holding a generator that may have been iterated, and whatever reads it next cannot use that
+usedgenerators.php:274:5 spent-value $other->g is left holding a generator that may have been iterated, and whatever reads it next cannot use that
 usedgenerators.php:306:1 missing-type-arguments UsedGenerators\renew has parameter $g with generic Generator but no type arguments
 usedgenerators.php:319:14 mixed-conversion echo cannot convert mixed
 usedgenerators.php:375:14 missing-throws-docblock UsedGenerators\capturedByValue can throw Exception, which it does not declare

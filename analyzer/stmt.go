@@ -922,6 +922,7 @@ func (a *Analyzer) returnStmt(r ast.Return, s *scope) {
 		a.exitPoint(r.Stmt(), outsideJumps, s)
 		a.flow.returned = append(a.flow.returned, a.arena.Void())
 		a.referencesLeft(s)
+		a.spentLeft(r.Span(), s)
 		a.exitThrough(s)
 		s.exited = true
 		a.emptyReturn(r)
@@ -941,6 +942,8 @@ func (a *Analyzer) returnStmt(r ast.Return, s *scope) {
 	a.flow.returned = append(a.flow.returned, t)
 	a.flow.overflown |= held.overflows
 	a.referencesLeft(s)
+	a.spentHanded(r.Value(), t, s)
+	a.spentLeft(r.Span(), s)
 	a.exitThrough(s)
 	s.exited = true
 	a.returnedReference(r.Value())

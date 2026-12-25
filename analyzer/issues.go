@@ -394,6 +394,7 @@ const (
 	UnprovenCast
 	UnprovenWrite
 	UnprovenOperand
+	SpentValue
 	NonPublicMagicMethod
 	InvalidNativeType
 	UnimplementedProperty
@@ -786,6 +787,7 @@ const (
 	codeUnprovenCast                           = "unproven-cast"
 	codeUnprovenWrite                          = "unproven-write"
 	codeUnprovenOperand                        = "unproven-operand"
+	codeSpentValue                             = "spent-value"
 	codeNonPublicMagicMethod                   = "non-public-magic-method"
 	codeInvalidNativeType                      = "invalid-native-type"
 	codeUnimplementedProperty                  = "unimplemented-property"
@@ -1145,6 +1147,7 @@ const (
 	psalmUnprovenCast                           = ""
 	psalmUnprovenWrite                          = ""
 	psalmUnprovenOperand                        = ""
+	psalmSpentValue                             = ""
 	psalmNonPublicMagicMethod                   = ""
 	psalmInvalidNativeType                      = ""
 	psalmUnimplementedProperty                  = ""
@@ -1778,6 +1781,7 @@ var codeTable = [MaxCodes]codeInfo{
 	UnprovenCast:                           {codeUnprovenCast, psalmUnprovenCast, proofRules, shapeFormatted, msgSpecific},
 	UnprovenWrite:                          {codeUnprovenWrite, psalmUnprovenWrite, proofRules, shapeFormatted, msgSpecific},
 	UnprovenOperand:                        {codeUnprovenOperand, psalmUnprovenOperand, proofRules, shapeFormatted, msgSpecific},
+	SpentValue:                             {codeSpentValue, psalmSpentValue, proofRules, shapeFormatted, msgSpecific},
 	NonPublicMagicMethod:                   {codeNonPublicMagicMethod, psalmNonPublicMagicMethod, 0, shapeMember, msgNonPublicMagicMethod},
 	InvalidNativeType:                      {codeInvalidNativeType, psalmInvalidNativeType, 0, shapeFormatted, msgSpecific},
 	UnimplementedProperty:                  {codeUnimplementedProperty, psalmUnimplementedProperty, 0, shapeFormatted, msgSpecific},

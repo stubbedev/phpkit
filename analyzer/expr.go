@@ -849,6 +849,7 @@ func (a *Analyzer) assignHeld(as ast.Assign, value valued, s *scope) {
 	v, ok := ast.As[ast.Variable](as.Target())
 	if !ok {
 		a.assign(as.Target(), value, s)
+		a.valueStored(as.Target(), as.Value(), value.typ, s)
 		return
 	}
 	origin := a.held(as.Value(), s)
@@ -858,6 +859,7 @@ func (a *Analyzer) assignHeld(as ast.Assign, value valued, s *scope) {
 	}
 	a.assign(as.Target(), value, s)
 	a.linkObjectAlias(as.Target(), as.Value(), true, s)
+	a.valueStored(as.Target(), as.Value(), value.typ, s)
 	if object, ok := a.objectPath(cloned(as.Value())); ok && object != name {
 		s.copyMethodGuards(s, object, name)
 		a.copyUndeclared(s, object, name, value.typ)
@@ -3152,6 +3154,8 @@ func (a *Analyzer) closure(c ast.Closure, s *scope) types.Type {
 	}
 	a.closureSite, a.closurePlace = site, place
 	held, _ := pass()
+	a.capturesHandled(c, a.capturedGiven, s)
+	a.capturedGiven = nil
 	a.closurePriced, a.sourced = priced, heldSource(held)
 	return held.typ
 }
@@ -3266,12 +3270,14 @@ func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (valued, []v
 	f := a.fn
 	f.returns, f.subject, f.closure, f.sentReturn, f.head = returns, subject{name: token.TextFunction}, true, cl.sent, bodyHead{params: c.Params(), uses: c.Uses(), returnsRef: c.ByRef(), hinted: head.hinted, closure: c.Span(), returns: a.lambdaReturnSpan(c.ReturnType(), head, c.Span())}
 	writes, assigned := len(a.writes), len(a.assigned)
+	f.given = a.captured(c, inner)
 	lent := a.lentFirst(c.Params(), c.Body().Node())
 	if len(cl.refs) > 0 || lent != token.TextNone {
 		f.exit = a.fresh()
 		f.exit.exited = true
 	}
 	a.body(f, c.Body(), inner)
+	a.capturedGiven = f.given
 	pure := a.leaveLambda(outer, c.Params(), c.Body().Node()) && len(cl.refs) == 0
 	overflows := a.flow.result.overflows.returnedAs(native, documented)
 	if !native.IsNil() && generates(c.Node()) != generatorYes && !a.flow.result.typ.IsNil() && returnsValue(a.flow.result.typ) {
@@ -3361,6 +3367,7 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 	a.flow.mixedResult = a.whollyMixed(f.Body(), inferred, inner)
 	a.untypedLambdaReturn(f.ReturnType(), head, a.orMixed(returns), f.Span())
 	a.noteLeft(f.Expr(), a.lentFirst(f.Params(), f.Body().Node()), inner)
+	a.arrowHandled(f, inner, s)
 	a.release(inner)
 	closure := a.arena.Callable(types.CallableSpec{Form: types.Closure, Static: f.Static(), NoDiscard: a.marksNoDiscard(f.Attrs()), Pure: pure, Signature: true, Params: params, Return: a.orMixed(returns)})
 	a.sourced = heldSource(certain(closure).overflowing(returned.overflows.returnedAs(native, documented)))

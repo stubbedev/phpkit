@@ -26,6 +26,7 @@ type exit struct {
 	key      valued
 	value    valued
 	counters ast.Nodes[ast.Expr]
+	held     handling
 	dim      string
 	element  string
 }
@@ -43,6 +44,7 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 	case ast.KindForeach:
 		f := ast.Narrow[ast.Foreach](st)
 		t := a.expr(f.Subject(), s)
+		e.held = a.itemsHeld(f, s)
 		iterated = t
 		subject := a.after(f.Subject(), t)
 		a.iterated(t, f.Subject().Span(), s)
@@ -53,7 +55,7 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 			return
 		}
 		if keys, ok := a.unrolledKeys(f, t); ok {
-			a.unroll(f, subject, keys, s)
+			a.unroll(f, subject, unrolling{keys: keys, held: e.held}, s)
 			if a.allOf(t, nonEmptyArray) {
 				a.maybeIntroduced(entry, s)
 			}
@@ -129,6 +131,9 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 		a.rewrite(f, iteration{key: e.key, value: e.value}, written, s)
 	}
 	a.leave(s)
+	if iterating {
+		a.itemsHandled(f, s)
+	}
 	if iterating && advances {
 		a.finished(f.Subject(), iterated, s)
 	}

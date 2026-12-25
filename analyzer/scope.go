@@ -193,13 +193,15 @@ func (s *scope) get(name string) (variable, bool) {
 
 func (s *scope) set(name string, t valued) {
 	s.doubtItems(name)
-	s.extend(name, t)
+	s.replacing(name, func() { s.setVariable(name, t) })
 }
 
 // extend sets a variable to its array with items added to it: what refers to
 // an item the array held still does.
 func (s *scope) extend(name string, t valued) {
+	items := s.itemStates(name)
 	s.replacing(name, func() { s.setVariable(name, t) })
+	s.vars = append(s.vars, items...)
 }
 
 func (s *scope) setVariable(name string, t valued) {

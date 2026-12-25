@@ -33,7 +33,7 @@ func (a *Analyzer) resourcesUsed(d declared, args []argument, s *scope) {
 	name := d.member.Name()
 	for i, arg := range args {
 		p, ok := memberParam(d.member, i, arg.name)
-		if ok && a.mayBeClosed(arg, s) && a.anyOf(a.arena.Import(p.Type()), isResource) && !takesClosedResource[name] {
+		if ok && a.anyOf(arg.typ, closedResource) && a.anyOf(a.arena.Import(p.Type()), isResource) && !takesClosedResource[name] {
 			a.unprovenCall(name, d.at)
 		}
 	}
@@ -59,7 +59,6 @@ func (a *Analyzer) closeResource(handle argument, s *scope) {
 	a.reassign(handle.value, documented(closed(handle.typ)), s)
 	s.enterState(closedKey, key)
 	for _, alias := range shared[1:] {
-		s.enterState(closedKey, alias.key)
 		i := s.find(alias.key)
 		switch {
 		case !alias.certain:
@@ -70,14 +69,6 @@ func (a *Analyzer) closeResource(handle argument, s *scope) {
 		}
 	}
 	s.popAliasClass(shared)
-}
-
-func (a *Analyzer) mayBeClosed(handle argument, s *scope) bool {
-	if a.anyOf(handle.typ, closedResource) {
-		return true
-	}
-	key, ok := a.stateKey(handle.value)
-	return ok && s.inState(closedKey, key)
 }
 
 // narrowOpen takes a value that is_resource accepts for open.

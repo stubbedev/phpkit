@@ -466,6 +466,7 @@ func (a *Analyzer) walkBody(body ast.Block, s *scope) {
 	a.reportMixedAssignments(mixed)
 	a.endReferences(s)
 	if !s.exited {
+		a.spentLeft(a.fn.end(), s)
 		if s.dead == 0 || a.fn.member == (codex.Member{}) || !a.fn.member.Native().IsNil() {
 			a.missingReturn(body, a.flow.returned[returned:], a.flow.unreturned[unreturned:])
 		}

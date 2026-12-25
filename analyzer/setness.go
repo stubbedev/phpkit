@@ -370,7 +370,7 @@ func isThis(e ast.Expr, src string) bool {
 
 func (a *Analyzer) constructorSets(property codex.Lookup) bool {
 	w := a.walking
-	if a.fn.closure || a.fn.lambda || a.fn.static || strings.EqualFold(a.fn.subject.name, token.TextUnserializeMethod) || w.trait != (codex.Class{}) || property.Declaring().Name() != w.class.Name() || w.class != a.fn.class {
+	if !a.fn.inClass || w.class != a.fn.class || a.fn.closure || a.fn.lambda || a.fn.static || strings.EqualFold(a.fn.subject.name, token.TextUnserializeMethod) || w.trait != (codex.Class{}) || property.Declaring().Name() != w.class.Name() {
 		return false
 	}
 	if property.Member().Flags()&symbols.Promoted != 0 {
