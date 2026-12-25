@@ -421,6 +421,14 @@ comparednulls.php:36:31 invalid-argument argument $type of Agreed\shown expects 
 comparednulls.php:36:59 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 1 given
 comparednulls.php:37:30 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, true given
 comparednulls.php:37:58 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, false given
+conditionalassertions.php:11:92 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-string given
+conditionalassertions.php:11:131 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int given
+conditionalassertions.php:11:170 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int|non-empty-string given
+conditionalassertions.php:12:110 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int given
+conditionalassertions.php:12:163 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int|numeric-string given
+conditionalassertions.php:12:213 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int|numeric-string given
+conditionalassertions.php:13:80 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, object given
+conditionalassertions.php:13:140 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, ArrayObject given
 constantkeys.php:5:15 missing-iterable-value-type Agreed\Constantkeys\K::$p type with no value type in iterable type array
 constantkeys.php:5:65 missing-property-type property Agreed\Constantkeys\K::$ps has no type
 constantkeys.php:10:2 missing-parameter-type Agreed\Constantkeys\K::f has parameter $m with no type
