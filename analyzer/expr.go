@@ -3083,7 +3083,7 @@ func (a *Analyzer) closure(c ast.Closure, s *scope) types.Type {
 		}
 	}
 	refs := a.declared[mark:]
-	pass := func() (types.Type, []valued) {
+	pass := func() (valued, []valued) {
 		a.closureParams = expected
 		return a.closurePass(c, s, closing{this: this, bound: bound, refs: refs, sent: sent})
 	}
@@ -3097,15 +3097,15 @@ func (a *Analyzer) closure(c ast.Closure, s *scope) types.Type {
 		if a.seedCaptures(c, refs) {
 			settled = a.settleCaptures(refs, pass)
 		}
-		if settled.Return().Kind() != types.KindVoid {
+		if settled.typ.Return().Kind() != types.KindVoid {
 			priced = a.pricedClosure(refs, pass)
 		}
 		a.quiet--
 	}
 	a.closureSite, a.closurePlace = site, place
-	t, _ := pass()
-	a.closurePriced = priced
-	return t
+	held, _ := pass()
+	a.closurePriced, a.sourced = priced, heldSource(held)
+	return held.typ
 }
 
 func isStringLit(t types.Type) bool { return t.Kind() == types.KindStringLit }
@@ -3122,7 +3122,7 @@ func (a *Analyzer) withGeneralStrings(t types.Type) types.Type {
 	})
 }
 
-func (a *Analyzer) pricedClosure(refs []written, pass func() (types.Type, []valued)) types.Type {
+func (a *Analyzer) pricedClosure(refs []written, pass func() (valued, []valued)) types.Type {
 	held := slices.Clone(refs)
 	for i := range refs {
 		refs[i].valued = certain(a.arena.Mixed(types.MixedAny))
@@ -3132,11 +3132,11 @@ func (a *Analyzer) pricedClosure(refs []written, pass func() (types.Type, []valu
 	priced, _ := pass()
 	a.pricing = outer
 	copy(refs, held)
-	return priced
+	return priced.typ
 }
 
-func (a *Analyzer) settleCaptures(refs []written, pass func() (types.Type, []valued)) types.Type {
-	var closure types.Type
+func (a *Analyzer) settleCaptures(refs []written, pass func() (valued, []valued)) valued {
+	var closure valued
 	for round := range maxPasses {
 		var end []valued
 		closure, end = pass()
@@ -3175,7 +3175,7 @@ type closing struct {
 	sent  types.Type
 }
 
-func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (types.Type, []valued) {
+func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (valued, []valued) {
 	inner := a.fresh()
 	inner.vars = s.appendGuards(inner.vars)
 	if cl.bound && !c.Static() {
@@ -3224,10 +3224,11 @@ func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (types.Type,
 	}
 	a.body(f, c.Body(), inner)
 	pure := a.leaveLambda(outer, c.Params(), c.Body().Node()) && len(cl.refs) == 0
-	if !native.IsNil() && generates(c.Node()) != generatorYes && !a.flow.result.IsNil() && returnsValue(a.flow.result) {
+	overflows := a.flow.result.overflows.returnedAs(native, documented)
+	if !native.IsNil() && generates(c.Node()) != generatorYes && !a.flow.result.typ.IsNil() && returnsValue(a.flow.result.typ) {
 		a.tooWideLambda(native, a.flow.result, c.Span())
 	}
-	a.untypedLambdaReturn(c.ReturnType(), head, a.orMixed(a.flow.result), c.Span())
+	a.untypedLambdaReturn(c.ReturnType(), head, a.orMixed(a.flow.result.typ), c.Span())
 	end := make([]valued, len(cl.refs))
 	if len(cl.refs) > 0 {
 		a.absorb(f.exit, inner)
@@ -3242,9 +3243,10 @@ func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (types.Type,
 	}
 	a.release(inner)
 	if !documented {
-		returns = a.lambdaReturn(returns, a.flow.result)
+		returns = a.lambdaReturn(returns, a.flow.result.typ)
 	}
-	return a.arena.Callable(types.CallableSpec{Form: types.Closure, Static: c.Static(), NoDiscard: a.marksNoDiscard(c.Attrs()), Pure: pure, Signature: true, Params: params, Return: a.orMixed(returns)}), end
+	closure := a.arena.Callable(types.CallableSpec{Form: types.Closure, Static: c.Static(), NoDiscard: a.marksNoDiscard(c.Attrs()), Pure: pure, Signature: true, Params: params, Return: a.orMixed(returns)})
+	return certain(closure).overflowing(overflows), end
 }
 
 func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
@@ -3283,12 +3285,13 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 	a.fn.returns, a.fn.declared, a.fn.yields, a.fn.generated = returns, types.Type{}, [2]types.Type{}, [2]types.Type{}
 	unused := a.discard(f.Body())
 	inferred := a.sendExpr(f.Body(), inner, func() types.Type { return sent })
+	returned := a.after(f.Body(), inferred)
 	a.endDiscard(unused)
 	if generates(f.Node()) == generatorYes {
 		inferred = a.generatorOf(a.fn.generated, a.arena.Void())
 	} else if !returns.IsNil() && inferred.Kind() != types.KindNever {
 		if !native.IsNil() {
-			a.tooWideLambda(native, inferred, f.Span())
+			a.tooWideLambda(native, returned, f.Span())
 		}
 		if a.reports(returnCodes) {
 			a.misreturned(subject{name: token.TextFn}, a.expand(returns), inferred, f.Body().Span())
@@ -3304,7 +3307,9 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 	a.flow.mixedResult = a.whollyMixed(f.Body(), inferred, inner)
 	a.untypedLambdaReturn(f.ReturnType(), head, a.orMixed(returns), f.Span())
 	a.release(inner)
-	return a.arena.Callable(types.CallableSpec{Form: types.Closure, Static: f.Static(), NoDiscard: a.marksNoDiscard(f.Attrs()), Pure: pure, Signature: true, Params: params, Return: a.orMixed(returns)})
+	closure := a.arena.Callable(types.CallableSpec{Form: types.Closure, Static: f.Static(), NoDiscard: a.marksNoDiscard(f.Attrs()), Pure: pure, Signature: true, Params: params, Return: a.orMixed(returns)})
+	a.sourced = heldSource(certain(closure).overflowing(returned.overflows.returnedAs(native, documented)))
+	return closure
 }
 
 func (a *Analyzer) lambdaReturns(native types.Type, head lambdaHead) (declared types.Type, documented bool) {

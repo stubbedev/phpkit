@@ -170,8 +170,11 @@ func (a *Analyzer) outWritten(p parameter, out types.Type, c callee) valued {
 	return normalized(out, a.boundNative(p.native, nil, c))
 }
 
-func (a *Analyzer) returnedNatively(c callee, returned types.Type, binds []bound) {
+func (a *Analyzer) returnedNatively(c callee, args []argument, returned types.Type, binds []bound) {
 	declared := a.boundNative(c.member.Native(), binds, c)
+	if letsOverflowIn(declared) && returnsFromCallback(c) {
+		a.sources.overflows |= calledOverflow(args)
+	}
 	native := declared
 	if a.builtin(c) && c.class == (codex.Class{}) && independent(c.returns) {
 		native = returned
@@ -299,7 +302,7 @@ func (a *Analyzer) valueOf(e ast.Expr, t types.Type, sources nativeSources, mark
 	}
 	value := normalized(t, a.nativeOf(e, t, sources, mark, s))
 	if mayOverflow(t) {
-		value = value.overflowing(a.overflowsOf(e, mark))
+		value = value.overflowing(a.overflowsOf(e, mark) | sources.overflows)
 	}
 	return value
 }

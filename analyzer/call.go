@@ -2256,7 +2256,7 @@ func (a *Analyzer) functionCalled(fn codex.Member, params []parameter, args []ar
 	call.Returns = a.functionReturn(call, args, at)
 	a.parameterOutHooks(call, codex.Class{}, args, at)
 	call.Returns = a.undeclaredReturn(c.returns, call.Returns)
-	a.returnedNatively(c, t, binds)
+	a.returnedNatively(c, args, t, binds)
 	return call
 }
 
@@ -3953,7 +3953,7 @@ func (a *Analyzer) callLookup(kind CallKind, k codex.Class, look codex.Lookup, r
 		call.Returns = a.receiverOut
 	}
 	returned := a.undeclaredReturn(c.returns, a.methodHooks(call, k, args, at))
-	a.returnedNatively(c, returned, binds)
+	a.returnedNatively(c, args, returned, binds)
 	return returned
 }
 

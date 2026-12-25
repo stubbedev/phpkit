@@ -773,7 +773,7 @@ func (a *Analyzer) callTruth(e ast.Expr, mark int, s *scope) types.Truth {
 			a.asserting.put(e.ID(), call)
 		}
 		tested := a.evaluated(target.arg, mark)
-		if !a.letsOverflowIn(target.native) {
+		if !letsOverflowIn(target.native) {
 			tested.overflows = inRange
 		}
 		relation := a.related(tested, certain(target.typ), a.flow.natively, a.relation)

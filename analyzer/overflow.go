@@ -45,6 +45,48 @@ func mayOverflow(t types.Type) bool {
 			if mayOverflow(atom.Value()) {
 				return true
 			}
+		case types.KindCallable:
+			if returned := atom.Return(); !returned.IsNil() && mayOverflow(returned) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func (o overflow) returnedAs(native types.Type, documented bool) overflow {
+	switch {
+	case !letsOverflowIn(native):
+		return inRange
+	case documented:
+		return o & overflowsNatively
+	}
+	return o
+}
+
+var givesCallbackResult = map[string]bool{
+	functionArrayMap: true, functionArrayReduce: true, functionCallUserFunc: true, functionCallUserFuncArray: true,
+	functionForwardStaticCall: true, functionForwardStaticCallArray: true,
+}
+
+func returnsFromCallback(c callee) bool {
+	return c.subject.class == token.TextNone && givesCallbackResult[c.subject.name] || types.HasTemplate(c.returns)
+}
+
+func calledOverflow(args []argument) overflow {
+	called := inRange
+	for i := range args {
+		if anyCallable(args[i].typ) {
+			called |= args[i].overflows
+		}
+	}
+	return called
+}
+
+func anyCallable(t types.Type) bool {
+	for atom := range t.Atoms() {
+		if atom.Kind() == types.KindCallable {
+			return true
 		}
 	}
 	return false
@@ -278,7 +320,12 @@ func (a *Analyzer) overflowsOf(e ast.Expr, mark int) overflow {
 		}
 		return items
 	case ast.KindCall:
+		if callee := ast.Narrow[ast.Call](e).Callee(); callee.Kind() != ast.KindConstFetch {
+			return a.evaluated(callee, mark).overflows
+		}
 		return a.calledOverflows(e, mark)
+	case ast.KindMethodCall:
+		return a.evaluated(ast.Narrow[ast.MethodCall](e).Object(), mark).overflows
 	case ast.KindBinary:
 		b := ast.Narrow[ast.Binary](e)
 		l, r := a.evaluated(b.Left(), mark), a.evaluated(b.Right(), mark)
@@ -348,8 +395,16 @@ func (a *Analyzer) repeatStaysInteger(op token.Kind, value types.Type) bool {
 	return a.staysInteger(token.Asterisk, value, a.arena.IntRange(types.Range{Max: maxArrayItems, HasMin: true, HasMax: true}))
 }
 
-func (a *Analyzer) letsOverflowIn(native types.Type) bool {
-	return native.IsNil() || !a.allOf(native, isInt)
+func letsOverflowIn(native types.Type) bool {
+	if native.IsNil() {
+		return true
+	}
+	for atom := range native.Atoms() {
+		if !isInt(atom) {
+			return true
+		}
+	}
+	return false
 }
 
 func (a *Analyzer) testedArgument(conditional types.Type, name string, s conditionSubjects) types.Type {
@@ -364,7 +419,7 @@ func (a *Analyzer) testedArgument(conditional types.Type, name string, s conditi
 	}
 	for i := range s.matched {
 		if m := &s.matched[i]; m.param.name == name {
-			return a.orOverflown(given, m.arg.overflows&overflowsTyped != 0 && a.letsOverflowIn(m.param.native))
+			return a.orOverflown(given, m.arg.overflows&overflowsTyped != 0 && letsOverflowIn(m.param.native))
 		}
 	}
 	return given

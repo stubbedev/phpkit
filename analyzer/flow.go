@@ -46,12 +46,13 @@ type flow struct {
 	uses         []variableUse
 	aliases      uint32
 	returned     []types.Type
+	overflown    overflow
 	mixed        mixedAssignments
 	mixedReturns int
 	mixedResult  bool
 	undeclared   types.Type
 	converted    types.Type
-	result       types.Type
+	result       valued
 	notes        writeNotes
 	finallies    int
 	leaving      []exitPoint
@@ -449,8 +450,8 @@ func (a *Analyzer) truthAfter(e ast.Expr) decision {
 
 func (a *Analyzer) walkBody(body ast.Block, s *scope) {
 	base, thrown, returned, mixedReturns := a.flow.base, len(a.flow.thrown), len(a.flow.returned), a.flow.mixedReturns
-	undeclared, converted, storesMixed := a.flow.undeclared, a.flow.converted, a.flow.storesMixed
-	a.flow.base, a.flow.undeclared, a.flow.converted, a.flow.storesMixed = a.covering(), types.Type{}, types.Type{}, false
+	undeclared, converted, storesMixed, overflown := a.flow.undeclared, a.flow.converted, a.flow.storesMixed, a.flow.overflown
+	a.flow.base, a.flow.undeclared, a.flow.converted, a.flow.storesMixed, a.flow.overflown = a.covering(), types.Type{}, types.Type{}, false, inRange
 	defer a.uncovered()()
 	throws := a.openThrows()
 	notes := a.flow.notes.nest()
@@ -473,23 +474,25 @@ func (a *Analyzer) walkBody(body ast.Block, s *scope) {
 	}
 	a.flow.ends, a.flow.endsFrom, a.flow.unreturned = a.flow.ends[:a.flow.endsFrom], endsFrom, a.flow.unreturned[:unreturned]
 	a.flow.mixedResult = false
-	a.flow.result = types.Type{}
+	a.flow.result = valued{}
 	if a.inClosure() || a.fn.followed {
 		ends := a.flow.returned[returned:]
 		if !s.exited && slices.ContainsFunc(ends, returnsValue) {
 			ends = ends[:len(ends)-1]
 		}
-		a.flow.result, a.flow.mixedResult = a.inferredReturn(ends), len(ends) > 0 && a.flow.mixedReturns-mixedReturns == len(a.flow.returned)-returned
+		result := a.inferredReturn(ends)
+		a.flow.mixedResult = len(ends) > 0 && a.flow.mixedReturns-mixedReturns == len(a.flow.returned)-returned
 		if a.generator() {
-			a.flow.result = a.generatorOf(a.fn.generated, a.flow.result)
+			result = a.generatorOf(a.fn.generated, result)
 		}
+		a.flow.result = certain(result).overflowing(a.flow.overflown)
 	} else {
 		a.tooWideReturn(a.flow.returned[returned:])
 		a.returnDeclaration(a.flow.returned[returned:])
 		a.generatorDeclaration()
 	}
 	a.flow.returned, a.flow.undeclared, a.flow.converted = a.flow.returned[:returned], undeclared, converted
-	a.flow.mixedReturns, a.flow.storesMixed = mixedReturns, storesMixed
+	a.flow.mixedReturns, a.flow.storesMixed, a.flow.overflown = mixedReturns, storesMixed, overflown
 	a.undeclaredThrows(thrown)
 	a.tooWideThrows(a.flow.points[throws.from:])
 	a.voidThrows(a.flow.points[throws.from:])

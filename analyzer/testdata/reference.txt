@@ -5020,6 +5020,14 @@ overflowedtests.php:237:10 redundant-condition is_int(($a + $b) | 1) is always t
 overflowedtests.php:241:12 redundant-condition is_int($a % 3) is always true
 overflowedtests.php:264:23 useless-cast (int) converts a value that is already int
 overflowedtests.php:272:12 useless-cast (int) converts a value that is already int
+overflowingclosures.php:79:9 redundant-condition is_int($one) is always true
+overflowingclosures.php:83:9 redundant-condition is_int($cast) is always true
+overflowingclosures.php:87:9 redundant-condition is_int($applied) is always true
+overflowingclosures.php:91:9 redundant-condition is_int($given) is always true
+overflowingclosures.php:95:13 redundant-condition is_int($item) is always true
+overflowingclosures.php:100:13 redundant-condition is_int($item) is always true
+overflowingclosures.php:110:9 redundant-condition is_int($unused) is always true
+overflowingclosures.php:120:1 too-wide-return-type OverflowingClosures\neverFloat never returns float, so it can be removed from the return type
 overflowingitems.php:13:9 redundant-condition is_int($items['one']) is always true
 overflowingitems.php:25:9 redundant-condition is_int($one) is always true
 overflowingitems.php:30:13 redundant-condition is_int($value) is always true

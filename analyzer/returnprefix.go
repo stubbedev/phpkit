@@ -73,7 +73,7 @@ func (a *Analyzer) follow(d declared) types.Type {
 	}
 	a.followedCalls, f.followed = sources.calls, true
 	a.body(f, body, s)
-	return a.flow.result
+	return a.flow.result.typ
 }
 
 func (a *Analyzer) enterFollowed() func() {
