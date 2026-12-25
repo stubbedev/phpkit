@@ -6294,7 +6294,6 @@ undefinedreferences.php:41:20 undefined-variable variable $k is not defined
 undefinedreferences.php:42:18 undefined-variable variable $l is not defined
 undefinedreferences.php:46:12 possibly-undefined-variable variable $m might not be defined
 undefinedreferences.php:49:11 undefined-variable variable $n is not defined
-undefinedreferences.php:67:13 undefined-variable variable $k is not defined
 undeterminedtemplates.php:14:34 unused-foreach-value foreach value $i is never read
 undeterminedtemplates.php:59:12 missing-iterable-value-type Undeterminedtemplates\U::$jobs type with no value type in iterable type array
 undeterminedtemplates.php:62:5 missing-iterable-value-type Undeterminedtemplates\U::a has parameter $config with no value type in iterable type array

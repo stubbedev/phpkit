@@ -62,6 +62,11 @@ boundtemplates.php:66:18 invalid-argument argument $value of Checks\BoundTemplat
 boundtemplates.php:69:9 unresolvable-template-type Checks\BoundTemplates\counted cannot infer its template type T from the arguments
 boundtemplates.php:69:17 invalid-argument argument $value of Checks\BoundTemplates\counted expects Countable, string given
 boundtemplates.php:70:16 invalid-argument argument $first of Checks\BoundTemplates\either expects int, string given
+boundvariables.php:27:10 undefined-variable variable $list is not defined
+boundvariables.php:28:16 undefined-variable variable $stack is not defined
+boundvariables.php:29:21 undefined-variable variable $rows is not defined
+boundvariables.php:34:17 undefined-variable variable $missing is not defined
+boundvariables.php:35:21 undefined-variable variable $type is not defined
 builtinclasses.php:2:10 duplicate-function PHP has a function strlen, so it cannot be declared
 builtinclasses.php:3:7 duplicate-declaration PHP has a class stdClass, so it cannot be declared
 builtinclasses.php:8:10 duplicate-function PHP has a function count, so it cannot be declared

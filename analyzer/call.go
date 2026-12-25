@@ -287,7 +287,7 @@ func (a *Analyzer) readsReference(d declared, i int, name string) bool {
 		return false
 	}
 	p, ok := memberParam(d.member, i, name)
-	return ok && p.Flags()&symbols.ByRef != 0 && p.Out().IsNil()
+	return ok && p.Flags()&symbols.ByRef != 0 && p.Out().IsNil() && p.Native().Kind() != types.KindMixed
 }
 
 func (a *Analyzer) refusesUndefined(d declared, i int, name string) bool {
