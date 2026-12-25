@@ -1825,6 +1825,12 @@ countedshapes.php:28:5 invalid-return-statement CountedShapes\closed returns non
 countedshapes.php:39:11 invalid-argument argument $l of CountedShapes\takes expects array{string, string, ...<string>}, list<string> given
 countedshapes.php:44:15 invalid-argument argument $l of CountedShapes\takes expects array{string, string, ...<string>}, non-empty-list<string> given
 countedshapes.php:50:15 invalid-argument argument $l of CountedShapes\takes expects array{string, string, ...<string>}, non-empty-list<string> given
+createdcontainers.php:18:9 possibly-invalid-property-assignment-value property $held of CreatedContainers\Notes expects WeakMap<CreatedContainers\Cell, string>|null, non-empty-array<mixed, 'a'>|WeakMap<CreatedContainers\Cell, string> given
+createdcontainers.php:31:10 possibly-invalid-array-offset array key $cell might have the invalid type CreatedContainers\Cell
+createdcontainers.php:51:13 possibly-invalid-array-offset array key $cell might have the invalid type CreatedContainers\Cell
+createdcontainers.php:57:10 possibly-invalid-array-offset array key $cell might have the invalid type CreatedContainers\Cell
+createdcontainers.php:57:5 invalid-array-access offset CreatedContainers\Cell accessed on WeakMap<CreatedContainers\Cell, string>|false
+createdcontainers.php:64:12 invalid-array-offset array key $cell has the invalid type CreatedContainers\Cell
 deadbranches.php:17:2 missing-iterable-value-type Deadbranches\App::g has parameter $names with no value type in iterable type array
 deadbranches.php:17:2 missing-iterable-value-type Deadbranches\App::g has parameter $z with no value type in iterable type array
 deadbranches.php:11:8 redundant-condition $c instanceof Cmd is always true

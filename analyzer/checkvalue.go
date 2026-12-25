@@ -1744,6 +1744,26 @@ func (a *Analyzer) arrayKey(array, key types.Type, dim ast.Expr) {
 	a.invalidKey(key, fits, ok, dim)
 }
 
+func (a *Analyzer) createdKey(d ast.ArrayDimFetch, container, key types.Type) {
+	if d.Dim().IsNil() || !dimRooted(d) || a.uncheckedMixed(key) || a.unknownResult(key) || !a.reports(arrayKeyCodes) || a.anyOf(container, isArray) || !a.becomesArray(container) {
+		return
+	}
+	fits, ok := a.keyFits(key)
+	if fits == acceptsNone && a.anyOf(container, isPresent) {
+		fits = acceptsSome
+	} else if fits == acceptsSome {
+		return
+	}
+	a.invalidKey(key, fits, ok, d.Dim())
+}
+
+func (a *Analyzer) becomesArray(container types.Type) bool {
+	if a.strict&StrictNulls == 0 {
+		return a.allOf(container, isFalseOrNull)
+	}
+	return a.anyOf(container, isFalseOrNull)
+}
+
 func (a *Analyzer) literalKey(key types.Type, e ast.Expr) {
 	if a.uncheckedMixed(key) || a.unknownResult(key) || !a.reports(arrayKeyCodes) {
 		return

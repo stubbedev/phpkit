@@ -2674,6 +2674,7 @@ func (a *Analyzer) dimFetchOn(d ast.ArrayDimFetch, array types.Type, s *scope) t
 	a.arrayKey(array, key, d.Dim())
 	a.coercedKey(array, key, d, s)
 	if a.creates(d.Expr()) {
+		a.createdKey(d, array, key)
 		a.provenKey(key, d.Dim().Span())
 	}
 	if a.rec != nil {
@@ -2899,6 +2900,7 @@ func (a *Analyzer) offsetWrite(d ast.ArrayDimFetch, container, key, value types.
 	}
 	container = a.openly(container)
 	a.arrayKey(container, key, d.Dim())
+	a.createdKey(d, container, key)
 	if container.Kind() == types.KindMixed {
 		if _, known := a.pathType(d.Expr(), s); !known && !a.uncheckedMixed(container) && !a.typeless(d.Array(), s) {
 			a.report(typed(MixedArrayAccess, d.Span(), offsetText(d, key, a.src.Text), container))
