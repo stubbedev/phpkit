@@ -186,6 +186,7 @@ const (
 	RepeatedAttribute
 	NotAnAttribute
 	MissingArgument
+	SkippedArgument
 	DuplicateArgument
 	DisallowedNamedArgument
 	RequiredAfterOptional
@@ -568,6 +569,7 @@ const (
 	codeRepeatedAttribute                      = "repeated-attribute"
 	codeNotAnAttribute                         = "not-an-attribute"
 	codeMissingArgument                        = "missing-argument"
+	codeSkippedArgument                        = "skipped-argument"
 	codeDuplicateArgument                      = "duplicate-argument"
 	codeDisallowedNamedArgument                = "disallowed-named-argument"
 	codeRequiredAfterOptional                  = "required-after-optional"
@@ -1319,6 +1321,7 @@ const (
 	msgRepeatedAttribute               = "#[%s] is repeated but is not repeatable"
 	msgNotAnAttribute                  = "%s is used as an attribute but is not an attribute class"
 	msgMissingArgument                 = "%s is called without its required parameter $%s"
+	msgSkippedArgument                 = "%s has no known default for its skipped parameter $%s"
 	msgDuplicateArgument               = "%s is given its parameter $%s twice"
 	msgDisallowedNamedArgument         = "%s is given %s by name, which @no-named-arguments forbids"
 	msgRequiredAfterOptional           = "required parameter $%s follows the optional $%s, which PHP %s deprecates"
@@ -1567,6 +1570,7 @@ var codeTable = [MaxCodes]codeInfo{
 	RepeatedAttribute:                      {codeRepeatedAttribute, psalmInvalidNoDiscard, 0, shapeName, msgRepeatedAttribute},
 	NotAnAttribute:                         {codeNotAnAttribute, psalmInvalidNoDiscard, 0, shapeName, msgNotAnAttribute},
 	MissingArgument:                        {codeMissingArgument, psalmTooFewArguments, 0, shapeSubjectName, msgMissingArgument},
+	SkippedArgument:                        {codeSkippedArgument, psalmTooFewArguments, 0, shapeSubjectName, msgSkippedArgument},
 	DuplicateArgument:                      {codeDuplicateArgument, psalmInvalidNamedArgument, 0, shapeSubjectName, msgDuplicateArgument},
 	DisallowedNamedArgument:                {codeDisallowedNamedArgument, psalmNamedArgumentNotAllowed, 0, shapeSubjectName, msgDisallowedNamedArgument},
 	RequiredAfterOptional:                  {codeRequiredAfterOptional, psalmDeprecatedSyntax, 0, shapeFormatted, msgRequiredAfterOptional},

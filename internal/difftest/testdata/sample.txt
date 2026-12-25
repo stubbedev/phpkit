@@ -166,6 +166,7 @@ precision invalid-attribute-target                0 / 0       100.0%
 precision repeated-attribute                      0 / 0       100.0%
 precision not-an-attribute                        0 / 0       100.0%
 precision missing-argument                        0 / 0       100.0%
+precision skipped-argument                        0 / 0       100.0%
 precision duplicate-argument                      0 / 0       100.0%
 precision disallowed-named-argument               0 / 0       100.0%
 precision required-after-optional                 0 / 0       100.0%
@@ -625,6 +626,7 @@ recall    property.overrideAttribute              0 / 0       100.0%
 recall    attribute.nonRepeatable                 0 / 0       100.0%
 recall    attribute.notAttribute                  0 / 0       100.0%
 recall    argument.missing                        0 / 0       100.0%
+recall    argument.unknownDefaultValue            0 / 0       100.0%
 recall    argument.namedNotSupported              0 / 0       100.0%
 recall    argument.duplicate                      0 / 0       100.0%
 recall    argument.named                          0 / 0       100.0%

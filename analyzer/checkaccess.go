@@ -267,7 +267,7 @@ func (a *Analyzer) initializing(receiver types.Type, native bool) initialization
 	return initializesOther
 }
 
-var namedArgumentCodes = codes(InvalidNamedArgument, MissingArgument, DuplicateArgument, DisallowedNamedArgument)
+var namedArgumentCodes = codes(InvalidNamedArgument, MissingArgument, SkippedArgument, DuplicateArgument, DisallowedNamedArgument)
 
 func callsByName(c callee, pairs []pairing, args []argument) bool {
 	return !slices.ContainsFunc(c.params, func(p parameter) bool { return p.name == token.TextNone }) &&
@@ -325,11 +325,25 @@ func (a *Analyzer) namedArguments(c callee, args []argument, pairs []pairing, at
 			a.report(Issue{Code: DuplicateArgument, Span: m.arg.span, subject: c.subject, name: m.param.name})
 		}
 	}
-	for _, p := range c.params {
-		if complete && p.flags&(symbols.Optional|symbols.Variadic) == 0 && !hasPair(pairs, p.name) {
+	last := lastPassed(c.params, pairs)
+	for i, p := range c.params {
+		switch {
+		case !complete || p.flags&symbols.Variadic != 0 || hasPair(pairs, p.name):
+		case p.flags&symbols.Optional == 0:
 			a.report(Issue{Code: MissingArgument, Span: at, subject: c.subject, name: p.name})
+		case i < last && !p.def.IsNil() && isUnknown(p.def) && a.cb.Builtin(c.member.File()):
+			a.report(Issue{Code: SkippedArgument, Span: at, subject: c.subject, name: p.name})
 		}
 	}
+}
+
+func lastPassed(params []parameter, pairs []pairing) int {
+	for i, p := range slices.Backward(params) {
+		if p.flags&symbols.Variadic == 0 && hasPair(pairs, p.name) {
+			return i
+		}
+	}
+	return 0
 }
 
 func hasPair(pairs []pairing, name string) bool {

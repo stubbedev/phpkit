@@ -4493,6 +4493,7 @@ namedouts.php:48:14 invalid-argument argument $values of PHPStan\dumpType expect
 namedouts.php:49:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-string given
 namedouts.php:50:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<string, int> given
 namedouts.php:51:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{1: 2, 2: 3} given
+namedouts.php:52:14 skipped-argument array_keys has no known default for its skipped parameter $filter_value
 namedouts.php:52:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<string> given
 namedouts.php:53:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<non-empty-string>|false given
 namedouts.php:54:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<non-empty-string>|false given
@@ -5880,6 +5881,13 @@ shapewrites.php:9:5 unwritable-property property object{a: int, b: string|null}:
 shapewrites.php:20:9 unwritable-property property object{available: bool}::$available cannot be written
 sharedproperties.php:65:55 redundant-condition $this->function instanceof Arrow_ is always true
 sharedproperties.php:85:23 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, SharedProperties\Arrow_|SharedProperties\Closure_ given
+skippedarguments.php:22:9 skipped-argument array_keys has no known default for its skipped parameter $filter_value
+skippedarguments.php:24:9 loose-function-call array_keys compares loosely unless its argument 3 is true
+skippedarguments.php:37:13 loose-function-call array_keys compares loosely unless its argument 3 is true
+skippedarguments.php:37:13 skipped-argument array_keys has no known default for its skipped parameter $filter_value
+skippedarguments.php:37:40 loose-function-call array_keys compares loosely unless its argument 3 is true
+skippedarguments.php:37:40 skipped-argument array_keys has no known default for its skipped parameter $filter_value
+skippedarguments.php:45:13 skipped-argument mt_rand has no known default for its skipped parameter $min
 spreadarity.php:7:12 too-few-arguments strlen expects at least 1 arguments, 0 given
 spreadarity.php:13:12 too-many-arguments strlen expects at most 1 arguments, 2 given
 spreadarity.php:19:12 too-few-arguments strlen expects at least 1 arguments, 0 given
@@ -6792,3 +6800,4 @@ promoteddocs.php:16:174 unused-pure-result calling Promoteddocs\R on its own has
 raisingconstructions.php:55:5 unused-pure-result calling Raisingconstructions\Plain on its own has no effect: it is pure and its result is not used
 rawgenerics.php:23:3 unused-pure-result calling Rawgenerics\EP on its own has no effect: it is pure and its result is not used
 rawgenerics.php:25:3 unused-pure-result calling Rawgenerics\EP on its own has no effect: it is pure and its result is not used
+skippedarguments.php:50:5 unused-pure-result calling open on its own has no effect: it is pure and its result is not used

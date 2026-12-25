@@ -181,7 +181,7 @@ var psalmIssueTypes = []identifier{
 	{psalmUndefinedMagicPropertyAssignment, []Code{NonExistentMagicProperty}},
 	{psalmNoInterfaceProperties, psalmNonExistentProp},
 	{psalmUndefinedConstant, []Code{NonExistentConstant, NonExistentClassConstant}},
-	{psalmTooFewArguments, []Code{TooFewArguments, MissingArgument, MismatchedPlaceholders}},
+	{psalmTooFewArguments, []Code{TooFewArguments, MissingArgument, SkippedArgument, MismatchedPlaceholders}},
 	{psalmTooManyArguments, []Code{TooManyArguments, IgnoredArgument, MismatchedPlaceholders}},
 	{psalmInvalidArgument, append([]Code{UncastableArrayValues}, psalmArgument...)},
 	{psalmInvalidScalarArgument, psalmArgument},

@@ -112,6 +112,7 @@ precision invalid-attribute-target 1.000
 precision repeated-attribute 1.000
 precision not-an-attribute 1.000
 precision missing-argument 1.000
+precision skipped-argument 1.000
 precision duplicate-argument 1.000
 precision disallowed-named-argument 1.000
 precision required-after-optional 1.000

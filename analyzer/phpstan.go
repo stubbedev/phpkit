@@ -318,6 +318,7 @@ const (
 	idAttributeNotAttribute                          = "attribute.notAttribute"
 	idArgumentNamedNotSupported                      = "argument.namedNotSupported"
 	idArgumentMissing                                = "argument.missing"
+	idArgumentUnknownDefaultValue                    = "argument.unknownDefaultValue"
 	idArgumentDuplicate                              = "argument.duplicate"
 	idArgumentNamed                                  = "argument.named"
 	idParameterRequiredAfterOptional                 = "parameter.requiredAfterOptional"
@@ -1080,6 +1081,7 @@ var phpstanIdentifiers = []identifier{
 	{idAttributeNonRepeatable, []Code{RepeatedAttribute}},
 	{idAttributeNotAttribute, []Code{NotAnAttribute}},
 	{idArgumentMissing, []Code{MissingArgument}},
+	{idArgumentUnknownDefaultValue, []Code{SkippedArgument}},
 	{idArgumentNamedNotSupported, []Code{StringKeyUnpacking}},
 	{idArgumentDuplicate, []Code{DuplicateArgument}},
 	{idArgumentNamed, []Code{DisallowedNamedArgument}},

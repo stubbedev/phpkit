@@ -2852,7 +2852,7 @@ func (a *Analyzer) callablePart(key types.Type) types.Type {
 	return ar.Union(method, ar.Object())
 }
 
-var argumentListCodes = codes(InvalidArgument, PossiblyInvalidArgument, TooFewArguments, TooManyArguments, InvalidNamedArgument, MissingArgument, DuplicateArgument)
+var argumentListCodes = codes(InvalidArgument, PossiblyInvalidArgument, TooFewArguments, TooManyArguments, InvalidNamedArgument, MissingArgument, SkippedArgument, DuplicateArgument)
 
 func (a *Analyzer) arrayAccess(k codex.Class) (codex.Class, bool) {
 	if k.Extends(token.TextArrayAccess) {
