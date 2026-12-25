@@ -1109,7 +1109,7 @@ func (a *Analyzer) calleeParams(c namedCallee) []parameter {
 }
 
 func (a *Analyzer) calleeCallable(c namedCallee, spec types.CallableSpec) types.Type {
-	spec.Pure = c.member.Doc()&codex.Pure != 0
+	spec.Purity = documentedPurity(c.member)
 	if c.class == (codex.Class{}) {
 		return a.callableFrom(spec, a.calleeParams(c), a.expand(a.functionReturnType(c.member)))
 	}

@@ -3165,6 +3165,13 @@ impossiblecases.php:172:9 loose-comparison loose comparison with ==
 impossiblecases.php:173:18 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Countable&Stringable given
 impossiblecases.php:175:9 loose-comparison loose comparison with ==
 impossiblecases.php:176:18 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, object given
+impureclosures.php:4:1 missing-parameter-type ImpureClosures\untyped has parameter $given with no type
+impureclosures.php:4:1 missing-return-type ImpureClosures\untyped has no return type
+impureclosures.php:29:23 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (Closure(): 1)|(Closure(): mixed) given
+impureclosures.php:40:23 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (Closure(): array<mixed>)|(Closure(): mixed) given
+impureclosures.php:41:15 invalid-argument argument $source of ImpureClosures\completes expects (callable(string): list<string>)|null, (Closure(): array<mixed>)|(Closure(): mixed) given
+impureclosures.php:48:23 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Closure(): mixed given
+impureclosures.php:60:23 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (Closure(): 1)|(Closure(): mixed) given
 inheriteddocs.php:27:5 incompatible-parameter-type parameter $given of InheritedDocs\Narrower::both accepts string, which does not cover the overridden int|string
 inheriteddocs.php:33:5 incompatible-return-type InheritedDocs\Narrower::rows returns array<string, int>, which the overridden list<int> does not cover
 inheriteddocs.php:45:5 incompatible-parameter-type parameter $given of InheritedDocs\Inheriting::both accepts string, which does not cover the overridden int|string
@@ -4702,7 +4709,7 @@ narrowedmixed.php:112:11 impossible-condition is_string($e) is always false
 narrowedmixed.php:104:14 unused-local-parameter Narrowedmixed\thr never uses its parameter $c
 narrowedmixed.php:119:15 invalid-argument argument $a of Narrowedmixed\takes expects array<string, int>, array<int|string, string> given
 narrowedmixed.php:123:1 missing-iterable-value-type Narrowedmixed\vals has parameter $values with no value type in iterable type iterable
-narrowedmixed.php:137:15 possibly-invalid-argument argument $c of Narrowedmixed\completes expects (callable(string): list<string>)|null, (Closure(): mixed)|null given
+narrowedmixed.php:137:15 possibly-invalid-argument argument $c of Narrowedmixed\completes expects (callable(string): list<string>)|null, (Closure(): list<mixed>)|(Closure(): mixed)|null given
 nativeoverdocmethod.php:10:40 invalid-return-statement Nativeoverdocmethod\Moment::min returns Nativeoverdocmethod\Moment, declared static(Nativeoverdocmethod\Moment)
 nativeoverdocmethod.php:12:69 invalid-argument argument $date of Nativeoverdocmethod\Moment::resolve expects Nativeoverdocmethod\Moment|null, mixed given
 negatedconditions.php:8:12 invalid-array-access offset 1 accessed on list<string>|false

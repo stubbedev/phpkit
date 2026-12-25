@@ -205,6 +205,16 @@ func (a *Analyzer) weaklyPure(m codex.Member, class codex.Class, args []argument
 	return false
 }
 
+func documentedPurity(m codex.Member) types.Purity {
+	switch {
+	case m.Doc()&codex.Pure != 0:
+		return types.Pure
+	case m.Doc()&codex.Impure != 0:
+		return types.Impure
+	}
+	return types.UnknownPurity
+}
+
 func (a *Analyzer) purityOf(m codex.Member, class codex.Class) (pure, known bool) {
 	if class == (codex.Class{}) {
 		return declaredPurity(m.Doc(), 0, false)

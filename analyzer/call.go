@@ -2282,7 +2282,7 @@ func (a *Analyzer) call(c ast.Call, s *scope) types.Type {
 	defer a.leaveCallee(a.enterCallee(c.ID()))
 	if c.Args().RestPlaceholder() {
 		a.noteCallee(Callee{Name: fn.Name()})
-		return a.callableFrom(types.CallableSpec{Form: types.Closure, Pure: fn.Doc()&codex.Pure != 0, NoDiscard: fn.Doc()&codex.NoDiscard != 0, Origin: types.CallableOrigin{Function: fn.Name()}}, params, a.expand(a.functionReturnType(fn)))
+		return a.callableFrom(types.CallableSpec{Form: types.Closure, Purity: documentedPurity(fn), NoDiscard: fn.Doc()&codex.NoDiscard != 0, Origin: types.CallableOrigin{Function: fn.Name()}}, params, a.expand(a.functionReturnType(fn)))
 	}
 	return a.recalled(c.Expr(), d, a.prefixedReturn(c.Expr(), d, a.withFailure(fn.Name(), a.invokeFunction(fn, a.retypedParams(d, params, args), args, c.Span()))), s)
 }
@@ -2321,7 +2321,7 @@ func (a *Analyzer) closureOfMethod(d declared) types.Type {
 	}
 	c := callee{receiver: d.receiver, class: d.class, callable: a.firstClass()}
 	m := d.look.Member()
-	spec := types.CallableSpec{Form: types.Closure, Static: m.Flags()&symbols.Static != 0, Pure: m.Doc()&codex.Pure != 0, NoDiscard: m.Doc()&codex.NoDiscard != 0, Origin: types.CallableOrigin{Class: d.class.Name(), Function: d.look.Name()}}
+	spec := types.CallableSpec{Form: types.Closure, Static: m.Flags()&symbols.Static != 0, Purity: documentedPurity(m), NoDiscard: m.Doc()&codex.NoDiscard != 0, Origin: types.CallableOrigin{Class: d.class.Name(), Function: d.look.Name()}}
 	return a.callableFrom(spec, a.lookupParams(d.class, d.look), a.expand(a.bind(a.memberType(d.look), nil, c)))
 }
 
@@ -4362,7 +4362,7 @@ func (a *Analyzer) closureOf(callable types.Type) types.Type {
 	}
 	return a.withElems(callable, func(params []types.Type) types.Type {
 		origin, _ := callable.Origin()
-		return a.arena.Callable(types.CallableSpec{Form: types.Closure, Pure: callable.Pure(), Signature: true, Params: params, Return: callable.Return(), Origin: origin})
+		return a.arena.Callable(types.CallableSpec{Form: types.Closure, Purity: callable.Purity(), Signature: true, Params: params, Return: callable.Return(), Origin: origin})
 	})
 }
 

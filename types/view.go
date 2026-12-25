@@ -130,9 +130,20 @@ func (t Type) Form() CallableForm {
 }
 
 func (t Type) Pure() bool         { return t.callable(callablePure) }
+func (t Type) Impure() bool       { return t.callable(callableImpure) }
 func (t Type) HasSignature() bool { return t.callable(callableSignature) }
 func (t Type) Static() bool       { return t.callable(callableStatic) }
 func (t Type) NoDiscard() bool    { return t.callable(callableNoDiscard) }
+
+func (t Type) Purity() Purity {
+	switch {
+	case t.Pure():
+		return Pure
+	case t.Impure():
+		return Impure
+	}
+	return UnknownPurity
+}
 
 func (t Type) Origin() (CallableOrigin, bool) {
 	if t.Kind() != KindCallable || t.n().e == 0 {

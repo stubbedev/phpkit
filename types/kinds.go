@@ -144,11 +144,20 @@ const (
 	Closure
 )
 
+type Purity uint8
+
+const (
+	UnknownPurity Purity = iota
+	Impure
+	Pure
+)
+
 type callableBits uint8
 
 const (
 	callableClosure callableBits = 1 << iota
 	callablePure
+	callableImpure
 	callableSignature
 	callableStatic
 	callableNoDiscard

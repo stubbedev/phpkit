@@ -3116,11 +3116,17 @@ func (a *Analyzer) enterLambda() lambdaFrame {
 	return outer
 }
 
-func (a *Analyzer) leaveLambda(outer lambdaFrame, params ast.Nodes[ast.Param], body ast.Node) bool {
-	pure := a.impurity&^leavesError == effectless && !a.impureSyntax(params, body)
+func (a *Analyzer) leaveLambda(outer lambdaFrame, params ast.Nodes[ast.Param], body ast.Node) types.Purity {
+	purity := types.UnknownPurity
+	switch {
+	case a.impureSyntax(params, body):
+		purity = types.Impure
+	case a.impurity&^leavesError == effectless:
+		purity = types.Pure
+	}
 	a.assigning, a.handed = outer.assigning, outer.handed
 	a.fn.pure, a.impurity, a.fn.lambda, a.fn.exit, a.fn.effects = outer.pure, outer.impurity, outer.lambda, outer.exit, outer.effects
-	return pure
+	return purity
 }
 
 func (a *Analyzer) closure(c ast.Closure, s *scope) types.Type {
@@ -3282,7 +3288,10 @@ func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (valued, []v
 	}
 	a.body(f, c.Body(), inner)
 	a.capturedGiven = f.given
-	pure := a.leaveLambda(outer, c.Params(), c.Body().Node()) && len(cl.refs) == 0
+	purity := a.leaveLambda(outer, c.Params(), c.Body().Node())
+	if len(cl.refs) > 0 {
+		purity = types.Impure
+	}
 	overflows := a.flow.result.overflows.returnedAs(native, documented)
 	if !native.IsNil() && generates(c.Node()) != generatorYes && !a.flow.result.typ.IsNil() && returnsValue(a.flow.result.typ) {
 		a.tooWideLambda(native, a.flow.result, c.Span())
@@ -3307,7 +3316,7 @@ func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (valued, []v
 	if !documented {
 		returns = a.lambdaReturn(returns, a.flow.result.typ)
 	}
-	closure := a.arena.Callable(types.CallableSpec{Form: types.Closure, Static: c.Static(), NoDiscard: a.marksNoDiscard(c.Attrs()), Pure: pure, Signature: true, Params: params, Return: a.orMixed(returns)})
+	closure := a.arena.Callable(types.CallableSpec{Form: types.Closure, Static: c.Static(), NoDiscard: a.marksNoDiscard(c.Attrs()), Purity: purity, Signature: true, Params: params, Return: a.orMixed(returns)})
 	return certain(closure).overflowing(overflows), end
 }
 
@@ -3367,13 +3376,13 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 	a.fn.returns, a.fn.declared, a.fn.yields, a.fn.generated, a.fn.head = enclosing.returns, enclosing.declared, enclosing.yields, enclosing.generated, enclosing.head
 	a.flow.base = base
 	a.closeThrows(throws)
-	pure := a.leaveLambda(outer, f.Params(), f.Body().Node())
+	purity := a.leaveLambda(outer, f.Params(), f.Body().Node())
 	a.flow.mixedResult = a.whollyMixed(f.Body(), inferred, inner)
 	a.untypedLambdaReturn(f.ReturnType(), head, a.orMixed(returns), f.Span())
 	a.noteLeft(f.Expr(), a.lentFirst(f.Params(), f.Body().Node()), inner)
 	a.arrowHandled(f, inner, s)
 	a.release(inner)
-	closure := a.arena.Callable(types.CallableSpec{Form: types.Closure, Static: f.Static(), NoDiscard: a.marksNoDiscard(f.Attrs()), Pure: pure, Signature: true, Params: params, Return: a.orMixed(returns)})
+	closure := a.arena.Callable(types.CallableSpec{Form: types.Closure, Static: f.Static(), NoDiscard: a.marksNoDiscard(f.Attrs()), Purity: purity, Signature: true, Params: params, Return: a.orMixed(returns)})
 	a.sourced = heldSource(certain(closure).overflowing(returned.overflows.returnedAs(native, documented)))
 	return closure
 }

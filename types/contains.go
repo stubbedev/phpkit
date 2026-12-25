@@ -949,7 +949,7 @@ func (c *Checker) inCallable(y, x Type) bool {
 	default:
 		return false
 	}
-	if y.Form() == Closure && x.Form() != Closure || y.Pure() && !x.Pure() || y.Static() && !x.Static() {
+	if y.Form() == Closure && x.Form() != Closure || y.Pure() && !x.Pure() || y.Impure() && x.Pure() || y.Static() && !x.Static() {
 		return false
 	}
 	if !y.HasSignature() {

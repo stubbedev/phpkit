@@ -54,7 +54,7 @@ type ParamSpec struct {
 
 type CallableSpec struct {
 	Form      CallableForm
-	Pure      bool
+	Purity    Purity
 	Static    bool
 	Signature bool
 	NoDiscard bool
@@ -479,7 +479,7 @@ func (a *Arena) Callable(c CallableSpec) Type {
 	for _, b := range [...]struct {
 		set bool
 		bit callableBits
-	}{{c.Form == Closure, callableClosure}, {c.Pure, callablePure}, {c.Signature, callableSignature}, {c.Static, callableStatic}, {c.NoDiscard, callableNoDiscard}} {
+	}{{c.Form == Closure, callableClosure}, {c.Purity == Pure, callablePure}, {c.Purity == Impure, callableImpure}, {c.Signature, callableSignature}, {c.Static, callableStatic}, {c.NoDiscard, callableNoDiscard}} {
 		if b.set {
 			bits |= b.bit
 		}

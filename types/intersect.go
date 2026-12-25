@@ -196,9 +196,9 @@ func (c *Checker) refine(dst *Arena, x, y Type) (Type, bool) {
 		}
 		return dst.Import(y), true
 	case xk == KindCallable && yk == KindCallable && !x.HasSignature() && !y.HasSignature():
-		return dst.Callable(CallableSpec{Form: max(x.Form(), y.Form()), Pure: x.Pure() || y.Pure(), Static: x.Static() || y.Static()}), true
+		return dst.Callable(CallableSpec{Form: max(x.Form(), y.Form()), Purity: max(x.Purity(), y.Purity()), Static: x.Static() || y.Static()}), true
 	case xk == KindCallable && yk == KindCallable && !y.HasSignature():
-		return dst.refineCallable(x, CallableSpec{Form: y.Form(), Pure: y.Pure(), Static: y.Static()}), true
+		return dst.refineCallable(x, CallableSpec{Form: y.Form(), Purity: y.Purity(), Static: y.Static()}), true
 	case xk == KindCallable && yk == KindString:
 		if x.Form() == Closure {
 			return dst.Never(), true
@@ -234,7 +234,7 @@ func (c *Checker) refine(dst *Arena, x, y Type) (Type, bool) {
 
 func (a *Arena) refineCallable(signature Type, with CallableSpec) Type {
 	with.Form = max(with.Form, signature.Form())
-	with.Pure = with.Pure || signature.Pure()
+	with.Purity = max(with.Purity, signature.Purity())
 	with.Static = with.Static || signature.Static()
 	return a.rebuildSignature(a.Import(signature), with, sameParam, sameParam)
 }
