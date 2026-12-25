@@ -68,6 +68,8 @@ func (m *membership) holds(t types.Type, v value) bool {
 		return false
 	case types.KindTemplate:
 		return m.holds(t.Bound(), v)
+	case types.KindRecursive:
+		return m.holds(types.NewArena().Unfold(t), v)
 	case types.KindIntersection:
 		for part := range t.Elems() {
 			if !m.holds(part, v) {
