@@ -509,3 +509,9 @@ psalm vendor/guzzlehttp/psr7/src/MessageTrait.php 173 MixedPropertyTypeCoercion 
 psalm vendor/guzzlehttp/psr7/src/MessageTrait.php 176 MixedPropertyTypeCoercion trimmedheaders.php
 psalm vendor/symfony/uid/BinaryUtil.php 87 MixedArrayOffset mappeddigits.php
 psalm vendor/symfony/uid/BinaryUtil.php 87 MixedArrayTypeCoercion mappeddigits.php
+psalm vendor/symfony/console/Application.php 734 MixedArgumentTypeCoercion numberedcommands.php
+psalm vendor/symfony/console/Application.php 737 MixedArgumentTypeCoercion numberedcommands.php
+psalm vendor/guzzlehttp/guzzle/src/Handler/CurlMultiHandler.php 216 MixedArgumentTypeCoercion handleroptions.php
+psalm vendor/guzzlehttp/guzzle/src/Handler/CurlMultiHandler.php 224 MixedArgumentTypeCoercion handleroptions.php
+psalm vendor/symfony/routing/Matcher/Dumper/CompiledUrlMatcherDumper.php 149 MixedArgumentTypeCoercion exportedroutes.php
+psalm vendor/symfony/routing/Matcher/Dumper/CompiledUrlMatcherDumper.php 161 MixedArgumentTypeCoercion exportedroutes.php
