@@ -63,7 +63,7 @@ func (a *Analyzer) uninitializedProperties(k codex.Class, members ast.Nodes[ast.
 			a.breach(UninitializedProperty, memberHead(m), msgUninitializedProperty, k.Name(), m.Name())
 		case declared:
 			a.breach(UnsetProperty, memberHead(m), msgUninitializedProperty, k.Name(), m.Name())
-		case constructed && (look.Visibility() != symbols.Private || look.Declaring().Kind() == symbols.Trait):
+		case look.Visibility() != symbols.Private || look.Declaring().Kind() == symbols.Trait:
 			a.breach(UnsetProperty, head, msgUninitializedProperty, k.Name(), m.Name())
 		}
 	}

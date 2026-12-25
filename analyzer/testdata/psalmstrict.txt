@@ -265,6 +265,12 @@ heldoffsets.php:41:13 mixed-assignment [$a, , $b] takes a value whose type is un
 inferredholders.php:23:9 mixed-assignment $job->backoff takes a value whose type is unknown
 inferredholders.php:29:9 mixed-assignment $job->backoff takes a value whose type is unknown
 inferredholders.php:36:13 mixed-assignment $job->next->backoff takes a value whose type is unknown
+inheritedunset.php:7:28 missing-type-arguments InheritedUnset\Printer::$output type with generic ArrayObject but no type arguments
+inheritedunset.php:9:26 missing-type-arguments InheritedUnset\Printer::$hidden type with generic ArrayObject but no type arguments
+inheritedunset.php:11:5 missing-type-arguments InheritedUnset\Printer::print has parameter $output with generic ArrayObject but no type arguments
+inheritedunset.php:28:5 missing-override-attribute method InheritedUnset\Counting::printed() overrides an inherited member but is not marked #[Override]
+inheritedunset.php:26:1 unset-property property InheritedUnset\Counting::$output has no default value and the constructor does not always set it
+inheritedunset.php:41:5 missing-override-attribute method InheritedUnset\Named::printed() overrides an inherited member but is not marked #[Override]
 instantiatedobjects.php:51:16 mixed-method-call method __construct() called on object
 instantiatedobjects.php:56:42 mixed-method-call method __construct() called on object
 instantiatedobjects.php:62:16 mixed-method-call method __construct() called on object{a: int}

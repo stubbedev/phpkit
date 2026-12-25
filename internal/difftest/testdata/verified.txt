@@ -37,3 +37,8 @@ psalm vendor/laravel/framework/src/Illuminate/Http/Resources/JsonApi/Concerns/Re
 psalm vendor/laravel/framework/src/Illuminate/Support/Stringable.php 352 invalid-return-declaration splitoffsets.php
 psalm vendor/laravel/framework/src/Illuminate/Collections/Arr.php 880 mixed-argument-coercion untypedcallback.php
 psalm vendor/laravel/framework/src/Illuminate/Collections/Arr.php 882 mixed-argument-coercion untypedcallback.php
+psalm vendor/symfony/console/Descriptor/JsonDescriptor.php 20 unset-property describedoutput.php
+psalm vendor/symfony/console/Descriptor/MarkdownDescriptor.php 22 unset-property describedoutput.php
+psalm vendor/symfony/console/Descriptor/ReStructuredTextDescriptor.php 23 unset-property describedoutput.php
+psalm vendor/symfony/console/Descriptor/TextDescriptor.php 22 unset-property describedoutput.php
+psalm vendor/symfony/console/Descriptor/XmlDescriptor.php 20 unset-property describedoutput.php
