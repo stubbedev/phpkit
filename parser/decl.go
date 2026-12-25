@@ -448,6 +448,14 @@ func (p *parser) reservedName(n ast.Name, role string) {
 	}
 }
 
+func (p *parser) adaptedName(n ast.Name) {
+	if p.version >= token.PHP80 {
+		p.reservedName(n, roleTrait)
+	} else {
+		p.classReferenceName(n)
+	}
+}
+
 func (p *parser) declaredClassName(name ast.Identifier, role string) {
 	p.classes++
 	if text := name.Span().Text(p.src); token.IsReservedClassName(text, p.version) {
@@ -768,17 +776,16 @@ func (p *parser) adaptation() ast.TraitAdaptation {
 	var d ast.TraitAdaptationData
 	if n := p.nameTokens(); n > 0 && p.peekAt(n) == token.DoubleColon {
 		d.Trait = p.name()
-		if p.version >= token.PHP80 {
-			p.reservedName(d.Trait, roleTrait)
-		} else {
-			p.classReferenceName(d.Trait)
-		}
+		p.adaptedName(d.Trait)
 		p.next()
 	}
 	d.Method = p.memberName()
 	switch {
 	case p.accept(token.InsteadOf):
-		d.InsteadOf = p.declaredNames(roleTrait)
+		d.InsteadOf = p.names()
+		for _, n := range d.InsteadOf.All() {
+			p.adaptedName(n)
+		}
 	case p.expect(token.As):
 		if k := p.peek(); isModifier(k) && k != token.Var {
 			d.Modifier = p.modifier()

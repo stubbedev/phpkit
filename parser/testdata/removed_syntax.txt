@@ -35,3 +35,6 @@
 "<?php #[A($x)] class C {}" 7.4 7.4
 "<?php #[A(new class {})] class C {}" 7.4 7.4
 "<?php function f() { static $a; if ($b) { static $a = 1; } }" 7.4 8.2
+"<?php class A { use T { T::a insteadof parent; } }" 7.4 7.4
+"<?php class A { use T { T::a insteadof B, namespace\\self; } }" 7.4 7.4
+"<?php class A { use T { self::a as b; } }" 7.4 7.4
