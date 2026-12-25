@@ -37,6 +37,8 @@ instanceoftargets.php:37:24 invalid-instanceof $ni is int|null, which instanceof
 instanceoftargets.php:38:24 invalid-instanceof $b is bool, which instanceof cannot test against
 instanceoftargets.php:40:24 invalid-instanceof $sh is array{a: int, b: string}, which instanceof cannot test against
 instanceoftargets.php:41:24 undefined-variable variable $undef is not defined
+issetorder.php:3:1 missing-iterable-value-type Strict\Issetorder\assigned has parameter $b with no value type in iterable type array
+issetorder.php:3:79 redundant-isset $name in isset() is always set and never null
 iterablekeys.php:21:11 invalid-argument argument $rows of Strict\Iterablekeys\keyed expects iterable<array-key, string>, iterable<string> given
 iterables.php:23:10 invalid-argument argument $rows of Strict\Iterables\rows expects iterable<int, string>, Traversable<int, int> given
 iterables.php:24:10 invalid-argument argument $rows of Strict\Iterables\rows expects iterable<int, string>, iterable<mixed> given

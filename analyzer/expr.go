@@ -312,16 +312,13 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 		a.instanceTarget(i.Class(), target.source)
 		return ar.Bool()
 	case ast.KindIsset:
-		outer, whole := a.enterExistenceTest(), a.testedWhole
-		vars := ast.Narrow[ast.Isset](e).Vars()
-		for _, v := range vars.All() {
+		all, whole := alwaysSet, a.testedWhole
+		for _, v := range ast.Narrow[ast.Isset](e).Vars().All() {
+			outer := a.enterExistenceTest()
 			a.testedWhole = v.ID()
 			a.expr(v, s)
-		}
-		a.testedWhole = whole
-		a.leaveUndefinedRead(outer)
-		all := alwaysSet
-		for _, v := range vars.All() {
+			a.testedWhole = whole
+			a.leaveUndefinedRead(outer)
 			switch found := a.checkSet(v, issetCheck, s); {
 			case found == neverSet:
 				all = neverSet

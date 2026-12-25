@@ -826,6 +826,10 @@ includedbuffers.php:26:5 possibly-invalid-return-statement IncludedBuffers\requi
 includedbuffers.php:34:5 possibly-invalid-return-statement IncludedBuffers\evaluated returns string|false, declared string
 inheritedmagic.php:6:2 missing-iterable-value-type Agreed\Inheritedmagic\I::__debugInfo return type with no value type in iterable type array
 inheritedmagic.php:8:24 missing-iterable-value-type Agreed\Inheritedmagic\B::__debugInfo return type with no value type in iterable type array
+issetorder.php:3:66 missing-iterable-value-type Agreed\Issetorder\rbp has parameter $b with no value type in iterable type array
+issetorder.php:6:91 redundant-isset $y->z in isset() is always set and never null
+issetorder.php:11:128 impossible-isset $u in isset() is never set
+issetorder.php:11:132 impossible-isset $u->z in isset() is never set
 itemcallbacks.php:5:1 missing-iterable-value-type Agreed\Itemcallbacks\a has parameter $m with no value type in iterable type array
 itemcallbacks.php:7:12 invalid-argument argument $callback of array_map expects (callable(mixed): string)|null, Closure(string): string given
 itemcallbacks.php:8:2 unused-pure-result calling array_map on its own has no effect: it is pure and its result is not used
