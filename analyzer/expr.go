@@ -703,7 +703,7 @@ func (a *Analyzer) assignedValue(as ast.Assign, s *scope) types.Type {
 	}
 	a.refersToResult(as, s)
 	if as.ByRef() {
-		outer := a.silence(createdOffsetCodes.union(codes(MixedArrayAccess)))
+		outer := a.silence(createdOffsetCodes)
 		defer func() { a.silent = outer }()
 	}
 	switch as.Target().Kind() {
