@@ -5,6 +5,7 @@ import (
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
@@ -24,19 +25,46 @@ func (a *Analyzer) leaks(c codex.Code, at ast.Span) {
 }
 
 func (a *Analyzer) overrideThrows(o *overriding) {
-	if !a.reports(codes(UncaughtError)) || constructor(o.look.Member()) {
+	if a.reports(codes(UncaughtError)) && !constructor(o.look.Member()) {
+		a.throwsInstead(a.inheritedThrows(o.look), a.inheritedThrows(o.prototype.look), o.head, subject{class: o.k.Name(), name: o.look.Name()}, subject{class: o.owner.Name(), name: o.prototype.look.Name()})
+	}
+}
+
+func (a *Analyzer) overrideHookThrows(k codex.Class, head ast.Span) {
+	if !a.reports(codes(UncaughtError)) {
 		return
 	}
+	for look := range k.Members() {
+		m := look.Member()
+		if m.Kind() != symbols.Property || m.Body()&codex.HookedProperty == 0 {
+			continue
+		}
+		at := head
+		if look.Declaring() == k.Decl() {
+			at = memberHead(m)
+		}
+		for inherited := range a.prototypes(k, m) {
+			if inherited.Member() == m {
+				continue
+			}
+			for _, hook := range [...]hookKind{getHook, setHook} {
+				a.throwsInstead(hook.of(m), hook.of(inherited.Member()), at, memberSubject(k.Name(), m), memberSubject(inherited.Declaring().Name(), inherited.Member()))
+			}
+		}
+	}
+}
+
+func (a *Analyzer) throwsInstead(own, inherited codex.Code, at ast.Span, by, instead any) {
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
-	for t := range a.inheritedThrows(o.prototype.look).Throws() {
+	for t := range inherited.Throws() {
 		a.typeBuf = append(a.typeBuf, a.expand(a.arena.Import(t)))
 	}
 	promised := a.typeBuf[mark:]
-	for t := range a.inheritedThrows(o.look).Throws() {
+	for t := range own.Throws() {
 		for atom := range a.expand(a.arena.Import(t)).Atoms() {
 			if atom.Kind() != types.KindVoid && !a.declares(promised, atom) {
-				a.breach(UncaughtError, o.head, msgThrowsInstead, subject{class: o.k.Name(), name: o.look.Name()}, atom, subject{class: o.owner.Name(), name: o.prototype.look.Name()})
+				a.breach(UncaughtError, at, msgThrowsInstead, by, atom, instead)
 			}
 		}
 	}

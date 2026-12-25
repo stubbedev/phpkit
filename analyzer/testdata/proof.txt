@@ -1125,6 +1125,15 @@ throwingdestructors.php:30:40 uncaught-error ValueError can be thrown here, and 
 throwingdestructors.php:31:42 uncaught-error DivisionByZeroError can be thrown here, and nothing catches or declares it
 throwingdestructors.php:32:1 void-without-effects ThrowingDestructors\dropped returns nothing and has no effects
 throwingdestructors.php:33:26 unused-pure-result calling ThrowingDestructors\Child on its own has no effect: it is pure and its result is not used
+throwinghookoverrides.php:32:16 uninitialized-property property ThrowingHookOverrides\Failing::$written has no default value and the constructor does not always set it
+throwinghookoverrides.php:27:16 uncaught-error property ThrowingHookOverrides\Failing::$size can throw RuntimeException, which property ThrowingHookOverrides\Base::$size does not declare
+throwinghookoverrides.php:32:16 uncaught-error property ThrowingHookOverrides\Failing::$written can throw RuntimeException, which property ThrowingHookOverrides\Base::$written does not declare
+throwinghookoverrides.php:29:9 get-hook-no-read the get hook of non-virtual property ThrowingHookOverrides\Failing::$size does not read its value
+throwinghookoverrides.php:34:9 get-hook-no-read the get hook of non-virtual property ThrowingHookOverrides\Failing::$written does not read its value
+throwinghookoverrides.php:42:24 get-hook-no-read the get hook of non-virtual property ThrowingHookOverrides\Narrower::$size does not read its value
+throwinghookoverrides.php:58:1 uncaught-error property ThrowingHookOverrides\Traited::$size can throw RuntimeException, which property ThrowingHookOverrides\Sized::$size does not declare
+throwinghookoverrides.php:71:1 uncaught-error property ThrowingHookOverrides\Adopting::$size can throw RuntimeException, which property ThrowingHookOverrides\Sized::$size does not declare
+throwinghookoverrides.php:76:9 uncaught-error property ThrowingHookOverrides\Constructed::$size can throw LogicException, which property ThrowingHookOverrides\Sized::$size does not declare
 throwinghooks.php:30:16 uninitialized-property property ThrowingHooks\Hooked::$both has no default value and the constructor does not always set it
 throwinghooks.php:9:16 uninitialized-property property ThrowingHooks\Hooked::$read has no default value and the constructor does not always set it
 throwinghooks.php:32:9 get-hook-no-read the get hook of non-virtual property ThrowingHooks\Hooked::$both does not read its value
