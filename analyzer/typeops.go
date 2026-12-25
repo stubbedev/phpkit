@@ -396,7 +396,7 @@ func (a *Analyzer) atomAccepted(declared, atom, given types.Type) acceptance {
 		return acceptsNone
 	case a.opaquelyAccepted(declared, atom), a.strict&StrictMaybes == 0 && a.maybeAccepted(declared, atom):
 		return acceptsSome
-	case atom.Oversized() && a.maybeAccepted(declared, atom):
+	case atom.Oversized() && !a.infersFromValidParts() && a.maybeAccepted(declared, atom):
 		return acceptsAll
 	}
 	return acceptsNone

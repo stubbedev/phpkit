@@ -624,6 +624,7 @@ openshapes.php:75:9 invalid-return-declaration OpenShapes\Options::sealed declar
 overfedcallables.php:21:16 too-many-arguments (Closure(): true)|callable expects at most 0 arguments, 1 given
 overfedcallables.php:28:16 too-many-arguments (Closure(object): bool)|Closure expects at most 1 arguments, 2 given
 overfedcallables.php:33:16 too-many-arguments Closure|PsalmStrict\OverfedCallables\Sequence expects at most 0 arguments, 2 given
+oversizedlists.php:15:9 invalid-property-assignment-value property $callbacks of PsalmStrict\OversizedLists\Table expects array<callable>, non-empty-list<'strlen'|null> given
 partlyarrayoperands.php:8:10 invalid-operand + on int|list<int> and 1
 partlyarrayoperands.php:9:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
 partlyarrayoperands.php:9:12 invalid-argument argument $string of strlen expects string, int given
