@@ -4351,7 +4351,14 @@ func (a *Analyzer) withinHierarchyOf(k codex.Class) bool {
 
 func (a *Analyzer) closureOf(callable types.Type) types.Type {
 	if callable.Kind() != types.KindCallable || !callable.HasSignature() {
-		return a.firstClass()
+		if a.infersFromValidParts() || a.allOf(callable, onlyClosure) {
+			return a.firstClass()
+		}
+		return a.arena.Callable(types.CallableSpec{
+			Form: types.Closure, Signature: true,
+			Params: []types.Type{a.arena.Param(types.ParamSpec{Type: a.arena.Mixed(types.MixedAny), Variadic: true})},
+			Return: a.arena.Mixed(types.MixedAny),
+		})
 	}
 	return a.withElems(callable, func(params []types.Type) types.Type {
 		origin, _ := callable.Origin()
@@ -4368,7 +4375,7 @@ func (a *Analyzer) closureFromCallable(k codex.Class, look codex.Lookup, args []
 	for atom := range args[0].typ.Atoms() {
 		closure, ok := a.closureOfCallable(atom)
 		if !ok {
-			return types.Type{}, false
+			closure = a.closureOf(atom)
 		}
 		a.typeBuf = append(a.typeBuf, closure)
 	}
@@ -4377,7 +4384,7 @@ func (a *Analyzer) closureFromCallable(k codex.Class, look codex.Lookup, args []
 
 func (a *Analyzer) closureOfCallable(atom types.Type) (types.Type, bool) {
 	if atom.Kind() == types.KindCallable {
-		return a.closureOf(atom), atom.HasSignature()
+		return a.closureOf(atom), atom.HasSignature() || !onlyClosure(atom)
 	}
 	c, ok := a.namedCallee(atom)
 	if !ok {

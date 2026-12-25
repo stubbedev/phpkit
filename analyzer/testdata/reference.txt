@@ -4988,6 +4988,16 @@ offsetincrements.php:12:33 invalid-argument argument $values of PHPStan\dumpType
 offsetincrements.php:13:7 non-boolean-condition if expects a boolean, int|string given
 offsetincrements.php:13:25 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array<int, int>|non-empty-array<int, string> given
 offsetincrements.php:14:54 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array<int, int>|non-empty-array<int, string> given
+opaqueclosures.php:28:14 invalid-argument argument $source of OpaqueClosures\suggests expects array<string>|(Closure(int): list<string>), Closure(mixed ...): mixed given
+opaqueclosures.php:29:12 invalid-argument argument $source of OpaqueClosures\counts expects Closure(int): int, Closure(mixed ...): mixed given
+opaqueclosures.php:30:12 invalid-argument argument $source of OpaqueClosures\counts expects Closure(int): int, Closure(mixed ...): mixed given
+opaqueclosures.php:35:14 possibly-invalid-argument argument $source of OpaqueClosures\suggests expects array<string>|(Closure(int): list<string>), array<string>|(Closure(mixed ...): mixed) given
+opaqueclosures.php:37:16 invalid-argument argument $source of OpaqueClosures\counts expects Closure(int): int, Closure(mixed ...): mixed given
+opaqueclosures.php:38:16 invalid-argument argument $source of OpaqueClosures\counts expects Closure(int): int, Closure(mixed ...): mixed given
+opaqueclosures.php:41:16 invalid-argument argument $source of OpaqueClosures\counts expects Closure(int): int, Closure(mixed ...): mixed given
+opaqueclosures.php:43:46 invalid-argument argument $callback of Closure::fromCallable expects callable, mixed given
+opaqueclosures.php:43:23 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Closure(mixed ...): mixed given
+opaqueclosures.php:44:23 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 opencompounds.php:5:34 invalid-offset-write offset 0 cannot be written to array<string>|T
 opencompounds.php:5:34 mixed-array-access offset 0 accessed on mixed
 opencompounds.php:5:34 invalid-operand + on mixed and 1
