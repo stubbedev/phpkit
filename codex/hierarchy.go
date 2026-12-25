@@ -156,7 +156,8 @@ func (c *Codebase) Lift(dst *types.Arena, named types.Type, ancestor string) (ty
 	}
 	args, ok := k.ArgsOf(ancestor)
 	if !ok {
-		return types.Type{}, false
+		original, aliased := c.Aliased(ancestor)
+		return named, aliased && strings.EqualFold(k.Name(), original)
 	}
 	lifted := make([]types.Type, len(args))
 	for i, arg := range args {

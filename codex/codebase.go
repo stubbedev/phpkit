@@ -952,11 +952,33 @@ func (k Class) Ancestors() iter.Seq[ClassLike] {
 }
 
 func (k Class) Extends(name string) bool {
-	return strings.EqualFold(k.Name(), name) || k.c.ancestorIndex(name) != ownClass
+	if strings.EqualFold(k.Name(), name) || k.c.ancestorIndex(name) != ownClass {
+		return true
+	}
+	original, aliased := k.c.cb.Aliased(name)
+	return aliased && k.Extends(original)
+}
+
+func (k Class) ancestorIndex(name string) int {
+	if i := k.c.ancestorIndex(name); i != ownClass {
+		return i
+	}
+	if original, ok := k.c.cb.Aliased(name); ok {
+		return k.c.ancestorIndex(original)
+	}
+	return ownClass
+}
+
+func (c *Codebase) Aliased(name string) (string, bool) {
+	k, ok := c.Class(name)
+	if !ok || strings.EqualFold(k.Name(), lexer.TrimLeadingSeparator(name)) {
+		return token.TextNone, false
+	}
+	return k.Name(), true
 }
 
 func (k Class) ArgsOf(ancestorName string) ([]types.Type, bool) {
-	i := k.c.ancestorIndex(ancestorName)
+	i := k.ancestorIndex(ancestorName)
 	if i == ownClass {
 		return nil, false
 	}
@@ -965,7 +987,7 @@ func (k Class) ArgsOf(ancestorName string) ([]types.Type, bool) {
 }
 
 func (k Class) ArgOf(dst *types.Arena, ancestorName string, template types.Type) types.Type {
-	i := k.c.ancestorIndex(ancestorName)
+	i := k.ancestorIndex(ancestorName)
 	if i == ownClass {
 		return template
 	}

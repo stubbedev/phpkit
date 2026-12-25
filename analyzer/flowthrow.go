@@ -161,7 +161,7 @@ func (a *Analyzer) escapeCatches(t ast.Try, p throwPoint, throwable types.Type) 
 			if _, known := a.classNamed(r.Name); !known {
 				continue
 			}
-			caught := a.arena.Named(r.Name, types.Exact)
+			caught := a.referred(r)
 			catchesAll = catchesAll || a.check.Contains(caught, throwable)
 			p = a.removeCaught(p, caught)
 		}
@@ -615,7 +615,7 @@ func (a *Analyzer) deadCatches(t ast.Try, points []throwPoint) unreachable {
 			if _, known := a.classNamed(r.Name); !known {
 				reached = true
 			}
-			a.typeBuf = append(a.typeBuf, a.arena.Named(r.Name, types.Exact))
+			a.typeBuf = append(a.typeBuf, a.referred(r))
 		}
 		cl := catchClause{past: a.typeBuf[mark:clause], caught: a.typeBuf[clause:]}
 		cl.thrown = !a.declares(cl.past, throwable) && (a.flow.anything || a.remain(cl.past, points))

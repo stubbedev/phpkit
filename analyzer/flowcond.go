@@ -254,7 +254,7 @@ func (a *Analyzer) instanceTruth(i ast.InstanceOf, mark int) types.Truth {
 		if _, ok := a.classNamed(ref.Name); !ok {
 			return types.MaybeTruthy
 		}
-		return a.relation(operand, a.arena.Named(ref.Name, ref.Late))
+		return a.relation(operand, a.referred(ref))
 	}
 	class, _ := a.evaluatedType(i.Class(), mark)
 	object, certain := a.classObject(class)

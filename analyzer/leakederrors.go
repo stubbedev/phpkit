@@ -222,7 +222,7 @@ func (w *leakWalk) catch(c ast.Catch, thrown []string) (caughtError, []string) {
 		if !ok {
 			continue
 		}
-		t := w.a.arena.Named(r.Name, types.Exact)
+		t := w.a.referred(r)
 		if name, ok := w.errorNamed(t); ok {
 			caught.errors = append(caught.errors, name)
 		}

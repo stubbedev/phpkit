@@ -75,6 +75,9 @@ func (c *Codebase) expandAtom(dst *types.Arena, atom types.Type, e expansion) (t
 	case types.KindOperator:
 		return c.operator(dst, atom, e)
 	case types.KindNamed:
+		if original, ok := c.Aliased(atom.Class()); ok {
+			return dst.WithClass(atom, original), true
+		}
 		return c.namedConstant(dst, atom)
 	case types.KindShape:
 		return c.constKeyed(dst, atom)

@@ -3047,6 +3047,293 @@ capturedreferences.php:42:9 unread-variable variable $unset is never read
 capturedreferences.php:43:9 unread-variable variable $created is never read
 capturedreferences.php:47:9 unread-variable variable $again is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+7:33 Renamed::class => ClassAliases\Renamed::class
+9:33 enforced public int $value = 1
+14:17 self::class => ClassAliases\Original::class
+14:30 static::class => class-string<static(ClassAliases\Original)>
+14:16 [self::class, static::class] => array{ClassAliases\Original::class, class-string<static(ClassAliases\Original)>}
+14:9 scope 
+18:13 Original::class => ClassAliases\Original::class
+18:30 'ClassAliases\Renamed' => 'ClassAliases\\Renamed'
+18:1 class_alias(Original::class, 'ClassAliases\Renamed') => bool
+18:1 enforced class_alias(Original::class, 'ClassAliases\Renamed')
+18:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+19:13 Renamed::class => ClassAliases\Renamed::class
+19:29 'ClassAliases\RenamedTwice' => 'ClassAliases\\RenamedTwice'
+19:1 class_alias(Renamed::class, 'ClassAliases\RenamedTwice') => bool
+19:1 enforced class_alias(Renamed::class, 'ClassAliases\RenamedTwice')
+19:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+26:34 parent::class => ClassAliases\Original::class
+26:18 fn(): string => parent::class => pure-Closure(): ClassAliases\Original::class
+26:9 $arrow = fn(): string => parent::class => pure-Closure(): ClassAliases\Original::class
+26:9 scope $this: $this(ClassAliases\Child)
+28:20 parent::class => ClassAliases\Original::class
+28:13 scope $this: $this(ClassAliases\Child)
+27:20 function (): string {
+            return parent::class;
+        } => pure-Closure(): ClassAliases\Original::class
+27:9 $closure = function (): string {
+            return parent::class;
+        } => pure-Closure(): ClassAliases\Original::class
+27:9 scope $this: $this(ClassAliases\Child), $arrow: pure-Closure(): ClassAliases\Original::class
+30:17 parent::class => ClassAliases\Renamed::class
+30:32 $arrow => pure-Closure(): ClassAliases\Original::class
+30:32 $arrow() => ClassAliases\Original::class
+30:42 $closure => pure-Closure(): ClassAliases\Original::class
+30:42 $closure() => ClassAliases\Original::class
+30:54 parent::NAMED => ClassAliases\Renamed::class
+30:16 [parent::class, $arrow(), $closure(), parent::NAMED] => array{ClassAliases\Renamed::class, ClassAliases\Original::class, ClassAliases\Original::class, ClassAliases\Renamed::class}
+30:9 scope $this: $this(ClassAliases\Child), $arrow: pure-Closure(): ClassAliases\Original::class, $closure: pure-Closure(): ClassAliases\Original::class
+40:13 Suit::class => ClassAliases\Suit::class
+40:26 'ClassAliases\Colour' => 'ClassAliases\\Colour'
+40:1 class_alias(Suit::class, 'ClassAliases\Colour') => bool
+40:1 enforced class_alias(Suit::class, 'ClassAliases\Colour')
+40:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+44:13 Failure::class => ClassAliases\Failure::class
+44:29 'ClassAliases\Fault' => 'ClassAliases\\Fault'
+44:1 class_alias(Failure::class, 'ClassAliases\Fault') => bool
+44:1 enforced class_alias(Failure::class, 'ClassAliases\Fault')
+44:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+53:13 Box::class => ClassAliases\Box::class
+53:25 'ClassAliases\Crate' => 'ClassAliases\\Crate'
+53:1 class_alias(Box::class, 'ClassAliases\Crate') => bool
+53:1 enforced class_alias(Box::class, 'ClassAliases\Crate')
+53:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+59:9 Original::class => ClassAliases\Original::class
+59:26 Renamed::class => ClassAliases\Renamed::class
+59:42 RenamedTwice::class => ClassAliases\RenamedTwice::class
+59:63 \ClassAliases\rENAMED::class => ClassAliases\rENAMED::class
+59:94 new Renamed() => ClassAliases\Original
+59:93 (new Renamed())::class => class-string<ClassAliases\Original>
+59:127 new RenamedTwice() => ClassAliases\Original
+59:117 get_class(new RenamedTwice()) => class-string<ClassAliases\Original>
+60:9 Original::NAMED => ClassAliases\Renamed::class
+60:26 Renamed::NAMED => ClassAliases\Renamed::class
+60:42 Renamed::names() => array{class-string, class-string}
+60:60 Child::names() => array{class-string, class-string}
+60:77 new Child() => ClassAliases\Child
+60:76 (new Child())->parents() => array{string, string, string, string}
+60:119 new Child() => ClassAliases\Child
+60:102 get_parent_class(new Child()) => class-string|false
+58:12 [
+        Original::class, Renamed::class, RenamedTwice::class, \ClassAliases\rENAMED::class, (new Renamed())::class, get_class(new RenamedTwice()),
+        Original::NAMED, Renamed::NAMED, Renamed::names(), Child::names(), (new Child())->parents(), get_parent_class(new Child()),
+    ] => array{ClassAliases\Original::class, ClassAliases\Renamed::class, ClassAliases\RenamedTwice::class, ClassAliases\rENAMED::class, class-string<ClassAliases\Original>, class-string<ClassAliases\Original>, ClassAliases\Renamed::class, ClassAliases\Renamed::class, array{class-string, class-string}, array{class-string, class-string}, array{string, string, string, string}, class-string|false}
+58:5 scope 
+67:14 Renamed::class => ClassAliases\Renamed::class
+67:5 $class = Renamed::class => ClassAliases\Renamed::class
+67:5 scope 
+68:19 $class => ClassAliases\Renamed::class
+68:15 new $class() => ClassAliases\Original
+68:5 $object = new $class() => ClassAliases\Original
+68:5 scope $class: ClassAliases\Renamed::class
+69:14 new Child() => ClassAliases\Child
+69:5 $child = new Child() => ClassAliases\Child
+69:5 scope $class: ClassAliases\Renamed::class, $object: ClassAliases\Original
+71:9 Renamed::class => ClassAliases\Renamed::class
+71:28 Original::class => ClassAliases\Original::class
+71:9 Renamed::class === Original::class => false
+71:45 $object => ClassAliases\Original
+71:45 $object::class => class-string<ClassAliases\Original>
+71:64 Renamed::class => ClassAliases\Renamed::class
+71:45 $object::class === Renamed::class => bool
+71:80 $object => ClassAliases\Original
+71:80 $object::class => class-string<ClassAliases\Original>
+71:99 Original::class => ClassAliases\Original::class
+71:80 $object::class === Original::class => bool
+72:9 $object => ClassAliases\Original
+72:9 $object instanceof Renamed => true
+72:37 $object => ClassAliases\Original
+72:37 $object instanceof Original => true
+72:66 $object => ClassAliases\Original
+72:85 $class => ClassAliases\Renamed::class
+72:66 $object instanceof $class => true
+72:93 $child => ClassAliases\Child
+72:93 $child instanceof RenamedTwice => true
+72:125 $child => ClassAliases\Child
+72:125 $child instanceof Renamed => true
+73:14 $object => ClassAliases\Original
+73:23 Renamed::class => ClassAliases\Renamed::class
+73:9 is_a($object, Renamed::class) => bool
+73:9 enforced is_a($object, Renamed::class)
+73:45 Renamed::class => ClassAliases\Renamed::class
+73:61 Original::class => ClassAliases\Original::class
+73:78 true => true
+73:40 is_a(Renamed::class, Original::class, true) => bool
+73:40 enforced is_a(Renamed::class, Original::class, true)
+73:100 $child => ClassAliases\Child
+73:108 Renamed::class => ClassAliases\Renamed::class
+73:85 is_subclass_of($child, Renamed::class) => true
+73:140 $object => ClassAliases\Original
+73:149 Renamed::class => ClassAliases\Renamed::class
+73:125 is_subclass_of($object, Renamed::class) => bool
+73:125 enforced is_subclass_of($object, Renamed::class)
+74:10 Renamed::class => ClassAliases\Renamed::class
+74:28 1 => 1
+74:31 Original::class => ClassAliases\Original::class
+74:50 2 => 2
+74:9 [Renamed::class => 1, Original::class => 2] => non-empty-array<ClassAliases\Original::class|ClassAliases\Renamed::class, 1|2>
+75:16 Renamed::class => ClassAliases\Renamed::class
+76:13 'ClassAliases\Original' => 'ClassAliases\\Original'
+76:40 1 => 1
+77:13 'ClassAliases\Renamed' => 'ClassAliases\\Renamed'
+77:39 2 => 2
+78:24 3 => 3
+75:9 match (Renamed::class) {
+            'ClassAliases\Original' => 1,
+            'ClassAliases\Renamed' => 2,
+            default => 3,
+        } => 2|3
+70:12 [
+        Renamed::class === Original::class, $object::class === Renamed::class, $object::class === Original::class,
+        $object instanceof Renamed, $object instanceof Original, $object instanceof $class, $child instanceof RenamedTwice, $child instanceof Renamed,
+        is_a($object, Renamed::class), is_a(Renamed::class, Original::class, true), is_subclass_of($child, Renamed::class), is_subclass_of($object, Renamed::class),
+        [Renamed::class => 1, Original::class => 2],
+        match (Renamed::class) {
+            'ClassAliases\Original' => 1,
+            'ClassAliases\Renamed' => 2,
+            default => 3,
+        },
+    ] => array{false, bool, bool, true, true, true, true, true, bool, bool, true, bool, non-empty-array<ClassAliases\Original::class|ClassAliases\Renamed::class, 1|2>, 2|3}
+70:5 scope $class: ClassAliases\Renamed::class, $object: ClassAliases\Original, $child: ClassAliases\Child
+84:16 enforced Renamed $renamed
+84:34 enforced Original $original
+84:54 enforced ?object $object
+86:15 $object => object|null
+86:26 $renamed => ClassAliases\Original
+86:15 $object ?? $renamed => object
+86:5 $either = $object ?? $renamed => object
+86:5 scope $renamed: ClassAliases\Original, $original: ClassAliases\Original, $object: object|null
+87:9 $object => object|null
+87:9 $object instanceof Renamed => bool
+88:20 $object => ClassAliases\Original
+88:20 $object->value => int
+88:20 enforced $object->value
+88:36 $object => ClassAliases\Original
+88:36 $object instanceof Original => true
+88:65 $object => ClassAliases\Original
+88:65 $object::class => class-string<ClassAliases\Original>
+88:19 [$object->value, $object instanceof Original, $object::class] => array{int, true, class-string<ClassAliases\Original>}
+88:9 $object = [$object->value, $object instanceof Original, $object::class] => array{int, true, class-string<ClassAliases\Original>}
+88:9 scope $renamed: ClassAliases\Original, $original: ClassAliases\Original, $object: ClassAliases\Original, $either: object
+87:37 scope $renamed: ClassAliases\Original, $original: ClassAliases\Original, $object: ClassAliases\Original, $either: object
+87:5 scope $renamed: ClassAliases\Original, $original: ClassAliases\Original, $object: object|null, $either: object
+90:13 $renamed => ClassAliases\Original
+90:13 $renamed instanceof Original => true
+90:43 $original => ClassAliases\Original
+90:43 $original instanceof Renamed => true
+90:73 $renamed => ClassAliases\Original
+90:73 $renamed->value => int
+90:73 enforced $renamed->value
+90:90 $renamed => ClassAliases\Original
+90:90 $renamed::class => class-string<ClassAliases\Original>
+90:107 $either => object
+90:116 $object => array{int, true, class-string<ClassAliases\Original>}|object~ClassAliases\Original|null
+90:12 [$renamed instanceof Original, $original instanceof Renamed, $renamed->value, $renamed::class, $either, $object] => array{true, true, int, class-string<ClassAliases\Original>, object, array{int, true, class-string<ClassAliases\Original>}|object~ClassAliases\Original|null}
+90:5 scope $renamed: ClassAliases\Original, $original: ClassAliases\Original, $object: array{int, true, class-string<ClassAliases\Original>}|object~ClassAliases\Original|null, $either: object
+93:7 new Renamed() => ClassAliases\Original
+93:22 new RenamedTwice() => ClassAliases\Original
+93:42 new Child() => ClassAliases\Child
+93:1 given(new Renamed(), new RenamedTwice(), new Child()) => array<mixed>
+93:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+94:7 new Child() => ClassAliases\Child
+94:20 new Original() => ClassAliases\Original
+94:36 null => null
+94:1 given(new Child(), new Original(), null) => array<mixed>
+94:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+96:17 enforced Colour $colour
+96:33 enforced Suit $suit
+98:20 $colour => ClassAliases\Suit
+99:9 Suit::Hearts => ClassAliases\Suit::Hearts
+99:25 'hearts' => 'hearts'
+100:9 Colour::Spades => ClassAliases\Suit::Spades
+100:27 'spades' => 'spades'
+98:13 match ($colour) {
+        Suit::Hearts => 'hearts',
+        Colour::Spades => 'spades',
+    } => 'hearts'|'spades'
+98:5 $held = match ($colour) {
+        Suit::Hearts => 'hearts',
+        Colour::Spades => 'spades',
+    } => 'hearts'|'spades'
+98:5 scope $colour: ClassAliases\Suit, $suit: ClassAliases\Suit
+102:9 $suit => ClassAliases\Suit
+102:19 Colour::Hearts => ClassAliases\Suit::Hearts
+102:9 $suit === Colour::Hearts => bool
+103:16 $held => 'hearts'|'spades'
+103:9 scope $colour: ClassAliases\Suit::Hearts|ClassAliases\Suit::Spades, $suit: ClassAliases\Suit::Hearts, $held: 'hearts'|'spades'
+102:35 scope $colour: ClassAliases\Suit::Hearts|ClassAliases\Suit::Spades, $suit: ClassAliases\Suit::Hearts, $held: 'hearts'|'spades'
+102:5 scope $colour: ClassAliases\Suit::Hearts|ClassAliases\Suit::Spades, $suit: ClassAliases\Suit, $held: 'hearts'|'spades'
+105:12 $held => 'hearts'|'spades'
+105:20 $suit => ClassAliases\Suit::Spades
+105:20 $suit->name => 'Spades'
+105:12 $held . $suit->name => 'heartsSpades'|'spadesSpades'
+105:5 scope $colour: ClassAliases\Suit::Hearts|ClassAliases\Suit::Spades, $suit: ClassAliases\Suit::Spades, $held: 'hearts'|'spades'
+108:8 Suit::Hearts => ClassAliases\Suit::Hearts
+108:22 Colour::Spades => ClassAliases\Suit::Spades
+108:1 suited(Suit::Hearts, Colour::Spades) => string
+108:1 enforced suited(Suit::Hearts, Colour::Spades)
+108:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+109:8 Colour::Spades => ClassAliases\Suit::Spades
+109:24 Suit::Hearts => ClassAliases\Suit::Hearts
+109:1 suited(Colour::Spades, Suit::Hearts) => string
+109:1 enforced suited(Colour::Spades, Suit::Hearts)
+109:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+111:17 enforced bool $first
+114:15 $first => bool
+114:34 'a' => 'a'
+114:24 new Fault('a') => ClassAliases\Failure
+114:53 'b' => 'b'
+114:41 new Failure('b') => ClassAliases\Failure
+114:15 $first ? new Fault('a') : new Failure('b') => ClassAliases\Failure
+114:9 throw $first ? new Fault('a') : new Failure('b') => never
+114:9 scope $first: bool
+116:16 $fault => ClassAliases\Failure
+116:16 $fault::class => class-string<ClassAliases\Failure>
+116:9 scope $first: bool, $fault: ClassAliases\Failure
+113:5 scope $first: bool
+120:8 true => true
+120:1 caught(true) => string
+120:1 enforced caught(true)
+120:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+121:8 false => false
+121:1 caught(false) => string
+121:1 enforced caught(false)
+121:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+130:13 $crate => ClassAliases\Box<int>
+130:13 $crate->value => int
+130:28 $box => ClassAliases\Box<string>
+130:28 $box->value => string
+130:51 1.5 => 1.5
+130:41 new Crate(1.5) => ClassAliases\Box<1.5>
+130:57 $crate => ClassAliases\Box<int>
+130:57 $crate instanceof Box => true
+130:80 $box => ClassAliases\Box<string>
+130:80 $box instanceof Crate => true
+130:12 [$crate->value, $box->value, new Crate(1.5), $crate instanceof Box, $box instanceof Crate] => array{int, string, ClassAliases\Box<1.5>, true, true}
+130:5 scope $crate: ClassAliases\Box<int>, $box: ClassAliases\Box<string>
+133:15 1 => 1
+133:7 new Box(1) => ClassAliases\Box<int>
+133:29 'a' => 'a'
+133:19 new Crate('a') => ClassAliases\Box<string>
+133:1 boxed(new Box(1), new Crate('a')) => array<mixed>
+133:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+classaliases.php:71:9 impossible-condition Renamed::class === Original::class is always false
+classaliases.php:72:9 redundant-condition $object instanceof Renamed is always true
+classaliases.php:72:37 redundant-condition $object instanceof Original is always true
+classaliases.php:72:66 redundant-condition $object instanceof $class is always true
+classaliases.php:72:93 redundant-condition $child instanceof RenamedTwice is always true
+classaliases.php:72:125 redundant-condition $child instanceof Renamed is always true
+classaliases.php:73:9 redundant-condition is_a($object, Renamed::class) is always true
+classaliases.php:73:40 redundant-condition is_a(Renamed::class, Original::class, true) is always true
+classaliases.php:73:85 redundant-condition is_subclass_of($child, Renamed::class) is always true
+classaliases.php:76:13 impossible-condition 'ClassAliases\Original' is always false
+classaliases.php:88:36 redundant-condition $object instanceof Original is always true
+classaliases.php:90:13 redundant-condition $renamed instanceof Original is always true
+classaliases.php:90:43 redundant-condition $original instanceof Renamed is always true
+classaliases.php:130:57 redundant-condition $crate instanceof Box is always true
+classaliases.php:130:80 redundant-condition $box instanceof Crate is always true
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 13:16 new static() => static(Inspect\ClassExpr\Widget)
 13:9 scope 
 20:18 enforced Widget $widget

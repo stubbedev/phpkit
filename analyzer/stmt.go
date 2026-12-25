@@ -449,7 +449,7 @@ func (a *Analyzer) nativeOfClassConstant(c ast.ClassConstFetch) (types.Type, boo
 		return types.Type{}, false
 	}
 	if strings.EqualFold(name, token.TextClass) {
-		return a.arena.ClassStringLit(k.Name()), true
+		return a.arena.ClassStringLit(a.classNameFetched(c, k)), true
 	}
 	if _, isCase := k.Case(name); isCase {
 		return a.arena.EnumCase(k.Name(), name), true
@@ -866,7 +866,7 @@ func (a *Analyzer) caught(c ast.Catch) types.Type {
 		if !ok {
 			continue
 		}
-		caught := a.arena.Named(r.Name, types.Exact)
+		caught := a.referred(r)
 		if k, known := a.classNamed(r.Name); known {
 			a.catchable(k, name.Span())
 			a.classNameCase(k, r.Name, name.Span())

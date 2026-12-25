@@ -909,6 +909,13 @@ func (a *Analyzer) classNamed(name string) (codex.Class, bool) {
 	return a.cb.Class(name)
 }
 
+func (a *Analyzer) referred(class codex.ClassRef) types.Type {
+	if original, ok := a.cb.Aliased(class.Name); ok {
+		return a.arena.Named(original, class.Late)
+	}
+	return a.arena.Named(class.Name, class.Late)
+}
+
 func (a *Analyzer) declaredClass(at ast.Span) (codex.Class, bool) {
 	for c := range a.file.Classes() {
 		if c.Span() == at {

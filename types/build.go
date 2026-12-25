@@ -276,6 +276,15 @@ func (a *Arena) named(class string, late Late, f flag, args []Type) Type {
 	return a.withList(n, args)
 }
 
+func (a *Arena) WithClass(named Type, class string) Type {
+	mark := len(a.parts)
+	defer a.drop(mark)
+	for arg := range named.Elems() {
+		a.parts = append(a.parts, a.Import(arg))
+	}
+	return a.named(class, named.Late(), named.n().flags, a.parts[mark:])
+}
+
 func (a *Arena) WithoutInstances(t Type) Type { return a.Map(t, a.withoutInstance) }
 
 func (a *Arena) withoutInstance(atom Type) (Type, bool) {

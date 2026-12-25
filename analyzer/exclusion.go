@@ -91,7 +91,7 @@ func (a *Analyzer) guardExclusion(path string, own, other types.Type) {
 func (a *Analyzer) excluded(i ast.InstanceOf, s *scope) bool {
 	ref, named := codex.ClassOf(i.Class(), a.src)
 	path, known := a.objectPath(i.Operand())
-	return named && known && ref.Late == types.Exact && a.ruledOut(s, path, a.arena.Named(ref.Name, types.Exact))
+	return named && known && ref.Late == types.Exact && a.ruledOut(s, path, a.referred(ref))
 }
 
 // excludesAll tells whether every atom of the type is one that what the path

@@ -2814,7 +2814,7 @@ func (a *Analyzer) classObject(t types.Type) (types.Type, bool) {
 		}
 		return t.Of(), false
 	case types.KindClassStringLit:
-		return a.arena.Named(t.Class(), types.Exact), true
+		return a.referred(codex.ClassRef{Name: t.Class()}), true
 	case types.KindStringLit:
 		if k, ok := a.classNamed(t.Literal()); ok {
 			return a.arena.Named(k.Name(), types.Exact), true
@@ -5246,9 +5246,17 @@ func (a *Analyzer) classConstFetch(c ast.ClassConstFetch, s *scope) types.Type {
 			}
 			return a.arena.ClassString(types.AnyClass, target.receiver)
 		}
-		return a.arena.ClassStringLit(k.Name())
+		return a.arena.ClassStringLit(a.classNameFetched(c, k))
 	}
 	return a.memberOf(target, func() (types.Type, bool) { return a.fetchedConstant(target, k, name, c.Span()) })
+}
+
+func (a *Analyzer) classNameFetched(c ast.ClassConstFetch, k codex.Class) string {
+	r, ok := codex.ClassOf(c.Class(), a.src)
+	if !ok || codex.ClassKeyword(c.Class(), a.src.Text) && (a.fn.closure || a.fn.lambda || a.src.In.Kind == symbols.Trait) {
+		return k.Name()
+	}
+	return r.Name
 }
 
 func (a *Analyzer) dynamicConstant(c ast.ClassConstFetch, target classTarget, known bool, s *scope) types.Type {
