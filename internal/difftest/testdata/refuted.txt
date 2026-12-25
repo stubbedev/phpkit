@@ -265,3 +265,4 @@ psalm vendor/laravel/framework/src/Illuminate/Http/Resources/JsonApi/RelationRes
 psalm vendor/laravel/framework/src/Illuminate/Http/Resources/JsonApi/Concerns/ResolvesJsonApiElements.php 378 UndefinedMagicMethod forwardedname.php
 psalm vendor/laravel/framework/src/Illuminate/Http/Resources/JsonApi/Concerns/ResolvesJsonApiElements.php 459 PossiblyNullArrayAccess countednull.php
 psalm vendor/symfony/clock/DatePoint.php 168 UndefinedAttributeClass polyfilled.php
+phpstan vendor/symfony/routing/Loader/Configurator/Traits/AddTrait.php 40 argument.type parentconfigurator.php
