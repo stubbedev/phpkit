@@ -345,6 +345,10 @@ globalwildcards.php:20:5 missing-iterable-value-type GlobalWildcards\Subscriber:
 globalwildcards.php:23:5 missing-iterable-value-type GlobalWildcards\Subscriber::unmatched return type with no value type in iterable type array
 globalwildcards.php:33:21 invalid-argument argument $s of GlobalWildcards\takesString expects string, 256|512|1024|16384 given
 globalwildcards.php:36:18 possibly-invalid-argument argument $i of GlobalWildcards\takesInt expects int, 1|'high' given
+handedarguments.php:15:9 invalid-return-statement App\HandedArguments\value returns mixed, declared TValue
+handedarguments.php:30:22 possibly-invalid-argument argument $value of App\HandedArguments\value expects (Closure(mixed): TValue)|TValue, (Closure(TArgs): TValue)|TValue given
+handedarguments.php:42:19 invalid-argument argument #1 of Closure(TArgs): int expects TArgs, mixed given
+handedarguments.php:42:35 invalid-argument argument $value of App\HandedArguments\value expects (Closure(mixed): int)|int, Closure(TArgs): int given
 heldoffsets.php:4:55 mixed-conversion echo cannot convert mixed
 heldoffsets.php:4:41 mixed-assignment $q takes a value whose type is unknown
 heldoffsets.php:5:55 mixed-conversion echo cannot convert mixed

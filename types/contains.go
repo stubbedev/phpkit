@@ -1028,7 +1028,7 @@ func (c *Checker) signatureIn(y, x Type) bool {
 			continue
 		}
 		want := y.At(i)
-		if optionalParam(want) && !optionalParam(got) || !c.contains(got.ParamType(), want.ParamType()) {
+		if optionalParam(want) && !optionalParam(got) || !c.sendable(got.ParamType(), want.ParamType()) {
 			return false
 		}
 	}
@@ -1040,6 +1040,13 @@ func (c *Checker) signatureIn(y, x Type) bool {
 	default:
 		return c.contains(ret, x.Return())
 	}
+}
+
+func (c *Checker) sendable(taken, sent Type) bool {
+	if c.strictMixed == StrictMixedAndTemplates && isFreeTemplate(taken) && sent.Kind() == KindMixed {
+		return false
+	}
+	return c.contains(taken, sent)
 }
 
 func (a *Arena) bounded(callable, t Type) Type {
