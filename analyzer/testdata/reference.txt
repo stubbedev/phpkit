@@ -225,7 +225,7 @@ arrowconditions.php:23:13 non-boolean-condition || expects a boolean, void given
 arrowconditions.php:24:27 void-result-used the result of $d is used, but it returns void
 arrowconditions.php:24:21 non-boolean-condition && expects a boolean, null given
 arrowconditions.php:24:27 impossible-condition $d() is always false
-arrowconditions.php:24:13 useless-cast  converts a value that is already false
+arrowconditions.php:24:13 useless-cast (bool) converts a value that is already false
 arrowconditions.php:25:20 void-result-used the result of $d is used, but it returns void
 arrowconditions.php:25:14 non-boolean-condition && expects a boolean, null given
 arrowconditions.php:25:20 impossible-condition $d() is always false
@@ -807,8 +807,8 @@ capturewrites.php:8:87 invalid-argument argument $values of PHPStan\dumpType exp
 capturewrites.php:9:115 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<string> given
 capturewrites.php:10:97 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 5|null given
 capturewrites.php:5:30 unused-local-parameter Capturewrites\viaClosureRef never uses its parameter $a
-castclassnames.php:28:21 useless-cast  converts a value that is already class-string<CastClassNames\Wrapper>
-castclassnames.php:34:13 useless-cast  converts a value that is already class-string<CastClassNames\Texted>
+castclassnames.php:28:21 useless-cast (string) converts a value that is already class-string<CastClassNames\Wrapper>
+castclassnames.php:34:13 useless-cast (string) converts a value that is already class-string<CastClassNames\Texted>
 castclassnames.php:38:9 impossible-condition $cast === Plain::class is always false
 castclassnames.php:47:12 impossible-condition (string) $either === '' is always false
 castclassnames.php:45:1 too-wide-bool CastClassNames\named is never true, so its type can be changed to false
@@ -2422,8 +2422,8 @@ foreachoffsets.php:34:14 invalid-argument argument $values of PHPStan\dumpType e
 foreachoffsets.php:39:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string given
 foreachoffsets.php:41:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string given
 foreachoffsets.php:43:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string given
-foreachoffsets.php:44:22 useless-cast  converts a value that is already string
-foreachoffsets.php:45:17 useless-cast  converts a value that is already string
+foreachoffsets.php:44:22 useless-cast (string) converts a value that is already string
+foreachoffsets.php:45:17 useless-cast (string) converts a value that is already string
 foreachoffsets.php:45:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string given
 forwardedcalls.php:49:23 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
 forwardedcalls.php:50:23 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<'a'> given
@@ -3377,7 +3377,7 @@ literalreturns.php:40:7 impossible-condition $this->no() is always false
 literalreturns.php:41:18 impossible-condition $this->no() is always false
 literalreturns.php:42:7 unnecessary-nullsafe ?-> on $this(LiteralReturns\L) is unnecessary: use -> instead
 literalreturns.php:42:7 impossible-condition $this?->no() is always false
-literalreturns.php:43:7 useless-cast  converts a value that is already false
+literalreturns.php:43:7 useless-cast (bool) converts a value that is already false
 literalreturns.php:43:7 impossible-condition (bool) $this->no() is always false
 literalreturns.php:44:7 disallowed-construct empty() is not allowed
 literalreturns.php:44:13 redundant-empty $this->no() in empty() is always empty
@@ -4044,7 +4044,7 @@ mixedguards.php:16:72 mixed-property-access property $b accessed on mixed
 mixedguards.php:16:72 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 mixedguards.php:17:10 mixed-property-access property $z accessed on mixed
 mixedguards.php:17:46 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
-mixedguards.php:21:52 useless-cast  converts a value that is already 30115
+mixedguards.php:21:52 useless-cast (int) converts a value that is already 30115
 mixedguards.php:22:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 30115 given
 mixedguards.php:23:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
 mixedguards.php:24:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
@@ -4807,7 +4807,7 @@ optionarrays.php:44:303 invalid-argument argument $values of PHPStan\dumpType ex
 optionarrays.php:44:361 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (array{url: string, content_type: string|null, http_code: int, header_size: int, request_size: int, filetime: int, ssl_verify_result: int, redirect_count: int, total_time: float, namelookup_time: float, connect_time: float, pretransfer_time: float, size_upload: float, size_download: float, size_delivered: int, speed_download: float, speed_upload: float, download_content_length: float, upload_content_length: float, starttransfer_time: float, redirect_time: float, redirect_url: string, primary_ip: string, certinfo: list<array<string, string>>, primary_port: int, local_ip: string, local_port: int, http_version: int, protocol: int, ssl_verifyresult: int, scheme: string, appconnect_time_us: int, queue_time_us: int, connect_time_us: int, namelookup_time_us: int, pretransfer_time_us: int, redirect_time_us: int, starttransfer_time_us: int, posttransfer_time_us: int, total_time_us: int, request_header: string, effective_method: string, capath: string, cainfo: string, used_proxy: int, httpauth_used: int, proxyauth_used: int, conn_id: int}|false) given
 optionarrays.php:44:408 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (array{url: string, content_type: string|null, http_code: int, header_size: int, request_size: int, filetime: int, ssl_verify_result: int, redirect_count: int, total_time: float, namelookup_time: float, connect_time: float, pretransfer_time: float, size_upload: float, size_download: float, size_delivered: int, speed_download: float, speed_upload: float, download_content_length: float, upload_content_length: float, starttransfer_time: float, redirect_time: float, redirect_url: string, primary_ip: string, certinfo: list<array<string, string>>, primary_port: int, local_ip: string, local_port: int, http_version: int, protocol: int, ssl_verifyresult: int, scheme: string, appconnect_time_us: int, queue_time_us: int, connect_time_us: int, namelookup_time_us: int, pretransfer_time_us: int, redirect_time_us: int, starttransfer_time_us: int, posttransfer_time_us: int, total_time_us: int, request_header: string, effective_method: string, capath: string, cainfo: string, used_proxy: int, httpauth_used: int, proxyauth_used: int, conn_id: int}|false) given
 optionarrays.php:44:450 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, false given
-optionarrays.php:47:71 useless-cast  converts a value that is already 30115
+optionarrays.php:47:71 useless-cast (int) converts a value that is already 30115
 optionarrays.php:48:45 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 30115 given
 optionarrays.php:48:94 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 optionarrays.php:48:118 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, "\n"|"\r\n" given
@@ -4885,8 +4885,8 @@ overflowedtests.php:209:9 impossible-condition $next < 1 is always false
 overflowedtests.php:213:9 switch-type-mismatch a case of type 1 never matches a subject of type int<2, max>
 overflowedtests.php:213:9 impossible-switch-case a case of type 1 never matches the subject, which is int<2, max> here
 overflowedtests.php:217:12 redundant-condition is_numeric($next) is always true
-overflowedtests.php:264:23 useless-cast  converts a value that is already int
-overflowedtests.php:272:12 useless-cast  converts a value that is already int
+overflowedtests.php:264:23 useless-cast (int) converts a value that is already int
+overflowedtests.php:272:12 useless-cast (int) converts a value that is already int
 pairdivision.php:9:5 missing-iterable-value-type Pairdivision\C::r2 has parameter $v with no value type in iterable type non-empty-array
 pairdivision.php:7:46 mixed-array-access offset 1 accessed on mixed
 pairdivision.php:7:46 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given

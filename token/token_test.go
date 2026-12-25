@@ -139,7 +139,7 @@ func TestLookups(t *testing.T) {
 			t.Errorf(errPunctuator, src, k, got, kind, n)
 		}
 	}
-	if PowEqual.Text() != TextPowEqual || Variable.Text() != TextNone {
+	if PowEqual.Text() != TextPowEqual || IntCast.Text() != TextLeftParen+TextInt+TextRightParen || Variable.Text() != TextNone {
 		t.Error(errFixedTexts)
 	}
 	if !Semicolon.IsCharacter() || Coalesce.IsCharacter() || !Comment.IsTrivia() || Variable.IsTrivia() {

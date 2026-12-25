@@ -54,12 +54,12 @@ strict.php:24:12 impossible-condition $a is always false
 strict.php:25:6 impossible-condition $a is always false
 strict.php:25:13 impossible-condition $a is always false
 strict.php:29:1 missing-iterable-value-type Strict\s_cast_useless\f has parameter $r with no value type in iterable type array
-strict.php:30:6 useless-cast  converts a value that is already int
-strict.php:30:16 useless-cast  converts a value that is already string
-strict.php:30:29 useless-cast  converts a value that is already bool
-strict.php:30:40 useless-cast  converts a value that is already float
-strict.php:30:60 useless-cast  converts a value that is already array
-strict.php:30:81 useless-cast  converts a value that is already object
+strict.php:30:6 useless-cast (int) converts a value that is already int
+strict.php:30:16 useless-cast (string) converts a value that is already string
+strict.php:30:29 useless-cast (bool) converts a value that is already bool
+strict.php:30:40 useless-cast (float) converts a value that is already float
+strict.php:30:60 useless-cast (array) converts a value that is already array
+strict.php:30:81 useless-cast (object) converts a value that is already object
 strict.php:36:29 explicit-constructor-call __construct is called outside of a child class constructor
 strict.php:36:51 explicit-constructor-call __construct is called outside of a child class constructor
 strict.php:39:29 explicit-constructor-call __construct is called outside of a child class constructor
