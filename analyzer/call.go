@@ -95,6 +95,10 @@ func (s subject) declares(template types.Type) bool {
 	return s.class == token.TextNone || declaredByMember(template)
 }
 
+func (c callee) constructs(template types.Type) bool {
+	return strings.EqualFold(c.subject.name, token.TextConstructor) && strings.EqualFold(template.Owner(), c.subject.class)
+}
+
 func (c callee) owns(template types.Type) bool {
 	if c.callable.IsNil() {
 		return true
@@ -112,10 +116,18 @@ type bound struct {
 	value    types.Type
 	raw      types.Type
 	upper    types.Type
+	outside  types.Type
 	weak     bool
 }
 
 func (b bound) absorbed() bool { return b.raw.IsNil() }
+
+func (b bound) given() types.Type {
+	if b.outside.IsNil() {
+		return b.raw
+	}
+	return b.outside
+}
 
 func (b bound) failed() bool { return !b.absorbed() && b.raw.Unresolved() }
 
@@ -1453,7 +1465,15 @@ func sameTemplate(x, y types.Type) bool { return x.Name() == y.Name() && x.Owner
 func (a *Analyzer) bindTo(binds *[]bound, template, value types.Type) {
 	inner := (*binds)[len(*binds):]
 	a.infer(template.Bound(), value, &inner)
-	value = a.fitting(template, a.arena.WithoutInstances(value), inner)
+	var outside types.Type
+	switch {
+	case !a.infersFromValidParts() || !a.outsideLimit(template.Bound(), value):
+		value = a.fitting(template, a.arena.WithoutInstances(value), inner)
+	case isUnknown(value):
+		outside, value = a.arena.UnresolvedMixed(), a.resolvedBound(template.Bound(), inner)
+	default:
+		outside, value = value, a.resolvedBound(template.Bound(), inner)
+	}
 	a.mergeBounds(binds, inner)
 	if value.IsNil() {
 		return
@@ -1461,11 +1481,15 @@ func (a *Analyzer) bindTo(binds *[]bound, template, value types.Type) {
 	if lower := a.lowerBound(template); !lower.IsNil() {
 		value = a.arena.Union(value, lower)
 	}
-	b := bound{template: template, raw: value, weak: a.contravariant}
+	b := bound{template: template, raw: value, weak: a.contravariant, outside: outside}
 	if b.weak {
 		b.upper = value
 	}
 	a.mergeBound(binds, b)
+}
+
+func (a *Analyzer) outsideLimit(limit, value types.Type) bool {
+	return !isUnknown(limit) && (isUnknown(value) || isArrayKey(limit) && a.anyOf(value, unbounded))
 }
 
 func (a *Analyzer) fitting(template, value types.Type, inner []bound) types.Type {
@@ -1529,6 +1553,9 @@ func (a *Analyzer) mergeBound(binds *[]bound, next bound) {
 		return
 	}
 	b := &(*binds)[i]
+	if !b.outside.IsNil() || !next.outside.IsNil() {
+		b.outside = a.arena.Union(b.given(), next.given())
+	}
 	upper := a.met(b.upper, next.upper)
 	raw := b.raw
 	switch {
@@ -1544,7 +1571,7 @@ func (a *Analyzer) mergeBound(binds *[]bound, next bound) {
 		b.upper, b.weak = upper, b.weak && next.weak
 		return
 	}
-	*b = bound{template: b.template, value: a.inferredArgument(b.template, raw), raw: raw, upper: upper, weak: next.weak}
+	*b = bound{template: b.template, value: a.inferredArgument(b.template, raw), raw: raw, upper: upper, weak: next.weak, outside: b.outside}
 }
 
 func (a *Analyzer) met(x, y types.Type) types.Type {
@@ -3133,6 +3160,9 @@ func (a *Analyzer) construct(n ast.New, k codex.Class, late types.Late, property
 		for _, b := range binds {
 			if b.template.Name() == t.Name() && strings.EqualFold(b.template.Owner(), k.Name()) {
 				value, inferred = b.value, b.raw
+				if !b.outside.IsNil() {
+					value, inferred = b.outside, b.outside
+				}
 			}
 		}
 		if a.templates != nil && (!untold || !boundedTemplate(t)) {

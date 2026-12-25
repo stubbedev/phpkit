@@ -939,6 +939,10 @@ func (a *Analyzer) returnedValue(t types.Type, at ast.Span) {
 		a.lambdaReturned(a.fn.subject, a.declaredReturn(), a.fn.sentReturn, t, at)
 		return
 	}
+	if a.fn.returnsNew && a.generatorKind() == generatorNested {
+		a.coercedReturn(a.fn.subject, a.declaredReturn(), t, at)
+		return
+	}
 	if a.promisesMore(t) {
 		a.report(Issue{Code: InvalidReturnStatement, Span: at, subject: a.fn.subject, types: [2]types.Type{t, a.fn.returns}})
 		return
@@ -1013,7 +1017,7 @@ func mayBeVoid(t types.Type) bool {
 func (a *Analyzer) declaredReturn() types.Type {
 	if a.fn.declared.IsNil() {
 		a.fn.declared = a.expand(a.branches(a.fn.returns))
-		if !a.fn.closure {
+		if !a.fn.closure && !a.infersFromValidParts() {
 			a.fn.declared = a.ownStatics(a.fn.declared)
 		}
 	}

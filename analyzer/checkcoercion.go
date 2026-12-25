@@ -38,7 +38,7 @@ func (a *Analyzer) leavesOpen(c callee, param, given types.Type) bool {
 	}
 	open := c.class == (codex.Class{}) && isTemplate(given) || a.builtin(c) && a.anyOf(param, func(t types.Type) bool { return t.Kind() == types.KindArray && t.Key().Kind() == types.KindInt })
 	param.Walk(func(atom types.Type) bool {
-		open = open || isTemplate(atom) && (c.class == (codex.Class{}) || !c.subject.declares(atom) && ownPart(c.receiver, c.class).Len() == 0)
+		open = open || isTemplate(atom) && !c.constructs(atom) && (c.class == (codex.Class{}) || !c.subject.declares(atom) && ownPart(c.receiver, c.class).Len() == 0)
 		return !open
 	})
 	return open
@@ -191,6 +191,12 @@ func (a *Analyzer) coercesArguments(declared, given types.Type) bool {
 		want, got := declared.At(i), given.At(i)
 		if isTemplate(want) && isTemplate(got) && !sameTemplate(want, got) {
 			return false
+		}
+		if isTemplate(want) && !isUnknown(want.Bound()) && got.Unresolved() {
+			return true
+		}
+		if !a.anyOf(got, isUnknown) && a.anyOf(got, func(atom types.Type) bool { return a.check.Contains(want, atom) }) {
+			continue
 		}
 		worst = max(worst, a.coercionOf(want, got))
 	}

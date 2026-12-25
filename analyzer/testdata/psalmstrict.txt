@@ -282,6 +282,26 @@ forgottentests.php:29:1 missing-iterable-value-type ForgottenTests\known has par
 forgottentests.php:31:46 mixed-array-access offset 'a' accessed on mixed
 forgottentests.php:31:41 non-boolean-condition if expects a boolean, mixed given
 forgottentests.php:31:41 mixed-assignment $v takes a value whose type is unknown
+generatedcollections.php:23:5 missing-type-arguments GeneratedCollections\Lazy::remembered has parameter $items with generic Iterator but no type arguments
+generatedcollections.php:34:5 missing-type-arguments GeneratedCollections\Lazy::plain has parameter $items with generic Iterator but no type arguments
+generatedcollections.php:17:5 missing-override-attribute method GeneratedCollections\Lazy::getIterator() overrides an inherited member but is not marked #[Override]
+generatedcollections.php:14:39 unread-property private property GeneratedCollections\Lazy::$source is never read
+generatedcollections.php:25:16 unsafe-generic-instantiation new static() in generic GeneratedCollections\Lazy is unsafe: a subclass can fix the type arguments
+generatedcollections.php:25:27 mixed-argument-coercion argument $source of GeneratedCollections\Lazy::__construct expects (Closure(): Generator<array-key, mixed, mixed, void>)|iterable<array-key, mixed>|null, and nothing shows that static-Closure(): Generator<mixed, mixed, mixed, void> is one
+generatedcollections.php:25:9 mixed-return-coercion GeneratedCollections\Lazy::remembered returns static(GeneratedCollections\Lazy<mixed, mixed>), and nothing shows that it is the declared static(GeneratedCollections\Lazy<TKey, TValue>)
+generatedcollections.php:22:9 mixed-return-coercion GeneratedCollections\Lazy::remembered returns static(GeneratedCollections\Lazy<mixed, mixed>), and nothing shows that it is the declared static(GeneratedCollections\Lazy<TKey, TValue>)
+generatedcollections.php:36:16 unsafe-generic-instantiation new static() in generic GeneratedCollections\Lazy is unsafe: a subclass can fix the type arguments
+generatedcollections.php:37:40 mixed-assignment $value takes a value whose type is unknown
+generatedcollections.php:37:32 mixed-assignment $key takes a value whose type is unknown
+generatedcollections.php:36:27 mixed-argument-coercion argument $source of GeneratedCollections\Lazy::__construct expects (Closure(): Generator<array-key, mixed, mixed, void>)|iterable<array-key, mixed>|null, and nothing shows that static-Closure(): Generator<mixed, mixed, mixed, void> is one
+generatedcollections.php:46:16 unsafe-generic-instantiation new static() in generic GeneratedCollections\Lazy is unsafe: a subclass can fix the type arguments
+generatedcollections.php:46:27 mixed-argument-coercion argument $source of GeneratedCollections\Lazy::__construct expects (Closure(): Generator<array-key, TValue, mixed, void>)|iterable<array-key, TValue>|null, and nothing shows that Closure(): Generator<mixed, TValue, mixed, void> is one
+generatedcollections.php:46:9 mixed-return-coercion GeneratedCollections\Lazy::plucked returns static(GeneratedCollections\Lazy<mixed, TValue>), and nothing shows that it is the declared static(GeneratedCollections\Lazy<int, mixed>)
+generatedcollections.php:43:9 mixed-return-coercion GeneratedCollections\Lazy::plucked returns static(GeneratedCollections\Lazy<mixed, TValue>), and nothing shows that it is the declared static(GeneratedCollections\Lazy<int, mixed>)
+generatedcollections.php:62:16 unsafe-generic-instantiation new static() in generic GeneratedCollections\Lazy is unsafe: a subclass can fix the type arguments
+generatedcollections.php:77:16 unsafe-generic-instantiation new static() in generic GeneratedCollections\Lazy is unsafe: a subclass can fix the type arguments
+generatedcollections.php:90:11 mixed-argument-coercion argument $items of GeneratedCollections\takes expects Closure(): Generator<array-key, string, mixed, mixed>, and nothing shows that static-Closure(): Generator<mixed, 'a', mixed, void> is one
+generatedcollections.php:93:11 mixed-argument-coercion argument $items of GeneratedCollections\takes expects Closure(): Generator<array-key, string, mixed, mixed>, and nothing shows that static-Closure(): Generator<'a', mixed, mixed, void> is one
 globalwildcards.php:13:30 invalid-docblock phpdoc: only the constants of a class can be matched with a wildcard
 globalwildcards.php:16:28 invalid-docblock phpdoc: only the constants of a class can be matched with a wildcard
 globalwildcards.php:19:29 invalid-docblock phpdoc: only the constants of a class can be matched with a wildcard

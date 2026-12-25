@@ -1099,7 +1099,7 @@ func (a *Analyzer) checksReturns() bool {
 	case generatorNo:
 		return true
 	case generatorNested:
-		return a.fn.closure || a.infersFromValidParts() && !a.fn.returnsNew
+		return a.fn.closure || a.infersFromValidParts()
 	}
 	return false
 }
