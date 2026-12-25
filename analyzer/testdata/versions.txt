@@ -7,3 +7,5 @@ builtinmethods 7.4 8 - -
 builtinmethods 8.4 8 - -
 rules 8.5 8 - -
 laterclasses 8.4 4 psalm-rules -
+iteratedarrays 8.1 8 - -
+iteratedarrays 8.2 8 - -

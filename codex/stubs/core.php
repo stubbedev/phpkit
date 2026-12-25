@@ -379,7 +379,7 @@ function array_flip(array $array): array {}
  * @param Traversable<TKey, TValue>|array<TKey, TValue> $iterator
  * @return array<TKey, TValue>
  */
-function iterator_to_array(Traversable|array $iterator, bool $preserve_keys = true): array {}
+function iterator_to_array($iterator, bool $preserve_keys = true): array {}
 
 /** @return list<string> */
 function explode(string $separator, string $string, int $limit = PHP_INT_MAX): array {}

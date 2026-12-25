@@ -1,0 +1,1 @@
+arrays.php:10:31 invalid-argument argument $iterator of iterator_to_array expects Traversable, array<string, int> given
