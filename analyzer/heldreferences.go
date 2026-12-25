@@ -298,8 +298,7 @@ func (a *Analyzer) referencesLent(d declared, args []argument, s *scope) {
 	if a.strict&StrictAliases == 0 || a.keepsState(d, args) {
 		return
 	}
-	var nameBuf [aliasBuffer]string
-	lent := nameBuf[:0]
+	var lent []string
 	for _, arg := range args {
 		if arg.value.IsNil() {
 			continue
