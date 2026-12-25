@@ -539,6 +539,7 @@
 1 invalid-throws-tag "exceptions.php" "@throws of App\\Exceptions\\notThrowable is string, which is not Throwable"
 1 invalid-throws-tag "exceptions.php" "@throws of App\\Exceptions\\partlyNotThrowable is App\\Exceptions\\Missing|App\\Exceptions\\Plain, which is not Throwable"
 1 invalid-throws-tag "exceptions.php" "@throws of App\\Exceptions\\unknownThrown is Missing\\Unknown, which is not Throwable"
+1 missing-template-parameter "excessdoctypes.php" "App\\ExcessDocTypes\\Shared is generic but its type arguments are not given"
 3 excess-type-arguments "excessdoctypes.php" "App\\ExcessDocTypes\\Box<int, int> gives 2 type arguments, but App\\ExcessDocTypes\\Box takes 1"
 2 excess-type-arguments "excessdoctypes.php" "App\\ExcessDocTypes\\Plain<float> gives 1 type arguments, but App\\ExcessDocTypes\\Plain takes 0"
 3 excess-type-arguments "excessdoctypes.php" "App\\ExcessDocTypes\\Plain<int> gives 1 type arguments, but App\\ExcessDocTypes\\Plain takes 0"

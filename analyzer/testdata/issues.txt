@@ -658,6 +658,7 @@ excessdoctypes.php:45:5 undetermined-template @template W of App\ExcessDocTypes\
 excessdoctypes.php:35:9 excess-type-arguments App\ExcessDocTypes\Plain<string> gives 1 type arguments, but App\ExcessDocTypes\Plain takes 0
 excessdoctypes.php:55:1 excess-type-arguments App\ExcessDocTypes\Plain<string> gives 1 type arguments, but App\ExcessDocTypes\Plain takes 0
 excessdoctypes.php:55:1 excess-alias-type-arguments in a type alias, App\ExcessDocTypes\Plain<string> gives 1 type arguments, but App\ExcessDocTypes\Plain takes 0
+excessdoctypes.php:61:5 missing-template-parameter App\ExcessDocTypes\Shared is generic but its type arguments are not given
 excessdoctypes.php:65:1 excess-type-arguments App\ExcessDocTypes\Plain<float> gives 1 type arguments, but App\ExcessDocTypes\Plain takes 0
 excessdoctypes.php:65:1 undetermined-template @template T of App\ExcessDocTypes\bounded is not used by any parameter
 excessdoctypes.php:70:1 excess-type-arguments App\ExcessDocTypes\Plain<float> gives 1 type arguments, but App\ExcessDocTypes\Plain takes 0

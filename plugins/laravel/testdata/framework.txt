@@ -49,7 +49,9 @@ Note.php:62 $type1 = $note => App\Models\Note
 Note.php:64 $seen = $note => App\Models\Note
 Note.php:66 $type2 = $note => App\Models\Note
 Note.php:22:5 missing-type-arguments App\Models\Note::owner return type with generic Illuminate\Database\Eloquent\Relations\BelongsTo but no type arguments
+Note.php:13:5 missing-template-parameter Illuminate\Database\Eloquent\Factories\HasFactory is generic but its type arguments are not given
 Note.php:15:15 missing-iterable-value-type App\Models\Note::$casts type with no value type in iterable type array
 Note.php:27:5 missing-return-type App\Models\Note::tags has no return type
 Note.php:32:5 missing-return-type App\Models\Note::firstTag has no return type
+Owner.php:10:5 missing-template-parameter Illuminate\Database\Eloquent\Factories\HasFactory is generic but its type arguments are not given
 Owner.php:12:5 missing-return-type App\Models\Owner::notes has no return type

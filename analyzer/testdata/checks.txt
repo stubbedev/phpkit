@@ -1323,6 +1323,7 @@ templateorder.php:16:1 required-template-after-optional template type B of Check
 templateorder.php:21:1 required-template-after-optional template type B of Checks\TemplateOrder\I has no default but follows A, which has one
 templateorder.php:26:1 required-template-after-optional template type B of Checks\TemplateOrder\T has no default but follows A, which has one
 templateorder.php:33:5 required-template-after-optional template type Y of Checks\TemplateOrder\T::m has no default but follows X, which has one
+templateorder.php:35:11 missing-template-parameter Checks\TemplateOrder\T is generic but its type arguments are not given
 templateorder.php:44:5 required-template-after-optional template type Y of Checks\TemplateOrder\M::m has no default but follows X, which has one
 templateorder.php:37:1 required-template-after-optional template type B of Checks\TemplateOrder\M::foo has no default but follows A, which has one
 thisnarrowing.php:8:7 impossible-condition $this instanceof U is always false

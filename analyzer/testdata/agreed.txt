@@ -1842,6 +1842,7 @@ traitparents.php:24:140 invalid-argument argument $a of Agreed\Traitparents\Seco
 traitparents.php:26:92 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Traitparents\Base2 given
 traitparents.php:26:119 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Traitparents\Base2|null given
 traitparents.php:26:145 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Traitparents\Base2|null given
+traittemplates.php:30:12 missing-template-parameter Agreed\Traittemplates\TK is generic but its type arguments are not given
 typelessparams.php:15:30 invalid-docblock phpdoc: expected a variable, found the end of the tag
 typelessparams.php:16:20 invalid-docblock phpdoc: expected a variable, found the end of the tag
 typelessparams.php:17:28 invalid-docblock phpdoc: expected a variable, found "Pre-generated"

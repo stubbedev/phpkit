@@ -356,6 +356,16 @@ assignedreferences.php:46:14 invalid-argument argument $values of PHPStan\dumpTy
 assignedreferences.php:47:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int|null given
 assignedreferences.php:59:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int|null given
 assignedreferences.php:60:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int|null given
+bareusedtraits.php:28:5 missing-template-parameter BareUsedTraits\Generic is generic but its type arguments are not given
+bareusedtraits.php:33:5 missing-template-parameter BareUsedTraits\Bound is generic but its type arguments are not given
+bareusedtraits.php:33:5 missing-template-parameter BareUsedTraits\PartlyDefaulted is generic but its type arguments are not given
+bareusedtraits.php:38:5 missing-template-parameter BareUsedTraits\Generic is generic but its type arguments are not given
+bareusedtraits.php:39:9 invalid-trait-composition BareUsedTraits\Generic has no method nothing()
+bareusedtraits.php:45:5 missing-template-parameter BareUsedTraits\Bound is generic but its type arguments are not given
+bareusedtraits.php:50:5 missing-template-parameter BareUsedTraits\Bound is generic but its type arguments are not given
+bareusedtraits.php:62:1 invalid-docblock-tag BareUsedTraits\Plain is a trait, not a class
+bareusedtraits.php:92:5 missing-template-parameter BareUsedTraits\Bound is generic but its type arguments are not given
+bareusedtraits.php:59:5 missing-template-parameter BareUsedTraits\Generic is generic but its type arguments are not given
 benevolentoverrides.php:28:5 incompatible-parameter-type parameter $callback of Benevolentoverrides\C::a accepts callable(Benevolentoverrides\E<TKey, TValue>): bool, which does not cover the overridden callable(Benevolentoverrides\E<int, TValue>): bool
 benevolentoverrides.php:32:5 incompatible-parameter-type parameter $callback of Benevolentoverrides\C::c accepts callable(static(Benevolentoverrides\C<TKey, TValue>)): bool, which does not cover the overridden callable(static(Benevolentoverrides\C<int, TValue>)): bool
 benevolentoverrides.php:34:5 incompatible-parameter-type parameter $callback of Benevolentoverrides\C::d accepts callable(Benevolentoverrides\E<string, int>): bool, which does not cover the overridden callable(Benevolentoverrides\E<int, int>): bool
