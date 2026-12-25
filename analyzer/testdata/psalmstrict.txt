@@ -450,6 +450,68 @@ keyoperands.php:15:14 invalid-unary-operand unary - on array-key
 keyoperands.php:15:14 mixed-conversion echo cannot convert mixed
 keyoperands.php:16:14 invalid-operand & on int and array-key
 keyoperands.php:22:14 invalid-operand * on string and 2
+lackedmethods.php:4:24 missing-override-attribute method LackedMethods\S::open() overrides an inherited member but is not marked #[Override]
+lackedmethods.php:5:72 non-existent-class class Nope\X does not exist
+lackedmethods.php:5:93 non-existent-class class Nope\X does not exist
+lackedmethods.php:5:82 invalid-return-statement LackedMethods\N::go returns mixed, declared Nope\X
+lackedmethods.php:8:56 missing-type-arguments LackedMethods\A::$promise type with generic LackedMethods\P but no type arguments
+lackedmethods.php:8:14 uninitialized-property property LackedMethods\A::$h has no default value and the constructor does not always set it
+lackedmethods.php:9:62 missing-iterable-value-type LackedMethods\A::$list type with no value type in iterable type array
+lackedmethods.php:28:3 missing-iterable-value-type LackedMethods\A::m9 has parameter $l with no value type in iterable type array
+lackedmethods.php:8:34 unread-property private property LackedMethods\A::$s is never read
+lackedmethods.php:8:56 unread-property private property LackedMethods\A::$promise is never read
+lackedmethods.php:10:41 non-existent-method method LackedMethods\H::getId() does not exist
+lackedmethods.php:10:34 invalid-return-statement LackedMethods\A::id returns mixed, declared string
+lackedmethods.php:11:37 non-existent-method method LackedMethods\H::getId() does not exist
+lackedmethods.php:11:61 mixed-conversion echo cannot convert mixed
+lackedmethods.php:11:76 non-existent-method method LackedMethods\H::getId() does not exist
+lackedmethods.php:11:32 mixed-assignment $x takes a value whose type is unknown
+lackedmethods.php:11:65 mixed-assignment $this->s takes a value whose type is unknown
+lackedmethods.php:11:95 unread-variable variable $y is never read
+lackedmethods.php:12:44 non-existent-method method LackedMethods\H::getId() does not exist
+lackedmethods.php:12:44 mixed-method-call method foo() called on mixed
+lackedmethods.php:12:37 invalid-return-statement LackedMethods\A::chain returns mixed, declared string
+lackedmethods.php:13:53 non-existent-method method LackedMethods\H::getId() does not exist
+lackedmethods.php:13:46 invalid-return-statement LackedMethods\A::ns returns mixed, declared string|null
+lackedmethods.php:14:44 non-existent-property property LackedMethods\H::$p does not exist
+lackedmethods.php:14:37 invalid-return-statement LackedMethods\A::pr returns mixed, declared int
+lackedmethods.php:15:45 non-existent-method method LackedMethods\H::st() does not exist
+lackedmethods.php:15:38 invalid-return-statement LackedMethods\A::sta returns mixed, declared int
+lackedmethods.php:16:41 non-existent-class class Nope\E does not exist
+lackedmethods.php:17:40 non-existent-class class Nope\E does not exist
+lackedmethods.php:18:42 non-existent-class class Nope\X does not exist
+lackedmethods.php:18:35 invalid-return-statement LackedMethods\A::un3 returns mixed, declared string
+lackedmethods.php:19:42 non-existent-class class Nope\X does not exist
+lackedmethods.php:19:35 invalid-return-statement LackedMethods\A::un5 returns mixed, declared string
+lackedmethods.php:20:45 invalid-return-statement LackedMethods\A::m1 returns mixed, declared string
+lackedmethods.php:21:59 possibly-invalid-function-call invoking mixed, which might not be callable
+lackedmethods.php:21:52 invalid-return-statement LackedMethods\A::m2 returns mixed, declared string
+lackedmethods.php:21:34 mixed-assignment $f takes a value whose type is unknown
+lackedmethods.php:22:42 possibly-invalid-function-call invoking callable|null, which might not be callable
+lackedmethods.php:22:34 invalid-return-statement LackedMethods\A::m3 returns mixed, declared string
+lackedmethods.php:23:41 possibly-invalid-function-call invoking mixed, which might not be callable
+lackedmethods.php:23:34 invalid-return-statement LackedMethods\A::m4 returns mixed, declared string
+lackedmethods.php:24:41 possibly-invalid-function-call invoking mixed, which might not be callable
+lackedmethods.php:24:34 invalid-return-statement LackedMethods\A::m5 returns mixed, declared string
+lackedmethods.php:25:41 possibly-invalid-function-call invoking mixed, which might not be callable
+lackedmethods.php:25:34 invalid-return-statement LackedMethods\A::m6 returns mixed, declared string
+lackedmethods.php:26:46 non-boolean-condition if expects a boolean, mixed given
+lackedmethods.php:26:59 possibly-invalid-function-call invoking mixed, which might not be callable
+lackedmethods.php:26:52 invalid-return-statement LackedMethods\A::m7 returns mixed, declared string
+lackedmethods.php:27:41 possibly-invalid-function-call invoking mixed, which might not be callable
+lackedmethods.php:27:34 invalid-return-statement LackedMethods\A::m8 returns mixed, declared string
+lackedmethods.php:28:66 possibly-invalid-function-call invoking mixed, which might not be callable
+lackedmethods.php:28:99 possibly-invalid-function-call invoking mixed, which might not be callable
+lackedmethods.php:28:55 mixed-assignment $f takes a value whose type is unknown
+lackedmethods.php:28:61 mixed-assignment $f takes a value whose type is unknown
+lackedmethods.php:28:79 mixed-assignment $g takes a value whose type is unknown
+lackedmethods.php:28:61 overwritten-assignment value assigned to $f is overwritten before it is read
+lackedmethods.php:29:135 invalid-argument argument $callback of array_map expects (callable(1): mixed)|null, mixed given
+lackedmethods.php:29:164 invalid-argument argument $callback of usort expects callable(mixed, mixed): int, mixed given
+lackedmethods.php:29:41 mixed-assignment $x takes a value whose type is unknown
+lackedmethods.php:29:41 unread-variable variable $x is never read
+lackedmethods.php:8:56 too-wide-property-type property LackedMethods\A::$promise is never assigned LackedMethods\P, so it can be removed from the property type
+lackedmethods.php:9:37 too-wide-property-type property LackedMethods\A::$cb is never assigned callable, so it can be removed from the property type
 limitedpieces.php:7:12 possibly-undefined-array-index offset 1 might not exist on list{0: string, 1?: string}
 limitedpieces.php:7:5 possibly-invalid-return-statement App\LimitedPieces\second returns string|null, declared string
 limitedpieces.php:5:32 invalid-return-declaration App\LimitedPieces\second declares the return type string but returns string|null

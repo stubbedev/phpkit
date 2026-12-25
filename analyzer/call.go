@@ -905,6 +905,10 @@ func (a *Analyzer) invoke(c callee, args []argument, at ast.Span) (types.Type, [
 			if m.param.flags&symbols.ByRef != 0 && !m.param.out.IsNil() {
 				continue
 			}
+			if a.infersFromValidParts() && isUnknown(m.arg.typ) && a.invokesArgument(c, m) {
+				a.report(described(PossiblyInvalidFunctionCall, at, m.arg.typ))
+				continue
+			}
 			want := m.param.typ
 			if a.anyOf(want, isConditional) {
 				want = a.conditionals(want, c, matched, binds)
@@ -969,6 +973,10 @@ func (a *Analyzer) invoke(c callee, args []argument, at ast.Span) (types.Type, [
 		result = a.declaredResult(c, a.pastEnd(c, result))
 	}
 	return result, a.keepBinds(binds)
+}
+
+func (a *Analyzer) invokesArgument(c callee, m pairing) bool {
+	return m.position == firstArg+1 && a.builtin(c) && (c.member.Name() == functionCallUserFunc || c.member.Name() == functionCallUserFuncArray)
 }
 
 func (a *Analyzer) keepBinds(binds []bound) []bound {
@@ -3830,8 +3838,11 @@ func (a *Analyzer) unknownObject(atom types.Type) bool {
 }
 
 func (a *Analyzer) heldByOthers(atoms []types.Type, x access, missing types.Type, s *scope) types.Type {
-	if missing.IsNil() || len(atoms) == 1 {
+	switch {
+	case missing.IsNil() || len(atoms) == 1:
 		return missing
+	case x.kind.calls() && a.infersFromValidParts():
+		return a.arena.Mixed(types.MixedAny)
 	}
 	a.quiet++
 	defer func() { a.quiet-- }()
