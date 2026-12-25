@@ -8,7 +8,9 @@ import (
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/consteval"
+	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/phpfile"
+	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 )
 
@@ -159,8 +161,8 @@ func (e Environment) registered(f *phpfile.File, r registration) (paths []string
 }
 
 func (e Environment) absolute(path string) string {
-	if filepath.IsAbs(path) {
-		return filepath.Clean(path)
+	if symbols.PathBaseOf(path) == symbols.Absolute {
+		return hostfs.OnVolumeOf(path, e.Root)
 	}
 	return filepath.Join(e.Root, path)
 }
