@@ -14,6 +14,7 @@ const (
 	decimal          = 10
 	anyBase          = 0
 	minDirnameLevels = 1
+	maxDirnameLevels = 4096
 	argStackSize     = 8
 	doubleQuote      = string(rune(token.CharDoubleQuote))
 )
@@ -56,7 +57,7 @@ type Evaluator struct {
 }
 
 func New(src string, table *names.Table, opts Options) Evaluator {
-	return Evaluator{src: src, names: table, opts: opts, opaque: true}
+	return Evaluator{src: src, names: table, opts: opts, opaque: true, limit: arrayLimit(src)}
 }
 
 func Returned(tree *ast.File, src string, table *names.Table) (Value, bool) {
@@ -186,9 +187,12 @@ func className(table *names.Table, x ast.Expr) (string, bool) {
 func concat(left, right Value) Value {
 	r, rightText := right.StringCast()
 	if l, ok := left.StringCast(); ok && rightText {
+		if len(l)+len(r) > maxText {
+			return UnknownValue()
+		}
 		return StringValue(l + r)
 	}
-	if left.kind == Path && rightText {
+	if left.kind == Path && rightText && len(left.text)+len(r) <= maxText {
 		if v, ok := appendToPath(left.text, r); ok {
 			return v
 		}

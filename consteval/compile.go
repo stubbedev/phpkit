@@ -59,7 +59,7 @@ func (c compiler) foldIf(pure bool, start mark, i int32) int32 {
 	if !pure {
 		return i
 	}
-	m := machine{}
+	m := machine{limit: arrayLimit(c.src)}
 	v := m.eval(c.code, i)
 	if m.undecided {
 		return i

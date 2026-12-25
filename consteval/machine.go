@@ -8,7 +8,10 @@ type machine struct {
 	opaque    bool
 	undecided bool
 	argStack  []Value
+	limit     int
 }
+
+func arrayLimit(src string) int { return maxWeight + len(src) }
 
 func (m *machine) set(name string, v Value) {
 	if m.vars == nil {
@@ -105,6 +108,9 @@ func (m *machine) interpolated(c *code, parts []int32) Value {
 		if !ok {
 			return UnknownValue()
 		}
+		if b.Len()+len(text) > maxText {
+			return UnknownValue()
+		}
 		b.WriteString(text)
 	}
 	return StringValue(b.String())
@@ -112,8 +118,12 @@ func (m *machine) interpolated(c *code, parts []int32) Value {
 
 func (m *machine) array(c *code, entries []entry) Value {
 	b := NewArrayBuilder(len(entries), m.opts.IndexRule)
+	weight := 0
 	for _, e := range entries {
 		value := m.eval(c, e.value)
+		if weight += value.entryWeight(); weight > m.limit {
+			return UnknownValue()
+		}
 		switch {
 		case e.unpack:
 			b.Merge(value)
@@ -135,7 +145,10 @@ func (m *machine) layout(c *code, entries []entry, template Value) Value {
 			items[e.slot] = Item{Key: template.items[e.slot].Key, Value: value}
 		}
 	}
-	return Value{kind: Array, partial: template.partial, items: items}
+	if v := arrayValue(items, template.partial); int(v.weight) <= m.limit {
+		return v
+	}
+	return UnknownValue()
 }
 
 func (m *machine) dim(c *code, array, dim int32) Value {
@@ -230,12 +243,13 @@ func (m *machine) call(c *code, o *op) Value {
 	if m.argStack == nil {
 		m.argStack = make([]Value, 0, argStackSize)
 	}
-	mark := len(m.argStack)
+	mark, weight := len(m.argStack), 0
 	for _, arg := range c.kids[o.a : o.a+o.b] {
-		m.argStack = append(m.argStack, m.eval(c, arg))
+		value := m.eval(c, arg)
+		m.argStack, weight = append(m.argStack, value), weight+int(value.weight)
 	}
 	result := UnknownValue()
-	if o.whole && fn.accepts(int(o.b)) {
+	if o.whole && fn.accepts(int(o.b)) && weight <= m.limit {
 		result = fn.Call(m.argStack[mark:])
 	}
 	clear(m.argStack[mark:])

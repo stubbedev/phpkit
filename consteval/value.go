@@ -27,6 +27,11 @@ const (
 )
 
 const (
+	maxText   = 1 << 18
+	maxWeight = 1 << 15
+)
+
+const (
 	pathName      = "path"
 	thisFileName  = "this file"
 	compositeName = "composite"
@@ -43,6 +48,7 @@ func (k Kind) String() string { return kindNames[k] }
 type Value struct {
 	kind    Kind
 	partial bool
+	weight  uint32
 	text    string
 	num     int64
 	items   []Item
@@ -132,6 +138,19 @@ func BoolValue(b bool) Value {
 }
 
 func FloatValue(f float64) Value { return Value{kind: Float, num: int64(math.Float64bits(f))} }
+
+func (v Value) entryWeight() int { return int(v.weight) + 1 }
+
+func arrayValue(items []Item, partial bool) Value {
+	weight := 0
+	for _, item := range items {
+		weight += item.Value.entryWeight()
+	}
+	if weight > math.MaxUint32 {
+		return UnknownValue()
+	}
+	return Value{kind: Array, partial: partial, weight: uint32(weight), items: items}
+}
 
 func pathValue(p string) Value { return Value{kind: Path, text: p} }
 

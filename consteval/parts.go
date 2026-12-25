@@ -58,8 +58,11 @@ func composite(left, right Value) (Value, bool) {
 	if joined, ok = right.AppendParts(joined); !ok {
 		return Value{}, false
 	}
-	parts := joined[:0]
+	parts, weight := joined[:0], 0
 	for _, p := range joined {
+		if weight += 1 + len(p.Text); weight > maxText {
+			return Value{}, false
+		}
 		if last := len(parts) - 1; p.Kind == PartText && last >= 0 && parts[last].Kind == PartText {
 			parts[last].Text += p.Text
 			continue

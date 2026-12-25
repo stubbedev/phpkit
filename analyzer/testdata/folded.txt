@@ -21,6 +21,15 @@ constantunions `final class C { const C0 = 1;` `const C@ = PHP_INT_SIZE === 8 ? 
 globals `const C0 = 'xxxxxxxxxxxxxxxx';` `const C@ = C~ . C~;` `echo strlen(C1);` `` ``
 aliases `/** @phpstan-type A0 array{int, int}` ` * @phpstan-type A@ array{A~, A~}` ` */ final class C { /** @param A1 $x */ public function f(array $x): int { return count($x); } }` `` ``
 endlessalias `/** @phpstan-type T<X> array{T<array{X, 1}>, T<array{X, 2}>} */ final class C { /** @param T<int> $x */ public function f(array $x): int { return count($x);` `` `} }` `` ``
+toptext `$a = 'xxxxxxxxxxxxxxxx';` `$a = $a . $a;` `define('X', $a);` `` ``
+topinterpolated `$a = 'xxxxxxxxxxxxxxxx';` `$a = "$a$a";` `require $a;` `` ``
+toppath `$a = __DIR__;` `$a = $a . $a;` `require $a;` `` ``
+topconstant `$a = UNKNOWN;` `$a = $a . $a;` `require $a;` `` ``
+toparray `$a = [1];` `$a = [$a, $a];` `define('X', $a);` `` ``
+topspread `$a = [1, 2];` `$a = [...$a, ...$a];` `foreach ($a as $k => $v) { define('K' . $k, 1); }` `` ``
+topmerged `$a = [1, 2];` `$a = array_merge($a, $a);` `define('X', $a);` `` ``
+topimplode `$a = 'xxxxxxxxxxxxxxxx';` `$a = implode($a, [$a, $a]);` `define('X', $a);` `` ``
+topdirname `$a = __DIR__;` `$a = dirname($a, 2000000000);` `require $a;` `` ``
 alternatives `function f(string $s): void { preg_match('/` `(a|b|c)` `/', $s, $m); echo count($m); }` `` ``
 classes `function f(string $s): void { preg_match('/(` `[abc]` `)/', $s, $m); echo count($m); }` `` ``
 optionals `function f(string $s): void { preg_match('/` `(` `a` `)?` `/', $s, $m); echo count($m); }`

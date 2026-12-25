@@ -180,10 +180,10 @@ func implode(args []Value) Value {
 	if list.kind != Array || !list.Complete() {
 		return UnknownValue()
 	}
-	parts := make([]string, len(list.items))
+	parts, length := make([]string, len(list.items)), 0
 	for i, item := range list.items {
 		s, ok := scalarText(item.Value)
-		if !ok {
+		if length += len(s) + len(sep); !ok || length > maxText {
 			return UnknownValue()
 		}
 		parts[i] = s

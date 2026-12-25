@@ -190,7 +190,7 @@ func (b *ArrayBuilder) Merge(from Value) {
 
 func (b *ArrayBuilder) Value() Value {
 	b.shared = true
-	return Value{kind: Array, partial: b.partial, items: b.items}
+	return arrayValue(b.items, b.partial)
 }
 
 func listValue(values ...Value) Value {

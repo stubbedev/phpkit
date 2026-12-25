@@ -7,6 +7,8 @@ import (
 	"github.com/stubbedev/phpkit/token"
 )
 
+const maxUnrolled = 1 << 13
+
 var scopeBreakers = map[ast.Kind]bool{
 	ast.KindGlobal: true, ast.KindStatic: true, ast.KindInclude: true, ast.KindEval: true,
 	ast.KindVariableVariable: true, ast.KindClosure: true,
@@ -22,7 +24,7 @@ func (e *Evaluator) Iterations(loop ast.Foreach) ([]Evaluator, bool) {
 		return nil, false
 	}
 	subject := e.Eval(loop.Subject())
-	if !subject.Known() || subject.Kind() != Array {
+	if !subject.Known() || subject.Kind() != Array || len(subject.items)*(len(e.vars)+1) > maxUnrolled {
 		return nil, false
 	}
 	valueName := ast.VariableName(e.src, value)

@@ -14,6 +14,7 @@ type Program struct {
 	steps   []int32
 	result  int32
 	returns bool
+	limit   int
 }
 
 func Prepare(tree *ast.File, src string, table *names.Table) *Program {
@@ -57,7 +58,7 @@ func (c compiler) program(tree *ast.File) *Program {
 }
 
 func (c compiler) returning(result int32) *Program {
-	p := &Program{result: result, returns: true}
+	p := &Program{result: result, returns: true, limit: arrayLimit(c.src)}
 	if c.code.ops[result].kind != opConst {
 		p.steps = slices.Clone(c.code.stack)
 	}
@@ -69,7 +70,7 @@ func (p *Program) Run(opts Options) (Value, bool) {
 	if !p.returns {
 		return Value{}, false
 	}
-	m := machine{opts: opts}
+	m := machine{opts: opts, limit: p.limit}
 	for _, step := range p.steps {
 		if step == taintStep {
 			m.taint()
