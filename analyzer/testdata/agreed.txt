@@ -877,6 +877,8 @@ includedbuffers.php:26:5 possibly-invalid-return-statement IncludedBuffers\requi
 includedbuffers.php:34:5 possibly-invalid-return-statement IncludedBuffers\evaluated returns string|false, declared string
 inheritedmagic.php:6:2 missing-iterable-value-type Agreed\Inheritedmagic\I::__debugInfo return type with no value type in iterable type array
 inheritedmagic.php:8:24 missing-iterable-value-type Agreed\Inheritedmagic\B::__debugInfo return type with no value type in iterable type array
+inheritedtemplates.php:16:5 undetermined-template @template Z of Agreed\Inheritedtemplates\L::other is not used by any parameter
+inheritedtemplates.php:18:5 undetermined-template @template Q of Agreed\Inheritedtemplates\L::none is not used by any parameter
 intervalformats.php:5:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, decimal-int-string given
 intervalformats.php:6:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-falsy-string&numeric-string given
 intervalformats.php:7:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-falsy-string&numeric-string given
@@ -1703,6 +1705,17 @@ traitparents.php:24:140 invalid-argument argument $a of Agreed\Traitparents\Seco
 traitparents.php:26:92 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Traitparents\Base2 given
 traitparents.php:26:119 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Traitparents\Base2|null given
 traitparents.php:26:145 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Traitparents\Base2|null given
+typelessparams.php:15:30 invalid-docblock phpdoc: expected a variable, found the end of the tag
+typelessparams.php:16:20 invalid-docblock phpdoc: expected a variable, found the end of the tag
+typelessparams.php:17:28 invalid-docblock phpdoc: expected a variable, found "Pre-generated"
+typelessparams.php:9:5 missing-parameter-type Agreed\Typelessparams\Zz::advance has parameter $t with no type
+typelessparams.php:9:5 missing-parameter-type Agreed\Typelessparams\Zz::advance has parameter $n with no type
+typelessparams.php:13:5 missing-parameter-type Agreed\Typelessparams\Zz::b has parameter $t with no type
+typelessparams.php:13:5 missing-parameter-type Agreed\Typelessparams\Zz::b has parameter $n with no type
+typelessparams.php:19:5 missing-parameter-type Agreed\Typelessparams\Zz::msg has parameter $stack with no type
+typelessparams.php:19:5 missing-parameter-type Agreed\Typelessparams\Zz::msg has parameter $err with no type
+typelessparams.php:19:5 missing-parameter-type Agreed\Typelessparams\Zz::msg has parameter $template with no type
+typelessparams.php:13:5 unknown-param-tag @param references $i, which is not a parameter
 uncertainnames.php:6:64 invalid-unset property Agreed\Uncertainnames\Open::$t cannot be unset, because a child class may give it hooks
 uncertainnames.php:10:165 impossible-condition $k['w'] is always false
 unknownparents.php:3:1 non-existent-class class Missing\P does not exist

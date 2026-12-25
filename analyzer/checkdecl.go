@@ -895,7 +895,7 @@ func (a *Analyzer) unknownParamTags(doc ast.Span, params ast.Nodes[ast.Param], a
 	a.doc.Parse(a.src.Text, doc)
 	for _, kind := range parameterTags {
 		for t := range a.doc.TagsOf(kind) {
-			if t.Variable.End == t.Variable.Start {
+			if t.Variable.End == t.Variable.Start || t.Type.IsNil() {
 				continue
 			}
 			if name := t.VariableName(a.src.Text); !hasParam(params, name, a.src.Text) {
