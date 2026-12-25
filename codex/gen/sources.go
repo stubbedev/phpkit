@@ -322,10 +322,6 @@ func (r missing) method(cl codex.ClassLike, c callable) callable {
 	} else {
 		c.tail += emptyBody
 	}
-	c.tags = slices.DeleteFunc(slices.Clone(c.tags), func(t tag) bool { return t.kind == phpdoc.TagDeprecated })
-	if c.deprecated {
-		c.tags = append(c.tags, tag{kind: phpdoc.TagDeprecated, role: roleTail, name: phpdoc.TagDeprecated.String()})
-	}
 	return c
 }
 

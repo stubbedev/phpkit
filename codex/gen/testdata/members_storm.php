@@ -33,6 +33,12 @@ class Interval
 
     /** @since 8.2 */
     public function method() {}
+
+    #[\JetBrains\PhpStorm\Deprecated('use method() instead', since: '8.5')]
+    public function retired() {}
+
+    /** @deprecated 8.5 */
+    public const RETIRED = 5;
 }
 
 enum Side: string

@@ -117,9 +117,6 @@ func (a *Analyzer) supports(v token.Version, s *scope) bool {
 }
 
 func (a *Analyzer) outsideAnalysedVersion(s *scope) bool {
-	if !a.infersFromValidParts() {
-		return false
-	}
 	oldest, newest := a.versionRange(s)
 	version := a.cb.Version().ID()
 	return newest < version || version < oldest

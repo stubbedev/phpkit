@@ -37,6 +37,7 @@ type scope struct {
 
 type scanner struct {
 	path         string
+	version      token.Version
 	src          string
 	names        *names.Table
 	arena        *types.Arena
@@ -1256,13 +1257,31 @@ func (s *scanner) attributeFlags(groups ast.Nodes[ast.AttributeGroup]) DocFlags 
 	for _, g := range groups.All() {
 		for _, attr := range g.Attrs().All() {
 			name := s.attributeName(attr)
-			flags |= attributeFlagOf[string(s.lowered(name))]
+			if flag := attributeFlagOf[string(s.lowered(name))]; flag != Deprecated || s.deprecates(attr.Args()) {
+				flags |= flag
+			}
 			if s.path == builtins.Path && strings.EqualFold(name, token.TextJetBrainsPure) && s.mayReadGlobalScope(attr.Args()) {
 				flags |= ReadsStateOnly
 			}
 		}
 	}
 	return flags
+}
+
+func (s *scanner) deprecates(args ast.ArgList) bool {
+	if s.path != builtins.Path {
+		return true
+	}
+	for _, arg := range args.Args().All() {
+		if name := arg.Name(); name.IsNil() || name.Span().Text(s.src) != token.TextSince {
+			continue
+		}
+		text, _ := ast.StringValue(arg.Value(), s.src)
+		if since, err := token.ParseVersion(text); err == nil {
+			return since <= s.version
+		}
+	}
+	return true
 }
 
 func (s *scanner) mayReadGlobalScope(args ast.ArgList) bool {

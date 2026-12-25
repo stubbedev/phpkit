@@ -1,6 +1,7 @@
 package main
 
 import (
+	"cmp"
 	"fmt"
 	"os"
 	"slices"
@@ -24,8 +25,8 @@ const (
 
 // reflected are the declarations of the PHP in the test image by key.
 type reflected struct {
-	functions, classes map[string]*decl
-	order              []*decl
+	functions, classes, constants map[string]*decl
+	order                         []*decl
 	// dated are the members the stubs know, and with them the versions that
 	// have them.
 	dated map[memberKey]bool
@@ -62,7 +63,7 @@ func reflectImage() (reflected, error) {
 }
 
 func newReflected(decls []*decl) reflected {
-	r := reflected{functions: map[string]*decl{}, classes: map[string]*decl{}}
+	r := reflected{functions: map[string]*decl{}, classes: map[string]*decl{}, constants: map[string]*decl{}}
 	for _, d := range decls {
 		switch {
 		case d.fn != nil:
@@ -70,6 +71,7 @@ func newReflected(decls []*decl) reflected {
 		case d.class != nil:
 			r.classes[d.key] = d
 		default:
+			r.constants[d.key] = d
 			continue
 		}
 		r.order = append(r.order, d)
@@ -93,6 +95,10 @@ func (r reflected) correct(decls []*decl, present presence) []*decl {
 			if actual, ok := r.classes[d.key]; ok {
 				r.correctInherited(d, actual)
 				d.correct(actual, r.dated)
+			}
+		default:
+			if actual, ok := r.constants[d.key]; ok {
+				d.other.correct(actual.other)
 			}
 		}
 	}
@@ -147,11 +153,17 @@ func (d *decl) correct(actual *decl, dated map[memberKey]bool) {
 		c.methods[i].correct(&m)
 	}
 	for _, m := range actual.class.members {
-		if !dated[actual.memberKey(&m)] && !slices.ContainsFunc(c.members, func(known member) bool { return known.kind == m.kind && known.name == m.name }) {
+		i := slices.IndexFunc(c.members, func(known member) bool { return known.kind == m.kind && known.name == m.name })
+		switch {
+		case i >= 0:
+			c.members[i].correct(&m)
+		case !dated[actual.memberKey(&m)]:
 			c.members = append(c.members, m)
 		}
 	}
 }
+
+func (m *member) correct(actual *member) { m.deprecated = cmp.Or(m.deprecated, actual.deprecated) }
 
 // declares tells whether an @method tag declares the method.
 func (t tag) declares(method string) bool {
@@ -194,6 +206,7 @@ func (c *callable) correct(actual *callable) {
 		tags = append(tags, tag{kind: phpdoc.TagReturn, role: roleReturn, name: phpdoc.TagReturn.String(), text: c.native})
 	}
 	c.head, c.params, c.tags, c.tail, c.native, c.private = actual.head, params, tags, actual.tail, actual.native, actual.private
+	c.deprecated = cmp.Or(c.deprecated, actual.deprecated)
 }
 
 // moved gives the position PHP has the parameter at: that of its name, or the

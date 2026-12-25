@@ -15,7 +15,16 @@ class Pool
      * @param array|null $options
      */
     public function configure(string $host, ?callable $failed = null, ?array $options = null) {}
+
+    /** @deprecated 8.1 */
+    public function close() {}
+
+    public const PERSISTENT = 1;
+
+    public function flush() {}
 }
+
+define('POOL_LEGACY', 1);
 
 /** @param callable $failed */
 function pool_add($pool, $host, callable $failed) {}

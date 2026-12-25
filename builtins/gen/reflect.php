@@ -158,6 +158,22 @@ function isKeyword(string $name): bool
     return token_get_all('<?php ' . $name)[1][0] !== T_STRING;
 }
 
+function deprecation(bool $deprecated): string
+{
+    return $deprecated ? '#[\Deprecated] ' : '';
+}
+
+function raisesDeprecation(string $constant): bool
+{
+    $deprecated = false;
+    set_error_handler(function () use (&$deprecated): bool {
+        return $deprecated = true;
+    }, E_DEPRECATED);
+    constant($constant);
+    restore_error_handler();
+    return $deprecated;
+}
+
 function classHead(ReflectionClass $c, $enum): string
 {
     if ($c->isInterface()) {
@@ -217,7 +233,8 @@ function classStub(ReflectionClass $c): string
         }
         $type = has($k, 'hasType') && $k->hasType() ? typeOf($k->getType()) . ' ' : '';
         $final = has($k, 'isFinal') && $k->isFinal() ? 'final ' : '';
-        $body[] = '    ' . $final . visibility($k) . ' const ' . $type . $k->getName() . ' = ' . exportValue($k->getValue()) . ';';
+        $deprecated = $k->isPublic() && raisesDeprecation($c->getName() . '::' . $k->getName());
+        $body[] = '    ' . deprecation($deprecated) . $final . visibility($k) . ' const ' . $type . $k->getName() . ' = ' . exportValue($k->getValue()) . ';';
     }
     foreach (byName($c->getProperties()) as $p) {
         if ($p->getDeclaringClass()->getName() !== $c->getName() || $enum !== null) {
@@ -235,7 +252,7 @@ function classStub(ReflectionClass $c): string
         }
         $bodyless = $isInterface || $m->isAbstract();
         $tentative = has($m, 'hasTentativeReturnType') && $m->hasTentativeReturnType();
-        $body[] = '    ' . ($tentative ? '#[\ReturnTypeWillChange] ' : '') . ($m->isAbstract() && !$isInterface ? 'abstract ' : '') . ($m->isFinal() ? 'final ' : '')
+        $body[] = '    ' . deprecation($m->isDeprecated()) . ($tentative ? '#[\ReturnTypeWillChange] ' : '') . ($m->isAbstract() && !$isInterface ? 'abstract ' : '') . ($m->isFinal() ? 'final ' : '')
             . visibility($m) . ($m->isStatic() ? ' static' : '') . ' function ' . ($m->returnsReference() ? '&' : '')
             . $m->getName() . '(' . params($m) . ')' . returnType($m) . ($bodyless ? ';' : ' {}');
     }
@@ -252,7 +269,7 @@ foreach ($all as $name => $value) {
         continue;
     }
     $exported = in_array($name, HOST_CONSTANTS, true) ? UNKNOWN : exportValue($value);
-    $blocks[namespaceOf($name)][] = 'const ' . shortName($name) . ' = ' . $exported . ";\n";
+    $blocks[namespaceOf($name)][] = deprecation(raisesDeprecation($name)) . 'const ' . shortName($name) . ' = ' . $exported . ";\n";
 }
 $functions = get_defined_functions()['internal'];
 sort($functions);
@@ -261,7 +278,7 @@ foreach ($functions as $name) {
     if (isKeyword($f->getShortName())) {
         continue;
     }
-    $blocks[$f->getNamespaceName()][] = 'function ' . ($f->returnsReference() ? '&' : '') . $f->getShortName()
+    $blocks[$f->getNamespaceName()][] = deprecation($f->isDeprecated()) . 'function ' . ($f->returnsReference() ? '&' : '') . $f->getShortName()
         . '(' . params($f) . ')' . returnType($f) . " {}\n";
 }
 $classes = array_merge(get_declared_classes(), get_declared_interfaces(), get_declared_traits());

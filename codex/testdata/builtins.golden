@@ -226,7 +226,7 @@ class ReflectionProperty [] doc= parent="" interfaces=[Reflector Stringable] tra
   method isWritable public/public [] doc= origin=0 native=bool doc-type=- value=- self-out=- throws=
     param $scope [] native=string|null doc-type=- out=- default=- doc=
     param $object [optional] native=object|null doc-type=- out=- default=null doc=
-  method setAccessible public/public [] doc=return-type-will-change origin=0 native=void doc-type=- value=- self-out=- throws=
+  method setAccessible public/public [] doc=deprecated,return-type-will-change origin=0 native=void doc-type=- value=- self-out=- throws=
     param $accessible [] native=bool doc-type=- out=- default=- doc=
   method setRawValue public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=Error
     param $object [] native=object doc-type=- out=- default=- doc=pure-unless-parameter-passed
@@ -262,7 +262,7 @@ class DateInterval [] doc= parent="" interfaces=[] traits=[] backing=-
     param $array [] native=array doc-type=- out=- default=- doc=
   method __unserialize public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
     param $data [] native=array doc-type=- out=- default=- doc=
-  method __wakeup public/public [] doc=return-type-will-change origin=0 native=void doc-type=- value=- self-out=- throws=
+  method __wakeup public/public [] doc=deprecated,return-type-will-change origin=0 native=void doc-type=- value=- self-out=- throws=
   method createFromDateString public/public [static] doc=pure,return-type-will-change origin=0 native=DateInterval doc-type=static(DateInterval) value=- self-out=- throws=DateMalformedIntervalStringException
     param $datetime [] native=string doc-type=- out=- default=- doc=
   method format public/public [] doc=pure,return-type-will-change origin=0 native=string doc-type=- value=- self-out=- throws=

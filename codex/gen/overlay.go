@@ -266,7 +266,7 @@ func (o *overlays) addedMethod(cl codex.ClassLike, storm *callable) callable {
 		}
 		c.tags = append(c.tags, t)
 	}
-	c.head, c.tail, c.added = storm.head, storm.tail, true
+	c.head, c.tail, c.deprecated, c.added = storm.head, storm.tail, storm.deprecated, true
 	return c
 }
 

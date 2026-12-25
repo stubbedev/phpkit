@@ -125,7 +125,7 @@ func (a *Analyzer) resultOf(e ast.Expr, s *scope) types.Type {
 	if a.undefinedRead != definedRead && !readsPath(e.Kind()) {
 		defer a.leaveUndefinedRead(a.leaveReadChain())
 	}
-	t := a.settle(e, s)
+	t := a.settleReached(e, s)
 	switch {
 	case a.rec == nil:
 	case a.quiet > 0:
@@ -137,6 +137,14 @@ func (a *Analyzer) resultOf(e ast.Expr, s *scope) types.Type {
 		a.voidUsed(e, t, s)
 	}
 	return t
+}
+
+func (a *Analyzer) settleReached(e ast.Expr, s *scope) types.Type {
+	if a.holdsConstants && a.outsideAnalysedVersion(s) {
+		outer := a.silence(codes(DeprecatedUsage))
+		defer func() { a.silent = outer }()
+	}
+	return a.settle(e, s)
 }
 
 func readsPath(kind ast.Kind) bool {

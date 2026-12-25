@@ -550,7 +550,7 @@ func (a *Analyzer) declaration(n ast.Node, s *scope) bool {
 		return true
 	}
 	outer := a.otherVersion
-	a.otherVersion = outer || a.outsideAnalysedVersion(s)
+	a.otherVersion = outer || a.infersFromValidParts() && a.outsideAnalysedVersion(s)
 	switch {
 	case declaresFunction:
 		a.functionDecl(fd)

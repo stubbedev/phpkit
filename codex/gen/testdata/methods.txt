@@ -31,25 +31,6 @@ class Nodes
     public function getIterator() {}
 }
 }
-7.4-8.4/added/testdata
-<?php
-
-namespace {
-
-class Kept
-{
-    /**
-     * @param string $table
-     * @param array $rows
-     * @param int $count
-     * @param string $flags
-     * @param mixed $rest
-     * @return array
-     * @throws \Failure
-     */
-    public function signed($table, &$rows, $count = UNKNOWN, $flags = "\t", ...$rest) {}
-}
-}
 7.4/added/testdata
 <?php
 
@@ -132,7 +113,7 @@ class Kept
     public function later() {}
 }
 }
-8.5+/added/testdata
+added/testdata
 <?php
 
 namespace {
@@ -147,18 +128,9 @@ class Kept
      * @param mixed $rest
      * @return array
      * @throws \Failure
-     * @deprecated
      */
+    #[\Deprecated(since: '8.5')]
     public function signed($table, &$rows, $count = UNKNOWN, $flags = "\t", ...$rest) {}
-}
-}
-added/testdata
-<?php
-
-namespace {
-
-class Kept
-{
     /**
      * @param int|string $offset
      * @return static|null

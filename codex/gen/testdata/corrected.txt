@@ -4,6 +4,8 @@ namespace {
 
 class Pool
 {
+    #[\Deprecated]
+    public const PERSISTENT = 1;
     /**
      * @param int $tcp_port
      * @param bool $keep
@@ -15,7 +17,14 @@ class Pool
      * @param array|null $options
      */
     public function configure(string $host, $failed = null, $options = null) {}
+    #[\Deprecated(since: '8.1')]
+    public function close() {}
+    #[\Deprecated]
+    public function flush() {}
 }
+
+#[\Deprecated]
+const POOL_LEGACY = 1;
 
 /**
  * @param callable $failed

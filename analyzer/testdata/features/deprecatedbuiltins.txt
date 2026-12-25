@@ -1,0 +1,33 @@
+8:9 [8.6] deprecated-usage PaintedWords::asort is deprecated
+9:9 [8.6] deprecated-usage ArrayIterator::ksort is deprecated
+12:32 [7.4, 8.0, 8.1] non-existent-class class true does not exist
+14:9 [7.4, 8.0, 8.1] invalid-return-statement PaintedWords::natsort returns true, declared \true
+22:16 [8.2, 8.3, 8.4, 8.5, 8.6] deprecated-usage utf8_encode is deprecated
+27:16 [8.2, 8.3, 8.4, 8.5, 8.6] deprecated-usage utf8_encode is deprecated
+52:20 [8.2, 8.3, 8.4, 8.5, 8.6] deprecated-usage utf8_encode is deprecated
+60:73 [7.4, 8.0, 8.1, 8.2, 8.3] non-existent-class class Pdo\Mysql does not exist
+67:42 [8.2, 8.3, 8.4, 8.5, 8.6] deprecated-usage utf8_encode is deprecated
+72:49 [8.2, 8.3, 8.4, 8.5, 8.6] deprecated-usage utf8_encode is deprecated
+79:13 [8.4, 8.5, 8.6] deprecated-usage E_STRICT is deprecated
+79:23 [8.1, 8.2, 8.3, 8.4, 8.5, 8.6] deprecated-usage FILTER_SANITIZE_STRING is deprecated
+79:47 [8.5, 8.6] deprecated-usage MHASH_MD5 is deprecated
+79:72 [8.6] deprecated-usage SORT_LOCALE_STRING is deprecated
+79:105 [8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] deprecated-usage ENCHANT_ISPELL is deprecated
+85:13 [8.3, 8.4, 8.5, 8.6] deprecated-usage NumberFormatter::TYPE_CURRENCY is deprecated
+85:75 [8.5, 8.6] deprecated-usage PDO::MYSQL_ATTR_INIT_COMMAND is deprecated
+85:124 [8.5, 8.6] deprecated-usage DATE_RFC7231 is deprecated
+85:138 [8.5, 8.6] deprecated-usage DateTimeInterface::RFC7231 is deprecated
+91:5 [8.5, 8.6] deprecated-usage PDO::sqliteCreateFunction is deprecated
+92:5 [8.4, 8.5, 8.6] deprecated-usage mysqli::ping is deprecated
+93:5 [8.5, 8.6] deprecated-usage SplObjectStorage::attach is deprecated
+95:5 [8.5, 8.6] deprecated-usage ReflectionProperty::setAccessible is deprecated
+96:15 [8.5, 8.6] deprecated-usage SplObjectStorage::detach is deprecated
+98:5 [8.6] deprecated-usage PaintedWords::uasort is deprecated
+105:5 [8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] deprecated-usage enchant_broker_free_dict is deprecated
+106:5 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] deprecated-usage ocicommit is deprecated
+108:16 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] invalid-argument argument $odbc of odbc_close expects Odbc\Connection, resource given
+111:28 [7.4] non-existent-class class mixed does not exist
+113:12 [8.6] deprecated-usage is_long is deprecated
+113:31 [8.6] deprecated-usage is_integer is deprecated
+113:31 [8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] impossible-condition is_integer($value) is always false
+113:53 [8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] impossible-condition is_int($value) is always false

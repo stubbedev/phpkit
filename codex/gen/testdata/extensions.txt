@@ -6,8 +6,22 @@ namespace {
 class Handle
 {
     public const LASTING = 1;
+    #[\Deprecated(since: '8.2')]
+    public const RETIRED = 3;
     public function lasting(): int {}
+    #[\Deprecated(since: '8.1')]
+    public function retired(): int {}
 }
+
+#[\Deprecated(since: '8.0')]
+const HANDLE_RETIRED = 1;
+
+define('HANDLE_LASTING', 2);
+
+#[\Deprecated(since: '7.4')]
+function handle_retired(): int {}
+
+function handle_retiring(): int {}
 
 class HandleException extends Exception
 {

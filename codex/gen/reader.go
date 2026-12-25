@@ -23,6 +23,8 @@ const (
 	attributeAvailable = attributeNamespace + `\Internal\PhpStormStubsElementAvailable`
 	attributeTentative = attributeNamespace + `\Internal\TentativeType`
 	attributeDeprecate = attributeNamespace + `\Deprecated`
+	deprecatedAlways   = token.TextAttribute + token.TextNamespaceSeparator + token.TextDeprecatedClass + closeAttribute
+	deprecatedSince    = token.TextAttribute + token.TextNamespaceSeparator + token.TextDeprecatedClass + token.TextLeftParen + token.TextSince + typeSep + singleQuote + "%s" + singleQuote + closeParen + closeAttribute
 	attributeSince     = "Since"
 	attributeUntil     = "Until"
 	argFrom            = "from"
@@ -30,17 +32,16 @@ const (
 	argDefault         = "default"
 	argTypeMap         = "languageLevelTypeMap"
 	argVersion         = "version"
-	argSince           = "since"
 	extendsClause      = space + token.TextExtends + space
 	implementsClause   = space + token.TextImplements + space
-	willChange         = token.TextAttribute + token.TextNamespaceSeparator + token.TextReturnTypeChange + string(rune(token.CharRightBracket)) + space
+	willChange         = token.TextAttribute + token.TextNamespaceSeparator + token.TextReturnTypeChange + closeAttribute + space
 	errSyntax          = "%s:%d: %s"
 )
 
 var tagRoles = map[phpdoc.TagKind]role{
 	phpdoc.TagParam: roleParam, phpdoc.TagParamOut: roleOut, phpdoc.TagReturn: roleReturn,
 	phpdoc.TagThrows: roleTail, phpdoc.TagAssert: roleTail, phpdoc.TagAssertIfTrue: roleTail, phpdoc.TagAssertIfFalse: roleTail,
-	phpdoc.TagSelfOut: roleTail, phpdoc.TagDeprecated: roleTail, phpdoc.TagInternal: roleTail, phpdoc.TagFinal: roleTail,
+	phpdoc.TagSelfOut: roleTail, phpdoc.TagInternal: roleTail, phpdoc.TagFinal: roleTail,
 	phpdoc.TagImmutable: roleTail, phpdoc.TagNoNamedArguments: roleTail, phpdoc.TagReadonly: roleTail, phpdoc.TagPure: roleTail,
 }
 
@@ -131,7 +132,7 @@ func (r *reader) stmt(s ast.Stmt) {
 		}
 		for _, item := range c.Items().All() {
 			text := token.TextConst + space + r.text(item) + statementEnd
-			r.add(r.declared(item.Name()), &decl{other: &member{kind: symbols.Constant, text: text}})
+			r.add(r.declared(item.Name()), &decl{other: &member{kind: symbols.Constant, text: text, deprecated: r.deprecation(c.Attrs(), c.Doc())}})
 		}
 	case ast.KindExprStmt:
 		r.define(ast.Narrow[ast.ExprStmt](s))
@@ -163,10 +164,15 @@ func (r *reader) define(s ast.ExprStmt) {
 	if !ok {
 		return
 	}
-	if doc, documented := r.tree.DocBefore(s.Span().Start); documented && !r.available(ast.Nodes[ast.AttributeGroup]{}, doc) {
+	doc, _ := r.tree.DocBefore(s.Span().Start)
+	if !r.available(ast.Nodes[ast.AttributeGroup]{}, doc) {
 		return
 	}
-	r.add(lexer.TrimLeadingSeparator(name), &decl{other: &member{kind: symbols.Constant, text: r.text(s)}})
+	name = lexer.TrimLeadingSeparator(name)
+	r.add(name, &decl{other: &member{
+		kind: symbols.Constant, text: r.text(s), deprecated: r.deprecation(ast.Nodes[ast.AttributeGroup]{}, doc),
+		defined: token.TextConst + space + name + assign + r.text(call.Args().Args().At(1).Value()) + statementEnd,
+	}})
 }
 
 func (r *reader) class(d symbols.ClassDecl) {
@@ -272,7 +278,7 @@ func (r *reader) classMember(c *class, m ast.Member, seen map[string]bool) {
 		}
 		b.WriteString(statementEnd)
 		first := p.Items().At(0)
-		c.members = append(c.members, member{kind: symbols.Property, name: ast.VariableName(r.src, first.Var()), text: b.String(), private: hasModifier(p.Modifiers(), token.Private), tags: r.tags(p.Doc(), nil)})
+		c.members = append(c.members, member{kind: symbols.Property, name: ast.VariableName(r.src, first.Var()), text: b.String(), private: hasModifier(p.Modifiers(), token.Private), deprecated: r.deprecation(p.Attrs(), p.Doc()), tags: r.tags(p.Doc(), nil)})
 	case ast.KindClassConst:
 		k := ast.Narrow[ast.ClassConst](m)
 		if !r.available(k.Attrs(), k.Doc()) || !r.introduced(k.Doc()) {
@@ -284,9 +290,9 @@ func (r *reader) classMember(c *class, m ast.Member, seen map[string]bool) {
 		if typ := r.nativeType(k.Attrs(), k.Type()); typ != token.TextNone {
 			b.WriteString(typ + space)
 		}
-		head, private, tags := b.String(), hasModifier(k.Modifiers(), token.Private), r.tags(k.Doc(), nil)
+		head, private, deprecated, tags := b.String(), hasModifier(k.Modifiers(), token.Private), r.deprecation(k.Attrs(), k.Doc()), r.tags(k.Doc(), nil)
 		for _, item := range k.Items().All() {
-			c.members = append(c.members, member{kind: symbols.Constant, name: r.text(item.Name()), text: head + r.text(item) + statementEnd, private: private, tags: slices.Clone(tags)})
+			c.members = append(c.members, member{kind: symbols.Constant, name: r.text(item.Name()), text: head + r.text(item) + statementEnd, private: private, deprecated: deprecated, tags: slices.Clone(tags)})
 		}
 	case ast.KindEnumCase:
 		e := ast.Narrow[ast.EnumCase](m)
@@ -344,7 +350,7 @@ func (r *reader) callable(sig signature) callable {
 	head.WriteString(r.text(sig.name))
 	c := callable{
 		name: r.text(sig.name), head: head.String(), documented: sig.doc.End != sig.doc.Start,
-		private: sig.uncallable || hasModifier(sig.mods, token.Private), introduced: r.introduced(sig.doc), deprecated: r.deprecated(sig.attrs),
+		private: sig.uncallable || hasModifier(sig.mods, token.Private), introduced: r.introduced(sig.doc), deprecated: r.deprecation(sig.attrs, sig.doc),
 	}
 	for range r.attributes(sig.attrs, attributeTentative) {
 		c.tentative = true
@@ -443,12 +449,32 @@ func (r *reader) available(groups ast.Nodes[ast.AttributeGroup], doc ast.Span) b
 	return true
 }
 
-func (r *reader) deprecated(groups ast.Nodes[ast.AttributeGroup]) bool {
-	for a := range r.attributes(groups, attributeDeprecate) {
-		since, ok := version(r.args(a, nil)[argSince])
-		return !ok || !since.after(r.version)
+func (r *reader) deprecation(groups ast.Nodes[ast.AttributeGroup], doc ast.Span) string {
+	for _, name := range [...]string{attributeDeprecate, token.TextDeprecatedClass} {
+		for a := range r.attributes(groups, name) {
+			since, ok := version(r.args(a, nil)[token.TextSince])
+			return deprecatedFrom(since, ok)
+		}
 	}
-	return false
+	if doc.End == doc.Start {
+		return token.TextNone
+	}
+	r.doc.Parse(r.src, doc)
+	for range r.doc.TagsOf(phpdoc.TagDeprecated) {
+		since, ok := r.taggedVersion(phpdoc.TagDeprecated)
+		return deprecatedFrom(stubVersion{at: since}, ok)
+	}
+	return token.TextNone
+}
+
+func deprecatedFrom(since stubVersion, stated bool) string {
+	switch {
+	case since.future:
+		return token.TextNone
+	case !stated:
+		return deprecatedAlways
+	}
+	return fmt.Sprintf(deprecatedSince, since.at)
 }
 
 func (r *reader) introduced(doc ast.Span) bool {

@@ -29,7 +29,9 @@ const (
 	docClose     = space + token.TextBlockCommentEnd + token.TextNewline
 	fileStart    = token.TextOpenTag + token.TextNewline
 	readsState   = token.TextAttribute + token.TextNamespaceSeparator + token.TextJetBrainsPure + token.TextLeftParen + token.TextTrue + closeParen +
-		string(rune(token.CharRightBracket))
+		closeAttribute
+	closeAttribute = string(rune(token.CharRightBracket))
+	singleQuote    = string(rune(token.CharSingleQuote))
 )
 
 type role uint8
@@ -69,7 +71,7 @@ type callable struct {
 	native          string
 	documented      bool
 	tentative       bool
-	deprecated      bool
+	deprecated      string
 	private         bool
 	introduced      bool
 	inherited       bool
@@ -83,12 +85,21 @@ type callable struct {
 func (c *callable) overlaid() bool { return c.added || len(c.tags) > 0 || c.readsState }
 
 type member struct {
-	kind    symbols.MemberKind
-	name    string
-	text    string
-	private bool
-	added   bool
-	tags    []tag
+	kind       symbols.MemberKind
+	name       string
+	text       string
+	private    bool
+	added      bool
+	deprecated string
+	defined    string
+	tags       []tag
+}
+
+func (m *member) declaration() string {
+	if m.deprecated != token.TextNone && m.defined != token.TextNone {
+		return m.defined
+	}
+	return m.text
 }
 
 type class struct {
@@ -222,13 +233,21 @@ func (p *printer) class(c *class) {
 
 func (p *printer) member(prefix string, m *member) {
 	p.docs(prefix, m.tags, nil)
-	p.b.WriteString(prefix + m.text + token.TextNewline)
+	p.attribute(prefix, m.deprecated)
+	p.b.WriteString(prefix + m.declaration() + token.TextNewline)
+}
+
+func (p *printer) attribute(prefix, text string) {
+	if text != token.TextNone {
+		p.b.WriteString(prefix + text + token.TextNewline)
+	}
 }
 
 func (p *printer) callable(prefix string, c *callable) {
 	p.docs(prefix, c.tags, c.params)
+	p.attribute(prefix, c.deprecated)
 	if c.readsState {
-		p.b.WriteString(prefix + readsState + token.TextNewline)
+		p.attribute(prefix, readsState)
 	}
 	p.b.WriteString(prefix + c.head + token.TextLeftParen)
 	for i, param := range c.params {

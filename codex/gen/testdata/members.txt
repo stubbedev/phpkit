@@ -12,6 +12,10 @@ class Interval
     public $days;
     public $fraction;
     public $earlier;
+    #[\Deprecated(since: '8.5')]
+    public const RETIRED = 5;
+    #[\Deprecated(since: '8.5')]
+    public function retired() {}
 }
 }
 8.0
@@ -26,6 +30,10 @@ class Interval
      */
     public $days;
     public $fraction;
+    #[\Deprecated(since: '8.5')]
+    public const RETIRED = 5;
+    #[\Deprecated(since: '8.5')]
+    public function retired() {}
 }
 }
 8.1
@@ -40,6 +48,10 @@ class Interval
      */
     public $days;
     public float $fraction;
+    #[\Deprecated(since: '8.5')]
+    public const RETIRED = 5;
+    #[\Deprecated(since: '8.5')]
+    public function retired() {}
 }
 }
 8.2
@@ -59,7 +71,11 @@ class Interval
      * @var bool
      */
     protected bool $later;
+    #[\Deprecated(since: '8.5')]
+    public const RETIRED = 5;
     public function method() {}
+    #[\Deprecated(since: '8.5')]
+    public function retired() {}
 }
 }
 8.3
@@ -79,7 +95,11 @@ class Interval
      * @var bool
      */
     protected bool $later;
+    #[\Deprecated(since: '8.5')]
+    public const RETIRED = 5;
     public function method() {}
+    #[\Deprecated(since: '8.5')]
+    public function retired() {}
 }
 }
 8.4
@@ -99,7 +119,11 @@ class Interval
      * @var bool
      */
     protected bool $later;
+    #[\Deprecated(since: '8.5')]
+    public const RETIRED = 5;
     public function method() {}
+    #[\Deprecated(since: '8.5')]
+    public function retired() {}
 }
 }
 8.5
@@ -119,7 +143,11 @@ class Interval
      * @var bool
      */
     protected bool $later;
+    #[\Deprecated(since: '8.5')]
+    public const RETIRED = 5;
     public function method() {}
+    #[\Deprecated(since: '8.5')]
+    public function retired() {}
 }
 }
 8.6
@@ -139,6 +167,10 @@ class Interval
      * @var bool
      */
     protected bool $later;
+    #[\Deprecated(since: '8.5')]
+    public const RETIRED = 5;
     public function method() {}
+    #[\Deprecated(since: '8.5')]
+    public function retired() {}
 }
 }

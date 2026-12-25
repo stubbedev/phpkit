@@ -44,7 +44,7 @@ const (
 	nameRequireExtends        = "require-extends"
 	nameRequireImplements     = "require-implements"
 	nameSealed                = "sealed"
-	nameSince                 = "since"
+	nameSince                 = token.TextSince
 	nameRemoved               = "removed"
 	nameInheritors            = "inheritors"
 
