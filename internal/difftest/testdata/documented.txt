@@ -251,6 +251,7 @@ recall    InvalidArgument                         0 / 0       100.0%
 recall    InvalidScalarArgument                   0 / 0       100.0%
 recall    NullArgument                            0 / 0       100.0%
 recall    PossiblyInvalidArgument                 0 / 0       100.0%
+recall    IncompatibleTypeParameters              0 / 0       100.0%
 recall    PossiblyNullArgument                    0 / 0       100.0%
 recall    PossiblyFalseArgument                   0 / 0       100.0%
 recall    ArgumentTypeCoercion                    0 / 0       100.0%

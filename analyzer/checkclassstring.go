@@ -35,19 +35,40 @@ func (a *Analyzer) literalAsClass(e ast.Expr, own, compared types.Type) {
 }
 
 func (a *Analyzer) memberOfUnknownClass(source types.Type, method string, at ast.Span) {
-	if a.infersFromValidParts() && a.enabled.has(MixedMethodCall) && !source.IsNil() && a.anyOf(source, namesUnknownClass) {
+	if a.infersFromValidParts() && a.enabled.has(MixedMethodCall) && !source.IsNil() && namesUnknownClass(source) {
 		a.report(typed(MixedMethodCall, at, method, source))
 	}
 }
 
-func namesUnknownClass(atom types.Type) bool {
-	if atom.Kind() != types.KindClassString {
-		return false
+func namesUnknownClass(source types.Type) bool {
+	for atom := range source.Atoms() {
+		if atomNamesUnknownClass(atom) {
+			return true
+		}
 	}
-	if of := atom.Of(); isTemplate(of) {
-		return anyObject(of.Bound())
+	return false
+}
+
+func atomNamesUnknownClass(atom types.Type) bool {
+	switch atom.Kind() {
+	case types.KindObject, types.KindObjectShape:
+		return true
+	case types.KindClassString:
+		of := atom.Of()
+		return anyObject(of) || isTemplate(of) && anyObject(of.Bound())
+	case types.KindTemplate:
+		return anyObject(atom.Bound()) || namesUnknownClass(atom.Bound())
+	case types.KindIntersection:
+		unknown := false
+		for part := range atom.Elems() {
+			if part.Kind() == types.KindNamed {
+				return false
+			}
+			unknown = unknown || namesUnknownClass(part)
+		}
+		return unknown
 	}
-	return anyObject(atom.Of())
+	return false
 }
 
 func (a *Analyzer) checksMethodExists(class ast.Expr, method string) bool {

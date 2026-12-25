@@ -243,6 +243,13 @@ heldoffsets.php:41:13 mixed-assignment [$a, , $b] takes a value whose type is un
 inferredholders.php:23:9 mixed-assignment $job->backoff takes a value whose type is unknown
 inferredholders.php:29:9 mixed-assignment $job->backoff takes a value whose type is unknown
 inferredholders.php:36:13 mixed-assignment $job->next->backoff takes a value whose type is unknown
+instantiatedobjects.php:51:16 mixed-method-call method __construct() called on object
+instantiatedobjects.php:56:42 mixed-method-call method __construct() called on object
+instantiatedobjects.php:62:16 mixed-method-call method __construct() called on object{a: int}
+instantiatedobjects.php:72:16 mixed-method-call method __construct() called on T
+instantiatedobjects.php:82:16 mixed-method-call method __construct() called on T
+instantiatedobjects.php:93:20 mixed-method-call method __construct() called on T&class-string
+instantiatedobjects.php:101:12 mixed-method-call method make() called on object
 intersectedshapes.php:9:9 invalid-return-statement IntersectedShapes\read returns 'x', declared int
 intersectedshapes.php:6:26 invalid-return-declaration IntersectedShapes\read declares the return type int but returns 'x'|int
 intersectedshapes.php:23:5 invalid-return-statement IntersectedShapes\part returns array{a: 1}, declared array{a: int, b: string}
@@ -507,6 +514,7 @@ unknownclasses.php:35:44 mixed-method-call method __construct() called on class-
 unknownclasses.php:45:20 mixed-method-call method __construct() called on class-string<T>
 unknownclasses.php:67:20 string-as-class the string string names a class without being a class-string
 unknownclasses.php:72:42 mixed-method-call method __construct() called on class-string
+unknownclasses.php:84:20 mixed-method-call method __construct() called on object
 unknownclasses.php:89:20 mixed-method-call method __construct() called on mixed
 unknownobjects.php:7:5 untyped-class-constant constant App\UnknownObjects\Known::K has no declared type
 unknownobjects.php:14:17 non-existent-class class App\UnknownObjects\Lost does not exist

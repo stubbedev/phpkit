@@ -251,6 +251,7 @@ recall InvalidArgument 0.749
 recall InvalidScalarArgument 0.842
 recall NullArgument 0.000
 recall PossiblyInvalidArgument 0.643
+recall IncompatibleTypeParameters 0.600
 recall PossiblyNullArgument 0.744
 recall PossiblyFalseArgument 0.803
 recall ArgumentTypeCoercion 0.817

@@ -2608,8 +2608,12 @@ func (a *Analyzer) classObject(t types.Type) (types.Type, bool) {
 		return types.Type{}, false
 	}
 	switch t.Kind() {
-	case types.KindNamed, types.KindObject, types.KindIntersection:
+	case types.KindNamed, types.KindObject:
 		return t, false
+	case types.KindObjectShape:
+		return a.arena.Object(), false
+	case types.KindIntersection:
+		return a.classNamedByParts(t)
 	case types.KindClassString:
 		if t.Of().IsNil() {
 			return a.arena.Object(), false
@@ -2625,6 +2629,25 @@ func (a *Analyzer) classObject(t types.Type) (types.Type, bool) {
 		return a.classObjects(t.Bound()), false
 	}
 	return types.Type{}, false
+}
+
+func (a *Analyzer) classNamedByParts(intersection types.Type) (types.Type, bool) {
+	var object types.Type
+	exactly := false
+	for part := range intersection.Elems() {
+		if !isClassString(part) {
+			continue
+		}
+		named, literal := a.classObject(part)
+		if !object.IsNil() {
+			named = a.check.Intersect(a.arena, object, named)
+		}
+		object, exactly = named, exactly || literal
+	}
+	if object.IsNil() {
+		return intersection, false
+	}
+	return object, exactly
 }
 
 func (a *Analyzer) classObjects(t types.Type) types.Type {

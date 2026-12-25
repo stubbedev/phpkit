@@ -131,6 +131,7 @@ const (
 	psalmLoopInvalidation                       = "LoopInvalidation"
 	psalmTraitMethodSignatureMismatch           = "TraitMethodSignatureMismatch"
 	psalmConstructorSignatureMismatch           = "ConstructorSignatureMismatch"
+	psalmIncompatibleTypeParameters             = "IncompatibleTypeParameters"
 )
 
 var (
@@ -186,6 +187,7 @@ var psalmIssueTypes = []identifier{
 	{psalmInvalidScalarArgument, psalmArgument},
 	{psalmNullArgument, psalmArgument},
 	{psalmPossiblyInvalidArgument, psalmArgument},
+	{psalmIncompatibleTypeParameters, slices.Concat(psalmArgument, psalmReturnStatement, psalmPropertyValue)},
 	{psalmPossiblyNullArgument, append([]Code{PossiblyNullConcatenation}, psalmArgument...)},
 	{psalmPossiblyFalseArgument, append([]Code{PossiblyFalseConcatenation}, psalmArgument...)},
 	{psalmArgumentTypeCoercion, append([]Code{UnprovenArgument}, psalmArgument...)},

@@ -3007,6 +3007,7 @@ inlineproperties.php:21:32 invalid-argument argument $values of PHPStan\dumpType
 inlineproperties.php:22:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string|Stringable|false|null given
 inlineproperties.php:25:45 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<string, string|Stringable|false> given
 inlineproperties.php:25:66 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<string, string|Stringable|false> given
+instantiatednames.php:33:9 invalid-return-statement App\InstantiatedNames\wrong returns object, declared int
 internalsymbols.php:34:5 internal-usage Internalsymbols\Inner\Hidden::encode is internal
 internalsymbols.php:35:5 internal-usage Internalsymbols\Inner\Pub::encode is internal
 internalsymbols.php:36:5 internal-usage Internalsymbols\Inner\Pub::run is internal

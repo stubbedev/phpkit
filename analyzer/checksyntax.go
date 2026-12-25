@@ -391,7 +391,7 @@ func (a *Analyzer) instantiatedFrom(source types.Type, at ast.Span) {
 }
 
 func namesOrHoldsClass(atom types.Type) bool {
-	return stringLike(atom) || isObject(atom) || isUnknown(atom) || isTemplate(atom) || atom.Kind() == types.KindIntersection || atom.Kind() == types.KindConditional
+	return stringLike(atom) || isObject(atom) || atom.Kind() == types.KindObjectShape || isUnknown(atom) || isTemplate(atom) || atom.Kind() == types.KindIntersection || atom.Kind() == types.KindConditional
 }
 
 func (a *Analyzer) globalPlace(st ast.Stmt, s *scope) {
