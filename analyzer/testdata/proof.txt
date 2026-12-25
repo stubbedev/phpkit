@@ -13,6 +13,10 @@ accepted.php:30:5 uncaught-error ValueError can be thrown here, and nothing catc
 accepted.php:31:12 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 accepted.php:33:12 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 accepted.php:33:12 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+accepted.php:38:5 unproven-call nothing shows that msgpack_unpack accepts these arguments
+accepted.php:38:5 uncaught-error Error can be thrown here, and nothing catches or declares it
+accepted.php:39:5 unproven-call nothing shows that MessagePack::unpack accepts these arguments
+accepted.php:39:5 uncaught-error Error can be thrown here, and nothing catches or declares it
 adversary.php:24:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
 adversary.php:32:9 unproven-call nothing shows that Closure accepts these arguments
 adversary.php:33:23 possibly-invalid-argument argument $string of strlen expects string, string|null given

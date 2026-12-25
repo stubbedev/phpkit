@@ -103,3 +103,8 @@ function failuresOfGnupg(\gnupg $keys, string $pattern): bool
 
     return $trusted === false && ($signed === false || $signed === null);
 }
+
+function valueOfSync(\parallel\Sync $sync): bool
+{
+    return $sync->get() === null;
+}

@@ -1224,7 +1224,11 @@ function mime_content_type($filename) {}
  */
 function msgfmt_format_message($locale, $pattern, $values) {}
 
-/** @throws \ErrorException */
+/**
+ * @throws \ErrorException
+ * @throws \Error
+ * @throws \TypeError
+ */
 function msgpack_unpack($str, $object) {}
 
 /** @throws \ErrorException */
@@ -3570,6 +3574,13 @@ class MessagePack
 
     /** @throws \ErrorException */
     public function setOption($option, $value) {}
+
+    /**
+     * @throws \ErrorException
+     * @throws \Error
+     * @throws \TypeError
+     */
+    public function unpack($str, $object) {}
 }
 
 class MessagePackUnpacker
@@ -3935,8 +3946,17 @@ class Set
      */
     public function join($glue) {}
 
-    /** @throws \ErrorException */
+    /**
+     * @throws \ErrorException
+     * @throws \TypeError
+     */
     public function sum() {}
+
+    /** @throws \ErrorException */
+    public function sort($comparator) {}
+
+    /** @throws \ErrorException */
+    public function sorted($comparator) {}
 }
 
 class Stack
@@ -3971,8 +3991,17 @@ class Vector
      */
     public function join($glue) {}
 
-    /** @throws \ErrorException */
+    /**
+     * @throws \ErrorException
+     * @throws \TypeError
+     */
     public function sum() {}
+
+    /** @throws \ErrorException */
+    public function sort($comparator) {}
+
+    /** @throws \ErrorException */
+    public function sorted($comparator) {}
 }
 
 class Map
@@ -3982,6 +4011,24 @@ class Map
      * @throws \TypeError
      */
     public function filter($callback) {}
+
+    /**
+     * @throws \ErrorException
+     * @throws \TypeError
+     */
+    public function sum() {}
+
+    /** @throws \ErrorException */
+    public function ksort($comparator) {}
+
+    /** @throws \ErrorException */
+    public function ksorted($comparator) {}
+
+    /** @throws \ErrorException */
+    public function sort($comparator) {}
+
+    /** @throws \ErrorException */
+    public function sorted($comparator) {}
 }
 
 class Deque
@@ -3998,8 +4045,17 @@ class Deque
      */
     public function join($glue) {}
 
-    /** @throws \ErrorException */
+    /**
+     * @throws \ErrorException
+     * @throws \TypeError
+     */
     public function sum() {}
+
+    /** @throws \ErrorException */
+    public function sort($comparator) {}
+
+    /** @throws \ErrorException */
+    public function sorted($comparator) {}
 }
 
 }

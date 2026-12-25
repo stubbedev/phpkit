@@ -1110,6 +1110,9 @@ final class Sync
     /** @param string|int|float|bool|null $value */
     public function __construct($value) {}
 
+    /** @return string|int|float|bool|null */
+    public function get() {}
+
     /** @param string|int|float|bool|null $value */
     public function set($value) {}
 }

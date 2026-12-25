@@ -32,3 +32,9 @@ function constructed(string $number, int $scale): \BcMath\Number
 
     return $one->add(2, 3)->add(2, $scale);
 }
+
+function unpacked(string $packed, \stdClass $template, \MessagePack $packer): void
+{
+    msgpack_unpack($packed, $template);
+    $packer->unpack($packed, $template);
+}
