@@ -395,3 +395,8 @@ psalm vendor/laravel/framework/src/Illuminate/Collections/Arr.php 474 PossiblyNu
 psalm vendor/symfony/routing/Loader/AttributeDirectoryLoader.php 38 PossiblyInvalidArgument sortedfiles.php
 psalm vendor/symfony/routing/Loader/Psr4DirectoryLoader.php 73 PossiblyInvalidArgument sortedfiles.php
 psalm vendor/symfony/error-handler/ErrorRenderer/FileLinkFormatter.php 46 PossiblyInvalidPropertyAssignmentValue linkformats.php
+psalm vendor/symfony/http-foundation/Session/Storage/Handler/MongoDbSessionHandler.php 31 PropertyNotSetInConstructor constructedhandler.php
+psalm vendor/symfony/http-foundation/Session/Storage/Handler/MongoDbSessionHandler.php 32 PropertyNotSetInConstructor constructedhandler.php
+psalm vendor/symfony/http-foundation/Session/Storage/Handler/MongoDbSessionHandler.php 33 PropertyNotSetInConstructor constructedhandler.php
+psalm vendor/symfony/http-foundation/Session/Storage/Handler/MongoDbSessionHandler.php 34 PropertyNotSetInConstructor constructedhandler.php
+psalm vendor/laravel/framework/src/Illuminate/Bus/PendingBatch.php 421 PossiblyNullReference refusedjobs.php
