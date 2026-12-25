@@ -6064,6 +6064,10 @@ skippedarguments.php:37:13 skipped-argument array_keys has no known default for 
 skippedarguments.php:37:40 loose-function-call array_keys compares loosely unless its argument 3 is true
 skippedarguments.php:37:40 skipped-argument array_keys has no known default for its skipped parameter $filter_value
 skippedarguments.php:45:13 skipped-argument mt_rand has no known default for its skipped parameter $min
+splicedkeys.php:12:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<int<0, max>|string, float|int> given
+splicedkeys.php:15:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array<0|string, 'x'|int> given
+splicedkeys.php:18:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<string, int> given
+splicedkeys.php:21:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array<0|1|'a', -5|1|null> given
 spreadarity.php:7:12 too-few-arguments strlen expects at least 1 arguments, 0 given
 spreadarity.php:13:12 too-many-arguments strlen expects at most 1 arguments, 2 given
 spreadarity.php:19:12 too-few-arguments strlen expects at least 1 arguments, 0 given

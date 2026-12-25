@@ -939,13 +939,15 @@ func arrayValues(c Call) (types.Type, bool) {
 	if c.unknownArg(0) {
 		return c.Arena.List(c.Arena.Mixed(types.MixedAny), types.MaybeEmpty), true
 	}
-	return c.positioned(func(atom types.Type) types.Type {
-		if atom.Kind() == types.KindShape {
-			return c.shapePositions(atom, types.Type.Value, atom.Value())
-		}
-		_, value := c.from.keyValue(atom)
-		return c.Arena.List(value, sizeOf(atom.NonEmpty()))
-	})
+	return c.positioned(c.itemsInOrder)
+}
+
+func (c Call) itemsInOrder(array types.Type) types.Type {
+	if array.Kind() == types.KindShape {
+		return c.shapePositions(array, types.Type.Value, array.Value())
+	}
+	_, value := c.from.keyValue(array)
+	return c.Arena.List(value, sizeOf(array.NonEmpty()))
 }
 
 func arrayKeys(c Call) (types.Type, bool) {

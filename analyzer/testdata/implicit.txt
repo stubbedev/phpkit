@@ -139,7 +139,7 @@ appendedproperties.php:41:50 invalid-argument argument $type of Appendedproperti
 appendedproperties.php:42:40 invalid-argument argument $type of Appendedproperties\show expects Appendedproperties\Nothing, non-empty-array given
 appendedproperties.php:43:43 invalid-argument argument $type of Appendedproperties\show expects Appendedproperties\Nothing, non-empty-array<int<0, max>|string, mixed> given
 appendedproperties.php:44:45 invalid-argument argument $type of Appendedproperties\show expects Appendedproperties\Nothing, array<int<0, max>|string, mixed> given
-appendedproperties.php:45:50 invalid-argument argument $type of Appendedproperties\show expects Appendedproperties\Nothing, array given
+appendedproperties.php:45:50 invalid-argument argument $type of Appendedproperties\show expects Appendedproperties\Nothing, array<int<0, max>|string, mixed> given
 appendedproperties.php:46:42 invalid-argument argument $type of Appendedproperties\show expects Appendedproperties\Nothing, array<int<0, max>|string, mixed> given
 appendedproperties.php:47:38 invalid-argument argument $type of Appendedproperties\show expects Appendedproperties\Nothing, array{1} given
 appendedproperties.php:48:46 invalid-argument argument $type of Appendedproperties\show expects Appendedproperties\Nothing, array{1, 'a'} given

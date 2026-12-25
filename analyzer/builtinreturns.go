@@ -590,7 +590,7 @@ func itemsSpliced(c Call, arg int) (types.Type, bool) {
 		case types.IsEmptyShape(replacement) && span.fromStart() && span.toEnd():
 			return replacement, true
 		}
-		replacedKey, replaced := c.from.keyValue(replacement)
+		replacedKey, replaced := c.from.keyValue(c.Arena.Map(replacement, func(items types.Type) (types.Type, bool) { return c.itemsInOrder(items), true }))
 		key, value := c.from.keyValue(atom)
 		size := sizeOf(c.from.allOf(replacement, types.Type.NonEmpty))
 		if value = c.Arena.Union(value, replaced); c.from.allOf(key, isInt) {
