@@ -336,7 +336,7 @@ var psalmIssueTypes = []identifier{
 	{psalmDisallowedConstruct, []Code{DisallowedConstruct, ForbiddenFunction}},
 	{psalmDuplicateArrayKey, []Code{DuplicateArrayKey}},
 	{psalmUnusedMethod, []Code{UnusedMethod}},
-	{psalmRedundantFunctionCall, []Code{RedundantFunctionCall}},
+	{psalmRedundantFunctionCall, []Code{RedundantFunctionCall, ArrayValuesOfList}},
 	{psalmInvalidDocblockTag, []Code{InvalidDocblockTag}},
 	{psalmLessVisibleOverride, []Code{LessVisibleOverride}},
 	{psalmInvalidVariableName, append([]Code{InvalidVariableName}, undefinedVariable...)},
