@@ -438,6 +438,9 @@ func (a *Analyzer) typedByReplacing(i ast.If, before, then, otherwise *scope) {
 		if v.mixed == 0 || a.untyped(v) || v.by == narrowedByOther || a.typedAlready(before, v) || !a.assigns(i.Then().Node(), v.name) {
 			continue
 		}
+		if tested, ok := a.assignmentTo(v.name, i.Cond().Node(), i.Cond().Span().End); ok && a.assignedBefore(v.name, tested) {
+			continue
+		}
 		if left, ok := then.get(v.name); then.exited || !ok || !a.untyped(&left) || !a.flow.mixed.shared(left.mixed, v.mixed) {
 			a.typedSince(v.name, v.mixed)
 		}
@@ -473,21 +476,23 @@ func (a *Analyzer) typedSince(name string, held uint32) {
 }
 
 func (a *Analyzer) assignedBefore(name string, target ast.Expr) bool {
-	if a.takes(a.fn.head.params, name) {
-		return true
-	}
-	before := false
+	_, assigned := a.assignmentTo(name, a.fn.body.Node(), target.Span().Start)
+	return assigned || a.takes(a.fn.head.params, name)
+}
+
+func (a *Analyzer) assignmentTo(name string, in ast.Node, end uint32) (target ast.Expr, ok bool) {
 	assigned := func(written ast.Expr) {
-		v, ok := ast.As[ast.Variable](written)
-		before = before || ok && written.Span().Start < target.Span().Start && ast.VariableName(a.src.Text, v) == name
+		if v, named := ast.As[ast.Variable](written); !ok && named && written.Span().Start < end && ast.VariableName(a.src.Text, v) == name {
+			target, ok = written, true
+		}
 	}
-	ast.Walk(a.fn.body, func(n ast.Node) bool {
-		if n.Span().Start < target.Span().Start {
+	ast.Walk(in, func(n ast.Node) bool {
+		if n.Span().Start < end {
 			codex.WriteTargets(n, assigned)
 		}
-		return !before && n.Span().Start < target.Span().Start
+		return !ok && n.Span().Start < end
 	})
-	return before
+	return target, ok
 }
 
 func repeatedFrom(loop ast.Stmt) uint32 {

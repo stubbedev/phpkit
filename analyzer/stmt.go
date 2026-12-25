@@ -685,12 +685,21 @@ func (a *Analyzer) branchBody(body ast.Stmt, live, s *scope) {
 }
 
 func (a *Analyzer) branchStmt(body ast.Stmt, s *scope) {
-	skipped := s.exited
-	a.stmt(body, s)
-	if body.IsNil() || skipped {
+	if body.IsNil() || s.exited {
+		a.stmt(body, s)
 		return
 	}
-	if block, ok := ast.As[ast.Block](body); !ok || block.Stmts().Len() == 0 {
+	block, braced := ast.As[ast.Block](body)
+	if braced {
+		a.stmt(body, s)
+	} else {
+		outer := a.flow.mixed.enterBlock(body.Span().Start)
+		lost := a.enterStatement(body, s)
+		a.stmt(body, s)
+		a.leaveStatement(body, lost, s)
+		a.flow.mixed.blockStart = outer
+	}
+	if !braced || block.Stmts().Len() == 0 {
 		a.stmtEnded(body, s)
 	}
 }

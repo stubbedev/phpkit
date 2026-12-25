@@ -1632,6 +1632,7 @@ typedinbranches.php:119:1 missing-type-arguments TypedInBranches\b1 has paramete
 typedinbranches.php:131:1 missing-type-arguments TypedInBranches\a1x has parameter $given with generic Iterator but no type arguments
 typedinbranches.php:135:26 mixed-assignment $input takes a value whose type is unknown
 typedinbranches.php:145:1 missing-type-arguments TypedInBranches\a2x has parameter $given with generic Iterator but no type arguments
+typedinbranches.php:149:27 mixed-assignment $input takes a value whose type is unknown
 typedinbranches.php:157:1 missing-type-arguments TypedInBranches\a3x has parameter $given with generic Iterator but no type arguments
 typedinbranches.php:170:1 missing-type-arguments TypedInBranches\a4x has parameter $given with generic Iterator but no type arguments
 typedinbranches.php:183:1 missing-type-arguments TypedInBranches\a5x has parameter $given with generic Iterator but no type arguments
@@ -1643,6 +1644,7 @@ typedinbranches.php:214:9 mixed-assignment $input takes a value whose type is un
 typedinbranches.php:221:13 unused-assignment value assigned to $input is never read
 typedinbranches.php:225:1 missing-type-arguments TypedInBranches\a8x has parameter $given with generic Iterator but no type arguments
 typedinbranches.php:237:1 missing-type-arguments TypedInBranches\a9x has parameter $given with generic Iterator but no type arguments
+typedinbranches.php:241:26 mixed-assignment $input takes a value whose type is unknown
 typedinbranches.php:249:1 missing-type-arguments TypedInBranches\b0x has parameter $given with generic Iterator but no type arguments
 typedinbranches.php:255:32 mixed-assignment $input takes a value whose type is unknown
 typedinbranches.php:265:1 missing-type-arguments TypedInBranches\b1x has parameter $given with generic Iterator but no type arguments
