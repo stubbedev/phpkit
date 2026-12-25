@@ -95,6 +95,8 @@ coercedarguments.php:79:13 mixed-return-coercion function returns Promised<mixed
 coercedarguments.php:100:78 mixed-return-coercion fn returns Promised<mixed, mixed>, and nothing shows that it is the declared Promised<stdClass, mixed>
 coercedarguments.php:123:21 mixed-return-coercion function returns Promised<mixed, mixed>, and nothing shows that it is the declared Promised<CoercedArguments, mixed>
 coercedarguments.php:121:21 mixed-return-coercion function returns Promised<mixed, mixed>, and nothing shows that it is the declared Promised<CoercedArguments, mixed>
+combinedbits.php:13:23 non-numeric-operand & expects a number, int|null given
+combinedbits.php:19:9 non-numeric-operand | expects a number, bool given
 constructedkeys.php:37:9 mixed-return-coercion ConstructedKeys::constructed returns KeyedItems<array-key, string>, and nothing shows that it is the declared KeyedItems<int, string>
 constructedkeys.php:48:9 mixed-return-coercion ConstructedKeys::held returns KeyedItems<array-key, string>, and nothing shows that it is the declared KeyedItems<int, string>
 constructedkeys.php:75:9 invalid-return-statement ConstructedKeys::unknown returns KeyedItems<array-key, mixed>, declared KeyedItems<int, string>

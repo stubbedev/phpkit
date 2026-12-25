@@ -173,12 +173,18 @@ func (a *Analyzer) uselessCast(c ast.Cast, operand types.Type) {
 }
 
 func (a *Analyzer) numericOperands(op token.Kind, l, r types.Type, at ast.Span) {
-	if !a.enabled.has(NonNumericOperand) || !arithmeticOperators[op] || op == token.Plus && a.anyOf(l, isArray) && a.anyOf(r, isArray) {
+	numeric := arithmeticOperators[op] || bitwiseOperators[op] && a.infersFromValidParts()
+	if !a.enabled.has(NonNumericOperand) || !numeric || op == token.Plus && a.anyOf(l, isArray) && a.anyOf(r, isArray) {
 		return
 	}
 	a.numericOperand(op, l, at)
+	if a.infersFromValidParts() && a.allOf(l, holdsNothing) {
+		return
+	}
 	a.numericOperand(op, r, at)
 }
+
+func holdsNothing(t types.Type) bool { return isNull(t) || isFalseAtom(t) }
 
 var arithmeticOperators = map[token.Kind]bool{token.Plus: true, token.Minus: true, token.Asterisk: true, token.Slash: true, token.Percent: true, token.Pow: true}
 
