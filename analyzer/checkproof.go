@@ -237,7 +237,7 @@ func (a *Analyzer) provenCaught(thrown types.Type, at ast.Span) {
 	}
 	failure, asserted := a.arena.Named(token.TextError, types.Exact), a.arena.Named(token.TextAssertionError, types.Exact)
 	for atom := range thrown.Atoms() {
-		if a.check.Contains(failure, atom) && !a.check.Contains(asserted, atom) && !a.handles(atom) && !a.reportedWithin(at, codes(UncaughtError), at) {
+		if a.check.Contains(failure, atom) && !a.check.Contains(asserted, atom) && !a.catchesAround(atom) && !a.declaresThrown(atom) && !a.reportedWithin(at, codes(UncaughtError), at) {
 			a.breach(UncaughtError, at, msgUncaughtError, atom)
 		}
 	}

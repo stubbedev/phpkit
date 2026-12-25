@@ -163,6 +163,13 @@ callablethrows.php:50:32 invalid-return-statement CallableThrows\d6 returns mixe
 callablethrows.php:50:39 missing-throws-docblock CallableThrows\d6 can throw RuntimeException, which it does not declare
 callablethrows.php:51:58 missing-throws-docblock CallableThrows\d7 can throw RuntimeException, which it does not declare
 callablethrows.php:58:24 invalid-return-statement CallableThrows\c3 returns array{float|int<0, max>}, declared array<int>
+caughtagain.php:12:16 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+caughtagain.php:21:16 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+caughtagain.php:30:16 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+caughtagain.php:40:14 dead-catch ValueError is caught, but the try block never throws it
+caughtagain.php:43:14 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+caughtagain.php:76:40 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+caughtagain.php:77:14 dead-catch ValueError is caught, but the try block never throws it
 checkeditems.php:7:9 possibly-undefined-array-index offset 'limit' might not exist on array{size: int, limit?: int}
 checkeditems.php:7:9 redundant-condition $c['limit'] !== null is always true
 checkeditems.php:10:10 redundant-condition is_int($c['size']) is always true

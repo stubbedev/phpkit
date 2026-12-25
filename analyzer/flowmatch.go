@@ -197,9 +197,10 @@ func (a *Analyzer) exhaustive(m ast.Match, mark int) {
 }
 
 func (a *Analyzer) handles(thrown types.Type) bool {
-	if a.declares(a.flow.covers[a.flow.coverFrom:], thrown) {
-		return true
-	}
+	return a.declares(a.flow.covers[a.flow.coverFrom:], thrown) || a.declaresThrown(thrown)
+}
+
+func (a *Analyzer) declaresThrown(thrown types.Type) bool {
 	if a.fn.throws == (codex.Code{}) || destructor(a.fn.throws.Member) {
 		return false
 	}
