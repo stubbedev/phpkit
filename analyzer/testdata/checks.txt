@@ -1330,6 +1330,15 @@ spllists.php:17:1 missing-type-arguments Checks\SplLists\bare has parameter $min
 spllists.php:17:1 missing-type-arguments Checks\SplLists\bare has parameter $max with generic SplMaxHeap but no type arguments
 spllists.php:27:23 invalid-argument argument $string of strlen expects string, int given
 spllists.php:31:1 missing-template-parameter SplStack is generic but its type arguments are not given
+staticfetches.php:22:14 non-existent-property property StaticFetches\Known::$absent does not exist
+staticfetches.php:32:14 non-existent-property property StaticFetches\Known::$absent does not exist
+staticfetches.php:74:14 dead-catch Error is caught, but the try block never throws it
+staticfetches.php:79:14 dead-catch Error is caught, but the try block never throws it
+staticfetches.php:84:14 dead-catch Error is caught, but the try block never throws it
+staticfetches.php:94:14 dead-catch Error is caught, but the try block never throws it
+staticfetches.php:99:14 dead-catch Error is caught, but the try block never throws it
+staticfetches.php:109:14 dead-catch Exception is caught, but the try block never throws it
+staticfetches.php:126:1 too-wide-throws-type StaticFetches\harmless never throws Error, so it can be removed from the @throws tag
 templateorder.php:9:1 required-template-after-optional template type B of Checks\TemplateOrder\K has no default but follows A, which has one
 templateorder.php:9:1 required-template-after-optional template type D of Checks\TemplateOrder\K has no default but follows C, which has one
 templateorder.php:16:1 required-template-after-optional template type B of Checks\TemplateOrder\f has no default but follows A, which has one

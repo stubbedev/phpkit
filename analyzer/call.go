@@ -4866,6 +4866,10 @@ func (a *Analyzer) staticPropertyFetch(p ast.StaticPropertyFetch, s *scope) type
 	a.deprecatedClass(target, p.Class())
 	a.stringAsClass(target.source, p.Class().Span())
 	v, isVariable := ast.As[ast.Variable](p.Name())
+	held := ok && isVariable && holdsStatic(target.class, ast.VariableName(a.src.Text, v))
+	if !held && a.undefinedRead != issetRead {
+		a.noteThrow(a.arena.Named(token.TextError, types.Exact), thrownImplicitly, p.Span())
+	}
 	if isVariable && target.several() {
 		if target.classString {
 			outer := a.silence(codes(NonExistentProperty, NonExistentClass))
@@ -4891,6 +4895,15 @@ func (a *Analyzer) staticPropertyFetch(p ast.StaticPropertyFetch, s *scope) type
 		}
 	}
 	return t
+}
+
+func holdsStatic(k codex.Class, name string) bool {
+	look, ok := k.Property(name)
+	if !ok {
+		return false
+	}
+	m := look.Member()
+	return m.Flags()&symbols.Static != 0 && (m.Native().IsNil() || !m.Value().IsNil())
 }
 
 func (a *Analyzer) staticFetched(p ast.StaticPropertyFetch, target classTarget, name string) types.Type {

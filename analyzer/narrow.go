@@ -1984,6 +1984,7 @@ func (a *Analyzer) isNotSet(e ast.Expr, s *scope) {
 	rec := a.rec
 	a.rec = nil
 	defer func() { a.rec = rec }()
+	defer a.leaveUndefinedRead(a.enterExistenceTest())
 	current := a.expr(e, s)
 	if !current.IsNil() && !a.neverNull(current) && a.exists(e, s) {
 		a.refine(e, s, refinement{to: a.arena.Null(), exact: true})
