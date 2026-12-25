@@ -313,6 +313,9 @@ function fread($stream, $length) {}
 /** @param int<1, 2147483647> $timeout */
 function ftp_connect($hostname, $port, $timeout) {}
 
+/** @param int<1, 2147483647> $timeout */
+function ftp_ssl_connect($hostname, $port, $timeout) {}
+
 /** @param int<0, max> $size */
 function ftruncate($stream, $size) {}
 
