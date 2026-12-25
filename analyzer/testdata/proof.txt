@@ -321,7 +321,6 @@ emptynames.php:8:65 uncaught-error ValueError can be thrown here, and nothing ca
 emptynames.php:11:66 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 emptynames.php:12:68 unproven-call nothing shows that SimpleXMLElement::addAttribute accepts these arguments
 emptynames.php:14:66 uncaught-error ValueError can be thrown here, and nothing catches or declares it
-emptynames.php:16:40 unproven-call nothing shows that yaml_emit_file accepts these arguments
 emptynames.php:16:40 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 emptynames.php:18:55 unproven-call nothing shows that yaml_emit accepts these arguments
 emptynames.php:20:36 unproven-call nothing shows that socket_create_pair accepts these arguments
@@ -892,7 +891,6 @@ reflectedcalls.php:4:51 uncaught-error Error can be thrown here, and nothing cat
 reflectedcalls.php:7:73 uncaught-error TypeError can be thrown here, and nothing catches or declares it
 reflectedcalls.php:8:63 uncaught-error Error can be thrown here, and nothing catches or declares it
 refusedvalues.php:4:40 unproven-call nothing shows that file_put_contents accepts these arguments
-refusedvalues.php:4:40 uncaught-error Error can be thrown here, and nothing catches or declares it
 refusedvalues.php:7:27 unproven-call nothing shows that sodium_crypto_pwhash_str accepts these arguments
 refusedvalues.php:7:27 missing-throws-docblock RefusedValues\hashed can throw SodiumException, which it does not declare
 refusedvalues.php:8:31 missing-throws-docblock RefusedValues\hashedWord can throw SodiumException, which it does not declare
@@ -906,6 +904,7 @@ refusedvalues.php:20:66 uncaught-error ValueError can be thrown here, and nothin
 refusedvalues.php:21:49 unproven-call nothing shows that mb_encode_mimeheader accepts these arguments
 refusedvalues.php:21:49 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 refusedvalues.php:22:73 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+refusedvalues.php:23:42 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 replacedmagic.php:12:35 invalid-return-statement ReplacedMagic\Magic::read returns mixed, declared int
 replacedmagic.php:16:19 unproven-member ReplacedMagic\Replacing::size has the type string, while ReplacedMagic\Magic::__get stands for it with the type int
 replacedmagic.php:21:5 unproven-member ReplacedMagic\Replacing::envelope has the type string, while ReplacedMagic\Magic::__call stands for it with the type int

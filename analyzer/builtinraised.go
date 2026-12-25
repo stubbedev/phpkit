@@ -49,6 +49,11 @@ const (
 	functionForwardStaticCallArray = "forward_static_call_array"
 	functionNumfmtCreate           = "numfmt_create"
 	functionSocketAddrinfoLookup   = "socket_addrinfo_lookup"
+	functionYamlEmit               = "yaml_emit"
+	functionYamlEmitFile           = functionYamlEmit + fileFunctionSuffix
+	functionYamlParse              = "yaml_parse"
+	functionYamlParseFile          = functionYamlParse + fileFunctionSuffix
+	functionYamlParseURL           = functionYamlParse + "_url"
 	classNumberFormatter           = "NumberFormatter"
 	methodCreate                   = "create"
 	classRelayTable                = `Relay\Table`
@@ -180,6 +185,12 @@ var raisedErrors = map[string]raisedError{
 	token.TextDefine:               {token.TextErrorException, definesFirst},
 	functionCallUserFuncArray:      {token.TextError, func(c thrownCall) bool { return passesKnownList(c) && c.holds(firstArg, c.from.knownCallback) }},
 	functionNumfmtCreate:           raises(namesLocale),
+	functionFilePutContents:        warnsOutside(secondArg, writtenData),
+	functionYamlEmit:               warnsOutside(fourthArg, tagCallbacks),
+	functionYamlEmitFile:           warnsOutside(fifthArg, tagCallbacks),
+	functionYamlParse:              warnsOutside(fourthArg, tagCallbacks),
+	functionYamlParseFile:          warnsOutside(fourthArg, tagCallbacks),
+	functionYamlParseURL:           warnsOutside(fourthArg, tagCallbacks),
 	functionSocketAddrinfoLookup:   raises(func(c thrownCall) bool { return c.absentOr(thirdArg, addressHints) }),
 }
 
@@ -278,6 +289,21 @@ func prefixedName(atom types.Type) bool {
 }
 
 func warns(safe safeCall) raisedError { return raisedError{token.TextErrorException, safe} }
+
+func warnsOutside(at int, accepted func(ar *types.Arena) types.Type) raisedError {
+	return warns(func(c thrownCall) bool {
+		return c.absentOr(at, func(atom types.Type) bool { return c.from.check.Contains(accepted(c.from.arena), atom) })
+	})
+}
+
+func writtenData(ar *types.Arena) types.Type {
+	item := ar.Union(ar.Scalar(), ar.Null(), ar.Named(token.TextStringable, types.Exact))
+	return ar.Union(item, ar.Object(), ar.Resource(types.AnyResource), ar.Array(ar.ArrayKey(), item, types.MaybeEmpty))
+}
+
+func tagCallbacks(ar *types.Arena) types.Type {
+	return ar.Union(ar.Null(), ar.Array(ar.String(0), ar.Callable(types.CallableSpec{}), types.MaybeEmpty))
+}
 
 func scansLiteral(c thrownCall) bool { return c.holds(secondArg, isTextLiteral) }
 

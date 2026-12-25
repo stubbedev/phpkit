@@ -292,12 +292,7 @@ function file($filename, $flags, $context) {}
  */
 function file_get_contents($filename, $use_include_path, $context, $offset, $length) {}
 
-/**
- * @param non-empty-string $filename
- * @param resource|object|scalar|null|array<scalar|null|\Stringable> $data
- * @throws \ErrorException
- * @throws \Error
- */
+/** @param non-empty-string $filename */
 function file_put_contents($filename, $data, $flags, $context) {}
 
 /** @param 0|1|2|4|5 $input_type */
@@ -2485,25 +2480,12 @@ function xmlwriter_open_uri($uri) {}
 
 /**
  * @param scalar|null|array<mixed>|object $data
- * @param array<string, callable>|null $callbacks
  * @throws \ErrorException
  */
 function yaml_emit($data, $encoding, $linebreak, $callbacks) {}
 
-/**
- * @param non-empty-string $filename
- * @param scalar|null|array<mixed>|object $data
- * @param array<string, callable>|null $callbacks
- * @throws \ValueError
- * @throws \ErrorException
- */
+/** @param non-empty-string $filename */
 function yaml_emit_file($filename, $data, $encoding, $linebreak, $callbacks) {}
-
-/**
- * @param array<string, callable>|null $callbacks
- * @throws \ErrorException
- */
-function yaml_parse($input, $pos, $ndocs, $callbacks) {}
 
 /** @param non-empty-string $filename */
 function yaml_parse_file($filename, $pos, $ndocs, $callbacks) {}

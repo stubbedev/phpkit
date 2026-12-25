@@ -20,3 +20,6 @@ function ended($process): bool { return proc_terminate($process); }
 function tagged(int $length): string|false { $tag = null; return openssl_encrypt('a', 'aes-128-gcm', 'k', 0, '123456789012', $tag, '', $length); }
 function encoded(string $text): string { return mb_encode_mimeheader($text, null) . mb_encode_mimeheader($text) . mb_encode_mimeheader($text, 'UTF-8', 'Q'); }
 function validated(\DOMDocument $document, string $file): bool { return $document->relaxNGValidate($file) && $document->schemaValidate('a.xsd'); }
+function writtenTo(string $file): void { file_put_contents($file, 'a'); }
+/** @param resource $source */
+function copied($source, \Exception $failure): void { file_put_contents('php://memory', $source); file_put_contents('php://memory', $failure); file_put_contents('php://memory', [1, null, $failure]); }
