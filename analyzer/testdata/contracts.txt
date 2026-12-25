@@ -169,6 +169,7 @@ internals.php:80:9 unused-pure-result calling Vendor\Lib\Hidden on its own has n
 internals.php:81:14 impossible-condition $o instanceof Hidden is always false
 internals.php:83:14 internal-usage Vendor\Lib\Open::m is internal
 internals.php:84:14 internal-usage Vendor\Lib\hidden is internal
+internals.php:85:9 internal-usage Vendor\Lib\Open::p is internal
 internals.php:83:9 unread-variable variable $f is never read
 internals.php:84:9 unread-variable variable $g is never read
 internals.php:123:5 internal-usage Vendor\Lib\hidden is internal

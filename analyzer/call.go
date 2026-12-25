@@ -4822,6 +4822,7 @@ func (a *Analyzer) writeProperty(k codex.Class, receiver types.Type, x access) (
 		width.assigned = append(width.assigned, x.value)
 	}
 	writable := a.propertyWritable(k, look, x.at)
+	a.memberUsed(k, look, x.at)
 	a.hookThrows(look.Member(), setHook, x.at)
 	if writable && x.kind != propertyReplace {
 		a.readonlyWrite(k, look, receiver, x.at)
