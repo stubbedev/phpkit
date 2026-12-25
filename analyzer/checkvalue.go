@@ -1792,7 +1792,7 @@ func (a *Analyzer) createdKey(d ast.ArrayDimFetch, container, key types.Type) {
 	fits, ok := a.keyFits(key)
 	if fits == acceptsNone && a.anyOf(container, isPresent) {
 		fits = acceptsSome
-	} else if fits == acceptsSome {
+	} else if fits == acceptsSome && !a.reports(codes(UnprovenOffset)) {
 		return
 	}
 	a.invalidKey(key, fits, ok, d.Dim())

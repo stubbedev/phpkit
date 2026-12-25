@@ -186,6 +186,10 @@ comparisons.php:46:66 invalid-comparison == compares bool|int with DateTimeInter
 comparisons.php:47:9 unproven-operand nothing shows that max can compare non-empty-array<int<0, max>, ArrayObject<int, int>>|array{1} with non-empty-array<int<0, max>, ArrayObject<int, int>>|array{1}
 comparisons.php:47:31 unproven-operand nothing shows that min can compare mixed with mixed
 comparisons.php:47:76 unproven-operand nothing shows that in_array can compare int with mixed
+createdkeys.php:3:61 possibly-invalid-array-offset array key $key might have the invalid type mixed
+createdkeys.php:5:64 possibly-invalid-array-offset array key $key might have the invalid type int|list<int>
+createdkeys.php:7:59 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+createdkeys.php:7:52 mixed-array-access offset 'a' accessed on mixed
 defines.php:5:1 unproven-call nothing shows that define accepts these arguments
 defines.php:6:1 unproven-call nothing shows that define accepts these arguments
 defines.php:10:1 unproven-call nothing shows that define accepts these arguments
