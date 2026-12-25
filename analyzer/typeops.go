@@ -187,12 +187,7 @@ func (a *Analyzer) intersectedPair(intersection types.Type) (types.Type, types.T
 }
 
 func callableIntersection(t types.Type) bool {
-	for part := range t.Elems() {
-		if callableKind(part) {
-			return true
-		}
-	}
-	return false
+	return isIntersection(t) && anyPart(t, callableKind)
 }
 
 func (a *Analyzer) iterable(atom types.Type) bool {
@@ -355,7 +350,7 @@ func (a *Analyzer) atomAccepted(declared, atom, given types.Type) acceptance {
 		callable = a.cb.NamesCallable(atom.Literal())
 	}
 	switch {
-	case accepted, a.covered(declared, atom), a.implicitlyAccepted(declared, atom), a.withinLower(declared, atom), a.callableItemsFit(declared, atom, a.acceptsEvery, a.checkAccepts):
+	case accepted, a.covered(declared, atom), a.implicitlyAccepted(declared, atom), a.withinLower(declared, atom), a.callableItemsFit(declared, atom, a.acceptsEvery, a.checkAccepts), a.acceptsUnionBound(declared, atom):
 		return acceptsAll
 	case literal && callable == types.MaybeTruthy && a.strict&StrictMaybes == 0:
 		return acceptsSome
@@ -369,15 +364,23 @@ func (a *Analyzer) atomAccepted(declared, atom, given types.Type) acceptance {
 	return acceptsNone
 }
 
+func (a *Analyzer) acceptsUnionBound(declared, atom types.Type) bool {
+	return isTemplate(atom) && atom.Bound().IsUnion() && a.accepts(declared, atom.Bound()) == acceptsAll
+}
+
 func (a *Analyzer) withoutOpaqueCallableParts(given types.Type) types.Type {
 	return a.arena.Map(given, func(atom types.Type) (types.Type, bool) {
-		if atom.Kind() != types.KindIntersection {
+		if !isIntersection(atom) || !anyPart(atom, opaqueCallable) {
 			return atom, true
 		}
 		mark := len(a.typeBuf)
 		defer func() { a.typeBuf = a.typeBuf[:mark] }()
 		for part := range atom.Elems() {
-			if !opaqueCallable(part) {
+			switch {
+			case opaqueCallable(part):
+			case isArray(part):
+				a.typeBuf = append(a.typeBuf, a.arena.CallableArray())
+			default:
 				a.typeBuf = append(a.typeBuf, part)
 			}
 		}
@@ -385,7 +388,10 @@ func (a *Analyzer) withoutOpaqueCallableParts(given types.Type) types.Type {
 		case 0:
 			return atom, true
 		case 1:
-			return parts[0], true
+			if !unboundTemplate(parts[0]) {
+				return parts[0], true
+			}
+			return atom, true
 		}
 		return a.arena.Intersection(a.typeBuf[mark:]...), true
 	})
@@ -427,8 +433,11 @@ func (a *Analyzer) strictMixed() types.StrictMixed {
 }
 
 func (a *Analyzer) maybeAccepted(declared, given types.Type) bool {
-	if isTemplate(given) && given.Bound().IsUnion() {
+	if isTemplate(given) && (given.Bound().IsUnion() || given.Bound().Kind() == types.KindObject) {
 		return a.accepts(declared, given.Bound()) != acceptsNone
+	}
+	if narrowedTemplate(given) || opaqueCallable(given) || isIntersection(given) && anyPart(given, opaqueCallable) {
+		return a.check.Intersect(a.arena, declared, given).Kind() != types.KindNever
 	}
 	called := given
 	if named, ok := a.namedCallable(given); ok {
@@ -712,9 +721,9 @@ func (a *Analyzer) uncheckedArray(t types.Type) bool {
 func (a *Analyzer) lenientAtom(atom types.Type) (types.Type, bool) {
 	switch {
 	case a.uncheckedMixed(atom), unboundTemplate(atom) && a.strict&StrictMixed == 0, unresolved(atom),
-		a.strict&StrictMaybes == 0 && (opaqueCallable(atom) || plainClosure(atom)):
+		a.strict&StrictMaybes == 0 && plainClosure(atom):
 		return a.arena.Never(), true
-	case isTemplate(atom):
+	case isTemplate(atom), narrowedTemplate(atom):
 		return atom, true
 	case atom.Kind() == types.KindNamed && atom.Len() > 0:
 		return a.lenientArgs(atom)
@@ -884,6 +893,10 @@ func unboundTemplate(t types.Type) bool {
 		}
 	}
 	return true
+}
+
+func narrowedTemplate(t types.Type) bool {
+	return isIntersection(t) && anyPart(t, unboundTemplate)
 }
 
 func plainClosure(t types.Type) bool {

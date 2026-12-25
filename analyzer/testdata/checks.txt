@@ -1001,6 +1001,36 @@ looseequal.php:42:9 impossible-condition $s == [] is always false
 looseequal.php:45:9 invalid-comparison == compares float with array{1}
 looseequal.php:45:9 impossible-condition $f == [1] is always false
 looseequal.php:60:9 impossible-condition $i == 'abc' is always false
+narrowedtemplates.php:51:14 invalid-argument argument $given of NarrowedTemplates\text expects string, T&ArrayObject given
+narrowedtemplates.php:52:17 invalid-argument argument $given of NarrowedTemplates\numbers expects array<int>, T&ArrayObject given
+narrowedtemplates.php:55:19 possibly-invalid-argument argument $given of NarrowedTemplates\countable expects Countable, (T&SplObjectStorage)|(T&stdClass) given
+narrowedtemplates.php:58:19 invalid-argument argument $given of NarrowedTemplates\countable expects Countable, T&object given
+narrowedtemplates.php:59:14 invalid-argument argument $given of NarrowedTemplates\text expects string, T&object given
+narrowedtemplates.php:70:15 invalid-argument argument $given of NarrowedTemplates\small expects int<0, 5>, T&int given
+narrowedtemplates.php:71:14 invalid-argument argument $given of NarrowedTemplates\text expects string, T&int given
+narrowedtemplates.php:74:16 invalid-argument argument $given of NarrowedTemplates\filled expects non-empty-string, T&string given
+narrowedtemplates.php:76:17 invalid-argument argument $given of NarrowedTemplates\numbers expects array<int>, T&string given
+narrowedtemplates.php:79:17 invalid-argument argument $given of NarrowedTemplates\numbers expects array<int>, T&array<mixed, mixed> given
+narrowedtemplates.php:80:14 invalid-argument argument $given of NarrowedTemplates\text expects string, T&array<mixed, mixed> given
+narrowedtemplates.php:95:19 invalid-argument argument $given of NarrowedTemplates\countable expects Countable, T&callable given
+narrowedtemplates.php:96:14 invalid-argument argument $given of NarrowedTemplates\text expects string, T&callable given
+narrowedtemplates.php:97:17 invalid-argument argument $given of NarrowedTemplates\numbers expects array<int>, T&callable given
+narrowedtemplates.php:98:17 invalid-argument argument $given of NarrowedTemplates\closure expects Closure, T&callable given
+narrowedtemplates.php:101:19 invalid-argument argument $given of NarrowedTemplates\countable expects Countable, O&callable given
+narrowedtemplates.php:102:14 invalid-argument argument $given of NarrowedTemplates\text expects string, O&callable given
+narrowedtemplates.php:103:17 invalid-argument argument $given of NarrowedTemplates\closure expects Closure, O&callable given
+narrowedtemplates.php:107:19 invalid-argument argument $given of NarrowedTemplates\countable expects Countable, N&((array&callable)|callable-string) given
+narrowedtemplates.php:108:14 invalid-argument argument $given of NarrowedTemplates\text expects string, N&((array&callable)|callable-string) given
+narrowedtemplates.php:109:17 invalid-argument argument $given of NarrowedTemplates\closure expects Closure, N&((array&callable)|callable-string) given
+narrowedtemplates.php:116:15 invalid-argument argument $given of NarrowedTemplates\countable expects Countable, callable given
+narrowedtemplates.php:117:13 invalid-argument argument $given of NarrowedTemplates\numbers expects array<int>, callable given
+narrowedtemplates.php:118:11 invalid-argument argument $given of NarrowedTemplates\texts expects array<string>, callable given
+narrowedtemplates.php:119:14 invalid-argument argument $given of NarrowedTemplates\numbered expects array{int, string}, callable given
+narrowedtemplates.php:120:10 invalid-argument argument $given of NarrowedTemplates\pair expects list<object|string>, callable given
+narrowedtemplates.php:122:17 invalid-argument argument $given of NarrowedTemplates\numbers expects array<int>, callable&array<mixed, mixed> given
+narrowedtemplates.php:123:15 invalid-argument argument $given of NarrowedTemplates\texts expects array<string>, callable&array<mixed, mixed> given
+narrowedtemplates.php:124:18 invalid-argument argument $given of NarrowedTemplates\numbered expects array{int, string}, callable&array<mixed, mixed> given
+narrowedtemplates.php:138:9 possibly-invalid-return-statement NarrowedTemplates\wrapped returns (T&Countable)|P, declared ArrayObject<int, T>|P
 negations.php:7:9 impossible-condition ! $object is always false
 negations.php:11:9 redundant-condition ! $flag is always true
 negations.php:15:5 unreachable-code code after if is unreachable

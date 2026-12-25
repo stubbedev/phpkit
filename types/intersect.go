@@ -331,6 +331,17 @@ func (c *Checker) intersectNamed(dst *Arena, x, y Type) (Type, bool) {
 	return dst.named(x.Class(), x.Late(), (x.n().flags|y.n().flags)&flagInstance, dst.parts[mark:]), true
 }
 
+func (c *Checker) mayBeCallableArray(callable, array Type) bool {
+	if callable.Form() == Closure || !arrayKinds.has(array.Kind()) {
+		return false
+	}
+	if array.Kind() == KindShape {
+		return c.intersect(c.scratch, c.known.callableArray, array).Kind() != KindNever
+	}
+	_, value := c.arrayParams(array)
+	return c.intersect(c.scratch, c.known.str, value).Kind() != KindNever
+}
+
 func (c *Checker) overlaps(x, y Type) bool {
 	xk, yk := x.Kind(), y.Kind()
 	switch {
@@ -343,9 +354,9 @@ func (c *Checker) overlaps(x, y Type) bool {
 	case yk == KindNamed:
 		return !c.final(y) && overlapKinds.has(xk)
 	case xk == KindCallable:
-		return overlapKinds.has(yk) || arrayKinds.has(yk) && x.Form() != Closure
+		return overlapKinds.has(yk) || c.mayBeCallableArray(x, y)
 	case yk == KindCallable:
-		return overlapKinds.has(xk) || arrayKinds.has(xk) && y.Form() != Closure
+		return overlapKinds.has(xk) || c.mayBeCallableArray(y, x)
 	}
 	return overlapKinds.has(xk) && overlapKinds.has(yk)
 }
