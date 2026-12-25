@@ -1145,8 +1145,11 @@ func (c *class) parentType(dst *types.Arena) types.Type {
 
 func (l Lookup) Type(dst *types.Arena) types.Type {
 	m := l.Member()
-	if doc := l.docType(); !doc.IsNil() {
-		return l.decided(dst, m.Native(), l.inClass(dst, doc, l.r.docsOwner))
+	if doc, o := l.docType(); !doc.IsNil() {
+		if o == l.r.owner {
+			return l.inClass(dst, doc, o)
+		}
+		return l.decided(dst, m.Native(), l.inClass(dst, doc, o))
 	}
 	if native := m.Native(); !native.IsNil() || l.r.kind != symbols.Constant {
 		return l.inClass(dst, native, l.r.owner)
@@ -1155,8 +1158,9 @@ func (l Lookup) Type(dst *types.Arena) types.Type {
 }
 
 func (l Lookup) Decided(dst *types.Arena, decide func(native, doc types.Type) types.Type) types.Type {
-	native, doc := l.Member().Native(), l.docType()
-	if doc.IsNil() || l.r.docsOwner != l.r.owner || l.Declaring().Kind() == symbols.Trait {
+	native := l.Member().Native()
+	doc, o := l.docType()
+	if doc.IsNil() || o != l.r.owner || l.Declaring().Kind() == symbols.Trait {
 		return decide(l.inClass(dst, native, l.r.owner), l.Type(dst))
 	}
 	return l.inClass(dst, decide(dst.Import(native), dst.Import(doc)), l.r.owner)
@@ -1164,9 +1168,31 @@ func (l Lookup) Decided(dst *types.Arena, decide func(native, doc types.Type) ty
 
 func (l Lookup) Documented() bool { return !l.c.docsOf(&l.r).DocType().IsNil() }
 
-func (l Lookup) docType() types.Type {
+func (l Lookup) docType() (types.Type, owner) {
 	docs := l.c.docsOf(&l.r)
-	if doc := docs.DocType(); !doc.IsNil() || l.r.docsOwner == l.r.owner || !l.c.cb.Builtin(docs.File()) {
+	if doc := docs.DocType(); !doc.IsNil() {
+		return doc, l.r.docsOwner
+	}
+	if l.r.docsOwner != l.r.owner {
+		return l.inheritedType(docs), l.r.docsOwner
+	}
+	if l.r.kind != symbols.Method || !documented(docs) {
+		return types.Type{}, l.r.owner
+	}
+	for _, a := range l.c.ancestors {
+		r, ok := a.overridden(l.r.kind, l.r.name)
+		if !ok || r.visibility == symbols.Private {
+			continue
+		}
+		if doc := l.inheritedType(a.cls.docsOf(r)); !doc.IsNil() {
+			return doc, owner(l.c.ancestorIndex(a.cls.declaring(r.docsOwner).Name()))
+		}
+	}
+	return types.Type{}, l.r.owner
+}
+
+func (l Lookup) inheritedType(docs Member) types.Type {
+	if doc := docs.DocType(); !doc.IsNil() || !l.c.cb.Builtin(docs.File()) || l.c.cb.Builtin(l.Member().File()) {
 		return doc
 	}
 	return docs.Native()
@@ -1180,7 +1206,7 @@ func (l Lookup) ValueType(dst *types.Arena) types.Type {
 }
 
 func (l Lookup) decided(dst *types.Arena, native, doc types.Type) types.Type {
-	if l.r.docsOwner == l.r.owner || native.IsNil() {
+	if native.IsNil() {
 		return doc
 	}
 	own := l.inClass(dst, native, l.r.owner)

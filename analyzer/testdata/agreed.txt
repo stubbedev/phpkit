@@ -877,6 +877,19 @@ includedbuffers.php:26:5 possibly-invalid-return-statement IncludedBuffers\requi
 includedbuffers.php:34:5 possibly-invalid-return-statement IncludedBuffers\evaluated returns string|false, declared string
 inheritedmagic.php:6:2 missing-iterable-value-type Agreed\Inheritedmagic\I::__debugInfo return type with no value type in iterable type array
 inheritedmagic.php:8:24 missing-iterable-value-type Agreed\Inheritedmagic\B::__debugInfo return type with no value type in iterable type array
+inheritedreturns.php:18:29 invalid-return-statement Agreed\Inheritedreturns\A::a returns '', declared non-empty-string
+inheritedreturns.php:20:29 invalid-return-statement Agreed\Inheritedreturns\A::b returns '', declared non-empty-string
+inheritedreturns.php:22:35 invalid-return-statement Agreed\Inheritedreturns\A::c returns '', declared non-empty-string
+inheritedreturns.php:24:37 invalid-return-statement Agreed\Inheritedreturns\A::d returns '', declared non-empty-string
+inheritedreturns.php:28:105 incompatible-override Agreed\Inheritedreturns\Ch::b() returns iterable, which array does not cover, unlike the overridden method of Agreed\Inheritedreturns\Pa
+inheritedreturns.php:28:71 invalid-return-statement Agreed\Inheritedreturns\Ch::a returns '', declared non-empty-string
+inheritedreturns.php:28:139 invalid-return-statement Agreed\Inheritedreturns\Ch::b returns array{}, declared non-empty-list<int>
+inheritedreturns.php:30:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-string given
+inheritedreturns.php:31:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-string given
+inheritedreturns.php:32:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-string given
+inheritedreturns.php:33:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-string given
+inheritedreturns.php:34:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-string given
+inheritedreturns.php:35:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-list<int> given
 inheritedtemplates.php:16:5 undetermined-template @template Z of Agreed\Inheritedtemplates\L::other is not used by any parameter
 inheritedtemplates.php:18:5 undetermined-template @template Q of Agreed\Inheritedtemplates\L::none is not used by any parameter
 intervalformats.php:5:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, decimal-int-string given
