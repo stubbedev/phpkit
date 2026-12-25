@@ -78,8 +78,11 @@ func (t Type) NumberValue() (float64, bool) {
 
 func (t Type) FloatRange() (FloatRange, bool) {
 	r, ok := t.floatOrdinals()
-	if !ok {
+	switch {
+	case !ok:
 		return FloatRange{}, false
+	case t.Kind() == KindFloatLit:
+		return FloatRange{Min: t.FloatValue(), Max: t.FloatValue()}, true
 	}
 	return FloatRange{Min: ordinalFloat(r.Min), Max: ordinalFloat(r.Max)}, true
 }

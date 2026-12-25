@@ -892,7 +892,7 @@ func (a *Analyzer) equalNumber(atom, value types.Type) (types.Type, bool) {
 	switch {
 	case math.IsNaN(n) || math.Abs(n) >= preciseIntLimit:
 		return atom, true
-	case isFloat(atom) && n != 0:
+	case isFloat(atom):
 		return a.arena.FloatLit(n), true
 	case isInt(atom) && n == math.Trunc(n):
 		return a.arena.IntLit(int64(n)), true

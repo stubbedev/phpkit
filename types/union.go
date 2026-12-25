@@ -459,6 +459,9 @@ func (a *Arena) absorbed(container, x Type) Type {
 	if container.Kind() == KindMixed && x.Kind() == KindMixed {
 		return a.mixedBesides(container, x)
 	}
+	if container.Kind() == KindFloatLit && x.Kind() == KindFloatLit && !Equal(container, x) {
+		return a.FloatLit(max(container.FloatValue(), x.FloatValue()))
+	}
 	if container.has(flagPrefixed) && x.Kind() != KindNever {
 		return a.sharedPrefix(container, container, x)
 	}

@@ -183,6 +183,9 @@ func rangeNode(k Kind, r Range) node {
 }
 
 func (a *Arena) FloatRange(r FloatRange) Type {
+	if r.Min == r.Max {
+		return a.FloatLit(r.Max)
+	}
 	return a.floatOrdinals(Range{Min: floatOrdinal(r.Min), Max: floatOrdinal(r.Max), HasMin: true, HasMax: true})
 }
 

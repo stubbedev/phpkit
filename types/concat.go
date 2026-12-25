@@ -165,6 +165,10 @@ func stringSetOf(buf []string, t Type) (stringSet, bool) {
 		case KindFloatLit:
 			text, _ := consteval.FloatValue(atom.FloatValue()).StringCast()
 			s.constants.add(text)
+			if atom.FloatValue() == 0 {
+				opposite, _ := consteval.FloatValue(-atom.FloatValue()).StringCast()
+				s.constants.add(opposite)
+			}
 		case KindTrue:
 			s.constants.add(castTrue)
 		case KindFalse, KindNull:

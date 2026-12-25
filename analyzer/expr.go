@@ -2638,7 +2638,7 @@ func (a *Analyzer) unaryResult(op token.Kind, operand types.Type) types.Type {
 		}
 		return a.arithmetic(token.Minus, ar.IntLit(0), operand)
 	case token.Plus:
-		return a.arithmetic(token.Plus, operand, ar.IntLit(0))
+		return a.arithmetic(token.Asterisk, operand, ar.IntLit(1))
 	case token.Tilde:
 		if isUnknown(operand) {
 			return types.Type{}
