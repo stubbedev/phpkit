@@ -439,6 +439,8 @@ func (a *Analyzer) observeLower(param, given types.Type) {
 	switch {
 	case isMarker(param):
 		a.observeFact(templateFact{site: markedSite(param), typ: given, lower: true})
+	case isMarker(given):
+		a.observeLower(param, given.Bound())
 	case param.IsUnion():
 		for i := range given.NumAtoms() {
 			a.observeLowerUnion(param, given.Atom(i))

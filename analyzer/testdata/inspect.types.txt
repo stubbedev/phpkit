@@ -19768,6 +19768,57 @@ untypedreferences.php:19:15 invalid-argument argument $filled of fillTyped expec
 103:40 $texts => array<string, int|list<int>>
 103:12 [$nested, $shape, $unknown, $texts] => array{array<string, 'more'|list<'more'|null>|null>, array{a: 1.5, b: array{c: 1.5, d?: 1.5}}, array<string, mixed>, array<string, int|list<int>>}
 103:5 scope $nested: array<string, 'more'|list<'more'|null>|null>, $shape: array{a: 1.5, b: array{c: 1.5, d?: 1.5}}, $unknown: array<string, mixed>, $texts: array<string, int|list<int>>
+2:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+7:45 1 => 1
+7:38 scope $this: $this(WrappedIterators\Counts)
+8:44 'one' => 'one'
+8:37 scope $this: $this(WrappedIterators\Counts)
+11:44 false => false
+11:37 scope $this: $this(WrappedIterators\Counts)
+17:60 new \DateTimeImmutable() => DateTimeImmutable
+17:53 scope $this: $this(WrappedIterators\Dates)
+18:44 'now' => 'now'
+18:37 scope $this: $this(WrappedIterators\Dates)
+21:44 false => false
+21:37 scope $this: $this(WrappedIterators\Dates)
+22:50 false => false
+22:43 scope $this: $this(WrappedIterators\Dates)
+23:65 null => null
+23:58 scope $this: $this(WrappedIterators\Dates)
+49:15 enforced Dates $dates
+49:29 enforced Counts $counts
+51:24 $counts => WrappedIterators\Counts
+51:13 new Holder($counts) => WrappedIterators\Holder<Iterator<string, int>>
+51:5 $held = new Holder($counts) => WrappedIterators\Holder<Iterator<string, int>>
+51:5 scope $dates: WrappedIterators\Dates, $counts: WrappedIterators\Counts
+52:28 $held => WrappedIterators\Holder<Iterator<string, int>>
+52:16 new Limited($held) => WrappedIterators\Limited<string, int>
+52:5 $limited = new Limited($held) => WrappedIterators\Limited<string, int>
+52:5 scope $dates: WrappedIterators\Dates, $counts: WrappedIterators\Counts, $held: WrappedIterators\Holder<Iterator<string, int>>
+53:5 $limited => WrappedIterators\Limited<string, int>
+53:5 scope $dates: WrappedIterators\Dates, $counts: WrappedIterators\Counts, $held: WrappedIterators\Holder<Iterator<string, int>>, $limited: WrappedIterators\Limited<string, int>
+54:38 $dates => WrappedIterators\Dates
+54:27 new Holder($dates) => WrappedIterators\Holder<Iterator<string, DateTimeInterface>>
+54:15 new Limited(new Holder($dates)) => WrappedIterators\Limited<string, DateTimeInterface>
+54:5 $direct = new Limited(new Holder($dates)) => WrappedIterators\Limited<string, DateTimeInterface>
+54:5 scope $dates: WrappedIterators\Dates, $counts: WrappedIterators\Counts, $held: WrappedIterators\Holder<Iterator<string, int>>, $limited: WrappedIterators\Limited<string, int>
+55:5 $direct => WrappedIterators\Limited<string, DateTimeInterface>
+55:5 scope $dates: WrappedIterators\Dates, $counts: WrappedIterators\Counts, $held: WrappedIterators\Holder<Iterator<string, int>>, $limited: WrappedIterators\Limited<string, int>, $direct: WrappedIterators\Limited<string, DateTimeInterface>
+56:24 $dates => WrappedIterators\Dates
+56:13 new Holder($dates) => WrappedIterators\Holder<WrappedIterators\Dates>
+56:5 $kept = new Holder($dates) => WrappedIterators\Holder<WrappedIterators\Dates>
+56:5 scope $dates: WrappedIterators\Dates, $counts: WrappedIterators\Counts, $held: WrappedIterators\Holder<Iterator<string, int>>, $limited: WrappedIterators\Limited<string, int>, $direct: WrappedIterators\Limited<string, DateTimeInterface>
+57:5 $kept => WrappedIterators\Holder<WrappedIterators\Dates>
+57:5 scope $dates: WrappedIterators\Dates, $counts: WrappedIterators\Counts, $held: WrappedIterators\Holder<Iterator<string, int>>, $limited: WrappedIterators\Limited<string, int>, $direct: WrappedIterators\Limited<string, DateTimeInterface>, $kept: WrappedIterators\Holder<WrappedIterators\Dates>
+59:6 new Dates() => WrappedIterators\Dates
+59:19 new Counts() => WrappedIterators\Counts
+59:1 walk(new Dates(), new Counts()) => void
+59:1 enforced walk(new Dates(), new Counts())
+59:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+wrappediterators.php:23:5 missing-type-arguments WrappedIterators\Dates::getChildren return type with generic RecursiveIterator but no type arguments
+wrappediterators.php:53:5 unused-expression the result of this expression is not used
+wrappediterators.php:55:5 unused-expression the result of this expression is not used
+wrappediterators.php:57:5 unused-expression the result of this expression is not used
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 11:5 $bag => ArrayAccess<string, int>
 11:10 'a' => 'a'
