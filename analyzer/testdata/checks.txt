@@ -1348,8 +1348,8 @@ staticfetches.php:79:14 dead-catch Error is caught, but the try block never thro
 staticfetches.php:84:14 dead-catch Error is caught, but the try block never throws it
 staticfetches.php:94:14 dead-catch Error is caught, but the try block never throws it
 staticfetches.php:99:14 dead-catch Error is caught, but the try block never throws it
-staticfetches.php:109:14 dead-catch Exception is caught, but the try block never throws it
-staticfetches.php:126:1 too-wide-throws-type StaticFetches\harmless never throws Error, so it can be removed from the @throws tag
+staticfetches.php:112:14 dead-catch Exception is caught, but the try block never throws it
+staticfetches.php:129:1 too-wide-throws-type StaticFetches\harmless never throws Error, so it can be removed from the @throws tag
 templateorder.php:9:1 required-template-after-optional template type B of Checks\TemplateOrder\K has no default but follows A, which has one
 templateorder.php:9:1 required-template-after-optional template type D of Checks\TemplateOrder\K has no default but follows C, which has one
 templateorder.php:16:1 required-template-after-optional template type B of Checks\TemplateOrder\f has no default but follows A, which has one
