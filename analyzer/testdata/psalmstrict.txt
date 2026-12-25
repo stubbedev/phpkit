@@ -701,6 +701,15 @@ unboundthis.php:3:1 mismatching-docblock-var-type @var of $m is mixed, which the
 unboundthis.php:4:6 mixed-array-access offset 'a' accessed on mixed
 unboundthis.php:4:6 mixed-conversion echo cannot convert mixed
 unboundthis.php:5:6 possibly-undefined-variable variable $this might not be defined
+undefinedcomparisons.php:3:15 undefined-variable variable $style is not defined
+undefinedcomparisons.php:4:15 possibly-undefined-variable variable $style might not be defined
+undefinedcomparisons.php:5:6 possibly-undefined-variable variable $style might not be defined
+undefinedcomparisons.php:7:14 undefined-variable variable $kind is not defined
+undefinedcomparisons.php:13:14 undefined-variable variable $given is not defined
+undefinedcomparisons.php:16:6 mixed-conversion echo cannot convert mixed
+undefinedcomparisons.php:18:14 undefined-variable variable $left is not defined
+undefinedcomparisons.php:23:13 undefined-variable variable $text is not defined
+undefinedcomparisons.php:29:6 redundant-condition null !== $defined is always true
 unknownarguments.php:19:5 template-argument-out-of-bound type TValue in Fixtures\UnknownArguments\Table<TValue, TKey> is not within the bound array-key of template type TKey of Fixtures\UnknownArguments\Table
 unknownarguments.php:21:36 invalid-argument argument $array of array_flip expects array<TKey, array-key>, array<TKey, TValue> given
 unknownarguments.php:35:9 possibly-invalid-return-statement Fixtures\UnknownArguments\Table::firstKey returns TKey|null, declared TKey

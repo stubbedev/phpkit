@@ -965,7 +965,28 @@ func (a *Analyzer) definesCompared(e, other ast.Expr, s *scope) {
 	}
 }
 
+func (a *Analyzer) nullOrUndefined(e, other ast.Expr, s *scope) bool {
+	if !a.infersFromValidParts() || !a.atFileLevel() {
+		return false
+	}
+	v, ok := ast.As[ast.Variable](e)
+	if !ok {
+		return false
+	}
+	name := ast.VariableName(a.src.Text, v)
+	null := a.quietly(other, s)
+	if a.presenceOf(name, s) == present || null.typ.Kind() != types.KindNull {
+		return false
+	}
+	s.set(name, certain(null.typ))
+	s.vars[s.find(name)].maybe = true
+	return true
+}
+
 func (a *Analyzer) narrowIdentity(left, right ast.Expr, s *scope, positive bool) {
+	if positive && (a.nullOrUndefined(left, right, s) || a.nullOrUndefined(right, left, s)) {
+		return
+	}
 	if a.atFileLevel() {
 		a.define(left, s)
 		a.define(right, s)
