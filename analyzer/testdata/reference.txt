@@ -3835,6 +3835,21 @@ mappedshapes.php:33:13 non-boolean-condition ! expects a boolean, 0|1 given
 mappedshapes.php:37:18 invalid-argument argument $type of Mappedshapes\show expects Mappedshapes\Nothing, list{0: string, 1?: string} given
 mappedshapes.php:38:13 possibly-undefined-array-index offset 0|1 might not exist on list{0: string, 1?: string}
 mappedshapes.php:41:10 invalid-argument argument $type of Mappedshapes\show expects Mappedshapes\Nothing, list{0: string, 1?: string} given
+matchedalternatives.php:9:9 non-boolean-condition if expects a boolean, 0|1|false given
+matchedalternatives.php:10:18 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{non-empty-string, '', '', '', numeric-string}|array{non-empty-string, '', '', 't'}|list{0: non-empty-string, 1: 'k', 2?: ':'} given
+matchedalternatives.php:14:19 redundant-isset $found[3] in isset() is always set and never null
+matchedalternatives.php:19:9 non-boolean-condition if expects a boolean, 0|1|false given
+matchedalternatives.php:20:18 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{non-empty-string, '', '', 'c'}|array{non-empty-string, ''|'a', 'b'} given
+matchedalternatives.php:23:9 non-boolean-condition if expects a boolean, 0|1|false given
+matchedalternatives.php:24:18 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{non-empty-string, 'a'}|list{0: non-empty-string, 1: '', 2: 'b'|'c', 3?: ''|'b', 4?: 'c'} given
+matchedalternatives.php:25:14 possibly-undefined-array-index offset 3 might not exist on array{non-empty-string, 'a'}|list{0: non-empty-string, 1: '', 2: 'b'|'c', 3?: ''|'b', 4?: 'c'}
+matchedalternatives.php:31:9 non-boolean-condition if expects a boolean, 0|1|false given
+matchedalternatives.php:32:18 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list{0: non-empty-string, 1?: string, 2?: non-empty-string} given
+matchedalternatives.php:33:14 possibly-undefined-array-index offset 2 might not exist on list{0: non-empty-string, 1?: string, 2?: non-empty-string}
+matchedalternatives.php:39:9 non-boolean-condition if expects a boolean, 0|1|false given
+matchedalternatives.php:40:18 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{non-empty-string, 'a', null, null}|array{non-empty-string, null, 'b', null}|array{non-empty-string, null, null, 'c'} given
+matchedalternatives.php:42:9 non-boolean-condition if expects a boolean, 0|1|false given
+matchedalternatives.php:43:18 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{non-empty-string, 'a', 'z'|null, null}|array{non-empty-string, null, null, 'b'} given
 matchedsubjects.php:7:9 non-boolean-condition if expects a boolean, 0|1|false given
 matchedsubjects.php:9:16 redundant-condition $r !== '' is always true
 matchedsubjects.php:14:9 non-boolean-condition if expects a boolean, 0|1|false given

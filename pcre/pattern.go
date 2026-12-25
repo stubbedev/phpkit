@@ -44,6 +44,7 @@ type container struct {
 
 type Alternation struct {
 	Branches int
+	repeated bool
 	groups   [][]int
 }
 
@@ -171,7 +172,7 @@ func (w *walker) groups(out *Pattern, n int, f frame, namedOnly bool) {
 		f.repeated = f.repeated || nd.max == unbounded || nd.max > 1
 	}
 	if nd.kind == kindAlternation {
-		out.alternations = append(out.alternations, Alternation{Branches: len(nd.children), groups: make([][]int, len(nd.children))})
+		out.alternations = append(out.alternations, Alternation{Branches: len(nd.children), repeated: f.repeated, groups: make([][]int, len(nd.children))})
 		f.alternation = len(out.alternations) - 1
 		for i, c := range nd.children {
 			f.branch = i
@@ -624,10 +625,25 @@ func (p *Pattern) topLevel(g int) bool {
 	return true
 }
 
-func (p *Pattern) TrailingOptionals() int {
+func (p *Pattern) CapturedIn(g int, outer []int) bool {
+	for c := p.Groups[g].parent; c != none; c = p.containers[c].parent {
+		if k := p.containers[c].capture; k != none && slices.Contains(outer, k) {
+			return true
+		}
+	}
+	return false
+}
+
+func (p *Pattern) TrailingOptionals(removed []int) int {
 	n := 0
-	for i := len(p.Groups) - 1; i >= 0 && p.Optional(i); i-- {
-		n++
+	for i := len(p.Groups) - 1; i >= 0; i-- {
+		switch {
+		case slices.Contains(removed, i):
+		case !p.Optional(i):
+			return n
+		default:
+			n++
+		}
 	}
 	return n
 }
@@ -652,7 +668,7 @@ func (p *Pattern) OnlyTopLevelAlternation() (int, bool) {
 		if !p.topLevel(i) {
 			continue
 		}
-		if g.alternation == none || g.optionalQuant {
+		if g.alternation == none || p.alternations[g.alternation].repeated {
 			return none, false
 		}
 		if found == none {
