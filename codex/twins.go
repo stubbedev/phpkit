@@ -68,7 +68,7 @@ func (t twins) param(x, y paramRecord) bool {
 }
 
 func (t twins) signature(x, y signatureRecord) bool {
-	return x.templates.count+y.templates.count+x.asserts.count+y.asserts.count == 0 && x.allows == y.allows &&
+	return x.templates.count+y.templates.count+x.asserts.count+y.asserts.count == 0 && x.allows == y.allows && x.throwsOfGetter == y.throwsOfGetter &&
 		t.types(x.throws, y.throws) && t.typ(x.selfOut, y.selfOut) && t.typ(x.ifThisIs, y.ifThisIs)
 }
 

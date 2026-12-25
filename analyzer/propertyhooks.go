@@ -58,11 +58,12 @@ func (a *Analyzer) hookedProperty(k, trait codex.Class, p hookedProperty) {
 			continue
 		}
 		set := codex.IsHook(h, token.TextHookSet, a.src.Text)
-		voidHook := codex.VoidThrowsGetHook
+		hook := getHook
 		if set {
-			voidHook = codex.VoidThrowsSetHook
+			hook = setHook
 		}
-		f := function{subject: subject{class: k.Name(), name: p.name}, hooked: p.name, voidThrows: look.Member().Body()&voidHook != 0, class: k, trait: trait, inClass: true, returns: typ, pure: a.pureHook(h), head: bodyHead{params: h.Params(), returnsRef: h.ByRef()}}
+		throws := hook.of(look.Member())
+		f := function{subject: subject{class: k.Name(), name: p.name}, hooked: p.name, throws: throws, voidThrows: declaresVoidThrows(throws), class: k, trait: trait, inClass: true, returns: typ, pure: a.pureHook(h), head: bodyHead{params: h.Params(), returnsRef: h.ByRef()}}
 		s := a.fresh()
 		s.set(token.TextThis, certain(this))
 		if set {
@@ -89,11 +90,11 @@ func (a *Analyzer) hookedProperty(k, trait codex.Class, p hookedProperty) {
 				a.release(exit)
 			}
 		case set:
-			a.inFunction(f, func() {
+			a.hookExpression(f, func() {
 				a.assignable(k, a.propertyType(k, look, this), access{name: p.name, at: body.Span(), value: a.expr(e, s)})
 			})
 		default:
-			a.inFunction(f, func() { a.returnedValue(a.expr(e, s), body.Span()) })
+			a.hookExpression(f, func() { a.returnedValue(a.expr(e, s), body.Span()) })
 		}
 		a.release(s)
 	}
@@ -144,6 +145,16 @@ func (a *Analyzer) hookAccepts(native, property types.Type) types.Type {
 			return atom, true
 		}
 		return held, true
+	})
+}
+
+func (a *Analyzer) hookExpression(f function, run func()) {
+	a.inFunction(f, func() {
+		base, thrown := a.flow.base, len(a.flow.thrown)
+		a.flow.base = a.covering()
+		run()
+		a.undeclaredThrows(thrown)
+		a.flow.thrown, a.flow.base = a.flow.thrown[:thrown], base
 	})
 }
 

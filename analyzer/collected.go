@@ -435,24 +435,35 @@ func (a *Analyzer) thisProperty(e ast.Expr) bool {
 	return ok && !p.Nullsafe() && codex.IsThis(p.Object(), a.src.Text) && p.Name().Kind() == ast.KindIdentifierExpr
 }
 
-func (a *Analyzer) readHook(p codex.Member) {
-	hooks := p.Body()
-	if hooks&codex.ImpureGetHook != 0 {
+func (a *Analyzer) readHook(p codex.Member, at ast.Span) {
+	if p.Body()&codex.ImpureGetHook != 0 {
 		a.impurity |= effectful
-	}
-	if hooks&(codex.ImpureGetHook|codex.ThrowingGetHook) != 0 {
 		a.impureAt()
 	}
+	a.hookThrows(p, getHook, at)
 }
 
 type hookKind struct {
-	declared, voidThrows codex.BodyFlags
+	declared codex.BodyFlags
+	accessor codex.Accessor
 }
 
 var (
-	getHook = hookKind{codex.GetHook, codex.VoidThrowsGetHook}
-	setHook = hookKind{codex.SetHook, codex.VoidThrowsSetHook}
+	getHook = hookKind{codex.GetHook, codex.Getter}
+	setHook = hookKind{codex.SetHook, codex.Setter}
 )
+
+func (h hookKind) of(p codex.Member) codex.Code { return codex.Code{Member: p, Accessor: h.accessor} }
+
+func (a *Analyzer) hookThrows(p codex.Member, hook hookKind, at ast.Span) {
+	switch of := hook.of(p); {
+	case p.Body()&hook.declared == 0 || a.fn.hooked == p.Name():
+	case tagged(of):
+		a.declaredThrows(of, at)
+	default:
+		a.leaks(of, at)
+	}
+}
 
 func (a *Analyzer) mayRunHook(look codex.Lookup, hook hookKind) bool {
 	if a.cb.Version() < token.PHP84 {
@@ -460,15 +471,9 @@ func (a *Analyzer) mayRunHook(look codex.Lookup, hook hookKind) bool {
 	}
 	m := look.Member()
 	if m.Body()&hook.declared != 0 {
-		return m.Body()&hook.voidThrows == 0
+		return !declaresVoidThrows(hook.of(m))
 	}
 	return m.Visibility() != symbols.Private && m.Flags()&symbols.Final == 0 && !final(look.Declaring())
-}
-
-func (a *Analyzer) writeHook(p codex.Member) {
-	if p.Body()&codex.ThrowingSetHook != 0 {
-		a.impureAt()
-	}
 }
 
 func (a *Analyzer) throwingEffect() {

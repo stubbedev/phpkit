@@ -160,7 +160,7 @@ type Analyzer struct {
 	asserting        assertingCalls
 	lent             []lentValue
 	called           map[calledKey]calledExit
-	leaked           map[codex.Member]types.Type
+	leaked           map[codex.Code][]string
 	calleeWrites     map[calleeKey]calleeWrites
 	paramWrites      map[codex.Param]paramWritten
 	setterUntolds    map[string]codex.BodyFlags
@@ -214,7 +214,7 @@ type function struct {
 	subject      subject
 	hooked       string
 	member       codex.Member
-	throws       codex.Member
+	throws       codex.Code
 	voidThrows   bool
 	class        codex.Class
 	outer        codex.Class
@@ -270,7 +270,7 @@ func New(cb *codex.Codebase, cfg Config) *Analyzer {
 		cb: cb, check: types.NewChecker(cb), arena: types.NewArena(), recording: recorder{staged: types.NewArena()}, cases: closedClasses{cb: cb},
 		severities: cfg.Severities, enabled: cfg.enabled(), strict: cfg.Strict, features: cfg.Features, hooks: newHooks(withBuiltins(cfg.extensions())),
 		printfFormats: map[string]printfFormat{}, shapes: map[string]propertyShape{}, expanded: map[types.Type]types.Type{}, apart: map[typePair]types.Type{}, places: map[string]int{}, joinedPairs: map[[2]valued]valued{}, mirroredTypes: map[mirroring]types.Type{}, asserting: newAssertingCalls(), keysSeen: map[types.Type]ast.Span{}, manyKeysSeen: map[types.Type]ast.Span{}, keyPlaces: map[types.Type]int{}, siblingPlaces: map[string]int{}, variablePlaces: map[string]int{}, called: map[calledKey]calledExit{}, signatures: map[paramsKey][]parameter{},
-		calleeWrites: map[calleeKey]calleeWrites{}, paramWrites: map[codex.Param]paramWritten{}, leaked: map[codex.Member]types.Type{}, setterUntolds: map[string]codex.BodyFlags{}, followedReturns: map[followedKey]types.Type{}, given: map[followedKey]*givenValues{},
+		calleeWrites: map[calleeKey]calleeWrites{}, paramWrites: map[codex.Param]paramWritten{}, leaked: map[codex.Code][]string{}, setterUntolds: map[string]codex.BodyFlags{}, followedReturns: map[followedKey]types.Type{}, given: map[followedKey]*givenValues{},
 		pragmas: pragmas{tools: cfg.Pragmas}, patterns: map[string]*pcre.Pattern{}, matchShapes: map[matchedShape]types.Type{}, analysed: cfg.Analysed, collected: map[string]*collectedFile{}, lowerNames: map[string]loweredName{}, usersOf: map[string][]codex.TraitUser{},
 		load: cfg.Load, loaded: map[string]Input{}, leastTwins: leastTwins,
 	}
@@ -321,7 +321,6 @@ func (a *Analyzer) forgetFollowed() {
 	clear(a.followedReturns)
 	clear(a.given)
 	clear(a.calleeWrites)
-	clear(a.leaked)
 }
 
 func (a *Analyzer) normalize(arena *types.Arena) {
@@ -604,7 +603,7 @@ func (a *Analyzer) functionEntry(fn codex.Member, fd ast.FunctionDecl) (function
 	s := a.fresh()
 	params := a.memberParams(fn)
 	a.bindParams(params, fd.Params(), s)
-	return function{references: a.referencesOf(params, fd.Body()), subject: subject{name: fn.Name()}, member: fn, throws: fn, voidThrows: declaresVoidThrows(fn), returns: a.functionReturnType(fn), pure: a.checkedPure(fn, codex.Class{}), head: bodyHead{params: fd.Params(), returnsRef: fd.ByRef()}}, s
+	return function{references: a.referencesOf(params, fd.Body()), subject: subject{name: fn.Name()}, member: fn, throws: fn.Code(), voidThrows: declaresVoidThrows(fn.Code()), returns: a.functionReturnType(fn), pure: a.checkedPure(fn, codex.Class{}), head: bodyHead{params: fd.Params(), returnsRef: fd.ByRef()}}, s
 }
 
 func (a *Analyzer) classDecl(n ast.Node, decl symbols.ClassDecl) {

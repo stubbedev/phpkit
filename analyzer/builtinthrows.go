@@ -103,7 +103,7 @@ func (a *Analyzer) builtinFunctionThrows(fn codex.Member, args []argument, at as
 		return
 	}
 	switch {
-	case tagged(fn):
+	case tagged(fn.Code()):
 		if !declared.IsNil() {
 			a.throwsType(declared, thrownTagged, at)
 		}
@@ -618,7 +618,7 @@ func (a *Analyzer) builtinMethodThrows(look codex.Lookup, args []argument, at as
 		a.throwsAnything()
 		return
 	}
-	a.declaredThrows(look.Member(), at)
+	a.declaredThrows(look.Member().Code(), at)
 }
 
 func (a *Analyzer) extensionThrows(throws builtinThrow, c thrownCall, at ast.Span) {

@@ -245,7 +245,7 @@ func (a *Analyzer) noteThrow(t types.Type, origin throwOrigin, at ast.Span) {
 	}
 }
 
-func (a *Analyzer) declaredThrows(m codex.Member, at ast.Span) {
+func (a *Analyzer) declaredThrows(m codex.Code, at ast.Span) {
 	if !tagged(m) {
 		a.throwsAnything()
 		a.leaks(m, at)
@@ -284,7 +284,7 @@ func (a *Analyzer) declaredCallThrows(d declared, args []argument, at ast.Span) 
 	case d.kind == FunctionCall && a.takesCallback(d.member):
 		a.callbackThrows(d, args, at)
 	case !a.cb.Builtin(d.member.File()) && d.kind == FunctionCall:
-		a.declaredThrows(d.member, at)
+		a.declaredThrows(d.member.Code(), at)
 	case !a.cb.Builtin(d.member.File()):
 		a.declaredThrows(a.inheritedThrows(d.look), at)
 	case d.kind == FunctionCall:
@@ -374,18 +374,18 @@ func (a *Analyzer) constructorThrows(n ast.New, k codex.Class, ctor codex.Lookup
 		a.declaredThrows(documented, n.Span())
 	case n.Expr().ID() != a.flow.throwing || !k.Extends(token.TextThrowable):
 		a.throwsAnything()
-		a.leaks(m, n.Span())
+		a.leaks(m.Code(), n.Span())
 	}
 }
 
-func (a *Analyzer) inheritedThrows(look codex.Lookup) codex.Member {
+func (a *Analyzer) inheritedThrows(look codex.Lookup) codex.Code {
 	if from := look.ThrowsDoc(); !a.cb.Builtin(from.File()) {
-		return from
+		return from.Code()
 	}
-	return look.Member()
+	return look.Member().Code()
 }
 
-func tagged(m codex.Member) bool {
+func tagged(m codex.Code) bool {
 	for range m.Throws() {
 		return true
 	}
@@ -707,7 +707,7 @@ func (a *Analyzer) voidThrows(points []throwPoint) {
 	}
 }
 
-func declaresVoidThrows(m codex.Member) bool {
+func declaresVoidThrows(m codex.Code) bool {
 	declared := false
 	for t := range m.Throws() {
 		if t.Kind() != types.KindVoid {
@@ -817,13 +817,15 @@ func (a *Analyzer) undeclaredThrows(mark int) {
 	if len(a.flow.thrown) == mark || !a.reports(codes(MissingThrowsDocblock)) {
 		return
 	}
-	member, ok := a.current()
+	from, ok := a.throwing()
 	if !ok {
-		a.undeclarableThrows(a.flow.thrown[mark:])
+		for _, site := range a.flow.thrown[mark:] {
+			a.provenCaught(site.typ, site.span)
+		}
 		return
 	}
 	typeMark := len(a.typeBuf)
-	for t := range member.Throws() {
+	for t := range from.Throws() {
 		a.typeBuf = append(a.typeBuf, a.expand(a.arena.Import(t)))
 	}
 	declared := a.typeBuf[typeMark:]
@@ -835,18 +837,12 @@ func (a *Analyzer) undeclaredThrows(mark int) {
 	a.typeBuf = a.typeBuf[:typeMark]
 }
 
-// undeclarableThrows checks the errors that a closure or a property hook throws,
-// for which only a hook has a place to declare them.
-func (a *Analyzer) undeclarableThrows(sites []throwSite) {
-	if a.fn.hooked != token.TextNone {
-		look, _ := a.fn.class.Property(a.fn.hooked)
-		if look.Member().Body()&(codex.ThrowingGetHook|codex.ThrowingSetHook) != 0 {
-			return
-		}
+func (a *Analyzer) throwing() (codex.Code, bool) {
+	if a.fn.hooked != token.TextNone && !a.inClosure() {
+		return a.fn.throws, true
 	}
-	for _, site := range sites {
-		a.provenCaught(site.typ, site.span)
-	}
+	m, ok := a.current()
+	return m.Code(), ok
 }
 
 func (a *Analyzer) declares(declared []types.Type, thrown types.Type) bool {

@@ -562,6 +562,8 @@ implicitthrows.php:164:9 uncaught-error Error can be thrown here, and nothing ca
 implicitthrows.php:167:5 unreachable-code code after $f is unreachable
 implicitthrows.php:191:16 uninitialized-property property ImplicitThrows\Hooked::$x has no default value and the constructor does not always set it
 implicitthrows.php:193:9 get-hook-no-read the get hook of non-virtual property ImplicitThrows\Hooked::$x does not read its value
+implicitthrows.php:201:10 uncaught-error Error can be thrown here, and nothing catches or declares it
+implicitthrows.php:202:5 uncaught-error Error can be thrown here, and nothing catches or declares it
 implicitthrows.php:215:5 missing-iterable-value-type ImplicitThrows\Magic::__call has parameter $arguments with no value type in iterable type array
 implicitthrows.php:222:16 invalid-operand + on int and mixed
 implicitthrows.php:222:31 missing-throws-docblock ImplicitThrows\Magic::documentedProperty can throw OutOfBoundsException, which it does not declare
@@ -643,8 +645,29 @@ keptreferences.php:351:5 unproven-call nothing shows that Closure accepts these 
 keptreferences.php:354:12 possible-integer-overflow int<0, max> + int<0, max> can leave the integer range and become a float
 keptreferences.php:354:12 possible-integer-overflow int<0, max> + int<0, max> can leave the integer range and become a float
 lambdathrows.php:5:42 missing-throws-docblock LambdaThrows\closures can throw TypeError, which it does not declare
+lambdathrows.php:13:33 missing-throws-docblock LambdaThrows\Hooked::x can throw Error, which it does not declare
+lambdathrows.php:18:10 uncaught-error Error can be thrown here, and nothing catches or declares it
+lambdathrows.php:19:5 uncaught-error Error can be thrown here, and nothing catches or declares it
 lambdathrows.php:21:1 uncaught-error TypeError can be thrown here, and nothing catches or declares it
 lambdathrows.php:21:45 missing-throws-docblock class@anonymoustestdata/proof/lambdathrows.php:555::__construct can throw TypeError, which it does not declare
+leftbyerrors.php:8:9 missing-throws-docblock LeftByErrors\leaf can throw ValueError, which it does not declare
+leftbyerrors.php:16:12 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+leftbyerrors.php:21:12 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+leftbyerrors.php:28:9 missing-throws-docblock LeftByErrors\variable can throw ValueError, which it does not declare
+leftbyerrors.php:36:12 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+leftbyerrors.php:41:5 missing-throws-docblock LeftByErrors\given can throw Error, which it does not declare
+leftbyerrors.php:46:5 uncaught-error Error can be thrown here, and nothing catches or declares it
+leftbyerrors.php:54:9 missing-throws-docblock LeftByErrors\rethrown can throw DivisionByZeroError, which it does not declare
+leftbyerrors.php:60:12 uncaught-error DivisionByZeroError can be thrown here, and nothing catches or declares it
+leftbyerrors.php:70:5 missing-throws-docblock LeftByErrors\throwsMade can throw Error, which it does not declare
+leftbyerrors.php:75:5 uncaught-error Error can be thrown here, and nothing catches or declares it
+leftbyerrors.php:94:27 uncaught-error TypeError can be thrown here, and nothing catches or declares it
+leftbyerrors.php:94:47 uncaught-error TypeError can be thrown here, and nothing catches or declares it
+leftbyerrors.php:99:16 uncaught-error TypeError can be thrown here, and nothing catches or declares it
+leftbyerrors.php:104:9 missing-throws-docblock LeftByErrors\Chain::third can throw TypeError, which it does not declare
+leftbyerrors.php:110:12 uncaught-error TypeError can be thrown here, and nothing catches or declares it
+leftbyerrors.php:119:9 missing-throws-docblock LeftByErrors\rethrowsAll can throw Throwable, which it does not declare
+leftbyerrors.php:125:12 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 methodguards.php:36:9 non-existent-method method MethodGuards\Service::prepare() does not exist
 methodguards.php:42:13 non-existent-method method MethodGuards\Service::finish() does not exist
 passedreferences.php:7:5 kept-reference PassedReferences\Impl::keep keeps a reference to its parameter $v, which PassedReferences\Keeper::keep does not do
@@ -869,6 +892,17 @@ splittexts.php:13:90 unproven-offset nothing shows that the offset 1 exists on n
 splittexts.php:14:92 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 splittexts.php:17:117 unproven-offset nothing shows that the offset 1 exists on non-empty-list<string>
 steppedgenerators.php:43:5 spent-value $this->g is left holding a generator that may have been iterated, and whatever reads it next cannot use that
+throwinghooks.php:30:16 uninitialized-property property ThrowingHooks\Hooked::$both has no default value and the constructor does not always set it
+throwinghooks.php:9:16 uninitialized-property property ThrowingHooks\Hooked::$read has no default value and the constructor does not always set it
+throwinghooks.php:32:9 get-hook-no-read the get hook of non-virtual property ThrowingHooks\Hooked::$both does not read its value
+throwinghooks.php:38:16 missing-throws-docblock ThrowingHooks\Hooked::undeclared can throw ValueError, which it does not declare
+throwinghooks.php:44:13 missing-throws-docblock ThrowingHooks\Hooked::otherDeclared can throw LogicException, which it does not declare
+throwinghooks.php:63:12 missing-throws-docblock ThrowingHooks\reads can throw RuntimeException, which it does not declare
+throwinghooks.php:68:5 missing-throws-docblock ThrowingHooks\writes can throw LogicException, which it does not declare
+throwinghooks.php:73:12 missing-throws-docblock ThrowingHooks\readsBoth can throw RuntimeException, which it does not declare
+throwinghooks.php:78:5 missing-throws-docblock ThrowingHooks\writesBoth can throw LogicException, which it does not declare
+throwinghooks.php:83:12 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+throwinghooks.php:88:12 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 thrown.php:10:10 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 thrown.php:11:10 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 thrown.php:11:14 invalid-argument argument $value of max expects non-empty-array, list<int> given
@@ -938,3 +972,4 @@ usedgenerators.php:274:5 spent-value $other->g is left holding a generator that 
 usedgenerators.php:306:1 missing-type-arguments UsedGenerators\renew has parameter $g with generic Generator but no type arguments
 usedgenerators.php:319:14 mixed-conversion echo cannot convert mixed
 usedgenerators.php:375:14 missing-throws-docblock UsedGenerators\capturedByValue can throw Exception, which it does not declare
+leftbyerrors.php:165:5 unused-pure-result calling LeftByErrors\later on its own has no effect: it is pure and its result is not used

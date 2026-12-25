@@ -54,11 +54,7 @@ const (
 	WritesAnyProperty
 	RunsOutside
 	ImpureGetHook
-	ThrowingGetHook
-	ThrowingSetHook
 	LetsThisOut
-	VoidThrowsGetHook
-	VoidThrowsSetHook
 	WritesUnnamed
 	HookedProperty
 	ReturnsThis
@@ -180,13 +176,13 @@ type bodyRecord struct {
 var noBody bodyRecord
 
 type signatureRecord struct {
-	templates list
-	throws    list
-	asserts   list
-	selfOut   types.ID
-	ifThisIs  types.ID
-	allows    Capabilities
-	_         [2]uint8
+	templates      list
+	throws         list
+	asserts        list
+	selfOut        types.ID
+	ifThisIs       types.ID
+	allows         Capabilities
+	throwsOfGetter uint16
 }
 
 type paramRecord struct {
@@ -583,9 +579,9 @@ func (m Member) Capabilities() Capabilities { return m.signature().allows }
 func (m Member) IfThisIs() types.Type       { return m.f.typ(m.signature().ifThisIs) }
 func (m Member) SelfOut() types.Type        { return m.f.typ(m.signature().selfOut) }
 
-func (m Member) Throws() iter.Seq[types.Type] {
-	return func(yield func(types.Type) bool) { m.f.typeList(m.signature().throws)(yield) }
-}
+func (m Member) Throws() iter.Seq[types.Type] { return m.Code().Throws() }
+
+func (m Member) Code() Code { return Code{Member: m} }
 
 func (m Member) body() *bodyRecord {
 	if i := m.r().body; i > 0 {

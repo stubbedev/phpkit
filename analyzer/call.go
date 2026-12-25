@@ -4579,7 +4579,7 @@ func (a *Analyzer) property(k codex.Class, receiver types.Type, name string, at 
 	}
 	if ok {
 		a.propertyRead(k, look, at)
-		a.readHook(look.Member())
+		a.readHook(look.Member(), at)
 		if a.mayRunHook(look, getHook) {
 			a.throwingEffect()
 		}
@@ -4815,7 +4815,7 @@ func (a *Analyzer) writeProperty(k codex.Class, receiver types.Type, x access) (
 		width.assigned = append(width.assigned, x.value)
 	}
 	writable := a.propertyWritable(k, look, x.at)
-	a.writeHook(look.Member())
+	a.hookThrows(look.Member(), setHook, x.at)
 	if writable && x.kind != propertyReplace {
 		a.readonlyWrite(k, look, receiver, x.at)
 	}

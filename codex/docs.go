@@ -409,8 +409,7 @@ func (s *scanner) pseudoMethod(t *phpdoc.Tag) {
 	defer func() { s.scope.fnTemplates = s.scope.fnTemplates[:0] }()
 	if !t.Templates.IsNil() {
 		templates := s.declaredTemplates(t.Templates, templateOwner{class: s.scope.self, member: name}, &s.scope.fnTemplates)
-		s.f.signatures = append(s.f.signatures, signatureRecord{templates: templates})
-		r.signature = uint32(len(s.f.signatures))
+		r.signature = s.signed(signatureRecord{templates: templates})
 	}
 	first := len(s.f.params)
 	for p := range t.Type.Elems() {

@@ -1,35 +1,109 @@
 package analyzer
 
 import (
+	"slices"
+
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
 
-// leaks checks the errors that a function throws in its own body without
-// declaring them.
-func (a *Analyzer) leaks(m codex.Member, at ast.Span) {
-	if m.Body()&codex.Throws == 0 || !a.reports(codes(UncaughtError)) || !a.readable(m.File()) {
+func (a *Analyzer) leaks(c codex.Code, at ast.Span) {
+	if !a.reports(codes(UncaughtError)) {
 		return
 	}
-	leaked, known := a.leaked[m]
-	if !known {
-		leaked = a.leakedErrors(m)
-		a.leaked[m] = leaked
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	for _, name := range a.leakedBy(c) {
+		a.typeBuf = append(a.typeBuf, a.arena.Named(name, types.Exact))
 	}
-	if !leaked.IsNil() {
-		a.provenCaught(leaked, at)
+	if len(a.typeBuf) > mark {
+		a.provenCaught(a.arena.Union(a.typeBuf[mark:]...), at)
 	}
 }
 
-func (a *Analyzer) leakedErrors(m codex.Member) types.Type {
-	in := a.fileInput(m.File())
-	mark := len(a.typeBuf)
-	defer func() { a.typeBuf = a.typeBuf[:mark] }()
-	walk := leakWalk{a: a, src: codex.Source{Text: in.Src, Names: in.Names}, failure: a.arena.Named(token.TextError, types.Exact)}
-	walk.block(declaredBody(in.Tree, m))
-	return a.arena.Union(a.typeBuf[mark:]...)
+func (a *Analyzer) leakedBy(c codex.Code) []string {
+	if known, ok := a.leaked[c]; ok {
+		return known
+	}
+	s := leakSearch{a: a, failure: a.arena.Named(token.TextError, types.Exact), open: map[codex.Code]bool{}}
+	s.visit(c)
+	for s.cyclic {
+		s.cyclic = false
+		for _, c := range s.found {
+			if leaked := s.leaving(c); len(leaked) != len(a.leaked[c]) {
+				a.leaked[c], s.cyclic = leaked, true
+			}
+		}
+	}
+	return a.leaked[c]
+}
+
+type leakSearch struct {
+	a       *Analyzer
+	failure types.Type
+	open    map[codex.Code]bool
+	found   []codex.Code
+	cyclic  bool
+}
+
+func (s *leakSearch) visit(c codex.Code) []string {
+	if known, ok := s.a.leaked[c]; ok {
+		s.cyclic = s.cyclic || s.open[c]
+		return known
+	}
+	s.a.leaked[c], s.open[c] = nil, true
+	leaked := s.leaving(c)
+	s.a.leaked[c] = leaked
+	delete(s.open, c)
+	s.found = append(s.found, c)
+	return leaked
+}
+
+func (s *leakSearch) leaving(c codex.Code) []string {
+	if s.a.cb.Builtin(c.File()) || !s.a.readable(c.File()) {
+		return nil
+	}
+	in := s.a.fileInput(c.File())
+	w := leakWalk{leakSearch: s, of: c, body: bodyOf(in, c), src: codex.Source{Text: in.Src, Names: in.Names}}
+	if w.body.IsNil() {
+		return nil
+	}
+	if k, ok := s.a.enclosingClass(c.Member); ok {
+		w.src.In = k.Decl().Enclosing()
+	}
+	w.walk(w.body)
+	return w.leaked
+}
+
+func (a *Analyzer) enclosingClass(m codex.Member) (codex.Class, bool) {
+	var around codex.ClassLike
+	found := false
+	for c := range m.File().Classes() {
+		if c.Span().Start <= m.Span().Start && m.Span().End <= c.Span().End && (!found || c.Span().Start > around.Span().Start) {
+			around, found = c, true
+		}
+	}
+	if !found {
+		return codex.Class{}, false
+	}
+	return a.cb.Declared(around), true
+}
+
+func bodyOf(in Input, c codex.Code) ast.Node {
+	if c.Accessor == codex.NoAccessor {
+		return declaredBody(in.Tree, c.Member).Node()
+	}
+	var body ast.Node
+	ast.Walk(in.Tree.Program(), func(n ast.Node) bool {
+		if h, ok := ast.As[ast.PropertyHook](n); ok && c.Span().Start <= n.Span().Start && n.Span().End <= c.Span().End &&
+			codex.IsHook(h, token.TextHookSet, in.Src) == (c.Accessor == codex.Setter) {
+			body = h.Body()
+		}
+		return body.IsNil() && n.Span().Start <= c.Span().End && c.Span().Start <= n.Span().End
+	})
+	return body
 }
 
 func declaredBody(tree *ast.File, m codex.Member) ast.Block {
@@ -40,17 +114,26 @@ func declaredBody(tree *ast.File, m codex.Member) ast.Block {
 }
 
 type leakWalk struct {
-	a       *Analyzer
-	src     codex.Source
-	failure types.Type
-	caught  []types.Type
+	*leakSearch
+	of        codex.Code
+	body      ast.Node
+	src       codex.Source
+	leaked    []string
+	caught    []caughtError
+	assigned  map[string][]ast.Expr
+	resolving []string
 }
 
-func (w *leakWalk) block(b ast.Block) {
-	if b.IsNil() {
+type caughtError struct {
+	name   string
+	errors []string
+}
+
+func (w *leakWalk) walk(n ast.Node) {
+	if n.IsNil() {
 		return
 	}
-	codex.WalkOwnCode(b.Node(), func(n ast.Node) bool {
+	codex.WalkOwnCode(n, func(n ast.Node) bool {
 		switch n.Kind() {
 		case ast.KindClosure, ast.KindArrowFunction, ast.KindFunctionDecl:
 			return false
@@ -59,6 +142,22 @@ func (w *leakWalk) block(b ast.Block) {
 			return false
 		case ast.KindThrow:
 			w.thrown(ast.Narrow[ast.Throw](n).Operand())
+		case ast.KindCall, ast.KindMethodCall, ast.KindStaticCall, ast.KindNew:
+			w.eachCalled(ast.Narrow[ast.Expr](n), func(c called) { w.leave(c.throws) })
+		case ast.KindPropertyFetch:
+			w.eachProperty(ast.Narrow[ast.PropertyFetch](n), func(look codex.Lookup) {
+				if look.Member().Body()&codex.GetHook != 0 {
+					w.leave(getHook.of(look.Member()))
+				}
+			})
+		case ast.KindAssign:
+			if target, ok := ast.As[ast.PropertyFetch](ast.Narrow[ast.Assign](n).Target()); ok {
+				w.eachProperty(target, func(look codex.Lookup) {
+					if look.Member().Body()&codex.SetHook != 0 {
+						w.leave(setHook.of(look.Member()))
+					}
+				})
+			}
 		}
 		return true
 	})
@@ -66,21 +165,48 @@ func (w *leakWalk) block(b ast.Block) {
 
 func (w *leakWalk) try(t ast.Try) {
 	if !overridesThrow(t.Finally()) {
-		outer := len(w.caught)
+		outer, mark := w.leaked, len(w.caught)
+		w.leaked = nil
+		w.walk(t.Body().Node())
+		left := w.leaked
+		w.leaked = outer
 		for _, c := range t.Catches().All() {
-			for _, name := range c.Types().All() {
-				if r, ok := codex.ClassNamed(name, w.src); ok {
-					w.caught = append(w.caught, w.a.arena.Named(r.Name, types.Exact))
-				}
-			}
+			var caught caughtError
+			caught, left = w.catch(c, left)
+			w.caught = append(w.caught, caught)
+			w.walk(c.Body().Node())
+			w.caught = w.caught[:mark]
 		}
-		w.block(t.Body())
-		w.caught = w.caught[:outer]
-		for _, c := range t.Catches().All() {
-			w.block(c.Body())
+		w.add(left...)
+	}
+	w.walk(t.Finally().Node())
+}
+
+func (w *leakWalk) catch(c ast.Catch, thrown []string) (caughtError, []string) {
+	caught := caughtError{name: ast.VariableName(w.src.Text, c.Var())}
+	var left []string
+	taken := make([]bool, len(thrown))
+	for _, name := range c.Types().All() {
+		r, ok := codex.ClassNamed(name, w.src)
+		if !ok {
+			continue
+		}
+		t := w.a.arena.Named(r.Name, types.Exact)
+		if name, ok := w.errorNamed(t); ok {
+			caught.errors = append(caught.errors, name)
+		}
+		for i, e := range thrown {
+			taken[i] = taken[i] || w.a.check.Contains(t, w.a.arena.Named(e, types.Exact))
 		}
 	}
-	w.block(t.Finally())
+	for i, e := range thrown {
+		if taken[i] {
+			caught.errors = append(caught.errors, e)
+		} else {
+			left = append(left, e)
+		}
+	}
+	return caught, left
 }
 
 func overridesThrow(b ast.Block) bool {
@@ -94,16 +220,212 @@ func overridesThrow(b ast.Block) bool {
 	return found
 }
 
+func (w *leakWalk) add(names ...string) {
+	for _, name := range names {
+		if !slices.Contains(w.leaked, name) {
+			w.leaked = append(w.leaked, name)
+		}
+	}
+}
+
 func (w *leakWalk) thrown(operand ast.Expr) {
-	created, ok := ast.As[ast.New](operand)
-	if !ok || !created.Anonymous().IsNil() {
+	if v, ok := ast.As[ast.Variable](operand); ok {
+		name := ast.VariableName(w.src.Text, v)
+		for _, c := range slices.Backward(w.caught) {
+			if c.name == name {
+				w.add(c.errors...)
+				return
+			}
+		}
+	}
+	w.errors(w.typeOf(operand))
+}
+
+func (w *leakWalk) errors(t types.Type) {
+	if t.IsNil() {
 		return
 	}
-	r, ok := codex.ClassOf(created.Class(), w.src)
-	if !ok {
+	for atom := range t.Atoms() {
+		if name, ok := w.errorNamed(atom); ok {
+			w.add(name)
+		}
+	}
+}
+
+func (w *leakWalk) errorNamed(atom types.Type) (string, bool) {
+	if atom.Kind() != types.KindNamed || !w.a.check.Contains(w.failure, atom) {
+		return token.TextNone, false
+	}
+	k, ok := w.a.classNamed(atom.Class())
+	return k.Name(), ok
+}
+
+func (w *leakWalk) leave(c codex.Code) {
+	if w.a.cb.Builtin(c.File()) {
 		return
 	}
-	if t := w.a.arena.Named(r.Name, types.Exact); w.a.check.Contains(w.failure, t) && !w.a.declares(w.caught, t) {
-		w.a.typeBuf = append(w.a.typeBuf, t)
+	if !tagged(c) {
+		w.add(w.visit(c)...)
+		return
 	}
+	for t := range c.Throws() {
+		w.errors(w.a.expand(w.a.arena.Import(t)))
+	}
+}
+
+type called struct {
+	throws  codex.Code
+	returns types.Type
+}
+
+func (w *leakWalk) eachCalled(e ast.Expr, visit func(called)) {
+	switch e.Kind() {
+	case ast.KindCall:
+		fetch, ok := ast.As[ast.ConstFetch](ast.Narrow[ast.Call](e).Callee())
+		if !ok {
+			return
+		}
+		if fn, _, found := w.a.functionIn(w.src, fetch.Name()); found {
+			visit(called{throws: fn.Code(), returns: w.a.functionReturnType(fn)})
+		}
+	case ast.KindMethodCall:
+		m := ast.Narrow[ast.MethodCall](e)
+		w.eachMethod(w.typeOf(m.Object()), m.Name(), visit)
+	case ast.KindStaticCall:
+		m := ast.Narrow[ast.StaticCall](e)
+		w.eachMethod(w.referred(m.Class()), m.Name(), visit)
+	case ast.KindNew:
+		object := w.typeOf(e)
+		if object.IsNil() {
+			return
+		}
+		if k, ok := w.a.classNamed(object.Class()); ok {
+			if look, ok := k.Method(token.TextConstructor); ok {
+				visit(called{throws: w.a.inheritedThrows(look), returns: object})
+			}
+		}
+	}
+}
+
+func (w *leakWalk) eachMethod(object types.Type, name ast.Expr, visit func(called)) {
+	method, named := codex.MemberName(name, w.src.Text)
+	if !named || object.IsNil() {
+		return
+	}
+	w.a.eachMethod(object, method, func(_ codex.Class, look codex.Lookup) {
+		visit(called{throws: w.a.inheritedThrows(look), returns: w.a.memberType(look)})
+	})
+}
+
+func (w *leakWalk) eachProperty(p ast.PropertyFetch, visit func(codex.Lookup)) {
+	name, named := codex.MemberName(p.Name(), w.src.Text)
+	if !named {
+		return
+	}
+	object := w.typeOf(p.Object())
+	if object.IsNil() {
+		return
+	}
+	for atom := range object.Atoms() {
+		if atom.Kind() != types.KindNamed {
+			continue
+		}
+		if k, ok := w.a.classNamed(atom.Class()); ok {
+			if look, ok := k.Property(name); ok {
+				visit(look)
+			}
+		}
+	}
+}
+
+func (w *leakWalk) referred(class ast.Expr) types.Type {
+	if r, ok := codex.ClassOf(class, w.src); ok {
+		return w.a.arena.Named(r.Name, types.Exact)
+	}
+	return w.typeOf(class)
+}
+
+func (w *leakWalk) typeOf(e ast.Expr) types.Type {
+	switch e.Kind() {
+	case ast.KindVariable:
+		return w.held(ast.VariableName(w.src.Text, ast.Narrow[ast.Variable](e)))
+	case ast.KindNew:
+		if n := ast.Narrow[ast.New](e); n.Anonymous().IsNil() {
+			if r, ok := codex.ClassOf(n.Class(), w.src); ok {
+				return w.a.arena.Named(r.Name, types.Exact)
+			}
+		}
+	case ast.KindAssign:
+		return w.typeOf(ast.Narrow[ast.Assign](e).Value())
+	case ast.KindTernary:
+		t := ast.Narrow[ast.Ternary](e)
+		if t.Then().IsNil() {
+			return w.either(t.Cond(), t.Else())
+		}
+		return w.either(t.Then(), t.Else())
+	case ast.KindBinary:
+		if b := ast.Narrow[ast.Binary](e); b.Op() == token.Coalesce {
+			return w.either(b.Left(), b.Right())
+		}
+	case ast.KindPropertyFetch, ast.KindCall, ast.KindMethodCall, ast.KindStaticCall:
+		var found []types.Type
+		if p, ok := ast.As[ast.PropertyFetch](e); ok {
+			w.eachProperty(p, func(look codex.Lookup) { found = append(found, w.a.memberType(look)) })
+		} else {
+			w.eachCalled(e, func(c called) { found = append(found, c.returns) })
+		}
+		return w.together(found)
+	}
+	return types.Type{}
+}
+
+func (w *leakWalk) either(of ...ast.Expr) types.Type {
+	found := make([]types.Type, 0, len(of))
+	for _, e := range of {
+		found = append(found, w.typeOf(e))
+	}
+	return w.together(found)
+}
+
+func (w *leakWalk) together(found []types.Type) types.Type {
+	found = slices.DeleteFunc(found, types.Type.IsNil)
+	if len(found) == 0 {
+		return types.Type{}
+	}
+	return w.a.arena.Union(found...)
+}
+
+func (w *leakWalk) held(name string) types.Type {
+	switch {
+	case name == token.TextThis && w.src.In.Self != token.TextNone:
+		return w.a.arena.Named(w.src.In.Self, types.Exact)
+	case slices.Contains(w.resolving, name):
+		return types.Type{}
+	}
+	w.resolving = append(w.resolving, name)
+	defer func() { w.resolving = w.resolving[:len(w.resolving)-1] }()
+	assigned := w.either(w.assignments()[name]...)
+	for p := range w.of.Params() {
+		if p.Name() == name {
+			return w.together([]types.Type{assigned, w.a.described(w.a.arena.Import(p.Native()), w.a.arena.Import(p.DocType()))})
+		}
+	}
+	return assigned
+}
+
+func (w *leakWalk) assignments() map[string][]ast.Expr {
+	if w.assigned != nil {
+		return w.assigned
+	}
+	w.assigned = map[string][]ast.Expr{}
+	codex.WalkOwnCode(w.body, func(n ast.Node) bool {
+		if as, ok := ast.As[ast.Assign](n); ok {
+			if v, ok := ast.As[ast.Variable](as.Target()); ok {
+				name := ast.VariableName(w.src.Text, v)
+				w.assigned[name] = append(w.assigned[name], as.Value())
+			}
+		}
+		return n.Kind() != ast.KindClosure && n.Kind() != ast.KindFunctionDecl
+	})
+	return w.assigned
 }

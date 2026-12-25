@@ -189,7 +189,7 @@ func (a *Analyzer) handles(thrown types.Type) bool {
 	if a.declares(a.flow.covers[a.flow.coverFrom:], thrown) {
 		return true
 	}
-	if a.fn.throws == (codex.Member{}) {
+	if a.fn.throws == (codex.Code{}) {
 		return false
 	}
 	for t := range a.fn.throws.Throws() {

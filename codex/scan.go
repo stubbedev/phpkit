@@ -910,10 +910,7 @@ func (s *scanner) callable(sig signature) memberRecord {
 		d.ifThisIs = s.docType(t.Type)
 	}
 	d.allows = memberCapabilities(doc, s.src)
-	if d != (signatureRecord{}) {
-		s.f.signatures = append(s.f.signatures, d)
-		r.signature = uint32(len(s.f.signatures))
-	}
+	r.signature = s.signed(d)
 	return r
 }
 
@@ -962,7 +959,7 @@ func (s *scanner) promoted(p ast.Param, param *paramRecord) {
 		kind: symbols.Property, name: param.name, span: p.Span(), nameSpan: p.Var().Span(),
 		native: param.native, docType: param.docType, value: param.def,
 		visibility: vis, setVisibility: set, flags: flags | symbols.Promoted, bodyFlags: s.hooks(p.Hooks()),
-		attributes: s.attributes(p.Attrs()),
+		attributes: s.attributes(p.Attrs()), signature: s.hookThrows(p.Hooks()),
 	}
 	if p.Hooks().Len() > 0 {
 		r.params, r.flags = s.setHookParam(p.Hooks()), r.flags|s.hookedAccess(p.Hooks(), ast.VariableName(s.src, p.Var()))
@@ -1039,13 +1036,13 @@ func (s *scanner) property(p ast.Property) {
 		}
 	}
 	hooks, attributes := s.hooks(p.Hooks()), s.attributes(p.Attrs())
-	setParam := s.setHookParam(p.Hooks())
+	setParam, throws := s.setHookParam(p.Hooks()), s.hookThrows(p.Hooks())
 	for _, item := range p.Items().All() {
 		name := ast.VariableName(s.src, item.Var())
 		s.f.members = append(s.f.members, memberRecord{
 			kind: symbols.Property, name: s.intern(name),
 			span: p.Span(), nameSpan: item.Var().Span(), native: native, docType: docType, value: s.value(item.Default()),
-			visibility: vis, setVisibility: set, flags: flags | s.hookedAccess(p.Hooks(), name), docFlags: docs, bodyFlags: hooks, attributes: attributes, params: setParam,
+			visibility: vis, setVisibility: set, flags: flags | s.hookedAccess(p.Hooks(), name), docFlags: docs, bodyFlags: hooks, attributes: attributes, params: setParam, signature: throws,
 		})
 	}
 }
@@ -1100,32 +1097,37 @@ func (s *scanner) hooks(hooks ast.Nodes[ast.PropertyHook]) BodyFlags {
 	for _, h := range hooks.All() {
 		get := IsHook(h, token.TextHookGet, s.src)
 		flags |= s.hookFlags(h, get)
-		doc, ok := s.parse(&s.paramDoc, h.Doc())
-		if !ok {
-			continue
-		}
-		throws, void := s.throwsSomething(doc), s.throwsVoid(doc)
-		switch {
-		case get:
-			if docFlags(doc)&Impure != 0 {
-				flags |= ImpureGetHook
-			}
-			if throws {
-				flags |= ThrowingGetHook
-			}
-			if void {
-				flags |= VoidThrowsGetHook
-			}
-		case IsHook(h, token.TextHookSet, s.src):
-			if throws {
-				flags |= ThrowingSetHook
-			}
-			if void {
-				flags |= VoidThrowsSetHook
-			}
+		if doc, ok := s.parse(&s.paramDoc, h.Doc()); ok && get && docFlags(doc)&Impure != 0 {
+			flags |= ImpureGetHook
 		}
 	}
 	return flags
+}
+
+func (s *scanner) hookThrows(hooks ast.Nodes[ast.PropertyHook]) uint32 {
+	if hooks.Len() == 0 {
+		return 0
+	}
+	first := len(s.f.ids)
+	declared := func(name string) {
+		for _, h := range hooks.All() {
+			if doc, ok := s.parse(&s.paramDoc, h.Doc()); ok && IsHook(h, name, s.src) {
+				s.typeTags(doc, phpdoc.TagThrows)
+			}
+		}
+	}
+	declared(token.TextHookGet)
+	byGetter := len(s.f.ids) - first
+	declared(token.TextHookSet)
+	return s.signed(signatureRecord{throws: s.since(first, len(s.f.ids)), throwsOfGetter: uint16(byGetter)})
+}
+
+func (s *scanner) signed(d signatureRecord) uint32 {
+	if d == (signatureRecord{}) {
+		return 0
+	}
+	s.f.signatures = append(s.f.signatures, d)
+	return uint32(len(s.f.signatures))
 }
 
 func (s *scanner) hookFlags(h ast.PropertyHook, get bool) BodyFlags {
@@ -1143,30 +1145,6 @@ func (s *scanner) hookFlags(h ast.PropertyHook, get bool) BodyFlags {
 		flags |= final
 	}
 	return flags
-}
-
-func (s *scanner) throwsSomething(doc *phpdoc.Doc) bool {
-	for t := range doc.TagsOf(phpdoc.TagThrows) {
-		if id := s.docType(t.Type); id != 0 && s.arena.Type(id).Kind() != types.KindVoid {
-			return true
-		}
-	}
-	return false
-}
-
-func (s *scanner) throwsVoid(doc *phpdoc.Doc) bool {
-	declared := false
-	for t := range doc.TagsOf(phpdoc.TagThrows) {
-		id := s.docType(t.Type)
-		if id == 0 {
-			continue
-		}
-		if s.arena.Type(id).Kind() != types.KindVoid {
-			return false
-		}
-		declared = true
-	}
-	return declared
 }
 
 func (s *scanner) classConst(c ast.ClassConst) {
