@@ -81,9 +81,7 @@ lastconditions.php:29:15 redundant-condition is_int($value) is always true
 lastconditions.php:38:9 redundant-condition is_string($value) is always true
 lastconditions.php:42:5 unreachable-code code after if is unreachable
 lastconditions.php:57:15 redundant-condition method_exists($value, 'count') is always true
-lastconditions.php:61:5 unreachable-code code after if is unreachable
 lastconditions.php:66:9 redundant-condition method_exists($value, 'count') is always true
-lastconditions.php:70:5 unreachable-code code after if is unreachable
 lastconditions.php:97:12 redundant-condition is_string($text) is always true
 lastconditions.php:110:16 redundant-condition is_int($value) is always true
 mixed.php:16:9 mixed-assignment $copy takes a value whose type is unknown

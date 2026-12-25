@@ -1238,6 +1238,26 @@ repeatedconditions.php:10:98 possibly-undefined-variable variable $x might not b
 repeatedconditions.php:11:107 possibly-undefined-variable variable $x might not be defined
 repeatedconditions.php:12:103 possibly-undefined-variable variable $x might not be defined
 repeatedconditions.php:13:123 possibly-undefined-variable variable $x might not be defined
+resourcechecks.php:8:1 missing-iterable-value-type Agreed\Resourcechecks\q1 has parameter $arr with no value type in iterable type array
+resourcechecks.php:9:6 impossible-condition is_resource($r) is always false
+resourcechecks.php:10:39 impossible-condition is_resource($s) is always false
+resourcechecks.php:10:72 impossible-condition is_resource($c) is always false
+resourcechecks.php:10:105 impossible-condition is_resource($arr) is always false
+resourcechecks.php:10:140 impossible-condition is_resource($z) is always false
+resourcechecks.php:11:85 redundant-condition is_resource($n) is always true
+resourcechecks.php:16:43 impossible-condition no() is always false
+resourcechecks.php:16:65 impossible-condition maybe($s) is always false
+resourcechecks.php:16:119 redundant-condition !maybe($s) is always true
+resourcechecks.php:16:147 impossible-condition maybe($s) is always false
+resourcechecks.php:16:200 impossible-condition $b is always false
+resourcechecks.php:16:221 impossible-condition maybe($s) ? 1 : 2 is always false
+resourcechecks.php:16:247 impossible-condition maybe($s) is always false
+resourcechecks.php:16:274 impossible-condition \is_resource($s) is always false
+resourcechecks.php:16:309 impossible-condition is_resource($s) is always false
+resourcechecks.php:16:352 unreachable-code code after if is unreachable
+resourcechecks.php:17:102 redundant-condition is_resource($s) is always true
+resourcechecks.php:18:53 impossible-condition is_resource($s) is always false
+resourcechecks.php:18:96 unreachable-code code after if is unreachable
 shapekeys.php:3:11 missing-parameter-type Agreed\Shapekeys\M::__get has parameter $k with no type
 shapekeys.php:3:11 missing-return-type Agreed\Shapekeys\M::__get has no return type
 shapekeys.php:6:1 required-template-after-optional template type Z of Agreed\Shapekeys\R has no default but follows A, which has one
@@ -1483,6 +1503,27 @@ valueclassstrings.php:26:42 missing-property-type property Agreed\Valueclassstri
 valueclassstrings.php:26:42 unread-property private property Agreed\Valueclassstrings\LC::$s2 is never read
 valueclassstrings.php:26:62 unread-property private property Agreed\Valueclassstrings\LC::$s3 is never read
 valueclassstrings.php:27:72 missing-iterable-value-type class@anonymoustestdata/agreed/valueclassstrings.php:1364::$cache type with no value type in iterable type array
+versionchecks.php:3:39 unread-property private property Agreed\Versionchecks\V::$o is never read
+versionchecks.php:5:36 redundant-condition method_exists($this, 'a') is always true
+versionchecks.php:6:37 redundant-condition method_exists($this, 'a') is always true
+versionchecks.php:10:36 redundant-condition method_exists($this, 'a') is always true
+versionchecks.php:11:36 redundant-condition is_callable([$this, 'a']) is always true
+versionchecks.php:11:79 unreachable-code code after if is unreachable
+versionchecks.php:12:36 redundant-condition $this instanceof V is always true
+versionchecks.php:12:72 unreachable-code code after if is unreachable
+versionchecks.php:13:45 redundant-condition is_string($s) is always true
+versionchecks.php:13:76 unreachable-code code after if is unreachable
+versionchecks.php:14:106 unreachable-code code after if is unreachable
+versionchecks.php:15:45 redundant-condition in_array('a', ['a', 'b'], true) is always true
+versionchecks.php:15:94 unreachable-code code after if is unreachable
+versionchecks.php:16:45 redundant-condition is_a($this, V::class) is always true
+versionchecks.php:18:75 redundant-condition array_key_exists('a', $s) is always true
+versionchecks.php:18:118 unreachable-code code after if is unreachable
+versionchecks.php:19:75 unreachable-code code after if is unreachable
+versionchecks.php:23:37 redundant-condition method_exists($this, 'a') is always true
+versionchecks.php:25:52 impossible-condition method_exists($this, 'nope') is always false
+versionchecks.php:27:35 redundant-condition is_a($this, \Countable::class) is always true
+versionchecks.php:28:36 redundant-condition is_a($this, \Countable::class) is always true
 templatearguments.php:60:3 unused-pure-result calling wrap on its own has no effect: it is pure and its result is not used
 templatearguments.php:60:18 unused-pure-result calling wrap on its own has no effect: it is pure and its result is not used
 templatearguments.php:61:3 unused-pure-result calling wrap on its own has no effect: it is pure and its result is not used

@@ -53,14 +53,22 @@ func (a *Analyzer) conclude(e ast.Expr, t types.Type, mark int, s *scope) (types
 			return t, openDecision
 		}
 		truth = a.decide(mark, func() types.Truth { return a.callTruth(e, mark, s) })
-		if truth.truth == types.MaybeTruthy && t.Kind() == types.KindTrue && a.assertsEquality(e) {
-			truth = certainly(types.AlwaysTruthy)
+		if truth.truth == types.MaybeTruthy && a.assertsEquality(e) {
+			switch t.Kind() {
+			case types.KindTrue:
+				truth = certainly(types.AlwaysTruthy)
+			case types.KindFalse:
+				truth = decision{types.AlwaysFalsy, types.MaybeTruthy}
+			}
 		}
 		if truth.truth == types.MaybeTruthy {
 			return t, openDecision
 		}
 		if a.checked(e) {
 			a.condition(e, truth)
+		}
+		if a.asksVersion(e) {
+			return t, openDecision
 		}
 	case ast.KindTernary:
 		a.condition(e, a.ownTruth(ast.Narrow[ast.Ternary](e).Cond(), mark))
@@ -74,6 +82,11 @@ func (a *Analyzer) conclude(e ast.Expr, t types.Type, mark int, s *scope) (types
 		return t, openDecision
 	}
 	return a.truthType(t, truth.truth), truth
+}
+
+func (a *Analyzer) asksVersion(e ast.Expr) bool {
+	name, _, ok := a.calledFunction(e)
+	return ok && (name == functionMethodExists || name == functionIsA)
 }
 
 func (a *Analyzer) truthOf(t types.Type) types.Truth {
