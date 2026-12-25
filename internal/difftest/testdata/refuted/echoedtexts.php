@@ -2,6 +2,7 @@
 
 use Symfony\Component\ErrorHandler\ErrorRenderer\HtmlErrorRenderer;
 
+ini_set('zend.exception_ignore_args', '0');
 foreach (['escape', 'formatArgs', 'formatArgsAsText'] as $name) {
     $method = new \ReflectionMethod(HtmlErrorRenderer::class, $name);
     if (!$method->isPrivate() || (string) $method->getReturnType() !== 'string') {
