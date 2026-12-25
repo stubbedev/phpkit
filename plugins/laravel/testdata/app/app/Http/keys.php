@@ -37,4 +37,5 @@ function keys(Application $app, Container $container, string $key): void
     $dynamic = app($key);
     $container = app();
     $offsetUnknown = $app['nothing'];
+    $aliased = app(\Disputed::class);
 }

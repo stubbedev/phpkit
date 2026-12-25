@@ -365,6 +365,11 @@ func (app *App) Concrete(abstract string) (string, bool) {
 	return class, ok
 }
 
+func (app *App) binds(abstract string) bool {
+	_, bound := app.bound[abstract]
+	return bound || len(app.bindings[abstract]) > 0
+}
+
 func (app *App) resolve(abstract string) (class string, settled, ok bool) {
 	settled = true
 	for range len(app.bound) + 1 {

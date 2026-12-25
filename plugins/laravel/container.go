@@ -48,6 +48,9 @@ func (r *resolver) made(c analyzer.Call) (types.Type, bool) {
 			return types.Type{}, false
 		}
 		concrete, settled, ok := r.app.resolve(name)
+		if (!ok || !settled) && r.keyBesideClass(name) {
+			return c.Arena.Mixed(types.MixedAny), true
+		}
 		if !ok || !settled {
 			return types.Type{}, false
 		}
@@ -63,4 +66,9 @@ func (r *resolver) made(c analyzer.Call) (types.Type, bool) {
 		made = c.Arena.Union(made, class)
 	}
 	return made, true
+}
+
+func (r *resolver) keyBesideClass(name string) bool {
+	k, named := r.cb.Class(name)
+	return named && k.Name() != name && r.app.binds(name)
 }

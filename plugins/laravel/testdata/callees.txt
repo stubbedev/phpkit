@@ -1,3 +1,4 @@
+aliases.php:3:1 class_alias(\App\Services\Clock::class, 'Disputed') => class_alias
 auth.php:9:15 Auth::user() => Illuminate\Support\Facades\Auth::user
 auth.php:10:15 auth()->user() => Illuminate\Contracts\Auth\Guard::user
 auth.php:10:15 auth() => auth
@@ -205,6 +206,7 @@ keys.php:36:16 app('nothing') => app
 keys.php:37:16 app($key) => app
 keys.php:38:18 app() => app
 keys.php:39:22 $app['nothing'] => Illuminate\Foundation\Application::offsetGet
+keys.php:40:16 app(\Disputed::class) => app
 macros.php:9:5 TestResponse::macro('assertTeapot', function (): TestResponse {
         $response = $this;
         return $this->assertBrewing();
