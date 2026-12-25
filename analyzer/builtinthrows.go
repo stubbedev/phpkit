@@ -323,12 +323,10 @@ func jsonThrows(flagsAt int) builtinThrow {
 }
 
 func minMaxThrows(c thrownCall) types.Type {
-	switch {
-	case len(c.args) == 0:
+	if len(c.args) == 0 {
 		return c.declared
-	case !c.since(token.PHP80):
-		return types.Type{}
-	case len(c.args) > 1 && !c.spread():
+	}
+	if fewest, _ := passedLengths(c.args); fewest > 1 || !c.since(token.PHP80) {
 		return types.Type{}
 	}
 	if first, ok := c.nativeLiteral(0); ok && !c.args[0].unpack && !c.from.anyOf(first, isArray) {

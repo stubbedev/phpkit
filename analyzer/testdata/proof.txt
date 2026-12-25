@@ -884,7 +884,6 @@ rough.php:315:20 overwritten-foreach-value foreach value $v is overwritten befor
 rough.php:325:5 possibly-invalid-return-statement Rough\tooDeep returns non-empty-string|false, declared string
 rough.php:330:12 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 rough.php:330:12 too-few-arguments max expects at least 1 arguments, 0 given
-rough.php:330:5 invalid-return-statement Rough\unpackKeys returns mixed, declared int
 rough.php:335:12 unproven-offset nothing shows that the offset -2 exists on string
 rough.php:340:5 unproven-offset nothing shows that the offset 1 exists on non-empty-list<int>
 rough.php:340:6 unread-variable variable $y is never read
@@ -939,12 +938,10 @@ spreadarguments.php:14:41 unproven-call nothing shows that SpreadArguments\two a
 spreadarguments.php:16:51 unproven-call nothing shows that SpreadArguments\two accepts these arguments
 spreadarguments.php:18:42 unproven-call nothing shows that strlen accepts these arguments
 spreadarguments.php:20:58 uncaught-error ValueError can be thrown here, and nothing catches or declares it
-spreadarguments.php:22:53 uncaught-error ValueError can be thrown here, and nothing catches or declares it
-spreadarguments.php:22:40 invalid-operand + on int and mixed
+spreadarguments.php:20:35 possibly-invalid-return-statement SpreadArguments\largest returns int|list<int>, declared int
+spreadarguments.php:22:40 possible-integer-overflow int + int can leave the integer range and become a float
 spreadarguments.php:26:41 possible-integer-overflow int + int can leave the integer range and become a float
-spreadarguments.php:26:41 invalid-operand + on int and 1|non-empty-list<int>
-spreadarguments.php:26:41 possible-integer-overflow int + 1|non-empty-list<int> can leave the integer range and become a float
-spreadarguments.php:26:34 invalid-return-statement SpreadArguments\filled returns mixed, declared int
+spreadarguments.php:26:41 possible-integer-overflow int + int can leave the integer range and become a float
 spreadarguments.php:32:53 invalid-argument argument $a of SpreadArguments\two expects int, mixed given
 steppedgenerators.php:43:5 spent-value $this->g is left holding a generator that may have been iterated, and whatever reads it next cannot use that
 storedreferences.php:6:19 unread-property private property StoredReferences\Bus::$all is never read
@@ -1077,7 +1074,6 @@ usedgenerators.php:18:14 missing-throws-docblock UsedGenerators\twice can throw 
 usedgenerators.php:27:20 missing-throws-docblock UsedGenerators\copied can throw Exception, which it does not declare
 usedgenerators.php:33:10 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 usedgenerators.php:33:10 unproven-call nothing shows that max accepts these arguments
-usedgenerators.php:33:10 mixed-conversion echo cannot convert mixed
 usedgenerators.php:34:25 missing-throws-docblock UsedGenerators\unpacked can throw Exception, which it does not declare
 usedgenerators.php:44:14 missing-throws-docblock UsedGenerators\aliased can throw Exception, which it does not declare
 usedgenerators.php:53:5 missing-throws-docblock UsedGenerators\advancedByHand can throw Exception, which it does not declare

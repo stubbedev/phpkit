@@ -10540,8 +10540,7 @@ lentproperties.php:273:13 unused-expression the result of this expression is not
 108:9 scope $this: $this(LentThroughCalls\More)
 113:23 $this => $this(LentThroughCalls\More)
 113:23 $this->a => list<int>
-113:16 max(...$this->a) => mixed
-113:16 enforced max(...$this->a)
+113:16 max(...$this->a) => int
 113:35 0 => 0
 113:16 max(...$this->a) > 0 => bool
 113:9 scope $this: $this(LentThroughCalls\More)

@@ -1131,6 +1131,9 @@ func minMax(c Call) (types.Type, bool) {
 	if len(c.Args) == 0 {
 		return types.Type{}, false
 	}
+	if spreads(c.args) {
+		return c.extremeOfSpread()
+	}
 	pick := extremeOf(c.Callee.Name)
 	if len(c.Args) == 1 {
 		a, ok := c.arrayAt(0)
@@ -1150,15 +1153,41 @@ func minMax(c Call) (types.Type, bool) {
 			return types.Type{}, false
 		}
 	}
-	if !spreads(c.args) {
-		if t, ok := c.extremeOfPair(pick); ok {
-			return t, true
-		}
-		if t, ok := c.extremeAmong(c.Args, pick); ok {
-			return t, true
-		}
+	if t, ok := c.extremeOfPair(pick); ok {
+		return t, true
+	}
+	if t, ok := c.extremeAmong(c.Args, pick); ok {
+		return t, true
 	}
 	return c.Arena.Union(c.Args...), true
+}
+
+func (c Call) extremeOfSpread() (types.Type, bool) {
+	values := make([]types.Type, len(c.Args), len(c.Args)+1)
+	for i, given := range c.Args {
+		values[i] = given
+		if c.args[i].unpack {
+			values[i] = c.from.spreadValue(given)
+		}
+		if isUnknown(values[i]) {
+			return types.Type{}, !values[i].Explicit()
+		}
+	}
+	passed := c.Arena.Union(values...)
+	fewest, most := passedLengths(c.args)
+	if fewest > 1 {
+		return passed, true
+	}
+	switch items := c.from.itemTypes(passed); {
+	case items.IsNil():
+		return passed, true
+	case isUnknown(items):
+		return types.Type{}, false
+	case most == 1:
+		return items, true
+	default:
+		return c.Arena.Union(passed, items), true
+	}
 }
 
 type extreme int
