@@ -406,6 +406,8 @@ limitedpieces.php:94:12 possibly-undefined-array-index offset 2 might not exist 
 limitedpieces.php:94:5 possibly-invalid-return-statement App\LimitedPieces\countedOther returns string|null, declared string
 limitedpieces.php:87:38 invalid-return-declaration App\LimitedPieces\countedOther declares the return type string but returns string|null
 listsamongshapes.php:8:21 possibly-undefined-array-index offset 0 might not exist on array{string, int}|list<array{0: string, 1?: int}>
+liststarts.php:15:23 possibly-invalid-array-offset array key $position might have the invalid type int<-1, max>
+liststarts.php:15:41 possibly-invalid-array-offset array key \count($names) - 2 might have the invalid type int<-2, max>
 looptests.php:7:13 non-boolean-condition && expects a boolean, string|null given
 looptests.php:10:12 non-boolean-condition && expects a boolean, ''|'0'|null given
 looptests.php:10:19 impossible-condition $s is always false

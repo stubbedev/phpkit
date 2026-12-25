@@ -371,6 +371,9 @@ func (a *Analyzer) offsetRead(d ast.ArrayDimFetch, array, key types.Type, s *sco
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	a.typeBuf = a.receivers(a.toCheck(array, a.offsetAccessible), a.typeBuf)
+	if a.undefinedRead == definedRead && a.beforeList(array, key) {
+		a.invalidKey(key, acceptsSome, true, d.Dim())
+	}
 	a.missingOffset(offsetLookup{atoms: a.typeBuf[mark:], array: array, key: key, at: d.Span()})
 }
 
@@ -1750,6 +1753,14 @@ func (a *Analyzer) arrayKey(array, key types.Type, dim ast.Expr) {
 		fits = acceptsSome
 	}
 	a.invalidKey(key, fits, ok, dim)
+}
+
+func (a *Analyzer) beforeList(array, key types.Type) bool {
+	if !a.infersFromValidParts() || key.Kind() != types.KindInt || !a.allOf(array, func(atom types.Type) bool { return atom.Kind() == types.KindList }) {
+		return false
+	}
+	positions := key.Range()
+	return positions.HasMin && positions.Min < 0 && (!positions.HasMax || positions.Max >= 0)
 }
 
 func (a *Analyzer) createdKey(d ast.ArrayDimFetch, container, key types.Type) {
