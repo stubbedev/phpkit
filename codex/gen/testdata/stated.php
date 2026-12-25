@@ -23,5 +23,6 @@ function pool_add($pool, $host, callable $failed) {}
 /**
  * @param int|null $width
  * @param string $name
+ * @param int $count
  */
-function pool_size($pool, $width = null, $name = null, ?array $options = null) {}
+function pool_size($pool, $width = null, $name = null, ?array $options = null, &$count = null) {}

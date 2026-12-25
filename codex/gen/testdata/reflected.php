@@ -9,4 +9,4 @@ class Pool
 
 function pool_add($pool, $host, $failed) {}
 
-function pool_size($pool, $width = \UNKNOWN, $name = \UNKNOWN, $options = \UNKNOWN) {}
+function pool_size($pool, $width = \UNKNOWN, $name = \UNKNOWN, $options = \UNKNOWN, &$count = \UNKNOWN) {}

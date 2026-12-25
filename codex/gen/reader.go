@@ -377,7 +377,7 @@ func (r *reader) param(p ast.Param) param {
 	if !p.Default().IsNil() {
 		b.WriteString(assign + r.text(p.Default()))
 	}
-	return param{name: ast.VariableName(r.src, p.Var()), native: native, text: b.String(), variadic: p.Variadic()}
+	return param{name: ast.VariableName(r.src, p.Var()), native: native, text: b.String(), variadic: p.Variadic(), byRef: p.ByRef()}
 }
 
 func (r *reader) attributes(groups ast.Nodes[ast.AttributeGroup], name string) iter.Seq[ast.Attribute] {

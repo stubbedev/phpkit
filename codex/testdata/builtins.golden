@@ -4,8 +4,8 @@ class Ds\Pair [final] doc= parent="" interfaces=[JsonSerializable] traits=[] bac
   property key public/public [] doc= origin=0 native=- doc-type=TKey value=- self-out=- throws=
   property value public/public [] doc= origin=0 native=- doc-type=TValue value=- self-out=- throws=
   method __construct public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
-    param $key [optional] native=- doc-type=TKey out=- default=null doc=
-    param $value [optional] native=- doc-type=TValue out=- default=null doc=
+    param $key [optional] native=- doc-type=TKey out=- default=mixed doc=
+    param $value [optional] native=- doc-type=TValue out=- default=mixed doc=
   method clear public/public [] doc= origin=0 native=- doc-type=void value=- self-out=- throws=
   method copy public/public [] doc= origin=0 native=Ds\Pair doc-type=Ds\Pair<TKey, TValue> value=- self-out=- throws=
   method isEmpty public/public [] doc= origin=0 native=bool doc-type=- value=- self-out=- throws=

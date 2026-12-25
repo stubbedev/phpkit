@@ -853,11 +853,38 @@ function memcache_add_server($memcache, $host, $port, $tcp_port, $persistent, $w
 /** @return ($errors_and_or_warnings is 0|1|2 ? array|null : false) */
 function sqlsrv_errors($errors_and_or_warnings = SQLSRV_ERR_ALL) {}
 
+/** @param array $options */
+function gnupg_init($options) {}
+
+class gnupg
+{
+    /** @param array $options */
+    public function __construct($options) {}
+}
+
+/** @param callable|null $callback */
+function mailparse_msg_extract_part($fp, $msgbody, $callback) {}
+
+/** @param callable|null $callback */
+function mailparse_msg_extract_part_file($fp, $filename, $callback) {}
+
+/** @param callable|null $callback */
+function mailparse_msg_extract_whole_part_file($fp, $filename, $callback) {}
+
 /**
  * @param string|null $class_name
  * @param array|null $ctor_params
  */
 function sqlsrv_fetch_object($stmt, $class_name, $ctor_params, $row, $offset) {}
+
+/**
+ * @param string|null $passphrase
+ * @param string|null $local_username
+ */
+function ssh2_auth_hostbased_file($session, $username, $hostname, $pubkeyfile, $privkeyfile, $passphrase, $local_username) {}
+
+/** @param string $passphrase */
+function ssh2_auth_pubkey($session, $username, $pubkey, $privkey, $passphrase) {}
 
 /**
  * @param array|null $methods
@@ -1055,6 +1082,18 @@ class Number
 {
     /** @return array{\BcMath\Number, \BcMath\Number} */
     public function divmod($num) {}
+}
+}
+
+namespace parallel {
+
+final class Sync
+{
+    /** @param string|int|float|bool|null $value */
+    public function __construct($value) {}
+
+    /** @param string|int|float|bool|null $value */
+    public function set($value) {}
 }
 }
 

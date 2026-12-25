@@ -4670,6 +4670,26 @@ nullextensions.php:30:36 invalid-argument argument $offset of sqlsrv_fetch expec
 nullextensions.php:31:56 invalid-argument argument $row of sqlsrv_fetch_array expects int, null given
 nullextensions.php:32:49 invalid-argument argument $row of sqlsrv_fetch_object expects int, null given
 nullextensions.php:33:40 invalid-argument argument $license_key of newrelic_start_transaction expects string, null given
+nullextensions.php:64:36 invalid-argument argument $fetch_type of sqlsrv_fetch_array expects int, null given
+nullextensions.php:65:37 invalid-argument argument $get_as_type of sqlsrv_get_field expects int, null given
+nullextensions.php:66:16 invalid-argument argument $options of gnupg_init expects array, null given
+nullextensions.php:67:16 invalid-argument argument $options of gnupg::__construct expects array, null given
+nullextensions.php:68:61 invalid-argument argument $passphrase of ssh2_auth_pubkey expects string, null given
+nullextensions.php:69:66 invalid-argument argument $passphrase of ssh2_auth_pubkey_file expects string, null given
+nullextensions.php:70:32 invalid-argument argument $flags of ssh2_fingerprint expects int, null given
+nullextensions.php:71:38 invalid-argument argument $host of ssh2_forward_listen expects string, null given
+nullextensions.php:72:26 invalid-argument argument $termtype of ssh2_shell expects string, null given
+nullextensions.php:73:43 invalid-argument argument $create_mode of ssh2_scp_send expects int, null given
+nullextensions.php:74:44 invalid-argument argument $mode of ssh2_sftp_mkdir expects int, null given
+nullextensions.php:74:50 invalid-argument argument $recursive of ssh2_sftp_mkdir expects bool, null given
+nullextensions.php:75:31 invalid-argument argument $filename of pg_lo_import expects int|string, null given
+nullextensions.php:76:39 invalid-argument argument $oid of pg_lo_import expects int|string, null given
+nullextensions.php:77:31 invalid-argument argument $oid of pg_lo_export expects int|string, null given
+nullextensions.php:77:37 invalid-argument argument $filename of pg_lo_export expects int|string, null given
+nullextensions.php:78:38 invalid-argument argument $flags of Memcache::set expects int, null given
+nullextensions.php:78:44 invalid-argument argument $exptime of Memcache::set expects int, null given
+nullextensions.php:79:33 invalid-argument argument $type of Memcache::getstats expects string, null given
+nullextensions.php:80:62 invalid-argument argument $weight of MemcachePool::addserver expects int, null given
 objectclassnames.php:23:9 redundant-condition $f::class !== G::class is always true
 objectclassnames.php:26:9 redundant-condition $f::class === F::class is always true
 objectclassnames.php:29:9 impossible-condition $g::class === F::class is always false
