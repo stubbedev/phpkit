@@ -92,6 +92,9 @@ mixed.php:272:5 mixed-array-access offset 0 accessed on mixed
 mixed.php:274:5 mixed-array-access offset [] accessed on mixed
 mixed.php:276:36 mixed-array-access offset 1 accessed on mixed
 mixed.php:276:12 invalid-operand + on 4 and mixed
+mixedlists.php:21:5 missing-iterable-value-type Strict\MixedLists\MixedLists::untyped has parameter $value with no value type in iterable type array
+mixedlists.php:11:58 uncastable-array-values argument #1 of array_unique expects an array of values castable to string, array<mixed> given
+mixedlists.php:18:60 uncastable-array-values argument #1 of array_unique expects an array of values castable to string, list<mixed> given
 mixedreceivers.php:18:12 possibly-invalid-method-call method path() called on list<int>|MixedReceivers\File|null, which might not be an object
 mixedreceivers.php:23:12 possibly-null-method-call method path() called on MixedReceivers\File|null, which might be null
 narrowedtemplates.php:35:9 invalid-return-statement NarrowedTemplates\Tokens::wrong returns T&(int|string), declared string

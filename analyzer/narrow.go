@@ -162,14 +162,13 @@ func (a *Analyzer) narrowTruthiness(cond ast.Expr, s *scope, truthy bool) {
 }
 
 type refinement struct {
-	to       types.Type
-	native   types.Type
-	removed  types.Type
-	equal    types.Type
-	unequal  types.Type
-	size     int
-	exact    bool
-	implicit bool
+	to      types.Type
+	native  types.Type
+	removed types.Type
+	equal   types.Type
+	unequal types.Type
+	size    int
+	exact   bool
 }
 
 func (a *Analyzer) refined(v valued, r refinement) valued {
@@ -185,10 +184,6 @@ func (a *Analyzer) refined(v valued, r refinement) valued {
 }
 
 func (a *Analyzer) refinedType(t types.Type, r refinement) types.Type {
-	if r.implicit {
-		r.implicit = false
-		return a.implicitElements(a.refinedType(t, r))
-	}
 	switch {
 	case r.size > 0:
 		return a.sizedTo(t, r.size)
@@ -2082,20 +2077,7 @@ func (a *Analyzer) trackExisting(array, index ast.Expr, offset types.Type, s *sc
 
 func (a *Analyzer) narrowList(args ast.ArgList, s *scope) {
 	list := a.arena.List(a.arena.Mixed(types.MixedAny), types.MaybeEmpty)
-	a.refine(args.Args().At(0).Value(), s, refinement{to: list, implicit: true})
-}
-
-func (a *Analyzer) implicitElements(t types.Type) types.Type {
-	return a.arena.Map(t, func(atom types.Type) (types.Type, bool) {
-		if !generalArray(atom) || !atom.Value().Explicit() {
-			return atom, true
-		}
-		mixed, size := a.arena.Mixed(atom.Value().Mixed()), sizeOf(atom.NonEmpty())
-		if atom.Kind() == types.KindList {
-			return a.arena.BoundedList(atom.KeyBound(), mixed, size), true
-		}
-		return a.arena.Array(atom.Key(), mixed, size), true
-	})
+	a.refine(args.Args().At(0).Value(), s, refinement{to: list})
 }
 
 func (a *Analyzer) narrowOffset(d ast.ArrayDimFetch, offset types.Type, s *scope) {

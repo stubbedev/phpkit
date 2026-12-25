@@ -1256,8 +1256,8 @@ comparedoffsets.php:37:8 mixed-array-access offset 'a' accessed on mixed
 comparedoffsets.php:37:8 mixed-conversion echo cannot convert mixed
 comparedoffsets.php:36:30 unused-local-parameter Comparedoffsets\f17 never uses its parameter $n
 comparedoffsets.php:36:38 unused-local-parameter Comparedoffsets\f17 never uses its parameter $i
-comparedtests.php:10:18 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list given
-comparedtests.php:15:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list given
+comparedtests.php:10:18 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<mixed> given
+comparedtests.php:15:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<mixed> given
 comparedtests.php:21:18 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string given
 comparedtests.php:23:18 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, null given
 comparedtests.php:26:18 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string given
@@ -4271,7 +4271,7 @@ narrowedmixed.php:86:14 mixed-conversion interpolation cannot convert mixed
 narrowedmixed.php:86:23 mixed-conversion interpolation cannot convert mixed
 narrowedmixed.php:92:13 uncastable-array-values argument #1 of array_unique expects an array of values castable to string, array<mixed> given
 narrowedmixed.php:93:13 uncastable-array-values argument #1 of array_unique expects an array of values castable to string, array<mixed> given
-narrowedmixed.php:95:17 uncastable-array-values argument #1 of array_unique expects an array of values castable to string, non-empty-list given
+narrowedmixed.php:95:17 uncastable-array-values argument #1 of array_unique expects an array of values castable to string, non-empty-list<mixed> given
 narrowedmixed.php:104:18 invalid-param-default the default of $e of Narrowedmixed\thr is 'RuntimeException', which (Closure(int): Throwable)|Throwable does not accept
 narrowedmixed.php:109:9 impossible-condition is_string($e) is always false
 narrowedmixed.php:110:18 invalid-instantiation cannot create an object from a value of type never

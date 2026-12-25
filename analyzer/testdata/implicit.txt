@@ -1087,24 +1087,24 @@ explicitlists.php:10:10 invalid-argument argument $type of Explicitlists\show ex
 explicitlists.php:10:45 invalid-argument argument $array of array_keys expects array<mixed>, mixed given
 explicitlists.php:10:34 invalid-argument argument $type of Explicitlists\show expects Explicitlists\Nothing, list<int|string> given
 explicitlists.php:17:40 invalid-argument argument $type of Explicitlists\show expects Explicitlists\Nothing, array given
-explicitlists.php:19:51 invalid-argument argument $type of Explicitlists\show expects Explicitlists\Nothing, list given
+explicitlists.php:19:51 invalid-argument argument $type of Explicitlists\show expects Explicitlists\Nothing, list<mixed> given
 explicitlists.php:19:61 invalid-argument argument $type of Explicitlists\show expects Explicitlists\Nothing, array given
 explicitlists.php:20:7 unused-pure-result calling array_unique on its own has no effect: it is pure and its result is not used
 explicitlists.php:20:7 uncastable-array-values argument #1 of array_unique expects an array of values castable to string, array given
 explicitlists.php:21:7 unused-pure-result calling array_unique on its own has no effect: it is pure and its result is not used
 explicitlists.php:21:7 uncastable-array-values argument #1 of array_unique expects an array of values castable to string, array given
 explicitlists.php:22:7 unused-pure-result calling array_unique on its own has no effect: it is pure and its result is not used
-explicitlists.php:22:7 uncastable-array-values argument #1 of array_unique expects an array of values castable to string, list given
+explicitlists.php:22:7 uncastable-array-values argument #1 of array_unique expects an array of values castable to string, list<mixed> given
 explicitlists.php:23:7 unused-pure-result calling array_unique on its own has no effect: it is pure and its result is not used
-explicitlists.php:23:7 uncastable-array-values argument #1 of array_unique expects an array of values castable to string, list given
+explicitlists.php:23:7 uncastable-array-values argument #1 of array_unique expects an array of values castable to string, list<mixed> given
 explicitlists.php:24:7 unused-pure-result calling array_unique on its own has no effect: it is pure and its result is not used
-explicitlists.php:24:7 uncastable-array-values argument #1 of array_unique expects an array of values castable to string, array given
+explicitlists.php:24:7 uncastable-array-values argument #1 of array_unique expects an array of values castable to string, array<mixed> given
 explicitlists.php:25:7 unused-pure-result calling array_unique on its own has no effect: it is pure and its result is not used
-explicitlists.php:25:7 uncastable-array-values argument #1 of array_unique expects an array of values castable to string, list given
+explicitlists.php:25:7 uncastable-array-values argument #1 of array_unique expects an array of values castable to string, list<mixed> given
 explicitlists.php:26:7 unused-pure-result calling array_unique on its own has no effect: it is pure and its result is not used
 explicitlists.php:26:7 uncastable-array-values argument #1 of array_unique expects an array of values castable to string, array{mixed} given
 explicitlists.php:27:7 unused-pure-result calling array_unique on its own has no effect: it is pure and its result is not used
-explicitlists.php:27:7 uncastable-array-values argument #1 of array_unique expects an array of values castable to string, array given
+explicitlists.php:27:7 uncastable-array-values argument #1 of array_unique expects an array of values castable to string, array<mixed> given
 explicitlists.php:28:7 unused-pure-result calling array_unique on its own has no effect: it is pure and its result is not used
 explicitlists.php:28:7 uncastable-array-values argument #1 of array_unique expects an array of values castable to string, array<mixed> given
 explicitlists.php:29:7 unused-pure-result calling array_unique on its own has no effect: it is pure and its result is not used
