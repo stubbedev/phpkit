@@ -42,6 +42,8 @@ func (a *Analyzer) convertedNumbers(name string, params []parameter, args []argu
 		}
 	case name == functionSettype && len(args) > settypeCastArg:
 		a.settledNumber(args[firstArg], args[settypeCastArg].typ)
+	case name == functionIntval && len(args) > 0:
+		a.provenInteger(functionIntval, args[firstArg].typ, args[firstArg].span)
 	default:
 		for i, p := range params[:min(len(params), len(args))] {
 			if items := a.itemTypes(p.typ); !items.IsNil() && a.anyOf(items, isPlainString) {

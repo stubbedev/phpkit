@@ -202,6 +202,9 @@ convertednumbers.php:14:84 unproven-cast float is converted to a string, which w
 convertednumbers.php:15:65 unproven-cast float is converted to a string, which warns for NAN
 convertednumbers.php:16:70 unproven-cast settype turns float into an int, which can leave the integer range
 convertednumbers.php:20:82 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+convertednumbers.php:23:50 unproven-cast intval turns float into an int, which can leave the integer range
+convertednumbers.php:24:48 possible-integer-overflow 1 + 9223372036854775807 can leave the integer range and become a float
+convertednumbers.php:24:41 invalid-return-statement ConvertedNumbers\readKnown returns float, declared int
 createdkeys.php:3:61 possibly-invalid-array-offset array key $key might have the invalid type mixed
 createdkeys.php:5:64 possibly-invalid-array-offset array key $key might have the invalid type int|list<int>
 createdkeys.php:7:59 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int

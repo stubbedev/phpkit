@@ -20,3 +20,5 @@ function known(float $ratio, array $row): string
     return sprintf('%s', 1.5) . sprintf('%s %f', 1, $ratio) . sprintf('%d', 5) . vsprintf('%s %.2f', $row) . http_build_query(['a' => 1.5]) . implode(',', preg_replace('/a/', 'b', [2.5]) ?? []);
 }
 function bounded(float $ratio): string { return $ratio > 0.0 && $ratio < 9.0 ? sprintf('%s %d', $ratio, $ratio) : ''; }
+function read(float $ratio): int { return intval($ratio); }
+function readKnown(string $text): int { return intval(1.5) + intval('1e30') + intval($text); }

@@ -179,7 +179,6 @@ var raisedErrors = map[string]raisedError{
 	functionSscanf:                 raises(scansLiteral),
 	functionFscanf:                 raises(scansLiteral),
 	functionStrval:                 warns(func(c thrownCall) bool { return c.from.cb.Version() < token.PHP85 || c.holds(firstArg, neverNaN) }),
-	functionIntval:                 warns(func(c thrownCall) bool { return c.holds(firstArg, fitsInteger) }),
 	functionSessionSetCookieParams: raises(func(c thrownCall) bool { return len(c.args) == secondArg || c.holds(firstArg, isInt) }),
 	functionForwardStaticCall:      {token.TextError, func(c thrownCall) bool { return c.from.fn.inClass }},
 	functionForwardStaticCallArray: {token.TextError, func(c thrownCall) bool { return c.from.fn.inClass && passesKnownList(c) }},
