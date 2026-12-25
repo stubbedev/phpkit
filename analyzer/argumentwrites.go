@@ -3,6 +3,7 @@ package analyzer
 import (
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/symbols"
+	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
 
@@ -23,12 +24,33 @@ func (a *Analyzer) argumentsWritten(d declared, args []argument, s *scope) {
 		if ok && p.Flags()&symbols.ByRef != 0 || a.allOf(arg.typ, cannotHoldObject) {
 			continue
 		}
-		if !writes && (!ok || !passedWritten(p)) {
+		mayWrite := writes || ok && passedWritten(p)
+		if !mayWrite && (!ok || !a.trustsDeclaredWrites()) {
 			continue
 		}
-		if key, ok := a.stateKey(arg.value); ok {
+		if key, held := a.stateKey(arg.value); held {
+			a.objectPassed(key, passedObject{to: d, param: p}, mayWrite, s)
+		}
+	}
+}
+
+func (a *Analyzer) objectPassed(key string, passed passedObject, mayWrite bool, s *scope) {
+	own := paramWritten{ownWrites: ownWrites{unknown: true}}
+	if passed.param != (codex.Param{}) && a.trustsDeclaredWrites() {
+		own = a.passedWrites(passed)
+	}
+	if own.unknown {
+		if mayWrite {
 			a.stateWritten(key, s)
 		}
+		return
+	}
+	own.writtenTo(key, len(own.properties)+len(own.computed) > 0, s)
+	if len(own.computed) > 0 {
+		s.writeObject(key, own.computes, certain(a.arena.Mixed(types.MixedNonNull)))
+	}
+	if mayWrite && key == token.TextThis && a.fn.inClass {
+		a.forgetStaticState(a.fn.class, s)
 	}
 }
 

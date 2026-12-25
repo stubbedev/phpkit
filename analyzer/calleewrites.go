@@ -68,13 +68,10 @@ func (a *Analyzer) calleeWritesAnalysed(k codex.Class, look codex.Lookup) callee
 
 func (a *Analyzer) walkCallees(k codex.Class, look codex.Lookup) calleeWrites {
 	m := look.Member()
-	declaring, ok := a.cb.Class(look.Declaring().Name())
-	if !ok || !a.readable(m.File()) {
+	site, ok := a.methodSite(k, look)
+	if !ok {
 		return calleeWrites{unnamed: true}
 	}
-	in := a.fileInput(m.File())
-	src := codex.Source{Text: in.Src, Names: in.Names, In: declaring.Decl().Enclosing()}
-	site := bodySite{class: k, declaring: declaring, member: m, body: declarationAt[ast.Method](in.Tree, m.Span()).Body().Node(), src: src}
 	var c calleeWrites
 	codex.WalkOwnCode(site.body, func(n ast.Node) bool {
 		if call, ok := ast.As[ast.StaticCall](n); ok && a.callsAncestorMethod(site, call) {
@@ -88,12 +85,42 @@ func (a *Analyzer) walkCallees(k codex.Class, look codex.Lookup) calleeWrites {
 	return c
 }
 
+func (a *Analyzer) methodSite(k codex.Class, look codex.Lookup) (bodySite, bool) {
+	m := look.Member()
+	declaring, ok := a.cb.Class(look.Declaring().Name())
+	if !ok || !a.readable(m.File()) {
+		return bodySite{}, false
+	}
+	in := a.fileInput(m.File())
+	src := codex.Source{Text: in.Src, Names: in.Names, In: declaring.Decl().Enclosing()}
+	return bodySite{class: k, declaring: declaring, member: m, body: declarationAt[ast.Method](in.Tree, m.Span()).Body().Node(), src: src}, true
+}
+
+func (a *Analyzer) siteOf(d declared) (bodySite, bool) {
+	m := d.member
+	if a.cb.Builtin(m.File()) || !a.analysed(m.File().Path()) {
+		return bodySite{}, false
+	}
+	var site bodySite
+	ok := a.readable(m.File())
+	switch {
+	case !ok:
+	case d.kind == FunctionCall:
+		in := a.fileInput(m.File())
+		site = bodySite{member: m, body: declarationAt[ast.FunctionDecl](in.Tree, m.Span()).Body().Node(), src: codex.Source{Text: in.Src, Names: in.Names}}
+	default:
+		site, ok = a.methodSite(d.class, d.look)
+	}
+	return site, ok && !site.body.IsNil()
+}
+
 func (a *Analyzer) lentToCall(site bodySite, n ast.Node, lend func(property string)) bool {
 	args := handedArgs(n)
 	if !lendsOwnState(args, site.src.Text) {
 		return true
 	}
-	targets, resolved := a.siteTargets(site, n)
+	var few [fewTargets]declared
+	targets, resolved := a.siteTargets(site, n, few[:0])
 	unpacked := false
 	for i, arg := range args.All() {
 		unpacked = unpacked || arg.Unpack()
@@ -118,13 +145,10 @@ func lendsOwnState(args ast.Nodes[ast.Arg], src string) bool {
 	return false
 }
 
-func takesByRef(targets []codex.Member, i int, arg ast.Arg, src string) bool {
-	name := token.TextNone
-	if !arg.Name().IsNil() {
-		name = arg.Name().Span().Text(src)
-	}
+func takesByRef(targets []declared, i int, arg ast.Arg, src string) bool {
+	name := argumentName(arg, src)
 	for _, target := range targets {
-		if p, ok := memberParam(target, i, name); ok && p.Flags()&symbols.ByRef != 0 {
+		if p, ok := memberParam(target.member, i, name); ok && p.Flags()&symbols.ByRef != 0 {
 			return true
 		}
 	}
@@ -146,7 +170,9 @@ func handedArgs(n ast.Node) ast.Nodes[ast.Arg] {
 	return args.Args()
 }
 
-func (a *Analyzer) siteTargets(site bodySite, n ast.Node) ([]codex.Member, bool) {
+const fewTargets = 2
+
+func (a *Analyzer) siteTargets(site bodySite, n ast.Node, targets []declared) ([]declared, bool) {
 	switch n.Kind() {
 	case ast.KindCall:
 		fetch, ok := ast.As[ast.ConstFetch](ast.Narrow[ast.Call](n).Callee())
@@ -154,21 +180,21 @@ func (a *Analyzer) siteTargets(site bodySite, n ast.Node) ([]codex.Member, bool)
 			return nil, false
 		}
 		fn, _, found := a.functionIn(site.src, fetch.Name())
-		return []codex.Member{fn}, found
+		return append(targets, declared{member: fn, kind: FunctionCall, ok: found}), found
 	case ast.KindMethodCall:
 		call := ast.Narrow[ast.MethodCall](n)
 		classes, ok := a.siteReceivers(site, call.Object())
 		if !ok {
 			return nil, false
 		}
-		return methodsNamed(classes, call.Name(), site.src.Text)
+		return methodsNamed(classes, call.Name(), site.src.Text, targets)
 	case ast.KindStaticCall:
 		call := ast.Narrow[ast.StaticCall](n)
 		class, ok := a.siteClass(site, call.Class())
 		if !ok {
 			return nil, false
 		}
-		return methodsNamed([]codex.Class{class}, call.Name(), site.src.Text)
+		return methodsNamed([]codex.Class{class}, call.Name(), site.src.Text, targets)
 	case ast.KindNew:
 		class, ok := a.siteCreated(site, ast.Narrow[ast.New](n))
 		if !ok {
@@ -178,23 +204,26 @@ func (a *Analyzer) siteTargets(site bodySite, n ast.Node) ([]codex.Member, bool)
 		if !found {
 			return nil, true
 		}
-		return []codex.Member{constructor.Member()}, true
+		return append(targets, declaredOf(class, constructor)), true
 	}
 	return nil, false
 }
 
-func methodsNamed(classes []codex.Class, name ast.Expr, src string) ([]codex.Member, bool) {
+func declaredOf(k codex.Class, look codex.Lookup) declared {
+	return declared{member: look.Member(), look: look, class: k, kind: MethodCall, ok: true}
+}
+
+func methodsNamed(classes []codex.Class, name ast.Expr, src string, targets []declared) ([]declared, bool) {
 	id, ok := ast.As[ast.IdentifierExpr](name)
 	if !ok {
 		return nil, false
 	}
-	targets := make([]codex.Member, 0, len(classes))
 	for _, k := range classes {
 		look, found := k.Method(id.Span().Text(src))
 		if !found {
 			return nil, false
 		}
-		targets = append(targets, look.Member())
+		targets = append(targets, declaredOf(k, look))
 	}
 	return targets, true
 }
@@ -207,7 +236,7 @@ func (a *Analyzer) siteClass(site bodySite, e ast.Expr) (codex.Class, bool) {
 	switch {
 	case !ok:
 		return codex.Class{}, false
-	case strings.EqualFold(ref.Name, site.declaring.Name()):
+	case site.declaring != (codex.Class{}) && strings.EqualFold(ref.Name, site.declaring.Name()):
 		return site.class, true
 	}
 	return a.cb.Class(ref.Name)
@@ -253,24 +282,7 @@ func (a *Analyzer) siteReceivers(site bodySite, object ast.Expr) ([]codex.Class,
 		}
 		declared = look.Member().Type()
 	}
-	if declared.IsNil() {
-		return nil, false
-	}
-	classes := make([]codex.Class, 0, declared.NumAtoms())
-	for atom := range declared.Atoms() {
-		if atom.Kind() == types.KindNull {
-			continue
-		}
-		if atom.Kind() != types.KindNamed {
-			return nil, false
-		}
-		k, ok := a.cb.Class(atom.Class())
-		if !ok {
-			return nil, false
-		}
-		classes = append(classes, k)
-	}
-	return classes, true
+	return a.classesOf(declared)
 }
 
 type objectUses struct {
@@ -321,8 +333,9 @@ func (a *Analyzer) callsAncestorMethod(site bodySite, call ast.StaticCall) bool 
 	if !ok || strings.EqualFold(class.Name(), site.class.Name()) || !site.class.Extends(class.Name()) {
 		return false
 	}
-	targets, found := methodsNamed([]codex.Class{class}, call.Name(), site.src.Text)
-	return !found || targets[0].Flags()&symbols.Static == 0
+	var few [fewTargets]declared
+	targets, found := methodsNamed([]codex.Class{class}, call.Name(), site.src.Text, few[:0])
+	return !found || targets[0].member.Flags()&symbols.Static == 0
 }
 
 func declarationAt[T ast.View[T]](tree *ast.File, at ast.Span) T {

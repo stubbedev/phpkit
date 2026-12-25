@@ -780,6 +780,10 @@ func LentState(arg ast.Expr, src string) (string, BodyFlags) {
 }
 
 func OwnState(target ast.Expr, src string) (string, BodyFlags) {
+	return StateOf(target, token.TextThis, src)
+}
+
+func StateOf(target ast.Expr, variable, src string) (string, BodyFlags) {
 	for {
 		switch target.Kind() {
 		case ast.KindPropertyFetch:
@@ -789,7 +793,7 @@ func OwnState(target ast.Expr, src string) (string, BodyFlags) {
 				target = fetch.Object()
 				continue
 			}
-			if ast.VariableName(src, v) != token.TextThis {
+			if ast.VariableName(src, v) != variable {
 				return noProperty, 0
 			}
 			if name, ok := ast.As[ast.IdentifierExpr](fetch.Name()); ok {

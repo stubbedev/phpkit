@@ -122,17 +122,23 @@ func (a *Analyzer) declaredWritten(key string, d declared, s *scope) bool {
 		return true
 	}
 	own := a.declaredWrites(d.class, d.look)
-	results := effect == writesReceiver || len(own.properties) > 0
-	s.mutateObject(key, func(rest string) bool {
-		if _, isProperty := propertyOf(rest); !isProperty {
-			return results
-		}
-		return own.writesItself(rest)
-	})
+	own.writtenTo(key, effect == writesReceiver || len(own.properties) > 0, s)
 	if own.unknown && a.withinHierarchyOf(d.class) {
 		a.forgetStaticState(d.class, s)
 	}
 	return !own.unknown
+}
+
+func (w ownWrites) writtenTo(key string, results bool, s *scope) {
+	if !results && len(w.properties) == 0 {
+		return
+	}
+	s.mutateObject(key, func(rest string) bool {
+		if _, isProperty := propertyOf(rest); !isProperty {
+			return results
+		}
+		return w.writesItself(rest)
+	})
 }
 
 func (a *Analyzer) staticStateWritten(k codex.Class, look codex.Lookup, s *scope) {

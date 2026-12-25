@@ -397,6 +397,31 @@ partlyarrayoperands.php:39:12 invalid-argument argument $string of strlen expect
 partlyarrayoperands.php:40:10 invalid-operand - on list<int> and int
 partlyarrayoperands.php:41:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
 partlyarrayoperands.php:41:12 invalid-argument argument $string of strlen expects string, float|int given
+passedobjects.php:44:24 possibly-invalid-argument argument $string of strlen expects string, string|null given
+passedobjects.php:114:9 dynamic-name-access a property is accessed by a dynamic name
+passedobjects.php:155:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
+passedobjects.php:160:24 possibly-invalid-argument argument $string of strlen expects string, string|null given
+passedobjects.php:165:24 possibly-invalid-argument argument $string of strlen expects string, string|null given
+passedobjects.php:170:24 possibly-invalid-argument argument $string of strlen expects string, string|null given
+passedobjects.php:175:24 possibly-invalid-argument argument $string of strlen expects string, string|null given
+passedobjects.php:180:24 possibly-invalid-argument argument $string of strlen expects string, string|null given
+passedobjects.php:186:30 possibly-invalid-argument argument $string of strlen expects string, string|null given
+passedobjects.php:198:21 possibly-undefined-array-index offset 'first' might not exist on array{first?: int}
+passedobjects.php:198:12 non-numeric-operand + expects a number, int|null given
+passedobjects.php:208:20 possibly-invalid-argument argument $string of strlen expects string, string|null given
+passedobjects.php:213:5 invalid-operand + on mixed and int<0, max>
+passedobjects.php:214:5 invalid-operand . on mixed and string
+passedobjects.php:215:5 invalid-step-operand ++ on mixed
+passedobjects.php:220:5 invalid-operand + on mixed and 1
+passedobjects.php:234:9 invalid-operand + on mixed and int<0, max>
+passedobjects.php:236:9 mixed-array-offset the key used on $list has an unknown type
+passedobjects.php:239:5 invalid-return-statement App\PassedObjects\counted returns array<string>, declared array<int, string>
+passedobjects.php:233:9 mixed-assignment $starting takes a value whose type is unknown
+passedobjects.php:226:4 mixed-return-coercion App\PassedObjects\counted returns array<string>, and nothing shows that it is the declared array<int, string>
+passedobjects.php:249:13 possibly-invalid-array-offset array key $state->mark might have the invalid type mixed
+passedobjects.php:249:12 mixed-array-offset the key used on array has an unknown type
+passedobjects.php:249:5 invalid-return-statement App\PassedObjects\reset returns non-empty-array<'a'>, declared array<int, string>
+passedobjects.php:242:5 mixed-return-coercion App\PassedObjects\reset returns non-empty-array<'a'>, and nothing shows that it is the declared array<int, string>
 reach.php:47:9 invalid-return-statement Reach\Exits::fromMixed returns mixed, declared int
 reach.php:45:9 mixed-assignment $this->exit takes a value whose type is unknown
 reach.php:54:9 possibly-invalid-return-statement Reach\Exits::fromOther returns int|null, declared int
