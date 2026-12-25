@@ -122,6 +122,9 @@ func (a *Analyzer) resultOf(e ast.Expr, s *scope) types.Type {
 		return types.Type{}
 	}
 	used := !slices.Contains(a.flow.unused[a.flow.unusedAt:], e.ID())
+	if a.undefinedRead != definedRead && !readsPath(e.Kind()) {
+		defer a.leaveUndefinedRead(a.leaveReadChain())
+	}
 	t := a.settle(e, s)
 	switch {
 	case a.rec == nil:
@@ -134,6 +137,14 @@ func (a *Analyzer) resultOf(e ast.Expr, s *scope) types.Type {
 		a.voidUsed(e, t, s)
 	}
 	return t
+}
+
+func readsPath(kind ast.Kind) bool {
+	switch kind {
+	case ast.KindVariable, ast.KindVariableVariable, ast.KindArrayDimFetch, ast.KindPropertyFetch, ast.KindStaticPropertyFetch:
+		return true
+	}
+	return false
 }
 
 func (a *Analyzer) nullForVoid(t types.Type) types.Type {

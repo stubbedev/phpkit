@@ -6142,6 +6142,29 @@ testedalternatives.php:94:5 unreachable-code code after if is unreachable
 testedalternatives.php:104:9 possibly-invalid-return-statement TestedAlternatives\several returns int|string, declared int
 testedalternatives.php:126:15 mixed-array-access offset 'v' accessed on mixed
 testedalternatives.php:126:45 mixed-array-access offset 'k' accessed on mixed
+testedarguments.php:15:25 non-existent-property property object::$text does not exist
+testedarguments.php:15:25 invalid-argument argument $json of json_decode expects string, mixed given
+testedarguments.php:16:25 possibly-undefined-array-index offset 'a' might not exist on array{a?: string, b: string}
+testedarguments.php:17:25 undefined-variable variable $missing is not defined
+testedarguments.php:17:25 invalid-argument argument $json of json_decode expects string, mixed given
+testedarguments.php:18:25 possibly-undefined-array-index offset 'a' might not exist on array{a?: string, b: string}
+testedarguments.php:18:13 mixed-array-access offset 'key' accessed on mixed
+testedarguments.php:19:35 possibly-undefined-array-index offset 'a' might not exist on array{a?: string, b: string}
+testedarguments.php:20:13 disallowed-construct empty() is not allowed
+testedarguments.php:20:31 non-existent-property property object::$flag does not exist
+testedarguments.php:20:31 invalid-argument argument $json of json_decode expects string, mixed given
+testedarguments.php:20:19 mixed-property-access property $name accessed on mixed
+testedarguments.php:21:30 undefined-variable variable $absent is not defined
+testedarguments.php:21:13 non-nullable-coalesce array_key_first([$absent]) on the left side of ?? is always set and never null
+testedarguments.php:22:30 undefined-variable variable $unknown is not defined
+testedarguments.php:23:13 undefined-variable variable $undefined is not defined
+testedarguments.php:23:13 mixed-method-call method create() called on mixed
+testedarguments.php:24:13 non-existent-property property object::$first does not exist
+testedarguments.php:24:13 mixed-method-call method run() called on mixed
+testedarguments.php:37:13 mixed-property-access property $text accessed on mixed
+testedarguments.php:41:13 disallowed-construct empty() is not allowed
+testedarguments.php:41:19 mixed-property-access property $name accessed on mixed
+testedarguments.php:42:25 invalid-argument argument $json of json_decode expects string, mixed given
 testedvalues.php:12:47 redundant-condition is_callable(self::NAME) is always true
 testedvalues.php:13:45 redundant-condition is_callable(self::NAME) is always true
 testedvalues.php:18:48 redundant-condition is_string($this->me()->p ?? 'a') is always true
