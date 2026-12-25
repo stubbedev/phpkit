@@ -111,6 +111,7 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 			a.absorbWith(originOfEarlier, out, unentered)
 			a.release(unentered)
 		}
+		a.replaceAfterLoop(out, start, back)
 		next = a.rejoin(start, back)
 		if round >= widenAfter {
 			a.widen(next, head)
@@ -155,6 +156,21 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 	}
 	if st.Kind() != ast.KindDoWhile {
 		keepAssignmentsFromBefore(start, s)
+	}
+}
+
+func (a *Analyzer) replaceAfterLoop(out, start, back *scope) {
+	if back.exited {
+		return
+	}
+	for i, v := range out.vars {
+		if !v.typ.Joined() {
+			continue
+		}
+		before, _ := start.get(v.name)
+		if left, ok := back.get(v.name); ok && left.typ.Kind() == types.KindMixed && !left.typ.Joined() && !isUnknown(before.typ) {
+			out.vars[i].typ = a.arena.Unjoined(v.typ)
+		}
 	}
 }
 
@@ -283,6 +299,7 @@ func (a *Analyzer) rewrite(f ast.Foreach, before, written iteration, s *scope) {
 	if written.value.typ.IsNil() || types.Equal(before.key.typ, written.key.typ) && types.Equal(before.value.typ, written.value.typ) {
 		return
 	}
+	written.value = written.value.each(a.arena.Unjoined)
 	name := a.pathKey(f.Subject())
 	held, ok := s.get(name)
 	if held.maybe || !ok && f.Subject().Kind() == ast.KindVariable {
@@ -576,7 +593,7 @@ func (a *Analyzer) same(x, y *scope) bool {
 		if !x.links.equal(v.links, o.links) {
 			return false
 		}
-		o.links, o.by, o.mixed, o.taken, o.partly, o.beside = v.links, v.by, v.mixed, v.taken, v.partly, v.beside
+		o.links, o.by, o.mixed, o.taken, o.partly = v.links, v.by, v.mixed, v.taken, v.partly
 		if o != v {
 			return false
 		}

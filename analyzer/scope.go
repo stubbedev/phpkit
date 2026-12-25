@@ -35,9 +35,12 @@ const (
 	boundByTest
 	boundByPresence
 	boundByKeyTest
+	boundByAbsence
 )
 
-func (b binding) tested() bool { return b == boundByTest || b == boundByPresence }
+func (b binding) tested() bool {
+	return b == boundByTest || b == boundByPresence || b == boundByAbsence
+}
 
 type narrowing uint8
 
@@ -63,7 +66,6 @@ type variable struct {
 	mixed     uint32
 	taken     types.Type
 	partly    bool
-	beside    bool
 	maybe     bool
 	path      bool
 	excluded  bool
@@ -311,7 +313,7 @@ func (s *scope) narrowPath(key string, t valued) int {
 // read but not, as a write of it does, that something can be written beneath it.
 func (s *scope) narrowTested(key string, t valued) int {
 	by := boundByTest
-	if held, ok := s.get(key); ok {
+	if held, ok := s.get(key); ok && held.bound != boundByAbsence {
 		by = held.bound
 	}
 	i := s.narrowPath(key, t)
@@ -571,6 +573,10 @@ func (a *Analyzer) pairUp(dst, src *scope) joining {
 // joinsAlone tells whether a variable only one of two joined scopes holds is
 // in what they join to.
 func (v variable) passed() bool { return !v.taken.IsNil() }
+
+func (v variable) holdsWrittenItems() bool {
+	return v.path && v.typ.Kind() == types.KindArray && v.typ.Value().Joined() && v.native.Kind() == types.KindArray && !strings.Contains(v.name, dimOpen)
+}
 
 func (v variable) joinsAlone() bool {
 	return (!v.path || survivesJoin(v.name)) && !superglobals[v.name]
@@ -903,7 +909,6 @@ func (a *Analyzer) absorb(dst, src *scope) {
 		switch {
 		case ok:
 			v.partly = v.partly || other.partly || partlyKey(&v, &other)
-			v.beside = v.beside || other.beside || isUnknown(v.typ) != isUnknown(other.typ)
 			v.untracked = v.untracked || other.untracked
 			if len(doubles) > 0 && doubles[0].at == i {
 				v.valued, doubles = doubles[0].joined, doubles[1:]
@@ -924,6 +929,8 @@ func (a *Analyzer) absorb(dst, src *scope) {
 			if v.origin != other.origin {
 				v.origin = ast.Expr{}
 			}
+		case v.holdsWrittenItems():
+			v.typ = a.arena.Array(v.typ.Key(), v.typ.Value(), types.MaybeEmpty)
 		case !v.joinsAlone():
 			continue
 		default:
@@ -933,7 +940,14 @@ func (a *Analyzer) absorb(dst, src *scope) {
 	}
 	dst.vars = kept
 	for i, v := range src.vars {
-		if j.src.counterparts[i].at == missing && v.joinsAlone() {
+		if j.src.counterparts[i].at != missing {
+			continue
+		}
+		switch {
+		case v.holdsWrittenItems():
+			v.typ, v.links = a.arena.Array(v.typ.Key(), v.typ.Value(), types.MaybeEmpty), noLinks
+			dst.vars = append(dst.vars, v)
+		case v.joinsAlone():
 			v.maybe, v.links = true, noLinks
 			dst.vars = append(dst.vars, v)
 		}

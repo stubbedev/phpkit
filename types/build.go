@@ -111,22 +111,26 @@ func (a *Arena) mixedBesides(m, other Type) Type {
 	if m.Unresolved() || other.Unresolved() {
 		origin = flagUnresolved
 	}
+	origin |= (m.n().flags | other.n().flags) & joinedOrigin
 	return a.add(node{kind: KindMixed, aux: uint8(m.Mixed()), flags: origin, a: m.n().a})
 }
 
 func (a *Arena) WithOrigin(t, source Type) Type {
-	return a.add(node{kind: KindMixed, aux: uint8(t.Mixed()), flags: source.n().flags & mixedOrigin, a: t.n().a})
+	return a.add(node{kind: KindMixed, aux: uint8(t.Mixed()), flags: source.n().flags&mixedOrigin | t.n().flags&joinedOrigin, a: t.n().a})
 }
 
 func (a *Arena) keepOrigin(t, source Type) Type {
-	if source.Kind() != KindMixed || t.Kind() != KindMixed || t.n().flags&mixedOrigin != 0 {
+	switch {
+	case source.Kind() != KindMixed || t.Kind() != KindMixed:
 		return t
+	case t.n().flags&mixedOrigin == 0:
+		return a.WithOrigin(t, source)
 	}
-	return a.WithOrigin(t, source)
+	return a.joinedMixed(t, source.n().flags&joinedOrigin)
 }
 
 func (a *Arena) keepElementOrigin(t, source Type) Type {
-	if !elementKinds.has(t.Kind()) || !elementKinds.has(source.Kind()) || !source.Value().Explicit() {
+	if !elementKinds.has(t.Kind()) || !elementKinds.has(source.Kind()) || !source.Value().Explicit() && !source.Value().Joined() {
 		return t
 	}
 	value := a.keepOrigin(t.Value(), source.Value())

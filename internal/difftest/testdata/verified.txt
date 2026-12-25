@@ -67,8 +67,6 @@ level9 vendor/symfony/error-handler/ErrorRenderer/HtmlErrorRenderer.php 569 redu
 level9 vendor/symfony/error-handler/ErrorRenderer/HtmlErrorRenderer.php 574 redundant-isset tokenizedgroups.php
 max-strict vendor/symfony/error-handler/ErrorRenderer/HtmlErrorRenderer.php 569 redundant-condition tokenizedgroups.php
 max-strict vendor/symfony/error-handler/ErrorRenderer/HtmlErrorRenderer.php 574 redundant-isset tokenizedgroups.php
-psalm vendor/laravel/framework/src/Illuminate/Filesystem/FilesystemManager.php 370 mixed-array-access testeditem.php
-psalm vendor/symfony/error-handler/DebugClassLoader.php 818 mixed-array-access testeditem.php
 max-strict vendor/symfony/process/Pipes/UnixPipes.php 105 possibly-invalid-argument watchedpipes.php
 psalm vendor/laravel/framework/src/Illuminate/Http/Testing/FileFactory.php 89 redundant-function-call loweredextension.php
 psalm vendor/laravel/framework/src/Illuminate/Http/Client/Factory.php 520 too-many-arguments overfedassertions.php

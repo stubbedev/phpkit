@@ -3,6 +3,7 @@ package analyzer
 import (
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/token"
+	"github.com/stubbedev/phpkit/types"
 )
 
 // conditionUse is what a condition decides about.
@@ -17,7 +18,7 @@ const (
 // that remember what the test said of it.
 type untrackedItem struct {
 	path, base     string
-	set            bool
+	set, sought    bool
 	then, rejected bool
 }
 
@@ -31,6 +32,7 @@ func (a *Analyzer) untrackedItems(cond ast.Expr, s *scope, decides conditionUse)
 	if !a.infersFromValidParts() || cond.Kind() == ast.KindAssign || decides == looping && conjoins(cond) {
 		return from
 	}
+	known, rejectedKnown := branchesKnown(cond)
 	ast.Walk(cond, func(n ast.Node) bool {
 		switch n.Kind() {
 		case ast.KindClosure, ast.KindArrowFunction:
@@ -50,9 +52,9 @@ func (a *Analyzer) untrackedItems(cond ast.Expr, s *scope, decides conditionUse)
 		}
 		set := a.testsWhereSet(cond, path)
 		a.untracked = append(a.untracked, untrackedItem{
-			path: path, base: base, set: set,
-			then:     set || beside || a.testsBeforeLast(cond, path),
-			rejected: set || beside && !a.testsPresence(cond, path),
+			path: path, base: base, set: set, sought: beside && a.testsPresence(cond, path),
+			then:     set || beside && known || a.testsBeforeLast(cond, path),
+			rejected: set || beside && rejectedKnown && (literalOffset(item) || !a.testsMissing(cond, path)),
 		})
 		return true
 	})
@@ -70,6 +72,12 @@ func (a *Analyzer) forgetUntracked(from int, then, rejected *scope) {
 		if item.set {
 			then.presentPath(item.path)
 		}
+		if item.sought && item.then {
+			a.trackAbsent(item.path, then)
+		}
+		if item.sought && item.rejected {
+			a.trackAbsent(item.path, rejected)
+		}
 	}
 	for _, item := range a.untracked[from:] {
 		if !item.then && then.indexes(item.base) {
@@ -78,6 +86,30 @@ func (a *Analyzer) forgetUntracked(from int, then, rejected *scope) {
 	}
 	clear(a.untracked[from:])
 	a.untracked = a.untracked[:from]
+}
+
+func (a *Analyzer) trackAbsent(path string, s *scope) {
+	if s.find(path) < 0 {
+		s.vars[s.narrowPath(path, certain(a.arena.Mixed(types.MixedAny)))].bound = boundByAbsence
+	}
+}
+
+func literalOffset(item ast.Expr) bool {
+	d, ok := ast.As[ast.ArrayDimFetch](item)
+	return ok && d.Dim().Kind() == ast.KindLiteral
+}
+
+func (a *Analyzer) testsMissing(cond ast.Expr, path string) bool {
+	switch cond.Kind() {
+	case ast.KindBinary:
+		b := ast.Narrow[ast.Binary](cond)
+		return b.Op().Connective() == token.BooleanOr && (a.testsMissing(b.Left(), path) || a.testsMissing(b.Right(), path))
+	case ast.KindUnary:
+		u := ast.Narrow[ast.Unary](cond)
+		test, ok := ast.As[ast.Isset](u.Operand())
+		return ok && u.Op() == token.Bang && test.Vars().Len() == 1 && a.pathKey(test.Vars().At(0)) == path
+	}
+	return false
 }
 
 func (a *Analyzer) untrackedRead(d ast.ArrayDimFetch, s *scope) bool {
@@ -93,18 +125,17 @@ func (a *Analyzer) indexed(e ast.Expr, s *scope) bool {
 
 func conjoins(cond ast.Expr) bool { return !conjoinedTail(cond).IsNil() }
 
-// unknownBase gives the path of the unknown value an item is of, unless the
-// condition is about that value too, and whether only one of two joined paths
-// left it unknown. Of such a value Psalm only forgets the items that a failed
-// test found.
 func (a *Analyzer) unknownBase(item, cond ast.Expr, s *scope) (path string, beside, ok bool) {
 	for base := inner(item); !base.IsNil(); base = inner(base) {
-		if !a.tracked(base, s) || !isUnknown(a.quietlyApart(base, s).typ) {
+		if !a.tracked(base, s) {
+			continue
+		}
+		held := a.quietlyApart(base, s).typ
+		if !isUnknown(held) {
 			continue
 		}
 		path := a.pathKey(base)
-		held, _ := s.get(path)
-		return path, held.beside, !a.testsItself(cond, path) && !s.indexes(path)
+		return path, held.Joined(), !a.testsItself(cond, path) && !s.indexes(path)
 	}
 	return token.TextNone, false, false
 }
@@ -167,7 +198,6 @@ func (a *Analyzer) testsAnywhere(e ast.Expr, path string) bool {
 	return found
 }
 
-// testsPresence tells whether a condition asks only whether the item is there.
 func (a *Analyzer) testsPresence(cond ast.Expr, path string) bool {
 	found := false
 	ast.Walk(cond, func(n ast.Node) bool {
@@ -179,6 +209,26 @@ func (a *Analyzer) testsPresence(cond ast.Expr, path string) bool {
 		return !found
 	})
 	return found
+}
+
+func branchesKnown(cond ast.Expr) (then, rejected bool) {
+	switch cond.Kind() {
+	case ast.KindUnary:
+		if u := ast.Narrow[ast.Unary](cond); u.Op() == token.Bang {
+			then, rejected = branchesKnown(u.Operand())
+			return rejected, then
+		}
+	case ast.KindBinary:
+		switch ast.Narrow[ast.Binary](cond).Op().Connective() {
+		case token.BooleanAnd:
+			return true, false
+		case token.BooleanOr:
+			return false, true
+		}
+	case ast.KindIsset:
+		return true, ast.Narrow[ast.Isset](cond).Vars().Len() == 1
+	}
+	return true, true
 }
 
 // testsWhereSet tells whether a condition that holds says both that the item is

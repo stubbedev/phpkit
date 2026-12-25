@@ -56,7 +56,7 @@ func (a *Arena) NormalizeAgainst(h Hierarchy) {
 	}
 }
 
-func (a *Arena) Union(ts ...Type) Type {
+func (a *Arena) union(ts []Type) Type {
 	for len(ts) > 0 && ts[0].IsNil() {
 		ts = ts[1:]
 	}
@@ -758,7 +758,10 @@ func (a *Arena) mergeArrays(y, x Type) Type {
 	ky, vy := a.arrayParams(y)
 	kx, vx := a.arrayParams(x)
 	s := size(y.NonEmpty() && x.NonEmpty())
-	value := a.Union(vy, vx)
+	value := a.union([]Type{vy, vx})
+	if y.Kind() != KindShape && x.Kind() != KindShape {
+		value = a.joinedFrom(value, vy, vx)
+	}
 	if y.IsList() && x.IsList() {
 		return a.BoundedList(a.Union(ky, kx), value, s)
 	}

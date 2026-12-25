@@ -52,7 +52,7 @@ func (a *Arena) mappedOnce(t Type, m mapping) Type {
 		case (changed || m.renormalize) && t.Benevolent():
 			out = a.Benevolent(a.parts[mark:]...)
 		case changed || m.renormalize:
-			out = a.Union(a.parts[mark:]...)
+			out = a.UnionInMixed(a.parts[mark:]...)
 		}
 		a.drop(mark)
 		return out

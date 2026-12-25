@@ -113,7 +113,7 @@ func (a *Analyzer) settle(e ast.Expr, s *scope) types.Type {
 	t, truth := a.conclude(e, t, mark, s)
 	v = a.concluded(v, t, truth)
 	if a.rec != nil && sources.resolved > 0 {
-		a.noteFact(e, factEnforced, factDocumented, sources.declares(t))
+		a.noteFact(e, factEnforced, factDocumented, sources.declares(a.arena.Unjoined(t)))
 	}
 	operand, op, steps := stepped(e)
 	if steps && !a.peeking() {

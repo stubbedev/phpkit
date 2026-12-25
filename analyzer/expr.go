@@ -538,6 +538,9 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 		outer := a.assigning
 		a.assigning = a.assignmentOf(as)
 		value := a.after(as.Value(), a.assignedValue(as, s))
+		if as.ByRef() {
+			value = value.each(a.arena.Unjoined)
+		}
 		a.counterReassigned(as.Target(), value.typ)
 		a.assigning = outer
 		passed := a.passedBefore(as.Value(), s)
@@ -1335,6 +1338,9 @@ func (a *Analyzer) withElement(array, key, value types.Type) types.Type {
 		if atom.IsList() && isZeroLit(key) {
 			return ar.List(ar.Union(v, value), types.NonEmptySize), true
 		}
+		if literalKey(key) {
+			return ar.Array(ar.Union(k, key), ar.UnionInMixed(v, value), types.NonEmptySize), true
+		}
 		return ar.Array(ar.Union(k, key), ar.Union(v, value), types.NonEmptySize), true
 	})
 }
@@ -1695,7 +1701,7 @@ func (a *Analyzer) reachedItems(shape, key types.Type) (types.Type, bool) {
 	if shape.Unsealed() && !named {
 		a.typeBuf = append(a.typeBuf, a.orMixed(shape.Value()))
 	}
-	return a.arena.Union(a.typeBuf[mark:]...), named || reached < shape.Len() && (reached > 0 || shape.Unsealed())
+	return a.arena.UnionInMixed(a.typeBuf[mark:]...), named || reached < shape.Len() && (reached > 0 || shape.Unsealed())
 }
 
 func reachesKey(key, literal types.Type) bool {
@@ -2771,11 +2777,7 @@ func (a *Analyzer) writesBeneathTested(d ast.ArrayDimFetch, s *scope) bool {
 	if !a.infersFromValidParts() || !a.creates(d.Expr()) {
 		return false
 	}
-	path, ok := a.pathOf(d.Expr())
-	if !ok {
-		return false
-	}
-	held, ok := s.get(path)
+	held, ok := a.pathVariable(d.Expr(), s)
 	return ok && held.bound.tested()
 }
 
@@ -2818,9 +2820,9 @@ func (a *Analyzer) offsetValue(at offsetSite, array, key types.Type) types.Type 
 			a.typeBuf = append(a.typeBuf, t)
 		case types.KindMixed:
 			if !atom.Explicit() {
-				return a.arena.Mixed(types.MixedAny)
+				return a.arena.MixedItem(a.arena.Mixed(types.MixedAny), atom)
 			}
-			a.typeBuf = append(a.typeBuf, a.arena.ExplicitMixed())
+			a.typeBuf = append(a.typeBuf, a.arena.MixedItem(a.arena.ExplicitMixed(), atom))
 		case types.KindIntersection:
 			v, ok := a.callableArrayElement(atom, a.arena.CastKey(key))
 			if !ok {
@@ -2981,7 +2983,8 @@ func (a *Analyzer) offsetWrite(d ast.ArrayDimFetch, container, key, value types.
 	a.arrayKey(container, key, d.Dim())
 	a.createdKey(d, container, key)
 	if container.Kind() == types.KindMixed {
-		if _, known := a.pathType(d.Expr(), s); !known && !a.uncheckedMixed(container) && !a.typeless(d.Array(), s) {
+		held, known := a.pathVariable(d.Expr(), s)
+		if (!known || held.bound == boundByAbsence) && !a.uncheckedMixed(container) && !a.typeless(d.Array(), s) {
 			a.report(typed(MixedArrayAccess, d.Span(), offsetText(d, key, a.src.Text), container))
 			a.mixedKey(container, key, d, s)
 		}
@@ -3003,12 +3006,16 @@ func (a *Analyzer) pathType(e ast.Expr, s *scope) (types.Type, bool) {
 }
 
 func (a *Analyzer) pathHeld(e ast.Expr, s *scope) (valued, bool) {
+	held, ok := a.pathVariable(e, s)
+	return held.valued, ok
+}
+
+func (a *Analyzer) pathVariable(e ast.Expr, s *scope) (variable, bool) {
 	path, ok := a.pathOf(e)
 	if !ok {
-		return valued{}, false
+		return variable{}, false
 	}
-	held, ok := s.get(path)
-	return held.valued, ok
+	return s.get(path)
 }
 
 func (a *Analyzer) rememberOffset(d ast.ArrayDimFetch, key types.Type, value valued, s *scope) {
@@ -3455,7 +3462,7 @@ func (a *Analyzer) signature(ps ast.Nodes[ast.Param], s *scope, head lambdaHead)
 		if declared := a.lambdaParam(head, name); !declared.IsNil() {
 			t = a.narrowed(a.orMixed(native), declared)
 			local = t
-		} else if i < len(expected) && !p.Variadic() && (!isUnknown(expected[i]) || expected[i].Explicit()) {
+		} else if i < len(expected) && !p.Variadic() && (!isUnknown(expected[i]) || expected[i].Explicit() || expected[i].Joined()) {
 			if t.IsNil() {
 				t = expected[i]
 			}

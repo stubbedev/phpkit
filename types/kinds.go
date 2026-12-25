@@ -230,7 +230,9 @@ const (
 	flagUnresolved
 	flagApart
 	flagNarrowed
+	flagJoined
+	flagJoinedItems
 
 	derivedFlags = flagTemplate | flagPrefixed
-	mixedOrigin  = flagExplicit | flagUnresolved
+	mixedOrigin  = flagExplicit | flagUnresolved | joinedOrigin
 )

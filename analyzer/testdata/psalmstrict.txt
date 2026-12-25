@@ -657,6 +657,53 @@ partlyarrayoperands.php:39:12 invalid-argument argument $string of strlen expect
 partlyarrayoperands.php:40:10 invalid-operand - on list<int> and int
 partlyarrayoperands.php:41:5 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
 partlyarrayoperands.php:41:12 invalid-argument argument $string of strlen expects string, float|int given
+partlymixed.php:11:26 missing-iterable-value-type PartlyMixed\Items::$cache type with no value type in iterable type array
+partlymixed.php:34:5 missing-iterable-value-type PartlyMixed\Items::underVariable has parameter $c with no value type in iterable type array
+partlymixed.php:35:5 missing-iterable-value-type PartlyMixed\Items::underLiteral has parameter $c with no value type in iterable type array
+partlymixed.php:38:5 missing-iterable-value-type PartlyMixed\Items::descended has parameter $keys with no value type in iterable type array
+partlymixed.php:14:64 mixed-assignment $p takes a value whose type is unknown
+partlymixed.php:16:87 disallowed-construct empty() is not allowed
+partlymixed.php:16:64 mixed-assignment $p takes a value whose type is unknown
+partlymixed.php:18:89 mixed-array-access offset 'a' accessed on mixed
+partlymixed.php:18:88 non-boolean-condition ! expects a boolean, mixed given
+partlymixed.php:18:65 mixed-assignment $p takes a value whose type is unknown
+partlymixed.php:20:138 mixed-array-access offset 'a' accessed on mixed
+partlymixed.php:20:68 mixed-assignment $p takes a value whose type is unknown
+partlymixed.php:22:94 disallowed-construct empty() is not allowed
+partlymixed.php:22:120 mixed-array-access offset 'a' accessed on mixed
+partlymixed.php:22:71 mixed-assignment $p takes a value whose type is unknown
+partlymixed.php:24:130 mixed-array-access offset string accessed on mixed
+partlymixed.php:24:77 mixed-assignment $p takes a value whose type is unknown
+partlymixed.php:26:73 mixed-assignment $p takes a value whose type is unknown
+partlymixed.php:28:99 disallowed-construct empty() is not allowed
+partlymixed.php:28:76 mixed-assignment $p takes a value whose type is unknown
+partlymixed.php:30:77 mixed-assignment $p takes a value whose type is unknown
+partlymixed.php:32:88 mixed-array-access offset 'a' accessed on mixed
+partlymixed.php:32:109 mixed-array-access offset 'a' accessed on mixed
+partlymixed.php:32:55 mixed-assignment $p takes a value whose type is unknown
+partlymixed.php:34:120 mixed-array-access offset 1 accessed on mixed
+partlymixed.php:34:115 mixed-assignment $d takes a value whose type is unknown
+partlymixed.php:35:141 mixed-array-access offset string accessed on mixed
+partlymixed.php:35:104 mixed-assignment $d takes a value whose type is unknown
+partlymixed.php:36:113 mixed-array-access offset 1 accessed on mixed
+partlymixed.php:36:108 mixed-assignment $d takes a value whose type is unknown
+partlymixed.php:42:24 mixed-array-offset the key used on $v has an unknown type
+partlymixed.php:43:17 mixed-array-access offset mixed accessed on mixed
+partlymixed.php:43:17 mixed-array-offset the key used on $v has an unknown type
+partlymixed.php:47:23 mixed-array-access offset string accessed on mixed
+partlymixed.php:48:23 mixed-array-access offset string accessed on mixed
+partlymixed.php:41:27 mixed-assignment $key takes a value whose type is unknown
+partlymixed.php:55:9 non-boolean-condition while expects a boolean, int<0, 1> given
+partlymixed.php:59:15 mixed-array-access offset string accessed on mixed
+partlymixed.php:56:13 mixed-assignment $v takes a value whose type is unknown
+partlymixed.php:65:85 disallowed-construct empty() is not allowed
+partlymixed.php:65:103 mixed-array-access offset 'a' accessed on mixed
+partlymixed.php:65:62 mixed-assignment $p takes a value whose type is unknown
+partlymixed.php:76:94 mixed-array-access offset string accessed on mixed
+partlymixed.php:76:51 mixed-assignment $v takes a value whose type is unknown
+partlymixed.php:78:50 mixed-assignment $v takes a value whose type is unknown
+partlymixed.php:80:102 mixed-array-access offset string accessed on mixed
+partlymixed.php:80:60 mixed-assignment $v takes a value whose type is unknown
 partlyreceivers.php:21:5 possibly-null-method-call method add() called on PartlyReceivers\Counter|null, which might be null
 partlyreceivers.php:21:17 invalid-argument argument $name of PartlyReceivers\Counter::add expects string, mixed given
 partlyreceivers.php:22:5 possibly-null-method-call method add() called on PartlyReceivers\Counter|null, which might be null
