@@ -116,7 +116,7 @@ func (a *Arena) mixedBesides(m, other Type) Type {
 }
 
 func (a *Arena) WithOrigin(t, source Type) Type {
-	return a.add(node{kind: KindMixed, aux: uint8(t.Mixed()), flags: source.n().flags&mixedOrigin | t.n().flags&joinedOrigin, a: t.n().a, e: a.knownClasses(source)})
+	return a.add(node{kind: KindMixed, aux: uint8(t.Mixed()), flags: joinedIn(t.Mixed(), source.n().flags&mixedOrigin|t.n().flags&joinedOrigin), a: t.n().a, e: a.knownClasses(source)})
 }
 
 func (a *Arena) keepOrigin(t, source Type) Type {

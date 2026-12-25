@@ -1,12 +1,14 @@
 package types
 
-const joinedOrigin = flagJoined | flagJoinedItems
+const joinedOrigin = flagJoined | flagJoinedNull | flagJoinedItems
 
 var itemless = kinds(KindNamed, KindObject, KindObjectShape, KindCallable, KindIntersection, KindTemplate, KindVoid, KindNever)
 
 func (a *Arena) MarkJoinedMixed(mark bool) { a.joins = mark }
 
-func (t Type) Joined() bool { return t.Kind() == KindMixed && t.has(flagJoined) }
+func (t Type) Joined() bool {
+	return t.Kind() == KindMixed && t.n().flags&(flagJoined|flagJoinedNull) != 0
+}
 
 func (a *Arena) Union(ts ...Type) Type { return a.joinedFrom(a.union(ts), ts...) }
 
@@ -40,11 +42,19 @@ func (a *Arena) MixedItem(item, container Type) Type {
 }
 
 func (a *Arena) joinedMixed(m Type, joined flag, with ...Type) Type {
+	joined = joinedIn(m.Mixed(), joined)
 	known := a.knownClasses(with...)
 	if m.n().flags|joined == m.n().flags && m.n().e == known {
 		return m
 	}
 	return a.add(node{kind: KindMixed, aux: uint8(m.Mixed()), flags: m.n().flags&mixedOrigin | joined, a: m.n().a, e: known})
+}
+
+func joinedIn(m MixedKind, origin flag) flag {
+	if m == MixedNonNull || m == MixedTruthy {
+		return origin &^ flagJoinedNull
+	}
+	return origin
 }
 
 func (t Type) KnownClasses() Type {
@@ -90,6 +100,8 @@ func besideMixed(t Type) flag {
 		case atom.Kind() == KindMixed:
 			beside |= atom.n().flags & joinedOrigin
 		case atom.Kind() == KindNever:
+		case atom.Kind() == KindNull:
+			beside |= flagJoinedNull | flagJoinedItems
 		case typedItems(atom):
 			beside |= joinedOrigin
 		default:

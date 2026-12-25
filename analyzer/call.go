@@ -537,7 +537,7 @@ func (a *Analyzer) expectedParams(d declared, i int, args []argument, s *scope) 
 		if seeded(expected, binds) {
 			binds = a.accumulated(l, binds, s)
 		} else {
-			binds = a.inferLambdaReturn(l, binds, a.probeLambda(l, a.open(l, binds, a.arena.Import), s))
+			binds = a.inferLambdaReturn(l, binds, a.probeLambda(l, a.open(l, binds, a.unresolved), s))
 		}
 	}
 	return a.boundParams(expected, binds, c)
@@ -583,6 +583,13 @@ func seeded(expected types.Type, binds []bound) bool {
 	return slices.ContainsFunc(binds, func(b bound) bool {
 		return !b.absorbed() && sharesTemplate(expected.Return(), b.template) && passes(expected, b.template)
 	})
+}
+
+func (a *Analyzer) unresolved(template types.Type) types.Type {
+	if a.infersFromValidParts() {
+		return a.arena.Mixed(types.MixedAny)
+	}
+	return a.arena.Import(template)
 }
 
 func (a *Analyzer) open(l lambda, binds []bound, start func(template types.Type) types.Type) []bound {

@@ -231,6 +231,7 @@ const (
 	flagApart
 	flagNarrowed
 	flagJoined
+	flagJoinedNull
 	flagJoinedItems
 
 	derivedFlags = flagTemplate | flagPrefixed
