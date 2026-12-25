@@ -41,11 +41,13 @@ $running = count($pool->running());
 $signalled = $pool->signal(15)->all() === [$started];
 $stopped = $pool->stop()->all() === [$started];
 $result = $pool->wait()->collect()->first();
+$grouped = (new Collection([['a' => 1, 'b' => 2]]))->groupBy(['a', 'b']);
 
 return $caught === ['given and failed']
     && $answered === 'http://example.org/a'
     && $plain->toArray($request) === [['path' => 'shown']]
     && $wrapped->toArray($request) === [['name' => 'kept']]
+    && $grouped->get(1)->get(2)->all() === [['a' => 1, 'b' => 2]]
     && $running === 1 && $signalled && $stopped
     && $result->output() === "out\n" && $result->errorOutput() === "err\n"
     && (new Collection([$item]))->map->name->all() === ['item'];
