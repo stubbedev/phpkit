@@ -13,7 +13,6 @@ import (
 
 const (
 	inferredClassBytes = 1 << 17
-	inferredNesting    = 8
 	valueSlot          = 0
 	firstParamSlot     = 1
 )
@@ -108,25 +107,10 @@ func (a *Analyzer) inferredIn(k codex.Class, slot memberSlot) (slotValue, bool) 
 	if a.twin.analysed() {
 		a.refusedTwin = true
 	}
-	level := uint8(inferredLevels)
-	if a.inferred.level > 0 {
-		if level = a.inferred.level; a.inferred.reader != nil {
-			level--
-		}
-		if level == 0 {
-			a.inferred.cut = true
-			return slotValue{}, false
-		}
+	found := a.inferenceFor(neededInference{class: k})
+	if found == nil {
+		return slotValue{}, false
 	}
-	all := a.inferences()
-	key := inferredKey{class: k.Name()}
-	found := all.of(key).at(level, func(made *inference) {
-		reader := all.borrow(a)
-		reader.inferred = inferring{shared: all, level: level, key: key}
-		reader.inferClass(k, a.classInputs(k), made)
-		all.giveBack(reader)
-	})
-	a.inferred.used(found, a.inferred.reader == nil)
 	held, ok := found.slots[slot]
 	return slotValue{typ: a.arena.Import(held.typ), overflows: held.overflows}, ok
 }
@@ -243,7 +227,6 @@ func (a *Analyzer) inferClass(k codex.Class, inputs []Input, made *inference) {
 	}
 	a.inferred.shared.visited.Add(int64(r.visited))
 	made.slots = r.held()
-	made.depth, made.cut = a.inferred.depth+1, a.inferred.cut
 }
 
 func (r *classReader) collect() {
@@ -354,15 +337,14 @@ func (r *classReader) read(slot memberSlot) (slotValue, bool) {
 // follow reads the body of a method that is called for the first time, for the
 // code after the call to know what it returns.
 func (r *classReader) follow(i int) {
-	if i == missing || !r.bodies[i].due || r.bodies[i].underway || r.nested == inferredNesting {
+	if i == missing || r.a.inferred.stopped() || !r.bodies[i].due || r.bodies[i].underway || r.nested == inferredNesting {
 		return
 	}
 	outer, reading := r.a, r.reading
 	r.nested++
 	r.a = outer.inferred.shared.borrow(outer)
-	r.a.inferred = inferring{shared: outer.inferred.shared, level: outer.inferred.level, key: outer.inferred.key, reader: r}
+	r.a.inferred = outer.inferred.within(r)
 	r.evaluate(i)
-	outer.inferred.depth, outer.inferred.cut = max(outer.inferred.depth, r.a.inferred.depth), outer.inferred.cut || r.a.inferred.cut
 	outer.inferred.shared.giveBack(r.a)
 	r.nested--
 	r.a, r.reading = outer, reading
@@ -468,12 +450,12 @@ func (r *classReader) solve() {
 	for i := range r.bodies {
 		r.enqueue(i)
 	}
-	for r.settle(); r.concede(); r.settle() {
+	for r.settle(); !r.a.inferred.stopped() && r.concede(); r.settle() {
 	}
 }
 
 func (r *classReader) settle() {
-	for len(r.queue) > 0 {
+	for len(r.queue) > 0 && !r.a.inferred.stopped() {
 		due := r.queue[0]
 		r.queue = r.queue[1:]
 		if r.bodies[due.body].due {

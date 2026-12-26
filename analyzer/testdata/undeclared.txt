@@ -960,6 +960,9 @@ returns.php:559 $all = [$key, $value] => array{__benevolent<int|(literal-string&
 returns.php:561 $result = $delegated->getReturn() => array{__benevolent<array{}|float|int|literal-string|false|null>}
 returns.php:569 $refused = refuses() => never
 returns.php:572 $forever = forever(0) => never
+returns.php:690 $link = link1(2) => __benevolent<(literal-string&lowercase-string&non-falsy-string)|null>
+returns.php:691 $middle = link9(1) => __benevolent<(literal-string&lowercase-string&non-falsy-string)|null>
+returns.php:692 $ping = ping(3) => mixed
 returns.php:5:1 missing-parameter-type Undeclared\Returns\total has parameter $items with no type
 returns.php:5:1 missing-return-type Undeclared\Returns\total has no return type
 returns.php:8:14 mixed-iterator foreach over mixed, which is not iterable
@@ -1076,6 +1079,53 @@ returns.php:543:1 missing-return-type Undeclared\Returns\givesSteppedDown has no
 returns.php:550:1 missing-return-type Undeclared\Returns\givesGenerated has no return type
 returns.php:566:1 missing-parameter-type Undeclared\Returns\stops has parameter $n with no type
 returns.php:566:1 missing-return-type Undeclared\Returns\stops has no return type
+returns.php:578:1 missing-parameter-type Undeclared\Returns\link1 has parameter $n with no type
+returns.php:578:1 missing-return-type Undeclared\Returns\link1 has no return type
+returns.php:583:1 missing-parameter-type Undeclared\Returns\link2 has parameter $n with no type
+returns.php:583:1 missing-return-type Undeclared\Returns\link2 has no return type
+returns.php:588:1 missing-parameter-type Undeclared\Returns\link3 has parameter $n with no type
+returns.php:588:1 missing-return-type Undeclared\Returns\link3 has no return type
+returns.php:593:1 missing-parameter-type Undeclared\Returns\link4 has parameter $n with no type
+returns.php:593:1 missing-return-type Undeclared\Returns\link4 has no return type
+returns.php:598:1 missing-parameter-type Undeclared\Returns\link5 has parameter $n with no type
+returns.php:598:1 missing-return-type Undeclared\Returns\link5 has no return type
+returns.php:603:1 missing-parameter-type Undeclared\Returns\link6 has parameter $n with no type
+returns.php:603:1 missing-return-type Undeclared\Returns\link6 has no return type
+returns.php:608:1 missing-parameter-type Undeclared\Returns\link7 has parameter $n with no type
+returns.php:608:1 missing-return-type Undeclared\Returns\link7 has no return type
+returns.php:613:1 missing-parameter-type Undeclared\Returns\link8 has parameter $n with no type
+returns.php:613:1 missing-return-type Undeclared\Returns\link8 has no return type
+returns.php:618:1 missing-parameter-type Undeclared\Returns\link9 has parameter $n with no type
+returns.php:618:1 missing-return-type Undeclared\Returns\link9 has no return type
+returns.php:623:1 missing-parameter-type Undeclared\Returns\link10 has parameter $n with no type
+returns.php:623:1 missing-return-type Undeclared\Returns\link10 has no return type
+returns.php:628:1 missing-parameter-type Undeclared\Returns\link11 has parameter $n with no type
+returns.php:628:1 missing-return-type Undeclared\Returns\link11 has no return type
+returns.php:633:1 missing-parameter-type Undeclared\Returns\link12 has parameter $n with no type
+returns.php:633:1 missing-return-type Undeclared\Returns\link12 has no return type
+returns.php:638:1 missing-parameter-type Undeclared\Returns\link13 has parameter $n with no type
+returns.php:638:1 missing-return-type Undeclared\Returns\link13 has no return type
+returns.php:643:1 missing-parameter-type Undeclared\Returns\link14 has parameter $n with no type
+returns.php:643:1 missing-return-type Undeclared\Returns\link14 has no return type
+returns.php:648:1 missing-parameter-type Undeclared\Returns\link15 has parameter $n with no type
+returns.php:648:1 missing-return-type Undeclared\Returns\link15 has no return type
+returns.php:653:1 missing-parameter-type Undeclared\Returns\link16 has parameter $n with no type
+returns.php:653:1 missing-return-type Undeclared\Returns\link16 has no return type
+returns.php:658:1 missing-parameter-type Undeclared\Returns\link17 has parameter $n with no type
+returns.php:658:1 missing-return-type Undeclared\Returns\link17 has no return type
+returns.php:663:1 missing-parameter-type Undeclared\Returns\link18 has parameter $n with no type
+returns.php:663:1 missing-return-type Undeclared\Returns\link18 has no return type
+returns.php:668:1 missing-parameter-type Undeclared\Returns\link19 has parameter $n with no type
+returns.php:668:1 missing-return-type Undeclared\Returns\link19 has no return type
+returns.php:673:1 missing-parameter-type Undeclared\Returns\link20 has parameter $n with no type
+returns.php:673:1 missing-return-type Undeclared\Returns\link20 has no return type
+returns.php:678:1 missing-parameter-type Undeclared\Returns\ping has parameter $n with no type
+returns.php:678:1 missing-return-type Undeclared\Returns\ping has no return type
+returns.php:680:26 invalid-operand - on mixed and 1
+returns.php:683:1 missing-parameter-type Undeclared\Returns\pong has parameter $n with no type
+returns.php:683:1 missing-return-type Undeclared\Returns\pong has no return type
+returns.php:685:26 invalid-operand - on mixed and 1
+returns.php:688:1 missing-return-type Undeclared\Returns\usesLinks has no return type
 shared.php:10 $this->borrowed = $value => mixed
 shared.php:27 $rows = [1, 2] => array{1, 2}
 shared.php:29 $row = 3 => 3

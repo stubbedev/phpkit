@@ -574,3 +574,120 @@ function stops($n)
 
     return $n;
 }
+
+function link1($n)
+{
+    return link2($n);
+}
+
+function link2($n)
+{
+    return link3($n);
+}
+
+function link3($n)
+{
+    return link4($n);
+}
+
+function link4($n)
+{
+    return link5($n);
+}
+
+function link5($n)
+{
+    return link6($n);
+}
+
+function link6($n)
+{
+    return link7($n);
+}
+
+function link7($n)
+{
+    return link8($n);
+}
+
+function link8($n)
+{
+    return link9($n);
+}
+
+function link9($n)
+{
+    return link10($n);
+}
+
+function link10($n)
+{
+    return link11($n);
+}
+
+function link11($n)
+{
+    return link12($n);
+}
+
+function link12($n)
+{
+    return link13($n);
+}
+
+function link13($n)
+{
+    return link14($n);
+}
+
+function link14($n)
+{
+    return link15($n);
+}
+
+function link15($n)
+{
+    return link16($n);
+}
+
+function link16($n)
+{
+    return link17($n);
+}
+
+function link17($n)
+{
+    return link18($n);
+}
+
+function link18($n)
+{
+    return link19($n);
+}
+
+function link19($n)
+{
+    return link20($n);
+}
+
+function link20($n)
+{
+    return $n > 1 ? 'x' : null;
+}
+
+function ping($n)
+{
+    return $n > 0 ? pong($n - 1) : 'ping';
+}
+
+function pong($n)
+{
+    return $n > 0 ? ping($n - 1) : 'pong';
+}
+
+function usesLinks()
+{
+    $link = link1(2);
+    $middle = link9(1);
+    $ping = ping(3);
+}

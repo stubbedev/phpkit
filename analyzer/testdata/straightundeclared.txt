@@ -4,3 +4,6 @@ called `<?php class A { private function m0($x) { return $x; } /* repeated */ }`
 uncalled `<?php class A { /* repeated */ }` `private function m@($x) { return $x; }` slots 4 -
 uses `<?php class A { private $n = 0; private function add($n) { $this->n += $n; } /* repeated */ }` `public function g@() { $this->add(@); return $this->n; }` slots 4 -
 arguments `<?php class A { private function f(/* repeated */ $n) { return $n; } public function g() { return $this->f(n: 1); } }` `$p@ = @,` slots 2 -
+functions `<?php function f0($n) { return $n + 1; } /* repeated */` `function f@($n) { return f~($n); }` slots 1 -
+backwards `<?php /* repeated */ function f($n) { return $n + 1; }` `function b@($n) { return function_exists('b') ? b~($n) : f($n); }` slots 1 -
+circle `<?php function f0($n) { return $n > 0 ? f1($n) : f400($n); } /* repeated */` `function f@($n) { return $n > 0 ? f~($n) : f0($n); }` slots 1 -
