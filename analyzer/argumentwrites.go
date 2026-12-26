@@ -89,7 +89,7 @@ func (a *Analyzer) assignsLater(args []argument, name string) bool {
 
 func runsDeclared(d declared) bool {
 	named := d.kind == StaticCall || constructor(d.member)
-	return d.kind == FunctionCall || named && d.receiver.Late() == types.Exact || runsExactly(d)
+	return d.kind == FunctionCall || !d.among && (named && d.receiver.Late() == types.Exact || runsExactly(d))
 }
 
 func (a *Analyzer) variablePassed(d declared, i int, arg argument, s *scope) (p codex.Param, held int) {

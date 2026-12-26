@@ -147,7 +147,9 @@ type declared struct {
 	kind     CallKind
 	lambda   ast.Expr
 	exact    bool
-	ok       bool
+	// among tells that the receiver may be of another type, or null.
+	among bool
+	ok    bool
 }
 
 func methodCalled(kind CallKind, k codex.Class, look codex.Lookup, receiver types.Type, at ast.Span) declared {
@@ -3445,6 +3447,7 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool
 		name = named.Literal()
 	}
 	d := a.methodDeclared(MethodCall, object, name, m.Span())
+	d.among = object.NumAtoms() > 1
 	a.inferredReceiver(m, name, object, s)
 	a.staticCalledOn(m, d)
 	a.noteCall(m.Expr(), d)

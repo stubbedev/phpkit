@@ -1405,6 +1405,10 @@ refusedvalues.php:97:16 invalid-argument argument $value of count expects array<
 refusedvalues.php:96:24 mixed-assignment $value takes a value whose type is unknown
 refusedvalues.php:103:20 invalid-argument argument $x of RefusedValues\takesArray expects array<mixed>, mixed given
 refusedvalues.php:105:16 invalid-argument argument $value of count expects array<mixed, mixed>|Countable, mixed given
+refusedvalues.php:121:19 invalid-argument argument $x of RefusedValues\ArrayTaker::takes expects array<mixed>, mixed given
+refusedvalues.php:122:16 invalid-argument argument $value of count expects array<mixed, mixed>|Countable, mixed given
+refusedvalues.php:127:20 invalid-argument argument $x of RefusedValues\ArrayTaker::takes expects array<mixed>, mixed given
+refusedvalues.php:128:16 invalid-argument argument $value of count expects array<mixed, mixed>|Countable, mixed given
 refusedvaluesstrict.php:13:14 invalid-argument argument $x of RefusedValues\Strict\takesInt expects int, mixed given
 refusedvaluesstrict.php:16:16 invalid-argument argument $x of RefusedValues\Strict\takesFloat expects float, mixed given
 refusedvaluesstrict.php:18:14 possibly-invalid-argument argument $x of RefusedValues\Strict\takesInt expects int, float|int given

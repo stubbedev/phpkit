@@ -104,3 +104,26 @@ function inBranch(mixed $value, bool $takes): void
     }
     echo count($value);
 }
+
+final class ArrayTaker
+{
+    /** @param array<mixed> $x */
+    public function takes(array $x): void {}
+}
+
+final class TakesAny
+{
+    public function takes(mixed $x): void {}
+}
+
+function eitherReceiver(ArrayTaker|TakesAny $taker, mixed $value): void
+{
+    $taker->takes($value);
+    echo count($value);
+}
+
+function maybeSkipped(?ArrayTaker $taker, mixed $value): void
+{
+    $taker?->takes($value);
+    echo count($value);
+}
