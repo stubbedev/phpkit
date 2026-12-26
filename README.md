@@ -77,18 +77,13 @@ func main() {
 		log.Fatal(err)
 	}
 
-	for _, path := range s.Files() {
-		err := s.Issues(path, func(src string, issues []analyzer.Issue) {
-			lines := ast.NewLines(src)
-			for _, issue := range issues {
-				line, col := lines.Position(issue.Span.Start)
-				fmt.Printf("%s:%d:%d %s: %s\n", path, line+1, col+1, issue.Code, issue.Message())
-			}
-		})
-		if err != nil {
-			log.Fatal(err)
+	s.Check(func(path, src string, issues []analyzer.Issue) {
+		lines := ast.NewLines(src)
+		for _, issue := range issues {
+			line, col := lines.Position(issue.Span.Start)
+			fmt.Printf("%s:%d:%d %s: %s\n", path, line+1, col+1, issue.Code, issue.Message())
 		}
-	}
+	})
 
 	seen, err := s.Inspect(cursorFile)
 	if err != nil {
@@ -124,7 +119,9 @@ fmt.Println("reanalyze users of", changed)
 - Every method may be called from any goroutine. Lookups run side by side, each
   with an analyzer of its own from a pool; `Set` and `Remove` wait for the
   running lookups and hold back the next.
-- `Issues` lends the issues until its callback returns. An `Inspection` is a
+- `Check` analyzes all files on all cores and hands them over one at a time,
+  sorted by path; `Issues` analyzes one.
+- `Issues` and `Check` lend the issues until their callback returns. An `Inspection` is a
   snapshot: it stays valid, and unchanged, after its file is updated or
   removed.
 - `Read` lends the declarations for looking up classes, functions and

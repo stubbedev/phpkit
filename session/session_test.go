@@ -124,9 +124,7 @@ func report(tb testing.TB, s *session.Session) string {
 		}
 		lines = codextest.AppendResult(lines, codextest.Rel(tb, at(tb, token.TextNone), path), seen.Tree, seen.Src, seen.Result, seen.Issues())
 		if err := s.Issues(path, func(src string, issues []analyzer.Issue) {
-			if src != seen.Src || !slices.EqualFunc(issues, seen.Issues(), func(a, b analyzer.Issue) bool {
-				return a.Code == b.Code && a.Span == b.Span && a.Message() == b.Message()
-			}) {
+			if src != seen.Src || !slices.EqualFunc(issues, seen.Issues(), sameIssue) {
 				tb.Errorf(errIssues, path, issues)
 			}
 		}); err != nil {
@@ -134,6 +132,10 @@ func report(tb testing.TB, s *session.Session) string {
 		}
 	}
 	return strings.Join(lines, token.TextNewline)
+}
+
+func sameIssue(a, b analyzer.Issue) bool {
+	return a.Code == b.Code && a.Span == b.Span && a.Message() == b.Message()
 }
 
 func TestOpenAnalysesOutsideVendor(t *testing.T) {
@@ -150,6 +152,40 @@ func TestOpenReportsWhatTheHandWiredPipelineDoes(t *testing.T) {
 	want := codextest.Report(analyzer.New(cb, cfg), files, codextest.Relative(t, p.Root))
 	golden.Check(t, allGolden, want)
 	golden.Check(t, allGolden, report(t, open(t, cfg)))
+}
+
+func TestCheckReportsWhatIssuesDoes(t *testing.T) {
+	cfg := analyzer.Configure(analyzer.DefaultLevel)
+	cfg.Analysed = everything
+	s := open(t, cfg)
+	var checked []string
+	s.Check(func(path, src string, issues []analyzer.Issue) {
+		checked = append(checked, path)
+		if err := s.Issues(path, func(want string, one []analyzer.Issue) {
+			if src != want || !slices.EqualFunc(issues, one, sameIssue) {
+				t.Errorf(errIssues, path, issues)
+			}
+		}); err != nil {
+			t.Error(err)
+		}
+	})
+	if want := s.Files(); !slices.Equal(checked, want) {
+		t.Errorf(errContext, checked, want)
+	}
+}
+
+func TestCheckLeavesOutARemovedFile(t *testing.T) {
+	s := open(t, analyzer.Configure(analyzer.DefaultLevel))
+	s.Check(func(string, string, []analyzer.Issue) {
+		if _, err := s.Remove(at(t, reportFile)); err != nil {
+			t.Error(err)
+		}
+	})
+	s.Check(func(path, _ string, _ []analyzer.Issue) {
+		if path == at(t, reportFile) {
+			t.Errorf(errFound, path, true)
+		}
+	})
 }
 
 func TestUpdates(t *testing.T) {

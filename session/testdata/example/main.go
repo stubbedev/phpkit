@@ -25,18 +25,13 @@ func main() {
 		log.Fatal(err)
 	}
 
-	for _, path := range s.Files() {
-		err := s.Issues(path, func(src string, issues []analyzer.Issue) {
-			lines := ast.NewLines(src)
-			for _, issue := range issues {
-				line, col := lines.Position(issue.Span.Start)
-				fmt.Printf("%s:%d:%d %s: %s\n", path, line+1, col+1, issue.Code, issue.Message())
-			}
-		})
-		if err != nil {
-			log.Fatal(err)
+	s.Check(func(path, src string, issues []analyzer.Issue) {
+		lines := ast.NewLines(src)
+		for _, issue := range issues {
+			line, col := lines.Position(issue.Span.Start)
+			fmt.Printf("%s:%d:%d %s: %s\n", path, line+1, col+1, issue.Code, issue.Message())
 		}
-	}
+	})
 
 	seen, err := s.Inspect(cursorFile)
 	if err != nil {

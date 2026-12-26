@@ -20,6 +20,21 @@ type Result struct {
 
 func (r Result) Issues() []Issue { return r.issues }
 
+// AppendIssues appends the issues to kept, with their types and names copied
+// to dst, so that they outlive the next run of the analyzer.
+func (r Result) AppendIssues(kept []Issue, dst *types.Arena) []Issue {
+	kept = slices.Grow(kept, len(r.issues))
+	for _, i := range r.issues {
+		i.name = dst.Text(i.name)
+		i.subject = subject{class: dst.Text(i.subject.class), name: dst.Text(i.subject.name), value: dst.Import(i.subject.value)}
+		for t := range i.types {
+			i.types[t] = dst.Import(i.types[t])
+		}
+		kept = append(kept, i)
+	}
+	return kept
+}
+
 type Variable struct {
 	Name     string
 	Type     types.Type

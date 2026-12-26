@@ -340,17 +340,19 @@ func (s *Session) Issues(path string, use func(src string, issues []analyzer.Iss
 	if err != nil {
 		return fmt.Errorf(errIssues, path, err)
 	}
-	use(found.src, found.issues)
-	found.pool.put(found.by)
+	use(found.src, found.result.Issues())
+	found.release()
 	return nil
 }
 
 type analysis struct {
 	src    string
-	issues []analyzer.Issue
+	result analyzer.Result
 	by     *analyzer.Analyzer
 	pool   *analyzers
 }
+
+func (a analysis) release() { a.pool.put(a.by) }
 
 func (s *Session) analyse(path string) (analysis, error) {
 	s.mu.RLock()
@@ -360,7 +362,7 @@ func (s *Session) analyse(path string) (analysis, error) {
 		return analysis{}, err
 	}
 	a := s.pool.take()
-	return analysis{src: f.input.Src, issues: a.File(f.input).Issues(), by: a, pool: s.pool}, nil
+	return analysis{src: f.input.Src, result: a.File(f.input), by: a, pool: s.pool}, nil
 }
 
 // Inspection is what the analyzer found in one version of a file: the issues,

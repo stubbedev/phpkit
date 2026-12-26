@@ -139,9 +139,7 @@ func BenchmarkCheck(b *testing.B) {
 			if err != nil {
 				b.Fatal(err)
 			}
-			for _, path := range s.Files() {
-				issues(b, s, path)
-			}
+			s.Check(func(string, string, []analyzer.Issue) {})
 		}
 	})
 }
