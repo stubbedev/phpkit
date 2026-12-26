@@ -298,6 +298,9 @@ func indexedBy(key, name string) bool {
 }
 
 func indexedWhere(key, name string, matches func(rest string) bool) bool {
+	if strings.Contains(name, token.TextDoubleColon) {
+		return indexedByStatic(key, name, matches)
+	}
 	for rest := key; ; {
 		_, after, found := strings.Cut(rest, token.TextVariablePrefix)
 		if !found {
@@ -308,6 +311,23 @@ func indexedWhere(key, name string, matches func(rest string) bool) bool {
 		}
 		rest = after
 	}
+}
+
+func indexedByStatic(key, property string, matches func(rest string) bool) bool {
+	for rest := key; ; {
+		before, after, found := strings.Cut(rest, property)
+		if !found {
+			return false
+		}
+		if before != token.TextNone && !inClassName(before[len(before)-1]) && matches(after) {
+			return true
+		}
+		rest = after
+	}
+}
+
+func inClassName(c byte) bool {
+	return lexer.IsLabelChar(c) || c == token.CharBackslash || c == token.CharDollar
 }
 
 func (s *scope) setPath(key string, t valued) {
@@ -448,13 +468,23 @@ func (s *scope) forgetMethodResults(object string) {
 }
 
 func readsStatic(key string) bool {
+	return readsStaticWhere(key, func(string, string) bool { return true })
+}
+
+func readsStaticWhere(key string, matches func(owner, member string) bool) bool {
 	for rest := key; ; {
-		_, member, found := strings.Cut(rest, token.TextDoubleColon)
+		before, member, found := strings.Cut(rest, token.TextDoubleColon)
 		if !found {
 			return false
 		}
 		if _, tail := splitLabel(member); strings.HasPrefix(member, token.TextVariablePrefix) || strings.HasPrefix(tail, token.TextLeftParen) {
-			return true
+			owner := len(before)
+			for owner > 0 && inClassName(before[owner-1]) {
+				owner--
+			}
+			if matches(before[owner:], member) {
+				return true
+			}
 		}
 		rest = member
 	}

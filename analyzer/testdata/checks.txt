@@ -1474,6 +1474,9 @@ staticfetches.php:94:14 dead-catch Error is caught, but the try block never thro
 staticfetches.php:99:14 dead-catch Error is caught, but the try block never throws it
 staticfetches.php:110:18 dead-catch Exception is caught, but the try block never throws it
 staticfetches.php:130:1 too-wide-throws-type StaticFetches\harmless never throws Error, so it can be removed from the @throws tag
+statickeys.php:29:13 possibly-invalid-return-statement App\StaticKeys\Reader::assigned returns int|string, declared int
+statickeys.php:41:13 possibly-invalid-return-statement App\StaticKeys\Reader::elsewhere returns int|string, declared int
+statickeys.php:53:13 possibly-invalid-return-statement App\StaticKeys\Reader::own returns int|string, declared int
 strictreturns.php:15:35 possibly-invalid-return-statement App\StrictReturns\text returns App\StrictReturns\Text|null, declared string|null
 strictreturns.php:15:1 too-wide-return-type App\StrictReturns\text never returns string, so it can be removed from the return type
 strictreturns.php:17:34 possibly-invalid-return-statement App\StrictReturns\truth returns 1|null, declared bool|null

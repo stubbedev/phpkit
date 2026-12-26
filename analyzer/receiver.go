@@ -293,9 +293,8 @@ func (a *Analyzer) forgetStaticState(k codex.Class, s *scope) {
 
 func (a *Analyzer) forgetStatics(k codex.Class, s *scope, forgets func(property string) bool) {
 	short := k.Name()[strings.LastIndexByte(k.Name(), token.CharBackslash)+1:]
-	written := func(v variable) bool {
-		owner, property, ok := strings.Cut(v.name, token.TextDoubleColon)
-		if !v.path || !ok || !forgets(property) {
+	written := func(owner, property string) bool {
+		if !forgets(property) {
 			return false
 		}
 		switch strings.ToLower(owner) {
@@ -306,7 +305,10 @@ func (a *Analyzer) forgetStatics(k codex.Class, s *scope, forgets func(property 
 	}
 	var keys []string
 	for _, v := range s.vars {
-		if written(v) {
+		if !v.path {
+			continue
+		}
+		if owner, property, ok := strings.Cut(v.name, token.TextDoubleColon); ok && written(owner, property) || readsStaticWhere(v.name, written) {
 			keys = append(keys, v.name)
 		}
 	}
