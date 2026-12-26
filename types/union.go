@@ -11,7 +11,6 @@ import (
 
 const (
 	maxLiterals   = 64
-	indexedMerge  = 16
 	searchedAtoms = 8
 )
 
@@ -795,11 +794,18 @@ func (a *Arena) mergeShapes(y, x Type) Type {
 	mark := len(a.parts)
 	defer a.drop(mark)
 	var absorbed restEntry
-	if y.Len()+x.Len() > indexedMerge && a.ownsKeys(y) && a.ownsKeys(x) {
-		a.mergeIndexed(y, x, &absorbed)
-	} else {
-		a.mergeItems(mark, y, x, &absorbed)
-		a.mergeItems(mark, x, y, &absorbed)
+	inY, inX := keyLookup{shape: y}, keyLookup{shape: x}
+	defer inY.release()
+	defer inX.release()
+	for at := range y.Len() {
+		item := y.At(at)
+		match, _ := inX.item(item.Key(), at)
+		a.mergeItem(item, match, x, &absorbed)
+	}
+	for at := range x.Len() {
+		if item := x.At(at); !inY.holds(item.Key(), at) {
+			a.mergeItem(item, Type{}, y, &absorbed)
+		}
 	}
 	spec := ShapeSpec{Items: a.parts[mark:], List: y.IsList() && x.IsList(), Unsealed: y.Unsealed() || x.Unsealed(), NonEmpty: y.NonEmpty() && x.NonEmpty(), UnorderedKeys: !sharesKeyOrder(y, x)}
 	if !spec.UnorderedKeys && len(spec.Items) > y.Len() {
@@ -820,17 +826,6 @@ func anyKey(shape Type) bool { return shape.Unsealed() && shape.Key().IsNil() }
 
 type restEntry struct{ key, value Type }
 
-func (a *Arena) mergeItems(mark int, from, other Type, absorbed *restEntry) {
-	for at := range from.Len() {
-		item := from.At(at)
-		if slices.ContainsFunc(a.parts[mark:], func(t Type) bool { return Equal(t.Key(), item.Key()) }) {
-			continue
-		}
-		match, _ := findItem(other, item.Key(), at)
-		a.mergeItem(item, match, other, absorbed)
-	}
-}
-
 func (a *Arena) mergeItem(item, match, other Type, absorbed *restEntry) {
 	value, optional := item.Value(), item.Optional()
 	switch {
@@ -843,64 +838,6 @@ func (a *Arena) mergeItem(item, match, other Type, absorbed *restEntry) {
 		optional = true
 	}
 	a.parts = append(a.parts, a.ShapeItem(item.Key(), value, optional))
-}
-
-func (a *Arena) ownsKeys(shape Type) bool {
-	if shape.a != a {
-		return false
-	}
-	for at := range shape.Len() {
-		if !interned.has(shape.At(at).Key().Kind()) {
-			return false
-		}
-	}
-	return true
-}
-
-type keySlots struct{ y, x int }
-
-func (a *Arena) mergeIndexed(y, x Type, absorbed *restEntry) {
-	index := a.keyIndex
-	a.keyIndex = nil
-	if index == nil {
-		index = map[ID]keySlots{}
-	}
-	defer func() {
-		clear(index)
-		a.keyIndex = index
-	}()
-	for at := range y.Len() {
-		key := y.At(at).Key().id
-		if slots := index[key]; slots.y == 0 {
-			slots.y = at + 1
-			index[key] = slots
-		}
-	}
-	for at := range x.Len() {
-		key := x.At(at).Key().id
-		if slots := index[key]; slots.x == 0 {
-			slots.x = at + 1
-			index[key] = slots
-		}
-	}
-	for at := range y.Len() {
-		item := y.At(at)
-		slots := index[item.Key().id]
-		if slots.y != at+1 {
-			continue
-		}
-		var match Type
-		if slots.x != 0 {
-			match = x.At(slots.x - 1)
-		}
-		a.mergeItem(item, match, x, absorbed)
-	}
-	for at := range x.Len() {
-		item := x.At(at)
-		if slots := index[item.Key().id]; slots.y == 0 && slots.x == at+1 {
-			a.mergeItem(item, Type{}, y, absorbed)
-		}
-	}
 }
 
 func restless(shape Type) bool { return shape.Unsealed() && shape.Value().IsNil() }

@@ -79,7 +79,6 @@ type builder struct {
 	hierarchy  Hierarchy
 	norm       *Checker
 	parts      []Type
-	keyIndex   map[ID]keySlots
 	apart      bool
 	joins      bool
 	signed     bool

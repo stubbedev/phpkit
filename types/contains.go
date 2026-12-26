@@ -915,18 +915,13 @@ func (c *Checker) restParams(shape Type) (Type, Type) {
 	return key, value
 }
 
-func findItem(shape, key Type, near int) (Type, bool) {
-	at, ok := keyPosition(shape, key, near)
-	if !ok {
-		return Type{}, false
-	}
-	return shape.At(at), true
-}
-
 func (c *Checker) shapeItemsIn(y, x Type) bool {
+	inX, inY := keyLookup{shape: x}, keyLookup{shape: y}
+	defer inX.release()
+	defer inY.release()
 	for at := range y.Len() {
 		want := y.At(at)
-		got, ok := findItem(x, want.Key(), at)
+		got, ok := inX.item(want.Key(), at)
 		switch {
 		case ok:
 			if got.Optional() && !want.Optional() || !c.contains(want.Value(), got.Value()) {
@@ -943,7 +938,7 @@ func (c *Checker) shapeItemsIn(y, x Type) bool {
 	}
 	for at := range x.Len() {
 		got := x.At(at)
-		if _, ok := findItem(y, got.Key(), at); ok {
+		if inY.holds(got.Key(), at) {
 			continue
 		}
 		if !y.Unsealed() {

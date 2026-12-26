@@ -35,12 +35,12 @@ func (a *Arena) unionSealed(bigger, smaller Type) (Type, bool) {
 	if bigger.KeyOrderKnown() && smaller.KeyOrderKnown() && !sharesKeyOrder(bigger, smaller) {
 		bigger, smaller = a.forgetKeyOrder(bigger), a.forgetKeyOrder(smaller)
 	}
-	index := a.indexItems(smaller)
-	defer a.release(index)
+	others := keyLookup{shape: smaller}
+	defer others.release()
 	matched, differing := 0, 0
 	for at := range bigger.Len() {
 		item := bigger.At(at)
-		match, ok := index.find(item.Key())
+		match, ok := others.item(item.Key(), at)
 		if !ok {
 			differing++
 			continue
@@ -138,13 +138,13 @@ func (a *Arena) unionBesideEmpty(bigger, smaller Type) (Type, bool) {
 	if bigger.IsList() || smaller.IsList() || smaller.Len() == 0 {
 		return Type{}, false
 	}
-	index := a.indexItems(bigger)
-	defer a.release(index)
+	others := keyLookup{shape: bigger}
+	defer others.release()
 	biggerRequired := requiredItems(bigger)
 	smallerRequired, bothRequire, eitherRequires, biggerRequiredInSmaller := 0, 0, biggerRequired, 0
 	for at := range smaller.Len() {
 		item := smaller.At(at)
-		match, ok := index.find(item.Key())
+		match, ok := others.item(item.Key(), at)
 		if !ok || !Equal(match.Value(), item.Value()) {
 			return Type{}, false
 		}
@@ -255,15 +255,18 @@ func (a *Arena) keysAndValuesSupersetOf(this, other Type) bool {
 	if other.Len() == 0 {
 		return this.Len() == 0
 	}
+	inThis, inOther := keyLookup{shape: this}, keyLookup{shape: other}
+	defer inThis.release()
+	defer inOther.release()
 	for at := range other.Len() {
-		if _, ok := findItem(this, other.At(at).Key(), at); !ok {
+		if !inThis.holds(other.At(at).Key(), at) {
 			return false
 		}
 	}
 	extraRequired := 0
 	for at := range this.Len() {
 		item := this.At(at)
-		if _, ok := findItem(other, item.Key(), at); ok || item.Optional() {
+		if inOther.holds(item.Key(), at) || item.Optional() {
 			continue
 		}
 		if extraRequired++; extraRequired > 1 {
@@ -273,7 +276,7 @@ func (a *Arena) keysAndValuesSupersetOf(this, other Type) bool {
 	failOnDifferent := this.Len() != other.Len() || this.Len() < 2
 	for at := range other.Len() {
 		item := other.At(at)
-		match, _ := findItem(this, item.Key(), at)
+		match, _ := inThis.item(item.Key(), at)
 		if !a.disjoint(item.Value(), match.Value()) {
 			continue
 		}
@@ -287,45 +290,4 @@ func (a *Arena) keysAndValuesSupersetOf(this, other Type) bool {
 
 func (a *Arena) disjoint(x, y Type) bool {
 	return a.normalizer().Disjoint(x, y)
-}
-
-type itemIndex struct {
-	shape Type
-	slots map[ID]keySlots
-}
-
-func (a *Arena) indexItems(shape Type) itemIndex {
-	if shape.Len() <= indexedMerge || !a.ownsKeys(shape) {
-		return itemIndex{shape: shape}
-	}
-	slots := a.keyIndex
-	a.keyIndex = nil
-	if slots == nil {
-		slots = map[ID]keySlots{}
-	}
-	for at := range shape.Len() {
-		if key := shape.At(at).Key().id; slots[key].y == 0 {
-			slots[key] = keySlots{y: at + 1}
-		}
-	}
-	return itemIndex{shape: shape, slots: slots}
-}
-
-func (a *Arena) release(index itemIndex) {
-	if index.slots == nil {
-		return
-	}
-	clear(index.slots)
-	a.keyIndex = index.slots
-}
-
-func (index itemIndex) find(key Type) (Type, bool) {
-	if index.slots == nil {
-		return findItem(index.shape, key, 0)
-	}
-	at := index.slots[key.id].y
-	if at == 0 || key.a != index.shape.a {
-		return Type{}, false
-	}
-	return index.shape.At(at - 1), true
 }

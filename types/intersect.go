@@ -529,9 +529,11 @@ func (c *Checker) intersectShapes(dst *Arena, x, y Type) Type {
 }
 
 func (c *Checker) intersectItems(dst *Arena, from, other Type, shared bool) bool {
+	others := keyLookup{shape: other}
+	defer others.release()
 	for at := range from.Len() {
 		item := from.At(at)
-		match, found := findItem(other, item.Key(), at)
+		match, found := others.item(item.Key(), at)
 		if found && !shared {
 			continue
 		}
