@@ -126,9 +126,6 @@ func (s *scope) leaveStates(key string) {
 }
 
 func (a *Analyzer) capturedReplaced(s *scope) {
-	if !s.vars.any(anyVariable, func(v *variable) bool { return isValueStateKey(v.name) || a.anyOf(v.typ, closedResource) }) {
-		return
-	}
 	a.capturedWrites()
 	for _, name := range a.fn.capturedByReference {
 		s.leaveStates(name)

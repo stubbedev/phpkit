@@ -80,7 +80,9 @@ func (a *Analyzer) heldInArrays(handle ast.Expr, s *scope) bool {
 func (a *Analyzer) handlesReplaced(names []string, s *scope) {
 	for _, name := range names {
 		if i := s.find(name); i >= 0 {
-			s.vars.edit(i).valued = s.vars.at(i).each(a.reopened)
+			if held := s.vars.at(i).each(a.reopened); held != s.vars.at(i).valued {
+				s.vars.edit(i).valued = held
+			}
 		}
 		for {
 			i := s.vars.index(pathVariable, func(v *variable) bool {

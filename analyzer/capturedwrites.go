@@ -22,10 +22,11 @@ func (c capturedWrite) reaches(rest string) bool {
 
 func (a *Analyzer) capturedWritten(s *scope) {
 	a.capturedReplaced(s)
-	if !s.vars.any(anyVariable, showsProperties) {
+	writes := a.capturedWrites()
+	if len(writes) == 0 || !s.vars.any(anyVariable, showsProperties) {
 		return
 	}
-	for _, write := range a.capturedWrites() {
+	for _, write := range writes {
 		var written valued
 		if write.within {
 			written = certain(a.arena.MixedArray(types.MaybeEmpty))
@@ -50,8 +51,8 @@ func (a *Analyzer) capturedWrites() []capturedWrite {
 		case ast.KindClosure:
 			c := ast.Narrow[ast.Closure](n)
 			for _, use := range c.Uses().All() {
-				if use.ByRef() {
-					a.fn.capturedByReference = append(a.fn.capturedByReference, ast.VariableName(a.src.Text, use.Var()))
+				if name := ast.VariableName(a.src.Text, use.Var()); use.ByRef() && !slices.Contains(a.fn.capturedByReference, name) {
+					a.fn.capturedByReference = append(a.fn.capturedByReference, name)
 				}
 			}
 			a.writesWithin(c.Body().Node(), func(variable string) bool { return a.capturedBy(c, variable) })
