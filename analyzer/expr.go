@@ -1355,7 +1355,7 @@ func (a *Analyzer) withElement(array, key, value types.Type) types.Type {
 		case stringLike(atom):
 			return ar.String(types.NonEmpty), true
 		case types.KeyedShape(atom) && literalKey(key):
-			return a.withItem(atom, key, value), true
+			return a.arena.WithItem(atom, key, value), true
 		case types.KeyedShape(atom) && (atom.Unsealed() || a.oneOfKeys(key)):
 			return a.withSomeItem(atom, key, value), true
 		}
@@ -1372,7 +1372,7 @@ func (a *Analyzer) withElement(array, key, value types.Type) types.Type {
 
 func (a *Analyzer) vivified(key, value types.Type) types.Type {
 	if literalKey(key) {
-		return a.withItem(a.arena.Shape(types.ShapeSpec{}), key, value)
+		return a.arena.WithItem(a.arena.Shape(types.ShapeSpec{}), key, value)
 	}
 	if a.oneOfKeys(key) {
 		return a.withSomeItem(a.arena.Shape(types.ShapeSpec{}), key, value)
@@ -1390,27 +1390,6 @@ func vivifies(atom types.Type) bool {
 
 func literalKey(t types.Type) bool {
 	return t.Kind() == types.KindIntLit || t.Kind() == types.KindStringLit
-}
-
-func (a *Analyzer) withItem(shape, key, value types.Type) types.Type {
-	mark := len(a.typeBuf)
-	defer func() { a.typeBuf = a.typeBuf[:mark] }()
-	replaced := false
-	for i := range shape.Len() {
-		item := shape.At(i)
-		if types.Equal(item.Key(), key) {
-			item, replaced = a.arena.ShapeItem(key, value, false), true
-		}
-		a.typeBuf = append(a.typeBuf, item)
-	}
-	if !replaced {
-		a.typeBuf = append(a.typeBuf, a.arena.ShapeItem(key, value, false))
-	}
-	items := a.typeBuf[mark:]
-	return a.arena.Shape(types.ShapeSpec{
-		Items: items, List: !shape.Unsealed() && isList(items), UnorderedKeys: !shape.KeyOrderKnown(),
-		Unsealed: shape.Unsealed(), RestKey: shape.Key(), RestValue: shape.Value(),
-	})
 }
 
 func (a *Analyzer) withSomeItem(shape, key, value types.Type) types.Type {
@@ -1461,7 +1440,7 @@ func (a *Analyzer) existingElement(array, key, value types.Type) (types.Type, bo
 			if a.offsetPresence(merged, item.Key()) != absent {
 				v = ar.Union(a.shapeValues(merged, item.Key()), v)
 			}
-			merged = ar.Map(merged, func(shape types.Type) (types.Type, bool) { return a.withItem(shape, item.Key(), v), true })
+			merged = ar.Map(merged, func(shape types.Type) (types.Type, bool) { return a.arena.WithItem(shape, item.Key(), v), true })
 		}
 		a.typeBuf = append(a.typeBuf, merged)
 	}

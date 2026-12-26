@@ -423,7 +423,7 @@ func unserializeThrows(c thrownCall) types.Type {
 	if !literalArray(options.value) || options.typ.Kind() != types.KindShape || !c.from.validUnserializeOptions(options.typ) {
 		return c.declared
 	}
-	if allowed, ok := shapeEntry(options.typ, c.from.arena.StringLit(optionAllowedClasses)); ok && !allowed.Optional() && c.from.noClasses(allowed.Value()) {
+	if allowed, ok := c.from.arena.ItemOf(options.typ, c.from.arena.StringLit(optionAllowedClasses)); ok && !allowed.Optional() && c.from.noClasses(allowed.Value()) {
 		return types.Type{}
 	}
 	return c.class(token.TextTypeError)
@@ -451,13 +451,13 @@ func literalValue(e ast.Expr) bool {
 }
 
 func (a *Analyzer) validUnserializeOptions(options types.Type) bool {
-	if allowed, ok := shapeEntry(options, a.arena.StringLit(optionAllowedClasses)); ok {
+	if allowed, ok := a.arena.ItemOf(options, a.arena.StringLit(optionAllowedClasses)); ok {
 		classes := allowed.Value()
 		if !a.allOf(classes, isBoolean) && !a.classNameList(classes) {
 			return false
 		}
 	}
-	depth, ok := shapeEntry(options, a.arena.StringLit(optionMaxDepth))
+	depth, ok := a.arena.ItemOf(options, a.arena.StringLit(optionMaxDepth))
 	return !ok || a.allOf(depth.Value(), func(atom types.Type) bool {
 		r := atom.Range()
 		return isInt(atom) && r.HasMin && r.Min >= 0

@@ -106,7 +106,7 @@ func (a *Analyzer) partnerShape(shape, among types.Type, mark int) (types.Type, 
 	var alike, holding types.Type
 	similar, holders := 0, 0
 	for other := range among.Atoms() {
-		if !sameRequiredKeys(shape, other) || slices.ContainsFunc(a.shapePairs[mark:], func(p shapePair) bool { return p.after == other }) {
+		if !a.sameRequiredKeys(shape, other) || slices.ContainsFunc(a.shapePairs[mark:], func(p shapePair) bool { return p.after == other }) {
 			continue
 		}
 		alike = other
@@ -122,7 +122,7 @@ func (a *Analyzer) partnerShape(shape, among types.Type, mark int) (types.Type, 
 	return alike, similar == 1
 }
 
-func sameRequiredKeys(x, y types.Type) bool {
+func (a *Analyzer) sameRequiredKeys(x, y types.Type) bool {
 	if requiredItems(x) != requiredItems(y) {
 		return false
 	}
@@ -130,7 +130,7 @@ func sameRequiredKeys(x, y types.Type) bool {
 		if item.Optional() {
 			continue
 		}
-		if other, ok := shapeEntry(y, item.Key()); !ok || other.Optional() {
+		if other, ok := a.arena.ItemOf(y, item.Key()); !ok || other.Optional() {
 			return false
 		}
 	}
@@ -187,7 +187,7 @@ func (a *Analyzer) heldItem(shapes, key types.Type) (types.Type, presence) {
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	held := present
 	for shape := range shapes.Atoms() {
-		item, ok := shapeEntry(shape, key)
+		item, ok := a.arena.ItemOf(shape, key)
 		if ok {
 			a.typeBuf = append(a.typeBuf, item.Value())
 		}

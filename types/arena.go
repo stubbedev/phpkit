@@ -88,6 +88,7 @@ type builder struct {
 	shapeJoins shapeIndex
 	literals   []ID
 	outlines   map[ID]shapeOutline
+	grown      grownShapes
 	places     []int
 	removed    []Range
 	constants  [2][]string
@@ -108,6 +109,7 @@ func (a *Arena) Reset() {
 	a.texts.Reset()
 	clear(a.seen)
 	clear(a.outlines)
+	a.grown.reset()
 	a.copying = copying{}
 	clear(a.capped)
 }
@@ -119,6 +121,7 @@ func (a *Arena) Adopt(from *Arena) {
 	a.seen = nil
 	a.texts.Reset()
 	clear(a.outlines)
+	a.grown.reset()
 }
 
 func (a *Arena) Freeze() {
@@ -191,21 +194,27 @@ func mix(h, v uint64) uint64 {
 	return h ^ h>>hashShift
 }
 
-func (a *Arena) hash(n node) uint64 {
-	c, listed := n.c, layouts[n.kind].has(listCD)
-	if listed {
-		c = 0
+func (a *Arena) hash(n node) uint32 {
+	rest := uint64(n.c) | uint64(n.d)<<halfWord
+	if layouts[n.kind].has(listCD) {
+		rest = a.hashList(n)
 	}
-	h := mix(0, uint64(n.kind)|uint64(n.aux)<<auxShift|uint64(n.flags)<<flagsShift)
-	h = mix(h, uint64(n.a)|uint64(n.b)<<halfWord)
-	h = mix(h, uint64(c)|uint64(n.d)<<halfWord)
-	h = mix(h, uint64(n.e))
-	if listed {
-		for _, id := range a.list(n) {
-			h = mix(h, uint64(id))
-		}
+	return hashNode(&n, rest)
+}
+
+func (a *Arena) hashList(n node) uint64 {
+	h := uint64(0)
+	for _, id := range a.list(n) {
+		h = mix(h, uint64(id))
 	}
 	return h
+}
+
+func hashNode(n *node, rest uint64) uint32 {
+	h := mix(0, uint64(n.kind)|uint64(n.aux)<<auxShift|uint64(n.flags)<<flagsShift)
+	h = mix(h, uint64(n.a)|uint64(n.b)<<halfWord)
+	h = mix(h, rest)
+	return uint32(mix(h, uint64(n.e)))
 }
 
 func (a *Arena) same(x, y node) bool {
@@ -289,43 +298,68 @@ func (a *Arena) weighed(n node, weight int) Type {
 	n.weight = uint16(weight)
 	n.flags = n.flags&^(flagTemplate|flagAlike) | a.inherited(n)
 	if loadDenom*len(a.nodes) >= loadNumer*len(a.seen) {
-		a.rehash()
+		a.makeSlots()
 	}
-	h := uint32(a.hash(n))
+	h := a.hash(n)
 	mask := uint32(len(a.seen) - 1)
 	for i := h & mask; ; i = (i + 1) & mask {
 		s := a.seen[i]
 		if s.id == 0 {
-			id := ID(len(a.nodes))
-			a.nodes = append(a.nodes, n)
-			a.seen[i] = slot{h, id}
-			return a.Type(id)
+			return a.settle(i, h, n)
 		}
-		if s.hash != h || !a.same(a.nodes[s.id], n) {
-			continue
+		if s.hash == h && a.same(a.nodes[s.id], n) {
+			return a.Type(s.id)
 		}
-		if layouts[n.kind].has(listCD) && n.c+n.d == uint32(len(a.lists)) {
-			a.lists = a.lists[:n.c]
-		}
-		return a.Type(s.id)
 	}
 }
 
-func (a *Arena) rehash() {
-	size := max(minSlots, growthFactor*len(a.seen))
+// probe gives the first slot from a place on that has the hash or is free.
+func (a *Arena) probe(hash, from uint32) uint32 {
+	mask := uint32(len(a.seen) - 1)
+	for i := from & mask; ; i = (i + 1) & mask {
+		if s := a.seen[i]; s.id == 0 || s.hash == hash {
+			return i
+		}
+	}
+}
+
+func (a *Arena) settle(at, hash uint32, n node) Type {
+	id := ID(len(a.nodes))
+	a.nodes = append(a.nodes, n)
+	a.seen[at] = slot{hash, id}
+	return a.Type(id)
+}
+
+func (a *Arena) makeSlots() {
+	if loadDenom*len(a.nodes) < loadNumer*len(a.seen) {
+		return
+	}
+	held, size := a.seen, max(minSlots, growthFactor*len(a.seen))
 	for loadDenom*len(a.nodes) >= loadNumer*size {
 		size *= growthFactor
 	}
 	a.seen = make([]slot, size)
-	mask := uint32(len(a.seen) - 1)
-	for id := 1; id < len(a.nodes); id++ {
-		h := uint32(a.hash(a.nodes[id]))
-		i := h & mask
-		for a.seen[i].id != 0 {
-			i = (i + 1) & mask
+	if len(held) > 0 {
+		for _, s := range held {
+			if s.id != 0 {
+				a.seen[a.freeSlot(s.hash)] = s
+			}
 		}
-		a.seen[i] = slot{h, ID(id)}
+		return
 	}
+	for id := 1; id < len(a.nodes); id++ {
+		h := a.hash(a.nodes[id])
+		a.seen[a.freeSlot(h)] = slot{h, ID(id)}
+	}
+}
+
+func (a *Arena) freeSlot(hash uint32) uint32 {
+	mask := uint32(len(a.seen) - 1)
+	i := hash & mask
+	for a.seen[i].id != 0 {
+		i = (i + 1) & mask
+	}
+	return i
 }
 
 func (a *Arena) own(t Type) ID {
@@ -349,7 +383,11 @@ func (a *Arena) withList(n node, items []Type) Type {
 func (a *Arena) withIDs(n node, ids []ID) Type {
 	n.c, n.d = uint32(len(a.lists)), uint32(len(ids))
 	a.lists = append(a.lists, ids...)
-	return a.add(n)
+	t := a.add(n)
+	if t.n().c != n.c && n.c+n.d == uint32(len(a.lists)) {
+		a.lists = a.lists[:n.c]
+	}
+	return t
 }
 
 func (a *Arena) withItemValue(shape Type, i int, value Type) Type {

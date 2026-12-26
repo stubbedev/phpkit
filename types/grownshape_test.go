@@ -1,0 +1,186 @@
+package types_test
+
+import (
+	"math/rand/v2"
+	"slices"
+	"strconv"
+	"testing"
+
+	"github.com/stubbedev/phpkit/types"
+)
+
+const (
+	grownWrites  = 1500
+	grownSeeds   = 10
+	keptShapes   = 24
+	writtenKeys  = 400
+	grownValues  = 3
+	heavyItems   = 10
+	startItems   = 40
+	lightItems   = 5400
+	lightWrites  = 80
+	writesInARow = 5
+	errOverwrite = "a type became %s, was %s"
+	errWrittenTo = "write %d to %d items is unlike the built shape, with the heavy item at %d"
+	errWritten   = "write %d: got %s, want %s"
+	errFoundItem = "write %d: item %s of %s is %s, %t, want %s, %t"
+)
+
+// written is what WithItem gives, built item by item.
+func written(a *types.Arena, shape, key, value types.Type) types.Type {
+	item, replaced, list := a.ShapeItem(key, value, false), false, !shape.Unsealed()
+	var items []types.Type
+	for held := range shape.Elems() {
+		if types.Equal(held.Key(), key) {
+			held, replaced = item, true
+		}
+		items = append(items, held)
+	}
+	if !replaced {
+		items = append(items, item)
+	}
+	for i, held := range items {
+		list = list && types.Equal(held.Key(), a.IntLit(int64(i)))
+	}
+	return a.Shape(types.ShapeSpec{Items: items, List: list, UnorderedKeys: !shape.KeyOrderKnown(), Unsealed: shape.Unsealed(), RestKey: shape.Key(), RestValue: shape.Value()})
+}
+
+func itemWith(shape, key types.Type) (types.Type, bool) {
+	for item := range shape.Elems() {
+		if types.Equal(item.Key(), key) {
+			return item, true
+		}
+	}
+	return types.Type{}, false
+}
+
+// madeType is a type and what it was when it was made.
+type madeType struct {
+	types.Type
+	text string
+}
+
+func made(shapes ...types.Type) []madeType {
+	var all []madeType
+	for _, shape := range shapes {
+		all = append(all, madeType{shape, shape.String()})
+	}
+	return all
+}
+
+func checkMade(t *testing.T, all []madeType) {
+	t.Helper()
+	for _, m := range all {
+		if text := m.String(); text != m.text {
+			t.Fatalf(errOverwrite, text, m.text)
+		}
+	}
+}
+
+func firstShapes(a *types.Arena) []madeType {
+	many := nullItems(a, startItems)
+	return made(
+		a.Shape(types.ShapeSpec{UnorderedKeys: true, Items: many}),
+		a.Shape(types.ShapeSpec{Items: append(slices.Clone(many), a.ShapeItem(a.IntLit(1), a.True(), false))}),
+		a.Shape(types.ShapeSpec{}),
+		a.Shape(types.ShapeSpec{Unsealed: true, RestKey: a.String(types.NonEmpty), RestValue: a.Int()}),
+		a.Shape(types.ShapeSpec{UnorderedKeys: true, Items: []types.Type{a.ShapeItem(a.IntLit(1), a.Null(), false), a.ShapeItem(a.IntLit(0), a.Null(), true)}}),
+		a.Shape(types.ShapeSpec{UnorderedKeys: true, Items: []types.Type{a.ShapeItem(a.IntLit(0), a.Null(), true), a.ShapeItem(a.IntLit(1), a.Null(), true)}}),
+		a.Shape(types.ShapeSpec{Items: []types.Type{a.ShapeItem(a.IntLit(1), a.Null(), false), a.ShapeItem(a.IntLit(1), a.True(), false)}}),
+	)
+}
+
+func nullItems(a *types.Arena, count int) []types.Type {
+	items := make([]types.Type, count)
+	for i := range items {
+		items[i] = a.ShapeItem(a.IntLit(int64(i)), a.Null(), false)
+	}
+	return items
+}
+
+// TestWrittenShapesAreLikeBuiltOnes writes items to shapes that were written to
+// before, also to older ones, while other types are made in between.
+func TestWrittenShapesAreLikeBuiltOnes(t *testing.T) {
+	for seed := range uint64(grownSeeds) {
+		t.Run(strconv.FormatUint(seed, 10), func(t *testing.T) {
+			t.Parallel()
+			draw, a := rand.New(rand.NewPCG(seed, seed)), types.NewArena()
+			var shapes, beside []madeType
+			for i := range grownWrites {
+				if i%(grownWrites/2) == 0 {
+					checkMade(t, beside)
+					a.Reset()
+					beside, shapes = nil, firstShapes(a)
+					first := int(seed) % len(shapes)
+					shapes = slices.Concat(shapes[first+1:], shapes[:first+1])
+				}
+				at := draw.IntN(len(shapes))
+				if draw.IntN(writesInARow*(1+int(seed))) > 0 {
+					at = len(shapes) - 1
+				}
+				shape := shapes[at].Type
+				checkMade(t, shapes[at:at+1])
+				key, value := a.IntLit(int64(shape.Len())), a.IntLit(int64(draw.IntN(grownValues)))
+				if seed%2 == 0 || draw.IntN(writtenKeys) == 0 {
+					key = a.StringLit(selfClass, strconv.Itoa(draw.IntN(writtenKeys)))
+				}
+				if draw.IntN(writtenKeys) == 0 {
+					value = a.Template(selfClass, selfClass, types.Type{})
+				}
+				if draw.IntN(grownValues) == 0 {
+					beside = append(beside, made(a.Union(a.IntLit(int64(i)), a.StringLit(strconv.Itoa(i))))...)
+				}
+				if shape.Len() > 0 && draw.IntN(writesInARow) == 0 {
+					held := shape.At(draw.IntN(shape.Len()))
+					key, value = held.Key(), held.Value()
+				}
+				for _, sought := range [...]types.Type{key, a.IntLit(int64(draw.IntN(writtenKeys)))} {
+					item, ok := a.ItemOf(shape, sought)
+					if held, holds := itemWith(shape, sought); item != held || ok != holds {
+						t.Fatalf(errFoundItem, i, sought, shape, item, ok, held, holds)
+					}
+				}
+				var got, want types.Type
+				if draw.IntN(writesInARow*(1+int(seed))) > 0 {
+					got = a.WithItem(shape, key, value)
+					want = written(a, shape, key, value)
+				} else {
+					want = written(a, shape, key, value)
+					got = a.WithItem(shape, key, value)
+				}
+				if got != want {
+					t.Fatalf(errWritten, i, got, want)
+				}
+				shapes = append(shapes, made(got)...)
+				if len(shapes) > keptShapes {
+					shapes = append(shapes[:draw.IntN(keptShapes)], made(got)...)
+				}
+			}
+			checkMade(t, beside)
+		})
+	}
+}
+
+// TestHeavyShapesAreWrittenLikeBuiltOnes writes light items to shapes that become too
+// heavy, with an item of more weight than its share among those before or after.
+func TestHeavyShapesAreWrittenLikeBuiltOnes(t *testing.T) {
+	a := types.NewArena()
+	light, heavy := a.Shape(types.ShapeSpec{Items: nullItems(a, lightItems)}), a.Shape(types.ShapeSpec{Items: nullItems(a, heavyItems)})
+	for _, heavyAt := range [...]int{-1, 0, lightWrites / 2, lightWrites - 1, lightWrites} {
+		shape := light
+		if heavyAt < 0 {
+			shape = a.WithItem(light, a.IntLit(0), heavy)
+		}
+		for i := range lightWrites {
+			key, value := a.StringLit(selfClass, strconv.Itoa(i)), a.Null()
+			if i == heavyAt {
+				value = heavy
+			}
+			got := a.WithItem(shape, key, value)
+			if got != written(a, shape, key, value) {
+				t.Fatalf(errWrittenTo, i, shape.Len(), heavyAt)
+			}
+			shape = got
+		}
+	}
+}

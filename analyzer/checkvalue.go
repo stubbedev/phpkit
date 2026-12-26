@@ -660,7 +660,7 @@ func (a *Analyzer) offsetExists(array, key types.Type) bool {
 	key = a.arena.CastKey(key)
 	return a.allOf(a.unfolded(array), func(atom types.Type) bool {
 		return atom.Kind() == types.KindShape && a.allOf(key, func(k types.Type) bool {
-			item, ok := shapeEntry(atom, k)
+			item, ok := a.arena.ItemOf(atom, k)
 			return ok && !item.Optional()
 		})
 	})
@@ -669,7 +669,7 @@ func (a *Analyzer) offsetExists(array, key types.Type) bool {
 func (a *Analyzer) shapePresence(shape, key types.Type) presence {
 	seen, missing, optional := false, false, false
 	for i := range key.NumAtoms() {
-		item, ok := shapeEntry(shape, key.Atom(i))
+		item, ok := a.arena.ItemOf(shape, key.Atom(i))
 		switch {
 		case !ok && shape.Unsealed() && a.keyPresence(shape.Key(), key.Atom(i)) != absent:
 			optional = true
@@ -688,15 +688,6 @@ func (a *Analyzer) shapePresence(shape, key types.Type) presence {
 		return maybePresent
 	}
 	return present
-}
-
-func shapeEntry(shape, key types.Type) (types.Type, bool) {
-	for i := range shape.Len() {
-		if item := shape.At(i); types.Equal(item.Key(), key) {
-			return item, true
-		}
-	}
-	return types.Type{}, false
 }
 
 func (a *Analyzer) operands(op token.Kind, l, r types.Type, at ast.Span) {

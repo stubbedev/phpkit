@@ -389,8 +389,8 @@ func (a *Analyzer) holdingAt(shape, key, value types.Type) (types.Type, bool) {
 	if shape.Kind() != types.KindShape {
 		return shape, true
 	}
-	if restHolds(shape, key) {
-		return a.withItem(shape, key, a.check.Intersect(a.arena, a.orMixed(shape.Value()), value)), true
+	if a.restHolds(shape, key) {
+		return a.arena.WithItem(shape, key, a.check.Intersect(a.arena, a.orMixed(shape.Value()), value)), true
 	}
 	return a.withItems(shape, func(item types.Type) types.Type {
 		if !types.Equal(item.Key(), key) {
@@ -2726,8 +2726,8 @@ func (a *Analyzer) holdingKey(array, key types.Type) types.Type {
 }
 
 func (a *Analyzer) required(shape, key types.Type) (types.Type, bool) {
-	if restHolds(shape, key) {
-		return a.withItem(shape, key, a.orMixed(shape.Value())), true
+	if a.restHolds(shape, key) {
+		return a.arena.WithItem(shape, key, a.orMixed(shape.Value())), true
 	}
 	return a.withItems(shape, func(item types.Type) types.Type {
 		if item.Optional() && types.Equal(item.Key(), key) {
@@ -2737,11 +2737,11 @@ func (a *Analyzer) required(shape, key types.Type) (types.Type, bool) {
 	})
 }
 
-func restHolds(shape, key types.Type) bool {
+func (a *Analyzer) restHolds(shape, key types.Type) bool {
 	if !types.KeyedShape(shape) || !shape.Unsealed() {
 		return false
 	}
-	_, listed := shapeEntry(shape, key)
+	_, listed := a.arena.ItemOf(shape, key)
 	return !listed
 }
 
