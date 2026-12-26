@@ -173,13 +173,16 @@ func (r *constructorReach) reach(m codex.Member, of codex.ClassLike) {
 	for name := range m.ParentCalls() {
 		r.followAncestors(name)
 	}
-	if constructor(m) && of.Name() != r.class.Name() && m.Body()&codex.AlwaysCallsThis == 0 && !r.a.hasTree(m.File()) {
-		return
-	}
+	mayNotCall := constructor(m) && of.Name() != r.class.Name() && m.Body()&codex.AlwaysCallsThis == 0
 	for name := range m.CallsAnywhere() {
-		if look, ok := r.method(of, name); ok && (!r.ownOnly || r.settles(look)) {
-			r.follow(look)
+		look, ok := r.method(of, name)
+		if !ok || r.ownOnly && !r.settles(look) {
+			continue
 		}
+		if mayNotCall && !r.a.followable(m.File()) {
+			return
+		}
+		r.follow(look)
 	}
 }
 

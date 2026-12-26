@@ -73,6 +73,12 @@ const (
 	inspectGolden      = "inspect.types.txt"
 	readBeforeProject  = "readbefore"
 	readBeforeRules    = psalmRules + codeSeparator + proofRules
+	bodilessProject    = "bodiless"
+	bodilessLoaded     = "loaded"
+	bodilessAlone      = "loaded, not analysed"
+	bodilessUnread     = "not loaded"
+	lineBodies         = "%s, %s %s:"
+	everyRule          = readBeforeRules + codeSeparator + strictRules + codeSeparator + bleedingEdge
 	unresolvedProject  = "unresolved"
 	lineUnresolved     = "%s:%d:%d %s => %s, unresolved %t"
 	prefixesProject    = "prefixes"
@@ -237,6 +243,38 @@ func TestAnalysisRestsOnNoFileReadBefore(t *testing.T) {
 				t.Errorf(errMismatch, f.Path, strings.Join(got, token.TextNewline), strings.Join(want[i], token.TextNewline))
 			}
 		}
+	}
+}
+
+// TestBodiesAtHand shows what is known of a file with and without the bodies of the
+// other one. A Config.Load that gives an empty input is like none.
+func TestBodiesAtHand(t *testing.T) {
+	cb, files := codextest.Load(t, filepath.Join(testdata, bodilessProject))
+	other, f := files[0], files[1]
+	load := codextest.Loader(t, files)
+	analyse := func(load func(string) analyzer.Input, analysed func(string) bool) analyzer.Result {
+		cfg := configured(t, strconv.Itoa(int(analyzer.MaxLevel)), everyRule, noCodes)
+		cfg.Features |= analyzer.FeatureInferUndeclared
+		cfg.Load, cfg.Analysed = load, analysed
+		return analyzer.New(cb, cfg).Inspect(f.Input(), types.NewArena())
+	}
+	alone := func(path string) bool { return path == f.Path }
+	unread := analyse(nil, nil)
+	var lines []string
+	for _, c := range []struct {
+		name string
+		analyzer.Result
+	}{
+		{bodilessLoaded, analyse(load, nil)},
+		{bodilessAlone, analyse(load, alone)},
+		{bodilessUnread, unread},
+	} {
+		lines = appendIssues(append(lines, fmt.Sprintf(lineBodies, filepath.Base(f.Path), filepath.Base(other.Path), c.name)), f, c.Issues())
+	}
+	golden.Check(t, filepath.Join(testdata, bodilessProject+goldenExt), strings.Join(lines, token.TextNewline))
+	empty := analyse(func(string) analyzer.Input { return analyzer.Input{} }, nil)
+	if want, got := inspected(f, unread), inspected(f, empty); !slices.Equal(got, want) {
+		t.Errorf(errMismatch, f.Path, strings.Join(got, token.TextNewline), strings.Join(want, token.TextNewline))
 	}
 }
 

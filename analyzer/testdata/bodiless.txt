@@ -1,0 +1,18 @@
+child.php, base.php loaded:
+child.php:7:17 uninitialized-property property Bodiless\SetSometimes::$size has no default value and the constructor does not always set it
+child.php:91:16 possibly-numeric-key the key literal-string&lowercase-string&non-falsy-string may be a decimal integer, which PHP stores as an int
+child.php, base.php loaded, not analysed:
+child.php:7:17 uninitialized-property property Bodiless\SetSometimes::$size has no default value and the constructor does not always set it
+child.php:23:17 uninitialized-property property Bodiless\SetEitherWay::$size has no default value and the constructor does not always set it
+child.php:67:17 uninitialized-property property Bodiless\SetByParentCall::$size has no default value and the constructor does not always set it
+child.php:91:16 possibly-numeric-key the key literal-string&lowercase-string&non-falsy-string may be a decimal integer, which PHP stores as an int
+child.php, base.php not loaded:
+child.php:7:17 uninitialized-property property Bodiless\SetSometimes::$size has no default value and the constructor does not always set it
+child.php:23:17 uninitialized-property property Bodiless\SetEitherWay::$size has no default value and the constructor does not always set it
+child.php:67:17 uninitialized-property property Bodiless\SetByParentCall::$size has no default value and the constructor does not always set it
+child.php:90:14 mixed-iterator foreach over mixed, which is not iterable
+child.php:91:16 possibly-invalid-array-offset array key $key might have the invalid type mixed
+child.php:91:9 mixed-array-offset the key used on $found has an unknown type
+child.php:90:42 mixed-assignment $value takes a value whose type is unknown
+child.php:90:34 mixed-assignment $key takes a value whose type is unknown
+child.php:91:9 mixed-assignment $found[$key] takes a value whose type is unknown

@@ -59,7 +59,7 @@ func (i *constructorRun) abandons(look codex.Lookup) bool {
 
 func (i *constructorRun) inside(look codex.Lookup, visit func(body ast.Block)) bool {
 	a, m, in := i.a, look.Member(), i.path.in
-	if !a.hasTree(m.File()) {
+	if !a.followable(m.File()) {
 		return false
 	}
 	defer a.enterFile(m.File())()

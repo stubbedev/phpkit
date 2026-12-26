@@ -52,7 +52,7 @@ func (a *Analyzer) calleeWritesOf(k codex.Class, look codex.Lookup) calleeWrites
 }
 
 func (a *Analyzer) calleeWritesAnalysed(k codex.Class, look codex.Lookup) calleeWrites {
-	if !a.analysed(look.Member().File().Path()) {
+	if !a.followable(look.Member().File()) {
 		return calleeWrites{unnamed: true}
 	}
 	return a.calleeWritesOf(k, look)
@@ -90,20 +90,16 @@ func (a *Analyzer) methodSite(k codex.Class, look codex.Lookup) (bodySite, bool)
 
 func (a *Analyzer) siteOf(d declared) (bodySite, bool) {
 	m := d.member
-	if a.cb.Builtin(m.File()) || !a.analysed(m.File().Path()) {
+	if !a.followable(m.File()) {
 		return bodySite{}, false
 	}
-	var site bodySite
-	ok := a.readable(m.File())
-	switch {
-	case !ok:
-	case d.kind == FunctionCall:
-		in := a.fileInput(m.File())
-		site = bodySite{member: m, body: declarationAt[ast.FunctionDecl](in.Tree, m.Span()).Body().Node(), src: codex.Source{Path: in.Scan.Path(), Text: in.Src, Names: in.Names}}
-	default:
-		site, ok = a.methodSite(d.class, d.look)
+	if d.kind != FunctionCall {
+		site, ok := a.methodSite(d.class, d.look)
+		return site, ok && !site.body.IsNil()
 	}
-	return site, ok && !site.body.IsNil()
+	in := a.fileInput(m.File())
+	site := bodySite{member: m, body: declarationAt[ast.FunctionDecl](in.Tree, m.Span()).Body().Node(), src: codex.Source{Path: in.Scan.Path(), Text: in.Src, Names: in.Names}}
+	return site, !site.body.IsNil()
 }
 
 func (a *Analyzer) lentToCall(site bodySite, n ast.Node, lend func(property string)) bool {

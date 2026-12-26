@@ -150,8 +150,10 @@ func (a *Analyzer) readable(f *codex.File) bool {
 	return f == a.file || a.load != nil && !a.cb.Builtin(f) && a.loadedInput(f).Tree != nil
 }
 
-func (a *Analyzer) hasTree(f *codex.File) bool {
-	return f == a.file || a.load != nil && !a.cb.Builtin(f) && a.analysed(f.Path())
+// followable tells whether calls into a file are followed to learn what they do to
+// properties and arguments, which is done in analysed files alone.
+func (a *Analyzer) followable(f *codex.File) bool {
+	return f == a.file || a.analysed(f.Path()) && a.readable(f)
 }
 
 func (a *Analyzer) fileInput(f *codex.File) Input {

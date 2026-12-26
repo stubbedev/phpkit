@@ -145,7 +145,7 @@ func (a *Analyzer) useOf(class codex.Class, look codex.Lookup, ask useAsk) int {
 // object in a way that does not name them.
 func (a *Analyzer) bodyReads(class codex.Class, look codex.Lookup) ownUse {
 	m := look.Member()
-	if m.Body()&codex.WritesUnnamed != 0 || a.cb.Builtin(m.File()) || !a.analysed(m.File().Path()) {
+	if m.Body()&codex.WritesUnnamed != 0 || !a.followable(m.File()) {
 		return ownUse{unknown: true}
 	}
 	site, ok := a.methodSite(class, look)
