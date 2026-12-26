@@ -70,7 +70,7 @@ func (a *Arena) mappedOnce(t Type, m mapping) Type {
 			continue
 		}
 		child := t.child(*field.at)
-		sub := a.mapped(child, m)
+		sub := a.mappedChild(n.kind, child, m)
 		if m.lenient && field.at == &n.a && holdsKeys(n.kind) {
 			sub = a.withDecimalKeys(child, sub)
 		}
@@ -105,6 +105,14 @@ func (a *Arena) mappedOnce(t Type, m mapping) Type {
 	}
 	a.drop(mark)
 	return out
+}
+
+func (a *Arena) mappedChild(of Kind, child Type, m mapping) Type {
+	if !subtractingKinds.has(of) {
+		return a.mapped(child, m)
+	}
+	m.shared = &shared{}
+	return a.exactly(func() Type { return a.mapped(child, m) })
 }
 
 func (a *Arena) mappedMember(of Kind, member Type, m mapping) Type {

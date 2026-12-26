@@ -99,11 +99,11 @@ func (a *Arena) explicitMixed(k MixedKind) Type {
 }
 
 func (a *Arena) mixedWithout(m, subtracted Type) Type {
-	return a.add(node{kind: KindMixed, aux: uint8(m.Mixed()), flags: m.n().flags & mixedOrigin, a: uint32(a.own(subtracted)), e: a.knownParts(m)})
+	return a.add(node{kind: KindMixed, aux: uint8(m.Mixed()), flags: m.n().flags & mixedOrigin, a: a.lacked(subtracted), e: a.knownParts(m)})
 }
 
 func (a *Arena) objectWithout(subtracted Type) Type {
-	return a.add(node{kind: KindObject, a: uint32(a.own(subtracted))})
+	return a.add(node{kind: KindObject, a: a.lacked(subtracted)})
 }
 
 func (a *Arena) mixedBesides(m, other Type) Type {

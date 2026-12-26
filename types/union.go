@@ -103,7 +103,7 @@ func (a *Arena) unionOf(atoms []ID, held Type, ts ...Type) Type {
 		}
 	}
 	joined := node{kind: KindUnion}
-	if a.apart && a.separated(atoms) {
+	if a.apart && !a.exact && a.separated(atoms) {
 		joined.flags = flagApart
 	}
 	u := a.withIDs(joined, atoms)
@@ -555,6 +555,8 @@ func (a *Arena) merge(j joining, y, x Type) (Type, bool) {
 		return a.keepOrigin(a.Mixed(MixedAny), y), true
 	case ky == KindNull && kx == KindMixed:
 		return a.keepOrigin(a.Mixed(MixedAny), x), true
+	case a.exact && generalises.has(ky) && generalises.has(kx):
+		return Type{}, false
 	case ky == KindShape && kx == KindShape:
 		return a.unionShapes(j, y, x)
 	case arrayKinds.has(ky) && arrayKinds.has(kx):
@@ -574,6 +576,9 @@ func (a *Arena) merge(j joining, y, x Type) (Type, bool) {
 	}
 	return Type{}, false
 }
+
+// generalises are the kinds that join into a type that holds more than both.
+var generalises = arrayKinds | kinds(KindNamed, KindIterable)
 
 func (a *Arena) mergeTemplates(y, x Type) Type {
 	switch {
@@ -628,19 +633,19 @@ func (a *Arena) subtractedBeside(t, other Type) (Type, bool) {
 	if t.Kind() == KindMixed && !c.inMixed(t.Mixed(), other) {
 		return Type{}, false
 	}
-	var still Type
-	if other.Kind() == t.Kind() {
-		if other.Subtracted().IsNil() {
-			return Type{}, true
-		}
-		still = c.intersect(c.scratch, subtracted, other.Subtracted())
-	} else {
-		still = c.apartFrom(c.subtract(c.scratch, subtracted, other, nil), other)
+	if other.Kind() == t.Kind() && other.Subtracted().IsNil() {
+		return Type{}, true
 	}
+	still := c.scratch.exactly(func() Type {
+		if other.Kind() == t.Kind() {
+			return c.intersect(c.scratch, subtracted, other.Subtracted())
+		}
+		return c.apartFrom(c.subtract(c.scratch, subtracted, other, nil), other)
+	})
 	if still.Kind() == KindNever {
 		return Type{}, true
 	}
-	return a.Import(still), true
+	return still, true
 }
 
 // apartFrom leaves of a type in the scratch the atoms that share no value with
@@ -866,6 +871,9 @@ func (a *Arena) RestParams(shape Type) (Type, Type) {
 }
 
 func (a *Arena) capLiterals(j joining) {
+	if a.exact {
+		return
+	}
 	mark := j.mark
 	var ints, floats, strs int
 	for _, id := range a.scratch[mark:] {

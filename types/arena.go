@@ -80,6 +80,7 @@ type builder struct {
 	norm       *Checker
 	parts      []Type
 	apart      bool
+	exact      bool
 	joins      bool
 	signed     bool
 	valueIDs   map[uint64]ID
@@ -386,7 +387,10 @@ func (a *Arena) copied(t Type) Type {
 		}
 		n.flags &^= flagBesideUntyped
 	}
-	if f.has(typeA) {
+	switch {
+	case subtractingKinds.has(n.kind):
+		n.a = a.lacked(t.Subtracted())
+	case f.has(typeA):
 		n.a = uint32(a.own(t.a.Type(ID(src.a))))
 	}
 	if f.has(typeB) {
@@ -410,7 +414,7 @@ func (a *Arena) copied(t Type) Type {
 		a.scratch = append(a.scratch, id)
 	}
 	defer a.truncate(mark)
-	if n.flags&flagApart != 0 && !a.apart {
+	if n.flags&flagApart != 0 && !a.apart && !a.exact {
 		return a.rejoined(n, a.scratch[mark:])
 	}
 	if n.kind == KindUnion && !a.apart {

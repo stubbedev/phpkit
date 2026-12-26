@@ -135,7 +135,7 @@ func (c *Checker) intersect(dst *Arena, x, y Type) Type {
 	if !c.remembers() {
 		return c.intersectUnions(dst, x, y)
 	}
-	r := typePair{x: x, y: y, dst: dst, mode: c.mode()}
+	r := typePair{x: x, y: y, dst: dst, exact: dst.exact, mode: c.mode()}
 	if met, ok := c.related.met[r]; ok {
 		return met
 	}

@@ -35,9 +35,10 @@ type copying struct {
 }
 
 type typePair struct {
-	x, y Type
-	dst  *Arena
-	mode checkMode
+	x, y  Type
+	dst   *Arena
+	exact bool
+	mode  checkMode
 }
 
 type checkMode struct {

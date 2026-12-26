@@ -268,11 +268,7 @@ func (c *Checker) minusAtom(dst *Arena, x, r Type) Type {
 }
 
 func (a *Arena) subtractedWith(x, r Type) Type {
-	removed := a.Import(r)
-	if earlier := x.Subtracted(); !earlier.IsNil() {
-		removed = a.Union(a.Import(earlier), removed)
-	}
-	return removed
+	return a.exactly(func() Type { return a.Union(x.Subtracted(), r) })
 }
 
 func (c *Checker) stringComplement(dst *Arena, x, r Type) Type {
