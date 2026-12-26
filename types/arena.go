@@ -73,24 +73,26 @@ type Arena struct {
 }
 
 type builder struct {
-	texts     intern.Set
-	seen      []slot
-	scratch   []ID
-	hierarchy Hierarchy
-	norm      *Checker
-	parts     []Type
-	keyIndex  map[ID]keySlots
-	apart     bool
-	joins     bool
-	signed    bool
-	valueIDs  map[uint64]ID
-	lineages  map[uint64]lineage
-	outlines  map[ID]shapeOutline
-	places    []int
-	constants [2][]string
-	watch     *Watch
-	copying   copying
-	capped    map[ID]ID
+	texts      intern.Set
+	seen       []slot
+	scratch    []ID
+	hierarchy  Hierarchy
+	norm       *Checker
+	parts      []Type
+	keyIndex   map[ID]keySlots
+	apart      bool
+	joins      bool
+	signed     bool
+	valueIDs   map[uint64]ID
+	lineages   map[uint64]lineage
+	shapeJoins shapeIndex
+	literals   []ID
+	outlines   map[ID]shapeOutline
+	places     []int
+	constants  [2][]string
+	watch      *Watch
+	copying    copying
+	capped     map[ID]ID
 }
 
 func NewArena() *Arena {

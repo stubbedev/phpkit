@@ -1,6 +1,8 @@
 package types_test
 
 import (
+	"math/rand/v2"
+	"slices"
 	"strconv"
 	"testing"
 
@@ -17,12 +19,20 @@ const (
 	errManyShapes = "%s joined with %s: got %s beside many atoms, want %s"
 	manyClasses   = 512
 
+	randomUnions = 1000
+	fewestShapes = 20
+	mostShapes   = 64
+	mostItems    = 4
+	mostValues   = 40
+	kindsDrawn   = 12
+
 	namedAtoms       = "classes"
 	classStringAtoms = "class strings"
 
 	errClasses     = "joining %d %s asked %d times, joining %d asked %d times"
 	errManyClasses = "%s, %s and %s joined: got %s beside many atoms, want %s"
 	errGrowth      = "joining %d shapes compared %d classes, joining %d compared %d"
+	errRandom      = "union %d: got %s beside many atoms, want %s"
 	errWidening    = "widening %d shapes compared %d classes, widening %d compared %d"
 )
 
@@ -57,6 +67,92 @@ func TestJoiningShapesGrowsLinearly(t *testing.T) {
 	once, twice := comparedJoining(manyShapes), comparedJoining(2*manyShapes)
 	if twice > linearGrowth*once {
 		t.Errorf(errGrowth, manyShapes, once, 2*manyShapes, twice)
+	}
+}
+
+func comparedJoiningOwn(shapes int) int {
+	h := &countingHierarchy{}
+	a := types.NewArena()
+	a.NormalizeAgainst(h)
+	joined := make([]types.Type, shapes)
+	for i := range joined {
+		joined[i] = a.Shape(types.ShapeSpec{Items: []types.Type{
+			a.ShapeItem(a.IntLit(0), a.Named(strconv.Itoa(i), types.Exact), false),
+			a.ShapeItem(a.IntLit(1), a.IntLit(int64(i)), false),
+		}})
+	}
+	a.Union(joined...)
+	return h.compared
+}
+
+func TestJoiningShapesWithAnItemOfTheirOwnGrowsLinearly(t *testing.T) {
+	once, twice := comparedJoiningOwn(manyClasses), comparedJoiningOwn(2*manyClasses)
+	if twice > linearGrowth*once {
+		t.Errorf(errGrowth, manyClasses, once, 2*manyClasses, twice)
+	}
+}
+
+type drawing struct {
+	*rand.Rand
+	a      *types.Arena
+	values int
+}
+
+func (d drawing) value(nested bool) types.Type {
+	text := strconv.Itoa(d.IntN(d.values))
+	switch d.IntN(kindsDrawn) {
+	case 0:
+		return d.a.IntLit(int64(d.IntN(d.values)))
+	case 1:
+		return d.a.True()
+	case 2:
+		return d.a.False()
+	case 3:
+		return d.a.Named(text, types.Exact)
+	case 4:
+		return d.a.String(0)
+	case 5:
+		if !nested {
+			return d.a.Shape(types.ShapeSpec{Items: []types.Type{d.a.ShapeItem(d.a.IntLit(0), d.value(true), false)}, List: true})
+		}
+	}
+	return d.a.StringLit(text)
+}
+
+func (d drawing) shape(items, step int) types.Type {
+	var spec types.ShapeSpec
+	for i := range items {
+		if i == 0 || d.IntN(mostItems) > 0 {
+			spec.Items = append(spec.Items, d.a.ShapeItem(d.a.IntLit(int64(i*step)), d.value(false), d.IntN(mostValues) == 0))
+		}
+	}
+	return d.a.Shape(spec)
+}
+
+func TestRandomShapesJoinAlikeBesideManyAtoms(t *testing.T) {
+	for seed := range uint64(randomUnions) {
+		a := types.NewArena()
+		r := rand.New(rand.NewPCG(seed, seed))
+		d := drawing{Rand: r, a: a, values: 1 + r.IntN(mostValues)}
+		items, step := 1+r.IntN(mostItems), 1+r.IntN(2)
+		shapes := make([]types.Type, fewestShapes+r.IntN(mostShapes-fewestShapes))
+		for i := range shapes {
+			shapes[i] = d.shape(items, step)
+		}
+		beside := slices.Clone(shapes)
+		for i := range paddingCases {
+			beside = append(beside, a.EnumCase(selfClass, strconv.Itoa(i)))
+		}
+		want := a.Union(shapes...)
+		var kept []types.Type
+		for atom := range a.Union(beside...).Atoms() {
+			if atom.Kind() != types.KindEnumCase {
+				kept = append(kept, atom)
+			}
+		}
+		if !slices.EqualFunc(kept, slices.Collect(want.Atoms()), types.Equal) {
+			t.Errorf(errRandom, seed, kept, want)
+		}
 	}
 }
 

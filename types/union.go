@@ -389,6 +389,14 @@ func onlySizeApart(y, x Type) bool {
 }
 
 func (a *Arena) insert(j joining, x Type) {
+	for again := true; again; {
+		x, again = a.join(j, x)
+	}
+}
+
+// join adds x to the atoms, or takes out one it joins with and gives what to
+// add in place of both.
+func (a *Arena) join(j joining, x Type) (Type, bool) {
 	mark := j.mark
 	x = a.generalised(mark, x)
 	nodes := a.nodes
@@ -399,7 +407,7 @@ func (a *Arena) insert(j joining, x Type) {
 		rel = relations[xk]
 	}
 	if xk == KindNever && len(a.scratch) > mark {
-		return
+		return x, false
 	}
 	var same kindSet
 	if !canonicalKinds.has(xk) {
@@ -407,7 +415,7 @@ func (a *Arena) insert(j joining, x Type) {
 	}
 	for i, id := range a.scratch[mark:] {
 		if id == x.id {
-			return
+			return x, false
 		}
 		ny := &nodes[id]
 		k := ny.kind
@@ -416,7 +424,7 @@ func (a *Arena) insert(j joining, x Type) {
 		}
 		if k == KindMixed && everything(a.Type(id)) || k == xk && same != 0 && Compare(a.Type(id), x) == 0 || rel.within.has(k) && ny.flags&flagTemplate == 0 && a.contains(id, x.id) {
 			a.scratch[mark+i] = a.absorbed(a.Type(id), x).id
-			return
+			return x, false
 		}
 	}
 	kept := a.scratch[:mark]
@@ -438,8 +446,7 @@ func (a *Arena) insert(j joining, x Type) {
 		at := a.scratch[i]
 		if whole, ok := a.narrowedWhole(a.Type(at), x); ok {
 			a.scratch = slices.Delete(a.scratch, i, i+1)
-			a.insert(j, whole)
-			return
+			return whole, true
 		}
 		if (generic || ny.flags&flagTemplate != 0) && !onlySizeApart(a.Type(at), x) {
 			continue
@@ -449,10 +456,10 @@ func (a *Arena) insert(j joining, x Type) {
 			continue
 		}
 		a.scratch = slices.Delete(a.scratch, i, i+1)
-		a.insert(j, a.sharedPrefix(merged, a.Type(at), x))
-		return
+		return a.sharedPrefix(merged, a.Type(at), x), true
 	}
 	a.scratch = append(a.scratch, x.id)
+	return x, false
 }
 
 func (a *Arena) absorbed(container, x Type) Type {

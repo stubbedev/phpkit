@@ -36,6 +36,7 @@ func meeting() [numKinds]kindSet {
 type joinedValues struct {
 	ids     map[uint64]ID
 	classes map[uint64]lineage
+	joins   shapeIndex
 	present kindSet
 	shapes  int
 }
@@ -48,10 +49,10 @@ const (
 )
 
 func (a *Arena) insertMany(j joining, ts []Type, held int) {
-	joined := joinedValues{ids: a.valueIDs, classes: a.lineages}
-	a.valueIDs, a.lineages = nil, nil
+	joined := joinedValues{ids: a.valueIDs, classes: a.lineages, joins: a.shapeJoins}
+	a.valueIDs, a.lineages, a.shapeJoins = nil, nil, shapeIndex{}
 	if joined.ids == nil {
-		joined.ids, joined.classes = map[uint64]ID{}, map[uint64]lineage{}
+		joined.ids, joined.classes, joined.joins = map[uint64]ID{}, map[uint64]lineage{}, newShapeIndex()
 	}
 	j.outlined = true
 	for _, id := range a.scratch[j.mark:] {
@@ -73,11 +74,10 @@ func (a *Arena) insertMany(j joining, ts []Type, held int) {
 			if gathered && joinsClassString(x) {
 				continue
 			}
-			if joined.takes(a, x) {
-				continue
+			if !joined.takes(a, j, x) {
+				a.insert(j, x)
+				joined.survey(a, j)
 			}
-			a.insert(j, x)
-			joined.survey(a, j)
 			if joined.shapes > shapesJoined {
 				a.degradeShapes(j)
 				joined.survey(a, j)
@@ -86,7 +86,8 @@ func (a *Arena) insertMany(j joining, ts []Type, held int) {
 	}
 	clear(joined.ids)
 	clear(joined.classes)
-	a.valueIDs, a.lineages = joined.ids, joined.classes
+	joined.joins.reset()
+	a.valueIDs, a.lineages, a.shapeJoins = joined.ids, joined.classes, joined.joins
 }
 
 func joinsClassString(t Type) bool {
@@ -144,8 +145,11 @@ func (v *joinedValues) meetsClass(a *Arena, class string) bool {
 	return meets
 }
 
-func (v *joinedValues) takes(a *Arena, x Type) bool {
+func (v *joinedValues) takes(a *Arena, j joining, x Type) bool {
 	k := a.nodes[x.id].kind
+	if k == KindShape {
+		return v.takesShape(a, j, x)
+	}
 	if k == KindNamed {
 		if v.meetsClass(a, x.Class()) || v.present&meets[k] != 0 {
 			return false
@@ -171,15 +175,72 @@ func (v *joinedValues) takes(a *Arena, x Type) bool {
 	return true
 }
 
-func (v *joinedValues) survey(a *Arena, j joining) {
-	v.present, v.shapes = 0, 0
-	for _, id := range a.scratch[j.mark:] {
-		n := &a.nodes[id]
-		v.present |= 1 << n.kind
-		if n.kind == KindShape && n.d > 0 && n.flags&flagTemplate == 0 {
-			v.shapes++
+func (v *joinedValues) takesShape(a *Arena, j joining, x Type) bool {
+	if a.signed || j.emptyShape || v.present&meets[KindShape] != 0 {
+		return false
+	}
+	for again := true; again; {
+		candidates, few := v.joins.candidates(a, x.id)
+		if !few || a.nodes[x.id].kind != KindShape {
+			a.insert(j, x)
+			v.survey(a, j)
+			return true
+		}
+		x, again = v.joinAmong(a, j, candidates, x)
+	}
+	return true
+}
+
+// joinAmong joins the shape with those of the held ones it may join with.
+func (v *joinedValues) joinAmong(a *Arena, j joining, candidates []ID, x Type) (Type, bool) {
+	among := j
+	among.mark = len(a.scratch)
+	a.scratch = append(a.scratch, candidates...)
+	x, again := a.join(among, x)
+	left := a.scratch[among.mark:]
+	a.scratch = a.scratch[:among.mark]
+	for _, id := range candidates {
+		if slices.Contains(left, id) {
+			continue
+		}
+		at := j.mark + slices.Index(a.scratch[j.mark:], id)
+		a.scratch = slices.Delete(a.scratch, at, at+1)
+		v.joins.drop(id)
+		if a.nodes[id].joinsShapes() {
+			v.shapes--
 		}
 	}
+	for _, id := range left {
+		if !v.joins.holds(id) {
+			a.scratch = append(a.scratch, id)
+			v.holds(a, id)
+		}
+	}
+	return x, again
+}
+
+func (v *joinedValues) survey(a *Arena, j joining) {
+	v.present, v.shapes = 0, 0
+	v.joins.surveys++
+	for _, id := range a.scratch[j.mark:] {
+		v.holds(a, id)
+	}
+	v.joins.dropUnsurveyed()
+}
+
+func (v *joinedValues) holds(a *Arena, id ID) {
+	n := &a.nodes[id]
+	v.present |= 1 << n.kind
+	if n.kind == KindShape && n.d > 0 {
+		v.joins.add(a, id)
+	}
+	if n.joinsShapes() {
+		v.shapes++
+	}
+}
+
+func (n *node) joinsShapes() bool {
+	return n.kind == KindShape && n.d > 0 && n.flags&flagTemplate == 0
 }
 
 func classHash(class string) uint64 {
