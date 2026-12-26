@@ -56,6 +56,27 @@ func (s *scope) enterStatesInPart(key string, spent handling) {
 	}
 }
 
+func (s *scope) takeGained(before *scope) []variable {
+	var gained []variable
+	s.vars = slices.DeleteFunc(s.vars, func(v variable) bool {
+		if !isValueStateKey(v.name) && !isObjectAliasKey(v.name) || before.find(v.name) >= 0 {
+			return false
+		}
+		gained = append(gained, v)
+		return true
+	})
+	return gained
+}
+
+func (s *scope) gain(gained []variable, surely bool) {
+	for _, v := range gained {
+		if s.find(v.name) < 0 {
+			v.maybe = v.maybe || !surely
+			s.vars = append(s.vars, v)
+		}
+	}
+}
+
 func (s *scope) forgetParts(array string) {
 	opened := token.TextVariablePrefix + array + dimOpen
 	s.vars = slices.DeleteFunc(s.vars, func(v variable) bool {

@@ -223,11 +223,11 @@ func (a *Analyzer) unrolledShape(f ast.Foreach, shape valued, s *scope) (entries
 			chain = iter
 		}
 	}
-	switch walked {
-	case 0:
+	switch {
+	case walked == 0:
 		a.release(chain)
 		return nil, nil
-	case 1:
+	case walked == 1 && !a.followsValues():
 		again := a.clone(chain)
 		a.quiet++
 		a.bindIteration(f, held, again)

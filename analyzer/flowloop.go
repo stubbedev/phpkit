@@ -105,6 +105,9 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 		a.bodyEnded(st, back)
 		a.exits[len(a.exits)-1].once = a.followsValues() && a.entersOnce(st, back)
 		a.release(primed)
+		if a.exits[len(a.exits)-1].once {
+			back.takeGained(start)
+		}
 		iterates = iterates || out.exited && st.Kind() != ast.KindDoWhile
 		a.release(out)
 		head = a.rejoin(start, back)
@@ -137,6 +140,12 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 			a.release(unentered)
 		}
 		a.replaceAfterLoop(out, start, back)
+		if a.exits[len(a.exits)-1].once {
+			gained := back.takeGained(start)
+			if st.Kind() != ast.KindForeach && !out.exited {
+				out.gain(gained, iterates)
+			}
+		}
 		next = a.rejoin(start, back)
 		if round >= widenAfter {
 			a.widen(next, head)
@@ -196,19 +205,45 @@ func (a *Analyzer) entersAlways(st ast.Stmt, start *scope) bool {
 	return out.exited
 }
 
+func (a *Analyzer) walksOneItem(f ast.Foreach, back *scope) bool {
+	walked := a.exits[len(a.exits)-1].iterated
+	if !a.allOf(walked, hasOneItemAtMost) {
+		return false
+	}
+	if !f.ByRef() {
+		return true
+	}
+	left := a.quietly(f.Subject(), back).typ
+	before, _ := a.iterate(walked)
+	after, _ := a.iterate(left)
+	return a.allOf(left, hasOneItemAtMost) && before == after
+}
+
+func hasOneItemAtMost(t types.Type) bool { return types.IsSealedShape(t) && t.Len() <= 1 }
+
 func (a *Analyzer) entersOnce(st ast.Stmt, back *scope) bool {
 	if back.exited {
 		return true
 	}
-	loop, ok := ast.As[ast.For](st)
-	if !ok || loop.Cond().Len() != 1 {
+	var cond ast.Expr
+	switch st.Kind() {
+	case ast.KindFor:
+		if conds := ast.Narrow[ast.For](st).Cond(); conds.Len() == 1 {
+			cond = conds.At(0)
+		}
+	case ast.KindWhile:
+		cond = ast.Narrow[ast.While](st).Cond()
+	case ast.KindForeach:
+		return a.walksOneItem(ast.Narrow[ast.Foreach](st), back)
+	}
+	if cond.IsNil() {
 		return false
 	}
 	at := a.clone(back)
 	a.quiet++
 	defer func() { a.quiet-- }()
 	defer a.perform(at)()
-	again, _ := a.enter(loop.Cond().At(0), at)
+	again, _ := a.enter(cond, at)
 	once := again.exited
 	a.release(again)
 	a.release(at)

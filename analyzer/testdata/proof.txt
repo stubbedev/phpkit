@@ -1517,6 +1517,29 @@ sharedresources.php:79:5 overwritten-assignment value assigned to $b is overwrit
 sharedresources.php:98:9 impossible-condition is_resource($b) is always false
 sharedresources.php:160:10 spent-value $a holds a resource that may be closed when the closure runs again
 sharedresources.php:164:5 unproven-call nothing shows that fwrite accepts these arguments
+singlerounds.php:75:9 unused-assignment value assigned to $one is never read
+singlerounds.php:133:12 possible-integer-overflow int<min, 1> - 1 can leave the integer range and become a float
+singlerounds.php:143:14 impossible-condition false is always false
+singlerounds.php:184:15 missing-throws-docblock SingleRounds\twoItems can throw Exception, which it does not declare
+singlerounds.php:194:15 missing-throws-docblock SingleRounds\twiceInOneRound can throw Exception, which it does not declare
+singlerounds.php:206:11 missing-throws-docblock SingleRounds\afterOneItem can throw Exception, which it does not declare
+singlerounds.php:219:9 possible-integer-overflow int<0, max> + 1 can leave the integer range and become a float
+singlerounds.php:215:15 missing-throws-docblock SingleRounds\addedItem can throw Exception, which it does not declare
+singlerounds.php:234:9 possible-integer-overflow int<0, max> + 1 can leave the integer range and become a float
+singlerounds.php:229:15 missing-throws-docblock SingleRounds\exchangedItem can throw Exception, which it does not declare
+singlerounds.php:242:15 missing-throws-docblock SingleRounds\countedTwice can throw Exception, which it does not declare
+singlerounds.php:250:15 missing-throws-docblock SingleRounds\countedUnknown can throw Exception, which it does not declare
+singlerounds.php:260:11 missing-throws-docblock SingleRounds\afterCountedOnce can throw Exception, which it does not declare
+singlerounds.php:268:19 missing-throws-docblock SingleRounds\countedOnceInTwo can throw Exception, which it does not declare
+singlerounds.php:279:15 missing-throws-docblock SingleRounds\flaggedAgain can throw Exception, which it does not declare
+singlerounds.php:288:12 possible-integer-overflow int<min, 2> - 1 can leave the integer range and become a float
+singlerounds.php:289:15 missing-throws-docblock SingleRounds\countedDownFromTwo can throw Exception, which it does not declare
+singlerounds.php:298:14 impossible-condition false is always false
+singlerounds.php:299:11 missing-throws-docblock SingleRounds\afterTestedAfter can throw Exception, which it does not declare
+singlerounds.php:307:15 missing-throws-docblock SingleRounds\testedAfterTwice can throw Exception, which it does not declare
+singlerounds.php:320:15 missing-throws-docblock SingleRounds\addedTwice can throw Exception, which it does not declare
+singlerounds.php:331:11 missing-throws-docblock SingleRounds\namedInTheRound can throw Exception, which it does not declare
+singlerounds.php:341:16 possibly-invalid-argument argument $stream of fclose expects resource, closed-resource|resource given
 splititems.php:30:103 unproven-offset nothing shows that the offset int<0, max> exists on non-empty-array<int, Generator<int, int, mixed, mixed>>
 splititems.php:36:171 missing-throws-docblock SplitItems\bothAppended can throw Exception, which it does not declare
 splititems.php:38:178 missing-throws-docblock SplitItems\partAndWhole can throw Exception, which it does not declare
