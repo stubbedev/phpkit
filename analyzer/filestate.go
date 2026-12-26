@@ -23,7 +23,7 @@ func (a *Analyzer) leaveFile() {
 	a.references.wipe()
 	a.chunks.wipe()
 	a.declaredNames.reset()
-	a.methodWriters.reset()
+	a.methodUses.reset()
 }
 
 func wipe[T any](buffer *[]T) {

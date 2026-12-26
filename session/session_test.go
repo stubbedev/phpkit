@@ -46,6 +46,8 @@ const (
 	reportFile   = "src/Report.php"
 	refundFile   = "src/refund.php"
 	ratesFile    = "src/rates.php"
+	drawingFile  = "src/drawing.php"
+	drawerFile   = "src/Drawer.php"
 	addedFile    = "src/Added.php"
 	aliasesFile  = "src/aliases.php"
 	clockFile    = "vendor/acme/clock/src/Clock.php"
@@ -77,7 +79,7 @@ const (
 	errIssues      = "%s reports %v"
 	errNotAnalysed = "%s: got %v, want ErrNotAnalysed"
 	errLooks       = "a chain of %d files reaches %d by looking at %d asks"
-	errUnnamed     = "%v does not name %s"
+	errUnnamed     = "%v names every file or not %s"
 	errTreeHeld    = "the replaced tree of %s is still held"
 	errPosition    = "%s at %s is %s, want %s"
 	errNamed       = "without inference %v are named"
@@ -390,23 +392,28 @@ func TestUpdatesNameTheFilesTheyReach(t *testing.T) {
 	golden.Check(t, reachGolden, strings.Join(r.lines, token.TextNewline))
 }
 
-// The proof rules follow the calls of a body on their own, so without them only the
-// inferences rest on the files in between.
+// The proof rules read bodies on their own and forget results after any call that
+// writes, so they are off: a file rests on the other through an inference alone, or
+// through what a method reads whose result is remembered.
 func TestUpdatesReachAFileAnalysedAlone(t *testing.T) {
-	root, s := openUntyped(t, inferringConfig())
-	alone, rates := filepath.Join(root.Dir, refundFile), filepath.Join(root.Dir, ratesFile)
-	analysed(t, root.Dir, s, []string{alone}, map[string]string{})
-	seen, err := s.Inspect(rates)
-	if err != nil {
-		t.Fatal(err)
-	}
-	body := bodiesOf(seen)[0].span
-	change, err := s.Set(rates, seen.Src[:body.Start]+editsOf(t)[0]+seen.Src[body.End:])
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !slices.Contains(change.Files, alone) {
-		t.Errorf(errUnnamed, change.Files, alone)
+	for alone, changed := range map[string]string{refundFile: ratesFile, drawingFile: drawerFile} {
+		t.Run(alone, func(t *testing.T) {
+			root, s := openUntyped(t, inferringConfig())
+			alone, changed := filepath.Join(root.Dir, alone), filepath.Join(root.Dir, changed)
+			analysed(t, root.Dir, s, []string{alone}, map[string]string{})
+			seen, err := s.Inspect(changed)
+			if err != nil {
+				t.Fatal(err)
+			}
+			body := bodiesOf(seen)[0].span
+			change, err := s.Set(changed, seen.Src[:body.Start]+editsOf(t)[1]+seen.Src[body.End:])
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !slices.Contains(change.Files, alone) || slices.Equal(change.Files, s.Files()) {
+				t.Errorf(errUnnamed, change.Files, alone)
+			}
+		})
 	}
 }
 

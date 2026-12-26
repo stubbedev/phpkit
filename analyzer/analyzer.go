@@ -175,7 +175,7 @@ type Analyzer struct {
 	called           map[calledKey]calledExit
 	leaked           map[codex.Code][]string
 	calleeWrites     map[calleeKey]calleeWrites
-	methodWriters    writers
+	methodUses       methodUses
 	declaredNames    numbering
 	unjoined         []int
 	paramWrites      map[codex.Param]paramWritten
@@ -300,7 +300,7 @@ func New(cb *codex.Codebase, cfg Config) *Analyzer {
 		cb: cb, check: types.NewChecker(cb), arena: types.NewArena(), recording: recorder{staged: types.NewArena()}, cases: closedClasses{cb: cb},
 		severities: cfg.Severities, enabled: cfg.enabled(), strict: cfg.Strict, features: cfg.Features, hooks: newHooks(withBuiltins(cfg.extensions())),
 		printfFormats: map[string]printfFormat{}, shapes: map[string]propertyShape{}, expanded: map[types.Type]types.Type{}, apart: map[typePair]types.Type{}, places: map[string]int{}, joinedPairs: map[[2]valued]valued{}, mirroredTypes: map[mirroring]types.Type{}, asserting: newAssertingCalls(), keysSeen: map[types.Type]ast.Span{}, manyKeysSeen: map[types.Type]ast.Span{}, keyPlaces: map[types.Type]int{}, called: map[calledKey]calledExit{}, signatures: map[paramsKey][]parameter{},
-		calleeWrites: map[calleeKey]calleeWrites{}, declaredNames: newNumbering(), methodWriters: writers{places: map[writerKey]int{}}, paramWrites: map[codex.Param]paramWritten{}, leaked: map[codex.Code][]string{}, setterUntolds: map[string]codex.BodyFlags{}, followedReturns: map[followedKey]types.Type{}, followedKeys: map[followedKey]*yieldedKeys{}, given: map[followedKey]*givenValues{}, kept: map[propertyKey]handling{}, lambdasGiven: map[lambdaKey]*givenValues{},
+		calleeWrites: map[calleeKey]calleeWrites{}, declaredNames: newNumbering(), methodUses: methodUses{places: map[methodUseKey]int{}}, paramWrites: map[codex.Param]paramWritten{}, leaked: map[codex.Code][]string{}, setterUntolds: map[string]codex.BodyFlags{}, followedReturns: map[followedKey]types.Type{}, followedKeys: map[followedKey]*yieldedKeys{}, given: map[followedKey]*givenValues{}, kept: map[propertyKey]handling{}, lambdasGiven: map[lambdaKey]*givenValues{},
 		pragmas: pragmas{tools: cfg.Pragmas}, patterns: map[string]*pcre.Pattern{}, matchShapes: map[matchedShape]types.Type{}, analysed: cfg.Analysed, collected: map[string]*collectedFile{}, lowerNames: map[string]loweredName{}, usersOf: map[string][]codex.TraitUser{},
 		load: cfg.Load, asks: asks{tell: cfg.Asked}, loaded: map[string]Input{}, leastTwins: leastTwins, extenders: cfg.Extenders,
 	}
@@ -356,7 +356,7 @@ func (a *Analyzer) forgetFollowed() {
 	clear(a.kept)
 	clear(a.lambdasGiven)
 	clear(a.calleeWrites)
-	a.methodWriters.reset()
+	a.methodUses.reset()
 }
 
 func (a *Analyzer) normalize(arena *types.Arena) {

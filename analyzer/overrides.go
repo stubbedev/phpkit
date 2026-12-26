@@ -46,9 +46,9 @@ type classScan struct {
 	handsOutClosures bool
 	thisEscapes      bool
 	overrides        []overrideWrite
-	letOut           ownWrites
+	letOut           ownUse
 	letOutKnown      bool
-	outside          ownWrites
+	outside          ownUse
 	outsideKnown     bool
 }
 

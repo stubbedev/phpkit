@@ -21,6 +21,7 @@ src/Counts.php:7:13 missing-property-type property Shop\Till::$count has no type
 src/Counts.php:9:13 missing-property-type property Shop\Till::$rate has no type
 src/Counts.php:11:5 missing-return-type Shop\Till::counted has no return type
 src/Counts.php:13:9 possible-integer-overflow int + 1 can leave the integer range and become a float
+src/Drawer.php:17 $this->open = false => false
 src/Lone.php:7:5 missing-return-type Shop\Lone::name has no return type
 src/Order.php:9 $basket = (new Basket())->add(new Price(2))->add(new Price(3)) => Shop\Basket
 src/Order.php:10 $total = $basket->total() => __benevolent<float|int|null>
@@ -43,6 +44,8 @@ src/Till.php:11:5 missing-return-type Shop\Till::rate has no return type
 src/Till.php:16:5 missing-return-type Shop\Till::close has no return type
 src/Till.php:21:5 missing-return-type Shop\Till::isOpen has no return type
 src/charging.php:7:5 uncaught-error DivisionByZeroError can be thrown here, and nothing catches or declares it
+src/drawing.php:5 $drawer = new Drawer() => Shop\Drawer
+src/drawing.php:8 $shut = $drawer->isShut() => bool
 src/functions.php:5:1 missing-parameter-type Shop\rounded has parameter $sum with no type
 src/functions.php:5:1 missing-return-type Shop\rounded has no return type
 src/functions.php:10:1 missing-parameter-type Shop\priced has parameter $sum with no type

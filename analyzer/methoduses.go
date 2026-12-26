@@ -1,0 +1,186 @@
+package analyzer
+
+import (
+	"slices"
+
+	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/symbols"
+)
+
+// ownUseKind is what is asked about a method: which properties of its own object it
+// writes or which it reads.
+type ownUseKind uint8
+
+const (
+	propertiesWritten ownUseKind = iota
+	propertiesRead
+)
+
+// useAsk is what is asked about a method, and the one file whose bodies may be read to
+// learn what it lends, if there is such a limit.
+type useAsk struct {
+	kind ownUseKind
+	in   *codex.File
+}
+
+type methodUseKey struct {
+	calleeKey
+	useAsk
+}
+
+// methodUse is what a method and those it calls write or read. While the methods it
+// calls are walked, lowest is the oldest method still walked that they reach.
+type methodUse struct {
+	ownUse
+	lends  bool
+	lowest int
+}
+
+func (w *methodUse) walked() bool { return w.lowest == missing }
+
+type methodUses struct {
+	places  map[methodUseKey]int
+	found   []methodUse
+	walking []int
+}
+
+func (w *methodUses) reset() {
+	clear(w.places)
+	clear(w.found)
+	w.found = w.found[:0]
+}
+
+func (w *ownUse) join(x ownUse) {
+	if x.unknown {
+		*w = ownUse{unknown: true}
+		return
+	}
+	w.escapes = w.escapes || x.escapes
+	if len(w.properties) == 0 {
+		w.properties = slices.Clip(x.properties)
+		return
+	}
+	w.properties = addNames(w.properties, slices.Values(x.properties))
+}
+
+// callsWrite adds what calls to methods of a class come to write.
+func (a *Analyzer) callsWrite(class codex.Class, calls []ownCall, in *codex.File, own *ownUse) {
+	for _, call := range calls {
+		if own.unknown {
+			return
+		}
+		if !walkable(class, call.look) {
+			own.escapes = true
+			continue
+		}
+		own.escapes = own.escapes || !call.exact && !runsExactly(declared{member: call.look.Member(), class: class})
+		own.join(a.methodUses.found[a.useOf(class, call.look, useAsk{kind: propertiesWritten, in: in})].ownUse)
+	}
+}
+
+func walkable(class codex.Class, look codex.Lookup) bool {
+	m := look.Member()
+	return ownCode(class, look) && m.Flags()&symbols.Abstract == 0 && m.Origin() != codex.PseudoMethod
+}
+
+func (a *Analyzer) useOf(class codex.Class, look codex.Lookup, ask useAsk) int {
+	w, m := &a.methodUses, look.Member()
+	key := methodUseKey{class: class.Name(), member: m, useAsk: ask}
+	if at, ok := w.places[key]; ok {
+		if w.found[at].lends {
+			a.readsTwin(class.Decl().File())
+		}
+		return at
+	}
+	at, depth := len(w.found), len(w.walking)
+	w.places[key], w.found, w.walking = at, append(w.found, methodUse{}), append(w.walking, at)
+	own := methodUse{lowest: depth}
+	switch ask.kind {
+	case propertiesWritten:
+		own.lends = m.LendsProperties()
+		own.bodyWrites(class, look, func(k codex.Class, method codex.Lookup) calleeWrites {
+			if ask.in != nil && method.Member().File() != ask.in {
+				return calleeWrites{unnamed: true}
+			}
+			return a.calleeWritesOf(k, method)
+		})
+		own.escapes = own.escapes || m.Body()&codex.RunsOutside != 0
+	case propertiesRead:
+		own.lends = true
+		own.ownUse = a.bodyReads(class, look)
+	}
+	w.found[at] = own
+	for name := range m.Calls() {
+		if own.unknown {
+			break
+		}
+		called, ok := class.Method(name)
+		if !ok || !walkable(class, called) {
+			own.escapes, own.unknown = true, ask.kind == propertiesRead
+			continue
+		}
+		own.escapes = own.escapes || !runsExactly(declared{member: called.Member(), class: class})
+		next := &w.found[a.useOf(class, called, ask)]
+		if !next.walked() {
+			own.lowest = min(own.lowest, next.lowest)
+		}
+		own.lends = own.lends || next.lends
+		own.join(next.ownUse)
+		w.found[at] = own
+	}
+	w.found[at] = own
+	if own.lowest < depth {
+		return at
+	}
+	own.lowest = missing
+	for _, together := range w.walking[depth:] {
+		w.found[together] = own
+	}
+	w.walking = w.walking[:depth]
+	return at
+}
+
+// bodyReads gives the properties a body names. They are not known when it reaches its
+// object in a way that does not name them.
+func (a *Analyzer) bodyReads(class codex.Class, look codex.Lookup) ownUse {
+	m := look.Member()
+	if m.Body()&codex.WritesUnnamed != 0 || a.cb.Builtin(m.File()) || !a.analysed(m.File().Path()) {
+		return ownUse{unknown: true}
+	}
+	site, ok := a.methodSite(class, look)
+	if !ok {
+		return ownUse{unknown: true}
+	}
+	var own ownUse
+	codex.WalkOwnCode(site.body, func(n ast.Node) bool {
+		switch n.Kind() {
+		case ast.KindPropertyFetch:
+			if fetch := ast.Narrow[ast.PropertyFetch](n); codex.IsThis(fetch.Object(), site.src.Text) {
+				name, named := codex.MemberName(fetch.Name(), site.src.Text)
+				own.unknown = !named || !storedIn(class, name)
+				own.properties = addName(own.properties, name)
+			}
+		case ast.KindStaticCall:
+			own.unknown = a.callsAncestorMethod(site, ast.Narrow[ast.StaticCall](n))
+		}
+		return !own.unknown
+	})
+	return own
+}
+
+// storedIn tells whether reading the property runs no code.
+func storedIn(class codex.Class, property string) bool {
+	look, ok := class.Property(property)
+	return ok && look.Member().Body()&codex.HookedProperty == 0
+}
+
+// readsAny tells whether a method is known to read one of the properties.
+func (a *Analyzer) readsAny(class codex.Class, method string, properties []string) bool {
+	look, ok := class.Method(method)
+	if !ok || !walkable(class, look) {
+		return false
+	}
+	read := a.methodUses.found[a.useOf(class, look, useAsk{kind: propertiesRead})]
+	return !read.unknown && slices.ContainsFunc(read.properties, func(p string) bool { return slices.Contains(properties, p) })
+}

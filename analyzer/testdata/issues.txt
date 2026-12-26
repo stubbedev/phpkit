@@ -1924,6 +1924,13 @@ walkorder.php:376:23 possibly-invalid-argument argument $string of strlen expect
 widereturn.php:5:1 too-wide-return-type App\WideReturn\never never returns null, so it can be removed from the return type
 widereturn.php:22:5 unused-method private method App\WideReturn\Parser::search() is never called
 widereturn.php:17:5 too-wide-return-type App\WideReturn\Parser::size never returns float, so it can be removed from the return type
+writtenresults.php:221:18 redundant-condition $this->isOpen() ? 'open' : 'shut' is always true
+writtenresults.php:229:18 redundant-condition $this->isNamed() ? 'open' : 'shut' is always true
+writtenresults.php:237:18 redundant-condition $this->isWatched() ? 'open' : 'shut' is always true
+writtenresults.php:253:18 redundant-condition $this->isHooked() ? 'open' : 'shut' is always true
+writtenresults.php:261:18 redundant-condition $this->isLockedToo() ? 'open' : 'shut' is always true
+writtenresults.php:269:18 redundant-condition $this->isOpenOrLocked(4) ? 'open' : 'shut' is always true
+writtenresults.php:277:18 redundant-condition $this->isFramed() ? 'open' : 'shut' is always true
 argumentwrites.php:90:9 unused-pure-result calling peek on its own has no effect: it is pure and its result is not used
 argumentwrites.php:127:9 unused-pure-result calling App\ArgumentWrites\peek on its own has no effect: it is pure and its result is not used
 argumentwrites.php:181:9 unused-pure-result calling passed on its own has no effect: it is pure and its result is not used

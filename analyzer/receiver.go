@@ -22,7 +22,7 @@ const (
 
 type lentWrites func(k codex.Class, method codex.Lookup) calleeWrites
 
-type ownWrites struct {
+type ownUse struct {
 	properties []string
 	replaced   []string
 	letOut     []string
@@ -30,11 +30,11 @@ type ownWrites struct {
 	unknown    bool
 }
 
-func (w ownWrites) writes(property string) bool {
+func (w ownUse) writes(property string) bool {
 	return slices.Contains(w.properties, property) || slices.Contains(w.letOut, property)
 }
 
-func (w ownWrites) writesItself(rest string) bool {
+func (w ownUse) writesItself(rest string) bool {
 	property, isProperty := propertyOf(rest)
 	return isProperty && slices.Contains(w.properties, property)
 }
@@ -96,13 +96,13 @@ func (a *Analyzer) receiverWritten(object ast.Expr, d declared, s *scope) {
 			a.stateWritten(key, s)
 		}
 	case mayWriteReceiver:
-		var own ownWrites
+		var own ownUse
 		a.callsWrite(d.class, []ownCall{{look: d.look, exact: true}}, a.file, &own)
-		if own.unknown || len(own.properties) == 0 {
+		if own.unknown {
 			return
 		}
 		if key, ok := a.stateKey(object); ok {
-			s.mutateObject(key, own.writesItself)
+			a.namedWritten(key, d.class, d.look.Name(), own, s)
 		}
 	}
 }
@@ -120,13 +120,28 @@ func (a *Analyzer) thisWritten(d declared, exactly bool, s *scope) bool {
 	switch {
 	case own.unknown && effect == writesReceiver:
 		a.stateWritten(token.TextThis, s)
-	case own.unknown:
 	case effect == writesReceiver:
 		a.ownPropertiesWritten(own, s)
 	default:
-		s.mutateObject(token.TextThis, own.writesItself)
+		a.namedWritten(token.TextThis, a.fn.class, d.look.Name(), own, s)
 	}
 	return !own.unknown
+}
+
+// namedWritten forgets the properties a call writes, and the results of other methods
+// that read them. What the called method gave before is kept: most that write what they
+// read fill it in once.
+func (a *Analyzer) namedWritten(key string, class codex.Class, called string, own ownUse, s *scope) {
+	if len(own.properties) == 0 {
+		return
+	}
+	s.mutateObject(key, func(rest string) bool {
+		if own.writesItself(rest) {
+			return true
+		}
+		method, ok := resultOf(rest)
+		return ok && !strings.EqualFold(method, called) && a.readsAny(class, method, own.properties)
+	})
 }
 
 func (a *Analyzer) trustsDeclaredWrites() bool {
@@ -149,7 +164,7 @@ func (a *Analyzer) declaredWritten(key string, d declared, s *scope) bool {
 	return !own.unknown
 }
 
-func (w ownWrites) writtenTo(key string, results bool, s *scope) {
+func (w ownUse) writtenTo(key string, results bool, s *scope) {
 	if !results && len(w.properties) == 0 {
 		return
 	}
@@ -242,7 +257,7 @@ func (a *Analyzer) undeclaredOfThis(key string) bool {
 	return !declared
 }
 
-func (a *Analyzer) ownPropertiesWritten(own ownWrites, s *scope) {
+func (a *Analyzer) ownPropertiesWritten(own ownUse, s *scope) {
 	if own.unknown {
 		a.stateWritten(token.TextThis, s)
 		return
@@ -256,10 +271,10 @@ func (a *Analyzer) ownPropertiesWritten(own ownWrites, s *scope) {
 
 // outsideWrites gives what code this method does not call itself may write: the
 // class's closures and every method that can be reached from outside of it.
-func (a *Analyzer) outsideWrites() ownWrites {
+func (a *Analyzer) outsideWrites() ownUse {
 	class := a.fn.class
 	if !a.ownFollowed() {
-		return ownWrites{unknown: true}
+		return ownUse{unknown: true}
 	}
 	c := a.classScan()
 	if c.outsideKnown {
@@ -275,7 +290,7 @@ func (a *Analyzer) outsideWrites() ownWrites {
 	walk.call(class, c.closures.calls)
 	walk.call(class, c.handedOut)
 	walk.reachable(class)
-	own := ownWrites{properties: slices.Clone(c.closures.writes)}
+	own := ownUse{properties: slices.Clone(c.closures.writes)}
 	a.callsWrite(class, walk.pending, nil, &own)
 	own.escapes = true
 	c.outside = own
@@ -357,6 +372,12 @@ func propertyOf(rest string) (string, bool) {
 	return name, true
 }
 
+// resultOf names the method whose result a path starts with.
+func resultOf(rest string) (string, bool) {
+	name, tail, ok := splitMember(rest)
+	return name, ok && strings.HasPrefix(tail, token.TextLeftParen)
+}
+
 func splitMember(rest string) (name, tail string, ok bool) {
 	member, ok := strings.CutPrefix(rest, pathSeparator)
 	if !ok {
@@ -380,12 +401,12 @@ type ownCall struct {
 	exact bool
 }
 
-func (a *Analyzer) ownWrites(d declared, exactly bool) ownWrites {
+func (a *Analyzer) ownWrites(d declared, exactly bool) ownUse {
 	class := a.fn.class
 	if !a.ownFollowed() {
-		return ownWrites{unknown: true}
+		return ownUse{unknown: true}
 	}
-	var own ownWrites
+	var own ownUse
 	a.callsWrite(class, []ownCall{{look: d.look, exact: exactly}}, nil, &own)
 	if own.escapes && !own.unknown {
 		letOut := a.letOutWrites(class)
@@ -394,11 +415,11 @@ func (a *Analyzer) ownWrites(d declared, exactly bool) ownWrites {
 	return own
 }
 
-func (a *Analyzer) declaredWrites(class codex.Class, look codex.Lookup) ownWrites {
+func (a *Analyzer) declaredWrites(class codex.Class, look codex.Lookup) ownUse {
 	walk := &a.ownWalk
 	walk.begin()
 	walk.pending = append(walk.pending, ownCall{look: look})
-	own := ownWrites{properties: walk.properties[:0], replaced: walk.replaced[:0]}
+	own := ownUse{properties: walk.properties[:0], replaced: walk.replaced[:0]}
 	walk.followDeclared(a, class, &own)
 	walk.properties, walk.replaced = own.properties, own.replaced
 	return own
@@ -412,7 +433,7 @@ func (w *ownWalk) begin() {
 	w.walk++
 }
 
-func (w *ownWalk) followDeclared(a *Analyzer, class codex.Class, own *ownWrites) {
+func (w *ownWalk) followDeclared(a *Analyzer, class codex.Class, own *ownUse) {
 	for len(w.pending) > 0 {
 		call := w.pending[len(w.pending)-1]
 		w.pending = w.pending[:len(w.pending)-1]
@@ -452,7 +473,7 @@ func (a *Analyzer) parentMethod(class codex.Class, caller codex.Lookup, name str
 	return parent.Method(name)
 }
 
-func (w *ownWrites) bodyWrites(class codex.Class, look codex.Lookup, lent lentWrites) []string {
+func (w *ownUse) bodyWrites(class codex.Class, look codex.Lookup, lent lentWrites) []string {
 	m := look.Member()
 	w.unknown = w.unknown || m.Body()&codex.WritesAnyProperty != 0
 	w.properties = addNames(w.properties, m.Writes())
@@ -465,7 +486,7 @@ func (w *ownWrites) bodyWrites(class codex.Class, look codex.Lookup, lent lentWr
 	return callees.lent
 }
 
-func (w *ownWrites) builtinWrites(cb *codex.Codebase, class codex.Class, m codex.Member) {
+func (w *ownUse) builtinWrites(cb *codex.Codebase, class codex.Class, m codex.Member) {
 	if receiverEffectOf(m) == keepsReceiver {
 		return
 	}
@@ -476,7 +497,7 @@ func (w *ownWrites) builtinWrites(cb *codex.Codebase, class codex.Class, m codex
 	}
 }
 
-func (a *Analyzer) letOutWrites(k codex.Class) ownWrites {
+func (a *Analyzer) letOutWrites(k codex.Class) ownUse {
 	c := a.classScan()
 	if c.letOutKnown {
 		return c.letOut
@@ -490,7 +511,7 @@ func (a *Analyzer) letOutWrites(k codex.Class) ownWrites {
 	walk.begin()
 	walk.call(k, c.handedOut)
 	from := len(a.letOut)
-	own := ownWrites{properties: a.letOut[from:]}
+	own := ownUse{properties: a.letOut[from:]}
 	if c.handsOutClosures {
 		for _, name := range c.closures.writes {
 			own.properties = addName(own.properties, name)

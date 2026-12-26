@@ -22,7 +22,7 @@ type passedWalk struct {
 }
 
 type paramWritten struct {
-	ownWrites
+	ownUse
 	computed []string
 }
 

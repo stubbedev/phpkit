@@ -50,7 +50,7 @@ func (a *Analyzer) reachableWritten(s *scope) {
 	if a.strict&StrictAliases == 0 {
 		return
 	}
-	own := ownWrites{unknown: true}
+	own := ownUse{unknown: true}
 	if a.fn.inClass {
 		own = a.outsideWrites()
 	}
@@ -78,7 +78,7 @@ func readsMember(rest string) bool { return strings.Contains(rest, pathSeparator
 // staysPut tells whether no code that runs elsewhere can change what the path
 // holds: each property on it is readonly, or private and written by no method
 // that can be reached.
-func (a *Analyzer) staysPut(root, rest string, own ownWrites, s *scope) bool {
+func (a *Analyzer) staysPut(root, rest string, own ownUse, s *scope) bool {
 	held, ok := s.get(root)
 	if !ok {
 		return false

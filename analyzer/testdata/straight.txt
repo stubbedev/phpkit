@@ -12,6 +12,7 @@ parameters `<?php function f(/* repeated */ int $n): int { return $n; }` `int $p
 promoted `<?php class A { public function __construct(/* repeated */ private int $n) { $this->n = $n; } }` `private int $p@,` declared 2 -
 methods `<?php class A { public function m0(int $x): int { return $x; } /* repeated */ }` `public function m@(int $x): int { return $this->m~($x); }` methods 1 -
 privates `<?php class A { private function m0(int $x): int { return $x; } /* repeated */ }` `private function m@(int $x): int { return $this->m~($x); }` methods 1 -
+results `<?php final class A { private bool $o = true; private function s(int $n): int { if ($n > 1) { $this->o = false; } return $n; } private function g0(): bool { return $this->o; } /* repeated */ function f(int $n): void { /* repeated */ } }` `private function g@(): bool { return $this->g~(); }/* repeated */if ($this->g@()) { $this->s($n); echo $this->g@() ? 1 : 2; }` methods 2 -
 properties `<?php class A { /* repeated */ }` `private int $p@ = 1; public function g@(): int { return $this->p@; }` members 2 -
 keys `<?php function f(int $n): array { $r = []; /* repeated */ return $r; }` `$r['k@'] = $n;` names 1 types
 keysread `<?php function f(int $n): array { $r = []; $m = 0; /* repeated */ return [$r, $m]; }` `$r['k@'] = $n; $m = $r['k~'] ?? 1;` names 1 types

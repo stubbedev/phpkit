@@ -22,6 +22,15 @@ src/Counts.php counted => { return priced(1); }: all
 src/Counts.php restored: all
 src/Counts.php removed: all
 src/Counts.php added: all
+src/Drawer.php isShut => { return 1.5; }: src/Drawer.php src/drawing.php
+src/Drawer.php isShut => { return PHP_INT_SIZE > 4 ? 'a' : null; }: src/Drawer.php src/drawing.php
+src/Drawer.php isShut => { return priced(1); }: all
+src/Drawer.php push => { return 1.5; }: all
+src/Drawer.php push => { return PHP_INT_SIZE > 4 ? 'a' : null; }: src/Drawer.php src/drawing.php
+src/Drawer.php push => { return priced(1); }: all
+src/Drawer.php restored: all
+src/Drawer.php removed: all
+src/Drawer.php added: all
 src/Lone.php name => { return 1.5; }: src/Lone.php src/report.php
 src/Lone.php name => { return PHP_INT_SIZE > 4 ? 'a' : null; }: src/Lone.php src/report.php
 src/Lone.php name => { return priced(1); }: all
@@ -70,6 +79,9 @@ src/charging.php charge => { return priced(1); }: all
 src/charging.php restored: src/charging.php src/refund.php src/report.php
 src/charging.php removed: all
 src/charging.php added: all
+src/drawing.php restored: src/drawing.php
+src/drawing.php removed: all
+src/drawing.php added: all
 src/functions.php rounded => { return 1.5; }: all
 src/functions.php rounded => { return PHP_INT_SIZE > 4 ? 'a' : null; }: src/functions.php src/refund.php src/report.php
 src/functions.php rounded => { return priced(1); }: all

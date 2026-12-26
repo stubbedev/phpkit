@@ -20960,9 +20960,9 @@ writtenback.php:217:5 unused-expression the result of this expression is not use
 97:5 scope $object: WrittenReceivers\Undocumented
 97:5 paths $object->isEmpty(): false
 98:5 $object => WrittenReceivers\Undocumented
-98:5 $object->isEmpty() => false
+98:5 $object->isEmpty() => bool
+98:5 enforced $object->isEmpty()
 98:5 scope $object: WrittenReceivers\Undocumented
-98:5 paths $object->isEmpty(): false
 101:33 enforced Undocumented $object
 101:55 enforced Undocumented $other
 103:9 $object => WrittenReceivers\Undocumented

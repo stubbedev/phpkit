@@ -217,12 +217,12 @@ func (a *Analyzer) reachAlike(k codex.Class, x codex.Member, l codex.Class, y co
 	return mine.unknown == theirs.unknown && mine.escapes == theirs.escapes && slices.Equal(mine.properties, theirs.properties)
 }
 
-func (a *Analyzer) reach(k codex.Class, m codex.Member) ownWrites {
+func (a *Analyzer) reach(k codex.Class, m codex.Member) ownUse {
 	look, ok := k.MethodFrom(m)
 	if !ok {
-		return ownWrites{unknown: true}
+		return ownUse{unknown: true}
 	}
-	var own ownWrites
+	var own ownUse
 	a.callsWrite(k, []ownCall{{look: look, exact: true}}, nil, &own)
 	own.properties = slices.Sorted(slices.Values(own.properties))
 	return own
