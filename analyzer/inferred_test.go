@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -14,6 +15,7 @@ import (
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/internal/casefile"
 	"github.com/stubbedev/phpkit/internal/codextest"
 	"github.com/stubbedev/phpkit/internal/golden"
 	"github.com/stubbedev/phpkit/token"
@@ -29,6 +31,11 @@ const (
 	undeclaredCaller     = "caller.php"
 	undeclaredBetween    = "between.php"
 	undeclaredGiven      = "given.php"
+	readingsProject      = "readings"
+	lineRead             = "%s: %d bodies of %d bytes, read %d times and %d bytes"
+	readingLimits        = "readings/limits.txt"
+	errUnlimited         = "%s has no limit for %s"
+	errRead              = "%s: inference reads %d bytes for %d bytes of bodies, more than %d times as much"
 	lineAssigned         = "%s:%d %s => %s"
 	errOrderShows        = "%s depends on what else is analysed:\n%s"
 )
@@ -66,6 +73,57 @@ func TestUndeclared(t *testing.T) {
 			golden.Check(t, filepath.Join(testdata, project+goldenExt), strings.Join(lines, token.TextNewline))
 		})
 	}
+}
+
+// TestInferenceReadsBodiesFewTimes shows how often inference reads the bodies of a
+// file that is analysed on its own, and what that gives.
+func TestInferenceReadsBodiesFewTimes(t *testing.T) {
+	limits := map[string]int{}
+	for _, c := range casefile.Fixed(t, readingLimits, 2) {
+		times, err := strconv.Atoi(c[1])
+		if err != nil {
+			t.Fatal(err)
+		}
+		limits[c[0]] = times
+	}
+	cb, files := codextest.Load(t, filepath.Join(testdata, readingsProject))
+	var lines []string
+	for _, f := range files {
+		name := filepath.Base(f.Path)
+		limit, ok := limits[name]
+		if !ok {
+			t.Fatalf(errUnlimited, readingLimits, name)
+		}
+		bodies, bytes := bodiesOf(f.Tree)
+		work := analyzer.New(cb, inferring(nil)).Work(f.Input())
+		read := work[analyzer.BytesRead]
+		if read > limit*bytes {
+			t.Errorf(errRead, name, read, bytes, limit)
+		}
+		lines = append(lines, fmt.Sprintf(lineRead, name, bodies, bytes, work[analyzer.BodiesRead], read))
+		lines = append(lines, assignedLines(analyzer.New(cb, inferring(nil)), f)...)
+	}
+	golden.Check(t, filepath.Join(testdata, readingsProject+goldenExt), strings.Join(lines, token.TextNewline))
+}
+
+func bodiesOf(tree *ast.File) (count, bytes int) {
+	ast.Walk(tree.Program(), func(n ast.Node) bool {
+		var body ast.Block
+		switch n.Kind() {
+		case ast.KindFunctionDecl:
+			body = ast.Narrow[ast.FunctionDecl](n).Body()
+		case ast.KindMethod:
+			body = ast.Narrow[ast.Method](n).Body()
+		default:
+			return true
+		}
+		if !body.IsNil() {
+			count++
+			bytes += int(body.Span().End - body.Span().Start)
+		}
+		return true
+	})
+	return count, bytes
 }
 
 func TestUndeclaredWithoutLoad(t *testing.T) {

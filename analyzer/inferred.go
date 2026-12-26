@@ -120,6 +120,8 @@ func (a *Analyzer) returnedFrom(d declared) (valued, bool) {
 		return valued{}, false
 	}
 	defer a.release(s)
+	a.inferred.shared.bodies.Add(1)
+	a.inferred.shared.bytes.Add(int64(body.Span().End - body.Span().Start))
 	f.followed = true
 	a.body(f, body, s)
 	returned := a.flow.result

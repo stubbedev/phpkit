@@ -1,0 +1,117 @@
+calls.php: 11 bodies of 659 bytes, read 13 times and 876 bytes
+calls.php:12 $sum = 0 => 0
+calls.php:14 $sum += price($line) * quantity($line) => __benevolent<float|int>
+calls.php:64 $total = total(['a,b', 'c']) => __benevolent<float|int>
+calls.php:65 $free = free() => int
+calls.php:66 $nested = nested(3) => __benevolent<array{}|array{child: __benevolent<array{}|array{child: mixed, fee: int}>, fee: int}>
+calls.php:5:1 missing-parameter-type Readings\Calls\total has parameter $lines with no type
+calls.php:5:1 missing-return-type Readings\Calls\total has no return type
+calls.php:10:1 missing-parameter-type Readings\Calls\subtotal has parameter $lines with no type
+calls.php:10:1 missing-return-type Readings\Calls\subtotal has no return type
+calls.php:13:14 mixed-iterator foreach over mixed, which is not iterable
+calls.php:19:1 missing-parameter-type Readings\Calls\shipping has parameter $lines with no type
+calls.php:19:1 missing-return-type Readings\Calls\shipping has no return type
+calls.php:24:1 missing-parameter-type Readings\Calls\price has parameter $line with no type
+calls.php:24:1 missing-return-type Readings\Calls\price has no return type
+calls.php:29:1 missing-parameter-type Readings\Calls\quantity has parameter $line with no type
+calls.php:29:1 missing-return-type Readings\Calls\quantity has no return type
+calls.php:34:1 missing-parameter-type Readings\Calls\parts has parameter $line with no type
+calls.php:34:1 missing-return-type Readings\Calls\parts has no return type
+calls.php:36:33 invalid-argument argument $string of explode expects string, mixed given
+calls.php:39:1 missing-return-type Readings\Calls\separator has no return type
+calls.php:44:1 missing-return-type Readings\Calls\free has no return type
+calls.php:49:1 missing-return-type Readings\Calls\fee has no return type
+calls.php:54:1 missing-parameter-type Readings\Calls\nested has parameter $depth with no type
+calls.php:54:1 missing-return-type Readings\Calls\nested has no return type
+calls.php:59:31 invalid-operand - on mixed and 1
+calls.php:62:1 missing-return-type Readings\Calls\usesCalls has no return type
+circles.php: 13 bodies of 752 bytes, read 70 times and 4315 bytes
+circles.php:67 $this->made = 'some' => 'some'
+circles.php:79 $even = even(3) => mixed
+circles.php:80 $first = first(4) => mixed
+circles.php:81 $left = (new Left())->make(3) => mixed
+circles.php:82 $right = (new Right())->made() => literal-string&lowercase-string&non-falsy-string
+circles.php:5:1 missing-parameter-type Readings\Circles\even has parameter $n with no type
+circles.php:5:1 missing-return-type Readings\Circles\even has no return type
+circles.php:7:35 invalid-operand - on mixed and 1
+circles.php:10:1 missing-parameter-type Readings\Circles\odd has parameter $n with no type
+circles.php:10:1 missing-return-type Readings\Circles\odd has no return type
+circles.php:12:35 invalid-operand - on mixed and 1
+circles.php:15:1 missing-return-type Readings\Circles\yes has no return type
+circles.php:20:1 missing-return-type Readings\Circles\no has no return type
+circles.php:25:1 missing-parameter-type Readings\Circles\label has parameter $text with no type
+circles.php:25:1 missing-return-type Readings\Circles\label has no return type
+circles.php:27:12 invalid-operand . on 'is ' and mixed
+circles.php:30:1 missing-parameter-type Readings\Circles\first has parameter $n with no type
+circles.php:30:1 missing-return-type Readings\Circles\first has no return type
+circles.php:32:28 invalid-operand - on mixed and 1
+circles.php:35:1 missing-parameter-type Readings\Circles\second has parameter $n with no type
+circles.php:35:1 missing-return-type Readings\Circles\second has no return type
+circles.php:37:27 invalid-operand - on mixed and 1
+circles.php:40:1 missing-parameter-type Readings\Circles\third has parameter $n with no type
+circles.php:40:1 missing-return-type Readings\Circles\third has no return type
+circles.php:42:27 invalid-operand - on mixed and 1
+circles.php:47:13 missing-property-type property Readings\Circles\Left::$made has no type
+circles.php:49:5 missing-parameter-type Readings\Circles\Left::make has parameter $n with no type
+circles.php:49:5 missing-return-type Readings\Circles\Left::make has no return type
+circles.php:55:5 missing-return-type Readings\Circles\Left::made has no return type
+circles.php:52:45 invalid-operand - on mixed and 1
+circles.php:63:13 missing-property-type property Readings\Circles\Right::$made has no type
+circles.php:65:5 missing-parameter-type Readings\Circles\Right::make has parameter $n with no type
+circles.php:65:5 missing-return-type Readings\Circles\Right::make has no return type
+circles.php:71:5 missing-return-type Readings\Circles\Right::made has no return type
+circles.php:68:44 invalid-operand - on mixed and 1
+circles.php:77:1 missing-return-type Readings\Circles\usesCircles has no return type
+classes.php: 19 bodies of 1673 bytes, read 43 times and 3992 bytes
+classes.php:14 $this->currency = strtoupper($currency) => uppercase-string
+classes.php:15 $this->rounding = new Rounding() => Readings\Classes\Rounding
+classes.php:20 $this->lines[] = $this->line($name, $count) => array{name: mixed, price: int, at: int}
+classes.php:21 $this->total = null => null
+classes.php:43 $this->total = $this->summed() => int
+classes.php:50 $sum = 0 => 0
+classes.php:52 $sum += $line['price'] => int
+classes.php:89 $this->steps = $this->step() => int
+classes.php:110 $this->built = $this->node($depth) => __benevolent<array{left: __benevolent<array{left: __benevolent<array{left: mixed, right: mixed}|null>, right: __benevolent<array{left: mixed, right: mixed}|(literal-string&lowercase-string&non-falsy-string)|null>}|null>, right: __benevolent<array{left: __benevolent<array{left: mixed, right: mixed}|null>, right: __benevolent<array{left: mixed, right: mixed}|(literal-string&lowercase-string&non-falsy-string)|null>}|(literal-string&lowercase-string&non-falsy-string)|null>}|null>
+classes.php:130 $basket = (new Basket('dkk'))->add('tea', 2)->add('milk', 1) => Readings\Classes\Basket
+classes.php:131 $total = $basket->total() => int
+classes.php:132 $described = $basket->describe() => non-falsy-string
+classes.php:133 $tree = (new Tree())->build(3) => __benevolent<array{left: __benevolent<array{left: __benevolent<array{left: mixed, right: mixed}|null>, right: __benevolent<array{left: mixed, right: mixed}|(literal-string&lowercase-string&non-falsy-string)|null>}|null>, right: __benevolent<array{left: __benevolent<array{left: mixed, right: mixed}|null>, right: __benevolent<array{left: mixed, right: mixed}|(literal-string&lowercase-string&non-falsy-string)|null>}|(literal-string&lowercase-string&non-falsy-string)|null>}|null>
+classes.php:7:13 missing-property-type property Readings\Classes\Basket::$lines has no type
+classes.php:8:13 missing-property-type property Readings\Classes\Basket::$total has no type
+classes.php:9:13 missing-property-type property Readings\Classes\Basket::$currency has no type
+classes.php:10:13 missing-property-type property Readings\Classes\Basket::$rounding has no type
+classes.php:12:5 missing-parameter-type Readings\Classes\Basket::__construct has parameter $currency with no type
+classes.php:18:5 missing-parameter-type Readings\Classes\Basket::add has parameter $name with no type
+classes.php:18:5 missing-parameter-type Readings\Classes\Basket::add has parameter $count with no type
+classes.php:18:5 missing-return-type Readings\Classes\Basket::add has no return type
+classes.php:25:5 missing-parameter-type Readings\Classes\Basket::line has parameter $name with no type
+classes.php:25:5 missing-parameter-type Readings\Classes\Basket::line has parameter $count with no type
+classes.php:25:5 missing-return-type Readings\Classes\Basket::line has no return type
+classes.php:30:5 missing-parameter-type Readings\Classes\Basket::priced has parameter $count with no type
+classes.php:30:5 missing-return-type Readings\Classes\Basket::priced has no return type
+classes.php:35:5 missing-parameter-type Readings\Classes\Basket::rounded has parameter $amount with no type
+classes.php:35:5 missing-return-type Readings\Classes\Basket::rounded has no return type
+classes.php:40:5 missing-return-type Readings\Classes\Basket::total has no return type
+classes.php:48:5 missing-return-type Readings\Classes\Basket::summed has no return type
+classes.php:57:5 missing-return-type Readings\Classes\Basket::describe has no return type
+classes.php:62:5 missing-return-type Readings\Classes\Basket::label has no return type
+classes.php:67:5 missing-return-type Readings\Classes\Basket::isEmpty has no return type
+classes.php:72:5 missing-return-type Readings\Classes\Basket::counted has no return type
+classes.php:77:5 missing-return-type Readings\Classes\Basket::currency has no return type
+classes.php:14:38 invalid-argument argument $string of strtoupper expects string, mixed given
+classes.php:85:13 missing-property-type property Readings\Classes\Rounding::$steps has no type
+classes.php:87:5 missing-parameter-type Readings\Classes\Rounding::round has parameter $amount with no type
+classes.php:87:5 missing-return-type Readings\Classes\Rounding::round has no return type
+classes.php:93:5 missing-return-type Readings\Classes\Rounding::step has no return type
+classes.php:98:5 missing-return-type Readings\Classes\Rounding::steps has no return type
+classes.php:90:28 invalid-argument argument $num of round expects float|int, mixed given
+classes.php:106:13 missing-property-type property Readings\Classes\Tree::$built has no type
+classes.php:108:5 missing-parameter-type Readings\Classes\Tree::build has parameter $depth with no type
+classes.php:108:5 missing-return-type Readings\Classes\Tree::build has no return type
+classes.php:114:5 missing-parameter-type Readings\Classes\Tree::node has parameter $depth with no type
+classes.php:114:5 missing-return-type Readings\Classes\Tree::node has no return type
+classes.php:122:5 missing-parameter-type Readings\Classes\Tree::leaf has parameter $depth with no type
+classes.php:122:5 missing-return-type Readings\Classes\Tree::leaf has no return type
+classes.php:119:39 invalid-operand - on mixed and 1
+classes.php:124:41 invalid-operand - on mixed and 1
+classes.php:128:1 missing-return-type Readings\Classes\usesClasses has no return type

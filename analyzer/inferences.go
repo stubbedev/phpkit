@@ -89,6 +89,8 @@ type inferences struct {
 	known    map[inferredKey]*keptInference
 	spare    []*Analyzer
 	visited  atomic.Int64
+	bodies   atomic.Int64
+	bytes    atomic.Int64
 }
 
 func newInferences() *inferences {
