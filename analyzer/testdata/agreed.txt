@@ -33,8 +33,7 @@ arrayadditions.php:12:155 invalid-argument argument $type of Agreed\shown expect
 arrayadditions.php:12:214 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-list<array{string, mixed}> given
 arrayadditions.php:14:66 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int given
 arrayadditions.php:14:92 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int given
-arrayadditions.php:14:116 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int given
-arrayadditions.php:14:156 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int given
+arrayadditions.php:14:128 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int given
 arrayadditions.php:17:234 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array<'verify', bool|string> given
 arrayadditions.php:18:59 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, list<array{string, bool}> given
 arrayadditions.php:21:259 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string|null given

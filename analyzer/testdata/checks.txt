@@ -35,6 +35,12 @@ ancestortypes.php:39:1 invalid-ancestor-type Checks\AncestorTypes\Lines<int, str
 ancestortypes.php:44:1 invalid-ancestor-type RecursiveDirectoryIterator<string, SplFileInfo> in @extends is no generic class
 ancestortypes.php:49:1 invalid-ancestor-type ArrayObject<string> in @extends is no generic class
 ancestortypes.php:64:1 incomplete-type-arguments ArrayAccess<int> does not give all template types of ArrayAccess: TKey, TValue
+arraypointers.php:79:9 impossible-condition reset($all) === false is always false
+arraypointers.php:143:12 redundant-condition reset($all) !== false is always true
+arraypointers.php:143:37 redundant-condition end($all) !== false is always true
+arraypointers.php:143:12 redundant-condition reset($all) !== false || end($all) !== false is always true
+arraypointers.php:149:17 invalid-argument argument $string of strlen expects string, (int|false) given
+arraypointers.php:149:40 invalid-argument argument $string of strrev expects string, (int<0, max>|null) given
 attributedproperties.php:7:18 non-existent-class class Checks\AttributedProperties\Missing does not exist
 attributedproperties.php:25:5 non-existent-class class Checks\AttributedProperties\Missing does not exist
 attributedproperties.php:25:5 non-existent-class class Checks\AttributedProperties\Missing does not exist

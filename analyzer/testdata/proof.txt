@@ -1172,7 +1172,6 @@ repeatedgenerators.php:46:134 missing-throws-docblock RepeatedGenerators\mixedDe
 repeatedgenerators.php:46:77 unused-array-item offset 0 of the assigned array is never read
 repeatedgenerators.php:47:151 missing-throws-docblock RepeatedGenerators\threeDeep can throw Exception, which it does not declare
 repeatedgenerators.php:48:162 missing-throws-docblock RepeatedGenerators\filteredAgain can throw Exception, which it does not declare
-repeatedgenerators.php:65:70 redundant-condition ($g = current($all)) !== false is always true
 repeatedgenerators.php:66:72 unused-array-item offset 0 of the assigned array is never read
 repeatedgenerators.php:74:142 missing-throws-docblock RepeatedGenerators\chosenArray can throw Exception, which it does not declare
 repeatedgenerators.php:75:115 missing-throws-docblock RepeatedGenerators\chosenItem can throw Exception, which it does not declare

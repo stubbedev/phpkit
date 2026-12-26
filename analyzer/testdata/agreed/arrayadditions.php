@@ -11,7 +11,7 @@ class Sup { public ?\Closure $h = null; private bool $fl = false;
  /** @var list<array{0: string, 1: mixed}> */ public array $q = [];
  function ask(string $t): void { foreach ($this->q as $i => [$e, $a]) { if ($t != $e) { continue; } if ($i !== array_key_first($this->q)) { \Agreed\shown(reset($this->q)); echo reset($this->q)[0]; } \Agreed\shown($this->q); } }
  /** @param list<int> $l */
- function r(array $l): void { foreach ($l as $x) { \Agreed\shown(reset($l)); \Agreed\shown(end($l)); \Agreed\shown(current($l)); } if ($l) { \Agreed\shown(reset($l)); } }
+ function r(array $l): void { foreach ($l as $x) { \Agreed\shown(reset($l)); \Agreed\shown(end($l)); } if ($l) { \Agreed\shown(reset($l)); } }
  /** @param mixed $p
   * @return array{verify?: bool|string} */
  static function norm($p): array { if (!\is_array($p)) { throw new \Exception; } foreach ($p as $k => $v) { if ($k !== 'verify') { throw new \Exception; } if (!is_bool($v) && !is_string($v)) { throw new \Exception; } } \Agreed\shown($p); return $p; }

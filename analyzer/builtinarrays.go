@@ -859,7 +859,11 @@ func (r edgeRead) returns(c Call) (types.Type, bool) {
 	if r.key {
 		found = c.edgeKey(t, r.at)
 	}
-	if !r.always && nonEmpty {
+	switch {
+	case !nonEmpty || r.always:
+	case r.at == anyEdge:
+		return c.Arena.Benevolent(found, missing), true
+	default:
 		return found, true
 	}
 	return c.Arena.Union(found, missing), true
