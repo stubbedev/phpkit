@@ -25,6 +25,9 @@ func (c *Codebase) Ancestors(class string) iter.Seq[string] {
 		if !ok {
 			return
 		}
+		if original, aliased := c.Aliased(class); aliased && !yield(original) {
+			return
+		}
 		for ancestor := range k.Ancestors() {
 			if !yield(ancestor.Name()) {
 				return

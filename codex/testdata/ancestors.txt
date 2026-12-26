@@ -1,0 +1,3 @@
+# A class of testdata/ancestors, then what it extends.
+`Zoo\Dog` `Zoo\Animal`
+`Zoo\Hound` `Zoo\Dog Zoo\Animal`

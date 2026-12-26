@@ -13,7 +13,8 @@ import (
 
 type Hierarchy interface {
 	Extends(class, ancestor string) bool
-	// Ancestors gives every class and interface that the class extends, without itself.
+	// Ancestors gives every class and interface that the class extends, without
+	// itself. An alias extends the class it names.
 	Ancestors(class string) iter.Seq[string]
 	Filter(class string) ClassFilter
 	Final(class string) bool

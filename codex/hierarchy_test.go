@@ -1,6 +1,8 @@
 package codex_test
 
 import (
+	"slices"
+	"strings"
 	"testing"
 
 	"github.com/stubbedev/phpkit/ast"
@@ -13,10 +15,13 @@ import (
 
 const (
 	containsCases = "contains.txt"
+	ancestorCases = "ancestors.txt"
+	ancestorsDir  = "testdata/ancestors"
 	returnStart   = "/** @return "
 	returnEnd     = " */"
 	yes           = "yes"
 	errContains   = "%s contains %s: got %v, want %v"
+	errAncestors  = "%s extends %v, want %s"
 	errDocType    = "%s: %v"
 )
 
@@ -51,6 +56,15 @@ func TestContainsThroughTheCodebase(t *testing.T) {
 		container, input := docType(t, a, c[0]), docType(t, a, c[1])
 		if got, want := checker.Contains(container, input), c[2] == yes; got != want {
 			t.Errorf(errContains, container, input, got, want)
+		}
+	}
+}
+
+func TestAncestorsOfAnAliasBeginWithItsClass(t *testing.T) {
+	cb, _ := codebase(t, ancestorsDir)
+	for _, c := range casefile.Fixed(t, ancestorCases, 2) {
+		if got := slices.Collect(cb.Ancestors(c[0])); !slices.Equal(got, strings.Fields(c[1])) {
+			t.Errorf(errAncestors, c[0], got, c[1])
 		}
 	}
 }
