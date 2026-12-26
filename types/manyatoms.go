@@ -54,7 +54,8 @@ func (a *Arena) insertMany(j joining, ts []Type, held int) {
 			joined.classes.hold()
 		}
 	}
-	gathered := a.joinClassStrings(j, ts, held)
+	a.joinClassStrings(j, ts, held)
+	taken := a.joinLacking(j, ts, held)
 	joined.survey(a, j)
 	for i, t := range ts {
 		if i == held {
@@ -62,7 +63,7 @@ func (a *Arena) insertMany(j joining, ts []Type, held int) {
 		}
 		for at := range t.NumAtoms() {
 			x := a.Import(t.Atom(at))
-			if gathered && joinsClassString(x) {
+			if joinsClassString(x) || taken.has(x.Kind()) && !HasTemplate(x) {
 				continue
 			}
 			if !joined.takes(a, j, x) {
@@ -85,41 +86,91 @@ func joinsClassString(t Type) bool {
 	return t.Kind() == KindClassString && !HasTemplate(t) && !t.Of().IsNil()
 }
 
-// joinClassStrings adds the strings that name classes as one for each filter,
-// for they join into one: adding them singly rebuilds it for each.
-func (a *Arena) joinClassStrings(j joining, ts []Type, held int) bool {
-	var of [numClassFilters + 1][]Type
-	gather := func(t Type) bool {
-		if !joinsClassString(t) {
-			return false
-		}
-		of[t.Filter()] = append(of[t.Filter()], a.Import(t.Of()))
-		return true
-	}
+// gather hands every atom to take, and leaves those out of the held ones that it
+// takes.
+func (a *Arena) gather(j joining, ts []Type, held int, take func(Type) bool) {
 	for i, t := range ts {
 		if i == held {
 			continue
 		}
 		for at := range t.NumAtoms() {
-			gather(t.Atom(at))
+			take(t.Atom(at))
 		}
-	}
-	if !slices.ContainsFunc(of[:], func(classes []Type) bool { return len(classes) > 0 }) {
-		return false
 	}
 	kept := a.scratch[:j.mark]
 	for _, id := range a.scratch[j.mark:] {
-		if !gather(a.Type(id)) {
+		if !take(a.Type(id)) {
 			kept = append(kept, id)
 		}
 	}
 	a.scratch = kept
+}
+
+// joinClassStrings adds the strings that name classes as one for each filter,
+// for they join into one: adding them singly rebuilds it for each.
+func (a *Arena) joinClassStrings(j joining, ts []Type, held int) {
+	var of [numClassFilters + 1][]Type
+	a.gather(j, ts, held, func(t Type) bool {
+		if !joinsClassString(t) {
+			return false
+		}
+		of[t.Filter()] = append(of[t.Filter()], a.Import(t.Of()))
+		return true
+	})
 	for filter, classes := range of {
 		if len(classes) > 0 {
 			a.insert(j, a.ClassString(ClassFilter(filter), a.Union(classes...)))
 		}
 	}
-	return true
+}
+
+// lacksMany tells whether t is any object, or any value, but for some types.
+func lacksMany(t Type) bool {
+	return !HasTemplate(t) && !t.Subtracted().IsNil() && t.Subtracted().NumAtoms() > searchedAtoms &&
+		(t.Kind() == KindObject || t.Mixed() == MixedAny || t.Mixed() == MixedNonNull)
+}
+
+func (a *Arena) lacking(j joining, ts []Type) Type {
+	for _, id := range a.scratch[j.mark:] {
+		if t := a.Type(id); lacksMany(t) {
+			return t
+		}
+	}
+	for _, t := range ts {
+		for at := range t.NumAtoms() {
+			if atom := t.Atom(at); lacksMany(atom) {
+				return a.Import(atom)
+			}
+		}
+	}
+	return Type{}
+}
+
+// joinLacking adds what lacks many types and the literals, cases and classes
+// that join with it as one: each of them added singly goes through all it lacks.
+// It gives the kinds it added.
+func (a *Arena) joinLacking(j joining, ts []Type, held int) kindSet {
+	whole := a.lacking(j, ts)
+	if whole.IsNil() {
+		return 0
+	}
+	joins, join := heldLiterals|kinds(KindNamed), a.mixedBeside
+	if whole.Kind() == KindObject {
+		joins, join = joins&merges[KindObject], a.objectBeside
+	}
+	var beside []Type
+	a.gather(j, ts, held, func(t Type) bool {
+		if !joins.has(t.Kind()) || HasTemplate(t) {
+			return t.a == a && t.id == whole.id
+		}
+		beside = append(beside, a.Import(t))
+		return true
+	})
+	if len(beside) > 0 {
+		whole, _ = join(whole, a.UnionExactly(beside...))
+	}
+	a.insert(j, whole)
+	return joins
 }
 
 func (v *joinedValues) takes(a *Arena, j joining, x Type) bool {

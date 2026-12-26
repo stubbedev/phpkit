@@ -363,7 +363,11 @@ func TestUnionsCompareAlikeBesideManyClasses(t *testing.T) {
 			if got := c.Disjoint(many, r.Type); got != disjoint {
 				t.Errorf(errDisjoint, x, r.atom, got, disjoint)
 			}
-			if got, want := c.Subtract(a, many, r.Type, h), a.Union(r.left, c.Subtract(a, x, r.Type, h)); !types.Equal(got, want) {
+			want := c.Subtract(a, c.Subtract(a, x, others, h), r.atom, h)
+			if many != x {
+				want = a.Union(r.left, c.Subtract(a, x, r.Type, h))
+			}
+			if got := c.Subtract(a, many, r.Type, h); !types.Equal(got, want) {
 				t.Errorf(errSubtracted, r.atom, x, got, want)
 			}
 			held := contained || r.atom.Kind() == types.KindNamed && c.Contains(r.atom, x)

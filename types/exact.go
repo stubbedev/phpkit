@@ -10,6 +10,12 @@ func (a *Arena) exactly(build func() Type) Type {
 	return t
 }
 
+// UnionExactly joins types without generalising them, to be taken out of
+// another type or to join one that lacks some.
+func (a *Arena) UnionExactly(ts ...Type) Type {
+	return a.exactly(func() Type { return a.Union(ts...) })
+}
+
 func (a *Arena) lacked(t Type) uint32 {
 	if t.IsNil() {
 		return 0

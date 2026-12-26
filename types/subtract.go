@@ -86,6 +86,9 @@ func (c *Checker) subtractAtom(dst *Arena, x, remove Type, cases Cases) Type {
 	if c.contains(remove, x) {
 		return dst.Never()
 	}
+	if equalOnly.has(x.Kind()) && x.Kind() != KindRecursive {
+		return dst.Import(x)
+	}
 	if parts, n := c.split(x); n > 0 {
 		return c.subtractParts(dst, x, parts[:n], remove, cases)
 	}
@@ -132,16 +135,20 @@ func (c *Checker) subtractParts(dst *Arena, x Type, parts []Type, remove Type, c
 }
 
 func (c *Checker) minusAll(dst *Arena, out, remove Type) Type {
+	if subtractingKinds.has(out.Kind()) {
+		if out, remove = c.lackingAll(dst, out, remove); remove.IsNil() {
+			return out
+		}
+	}
 	pending := ^uint64(0)
 	for {
 		changed := false
 		for at := range remove.NumAtoms() {
-			bit := pendingBit(at)
-			if pending&bit == 0 {
+			if at < pendingBits && pending&(1<<at) == 0 {
 				continue
 			}
 			if next := c.minus(dst, out, remove.Atom(at)); next != out {
-				out, changed, pending = next, true, pending&^bit
+				out, changed, pending = next, true, pending&^(1<<at)
 			}
 		}
 		if !changed || out.Kind() == KindNever {
@@ -150,11 +157,42 @@ func (c *Checker) minusAll(dst *Arena, out, remove Type) Type {
 	}
 }
 
-func pendingBit(at int) uint64 {
-	if at >= pendingBits {
-		return 0
+// lackingAll takes out of mixed or of any object at once what they can lack,
+// and gives what is left to take out, if anything.
+func (c *Checker) lackingAll(dst *Arena, x, remove Type) (Type, Type) {
+	mark := len(dst.parts)
+	defer dst.drop(mark)
+	for r := range remove.Atoms() {
+		if c.mayLack(x, r) {
+			dst.parts = append(dst.parts, r)
+		}
 	}
-	return 1 << at
+	lacked := dst.parts[mark:]
+	if len(lacked) < 2 {
+		return x, remove
+	}
+	out := c.lacking(dst, x, dst.UnionExactly(lacked...))
+	others := len(dst.parts)
+	for r := range remove.Atoms() {
+		if !c.mayLack(x, r) {
+			dst.parts = append(dst.parts, r)
+		}
+	}
+	return out, dst.UnionExactly(dst.parts[others:]...)
+}
+
+func (c *Checker) mayLack(x, r Type) bool {
+	if x.Kind() == KindObject {
+		return objectSubtractable.has(r.Kind())
+	}
+	return x.Kind() == KindMixed && subtractable.has(r.Kind()) && c.inMixed(x.Mixed(), r)
+}
+
+func (c *Checker) lacking(dst *Arena, x, r Type) Type {
+	if x.Kind() == KindObject {
+		return dst.objectWithout(dst.subtractedWith(x, r))
+	}
+	return dst.knowing(dst.mixedWithout(x, dst.subtractedWith(x, r)), c.subtract(dst, x.KnownParts(), r, nil))
 }
 
 func membersOf(dst *Arena, x, remove Type, cases Cases) (Type, bool) {
@@ -252,10 +290,8 @@ func (c *Checker) minusAtom(dst *Arena, x, r Type) Type {
 			return nonNull
 		}
 		return dst.mixedWithout(nonNull, dst.Import(x.Subtracted()))
-	case xk == KindMixed && subtractable.has(rk) && c.inMixed(x.Mixed(), r):
-		return dst.knowing(dst.mixedWithout(x, dst.subtractedWith(x, r)), c.subtract(dst, x.KnownParts(), r, nil))
-	case xk == KindObject && objectSubtractable.has(rk):
-		return dst.objectWithout(dst.subtractedWith(x, r))
+	case c.mayLack(x, r):
+		return c.lacking(dst, x, r)
 	case xk == KindShape && !x.NonEmpty() && IsEmptyShape(r):
 		spec := dst.Import(x).Spec()
 		spec.NonEmpty = true
