@@ -950,7 +950,7 @@ const (
 	psalmInvalidOffsetUnset                     = psalmInvalidArrayAssignment
 	psalmEmptyIterator                          = ""
 	psalmInvalidArrayUnpacking                  = psalmInvalidOperand
-	psalmInvalidArgumentUnpacking               = ""
+	psalmInvalidArgumentUnpacking               = psalmInvalidArgument
 	psalmExcessAliasTypeArguments               = ""
 	psalmAliasTypeArgumentOutOfBound            = ""
 	psalmIncompleteAliasTypeArguments           = ""

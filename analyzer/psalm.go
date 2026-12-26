@@ -138,7 +138,7 @@ var (
 	psalmOperand           = []Code{InvalidOperand, NonNumericOperand, InvalidStepOperand}
 	psalmConvertedOperand  = append([]Code{ImplicitNumberConversion, InvalidArrayUnpacking}, psalmOperand...)
 	psalmSignature         = []Code{IncompatibleOverride, IncompatibleParameterType, IncompatibleReturnType}
-	psalmArgument          = []Code{InvalidArgument, PossiblyInvalidArgument}
+	psalmArgument          = []Code{InvalidArgument, PossiblyInvalidArgument, InvalidArgumentUnpacking}
 	psalmReturnDeclaration = append(slices.Clip(psalmReturnStatement), InvalidReturnDeclaration)
 	psalmReturnStatement   = []Code{InvalidReturnStatement, PossiblyInvalidReturnStatement}
 	psalmTextConversion    = []Code{ArrayToStringConversion, ObjectToStringConversion}

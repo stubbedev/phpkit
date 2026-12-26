@@ -96,6 +96,7 @@ precision excess-type-arguments 1.000
 precision invalid-ancestor-type 1.000
 precision invalid-offset-unset 1.000
 precision invalid-array-unpacking 1.000
+precision invalid-argument-unpacking 1.000
 precision unresolvable-argument-type 1.000
 precision invalid-step-operand 1.000
 precision invalid-enum-member 1.000
