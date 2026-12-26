@@ -1016,7 +1016,10 @@ function intlcal_get_weekend_transition($calendar, $dayOfWeek) {}
 /** @param int<0, 23> $field */
 function intlcal_is_set($calendar, $field) {}
 
-/** @param int<0, 23> $field */
+/**
+ * @param int<0, 23> $field
+ * @param bool|int<-2147483648, 2147483647> $value
+ */
 function intlcal_roll($calendar, $field, $value) {}
 
 /**
@@ -2760,7 +2763,10 @@ class IntlCalendar
     /** @param int<0, 23> $field */
     public function isSet($field) {}
 
-    /** @param int<0, 23> $field */
+    /**
+     * @param int<0, 23> $field
+     * @param bool|int<-2147483648, 2147483647> $value
+     */
     public function roll($field, $value) {}
 
     /**
@@ -3807,8 +3813,65 @@ class SplPriorityQueue
     public function compare($priority1, $priority2) {}
 }
 
+class Imagick
+{
+    /**
+     * @param array<array<mixed>|scalar|null> $color_matrix
+     * @throws \ErrorException
+     */
+    public function colorMatrixImage($color_matrix) {}
+
+    /**
+     * @param array<array<mixed>|scalar|null> $arguments
+     * @throws \ErrorException
+     */
+    public function distortImage($distortion, $arguments, $bestfit) {}
+
+    /**
+     * @param array<array<mixed>|scalar|null> $parameters
+     * @throws \ErrorException
+     */
+    public function functionImage($function, $parameters, $channel) {}
+
+    /**
+     * @param array<array<mixed>|scalar|null> $terms
+     * @throws \ErrorException
+     */
+    public function polynomialImage($terms) {}
+
+    /**
+     * @param array<array<mixed>|scalar|null> $factors
+     * @throws \ErrorException
+     */
+    public function setSamplingFactors($factors) {}
+
+    /**
+     * @param array<array<mixed>|scalar|null> $arguments
+     * @throws \ErrorException
+     */
+    public function sparseColorImage($sparsecolormethod, $arguments, $channel) {}
+}
+
 class ImagickDraw
 {
+    /**
+     * @param array<array<scalar|null>> $coordinates
+     * @throws \ErrorException
+     */
+    public function bezier($coordinates) {}
+
+    /**
+     * @param array<array<scalar|null>> $coordinates
+     * @throws \ErrorException
+     */
+    public function polygon($coordinates) {}
+
+    /**
+     * @param array<array<scalar|null>> $coordinates
+     * @throws \ErrorException
+     */
+    public function polyline($coordinates) {}
+
     /**
      * @param array<float|int> $dashes
      * @throws \ErrorException
@@ -3926,13 +3989,24 @@ class ExcimerTimer
 class MemcachePool
 {
     /**
+     * @param int $tcp_port
      * @param int $udp_port
+     * @param scalar $persistent
+     * @param int $weight
+     * @param float|int $timeout
+     * @param int $retry_interval
+     * @param scalar $status
      * @throws \TypeError
      */
     public function addserver($host, $tcp_port, $udp_port, $persistent, $weight, $timeout, $retry_interval, $status) {}
 
     /**
+     * @param int $tcp_port
      * @param int $udp_port
+     * @param scalar $persistent
+     * @param int $weight
+     * @param float|int $timeout
+     * @param int $retry_interval
      * @throws \TypeError
      */
     public function connect($host, $tcp_port, $udp_port, $persistent, $weight, $timeout, $retry_interval) {}

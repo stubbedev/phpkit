@@ -1058,6 +1058,15 @@ class MessagePackUnpacker
     public function execute($str, &$offset) {}
 }
 
+class Imagick
+{
+    /** @return string|false */
+    public function getFont() {}
+
+    /** @return array{quantumDepthLong: int<0, max>, quantumDepthString: non-falsy-string} */
+    public static function getQuantumDepth() {}
+}
+
 class ImagickDraw
 {
     /** @return string|false */

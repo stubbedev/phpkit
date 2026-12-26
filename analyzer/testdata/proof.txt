@@ -1080,6 +1080,11 @@ reflectedcalls.php:4:51 uncaught-error Error can be thrown here, and nothing cat
 reflectedcalls.php:4:110 unproven-argument ReflectionClass::getAttributes takes class-string, but string is given, and the call fails or does nothing for the rest
 reflectedcalls.php:7:73 uncaught-error TypeError can be thrown here, and nothing catches or declares it
 reflectedcalls.php:8:63 uncaught-error Error can be thrown here, and nothing catches or declares it
+refusedbymethods.php:9:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+refusedbymethods.php:10:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+refusedbymethods.php:23:5 uncaught-error TypeError can be thrown here, and nothing catches or declares it
+refusedbymethods.php:34:5 unproven-call nothing shows that Imagick::setSamplingFactors accepts these arguments
+refusedbymethods.php:46:5 unproven-call nothing shows that ImagickDraw::polygon accepts these arguments
 refusedvalues.php:4:40 unproven-call nothing shows that file_put_contents accepts these arguments
 refusedvalues.php:7:27 unproven-call nothing shows that sodium_crypto_pwhash_str accepts these arguments
 refusedvalues.php:7:27 missing-throws-docblock RefusedValues\hashed can throw SodiumException, which it does not declare

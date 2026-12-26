@@ -8460,6 +8460,17 @@ hierarchyunion.php:26:5 unread-variable variable $either is never read
 hierarchyunion.php:27:5 unread-variable variable $family is never read
 hierarchyunion.php:21:1 void-without-effects Inspect\HierarchyUnion\joined returns nothing and has no effects
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+5:18 enforced \Imagick $image
+7:13 $image => Imagick
+7:13 $image->getFont() => string|false
+7:5 $font = $image->getFont() => string|false
+7:5 scope $image: Imagick
+8:14 \Imagick::getQuantumDepth() => array{quantumDepthLong: int<0, max>, quantumDepthString: non-falsy-string}
+8:5 $depth = \Imagick::getQuantumDepth() => array{quantumDepthLong: int<0, max>, quantumDepthString: non-falsy-string}
+8:5 scope $image: Imagick, $font: string|false
+imagickresults.php:7:5 unread-variable variable $font is never read
+imagickresults.php:8:5 unread-variable variable $depth is never read
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 51:22 $count => int<0, max>
 51:14 new Box($count) => InferredGeneralization\Box<int<0, max>>
 51:39 $list => list<5>
