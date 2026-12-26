@@ -1895,6 +1895,9 @@ unknownvalues.php:92:14 non-existent-class class Nope\Unknown does not exist
 unknownvalues.php:92:9 unread-variable variable $x is never read
 unknownvalues.php:98:33 invalid-return-statement ReturnsUnknown::b returns 'a', declared int
 unknownvalues.php:98:27 invalid-return-declaration UnknownReturns::b declares the return type int but returns 'a'
+unnamedparameters.php:12:14 mixed-argument-coercion argument #1 of Closure(callable(int): string): string expects callable(int): string, and nothing shows that callable is one
+unnamedparameters.php:13:12 mixed-argument-coercion argument $name of Closure(callable(int): string): string expects callable(int): string, and nothing shows that callable is one
+unnamedparameters.php:14:16 mixed-argument-coercion argument #2 of Closure(int, callable(int): string): string expects callable(int): string, and nothing shows that callable is one
 unreadarguments.php:9:20 uninitialized-property property UnreadArguments\Unread::$own has no default value and the constructor does not always set it
 unreadarguments.php:9:20 unwritten-property private property UnreadArguments\Unread::$own is never written
 unreadarguments.php:11:56 non-existent-class class Missing does not exist

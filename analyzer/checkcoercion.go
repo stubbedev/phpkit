@@ -10,7 +10,7 @@ import (
 )
 
 const (
-	msgMixedArgumentCoercion = "argument $%s of %s expects %s, and nothing shows that %s is one"
+	msgMixedArgumentCoercion = "argument %s of %s expects %s, and nothing shows that %s is one"
 	msgMixedReturnCoercion   = "%s returns %s, and nothing shows that it is the declared %s"
 	msgMixedPropertyCoercion = "property $%s expects %s, and nothing shows that %s is one"
 )
@@ -26,7 +26,7 @@ const (
 )
 
 func (a *Analyzer) coercedArgument(issue Issue) {
-	a.breach(MixedArgumentCoercion, issue.Span, msgMixedArgumentCoercion, issue.name, issue.subject, issue.types[0], issue.types[1])
+	a.breach(MixedArgumentCoercion, issue.Span, msgMixedArgumentCoercion, issue.parameter(), issue.subject, issue.types[0], issue.types[1])
 }
 
 func (a *Analyzer) coercesArgument(c callee, m pairing, declared types.Type) bool {

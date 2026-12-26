@@ -25,7 +25,7 @@ const (
 	msgUnprovenReturn  = "nothing shows that %s returns %s in the case where it returns %s"
 	msgUncaughtError   = "%s can be thrown here, and nothing catches or declares it"
 	msgUnprovenCall    = "nothing shows that %s accepts these arguments"
-	msgUnprovenPassed  = "nothing shows that %s can be called the way %s calls $%s, which is %s"
+	msgUnprovenPassed  = "nothing shows that %s can be called the way %s calls %s, which is %s"
 	msgUnprovenMember  = "nothing shows that %s names %s that exists"
 	msgUnprovenNew     = "nothing shows that a class %s names can be created with these arguments"
 	msgUnprovenSetter  = "%s::__set() does not have to make $%s a property that can be read"
@@ -432,7 +432,7 @@ func (a *Analyzer) provenCallable(c callee, passed Issue) {
 	}
 	signed := a.anyOf(want, func(atom types.Type) bool { return atom.Kind() == types.KindCallable && atom.HasSignature() })
 	if (signed || a.callsUnstated(c, passed.name)) && a.anyOf(given, signatureless) || a.anyOf(given, func(atom types.Type) bool { return a.hiddenFrom(c, atom) }) {
-		a.breach(UnprovenCall, passed.Span, msgUnprovenPassed, given, c.subject, passed.name, want)
+		a.breach(UnprovenCall, passed.Span, msgUnprovenPassed, given, c.subject, passed.parameter(), want)
 	}
 }
 

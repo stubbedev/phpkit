@@ -1404,6 +1404,7 @@ uninitializedobjects.php:11:70 uncaught-error ValueError can be thrown here, and
 unknownclass.php:6:17 non-existent-class class Not\Known does not exist
 unknownclass.php:8:16 unproven-member nothing shows that a class class-string<Not\Known> names can be created with these arguments
 unknownclass.php:12:5 uncaught-error Error can be thrown here, and nothing catches or declares it
+unnamedparameters.php:8:21 unproven-call nothing shows that callable can be called the way Closure(int, callable(int): string): string calls #2, which is callable(int): string
 unproven.php:17:13 unproven-write nothing shows that the readonly property App\Proof\Counter::$limit is not set yet
 unproven.php:46:5 unproven-call nothing shows that callable accepts these arguments
 unproven.php:47:5 unproven-call nothing shows that Closure accepts these arguments
