@@ -1,18 +1,72 @@
 <?php
 
-final class NamedStaticOffset
+use Symfony\Component\ErrorHandler\DebugClassLoader;
+
+/**
+ * @final
+ * @deprecated
+ * @internal since it is named
+ */
+class NamedAnnotations {}
+
+class NamedAncestor
 {
-    private static array $named = [];
-    private static array $namedMethods = [];
+    /** @final */
+    public const NAMED = 1;
 
-    public static function holdsArrays(string $name, mixed $value): bool
+    /** @final */
+    public $named;
+
+    /**
+     * @final
+     * @internal
+     */
+    public function named() {}
+
+    /**
+     * @param int $added
+     *
+     * @return int
+     */
+    public function widened()
     {
-        self::${$name}['class'] = $value;
-        self::${$name.'Methods'}['class']['method'] = [$value];
-        self::${$name}['class'] = self::${$name}['class'] ? self::${$name.'Methods'}['class'] + (array) self::${$name}['class'] : self::${$name.'Methods'}['class'];
-
-        return is_array(self::$named) && is_array(self::$namedMethods);
+        return 1;
     }
 }
 
-return array_all([null, true, 0, 1.5, 'text', [], ['a' => 1], new \stdClass(), STDIN], static fn (mixed $value): bool => NamedStaticOffset::holdsArrays('named', $value));
+class NamedDescendant extends NamedAncestor
+{
+    /** @final */
+    public const OWN = 1;
+
+    /** @final */
+    public $own;
+
+    /**
+     * @final Own.
+     * @internal Own.
+     */
+    public function own() {}
+
+    /**
+     * @param int $added
+     *
+     * @return int
+     */
+    public function ownWidened()
+    {
+        return 1;
+    }
+}
+
+$loader = new DebugClassLoader(static function (): void {});
+foreach ([NamedAnnotations::class, NamedAncestor::class, NamedDescendant::class] as $class) {
+    $loader->checkAnnotations(new ReflectionClass($class), $class);
+}
+$held = static fn (string $property): mixed => (new ReflectionProperty(DebugClassLoader::class, $property))->getValue();
+
+return array_all(['final', 'deprecated', 'internal'], static fn (string $property): bool => is_string($held($property)[NamedAnnotations::class]))
+    && array_all(
+        ['finalMethods', 'internalMethods', 'annotatedParameters', 'returnTypes', 'finalProperties', 'finalConstants'],
+        static fn (string $property): bool => count($held($property)[NamedAncestor::class]) === 1 && count($held($property)[NamedDescendant::class]) === 2,
+    );

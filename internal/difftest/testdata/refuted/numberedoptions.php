@@ -2,42 +2,24 @@
 
 declare(strict_types=1);
 
-final class NumberedOptions
-{
-    private const KNOWN = ['transport_sharing' => true];
+use GuzzleHttp\Handler\CurlHandler;
+use GuzzleHttp\Handler\StreamHandler;
+use GuzzleHttp\Psr7\DiagnosticValue;
 
-    public static function refused(array $options): string
-    {
-        foreach ($options as $name => $_) {
-            if (!isset(self::KNOWN[$name])) {
-                return self::escape((string) $name);
-            }
-        }
-
-        return '';
+$names = array_all([CurlHandler::class, StreamHandler::class], static function (string $handler): bool {
+    try {
+        new $handler([5 => 1]);
+    } catch (InvalidArgumentException $error) {
+        return str_ends_with($error->getMessage(), 'constructor option "5".');
     }
-
-    public static function refusedUncast(array $options): string
-    {
-        foreach ($options as $name => $_) {
-            if (!isset(self::KNOWN[$name])) {
-                return self::escape($name);
-            }
-        }
-
-        return '';
-    }
-
-    private static function escape(string $value): string
-    {
-        return $value;
-    }
-}
-
-try {
-    NumberedOptions::refusedUncast([5 => 1]);
 
     return false;
-} catch (\TypeError) {
-    return NumberedOptions::refused([5 => 1]) === '5';
+});
+
+try {
+    DiagnosticValue::escape(5);
+} catch (TypeError) {
+    return $names;
 }
+
+return false;

@@ -1,8 +1,20 @@
 <?php
 
-$server = stream_socket_server('tcp://127.0.0.1:0');
-$read = $except = [];
-$write = [$server];
-$selected = stream_select($read, $write, $except, 0, 0);
+use Symfony\Component\Process\Pipes\UnixPipes;
 
-return is_int($selected) && is_array($write) && $read === [] && $except === [];
+$written = static function (bool $full, mixed $input): ?array {
+    [$near, $far] = stream_socket_pair(STREAM_PF_UNIX, STREAM_SOCK_STREAM, 0);
+    stream_set_blocking($near, false);
+    while ($full && @fwrite($near, str_repeat('a', 65536))) {
+    }
+    $pipes = new UnixPipes(null, false, $input, false);
+    $pipes->pipes = [$near];
+    $left = (new ReflectionMethod($pipes, 'write'))->invoke($pipes);
+    fclose($far);
+
+    return $left === null ? null : array_map(static fn (mixed $pipe): bool => $pipe === $near, $left);
+};
+
+return $written(false, 'input') === null
+    && $written(true, 'input') === [true]
+    && $written(true, new ArrayIterator(['input'])) === [true];

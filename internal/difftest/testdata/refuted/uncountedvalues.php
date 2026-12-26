@@ -1,19 +1,14 @@
 <?php
 
-$refused = static function (Closure $call): bool {
+use Illuminate\Support\Str;
+
+return array_all(['pluralStudly' => 'array_pop', 'headline' => 'count', 'apa' => 'count'], static function (string $refusing, string $method): bool {
     try {
-        $call();
-    } catch (TypeError) {
-        return true;
+        Str::$method("\xff");
+    } catch (TypeError $error) {
+        return str_starts_with($error->getMessage(), $refusing . '(): Argument #1') && $error->getTrace()[0]['function'] === $method
+            || $error->getTrace()[0]['function'] === $refusing;
     }
 
     return false;
-};
-$split = false;
-for ($i = 0; null !== $part = $split[$i] ?? null; ++$i) {
-    return false;
-}
-
-return $refused(static fn () => count($split))
-    && $refused(static fn () => array_pop($split))
-    && $refused(static fn () => strlen([]));
+});

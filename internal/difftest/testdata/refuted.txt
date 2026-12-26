@@ -101,11 +101,6 @@ phpstan vendor/symfony/error-handler/DebugClassLoader.php 682 assign.propertyTyp
 phpstan vendor/symfony/error-handler/DebugClassLoader.php 723 assign.propertyType namedstaticoffset.php
 phpstan vendor/symfony/error-handler/ErrorRenderer/HtmlErrorRenderer.php 568 offsetAccess.notFound tokenizedcontext.php
 phpstan vendor/symfony/error-handler/ErrorRenderer/HtmlErrorRenderer.php 578 offsetAccess.notFound tokenizedcontext.php
-psalm vendor/symfony/error-handler/ErrorHandler.php 622 PossiblyInvalidMethodCall foundhandler.php
-psalm vendor/symfony/error-handler/ErrorHandler.php 633 PossiblyInvalidMethodCall foundhandler.php
-psalm vendor/symfony/error-handler/ErrorHandler.php 651 PossiblyInvalidMethodCall foundhandler.php
-psalm vendor/symfony/error-handler/Error/FatalError.php 52 MixedArrayAssignment rewrittenoffset.php
-psalm vendor/symfony/error-handler/Error/FatalError.php 54 MixedArrayAssignment rewrittenoffset.php
 psalm vendor/laravel/framework/src/Illuminate/Collections/Arr.php 312 InvalidReturnStatement closuredefault.php
 psalm vendor/laravel/framework/src/Illuminate/Collections/Arr.php 323 InvalidReturnStatement closuredefault.php
 psalm vendor/laravel/framework/src/Illuminate/Collections/Arr.php 333 InvalidReturnStatement closuredefault.php
@@ -186,7 +181,6 @@ psalm vendor/symfony/uid/UuidV8.php 21 InvalidClassConstantType uuidtype.php
 phpstan vendor/symfony/routing/Matcher/Dumper/CompiledUrlMatcherDumper.php 325 if.alwaysFalse hostvariables.php
 phpstan vendor/symfony/error-handler/DebugClassLoader.php 248 argument.type unregisteredloaders.php
 phpstan vendor/symfony/error-handler/DebugClassLoader.php 1302 offsetAccess.nonOffsetAccessible unreadableclosures.php
-phpstan vendor/symfony/error-handler/Error/FatalError.php 62 offsetAccess.nonOffsetAccessible unsetframes.php
 phpstan vendor/guzzlehttp/guzzle/src/Handler/CurlHandler.php 54 cast.useless numberedoptions.php
 phpstan vendor/guzzlehttp/guzzle/src/Handler/StreamHandler.php 164 cast.useless numberedoptions.php
 psalm vendor/guzzlehttp/guzzle/src/Handler/CurlHandler.php 54 RedundantCast numberedoptions.php
@@ -260,9 +254,6 @@ psalm vendor/laravel/framework/src/Illuminate/Support/Str.php 1076 PossiblyFalse
 psalm vendor/laravel/framework/src/Illuminate/Support/Str.php 1568 PossiblyFalseArgument uncountedvalues.php
 psalm vendor/laravel/framework/src/Illuminate/Support/Str.php 1635 PossiblyInvalidArrayAccess uncountedvalues.php
 psalm vendor/laravel/framework/src/Illuminate/Support/Str.php 1636 PossiblyInvalidArrayAssignment uncountedvalues.php
-psalm vendor/symfony/error-handler/DebugClassLoader.php 1232 PossiblyInvalidArrayAccess uncountedvalues.php
-psalm vendor/symfony/error-handler/DebugClassLoader.php 1244 PossiblyInvalidArrayAccess uncountedvalues.php
-psalm vendor/symfony/error-handler/DebugClassLoader.php 1448 PossiblyFalseArgument uncountedvalues.php
 psalm vendor/symfony/finder/Glob.php 53 InvalidOperand addedflags.php
 psalm vendor/symfony/finder/Glob.php 61 InvalidOperand addedflags.php
 psalm vendor/symfony/finder/Glob.php 63 InvalidOperand addedflags.php
@@ -525,3 +516,12 @@ psalm vendor/symfony/routing/Loader/Configurator/Traits/AddTrait.php 37 Inaccess
 psalm vendor/symfony/error-handler/Resources/views/traces.html.php 41 EmptyArrayAccess vendorframes.php
 psalm vendor/symfony/console/Helper/QuestionHelper.php 214 ArgumentTypeCoercion printedchoices.php
 psalm vendor/laravel/framework/src/Illuminate/Support/Str.php 1133 PossiblyNullArrayAccess characterpools.php
+psalm vendor/symfony/error-handler/ErrorHandler.php 622 PossiblyInvalidMethodCall fatalhandlers.php
+psalm vendor/symfony/error-handler/ErrorHandler.php 633 PossiblyInvalidMethodCall fatalhandlers.php
+psalm vendor/symfony/error-handler/ErrorHandler.php 651 PossiblyInvalidMethodCall fatalhandlers.php
+psalm vendor/symfony/error-handler/Error/FatalError.php 52 MixedArrayAssignment tracedframes.php
+psalm vendor/symfony/error-handler/Error/FatalError.php 54 MixedArrayAssignment tracedframes.php
+phpstan vendor/symfony/error-handler/Error/FatalError.php 62 offsetAccess.nonOffsetAccessible tracedframes.php
+psalm vendor/symfony/error-handler/DebugClassLoader.php 1232 PossiblyInvalidArrayAccess unreadableclosures.php
+psalm vendor/symfony/error-handler/DebugClassLoader.php 1244 PossiblyInvalidArrayAccess unreadableclosures.php
+psalm vendor/symfony/error-handler/DebugClassLoader.php 1448 PossiblyFalseArgument unsplittabletags.php

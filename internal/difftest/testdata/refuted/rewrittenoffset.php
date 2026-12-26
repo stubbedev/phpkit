@@ -1,15 +1,21 @@
 <?php
 
-$rewrites = static function (mixed $event): bool {
-    try {
-        @$event['method'] = 'on';
-    } catch (\Error) {
-        return true;
-    }
-    $event['method'] = 'on' . $event['method'];
-    $event['method'] = '__invoke';
+use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\EventDispatcher\DependencyInjection\RegisterListenersPass;
+use Symfony\Component\EventDispatcher\EventDispatcher;
 
-    return $event['method'] === '__invoke';
-};
+final class RewrittenListener
+{
+    public function onKept(): void {}
 
-return array_all([null, false, true, 1, 1.5, '', 'event', [], ['method' => 1], new \ArrayObject(), new \stdClass(), static fn () => 1], $rewrites);
+    public function __invoke(): void {}
+}
+
+$container = new ContainerBuilder();
+$container->register('event_dispatcher', EventDispatcher::class);
+$container->register('rewritten', RewrittenListener::class)
+    ->addTag('kernel.event_listener', ['event' => 'kept'])
+    ->addTag('kernel.event_listener', ['event' => 'app.other_event']);
+(new RegisterListenersPass())->process($container);
+
+return array_map(static fn (array $call): string => $call[1][1][1], $container->getDefinition('event_dispatcher')->getMethodCalls()) === ['onKept', '__invoke'];

@@ -1,13 +1,14 @@
 <?php
 
-$options = ['json' => 1, 'decode' => 'gzip'];
-if (isset($options['json'])) {
-    $options['conditional']['type'] = 'a';
-}
-$kept = false;
-if (isset($options['decode']) && is_string($options['decode'])) {
-    $options['conditional'] = [];
-    $kept = is_string($options['decode']);
-}
+use GuzzleHttp\Client;
+use GuzzleHttp\Handler\MockHandler;
+use GuzzleHttp\Psr7\Response;
 
-return $kept;
+$others = [[], ['json' => ['a' => 1]], ['form_params' => ['a' => 1]], ['multipart' => []], ['headers' => ['X-Own' => 'a']]];
+
+return array_all($others, static function (array $other): bool {
+    $handler = new MockHandler([new Response()]);
+    (new Client(['handler' => $handler]))->request('POST', 'http://localhost/', $other + ['decode_content' => 'br']);
+
+    return $handler->getLastRequest()->getHeader('Accept-Encoding') === ['br'];
+});

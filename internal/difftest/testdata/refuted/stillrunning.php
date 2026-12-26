@@ -1,19 +1,14 @@
 <?php
 
-$running = static function (mixed $given, CurlHandle ...$handles): mixed {
-    $multi = curl_multi_init();
-    foreach ($handles as $handle) {
-        curl_multi_add_handle($multi, $handle);
-    }
-    curl_multi_exec($multi, $given);
+use GuzzleHttp\Handler\CurlMultiHandler;
 
-    return $given;
-};
-$typed = new class {
-    public int $active = 0;
-};
-curl_multi_exec(curl_multi_init(), $typed->active);
+$handler = new CurlMultiHandler();
+$active = new ReflectionProperty($handler, 'active');
+$execute = new ReflectionMethod($handler, 'executeMulti');
+$idle = $execute->invoke($handler) === CURLM_OK && $active->getValue($handler) === 0;
 
-return array_all([null, false, 1.5, 'text', '7', 9], static fn (mixed $given): bool => $running($given) === 0
-        && $running($given, curl_init('http://127.0.0.1:1/')) === 1)
-    && $typed->active === 0;
+$transfer = curl_init('http://127.0.0.1:1/');
+curl_multi_add_handle((new ReflectionMethod($handler, 'getMultiHandle'))->invoke($handler), $transfer);
+$busy = $execute->invoke($handler) === CURLM_OK && $active->getValue($handler) === 1;
+
+return $idle && $busy && (string) $active->getType() === 'int';
