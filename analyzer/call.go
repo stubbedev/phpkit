@@ -951,7 +951,7 @@ func (a *Analyzer) invoke(c callee, args []argument, at ast.Span) (types.Type, [
 				a.provenCallable(c, issue)
 				if stated := a.statedOpaquely(c, m.param.name, want); !stated.IsNil() {
 					issue.types[0] = stated
-					a.shortCallback(issue)
+					a.shortCallbacks(issue)
 				}
 				a.overfedCallback(c, issue)
 				if expected := a.coercedTo(c, m, a.statedCallback(c, m.param.name, want, m.arg.typ), binds); !expected.IsNil() {

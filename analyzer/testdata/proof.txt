@@ -1500,6 +1500,10 @@ scopes.php:15:5 unused-pure-result calling bind on its own has no effect: it is 
 scopes.php:15:5 unproven-call nothing shows that Closure::bind accepts these arguments
 scopes.php:16:5 unused-pure-result calling bind on its own has no effect: it is pure and its result is not used
 scopes.php:18:5 unproven-call nothing shows that Closure::call accepts these arguments
+senttophp.php:8:46 unproven-offset nothing shows that the offset 'a' exists on array<string, callable(string, int): bool>
+senttophp.php:10:39 too-many-arguments is_string expects at most 1 arguments, 2 given
+senttophp.php:11:44 too-many-arguments is_string expects at most 1 arguments, 2 given
+senttophp.php:12:42 too-many-arguments is_string expects at most 1 arguments, 2 given
 sharedresources.php:10:9 missing-throws-docblock SharedResources\open can throw RuntimeException, which it does not declare
 sharedresources.php:20:12 invalid-argument argument $stream of fwrite expects resource, closed-resource given
 sharedresources.php:28:12 invalid-argument argument $stream of fwrite expects resource, closed-resource given

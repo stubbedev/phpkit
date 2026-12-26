@@ -66,7 +66,7 @@ func (a *Analyzer) statedCallback(c callee, param string, declared, given types.
 }
 
 func (a *Analyzer) statedOpaquely(c callee, param string, declared types.Type) types.Type {
-	if !a.builtin(c) || !a.anyOf(declared, opaqueCallable) {
+	if !a.builtin(c) || !a.anyOf(declared, a.opaqueThroughout) {
 		return types.Type{}
 	}
 	stated := statedType(builtinMethod{c.subject.class, c.subject.name}, param)
@@ -76,10 +76,32 @@ func (a *Analyzer) statedOpaquely(c callee, param string, declared types.Type) t
 	return a.arena.Import(stated)
 }
 
-func (a *Analyzer) shortCallback(passed Issue) {
+func (a *Analyzer) opaqueThroughout(atom types.Type) bool {
+	if !isArray(atom) {
+		return opaqueCallable(atom)
+	}
+	_, item := a.keyValue(atom)
+	return a.anyOf(item, a.opaqueThroughout)
+}
+
+func (a *Analyzer) shortCallbacks(passed Issue) {
 	sent, given := passed.types[0], passed.types[1]
-	if sent.Kind() != types.KindCallable || given.Kind() != types.KindCallable || !given.HasSignature() || given.Len() >= sentTo(sent) {
+	if !a.allOf(sent, isArray) || !a.allOf(given, isArray) {
+		a.shortCallback(sent, given, passed)
 		return
+	}
+	_, item := a.keyValue(sent)
+	_, callbacks := a.keyValue(given)
+	for callback := range callbacks.Atoms() {
+		if a.shortCallback(item, callback, passed) {
+			return
+		}
+	}
+}
+
+func (a *Analyzer) shortCallback(sent, given types.Type, passed Issue) (reported bool) {
+	if sent.Kind() != types.KindCallable || given.Kind() != types.KindCallable || !given.HasSignature() || given.Len() >= sentTo(sent) {
+		return false
 	}
 	params := make([]types.Type, sent.Len())
 	for i := range params {
@@ -87,13 +109,17 @@ func (a *Analyzer) shortCallback(passed Issue) {
 			params[i] = a.arena.Param(types.ParamSpec{Type: given.At(i).ParamType()})
 		}
 	}
-	passed.types[0] = a.arena.Callable(types.CallableSpec{Signature: true, Params: params, Return: sent.Return()})
-	code, rejected := a.argumentCode(passed.types[0], given)
+	called := a.arena.Callable(types.CallableSpec{Signature: true, Params: params, Return: sent.Return()})
+	code, rejected := a.argumentCode(called, given)
 	if !rejected {
-		return
+		return false
+	}
+	if passed.types[0] == sent {
+		passed.types[0] = called
 	}
 	passed.Code = code
 	a.report(passed)
+	return true
 }
 
 func (a *Analyzer) leavesUnstated(declared, given types.Type) bool {

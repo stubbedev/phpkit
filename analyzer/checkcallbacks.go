@@ -9,15 +9,25 @@ import (
 
 const msgCallbackTakesReference = "argument %s of %s takes parameter #%d by reference, but may be called with a value"
 
-// overfedCallback reports a builtin that is passed to another as a callback
+// overfedCallback reports a builtin that is passed to a function as a callback
 // and called with more arguments than it takes: PHP throws for builtins, while
 // functions written in PHP ignore the rest.
 func (a *Analyzer) overfedCallback(c callee, passed Issue) {
-	if !a.reports(codes(TooManyArguments)) || !a.builtin(c) {
+	if a.reports(codes(TooManyArguments)) && (a.builtin(c) || a.infersFromValidParts() || a.enabled.has(UncaughtError)) {
+		a.overfeeding(passed.types[0], passed.types[1], passed.Span)
+	}
+}
+
+func (a *Analyzer) overfeeding(wanted, given types.Type, at ast.Span) {
+	if a.allOf(wanted, isArray) && a.allOf(given, isArray) {
+		_, item := a.keyValue(wanted)
+		if _, callbacks := a.keyValue(given); a.anyOf(item, types.Type.HasSignature) {
+			a.overfeeding(item, callbacks, at)
+		}
 		return
 	}
-	for atom := range passed.types[1].Atoms() {
-		if n, ok := a.sentArity(passed.types[0], atom, passed.Span); ok && n.given > n.allowed {
+	for atom := range given.Atoms() {
+		if n, ok := a.sentArity(wanted, atom, at); ok && n.given > n.allowed {
 			a.checkArity(n)
 		}
 	}

@@ -275,6 +275,9 @@ func (a *Analyzer) iterate(t types.Type) (types.Type, types.Type) {
 }
 
 func (a *Analyzer) accepts(declared, given types.Type) acceptance {
+	if a.infersFromValidParts() && a.overfeedsItem(declared, given) {
+		return acceptsNone
+	}
 	if a.infersFromValidParts() && !isUnknown(declared) && a.anyOf(given, mayRefuseArguments) {
 		declared = a.expand(declared)
 		others := a.filter(given, func(atom types.Type) bool { return !mayRefuseArguments(atom) || !overfeeds(declared, atom) })
@@ -287,6 +290,18 @@ func (a *Analyzer) accepts(declared, given types.Type) acceptance {
 		}
 	}
 	return a.acceptsNamed(declared, given)
+}
+
+func (a *Analyzer) overfeedsItem(declared, given types.Type) bool {
+	if !a.anyOf(declared, isArray) || !a.anyOf(given, isArray) || !a.allOf(declared, func(atom types.Type) bool { return isArray(atom) || scalarOrNull(atom) }) {
+		return false
+	}
+	_, wanted := a.keyValue(declared)
+	if !a.anyOf(wanted, types.Type.HasSignature) {
+		return false
+	}
+	_, items := a.keyValue(given)
+	return a.anyOf(items, func(item types.Type) bool { return mayRefuseArguments(item) && overfeeds(wanted, item) })
 }
 
 func mayRefuseArguments(t types.Type) bool {

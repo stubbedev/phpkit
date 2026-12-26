@@ -1433,6 +1433,26 @@ repeatedloops.php:48:13 mixed-assignment $x takes a value whose type is unknown
 repeatedloops.php:61:20 non-existent-class class Nope\Emoji does not exist
 repeatedloops.php:63:9 unreachable-code code after foreach is unreachable
 repeatedloops.php:75:18 non-existent-class class Nope\Emoji does not exist
+replacedeach.php:6:85 invalid-argument argument $pattern of preg_replace_callback_array expects array<string, callable(array<mixed>): string>, array{'/a/': callable(): string} given
+replacedeach.php:6:50 possibly-invalid-return-statement ReplacedEach\none returns array|string|null, declared string|null
+replacedeach.php:8:57 possibly-invalid-return-statement ReplacedEach\noneClosure returns array|string|null, declared string|null
+replacedeach.php:9:38 possibly-invalid-return-statement ReplacedEach\arrow returns array|string|null, declared string|null
+replacedeach.php:11:51 possibly-invalid-return-statement ReplacedEach\whole returns array|string|null, declared string|null
+replacedeach.php:13:51 possibly-invalid-return-statement ReplacedEach\keyed returns array|string|null, declared string|null
+replacedeach.php:15:88 invalid-argument argument $callback of preg_replace_callback expects callable(array<string>): string, callable(): string given
+replacedeach.php:18:98 invalid-argument argument $pattern of preg_replace_callback_array expects array<string, callable(array<mixed>): string>, array{'/a/': callable(array<string>): string, '/b/': callable(): string} given
+replacedeach.php:18:63 possibly-invalid-return-statement ReplacedEach\both returns array|string|null, declared string|null
+replacedeach.php:20:84 invalid-argument argument $pattern of preg_replace_callback_array expects array<string, callable(array<mixed>): string>, array<string, callable(): string> given
+replacedeach.php:20:49 possibly-invalid-return-statement ReplacedEach\given returns array|string|null, declared string|null
+replacedeach.php:22:54 possibly-invalid-return-statement ReplacedEach\givenWhole returns array|string|null, declared string|null
+replacedeach.php:23:38 possibly-invalid-return-statement ReplacedEach\named returns array|string|null, declared string|null
+replacedeach.php:25:86 invalid-argument argument $pattern of preg_replace_callback_array expects array<string, callable(array<mixed>): string>, array{'/a/': callable(): int} given
+replacedeach.php:25:51 possibly-invalid-return-statement ReplacedEach\other returns array|string|null, declared string|null
+replacedeach.php:27:87 mixed-argument-coercion argument $pattern of preg_replace_callback_array expects array<string, callable(array<mixed>): string>, and nothing shows that array<string, callable> is one
+replacedeach.php:27:52 possibly-invalid-return-statement ReplacedEach\unsigned returns array|string|null, declared string|null
+replacedeach.php:31:51 invalid-argument argument $fs of ReplacedEach\takesEach expects array<string, callable(string, int): bool>, array{a: callable(string): bool} given
+replacedeach.php:33:49 invalid-argument argument $fs of ReplacedEach\takesEach expects array<string, callable(string, int): bool>, array<string, callable(string): bool> given
+replacedeach.php:35:49 invalid-argument argument $fs of ReplacedEach\takesEach expects array<string, callable(string, int): bool>, array<string, callable(string): int> given
 returnedclosures.php:13:1 missing-type-arguments ReturnedClosures\typed has parameter $promise with generic ReturnedClosures\Promise but no type arguments
 returnedclosures.php:16:9 invalid-return-statement function returns ReturnedClosures\Promise<mixed>, declared ReturnedClosures\Promise<string>
 returnedclosures.php:15:54 mixed-return-coercion function returns ReturnedClosures\Promise<mixed>, and nothing shows that it is the declared ReturnedClosures\Promise<string>
@@ -1477,6 +1497,18 @@ reusedkeys.php:56:5 mixed-array-access offset string accessed on mixed
 reusedkeys.php:57:5 mixed-array-access offset 'a' accessed on mixed
 ruledoutkeys.php:10:26 redundant-condition !array_key_exists($key, $values) is always true
 ruledoutkeys.php:24:12 redundant-condition !key_exists($key, $values) is always true
+sentcallbacks.php:21:39 too-many-arguments is_string expects at most 1 arguments, 2 given
+sentcallbacks.php:22:44 invalid-argument argument $f of SentCallbacks\takes expects callable(string, int): bool, 'strlen' given
+sentcallbacks.php:23:44 too-many-arguments is_string expects at most 1 arguments, 2 given
+sentcallbacks.php:24:53 too-many-arguments is_string expects at most 1 arguments, 2 given
+sentcallbacks.php:25:55 too-many-arguments is_string expects at most 1 arguments, 2 given
+sentcallbacks.php:26:62 too-many-arguments is_string expects at most 1 arguments, 2 given
+sentcallbacks.php:27:44 too-many-arguments is_string expects at most 1 arguments, 2 given
+sentcallbacks.php:28:42 too-many-arguments is_string expects at most 1 arguments, 2 given
+sentcallbacks.php:29:49 too-many-arguments is_string expects at most 1 arguments, 2 given
+sentcallbacks.php:36:55 invalid-argument argument $f of SentCallbacks\takes expects callable(string, int): bool, callable(string): bool given
+sentcallbacks.php:40:59 invalid-argument argument $f of SentCallbacks\takes expects callable(string, int): bool, callable(): bool given
+sentcallbacks.php:41:42 invalid-argument argument $f of SentCallbacks\takes expects callable(string, int): bool, 'str_contains' given
 spreadkeys.php:19:14 invalid-array-unpacking unpacking iterable<App\SpreadKeys\Key, int> into an array, which may have keys that are neither int nor string
 spreadkeys.php:19:29 invalid-array-unpacking unpacking iterable<int> into an array, which may have keys that are neither int nor string
 spreadkeys.php:19:44 invalid-array-unpacking unpacking Traversable<float, int> into an array, which may have keys that are neither int nor string
