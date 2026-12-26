@@ -10,15 +10,17 @@ import (
 var interned = kinds(KindIntLit, KindStringLit, KindClassStringLit)
 
 func Equal(x, y Type) bool {
-	if x.a == y.a {
-		if x.id == y.id {
-			return true
-		}
-		if k := x.Kind(); k == y.Kind() && interned.has(k) {
-			return false
-		}
+	if idsTell(x, y) {
+		return x.id == y.id
 	}
 	return Compare(x, y) == 0
+}
+
+// idsTell tells whether two types are equal only when they have the same ID, as those
+// of one arena are unless they hold something that Compare leaves out or finds equal
+// to something else.
+func idsTell(x, y Type) bool {
+	return x.a == y.a && (x.id == y.id || (x.n().flags|y.n().flags)&alikeFlags == 0)
 }
 
 func Compare(x, y Type) int {

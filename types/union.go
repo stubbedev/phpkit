@@ -486,7 +486,7 @@ func (a *Arena) join(j joining, x Type) (Type, bool) {
 		if (rel.within|same|1<<KindMixed)&(1<<k) == 0 || a.unlike(j, x.id, id) {
 			continue
 		}
-		if k == KindMixed && everything(a.Type(id)) || k == xk && same != 0 && Compare(a.Type(id), x) == 0 || rel.within.has(k) && ny.flags&flagTemplate == 0 && a.contains(id, x.id) {
+		if k == KindMixed && everything(a.Type(id)) || k == xk && same != 0 && Equal(a.Type(id), x) || rel.within.has(k) && ny.flags&flagTemplate == 0 && a.contains(id, x.id) {
 			a.scratch[mark+i] = a.absorbed(a.Type(id), x).id
 			return x, false
 		}

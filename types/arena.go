@@ -218,14 +218,17 @@ func (a *Arena) same(x, y node) bool {
 }
 
 func (a *Arena) inherited(n node) flag {
-	if n.kind == KindTemplate {
-		return flagTemplate
+	var held flag
+	switch {
+	case n.kind == KindTemplate:
+		return flagTemplate | a.nodes[n.e].flags&flagAlike
+	case n.kind == KindFloatLit, n.kind == KindMixed && n.e != 0, n.kind == KindCallable && n.b|n.e != 0:
+		held = flagAlike
 	}
 	f := layouts[n.kind]
 	if f&(typeA|typeB|typeE|listCD) == 0 {
-		return 0
+		return held
 	}
-	var held flag
 	if f.has(typeA) {
 		held |= a.nodes[n.a].flags
 	}
@@ -284,7 +287,7 @@ func (a *Arena) add(n node) Type {
 
 func (a *Arena) weighed(n node, weight int) Type {
 	n.weight = uint16(weight)
-	n.flags = n.flags&^flagTemplate | a.inherited(n)
+	n.flags = n.flags&^(flagTemplate|flagAlike) | a.inherited(n)
 	if loadDenom*len(a.nodes) >= loadNumer*len(a.seen) {
 		a.rehash()
 	}

@@ -15,3 +15,5 @@ func (a *Arena) SharedInScratch(x, y Type, exactly bool) Type {
 }
 
 const SharedAfter = sharedAfter
+
+var IDsTell = idsTell

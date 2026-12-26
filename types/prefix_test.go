@@ -85,6 +85,7 @@ func TestPrefixIsNoPartOfTheType(t *testing.T) {
 			{a.Array(held, held, types.MaybeEmpty), a.Array(plain, plain, types.MaybeEmpty)},
 			{a.Named(selfClass, types.Exact, held), a.Named(selfClass, types.Exact, plain)},
 			{a.Intersection(held, held), a.Intersection(plain, plain)},
+			{a.Template(selfClass, templateOwner, held), a.Template(selfClass, templateOwner, plain)},
 		} {
 			if nested.held != nested.plain {
 				t.Errorf(errPrefixNested, c[0], nested.held)
