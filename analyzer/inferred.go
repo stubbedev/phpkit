@@ -90,9 +90,10 @@ func (i *inferences) borrow(asking *Analyzer) *Analyzer {
 }
 
 func (i *inferences) giveBack(spare *Analyzer) {
+	spare.leaveFile()
+	spare.inferred = inferring{}
 	i.lock.Lock()
 	defer i.lock.Unlock()
-	spare.inferred = inferring{}
 	i.spare = append(i.spare, spare)
 }
 

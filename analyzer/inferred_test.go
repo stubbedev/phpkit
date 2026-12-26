@@ -4,10 +4,12 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"sync"
 	"testing"
+	"weak"
 
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/ast"
@@ -103,6 +105,26 @@ func TestUndeclaredFromAnywhere(t *testing.T) {
 		}
 		asking.Wait()
 	}
+}
+
+func TestTreesInferredFromAreLetGo(t *testing.T) {
+	var a *analyzer.Analyzer
+	var paths []string
+	var trees []weak.Pointer[ast.File]
+	t.Run(undeclaredProject, func(t *testing.T) {
+		cb, files := codextest.Load(t, filepath.Join(testdata, undeclaredProject))
+		a = analyzer.New(cb, inferring(nil))
+		for _, f := range files {
+			a.File(f.Input())
+			paths, trees = append(paths, f.Path), append(trees, weak.Make(f.Tree))
+		}
+	})
+	for i, tree := range trees {
+		if isHeld(tree) {
+			t.Errorf(errTree, paths[i])
+		}
+	}
+	runtime.KeepAlive(a)
 }
 
 func TestUndeclaredChange(t *testing.T) {

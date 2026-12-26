@@ -464,12 +464,16 @@ func TestTreeOfAnalysedFileIsLetGo(t *testing.T) {
 			analysing.File(in)
 			a, tree = analysing, weak.Make(in.Tree)
 		})
-		for range collections {
-			runtime.GC()
-		}
-		if tree.Value() != nil {
+		if isHeld(tree) {
 			t.Errorf(errTree, c[0])
 		}
 		runtime.KeepAlive(a)
 	}
+}
+
+func isHeld(tree weak.Pointer[ast.File]) bool {
+	for range collections {
+		runtime.GC()
+	}
+	return tree.Value() != nil
 }
