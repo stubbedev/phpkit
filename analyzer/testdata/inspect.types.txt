@@ -2145,9 +2145,9 @@ builtinresults.php:9:1 missing-iterable-value-type BuiltinResults\results return
 321:28 $headers => list<string>
 322:17 $carry => 'a'|'x'
 322:9 $seen = $carry => 'a'|'x'
-322:9 scope $carry: 'a'|'x', $header: string
+322:9 scope $header: string, $carry: 'a'|'x'
 323:16 'x' => 'x'
-323:9 scope $carry: 'a'|'x', $header: string, $seen: 'a'|'x'
+323:9 scope $header: string, $carry: 'a'|'x', $seen: 'a'|'x'
 321:38 static function ($carry, $header) {
         $seen = $carry;
         return 'x';
@@ -2960,20 +2960,20 @@ callableorigins.php:39:9 unread-variable variable $literals is never read
 32:13 $chunk => array{}
 32:21 $iterator => Iterator
 32:5 $append($chunk, $iterator) => mixed
-32:5 scope $declared: callable(int &$x): void, $iterator: Iterator, $append: Closure(array &$chunk, Iterator $from): mixed, $chunk: array{}
+32:5 scope $declared: callable(int &$x): void, $iterator: Iterator, $chunk: array{}, $append: Closure(array &$chunk, Iterator $from): mixed
 33:17 $chunk => mixed
 33:5 $appended = $chunk => mixed
-33:5 scope $declared: callable(int &$x): void, $iterator: Iterator, $append: Closure(array &$chunk, Iterator $from): mixed, $chunk: mixed
+33:5 scope $declared: callable(int &$x): void, $iterator: Iterator, $chunk: mixed, $append: Closure(array &$chunk, Iterator $from): mixed
 34:15 1 => 1
 34:5 $number = 1 => 1
-34:5 scope $declared: callable(int &$x): void, $iterator: Iterator, $append: Closure(array &$chunk, Iterator $from): mixed, $chunk: mixed, $appended: mixed
+34:5 scope $declared: callable(int &$x): void, $iterator: Iterator, $chunk: mixed, $append: Closure(array &$chunk, Iterator $from): mixed, $appended: mixed
 35:5 $declared => callable(int &$x): void
 35:15 $number => 1
 35:5 $declared($number) => void
-35:5 scope $declared: callable(int &$x): void, $iterator: Iterator, $append: Closure(array &$chunk, Iterator $from): mixed, $chunk: mixed, $appended: mixed, $number: 1
+35:5 scope $declared: callable(int &$x): void, $iterator: Iterator, $chunk: mixed, $append: Closure(array &$chunk, Iterator $from): mixed, $appended: mixed, $number: 1
 36:16 $number => mixed
 36:5 $written = $number => mixed
-36:5 scope $declared: callable(int &$x): void, $iterator: Iterator, $append: Closure(array &$chunk, Iterator $from): mixed, $chunk: mixed, $appended: mixed, $number: mixed
+36:5 scope $declared: callable(int &$x): void, $iterator: Iterator, $chunk: mixed, $append: Closure(array &$chunk, Iterator $from): mixed, $appended: mixed, $number: mixed
 49:5 $each => callable(callable(CallableValueRow, int): void): void
 50:18 $row => CallableValueRow
 50:24 $index => int
@@ -3124,9 +3124,9 @@ callables.php:53:9 unread-variable variable $ran is never read
 46:28 enforced int $n
 47:18 $recursive => Closure
 47:9 $again = $recursive => Closure
-47:9 scope $recursive: Closure, $n: int
+47:9 scope $n: int, $recursive: Closure
 49:16 $n => int
-49:9 scope $recursive: Closure, $n: int, $again: Closure
+49:9 scope $n: int, $recursive: Closure, $again: Closure
 46:18 function (int $n) use (&$recursive): int {
         $again = $recursive;
 
@@ -11094,11 +11094,11 @@ language.php:645:1 void-without-effects Inspect\Language\concatenations returns 
 107:9 $this => $this(LentProperties\Stack)
 107:9 $this->a => list<int>
 107:9 scope $this: $this(LentProperties\Stack)
-107:9 paths $this->b: non-empty-list<int>, $this->s: string, $this->a: list<int>
+107:9 paths $this->a: list<int>, $this->b: non-empty-list<int>, $this->s: string
 108:9 $this => $this(LentProperties\Stack)
 108:9 $this->b => non-empty-list<int>
 108:9 scope $this: $this(LentProperties\Stack)
-108:9 paths $this->b: non-empty-list<int>, $this->s: string, $this->a: list<int>
+108:9 paths $this->a: list<int>, $this->b: non-empty-list<int>, $this->s: string
 113:13 $this => $this(LentProperties\Stack)
 113:13 $this->a => list<int>
 113:26 [] => array{}
@@ -11437,11 +11437,11 @@ language.php:645:1 void-without-effects Inspect\Language\concatenations returns 
 272:13 $this => $this(LentProperties\Destructures)
 272:13 $this->a => non-empty-list<int>
 272:13 scope $this: $this(LentProperties\Destructures)
-272:13 paths $this->a: non-empty-list<int>, $this->n: 1
+272:13 paths $this->n: 1, $this->a: non-empty-list<int>
 273:13 $this => $this(LentProperties\Destructures)
 273:13 $this->n => 1
 273:13 scope $this: $this(LentProperties\Destructures)
-273:13 paths $this->a: non-empty-list<int>, $this->n: 1
+273:13 paths $this->n: 1, $this->a: non-empty-list<int>
 270:48 scope $this: $this(LentProperties\Destructures)
 270:48 paths $this->n: 1, $this->a: non-empty-list<int>
 270:9 scope $this: $this(LentProperties\Destructures)
@@ -11755,13 +11755,13 @@ lentproperties.php:273:13 unused-expression the result of this expression is not
 166:13 $this->closureKept() => Closure
 166:13 enforced $this->closureKept()
 166:13 scope $this: $this(LentThroughCalls\More), $s: LentThroughCalls\Sink
-166:13 paths $this->n: int<min, -1>|int<1, max>, $this->a: non-empty-list<int>
+166:13 paths $this->a: non-empty-list<int>, $this->n: int<min, -1>|int<1, max>
 167:13 $this => $this(LentThroughCalls\More)
 167:13 $this->a => list<int>
 167:13 scope $this: $this(LentThroughCalls\More), $s: LentThroughCalls\Sink
 167:13 paths $this->n: int<min, -1>|int<1, max>
 165:30 scope $this: $this(LentThroughCalls\More), $s: LentThroughCalls\Sink
-165:30 paths $this->n: int<min, -1>|int<1, max>, $this->a: non-empty-list<int>
+165:30 paths $this->a: non-empty-list<int>, $this->n: int<min, -1>|int<1, max>
 165:9 scope $this: $this(LentThroughCalls\More), $s: LentThroughCalls\Sink
 165:9 paths $this->n: int<min, -1>|int<1, max>
 169:13 $this => $this(LentThroughCalls\More)
@@ -11772,13 +11772,13 @@ lentproperties.php:273:13 unused-expression the result of this expression is not
 170:13 $this->nested() => bool
 170:13 enforced $this->nested()
 170:13 scope $this: $this(LentThroughCalls\More), $s: LentThroughCalls\Sink
-170:13 paths $this->n: int<min, -1>|int<1, max>, $this->a: non-empty-list<int>
+170:13 paths $this->a: non-empty-list<int>, $this->n: int<min, -1>|int<1, max>
 171:13 $this => $this(LentThroughCalls\More)
 171:13 $this->a => list<int>
 171:13 scope $this: $this(LentThroughCalls\More), $s: LentThroughCalls\Sink
-171:13 paths $this->n: int<min, -1>|int<1, max>, $this->a: list<int>
+171:13 paths $this->a: list<int>, $this->n: int<min, -1>|int<1, max>
 169:30 scope $this: $this(LentThroughCalls\More), $s: LentThroughCalls\Sink
-169:30 paths $this->n: int<min, -1>|int<1, max>, $this->a: non-empty-list<int>
+169:30 paths $this->a: non-empty-list<int>, $this->n: int<min, -1>|int<1, max>
 169:9 scope $this: $this(LentThroughCalls\More), $s: LentThroughCalls\Sink
 169:9 paths $this->n: int<min, -1>|int<1, max>
 173:13 $this => $this(LentThroughCalls\More)
@@ -11789,15 +11789,15 @@ lentproperties.php:273:13 unused-expression the result of this expression is not
 174:13 $this->named() => bool
 174:13 enforced $this->named()
 174:13 scope $this: $this(LentThroughCalls\More), $s: LentThroughCalls\Sink
-174:13 paths $this->n: int<min, -1>|int<1, max>, $this->a: non-empty-list<int>
+174:13 paths $this->a: non-empty-list<int>, $this->n: int<min, -1>|int<1, max>
 175:13 $this => $this(LentThroughCalls\More)
 175:13 $this->a => list<int>
 175:13 scope $this: $this(LentThroughCalls\More), $s: LentThroughCalls\Sink
-175:13 paths $this->n: int<min, -1>|int<1, max>, $this->a: list<int>
+175:13 paths $this->a: list<int>, $this->n: int<min, -1>|int<1, max>
 173:30 scope $this: $this(LentThroughCalls\More), $s: LentThroughCalls\Sink
-173:30 paths $this->n: int<min, -1>|int<1, max>, $this->a: non-empty-list<int>
+173:30 paths $this->a: non-empty-list<int>, $this->n: int<min, -1>|int<1, max>
 173:9 scope $this: $this(LentThroughCalls\More), $s: LentThroughCalls\Sink
-173:9 paths $this->n: int<min, -1>|int<1, max>, $this->a: list<int>
+173:9 paths $this->a: list<int>, $this->n: int<min, -1>|int<1, max>
 177:13 $this => $this(LentThroughCalls\More)
 177:13 $this->a => list<int>
 177:26 [] => array{}
@@ -11806,15 +11806,15 @@ lentproperties.php:273:13 unused-expression the result of this expression is not
 178:13 $this->sorted() => bool
 178:13 enforced $this->sorted()
 178:13 scope $this: $this(LentThroughCalls\More), $s: LentThroughCalls\Sink
-178:13 paths $this->n: int<min, -1>|int<1, max>, $this->a: non-empty-list<int>
+178:13 paths $this->a: non-empty-list<int>, $this->n: int<min, -1>|int<1, max>
 179:13 $this => $this(LentThroughCalls\More)
 179:13 $this->a => list<int>
 179:13 scope $this: $this(LentThroughCalls\More), $s: LentThroughCalls\Sink
-179:13 paths $this->n: int<min, -1>|int<1, max>, $this->a: list<int>
+179:13 paths $this->a: list<int>, $this->n: int<min, -1>|int<1, max>
 177:30 scope $this: $this(LentThroughCalls\More), $s: LentThroughCalls\Sink
-177:30 paths $this->n: int<min, -1>|int<1, max>, $this->a: non-empty-list<int>
+177:30 paths $this->a: non-empty-list<int>, $this->n: int<min, -1>|int<1, max>
 177:9 scope $this: $this(LentThroughCalls\More), $s: LentThroughCalls\Sink
-177:9 paths $this->n: int<min, -1>|int<1, max>, $this->a: list<int>
+177:9 paths $this->a: list<int>, $this->n: int<min, -1>|int<1, max>
 191:16 $this => $this(LentThroughCalls\Draining)
 191:16 $this->a => list<int>
 191:29 [] => array{}
@@ -13458,24 +13458,24 @@ modulo.php:19:5 unread-variable variable $seen is never read
 13:11 $payload['iv'] => string
 13:5 $iv = $payload['iv'] => string
 13:5 scope $payload: non-empty-array<string, mixed>, $item: 'value'
-13:5 paths $payload['iv']: string, $payload[$item]: string, $payload['value']: string, $is_string($payload[$item]): true
+13:5 paths $payload[$item]: string, $payload['iv']: string, $is_string($payload[$item]): true, $payload['value']: string
 14:14 $payload => non-empty-array<string, mixed>
 14:23 'value' => 'value'
 14:14 $payload['value'] => string
 14:5 $value = $payload['value'] => string
 14:5 scope $payload: non-empty-array<string, mixed>, $item: 'value', $iv: string
-14:5 paths $payload['iv']: string, $payload[$item]: string, $payload['value']: string, $is_string($payload[$item]): true
+14:5 paths $payload[$item]: string, $payload['iv']: string, $is_string($payload[$item]): true, $payload['value']: string
 15:12 $payload => non-empty-array<string, mixed>
 15:21 'mac' => 'mac'
 15:12 $payload['mac'] => mixed
 15:5 $mac = $payload['mac'] => mixed
 15:5 scope $payload: non-empty-array<string, mixed>, $item: 'value', $iv: string, $value: string
-15:5 paths $payload['iv']: string, $payload[$item]: string, $payload['value']: string, $is_string($payload[$item]): true
+15:5 paths $payload[$item]: string, $payload['iv']: string, $is_string($payload[$item]): true, $payload['value']: string
 16:12 $iv => string
 16:18 $value => string
 16:12 $iv . $value => string
 16:5 scope $payload: non-empty-array<string, mixed>, $item: 'value', $iv: string, $value: string, $mac: mixed
-16:5 paths $payload['iv']: string, $payload[$item]: string, $payload['value']: string, $is_string($payload[$item]): true
+16:5 paths $payload[$item]: string, $payload['iv']: string, $is_string($payload[$item]): true, $payload['value']: string
 namedoffsets.php:15:5 unread-variable variable $mac is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 7:37 enforced int $value
@@ -13603,7 +13603,7 @@ namespaceconstants.php:40:29 empty-magic-constant __NAMESPACE__ is always empty 
 17:43 3 => 3
 17:16 strlen($payload['iv']) === 3 => bool
 17:9 scope $this: $this(NarrowedOffsets), $payload: array{iv: string, value: string}, $item: 'value'
-17:9 paths $payload['iv']: string, $payload[$item]: string, $payload['value']: string, $is_string($payload[$item]): true
+17:9 paths $payload[$item]: string, $payload['iv']: string, $is_string($payload[$item]): true, $payload['value']: string
 23:19 'iv' => 'iv'
 23:25 'value' => 'value'
 23:18 ['iv', 'value'] => array{'iv', 'value'}
@@ -13635,7 +13635,7 @@ namespaceconstants.php:40:29 empty-magic-constant __NAMESPACE__ is always empty 
 29:43 strlen($payload['value']) => int<0, max>
 29:16 strlen($payload['iv']) === strlen($payload['value']) => bool
 29:9 scope $this: $this(NarrowedOffsets), $payload: non-empty-array<string, mixed>, $item: 'value'
-29:9 paths $payload['iv']: string, $payload[$item]: string, $payload['value']: string, $is_string($payload[$item]): true
+29:9 paths $payload[$item]: string, $payload['iv']: string, $is_string($payload[$item]): true, $payload['value']: string
 35:19 $shape => array{a?: int|null, n?: array{x?: int|null}}
 35:26 'n' => 'n'
 35:19 $shape['n'] => array{x?: int|null}
@@ -13707,7 +13707,7 @@ namespaceconstants.php:40:29 empty-magic-constant __NAMESPACE__ is always empty 
 46:21 $this->headers[$name] => null
 46:13 $read = $this->headers[$name] => null
 46:13 scope $this: $this(NarrowedOffsets), $name: 'x', $read: string
-46:13 paths $this->headers: non-empty-array<string, string|null>, $this->headers['x']: null
+46:13 paths $this->headers['x']: null, $this->headers: non-empty-array<string, string|null>
 43:43 scope $this: $this(NarrowedOffsets), $name: 'x'
 43:43 paths $this->headers[$name]: string, $this->headers['x']: string, $this->headers: non-empty-array<string, string|null>
 43:9 scope $this: $this(NarrowedOffsets), $name: 'x'
@@ -13735,11 +13735,11 @@ namespaceconstants.php:40:29 empty-magic-constant __NAMESPACE__ is always empty 
 57:21 $rows['x'] => null
 57:13 $read = $rows['x'] => null
 57:13 scope $this: $this(NarrowedOffsets), $rows: non-empty-array<string, string|null>, $name: 'x', $read: string
-57:13 paths $rows[$name]: null, $rows['x']: null
+57:13 paths $rows['x']: null, $rows[$name]: null
 58:21 'y' => 'y'
 58:13 $name = 'y' => 'y'
 58:13 scope $this: $this(NarrowedOffsets), $rows: non-empty-array<string, string|null>, $name: 'x', $read: null
-58:13 paths $rows[$name]: null, $rows['x']: null
+58:13 paths $rows['x']: null, $rows[$name]: null
 59:21 $rows => non-empty-array<string, string|null>
 59:27 $name => 'y'
 59:21 $rows[$name] => string|null
@@ -16510,7 +16510,7 @@ setterschained.php:272:5 unused-expression the result of this expression is not 
 76:9 $this => $this(SettersKept\Context)
 76:9 $this->handler => null
 76:9 scope $this: $this(SettersKept\Context)
-76:9 paths $this->runs: int, $this->handler: null, $this->fallback: SettersKept\Handler
+76:9 paths $this->handler: null, $this->runs: int, $this->fallback: SettersKept\Handler
 80:15 enforced Context $ctx
 82:5 $ctx => SettersKept\Context
 82:22 new Handler() => SettersKept\Handler
@@ -17416,7 +17416,7 @@ settersmissed.php:457:5 unused-expression the result of this expression is not u
 14:21 $this->values['a'] => string
 14:13 $kept = $this->values['a'] => string
 14:13 scope $this: $this(Inspect\SiblingOffsets\Holder)
-14:13 paths $this->values: non-empty-array<mixed>, $this->values['a']: string, $this->values['b']: 1
+14:13 paths $this->values['a']: string, $this->values: non-empty-array<mixed>, $this->values['b']: 1
 12:44 scope $this: $this(Inspect\SiblingOffsets\Holder)
 12:44 paths $this->values['a']: string, $this->values: non-empty-array<mixed>, $is_string($this->values['a']): true
 12:9 scope $this: $this(Inspect\SiblingOffsets\Holder)
@@ -17475,25 +17475,25 @@ settersmissed.php:457:5 unused-expression the result of this expression is not u
 27:21 $e['b'] => 'x'
 27:9 $replaced = $e['b'] => 'x'
 27:9 scope $e: non-empty-array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string, $keptUnset: string
-27:9 paths $e['a']: string, $e[3]: int, $e['b']: 'x'
+27:9 paths $e['a']: string, $e['b']: 'x', $e[3]: int
 28:9 $e => non-empty-array
 28:12 "a" => 'a'
 28:19 2 => 2
 28:9 $e["a"] = 2 => 2
 28:9 scope $e: non-empty-array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string, $keptUnset: string, $replaced: 'x'
-28:9 paths $e['a']: string, $e[3]: int, $e['b']: 'x'
+28:9 paths $e['a']: string, $e['b']: 'x', $e[3]: int
 29:21 $e => non-empty-array
 29:24 'a' => 'a'
 29:21 $e['a'] => mixed
 29:9 $requoted = $e['a'] => mixed
 29:9 scope $e: non-empty-array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string, $keptUnset: string, $replaced: 'x'
-29:9 paths $e[3]: int, $e['b']: 'x', $e["a"]: 2
+29:9 paths $e['b']: 'x', $e[3]: int, $e["a"]: 2
 30:9 $e => non-empty-array
 30:12 '3' => '3'
 30:19 'x' => 'x'
 30:9 $e['3'] = 'x' => 'x'
 30:9 scope $e: non-empty-array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string, $keptUnset: string, $replaced: 'x', $requoted: mixed
-30:9 paths $e[3]: int, $e['b']: 'x', $e["a"]: 2
+30:9 paths $e['b']: 'x', $e[3]: int, $e["a"]: 2
 31:23 $e => non-empty-array
 31:26 3 => 3
 31:23 $e[3] => mixed
@@ -17514,13 +17514,13 @@ settersmissed.php:457:5 unused-expression the result of this expression is not u
 33:19 $e['b'] => mixed
 33:9 $nested = $e['b'] => mixed
 33:9 scope $e: non-empty-array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string, $keptUnset: string, $replaced: 'x', $requoted: mixed, $renumbered: mixed
-33:9 paths $e["a"]: 2, $e['3']: 'x', $e['b']: mixed, $e['b']['x']: 1
+33:9 paths $e['b']: mixed, $e["a"]: 2, $e['3']: 'x', $e['b']['x']: 1
 34:9 $e => non-empty-array
 34:12 $key => string
 34:20 1 => 1
 34:9 $e[$key] = 1 => 1
 34:9 scope $e: non-empty-array, $object: ArrayAccess, $mixed: mixed, $key: string, $keptLiteral: string, $keptUnset: string, $replaced: 'x', $requoted: mixed, $renumbered: mixed, $nested: mixed
-34:9 paths $e["a"]: 2, $e['3']: 'x', $e['b']: mixed, $e['b']['x']: 1
+34:9 paths $e['b']: mixed, $e["a"]: 2, $e['3']: 'x', $e['b']['x']: 1
 35:21 $e => non-empty-array
 35:24 'a' => 'a'
 35:21 $e['a'] => mixed
@@ -18207,11 +18207,11 @@ slicechunk.php:45:5 unread-variable variable $pairs is never read
 34:16 ['a' => 1] => array{a: 1}
 34:5 $perhaps = ['a' => 1] => array{a: 1}
 34:5 scope $flag: bool, $written: array{a: 'x', b: 2}, $item: 'x', $readBack: array{a: 7}, $seen: 7, $created: array{n: array{m: null}}, $missing: null, $appended: non-empty-array<int, 2|null>, $last: 2, $released: array{a: 1}, $gone: 2, $replaced: array{a: 9}, $old: 1, $nested: array{a: array{b: 'deep'}}, $outer: array{b: 'deep'}, $inner: 'deep'
-34:5 paths $written['a']: 'x', $readBack['a']: 7, $created['n']['m']: null, $released['a']: 1, $outer['b']: 'deep', $nested['a']: array{b: 'deep'}
+34:5 paths $written['a']: 'x', $readBack['a']: 7, $created['n']['m']: null, $released['a']: 1, $nested['a']: array{b: 'deep'}, $outer['b']: 'deep'
 35:14 0 => 0
 35:5 $maybe = 0 => 0
 35:5 scope $flag: bool, $written: array{a: 'x', b: 2}, $item: 'x', $readBack: array{a: 7}, $seen: 7, $created: array{n: array{m: null}}, $missing: null, $appended: non-empty-array<int, 2|null>, $last: 2, $released: array{a: 1}, $gone: 2, $replaced: array{a: 9}, $old: 1, $nested: array{a: array{b: 'deep'}}, $outer: array{b: 'deep'}, $inner: 'deep', $perhaps: array{a: 1}
-35:5 paths $written['a']: 'x', $readBack['a']: 7, $created['n']['m']: null, $released['a']: 1, $outer['b']: 'deep', $nested['a']: array{b: 'deep'}
+35:5 paths $written['a']: 'x', $readBack['a']: 7, $created['n']['m']: null, $released['a']: 1, $nested['a']: array{b: 'deep'}, $outer['b']: 'deep'
 36:9 $flag => bool
 37:19 $perhaps => array{a: 1}
 37:28 'a' => 'a'
@@ -18219,15 +18219,15 @@ slicechunk.php:45:5 unread-variable variable $pairs is never read
 37:19 offset exists $perhaps['a']
 37:9 $maybe = &$perhaps['a'] => 1
 37:9 scope $flag: true, $written: array{a: 'x', b: 2}, $item: 'x', $readBack: array{a: 7}, $seen: 7, $created: array{n: array{m: null}}, $missing: null, $appended: non-empty-array<int, 2|null>, $last: 2, $released: array{a: 1}, $gone: 2, $replaced: array{a: 9}, $old: 1, $nested: array{a: array{b: 'deep'}}, $outer: array{b: 'deep'}, $inner: 'deep', $perhaps: array{a: 1}, $maybe: 0
-37:9 paths $written['a']: 'x', $readBack['a']: 7, $created['n']['m']: null, $released['a']: 1, $outer['b']: 'deep', $nested['a']: array{b: 'deep'}
+37:9 paths $written['a']: 'x', $readBack['a']: 7, $created['n']['m']: null, $released['a']: 1, $nested['a']: array{b: 'deep'}, $outer['b']: 'deep'
 36:16 scope $flag: true, $written: array{a: 'x', b: 2}, $item: 'x', $readBack: array{a: 7}, $seen: 7, $created: array{n: array{m: null}}, $missing: null, $appended: non-empty-array<int, 2|null>, $last: 2, $released: array{a: 1}, $gone: 2, $replaced: array{a: 9}, $old: 1, $nested: array{a: array{b: 'deep'}}, $outer: array{b: 'deep'}, $inner: 'deep', $perhaps: array{a: 1}, $maybe: 0
-36:16 paths $written['a']: 'x', $readBack['a']: 7, $created['n']['m']: null, $released['a']: 1, $outer['b']: 'deep', $nested['a']: array{b: 'deep'}
+36:16 paths $written['a']: 'x', $readBack['a']: 7, $created['n']['m']: null, $released['a']: 1, $nested['a']: array{b: 'deep'}, $outer['b']: 'deep'
 36:5 scope $flag: bool, $written: array{a: 'x', b: 2}, $item: 'x', $readBack: array{a: 7}, $seen: 7, $created: array{n: array{m: null}}, $missing: null, $appended: non-empty-array<int, 2|null>, $last: 2, $released: array{a: 1}, $gone: 2, $replaced: array{a: 9}, $old: 1, $nested: array{a: array{b: 'deep'}}, $outer: array{b: 'deep'}, $inner: 'deep', $perhaps: array{a: 1}, $maybe: 0
-36:5 paths $written['a']: 'x', $readBack['a']: 7, $created['n']['m']: null, $released['a']: 1, $outer['b']: 'deep', $nested['a']: array{b: 'deep'}
+36:5 paths $written['a']: 'x', $readBack['a']: 7, $created['n']['m']: null, $released['a']: 1, $nested['a']: array{b: 'deep'}, $outer['b']: 'deep'
 39:14 'q' => 'q'
 39:5 $maybe = 'q' => 'q'
 39:5 scope $flag: bool, $written: array{a: 'x', b: 2}, $item: 'x', $readBack: array{a: 7}, $seen: 7, $created: array{n: array{m: null}}, $missing: null, $appended: non-empty-array<int, 2|null>, $last: 2, $released: array{a: 1}, $gone: 2, $replaced: array{a: 9}, $old: 1, $nested: array{a: array{b: 'deep'}}, $outer: array{b: 'deep'}, $inner: 'deep', $perhaps: array{a: 1}, $maybe: 0|1
-39:5 paths $written['a']: 'x', $readBack['a']: 7, $created['n']['m']: null, $released['a']: 1, $outer['b']: 'deep', $nested['a']: array{b: 'deep'}
+39:5 paths $written['a']: 'x', $readBack['a']: 7, $created['n']['m']: null, $released['a']: 1, $nested['a']: array{b: 'deep'}, $outer['b']: 'deep'
 41:13 $written => array{a: 'x', b: 2}
 41:23 $seen => 7
 41:30 $created => array{n: array{m: null}}
@@ -18238,7 +18238,7 @@ slicechunk.php:45:5 unread-variable variable $pairs is never read
 41:77 $perhaps => array{a: 'q'}|array{a: 1}
 41:12 [$written, $seen, $created, $appended, $released, $old, $nested, $perhaps] => array{array{a: 'x', b: 2}, 7, array{n: array{m: null}}, non-empty-array<int, 2|null>, array{a: 1}, 1, array{a: array{b: 'deep'}}, array{a: 'q'}|array{a: 1}}
 41:5 scope $flag: bool, $written: array{a: 'x', b: 2}, $item: 'x', $readBack: array{a: 7}, $seen: 7, $created: array{n: array{m: null}}, $missing: null, $appended: non-empty-array<int, 2|null>, $last: 2, $released: array{a: 1}, $gone: 2, $replaced: array{a: 9}, $old: 1, $nested: array{a: array{b: 'deep'}}, $outer: array{b: 'deep'}, $inner: 'deep', $perhaps: array{a: 'q'}|array{a: 1}, $maybe: 'q'
-41:5 paths $written['a']: 'x', $readBack['a']: 7, $created['n']['m']: null, $released['a']: 1, $outer['b']: 'deep', $nested['a']: array{b: 'deep'}
+41:5 paths $written['a']: 'x', $readBack['a']: 7, $created['n']['m']: null, $released['a']: 1, $nested['a']: array{b: 'deep'}, $outer['b']: 'deep'
 44:31 enforced Slots $slots
 44:45 enforced string $name
 46:5 $slots => Slots

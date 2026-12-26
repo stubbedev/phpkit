@@ -373,9 +373,9 @@ func sameSetters(x, y []setterPath) bool {
 }
 
 func (s *scope) appendHeldPaths(paths []variable) []variable {
-	for _, v := range s.vars {
+	for _, v := range s.vars.all() {
 		if _, written := s.setterPath(v.name); !written {
-			paths = append(paths, v)
+			paths = append(paths, *v)
 		}
 	}
 	for _, p := range s.setters {

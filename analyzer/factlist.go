@@ -145,13 +145,13 @@ func (c *cascade) index(facts []fact) {
 }
 
 func (a *Analyzer) enforceAbout(s *scope, subject string, applies func(f *fact) bool) {
-	c, facts, in := &a.cascade, s.facts, scopeCursor{scope: s}
+	c, facts := &a.cascade, s.facts
 	c.depth++
 	defer c.leave()
 	if c.depth == 1 || len(facts) <= scannedFacts {
 		for i := range facts {
 			if f := &facts[i]; f.subject == subject && applies(f) {
-				a.enforce(s, in.find(f.variable), *f)
+				a.enforce(s, s.find(f.variable), *f)
 			}
 		}
 		return
@@ -159,7 +159,7 @@ func (a *Analyzer) enforceAbout(s *scope, subject string, applies func(f *fact) 
 	c.index(facts)
 	for at := c.subjects.first(subject); at != noFact; at = c.subjects.next[at] {
 		if f := &facts[at]; applies(f) {
-			a.enforce(s, in.find(f.variable), *f)
+			a.enforce(s, s.find(f.variable), *f)
 		}
 	}
 }

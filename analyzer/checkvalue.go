@@ -1240,7 +1240,7 @@ func (a *Analyzer) createdBeneath(target ast.Expr, s *scope) {
 }
 
 func (a *Analyzer) holdsAnyOffset(container string, s *scope) bool {
-	return slices.ContainsFunc(s.vars, func(v variable) bool {
+	return s.vars.any(func(v *variable) bool {
 		offset, below := strings.CutPrefix(v.name, container)
 		return v.path && below && strings.HasPrefix(offset, dimOpen) && a.neverNull(v.typ)
 	})

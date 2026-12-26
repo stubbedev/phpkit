@@ -66,8 +66,9 @@ func (a *Analyzer) nativelyReached(truth decision, then, otherwise *scope) {
 }
 
 func (a *Analyzer) nativeVariables(s *scope) {
-	for i := range s.vars {
-		if v := &s.vars[i]; !v.path && v.typ.Kind() == types.KindNever && v.native.Kind() != types.KindNever {
+	for i, v := range s.vars.all() {
+		if !v.path && v.typ.Kind() == types.KindNever && v.native.Kind() != types.KindNever {
+			v = s.vars.edit(i)
 			v.typ, v.excluded = a.orMixed(v.native), true
 		}
 	}
@@ -143,10 +144,10 @@ func (a *Analyzer) joinDocumented(x, y *scope) {
 	if excluded.dead == live.dead || !a.reachedWith(excluded, live) {
 		return
 	}
-	in := scopeCursor{scope: live}
-	for i := range excluded.vars {
-		if v := &excluded.vars[i]; v.excluded || v.typ.Kind() == types.KindNever {
-			if held, ok := in.get(v.name); ok {
+	for i, v := range excluded.vars.apart(&live.vars) {
+		if v.excluded || v.typ.Kind() == types.KindNever {
+			if held, ok := live.get(v.name); ok {
+				v = excluded.vars.edit(i)
 				v.valued, v.excluded = held.valued, held.excluded
 			}
 		}

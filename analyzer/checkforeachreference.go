@@ -1,7 +1,6 @@
 package analyzer
 
 import (
-	"slices"
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
@@ -35,15 +34,15 @@ func (a *Analyzer) foreachReferenceLeft(st ast.Stmt, s *scope) {
 }
 
 func keepForeachReferences(s, back *scope) {
-	for _, v := range back.vars {
+	for _, v := range back.vars.all() {
 		if isForeachReferenceKey(v.name) && s.find(v.name) < 0 {
-			s.vars = append(s.vars, v)
+			s.vars.put(*v)
 		}
 	}
 }
 
 func (a *Analyzer) foreachReference(target ast.Expr, s *scope) int {
-	if !slices.ContainsFunc(s.vars, func(v variable) bool { return isForeachReferenceKey(v.name) }) {
+	if !s.vars.any(func(v *variable) bool { return isForeachReferenceKey(v.name) }) {
 		return -1
 	}
 	for target.Kind() == ast.KindArrayDimFetch {
@@ -57,7 +56,7 @@ func (a *Analyzer) foreachReference(target ast.Expr, s *scope) int {
 }
 
 func heldForeachReference(key string, s *scope) int {
-	return slices.IndexFunc(s.vars, func(v variable) bool {
+	return s.vars.index(func(v *variable) bool {
 		referred, ok := strings.CutPrefix(v.name, foreachReferenceKey)
 		return ok && referred == key
 	})
@@ -80,6 +79,6 @@ func (a *Analyzer) foreachReferenceUnset(target ast.Expr, s *scope) {
 		return
 	}
 	if i := a.foreachReference(target, s); i >= 0 {
-		s.vars = slices.Delete(s.vars, i, i+1)
+		s.vars.remove(i)
 	}
 }

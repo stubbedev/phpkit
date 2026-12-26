@@ -90,11 +90,11 @@ func (s *scope) slotsOf(name string) []slotReference {
 		}
 	}
 	i := s.find(name)
-	if i < 0 || s.vars[i].alias == 0 {
+	if i < 0 || s.vars.at(i).alias == 0 {
 		return slots
 	}
-	for _, v := range s.vars {
-		if v.name != name && v.alias == s.vars[i].alias {
+	for _, v := range s.vars.all() {
+		if v.name != name && v.alias == s.vars.at(i).alias {
 			slots = append(slots, slotReference{name: name, variable: v.name})
 		}
 	}
@@ -119,7 +119,7 @@ func (s *scope) detach(name string) {
 	s.references = slices.DeleteFunc(s.references, func(r slotReference) bool { return r.name == name || r.variable == name })
 	s.references = append(s.references, moved...)
 	if i := s.find(name); i >= 0 {
-		s.vars[i].alias = 0
+		s.vars.edit(i).alias = 0
 	}
 	s.letGo(name)
 }
@@ -571,12 +571,12 @@ func (a *Analyzer) fixedSlot(at slot) bool {
 
 func (a *Analyzer) joinReferences(dst, src *scope) {
 	joinInto := func(into, from *scope) {
-		for _, v := range from.vars {
+		for _, v := range from.vars.apart(&into.vars) {
 			if v.alias == 0 || v.path {
 				continue
 			}
 			i := into.find(v.name)
-			if i < 0 || into.vars[i].alias == v.alias {
+			if i < 0 || into.vars.at(i).alias == v.alias {
 				continue
 			}
 			for _, r := range from.slotsOf(v.name) {

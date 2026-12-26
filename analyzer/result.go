@@ -393,48 +393,69 @@ func (in *recorder) stmt(st ast.Stmt, s *scope) {
 	if n := len(in.scopes); n > 0 {
 		vars, paths = in.scopes[n-1].vars, in.scopes[n-1].paths
 	}
-	in.vars, vars = in.recordEntries(in.vars, vars, s.vars, inspectedLocal)
-	held := s.vars
+	locals, held := extending(in.vars, vars), extending(in.paths, paths)
+	for _, v := range s.vars.all() {
+		switch {
+		case !v.path:
+			locals.add(in.entry(v))
+		case len(s.setters) == 0 && inspectedPath(v):
+			held.add(in.entry(v))
+		}
+	}
 	if len(s.setters) > 0 {
 		in.held = s.appendHeldPaths(in.held[:0])
-		held = in.held
+		for i := range in.held {
+			if v := &in.held[i]; inspectedPath(v) {
+				held.add(in.entry(v))
+			}
+		}
 	}
-	in.paths, paths = in.recordEntries(in.paths, paths, held, inspectedPath)
+	in.vars, vars = locals.finished()
+	in.paths, paths = held.finished()
 	in.scopes = append(in.scopes, statementScope{stmt: st.ID(), vars: vars, paths: paths})
 }
 
-func inspectedLocal(v variable) bool { return !v.path }
-
-func inspectedPath(v variable) bool {
+func inspectedPath(v *variable) bool {
 	return v.path && v.name != extractedKey && v.name != bufferKey && !strings.HasPrefix(v.name, referenceWrittenKey) && !survivesJoin(v.name) && !isConstantKey(v.name) && !isExclusionKey(v.name)
 }
 
-func (in *recorder) recordEntries(entries []scopeEntry, previous entryRange, vars []variable, keep func(variable) bool) ([]scopeEntry, entryRange) {
+func (in *recorder) entry(v *variable) scopeEntry {
+	return entryOf(in.name(v.name), in.imports.Import(v.typ).ID(), v.maybe)
+}
+
+// entryExtension appends what a scope holds to the entries, unless those of the
+// scope before start with the same.
+type entryExtension struct {
+	entries            []scopeEntry
+	first, shared, end uint32
+}
+
+func extending(entries []scopeEntry, previous entryRange) entryExtension {
 	end := uint32(len(entries))
-	first, shared := end, uint32(0)
 	if previous.last == end {
-		first = previous.first
+		return entryExtension{entries: entries, first: previous.first, end: end}
 	}
-	for _, v := range vars {
-		if !keep(v) {
-			continue
+	return entryExtension{entries: entries, first: end, end: end}
+}
+
+func (e *entryExtension) add(item scopeEntry) {
+	if e.first+e.shared < e.end {
+		if e.entries[e.first+e.shared] == item {
+			e.shared++
+			return
 		}
-		item := entryOf(in.name(v.name), in.imports.Import(v.typ).ID(), v.maybe)
-		if first+shared < end {
-			if entries[first+shared] == item {
-				shared++
-				continue
-			}
-			entries = append(entries, entries[first:first+shared]...)
-			first, end = end, end+shared
-		}
-		entries = append(entries, item)
+		e.entries = append(e.entries, e.entries[e.first:e.first+e.shared]...)
+		e.first, e.end = e.end, e.end+e.shared
 	}
-	last := uint32(len(entries))
-	if first+shared < end {
-		last = first + shared
+	e.entries = append(e.entries, item)
+}
+
+func (e *entryExtension) finished() ([]scopeEntry, entryRange) {
+	last := uint32(len(e.entries))
+	if e.first+e.shared < e.end {
+		last = e.first + e.shared
 	}
-	return entries, entryRange{first: first, last: last}
+	return e.entries, entryRange{first: e.first, last: last}
 }
 
 func (in *recorder) name(name string) uint32 {

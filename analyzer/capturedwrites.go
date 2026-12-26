@@ -22,7 +22,7 @@ func (c capturedWrite) reaches(rest string) bool {
 
 func (a *Analyzer) capturedWritten(s *scope) {
 	a.capturedReplaced(s)
-	if !slices.ContainsFunc(s.vars, showsProperties) {
+	if !s.vars.any(showsProperties) {
 		return
 	}
 	for _, write := range a.capturedWrites() {
@@ -34,7 +34,7 @@ func (a *Analyzer) capturedWritten(s *scope) {
 	}
 }
 
-func showsProperties(v variable) bool {
+func showsProperties(v *variable) bool {
 	return v.path && readsMember(v.name) || holdsCastShape(v.valued)
 }
 
@@ -116,7 +116,7 @@ func (a *Analyzer) propertyWritten(target ast.Expr) (write capturedWrite, ok boo
 }
 
 func (s *scope) outdateProperty(key, property string, written valued) {
-	if i := s.find(key); i >= 0 && holdsCastShape(s.vars[i].valued) {
+	if i := s.find(key); i >= 0 && holdsCastShape(s.vars.at(i).valued) {
 		s.outdate(key, func(rest string) bool { return rest == pathSeparator+property }, written)
 	}
 }
@@ -126,7 +126,7 @@ func (s *scope) outdate(key string, names func(rest string) bool, written valued
 	if i < 0 {
 		return
 	}
-	held := &s.vars[i]
+	held := s.vars.edit(i)
 	if !holdsCastShape(held.valued) {
 		return
 	}

@@ -284,8 +284,8 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 		if b.Op() == token.Coalesce {
 			a.keyBuf = a.appendOperand(a.keyBuf[:0], e)
 			if i := s.findKey(a.keyBuf); i >= 0 {
-				a.sourced = heldSource(s.vars[i].valued)
-				return s.vars[i].typ
+				a.sourced = heldSource(s.vars.at(i).valued)
+				return s.vars.at(i).typ
 			}
 		}
 		return t
@@ -680,7 +680,7 @@ func (a *Analyzer) fallback(c coalescing, s *scope) valued {
 		a.isSet(left, s)
 		return value
 	}
-	if !slices.Equal(s.vars, skipped.vars) {
+	if !s.vars.equal(&skipped.vars) {
 		a.isSet(left, skipped)
 	}
 	a.absorb(s, skipped)
@@ -831,9 +831,10 @@ func (a *Analyzer) heldBefore(name string, before, after *scope) (variable, bool
 	if i < 0 {
 		return variable{valued: certain(a.arena.Null())}, a.presenceOf(name, before) == absent && a.presenceOf(name, after) == absent
 	}
-	held := &before.vars[i]
+	held := before.vars.at(i)
 	if held.alias == 0 {
 		a.flow.aliases++
+		held = before.vars.edit(i)
 		held.alias = a.flow.aliases
 	}
 	if held.maybe {
@@ -847,7 +848,7 @@ func (a *Analyzer) evaluatedWith(own variable, value dynamicValue) valued {
 	fn, base, throws := a.fn, a.flow.base, a.openThrows()
 	a.flow.base = a.covering()
 	s := a.clone(value.before)
-	s.vars = append(s.vars, own)
+	s.vars.put(own)
 	t := a.evaluate(value.expr, s)
 	a.release(s)
 	a.closeThrows(throws)
@@ -2012,7 +2013,7 @@ func (a *Analyzer) binary(op token.Kind, left, right ast.Expr, s *scope) types.T
 		}
 	case token.Ampersand:
 		if i := s.find(a.maskKey(left, right)); i >= 0 {
-			return s.vars[i].typ
+			return s.vars.at(i).typ
 		}
 	}
 	a.provenOperation(op, left, right, l, r, s)
@@ -3325,7 +3326,7 @@ type closing struct {
 
 func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (valued, []valued) {
 	inner := a.fresh()
-	inner.vars = s.appendGuards(inner.vars)
+	inner.vars.putAll(s.appendGuards(nil))
 	if cl.bound && !c.Static() {
 		inner.set(token.TextThis, certain(cl.this))
 		a.keepThis(inner, s)

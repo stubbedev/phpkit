@@ -6,7 +6,9 @@ func (a *Analyzer) FactsCarried() int {
 	facts, links := 0, 0
 	for _, s := range a.spare {
 		facts = max(facts, cap(s.facts))
-		for _, v := range s.vars[:cap(s.vars)] {
+	}
+	for _, c := range a.chunks.spare {
+		for _, v := range c.vars {
 			links = max(links, a.links.length(v.links))
 		}
 	}

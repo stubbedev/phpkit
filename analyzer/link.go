@@ -110,12 +110,18 @@ func (s *scope) link(name string, l link) {
 }
 
 func (s *scope) linkAt(i int, l link) {
-	s.vars[i].links, s.linked = s.links.prepend(s.vars[i].links, l), true
+	s.vars.edit(i).links, s.linked = s.links.prepend(s.vars.at(i).links, l), true
+}
+
+func (s *scope) relink(i int, links uint32) {
+	if s.vars.at(i).links != links {
+		s.vars.edit(i).links = links
+	}
 }
 
 func (s *scope) sourceOf(l *link) int {
 	name := l.source()
-	if at := int(l.position); at < len(s.vars) && s.vars[at].name == name {
+	if at := int(l.position); s.vars.holds(at) && s.vars.at(at).name == name {
 		return at
 	}
 	i := s.find(name)
@@ -129,10 +135,11 @@ func (s *scope) dropLinks(dropped func(source string) bool) {
 	if !s.linked {
 		return
 	}
-	for i := range s.vars {
-		if v := &s.vars[i]; v.links != noLinks {
-			v.links = s.links.without(v.links, dropped)
+	for i, v := range s.vars.all() {
+		if v.links == noLinks {
+			continue
 		}
+		s.relink(i, s.links.without(v.links, dropped))
 	}
 }
 
@@ -140,13 +147,11 @@ func (s *scope) copyLinks(from *scope) {
 	if !from.linked {
 		return
 	}
-	in := scopeCursor{scope: from}
-	for i := range s.vars {
-		v := &s.vars[i]
-		if outer, ok := in.get(v.name); ok && !v.path && outer.links != noLinks {
-			v.links, s.linked = s.links.without(outer.links, func(source string) bool {
+	for i, v := range s.vars.all() {
+		if outer, ok := from.get(v.name); ok && !v.path && outer.links != noLinks {
+			s.vars.edit(i).links, s.linked = s.links.without(outer.links, func(source string) bool {
 				at := s.find(source)
-				return at < 0 || s.vars[at].path
+				return at < 0 || s.vars.at(at).path
 			}), true
 		}
 	}
@@ -157,7 +162,7 @@ func (a *Analyzer) followLinks(s *scope, i int) {
 	if len(a.reached) > 1 {
 		return
 	}
-	a.marked = append(a.marked[:0], make([]bool, len(s.vars))...)
+	a.marked = append(a.marked[:0], make([]bool, len(s.vars.names.names))...)
 	for followed, backwards := 0, false; followed < len(a.reached); backwards = !backwards {
 		from := followed
 		for ; followed < len(a.reached); followed++ {
@@ -176,40 +181,39 @@ func (a *Analyzer) followFacts(s *scope, reached []int) {
 	places := a.places
 	clear(places)
 	for _, i := range reached {
-		places[s.vars[i].name] = i
+		places[s.vars.at(i).name] = i
 	}
-	in := scopeCursor{scope: s}
 	for _, f := range s.facts {
 		i, ok := places[f.subject]
 		if !ok {
 			continue
 		}
-		switch held := s.vars[i].typ; {
+		switch held := s.vars.at(i).typ; {
 		case !f.guard.IsNil():
 			if a.check.Contains(f.guard, held) {
-				a.enforce(s, in.find(f.variable), f)
+				a.enforce(s, s.find(f.variable), f)
 			}
-		case !s.vars[i].path && types.Truthiness(held) == ordered(f.truthy, !f.truthy):
-			a.enforce(s, in.find(f.variable), f)
+		case !s.vars.at(i).path && types.Truthiness(held) == ordered(f.truthy, !f.truthy):
+			a.enforce(s, s.find(f.variable), f)
 		}
 	}
 }
 
 func (a *Analyzer) followSources(s *scope, from int) {
-	for at := s.vars[from].links; at != noLinks; at = s.links.at(at).next {
-		l, held := s.links.at(at), s.vars[from].typ
+	for at := s.vars.at(from).links; at != noLinks; at = s.links.at(at).next {
+		l, held := s.links.at(at), s.vars.at(from).typ
 		if l.reverse || held.IsNil() || !a.check.Contains(l.guard, held) {
 			continue
 		}
 		i, f := s.sourceOf(l), l.fact
 		if l.mirrors {
-			if i >= 0 && !s.vars[i].maybe && !s.vars[i].typ.IsNil() && types.Equal(s.vars[i].typ, held) {
+			if i >= 0 && !s.vars.at(i).maybe && !s.vars.at(i).typ.IsNil() && types.Equal(s.vars.at(i).typ, held) {
 				continue
 			}
 			f.typ = a.reflected(mirroring{source: f.typ, held: held, tracked: i >= 0})
 		}
-		if i >= 0 && !s.vars[i].maybe && f.narrows {
-			a.propagate(s, i, propagation{held: s.vars[i].valued, source: held, guard: l.guard, typ: f.typ, overflows: f.overflows})
+		if i >= 0 && !s.vars.at(i).maybe && f.narrows {
+			a.propagate(s, i, propagation{held: s.vars.at(i).valued, source: held, guard: l.guard, typ: f.typ, overflows: f.overflows})
 		} else {
 			a.enforce(s, i, f)
 		}
@@ -218,11 +222,8 @@ func (a *Analyzer) followSources(s *scope, from int) {
 
 func (a *Analyzer) followMirrors(s *scope, backwards bool) {
 	marked := 0
-	for k := range s.vars {
-		if backwards {
-			k = len(s.vars) - 1 - k
-		}
-		for at := s.vars[k].links; at != noLinks; at = s.links.at(at).next {
+	for k := range s.vars.towards(backwards) {
+		for at := s.vars.at(k).links; at != noLinks; at = s.links.at(at).next {
 			l := s.links.at(at)
 			if !l.reverse && !l.copies {
 				continue
@@ -231,15 +232,15 @@ func (a *Analyzer) followMirrors(s *scope, backwards bool) {
 				a.mark(a.reached[marked])
 			}
 			i := a.reachedSource(s, l)
-			if i < 0 || s.vars[i].typ.IsNil() || types.Equal(s.vars[k].typ, l.typ) && !l.copies {
+			if i < 0 || s.vars.at(i).typ.IsNil() || types.Equal(s.vars.at(k).typ, l.typ) && !l.copies {
 				continue
 			}
 			if l.copies {
-				held := s.vars[i].typ
-				a.propagate(s, k, propagation{held: s.vars[k].valued, source: held, guard: held, typ: held, overflows: s.vars[i].overflows})
+				held := s.vars.at(i).typ
+				a.propagate(s, k, propagation{held: s.vars.at(k).valued, source: held, guard: held, typ: held, overflows: s.vars.at(i).overflows})
 				continue
 			}
-			a.propagate(s, k, propagation{held: s.vars[k].valued, source: s.vars[i].typ, guard: l.guard, typ: l.typ, overflows: l.overflows})
+			a.propagate(s, k, propagation{held: s.vars.at(k).valued, source: s.vars.at(i).typ, guard: l.guard, typ: l.typ, overflows: l.overflows})
 		}
 	}
 }
@@ -266,8 +267,8 @@ type propagations struct {
 
 func (a *Analyzer) propagate(s *scope, i int, p propagation) {
 	if narrowed := a.propagated(p); narrowed != p.held {
-		s.vars[i].valued = narrowed
-		s.vars[i].implied()
+		s.vars.edit(i).valued = narrowed
+		s.vars.edit(i).implied()
 		a.settled(s, i, narrowed.typ)
 	}
 }
@@ -296,13 +297,13 @@ func (a *Analyzer) propagation(p propagation) valued {
 }
 
 func (a *Analyzer) reachedSource(s *scope, l *link) int {
-	if at := int(l.position); at < len(s.vars) && s.vars[at].name == l.source() {
+	if at := int(l.position); s.vars.holds(at) && s.vars.at(at).name == l.source() {
 		if at < len(a.marked) && a.marked[at] {
 			return at
 		}
 		return -1
 	}
-	i := slices.IndexFunc(a.reached, func(at int) bool { return s.vars[at].name == l.source() })
+	i := slices.IndexFunc(a.reached, func(at int) bool { return s.vars.at(at).name == l.source() })
 	if i < 0 {
 		return -1
 	}
@@ -332,21 +333,21 @@ func (a *Analyzer) joinLinks(j joining) {
 		return
 	}
 	dst.linked = true
-	a.marked = append(a.marked[:0], make([]bool, len(dst.vars))...)
-	for i := range dst.vars {
-		v := &dst.vars[i]
+	a.marked = append(a.marked[:0], make([]bool, len(dst.vars.names.names))...)
+	for i, v := range j.dst.apart() {
 		if v.path {
 			continue
 		}
 		other, ok := j.dst.counterpart(i)
 		if !ok || v.maybe || other.maybe {
-			v.links = noLinks
+			dst.relink(i, noLinks)
 			continue
 		}
-		own := *v
-		v.links = a.joinedLinks(v.links, other.links, dst, src)
-		if !j.narrows && v.links != noLinks && differ(v.valued, other.valued) && a.correlateSources(i, own, other, dst, src) {
-			a.double(i, v.valued, other.valued)
+		own, theirs := *v, *other
+		links := a.joinedLinks(own.links, theirs.links, dst, src)
+		dst.relink(i, links)
+		if !j.narrows && links != noLinks && differ(own.valued, theirs.valued) && a.correlateSources(i, own, theirs, dst, src) {
+			a.double(i, own.valued, theirs.valued)
 		}
 	}
 }
@@ -467,7 +468,7 @@ func (a *Analyzer) onlyIn(own, other types.Type) types.Type {
 
 func (a *Analyzer) correlateSources(i int, v, other variable, dst, src *scope) bool {
 	doubled, implied := false, v.by.joined(other.by) == narrowedByOther
-	for at := dst.vars[i].links; at != noLinks; at = dst.links.at(at).next {
+	for at := dst.vars.at(i).links; at != noLinks; at = dst.links.at(at).next {
 		l := *dst.links.at(at)
 		if l.reverse {
 			continue
@@ -481,7 +482,7 @@ func (a *Analyzer) correlateSources(i int, v, other variable, dst, src *scope) b
 		if theirs < 0 {
 			continue
 		}
-		x, y := dst.vars[own], src.vars[theirs]
+		x, y := dst.vars.at(own), src.vars.at(theirs)
 		if x.maybe || y.maybe || !differ(x.valued, y.valued) {
 			continue
 		}
@@ -505,22 +506,22 @@ func (a *Analyzer) correlateSources(i int, v, other variable, dst, src *scope) b
 }
 
 func (s *scope) learnReverse(i int, source string, guard types.Type, held valued) {
-	s.learnApart(i, link{subject: source, variable: s.vars[i].name, typ: held.typ, overflows: held.overflows, guard: guard, narrows: true, reverse: true})
+	s.learnApart(i, link{subject: source, variable: s.vars.at(i).name, typ: held.typ, overflows: held.overflows, guard: guard, narrows: true, reverse: true})
 }
 
 func (s *scope) learnForward(i int, source string, guard types.Type, held valued) {
-	s.learnApart(i, link{subject: s.vars[i].name, variable: source, typ: held.typ, overflows: held.overflows, guard: guard, narrows: true})
+	s.learnApart(i, link{subject: s.vars.at(i).name, variable: source, typ: held.typ, overflows: held.overflows, guard: guard, narrows: true})
 }
 
 func (s *scope) learnApart(i int, l link) {
-	if !l.guard.IsNil() && !s.links.contains(s.vars[i].links, &l) {
+	if !l.guard.IsNil() && !s.links.contains(s.vars.at(i).links, &l) {
 		s.linkAt(i, l)
 	}
 }
 
 func (a *Analyzer) swapDoubles(s *scope) {
 	for i := range a.doubles {
-		d, v := &a.doubles[i], &s.vars[a.doubles[i].at]
+		d, v := &a.doubles[i], s.vars.edit(a.doubles[i].at)
 		d.other, v.valued = v.valued, d.other
 	}
 }
@@ -544,7 +545,7 @@ func (a *Analyzer) sharesLastingOrigin(s *scope, f fact) bool {
 }
 
 func (s *scope) boundByLoop(origin string) bool {
-	return slices.ContainsFunc(s.vars, func(v variable) bool {
+	return s.vars.any(func(v *variable) bool {
 		return v.bound == boundByForeach && (v.name == origin || pathUnder(origin, v.name))
 	})
 }
@@ -563,7 +564,7 @@ func (a *Analyzer) mirroredOrigin(s *scope, name string, guard types.Type) strin
 	var covering types.Type
 	for i := s.find(name); i >= 0; {
 		next := -1
-		for at := s.vars[i].links; at != noLinks; at = s.links.at(at).next {
+		for at := s.vars.at(i).links; at != noLinks; at = s.links.at(at).next {
 			l := s.links.at(at)
 			if l.mirrors && (guard.IsNil() || l.guard == covering || a.check.Contains(l.guard, guard)) {
 				covering, name, next = l.guard, l.variable, s.sourceOf(l)

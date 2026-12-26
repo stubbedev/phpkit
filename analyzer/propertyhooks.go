@@ -64,7 +64,7 @@ func (a *Analyzer) hookedProperty(k, trait codex.Class, p hookedProperty) {
 		}
 		throws := hook.of(look.Member())
 		f := function{subject: subject{class: k.Name(), name: p.name}, hooked: p.name, throws: throws, voidThrows: declaresVoidThrows(throws), class: k, trait: trait, inClass: true, returns: typ, pure: a.pureHook(h), head: bodyHead{params: h.Params(), returnsRef: h.ByRef()}}
-		s := a.fresh()
+		s := a.enterBody()
 		s.set(token.TextThis, certain(this))
 		if set {
 			f.returns = a.arena.Void()
@@ -96,7 +96,7 @@ func (a *Analyzer) hookedProperty(k, trait codex.Class, p hookedProperty) {
 		default:
 			a.hookExpression(f, func() { a.returnedValue(a.expr(e, s), body.Span()) })
 		}
-		a.release(s)
+		a.leaveBody(s)
 	}
 }
 

@@ -254,13 +254,13 @@ func (a *Analyzer) replaceAfterLoop(out, start, back *scope) {
 	if back.exited {
 		return
 	}
-	for i, v := range out.vars {
+	for i, v := range out.vars.all() {
 		if !v.typ.Joined() {
 			continue
 		}
 		before, _ := start.get(v.name)
 		if left, ok := back.get(v.name); ok && left.typ.Kind() == types.KindMixed && !left.typ.Joined() && !isUnknown(before.typ) {
-			out.vars[i].typ = a.arena.Unjoined(v.typ)
+			out.vars.edit(i).typ = a.arena.Unjoined(v.typ)
 		}
 	}
 }
@@ -278,10 +278,9 @@ func (a *Analyzer) maybeIntroduced(entry, s *scope) {
 	if entry.exited {
 		return
 	}
-	in := scopeCursor{scope: entry}
-	for i := range s.vars {
-		if !s.vars[i].path && in.find(s.vars[i].name) < 0 {
-			s.vars[i].maybe = true
+	for i, v := range s.vars.apart(&entry.vars) {
+		if !v.path && entry.find(v.name) < 0 {
+			s.vars.edit(i).maybe = true
 		}
 	}
 }
@@ -439,7 +438,7 @@ func (a *Analyzer) revalued(array, key types.Type, revalue func(value types.Type
 
 func (a *Analyzer) rejoin(entry, back *scope) *scope {
 	next := a.clone(entry)
-	back.vars = slices.DeleteFunc(back.vars, func(v variable) bool { return isForeachReferenceKey(v.name) && entry.find(v.name) < 0 })
+	back.vars.drop(func(v *variable) bool { return isForeachReferenceKey(v.name) && entry.find(v.name) < 0 })
 	back.facts = slices.DeleteFunc(back.facts, func(f fact) bool { return strings.Contains(f.subject, token.TextLeftParen) })
 	a.absorb(next, back)
 	a.release(back)
@@ -546,9 +545,9 @@ func (a *Analyzer) skipped(met tested, loop ast.Stmt, s *scope) {
 	if met.truth != types.AlwaysFalsy || met.natively == types.AlwaysFalsy {
 		return
 	}
-	for i := range s.vars {
-		if v := &s.vars[i]; v.path || a.mentions(loop.Node(), []string{v.name}) {
-			v.native = a.arena.Mixed(types.MixedAny)
+	for i, v := range s.vars.all() {
+		if v.path || a.mentions(loop.Node(), []string{v.name}) {
+			s.vars.edit(i).native = a.arena.Mixed(types.MixedAny)
 		}
 	}
 }
@@ -666,7 +665,7 @@ func (a *Analyzer) continued(back *scope) {
 }
 
 func (a *Analyzer) same(x, y *scope) bool {
-	if len(x.vars) != len(y.vars) || x.exited != y.exited || len(x.facts) != len(y.facts) || !sameSetters(x.setters, y.setters) || !sameReferences(x.references, y.references) {
+	if x.vars.count != y.vars.count || x.exited != y.exited || len(x.facts) != len(y.facts) || !sameSetters(x.setters, y.setters) || !sameReferences(x.references, y.references) {
 		return false
 	}
 	for _, f := range x.facts {
@@ -674,18 +673,17 @@ func (a *Analyzer) same(x, y *scope) bool {
 			return false
 		}
 	}
-	in := scopeCursor{scope: y}
-	for _, v := range x.vars {
-		i := in.find(v.name)
+	for _, v := range x.vars.apart(&y.vars) {
+		i := y.find(v.name)
 		if i < 0 {
 			return false
 		}
-		o := y.vars[i]
+		o := *y.vars.at(i)
 		if !x.links.equal(v.links, o.links) {
 			return false
 		}
 		o.links, o.by, o.mixed, o.taken, o.partly = v.links, v.by, v.mixed, v.taken, v.partly
-		if o != v {
+		if o != *v {
 			return false
 		}
 	}
@@ -694,11 +692,13 @@ func (a *Analyzer) same(x, y *scope) bool {
 
 func (a *Analyzer) widen(next, head *scope) {
 	next.setters = slices.DeleteFunc(next.setters, func(p setterPath) bool { return !slices.Contains(head.setters, p) })
-	in := scopeCursor{scope: head}
-	next.vars = slices.DeleteFunc(next.vars, func(v variable) bool { return v.path && !isExclusionKey(v.name) && head.find(v.name) < 0 })
-	for i := range next.vars {
-		if j := in.find(next.vars[i].name); j >= 0 {
-			next.vars[i].valued = head.vars[j].with(next.vars[i].valued, a.widenedPass)
+	for i, v := range next.vars.apart(&head.vars) {
+		switch j := head.find(v.name); {
+		case j >= 0:
+			widened := head.vars.at(j).with(v.valued, a.widenedPass)
+			next.vars.edit(i).valued = widened
+		case v.path && !isExclusionKey(v.name):
+			next.vars.remove(i)
 		}
 	}
 }

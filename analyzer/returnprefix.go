@@ -70,7 +70,7 @@ func (a *Analyzer) follow(d declared) types.Type {
 	if !ok {
 		return types.Type{}
 	}
-	defer a.release(s)
+	defer a.leaveBody(s)
 	sources := prefixSources{a: a, body: body.Node()}
 	if !sources.everyReturn() {
 		return types.Type{}

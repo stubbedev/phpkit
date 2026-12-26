@@ -70,7 +70,7 @@ func (a *Analyzer) heldConstant(name string, declared types.Type, qualified bool
 
 func (a *Analyzer) constantAt(key []byte, s *scope) (types.Type, bool) {
 	if i := s.findKey(key); i >= 0 {
-		return s.vars[i].typ, true
+		return s.vars.at(i).typ, true
 	}
 	for _, k := range a.constants {
 		if k.variable == string(key) {
@@ -85,7 +85,7 @@ func (a *Analyzer) inheritConstants(s *scope) (outer int) {
 	if !a.holdsConstants {
 		return outer
 	}
-	for _, v := range s.vars {
+	for _, v := range s.vars.all() {
 		if isConstantKey(v.name) {
 			a.constants = append(a.constants, written{variable: v.name, valued: v.valued})
 		}

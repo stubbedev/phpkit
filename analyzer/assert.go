@@ -392,8 +392,8 @@ func (a *Analyzer) memberKey(base string, member access) string {
 
 func (a *Analyzer) heldMember(object ast.Expr, member access, s *scope) (current valued, narrowed bool) {
 	if base, ok := a.objectPath(object); ok {
-		if i := s.find(a.memberKey(base, member)); i >= 0 && !s.vars[i].typ.IsNil() {
-			return s.vars[i].valued, true
+		if i := s.find(a.memberKey(base, member)); i >= 0 && !s.vars.at(i).typ.IsNil() {
+			return s.vars.at(i).valued, true
 		}
 	}
 	if member.name == token.TextNone {

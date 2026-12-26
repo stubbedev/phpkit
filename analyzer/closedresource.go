@@ -1,8 +1,6 @@
 package analyzer
 
 import (
-	"slices"
-
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/types"
 )
@@ -64,7 +62,7 @@ func (a *Analyzer) closeResource(handle argument, s *scope) {
 		case i < 0:
 			s.narrowPath(alias.key, documented(left))
 		default:
-			s.vars[i].valued = s.vars[i].each(a.closed)
+			s.vars.edit(i).valued = s.vars.at(i).each(a.closed)
 		}
 	}
 	s.popAliasClass(shared)
@@ -82,16 +80,16 @@ func (a *Analyzer) heldInArrays(handle ast.Expr, s *scope) bool {
 func (a *Analyzer) handlesReplaced(names []string, s *scope) {
 	for _, name := range names {
 		if i := s.find(name); i >= 0 {
-			s.vars[i].valued = s.vars[i].each(a.reopened)
+			s.vars.edit(i).valued = s.vars.at(i).each(a.reopened)
 		}
 		for {
-			i := slices.IndexFunc(s.vars, func(v variable) bool {
+			i := s.vars.index(func(v *variable) bool {
 				return v.path && a.anyOf(v.typ, closedResource) && (pathUnder(v.name, name) || indexedBy(v.name, name))
 			})
 			if i < 0 {
 				break
 			}
-			key := s.vars[i].name
+			key := s.vars.at(i).name
 			s.forgetPath(key)
 			s.leaveStates(key)
 		}

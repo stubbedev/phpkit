@@ -77,7 +77,7 @@ func (a *Analyzer) restoreReplaced(operand ast.Expr, s *scope) {
 	for i := range a.flow.replaced {
 		r := &a.flow.replaced[i]
 		if at := s.find(r.name); at >= 0 && assignedIn(operand, r) {
-			s.vars[at].valued = r.valued
+			s.vars.edit(at).valued = r.valued
 		}
 	}
 }

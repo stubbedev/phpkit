@@ -90,14 +90,9 @@ func (m *mixedAssignments) shared(x, y uint32) bool {
 }
 
 func keepAssignmentsFromBefore(before, after *scope) {
-	in := scopeCursor{scope: before}
-	for i := range after.vars {
-		v := &after.vars[i]
-		if v.mixed == 0 {
-			continue
-		}
-		if held, ok := in.get(v.name); ok && !held.maybe {
-			v.mixed = held.mixed
+	for i, v := range after.vars.apart(&before.vars) {
+		if held, ok := before.get(v.name); ok && !held.maybe && v.mixed != 0 && v.mixed != held.mixed {
+			after.vars.edit(i).mixed = held.mixed
 		}
 	}
 }
@@ -141,7 +136,7 @@ func (a *Analyzer) mixedAssigned(target ast.Expr, value types.Type, s *scope) {
 	}
 	if v, ok := ast.As[ast.Variable](target); ok {
 		if i := s.find(ast.VariableName(a.src.Text, v)); i >= 0 {
-			s.vars[i].mixed = m.hold(assignment, 0)
+			s.vars.edit(i).mixed = m.hold(assignment, 0)
 		}
 	}
 }
@@ -185,8 +180,8 @@ func (a *Analyzer) argumentsTyped(d declared, args []argument, s *scope) {
 		return
 	}
 	for i, arg := range args {
-		if p, held := a.variablePassed(d, i, arg, s); held >= 0 && isUnknown(s.vars[held].typ) {
-			s.vars[held].taken = a.arena.Import(p.Native()).ID()
+		if p, held := a.variablePassed(d, i, arg, s); held >= 0 && isUnknown(s.vars.at(held).typ) {
+			s.vars.edit(held).taken = a.arena.Import(p.Native()).ID()
 		}
 	}
 }
@@ -371,8 +366,7 @@ func (a *Analyzer) typedByChecks(cond ast.Expr, before, after *scope) {
 	}
 	from, disjoined := lastAlternatives(cond)
 	rederived := disjoined && assignsSince(cond, from)
-	for i := range after.vars {
-		v := &after.vars[i]
+	for _, v := range after.vars.all() {
 		typed := !a.unknownOrFalsy(v.typ) || rederived && v.typ.Mixed() == types.MixedTruthy
 		if v.mixed != 0 && typed && v.by != narrowedByOther && !a.typedAlready(before, v) {
 			a.typedSince(v.name, v.mixed)
@@ -402,8 +396,7 @@ func (a *Analyzer) typedByLastAlternatives(cond ast.Expr, otherwise *scope) {
 		return
 	}
 	m := &a.flow.mixed
-	for i := range otherwise.vars {
-		v := &otherwise.vars[i]
+	for _, v := range otherwise.vars.all() {
 		if v.mixed == 0 || isUnknown(v.typ) && !v.passed() && v.typ.Mixed() != types.MixedTruthy {
 			continue
 		}
@@ -429,8 +422,7 @@ func (a *Analyzer) typedByReplacing(i ast.If, before, then, otherwise *scope) {
 	if !a.enabled.has(MixedAssignment) || a.quiet > 0 {
 		return
 	}
-	for k := range otherwise.vars {
-		v := &otherwise.vars[k]
+	for _, v := range otherwise.vars.all() {
 		if v.mixed == 0 || a.untyped(v) || v.by == narrowedByOther || a.typedAlready(before, v) || !a.assigns(i.Then().Node(), v.name) {
 			continue
 		}
@@ -444,15 +436,14 @@ func (a *Analyzer) typedByReplacing(i ast.If, before, then, otherwise *scope) {
 }
 
 func (a *Analyzer) typedByCall(s *scope, assert func()) {
-	if !a.enabled.has(MixedAssignment) || a.quiet > 0 || !slices.ContainsFunc(s.vars, func(v variable) bool { return v.mixed != 0 && isUnknown(v.typ) }) {
+	if !a.enabled.has(MixedAssignment) || a.quiet > 0 || !s.vars.any(func(v *variable) bool { return v.mixed != 0 && isUnknown(v.typ) }) {
 		assert()
 		return
 	}
 	before := a.clone(s)
 	defer a.release(before)
 	assert()
-	for i := range s.vars {
-		v := &s.vars[i]
+	for _, v := range s.vars.apart(&before.vars) {
 		if held, ok := before.get(v.name); ok && v.mixed != 0 && isUnknown(held.typ) && held.typ != v.typ {
 			a.typedSince(v.name, v.mixed)
 		}

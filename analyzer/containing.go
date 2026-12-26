@@ -101,12 +101,11 @@ func (a *Analyzer) rememberNotFalse(value ast.Expr, subject string, s *scope) {
 	}
 	a.quiet--
 	facts := a.listed.over(s.facts)
-	in := scopeCursor{scope: s}
-	for _, narrowed := range branch.vars {
+	for _, narrowed := range branch.vars.apart(&s.vars) {
 		if narrowed.maybe || narrowed.name == subject || narrowed.typ.IsNil() {
 			continue
 		}
-		before, ok := in.get(narrowed.name)
+		before, ok := s.get(narrowed.name)
 		if ok && (before.maybe || before.typ == narrowed.typ) || !ok && !narrowed.path {
 			continue
 		}

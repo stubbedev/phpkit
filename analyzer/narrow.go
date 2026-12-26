@@ -280,18 +280,18 @@ func (a *Analyzer) refineHeld(target ast.Expr, s *scope, r refinement) {
 		a.define(target, s)
 	}
 	i := s.find(name)
-	if i < 0 || name == token.TextThis && s.vars[i].typ.IsNil() {
+	if i < 0 || name == token.TextThis && s.vars.at(i).typ.IsNil() {
 		return
 	}
-	s.vars[i].maybe = false
-	changed := a.refined(s.vars[i].valued, r)
+	s.vars.edit(i).maybe = false
+	changed := a.refined(s.vars.at(i).valued, r)
 	if changed.typ.IsNil() {
 		return
 	}
-	if changed.typ != s.vars[i].typ {
-		s.vars[i].by = narrowedDirectly
+	if changed.typ != s.vars.at(i).typ {
+		s.vars.edit(i).by = narrowedDirectly
 	}
-	s.vars[i].valued = changed
+	s.vars.edit(i).valued = changed
 	a.settled(s, i, changed.typ)
 }
 
@@ -300,7 +300,7 @@ func (a *Analyzer) settled(s *scope, at int, t types.Type) {
 	if s.linked {
 		return
 	}
-	name := s.vars[at].name
+	name := s.vars.at(at).name
 	switch types.Truthiness(t) {
 	case types.AlwaysTruthy:
 		a.when(s, name, true)
@@ -310,10 +310,10 @@ func (a *Analyzer) settled(s *scope, at int, t types.Type) {
 }
 
 func (a *Analyzer) learnedFrom(s *scope, i int, learned valued) {
-	before, t := s.vars[i], learned.typ
-	s.vars[i].valued, s.vars[i].maybe = learned, false
+	before, t := *s.vars.at(i), learned.typ
+	s.vars.edit(i).valued, s.vars.edit(i).maybe = learned, false
 	if before.maybe || !before.typ.IsNil() && !t.IsNil() && !a.check.Contains(t, before.typ) {
-		s.vars[i].implied()
+		s.vars.edit(i).implied()
 		a.settled(s, i, t)
 	}
 }
@@ -548,7 +548,7 @@ func (a *Analyzer) define(e ast.Expr, s *scope) {
 	}
 	name := ast.VariableName(a.src.Text, v)
 	if i := s.find(name); i >= 0 {
-		s.vars[i].maybe = false
+		s.vars.edit(i).maybe = false
 		return
 	}
 	if superglobals[name] {
@@ -1043,7 +1043,7 @@ func (a *Analyzer) nullOrUndefined(e, other ast.Expr, s *scope) bool {
 		return false
 	}
 	s.set(name, certain(null.typ))
-	s.vars[s.find(name)].maybe = true
+	s.vars.edit(s.find(name)).maybe = true
 	return true
 }
 
@@ -1338,7 +1338,7 @@ func (a *Analyzer) comparedMatch(call ast.Expr, op token.Kind, bound ast.Expr, s
 func (a *Analyzer) compared(target ast.Expr, current valued, op token.Kind, bound types.Type, s *scope, truthy bool) {
 	if v, ok := ast.As[ast.Variable](target); ok {
 		if i := s.find(ast.VariableName(a.src.Text, v)); i >= 0 {
-			s.vars[i].maybe = false
+			s.vars.edit(i).maybe = false
 		}
 	}
 	chained := shortCircuits(target)
@@ -1365,7 +1365,7 @@ func (a *Analyzer) hold(target ast.Expr, v valued, s *scope) {
 	if key, ok := a.pathOf(target); ok {
 		s.narrowPath(key, v)
 	} else if i := s.find(ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](target))); i >= 0 {
-		s.vars[i].valued = v
+		s.vars.edit(i).valued = v
 	}
 }
 
@@ -1520,7 +1520,7 @@ func (a *Analyzer) sized(e ast.Expr, size types.Type, s *scope) types.Type {
 		return size
 	}
 	if i := s.find(a.operandKey(e)); i >= 0 {
-		return s.vars[i].typ
+		return s.vars.at(i).typ
 	}
 	return size
 }
@@ -1719,11 +1719,10 @@ func (a *Analyzer) joinFailed(b ast.Binary, s, short, both *scope, truthy bool) 
 	settled := a.rerun(b.Right(), both)
 	excluded := settled.truth == ordered(!truthy, truthy)
 	a.narrow(b.Right(), both, truthy)
-	unevaluated, outside := scopeCursor{scope: failed}, scopeCursor{scope: s}
-	both.vars = slices.DeleteFunc(both.vars, func(v variable) bool {
-		before, ok := unevaluated.get(v.name)
-		_, known := outside.get(v.name)
-		return v.path && !isExclusionKey(v.name) && !known && ok && before == v
+	both.vars.drop(func(v *variable) bool {
+		before, ok := failed.get(v.name)
+		_, known := s.get(v.name)
+		return v.path && !isExclusionKey(v.name) && !known && ok && before == *v
 	})
 	if excluded && settled.natively != settled.truth && !both.exited && !short.exited {
 		short.joinNatives(both, a.join)
@@ -1760,10 +1759,8 @@ func (a *Analyzer) staysUnknown(f fact) bool {
 
 func (a *Analyzer) keepMaybe(b ast.Binary, entry, narrowed *scope, truthy bool) {
 	var alone *scope
-	in := scopeCursor{scope: entry}
-	for i := range narrowed.vars {
-		v := &narrowed.vars[i]
-		if before, ok := in.get(v.name); !ok || !before.maybe || v.maybe || a.assigns(b.Left().Node(), v.name) {
+	for i, v := range narrowed.vars.apart(&entry.vars) {
+		if before, ok := entry.get(v.name); !ok || !before.maybe || v.maybe || a.assigns(b.Left().Node(), v.name) {
 			continue
 		}
 		if alone == nil {
@@ -1771,7 +1768,7 @@ func (a *Analyzer) keepMaybe(b ast.Binary, entry, narrowed *scope, truthy bool) 
 			a.narrow(b.Right(), alone, truthy)
 		}
 		defined, ok := alone.get(v.name)
-		v.maybe = !ok || defined.maybe
+		narrowed.vars.edit(i).maybe = !ok || defined.maybe
 	}
 	if alone != nil {
 		a.release(alone)
@@ -2220,7 +2217,7 @@ func (a *Analyzer) trackExisting(array, index ast.Expr, offset types.Type, s *sc
 	}
 	if key := a.dimKey(array, index); s.find(key) < 0 && a.allOf(held.typ, isArray) {
 		value := held.each(func(t types.Type) types.Type { return a.destructured(t, a.arena.CastKey(offset)) })
-		s.vars[s.narrowPath(key, a.mixedOr(value))].bound = boundByKeyTest
+		s.vars.edit(s.narrowPath(key, a.mixedOr(value))).bound = boundByKeyTest
 	}
 }
 
@@ -2248,7 +2245,7 @@ func (a *Analyzer) narrowOffset(d ast.ArrayDimFetch, offset types.Type, s *scope
 	case a.allOf(keys, literalKey):
 		a.refine(d.Dim(), s, refinement{to: a.castToKeys(keys), exact: true})
 		if v, ok := ast.As[ast.Variable](d.Dim()); ok {
-			s.vars[s.find(ast.VariableName(a.src.Text, v))].implied()
+			s.vars.edit(s.find(ast.VariableName(a.src.Text, v))).implied()
 		}
 	case isUnknown(offset):
 		a.refine(d.Dim(), s, refinement{removed: ar.Union(ar.MixedArray(types.MaybeEmpty), ar.Object(), ar.Resource(types.AnyResource))})
@@ -2563,15 +2560,15 @@ func (a *Analyzer) keepThis(s, from *scope) {
 	if !a.fn.inClass {
 		return
 	}
-	for _, v := range from.vars {
-		if a.settledProperty(a.fn.class, v) {
-			s.put(v)
+	for _, v := range from.vars.all() {
+		if a.settledProperty(a.fn.class, *v) {
+			s.put(*v)
 		}
 	}
 }
 
 func (s *scope) copyMethodGuards(from *scope, object, to string) {
-	for _, v := range from.vars {
+	for _, v := range from.vars.all() {
 		if rest, under := strings.CutPrefix(v.name, object); under && v.path && guardsMethodOf(rest) {
 			s.narrowPath(to+rest, valued{})
 		}
@@ -2579,7 +2576,7 @@ func (s *scope) copyMethodGuards(from *scope, object, to string) {
 }
 
 func (a *Analyzer) copyUndeclared(s *scope, object, to string, taken types.Type) {
-	for _, v := range s.vars {
+	for _, v := range s.vars.all() {
 		if !v.path || v.maybe || !strings.HasPrefix(v.name, object) {
 			continue
 		}
@@ -2605,7 +2602,7 @@ func (a *Analyzer) shareMethodGuards(s, from *scope) {
 	if s.exited || from.exited {
 		return
 	}
-	for _, v := range from.vars {
+	for _, v := range from.vars.all() {
 		at := strings.LastIndex(v.name, pathSeparator)
 		if !v.path || at < 0 || !guardsMethodOf(v.name[at:]) {
 			continue
@@ -2692,10 +2689,10 @@ func (a *Analyzer) requireKey(array ast.Expr, offset types.Type, s *scope) {
 	}
 	name := ast.VariableName(a.src.Text, v)
 	i := s.find(name)
-	if i < 0 || s.vars[i].typ.IsNil() {
+	if i < 0 || s.vars.at(i).typ.IsNil() {
 		return
 	}
-	s.vars[i].valued = s.vars[i].each(func(array types.Type) types.Type { return a.holdingKey(array, key) })
+	s.vars.edit(i).valued = s.vars.at(i).each(func(array types.Type) types.Type { return a.holdingKey(array, key) })
 }
 
 func (a *Analyzer) holdingKey(array, key types.Type) types.Type {
@@ -2768,12 +2765,11 @@ func (a *Analyzer) rememberCondition(as ast.Assign, s *scope) {
 		a.narrow(as.Value(), branch, truthy)
 		a.quiet--
 		facts := a.listed.over(s.facts)
-		in := scopeCursor{scope: s}
-		for _, narrowed := range branch.vars {
+		for _, narrowed := range branch.vars.apart(&s.vars) {
 			if narrowed.maybe || narrowed.name == subject || narrowed.typ.IsNil() && !narrowed.path {
 				continue
 			}
-			before, ok := in.get(narrowed.name)
+			before, ok := s.get(narrowed.name)
 			if ok && !before.maybe && before.typ == narrowed.typ || !ok && !narrowed.path {
 				continue
 			}

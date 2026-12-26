@@ -364,11 +364,11 @@ func (a *Analyzer) link(as ast.Assign, s *scope) {
 	if ti < 0 || si < 0 {
 		return
 	}
-	if s.vars[si].alias == 0 {
+	if s.vars.at(si).alias == 0 {
 		a.flow.aliases++
-		s.vars[si].alias = a.flow.aliases
+		s.vars.edit(si).alias = a.flow.aliases
 	}
-	s.vars[ti].alias = s.vars[si].alias
+	s.vars.edit(ti).alias = s.vars.at(si).alias
 }
 
 func canThrow(e ast.Expr) bool {

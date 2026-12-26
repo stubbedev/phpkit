@@ -173,7 +173,7 @@ func (a *Analyzer) loopAround() (exit, bool) {
 }
 
 func (a *Analyzer) loopLeft(loop ast.Stmt, s *scope) {
-	if !a.followsValues() || !slices.ContainsFunc(s.vars, func(v variable) bool { return isValueStateKey(v.name) }) {
+	if !a.followsValues() || !s.vars.any(func(v *variable) bool { return isValueStateKey(v.name) }) {
 		return
 	}
 	var written []string
@@ -191,7 +191,9 @@ func (a *Analyzer) loopLeft(loop ast.Stmt, s *scope) {
 			return true
 		})
 	}
-	for _, v := range slices.Clone(s.vars) {
+	before := a.clone(s)
+	defer a.release(before)
+	for _, v := range before.vars.all() {
 		if state, key, ok := valueState(v.name); ok {
 			if every := s.throughout(key, func(item string) (string, bool) {
 				return everyItem, isSomeItem(item) && (!inner || readsVariable(item, written))

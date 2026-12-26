@@ -1,29 +1,28 @@
 package analyzer
 
 import (
+	"iter"
 	"slices"
 	"strconv"
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
-	"github.com/stubbedev/phpkit/internal/nearest"
+	"github.com/stubbedev/phpkit/internal/packed"
 	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
 
 const (
-	extractedKey      = "\\extract\\"
-	bufferKey         = "\\ob_get_level\\"
-	pathSeparator     = token.TextObjectOperator
-	dimOpen           = string(rune(token.CharLeftBracket))
-	appendedOffset    = dimOpen + string(rune(token.CharRightBracket))
-	dimClose          = string(rune(token.CharRightBracket))
-	quotes            = string(rune(token.CharSingleQuote)) + string(rune(token.CharDoubleQuote))
-	searchedSiblings  = 32
-	searchedVariables = 32
-	relatedVariables  = 32
-	interpolating     = string(rune(token.CharBackslash)) + token.TextVariablePrefix
+	extractedKey     = "\\extract\\"
+	bufferKey        = "\\ob_get_level\\"
+	pathSeparator    = token.TextObjectOperator
+	dimOpen          = string(rune(token.CharLeftBracket))
+	appendedOffset   = dimOpen + string(rune(token.CharRightBracket))
+	dimClose         = string(rune(token.CharRightBracket))
+	quotes           = string(rune(token.CharSingleQuote)) + string(rune(token.CharDoubleQuote))
+	relatedVariables = 32
+	interpolating    = string(rune(token.CharBackslash)) + token.TextVariablePrefix
 )
 
 type binding uint8
@@ -99,7 +98,7 @@ type teller struct {
 }
 
 type scope struct {
-	vars       []variable
+	vars       variables
 	facts      []fact
 	setters    []setterPath
 	effects    []evaluation
@@ -112,17 +111,10 @@ type scope struct {
 	exclusion
 }
 
-func (s *scope) find(name string) int { return s.findNear(name, 0) }
-
-func (s *scope) findNear(name string, near int) int {
-	return nearest.Index(len(s.vars), near, func(at int) bool { return s.vars[at].name == name })
-}
+func (s *scope) find(name string) int { return s.vars.find(name) }
 
 func (s *scope) findLabelled(label, path string) int {
-	return slices.IndexFunc(s.vars, func(v variable) bool {
-		held, ok := labelled(v.name, label)
-		return ok && held == path
-	})
+	return s.vars.find(packed.Text(s.vars.names.labelledKey(label, path)))
 }
 
 func labelled(name, label string) (path string, ok bool) {
@@ -134,61 +126,13 @@ func labelled(name, label string) (path string, ok bool) {
 }
 
 func (s *scope) holdsPath(key []byte) bool {
-	return slices.ContainsFunc(s.vars, func(v variable) bool { return v.path && v.name == string(key) })
-}
-
-type scopeCursor struct {
-	scope  *scope
-	next   int
-	places map[string]int
-}
-
-func (a *Analyzer) cursorOver(s *scope) scopeCursor {
-	c := scopeCursor{scope: s}
-	if len(s.vars) > searchedVariables {
-		c.places = a.variablePlaces
-		clear(c.places)
-		for i := range s.vars {
-			c.places[s.vars[i].name] = i
-		}
-	}
-	return c
-}
-
-func (c *scopeCursor) find(name string) int {
-	if last := c.next - 1; last >= 0 && last < len(c.scope.vars) && c.scope.vars[last].name == name {
-		return last
-	}
-	i := missing
-	switch {
-	case c.next < len(c.scope.vars) && c.scope.vars[c.next].name == name:
-		i = c.next
-	case c.places == nil:
-		i = c.scope.findNear(name, c.next)
-	default:
-		if at, ok := c.places[name]; ok {
-			i = at
-		}
-	}
-	if i >= 0 {
-		c.next = i + 1
-	}
-	return i
-}
-
-func (c *scopeCursor) get(name string) (variable, bool) {
-	i := c.find(name)
-	if i < 0 {
-		return variable{}, false
-	}
-	return c.scope.vars[i], true
+	i := s.findKey(key)
+	return i >= 0 && s.vars.at(i).path
 }
 
 func (s *scope) has(key []byte) bool { return s.findKey(key) >= 0 }
 
-func (s *scope) findKey(key []byte) int {
-	return slices.IndexFunc(s.vars, func(v variable) bool { return v.name == string(key) })
-}
+func (s *scope) findKey(key []byte) int { return s.vars.find(packed.Text(key)) }
 
 func (s *scope) surelyHolds(name string) bool {
 	held, ok := s.get(name)
@@ -200,7 +144,7 @@ func (s *scope) get(name string) (variable, bool) {
 	if i < 0 {
 		return variable{}, false
 	}
-	return s.vars[i], true
+	return *s.vars.at(i), true
 }
 
 func (s *scope) set(name string, t valued) {
@@ -211,7 +155,7 @@ func (s *scope) set(name string, t valued) {
 func (s *scope) extend(name string, t valued) {
 	items := s.itemStates(name)
 	s.replacing(name, func() { s.setVariable(name, t) })
-	s.vars = append(s.vars, items...)
+	s.vars.putAll(items)
 }
 
 func (s *scope) setVariable(name string, t valued) {
@@ -220,18 +164,19 @@ func (s *scope) setVariable(name string, t valued) {
 	s.unlink(name)
 	i := s.find(name)
 	if i < 0 {
-		s.vars = append(s.vars, variable{name: name, valued: t})
+		s.vars.put(variable{name: name, valued: t})
 		return
 	}
-	alias := s.vars[i].alias
-	s.vars[i] = variable{name: name, valued: t, since: s.vars[i].since, alias: alias}
+	since, alias := s.vars.at(i).since, s.vars.at(i).alias
+	s.vars.put(variable{name: name, valued: t, since: since, alias: alias})
 	if alias == 0 {
 		return
 	}
 	var nameBuf [aliasBuffer]string
 	aliases := nameBuf[:0]
-	for j := range s.vars {
-		if v := &s.vars[j]; j != i && v.alias == alias {
+	for j, v := range s.vars.all() {
+		if j != i && v.alias == alias {
+			v = s.vars.edit(j)
 			v.valued, v.maybe, v.bound, v.links = t, false, boundByWrite, noLinks
 			aliases = append(aliases, v.name)
 		}
@@ -244,8 +189,8 @@ func (s *scope) setVariable(name string, t valued) {
 }
 
 func (s *scope) names() []string {
-	names := make([]string, 0, len(s.vars))
-	for _, v := range s.vars {
+	names := make([]string, 0, s.vars.count)
+	for _, v := range s.vars.all() {
 		if !v.path && v.name != token.TextThis {
 			names = append(names, v.name)
 		}
@@ -255,7 +200,7 @@ func (s *scope) names() []string {
 
 func (s *scope) bind(name string, by binding) {
 	if i := s.find(name); i >= 0 {
-		s.vars[i].bound = by
+		s.vars.edit(i).bound = by
 	}
 }
 
@@ -264,28 +209,28 @@ func (s *scope) holdsBinding(name string, by binding) bool {
 	return ok && v.bound == by
 }
 
-func (s *scope) possibly(name string) { s.vars[s.find(name)].maybe = true }
+func (s *scope) possibly(name string) { s.vars.edit(s.find(name)).maybe = true }
 
 func (s *scope) dropNative(name string) {
 	if i := s.find(name); i >= 0 {
-		s.vars[i].native = types.Type{}
+		s.vars.edit(i).native = types.Type{}
 	}
 }
 
 func (s *scope) assigned(name string, at ast.NodeID) {
 	if i := s.find(name); i >= 0 {
-		s.vars[i].since = at
+		s.vars.edit(i).since = at
 	}
 }
 
 func (s *scope) hold(name string, origin ast.Expr) {
 	if i := s.find(name); i >= 0 {
-		s.vars[i].origin = origin
+		s.vars.edit(i).origin = origin
 	}
 }
 
 func (s *scope) forgetIndexed(name string) {
-	s.vars = slices.DeleteFunc(s.vars, func(v variable) bool { return v.path && indexedBy(v.name, name) })
+	s.vars.drop(func(v *variable) bool { return v.path && indexedBy(v.name, name) })
 	s.forgetSetters(func(key string) bool { return indexedBy(key, name) })
 	s.dropLinks(func(source string) bool { return indexedBy(source, name) })
 	if len(s.facts) > 0 {
@@ -352,15 +297,15 @@ func (s *scope) narrowTested(key string, t valued) int {
 	}
 	i := s.narrowPath(key, t)
 	if by.tested() {
-		s.vars[i].bound = by
+		s.vars.edit(i).bound = by
 	}
 	return i
 }
 
 func (s *scope) narrowPresent(key string, t valued) int {
 	i := s.narrowTested(key, t)
-	if s.vars[i].bound == boundByTest {
-		s.vars[i].bound = boundByPresence
+	if s.vars.at(i).bound == boundByTest {
+		s.vars.edit(i).bound = boundByPresence
 	}
 	return i
 }
@@ -372,24 +317,24 @@ func (s *scope) tracks(path string) bool {
 
 func (s *scope) untrack(path string) {
 	if i := s.find(path); i >= 0 {
-		s.vars[i].untracked = true
+		s.vars.edit(i).untracked = true
 	}
 }
 
 func (s *scope) track(path string) {
 	if i := s.find(path); i >= 0 {
-		s.vars[i].untracked = false
+		s.vars.edit(i).untracked = false
 	}
 }
 
 func (s *scope) presentPath(path string) {
-	if i := s.find(path); i >= 0 && s.vars[i].bound == boundByTest {
-		s.vars[i].bound = boundByPresence
+	if i := s.find(path); i >= 0 && s.vars.at(i).bound == boundByTest {
+		s.vars.edit(i).bound = boundByPresence
 	}
 }
 
 func (s *scope) indexes(path string) bool {
-	return slices.ContainsFunc(s.vars, func(v variable) bool {
+	return s.vars.any(func(v *variable) bool {
 		return v.path && v.bound == boundByPresence && !v.untracked && literalItemOf(path, v.name)
 	})
 }
@@ -407,18 +352,15 @@ func (s *scope) forgetPath(key string) {
 	s.forget(key)
 	s.forgetIndexed(key)
 	s.unlink(key)
-	s.vars = slices.DeleteFunc(s.vars, func(v variable) bool { return v.path && v.name == key })
+	if i := s.find(key); i >= 0 && s.vars.at(i).path {
+		s.vars.remove(i)
+	}
 	s.forgetSetters(func(known string) bool { return known == key })
 }
 
 func (s *scope) put(v variable) int {
 	s.forgetSetters(func(key string) bool { return key == v.name })
-	if i := s.find(v.name); i >= 0 {
-		s.vars[i] = v
-		return i
-	}
-	s.vars = append(s.vars, v)
-	return len(s.vars) - 1
+	return s.vars.put(v)
 }
 
 func (s *scope) forget(name string) {
@@ -444,7 +386,7 @@ func (s *scope) forgetPaths(key string, forgotten func(rest string) bool) {
 }
 
 func (s *scope) forgetWhere(forgotten func(key string) bool) {
-	s.vars = slices.DeleteFunc(s.vars, func(v variable) bool { return v.path && forgotten(v.name) })
+	s.vars.drop(func(v *variable) bool { return v.path && forgotten(v.name) })
 	s.forgetSetters(forgotten)
 	s.dropLinks(forgotten)
 	if len(s.facts) > 0 {
@@ -533,38 +475,36 @@ func learn(facts []fact, subject string, truthy bool, then, otherwise *scope) []
 	if then.exited || otherwise.exited {
 		return facts
 	}
-	in := scopeCursor{scope: otherwise}
-	for _, v := range then.vars {
+	for _, v := range then.vars.apart(&otherwise.vars) {
 		if v.path || v.maybe {
 			continue
 		}
-		if other, ok := in.get(v.name); !ok || other.maybe {
+		if other, ok := otherwise.get(v.name); !ok || other.maybe {
 			facts = append(facts, fact{subject: subject, variable: v.name, typ: v.typ, overflows: v.overflows, truthy: truthy})
 		}
 	}
 	return facts
 }
 
-const missing = -1
-
-type counterpart struct {
-	at   int32
-	kept bool
-}
-
+// side is one of two joined scopes, seen from what the two do not share.
 type side struct {
-	own, other   *scope
-	counterparts []counterpart
-	changedOnly  bool
+	own, other  *scope
+	kept        []uint8
+	changedOnly bool
 }
 
-func (x side) counterpart(i int) (variable, bool) {
-	at := x.counterparts[i].at
-	if at == missing {
-		return variable{}, false
+func (x side) apart() iter.Seq2[int, *variable] { return x.own.vars.apart(&x.other.vars) }
+
+func (x side) counterpart(i int) (*variable, bool) {
+	if !x.other.vars.holds(i) {
+		return nil, false
 	}
-	return x.other.vars[at], true
+	return x.other.vars.at(i), true
 }
+
+func (x side) keeps(i int) bool { return x.kept[i>>chunkBits]&(1<<(i&chunkMask)) != 0 }
+
+func (x side) keep(i int) { x.kept[i>>chunkBits] |= 1 << (i & chunkMask) }
 
 type joining struct {
 	dst, src side
@@ -572,47 +512,48 @@ type joining struct {
 }
 
 func (a *Analyzer) pairUp(dst, src *scope) joining {
-	size := len(dst.vars) + len(src.vars)
-	a.counterparts = slices.Grow(a.counterparts[:0], size)[:size]
-	ours, theirs := a.counterparts[:len(dst.vars)], a.counterparts[len(dst.vars):]
-	for i := range theirs {
-		theirs[i] = counterpart{at: missing}
-	}
-	in, differing, narrows := a.cursorOver(src), 0, true
-	for i, v := range dst.vars {
-		at := in.find(v.name)
-		ours[i] = counterpart{at: int32(at)}
-		if at == missing {
-			narrows = false
+	ours, theirs := len(dst.vars.chunks), len(src.vars.chunks)
+	a.keptBits = append(a.keptBits[:0], make([]uint8, ours+theirs)...)
+	j := joining{dst: side{own: dst, other: src, kept: a.keptBits[:ours]}, src: side{own: src, other: dst, kept: a.keptBits[ours:]}, narrows: true}
+	differing := 0
+	for i, v := range j.dst.apart() {
+		other, ok := j.dst.counterpart(i)
+		if !ok {
+			j.narrows = false
 			continue
 		}
-		other := src.vars[at]
-		theirs[at].at = int32(i)
 		if v.maybe || other.maybe {
-			narrows = narrows && v.maybe
+			j.narrows = j.narrows && v.maybe
 			continue
 		}
 		if v.valued != other.valued {
 			differing++
 		}
 		joined := a.joinedPair(v.valued, other.valued).typ
-		ours[i].kept, theirs[at].kept = types.Equal(joined, v.typ), types.Equal(joined, other.typ)
-		narrows = narrows && ours[i].kept
+		if types.Equal(joined, v.typ) {
+			j.dst.keep(i)
+		} else {
+			j.narrows = false
+		}
+		if types.Equal(joined, other.typ) {
+			j.src.keep(i)
+		}
 	}
-	for i, v := range src.vars {
-		narrows = narrows && (theirs[i].at != missing || !v.joinsAlone())
+	for i, v := range j.src.apart() {
+		j.narrows = j.narrows && (dst.vars.holds(i) || !v.joinsAlone())
 	}
 	many := differing > relatedVariables
-	return joining{side{dst, src, ours, many}, side{src, dst, theirs, many}, narrows}
+	j.dst.changedOnly, j.src.changedOnly = many, many
+	return j
 }
 
-func (v variable) passed() bool { return v.taken != 0 }
+func (v *variable) passed() bool { return v.taken != 0 }
 
-func (v variable) holdsWrittenItems() bool {
+func (v *variable) holdsWrittenItems() bool {
 	return v.path && v.typ.Kind() == types.KindArray && v.typ.Value().Joined() && v.native.Kind() == types.KindArray && !strings.Contains(v.name, dimOpen)
 }
 
-func (v variable) joinsAlone() bool {
+func (v *variable) joinsAlone() bool {
 	return (!v.path || survivesJoin(v.name)) && !superglobals[v.name]
 }
 
@@ -633,7 +574,7 @@ func (a *Analyzer) correlate(facts *factList, x side) {
 	mark := len(a.guards)
 	defer func() { a.guards = a.guards[:mark] }()
 	a.tellers = a.tellers[:0]
-	for i, subject := range x.own.vars {
+	for i, subject := range x.apart() {
 		theirs, ok := x.counterpart(i)
 		if !ok || subject.maybe || theirs.maybe {
 			continue
@@ -657,7 +598,7 @@ func (a *Analyzer) correlate(facts *factList, x side) {
 	if len(a.tellers) == 0 {
 		return
 	}
-	for i, v := range x.own.vars {
+	for i, v := range x.apart() {
 		if v.maybe || v.path && v.typ.IsNil() {
 			continue
 		}
@@ -679,8 +620,8 @@ func (a *Analyzer) guardedFacts(facts *factList, guards []guard, x side) {
 	if len(guards) == 0 {
 		return
 	}
-	for i, v := range x.own.vars {
-		if v.maybe || x.changedOnly && x.counterparts[i].kept || v.path && v.typ.IsNil() {
+	for i, v := range x.apart() {
+		if v.maybe || x.changedOnly && x.keeps(i) || v.path && v.typ.IsNil() {
 			continue
 		}
 		theirs, shared := x.counterpart(i)
@@ -817,7 +758,7 @@ func (a *Analyzer) guarded(s *scope, at int, t types.Type) {
 		a.followLinks(s, at)
 		return
 	}
-	a.enforceAbout(s, s.vars[at].name, func(f *fact) bool { return !f.guard.IsNil() && a.check.Contains(f.guard, t) })
+	a.enforceAbout(s, s.vars.at(at).name, func(f *fact) bool { return !f.guard.IsNil() && a.check.Contains(f.guard, t) })
 }
 
 func (a *Analyzer) enforce(s *scope, i int, f fact) {
@@ -825,10 +766,10 @@ func (a *Analyzer) enforce(s *scope, i int, f fact) {
 	case i < 0 && f.path:
 		s.narrowPath(f.variable, documented(f.typ).overflowing(f.overflows))
 	case i < 0:
-	case s.vars[i].maybe:
-		a.learnedFrom(s, i, s.vars[i].learned(f.typ).overflowing(f.overflows))
-	case f.narrows && !s.vars[i].typ.IsNil():
-		a.learnedFrom(s, i, a.intersected(s.vars[i].valued, documented(f.typ).overflowing(f.overflows)))
+	case s.vars.at(i).maybe:
+		a.learnedFrom(s, i, s.vars.at(i).learned(f.typ).overflowing(f.overflows))
+	case f.narrows && !s.vars.at(i).typ.IsNil():
+		a.learnedFrom(s, i, a.intersected(s.vars.at(i).valued, documented(f.typ).overflowing(f.overflows)))
 	}
 }
 
@@ -845,18 +786,39 @@ func (s *scope) forgetVariable(name string) {
 	s.forgetIndexed(name)
 	s.unlink(name)
 	if i := s.find(name); i >= 0 {
-		s.vars = slices.Delete(s.vars, i, i+1)
+		s.vars.remove(i)
 	}
+}
+
+// enter gives the scope a body starts with, whose names are numbered apart from
+// those of the body around it, until leaveBody.
+func (a *Analyzer) enterBody() *scope {
+	a.outerNames = append(a.outerNames, a.names)
+	if n := len(a.spareNames); n > 0 {
+		a.names, a.spareNames = a.spareNames[n-1], a.spareNames[:n-1]
+	} else {
+		a.names = newNameTable()
+	}
+	return a.fresh()
+}
+
+func (a *Analyzer) leaveBody(s *scope) {
+	a.release(s)
+	a.names.reset()
+	a.spareNames = append(a.spareNames, a.names)
+	outer := len(a.outerNames) - 1
+	a.names, a.outerNames = a.outerNames[outer], a.outerNames[:outer]
 }
 
 func (a *Analyzer) fresh() *scope {
 	n := len(a.spare)
 	if n == 0 {
-		return &scope{links: &a.links, aliases: &a.aliases, arena: a.arena}
+		return &scope{vars: variables{names: a.names, pool: &a.chunks}, links: &a.links, aliases: &a.aliases, arena: a.arena}
 	}
 	s := a.spare[n-1]
 	a.spare = a.spare[:n-1]
-	s.vars, s.facts, s.setters, s.effects = s.vars[:0], s.facts[:0], s.setters[:0], s.effects[:0]
+	s.vars.names = a.names
+	s.facts, s.setters, s.effects = s.facts[:0], s.setters[:0], s.effects[:0]
 	s.references = s.references[:0]
 	s.exited, s.exclusion, s.linked = false, exclusion{}, false
 	return s
@@ -864,13 +826,17 @@ func (a *Analyzer) fresh() *scope {
 
 func (a *Analyzer) clone(s *scope) *scope {
 	c := a.fresh()
-	c.vars, c.facts, c.setters = append(c.vars, s.vars...), append(c.facts, s.facts...), append(c.setters, s.setters...)
+	c.vars.become(&s.vars)
+	c.facts, c.setters = append(c.facts, s.facts...), append(c.setters, s.setters...)
 	c.effects, c.references = append(c.effects, s.effects...), append(c.references, s.references...)
 	c.exited, c.exclusion, c.linked = s.exited, s.exclusion, s.linked
 	return c
 }
 
-func (a *Analyzer) release(s *scope) { a.spare = append(a.spare, s) }
+func (a *Analyzer) release(s *scope) {
+	s.vars.empty()
+	a.spare = append(a.spare, s)
+}
 
 func (a *Analyzer) replace(s, with *scope) {
 	s.vars, with.vars = with.vars, s.vars
@@ -912,10 +878,12 @@ func (a *Analyzer) absorb(dst, src *scope) {
 			src.joinNatives(dst, a.join)
 		}
 		dst.exclusion, dst.linked = src.exclusion, src.linked
-		dst.vars, dst.facts, dst.setters, dst.exited = append(dst.vars[:0], src.vars...), append(dst.facts[:0], src.facts...), append(dst.setters[:0], src.setters...), false
+		dst.vars.become(&src.vars)
+		dst.facts, dst.setters, dst.exited = append(dst.facts[:0], src.facts...), append(dst.setters[:0], src.setters...), false
 		dst.references = append(dst.references[:0], src.references...)
 		return
 	}
+	dst.vars.unsettle(&src.vars)
 	a.shareExclusions(dst, src)
 	a.joinReferences(dst, src)
 	dst.setters = a.joinSetters(dst, src)
@@ -929,66 +897,79 @@ func (a *Analyzer) absorb(dst, src *scope) {
 	if !j.narrows {
 		a.relateJoined(j)
 	}
-	kept, doubles := dst.vars[:0], a.doubles
-	for i, v := range dst.vars {
+	doubles := a.doubles
+	for i, v := range j.dst.apart() {
+		joined := *v
 		other, ok := j.dst.counterpart(i)
 		switch {
 		case ok:
-			own := v
-			v.partly = v.partly || other.partly || partlyKey(&v, &other)
-			v.untracked = v.untracked || other.untracked
 			if len(doubles) > 0 && doubles[0].at == i {
-				v.valued, doubles = doubles[0].joined, doubles[1:]
+				joined.valued, doubles = doubles[0].joined, doubles[1:]
 			} else {
-				v.valued = a.joinedPair(v.valued, other.valued)
+				joined.valued = a.joinedPair(v.valued, other.valued)
 			}
-			if a.keptApart(own, other) {
-				v.typ = a.arena.Unjoined(v.typ)
-			}
-			v.maybe, v.by = v.maybe || other.maybe, v.by.joined(other.by)
-			v.mixed = a.flow.mixed.joined(v.mixed, other.mixed)
-			if !other.passed() {
-				v.taken = 0
-			}
-			if v.bound != other.bound {
-				v.bound = boundByWrite
-			}
-			if v.alias != other.alias {
-				v.alias = 0
-			}
-			if v.since != other.since {
-				v.since = max(v.since, other.since)
-			}
-			if v.origin != other.origin {
-				v.origin = ast.Expr{}
-			}
+			a.joinHeld(&joined, v, other)
 		case v.holdsWrittenItems():
-			v.typ = a.arena.Array(v.typ.Key(), v.typ.Value(), types.MaybeEmpty)
+			joined.typ = a.arena.Array(v.typ.Key(), v.typ.Value(), types.MaybeEmpty)
 		case !v.joinsAlone():
+			dst.vars.remove(i)
 			continue
 		default:
-			v.maybe, v.partly = true, v.partly || isLinkKey(v.name)
+			joined.maybe, joined.partly = true, v.partly || isLinkKey(v.name)
 		}
-		kept = append(kept, v)
+		if joined != *v {
+			*dst.vars.edit(i) = joined
+		}
 	}
-	dst.vars = kept
-	for i, v := range src.vars {
-		if j.src.counterparts[i].at != missing {
+	for i, v := range j.src.apart() {
+		if dst.vars.holds(i) {
 			continue
 		}
+		joined := *v
+		joined.links = noLinks
 		switch {
 		case v.holdsWrittenItems():
-			v.typ, v.links = a.arena.Array(v.typ.Key(), v.typ.Value(), types.MaybeEmpty), noLinks
-			dst.vars = append(dst.vars, v)
+			joined.typ = a.arena.Array(v.typ.Key(), v.typ.Value(), types.MaybeEmpty)
 		case v.joinsAlone():
-			v.maybe, v.partly, v.links = true, v.partly || isLinkKey(v.name), noLinks
-			dst.vars = append(dst.vars, v)
+			joined.maybe, joined.partly = true, v.partly || isLinkKey(v.name)
+		default:
+			continue
 		}
+		dst.vars.put(joined)
 	}
 	a.settleReferences(dst)
 }
 
-func (a *Analyzer) keptApart(v, other variable) bool {
+// joinHeld joins what two scopes know of a variable apart from its type.
+func (a *Analyzer) joinHeld(joined, own, other *variable) {
+	if a.keptApart(own, other) {
+		joined.typ = a.arena.Unjoined(joined.typ)
+	}
+	joined.partly = own.partly || other.partly || partlyKey(own, other)
+	joined.untracked = own.untracked || other.untracked
+	joined.maybe, joined.by = own.maybe || other.maybe, own.by.joined(other.by)
+	joined.mixed = a.flow.mixed.joined(own.mixed, other.mixed)
+	if !other.passed() {
+		joined.taken = 0
+	}
+	if own.bound != other.bound {
+		joined.bound = boundByWrite
+	}
+	if own.alias != other.alias {
+		joined.alias = 0
+	}
+	joined.since = max(own.since, other.since)
+	if own.origin != other.origin {
+		joined.origin = ast.Expr{}
+	}
+}
+
+// settled tells whether joining the variable with itself changes nothing.
+func (v *variable) settled() bool {
+	return v.by != narrowedDirectly && (v.path || !v.maybe || v.links == noLinks)
+}
+
+func (a *Analyzer) keptApart(v, other *variable) bool {
 	return a.infersFromValidParts() && !v.path && v.since == other.since && !v.typ.Joined() && !other.typ.Joined()
 }
 
@@ -996,11 +977,9 @@ func (s *scope) joinNatives(excluded *scope, join func(x, y types.Type) types.Ty
 	if excluded.nativeDead > s.nativeDead {
 		return
 	}
-	in := scopeCursor{scope: excluded}
-	for i := range s.vars {
-		v := &s.vars[i]
-		if other, ok := in.get(v.name); ok && other.native != v.native {
-			v.valued = normalized(v.typ, join(v.native, other.native)).overflowing(v.overflows | other.overflows)
+	for i, v := range s.vars.apart(&excluded.vars) {
+		if other, ok := excluded.get(v.name); ok && other.native != v.native {
+			s.vars.edit(i).valued = normalized(v.typ, join(v.native, other.native)).overflowing(v.overflows | other.overflows)
 		}
 	}
 }
@@ -1046,9 +1025,9 @@ func (a *Analyzer) rewriteOffset(w dimWrite, s *scope, write func()) {
 	mark := len(a.siblings)
 	defer func() { a.siblings = a.siblings[:mark] }()
 	if !a.anyOf(w.array, isObject) && (literalKey(w.key) || a.allOf(w.array, isArray)) {
-		for _, v := range s.vars {
+		for _, v := range s.vars.all() {
 			if v.path && w.leaves(v.name) {
-				a.siblings = append(a.siblings, v)
+				a.siblings = append(a.siblings, *v)
 			}
 		}
 	}
@@ -1057,27 +1036,10 @@ func (a *Analyzer) rewriteOffset(w dimWrite, s *scope, write func()) {
 }
 
 func (a *Analyzer) restoreSiblings(s *scope, siblings []variable) {
-	if len(siblings) <= searchedSiblings {
-		for _, v := range siblings {
-			s.put(v)
-		}
-		return
-	}
-	places := a.siblingPlaces
-	clear(places)
-	for i := range s.vars {
-		places[s.vars[i].name] = i
-	}
 	s.forgetSetters(func(key string) bool {
 		return slices.ContainsFunc(siblings, func(v variable) bool { return v.name == key })
 	})
-	for _, v := range siblings {
-		if i, ok := places[v.name]; ok {
-			s.vars[i] = v
-		} else {
-			s.vars = append(s.vars, v)
-		}
-	}
+	s.vars.putAll(siblings)
 }
 
 func (w dimWrite) leaves(path string) bool {

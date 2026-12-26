@@ -69,7 +69,7 @@ func (e objectAlias) across(side string) (string, bool) {
 
 func (s *scope) pushAliases() []objectAlias {
 	mark := len(s.aliases.edges)
-	for _, v := range s.vars {
+	for _, v := range s.vars.all() {
 		rest, ok := strings.CutPrefix(v.name, objectAliasPrefix)
 		if !ok {
 			continue
@@ -79,7 +79,7 @@ func (s *scope) pushAliases() []objectAlias {
 			name:       v.name,
 			side:       strings.TrimPrefix(x, token.TextVariablePrefix),
 			other:      strings.TrimPrefix(y, token.TextVariablePrefix),
-			aliasTrust: aliasTrustOf(v),
+			aliasTrust: aliasTrustOf(*v),
 		})
 	}
 	return s.aliases.edges[mark:]
@@ -105,10 +105,9 @@ func (s *scope) linkObjects(x, y string, trust aliasTrust) {
 func (s *scope) closeLinks(other *scope) {
 	var ownBuf [aliasBuffer]objectAlias
 	own := ownBuf[:0]
-	in := scopeCursor{scope: other}
 	edges := s.pushAliases()
 	for _, e := range edges {
-		if !e.doubtful() && in.find(e.name) < 0 {
+		if !e.doubtful() && other.find(e.name) < 0 {
 			own = append(own, e)
 		}
 	}
@@ -260,9 +259,8 @@ type brokenAlias struct {
 func (s *scope) reconnectObjects(edges []objectAlias, changed func(side string) bool) {
 	var brokenBuf [aliasBuffer]brokenAlias
 	broken := brokenBuf[:0]
-	in := scopeCursor{scope: s}
 	for _, e := range edges {
-		if in.find(e.name) >= 0 {
+		if s.find(e.name) >= 0 {
 			continue
 		}
 		side, survivor := e.side, e.other

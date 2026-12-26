@@ -159,7 +159,7 @@ func (a *Analyzer) followYields(d declared) (keys types.Type, from []declared, r
 	if !ok {
 		return types.Type{}, nil, false
 	}
-	defer a.release(s)
+	defer a.leaveBody(s)
 	if generates(body.Node()) != generatorYes || d.kind == FunctionCall && !a.declaredOutright(d) {
 		return types.Type{}, nil, false
 	}

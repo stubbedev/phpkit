@@ -82,7 +82,7 @@ func (a *Analyzer) forgetUntracked(from int, then, rejected *scope) {
 
 func (a *Analyzer) trackAbsent(path string, s *scope) {
 	if s.find(path) < 0 {
-		s.vars[s.narrowPath(path, certain(a.arena.Mixed(types.MixedAny)))].bound = boundByAbsence
+		s.vars.edit(s.narrowPath(path, certain(a.arena.Mixed(types.MixedAny)))).bound = boundByAbsence
 	}
 }
 

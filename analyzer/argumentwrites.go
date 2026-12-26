@@ -48,16 +48,16 @@ func (a *Analyzer) valuesRefused(d declared, args []argument, s *scope) {
 			continue
 		}
 		p, held := a.variablePassed(d, i, arg, s)
-		if held < 0 || s.vars[held].typ != arg.typ || p.Flags()&symbols.ByRef != 0 {
+		if held < 0 || s.vars.at(held).typ != arg.typ || p.Flags()&symbols.ByRef != 0 {
 			continue
 		}
 		native := a.arena.Import(p.Native())
 		a.mayThrow(s)
 		switch {
 		case isUnknown(arg.typ):
-			if taken, proven := a.provenByTaking(native); proven && !a.assignsLater(args[i+1:], s.vars[held].name) {
+			if taken, proven := a.provenByTaking(native); proven && !a.assignsLater(args[i+1:], s.vars.at(held).name) {
 				a.refine(arg.value, s, refinement{to: taken})
-				s.vars[held].by = narrowedByOther
+				s.vars.edit(held).by = narrowedByOther
 			}
 		case !a.anyOf(native, isNull):
 			a.refine(arg.value, s, refinement{removed: a.arena.Null()})

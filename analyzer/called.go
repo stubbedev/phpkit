@@ -123,8 +123,8 @@ func (a *Analyzer) walkCalled(m *scannedMethod) calledExit {
 		a.calledPaths = append(a.calledPaths, w)
 	}
 	a.writes = a.writes[:mark]
-	a.release(s)
 	a.release(exit)
+	a.leaveBody(s)
 	assignedFrom := len(a.calledAssigned)
 	a.calledAssigned = append(a.calledAssigned, a.assigned[assigned:]...)
 	a.assigned = a.assigned[:assigned]

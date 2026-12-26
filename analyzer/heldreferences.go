@@ -1,7 +1,6 @@
 package analyzer
 
 import (
-	"slices"
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
@@ -42,7 +41,7 @@ var bindsVariables = map[string]bool{
 func isKeptKey(name string) bool { return strings.HasPrefix(name, keptKey) }
 
 func (s *scope) holdsKept() bool {
-	return slices.ContainsFunc(s.vars, func(v variable) bool { return isKeptKey(v.name) })
+	return s.vars.any(func(v *variable) bool { return isKeptKey(v.name) })
 }
 
 func (a *Analyzer) referencesKept(d declared, args []argument, s *scope) {
@@ -157,9 +156,9 @@ func (a *Analyzer) givenKept(name string, does handling, s *scope) {
 	if s.bindsParameter(name) {
 		a.fn.given.note(name, does)
 	}
-	if i := s.find(name); i >= 0 && s.vars[i].alias != 0 {
-		for _, v := range s.vars {
-			if v.alias == s.vars[i].alias && v.name != name && s.bindsParameter(v.name) {
+	if i := s.find(name); i >= 0 && s.vars.at(i).alias != 0 {
+		for _, v := range s.vars.all() {
+			if v.alias == s.vars.at(i).alias && v.name != name && s.bindsParameter(v.name) {
 				a.fn.given.note(v.name, does)
 			}
 		}
@@ -197,9 +196,9 @@ func (a *Analyzer) keptProperty(lent, root ast.Expr, written valued, d declared,
 func (a *Analyzer) keptWritten(s *scope) {
 	var keptBuf [aliasBuffer]variable
 	kept := keptBuf[:0]
-	for _, v := range s.vars {
+	for _, v := range s.vars.all() {
 		if isKeptKey(v.name) {
-			kept = append(kept, v)
+			kept = append(kept, *v)
 		}
 	}
 	for _, v := range kept {
@@ -233,7 +232,7 @@ func (a *Analyzer) itemsJoined(array, written types.Type) types.Type {
 }
 
 func (s *scope) letGo(name string) {
-	s.vars = slices.DeleteFunc(s.vars, func(v variable) bool {
+	s.vars.drop(func(v *variable) bool {
 		return v.name == parameterKey+name || isKeptKey(v.name) && strings.TrimSuffix(v.name[len(keptKey):], itemSuffix) == name
 	})
 }

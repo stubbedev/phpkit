@@ -155,9 +155,11 @@ type Analyzer struct {
 	nativeBuf        []types.Type
 	manyKeysSeen     map[types.Type]ast.Span
 	keyPlaces        map[types.Type]int
-	siblingPlaces    map[string]int
-	variablePlaces   map[string]int
-	counterparts     []counterpart
+	keptBits         []uint8
+	names            *nameTable
+	outerNames       []*nameTable
+	spareNames       []*nameTable
+	chunks           chunkPool
 	tellers          []teller
 	keySpans         []ast.Span
 	keysSeen         map[types.Type]ast.Span
@@ -288,7 +290,7 @@ func New(cb *codex.Codebase, cfg Config) *Analyzer {
 	a := &Analyzer{
 		cb: cb, check: types.NewChecker(cb), arena: types.NewArena(), recording: recorder{staged: types.NewArena()}, cases: closedClasses{cb: cb},
 		severities: cfg.Severities, enabled: cfg.enabled(), strict: cfg.Strict, features: cfg.Features, hooks: newHooks(withBuiltins(cfg.extensions())),
-		printfFormats: map[string]printfFormat{}, shapes: map[string]propertyShape{}, expanded: map[types.Type]types.Type{}, apart: map[typePair]types.Type{}, places: map[string]int{}, joinedPairs: map[[2]valued]valued{}, mirroredTypes: map[mirroring]types.Type{}, asserting: newAssertingCalls(), keysSeen: map[types.Type]ast.Span{}, manyKeysSeen: map[types.Type]ast.Span{}, keyPlaces: map[types.Type]int{}, siblingPlaces: map[string]int{}, variablePlaces: map[string]int{}, called: map[calledKey]calledExit{}, signatures: map[paramsKey][]parameter{},
+		printfFormats: map[string]printfFormat{}, shapes: map[string]propertyShape{}, expanded: map[types.Type]types.Type{}, apart: map[typePair]types.Type{}, places: map[string]int{}, joinedPairs: map[[2]valued]valued{}, mirroredTypes: map[mirroring]types.Type{}, asserting: newAssertingCalls(), keysSeen: map[types.Type]ast.Span{}, manyKeysSeen: map[types.Type]ast.Span{}, keyPlaces: map[types.Type]int{}, called: map[calledKey]calledExit{}, signatures: map[paramsKey][]parameter{},
 		calleeWrites: map[calleeKey]calleeWrites{}, paramWrites: map[codex.Param]paramWritten{}, leaked: map[codex.Code][]string{}, setterUntolds: map[string]codex.BodyFlags{}, followedReturns: map[followedKey]types.Type{}, followedKeys: map[followedKey]*yieldedKeys{}, given: map[followedKey]*givenValues{}, kept: map[propertyKey]handling{}, lambdasGiven: map[lambdaKey]*givenValues{},
 		pragmas: pragmas{tools: cfg.Pragmas}, patterns: map[string]*pcre.Pattern{}, matchShapes: map[matchedShape]types.Type{}, analysed: cfg.Analysed, collected: map[string]*collectedFile{}, lowerNames: map[string]loweredName{}, usersOf: map[string][]codex.TraitUser{},
 		load: cfg.Load, loaded: map[string]Input{}, leastTwins: leastTwins,
@@ -386,7 +388,7 @@ func (a *Analyzer) run(in Input) {
 	for i := range in.Scan.Issues() {
 		a.report(named(InvalidDocblock, i.Span(), i.Message()))
 	}
-	top := a.fresh()
+	top := a.enterBody()
 	top.set(argv, certain(a.arena.List(a.arena.String(0), types.NonEmptySize)))
 	top.set(argc, certain(a.arena.IntRange(types.Range{Min: 1, HasMin: true})))
 	a.namesInUse(in.Tree.Program())
@@ -397,7 +399,7 @@ func (a *Analyzer) run(in Input) {
 	a.jumpsBack(in.Tree.Program().Node(), stmts, top)
 	a.block(stmts, top)
 	a.reportMixedAssignments(mixed)
-	a.release(top)
+	a.leaveBody(top)
 	for n := len(a.anonymous); n > 0; n = len(a.anonymous) {
 		c := a.anonymous[n-1].Node()
 		a.anonymous = a.anonymous[:n-1]
@@ -623,13 +625,13 @@ func (a *Analyzer) functionDecl(fd ast.FunctionDecl) {
 		a.purityTags(fn, codex.Class{})
 		f.effects = a.functionEffects(fn, fd.Body())
 		a.declare(a.functionCallable(fn.Name()), a.watched(f, fd.Body(), s))
-		a.release(s)
+		a.leaveBody(s)
 		return
 	}
 }
 
 func (a *Analyzer) functionEntry(fn codex.Member, fd ast.FunctionDecl) (function, *scope) {
-	s := a.fresh()
+	s := a.enterBody()
 	params := a.memberParams(fn)
 	a.bindParams(params, fd.Params(), s)
 	return function{references: a.referencesOf(params, fd.Body()), subject: subject{name: fn.Name()}, member: fn, throws: fn.Code(), voidThrows: declaresVoidThrows(fn.Code()), returns: a.functionReturnType(fn), pure: a.checkedPure(fn, codex.Class{}), head: bodyHead{params: fd.Params(), returnsRef: fd.ByRef()}}, s
@@ -977,10 +979,10 @@ func (a *Analyzer) method(k, trait codex.Class, m ast.Method) {
 	if own {
 		f.effects = a.methodEffects(k, f.member, m.Body())
 	}
-	defer a.release(s)
+	defer a.leaveBody(s)
 	constructs := strings.EqualFold(f.subject.name, token.TextConstructor)
 	if !constructs && !f.static {
-		s.vars = append(s.vars, a.walking.guards...)
+		s.vars.putAll(a.walking.guards)
 	}
 	a.awaitWrites(f, s)
 	if own {
@@ -1018,7 +1020,7 @@ func (a *Analyzer) methodEntry(k, trait codex.Class, m ast.Method) (function, *s
 		subject: subject{class: k.Name(), name: name}, member: look.Member(), throws: throws, voidThrows: declaresVoidThrows(throws), class: k, trait: trait, inClass: true, static: flags&symbols.Static != 0,
 		returns: a.memberType(look), pure: a.checkedPure(look.Member(), k),
 	}
-	s := a.fresh()
+	s := a.enterBody()
 	switch {
 	case f.static:
 	case k.Decl().Kind() == symbols.Trait:

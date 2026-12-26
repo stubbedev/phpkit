@@ -54,9 +54,9 @@ func guarded(s *scope, sym names.Symbol, name string) bool {
 }
 
 func (s *scope) appendGuards(dst []variable) []variable {
-	for _, v := range s.vars {
+	for _, v := range s.vars.all() {
 		if v.path && (strings.HasPrefix(v.name, classGuards) || strings.HasPrefix(v.name, functionGuards) || isConstantKey(v.name)) {
-			dst = append(dst, v)
+			dst = append(dst, *v)
 		}
 	}
 	return dst
@@ -153,9 +153,9 @@ func (a *Analyzer) constructedBy(k codex.Class, constructor ast.Block, s *scope,
 	if s.exited || rebuilt(k) || returns(constructor.Stmt()) || clonesWith(a.walking.members) {
 		return dst
 	}
-	for _, v := range s.vars {
-		if a.settledProperty(k, v) {
-			dst = append(dst, v)
+	for _, v := range s.vars.all() {
+		if a.settledProperty(k, *v) {
+			dst = append(dst, *v)
 		}
 	}
 	return dst

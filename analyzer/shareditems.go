@@ -218,9 +218,9 @@ func (s *scope) repeatHeld(from, to string) {
 
 func (s *scope) valuesFollowed() []variable {
 	var followed []variable
-	for _, v := range s.vars {
+	for _, v := range s.vars.all() {
 		if isValueStateKey(v.name) && (readsMember(v.name) || readsStatic(v.name)) {
-			followed = append(followed, v)
+			followed = append(followed, *v)
 		}
 	}
 	return followed
@@ -229,23 +229,23 @@ func (s *scope) valuesFollowed() []variable {
 func (s *scope) followAgain(values []variable) {
 	for _, v := range values {
 		if s.find(v.name) < 0 {
-			s.vars = append(s.vars, v)
+			s.vars.put(v)
 		}
 	}
 }
 
 func (s *scope) eachShared(key string, visit func(string, aliasTrust)) {
-	for _, v := range s.vars {
+	for _, v := range s.vars.all() {
 		rest, ok := labelled(v.name, sharedValueKey)
 		if !ok {
 			continue
 		}
 		from, to, _ := strings.Cut(rest, objectAliasSeparator+token.TextVariablePrefix)
 		if mayHoldOne(key, from) {
-			visit(to, aliasTrustOf(v))
+			visit(to, aliasTrustOf(*v))
 		}
 		if mayHoldOne(key, to) {
-			visit(from, aliasTrustOf(v))
+			visit(from, aliasTrustOf(*v))
 		}
 	}
 }
@@ -333,13 +333,14 @@ func (s *scope) heldTwice(keys []string) bool {
 func (s *scope) shiftItems(array string, by int, known bool) {
 	opened := token.TextVariablePrefix + array + dimOpen
 	var shifted []variable
-	s.vars = slices.DeleteFunc(s.vars, func(v variable) bool {
+	s.vars.drop(func(v *variable) bool {
 		if !isValueStateKey(v.name) && !isObjectAliasKey(v.name) || !strings.Contains(v.name, opened) {
 			return false
 		}
 		if name, ok := shiftedKey(v.name, opened, by, known); ok {
-			v.name = name
-			shifted = append(shifted, v)
+			moved := *v
+			moved.name = name
+			shifted = append(shifted, moved)
 		}
 		return true
 	})

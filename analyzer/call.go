@@ -824,7 +824,7 @@ func extendedClosure[E Targeted, R any](a *Analyzer, t *targets[E], buf *[]E, d 
 
 func (a *Analyzer) reference(v ast.Variable, name string, s *scope) valued {
 	i := s.find(name)
-	if i >= 0 && !s.vars[i].maybe {
+	if i >= 0 && !s.vars.at(i).maybe {
 		return a.evaluate(v.Expr(), s)
 	}
 	undefined := i < 0
@@ -832,8 +832,8 @@ func (a *Analyzer) reference(v ast.Variable, name string, s *scope) valued {
 		s.set(name, certain(a.arena.Mixed(types.MixedAny)))
 		i = s.find(name)
 	}
-	s.vars[i].maybe = false
-	t := s.vars[i].valued
+	s.vars.edit(i).maybe = false
+	t := s.vars.at(i).valued
 	if a.rec != nil {
 		a.rec.expr(v.Expr(), t)
 	}
