@@ -2,6 +2,7 @@ package codex
 
 import (
 	"cmp"
+	"hash/maphash"
 	"slices"
 	"strconv"
 	"strings"
@@ -70,11 +71,14 @@ type scanner struct {
 	heldThis     []ast.NodeID
 	heldParams   []ast.NodeID
 	links        []ast.Expr
+	inner        innerCall
 	unspoiled    []string
 	referring    []referringName
 	chained      []string
 	chainedCalls []string
 	chainedBy    []chainedReturn
+	methods      map[uint64]int
+	seed         maphash.Seed
 	redeclared   []redeclared
 	spareMembers []memberRecord
 	items        []types.Type
@@ -82,7 +86,7 @@ type scanner struct {
 }
 
 var scanners = sync.Pool{New: func() any {
-	s := &scanner{interned: intern.New(), arena: types.NewArena(), joining: types.NewArena(), spare: types.NewArena()}
+	s := &scanner{interned: intern.New(), arena: types.NewArena(), joining: types.NewArena(), spare: types.NewArena(), methods: map[uint64]int{}, seed: maphash.MakeSeed()}
 	s.arena.KeepArraysApart(true)
 	s.visit = s.node
 	return s
@@ -365,6 +369,15 @@ func readsArguments(function string) bool {
 	return false
 }
 
+func (s *scanner) holdsThis(id ast.NodeID) bool {
+	for _, held := range slices.Backward(s.heldThis) {
+		if held == id {
+			return true
+		}
+	}
+	return false
+}
+
 func (s *scanner) body(body ast.Block) (bodyRecord, BodyFlags) {
 	var flags BodyFlags
 	s.written, s.beneath, s.called, s.lambdaWrites, s.lambdaCalled, s.parentCalled, s.lent = s.written[:0], s.beneath[:0], s.called[:0], s.lambdaWrites[:0], s.lambdaCalled[:0], s.parentCalled[:0], s.lent[:0]
@@ -400,7 +413,7 @@ func (s *scanner) body(body ast.Block) (bodyRecord, BodyFlags) {
 			s.lent = add(s.lent, name)
 		}
 	}
-	s.heldThis = s.heldThis[:0]
+	s.heldThis, s.inner = s.heldThis[:0], innerCall{}
 	src := s.source()
 	holdThis := func(e ast.Expr, use ThisUse) {
 		s.heldThis = append(s.heldThis, e.ID())
@@ -413,7 +426,7 @@ func (s *scanner) body(body ast.Block) (bodyRecord, BodyFlags) {
 	s.chained = s.chained[:0]
 	scanThis := func(n ast.Node) {
 		ThisOperands(n, src, holdThis)
-		if !IsThis(ast.Narrow[ast.Expr](n), s.src) || slices.Contains(s.heldThis, n.ID()) {
+		if !IsThis(ast.Narrow[ast.Expr](n), s.src) || s.holdsThis(n.ID()) {
 			return
 		}
 		flags |= WritesThis | WritesAnyProperty | LetsThisOut
@@ -545,8 +558,10 @@ func (s *scanner) keepBody(b bodyRecord) uint32 {
 }
 
 type chainedReturn struct {
-	member int
-	calls  list
+	member      int
+	calls       list
+	settled     bool
+	returnsThis bool
 }
 
 func (s *scanner) chainedOnThis(e ast.Expr) bool {
@@ -572,31 +587,26 @@ func (s *scanner) chainedOnThis(e ast.Expr) bool {
 	}
 }
 
+type chainedMethods struct {
+	*scanner
+	members []memberRecord
+	first   int
+	final   bool
+}
+
 func (s *scanner) returnsThisThrough(members []memberRecord, first int, final bool) {
-	returnsThis := func(name string) bool {
-		for _, m := range members {
-			if m.kind == symbols.Method && strings.EqualFold(string(s.text[m.name.at:m.name.at+m.name.length]), name) {
-				return m.flags&symbols.Static == 0 && m.bodyFlags&ReturnsThis != 0 && (final || m.flags&symbols.Final != 0 || m.visibility == symbols.Private)
-			}
-		}
-		return false
+	if len(s.chainedBy) == 0 {
+		return
 	}
-	for changed := true; changed; {
-		changed = false
-		s.chainedBy = slices.DeleteFunc(s.chainedBy, func(c chainedReturn) bool {
-			if !slices.ContainsFunc(cut(s.chainedCalls, c.calls), func(name string) bool { return !returnsThis(name) }) {
-				m := &members[c.member-first]
-				m.bodyFlags |= ReturnsThis
-				if m.body > 0 {
-					s.ownChained(s.f.bodies[m.body-1].handed)
-				}
-				changed = true
-				return true
-			}
-			return false
-		})
+	methods := chainedMethods{scanner: s, members: members, first: first, final: final}
+	methods.index()
+	for i := range s.chainedBy {
+		methods.settle(i)
 	}
 	for _, c := range s.chainedBy {
+		if c.returnsThis {
+			continue
+		}
 		start := len(s.f.names)
 		for _, name := range cut(s.chainedCalls, c.calls) {
 			s.f.names = append(s.f.names, s.intern(name))
@@ -608,6 +618,68 @@ func (s *scanner) returnsThisThrough(members []memberRecord, first int, final bo
 		}
 		s.f.bodies[m.body-1].chained = chained
 	}
+}
+
+func (m chainedMethods) index() {
+	clear(m.methods)
+	for i, r := range slices.Backward(m.members) {
+		if r.kind == symbols.Method {
+			m.methods[m.hash(m.nameOf(r))] = i
+		}
+	}
+}
+
+func (m chainedMethods) hash(name string) uint64 { return maphash.Bytes(m.seed, m.lowered(name)) }
+
+func (m chainedMethods) nameOf(r memberRecord) string {
+	return packed.Text(m.text[r.name.at : r.name.at+r.name.length])
+}
+
+func (m chainedMethods) named(name string) (int, bool) {
+	i, ok := m.methods[m.hash(name)]
+	if !ok || strings.EqualFold(m.nameOf(m.members[i]), name) {
+		return i, ok
+	}
+	i = slices.IndexFunc(m.members, func(r memberRecord) bool {
+		return r.kind == symbols.Method && strings.EqualFold(m.nameOf(r), name)
+	})
+	return i, i >= 0
+}
+
+// settle finds out whether the method returns $this. One that comes back to
+// itself does not.
+func (m chainedMethods) settle(chained int) {
+	c := &m.chainedBy[chained]
+	if c.settled {
+		return
+	}
+	c.settled = true
+	for _, name := range cut(m.chainedCalls, c.calls) {
+		if !m.returnsThis(name) {
+			return
+		}
+	}
+	c.returnsThis = true
+	method := &m.members[c.member-m.first]
+	method.bodyFlags |= ReturnsThis
+	if method.body > 0 {
+		m.ownChained(m.f.bodies[method.body-1].handed)
+	}
+}
+
+func (m chainedMethods) returnsThis(name string) bool {
+	i, ok := m.named(name)
+	if !ok {
+		return false
+	}
+	method := &m.members[i]
+	if method.flags&symbols.Static != 0 || !m.final && method.flags&symbols.Final == 0 && method.visibility != symbols.Private {
+		return false
+	}
+	if chained, ok := slices.BinarySearchFunc(m.chainedBy, i+m.first, func(c chainedReturn, member int) int { return c.member - member }); ok {
+		m.settle(chained)
+	}
+	return method.bodyFlags&ReturnsThis != 0
 }
 
 func changesState(n ast.Node, src string) bool {
@@ -730,11 +802,22 @@ func (s *scanner) ownCall(call ast.MethodCall) (string, BodyFlags) {
 	case !named:
 		return token.TextNone, RunsOutside
 	}
-	var rooted bool
-	if s.links, rooted = s.thisChain(call.Object(), s.links[:0]); rooted {
+	rooted := s.inner.rooted
+	if call.ID() != s.inner.id {
+		s.links, rooted = s.thisChain(call.Object(), s.links[:0])
+	}
+	s.inner = innerCall{id: call.Object().ID(), rooted: rooted}
+	if rooted {
 		return name.Span().Text(s.src), RunsOutside
 	}
 	return token.TextNone, RunsOutside
+}
+
+// innerCall is the call that the last one was made on, which is visited next
+// and starts from $this when the last one does.
+type innerCall struct {
+	id     ast.NodeID
+	rooted bool
 }
 
 func (s *scanner) thisChain(e ast.Expr, links []ast.Expr) ([]ast.Expr, bool) {
