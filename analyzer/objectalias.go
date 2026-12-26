@@ -167,6 +167,10 @@ func (o aliasedObject) joins(object, names string) bool {
 }
 
 func (s *scope) pushAliasClass(key string, edges []objectAlias) []aliasedObject {
+	return s.pushAliasClassUntil(key, edges, func(string) bool { return false })
+}
+
+func (s *scope) pushAliasClassUntil(key string, edges []objectAlias, last func(key string) bool) []aliasedObject {
 	mark := len(s.aliases.classes)
 	s.aliases.classes = append(s.aliases.classes, aliasedObject{key: key, certain: true})
 	for i := mark; i < len(s.aliases.classes); i++ {
@@ -185,7 +189,11 @@ func (s *scope) pushAliasClass(key string, edges []objectAlias) []aliasedObject 
 				if len(class) >= objectAliasClassLimit {
 					return class
 				}
-				s.aliases.classes = append(s.aliases.classes, aliasedObject{key: s.arena.Text(other, names), aliasTrust: member.through(e.aliasTrust)})
+				joined := aliasedObject{key: s.arena.Text(other, names), aliasTrust: member.through(e.aliasTrust)}
+				s.aliases.classes = append(s.aliases.classes, joined)
+				if last(joined.key) {
+					return s.aliases.classes[mark:]
+				}
 			}
 			outer, _, ok := splitPropertyPath(prefix)
 			if !ok {
@@ -271,13 +279,12 @@ func (s *scope) reconnectObjects(edges []objectAlias, changed func(side string) 
 		if slices.ContainsFunc(broken[:i], sameSide) {
 			continue
 		}
-		class := s.pushAliasClass(b.side, edges)
-		r := slices.IndexFunc(class, func(m aliasedObject) bool { return !changed(m.key) })
+		class := s.pushAliasClassUntil(b.side, edges, func(key string) bool { return !changed(key) })
+		representative := class[len(class)-1]
 		s.popAliasClass(class)
-		if r < 0 {
+		if changed(representative.key) {
 			continue
 		}
-		representative := class[r]
 		for _, other := range broken[i:] {
 			if sameSide(other) {
 				s.linkObjects(other.survivor.key, representative.key, other.survivor.through(representative.aliasTrust))
