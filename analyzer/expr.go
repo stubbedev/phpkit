@@ -3204,6 +3204,9 @@ func (a *Analyzer) closure(c ast.Closure, s *scope, reading rereadAt) types.Type
 	made := a.takeMade()
 	defer func() { a.made = made }()
 	refs := a.capturedReferences(c, s)
+	for _, ref := range refs {
+		a.captureWritten(ref.variable, s)
+	}
 	pass := func() (valued, []valued) {
 		a.closureParams = expected
 		return a.closurePass(c, s, closing{this: this, bound: bound, refs: refs, sent: sent, made: made})

@@ -70,14 +70,7 @@ type Analyzer struct {
 	reread          issueRange
 	testedWhole     ast.NodeID
 	outsideRead     codeSet
-	closureThis     types.Type
-	closureScope    codex.Class
-	closureParams   []types.Type
-	made            []madeCapture
 	madeCaptures    []madeCapture
-	closurePlace    lambdaPlace
-	itemPlace       lambdaPlace
-	closureReturn   types.Type
 	closurePriced   types.Type
 	pricing         bool
 	sends           []lambdaSend
@@ -85,7 +78,6 @@ type Analyzer struct {
 	assigning       pendingAssignment
 	newProperty     types.Type
 	inferring       []closureSite
-	closureSite     *closureSite
 	templates       *templateFrame
 	memberNames     map[ast.NodeID]types.Type
 	writeFlow       writeFlow
@@ -240,6 +232,8 @@ type Analyzer struct {
 	rereads          rereads
 	extenders        []Extender
 	inferred         inferring
+
+	forLambda
 }
 
 type function struct {

@@ -256,6 +256,12 @@ func (d declared) byRef(i int, name string) bool {
 	return ok && p.Flags()&symbols.ByRef != 0
 }
 
+// mayRefer tells whether the callee may take an argument by reference, as one does that
+// nothing is known of.
+func (d declared) mayRefer(i int, name string) bool {
+	return d.byRef(i, name) || !d.ok && (d.callable.Kind() != types.KindCallable || !d.callable.HasSignature())
+}
+
 func callableByRef(callable types.Type, i int, name string) bool {
 	for atom := range callable.Atoms() {
 		if p, ok := callableParam(atom, i, name); ok && p.ByRef() {
@@ -453,6 +459,9 @@ func (a *Analyzer) frameCalled(m ast.MethodCall, s *scope) {
 
 func (a *Analyzer) argument(at *argument, arg ast.Arg, i int, s *scope, d declared) {
 	v, isVariable := ast.As[ast.Variable](arg.Value())
+	if held, ok := dimRoot(arg.Value()); ok && d.mayRefer(i, at.name) {
+		a.captureWritten(ast.VariableName(a.src.Text, held), s)
+	}
 	switch {
 	case isVariable && a.readsReference(d, i, at.name):
 		at.variable = ast.VariableName(a.src.Text, v)

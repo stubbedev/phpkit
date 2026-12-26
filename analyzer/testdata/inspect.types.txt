@@ -10073,50 +10073,223 @@ keywordclasses.php:18:1 missing-iterable-value-type KeywordClasses\kinds return 
 127:13 enforced run($x ? fn(): int => 1 : fn(): int => 2, $x = null)
 127:5 $held = run($x ? fn(): int => 1 : fn(): int => 2, $x = null) => mixed
 127:5 scope $x: int
-130:9 5 => 5
-130:1 byValue(5) => void
-130:1 enforced byValue(5)
-130:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
-131:8 5 => 5
-131:11 6 => 6
-131:1 arrows(5, 6) => void
-131:1 enforced arrows(5, 6)
-131:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
-132:13 5 => 5
-132:16 'text' => 'text'
-132:24 5 => 5
-132:27 5 => 5
-132:30 5 => 5
-132:1 otherWrites(5, 'text', 5, 5, 5) => void
-132:1 enforced otherWrites(5, 'text', 5, 5, 5)
-132:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
-133:8 5 => 5
-133:1 shared(5) => void
-133:1 enforced shared(5)
-133:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
-134:7 'key' => 'key'
-134:16 1 => 1
-134:6 ['key' => 1] => array{key: 1}
-134:1 kept(['key' => 1]) => void
-134:1 enforced kept(['key' => 1])
-134:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
-135:8 1 => 1
-135:11 2 => 2
-135:14 3 => 3
-135:17 4 => 4
-135:20 5 => 5
-135:23 6 => 6
-135:1 places(1, 2, 3, 4, 5, 6) => void
-135:1 enforced places(1, 2, 3, 4, 5, 6)
-135:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
-136:13 5 => 5
-136:1 byReference(5) => void
-136:1 enforced byReference(5)
-136:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
-137:9 5 => 5
-137:1 decided(5) => void
-137:1 enforced decided(5)
-137:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+132:33 enforced public mixed $value = 1
+137:15 enforced Held &$held
+139:22 'text' => 'text'
+139:13 new Held('text') => Inspect\LambdaMade\Held
+139:5 $held = new Held('text') => Inspect\LambdaMade\Held
+139:5 scope $held: Inspect\LambdaMade\Held
+145:15 1 => 1
+145:20 'text' => 'text'
+145:14 [1 => 'text'] => array{1: 'text'}
+145:5 $items = [1 => 'text'] => array{1: 'text'}
+145:5 scope $items: array<int, mixed>
+148:15 enforced Held $held
+150:12 $held => Inspect\LambdaMade\Held
+150:12 $held->value => mixed
+150:12 enforced $held->value
+150:29 null => null
+150:12 $held->value !== null => bool
+150:5 scope $held: Inspect\LambdaMade\Held
+155:24 enforced Held $held
+155:36 enforced Held $other
+155:63 enforced int $at
+157:32 $held => Inspect\LambdaMade\Held
+157:32 $held->value => mixed
+157:32 enforced $held->value
+157:25 $old = $held->value => mixed
+157:24 [$old = $held->value] => array{mixed}
+157:9 fn(): array => [$old = $held->value] => pure-Closure(): array{mixed}
+157:53 $held => Inspect\LambdaMade\Held
+157:48 swap($held) => void
+157:48 enforced swap($held)
+157:71 $held => Inspect\LambdaMade\Held
+157:71 $held->value => mixed
+157:71 enforced $held->value
+157:61 is_string($held->value) => bool
+157:61 enforced is_string($held->value)
+157:88 exit() => never
+157:61 is_string($held->value) or exit() => bool
+157:47 [swap($held), is_string($held->value) or exit()] => array{null, bool}
+157:5 run(fn(): array => [$old = $held->value], [swap($held), is_string($held->value) or exit()]) => mixed
+157:5 enforced run(fn(): array => [$old = $held->value], [swap($held), is_string($held->value) or exit()])
+157:5 scope $held: Inspect\LambdaMade\Held, $other: Inspect\LambdaMade\Held, $items: array<int, mixed>, $at: int, $opened: array<string, mixed>
+158:32 $items => array<int, mixed>
+158:39 $at => int
+158:32 $items[$at] => mixed
+158:25 $old = $items[$at] => mixed
+158:24 [$old = $items[$at]] => array{mixed}
+158:9 fn(): array => [$old = $items[$at]] => pure-Closure(): array{mixed}
+158:53 $items => array<int, mixed>
+158:47 write($items) => void
+158:47 enforced write($items)
+158:72 $items => array<int, mixed>
+158:79 $at => int
+158:72 $items[$at] => mixed
+158:62 is_string($items[$at]) => bool
+158:62 enforced is_string($items[$at])
+158:88 exit() => never
+158:62 is_string($items[$at]) or exit() => bool
+158:46 [write($items), is_string($items[$at]) or exit()] => array{null, bool}
+158:5 run(fn(): array => [$old = $items[$at]], [write($items), is_string($items[$at]) or exit()]) => mixed
+158:5 enforced run(fn(): array => [$old = $items[$at]], [write($items), is_string($items[$at]) or exit()])
+158:5 scope $held: Inspect\LambdaMade\Held, $other: Inspect\LambdaMade\Held, $items: array<int, mixed>, $at: int, $opened: array<string, mixed>
+158:5 paths $held->value: string, $is_string($held->value): true
+159:32 $other => Inspect\LambdaMade\Held
+159:32 $other->value => mixed
+159:32 enforced $other->value
+159:25 $old = $other->value => mixed
+159:24 [$old = $other->value] => array{mixed}
+159:9 fn(): array => [$old = $other->value] => pure-Closure(): array{mixed}
+159:57 $opened => array<string, mixed>
+159:49 extract($opened) => int<0, max>
+159:77 $other => Inspect\LambdaMade\Held
+159:77 $other->value => mixed
+159:77 enforced $other->value
+159:67 is_string($other->value) => bool
+159:67 enforced is_string($other->value)
+159:95 exit() => never
+159:67 is_string($other->value) or exit() => bool
+159:48 [extract($opened), is_string($other->value) or exit()] => array{int<0, max>, bool}
+159:5 run(fn(): array => [$old = $other->value], [extract($opened), is_string($other->value) or exit()]) => mixed
+159:5 enforced run(fn(): array => [$old = $other->value], [extract($opened), is_string($other->value) or exit()])
+159:5 scope $held: Inspect\LambdaMade\Held, $other: Inspect\LambdaMade\Held, $items: array<int, mixed>, $at: int, $opened: array<string, mixed>
+159:5 paths $held->value: string, $is_string($held->value): true, $items[$at]: string, $is_string($items[$at]): true
+163:24 enforced Held $held
+163:36 enforced Held $seen
+165:17 $held => Inspect\LambdaMade\Held
+165:17 $held->value => mixed
+165:17 enforced $held->value
+165:10 is_int($held->value) => bool
+165:10 enforced is_int($held->value)
+165:9 !is_int($held->value) => bool
+165:42 $seen => Inspect\LambdaMade\Held
+165:42 $seen->value => mixed
+165:42 enforced $seen->value
+165:35 is_int($seen->value) => bool
+165:35 enforced is_int($seen->value)
+165:34 !is_int($seen->value) => bool
+165:9 !is_int($held->value) || !is_int($seen->value) => bool
+166:9 scope $held: Inspect\LambdaMade\Held, $seen: Inspect\LambdaMade\Held, $by: array<string, mixed>
+165:57 scope $held: Inspect\LambdaMade\Held, $seen: Inspect\LambdaMade\Held, $by: array<string, mixed>
+165:5 scope $held: Inspect\LambdaMade\Held, $seen: Inspect\LambdaMade\Held, $by: array<string, mixed>
+168:33 $seen => Inspect\LambdaMade\Held
+168:33 $seen->value => int
+168:25 $kept = $seen->value => int
+168:24 [$kept = $seen->value] => array{int}
+168:9 fn(): array => [$kept = $seen->value] => pure-Closure(): array{int}
+168:53 $seen => Inspect\LambdaMade\Held
+168:48 look($seen) => bool
+168:48 enforced look($seen)
+168:5 run(fn(): array => [$kept = $seen->value], look($seen)) => mixed
+168:5 enforced run(fn(): array => [$kept = $seen->value], look($seen))
+168:5 scope $held: Inspect\LambdaMade\Held, $seen: Inspect\LambdaMade\Held, $by: array<string, mixed>
+168:5 paths $held->value: int, $is_int($held->value): true, $seen->value: int, $is_int($seen->value): true
+169:32 $held => Inspect\LambdaMade\Held
+169:32 $held->value => mixed
+169:32 enforced $held->value
+169:25 $old = $held->value => mixed
+169:24 [$old = $held->value] => array{mixed}
+169:9 fn(): array => [$old = $held->value] => pure-Closure(): array{mixed}
+169:52 $held => Inspect\LambdaMade\Held
+169:47 swap($held) => void
+169:47 enforced swap($held)
+169:5 run(fn(): array => [$old = $held->value], swap($held)) => mixed
+169:5 enforced run(fn(): array => [$old = $held->value], swap($held))
+169:5 scope $held: Inspect\LambdaMade\Held, $seen: Inspect\LambdaMade\Held, $by: array<string, mixed>
+169:5 paths $held->value: int, $is_int($held->value): true, $seen->value: int, $is_int($seen->value): true
+170:13 'Inspect\\LambdaMade\\' => 'Inspect\\LambdaMade\\'
+170:39 $by => array<string, mixed>
+170:43 'swap' => 'swap'
+170:39 $by['swap'] => mixed
+170:13 'Inspect\\LambdaMade\\' . $by['swap'] => non-falsy-string
+170:5 $swap = 'Inspect\\LambdaMade\\' . $by['swap'] => non-falsy-string
+170:5 scope $held: Inspect\LambdaMade\Held, $seen: Inspect\LambdaMade\Held, $by: array<string, mixed>
+170:5 paths $seen->value: int, $is_int($seen->value): true
+171:32 $seen => Inspect\LambdaMade\Held
+171:32 $seen->value => mixed
+171:32 enforced $seen->value
+171:25 $old = $seen->value => mixed
+171:24 [$old = $seen->value] => array{mixed}
+171:9 fn(): array => [$old = $seen->value] => pure-Closure(): array{mixed}
+171:48 $swap => non-falsy-string
+171:54 $seen => Inspect\LambdaMade\Held
+171:48 $swap($seen) => mixed
+171:72 $seen => Inspect\LambdaMade\Held
+171:72 $seen->value => int
+171:62 is_string($seen->value) => false
+171:89 exit() => never
+171:62 is_string($seen->value) or exit() => bool
+171:47 [$swap($seen), is_string($seen->value) or exit()] => array{mixed, bool}
+171:5 run(fn(): array => [$old = $seen->value], [$swap($seen), is_string($seen->value) or exit()]) => mixed
+171:5 enforced run(fn(): array => [$old = $seen->value], [$swap($seen), is_string($seen->value) or exit()])
+171:5 scope $held: Inspect\LambdaMade\Held, $seen: Inspect\LambdaMade\Held, $by: array<string, mixed>, $swap: non-falsy-string
+171:5 paths $seen->value: int, $is_int($seen->value): true
+174:9 5 => 5
+174:1 byValue(5) => void
+174:1 enforced byValue(5)
+174:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+175:8 5 => 5
+175:11 6 => 6
+175:1 arrows(5, 6) => void
+175:1 enforced arrows(5, 6)
+175:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+176:13 5 => 5
+176:16 'text' => 'text'
+176:24 5 => 5
+176:27 5 => 5
+176:30 5 => 5
+176:1 otherWrites(5, 'text', 5, 5, 5) => void
+176:1 enforced otherWrites(5, 'text', 5, 5, 5)
+176:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+177:8 5 => 5
+177:1 shared(5) => void
+177:1 enforced shared(5)
+177:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+178:7 'key' => 'key'
+178:16 1 => 1
+178:6 ['key' => 1] => array{key: 1}
+178:1 kept(['key' => 1]) => void
+178:1 enforced kept(['key' => 1])
+178:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+179:8 1 => 1
+179:11 2 => 2
+179:14 3 => 3
+179:17 4 => 4
+179:20 5 => 5
+179:23 6 => 6
+179:1 places(1, 2, 3, 4, 5, 6) => void
+179:1 enforced places(1, 2, 3, 4, 5, 6)
+179:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+180:13 5 => 5
+180:1 byReference(5) => void
+180:1 enforced byReference(5)
+180:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+181:9 5 => 5
+181:1 decided(5) => void
+181:1 enforced decided(5)
+181:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+182:15 new Held() => Inspect\LambdaMade\Held
+182:27 new Held() => Inspect\LambdaMade\Held
+182:40 1 => 1
+182:45 1 => 1
+182:39 [1 => 1] => array{1: 1}
+182:49 1 => 1
+182:53 'other' => 'other'
+182:73 'text' => 'text'
+182:64 new Held('text') => Inspect\LambdaMade\Held
+182:52 ['other' => new Held('text')] => array{other: Inspect\LambdaMade\Held}
+182:1 factsOfTheNew(new Held(), new Held(), [1 => 1], 1, ['other' => new Held('text')]) => void
+182:1 enforced factsOfTheNew(new Held(), new Held(), [1 => 1], 1, ['other' => new Held('text')])
+182:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+183:15 new Held() => Inspect\LambdaMade\Held
+183:27 new Held() => Inspect\LambdaMade\Held
+183:40 'swap' => 'swap'
+183:50 'swap' => 'swap'
+183:39 ['swap' => 'swap'] => array{swap: 'swap'}
+183:1 factsOfTheOld(new Held(), new Held(), ['swap' => 'swap']) => void
+183:1 enforced factsOfTheOld(new Held(), new Held(), ['swap' => 'swap'])
+183:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 lambdamade.php:27:36 unused-local-parameter Inspect\LambdaMade\run never uses its parameter $later
 lambdamade.php:33:38 unused-local-parameter Inspect\LambdaMade\runFirst never uses its parameter $later
 lambdamade.php:41:9 unread-variable variable $assigned is never read
@@ -10161,6 +10334,17 @@ lambdamade.php:115:93 unused-assignment value assigned to $first is never read
 lambdamade.php:121:9 unread-variable variable $later is never read
 lambdamade.php:127:5 unread-variable variable $held is never read
 lambdamade.php:127:55 unused-assignment value assigned to $x is never read
+lambdamade.php:157:48 void-result-used the result of swap is used, but it returns void
+lambdamade.php:158:47 void-result-used the result of write is used, but it returns void
+lambdamade.php:157:25 unused-assignment value assigned to $old is never read
+lambdamade.php:158:25 unused-assignment value assigned to $old is never read
+lambdamade.php:159:25 unused-assignment value assigned to $old is never read
+lambdamade.php:169:47 void-result-used the result of swap is used, but it returns void
+lambdamade.php:171:48 possibly-invalid-function-call invoking non-falsy-string, which might not be callable
+lambdamade.php:171:62 impossible-condition is_string($seen->value) is always false
+lambdamade.php:168:25 unread-variable variable $kept is never read
+lambdamade.php:169:25 unread-variable variable $old is never read
+lambdamade.php:171:25 unread-variable variable $old is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 12:23 $this => $this(Inspect\Language\Status)
 13:13 self::On => Inspect\Language\Status::On

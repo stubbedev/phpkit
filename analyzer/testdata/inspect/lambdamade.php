@@ -127,6 +127,50 @@ function decided(int $x): void
     $held = run($x ? fn(): int => 1 : fn(): int => 2, $x = null);
 }
 
+final class Held
+{
+    public function __construct(public mixed $value = 1)
+    {
+    }
+}
+
+function swap(Held &$held): void
+{
+    $held = new Held('text');
+}
+
+/** @param array<int, mixed> $items */
+function write(array &$items): void
+{
+    $items = [1 => 'text'];
+}
+
+function look(Held $held): bool
+{
+    return $held->value !== null;
+}
+
+/** @param array<int, mixed> $items
+ *  @param array<string, mixed> $opened */
+function factsOfTheNew(Held $held, Held $other, array $items, int $at, array $opened): void
+{
+    run(fn(): array => [$old = $held->value], [swap($held), is_string($held->value) or exit()]);
+    run(fn(): array => [$old = $items[$at]], [write($items), is_string($items[$at]) or exit()]);
+    run(fn(): array => [$old = $other->value], [extract($opened), is_string($other->value) or exit()]);
+}
+
+/** @param array<string, mixed> $by */
+function factsOfTheOld(Held $held, Held $seen, array $by): void
+{
+    if (!is_int($held->value) || !is_int($seen->value)) {
+        return;
+    }
+    run(fn(): array => [$kept = $seen->value], look($seen));
+    run(fn(): array => [$old = $held->value], swap($held));
+    $swap = 'Inspect\\LambdaMade\\' . $by['swap'];
+    run(fn(): array => [$old = $seen->value], [$swap($seen), is_string($seen->value) or exit()]);
+}
+
 byValue(5);
 arrows(5, 6);
 otherWrites(5, 'text', 5, 5, 5);
@@ -135,3 +179,5 @@ kept(['key' => 1]);
 places(1, 2, 3, 4, 5, 6);
 byReference(5);
 decided(5);
+factsOfTheNew(new Held(), new Held(), [1 => 1], 1, ['other' => new Held('text')]);
+factsOfTheOld(new Held(), new Held(), ['swap' => 'swap']);

@@ -8,6 +8,19 @@ import (
 	"github.com/stubbedev/phpkit/types"
 )
 
+// forLambda is what the next lambda is typed with. It belongs to that lambda alone, not to
+// one in a body that is walked before.
+type forLambda struct {
+	closureThis   types.Type
+	closureScope  codex.Class
+	closureParams []types.Type
+	closurePlace  lambdaPlace
+	itemPlace     lambdaPlace
+	closureReturn types.Type
+	closureSite   *closureSite
+	made          []madeCapture
+}
+
 // madeCapture is what a variable held where a lambda was made. The lambda captures that,
 // although it is typed after the arguments behind it, which may have written the variable.
 type madeCapture struct {
@@ -19,8 +32,8 @@ type captureRange struct{ from, to int }
 
 func (r captureRange) empty() bool { return r.from == r.to }
 
-// laterWrites names the variables that later arguments write, and those they may write.
-// Where they are open, that may be any.
+// laterWrites names the variables that later arguments write, and those they pass to a call,
+// which writes them if it takes them by reference. Where they are open, they may write any.
 type laterWrites struct {
 	written, passed []string
 	open            bool
@@ -44,8 +57,8 @@ func (a *Analyzer) writesBehind(d declared, args ast.Nodes[ast.Arg], lambda int)
 }
 
 func (b *laterWrites) capture(v variable, held bool) (madeCapture, bool) {
-	written := slices.Contains(b.written, v.name)
-	return madeCapture{variable: v, held: held, written: written}, b.open || written || slices.Contains(b.passed, v.name)
+	written := b.open || slices.Contains(b.written, v.name)
+	return madeCapture{variable: v, held: held, written: written}, written || slices.Contains(b.passed, v.name)
 }
 
 // capturesMade notes what the variables hold that the arguments behind a lambda may write.
@@ -82,6 +95,20 @@ func (s *scope) withAliases(names []string) []string {
 	return names
 }
 
+// captureWritten marks what a call is given by reference as written. The scope does not
+// tell, as the new value may be of the same type.
+func (a *Analyzer) captureWritten(name string, s *scope) {
+	if len(a.madeCaptures) == 0 {
+		return
+	}
+	v, _ := s.get(name)
+	for i := range a.madeCaptures {
+		if m := &a.madeCaptures[i]; m.name == name || m.alias != 0 && m.alias == v.alias {
+			m.written = true
+		}
+	}
+}
+
 func (a *Analyzer) takeMade() []madeCapture {
 	made := a.made
 	a.made = nil
@@ -98,9 +125,8 @@ func capturedAt(made []madeCapture, name string, s *scope) (variable, bool) {
 // restoreMade gives the variables that a lambda captured what they held where it was made.
 func (s *scope) restoreMade(made []madeCapture) {
 	for _, m := range made {
-		v, captured := s.get(m.name)
 		switch {
-		case !captured || !m.written && m.held && v.maybe == m.maybe && types.Equal(v.typ, m.typ):
+		case s.find(m.name) < 0 || !m.written && m.held:
 		case !m.held:
 			s.unset(m.name)
 		default:
