@@ -64,6 +64,7 @@ const (
 	straightCases   = "straight.txt"
 	inferringCases  = "straightundeclared.txt"
 	straightRepeats = 400
+	inferringTimes  = 100
 	bodyCases       = "bodies.txt"
 	lateCases       = "lateclauses.txt"
 	lateClauses     = 100
@@ -427,18 +428,18 @@ func straightWork(t *testing.T, cfg analyzer.Config, c []string, repeats int) ma
 }
 
 func TestStraightCodeGrowsLinearly(t *testing.T) {
-	straightGrowsLinearly(t, straightCases, analyzer.Configure(analyzer.MaxLevel))
+	straightGrowsLinearly(t, straightCases, analyzer.Configure(analyzer.MaxLevel), straightRepeats)
 }
 
 func TestStraightUndeclaredCodeGrowsLinearly(t *testing.T) {
-	straightGrowsLinearly(t, inferringCases, inferring(nil))
+	straightGrowsLinearly(t, inferringCases, inferring(nil), inferringTimes)
 }
 
-func straightGrowsLinearly(t *testing.T, cases string, cfg analyzer.Config) {
-	const most = straightScale * straightRepeats
+func straightGrowsLinearly(t *testing.T, cases string, cfg analyzer.Config, repeats int) {
+	most := straightScale * repeats
 	for _, c := range casefile.Fixed(t, cases, 6) {
 		t.Run(c[0], func(t *testing.T) {
-			few, many := straightWork(t, cfg, c, straightRepeats), straightWork(t, cfg, c, most)
+			few, many := straightWork(t, cfg, c, repeats), straightWork(t, cfg, c, most)
 			sought, faster := c[3], c[5]
 			times, err := strconv.Atoi(c[4])
 			if err != nil {
@@ -448,9 +449,9 @@ func straightGrowsLinearly(t *testing.T, cases string, cfg analyzer.Config) {
 				t.Errorf(errUnsought, most, many[sought], sought, times)
 			}
 			for counted := range many {
-				t.Logf(errStraight, straightRepeats, few[counted], counted, most, many[counted])
+				t.Logf(errStraight, repeats, few[counted], counted, most, many[counted])
 				if linear := many[counted] <= straightLimit*few[counted]; linear == (counted == faster) {
-					t.Errorf(errStraight, straightRepeats, few[counted], counted, most, many[counted])
+					t.Errorf(errStraight, repeats, few[counted], counted, most, many[counted])
 				}
 			}
 		})

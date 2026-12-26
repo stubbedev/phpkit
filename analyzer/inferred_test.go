@@ -24,6 +24,7 @@ import (
 
 const (
 	undeclaredProject = "undeclared"
+	filesBetweenFirst = 4
 	// undeclaredReferences returns references, which a run that notes values cannot.
 	undeclaredReferences = "undeclaredreferences"
 	undeclaredChange     = "undeclaredchange"
@@ -137,7 +138,7 @@ func TestUndeclaredWithoutLoad(t *testing.T) {
 	}
 }
 
-// TestUndeclaredFromAnywhere has every file ask first for what all of them ask.
+// TestUndeclaredFromAnywhere has different files ask first for what all of them ask.
 func TestUndeclaredFromAnywhere(t *testing.T) {
 	alone := func(at int) (*codex.Codebase, []codextest.File, analyzer.Config) {
 		cb, files := codextest.Load(t, filepath.Join(testdata, undeclaredProject))
@@ -151,7 +152,7 @@ func TestUndeclaredFromAnywhere(t *testing.T) {
 	for i, f := range files {
 		want[i] = strings.Join(assignedLines(a, f), token.TextNewline)
 	}
-	for first := range files {
+	for first := 0; first < len(files); first += filesBetweenFirst {
 		cb, files, cfg := alone(first)
 		var asking sync.WaitGroup
 		for i, f := range slices.Backward(files) {

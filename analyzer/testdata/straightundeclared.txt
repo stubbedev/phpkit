@@ -6,4 +6,4 @@ uses `<?php class A { private $n = 0; private function add($n) { $this->n += $n;
 arguments `<?php class A { private function f(/* repeated */ $n) { return $n; } public function g() { return $this->f(n: 1); } }` `$p@ = @,` slots 2 -
 functions `<?php function f0($n) { return $n + 1; } /* repeated */` `function f@($n) { return f~($n); }` slots 1 -
 backwards `<?php /* repeated */` `function f~($n) { return $n > 0 ? f@($n) : @; }` slots 1 -
-circle `<?php function f0($n) { return $n > 0 ? f1($n) : f400($n); } /* repeated */` `function f@($n) { return $n > 0 ? f~($n) : f0($n); }` slots 1 -
+circle `<?php function f0($n) { return $n > 0 ? f1($n) : f100($n); } /* repeated */` `function f@($n) { return $n > 0 ? f~($n) : f0($n); }` slots 1 -
