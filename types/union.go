@@ -629,26 +629,32 @@ func (a *Arena) subtractedBeside(t, other Type) (Type, bool) {
 		return Type{}, false
 	}
 	var still Type
-	switch {
-	case c.contains(subtracted, other):
-		still = c.subtract(c.scratch, subtracted, other, nil)
-		if c.intersect(c.scratch, still, other).Kind() != KindNever {
-			return Type{}, true
-		}
-	case other.Kind() == t.Kind():
+	if other.Kind() == t.Kind() {
 		if other.Subtracted().IsNil() {
 			return Type{}, true
 		}
 		still = c.intersect(c.scratch, subtracted, other.Subtracted())
-	case c.contains(other, subtracted):
-		return Type{}, true
-	default:
-		still = c.subtract(c.scratch, subtracted, other, nil)
+	} else {
+		still = c.apartFrom(c.subtract(c.scratch, subtracted, other, nil), other)
 	}
 	if still.Kind() == KindNever {
 		return Type{}, true
 	}
 	return a.Import(still), true
+}
+
+// apartFrom leaves of a type in the scratch the atoms that share no value with
+// the other.
+func (c *Checker) apartFrom(t, other Type) Type {
+	if c.disjoint(t, other) {
+		return t
+	}
+	return c.scratch.Map(t, func(atom Type) (Type, bool) {
+		if c.disjoint(atom, other) {
+			return atom, true
+		}
+		return c.scratch.Never(), true
+	})
 }
 
 func mergeRanges(y, x Range) (Range, bool) {

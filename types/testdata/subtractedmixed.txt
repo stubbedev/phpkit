@@ -7,3 +7,8 @@
 Base Child mixed yes no
 Base Base mixed yes no
 Child Base mixed yes no
+Base Countable mixed yes no
+Countable Base mixed yes no
+Base|Figure Countable|Base mixed yes no
+Base|Blob Circle mixed~(Base|Blob) yes yes
+Base|Blob Figure mixed~Base yes no
