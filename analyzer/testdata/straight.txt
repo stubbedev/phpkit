@@ -17,3 +17,4 @@ keys `<?php function f(int $n): array { $r = []; /* repeated */ return $r; }` `$
 keysread `<?php function f(int $n): array { $r = []; $m = 0; /* repeated */ return [$r, $m]; }` `$r['k@'] = $n; $m = $r['k~'] ?? 1;` names 1 -
 paths `<?php class A { public ?A $a = null; } function f(A $o): void { /* repeated */ }` `$o@ = new A; $o@->a = $o;` names 1 -
 returns `<?php function f(int $n): int { /* repeated */ return $n; }` `$v@ = $n; if ($n === @) { return $v@; }` names 1 -
+pathsread `<?php function f(array $a, int $n): array { /* repeated */ return $a; }` `$a['k@'] = $n; $v@ = $n;` names 1 -

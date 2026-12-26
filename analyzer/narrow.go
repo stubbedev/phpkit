@@ -2568,22 +2568,22 @@ func (a *Analyzer) keepThis(s, from *scope) {
 }
 
 func (s *scope) copyMethodGuards(from *scope, object, to string) {
-	for _, v := range from.vars.of(pathVariable) {
-		if rest, under := strings.CutPrefix(v.name, object); under && v.path && guardsMethodOf(rest) {
+	from.vars.readBy(object, nil, func(_ int, v *variable) {
+		if rest, under := strings.CutPrefix(v.name, object); under && guardsMethodOf(rest) {
 			s.narrowPath(to+rest, valued{})
 		}
-	}
+	})
 }
 
 func (a *Analyzer) copyUndeclared(s *scope, object, to string, taken types.Type) {
-	for _, v := range s.vars.of(pathVariable) {
-		if !v.path || v.maybe || !strings.HasPrefix(v.name, object) {
-			continue
+	s.vars.readBy(object, nil, func(_ int, v *variable) {
+		if v.maybe || !strings.HasPrefix(v.name, object) {
+			return
 		}
 		if holder, name, ok := splitPropertyPath(v.name); ok && holder == object && a.anyOf(taken, func(atom types.Type) bool { return a.leavesUndeclared(atom, name) }) {
 			s.narrowPath(to+pathSeparator+name, v.valued)
 		}
-	}
+	})
 }
 
 func (a *Analyzer) leavesUndeclared(atom types.Type, property string) bool {
