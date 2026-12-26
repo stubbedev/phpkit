@@ -58,15 +58,6 @@ func (a *Arena) capGeneralArrays(j joining, joined []Type) {
 	a.insert(j, merged)
 }
 
-func holdsAtom(t, atom Type) bool {
-	for i := range t.NumAtoms() {
-		if Equal(t.Atom(i), atom) {
-			return true
-		}
-	}
-	return false
-}
-
 func (a *Arena) capGeneric(u Type) Type {
 	if u.NumAtoms() <= unionGenericLimit {
 		return u

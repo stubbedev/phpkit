@@ -27,6 +27,9 @@ func (c *Checker) subtract(dst *Arena, from, remove Type, cases Cases) Type {
 	if from.a == dst && casesOfOneEnum(from, remove) {
 		return dst.casesBesides(from, remove)
 	}
+	if left, ok := dst.intsBesides(from, remove); ok {
+		return left
+	}
 	mark := len(dst.parts)
 	defer dst.drop(mark)
 	if min(from.NumAtoms(), remove.NumAtoms()) > searchedAtoms {
@@ -86,7 +89,7 @@ func (c *Checker) subtractAtom(dst *Arena, x, remove Type, cases Cases) Type {
 	if c.contains(remove, x) {
 		return dst.Never()
 	}
-	if equalOnly.has(x.Kind()) && x.Kind() != KindRecursive {
+	if equalOnly.has(x.Kind()) {
 		return dst.Import(x)
 	}
 	if parts, n := c.split(x); n > 0 {

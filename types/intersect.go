@@ -40,6 +40,8 @@ func (c *Checker) disjoint(x, y Type) bool {
 	switch {
 	case x.IsNil(), y.IsNil():
 		return c.intersect(c.scratch, x, y).Kind() == KindNever
+	case !x.IsUnion() && !y.IsUnion():
+		return !c.meet(x, y)
 	case x.a == y.a && casesOfOneEnum(x, y):
 		return x.a.sharedCases(x, y).Kind() == KindNever
 	case x.NumAtoms() == 1 && x.Kind() != KindNever && holdsAtom(y, x):
@@ -75,8 +77,9 @@ func (c *Checker) leaveLineages(classes *lineages) {
 }
 
 func (c *Checker) outside(atom, t Type) bool {
-	for other := range t.Atoms() {
-		if c.meet(atom, other) {
+	n := t.NumAtoms()
+	for at := t.sharing(0, n, atom); at < n; at = t.sharing(at+1, n, atom) {
+		if c.meet(atom, t.Atom(at)) {
 			return false
 		}
 	}
@@ -84,6 +87,14 @@ func (c *Checker) outside(atom, t Type) bool {
 }
 
 func (c *Checker) meet(x, y Type) bool {
+	switch xk, yk := x.Kind(), y.Kind(); {
+	case intKinds.has(xk) && intKinds.has(yk):
+		return !intersectRanges(x.Range(), y.Range()).empty()
+	case xk == KindEnumCase && yk == KindEnumCase:
+		return sameCase(x, y)
+	case literalKeys.has(xk) && literalKeys.has(yk):
+		return Equal(x, y)
+	}
 	return c.intersectAtoms(c.scratch, x, y).Kind() != KindNever
 }
 
@@ -92,13 +103,18 @@ func (c *Checker) meet(x, y Type) bool {
 func (c *Checker) manyDisjoint(x, y Type) bool {
 	classes := c.takeLineages()
 	defer c.leaveLineages(classes)
+	related := false
 	for atom := range x.Atoms() {
 		if c.onlyRelated(atom) {
 			classes.trace(c.h, atom)
 			classes.hold()
+			related = true
 		} else if !c.outside(atom, y) {
 			return false
 		}
+	}
+	if !related {
+		return true
 	}
 	for atom := range y.Atoms() {
 		if c.onlyRelated(atom) {
@@ -145,13 +161,30 @@ func (c *Checker) intersect(dst *Arena, x, y Type) Type {
 }
 
 func (c *Checker) intersectUnions(dst *Arena, x, y Type) Type {
+	if shared, ok := dst.sharedInts(x, y); ok {
+		return shared
+	}
 	mark := len(dst.parts)
 	defer dst.drop(mark)
-	for i := range x.NumAtoms() {
-		for j := range y.NumAtoms() {
-			t := c.intersectAtoms(dst, x.Atom(i), y.Atom(j))
-			dst.parts = append(dst.parts, t)
+	if x.NumAtoms() > searchedAtoms && onlyOf(y, searchedKinds) {
+		n := x.NumAtoms()
+		for atom := range y.Atoms() {
+			for at := x.sharing(0, n, atom); at < n; at = x.sharing(at+1, n, atom) {
+				t := c.intersectAtoms(dst, x.Atom(at), atom)
+				dst.parts = append(dst.parts, t)
+			}
 		}
+	} else {
+		n := y.NumAtoms()
+		for atom := range x.Atoms() {
+			for at := y.sharing(0, n, atom); at < n; at = y.sharing(at+1, n, atom) {
+				t := c.intersectAtoms(dst, atom, y.Atom(at))
+				dst.parts = append(dst.parts, t)
+			}
+		}
+	}
+	if len(dst.parts) == mark {
+		return dst.Never()
 	}
 	if x.narrowsBenevolently() || y.narrowsBenevolently() {
 		return dst.Benevolent(dst.parts[mark:]...)
@@ -392,8 +425,10 @@ func intersectRanges(x, y Range) Range {
 	return r
 }
 
+func (r Range) empty() bool { return r.HasMin && r.HasMax && r.Min > r.Max }
+
 func (a *Arena) rangeOrNever(r Range) Type {
-	if r.HasMin && r.HasMax && r.Min > r.Max {
+	if r.empty() {
 		return a.Never()
 	}
 	return a.IntRange(r)

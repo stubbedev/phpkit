@@ -1,0 +1,17 @@
+package types
+
+// Steps tells how many pairs of types were related since the relation was opened.
+func (r Relation) Steps() int { return r.checker.related.steps }
+
+// SharedInScratch intersects two types the way joining what two types lack does,
+// and the way comparing them does.
+func (a *Arena) SharedInScratch(x, y Type, exactly bool) Type {
+	c := a.normalizer()
+	shared := func() Type { return c.intersect(c.scratch, x, y) }
+	if exactly {
+		return c.scratch.exactly(shared)
+	}
+	return shared()
+}
+
+const SharedAfter = sharedAfter

@@ -89,6 +89,7 @@ type builder struct {
 	literals   []ID
 	outlines   map[ID]shapeOutline
 	places     []int
+	removed    []Range
 	constants  [2][]string
 	watch      *Watch
 	copying    copying

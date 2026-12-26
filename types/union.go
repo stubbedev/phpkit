@@ -75,9 +75,13 @@ func (a *Arena) union(ts []Type) Type {
 	defer a.truncate(mark)
 	j := joining{mark: mark, emptyShape: slices.ContainsFunc(ts, holdsEmptyShape)}
 	a.takeAtoms(first)
-	if atomsOf(ts) > manyAtoms {
+	few := fewLiterals(ts, most)
+	switch {
+	case few && apartLiterals(first, ts, most):
+		a.insertLiterals(first, ts, most)
+	case !few && atomsOf(ts) > manyAtoms:
 		a.insertMany(j, ts, most)
-	} else {
+	default:
 		a.insertAll(j, ts, most)
 	}
 	a.capLiterals(j)
@@ -129,7 +133,7 @@ func inOrder(held Type, atoms []ID) int {
 
 func (a *Arena) sortAtoms(atoms []ID, sorted int) {
 	if len(atoms)-sorted > searchedAtoms {
-		slices.SortFunc(atoms, func(x, y ID) int { return Compare(a.Type(x), a.Type(y)) })
+		a.arrange(atoms)
 		return
 	}
 	for i := sorted; i < len(atoms); i++ {
@@ -145,12 +149,67 @@ func (a *Arena) sortAtoms(atoms []ID, sorted int) {
 	}
 }
 
+func (a *Arena) arrange(atoms []ID) {
+	compared := func(x, y ID) int { return Compare(a.Type(x), a.Type(y)) }
+	if !slices.IsSortedFunc(atoms, compared) {
+		slices.SortFunc(atoms, compared)
+	}
+}
+
 func atomsOf(ts []Type) int {
 	n := 0
 	for _, t := range ts {
 		n += t.NumAtoms()
 	}
 	return n
+}
+
+// fewLiterals tells whether all but the held type are some integers and texts,
+// which are added sooner than all that is held is put in order by hash.
+func fewLiterals(ts []Type, held int) bool {
+	few := 0
+	for i, t := range ts {
+		if i == held {
+			continue
+		}
+		if few += t.NumAtoms(); few > searchedAtoms || !onlyOf(t, literalKeys) {
+			return false
+		}
+	}
+	return true
+}
+
+// apartLiterals tells whether integers and texts join with nothing the held type
+// has.
+func apartLiterals(first Type, ts []Type, held int) bool {
+	present := first.kinds()
+	for i, t := range ts {
+		if i == held {
+			continue
+		}
+		for at := range t.NumAtoms() {
+			if present&meets[t.Atom(at).Kind()] != 0 {
+				return false
+			}
+		}
+	}
+	return true
+}
+
+// insertLiterals adds integers and texts to the atoms of the held type, which
+// they join with nothing of.
+func (a *Arena) insertLiterals(first Type, ts []Type, held int) {
+	added := len(a.scratch)
+	for i, t := range ts {
+		if i == held {
+			continue
+		}
+		for at := range t.NumAtoms() {
+			if x := a.Import(t.Atom(at)); !holdsAtom(first, x) && !slices.Contains(a.scratch[added:], x.id) {
+				a.scratch = append(a.scratch, x.id)
+			}
+		}
+	}
 }
 
 // mostAtoms gives the first type of those with the most atoms. Its atoms are
@@ -310,6 +369,9 @@ func relate() [numKinds]relation {
 }
 
 func (a *Arena) contains(y, x ID) bool {
+	if intKinds.has(a.nodes[y].kind) && intKinds.has(a.nodes[x].kind) {
+		return rangeContains(a.Type(y).Range(), a.Type(x).Range())
+	}
 	return a.normalizer().Contains(a.Type(y), a.Type(x))
 }
 
@@ -320,8 +382,11 @@ type joining struct {
 }
 
 func holdsEmptyShape(t Type) bool {
-	for i := range t.NumAtoms() {
-		if atom := t.Atom(i); atom.Kind() == KindShape && atom.Len() == 0 && !atom.Unsealed() {
+	for i := t.pastKind(0, KindShape-1); i < t.NumAtoms(); i++ {
+		switch atom := t.Atom(i); {
+		case atom.Kind() != KindShape:
+			return false
+		case atom.Len() == 0 && !atom.Unsealed():
 			return true
 		}
 	}

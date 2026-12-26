@@ -1,5 +1,11 @@
 package types
 
+import "strings"
+
+func sameCase(x, y Type) bool {
+	return x.Name() == y.Name() && strings.EqualFold(x.Class(), y.Class())
+}
+
 type caseWalk struct {
 	cases Type
 	at    int

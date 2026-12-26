@@ -210,9 +210,12 @@ func (c *Checker) atomIn(container, x Type) bool {
 	if x.Kind() == KindNever || c.accepting && container.Kind() == KindNever {
 		return true
 	}
-	for at := range container.NumAtoms() {
-		y := container.Atom(at)
-		if c.atom(y, x) {
+	n := container.NumAtoms()
+	if n > searchedAtoms && holdsAtom(container, x) {
+		return true
+	}
+	for at := container.sharing(0, n, x); at < n; at = container.sharing(at+1, n, x) {
+		if c.atom(container.Atom(at), x) {
 			return true
 		}
 	}
@@ -335,7 +338,7 @@ func (c *Checker) atom(y, x Type) bool {
 	case KindNamed:
 		return c.inNamed(y, x)
 	case KindEnumCase:
-		return x.Kind() == KindEnumCase && strings.EqualFold(x.Class(), y.Class()) && x.Name() == y.Name()
+		return x.Kind() == KindEnumCase && sameCase(x, y)
 	case KindIntersection:
 		for at := range y.Len() {
 			part := y.At(at)

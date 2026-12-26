@@ -1,0 +1,15 @@
+# A type, what was joined with it, what is taken out of both, and what joins
+# what is left.
+mixed never null|int|Foo null|Bar
+mixed never Foo|Bar|string Foo|T
+mixed never Foo|Bar Producer<T>|Foo
+mixed never 'a'|5|float|Suit::Hearts 5|array{}
+mixed string|int string|null string
+mixed string|int|Foo int|string|Foo int
+mixed Foo|Bar int|Foo int
+non-null-mixed never 'a'|5|Foo null|Foo
+non-empty-mixed never 'a'|5|Foo 0|Foo|''
+object never Foo|Bar Foo|int
+object never Producer<int>|Foo Producer<T>|Bar
+object never Suit::Hearts|Foo T|Bar|string
+object never Child|Foo Base|null
