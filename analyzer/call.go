@@ -5131,7 +5131,7 @@ func (a *Analyzer) nativelyStored(k codex.Class, name string, value types.Type) 
 	if native.IsNil() || a.infersFromValidParts() && isUnknown(value) {
 		return types.Type{}, false
 	}
-	return a.check.Intersect(a.arena, value, a.expand(native)), true
+	return a.check.Intersect(a.arena, a.keptAs(native, value), a.expand(native)), true
 }
 
 func (a *Analyzer) assignStaticProperty(p ast.StaticPropertyFetch, value valued, s *scope) {

@@ -6076,6 +6076,120 @@ constantitems.php:33:1 missing-iterable-value-type Inspect\ConstantItems\read re
 28:13 count((new Options())->given) => int<0, max>
 28:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+15:16 'a' => 'a'
+15:9 scope $this: $this(Inspect\ConvertedProperties\Text)
+18:28 enforced int $count
+18:40 enforced float $size
+18:53 enforced string $given
+20:9 $this => $this(Inspect\ConvertedProperties\Text)
+20:9 $this->text => string|null
+20:23 new self() => Inspect\ConvertedProperties\Text
+20:9 $this->text = new self() => Inspect\ConvertedProperties\Text
+20:9 scope $this: $this(Inspect\ConvertedProperties\Text), $count: int, $size: float, $given: string
+21:14 $this => $this(Inspect\ConvertedProperties\Text)
+21:14 $this->text => string
+21:9 scope $this: $this(Inspect\ConvertedProperties\Text), $count: int, $size: float, $given: string
+21:9 paths $this->text: string
+22:9 $this => $this(Inspect\ConvertedProperties\Text)
+22:9 $this->text => string|null
+22:23 $count => int
+22:9 $this->text = $count => int
+22:9 scope $this: $this(Inspect\ConvertedProperties\Text), $count: int, $size: float, $given: string
+22:9 paths $this->text: string
+23:14 $this => $this(Inspect\ConvertedProperties\Text)
+23:14 $this->text => string
+23:9 scope $this: $this(Inspect\ConvertedProperties\Text), $count: int, $size: float, $given: string
+23:9 paths $this->text: string
+24:9 $this => $this(Inspect\ConvertedProperties\Text)
+24:9 $this->number => float|null
+24:25 1 => 1
+24:9 $this->number = 1 => 1
+24:9 scope $this: $this(Inspect\ConvertedProperties\Text), $count: int, $size: float, $given: string
+24:9 paths $this->text: string
+25:14 $this => $this(Inspect\ConvertedProperties\Text)
+25:14 $this->number => 1.0
+25:9 scope $this: $this(Inspect\ConvertedProperties\Text), $count: int, $size: float, $given: string
+25:9 paths $this->text: string, $this->number: 1.0
+26:9 $this => $this(Inspect\ConvertedProperties\Text)
+26:9 $this->number => float|null
+26:25 $count => int
+26:9 $this->number = $count => int
+26:9 scope $this: $this(Inspect\ConvertedProperties\Text), $count: int, $size: float, $given: string
+26:9 paths $this->text: string, $this->number: 1.0
+27:14 $this => $this(Inspect\ConvertedProperties\Text)
+27:14 $this->number => float
+27:9 scope $this: $this(Inspect\ConvertedProperties\Text), $count: int, $size: float, $given: string
+27:9 paths $this->text: string, $this->number: float
+28:9 $this => $this(Inspect\ConvertedProperties\Text)
+28:9 $this->integer => int
+28:26 '5' => '5'
+28:9 $this->integer = '5' => '5'
+28:9 scope $this: $this(Inspect\ConvertedProperties\Text), $count: int, $size: float, $given: string
+28:9 paths $this->text: string, $this->number: float
+29:14 $this => $this(Inspect\ConvertedProperties\Text)
+29:14 $this->integer => 5
+29:9 scope $this: $this(Inspect\ConvertedProperties\Text), $count: int, $size: float, $given: string
+29:9 paths $this->text: string, $this->number: float, $this->integer: 5
+30:9 $this => $this(Inspect\ConvertedProperties\Text)
+30:9 $this->integer => int
+30:26 true => true
+30:9 $this->integer = true => true
+30:9 scope $this: $this(Inspect\ConvertedProperties\Text), $count: int, $size: float, $given: string
+30:9 paths $this->text: string, $this->number: float, $this->integer: 5
+31:14 $this => $this(Inspect\ConvertedProperties\Text)
+31:14 $this->integer => 1
+31:9 scope $this: $this(Inspect\ConvertedProperties\Text), $count: int, $size: float, $given: string
+31:9 paths $this->text: string, $this->number: float, $this->integer: 1
+32:9 $this => $this(Inspect\ConvertedProperties\Text)
+32:9 $this->truth => bool
+32:24 $given => string
+32:9 $this->truth = $given => string
+32:9 scope $this: $this(Inspect\ConvertedProperties\Text), $count: int, $size: float, $given: string
+32:9 paths $this->text: string, $this->number: float, $this->integer: 1
+33:14 $this => $this(Inspect\ConvertedProperties\Text)
+33:14 $this->truth => bool
+33:9 scope $this: $this(Inspect\ConvertedProperties\Text), $count: int, $size: float, $given: string
+33:9 paths $this->text: string, $this->number: float, $this->integer: 1, $this->truth: bool
+34:9 $this => $this(Inspect\ConvertedProperties\Text)
+34:9 $this->either => int|string
+34:25 $size => float
+34:9 $this->either = $size => float
+34:9 scope $this: $this(Inspect\ConvertedProperties\Text), $count: int, $size: float, $given: string
+34:9 paths $this->text: string, $this->number: float, $this->integer: 1, $this->truth: bool
+35:14 $this => $this(Inspect\ConvertedProperties\Text)
+35:14 $this->either => int|string
+35:9 scope $this: $this(Inspect\ConvertedProperties\Text), $count: int, $size: float, $given: string
+35:9 paths $this->text: string, $this->number: float, $this->integer: 1, $this->truth: bool, $this->either: int|string
+36:9 $this => $this(Inspect\ConvertedProperties\Text)
+36:9 $this->either => int|string
+36:25 'a' => 'a'
+36:9 $this->either = 'a' => 'a'
+36:9 scope $this: $this(Inspect\ConvertedProperties\Text), $count: int, $size: float, $given: string
+36:9 paths $this->text: string, $this->number: float, $this->integer: 1, $this->truth: bool, $this->either: int|string
+37:14 $this => $this(Inspect\ConvertedProperties\Text)
+37:14 $this->either => 'a'
+37:9 scope $this: $this(Inspect\ConvertedProperties\Text), $count: int, $size: float, $given: string
+37:9 paths $this->text: string, $this->number: float, $this->integer: 1, $this->truth: bool, $this->either: 'a'
+38:9 $this => $this(Inspect\ConvertedProperties\Text)
+38:9 $this->either => int|string
+38:25 [] => array{}
+38:9 $this->either = [] => array{}
+38:9 scope $this: $this(Inspect\ConvertedProperties\Text), $count: int, $size: float, $given: string
+38:9 paths $this->text: string, $this->number: float, $this->integer: 1, $this->truth: bool, $this->either: 'a'
+39:14 $this => $this(Inspect\ConvertedProperties\Text)
+39:14 $this->either => never
+39:9 scope $this: $this(Inspect\ConvertedProperties\Text), $count: int, $size: float, $given: string
+39:9 paths $this->text: string, $this->number: float, $this->integer: 1, $this->truth: bool, $this->either: never
+convertedproperties.php:22:9 invalid-property-assignment-value property $text of Inspect\ConvertedProperties\Text expects string|null, int given
+convertedproperties.php:28:9 invalid-property-assignment-value property $integer of Inspect\ConvertedProperties\Text expects int, '5' given
+convertedproperties.php:30:9 invalid-property-assignment-value property $integer of Inspect\ConvertedProperties\Text expects int, true given
+convertedproperties.php:32:9 invalid-property-assignment-value property $truth of Inspect\ConvertedProperties\Text expects bool, string given
+convertedproperties.php:34:9 invalid-property-assignment-value property $either of Inspect\ConvertedProperties\Text expects int|string, float given
+convertedproperties.php:38:9 invalid-property-assignment-value property $either of Inspect\ConvertedProperties\Text expects int|string, array{} given
+convertedproperties.php:7:21 too-wide-property-type property Inspect\ConvertedProperties\Text::$text is never assigned string, so it can be removed from the property type
+convertedproperties.php:8:20 too-wide-property-type property Inspect\ConvertedProperties\Text::$number is never assigned float, so it can be removed from the property type
+convertedproperties.php:10:18 too-wide-bool Inspect\ConvertedProperties\Text::$truth is never true, so its type can be changed to false
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 7:27 enforced \DateInterval $interval
 9:30 $interval => DateInterval
 9:18 parent::add($interval) => static(Inspect\DateFormats\Point)
