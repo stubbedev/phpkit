@@ -964,6 +964,49 @@ lookedatproperties.php:40:95 missing-throws-docblock LookedAtProperties\drainedT
 lookedatproperties.php:41:96 missing-throws-docblock LookedAtProperties\drainedOwn can throw Exception, which it does not declare
 methodguards.php:36:9 non-existent-method method MethodGuards\Service::prepare() does not exist
 methodguards.php:42:13 non-existent-method method MethodGuards\Service::finish() does not exist
+mongokeys.php:17:54 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+mongokeys.php:17:43 missing-throws-docblock MongoKeys\keyed can throw MongoDB\Driver\Exception\UnexpectedValueException, which it does not declare
+mongokeys.php:17:43 missing-throws-docblock MongoKeys\keyed can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongokeys.php:18:71 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+mongokeys.php:18:44 missing-throws-docblock MongoKeys\nested can throw MongoDB\Driver\Exception\UnexpectedValueException, which it does not declare
+mongokeys.php:18:44 missing-throws-docblock MongoKeys\nested can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongokeys.php:20:47 missing-throws-docblock MongoKeys\given can throw MongoDB\Driver\Exception\UnexpectedValueException, which it does not declare
+mongokeys.php:20:47 missing-throws-docblock MongoKeys\given can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongokeys.php:21:49 missing-throws-docblock MongoKeys\anything can throw MongoDB\Driver\Exception\UnexpectedValueException, which it does not declare
+mongokeys.php:21:49 missing-throws-docblock MongoKeys\anything can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongokeys.php:22:49 missing-throws-docblock MongoKeys\held can throw MongoDB\Driver\Exception\UnexpectedValueException, which it does not declare
+mongokeys.php:22:49 missing-throws-docblock MongoKeys\held can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongokeys.php:23:58 missing-throws-docblock MongoKeys\serialized can throw MongoDB\Driver\Exception\UnexpectedValueException, which it does not declare
+mongokeys.php:23:58 missing-throws-docblock MongoKeys\serialized can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongokeys.php:25:51 missing-throws-docblock MongoKeys\command can throw MongoDB\Driver\Exception\UnexpectedValueException, which it does not declare
+mongokeys.php:25:51 missing-throws-docblock MongoKeys\command can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongokeys.php:27:53 missing-throws-docblock MongoKeys\document can throw MongoDB\Driver\Exception\UnexpectedValueException, which it does not declare
+mongokeys.php:29:59 missing-throws-docblock MongoKeys\removed can throw MongoDB\Driver\Exception\UnexpectedValueException, which it does not declare
+mongokeys.php:29:59 missing-throws-docblock MongoKeys\removed can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongokeys.php:31:73 missing-throws-docblock MongoKeys\updated can throw MongoDB\Driver\Exception\UnexpectedValueException, which it does not declare
+mongokeys.php:31:73 missing-throws-docblock MongoKeys\updated can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongokeys.php:33:52 missing-throws-docblock MongoKeys\scoped can throw MongoDB\Driver\Exception\UnexpectedValueException, which it does not declare
+mongokeys.php:35:86 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+mongokeys.php:35:58 missing-throws-docblock MongoKeys\writtenAfter can throw MongoDB\Driver\Exception\UnexpectedValueException, which it does not declare
+mongokeys.php:35:58 missing-throws-docblock MongoKeys\writtenAfter can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongokeys.php:35:102 missing-throws-docblock MongoKeys\writtenAfter can throw MongoDB\Driver\Exception\UnexpectedValueException, which it does not declare
+mongokeys.php:35:102 missing-throws-docblock MongoKeys\writtenAfter can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongokeys.php:36:36 missing-throws-docblock MongoKeys\level can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongokeys.php:37:29 missing-throws-docblock MongoKeys\badLevel can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongokeys.php:39:63 missing-throws-docblock MongoKeys\literal can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongokeys.php:41:45 missing-throws-docblock MongoKeys\listed can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongokeys.php:43:48 missing-throws-docblock MongoKeys\shaped can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongokeys.php:44:100 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+mongokeys.php:44:73 missing-throws-docblock MongoKeys\checkedKey can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongokeys.php:44:89 missing-throws-docblock MongoKeys\checkedKey can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongokeys.php:45:54 possibly-numeric-key the key lowercase-string&non-falsy-string may be a decimal integer, which PHP stores as an int
+mongokeys.php:45:43 missing-throws-docblock MongoKeys\numbered can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongokeys.php:47:50 missing-throws-docblock MongoKeys\optioned can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongokeys.php:48:102 missing-throws-docblock MongoKeys\built can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongokeys.php:53:50 missing-throws-docblock MongoKeys\declared can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongokeys.php:60:16 missing-throws-docblock MongoKeys\caught can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongokeys.php:69:14 dead-catch MongoDB\Driver\Exception\UnexpectedValueException is caught, but the try block never throws it
+mongokeys.php:68:16 missing-throws-docblock MongoKeys\needless can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
 mongonullbytes.php:11:45 missing-throws-docblock MongoNullBytes\pattern can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
 mongonullbytes.php:12:43 missing-throws-docblock MongoNullBytes\flags can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
 mongonullbytes.php:13:49 missing-throws-docblock MongoNullBytes\script can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare

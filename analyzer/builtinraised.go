@@ -406,8 +406,8 @@ func (a *Analyzer) eachRaised(by subject, c thrownCall, visit func(types.Type)) 
 	if raised := a.raisedByValue(by, c); !raised.IsNil() {
 		visit(raised)
 	}
-	if handling, ok := codex.NullBytes(by.class, by.name); ok && refusesNuls(handling) && !c.passes(func(c thrownCall) bool { return c.withoutNuls(handling) }) {
-		visit(a.thrownOr(handling, token.TextValueError))
+	if handling, ok := codex.NullBytes(by.class, by.name); ok {
+		a.thrownForNul(handling, c, visit)
 	}
 }
 

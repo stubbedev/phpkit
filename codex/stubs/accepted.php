@@ -4612,6 +4612,16 @@ class CommandException
 
 }
 
+namespace MongoDB\Driver\Monitoring {
+
+/**
+ * @param int<0, 6> $level
+ * @throws \MongoDB\Driver\Exception\InvalidArgumentException
+ */
+function mongoc_log($level, $domain, $message) {}
+
+}
+
 namespace RdKafka {
 
 class Message

@@ -24,16 +24,23 @@ func withoutNul(atom types.Type) bool {
 	return isScalarValue(atom)
 }
 
+func (a *Analyzer) keysWithoutNul(atom types.Type) bool {
+	switch {
+	case isArray(atom):
+		key, value := a.keyValue(atom)
+		return key.IsNil() || a.allOf(key, withoutNul) && a.allOf(value, a.keysWithoutNul)
+	case atom.Kind() == types.KindNamed:
+		k, ok := a.classNamed(atom.Class())
+		return ok && !k.Extends(token.TextStdClass) && !k.Extends(token.TextMongoSerializable)
+	}
+	return isString(atom) || isClassString(atom) || atom.Kind() == types.KindEnumCase || isScalarValue(atom)
+}
+
 func refusesNul(p codex.Param) bool { return !p.Native().IsNil() }
 
-func refusesNuls(handling codex.Member) bool {
-	for p := range handling.Params() {
-		if refusesNul(p) {
-			return true
-		}
-	}
-	return false
-}
+func refusesNulInKeys(p codex.Param) bool { return isArray(p.Native()) }
+
+func refusesNulInText(p codex.Param) bool { return refusesNul(p) && !refusesNulInKeys(p) }
 
 func trueOnlyWithoutNul(handling codex.Member) bool {
 	return handling.Native().Kind() == types.KindBool
@@ -47,15 +54,35 @@ func returnsNulOnlyFromArguments(handling codex.Member) bool {
 	return handling.Native().Kind() == types.KindUnion
 }
 
-func (c thrownCall) withoutNuls(handling codex.Member) bool {
-	at := 0
+func refusesAny(handling codex.Member, refuses func(codex.Param) bool) bool {
 	for p := range handling.Params() {
-		if refusesNul(p) && !c.absentOr(at, withoutNul) && !c.args[at].withoutNul {
-			return false
+		if refuses(p) {
+			return true
 		}
-		at++
 	}
-	return true
+	return false
+}
+
+func (c thrownCall) passesNul(handling codex.Member, refuses func(codex.Param) bool, lacksNul func(types.Type) bool) bool {
+	return refusesAny(handling, refuses) && !c.passes(func(c thrownCall) bool {
+		at := 0
+		for p := range handling.Params() {
+			if refuses(p) && !c.absentOr(at, lacksNul) && !c.args[at].withoutNul {
+				return false
+			}
+			at++
+		}
+		return true
+	})
+}
+
+func (a *Analyzer) thrownForNul(handling codex.Member, c thrownCall, visit func(types.Type)) {
+	if c.passesNul(handling, refusesNulInText, withoutNul) {
+		visit(a.thrownOr(handling, token.TextValueError))
+	}
+	if c.passesNul(handling, refusesNulInKeys, a.keysWithoutNul) {
+		visit(c.class(token.TextMongoUnexpectedValue))
+	}
 }
 
 func (a *Analyzer) followsNullBytes() bool { return a.enabled.has(UncaughtError) }
@@ -71,11 +98,16 @@ func (a *Analyzer) nullBytesOf(d declared) (codex.Member, bool) {
 }
 
 func (a *Analyzer) nullBytesPassed(d declared, args []argument, s *scope) {
-	if _, ok := a.nullBytesOf(d); !ok {
+	handling, ok := a.nullBytesOf(d)
+	if !ok {
 		return
 	}
-	for i := range args {
-		args[i].withoutNul = a.lacksNul(args[i].value, args[i].typ, s)
+	for i, arg := range args {
+		if p, ok := memberParam(handling, i, arg.name); ok && refusesNulInKeys(p) {
+			args[i].withoutNul = a.keysLackNul(arg.value, arg.typ, s)
+		} else {
+			args[i].withoutNul = a.lacksNul(arg.value, arg.typ, s)
+		}
 	}
 }
 
@@ -165,18 +197,44 @@ func (a *Analyzer) lacksNul(e ast.Expr, held types.Type, s *scope) bool {
 	return false
 }
 
-func (a *Analyzer) partLacksNul(e ast.Expr, s *scope) bool {
+func (a *Analyzer) keysLackNul(e ast.Expr, held types.Type, s *scope) bool {
+	if a.allOf(held, a.keysWithoutNul) || a.holdsLimit(withoutNulKey, e, s) {
+		return true
+	}
 	switch e.Kind() {
-	case ast.KindStringPart:
+	case ast.KindArray:
+		_, value := a.keyValue(held)
+		harmless := a.allOf(value, a.keysWithoutNul)
+		for _, item := range ast.Narrow[ast.Array](e).Items().All() {
+			if key := item.Key(); !key.IsNil() && !a.partLacksNul(key, s) || !harmless && !a.keysLackNul(item.Value(), a.typeOfPart(item.Value(), s), s) {
+				return false
+			}
+		}
+		return true
+	case ast.KindCast:
+		operand := ast.Narrow[ast.Cast](e).Operand()
+		return a.keysLackNul(operand, a.typeOfPart(operand, s), s)
+	}
+	return false
+}
+
+func (a *Analyzer) partLacksNul(e ast.Expr, s *scope) bool {
+	if e.Kind() == ast.KindStringPart {
 		text, ok := lexer.UnescapeStringPart(e.Span().Text(a.src.Text))
 		return ok && !strings.Contains(text, nulByte)
+	}
+	return a.lacksNul(e, a.typeOfPart(e, s), s)
+}
+
+func (a *Analyzer) typeOfPart(e ast.Expr, s *scope) types.Type {
+	switch e.Kind() {
 	case ast.KindVariable, ast.KindLiteral, ast.KindConstFetch, ast.KindClassConstFetch:
-		return a.lacksNul(e, a.quietly(e, s).typ, s)
+		return a.quietly(e, s).typ
 	}
 	if path, ok := a.pathOf(e); ok && !strings.Contains(path, token.TextLeftParen) {
-		return a.lacksNul(e, a.quietly(e, s).typ, s)
+		return a.quietly(e, s).typ
 	}
-	return a.lacksNul(e, types.Type{}, s)
+	return types.Type{}
 }
 
 func joinsTexts(b ast.Binary) bool { return b.Op() == token.Dot || b.Op() == token.Coalesce }

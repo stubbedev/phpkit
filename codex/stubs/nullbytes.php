@@ -905,16 +905,68 @@ class XPath
 
 namespace MongoDB\BSON {
 
+class Document
+{
+    public static function fromPHP(array $value) {}
+}
+
 class Javascript
 {
     /** @throws \MongoDB\Driver\Exception\InvalidArgumentException */
-    public function __construct(string $code, $scope) {}
+    public function __construct(string $code, array $scope) {}
+}
+
+class PackedArray
+{
+    public static function fromPHP(array $value) {}
 }
 
 class Regex
 {
     /** @throws \MongoDB\Driver\Exception\InvalidArgumentException */
     public function __construct(string $pattern, string $flags) {}
+}
+}
+
+namespace MongoDB\Driver {
+
+class BulkWrite
+{
+    public function delete(array $filter, $deleteOptions) {}
+
+    public function insert(array $document) {}
+
+    public function update(array $filter, array $newObj, $updateOptions) {}
+}
+
+class BulkWriteCommand
+{
+    public function deleteMany($namespace, array $filter, $options) {}
+
+    public function deleteOne($namespace, array $filter, $options) {}
+
+    public function insertOne($namespace, array $document) {}
+
+    public function replaceOne($namespace, array $filter, array $replacement, $options) {}
+
+    public function updateMany($namespace, array $filter, array $update, $options) {}
+
+    public function updateOne($namespace, array $filter, array $update, $options) {}
+}
+
+class Command
+{
+    public function __construct(array $document, $commandOptions) {}
+}
+
+class Manager
+{
+    public function __construct($uri, array $uriOptions, $driverOptions) {}
+}
+
+class Query
+{
+    public function __construct(array $filter, $queryOptions) {}
 }
 }
 

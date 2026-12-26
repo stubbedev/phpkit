@@ -356,6 +356,8 @@ const (
 	TextDOMException              = "DOMException"
 	TextDsMap                     = "Ds\\Map"
 	TextOutOfBounds               = "OutOfBoundsException"
+	TextMongoSerializable         = "MongoDB\\BSON\\Serializable"
+	TextMongoUnexpectedValue      = "MongoDB\\Driver\\Exception\\UnexpectedValueException"
 	TextUnitEnum                  = "UnitEnum"
 	TextSerializable              = "Serializable"
 	TextAttributeClass            = "Attribute"
