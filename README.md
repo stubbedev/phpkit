@@ -683,8 +683,9 @@ for _, issue := range a.File(analyzer.Input{Tree: tree, Src: src, Names: resolve
   when `Config.Load` gives them. The first run over code without types takes
   about twice the work; analyzers of the same codebase share what is found until
   a file changes. `Config.Asked` is told which files the analysis of a file rests
-  on. What `Reflection`, `unserialize` and `PDO::FETCH_CLASS` write into private
-  properties is not seen.
+  on. Arithmetic on values that PHP may throw for gives what it computes with the
+  others, where it is `mixed` otherwise. What `Reflection`, `unserialize` and
+  `PDO::FETCH_CLASS` write into private properties is not seen.
 - `Config.EnableStrictRules` turns on the codes that match phpstan-strict-rules,
   and `Config.EnablePsalmRules` those only Psalm has, such as missing types on
   closures. No level includes either.

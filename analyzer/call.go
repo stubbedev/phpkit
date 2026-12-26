@@ -2977,7 +2977,7 @@ func (a *Analyzer) newExpr(n ast.New, s *scope) types.Type {
 		if r, written := codex.ClassOf(n.Class(), a.src); written && a.infersFromValidParts() && a.undeclaredClass(r.Name) {
 			return a.arena.Mixed(types.MixedAny)
 		}
-		if a.allOf(target.source, func(atom types.Type) bool { return isUnknown(atom) || isString(atom) }) {
+		if target.receiver.IsNil() && a.anyOf(target.source, func(atom types.Type) bool { return isUnknown(atom) || isString(atom) }) {
 			return a.arena.Object()
 		}
 		if target.receiver.IsNil() && a.infersFromValidParts() {
@@ -3047,10 +3047,7 @@ func (a *Analyzer) newDynamic(n ast.New, target classTarget, s *scope) types.Typ
 	if len(classes) == 1 {
 		a.unusedDynamicConstruction(n, classes[0], args)
 	}
-	if a.anyOf(target.receiver, isNull) {
-		return types.Type{}
-	}
-	return target.receiver
+	return a.nonNull(target.receiver)
 }
 
 func (a *Analyzer) dynamicConstructorThrows(n ast.New, receiver types.Type, args []argument) {

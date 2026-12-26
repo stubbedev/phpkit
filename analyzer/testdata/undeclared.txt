@@ -524,6 +524,77 @@ parameters.php:186:9 unused-pure-result calling shared on its own has no effect:
 parameters.php:248:5 unused-pure-result calling share on its own has no effect: it is pure and its result is not used
 parameters.php:249:5 unused-pure-result calling more on its own has no effect: it is pure and its result is not used
 parameters.php:257:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
+partialoperations.php:9 $sum = $any + $by => __benevolent<float|int>
+partialoperations.php:10 $difference = $any - $by => __benevolent<float|int>
+partialoperations.php:11 $product = $any * $by => __benevolent<float|int>
+partialoperations.php:12 $power = $any ** 2 => float|int
+partialoperations.php:13 $shifted = $any << 1 => int
+partialoperations.php:14 $masked = $any & 6 => int<0, 6>
+partialoperations.php:15 $joined = $any | $by => int
+partialoperations.php:16 $negated = -$any => __benevolent<float|int>
+partialoperations.php:17 $kept = +$any => __benevolent<float|int>
+partialoperations.php:22 $half = $any / 2 => __benevolent<float|int>
+partialoperations.php:23 $rest = $any % 3 => int<-2, 2>
+partialoperations.php:24 $quotient = 6 / $by => 6
+partialoperations.php:25 $left = 6 % $by => 0
+partialoperations.php:30 $sum = $any + $by => float
+partialoperations.php:31 $product = $by * $any => float
+partialoperations.php:37 $either = $one & $other => __benevolent<int|string>
+partialoperations.php:38 $number = $digits & $by => int
+partialoperations.php:43 $sum = $any + $rows => __benevolent<array|float|int>
+partialoperations.php:44 $product = $any * $by => __benevolent<float|int>
+partialoperations.php:45 $difference = $by - $any => __benevolent<float|int>
+partialoperations.php:46 $masked = $any & $by => __benevolent<int|string>
+partialoperations.php:51 $sum = $one + $other => __benevolent<array|int>
+partialoperations.php:52 $product = $one * 2 => int
+partialoperations.php:53 $difference = 1 - $one => int
+partialoperations.php:59 $rest = $any % $by => int<-2, 2>
+partialoperations.php:60 $quotient = $any / $by => __benevolent<float|int>
+partialoperations.php:65 $fruit = '12 apples' * 2 => 24
+partialoperations.php:74 $counter = new $maybe() => Undeclared\PartialOperations\Counter
+partialoperations.php:75 $object = new $any() => object
+partialoperations.php:76 $other = new $text() => object
+partialoperations.php:81 $product = $items * 2 => mixed
+partialoperations.php:82 $difference = $counter - 1 => mixed
+partialoperations.php:83 $fruit = 'apples' * 2 => mixed
+partialoperations.php:84 $quotient = 1 / 0 => mixed
+partialoperations.php:9:12 invalid-operand + on bool|float|int|string|null and int
+partialoperations.php:10:19 invalid-operand - on bool|float|int|string|null and int
+partialoperations.php:11:16 invalid-operand * on bool|float|int|string|null and int
+partialoperations.php:13:16 invalid-operand << on bool|float|int|string|null and 1
+partialoperations.php:14:15 invalid-operand & on bool|float|int|string|null and 6
+partialoperations.php:15:15 invalid-operand | on bool|float|int|string|null and int
+partialoperations.php:7:1 void-without-effects Undeclared\PartialOperations\scalars returns nothing and has no effects
+partialoperations.php:22:13 invalid-operand / on bool|float|int|string|null and 2
+partialoperations.php:23:13 invalid-operand % on bool|float|int|string|null and 3
+partialoperations.php:24:17 invalid-operand / on 6 and bool
+partialoperations.php:25:13 invalid-operand % on 6 and bool
+partialoperations.php:30:12 invalid-operand + on bool|float|int|string|null and float
+partialoperations.php:31:16 invalid-operand * on float and bool|float|int|string|null
+partialoperations.php:28:1 void-without-effects Undeclared\PartialOperations\fractions returns nothing and has no effects
+partialoperations.php:37:15 invalid-operand & on int|string and string|null
+partialoperations.php:35:1 void-without-effects Undeclared\PartialOperations\texts returns nothing and has no effects
+partialoperations.php:41:1 missing-iterable-value-type Undeclared\PartialOperations\besideUnknown has parameter $rows with no value type in iterable type array
+partialoperations.php:43:12 invalid-operand + on mixed and array|int|null
+partialoperations.php:44:16 invalid-operand * on mixed and int|string|null
+partialoperations.php:45:19 invalid-operand - on int|string|null and mixed
+partialoperations.php:46:15 invalid-operand & on mixed and int|string|null
+partialoperations.php:41:1 void-without-effects Undeclared\PartialOperations\besideUnknown returns nothing and has no effects
+partialoperations.php:49:1 missing-iterable-value-type Undeclared\PartialOperations\lists has parameter $one with no value type in iterable type array
+partialoperations.php:49:1 missing-iterable-value-type Undeclared\PartialOperations\lists has parameter $other with no value type in iterable type array
+partialoperations.php:51:12 invalid-operand + on array|int and array|int|null
+partialoperations.php:52:16 invalid-operand * on array|int and 2
+partialoperations.php:53:19 invalid-operand - on 1 and array|int
+partialoperations.php:49:1 void-without-effects Undeclared\PartialOperations\lists returns nothing and has no effects
+partialoperations.php:59:13 invalid-operand % on int and 0|2|3
+partialoperations.php:60:17 invalid-operand / on int and 0|2|3
+partialoperations.php:65:14 invalid-operand * on '12 apples' and 2
+partialoperations.php:63:1 void-without-effects Undeclared\PartialOperations\literals returns nothing and has no effects
+partialoperations.php:79:1 missing-iterable-value-type Undeclared\PartialOperations\never has parameter $items with no value type in iterable type array
+partialoperations.php:81:16 invalid-operand * on array and 2
+partialoperations.php:82:19 invalid-operand - on Undeclared\PartialOperations\Counter and 1
+partialoperations.php:83:14 invalid-operand * on 'apples' and 2
+partialoperations.php:84:17 invalid-operand / on 1 and 0
 patterns.php:14 static::$kept += 0.5 => float
 patterns.php:20 $this->items[] = $item => int|(literal-string&lowercase-string&non-falsy-string)
 patterns.php:26 $items = $this->items => array<__benevolent<int|(literal-string&lowercase-string&non-falsy-string)>, int|(literal-string&lowercase-string&non-falsy-string)|null>

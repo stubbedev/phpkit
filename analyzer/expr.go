@@ -2042,9 +2042,16 @@ func (a *Analyzer) operation(op token.Kind, l, r types.Type) types.Type {
 	switch {
 	case a.infersFromValidParts() && arithmeticOperators[op]:
 		l, r = a.computableParts(op, l, r)
+	case a.throwsPartly(op, l, r):
+		return a.partialOperation(op, l, r)
 	case a.hasNoResult(op, l, r) && (!a.infersFromValidParts() || a.anyOf(l, isArray) || a.anyOf(r, isArray)):
 		return types.Type{}
 	}
+	return a.computed(op, l, r)
+}
+
+func (a *Analyzer) computed(op token.Kind, l, r types.Type) types.Type {
+	ar := a.arena
 	if number, other, ok := a.numberObjectOperation(op, l, r); ok && a.numberObjectAccepts(number, other) {
 		return ar.Class(number.class)
 	}
@@ -2635,8 +2642,8 @@ func (a *Analyzer) unaryResult(op token.Kind, operand types.Type) types.Type {
 		if number, ok := a.numberObjectUnary(op, operand); ok {
 			return ar.Class(number.class)
 		}
-		if op != token.Tilde && a.hasNoResult(token.Minus, operand, ar.IntLit(0)) {
-			return types.Type{}
+		if zero := ar.IntLit(0); op != token.Tilde && a.hasNoResult(token.Minus, operand, zero) {
+			return a.operation(token.Minus, zero, operand)
 		}
 	}
 	switch op {
