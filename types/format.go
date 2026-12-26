@@ -81,11 +81,8 @@ const (
 
 const caseFlags = Lowercase | Uppercase
 
-// full tells whether a text for a person to read is long enough: types that
-// share their parts can be longer to write than any message.
 func (v verbosity) full(b []byte) bool { return v == valueLevel && len(b) >= describedLimit }
 
-// shown gives the part of a literal text that a type of this verbosity shows.
 func (v verbosity) shown(text string) (string, bool) {
 	if v != valueLevel || len(text) <= describedLimit {
 		return text, true

@@ -73,9 +73,6 @@ func (a *Analyzer) initializable(k codex.Class) bool {
 	return !anonymousClass(k) || a.infersFromValidParts() && a.insideKnownClasses(k.Decl())
 }
 
-// skips tells whether the constructor can end without setting the property. A
-// private property that is unset where it returns early may be one that the class
-// only reads once it is set.
 func (a *Analyzer) skips(reach *constructorReach, constructor, property codex.Lookup) bool {
 	a.quiet++
 	defer func() { a.quiet-- }()

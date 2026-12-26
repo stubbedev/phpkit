@@ -455,8 +455,6 @@ func (a *Analyzer) hiddenFrom(c callee, name types.Type) bool {
 	return c.class == (codex.Class{}) || !c.class.Extends(owner.Name())
 }
 
-// provenReferencedWrite reports a write through a reference that leaves a
-// property holding what its declared type does not take.
 func (a *Analyzer) provenReferencedWrite(property ast.Expr, held types.Type, s *scope) {
 	if !a.reports(codes(UnprovenWrite)) || a.reportedWithin(property.Span(), codes(UnprovenWrite), property.Span()) {
 		return

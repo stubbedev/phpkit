@@ -102,9 +102,6 @@ func (a *Analyzer) staticType(name string, declared types.Type) types.Type {
 	return a.arena.Mixed(types.MixedAny)
 }
 
-// keepsInitializer tells whether nothing in the function writes the static
-// variable, so that it holds what it started with in every call. Psalm takes
-// any argument it is part of as a write, as the parameter may be by reference.
 func (a *Analyzer) keepsInitializer(name string) bool {
 	if a.fn.body.IsNil() {
 		return false

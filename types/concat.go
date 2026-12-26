@@ -13,9 +13,7 @@ import (
 
 const (
 	ScalarsLimit = 128
-	// TextLimit is the length up to which a computed text is a literal, so that
-	// a text appended to itself over and over does not fill the memory.
-	TextLimit = 16384
+	TextLimit    = 16384
 )
 
 const (

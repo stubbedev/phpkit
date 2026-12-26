@@ -118,8 +118,6 @@ func (a *Analyzer) jsonText(text string, r jsonReader) (types.Type, jsonReading)
 	return r.value(1)
 }
 
-// namesHalfCharacter finds an escape of valid JSON for one half of a surrogate
-// pair without the other, which PHP refuses and encoding/json replaces.
 func namesHalfCharacter(text string) bool {
 	for {
 		start := strings.IndexByte(text, token.CharBackslash)

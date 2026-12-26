@@ -11,8 +11,6 @@ import (
 	"github.com/stubbedev/phpkit/types"
 )
 
-// keptKey names a variable that code elsewhere still refers to. It holds what
-// that code may write to it.
 const keptKey = "\\kept\\"
 
 const parameterKey = "\\parameter\\"
@@ -196,8 +194,6 @@ func (a *Analyzer) keptProperty(lent, root ast.Expr, written valued, d declared,
 	}
 }
 
-// keptWritten adds to each variable that code elsewhere refers to what that code
-// may have written.
 func (a *Analyzer) keptWritten(s *scope) {
 	var keptBuf [aliasBuffer]variable
 	kept := keptBuf[:0]
@@ -236,8 +232,6 @@ func (a *Analyzer) itemsJoined(array, written types.Type) types.Type {
 	})
 }
 
-// letGo ends what code elsewhere can write to a variable that refers to
-// something else from here on.
 func (s *scope) letGo(name string) {
 	s.vars = slices.DeleteFunc(s.vars, func(v variable) bool {
 		return v.name == parameterKey+name || isKeptKey(v.name) && strings.TrimSuffix(v.name[len(keptKey):], itemSuffix) == name
@@ -299,8 +293,6 @@ func (a *Analyzer) callableKeeping(d declared, at ast.Span) {
 	}
 }
 
-// referencesLent forgets what the variables hold that an array given to a call
-// refers to: a copy of the array still refers to them.
 func (a *Analyzer) referencesLent(d declared, args []argument, s *scope) {
 	if a.strict&StrictAliases == 0 || a.keepsState(d, args) {
 		return
@@ -401,8 +393,6 @@ func (a *Analyzer) lendsReferences(args ast.ArgList, s *scope) bool {
 	return false
 }
 
-// globalAssigned follows a write through $GLOBALS to the variables that a global
-// statement bound.
 func (a *Analyzer) globalAssigned(target ast.Expr, value valued, s *scope) {
 	if len(a.fn.globals) == 0 || a.strict&StrictAliases == 0 {
 		return

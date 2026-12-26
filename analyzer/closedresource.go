@@ -46,8 +46,6 @@ func (a *Analyzer) refusesClosed(d declared, args []argument, i int) bool {
 	return ok && !a.check.Accepts(a.arena.Import(p.Type()), a.arena.Resource(types.ClosedResource))
 }
 
-// closeResource closes what a variable holds, for every variable that holds the
-// same resource. A closed key marks one that is closed on some path only.
 func (a *Analyzer) closeResource(handle argument, s *scope) {
 	key, ok := a.stateKey(handle.value)
 	if !ok {
@@ -88,7 +86,6 @@ func (a *Analyzer) propertyClosed(handle argument, s *scope) {
 	}
 }
 
-// narrowOpen takes a value that is_resource accepts for open.
 func (a *Analyzer) narrowOpen(c ast.Expr, s *scope) {
 	if !a.followsResources() {
 		return

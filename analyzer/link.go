@@ -72,7 +72,6 @@ func (t *linkTable) within(x, y, end uint32) bool {
 	return true
 }
 
-// lists tells whether the links from x to the end are those of the list.
 func (t *linkTable) lists(x, end uint32, links []link) bool {
 	for i := range links {
 		if x == end || !t.at(x).matches(&links[i]) {
@@ -381,8 +380,6 @@ const (
 	originOfBoth
 )
 
-// withMixedOrigin settles whether the join of an explicit and an implicit mixed
-// is explicit, which PHPStan takes from the branch it merges last.
 func (a *Analyzer) withMixedOrigin(joined valued, x, y types.Type) valued {
 	origin := y
 	switch {
@@ -455,8 +452,6 @@ func (a *Analyzer) apartFrom(own, other types.Type) types.Type {
 	return types.Type{}
 }
 
-// onlyIn gives what one type holds and another does not: never when it holds
-// nothing else, no type when what is left overlaps with the other.
 func (a *Analyzer) onlyIn(own, other types.Type) types.Type {
 	pair := typePair{own, other}
 	only, ok := a.apart[pair]

@@ -1494,8 +1494,6 @@ func (c Call) listedArguments() ([]argument, bool) {
 	return args, true
 }
 
-// spreadArguments passes the items of an array whose type names each of them
-// the way unpacking it into the call would.
 func (c Call) spreadArguments(list argument) ([]argument, bool) {
 	if list.unpack || !c.from.allOf(list.typ, types.IsSealedShape) {
 		return nil, false

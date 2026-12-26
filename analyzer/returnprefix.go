@@ -80,7 +80,6 @@ func (a *Analyzer) follow(d declared) types.Type {
 	return a.flow.result.typ
 }
 
-// followedFrom is what the analyzer was at when it began to follow a call.
 type followedFrom struct {
 	in           codex.Enclosing
 	declaring    codex.Class

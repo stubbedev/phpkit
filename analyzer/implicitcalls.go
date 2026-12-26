@@ -43,13 +43,10 @@ var (
 
 var iteratorMethods = [...]string{methodRewind, methodValid, methodCurrent, methodNext}
 
-// convertingFunctions run a method of the object they are given.
 var convertingFunctions = map[string]string{
 	functionCount: functionCount, functionSizeof: functionCount, functionJSONEncode: methodJSONSerialize, functionSerialize: token.TextSerializeMethod,
 }
 
-// implicitThrows checks what the methods throw that PHP runs for an expression
-// that does not name them.
 func (a *Analyzer) implicitThrows(e ast.Expr, mark int, s *scope) {
 	if array, ok := ast.As[ast.Array](e); ok {
 		a.spreadThrows(array, mark, s)
@@ -150,7 +147,6 @@ func (a *Analyzer) magicThrows(p ast.PropertyFetch, object types.Type, method st
 	})
 }
 
-// unnamedThrows checks the method PHP runs for a call of one the class does not have.
 func (a *Analyzer) unnamedThrows(object types.Type, name, method string, at ast.Span) {
 	if !a.reports(codes(UncaughtError)) {
 		return
@@ -162,8 +158,6 @@ func (a *Analyzer) unnamedThrows(object types.Type, name, method string, at ast.
 	})
 }
 
-// unnamedStaticThrows does so for a static call, which runs __call where there is
-// an object of the class.
 func (a *Analyzer) unnamedStaticThrows(k codex.Class, onThis bool, name string, at ast.Span) {
 	kind := StaticCall
 	if _, ok := k.Method(magicCalls[MethodCall]); ok && onThis {
@@ -199,8 +193,6 @@ func (a *Analyzer) eachMethod(object types.Type, method string, visit func(k cod
 	}
 }
 
-// traversalThrows checks what the iterator throws that a foreach, a spread or a
-// yield from runs, or the method that gives it.
 func (a *Analyzer) traversalThrows(iterated types.Type, keyed bool, at ast.Span) {
 	if iterated.IsNil() || !a.reports(codes(UncaughtError)) {
 		return
@@ -218,7 +210,6 @@ func (a *Analyzer) traversalThrows(iterated types.Type, keyed bool, at ast.Span)
 	}
 }
 
-// comparisonThrows checks the __toString that a loose comparison with a string runs.
 func (a *Analyzer) comparisonThrows(b ast.Binary, mark int, s *scope) {
 	if op := b.Op(); !comparisonOperators[op] && op != token.IsEqual && op != token.IsNotEqual {
 		return
@@ -257,7 +248,6 @@ func (a *Analyzer) itemTypes(t types.Type) types.Type {
 	return items
 }
 
-// convertedThrows checks the methods a builtin runs on the objects it is given.
 func (a *Analyzer) convertedThrows(d declared, args []argument, at ast.Span) {
 	if !a.reports(codes(UncaughtError)) {
 		return

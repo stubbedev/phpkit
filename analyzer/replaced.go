@@ -7,8 +7,6 @@ import (
 	"github.com/stubbedev/phpkit/types"
 )
 
-// replacedValue is what a target held before an operand of a condition that may
-// not run assigned it: `!$x instanceof C || $x = f()` tests the former.
 type replacedValue struct {
 	assign ast.Span
 	target ast.Expr

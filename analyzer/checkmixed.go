@@ -143,8 +143,6 @@ func (a *Analyzer) lambdaHead(lambda ast.Expr) lambdaHead {
 	return head
 }
 
-// lambdaParam gives the type that the docblock of a lambda declares for one of
-// its parameters.
 func (a *Analyzer) lambdaParam(head lambdaHead, name string) types.Type {
 	if !head.read {
 		return types.Type{}
@@ -240,8 +238,6 @@ func (a *Analyzer) coercedKey(array, key types.Type, d ast.ArrayDimFetch, s *sco
 	}
 }
 
-// partlyKey tells whether one path assigned an unknown value and the other a
-// key, of which the join says no more than that it is unknown.
 func partlyKey(x, y *variable) bool {
 	return x.mixed != y.mixed && (isUnknown(x.typ) && arrayKeyed(y.typ) || isUnknown(y.typ) && arrayKeyed(x.typ))
 }
@@ -303,8 +299,6 @@ func (a *Analyzer) sumsUntyped(e ast.Expr, s *scope) bool {
 	return false
 }
 
-// decidability tells whether parts of a union have a known and an open
-// truthiness. Psalm holds the ints of a union as one part, and its arrays.
 type decidability struct{ decided, open bool }
 
 func (d decidability) wholly() bool { return d.decided && !d.open }

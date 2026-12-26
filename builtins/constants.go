@@ -28,7 +28,6 @@ func Constant(v token.Version, name string) (consteval.Value, bool) {
 	return consteval.Value{}, false
 }
 
-// LaterConstant gives the value of a constant that only a version after v has.
 func LaterConstant(v token.Version, name string) (consteval.Value, bool) {
 	for c := range constantsNamed(name) {
 		if v < c.from {

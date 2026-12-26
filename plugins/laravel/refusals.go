@@ -20,9 +20,6 @@ const (
 
 var scopeResolution = [...]string{hasNamedScope, callNamedScope, newBaseQueryBuilder}
 
-// Refuses tells that the __call of an Eloquent builder throws
-// BadMethodCallException: the name is no macro, no scope of the model, no
-// dynamic where and no method of the query builder.
 func (r *resolver) Refuses(dst *types.Arena, x analyzer.MemberAccess) bool {
 	if r.app.ownQuery || extension.HasPrefixFold(x.Name, wherePrefix) || !r.forwardsAsShipped(x.Class, classEloquentBuilder) {
 		return false
@@ -43,8 +40,6 @@ func (r *resolver) Refuses(dst *types.Arena, x analyzer.MemberAccess) bool {
 	return true
 }
 
-// forwardsAsShipped tells that k answers unknown methods and keeps macros as
-// the class of the framework does.
 func (r *resolver) forwardsAsShipped(k codex.Class, shipped string) bool {
 	call, ok := k.Method(token.TextCall)
 	if !ok || !strings.EqualFold(call.Declaring().Name(), shipped) || !r.wholeAncestry(k) {
@@ -103,7 +98,6 @@ func overridden(model codex.Class, method string) bool {
 	return ok && !strings.EqualFold(look.Declaring().Name(), classModel) && !strings.EqualFold(look.Declaring().Name(), classHasBuilder)
 }
 
-// wholeAncestry tells that every class and trait k is made of is declared.
 func (r *resolver) wholeAncestry(k codex.Class) bool {
 	declared := func(name string) bool {
 		_, ok := r.cb.Class(name)
@@ -136,8 +130,6 @@ func (r *resolver) maybeAdded(name string) bool {
 	})
 }
 
-// addsToBuilders tells whether a macro of the class may reach a builder. All
-// Eloquent builders share the macros of the one they extend.
 func (r *resolver) addsToBuilders(class string) bool {
 	k, ok := r.cb.Class(class)
 	if !ok {

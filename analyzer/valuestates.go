@@ -8,8 +8,6 @@ import (
 	"github.com/stubbedev/phpkit/types"
 )
 
-// A value state is what happened to the generator or the resource that a
-// variable holds. It stays with the variable until that is written.
 const (
 	advancedKey = "\\advanced\\"
 	finishedKey = "\\finished\\"
@@ -17,8 +15,6 @@ const (
 	repeatedKey = "\\repeated\\"
 )
 
-// valueStateKind is a state, what enters it and what cannot be done with a value
-// that is in it.
 type valueStateKind struct {
 	key             string
 	entered, breaks handling
@@ -57,8 +53,6 @@ func (s *scope) inState(state, key string) bool {
 	return s.findLabelled(state, key) >= 0
 }
 
-// reached tells whether a value may be in the state, or an item of the array
-// that it is read from.
 func (s *scope) reached(state, key string) bool {
 	if s.inState(state, key) {
 		return true
@@ -79,8 +73,6 @@ func (s *scope) leaveStates(key string) {
 	})
 }
 
-// capturedReplaced leaves the states of the variables that a closure of the
-// function captures by reference, since it may have given them another value.
 func (a *Analyzer) capturedReplaced(s *scope) {
 	if !slices.ContainsFunc(s.vars, func(v variable) bool { return isValueStateKey(v.name) || a.anyOf(v.typ, closedResource) }) {
 		return

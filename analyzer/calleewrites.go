@@ -51,7 +51,6 @@ func (a *Analyzer) calleeWritesOf(k codex.Class, look codex.Lookup) calleeWrites
 	return c
 }
 
-// calleeWritesHere leaves a method of another file unread.
 func (a *Analyzer) calleeWritesHere(k codex.Class, look codex.Lookup) calleeWrites {
 	if look.Member().File() != a.file {
 		return calleeWrites{unnamed: true}

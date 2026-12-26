@@ -1753,8 +1753,6 @@ func (a *Analyzer) joinFailed(b ast.Binary, s, short, both *scope, truthy bool) 
 	a.learned = a.learned[:mark]
 }
 
-// staysUnknown tells whether a fact only says what an unknown value is not. To
-// Psalm the value is still one it knows nothing of.
 func (a *Analyzer) staysUnknown(f fact) bool {
 	return a.infersFromValidParts() && f.path && f.typ.Kind() == types.KindMixed
 }

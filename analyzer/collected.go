@@ -317,8 +317,6 @@ func (a *Analyzer) bodyEffects(body ast.Block, assignable func(ast.Expr) bool) *
 	return e
 }
 
-// writesItem tells whether a node writes to an item of an array: a copy of the
-// array shares the items that are references.
 func writesItem(n ast.Node) bool {
 	if loop, ok := ast.As[ast.Foreach](n); ok && loop.ByRef() {
 		return true

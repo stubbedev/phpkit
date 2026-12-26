@@ -354,9 +354,6 @@ func (c *Codebase) declaredConstant(d project.Decl[symbols.ConstantSymbol]) (Con
 	return Constant{}, false
 }
 
-// DefinesFirst tells whether the define() whose name argument is at nameSpan
-// of path can only find its constant undefined: it is guarded by defined(), or
-// it is the one declaration of the constant.
 func (c *Codebase) DefinesFirst(name, path string, nameSpan ast.Span) bool {
 	declared := c.index.Constants(name)
 	for _, d := range declared {

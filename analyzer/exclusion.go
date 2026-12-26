@@ -14,14 +14,11 @@ const exclusionKey = string(rune(token.CharBackslash)) + token.TextInstanceOf + 
 
 func isExclusionKey(name string) bool { return strings.HasPrefix(name, exclusionKey) }
 
-// exclusionPath gives the path a key says a ruled out type of.
 func exclusionPath(key string) string {
 	path, _ := strings.CutPrefix(key, exclusionKey)
 	return path[:strings.LastIndexByte(path, token.CharSpace)]
 }
 
-// exclude remembers that what a path holds is not one of the types, which its
-// own type cannot say.
 func (a *Analyzer) exclude(held ast.Expr, removed types.Type, s *scope) {
 	if removed.IsNil() {
 		return
@@ -44,8 +41,6 @@ func (a *Analyzer) exclude(held ast.Expr, removed types.Type, s *scope) {
 	}
 }
 
-// excludeText remembers a text that != told a string from, which it does as
-// !== does if the text is no number.
 func (a *Analyzer) excludeText(held ast.Expr, unequal types.Type, s *scope) {
 	if unequal.IsNil() || !textOnly(unequal) {
 		return
@@ -57,8 +52,6 @@ func (a *Analyzer) excludeText(held ast.Expr, unequal types.Type, s *scope) {
 	}
 }
 
-// leavesUnsaid tells whether a type may be the other one and cannot say that
-// it is not.
 func (a *Analyzer) leavesUnsaid(held, t types.Type) bool {
 	if !excludable(t) || a.relation(held, t) != types.MaybeTruthy {
 		return false
@@ -80,8 +73,6 @@ func (a *Analyzer) exclusionOf(path string, t types.Type) []byte {
 	return a.keyBuf
 }
 
-// guardExclusion adds as a guard that a test may yet rule out the type of the
-// other scope, which leaves only the own scope.
 func (a *Analyzer) guardExclusion(path string, own, other types.Type) {
 	if a.known(own) && a.leavesUnsaid(own, other) {
 		a.guards = append(a.guards, guard{subject: a.arena.TextOf(a.exclusionOf(path, other)), typ: other})
@@ -94,8 +85,6 @@ func (a *Analyzer) excluded(i ast.InstanceOf, s *scope) bool {
 	return named && known && ref.Late == types.Exact && a.ruledOut(s, path, a.referred(ref))
 }
 
-// excludesAll tells whether every atom of the type is one that what the path
-// holds is not, by how its type relates to it or by what a test ruled out.
 func (a *Analyzer) excludesAll(s *scope, object ast.Expr, held, t types.Type, relate func(held, t types.Type) types.Truth) bool {
 	path, ok := a.objectPath(object)
 	if !ok || !a.known(t) {
@@ -109,17 +98,12 @@ func (a *Analyzer) excludesAll(s *scope, object ast.Expr, held, t types.Type, re
 	return true
 }
 
-// excludesText tells whether strings are compared with texts that are no
-// numbers, which == finds equal only to themselves, and all of them are ruled
-// out.
 func (a *Analyzer) excludesText(s *scope, object ast.Expr, held, t types.Type) bool {
 	return a.allOf(held, isString) && a.allOf(t, textOnly) && a.excludesAll(s, object, held, t, a.identical)
 }
 
 func textOnly(t types.Type) bool { return t.Kind() == types.KindStringLit && !numericText(t) }
 
-// ruledOut tells whether a test has ruled out that what the path holds is one
-// of the type.
 func (a *Analyzer) ruledOut(s *scope, path string, t types.Type) bool {
 	if t.Kind() != types.KindNamed && t.Kind() != types.KindStringLit {
 		return false
@@ -132,9 +116,6 @@ func (a *Analyzer) ruledOut(s *scope, path string, t types.Type) bool {
 	return false
 }
 
-// guardExclusions adds as guards what a test tells the two scopes apart by: a
-// value of a type that only the other scope rules out, and a type ruled out in
-// the own scope that the value is of in the other.
 func (a *Analyzer) guardExclusions(own, other *scope) {
 	for _, v := range other.vars {
 		if v.path && isExclusionKey(v.name) && own.find(v.name) < 0 {
@@ -148,15 +129,11 @@ func (a *Analyzer) guardExclusions(own, other *scope) {
 	}
 }
 
-// relatesExcluded tells whether the scope says as much of a value being of the
-// excluded type. No scope with the exclusion can be true of one that always is.
 func (a *Analyzer) relatesExcluded(s *scope, key string, excluded types.Type, truth types.Truth) bool {
 	held, ok := s.get(exclusionPath(key))
 	return ok && !held.maybe && a.known(held.typ) && a.relation(held.typ, excluded) == truth
 }
 
-// shareExclusions gives each of two joined scopes what the type of a value
-// rules out there and a test in the other.
 func (a *Analyzer) shareExclusions(dst, src *scope) {
 	a.takeExclusions(dst, src)
 	a.takeExclusions(src, dst)

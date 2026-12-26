@@ -193,8 +193,6 @@ type MethodsExtension interface {
 	Method(dst *types.Arena, x MemberAccess) (ResolvedMethod, bool)
 }
 
-// RefusingExtension tells that the __call or __callStatic of a class throws for
-// a method it does not know.
 type RefusingExtension interface {
 	Refuses(dst *types.Arena, x MemberAccess) bool
 }

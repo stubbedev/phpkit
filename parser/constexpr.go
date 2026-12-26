@@ -208,8 +208,6 @@ const (
 	compiledOther
 )
 
-// classValue refuses a class named by an expression that PHP knows the value of
-// when it compiles the file, unless that is a string.
 func (p *parser) classValue(class ast.Expr) {
 	if p.compiled(class) >= compiledNumber {
 		p.errorAt(class.Span(), msgValueAsClass)

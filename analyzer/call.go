@@ -561,8 +561,6 @@ func (a *Analyzer) expectedParams(d declared, i int, args []argument, s *scope) 
 	return a.boundParams(expected, binds, c)
 }
 
-// expectation gives what the callee takes as the argument, with a condition on
-// the other arguments decided, and what they bind.
 func (a *Analyzer) expectation(d declared, i int, args []argument) (callee, types.Type, []bound, bool) {
 	c, ok := a.expectingCallee(d, args)
 	if !ok {
@@ -587,7 +585,6 @@ func (a *Analyzer) expectation(d declared, i int, args []argument) (callee, type
 	return c, a.decidedBy(args, expecting.typ, c, binds), binds, true
 }
 
-// decidedBy decides the conditions of a parameter type on the arguments.
 func (a *Analyzer) decidedBy(args []argument, want types.Type, c callee, binds []bound) types.Type {
 	if !a.anyOf(want, isConditional) {
 		return want
@@ -724,8 +721,6 @@ func signatureOf(t types.Type) (types.Type, bool) {
 	return types.Type{}, false
 }
 
-// commonSignature is a signature that takes and returns what any callable of
-// the type does.
 func (a *Analyzer) commonSignature(t types.Type) (types.Type, bool) {
 	common, ok := signatureOf(t)
 	for atom := range t.Atoms() {
@@ -1229,8 +1224,6 @@ func (a *Analyzer) checkPassed(c callee, args []argument, matched []pairing, at 
 	}
 }
 
-// countedArguments is how many arguments a list passes, when every array it
-// unpacks has a known number of items.
 func countedArguments(args []argument) (int, bool) {
 	given := 0
 	for _, arg := range args {
@@ -2774,7 +2767,6 @@ type classTarget struct {
 	classString bool
 }
 
-// several tells whether no single class declares the members of the target.
 func (t classTarget) several() bool {
 	return t.receiver.NumAtoms() > 1 || t.class == (codex.Class{}) && !t.receiver.IsNil() && isIntersection(t.receiver)
 }
@@ -3220,8 +3212,6 @@ func (a *Analyzer) construct(n ast.New, k codex.Class, late types.Late, property
 	return a.instanceOf(k, late, a.typeBuf[mark:]...)
 }
 
-// holdsProperties tells whether an ArrayObject takes the properties of an
-// object for its items, about which its templates say nothing.
 func holdsProperties(k codex.Class, args []argument) bool {
 	return strings.EqualFold(k.Name(), token.TextArrayObject) && len(args) > 0 && isObject(args[0].typ)
 }
@@ -3917,8 +3907,6 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 	return a.arena.Union(a.typeBuf[end:]...)
 }
 
-// checksShapeProperty tells whether an access is reported on an object shape
-// that does not say the property is there. Psalm lets every shape pass.
 func (a *Analyzer) checksShapeProperty(x access) bool {
 	return !x.kind.calls() && !x.guarded && a.undefinedRead != issetRead && a.strict&StrictMaybes != 0 && !a.infersFromValidParts()
 }
@@ -3992,8 +3980,6 @@ func (a *Analyzer) lackedBySome(atoms []types.Type, x access) bool {
 	})
 }
 
-// refusedBySome tells whether an extension knows that some of the objects, but
-// not all, throw for the method.
 func (a *Analyzer) refusedBySome(atoms []types.Type, x access) bool {
 	if len(atoms) < 2 || len(a.hooks.refusals) == 0 {
 		return false
@@ -4130,8 +4116,6 @@ func (a *Analyzer) classOfAccess(name string, at ast.Span, s *scope) (codex.Clas
 	return k, ok
 }
 
-// methodOfLaterClass reports the method besides its class, as Psalm does for a
-// class it knows from a later PHP.
 func (a *Analyzer) methodOfLaterClass(class, method string, at ast.Span) {
 	if a.infersFromValidParts() && builtins.LaterClass(a.cb.Version(), class) {
 		a.report(member(NonExistentMethod, at, class, method))
@@ -5418,7 +5402,6 @@ func (a *Analyzer) constantFetchedOn(name string, t types.Type, at ast.Span) {
 	}
 }
 
-// maybeNoObject tells whether the type covers arrays or strings besides objects.
 func maybeNoObject(atom types.Type) bool {
 	switch atom.Kind() {
 	case types.KindCallable:

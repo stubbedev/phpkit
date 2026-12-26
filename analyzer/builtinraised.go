@@ -210,8 +210,6 @@ var raisedByMethods = map[builtinMethod]raisedError{
 	}),
 }
 
-// recordsMetrics tells whether Relay\Table::recordMetrics() is given a
-// retention that is a multiple of the resolution, and fields it can keep.
 func recordsMetrics(c thrownCall) bool {
 	return c.holds(thirdArg, func(retention types.Type) bool {
 		return isIntLit(retention) && c.holds(secondArg, func(resolution types.Type) bool {
@@ -416,8 +414,6 @@ func (a *Analyzer) thrownOr(m codex.Member, class string) types.Type {
 	return a.arena.Named(class, types.Exact)
 }
 
-// raisedByValue is what a builtin raises that does not accept every value of
-// its native types.
 func (a *Analyzer) raisedByValue(by subject, c thrownCall) types.Type {
 	accepting, ok := codex.Accepting(by.class, by.name)
 	if !ok || stated(accepting) && c.passes(func(c thrownCall) bool { return c.accepted(accepting) }) {
@@ -439,9 +435,6 @@ func (a *Analyzer) raises(raised types.Type, by subject, at ast.Span) {
 	}
 }
 
-// definesFirst tells whether a define() cannot find its constant defined
-// already: it declares the constant once, outside of any function, or under a
-// defined() guard.
 func definesFirst(c thrownCall) bool {
 	if len(c.args) == 0 || c.args[firstArg].value.IsNil() {
 		return false

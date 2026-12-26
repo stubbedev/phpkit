@@ -727,8 +727,6 @@ func (a *Analyzer) staticNames(p ast.StaticPropertyFetch, s *scope) iter.Seq[str
 	}
 }
 
-// dynamicStaticNames gives the names a dynamic static property may have, or nil
-// where they are unknown.
 func (a *Analyzer) dynamicStaticNames(p ast.StaticPropertyFetch, s *scope) types.Type {
 	v, ok := ast.As[ast.VariableVariable](p.Name())
 	if !ok {

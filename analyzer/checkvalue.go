@@ -325,8 +325,6 @@ const (
 	absent
 )
 
-// unsetsBesideArray tells whether an unset takes an offset of what may be an
-// array or a scalar, which only Psalm reports as an access.
 func (a *Analyzer) unsetsBesideArray(container types.Type) bool {
 	return a.infersFromValidParts() && a.undefinedRead.unsets() && a.anyOf(container, isArray) && !a.anyOf(container, isString)
 }
@@ -1375,8 +1373,6 @@ func (a *Analyzer) maybeIterable(atom types.Type) bool {
 	return a.checksUndeclared(atom) && !a.iterableAtom(atom)
 }
 
-// checksUndeclared tells whether an object of an unknown class counts as one
-// that may lack what is asked of it, as PHPStan has it beside another type.
 func (a *Analyzer) checksUndeclared(atom types.Type) bool {
 	return a.strict&StrictMaybes != 0 && !a.infersFromValidParts() && a.unknownObject(atom)
 }

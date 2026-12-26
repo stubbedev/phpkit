@@ -9,8 +9,6 @@ import (
 	"github.com/stubbedev/phpkit/types"
 )
 
-// overflow tells of a value typed as an integer whether an operation that made
-// it may have left the integer range, which PHP answers with a float.
 type overflow uint8
 
 const (

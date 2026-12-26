@@ -1082,8 +1082,6 @@ func (a *Analyzer) undefinedRoot(e ast.Expr, s *scope) bool {
 	return ok && a.presenceOf(ast.VariableName(a.src.Text, v), s) == absent
 }
 
-// typeless tells whether an expression has no type at all, so that nothing done
-// to it is judged. Psalm gives none to a static property of several names.
 func (a *Analyzer) typeless(e ast.Expr, s *scope) bool {
 	p, ok := ast.As[ast.StaticPropertyFetch](e)
 	if !ok {
@@ -2163,9 +2161,6 @@ func conjoinedTail(test ast.Expr) ast.Expr {
 	return ast.Expr{}
 }
 
-// passTest narrows the scope of what runs after an operand of && or || that let
-// it. To Psalm an offset whose class that operand tested is one it knows from
-// there, whatever the test found.
 func (a *Analyzer) passTest(operand ast.Expr, rest *scope, truthy bool) {
 	a.narrow(operand, rest, truthy)
 	if !a.infersFromValidParts() {
@@ -2817,9 +2812,6 @@ func (a *Analyzer) dimFetchOn(d ast.ArrayDimFetch, array types.Type, s *scope) t
 	return a.offsetValue(offsetSiteOf(d), array, key)
 }
 
-// writesBeneathTested tells whether an offset of the one read is written while
-// only a test says that this one is there, which it also is in a string. Only
-// Psalm reports that.
 func (a *Analyzer) writesBeneathTested(d ast.ArrayDimFetch, s *scope) bool {
 	if !a.infersFromValidParts() || !a.creates(d.Expr()) {
 		return false

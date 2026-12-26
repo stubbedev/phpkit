@@ -234,8 +234,6 @@ func (p *program) write() {
 	p.save(classMapName, classes.String())
 }
 
-// loads are the other files that declare the functions a file calls, which
-// PHP has no autoloading for.
 func (p *program) loads(i int) string {
 	declaring := map[string]string{}
 	for _, f := range p.files {

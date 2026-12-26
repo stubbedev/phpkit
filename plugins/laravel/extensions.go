@@ -41,10 +41,6 @@ type Option uint8
 
 const (
 	ParseModelCastsMethod Option = 1 << iota
-	// ReportUnknownBuilderMethods reports a method that an Eloquent builder does
-	// not know. Laravel lets any code add one, so this holds only when every file
-	// that does is among the sources of the project and no method name that adds
-	// one comes from another file or from outside the code.
 	ReportUnknownBuilderMethods
 )
 

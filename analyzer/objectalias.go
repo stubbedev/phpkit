@@ -411,8 +411,6 @@ func (a *Analyzer) allProperties(holder types.Type, name string, holds func(code
 	})
 }
 
-// cannotShare tells whether two variables that hold the value hold nothing in
-// common: neither an object nor, where closing one is followed, a resource.
 func (a *Analyzer) cannotShare(t types.Type) bool {
 	return cannotHoldObject(t) && (!a.followsResources() || !isResource(t))
 }

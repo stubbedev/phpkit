@@ -30,8 +30,6 @@ const (
 	// write it has run, or the same property of what may be the same object is
 	// written.
 	StrictAliases
-	// StrictNativeBranches checks a branch that only doc types rule out with
-	// the native types its variables have there.
 	StrictNativeBranches
 )
 
@@ -84,8 +82,6 @@ const (
 	// FeatureTrustCallables keeps what is known of $this when a callable the
 	// analyzer cannot see runs.
 	FeatureTrustCallables
-	// FeatureCheckListsAmongShapes reports an item that a shape holds and a list
-	// in union with it may lack.
 	FeatureCheckListsAmongShapes
 	FeatureCheckSpreadKeys
 )

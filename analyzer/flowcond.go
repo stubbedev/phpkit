@@ -20,7 +20,6 @@ const undecided = types.AlwaysFalsy + 1
 
 var undecidable = decision{types.MaybeTruthy, types.MaybeTruthy}
 
-// openDecision leaves the truth of an expression to its type.
 var openDecision = decision{undecided, undecided}
 
 func (a *Analyzer) conclude(e ast.Expr, t types.Type, mark int, s *scope) (types.Type, decision) {
@@ -471,8 +470,6 @@ func (a *Analyzer) identityRuledOut(e ast.Expr, held, with types.Type, s *scope)
 	return a.namesRuledOutClass(e, with, s) || a.excludesAll(s, assigned(e), held, with, a.identical)
 }
 
-// namesRuledOutClass tells whether the class of an object is compared with
-// names of classes only, each of which an instanceof ruled out for the object.
 func (a *Analyzer) namesRuledOutClass(probing ast.Expr, names types.Type, s *scope) bool {
 	object, p, ok := a.probed(probing)
 	if !ok || p != probeClass {

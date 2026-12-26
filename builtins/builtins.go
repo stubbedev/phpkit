@@ -82,7 +82,6 @@ func PermanentFunction(name string) bool {
 	return isPermanent(permanentFunction, token.ToLowerASCII(name))
 }
 
-// PermanentConstant is PermanentClass for constants, whose names have one case.
 func PermanentConstant(name string) bool { return isPermanent(permanentConstant, name) }
 
 func isPermanent(kind, name string) bool {
@@ -126,7 +125,6 @@ func Table(v token.Version) *symbols.Table {
 	})
 }
 
-// LaterClass reports whether PHP got the class only after v.
 func LaterClass(v token.Version, name string) bool {
 	_, now := Table(v).Class(name)
 	_, latest := Table(token.Latest).Class(name)

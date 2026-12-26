@@ -6,7 +6,6 @@ import (
 	"github.com/stubbedev/phpkit/types"
 )
 
-// conditionUse is what a condition decides about.
 type conditionUse uint8
 
 const (
@@ -14,19 +13,12 @@ const (
 	looping
 )
 
-// untrackedItem is an item of an unknown value a condition tests: the branches
-// that remember what the test said of it.
 type untrackedItem struct {
 	path, base     string
 	set, sought    bool
 	then, rejected bool
 }
 
-// untrackedItems lists the items of unknown values that Psalm forgets a
-// condition tested once it is decided. Only the operands of an && tell the
-// ones after them, and so the branch the last of them leads to; an item that
-// was known before, that is tested where it is set, or whose container the
-// condition tests as well stays known.
 func (a *Analyzer) untrackedItems(cond ast.Expr, s *scope, decides conditionUse) int {
 	from := len(a.untracked)
 	if !a.infersFromValidParts() || cond.Kind() == ast.KindAssign || decides == looping && conjoins(cond) {
@@ -131,8 +123,6 @@ func (a *Analyzer) untrackedRead(d ast.ArrayDimFetch, s *scope) bool {
 	return ok && !s.tracks(path) && !s.indexes(a.pathKey(d.Array()))
 }
 
-// indexed tells whether Psalm knows from a test that an unknown value has an
-// item under a literal key, and so that others can be read from it.
 func (a *Analyzer) indexed(e ast.Expr, s *scope) bool {
 	return a.infersFromValidParts() && e.Kind() != ast.KindArrayDimFetch && s.indexes(a.pathKey(e))
 }
@@ -167,8 +157,6 @@ func (a *Analyzer) tracked(e ast.Expr, s *scope) bool {
 	return ok && s.tracks(path)
 }
 
-// testsItself tells whether an operand of a condition is about the value of the
-// path and not only about what is beneath it.
 func (a *Analyzer) testsItself(cond ast.Expr, path string) bool {
 	switch cond.Kind() {
 	case ast.KindUnary:
@@ -245,8 +233,6 @@ func branchesKnown(cond ast.Expr) (then, rejected bool) {
 	return true, true
 }
 
-// testsWhereSet tells whether a condition that holds says both that the item is
-// set and what it is, as is_int($a['k'] ?? null) does.
 func (a *Analyzer) testsWhereSet(cond ast.Expr, path string) bool {
 	if conjoins(cond) {
 		b := ast.Narrow[ast.Binary](cond)
@@ -260,8 +246,6 @@ func (a *Analyzer) testsWhereSet(cond ast.Expr, path string) bool {
 	return ok && c.Op() == token.Coalesce && a.pathKey(c.Left()) == path
 }
 
-// kindTested gives what an instanceof or a call that asserts something of its
-// argument asks about.
 func (a *Analyzer) kindTested(cond ast.Expr) (ast.Expr, bool) {
 	switch cond.Kind() {
 	case ast.KindInstanceOf:

@@ -23,8 +23,6 @@ const (
 	shutResource  = "a resource that may be closed"
 )
 
-// handling is what code does with a generator or a resource that it is given. It
-// is unsure if the type does not say that the value is one.
 type handling uint16
 
 const (
@@ -47,7 +45,6 @@ const (
 	spends           = advances | finishes | closes
 )
 
-// of gives what is done with a value for which only so much can be done.
 func (h handling) of(can handling) handling {
 	if h &= can; h != 0 {
 		h |= can & unsure
@@ -67,7 +64,6 @@ type givenValue struct {
 	does handling
 }
 
-// givenValues tells what a body does with the values it was given.
 type givenValues struct{ all []givenValue }
 
 func (g *givenValues) note(name string, does handling) {
@@ -102,8 +98,6 @@ func (s *scope) givenAs(key string) (string, bool) {
 
 func (a *Analyzer) followsValues() bool { return a.enabled.has(SpentValue) }
 
-// handleValue follows what is done with the value that a key names, for every
-// variable that holds the same value.
 func (a *Analyzer) handleValue(key string, does handling, s *scope) {
 	if a.peeking() || does&handlesAnyhow == 0 {
 		return
@@ -124,8 +118,6 @@ func (a *Analyzer) handleValue(key string, does handling, s *scope) {
 	}
 }
 
-// met gives what the value was not given for any more, since the function did
-// something to it before.
 func (s *scope) met(key string) handling {
 	met := handling(0)
 	for _, state := range valueStates {
@@ -136,8 +128,6 @@ func (s *scope) met(key string) handling {
 	return met
 }
 
-// handleable tells what can be done with a value of the type: with itself, or
-// with what is held so many arrays deep in it.
 func (a *Analyzer) handleable(t types.Type) (does handling, depth int) {
 	if t.IsNil() {
 		return handlesAnyhow | unsure, 0
@@ -181,7 +171,6 @@ func (a *Analyzer) mayGenerate(atom types.Type) bool {
 	return false
 }
 
-// valuesHanded follows the generators and resources among the arguments of a call.
 func (a *Analyzer) valuesHanded(d declared, args []argument, s *scope) {
 	if !a.followsValues() {
 		return
@@ -221,7 +210,6 @@ func (a *Analyzer) valueHanded(key string, does handling, at ast.Span, d declare
 	a.handleValue(key, does, s)
 }
 
-// appendHolders adds what holds the value, or what is so many arrays deep in it.
 func (a *Analyzer) appendHolders(keys []string, value ast.Expr, depth int, s *scope) []string {
 	switch value.Kind() {
 	case ast.KindArray:
@@ -280,7 +268,6 @@ func (d declared) subject() string {
 	return subject{class: d.class.Name(), name: d.look.Name()}.String()
 }
 
-// valueHolder names what holds a value. A call may give another one each time.
 func (a *Analyzer) valueHolder(e ast.Expr) (string, bool) {
 	key, ok := a.stateKey(e)
 	if ok && !strings.Contains(key, token.TextLeftParen) {
@@ -297,7 +284,6 @@ func (a *Analyzer) valueHolder(e ast.Expr) (string, bool) {
 	return token.TextNone, false
 }
 
-// handling tells what a call may do with one of its arguments.
 func (a *Analyzer) handling(d declared, args []argument, i int, s *scope) handling {
 	if !d.ok {
 		callee, ok := a.knownCallee(d.callable)
@@ -339,8 +325,6 @@ func (a *Analyzer) builtinHandling(d declared, args []argument, i int, p codex.P
 	return 0
 }
 
-// givenHandling follows the body of a function to see what it does with its
-// parameters. It gives nil for one whose body cannot be read.
 func (a *Analyzer) givenHandling(d declared) *givenValues {
 	key := followedKeyOf(d)
 	if given, ok := a.given[key]; ok {
@@ -378,8 +362,6 @@ func (a *Analyzer) followGiven(d declared) *givenValues {
 	return f.given
 }
 
-// overrideHandling reports a parameter that a method spends and the method it
-// overrides does not, since a call of that one is judged by its own body.
 func (a *Analyzer) overrideHandling(o *overriding) {
 	if !a.followsValues() || a.quiet > 0 || constructor(o.look.Member()) || o.look.Declaring().Name() != o.k.Name() || o.prototype.look.Member().Flags()&symbols.Abstract != 0 || o.prototype.look.Visibility() == symbols.Private {
 		return
@@ -405,8 +387,6 @@ func (a *Analyzer) overrideHandling(o *overriding) {
 	}
 }
 
-// spentHanded reports a value that the function gives away although it, or the
-// code it called, has used it up.
 func (a *Analyzer) spentHanded(e ast.Expr, held types.Type, s *scope) {
 	if !a.followsValues() {
 		return
@@ -437,7 +417,6 @@ func (s *scope) spent(key string) handling {
 	return spent
 }
 
-// spentLeft reports the values that are used up in what outlives the function.
 func (a *Analyzer) spentLeft(at ast.Span, s *scope) {
 	if !a.followsValues() || a.fn.closure || a.peeking() || strings.EqualFold(a.fn.subject.name, token.TextDestructor) {
 		return
@@ -469,7 +448,6 @@ func (a *Analyzer) outlives(key string) bool {
 		a.fn.references != nil && slices.ContainsFunc(a.fn.references.params, func(r reference) bool { return r.name == name })
 }
 
-// itemsHandled passes what a loop did with an item on to the array it is from.
 func (a *Analyzer) itemsHandled(f ast.Foreach, held types.Type, s *scope) {
 	_, depth := a.handleable(held)
 	if !a.followsValues() || a.peeking() || depth == 0 {
@@ -495,7 +473,6 @@ func (a *Analyzer) itemSpent(f ast.Foreach, array string, depth int, s *scope) h
 	return spent
 }
 
-// itemsHeld gives what was done with the items of an array before a loop over it.
 func (a *Analyzer) itemsHeld(f ast.Foreach, held types.Type, s *scope) handling {
 	_, depth := a.handleable(held)
 	if !a.followsValues() || depth == 0 {
@@ -519,7 +496,6 @@ func (a *Analyzer) itemsHeld(f ast.Foreach, held types.Type, s *scope) handling 
 	return spent
 }
 
-// itemTaken gives the variable of a loop the states that the items had before it.
 func (a *Analyzer) itemTaken(f ast.Foreach, value types.Type, s *scope) {
 	key, ok := a.valueHolder(f.Value())
 	if !ok || !a.followsValues() {
@@ -544,8 +520,6 @@ func (a *Analyzer) itemTaken(f ast.Foreach, value types.Type, s *scope) {
 	}
 }
 
-// valueStored ties a generator or a resource to the property or the array that
-// it is written to.
 func (a *Analyzer) valueStored(target, value ast.Expr, held types.Type, s *scope) {
 	a.textStored(target, value, held, s)
 	if !a.followsValues() || !a.anyOf(held, a.followedValue) {
@@ -606,15 +580,12 @@ func (a *Analyzer) followedValue(atom types.Type) bool {
 	return a.mayGenerate(atom) || isResource(atom)
 }
 
-// givenAway notes that a value the function was given is kept where any other
-// code can use it.
 func (a *Analyzer) givenAway(key string, does handling, s *scope) {
 	if name, given := s.givenAs(key); given && a.fn.given != nil && !a.peeking() {
 		a.fn.given.note(name, does)
 	}
 }
 
-// captured starts to follow the values that a closure captures.
 func (a *Analyzer) captured(c ast.Closure, inner *scope) *givenValues {
 	if given := a.parametersGiven(c.Params(), inner); !given && (!a.followsValues() || c.Uses().Len() == 0) {
 		return nil
@@ -625,8 +596,6 @@ func (a *Analyzer) captured(c ast.Closure, inner *scope) *givenValues {
 	return &givenValues{}
 }
 
-// capturesHandled reports what a closure captures and uses up, since it may run
-// again, and takes it for used up in the function that made the closure.
 func (a *Analyzer) capturesHandled(c ast.Closure, given *givenValues, s *scope) {
 	if given == nil || a.peeking() {
 		return
@@ -652,8 +621,6 @@ func (a *Analyzer) captureHandled(name string, at ast.Span, given *givenValues, 
 	a.handleValue(key, does, s)
 }
 
-// arrowHandled does for an arrow function, which goes on with the variables of
-// the function that makes it, what capturesHandled does for a closure.
 func (a *Analyzer) arrowHandled(f ast.ArrowFunction, inner, s *scope) {
 	if !a.followsValues() || a.peeking() {
 		return
@@ -682,8 +649,6 @@ func (c namedCallee) declared() declared {
 	return d
 }
 
-// itemStates gives what is known about the items of an array, which stays with
-// them when others are added.
 func (s *scope) itemStates(array string) []variable {
 	var held []variable
 	for _, v := range s.vars {
@@ -694,14 +659,11 @@ func (s *scope) itemStates(array string) []variable {
 	return held
 }
 
-// end is the brace that a function which does not return comes to.
 func (f function) end() ast.Span {
 	body := f.body.Span()
 	return ast.Span{Start: body.End - 1, End: body.End}
 }
 
-// onlyStepped tells whether the class never rewinds the generator in a private
-// property, but goes on with it by hand wherever it reads it.
 func (a *Analyzer) onlyStepped(key string) bool {
 	object, name, ok := splitPropertyPath(key)
 	if !ok || object != token.TextThis || a.walking.trait != (codex.Class{}) || !a.fn.inClass || a.walking.class != a.fn.class {

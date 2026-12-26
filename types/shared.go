@@ -82,8 +82,6 @@ func (c *Checker) remembers() bool {
 	return c.related.steps > sharedAfter && len(c.assumed) == 0
 }
 
-// Relation keeps what the checker finds out about pairs of types until it is
-// done, for work that relates the same types again and again.
 type Relation struct{ checker *Checker }
 
 func (c *Checker) Relate() Relation {

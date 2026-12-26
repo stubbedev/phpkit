@@ -631,7 +631,6 @@ func changesState(n ast.Node, src string) bool {
 	return changed
 }
 
-// WriteTargets gives every expression that a node writes.
 func WriteTargets(n ast.Node, write func(ast.Expr)) {
 	switch n.Kind() {
 	case ast.KindAssign:
@@ -663,8 +662,6 @@ func WriteTargets(n ast.Node, write func(ast.Expr)) {
 	}
 }
 
-// assignTargets writes every item of a destructuring target, and tells whether one
-// of them becomes a reference into the value.
 func assignTargets(target ast.Expr, write func(ast.Expr)) bool {
 	items := Destructured(target)
 	if items.Len() == 0 {
@@ -680,8 +677,6 @@ func assignTargets(target ast.Expr, write func(ast.Expr)) bool {
 	return refers
 }
 
-// Destructured gives the items that an assignment to the target spreads its value
-// over.
 func Destructured(target ast.Expr) ast.Nodes[ast.ArrayItem] {
 	switch target.Kind() {
 	case ast.KindList:

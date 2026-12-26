@@ -26,8 +26,6 @@ func (a *Analyzer) lentFirst(params ast.Nodes[ast.Param], body ast.Node) string 
 	return name
 }
 
-// noteLeft keeps what a closure leaves in the first parameter it takes by
-// reference.
 func (a *Analyzer) noteLeft(lambda ast.Expr, lent string, exit *scope) {
 	if lent == token.TextNone {
 		return
@@ -47,9 +45,6 @@ func (a *Analyzer) lentBy(lambda ast.Expr) int {
 	return slices.IndexFunc(a.lent, func(l lentValue) bool { return !lambda.IsNil() && l.lambda == lambda.ID() })
 }
 
-// leftBy gives what a callback leaves in the first parameter it takes by
-// reference: what its body does if it is a closure of this function, or what
-// the function it names declares.
 func (a *Analyzer) leftBy(callback argument, s *scope) (types.Type, bool) {
 	if i := a.lentBy(a.held(callback.value, s)); i >= 0 {
 		return a.lent[i].left, !a.lent[i].left.IsNil()

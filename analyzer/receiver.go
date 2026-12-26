@@ -32,8 +32,6 @@ func (w ownWrites) writes(property string) bool {
 	return slices.Contains(w.properties, property) || slices.Contains(w.letOut, property)
 }
 
-// writesItself tells whether the method writes the path of an object, leaving
-// aside what code it runs elsewhere may write.
 func (w ownWrites) writesItself(rest string) bool {
 	property, isProperty := propertyOf(rest)
 	return isProperty && slices.Contains(w.properties, property)
@@ -267,9 +265,6 @@ func (a *Analyzer) ownFollowed() bool {
 	return !a.fn.lambda && a.walking.class == a.fn.class && a.walking.trait == (codex.Class{}) && a.traitsFollowed(a.fn.class)
 }
 
-// staticWritten drops what a write to a static property may change under
-// another name: every property of the class when the write names the property
-// only at run time, and otherwise those the code reads by such a name.
 func (a *Analyzer) staticWritten(target ast.Expr, s *scope) {
 	p, ok := ast.As[ast.StaticPropertyFetch](offsetBase(target))
 	if !ok {
@@ -385,8 +380,6 @@ func (a *Analyzer) declaredWrites(class codex.Class, look codex.Lookup) ownWrite
 	return own
 }
 
-// writtenBy gives what a call writes of its object. The properties last until the
-// next call.
 func (a *Analyzer) writtenBy(class codex.Class, call ownCall, lent lentWrites) ownWrites {
 	walk := &a.ownWalk
 	walk.begin()
@@ -405,7 +398,6 @@ func (w *ownWalk) begin() {
 	w.walk++
 }
 
-// lentWrites gives what a method writes of the object by passing it on.
 type lentWrites func(k codex.Class, method codex.Lookup) calleeWrites
 
 func (w *ownWalk) follow(class codex.Class, lent lentWrites, own *ownWrites) {

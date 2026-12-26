@@ -189,8 +189,6 @@ func propertyLabel(text string) string {
 	return text[:len(text)-len(member)+len(label)]
 }
 
-// mayNameSame tells whether the property a path spells as label may be one of
-// names, which is nil for a name known only at run time.
 func (a *Analyzer) mayNameSame(label string, names types.Type, s *scope) bool {
 	if names.IsNil() {
 		return true
@@ -285,8 +283,6 @@ func walkedByReference(c Call, arg int) (types.Type, bool) {
 	return c.from.eachArray(c.Args[arg], func(_ types.Type) types.Type { return written }), true
 }
 
-// withLeaves gives arrays whose values that are no arrays, however deep the
-// arrays nest, are replaced.
 func (a *Analyzer) withLeaves(arrays, leaf types.Type, depth int) types.Type {
 	return a.eachArray(arrays, func(value types.Type) types.Type {
 		if depth == deepestLeaves || isUnknown(value) {

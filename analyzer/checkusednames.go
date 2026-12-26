@@ -172,8 +172,6 @@ func (a *Analyzer) refusesAssert(name string) bool {
 	return a.cb.Version() >= token.PHP80 && token.EqualFoldASCII(name, token.TextAssert)
 }
 
-// mayLeave finds the first statement that does more than declare something, so
-// that it may leave the file or run its parts under a condition.
 func (a *Analyzer) mayLeave(stmts ast.Nodes[ast.Stmt]) (start uint32, found bool) {
 	for _, st := range stmts.All() {
 		switch st.Kind() {
@@ -203,8 +201,6 @@ func (a *Analyzer) defines(e ast.Expr) bool {
 	return ok && token.EqualFoldASCII(lexer.TrimLeadingSeparator(name.Name().Span().Text(a.src.Text)), token.TextDefine)
 }
 
-// runsStraight tells whether nothing but the start of the file decides that the
-// code at the span runs.
 func (a *Analyzer) runsStraight(at ast.Span) bool {
 	return a.fn.body.IsNil() && at.Start < a.straightEnd
 }

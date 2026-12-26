@@ -9,9 +9,6 @@ import (
 	"github.com/stubbedev/phpkit/types"
 )
 
-// capturedWrite is a property of a captured variable that a closure writes. One
-// without a name is written through a name that is not known. One that is written
-// within stays an array.
 type capturedWrite struct {
 	variable string
 	property string
@@ -23,8 +20,6 @@ func (c capturedWrite) reaches(rest string) bool {
 	return ok && (c.property == token.TextNone || c.property == name)
 }
 
-// capturedWritten forgets what the closures of the function write of the objects
-// they capture, since a callback that runs may be any of them.
 func (a *Analyzer) capturedWritten(s *scope) {
 	a.capturedReplaced(s)
 	if !slices.ContainsFunc(s.vars, showsProperties) {
@@ -39,7 +34,6 @@ func (a *Analyzer) capturedWritten(s *scope) {
 	}
 }
 
-// showsProperties tells whether a variable holds what a property is known to be.
 func showsProperties(v variable) bool {
 	return v.path && readsMember(v.name) || holdsCastShape(v.valued)
 }
@@ -121,16 +115,12 @@ func (a *Analyzer) propertyWritten(target ast.Expr) (write capturedWrite, ok boo
 	}
 }
 
-// outdateProperty adds what is written to what an (object) cast shows of the
-// property that is written.
 func (s *scope) outdateProperty(key, property string, written valued) {
 	if i := s.find(key); i >= 0 && holdsCastShape(s.vars[i].valued) {
 		s.outdate(key, func(rest string) bool { return rest == pathSeparator+property }, written)
 	}
 }
 
-// outdate adds what is written to what an (object) cast shows of the properties
-// that are written.
 func (s *scope) outdate(key string, names func(rest string) bool, written valued) {
 	i := s.find(key)
 	if i < 0 {

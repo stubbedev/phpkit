@@ -112,8 +112,6 @@ func (a *Analyzer) heldReference(name string) (reference, bool) {
 	return refs.params[i], true
 }
 
-// annotatedReferenceAssigned checks what an assignment under a @var tag gives
-// a reference parameter, which the tag does not change.
 func (a *Analyzer) annotatedReferenceAssigned(target ast.Expr, value valued) {
 	v, ok := ast.As[ast.Variable](target)
 	if !ok || value.typ.IsNil() {

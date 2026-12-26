@@ -2,8 +2,6 @@ package analyzer
 
 import "github.com/stubbedev/phpkit/types"
 
-// shapesMerged writes an intersection of shapes as the one shape that has the
-// keys of all of them, which is how Psalm reads it.
 func (a *Analyzer) shapesMerged(t types.Type) types.Type {
 	return a.arena.Map(t, func(atom types.Type) (types.Type, bool) {
 		if !isIntersection(atom) || !allPartsShaped(atom) {

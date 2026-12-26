@@ -17,23 +17,18 @@ const (
 
 var traversingFunctions = map[string]bool{functionIteratorToArray: true, functionIteratorCount: true, functionIteratorApply: true}
 
-// rewound checks that a generator is still at its first yield where PHP rewinds it.
 func (a *Analyzer) rewound(e ast.Expr, t types.Type, s *scope) {
 	if a.generatorHandled(e, t, rewinds, s) {
 		a.noteThrow(a.arena.Named(token.TextException, types.Exact), thrownTagged, e.Span())
 	}
 }
 
-// traversedOn follows a yield from, which goes on with a generator that has been
-// advanced but refuses one that has finished.
 func (a *Analyzer) traversedOn(e ast.Expr, t types.Type, s *scope) {
 	if a.generatorHandled(e, t, delegates|advances|finishes, s) {
 		a.provenCaught(a.arena.Named(token.TextError, types.Exact), e.Span())
 	}
 }
 
-// generatorHandled follows what is done with a generator, and tells whether it
-// may be past where that can be done.
 func (a *Analyzer) generatorHandled(e ast.Expr, t types.Type, does handling, s *scope) (past bool) {
 	if !a.followsValues() || a.peeking() {
 		return false
@@ -55,7 +50,6 @@ func (a *Analyzer) finished(e ast.Expr, t types.Type, s *scope) {
 	a.generatorHandled(e, t, advances|finishes, s)
 }
 
-// traversedWhole follows a traversal that reads every item.
 func (a *Analyzer) traversedWhole(e ast.Expr, t types.Type, s *scope) {
 	a.rewound(e, t, s)
 	a.finished(e, t, s)

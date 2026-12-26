@@ -103,7 +103,6 @@ func (a *Arena) mappedOnce(t Type, m mapping) Type {
 	return out
 }
 
-// mappedMember keeps the names of the properties of an object shape.
 func (a *Arena) mappedMember(of Kind, member Type, m mapping) Type {
 	if of != KindObjectShape {
 		return a.mapped(member, m)
@@ -118,7 +117,6 @@ func (a *Arena) withValue(item, value Type) Type {
 	return a.ShapeItem(item.Key(), value, item.Optional())
 }
 
-// MapProperties gives an object shape with other values for its properties.
 func (a *Arena) MapProperties(shape Type, value func(name string, held Type) Type) Type {
 	mark := len(a.parts)
 	defer a.drop(mark)

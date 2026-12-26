@@ -267,8 +267,6 @@ func (a *Analyzer) leavesUnread(e ast.Expr, s *scope) bool {
 	return a.enabled.has(MixedAssignment) && a.losesStatement(e, s)
 }
 
-// losesStatement tells whether Psalm gives up on the statement of e and what
-// follows it: e is reached through an unknown class or a $this no class binds.
 func (a *Analyzer) losesStatement(e ast.Expr, s *scope) bool {
 	switch e.Kind() {
 	case ast.KindVariable:
@@ -395,8 +393,6 @@ func (a *Analyzer) typedAlready(before *scope, v *variable) bool {
 	return ok && held.mixed == v.mixed && !a.untyped(&held)
 }
 
-// typedByLastAlternatives takes the assignments in the operands after the first
-// || of a condition for typed when the condition types them where it is false.
 func (a *Analyzer) typedByLastAlternatives(cond ast.Expr, otherwise *scope) {
 	if !a.enabled.has(MixedAssignment) || a.quiet > 0 {
 		return

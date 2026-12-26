@@ -258,8 +258,6 @@ func (r *referenceKeeper) names(v ast.Variable) (refers, whole bool) {
 	return i >= 0, i >= 0 && !r.aliases[i].item
 }
 
-// refers tells whether the expression is the parameter or an item of it, and
-// whether it is the whole.
 func (r *referenceKeeper) refers(e ast.Expr) (refers, whole bool) {
 	whole = true
 	for e.Kind() == ast.KindArrayDimFetch {

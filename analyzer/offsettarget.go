@@ -42,8 +42,6 @@ func (a *Analyzer) staysWithin(d ast.ArrayDimFetch, key types.Type, s *scope) bo
 	return false
 }
 
-// holdsEdge tells whether the offset is the first or last key of the array it is
-// in, which holds something there unless it is empty.
 func (a *Analyzer) holdsEdge(d ast.ArrayDimFetch, array types.Type) bool {
 	name, args, ok := a.calledFunction(d.Dim())
 	return ok && (name == functionArrayKeyFirst || name == functionArrayKeyLast) && a.passesArray(args, d) &&

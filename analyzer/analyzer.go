@@ -492,8 +492,6 @@ func (a *Analyzer) enterUndefinedRead(read undefinedRead) undefinedReadScope {
 	return outer
 }
 
-// enterExistenceTest starts the operand of isset() or empty(), in which Psalm
-// takes an offset of an unknown value for tested, not for accessed.
 func (a *Analyzer) enterExistenceTest() undefinedReadScope {
 	outer := a.enterUndefinedRead(issetRead)
 	if a.infersFromValidParts() {
@@ -816,8 +814,6 @@ func (a *Analyzer) traitBodies(trait codex.Class, decl symbols.ClassDecl, users 
 	a.mergePasses(passes, mark)
 }
 
-// mergePasses keeps one of each issue that the passes over a trait reported
-// since the mark, and those of a consensus code only when every pass did.
 func (a *Analyzer) mergePasses(passes []int, mark int) {
 	reporting, distinct := a.passesReporting(a.issues[mark:], passes, mark), a.distinctIssues(a.issues[mark:])
 	a.issues = a.issues[:mark]

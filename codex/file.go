@@ -579,7 +579,6 @@ func (m Member) CallsAnywhere() iter.Seq[string] {
 	return func(yield func(string) bool) { m.f.nameLists(yield, m.body().calls, m.body().lambdaCalls) }
 }
 
-// CallsItself tells whether the function calls anything that has its own name.
 func (m Member) CallsItself() bool {
 	body := m.body()
 	for _, calls := range [...]list{body.calls, body.lambdaCalls, body.parentCalls} {

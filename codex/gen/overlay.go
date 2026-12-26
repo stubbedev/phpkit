@@ -584,10 +584,6 @@ func tagText(tags []tag, r role, index int) string {
 	return token.TextNone
 }
 
-// nativeDecides tells whether PHPStan adds the members of the native return type
-// a doc type leaves out. A type of its own stubs and a signature of the function
-// map without one of php-8-stubs beside it are taken as they are, and what
-// php-8-stubs declares is taken over a wider type of ours.
 func (o *overlays) nativeDecides(m codex.Member, key, owner string, stubbed bool) bool {
 	if m.Native().IsNil() || stubbed && owner != token.TextNone {
 		return false

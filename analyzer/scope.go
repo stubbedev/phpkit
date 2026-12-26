@@ -92,8 +92,6 @@ type guard struct {
 	tellsPaths bool
 }
 
-// teller is a variable that is true in one of two joined scopes and false in
-// the other.
 type teller struct {
 	subject string
 	truthy  bool
@@ -120,7 +118,6 @@ func (s *scope) findNear(name string, near int) int {
 	return nearest.Index(len(s.vars), near, func(at int) bool { return s.vars[at].name == name })
 }
 
-// findLabelled finds what the label says of a variable or path.
 func (s *scope) findLabelled(label, path string) int {
 	return slices.IndexFunc(s.vars, func(v variable) bool {
 		held, ok := labelled(v.name, label)
@@ -146,8 +143,6 @@ type scopeCursor struct {
 	places map[string]int
 }
 
-// cursorOver gives a cursor that finds a variable the scope does not hold as
-// cheaply as one it holds.
 func (a *Analyzer) cursorOver(s *scope) scopeCursor {
 	c := scopeCursor{scope: s}
 	if len(s.vars) > searchedVariables {
@@ -213,8 +208,6 @@ func (s *scope) set(name string, t valued) {
 	s.replacing(name, func() { s.setVariable(name, t) })
 }
 
-// extend sets a variable to its array with items added to it: what refers to
-// an item the array held still does.
 func (s *scope) extend(name string, t valued) {
 	items := s.itemStates(name)
 	s.replacing(name, func() { s.setVariable(name, t) })
@@ -332,8 +325,6 @@ func (s *scope) narrowPath(key string, t valued) int {
 	return s.put(variable{name: key, valued: t, path: true})
 }
 
-// narrowTested narrows a path a condition tested, which says that it can be
-// read but not, as a write of it does, that something can be written beneath it.
 func (s *scope) narrowTested(key string, t valued) int {
 	by := boundByTest
 	if held, ok := s.get(key); ok && held.bound != boundByAbsence {
@@ -377,8 +368,6 @@ func (s *scope) presentPath(path string) {
 	}
 }
 
-// indexes tells whether a test said that the value at the path holds an item
-// under a literal key.
 func (s *scope) indexes(path string) bool {
 	return slices.ContainsFunc(s.vars, func(v variable) bool {
 		return v.path && v.bound == boundByPresence && !v.untracked && literalItemOf(path, v.name)
@@ -528,15 +517,11 @@ func learn(facts []fact, subject string, truthy bool, then, otherwise *scope) []
 
 const missing = -1
 
-// counterpart is where the other of two joined scopes holds a variable, and
-// whether the join leaves the variable the type it has.
 type counterpart struct {
 	at   int32
 	kept bool
 }
 
-// side is one of two joined scopes seen beside the other. When many of their
-// variables differ, only those the join changes are related with others.
 type side struct {
 	own, other   *scope
 	counterparts []counterpart
@@ -551,8 +536,6 @@ func (x side) counterpart(i int) (variable, bool) {
 	return x.other.vars[at], true
 }
 
-// joining holds both sides of a join. The source only narrows the destination
-// when the join changes no variable of it, and nothing is learned then.
 type joining struct {
 	dst, src side
 	narrows  bool
@@ -593,8 +576,6 @@ func (a *Analyzer) pairUp(dst, src *scope) joining {
 	return joining{side{dst, src, ours, many}, side{src, dst, theirs, many}, narrows}
 }
 
-// joinsAlone tells whether a variable only one of two joined scopes holds is
-// in what they join to.
 func (v variable) passed() bool { return v.taken != 0 }
 
 func (v variable) holdsWrittenItems() bool {
@@ -605,7 +586,6 @@ func (v variable) joinsAlone() bool {
 	return (!v.path || survivesJoin(v.name)) && !superglobals[v.name]
 }
 
-// relateJoined learns what the variables of two joined scopes tell about each other.
 func (a *Analyzer) relateJoined(j joining) {
 	dst := j.dst.own
 	joined := len(dst.facts)

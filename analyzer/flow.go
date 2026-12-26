@@ -161,8 +161,6 @@ func (a *Analyzer) settle(e ast.Expr, s *scope) types.Type {
 	return t
 }
 
-// writeAgain stores what a compound write or a step left in its operand, for a
-// scope that also joins the paths that never ran it.
 func (a *Analyzer) writeAgain(e ast.Expr, taken evaluation, s *scope) {
 	operand, op, steps := stepped(e)
 	switch {
