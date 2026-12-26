@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -64,6 +65,8 @@ const (
 	straightCases   = "straight.txt"
 	inferringCases  = "straightundeclared.txt"
 	straightRepeats = 400
+	comparingCases  = "straightconstants.txt"
+	comparingTimes  = 40
 	inferringTimes  = 100
 	bodyCases       = "bodies.txt"
 	lateCases       = "lateclauses.txt"
@@ -436,13 +439,17 @@ func TestStraightUndeclaredCodeGrowsLinearly(t *testing.T) {
 	straightGrowsLinearly(t, inferringCases, inferring(nil), inferringTimes)
 }
 
+func TestComparisonsWithConstantsGrowLinearly(t *testing.T) {
+	straightGrowsLinearly(t, comparingCases, analyzer.Configure(analyzer.MaxLevel), comparingTimes)
+}
+
 func straightGrowsLinearly(t *testing.T, cases string, cfg analyzer.Config, repeats int) {
 	most := straightScale * repeats
 	for _, c := range casefile.Fixed(t, cases, 6) {
 		t.Run(c[0], func(t *testing.T) {
 			t.Parallel()
 			few, many := straightWork(t, cfg, c, repeats), straightWork(t, cfg, c, most)
-			sought, faster := c[3], c[5]
+			sought, faster := c[3], strings.Fields(c[5])
 			times, err := strconv.Atoi(c[4])
 			if err != nil {
 				t.Fatal(err)
@@ -452,7 +459,7 @@ func straightGrowsLinearly(t *testing.T, cases string, cfg analyzer.Config, repe
 			}
 			for counted := range many {
 				t.Logf(errStraight, repeats, few[counted], counted, most, many[counted])
-				if linear := many[counted] <= straightLimit*few[counted]; linear == (counted == faster) {
+				if linear := many[counted] <= straightLimit*few[counted]; linear == slices.Contains(faster, counted) {
 					t.Errorf(errStraight, repeats, few[counted], counted, most, many[counted])
 				}
 			}

@@ -1,0 +1,13 @@
+# name source statement sought times faster: /* repeated */ stands for the repetitions of the statement, @ for the number of one and ~ for the one before; a statement of several parts, with that text between them, is repeated in as many places
+# each repetition looks at what is sought so many times at least, and nothing is looked at more often as the code grows, but for what still grows faster
+matchstrings `<?php function f(string $s): int { return match ($s) { /* repeated */ default => 0 }; }` `'k@' => @,` names 1 -
+matchcases `<?php enum E: int { /* repeated */ } function f(E $e): int { return match ($e) { /* repeated */ }; }` `case C@ = @;/* repeated */E::C@ => @,` names 1 -
+matchclasses `<?php /* repeated */ function f(object $o): int { return match ($o::class) { /* repeated */ default => 0 }; }` `final class C@ {}/* repeated */C@::class => @,` names 1 -
+matchgaps `<?php function f(int $n): int { return match ($n) { /* repeated */ default => 0 }; }` `@0 => $n + @,` names 1 -
+matchmixed `<?php function f(mixed $m): int { return match ($m) { /* repeated */ default => 0 }; }` `@0 => @, 'k@' => @,` names 1 -
+switchgaps `<?php function f(int $n): int { switch ($n) { /* repeated */ default: return 0; } }` `case @0: return $n + @;` names 1 types
+returnsgaps `<?php function f(int $n): int { /* repeated */ return 0; }` `if ($n === @0) { return @; }` names 1 types
+returnsmixed `<?php function f(mixed $m): int { /* repeated */ return 0; }` `if ($m === @0) { return @; } if ($m === 'k@') { return @; }` names 1 types
+orgaps `<?php function f(int $n): int { if (/* repeated */ $n === 5) { return 1; } return 0; }` `$n === @0 ||` names 1 types
+ormixed `<?php function f(mixed $m): int { if (/* repeated */ $m === 5) { return 1; } return 0; }` `$m === @0 || $m === 'k@' ||` names 1 types
+switchenums `<?php enum E: int { /* repeated */ } function f(E $e): int { switch ($e) { /* repeated */ } return 0; }` `case C@ = @;/* repeated */case E::C@: return @;` names 1 types

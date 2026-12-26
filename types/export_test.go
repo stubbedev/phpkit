@@ -1,7 +1,7 @@
 package types
 
 // Steps tells how many pairs of types were related since the relation was opened.
-func (r Relation) Steps() int { return r.checker.related.steps }
+func (r Relation) Steps() int { return r.checker.related.steps - r.checker.related.forgotten }
 
 // SharedInScratch intersects two types the way joining what two types lack does,
 // and the way comparing them does.

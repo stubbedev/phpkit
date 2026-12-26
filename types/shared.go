@@ -48,16 +48,19 @@ type checkMode struct {
 
 type related struct {
 	steps     int
+	forgotten int
 	contained map[typePair]bool
 	met       map[typePair]Type
 }
 
 func (r *related) forget() {
-	if r.steps > sharedAfter {
+	if r.remembers() {
 		r.contained, r.met = emptied(r.contained), emptied(r.met)
 	}
-	r.steps = 0
+	r.forgotten = r.steps
 }
+
+func (r *related) remembers() bool { return r.steps-r.forgotten > sharedAfter }
 
 func emptied[V any](held map[typePair]V) map[typePair]V {
 	if len(held) > reusedRelated {
@@ -80,7 +83,19 @@ func (c *Checker) mode() checkMode {
 
 func (c *Checker) remembers() bool {
 	c.related.steps++
-	return c.related.steps > sharedAfter && len(c.assumed) == 0
+	return c.related.remembers() && len(c.assumed) == 0
+}
+
+// PairsRelated tells how many pairs of types the checker has compared or
+// intersected.
+func (c *Checker) PairsRelated() int { return c.related.steps }
+
+// PairsRelated tells how many pairs of types joining them in the arena related.
+func (a *Arena) PairsRelated() int {
+	if a.norm == nil {
+		return 0
+	}
+	return a.norm.PairsRelated()
 }
 
 type Relation struct{ checker *Checker }
