@@ -799,6 +799,8 @@ func (a *Analyzer) try(t ast.Try, s *scope) {
 	if finally {
 		left, final := len(a.flow.leaving), a.leaveFinal()
 		returned := a.referencesReturned(a.flow.leaving[leaving:], final)
+		reading := a.enterRereads(t.Finally().Node().ID())
+		defer a.leaveRereads()
 		a.block(t.Finally().Stmts(), final)
 		exited := final.exited
 		a.returnedReferencesChanged(returned, final)
@@ -807,9 +809,14 @@ func (a *Analyzer) try(t ast.Try, s *scope) {
 		if a.flow.finallies == 0 {
 			a.flow.leaving = a.flow.leaving[:leaving]
 		}
-		a.release(final)
 		a.finallyReturns(t)
-		if !after.exited {
+		switch {
+		case after.exited:
+			a.release(final)
+		case a.quiet > 0 && !a.rereads.again(reading):
+			a.replace(after, final)
+		default:
+			a.release(final)
 			left := len(a.flow.leaving)
 			a.quiet++
 			a.block(t.Finally().Stmts(), after)

@@ -12,6 +12,8 @@ class A
 
     public function g(): ?A { return $this->h; }
 
+    public static function made(mixed $v): ?A { return $v ? new self : null; }
+
     /** @phpstan-assert string $v */
     public static function s(mixed $v): void { if (!is_string($v)) { throw new Failure; } }
 

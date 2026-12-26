@@ -236,6 +236,12 @@ func lambdaParams(e ast.Expr) ast.Nodes[ast.Param] {
 }
 
 func (a *Analyzer) inferClosures(body ast.Block, s *scope, sites []closureSite) []closureSite {
+	reading := a.enterRereads(body.ID())
+	defer a.leaveRereads()
+	if resolved := a.rereads.keptClosures(reading); resolved != nil {
+		return resolved
+	}
+	a.rereads.again(reading)
 	defer a.observing()()
 	for i := range sites {
 		sites[i].params = make([]types.Type, sites[i].arity())
@@ -249,6 +255,7 @@ func (a *Analyzer) inferClosures(body ast.Block, s *scope, sites []closureSite) 
 	for i := range sites {
 		sites[i].resolved = true
 	}
+	a.rereads.keepClosures(reading, sites)
 	return sites
 }
 

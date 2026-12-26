@@ -1,0 +1,48 @@
+# name before step closing after: the call stands between the steps and the closings, which are repeated, and @ is the number of the repetition
+for `` `for ($i@ = 0; $i@ < 5; $i@++) {` `; }` ``
+while `` `$i@ = 0; while ($i@ < $i) { $i@++;` `; }` ``
+dowhile `` `$i@ = 0; do { $i@++;` `; } while ($i@ < $i);` ``
+forever `` `$i@ = 0; while (true) { if ($i@++ > 5) { break; }` `; }` ``
+foreach `` `foreach ($l as $i@) {` `; }` ``
+foreachkeyed `` `foreach ($l as $k@ => $i@) { if ($i@ === 3) { continue; } $l[$k@] = $i@;` `; }` ``
+foreachreference `` `foreach ($l as &$i@) {` `; }` ``
+foreachkeys `` `$t@ = 0; foreach ([1, 2, 3] as $i@) { $t@ += $i@;` `; }` ``
+foreachone `` `foreach ([$i] as $i@) {` `; }` ``
+foreachunsealed `` `foreach ([$i, ...$l] as $i@) {` `; }` ``
+finally `` `try { $i@ = rand(0, 1); } finally {` `; }` ``
+finallyjumps `` `foreach ($l as $i@) { try { $i@ = rand(0, 1); } finally {` `; if ($i@ > 0) { break; } } }` ``
+finallycaught `` `try { try { $i@ = rand(0, 1); } finally { $i@ = 1;` `; } } catch (\Exception $e@) { echo $i@; }` ``
+trycatch `` `try { $i@ = rand(0, 1);` `; } catch (\Exception $e@) { $i@ = 'x'; }` ``
+catch `` `try { $i@ = rand(0, 1); } catch (\Exception $e@) {` `; }` ``
+goto `` `(function () use ($i, $l) { $i@ = 0; again: $i@++;` `; if ($i@ < $i) { goto again; } })();` ``
+closure `` `(function () use ($i, $l) { $i@ = rand(0, 1);` `; })();` ``
+closurereference `` `$i@ = 0; (function () use ($i, $l, &$i@) { $i@ = rand(0, 1);` `; })();` ``
+closurecalled `` `$c@ = function ($p) use ($i, $l) { $i@ = $p;` `; return $p; }; $c@($i);` ``
+closureboth `` `$i@ = 0; $c@ = function ($p) use ($i, $l, &$i@) { $i@ += $p;` `; return $p; }; $c@($i);` ``
+generator `` `foreach ((function () use ($i, $l) { yield 1;` `; })() as $i@) { echo $i@; }` ``
+mapped `` `array_map(function ($p) use ($i, $l) {` `; return $p; }, $l);` ``
+reduced `` `array_reduce($l, function ($p, $q) use ($i, $l) {` `; return [$p, $q]; }, 0);` ``
+sorted `` `usort($l, function ($p, $q) use ($i, $l) {` `; return $p <=> $q; });` ``
+switch `` `switch ($i) { case 1: $i@ = 1; case 2:` `; break; default: $i@ = 3; }` ``
+switchloop `` `while (rand(0, 1)) { switch ($i) { case 1: $i@ = 1; case 2:` `; continue 2; default: $i@ = 3; } }` ``
+match `` `$m = match (true) { $i > @ => (function () use ($i, $l) {` `; return 1; })(), default => 2 };` ``
+condition `` `while ((function () use ($i, $l) {` `; return $i > 3; })()) { $i@ = 1; }` ``
+operand `` `if ($i > 1 && (function () use ($i, $l) {` `; return $i; })() && $i) { $i@ = 1; }` ``
+alternative `` `if (!($i > 1 || (function () use ($i, $l) {` `; return $i; })())) { $i@ = 1; }` ``
+offset `` `$i@ = $l[(function () use ($i, $l) {` `; return $i; })()] ?? null;` ``
+mixedloops `` `for ($i@ = 0; $i@ < 5; $i@++) { foreach ($l as $k@) { if ($k@ > $i@) { continue; }` `; } }` ``
+mixedjumps `` `$j@ = 0; while ($j@ < $i) { $j@++; try { $k@ = rand(0, 1); } finally {` `; } }` ``
+mixedkeys `` `$j@ = 0; do { $j@++; foreach ([1, 2] as $k@) {` `; } } while ($j@ < $i);` ``
+mixedclosures `` `$i@ = 0; do { $i@++; (function () use ($i, $l, &$i@) { foreach ($l as $j@) { $i@ += $j@;` `; } })(); } while ($i@ < $i);` ``
+coalesce `$m = ` `rand((` `) ?? 1, 1)` `;`
+ternary `$m = ` `rand((` `) ?: 1, 1)` `;`
+both `$m = ` `rand($i > @ && (` `) && $i > 1, 1)` `;`
+either `$m = ` `rand($i > @ || (` `) || $i > 1, 1)` `;`
+offsets `$m = ` `($l[rand(0, ` `)] ?? 0)` `;`
+offsetsof `$m = ` `(explode('x', ` `)[1] ?? 0)` `;`
+properties `$m = ` `(A::made(` `)->n ?? 0)` `;`
+issets `$m = ` `intdiv(isset($l[` `]), 2)` `;`
+matches `$m = ` `rand(match (true) { (` `) > 3 => 2, default => 3 }, 4)` `;`
+conditions `if (` `rand((` `) ?? 1, 1)` `) { $m = 1; }`
+bothconditions `if (` `rand($i > @ && (` `) && $i > 1, 1)` `) { $m = 1; }`
+propertyconditions `if (` `(A::made(` `)->n ?? 0)` `) { $m = 1; }`

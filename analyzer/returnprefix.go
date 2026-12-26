@@ -91,12 +91,13 @@ type followedFrom struct {
 	rec          *recorder
 	outs         []written
 	overwritten  []overwritten
+	rereads      rereads
 }
 
 func (a *Analyzer) enterFollowed() followedFrom {
-	from := followedFrom{a.src.In, a.declaring, a.walking, a.assigning, a.branchTarget, a.followedCalls, a.rec, a.outs, a.overwritten}
+	from := followedFrom{a.src.In, a.declaring, a.walking, a.assigning, a.branchTarget, a.followedCalls, a.rec, a.outs, a.overwritten, a.rereads}
 	a.src.In, a.declaring, a.walking, a.assigning, a.branchTarget = codex.Enclosing{}, codex.Class{}, walking{}, pendingAssignment{}, ast.Expr{}
-	a.rec, a.outs, a.overwritten = nil, nil, nil
+	a.rec, a.outs, a.overwritten, a.rereads = nil, nil, nil, rereads{}
 	a.quiet++
 	return from
 }
@@ -104,7 +105,7 @@ func (a *Analyzer) enterFollowed() followedFrom {
 func (a *Analyzer) leaveFollowed(from followedFrom) {
 	a.quiet--
 	a.src.In, a.declaring, a.walking, a.assigning, a.branchTarget = from.in, from.declaring, from.walking, from.assigning, from.branchTarget
-	a.followedCalls, a.rec, a.outs, a.overwritten = from.calls, from.rec, from.outs, from.overwritten
+	a.followedCalls, a.rec, a.outs, a.overwritten, a.rereads = from.calls, from.rec, from.outs, from.overwritten, from.rereads
 }
 
 func (a *Analyzer) followedEntry(d declared) (function, ast.Block, *scope, bool) {

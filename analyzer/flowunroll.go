@@ -23,7 +23,7 @@ func (a *Analyzer) unrolledKeys(f ast.Foreach, iterated types.Type) (int, bool) 
 		keys += atom.Len()
 	}
 	switch factor := max(a.fn.unrollFactor, 1); {
-	case keys == 0 || keys > foreachUnrollLimit:
+	case keys == 0 || keys > foreachUnrollLimit || !a.rereads.exactAt(f.Stmt().ID()):
 		return 0, false
 	case a.inLoopPass(len(a.exits)) && !a.writesOffsetWith(f):
 		a.deferredUnrolls++
@@ -103,6 +103,9 @@ func (a *Analyzer) unroll(f ast.Foreach, iterated valued, u unrolling, s *scope)
 	thrown, points := len(a.flow.thrown), len(a.flow.points)
 	start := a.entered(f.Stmt(), s)
 	defer a.release(start)
+	reading := a.enterRereads(f.Stmt().ID())
+	defer a.leaveRereads()
+	a.rereads.add(reading, u.keys)
 	var body, ends *scope
 	for shape := range iterated.typ.Atoms() {
 		entries, end := a.unrolledShape(f, valued{shape, iterated.native, iterated.overflows}, start)
@@ -117,7 +120,7 @@ func (a *Analyzer) unroll(f ast.Foreach, iterated valued, u unrolling, s *scope)
 		}
 	}
 	if ends != nil && a.anyOf(iterated.typ, types.Type.Unsealed) {
-		a.beyondKeys(f, iterated, body, ends)
+		a.beyondKeys(f, iterated, body, ends, reading)
 	}
 	a.flow.thrown, a.flow.points = a.flow.thrown[:thrown], a.flow.points[:points]
 	breaks := a.exits[len(a.exits)-1].scope
@@ -152,7 +155,7 @@ func (a *Analyzer) unroll(f ast.Foreach, iterated valued, u unrolling, s *scope)
 	a.itemsHandled(f, iterated.typ, s)
 }
 
-func (a *Analyzer) beyondKeys(f ast.Foreach, iterated valued, body, ends *scope) {
+func (a *Analyzer) beyondKeys(f ast.Foreach, iterated valued, body, ends *scope, reading rereadAt) {
 	e := &a.exits[len(a.exits)-1]
 	e.key, e.value = a.iterateValue(iterated)
 	head := a.clone(ends)
@@ -172,7 +175,7 @@ func (a *Analyzer) beyondKeys(f ast.Foreach, iterated valued, body, ends *scope)
 		if round >= widenAfter {
 			a.widen(back, head)
 		}
-		if round == maxPasses || a.same(head, back) {
+		if round == maxPasses || a.same(head, back) || !a.rereads.again(reading) {
 			a.release(back)
 			break
 		}

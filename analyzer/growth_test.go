@@ -17,63 +17,82 @@ import (
 )
 
 const (
-	growthCases    = "growth.txt"
-	growthSource   = "growth.php"
-	growthPlace    = "/* repeated */"
-	growthNumber   = "@"
-	growthRepeats  = 100
-	growthLimit    = 3
-	growthOperands = 100
-	bytesLimit     = 2
-	operandFacts   = 8
-	countedClass   = "Growth\\A"
-	countedMethod  = "g"
-	conditionCases = "conditions.txt"
-	traitSource    = "growthtrait.php"
-	traitValue     = "/* value */"
-	traitCases     = "traitusers.txt"
-	traitUsers     = 250
-	usersScale     = 4
-	usersLimit     = 6
-	aliasSource    = "aliases.php"
-	aliasCases     = "aliases.txt"
-	aliasRepeats   = 20
-	aliasRuns      = 5
-	aliasLimit     = 2 * aliasRepeats
-	takenSource    = "takenover.php"
-	takenCases     = "takenover.txt"
-	takenMethods   = 20
-	userFile       = "user@.php"
-	joinsSource    = "growthjoins.php"
-	joinsCases     = "growthjoins.txt"
-	joinsItems     = "/* items */"
-	joinsSeparator = ", "
-	foldedCases    = "folded.txt"
-	foldedFiles    = "foldedfiles.txt"
-	foldedFile     = "folded@.php"
-	foldedOpening  = token.TextOpenTag + token.TextNewline
-	foldedPrevious = "~"
-	foldedSteps    = 24
-	foldedBytes    = 128 << 20
-	fewestJoins    = 4
-	mostJoins      = 16
-	joinsLimit     = 4
-	errAliases     = "analysing %d aliases of an object again allocates %v times"
-	errGrowth      = "%d repetitions carry %d facts through their branches, %d carry %d"
-	errBytes       = "a condition of %d operands takes %d bytes, one of %d takes %d"
-	errFacts       = "a condition of %d operands carries %d facts"
-	errCalls       = "the calls in a condition of %d operands are asked about %d times, in one of %d %d times"
-	errJoins       = "%d branches build %d types, %d branches %d"
-	errFolded      = "%d steps take %d bytes, want at most %d"
-	errUsers       = "the types of a trait with %d users take %d bytes, with %d users %d"
+	growthCases     = "growth.txt"
+	growthSource    = "growth.php"
+	growthPlace     = "/* repeated */"
+	growthNumber    = "@"
+	growthRepeats   = 100
+	growthLimit     = 3
+	growthOperands  = 100
+	bytesLimit      = 2
+	operandFacts    = 8
+	countedClass    = "Growth\\A"
+	countedMethod   = "g"
+	conditionCases  = "conditions.txt"
+	traitSource     = "growthtrait.php"
+	traitValue      = "/* value */"
+	traitCases      = "traitusers.txt"
+	traitUsers      = 250
+	usersScale      = 4
+	usersLimit      = 6
+	aliasSource     = "aliases.php"
+	aliasCases      = "aliases.txt"
+	aliasRepeats    = 20
+	aliasRuns       = 5
+	aliasLimit      = 2 * aliasRepeats
+	takenSource     = "takenover.php"
+	takenCases      = "takenover.txt"
+	takenMethods    = 20
+	userFile        = "user@.php"
+	joinsSource     = "growthjoins.php"
+	joinsCases      = "growthjoins.txt"
+	joinsItems      = "/* items */"
+	joinsSeparator  = ", "
+	foldedCases     = "folded.txt"
+	foldedFiles     = "foldedfiles.txt"
+	foldedFile      = "folded@.php"
+	foldedOpening   = token.TextOpenTag + token.TextNewline
+	foldedPrevious  = "~"
+	foldedSteps     = 24
+	foldedBytes     = 128 << 20
+	nestedCases     = "nested.txt"
+	nestedTop       = "nestedtop.php"
+	nestedCall      = "(new A)->g()"
+	nestedSteps     = 14
+	configuredPlain = "plain"
+	configuredPsalm = "psalm"
+	configuredProof = "proof"
+	configuredTop   = "top"
+	nestedReads     = 1 << (nestedSteps - 1)
+	fewestJoins     = 4
+	mostJoins       = 16
+	joinsLimit      = 4
+	errAliases      = "analysing %d aliases of an object again allocates %v times"
+	errGrowth       = "%d repetitions carry %d facts through their branches, %d carry %d"
+	errBytes        = "a condition of %d operands takes %d bytes, one of %d takes %d"
+	errFacts        = "a condition of %d operands carries %d facts"
+	errCalls        = "the calls in a condition of %d operands are asked about %d times, in one of %d %d times"
+	errJoins        = "%d branches build %d types, %d branches %d"
+	errFolded       = "%d steps take %d bytes, want at most %d"
+	errNested       = "%d levels read the innermost call %d times, want 1 to %d"
+	errUsers        = "the types of a trait with %d users take %d bytes, with %d users %d"
 )
 
 func growing(t testing.TB, source, body string, extenders ...analyzer.Extender) (*analyzer.Analyzer, analyzer.Input) {
+	return growingWith(t, analyzer.Configure(analyzer.MaxLevel), source, body, extenders...)
+}
+
+func growingWith(t testing.TB, cfg analyzer.Config, source, body string, extenders ...analyzer.Extender) (*analyzer.Analyzer, analyzer.Input) {
 	b := codextest.NewBuilder(t, nil, token.PHP84)
 	f := b.Add(growthSource, strings.Replace(source, growthPlace, body, 1))
-	cfg := analyzer.Configure(analyzer.MaxLevel)
 	cfg.Extenders = extenders
 	return analyzer.New(b.Codebase, cfg), f.Input()
+}
+
+func counting(calls *int) analyzer.Extender {
+	return func() analyzer.Extensions {
+		return analyzer.Extensions{ReturnTypes: []analyzer.ReturnTypeExtension{callCounter{calls}}}
+	}
 }
 
 type callCounter struct{ calls *int }
@@ -112,9 +131,7 @@ func ofOperands(condition []string, operands int) string {
 
 func callsThroughCondition(t *testing.T, source string, condition []string, operands int) int {
 	calls := 0
-	a, in := growing(t, source, ofOperands(condition, operands), func() analyzer.Extensions {
-		return analyzer.Extensions{ReturnTypes: []analyzer.ReturnTypeExtension{callCounter{&calls}}}
-	})
+	a, in := growing(t, source, ofOperands(condition, operands), counting(&calls))
 	a.File(in)
 	return calls
 }
@@ -292,12 +309,16 @@ func foldedStep(text string, number int) string {
 }
 
 func foldedText(c []string) string {
+	return foldedOpening + nestedText(c[0], c[1], foldedStep(c[2], foldedSteps), c[3], c[4], foldedSteps)
+}
+
+func nestedText(before, step, innermost, closing, after string, depth int) string {
 	var steps, closings strings.Builder
-	for step := range foldedSteps {
-		steps.WriteString(token.TextNewline + foldedStep(c[1], step+1))
-		closings.WriteString(token.TextNewline + c[3])
+	for at := range depth {
+		steps.WriteString(token.TextNewline + foldedStep(step, at+1))
+		closings.WriteString(token.TextNewline + foldedStep(closing, depth-at))
 	}
-	return foldedOpening + c[0] + steps.String() + token.TextNewline + foldedStep(c[2], foldedSteps) + closings.String() + c[4]
+	return before + steps.String() + token.TextNewline + innermost + closings.String() + after
 }
 
 func foldedAcross(c []string) []string {
@@ -337,5 +358,33 @@ func TestFoldedValuesStayBounded(t *testing.T) {
 				t.Logf(errFolded, foldedSteps, bytes, foldedBytes)
 			}
 		})
+	}
+}
+
+func TestReadsOfNestedCodeGrowPolynomially(t *testing.T) {
+	plain := func(*analyzer.Config) {}
+	for name, at := range map[string]struct {
+		file   string
+		enable func(*analyzer.Config)
+	}{
+		configuredPlain: {growthSource, plain},
+		configuredPsalm: {growthSource, (*analyzer.Config).EnablePsalmRules},
+		configuredProof: {growthSource, (*analyzer.Config).EnableProofRules},
+		configuredTop:   {nestedTop, plain},
+	} {
+		source := readTemplate(t, at.file)
+		for _, c := range casefile.Fixed(t, nestedCases, 5) {
+			t.Run(filepath.Join(name, c[0]), func(t *testing.T) {
+				t.Parallel()
+				cfg := analyzer.Configure(analyzer.MaxLevel)
+				at.enable(&cfg)
+				calls := 0
+				a, in := growingWith(t, cfg, source, nestedText(c[1], c[2], nestedCall, c[3], c[4], nestedSteps), counting(&calls))
+				a.File(in)
+				if calls == 0 || calls > nestedReads {
+					t.Errorf(errNested, nestedSteps, calls, nestedReads)
+				}
+			})
+		}
 	}
 }

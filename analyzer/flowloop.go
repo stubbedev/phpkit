@@ -78,19 +78,29 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 	a.exits = append(a.exits, e)
 	start := a.entered(st, s)
 	defer a.release(start)
-	head := a.clone(start)
+	reading := a.enterRereads(st.ID())
+	defer a.leaveRereads()
 	lost := a.flow.mixed.lost
-	a.quiet++
-	back, out := a.pass(st, head)
-	a.quiet--
+	first := 1
+	head, resumed := a.keptHead(reading, start)
+	if resumed {
+		first = widenAfter
+		iterates = iterates || a.entersAlways(st, start)
+	} else {
+		a.rereads.again(reading)
+		primed := a.clone(start)
+		a.quiet++
+		back, out := a.pass(st, primed)
+		a.quiet--
+		a.release(primed)
+		iterates = iterates || out.exited && st.Kind() != ast.KindDoWhile
+		a.release(out)
+		head = a.rejoin(start, back)
+	}
+	var back, out, next *scope
 	var written iteration
-	iterates = iterates || out.exited && st.Kind() != ast.KindDoWhile
-	a.release(out)
-	next := a.rejoin(start, back)
-	a.release(head)
-	head = next
 	deferred, advances := a.deferredUnrolls, false
-	for round := 1; ; round++ {
+	for round := first; ; round++ {
 		issues, thrown, points := len(a.issues), len(a.flow.thrown), len(a.flow.points)
 		a.flow.mixed.lost = lost
 		back, out = a.pass(st, head)
@@ -119,9 +129,9 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 			a.widen(next, head)
 		}
 		final := &a.exits[len(a.exits)-1].final
-		converged := *final || round == maxPasses || a.same(head, next)
+		converged := *final || round == maxPasses || a.same(head, next) || !a.rereads.again(reading)
 		if converged && (*final || !a.unrollsInFinalWalk(deferred)) {
-			a.release(next)
+			a.keepHead(reading, next)
 			break
 		}
 		a.issues, a.flow.thrown, a.flow.points = a.issues[:issues], a.flow.thrown[:thrown], a.flow.points[:points]
@@ -159,6 +169,15 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 	if st.Kind() != ast.KindDoWhile {
 		keepAssignmentsFromBefore(start, s)
 	}
+}
+
+func (a *Analyzer) entersAlways(st ast.Stmt, start *scope) bool {
+	if st.Kind() != ast.KindWhile && st.Kind() != ast.KindFor {
+		return false
+	}
+	out := a.exhausted(st, start)
+	defer a.release(out)
+	return out.exited
 }
 
 func (a *Analyzer) replaceAfterLoop(out, start, back *scope) {

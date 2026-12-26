@@ -101,6 +101,12 @@ func (a *Analyzer) settle(e ast.Expr, s *scope) types.Type {
 		}
 		return taken.typ
 	}
+	if a.quiet > 0 {
+		if kept, spent := a.rereads.spentExpr(e); spent {
+			a.flow.evaluated = append(a.flow.evaluated, kept)
+			return kept.typ
+		}
+	}
 	threw, unreached := a.entersThrowing(), a.entersScope(s)
 	outer := a.sources
 	t := a.exprType(e, s)
@@ -146,6 +152,9 @@ func (a *Analyzer) settle(e ast.Expr, s *scope) types.Type {
 	undeclared := a.undeclaredProperty(e, mark)
 	result := evaluation{e.ID(), v, truth, undeclared}
 	a.flow.evaluated = append(a.flow.evaluated[:mark], result)
+	if a.quiet > 0 {
+		a.rereads.keepExpr(result)
+	}
 	if (steps || compounds(e)) && !a.peeking() {
 		s.effects = append(s.effects, result)
 	}
@@ -465,7 +474,7 @@ func (a *Analyzer) walkBody(body ast.Block, s *scope) {
 	mixed := a.flow.mixed.nest()
 	a.flow.mixed.lost = mixed.lost && a.inClosure() || a.takesUnknownClass(s)
 	a.repeatedInBlock(body.Stmts())
-	a.jumpsBack(body.Stmts(), s)
+	a.jumpsBack(body.Node(), body.Stmts(), s)
 	a.block(body.Stmts(), s)
 	s.exited = s.exited || s.nativeDead > 0 && a.infersFromValidParts()
 	a.reportMixedAssignments(mixed)
@@ -539,7 +548,9 @@ func (a *Analyzer) block(stmts ast.Nodes[ast.Stmt], s *scope) {
 				a.flow.last = lastCondition(st, stmts.At(i+1))
 			}
 			lost := a.enterStatement(st, s)
+			run := a.rereads.enterRun()
 			a.stmt(st, s)
+			a.rereads.run = run
 			a.noteEnd(st, s.exited)
 			if i+1 == stmts.Len() {
 				a.stmtEnded(st, s)
@@ -577,9 +588,15 @@ func (a *Analyzer) land(label string, s *scope) {
 	}
 }
 
-func (a *Analyzer) jumpsBack(stmts ast.Nodes[ast.Stmt], s *scope) {
+func (a *Analyzer) jumpsBack(body ast.Node, stmts ast.Nodes[ast.Stmt], s *scope) {
 	if !a.repeatsLabel(stmts) {
 		return
+	}
+	reading := a.enterRereads(body.ID())
+	defer a.leaveRereads()
+	first, resumed := 1, a.keptJumps(reading)
+	if resumed {
+		first = widenAfter
 	}
 	issues, thrown, points := len(a.issues), len(a.flow.thrown), len(a.flow.points)
 	returned := len(a.flow.returned)
@@ -588,7 +605,8 @@ func (a *Analyzer) jumpsBack(stmts ast.Nodes[ast.Stmt], s *scope) {
 		a.quiet--
 		a.flow.returned = a.flow.returned[:returned]
 	}()
-	for round := 1; round <= maxPasses; round++ {
+	defer func() { a.keepJumps(reading) }()
+	for round := first; round <= maxPasses && a.rereads.again(reading); round++ {
 		pass := a.clone(s)
 		stop := a.perform(pass)
 		a.block(stmts, pass)
@@ -605,9 +623,7 @@ func (a *Analyzer) jumpsBack(stmts ast.Nodes[ast.Stmt], s *scope) {
 			}
 		}
 		converged := slices.EqualFunc(a.fn.back, back, func(x, y jumped) bool { return x.sameLabel(y) && a.same(x.scope, y.scope) })
-		for _, j := range a.fn.back {
-			a.release(j.scope)
-		}
+		a.releaseJumps(a.fn.back)
 		a.fn.back = back
 		if converged {
 			return

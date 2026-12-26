@@ -585,6 +585,9 @@ declaredirectives.php:9:1 invalid-declare encoding must be declared with a liter
 declaredirectives.php:10:1 invalid-declare strict_types can be 0 or 1 only, not 2
 declaredirectives.php:11:1 invalid-declare strict_types cannot be declared for a block
 declaredirectives.php:13:1 invalid-declare strict_types must be declared by the first statement
+deeplynested.php:37:63 redundant-isset $names['x'] in isset() is always set and never null
+deeplynested.php:74:58 invalid-argument argument $string of strlen expects string, int given
+deeplynested.php:86:21 possibly-undefined-variable variable $last might not be defined
 definedconstants.php:3:7 duplicate-declaration PHP has a constant E_ALL, so it cannot be declared
 definedconstants.php:5:8 duplicate-declaration PHP has a constant PHP_VERSION, so it cannot be declared
 definedconstants.php:6:8 duplicate-declaration PHP has a constant PHP_EOL, so it cannot be declared

@@ -435,12 +435,12 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 		a.usageParams(e, c.Params())
 		a.lambdaDeclared(c.Attrs(), c.Params(), c.ReturnType(), s)
 		a.closureUses(c)
-		return a.closure(c, s)
+		return a.lambda(e, s)
 	case ast.KindArrowFunction:
 		f := ast.Narrow[ast.ArrowFunction](e)
 		a.usageParams(e, f.Params())
 		a.lambdaDeclared(f.Attrs(), f.Params(), f.ReturnType(), s)
-		return a.arrow(f, s)
+		return a.lambda(e, s)
 	case ast.KindMatch:
 		return a.match(ast.Narrow[ast.Match](e), s)
 	}
@@ -3219,35 +3219,31 @@ func (a *Analyzer) leaveLambda(outer lambdaFrame, params ast.Nodes[ast.Param], b
 	return purity
 }
 
-func (a *Analyzer) closure(c ast.Closure, s *scope) types.Type {
+func (a *Analyzer) closure(c ast.Closure, s *scope, reading rereadAt) types.Type {
 	this, bound := a.takeThis(s)
 	defer a.rescoped(a.takeScope())()
 	expected, sent, site, place := a.closureParams, a.closureReturn, a.closureSite, a.closurePlace
 	a.closureReturn = types.Type{}
 	mark := len(a.declared)
 	defer func() { a.declared = a.declared[:mark] }()
-	for _, use := range c.Uses().All() {
-		if use.ByRef() {
-			name := ast.VariableName(a.src.Text, use.Var())
-			a.declared = append(a.declared, written{variable: name, valued: a.capturedReference(name, s)})
-		}
-	}
-	refs := a.declared[mark:]
+	refs := a.capturedReferences(c, s)
 	pass := func() (valued, []valued) {
 		a.closureParams = expected
 		return a.closurePass(c, s, closing{this: this, bound: bound, refs: refs, sent: sent})
 	}
 	var priced types.Type
 	if len(refs) > 0 {
+		resumed := a.rereads.resumeCaptures(reading, refs, a.either)
 		a.quiet++
-		settled := a.settleCaptures(refs, pass)
+		settled := a.settleCaptures(refs, pass, reading)
 		for _, ref := range refs {
 			s.set(ref.variable, ref.valued)
 		}
-		if a.seedCaptures(c, refs) {
-			settled = a.settleCaptures(refs, pass)
+		if !resumed && a.seedCaptures(c, refs) {
+			settled = a.settleCaptures(refs, pass, reading)
 		}
-		if settled.typ.Return().Kind() != types.KindVoid {
+		a.rereads.keepCaptures(reading, refs)
+		if !resumed && settled.typ.Return().Kind() != types.KindVoid && a.rereads.again(reading) {
 			priced = a.pricedClosure(refs, pass)
 		}
 		a.quiet--
@@ -3290,9 +3286,9 @@ func (a *Analyzer) pricedClosure(refs []written, pass func() (valued, []valued))
 	return priced.typ
 }
 
-func (a *Analyzer) settleCaptures(refs []written, pass func() (valued, []valued)) valued {
+func (a *Analyzer) settleCaptures(refs []written, pass func() (valued, []valued), reading rereadAt) valued {
 	var closure valued
-	for round := range maxPasses {
+	for round := 0; round < maxPasses && a.rereads.again(reading); round++ {
 		var end []valued
 		closure, end = pass()
 		settled := true
@@ -3413,6 +3409,52 @@ func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (valued, []v
 	}
 	closure := a.arena.Callable(types.CallableSpec{Form: types.Closure, Static: c.Static(), NoDiscard: a.marksNoDiscard(c.Attrs()), Purity: purity, Signature: true, Params: params, Return: a.orMixed(returns)})
 	return certain(closure).overflowing(overflows), end
+}
+
+func (a *Analyzer) lambda(e ast.Expr, s *scope) types.Type {
+	reading := a.enterRereads(e.ID())
+	defer a.leaveRereads()
+	if a.quiet > 0 && a.rereads.readInRun(reading) && !a.rereads.again(reading) {
+		return a.lambdaKept(e, reading, s)
+	}
+	run := a.rereads.enterRun()
+	defer func() { a.rereads.run = run }()
+	var held types.Type
+	if c, ok := ast.As[ast.Closure](e); ok {
+		held = a.closure(c, s, reading)
+	} else {
+		held = a.arrow(ast.Narrow[ast.ArrowFunction](e), s)
+	}
+	a.rereads.keepLambda(reading, held)
+	return held
+}
+
+func (a *Analyzer) lambdaKept(e ast.Expr, reading rereadAt, s *scope) types.Type {
+	a.takeThis(s)
+	a.takeScope()
+	a.closureReturn, a.closurePriced = types.Type{}, types.Type{}
+	if c, ok := ast.As[ast.Closure](e); ok {
+		refs := a.capturedReferences(c, s)
+		a.rereads.resumeCaptures(reading, refs, a.either)
+		for _, ref := range refs {
+			s.set(ref.variable, ref.valued)
+		}
+		a.declared = a.declared[:len(a.declared)-len(refs)]
+	}
+	held := a.rereads.nodes[reading].lambda
+	a.sourced = heldSource(certain(held))
+	return held
+}
+
+func (a *Analyzer) capturedReferences(c ast.Closure, s *scope) []written {
+	mark := len(a.declared)
+	for _, use := range c.Uses().All() {
+		if use.ByRef() {
+			name := ast.VariableName(a.src.Text, use.Var())
+			a.declared = append(a.declared, written{variable: name, valued: a.capturedReference(name, s)})
+		}
+	}
+	return a.declared[mark:]
 }
 
 func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {

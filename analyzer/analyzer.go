@@ -220,6 +220,7 @@ type Analyzer struct {
 	passCounts       map[issueSite]passCount
 	keptBinds        []bound
 	deferredUnrolls  int
+	rereads          rereads
 }
 
 type function struct {
@@ -389,7 +390,7 @@ func (a *Analyzer) run(in Input) {
 	a.tagNames(in.Tree.Program())
 	mixed := a.flow.mixed.nest()
 	stmts := in.Tree.Program().Stmts()
-	a.jumpsBack(stmts, top)
+	a.jumpsBack(in.Tree.Program().Node(), stmts, top)
 	a.block(stmts, top)
 	a.reportMixedAssignments(mixed)
 	a.release(top)
