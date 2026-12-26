@@ -3,8 +3,10 @@ package analyzer
 import (
 	"math"
 	"slices"
+	"strconv"
 
 	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/codex"
 )
 
 type argumentRun struct{ first, end int }
@@ -92,28 +94,68 @@ func (a *Analyzer) itemsMoved(d declared, args []argument, s *scope) {
 	if itemTakenOut[d.member.Name()] {
 		a.itemTakenFrom(args[0], s)
 	}
-	if d.member.Name() != functionArrayPush {
+	first := d.member.Name() == functionArrayUnshift
+	if !first && d.member.Name() != functionArrayPush {
 		return
 	}
 	to, ok := a.valueHolder(args[0].value)
 	if !ok {
 		return
 	}
-	for _, arg := range args[1:] {
-		if !arg.unpack && a.anyOf(arg.typ, a.followedValue) {
-			_, depth := a.handleable(arg.typ)
-			a.valueKept(itemsAt(to, 1), arg.value, depth, s)
+	known := !spreads(args)
+	if first {
+		s.shiftItems(to, len(args)-1, known)
+	}
+	for at, arg := range args[1:] {
+		if arg.unpack || !a.anyOf(arg.typ, a.followedValue) {
+			continue
 		}
+		item := everyItem
+		if first && known {
+			item = strconv.Itoa(at)
+		}
+		_, depth := a.handleable(arg.typ)
+		a.valueKept(s.arena.Text(to, dimOpen, item, dimClose), arg.value, depth, s)
 	}
 }
 
-func (a *Analyzer) loopLeft(s *scope) {
-	if !a.followsValues() || a.inLoop() {
+func (a *Analyzer) keepsItems(function string) bool {
+	return function == functionArrayPush || function == functionArrayUnshift && a.followsValues()
+}
+
+func (a *Analyzer) loopAround() (exit, bool) {
+	for _, e := range slices.Backward(a.exits[a.fn.exits:]) {
+		if e.loop {
+			return e, true
+		}
+	}
+	return exit{}, false
+}
+
+func (a *Analyzer) loopLeft(loop ast.Stmt, s *scope) {
+	if !a.followsValues() || !slices.ContainsFunc(s.vars, func(v variable) bool { return isValueStateKey(v.name) }) {
 		return
+	}
+	var written []string
+	around, inner := a.loopAround()
+	if around.once {
+		return
+	}
+	if inner {
+		ast.Walk(loop.Node(), func(n ast.Node) bool {
+			codex.WriteTargets(n, func(target ast.Expr) {
+				if v, ok := ast.As[ast.Variable](target); ok {
+					written = append(written, ast.VariableName(a.src.Text, v))
+				}
+			})
+			return true
+		})
 	}
 	for _, v := range slices.Clone(s.vars) {
 		if state, key, ok := valueState(v.name); ok {
-			if every := s.throughout(key, everyItem, func(item string) bool { return item == someItem }); every != key {
+			if every := s.throughout(key, func(item string) (string, bool) {
+				return everyItem, isSomeItem(item) && (!inner || readsVariable(item, written))
+			}); every != key {
 				s.enterState(state.key, every)
 			}
 		}

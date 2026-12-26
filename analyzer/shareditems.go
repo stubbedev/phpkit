@@ -7,6 +7,7 @@ import (
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
@@ -16,6 +17,8 @@ const (
 	someItem       = string(rune(token.CharAsterisk))
 	sharedValueKey = "\\shared\\"
 	itemSuffix     = dimOpen + everyItem + dimClose
+
+	shiftedItemLimit = 32
 )
 
 func splitItem(key string) (array, item string, ok bool) {
@@ -40,15 +43,37 @@ func literalItem(item string) bool {
 	return item != everyItem && (strings.IndexByte(quotes, item[0]) >= 0 || token.IsDigit(item[0]))
 }
 
+func isSomeItem(item string) bool { return strings.HasPrefix(item, someItem) }
+
 func computedItem(item string) bool {
-	return item != everyItem && item != someItem && !literalItem(item)
+	return item != everyItem && !isSomeItem(item) && !literalItem(item)
+}
+
+func someItemOf(item string) string {
+	var found strings.Builder
+	for _, rest, more := strings.Cut(item, token.TextVariablePrefix); more; _, rest, more = strings.Cut(rest, token.TextVariablePrefix) {
+		end := 0
+		for end < len(rest) && lexer.IsLabelChar(rest[end]) {
+			end++
+		}
+		found.WriteString(someItem)
+		found.WriteString(rest[:end])
+	}
+	if found.Len() == 0 {
+		return someItem
+	}
+	return found.String()
+}
+
+func readsVariable(some string, names []string) bool {
+	return slices.ContainsFunc(strings.Split(some, someItem), func(name string) bool { return name != token.TextNone && slices.Contains(names, name) })
 }
 
 func mayBeOneItem(x, y string) bool {
 	switch {
 	case x == y, x == everyItem, y == everyItem:
 		return true
-	case x == someItem, y == someItem:
+	case isSomeItem(x), isSomeItem(y):
 		return !computedItem(x) && !computedItem(y)
 	case literalItem(x) && literalItem(y):
 		return strings.Trim(x, quotes) == strings.Trim(y, quotes)
@@ -68,16 +93,38 @@ func mayHoldOne(x, y string) bool {
 	return ok && mayBeOneItem(item, held) && mayHoldOne(array, other)
 }
 
-func (s *scope) throughout(key, item string, replaced func(string) bool) string {
+func (s *scope) eachGeneral(key string, visit func(string)) {
+	rest := token.TextNone
+	for array, item, ok := splitItem(key); ok; array, item, ok = splitItem(array) {
+		computed := computedItem(item)
+		if computed {
+			item = someItemOf(item)
+		}
+		rest = s.arena.Text(dimOpen, item, dimClose, rest)
+		if computed {
+			visit(s.arena.Text(array, rest))
+		}
+	}
+}
+
+func holdsItemOf(keys []string, key string) bool {
+	array, _, ok := splitItem(key)
+	return ok && slices.ContainsFunc(keys, func(known string) bool {
+		of, _, held := splitItem(known)
+		return held && of == array
+	})
+}
+
+func (s *scope) throughout(key string, replaced func(item string) (string, bool)) string {
 	array, held, ok := splitItem(key)
 	if !ok {
 		return key
 	}
-	outer := s.throughout(array, item, replaced)
-	if replaced(held) {
+	outer := s.throughout(array, replaced)
+	if item, ok := replaced(held); ok {
 		return s.arena.Text(outer, dimOpen, item, dimClose)
 	}
-	if len(outer) == len(array) {
+	if outer == array {
 		return key
 	}
 	return s.arena.Text(outer, dimOpen, held, dimClose)
@@ -91,15 +138,22 @@ func (s *scope) appendSharing(keys []string, key string) []string {
 		}
 	}
 	add(key)
+	one := true
 	for next := mark; next < len(keys) && next-mark < objectAliasClassLimit; next++ {
 		key := keys[next]
-		add(s.throughout(key, someItem, computedItem))
+		s.eachGeneral(key, add)
 		if array, item, ok := splitItem(key); ok && item != everyItem && s.reached(repeatedKey, key) {
 			add(array + itemSuffix)
 		}
 		class := s.pushAliasesOf(key)
+		one = one && namesOne(key) && !slices.ContainsFunc(class, func(alias aliasedObject) bool { return !namesOne(alias.key) })
+		across := func(key string) {
+			if one || !holdsItemOf(keys[mark:], key) {
+				add(key)
+			}
+		}
 		for _, alias := range class {
-			add(alias.key)
+			across(alias.key)
 		}
 		s.popAliasClass(class)
 		s.sharedWith(key, add)
@@ -109,10 +163,10 @@ func (s *scope) appendSharing(keys []string, key string) []string {
 		edges := s.pushAliases()
 		for _, e := range edges {
 			if mayHoldOne(key, e.side) {
-				add(e.other)
+				across(e.other)
 			}
 			if mayHoldOne(key, e.other) {
-				add(e.side)
+				across(e.side)
 			}
 		}
 		s.popAliases(edges)
@@ -121,14 +175,18 @@ func (s *scope) appendSharing(keys []string, key string) []string {
 }
 
 func (s *scope) share(from, to string, certain bool) {
-	var sharingBuf [aliasBuffer]string
-	if strings.HasSuffix(to, itemSuffix) && slices.Contains(s.appendSharing(sharingBuf[:0], from), to) {
-		s.enterState(repeatedKey, to)
-	}
+	s.tie(from, to, certain)
 	for _, state := range valueStates {
 		if s.reached(state.key, from) {
 			s.enterState(state.key, to)
 		}
+	}
+}
+
+func (s *scope) tie(from, to string, certain bool) {
+	var sharingBuf [aliasBuffer]string
+	if strings.HasSuffix(to, itemSuffix) && slices.Contains(s.appendSharing(sharingBuf[:0], from), to) {
+		s.enterState(repeatedKey, to)
 	}
 	s.linkObjects(from, to, certain && namesOne(from) && namesOne(to))
 	if readsMember(from) || readsMember(to) || readsStatic(from) || readsStatic(to) {
@@ -207,17 +265,21 @@ func (a *Analyzer) itemsShared(from, to string, held types.Type, depth int, s *s
 		return
 	}
 	for item := range held.Elems() {
-		text := everyItem
-		switch key := item.Key(); key.Kind() {
-		case types.KindIntLit:
-			text = strconv.FormatInt(key.IntValue(), 10)
-		case types.KindStringLit:
-			text = string(rune(token.CharSingleQuote)) + key.Literal() + string(rune(token.CharSingleQuote))
-		}
+		text := itemText(item.Key())
 		if can, deeper := a.handleable(item.Value()); can&^unsure != 0 {
 			s.share(itemsAt(s.arena.Text(from, dimOpen, text, dimClose), deeper), itemsAt(s.arena.Text(to, dimOpen, text, dimClose), deeper), true)
 		}
 	}
+}
+
+func itemText(key types.Type) string {
+	switch key.Kind() {
+	case types.KindIntLit:
+		return strconv.FormatInt(key.IntValue(), 10)
+	case types.KindStringLit:
+		return string(rune(token.CharSingleQuote)) + key.Literal() + string(rune(token.CharSingleQuote))
+	}
+	return everyItem
 }
 
 func (s *scope) appendLinkedItems(keys []string, array string) []string {
@@ -244,6 +306,51 @@ func (s *scope) heldTwice(keys []string) bool {
 		}
 	}
 	return false
+}
+
+func (s *scope) shiftItems(array string, by int, known bool) {
+	opened := token.TextVariablePrefix + array + dimOpen
+	var shifted []variable
+	s.vars = slices.DeleteFunc(s.vars, func(v variable) bool {
+		if !isValueStateKey(v.name) && !isObjectAliasKey(v.name) || !strings.Contains(v.name, opened) {
+			return false
+		}
+		if name, ok := shiftedKey(v.name, opened, by, known); ok {
+			v.name = name
+			shifted = append(shifted, v)
+		}
+		return true
+	})
+	for _, v := range shifted {
+		s.put(v)
+	}
+}
+
+func shiftedKey(key, opened string, by int, known bool) (string, bool) {
+	before, rest, found := strings.Cut(key, opened)
+	if !found {
+		return key, true
+	}
+	end := strings.IndexByte(rest, token.CharRightBracket)
+	if end < 0 {
+		return token.TextNone, false
+	}
+	item := rest[:end]
+	if computedItem(item) {
+		return token.TextNone, false
+	}
+	if at, err := strconv.Atoi(item); err == nil {
+		switch {
+		case !known:
+			item = everyItem
+		case at+by > shiftedItemLimit:
+			return token.TextNone, false
+		default:
+			item = strconv.Itoa(at + by)
+		}
+	}
+	after, ok := shiftedKey(rest[end:], opened, by, known)
+	return before + opened + item + after, ok
 }
 
 func (a *Analyzer) itemsTaken(target, value ast.Expr, s *scope) {

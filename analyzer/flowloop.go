@@ -24,6 +24,7 @@ type exit struct {
 	final    bool
 	broken   bool
 	escaped  bool
+	once     bool
 	key      valued
 	value    valued
 	iterated types.Type
@@ -31,10 +32,11 @@ type exit struct {
 	held     handling
 	dim      string
 	element  string
+	item     string
 }
 
 func (a *Analyzer) loop(st ast.Stmt, s *scope) {
-	e := exit{stmt: st, loop: true}
+	e := exit{stmt: st, loop: true, once: st.Kind() == ast.KindFor}
 	var iterates, skippable bool
 	var iterated types.Type
 	entry := a.isolated(s)
@@ -84,6 +86,7 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 	first := 1
 	head, resumed := a.keptHead(reading, start)
 	if resumed {
+		a.exits[len(a.exits)-1].once = false
 		first = widenAfter
 		iterates = iterates || a.entersAlways(st, start)
 	} else {
@@ -92,6 +95,7 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 		a.quiet++
 		back, out := a.pass(st, primed)
 		a.quiet--
+		a.exits[len(a.exits)-1].once = a.followsValues() && a.entersOnce(st, back)
 		a.release(primed)
 		iterates = iterates || out.exited && st.Kind() != ast.KindDoWhile
 		a.release(out)
@@ -153,7 +157,7 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 	}
 	a.leave(s)
 	if iterating {
-		a.itemsHandled(f, iterated, s)
+		a.itemsHandled(f, iterated, token.TextNone, s)
 	}
 	if iterating && advances {
 		a.finished(f.Subject(), iterated, s)
@@ -178,6 +182,25 @@ func (a *Analyzer) entersAlways(st ast.Stmt, start *scope) bool {
 	out := a.exhausted(st, start)
 	defer a.release(out)
 	return out.exited
+}
+
+func (a *Analyzer) entersOnce(st ast.Stmt, back *scope) bool {
+	if back.exited {
+		return true
+	}
+	loop, ok := ast.As[ast.For](st)
+	if !ok || loop.Cond().Len() != 1 {
+		return false
+	}
+	at := a.clone(back)
+	a.quiet++
+	defer func() { a.quiet-- }()
+	defer a.perform(at)()
+	again, _ := a.enter(loop.Cond().At(0), at)
+	once := again.exited
+	a.release(again)
+	a.release(at)
+	return once
 }
 
 func (a *Analyzer) replaceAfterLoop(out, start, back *scope) {

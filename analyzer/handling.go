@@ -278,7 +278,7 @@ func (a *Analyzer) valueHolder(e ast.Expr) (string, bool) {
 			if d.Dim().IsNil() {
 				return array + itemSuffix, true
 			}
-			return a.arena.Text(array, dimOpen, someItem, dimClose), true
+			return a.arena.Text(array, dimOpen, someItemOf(d.Dim().Span().Text(a.src.Text)), dimClose), true
 		}
 	}
 	return token.TextNone, false
@@ -448,27 +448,65 @@ func (a *Analyzer) outlives(key string) bool {
 		a.fn.references != nil && slices.ContainsFunc(a.fn.references.params, func(r reference) bool { return r.name == name })
 }
 
-func (a *Analyzer) itemsHandled(f ast.Foreach, held types.Type, s *scope) {
+func (a *Analyzer) itemsHandled(f ast.Foreach, held types.Type, item string, s *scope) {
 	_, depth := a.handleable(held)
 	if !a.followsValues() || a.peeking() || depth == 0 {
 		return
 	}
 	array, _ := a.valueHolder(f.Subject())
+	var heldBuf [aliasBuffer]string
+	holders := heldBuf[:0]
+	if item != token.TextNone {
+		holders = append(holders, itemsAt(item, depth-1))
+	} else {
+		holders = a.appendHolders(holders, f.Subject(), depth, s)
+	}
 	if spent := a.itemSpent(f, array, depth-1, s); spent != 0 {
-		var heldBuf [aliasBuffer]string
-		for _, held := range a.appendHolders(heldBuf[:0], f.Subject(), depth, s) {
+		for _, held := range holders {
 			a.handleValue(held, spent, s)
+		}
+	}
+	names := a.itemNames(f, array)
+	for i := range names {
+		names[i] = itemsAt(names[i], depth-1)
+	}
+	s.itemsKept(names, holders)
+}
+
+func (s *scope) itemsKept(items, holders []string) {
+	var sharingBuf, keptBuf [aliasBuffer]string
+	kept := keptBuf[:0]
+	for _, item := range items {
+		for _, key := range s.appendSharing(sharingBuf[:0], item) {
+			key = s.throughout(key, func(item string) (string, bool) { return everyItem, !literalItem(item) })
+			holds := func(known string) bool { return mayHoldOne(key, known) }
+			if !slices.Contains(kept, key) && !slices.ContainsFunc(items, holds) && !slices.ContainsFunc(holders, holds) {
+				kept = append(kept, key)
+			}
+		}
+	}
+	for _, key := range kept {
+		for _, held := range holders {
+			s.tie(held, key, false)
 		}
 	}
 }
 
-func (a *Analyzer) itemSpent(f ast.Foreach, array string, depth int, s *scope) handling {
-	var spent handling
+func (a *Analyzer) itemNames(f ast.Foreach, array string) []string {
+	names := make([]string, 0, 2)
 	if v, ok := ast.As[ast.Variable](f.Value()); ok {
-		spent |= s.spent(itemsAt(ast.VariableName(a.src.Text, v), depth))
+		names = append(names, ast.VariableName(a.src.Text, v))
 	}
 	if key, ok := ast.As[ast.Variable](f.Key()); ok && array != token.TextNone {
-		spent |= s.spent(itemsAt(a.variableDim(array, key), depth))
+		names = append(names, a.variableDim(array, key))
+	}
+	return names
+}
+
+func (a *Analyzer) itemSpent(f ast.Foreach, array string, depth int, s *scope) handling {
+	var spent handling
+	for _, name := range a.itemNames(f, array) {
+		spent |= s.spent(itemsAt(name, depth))
 	}
 	return spent
 }

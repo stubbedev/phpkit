@@ -152,7 +152,10 @@ func (a *Analyzer) unroll(f ast.Foreach, iterated valued, u unrolling, s *scope)
 	}
 	a.leaveExcluded(ends, s.exclusion)
 	a.replace(s, ends)
-	a.itemsHandled(f, iterated.typ, s)
+	if !endsWithLastItem(iterated.typ) {
+		last.item = token.TextNone
+	}
+	a.itemsHandled(f, iterated.typ, last.item, s)
 }
 
 func (a *Analyzer) beyondKeys(f ast.Foreach, iterated valued, body, ends *scope, reading rereadAt) {
@@ -231,6 +234,26 @@ func (a *Analyzer) unrolledShape(f ast.Foreach, shape valued, s *scope) (entries
 	return entries, chain
 }
 
+func endsWithLastItem(iterated types.Type) bool {
+	if iterated.IsUnion() || iterated.Unsealed() {
+		return false
+	}
+	for item := range iterated.Elems() {
+		if item.Optional() {
+			return false
+		}
+	}
+	return true
+}
+
+func (a *Analyzer) unrolledItem(f ast.Foreach, key types.Type) string {
+	array, ok := a.valueHolder(f.Subject())
+	if !ok || !a.followsValues() {
+		return token.TextNone
+	}
+	return a.arena.Text(array, dimOpen, itemText(key), dimClose)
+}
+
 var iterationTargetCodes = offsetWriteCodes.union(arrayKeyCodes)
 
 func (a *Analyzer) entered(st ast.Stmt, s *scope) *scope {
@@ -255,11 +278,14 @@ func (a *Analyzer) bindIteration(f ast.Foreach, it iteration, body *scope) {
 	if refers {
 		body.detach(ast.VariableName(a.src.Text, element))
 	}
-	if a.exits[len(a.exits)-1].unrolled {
-		a.itemsHandled(f, a.exits[len(a.exits)-1].iterated, body)
+	if e := a.exits[len(a.exits)-1]; e.item != token.TextNone {
+		a.itemsHandled(f, e.iterated, e.item, body)
 	}
 	a.assign(f.Value(), it.value, body)
 	a.itemTaken(f, it.value.typ, body)
+	if e := &a.exits[len(a.exits)-1]; e.unrolled {
+		e.item = a.unrolledItem(f, it.key.typ)
+	}
 	a.silent = outer
 	if refers {
 		a.referToItem(ast.VariableName(a.src.Text, element), f.Subject(), it.key.typ, body)

@@ -810,6 +810,30 @@ keptgenerators.php:28:109 missing-throws-docblock KeptGenerators\Holder::stored 
 keptgenerators.php:29:126 missing-throws-docblock KeptGenerators\Holder::replaced can throw Exception, which it does not declare
 keptgenerators.php:30:80 spent-value $this->one is left holding a generator that may have been iterated, and whatever reads it next cannot use that
 keptgenerators.php:31:90 spent-value $this->held is left holding a generator that may have been iterated, and whatever reads it next cannot use that
+keptitems.php:19:190 missing-throws-docblock KeptItems\appendedSame can throw Exception, which it does not declare
+keptitems.php:20:194 missing-throws-docblock KeptItems\appendedReversed can throw Exception, which it does not declare
+keptitems.php:22:170 missing-throws-docblock KeptItems\appendedGiven can throw Exception, which it does not declare
+keptitems.php:24:91 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+keptitems.php:24:178 missing-throws-docblock KeptItems\appendedKeyed can throw Exception, which it does not declare
+keptitems.php:26:163 missing-throws-docblock KeptItems\lastKept can throw Exception, which it does not declare
+keptitems.php:28:158 missing-throws-docblock KeptItems\appendedAgain can throw Exception, which it does not declare
+keptitems.php:30:215 missing-throws-docblock KeptItems\flattened can throw Exception, which it does not declare
+keptitems.php:31:126 missing-throws-docblock KeptItems\innerTwice can throw Exception, which it does not declare
+keptitems.php:32:122 missing-throws-docblock KeptItems\innerWhile can throw Exception, which it does not declare
+keptitems.php:33:124 missing-throws-docblock KeptItems\innerForeach can throw Exception, which it does not declare
+keptitems.php:34:157 missing-throws-docblock KeptItems\rowTwice can throw Exception, which it does not declare
+keptitems.php:35:130 missing-throws-docblock KeptItems\innerThenOther can throw Exception, which it does not declare
+keptitems.php:35:178 missing-throws-docblock KeptItems\innerThenOther can throw Exception, which it does not declare
+keptitems.php:36:108 missing-throws-docblock KeptItems\unshifted can throw Exception, which it does not declare
+keptitems.php:37:109 missing-throws-docblock KeptItems\unshiftedAfter can throw Exception, which it does not declare
+keptitems.php:38:131 missing-throws-docblock KeptItems\unshiftedTwo can throw Exception, which it does not declare
+keptitems.php:39:114 missing-throws-docblock KeptItems\unshiftedHolder can throw Exception, which it does not declare
+keptitems.php:40:140 missing-throws-docblock KeptItems\unshiftedLooped can throw Exception, which it does not declare
+keptitems.php:41:141 missing-throws-docblock KeptItems\countedThenHolder can throw Exception, which it does not declare
+keptitems.php:51:106 redundant-condition $i < 2 is always true
+keptitems.php:51:126 redundant-condition $i === 0 is always true
+keptitems.php:64:80 unused-array-item offset 1 of the assigned array is never read
+keptitems.php:66:87 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
 keptreferences.php:31:19 missing-iterable-value-type KeptReferences\Typed::$held type with no value type in iterable type array
 keptreferences.php:58:9 possible-integer-overflow int + 1 can leave the integer range and become a float
 keptreferences.php:104:9 mixed-array-access offset 0 accessed on mixed
