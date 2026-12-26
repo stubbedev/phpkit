@@ -47,7 +47,11 @@ jobs:
           go generate ./ast
           git diff --exit-code
       - name: Test, skipping the comparisons with PHP under -race
-        run: go test -race -timeout 600s ./...
+        run: |
+          packages=$(go list ./...)
+          go test -race -timeout 600s $(grep -v '/analyzer$' <<< "$packages")
+      - name: Test the analyzer, which needs every core to stay within the limit
+        run: go test -race -timeout 600s ./analyzer
       - name: Pull the reference PHP images
         run: for v in 7.4 8.0 8.5 8.6; do docker pull --quiet "php:$v-cli"; done
       - name: Compare with PHP 7.4, 8.0, 8.4, 8.5, 8.6 and nikic/php-parser
