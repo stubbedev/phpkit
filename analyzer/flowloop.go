@@ -23,11 +23,18 @@ type exit struct {
 	runs     bool
 	final    bool
 	broken   bool
+	replaced bool
 	escaped  bool
 	once     bool
 	key      valued
 	value    valued
 	iterated types.Type
+	added    []string
+	some     handling
+	whole    handling
+	bound    handling
+	again    handling
+	judged   bool
 	counters ast.Nodes[ast.Expr]
 	held     handling
 	dim      string
@@ -49,7 +56,7 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 	case ast.KindForeach:
 		f := ast.Narrow[ast.Foreach](st)
 		t := a.expr(f.Subject(), s)
-		e.held = a.itemsHeld(f, t, s)
+		e.held, e.some = a.itemsHeld(f, t, s)
 		iterated, e.iterated = t, t
 		subject := a.after(f.Subject(), t)
 		a.iterated(t, f.Subject().Span(), s)
@@ -63,7 +70,7 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 			t, subject = subject.native, certain(subject.native)
 		}
 		if keys, ok := a.unrolledKeys(f, t); ok {
-			a.unroll(f, subject, unrolling{keys: keys, held: e.held}, s)
+			a.unroll(f, subject, unrolling{keys: keys, held: e.held, some: e.some}, s)
 			if a.allOf(t, nonEmptyArray) {
 				a.maybeIntroduced(entry, s)
 			}
@@ -95,6 +102,7 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 		a.quiet++
 		back, out := a.pass(st, primed)
 		a.quiet--
+		a.bodyEnded(st, back)
 		a.exits[len(a.exits)-1].once = a.followsValues() && a.entersOnce(st, back)
 		a.release(primed)
 		iterates = iterates || out.exited && st.Kind() != ast.KindDoWhile
@@ -109,6 +117,7 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 		a.flow.mixed.lost = lost
 		back, out = a.pass(st, head)
 		advances = !back.exited
+		a.bodyEnded(st, back)
 		keepForeachReferences(out, back)
 		written = a.iterationWritten(st, &a.exits[len(a.exits)-1], back)
 		if iterates || st.Kind() == ast.KindForeach {
@@ -152,12 +161,15 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 	a.replace(s, out)
 	f, iterating := ast.As[ast.Foreach](st)
 	broken := a.exits[len(a.exits)-1].scope != nil
+	walked := a.exits[len(a.exits)-1]
+	e.added, e.whole, e.replaced = walked.added, walked.whole, walked.replaced
 	if iterating && !broken {
 		a.rewrite(f, iteration{key: e.key, value: e.value}, written, s)
 	}
 	a.leave(s)
 	if iterating {
-		a.itemsHandled(f, iterated, token.TextNone, s)
+		e.iterated, e.broken = iterated, broken
+		a.itemsHandled(f, e, s)
 	}
 	if iterating && advances {
 		a.finished(f.Subject(), iterated, s)

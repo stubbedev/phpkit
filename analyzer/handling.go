@@ -33,6 +33,7 @@ const (
 	operates
 	closes
 	unsure
+	partial
 	keeps
 	keepsUntyped
 )
@@ -46,10 +47,11 @@ const (
 )
 
 func (h handling) of(can handling) handling {
-	if h &= can; h != 0 {
-		h |= can & unsure
+	does := h & can
+	if does != 0 {
+		does |= can&unsure | h&partial
 	}
-	return h
+	return does
 }
 
 func (h handling) spent() string {
@@ -62,16 +64,29 @@ func (h handling) spent() string {
 type givenValue struct {
 	name string
 	does handling
+	part handling
 }
 
 type givenValues struct{ all []givenValue }
 
 func (g *givenValues) note(name string, does handling) {
-	if i := slices.IndexFunc(g.all, func(v givenValue) bool { return v.name == name }); i >= 0 {
-		g.all[i].does |= does
+	i := slices.IndexFunc(g.all, func(v givenValue) bool { return v.name == name })
+	if i < 0 {
+		i = len(g.all)
+		g.all = append(g.all, givenValue{name: name})
+	}
+	if does&partial != 0 {
+		g.all[i].part |= does &^ partial
 		return
 	}
-	g.all = append(g.all, givenValue{name: name, does: does})
+	g.all[i].does |= does
+}
+
+func (v givenValue) all() handling {
+	if v.part&^v.does != 0 {
+		return v.does | v.part | partial
+	}
+	return v.does
 }
 
 func (g *givenValues) handled(name string) handling {
@@ -79,7 +94,7 @@ func (g *givenValues) handled(name string) handling {
 	if i < 0 {
 		return 0
 	}
-	return g.all[i].does
+	return g.all[i].all()
 }
 
 func (s *scope) give(name string) { s.giveAs(name, name) }
@@ -88,12 +103,19 @@ func (s *scope) giveAs(key, name string) {
 	s.put(variable{name: s.arena.Text(givenKey, token.TextVariablePrefix, key), valued: certain(s.arena.StringLit(name)), path: true})
 }
 
-func (s *scope) givenAs(key string) (string, bool) {
+func (s *scope) giveInPart(key, name string) {
+	s.put(variable{name: s.arena.Text(givenKey, token.TextVariablePrefix, key), valued: certain(s.arena.StringLit(name)), path: true, partly: true})
+}
+
+func (s *scope) givenAs(key string) (name string, does handling, ok bool) {
 	i := s.findLabelled(givenKey, rootOf(key))
 	if i < 0 {
-		return token.TextNone, false
+		return token.TextNone, 0, false
 	}
-	return s.vars[i].typ.Literal(), true
+	if _, item, ok := splitItem(key); s.vars[i].partly || ok && item != everyItem {
+		does = partial
+	}
+	return s.vars[i].typ.Literal(), does, true
 }
 
 func (a *Analyzer) followsValues() bool { return a.enabled.has(SpentValue) }
@@ -102,30 +124,38 @@ func (a *Analyzer) handleValue(key string, does handling, s *scope) {
 	if a.peeking() || does&handlesAnyhow == 0 {
 		return
 	}
-	var sharingBuf [aliasBuffer]string
-	for _, alias := range s.appendSharing(sharingBuf[:0], key) {
-		if name, given := s.givenAs(alias); given && a.fn.given != nil {
-			a.fn.given.note(name, does&^s.met(alias)&^unsure)
+	var sharingBuf [aliasBuffer]aliasedObject
+	for _, alias := range s.appendShared(sharingBuf[:0], key) {
+		handled := does &^ partial
+		if holdsMany(alias.key) && (alias.partly || does&partial != 0) {
+			handled |= partial
+		}
+		if name, inPart, given := s.givenAs(alias.key); given && a.fn.given != nil {
+			a.fn.given.note(name, handled&^s.met(alias.key, handled)&^unsure|inPart)
 		}
 		if does&unsure != 0 {
 			continue
 		}
 		for _, state := range valueStates {
-			if does&state.entered != 0 {
-				s.enterState(state.key, alias)
+			switch {
+			case does&state.entered == 0:
+			case handled&partial != 0:
+				s.enterStateInPart(state.key, alias.key)
+			default:
+				s.enterState(state.key, alias.key)
 			}
 		}
 	}
 }
 
-func (s *scope) met(key string) handling {
+func (s *scope) met(key string, does handling) handling {
 	met := handling(0)
 	for _, state := range valueStates {
-		if s.reached(state.key, key) {
+		if does&state.breaks != 0 && (s.reachedWhole(state.key, key) || does&partial == 0 && s.reached(state.key, key)) {
 			met |= state.breaks
 		}
 	}
-	return met
+	return met & does
 }
 
 func (a *Analyzer) handleable(t types.Type) (does handling, depth int) {
@@ -187,6 +217,9 @@ func (a *Analyzer) valuesHanded(d declared, args []argument, s *scope) {
 		var keyBuf [aliasBuffer]string
 		for _, key := range a.appendHolders(keyBuf[:0], arg.value, depth, s) {
 			does := a.handling(d, args, i, s).of(can)
+			if a.handsOnPart(arg.value) {
+				does |= partial
+			}
 			if a.refusesClosed(d, args, i) {
 				does &^= operates
 			}
@@ -197,7 +230,7 @@ func (a *Analyzer) valuesHanded(d declared, args []argument, s *scope) {
 }
 
 func (a *Analyzer) valueHanded(key string, does handling, at ast.Span, d declared, s *scope) {
-	met := s.met(key) & does
+	met := s.met(key, does)
 	if met&rewinds != 0 {
 		a.noteThrow(a.arena.Named(token.TextException, types.Exact), thrownTagged, at)
 	}
@@ -448,20 +481,23 @@ func (a *Analyzer) outlives(key string) bool {
 		a.fn.references != nil && slices.ContainsFunc(a.fn.references.params, func(r reference) bool { return r.name == name })
 }
 
-func (a *Analyzer) itemsHandled(f ast.Foreach, held types.Type, item string, s *scope) {
-	_, depth := a.handleable(held)
-	if !a.followsValues() || a.peeking() || depth == 0 {
+func (a *Analyzer) itemsHandled(f ast.Foreach, left exit, s *scope) {
+	_, depth := a.handleable(left.iterated)
+	if !a.followsValues() || a.peeking() || depth == 0 || left.replaced {
 		return
 	}
 	array, _ := a.valueHolder(f.Subject())
 	var heldBuf [aliasBuffer]string
 	holders := heldBuf[:0]
-	if item != token.TextNone {
-		holders = append(holders, itemsAt(item, depth-1))
+	if left.item != token.TextNone {
+		holders = append(holders, itemsAt(left.item, depth-1))
 	} else {
 		holders = a.appendHolders(holders, f.Subject(), depth, s)
 	}
 	if spent := a.itemSpent(f, array, depth-1, s); spent != 0 {
+		if left.broken || spent&^left.whole != 0 || a.handsOnPart(f.Subject()) {
+			spent |= partial
+		}
 		for _, held := range holders {
 			a.handleValue(held, spent, s)
 		}
@@ -470,10 +506,97 @@ func (a *Analyzer) itemsHandled(f ast.Foreach, held types.Type, item string, s *
 	for i := range names {
 		names[i] = itemsAt(names[i], depth-1)
 	}
-	s.itemsKept(names, holders)
+	s.itemsKept(names, holders, left.added)
 }
 
-func (s *scope) itemsKept(items, holders []string) {
+func (a *Analyzer) bodyEnded(st ast.Stmt, back *scope) {
+	f, ok := ast.As[ast.Foreach](st)
+	if !ok || !a.followsValues() {
+		return
+	}
+	e := &a.exits[len(a.exits)-1]
+	e.added = nil
+	whole := handling(0)
+	if _, depth := a.handleable(e.iterated); depth > 0 && !back.exited {
+		array, _ := a.valueHolder(f.Subject())
+		_, value := a.keyValue(e.iterated)
+		for _, name := range a.itemNames(f, array) {
+			item := itemsAt(name, depth-1)
+			whole |= a.spentThroughout(name, value, back)
+			e.again |= e.bound & back.spentOf(name, depth-1)
+			e.added = back.appendAdded(e.added, item)
+		}
+	}
+	if e.unrolled && e.judged {
+		whole &= e.whole
+	}
+	e.whole, e.judged = whole, true
+}
+
+func (a *Analyzer) itemsAgain(f ast.Foreach, body *scope) {
+	key, ok := a.valueHolder(f.Value())
+	if !ok || !a.followsValues() {
+		return
+	}
+	e := &a.exits[len(a.exits)-1]
+	_, depth := a.handleable(e.iterated)
+	for _, state := range valueStates {
+		if depth > 0 && (e.again|e.some&e.whole)&state.entered != 0 {
+			body.enterState(state.key, itemsAt(key, depth-1))
+		}
+	}
+}
+
+func (a *Analyzer) spentThroughout(key string, held types.Type, s *scope) handling {
+	_, depth := a.handleable(held)
+	spent := s.spentSurely(itemsAt(key, depth))
+	if depth == 0 || spent != 0 {
+		return spent
+	}
+	spent = spends
+	for atom := range held.Atoms() {
+		if atom.Kind() != types.KindShape || atom.Unsealed() {
+			return 0
+		}
+		for item := range atom.Elems() {
+			spent &= a.spentThroughout(s.arena.Text(key, dimOpen, itemText(item.Key()), dimClose), item.Value(), s)
+		}
+	}
+	return spent
+}
+
+func (s *scope) spentOf(name string, depth int) handling {
+	spent := handling(0)
+	for _, state := range valueStates {
+		if key := itemsAt(name, depth); s.inState(state.key, key) || s.anyInState(state.key, key, func(held string) bool { return strings.HasPrefix(held, name) }) {
+			spent |= state.entered
+		}
+	}
+	return spent
+}
+
+func (s *scope) spentSurely(key string) handling {
+	spent := handling(0)
+	for _, state := range valueStates {
+		if i := s.findLabelled(state.key, key); i >= 0 && !s.vars[i].maybe && !s.vars[i].partly {
+			spent |= state.entered
+		}
+	}
+	return spent
+}
+
+func (s *scope) appendAdded(added []string, name string) []string {
+	edges := s.pushAliases()
+	for _, e := range edges {
+		if to, ok := e.across(name); ok && !e.doubtful() && strings.HasSuffix(to, itemSuffix) {
+			added = append(added, to)
+		}
+	}
+	s.popAliases(edges)
+	return added
+}
+
+func (s *scope) itemsKept(items, holders, added []string) {
 	var sharingBuf, keptBuf [aliasBuffer]string
 	kept := keptBuf[:0]
 	for _, item := range items {
@@ -487,7 +610,10 @@ func (s *scope) itemsKept(items, holders []string) {
 	}
 	for _, key := range kept {
 		for _, held := range holders {
-			s.tieTaken(held, key)
+			if slices.Contains(added, key) {
+				s.repeatHeld(held, key)
+			}
+			s.tie(held, key, false)
 		}
 	}
 }
@@ -506,32 +632,41 @@ func (a *Analyzer) itemNames(f ast.Foreach, array string) []string {
 func (a *Analyzer) itemSpent(f ast.Foreach, array string, depth int, s *scope) handling {
 	var spent handling
 	for _, name := range a.itemNames(f, array) {
-		spent |= s.spent(itemsAt(name, depth))
+		spent |= s.spentOf(name, depth)
 	}
 	return spent
 }
 
-func (a *Analyzer) itemsHeld(f ast.Foreach, held types.Type, s *scope) handling {
+func (a *Analyzer) itemsHeld(f ast.Foreach, held types.Type, s *scope) (all, some handling) {
 	_, depth := a.handleable(held)
 	if !a.followsValues() || depth == 0 {
-		return 0
+		return 0, 0
 	}
 	var heldBuf [aliasBuffer]string
 	keys := a.appendHolders(heldBuf[:0], f.Subject(), depth, s)
-	spent := handling(0)
 	for _, item := range keys {
-		spent |= s.spent(item)
+		for _, state := range valueStates {
+			switch {
+			case s.reachedWhole(state.key, item):
+				all |= state.entered
+			case s.reached(state.key, item):
+				some |= state.entered
+			}
+		}
 		if s.reached(repeatedKey, item) {
-			spent |= spends
+			some |= spends
 		}
 	}
 	if array, ok := a.valueHolder(f.Subject()); ok {
 		keys = s.appendLinkedItems(keys[:0], array)
 	}
 	if s.heldTwice(keys) {
-		spent |= spends
+		some |= spends
 	}
-	return spent
+	if a.handsOnPart(f.Subject()) {
+		some = 0
+	}
+	return all, some
 }
 
 func (a *Analyzer) itemTaken(f ast.Foreach, value types.Type, s *scope) {
@@ -539,16 +674,27 @@ func (a *Analyzer) itemTaken(f ast.Foreach, value types.Type, s *scope) {
 	if !ok || !a.followsValues() {
 		return
 	}
-	if array, ok := a.valueHolder(f.Subject()); ok && a.fn.given != nil {
+	e := &a.exits[len(a.exits)-1]
+	array, walksHeld := a.valueHolder(f.Subject())
+	if walksHeld && a.fn.given != nil {
 		var sharingBuf [aliasBuffer]string
 		for _, holder := range s.appendSharing(sharingBuf[:0], itemsAt(array, 1)) {
-			if name, given := s.givenAs(holder); given {
-				s.giveAs(key, name)
-				break
+			name, does, given := s.givenAs(holder)
+			if !given {
+				continue
 			}
+			if does&partial != 0 || e.whole == 0 {
+				s.giveInPart(key, name)
+			} else {
+				s.giveAs(key, name)
+			}
+			break
 		}
 	}
-	if held := a.exits[len(a.exits)-1].held; held != 0 {
+	if e.unrolled && walksHeld {
+		return
+	}
+	if held := e.held | e.some&e.whole; held != 0 {
 		_, depth := a.handleable(value)
 		for _, state := range valueStates {
 			if held&state.entered != 0 {
@@ -558,8 +704,47 @@ func (a *Analyzer) itemTaken(f ast.Foreach, value types.Type, s *scope) {
 	}
 }
 
+func (a *Analyzer) itemBound(f ast.Foreach, value types.Type, s *scope) {
+	e := &a.exits[len(a.exits)-1]
+	key, ok := a.valueHolder(f.Value())
+	if !ok || e.item == token.TextNone {
+		return
+	}
+	e.bound = 0
+	_, depth := a.handleable(value)
+	for _, state := range valueStates {
+		switch {
+		case !s.reached(state.key, itemsAt(e.item, depth)):
+		case state.entered&closes != 0:
+			s.enterState(state.key, itemsAt(key, depth))
+		default:
+			e.bound |= state.entered
+		}
+	}
+}
+
+func (a *Analyzer) itemReplaced(target ast.Expr, s *scope) {
+	if !a.followsValues() || target.Kind() != ast.KindArrayDimFetch || ast.Narrow[ast.ArrayDimFetch](target).Dim().IsNil() {
+		return
+	}
+	if array, ok := a.valueHolder(ast.Narrow[ast.ArrayDimFetch](target).Array()); ok {
+		a.itemsReplaced(array, s)
+	}
+}
+
+func (a *Analyzer) itemsReplaced(array string, s *scope) {
+	s.forgetParts(array)
+	for i := a.fn.exits; i < len(a.exits); i++ {
+		if f, ok := ast.As[ast.Foreach](a.exits[i].stmt); ok {
+			walked, held := a.valueHolder(f.Subject())
+			a.exits[i].replaced = a.exits[i].replaced || held && walked == array
+		}
+	}
+}
+
 func (a *Analyzer) valueStored(target, value ast.Expr, held types.Type, s *scope) {
 	a.textStored(target, value, held, s)
+	a.itemReplaced(target, s)
 	if !a.followsValues() || !a.anyOf(held, a.followedValue) {
 		return
 	}
@@ -599,11 +784,12 @@ func (a *Analyzer) valueKept(to string, value ast.Expr, depth int, s *scope) {
 func (a *Analyzer) holdersKept(to string, value ast.Expr, depth int, s *scope) {
 	var fromBuf [aliasBuffer]string
 	holders := a.appendHolders(fromBuf[:0], value, depth, s)
+	whole := len(holders) == 1 && !a.handsOnPart(value)
 	for _, from := range holders {
 		if a.outlives(to) {
 			a.givenAway(from, a.keptIn(to), s)
 		}
-		s.share(from, to, len(holders) == 1)
+		s.share(from, to, whole)
 	}
 	if depth > 0 && a.repeatsValue(value) {
 		s.enterState(repeatedKey, to)
@@ -619,7 +805,7 @@ func (a *Analyzer) followedValue(atom types.Type) bool {
 }
 
 func (a *Analyzer) givenAway(key string, does handling, s *scope) {
-	if name, given := s.givenAs(key); given && a.fn.given != nil && !a.peeking() {
+	if name, _, given := s.givenAs(key); given && a.fn.given != nil && !a.peeking() {
 		a.fn.given.note(name, does)
 	}
 }

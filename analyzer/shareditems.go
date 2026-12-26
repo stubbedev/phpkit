@@ -16,7 +16,6 @@ const (
 	everyItem      = token.TextNone
 	someItem       = string(rune(token.CharAsterisk))
 	sharedValueKey = "\\shared\\"
-	takenItemsKey  = "\\taken\\"
 	itemSuffix     = dimOpen + everyItem + dimClose
 
 	shiftedItemLimit = 32
@@ -108,10 +107,10 @@ func (s *scope) eachGeneral(key string, visit func(string)) {
 	}
 }
 
-func holdsItemOf(keys []string, key string) bool {
+func holdsItemOf(keys []aliasedObject, key string) bool {
 	array, _, ok := splitItem(key)
-	return ok && slices.ContainsFunc(keys, func(known string) bool {
-		of, _, held := splitItem(known)
+	return ok && slices.ContainsFunc(keys, func(known aliasedObject) bool {
+		of, _, held := splitItem(known.key)
 		return held && of == array
 	})
 }
@@ -132,58 +131,53 @@ func (s *scope) throughout(key string, replaced func(item string) (string, bool)
 }
 
 func (s *scope) appendSharing(keys []string, key string) []string {
-	mark := len(keys)
-	keys = s.appendLinked(keys, key)
-	for _, known := range keys[mark:] {
-		s.eachLinked(takenItemsKey, known, func(other string) {
-			var linkedBuf [aliasBuffer]string
-			for _, linked := range s.appendLinked(linkedBuf[:0], other) {
-				if !slices.Contains(keys[mark:], linked) {
-					keys = append(keys, linked)
-				}
-			}
-		})
+	var sharingBuf [aliasBuffer]aliasedObject
+	for _, shared := range s.appendShared(sharingBuf[:0], key) {
+		keys = append(keys, shared.key)
 	}
 	return keys
 }
 
-func (s *scope) appendLinked(keys []string, key string) []string {
+func (s *scope) appendShared(keys []aliasedObject, key string) []aliasedObject {
 	mark := len(keys)
-	add := func(key string) {
-		if !slices.Contains(keys[mark:], key) {
-			keys = append(keys, key)
+	var held aliasTrust
+	add := func(key string, link aliasTrust) {
+		if trust := held.through(link); !trust.apart && !slices.ContainsFunc(keys[mark:], func(known aliasedObject) bool { return known.key == key }) {
+			keys = append(keys, aliasedObject{key: key, aliasTrust: trust})
 		}
 	}
-	add(key)
+	within := func(key string) { add(key, aliasTrust{}) }
+	within(key)
 	one := true
 	for next := mark; next < len(keys) && next-mark < objectAliasClassLimit; next++ {
-		key := keys[next]
-		s.eachGeneral(key, add)
+		key := keys[next].key
+		held = keys[next].aliasTrust
+		s.eachGeneral(key, within)
 		if array, item, ok := splitItem(key); ok && item != everyItem && s.reached(repeatedKey, key) {
-			add(array + itemSuffix)
+			within(array + itemSuffix)
 		}
 		class := s.pushAliasesOf(key)
 		one = one && namesOne(key) && !slices.ContainsFunc(class, func(alias aliasedObject) bool { return !namesOne(alias.key) })
-		across := func(key string) {
+		across := func(key string, link aliasTrust) {
 			if one || !holdsItemOf(keys[mark:], key) {
-				add(key)
+				add(key, link)
 			}
 		}
 		for _, alias := range class {
-			across(alias.key)
+			across(alias.key, alias.aliasTrust)
 		}
 		s.popAliasClass(class)
-		s.eachLinked(sharedValueKey, key, add)
+		s.eachShared(key, add)
 		if _, _, ok := splitItem(key); !ok {
 			continue
 		}
 		edges := s.pushAliases()
 		for _, e := range edges {
 			if mayHoldOne(key, e.side) {
-				across(e.other)
+				across(e.other, e.aliasTrust)
 			}
 			if mayHoldOne(key, e.other) {
-				across(e.side)
+				across(e.side, e.aliasTrust)
 			}
 		}
 		s.popAliases(edges)
@@ -192,25 +186,27 @@ func (s *scope) appendLinked(keys []string, key string) []string {
 }
 
 func (s *scope) share(from, to string, certain bool) {
+	s.repeatHeld(from, to)
 	s.tie(from, to, certain)
 	for _, state := range valueStates {
-		if s.reached(state.key, from) {
-			s.enterState(state.key, to)
+		switch {
+		case s.reachedWhole(state.key, from):
+			if certain || !holdsMany(to) {
+				s.enterState(state.key, to)
+			} else {
+				s.enterStateInPart(state.key, to)
+			}
+		case certain && s.reached(state.key, from):
+			s.enterStateInPart(state.key, to)
 		}
 	}
 }
 
 func (s *scope) tie(from, to string, certain bool) {
-	s.repeatHeld(from, to)
-	s.linkObjects(from, to, certain && namesOne(from) && namesOne(to))
+	s.linkObjects(from, to, aliasTrust{certain: certain && namesOne(from) && namesOne(to), partly: !certain})
 	if readsMember(from) || readsMember(to) || readsStatic(from) || readsStatic(to) {
-		s.putLink(sharedValueKey, from, to)
+		s.put(variable{name: s.arena.Text(sharedValueKey, token.TextVariablePrefix, from, objectAliasSeparator, token.TextVariablePrefix, to), path: true, partly: !certain})
 	}
-}
-
-func (s *scope) tieTaken(from, to string) {
-	s.repeatHeld(from, to)
-	s.putLink(takenItemsKey, from, to)
 }
 
 func (s *scope) repeatHeld(from, to string) {
@@ -218,10 +214,6 @@ func (s *scope) repeatHeld(from, to string) {
 	if strings.HasSuffix(to, itemSuffix) && slices.Contains(s.appendSharing(sharingBuf[:0], from), to) {
 		s.enterState(repeatedKey, to)
 	}
-}
-
-func (s *scope) putLink(label, from, to string) {
-	s.put(variable{name: s.arena.Text(label, token.TextVariablePrefix, from, objectAliasSeparator, token.TextVariablePrefix, to), path: true})
 }
 
 func (s *scope) valuesFollowed() []variable {
@@ -242,18 +234,18 @@ func (s *scope) followAgain(values []variable) {
 	}
 }
 
-func (s *scope) eachLinked(label, key string, visit func(string)) {
+func (s *scope) eachShared(key string, visit func(string, aliasTrust)) {
 	for _, v := range s.vars {
-		rest, ok := labelled(v.name, label)
+		rest, ok := labelled(v.name, sharedValueKey)
 		if !ok {
 			continue
 		}
 		from, to, _ := strings.Cut(rest, objectAliasSeparator+token.TextVariablePrefix)
 		if mayHoldOne(key, from) {
-			visit(to)
+			visit(to, aliasTrustOf(v))
 		}
 		if mayHoldOne(key, to) {
-			visit(from)
+			visit(from, aliasTrustOf(v))
 		}
 	}
 }

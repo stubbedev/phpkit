@@ -52,7 +52,7 @@ func (a *Analyzer) arrowParametersGiven(f ast.ArrowFunction, inner *scope) (leav
 		}
 		for _, v := range given.all {
 			if !a.takes(f.Params(), v.name) {
-				outer.note(v.name, v.does)
+				outer.note(v.name, v.all())
 			}
 		}
 	}
@@ -102,7 +102,7 @@ func (a *Analyzer) callbackHandling(callback argument, s *scope) handling {
 func (g *givenValues) any() handling {
 	does := handling(0)
 	for _, v := range g.all {
-		does |= v.does
+		does |= v.all()
 	}
 	return does
 }

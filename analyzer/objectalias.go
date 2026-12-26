@@ -16,18 +16,31 @@ const (
 	objectAliasSeparator  = string(rune(token.CharBackslash))
 	objectAliasClassLimit = 256
 	aliasBuffer           = 8
+	closedLinkLimit       = 32
 )
 
-type objectAlias struct {
-	name    string
-	side    string
-	other   string
+type aliasTrust struct {
 	certain bool
+	partly  bool
+	apart   bool
+}
+
+func (t aliasTrust) through(next aliasTrust) aliasTrust {
+	return aliasTrust{certain: t.certain && next.certain, partly: t.partly || next.partly, apart: t.apart || next.apart || t.partly && next.partly}
+}
+
+func (t aliasTrust) doubtful() bool { return t.partly || t.apart }
+
+type objectAlias struct {
+	name  string
+	side  string
+	other string
+	aliasTrust
 }
 
 type aliasedObject struct {
-	key     string
-	certain bool
+	key string
+	aliasTrust
 }
 
 type aliasStacks struct {
@@ -63,10 +76,10 @@ func (s *scope) pushAliases() []objectAlias {
 		}
 		x, y, _ := strings.Cut(rest, objectAliasSeparator)
 		s.aliases.edges = append(s.aliases.edges, objectAlias{
-			name:    v.name,
-			side:    strings.TrimPrefix(x, token.TextVariablePrefix),
-			other:   strings.TrimPrefix(y, token.TextVariablePrefix),
-			certain: !v.maybe,
+			name:       v.name,
+			side:       strings.TrimPrefix(x, token.TextVariablePrefix),
+			other:      strings.TrimPrefix(y, token.TextVariablePrefix),
+			aliasTrust: aliasTrustOf(v),
 		})
 	}
 	return s.aliases.edges[mark:]
@@ -74,7 +87,11 @@ func (s *scope) pushAliases() []objectAlias {
 
 func (s *scope) popAliases(edges []objectAlias) { s.aliases.edges = popped(s.aliases.edges, edges) }
 
-func (s *scope) linkObjects(x, y string, certain bool) {
+func aliasTrustOf(v variable) aliasTrust {
+	return aliasTrust{certain: !v.maybe, partly: v.partly, apart: v.untracked}
+}
+
+func (s *scope) linkObjects(x, y string, trust aliasTrust) {
 	if x == y {
 		return
 	}
@@ -82,7 +99,34 @@ func (s *scope) linkObjects(x, y string, certain bool) {
 		x, y = y, x
 	}
 	name := s.arena.Text(objectAliasPrefix, token.TextVariablePrefix, x, objectAliasSeparator, token.TextVariablePrefix, y)
-	s.put(variable{name: name, path: true, maybe: !certain})
+	s.put(variable{name: name, path: true, maybe: !trust.certain, partly: trust.partly, untracked: trust.apart})
+}
+
+func (s *scope) closeLinks(other *scope) {
+	var ownBuf [aliasBuffer]objectAlias
+	own := ownBuf[:0]
+	in := scopeCursor{scope: other}
+	edges := s.pushAliases()
+	for _, e := range edges {
+		if !e.doubtful() && in.find(e.name) < 0 {
+			own = append(own, e)
+		}
+	}
+	s.popAliases(edges)
+	for i := 1; i < len(own) && i < closedLinkLimit; i++ {
+		for _, e := range own[:i] {
+			for _, side := range [...]string{e.side, e.other} {
+				x, _ := e.across(side)
+				y, joins := own[i].across(side)
+				if !joins || x == y || slices.ContainsFunc(own, func(o objectAlias) bool { met, ok := o.across(x); return ok && met == y }) {
+					continue
+				}
+				trust := e.through(own[i].aliasTrust)
+				s.linkObjects(x, y, trust)
+				own = append(own, objectAlias{side: x, other: y, aliasTrust: trust})
+			}
+		}
+	}
 }
 
 func splitPropertyPath(key string) (string, string, bool) {
@@ -141,7 +185,7 @@ func (s *scope) pushAliasClass(key string, edges []objectAlias) []aliasedObject 
 				if len(class) >= objectAliasClassLimit {
 					return class
 				}
-				s.aliases.classes = append(s.aliases.classes, aliasedObject{key: s.arena.Text(other, names), certain: member.certain && e.certain})
+				s.aliases.classes = append(s.aliases.classes, aliasedObject{key: s.arena.Text(other, names), aliasTrust: member.through(e.aliasTrust)})
 			}
 			outer, _, ok := splitPropertyPath(prefix)
 			if !ok {
@@ -220,7 +264,7 @@ func (s *scope) reconnectObjects(edges []objectAlias, changed func(side string) 
 		case otherChanged:
 			side, survivor = survivor, side
 		}
-		broken = append(broken, brokenAlias{side: side, survivor: aliasedObject{key: survivor, certain: e.certain}})
+		broken = append(broken, brokenAlias{side: side, survivor: aliasedObject{key: survivor, aliasTrust: e.aliasTrust}})
 	}
 	for i, b := range broken {
 		sameSide := func(other brokenAlias) bool { return other.side == b.side }
@@ -236,7 +280,7 @@ func (s *scope) reconnectObjects(edges []objectAlias, changed func(side string) 
 		representative := class[r]
 		for _, other := range broken[i:] {
 			if sameSide(other) {
-				s.linkObjects(other.survivor.key, representative.key, other.survivor.certain && representative.certain)
+				s.linkObjects(other.survivor.key, representative.key, other.survivor.through(representative.aliasTrust))
 			}
 		}
 	}
@@ -360,7 +404,7 @@ func (a *Analyzer) linkAssignedObject(name string, value ast.Expr, certain bool,
 		}
 	}
 	if held, ok := a.objectHolder(value, s); ok && held.root != name {
-		s.linkObjects(name, held.key, certain && !held.hooked)
+		s.linkObjects(name, held.key, aliasTrust{certain: certain && !held.hooked, partly: !certain})
 	}
 }
 

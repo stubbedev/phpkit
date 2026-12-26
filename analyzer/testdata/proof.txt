@@ -1270,11 +1270,9 @@ repeatedgenerators.php:34:135 missing-throws-docblock RepeatedGenerators\reverse
 repeatedgenerators.php:35:99 missing-throws-docblock RepeatedGenerators\merged can throw Exception, which it does not declare
 repeatedgenerators.php:36:112 missing-throws-docblock RepeatedGenerators\mergedTwice can throw Exception, which it does not declare
 repeatedgenerators.php:37:107 missing-throws-docblock RepeatedGenerators\valuesOf can throw Exception, which it does not declare
-repeatedgenerators.php:38:114 missing-throws-docblock RepeatedGenerators\sliced can throw Exception, which it does not declare
 repeatedgenerators.php:39:89 missing-throws-docblock RepeatedGenerators\spread can throw Exception, which it does not declare
 repeatedgenerators.php:40:101 missing-throws-docblock RepeatedGenerators\popped can throw Exception, which it does not declare
 repeatedgenerators.php:41:95 missing-throws-docblock RepeatedGenerators\filled can throw Exception, which it does not declare
-repeatedgenerators.php:42:91 missing-throws-docblock RepeatedGenerators\added can throw Exception, which it does not declare
 repeatedgenerators.php:43:112 missing-throws-docblock RepeatedGenerators\pushed can throw Exception, which it does not declare
 repeatedgenerators.php:44:95 missing-throws-docblock RepeatedGenerators\filledSeparately can throw Exception, which it does not declare
 repeatedgenerators.php:45:97 missing-throws-docblock RepeatedGenerators\filledWithHeld can throw Exception, which it does not declare
@@ -1405,6 +1403,37 @@ sharedresources.php:79:5 overwritten-assignment value assigned to $b is overwrit
 sharedresources.php:98:9 impossible-condition is_resource($b) is always false
 sharedresources.php:160:10 spent-value $a holds a resource that may be closed when the closure runs again
 sharedresources.php:164:5 unproven-call nothing shows that fwrite accepts these arguments
+splititems.php:30:103 unproven-offset nothing shows that the offset int<0, max> exists on non-empty-array<int, Generator<int, int, mixed, mixed>>
+splititems.php:36:171 missing-throws-docblock SplitItems\bothAppended can throw Exception, which it does not declare
+splititems.php:38:178 missing-throws-docblock SplitItems\partAndWhole can throw Exception, which it does not declare
+splititems.php:40:123 missing-throws-docblock SplitItems\copied can throw Exception, which it does not declare
+splititems.php:48:204 missing-throws-docblock SplitItems\lastAgain can throw Exception, which it does not declare
+splititems.php:48:125 unused-assignment value assigned to $b[] is never read
+splititems.php:52:39 unproven-offset nothing shows that the offset 0 exists on list<non-empty-list<Generator<int, int, mixed, mixed>>>
+splititems.php:52:39 unproven-offset nothing shows that the offset 1 exists on list<non-empty-list<Generator<int, int, mixed, mixed>>>
+splititems.php:56:132 missing-throws-docblock SplitItems\sliceThenWhole can throw Exception, which it does not declare
+splititems.php:60:142 missing-throws-docblock SplitItems\chosenThenWhole can throw Exception, which it does not declare
+splititems.php:64:61 array-values-of-list array_values of list<Generator<int, int, mixed, mixed>>, which is already a list, has no effect
+splititems.php:66:152 missing-throws-docblock SplitItems\wholeThenSlice can throw Exception, which it does not declare
+splititems.php:70:136 missing-throws-docblock SplitItems\partThenWhole can throw Exception, which it does not declare
+splititems.php:72:111 unproven-offset nothing shows that the offset 1 exists on array<int, Generator<int, int, mixed, mixed>>
+splititems.php:88:70 missing-throws-docblock SplitItems\partThenAllGiven can throw Exception, which it does not declare
+splititems.php:90:65 missing-throws-docblock SplitItems\allGivenTwice can throw Exception, which it does not declare
+splititems.php:92:69 missing-throws-docblock SplitItems\allThenPartGiven can throw Exception, which it does not declare
+splititems.php:102:138 missing-throws-docblock SplitItems\appendedAfterwards can throw Exception, which it does not declare
+splititems.php:108:125 missing-throws-docblock SplitItems\literalPartThenWhole can throw Exception, which it does not declare
+splititems.php:108:107 unused-foreach-key foreach key $k is never read
+splititems.php:110:98 missing-throws-docblock SplitItems\sameTwiceWalked can throw Exception, which it does not declare
+splititems.php:112:168 missing-throws-docblock SplitItems\literalPartThenAll can throw Exception, which it does not declare
+splititems.php:112:150 unused-foreach-key foreach key $k is never read
+splititems.php:114:130 missing-throws-docblock SplitItems\literalMaybeAgain can throw Exception, which it does not declare
+splititems.php:114:102 unused-foreach-key foreach key $k is never read
+splititems.php:115:129 missing-throws-docblock SplitItems\literalOneSpent can throw Exception, which it does not declare
+splititems.php:115:31 unused-local-parameter SplitItems\literalOneSpent never uses its parameter $c
+splititems.php:115:111 unused-foreach-key foreach key $k is never read
+splititems.php:119:194 missing-throws-docblock SplitItems\rowsPartedThenWhole can throw Exception, which it does not declare
+splititems.php:121:166 missing-throws-docblock SplitItems\rowsWalkedTwice can throw Exception, which it does not declare
+splititems.php:133:219 spent-value $this->a is left holding a generator that may have been iterated, and whatever reads it next cannot use that
 splittexts.php:5:80 undefined-array-index offset 2 does not exist on array{string, string}
 splittexts.php:5:123 invalid-operand . on string and mixed
 splittexts.php:8:41 unproven-offset nothing shows that the offset 1 exists on non-empty-list<string>

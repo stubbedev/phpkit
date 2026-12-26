@@ -579,6 +579,7 @@ func (a *Analyzer) dispatch(st ast.Stmt, s *scope) {
 			}
 			a.aliasesWritten(v, s)
 			a.unsetOffset(v, s)
+			a.itemReplaced(v, s)
 			a.staticWritten(v, s)
 		}
 	}

@@ -41,7 +41,7 @@ func (a *Analyzer) generatorHandled(e ast.Expr, t types.Type, does handling, s *
 	if depth > 0 || can&does == 0 {
 		return false
 	}
-	past = s.met(key)&does != 0
+	past = s.met(key, does) != 0
 	a.handleValue(key, does.of(can), s)
 	return past
 }

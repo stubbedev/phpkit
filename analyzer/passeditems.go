@@ -9,18 +9,21 @@ import (
 	"github.com/stubbedev/phpkit/codex"
 )
 
-type argumentRun struct{ first, end int }
+type argumentRun struct {
+	first, end int
+	part       bool
+}
 
 var (
 	itemsPassedOn = map[string]argumentRun{
 		functionArrayReverse:      {end: 1},
 		functionArrayValues:       {end: 1},
-		functionArraySlice:        {end: 1},
-		functionArrayFilter:       {end: 1},
-		functionArrayUnique:       {end: 1},
+		functionArraySlice:        {end: 1, part: true},
+		functionArrayFilter:       {end: 1, part: true},
+		functionArrayUnique:       {end: 1, part: true},
 		functionArrayPad:          {end: 1},
-		functionArrayDiffKey:      {end: 1},
-		functionArrayIntersectKey: {end: 1},
+		functionArrayDiffKey:      {end: 1, part: true},
+		functionArrayIntersectKey: {end: 1, part: true},
 		functionArrayCombine:      {first: 1, end: 2},
 		functionArrayMerge:        {end: math.MaxInt},
 		functionArrayReplace:      {end: math.MaxInt},
@@ -38,6 +41,25 @@ var (
 		functionCurrent:    true,
 	}
 )
+
+func (a *Analyzer) handsOnPart(value ast.Expr) bool {
+	switch value.Kind() {
+	case ast.KindTernary, ast.KindBinary:
+		return true
+	case ast.KindCall:
+		name, args, ok := a.calledFunction(ast.Narrow[ast.Call](value).Expr())
+		if !ok {
+			return false
+		}
+		run := itemsPassedOn[name]
+		run.part = run.part && args.Args().Len() > 1
+		for i := run.first; i < min(run.end, args.Args().Len()) && !run.part; i++ {
+			run.part = a.handsOnPart(args.Args().At(i).Value())
+		}
+		return run.part
+	}
+	return false
+}
 
 func (a *Analyzer) appendPassedOn(keys []string, call ast.Call, depth int, s *scope) []string {
 	name, args, ok := a.calledFunction(call.Expr())
@@ -73,6 +95,7 @@ func (a *Analyzer) itemTakenFrom(array argument, s *scope) {
 		return
 	}
 	var buf [aliasBuffer]string
+	a.itemsReplaced(of, s)
 	item := itemsAt(of, 1)
 	for _, key := range s.appendSharing(buf[:0], item) {
 		if !mayHoldOne(key, item) {
@@ -93,6 +116,9 @@ func (a *Analyzer) itemsMoved(d declared, args []argument, s *scope) {
 	}
 	if itemTakenOut[d.member.Name()] {
 		a.itemTakenFrom(args[0], s)
+	}
+	if array, ok := a.valueHolder(args[0].value); ok && d.member.Name() == functionArraySplice {
+		a.itemsReplaced(array, s)
 	}
 	first := d.member.Name() == functionArrayUnshift
 	if !first && d.member.Name() != functionArrayPush {

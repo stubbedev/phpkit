@@ -26,7 +26,7 @@ var valueStates = [...]valueStateKind{
 }
 
 func isValueStateKey(name string) bool {
-	return strings.HasPrefix(name, givenKey) || strings.HasPrefix(name, sharedValueKey) || strings.HasPrefix(name, takenItemsKey) || strings.HasPrefix(name, advancedKey) || strings.HasPrefix(name, finishedKey) || strings.HasPrefix(name, closedKey) || strings.HasPrefix(name, repeatedKey)
+	return strings.HasPrefix(name, givenKey) || strings.HasPrefix(name, sharedValueKey) || strings.HasPrefix(name, advancedKey) || strings.HasPrefix(name, finishedKey) || strings.HasPrefix(name, closedKey) || strings.HasPrefix(name, repeatedKey)
 }
 
 func valueState(name string) (state valueStateKind, key string, ok bool) {
@@ -42,6 +42,22 @@ func (s *scope) enterState(state, key string) {
 	s.put(variable{name: s.arena.Text(state, token.TextVariablePrefix, key), path: true})
 }
 
+func (s *scope) enterStateInPart(state, key string) {
+	if !s.inState(state, key) {
+		s.put(variable{name: s.arena.Text(state, token.TextVariablePrefix, key), path: true, partly: true})
+	}
+}
+
+func (s *scope) forgetParts(array string) {
+	opened := token.TextVariablePrefix + array + dimOpen
+	s.vars = slices.DeleteFunc(s.vars, func(v variable) bool {
+		_, _, ok := valueState(v.name)
+		return ok && v.partly && strings.Contains(v.name, opened)
+	})
+}
+
+func holdsMany(key string) bool { return strings.Contains(key, itemSuffix) }
+
 func (s *scope) leaveState(state, key string) {
 	if i := s.findLabelled(state, key); i >= 0 {
 		s.vars = slices.Delete(s.vars, i, i+1)
@@ -53,7 +69,16 @@ func (s *scope) inState(state, key string) bool {
 }
 
 func (s *scope) reached(state, key string) bool {
-	if s.inState(state, key) {
+	return s.inState(state, key) || s.anyInState(state, key, func(string) bool { return true })
+}
+
+func (s *scope) reachedWhole(state, key string) bool {
+	many := holdsMany(key)
+	return s.anyInState(state, key, func(held string) bool { return !many || holdsMany(held) })
+}
+
+func (s *scope) anyInState(state, key string, counts func(held string) bool) bool {
+	if i := s.findLabelled(state, key); i >= 0 && !s.vars[i].partly {
 		return true
 	}
 	if _, _, ok := splitItem(key); !ok {
@@ -61,7 +86,7 @@ func (s *scope) reached(state, key string) bool {
 	}
 	return slices.ContainsFunc(s.vars, func(v variable) bool {
 		held, ok := labelled(v.name, state)
-		return ok && mayHoldOne(held, key)
+		return ok && !v.partly && mayHoldOne(held, key) && counts(held)
 	})
 }
 

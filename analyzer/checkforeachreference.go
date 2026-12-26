@@ -16,6 +16,10 @@ const (
 
 func isForeachReferenceKey(name string) bool { return strings.HasPrefix(name, foreachReferenceKey) }
 
+func isLinkKey(name string) bool {
+	return isObjectAliasKey(name) || strings.HasPrefix(name, sharedValueKey)
+}
+
 func survivesJoin(name string) bool {
 	return isObjectAliasKey(name) || isForeachReferenceKey(name) || isSharedCellKey(name) || isValueStateKey(name) || isKeptKey(name)
 }

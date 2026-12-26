@@ -930,6 +930,10 @@ func (a *Analyzer) absorb(dst, src *scope) {
 	a.shareExclusions(dst, src)
 	a.joinReferences(dst, src)
 	dst.setters = a.joinSetters(dst, src)
+	if a.followsValues() {
+		dst.closeLinks(src)
+		src.closeLinks(dst)
+	}
 	j := a.pairUp(dst, src)
 	a.joinLinks(j)
 	dst.facts = a.joinFacts(dst, src)
@@ -974,7 +978,7 @@ func (a *Analyzer) absorb(dst, src *scope) {
 		case !v.joinsAlone():
 			continue
 		default:
-			v.maybe = true
+			v.maybe, v.partly = true, v.partly || isLinkKey(v.name)
 		}
 		kept = append(kept, v)
 	}
@@ -988,7 +992,7 @@ func (a *Analyzer) absorb(dst, src *scope) {
 			v.typ, v.links = a.arena.Array(v.typ.Key(), v.typ.Value(), types.MaybeEmpty), noLinks
 			dst.vars = append(dst.vars, v)
 		case v.joinsAlone():
-			v.maybe, v.links = true, noLinks
+			v.maybe, v.partly, v.links = true, v.partly || isLinkKey(v.name), noLinks
 			dst.vars = append(dst.vars, v)
 		}
 	}
