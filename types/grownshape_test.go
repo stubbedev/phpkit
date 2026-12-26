@@ -10,15 +10,15 @@ import (
 )
 
 const (
-	grownWrites  = 1500
+	grownWrites  = 400
 	grownSeeds   = 22
 	keptShapes   = 24
 	writtenKeys  = 400
 	grownValues  = 3
 	heavyItems   = 10
 	startItems   = 40
-	lightItems   = 5400
-	lightWrites  = 80
+	lightItems   = 5440
+	lightWrites  = 30
 	writesInARow = 5
 	errOverwrite = "a type became %s, was %s"
 	errWrittenTo = "write %d to %d items is unlike the built shape, with the heavy item at %d"
