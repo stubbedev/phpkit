@@ -156,6 +156,7 @@ func appendIssues(lines []string, f codextest.File, issues []analyzer.Issue) []s
 func TestAnalyzer(t *testing.T) {
 	for _, c := range casefile.Fixed(t, configsFile, configFields) {
 		t.Run(c[0], func(t *testing.T) {
+			t.Parallel()
 			dir := filepath.Join(testdata, c[0])
 			cb, files := codextest.Load(t, dir)
 			cfg := configured(t, c[1], c[2], c[3])

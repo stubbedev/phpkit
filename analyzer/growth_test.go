@@ -247,6 +247,7 @@ func TestFactsThroughRepeatedStatementsGrowLinearly(t *testing.T) {
 	source := growthTemplate(t)
 	for _, c := range casefile.Fixed(t, growthCases, 2) {
 		t.Run(c[0], func(t *testing.T) {
+			t.Parallel()
 			once, twice := factsThroughBranches(t, source, c[1], growthRepeats), factsThroughBranches(t, source, c[1], 2*growthRepeats)
 			if twice > growthLimit*once {
 				t.Errorf(errGrowth, growthRepeats, once, 2*growthRepeats, twice)
@@ -439,6 +440,7 @@ func straightGrowsLinearly(t *testing.T, cases string, cfg analyzer.Config, repe
 	most := straightScale * repeats
 	for _, c := range casefile.Fixed(t, cases, 6) {
 		t.Run(c[0], func(t *testing.T) {
+			t.Parallel()
 			few, many := straightWork(t, cfg, c, repeats), straightWork(t, cfg, c, most)
 			sought, faster := c[3], c[5]
 			times, err := strconv.Atoi(c[4])
