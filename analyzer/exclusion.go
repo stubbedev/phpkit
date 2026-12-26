@@ -123,15 +123,23 @@ func (a *Analyzer) guardExclusions(own, other *scope) {
 		}
 	}
 	for _, v := range own.vars {
-		if v.path && isExclusionKey(v.name) && a.relatesExcluded(other, v.name, v.typ, types.AlwaysTruthy) {
+		if v.path && isExclusionKey(v.name) && a.onlyExcluded(other, v.name, v.typ) {
 			a.guards = append(a.guards, guard{subject: v.name, typ: v.typ})
 		}
 	}
 }
 
-func (a *Analyzer) relatesExcluded(s *scope, key string, excluded types.Type, truth types.Truth) bool {
+func (a *Analyzer) knownBeside(s *scope, key string) (types.Type, bool) {
 	held, ok := s.get(exclusionPath(key))
-	return ok && !held.maybe && a.known(held.typ) && a.relation(held.typ, excluded) == truth
+	if !ok || held.maybe || !a.known(held.typ) {
+		return types.Type{}, false
+	}
+	return a.exact(held.typ), true
+}
+
+func (a *Analyzer) onlyExcluded(s *scope, key string, excluded types.Type) bool {
+	held, ok := a.knownBeside(s, key)
+	return ok && a.check.Contains(excluded, held)
 }
 
 func (a *Analyzer) shareExclusions(dst, src *scope) {
@@ -141,7 +149,10 @@ func (a *Analyzer) shareExclusions(dst, src *scope) {
 
 func (a *Analyzer) takeExclusions(to, from *scope) {
 	for _, v := range from.vars {
-		if v.path && isExclusionKey(v.name) && to.find(v.name) < 0 && a.relatesExcluded(to, v.name, v.typ, types.AlwaysFalsy) {
+		if !v.path || !isExclusionKey(v.name) || to.find(v.name) >= 0 {
+			continue
+		}
+		if held, ok := a.knownBeside(to, v.name); ok && a.relation(held, v.typ) == types.AlwaysFalsy {
 			to.vars = append(to.vars, v)
 		}
 	}

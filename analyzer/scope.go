@@ -775,7 +775,7 @@ func (a *Analyzer) joinFacts(own, other *scope) []fact {
 }
 
 func (a *Analyzer) outlivesJoin(f fact, held, other *scope) bool {
-	if isExclusionKey(f.subject) && a.relatesExcluded(other, f.subject, f.guard, types.AlwaysTruthy) {
+	if isExclusionKey(f.subject) && a.onlyExcluded(other, f.subject, f.guard) {
 		return true
 	}
 	if a.givenBy(f, other) {
