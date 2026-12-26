@@ -3201,10 +3201,12 @@ func (a *Analyzer) closure(c ast.Closure, s *scope, reading rereadAt) types.Type
 	a.closureReturn = types.Type{}
 	mark := len(a.declared)
 	defer func() { a.declared = a.declared[:mark] }()
+	made := a.takeMade()
+	defer func() { a.made = made }()
 	refs := a.capturedReferences(c, s)
 	pass := func() (valued, []valued) {
 		a.closureParams = expected
-		return a.closurePass(c, s, closing{this: this, bound: bound, refs: refs, sent: sent})
+		return a.closurePass(c, s, closing{this: this, bound: bound, refs: refs, sent: sent, made: made})
 	}
 	var priced types.Type
 	if len(refs) > 0 {
@@ -3299,6 +3301,7 @@ type closing struct {
 	bound bool
 	refs  []written
 	sent  types.Type
+	made  []madeCapture
 }
 
 func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (valued, []valued) {
@@ -3313,7 +3316,7 @@ func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (valued, []v
 			continue
 		}
 		name := ast.VariableName(a.src.Text, use.Var())
-		if v, ok := s.get(name); ok {
+		if v, ok := capturedAt(cl.made, name, s); ok {
 			if v.maybe {
 				a.report(named(PossiblyUndefinedVariable, use.Var().Span(), name))
 			}
@@ -3328,6 +3331,7 @@ func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (valued, []v
 	}
 	inner.copyFacts(s)
 	inner.copyLinks(s)
+	inner.restoreMade(cl.made)
 	for _, ref := range cl.refs {
 		inner.set(ref.variable, ref.valued)
 	}
@@ -3442,6 +3446,9 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 	inner.exited = false
 	inner.shareReferences(nil)
 	inner.forgetStatics()
+	made := a.takeMade()
+	defer func() { a.made = made }()
+	inner.restoreMade(made)
 	switch {
 	case f.Static():
 		inner.unset(token.TextThis)

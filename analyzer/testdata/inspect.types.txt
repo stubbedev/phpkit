@@ -9671,6 +9671,497 @@ keysort.php:20:5 unread-variable variable $d is never read
 20:5 scope $class: KeywordClasses\Resource, $listed: list<KeywordClasses\Resource>, $either: KeywordClasses\Resource|null, $handle: resource, $number: float|int, $boolean: bool
 keywordclasses.php:18:1 missing-iterable-value-type KeywordClasses\kinds return type with no value type in iterable type array
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+7:33 enforced private \Closure $made
+7:57 enforced public mixed $later
+13:17 $this => $this(Inspect\LambdaMade\Holder)
+13:17 $this->made => Closure
+13:17 enforced $this->made
+13:16 ($this->made)() => mixed
+13:9 scope $this: $this(Inspect\LambdaMade\Holder)
+16:28 enforced callable $made
+16:44 enforced mixed $later
+18:16 $made => callable
+18:16 $made() => mixed
+18:9 scope $this: $this(Inspect\LambdaMade\Holder), $made: callable, $later: mixed
+21:34 enforced callable $made
+21:50 enforced mixed $later
+23:16 $made => callable
+23:16 $made() => mixed
+23:9 scope $made: callable, $later: mixed
+27:14 enforced callable $made
+27:30 enforced mixed $later = null
+29:12 $made => callable
+29:12 $made() => mixed
+29:5 scope $made: callable, $later: mixed
+33:32 enforced mixed $later
+35:12 $made => array<callable>
+35:18 0 => 0
+35:12 $made[0] => callable
+35:12 $made[0]() => mixed
+35:5 scope $made: array<callable>, $later: mixed
+38:18 enforced int $x
+41:21 $x => int
+41:9 $assigned = $x => int
+41:9 scope $x: int
+40:9 function () use ($x) {
+        $assigned = $x;
+    } => pure-Closure(): void
+42:13 'text' => 'text'
+42:8 $x = 'text' => 'text'
+40:5 run(function () use ($x) {
+        $assigned = $x;
+    }, $x = 'text') => mixed
+40:5 enforced run(function () use ($x) {
+        $assigned = $x;
+    }, $x = 'text')
+40:5 scope $x: int
+44:18 $x => 'text'
+44:9 $again = $x => 'text'
+44:9 scope $x: 'text'
+43:9 function () use ($x) {
+        $again = $x;
+    } => pure-Closure(): void
+45:8 $x => 'text'
+43:5 run(function () use ($x) {
+        $again = $x;
+    }, $x) => mixed
+43:5 enforced run(function () use ($x) {
+        $again = $x;
+    }, $x)
+43:5 scope $x: 'text'
+46:21 1.5 => 1.5
+46:16 $x = 1.5 => 1.5
+47:19 $x => 1.5
+47:9 $behind = $x => 1.5
+47:9 scope $x: 1.5
+46:32 function () use ($x) {
+        $behind = $x;
+    } => pure-Closure(): void
+46:5 run(later: $x = 1.5, made: function () use ($x) {
+        $behind = $x;
+    }) => mixed
+46:5 enforced run(later: $x = 1.5, made: function () use ($x) {
+        $behind = $x;
+    })
+46:5 scope $x: 'text'
+51:17 enforced int $x
+51:25 enforced int $y
+53:46 $x => int
+53:37 $inner = $x => int
+53:36 [$inner = $x] => array{int}
+53:21 fn(): array => [$inner = $x] => pure-Closure(): array{int}
+53:56 'text' => 'text'
+53:51 $x = 'text' => 'text'
+53:17 run(fn(): array => [$inner = $x], $x = 'text') => mixed
+53:17 enforced run(fn(): array => [$inner = $x], $x = 'text')
+53:5 $assigned = run(fn(): array => [$inner = $x], $x = 'text') => mixed
+53:5 scope $x: int, $y: int
+54:60 $y => int
+54:51 $inner = $y => int
+54:50 [$inner = $y] => array{int}
+54:35 fn(): array => [$inner = $y] => pure-Closure(): array{int}
+54:34 (fn(): array => [$inner = $y])() => array{int}
+54:19 fn(): array => (fn(): array => [$inner = $y])() => pure-Closure(): array{int}
+54:68 $y => int
+54:74 'text' => 'text'
+54:68 $y .= 'text' => lowercase-string&non-falsy-string
+54:15 run(fn(): array => (fn(): array => [$inner = $y])(), $y .= 'text') => mixed
+54:15 enforced run(fn(): array => (fn(): array => [$inner = $y])(), $y .= 'text')
+54:5 $nested = run(fn(): array => (fn(): array => [$inner = $y])(), $y .= 'text') => mixed
+54:5 scope $x: 'text', $y: int, $assigned: mixed
+57:22 enforced int $stepped
+57:36 enforced string $matched
+57:53 enforced int $referred
+57:68 enforced int $extracted
+57:84 enforced int $listed
+60:19 $stepped => int
+60:9 $before = $stepped => int
+60:9 scope $stepped: int
+59:9 function () use ($stepped) {
+        $before = $stepped;
+    } => pure-Closure(): void
+61:19 $stepped => int
+61:30 4 => 4
+61:19 $stepped / 4 => __benevolent<float|int>
+61:8 $stepped = $stepped / 4 => __benevolent<float|int>
+59:5 run(function () use ($stepped) {
+        $before = $stepped;
+    }, $stepped = $stepped / 4) => mixed
+59:5 enforced run(function () use ($stepped) {
+        $before = $stepped;
+    }, $stepped = $stepped / 4)
+59:5 scope $stepped: int, $matched: string, $referred: int, $extracted: int, $listed: int
+63:19 $matched => string
+63:9 $before = $matched => string
+63:9 scope $matched: string
+62:9 function () use ($matched) {
+        $before = $matched;
+    } => pure-Closure(): void
+64:19 '/t/' => '/t/'
+64:26 'text' => 'text'
+64:34 $matched => string
+64:8 preg_match('/t/', 'text', $matched) => 0|1|false
+62:5 run(function () use ($matched) {
+        $before = $matched;
+    }, preg_match('/t/', 'text', $matched)) => mixed
+62:5 enforced run(function () use ($matched) {
+        $before = $matched;
+    }, preg_match('/t/', 'text', $matched))
+62:5 scope $stepped: __benevolent<float|int>, $matched: string, $referred: int, $extracted: int, $listed: int
+66:19 $referred => int
+66:9 $before = $referred => int
+66:9 scope $referred: int
+65:9 function () use ($referred) {
+        $before = $referred;
+    } => pure-Closure(): void
+68:21 'text' => 'text'
+68:9 $referred = 'text' => 'text'
+68:9 scope $referred: 'text'|int
+67:9 function () use (&$referred) {
+        $referred = 'text';
+    } => Closure(): void
+67:8 (function () use (&$referred) {
+        $referred = 'text';
+    })() => void
+65:5 run(function () use ($referred) {
+        $before = $referred;
+    }, (function () use (&$referred) {
+        $referred = 'text';
+    })()) => mixed
+65:5 enforced run(function () use ($referred) {
+        $before = $referred;
+    }, (function () use (&$referred) {
+        $referred = 'text';
+    })())
+65:5 scope $stepped: __benevolent<float|int>, $matched: array{}|array{non-empty-string}, $referred: int, $extracted: int, $listed: int
+71:19 $extracted => int
+71:9 $before = $extracted => int
+71:9 scope $extracted: int
+70:9 function () use ($extracted) {
+        $before = $extracted;
+    } => pure-Closure(): void
+72:17 'extracted' => 'extracted'
+72:32 'text' => 'text'
+72:16 ['extracted' => 'text'] => array{extracted: 'text'}
+72:8 extract(['extracted' => 'text']) => int<0, max>
+70:5 run(function () use ($extracted) {
+        $before = $extracted;
+    }, extract(['extracted' => 'text'])) => mixed
+70:5 enforced run(function () use ($extracted) {
+        $before = $extracted;
+    }, extract(['extracted' => 'text']))
+70:5 scope $stepped: __benevolent<float|int>, $matched: array{}|array{non-empty-string}, $referred: 'text'|int, $extracted: int, $listed: int
+74:19 $listed => int
+74:9 $before = $listed => int
+74:9 scope $listed: int
+73:9 function () use ($listed) {
+        $before = $listed;
+    } => pure-Closure(): void
+75:9 $listed => 'text'
+75:8 [$listed] => array{'text'}
+75:21 'text' => 'text'
+75:20 ['text'] => array{'text'}
+75:8 [$listed] = ['text'] => array{'text'}
+73:5 run(function () use ($listed) {
+        $before = $listed;
+    }, [$listed] = ['text']) => mixed
+73:5 enforced run(function () use ($listed) {
+        $before = $listed;
+    }, [$listed] = ['text'])
+73:5 scope $stepped: __benevolent<float|int>, $matched: array{}|array{non-empty-string}, $referred: 'text'|int, $extracted: 'text', $listed: int
+78:17 enforced int $x
+80:15 $x => int
+80:5 $alias = &$x => int
+80:5 scope $x: int
+82:19 $x => int
+82:9 $before = $x => int
+82:9 scope $x: int, $alias: int
+83:17 $alias => int
+83:9 $same = $alias => int
+83:9 scope $x: int, $alias: int, $before: int
+81:9 function () use ($x, $alias) {
+        $before = $x;
+        $same = $alias;
+    } => pure-Closure(): void
+84:17 'text' => 'text'
+84:8 $alias = 'text' => 'text'
+81:5 run(function () use ($x, $alias) {
+        $before = $x;
+        $same = $alias;
+    }, $alias = 'text') => mixed
+81:5 enforced run(function () use ($x, $alias) {
+        $before = $x;
+        $same = $alias;
+    }, $alias = 'text')
+81:5 scope $x: int, $alias: int
+85:14 $x => 'text'
+85:5 $after = $x => 'text'
+85:5 scope $x: 'text', $alias: 'text'
+88:15 enforced ?array $items
+90:15 $items => array|null
+90:22 'key' => 'key'
+90:15 $items['key'] => mixed
+90:9 isset($items['key']) => bool
+91:37 $items => array
+91:44 'key' => 'key'
+91:37 $items['key'] => nonnull
+91:29 $item = $items['key'] => nonnull
+91:28 [$item = $items['key']] => array{nonnull}
+91:13 fn(): array => [$item = $items['key']] => pure-Closure(): array{nonnull}
+91:59 $items => array
+91:53 count($items) => int<0, max>
+91:9 run(fn(): array => [$item = $items['key']], count($items)) => mixed
+91:9 enforced run(fn(): array => [$item = $items['key']], count($items))
+91:9 scope $items: array
+91:9 paths $items['key']: nonnull
+90:31 scope $items: array
+90:31 paths $items['key']: nonnull
+90:5 scope $items: array|null
+95:17 enforced int $method
+95:30 enforced int $static
+95:43 enforced int $made
+95:54 enforced int $mapped
+95:67 enforced int $listed
+95:80 enforced int $first
+98:19 $made => int
+98:9 $before = $made => int
+98:9 scope $made: int
+97:26 function () use ($made) {
+        $before = $made;
+    } => pure-Closure(): void
+99:16 'text' => 'text'
+99:8 $made = 'text' => 'text'
+97:15 new Holder(function () use ($made) {
+        $before = $made;
+    }, $made = 'text') => Inspect\LambdaMade\Holder
+97:5 $holder = new Holder(function () use ($made) {
+        $before = $made;
+    }, $made = 'text') => Inspect\LambdaMade\Holder
+97:5 scope $method: int, $static: int, $made: int, $mapped: int, $listed: int, $first: int
+100:5 $holder => Inspect\LambdaMade\Holder
+100:5 $holder->called() => mixed
+100:5 enforced $holder->called()
+100:5 scope $method: int, $static: int, $made: 'text', $mapped: int, $listed: int, $first: int, $holder: Inspect\LambdaMade\Holder
+101:5 $holder => Inspect\LambdaMade\Holder
+102:19 $method => int
+102:9 $before = $method => int
+102:9 scope $method: int
+101:21 function () use ($method) {
+        $before = $method;
+    } => pure-Closure(): void
+103:18 'text' => 'text'
+103:8 $method = 'text' => 'text'
+101:5 $holder->method(function () use ($method) {
+        $before = $method;
+    }, $method = 'text') => mixed
+101:5 enforced $holder->method(function () use ($method) {
+        $before = $method;
+    }, $method = 'text')
+101:5 scope $method: int, $static: int, $made: 'text', $mapped: int, $listed: int, $first: int, $holder: Inspect\LambdaMade\Holder
+105:19 $static => int
+105:9 $before = $static => int
+105:9 scope $static: int
+104:19 function () use ($static) {
+        $before = $static;
+    } => pure-Closure(): void
+106:18 'text' => 'text'
+106:8 $static = 'text' => 'text'
+104:5 Holder::named(function () use ($static) {
+        $before = $static;
+    }, $static = 'text') => mixed
+104:5 enforced Holder::named(function () use ($static) {
+        $before = $static;
+    }, $static = 'text')
+104:5 scope $method: 'text', $static: int, $made: 'text', $mapped: int, $listed: int, $first: int, $holder: Inspect\LambdaMade\Holder
+108:19 $mapped => int
+108:9 $before = $mapped => int
+108:9 scope $mapped: 'text', $each: 'text'
+107:15 function (string $each) use ($mapped) {
+        $before = $mapped;
+    } => pure-Closure(string $each): void
+109:19 'text' => 'text'
+109:9 $mapped = 'text' => 'text'
+109:8 [$mapped = 'text'] => array{'text'}
+107:5 array_map(function (string $each) use ($mapped) {
+        $before = $mapped;
+    }, [$mapped = 'text']) => array{void}
+107:5 scope $method: 'text', $static: 'text', $made: 'text', $mapped: int, $listed: int, $first: int, $holder: Inspect\LambdaMade\Holder
+111:19 $listed => int
+111:9 $before = $listed => int
+111:9 scope $listed: int
+110:15 function () use ($listed) {
+        $before = $listed;
+    } => pure-Closure(): void
+110:14 [function () use ($listed) {
+        $before = $listed;
+    }] => array{pure-Closure(): void}
+112:19 'text' => 'text'
+112:9 $listed = 'text' => 'text'
+110:5 runFirst([function () use ($listed) {
+        $before = $listed;
+    }], $listed = 'text') => mixed
+110:5 enforced runFirst([function () use ($listed) {
+        $before = $listed;
+    }], $listed = 'text')
+110:5 scope $method: 'text', $static: 'text', $made: 'text', $mapped: 'text', $listed: int, $first: int, $holder: Inspect\LambdaMade\Holder
+113:15 $first => int
+114:19 $first => int
+114:9 $before = $first => int
+114:9 scope $first: int
+113:23 function () use ($first) {
+        $before = $first;
+    } => pure-Closure(): void
+115:17 'text' => 'text'
+115:8 $first = 'text' => 'text'
+113:14 [$first, function () use ($first) {
+        $before = $first;
+    }, $first = 'text'] => array{int, pure-Closure(): void, 'text'}
+115:25 1 => 1
+113:14 [$first, function () use ($first) {
+        $before = $first;
+    }, $first = 'text'][1] => pure-Closure(): void
+113:14 offset exists [$first, function () use ($first) {
+        $before = $first;
+    }, $first = 'text'][1]
+113:14 [$first, function () use ($first) {
+        $before = $first;
+    }, $first = 'text'][1] instanceof \Closure => true
+115:78 $first => 'text'
+115:67 $changed = $first => 'text'
+115:66 [$changed = $first] => array{'text'}
+115:51 fn(): array => [$changed = $first] => pure-Closure(): array{'text'}
+115:50 [fn(): array => [$changed = $first]] => array{pure-Closure(): array{'text'}}
+115:89 [] => array{}
+113:14 [$first, function () use ($first) {
+        $before = $first;
+    }, $first = 'text'][1] instanceof \Closure ? [fn(): array => [$changed = $first]] : [] => array{pure-Closure(): array{'text'}}
+115:102 1.5 => 1.5
+115:93 $first = 1.5 => 1.5
+113:5 runFirst([$first, function () use ($first) {
+        $before = $first;
+    }, $first = 'text'][1] instanceof \Closure ? [fn(): array => [$changed = $first]] : [], $first = 1.5) => mixed
+113:5 enforced runFirst([$first, function () use ($first) {
+        $before = $first;
+    }, $first = 'text'][1] instanceof \Closure ? [fn(): array => [$changed = $first]] : [], $first = 1.5)
+113:5 scope $method: 'text', $static: 'text', $made: 'text', $mapped: 'text', $listed: 'text', $first: int, $holder: Inspect\LambdaMade\Holder
+118:22 enforced int $x
+121:18 $x => 'text'
+121:9 $later = $x => 'text'
+121:9 scope $x: 'text'
+120:9 function () use (&$x) {
+        $later = $x;
+    } => Closure(): void
+122:13 'text' => 'text'
+122:8 $x = 'text' => 'text'
+120:5 run(function () use (&$x) {
+        $later = $x;
+    }, $x = 'text') => mixed
+120:5 enforced run(function () use (&$x) {
+        $later = $x;
+    }, $x = 'text')
+120:5 scope $x: int
+125:18 enforced int $x
+127:17 $x => int
+127:35 1 => 1
+127:22 fn(): int => 1 => pure-Closure(): 1
+127:52 2 => 2
+127:39 fn(): int => 2 => pure-Closure(): 2
+127:17 $x ? fn(): int => 1 : fn(): int => 2 => (pure-Closure(): 1)|(pure-Closure(): 2)
+127:60 null => null
+127:55 $x = null => null
+127:13 run($x ? fn(): int => 1 : fn(): int => 2, $x = null) => mixed
+127:13 enforced run($x ? fn(): int => 1 : fn(): int => 2, $x = null)
+127:5 $held = run($x ? fn(): int => 1 : fn(): int => 2, $x = null) => mixed
+127:5 scope $x: int
+130:9 5 => 5
+130:1 byValue(5) => void
+130:1 enforced byValue(5)
+130:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+131:8 5 => 5
+131:11 6 => 6
+131:1 arrows(5, 6) => void
+131:1 enforced arrows(5, 6)
+131:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+132:13 5 => 5
+132:16 'text' => 'text'
+132:24 5 => 5
+132:27 5 => 5
+132:30 5 => 5
+132:1 otherWrites(5, 'text', 5, 5, 5) => void
+132:1 enforced otherWrites(5, 'text', 5, 5, 5)
+132:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+133:8 5 => 5
+133:1 shared(5) => void
+133:1 enforced shared(5)
+133:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+134:7 'key' => 'key'
+134:16 1 => 1
+134:6 ['key' => 1] => array{key: 1}
+134:1 kept(['key' => 1]) => void
+134:1 enforced kept(['key' => 1])
+134:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+135:8 1 => 1
+135:11 2 => 2
+135:14 3 => 3
+135:17 4 => 4
+135:20 5 => 5
+135:23 6 => 6
+135:1 places(1, 2, 3, 4, 5, 6) => void
+135:1 enforced places(1, 2, 3, 4, 5, 6)
+135:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+136:13 5 => 5
+136:1 byReference(5) => void
+136:1 enforced byReference(5)
+136:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+137:9 5 => 5
+137:1 decided(5) => void
+137:1 enforced decided(5)
+137:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+lambdamade.php:27:36 unused-local-parameter Inspect\LambdaMade\run never uses its parameter $later
+lambdamade.php:33:38 unused-local-parameter Inspect\LambdaMade\runFirst never uses its parameter $later
+lambdamade.php:41:9 unread-variable variable $assigned is never read
+lambdamade.php:44:9 unread-variable variable $again is never read
+lambdamade.php:47:9 unread-variable variable $behind is never read
+lambdamade.php:53:5 unread-variable variable $assigned is never read
+lambdamade.php:53:37 unread-variable variable $inner is never read
+lambdamade.php:53:51 unused-assignment value assigned to $x is never read
+lambdamade.php:54:5 unread-variable variable $nested is never read
+lambdamade.php:54:51 unread-variable variable $inner is never read
+lambdamade.php:54:68 unused-assignment value assigned to $y is never read
+lambdamade.php:60:9 unread-variable variable $before is never read
+lambdamade.php:63:9 unread-variable variable $before is never read
+lambdamade.php:67:8 void-result-used the result of function () use (&$referred) {
+        $referred = 'text';
+    } is used, but it returns void
+lambdamade.php:66:9 unread-variable variable $before is never read
+lambdamade.php:71:9 unread-variable variable $before is never read
+lambdamade.php:74:9 unread-variable variable $before is never read
+lambdamade.php:75:9 unused-assignment value assigned to $listed is never read
+lambdamade.php:82:9 unread-variable variable $before is never read
+lambdamade.php:83:9 unread-variable variable $same is never read
+lambdamade.php:85:5 unread-variable variable $after is never read
+lambdamade.php:88:1 missing-iterable-value-type Inspect\LambdaMade\kept has parameter $items with no value type in iterable type array
+lambdamade.php:91:29 unread-variable variable $item is never read
+lambdamade.php:98:9 unread-variable variable $before is never read
+lambdamade.php:102:9 unread-variable variable $before is never read
+lambdamade.php:105:9 unread-variable variable $before is never read
+lambdamade.php:108:9 unread-variable variable $before is never read
+lambdamade.php:111:9 unread-variable variable $before is never read
+lambdamade.php:114:9 unread-variable variable $before is never read
+lambdamade.php:113:14 redundant-condition [$first, function () use ($first) {
+        $before = $first;
+    }, $first = 'text'][1] instanceof \Closure is always true
+lambdamade.php:99:8 unused-assignment value assigned to $made is never read
+lambdamade.php:103:8 unused-assignment value assigned to $method is never read
+lambdamade.php:106:8 unused-assignment value assigned to $static is never read
+lambdamade.php:109:9 unused-assignment value assigned to $mapped is never read
+lambdamade.php:112:9 unused-assignment value assigned to $listed is never read
+lambdamade.php:115:67 unread-variable variable $changed is never read
+lambdamade.php:115:93 unused-assignment value assigned to $first is never read
+lambdamade.php:121:9 unread-variable variable $later is never read
+lambdamade.php:127:5 unread-variable variable $held is never read
+lambdamade.php:127:55 unused-assignment value assigned to $x is never read
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 12:23 $this => $this(Inspect\Language\Status)
 13:13 self::On => Inspect\Language\Status::On
 13:25 'on' => 'on'

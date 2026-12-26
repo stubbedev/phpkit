@@ -73,6 +73,8 @@ type Analyzer struct {
 	closureThis     types.Type
 	closureScope    codex.Class
 	closureParams   []types.Type
+	made            []madeCapture
+	madeCaptures    []madeCapture
 	closurePlace    lambdaPlace
 	itemPlace       lambdaPlace
 	closureReturn   types.Type

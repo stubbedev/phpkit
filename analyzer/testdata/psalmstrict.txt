@@ -1417,6 +1417,9 @@ refusedvalues.php:143:10 mixed-conversion echo cannot convert mixed
 refusedvalues.php:144:14 invalid-argument argument $x of RefusedValues\takesTwo expects DateTime, mixed given
 refusedvalues.php:145:10 mixed-method-call method format() called on mixed
 refusedvalues.php:145:10 mixed-conversion echo cannot convert mixed
+refusedvalues.php:150:14 invalid-argument argument $x of RefusedValues\takesTwo expects DateTime, mixed given
+refusedvalues.php:151:10 invalid-method-call method format() called on 1
+refusedvalues.php:151:10 mixed-conversion echo cannot convert mixed
 refusedvaluesstrict.php:13:14 invalid-argument argument $x of RefusedValues\Strict\takesInt expects int, mixed given
 refusedvaluesstrict.php:16:16 invalid-argument argument $x of RefusedValues\Strict\takesFloat expects float, mixed given
 refusedvaluesstrict.php:18:14 possibly-invalid-argument argument $x of RefusedValues\Strict\takesInt expects int, float|int given

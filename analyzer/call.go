@@ -38,6 +38,8 @@ type argument struct {
 	variable   string
 	entries    int
 	shared     bool
+	deferred   bool
+	made       captureRange
 }
 
 func (g argument) inferred() types.Type {
@@ -356,7 +358,8 @@ func (a *Analyzer) arguments(list ast.ArgList, s *scope, d declared) []argument 
 	}
 	handed := a.handed
 	a.handed = handedOver
-	defer func() { a.handed = handed }()
+	captured := len(a.madeCaptures)
+	defer func() { a.handed, a.madeCaptures = handed, a.madeCaptures[:captured] }()
 	lambdas := false
 	for i, arg := range list.Args().All() {
 		at := argument{unpack: arg.Unpack(), span: arg.Span(), value: arg.Value()}
@@ -365,16 +368,17 @@ func (a *Analyzer) arguments(list ast.ArgList, s *scope, d declared) []argument 
 		}
 		a.noteArgument(d, i, arg)
 		literal := !arg.Unpack() && holdsLambda(arg.Value())
-		switch {
-		case isLambda(arg.Value()):
-			lambdas, at.lambda = true, true
-		case literal && onlyLambdas(arg.Value()):
-			lambdas = true
-		case !literal:
+		at.lambda = isLambda(arg.Value())
+		if at.lambda || literal && onlyLambdas(arg.Value()) {
+			at.made = a.capturesMade(d, list.Args(), i, s)
+			at.deferred = arg.Value().Kind() != ast.KindTernary || at.made.empty()
+		}
+		lambdas = lambdas || at.deferred
+		if !at.deferred && !literal {
 			a.argument(&at, arg, i, s, d)
 		}
 		a.argBuf = append(a.argBuf, at)
-		if literal && !onlyLambdas(arg.Value()) {
+		if literal && !at.deferred {
 			a.lambdaLiteral(d, i, a.argBuf[mark:], s)
 		}
 	}
@@ -384,10 +388,13 @@ func (a *Analyzer) arguments(list ast.ArgList, s *scope, d declared) []argument 
 		return args
 	}
 	for i, arg := range list.Args().All() {
-		if !isLambda(arg.Value()) {
-			if !arg.Unpack() && onlyLambdas(arg.Value()) {
-				a.lambdaLiteral(d, i, args, s)
-			}
+		if !args[i].deferred {
+			continue
+		}
+		a.made = a.madeCaptures[args[i].made.from:args[i].made.to]
+		if !args[i].lambda {
+			a.lambdaLiteral(d, i, args, s)
+			a.made = nil
 			continue
 		}
 		params := a.expectedParams(d, i, args, s)
@@ -397,7 +404,7 @@ func (a *Analyzer) arguments(list ast.ArgList, s *scope, d declared) []argument 
 		if arg.Value().Kind() == ast.KindClosure {
 			args[i].priced = a.closurePriced
 		}
-		a.closureParams, a.closurePlace, a.closurePriced = nil, lambdaPlace{}, types.Type{}
+		a.closureParams, a.closurePlace, a.closurePriced, a.made = nil, lambdaPlace{}, types.Type{}, nil
 	}
 	return args
 }

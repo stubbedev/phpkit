@@ -86,31 +86,16 @@ func coercesScalars(native types.Type) bool {
 // writesLater tells whether an argument evaluated after the variable may write it.
 func (a *Analyzer) writesLater(args []argument, name string) bool {
 	return slices.ContainsFunc(args, func(arg argument) bool {
-		return !isRead(arg.value) && a.mayWriteWithin(arg.value.Node(), name)
+		if isRead(arg.value) {
+			return false
+		}
+		var b laterWrites
+		a.gatherWrites(arg.value.Node(), &b)
+		return b.open || slices.Contains(b.written, name) || slices.Contains(b.passed, name)
 	})
 }
 
 func isRead(e ast.Expr) bool { return e.Kind() == ast.KindVariable || e.Kind() == ast.KindLiteral }
-
-func (a *Analyzer) mayWriteWithin(within ast.Node, name string) bool {
-	found := false
-	write := func(target ast.Expr) {
-		v, ok := dimRoot(target)
-		found = found || ok && ast.VariableName(a.src.Text, v) == name
-	}
-	ast.Walk(within, func(n ast.Node) bool {
-		switch n.Kind() {
-		case ast.KindInclude, ast.KindEval:
-			found = true
-		case ast.KindArg:
-			write(ast.Narrow[ast.Arg](n).Value())
-		default:
-			codex.WriteTargets(n, write)
-		}
-		return !found
-	})
-	return found
-}
 
 func runsDeclared(d declared) bool {
 	named := d.kind == StaticCall || constructor(d.member)

@@ -144,3 +144,9 @@ function writtenLater(mixed $stepped, mixed $referred): void
     takesTwo($referred, replacedByReference($referred));
     echo $referred->format('Y');
 }
+
+function extractedLater(mixed $extracted): void
+{
+    takesTwo($extracted, extract(['extracted' => 1]));
+    echo $extracted->format('Y');
+}

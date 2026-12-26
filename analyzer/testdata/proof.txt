@@ -871,6 +871,14 @@ keycallbacks.php:40:164 missing-throws-docblock KeyCallbacks\walkedByHeld can th
 keycallbacks.php:42:230 missing-throws-docblock KeyCallbacks\walkedByEither can throw Exception, which it does not declare
 keycallbacks.php:44:82 missing-throws-docblock KeyCallbacks\walkedInLoop can throw Exception, which it does not declare
 keycallbacks.php:48:145 missing-throws-docblock KeyCallbacks\walkHeld can throw Exception, which it does not declare
+lambdamade.php:9:5 unproven-call nothing shows that Closure accepts these arguments
+lambdamade.php:15:26 undefined-variable variable $late is not defined
+lambdamade.php:16:22 undefined-variable variable $late is not defined
+lambdamade.php:18:33 undefined-variable variable $other is not defined
+lambdamade.php:17:8 unused-assignment value assigned to $late is never read
+lambdamade.php:18:42 unused-assignment value assigned to $other is never read
+lambdamade.php:30:15 unused-assignment value assigned to $value is never read
+lambdamade.php:37:15 unused-assignment value assigned to $value is never read
 lambdathrows.php:5:42 missing-throws-docblock LambdaThrows\closures can throw TypeError, which it does not declare
 lambdathrows.php:13:33 missing-throws-docblock LambdaThrows\Hooked::x can throw Error, which it does not declare
 lambdathrows.php:18:10 uncaught-error Error can be thrown here, and nothing catches or declares it
