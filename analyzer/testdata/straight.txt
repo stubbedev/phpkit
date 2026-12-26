@@ -1,4 +1,4 @@
-# name source statement sought times faster: /* repeated */ stands for the repetitions of the statement, @ for the number of one and ~ for the one before
+# name source statement sought times faster: /* repeated */ stands for the repetitions of the statement, @ for the number of one and ~ for the one before; a statement of several parts, with that text between them, is repeated in as many places
 # each repetition looks at what is sought so many times at least, and nothing is looked at more often as the code grows, but for what still grows faster
 variables `<?php function f(int $n): void { /* repeated */ }` `$v@ = $n + @;` names 1 -
 chain `<?php function f(int $v0): void { /* repeated */ }` `$v@ = $v~ + 1;` names 1 -
@@ -13,8 +13,8 @@ promoted `<?php class A { public function __construct(/* repeated */ private int
 methods `<?php class A { public function m0(int $x): int { return $x; } /* repeated */ }` `public function m@(int $x): int { return $this->m~($x); }` methods 1 -
 privates `<?php class A { private function m0(int $x): int { return $x; } /* repeated */ }` `private function m@(int $x): int { return $this->m~($x); }` methods 1 -
 properties `<?php class A { /* repeated */ }` `private int $p@ = 1; public function g@(): int { return $this->p@; }` members 2 -
-keys `<?php function f(int $n): array { $r = []; /* repeated */ return $r; }` `$r['k@'] = $n;` names 1 -
-keysread `<?php function f(int $n): array { $r = []; $m = 0; /* repeated */ return [$r, $m]; }` `$r['k@'] = $n; $m = $r['k~'] ?? 1;` names 1 -
+keys `<?php function f(int $n): array { $r = []; /* repeated */ return $r; }` `$r['k@'] = $n;` names 1 types
+keysread `<?php function f(int $n): array { $r = []; $m = 0; /* repeated */ return [$r, $m]; }` `$r['k@'] = $n; $m = $r['k~'] ?? 1;` names 1 types
 paths `<?php class A { public ?A $a = null; } function f(A $o): void { /* repeated */ }` `$o@ = new A; $o@->a = $o;` names 1 -
 returns `<?php function f(int $n): int { /* repeated */ return $n; }` `$v@ = $n; if ($n === @) { return $v@; }` names 1 -
 references `<?php function f(array $a, int $n): array { /* repeated */ return $a; }` `$r@ = &$a['k@'];` references 1 -
@@ -27,3 +27,7 @@ heldreferences `<?php function f(array $a, int $n): array { $r = &$a['k']; /* re
 branchreferences `<?php function f(array $a, int $n): array { /* repeated */ return $a; }` `$r@ = &$a['k@']; if ($n === @) { $n = 1; }` references 1 -
 appendedreferences `<?php function f(array $a, int $n): array { /* repeated */ return $a; }` `$v@ = $n; $a[] = &$v@;` names 1 -
 pathsread `<?php function f(array $a, int $n): array { /* repeated */ return $a; }` `$a['k@'] = $n; $v@ = $n;` names 1 -
+catches `<?php function g(int $n): void {} function f(int $n): int { try { g($n); return 0; } /* repeated */ return $n; }` `catch (E@ $e) { $n = @; }` names 1 -
+declaredcatches `<?php /* repeated */ function g(int $n): void {} function f(int $n): int { try { g($n); return 0; } /* repeated */ return $n; }` `class E@ extends Exception {}/* repeated */catch (E@ $e) { $n = @; }` classes 1 -
+thrownandcaught `<?php /* repeated */ /** @throws E1 @throws E2 */ function g(int $n): void {} function f(int $n): int { try { g($n); return 0; } /* repeated */ return $n; }` `class E@ extends Exception {}/* repeated */catch (E@ $e) { $n = @; }` classes 1 -
+finallycatches `<?php /* repeated */ function g(int $n): void {} function f(int $n): int { try { g($n); $n = 0; } /* repeated */ finally { g($n); } return $n; }` `class E@ extends Exception {}/* repeated */catch (E@ $e) { $n = @; }` classes 1 -

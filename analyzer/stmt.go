@@ -765,13 +765,14 @@ func (a *Analyzer) try(t ast.Try, s *scope) {
 	body := a.clone(s)
 	a.block(t.Body().Stmts(), body)
 	states := body
-	var dead unreachable
+	clauses := len(a.flow.dead)
 	if catching {
-		states, dead = a.leaveTry(t)
+		states = a.leaveTry(t)
 	}
-	after := a.clone(body)
+	joined := a.pile(nil, a.clone(body))
+	var live *scope
 	if finally {
-		a.absorbLive(a.flow.finals[len(a.flow.finals)-1].scope, body)
+		live = a.pile(nil, a.living(body))
 	}
 	for i, c := range t.Catches().All() {
 		branch := a.thrownFrom(s, body, states)
@@ -780,7 +781,7 @@ func (a *Analyzer) try(t ast.Try, s *scope) {
 			a.referenceAssigned(c.Var().Expr(), branch)
 			a.thisNamed(ast.VariableName(a.src.Text, c.Var()), useCaught, c.Var().Span())
 		}
-		if dead.has(i) {
+		if a.flow.dead[clauses+i] {
 			throws, left := a.openThrows(), len(a.flow.leaving)
 			a.block(c.Body().Stmts(), branch)
 			a.flow.leaving = a.flow.leaving[:left]
@@ -788,18 +789,21 @@ func (a *Analyzer) try(t ast.Try, s *scope) {
 		} else {
 			a.block(c.Body().Stmts(), branch)
 		}
-		a.absorb(after, branch)
 		if finally {
-			a.absorbLive(a.flow.finals[len(a.flow.finals)-1].scope, branch)
+			live = a.pile(live, a.living(branch))
 		}
-		a.release(branch)
+		joined = a.pile(joined, branch)
 	}
+	a.flow.dead = a.flow.dead[:clauses]
+	after := a.unpile(joined)
 	if catching {
 		a.release(states)
 	}
 	a.release(body)
 	if finally {
-		left, final := len(a.flow.leaving), a.leaveFinal()
+		left, final, lived := len(a.flow.leaving), a.leaveFinal(), a.unpile(live)
+		a.absorb(final, lived)
+		a.release(lived)
 		returned := a.referencesReturned(a.flow.leaving[leaving:], final)
 		reading := a.enterRereads(t.Finally().Node().ID())
 		defer a.leaveRereads()

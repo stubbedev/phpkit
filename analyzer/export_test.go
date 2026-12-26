@@ -1,8 +1,11 @@
 package analyzer
 
 import (
+	"iter"
 	"math"
 	"slices"
+
+	"github.com/stubbedev/phpkit/types"
 )
 
 func (a *Analyzer) FactsCarried(in Input) int {
@@ -56,14 +59,36 @@ const (
 	DeclaredNames    = "declared"
 	MemberNames      = "members"
 	ReferencesSeen   = "references"
+	ClassesCompared  = "classes"
+	TypesStored      = "types"
 )
+
+// comparingHierarchy counts how often the checker asks whether a class extends
+// another, or which ones it extends.
+type comparingHierarchy struct {
+	types.Hierarchy
+	compared int
+}
+
+func (h *comparingHierarchy) Extends(class, ancestor string) bool {
+	h.compared++
+	return h.Hierarchy.Extends(class, ancestor)
+}
+
+func (h *comparingHierarchy) Ancestors(class string) iter.Seq[string] {
+	h.compared++
+	return h.Hierarchy.Ancestors(class)
+}
 
 // Work counts what a fresh analyzer looks at to analyse a file.
 func (a *Analyzer) Work(in Input) map[string]int {
+	classes := &comparingHierarchy{Hierarchy: a.cb}
+	a.check = types.NewChecker(classes)
 	a.arena.Reset()
+	a.arena.NormalizeAgainst(classes)
 	a.run(in)
 	defer a.leaveFile()
-	work := map[string]int{VariablesVisited: a.chunks.visited, MethodsWalked: len(a.methodWriters.found), DeclaredNames: a.declaredNames.sought, ReferencesSeen: a.references.visited}
+	work := map[string]int{VariablesVisited: a.chunks.visited, MethodsWalked: len(a.methodWriters.found), DeclaredNames: a.declaredNames.sought, ReferencesSeen: a.references.visited, ClassesCompared: classes.compared, TypesStored: a.arena.Size()}
 	for _, t := range a.spareNames {
 		work[ScopeNames] += t.sought + t.places.sought
 	}

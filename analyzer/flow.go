@@ -32,6 +32,7 @@ type flow struct {
 	catches      []catching
 	base         covering
 	covers       []types.Type
+	dead         []bool
 	coverFrom    int
 	thrown       []throwSite
 	points       []throwPoint

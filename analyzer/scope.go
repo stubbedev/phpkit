@@ -104,11 +104,12 @@ type scope struct {
 	references *referenceTable
 	kept       []keptItems
 	referred   *referencePool
-	links      *linkTable
-	aliases    *aliasStacks
-	arena      *types.Arena
-	linked     bool
-	exited     bool
+	piled
+	links   *linkTable
+	aliases *aliasStacks
+	arena   *types.Arena
+	linked  bool
+	exited  bool
 	exclusion
 }
 
@@ -1046,9 +1047,9 @@ func indistinct(x, y types.Type) (types.Type, bool) {
 	return types.Type{}, false
 }
 
-func (a *Analyzer) absorbLive(dst, src *scope) {
-	exited := src.exited
-	src.exited = false
-	a.absorb(dst, src)
-	src.exited = exited
+// living gives a copy of the scope as if it had not been left.
+func (a *Analyzer) living(s *scope) *scope {
+	live := a.clone(s)
+	live.exited = false
+	return live
 }

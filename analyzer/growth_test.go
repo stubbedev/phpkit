@@ -64,6 +64,8 @@ const (
 	straightCases   = "straight.txt"
 	straightRepeats = 400
 	bodyCases       = "bodies.txt"
+	lateCases       = "lateclauses.txt"
+	lateClauses     = 100
 	straightScale   = 4
 	straightLimit   = 5
 	collections     = 3
@@ -84,6 +86,7 @@ const (
 	errFolded       = "%d steps take %d bytes, want at most %d"
 	errStraight     = "%d repetitions look at %d %s, %d at %d"
 	errUnsought     = "%d repetitions look at only %d %s, want %d for each"
+	errUnthrown     = "after %d clauses %d declared exceptions are never thrown, want %s"
 	errChunks       = "%d chunks of variables are not given back"
 	errTree         = "%s: the tree of a file is held on to after its analysis"
 	errNested       = "%d levels read the innermost call %d times, want 1 to %d"
@@ -399,13 +402,20 @@ func TestReadsOfNestedCodeGrowPolynomially(t *testing.T) {
 	}
 }
 
-func straightFile(t testing.TB, c []string, repeats int) (*analyzer.Analyzer, analyzer.Input) {
-	var statements strings.Builder
-	for i := range repeats {
-		statements.WriteString(foldedStep(c[2], i+1) + token.TextNewline)
+func grown(source, statement string, repeats int) string {
+	for part := range strings.SplitSeq(statement, growthPlace) {
+		var statements strings.Builder
+		for i := range repeats {
+			statements.WriteString(foldedStep(part, i+1) + token.TextNewline)
+		}
+		source = strings.Replace(source, growthPlace, statements.String(), 1)
 	}
+	return source
+}
+
+func straightFile(t testing.TB, c []string, repeats int) (*analyzer.Analyzer, analyzer.Input) {
 	b := codextest.NewBuilder(t, nil, token.PHP84)
-	f := b.Add(growthSource, strings.Replace(c[1], growthPlace, statements.String(), 1))
+	f := b.Add(growthSource, grown(c[1], c[2], repeats))
 	return analyzer.New(b.Codebase, analyzer.Configure(analyzer.MaxLevel)), f.Input()
 }
 
@@ -431,6 +441,25 @@ func TestStraightCodeGrowsLinearly(t *testing.T) {
 				t.Logf(errStraight, straightRepeats, few[counted], counted, most, many[counted])
 				if linear := many[counted] <= straightLimit*few[counted]; linear == (counted == faster) {
 					t.Errorf(errStraight, straightRepeats, few[counted], counted, most, many[counted])
+				}
+			}
+		})
+	}
+}
+
+func TestClausesAreDeadWhereverTheyStand(t *testing.T) {
+	for _, c := range casefile.Fixed(t, lateCases, 4) {
+		t.Run(c[0], func(t *testing.T) {
+			for _, clauses := range [...]int{1, lateClauses} {
+				a, in := bodyFile(t, grown(c[1], c[2], clauses))
+				unthrown := 0
+				for _, issue := range a.File(in).Issues() {
+					if issue.Code == analyzer.TooWideThrowsType {
+						unthrown++
+					}
+				}
+				if strconv.Itoa(unthrown) != c[3] {
+					t.Errorf(errUnthrown, clauses, unthrown, c[3])
 				}
 			}
 		})

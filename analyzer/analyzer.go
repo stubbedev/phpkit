@@ -160,6 +160,7 @@ type Analyzer struct {
 	spareNames       []*nameTable
 	chunks           chunkPool
 	references       referencePool
+	caughtBefore     types.ClassSet
 	syncing          []int32
 	synced           []int32
 	tellers          []teller
