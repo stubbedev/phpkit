@@ -716,9 +716,11 @@ func (t Type) appendConditional(b []byte, v verbosity) []byte {
 
 func (t Type) appendOperator(b []byte, v verbosity) []byte {
 	switch t.Operator() {
-	case OffsetOf:
+	case OffsetOf, Item:
 		b = t.At(0).appendAt(b, v)
 		return append(t.At(1).appendAt(append(b, token.CharLeftBracket), v), token.CharRightBracket)
+	case Spread:
+		return append(t.appendElems(append(append(b, token.CharLeftBracket), token.TextEllipsis...), v), token.CharRightBracket)
 	case CovariantArg, ContravariantArg:
 		return t.At(0).appendAt(append(append(b, operatorWords[t.Operator()]...), token.CharSpace), v)
 	case AnyArg:

@@ -55,6 +55,8 @@ func (s *scanner) valueType(e ast.Expr) types.Type {
 		return s.propertyFetch(ast.Narrow[ast.PropertyFetch](e))
 	case ast.KindArray:
 		return s.array(ast.Narrow[ast.Array](e))
+	case ast.KindArrayDimFetch:
+		return s.item(ast.Narrow[ast.ArrayDimFetch](e))
 	case ast.KindUnary:
 		return s.unary(ast.Narrow[ast.Unary](e))
 	case ast.KindBinary:
@@ -350,24 +352,105 @@ func deferredValue(t types.Type) bool {
 	return t.Kind() == types.KindClassConst || t.Kind() == types.KindOperator
 }
 
+func (s *scanner) item(fetch ast.ArrayDimFetch) types.Type {
+	array, key := s.valueType(fetch.Array()), s.valueType(fetch.Dim())
+	if array.IsNil() || key.IsNil() {
+		return types.Type{}
+	}
+	if deferredValue(array) || deferredValue(key) {
+		return s.arena.Operator(types.Item, array, key)
+	}
+	return s.arena.Item(array, key)
+}
+
 func (s *scanner) array(arr ast.Array) types.Type {
-	a := s.arena
 	items := arr.Items()
 	if items.Len() > maxShapeItems {
 		return s.generalArray(items)
 	}
+	var array types.Type
+	for at := 0; at < items.Len() || array.IsNil(); {
+		if item, ok := unpackedAt(items, at); ok {
+			spread := s.valueType(item.Value())
+			if spread.IsNil() {
+				return s.generalArray(items)
+			}
+			if array.IsNil() {
+				array = s.arena.Shape(types.ShapeSpec{})
+			}
+			array = s.spread(array, spread)
+			at++
+			continue
+		}
+		run, ok := s.shapeRun(items, at)
+		switch {
+		case !ok:
+			return s.generalArray(items)
+		case array.IsNil():
+			array = run.shape
+		case run.numbered:
+			return s.generalArray(items)
+		default:
+			array = s.spread(array, run.shape)
+		}
+		at = run.end
+	}
+	return array
+}
+
+func unpackedAt(items ast.Nodes[ast.ArrayItem], at int) (ast.ArrayItem, bool) {
+	if at >= items.Len() {
+		return ast.ArrayItem{}, false
+	}
+	item := items.At(at)
+	return item, !item.IsNil() && item.Unpack()
+}
+
+func (s *scanner) spread(array, spread types.Type) types.Type {
+	if deferredValue(array) || deferredValue(spread) || keyedByConstant(array) || keyedByConstant(spread) {
+		return s.arena.Operator(types.Spread, array, spread)
+	}
+	return s.arena.Spread(array, spread)
+}
+
+func keyedByConstant(t types.Type) bool {
+	if t.Kind() != types.KindShape {
+		return false
+	}
+	for item := range t.Elems() {
+		if constantKey(item) {
+			return true
+		}
+	}
+	return false
+}
+
+type shapeRun struct {
+	shape    types.Type
+	end      int
+	numbered bool
+}
+
+func (s *scanner) shapeRun(items ast.Nodes[ast.ArrayItem], from int) (shapeRun, bool) {
+	a := s.arena
 	mark := len(s.items)
 	defer func() { s.items = s.items[:mark] }()
+	run := shapeRun{end: from}
 	next, list, constants := int64(0), true, false
-	for _, item := range items.All() {
-		if item.IsNil() || item.Unpack() || item.ByRef() {
-			return s.generalArray(items)
+	for ; run.end < items.Len(); run.end++ {
+		item := items.At(run.end)
+		if item.IsNil() || item.ByRef() {
+			return shapeRun{}, false
+		}
+		if item.Unpack() {
+			break
 		}
 		key := a.IntLit(next)
 		if k := item.Key(); !k.IsNil() {
 			key = s.shapeKey(k)
+			run.numbered = run.numbered || key.Kind() == types.KindIntLit || key.Kind() == types.KindClassConst
 		} else if constants {
-			return s.generalArray(items)
+			return shapeRun{}, false
 		}
 		switch key.Kind() {
 		case types.KindIntLit:
@@ -378,13 +461,14 @@ func (s *scanner) array(arr ast.Array) types.Type {
 		case types.KindClassConst:
 			list, constants = false, true
 		default:
-			return s.generalArray(items)
+			return shapeRun{}, false
 		}
 		value := s.orMixed(s.valueType(item.Value()))
 		s.items = append(s.items, a.ShapeItem(key, value, false))
 	}
 	shape := s.items[mark:]
-	return a.Shape(types.ShapeSpec{Items: shape, List: list && len(shape) > 0})
+	run.shape = a.Shape(types.ShapeSpec{Items: shape, List: list && len(shape) > 0})
+	return run, true
 }
 
 func (s *scanner) shapeKey(k ast.Expr) types.Type {

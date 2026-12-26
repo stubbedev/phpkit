@@ -5880,6 +5880,127 @@ constantfold.php:36:5 unread-variable variable $chained is never read
 constantfold.php:37:5 unread-variable variable $global is never read
 constantfold.php:24:1 void-without-effects Inspect\ConstantFold\folded returns nothing and has no effects
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+5:14 'a' => 'a'
+5:21 1 => 1
+5:24 5 => 5
+5:29 'five' => 'five'
+5:13 ['a' => 1, 5 => 'five'] => array{a: 1, 5: 'five'}
+5:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+6:14 TOP => array{a: 1, 5: 'five'}
+6:18 'a' => 'a'
+6:14 TOP['a'] => 1
+6:14 offset exists TOP['a']
+6:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+7:20 TOP => array{a: 1, 5: 'five'}
+7:25 'b' => 'b'
+7:32 2 => 2
+7:16 [...TOP, 'b' => 2] => array{a: 1, 0: 'five', b: 2}
+7:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+12:18 self::MAP => array{k: 1, l: 'x', m: array{1, 2}}
+12:28 'k' => 'k'
+12:18 self::MAP['k'] => 1
+12:18 offset exists self::MAP['k']
+13:20 self::MAP => array{k: 1, l: 'x', m: array{1, 2}}
+13:30 'm' => 'm'
+13:20 self::MAP['m'] => array{1, 2}
+13:20 offset exists self::MAP['m']
+13:35 1 => 1
+13:20 self::MAP['m'][1] => 2
+13:20 offset exists self::MAP['m'][1]
+14:20 self::MAP => array{k: 1, l: 'x', m: array{1, 2}}
+14:30 'l' => 'l'
+14:20 self::MAP['l'] => 'x'
+14:20 offset exists self::MAP['l']
+14:37 'y' => 'y'
+14:20 self::MAP['l'] . 'y' => 'xy'
+15:26 'first' => 'first'
+15:37 0 => 0
+15:40 'k' => 'k'
+15:47 'old' => 'old'
+15:57 self::MAP => array{k: 1, l: 'x', m: array{1, 2}}
+15:68 'l' => 'l'
+15:75 'new' => 'new'
+15:25 ['first' => 0, 'k' => 'old', ...self::MAP, 'l' => 'new'] => array{first: 0, k: 1, l: 'new', m: array{1, 2}}
+16:26 self::MAP => array{k: 1, l: 'x', m: array{1, 2}}
+16:36 'm' => 'm'
+16:26 self::MAP['m'] => array{1, 2}
+16:26 offset exists self::MAP['m']
+16:42 5 => 5
+16:48 self::MAP => array{k: 1, l: 'x', m: array{1, 2}}
+16:58 'm' => 'm'
+16:48 self::MAP['m'] => array{1, 2}
+16:48 offset exists self::MAP['m']
+16:22 [...self::MAP['m'], 5, ...self::MAP['m']] => array{1, 2, 5, 1, 2}
+17:20 7 => 7
+17:25 'seven' => 'seven'
+17:37 self::MAP => array{k: 1, l: 'x', m: array{1, 2}}
+17:47 'm' => 'm'
+17:37 self::MAP['m'] => array{1, 2}
+17:37 offset exists self::MAP['m']
+17:19 [7 => 'seven', ...self::MAP['m']] => array{7: 'seven', 8: 1, 9: 2}
+18:23 self::NUMBERED => array{1, 2, 5, 1, 2}
+18:42 self::NUMBERED => array{1, 2, 5, 1, 2}
+18:19 [...self::NUMBERED, ...self::NUMBERED] => array{1, 2, 5, 1, 2, 1, 2, 5, 1, 2}
+19:20 self::TWICE => array{1, 2, 5, 1, 2, 1, 2, 5, 1, 2}
+19:36 self::TWICE => array{1, 2, 5, 1, 2, 1, 2, 5, 1, 2}
+19:52 self::TWICE => array{1, 2, 5, 1, 2, 1, 2, 5, 1, 2}
+19:68 self::TWICE => array{1, 2, 5, 1, 2, 1, 2, 5, 1, 2}
+19:16 [...self::TWICE, ...self::TWICE, ...self::TWICE, ...self::TWICE] => array{1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2}
+20:20 self::D1 => array{1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2}
+20:33 self::D1 => array{1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2}
+20:46 self::D1 => array{1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2}
+20:59 self::D1 => array{1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2}
+20:16 [...self::D1, ...self::D1, ...self::D1, ...self::D1] => array{1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2}
+21:20 self::D2 => array{1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2}
+21:33 self::D2 => array{1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2}
+21:46 self::D2 => array{1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2}
+21:59 self::D2 => array{1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2, 1, 2, 5, 1, 2}
+21:16 [...self::D2, ...self::D2, ...self::D2, ...self::D2] => non-empty-list<1|2|5>
+23:26 self::MAP => array{k: 1, l: 'x', m: array{1, 2}}
+23:36 'k' => 'k'
+23:26 self::MAP['k'] => 1
+23:26 offset exists self::MAP['k']
+24:27 self::MAP => array{k: 1, l: 'x', m: array{1, 2}}
+24:37 'l' => 'l'
+24:27 self::MAP['l'] => 'x'
+24:27 offset exists self::MAP['l']
+30:16 self::VALUES => array{one: 1}
+30:29 'one' => 'one'
+30:16 self::VALUES['one'] => 1
+30:16 offset exists self::VALUES['one']
+33:28 Known::MAP => array{k: 1, l: 'x', m: array{1, 2}}
+33:39 'k' => 'k'
+33:28 Known::MAP['k'] => 1
+33:28 offset exists Known::MAP['k']
+33:15 enforced int $given = Known::MAP['k']
+35:24 Known::MAP => array{k: 1, l: 'x', m: array{1, 2}}
+35:35 'm' => 'm'
+35:24 Known::MAP['m'] => array{1, 2}
+35:24 offset exists Known::MAP['m']
+35:20 [...Known::MAP['m']] => array{1, 2}
+35:5 scope $given: int
+38:9 ITEM => 1
+38:15 SPREAD => array{a: 1, 0: 'five', b: 2}
+38:23 Known::ITEM => 1
+38:36 Known::NESTED => 2
+38:51 Known::JOINED => 'xy'
+38:66 Known::OVERWRITTEN => array{first: 0, k: 1, l: 'new', m: array{1, 2}}
+38:86 Known::NUMBERED => array{1, 2, 5, 1, 2}
+39:9 Known::AFTER => array{7: 'seven', 8: 1, 9: 2}
+39:23 Known::TWICE => array{1, 2, 5, 1, 2, 1, 2, 5, 1, 2}
+39:37 Known::D3 => non-empty-list<1|2|5>
+40:9 Backed::One => Inspect\ConstantItems\Backed::One
+40:9 Backed::One->value => 1
+40:29 $given => int
+40:37 $kept => array{1, 2}
+37:12 [
+        ITEM, SPREAD, Known::ITEM, Known::NESTED, Known::JOINED, Known::OVERWRITTEN, Known::NUMBERED,
+        Known::AFTER, Known::TWICE, Known::D3,
+        Backed::One->value, $given, $kept,
+    ] => array{1, array{a: 1, 0: 'five', b: 2}, 1, 2, 'xy', array{first: 0, k: 1, l: 'new', m: array{1, 2}}, array{1, 2, 5, 1, 2}, array{7: 'seven', 8: 1, 9: 2}, array{1, 2, 5, 1, 2, 1, 2, 5, 1, 2}, non-empty-list<1|2|5>, 1, int, array{1, 2}}
+37:5 scope $given: int, $kept: array{1, 2}
+constantitems.php:33:1 missing-iterable-value-type Inspect\ConstantItems\read return type with no value type in iterable type array
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 8:26 'a' => 'a'
 8:33 1 => 1
 8:25 ['a' => 1] => array{a: 1}

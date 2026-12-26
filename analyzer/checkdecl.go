@@ -918,7 +918,7 @@ func (a *Analyzer) enumCases(k codex.Class) {
 		if m.Kind() != symbols.Case {
 			continue
 		}
-		if value := m.Value(); !isUnknown(value) && !a.check.Contains(backing, value) {
+		if value := a.expand(a.arena.Import(m.Value())); !isUnknown(value) && !a.check.Contains(backing, value) {
 			a.report(typed(InvalidEnumCaseValue, m.NameSpan(), m.Name(), value))
 		}
 	}

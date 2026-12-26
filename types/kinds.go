@@ -204,6 +204,8 @@ const (
 	BitwiseAnd
 	BitwiseOr
 	BitwiseXor
+	Item
+	Spread
 	numOperators
 )
 

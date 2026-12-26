@@ -3,3 +3,5 @@ texts `class C0 { const C = 'xxxxxxxxxxxxxxxx'; }` `class C@ { const C = C~::C .
 arrays `class C0 { const C = [1]; }` `class C@ { const C = [C~::C, C~::C]; }` `echo count(C@::C);`
 globals `const C0 = 'xxxxxxxxxxxxxxxx';` `const C@ = C~ . C~;` `echo strlen(C@);`
 returns `function f0() { return [1]; }` `function f@() { return [f~(), f~()]; }` `echo count(f@());`
+spreads `class C0 { const C = [1, 'a' => 2]; }` `class C@ { const C = [...C~::C, ...C~::C]; }` `echo count(C@::C);`
+items `class C0 { const C = [[1], [2]]; }` `class C@ { const C = [C~::C[0], [...C~::C[1], ...C~::C[0]]]; }` `echo count(C@::C);`

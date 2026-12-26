@@ -432,6 +432,10 @@ func (c *Codebase) operator(dst *types.Arena, op types.Type, e expansion) (types
 		return c.binary(dst, op.Operator(), c.expand(dst, op.At(0), e.deeper()), c.expand(dst, op.At(1), e.deeper()))
 	}
 	switch op.Operator() {
+	case types.Item:
+		return dst.Item(c.expand(dst, op.At(0), e.deeper()), c.expand(dst, op.At(1), e.deeper())), true
+	case types.Spread:
+		return dst.Spread(c.expand(dst, op.At(0), e.deeper()), c.expand(dst, op.At(1), e.deeper())), true
 	case types.ClassOr:
 		if _, ok := c.Class(op.At(0).Class()); ok {
 			return op.At(0), true

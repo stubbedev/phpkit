@@ -505,6 +505,10 @@ comparisons.php:68:10 impossible-condition $string == $array is always false
 comparisons.php:82:10 impossible-condition $array == $object is always false
 comparisons.php:83:10 impossible-condition $float === $array is always false
 comparisons.php:16:1 void-without-effects App\Comparisons\numbers returns nothing and has no effects
+constantitems.php:10:16 invalid-property-default the default of property $wrongNumber of App\ConstantItems\Values is 'x', which int does not accept
+constantitems.php:14:18 invalid-property-default the default of property $texts of App\ConstantItems\Values is array{1, 2, 3}, which list<string> does not accept
+constantitems.php:21:10 invalid-enum-case-value case Two has a value of type 'zwei', which the backing type does not allow
+constantitems.php:24:55 invalid-param-default the default of $wrong of App\ConstantItems\defaults is 'x', which int does not accept
 constantplus.php:30:12 undefined-array-index offset 'z' does not exist on array{a: 1, b: 2, c: 3}
 constructorhelpers.php:34:9 readonly-property-write property ConstructorHelpers\Direct::$c is readonly here
 constructorhelpers.php:56:9 readonly-property-write property ConstructorHelpers\Overridable::$a is readonly here
