@@ -85,6 +85,7 @@ type builder struct {
 	text       []byte
 	scratch    []consteval.Part
 	guards     []guard
+	chained    ast.NodeID
 	interned   intern.Set
 	classFlags Flags
 }
@@ -128,6 +129,7 @@ func BuildFor(version token.Version, tree *ast.File, src string, table *names.Ta
 func (b *builder) release() {
 	b.interned.Reset()
 	b.src, b.names, b.scope, b.symbolic = token.TextNone, nil, nil, consteval.Options{}
+	b.chained = 0
 	b.top, b.local = consteval.Evaluator{}, consteval.Evaluator{}
 	b.t = records{
 		classes: b.t.classes[:0], members: b.t.members[:0], params: b.t.params[:0], functions: b.t.functions[:0],
@@ -258,7 +260,7 @@ func (b *builder) runs(n ast.Node) {
 		bin := ast.Narrow[ast.Binary](n)
 		switch bin.Op() {
 		case token.BooleanAnd, token.And:
-			b.guardWhenUndefined(bin.Left(), bin.Right().Span())
+			b.guardChain(bin)
 		case token.BooleanOr, token.Or:
 			if g, ok := b.checked(bin.Left()); ok {
 				g.body = bin.Right().Span()
@@ -266,6 +268,35 @@ func (b *builder) runs(n ast.Node) {
 			}
 		}
 	}
+}
+
+// guardChain guards what follows each operand of a chain of && by it, when the
+// outermost && is visited, which comes first.
+func (b *builder) guardChain(outer ast.Binary) {
+	visited := outer.ID() == b.chained
+	b.chained = 0
+	if left, ok := conjunction(outer.Left()); ok {
+		b.chained = left.ID()
+	}
+	if visited {
+		return
+	}
+	end := outer.Span().End
+	for bin := outer; ; {
+		follows := ast.Span{Start: bin.Right().Span().Start, End: end}
+		left, ok := conjunction(bin.Left())
+		if !ok {
+			b.guardWhenUndefined(bin.Left(), follows)
+			return
+		}
+		b.guardWhenUndefined(left.Right(), follows)
+		bin = left
+	}
+}
+
+func conjunction(e ast.Expr) (ast.Binary, bool) {
+	bin, ok := ast.As[ast.Binary](e)
+	return bin, ok && (bin.Op() == token.BooleanAnd || bin.Op() == token.And)
 }
 
 func (b *builder) guardWhenUndefined(cond ast.Expr, body ast.Span) {
@@ -277,8 +308,7 @@ func (b *builder) guardWhenUndefined(cond ast.Expr, body ast.Span) {
 			b.guards = append(b.guards, g)
 		}
 	case ast.KindBinary:
-		bin := ast.Narrow[ast.Binary](cond.Node())
-		if op := bin.Op(); op == token.BooleanAnd || op == token.And {
+		if bin, ok := conjunction(cond); ok {
 			b.guardWhenUndefined(bin.Left(), body)
 			b.guardWhenUndefined(bin.Right(), body)
 		}
