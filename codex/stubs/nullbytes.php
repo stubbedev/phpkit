@@ -835,6 +835,21 @@ class tidy
 
 namespace Dom {
 
+class Document
+{
+    public function createAttribute(string $localName) {}
+
+    public function getElementsByClassName(string $classNames) {}
+
+    public function getElementsByTagName(string $qualifiedName) {}
+
+    public function getElementsByTagNameNS(string $namespace, string $localName) {}
+
+    public function relaxNgValidate(string $filename) {}
+
+    public function schemaValidate(string $filename, $flags) {}
+}
+
 class Element
 {
     public function getElementsByClassName(string $classNames) {}
@@ -851,6 +866,10 @@ class HTMLDocument
     public function createFromFile(string $path, $options, string $overrideEncoding) {}
 
     public function createFromString($source, $options, string $overrideEncoding) {}
+
+    public function saveHtmlFile(string $filename) {}
+
+    public function saveXmlFile(string $filename, $options) {}
 }
 
 class Implementation
@@ -874,6 +893,8 @@ class XMLDocument
     public function createFromFile(string $path, $options, string $overrideEncoding) {}
 
     public function createFromString($source, $options, string $overrideEncoding) {}
+
+    public function saveXmlFile(string $filename, $options) {}
 }
 
 class XPath
