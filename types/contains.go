@@ -603,7 +603,7 @@ func (c *Checker) inNamed(y, x Type) bool {
 	if y.Instance() && (!strings.EqualFold(x.Class(), y.Class()) || !c.final(x)) {
 		return false
 	}
-	if y.Late() != Exact && x.Late() == Exact && !c.h.Final(x.Class()) && (c.accepting || !x.Instance() || y.Len() > 0) {
+	if y.Late() != Exact && x.Late() == Exact && (!c.h.Final(x.Class()) || !strings.EqualFold(x.Class(), y.Class())) {
 		return false
 	}
 	if y.Late() == This && x.Late() != This {

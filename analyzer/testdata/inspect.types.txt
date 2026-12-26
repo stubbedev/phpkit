@@ -11128,6 +11128,82 @@ language.php:664:24 unused-foreach-value foreach value $part is never read
 language.php:667:5 unread-variable variable $widened is never read
 language.php:645:1 void-without-effects Inspect\Language\concatenations returns nothing and has no effects
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+7:34 enforced bool $whole
+9:18 $whole => bool
+9:27 new Square() => App\Lateclasses\Square
+9:42 new Circle() => App\Lateclasses\Circle
+9:18 $whole ? new Square() : new Circle() => App\Lateclasses\Circle|App\Lateclasses\Square
+9:9 $shape = $whole ? new Square() : new Circle() => App\Lateclasses\Circle|App\Lateclasses\Square
+9:9 scope $whole: bool
+11:16 $shape => App\Lateclasses\Circle|App\Lateclasses\Square
+11:16 $shape instanceof static => bool
+11:43 $shape => (App\Lateclasses\Circle&static(App\Lateclasses\Shape))|(App\Lateclasses\Square&static(App\Lateclasses\Shape))
+11:52 null => null
+11:16 $shape instanceof static ? $shape : null => (App\Lateclasses\Circle&static(App\Lateclasses\Shape))|(App\Lateclasses\Square&static(App\Lateclasses\Shape))|null
+11:9 scope $whole: bool, $shape: App\Lateclasses\Circle|App\Lateclasses\Square
+14:34 enforced Square $square
+14:50 enforced Blob $blob
+16:13 $square => App\Lateclasses\Square
+16:13 $square instanceof static => bool
+17:20 'square' => 'square'
+17:13 scope $square: App\Lateclasses\Square&static(App\Lateclasses\Shape), $blob: App\Lateclasses\Blob
+16:40 scope $square: App\Lateclasses\Square&static(App\Lateclasses\Shape), $blob: App\Lateclasses\Blob
+16:9 scope $square: App\Lateclasses\Square, $blob: App\Lateclasses\Blob
+20:16 $blob => App\Lateclasses\Blob
+20:16 $blob instanceof static => bool
+20:42 'blob' => 'blob'
+20:51 'neither' => 'neither'
+20:16 $blob instanceof static ? 'blob' : 'neither' => 'blob'|'neither'
+20:9 scope $square: App\Lateclasses\Square, $blob: App\Lateclasses\Blob
+25:17 new Blob() => App\Lateclasses\Blob
+25:9 $made = new Blob() => App\Lateclasses\Blob
+25:9 scope 
+27:16 $made => App\Lateclasses\Blob
+27:16 $made instanceof static => bool
+27:42 $made => App\Lateclasses\Blob&static(App\Lateclasses\Shape)
+27:50 null => null
+27:16 $made instanceof static ? $made : null => (App\Lateclasses\Blob&static(App\Lateclasses\Shape))|null
+27:9 scope $made: App\Lateclasses\Blob
+37:32 enforced self $square
+39:16 $square => App\Lateclasses\Square
+39:16 $square instanceof static => true
+39:9 scope $square: App\Lateclasses\Square
+47:15 true => true
+47:1 Circle::given(true) => App\Lateclasses\Circle|null
+47:1 enforced Circle::given(true)
+47:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+48:15 false => false
+48:1 Circle::given(false) => App\Lateclasses\Circle|null
+48:1 enforced Circle::given(false)
+48:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+49:15 new Square() => App\Lateclasses\Square
+49:29 new Blob() => App\Lateclasses\Blob
+49:1 Square::takes(new Square(), new Blob()) => string
+49:1 enforced Square::takes(new Square(), new Blob())
+49:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+50:15 new Square() => App\Lateclasses\Square
+50:29 new Blob() => App\Lateclasses\Blob
+50:1 Circle::takes(new Square(), new Blob()) => string
+50:1 enforced Circle::takes(new Square(), new Blob())
+50:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+51:13 new Square() => App\Lateclasses\Square
+51:27 new Blob() => App\Lateclasses\Blob
+51:1 Blob::takes(new Square(), new Blob()) => string
+51:1 enforced Blob::takes(new Square(), new Blob())
+51:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+52:1 Circle::make() => App\Lateclasses\Circle|null
+52:1 enforced Circle::make()
+52:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+53:1 Blob::make() => App\Lateclasses\Blob|null
+53:1 enforced Blob::make()
+53:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+54:13 new Square() => App\Lateclasses\Square
+54:1 Square::own(new Square()) => bool
+54:1 enforced Square::own(new Square())
+54:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+lateclasses.php:39:16 redundant-condition $square instanceof static is always true
+lateclasses.php:37:5 too-wide-bool App\Lateclasses\Square::own is never false, so its type can be changed to true
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 5:17 enforced array &$a
 7:10 [] => array{}
 7:5 $a = [] => array{}

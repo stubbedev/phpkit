@@ -2882,7 +2882,7 @@ guardedancestors.php:9:94 non-existent-class class No\Cls does not exist
 guardedancestors.php:10:36 non-existent-class class No\Cls2 does not exist
 guardedancestors.php:14:103 unsafe-new-static new static() in Guardedancestors\K is unsafe: a subclass can change the constructor
 guardedancestors.php:15:87 unsafe-new-static new static() in Guardedancestors\K is unsafe: a subclass can change the constructor
-guardedancestors.php:15:110 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, static(Guardedancestors\K) given
+guardedancestors.php:15:110 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Guardedancestors\KA|static(Guardedancestors\K) given
 guardedancestors.php:16:55 match-not-exhaustive match on $u does not handle string
 guardedancestors.php:16:102 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Guardedancestors\KA|Guardedancestors\KB given
 guardedancestors.php:16:107 invalid-return-statement Guardedancestors\K::m3 returns Guardedancestors\KA|Guardedancestors\KB, declared static(Guardedancestors\K)
@@ -6081,15 +6081,15 @@ staticarguments.php:68:9 invalid-return-statement Staticarguments\Col::f3 return
 staticarguments.php:78:9 invalid-return-statement Staticarguments\Col::f4 returns static(Staticarguments\Col<int, mixed>), declared static(Staticarguments\Col<int, FV>)
 staticarguments.php:82:1 missing-template-parameter Staticarguments\Col is generic but its type arguments are not given
 statictruthiness.php:8:53 unsafe-new-static new static() in Statictruthiness\K is unsafe: a subclass can change the constructor
-statictruthiness.php:8:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, static(Statictruthiness\K) given
+statictruthiness.php:8:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, static(Statictruthiness\K)|Statictruthiness\KA given
 statictruthiness.php:9:14 non-boolean-condition ? expects a boolean, string given
 statictruthiness.php:9:28 unsafe-new-static new static() in Statictruthiness\K is unsafe: a subclass can change the constructor
-statictruthiness.php:9:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, static(Statictruthiness\K) given
+statictruthiness.php:9:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, static(Statictruthiness\K)|Statictruthiness\KA given
 statictruthiness.php:10:14 non-boolean-condition ? expects a boolean, string given
 statictruthiness.php:10:24 unsafe-new-static new static() in Statictruthiness\K is unsafe: a subclass can change the constructor
 statictruthiness.php:10:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, static(Statictruthiness\K)|Statictruthiness\KA given
 statictruthiness.php:11:14 non-boolean-condition ? expects a boolean, string given
-statictruthiness.php:11:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, static(Statictruthiness\K) given
+statictruthiness.php:11:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, static(Statictruthiness\K)|Statictruthiness\KA given
 statictruthiness.php:12:14 non-boolean-condition ? expects a boolean, string given
 statictruthiness.php:12:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, static(Statictruthiness\K)|Statictruthiness\KA given
 statictruthiness.php:13:14 non-boolean-condition ? expects a boolean, string given
@@ -6097,30 +6097,30 @@ statictruthiness.php:13:14 invalid-argument argument $values of PHPStan\dumpType
 statictruthiness.php:14:27 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Statictruthiness\KA given
 statictruthiness.php:15:14 non-boolean-condition ? expects a boolean, string given
 statictruthiness.php:15:24 unsafe-new-static new static() in Statictruthiness\K is unsafe: a subclass can change the constructor
-statictruthiness.php:15:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, static(Statictruthiness\K) given
+statictruthiness.php:15:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, static(Statictruthiness\K)|Statictruthiness\KA given
 statictruthiness.php:16:10 unsafe-new-static new static() in Statictruthiness\K is unsafe: a subclass can change the constructor
 statictruthiness.php:16:31 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, static(Statictruthiness\K) given
 statictruthiness.php:17:14 non-boolean-condition ? expects a boolean, string given
-statictruthiness.php:17:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, static(Statictruthiness\K) given
+statictruthiness.php:17:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, static(Statictruthiness\K)|Statictruthiness\KA given
 statictruthiness.php:18:14 non-boolean-condition ? expects a boolean, string given
-statictruthiness.php:18:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, static(Statictruthiness\K) given
+statictruthiness.php:18:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, static(Statictruthiness\K)|Statictruthiness\KA given
 statictruthiness.php:19:14 non-boolean-condition ? expects a boolean, string given
 statictruthiness.php:19:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, static(Statictruthiness\K)|Statictruthiness\KA given
 statictruthiness.php:20:23 unsafe-new-static new static() in Statictruthiness\K is unsafe: a subclass can change the constructor
 statictruthiness.php:20:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{Statictruthiness\KA, static(Statictruthiness\K)} given
 statictruthiness.php:21:14 non-boolean-condition ? expects a boolean, string given
 statictruthiness.php:21:19 unsafe-new-static new static() in Statictruthiness\K is unsafe: a subclass can change the constructor
-statictruthiness.php:21:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, static(Statictruthiness\K) given
+statictruthiness.php:21:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, static(Statictruthiness\K)|Statictruthiness\KA given
 statictruthiness.php:22:9 non-boolean-condition if expects a boolean, string given
 statictruthiness.php:22:42 unsafe-new-static new static() in Statictruthiness\K is unsafe: a subclass can change the constructor
-statictruthiness.php:22:65 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, static(Statictruthiness\K) given
+statictruthiness.php:22:65 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, static(Statictruthiness\K)|Statictruthiness\KA given
 statictruthiness.php:23:14 non-boolean-condition ? expects a boolean, string given
 statictruthiness.php:23:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Statictruthiness\K|Statictruthiness\KA given
 statictruthiness.php:24:14 non-boolean-condition ? expects a boolean, string given
 statictruthiness.php:24:27 unsafe-new-static new static() in Statictruthiness\K is unsafe: a subclass can change the constructor
-statictruthiness.php:24:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, static(Statictruthiness\K) given
+statictruthiness.php:24:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, static(Statictruthiness\K)|Statictruthiness\K given
 statictruthiness.php:25:14 non-boolean-condition ? expects a boolean, string given
-statictruthiness.php:25:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, static(Statictruthiness\K) given
+statictruthiness.php:25:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, static(Statictruthiness\K)|Statictruthiness\K given
 statictruthiness.php:26:14 non-boolean-condition ? expects a boolean, string given
 statictruthiness.php:26:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, $this(Statictruthiness\K)|Statictruthiness\K given
 statictruthiness.php:27:14 non-boolean-condition ? expects a boolean, string given
@@ -6130,11 +6130,11 @@ statictruthiness.php:28:14 non-boolean-condition ? expects a boolean, string giv
 statictruthiness.php:28:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Statictruthiness\FF given
 statictruthiness.php:29:14 non-boolean-condition ? expects a boolean, string given
 statictruthiness.php:29:28 unsafe-new-static new static() in Statictruthiness\K is unsafe: a subclass can change the constructor
-statictruthiness.php:29:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, static(Statictruthiness\K) given
+statictruthiness.php:29:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, static(Statictruthiness\K)|Statictruthiness\KF given
 statictruthiness.php:30:14 non-boolean-condition ? expects a boolean, string given
 statictruthiness.php:30:29 impossible-condition $u === 'a' is always false
 statictruthiness.php:30:51 unsafe-new-static new static() in Statictruthiness\K is unsafe: a subclass can change the constructor
-statictruthiness.php:30:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, static(Statictruthiness\K) given
+statictruthiness.php:30:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, static(Statictruthiness\K)|Statictruthiness\KA given
 statictruthiness.php:31:14 non-boolean-condition ? expects a boolean, string given
 statictruthiness.php:31:27 impossible-condition $u === 'a' is always false
 statictruthiness.php:31:49 unsafe-new-static new static() in Statictruthiness\K is unsafe: a subclass can change the constructor
