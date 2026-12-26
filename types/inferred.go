@@ -36,6 +36,51 @@ func (a *Arena) inferredAtom(atom Type) (Type, bool) {
 	return Type{}, false
 }
 
+// ArrayDepth tells how deep a type holds arrays in arrays.
+func ArrayDepth(t Type) int { return arrayDepth(t, map[ID]int{}) }
+
+func arrayDepth(t Type, known map[ID]int) int {
+	if t.IsNil() {
+		return 0
+	}
+	if depth, ok := known[t.id]; ok {
+		return depth
+	}
+	depth := 0
+	switch {
+	case generalArrays.has(t.Kind()):
+		depth = 1 + arrayDepth(t.Value(), known)
+	case t.Kind() == KindShapeItem:
+		depth = arrayDepth(t.Value(), known)
+	case t.IsUnion(), t.Kind() == KindShape, t.Kind() == KindNamed, t.Kind() == KindIntersection:
+		for part := range t.Elems() {
+			depth = max(depth, arrayDepth(part, known))
+		}
+		if t.Kind() == KindShape {
+			depth++
+		}
+	}
+	known[t.id] = depth
+	return depth
+}
+
+// Flattened gives up what arrays hold in arrays beyond a depth.
+func (a *Arena) Flattened(t Type, depth int) Type {
+	return a.Map(t, func(atom Type) (Type, bool) {
+		switch {
+		case atom.Kind() == KindShapeItem:
+			return a.withValue(atom, a.Flattened(atom.Value(), depth-1)), true
+		case !holdsKeys(atom.Kind()) && !generalArrays.has(atom.Kind()):
+			return Type{}, false
+		case depth == 0:
+			return a.Mixed(MixedAny), true
+		case atom.Kind() == KindShape || atom.Value().IsNil():
+			return Type{}, false
+		}
+		return a.withArrayValue(atom, a.Flattened(atom.Value(), depth-1)), true
+	})
+}
+
 func holdsKeys(k Kind) bool { return k == KindArray || k == KindShape }
 
 // withDecimalKeys adds the integers that PHP makes of strings like '1' when they

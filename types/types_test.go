@@ -20,6 +20,7 @@ const (
 	lateCases       = "late.txt"
 	unreadableCases = "unreadable.txt"
 	widenCases      = "widen.txt"
+	flattenedCases  = "flattened.txt"
 	describeCases   = "describe.txt"
 	callableCases   = "callable_templates.txt"
 	errorCases      = "errors.txt"
@@ -51,6 +52,7 @@ const (
 	no              = "no"
 	truthy          = "truthy"
 	falsy           = "falsy"
+	flattenedDepth  = 2
 	maybe           = "maybe"
 
 	errConvert     = "%s: %v"
@@ -118,6 +120,19 @@ func TestWiden(t *testing.T) {
 	for _, c := range casefile.Fixed(t, widenCases, 2) {
 		if got := a.Widen(mustConvert(t, a, c[0])).String(); got != c[1] {
 			t.Errorf(errGot, c[0], got, c[1])
+		}
+	}
+}
+
+func TestFlattened(t *testing.T) {
+	a := types.NewArena()
+	for _, c := range casefile.Fixed(t, flattenedCases, 3) {
+		from := mustConvert(t, a, c[0])
+		if got := strconv.Itoa(types.ArrayDepth(from)); got != c[1] {
+			t.Errorf(errGot, c[0], got, c[1])
+		}
+		if got := a.Flattened(from, flattenedDepth).String(); got != c[2] {
+			t.Errorf(errGot, c[0], got, c[2])
 		}
 	}
 }

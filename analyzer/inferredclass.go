@@ -436,23 +436,20 @@ func (r *classReader) join(at int, value valued) {
 		r.opens(at)
 		return
 	}
-	t, before := value.typ, types.Type{}
+	before := a.arena.Never()
 	if !s.typ.IsNil() {
 		before = a.arena.Import(s.typ)
-		t = a.arena.Widen(before, t)
 	}
-	t = a.arena.Inferred(t)
-	if passes > preciseRounds && !before.IsNil() {
-		t = a.arena.Inferred(a.widened(before, t))
-	}
+	t := a.grown(before, value.typ, passes)
 	overflows := s.overflows | value.overflows&overflowsTyped
 	switch {
 	case isUnknown(t):
 		r.opens(at)
-	case before.IsNil() || !types.Equal(before, t) || overflows != s.overflows:
+	case s.typ.IsNil() || !types.Equal(before, t) || overflows != s.overflows:
+		first := s.typ.IsNil()
 		s.slotValue = slotValue{typ: r.arena.Import(t), overflows: overflows}
 		s.passes, s.pass = passes, r.pass
-		r.change(at, before.IsNil())
+		r.change(at, first)
 	}
 }
 

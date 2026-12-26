@@ -80,12 +80,9 @@ func (a *Analyzer) inferBody(d declared, in Input, made *inference) {
 			break
 		}
 		before := a.arena.Import(a.inferred.assumed)
-		t := a.arena.Inferred(a.arena.Widen(before, returned.typ))
+		t := a.grown(before, returned.typ, round)
 		if isUnknown(t) {
 			break
-		}
-		if round > preciseRounds {
-			t = a.arena.Inferred(a.widened(before, t))
 		}
 		if !a.inferred.recurs || types.Equal(before, t) {
 			made.typ, made.overflows = keptApart(t), returned.overflows
@@ -93,6 +90,21 @@ func (a *Analyzer) inferBody(d declared, in Input, made *inference) {
 		}
 		a.inferred.assumed = keptApart(t)
 	}
+}
+
+// grown adds what is found in a round to what was known before. After the first
+// rounds it gives up what goes on growing: arrays that hold what they are in get no
+// deeper.
+func (a *Analyzer) grown(before, found types.Type, round int) types.Type {
+	t := a.arena.Inferred(a.arena.Widen(before, found))
+	if round <= preciseRounds {
+		return t
+	}
+	t = a.arena.Inferred(a.widened(before, t))
+	if depth := max(1, types.ArrayDepth(before)); types.ArrayDepth(t) > depth {
+		return a.arena.Flattened(t, depth)
+	}
+	return t
 }
 
 func keptApart(t types.Type) types.Type {

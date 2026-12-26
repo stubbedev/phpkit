@@ -691,3 +691,42 @@ function usesLinks()
     $middle = link9(1);
     $ping = ping(3);
 }
+
+function tree($n)
+{
+    if ($n === 0) {
+        return 'leaf';
+    }
+    $children = [];
+    foreach (range(1, $n) as $child) {
+        $children["child $child"] = tree($n - 1);
+    }
+    return $children;
+}
+
+final class Nodes
+{
+    public function walk($n)
+    {
+        $walked = $this->node($n);
+        return $walked;
+    }
+
+    private function node($n)
+    {
+        if ($n === 0) {
+            return null;
+        }
+        $list = [];
+        for ($i = 0; $i < $n; $i++) {
+            $list[$n % 2 ? "n$i" : $i] = $this->node($n - 1);
+        }
+        return $n > 5 ? 'many' : $list;
+    }
+}
+
+function usesTrees()
+{
+    $tree = tree(3);
+    $walked = (new Nodes())->walk(4);
+}

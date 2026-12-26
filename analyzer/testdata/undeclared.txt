@@ -934,7 +934,7 @@ returns.php:396 $named = (new Many())->named() => Undeclared\Returns\Many::class
 returns.php:403 $total = total([1, 2]) => int<0, max>
 returns.php:410 $factorial = factorial(5) => __benevolent<float|int>
 returns.php:417 $untilA = untilA(1) => literal-string&lowercase-string&non-falsy-string
-returns.php:424 $deepening = deepening(0) => __benevolent<array{}|array{mixed}>
+returns.php:424 $deepening = deepening(0) => __benevolent<array{}|array{__benevolent<array{}|array{mixed}>}>
 returns.php:431 $even = isEven(3) => mixed
 returns.php:438 $silent = silent() => null
 returns.php:445 $early = [early(0), early(1), early(2)] => array{__benevolent<(literal-string&lowercase-string&non-falsy-string)|null>, __benevolent<(literal-string&lowercase-string&non-falsy-string)|null>, __benevolent<(literal-string&lowercase-string&non-falsy-string)|null>}
@@ -963,6 +963,14 @@ returns.php:572 $forever = forever(0) => never
 returns.php:690 $link = link1(2) => __benevolent<(literal-string&lowercase-string&non-falsy-string)|null>
 returns.php:691 $middle = link9(1) => __benevolent<(literal-string&lowercase-string&non-falsy-string)|null>
 returns.php:692 $ping = ping(3) => mixed
+returns.php:700 $children = [] => array{}
+returns.php:702 $children["child $child"] = tree($n - 1) => __benevolent<array<__benevolent<int|non-falsy-string>, __benevolent<array<__benevolent<int|non-falsy-string>, mixed>|(literal-string&lowercase-string&non-falsy-string)>>|(literal-string&lowercase-string&non-falsy-string)>
+returns.php:711 $walked = $this->node($n) => __benevolent<array<__benevolent<int|(lowercase-string&non-falsy-string)>, __benevolent<array<__benevolent<int|(lowercase-string&non-falsy-string)>, __benevolent<array<__benevolent<int|(lowercase-string&non-falsy-string)>, mixed>|(literal-string&lowercase-string&non-falsy-string)|null>>|(literal-string&lowercase-string&non-falsy-string)|null>>|(literal-string&lowercase-string&non-falsy-string)|null>
+returns.php:720 $list = [] => array{}
+returns.php:721 $i = 0 => 0
+returns.php:722 $list[$n % 2 ? "n$i" : $i] = $this->node($n - 1) => __benevolent<array<__benevolent<int|(lowercase-string&non-falsy-string)>, __benevolent<array<__benevolent<int|(lowercase-string&non-falsy-string)>, __benevolent<array<__benevolent<int|(lowercase-string&non-falsy-string)>, mixed>|(literal-string&lowercase-string&non-falsy-string)|null>>|(literal-string&lowercase-string&non-falsy-string)|null>>|(literal-string&lowercase-string&non-falsy-string)|null>
+returns.php:730 $tree = tree(3) => __benevolent<array<__benevolent<int|non-falsy-string>, __benevolent<array<__benevolent<int|non-falsy-string>, mixed>|(literal-string&lowercase-string&non-falsy-string)>>|(literal-string&lowercase-string&non-falsy-string)>
+returns.php:731 $walked = (new Nodes())->walk(4) => __benevolent<array<__benevolent<int|(lowercase-string&non-falsy-string)>, __benevolent<array<__benevolent<int|(lowercase-string&non-falsy-string)>, __benevolent<array<__benevolent<int|(lowercase-string&non-falsy-string)>, mixed>|(literal-string&lowercase-string&non-falsy-string)|null>>|(literal-string&lowercase-string&non-falsy-string)|null>>|(literal-string&lowercase-string&non-falsy-string)|null>
 returns.php:5:1 missing-parameter-type Undeclared\Returns\total has parameter $items with no type
 returns.php:5:1 missing-return-type Undeclared\Returns\total has no return type
 returns.php:8:14 mixed-iterator foreach over mixed, which is not iterable
@@ -1126,6 +1134,17 @@ returns.php:683:1 missing-parameter-type Undeclared\Returns\pong has parameter $
 returns.php:683:1 missing-return-type Undeclared\Returns\pong has no return type
 returns.php:685:26 invalid-operand - on mixed and 1
 returns.php:688:1 missing-return-type Undeclared\Returns\usesLinks has no return type
+returns.php:695:1 missing-parameter-type Undeclared\Returns\tree has parameter $n with no type
+returns.php:695:1 missing-return-type Undeclared\Returns\tree has no return type
+returns.php:701:23 invalid-argument argument $end of range expects float|int|string, mixed given
+returns.php:702:42 invalid-operand - on mixed and 1
+returns.php:709:5 missing-parameter-type Undeclared\Returns\Nodes::walk has parameter $n with no type
+returns.php:709:5 missing-return-type Undeclared\Returns\Nodes::walk has no return type
+returns.php:715:5 missing-parameter-type Undeclared\Returns\Nodes::node has parameter $n with no type
+returns.php:715:5 missing-return-type Undeclared\Returns\Nodes::node has no return type
+returns.php:722:54 invalid-operand - on mixed and 1
+returns.php:722:19 invalid-operand % on mixed and 2
+returns.php:728:1 missing-return-type Undeclared\Returns\usesTrees has no return type
 shared.php:10 $this->borrowed = $value => mixed
 shared.php:27 $rows = [1, 2] => array{1, 2}
 shared.php:29 $row = 3 => 3
