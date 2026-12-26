@@ -368,8 +368,12 @@ function array_filter(array $array, ?callable $callback = null, int $mode = 0): 
  * @template TValue
  * @param array<TKey, TValue> ...$arrays
  * @return array<TKey, TValue>
+ * @no-named-arguments
  */
 function array_merge(array ...$arrays): array {}
+
+/** @no-named-arguments */
+function array_merge_recursive(array ...$arrays): array {}
 
 /**
  * @template TKey of array-key

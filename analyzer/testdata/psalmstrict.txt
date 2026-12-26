@@ -1464,6 +1464,12 @@ spreads.php:11:20 invalid-argument argument $second of Spreads\Spread::two expec
 spreads.php:12:20 invalid-argument argument $first of Spreads\Spread::two expects int, mixed given
 spreads.php:12:20 invalid-argument argument $second of Spreads\Spread::two expects string, mixed given
 spreads.php:23:16 uncastable-array-values argument #2 of implode expects an array of values castable to string, array<string, mixed> given
+spreadstringkeys.php:17:24 disallowed-named-argument array_merge is given array<array<int>> by name, which @no-named-arguments forbids
+spreadstringkeys.php:18:24 disallowed-named-argument array_merge is given array<string, array<int>> by name, which @no-named-arguments forbids
+spreadstringkeys.php:22:34 disallowed-named-argument array_merge_recursive is given array<array<int>> by name, which @no-named-arguments forbids
+spreadstringkeys.php:16:5 invalid-return-statement SpreadStringKeys\merged returns array, declared array<int>
+spreadstringkeys.php:12:4 mixed-return-coercion SpreadStringKeys\merged returns array, and nothing shows that it is the declared array<int>
+spreadstringkeys.php:42:18 disallowed-named-argument SpreadStringKeys\total is given array<int> by name, which @no-named-arguments forbids
 statedcallables.php:7:31 mixed-argument-coercion argument $callback of header_register_callback expects callable(): mixed, and nothing shows that callable is one
 statedcallables.php:8:31 mixed-argument-coercion argument $callback of header_register_callback expects callable(): mixed, and nothing shows that Closure is one
 statedcallables.php:9:29 mixed-argument-coercion argument $handler of pcntl_signal expects 0|1|(callable(int, mixed): mixed), and nothing shows that callable is one

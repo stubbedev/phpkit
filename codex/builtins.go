@@ -359,6 +359,7 @@ func (s *scanner) overlayMember(into *memberRecord, stub memberRecord) {
 	if stub.docType != 0 {
 		into.docType = stub.docType
 	}
+	into.flags |= stub.flags & symbols.Positional
 	into.docFlags |= stub.docFlags
 	into.bodyFlags |= stub.bodyFlags & statedEffects
 	into.signature = s.mergeSignature(into.signature, stub.signature)

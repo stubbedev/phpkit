@@ -1310,10 +1310,10 @@ func (a *Analyzer) paired(c callee, i int, name string) (parameter, bool) {
 }
 
 func (a *Analyzer) positionalUnpacking(c callee, arg argument) {
-	if !takesPositions(c) || !a.reports(namedArgumentCodes) {
+	if !takesPositions(c) || !a.reports(namedArgumentCodes) || a.builtin(c) && !a.infersFromValidParts() {
 		return
 	}
-	if key, _ := a.keyValue(arg.typ); key.Kind() == types.KindMixed || a.anyOf(key, isString) {
+	if key, _ := a.keyValue(arg.typ); key.Kind() == types.KindMixed || a.anyOf(key, isString) || a.infersFromValidParts() && a.anyOf(key, isArrayKey) {
 		a.report(Issue{Code: DisallowedNamedArgument, Span: arg.span, subject: c.subject, name: arg.typ.Describe()})
 	}
 }
