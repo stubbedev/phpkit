@@ -16,7 +16,7 @@ import (
 func (r *classReader) scan(inputs []Input) {
 	a := r.a
 	for i := range r.slots {
-		if a.cb.MovedClosuresReach(r.slots[i].member.Name()) {
+		if a.cb.MovedCodeReaches(r.slots[i].member.Name()) {
 			r.openMember(r.slots[i].member, siteSlot(r.slots[i].member))
 		}
 	}

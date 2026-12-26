@@ -1,3 +1,4 @@
+moved code reaches [setCount note setNested foreign innerCall]
 Bodies\Context::run
   writes: []
   calls: [direct]

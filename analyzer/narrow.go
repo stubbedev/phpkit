@@ -26,7 +26,6 @@ const (
 	functionMethodExists   = "method_exists"
 	functionPropertyExists = "property_exists"
 	functionIsCallable     = "is_callable"
-	callablePairItems      = 2
 	functionIsA            = "is_a"
 	functionIsSubclassOf   = "is_subclass_of"
 	functionArrayPop       = "array_pop"
@@ -2632,7 +2631,7 @@ func (a *Analyzer) callablePairExists(args ast.ArgList, s *scope) {
 		return
 	}
 	array, ok := ast.As[ast.Array](args.Args().At(0).Value())
-	if !ok || array.Items().Len() != callablePairItems {
+	if !ok || array.Items().Len() != codex.CallablePairItems {
 		return
 	}
 	object, method := array.Items().At(0), array.Items().At(1)

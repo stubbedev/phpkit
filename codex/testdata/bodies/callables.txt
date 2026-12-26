@@ -1,0 +1,37 @@
+moved code reaches [own lacking inner inherited named spelled foreign within outside]
+Calls::own
+  writes: []
+  calls: [each]
+  lambda writes: [own lacking]
+  lambda calls: [own]
+  parent calls: []
+  lends: []
+  writes unnamed properties
+Calls::nested
+  writes: []
+  calls: []
+  lambda writes: [own inner]
+  lambda calls: []
+  parent calls: []
+  lends: []
+class@anonymoustestdata/bodies/callables.php:409::change
+  writes: []
+  calls: []
+  lambda writes: [inner own]
+  lambda calls: []
+  parent calls: []
+  lends: []
+Passes::pass
+  writes: []
+  calls: []
+  lambda writes: []
+  lambda calls: []
+  parent calls: []
+  lends: []
+class@anonymoustestdata/bodies/callables.php:725::change
+  writes: []
+  calls: []
+  lambda writes: [around within]
+  lambda calls: []
+  parent calls: []
+  lends: []

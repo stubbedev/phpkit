@@ -18,7 +18,7 @@ import (
 const (
 	bodiesGlob   = "testdata/bodies/*.php"
 	lineBody     = "%s::%s"
-	lineMoved    = "moved closures reach %v"
+	lineMoved    = "moved code reaches %v"
 	lineNames    = indent + "%s: %v"
 	bodyWrites   = "writes"
 	bodyCalls    = "calls"

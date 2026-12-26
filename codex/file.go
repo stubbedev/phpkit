@@ -435,7 +435,8 @@ func (f *File) Path() string { return f.path }
 func (f *File) StrictTypes() bool { return f.strictTypes }
 
 // MovedNames are the members that closures of the file write, call or hand to a
-// call and that may be those of any class, as the closures may be bound to it.
+// call and the methods that its callables name, where they may be those of any
+// class, as the closures may be bound to it and the callables called in it.
 func (f *File) MovedNames() iter.Seq[string] {
 	return f.nameList(list{first: f.sections.names.count - f.movedNames, count: f.movedNames})
 }

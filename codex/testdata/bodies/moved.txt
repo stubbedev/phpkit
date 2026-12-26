@@ -1,4 +1,4 @@
-moved closures reach [written offset taken keyed passed removed chained called named nested static outside]
+moved code reaches [written offset taken keyed passed removed chained called named nested static outside]
 Binds::bind
   writes: []
   calls: []

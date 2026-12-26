@@ -1,3 +1,4 @@
+moved code reaches [plain]
 Bodies\Indirect::keyword
   writes: []
   calls: []

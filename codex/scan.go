@@ -84,12 +84,13 @@ type scanner struct {
 	items        []types.Type
 	moved        []movedParams
 	moving       moving
+	moveProperty func(ast.Expr)
 }
 
 var scanners = sync.Pool{New: func() any {
 	s := &scanner{interned: intern.New(), arena: types.NewArena(), joining: types.NewArena(), spare: types.NewArena(), methods: map[uint64]int{}, seed: maphash.MakeSeed()}
 	s.arena.KeepArraysApart(true)
-	s.visit = s.node
+	s.visit, s.moveProperty = s.node, s.movedProperty
 	return s
 }}
 
@@ -185,8 +186,7 @@ func (s *scanner) release() {
 		signatures: s.f.signatures[:0], bodies: s.f.bodies[:0], fnAliases: s.f.fnAliases[:0],
 	}
 	s.text = s.text[:0]
-	clear(s.moving.closures)
-	s.moving = moving{closures: s.moving.closures[:0]}
+	s.moving = moving{classes: s.moving.classes[:0], named: s.moving.named[:0]}
 	s.base = base{classOrder: s.base.classOrder[:0], functionOrder: s.base.functionOrder[:0]}
 	s.clearScope()
 	scanners.Put(s)
@@ -198,10 +198,10 @@ func (s *scanner) clearScope() {
 
 func (s *scanner) node(n ast.Node) bool {
 	if decl, ok := symbols.ClassDeclOf(n); ok {
-		s.moving.classEnd = max(s.moving.classEnd, decl.Span.End)
 		if !decl.Name.IsNil() {
 			s.class(decl, names.NameOf(s.names, decl.Name, s.src), decl.Name.Span())
 		}
+		s.moving.enter(len(s.f.classes)-1, decl.Span.End)
 		return true
 	}
 	switch n.Kind() {
@@ -218,10 +218,18 @@ func (s *scanner) node(n ast.Node) bool {
 		s.define(ast.Narrow[ast.Call](n))
 	case ast.KindStaticCall:
 		s.moving.binds = s.moving.binds || nameIs(ast.Narrow[ast.StaticCall](n).Name(), s.src, token.TextBind)
+		s.movedName(n)
 	case ast.KindMethodCall:
 		s.moving.binds = s.moving.binds || nameIs(ast.Narrow[ast.MethodCall](n).Name(), s.src, token.TextBindTo, token.TextCallClosure)
+		s.movedName(n)
+	case ast.KindAssign, ast.KindForeach, ast.KindPostfix, ast.KindUnary, ast.KindUnset, ast.KindArrayItem, ast.KindArg:
+		s.movedName(n)
 	case ast.KindClosure, ast.KindArrowFunction:
-		s.moving.closure(n)
+		s.moving.end = max(s.moving.end, n.Span().End)
+	case ast.KindArray:
+		s.callableArray(ast.Narrow[ast.Array](n))
+	case ast.KindLiteral:
+		s.callableString(ast.Narrow[ast.Literal](n))
 	}
 	return true
 }
@@ -640,11 +648,9 @@ func (m chainedMethods) index() {
 	}
 }
 
-func (m chainedMethods) hash(name string) uint64 { return maphash.Bytes(m.seed, m.lowered(name)) }
+func (s *scanner) hash(name string) uint64 { return maphash.Bytes(s.seed, s.lowered(name)) }
 
-func (m chainedMethods) nameOf(r memberRecord) string {
-	return packed.Text(m.text[r.name.at : r.name.at+r.name.length])
-}
+func (s *scanner) nameOf(r memberRecord) string { return packed.Text(s.bytes(r.name)) }
 
 func (m chainedMethods) named(name string) (int, bool) {
 	i, ok := m.methods[m.hash(name)]

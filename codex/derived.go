@@ -82,9 +82,10 @@ func (n *memberNames) add(f *File) {
 	}
 }
 
-// MovedClosuresReach tells whether a closure that may be bound to the scope of
-// any class writes or calls a member of the name.
-func (c *Codebase) MovedClosuresReach(member string) bool {
+// MovedCodeReaches tells whether a closure that may be bound to the scope of any
+// class, or a callable that may be called in it, writes or calls a member of the
+// name.
+func (c *Codebase) MovedCodeReaches(member string) bool {
 	_, ok := c.memberNames().moved[token.ToLowerASCII(member)]
 	return ok
 }

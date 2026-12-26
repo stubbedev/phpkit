@@ -157,7 +157,7 @@ func (c *callerScan) call(method ast.Expr, own bool, caller string, lambda bool)
 
 func (c *callerScan) unnamedCallable(pair ast.Array) bool {
 	items := pair.Items()
-	if items.Len() != callablePairItems || items.At(0).IsNil() || items.At(1).IsNil() {
+	if items.Len() != codex.CallablePairItems || items.At(0).IsNil() || items.At(1).IsNil() {
 		return false
 	}
 	if _, named := ast.StringValue(items.At(1).Value(), c.src.Text); named {
