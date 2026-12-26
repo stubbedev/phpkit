@@ -29,6 +29,10 @@ const (
 	namedAtoms       = "classes"
 	classStringAtoms = "class strings"
 
+	intersectionAtoms = "intersections"
+	unknownClass      = "unknown"
+	pairedAtoms       = 16
+
 	errClasses     = "joining %d %s asked %d times, joining %d asked %d times"
 	errManyClasses = "%s, %s and %s joined: got %s beside many atoms, want %s"
 	errGrowth      = "joining %d shapes compared %d classes, joining %d compared %d"
@@ -220,6 +224,9 @@ func TestJoiningClassesGrowsLinearly(t *testing.T) {
 		classStringAtoms: func(a *types.Arena, class string, _ int) types.Type {
 			return a.ClassString(types.AnyClass, a.Named(class, types.Static))
 		},
+		intersectionAtoms: func(a *types.Arena, class string, _ int) types.Type {
+			return a.Intersection(a.Named(class, types.Exact), a.Named(parentClass, types.Exact))
+		},
 	}
 	for name, atom := range atoms {
 		once, twice := comparedClasses(manyClasses, atom), comparedClasses(2*manyClasses, atom)
@@ -232,23 +239,28 @@ func TestJoiningClassesGrowsLinearly(t *testing.T) {
 func TestClassesJoinAlikeBesideManyAtoms(t *testing.T) {
 	a := types.NewArena()
 	a.NormalizeAgainst(loadHierarchy(t))
-	padding := make([]types.Type, paddingCases)
-	for i := range padding {
-		padding[i] = a.EnumCase(selfClass, strconv.Itoa(i))
+	enumCases, unrelated := make([]types.Type, paddingCases), make([]types.Type, paddingCases)
+	for i := range paddingCases {
+		enumCases[i], unrelated[i] = a.EnumCase(selfClass, strconv.Itoa(i)), a.Named(strconv.Itoa(i), types.Exact)
 	}
+	unknown := a.Named(unknownClass, types.Exact)
 	var atoms []types.Type
 	for _, c := range casefile.Fixed(t, hierarchyFile, 2) {
 		for _, class := range c {
 			named := a.Named(class, types.Exact)
-			atoms = append(atoms, named, a.Named(class, types.Static), a.ClassString(types.AnyClass, named), a.ClassStringLit(class))
+			atoms = append(atoms, named, a.Named(class, types.Static), a.ClassString(types.AnyClass, named), a.ClassStringLit(class),
+				a.Intersection(unknown, named), a.Intersection(named, a.Named(parentClass, types.Exact)))
 		}
+		atoms = append(atoms, a.Intersection(a.Named(c[0], types.Exact), a.Named(c[1], types.Exact)))
 	}
-	for _, x := range atoms {
-		for _, y := range atoms {
-			for _, z := range atoms[:len(atoms)/4] {
-				want := a.Union(a.Union(a.Union(x, y), z), a.Union(padding...))
-				if got := a.Union(append(padding[:paddingCases:paddingCases], x, y, z)...); !types.Equal(got, want) {
-					t.Fatalf(errManyClasses, x, y, z, got, want)
+	for _, padding := range [...][]types.Type{enumCases, unrelated} {
+		for _, x := range atoms {
+			for _, y := range atoms {
+				for _, z := range atoms[:len(atoms)/pairedAtoms] {
+					want := a.Union(a.Union(a.Union(x, y), z), a.Union(padding...))
+					if got := a.Union(append(padding[:paddingCases:paddingCases], x, y, z)...); !types.Equal(got, want) {
+						t.Fatalf(errManyClasses, x, y, z, got, want)
+					}
 				}
 			}
 		}

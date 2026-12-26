@@ -32,12 +32,15 @@ func meeting() [numKinds]kindSet {
 
 // joinedValues tells what a union holds by hash, to add what surely meets
 // nothing in it without comparing: two hashes that agree only cost the
-// comparison. Classes meet when one extends the other.
+// comparison. Classes meet when one extends the other. An intersection of
+// classes is held as one of them and lies below all: whatever it extends or is
+// extended by meets that one or lies below it too.
 type joinedValues struct {
 	ids     map[uint64]ID
 	classes map[uint64]lineage
 	joins   shapeIndex
 	present kindSet
+	parted  bool
 	shapes  int
 }
 
@@ -59,8 +62,8 @@ func (a *Arena) insertMany(j joining, ts []Type, held int) {
 		if heldLiterals.has(a.nodes[id].kind) {
 			joined.ids[a.valueHash(id)] = id
 		}
-		if a.nodes[id].kind == KindNamed {
-			joined.meetsClass(a, a.Type(id).Class())
+		if t := a.Type(id); t.Kind() == KindNamed || classesOnly(t) {
+			joined.meetsClasses(a, t)
 		}
 	}
 	gathered := a.joinClassStrings(j, ts, held)
@@ -131,12 +134,46 @@ func (a *Arena) joinClassStrings(j joining, ts []Type, held int) bool {
 	return true
 }
 
-// meetsClass notes the class as held, and tells whether it extends one that is
-// held or the other way around.
-func (v *joinedValues) meetsClass(a *Arena, class string) bool {
+// classesOnly tells whether t is an intersection of classes and nothing else.
+func classesOnly(t Type) bool {
+	if t.Kind() != KindIntersection {
+		return false
+	}
+	for part := range t.Elems() {
+		if part.Kind() != KindNamed {
+			return false
+		}
+	}
+	return true
+}
+
+// meetsClasses notes a class or an intersection of classes as held, and tells
+// whether it may extend one that is held or the other way around.
+func (v *joinedValues) meetsClasses(a *Arena, t Type) bool {
+	if t.Kind() == KindNamed {
+		return v.meetsClass(a, t.Class(), heldClass)
+	}
+	as := 0
+	for i := range t.Len() {
+		if v.classes[classHash(t.At(i).Class())] == 0 {
+			as = i
+			break
+		}
+	}
+	meets := v.meetsClass(a, t.At(as).Class(), heldClass)
+	for i := range t.Len() {
+		if i != as {
+			meets = v.meetsClass(a, t.At(i).Class(), heldBelow) || meets
+		}
+	}
+	return meets
+}
+
+func (v *joinedValues) meetsClass(a *Arena, class string, held lineage) bool {
 	own := classHash(class)
-	meets := v.classes[own] != 0
-	v.classes[own] |= heldClass
+	known := v.classes[own]
+	meets := known&heldClass != 0 || known != 0 && held == heldClass
+	v.classes[own] |= held
 	for ancestor := range a.normalizer().h.Ancestors(class) {
 		h := classHash(ancestor)
 		meets = meets || v.classes[h]&heldClass != 0
@@ -150,8 +187,8 @@ func (v *joinedValues) takes(a *Arena, j joining, x Type) bool {
 	if k == KindShape {
 		return v.takesShape(a, j, x)
 	}
-	if k == KindNamed {
-		if v.meetsClass(a, x.Class()) || v.present&meets[k] != 0 {
+	if k == KindNamed || classesOnly(x) {
+		if v.meetsClasses(a, x) || v.parted || v.present&meets[KindNamed]&^kinds(KindIntersection, KindNamed) != 0 {
 			return false
 		}
 		v.present |= 1 << k
@@ -220,7 +257,7 @@ func (v *joinedValues) joinAmong(a *Arena, j joining, candidates []ID, x Type) (
 }
 
 func (v *joinedValues) survey(a *Arena, j joining) {
-	v.present, v.shapes = 0, 0
+	v.present, v.parted, v.shapes = 0, false, 0
 	v.joins.surveys++
 	for _, id := range a.scratch[j.mark:] {
 		v.holds(a, id)
@@ -231,6 +268,7 @@ func (v *joinedValues) survey(a *Arena, j joining) {
 func (v *joinedValues) holds(a *Arena, id ID) {
 	n := &a.nodes[id]
 	v.present |= 1 << n.kind
+	v.parted = v.parted || n.kind == KindIntersection && !classesOnly(a.Type(id))
 	if n.kind == KindShape && n.d > 0 {
 		v.joins.add(a, id)
 	}
