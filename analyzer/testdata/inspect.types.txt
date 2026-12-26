@@ -14656,6 +14656,154 @@ overrides2.php:93:29 too-wide-property-type property Inspect\Overrides2\Other::$
 overrides2.php:130:9 unread-variable variable $seen is never read
 overrides2.php:115:29 too-wide-property-type property Inspect\Overrides2\NotFinal::$value is never assigned null, so it can be removed from the property type
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+11:15 enforced mixed $any
+11:107 enforced array|int $rows
+11:124 enforced array|float $other
+13:14 $any => mixed
+13:21 $texts => array<string, string>|false
+13:14 $any + $texts => array|float|int
+13:5 $right = $any + $texts => array|float|int
+13:5 scope $any: mixed, $texts: array<string, string>|false, $numbers: array<string, int>|bool, $first: array{a: 1}|bool, $second: array{b: 2}|bool, $rows: array|int, $other: array|float
+14:13 $texts => array<string, string>|false
+14:22 $any => mixed
+14:13 $texts + $any => array|float|int
+14:5 $left = $texts + $any => array|float|int
+14:5 scope $any: mixed, $texts: array<string, string>|false, $numbers: array<string, int>|bool, $first: array{a: 1}|bool, $second: array{b: 2}|bool, $rows: array|int, $other: array|float, $right: array|float|int
+15:13 $texts => array<string, string>|false
+15:22 $numbers => array<string, int>|bool
+15:13 $texts + $numbers => 0|1|array<string, int|string>
+15:5 $both = $texts + $numbers => 0|1|array<string, int|string>
+15:5 scope $any: mixed, $texts: array<string, string>|false, $numbers: array<string, int>|bool, $first: array{a: 1}|bool, $second: array{b: 2}|bool, $rows: array|int, $other: array|float, $right: array|float|int, $left: array|float|int
+16:15 $first => array{a: 1}|bool
+16:24 $second => array{b: 2}|bool
+16:15 $first + $second => 0|1|2|array{a: 1, b: 2}
+16:5 $shapes = $first + $second => 0|1|2|array{a: 1, b: 2}
+16:5 scope $any: mixed, $texts: array<string, string>|false, $numbers: array<string, int>|bool, $first: array{a: 1}|bool, $second: array{b: 2}|bool, $rows: array|int, $other: array|float, $right: array|float|int, $left: array|float|int, $both: 0|1|array<string, int|string>
+17:15 $rows => array|int
+17:23 $other => array|float
+17:15 $rows + $other => array|float
+17:5 $either = $rows + $other => array|float
+17:5 scope $any: mixed, $texts: array<string, string>|false, $numbers: array<string, int>|bool, $first: array{a: 1}|bool, $second: array{b: 2}|bool, $rows: array|int, $other: array|float, $right: array|float|int, $left: array|float|int, $both: 0|1|array<string, int|string>, $shapes: 0|1|2|array{a: 1, b: 2}
+18:16 $any => mixed
+18:23 $any => mixed
+18:16 $any + $any => __benevolent<array|float|int>
+18:5 $unknown = $any + $any => __benevolent<array|float|int>
+18:5 scope $any: mixed, $texts: array<string, string>|false, $numbers: array<string, int>|bool, $first: array{a: 1}|bool, $second: array{b: 2}|bool, $rows: array|int, $other: array|float, $right: array|float|int, $left: array|float|int, $both: 0|1|array<string, int|string>, $shapes: 0|1|2|array{a: 1, b: 2}, $either: array|float
+22:17 enforced mixed $any
+22:43 enforced array|int $rows
+24:14 $any => mixed
+24:21 $texts => non-empty-array<string, string>
+24:14 $any + $texts => non-empty-array
+24:5 $right = $any + $texts => non-empty-array
+24:5 scope $any: mixed, $texts: non-empty-array<string, string>, $rows: array|int
+25:13 $rows => array|int
+25:21 $texts => non-empty-array<string, string>
+25:13 $rows + $texts => non-empty-array
+25:5 $left = $rows + $texts => non-empty-array
+25:5 scope $any: mixed, $texts: non-empty-array<string, string>, $rows: array|int, $right: non-empty-array
+29:16 enforced mixed $any
+31:12 $any => mixed
+31:19 $texts => array<string, string>|false
+31:12 $any + $texts => array|float|int
+31:5 $sum = $any + $texts => array|float|int
+31:5 scope $any: mixed, $texts: array<string, string>|false
+32:18 $sum => array|float|int
+32:9 is_array($sum) => bool
+32:9 enforced is_array($sum)
+33:18 $sum => array
+34:22 $item => mixed
+34:13 $value = $item => mixed
+34:13 scope $any: mixed, $texts: array<string, string>|false, $sum: non-empty-array, $item: mixed, $value: mixed?
+34:13 paths $is_array($sum): true
+33:33 scope $any: mixed, $texts: array<string, string>|false, $sum: non-empty-array, $item: mixed, $value: mixed?
+33:33 paths $is_array($sum): true
+33:9 scope $any: mixed, $texts: array<string, string>|false, $sum: array
+33:9 paths $is_array($sum): true
+32:25 scope $any: mixed, $texts: array<string, string>|false, $sum: array
+32:25 paths $is_array($sum): true
+32:5 scope $any: mixed, $texts: array<string, string>|false, $sum: array|float|int
+39:7 'a' => 'a'
+39:14 1.5 => 1.5
+39:6 ['a' => 1.5] => array{a: 1.5}
+39:21 'b' => 'b'
+39:28 'text' => 'text'
+39:20 ['b' => 'text'] => array{b: 'text'}
+39:38 'a' => 'a'
+39:45 1 => 1
+39:37 ['a' => 1] => array{a: 1}
+39:50 'a' => 'a'
+39:57 1 => 1
+39:49 ['a' => 1] => array{a: 1}
+39:62 'b' => 'b'
+39:69 2 => 2
+39:61 ['b' => 2] => array{b: 2}
+39:74 'c' => 'c'
+39:73 ['c'] => array{'c'}
+39:81 'd' => 'd'
+39:80 ['d'] => array{'d'}
+39:1 sums(['a' => 1.5], ['b' => 'text'], ['a' => 1], ['a' => 1], ['b' => 2], ['c'], ['d']) => void
+39:1 enforced sums(['a' => 1.5], ['b' => 'text'], ['a' => 1], ['a' => 1], ['b' => 2], ['c'], ['d'])
+39:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+40:6 1.5 => 1.5
+40:11 false => false
+40:18 true => true
+40:24 true => true
+40:30 true => true
+40:36 2 => 2
+40:39 1.5 => 1.5
+40:1 sums(1.5, false, true, true, true, 2, 1.5) => void
+40:1 enforced sums(1.5, false, true, true, true, 2, 1.5)
+40:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+41:6 3 => 3
+41:9 false => false
+41:16 false => false
+41:23 false => false
+41:30 true => true
+41:36 2 => 2
+41:39 1.5 => 1.5
+41:1 sums(3, false, false, false, true, 2, 1.5) => void
+41:1 enforced sums(3, false, false, false, true, 2, 1.5)
+41:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+42:9 'a' => 'a'
+42:16 1.5 => 1.5
+42:8 ['a' => 1.5] => array{a: 1.5}
+42:23 'b' => 'b'
+42:30 'text' => 'text'
+42:22 ['b' => 'text'] => array{b: 'text'}
+42:40 7 => 7
+42:39 [7] => array{7}
+42:1 arrays(['a' => 1.5], ['b' => 'text'], [7]) => void
+42:1 enforced arrays(['a' => 1.5], ['b' => 'text'], [7])
+42:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+43:8 'a' => 'a'
+43:15 1.5 => 1.5
+43:7 ['a' => 1.5] => array{a: 1.5}
+43:22 'b' => 'b'
+43:29 'text' => 'text'
+43:21 ['b' => 'text'] => array{b: 'text'}
+43:1 items(['a' => 1.5], ['b' => 'text']) => void
+43:1 enforced items(['a' => 1.5], ['b' => 'text'])
+43:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+44:7 2 => 2
+44:10 false => false
+44:1 items(2, false) => void
+44:1 enforced items(2, false)
+44:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+partlysums.php:11:1 missing-iterable-value-type Inspect\PartlySums\sums has parameter $rows with no value type in iterable type array
+partlysums.php:11:1 missing-iterable-value-type Inspect\PartlySums\sums has parameter $other with no value type in iterable type array
+partlysums.php:13:5 unread-variable variable $right is never read
+partlysums.php:14:5 unread-variable variable $left is never read
+partlysums.php:15:5 unread-variable variable $both is never read
+partlysums.php:16:5 unread-variable variable $shapes is never read
+partlysums.php:17:5 unread-variable variable $either is never read
+partlysums.php:18:5 unread-variable variable $unknown is never read
+partlysums.php:11:1 void-without-effects Inspect\PartlySums\sums returns nothing and has no effects
+partlysums.php:22:1 missing-iterable-value-type Inspect\PartlySums\arrays has parameter $rows with no value type in iterable type array
+partlysums.php:24:5 unread-variable variable $right is never read
+partlysums.php:25:5 unread-variable variable $left is never read
+partlysums.php:22:1 void-without-effects Inspect\PartlySums\arrays returns nothing and has no effects
+partlysums.php:34:13 unread-variable variable $value is never read
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 21:9 $this => $this(Paths\Job)
 21:9 $this->own => Paths\FooHandler|null
 21:22 new FooHandler() => Paths\FooHandler

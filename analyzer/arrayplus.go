@@ -26,30 +26,16 @@ func (a *Analyzer) arrayPlus(l, r types.Type) types.Type {
 	return ar.Array(ar.Union(kl, kr), ar.Union(vl, vr), size)
 }
 
-func addable(atom types.Type) bool {
-	return isArray(atom) || isNumber(atom) || isBoolean(atom) || isString(atom)
-}
-
 func (a *Analyzer) partlyArrayPlus(l, r types.Type) types.Type {
 	if a.allOf(l, isArray) || a.allOf(r, isArray) {
-		size := types.MaybeEmpty
-		if a.allOf(l, nonEmptyArray) || a.allOf(r, nonEmptyArray) {
-			size = types.NonEmptySize
-		}
-		return a.arena.MixedArray(size)
+		return a.arena.MixedArray(sizeOf(a.allOf(l, nonEmptyArray) || a.allOf(r, nonEmptyArray)))
 	}
-	if !a.allOf(l, addable) || !a.allOf(r, addable) {
-		return a.arena.Mixed(types.MixedAny)
-	}
-	return a.arena.Union(l, r)
+	return types.Type{}
 }
 
 func (a *Analyzer) mixedArrayPlus(other types.Type) types.Type {
-	switch {
-	case a.allOf(other, isArray):
+	if a.allOf(other, isArray) {
 		return a.arena.MixedArray(sizeOf(a.allOf(other, nonEmptyArray)))
-	case a.allOf(other, addable):
-		return other
 	}
 	return types.Type{}
 }

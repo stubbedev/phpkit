@@ -541,11 +541,11 @@ partialoperations.php:30 $sum = $any + $by => float
 partialoperations.php:31 $product = $by * $any => float
 partialoperations.php:37 $either = $one & $other => __benevolent<int|string>
 partialoperations.php:38 $number = $digits & $by => int
-partialoperations.php:43 $sum = $any + $rows => __benevolent<array|float|int>
+partialoperations.php:43 $sum = $any + $rows => array|float|int
 partialoperations.php:44 $product = $any * $by => __benevolent<float|int>
 partialoperations.php:45 $difference = $by - $any => __benevolent<float|int>
 partialoperations.php:46 $masked = $any & $by => __benevolent<int|string>
-partialoperations.php:51 $sum = $one + $other => __benevolent<array|int>
+partialoperations.php:51 $sum = $one + $other => array|int
 partialoperations.php:52 $product = $one * 2 => int
 partialoperations.php:53 $difference = 1 - $one => int
 partialoperations.php:59 $rest = $any % $by => int<-2, 2>

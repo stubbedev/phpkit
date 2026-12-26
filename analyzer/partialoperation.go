@@ -9,13 +9,24 @@ import (
 // throwsPartly tells whether an operation may throw for the kinds of values it is given,
 // which leaves a result for the others alone.
 func (a *Analyzer) throwsPartly(op token.Kind, l, r types.Type) bool {
-	if !a.infersUndeclared() || a.infersFromValidParts() || !numericOperators[op] {
+	if a.infersFromValidParts() || !numericOperators[op] {
+		return false
+	}
+	if op == token.Plus && a.eitherArrays(l, r) && !a.hasNoResult(op, l, r) {
+		return true
+	}
+	if !a.infersUndeclared() {
 		return false
 	}
 	if isUnknown(l) != isUnknown(r) {
 		return !a.computesAlways(l) || !a.computesAlways(r)
 	}
 	return a.hasNoResult(op, l, r) || textOperators[op] && a.anyOf(l, isString) != a.anyOf(r, isString)
+}
+
+// eitherArrays tells whether a sum may be of two arrays or of two numbers.
+func (a *Analyzer) eitherArrays(l, r types.Type) bool {
+	return a.partlyArray(l) && (isUnknown(r) || a.partlyArray(r)) || isUnknown(l) && a.partlyArray(r)
 }
 
 func (a *Analyzer) computesAlways(t types.Type) bool {
@@ -38,6 +49,9 @@ func (a *Analyzer) partialOperation(op token.Kind, l, r types.Type) types.Type {
 	}
 	if len(a.typeBuf) == mark {
 		return types.Type{}
+	}
+	if a.eitherArrays(l, r) {
+		return a.resultOfBoth(l, r, a.typeBuf[mark:]...)
 	}
 	return ar.Benevolent(a.typeBuf[mark:]...)
 }

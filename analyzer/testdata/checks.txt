@@ -1831,7 +1831,7 @@ values.php:190:10 invalid-operand << on int|string and 1
 values.php:191:10 array-to-string-conversion echo converts array to a string
 values.php:192:10 array-to-string-conversion echo converts array to a string
 values.php:193:10 array-to-string-conversion echo converts array<int>|int to a string
-values.php:194:10 array-to-string-conversion echo converts array<int>|int|string to a string
+values.php:194:10 array-to-string-conversion echo converts array<int>|float|int to a string
 values.php:195:10 array-to-string-conversion echo converts array to a string
 values.php:196:10 invalid-operand + on array<int>|int and 1
 values.php:197:10 invalid-operand + on array<int>|null and array<int>|null
