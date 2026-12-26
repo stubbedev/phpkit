@@ -34,6 +34,7 @@ func newNumbering() numbering {
 }
 
 func (t *numbering) reset() {
+	clear(t.names)
 	t.names = t.names[:0]
 	t.epoch++
 	if t.epoch == 0 {

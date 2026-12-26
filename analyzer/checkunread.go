@@ -120,21 +120,26 @@ func (a *Analyzer) memberUses(k codex.Class, decl symbols.ClassDecl) memberUses 
 }
 
 func (a *Analyzer) freshUses(k codex.Class) memberUses {
-	n := len(a.spareUses)
-	if n == 0 {
-		return memberUses{a: a, class: k, untracked: true, names: newNumbering()}
+	var uses memberUses
+	if n := len(a.spareUses); n > 0 {
+		uses, a.spareUses = a.spareUses[n-1], a.spareUses[:n-1]
+	} else {
+		uses.names = newNumbering()
 	}
-	uses := a.spareUses[n-1]
-	a.spareUses = a.spareUses[:n-1]
-	uses.names.reset()
-	uses.methods.reset()
-	uses.constants.reset()
-	uses.written.reset()
-	uses.offsets.reset()
-	return memberUses{
-		a: a, class: k, untracked: true, properties: uses.properties[:0], names: uses.names, methods: uses.methods, constants: uses.constants,
-		written: uses.written, offsets: uses.offsets, dynamic: uses.dynamic[:0],
-	}
+	uses.a, uses.class, uses.untracked = a, k, true
+	return uses
+}
+
+func (a *Analyzer) leaveUses(u memberUses) {
+	u.names.reset()
+	u.methods.reset()
+	u.constants.reset()
+	u.written.reset()
+	u.offsets.reset()
+	a.spareUses = append(a.spareUses, memberUses{
+		properties: u.properties[:0], names: u.names, methods: u.methods, constants: u.constants,
+		written: u.written, offsets: u.offsets, dynamic: u.dynamic[:0],
+	})
 }
 
 func (u *memberUses) declared(m codex.Member, shape propertyShape) {

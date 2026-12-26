@@ -309,6 +309,7 @@ func New(cb *codex.Codebase, cfg Config) *Analyzer {
 func (a *Analyzer) File(in Input) Result {
 	a.arena.Reset()
 	a.run(in)
+	a.leaveFile()
 	return Result{issues: a.issues}
 }
 
@@ -319,6 +320,7 @@ func (a *Analyzer) Inspect(in Input, dst *types.Arena) Result {
 	defer func() {
 		a.recording.release()
 		a.rec = nil
+		a.leaveFile()
 	}()
 	a.rec.begin(in.Tree, a.arena, dst)
 	a.run(in)
@@ -722,7 +724,7 @@ func (a *Analyzer) classDecl(n ast.Node, decl symbols.ClassDecl) {
 		uses.resolve(uses.dynamic, a.memberNames)
 		uses.report()
 	}
-	a.spareUses = append(a.spareUses, uses)
+	a.leaveUses(uses)
 	a.memberNames = outerNames
 	a.src.In, a.declaring = outer, outerClass
 }

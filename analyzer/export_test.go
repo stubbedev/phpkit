@@ -5,7 +5,10 @@ import (
 	"slices"
 )
 
-func (a *Analyzer) FactsCarried() int {
+func (a *Analyzer) FactsCarried(in Input) int {
+	a.arena.Reset()
+	a.run(in)
+	defer a.leaveFile()
 	facts, links := 0, 0
 	for _, s := range a.spare {
 		facts = max(facts, cap(s.facts))
@@ -56,7 +59,9 @@ const (
 
 // Work counts what a fresh analyzer looks at to analyse a file.
 func (a *Analyzer) Work(in Input) map[string]int {
-	a.File(in)
+	a.arena.Reset()
+	a.run(in)
+	defer a.leaveFile()
 	work := map[string]int{VariablesVisited: a.chunks.visited, MethodsWalked: len(a.methodWriters.found), DeclaredNames: a.declaredNames.sought}
 	for _, t := range a.spareNames {
 		work[ScopeNames] += t.sought + t.places.sought

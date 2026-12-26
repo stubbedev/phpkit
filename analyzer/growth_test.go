@@ -7,8 +7,10 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"weak"
 
 	"github.com/stubbedev/phpkit/analyzer"
+	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/internal/casefile"
 	"github.com/stubbedev/phpkit/internal/codextest"
 	"github.com/stubbedev/phpkit/internal/phpref"
@@ -64,6 +66,7 @@ const (
 	bodyCases       = "bodies.txt"
 	straightScale   = 4
 	straightLimit   = 5
+	collections     = 3
 	configuredPlain = "plain"
 	configuredPsalm = "psalm"
 	configuredProof = "proof"
@@ -82,6 +85,7 @@ const (
 	errStraight     = "%d repetitions look at %d %s, %d at %d"
 	errUnsought     = "%d repetitions look at only %d %s, want %d for each"
 	errChunks       = "%d chunks of variables are not given back"
+	errTree         = "%s: the tree of a file is held on to after its analysis"
 	errNested       = "%d levels read the innermost call %d times, want 1 to %d"
 	errUsers        = "the types of a trait with %d users take %d bytes, with %d users %d"
 )
@@ -127,8 +131,7 @@ func repeated(text, separator string, repeats int) string {
 
 func factsThroughBranches(t *testing.T, source, statement string, repeats int) int {
 	a, in := growing(t, source, repeated(statement, token.TextNewline, repeats))
-	a.File(in)
-	return repeats * a.FactsCarried()
+	return repeats * a.FactsCarried(in)
 }
 
 func ofOperands(condition []string, operands int) string {
@@ -263,8 +266,7 @@ func TestFactsOfLongConditionsGrowLinearly(t *testing.T) {
 	for _, c := range casefile.Fixed(t, conditionCases, 5) {
 		t.Run(c[0], func(t *testing.T) {
 			a, in := growing(t, source, ofOperands(c[1:], growthOperands))
-			a.File(in)
-			if facts := a.FactsCarried(); facts > operandFacts*growthOperands {
+			if facts := a.FactsCarried(in); facts > operandFacts*growthOperands {
 				t.Errorf(errFacts, growthOperands, facts)
 			}
 		})
@@ -450,5 +452,24 @@ func TestChunksOfVariablesComeBack(t *testing.T) {
 				t.Errorf(errChunks, lost)
 			}
 		})
+	}
+}
+
+func TestTreeOfAnalysedFileIsLetGo(t *testing.T) {
+	for _, c := range casefile.Fixed(t, bodyCases, 2) {
+		var a *analyzer.Analyzer
+		var tree weak.Pointer[ast.File]
+		t.Run(c[0], func(t *testing.T) {
+			analysing, in := bodyFile(t, c[1])
+			analysing.File(in)
+			a, tree = analysing, weak.Make(in.Tree)
+		})
+		for range collections {
+			runtime.GC()
+		}
+		if tree.Value() != nil {
+			t.Errorf(errTree, c[0])
+		}
+		runtime.KeepAlive(a)
 	}
 }

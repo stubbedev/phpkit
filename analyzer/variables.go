@@ -50,10 +50,12 @@ type variableChunk struct {
 	joined  *variableChunk
 }
 
-// chunkPool keeps the chunks no scope holds. Visited counts the variables looked
-// at in search of some.
+// chunkPool keeps the chunks no scope holds. Those from written on were held
+// since the pool was last wiped. Visited counts the variables looked at in
+// search of some.
 type chunkPool struct {
 	spare   []*variableChunk
+	written int
 	visited int
 }
 
@@ -63,7 +65,7 @@ func (p *chunkPool) take() *variableChunk {
 		return &variableChunk{owners: 1}
 	}
 	c := p.spare[n-1]
-	p.spare = p.spare[:n-1]
+	p.spare, p.written = p.spare[:n-1], min(p.written, n-1)
 	c.held, c.settled, c.owners = [numVariableSorts]uint8{}, false, 1
 	return c
 }
@@ -76,6 +78,13 @@ func (p *chunkPool) leave(c *variableChunk) {
 		p.part(c)
 		p.spare = append(p.spare, c)
 	}
+}
+
+func (p *chunkPool) wipe() {
+	for _, c := range p.spare[p.written:] {
+		clear(c.vars[:])
+	}
+	p.written = len(p.spare)
 }
 
 func (p *chunkPool) part(c *variableChunk) {
@@ -332,6 +341,7 @@ func (x *variables) empty() {
 	for _, c := range x.chunks {
 		x.pool.leave(c)
 	}
+	clear(x.chunks)
 	x.chunks, x.counts = x.chunks[:0], [numVariableSorts]int32{}
 }
 
