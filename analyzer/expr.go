@@ -886,9 +886,11 @@ func (a *Analyzer) assignHeld(as ast.Assign, value valued, s *scope) {
 	if before, ok := s.get(name); !ok || before.maybe {
 		a.flow.introduced = as.ID()
 	}
+	own, spent := a.ownItems(name, as.Value(), value.typ, s)
 	a.assign(as.Target(), value, s)
 	a.linkObjectAlias(as.Target(), as.Value(), true, s)
 	a.valueStored(as.Target(), as.Value(), value.typ, s)
+	s.enterStatesInPart(own, spent)
 	if object, ok := a.objectPath(cloned(as.Value())); ok && object != name {
 		s.copyMethodGuards(s, object, name)
 		a.copyUndeclared(s, object, name, value.typ)

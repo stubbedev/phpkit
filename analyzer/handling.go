@@ -781,15 +781,44 @@ func (a *Analyzer) valueKept(to string, value ast.Expr, depth int, s *scope) {
 	a.holdersKept(itemsAt(to, depth), value, depth, s)
 }
 
+func (a *Analyzer) ownItems(array string, value ast.Expr, held types.Type, s *scope) (items string, spent handling) {
+	if !a.followsValues() || value.Kind() != ast.KindArray && value.Kind() != ast.KindCall || a.selects(value) {
+		return token.TextNone, 0
+	}
+	_, depth := a.handleable(held)
+	if depth == 0 {
+		return token.TextNone, 0
+	}
+	items = itemsAt(array, depth)
+	var fromBuf [aliasBuffer]string
+	if !slices.Contains(a.appendHolders(fromBuf[:0], value, depth, s), items) {
+		return token.TextNone, 0
+	}
+	for _, state := range valueStates {
+		if s.reachedWhole(state.key, items) {
+			spent |= state.entered
+		}
+	}
+	return items, spent
+}
+
 func (a *Analyzer) holdersKept(to string, value ast.Expr, depth int, s *scope) {
 	var fromBuf [aliasBuffer]string
 	holders := a.appendHolders(fromBuf[:0], value, depth, s)
 	whole := len(holders) == 1 && !a.handsOnPart(value)
-	for _, from := range holders {
+	for i, from := range holders {
+		if from == to && !slices.Contains(holders[:i], from) {
+			continue
+		}
 		if a.outlives(to) {
 			a.givenAway(from, a.keptIn(to), s)
 		}
-		s.share(from, to, whole)
+		if a.selects(value) {
+			s.repeatHeld(from, to)
+			s.tie(from, to, whole)
+		} else {
+			s.share(from, to, whole)
+		}
 	}
 	if depth > 0 && a.repeatsValue(value) {
 		s.enterState(repeatedKey, to)

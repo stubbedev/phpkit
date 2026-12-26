@@ -43,20 +43,27 @@ var (
 )
 
 func (a *Analyzer) handsOnPart(value ast.Expr) bool {
-	switch value.Kind() {
-	case ast.KindTernary, ast.KindBinary:
+	return value.Kind() == ast.KindTernary || value.Kind() == ast.KindBinary ||
+		a.passesThrough(value, a.handsOnPart, func(name string, args int) bool { return itemsPassedOn[name].part && args > 1 })
+}
+
+func (a *Analyzer) selects(value ast.Expr) bool {
+	return a.passesThrough(value, a.selects, func(name string, args int) bool { return name == functionArrayFilter && args > 1 })
+}
+
+func (a *Analyzer) passesThrough(value ast.Expr, within func(ast.Expr) bool, matches func(name string, args int) bool) bool {
+	name, args, ok := a.calledFunction(value)
+	if !ok {
+		return false
+	}
+	run, given := itemsPassedOn[name], args.Args().Len()
+	if matches(name, given) {
 		return true
-	case ast.KindCall:
-		name, args, ok := a.calledFunction(ast.Narrow[ast.Call](value).Expr())
-		if !ok {
-			return false
+	}
+	for i := run.first; i < min(run.end, given); i++ {
+		if within(args.Args().At(i).Value()) {
+			return true
 		}
-		run := itemsPassedOn[name]
-		run.part = run.part && args.Args().Len() > 1
-		for i := run.first; i < min(run.end, args.Args().Len()) && !run.part; i++ {
-			run.part = a.handsOnPart(args.Args().At(i).Value())
-		}
-		return run.part
 	}
 	return false
 }

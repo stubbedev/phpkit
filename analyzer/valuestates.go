@@ -48,6 +48,14 @@ func (s *scope) enterStateInPart(state, key string) {
 	}
 }
 
+func (s *scope) enterStatesInPart(key string, spent handling) {
+	for _, state := range valueStates {
+		if spent&state.entered != 0 {
+			s.enterStateInPart(state.key, key)
+		}
+	}
+}
+
 func (s *scope) forgetParts(array string) {
 	opened := token.TextVariablePrefix + array + dimOpen
 	s.vars = slices.DeleteFunc(s.vars, func(v variable) bool {
