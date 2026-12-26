@@ -53,7 +53,9 @@ corpus: (install "corpus") (install "frameworks")
 [private]
 install project: (in-image "composer" "install" ("--working-dir=testdata/" + project) "--no-interaction" "--no-progress" "--no-scripts")
 
-builtin_suites := "^TestBuiltin(Method)?TypesHoldAtRunTime$"
+builtin_functions := "TestBuiltinTypesHoldAtRunTime"
+builtin_methods := "TestBuiltinMethodTypesHoldAtRunTime"
+builtin_suites := "^(" + builtin_functions + "|" + builtin_methods + ")$"
 
 # Install the corpus, then run the tests, which compare with it. The suites of `builtins` are left out.
 compare: corpus (test "-skip" quote(builtin_suites) "./...")
@@ -64,4 +66,13 @@ reports := justfile_directory() / "testdata/reports"
 difftest: corpus (install "phpstan") (install "psalm") (run "bridge" "go" "mod" "download") (run "none" "internal/difftest/reports.sh" reports) (run "none" "env" ("DIFFTEST_REPORTS=" + reports) "go" "test" "-count=1" "-timeout" "600s" "-run" quote("^TestReports$") "-v" "./internal/difftest")
 
 # Call every builtin function and method and compare what PHP gives with its type.
-builtins: (test "-timeout" "40m" "-run" quote(builtin_suites) "./internal/soundness")
+builtins: builtin-functions builtin-methods
+
+# Call every builtin function and compare what PHP gives with its type.
+builtin-functions: (builtin-suite builtin_functions)
+
+# Call every builtin method and compare what PHP gives with its type.
+builtin-methods: (builtin-suite builtin_methods)
+
+[private]
+builtin-suite suite: (test "-timeout" "40m" "-run" quote("^" + suite + "$") "./internal/soundness")
