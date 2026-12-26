@@ -65,3 +65,4 @@ function pickedTwo(): void { $gens = [numbers(), numbers()]; $all = [$gens[0], $
 /** @param array<string, \Generator<int, int>> $gens */
 function keyedOnce(array $gens): void { $all = []; foreach ($gens as $k => $g) { $all[$k] = $g; } foreach ($all as $each) { spend($each); } }
 function eachCounted(): void { $g = numbers(); $h = numbers(); $all = [$g, $h]; for ($i = 0; $i < 2; $i++) { spend($all[$i]); } }
+function parted(): void { $gens = [numbers(), numbers()]; $a = []; $b = []; foreach ($gens as $k => $g) { if ($k === 0) { $a[] = $g; } else { $b[] = $g; } } foreach ($a as $x) { spend($x); } foreach ($b as $x) { spend($x); } }

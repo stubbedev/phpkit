@@ -27,7 +27,7 @@ var valueStates = [...]valueStateKind{
 }
 
 func isValueStateKey(name string) bool {
-	return strings.HasPrefix(name, givenKey) || strings.HasPrefix(name, sharedValueKey) || strings.HasPrefix(name, advancedKey) || strings.HasPrefix(name, finishedKey) || strings.HasPrefix(name, closedKey) || strings.HasPrefix(name, repeatedKey)
+	return strings.HasPrefix(name, givenKey) || strings.HasPrefix(name, sharedValueKey) || strings.HasPrefix(name, takenItemsKey) || strings.HasPrefix(name, advancedKey) || strings.HasPrefix(name, finishedKey) || strings.HasPrefix(name, closedKey) || strings.HasPrefix(name, repeatedKey)
 }
 
 func valueState(name string) (state valueStateKind, key string, ok bool) {

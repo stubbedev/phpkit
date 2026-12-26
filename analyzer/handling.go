@@ -487,7 +487,7 @@ func (s *scope) itemsKept(items, holders []string) {
 	}
 	for _, key := range kept {
 		for _, held := range holders {
-			s.tie(held, key, false)
+			s.tieTaken(held, key)
 		}
 	}
 }

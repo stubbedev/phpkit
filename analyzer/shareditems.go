@@ -16,6 +16,7 @@ const (
 	everyItem      = token.TextNone
 	someItem       = string(rune(token.CharAsterisk))
 	sharedValueKey = "\\shared\\"
+	takenItemsKey  = "\\taken\\"
 	itemSuffix     = dimOpen + everyItem + dimClose
 
 	shiftedItemLimit = 32
@@ -132,6 +133,22 @@ func (s *scope) throughout(key string, replaced func(item string) (string, bool)
 
 func (s *scope) appendSharing(keys []string, key string) []string {
 	mark := len(keys)
+	keys = s.appendLinked(keys, key)
+	for _, known := range keys[mark:] {
+		s.eachLinked(takenItemsKey, known, func(other string) {
+			var linkedBuf [aliasBuffer]string
+			for _, linked := range s.appendLinked(linkedBuf[:0], other) {
+				if !slices.Contains(keys[mark:], linked) {
+					keys = append(keys, linked)
+				}
+			}
+		})
+	}
+	return keys
+}
+
+func (s *scope) appendLinked(keys []string, key string) []string {
+	mark := len(keys)
 	add := func(key string) {
 		if !slices.Contains(keys[mark:], key) {
 			keys = append(keys, key)
@@ -156,7 +173,7 @@ func (s *scope) appendSharing(keys []string, key string) []string {
 			across(alias.key)
 		}
 		s.popAliasClass(class)
-		s.sharedWith(key, add)
+		s.eachLinked(sharedValueKey, key, add)
 		if _, _, ok := splitItem(key); !ok {
 			continue
 		}
@@ -184,14 +201,27 @@ func (s *scope) share(from, to string, certain bool) {
 }
 
 func (s *scope) tie(from, to string, certain bool) {
+	s.repeatHeld(from, to)
+	s.linkObjects(from, to, certain && namesOne(from) && namesOne(to))
+	if readsMember(from) || readsMember(to) || readsStatic(from) || readsStatic(to) {
+		s.putLink(sharedValueKey, from, to)
+	}
+}
+
+func (s *scope) tieTaken(from, to string) {
+	s.repeatHeld(from, to)
+	s.putLink(takenItemsKey, from, to)
+}
+
+func (s *scope) repeatHeld(from, to string) {
 	var sharingBuf [aliasBuffer]string
 	if strings.HasSuffix(to, itemSuffix) && slices.Contains(s.appendSharing(sharingBuf[:0], from), to) {
 		s.enterState(repeatedKey, to)
 	}
-	s.linkObjects(from, to, certain && namesOne(from) && namesOne(to))
-	if readsMember(from) || readsMember(to) || readsStatic(from) || readsStatic(to) {
-		s.put(variable{name: s.arena.Text(sharedValueKey, token.TextVariablePrefix, from, objectAliasSeparator, token.TextVariablePrefix, to), path: true})
-	}
+}
+
+func (s *scope) putLink(label, from, to string) {
+	s.put(variable{name: s.arena.Text(label, token.TextVariablePrefix, from, objectAliasSeparator, token.TextVariablePrefix, to), path: true})
 }
 
 func (s *scope) valuesFollowed() []variable {
@@ -212,9 +242,9 @@ func (s *scope) followAgain(values []variable) {
 	}
 }
 
-func (s *scope) sharedWith(key string, visit func(string)) {
+func (s *scope) eachLinked(label, key string, visit func(string)) {
 	for _, v := range s.vars {
-		rest, ok := labelled(v.name, sharedValueKey)
+		rest, ok := labelled(v.name, label)
 		if !ok {
 			continue
 		}
