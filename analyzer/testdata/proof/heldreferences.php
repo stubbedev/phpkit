@@ -171,3 +171,27 @@ function writesNumber(int $n): void
     $n = 5;
     echo $n;
 }
+
+final class Lender
+{
+    /** @var array<int> */
+    private array $rows = [];
+
+    /** @return array<int> */
+    public function &lend(): array
+    {
+        return $this->rows;
+    }
+
+    /** @return array<array<int>> */
+    public function lists(): array
+    {
+        return [$this->rows];
+    }
+}
+
+function keepsWhatIsReturned(Keeps $keeps, Lender $lender): void
+{
+    $keeps->keep($lender->lend());
+    $keeps->keep($lender->lists()[0]);
+}

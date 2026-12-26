@@ -348,6 +348,8 @@ func (a *Analyzer) fetchedProperty(e ast.Expr, s *scope) (fetchedProperty, bool)
 			return p, false
 		}
 		name, p.class, p.receiver = ast.VariableName(a.src.Text, v), target.class, target.receiver
+	default:
+		return p, false
 	}
 	look, ok := a.reachedProperty(p.class, name, token.TextGet)
 	p.look = look
