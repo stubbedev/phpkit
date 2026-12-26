@@ -1,3 +1,9 @@
+addedkeys.php:4:97 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 1 given
+addedkeys.php:4:124 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 2 given
+addedkeys.php:6:104 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 1 given
+addedkeys.php:6:131 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 2 given
+addedkeys.php:8:85 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 1 given
+addedkeys.php:8:112 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 2 given
 aliasedclasses.php:18:37 non-existent-class class AliasedClasses\Renamed does not exist
 alternativeassignments.php:5:57 redundant-condition $tag = $v is always true
 alternativeassignments.php:5:84 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Alternativeassignments\L1 given

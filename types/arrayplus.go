@@ -1,7 +1,5 @@
 package types
 
-import "slices"
-
 const shapePlusLimit = 256
 
 func KeyedShape(t Type) bool {
@@ -35,27 +33,31 @@ func (c *Checker) ShapePlus(a *Arena, l, r Type) (Type, bool) {
 }
 
 func (c *Checker) shapePlus(a *Arena, left, right Type) Type {
-	items := slices.Collect(left.Elems())
-	known := len(items)
-	rightItems := slices.Collect(right.Elems())
-	for i, item := range items {
-		if !item.Optional() {
+	items := make([]Type, 0, left.Len()+right.Len())
+	elsewhere := false
+	for item := range left.Elems() {
+		if item.Optional() {
+			if other, ok := a.ItemOf(right, item.Key()); ok {
+				item, elsewhere = a.ShapeItem(item.Key(), a.Union(item.Value(), other.Value()), other.Optional()), true
+			} else if c.restMayHold(right, item) {
+				item, elsewhere = a.orRest(right, item), true
+			}
+		}
+		items = append(items, item)
+	}
+	for other := range right.Elems() {
+		if _, held := a.ItemOf(left, other.Key()); held {
 			continue
 		}
-		at := slices.IndexFunc(rightItems, func(other Type) bool { return Equal(other.Key(), item.Key()) })
-		if at < 0 {
-			items[i] = c.orRest(a, right, item)
-			continue
+		if c.restMayHold(left, other) {
+			other, elsewhere = a.orRest(left, other), true
 		}
-		other := rightItems[at]
-		items[i] = a.ShapeItem(item.Key(), a.Union(item.Value(), other.Value()), other.Optional())
+		items = append(items, other)
 	}
-	for _, other := range rightItems {
-		if !slices.ContainsFunc(items[:known], func(item Type) bool { return Equal(item.Key(), other.Key()) }) {
-			items = append(items, c.orRest(a, left, other))
-		}
+	plus := ShapeSpec{
+		Items: items, NonEmpty: left.NonEmpty() || right.NonEmpty(), Unsealed: left.Unsealed() || right.Unsealed(),
+		UnorderedKeys: elsewhere || !left.KeyOrderKnown() || !right.KeyOrderKnown() && len(items) > left.Len()+1,
 	}
-	plus := ShapeSpec{Items: items, NonEmpty: left.NonEmpty() || right.NonEmpty(), Unsealed: left.Unsealed() || right.Unsealed()}
 	switch {
 	case !left.Unsealed():
 		plus.RestKey, plus.RestValue = right.Key(), right.Value()
@@ -67,10 +69,11 @@ func (c *Checker) shapePlus(a *Arena, left, right Type) Type {
 	return a.Shape(plus)
 }
 
-func (c *Checker) orRest(a *Arena, shape, item Type) Type {
-	if !shape.Unsealed() || !shape.Key().IsNil() && !c.MayBeKey(shape.Key(), item.Key()) {
-		return item
-	}
+func (c *Checker) restMayHold(shape, item Type) bool {
+	return shape.Unsealed() && (shape.Key().IsNil() || c.MayBeKey(shape.Key(), item.Key()))
+}
+
+func (a *Arena) orRest(shape, item Type) Type {
 	rest := shape.Value()
 	if rest.IsNil() {
 		rest = a.Mixed(MixedAny)

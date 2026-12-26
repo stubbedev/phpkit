@@ -29,10 +29,11 @@ const (
 
 // written is what WithItem gives, built item by item.
 func written(a *types.Arena, shape, key, value types.Type) types.Type {
-	item, place, list := a.ShapeItem(key, value, false), shape.Len(), !shape.Unsealed()
+	item, place, list, ordered := a.ShapeItem(key, value, false), shape.Len(), !shape.Unsealed(), !shape.Unsealed()
 	var items []types.Type
 	for held := range shape.Elems() {
 		if types.Equal(held.Key(), key) {
+			ordered = !held.Optional() || len(items) == shape.Len()-1
 			held, place = item, len(items)
 		}
 		items = append(items, held)
@@ -43,7 +44,7 @@ func written(a *types.Arena, shape, key, value types.Type) types.Type {
 	for i, held := range items {
 		list = list && types.Equal(held.Key(), a.IntLit(int64(i))) && (i >= place || !held.Optional())
 	}
-	return a.Shape(types.ShapeSpec{Items: items, List: list, UnorderedKeys: !shape.KeyOrderKnown(), Unsealed: shape.Unsealed(), RestKey: shape.Key(), RestValue: shape.Value()})
+	return a.Shape(types.ShapeSpec{Items: items, List: list, UnorderedKeys: !ordered || !shape.KeyOrderKnown(), Unsealed: shape.Unsealed(), RestKey: shape.Key(), RestValue: shape.Value()})
 }
 
 func itemWith(shape, key types.Type) (types.Type, bool) {

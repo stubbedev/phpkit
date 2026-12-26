@@ -84,7 +84,8 @@ func (g *grownShapes) keep(k grownKey) {
 // find one item of many, to write another to them, or to count them.
 func (a *Arena) PartsPassed() int { return a.passed }
 
-// WithItem gives what writing a value to a literal key makes of a shape.
+// WithItem gives what writing a value to a literal key makes of a shape. An item that
+// may have been absent is then in its place or behind all others.
 func (a *Arena) WithItem(shape, key, value Type) Type {
 	shape = a.Import(shape)
 	item := a.ShapeItem(key, value, false)
@@ -96,10 +97,11 @@ func (a *Arena) WithItem(shape, key, value Type) Type {
 	a.passed += shape.Len()
 	mark := len(a.parts)
 	defer a.drop(mark)
-	place := shape.Len()
+	place, elsewhere := shape.Len(), shape.Unsealed()
 	for held := range shape.Elems() {
 		if Equal(held.Key(), item.Key()) {
-			held, place = item, len(a.parts)-mark
+			place = len(a.parts) - mark
+			held, elsewhere = item, held.Optional() && place < shape.Len()-1
 		}
 		a.parts = append(a.parts, held)
 	}
@@ -108,7 +110,7 @@ func (a *Arena) WithItem(shape, key, value Type) Type {
 	}
 	items := a.parts[mark:]
 	return a.Shape(ShapeSpec{
-		Items: items, List: !shape.Unsealed() && listWith(items, place), UnorderedKeys: !shape.KeyOrderKnown(),
+		Items: items, List: !shape.Unsealed() && listWith(items, place), UnorderedKeys: elsewhere || !shape.KeyOrderKnown(),
 		Unsealed: shape.Unsealed(), RestKey: shape.Key(), RestValue: shape.Value(),
 	})
 }
@@ -147,6 +149,9 @@ func (a *Arena) grownShape(shape, item Type) (Type, bool) {
 	n, placed, sequential := from, l.placed, l.sequential
 	n.weight, n.d = uint16(min(weight, math.MaxUint16)), from.d+1
 	n.flags = from.flags&(flagUnsealed|flagUnorderedKeys) | (from.flags|last.flags)&derivedFlags
+	if shape.Unsealed() {
+		n.flags |= flagUnorderedKeys
+	}
 	if placed >= from.d && isPlace(item.Key(), int(from.d)) {
 		placed = n.d
 		if sequential >= from.d {
