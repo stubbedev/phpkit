@@ -831,6 +831,9 @@ func (c *Checker) inList(y, x Type) bool {
 	if y.NonEmpty() && !x.NonEmpty() || !x.IsList() {
 		return false
 	}
+	if x.Kind() == KindShape && !x.Unsealed() && !c.accepting {
+		return c.itemsIn(y, x)
+	}
 	key, value := c.arrayParams(x)
 	if bound := y.KeyBound(); !bound.IsNil() && !c.contains(bound, key) {
 		return false

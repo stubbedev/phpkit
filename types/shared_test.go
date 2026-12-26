@@ -22,7 +22,9 @@ const (
 	describing      = "describing"
 	sharedPasses    = 1024
 	reusedAllocs    = 0
+	listedLevels    = 16
 	errKeptAllocs   = "relating two types again took %v allocations, want %d"
+	errListedAllocs = "relating a list of %d levels with shapes took %v allocations, want %d"
 	errRelatedAgain = "relating two types took %d steps, relating them %d times took %d, want at most %d"
 	errSharedGrowth = "%s a type of %d levels took %d steps, one of %d levels %d, want at most %d"
 )
@@ -124,5 +126,20 @@ func TestRelationsReuseWhatTheyKeptBefore(t *testing.T) {
 	allocs := testing.AllocsPerRun(sharedPasses, func() { c.Contains(container, input) })
 	if allocs > reusedAllocs {
 		t.Errorf(errKeptAllocs, allocs, reusedAllocs)
+	}
+}
+
+func TestListsAreRelatedWithShapesItemByItem(t *testing.T) {
+	a, c := types.NewArena(), types.NewChecker(&wideHierarchy{})
+	listed := a.Named(selfClass, types.Exact)
+	shaped := listed
+	for range listedLevels {
+		shaped = a.Shape(types.ShapeSpec{List: true, Items: []types.Type{
+			a.ShapeItem(a.IntLit(0), shaped, false), a.ShapeItem(a.IntLit(1), listed, false),
+		}})
+		listed = a.List(listed, types.MaybeEmpty)
+	}
+	if allocs := testing.AllocsPerRun(1, func() { c.Contains(listed, shaped) }); allocs > reusedAllocs {
+		t.Errorf(errListedAllocs, listedLevels, allocs, reusedAllocs)
 	}
 }
