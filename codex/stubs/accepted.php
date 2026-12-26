@@ -3828,6 +3828,51 @@ class SplPriorityQueue
     public function compare($priority1, $priority2) {}
 }
 
+class Memcached
+{
+    /**
+     * @param array<\Stringable|scalar|null> $keys
+     * @throws \ErrorException
+     */
+    public function deleteMulti($keys, $time) {}
+
+    /**
+     * @param array<\Stringable|scalar|null> $keys
+     * @throws \ErrorException
+     */
+    public function deleteMultiByKey($server_key, $keys, $time) {}
+
+    /**
+     * @param array<\Stringable|scalar|null> $keys
+     * @throws \ErrorException
+     */
+    public function getDelayed($keys, $with_cas, $value_cb) {}
+
+    /**
+     * @param array<\Stringable|scalar|null> $keys
+     * @throws \ErrorException
+     */
+    public function getDelayedByKey($server_key, $keys, $with_cas, $value_cb) {}
+
+    /**
+     * @param array<\Stringable|scalar|null> $keys
+     * @throws \ErrorException
+     */
+    public function getMulti($keys, $get_flags) {}
+
+    /**
+     * @param array<\Stringable|scalar|null> $keys
+     * @throws \ErrorException
+     */
+    public function getMultiByKey($server_key, $keys, $get_flags) {}
+
+    /**
+     * @param array<mixed>|scalar|null $value
+     * @throws \ErrorException
+     */
+    public function setOption($option, $value) {}
+}
+
 class Imagick
 {
     /**
@@ -4397,6 +4442,15 @@ class Runtime
 {
     /** @throws \Error */
     public function __construct() {}
+}
+
+class Table
+{
+    /**
+     * @param array<array<mixed>|scalar|null> $value
+     * @throws \ErrorException
+     */
+    public function set($key, $value) {}
 }
 
 class Timer

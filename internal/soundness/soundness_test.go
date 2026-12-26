@@ -104,6 +104,7 @@ const (
 	unbooted     = 3
 	errBoot      = "booting %s: %s"
 	errTimeout   = "%s/%s did not load within %v"
+	errRestarts  = "%s/%s ended PHP %d times, which leaves the calls from %d on of %d unmade"
 	errRun       = "running %s: %v"
 	errSeen      = "%s: value of node %s: %v"
 )
@@ -370,7 +371,8 @@ func (p *program) runFile(ini, name string) {
 		p.t.Error(err)
 		return
 	}
-	for first, restarts := 0, 0; restarts < restartLimit; restarts++ {
+	first := 0
+	for range restartLimit {
 		if !p.start(ini, work, name, first) {
 			return
 		}
@@ -380,6 +382,7 @@ func (p *program) runFile(ini, name string) {
 		}
 		first = last + 1
 	}
+	p.t.Errorf(errRestarts, p.project, name, restartLimit, first, total)
 }
 
 // start runs a file from a call on, and tells whether it is any use to run it

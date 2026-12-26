@@ -51,3 +51,37 @@ function polygonOfNumbers(\ImagickDraw $drawing, int $at): void
 {
     $drawing->polygon([['x' => $at, 'y' => 1], ['x' => 1, 'y' => 2], ['x' => 2, 'y' => 2]]);
 }
+
+/** @param array<mixed> $keys */
+function cachedByAnything(\Memcached $cache, array $keys, \stdClass $option): void
+{
+    $cache->getMulti($keys);
+    $cache->getMultiByKey('server', $keys);
+    $cache->getDelayed($keys);
+    $cache->getDelayedByKey('server', $keys);
+    $cache->deleteMulti($keys);
+    $cache->deleteMultiByKey('server', $keys);
+    $cache->setOption(\Memcached::OPT_COMPRESSION, $option);
+}
+
+/** @param list<int|string> $keys */
+function cachedByNames(\Memcached $cache, array $keys): void
+{
+    $cache->getMulti($keys);
+    $cache->getMultiByKey('server', $keys);
+    $cache->getDelayed($keys);
+    $cache->getDelayedByKey('server', $keys);
+    $cache->deleteMulti($keys);
+    $cache->deleteMultiByKey('server', $keys);
+    $cache->setOption(\Memcached::OPT_COMPRESSION, false);
+}
+
+function rowOfObjects(\Swoole\Table $table, \stdClass $cell): void
+{
+    $table->set('key', ['a' => $cell]);
+}
+
+function rowOfNumbers(\Swoole\Table $table, int $cell): void
+{
+    $table->set('key', ['a' => $cell]);
+}

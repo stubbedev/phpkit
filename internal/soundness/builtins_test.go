@@ -70,7 +70,7 @@ func TestBuiltinMethodTypesHoldAtRunTime(t *testing.T) {
 	}
 	b := codextest.NewBuilder(t, nil, php.Version)
 	g := newSampler(t, b.Codebase, &membership{t: t, cb: b.Codebase})
-	sources, skipped := map[string]*strings.Builder{}, words(t, skippedMethodsPath)
+	sources, skipped := map[string]*strings.Builder{}, append(words(t, skippedMethodsPath), words(t, absentGolden)...)
 	for line := range strings.Lines(string(objects)) {
 		class, object, _ := strings.Cut(strings.TrimSuffix(line, token.TextNewline), fieldEnd)
 		k, ok := b.Codebase.Class(class)
@@ -84,7 +84,6 @@ func TestBuiltinMethodTypesHoldAtRunTime(t *testing.T) {
 		g.reseed(line)
 		g.builtinMethodCalls(sources[class], k, object, skipped)
 	}
-	skipped = append(skipped, words(t, absentGolden)...)
 	var files []codextest.File
 	for decl := range builtinDeclarations(t, b.Codebase).Classes() {
 		class := decl.Name()

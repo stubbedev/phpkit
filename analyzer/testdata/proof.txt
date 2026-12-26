@@ -1337,6 +1337,14 @@ refusedbymethods.php:10:5 uncaught-error ValueError can be thrown here, and noth
 refusedbymethods.php:23:5 uncaught-error TypeError can be thrown here, and nothing catches or declares it
 refusedbymethods.php:34:5 unproven-call nothing shows that Imagick::setSamplingFactors accepts these arguments
 refusedbymethods.php:46:5 unproven-call nothing shows that ImagickDraw::polygon accepts these arguments
+refusedbymethods.php:58:5 unproven-call nothing shows that Memcached::getMulti accepts these arguments
+refusedbymethods.php:59:5 unproven-call nothing shows that Memcached::getMultiByKey accepts these arguments
+refusedbymethods.php:60:5 unproven-call nothing shows that Memcached::getDelayed accepts these arguments
+refusedbymethods.php:61:5 unproven-call nothing shows that Memcached::getDelayedByKey accepts these arguments
+refusedbymethods.php:62:5 unproven-call nothing shows that Memcached::deleteMulti accepts these arguments
+refusedbymethods.php:63:5 unproven-call nothing shows that Memcached::deleteMultiByKey accepts these arguments
+refusedbymethods.php:64:5 unproven-call nothing shows that Memcached::setOption accepts these arguments
+refusedbymethods.php:81:5 unproven-call nothing shows that Swoole\Table::set accepts these arguments
 refusedfurther.php:7:33 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 refusedfurther.php:9:43 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 refusedfurther.php:11:47 uncaught-error ValueError can be thrown here, and nothing catches or declares it
