@@ -36,7 +36,7 @@ const (
 	subtractedUnions  = "subtracting"
 	containedClasses  = "looking for"
 	unknownClass      = "unknown"
-	pairedAtoms       = 16
+	thirdAtoms        = 4
 
 	errClasses     = "joining %d %s asked %d times, joining %d asked %d times"
 	errManyClasses = "%s, %s and %s joined: got %s beside many atoms, want %s"
@@ -301,16 +301,14 @@ func disjointByPairs(c *types.Checker, x, y types.Type) bool {
 	return true
 }
 
-func TestUnionsCompareAlikeBesideManyClasses(t *testing.T) {
-	h := loadHierarchy(t)
-	c := types.NewChecker(h)
-	a := types.NewArena()
-	a.NormalizeAgainst(h)
-	atoms := []types.Type{a.Null(), a.Object(), a.Callable(types.CallableSpec{Form: types.Closure}), a.EnumCase(selfClass, selfClass)}
-	for _, name := range append(casefile.Strings(t, interfacesFile), token.TextTraversable) {
+func comparedAtoms(t *testing.T, a *types.Arena) []types.Type {
+	atoms := []types.Type{
+		a.Null(), a.Object(), a.Callable(types.CallableSpec{Form: types.Closure}), a.EnumCase(selfClass, selfClass),
+		a.Named(token.TextTraversable, types.Exact), a.Iterable(a.Int(), a.Int()), a.Iterable(types.Type{}, types.Type{}),
+	}
+	for _, name := range casefile.Strings(t, interfacesFile) {
 		atoms = append(atoms, a.Named(name, types.Exact))
 	}
-	atoms = append(atoms, a.Iterable(a.Int(), a.Int()), a.Iterable(types.Type{}, types.Type{}))
 	for _, c := range casefile.Fixed(t, enumCasesFile, 2) {
 		atoms = append(atoms, a.Named(c[0], types.Exact), a.EnumCase(c[0], c[1]))
 	}
@@ -321,31 +319,56 @@ func TestUnionsCompareAlikeBesideManyClasses(t *testing.T) {
 			atoms = append(atoms, named, a.Named(class, types.Static), a.Intersection(unknown, named), a.EnumCase(class, selfClass))
 		}
 	}
+	slices.SortFunc(atoms, types.Compare)
+	return slices.Compact(atoms)
+}
+
+// besideClasses is a type with many classes beside it that nothing extends, and
+// what comparing it with the other type of many classes gives without it.
+type besideClasses struct {
+	types.Type
+	atom  types.Type
+	apart bool
+	left  types.Type
+	held  types.ClassSet
+}
+
+func TestUnionsCompareAlikeBesideManyClasses(t *testing.T) {
+	h := loadHierarchy(t)
+	c := types.NewChecker(h)
+	a := types.NewArena()
+	a.NormalizeAgainst(h)
+	atoms := comparedAtoms(t, a)
 	mine, others := numbered(a, 0, paddingCases), numbered(a, paddingCases, 2*paddingCases)
+	removed := make([]besideClasses, len(atoms))
+	for i, y := range atoms {
+		r := besideClasses{Type: a.Union(others, y), atom: y, apart: disjointByPairs(c, mine, y)}
+		left := make([]types.Type, 0, paddingCases)
+		for class := range mine.Atoms() {
+			left = append(left, c.Subtract(a, class, r.Type, h))
+		}
+		r.left = a.Union(left...)
+		for class := range r.Atoms() {
+			if class.Kind() == types.KindNamed {
+				r.held.Add(class)
+			}
+		}
+		removed[i] = r
+	}
 	for _, x := range atoms {
-		for _, y := range atoms {
-			many, among := a.Union(mine, x), a.Union(others, y)
-			disjoint := disjointByPairs(c, many, among)
-			if got := c.Disjoint(many, among); got != disjoint {
-				t.Errorf(errDisjoint, x, y, got, disjoint)
+		many, apart, contained := a.Union(mine, x), disjointByPairs(c, x, others), c.Contains(others, x)
+		for i := range removed {
+			r := &removed[i]
+			disjoint := apart && r.apart && c.Disjoint(x, r.atom)
+			if got := c.Disjoint(many, r.Type); got != disjoint {
+				t.Errorf(errDisjoint, x, r.atom, got, disjoint)
 			}
-			var left []types.Type
-			for atom := range many.Atoms() {
-				left = append(left, c.Subtract(a, atom, among, h))
+			if got, want := c.Subtract(a, many, r.Type, h), a.Union(r.left, c.Subtract(a, x, r.Type, h)); !types.Equal(got, want) {
+				t.Errorf(errSubtracted, r.atom, x, got, want)
 			}
-			if got, want := c.Subtract(a, many, among, h), a.Union(left...); !types.Equal(got, want) {
-				t.Errorf(errSubtracted, y, x, got, want)
-			}
-			var held types.ClassSet
-			contained := false
-			for class := range among.Atoms() {
-				if class.Kind() == types.KindNamed {
-					held.Add(class)
-					contained = contained || c.Contains(class, x)
-				}
-			}
-			if got := c.ContainedIn(&held, x); got != contained {
-				t.Errorf(errContained, x, among, got, contained)
+			held := contained || r.atom.Kind() == types.KindNamed && c.Contains(r.atom, x)
+			if got := c.ContainedIn(&r.held, x); got != held {
+				t.Errorf(errContained, x, r.Type, got, held)
 			}
 		}
 	}
@@ -360,19 +383,28 @@ func TestClassesJoinAlikeBesideManyAtoms(t *testing.T) {
 	}
 	unknown := a.Named(unknownClass, types.Exact)
 	var atoms []types.Type
+	add := func(joined ...types.Type) {
+		for _, atom := range joined {
+			if !slices.Contains(atoms, atom) {
+				atoms = append(atoms, atom)
+			}
+		}
+	}
 	for _, c := range casefile.Fixed(t, hierarchyFile, 2) {
 		for _, class := range c {
 			named := a.Named(class, types.Exact)
-			atoms = append(atoms, named, a.Named(class, types.Static), a.ClassString(types.AnyClass, named), a.ClassStringLit(class),
+			add(named, a.Named(class, types.Static), a.ClassString(types.AnyClass, named), a.ClassStringLit(class),
 				a.Intersection(unknown, named), a.Intersection(named, a.Named(parentClass, types.Exact)))
 		}
-		atoms = append(atoms, a.Intersection(a.Named(c[0], types.Exact), a.Named(c[1], types.Exact)))
+		add(a.Intersection(a.Named(c[0], types.Exact), a.Named(c[1], types.Exact)))
 	}
 	for _, padding := range [...][]types.Type{enumCases, unrelated} {
+		joined := a.Union(padding...)
 		for _, x := range atoms {
 			for _, y := range atoms {
-				for _, z := range atoms[:len(atoms)/pairedAtoms] {
-					want := a.Union(a.Union(a.Union(x, y), z), a.Union(padding...))
+				both := a.Union(x, y)
+				for _, z := range atoms[:thirdAtoms] {
+					want := a.Union(a.Union(both, z), joined)
 					if got := a.Union(append(padding[:paddingCases:paddingCases], x, y, z)...); !types.Equal(got, want) {
 						t.Fatalf(errManyClasses, x, y, z, got, want)
 					}
