@@ -28,6 +28,12 @@ func (k *autoKeys) taken(key int64) {
 	}
 }
 
+// withoutScalars gives what is left of a value where PHP throws for null and scalars, as it
+// does to unpack them.
+func (a *Analyzer) withoutScalars(t types.Type) types.Type {
+	return a.partsToCheck(t, func(atom types.Type) bool { return !scalarOrNull(atom) })
+}
+
 type spreadSlot struct {
 	key, value types.Type
 	present    int

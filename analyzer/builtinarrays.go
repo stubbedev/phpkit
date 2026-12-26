@@ -79,8 +79,12 @@ type arrayArg struct {
 
 func (c Call) arrayAt(i int) (arrayArg, bool) {
 	t, ok := c.arg(i)
-	if ok && c.from.infersFromValidParts() {
+	switch {
+	case !ok:
+	case c.from.infersFromValidParts():
 		t = c.from.filter(t, isArray)
+	case c.from.infersUndeclared() && c.from.cb.Version() >= token.PHP80:
+		t = c.from.withoutScalars(t)
 	}
 	if !ok || t.Kind() == types.KindNever || !c.from.allOf(t, isArray) {
 		return arrayArg{}, false

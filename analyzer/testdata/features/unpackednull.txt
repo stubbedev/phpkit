@@ -1,0 +1,26 @@
+30:20 [7.4, 8.0] invalid-argument-unpacking the arguments of array_push unpack non-empty-list<int>|null, which is not iterable
+31:14 [7.4] $l => list<int>
+31:14 [8.0] $l => non-empty-list<int>
+32:14 [7.4] count($l) => int<0, max>
+32:14 [8.0] count($l) => int<1, max>
+33:9 [8.0] impossible-condition $l === [] is always false
+37:23 [7.4, 8.0] invalid-argument-unpacking the arguments of array_unshift unpack array{int, int}|null, which is not iterable
+38:14 [8.0] $u => array{int, int}
+38:14 [7.4] $u => array{}|list{0: int, 1?: int}
+41:14 [7.4, 8.0] $s => non-empty-list<int>
+42:14 [7.4, 8.0] [...$n] => non-empty-list<int>
+42:15 [7.4, 8.0] invalid-array-unpacking unpacking non-empty-list<int>|null into an array, which is not iterable
+53:14 [7.4, 8.0] $l => list<int>
+54:14 [7.4, 8.0] count($l) => int<0, max>
+62:14 [7.4, 8.0] $l => non-empty-list<'a'|int>
+66:14 [7.4, 8.0] $l => non-empty-list<'z'|int>
+69:18 [7.4, 8.0] $list => non-empty-list<int>
+70:18 [7.4, 8.0] count($list) => int<1, max>
+81:14 [7.4, 8.0] first(...$n) => int
+81:20 [7.4, 8.0] invalid-argument-unpacking the arguments of Features\UnpackedNull\first unpack non-empty-list<int>|null, which is not iterable
+82:14 [7.4, 8.0] two(...$pair) => int
+82:18 [7.4, 8.0] invalid-argument-unpacking the arguments of Features\UnpackedNull\two unpack array{int, int}|null, which is not iterable
+83:14 [7.4, 8.0] max(1, 2, ...$n) => int
+83:24 [7.4, 8.0] invalid-argument-unpacking the arguments of max unpack non-empty-list<int>|null, which is not iterable
+84:14 [7.4, 8.0] array_merge([], ...$each) => array
+84:30 [7.4, 8.0] invalid-argument-unpacking the arguments of array_merge unpack non-empty-list<non-empty-list<int>>|null, which is not iterable

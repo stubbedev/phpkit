@@ -1027,6 +1027,20 @@ properties.php:301:5 unused-pure-result calling read on its own has no effect: i
 properties.php:308:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
 properties.php:314:5 unused-pure-result calling count on its own has no effect: it is pure and its result is not used
 properties.php:316:5 unused-pure-result calling count on its own has no effect: it is pure and its result is not used
+refusedarrays.php:9 $reversed = array_reverse($list) => list<int>
+refusedarrays.php:10 $values = array_values($map) => list<float>
+refusedarrays.php:11 $keys = array_keys($map) => list<int|string>
+refusedarrays.php:12 $last = array_pop($list) => int|null
+refusedarrays.php:19 $reversed = array_reverse($list) => list<int>
+refusedarrays.php:21 $left = $list => list<int>|null
+refusedarrays.php:7:1 missing-return-type Undeclared\RefusedArrays\computed has no return type
+refusedarrays.php:9:31 possibly-invalid-argument argument $array of array_reverse expects array, list<int>|null given
+refusedarrays.php:10:28 possibly-invalid-argument argument $array of array_values expects array<float>, array<string, float>|int|null given
+refusedarrays.php:11:24 possibly-invalid-argument argument $array of array_keys expects array<string, mixed>, array<string, float>|int|null given
+refusedarrays.php:12:23 possibly-invalid-argument argument $array of array_pop expects array, list<int>|null given
+refusedarrays.php:16:1 missing-return-type Undeclared\RefusedArrays\caught has no return type
+refusedarrays.php:19:35 possibly-invalid-argument argument $array of array_reverse expects array, list<int>|null given
+refusedarrays.php:26:1 unused-pure-result calling Undeclared\RefusedArrays\caught on its own has no effect: it is pure and its result is not used
 returns.php:7 $n = 0 => 0
 returns.php:59 $said = 1 => 1
 returns.php:91 $value = 'z' => 'z'

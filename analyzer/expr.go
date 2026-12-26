@@ -1751,6 +1751,7 @@ func (a *Analyzer) arrayOf(arr ast.Array, s *scope, valueOf func(ast.Expr) types
 		a.inferred.refers = a.inferred.refers || item.ByRef()
 		value := a.orMixed(written)
 		if item.Unpack() {
+			value = a.withoutScalars(value)
 			if a.reports(codes(InvalidArrayUnpacking)) {
 				if reason, bad := a.refusesUnpacking(written); bad {
 					a.report(typed(InvalidArrayUnpacking, item.Span(), reason, written))

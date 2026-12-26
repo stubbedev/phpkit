@@ -482,6 +482,8 @@ func firstRemoved(c Call, arg int) (types.Type, bool) {
 	}), true
 }
 
+// addedItem is what an argument adds to an array. Before PHP 8.0, null and scalars that are
+// unpacked into arguments add nothing, where later versions throw.
 type addedItem struct {
 	value              types.Type
 	optional, repeated bool
@@ -491,17 +493,20 @@ func (c Call) added() ([]addedItem, bool) {
 	var items []addedItem
 	for i, arg := range c.args[1:] {
 		t := c.Args[i+1]
-		switch {
-		case !arg.unpack:
+		if !arg.unpack {
 			items = append(items, addedItem{value: t})
-		case types.IsSealedShape(t):
-			for item := range t.Elems() {
-				items = append(items, addedItem{value: item.Value(), optional: item.Optional()})
-			}
-		default:
-			_, value := c.from.keyValue(t)
-			items = append(items, addedItem{value, !c.from.allOf(t, types.Type.NonEmpty), true})
+			continue
 		}
+		spread := c.from.withoutScalars(t)
+		skipped := spread != t && c.from.cb.Version() < token.PHP80
+		if types.IsSealedShape(spread) {
+			for item := range spread.Elems() {
+				items = append(items, addedItem{value: item.Value(), optional: skipped || item.Optional()})
+			}
+			continue
+		}
+		_, value := c.from.keyValue(spread)
+		items = append(items, addedItem{value, skipped || !c.from.allOf(spread, types.Type.NonEmpty), true})
 	}
 	return items, len(items) > 0
 }
@@ -511,7 +516,11 @@ func (a *Analyzer) appendedItems(array types.Type, items []addedItem) types.Type
 		array = a.unshaped(array)
 	}
 	for _, item := range items {
-		array = a.unlessOptional(array, a.appended(array, item.value), item.optional)
+		added := a.appended(array, item.value)
+		if item.repeated {
+			added = a.unshaped(a.arena.Unbounded(added))
+		}
+		array = a.unlessOptional(array, added, item.optional)
 	}
 	return array
 }

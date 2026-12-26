@@ -19420,6 +19420,118 @@ slotreferences.php:44:1 missing-iterable-value-type referencedProperties return 
 slotreferences.php:57:1 missing-iterable-value-type grownTree return type with no value type in iterable type array
 slotreferences.php:77:5 missing-iterable-value-type SlotStore::append return type with no value type in iterable type array
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+10:12 $each => array<int<0, max>|string, T>
+10:18 0 => 0
+10:12 $each[0] => T
+10:5 scope $each: array<int<0, max>|string, T>
+16:19 $list => list<int>|null
+16:15 [...$list] => list<int>
+16:5 $copied = [...$list] => list<int>
+16:5 scope $list: list<int>|null
+17:16 'a' => 'a'
+17:24 $list => list<int>|null
+17:15 ['a', ...$list] => non-empty-list<'a'|int>
+17:5 $behind = ['a', ...$list] => non-empty-list<'a'|int>
+17:5 scope $list: list<int>|null, $copied: list<int>
+23:19 $list => int|list<int>
+23:15 [...$list] => list<int>
+23:5 $copied = [...$list] => list<int>
+23:5 scope $list: int|list<int>
+30:18 $map => array<string, int>|null
+30:14 [...$map] => array<string, int>
+30:5 $keyed = [...$map] => array<string, int>
+30:5 scope $map: array<string, int>|null, $object: ArrayObject<int, string>|null
+31:21 $object => ArrayObject<int, string>|null
+31:17 [...$object] => list<string>
+31:5 $unpacked = [...$object] => list<string>
+31:5 scope $map: array<string, int>|null, $object: ArrayObject<int, string>|null, $keyed: array<string, int>
+37:18 $pair => array{int, string}|null
+37:25 1.5 => 1.5
+37:14 [...$pair, 1.5] => array{int, string, 1.5}
+37:5 $three = [...$pair, 1.5] => array{int, string, 1.5}
+37:5 scope $pair: array{int, string}|null
+44:14 $list => list<string>
+44:5 $front = $list => list<string>
+44:5 scope $more: list<int>|null, $list: list<string>
+45:16 $list => list<string>
+45:26 $more => list<int>|null
+45:5 array_push($list, ...$more) => int
+45:5 enforced array_push($list, ...$more)
+45:5 scope $more: list<int>|null, $list: list<string>, $front: list<string>
+46:15 $list => list<int|string>
+46:5 $pushed = $list => list<int|string>
+46:5 scope $more: list<int>|null, $list: list<int|string>, $front: list<string>
+47:19 $front => list<string>
+47:30 $more => list<int>|null
+47:5 array_unshift($front, ...$more) => int<0, max>
+47:5 scope $more: list<int>|null, $list: list<int|string>, $front: list<string>, $pushed: list<int|string>
+48:18 $front => list<int|string>
+48:5 $unshifted = $front => list<int|string>
+48:5 scope $more: list<int>|null, $list: list<int|string>, $front: list<int|string>, $pushed: list<int|string>
+49:23 $more => list<int>|null
+49:14 first(...$more) => int
+49:5 $given = first(...$more) => int
+49:5 scope $more: list<int>|null, $list: list<int|string>, $front: list<int|string>, $pushed: list<int|string>, $unshifted: list<int|string>
+52:11 1 => 1
+52:14 2 => 2
+52:10 [1, 2] => array{1, 2}
+52:1 literals([1, 2]) => void
+52:1 enforced literals([1, 2])
+52:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+53:10 [] => array{}
+53:1 literals([]) => void
+53:1 enforced literals([])
+53:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+54:15 1 => 1
+54:14 [1] => array{1}
+54:1 numberOrList([1]) => void
+54:1 enforced numberOrList([1])
+54:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+55:17 'a' => 'a'
+55:24 1 => 1
+55:16 ['a' => 1] => array{a: 1}
+55:46 'b' => 'b'
+55:45 ['b'] => array{'b'}
+55:28 new \ArrayObject(['b']) => ArrayObject<int, string>
+55:1 otherIterables(['a' => 1], new \ArrayObject(['b'])) => void
+55:1 enforced otherIterables(['a' => 1], new \ArrayObject(['b']))
+55:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+56:9 1 => 1
+56:12 'b' => 'b'
+56:8 [1, 'b'] => array{1, 'b'}
+56:1 shapes([1, 'b']) => void
+56:1 enforced shapes([1, 'b'])
+56:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+57:8 1 => 1
+57:7 [1] => array{1}
+57:13 'a' => 'a'
+57:12 ['a'] => array{'a'}
+57:1 added([1], ['a']) => void
+57:1 enforced added([1], ['a'])
+57:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+spreadnullable.php:16:16 invalid-array-unpacking unpacking list<int>|null into an array, which is not iterable
+spreadnullable.php:17:21 invalid-array-unpacking unpacking list<int>|null into an array, which is not iterable
+spreadnullable.php:16:5 unread-variable variable $copied is never read
+spreadnullable.php:17:5 unread-variable variable $behind is never read
+spreadnullable.php:14:1 void-without-effects Inspect\SpreadNullable\literals returns nothing and has no effects
+spreadnullable.php:23:16 invalid-array-unpacking unpacking int|list<int> into an array, which is not iterable
+spreadnullable.php:23:5 unread-variable variable $copied is never read
+spreadnullable.php:21:1 void-without-effects Inspect\SpreadNullable\numberOrList returns nothing and has no effects
+spreadnullable.php:30:15 invalid-array-unpacking unpacking array<string, int>|null into an array, which is not iterable
+spreadnullable.php:31:18 invalid-array-unpacking unpacking ArrayObject<int, string>|null into an array, which is not iterable
+spreadnullable.php:30:5 unread-variable variable $keyed is never read
+spreadnullable.php:31:5 unread-variable variable $unpacked is never read
+spreadnullable.php:28:1 void-without-effects Inspect\SpreadNullable\otherIterables returns nothing and has no effects
+spreadnullable.php:37:15 invalid-array-unpacking unpacking array{int, string}|null into an array, which is not iterable
+spreadnullable.php:37:5 unread-variable variable $three is never read
+spreadnullable.php:35:1 void-without-effects Inspect\SpreadNullable\shapes returns nothing and has no effects
+spreadnullable.php:45:23 invalid-argument-unpacking the arguments of array_push unpack list<int>|null, which is not iterable
+spreadnullable.php:47:27 invalid-argument-unpacking the arguments of array_unshift unpack list<int>|null, which is not iterable
+spreadnullable.php:49:20 invalid-argument-unpacking the arguments of Inspect\SpreadNullable\first unpack list<int>|null, which is not iterable
+spreadnullable.php:46:5 unread-variable variable $pushed is never read
+spreadnullable.php:48:5 unread-variable variable $unshifted is never read
+spreadnullable.php:49:5 unread-variable variable $given is never read
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 13:13 self::$seen => array<int, int>|null
 13:29 null => null
 13:13 self::$seen === null => bool

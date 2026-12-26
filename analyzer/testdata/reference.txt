@@ -179,7 +179,7 @@ arraypushes.php:22:44 invalid-argument argument $values of PHPStan\dumpType expe
 arraypushes.php:23:47 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{0: string, a: int} given
 arraypushes.php:24:45 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{x: int, y?: string, 0: string} given
 arraypushes.php:25:47 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<int|string> given
-arraypushes.php:26:47 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{}|array{string} given
+arraypushes.php:26:47 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<string> given
 arraypushes.php:27:52 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-list<'b'|int> given
 arraypushes.php:28:53 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{5, 1, 'b'} given
 arraypushes.php:29:50 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<int|string> given
