@@ -1025,6 +1025,96 @@ mongonullbytes.php:11:45 missing-throws-docblock MongoNullBytes\pattern can thro
 mongonullbytes.php:12:43 missing-throws-docblock MongoNullBytes\flags can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
 mongonullbytes.php:13:49 missing-throws-docblock MongoNullBytes\script can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
 mongonullbytes.php:14:36 missing-throws-docblock MongoNullBytes\logged can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongooptions.php:12:78 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+mongooptions.php:12:47 missing-throws-docblock MongoOptions\collation can throw MongoDB\Driver\Exception\UnexpectedValueException, which it does not declare
+mongooptions.php:12:47 missing-throws-docblock MongoOptions\collation can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongooptions.php:13:74 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+mongooptions.php:13:45 missing-throws-docblock MongoOptions\comment can throw MongoDB\Driver\Exception\UnexpectedValueException, which it does not declare
+mongooptions.php:13:45 missing-throws-docblock MongoOptions\comment can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongooptions.php:14:68 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+mongooptions.php:14:42 missing-throws-docblock MongoOptions\hint can throw MongoDB\Driver\Exception\UnexpectedValueException, which it does not declare
+mongooptions.php:14:42 missing-throws-docblock MongoOptions\hint can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongooptions.php:15:66 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+mongooptions.php:15:41 missing-throws-docblock MongoOptions\let can throw MongoDB\Driver\Exception\UnexpectedValueException, which it does not declare
+mongooptions.php:15:41 missing-throws-docblock MongoOptions\let can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongooptions.php:16:66 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+mongooptions.php:16:41 missing-throws-docblock MongoOptions\max can throw MongoDB\Driver\Exception\UnexpectedValueException, which it does not declare
+mongooptions.php:16:41 missing-throws-docblock MongoOptions\max can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongooptions.php:17:66 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+mongooptions.php:17:41 missing-throws-docblock MongoOptions\min can throw MongoDB\Driver\Exception\UnexpectedValueException, which it does not declare
+mongooptions.php:17:41 missing-throws-docblock MongoOptions\min can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongooptions.php:18:80 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+mongooptions.php:18:48 missing-throws-docblock MongoOptions\projection can throw MongoDB\Driver\Exception\UnexpectedValueException, which it does not declare
+mongooptions.php:18:48 missing-throws-docblock MongoOptions\projection can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongooptions.php:19:68 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+mongooptions.php:19:42 missing-throws-docblock MongoOptions\sort can throw MongoDB\Driver\Exception\UnexpectedValueException, which it does not declare
+mongooptions.php:19:42 missing-throws-docblock MongoOptions\sort can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongooptions.php:21:43 missing-throws-docblock MongoOptions\given can throw MongoDB\Driver\Exception\UnexpectedValueException, which it does not declare
+mongooptions.php:21:43 missing-throws-docblock MongoOptions\given can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongooptions.php:23:52 missing-throws-docblock MongoOptions\anyOption can throw MongoDB\Driver\Exception\UnexpectedValueException, which it does not declare
+mongooptions.php:23:52 missing-throws-docblock MongoOptions\anyOption can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongooptions.php:25:49 missing-throws-docblock MongoOptions\shaped can throw MongoDB\Driver\Exception\UnexpectedValueException, which it does not declare
+mongooptions.php:25:49 missing-throws-docblock MongoOptions\shaped can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongooptions.php:26:89 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+mongooptions.php:26:77 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+mongooptions.php:26:62 missing-throws-docblock MongoOptions\computed can throw MongoDB\Driver\Exception\UnexpectedValueException, which it does not declare
+mongooptions.php:26:62 missing-throws-docblock MongoOptions\computed can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongooptions.php:27:97 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+mongooptions.php:27:44 missing-throws-docblock MongoOptions\deeper can throw MongoDB\Driver\Exception\UnexpectedValueException, which it does not declare
+mongooptions.php:27:44 missing-throws-docblock MongoOptions\deeper can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongooptions.php:28:81 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+mongooptions.php:28:46 missing-throws-docblock MongoOptions\asObject can throw MongoDB\Driver\Exception\UnexpectedValueException, which it does not declare
+mongooptions.php:28:46 missing-throws-docblock MongoOptions\asObject can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongooptions.php:30:49 missing-throws-docblock MongoOptions\spread can throw MongoDB\Driver\Exception\UnexpectedValueException, which it does not declare
+mongooptions.php:30:49 missing-throws-docblock MongoOptions\spread can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongooptions.php:31:73 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+mongooptions.php:31:48 missing-throws-docblock MongoOptions\opened can throw MongoDB\Driver\Exception\UnexpectedValueException, which it does not declare
+mongooptions.php:31:48 missing-throws-docblock MongoOptions\opened can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongooptions.php:32:86 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+mongooptions.php:32:55 missing-throws-docblock MongoOptions\deleted can throw MongoDB\Driver\Exception\UnexpectedValueException, which it does not declare
+mongooptions.php:32:55 missing-throws-docblock MongoOptions\deleted can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongooptions.php:33:119 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+mongooptions.php:33:55 missing-throws-docblock MongoOptions\updated can throw MongoDB\Driver\Exception\UnexpectedValueException, which it does not declare
+mongooptions.php:33:55 missing-throws-docblock MongoOptions\updated can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongooptions.php:34:92 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+mongooptions.php:34:56 missing-throws-docblock MongoOptions\command can throw MongoDB\Driver\Exception\UnexpectedValueException, which it does not declare
+mongooptions.php:34:56 missing-throws-docblock MongoOptions\command can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongooptions.php:35:120 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+mongooptions.php:35:66 missing-throws-docblock MongoOptions\replacedOne can throw MongoDB\Driver\Exception\UnexpectedValueException, which it does not declare
+mongooptions.php:35:66 missing-throws-docblock MongoOptions\replacedOne can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongooptions.php:36:87 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+mongooptions.php:36:53 missing-throws-docblock MongoOptions\tagged can throw MongoDB\Driver\Exception\UnexpectedValueException, which it does not declare
+mongooptions.php:36:53 missing-throws-docblock MongoOptions\tagged can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongooptions.php:37:104 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+mongooptions.php:37:53 missing-throws-docblock MongoOptions\hedged can throw MongoDB\Driver\Exception\UnexpectedValueException, which it does not declare
+mongooptions.php:37:53 missing-throws-docblock MongoOptions\hedged can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongooptions.php:39:36 missing-throws-docblock MongoOptions\literal can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongooptions.php:40:44 missing-throws-docblock MongoOptions\valued can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongooptions.php:41:80 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+mongooptions.php:41:104 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+mongooptions.php:41:49 missing-throws-docblock MongoOptions\otherOption can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongooptions.php:42:70 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+mongooptions.php:42:55 missing-throws-docblock MongoOptions\optionKey can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongooptions.php:44:50 missing-throws-docblock MongoOptions\counted can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongooptions.php:46:50 missing-throws-docblock MongoOptions\limited can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongooptions.php:47:112 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+mongooptions.php:47:70 missing-throws-docblock MongoOptions\checked can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongooptions.php:47:86 missing-throws-docblock MongoOptions\checked can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongooptions.php:48:115 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+mongooptions.php:48:53 missing-throws-docblock MongoOptions\commandOption can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongooptions.php:49:133 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+mongooptions.php:49:70 missing-throws-docblock MongoOptions\replacedFilters can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongooptions.php:50:132 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+mongooptions.php:50:66 missing-throws-docblock MongoOptions\updatedMany can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongooptions.php:52:47 missing-throws-docblock MongoOptions\keptOptions can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongooptions.php:52:79 missing-throws-docblock MongoOptions\keptOptions can throw MongoDB\Driver\Exception\UnexpectedValueException, which it does not declare
+mongooptions.php:52:79 missing-throws-docblock MongoOptions\keptOptions can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongooptions.php:56:42 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+mongooptions.php:56:16 missing-throws-docblock MongoOptions\declared can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongooptions.php:58:16 missing-throws-docblock MongoOptions\declared can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongooptions.php:65:14 dead-catch MongoDB\Driver\Exception\UnexpectedValueException is caught, but the try block never throws it
+mongooptions.php:64:16 missing-throws-docblock MongoOptions\needless can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongooptions.php:66:16 missing-throws-docblock MongoOptions\needless can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
 namedarguments.php:10:48 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 namedarguments.php:11:47 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 namedarguments.php:12:57 uncaught-error ValueError can be thrown here, and nothing catches or declares it

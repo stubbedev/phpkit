@@ -932,25 +932,38 @@ namespace MongoDB\Driver {
 
 class BulkWrite
 {
+    /** @param array{comment?: array, let?: array} $options */
+    public function __construct($options) {}
+
+    /** @param array{collation?: array, hint?: array} $deleteOptions */
     public function delete(array $filter, $deleteOptions) {}
 
     public function insert(array $document) {}
 
+    /** @param array{arrayFilters?: array, collation?: array, hint?: array, sort?: array} $updateOptions */
     public function update(array $filter, array $newObj, $updateOptions) {}
 }
 
 class BulkWriteCommand
 {
+    /** @param array{comment?: array, let?: array} $options */
+    public function __construct($options) {}
+
+    /** @param array{collation?: array, hint?: array} $options */
     public function deleteMany($namespace, array $filter, $options) {}
 
+    /** @param array{collation?: array, hint?: array} $options */
     public function deleteOne($namespace, array $filter, $options) {}
 
     public function insertOne($namespace, array $document) {}
 
+    /** @param array{collation?: array, hint?: array, sort?: array} $options */
     public function replaceOne($namespace, array $filter, array $replacement, $options) {}
 
+    /** @param array{arrayFilters?: array, collation?: array, hint?: array} $options */
     public function updateMany($namespace, array $filter, array $update, $options) {}
 
+    /** @param array{arrayFilters?: array, collation?: array, hint?: array, sort?: array} $options */
     public function updateOne($namespace, array $filter, array $update, $options) {}
 }
 
@@ -966,7 +979,14 @@ class Manager
 
 class Query
 {
+    /** @param array{collation?: array, comment?: array, hint?: array, let?: array, max?: array, min?: array, projection?: array, sort?: array} $queryOptions */
     public function __construct(array $filter, $queryOptions) {}
+}
+
+class ReadPreference
+{
+    /** @param array{hedge?: array} $options */
+    public function __construct($mode, array $tagSets, $options) {}
 }
 }
 

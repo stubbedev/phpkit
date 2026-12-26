@@ -36,9 +36,37 @@ func (a *Analyzer) keysWithoutNul(atom types.Type) bool {
 	return isString(atom) || isClassString(atom) || atom.Kind() == types.KindEnumCase || isScalarValue(atom)
 }
 
+func (a *Analyzer) documentsWithoutNul(documents, options types.Type) bool {
+	if types.IsSealedShape(options) {
+		for option := range options.Elems() {
+			if a.mayName(documents, option.Key()) && !a.allOf(option.Value(), a.keysWithoutNul) {
+				return false
+			}
+		}
+		return true
+	}
+	if !isArray(options) {
+		return isNull(options)
+	}
+	key, value := a.keyValue(options)
+	return key.IsNil() || !a.mayName(documents, key) || a.allOf(value, a.keysWithoutNul)
+}
+
+func (a *Analyzer) mayName(documents, key types.Type) bool {
+	return !a.allOf(key, func(atom types.Type) bool {
+		if !isTextLiteral(atom) {
+			return isInt(atom)
+		}
+		_, named := itemAt(documents, atom)
+		return !named
+	})
+}
+
 func refusesNul(p codex.Param) bool { return !p.Native().IsNil() }
 
 func refusesNulInKeys(p codex.Param) bool { return isArray(p.Native()) }
+
+func refusesNulInDocuments(p codex.Param) bool { return p.DocType().Kind() == types.KindShape }
 
 func refusesNulInText(p codex.Param) bool { return refusesNul(p) && !refusesNulInKeys(p) }
 
@@ -63,11 +91,11 @@ func refusesAny(handling codex.Member, refuses func(codex.Param) bool) bool {
 	return false
 }
 
-func (c thrownCall) passesNul(handling codex.Member, refuses func(codex.Param) bool, lacksNul func(types.Type) bool) bool {
+func (c thrownCall) passesNul(handling codex.Member, refuses func(codex.Param) bool, lacksNul func(p codex.Param, atom types.Type) bool) bool {
 	return refusesAny(handling, refuses) && !c.passes(func(c thrownCall) bool {
 		at := 0
 		for p := range handling.Params() {
-			if refuses(p) && !c.absentOr(at, lacksNul) && !c.args[at].withoutNul {
+			if refuses(p) && !c.absentOr(at, func(atom types.Type) bool { return lacksNul(p, atom) }) && !c.args[at].withoutNul {
 				return false
 			}
 			at++
@@ -77,10 +105,11 @@ func (c thrownCall) passesNul(handling codex.Member, refuses func(codex.Param) b
 }
 
 func (a *Analyzer) thrownForNul(handling codex.Member, c thrownCall, visit func(types.Type)) {
-	if c.passesNul(handling, refusesNulInText, withoutNul) {
+	if c.passesNul(handling, refusesNulInText, func(_ codex.Param, atom types.Type) bool { return withoutNul(atom) }) {
 		visit(a.thrownOr(handling, token.TextValueError))
 	}
-	if c.passesNul(handling, refusesNulInKeys, a.keysWithoutNul) {
+	if c.passesNul(handling, refusesNulInKeys, func(_ codex.Param, atom types.Type) bool { return a.keysWithoutNul(atom) }) ||
+		c.passesNul(handling, refusesNulInDocuments, func(p codex.Param, atom types.Type) bool { return a.documentsWithoutNul(p.DocType(), atom) }) {
 		visit(c.class(token.TextMongoUnexpectedValue))
 	}
 }
@@ -103,9 +132,13 @@ func (a *Analyzer) nullBytesPassed(d declared, args []argument, s *scope) {
 		return
 	}
 	for i, arg := range args {
-		if p, ok := memberParam(handling, i, arg.name); ok && refusesNulInKeys(p) {
+		p, ok := memberParam(handling, i, arg.name)
+		switch {
+		case ok && refusesNulInKeys(p):
 			args[i].withoutNul = a.keysLackNul(arg.value, arg.typ, s)
-		} else {
+		case ok && refusesNulInDocuments(p):
+			args[i].withoutNul = a.documentsLackNul(p.DocType(), arg.value, arg.typ, s)
+		default:
 			args[i].withoutNul = a.lacksNul(arg.value, arg.typ, s)
 		}
 	}
@@ -122,12 +155,14 @@ func (a *Analyzer) nullBytesRefused(d declared, args []argument, s *scope) {
 		if at == len(args) {
 			return
 		}
-		if refusesNul(p) && !args[at].withoutNul {
+		if (refusesNul(p) || refusesNulInDocuments(p)) && !args[at].withoutNul {
 			if !thrown {
 				a.mayThrow(s)
 				thrown = true
 			}
-			a.limitTo(withoutNulKey, args[at].value, s)
+			if refusesNul(p) {
+				a.limitTo(withoutNulKey, args[at].value, s)
+			}
 		}
 		at++
 	}
@@ -216,6 +251,29 @@ func (a *Analyzer) keysLackNul(e ast.Expr, held types.Type, s *scope) bool {
 		return a.keysLackNul(operand, a.typeOfPart(operand, s), s)
 	}
 	return false
+}
+
+func (a *Analyzer) documentsLackNul(documents types.Type, e ast.Expr, held types.Type, s *scope) bool {
+	if a.allOf(held, func(atom types.Type) bool { return a.documentsWithoutNul(documents, atom) }) || a.holdsLimit(withoutNulKey, e, s) {
+		return true
+	}
+	options, ok := ast.As[ast.Array](e)
+	if !ok {
+		return false
+	}
+	for _, option := range options.Items().All() {
+		if option.Unpack() {
+			return false
+		}
+		key := option.Key()
+		if key.IsNil() || !a.mayName(documents, a.typeOfPart(key, s)) {
+			continue
+		}
+		if !a.keysLackNul(option.Value(), a.typeOfPart(option.Value(), s), s) {
+			return false
+		}
+	}
+	return true
 }
 
 func (a *Analyzer) partLacksNul(e ast.Expr, s *scope) bool {
