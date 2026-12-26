@@ -110,13 +110,10 @@ func (s *scope) link(name string, l link) {
 }
 
 func (s *scope) linkAt(i int, l link) {
-	s.vars.edit(i).links, s.linked = s.links.prepend(s.vars.at(i).links, l), true
-}
-
-func (s *scope) relink(i int, links uint32) {
-	if s.vars.at(i).links != links {
-		s.vars.edit(i).links = links
-	}
+	names := s.vars.names
+	names.linked.add(names.number(l.source()), i)
+	s.vars.relink(i, s.links.prepend(s.vars.at(i).links, l))
+	s.linked = true
 }
 
 func (s *scope) sourceOf(l *link) int {
@@ -132,15 +129,40 @@ func (s *scope) sourceOf(l *link) int {
 }
 
 func (s *scope) dropLinks(dropped func(source string) bool) {
-	if !s.linked {
+	for i, v := range s.vars.of(linkedVariable) {
+		s.vars.relink(i, s.links.without(v.links, dropped))
+	}
+}
+
+// dropLinksReading drops the links to the sources a key reaches of which dropped tells so.
+func (s *scope) dropLinksReading(key string, dropped func(source string) bool) {
+	if s.vars.count(linkedVariable) == 0 {
 		return
 	}
-	for i, v := range s.vars.all() {
-		if v.links == noLinks {
-			continue
+	if s.vars.count(linkedVariable) > scannedPaths {
+		if sources, ok := s.vars.names.mentioning(key); ok {
+			s.vars.names.mentions.each(sources, func(source int) { s.dropLinksTo(source, dropped) })
+			return
 		}
-		s.relink(i, s.links.without(v.links, dropped))
 	}
+	s.dropLinks(dropped)
+}
+
+func (s *scope) dropLinksTo(source int, dropped func(source string) bool) {
+	if source == missing || !dropped(s.vars.names.names[source]) {
+		return
+	}
+	names := s.vars.names
+	linked := names.linked.of(source)
+	if int(linked.size) > s.vars.count(linkedVariable) {
+		s.dropLinks(dropped)
+		return
+	}
+	names.linked.each(linked, func(i int) {
+		if s.vars.holds(i) {
+			s.vars.relink(i, s.links.without(s.vars.at(i).links, dropped))
+		}
+	})
 }
 
 func (s *scope) copyLinks(from *scope) {
@@ -149,10 +171,11 @@ func (s *scope) copyLinks(from *scope) {
 	}
 	for i, v := range s.vars.all() {
 		if outer, ok := from.get(v.name); ok && !v.path && outer.links != noLinks {
-			s.vars.edit(i).links, s.linked = s.links.without(outer.links, func(source string) bool {
+			s.vars.relink(i, s.links.without(outer.links, func(source string) bool {
 				at := s.find(source)
 				return at < 0 || s.vars.at(at).path
-			}), true
+			}))
+			s.linked = true
 		}
 	}
 }
@@ -340,12 +363,12 @@ func (a *Analyzer) joinLinks(j joining) {
 		}
 		other, ok := j.dst.counterpart(i)
 		if !ok || v.maybe || other.maybe {
-			dst.relink(i, noLinks)
+			dst.vars.relink(i, noLinks)
 			continue
 		}
 		own, theirs := *v, *other
 		links := a.joinedLinks(own.links, theirs.links, dst, src)
-		dst.relink(i, links)
+		dst.vars.relink(i, links)
 		if !j.narrows && links != noLinks && differ(own.valued, theirs.valued) && a.correlateSources(i, own, theirs, dst, src) {
 			a.double(i, own.valued, theirs.valued)
 		}
@@ -545,7 +568,7 @@ func (a *Analyzer) sharesLastingOrigin(s *scope, f fact) bool {
 }
 
 func (s *scope) boundByLoop(origin string) bool {
-	return s.vars.any(func(v *variable) bool {
+	return s.vars.any(anyVariable, func(v *variable) bool {
 		return v.bound == boundByForeach && (v.name == origin || pathUnder(origin, v.name))
 	})
 }

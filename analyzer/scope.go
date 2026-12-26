@@ -159,8 +159,7 @@ func (s *scope) extend(name string, t valued) {
 }
 
 func (s *scope) setVariable(name string, t valued) {
-	s.forget(name)
-	s.forgetIndexed(name)
+	s.forgetReading(name)
 	s.unlink(name)
 	i := s.find(name)
 	if i < 0 {
@@ -176,20 +175,20 @@ func (s *scope) setVariable(name string, t valued) {
 	aliases := nameBuf[:0]
 	for j, v := range s.vars.all() {
 		if j != i && v.alias == alias {
+			s.vars.relink(j, noLinks)
 			v = s.vars.edit(j)
-			v.valued, v.maybe, v.bound, v.links = t, false, boundByWrite, noLinks
+			v.valued, v.maybe, v.bound = t, false, boundByWrite
 			aliases = append(aliases, v.name)
 		}
 	}
 	for _, name := range aliases {
-		s.forget(name)
-		s.forgetIndexed(name)
-		s.dropLinks(func(source string) bool { return source == name })
+		s.forgetReading(name)
+		s.unlinkSource(name)
 	}
 }
 
 func (s *scope) names() []string {
-	names := make([]string, 0, s.vars.count)
+	names := make([]string, 0, s.vars.count(anyVariable))
 	for _, v := range s.vars.all() {
 		if !v.path && v.name != token.TextThis {
 			names = append(names, v.name)
@@ -229,13 +228,9 @@ func (s *scope) hold(name string, origin ast.Expr) {
 	}
 }
 
-func (s *scope) forgetIndexed(name string) {
-	s.vars.drop(func(v *variable) bool { return v.path && indexedBy(v.name, name) })
-	s.forgetSetters(func(key string) bool { return indexedBy(key, name) })
-	s.dropLinks(func(source string) bool { return indexedBy(source, name) })
-	if len(s.facts) > 0 {
-		s.facts = slices.DeleteFunc(s.facts, func(f fact) bool { return f.path && indexedBy(f.variable, name) || indexedBy(f.subject, name) })
-	}
+// forgetReading forgets every path that reads a name.
+func (s *scope) forgetReading(name string) {
+	s.forgetReached(name, func(key string) bool { return pathUnder(key, name) || indexedBy(key, name) })
 }
 
 func indexedBy(key, name string) bool {
@@ -280,8 +275,7 @@ func (s *scope) setPath(key string, t valued) {
 }
 
 func (s *scope) replacePath(key string, t valued) {
-	s.forget(key)
-	s.forgetIndexed(key)
+	s.forgetReading(key)
 	s.unlink(key)
 	s.put(variable{name: key, valued: t, path: true})
 }
@@ -334,8 +328,8 @@ func (s *scope) presentPath(path string) {
 }
 
 func (s *scope) indexes(path string) bool {
-	return s.vars.any(func(v *variable) bool {
-		return v.path && v.bound == boundByPresence && !v.untracked && literalItemOf(path, v.name)
+	return s.vars.any(pathVariable, func(v *variable) bool {
+		return v.bound == boundByPresence && !v.untracked && literalItemOf(path, v.name)
 	})
 }
 
@@ -349,8 +343,7 @@ func (s *scope) dropPath(key string) {
 }
 
 func (s *scope) forgetPath(key string) {
-	s.forget(key)
-	s.forgetIndexed(key)
+	s.forgetReading(key)
 	s.unlink(key)
 	if i := s.find(key); i >= 0 && s.vars.at(i).path {
 		s.vars.remove(i)
@@ -382,13 +375,24 @@ func (s *scope) forgetPaths(key string, forgotten func(rest string) bool) {
 	under := func(name string) bool {
 		return pathUnder(name, key) && forgotten(name[len(key):]) || indexedWhere(name, key, reaches)
 	}
-	s.forgetWhere(under)
+	s.forgetReached(key, under)
 }
 
 func (s *scope) forgetWhere(forgotten func(key string) bool) {
-	s.vars.drop(func(v *variable) bool { return v.path && forgotten(v.name) })
-	s.forgetSetters(forgotten)
+	s.vars.drop(pathVariable, func(v *variable) bool { return forgotten(v.name) })
 	s.dropLinks(forgotten)
+	s.forgetRelated(forgotten)
+}
+
+// forgetReached forgets the paths a key reaches of which forgotten tells so.
+func (s *scope) forgetReached(key string, forgotten func(key string) bool) {
+	s.vars.dropPaths(key, forgotten)
+	s.dropLinksReading(key, forgotten)
+	s.forgetRelated(forgotten)
+}
+
+func (s *scope) forgetRelated(forgotten func(key string) bool) {
+	s.forgetSetters(forgotten)
 	if len(s.facts) > 0 {
 		s.facts = slices.DeleteFunc(s.facts, func(f fact) bool { return f.path && forgotten(f.variable) || forgotten(f.subject) })
 	}
@@ -404,7 +408,7 @@ func checksResource(key string) bool {
 func (s *scope) forgetStatics() { s.forgetWhere(readsStatic) }
 
 func (s *scope) forgetMethodResults(object string) {
-	s.forgetWhere(func(key string) bool {
+	s.forgetReached(object, func(key string) bool {
 		return pathUnder(key, object) && methodResult(key[len(object):]) || isExclusionKey(key) && indexedWhere(key, object, methodResult)
 	})
 }
@@ -457,11 +461,17 @@ func (s *scope) buffer(level types.Type) {
 }
 
 func (s *scope) unlink(name string) {
-	s.dropLinks(func(source string) bool { return source == name })
+	s.unlinkSource(name)
 	if len(s.facts) == 0 {
 		return
 	}
 	s.facts = slices.DeleteFunc(s.facts, func(f fact) bool { return f.subject == name || f.variable == name })
+}
+
+func (s *scope) unlinkSource(name string) {
+	if s.vars.count(linkedVariable) > 0 {
+		s.dropLinksTo(s.vars.names.find(name), func(source string) bool { return source == name })
+	}
 }
 
 func (s *scope) forgetFactsOn(object string) {
@@ -782,8 +792,7 @@ func (s *scope) unset(name string) {
 }
 
 func (s *scope) forgetVariable(name string) {
-	s.forget(name)
-	s.forgetIndexed(name)
+	s.forgetReading(name)
 	s.unlink(name)
 	if i := s.find(name); i >= 0 {
 		s.vars.remove(i)
@@ -918,7 +927,7 @@ func (a *Analyzer) absorb(dst, src *scope) {
 			joined.maybe, joined.partly = true, v.partly || isLinkKey(v.name)
 		}
 		if joined != *v {
-			*dst.vars.edit(i) = joined
+			dst.vars.write(i, joined)
 		}
 	}
 	for i, v := range j.src.apart() {
@@ -1025,8 +1034,8 @@ func (a *Analyzer) rewriteOffset(w dimWrite, s *scope, write func()) {
 	mark := len(a.siblings)
 	defer func() { a.siblings = a.siblings[:mark] }()
 	if !a.anyOf(w.array, isObject) && (literalKey(w.key) || a.allOf(w.array, isArray)) {
-		for _, v := range s.vars.all() {
-			if v.path && w.leaves(v.name) {
+		for _, v := range s.vars.of(pathVariable) {
+			if w.leaves(v.name) {
 				a.siblings = append(a.siblings, *v)
 			}
 		}

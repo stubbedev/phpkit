@@ -1719,10 +1719,10 @@ func (a *Analyzer) joinFailed(b ast.Binary, s, short, both *scope, truthy bool) 
 	settled := a.rerun(b.Right(), both)
 	excluded := settled.truth == ordered(!truthy, truthy)
 	a.narrow(b.Right(), both, truthy)
-	both.vars.drop(func(v *variable) bool {
+	both.vars.drop(pathVariable, func(v *variable) bool {
 		before, ok := failed.get(v.name)
 		_, known := s.get(v.name)
-		return v.path && !isExclusionKey(v.name) && !known && ok && before == *v
+		return !isExclusionKey(v.name) && !known && ok && before == *v
 	})
 	if excluded && settled.natively != settled.truth && !both.exited && !short.exited {
 		short.joinNatives(both, a.join)
@@ -2560,7 +2560,7 @@ func (a *Analyzer) keepThis(s, from *scope) {
 	if !a.fn.inClass {
 		return
 	}
-	for _, v := range from.vars.all() {
+	for _, v := range from.vars.of(pathVariable) {
 		if a.settledProperty(a.fn.class, *v) {
 			s.put(*v)
 		}
@@ -2568,7 +2568,7 @@ func (a *Analyzer) keepThis(s, from *scope) {
 }
 
 func (s *scope) copyMethodGuards(from *scope, object, to string) {
-	for _, v := range from.vars.all() {
+	for _, v := range from.vars.of(pathVariable) {
 		if rest, under := strings.CutPrefix(v.name, object); under && v.path && guardsMethodOf(rest) {
 			s.narrowPath(to+rest, valued{})
 		}
@@ -2576,7 +2576,7 @@ func (s *scope) copyMethodGuards(from *scope, object, to string) {
 }
 
 func (a *Analyzer) copyUndeclared(s *scope, object, to string, taken types.Type) {
-	for _, v := range s.vars.all() {
+	for _, v := range s.vars.of(pathVariable) {
 		if !v.path || v.maybe || !strings.HasPrefix(v.name, object) {
 			continue
 		}
@@ -2602,7 +2602,7 @@ func (a *Analyzer) shareMethodGuards(s, from *scope) {
 	if s.exited || from.exited {
 		return
 	}
-	for _, v := range from.vars.all() {
+	for _, v := range from.vars.of(pathVariable) {
 		at := strings.LastIndex(v.name, pathSeparator)
 		if !v.path || at < 0 || !guardsMethodOf(v.name[at:]) {
 			continue

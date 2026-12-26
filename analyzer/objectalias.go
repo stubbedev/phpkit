@@ -69,7 +69,7 @@ func (e objectAlias) across(side string) (string, bool) {
 
 func (s *scope) pushAliases() []objectAlias {
 	mark := len(s.aliases.edges)
-	for _, v := range s.vars.all() {
+	for _, v := range s.vars.of(markedVariable) {
 		rest, ok := strings.CutPrefix(v.name, objectAliasPrefix)
 		if !ok {
 			continue

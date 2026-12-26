@@ -454,7 +454,7 @@ func (a *Analyzer) spentLeft(at ast.Span, s *scope) {
 	if !a.followsValues() || a.fn.closure || a.peeking() || strings.EqualFold(a.fn.subject.name, token.TextDestructor) {
 		return
 	}
-	for _, v := range s.vars.all() {
+	for _, v := range s.vars.of(markedVariable) {
 		state, key, ok := valueState(v.name)
 		if ok && a.outlives(key) && (state.key != advancedKey || !a.onlyStepped(key)) && !a.reportedWithin(at, codes(SpentValue), at) {
 			a.breach(SpentValue, at, msgSpentLeft, token.TextVariablePrefix+rootOf(key), state.entered.spent())
@@ -885,7 +885,7 @@ func (a *Analyzer) arrowHandled(f ast.ArrowFunction, inner, s *scope) {
 	if !a.followsValues() || a.peeking() {
 		return
 	}
-	for _, v := range inner.vars.all() {
+	for _, v := range inner.vars.of(markedVariable) {
 		state, key, ok := valueState(v.name)
 		if !ok || s.inState(state.key, key) {
 			continue
@@ -911,7 +911,7 @@ func (c namedCallee) declared() declared {
 
 func (s *scope) itemStates(array string) []variable {
 	var held []variable
-	for _, v := range s.vars.all() {
+	for _, v := range s.vars.of(markedVariable) {
 		if (isValueStateKey(v.name) || isObjectAliasKey(v.name)) && indexedWhere(v.name, array, func(rest string) bool { return strings.HasPrefix(rest, dimOpen) }) {
 			held = append(held, *v)
 		}

@@ -41,7 +41,7 @@ var bindsVariables = map[string]bool{
 func isKeptKey(name string) bool { return strings.HasPrefix(name, keptKey) }
 
 func (s *scope) holdsKept() bool {
-	return s.vars.any(func(v *variable) bool { return isKeptKey(v.name) })
+	return s.vars.any(markedVariable, func(v *variable) bool { return isKeptKey(v.name) })
 }
 
 func (a *Analyzer) referencesKept(d declared, args []argument, s *scope) {
@@ -196,7 +196,7 @@ func (a *Analyzer) keptProperty(lent, root ast.Expr, written valued, d declared,
 func (a *Analyzer) keptWritten(s *scope) {
 	var keptBuf [aliasBuffer]variable
 	kept := keptBuf[:0]
-	for _, v := range s.vars.all() {
+	for _, v := range s.vars.of(markedVariable) {
 		if isKeptKey(v.name) {
 			kept = append(kept, *v)
 		}
@@ -232,9 +232,14 @@ func (a *Analyzer) itemsJoined(array, written types.Type) types.Type {
 }
 
 func (s *scope) letGo(name string) {
-	s.vars.drop(func(v *variable) bool {
-		return v.name == parameterKey+name || isKeptKey(v.name) && strings.TrimSuffix(v.name[len(keptKey):], itemSuffix) == name
-	})
+	if s.vars.count(markedVariable) == 0 {
+		return
+	}
+	for _, key := range [...]string{parameterKey + name, keptKey + name, keptKey + name + itemSuffix} {
+		if i := s.find(key); i >= 0 {
+			s.vars.remove(i)
+		}
+	}
 }
 
 func (a *Analyzer) arrayKept(value ast.Expr, s *scope) {

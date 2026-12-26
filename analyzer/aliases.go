@@ -60,11 +60,9 @@ func (a *Analyzer) reachableWritten(s *scope) {
 func (a *Analyzer) forgetMembers(s *scope, forgotten func(root, rest string) bool) {
 	var rootBuf [aliasBuffer]string
 	roots := rootBuf[:0]
-	for _, v := range s.vars.all() {
-		if v.path {
-			if root, rest := splitLabel(v.name); readsMember(rest) && !slices.Contains(roots, root) && forgotten(root, rest) {
-				roots = append(roots, root)
-			}
+	for _, v := range s.vars.of(pathVariable) {
+		if root, rest := splitLabel(v.name); readsMember(rest) && !slices.Contains(roots, root) && forgotten(root, rest) {
+			roots = append(roots, root)
 		}
 	}
 	kept := s.valuesFollowed()

@@ -436,7 +436,7 @@ func (a *Analyzer) typedByReplacing(i ast.If, before, then, otherwise *scope) {
 }
 
 func (a *Analyzer) typedByCall(s *scope, assert func()) {
-	if !a.enabled.has(MixedAssignment) || a.quiet > 0 || !s.vars.any(func(v *variable) bool { return v.mixed != 0 && isUnknown(v.typ) }) {
+	if !a.enabled.has(MixedAssignment) || a.quiet > 0 || !s.vars.any(anyVariable, func(v *variable) bool { return v.mixed != 0 && isUnknown(v.typ) }) {
 		assert()
 		return
 	}

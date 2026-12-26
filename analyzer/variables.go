@@ -3,19 +3,47 @@ package analyzer
 import (
 	"iter"
 	"math/bits"
+	"strings"
+
+	"github.com/stubbedev/phpkit/token"
 )
 
 const (
-	chunkBits = 3
-	chunkSize = 1 << chunkBits
-	chunkMask = chunkSize - 1
+	chunkBits    = 3
+	chunkSize    = 1 << chunkBits
+	chunkMask    = chunkSize - 1
+	scannedPaths = 16
 )
+
+// variableSort tells variables apart that are looked for together. A variable
+// can be of several sorts.
+type variableSort uint8
+
+const (
+	anyVariable variableSort = iota
+	pathVariable
+	markedVariable
+	linkedVariable
+	numVariableSorts
+)
+
+func (v *variable) is(sort variableSort) bool {
+	switch sort {
+	case pathVariable:
+		return v.path
+	case markedVariable:
+		return strings.HasPrefix(v.name, token.TextNamespaceSeparator)
+	case linkedVariable:
+		return v.links != noLinks
+	}
+	return true
+}
 
 // variableChunk holds the variables of a run of numbers. Scopes share one until
 // either writes to it.
 type variableChunk struct {
 	vars    [chunkSize]variable
-	held    uint8
+	held    [numVariableSorts]uint8
 	settled bool
 	owners  int32
 }
@@ -29,7 +57,7 @@ func (p *chunkPool) take() *variableChunk {
 	}
 	c := p.spare[n-1]
 	p.spare = p.spare[:n-1]
-	c.held, c.settled, c.owners = 0, false, 1
+	c.held, c.settled, c.owners = [numVariableSorts]uint8{}, false, 1
 	return c
 }
 
@@ -47,12 +75,14 @@ type variables struct {
 	chunks []*variableChunk
 	names  *nameTable
 	pool   *chunkPool
-	count  int
+	counts [numVariableSorts]int32
 }
+
+func (x *variables) count(sort variableSort) int { return int(x.counts[sort]) }
 
 func (x *variables) holds(at int) bool {
 	k := at >> chunkBits
-	return at >= 0 && k < len(x.chunks) && x.chunks[k] != nil && x.chunks[k].held&(1<<(at&chunkMask)) != 0
+	return at >= 0 && k < len(x.chunks) && x.chunks[k] != nil && x.chunks[k].held[anyVariable]&(1<<(at&chunkMask)) != 0
 }
 
 func (x *variables) find(name string) int {
@@ -64,6 +94,7 @@ func (x *variables) find(name string) int {
 
 func (x *variables) at(at int) *variable { return &x.chunks[at>>chunkBits].vars[at&chunkMask] }
 
+// edit gives a variable to change, except for what makes it of a sort.
 func (x *variables) edit(at int) *variable { return &x.own(at >> chunkBits).vars[at&chunkMask] }
 
 func (x *variables) own(k int) *variableChunk {
@@ -88,13 +119,37 @@ func (x *variables) put(v variable) int {
 	if x.chunks[k] == nil {
 		x.chunks[k] = x.pool.take()
 	}
-	c, bit := x.own(k), uint8(1)<<(at&chunkMask)
-	if c.held&bit == 0 {
-		c.held |= bit
-		x.count++
-	}
-	c.vars[at&chunkMask] = v
+	x.write(at, v)
 	return at
+}
+
+func (x *variables) write(at int, v variable) {
+	c := x.own(at >> chunkBits)
+	c.vars[at&chunkMask] = v
+	for sort := range numVariableSorts {
+		x.sort(c, at, sort, v.is(sort))
+	}
+}
+
+func (x *variables) sort(c *variableChunk, at int, sort variableSort, belongs bool) {
+	bit := uint8(1) << (at & chunkMask)
+	switch held := c.held[sort]&bit != 0; {
+	case belongs && !held:
+		c.held[sort] |= bit
+		x.counts[sort]++
+	case held && !belongs:
+		c.held[sort] &^= bit
+		x.counts[sort]--
+	}
+}
+
+func (x *variables) relink(at int, links uint32) {
+	if x.at(at).links == links {
+		return
+	}
+	c := x.own(at >> chunkBits)
+	c.vars[at&chunkMask].links = links
+	x.sort(c, at, linkedVariable, links != noLinks)
 }
 
 func (x *variables) putAll(vars []variable) {
@@ -104,29 +159,26 @@ func (x *variables) putAll(vars []variable) {
 }
 
 func (x *variables) remove(at int) {
-	x.own(at >> chunkBits).held &^= 1 << (at & chunkMask)
-	x.count--
+	c := x.own(at >> chunkBits)
+	for sort := range numVariableSorts {
+		x.sort(c, at, sort, false)
+	}
 }
 
-func (x *variables) drop(dropped func(v *variable) bool) {
-	for i, v := range x.all() {
+func (x *variables) drop(sort variableSort, dropped func(v *variable) bool) {
+	for i, v := range x.of(sort) {
 		if dropped(v) {
 			x.remove(i)
 		}
 	}
 }
 
-func (x *variables) any(met func(v *variable) bool) bool {
-	for _, v := range x.all() {
-		if met(v) {
-			return true
-		}
-	}
-	return false
+func (x *variables) any(sort variableSort, met func(v *variable) bool) bool {
+	return x.index(sort, met) != missing
 }
 
-func (x *variables) index(met func(v *variable) bool) int {
-	for i, v := range x.all() {
+func (x *variables) index(sort variableSort, met func(v *variable) bool) int {
+	for i, v := range x.of(sort) {
 		if met(v) {
 			return i
 		}
@@ -134,18 +186,29 @@ func (x *variables) index(met func(v *variable) bool) int {
 	return missing
 }
 
-func (x *variables) all() iter.Seq2[int, *variable] {
+func (x *variables) all() iter.Seq2[int, *variable] { return x.of(anyVariable) }
+
+func (x *variables) of(sort variableSort) iter.Seq2[int, *variable] {
 	return func(yield func(int, *variable) bool) {
-		for k := range x.chunks {
-			if !x.visit(k, yield) {
-				return
+		for k, left := 0, x.count(sort); left > 0 && k < len(x.chunks); k++ {
+			if c := x.chunks[k]; c != nil && c.held[sort] != 0 {
+				left -= bits.OnesCount8(c.held[sort])
+				if !x.visit(k, sort, yield) {
+					return
+				}
 			}
 		}
 	}
 }
 
-func (x *variables) within(k int) iter.Seq2[int, *variable] {
-	return func(yield func(int, *variable) bool) { x.visit(k, yield) }
+func (x *variables) visit(k int, sort variableSort, yield func(int, *variable) bool) bool {
+	for left := x.chunks[k].held[sort]; left != 0; left &= left - 1 {
+		off := bits.TrailingZeros8(left)
+		if !yield(k<<chunkBits|off, &x.chunks[k].vars[off]) {
+			return false
+		}
+	}
+	return true
 }
 
 // towards gives the places of what x holds in order, or in reverse.
@@ -163,19 +226,6 @@ func (x *variables) towards(backwards bool) iter.Seq[int] {
 	}
 }
 
-func (x *variables) visit(k int, yield func(int, *variable) bool) bool {
-	if x.chunks[k] == nil {
-		return true
-	}
-	for left := x.chunks[k].held; left != 0; left &= left - 1 {
-		off := bits.TrailingZeros8(left)
-		if !yield(k<<chunkBits|off, &x.chunks[k].vars[off]) {
-			return false
-		}
-	}
-	return true
-}
-
 func (x *variables) chunk(k int) *variableChunk {
 	if k < len(x.chunks) {
 		return x.chunks[k]
@@ -187,7 +237,7 @@ func (x *variables) chunk(k int) *variableChunk {
 func (x *variables) apart(y *variables) iter.Seq2[int, *variable] {
 	return func(yield func(int, *variable) bool) {
 		for k, c := range x.chunks {
-			if c != y.chunk(k) && !x.visit(k, yield) {
+			if c != nil && c != y.chunk(k) && !x.visit(k, anyVariable, yield) {
 				return
 			}
 		}
@@ -200,10 +250,7 @@ func (x *variables) unsettle(y *variables) {
 		if c == nil || c.settled || c != y.chunk(k) {
 			continue
 		}
-		c.settled = true
-		for _, v := range x.within(k) {
-			c.settled = c.settled && v.settled()
-		}
+		c.settled = x.visit(k, anyVariable, func(_ int, v *variable) bool { return v.settled() })
 		if !c.settled {
 			x.own(k)
 		}
@@ -211,7 +258,7 @@ func (x *variables) unsettle(y *variables) {
 }
 
 func (x *variables) equal(y *variables) bool {
-	if x.count != y.count {
+	if x.counts != y.counts {
 		return false
 	}
 	for i, v := range x.apart(y) {
@@ -226,7 +273,7 @@ func (x *variables) empty() {
 	for _, c := range x.chunks {
 		x.pool.leave(c)
 	}
-	x.chunks, x.count = x.chunks[:0], 0
+	x.chunks, x.counts = x.chunks[:0], [numVariableSorts]int32{}
 }
 
 func (x *variables) become(y *variables) {
@@ -236,5 +283,34 @@ func (x *variables) become(y *variables) {
 		}
 	}
 	x.empty()
-	x.chunks, x.count, x.names = append(x.chunks, y.chunks...), y.count, y.names
+	x.chunks, x.counts, x.names = append(x.chunks, y.chunks...), y.counts, y.names
+}
+
+// readBy gives the paths a key may reach, and others.
+func (x *variables) readBy(key string, visit func(at int, v *variable)) {
+	if x.count(pathVariable) == 0 {
+		return
+	}
+	if x.count(pathVariable) > scannedPaths {
+		if list, ok := x.names.mentioning(key); ok && int(list.size) < x.count(anyVariable) {
+			x.names.mentions.each(list, func(at int) {
+				if x.holds(at) && x.at(at).path {
+					visit(at, x.at(at))
+				}
+			})
+			return
+		}
+	}
+	for i, v := range x.of(pathVariable) {
+		visit(i, v)
+	}
+}
+
+// dropPaths drops the paths a key reaches of which dropped tells so.
+func (x *variables) dropPaths(key string, dropped func(name string) bool) {
+	x.readBy(key, func(at int, v *variable) {
+		if dropped(v.name) {
+			x.remove(at)
+		}
+	})
 }

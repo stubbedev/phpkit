@@ -85,7 +85,7 @@ func (a *Analyzer) inheritConstants(s *scope) (outer int) {
 	if !a.holdsConstants {
 		return outer
 	}
-	for _, v := range s.vars.all() {
+	for _, v := range s.vars.of(markedVariable) {
 		if isConstantKey(v.name) {
 			a.constants = append(a.constants, written{variable: v.name, valued: v.valued})
 		}

@@ -18,21 +18,19 @@ type nameSlot struct {
 	epoch uint32
 }
 
-// nameTable numbers the names the scopes of one body hold, so that every scope
-// keeps what it holds of a name at one place.
-type nameTable struct {
+// numbering numbers names in the order they are first asked for.
+type numbering struct {
 	names []string
 	slots []nameSlot
 	seed  maphash.Seed
 	epoch uint32
-	key   []byte
 }
 
-func newNameTable() *nameTable {
-	return &nameTable{slots: make([]nameSlot, firstNameSlots), seed: maphash.MakeSeed(), epoch: 1}
+func newNumbering() numbering {
+	return numbering{slots: make([]nameSlot, firstNameSlots), seed: maphash.MakeSeed(), epoch: 1}
 }
 
-func (t *nameTable) reset() {
+func (t *numbering) reset() {
 	t.names = t.names[:0]
 	t.epoch++
 	if t.epoch == 0 {
@@ -41,7 +39,7 @@ func (t *nameTable) reset() {
 	}
 }
 
-func (t *nameTable) slot(name string) (at, hash uint32) {
+func (t *numbering) slot(name string) (at, hash uint32) {
 	hash = uint32(maphash.String(t.seed, name))
 	mask := uint32(len(t.slots) - 1)
 	for at = hash & mask; ; at = (at + 1) & mask {
@@ -51,13 +49,7 @@ func (t *nameTable) slot(name string) (at, hash uint32) {
 	}
 }
 
-// labelledKey gives the name of a path under a label, which holds until the next one is built.
-func (t *nameTable) labelledKey(label, path string) []byte {
-	t.key = append(append(append(t.key[:0], label...), token.TextVariablePrefix...), path...)
-	return t.key
-}
-
-func (t *nameTable) find(name string) int {
+func (t *numbering) find(name string) int {
 	at, _ := t.slot(name)
 	if s := t.slots[at]; s.epoch == t.epoch {
 		return int(s.at)
@@ -65,7 +57,7 @@ func (t *nameTable) find(name string) int {
 	return missing
 }
 
-func (t *nameTable) number(name string) int {
+func (t *numbering) number(name string) int {
 	at, hash := t.slot(name)
 	if s := t.slots[at]; s.epoch == t.epoch {
 		return int(s.at)
@@ -79,7 +71,7 @@ func (t *nameTable) number(name string) int {
 	return n
 }
 
-func (t *nameTable) grow() {
+func (t *numbering) grow() {
 	old := t.slots
 	t.slots = make([]nameSlot, nameSlotsPerName*len(old))
 	mask := uint32(len(t.slots) - 1)
@@ -93,4 +85,92 @@ func (t *nameTable) grow() {
 		}
 		t.slots[at] = s
 	}
+}
+
+// numberLists holds a list of numbers for each of a run of numbers.
+type numberLists struct {
+	lists   []numberList
+	entries []numberEntry
+}
+
+type numberList struct {
+	head uint32
+	size int32
+}
+
+type numberEntry struct {
+	number int32
+	next   uint32
+}
+
+func (l *numberLists) reset() { l.lists, l.entries = l.lists[:0], l.entries[:0] }
+
+func (l *numberLists) of(at int) numberList {
+	if at >= 0 && at < len(l.lists) {
+		return l.lists[at]
+	}
+	return numberList{}
+}
+
+func (l *numberLists) add(to, number int) {
+	for len(l.lists) <= to {
+		l.lists = append(l.lists, numberList{})
+	}
+	list := &l.lists[to]
+	if list.head != 0 && l.entries[list.head-1].number == int32(number) {
+		return
+	}
+	l.entries = append(l.entries, numberEntry{number: int32(number), next: list.head})
+	list.head = uint32(len(l.entries))
+	list.size++
+}
+
+func (l *numberLists) each(list numberList, visit func(number int)) {
+	for at := list.head; at != 0; at = l.entries[at-1].next {
+		visit(int(l.entries[at-1].number))
+	}
+}
+
+// nameTable numbers the names the scopes of one body hold, so that every scope
+// keeps what it holds of a name at one place.
+type nameTable struct {
+	numbering
+	key       []byte
+	indexed   int
+	mentioned numbering
+	mentions  numberLists
+	linked    numberLists
+}
+
+func newNameTable() *nameTable {
+	return &nameTable{numbering: newNumbering(), mentioned: newNumbering()}
+}
+
+func (t *nameTable) reset() {
+	t.numbering.reset()
+	t.mentioned.reset()
+	t.mentions.reset()
+	t.linked.reset()
+	t.indexed = 0
+}
+
+// labelledKey gives the name of a path under a label, which holds until the next one is built.
+func (t *nameTable) labelledKey(label, path string) []byte {
+	t.key = append(append(append(t.key[:0], label...), token.TextVariablePrefix...), path...)
+	return t.key
+}
+
+// mentioning lists the names that read what a key names, among others. It is
+// not ok for a key the index does not cover.
+func (t *nameTable) mentioning(key string) (list numberList, ok bool) {
+	read, ok := readPlace(key)
+	if !ok {
+		return numberList{}, false
+	}
+	for ; t.indexed < len(t.names); t.indexed++ {
+		eachPlace(t.names[t.indexed], func(place string) {
+			t.mentions.add(t.mentioned.number(place), t.indexed)
+		})
+	}
+	return t.mentions.of(t.mentioned.find(read)), true
 }

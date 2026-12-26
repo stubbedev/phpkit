@@ -22,7 +22,7 @@ func (c capturedWrite) reaches(rest string) bool {
 
 func (a *Analyzer) capturedWritten(s *scope) {
 	a.capturedReplaced(s)
-	if !s.vars.any(showsProperties) {
+	if !s.vars.any(anyVariable, showsProperties) {
 		return
 	}
 	for _, write := range a.capturedWrites() {
@@ -126,12 +126,12 @@ func (s *scope) outdate(key string, names func(rest string) bool, written valued
 	if i < 0 {
 		return
 	}
-	held := s.vars.edit(i)
-	if !holdsCastShape(held.valued) {
+	if !holdsCastShape(s.vars.at(i).valued) {
 		return
 	}
 	s.unlink(key)
-	held.links = noLinks
+	s.vars.relink(i, noLinks)
+	held := s.vars.edit(i)
 	if held.certain() && written.certain() {
 		held.valued = certain(s.outdated(held.typ, names, written.typ))
 		return

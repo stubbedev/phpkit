@@ -1,0 +1,125 @@
+package analyzer
+
+import (
+	"strings"
+
+	"github.com/stubbedev/phpkit/lexer"
+	"github.com/stubbedev/phpkit/token"
+)
+
+const indexedSteps = 4
+
+// eachPlace visits the places a name reads: every variable, static member and
+// class in it, and what each of the first steps from there leads to.
+func eachPlace(name string, visit func(place string)) {
+	eachStep(name, classNameEnd(name, 0), visit)
+	for at := 0; at < len(name); at++ {
+		switch {
+		case name[at] == token.CharDollar:
+			if start := at + 1; start < len(name) && lexer.IsLabelChar(name[start]) {
+				eachStep(name[start:], labelEnd(name, start)-start, visit)
+			}
+		case strings.HasPrefix(name[at:], token.TextDoubleColon):
+			if start := classNameStart(name, at); start > 0 && start < at && name[start-1] != token.CharDollar {
+				eachStep(name[start:], at-start, visit)
+			}
+			at++
+		}
+	}
+}
+
+// readPlace gives the longest indexed place at the start of a key.
+func readPlace(key string) (place string, ok bool) {
+	eachStep(key, classNameEnd(key, 0), func(step string) { place, ok = step, true })
+	return place, ok
+}
+
+func eachStep(name string, end int, visit func(place string)) {
+	for steps := 0; end > 0 && steps < indexedSteps; steps++ {
+		visit(name[:end])
+		next := stepEnd(name, end)
+		if next == end {
+			return
+		}
+		end = next
+	}
+}
+
+func labelEnd(name string, at int) int {
+	for at < len(name) && lexer.IsLabelChar(name[at]) {
+		at++
+	}
+	return at
+}
+
+func classNameEnd(name string, at int) int {
+	for at < len(name) && (lexer.IsLabelChar(name[at]) || name[at] == token.CharBackslash) {
+		at++
+	}
+	return at
+}
+
+func classNameStart(name string, end int) int {
+	for end > 0 && (lexer.IsLabelChar(name[end-1]) || name[end-1] == token.CharBackslash) {
+		end--
+	}
+	return end
+}
+
+func stepEnd(name string, at int) int {
+	rest := name[at:]
+	switch {
+	case rest == token.TextNone:
+		return at
+	case rest[0] == token.CharLeftBracket || rest[0] == token.CharLeftParen:
+		return bracketEnd(name, at)
+	case strings.HasPrefix(rest, pathSeparator):
+		return labelAfter(name, at, at+len(pathSeparator))
+	case strings.HasPrefix(rest, token.TextDoubleColon):
+		start := at + len(token.TextDoubleColon)
+		if strings.HasPrefix(name[start:], token.TextVariablePrefix) {
+			start += len(token.TextVariablePrefix)
+		}
+		return labelAfter(name, at, start)
+	}
+	return at
+}
+
+func labelAfter(name string, at, start int) int {
+	if end := labelEnd(name, start); end > start {
+		return end
+	}
+	return at
+}
+
+// bracketEnd gives the end of the brackets opened at a position, or that
+// position where they are not closed.
+func bracketEnd(name string, open int) int {
+	depth := 0
+	for at := open; at < len(name); at++ {
+		switch name[at] {
+		case token.CharLeftBracket, token.CharLeftParen:
+			depth++
+		case token.CharRightBracket, token.CharRightParen:
+			if depth--; depth == 0 {
+				return at + 1
+			}
+		case token.CharSingleQuote, token.CharDoubleQuote:
+			if at = quoteEnd(name, at); at == len(name) {
+				return open
+			}
+		}
+	}
+	return open
+}
+
+func quoteEnd(name string, open int) int {
+	at := open + 1
+	for at < len(name) && name[at] != name[open] {
+		if name[at] == token.CharBackslash {
+			at++
+		}
+		at++
+	}
+	return min(at, len(name))
+}

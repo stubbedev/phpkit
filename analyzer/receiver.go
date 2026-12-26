@@ -201,7 +201,7 @@ func (a *Analyzer) runsElsewhere(callable types.Type) bool {
 
 func (a *Analyzer) unknownMethodCalled(s *scope) {
 	var present []string
-	for _, v := range s.vars.all() {
+	for _, v := range s.vars.of(pathVariable) {
 		if v.path && v.bound == boundByPresence && a.undeclaredOfThis(v.name) {
 			present = append(present, v.name)
 		}
@@ -308,7 +308,7 @@ func (a *Analyzer) forgetStatics(k codex.Class, s *scope, forgets func(property 
 		return strings.EqualFold(owner, short) || strings.EqualFold(strings.TrimPrefix(owner, token.TextNamespaceSeparator), k.Name())
 	}
 	var keys []string
-	for _, v := range s.vars.all() {
+	for _, v := range s.vars.of(pathVariable) {
 		if !v.path {
 			continue
 		}

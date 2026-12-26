@@ -108,8 +108,8 @@ func (a *Analyzer) ruledOut(s *scope, path string, t types.Type) bool {
 	if t.Kind() != types.KindNamed && t.Kind() != types.KindStringLit {
 		return false
 	}
-	for _, v := range s.vars.all() {
-		if v.path && isExclusionKey(v.name) && exclusionPath(v.name) == path && a.check.Contains(v.typ, t) {
+	for _, v := range s.vars.of(markedVariable) {
+		if isExclusionKey(v.name) && exclusionPath(v.name) == path && a.check.Contains(v.typ, t) {
 			return true
 		}
 	}
@@ -122,8 +122,8 @@ func (a *Analyzer) guardExclusions(own, other *scope) {
 			a.guards = append(a.guards, guard{subject: exclusionPath(v.name), typ: v.typ})
 		}
 	}
-	for _, v := range own.vars.all() {
-		if v.path && isExclusionKey(v.name) && a.onlyExcluded(other, v.name, v.typ) {
+	for _, v := range own.vars.of(markedVariable) {
+		if isExclusionKey(v.name) && a.onlyExcluded(other, v.name, v.typ) {
 			a.guards = append(a.guards, guard{subject: v.name, typ: v.typ})
 		}
 	}

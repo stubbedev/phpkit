@@ -218,7 +218,7 @@ func (s *scope) repeatHeld(from, to string) {
 
 func (s *scope) valuesFollowed() []variable {
 	var followed []variable
-	for _, v := range s.vars.all() {
+	for _, v := range s.vars.of(markedVariable) {
 		if isValueStateKey(v.name) && (readsMember(v.name) || readsStatic(v.name)) {
 			followed = append(followed, *v)
 		}
@@ -235,7 +235,7 @@ func (s *scope) followAgain(values []variable) {
 }
 
 func (s *scope) eachShared(key string, visit func(string, aliasTrust)) {
-	for _, v := range s.vars.all() {
+	for _, v := range s.vars.of(markedVariable) {
 		rest, ok := labelled(v.name, sharedValueKey)
 		if !ok {
 			continue
@@ -333,7 +333,7 @@ func (s *scope) heldTwice(keys []string) bool {
 func (s *scope) shiftItems(array string, by int, known bool) {
 	opened := token.TextVariablePrefix + array + dimOpen
 	var shifted []variable
-	s.vars.drop(func(v *variable) bool {
+	s.vars.drop(markedVariable, func(v *variable) bool {
 		if !isValueStateKey(v.name) && !isObjectAliasKey(v.name) || !strings.Contains(v.name, opened) {
 			return false
 		}

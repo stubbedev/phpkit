@@ -74,7 +74,7 @@
 24:20 1 => 1
 24:5 $l['c']['b'] = 1 => 1
 24:5 scope $i: non-empty-array<'a'|int, array{b: 1}|string>, $s: non-empty-array<1|string, array{b: 1}|int>, $u: array<int, string>|array<string, int>, $l: array<'a'|'b', int>, $p: array<int<1, max>, int>, $li: list<int>, $t: 5
-24:5 paths $i['a']: array{b: 1}, $i['a']['b']: 1, $s[1]: array{b: 1}, $s[1]['b']: 1
+24:5 paths $i['a']: array{b: 1}, $s[1]: array{b: 1}, $i['a']['b']: 1, $s[1]['b']: 1
 absentkeys.php:12:10 undefined-array-index offset 'a' does not exist on array<int, string>
 absentkeys.php:14:10 undefined-array-index offset 1 does not exist on array<string, int>
 absentkeys.php:15:10 undefined-array-index offset '1' does not exist on array<string, int>

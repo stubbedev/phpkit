@@ -34,7 +34,7 @@ func (a *Analyzer) foreachReferenceLeft(st ast.Stmt, s *scope) {
 }
 
 func keepForeachReferences(s, back *scope) {
-	for _, v := range back.vars.all() {
+	for _, v := range back.vars.of(markedVariable) {
 		if isForeachReferenceKey(v.name) && s.find(v.name) < 0 {
 			s.vars.put(*v)
 		}
@@ -42,7 +42,7 @@ func keepForeachReferences(s, back *scope) {
 }
 
 func (a *Analyzer) foreachReference(target ast.Expr, s *scope) int {
-	if !s.vars.any(func(v *variable) bool { return isForeachReferenceKey(v.name) }) {
+	if !s.vars.any(markedVariable, func(v *variable) bool { return isForeachReferenceKey(v.name) }) {
 		return -1
 	}
 	for target.Kind() == ast.KindArrayDimFetch {
@@ -56,7 +56,7 @@ func (a *Analyzer) foreachReference(target ast.Expr, s *scope) int {
 }
 
 func heldForeachReference(key string, s *scope) int {
-	return s.vars.index(func(v *variable) bool {
+	return s.vars.index(markedVariable, func(v *variable) bool {
 		referred, ok := strings.CutPrefix(v.name, foreachReferenceKey)
 		return ok && referred == key
 	})

@@ -63,8 +63,8 @@ func (a *Analyzer) sizeLeft(call ast.Expr, s *scope) (arraySizeHeld, bool) {
 
 func (a *Analyzer) sizeOf(array ast.Expr, s *scope) (variable, bool) {
 	of := array.Span().Text(a.src.Text)
-	for _, v := range s.vars.all() {
-		if v.path && !v.typ.IsNil() && isSizeKey(v.name, of) {
+	for _, v := range s.vars.of(pathVariable) {
+		if !v.typ.IsNil() && isSizeKey(v.name, of) {
 			return *v, true
 		}
 	}

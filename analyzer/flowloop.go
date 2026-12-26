@@ -438,7 +438,7 @@ func (a *Analyzer) revalued(array, key types.Type, revalue func(value types.Type
 
 func (a *Analyzer) rejoin(entry, back *scope) *scope {
 	next := a.clone(entry)
-	back.vars.drop(func(v *variable) bool { return isForeachReferenceKey(v.name) && entry.find(v.name) < 0 })
+	back.vars.drop(markedVariable, func(v *variable) bool { return isForeachReferenceKey(v.name) && entry.find(v.name) < 0 })
 	back.facts = slices.DeleteFunc(back.facts, func(f fact) bool { return strings.Contains(f.subject, token.TextLeftParen) })
 	a.absorb(next, back)
 	a.release(back)
@@ -665,7 +665,7 @@ func (a *Analyzer) continued(back *scope) {
 }
 
 func (a *Analyzer) same(x, y *scope) bool {
-	if x.vars.count != y.vars.count || x.exited != y.exited || len(x.facts) != len(y.facts) || !sameSetters(x.setters, y.setters) || !sameReferences(x.references, y.references) {
+	if x.vars.count(anyVariable) != y.vars.count(anyVariable) || x.exited != y.exited || len(x.facts) != len(y.facts) || !sameSetters(x.setters, y.setters) || !sameReferences(x.references, y.references) {
 		return false
 	}
 	for _, f := range x.facts {

@@ -83,8 +83,8 @@ func (a *Analyzer) handlesReplaced(names []string, s *scope) {
 			s.vars.edit(i).valued = s.vars.at(i).each(a.reopened)
 		}
 		for {
-			i := s.vars.index(func(v *variable) bool {
-				return v.path && a.anyOf(v.typ, closedResource) && (pathUnder(v.name, name) || indexedBy(v.name, name))
+			i := s.vars.index(pathVariable, func(v *variable) bool {
+				return a.anyOf(v.typ, closedResource) && (pathUnder(v.name, name) || indexedBy(v.name, name))
 			})
 			if i < 0 {
 				break

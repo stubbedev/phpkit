@@ -57,7 +57,7 @@ func (s *scope) enterStatesInPart(key string, spent handling) {
 
 func (s *scope) takeGained(before *scope) []variable {
 	var gained []variable
-	s.vars.drop(func(v *variable) bool {
+	s.vars.drop(markedVariable, func(v *variable) bool {
 		if !isValueStateKey(v.name) && !isObjectAliasKey(v.name) || before.find(v.name) >= 0 {
 			return false
 		}
@@ -78,7 +78,7 @@ func (s *scope) gain(gained []variable, surely bool) {
 
 func (s *scope) forgetParts(array string) {
 	opened := token.TextVariablePrefix + array + dimOpen
-	s.vars.drop(func(v *variable) bool {
+	s.vars.drop(markedVariable, func(v *variable) bool {
 		_, _, ok := valueState(v.name)
 		return ok && v.partly && strings.Contains(v.name, opened)
 	})
@@ -112,7 +112,7 @@ func (s *scope) anyInState(state, key string, counts func(held string) bool) boo
 	if _, _, ok := splitItem(key); !ok {
 		return false
 	}
-	return s.vars.any(func(v *variable) bool {
+	return s.vars.any(markedVariable, func(v *variable) bool {
 		held, ok := labelled(v.name, state)
 		return ok && !v.partly && mayHoldOne(held, key) && counts(held)
 	})
@@ -126,7 +126,7 @@ func (s *scope) leaveStates(key string) {
 }
 
 func (a *Analyzer) capturedReplaced(s *scope) {
-	if !s.vars.any(func(v *variable) bool { return isValueStateKey(v.name) || a.anyOf(v.typ, closedResource) }) {
+	if !s.vars.any(anyVariable, func(v *variable) bool { return isValueStateKey(v.name) || a.anyOf(v.typ, closedResource) }) {
 		return
 	}
 	a.capturedWrites()
