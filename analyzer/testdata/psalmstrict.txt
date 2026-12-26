@@ -1355,6 +1355,37 @@ refusednulls.php:131:34 invalid-return-declaration documented declares the retur
 refusednulls.php:144:5 possibly-invalid-return-statement acceptedNull returns Node|null, declared Node
 refusednulls.php:139:36 invalid-return-declaration acceptedNull declares the return type Node but returns Node|null
 refusednulls.php:150:11 possibly-invalid-argument argument $node of takes expects Node, Node|null given
+refusedvalues.php:30:20 invalid-argument argument $x of RefusedValues\Taker::own expects array<mixed>, mixed given
+refusedvalues.php:32:21 invalid-argument argument $x of RefusedValues\Taker::open expects array<mixed>, mixed given
+refusedvalues.php:33:20 invalid-argument argument $value of count expects array<mixed, mixed>|Countable, mixed given
+refusedvalues.php:39:16 invalid-argument argument $x of RefusedValues\takesArray expects array<mixed>, mixed given
+refusedvalues.php:41:19 invalid-argument argument $x of RefusedValues\takesIterable expects iterable<mixed>, mixed given
+refusedvalues.php:45:19 invalid-argument argument $x of RefusedValues\takesCallable expects callable, mixed given
+refusedvalues.php:47:15 invalid-argument argument $x of RefusedValues\takesDate expects DateTime, mixed given
+refusedvalues.php:49:19 invalid-argument argument $x of RefusedValues\takesNullable expects array<mixed>|null, mixed given
+refusedvalues.php:57:18 invalid-argument argument $x of RefusedValues\Taker::named expects array<mixed>, mixed given
+refusedvalues.php:59:18 invalid-argument argument $x of RefusedValues\Taker::open expects array<mixed>, mixed given
+refusedvalues.php:60:16 invalid-argument argument $value of count expects array<mixed, mixed>|Countable, mixed given
+refusedvalues.php:61:20 invalid-argument argument $x of RefusedValues\Taker::closed expects array<mixed>, mixed given
+refusedvalues.php:67:17 invalid-argument argument $x of RefusedValues\takesString expects string, mixed given
+refusedvalues.php:68:10 invalid-operand . on mixed and 'a'
+refusedvalues.php:69:17 invalid-argument argument $x of RefusedValues\takesEither expects array<mixed>|string, mixed given
+refusedvalues.php:70:10 mixed-conversion echo cannot convert mixed
+refusedvalues.php:76:20 invalid-argument argument $x of RefusedValues\takesArray expects array<mixed>, mixed given
+refusedvalues.php:79:20 invalid-argument argument $value of count expects array<mixed, mixed>|Countable, mixed given
+refusedvalues.php:87:20 possibly-invalid-argument argument $x of RefusedValues\takesArray expects array<mixed>, array<mixed>|null given
+refusedvalues.php:90:20 possibly-invalid-argument argument $value of count expects array<mixed>|Countable, array<mixed>|null given
+refusedvalues.php:96:5 too-many-arguments RefusedValues\takesArray expects at most 1 arguments, 2 given
+refusedvalues.php:96:16 invalid-argument argument $x of RefusedValues\takesArray expects array<mixed>, mixed given
+refusedvalues.php:97:16 invalid-argument argument $value of count expects array<mixed, mixed>|Countable, mixed given
+refusedvalues.php:96:24 mixed-assignment $value takes a value whose type is unknown
+refusedvalues.php:103:20 invalid-argument argument $x of RefusedValues\takesArray expects array<mixed>, mixed given
+refusedvalues.php:105:16 invalid-argument argument $value of count expects array<mixed, mixed>|Countable, mixed given
+refusedvaluesstrict.php:13:14 invalid-argument argument $x of RefusedValues\Strict\takesInt expects int, mixed given
+refusedvaluesstrict.php:16:16 invalid-argument argument $x of RefusedValues\Strict\takesFloat expects float, mixed given
+refusedvaluesstrict.php:18:14 possibly-invalid-argument argument $x of RefusedValues\Strict\takesInt expects int, float|int given
+refusedvaluesstrict.php:19:17 invalid-argument argument $x of RefusedValues\Strict\takesString expects string, mixed given
+refusedvaluesstrict.php:20:14 invalid-argument argument $x of RefusedValues\Strict\takesInt expects int, string given
 repeatedloops.php:8:36 non-existent-class class Nope\Emoji does not exist
 repeatedloops.php:16:36 non-existent-class class Nope\Emoji does not exist
 repeatedloops.php:11:20 non-existent-class class Nope\Emoji does not exist

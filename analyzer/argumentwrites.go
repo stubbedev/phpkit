@@ -1,6 +1,8 @@
 package analyzer
 
 import (
+	"slices"
+
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/symbols"
@@ -10,7 +12,7 @@ import (
 
 func (a *Analyzer) argumentsWritten(d declared, args []argument, s *scope) {
 	a.argumentsTyped(d, args, s)
-	a.nullsRefused(d, args, s)
+	a.valuesRefused(d, args, s)
 	a.callbacksCalled(d, args, s)
 	a.codeRan(d, args, s)
 	a.valuesHanded(d, args, s)
@@ -36,20 +38,48 @@ func (a *Analyzer) argumentsWritten(d declared, args []argument, s *scope) {
 	}
 }
 
-func (a *Analyzer) nullsRefused(d declared, args []argument, s *scope) {
+func (a *Analyzer) valuesRefused(d declared, args []argument, s *scope) {
 	if !d.ok || !a.infersFromValidParts() || a.cb.Builtin(d.member.File()) || !runsDeclared(d) {
 		return
 	}
 	for i, arg := range args {
-		if !arg.typ.IsUnion() || !a.anyOf(arg.typ, isNull) {
+		if !isUnknown(arg.typ) && (!arg.typ.IsUnion() || !a.anyOf(arg.typ, isNull)) {
 			continue
 		}
 		p, held := a.variablePassed(d, i, arg, s)
-		if held < 0 || s.vars[held].typ != arg.typ || p.Flags()&symbols.ByRef != 0 || a.anyOf(a.arena.Import(p.Native()), isNull) {
+		if held < 0 || s.vars[held].typ != arg.typ || p.Flags()&symbols.ByRef != 0 {
 			continue
 		}
-		a.refine(arg.value, s, refinement{removed: a.arena.Null()})
+		native := a.arena.Import(p.Native())
+		a.mayThrow(s)
+		switch {
+		case isUnknown(arg.typ):
+			if taken, proven := a.provenByTaking(native); proven && !a.assignsLater(args[i+1:], s.vars[held].name) {
+				a.refine(arg.value, s, refinement{to: taken})
+				s.vars[held].by = narrowedByOther
+			}
+		case !a.anyOf(native, isNull):
+			a.refine(arg.value, s, refinement{removed: a.arena.Null()})
+		}
 	}
+}
+
+func (a *Analyzer) provenByTaking(native types.Type) (taken types.Type, proven bool) {
+	switch {
+	case !a.strictTypes:
+		return native, !a.anyOf(native, coercesScalars)
+	case a.anyOf(native, isFloat):
+		return a.arena.Union(native, a.arena.Int()), true
+	}
+	return native, true
+}
+
+func coercesScalars(native types.Type) bool {
+	return isNumber(native) || isString(native) || native.Kind() == types.KindBool
+}
+
+func (a *Analyzer) assignsLater(args []argument, name string) bool {
+	return slices.ContainsFunc(args, func(arg argument) bool { return a.assigns(arg.value.Node(), name) })
 }
 
 func runsDeclared(d declared) bool {
