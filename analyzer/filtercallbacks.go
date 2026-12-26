@@ -49,7 +49,7 @@ func (a *Analyzer) filtersItemsPurely(definition types.Type) bool {
 	}
 	for item := range definition.Elems() {
 		if isUnknown(item.Value()) || !a.allOf(item.Value(), func(options types.Type) bool {
-			filter, _ := shapeItem(options, a.arena.StringLit(filterFilterKey))
+			filter, _ := a.shapeItem(options, a.arena.StringLit(filterFilterKey))
 			return a.filterCallsPurely(filter, options)
 		}) {
 			return false
@@ -62,7 +62,7 @@ func (a *Analyzer) filterCallsPurely(filter, options types.Type) bool {
 	if isInt(options) || a.allOf(filter, a.filtersWithoutCallback) {
 		return true
 	}
-	callback, given := shapeItem(options, a.arena.StringLit(filterOptionsKey))
+	callback, given := a.shapeItem(options, a.arena.StringLit(filterOptionsKey))
 	return types.IsSealedShape(options) && (!given || !isUnknown(callback) && a.allOf(callback, a.pureCallback))
 }
 

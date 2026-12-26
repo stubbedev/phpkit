@@ -277,7 +277,7 @@ func (a *Analyzer) itemIteration(shape valued, item types.Type) iteration {
 		return iteration{key: certain(key), value: certain(value).overflowing(shape.overflows)}
 	}
 	if shape.native.Kind() == types.KindShape {
-		if held, ok := shapeItem(shape.native, key); ok {
+		if held, ok := a.shapeItem(shape.native, key); ok {
 			return iteration{key: certain(key), value: normalized(value, held).overflowing(shape.overflows)}
 		}
 	}

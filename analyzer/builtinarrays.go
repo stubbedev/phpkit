@@ -460,7 +460,7 @@ func (c Call) columnOf(row, column types.Type) (value types.Type, certain, ok bo
 	for atom := range row.Atoms() {
 		switch atom.Kind() {
 		case types.KindShape:
-			item, found := itemAt(atom, key)
+			item, found := c.Arena.ItemOf(atom, key)
 			switch {
 			case found:
 				parts, certain = append(parts, item.Value()), certain && !item.Optional()

@@ -571,7 +571,7 @@ func (a *Analyzer) maybeFirst(key types.Type) bool {
 
 func (a *Analyzer) maybeItems(declared, given types.Type) bool {
 	for want := range declared.Elems() {
-		got, held := shapeItem(given, want.Key())
+		got, held := a.shapeItem(given, want.Key())
 		switch {
 		case held && a.accepts(want.Value(), got) == acceptsNone:
 			return false

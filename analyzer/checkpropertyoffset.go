@@ -132,7 +132,7 @@ func (a *Analyzer) declaredAt(e, property ast.Expr, declared types.Type, s *scop
 		return types.Type{}
 	}
 	if arrays.Kind() == types.KindShape {
-		item, _ := shapeItem(arrays, key)
+		item, _ := a.shapeItem(arrays, key)
 		return item
 	}
 	_, value := a.keyValue(arrays)

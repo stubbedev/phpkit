@@ -1406,7 +1406,7 @@ func (a *Analyzer) withSomeItem(shape, key, value types.Type) types.Type {
 		return ar.Shape(spec)
 	}
 	for literal := range key.Atoms() {
-		if _, ok := shapeItem(shape, literal); !ok {
+		if _, ok := a.shapeItem(shape, literal); !ok {
 			spec.Items = append(spec.Items, ar.ShapeItem(literal, value, true))
 		}
 	}
@@ -1460,7 +1460,7 @@ func (a *Analyzer) shapeValues(shapes, key types.Type) types.Type {
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	for shape := range shapes.Atoms() {
-		if v, ok := shapeItem(shape, key); ok {
+		if v, ok := a.shapeItem(shape, key); ok {
 			a.typeBuf = append(a.typeBuf, v)
 		}
 	}
@@ -1476,7 +1476,7 @@ func (a *Analyzer) mergedShape(held, written types.Type) types.Type {
 			items = append(items, item)
 			continue
 		}
-		v, _ := shapeItem(written, item.Key())
+		v, _ := a.shapeItem(written, item.Key())
 		items = append(items, ar.ShapeItem(item.Key(), ar.Union(item.Value(), v), presence == maybePresent))
 	}
 	for item := range written.Elems() {
@@ -1672,7 +1672,7 @@ func (a *Analyzer) destructured(value, key types.Type) types.Type {
 
 func (a *Analyzer) arrayElement(array, key types.Type) (types.Type, bool) {
 	if array.Kind() == types.KindShape {
-		if found, ok := shapeItem(array, key); ok {
+		if found, ok := a.shapeItem(array, key); ok {
 			return found, true
 		}
 		if a.shapeLacks(array, key) {
@@ -1699,7 +1699,7 @@ func (a *Analyzer) reachedItems(shape, key types.Type) (types.Type, bool) {
 	}
 	reached := len(a.typeBuf) - mark
 	named := a.allOf(key, func(atom types.Type) bool {
-		_, ok := itemAt(shape, atom)
+		_, ok := a.arena.ItemOf(shape, atom)
 		return ok
 	})
 	if shape.Unsealed() && !named {
@@ -2837,7 +2837,7 @@ func (a *Analyzer) offsetValue(at offsetSite, array, key types.Type) types.Type 
 			cast := a.arena.CastKey(key)
 			if v, ok := a.arrayElement(atom, cast); ok && (!generalArray(atom) || !a.lacksLiteral(atom, key)) {
 				a.typeBuf = append(a.typeBuf, v)
-				if a.infersFromValidParts() && readsAbsent(atom, cast) || a.leavesOut(atom, cast) && a.anyOf(array, isShape) {
+				if a.infersFromValidParts() && a.readsAbsent(atom, cast) || a.leavesOut(atom, cast) && a.anyOf(array, isShape) {
 					a.typeBuf = append(a.typeBuf, a.arena.Null())
 				}
 			}
@@ -2936,7 +2936,7 @@ func (a *Analyzer) callableArrayElement(intersection, key types.Type) (types.Typ
 
 func (a *Analyzer) callablePart(key types.Type) types.Type {
 	parts := a.arena.CallableArray()
-	if part, ok := shapeItem(parts, key); ok {
+	if part, ok := a.shapeItem(parts, key); ok {
 		return part
 	}
 	return a.arena.Union(parts.At(callableMethod).Value(), a.arena.Object())
@@ -3089,33 +3089,20 @@ func (a *Analyzer) literalPathHeld(d ast.ArrayDimFetch, key types.Type, s *scope
 	return held.valued, ok
 }
 
-func shapeItem(shape, key types.Type) (types.Type, bool) {
-	item, ok := itemAt(shape, key)
+func (a *Analyzer) shapeItem(shape, key types.Type) (types.Type, bool) {
+	item, ok := a.arena.ItemOf(shape, key)
 	if !ok {
 		return types.Type{}, false
 	}
 	return item.Value(), true
 }
 
-func readsAbsent(array, key types.Type) bool {
+func (a *Analyzer) readsAbsent(array, key types.Type) bool {
 	if array.Kind() != types.KindShape {
 		return false
 	}
-	item, ok := itemAt(array, key)
+	item, ok := a.arena.ItemOf(array, key)
 	return ok && item.Optional()
-}
-
-func itemAt(shape, key types.Type) (types.Type, bool) {
-	if key.IsNil() {
-		return types.Type{}, false
-	}
-	for i := range shape.Len() {
-		item := shape.At(i)
-		if types.Equal(item.Key(), key) {
-			return item, true
-		}
-	}
-	return types.Type{}, false
 }
 
 func (a *Analyzer) takeScope() codex.Class {

@@ -57,7 +57,7 @@ func (a *Analyzer) mayName(documents, key types.Type) bool {
 		if !isTextLiteral(atom) {
 			return isInt(atom)
 		}
-		_, named := itemAt(documents, atom)
+		_, named := a.arena.ItemOf(documents, atom)
 		return !named
 	})
 }

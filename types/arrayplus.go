@@ -33,6 +33,10 @@ func (c *Checker) ShapePlus(a *Arena, l, r Type) (Type, bool) {
 }
 
 func (c *Checker) shapePlus(a *Arena, left, right Type) Type {
+	if sum, ok := a.withItemsOf(left, right); ok {
+		return sum
+	}
+	a.passed += left.Len() + right.Len()
 	items := make([]Type, 0, left.Len()+right.Len())
 	elsewhere := false
 	for item := range left.Elems() {
@@ -67,6 +71,26 @@ func (c *Checker) shapePlus(a *Arena, left, right Type) Type {
 		plus.RestKey, plus.RestValue = a.WithRest(left, right.Key(), right.Value())
 	}
 	return a.Shape(plus)
+}
+
+// withItemsOf writes what the right of two shapes has more to the left one, where
+// that is known to be there, and small beside what the left one holds.
+func (a *Arena) withItemsOf(left, right Type) (Type, bool) {
+	if left.Len() < max(fewestGrown, right.Len()) || left.Unsealed() || right.Unsealed() || !right.KeyOrderKnown() {
+		return Type{}, false
+	}
+	sum := left
+	for item := range right.Elems() {
+		held, ok := a.ItemOf(left, item.Key())
+		switch {
+		case ok && !held.Optional():
+		case ok || item.Optional():
+			return Type{}, false
+		default:
+			sum = a.WithItem(sum, item.Key(), item.Value())
+		}
+	}
+	return sum, true
 }
 
 func (c *Checker) restMayHold(shape, item Type) bool {

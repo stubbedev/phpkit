@@ -246,6 +246,9 @@ func (a *Arena) indexedList(shape node) *grownList {
 
 // ItemOf finds the item of a shape with a key.
 func (a *Arena) ItemOf(shape, key Type) (Type, bool) {
+	if key.IsNil() {
+		return Type{}, false
+	}
 	if shape.a != a || shape.Len() < fewestGrown {
 		return findItem(shape, key, 0)
 	}

@@ -526,7 +526,7 @@ func (c thrownCall) filtersQuietly(options types.Type) bool {
 	if !types.IsSealedShape(options) {
 		return isInt(options) && !c.from.mayHoldFlag(options, filterThrowOnFailure)
 	}
-	flags, given := shapeItem(options, c.from.arena.StringLit(filterFlagsKey))
+	flags, given := c.from.shapeItem(options, c.from.arena.StringLit(filterFlagsKey))
 	return !given || !isUnknown(flags) && !c.from.mayHoldFlag(flags, filterThrowOnFailure)
 }
 
