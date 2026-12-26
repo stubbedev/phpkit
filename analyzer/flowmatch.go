@@ -287,7 +287,10 @@ func (a *Analyzer) namingFinals(t types.Type) types.Type {
 		if atom.Kind() != types.KindClassString || atom.Of().IsNil() || !a.allOf(atom.Of(), a.isFinal) {
 			return atom, true
 		}
-		return a.arena.Map(atom.Of(), func(class types.Type) (types.Type, bool) { return a.arena.ClassStringLit(class.Class()), true }), true
+		return a.arena.Map(atom.Of(), func(class types.Type) (types.Type, bool) {
+			k, _ := a.classNamed(class.Class())
+			return a.arena.ClassStringLit(k.Name()), true
+		}), true
 	})
 }
 

@@ -1561,11 +1561,19 @@ func (a *Analyzer) narrowKind(probe, other ast.Expr, s *scope, positive bool) bo
 		}
 		t = build(a.arena)
 	case of == probeClass && constantText(value):
-		k, exists := a.classNamed(nameIn(value))
-		if !exists || !positive && !final(k.Decl()) {
+		if !positive {
+			alone, ok := a.classAlone(value)
+			if !ok {
+				return true
+			}
+			t = alone
+			break
+		}
+		named, exists := a.classCalled(value)
+		if !exists {
 			return true
 		}
-		t = a.arena.Named(k.Name(), types.Exact)
+		t = named
 	default:
 		return true
 	}

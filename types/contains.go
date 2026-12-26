@@ -317,8 +317,6 @@ func (c *Checker) atom(y, x Type) bool {
 		return x.Kind() == KindClassStringLit && x.Class() == y.Literal()
 	case KindClassString:
 		return c.inClassString(y, x)
-	case KindClassStringLit:
-		return x.Kind() == KindClassStringLit && strings.EqualFold(x.Class(), y.Class())
 	case KindScalar:
 		return scalarIn(y, x)
 	case KindNumeric:

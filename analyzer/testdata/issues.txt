@@ -491,6 +491,25 @@ classexistskind.php:30:9 impossible-condition class_exists('\\Countable') is alw
 classexistskind.php:32:9 impossible-condition class_exists($both) is always false
 classexistskind.php:35:10 impossible-condition interface_exists(Square::class) is always false
 classexistskind.php:36:14 impossible-condition interface_exists(Square::class) is always false
+classnamecases.php:11:9 incorrect-class-case ClassNameCases\Shut is written as ClassNameCases\shut
+classnamecases.php:11:9 impossible-condition shut::class is always false
+classnamecases.php:20:9 incorrect-class-case ClassNameCases\Open is written as ClassNameCases\open
+classnamecases.php:28:14 incorrect-class-case ClassNameCases\Shut is written as ClassNameCases\shut
+classnamecases.php:31:12 redundant-condition $o instanceof Shut is always true
+classnamecases.php:36:23 incorrect-class-case ClassNameCases\Shut is written as ClassNameCases\shut
+classnamecases.php:36:9 impossible-condition $o::class === shut::class is always false
+classnamecases.php:39:12 redundant-condition $o instanceof Shut is always true
+classnamecases.php:44:26 incorrect-class-case ClassNameCases\Shut is written as ClassNameCases\shut
+classnamecases.php:44:12 redundant-condition $o::class !== shut::class is always true
+classnamecases.php:49:25 incorrect-class-case ClassNameCases\Shut is written as ClassNameCases\shut
+classnamecases.php:49:12 impossible-condition $o::class == shut::class is always false
+classnamecases.php:54:34 incorrect-class-case ClassNameCases\Shut is written as ClassNameCases\shut
+classnamecases.php:54:12 impossible-condition \in_array($o::class, [shut::class], true) is always false
+classnamecases.php:59:38 incorrect-class-case ClassNameCases\Shut is written as ClassNameCases\shut
+classnamecases.php:59:12 redundant-condition \array_search($o::class, [shut::class, Shut::class], true) === 1 is always true
+classnamecases.php:64:14 incorrect-class-case ClassNameCases\Shut is written as ClassNameCases\shut
+classnamecases.php:71:21 incorrect-class-case ClassNameCases\Shut is written as ClassNameCases\shut
+classnamecases.php:73:19 incorrect-class-case ClassNameCases\Shut is written as ClassNameCases\shut
 closurecalls.php:29:27 possibly-invalid-argument argument $string of strlen expects string, string|null given
 coalescedoffsetvalues.php:38:5 invalid-offset-value App\CoalescedOffsetValues\Counts does not accept 'none'
 combinethrows.php:10:14 dead-catch ValueError is caught, but the try block never throws it

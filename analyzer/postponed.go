@@ -118,11 +118,7 @@ func (a *Analyzer) postpone(m *matching, v valued) bool {
 	if p.left-(len(a.postponed)-p.from) < 2 {
 		return false
 	}
-	name, known := a.declaredName(v.typ)
-	key := postponedValue{match: p.from, value: name}
-	if !known {
-		return false
-	}
+	key := a.postponedKey(p, v.typ)
 	if _, repeated := a.postponedIn[key]; repeated {
 		return false
 	}
@@ -144,18 +140,12 @@ func (a *Analyzer) learnsNoClass(subject ast.Expr, name types.Type) bool {
 	return !known
 }
 
-// declaredName gives the text of the name of a class as its declaration spells
-// it, for the names of a class are alike in any case, and other constants as
-// they are.
-func (a *Analyzer) declaredName(constant types.Type) (types.Type, bool) {
-	if constant.Kind() != types.KindClassStringLit {
-		return constant, true
+// postponedKey is the same for the name of a class and a text that spells it.
+func (a *Analyzer) postponedKey(p *postponed, constant types.Type) postponedValue {
+	if constant.Kind() == types.KindClassStringLit {
+		constant = a.arena.StringLit(constant.Class())
 	}
-	k, ok := a.classNamed(constant.Class())
-	if !ok {
-		return constant, false
-	}
-	return a.arena.StringLit(k.Name()), true
+	return postponedValue{match: p.from, value: constant}
 }
 
 func truthyConstant(t types.Type) bool {
@@ -168,8 +158,7 @@ func truthyConstant(t types.Type) bool {
 
 func (a *Analyzer) dropPostponed(p *postponed) {
 	for _, t := range a.postponed[p.from:] {
-		name, _ := a.declaredName(t)
-		delete(a.postponedIn, postponedValue{match: p.from, value: name})
+		delete(a.postponedIn, a.postponedKey(p, t))
 	}
 	a.postponed = a.postponed[:p.from]
 }
@@ -208,15 +197,25 @@ func (a *Analyzer) refinePostponed(subject ast.Expr, values []types.Type, rest *
 
 func literalOnly(value types.Type) (types.Type, bool) { return value, literal(value) }
 
+// classCalled gives the class of the objects that call it by the name, which are
+// none if the declaration spells the name otherwise.
+func (a *Analyzer) classCalled(name types.Type) (types.Type, bool) {
+	k, ok := a.classNamed(nameIn(name))
+	switch {
+	case !ok:
+		return types.Type{}, false
+	case k.Name() != nameIn(name):
+		return a.arena.Never(), true
+	}
+	return a.arena.Named(k.Name(), types.Exact), true
+}
+
 // classAlone gives the class with the name if none is below it: an object of any
 // other class may still be of one below.
 func (a *Analyzer) classAlone(name types.Type) (types.Type, bool) {
 	if !constantText(name) {
 		return name, false
 	}
-	k, ok := a.classNamed(nameIn(name))
-	if !ok || !final(k.Decl()) {
-		return name, false
-	}
-	return a.arena.Named(k.Name(), types.Exact), true
+	class, ok := a.classCalled(name)
+	return class, ok && a.isFinal(class)
 }
