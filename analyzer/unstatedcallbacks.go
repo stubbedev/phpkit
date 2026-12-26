@@ -4,6 +4,7 @@ import (
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/token"
+	"github.com/stubbedev/phpkit/types"
 )
 
 const (
@@ -38,12 +39,30 @@ func (a *Analyzer) callsUnstated(c callee, param string) bool {
 	if c.member == (codex.Member{}) || !a.cb.Builtin(c.member.File()) || callsNothing[called] {
 		return false
 	}
+	return statedType(called, param).IsNil()
+}
+
+func statedType(called builtinMethod, param string) types.Type {
 	accepting, limited := codex.Accepting(called.class, called.name)
 	if !limited {
-		return true
+		return types.Type{}
 	}
 	p, ok := parameterNamed(accepting, param)
-	return !ok || p.DocType().IsNil()
+	if !ok {
+		return types.Type{}
+	}
+	return p.DocType()
+}
+
+func (a *Analyzer) statedCallback(c callee, param string, declared, given types.Type) types.Type {
+	if !a.builtin(c) || !a.unsigned(given) || !a.anyOf(declared, opaqueCallable) {
+		return declared
+	}
+	stated := statedType(builtinMethod{c.subject.class, c.subject.name}, param)
+	if !a.anyOf(stated, types.Type.HasSignature) {
+		return declared
+	}
+	return a.arena.Import(stated)
 }
 
 func (a *Analyzer) callsWithRest(name string, args []argument, at ast.Span) {

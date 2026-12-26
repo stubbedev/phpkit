@@ -1433,6 +1433,10 @@ spreads.php:11:20 invalid-argument argument $second of Spreads\Spread::two expec
 spreads.php:12:20 invalid-argument argument $first of Spreads\Spread::two expects int, mixed given
 spreads.php:12:20 invalid-argument argument $second of Spreads\Spread::two expects string, mixed given
 spreads.php:23:16 uncastable-array-values argument #2 of implode expects an array of values castable to string, array<string, mixed> given
+statedcallables.php:7:31 mixed-argument-coercion argument $callback of header_register_callback expects callable(): mixed, and nothing shows that callable is one
+statedcallables.php:8:31 mixed-argument-coercion argument $callback of header_register_callback expects callable(): mixed, and nothing shows that Closure is one
+statedcallables.php:9:29 mixed-argument-coercion argument $handler of pcntl_signal expects 0|1|(callable(int, mixed): mixed), and nothing shows that callable is one
+statedcallables.php:10:15 mixed-argument-coercion argument $callback of ob_start expects (callable(string, int): mixed)|null, and nothing shows that callable is one
 steppedtexts.php:7:5 invalid-step-operand ++ on string
 steppedtexts.php:8:5 invalid-step-operand ++ on string
 steppedtexts.php:9:5 invalid-step-operand ++ on int|string
