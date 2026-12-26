@@ -286,7 +286,7 @@ func (a *Arena) keysAndValuesSupersetOf(this, other Type) bool {
 }
 
 func (a *Arena) disjoint(x, y Type) bool {
-	return a.normalizer().Intersect(a, x, y).Kind() == KindNever
+	return a.normalizer().Disjoint(x, y)
 }
 
 type itemIndex struct {

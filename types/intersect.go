@@ -28,6 +28,31 @@ func (c *Checker) Intersect(dst *Arena, x, y Type) Type {
 	return t
 }
 
+// Disjoint tells whether no value is of both types, as Intersect giving never
+// does, but builds no type for it and stops at the first two atoms that meet.
+func (c *Checker) Disjoint(x, y Type) bool {
+	c.enter()
+	defer c.leave()
+	return c.disjoint(x, y)
+}
+
+func (c *Checker) disjoint(x, y Type) bool {
+	switch {
+	case x.IsNil(), y.IsNil():
+		return c.intersect(c.scratch, x, y).Kind() == KindNever
+	case x.a == y.a && casesOfOneEnum(x, y):
+		return x.a.sharedCases(x, y).Kind() == KindNever
+	}
+	for l := range x.NumAtoms() {
+		for r := range y.NumAtoms() {
+			if c.intersectAtoms(c.scratch, x.Atom(l), y.Atom(r)).Kind() != KindNever {
+				return false
+			}
+		}
+	}
+	return true
+}
+
 func (c *Checker) intersect(dst *Arena, x, y Type) Type {
 	switch {
 	case x.IsNil():
@@ -103,7 +128,7 @@ func (c *Checker) intersectKinds(dst *Arena, x, y Type) Type {
 		parts := c.splitIterable(dst, y, c.provenKey(dst, y))
 		return c.intersectParts(dst, parts[:], x)
 	}
-	if c.boundExcludes(dst, x, y) || c.boundExcludes(dst, y, x) || c.memberExcludes(dst, x, y) || c.memberExcludes(dst, y, x) {
+	if c.boundExcludes(x, y) || c.boundExcludes(y, x) || c.memberExcludes(x, y) || c.memberExcludes(y, x) {
 		return dst.Never()
 	}
 	if narrowsBound(x, y) {
@@ -142,17 +167,17 @@ func (c *Checker) rawOf(raw, generic Type) bool {
 	return raw.Kind() == KindNamed && generic.Kind() == KindNamed && raw.Len() == 0 && generic.Len() > 0 && c.contains(raw, generic)
 }
 
-func (c *Checker) boundExcludes(dst *Arena, template, other Type) bool {
+func (c *Checker) boundExcludes(template, other Type) bool {
 	bound := template.Bound()
-	return !bound.IsNil() && !deferred.has(other.Kind()) && c.intersect(dst, bound, other).Kind() == KindNever
+	return !bound.IsNil() && !deferred.has(other.Kind()) && c.disjoint(bound, other)
 }
 
-func (c *Checker) memberExcludes(dst *Arena, intersection, other Type) bool {
+func (c *Checker) memberExcludes(intersection, other Type) bool {
 	if intersection.Kind() != KindIntersection || deferred.has(other.Kind()) {
 		return false
 	}
 	for member := range intersection.Elems() {
-		if c.intersect(dst, member, other).Kind() == KindNever {
+		if c.disjoint(member, other) {
 			return true
 		}
 	}

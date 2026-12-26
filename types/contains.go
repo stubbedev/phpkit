@@ -299,7 +299,7 @@ func (c *Checker) atom(y, x Type) bool {
 	switch y.Kind() {
 	case KindMixed:
 		subtracted := y.Subtracted()
-		return c.inMixed(y.Mixed(), x) && (subtracted.IsNil() || c.accepting || c.intersect(c.scratch, x, subtracted).Kind() == KindNever)
+		return c.inMixed(y.Mixed(), x) && (subtracted.IsNil() || c.accepting || c.disjoint(x, subtracted))
 	case KindBool:
 		return boolKinds.has(x.Kind())
 	case KindInt:
@@ -327,7 +327,7 @@ func (c *Checker) atom(y, x Type) bool {
 			return false
 		}
 		subtracted := y.Subtracted()
-		return subtracted.IsNil() || c.intersect(c.scratch, x, subtracted).Kind() == KindNever
+		return subtracted.IsNil() || c.disjoint(x, subtracted)
 	case KindObjectShape:
 		return c.inObjectShape(y, x)
 	case KindNamed:
@@ -706,7 +706,7 @@ func (c *Checker) BenevolentKey(key, other Type) bool {
 	}
 	for at := range other.NumAtoms() {
 		x := other.Atom(at)
-		if isFreeTemplate(x) && c.strictMixed != StrictMixedAndTemplates || x.Kind() != KindTemplate && c.atomIn(key, x) || template && x.Kind() == KindTemplate && c.intersect(c.scratch, key, x.Bound()).Kind() != KindNever {
+		if isFreeTemplate(x) && c.strictMixed != StrictMixedAndTemplates || x.Kind() != KindTemplate && c.atomIn(key, x) || template && x.Kind() == KindTemplate && !c.disjoint(key, x.Bound()) {
 			return true
 		}
 	}
@@ -729,7 +729,7 @@ func (c *Checker) benevolentGiven(key, declared Type) bool {
 	}
 	for at := range declared.NumAtoms() {
 		x := declared.Atom(at)
-		if x.Kind() == KindTemplate && c.intersect(c.scratch, key, x.Bound()).Kind() != KindNever || c.atomIn(key, x) {
+		if x.Kind() == KindTemplate && !c.disjoint(key, x.Bound()) || c.atomIn(key, x) {
 			return true
 		}
 	}
