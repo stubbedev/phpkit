@@ -857,6 +857,14 @@ keptreferences.php:351:5 unproven-call nothing shows that Closure accepts these 
 keptreferences.php:354:12 possible-integer-overflow int<0, max> + int<0, max> can leave the integer range and become a float
 keptreferences.php:354:44 possible-integer-overflow abs of int can leave the integer range and become a float
 keptreferences.php:354:12 possible-integer-overflow int<0, max> + int<0, max> can leave the integer range and become a float
+keycallbacks.php:30:161 missing-throws-docblock KeyCallbacks\walkedByCallback can throw Exception, which it does not declare
+keycallbacks.php:32:149 missing-throws-docblock KeyCallbacks\walkedByUntyped can throw Exception, which it does not declare
+keycallbacks.php:34:148 missing-throws-docblock KeyCallbacks\walkedByArrow can throw Exception, which it does not declare
+keycallbacks.php:36:195 missing-throws-docblock KeyCallbacks\walkedByNested can throw Exception, which it does not declare
+keycallbacks.php:40:164 missing-throws-docblock KeyCallbacks\walkedByHeld can throw Exception, which it does not declare
+keycallbacks.php:42:230 missing-throws-docblock KeyCallbacks\walkedByEither can throw Exception, which it does not declare
+keycallbacks.php:44:82 missing-throws-docblock KeyCallbacks\walkedInLoop can throw Exception, which it does not declare
+keycallbacks.php:48:145 missing-throws-docblock KeyCallbacks\walkHeld can throw Exception, which it does not declare
 lambdathrows.php:5:42 missing-throws-docblock LambdaThrows\closures can throw TypeError, which it does not declare
 lambdathrows.php:13:33 missing-throws-docblock LambdaThrows\Hooked::x can throw Error, which it does not declare
 lambdathrows.php:18:10 uncaught-error Error can be thrown here, and nothing catches or declares it

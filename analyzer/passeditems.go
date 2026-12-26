@@ -44,23 +44,30 @@ var (
 
 func (a *Analyzer) handsOnPart(value ast.Expr) bool {
 	return value.Kind() == ast.KindTernary || value.Kind() == ast.KindBinary ||
-		a.passesThrough(value, a.handsOnPart, func(name string, args int) bool { return itemsPassedOn[name].part && args > 1 })
+		a.passesThrough(value, a.handsOnPart, func(name string, args ast.Nodes[ast.Arg]) bool { return itemsPassedOn[name].part && args.Len() > 1 })
 }
 
-func (a *Analyzer) selects(value ast.Expr) bool {
-	return a.passesThrough(value, a.selects, func(name string, args int) bool { return name == functionArrayFilter && args > 1 })
+func (a *Analyzer) selects(value ast.Expr, s *scope) bool {
+	within := func(value ast.Expr) bool { return a.selects(value, s) }
+	return a.passesThrough(value, within, func(name string, args ast.Nodes[ast.Arg]) bool {
+		if name != functionArrayFilter || args.Len() <= iterationCallArg {
+			return false
+		}
+		callback, ok := a.lambdasGiven[a.lambdaKey(a.held(args.At(iterationCallArg).Value(), s).ID())]
+		return !ok || callback.any()&spends == 0
+	})
 }
 
-func (a *Analyzer) passesThrough(value ast.Expr, within func(ast.Expr) bool, matches func(name string, args int) bool) bool {
+func (a *Analyzer) passesThrough(value ast.Expr, within func(ast.Expr) bool, matches func(name string, args ast.Nodes[ast.Arg]) bool) bool {
 	name, args, ok := a.calledFunction(value)
 	if !ok {
 		return false
 	}
-	run, given := itemsPassedOn[name], args.Args().Len()
-	if matches(name, given) {
+	run := itemsPassedOn[name]
+	if matches(name, args.Args()) {
 		return true
 	}
-	for i := run.first; i < min(run.end, given); i++ {
+	for i := run.first; i < min(run.end, args.Args().Len()); i++ {
 		if within(args.Args().At(i).Value()) {
 			return true
 		}

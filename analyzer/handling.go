@@ -782,7 +782,7 @@ func (a *Analyzer) valueKept(to string, value ast.Expr, depth int, s *scope) {
 }
 
 func (a *Analyzer) ownItems(array string, value ast.Expr, held types.Type, s *scope) (items string, spent handling) {
-	if !a.followsValues() || value.Kind() != ast.KindArray && value.Kind() != ast.KindCall || a.selects(value) {
+	if !a.followsValues() || value.Kind() != ast.KindArray && value.Kind() != ast.KindCall || a.selects(value, s) {
 		return token.TextNone, 0
 	}
 	_, depth := a.handleable(held)
@@ -813,7 +813,7 @@ func (a *Analyzer) holdersKept(to string, value ast.Expr, depth int, s *scope) {
 		if a.outlives(to) {
 			a.givenAway(from, a.keptIn(to), s)
 		}
-		if a.selects(value) {
+		if a.selects(value, s) {
 			s.repeatHeld(from, to)
 			s.tie(from, to, whole)
 		} else {

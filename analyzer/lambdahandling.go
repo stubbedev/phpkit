@@ -77,8 +77,12 @@ func (a *Analyzer) callbacksHandling(d declared, args []argument, s *scope) hand
 }
 
 func (a *Analyzer) callbackHandling(callback argument, s *scope) handling {
-	if given, ok := a.lambdasGiven[a.lambdaKey(a.held(callback.value, s).ID())]; ok {
+	called := a.held(callback.value, s)
+	if given, ok := a.lambdasGiven[a.lambdaKey(called.ID())]; ok {
 		return given.any()
+	}
+	if called.Kind() == ast.KindClosure || called.Kind() == ast.KindArrowFunction {
+		return 0
 	}
 	callee, ok := a.knownCallee(callback.typ)
 	if !ok {
