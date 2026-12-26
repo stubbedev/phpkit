@@ -3,7 +3,6 @@ package analyzer
 import (
 	"iter"
 	"slices"
-	"strconv"
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
@@ -103,6 +102,7 @@ type scope struct {
 	setters    []setterPath
 	effects    []evaluation
 	references []slotReference
+	kept       []keptItems
 	links      *linkTable
 	aliases    *aliasStacks
 	arena      *types.Arena
@@ -386,9 +386,23 @@ func (s *scope) forgetWhere(forgotten func(key string) bool) {
 
 // forgetReached forgets the paths a key reaches of which forgotten tells so.
 func (s *scope) forgetReached(key string, forgotten func(key string) bool) {
-	s.vars.dropPaths(key, forgotten)
+	s.dropPathsReading(key, forgotten)
 	s.dropLinksReading(key, forgotten)
 	s.forgetRelated(forgotten)
+}
+
+func (s *scope) dropPathsReading(key string, dropped func(name string) bool) {
+	var kept *keptItems
+	for i := range s.kept {
+		if s.kept[i].container == key {
+			kept = &s.kept[i]
+		}
+	}
+	s.vars.readBy(key, kept, func(at int, v *variable) {
+		if dropped(v.name) && !s.keeps(v.name) {
+			s.vars.remove(at)
+		}
+	})
 }
 
 func (s *scope) forgetRelated(forgotten func(key string) bool) {
@@ -828,7 +842,7 @@ func (a *Analyzer) fresh() *scope {
 	a.spare = a.spare[:n-1]
 	s.vars.names = a.names
 	s.facts, s.setters, s.effects = s.facts[:0], s.setters[:0], s.effects[:0]
-	s.references = s.references[:0]
+	s.references, s.kept = s.references[:0], s.kept[:0]
 	s.exited, s.exclusion, s.linked = false, exclusion{}, false
 	return s
 }
@@ -1022,69 +1036,4 @@ func (a *Analyzer) absorbLive(dst, src *scope) {
 	src.exited = false
 	a.absorb(dst, src)
 	src.exited = exited
-}
-
-type dimWrite struct {
-	container string
-	array     types.Type
-	key       types.Type
-}
-
-func (a *Analyzer) rewriteOffset(w dimWrite, s *scope, write func()) {
-	mark := len(a.siblings)
-	defer func() { a.siblings = a.siblings[:mark] }()
-	if !a.anyOf(w.array, isObject) && (literalKey(w.key) || a.allOf(w.array, isArray)) {
-		for _, v := range s.vars.of(pathVariable) {
-			if w.leaves(v.name) {
-				a.siblings = append(a.siblings, *v)
-			}
-		}
-	}
-	write()
-	a.restoreSiblings(s, a.siblings[mark:])
-}
-
-func (a *Analyzer) restoreSiblings(s *scope, siblings []variable) {
-	s.forgetSetters(func(key string) bool {
-		return slices.ContainsFunc(siblings, func(v variable) bool { return v.name == key })
-	})
-	s.vars.putAll(siblings)
-}
-
-func (w dimWrite) leaves(path string) bool {
-	rest, ok := strings.CutPrefix(path, w.container)
-	if !ok {
-		return false
-	}
-	rest, ok = strings.CutPrefix(rest, dimOpen)
-	if !ok {
-		return false
-	}
-	operand, rest, ok := strings.Cut(rest, dimClose)
-	if !ok || rest != token.TextNone {
-		return false
-	}
-	offset, ok := plainOffset(operand)
-	if !ok {
-		return false
-	}
-	for atom := range w.key.Atoms() {
-		if written, ok := literalText(atom); !ok || written == offset {
-			return false
-		}
-	}
-	return !w.key.IsNil()
-}
-
-func plainOffset(operand string) (string, bool) {
-	if operand != token.TextNone && (token.IsDigit(operand[0]) || strings.IndexByte(printfSigns, operand[0]) >= 0) {
-		if n, err := strconv.ParseInt(operand, decimalBase, 64); err == nil {
-			return operand, strconv.FormatInt(n, decimalBase) == operand
-		}
-	}
-	if len(operand) < len(quotes) || operand[0] != operand[len(operand)-1] || !strings.ContainsRune(quotes, rune(operand[0])) {
-		return token.TextNone, false
-	}
-	text := operand[1 : len(operand)-1]
-	return text, !strings.ContainsAny(text, interpolating)
 }

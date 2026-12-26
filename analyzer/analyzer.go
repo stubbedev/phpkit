@@ -117,7 +117,6 @@ type Analyzer struct {
 	narrowing       narrowings
 	mapped          int
 	mappedInAll     int
-	siblings        []variable
 	links           linkTable
 	linkBuf         []link
 	aliases         aliasStacks

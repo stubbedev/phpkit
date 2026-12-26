@@ -3,6 +3,7 @@ package analyzer
 import (
 	"hash/maphash"
 
+	"github.com/stubbedev/phpkit/internal/packed"
 	"github.com/stubbedev/phpkit/token"
 )
 
@@ -135,21 +136,25 @@ func (l *numberLists) each(list numberList, visit func(number int)) {
 // keeps what it holds of a name at one place.
 type nameTable struct {
 	numbering
-	key       []byte
-	indexed   int
-	mentioned numbering
-	mentions  numberLists
-	linked    numberLists
+	key      []byte
+	indexed  int
+	places   numbering
+	mentions numberLists
+	items    numberLists
+	sources  numberLists
+	linked   numberLists
 }
 
 func newNameTable() *nameTable {
-	return &nameTable{numbering: newNumbering(), mentioned: newNumbering()}
+	return &nameTable{numbering: newNumbering(), places: newNumbering()}
 }
 
 func (t *nameTable) reset() {
 	t.numbering.reset()
-	t.mentioned.reset()
+	t.places.reset()
 	t.mentions.reset()
+	t.items.reset()
+	t.sources.reset()
 	t.linked.reset()
 	t.indexed = 0
 }
@@ -160,17 +165,42 @@ func (t *nameTable) labelledKey(label, path string) []byte {
 	return t.key
 }
 
-// mentioning lists the names that read what a key names, among others. It is
-// not ok for a key the index does not cover.
-func (t *nameTable) mentioning(key string) (list numberList, ok bool) {
+// place gives the number of the place a key reads, after which mentions and
+// items hold the names that read it. It is not ok for a key without a place.
+func (t *nameTable) place(key string) (int, bool) {
 	read, ok := readPlace(key)
 	if !ok {
-		return numberList{}, false
+		return missing, false
 	}
 	for ; t.indexed < len(t.names); t.indexed++ {
-		eachPlace(t.names[t.indexed], func(place string) {
-			t.mentions.add(t.mentioned.number(place), t.indexed)
+		name := t.names[t.indexed]
+		eachPlace(name, func(place string) {
+			if _, item := itemOffset(name, place); item {
+				t.items.add(t.places.number(place), t.indexed)
+			} else {
+				t.mentions.add(t.places.number(place), t.indexed)
+			}
 		})
 	}
-	return t.mentions.of(t.mentioned.find(read)), true
+	return t.places.find(read), true
+}
+
+// link notes that the variable at a number has a link to a source.
+func (t *nameTable) link(source string, linked int) {
+	at := t.number(source)
+	if t.linked.of(at).size == 0 {
+		eachPlace(source, func(place string) { t.sources.add(t.places.number(place), at) })
+	}
+	t.linked.add(at, linked)
+}
+
+// spellings visits the numbers of the paths to one item of a container.
+func (t *nameTable) spellings(container, offset string, visit func(at int)) {
+	for _, quote := range [...]string{token.TextNone, string(rune(token.CharSingleQuote)), string(rune(token.CharDoubleQuote))} {
+		t.key = append(append(append(t.key[:0], container...), dimOpen...), quote...)
+		t.key = append(append(append(t.key, offset...), quote...), dimClose...)
+		if at := t.find(packed.Text(t.key)); at != missing {
+			visit(at)
+		}
+	}
 }

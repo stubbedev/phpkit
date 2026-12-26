@@ -110,8 +110,7 @@ func (s *scope) link(name string, l link) {
 }
 
 func (s *scope) linkAt(i int, l link) {
-	names := s.vars.names
-	names.linked.add(names.number(l.source()), i)
+	s.vars.names.link(l.source(), i)
 	s.vars.relink(i, s.links.prepend(s.vars.at(i).links, l))
 	s.linked = true
 }
@@ -130,7 +129,7 @@ func (s *scope) sourceOf(l *link) int {
 
 func (s *scope) dropLinks(dropped func(source string) bool) {
 	for i, v := range s.vars.of(linkedVariable) {
-		s.vars.relink(i, s.links.without(v.links, dropped))
+		s.dropLinksOf(i, v, dropped)
 	}
 }
 
@@ -140,12 +139,18 @@ func (s *scope) dropLinksReading(key string, dropped func(source string) bool) {
 		return
 	}
 	if s.vars.count(linkedVariable) > scannedPaths {
-		if sources, ok := s.vars.names.mentioning(key); ok {
-			s.vars.names.mentions.each(sources, func(source int) { s.dropLinksTo(source, dropped) })
+		if place, ok := s.vars.names.place(key); ok {
+			s.vars.names.sources.each(s.vars.names.sources.of(place), func(source int) { s.dropLinksTo(source, dropped) })
 			return
 		}
 	}
 	s.dropLinks(dropped)
+}
+
+func (s *scope) dropLinksOf(i int, v *variable, dropped func(source string) bool) {
+	if !s.keeps(v.name) {
+		s.vars.relink(i, s.links.without(v.links, dropped))
+	}
 }
 
 func (s *scope) dropLinksTo(source int, dropped func(source string) bool) {
@@ -160,7 +165,7 @@ func (s *scope) dropLinksTo(source int, dropped func(source string) bool) {
 	}
 	names.linked.each(linked, func(i int) {
 		if s.vars.holds(i) {
-			s.vars.relink(i, s.links.without(s.vars.at(i).links, dropped))
+			s.dropLinksOf(i, s.vars.at(i), dropped)
 		}
 	})
 }

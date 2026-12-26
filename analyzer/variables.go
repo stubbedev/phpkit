@@ -286,18 +286,12 @@ func (x *variables) become(y *variables) {
 	x.chunks, x.counts, x.names = append(x.chunks, y.chunks...), y.counts, y.names
 }
 
-// readBy gives the paths a key may reach, and others.
-func (x *variables) readBy(key string, visit func(at int, v *variable)) {
-	if x.count(pathVariable) == 0 {
-		return
-	}
+// readBy gives the paths a key may reach, and others, but not every item that
+// is kept.
+func (x *variables) readBy(key string, kept *keptItems, visit func(at int, v *variable)) {
 	if x.count(pathVariable) > scannedPaths {
-		if list, ok := x.names.mentioning(key); ok && int(list.size) < x.count(anyVariable) {
-			x.names.mentions.each(list, func(at int) {
-				if x.holds(at) && x.at(at).path {
-					visit(at, x.at(at))
-				}
-			})
+		if place, ok := x.names.place(key); ok {
+			x.readAt(place, kept, visit)
 			return
 		}
 	}
@@ -306,11 +300,18 @@ func (x *variables) readBy(key string, visit func(at int, v *variable)) {
 	}
 }
 
-// dropPaths drops the paths a key reaches of which dropped tells so.
-func (x *variables) dropPaths(key string, dropped func(name string) bool) {
-	x.readBy(key, func(at int, v *variable) {
-		if dropped(v.name) {
-			x.remove(at)
+func (x *variables) readAt(place int, kept *keptItems, visit func(at int, v *variable)) {
+	held := func(at int) {
+		if x.holds(at) && x.at(at).path {
+			visit(at, x.at(at))
 		}
-	})
+	}
+	x.names.mentions.each(x.names.mentions.of(place), held)
+	if kept == nil {
+		x.names.items.each(x.names.items.of(place), held)
+		return
+	}
+	for _, offset := range kept.written {
+		x.names.spellings(kept.container, offset, held)
+	}
 }
