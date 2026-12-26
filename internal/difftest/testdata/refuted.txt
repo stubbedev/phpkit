@@ -524,3 +524,4 @@ psalm vendor/symfony/uid/UuidV6.php 57 InvalidScalarArgument uuidtimes.php
 psalm vendor/symfony/routing/Loader/Configurator/Traits/AddTrait.php 37 InaccessibleProperty parentconfigurators.php
 psalm vendor/symfony/error-handler/Resources/views/traces.html.php 41 EmptyArrayAccess vendorframes.php
 psalm vendor/symfony/console/Helper/QuestionHelper.php 214 ArgumentTypeCoercion printedchoices.php
+psalm vendor/laravel/framework/src/Illuminate/Support/Str.php 1133 PossiblyNullArrayAccess characterpools.php
