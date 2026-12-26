@@ -106,8 +106,11 @@ func (a *Analyzer) filter(t types.Type, keep func(types.Type) bool) types.Type {
 			a.typeBuf = append(a.typeBuf, atom)
 		}
 	}
-	if len(a.typeBuf) == mark {
+	switch kept := len(a.typeBuf) - mark; {
+	case kept == 0:
 		return a.arena.Never()
+	case kept == t.NumAtoms() && !t.Benevolent():
+		return a.arena.Import(t)
 	}
 	return a.arena.Union(a.typeBuf[mark:]...)
 }
