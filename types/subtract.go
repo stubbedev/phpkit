@@ -28,15 +28,57 @@ func (c *Checker) subtract(dst *Arena, from, remove Type, cases Cases) Type {
 	}
 	mark := len(dst.parts)
 	defer dst.drop(mark)
-	for at := range from.NumAtoms() {
-		atom := from.Atom(at)
-		t := c.subtractAtom(dst, atom, remove, cases)
-		dst.parts = append(dst.parts, t)
+	if min(from.NumAtoms(), remove.NumAtoms()) > searchedAtoms {
+		c.subtractMany(dst, from, remove, cases)
+	} else {
+		for atom := range from.Atoms() {
+			dst.parts = append(dst.parts, c.subtractAtom(dst, atom, remove, cases))
+		}
 	}
 	if from.narrowsBenevolently() {
 		return dst.Benevolent(dst.parts[mark:]...)
 	}
 	return dst.Union(dst.parts[mark:]...)
+}
+
+// subtractMany adds what is left of each atom to the parts. From a class are
+// taken only those classes it may extend or be extended by, and other atoms.
+func (c *Checker) subtractMany(dst *Arena, from, remove Type, cases Cases) {
+	classes := c.takeLineages()
+	defer c.leaveLineages(classes)
+	mark := len(dst.parts)
+	for atom := range remove.Atoms() {
+		if classesOnly(atom) {
+			classes.trace(c.h, atom)
+			classes.hold()
+		} else {
+			dst.parts = append(dst.parts, dst.Import(atom))
+		}
+	}
+	others := dst.Union(dst.parts[mark:]...)
+	dst.parts = dst.parts[:mark]
+	for atom := range from.Atoms() {
+		taken := remove
+		if classesOnly(atom) && !permitting(dst, atom, cases) {
+			if classes.trace(c.h, atom); !classes.meets() {
+				taken = others
+			}
+		}
+		left := dst.Import(atom)
+		if !taken.IsNil() {
+			left = c.subtractAtom(dst, atom, taken, cases)
+		}
+		dst.parts = append(dst.parts, left)
+	}
+}
+
+// permitting tells whether a class names those that may extend it.
+func permitting(dst *Arena, class Type, cases Cases) bool {
+	if cases == nil || class.Kind() != KindNamed {
+		return false
+	}
+	_, ok := cases.Permitted(dst, class.Class())
+	return ok
 }
 
 func (c *Checker) subtractAtom(dst *Arena, x, remove Type, cases Cases) Type {

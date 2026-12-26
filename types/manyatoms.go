@@ -1,10 +1,6 @@
 package types
 
-import (
-	"slices"
-
-	"github.com/stubbedev/phpkit/token"
-)
+import "slices"
 
 const (
 	manyAtoms    = 64
@@ -32,38 +28,30 @@ func meeting() [numKinds]kindSet {
 
 // joinedValues tells what a union holds by hash, to add what surely meets
 // nothing in it without comparing: two hashes that agree only cost the
-// comparison. Classes meet when one extends the other. An intersection of
-// classes is held as one of them and lies below all: whatever it extends or is
-// extended by meets that one or lies below it too.
+// comparison. Classes meet when one extends the other.
 type joinedValues struct {
 	ids     map[uint64]ID
-	classes map[uint64]lineage
+	classes *lineages
 	joins   shapeIndex
 	present kindSet
 	parted  bool
 	shapes  int
 }
 
-type lineage uint8
-
-const (
-	heldClass lineage = 1 << iota
-	heldBelow
-)
-
 func (a *Arena) insertMany(j joining, ts []Type, held int) {
 	joined := joinedValues{ids: a.valueIDs, classes: a.lineages, joins: a.shapeJoins}
 	a.valueIDs, a.lineages, a.shapeJoins = nil, nil, shapeIndex{}
 	if joined.ids == nil {
-		joined.ids, joined.classes, joined.joins = map[uint64]ID{}, map[uint64]lineage{}, newShapeIndex()
+		joined.ids, joined.classes, joined.joins = map[uint64]ID{}, newLineages(), newShapeIndex()
 	}
 	j.outlined = true
 	for _, id := range a.scratch[j.mark:] {
 		if heldLiterals.has(a.nodes[id].kind) {
 			joined.ids[a.valueHash(id)] = id
 		}
-		if t := a.Type(id); t.Kind() == KindNamed || classesOnly(t) {
-			joined.meetsClasses(a, t)
+		if t := a.Type(id); classesOnly(t) {
+			joined.classes.trace(a.normalizer().h, t)
+			joined.classes.hold()
 		}
 	}
 	gathered := a.joinClassStrings(j, ts, held)
@@ -88,7 +76,7 @@ func (a *Arena) insertMany(j joining, ts []Type, held int) {
 		}
 	}
 	clear(joined.ids)
-	clear(joined.classes)
+	joined.classes.reset()
 	joined.joins.reset()
 	a.valueIDs, a.lineages, a.shapeJoins = joined.ids, joined.classes, joined.joins
 }
@@ -134,61 +122,16 @@ func (a *Arena) joinClassStrings(j joining, ts []Type, held int) bool {
 	return true
 }
 
-// classesOnly tells whether t is an intersection of classes and nothing else.
-func classesOnly(t Type) bool {
-	if t.Kind() != KindIntersection {
-		return false
-	}
-	for part := range t.Elems() {
-		if part.Kind() != KindNamed {
-			return false
-		}
-	}
-	return true
-}
-
-// meetsClasses notes a class or an intersection of classes as held, and tells
-// whether it may extend one that is held or the other way around.
-func (v *joinedValues) meetsClasses(a *Arena, t Type) bool {
-	if t.Kind() == KindNamed {
-		return v.meetsClass(a, t.Class(), heldClass)
-	}
-	as := 0
-	for i := range t.Len() {
-		if v.classes[classHash(t.At(i).Class())] == 0 {
-			as = i
-			break
-		}
-	}
-	meets := v.meetsClass(a, t.At(as).Class(), heldClass)
-	for i := range t.Len() {
-		if i != as {
-			meets = v.meetsClass(a, t.At(i).Class(), heldBelow) || meets
-		}
-	}
-	return meets
-}
-
-func (v *joinedValues) meetsClass(a *Arena, class string, held lineage) bool {
-	own := classHash(class)
-	known := v.classes[own]
-	meets := known&heldClass != 0 || known != 0 && held == heldClass
-	v.classes[own] |= held
-	for ancestor := range a.normalizer().h.Ancestors(class) {
-		h := classHash(ancestor)
-		meets = meets || v.classes[h]&heldClass != 0
-		v.classes[h] |= heldBelow
-	}
-	return meets
-}
-
 func (v *joinedValues) takes(a *Arena, j joining, x Type) bool {
 	k := a.nodes[x.id].kind
 	if k == KindShape {
 		return v.takesShape(a, j, x)
 	}
-	if k == KindNamed || classesOnly(x) {
-		if v.meetsClasses(a, x) || v.parted || v.present&meets[KindNamed]&^kinds(KindIntersection, KindNamed) != 0 {
+	if classesOnly(x) {
+		v.classes.trace(a.normalizer().h, x)
+		related := v.classes.meets()
+		v.classes.hold()
+		if related || v.parted || v.present&meets[KindNamed]&^kinds(KindIntersection, KindNamed) != 0 {
 			return false
 		}
 		v.present |= 1 << k
@@ -279,14 +222,6 @@ func (v *joinedValues) holds(a *Arena, id ID) {
 
 func (n *node) joinsShapes() bool {
 	return n.kind == KindShape && n.d > 0 && n.flags&flagTemplate == 0
-}
-
-func classHash(class string) uint64 {
-	h := uint64(0)
-	for _, c := range []byte(class) {
-		h = mix(h, uint64(token.LowerASCII(c)))
-	}
-	return h
 }
 
 func (a *Arena) valueHash(id ID) uint64 {

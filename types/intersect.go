@@ -44,15 +44,83 @@ func (c *Checker) disjoint(x, y Type) bool {
 		return x.a.sharedCases(x, y).Kind() == KindNever
 	case x.NumAtoms() == 1 && x.Kind() != KindNever && holdsAtom(y, x):
 		return false
+	case x.NumAtoms()*y.NumAtoms() > manyAtoms:
+		if x.NumAtoms() > y.NumAtoms() {
+			x, y = y, x
+		}
+		return c.manyDisjoint(x, y)
 	}
-	for l := range x.NumAtoms() {
-		for r := range y.NumAtoms() {
-			if c.intersectAtoms(c.scratch, x.Atom(l), y.Atom(r)).Kind() != KindNever {
-				return false
-			}
+	for atom := range x.Atoms() {
+		if !c.outside(atom, y) {
+			return false
 		}
 	}
 	return true
+}
+
+// takeLineages takes the buffer for lineages, which comparing some atoms asks
+// for once more.
+func (c *Checker) takeLineages() *lineages {
+	classes := c.classes
+	c.classes = nil
+	if classes == nil {
+		return newLineages()
+	}
+	return classes
+}
+
+func (c *Checker) leaveLineages(classes *lineages) {
+	classes.reset()
+	c.classes = classes
+}
+
+func (c *Checker) outside(atom, t Type) bool {
+	for other := range t.Atoms() {
+		if c.meet(atom, other) {
+			return false
+		}
+	}
+	return true
+}
+
+func (c *Checker) meet(x, y Type) bool {
+	return c.intersectAtoms(c.scratch, x, y).Kind() != KindNever
+}
+
+// manyDisjoint compares a class with those classes of the other type it may
+// extend or be extended by, and other atoms with all.
+func (c *Checker) manyDisjoint(x, y Type) bool {
+	classes := c.takeLineages()
+	defer c.leaveLineages(classes)
+	for atom := range x.Atoms() {
+		if c.onlyRelated(atom) {
+			classes.trace(c.h, atom)
+			classes.hold()
+		} else if !c.outside(atom, y) {
+			return false
+		}
+	}
+	for atom := range y.Atoms() {
+		if c.onlyRelated(atom) {
+			if classes.trace(c.h, atom); !classes.meets() {
+				continue
+			}
+		}
+		if !c.outside(atom, x) {
+			return false
+		}
+	}
+	return true
+}
+
+// onlyRelated tells whether t is a class that shares objects with another such
+// class only when one extends the other.
+func (c *Checker) onlyRelated(t Type) bool {
+	if t.Kind() != KindNamed {
+		return false
+	}
+	of := c.h.Filter(t.Class())
+	return of != InterfaceOnly && of != AnyClass
 }
 
 func (c *Checker) intersect(dst *Arena, x, y Type) Type {

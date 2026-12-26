@@ -83,7 +83,7 @@ type builder struct {
 	joins      bool
 	signed     bool
 	valueIDs   map[uint64]ID
-	lineages   map[uint64]lineage
+	lineages   *lineages
 	shapeJoins shapeIndex
 	literals   []ID
 	outlines   map[ID]shapeOutline

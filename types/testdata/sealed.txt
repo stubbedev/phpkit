@@ -1,4 +1,6 @@
-# A sealed class, then one of its permitted subtypes.
+# A sealed class, then one of its permitted subtypes. Those of Vault do not extend it.
 Figure Circle
 Figure Square
 Figure Blob
+Vault Key
+Vault Door

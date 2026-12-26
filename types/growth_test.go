@@ -1,12 +1,14 @@
 package types_test
 
 import (
+	"iter"
 	"math/rand/v2"
 	"slices"
 	"strconv"
 	"testing"
 
 	"github.com/stubbedev/phpkit/internal/casefile"
+	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
 
@@ -30,6 +32,9 @@ const (
 	classStringAtoms = "class strings"
 
 	intersectionAtoms = "intersections"
+	disjointUnions    = "telling apart"
+	subtractedUnions  = "subtracting"
+	containedClasses  = "looking for"
 	unknownClass      = "unknown"
 	pairedAtoms       = 16
 
@@ -37,6 +42,10 @@ const (
 	errManyClasses = "%s, %s and %s joined: got %s beside many atoms, want %s"
 	errGrowth      = "joining %d shapes compared %d classes, joining %d compared %d"
 	errRandom      = "union %d: got %s beside many atoms, want %s"
+	errCompared    = "%s %d classes asked %d times, %d asked %d times"
+	errDisjoint    = "%s beside many classes is disjoint from %s: got %t, want %t"
+	errSubtracted  = "%s subtracted from %s beside many classes: got %s, want %s"
+	errContained   = "%s is contained in a set of %s: got %t, want %t"
 	errWidening    = "widening %d shapes compared %d classes, widening %d compared %d"
 )
 
@@ -232,6 +241,112 @@ func TestJoiningClassesGrowsLinearly(t *testing.T) {
 		once, twice := comparedClasses(manyClasses, atom), comparedClasses(2*manyClasses, atom)
 		if twice > linearGrowth*once {
 			t.Errorf(errClasses, manyClasses, name, once, 2*manyClasses, twice)
+		}
+	}
+}
+
+// walkedHierarchy counts looking up the ancestors of a class as well.
+type walkedHierarchy struct{ countingHierarchy }
+
+func (h *walkedHierarchy) Ancestors(class string) iter.Seq[string] {
+	h.compared++
+	return h.countingHierarchy.Ancestors(class)
+}
+
+func numbered(a *types.Arena, from, to int) types.Type {
+	classes := make([]types.Type, 0, to-from)
+	for i := from; i < to; i++ {
+		classes = append(classes, a.Named(strconv.Itoa(i), types.Exact))
+	}
+	return a.Union(classes...)
+}
+
+func comparedWith(n int, compare func(c *types.Checker, a *types.Arena, x, y types.Type)) int {
+	h := &walkedHierarchy{}
+	a := types.NewArena()
+	x, y := numbered(a, 0, n), numbered(a, n, 2*n)
+	compare(types.NewChecker(h), a, x, y)
+	return h.compared
+}
+
+func TestComparingUnionsOfClassesGrowsLinearly(t *testing.T) {
+	for name, compare := range map[string]func(c *types.Checker, a *types.Arena, x, y types.Type){
+		disjointUnions:   func(c *types.Checker, _ *types.Arena, x, y types.Type) { c.Disjoint(x, y) },
+		subtractedUnions: func(c *types.Checker, a *types.Arena, x, y types.Type) { c.Subtract(a, x, y, nil) },
+		containedClasses: func(c *types.Checker, _ *types.Arena, x, y types.Type) {
+			var held types.ClassSet
+			for class := range x.Atoms() {
+				held.Add(class)
+			}
+			for class := range y.Atoms() {
+				c.ContainedIn(&held, class)
+			}
+		},
+	} {
+		once, twice := comparedWith(classes, compare), comparedWith(2*classes, compare)
+		if once == 0 || twice > linearGrowth*once {
+			t.Errorf(errCompared, name, classes, once, 2*classes, twice)
+		}
+	}
+}
+
+func disjointByPairs(c *types.Checker, x, y types.Type) bool {
+	for mine := range x.Atoms() {
+		for theirs := range y.Atoms() {
+			if !c.Disjoint(mine, theirs) {
+				return false
+			}
+		}
+	}
+	return true
+}
+
+func TestUnionsCompareAlikeBesideManyClasses(t *testing.T) {
+	h := loadHierarchy(t)
+	c := types.NewChecker(h)
+	a := types.NewArena()
+	a.NormalizeAgainst(h)
+	atoms := []types.Type{a.Null(), a.Object(), a.Callable(types.CallableSpec{Form: types.Closure}), a.EnumCase(selfClass, selfClass)}
+	for _, name := range append(casefile.Strings(t, interfacesFile), token.TextTraversable) {
+		atoms = append(atoms, a.Named(name, types.Exact))
+	}
+	atoms = append(atoms, a.Iterable(a.Int(), a.Int()), a.Iterable(types.Type{}, types.Type{}))
+	for _, c := range casefile.Fixed(t, enumCasesFile, 2) {
+		atoms = append(atoms, a.Named(c[0], types.Exact), a.EnumCase(c[0], c[1]))
+	}
+	unknown := a.Named(unknownClass, types.Exact)
+	for _, row := range slices.Concat(casefile.Fixed(t, hierarchyFile, 2), casefile.Fixed(t, sealedFile, 2)) {
+		for _, class := range row {
+			named := a.Named(class, types.Exact)
+			atoms = append(atoms, named, a.Named(class, types.Static), a.Intersection(unknown, named), a.EnumCase(class, selfClass))
+		}
+	}
+	mine, others := numbered(a, 0, paddingCases), numbered(a, paddingCases, 2*paddingCases)
+	for _, x := range atoms {
+		for _, y := range atoms {
+			many, among := a.Union(mine, x), a.Union(others, y)
+			disjoint := disjointByPairs(c, many, among)
+			if got := c.Disjoint(many, among); got != disjoint {
+				t.Errorf(errDisjoint, x, y, got, disjoint)
+			}
+			var left []types.Type
+			for atom := range many.Atoms() {
+				left = append(left, c.Subtract(a, atom, among, h))
+			}
+			if got, want := c.Subtract(a, many, among, h), a.Union(left...); !types.Equal(got, want) {
+				t.Errorf(errSubtracted, y, x, got, want)
+			}
+			var held types.ClassSet
+			contained := false
+			for class := range among.Atoms() {
+				if class.Kind() == types.KindNamed {
+					held.Add(class)
+					contained = contained || c.Contains(class, x)
+				}
+			}
+			if got := c.ContainedIn(&held, x); got != contained {
+				t.Errorf(errContained, x, among, got, contained)
+			}
 		}
 	}
 }

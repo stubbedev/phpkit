@@ -29,6 +29,7 @@ type Hierarchy interface {
 type Checker struct {
 	h           Hierarchy
 	scratch     *Arena
+	classes     *lineages
 	known       wellKnown
 	depth       int
 	assumed     []assumption
