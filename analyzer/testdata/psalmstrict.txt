@@ -1379,6 +1379,8 @@ refusednulls.php:131:34 invalid-return-declaration documented declares the retur
 refusednulls.php:144:5 possibly-invalid-return-statement acceptedNull returns Node|null, declared Node
 refusednulls.php:139:36 invalid-return-declaration acceptedNull declares the return type Node but returns Node|null
 refusednulls.php:150:11 possibly-invalid-argument argument $node of takes expects Node, Node|null given
+refusednulls.php:152:5 possibly-invalid-return-statement reassigned returns Node|null, declared Node
+refusednulls.php:147:34 invalid-return-declaration reassigned declares the return type Node but returns Node|null
 refusedvalues.php:30:20 invalid-argument argument $x of RefusedValues\Taker::own expects array<mixed>, mixed given
 refusedvalues.php:32:21 invalid-argument argument $x of RefusedValues\Taker::open expects array<mixed>, mixed given
 refusedvalues.php:33:20 invalid-argument argument $value of count expects array<mixed, mixed>|Countable, mixed given
@@ -1409,6 +1411,12 @@ refusedvalues.php:121:19 invalid-argument argument $x of RefusedValues\ArrayTake
 refusedvalues.php:122:16 invalid-argument argument $value of count expects array<mixed, mixed>|Countable, mixed given
 refusedvalues.php:127:20 invalid-argument argument $x of RefusedValues\ArrayTaker::takes expects array<mixed>, mixed given
 refusedvalues.php:128:16 invalid-argument argument $value of count expects array<mixed, mixed>|Countable, mixed given
+refusedvalues.php:142:14 invalid-argument argument $x of RefusedValues\takesTwo expects DateTime, mixed given
+refusedvalues.php:143:10 invalid-method-call method format() called on 1
+refusedvalues.php:143:10 mixed-conversion echo cannot convert mixed
+refusedvalues.php:144:14 invalid-argument argument $x of RefusedValues\takesTwo expects DateTime, mixed given
+refusedvalues.php:145:10 mixed-method-call method format() called on mixed
+refusedvalues.php:145:10 mixed-conversion echo cannot convert mixed
 refusedvaluesstrict.php:13:14 invalid-argument argument $x of RefusedValues\Strict\takesInt expects int, mixed given
 refusedvaluesstrict.php:16:16 invalid-argument argument $x of RefusedValues\Strict\takesFloat expects float, mixed given
 refusedvaluesstrict.php:18:14 possibly-invalid-argument argument $x of RefusedValues\Strict\takesInt expects int, float|int given

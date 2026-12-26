@@ -127,3 +127,20 @@ function maybeSkipped(?ArrayTaker $taker, mixed $value): void
     $taker?->takes($value);
     echo count($value);
 }
+
+function replacedByReference(mixed &$value): int
+{
+    $value = 'text';
+
+    return 1;
+}
+
+function takesTwo(\DateTime $x, mixed $y): void {}
+
+function writtenLater(mixed $stepped, mixed $referred): void
+{
+    takesTwo($stepped, [$stepped] = [1]);
+    echo $stepped->format('Y');
+    takesTwo($referred, replacedByReference($referred));
+    echo $referred->format('Y');
+}
