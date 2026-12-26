@@ -2,43 +2,22 @@
 
 declare(strict_types=1);
 
-final class ExportedRoutes
-{
-    public static function export(mixed $value): string
-    {
-        if (null === $value) {
-            return 'null';
-        }
-        if (is_object($value)) {
-            throw new InvalidArgumentException(get_debug_type($value));
-        }
-        if (!is_array($value)) {
-            return str_replace("\n", '\'."\n".\'', var_export($value, true));
-        }
+use Symfony\Component\Routing\Matcher\Dumper\CompiledUrlMatcherDumper;
+use Symfony\Component\Routing\Route;
+use Symfony\Component\Routing\RouteCollection;
 
-        return '['.implode(', ', array_map([__CLASS__, 'export'], $value)).']';
-    }
-
-    /** @return array<array-key, mixed> */
-    public static function exported(array $route): array
-    {
-        return array_map([__CLASS__, 'export'], $route);
-    }
-
-    public static function line(array $route): string
-    {
-        return vsprintf("[%s, %s, %s, %s, %s, %s, %s],\n", self::exported($route));
-    }
-}
-
-$refuses = static function (mixed $value): bool {
+$dumped = static function (mixed $default): ?array {
+    $routes = new RouteCollection();
+    $routes->add('12', new Route('/a', ['kept' => $default], [], [], 'h.example', ['https'], ['GET']));
+    $routes->add('d', new Route('/b/{x}/', ['kept' => $default, 'x' => null], ['x' => '\d+'], [], '{s}.example'));
     try {
-        ExportedRoutes::exported([$value]);
-    } catch (InvalidArgumentException) {
-        return true;
+        $code = (new CompiledUrlMatcherDumper($routes))->dump();
+    } catch (\InvalidArgumentException) {
+        return null;
     }
+    [, $static, , $dynamic] = eval(substr($code, strlen('<?php')));
 
-    return false;
+    return [$static['/a'][0][0]['kept'], array_values($dynamic)[0][0][0]['kept']];
 };
 $stringable = new class {
     public function __toString(): string
@@ -46,11 +25,14 @@ $stringable = new class {
         return 'route';
     }
 };
-$stream = fopen('php://memory', 'r');
-$values = [null, true, 1, 1.5, "a\nb", ['id' => [1, null]], $stream];
+foreach ([null, true, 1, 1.5, '100%s', "a\nb", ['k' => [1, null]], []] as $value) {
+    if ($dumped($value) !== [$value, $value]) {
+        return false;
+    }
+}
 
-return array_filter(ExportedRoutes::exported($values), is_string(...)) === ExportedRoutes::exported($values)
-    && ExportedRoutes::line($values) === "[null, true, 1, 1.5, 'a'.\"\\n\".'b', [[1, null]], NULL],\n"
-    && $refuses(new stdClass())
-    && $refuses($stringable)
-    && $refuses(static fn (): int => 1);
+return $dumped(fopen('php://memory', 'r')) === [null, null]
+    && $dumped(new \stdClass()) === null
+    && $dumped($stringable) === null
+    && $dumped(static fn (): int => 1) === null
+    && (string) (new \ReflectionMethod(CompiledUrlMatcherDumper::class, 'export'))->getReturnType() === 'string';

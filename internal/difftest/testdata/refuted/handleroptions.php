@@ -2,65 +2,25 @@
 
 declare(strict_types=1);
 
-final class HandlerOptions
-{
-    private const KNOWN = [
-        'handle_factory' => true,
-        'max_host_connections' => true,
-        'max_idle_handles' => true,
-        'max_total_connections' => true,
-        'multiplex' => true,
-        'options' => true,
-        'select_timeout' => true,
-        'transport_sharing' => true,
-    ];
+use GuzzleHttp\Handler\CurlMultiHandler;
 
-    /** @var list<array-key> */
-    private array $passed = [];
-
-    public function __construct(array $options)
-    {
-        foreach ($options as $name => $_) {
-            if (!isset(self::KNOWN[$name])) {
-                throw new InvalidArgumentException((string) $name);
-            }
-        }
-        $this->keep($options);
+$accepts = static function (array $options): bool {
+    try {
+        new CurlMultiHandler($options);
+    } catch (\InvalidArgumentException) {
+        return false;
     }
 
-    private function keep(array $options): void
-    {
-        $this->passed = array_keys($options);
-    }
-
-    /** @return list<array-key> */
-    public static function passed(array $options): array
-    {
-        return (new self($options))->passed;
-    }
-
-    /** @return list<string> */
-    public static function known(): array
-    {
-        return array_keys(self::KNOWN);
+    return true;
+};
+foreach ([[1], [-1 => 1], ['5' => 1], ['' => 1], ['unknown' => 1]] as $unknown) {
+    if ($accepts($unknown) || $accepts(['select_timeout' => 1] + $unknown) || $accepts($unknown + ['max_host_connections' => 2])) {
+        return false;
     }
 }
 
-$refuses = static function (array $options): bool {
-    try {
-        HandlerOptions::passed($options);
-    } catch (InvalidArgumentException) {
-        return true;
-    }
-
-    return false;
-};
-
-return $refuses([1])
-    && $refuses([-1 => 1])
-    && $refuses(['5' => 1])
-    && $refuses(['' => 1])
-    && $refuses(['options' => [], 0 => 1])
-    && HandlerOptions::passed([]) === []
-    && HandlerOptions::passed(array_fill_keys(HandlerOptions::known(), null)) === HandlerOptions::known()
-    && array_filter(HandlerOptions::known(), is_string(...)) === HandlerOptions::known();
+return $accepts([])
+    && $accepts(['select_timeout' => 1])
+    && $accepts(['max_host_connections' => 2, 'options' => [], 'select_timeout' => 1])
+    && (new \ReflectionMethod(CurlMultiHandler::class, 'addConnectionCapOptions'))->isPrivate()
+    && (new \ReflectionMethod(CurlMultiHandler::class, 'firstConnectionCapOption'))->isPrivate();

@@ -10,6 +10,7 @@ final class LockWatch
     public static int $steps = 0;
     public static int $locked = 0;
     public static bool $closed = false;
+    public static ?string $directory = null;
 
     public static function step(mixed $handle): void
     {
@@ -30,7 +31,7 @@ final class LockWatch
 
 function sys_get_temp_dir(): string
 {
-    return \sys_get_temp_dir().'/phpkit-locks-'.getmypid();
+    return LockWatch::$directory ?? \sys_get_temp_dir();
 }
 
 function fopen(string $file, string $mode)
@@ -77,8 +78,9 @@ function stream_get_contents($handle, ?int $length, int $offset): string|false
     return \stream_get_contents($handle, $length, $offset);
 }
 
-$directory = sys_get_temp_dir();
+$directory = \sys_get_temp_dir().'/phpkit-locks-'.getmypid();
 mkdir($directory);
+LockWatch::$directory = $directory;
 $files = [];
 $ends = [
     static fn (WindowsPipes $pipes) => $pipes->close(),
@@ -118,6 +120,7 @@ foreach (array_keys($files) as $file) {
         }
     }
 }
+LockWatch::$directory = null;
 rmdir($directory);
 $handles = new \ReflectionProperty(WindowsPipes::class, 'lockHandles');
 
