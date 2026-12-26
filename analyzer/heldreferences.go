@@ -340,13 +340,13 @@ func (a *Analyzer) appendReferring(names []string, given ast.Expr) []string {
 }
 
 func (a *Analyzer) capturesHeld(c ast.Closure, refs []written, s *scope) {
-	if a.strict&StrictAliases == 0 {
-		return
-	}
 	for _, ref := range refs {
 		if whole, items := codex.WritesReference(c, ref.variable, a.src.Text); whole || items {
 			s.keepReference(ref.variable, ref.valued)
 		}
+	}
+	if a.strict&StrictAliases == 0 {
+		return
 	}
 	for _, use := range c.Uses().All() {
 		if !use.ByRef() {
