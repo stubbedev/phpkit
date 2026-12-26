@@ -109,6 +109,7 @@ type Analyzer struct {
 	learned         []fact
 	guards          []guard
 	listed          factList
+	cascade         cascade
 	declared        []written
 	constants       []written
 	holdsConstants  bool

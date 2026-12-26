@@ -809,12 +809,7 @@ func (f fact) about(o fact) bool {
 }
 
 func (a *Analyzer) when(s *scope, subject string, truthy bool) {
-	for _, f := range s.facts {
-		if f.subject != subject || !f.guard.IsNil() || f.truthy != truthy {
-			continue
-		}
-		a.enforce(s, s.find(f.variable), f)
-	}
+	a.enforceAbout(s, subject, func(f *fact) bool { return f.guard.IsNil() && f.truthy == truthy })
 }
 
 func (a *Analyzer) guarded(s *scope, at int, t types.Type) {
@@ -822,13 +817,7 @@ func (a *Analyzer) guarded(s *scope, at int, t types.Type) {
 		a.followLinks(s, at)
 		return
 	}
-	subject := s.vars[at].name
-	for _, f := range s.facts {
-		if f.subject != subject || f.guard.IsNil() || !a.check.Contains(f.guard, t) {
-			continue
-		}
-		a.enforce(s, s.find(f.variable), f)
-	}
+	a.enforceAbout(s, s.vars[at].name, func(f *fact) bool { return !f.guard.IsNil() && a.check.Contains(f.guard, t) })
 }
 
 func (a *Analyzer) enforce(s *scope, i int, f fact) {

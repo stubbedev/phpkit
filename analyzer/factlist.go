@@ -13,49 +13,67 @@ type factPair struct{ subject, variable string }
 
 type factChain struct{ first, last int32 }
 
+type factIndex[K comparable] struct {
+	chains map[K]factChain
+	next   []int32
+}
+
+func (x *factIndex[K]) reset() {
+	if x.chains == nil {
+		x.chains = map[K]factChain{}
+	}
+	clear(x.chains)
+	x.next = x.next[:0]
+}
+
+func (x *factIndex[K]) link(key K) {
+	at := int32(len(x.next))
+	x.next = append(x.next, noFact)
+	chain, ok := x.chains[key]
+	if ok {
+		x.next[chain.last] = at
+	} else {
+		chain.first = at
+	}
+	chain.last = at
+	x.chains[key] = chain
+}
+
+func (x *factIndex[K]) first(key K) int32 {
+	if chain, ok := x.chains[key]; ok {
+		return chain.first
+	}
+	return noFact
+}
+
 // factList is a list of facts that finds those about a subject and a variable,
 // in the order of the list. A short list is scanned instead of indexed.
 type factList struct {
 	facts   []fact
-	chains  map[factPair]factChain
-	next    []int32
+	pairs   factIndex[factPair]
 	indexed bool
 }
 
 // over makes the list one of facts, reusing its index.
 func (l *factList) over(facts []fact) *factList {
-	l.facts, l.next, l.indexed = facts, l.next[:0], len(facts) > scannedFacts
+	l.facts, l.indexed = facts, len(facts) > scannedFacts
 	if !l.indexed {
 		return l
 	}
-	if l.chains == nil {
-		l.chains = map[factPair]factChain{}
-	}
-	clear(l.chains)
+	l.pairs.reset()
 	for i := range facts {
-		l.link(&facts[i])
+		l.pairs.link(facts[i].pair())
 	}
 	return l
 }
 
-func (l *factList) link(f *fact) {
-	pair, at := factPair{f.subject, f.variable}, int32(len(l.next))
-	l.next = append(l.next, noFact)
-	chain, ok := l.chains[pair]
-	if ok {
-		l.next[chain.last] = at
-	} else {
-		chain.first = at
-	}
-	chain.last = at
-	l.chains[pair] = chain
-}
+func (f *fact) pair() factPair { return factPair{f.subject, f.variable} }
 
 func (l *factList) append(f fact) {
 	l.facts = append(l.facts, f)
 	switch {
 	case l.indexed:
-		l.link(&f)
+		l.pairs.link(f.pair())
 	case len(l.facts) > scannedFacts:
 		l.over(l.facts)
 	}
@@ -79,12 +97,12 @@ func (l *factList) after(f fact, at int) int {
 		return noFact
 	}
 	if at != noFact {
-		at = int(l.next[at])
-	} else if chain, ok := l.chains[factPair{f.subject, f.variable}]; ok {
-		at = int(chain.first)
+		at = int(l.pairs.next[at])
+	} else {
+		at = int(l.pairs.first(f.pair()))
 	}
 	for at != noFact && !l.facts[at].about(f) {
-		at = int(l.next[at])
+		at = int(l.pairs.next[at])
 	}
 	return at
 }
@@ -100,4 +118,48 @@ func (l *factList) matching(f fact, near int) int {
 		at = l.after(f, at)
 	}
 	return at
+}
+
+// cascade is the enforcing of the facts about a variable and about those it
+// settles, during which no fact changes.
+type cascade struct {
+	depth    int
+	indexed  bool
+	subjects factIndex[string]
+}
+
+func (c *cascade) leave() {
+	c.depth--
+	c.indexed = c.indexed && c.depth > 0
+}
+
+func (c *cascade) index(facts []fact) {
+	if c.indexed {
+		return
+	}
+	c.subjects.reset()
+	for i := range facts {
+		c.subjects.link(facts[i].subject)
+	}
+	c.indexed = true
+}
+
+func (a *Analyzer) enforceAbout(s *scope, subject string, applies func(f *fact) bool) {
+	c, facts, in := &a.cascade, s.facts, scopeCursor{scope: s}
+	c.depth++
+	defer c.leave()
+	if c.depth == 1 || len(facts) <= scannedFacts {
+		for i := range facts {
+			if f := &facts[i]; f.subject == subject && applies(f) {
+				a.enforce(s, in.find(f.variable), *f)
+			}
+		}
+		return
+	}
+	c.index(facts)
+	for at := c.subjects.first(subject); at != noFact; at = c.subjects.next[at] {
+		if f := &facts[at]; applies(f) {
+			a.enforce(s, in.find(f.variable), *f)
+		}
+	}
 }
