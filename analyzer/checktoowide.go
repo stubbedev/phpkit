@@ -104,7 +104,7 @@ func (a *Analyzer) tooWideReturn(returned []types.Type) {
 	if !declared.IsUnion() && declared.Kind() != types.KindBool {
 		return
 	}
-	actual := a.orOverflown(a.inferredReturn(returned), a.flow.overflown&overflowsTyped != 0)
+	actual := a.keptAs(a.fn.member.Native(), a.orOverflown(a.inferredReturn(returned), a.flow.overflown&overflowsTyped != 0))
 	if a.repeatsConstant(declared, actual) {
 		return
 	}
@@ -140,8 +140,8 @@ func (a *Analyzer) returnsKeyword(body ast.Block) bool {
 }
 
 func (a *Analyzer) tooWideLambda(declared types.Type, returned valued, at ast.Span) {
-	actual := a.withOverflow(returned)
 	declared = a.expand(declared)
+	actual := a.keptAs(declared, a.withOverflow(returned))
 	if a.enabled.has(TooWideReturnType) && actual.Kind() != types.KindNull && !actual.IsNil() {
 		for atom := range a.unusedAtoms(declared, actual) {
 			a.reportFormatted(TooWideReturnType, ast.Span{Start: at.Start, End: at.Start}, []any{token.TextFunction, atom.String()})
@@ -152,6 +152,7 @@ func (a *Analyzer) tooWideLambda(declared types.Type, returned valued, at ast.Sp
 type propertyWidth struct {
 	member   codex.Member
 	class    codex.Class
+	native   types.Type
 	declared types.Type
 	assigned []types.Type
 }
@@ -178,7 +179,7 @@ func (a *Analyzer) propertyWidths(k codex.Class, members ast.Nodes[ast.Member]) 
 		if !declared.IsUnion() && (declared.Kind() != types.KindBool || !a.narrowsBool(m.Native(), m.DocType())) {
 			continue
 		}
-		widths.properties = append(widths.properties, propertyWidth{member: m, class: k, declared: declared})
+		widths.properties = append(widths.properties, propertyWidth{member: m, class: k, native: look.Native(a.arena), declared: declared})
 	}
 	if len(widths.properties) == 0 {
 		return widths
@@ -259,7 +260,7 @@ func (a *Analyzer) tooWideProperties() {
 		if len(w.assigned) == 0 {
 			continue
 		}
-		assigned, at := a.arena.Union(w.assigned...), memberHead(w.member)
+		assigned, at := a.keptAs(w.native, a.arena.Union(w.assigned...)), memberHead(w.member)
 		if assigned.IsNil() {
 			continue
 		}

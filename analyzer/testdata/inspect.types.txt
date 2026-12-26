@@ -6186,9 +6186,6 @@ convertedproperties.php:30:9 invalid-property-assignment-value property $integer
 convertedproperties.php:32:9 invalid-property-assignment-value property $truth of Inspect\ConvertedProperties\Text expects bool, string given
 convertedproperties.php:34:9 invalid-property-assignment-value property $either of Inspect\ConvertedProperties\Text expects int|string, float given
 convertedproperties.php:38:9 invalid-property-assignment-value property $either of Inspect\ConvertedProperties\Text expects int|string, array{} given
-convertedproperties.php:7:21 too-wide-property-type property Inspect\ConvertedProperties\Text::$text is never assigned string, so it can be removed from the property type
-convertedproperties.php:8:20 too-wide-property-type property Inspect\ConvertedProperties\Text::$number is never assigned float, so it can be removed from the property type
-convertedproperties.php:10:18 too-wide-bool Inspect\ConvertedProperties\Text::$truth is never true, so its type can be changed to false
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 7:27 enforced \DateInterval $interval
 9:30 $interval => DateInterval

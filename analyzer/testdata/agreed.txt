@@ -996,7 +996,6 @@ iterableparts.php:19:5 invalid-return-statement IterableParts\sum returns int, d
 iterableparts.php:26:9 possibly-invalid-return-statement IterableParts\firstOf returns 'a'|int, declared string
 iterableparts.php:45:20 invalid-argument argument $items of IterableParts\counted expects array<int>|Countable, iterable<int> given
 iterableparts.php:45:5 possibly-invalid-return-statement IterableParts\refused returns int|null, declared string|null
-iterableparts.php:43:1 too-wide-return-type IterableParts\refused never returns string, so it can be removed from the return type
 iteratorkeys.php:40:14 invalid-argument argument $values of IteratorKeys\iterated expects Iterator<array-key, int>, Iterator<float, int> given
 iteratorkeys.php:41:12 invalid-argument argument $values of IteratorKeys\walked expects iterable<array-key, int>, Iterator<float, int> given
 iteratorkeys.php:42:15 invalid-argument argument $values of IteratorKeys\traversed expects Traversable<array-key, int>, Iterator<float, int> given

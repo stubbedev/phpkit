@@ -526,6 +526,18 @@ constructorhelpers.php:200:9 readonly-property-write property ConstructorHelpers
 constructorhelpers.php:215:9 readonly-property-write property ConstructorHelpers\UsesInitializes::$a is readonly here
 constructorhelpers.php:239:9 readonly-property-write property ConstructorHelpers\Hooked::$a is readonly here
 constructorhelpers.php:250:9 unsafe-static-access method ConstructorHelpers\SelfCalls::init is private, so static:: may not reach it
+convertedreturns.php:9:21 too-wide-property-type property App\ConvertedReturns\Text::$never is never assigned string, so it can be removed from the property type
+convertedreturns.php:27:37 possibly-invalid-return-statement App\ConvertedReturns\number returns 1|null, declared string|null
+convertedreturns.php:28:34 possibly-invalid-return-statement App\ConvertedReturns\digits returns '5'|null, declared int|null
+convertedreturns.php:29:34 possibly-invalid-return-statement App\ConvertedReturns\truth returns 1|null, declared bool|null
+convertedreturns.php:30:40 possibly-invalid-return-statement App\ConvertedReturns\either returns 1.0|'a', declared int|string
+convertedreturns.php:31:46 invalid-return-statement App\ConvertedReturns\maybeEither returns float, declared int|string
+convertedreturns.php:33:1 too-wide-return-type App\ConvertedReturns\noText never returns string, so it can be removed from the return type
+convertedreturns.php:34:1 too-wide-return-type App\ConvertedReturns\noFloat never returns float, so it can be removed from the return type
+convertedreturns.php:35:1 too-wide-return-type App\ConvertedReturns\noInteger never returns int, so it can be removed from the return type
+convertedreturns.php:36:42 possibly-invalid-return-statement App\ConvertedReturns\noString returns 2|true, declared int|string
+convertedreturns.php:36:1 too-wide-return-type App\ConvertedReturns\noString never returns string, so it can be removed from the return type
+convertedreturns.php:37:1 too-wide-return-type App\ConvertedReturns\onlyFloat never returns string, so it can be removed from the return type
 declarationorder.php:6:21 incompatible-override Declarationorder\Case1\B::m() names Declarationorder\Case1\C, which is only declared further down when PHP compares the two, unlike the overridden method of Declarationorder\Case1\A
 declarationorder.php:12:24 incompatible-override Declarationorder\Case2\B::m() names Declarationorder\Case2\C, which is only declared further down when PHP compares the two, unlike the overridden method of Declarationorder\Case2\I
 declarationorder.php:18:33 incompatible-override Declarationorder\Case3\B::m() names Declarationorder\Case3\C, which is only declared further down when PHP compares the two, unlike the overridden method of Declarationorder\Case3\I
@@ -1447,6 +1459,10 @@ staticfetches.php:94:14 dead-catch Error is caught, but the try block never thro
 staticfetches.php:99:14 dead-catch Error is caught, but the try block never throws it
 staticfetches.php:110:18 dead-catch Exception is caught, but the try block never throws it
 staticfetches.php:130:1 too-wide-throws-type StaticFetches\harmless never throws Error, so it can be removed from the @throws tag
+strictreturns.php:15:35 possibly-invalid-return-statement App\StrictReturns\text returns App\StrictReturns\Text|null, declared string|null
+strictreturns.php:15:1 too-wide-return-type App\StrictReturns\text never returns string, so it can be removed from the return type
+strictreturns.php:17:34 possibly-invalid-return-statement App\StrictReturns\truth returns 1|null, declared bool|null
+strictreturns.php:17:1 too-wide-return-type App\StrictReturns\truth never returns bool, so it can be removed from the return type
 templateorder.php:9:1 required-template-after-optional template type B of Checks\TemplateOrder\K has no default but follows A, which has one
 templateorder.php:9:1 required-template-after-optional template type D of Checks\TemplateOrder\K has no default but follows C, which has one
 templateorder.php:16:1 required-template-after-optional template type B of Checks\TemplateOrder\f has no default but follows A, which has one
