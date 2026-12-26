@@ -6125,6 +6125,54 @@ docunions.php:19:5 unread-variable variable $nullable is never read
 docunions.php:20:5 unread-variable variable $nested is never read
 docunions.php:21:5 unread-variable variable $constructed is never read
 2:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+4:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+8:23 5 => 5
+8:22 -5 => -5
+8:28 'a' => 'a'
+8:33 4294967299 => 4294967299
+8:47 'b' => 'b'
+8:52 'c' => 'c'
+8:59 'd' => 'd'
+8:21 [-5 => 'a', 4294967299 => 'b', 'c' => 'd'] => array{-5: 'a', 4294967299: 'b', c: 'd'}
+8:13 new Map([-5 => 'a', 4294967299 => 'b', 'c' => 'd']) => Ds\Map<'c'|int, 'a'|'b'|'d'>
+8:12 (new Map([-5 => 'a', 4294967299 => 'b', 'c' => 'd']))->toArray() => array<'c'|int, 'a'|'b'|'d'>
+8:5 scope 
+14:21 $a => array<int, string>
+14:13 new Map($a) => Ds\Map<int, string>
+14:12 (new Map($a))->toArray() => array<int, string>
+14:5 scope $a: array<int, string>
+20:21 $a => array<int<min, -1>, string>
+20:13 new Map($a) => Ds\Map<int, string>
+20:12 (new Map($a))->toArray() => array<int, string>
+20:5 scope $a: array<int<min, -1>, string>
+26:21 $a => array<int<0, 9>, string>
+26:13 new Map($a) => Ds\Map<int<0, 9>, string>
+26:12 (new Map($a))->toArray() => array<int<0, 9>, string>
+26:5 scope $a: array<int<0, 9>, string>
+32:12 $m => Ds\Map<string, int>
+32:24 1 => 1
+32:23 -1 => -1
+32:29 2 => 2
+32:22 [-1 => 2] => array{-1: 2}
+32:12 $m->merge([-1 => 2]) => Ds\Map<int|string, int>
+32:12 $m->merge([-1 => 2])->toArray() => array<int|string, int>
+32:5 scope $m: Ds\Map<string, int>
+38:5 $m => Ds\Map<int<min, -1>, int>
+38:14 1 => 1
+38:13 -1 => -1
+38:17 2 => 2
+38:5 $m->put(-1, 2) => void
+38:5 scope $m: Ds\Map<int<min, -1>, int>
+39:12 $m => Ds\Map<int<min, -1>, int>
+39:12 $m->toArray() => array<int<min, -1>, int>
+39:5 scope $m: Ds\Map<int<min, -1>, int>
+dsmapkeys.php:6:1 missing-iterable-value-type DsMapKeys\literal return type with no value type in iterable type array
+dsmapkeys.php:12:1 missing-iterable-value-type DsMapKeys\ints return type with no value type in iterable type array
+dsmapkeys.php:18:1 missing-iterable-value-type DsMapKeys\negative return type with no value type in iterable type array
+dsmapkeys.php:24:1 missing-iterable-value-type DsMapKeys\small return type with no value type in iterable type array
+dsmapkeys.php:30:1 missing-iterable-value-type DsMapKeys\merged return type with no value type in iterable type array
+dsmapkeys.php:36:1 missing-iterable-value-type DsMapKeys\put return type with no value type in iterable type array
+2:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 5:16 enforced Post $post
 6:14 $attributes => array<string, mixed>
 7:10 $__key => string

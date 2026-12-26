@@ -455,6 +455,9 @@ func (a *Analyzer) argument(at *argument, arg ast.Arg, i int, s *scope, d declar
 	default:
 		at.valued, at.passed = a.evaluate(arg.Value(), s), a.passedBefore(arg.Value(), s)
 	}
+	if copiesArrayKeys(d) {
+		at.valued = at.each(a.copiedIntoMap)
+	}
 	at.entries = a.leastEntries(arg.Value(), at.typ, s)
 }
 
