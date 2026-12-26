@@ -515,3 +515,12 @@ psalm vendor/symfony/routing/Matcher/Dumper/CompiledUrlMatcherDumper.php 149 Mix
 psalm vendor/symfony/routing/Matcher/Dumper/CompiledUrlMatcherDumper.php 161 MixedArgumentTypeCoercion exportedroutes.php
 psalm vendor/symfony/console/Command/InvokableCommand.php 258 InvalidOperand mappedinteractions.php
 psalm vendor/symfony/console/Command/InvokableCommand.php 258 PropertyTypeCoercion mappedinteractions.php
+psalm vendor/laravel/framework/src/Illuminate/Filesystem/FilesystemManager.php 364 CallableByReferenceMismatch callbackreferences.php
+psalm vendor/laravel/framework/src/Illuminate/Http/Client/PendingRequest.php 1063 CallableByReferenceMismatch callbackreferences.php
+psalm vendor/laravel/framework/src/Illuminate/Http/Client/PendingRequest.php 1831 CallableByReferenceMismatch callbackreferences.php
+psalm vendor/symfony/console/Attribute/Argument.php 99 ImplicitToStringCast namedarguments.php
+psalm vendor/symfony/finder/Glob.php 82 InvalidScalarArgument globpositions.php
+psalm vendor/symfony/uid/UuidV6.php 57 InvalidScalarArgument uuidtimes.php
+psalm vendor/symfony/routing/Loader/Configurator/Traits/AddTrait.php 37 InaccessibleProperty parentconfigurators.php
+psalm vendor/symfony/error-handler/Resources/views/traces.html.php 41 EmptyArrayAccess vendorframes.php
+psalm vendor/symfony/console/Helper/QuestionHelper.php 214 ArgumentTypeCoercion printedchoices.php
