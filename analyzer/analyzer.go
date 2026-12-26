@@ -401,6 +401,7 @@ func (a *Analyzer) run(in Input) {
 	stmts := in.Tree.Program().Stmts()
 	a.jumpsBack(in.Tree.Program().Node(), stmts, top)
 	a.block(stmts, top)
+	a.dropJumps()
 	a.reportMixedAssignments(mixed)
 	a.leaveBody(top)
 	for n := len(a.anonymous); n > 0; n = len(a.anonymous) {

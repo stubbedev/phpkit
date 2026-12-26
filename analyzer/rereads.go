@@ -235,6 +235,14 @@ func (a *Analyzer) copiedJumps(jumps []jumped) []jumped {
 	return copied
 }
 
+// dropJumps gives back the scopes of the jumps of a body that nothing after
+// them lands on.
+func (a *Analyzer) dropJumps() {
+	a.releaseJumps(a.fn.gotos)
+	a.releaseJumps(a.fn.back)
+	a.fn.gotos, a.fn.back = nil, nil
+}
+
 func (a *Analyzer) releaseJumps(jumps []jumped) {
 	for _, j := range jumps {
 		a.release(j.scope)

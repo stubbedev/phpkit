@@ -63,6 +63,7 @@ const (
 	configuredPsalm = "psalm"
 	configuredProof = "proof"
 	configuredTop   = "top"
+	bodyCases       = "bodies.txt"
 	nestedReads     = 1 << (nestedSteps - 1)
 	fewestJoins     = 4
 	mostJoins       = 16
@@ -74,6 +75,7 @@ const (
 	errCalls        = "the calls in a condition of %d operands are asked about %d times, in one of %d %d times"
 	errJoins        = "%d branches build %d types, %d branches %d"
 	errFolded       = "%d steps take %d bytes, want at most %d"
+	errChunks       = "%d chunks of variables are not given back"
 	errNested       = "%d levels read the innermost call %d times, want 1 to %d"
 	errUsers        = "the types of a trait with %d users take %d bytes, with %d users %d"
 )
@@ -386,5 +388,23 @@ func TestReadsOfNestedCodeGrowPolynomially(t *testing.T) {
 				}
 			})
 		}
+	}
+}
+
+func bodyFile(t *testing.T, source string) (*analyzer.Analyzer, analyzer.Input) {
+	cfg := analyzer.Configure(analyzer.MaxLevel)
+	cfg.EnablePsalmRules()
+	cfg.EnableProofRules()
+	return growingWith(t, cfg, source, token.TextNone)
+}
+
+func TestChunksOfVariablesComeBack(t *testing.T) {
+	for _, c := range casefile.Fixed(t, bodyCases, 2) {
+		t.Run(c[0], func(t *testing.T) {
+			a, in := bodyFile(t, c[1])
+			if lost := a.ChunksLost(in); lost != 0 {
+				t.Errorf(errChunks, lost)
+			}
+		})
 	}
 }

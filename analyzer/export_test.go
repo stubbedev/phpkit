@@ -1,6 +1,9 @@
 package analyzer
 
-import "math"
+import (
+	"math"
+	"slices"
+)
 
 func (a *Analyzer) FactsCarried() int {
 	facts, links := 0, 0
@@ -28,3 +31,17 @@ func (a *Analyzer) AnalyseEachTwin() { a.leastTwins = math.MaxInt }
 func (a *Analyzer) TypesMade() int { return a.arena.Len() }
 
 func CompareVersions(x, y string) int { return compareVersions(x, y) }
+
+// ChunksLost tells how many chunks an analyzer does not get back from the
+// scopes of a file it analyses once more.
+func (a *Analyzer) ChunksLost(in Input) int {
+	a.File(in)
+	spare := slices.Clone(a.chunks.spare)
+	a.File(in)
+	for _, c := range a.chunks.spare {
+		if at := slices.Index(spare, c); at != missing {
+			spare = slices.Delete(spare, at, at+1)
+		}
+	}
+	return len(spare)
+}

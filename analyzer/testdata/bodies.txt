@@ -1,0 +1,18 @@
+# name source
+variables `<?php function f(int $n): int { $v = $n; return $v; }`
+arguments `<?php function g(int $x): int { return $x; } function f(int $n): int { return g($n); }`
+catches `<?php class T extends Exception {} function g(): void { throw new T; } function f(): int { $n = 1; try { g(); $n = 2; } catch (T $e) { return $n; } finally { echo $n; } return $n; }`
+closures `<?php function f(int $n): int { $g = function () use (&$n): void { $n = 2; }; $g(); return $n; }`
+properties `<?php class A { private int $n = 1; public function g(): int { return $this->n; } public function h(): void { $this->n = $this->g(); } }`
+assertions `<?php class A { /** @phpstan-assert int $x */ public static function g(mixed $x): void {} } function f(mixed $n): int { A::g($n); return $n; }`
+operands `<?php function f(int $n, bool $b): int { if ($b && ($n = 2)) { return $n; } return $n; }`
+references `<?php class A { public int $n = 1; } function f(A $o): int { $r = &$o->n; $r = 2; return $o->n; }`
+unions `<?php class A { public function g(int $x): void {} } class B { public function g(int $x): void {} } function f(A|B $o): void { $o->g(1); }`
+loops `<?php /** @param list<int> $a */ function f(array $a): int { foreach ($a as $v) { if ($v > 1) { break; } } return 1; }`
+overwritten `<?php class A { public int $n = 1; } function g(int &$x): void { $x = 2; } function f(A $o): void { g($o->n); }`
+mixed `<?php function f(mixed $m): mixed { $v = $m; $w = $v; return $w; }`
+origins `<?php function g(int $x): int { return $x; } function f(int $n): int { $v = g($n); return $v; }`
+jumps `<?php function g(int $x): int { return $x; } function f(int $n): void { $v = g($n); again: echo $v; goto again; }`
+forgotten `<?php class A { public int $n = 1; public function g(): bool { $this->n++; return $this->n > 1; } } function f(A $o): void { echo $o->n === 1 && $o->g(); echo $o->n === 2 && $o->g(); echo $o->n === 3 && $o->g(); }`
+toplevel `<?php $n = 1; again: $n = $n + 1; if ($n < 3) { goto again; } echo $n;`
+anonymous `<?php function f(): object { return new class { public int $n = 1; }; }`
