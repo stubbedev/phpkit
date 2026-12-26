@@ -103,6 +103,12 @@ closedresources.php:96:16 invalid-property-assignment-value property $handle of 
 closedresources.php:97:16 invalid-argument argument $stream of fwrite expects resource, closed-resource given
 closedresources.php:114:16 possibly-invalid-argument argument $stream of fclose expects resource, closed-resource|resource given
 closedresources.php:164:14 disallowed-construct the short ternary operator is not allowed
+closedresources.php:188:19 invalid-argument argument $h of App\ClosedResources\store expects resource, closed-resource given
+closedresources.php:197:12 invalid-argument argument $stream of rewind expects resource, closed-resource given
+closedresources.php:204:12 invalid-argument argument $stream of rewind expects resource, closed-resource given
+closedresources.php:288:16 possibly-invalid-argument argument $stream of fclose expects resource, resource|null given
+closedresources.php:289:16 possibly-invalid-argument argument $stream of rewind expects resource, resource|null given
+closedresources.php:315:12 invalid-argument argument $stream of rewind expects resource, closed-resource given
 closurereturns.php:9:32 invalid-return-statement function returns mixed, declared int
 closurereturns.php:10:12 invalid-argument argument $string of strlen expects string, int given
 closurereturns.php:14:12 invalid-argument argument $string of strlen expects string, list<int> given

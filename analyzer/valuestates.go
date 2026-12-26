@@ -5,7 +5,6 @@ import (
 	"strings"
 
 	"github.com/stubbedev/phpkit/token"
-	"github.com/stubbedev/phpkit/types"
 )
 
 const (
@@ -80,12 +79,6 @@ func (a *Analyzer) capturedReplaced(s *scope) {
 	a.capturedWrites()
 	for _, name := range a.fn.capturedByReference {
 		s.leaveStates(name)
-		if i := s.find(name); i >= 0 {
-			s.vars[i].valued = s.vars[i].each(func(t types.Type) types.Type {
-				return a.arena.Map(t, func(atom types.Type) (types.Type, bool) {
-					return a.arena.Resource(types.AnyResource), closedResource(atom)
-				})
-			})
-		}
 	}
+	a.handlesReplaced(a.fn.capturedByReference, s)
 }

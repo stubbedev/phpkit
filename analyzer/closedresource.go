@@ -1,6 +1,8 @@
 package analyzer
 
 import (
+	"slices"
+
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/types"
 )
@@ -48,7 +50,7 @@ func (a *Analyzer) refusesClosed(d declared, args []argument, i int) bool {
 
 func (a *Analyzer) closeResource(handle argument, s *scope) {
 	key, ok := a.stateKey(handle.value)
-	if !ok {
+	if !ok || !a.heldInArrays(handle.value, s) {
 		return
 	}
 	shared := s.pushAliasesOf(key)
@@ -66,6 +68,40 @@ func (a *Analyzer) closeResource(handle argument, s *scope) {
 		}
 	}
 	s.popAliasClass(shared)
+}
+
+func (a *Analyzer) heldInArrays(handle ast.Expr, s *scope) bool {
+	for ; !handle.IsNil(); handle = inner(handle) {
+		if d, ok := ast.As[ast.ArrayDimFetch](handle); ok && !a.allOf(a.quietly(d.Array(), s).typ, isArray) {
+			return false
+		}
+	}
+	return true
+}
+
+func (a *Analyzer) handlesReplaced(names []string, s *scope) {
+	for _, name := range names {
+		if i := s.find(name); i >= 0 {
+			s.vars[i].valued = s.vars[i].each(a.reopened)
+		}
+		for {
+			i := slices.IndexFunc(s.vars, func(v variable) bool {
+				return v.path && a.anyOf(v.typ, closedResource) && (pathUnder(v.name, name) || indexedBy(v.name, name))
+			})
+			if i < 0 {
+				break
+			}
+			key := s.vars[i].name
+			s.forgetPath(key)
+			s.leaveStates(key)
+		}
+	}
+}
+
+func (a *Analyzer) reopened(t types.Type) types.Type {
+	return a.arena.Map(t, func(atom types.Type) (types.Type, bool) {
+		return a.arena.Resource(types.AnyResource), closedResource(atom)
+	})
 }
 
 func (a *Analyzer) closed(t types.Type) types.Type {

@@ -167,3 +167,164 @@ function renewed($h): void
     $renew();
     rewind($h);
 }
+
+final class Pool
+{
+    public int $current = 0;
+
+    /** @var array<int, resource|closed-resource> */
+    private array $handles = [];
+
+    /** @param resource $h */
+    public function add(int $key, $h): void
+    {
+        $this->handles[$key] = $h;
+    }
+
+    public function same(int $key): void
+    {
+        if (is_resource($this->handles[$key])) {
+            fclose($this->handles[$key]);
+            store($this->handles[$key]);
+        }
+    }
+}
+
+/** @param array<int, resource> $all */
+function sameKey(array $all, int $key): void
+{
+    fclose($all[$key]);
+    rewind($all[$key]);
+}
+
+/** @param array<int, resource> $all */
+function samePropertyKey(array $all, Pool $pool): void
+{
+    fclose($all[$pool->current]);
+    rewind($all[$pool->current]);
+}
+
+/** @param array<int, resource> $all */
+function otherKey(array $all, int $key, int $other): void
+{
+    fclose($all[$key]);
+    rewind($all[$other]);
+}
+
+/** @param array<int, resource> $all */
+function movedKey(array $all, int $key): void
+{
+    fclose($all[$key]);
+    $key++;
+    rewind($all[$key]);
+}
+
+/** @param array<int, resource> $all */
+function movedPropertyKey(array $all, Pool $pool): void
+{
+    fclose($all[$pool->current]);
+    $pool->current = 4;
+    rewind($all[$pool->current]);
+}
+
+/** @param array<int, resource> $all */
+function sharedKey(array $all, int $key): void
+{
+    $shared = &$key;
+    fclose($all[$key]);
+    $shared = 4;
+    rewind($all[$key]);
+}
+
+/** @param array<int, resource> $all */
+function capturedKey(array $all, int $key): void
+{
+    $move = function () use (&$key): void {
+        $key = 4;
+    };
+    fclose($all[$key]);
+    $move();
+    rewind($all[$key]);
+}
+
+/**
+ * @param array<int, resource> $all
+ * @param array<int, resource> $rest
+ */
+function capturedHolder(array $all, array $rest, int $key): void
+{
+    $renew = function () use (&$all, $rest): void {
+        $all = $rest;
+    };
+    fclose($all[$key]);
+    array_map($renew, [1]);
+    rewind($all[$key]);
+}
+
+/**
+ * @param array<int, resource> $all
+ * @param resource $h
+ */
+function refilled(array $all, int $key, $h): void
+{
+    fclose($all[$key]);
+    $all[$key] = $h;
+    rewind($all[$key]);
+}
+
+/** @param array<int, resource> $all */
+function eachKey(array $all): void
+{
+    foreach (array_keys($all) as $key) {
+        rewind($all[$key]);
+        fclose($all[$key]);
+    }
+}
+
+/** @param \ArrayAccess<int, resource> $opened */
+function openedOnRead(\ArrayAccess $opened, int $key): void
+{
+    if (isset($opened[$key])) {
+        fclose($opened[$key]);
+        rewind($opened[$key]);
+    }
+}
+
+function moveCurrent(): void
+{
+    $GLOBALS['current'] = 4;
+}
+
+/** @param array<int, resource> $all */
+function globalKey(array $all): void
+{
+    /** @var int $current */
+    global $current;
+    fclose($all[$current]);
+    moveCurrent();
+    rewind($all[$current]);
+}
+
+/** @param array<int, resource> $all */
+function globalKeyKept(array $all): void
+{
+    /** @var int $current */
+    global $current;
+    fclose($all[$current]);
+    echo strlen('closed');
+    rewind($all[$current]);
+}
+
+function openShared(): void
+{
+    $GLOBALS['opened'] = STDIN;
+}
+
+function globalHandle(): void
+{
+    /** @var resource $opened */
+    global $opened;
+    fclose($opened);
+    openShared();
+    rewind($opened);
+}

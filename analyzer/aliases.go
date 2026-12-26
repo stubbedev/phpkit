@@ -19,6 +19,9 @@ const (
 func (a *Analyzer) codeRan(d declared, args []argument, s *scope) {
 	switch {
 	case a.strict&StrictAliases == 0:
+		if len(a.fn.globals) > 0 && a.followsResources() && !a.keepsState(d, args) {
+			a.handlesReplaced(a.fn.globals, s)
+		}
 	case !a.keepsState(d, args):
 		a.anythingRan(s)
 	case s.holdsKept() && a.cb.Builtin(d.member.File()):
