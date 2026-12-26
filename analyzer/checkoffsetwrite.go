@@ -276,7 +276,7 @@ func (a *Analyzer) arrayMayHold(atom, key types.Type) bool {
 			return a.shapePresence(atom, key) != absent
 		}
 		k, _ := a.keyValue(atom)
-		return a.check.Intersect(a.arena, k, key).Kind() != types.KindNever
+		return !a.check.Disjoint(k, key)
 	case types.KindList:
 		return !a.allOf(key, neverInteger) && a.listPresence(atom, key) != absent
 	case types.KindArray:

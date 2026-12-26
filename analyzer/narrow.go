@@ -446,14 +446,14 @@ func (a *Analyzer) mayHoldAt(shape, key, value types.Type) bool {
 		return a.anyOf(value, func(atom types.Type) bool { return atom.Kind() == types.KindNull || isUnknown(atom) })
 	case generalArray(shape):
 		_, held := a.keyValue(shape)
-		return isUnknown(held) || a.leavesOut(shape, key) && a.anyOf(value, isNull) || a.check.Intersect(a.arena, held, value).Kind() != types.KindNever
+		return isUnknown(held) || a.leavesOut(shape, key) && a.anyOf(value, isNull) || !a.check.Disjoint(held, value)
 	}
 	if shape.Kind() != types.KindShape || shape.Unsealed() {
 		return true
 	}
 	for i := range shape.Len() {
 		if item := shape.At(i); types.Equal(item.Key(), key) {
-			return item.Optional() || a.check.Intersect(a.arena, item.Value(), value).Kind() != types.KindNever
+			return item.Optional() || !a.check.Disjoint(item.Value(), value)
 		}
 	}
 	return true

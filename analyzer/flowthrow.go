@@ -705,7 +705,7 @@ func (a *Analyzer) overlaps(t types.Type, p throwPoint) bool {
 	if !p.without.IsNil() && a.check.Contains(p.without, t) {
 		return false
 	}
-	return a.check.Intersect(a.arena, t, p.typ).Kind() != types.KindNever
+	return !a.check.Disjoint(t, p.typ)
 }
 
 func (a *Analyzer) tooWideThrows(points []throwPoint) {

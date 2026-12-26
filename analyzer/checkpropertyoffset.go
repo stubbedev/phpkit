@@ -79,7 +79,7 @@ func (a *Analyzer) offsetWrittenProperty(p writtenProperty, w offsetWritten, s *
 	base := declared
 	if declared.IsUnion() {
 		base = a.filter(declared, func(atom types.Type) bool {
-			return a.check.Intersect(a.arena, atom, w.container.typ).Kind() != types.KindNever
+			return !a.check.Disjoint(atom, w.container.typ)
 		})
 	}
 	if !w.at.Dim().IsNil() && isUnknown(w.key.typ) && a.allOf(base, isString) {

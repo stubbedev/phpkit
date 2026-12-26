@@ -77,7 +77,7 @@ func (a *Analyzer) tooWideBool(declared, used types.Type, at ast.Span, of subjec
 }
 
 func (a *Analyzer) reaches(atom, used types.Type) bool {
-	return a.anyOf(used, func(t types.Type) bool { return a.check.Intersect(a.arena, atom, t).Kind() != types.KindNever })
+	return a.anyOf(used, func(t types.Type) bool { return !a.check.Disjoint(atom, t) })
 }
 
 func (a *Analyzer) indefinite(t types.Type) bool {

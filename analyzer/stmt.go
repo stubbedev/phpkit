@@ -283,11 +283,11 @@ func (a *Analyzer) varTagOverlaps(native, annotated types.Type) bool {
 	return a.anyOf(native, func(n types.Type) bool {
 		return a.anyOf(annotated, func(t types.Type) bool {
 			if !itemTyped(n) && (n.Kind() != types.KindShape || types.IsEmptyShape(n)) || !itemTyped(t) {
-				return a.check.Intersect(a.arena, n, t).Kind() != types.KindNever
+				return !a.check.Disjoint(n, t)
 			}
 			nk, nv := a.keyValue(n)
 			tk, tv := a.keyValue(t)
-			return tv.Kind() == types.KindNever || a.check.Intersect(a.arena, nk, tk).Kind() != types.KindNever && a.varTagOverlaps(nv, tv)
+			return tv.Kind() == types.KindNever || !a.check.Disjoint(nk, tk) && a.varTagOverlaps(nv, tv)
 		})
 	})
 }

@@ -96,7 +96,7 @@ func (a *Analyzer) described(native, doc types.Type) types.Type {
 			switch {
 			case a.check.Contains(n, d):
 				containing |= 1 << j
-			case a.check.Intersect(a.arena, n, d).Kind() != types.KindNever:
+			case !a.check.Disjoint(n, d):
 				overlapping |= 1 << j
 			}
 		}

@@ -211,7 +211,7 @@ func (a *Analyzer) mayNameSame(label string, names types.Type, s *scope) bool {
 }
 
 func (a *Analyzer) mayBeSame(l, r types.Type) bool {
-	return l.IsNil() || r.IsNil() || a.check.Intersect(a.arena, l, r).Kind() != types.KindNever
+	return l.IsNil() || r.IsNil() || !a.check.Disjoint(l, r)
 }
 
 // keepsState tells whether a call can change nothing but its arguments.

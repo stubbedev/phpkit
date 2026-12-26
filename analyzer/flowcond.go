@@ -279,7 +279,7 @@ func (a *Analyzer) relation(t, against types.Type) types.Truth {
 	switch {
 	case a.check.Contains(against, t):
 		return types.AlwaysTruthy
-	case a.check.Intersect(a.arena, t, against).Kind() == types.KindNever:
+	case a.check.Disjoint(t, against):
 		return types.AlwaysFalsy
 	}
 	return types.MaybeTruthy
@@ -498,7 +498,7 @@ func (a *Analyzer) identical(l, r types.Type) types.Truth {
 	if constantValue(l) && types.Equal(l, r) {
 		return types.AlwaysTruthy
 	}
-	if a.check.Intersect(a.arena, l, r).Kind() == types.KindNever && !a.mayNameSameClass(l, r) {
+	if a.check.Disjoint(l, r) && !a.mayNameSameClass(l, r) {
 		return types.AlwaysFalsy
 	}
 	return types.MaybeTruthy
@@ -517,7 +517,7 @@ func (a *Analyzer) mayNameSameClass(l, r types.Type) bool {
 	if left.IsNil() || right.IsNil() || !a.known(left) || !a.known(right) {
 		return true
 	}
-	return a.check.Intersect(a.arena, a.exact(left), a.exact(right)).Kind() != types.KindNever
+	return !a.check.Disjoint(a.exact(left), a.exact(right))
 }
 
 func namesClass(t types.Type) bool { return stringLike(t) && types.Truthiness(t) != types.AlwaysFalsy }
@@ -627,7 +627,7 @@ func (a *Analyzer) atomsLooselyEqual(x, y types.Type) types.Truth {
 	case equalsEmptyArray(x, y), equalsEmptyArray(y, x):
 		return types.AlwaysTruthy
 	case enumX && (scalarOrNull(y) || isArray(y)), enumY && (scalarOrNull(x) || isArray(x)),
-		(enumX || enumY || isInt(x) && isInt(y) || comparedAsText(x, y)) && a.check.Intersect(a.arena, x, y).Kind() == types.KindNever,
+		(enumX || enumY || isInt(x) && isInt(y) || comparedAsText(x, y)) && a.check.Disjoint(x, y),
 		a.neverLooselyEqual(x, y), a.neverLooselyEqual(y, x), a.neverNamesClass(x, y), a.neverNamesClass(y, x):
 		return types.AlwaysFalsy
 	}

@@ -581,7 +581,7 @@ func (a *Analyzer) unrelated(x, y types.Type) bool {
 	if !a.checkable(x) || !a.checkable(y) || x.Kind() == types.KindNever || y.Kind() == types.KindNever {
 		return false
 	}
-	return a.check.Intersect(a.arena, a.expand(x), a.expand(y)).Kind() == types.KindNever
+	return a.check.Disjoint(a.expand(x), a.expand(y))
 }
 
 func (a *Analyzer) disjointSignatures(x, y types.Type) bool {

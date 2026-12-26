@@ -498,7 +498,7 @@ func (a *Analyzer) maybeAccepted(declared, given types.Type) bool {
 		return a.accepts(declared, given.Bound()) != acceptsNone
 	}
 	if narrowedTemplate(given) || opaqueCallable(given) || isIntersection(given) && anyPart(given, opaqueCallable) {
-		return a.check.Intersect(a.arena, declared, given).Kind() != types.KindNever
+		return !a.check.Disjoint(declared, given)
 	}
 	called := given
 	if named, ok := a.namedCallable(given); ok {
@@ -530,7 +530,7 @@ func (a *Analyzer) maybeAccepted(declared, given types.Type) bool {
 		case d.Kind() == types.KindCallable && called.Kind() == types.KindCallable && d.HasSignature() && called.HasSignature():
 			return a.maybeCalled(d, called)
 		}
-		return a.check.Intersect(a.arena, d, given).Kind() != types.KindNever
+		return !a.check.Disjoint(d, given)
 	})
 }
 
@@ -563,7 +563,7 @@ func (a *Analyzer) maybeIterated(declared, given types.Type) bool {
 }
 
 func (a *Analyzer) maybeFirst(key types.Type) bool {
-	return a.check.Intersect(a.arena, a.expand(key), a.arena.IntLit(0)).Kind() != types.KindNever
+	return !a.check.Disjoint(a.expand(key), a.arena.IntLit(0))
 }
 
 func (a *Analyzer) maybeItems(declared, given types.Type) bool {
@@ -583,7 +583,7 @@ func (a *Analyzer) maybeShaped(shape, given types.Type) bool {
 	key, value := a.keyValue(given)
 	for i := range shape.Len() {
 		item := shape.At(i)
-		if a.check.Intersect(a.arena, key, item.Key()).Kind() == types.KindNever {
+		if a.check.Disjoint(key, item.Key()) {
 			if item.Optional() {
 				continue
 			}
@@ -688,7 +688,7 @@ func (a *Analyzer) maybeSupertype(super, sub types.Type) bool {
 	if a.anyOf(super, isTemplate) || a.anyOf(sub, isTemplate) {
 		return a.accepts(super, sub) != acceptsNone
 	}
-	return a.check.Intersect(a.arena, a.expand(super), a.expand(sub)).Kind() != types.KindNever
+	return !a.check.Disjoint(a.expand(super), a.expand(sub))
 }
 
 func (a *Analyzer) maybeCalled(declared, given types.Type) bool {

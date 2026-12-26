@@ -797,7 +797,7 @@ func (a *Analyzer) rulesOut(held types.Type, f fact) bool {
 	if f.guard.IsNil() {
 		return types.Truthiness(held) == ordered(!f.truthy, f.truthy)
 	}
-	return a.check.Intersect(a.arena, held, f.guard).Kind() == types.KindNever
+	return a.check.Disjoint(held, f.guard)
 }
 
 func (f fact) matches(o fact) bool {

@@ -187,7 +187,7 @@ func (a *Analyzer) partCoercion(declared, given types.Type) coercion {
 		return a.argumentCoercion(declared, given)
 	case a.anyOf(declared, func(d types.Type) bool { return d.Kind() == types.KindIterable }) && a.iterable(given) && !a.untoldItems(given):
 		return a.arrayCoercion(declared, given)
-	case a.accepts(declared, given) == acceptsNone || a.check.Intersect(a.arena, declared, given).Kind() == types.KindNever:
+	case a.accepts(declared, given) == acceptsNone || a.check.Disjoint(declared, given):
 		return mismatched
 	}
 	return fitting

@@ -213,7 +213,7 @@ func (u *memberUses) resolve(uses []dynamicUse, names map[ast.NodeID]types.Type)
 		}
 		constant := u.a.allOf(name, constantText)
 		u.mark(func(p *usedProperty) bool {
-			return u.a.check.Intersect(u.a.arena, name, u.a.arena.StringLit(p.name)).Kind() != types.KindNever
+			return !u.a.check.Disjoint(name, u.a.arena.StringLit(p.name))
 		}, func(p *usedProperty) {
 			p.read = p.read || !constant || use.kind == readUse || use.kind == offsetUse && !p.array
 			p.written = p.written || !constant || use.kind == writeUse

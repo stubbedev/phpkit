@@ -959,7 +959,7 @@ func (a *Analyzer) invoke(c callee, args []argument, at ast.Span) (types.Type, [
 				}
 				continue
 			}
-			if code == InvalidArgument && a.undecided(c, m.param.typ, binds) && a.check.Intersect(a.arena, want, m.arg.typ).Kind() != types.KindNever {
+			if code == InvalidArgument && a.undecided(c, m.param.typ, binds) && !a.check.Disjoint(want, m.arg.typ) {
 				code = PossiblyInvalidArgument
 			}
 			issue.Code = code
@@ -1153,7 +1153,7 @@ func (a *Analyzer) conditional(t types.Type, s conditionSubjects) types.Type {
 		return a.arena.Union(then, otherwise)
 	case a.check.Contains(target, tested):
 		return then
-	case a.check.Intersect(a.arena, target, tested).Kind() == types.KindNever:
+	case a.check.Disjoint(target, tested):
 		return otherwise
 	case open:
 		return a.arena.Union(then, otherwise)

@@ -313,7 +313,7 @@ func (a *Analyzer) keysMeet(args []types.Type, at int) bool {
 		if i == at || at > 0 && i > 0 {
 			continue
 		}
-		if other, _ := a.keyValue(t); a.check.Intersect(a.arena, keys, other).Kind() != types.KindNever {
+		if other, _ := a.keyValue(t); !a.check.Disjoint(keys, other) {
 			return true
 		}
 	}

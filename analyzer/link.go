@@ -457,7 +457,7 @@ func (a *Analyzer) onlyIn(own, other types.Type) types.Type {
 	only, ok := a.apart[pair]
 	if !ok {
 		only = a.check.Subtract(a.arena, own, other, &a.cases)
-		if only.Kind() != types.KindNever && a.check.Intersect(a.arena, only, other).Kind() != types.KindNever {
+		if only.Kind() != types.KindNever && !a.check.Disjoint(only, other) {
 			only = types.Type{}
 		}
 		a.apart[pair] = only

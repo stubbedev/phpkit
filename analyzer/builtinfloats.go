@@ -266,7 +266,7 @@ func (r rounding) returns(c Call) (types.Type, bool) {
 	switch {
 	case isUnknown(first):
 		return types.Type{}, false
-	case stricter && a.check.Intersect(ar, a.roundable(), first).Kind() == types.KindNever:
+	case stricter && a.check.Disjoint(a.roundable(), first):
 		return ar.Never(), true
 	case !stricter && a.allOf(first, isArray):
 		return ar.False(), true

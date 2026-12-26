@@ -300,7 +300,7 @@ func (a *Analyzer) excludesNull(r refinement) bool {
 	if !r.removed.IsNil() {
 		return a.check.Contains(r.removed, null)
 	}
-	return a.check.Intersect(a.arena, r.to, null).Kind() == types.KindNever
+	return a.check.Disjoint(r.to, null)
 }
 
 func memberTarget(assertion codex.Assertion) bool {

@@ -557,7 +557,7 @@ func (a *Analyzer) shapeHolds(shape, key types.Type) presence {
 }
 
 func (a *Analyzer) keyPresence(held, key types.Type) presence {
-	if held.IsNil() || a.check.Intersect(a.arena, a.expand(held), a.expand(key)).Kind() != types.KindNever {
+	if held.IsNil() || !a.check.Disjoint(a.expand(held), a.expand(key)) {
 		return maybePresent
 	}
 	return absent
