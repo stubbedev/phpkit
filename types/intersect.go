@@ -42,6 +42,8 @@ func (c *Checker) disjoint(x, y Type) bool {
 		return c.intersect(c.scratch, x, y).Kind() == KindNever
 	case x.a == y.a && casesOfOneEnum(x, y):
 		return x.a.sharedCases(x, y).Kind() == KindNever
+	case x.NumAtoms() == 1 && x.Kind() != KindNever && holdsAtom(y, x):
+		return false
 	}
 	for l := range x.NumAtoms() {
 		for r := range y.NumAtoms() {
