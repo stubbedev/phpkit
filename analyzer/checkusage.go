@@ -298,7 +298,7 @@ const conditionallyPure = codex.PureUnlessCallableIsImpure | codex.PureUnlessPar
 
 func (a *Analyzer) pureCall(m codex.Member, args []argument) bool {
 	if m.Doc()&codex.Pure != 0 {
-		return true
+		return a.filtersPurely(m, args)
 	}
 	if !conditional(m) {
 		return false

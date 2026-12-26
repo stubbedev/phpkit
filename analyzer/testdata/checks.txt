@@ -649,6 +649,12 @@ filenames.php:59:19 invalid-argument argument $name of Checks\FileNames\named ex
 filenames.php:66:13 invalid-method-call method onString() called on string
 filenames.php:68:13 invalid-method-call method onInt() called on int
 filenames.php:72:13 invalid-method-call method onInt() called on int
+filtercallbacks.php:37:5 unused-pure-result calling filter_var on its own has no effect: it is pure and its result is not used
+filtercallbacks.php:38:5 unused-pure-result calling filter_var on its own has no effect: it is pure and its result is not used
+filtercallbacks.php:39:5 unused-pure-result calling filter_var on its own has no effect: it is pure and its result is not used
+filtercallbacks.php:40:5 unused-pure-result calling filter_var on its own has no effect: it is pure and its result is not used
+filtercallbacks.php:42:5 unused-pure-result calling filter_var on its own has no effect: it is pure and its result is not used
+filtercallbacks.php:43:5 unused-pure-result calling filter_var_array on its own has no effect: it is pure and its result is not used
 generictags.php:25:3 mismatching-docblock-constant-type constant Checks\GenericTags\Tags::A has the value 1, which its documented type Checks\GenericTags\Plain<int> does not cover
 generictags.php:27:3 mismatching-docblock-constant-type constant Checks\GenericTags\Tags::B has the value 1, which its documented type Checks\GenericTags\One<int, string> does not cover
 generictags.php:29:3 mismatching-docblock-constant-type constant Checks\GenericTags\Tags::C has the value 1, which its documented type Checks\GenericTags\Two<int> does not cover
