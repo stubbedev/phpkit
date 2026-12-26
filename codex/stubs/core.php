@@ -473,6 +473,13 @@ function is_long(mixed $value): bool {}
 /** @phpstan-assert-if-true float $value */
 function is_double(mixed $value): bool {}
 
+/**
+ * @param-later-invoked-callable $callback
+ * @param callable $callback
+ * @impure
+ */
+function register_tick_function(callable $callback, mixed ...$args): bool {}
+
 /** @phpstan-assert-if-true callable $value */
 function is_callable(mixed $value, bool $syntax_only = false, &$callable_name = null): bool {}
 

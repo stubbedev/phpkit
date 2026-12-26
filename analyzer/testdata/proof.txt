@@ -1385,6 +1385,11 @@ thrown.php:15:10 uncaught-error ValueError can be thrown here, and nothing catch
 thrown.php:16:10 uncaught-error Error can be thrown here, and nothing catches or declares it
 thrown.php:16:10 mixed-conversion echo cannot convert mixed
 thrown.php:33:10 missing-throws-docblock App\Proof\settled can throw Random\RandomException, which it does not declare
+tickedcallbacks.php:8:5 too-few-arguments Closure(int): void expects at least 1 arguments, 0 given
+tickedcallbacks.php:10:5 unproven-call nothing shows that callable accepts these arguments
+tickedcallbacks.php:11:5 unproven-call nothing shows that callable accepts these arguments
+tickedcallbacks.php:13:5 too-few-arguments Closure(int): void expects at least 1 arguments, 0 given
+tickedcallbacks.php:21:76 invalid-argument argument $a of Closure(string): void expects string, stdClass given
 tidiedtexts.php:4:72 uncaught-error Error can be thrown here, and nothing catches or declares it
 tidiedtexts.php:6:45 uncaught-error Error can be thrown here, and nothing catches or declares it
 uninitialized.php:7:5 uncaught-error Error can be thrown here, and nothing catches or declares it
