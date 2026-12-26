@@ -525,3 +525,4 @@ phpstan vendor/symfony/error-handler/Error/FatalError.php 62 offsetAccess.nonOff
 psalm vendor/symfony/error-handler/DebugClassLoader.php 1232 PossiblyInvalidArrayAccess unreadableclosures.php
 psalm vendor/symfony/error-handler/DebugClassLoader.php 1244 PossiblyInvalidArrayAccess unreadableclosures.php
 psalm vendor/symfony/error-handler/DebugClassLoader.php 1448 PossiblyFalseArgument unsplittabletags.php
+psalm vendor/symfony/error-handler/DebugClassLoader.php 1365 MismatchingDocblockParamType reflectorkinds.php
