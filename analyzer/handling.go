@@ -547,6 +547,7 @@ func (a *Analyzer) itemTaken(f ast.Foreach, value types.Type, s *scope) {
 // valueStored ties a generator or a resource to the property or the array that
 // it is written to.
 func (a *Analyzer) valueStored(target, value ast.Expr, held types.Type, s *scope) {
+	a.textStored(target, value, held, s)
 	if !a.followsValues() || !a.anyOf(held, a.followedValue) {
 		return
 	}

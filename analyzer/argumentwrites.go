@@ -13,6 +13,7 @@ import (
 func (a *Analyzer) argumentsWritten(d declared, args []argument, s *scope) {
 	a.argumentsTyped(d, args, s)
 	a.valuesRefused(d, args, s)
+	a.nullBytesRefused(d, args, s)
 	a.callbacksCalled(d, args, s)
 	a.codeRan(d, args, s)
 	a.valuesHanded(d, args, s)

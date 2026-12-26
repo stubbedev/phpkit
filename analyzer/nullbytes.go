@@ -1,0 +1,199 @@
+package analyzer
+
+import (
+	"strings"
+
+	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/lexer"
+	"github.com/stubbedev/phpkit/token"
+	"github.com/stubbedev/phpkit/types"
+)
+
+const withoutNulKey = "\\without nul\\"
+
+func withoutNul(atom types.Type) bool {
+	switch {
+	case isTextLiteral(atom):
+		return !strings.Contains(atom.Literal(), nulByte)
+	case atom.Kind() == types.KindString:
+		return numericString(atom)
+	case atom.Kind() == types.KindClassStringLit:
+		return true
+	}
+	return isScalarValue(atom)
+}
+
+func refusesNul(p codex.Param) bool { return !p.Native().IsNil() }
+
+func refusesNuls(handling codex.Member) bool {
+	for p := range handling.Params() {
+		if refusesNul(p) {
+			return true
+		}
+	}
+	return false
+}
+
+func trueOnlyWithoutNul(handling codex.Member) bool {
+	return handling.Native().Kind() == types.KindBool
+}
+
+func neverReturnsNul(handling codex.Member) bool {
+	return handling.Native().Kind() == types.KindString
+}
+
+func returnsNulOnlyFromArguments(handling codex.Member) bool {
+	return handling.Native().Kind() == types.KindUnion
+}
+
+func (c thrownCall) withoutNuls(handling codex.Member) bool {
+	at := 0
+	for p := range handling.Params() {
+		if refusesNul(p) && !c.absentOr(at, withoutNul) && !c.args[at].withoutNul {
+			return false
+		}
+		at++
+	}
+	return true
+}
+
+func (a *Analyzer) followsNullBytes() bool { return a.enabled.has(UncaughtError) }
+
+func (a *Analyzer) nullBytesOf(d declared) (codex.Member, bool) {
+	if !d.ok || !a.followsNullBytes() || !a.cb.Builtin(d.member.File()) {
+		return codex.Member{}, false
+	}
+	if d.kind == FunctionCall {
+		return codex.NullBytes(token.TextNone, d.member.Name())
+	}
+	return codex.NullBytes(d.look.Declaring().Name(), d.look.Name())
+}
+
+func (a *Analyzer) nullBytesPassed(d declared, args []argument, s *scope) {
+	if _, ok := a.nullBytesOf(d); !ok {
+		return
+	}
+	for i := range args {
+		args[i].withoutNul = a.lacksNul(args[i].value, args[i].typ, s)
+	}
+}
+
+func (a *Analyzer) nullBytesRefused(d declared, args []argument, s *scope) {
+	handling, ok := a.nullBytesOf(d)
+	if !ok || (thrownCall{from: a, args: args}).spread() {
+		return
+	}
+	thrown := false
+	at := 0
+	for p := range handling.Params() {
+		if at == len(args) {
+			return
+		}
+		if refusesNul(p) && !args[at].withoutNul {
+			if !thrown {
+				a.mayThrow(s)
+				thrown = true
+			}
+			a.limitTo(withoutNulKey, args[at].value, s)
+		}
+		at++
+	}
+}
+
+func (a *Analyzer) textStored(target, value ast.Expr, held types.Type, s *scope) {
+	if a.followsNullBytes() && a.anyOf(held, isString) && !a.allOf(held, withoutNul) && a.lacksNul(value, held, s) {
+		a.limitTo(withoutNulKey, target, s)
+	}
+}
+
+func (a *Analyzer) narrowNullBytes(c ast.Expr, s *scope, truthy bool) {
+	if !a.followsNullBytes() {
+		return
+	}
+	name, args, ok := a.calledFunction(c)
+	if !ok || args.Args().Len() == 0 {
+		return
+	}
+	tested := args.Args().At(0).Value()
+	if !truthy {
+		if name == functionStrContains && args.Args().Len() > 1 && a.allOf(a.quietly(args.Args().At(1).Value(), s).typ, isNul) {
+			a.limitTo(withoutNulKey, tested, s)
+		}
+		return
+	}
+	if handling, ok := codex.NullBytes(token.TextNone, name); ok && trueOnlyWithoutNul(handling) {
+		a.limitTo(withoutNulKey, tested, s)
+	}
+}
+
+func isNul(atom types.Type) bool { return isTextLiteral(atom) && atom.Literal() == nulByte }
+
+func (a *Analyzer) lacksNul(e ast.Expr, held types.Type, s *scope) bool {
+	if a.allOf(held, withoutNul) || a.holdsLimit(withoutNulKey, e, s) {
+		return true
+	}
+	switch e.Kind() {
+	case ast.KindMagicConst:
+		return true
+	case ast.KindAssign:
+		as := ast.Narrow[ast.Assign](e)
+		return as.Op() == token.Equals && a.lacksNul(as.Value(), held, s)
+	case ast.KindBinary:
+		b := ast.Narrow[ast.Binary](e)
+		return arithmeticOperators[b.Op()] || joinsTexts(b) && a.partLacksNul(b.Left(), s) && a.partLacksNul(b.Right(), s)
+	case ast.KindCast:
+		c := ast.Narrow[ast.Cast](e)
+		return c.Token() == token.IntCast || c.Token() == token.FloatCast || c.Token() == token.BoolCast || a.partLacksNul(c.Operand(), s)
+	case ast.KindTernary:
+		t := ast.Narrow[ast.Ternary](e)
+		then := t.Then()
+		if then.IsNil() {
+			then = t.Cond()
+		}
+		return a.partLacksNul(then, s) && a.partLacksNul(t.Else(), s)
+	case ast.KindInterpolatedString:
+		for _, part := range ast.Narrow[ast.InterpolatedString](e).Parts().All() {
+			if !a.partLacksNul(part, s) {
+				return false
+			}
+		}
+		return true
+	case ast.KindCall:
+		return a.resultLacksNul(e, s)
+	}
+	return false
+}
+
+func (a *Analyzer) partLacksNul(e ast.Expr, s *scope) bool {
+	switch e.Kind() {
+	case ast.KindStringPart:
+		text, ok := lexer.UnescapeStringPart(e.Span().Text(a.src.Text))
+		return ok && !strings.Contains(text, nulByte)
+	case ast.KindVariable, ast.KindLiteral, ast.KindConstFetch, ast.KindClassConstFetch:
+		return a.lacksNul(e, a.quietly(e, s).typ, s)
+	}
+	if path, ok := a.pathOf(e); ok && !strings.Contains(path, token.TextLeftParen) {
+		return a.lacksNul(e, a.quietly(e, s).typ, s)
+	}
+	return a.lacksNul(e, types.Type{}, s)
+}
+
+func joinsTexts(b ast.Binary) bool { return b.Op() == token.Dot || b.Op() == token.Coalesce }
+
+func (a *Analyzer) resultLacksNul(call ast.Expr, s *scope) bool {
+	name, args, ok := a.calledFunction(call)
+	if !ok {
+		return false
+	}
+	handling, ok := codex.NullBytes(token.TextNone, name)
+	if !ok || neverReturnsNul(handling) || !returnsNulOnlyFromArguments(handling) {
+		return ok && neverReturnsNul(handling)
+	}
+	for _, arg := range args.Args().All() {
+		if arg.Unpack() || !a.partLacksNul(arg.Value(), s) {
+			return false
+		}
+	}
+	return !args.RestPlaceholder()
+}

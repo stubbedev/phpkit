@@ -1959,6 +1959,7 @@ func (a *Analyzer) narrowCall(c ast.Expr, s *scope, truthy bool) {
 	}
 	a.narrowDigits(c, s, truthy)
 	a.narrowNaN(c, s, truthy)
+	a.narrowNullBytes(c, s, truthy)
 	a.applyAssertions(c, s, want)
 	if truthy {
 		a.narrowOpen(c, s)

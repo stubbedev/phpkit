@@ -145,16 +145,6 @@ func nonEmptyText(atom types.Type) bool {
 
 func namesFile(atom types.Type) bool { return withoutNul(atom) && nonEmptyText(atom) }
 
-func withoutNul(atom types.Type) bool {
-	switch {
-	case isTextLiteral(atom):
-		return !strings.Contains(atom.Literal(), nulByte)
-	case atom.Kind() == types.KindString:
-		return numericString(atom)
-	}
-	return isNumber(atom)
-}
-
 func parsesText(c thrownCall) bool { return c.holds(secondArg, withoutNul) }
 
 func castName(atom types.Type) bool {

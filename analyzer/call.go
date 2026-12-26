@@ -27,15 +27,16 @@ func notObject(k types.Kind) bool {
 type argument struct {
 	name string
 	valued
-	priced   types.Type
-	unpack   bool
-	lambda   bool
-	sent     bool
-	passed   bool
-	span     ast.Span
-	value    ast.Expr
-	variable string
-	entries  int
+	priced     types.Type
+	unpack     bool
+	lambda     bool
+	sent       bool
+	passed     bool
+	withoutNul bool
+	span       ast.Span
+	value      ast.Expr
+	variable   string
+	entries    int
 }
 
 func (g argument) inferred() types.Type {
@@ -368,6 +369,7 @@ func (a *Analyzer) arguments(list ast.ArgList, s *scope, d declared) []argument 
 		}
 	}
 	args := a.argBuf[mark:len(a.argBuf):len(a.argBuf)]
+	a.nullBytesPassed(d, args, s)
 	if !lambdas {
 		return args
 	}

@@ -25,6 +25,7 @@ const (
 	coreStubs       = "stubs/core.php"
 	acceptedStubs   = "stubs/accepted.php"
 	deprecatedStubs = "stubs/deprecated.php"
+	nullByteStubs   = "stubs/nullbytes.php"
 	functionsDir    = "stubs/functions"
 	AddedStubs      = "added"
 	stubsPattern    = "*.php.gz"
@@ -83,11 +84,16 @@ func scanCallables(stub string, found func(callable, Member)) {
 	}
 }
 
-var accepting = sync.OnceValue(func() map[callable]Member {
+var (
+	accepting         = sync.OnceValue(func() map[callable]Member { return declaredIn(acceptedStubs) })
+	handlingNullBytes = sync.OnceValue(func() map[callable]Member { return declaredIn(nullByteStubs) })
+)
+
+func declaredIn(stub string) map[callable]Member {
 	found := map[callable]Member{}
-	scanCallables(acceptedStubs, func(c callable, m Member) { found[c] = m })
+	scanCallables(stub, func(c callable, m Member) { found[c] = m })
 	return found
-})
+}
 
 // Accepting declares the builtin function, or the method when class is not
 // empty, with only the doc types of the parameters PHP rejects other values for
@@ -97,6 +103,11 @@ var accepting = sync.OnceValue(func() map[callable]Member {
 // whether it raises.
 func Accepting(class, name string) (Member, bool) {
 	m, ok := accepting()[callable{class, name}]
+	return m, ok
+}
+
+func NullBytes(class, name string) (Member, bool) {
+	m, ok := handlingNullBytes()[callable{class, name}]
 	return m, ok
 }
 

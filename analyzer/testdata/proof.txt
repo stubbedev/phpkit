@@ -118,6 +118,7 @@ assumptions.php:105:13 possible-integer-overflow int + 1 can leave the integer r
 assumptions.php:112:9 unproven-var-tag nothing shows that $other has the type App\Proof\Counter of its @var: it is mixed
 benevolentresults.php:9:36 possibly-invalid-argument argument $subject of str_replace expects array<string>|string, string|false given
 benevolentresults.php:15:5 possibly-invalid-return-statement App\Benevolentresults\contents returns string|false, declared string
+benevolentresults.php:20:13 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 benevolentresults.php:29:5 possibly-invalid-return-statement App\Benevolentresults\replaced returns string|null, declared string
 benevolentresults.php:34:12 missing-throws-docblock App\Benevolentresults\moved can throw DateMalformedStringException, which it does not declare
 benevolentresults.php:44:23 possibly-invalid-argument argument $string of strtoupper expects string, string|false given
@@ -903,6 +904,32 @@ namedkeepers.php:40:5 invalid-return-statement NamedKeepers\byText returns mixed
 namedkeepers.php:48:5 invalid-return-statement NamedKeepers\byPair returns mixed, declared int
 namedkeepers.php:56:5 invalid-return-statement NamedKeepers\byObject returns mixed, declared int
 namedkeepers.php:64:5 invalid-return-statement NamedKeepers\byFunction returns mixed, declared int
+nullbytes.php:9:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+nullbytes.php:17:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+nullbytes.php:22:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+nullbytes.php:28:21 uncaught-error TypeError can be thrown here, and nothing catches or declares it
+nullbytes.php:43:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+nullbytes.php:48:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+nullbytes.php:53:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+nullbytes.php:64:9 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+nullbytes.php:77:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+nullbytes.php:85:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+nullbytes.php:99:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+nullbytes.php:104:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+nullbytes.php:109:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+nullbytes.php:116:9 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+nullbytes.php:124:9 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+nullbytes.php:131:10 unproven-call nothing shows that strtoupper accepts these arguments
+nullbytes.php:132:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+nullbytes.php:132:5 unproven-call nothing shows that unlink accepts these arguments
+nullbytes.php:144:9 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+nullbytes.php:155:9 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+nullbytes.php:165:9 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+nullbytes.php:190:13 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+nullbytes.php:200:9 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+nullbytes.php:211:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+nullbytes.php:226:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+nullbytes.php:233:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 operandparts.php:4:58 unproven-operand nothing shows that - can be applied to array<int>|int
 operandparts.php:4:58 possible-integer-overflow 0 - array<int>|int can leave the integer range and become a float
 operandparts.php:4:49 mixed-conversion (string) cannot convert mixed
@@ -1004,6 +1031,7 @@ privatelykept.php:171:109 unproven-call nothing shows that fwrite accepts these 
 privatelykept.php:173:83 missing-throws-docblock PrivatelyKept\walking can throw Exception, which it does not declare
 privatelykept.php:175:74 unproven-call nothing shows that fwrite accepts these arguments
 privatelykept.php:177:64 unproven-call nothing shows that fwrite accepts these arguments
+raised.php:8:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 raised.php:9:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 raised.php:22:12 uncaught-error DivisionByZeroError can be thrown here, and nothing catches or declares it
 raised.php:28:5 uncaught-error TypeError can be thrown here, and nothing catches or declares it

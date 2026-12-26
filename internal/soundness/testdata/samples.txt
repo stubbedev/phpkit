@@ -69,6 +69,7 @@ string	"9223372036854775808"
 string	"a,b"
 string	"/a/"
 string	"%s"
+string	"a\x00b"
 class-string	\stdClass::class
 class-string	\ArrayObject::class
 scalar	true

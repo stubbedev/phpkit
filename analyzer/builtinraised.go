@@ -404,6 +404,16 @@ func (a *Analyzer) eachRaised(by subject, c thrownCall, visit func(types.Type)) 
 	if raised := a.raisedByValue(by, c); !raised.IsNil() {
 		visit(raised)
 	}
+	if handling, ok := codex.NullBytes(by.class, by.name); ok && refusesNuls(handling) && !c.passes(func(c thrownCall) bool { return c.withoutNuls(handling) }) {
+		visit(a.thrownOr(handling, token.TextValueError))
+	}
+}
+
+func (a *Analyzer) thrownOr(m codex.Member, class string) types.Type {
+	if thrown := a.thrownType(m); !thrown.IsNil() {
+		return thrown
+	}
+	return a.arena.Named(class, types.Exact)
 }
 
 // raisedByValue is what a builtin raises that does not accept every value of
@@ -413,10 +423,7 @@ func (a *Analyzer) raisedByValue(by subject, c thrownCall) types.Type {
 	if !ok || stated(accepting) && c.passes(func(c thrownCall) bool { return c.accepted(accepting) }) {
 		return types.Type{}
 	}
-	if raised := a.thrownType(accepting); !raised.IsNil() {
-		return raised
-	}
-	return c.class(token.TextValueError)
+	return a.thrownOr(accepting, token.TextValueError)
 }
 
 func (a *Analyzer) raises(raised types.Type, by subject, at ast.Span) {
