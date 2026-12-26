@@ -11,7 +11,7 @@ const (
 	errRemove      = "removing %s: %w"
 	errIssues      = "analysing %s: %w"
 	errInspect     = "inspecting %s: %w"
-	msgLoad        = "Config.Load is set, but a session pairs trees with scans itself"
+	msgLoad        = "Config.Load or Config.Asked is set, but a session pairs trees with scans itself"
 	msgNotAnalysed = "the file is not analysed: it was removed, never set, or excluded by Config.Analysed"
 	msgNotAbsolute = "the path is not absolute"
 )

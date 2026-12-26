@@ -45,6 +45,7 @@ type Session struct {
 	at       map[string]uint32
 	files    []file
 	free     []uint32
+	asked    asked
 	pool     *analyzers
 }
 
@@ -102,7 +103,7 @@ func (p *analyzers) put(a *analyzer.Analyzer) {
 // Plugins read a project once: open it again when the files they read or
 // Composer's autoload rules change.
 func Open(root project.Root, cfg analyzer.Config, use ...plugins.Plugin) (*Session, error) {
-	if cfg.Load != nil {
+	if cfg.Load != nil || cfg.Asked != nil {
 		return nil, fmt.Errorf(errOpen, root.Dir, ErrLoad)
 	}
 	read, err := plugins.Read(root)
@@ -126,7 +127,8 @@ func Open(root project.Root, cfg analyzer.Config, use ...plugins.Plugin) (*Sessi
 	s := &Session{version: root.Version, config: cfg, extend: added.extend, index: index, codebase: codex.New(index, root.Version), at: map[string]uint32{}}
 	s.config.Analysed = s.analysed
 	if cfg.Features&analyzer.FeatureInferUndeclared != 0 {
-		s.config.Load = s.load
+		s.config.Load, s.config.Asked = s.load, s.asks
+		s.asked.reset()
 	}
 	if len(added.loadOrder) > 0 {
 		index.SetLoadOrder(added.loadOrder)
@@ -204,8 +206,21 @@ func read(r *hostfs.Reader, path string, version token.Version, analysed bool) (
 	return declare(path, memory.BorrowString(data), version)
 }
 
+// Change is what an update touches.
+type Change struct {
+	// Classes are the lower-case names of the classes the update touches, those
+	// built on them included, that something looked up before.
+	Classes []string
+	// Files are the analysed files in which FeatureInferUndeclared may find
+	// something else than before, sorted: those that rest on the bodies of the file,
+	// or all when it declares something else. One that was not analysed since an
+	// earlier update named it, or never, may be left out. Without the feature there
+	// are none.
+	Files []string
+}
+
 type update struct {
-	changed  []string
+	Change
 	replaced *ast.File
 }
 
@@ -218,7 +233,7 @@ func (u update) release() error {
 
 func (s *Session) set(path string, read scanned) update {
 	s.index.Set(path, read.table)
-	out := update{changed: s.codebase.Set(path, read.input.Scan), replaced: s.drop(path)}
+	out := update{Classes: s.codebase.Set(path, read.input.Scan), replaced: s.drop(path)}
 	if read.input.Tree != nil {
 		s.hold(path, read.input)
 	}
@@ -277,30 +292,36 @@ func (s *Session) renewAnalyzers() {
 }
 
 // Set gives the file at path new contents, or adds it, and analyses it from
-// now on. It returns the lower-case names of the classes the change touches,
-// those built on them included, that something looked up before.
-func (s *Session) Set(path, src string) ([]string, error) {
+// now on.
+func (s *Session) Set(path, src string) (Change, error) {
 	path, err := absolute(path)
 	if err != nil {
-		return nil, fmt.Errorf(errSet, path, err)
+		return Change{}, fmt.Errorf(errSet, path, err)
 	}
 	read, err := parse(path, src, s.version)
 	if err != nil {
-		return nil, fmt.Errorf(errSet, path, err)
+		return Change{}, fmt.Errorf(errSet, path, err)
 	}
-	return s.update(errSet, path, func() update { return s.set(path, read) })
+	return s.update(errSet, path, func() update {
+		return s.renewed(path, read, func() update { return s.set(path, read) })
+	})
 }
 
 // Remove forgets the file at path and returns what Set does. Removing a file
 // the session does not hold changes nothing.
-func (s *Session) Remove(path string) ([]string, error) {
+func (s *Session) Remove(path string) (Change, error) {
 	path, err := absolute(path)
 	if err != nil {
-		return nil, fmt.Errorf(errRemove, path, err)
+		return Change{}, fmt.Errorf(errRemove, path, err)
 	}
 	return s.update(errRemove, path, func() update {
-		s.index.Remove(path)
-		return update{changed: s.codebase.Remove(path), replaced: s.drop(path)}
+		if _, ok := s.index.Table(path); !ok {
+			return update{}
+		}
+		return s.renewed(path, scanned{}, func() update {
+			s.index.Remove(path)
+			return update{Classes: s.codebase.Remove(path), replaced: s.drop(path)}
+		})
 	})
 }
 
@@ -311,12 +332,12 @@ func absolute(path string) (string, error) {
 	return filepath.Clean(path), nil
 }
 
-func (s *Session) update(step, path string, apply func() update) ([]string, error) {
+func (s *Session) update(step, path string, apply func() update) (Change, error) {
 	done := s.locked(apply)
 	if err := done.release(); err != nil {
-		return done.changed, fmt.Errorf(step, path, err)
+		return done.Change, fmt.Errorf(step, path, err)
 	}
-	return done.changed, nil
+	return done.Change, nil
 }
 
 func (s *Session) locked(apply func() update) update {
@@ -331,6 +352,10 @@ func (s *Session) locked(apply func() update) update {
 func (s *Session) Files() []string {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
+	return s.sorted()
+}
+
+func (s *Session) sorted() []string {
 	paths := make([]string, 0, len(s.at))
 	for _, id := range s.at {
 		paths = append(paths, s.files[id].path)

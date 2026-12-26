@@ -1,1 +1,1 @@
-{"autoload": {"psr-4": {"Shop\\": "src/", "Acme\\Given\\": "vendor/acme/given/src/"}}}
+{"autoload": {"psr-4": {"Shop\\": "src/", "Acme\\Given\\": "vendor/acme/given/src/"}, "files": ["src/functions.php", "src/rates.php", "src/charging.php", "src/settling.php"]}}

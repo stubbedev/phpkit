@@ -38,10 +38,14 @@ const (
 	allGolden    = "testdata/all.txt"
 	untypedFound = "testdata/untyped.txt"
 	untypedAfter = "testdata/untypededited.txt"
+	reachGolden  = "testdata/untypedreach.txt"
+	bodyEdits    = "testdata/bodies.txt"
 	priceFile    = "src/Price.php"
 	entityFile   = "src/Entity.php"
 	invoiceFile  = "src/Invoice.php"
 	reportFile   = "src/Report.php"
+	refundFile   = "src/refund.php"
+	ratesFile    = "src/rates.php"
 	addedFile    = "src/Added.php"
 	aliasesFile  = "src/aliases.php"
 	clockFile    = "vendor/acme/clock/src/Clock.php"
@@ -55,21 +59,33 @@ const (
 	typeString   = "string"
 	lineChanged  = "%s changes %s\n"
 	lineFile     = "%s\n"
+	lineReach    = "%s: %s"
+	lineEdit     = "%s %s => %s"
+	lineStep     = "%s %s"
+	stepRestored = "restored"
+	stepRemoved  = "removed"
+	stepAdded    = "added"
+	everyFile    = "all"
 	separator    = " "
 	lookups      = 4
 	rounds       = 25
+	chainedFiles = 1000
+	looksPerFile = 5
 
 	errVariables   = "variables at %s: %v"
 	errDiffers     = "%s differs:\n%s"
 	errIssues      = "%s reports %v"
 	errNotAnalysed = "%s: got %v, want ErrNotAnalysed"
+	errLooks       = "a chain of %d files reaches %d by looking at %d asks"
 	errUnnamed     = "%v does not name %s"
 	errTreeHeld    = "the replaced tree of %s is still held"
 	errPosition    = "%s at %s is %s, want %s"
+	errNamed       = "without inference %v are named"
 	errPluginRuns  = "the plugin was built %d times, want %d"
 	errAlias       = "%s is declared before %t, during %t, after %t"
 	errFound       = "%s found: %t"
 	errContext     = "got %v, want %v"
+	errUnreached   = "%s changes %s, which is not named:\n%s\nis now\n%s"
 )
 
 func at(tb testing.TB, name string) string {
@@ -113,11 +129,14 @@ func open(tb testing.TB, cfg analyzer.Config, use ...plugins.Plugin) *session.Se
 	return s
 }
 
-func set(tb testing.TB, s *session.Session, name string) []string {
+func set(tb testing.TB, s *session.Session, name string) session.Change {
 	tb.Helper()
 	changed, err := s.Set(at(tb, name), edited(tb, name))
 	if err != nil {
 		tb.Fatal(err)
+	}
+	if changed.Files != nil {
+		tb.Errorf(errNamed, changed.Files)
 	}
 	return changed
 }
@@ -200,16 +219,26 @@ func TestCheckInfersTheSameOnAnyNumberOfCores(t *testing.T) {
 	defer runtime.GOMAXPROCS(runtime.GOMAXPROCS(0))
 	for _, cores := range [...]int{1, 2, lookups} {
 		runtime.GOMAXPROCS(cores)
-		root, s := inferring(t)
+		root, s := openUntyped(t, provingConfig())
 		s.Check(func(string, string, []analyzer.Issue) {})
 		golden.Check(t, untypedFound, reportFrom(t, root, s))
 	}
 }
 
-func inferring(tb testing.TB) (project.Root, *session.Session) {
-	tb.Helper()
+func inferringConfig() analyzer.Config {
 	cfg := analyzer.Configure(analyzer.MaxLevel)
 	cfg.Features |= analyzer.FeatureInferUndeclared
+	return cfg
+}
+
+func provingConfig() analyzer.Config {
+	cfg := inferringConfig()
+	cfg.EnableProofRules()
+	return cfg
+}
+
+func openUntyped(tb testing.TB, cfg analyzer.Config) (project.Root, *session.Session) {
+	tb.Helper()
 	root := locatedAt(tb, untyped)
 	s, err := session.Open(root, cfg)
 	if err != nil {
@@ -219,7 +248,7 @@ func inferring(tb testing.TB) (project.Root, *session.Session) {
 }
 
 func TestUpdatesReachWhatIsInferredFromABody(t *testing.T) {
-	root, s := inferring(t)
+	root, s := openUntyped(t, provingConfig())
 	reportFrom(t, root, s)
 	price := filepath.Join(root.Dir, priceFile)
 	seen, err := s.Inspect(price)
@@ -241,6 +270,164 @@ func TestUpdatesReachWhatIsInferredFromABody(t *testing.T) {
 	golden.Check(t, untypedAfter, reportFrom(t, root, s))
 }
 
+// analysed adds what is found in each of the files to what was found before.
+func analysed(tb testing.TB, dir string, s *session.Session, paths []string, found map[string]string) {
+	tb.Helper()
+	for _, path := range paths {
+		seen, err := s.Inspect(path)
+		if err != nil {
+			tb.Fatal(err)
+		}
+		lines := codextest.AppendResult(nil, codextest.Rel(tb, dir, path), seen.Tree, seen.Src, seen.Result, seen.Issues())
+		found[path] = strings.Join(lines, token.TextNewline)
+	}
+}
+
+type bodyAt struct {
+	name string
+	span ast.Span
+}
+
+func bodiesOf(seen session.Inspection) []bodyAt {
+	var bodies []bodyAt
+	ast.Walk(seen.Tree.Program(), func(n ast.Node) bool {
+		if m, ok := ast.As[ast.Method](n); ok && !m.Body().IsNil() {
+			bodies = append(bodies, bodyAt{m.Name().Span().Text(seen.Src), m.Body().Span()})
+		}
+		if f, ok := ast.As[ast.FunctionDecl](n); ok {
+			bodies = append(bodies, bodyAt{f.Name().Span().Text(seen.Src), f.Body().Span()})
+		}
+		return true
+	})
+	return bodies
+}
+
+// reaching is a session of which only the files that updates name are analysed
+// again, next to one that is analysed whole after each update that leaves some out.
+type reaching struct {
+	testing.TB
+	dir       string
+	s, whole  *session.Session
+	kept, all map[string]string
+	lines     []string
+}
+
+func (r *reaching) update(what string, apply func(*session.Session) (session.Change, error)) {
+	r.Helper()
+	change, err := apply(r.s)
+	if err != nil {
+		r.Fatal(err)
+	}
+	if _, err := apply(r.whole); err != nil {
+		r.Fatal(err)
+	}
+	files := r.s.Files()
+	r.lines = append(r.lines, fmt.Sprintf(lineReach, what, named(r, r.dir, change.Files, files)))
+	analysed(r, r.dir, r.s, change.Files, r.kept)
+	if slices.Equal(change.Files, files) {
+		return
+	}
+	analysed(r, r.dir, r.whole, files, r.all)
+	for _, path := range files {
+		if r.kept[path] != r.all[path] {
+			r.Fatalf(errUnreached, what, path, r.kept[path], r.all[path])
+		}
+	}
+}
+
+func (r *reaching) set(what, path, src string) {
+	r.Helper()
+	r.update(what, func(s *session.Session) (session.Change, error) { return s.Set(path, src) })
+}
+
+func newReaching(tb testing.TB) *reaching {
+	tb.Helper()
+	root, s := openUntyped(tb, provingConfig())
+	_, whole := openUntyped(tb, provingConfig())
+	return &reaching{TB: tb, dir: root.Dir, s: s, whole: whole, kept: map[string]string{}, all: map[string]string{}}
+}
+
+// edit gives each method and function of the file the bodies in turn, and in the end
+// all their own.
+func (r *reaching) edit(path string, edits []string) {
+	r.Helper()
+	seen, err := r.whole.Inspect(path)
+	if err != nil {
+		r.Fatal(err)
+	}
+	name := codextest.Rel(r, r.dir, path)
+	for _, body := range bodiesOf(seen) {
+		for _, edit := range edits {
+			r.set(fmt.Sprintf(lineEdit, name, body.name, edit), path, seen.Src[:body.span.Start]+edit+seen.Src[body.span.End:])
+		}
+	}
+	r.set(fmt.Sprintf(lineStep, name, stepRestored), path, seen.Src)
+}
+
+func editsOf(tb testing.TB) []string {
+	tb.Helper()
+	data, err := os.ReadFile(bodyEdits)
+	if err != nil {
+		tb.Fatal(err)
+	}
+	return strings.Split(strings.TrimSpace(string(data)), token.TextNewline)
+}
+
+func TestUpdatesNameTheFilesTheyReach(t *testing.T) {
+	r := newReaching(t)
+	files, edits := r.s.Files(), editsOf(t)
+	analysed(t, r.dir, r.s, files, r.kept)
+	for _, path := range files {
+		r.edit(path, edits)
+		seen, err := r.whole.Inspect(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		name := codextest.Rel(t, r.dir, path)
+		r.update(fmt.Sprintf(lineStep, name, stepRemoved), func(s *session.Session) (session.Change, error) { return s.Remove(path) })
+		r.set(fmt.Sprintf(lineStep, name, stepAdded), path, seen.Src)
+	}
+	golden.Check(t, reachGolden, strings.Join(r.lines, token.TextNewline))
+}
+
+// The proof rules follow the calls of a body on their own, so without them only the
+// inferences rest on the files in between.
+func TestUpdatesReachAFileAnalysedAlone(t *testing.T) {
+	root, s := openUntyped(t, inferringConfig())
+	alone, rates := filepath.Join(root.Dir, refundFile), filepath.Join(root.Dir, ratesFile)
+	analysed(t, root.Dir, s, []string{alone}, map[string]string{})
+	seen, err := s.Inspect(rates)
+	if err != nil {
+		t.Fatal(err)
+	}
+	body := bodiesOf(seen)[0].span
+	change, err := s.Set(rates, seen.Src[:body.Start]+editsOf(t)[0]+seen.Src[body.End:])
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Contains(change.Files, alone) {
+		t.Errorf(errUnnamed, change.Files, alone)
+	}
+}
+
+func TestAChainOfFilesIsReachedInOnePass(t *testing.T) {
+	if reached, looked := session.AsksLookedAt(chainedFiles); reached != chainedFiles || looked > looksPerFile*chainedFiles {
+		t.Errorf(errLooks, chainedFiles, reached, looked)
+	}
+}
+
+func named(tb testing.TB, dir string, files, all []string) string {
+	tb.Helper()
+	if slices.Equal(files, all) {
+		return everyFile
+	}
+	names := make([]string, len(files))
+	for i, path := range files {
+		names[i] = codextest.Rel(tb, dir, path)
+	}
+	return strings.Join(names, separator)
+}
+
 func TestCheckLeavesOutARemovedFile(t *testing.T) {
 	s := open(t, analyzer.Configure(analyzer.DefaultLevel))
 	s.Check(func(string, string, []analyzer.Issue) {
@@ -260,7 +447,7 @@ func TestUpdates(t *testing.T) {
 	report(t, s)
 	var out strings.Builder
 	for _, name := range []string{entityFile, addedFile} {
-		fmt.Fprintf(&out, lineChanged, name, strings.Join(set(t, s, name), separator))
+		fmt.Fprintf(&out, lineChanged, name, strings.Join(set(t, s, name).Classes, separator))
 	}
 	golden.Check(t, editedGolden, out.String()+report(t, s))
 
@@ -270,7 +457,7 @@ func TestUpdates(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		fmt.Fprintf(&out, lineChanged, name, strings.Join(changed, separator))
+		fmt.Fprintf(&out, lineChanged, name, strings.Join(changed.Classes, separator))
 	}
 	golden.Check(t, removed, out.String()+report(t, s))
 }
@@ -339,6 +526,8 @@ func TestMisuse(t *testing.T) {
 	cfg := analyzer.Configure(analyzer.DefaultLevel)
 	cfg.Load = func(string) analyzer.Input { return analyzer.Input{} }
 	_, load := session.Open(located(t), cfg)
+	cfg.Load, cfg.Asked = nil, func(string, string) {}
+	_, asked := session.Open(located(t), cfg)
 	s := open(t, analyzer.Configure(analyzer.DefaultLevel))
 	_, relativeSet := s.Set(entityFile, token.TextNone)
 	_, relativeRemove := s.Remove(entityFile)
@@ -351,6 +540,7 @@ func TestMisuse(t *testing.T) {
 		named     string
 	}{
 		{load, session.ErrLoad, at(t, token.TextNone)},
+		{asked, session.ErrLoad, at(t, token.TextNone)},
 		{relativeSet, session.ErrNotAbsolute, entityFile},
 		{relativeRemove, session.ErrNotAbsolute, entityFile},
 		{absent, fs.ErrNotExist, missing.Dir},

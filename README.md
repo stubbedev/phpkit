@@ -105,11 +105,11 @@ When a file changes, `Set` gives it its new source, and `Remove` drops a
 deleted one:
 
 ```go
-changed, err := s.Set(path, src)
+change, err := s.Set(path, src)
 if err != nil {
 	return err
 }
-fmt.Println("reanalyze users of", changed)
+fmt.Println("reanalyze users of", change.Classes)
 ```
 
 - `Config.Analysed` picks the files to analyze, by default those outside
@@ -129,10 +129,13 @@ fmt.Println("reanalyze users of", changed)
   the session.
 - A session reads Composer's rules and the frameworks' configuration once. Open
   the project again when they change.
-- `Config.Load` cannot be set. With `FeatureInferUndeclared` a session gives
-  the analyzers the bodies of the analyzed files itself.
-- With that feature a new body in one file can change issues in any other. The
-  classes `Set` and `Remove` return do not tell which: analyze all files again.
+- `Config.Load` and `Config.Asked` cannot be set. With `FeatureInferUndeclared` a
+  session gives the analyzers the bodies of the analyzed files itself.
+- With that feature a new body in one file can change issues in others.
+  `Change.Files` names the files to analyze again, the changed one among them:
+  those whose analysis rests on its bodies, or all when it declares something
+  else than before. A file is not named again before it was analyzed again, so
+  keep the names until then. Without the feature it is empty.
 
 `all.Plugins()` holds every plugin. Each applies to the projects whose Composer
 packages it names; `Always()` applies one regardless, for example to a WordPress
@@ -679,8 +682,9 @@ for _, issue := range a.File(analyzer.Input{Tree: tree, Src: src, Names: resolve
   not for a method that a subclass may override. Bodies in other files are read
   when `Config.Load` gives them. The first run over code without types takes
   about twice the work; analyzers of the same codebase share what is found until
-  a file changes. What `Reflection`, `unserialize` and `PDO::FETCH_CLASS` write
-  into private properties is not seen.
+  a file changes. `Config.Asked` is told which files the analysis of a file rests
+  on. What `Reflection`, `unserialize` and `PDO::FETCH_CLASS` write into private
+  properties is not seen.
 - `Config.EnableStrictRules` turns on the codes that match phpstan-strict-rules,
   and `Config.EnablePsalmRules` those only Psalm has, such as missing types on
   closures. No level includes either.

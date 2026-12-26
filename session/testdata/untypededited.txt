@@ -12,7 +12,16 @@ src/Basket.php:31:5 missing-return-type Shop\Basket::total has no return type
 src/Basket.php:36:5 missing-return-type Shop\Basket::given has no return type
 src/Basket.php:41:5 missing-parameter-type Shop\Basket::down has parameter $left with no type
 src/Basket.php:41:5 missing-return-type Shop\Basket::down has no return type
+src/Basket.php:25:21 unproven-offset nothing shows that the offset int exists on list<__benevolent<(lowercase-string&non-falsy-string)|null>>
+src/Basket.php:25:13 unproven-operand nothing shows that + can be applied to __benevolent<float|int> and __benevolent<(lowercase-string&non-falsy-string)|null>
+src/Basket.php:43:16 unproven-operand nothing shows that > can compare mixed with 0
 src/Basket.php:43:47 invalid-operand - on mixed and 1
+src/Counts.php:14 $this->rate = rate() => int
+src/Counts.php:7:13 missing-property-type property Shop\Till::$count has no type
+src/Counts.php:9:13 missing-property-type property Shop\Till::$rate has no type
+src/Counts.php:11:5 missing-return-type Shop\Till::counted has no return type
+src/Counts.php:13:9 possible-integer-overflow int + 1 can leave the integer range and become a float
+src/Lone.php:7:5 missing-return-type Shop\Lone::name has no return type
 src/Order.php:9 $basket = (new Basket())->add(new Price(2))->add(new Price(3)) => Shop\Basket
 src/Order.php:10 $total = $basket->total() => __benevolent<float|int|null>
 src/Order.php:11 $given = $basket->given() => mixed
@@ -24,3 +33,28 @@ src/Price.php:7:13 missing-property-type property Shop\Price::$amount has no typ
 src/Price.php:14:5 missing-return-type Shop\Price::amount has no return type
 src/Price.php:19:5 missing-parameter-type Shop\Price::up has parameter $left with no type
 src/Price.php:19:5 missing-return-type Shop\Price::up has no return type
+src/Shift.php:9 $counted = $till->counted() => int
+src/Shift.php:10 $rate = $till->rate() => __benevolent<int|null>
+src/Shift.php:15 $open = $till->isOpen() => bool
+src/Shift.php:7:5 missing-return-type Shop\Shift::end has no return type
+src/Till.php:18 $this->open = false => false
+src/Till.php:9:13 missing-property-type property Shop\Till::$open has no type
+src/Till.php:11:5 missing-return-type Shop\Till::rate has no return type
+src/Till.php:16:5 missing-return-type Shop\Till::close has no return type
+src/Till.php:21:5 missing-return-type Shop\Till::isOpen has no return type
+src/charging.php:7:5 uncaught-error DivisionByZeroError can be thrown here, and nothing catches or declares it
+src/functions.php:5:1 missing-parameter-type Shop\rounded has parameter $sum with no type
+src/functions.php:5:1 missing-return-type Shop\rounded has no return type
+src/functions.php:10:1 missing-parameter-type Shop\priced has parameter $sum with no type
+src/functions.php:10:1 missing-return-type Shop\priced has no return type
+src/functions.php:12:22 unproven-operand nothing shows that > can compare mixed with 0
+src/functions.php:15:1 missing-return-type Shop\doubled has no return type
+src/functions.php:17:12 possible-integer-overflow int * 2 can leave the integer range and become a float
+src/rates.php:5:1 missing-return-type Shop\rate has no return type
+src/refund.php:6 $due = doubled() => int
+src/refund.php:5:1 uncaught-error DivisionByZeroError can be thrown here, and nothing catches or declares it
+src/report.php:5 $rounded = rounded(2) => __benevolent<(lowercase-string&non-falsy-string)|null>
+src/report.php:6 $ended = (new Shift())->end(new Till()) => __benevolent<int|null>
+src/report.php:7 $name = (new Lone())->name() => literal-string&lowercase-string&non-falsy-string
+src/report.php:8:1 uncaught-error DivisionByZeroError can be thrown here, and nothing catches or declares it
+src/settling.php:7:10 uncaught-error DivisionByZeroError can be thrown here, and nothing catches or declares it
