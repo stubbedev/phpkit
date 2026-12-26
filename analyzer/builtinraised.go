@@ -372,7 +372,11 @@ func (a *Analyzer) raisedByCalled(d declared, args []argument, at ast.Span) {
 }
 
 func (a *Analyzer) raisedByMethod(look codex.Lookup, args []argument, at ast.Span) {
-	a.raised(subject{class: look.Declaring().Name(), name: look.Name()}, a.thrownCall(look.Member(), args), at)
+	a.raised(calledMethod(look), a.thrownCall(look.Member(), args), at)
+}
+
+func calledMethod(look codex.Lookup) subject {
+	return subject{class: look.Declaring().Name(), name: look.Name()}
 }
 
 func (a *Analyzer) raised(by subject, c thrownCall, at ast.Span) {
@@ -416,7 +420,7 @@ func (a *Analyzer) thrownOr(m codex.Member, class string) types.Type {
 
 func (a *Analyzer) raisedByValue(by subject, c thrownCall) types.Type {
 	accepting, ok := codex.Accepting(by.class, by.name)
-	if !ok || stated(accepting) && c.passes(func(c thrownCall) bool { return c.accepted(accepting) }) {
+	if !ok || c.meets(accepting) {
 		return types.Type{}
 	}
 	return a.thrownOr(accepting, token.TextValueError)
@@ -451,6 +455,32 @@ func definesFirst(c thrownCall) bool {
 
 // stated tells whether the builtin accepts some values and not only fails for
 // reasons its arguments do not show.
+func (c thrownCall) meets(accepting codex.Member) bool {
+	return stated(accepting) && c.passes(func(c thrownCall) bool { return c.accepted(accepting) })
+}
+
+func (c thrownCall) withoutRefusals(by subject, declared types.Type) types.Type {
+	accepting, ok := codex.Accepting(by.class, by.name)
+	if declared.IsNil() || !ok || !statedWholly(accepting) || !c.meets(accepting) {
+		return declared
+	}
+	refusal := c.from.thrownOr(accepting, token.TextValueError)
+	left := c.from.filter(declared, func(atom types.Type) bool { return !c.from.check.Contains(refusal, atom) })
+	if left.Kind() == types.KindNever {
+		return types.Type{}
+	}
+	return left
+}
+
+func statedWholly(accepting codex.Member) bool {
+	for p := range accepting.Params() {
+		if p.DocType().IsNil() {
+			return false
+		}
+	}
+	return true
+}
+
 func stated(accepting codex.Member) bool {
 	for p := range accepting.Params() {
 		if !p.DocType().IsNil() || !p.Native().IsNil() {

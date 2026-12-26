@@ -104,7 +104,7 @@ func (a *Analyzer) thrownByBuiltin(fn codex.Member, c thrownCall) (thrown types.
 	if c.passes(safeCalls[fn.Name()]) {
 		return types.Type{}, thrownDirectly, true
 	}
-	c.declared = a.thrownType(fn)
+	c.declared = c.withoutRefusals(subject{name: fn.Name()}, a.thrownType(fn))
 	if throws, ok := builtinThrows[fn.Name()]; ok {
 		return throws(c), thrownDirectly, true
 	}
@@ -640,18 +640,25 @@ var reflectionInvokers = [...]signatureKey{
 func (a *Analyzer) builtinMethodThrows(look codex.Lookup, args []argument, at ast.Span) {
 	a.raisedByMethod(look, args, at)
 	c := a.thrownCall(look.Member(), args)
+	switch thrown, origin, known := a.thrownByMethod(look, c); {
+	case !thrown.IsNil():
+		a.throwsType(thrown, origin, at)
+	case !known:
+		a.throwsAnything()
+	}
+}
+
+func (a *Analyzer) thrownByMethod(look codex.Lookup, c thrownCall) (thrown types.Type, origin throwOrigin, known bool) {
 	if c.passes(safeMemberCall(look)) {
-		return
+		return types.Type{}, thrownDirectly, true
 	}
 	if throws, ok := builtinMemberThrow(look); ok {
-		a.extensionThrows(throws, c, at)
-		return
+		return throws(c), thrownDirectly, true
 	}
 	if slices.Contains(reflectionInvokers[:], signatureKey{look.Declaring().Name(), look.Name()}) {
-		a.throwsAnything()
-		return
+		return types.Type{}, thrownDirectly, false
 	}
-	a.declaredThrows(look.Member().Code(), at)
+	return c.withoutRefusals(calledMethod(look), a.thrownType(look.Member())), thrownTagged, tagged(look.Member().Code())
 }
 
 func (a *Analyzer) extensionThrows(throws builtinThrow, c thrownCall, at ast.Span) {

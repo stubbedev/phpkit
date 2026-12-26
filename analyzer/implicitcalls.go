@@ -173,6 +173,14 @@ func (a *Analyzer) methodThrows(object types.Type, method string, at ast.Span) {
 }
 
 func (a *Analyzer) eachMethod(object types.Type, method string, visit func(k codex.Class, look codex.Lookup)) {
+	a.eachReceived(object, method, func(k codex.Class, look codex.Lookup) {
+		if !a.cb.Builtin(look.Member().File()) {
+			visit(k, look)
+		}
+	})
+}
+
+func (a *Analyzer) eachReceived(object types.Type, method string, visit func(k codex.Class, look codex.Lookup)) {
 	if object.IsNil() {
 		return
 	}
@@ -187,7 +195,7 @@ func (a *Analyzer) eachMethod(object types.Type, method string, visit func(k cod
 		if !ok {
 			continue
 		}
-		if look, ok := k.Method(method); ok && !a.cb.Builtin(look.Member().File()) {
+		if look, ok := k.Method(method); ok {
 			visit(k, look)
 		}
 	}

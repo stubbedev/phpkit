@@ -317,36 +317,62 @@ func (w *leakWalk) errors(t types.Type) {
 }
 
 func (w *leakWalk) raised(e ast.Expr) {
-	call, ok := ast.As[ast.Call](e)
-	if !ok {
+	switch e.Kind() {
+	case ast.KindCall:
+		call := ast.Narrow[ast.Call](e)
+		if fn, ok := w.functionOf(call); ok {
+			w.raisedBy(subject{name: fn.Name()}, fn, call.Args(), func(c thrownCall) types.Type {
+				thrown, _, _ := w.a.thrownByBuiltin(fn, c)
+				return thrown
+			})
+		}
+	case ast.KindMethodCall:
+		m := ast.Narrow[ast.MethodCall](e)
+		w.eachReceived(w.typeOf(m.Object()), m.Name(), func(look codex.Lookup) { w.raisedByMethod(look, m.Args()) })
+	case ast.KindStaticCall:
+		m := ast.Narrow[ast.StaticCall](e)
+		w.eachReceived(w.referred(m.Class()), m.Name(), func(look codex.Lookup) { w.raisedByMethod(look, m.Args()) })
+	case ast.KindNew:
+		if look, _, ok := w.constructor(e); ok {
+			w.raisedByMethod(look, ast.Narrow[ast.New](e).Args())
+		}
+	}
+}
+
+func (w *leakWalk) raisedByMethod(look codex.Lookup, given ast.ArgList) {
+	w.raisedBy(calledMethod(look), look.Member(), given, func(c thrownCall) types.Type {
+		thrown, _, _ := w.a.thrownByMethod(look, c)
+		return thrown
+	})
+}
+
+func (w *leakWalk) raisedBy(by subject, m codex.Member, given ast.ArgList, thrown func(c thrownCall) types.Type) {
+	if !w.a.cb.Builtin(m.File()) {
 		return
 	}
-	fetch, ok := ast.As[ast.ConstFetch](call.Callee())
-	if !ok {
-		return
-	}
-	fn, _, found := w.a.functionIn(w.src, fetch.Name())
-	if !found || !w.a.cb.Builtin(fn.File()) {
-		return
-	}
-	args, known := w.arguments(call.Args())
+	args, known := w.arguments(given)
 	if !known {
 		return
 	}
+	if args, _, known = w.a.inParameterOrder(m, args); !known {
+		return
+	}
 	c := thrownCall{from: w.a, args: args}
-	w.a.eachRaised(subject{name: fn.Name()}, c, w.errors)
-	thrown, _, _ := w.a.thrownByBuiltin(fn, c)
-	w.errors(thrown)
+	w.a.eachRaised(by, c, w.errors)
+	w.errors(thrown(c))
 }
 
 func (w *leakWalk) arguments(list ast.ArgList) ([]argument, bool) {
 	args := make([]argument, 0, list.Args().Len())
 	for _, arg := range list.Args().All() {
 		t := w.unchecked(arg.Value())
-		if t.IsNil() || !arg.Name().IsNil() || arg.Unpack() {
+		if t.IsNil() || arg.Unpack() {
 			return nil, false
 		}
 		g := argument{valued: documented(t)}
+		if !arg.Name().IsNil() {
+			g.name = arg.Name().Span().Text(w.src.Text)
+		}
 		if arg.Value().Kind() == ast.KindLiteral {
 			g.value = arg.Value()
 		}
@@ -409,11 +435,7 @@ type called struct {
 func (w *leakWalk) eachCalled(e ast.Expr, visit func(called)) {
 	switch e.Kind() {
 	case ast.KindCall:
-		fetch, ok := ast.As[ast.ConstFetch](ast.Narrow[ast.Call](e).Callee())
-		if !ok {
-			return
-		}
-		if fn, _, found := w.a.functionIn(w.src, fetch.Name()); found {
+		if fn, ok := w.functionOf(ast.Narrow[ast.Call](e)); ok {
 			visit(called{throws: fn.Code(), returns: w.a.functionReturnType(fn)})
 		}
 	case ast.KindMethodCall:
@@ -423,26 +445,44 @@ func (w *leakWalk) eachCalled(e ast.Expr, visit func(called)) {
 		m := ast.Narrow[ast.StaticCall](e)
 		w.eachMethod(w.referred(m.Class()), m.Name(), visit)
 	case ast.KindNew:
-		object := w.typeOf(e)
-		if object.IsNil() {
-			return
-		}
-		if k, ok := w.a.classNamed(object.Class()); ok {
-			if look, ok := k.Method(token.TextConstructor); ok {
-				visit(called{throws: w.a.inheritedThrows(look), returns: object})
-			}
+		if look, object, ok := w.constructor(e); ok {
+			visit(called{throws: w.a.inheritedThrows(look), returns: object})
 		}
 	}
 }
 
-func (w *leakWalk) eachMethod(object types.Type, name ast.Expr, visit func(called)) {
-	method, named := codex.MemberName(name, w.src.Text)
-	if !named || object.IsNil() {
-		return
+func (w *leakWalk) functionOf(call ast.Call) (codex.Member, bool) {
+	fetch, ok := ast.As[ast.ConstFetch](call.Callee())
+	if !ok {
+		return codex.Member{}, false
 	}
-	w.a.eachMethod(object, method, func(_ codex.Class, look codex.Lookup) {
+	fn, _, found := w.a.functionIn(w.src, fetch.Name())
+	return fn, found
+}
+
+func (w *leakWalk) constructor(e ast.Expr) (look codex.Lookup, object types.Type, ok bool) {
+	object = w.typeOf(e)
+	if object.IsNil() {
+		return codex.Lookup{}, object, false
+	}
+	k, ok := w.a.classNamed(object.Class())
+	if !ok {
+		return codex.Lookup{}, object, false
+	}
+	look, ok = k.Method(token.TextConstructor)
+	return look, object, ok
+}
+
+func (w *leakWalk) eachMethod(object types.Type, name ast.Expr, visit func(called)) {
+	w.eachReceived(object, name, func(look codex.Lookup) {
 		visit(called{throws: w.a.inheritedThrows(look), returns: w.a.memberType(look)})
 	})
+}
+
+func (w *leakWalk) eachReceived(object types.Type, name ast.Expr, visit func(codex.Lookup)) {
+	if method, named := codex.MemberName(name, w.src.Text); named {
+		w.a.eachReceived(object, method, func(_ codex.Class, look codex.Lookup) { visit(look) })
+	}
 }
 
 func (w *leakWalk) eachProperty(p ast.PropertyFetch, visit func(codex.Lookup)) {

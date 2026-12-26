@@ -881,6 +881,37 @@ leakedbybuiltins.php:14:38 uncaught-error ValueError can be thrown here, and not
 leakedbybuiltins.php:16:43 uncaught-error Error can be thrown here, and nothing catches or declares it
 leakedbybuiltins.php:17:38 uncaught-error Error can be thrown here, and nothing catches or declares it
 leakedbybuiltins.php:32:76 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+leakedbymethods.php:7:56 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+leakedbymethods.php:7:69 invalid-argument argument $length of Random\Randomizer::getBytes expects int<1, max>, int given
+leakedbymethods.php:8:52 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+leakedbymethods.php:10:46 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+leakedbymethods.php:10:75 invalid-argument argument $length of Random\Randomizer::getBytes expects int<1, max>, int given
+leakedbymethods.php:11:44 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+leakedbymethods.php:13:74 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+leakedbymethods.php:13:87 invalid-argument argument $length of Random\Randomizer::getBytes expects int<1, max>, int given
+leakedbymethods.php:14:49 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+leakedbymethods.php:16:1 missing-type-arguments LeakedByMethods\sized return type with generic SplFixedArray but no type arguments
+leakedbymethods.php:16:49 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+leakedbymethods.php:17:1 missing-type-arguments LeakedByMethods\usesSized return type with generic SplFixedArray but no type arguments
+leakedbymethods.php:17:47 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+leakedbymethods.php:19:41 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+leakedbymethods.php:20:39 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+leakedbymethods.php:23:1 missing-iterable-value-type LeakedByMethods\picked has parameter $items with no value type in iterable type array
+leakedbymethods.php:23:55 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+leakedbymethods.php:23:89 invalid-argument argument $array of Random\Randomizer::pickArrayKeys expects non-empty-array, array given
+leakedbymethods.php:23:97 invalid-argument argument $num of Random\Randomizer::pickArrayKeys expects int<1, max>, int given
+leakedbymethods.php:25:39 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+leakedbymethods.php:31:51 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+leakedbymethods.php:31:79 invalid-argument argument $length of Random\Randomizer::getBytes expects int<1, max>, int given
+leakedbymethods.php:32:58 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+leakedbymethods.php:32:93 invalid-argument argument $length of Random\Randomizer::getBytes expects int<1, max>, int given
+leakedbymethods.php:34:38 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+leakedbymethods.php:35:38 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+leakedbymethods.php:37:1 missing-template-parameter SplFixedArray is generic but its type arguments are not given
+leakedbymethods.php:39:43 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+leakedbymethods.php:41:39 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+leakedbymethods.php:56:29 invalid-argument argument $length of Random\Randomizer::getBytes expects int<1, max>, int given
+leakedbymethods.php:64:72 invalid-argument argument $length of Random\Randomizer::getBytes expects int<1, max>, int given
 leakedthrowables.php:4:42 missing-throws-docblock LeakedThrowables\rethrows can throw Throwable, which it does not declare
 leakedthrowables.php:5:33 uncaught-error Error can be thrown here, and nothing catches or declares it
 leakedthrowables.php:14:13 missing-throws-docblock LeakedThrowables\Held::check can throw Throwable, which it does not declare

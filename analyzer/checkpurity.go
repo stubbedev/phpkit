@@ -342,7 +342,7 @@ func (a *Analyzer) overridePurity(o *overriding) {
 	for k, look := range a.overridden(o.k, o.look.Name()) {
 		if pure, _ := a.purityOf(look.Member(), k); pure || conditional(look.Member()) {
 			who := subject{class: o.k.Name(), name: o.look.Name()}
-			a.breach(ImpureOverride, o.head, msgImpureOverride, who, subject{class: look.Declaring().Name(), name: look.Name()})
+			a.breach(ImpureOverride, o.head, msgImpureOverride, who, calledMethod(look))
 			return
 		}
 	}
