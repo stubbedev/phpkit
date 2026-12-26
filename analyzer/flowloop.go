@@ -29,7 +29,7 @@ type exit struct {
 	key      valued
 	value    valued
 	iterated types.Type
-	added    []string
+	added    []aliasedObject
 	some     handling
 	whole    handling
 	bound    handling

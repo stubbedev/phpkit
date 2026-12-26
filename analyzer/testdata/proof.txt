@@ -805,6 +805,12 @@ integerresults.php:5:44 possible-integer-overflow array_sum of array<int<0, max>
 integerresults.php:7:39 possible-integer-overflow array_sum of array{int, int} can leave the integer range and become a float
 integerresults.php:9:42 possible-integer-overflow array_product of list<int> can leave the integer range and become a float
 integerresults.php:10:41 possible-integer-overflow abs of int can leave the integer range and become a float
+itemsbykey.php:20:169 missing-throws-docblock ItemsByKey\appended can throw Exception, which it does not declare
+itemsbykey.php:22:177 missing-throws-docblock ItemsByKey\appendedOtherWay can throw Exception, which it does not declare
+itemsbykey.php:24:181 missing-throws-docblock ItemsByKey\appendedByKeys can throw Exception, which it does not declare
+itemsbykey.php:26:189 missing-throws-docblock ItemsByKey\appendedTwice can throw Exception, which it does not declare
+itemsbykey.php:32:186 missing-throws-docblock ItemsByKey\sortedThenAll can throw Exception, which it does not declare
+itemsbykey.php:38:80 overwritten-assignment value assigned to $all[] is overwritten before it is read
 keptgenerators.php:27:93 missing-throws-docblock KeptGenerators\Holder::appended can throw Exception, which it does not declare
 keptgenerators.php:28:109 missing-throws-docblock KeptGenerators\Holder::stored can throw Exception, which it does not declare
 keptgenerators.php:29:126 missing-throws-docblock KeptGenerators\Holder::replaced can throw Exception, which it does not declare

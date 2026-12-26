@@ -585,32 +585,39 @@ func (s *scope) spentSurely(key string) handling {
 	return spent
 }
 
-func (s *scope) appendAdded(added []string, name string) []string {
+func (s *scope) appendAdded(added []aliasedObject, name string) []aliasedObject {
 	edges := s.pushAliases()
 	for _, e := range edges {
-		if to, ok := e.across(name); ok && !e.doubtful() && strings.HasSuffix(to, itemSuffix) {
-			added = append(added, to)
+		if to, ok := e.across(name); ok && !e.apart && strings.HasSuffix(to, itemSuffix) {
+			added = append(added, aliasedObject{key: to, aliasTrust: e.aliasTrust})
 		}
 	}
 	s.popAliases(edges)
 	return added
 }
 
-func (s *scope) itemsKept(items, holders, added []string) {
+func (s *scope) itemsKept(items, holders []string, added []aliasedObject) {
 	var sharingBuf, keptBuf [aliasBuffer]string
 	kept := keptBuf[:0]
+	keep := func(key string) {
+		key = s.throughout(key, func(item string) (string, bool) { return everyItem, !literalItem(item) })
+		holds := func(known string) bool { return mayHoldOne(key, known) }
+		if !slices.Contains(kept, key) && !slices.ContainsFunc(items, holds) && !slices.ContainsFunc(holders, holds) {
+			kept = append(kept, key)
+		}
+	}
+	for _, to := range added {
+		keep(to.key)
+	}
 	for _, item := range items {
 		for _, key := range s.appendSharing(sharingBuf[:0], item) {
-			key = s.throughout(key, func(item string) (string, bool) { return everyItem, !literalItem(item) })
-			holds := func(known string) bool { return mayHoldOne(key, known) }
-			if !slices.Contains(kept, key) && !slices.ContainsFunc(items, holds) && !slices.ContainsFunc(holders, holds) {
-				kept = append(kept, key)
-			}
+			keep(key)
 		}
 	}
 	for _, key := range kept {
+		surely := slices.ContainsFunc(added, func(to aliasedObject) bool { return to.key == key && !to.partly })
 		for _, held := range holders {
-			if slices.Contains(added, key) {
+			if surely {
 				s.repeatHeld(held, key)
 			}
 			s.tie(held, key, false)
