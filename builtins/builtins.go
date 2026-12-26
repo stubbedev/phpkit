@@ -26,9 +26,9 @@ const (
 	UnknownDefault    = "UNKNOWN"
 	Syntax            = token.Latest
 	permanentPath     = stubfile.Dir + "/permanent.txt"
-	permanentClass    = "\nclass "
-	permanentFunction = "\nfunction "
-	permanentConstant = "\nconstant "
+	permanentClass    = "class "
+	permanentFunction = "function "
+	permanentConstant = "constant "
 	extensionsGlob    = stubfile.Dir + "/extensions/*.php.gz"
 	reflectionPath    = stubfile.Dir + "/" + stubfile.Reflection
 	errParse          = "parsing the embedded PHP %s %s: %v"
@@ -68,7 +68,7 @@ var permanent = sync.OnceValue(func() string {
 	if err != nil {
 		panic(fmt.Sprintf(errRead, Syntax, err))
 	}
-	return token.TextNewline + string(text)
+	return string(text)
 })
 
 // PermanentClass reports whether every PHP that has the class was built with it,
@@ -85,7 +85,20 @@ func PermanentFunction(name string) bool {
 func PermanentConstant(name string) bool { return isPermanent(permanentConstant, name) }
 
 func isPermanent(kind, name string) bool {
-	return strings.Contains(permanent(), kind+name+token.TextNewline)
+	wanted, sorted := kind+name, permanent()
+	for sorted != token.TextNone {
+		start := strings.LastIndexByte(sorted[:len(sorted)/2], token.CharNewline) + 1
+		end := start + strings.IndexByte(sorted[start:], token.CharNewline)
+		switch strings.Compare(wanted, sorted[start:end]) {
+		case 0:
+			return true
+		case -1:
+			sorted = sorted[:start]
+		default:
+			sorted = sorted[end+1:]
+		}
+	}
+	return false
 }
 
 func read(v token.Version, extensions ...string) string {
