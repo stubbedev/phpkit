@@ -1698,15 +1698,14 @@ func (a *Analyzer) eitherFailed(b ast.Binary, s *scope, truthy bool) {
 	a.narrow(first, ran, !truthy)
 	for at := len(a.connected) - 1; at > from; at-- {
 		link := a.connected[at]
-		next := a.clone(ran)
-		a.rerun(link.Right(), next)
-		a.narrow(link.Right(), next, !truthy)
+		right := a.operandRun(link.Right(), ran)
+		ran = a.clone(right.after)
+		a.narrow(link.Right(), ran, !truthy)
 		a.disjuncts++
-		a.joinFailed(link, s, short, ran, truthy)
+		a.joinFailed(link, s, short, right, truthy)
 		a.disjuncts--
-		ran = next
 	}
-	a.joinFailed(b, s, short, ran, truthy)
+	a.joinFailed(b, s, short, a.operandRun(b.Right(), ran), truthy)
 	a.connected = a.connected[:from]
 	a.replace(s, short)
 }
@@ -1723,10 +1722,20 @@ func (a *Analyzer) chain(b ast.Binary) ast.Expr {
 	}
 }
 
-func (a *Analyzer) joinFailed(b ast.Binary, s, short, both *scope, truthy bool) {
-	failed := a.clone(both)
+type operandRun struct {
+	before *scope
+	after  *scope
+	truth  decision
+}
+
+func (a *Analyzer) operandRun(operand ast.Expr, s *scope) operandRun {
+	before := a.clone(s)
+	return operandRun{before: before, after: s, truth: a.rerun(operand, s)}
+}
+
+func (a *Analyzer) joinFailed(b ast.Binary, s, short *scope, right operandRun, truthy bool) {
+	failed, both, settled := right.before, right.after, right.truth
 	held, identifies := a.identified(b.Left(), !truthy, failed, short)
-	settled := a.rerun(b.Right(), both)
 	excluded := settled.truth == ordered(!truthy, truthy)
 	a.narrow(b.Right(), both, truthy)
 	both.vars.drop(pathVariable, func(v *variable) bool {

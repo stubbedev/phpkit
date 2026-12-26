@@ -5260,6 +5260,19 @@ opencompounds.php:209:22 unused-local-parameter OpenCompounds\f69 never uses its
 opencompounds.php:212:35 invalid-offset-write offset int cannot be written to iterable<int>|T
 opencompounds.php:212:35 mixed-array-access offset int accessed on mixed
 opencompounds.php:212:35 invalid-operand - on mixed and 1
+operandsonce.php:12:43 impossible-condition is_string($row['n']) is always false
+operandsonce.php:12:22 impossible-condition is_int($row['k']) && is_string($row['n']) && $x === 2 is always false
+operandsonce.php:13:14 invalid-argument argument $given of OperandsOnce\told expects object, array{1|3} given
+operandsonce.php:20:55 impossible-condition is_string($row['n']) is always false
+operandsonce.php:20:34 impossible-condition is_int($row['k']) && is_string($row['n']) && $x === 2 is always false
+operandsonce.php:21:14 invalid-argument argument $given of OperandsOnce\told expects object, array{1|3} given
+operandsonce.php:28:45 impossible-condition is_string($row['n']) is always false
+operandsonce.php:28:22 redundant-condition !is_int($row['k']) || !is_string($row['n']) is always true
+operandsonce.php:28:22 redundant-condition !is_int($row['k']) || !is_string($row['n']) || $x !== 2 is always true
+operandsonce.php:31:10 invalid-argument argument $given of OperandsOnce\told expects object, array{1|3} given
+operandsonce.php:37:43 redundant-condition is_int($row['n']) is always true
+operandsonce.php:37:43 redundant-condition is_int($row['n']) is always true
+operandsonce.php:38:14 invalid-argument argument $given of OperandsOnce\told expects object, array{1|2|3} given
 optionalcallables.php:14:29 unused-local-parameter Optionalcallables\a never uses its parameter $callback
 optionalcallables.php:14:40 unused-local-parameter Optionalcallables\a never uses its parameter $default
 optionalcallables.php:24:29 unused-local-parameter Optionalcallables\b never uses its parameter $callback
