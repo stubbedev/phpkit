@@ -87,6 +87,7 @@ const (
 	errStraight     = "%d repetitions look at %d %s, %d at %d"
 	errUnsought     = "%d repetitions look at only %d %s, want %d for each"
 	errUnthrown     = "after %d clauses %d declared exceptions are never thrown, want %s"
+	errTables       = "%d tables of references are not given back"
 	errChunks       = "%d chunks of variables are not given back"
 	errTree         = "%s: the tree of a file is held on to after its analysis"
 	errNested       = "%d levels read the innermost call %d times, want 1 to %d"
@@ -473,12 +474,15 @@ func bodyFile(t *testing.T, source string) (*analyzer.Analyzer, analyzer.Input) 
 	return growingWith(t, cfg, source, token.TextNone)
 }
 
-func TestChunksOfVariablesComeBack(t *testing.T) {
+func TestWhatScopesHoldComesBack(t *testing.T) {
 	for _, c := range casefile.Fixed(t, bodyCases, 2) {
 		t.Run(c[0], func(t *testing.T) {
 			a, in := bodyFile(t, c[1])
 			if lost := a.ChunksLost(in); lost != 0 {
 				t.Errorf(errChunks, lost)
+			}
+			if lost := a.ReferencesLost(in); lost != 0 {
+				t.Errorf(errTables, lost)
 			}
 		})
 	}

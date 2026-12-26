@@ -38,18 +38,33 @@ func (a *Analyzer) TypesMade() int { return a.arena.Len() }
 
 func CompareVersions(x, y string) int { return compareVersions(x, y) }
 
-// ChunksLost tells how many chunks an analyzer does not get back from the
-// scopes of a file it analyses once more.
+const pooled = 64
+
+// ChunksLost tells how many of the chunks an analyzer is given it does not get
+// back from the scopes of a file.
 func (a *Analyzer) ChunksLost(in Input) int {
+	return lost(a, in, &a.chunks.spare, func() *variableChunk { return &variableChunk{} })
+}
+
+// ReferencesLost is ChunksLost for the tables of references.
+func (a *Analyzer) ReferencesLost(in Input) int {
+	return lost(a, in, &a.references.spare, func() *referenceTable { return &referenceTable{pool: &a.references} })
+}
+
+func lost[T comparable](a *Analyzer, in Input, pool *[]T, fresh func() T) int {
+	var given [pooled]T
+	for i := range given {
+		given[i] = fresh()
+	}
+	*pool = append(*pool, given[:]...)
 	a.File(in)
-	spare := slices.Clone(a.chunks.spare)
-	a.File(in)
-	for _, c := range a.chunks.spare {
-		if at := slices.Index(spare, c); at != missing {
-			spare = slices.Delete(spare, at, at+1)
+	missed := 0
+	for _, g := range given {
+		if !slices.Contains(*pool, g) {
+			missed++
 		}
 	}
-	return len(spare)
+	return missed
 }
 
 const (

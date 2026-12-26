@@ -16,3 +16,4 @@ jumps `<?php function g(int $x): int { return $x; } function f(int $n): void { $
 forgotten `<?php class A { public int $n = 1; public function g(): bool { $this->n++; return $this->n > 1; } } function f(A $o): void { echo $o->n === 1 && $o->g(); echo $o->n === 2 && $o->g(); echo $o->n === 3 && $o->g(); }`
 toplevel `<?php $n = 1; again: $n = $n + 1; if ($n < 3) { goto again; } echo $n;`
 anonymous `<?php function f(): object { return new class { public int $n = 1; }; }`
+items `<?php function g(): void { throw new Exception; } function f(int $n): array { $a = ['k' => 1, 'l' => 2]; $r = &$a['k']; $s = &$a['l']; try { if ($n > 1) { $r = 2; unset($s); } else { $s = &$r; } g(); $r = 3; } catch (Exception $e) { $t = &$a['l']; $t = 4; } finally { $r = $n; } return $a; }`
