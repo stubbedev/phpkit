@@ -65,6 +65,37 @@ func (a *Analyzer) statedCallback(c callee, param string, declared, given types.
 	return a.arena.Import(stated)
 }
 
+func (a *Analyzer) statedOpaquely(c callee, param string, declared types.Type) types.Type {
+	if !a.builtin(c) || !a.anyOf(declared, opaqueCallable) {
+		return types.Type{}
+	}
+	stated := statedType(builtinMethod{c.subject.class, c.subject.name}, param)
+	if stated.IsNil() {
+		return stated
+	}
+	return a.arena.Import(stated)
+}
+
+func (a *Analyzer) shortCallback(passed Issue) {
+	sent, given := passed.types[0], passed.types[1]
+	if sent.Kind() != types.KindCallable || given.Kind() != types.KindCallable || !given.HasSignature() || given.Len() >= sentTo(sent) {
+		return
+	}
+	params := make([]types.Type, sent.Len())
+	for i := range params {
+		if params[i] = sent.At(i); i < given.Len() {
+			params[i] = a.arena.Param(types.ParamSpec{Type: given.At(i).ParamType()})
+		}
+	}
+	passed.types[0] = a.arena.Callable(types.CallableSpec{Signature: true, Params: params, Return: sent.Return()})
+	code, rejected := a.argumentCode(passed.types[0], given)
+	if !rejected {
+		return
+	}
+	passed.Code = code
+	a.report(passed)
+}
+
 func (a *Analyzer) leavesUnstated(declared, given types.Type) bool {
 	if a.allOf(declared, isArray) && a.allOf(given, isArray) {
 		_, item := a.keyValue(declared)

@@ -1423,6 +1423,7 @@ spreadarguments.php:32:53 invalid-argument argument $a of SpreadArguments\two ex
 statedcallbacks.php:10:47 unproven-call nothing shows that ob_start accepts these arguments
 statedcallbacks.php:11:49 unproven-call nothing shows that ob_start accepts these arguments
 statedcallbacks.php:12:36 unproven-call nothing shows that ob_start accepts these arguments
+statedcallbacks.php:12:45 too-many-arguments strtoupper expects at most 1 arguments, 2 given
 statedcallbacks.php:13:36 unproven-call nothing shows that ob_start accepts these arguments
 statedcallbacks.php:23:45 unproven-call nothing shows that xml_set_character_data_handler accepts these arguments
 statedcallbacks.php:29:44 unproven-call nothing shows that Redis::subscribe accepts these arguments

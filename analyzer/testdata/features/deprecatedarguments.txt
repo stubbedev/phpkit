@@ -36,8 +36,10 @@
 72:9 [8.4, 8.5, 8.6] deprecated-usage xml_set_default_handler() with a string that is not callable is deprecated
 73:9 [8.4, 8.5, 8.6] deprecated-usage xml_set_character_data_handler() with a string that is not callable is deprecated
 74:9 [8.4, 8.5, 8.6] deprecated-usage xml_set_element_handler() with a string that is not callable is deprecated
+74:42 [8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] too-many-arguments strlen expects at most 1 arguments, 3 given
 75:9 [8.4, 8.5, 8.6] deprecated-usage xml_set_element_handler() with a string that is not callable is deprecated
 75:48 [8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] invalid-argument argument $end_handler of xml_set_element_handler expects callable|string|null, false given
+77:42 [8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] too-many-arguments strlen expects at most 1 arguments, 2 given
 83:5 [8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] missing-iterable-value-type Arguments::connections return type with no value type in iterable type array
 86:13 [8.1, 8.2, 8.3, 8.4, 8.5, 8.6] deprecated-usage pg_last_error() without a connection is deprecated
 86:30 [8.1, 8.2, 8.3, 8.4, 8.5, 8.6] deprecated-usage pg_version() without a connection is deprecated

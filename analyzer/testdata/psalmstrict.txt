@@ -314,6 +314,14 @@ filetests.php:12:24 invalid-argument argument $filename of is_readable expects s
 filetests.php:12:5 invalid-return-statement FileTests\readable returns mixed, declared string
 filetests.php:31:21 invalid-argument argument $filename of is_writable expects string, mixed given
 filetests.php:32:9 invalid-return-statement FileTests\joined returns mixed, declared string
+filtercallables.php:7:96 too-many-arguments is_string expects at most 1 arguments, 3 given
+filtercallables.php:10:101 too-many-arguments is_string expects at most 1 arguments, 3 given
+filtercallables.php:14:109 invalid-argument argument $callback of CallbackFilterIterator::__construct expects callable(string, mixed, Iterator<mixed, mixed>): mixed, callable(string): bool given
+filtercallables.php:18:108 invalid-argument argument $callback of CallbackFilterIterator::__construct expects callable(string, int, Iterator<mixed, mixed>): mixed, callable(string, int): bool given
+filtercallables.php:22:140 invalid-argument argument $callback of RecursiveCallbackFilterIterator::__construct expects callable(string, mixed, RecursiveIterator<mixed, mixed>): mixed, callable(string): bool given
+filtercallables.php:25:132 too-many-arguments is_string expects at most 1 arguments, 3 given
+filtercallables.php:40:62 invalid-argument argument $callback of apcu_entry expects callable(string): mixed, callable(): string given
+filtercallables.php:42:55 too-many-arguments time expects at most 0 arguments, 1 given
 forgottengetters.php:61:16 possibly-null-method-call method format() called on PsalmStrict\ForgottenGetters\Style|null, which might be null
 forgottentests.php:7:58 mixed-array-access offset 'a' accessed on mixed
 forgottentests.php:8:78 mixed-array-access offset string accessed on mixed
