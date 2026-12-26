@@ -432,6 +432,11 @@ func (a *Analyzer) raises(raised types.Type, by subject, at ast.Span) {
 		a.unprovenCall(by, at)
 	}
 	a.provenCaught(raised, at)
+	for atom := range raised.Atoms() {
+		if !isWarning(atom) && !a.isError(atom) {
+			a.noteThrow(atom, thrownTagged, at)
+		}
+	}
 }
 
 // definesFirst tells whether a define() cannot find its constant defined

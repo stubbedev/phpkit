@@ -235,12 +235,16 @@ func (a *Analyzer) provenCaught(thrown types.Type, at ast.Span) {
 	if a.flow.unreached || !a.reports(codes(UncaughtError)) {
 		return
 	}
-	failure, asserted := a.arena.Named(token.TextError, types.Exact), a.arena.Named(token.TextAssertionError, types.Exact)
+	asserted := a.arena.Named(token.TextAssertionError, types.Exact)
 	for atom := range thrown.Atoms() {
-		if a.check.Contains(failure, atom) && !a.check.Contains(asserted, atom) && !a.catchesAround(atom) && !a.declaresThrown(atom) && !a.reportedWithin(at, codes(UncaughtError), at) {
+		if a.isError(atom) && !a.check.Contains(asserted, atom) && !a.catchesAround(atom) && !a.declaresThrown(atom) && !a.reportedWithin(at, codes(UncaughtError), at) {
 			a.breach(UncaughtError, at, msgUncaughtError, atom)
 		}
 	}
+}
+
+func (a *Analyzer) isError(thrown types.Type) bool {
+	return a.check.Contains(a.arena.Named(token.TextError, types.Exact), thrown)
 }
 
 func (a *Analyzer) provenCall(c callee, args []argument, matched []pairing, at ast.Span) {

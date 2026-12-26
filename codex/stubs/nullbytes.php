@@ -903,6 +903,27 @@ class XPath
 }
 }
 
+namespace MongoDB\BSON {
+
+class Javascript
+{
+    /** @throws \MongoDB\Driver\Exception\InvalidArgumentException */
+    public function __construct(string $code, $scope) {}
+}
+
+class Regex
+{
+    /** @throws \MongoDB\Driver\Exception\InvalidArgumentException */
+    public function __construct(string $pattern, string $flags) {}
+}
+}
+
+namespace MongoDB\Driver\Monitoring {
+
+/** @throws \MongoDB\Driver\Exception\InvalidArgumentException */
+function mongoc_log($level, string $domain, string $message) {}
+}
+
 namespace Pdo {
 
 class Pgsql
