@@ -513,8 +513,14 @@ func learn(facts []fact, subject string, truthy bool, then, otherwise *scope) []
 // side is one of two joined scopes, seen from what the two do not share.
 type side struct {
 	own, other  *scope
+	chunks      []int
 	kept        []uint8
 	changedOnly bool
+}
+
+// unjoined gives what may join to something else than what is held already.
+func (x side) unjoined() iter.Seq2[int, *variable] {
+	return x.own.vars.among(x.chunks, anyVariable)
 }
 
 func (x side) apart() iter.Seq2[int, *variable] { return x.own.vars.apart(&x.other.vars) }
@@ -538,9 +544,9 @@ type joining struct {
 func (a *Analyzer) pairUp(dst, src *scope) joining {
 	ours, theirs := len(dst.vars.chunks), len(src.vars.chunks)
 	a.keptBits = append(a.keptBits[:0], make([]uint8, ours+theirs)...)
-	j := joining{dst: side{own: dst, other: src, kept: a.keptBits[:ours]}, src: side{own: src, other: dst, kept: a.keptBits[ours:]}, narrows: true}
+	j := joining{dst: side{own: dst, other: src, chunks: a.unjoined, kept: a.keptBits[:ours]}, src: side{own: src, other: dst, chunks: a.unjoined, kept: a.keptBits[ours:]}, narrows: true}
 	differing := 0
-	for i, v := range j.dst.apart() {
+	for i, v := range j.dst.unjoined() {
 		other, ok := j.dst.counterpart(i)
 		if !ok {
 			j.narrows = false
@@ -563,7 +569,7 @@ func (a *Analyzer) pairUp(dst, src *scope) joining {
 			j.src.keep(i)
 		}
 	}
-	for i, v := range j.src.apart() {
+	for i, v := range j.src.unjoined() {
 		j.narrows = j.narrows && (dst.vars.holds(i) || !v.joinsAlone())
 	}
 	many := differing > relatedVariables
@@ -598,7 +604,7 @@ func (a *Analyzer) correlate(facts *factList, x side) {
 	mark := len(a.guards)
 	defer func() { a.guards = a.guards[:mark] }()
 	a.tellers = a.tellers[:0]
-	for i, subject := range x.apart() {
+	for i, subject := range x.unjoined() {
 		theirs, ok := x.counterpart(i)
 		if !ok || subject.maybe || theirs.maybe {
 			continue
@@ -617,9 +623,9 @@ func (a *Analyzer) correlate(facts *factList, x side) {
 			a.guards = append(a.guards, guard{subject.name, only, !subject.path && (fixedScalar(theirs.typ) || types.IsEmptyShape(theirs.typ))})
 		}
 	}
-	a.guardExclusions(x.own, x.other)
+	a.guardExclusions(x)
 	a.guardedFacts(facts, a.guards[mark:], x)
-	if len(a.tellers) == 0 {
+	if len(a.tellers) == 0 || facts.full() {
 		return
 	}
 	for i, v := range x.apart() {
@@ -641,7 +647,7 @@ func (a *Analyzer) correlate(facts *factList, x side) {
 }
 
 func (a *Analyzer) guardedFacts(facts *factList, guards []guard, x side) {
-	if len(guards) == 0 {
+	if len(guards) == 0 || facts.full() {
 		return
 	}
 	for i, v := range x.apart() {
@@ -907,6 +913,7 @@ func (a *Analyzer) absorb(dst, src *scope) {
 		return
 	}
 	dst.vars.unsettle(&src.vars)
+	a.unjoined = dst.vars.unjoined(&src.vars, a.unjoined[:0])
 	a.shareExclusions(dst, src)
 	a.joinReferences(dst, src)
 	dst.setters = a.joinSetters(dst, src)
@@ -920,8 +927,13 @@ func (a *Analyzer) absorb(dst, src *scope) {
 	if !j.narrows {
 		a.relateJoined(j)
 	}
+	for _, k := range a.unjoined {
+		if dst.vars.joinsAgain(&src.vars, k) {
+			a.chunks.join(dst.vars.chunk(k), src.vars.chunk(k))
+		}
+	}
 	doubles := a.doubles
-	for i, v := range j.dst.apart() {
+	for i, v := range j.dst.unjoined() {
 		joined := *v
 		other, ok := j.dst.counterpart(i)
 		switch {
@@ -944,7 +956,7 @@ func (a *Analyzer) absorb(dst, src *scope) {
 			dst.vars.write(i, joined)
 		}
 	}
-	for i, v := range j.src.apart() {
+	for i, v := range j.src.unjoined() {
 		if dst.vars.holds(i) {
 			continue
 		}

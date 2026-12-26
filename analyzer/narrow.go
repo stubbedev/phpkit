@@ -1731,6 +1731,7 @@ func (a *Analyzer) joinFailed(b ast.Binary, s, short, both *scope, truthy bool) 
 	a.keepMaybe(b, s, short, truthy)
 	mark := len(a.learned)
 	if identifies && !short.exited && !both.exited {
+		a.unjoined = short.vars.unjoined(&both.vars, a.unjoined[:0])
 		j := a.pairUp(short, both)
 		a.joinLinks(j)
 		a.swapDoubles(short)

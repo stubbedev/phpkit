@@ -40,12 +40,14 @@ func (v *variable) is(sort variableSort) bool {
 }
 
 // variableChunk holds the variables of a run of numbers. Scopes share one until
-// either writes to it.
+// either writes to it. Joining the chunk it is joined with into it once more
+// changes nothing, and relates none of its variables to others.
 type variableChunk struct {
 	vars    [chunkSize]variable
 	held    [numVariableSorts]uint8
 	settled bool
 	owners  int32
+	joined  *variableChunk
 }
 
 type chunkPool struct{ spare []*variableChunk }
@@ -66,8 +68,22 @@ func (p *chunkPool) leave(c *variableChunk) {
 		return
 	}
 	if c.owners--; c.owners == 0 {
+		p.part(c)
 		p.spare = append(p.spare, c)
 	}
+}
+
+func (p *chunkPool) part(c *variableChunk) {
+	joined := c.joined
+	c.joined = nil
+	p.leave(joined)
+}
+
+// join notes that c is joined with a chunk, unless c is written to again.
+func (p *chunkPool) join(c, with *variableChunk) {
+	with.owners++
+	p.part(c)
+	c.joined = with
 }
 
 // variables are what a scope holds, each at the number its name has.
@@ -101,6 +117,7 @@ func (x *variables) own(k int) *variableChunk {
 	c := x.chunks[k]
 	if c.owners == 1 {
 		c.settled = false
+		x.pool.part(c)
 		return c
 	}
 	own := x.pool.take()
@@ -242,6 +259,42 @@ func (x *variables) apart(y *variables) iter.Seq2[int, *variable] {
 			}
 		}
 	}
+}
+
+// unjoined adds the chunks in which x or y holds what the other does not, but
+// for those that are joined already.
+func (x *variables) unjoined(y *variables, chunks []int) []int {
+	for k := range max(len(x.chunks), len(y.chunks)) {
+		if own, other := x.chunk(k), y.chunk(k); own != other && (own == nil || own.joined == nil || own.joined != other) {
+			chunks = append(chunks, k)
+		}
+	}
+	return chunks
+}
+
+// among gives what x holds in some chunks.
+func (x *variables) among(chunks []int, sort variableSort) iter.Seq2[int, *variable] {
+	return func(yield func(int, *variable) bool) {
+		for _, k := range chunks {
+			if x.chunk(k) != nil && !x.visit(k, sort, yield) {
+				return
+			}
+		}
+	}
+}
+
+// joinsAgain tells whether x and y may turn out joined in a chunk: x surely
+// holds nothing there that y does not hold alike.
+func (x *variables) joinsAgain(y *variables, k int) bool {
+	own, other := x.chunk(k), y.chunk(k)
+	if own == nil || other == nil || own.owners > 1 || own.held[anyVariable]&^other.held[anyVariable] != 0 ||
+		(own.held[markedVariable]|other.held[markedVariable]|own.held[linkedVariable]|other.held[linkedVariable]) != 0 {
+		return false
+	}
+	return x.visit(k, anyVariable, func(i int, v *variable) bool {
+		with := y.at(i)
+		return v.alias == 0 && with.alias == 0 && (v.maybe || !with.maybe && v.valued == with.valued)
+	})
 }
 
 // unsettle parts x from y where what they share does not join to itself.

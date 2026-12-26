@@ -116,9 +116,10 @@ func (a *Analyzer) ruledOut(s *scope, path string, t types.Type) bool {
 	return false
 }
 
-func (a *Analyzer) guardExclusions(own, other *scope) {
-	for _, v := range other.vars.apart(&own.vars) {
-		if v.path && isExclusionKey(v.name) && own.find(v.name) < 0 {
+func (a *Analyzer) guardExclusions(x side) {
+	own, other := x.own, x.other
+	for _, v := range other.vars.among(x.chunks, markedVariable) {
+		if isExclusionKey(v.name) && own.find(v.name) < 0 {
 			a.guards = append(a.guards, guard{subject: exclusionPath(v.name), typ: v.typ})
 		}
 	}
@@ -148,8 +149,8 @@ func (a *Analyzer) shareExclusions(dst, src *scope) {
 }
 
 func (a *Analyzer) takeExclusions(to, from *scope) {
-	for _, v := range from.vars.apart(&to.vars) {
-		if !v.path || !isExclusionKey(v.name) || to.find(v.name) >= 0 {
+	for _, v := range from.vars.among(a.unjoined, markedVariable) {
+		if !isExclusionKey(v.name) || to.find(v.name) >= 0 {
 			continue
 		}
 		if held, ok := a.knownBeside(to, v.name); ok && a.relation(held, v.typ) == types.AlwaysFalsy {

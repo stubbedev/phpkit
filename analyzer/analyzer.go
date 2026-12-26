@@ -173,6 +173,7 @@ type Analyzer struct {
 	calleeWrites     map[calleeKey]calleeWrites
 	methodWriters    writers
 	declaredNames    numbering
+	unjoined         []int
 	paramWrites      map[codex.Param]paramWritten
 	setterUntolds    map[string]codex.BodyFlags
 	setterWalk       setterWalk

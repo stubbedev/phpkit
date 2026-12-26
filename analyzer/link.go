@@ -362,7 +362,7 @@ func (a *Analyzer) joinLinks(j joining) {
 	}
 	dst.linked = true
 	a.marked = append(a.marked[:0], make([]bool, len(dst.vars.names.names))...)
-	for i, v := range j.dst.apart() {
+	for i, v := range j.dst.unjoined() {
 		if v.path {
 			continue
 		}

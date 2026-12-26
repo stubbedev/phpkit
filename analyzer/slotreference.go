@@ -571,7 +571,7 @@ func (a *Analyzer) fixedSlot(at slot) bool {
 
 func (a *Analyzer) joinReferences(dst, src *scope) {
 	joinInto := func(into, from *scope) {
-		for _, v := range from.vars.apart(&into.vars) {
+		for _, v := range from.vars.among(a.unjoined, anyVariable) {
 			if v.alias == 0 || v.path {
 				continue
 			}
