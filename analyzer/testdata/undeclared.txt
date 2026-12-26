@@ -1,3 +1,426 @@
+members.php:22 $unset = $this->unset => mixed
+members.php:23 $set = $this->set => int
+members.php:36 $settled = $this->settled => array{int}
+members.php:38 $swapped = $this->swapped => array{0: int, b: int}
+members.php:40 $popped = array_shift($this->reset) => __benevolent<array{int}|float|int|(literal-string&lowercase-string&non-falsy-string)>
+members.php:41 $reset = $this->reset => array<__benevolent<int<0, max>|(literal-string&lowercase-string&non-falsy-string)>, __benevolent<array{int}|float|int|(literal-string&lowercase-string&non-falsy-string)>>
+members.php:43 $reset = $this->reset => non-empty-array<__benevolent<int<0, max>|(literal-string&lowercase-string&non-falsy-string)>, __benevolent<array{int}|float|int|(literal-string&lowercase-string&non-falsy-string)>>
+members.php:54 static::$late = 'x' => 'x'
+members.php:55 self::$own .= 'x' => lowercase-string&non-falsy-string
+members.php:60 $late = static::$late => mixed
+members.php:61 $own = self::$own => __benevolent<int|(lowercase-string&non-falsy-string)>
+members.php:83 $first = $this->first() => mixed
+members.php:84 $second = $this->second() => mixed
+members.php:85 $shared = $this->shared => mixed
+members.php:95 $this->shared = 'x' => 'x'
+members.php:108 $this->tokens = str_split($code . '1+(2') => non-empty-list<non-empty-string>
+members.php:109 $this->position = 0 => 0
+members.php:110 $tree = $this->sum() => __benevolent<bool|non-empty-list<__benevolent<bool|non-empty-list<__benevolent<bool|non-empty-list|non-empty-string|null>>|non-empty-string|null>>|non-empty-string|null>
+members.php:111 $errors = $this->errors => __benevolent<non-empty-array<__benevolent<int|literal-string>, non-empty-list<literal-string&lowercase-string&non-falsy-string>>|null>
+members.php:112 $position = $this->position => int
+members.php:113 $tokens = $this->tokens => non-empty-list<non-empty-string>
+members.php:114 $depth = $this->depth => int
+members.php:120 $left = $this->unit() => __benevolent<bool|non-empty-list<__benevolent<bool|non-empty-list<__benevolent<bool|non-empty-list|non-empty-string|null>>|non-empty-string|null>>|non-empty-string|null>
+members.php:122 $left = ['+', $left, $this->unit()] => array{'+', __benevolent<bool|non-empty-list<__benevolent<bool|non-empty-list<__benevolent<bool|non-empty-list|non-empty-string|null>>|non-empty-string|null>>|non-empty-string|null>, __benevolent<bool|non-empty-list<__benevolent<bool|non-empty-list<__benevolent<bool|non-empty-list|non-empty-string|null>>|non-empty-string|null>>|non-empty-string|null>}
+members.php:135 $sum = $this->sum() => __benevolent<bool|non-empty-list<__benevolent<bool|non-empty-list<__benevolent<bool|non-empty-list|non-empty-string|null>>|non-empty-string|null>>|non-empty-string|null>
+members.php:153 $token = $token => literal-string&lowercase-string&non-falsy-string&uppercase-string
+members.php:163 $message = $message => literal-string&lowercase-string&non-falsy-string
+members.php:164 $at = $at => __benevolent<int|null>
+members.php:165 $this->errors[$at][] = $message => literal-string&lowercase-string&non-falsy-string
+members.php:177 $this->given = $value => __benevolent<float<0.0, max>|int<0, max>>
+members.php:178 $this->keys[] = $key => lowercase-string&non-falsy-string
+members.php:180 $given = $this->given => __benevolent<float<0.0, max>|int<0, max>|null>
+members.php:181 $keys = $this->keys => list<lowercase-string&non-falsy-string>
+members.php:182 $returned = $this->pairs(1) => Generator<lowercase-string&non-falsy-string, __benevolent<float<0.0, max>|int<0, max>>, mixed, int>
+members.php:187 $i = 0 => 0
+members.php:188 $sent = yield "k$i" => $i / 2 => mixed
+members.php:202 $copy = clone $this => static(Undeclared\Members\Copies)
+members.php:203 $copy->origin = $this => $this(Undeclared\Members\Copies)
+members.php:204 $copy->list = array_merge($this->list, [$copy]) => non-empty-list<Undeclared\Members\Copies>
+members.php:205 $copy->state = $copy->state === 'new' ? 1 : null => 1|null
+members.php:211 $origin = $this->origin => __benevolent<Undeclared\Members\Copies|null>
+members.php:212 $list = $this->list => list<Undeclared\Members\Copies>
+members.php:213 $state = $this->state => __benevolent<int|(literal-string&lowercase-string&non-falsy-string)|null>
+members.php:214 $later = $this->copy()->copy() => Undeclared\Members\Copies
+members.php:215 $state = $later->state => __benevolent<int|(literal-string&lowercase-string&non-falsy-string)|null>
+members.php:216 $origin = $later->origin => __benevolent<Undeclared\Members\Copies|null>
+members.php:233 $this->sum += is_numeric($one) ? $one : 0 => __benevolent<float|int>
+members.php:235 $count = $this->count => __benevolent<float|int>
+members.php:236 $letters = $this->letters => __benevolent<float|int|string>
+members.php:237 $nothing = $this->nothing => int
+members.php:238 $sum = $this->sum => __benevolent<float|int>
+members.php:249 $by = $by => __benevolent<int|(literal-string&lowercase-string&non-falsy-string)>
+members.php:250 $with = $with => __benevolent<int|null>
+members.php:251 $this->held = $by => __benevolent<int|(literal-string&lowercase-string&non-falsy-string)>
+members.php:248 $add = function ($by, $with = null) {
+            $by = $by;
+            $with = $with;
+            return $this->held = $by;
+        } => Closure(__benevolent<int|(literal-string&lowercase-string&non-falsy-string)> $by, __benevolent<int|null> $with=): (__benevolent<int|(literal-string&lowercase-string&non-falsy-string)>)
+members.php:253 $added = $add($times) => __benevolent<int|(literal-string&lowercase-string&non-falsy-string)>
+members.php:254 $added = $add('x', 1) => __benevolent<int|(literal-string&lowercase-string&non-falsy-string)>
+members.php:255 $held = $this->held => __benevolent<int|(literal-string&lowercase-string&non-falsy-string)|null>
+members.php:256 $twice = fn($x) => $x . 'a' => pure-Closure(int $x): lowercase-string&non-falsy-string
+members.php:258 $mapped = array_map(fn($y) => [$y], [1, 2]) => array{array{1}, array{2}}
+members.php:264 $magic = new Magic() => Undeclared\Members\Magic
+members.php:272 $settles = new Settles() => Undeclared\Members\Settles
+members.php:286 $adapted = new Adapted() => Undeclared\Members\Adapted
+members.php:293 $parser = new Parser() => Undeclared\Members\Parser
+members.php:307 $copies = new Copies() => Undeclared\Members\Copies
+members.php:315 $counter = new Counter() => Undeclared\Members\Counter
+members.php:322 $held = new Held() => Undeclared\Members\Held
+members.php:7:13 missing-property-type property Undeclared\Members\Magic::$unset has no type
+members.php:8:13 missing-property-type property Undeclared\Members\Magic::$set has no type
+members.php:10:5 missing-return-type Undeclared\Members\Magic::drop has no return type
+members.php:15:5 missing-return-type Undeclared\Members\Magic::__get has no return type
+members.php:20:5 missing-return-type Undeclared\Members\Magic::read has no return type
+members.php:29:13 missing-property-type property Undeclared\Members\Settles::$settled has no type
+members.php:30:13 missing-property-type property Undeclared\Members\Settles::$swapped has no type
+members.php:31:13 missing-property-type property Undeclared\Members\Settles::$reset has no type
+members.php:33:5 missing-return-type Undeclared\Members\Settles::read has no return type
+members.php:49:20 missing-property-type property Undeclared\Members\Late::$late has no type
+members.php:50:20 missing-property-type property Undeclared\Members\Late::$own has no type
+members.php:52:5 missing-return-type Undeclared\Members\Late::change has no return type
+members.php:58:5 missing-return-type Undeclared\Members\Late::read has no return type
+members.php:60:17 unsafe-static-access property Undeclared\Members\Late::late is private, so static:: may not reach it
+members.php:67:13 missing-property-type property Undeclared\Members\Adapted::$shared has no type
+members.php:69:5 missing-return-type Undeclared\Members\Adapted::first has no return type
+members.php:81:5 missing-return-type Undeclared\Members\Adapted::read has no return type
+members.php:93:5 missing-return-type Undeclared\Members\Adapted::change has no return type
+members.php:101:13 missing-property-type property Undeclared\Members\Parser::$position has no type
+members.php:102:13 missing-property-type property Undeclared\Members\Parser::$tokens has no type
+members.php:103:13 missing-property-type property Undeclared\Members\Parser::$errors has no type
+members.php:104:13 missing-property-type property Undeclared\Members\Parser::$depth has no type
+members.php:106:5 missing-return-type Undeclared\Members\Parser::parse has no return type
+members.php:118:5 missing-return-type Undeclared\Members\Parser::sum has no return type
+members.php:127:5 missing-return-type Undeclared\Members\Parser::unit has no return type
+members.php:151:5 missing-parameter-type Undeclared\Members\Parser::next has parameter $token with no type
+members.php:151:5 missing-return-type Undeclared\Members\Parser::next has no return type
+members.php:161:5 missing-parameter-type Undeclared\Members\Parser::fail has parameter $message with no type
+members.php:161:5 missing-parameter-type Undeclared\Members\Parser::fail has parameter $at with no type
+members.php:161:5 missing-return-type Undeclared\Members\Parser::fail has no return type
+members.php:171:13 missing-property-type property Undeclared\Members\Generates::$given has no type
+members.php:172:13 missing-property-type property Undeclared\Members\Generates::$keys has no type
+members.php:174:5 missing-return-type Undeclared\Members\Generates::run has no return type
+members.php:185:5 missing-parameter-type Undeclared\Members\Generates::pairs has parameter $count with no type
+members.php:185:5 missing-return-type Undeclared\Members\Generates::pairs has no return type
+members.php:196:13 missing-property-type property Undeclared\Members\Copies::$origin has no type
+members.php:197:13 missing-property-type property Undeclared\Members\Copies::$list has no type
+members.php:198:13 missing-property-type property Undeclared\Members\Copies::$state has no type
+members.php:200:5 missing-return-type Undeclared\Members\Copies::copy has no return type
+members.php:209:5 missing-return-type Undeclared\Members\Copies::read has no return type
+members.php:222:13 missing-property-type property Undeclared\Members\Counter::$count has no type
+members.php:223:13 missing-property-type property Undeclared\Members\Counter::$letters has no type
+members.php:224:13 missing-property-type property Undeclared\Members\Counter::$nothing has no type
+members.php:225:13 missing-property-type property Undeclared\Members\Counter::$sum has no type
+members.php:227:5 missing-iterable-value-type Undeclared\Members\Counter::step has parameter $given with no value type in iterable type array
+members.php:227:5 missing-return-type Undeclared\Members\Counter::step has no return type
+members.php:244:13 missing-property-type property Undeclared\Members\Held::$held has no type
+members.php:246:5 missing-return-type Undeclared\Members\Held::run has no return type
+members.php:257:9 unused-expression the result of this expression is not used
+members.php:262:1 missing-return-type Undeclared\Members\usesMagic has no return type
+members.php:270:1 missing-return-type Undeclared\Members\usesSettles has no return type
+members.php:277:1 missing-return-type Undeclared\Members\usesLate has no return type
+members.php:284:1 missing-return-type Undeclared\Members\usesAdapted has no return type
+members.php:291:1 missing-return-type Undeclared\Members\usesParser has no return type
+members.php:300:1 missing-return-type Undeclared\Members\usesGenerates has no return type
+members.php:305:1 missing-return-type Undeclared\Members\usesCopies has no return type
+members.php:313:1 missing-return-type Undeclared\Members\usesCounter has no return type
+members.php:320:1 missing-return-type Undeclared\Members\usesHeld has no return type
+members.php:265:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
+members.php:267:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
+members.php:288:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
+parameters.php:22 $list = ['b', 'a'] => array{'b', 'a'}
+parameters.php:25 $first = $this->first(...) => Closure(mixed $value): mixed
+parameters.php:27 $name = 'dyn' . 'amic' => 'dynamic'
+parameters.php:29 $closure = fn($x) => $this->inside($x, 1) => Closure(mixed $x): null
+parameters.php:35 $value = $value => __benevolent<int|(literal-string&lowercase-string&non-falsy-string)>
+parameters.php:36 $other = $other => __benevolent<string|null>
+parameters.php:41 $value = $value => __benevolent<int|(literal-string&lowercase-string&non-falsy-string)>
+parameters.php:47 $first = $first => literal-string&lowercase-string&non-falsy-string
+parameters.php:48 $second = $second => int
+parameters.php:53 $first = $first => mixed
+parameters.php:58 $value = $value => mixed
+parameters.php:68 $list = $list => array{}|array{int, __benevolent<array{}|array{int, array{}}>}|array{int, int, array{int, array{int, array{}}}}
+parameters.php:73 $depth = $depth => int
+parameters.php:82 $value = $value => mixed
+parameters.php:83 $value = 1 => 1
+parameters.php:88 $values = $values => array<int<0, max>|string, mixed>
+parameters.php:93 $value = $value => float
+parameters.php:98 $value = $value => int
+parameters.php:103 $a = $a => mixed
+parameters.php:109 $value = $value => mixed
+parameters.php:114 $value = $value => mixed
+parameters.php:119 $x = $x => mixed
+parameters.php:120 $y = $y => int
+parameters.php:125 $value = $value => mixed
+parameters.php:131 $value = $value => int
+parameters.php:136 $value = $value => int
+parameters.php:154 $value = $value => int
+parameters.php:159 $value = $value => mixed
+parameters.php:164 $value = $value => literal-string&lowercase-string&non-falsy-string
+parameters.php:178 $value = $value => mixed
+parameters.php:191 $value = $value => __benevolent<int|(literal-string&lowercase-string&non-falsy-string)>
+parameters.php:202 $shared = $this->shared('x') => array{__benevolent<int|(literal-string&lowercase-string&non-falsy-string)>}
+parameters.php:213 $this->left = $this->grow($this->left, $value) => Undeclared\Parameters\Tree
+parameters.php:219 $node = new self() => Undeclared\Parameters\Tree
+parameters.php:220 $node->value = $value => int
+parameters.php:223 $node->left = $node->grow($node->left, $value) => Undeclared\Parameters\Tree
+parameters.php:229 $left = $this->left => __benevolent<Undeclared\Parameters\Tree|null>
+parameters.php:230 $value = $this->value => __benevolent<int|null>
+parameters.php:241 $others = new Others() => Undeclared\Parameters\Others
+parameters.php:247 $sharing = new Sharing() => Undeclared\Parameters\Sharing
+parameters.php:254 $tree = new Tree() => Undeclared\Parameters\Tree
+parameters.php:7:5 missing-parameter-type Undeclared\Parameters\Called::run has parameter $anything with no type
+parameters.php:7:5 missing-return-type Undeclared\Parameters\Called::run has no return type
+parameters.php:33:5 missing-parameter-type Undeclared\Parameters\Called::twice has parameter $value with no type
+parameters.php:33:5 missing-parameter-type Undeclared\Parameters\Called::twice has parameter $other with no type
+parameters.php:33:5 missing-return-type Undeclared\Parameters\Called::twice has no return type
+parameters.php:39:5 missing-parameter-type Undeclared\Parameters\Called::optional has parameter $value with no type
+parameters.php:39:5 missing-return-type Undeclared\Parameters\Called::optional has no return type
+parameters.php:45:5 missing-parameter-type Undeclared\Parameters\Called::named has parameter $first with no type
+parameters.php:45:5 missing-parameter-type Undeclared\Parameters\Called::named has parameter $second with no type
+parameters.php:45:5 missing-return-type Undeclared\Parameters\Called::named has no return type
+parameters.php:51:5 missing-parameter-type Undeclared\Parameters\Called::spread has parameter $first with no type
+parameters.php:51:5 missing-parameter-type Undeclared\Parameters\Called::spread has parameter $second with no type
+parameters.php:51:5 missing-return-type Undeclared\Parameters\Called::spread has no return type
+parameters.php:56:5 missing-parameter-type Undeclared\Parameters\Called::anything has parameter $value with no type
+parameters.php:56:5 missing-return-type Undeclared\Parameters\Called::anything has no return type
+parameters.php:61:5 missing-parameter-type Undeclared\Parameters\Called::deep has parameter $list with no type
+parameters.php:61:5 missing-return-type Undeclared\Parameters\Called::deep has no return type
+parameters.php:71:5 missing-parameter-type Undeclared\Parameters\Called::counted has parameter $depth with no type
+parameters.php:71:5 missing-return-type Undeclared\Parameters\Called::counted has no return type
+parameters.php:80:5 missing-parameter-type Undeclared\Parameters\Called::referring has parameter $value with no type
+parameters.php:80:5 missing-return-type Undeclared\Parameters\Called::referring has no return type
+parameters.php:86:5 missing-parameter-type Undeclared\Parameters\Called::variadic has parameter $values with no type
+parameters.php:86:5 missing-return-type Undeclared\Parameters\Called::variadic has no return type
+parameters.php:91:5 missing-parameter-type Undeclared\Parameters\Called::fixed has parameter $value with no type
+parameters.php:91:5 missing-return-type Undeclared\Parameters\Called::fixed has no return type
+parameters.php:96:5 missing-parameter-type Undeclared\Parameters\Called::late has parameter $value with no type
+parameters.php:96:5 missing-return-type Undeclared\Parameters\Called::late has no return type
+parameters.php:101:5 missing-parameter-type Undeclared\Parameters\Called::compare has parameter $a with no type
+parameters.php:101:5 missing-parameter-type Undeclared\Parameters\Called::compare has parameter $b with no type
+parameters.php:101:5 missing-return-type Undeclared\Parameters\Called::compare has no return type
+parameters.php:107:5 missing-parameter-type Undeclared\Parameters\Called::first has parameter $value with no type
+parameters.php:107:5 missing-return-type Undeclared\Parameters\Called::first has no return type
+parameters.php:112:5 missing-parameter-type Undeclared\Parameters\Called::onlyNull has parameter $value with no type
+parameters.php:112:5 missing-return-type Undeclared\Parameters\Called::onlyNull has no return type
+parameters.php:117:5 missing-parameter-type Undeclared\Parameters\Called::inside has parameter $x with no type
+parameters.php:117:5 missing-parameter-type Undeclared\Parameters\Called::inside has parameter $y with no type
+parameters.php:117:5 missing-return-type Undeclared\Parameters\Called::inside has no return type
+parameters.php:123:5 missing-parameter-type Undeclared\Parameters\Called::uncalled has parameter $value with no type
+parameters.php:123:5 missing-return-type Undeclared\Parameters\Called::uncalled has no return type
+parameters.php:129:5 missing-parameter-type Undeclared\Parameters\Called::calledByUncalled has parameter $value with no type
+parameters.php:129:5 missing-return-type Undeclared\Parameters\Called::calledByUncalled has no return type
+parameters.php:134:5 missing-parameter-type Undeclared\Parameters\Called::thrown has parameter $value with no type
+parameters.php:134:5 missing-return-type Undeclared\Parameters\Called::thrown has no return type
+parameters.php:123:5 unused-method private method Undeclared\Parameters\Called::uncalled() is never called
+parameters.php:143:5 missing-parameter-type Undeclared\Parameters\Others::on has parameter $unknown with no type
+parameters.php:143:5 missing-return-type Undeclared\Parameters\Others::on has no return type
+parameters.php:152:5 missing-parameter-type Undeclared\Parameters\Others::given has parameter $value with no type
+parameters.php:152:5 missing-return-type Undeclared\Parameters\Others::given has no return type
+parameters.php:157:5 missing-parameter-type Undeclared\Parameters\Others::maybe has parameter $value with no type
+parameters.php:157:5 missing-return-type Undeclared\Parameters\Others::maybe has no return type
+parameters.php:162:5 missing-parameter-type Undeclared\Parameters\Others::elsewhere has parameter $value with no type
+parameters.php:162:5 missing-return-type Undeclared\Parameters\Others::elsewhere has no return type
+parameters.php:146:9 mixed-method-call method maybe() called on mixed
+parameters.php:147:9 non-existent-method method Undeclared\Parameters\Called::elsewhere() does not exist
+parameters.php:170:5 missing-return-type Undeclared\Parameters\Dynamic::run has no return type
+parameters.php:176:5 missing-parameter-type Undeclared\Parameters\Dynamic::known has parameter $value with no type
+parameters.php:176:5 missing-return-type Undeclared\Parameters\Dynamic::known has no return type
+parameters.php:184:5 missing-return-type Undeclared\Parameters\Sharing::share has no return type
+parameters.php:189:5 missing-parameter-type Undeclared\Parameters\Sharing::shared has parameter $value with no type
+parameters.php:189:5 missing-return-type Undeclared\Parameters\Sharing::shared has no return type
+parameters.php:200:5 missing-return-type Undeclared\Parameters\Sharing::more has no return type
+parameters.php:208:13 missing-property-type property Undeclared\Parameters\Tree::$left has no type
+parameters.php:209:13 missing-property-type property Undeclared\Parameters\Tree::$value has no type
+parameters.php:211:5 missing-return-type Undeclared\Parameters\Tree::insert has no return type
+parameters.php:216:5 missing-parameter-type Undeclared\Parameters\Tree::grow has parameter $node with no type
+parameters.php:216:5 missing-parameter-type Undeclared\Parameters\Tree::grow has parameter $value with no type
+parameters.php:216:5 missing-return-type Undeclared\Parameters\Tree::grow has no return type
+parameters.php:227:5 missing-return-type Undeclared\Parameters\Tree::read has no return type
+parameters.php:234:1 missing-return-type Undeclared\Parameters\usesCalled has no return type
+parameters.php:239:1 missing-return-type Undeclared\Parameters\usesOthers has no return type
+parameters.php:245:1 missing-return-type Undeclared\Parameters\usesSharing has no return type
+parameters.php:252:1 missing-return-type Undeclared\Parameters\usesTree has no return type
+parameters.php:9:9 unused-pure-result calling twice on its own has no effect: it is pure and its result is not used
+parameters.php:10:9 unused-pure-result calling twice on its own has no effect: it is pure and its result is not used
+parameters.php:11:9 unused-pure-result calling optional on its own has no effect: it is pure and its result is not used
+parameters.php:12:9 unused-pure-result calling optional on its own has no effect: it is pure and its result is not used
+parameters.php:13:9 unused-pure-result calling named on its own has no effect: it is pure and its result is not used
+parameters.php:14:9 unused-pure-result calling spread on its own has no effect: it is pure and its result is not used
+parameters.php:15:9 unused-pure-result calling anything on its own has no effect: it is pure and its result is not used
+parameters.php:19:9 unused-pure-result calling variadic on its own has no effect: it is pure and its result is not used
+parameters.php:20:9 unused-pure-result calling fixed on its own has no effect: it is pure and its result is not used
+parameters.php:21:9 unused-pure-result calling late on its own has no effect: it is pure and its result is not used
+parameters.php:24:9 unused-pure-result calling compare on its own has no effect: it is pure and its result is not used
+parameters.php:26:9 unused-pure-result calling first on its own has no effect: it is pure and its result is not used
+parameters.php:28:9 unused-pure-result calling onlyNull on its own has no effect: it is pure and its result is not used
+parameters.php:126:9 unused-pure-result calling calledByUncalled on its own has no effect: it is pure and its result is not used
+parameters.php:145:9 unused-pure-result calling given on its own has no effect: it is pure and its result is not used
+parameters.php:148:9 unused-pure-result calling maybe on its own has no effect: it is pure and its result is not used
+parameters.php:149:9 unused-pure-result calling elsewhere on its own has no effect: it is pure and its result is not used
+parameters.php:173:9 unused-pure-result calling known on its own has no effect: it is pure and its result is not used
+parameters.php:186:9 unused-pure-result calling shared on its own has no effect: it is pure and its result is not used
+parameters.php:248:5 unused-pure-result calling share on its own has no effect: it is pure and its result is not used
+parameters.php:249:5 unused-pure-result calling more on its own has no effect: it is pure and its result is not used
+parameters.php:257:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
+properties.php:17 $this->name = $name => string
+properties.php:19 self::$byName[$name] = $this => $this(Undeclared\Properties\Node)
+properties.php:24 $child->parent = $this => $this(Undeclared\Properties\Node)
+properties.php:25 $this->children[] = $child => Undeclared\Properties\Node
+properties.php:26 $this->size += 1 + $child->size => int
+properties.php:27 $this->open = !$this->open => bool
+properties.php:33 $name = $this->name => __benevolent<string|null>
+properties.php:34 $children = $this->children => list<Undeclared\Properties\Node>
+properties.php:35 $parent = $this->parent => __benevolent<Undeclared\Properties\Node|null>
+properties.php:36 $size = $this->size => int
+properties.php:37 $open = $this->open => bool
+properties.php:38 $made = self::$made => int
+properties.php:39 $byName = self::$byName => array<__benevolent<int|string>, Undeclared\Properties\Node>
+properties.php:53 $this->rows[$key]['value'] = $value => int
+properties.php:54 $this->rows[$key]['twice'][] = $value * 2 => int
+properties.php:56 $this->counts['c'] = 1.5 => 1.5
+properties.php:57 $this->text .= $key => string
+properties.php:58 $this->label[0] = 'y' => 'y'
+properties.php:59 [$this->label] = [$key] => array{string}
+properties.php:64 $rows = $this->rows => array<__benevolent<int|string>, array{value: int, twice?: non-empty-list<int>}>
+properties.php:65 $counts = $this->counts => __benevolent<array{a?: int, b: int}|array{b: int, c?: float}>
+properties.php:66 $text = $this->text => string
+properties.php:67 $label = $this->label => string
+properties.php:89 $referred = &$this->referred => mixed
+properties.php:90 $referred = 'x' => 'x'
+properties.php:92 $one = 'x' => 'x'
+properties.php:95 $items = [&$this->item] => array{mixed}
+properties.php:96 $items[0] = 'x' => 'x'
+properties.php:100 $this->captured = 'x' => 'x'
+properties.php:99 $change = function () {
+            $this->captured = 'x';
+        } => Closure(): void
+properties.php:103 [$this->swapped, $other] = ['x', 1] => array{'x', 1}
+properties.php:110 $value = 'x' => 'x'
+properties.php:115 $sorted = $this->sorted => non-empty-array<__benevolent<int|(literal-string&lowercase-string&non-falsy-string)>, int>
+properties.php:116 $matches = $this->matches => __benevolent<array{}|array{non-empty-string}|null>
+properties.php:117 $referred = $this->referred => mixed
+properties.php:118 $looped = $this->looped => mixed
+properties.php:119 $item = $this->item => mixed
+properties.php:120 $lent = $this->lent => mixed
+properties.php:121 $removed = $this->removed ?? null => mixed
+properties.php:122 $captured = $this->captured => mixed
+properties.php:123 $never = $this->never => mixed
+properties.php:124 $swapped = $this->swapped => __benevolent<int|(literal-string&lowercase-string&non-falsy-string)>
+properties.php:125 $dead = $this->dead => mixed
+properties.php:136 $this->$name = 'x' => 'x'
+properties.php:141 $one = $this->one => mixed
+properties.php:142 $two = $this->two => mixed
+properties.php:153 $moved = $this->moved => mixed
+properties.php:154 $kept = $this->kept => int
+properties.php:161 $this->moved = 'x' => 'x'
+properties.php:171 $count = $this->count => __benevolent<int|string>
+properties.php:182 $this->count = $words => string
+properties.php:193 $counted = $this->count() => int
+properties.php:203 $own = $this->own => __benevolent<int|(literal-string&lowercase-string&non-falsy-string)>
+properties.php:209 $other->own = 'given' => 'given'
+properties.php:224 $n = ++$this->n => int
+properties.php:225 $m = $this->n + 1 => int
+properties.php:236 $this->grown = ['in' => $this->grown] => array{in: __benevolent<array{}|array{in: mixed}>}
+properties.php:237 $grown = $this->grown => array{in: __benevolent<array{}|array{in: mixed}>}
+properties.php:248 $included = $this->included => mixed
+properties.php:259 $this->cache = $this->make() => array{a: int}
+properties.php:261 $cache = $this->cache => array{a: int}
+properties.php:273 $node = new Node('a') => Undeclared\Properties\Node
+properties.php:280 $nested = new Nested() => Undeclared\Properties\Nested
+properties.php:290 $written = new Written() => Undeclared\Properties\Written
+properties.php:292 $out = [] => array{}
+properties.php:299 $named = new Named() => Undeclared\Properties\Named
+properties.php:306 $moved = new Moved() => Undeclared\Properties\Moved
+properties.php:313 $words = new CountsWords() => Undeclared\Properties\CountsWords
+properties.php:317 $numbers = new CountsNumbers() => Undeclared\Properties\CountsNumbers
+properties.php:324 $child = new Child() => Undeclared\Properties\Child
+properties.php:332 $overflowing = new Overflowing() => Undeclared\Properties\Overflowing
+properties.php:338 $growing = new Growing() => Undeclared\Properties\Growing
+properties.php:339 $i = 0 => 0
+properties.php:346 $lazy = new Lazy() => Undeclared\Properties\Lazy
+properties.php:7:13 missing-property-type property Undeclared\Properties\Node::$name has no type
+properties.php:8:13 missing-property-type property Undeclared\Properties\Node::$children has no type
+properties.php:9:13 missing-property-type property Undeclared\Properties\Node::$parent has no type
+properties.php:10:13 missing-property-type property Undeclared\Properties\Node::$size has no type
+properties.php:11:13 missing-property-type property Undeclared\Properties\Node::$open has no type
+properties.php:12:20 missing-property-type property Undeclared\Properties\Node::$made has no type
+properties.php:13:20 missing-property-type property Undeclared\Properties\Node::$byName has no type
+properties.php:22:5 missing-return-type Undeclared\Properties\Node::add has no return type
+properties.php:31:5 missing-return-type Undeclared\Properties\Node::read has no return type
+properties.php:46:13 missing-property-type property Undeclared\Properties\Nested::$rows has no type
+properties.php:47:13 missing-property-type property Undeclared\Properties\Nested::$counts has no type
+properties.php:48:13 missing-property-type property Undeclared\Properties\Nested::$text has no type
+properties.php:49:13 missing-property-type property Undeclared\Properties\Nested::$label has no type
+properties.php:51:5 missing-return-type Undeclared\Properties\Nested::fill has no return type
+properties.php:62:5 missing-return-type Undeclared\Properties\Nested::read has no return type
+properties.php:73:13 missing-property-type property Undeclared\Properties\Written::$sorted has no type
+properties.php:74:13 missing-property-type property Undeclared\Properties\Written::$matches has no type
+properties.php:75:13 missing-property-type property Undeclared\Properties\Written::$referred has no type
+properties.php:76:13 missing-property-type property Undeclared\Properties\Written::$looped has no type
+properties.php:77:13 missing-property-type property Undeclared\Properties\Written::$item has no type
+properties.php:78:13 missing-property-type property Undeclared\Properties\Written::$lent has no type
+properties.php:79:13 missing-property-type property Undeclared\Properties\Written::$removed has no type
+properties.php:80:13 missing-property-type property Undeclared\Properties\Written::$captured has no type
+properties.php:81:13 missing-property-type property Undeclared\Properties\Written::$never has no type
+properties.php:82:13 missing-property-type property Undeclared\Properties\Written::$swapped has no type
+properties.php:83:13 missing-property-type property Undeclared\Properties\Written::$dead has no type
+properties.php:85:5 missing-iterable-value-type Undeclared\Properties\Written::change has parameter $out with no value type in iterable type array
+properties.php:85:5 missing-return-type Undeclared\Properties\Written::change has no return type
+properties.php:108:5 missing-parameter-type Undeclared\Properties\Written::lend has parameter $value with no type
+properties.php:108:5 missing-return-type Undeclared\Properties\Written::lend has no return type
+properties.php:113:5 missing-return-type Undeclared\Properties\Written::read has no return type
+properties.php:81:13 unwritten-property private property Undeclared\Properties\Written::$never is never written
+properties.php:91:18 mixed-iterator foreach over mixed, which is not iterable
+properties.php:105:9 unreachable-code code after return is unreachable
+properties.php:131:13 missing-property-type property Undeclared\Properties\Named::$one has no type
+properties.php:132:13 missing-property-type property Undeclared\Properties\Named::$two has no type
+properties.php:134:5 missing-return-type Undeclared\Properties\Named::set has no return type
+properties.php:139:5 missing-return-type Undeclared\Properties\Named::read has no return type
+properties.php:148:13 missing-property-type property Undeclared\Properties\Moved::$moved has no type
+properties.php:149:13 missing-property-type property Undeclared\Properties\Moved::$kept has no type
+properties.php:151:5 missing-return-type Undeclared\Properties\Moved::read has no return type
+properties.php:158:1 missing-return-type Undeclared\Properties\move has no return type
+properties.php:167:13 missing-property-type property Undeclared\Properties\CountsWords::$count has no type
+properties.php:169:5 missing-return-type Undeclared\Properties\CountsWords::count has no return type
+properties.php:167:13 missing-property-type property Undeclared\Properties\CountsNumbers::$count has no type
+properties.php:169:5 missing-return-type Undeclared\Properties\CountsNumbers::count has no return type
+properties.php:180:5 missing-return-type Undeclared\Properties\CountsWords::add has no return type
+properties.php:190:5 missing-return-type Undeclared\Properties\CountsNumbers::add has no return type
+properties.php:199:13 missing-property-type property Undeclared\Properties\Parented::$own has no type
+properties.php:201:5 missing-return-type Undeclared\Properties\Parented::own has no return type
+properties.php:207:5 missing-return-type Undeclared\Properties\Parented::give has no return type
+properties.php:215:12 missing-property-type property Undeclared\Properties\Child::$own has no type
+properties.php:220:13 missing-property-type property Undeclared\Properties\Overflowing::$n has no type
+properties.php:222:5 missing-return-type Undeclared\Properties\Overflowing::next has no return type
+properties.php:232:13 missing-property-type property Undeclared\Properties\Growing::$grown has no type
+properties.php:234:5 missing-return-type Undeclared\Properties\Growing::grow has no return type
+properties.php:243:13 missing-property-type property Undeclared\Properties\Included::$included has no type
+properties.php:245:5 missing-return-type Undeclared\Properties\Included::load has no return type
+properties.php:254:13 missing-property-type property Undeclared\Properties\Lazy::$cache has no type
+properties.php:256:5 missing-return-type Undeclared\Properties\Lazy::get has no return type
+properties.php:265:5 missing-return-type Undeclared\Properties\Lazy::make has no return type
+properties.php:271:1 missing-return-type Undeclared\Properties\usesNode has no return type
+properties.php:278:1 missing-return-type Undeclared\Properties\usesNested has no return type
+properties.php:288:1 missing-return-type Undeclared\Properties\usesWritten has no return type
+properties.php:297:1 missing-return-type Undeclared\Properties\usesNamed has no return type
+properties.php:304:1 missing-return-type Undeclared\Properties\usesMoved has no return type
+properties.php:311:1 missing-return-type Undeclared\Properties\usesCounts has no return type
+properties.php:322:1 missing-return-type Undeclared\Properties\usesParented has no return type
+properties.php:330:1 missing-return-type Undeclared\Properties\usesOverflowing has no return type
+properties.php:336:1 missing-return-type Undeclared\Properties\usesGrowing has no return type
+properties.php:344:1 missing-return-type Undeclared\Properties\usesLazy has no return type
+properties.php:281:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
+properties.php:283:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
+properties.php:285:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
+properties.php:291:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
+properties.php:294:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
+properties.php:301:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
+properties.php:308:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
+properties.php:314:5 unused-pure-result calling count on its own has no effect: it is pure and its result is not used
+properties.php:316:5 unused-pure-result calling count on its own has no effect: it is pure and its result is not used
 returns.php:7 $n = 0 => 0
 returns.php:59 $said = 1 => 1
 returns.php:91 $value = 'z' => 'z'

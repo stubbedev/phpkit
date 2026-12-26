@@ -3446,6 +3446,7 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool
 		name = named.Literal()
 	}
 	d := a.methodDeclared(MethodCall, object, name, m.Span())
+	a.inferredReceiver(m, name, object, s)
 	a.staticCalledOn(m, d)
 	a.noteCall(m.Expr(), d)
 	args := a.arguments(m.Args(), s, d)
@@ -4250,6 +4251,7 @@ func (a *Analyzer) callLookup(d declared, args []argument) types.Type {
 	a.deprecatedMethodCall(kind, look, receiver, args, at)
 	a.deprecatedCallbacks(look.Member(), args)
 	params := a.retypedParams(d, a.lookupParams(k, look), args)
+	a.inferredCalled(look, params, args, at)
 	c := callee{
 		subject: subject{class: k.Name(), name: look.Name()}, params: params, returns: a.returnedBy(d), member: look.Member(),
 		receiver: receiver, class: k, extra: look.Member().Body()&codex.ReadsArguments != 0,
@@ -4807,7 +4809,7 @@ func (a *Analyzer) property(k codex.Class, receiver types.Type, name string, at 
 		}
 		a.memberUsed(k, look, at)
 		a.declareSource(a.boundNative(look.Native(a.arena), nil, callee{receiver: receiver, class: k}))
-		return a.refinedProperty(accessOf(k, receiver, name), a.shapedProperty(receiver, name, a.orMixed(a.unwrapped(a.sharedPropertyType(k, look, receiver))))), true
+		return a.refinedProperty(accessOf(k, receiver, name), a.shapedProperty(receiver, name, a.orMixed(a.heldBy(k, look, receiver)))), true
 	}
 	if t, ok := a.enumProperty(k, receiver, name); ok {
 		return t, true
@@ -4941,6 +4943,15 @@ func (a *Analyzer) sharedPropertyType(k codex.Class, look codex.Lookup, receiver
 		}
 	}
 	return t
+}
+
+// heldBy is what a property holds as code reads it: what is declared of it, or
+// what the class writes to it.
+func (a *Analyzer) heldBy(k codex.Class, look codex.Lookup, receiver types.Type) types.Type {
+	if t := a.unwrapped(a.sharedPropertyType(k, look, receiver)); !t.IsNil() {
+		return t
+	}
+	return a.inferredProperty(look)
 }
 
 func (a *Analyzer) settableType(k codex.Class, look codex.Lookup, receiver, declared types.Type) types.Type {

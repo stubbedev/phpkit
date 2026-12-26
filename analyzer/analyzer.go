@@ -1044,6 +1044,7 @@ func (a *Analyzer) methodEntry(k, trait codex.Class, m ast.Method) (function, *s
 	}
 	params := a.lookupParams(declaring, look)
 	a.bindParams(params, m.Params(), s)
+	a.bindInferred(k, look, params, s)
 	f.references = a.referencesOf(params, m.Body())
 	return f, s, true
 }

@@ -1,0 +1,26 @@
+given.php:34 $returned = $this->returned => mixed
+given.php:35 $yielded = $this->yielded => mixed
+given.php:36 $arrow = $this->arrow => mixed
+given.php:37 $kept = $this->kept => int
+given.php:48 $value = 'x' => 'x'
+given.php:50 $walked = $this->walked => mixed
+given.php:61 $value = 'x' => 'x'
+given.php:63 $iterated = $this->iterated => mixed
+given.php:69 $value = &$gives->returned() => mixed
+given.php:70 $value = 'x' => 'x'
+given.php:7:13 missing-property-type property Undeclared\References\Gives::$returned has no type
+given.php:8:13 missing-property-type property Undeclared\References\Gives::$yielded has no type
+given.php:9:13 missing-property-type property Undeclared\References\Gives::$arrow has no type
+given.php:10:13 missing-property-type property Undeclared\References\Gives::$kept has no type
+given.php:12:5 missing-return-type Undeclared\References\Gives::returned has no return type
+given.php:17:5 missing-return-type Undeclared\References\Gives::yielded has no return type
+given.php:22:5 missing-return-type Undeclared\References\Gives::arrow has no return type
+given.php:27:5 missing-return-type Undeclared\References\Gives::kept has no return type
+given.php:32:5 missing-return-type Undeclared\References\Gives::read has no return type
+given.php:43:13 missing-property-type property Undeclared\References\Walked::$walked has no type
+given.php:45:5 missing-return-type Undeclared\References\Walked::read has no return type
+given.php:56:13 missing-property-type property Undeclared\References\Iterated::$iterated has no type
+given.php:58:5 missing-return-type Undeclared\References\Iterated::read has no return type
+given.php:60:18 invalid-iterator foreach over $this(Undeclared\References\Iterated), which is not iterable
+given.php:67:1 missing-return-type Undeclared\References\write has no return type
+given.php:71:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used

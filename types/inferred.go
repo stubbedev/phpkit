@@ -35,3 +35,16 @@ func (a *Arena) inferredAtom(atom Type) (Type, bool) {
 	}
 	return Type{}, false
 }
+
+func holdsKeys(k Kind) bool { return k == KindArray || k == KindShape }
+
+// withDecimalKeys adds the integers that PHP makes of strings like '1' when they
+// are keys, which only code that declares the key a string can leave out.
+func (a *Arena) withDecimalKeys(written, key Type) Type {
+	for atom := range written.Atoms() {
+		if atom.Kind() == KindString && atom.StringFlags()&NonDecimalInt == 0 {
+			return a.Benevolent(key, a.Int())
+		}
+	}
+	return key
+}

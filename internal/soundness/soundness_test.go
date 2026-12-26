@@ -316,7 +316,7 @@ func (g *sampler) functionArguments(fn codex.Member, left [][]string) ([]string,
 
 func (g *sampler) methodCalls(b *strings.Builder, class string, l codex.Lookup) {
 	m := l.Member()
-	if m.Kind() != symbols.Method || !g.declares(l.Declaring().Name()) || l.Name() == token.TextConstructor || l.Name() == token.TextDestructor || m.Flags()&symbols.Abstract != 0 {
+	if m.Kind() != symbols.Method || !g.declares(l.Declaring().Name()) || l.Name() == token.TextConstructor || l.Name() == token.TextDestructor || m.Flags()&symbols.Abstract != 0 || calledFromItsClassOnly(l) {
 		return
 	}
 	for range callsPerMethod {
@@ -334,6 +334,12 @@ func (g *sampler) methodCalls(b *strings.Builder, class string, l codex.Lookup) 
 		}
 		fmt.Fprintf(b, callEntry, body)
 	}
+}
+
+// calledFromItsClassOnly tells whether what a parameter takes is known from the
+// calls in the class, so that a call from elsewhere is not one that can happen.
+func calledFromItsClassOnly(l codex.Lookup) bool {
+	return l.Visibility() == symbols.Private && slices.ContainsFunc(slices.Collect(l.Member().Params()), func(p codex.Param) bool { return p.Type().IsNil() })
 }
 
 func (g *sampler) declares(class string) bool {

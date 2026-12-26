@@ -20,13 +20,15 @@ import (
 
 const (
 	undeclaredProject = "undeclared"
-	undeclaredChange  = "undeclaredchange"
-	undeclaredEdited  = "edited"
-	undeclaredCaller  = "caller.php"
-	undeclaredBetween = "between.php"
-	undeclaredGiven   = "given.php"
-	lineAssigned      = "%s:%d %s => %s"
-	errOrderShows     = "%s depends on what else is analysed:\n%s"
+	// undeclaredReferences returns references, which a run that notes values cannot.
+	undeclaredReferences = "undeclaredreferences"
+	undeclaredChange     = "undeclaredchange"
+	undeclaredEdited     = "edited"
+	undeclaredCaller     = "caller.php"
+	undeclaredBetween    = "between.php"
+	undeclaredGiven      = "given.php"
+	lineAssigned         = "%s:%d %s => %s"
+	errOrderShows        = "%s depends on what else is analysed:\n%s"
 )
 
 func inferring(load func(string) analyzer.Input) analyzer.Config {
@@ -51,13 +53,17 @@ func assignedLines(a *analyzer.Analyzer, f codextest.File) []string {
 }
 
 func TestUndeclared(t *testing.T) {
-	cb, files := codextest.Load(t, filepath.Join(testdata, undeclaredProject))
-	a := analyzer.New(cb, inferring(codextest.Loader(t, files)))
-	var lines []string
-	for _, f := range files {
-		lines = append(lines, assignedLines(a, f)...)
+	for _, project := range [...]string{undeclaredProject, undeclaredReferences} {
+		t.Run(project, func(t *testing.T) {
+			cb, files := codextest.Load(t, filepath.Join(testdata, project))
+			a := analyzer.New(cb, inferring(codextest.Loader(t, files)))
+			var lines []string
+			for _, f := range files {
+				lines = append(lines, assignedLines(a, f)...)
+			}
+			golden.Check(t, filepath.Join(testdata, project+goldenExt), strings.Join(lines, token.TextNewline))
+		})
 	}
-	golden.Check(t, filepath.Join(testdata, undeclaredProject+goldenExt), strings.Join(lines, token.TextNewline))
 }
 
 func TestUndeclaredWithoutLoad(t *testing.T) {

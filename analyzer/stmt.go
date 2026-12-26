@@ -580,6 +580,7 @@ func (a *Analyzer) dispatch(st ast.Stmt, s *scope) {
 			a.aliasesWritten(v, s)
 			a.unsetOffset(v, s)
 			a.itemReplaced(v, s)
+			a.inferredUnset(v, s)
 			a.staticWritten(v, s)
 		}
 	}
@@ -919,7 +920,9 @@ func (a *Analyzer) returnStmt(r ast.Return, s *scope) {
 	a.handed, a.closurePlace, a.closureParams = handed, lambdaPlace{}, nil
 	a.provenReturn(t, r.Span(), s)
 	a.exitPoint(r.Stmt(), outsideJumps, s)
-	a.flow.returned = append(a.flow.returned, t)
+	if !a.skipsReturn(s) {
+		a.flow.returned = append(a.flow.returned, t)
+	}
 	a.flow.overflown |= held.overflows
 	a.referencesLeft(s)
 	a.spentHanded(r.Value(), t, s)

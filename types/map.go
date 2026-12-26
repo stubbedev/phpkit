@@ -71,6 +71,9 @@ func (a *Arena) mappedOnce(t Type, m mapping) Type {
 		}
 		child := t.child(*field.at)
 		sub := a.mapped(child, m)
+		if m.lenient && field.at == &n.a && holdsKeys(n.kind) {
+			sub = a.withDecimalKeys(child, sub)
+		}
 		changed = changed || sub.a != child.a || sub.id != child.id
 		*field.at = uint32(a.own(sub))
 	}

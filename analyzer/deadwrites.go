@@ -214,6 +214,7 @@ func dimRoot(e ast.Expr) (ast.Variable, bool) {
 func (a *Analyzer) assign(target ast.Expr, value valued, s *scope) {
 	a.aliasesWritten(target, s)
 	a.assignTracked(target, value, s)
+	a.inferredAssigned(target, value, s)
 	a.globalAssigned(target, value, s)
 	a.referenceAssigned(target, s)
 	a.foreachReferenceAssigned(target, s)

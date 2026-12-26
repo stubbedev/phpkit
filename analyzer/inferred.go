@@ -16,7 +16,8 @@ const (
 	inferredBytes  = 1 << 16
 )
 
-// inferredKey names a body: a function, or a method as the class runs it.
+// inferredKey names a body: a function, or a method as the class runs it. One
+// without a member is all of the class.
 type inferredKey struct {
 	class  string
 	member codex.Member
@@ -29,6 +30,7 @@ type inference struct {
 	made      sync.Once
 	typ       types.Type
 	overflows overflow
+	slots     map[memberSlot]slotValue
 	depth     uint8
 	cut       bool
 }
@@ -90,6 +92,7 @@ func (i *inferences) borrow(asking *Analyzer) *Analyzer {
 func (i *inferences) giveBack(spare *Analyzer) {
 	i.lock.Lock()
 	defer i.lock.Unlock()
+	spare.inferred = inferring{}
 	i.spare = append(i.spare, spare)
 }
 
@@ -102,21 +105,29 @@ type inferencesKey struct {
 // inferring is what an analyzer holds of inferences: those it asks, and the
 // body it reads when it is one that infers.
 type inferring struct {
-	shared  *inferences
-	level   uint8
-	key     inferredKey
-	assumed types.Type
-	asked   bool
-	depth   uint8
-	cut     bool
+	shared    *inferences
+	level     uint8
+	key       inferredKey
+	reader    *classReader
+	unreached bool
+	assumed   types.Type
+	asked     bool
+	depth     uint8
+	cut       bool
 }
 
 func (a *Analyzer) infersUndeclared() bool { return a.features&FeatureInferUndeclared != 0 }
 
 func (i *inferring) forget() { i.shared = nil }
 
-func (i *inferring) used(found *inference) {
-	i.depth, i.cut = max(i.depth, found.depth), i.cut || found.cut
+// used notes what the reading rests on: that is of a level less than its own,
+// unless it is said to be of the same one.
+func (i *inferring) used(found *inference, sameLevel bool) {
+	depth := found.depth
+	if sameLevel {
+		depth--
+	}
+	i.depth, i.cut = max(i.depth, depth), i.cut || found.cut
 }
 
 func (a *Analyzer) inferences() *inferences {
@@ -146,6 +157,12 @@ func (a *Analyzer) inferrer() *Analyzer {
 func (a *Analyzer) returnedBy(d declared) types.Type {
 	if t := a.returnType(d); !t.IsNil() || !a.infersUndeclared() || !a.runsReadably(d) {
 		return t
+	}
+	if d.kind != FunctionCall {
+		if held, told := a.privateReturn(d.look); told {
+			a.sources.overflows |= held.overflows
+			return held.typ
+		}
 	}
 	found := a.inferenceOf(d)
 	if found == nil || found.typ.IsNil() {
@@ -197,7 +214,7 @@ func (a *Analyzer) inferenceOf(d declared) *inference {
 		reader.inferBody(d, a.fileInput(d.member.File()), made)
 		all.giveBack(reader)
 	})
-	a.inferred.used(found)
+	a.inferred.used(found, false)
 	return found
 }
 
@@ -251,4 +268,18 @@ func (a *Analyzer) returnedFrom(d declared) (valued, bool) {
 		returned = certain(a.arena.Null())
 	}
 	return returned, true
+}
+
+// inferredParams are the types to keep of what a closure is called with.
+func (a *Analyzer) inferredParams(given []types.Type) []types.Type {
+	if !a.infersUndeclared() {
+		return given
+	}
+	kept := make([]types.Type, len(given))
+	for i, t := range given {
+		if !t.IsNil() {
+			kept[i] = a.arena.Inferred(t)
+		}
+	}
+	return kept
 }

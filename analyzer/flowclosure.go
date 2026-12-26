@@ -143,8 +143,12 @@ func (c *closureSites) site(value ast.Expr, self string) {
 	c.sites = append(c.sites, site)
 }
 
+func (a *Analyzer) typesClosuresByUse() bool {
+	return a.features&(FeatureClosureSignaturesFromUsages|FeatureInferUndeclared) != 0
+}
+
 func (a *Analyzer) untypedParams(lambda ast.Expr) uint32 {
-	if a.features&FeatureClosureSignaturesFromUsages == 0 {
+	if !a.typesClosuresByUse() {
 		return 0
 	}
 	var untyped uint32
@@ -538,7 +542,7 @@ func (a *Analyzer) usageParams(lambda ast.Expr, params ast.Nodes[ast.Param]) {
 		switch {
 		case site.span.Start != lambda.Span().Start || site.arity() == 0:
 		case site.resolved:
-			a.closureParams = a.withDefaults(site.params, params)
+			a.closureParams = a.inferredParams(a.withDefaults(site.params, params))
 		default:
 			a.closureSite = site
 		}
@@ -578,7 +582,7 @@ type lambdaSend struct {
 }
 
 func (a *Analyzer) sendExpr(value ast.Expr, s *scope, target func() types.Type) types.Type {
-	if a.features&FeatureClosureSignaturesFromUsages == 0 || a.infersFromValidParts() {
+	if !a.typesClosuresByUse() || a.infersFromValidParts() {
 		return a.expr(value, s)
 	}
 	mark := len(a.sends)

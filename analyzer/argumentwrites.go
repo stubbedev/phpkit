@@ -11,6 +11,7 @@ import (
 )
 
 func (a *Analyzer) argumentsWritten(d declared, args []argument, s *scope) {
+	a.inferred.unreached = unreached(s)
 	a.argumentsTyped(d, args, s)
 	a.valuesRefused(d, args, s)
 	a.nullBytesRefused(d, args, s)
