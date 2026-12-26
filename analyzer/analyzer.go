@@ -937,12 +937,11 @@ func (a *Analyzer) referred(class codex.ClassRef) types.Type {
 }
 
 func (a *Analyzer) declaredClass(at ast.Span) (codex.Class, bool) {
-	for c := range a.file.Classes() {
-		if c.Span() == at {
-			return a.cb.Declared(c), true
-		}
+	c, ok := a.file.ClassAt(at)
+	if !ok {
+		return codex.Class{}, false
 	}
-	return codex.Class{}, false
+	return a.cb.Declared(c), true
 }
 
 func (a *Analyzer) declarationHooks(k codex.Class, n ast.Node, members ast.Nodes[ast.Member]) {

@@ -1,7 +1,9 @@
 package codex
 
 import (
+	"cmp"
 	"iter"
+	"slices"
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
@@ -437,6 +439,13 @@ func (f *File) Classes() iter.Seq[ClassLike] {
 			}
 		}
 	}
+}
+
+// ClassAt returns the class declared at the span. Classes are kept in the order
+// they start in.
+func (f *File) ClassAt(at ast.Span) (ClassLike, bool) {
+	i, ok := slices.BinarySearchFunc(f.classes, at.Start, func(c classRecord, start uint32) int { return cmp.Compare(c.span.Start, start) })
+	return ClassLike{f, uint32(i)}, ok
 }
 
 func (f *File) Functions() iter.Seq[Member] {
