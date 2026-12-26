@@ -109,7 +109,7 @@ func (a *Analyzer) truthyValuesOf(atom types.Type) int {
 // the next arm.
 func (a *Analyzer) postpone(m *matching, v valued) bool {
 	p := &m.postponed
-	if !v.certain() || !truthyConstant(v.typ) {
+	if !v.certain() || !truthyConstant(v.typ) || a.learnsNoClass(m.subject, v.typ) {
 		return false
 	}
 	if len(a.postponed) == p.from {
@@ -129,6 +129,19 @@ func (a *Analyzer) postpone(m *matching, v valued) bool {
 	a.postponedIn[key] = struct{}{}
 	a.postponed = append(a.postponed, v.typ)
 	return true
+}
+
+// learnsNoClass tells whether the arm of a class learns nothing of the object
+// but what the arms before it left.
+func (a *Analyzer) learnsNoClass(subject ast.Expr, name types.Type) bool {
+	if _, probes := a.probedClass(subject); !probes {
+		return false
+	}
+	if !constantText(name) {
+		return true
+	}
+	_, known := a.classNamed(nameIn(name))
+	return !known
 }
 
 // declaredName gives the text of the name of a class as its declaration spells
