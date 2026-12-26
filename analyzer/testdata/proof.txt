@@ -1227,6 +1227,15 @@ refusedbymethods.php:10:5 uncaught-error ValueError can be thrown here, and noth
 refusedbymethods.php:23:5 uncaught-error TypeError can be thrown here, and nothing catches or declares it
 refusedbymethods.php:34:5 unproven-call nothing shows that Imagick::setSamplingFactors accepts these arguments
 refusedbymethods.php:46:5 unproven-call nothing shows that ImagickDraw::polygon accepts these arguments
+refusedfurther.php:7:33 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+refusedfurther.php:9:43 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+refusedfurther.php:11:47 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+refusedfurther.php:12:43 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+refusedfurther.php:13:43 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+refusedfurther.php:13:38 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+refusedfurther.php:15:51 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+refusedfurther.php:15:1 too-wide-return-type RefusedFurther\domain never returns false, so it can be removed from the return type
+refusedfurther.php:27:1 too-wide-return-type RefusedFurther\knownDomain never returns false, so it can be removed from the return type
 refusedvalues.php:4:40 unproven-call nothing shows that file_put_contents accepts these arguments
 refusedvalues.php:7:27 unproven-call nothing shows that sodium_crypto_pwhash_str accepts these arguments
 refusedvalues.php:7:27 missing-throws-docblock RefusedValues\hashed can throw SodiumException, which it does not declare

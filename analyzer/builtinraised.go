@@ -13,54 +13,59 @@ import (
 )
 
 const (
-	functionMbCheckEncoding        = "mb_check_encoding"
-	functionMbScrub                = "mb_scrub"
-	functionMbStrcut               = "mb_strcut"
-	functionMbStrimwidth           = "mb_strimwidth"
-	functionMbStrlen               = "mb_strlen"
-	functionMbStrPad               = "mb_str_pad"
-	functionMbStrrichr             = "mb_strrichr"
-	functionMbStrwidth             = "mb_strwidth"
-	functionMbSubstrCount          = "mb_substr_count"
-	functionMbPreferredMimeName    = "mb_preferred_mime_name"
-	functionMbDetectEncoding       = "mb_detect_encoding"
-	functionBaseConvert            = "base_convert"
-	functionCalDaysInMonth         = "cal_days_in_month"
-	functionCalFromJD              = "cal_from_jd"
-	functionCalInfo                = "cal_info"
-	functionCalToJD                = "cal_to_jd"
-	functionEasterDays             = "easter_days"
-	functionGetClassMethods        = "get_class_methods"
-	functionGetClassVars           = "get_class_vars"
-	functionGetParentClass         = "get_parent_class"
-	functionLog                    = "log"
-	functionMetaphone              = "metaphone"
-	functionStrGetCSV              = "str_getcsv"
-	functionFgetcsv                = "fgetcsv"
-	functionFputcsv                = "fputcsv"
-	methodSetCSVControl            = "setCsvControl"
-	functionStrPad                 = "str_pad"
-	functionStrRepeat              = "str_repeat"
-	functionSubstrCount            = "substr_count"
-	functionUnixToJD               = "unixtojd"
-	functionIconvStrpos            = "iconv_strpos"
-	functionForwardStaticCall      = "forward_static_call"
-	functionSessionSetCookieParams = "session_set_cookie_params"
-	functionForwardStaticCallArray = "forward_static_call_array"
-	functionNumfmtCreate           = "numfmt_create"
-	functionSocketAddrinfoLookup   = "socket_addrinfo_lookup"
-	functionYamlEmit               = "yaml_emit"
-	functionYamlEmitFile           = functionYamlEmit + fileFunctionSuffix
-	functionYamlParse              = "yaml_parse"
-	functionYamlParseFile          = functionYamlParse + fileFunctionSuffix
-	functionYamlParseURL           = functionYamlParse + "_url"
-	classNumberFormatter           = "NumberFormatter"
-	methodCreate                   = "create"
-	classRelayTable                = `Relay\Table`
-	methodRecordMetrics            = "recordMetrics"
-	methodAddAttribute             = "addAttribute"
-	statsFieldMarks                = "+~="
-	mostStatsFields                = 256
+	functionMbCheckEncoding         = "mb_check_encoding"
+	functionMbScrub                 = "mb_scrub"
+	functionMbStrcut                = "mb_strcut"
+	functionMbStrimwidth            = "mb_strimwidth"
+	functionMbStrlen                = "mb_strlen"
+	functionMbStrPad                = "mb_str_pad"
+	functionMbStrrichr              = "mb_strrichr"
+	functionMbStrwidth              = "mb_strwidth"
+	functionMbSubstrCount           = "mb_substr_count"
+	functionMbPreferredMimeName     = "mb_preferred_mime_name"
+	functionMbDetectEncoding        = "mb_detect_encoding"
+	functionBaseConvert             = "base_convert"
+	functionCalDaysInMonth          = "cal_days_in_month"
+	functionCalFromJD               = "cal_from_jd"
+	functionCalInfo                 = "cal_info"
+	functionCalToJD                 = "cal_to_jd"
+	functionEasterDays              = "easter_days"
+	functionGetClassMethods         = "get_class_methods"
+	functionGetClassVars            = "get_class_vars"
+	functionGetParentClass          = "get_parent_class"
+	functionLog                     = "log"
+	functionMetaphone               = "metaphone"
+	functionStrGetCSV               = "str_getcsv"
+	functionFgetcsv                 = "fgetcsv"
+	functionFputcsv                 = "fputcsv"
+	methodSetCSVControl             = "setCsvControl"
+	methodSqrt                      = functionSqrt
+	functionCurlShareInitPersistent = "curl_share_init_persistent"
+	functionGmpRandomRange          = "gmp_random_range"
+	functionStrDecrement            = "str_decrement"
+	functionStrIncrement            = "str_increment"
+	functionStrPad                  = "str_pad"
+	functionStrRepeat               = "str_repeat"
+	functionSubstrCount             = "substr_count"
+	functionUnixToJD                = "unixtojd"
+	functionIconvStrpos             = "iconv_strpos"
+	functionForwardStaticCall       = "forward_static_call"
+	functionSessionSetCookieParams  = "session_set_cookie_params"
+	functionForwardStaticCallArray  = "forward_static_call_array"
+	functionNumfmtCreate            = "numfmt_create"
+	functionSocketAddrinfoLookup    = "socket_addrinfo_lookup"
+	functionYamlEmit                = "yaml_emit"
+	functionYamlEmitFile            = functionYamlEmit + fileFunctionSuffix
+	functionYamlParse               = "yaml_parse"
+	functionYamlParseFile           = functionYamlParse + fileFunctionSuffix
+	functionYamlParseURL            = functionYamlParse + "_url"
+	classNumberFormatter            = "NumberFormatter"
+	methodCreate                    = "create"
+	classRelayTable                 = `Relay\Table`
+	methodRecordMetrics             = "recordMetrics"
+	methodAddAttribute              = "addAttribute"
+	statsFieldMarks                 = "+~="
+	mostStatsFields                 = 256
 
 	unpackSeparator     = "/"
 	xmlRecover          = 1
@@ -461,7 +466,7 @@ func (c thrownCall) meets(accepting codex.Member) bool {
 
 func (c thrownCall) withoutRefusals(by subject, declared types.Type) types.Type {
 	accepting, ok := codex.Accepting(by.class, by.name)
-	if declared.IsNil() || !ok || !statedWholly(accepting) || !c.meets(accepting) {
+	if declared.IsNil() || !ok || refusesFurther[builtinMethod{by.class, by.name}] || !statedWholly(accepting) || !c.meets(accepting) {
 		return declared
 	}
 	refusal := c.from.thrownOr(accepting, token.TextValueError)
@@ -470,6 +475,14 @@ func (c thrownCall) withoutRefusals(by subject, declared types.Type) types.Type 
 		return types.Type{}
 	}
 	return left
+}
+
+var refusesFurther = map[builtinMethod]bool{
+	{name: functionCurlShareInitPersistent}: true,
+	{name: functionGmpRandomRange}:          true,
+	{name: functionStrDecrement}:            true,
+	{name: functionStrIncrement}:            true,
+	{token.TextBcNumber, methodSqrt}:        true,
 }
 
 func statedWholly(accepting codex.Member) bool {

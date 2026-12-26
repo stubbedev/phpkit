@@ -2380,7 +2380,7 @@ function substr_compare($haystack, $needle, $offset, $length, $case_insensitive)
 /** @param non-empty-string $needle */
 function substr_count($haystack, $needle, $offset, $length) {}
 
-/** @param non-empty-string|null $domain */
+/** @param non-falsy-string|null $domain */
 function textdomain($domain) {}
 
 /** @throws \Error */
