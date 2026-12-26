@@ -275,7 +275,7 @@ func (a *Analyzer) iterate(t types.Type) (types.Type, types.Type) {
 }
 
 func (a *Analyzer) accepts(declared, given types.Type) acceptance {
-	if a.infersFromValidParts() && a.anyOf(given, mayRefuseArguments) {
+	if a.infersFromValidParts() && !isUnknown(declared) && a.anyOf(given, mayRefuseArguments) {
 		declared = a.expand(declared)
 		others := a.filter(given, func(atom types.Type) bool { return !mayRefuseArguments(atom) || !overfeeds(declared, atom) })
 		switch {

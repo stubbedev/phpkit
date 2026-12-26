@@ -64,6 +64,10 @@ callabletemplates.php:17:5 unsupported-template-bound template T of CallableTemp
 callabletemplates.php:11:9 possibly-invalid-function-call invoking callable&T, which might not be callable
 callabletemplates.php:68:9 possibly-invalid-function-call invoking callable(int): T&T, which might not be callable
 callabletemplates.php:77:13 possibly-invalid-function-call invoking callable&T, which might not be callable
+callbackstountyped.php:8:66 too-many-arguments is_string expects at most 1 arguments, 2 given
+callbackstountyped.php:8:5 deprecated-usage session_set_save_handler() with a callback for each operation is deprecated
+callbackstountyped.php:11:1 missing-parameter-type App\CallbacksToUntyped\kept has parameter $callback with no type
+callbackstountyped.php:25:12 invalid-argument argument $callback of App\CallbacksToUntyped\number expects int, callable(string): bool given
 calledbynames.php:9:19 unproven-argument preg_match takes non-empty-string, but string is given, and the call fails or does nothing for the rest
 calledbynames.php:16:18 possibly-invalid-argument argument $string of strtolower expects string, string|null given
 calledbynames.php:23:12 too-many-arguments strtolower expects at most 1 arguments, 2 given
