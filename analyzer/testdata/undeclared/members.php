@@ -323,3 +323,41 @@ function usesHeld()
     $held->run(3);
     $held->run(4);
 }
+
+final class Trail
+{
+    private $path = [];
+
+    public function step($name = 'start')
+    {
+        $path = $this->path();
+        $path[] = count($path);
+        $this->path = $path;
+        return $this->last($name);
+    }
+
+    public function path()
+    {
+        return $this->path;
+    }
+
+    public function last($name = 'end', $fallback = null)
+    {
+        $path = $this->path;
+        return $path === [] ? 0 : end($path);
+    }
+
+    private function __clone()
+    {
+        $this->path = $this->path();
+    }
+}
+
+function usesTrail()
+{
+    $trail = new Trail();
+    $trail->step();
+    $trail->step('again');
+    $trail->path();
+    $trail->last();
+}

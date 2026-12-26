@@ -162,7 +162,7 @@ func (a *Analyzer) returnedBy(d declared) types.Type {
 		return t
 	}
 	if d.kind != FunctionCall {
-		if held, told := a.privateReturn(d.look); told {
+		if held, told := a.returnedInClass(d); told {
 			a.sources.overflows |= held.overflows
 			return held.typ
 		}

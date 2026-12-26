@@ -258,6 +258,12 @@ members.php:293 $parser = new Parser() => Undeclared\Members\Parser
 members.php:307 $copies = new Copies() => Undeclared\Members\Copies
 members.php:315 $counter = new Counter() => Undeclared\Members\Counter
 members.php:322 $held = new Held() => Undeclared\Members\Held
+members.php:333 $path = $this->path() => list<int>
+members.php:334 $path[] = count($path) => int<0, max>
+members.php:335 $this->path = $path => non-empty-list<int>
+members.php:346 $path = $this->path => list<int>
+members.php:352 $this->path = $this->path() => list<int>
+members.php:358 $trail = new Trail() => Undeclared\Members\Trail
 members.php:7:13 missing-property-type property Undeclared\Members\Magic::$unset has no type
 members.php:8:13 missing-property-type property Undeclared\Members\Magic::$set has no type
 members.php:10:5 missing-return-type Undeclared\Members\Magic::drop has no return type
@@ -316,9 +322,18 @@ members.php:300:1 missing-return-type Undeclared\Members\usesGenerates has no re
 members.php:305:1 missing-return-type Undeclared\Members\usesCopies has no return type
 members.php:313:1 missing-return-type Undeclared\Members\usesCounter has no return type
 members.php:320:1 missing-return-type Undeclared\Members\usesHeld has no return type
+members.php:329:13 missing-property-type property Undeclared\Members\Trail::$path has no type
+members.php:331:5 missing-parameter-type Undeclared\Members\Trail::step has parameter $name with no type
+members.php:331:5 missing-return-type Undeclared\Members\Trail::step has no return type
+members.php:339:5 missing-return-type Undeclared\Members\Trail::path has no return type
+members.php:344:5 missing-parameter-type Undeclared\Members\Trail::last has parameter $name with no type
+members.php:344:5 missing-parameter-type Undeclared\Members\Trail::last has parameter $fallback with no type
+members.php:344:5 missing-return-type Undeclared\Members\Trail::last has no return type
+members.php:356:1 missing-return-type Undeclared\Members\usesTrail has no return type
 members.php:265:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
 members.php:267:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
 members.php:288:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
+members.php:361:5 unused-pure-result calling path on its own has no effect: it is pure and its result is not used
 parameters.php:22 $list = ['b', 'a'] => array{'b', 'a'}
 parameters.php:25 $first = $this->first(...) => Closure(mixed $value): mixed
 parameters.php:27 $name = 'dyn' . 'amic' => 'dynamic'

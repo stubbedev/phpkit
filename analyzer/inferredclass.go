@@ -42,8 +42,9 @@ type inferredSlot struct {
 	pass    int
 }
 
-// classMember is a private member of the class that is read: its slots, how many
-// of its parameters nothing is known of, and the body it has.
+// classMember is a private member of the class that is read, or another method of
+// which only the class itself is told what it returns: its slots, how many of its
+// parameters nothing is known of, and the body it has.
 type classMember struct {
 	codex.Member
 	first int
@@ -65,6 +66,7 @@ type classBody struct {
 	in       Input
 	look     codex.Lookup
 	member   int
+	wanted   bool
 	due      bool
 	underway bool
 	skips    bool
@@ -174,14 +176,19 @@ func (a *Analyzer) inferredProperty(look codex.Lookup) types.Type {
 	return held.typ
 }
 
-// privateReturn gives what a private method returns, and whether the class
-// tells: else the body of the method is read on its own.
-func (a *Analyzer) privateReturn(look codex.Lookup) (held slotValue, told bool) {
-	k, ok := a.ownMember(look, codex.Class.Method)
+// returnedInClass gives what a method returns, and whether the class tells: else
+// the body of the method is read on its own.
+func (a *Analyzer) returnedInClass(d declared) (held slotValue, told bool) {
+	returned := memberSlot{d.look.Member(), valueSlot}
+	if r := a.inferred.reader; r != nil && inferredKeyOf(d).class == r.class.Name() && r.wants(returned.member) {
+		held, _ = r.read(returned)
+		return held, true
+	}
+	k, ok := a.ownMember(d.look, codex.Class.Method)
 	if !ok {
 		return slotValue{}, false
 	}
-	held, _ = a.inferredIn(k, memberSlot{look.Member(), valueSlot})
+	held, _ = a.inferredIn(k, returned)
 	return held, true
 }
 
@@ -228,6 +235,7 @@ func (a *Analyzer) inferClass(k codex.Class, inputs []Input, made *inference) {
 	r := &classReader{a: a, class: k, arena: types.NewArena(), numbers: map[codex.Member]int{}, sites: map[memberSite]bool{}}
 	r.collect()
 	if len(r.slots) > 0 {
+		r.collectOthers()
 		r.scan(inputs)
 		a.inferred.reader = r
 		r.solve()
@@ -262,6 +270,17 @@ func (r *classReader) collect() {
 	}
 }
 
+// collectOthers adds the methods that are not private, as code of the class calls
+// them too.
+func (r *classReader) collectOthers() {
+	for look := range r.class.Members() {
+		if m := look.Member(); m.Kind() == symbols.Method && m.Origin() == codex.Declared && m.Flags()&symbols.Abstract == 0 &&
+			r.numberOf(m) == missing && ownCode(r.class, look) && r.a.memberType(look).IsNil() {
+			r.add(m, false, nil)
+		}
+	}
+}
+
 // add takes a member with a slot for its value and one for each parameter. Those
 // that declare a type stay as open as what nothing is found out about.
 func (r *classReader) add(m codex.Member, declared bool, params []parameter) {
@@ -285,6 +304,24 @@ func (r *classReader) numberOf(m codex.Member) int {
 		return number
 	}
 	return missing
+}
+
+// wants has the body of a method read from now on, if it is one of those the class
+// tells about.
+func (r *classReader) wants(m codex.Member) bool {
+	number := r.numberOf(m)
+	if number == missing || r.members[number].body == missing {
+		return false
+	}
+	if b := &r.bodies[r.members[number].body]; !b.wanted {
+		b.wanted = true
+		r.enqueue(r.members[number].body)
+	}
+	return true
+}
+
+func (r *classReader) wanted(m *classMember) bool {
+	return m.body != missing && r.bodies[m.body].wanted
 }
 
 func (r *classReader) slot(at int) *inferredSlot {
@@ -338,7 +375,7 @@ func (r *classReader) change(at int, first bool) {
 	s := &r.slots[at]
 	m := &r.members[s.member]
 	if first && at != m.first {
-		if m.lacks--; m.lacks == 0 && m.body != missing {
+		if m.lacks--; m.body != missing {
 			r.enqueue(m.body)
 		}
 	}
@@ -350,8 +387,9 @@ func (r *classReader) change(at int, first bool) {
 	}
 }
 
+// enqueue has a body read once it is wanted and all its parameters are given.
 func (r *classReader) enqueue(body int) {
-	if b := &r.bodies[body]; !b.due {
+	if b := &r.bodies[body]; b.wanted && !b.due && (b.member == missing || r.members[b.member].lacks == 0) {
 		b.due = true
 		r.queue = append(r.queue, dueBody{body, r.pass + 1})
 	}
@@ -428,9 +466,7 @@ func (r *classReader) join(at int, value valued) {
 
 func (r *classReader) solve() {
 	for i := range r.bodies {
-		if member := r.bodies[i].member; member == missing || r.members[member].lacks == 0 {
-			r.enqueue(i)
-		}
+		r.enqueue(i)
 	}
 	for r.settle(); r.concede(); r.settle() {
 	}
@@ -469,8 +505,8 @@ func (r *classReader) evaluate(i int) {
 // holds nothing yet and may be filled in ways that are not seen.
 func (r *classReader) concede() bool {
 	for ; r.conceded < len(r.bodies); r.conceded++ {
-		if member := r.bodies[r.conceded].member; member != missing && r.members[member].lacks > 0 {
-			r.openLacking(member)
+		if b := &r.bodies[r.conceded]; b.wanted && b.member != missing && r.members[b.member].lacks > 0 {
+			r.openLacking(b.member)
 			return true
 		}
 	}
@@ -516,10 +552,10 @@ func (r *classReader) held() map[memberSlot]slotValue {
 		m := &r.members[s.member]
 		slot := memberSlot{m.Member, i - m.first}
 		switch {
-		case s.open:
+		case s.open || m.Visibility() != symbols.Private:
 		case !s.typ.IsNil():
 			held[slot] = slotValue{typ: kept.Import(s.typ), overflows: s.overflows}
-		case slot.param == valueSlot && m.Kind() == symbols.Method:
+		case slot.param == valueSlot && r.wanted(m):
 			held[slot] = slotValue{typ: kept.Never()}
 		}
 	}

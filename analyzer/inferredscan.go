@@ -76,7 +76,9 @@ func (r *classReader) scanMethod(in Input, m ast.Method) {
 	}
 	number, returns := r.numberOf(look.Member()), false
 	if number != missing {
-		returns = !r.slots[r.members[number].first].open
+		returns = takesInferred(look) && !r.slots[r.members[number].first].open
+	}
+	if number != missing && r.members[number].takes {
 		for i, p := range m.Params().All() {
 			if at := r.members[number].first + firstParamSlot + i; !p.Default().IsNil() && !r.slots[at].open {
 				r.join(at, a.ofAnyObject(r.constant(p.Default())))
@@ -85,13 +87,10 @@ func (r *classReader) scanMethod(in Input, m ast.Method) {
 	}
 	r.touches, r.refers = false, m.ByRef() || refersWithin(m.Body())
 	codex.WalkOwnCode(m.Node(), r.visit)
-	if !r.touches && !returns {
-		return
-	}
 	if number != missing {
 		r.members[number].body = len(r.bodies)
 	}
-	r.bodies = append(r.bodies, classBody{in: in, look: look, member: number})
+	r.bodies = append(r.bodies, classBody{in: in, look: look, member: number, wanted: r.touches || returns})
 }
 
 // refersWithin tells whether a function in the body returns references.
