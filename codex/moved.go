@@ -11,13 +11,11 @@ import (
 	"github.com/stubbedev/phpkit/token"
 )
 
-// moving holds the members that code names which may run in another class, until
-// it is known whether the file binds any of its closures.
+// moving holds the members that code names which may run in another class.
 type moving struct {
 	classes []enclosingClass
 	named   []namedMember
 	end     uint32
-	binds   bool
 }
 
 type enclosingClass struct {
@@ -28,9 +26,8 @@ type enclosingClass struct {
 // namedMember is named by code in a class of the file, or in none that is known
 // to be the one it runs in.
 type namedMember struct {
-	name     text
-	class    int
-	callable bool
+	name  text
+	class int
 }
 
 // CallablePairItems are the items of an array that names a method: a class or an
@@ -74,20 +71,10 @@ func (s *scanner) callableString(literal ast.Literal) {
 }
 
 func (s *scanner) callableNamed(method string, at uint32) {
-	s.moving.named = append(s.moving.named, namedMember{name: s.intern(method), class: s.moving.classAt(at), callable: true})
-}
-
-func nameIs(e ast.Expr, src string, names ...string) bool {
-	name, ok := MemberName(e, src)
-	return ok && slices.ContainsFunc(names, func(wanted string) bool { return strings.EqualFold(name, wanted) })
+	s.moving.named = append(s.moving.named, namedMember{name: s.intern(method), class: s.moving.classAt(at)})
 }
 
 func (s *scanner) movedNames() uint32 {
-	for i := range s.moving.named {
-		if m := &s.moving.named[i]; s.moving.binds && !m.callable {
-			m.class = unknownClass
-		}
-	}
 	slices.SortFunc(s.moving.named, func(x, y namedMember) int {
 		return cmp.Or(cmp.Compare(x.class, y.class), cmp.Compare(x.name.at, y.name.at))
 	})
@@ -97,9 +84,11 @@ func (s *scanner) movedNames() uint32 {
 			class = m.class
 			s.indexMembers(class)
 		}
-		if class == unknownClass || !s.declares(class, m.name) {
-			s.f.names = append(s.f.names, m.name)
+		if declared, ok := s.declared(class, m.name); ok {
+			declared.bodyFlags |= NamedByMoved
+			continue
 		}
+		s.f.names = append(s.f.names, m.name)
 	}
 	moved := s.f.names[first:]
 	slices.SortFunc(moved, func(x, y text) int { return cmp.Compare(x.at, y.at) })
@@ -121,12 +110,17 @@ func (s *scanner) indexMembers(class int) {
 	}
 }
 
-// declares tells whether the class that is indexed has the member itself: code
-// in the class that names it means that one.
-func (s *scanner) declares(class int, name text) bool {
+// declared gives the member of the name that the class that is indexed has itself.
+func (s *scanner) declared(class int, name text) (*memberRecord, bool) {
+	if class == unknownClass {
+		return nil, false
+	}
 	member := packed.Text(s.bytes(name))
 	i, ok := s.methods[s.hash(member)]
-	return ok && strings.EqualFold(s.nameOf(s.membersOf(class)[i]), member)
+	if !ok || !strings.EqualFold(s.nameOf(s.membersOf(class)[i]), member) {
+		return nil, false
+	}
+	return &s.membersOf(class)[i], true
 }
 
 // movedName notes the member that a node writes, calls or hands to a call when it

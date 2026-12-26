@@ -1,4 +1,5 @@
 moved code reaches [own lacking inner inherited named spelled foreign within outside]
+moved code of Calls names its own [own]
 Calls::own
   writes: []
   calls: [each]
@@ -14,6 +15,7 @@ Calls::nested
   lambda calls: []
   parent calls: []
   lends: []
+moved code of class@anonymoustestdata/bodies/callables.php:409 names its own [inner]
 class@anonymoustestdata/bodies/callables.php:409::change
   writes: []
   calls: []
@@ -28,6 +30,7 @@ Passes::pass
   lambda calls: []
   parent calls: []
   lends: []
+moved code of class@anonymoustestdata/bodies/callables.php:725 names its own [around]
 class@anonymoustestdata/bodies/callables.php:725::change
   writes: []
   calls: []

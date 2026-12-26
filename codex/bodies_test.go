@@ -19,6 +19,7 @@ const (
 	bodiesGlob   = "testdata/bodies/*.php"
 	lineBody     = "%s::%s"
 	lineMoved    = "moved code reaches %v"
+	lineNamed    = "moved code of %s names its own %v"
 	lineNames    = indent + "%s: %v"
 	bodyWrites   = "writes"
 	bodyCalls    = "calls"
@@ -55,6 +56,15 @@ func describeBodies(f *codex.File) description {
 		d.add(lineMoved, moved)
 	}
 	for c := range f.Classes() {
+		var named []string
+		for m := range c.Members() {
+			if m.Body()&codex.NamedByMoved != 0 {
+				named = append(named, m.Name())
+			}
+		}
+		if len(named) > 0 {
+			d.add(lineNamed, c.Name(), named)
+		}
 		for m := range c.Members() {
 			if m.Kind() != symbols.Method {
 				continue

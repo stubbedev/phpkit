@@ -1,3 +1,4 @@
+moved code of Destructured names its own [first second]
 Destructured::both
   writes: [first second]
   calls: []

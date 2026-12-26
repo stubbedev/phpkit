@@ -20,7 +20,7 @@ import (
 
 const (
 	encodingMagic     = "phpcdx\x00\x01"
-	encodingFormat    = 19
+	encodingFormat    = 20
 	encodingName      = "codex file"
 	headerSize        = int(unsafe.Sizeof(header{}))
 	headerSummed      = int(unsafe.Offsetof(header{}.sum))

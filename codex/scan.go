@@ -216,13 +216,7 @@ func (s *scanner) node(n ast.Node) bool {
 		s.constants(ast.Narrow[ast.Const](n))
 	case ast.KindCall:
 		s.define(ast.Narrow[ast.Call](n))
-	case ast.KindStaticCall:
-		s.moving.binds = s.moving.binds || nameIs(ast.Narrow[ast.StaticCall](n).Name(), s.src, token.TextBind)
-		s.movedName(n)
-	case ast.KindMethodCall:
-		s.moving.binds = s.moving.binds || nameIs(ast.Narrow[ast.MethodCall](n).Name(), s.src, token.TextBindTo, token.TextCallClosure)
-		s.movedName(n)
-	case ast.KindAssign, ast.KindForeach, ast.KindPostfix, ast.KindUnary, ast.KindUnset, ast.KindArrayItem, ast.KindArg:
+	case ast.KindStaticCall, ast.KindMethodCall, ast.KindAssign, ast.KindForeach, ast.KindPostfix, ast.KindUnary, ast.KindUnset, ast.KindArrayItem, ast.KindArg:
 		s.movedName(n)
 	case ast.KindClosure, ast.KindArrowFunction:
 		s.moving.end = max(s.moving.end, n.Span().End)

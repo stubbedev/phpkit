@@ -16,7 +16,7 @@ import (
 func (r *classReader) scan(inputs []Input) {
 	a := r.a
 	for i := range r.members {
-		if a.cb.MovedCodeReaches(r.members[i].Name()) {
+		if a.cb.MovedCodeReaches(r.class.Name(), r.members[i].Name()) {
 			r.openSite(i)
 		}
 	}

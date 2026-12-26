@@ -153,6 +153,12 @@ aliases.php:285:5 unused-pure-result calling read on its own has no effect: it i
 aliases.php:292:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
 borrower.php:13 $borrowed = $this->borrowed => mixed
 borrower.php:18 $value = $value => mixed
+borrower.php:38 $owned = $this->owned => mixed
+borrower.php:39 $kept = $this->kept => mixed
+borrower.php:44 $value = $value => mixed
+borrower.php:49 $this->kept = $value => mixed
+borrower.php:55 $renter = new Renter() => Undeclared\Shared\Renter
+borrower.php:56 $owner = new Owner() => Undeclared\Shared\Owner
 borrower.php:7:13 missing-property-type property Undeclared\Shared\Borrower::$borrowed has no type
 borrower.php:9:5 missing-parameter-type Undeclared\Shared\Borrower::run has parameter $closure with no type
 borrower.php:9:5 missing-return-type Undeclared\Shared\Borrower::run has no return type
@@ -160,7 +166,20 @@ borrower.php:16:5 missing-parameter-type Undeclared\Shared\Borrower::taken has p
 borrower.php:16:5 missing-return-type Undeclared\Shared\Borrower::taken has no return type
 borrower.php:11:9 mixed-method-call method call() called on mixed
 borrower.php:22:1 missing-return-type Undeclared\Shared\usesBorrower has no return type
+borrower.php:29:13 missing-property-type property Undeclared\Shared\Renter::$owned has no type
+borrower.php:30:13 missing-property-type property Undeclared\Shared\Renter::$kept has no type
+borrower.php:32:5 missing-parameter-type Undeclared\Shared\Renter::run has parameter $closure with no type
+borrower.php:32:5 missing-parameter-type Undeclared\Shared\Renter::run has parameter $callable with no type
+borrower.php:32:5 missing-return-type Undeclared\Shared\Renter::run has no return type
+borrower.php:42:5 missing-parameter-type Undeclared\Shared\Renter::keep has parameter $value with no type
+borrower.php:42:5 missing-return-type Undeclared\Shared\Renter::keep has no return type
+borrower.php:47:5 missing-parameter-type Undeclared\Shared\Renter::rent has parameter $value with no type
+borrower.php:47:5 missing-return-type Undeclared\Shared\Renter::rent has no return type
+borrower.php:34:9 mixed-method-call method call() called on mixed
+borrower.php:35:9 possibly-invalid-function-call invoking mixed, which might not be callable
+borrower.php:53:1 missing-return-type Undeclared\Shared\usesRenter has no return type
 borrower.php:12:9 unused-pure-result calling taken on its own has no effect: it is pure and its result is not used
+borrower.php:37:9 unused-pure-result calling keep on its own has no effect: it is pure and its result is not used
 bound.php:32 $a = $this->a => mixed
 bound.php:33 $b = $this->b => mixed
 bound.php:34 $c = $this->c => mixed
@@ -187,6 +206,19 @@ bound.php:24:28 invalid-argument argument $statement of oci_define_by_name expec
 bound.php:25:32 invalid-argument argument $statement of oci_bind_array_by_name expects resource, mixed given
 bound.php:26:23 invalid-argument argument $statement of ocibindbyname expects resource, mixed given
 bound.php:27:25 invalid-argument argument $statement of ocidefinebyname expects resource, mixed given
+lender.php:12 $owned = $this->owned => mixed
+lender.php:13 $kept = $this->kept => __benevolent<int|(literal-string&lowercase-string&non-falsy-string)>
+lender.php:15 $this->owned = $value => mixed
+lender.php:28 $this->kept = $value => literal-string&lowercase-string&non-falsy-string
+lender.php:7:13 missing-property-type property Undeclared\Shared\Owner::$owned has no type
+lender.php:8:13 missing-property-type property Undeclared\Shared\Owner::$kept has no type
+lender.php:10:5 missing-return-type Undeclared\Shared\Owner::own has no return type
+lender.php:21:5 missing-parameter-type Undeclared\Shared\Owner::callable has parameter $renter with no type
+lender.php:21:5 missing-return-type Undeclared\Shared\Owner::callable has no return type
+lender.php:26:5 missing-parameter-type Undeclared\Shared\Owner::keep has parameter $value with no type
+lender.php:26:5 missing-return-type Undeclared\Shared\Owner::keep has no return type
+lender.php:31:5 missing-parameter-type Undeclared\Shared\Owner::rent has parameter $value with no type
+lender.php:31:5 missing-return-type Undeclared\Shared\Owner::rent has no return type
 members.php:22 $unset = $this->unset => mixed
 members.php:23 $set = $this->set => int
 members.php:36 $settled = $this->settled => array{int}
@@ -782,7 +814,7 @@ properties.php:118 $looped = $this->looped => array
 properties.php:119 $item = $this->item => mixed
 properties.php:120 $lent = $this->lent => mixed
 properties.php:121 $removed = $this->removed ?? null => mixed
-properties.php:122 $captured = $this->captured => mixed
+properties.php:122 $captured = $this->captured => __benevolent<int|(literal-string&lowercase-string&non-falsy-string)>
 properties.php:123 $never = $this->never => mixed
 properties.php:124 $swapped = $this->swapped => __benevolent<int|(literal-string&lowercase-string&non-falsy-string)>
 properties.php:125 $dead = $this->dead => mixed

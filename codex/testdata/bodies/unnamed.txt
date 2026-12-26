@@ -1,3 +1,4 @@
+moved code of Bodies\Unnamed names its own [a closureNamed]
 Bodies\Unnamed::closureProperty
   writes: []
   calls: []

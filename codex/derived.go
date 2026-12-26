@@ -1,6 +1,7 @@
 package codex
 
 import (
+	"strings"
 	"sync"
 
 	"github.com/stubbedev/phpkit/symbols"
@@ -45,15 +46,19 @@ func (c *Codebase) OnlyClass(name string) bool {
 }
 
 type memberNames struct {
-	moved       map[string]struct{}
+	moved       map[string]mover
 	byReference map[string]struct{}
 }
+
+// mover is the only class of which moved code names a member that the class has
+// itself, or none when there are others.
+type mover struct{ class string }
 
 type memberNamesKey struct{}
 
 func (c *Codebase) memberNames() *memberNames {
 	return c.Derived(memberNamesKey{}, func() any {
-		names := &memberNames{moved: map[string]struct{}{}, byReference: map[string]struct{}{}}
+		names := &memberNames{moved: map[string]mover{}, byReference: map[string]struct{}{}}
 		names.add(c.builtins)
 		for _, s := range c.files {
 			if s.file != nil {
@@ -66,8 +71,9 @@ func (c *Codebase) memberNames() *memberNames {
 
 func (n *memberNames) add(f *File) {
 	for name := range f.MovedNames() {
-		n.moved[token.ToLowerASCII(name)] = struct{}{}
+		n.moved[token.ToLowerASCII(name)] = mover{}
 	}
+	n.addMovers(f)
 	for i := range f.members {
 		m := f.members[i]
 		if m.kind != symbols.Method {
@@ -82,12 +88,34 @@ func (n *memberNames) add(f *File) {
 	}
 }
 
-// MovedCodeReaches tells whether a closure that may be bound to the scope of any
-// class, or a callable that may be called in it, writes or calls a member of the
-// name.
-func (c *Codebase) MovedCodeReaches(member string) bool {
-	_, ok := c.memberNames().moved[token.ToLowerASCII(member)]
-	return ok
+// addMovers notes the members that moved code names in the class that has them. What
+// a trait has is there in every class that uses it.
+func (n *memberNames) addMovers(f *File) {
+	for class := range f.Classes() {
+		var by mover
+		if class.Kind() != symbols.Trait {
+			by.class = class.Name()
+		}
+		for m := range class.Members() {
+			if m.Body()&NamedByMoved == 0 {
+				continue
+			}
+			name := token.ToLowerASCII(m.Name())
+			if known, ok := n.moved[name]; ok && known != by {
+				n.moved[name] = mover{}
+				continue
+			}
+			n.moved[name] = by
+		}
+	}
+}
+
+// MovedCodeReaches tells whether code outside of the class has a closure that writes
+// or calls a member of the name, which may be bound to the scope of the class, or a
+// callable that may be called in it.
+func (c *Codebase) MovedCodeReaches(class, member string) bool {
+	by, ok := c.memberNames().moved[token.ToLowerASCII(member)]
+	return ok && (by == mover{} || !strings.EqualFold(by.class, class))
 }
 
 // TakesReferences tells whether any class has a method of the name that takes an
