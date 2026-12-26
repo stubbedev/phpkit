@@ -606,6 +606,9 @@ func (a *Analyzer) atomsLooselyEqual(x, y types.Type) types.Truth {
 			}
 		}
 	}
+	if isInt(x) && isInt(y) {
+		return ordered(false, a.check.Disjoint(x, y))
+	}
 	if isInt(x) && isFloat(y) && beyondFloat(x, y) || isInt(y) && isFloat(x) && beyondFloat(y, x) {
 		return types.AlwaysFalsy
 	}
@@ -627,7 +630,7 @@ func (a *Analyzer) atomsLooselyEqual(x, y types.Type) types.Truth {
 	case equalsEmptyArray(x, y), equalsEmptyArray(y, x):
 		return types.AlwaysTruthy
 	case enumX && (scalarOrNull(y) || isArray(y)), enumY && (scalarOrNull(x) || isArray(x)),
-		(enumX || enumY || isInt(x) && isInt(y) || comparedAsText(x, y)) && a.check.Disjoint(x, y),
+		(enumX || enumY || comparedAsText(x, y)) && a.check.Disjoint(x, y),
 		a.neverLooselyEqual(x, y), a.neverLooselyEqual(y, x), a.neverNamesClass(x, y), a.neverNamesClass(y, x):
 		return types.AlwaysFalsy
 	}

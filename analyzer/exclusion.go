@@ -105,7 +105,11 @@ func (a *Analyzer) excludesText(s *scope, object ast.Expr, held, t types.Type) b
 func textOnly(t types.Type) bool { return t.Kind() == types.KindStringLit && !numericText(t) }
 
 func (a *Analyzer) ruledOut(s *scope, path string, t types.Type) bool {
-	if t.Kind() != types.KindNamed && t.Kind() != types.KindStringLit {
+	switch t.Kind() {
+	case types.KindStringLit:
+		return s.has(a.exclusionOf(path, t))
+	case types.KindNamed:
+	default:
 		return false
 	}
 	for _, v := range s.vars.of(markedVariable) {
@@ -123,7 +127,7 @@ func (a *Analyzer) guardExclusions(x side) {
 			a.guards = append(a.guards, guard{subject: exclusionPath(v.name), typ: v.typ})
 		}
 	}
-	for _, v := range own.vars.of(markedVariable) {
+	for _, v := range own.vars.among(x.chunks, markedVariable) {
 		if isExclusionKey(v.name) && a.onlyExcluded(other, v.name, v.typ) {
 			a.guards = append(a.guards, guard{subject: v.name, typ: v.typ})
 		}

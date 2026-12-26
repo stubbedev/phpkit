@@ -1123,7 +1123,7 @@ func (a *Analyzer) comparedTruth(target ast.Expr, value types.Type, s *scope, po
 	}
 	name := ast.VariableName(a.src.Text, v)
 	current, found := s.get(name)
-	if !found || current.typ.IsNil() {
+	if !found || current.typ.IsNil() || types.Truthiness(current.typ) != types.MaybeTruthy || a.otherwiseAsTrue(current.typ, value) {
 		return
 	}
 	rest := a.check.Subtract(a.arena, current.typ, value, &a.cases)
@@ -1133,6 +1133,17 @@ func (a *Analyzer) comparedTruth(target ast.Expr, value types.Type, s *scope, po
 	case types.Truthiness(value) == types.AlwaysFalsy && types.Truthiness(rest) == types.AlwaysTruthy:
 		a.when(s, name, !positive)
 	}
+}
+
+// otherwiseAsTrue tells whether what t surely holds besides the value may be as
+// true as the value is.
+func (a *Analyzer) otherwiseAsTrue(t, value types.Type) bool {
+	truth := types.Truthiness(value)
+	return a.anyOf(t, func(atom types.Type) bool {
+		held := types.Truthiness(atom)
+		return held == types.MaybeTruthy && atom.Kind() == types.KindMixed ||
+			(held == types.MaybeTruthy || held == truth) && a.check.Disjoint(atom, value)
+	})
 }
 
 var flipped = [token.NumKinds]token.Kind{
