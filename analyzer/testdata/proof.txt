@@ -1594,6 +1594,15 @@ tickedcallbacks.php:13:5 too-few-arguments Closure(int): void expects at least 1
 tickedcallbacks.php:21:76 invalid-argument argument $a of Closure(string): void expects string, stdClass given
 tidiedtexts.php:4:72 uncaught-error Error can be thrown here, and nothing catches or declares it
 tidiedtexts.php:6:45 uncaught-error Error can be thrown here, and nothing catches or declares it
+timezonesofcountries.php:8:36 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+timezonesofcountries.php:10:37 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+timezonesofcountries.php:12:34 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+timezonesofcountries.php:14:33 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+timezonesofcountries.php:16:49 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+timezonesofcountries.php:18:47 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+timezonesofcountries.php:20:34 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+timezonesofcountries.php:22:35 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+timezonesofcountries.php:24:53 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 uninitialized.php:7:5 uncaught-error Error can be thrown here, and nothing catches or declares it
 uninitialized.php:8:5 uncaught-error Error can be thrown here, and nothing catches or declares it
 uninitialized.php:22:5 uncaught-error Error can be thrown here, and nothing catches or declares it

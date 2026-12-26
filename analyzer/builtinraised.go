@@ -61,6 +61,8 @@ const (
 	functionYamlParseURL            = functionYamlParse + "_url"
 	classNumberFormatter            = "NumberFormatter"
 	methodCreate                    = "create"
+	methodListIdentifiers           = "listIdentifiers"
+	functionTimezoneIdentifiers     = "timezone_identifiers_list"
 	classRelayTable                 = `Relay\Table`
 	methodRecordMetrics             = "recordMetrics"
 	methodAddAttribute              = "addAttribute"
@@ -71,6 +73,8 @@ const (
 	xmlRecover          = 1
 	highestCalendar     = 3
 	highestMonth        = 12
+	timezonesPerCountry = 4096
+	countryCodeLength   = 2
 	frenchCalendar      = 3
 	highestFrenchYear   = 14
 	highestYear         = 5879610
@@ -169,6 +173,7 @@ var raisedErrors = map[string]raisedError{
 	}},
 	functionIconvStrpos:            raises(func(c thrownCall) bool { return c.absentOr(thirdArg, isZeroLit) }),
 	functionRandomInt:              raises(ordersBounds),
+	functionTimezoneIdentifiers:    raises(namesCountry),
 	functionRand:                   {token.TextArgumentCount, func(c thrownCall) bool { return len(c.args) != secondArg }},
 	functionArrayDiffUkey:          comparesWith(functionArrayDiffUkey),
 	functionArrayDiffUassoc:        comparesWith(functionArrayDiffUassoc),
@@ -209,10 +214,18 @@ var raisedByMethods = map[builtinMethod]raisedError{
 	{classNumberFormatter, methodCreate}:      raises(namesLocale),
 	{classRelayTable, methodRecordMetrics}:    raises(recordsMetrics),
 
+	{token.TextDateTimeZone, methodListIdentifiers}: raises(namesCountry),
+
 	{token.TextSimpleXMLElement, token.TextConstructor}: recoversNothing(secondArg),
 	{token.TextSimpleXMLElement, methodAddAttribute}: warns(func(c thrownCall) bool {
 		return c.absentOr(thirdArg, isNull) || c.holds(firstArg, prefixedName)
 	}),
+}
+
+func namesCountry(c thrownCall) bool {
+	return c.absentOr(firstArg, func(group types.Type) bool {
+		return isInt(group) && (highestOf(group) < timezonesPerCountry || lowestOf(group) > timezonesPerCountry)
+	}) || c.holds(secondArg, func(code types.Type) bool { return isTextLiteral(code) && len(code.Literal()) == countryCodeLength })
 }
 
 func recordsMetrics(c thrownCall) bool {
