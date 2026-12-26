@@ -2,25 +2,35 @@
 
 declare(strict_types=1);
 
+use Illuminate\Config\Repository;
+use Illuminate\Container\Container;
+use Illuminate\Filesystem\FilesystemManager;
+use Illuminate\Http\Client\Factory;
+use Illuminate\Http\Client\Response;
+
 error_clear_last();
 
-final class ReferencedCallbacks
-{
-    public static function tapped(mixed $value, callable $callback): mixed
-    {
-        $callback($value);
+$container = new Container();
+$container->instance('config', new Repository(['filesystems' => ['disks' => ['base' => ['driver' => 'recording', 'prefix' => 'outer']]]]));
+$disks = new FilesystemManager($container);
+$disks->extend('recording', static fn (Container $app, array $config): ArrayObject => new ArrayObject($config));
+$prefix = static fn (string|array $disk): string => $disks->createScopedDriver(['disk' => $disk, 'prefix' => 'inner'])['prefix'];
 
-        return $value;
-    }
-}
+$seen = [];
+$http = new Factory();
+$http->fake(static function ($request) use (&$seen) {
+    $seen[] = $request->header('X-Added');
 
-$prefixed = ReferencedCallbacks::tapped(['driver' => 'local'], static function (&$parent): void {
-    $parent['prefix'] = 'scoped';
+    return Factory::response('first');
 });
-$replaced = ReferencedCallbacks::tapped(new DateTimeImmutable('2020-01-01'), static function (&$date): void {
-    $date = $date->modify('+1 day');
-});
+$response = $http
+    ->beforeSending(static fn ($request) => $request->toPsrRequest()->withHeader('X-Added', 'yes'))
+    ->afterResponse(static fn (Response $response): Response => new Response($response->toPsrResponse()->withHeader('X-Replaced', 'yes')))
+    ->get('http://localhost/');
 
-return $prefixed === ['driver' => 'local', 'prefix' => 'scoped']
-    && $replaced->format('Y-m-d') === '2020-01-02'
+return $prefix('base') === 'outer'.DIRECTORY_SEPARATOR.'inner'
+    && $prefix(['driver' => 'recording']) === 'inner'
+    && $seen === [['yes']]
+    && $response->header('X-Replaced') === 'yes'
+    && $response->body() === 'first'
     && error_get_last() === null;

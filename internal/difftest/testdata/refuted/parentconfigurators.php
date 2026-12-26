@@ -2,52 +2,37 @@
 
 declare(strict_types=1);
 
-trait AddsRoutes
+use Symfony\Component\Config\FileLocator;
+use Symfony\Component\Routing\Loader\Configurator\CollectionConfigurator;
+use Symfony\Component\Routing\Loader\Configurator\RouteConfigurator;
+use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
+use Symfony\Component\Routing\Loader\PhpFileLoader;
+use Symfony\Component\Routing\RouteCollection;
+
+final class SpecialRouting extends RoutingConfigurator {}
+
+final class SpecialCollection extends CollectionConfigurator {}
+
+final class SpecialRoute extends RouteConfigurator
 {
-    public function parent(): ?object
+    public static function of(RouteConfigurator $route): self
     {
-        return $this instanceof CollectionOfRoutes ? $this : ($this instanceof SingleRoute ? $this->parentConfigurator : null);
+        return new self($route->collection, $route->route, $route->name, $route->parentConfigurator, $route->prefixes);
     }
 }
 
-class RoutingOfRoutes
-{
-    use AddsRoutes;
-}
+$parentOf = static fn (RouteConfigurator $route): ?CollectionConfigurator => (new ReflectionProperty(RouteConfigurator::class, 'parentConfigurator'))->getValue($route);
+$routes = new RouteCollection();
+$loader = new PhpFileLoader(new FileLocator());
+$routing = new RoutingConfigurator($routes, $loader, __DIR__, 'routes.php');
+$special = new SpecialRouting(new RouteCollection(), $loader, __DIR__, 'routes.php');
+$collection = $routing->collection('admin_');
+$specialCollection = new SpecialCollection(new RouteCollection(), 'special_');
+$route = $collection->add('home', '/');
 
-class CollectionOfRoutes
-{
-    use AddsRoutes;
-
-    public function __construct(private ?self $parentConfigurator = null) {}
-
-    public function outer(): ?self
-    {
-        return $this->parentConfigurator;
-    }
-}
-
-class SingleRoute
-{
-    use AddsRoutes;
-
-    public function __construct(protected ?CollectionOfRoutes $parentConfigurator = null) {}
-}
-
-final class SpecialRouting extends RoutingOfRoutes {}
-
-final class SpecialCollection extends CollectionOfRoutes {}
-
-final class SpecialRoute extends SingleRoute {}
-
-$collection = new CollectionOfRoutes();
-$special = new SpecialCollection($collection);
-
-return $collection->parent() === $collection
-    && $special->parent() === $special
-    && $special->outer() === $collection
-    && (new RoutingOfRoutes())->parent() === null
-    && (new SpecialRouting())->parent() === null
-    && (new SingleRoute($collection))->parent() === $collection
-    && (new SpecialRoute($collection))->parent() === $collection
-    && (new SingleRoute())->parent() === null;
+return $parentOf($routing->add('top', '/top')) === null
+    && $parentOf($special->add('top', '/top')) === null
+    && $parentOf($route) === $collection
+    && $parentOf($route->add('about', '/about')) === $collection
+    && $parentOf(SpecialRoute::of($route)->add('contact', '/contact')) === $collection
+    && $parentOf($specialCollection->add('home', '/')) === $specialCollection;

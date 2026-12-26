@@ -2,21 +2,17 @@
 
 declare(strict_types=1);
 
-$positions = static function (string $glob): array {
-    $seen = [];
-    $size = strlen($glob);
-    for ($i = 0; $i < $size; ++$i) {
-        if (isset($glob[$i + 2]) && '**' === $glob[$i + 1].$glob[$i + 2]) {
-            $i += 2 + isset($glob[$i + 3]);
-        }
-        $seen[] = $i;
-    }
+use Symfony\Component\Finder\Glob;
 
-    return $seen;
-};
+error_clear_last();
 
-return $positions('/**') === [2]
-    && $positions('/**/a') === [3, 4]
-    && $positions('a/**/b/**') === [0, 4, 5, 8]
-    && $positions('[a]') === [0, 1, 2]
-    && array_filter($positions(str_repeat('/**/[a]', 1000)), is_int(...)) === $positions(str_repeat('/**/[a]', 1000));
+$matches = static fn (string $glob, string $path): bool => preg_match(Glob::toRegex($glob), $path) === 1;
+
+return $matches('/**/[ab]', '/x/y/a')
+    && !$matches('/**/[ab]', '/x/y/c')
+    && $matches('**/[!a]*/**/b[0-9]', 'x/cd/y/z/b7')
+    && !$matches('**/[!a]*/**/b[0-9]', 'x/y/z/b')
+    && $matches('a/**', 'a/b/c')
+    && $matches('[a][b]', 'ab')
+    && substr_count(Glob::toRegex(str_repeat('/**/[a]', 50)), '[a]') === 50
+    && error_get_last() === null;

@@ -2,24 +2,20 @@
 
 declare(strict_types=1);
 
+use Symfony\Component\ErrorHandler\ErrorRenderer\HtmlErrorRenderer;
+
 error_clear_last();
 
-$read = static function (iterable $frames): array {
-    $isVendorFrame = [];
-    foreach ($frames as $i => $frame) {
-        $isVendorFrame[$i] = str_contains($frame, 'vendor');
+$fail = static fn (int $depth, Closure $self): never => $depth === 0 ? throw new RuntimeException('failed') : $self($depth - 1, $self);
+$traced = static function (int $depth) use ($fail): Throwable {
+    try {
+        array_map(static fn (int $depth) => $fail($depth, $fail), [$depth]);
+    } catch (Throwable $error) {
+        return $error;
     }
-    $read = [];
-    foreach ($frames as $i => $frame) {
-        $read[] = $isVendorFrame[$i];
-    }
-
-    return $read;
 };
+$frames = static fn (Throwable $error): int => substr_count((new HtmlErrorRenderer(true))->render($error)->getAsString(), 'class="trace-line ');
 
-return $read([]) === []
-    && $read(['app.php']) === [false]
-    && $read(['vendor/a.php', 'app.php']) === [true, false]
-    && $read(['main' => 'vendor/a.php', 7 => 'app.php']) === [true, false]
-    && $read(new ArrayIterator(['vendor/a.php'])) === [true]
+return $frames($traced(0)) === count($traced(0)->getTrace()) + 1
+    && $frames($traced(5)) === count($traced(5)->getTrace()) + 1
     && error_get_last() === null;

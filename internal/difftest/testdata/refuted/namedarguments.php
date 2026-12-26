@@ -1,41 +1,20 @@
 <?php
 
-final class NamedArguments
+declare(strict_types=1);
+
+use Symfony\Component\Console\Attribute\Argument;
+use Symfony\Component\Console\Attribute\Ask;
+
+final class CommandWithArguments
 {
-    public string $name = '';
-
-    public static function called(object|string $name): self
-    {
-        $self = new self();
-        $self->name = $name;
-
-        return $self;
-    }
-
-    public function taken(): string
-    {
-        return self::text($this->name);
-    }
-
-    private static function text(string $name): string
-    {
-        return $name;
-    }
+    public function __invoke(
+        #[Argument] string $userName,
+        #[Argument(name: 'given')] string $other,
+        #[Argument, Ask('Which file?')] string $filePath,
+    ): void {}
 }
 
-$stringable = new class {
-    public function __toString(): string
-    {
-        return 'kebab-case';
-    }
-};
-$refused = false;
-try {
-    NamedArguments::called(new stdClass());
-} catch (TypeError) {
-    $refused = true;
-}
+$arguments = array_map(Argument::tryFrom(...), (new ReflectionMethod(CommandWithArguments::class, '__invoke'))->getParameters());
+$names = array_map(static fn (Argument $argument): mixed => (new ReflectionProperty(Argument::class, 'name'))->getValue($argument), $arguments);
 
-return $refused
-    && NamedArguments::called($stringable)->name === 'kebab-case'
-    && NamedArguments::called($stringable)->taken() === 'kebab-case';
+return $names === ['user-name', 'given', 'file-path'];

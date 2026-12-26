@@ -2,17 +2,26 @@
 
 declare(strict_types=1);
 
-$print = static fn (Stringable|string|int|float|bool $choice): string => sprintf('[%s] %s', 'key', $choice);
+use Symfony\Component\Console\Helper\QuestionHelper;
+use Symfony\Component\Console\Question\ChoiceQuestion;
+
+error_clear_last();
+
 $stringable = new class {
     public function __toString(): string
     {
-        return 'choice';
+        return 'object';
     }
 };
+$question = new ChoiceQuestion('Which one?', [true, false, 1, 1.5, 'text', $stringable]);
+$printed = (new ReflectionMethod(QuestionHelper::class, 'formatChoiceQuestionChoices'))->invoke(new QuestionHelper(), $question, 'info');
 
-return $print(true) === '[key] 1'
-    && $print(false) === '[key] '
-    && $print(1) === '[key] 1'
-    && $print(1.5) === '[key] 1.5'
-    && $print('choice') === '[key] choice'
-    && $print($stringable) === '[key] choice';
+return $printed === [
+    '  [<info>0</info>] 1',
+    '  [<info>1</info>] ',
+    '  [<info>2</info>] 1',
+    '  [<info>3</info>] 1.5',
+    '  [<info>4</info>] text',
+    '  [<info>5</info>] object',
+]
+    && error_get_last() === null;
