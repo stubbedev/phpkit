@@ -22,6 +22,8 @@ type inferredKey struct {
 	member codex.Member
 }
 
+func (k inferredKey) ofClass() bool { return k.member == codex.Member{} }
+
 // inference is what a body or a class gives.
 type inference struct {
 	made      sync.Once
@@ -268,7 +270,7 @@ func (a *Analyzer) inferenceFor(needed neededInference) *inference {
 	case a.inferred.level == wholeLevel:
 		a.inferred.stop.stopped = true
 		return nil
-	case a.inferred.level > 0 && a.inferred.reader == nil && !needed.body.ok:
+	case a.inferred.level > 0 && !a.inferred.key.ofClass() && key.ofClass():
 		level = a.inferred.level
 	case a.inferred.level > 0:
 		level = a.inferred.level - 1

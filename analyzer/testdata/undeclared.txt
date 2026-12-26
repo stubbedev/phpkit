@@ -849,6 +849,8 @@ properties.php:332 $overflowing = new Overflowing() => Undeclared\Properties\Ove
 properties.php:338 $growing = new Growing() => Undeclared\Properties\Growing
 properties.php:339 $i = 0 => 0
 properties.php:346 $lazy = new Lazy() => Undeclared\Properties\Lazy
+properties.php:360 self::$count = 'many' => 'many'
+properties.php:361 $counted = ($this->counts)() => mixed
 properties.php:7:13 missing-property-type property Undeclared\Properties\Node::$name has no type
 properties.php:8:13 missing-property-type property Undeclared\Properties\Node::$children has no type
 properties.php:9:13 missing-property-type property Undeclared\Properties\Node::$parent has no type
@@ -919,6 +921,9 @@ properties.php:322:1 missing-return-type Undeclared\Properties\usesParented has 
 properties.php:330:1 missing-return-type Undeclared\Properties\usesOverflowing has no return type
 properties.php:336:1 missing-return-type Undeclared\Properties\usesGrowing has no return type
 properties.php:344:1 missing-return-type Undeclared\Properties\usesLazy has no return type
+properties.php:353:20 missing-property-type property Undeclared\Properties\Defaults::$count has no type
+properties.php:354:13 missing-property-type property Undeclared\Properties\Defaults::$counts has no type
+properties.php:358:5 missing-return-type Undeclared\Properties\Defaults::count has no return type
 properties.php:281:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
 properties.php:283:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
 properties.php:285:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used

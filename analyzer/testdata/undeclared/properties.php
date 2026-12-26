@@ -347,3 +347,18 @@ function usesLazy()
     $lazy->get();
     $lazy->get();
 }
+
+final class Defaults
+{
+    private static $count = 1;
+    private $counts = static function () {
+        return self::$count;
+    };
+
+    public function count()
+    {
+        self::$count = 'many';
+        $counted = ($this->counts)();
+        return $counted;
+    }
+}

@@ -532,13 +532,11 @@ func (r *classReader) concede() bool {
 			r.opens(r.members[b.member].first)
 		}
 	}
-	for site, seen := range r.sites {
-		switch {
-		case seen:
-		case site.member == missing:
+	for _, member := range r.unseen() {
+		if member == missing {
 			r.openAll(symbols.Property)
-		default:
-			r.openSite(site.member)
+		} else {
+			r.openSite(member)
 		}
 	}
 	for i := range r.slots {
@@ -547,6 +545,18 @@ func (r *classReader) concede() bool {
 		}
 	}
 	return r.changed
+}
+
+// unseen gives the members of the sites that reading the bodies did not get to.
+func (r *classReader) unseen() []int {
+	var members []int
+	for site, seen := range r.sites {
+		if !seen {
+			members = append(members, site.member)
+		}
+	}
+	slices.Sort(members)
+	return slices.Compact(members)
 }
 
 func (r *classReader) openLacking(member int) {
