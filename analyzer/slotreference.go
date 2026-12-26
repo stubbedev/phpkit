@@ -26,6 +26,7 @@ type slot struct {
 type slotReference struct {
 	name string
 	slot
+	next     [numReferenceLinks]int32
 	existing bool
 	path     string
 	beyond   []types.Type
@@ -33,15 +34,21 @@ type slotReference struct {
 	stored   valued
 	holder   types.Type
 	maybe    bool
+	dropped  bool
 }
 
 func (x slot) equal(y slot) bool {
 	return x.variable == y.variable && x.root == y.root && slices.EqualFunc(x.keys, y.keys, types.Equal)
 }
 
+func (r *slotReference) toCertainItem() bool { return r.existing && !r.maybe }
+
 func (r slotReference) refersAs(o slotReference) bool {
 	return r.name == o.name && r.equal(o.slot)
 }
+
+// base names what holds the slot: a variable, or the path of a property.
+func (x slot) base() string { return x.variable + x.root }
 
 func (x slot) within(key types.Type) slot {
 	x.keys = append(slices.Clip(x.keys), key)
@@ -85,17 +92,15 @@ func (a *Analyzer) referencedSlots(target string, source ast.Expr, s *scope) []s
 
 func (s *scope) slotsOf(name string) []slotReference {
 	var slots []slotReference
-	for _, r := range s.references {
-		if r.name == name {
-			slots = append(slots, r)
-		}
+	number := s.vars.names.find(name)
+	for _, r := range s.references.named(number) {
+		slots = append(slots, *r)
 	}
-	i := s.find(name)
-	if i < 0 || s.vars.at(i).alias == 0 {
+	if !s.vars.holds(number) || s.vars.at(number).alias == 0 {
 		return slots
 	}
-	for _, v := range s.vars.all() {
-		if v.name != name && v.alias == s.vars.at(i).alias {
+	for i, v := range s.vars.all() {
+		if i != number && v.alias == s.vars.at(number).alias {
 			slots = append(slots, slotReference{name: name, variable: v.name})
 		}
 	}
@@ -103,22 +108,29 @@ func (s *scope) slotsOf(name string) []slotReference {
 }
 
 func (s *scope) detach(name string) {
-	var moved []slotReference
-	for _, r := range s.references {
-		if r.name == name || r.variable != name {
-			continue
-		}
-		for _, through := range s.slotsOf(name) {
-			if through.variable != r.name {
-				through.name, through.maybe = r.name, through.maybe || r.maybe
-				through.keys = append(slices.Clip(through.keys), r.keys...)
-				through.written, through.stored = r.written, r.stored
-				moved = append(moved, through)
+	if number := s.vars.names.find(name); s.references.variable(number) != nil {
+		var moved []slotReference
+		for _, r := range s.references.within(number) {
+			for _, through := range s.slotsOf(name) {
+				if through.variable != r.name {
+					through.name, through.maybe = r.name, through.maybe || r.maybe
+					through.keys = append(slices.Clip(through.keys), r.keys...)
+					through.written, through.stored = r.written, r.stored
+					moved = append(moved, through)
+				}
 			}
 		}
+		own := s.ownReferences()
+		for i := range own.named(number) {
+			own.drop(i)
+		}
+		for i := range own.within(number) {
+			own.drop(i)
+		}
+		for _, r := range moved {
+			s.addReference(r)
+		}
 	}
-	s.references = slices.DeleteFunc(s.references, func(r slotReference) bool { return r.name == name || r.variable == name })
-	s.references = append(s.references, moved...)
 	if i := s.find(name); i >= 0 {
 		s.vars.edit(i).alias = 0
 	}
@@ -126,9 +138,19 @@ func (s *scope) detach(name string) {
 }
 
 func (s *scope) replaceSlots(variable string) {
-	s.references = slices.DeleteFunc(s.references, func(r slotReference) bool {
-		return r.variable == variable && len(r.keys) > 0 || !r.property.IsNil() && isFetchedFrom(r.root, variable)
-	})
+	if s.references == nil {
+		return
+	}
+	for i, r := range s.references.within(s.vars.names.find(variable)) {
+		if len(r.keys) > 0 {
+			s.ownReferences().drop(i)
+		}
+	}
+	for i, r := range s.references.toProperties() {
+		if isFetchedFrom(r.root, variable) {
+			s.ownReferences().drop(i)
+		}
+	}
 }
 
 func isFetchedFrom(key, object string) bool {
@@ -175,10 +197,17 @@ func (a *Analyzer) referToItem(name string, source ast.Expr, key types.Type, s *
 }
 
 func (s *scope) doubtItems(variable string) {
-	for i, r := range s.references {
-		if r.existing && r.variable == variable {
-			s.references[i].maybe = true
-		}
+	if s.references == nil {
+		return
+	}
+	number := s.vars.names.find(variable)
+	if v := s.references.variable(number); v == nil || !v.items {
+		return
+	}
+	own := s.ownReferences()
+	own.variable(number).items = false
+	for _, r := range own.within(number) {
+		r.maybe = r.maybe || r.existing
 	}
 }
 
@@ -186,8 +215,11 @@ func (s *scope) doubtItems(variable string) {
 // variable referred to nothing but the item at hand.
 func (s *scope) replacedItem(name string) valued {
 	held, ok := s.get(name)
-	at := slices.IndexFunc(s.references, func(r slotReference) bool { return r.name == name })
-	if !ok || held.maybe || at < 0 || !s.references[at].existing || !s.references[at].property.IsNil() || s.references[at].maybe {
+	if !ok || held.maybe {
+		return valued{}
+	}
+	r, ok := s.references.firstNamed(s.vars.names.find(name))
+	if !ok || !r.existing || !r.property.IsNil() || r.maybe {
 		return valued{}
 	}
 	return held.valued
@@ -310,26 +342,56 @@ func (a *Analyzer) withItemReplaced(container types.Type, keys []types.Type, val
 	return a.arena.List(a.either(a.keptAt(container, keys[0]), a.orMixed(value)), types.NonEmptySize)
 }
 
+// followReferences brings every reference and its slot to the same value, until
+// none changes another.
 func (a *Analyzer) followReferences(s *scope) {
-	if len(s.references) == 0 || a.peeking() {
+	if s.references == nil || a.peeking() {
 		return
 	}
-	for range len(s.references) {
+	if s.references.live() == 0 {
+		s.shareReferences(nil)
+		return
+	}
+	if s.references.sparse() {
+		s.packReferences()
+	}
+	a.synced = a.synced[:0]
+	for range s.references.live() {
 		if !a.syncReferences(s) {
 			break
 		}
 	}
-	for i, r := range s.references {
-		s.references[i].holder = a.holderOf(r.slot, s)
+	for _, i := range a.synced {
+		if r := s.references.at(int(i)); !r.dropped {
+			if holder := a.holderOf(r.slot, s); holder != r.holder {
+				s.ownReferences().at(int(i)).holder = holder
+			}
+		}
 	}
+}
+
+// takePlaces takes the buffer for the places of references, which evaluating a
+// property that is referred to asks for once more.
+func (a *Analyzer) takePlaces() []int32 {
+	places := a.syncing[:0]
+	a.syncing = nil
+	return places
 }
 
 func (a *Analyzer) syncReferences(s *scope) bool {
 	changed := false
-	kept := s.references[:0]
-	for _, r := range s.references {
+	places := s.unsettled(a.takePlaces())
+	defer func() { a.syncing = places }()
+	s.settleAll()
+	for at := 0; at < len(places); at++ {
+		i := int(places[at])
+		r := *s.references.at(i)
+		if r.dropped {
+			continue
+		}
 		held, ok := s.get(r.name)
 		if _, contained := a.slotContainer(r.slot, s); !ok || !contained {
+			s.ownReferences().drop(i)
 			continue
 		}
 		stored := a.slotValue(r.slot, s)
@@ -338,6 +400,7 @@ func (a *Analyzer) syncReferences(s *scope) bool {
 			a.fill(r, held.valued, s)
 			changed = true
 		case stored.typ.IsNil():
+			s.ownReferences().drop(i)
 			continue
 		case stored != r.stored:
 			if r.maybe || !a.fixedSlot(r.slot) {
@@ -350,16 +413,32 @@ func (a *Analyzer) syncReferences(s *scope) bool {
 		r.maybe = r.maybe || !a.slotHeld(r.slot, s)
 		held, _ = s.get(r.name)
 		r.written, r.stored = held.valued, a.slotValue(r.slot, s)
-		kept = append(kept, r)
+		s.noteReference(i, r)
+		a.synced = append(a.synced, int32(i))
+		places = s.unsettledAfter(places, at)
 	}
-	s.references = kept
 	return changed
 }
 
+// noteReference notes what following a reference made of it. Writing to its own
+// slot leaves it as certain as it was.
+func (s *scope) noteReference(at int, r slotReference) {
+	held := s.references.at(at)
+	if held.maybe == r.maybe && held.written == r.written && held.stored == r.stored {
+		return
+	}
+	own := s.ownReferences()
+	held = own.at(at)
+	held.maybe, held.written, held.stored = r.maybe, r.written, r.stored
+	if held.toCertainItem() && held.property.IsNil() {
+		own.variable(s.vars.names.find(held.variable)).items = true
+	}
+}
+
 func (s *scope) doubtBeneath(variable string) {
-	for i, r := range s.references {
-		if r.variable == variable && len(r.keys) > 0 {
-			s.references[i].maybe = true
+	for i, r := range s.references.within(s.vars.names.find(variable)) {
+		if len(r.keys) > 0 && !r.maybe {
+			s.ownReferences().at(i).maybe = true
 		}
 	}
 }
@@ -370,17 +449,23 @@ func (a *Analyzer) holderOf(at slot, s *scope) types.Type {
 }
 
 func (a *Analyzer) rearrangedReferences(s *scope) {
-	if a.peeking() {
+	if s.references == nil || a.peeking() {
 		return
 	}
-	for i, r := range s.references {
-		if len(r.keys) == 0 || a.holderOf(r.slot, s) == r.holder {
+	places := s.unsettled(a.takePlaces())
+	defer func() { a.syncing = places }()
+	for _, at := range places {
+		r := s.references.at(int(at))
+		if r.dropped || len(r.keys) == 0 || a.holderOf(r.slot, s) == r.holder {
 			continue
 		}
+		own := s.ownReferences()
+		r = own.at(int(at))
+		s.leaveSlots(int(at), r.slot)
 		r.keys = slices.Clone(r.keys)
 		r.keys[0] = a.arena.ArrayKey()
 		r.path, r.maybe = token.TextNone, true
-		s.references[i] = r
+		s.enterSlots(int(at), r.slot)
 	}
 }
 
@@ -402,7 +487,7 @@ func (a *Analyzer) storeReferences(as ast.Assign, s *scope) {
 	}
 	byRef := as.ByRef() && as.Target().Kind() != ast.KindVariable
 	array, literal := ast.As[ast.Array](as.Value())
-	if a.peeking() || len(s.references) == 0 && !byRef && (!literal || !holdsReference(array)) {
+	if a.peeking() || s.references.live() == 0 && !byRef && (!literal || !holdsReference(array)) {
 		return
 	}
 	placed := a.referencedSlots(token.TextNone, as.Target(), s)
@@ -480,17 +565,14 @@ func (a *Analyzer) detachParts(target ast.Expr, s *scope) {
 }
 
 func (s *scope) replaceBeneath(at slot, itself bool) {
-	kept := s.references[:0]
-	for _, r := range s.references {
-		switch at.covers(r.slot, itself) {
+	for _, i := range s.beneath(at) {
+		switch at.covers(s.references.at(int(i)).slot, itself) {
 		case present:
-			continue
+			s.ownReferences().drop(int(i))
 		case maybePresent:
-			r.maybe = true
+			s.ownReferences().at(int(i)).maybe = true
 		}
-		kept = append(kept, r)
 	}
-	s.references = kept
 }
 
 func (x slot) covers(y slot, itself bool) presence {
@@ -579,7 +661,7 @@ func (a *Analyzer) referWithin(value ast.Expr, at slotReference, s *scope) {
 }
 
 func (a *Analyzer) copyReferences(value ast.Expr, at slotReference, s *scope) {
-	if len(s.references) == 0 {
+	if s.references.live() == 0 {
 		return
 	}
 	copied := a.referencedSlots(token.TextNone, value, s)
@@ -587,12 +669,15 @@ func (a *Analyzer) copyReferences(value ast.Expr, at slotReference, s *scope) {
 		return
 	}
 	from := copied[0].slot
-	for _, r := range slices.Clone(s.references) {
-		covered := from.covers(r.slot, false)
-		if covered == absent {
-			continue
+	var within []slotReference
+	for _, i := range s.beneath(from) {
+		r := s.references.at(int(i))
+		if covered := from.covers(r.slot, false); covered != absent {
+			within = append(within, *r)
+			within[len(within)-1].maybe = r.maybe || covered == maybePresent
 		}
-		r.maybe = r.maybe || covered == maybePresent
+	}
+	for _, r := range within {
 		keys := append(slices.Clip(at.keys), r.keys[len(from.keys):]...)
 		r.slot, r.keys = at.slot, keys
 		r.path = token.TextNone
@@ -619,13 +704,13 @@ func (a *Analyzer) register(r slotReference, s *scope) {
 		return
 	}
 	held, ok := s.get(r.name)
-	if !ok || r.name == r.variable {
+	if !ok || r.name == r.variable || r.property.IsNil() && s.find(r.variable) < 0 {
 		return
 	}
 	r = r.settled(a.arena.Int())
 	r.written, r.stored, r.holder = held.valued, a.slotValue(r.slot, s), a.holderOf(r.slot, s)
-	if !slices.ContainsFunc(s.references, r.refersAs) {
-		s.references = append(s.references, r)
+	if s.findReference(r) == missing {
+		s.addReference(r)
 	}
 }
 
@@ -647,36 +732,60 @@ func (a *Analyzer) joinReferences(dst, src *scope) {
 				if len(r.keys) == 0 && r.property.IsNil() {
 					r.maybe, r.written = true, v.valued
 					r.stored = a.slotValue(r.slot, from)
-					from.references = append(from.references, r)
+					from.addReference(r)
 				}
 			}
 		}
 	}
 	joinInto(dst, src)
 	joinInto(src, dst)
-	for i, r := range dst.references {
-		at := slices.IndexFunc(src.references, r.refersAs)
-		dst.references[i].maybe = r.maybe || at < 0 || src.references[at].maybe
+	if dst.references == src.references {
+		return
 	}
-	for _, r := range src.references {
-		if !slices.ContainsFunc(dst.references, r.refersAs) {
-			r.maybe = true
-			dst.references = append(dst.references, r)
+	for i, r := range dst.references.all() {
+		if at := src.findReference(*r); !r.maybe && (at == missing || src.references.at(at).maybe) {
+			dst.ownReferences().at(i).maybe = true
+		}
+	}
+	for _, r := range src.references.all() {
+		if dst.findReference(*r) == missing {
+			added := *r
+			added.maybe = true
+			dst.addReference(added)
 		}
 	}
 }
 
+// settleReferences notes what the references of joined scopes hold, without
+// following what changed. They stay pending.
 func (a *Analyzer) settleReferences(s *scope) {
-	for i, r := range s.references {
-		held, _ := s.get(r.name)
-		s.references[i].written, s.references[i].stored = held.valued, a.slotValue(r.slot, s)
+	if s.references == nil {
+		return
+	}
+	places := s.unsettled(a.takePlaces())
+	defer func() { a.syncing = places }()
+	for _, i := range places {
+		if r := *s.references.at(int(i)); !r.dropped {
+			held, _ := s.get(r.name)
+			r.written, r.stored = held.valued, a.slotValue(r.slot, s)
+			s.noteReference(int(i), r)
+		}
 	}
 }
 
-func sameReferences(x, y []slotReference) bool {
-	return len(x) == len(y) && !slices.ContainsFunc(x, func(r slotReference) bool {
-		return !slices.ContainsFunc(y, func(o slotReference) bool { return r.refersAs(o) && r.maybe == o.maybe })
-	})
+func sameReferences(x, y *scope) bool {
+	if x.references == y.references {
+		return true
+	}
+	if x.references.live() != y.references.live() {
+		return false
+	}
+	for _, r := range x.references.all() {
+		if at := y.findReference(*r); at == missing || y.references.at(at).maybe != r.maybe {
+			return false
+		}
+	}
+	return true
 }
 
 func (a *Analyzer) followChanges(e ast.Expr, s *scope) {

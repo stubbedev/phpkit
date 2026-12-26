@@ -243,7 +243,7 @@ func (s *scope) letGo(name string) {
 }
 
 func (a *Analyzer) arrayKept(value ast.Expr, s *scope) {
-	if len(s.references) == 0 || a.strict&StrictAliases == 0 || a.peeking() {
+	if s.references.live() == 0 || a.strict&StrictAliases == 0 || a.peeking() {
 		return
 	}
 	var nameBuf [aliasBuffer]string
@@ -307,7 +307,7 @@ func (a *Analyzer) referencesLent(d declared, args []argument, s *scope) {
 			continue
 		}
 		lent = a.appendReferring(lent, arg.value)
-		if len(s.references) > 0 {
+		if s.references.live() > 0 {
 			lent = a.appendLent(lent, arg.value, s)
 		}
 	}
@@ -360,7 +360,7 @@ func (a *Analyzer) capturesHeld(c ast.Closure, refs []written, s *scope) {
 }
 
 func (a *Analyzer) arrowHolds(f ast.ArrowFunction, s *scope) {
-	if len(s.references) == 0 || a.strict&StrictAliases == 0 {
+	if s.references.live() == 0 || a.strict&StrictAliases == 0 {
 		return
 	}
 	ast.Walk(f.Body().Node(), func(n ast.Node) bool {
@@ -375,7 +375,8 @@ func (a *Analyzer) appendLent(names []string, given ast.Expr, s *scope) []string
 	a.quiet++
 	defer func() { a.quiet-- }()
 	for _, slots := range a.referencedSlots(token.TextNone, given, s) {
-		for _, r := range s.references {
+		for _, i := range s.beneath(slots.slot) {
+			r := s.references.at(int(i))
 			if slots.covers(r.slot, false) != absent {
 				names = append(names, r.name)
 			}
@@ -385,7 +386,7 @@ func (a *Analyzer) appendLent(names []string, given ast.Expr, s *scope) []string
 }
 
 func (a *Analyzer) lendsReferences(args ast.ArgList, s *scope) bool {
-	if len(s.references) == 0 {
+	if s.references.live() == 0 {
 		return false
 	}
 	var nameBuf [aliasBuffer]string

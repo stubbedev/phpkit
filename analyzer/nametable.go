@@ -195,6 +195,18 @@ func (t *nameTable) place(key string) (int, bool) {
 	return t.places.find(read), true
 }
 
+// keyPlace numbers the place whose text is built in the key.
+func (t *nameTable) keyPlace() int {
+	if at := t.places.find(packed.Text(t.key)); at != missing {
+		return at
+	}
+	return t.places.number(string(t.key))
+}
+
+func (t *nameTable) appendItem(item string) {
+	t.key = append(append(append(t.key, dimOpen...), item...), dimClose...)
+}
+
 // link notes that the variable at a number has a link to a source.
 func (t *nameTable) link(source string, linked int) {
 	at := t.number(source)

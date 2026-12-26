@@ -3467,7 +3467,7 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 	a.closureReturn = types.Type{}
 	inner := a.clone(s)
 	inner.exited = false
-	inner.references = inner.references[:0]
+	inner.shareReferences(nil)
 	inner.forgetStatics()
 	switch {
 	case f.Static():

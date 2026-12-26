@@ -106,6 +106,15 @@ type variables struct {
 	names  *nameTable
 	pool   *chunkPool
 	counts [numVariableSorts]int32
+	// touched holds the numbers that were written to while followed.
+	touched  []int32
+	followed bool
+}
+
+func (x *variables) touch(at int) {
+	if x.followed && (len(x.touched) == 0 || x.touched[len(x.touched)-1] != int32(at)) {
+		x.touched = append(x.touched, int32(at))
+	}
 }
 
 func (x *variables) count(sort variableSort) int { return int(x.counts[sort]) }
@@ -125,7 +134,10 @@ func (x *variables) find(name string) int {
 func (x *variables) at(at int) *variable { return &x.chunks[at>>chunkBits].vars[at&chunkMask] }
 
 // edit gives a variable to change, except for what makes it of a sort.
-func (x *variables) edit(at int) *variable { return &x.own(at >> chunkBits).vars[at&chunkMask] }
+func (x *variables) edit(at int) *variable {
+	x.touch(at)
+	return &x.own(at >> chunkBits).vars[at&chunkMask]
+}
 
 func (x *variables) own(k int) *variableChunk {
 	c := x.chunks[k]
@@ -155,6 +167,7 @@ func (x *variables) put(v variable) int {
 }
 
 func (x *variables) write(at int, v variable) {
+	x.touch(at)
 	c := x.own(at >> chunkBits)
 	c.vars[at&chunkMask] = v
 	for sort := range numVariableSorts {
@@ -190,6 +203,7 @@ func (x *variables) putAll(vars []variable) {
 }
 
 func (x *variables) remove(at int) {
+	x.touch(at)
 	c := x.own(at >> chunkBits)
 	for sort := range numVariableSorts {
 		x.sort(c, at, sort, false)
@@ -343,6 +357,7 @@ func (x *variables) empty() {
 	}
 	clear(x.chunks)
 	x.chunks, x.counts = x.chunks[:0], [numVariableSorts]int32{}
+	x.touched, x.followed = x.touched[:0], false
 }
 
 func (x *variables) become(y *variables) {
@@ -353,6 +368,7 @@ func (x *variables) become(y *variables) {
 	}
 	x.empty()
 	x.chunks, x.counts, x.names = append(x.chunks, y.chunks...), y.counts, y.names
+	x.touched, x.followed = append(x.touched, y.touched...), y.followed
 }
 
 // readBy gives the paths a key may reach, and others, but not every item that

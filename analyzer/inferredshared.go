@@ -13,7 +13,7 @@ import (
 // sharesItems tells whether an array of the value holds references as items,
 // which whoever else holds them can write, and which of them count.
 func (a *Analyzer) sharesItems(value ast.Expr, held types.Type, s *scope, counts func(slotReference) bool) bool {
-	if a.inferred.level == 0 || !a.inferred.refers && len(s.references) == 0 || !held.IsNil() && !a.anyOf(held, mayHoldItems) {
+	if a.inferred.level == 0 || !a.inferred.refers && s.references.live() == 0 || !held.IsNil() && !a.anyOf(held, mayHoldItems) {
 		return false
 	}
 	shares := false
@@ -24,9 +24,7 @@ func (a *Analyzer) sharesItems(value ast.Expr, held types.Type, s *scope, counts
 		case ast.KindArrayItem:
 			shares = shares || ast.Narrow[ast.ArrayItem](n).ByRef()
 		case ast.KindVariable, ast.KindPropertyFetch, ast.KindStaticPropertyFetch:
-			shares = shares || slices.ContainsFunc(s.references, func(r slotReference) bool {
-				return len(r.keys) > 0 && a.rootedAt(r.slot, ast.Narrow[ast.Expr](n)) && counts(r)
-			})
+			shares = shares || a.shares(ast.Narrow[ast.Expr](n), s, counts)
 		}
 		return !shares
 	})
@@ -35,12 +33,27 @@ func (a *Analyzer) sharesItems(value ast.Expr, held types.Type, s *scope, counts
 
 func mayHoldItems(t types.Type) bool { return isArray(t) || !cannotHoldObject(t) }
 
-func (a *Analyzer) rootedAt(at slot, root ast.Expr) bool {
+// shares tells whether references that count are to items of what a variable or
+// a property holds.
+func (a *Analyzer) shares(root ast.Expr, s *scope, counts func(slotReference) bool) bool {
 	if v, ok := ast.As[ast.Variable](root); ok {
-		return at.property.IsNil() && at.variable == ast.VariableName(a.src.Text, v)
+		for _, r := range s.references.within(s.vars.names.find(ast.VariableName(a.src.Text, v))) {
+			if len(r.keys) > 0 && counts(*r) {
+				return true
+			}
+		}
+		return false
 	}
 	path, ok := a.pathOf(root)
-	return ok && !at.property.IsNil() && at.root == path
+	if !ok {
+		return false
+	}
+	for _, r := range s.references.toProperties() {
+		if len(r.keys) > 0 && r.root == path && counts(*r) {
+			return true
+		}
+	}
+	return false
 }
 
 func anyReference(slotReference) bool { return true }
@@ -53,8 +66,15 @@ func (a *Analyzer) outlasts(r slotReference, s *scope) bool {
 		return true
 	}
 	a.capturedWrites()
-	return slices.Contains(a.fn.capturedByReference, r.name) ||
-		slices.ContainsFunc(s.references, func(o slotReference) bool { return o.name == r.name && !o.property.IsNil() && !o.equal(r.slot) })
+	if slices.Contains(a.fn.capturedByReference, r.name) {
+		return true
+	}
+	for _, o := range s.references.named(s.vars.names.find(r.name)) {
+		if !o.property.IsNil() && !o.equal(r.slot) {
+			return true
+		}
+	}
+	return false
 }
 
 // lendsItems is sharesItems for a value that code out of sight gets: it can
@@ -64,10 +84,8 @@ func (a *Analyzer) lendsItems(value ast.Expr, held types.Type, s *scope, counts 
 		return false
 	}
 	if r := a.inferred.reader; r != nil && !unreached(s) {
-		for _, shared := range s.references {
-			if !shared.property.IsNil() {
-				r.lends(shared.property)
-			}
+		for _, shared := range s.references.toProperties() {
+			r.lends(shared.property)
 		}
 	}
 	return true
@@ -91,8 +109,8 @@ func (a *Analyzer) inferredStored(as ast.Assign, stored types.Type, s *scope) {
 	if !a.placesReferences(as) && a.sharesItems(as.Value(), stored, s, anyReference) {
 		codex.WriteTargets(as.Node(), r.lends)
 	}
-	for _, shared := range s.references {
-		if !shared.property.IsNil() && a.outlasts(shared, s) {
+	for _, shared := range s.references.toProperties() {
+		if a.outlasts(*shared, s) {
 			r.lends(shared.property)
 		}
 	}

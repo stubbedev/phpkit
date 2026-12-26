@@ -55,6 +55,7 @@ const (
 	ScopeNames       = "names"
 	DeclaredNames    = "declared"
 	MemberNames      = "members"
+	ReferencesSeen   = "references"
 )
 
 // Work counts what a fresh analyzer looks at to analyse a file.
@@ -62,7 +63,7 @@ func (a *Analyzer) Work(in Input) map[string]int {
 	a.arena.Reset()
 	a.run(in)
 	defer a.leaveFile()
-	work := map[string]int{VariablesVisited: a.chunks.visited, MethodsWalked: len(a.methodWriters.found), DeclaredNames: a.declaredNames.sought}
+	work := map[string]int{VariablesVisited: a.chunks.visited, MethodsWalked: len(a.methodWriters.found), DeclaredNames: a.declaredNames.sought, ReferencesSeen: a.references.visited}
 	for _, t := range a.spareNames {
 		work[ScopeNames] += t.sought + t.places.sought
 	}

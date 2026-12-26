@@ -668,7 +668,7 @@ func (a *Analyzer) continued(back *scope) {
 }
 
 func (a *Analyzer) same(x, y *scope) bool {
-	if x.vars.count(anyVariable) != y.vars.count(anyVariable) || x.exited != y.exited || len(x.facts) != len(y.facts) || !sameSetters(x.setters, y.setters) || !sameReferences(x.references, y.references) {
+	if x.vars.count(anyVariable) != y.vars.count(anyVariable) || x.exited != y.exited || len(x.facts) != len(y.facts) || !sameSetters(x.setters, y.setters) || !sameReferences(x, y) {
 		return false
 	}
 	for _, f := range x.facts {

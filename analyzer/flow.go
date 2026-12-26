@@ -129,7 +129,7 @@ func (a *Analyzer) settle(e ast.Expr, s *scope) types.Type {
 		a.propertyReferenced(as.Value(), s)
 		a.link(as, s)
 	}
-	if len(s.references) > 0 {
+	if s.references.live() > 0 {
 		a.followChanges(e, s)
 	}
 	if a.extracts(e) {

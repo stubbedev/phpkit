@@ -101,8 +101,9 @@ type scope struct {
 	facts      []fact
 	setters    []setterPath
 	effects    []evaluation
-	references []slotReference
+	references *referenceTable
 	kept       []keptItems
+	referred   *referencePool
 	links      *linkTable
 	aliases    *aliasStacks
 	arena      *types.Arena
@@ -842,13 +843,13 @@ func (a *Analyzer) leaveBody(s *scope) {
 func (a *Analyzer) fresh() *scope {
 	n := len(a.spare)
 	if n == 0 {
-		return &scope{vars: variables{names: a.names, pool: &a.chunks}, links: &a.links, aliases: &a.aliases, arena: a.arena}
+		return &scope{vars: variables{names: a.names, pool: &a.chunks}, referred: &a.references, links: &a.links, aliases: &a.aliases, arena: a.arena}
 	}
 	s := a.spare[n-1]
 	a.spare = a.spare[:n-1]
 	s.vars.names = a.names
 	s.facts, s.setters, s.effects = s.facts[:0], s.setters[:0], s.effects[:0]
-	s.references, s.kept = s.references[:0], s.kept[:0]
+	s.kept = s.kept[:0]
 	s.exited, s.exclusion, s.linked = false, exclusion{}, false
 	return s
 }
@@ -857,13 +858,15 @@ func (a *Analyzer) clone(s *scope) *scope {
 	c := a.fresh()
 	c.vars.become(&s.vars)
 	c.facts, c.setters = append(c.facts, s.facts...), append(c.setters, s.setters...)
-	c.effects, c.references = append(c.effects, s.effects...), append(c.references, s.references...)
+	c.effects = append(c.effects, s.effects...)
+	c.shareReferences(s.references)
 	c.exited, c.exclusion, c.linked = s.exited, s.exclusion, s.linked
 	return c
 }
 
 func (a *Analyzer) release(s *scope) {
 	s.vars.empty()
+	s.shareReferences(nil)
 	a.spare = append(a.spare, s)
 }
 
@@ -909,7 +912,7 @@ func (a *Analyzer) absorb(dst, src *scope) {
 		dst.exclusion, dst.linked = src.exclusion, src.linked
 		dst.vars.become(&src.vars)
 		dst.facts, dst.setters, dst.exited = append(dst.facts[:0], src.facts...), append(dst.setters[:0], src.setters...), false
-		dst.references = append(dst.references[:0], src.references...)
+		dst.shareReferences(src.references)
 		return
 	}
 	dst.vars.unsettle(&src.vars)

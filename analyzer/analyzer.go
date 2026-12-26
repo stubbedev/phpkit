@@ -159,6 +159,9 @@ type Analyzer struct {
 	outerNames       []*nameTable
 	spareNames       []*nameTable
 	chunks           chunkPool
+	references       referencePool
+	syncing          []int32
+	synced           []int32
 	tellers          []teller
 	keySpans         []ast.Span
 	keysSeen         map[types.Type]ast.Span

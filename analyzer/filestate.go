@@ -20,9 +20,7 @@ func (a *Analyzer) leaveFile() {
 	wipe(&a.flow.catches)
 	wipe(&a.flow.finals)
 	wipe(&a.flow.mixed.made)
-	for _, s := range a.spare {
-		wipe(&s.references)
-	}
+	a.references.wipe()
 	a.chunks.wipe()
 	a.declaredNames.reset()
 	a.methodWriters.reset()

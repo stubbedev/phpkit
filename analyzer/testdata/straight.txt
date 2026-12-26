@@ -17,4 +17,13 @@ keys `<?php function f(int $n): array { $r = []; /* repeated */ return $r; }` `$
 keysread `<?php function f(int $n): array { $r = []; $m = 0; /* repeated */ return [$r, $m]; }` `$r['k@'] = $n; $m = $r['k~'] ?? 1;` names 1 -
 paths `<?php class A { public ?A $a = null; } function f(A $o): void { /* repeated */ }` `$o@ = new A; $o@->a = $o;` names 1 -
 returns `<?php function f(int $n): int { /* repeated */ return $n; }` `$v@ = $n; if ($n === @) { return $v@; }` names 1 -
+references `<?php function f(array $a, int $n): array { /* repeated */ return $a; }` `$r@ = &$a['k@'];` references 1 -
+itemreferences `<?php function f(array $a, int $n): array { /* repeated */ return $a; }` `$v@ = $n; $a['k@'] = &$v@;` names 1 -
+referencewrites `<?php /** @param array<string, int> $a */ function f(array $a, int $n): array { /* repeated */ return $a; }` `$r@ = &$a['k@']; $r@ = $n;` references 1 -
+samereference `<?php function f(array $a, int $n): array { /* repeated */ return $a; }` `$a['k@'] = &$n;` names 1 -
+unsetreferences `<?php function f(array $a, int $n): array { /* repeated */ return $a; }` `$r@ = &$a['k@']; unset($r~);` references 1 -
+slotreferences `<?php /** @param array<string, array<string, int>> $a */ function f(array $a, int $n): array { /* repeated */ return $a; }` `$r@ = &$a['k']['l@'];` references 1 -
+heldreferences `<?php function f(array $a, int $n): array { $r = &$a['k']; /* repeated */ return $a; }` `$v@ = $n;` names 1 -
+branchreferences `<?php function f(array $a, int $n): array { /* repeated */ return $a; }` `$r@ = &$a['k@']; if ($n === @) { $n = 1; }` references 1 -
+appendedreferences `<?php function f(array $a, int $n): array { /* repeated */ return $a; }` `$v@ = $n; $a[] = &$v@;` names 1 -
 pathsread `<?php function f(array $a, int $n): array { /* repeated */ return $a; }` `$a['k@'] = $n; $v@ = $n;` names 1 -
