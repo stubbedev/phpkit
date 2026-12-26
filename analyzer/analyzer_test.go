@@ -71,6 +71,8 @@ const (
 	nativesProject     = "natives"
 	inspectProject     = "inspect"
 	inspectGolden      = "inspect.types.txt"
+	readBeforeProject  = "readbefore"
+	readBeforeRules    = psalmRules + codeSeparator + proofRules
 	unresolvedProject  = "unresolved"
 	lineUnresolved     = "%s:%d:%d %s => %s, unresolved %t"
 	prefixesProject    = "prefixes"
@@ -212,6 +214,26 @@ func TestInspectionOutlivesTheNextFile(t *testing.T) {
 		}
 		for i, f := range files {
 			if got := inspected(f, results[i]); !slices.Equal(got, want[i]) {
+				t.Errorf(errMismatch, f.Path, strings.Join(got, token.TextNewline), strings.Join(want[i], token.TextNewline))
+			}
+		}
+	}
+}
+
+func TestAnalysisRestsOnNoFileReadBefore(t *testing.T) {
+	cb, files := codextest.Load(t, filepath.Join(testdata, readBeforeProject))
+	cfg := configured(t, strconv.Itoa(int(analyzer.MaxLevel)), readBeforeRules, noCodes)
+	var issues []string
+	want := make([][]string, len(files))
+	for i, f := range files {
+		r := analyzer.New(cb, cfg).Inspect(f.Input(), types.NewArena())
+		issues, want[i] = appendIssues(issues, f, r.Issues()), inspected(f, r)
+	}
+	golden.Check(t, filepath.Join(testdata, readBeforeProject+goldenExt), strings.Join(issues, token.TextNewline))
+	for _, order := range [...]iter.Seq2[int, codextest.File]{slices.All(files), slices.Backward(files)} {
+		a := analyzer.New(cb, cfg)
+		for i, f := range order {
+			if got := inspected(f, a.Inspect(f.Input(), types.NewArena())); !slices.Equal(got, want[i]) {
 				t.Errorf(errMismatch, f.Path, strings.Join(got, token.TextNewline), strings.Join(want[i], token.TextNewline))
 			}
 		}

@@ -384,6 +384,8 @@ func (a *Analyzer) begin(in Input) {
 	a.asserting.clear()
 	a.lent = a.lent[:0]
 	clear(a.setterUntolds)
+	clear(a.leaked)
+	clear(a.paramWrites)
 	clear(a.ownWalk.visited)
 	a.letOut = a.letOut[:0]
 	a.calledPaths = a.calledPaths[:0]
@@ -400,7 +402,7 @@ func (a *Analyzer) begin(in Input) {
 	a.pure, a.writers = nil, nil
 	a.pragmas.parse(in.Tree, in.Src)
 	a.strictTypes = in.Scan.StrictTypes()
-	a.beginAsks()
+	a.asks.by, a.asks.of = nil, nil
 }
 
 func (a *Analyzer) run(in Input) {
