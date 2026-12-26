@@ -222,6 +222,7 @@ precision mixed-assignment                        0 / 0       100.0%
 precision mixed-argument-coercion                 0 / 0       100.0%
 precision mixed-return-coercion                   0 / 0       100.0%
 precision mixed-property-coercion                 0 / 0       100.0%
+precision callback-takes-reference                0 / 0       100.0%
 precision possibly-null-concatenation             0 / 0       100.0%
 precision possibly-false-concatenation            0 / 0       100.0%
 precision implicit-number-conversion              0 / 0       100.0%

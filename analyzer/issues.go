@@ -345,6 +345,7 @@ const (
 	MixedArgumentCoercion
 	MixedReturnCoercion
 	MixedPropertyCoercion
+	CallbackTakesReference
 	PossiblyNullConcatenation
 	PossiblyFalseConcatenation
 	ImplicitNumberConversion
@@ -739,6 +740,7 @@ const (
 	codeMixedArgumentCoercion                  = "mixed-argument-coercion"
 	codeMixedReturnCoercion                    = "mixed-return-coercion"
 	codeMixedPropertyCoercion                  = "mixed-property-coercion"
+	codeCallbackTakesReference                 = "callback-takes-reference"
 	codePossiblyNullConcatenation              = "possibly-null-concatenation"
 	codeImplicitNumberConversion               = "implicit-number-conversion"
 	codeForbiddenFunction                      = "forbidden-function"
@@ -1735,6 +1737,7 @@ var codeTable = [MaxCodes]codeInfo{
 	MixedArgumentCoercion:                  {codeMixedArgumentCoercion, psalmMixedArgumentTypeCoercion, psalmRules, shapeFormatted, msgSpecific},
 	MixedReturnCoercion:                    {codeMixedReturnCoercion, psalmMixedReturnTypeCoercion, psalmRules, shapeFormatted, msgSpecific},
 	MixedPropertyCoercion:                  {codeMixedPropertyCoercion, psalmMixedPropertyTypeCoercion, psalmRules, shapeFormatted, msgSpecific},
+	CallbackTakesReference:                 {codeCallbackTakesReference, psalmCallableByReferenceMismatch, psalmRules, shapeFormatted, msgSpecific},
 	PossiblyNullConcatenation:              {codePossiblyNullConcatenation, psalmPossiblyNullOperand, psalmRules, shapeFormatted, msgSpecific},
 	ImplicitNumberConversion:               {codeImplicitNumberConversion, psalmImplicitNumberConversion, psalmRules, shapeFormatted, msgSpecific},
 	ForbiddenFunction:                      {codeForbiddenFunction, psalmForbiddenFunction, psalmRules, shapeFormatted, msgForbiddenFunction},

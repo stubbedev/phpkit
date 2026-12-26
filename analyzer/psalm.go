@@ -370,7 +370,7 @@ var psalmIssueTypes = []identifier{
 	{psalmImpureByReferenceAssignment, []Code{ImpurePropertyWrite}},
 	{psalmRiskyTruthyFalsyComparison, []Code{RiskyTruthyFalsyComparison}},
 	{psalmParameterNameMismatch, []Code{ParameterNameMismatch}},
-	{psalmCallableByReferenceMismatch, psalmArgument},
+	{psalmCallableByReferenceMismatch, []Code{CallbackTakesReference}},
 	{psalmDeprecatedTrait, []Code{DeprecatedUsage}},
 	{psalmFalseOperand, psalmOperand},
 	{psalmNullOperand, psalmOperand},

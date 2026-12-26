@@ -947,6 +947,7 @@ func (a *Analyzer) invoke(c callee, args []argument, at ast.Span) (types.Type, [
 				code, rejected = a.argumentCode(want, a.untypedAs(want, m.arg))
 			}
 			if !rejected {
+				a.referencingCallback(c, issue)
 				a.provenCallable(c, issue)
 				if stated := a.statedOpaquely(c, m.param.name, want); !stated.IsNil() {
 					issue.types[0] = stated

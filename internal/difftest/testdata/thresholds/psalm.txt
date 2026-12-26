@@ -222,6 +222,7 @@ precision mixed-assignment 1.000
 precision mixed-argument-coercion 1.000
 precision mixed-return-coercion 1.000
 precision mixed-property-coercion 1.000
+precision callback-takes-reference 1.000
 precision possibly-null-concatenation 1.000
 precision possibly-false-concatenation 1.000
 precision implicit-number-conversion 1.000
