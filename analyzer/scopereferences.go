@@ -1,10 +1,10 @@
 package analyzer
 
 import (
-	"iter"
 	"slices"
 
 	"github.com/stubbedev/phpkit/internal/packed"
+	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
 
@@ -44,12 +44,37 @@ func (s *scope) addReference(r slotReference) {
 	s.enterSlots(at, r.slot)
 	if !r.property.IsNil() {
 		t.properties = append(t.properties, int32(at))
-		return
+		eachPlace(r.root, func(place, rest string) {
+			if rest != token.TextNone {
+				t.readers.add(names.places.number(place), at)
+			}
+		})
 	}
-	variable := names.number(r.variable)
-	v := t.noted(variable, s.stateOf(variable))
-	v.items = v.items || r.toCertainItem()
-	t.link(linkWithin, &v.within, at)
+	container := names.number(r.base())
+	v := t.noted(container, s.stateOf(container))
+	if len(r.keys) > 0 {
+		v.items = v.items || r.property.IsNil() && r.toCertainItem()
+		t.link(linkWithin, &v.within, at)
+	}
+}
+
+// whole adds the places of the references to what a variable or the path of a
+// property holds, and not to a slot of it.
+func (s *scope) whole(to []int32, name string) []int32 {
+	return s.slotted(to, s.vars.names.places.find(name), 0)
+}
+
+func (s *scope) within(to []int32, number int) []int32 {
+	if v := s.references.variable(number); v != nil {
+		return s.references.listed(to, linkWithin, v.within.first)
+	}
+	return to
+}
+
+// slotted adds the places of the references to the slot at a place so many keys
+// deep, and to those in it.
+func (s *scope) slotted(to []int32, place, depth int) []int32 {
+	return s.references.listed(to, slotLink(depth), s.references.slotted(place))
 }
 
 // packReferences leaves the dropped references behind.
@@ -63,12 +88,16 @@ func (s *scope) packReferences() {
 }
 
 // eachSlot visits the places of the slots a reference is in, from the outermost
-// one to the first whose key is not literal.
+// one to the first whose key is not literal. A slot without keys is at the place
+// of what holds it.
 func (s *scope) eachSlot(x slot, visit func(place, depth int)) {
 	names := s.vars.names
 	names.key = append(names.key[:0], x.base()...)
+	if len(x.keys) == 0 {
+		visit(names.keyPlace(), 0)
+	}
 	for depth, key := range x.keys[:min(len(x.keys), slotDepthLimit)] {
-		names.appendItem(itemText(key))
+		names.appendItem(key)
 		visit(names.keyPlace(), depth)
 		if !literalKey(key) {
 			return
@@ -102,66 +131,118 @@ func (s *scope) findReference(r slotReference) int {
 	return s.references.find(r, name, innermost, within)
 }
 
+// referringTo gives the places of the references to a variable and to its slots, in
+// order, until it is asked again.
+func (s *scope) referringTo(number int) []int32 {
+	found := s.within(s.whole(s.referred.found[:0], s.vars.names.names[number]), number)
+	slices.Sort(found)
+	s.referred.found = found
+	return found
+}
+
 // beneath gives the places of the references that a slot may cover, in order,
-// until it is asked again.
+// until it is asked again, but not of those to the whole of what holds it.
 func (s *scope) beneath(at slot) []int32 {
 	if s.references == nil || slices.ContainsFunc(at.keys, types.Type.IsNil) {
 		return nil
 	}
-	found := s.referred.found[:0]
-	take := func(references iter.Seq2[int, *slotReference]) {
-		for i := range references {
-			found = append(found, int32(i))
-		}
-	}
-	names := s.vars.names
+	found, names := s.referred.found[:0], s.vars.names
 	names.key = append(names.key[:0], at.base()...)
 	depth := 0
 	for ; depth < min(len(at.keys), slotDepthLimit) && literalKey(at.keys[depth]); depth++ {
 		outer := len(names.key)
-		names.appendItem(everyItem)
-		take(s.references.slot(names.places.find(packed.Text(names.key)), depth))
+		names.appendItem(types.Type{})
+		found = s.slotted(found, names.places.find(packed.Text(names.key)), depth)
 		names.key = names.key[:outer]
-		names.appendItem(itemText(at.keys[depth]))
+		names.appendItem(at.keys[depth])
 	}
-	switch {
-	case depth > 0:
-		take(s.references.slot(names.places.find(packed.Text(names.key)), depth-1))
-	case at.property.IsNil():
-		take(s.references.within(names.find(at.variable)))
-	default:
-		take(s.references.toProperties())
+	if depth > 0 {
+		found = s.slotted(found, names.places.find(packed.Text(names.key)), depth-1)
+	} else {
+		found = s.within(found, names.find(at.base()))
 	}
 	slices.Sort(found)
 	s.referred.found = found
 	return found
 }
 
+// readers gives the places of the references to properties whose paths read a key
+// on their way, and maybe of others, until it is asked again.
+func (s *scope) readers(key string) []int32 {
+	t, names := s.references, s.vars.names
+	if t == nil || len(t.properties) == 0 {
+		return nil
+	}
+	place, ok := readPlace(key)
+	if !ok {
+		return t.properties
+	}
+	s.referred.found = t.readers.appended(s.referred.found[:0], names.places.find(place))
+	t.pool.visited += len(s.referred.found)
+	return s.referred.found
+}
+
 // noteTouched makes the references pending whose variables hold something else
-// than what is noted of them.
-func (s *scope) noteTouched() {
+// than what is noted of them, those to properties whose paths read them, and of
+// those within them the ones that take tells.
+func (s *scope) noteTouched(take func(s *scope, number int, before variableState)) {
 	for _, at := range s.vars.touched {
 		number := int(at)
 		held := s.stateOf(number)
-		if v := s.references.variable(number); v == nil || v.held == held {
+		v := s.references.variable(number)
+		if v != nil && v.held == held {
 			continue
 		}
-		own := s.ownReferences()
+		if readers := s.readers(s.vars.names.names[number]); len(readers) > 0 {
+			own := s.ownReferences()
+			own.pending = append(own.pending, readers...)
+		}
+		if v == nil {
+			continue
+		}
+		own, before := s.ownReferences(), v.held
 		own.variable(number).held = held
-		for i := range own.named(number) {
-			own.pending = append(own.pending, int32(i))
-		}
-		for i := range own.within(number) {
-			own.pending = append(own.pending, int32(i))
-		}
+		own.pending = own.listed(own.pending, linkNamed, v.named.first)
+		take(s, number, before)
 	}
 	s.vars.touched = s.vars.touched[:0]
 }
 
-// unsettled adds the places of the references that following may change, in order.
-func (s *scope) unsettled(places []int32) []int32 {
-	s.noteTouched()
-	places = append(append(places, s.references.pending...), s.references.properties...)
+func (s *scope) pendWithin(number int, _ variableState) {
+	own := s.ownReferences()
+	own.pending = s.within(s.whole(own.pending, s.vars.names.names[number]), number)
+}
+
+// pendChanged makes the references pending within a variable whose slots hold
+// something else than before.
+func (s *scope) pendChanged(number int, before variableState) {
+	own, names := s.ownReferences(), s.vars.names
+	v := own.variable(number)
+	names.key = append(names.key[:0], names.names[number]...)
+	base := len(names.key)
+	pend := func(key types.Type) {
+		names.key = names.key[:base]
+		names.appendItem(key)
+		own.pending = s.slotted(own.pending, names.places.find(packed.Text(names.key)), 0)
+	}
+	if before.overflows != v.held.overflows || !changedKeys(before.typ, v.held.typ, pend) || !changedKeys(before.native, v.held.native, pend) {
+		s.pendWithin(number, before)
+		return
+	}
+	pend(types.Type{})
+	own.pending = s.whole(own.pending, names.names[number])
+	v.holder = v.held.typ
+}
+
+func changedKeys(x, y types.Type, visit func(key types.Type)) bool {
+	return x == y || !x.IsNil() && !y.IsNil() && types.ChangedKeys(x, y, visit)
+}
+
+// unsettled adds the places of the references that following may change, in order,
+// and of those within what take tells of.
+func (s *scope) unsettled(places []int32, take func(s *scope, number int, before variableState)) []int32 {
+	s.noteTouched(take)
+	places = append(places, s.references.pending...)
 	slices.Sort(places)
 	return slices.Compact(places)
 }
@@ -169,7 +250,7 @@ func (s *scope) unsettled(places []int32) []int32 {
 // unsettledAfter adds what became pending to the places that come after the one
 // at hand. Those before it stay pending.
 func (s *scope) unsettledAfter(places []int32, at int) []int32 {
-	s.noteTouched()
+	s.noteTouched((*scope).pendChanged)
 	if len(s.references.pending) == 0 {
 		return places
 	}

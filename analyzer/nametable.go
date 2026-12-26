@@ -6,6 +6,7 @@ import (
 
 	"github.com/stubbedev/phpkit/internal/packed"
 	"github.com/stubbedev/phpkit/token"
+	"github.com/stubbedev/phpkit/types"
 )
 
 const (
@@ -143,6 +144,14 @@ func (l *numberLists) each(list numberList, visit func(number int)) {
 	}
 }
 
+// appended adds the list of a number to others.
+func (l *numberLists) appended(to []int32, at int) []int32 {
+	for entry := l.of(at).head; entry != 0; entry = l.entries[entry-1].next {
+		to = append(to, l.entries[entry-1].number)
+	}
+	return to
+}
+
 // nameTable numbers the names the scopes of one body hold, so that every scope
 // keeps what it holds of a name at one place.
 type nameTable struct {
@@ -222,8 +231,9 @@ func (t *nameTable) keyPlace() int {
 	return t.places.number(string(t.key))
 }
 
-func (t *nameTable) appendItem(item string) {
-	t.key = append(append(append(t.key, dimOpen...), item...), dimClose...)
+// appendItem adds the item with a key to the key that is built.
+func (t *nameTable) appendItem(key types.Type) {
+	t.key = append(appendItemText(append(t.key, dimOpen...), key), dimClose...)
 }
 
 // link notes that the variable at a number has a link to a source.

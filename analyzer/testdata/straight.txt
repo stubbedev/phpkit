@@ -34,6 +34,11 @@ slotreferences `<?php /** @param array<string, array<string, int>> $a */ functio
 heldreferences `<?php function f(array $a, int $n): array { $r = &$a['k']; /* repeated */ return $a; }` `$v@ = $n;` names 1 -
 branchreferences `<?php function f(array $a, int $n): array { /* repeated */ return $a; }` `$r@ = &$a['k@']; if ($n === @) { $n = 1; }` references 1 -
 appendedreferences `<?php function f(array $a, int $n): array { /* repeated */ return $a; }` `$v@ = $n; $a[] = &$v@;` names 1 -
+propertyreferences `<?php class A { /* repeated */ function f(int $n): void { /* repeated */ } }` `public int $p@ = 0;/* repeated */$r@ = &$this->p@; $r@ = $n;` names 1 -
+objectreferences `<?php class A { public int $p = 0; } function f(int $n): void { /* repeated */ }` `$o@ = new A; $r@ = &$o@->p; $r@ = $n;` names 1 -
+propertyitemreferences `<?php class A { public array $a = []; function f(int $n): void { /* repeated */ } }` `$r@ = &$this->a['k@']; $r@ = $n;` references 1 -
+grownreferences `<?php function f(int $n): array { $a = []; /* repeated */ return $a; }` `$r@ = &$a['k@']; $r@ = $n;` references 1 "types parts"
+manyaliases `<?php class A { public $p; function f(int $n): void { /* repeated */ } }` `$r@ = &$this->p; $r@ = $n;` names 1 -
 pathsread `<?php function f(array $a, int $n): array { /* repeated */ return $a; }` `$a['k@'] = $n; $v@ = $n;` names 1 -
 catches `<?php function g(int $n): void {} function f(int $n): int { try { g($n); return 0; } /* repeated */ return $n; }` `catch (E@ $e) { $n = @; }` names 1 -
 declaredcatches `<?php /* repeated */ function g(int $n): void {} function f(int $n): int { try { g($n); return 0; } /* repeated */ return $n; }` `class E@ extends Exception {}/* repeated */catch (E@ $e) { $n = @; }` classes 1 -

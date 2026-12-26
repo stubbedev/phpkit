@@ -15682,6 +15682,762 @@ paths.php:71:13 unread-variable variable $lost is never read
 paths.php:74:13 unread-variable variable $kept is never read
 paths.php:76:13 unread-variable variable $lost is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+14:25 enforced Box $box
+14:35 enforced Box $other
+16:5 $box => Inspect\PendingReferences\Box
+16:5 $box->value => mixed
+16:19 'old' => 'old'
+16:5 $box->value = 'old' => 'old'
+16:5 scope $box: Inspect\PendingReferences\Box, $other: Inspect\PendingReferences\Box
+17:15 $box => Inspect\PendingReferences\Box
+17:15 $box->value => 'old'
+17:5 $value = &$box->value => 'old'
+17:5 scope $box: Inspect\PendingReferences\Box, $other: Inspect\PendingReferences\Box
+17:5 paths $box->value: 'old'
+18:12 $other => Inspect\PendingReferences\Box
+18:5 $box = $other => Inspect\PendingReferences\Box
+18:5 scope $box: Inspect\PendingReferences\Box, $other: Inspect\PendingReferences\Box, $value: 'old'
+18:5 paths $box->value: 'old'
+20:13 $value => 'old'
+20:21 $box => Inspect\PendingReferences\Box
+20:21 $box->value => mixed
+20:21 enforced $box->value
+20:12 [$value, $box->value] => array{'old', mixed}
+20:5 scope $box: Inspect\PendingReferences\Box, $other: Inspect\PendingReferences\Box, $value: 'old'
+23:24 enforced Box $box
+23:34 enforced Box $other
+25:5 $box => Inspect\PendingReferences\Box
+25:5 $box->inner => Inspect\PendingReferences\Box|null
+25:19 new Box() => Inspect\PendingReferences\Box
+25:5 $box->inner = new Box() => Inspect\PendingReferences\Box
+25:5 scope $box: Inspect\PendingReferences\Box, $other: Inspect\PendingReferences\Box
+26:5 $box => Inspect\PendingReferences\Box
+26:5 $box->inner => Inspect\PendingReferences\Box
+26:5 $box->inner->value => mixed
+26:26 'old' => 'old'
+26:5 $box->inner->value = 'old' => 'old'
+26:5 scope $box: Inspect\PendingReferences\Box, $other: Inspect\PendingReferences\Box
+26:5 paths $box->inner: Inspect\PendingReferences\Box
+27:15 $box => Inspect\PendingReferences\Box
+27:15 $box->inner => Inspect\PendingReferences\Box
+27:15 $box->inner->value => 'old'
+27:5 $value = &$box->inner->value => 'old'
+27:5 scope $box: Inspect\PendingReferences\Box, $other: Inspect\PendingReferences\Box
+27:5 paths $box->inner: Inspect\PendingReferences\Box, $box->inner->value: 'old'
+28:5 $box => Inspect\PendingReferences\Box
+28:5 $box->inner => Inspect\PendingReferences\Box|null
+28:19 $other => Inspect\PendingReferences\Box
+28:5 $box->inner = $other => Inspect\PendingReferences\Box
+28:5 scope $box: Inspect\PendingReferences\Box, $other: Inspect\PendingReferences\Box, $value: 'old'
+28:5 paths $box->inner: Inspect\PendingReferences\Box, $box->inner->value: 'old'
+30:13 $value => mixed
+30:21 $box => Inspect\PendingReferences\Box
+30:21 $box->inner => Inspect\PendingReferences\Box
+30:21 $box->inner->value => mixed
+30:21 enforced $box->inner->value
+30:12 [$value, $box->inner->value] => array{mixed, mixed}
+30:5 scope $box: Inspect\PendingReferences\Box, $other: Inspect\PendingReferences\Box, $value: mixed
+30:5 paths $box->inner: Inspect\PendingReferences\Box
+33:20 enforced Box $box
+35:5 $box => Inspect\PendingReferences\Box
+35:5 $box->items => array<string, int|string>
+35:20 'a' => 'a'
+35:27 1 => 1
+35:30 'b' => 'b'
+35:37 2 => 2
+35:40 'c' => 'c'
+35:47 3 => 3
+35:19 ['a' => 1, 'b' => 2, 'c' => 3] => array{a: 1, b: 2, c: 3}
+35:5 $box->items = ['a' => 1, 'b' => 2, 'c' => 3] => array{a: 1, b: 2, c: 3}
+35:5 scope $box: Inspect\PendingReferences\Box
+36:11 $box => Inspect\PendingReferences\Box
+36:11 $box->items => array{a: 1, b: 2, c: 3}
+36:23 'a' => 'a'
+36:11 $box->items['a'] => 1
+36:11 offset exists $box->items['a']
+36:5 $a = &$box->items['a'] => 1
+36:5 scope $box: Inspect\PendingReferences\Box
+36:5 paths $box->items: array{a: 1, b: 2, c: 3}
+37:11 $box => Inspect\PendingReferences\Box
+37:11 $box->items => array{a: 1, b: 2, c: 3}
+37:23 'b' => 'b'
+37:11 $box->items['b'] => 2
+37:11 offset exists $box->items['b']
+37:5 $b = &$box->items['b'] => 2
+37:5 scope $box: Inspect\PendingReferences\Box, $a: 1
+37:5 paths $box->items: array{a: 1, b: 2, c: 3}, $box->items['a']: 1
+38:5 $box => Inspect\PendingReferences\Box
+38:5 $box->items => array{a: 1, b: 2, c: 3}
+38:17 'b' => 'b'
+38:5 $box->items['b'] => 'two'
+38:24 'two' => 'two'
+38:5 $box->items['b'] = 'two' => 'two'
+38:5 scope $box: Inspect\PendingReferences\Box, $a: 1, $b: 2
+38:5 paths $box->items: array{a: 1, b: 2, c: 3}, $box->items['b']: 2
+39:10 'one' => 'one'
+39:5 $a = 'one' => 'one'
+39:5 scope $box: Inspect\PendingReferences\Box, $a: 1, $b: 'two'
+39:5 paths $box->items: array{a: 1, b: 'two', c: 3}, $box->items['b']: 'two'
+40:5 $box => Inspect\PendingReferences\Box
+40:5 $box->items => array{a: 'one', b: 'two', c: 3}
+40:17 'c' => 'c'
+40:5 $box->items['c'] => 'three'
+40:24 'three' => 'three'
+40:5 $box->items['c'] = 'three' => 'three'
+40:5 scope $box: Inspect\PendingReferences\Box, $a: 'one', $b: 'two'
+40:5 paths $box->items: array{a: 'one', b: 'two', c: 3}
+42:13 $a => 'one'
+42:17 $b => 'two'
+42:21 $box => Inspect\PendingReferences\Box
+42:21 $box->items => array{a: 'one', b: 'two', c: 'three'}
+42:12 [$a, $b, $box->items] => array{'one', 'two', array{a: 'one', b: 'two', c: 'three'}}
+42:5 scope $box: Inspect\PendingReferences\Box, $a: 'one', $b: 'two'
+42:5 paths $box->items: array{a: 'one', b: 'two', c: 'three'}, $box->items['c']: 'three'
+45:17 enforced string $key
+47:15 'a' => 'a'
+47:22 1 => 1
+47:25 'b' => 'b'
+47:32 2 => 2
+47:14 ['a' => 1, 'b' => 2] => array{a: 1, b: 2}
+47:5 $items = ['a' => 1, 'b' => 2] => array{a: 1, b: 2}
+47:5 scope $key: string
+48:14 $items => array{a: 1, b: 2}
+48:21 $key => string
+48:14 $items[$key] => 1|2
+48:5 $some = &$items[$key] => 1|2
+48:5 scope $key: string, $items: array{a: 1, b: 2}
+49:11 $items => non-empty-array<string, 1|2>
+49:18 'b' => 'b'
+49:11 $items['b'] => 1|2
+49:5 $b = &$items['b'] => 1|2
+49:5 scope $key: string, $items: non-empty-array<string, 1|2>, $some: 1|2
+49:5 paths $items[$key]: 1|2
+50:5 $items => non-empty-array<string, 1|2>
+50:12 'a' => 'a'
+50:19 'one' => 'one'
+50:5 $items['a'] = 'one' => 'one'
+50:5 scope $key: string, $items: non-empty-array<string, 1|2>, $some: 1|2, $b: 1|2
+50:5 paths $items['b']: 1|2
+51:13 'any' => 'any'
+51:5 $some = 'any' => 'any'
+51:5 scope $key: string, $items: non-empty-array<string, 1|2|'one'>, $some: 1|2|'one', $b: 1|2|'one'
+51:5 paths $items['b']: 1|2, $items['a']: 'one'
+53:13 $b => 1|2|'any'|'one'
+53:17 $items => non-empty-array<string, 1|2|'any'|'one'>
+53:12 [$b, $items] => array{1|2|'any'|'one', non-empty-array<string, 1|2|'any'|'one'>}
+53:5 scope $key: string, $items: non-empty-array<string, 1|2|'any'|'one'>, $some: 'any', $b: 1|2|'any'|'one'
+58:15 'a' => 'a'
+58:22 3 => 3
+58:25 'b' => 'b'
+58:32 2 => 2
+58:35 'c' => 'c'
+58:42 'x' => 'x'
+58:14 ['a' => 3, 'b' => 2, 'c' => 'x'] => array{a: 3, b: 2, c: 'x'}
+58:5 $items = ['a' => 3, 'b' => 2, 'c' => 'x'] => array{a: 3, b: 2, c: 'x'}
+58:5 scope 
+59:11 $items => array{a: 3, b: 2, c: 'x'}
+59:18 'a' => 'a'
+59:11 $items['a'] => 3
+59:11 offset exists $items['a']
+59:5 $a = &$items['a'] => 3
+59:5 scope $items: array{a: 3, b: 2, c: 'x'}
+60:5 $items => array{a: 3, b: 2, c: 'x'}
+60:12 'b' => 'b'
+60:19 1 => 1
+60:5 $items['b'] = 1 => 1
+60:5 scope $items: array{a: 3, b: 2, c: 'x'}, $a: 3
+60:5 paths $items['a']: 3
+61:10 $items => array{a: 3, b: 1, c: 'x'}
+61:5 sort($items) => true
+61:5 enforced sort($items)
+61:5 scope $items: array{a: 3, b: 1, c: 'x'}, $a: 3
+61:5 paths $items['a']: 3, $items['b']: 1
+62:10 'changed' => 'changed'
+62:5 $a = 'changed' => 'changed'
+62:5 scope $items: non-empty-list<1|3|'x'>, $a: 1|3|'x'
+64:12 $items => non-empty-array<1|3|'changed'|'x'>
+64:5 scope $items: non-empty-array<1|3|'changed'|'x'>, $a: 'changed'
+69:15 1 => 1
+69:18 'two' => 'two'
+69:25 3.0 => 3.0
+69:14 [1, 'two', 3.0] => array{1, 'two', 3.0}
+69:5 $items = [1, 'two', 3.0] => array{1, 'two', 3.0}
+69:5 scope 
+70:15 $items => array{1, 'two', 3.0}
+70:22 0 => 0
+70:15 $items[0] => 1
+70:15 offset exists $items[0]
+70:5 $first = &$items[0] => 1
+70:5 scope $items: array{1, 'two', 3.0}
+71:5 $items => array{1, 'two', 3.0}
+71:12 1 => 1
+71:17 'zwei' => 'zwei'
+71:5 $items[1] = 'zwei' => 'zwei'
+71:5 scope $items: array{1, 'two', 3.0}, $first: 1
+71:5 paths $items[0]: 1
+72:17 $items => array{1, 'zwei', 3.0}
+72:5 array_shift($items) => 1
+72:5 scope $items: array{1, 'zwei', 3.0}, $first: 1
+72:5 paths $items[0]: 1, $items[1]: 'zwei'
+73:14 null => null
+73:5 $first = null => null
+73:5 scope $items: array{'zwei', 3.0}, $first: 1|3.0|'zwei'
+75:12 $items => non-empty-array<3.0|'zwei'|null>
+75:5 scope $items: non-empty-array<3.0|'zwei'|null>, $first: null
+78:16 enforced Box $box
+80:5 $box => Inspect\PendingReferences\Box
+80:5 $box->items => array<string, int|string>
+80:20 'a' => 'a'
+80:27 1 => 1
+80:19 ['a' => 1] => array{a: 1}
+80:5 $box->items = ['a' => 1] => array{a: 1}
+80:5 scope $box: Inspect\PendingReferences\Box
+81:15 $box => Inspect\PendingReferences\Box
+81:15 $box->items => array{a: 1}
+81:5 $items = &$box->items => array{a: 1}
+81:5 scope $box: Inspect\PendingReferences\Box
+81:5 paths $box->items: array{a: 1}
+82:11 $box => Inspect\PendingReferences\Box
+82:11 $box->items => array{a: 1}
+82:23 'a' => 'a'
+82:11 $box->items['a'] => 1
+82:11 offset exists $box->items['a']
+82:5 $a = &$box->items['a'] => 1
+82:5 scope $box: Inspect\PendingReferences\Box, $items: array{a: 1}
+82:5 paths $box->items: array{a: 1}
+83:5 $items => array{a: 1}
+83:12 'b' => 'b'
+83:19 'two' => 'two'
+83:5 $items['b'] = 'two' => 'two'
+83:5 scope $box: Inspect\PendingReferences\Box, $items: array{a: 1}, $a: 1
+83:5 paths $box->items: array{a: 1}, $box->items['a']: 1
+84:10 'one' => 'one'
+84:5 $a = 'one' => 'one'
+84:5 scope $box: Inspect\PendingReferences\Box, $items: array{a: 1, b: 'two'}, $a: 1
+84:5 paths $box->items: array{a: 1, b: 'two'}, $items['b']: 'two'
+86:13 $items => array{a: 'one', b: 'two'}
+86:21 $box => Inspect\PendingReferences\Box
+86:21 $box->items => array{a: 'one', b: 'two'}
+86:12 [$items, $box->items] => array{array{a: 'one', b: 'two'}, array{a: 'one', b: 'two'}}
+86:5 scope $box: Inspect\PendingReferences\Box, $items: array{a: 'one', b: 'two'}, $a: 'one'
+86:5 paths $box->items: array{a: 'one', b: 'two'}
+89:21 enforced bool $flag
+91:15 'a' => 'a'
+91:22 1 => 1
+91:14 ['a' => 1] => array{a: 1}
+91:5 $items = ['a' => 1] => array{a: 1}
+91:5 scope $flag: bool
+92:14 [] => array{}
+92:5 $other = [] => array{}
+92:5 scope $flag: bool, $items: array{a: 1}
+93:9 $flag => bool
+94:19 $items => array{a: 1}
+94:9 $other = &$items => array{a: 1}
+94:9 scope $flag: true, $items: array{a: 1}, $other: array{}
+93:16 scope $flag: true, $items: array{a: 1}, $other: array{}
+93:5 scope $flag: bool, $items: array{a: 1}, $other: array{}
+96:5 $items => array{a: 1}
+96:12 'b' => 'b'
+96:19 2 => 2
+96:5 $items['b'] = 2 => 2
+96:5 scope $flag: bool, $items: array{a: 1}, $other: array{}|array{a: 1}
+98:13 $other => array{}|array{a: 1, b?: 2}
+98:21 $items => array{}|array{a: 1, b?: 2}
+98:12 [$other, $items] => array{array{}|array{a: 1, b?: 2}, array{}|array{a: 1, b?: 2}}
+98:5 scope $flag: bool, $items: array{}|array{a: 1, b?: 2}, $other: array{}|array{a: 1, b?: 2}
+101:16 enforced Box $box
+103:13 $box => Inspect\PendingReferences\Box
+103:13 $box->value => mixed
+103:13 enforced $box->value
+103:5 $one = &$box->value => mixed
+103:5 scope $box: Inspect\PendingReferences\Box
+104:13 $box => Inspect\PendingReferences\Box
+104:13 $box->value => mixed
+104:13 enforced $box->value
+104:5 $two = &$box->value => mixed
+104:5 scope $box: Inspect\PendingReferences\Box, $one: mixed
+105:12 'by one' => 'by one'
+105:5 $one = 'by one' => 'by one'
+105:5 scope $box: Inspect\PendingReferences\Box, $one: mixed, $two: mixed
+106:13 $two => 'by one'
+106:5 $seen = $two => 'by one'
+106:5 scope $box: Inspect\PendingReferences\Box, $one: 'by one', $two: 'by one'
+106:5 paths $box->value: 'by one'
+107:12 2 => 2
+107:5 $two = 2 => 2
+107:5 scope $box: Inspect\PendingReferences\Box, $one: 'by one', $two: 'by one', $seen: 'by one'
+107:5 paths $box->value: 'by one'
+109:13 $seen => 'by one'
+109:20 $one => 2
+109:26 $box => Inspect\PendingReferences\Box
+109:26 $box->value => 2
+109:12 [$seen, $one, $box->value] => array{'by one', 2, 2}
+109:5 scope $box: Inspect\PendingReferences\Box, $one: 2, $two: 2, $seen: 'by one'
+109:5 paths $box->value: 2
+114:5 Box::$shared => mixed
+114:20 1 => 1
+114:5 Box::$shared = 1 => 1
+114:5 scope 
+115:15 Box::$shared => 1
+115:5 $value = &Box::$shared => 1
+115:5 scope 
+115:5 paths $Box::$shared: 1
+116:5 Box::$shared => mixed
+116:20 'two' => 'two'
+116:5 Box::$shared = 'two' => 'two'
+116:5 scope $value: 1
+116:5 paths $Box::$shared: 1
+117:13 $value => 'two'
+117:5 $seen = $value => 'two'
+117:5 scope $value: 'two'
+117:5 paths $Box::$shared: 'two'
+118:14 3.0 => 3.0
+118:5 $value = 3.0 => 3.0
+118:5 scope $value: 'two', $seen: 'two'
+118:5 paths $Box::$shared: 'two'
+120:13 $seen => 'two'
+120:20 Box::$shared => 3.0
+120:12 [$seen, Box::$shared] => array{'two', 3.0}
+120:5 scope $value: 3.0, $seen: 'two'
+120:5 paths $Box::$shared: 3.0
+125:15 'a' => 'a'
+125:22 1 => 1
+125:25 'b' => 'b'
+125:32 2 => 2
+125:35 'c' => 'c'
+125:42 3 => 3
+125:14 ['a' => 1, 'b' => 2, 'c' => 3] => array{a: 1, b: 2, c: 3}
+125:5 $items = ['a' => 1, 'b' => 2, 'c' => 3] => array{a: 1, b: 2, c: 3}
+125:5 scope 
+126:11 $items => array{a: 1, b: 2, c: 3}
+126:18 'a' => 'a'
+126:11 $items['a'] => 1
+126:11 offset exists $items['a']
+126:5 $a = &$items['a'] => 1
+126:5 scope $items: array{a: 1, b: 2, c: 3}
+127:11 $items => array{a: 1, b: 2, c: 3}
+127:18 'c' => 'c'
+127:11 $items['c'] => 3
+127:11 offset exists $items['c']
+127:5 $c = &$items['c'] => 3
+127:5 scope $items: array{a: 1, b: 2, c: 3}, $a: 1
+127:5 paths $items['a']: 1
+128:11 $items => array{a: 1, b: 2, c: 3}
+128:18 'b' => 'b'
+128:11 $items['b'] => 2
+128:11 offset exists $items['b']
+128:5 scope $items: array{a: 1, b: 2, c: 3}, $a: 1, $c: 3
+128:5 paths $items['c']: 3
+129:10 'three' => 'three'
+129:5 $c = 'three' => 'three'
+129:5 scope $items: array{a: 1, c: 3}, $a: 1, $c: 3
+129:5 paths $items['c']: 3
+130:11 $items => array{a: 1, c: 'three'}
+130:18 'a' => 'a'
+130:11 $items['a'] => 1
+130:11 offset exists $items['a']
+130:5 scope $items: array{a: 1, c: 'three'}, $a: 1, $c: 'three'
+130:5 paths $items['c']: 'three'
+131:10 'one' => 'one'
+131:5 $a = 'one' => 'one'
+131:5 scope $items: array{c: 'three'}, $a: 1, $c: 'three'
+131:5 paths $items['c']: 'three'
+133:13 $items => array{c: 'three'}
+133:21 $a => 'one'
+133:25 $c => 'three'
+133:12 [$items, $a, $c] => array{array{c: 'three'}, 'one', 'three'}
+133:5 scope $items: array{c: 'three'}, $a: 'one', $c: 'three'
+133:5 paths $items['c']: 'three'
+139:11 $items => array{a: int, b: int}
+139:18 'a' => 'a'
+139:11 $items['a'] => int
+139:11 offset exists $items['a']
+139:5 $a = &$items['a'] => int
+139:5 scope $items: array{a: int, b: int}
+140:5 $items => array{a: int, b: int}
+140:12 'b' => 'b'
+140:19 'two' => 'two'
+140:5 $items['b'] = 'two' => 'two'
+140:5 scope $items: array{a: int, b: int}, $a: int
+140:5 paths $items['a']: int
+141:10 1.5 => 1.5
+141:5 $a = 1.5 => 1.5
+141:5 scope $items: array{a: int, b: 'two'}, $a: int
+141:5 paths $items['a']: int, $items['b']: 'two'
+143:13 $items => array{a: 1.5, b: 'two'}
+143:21 $a => 1.5
+143:12 [$items, $a] => array{array{a: 1.5, b: 'two'}, 1.5}
+143:5 scope $items: array{a: 1.5, b: 'two'}, $a: 1.5
+143:5 paths $items['a']: 1.5
+146:19 enforced Box $box
+146:29 enforced bool $flag
+148:5 $box => Inspect\PendingReferences\Box
+148:5 $box->items => array<string, int|string>
+148:20 'a' => 'a'
+148:27 1 => 1
+148:30 'b' => 'b'
+148:37 2 => 2
+148:19 ['a' => 1, 'b' => 2] => array{a: 1, b: 2}
+148:5 $box->items = ['a' => 1, 'b' => 2] => array{a: 1, b: 2}
+148:5 scope $box: Inspect\PendingReferences\Box, $flag: bool
+149:11 $box => Inspect\PendingReferences\Box
+149:11 $box->items => array{a: 1, b: 2}
+149:23 'a' => 'a'
+149:11 $box->items['a'] => 1
+149:11 offset exists $box->items['a']
+149:5 $a = &$box->items['a'] => 1
+149:5 scope $box: Inspect\PendingReferences\Box, $flag: bool
+149:5 paths $box->items: array{a: 1, b: 2}
+150:9 $flag => bool
+151:9 $box => Inspect\PendingReferences\Box
+151:9 $box->items => array{a: 1, b: 2}
+151:21 'a' => 'a'
+151:9 $box->items['a'] => 'one'
+151:28 'one' => 'one'
+151:9 $box->items['a'] = 'one' => 'one'
+151:9 scope $box: Inspect\PendingReferences\Box, $flag: true, $a: 1
+151:9 paths $box->items: array{a: 1, b: 2}, $box->items['a']: 1
+150:16 scope $box: Inspect\PendingReferences\Box, $flag: true, $a: 1
+150:16 paths $box->items: array{a: 1, b: 2}, $box->items['a']: 1
+153:9 $box => Inspect\PendingReferences\Box
+153:9 $box->items => array{a: 1, b: 2}
+153:21 'b' => 'b'
+153:9 $box->items['b'] => 'two'
+153:28 'two' => 'two'
+153:9 $box->items['b'] = 'two' => 'two'
+153:9 scope $box: Inspect\PendingReferences\Box, $flag: false, $a: 1
+153:9 paths $box->items: array{a: 1, b: 2}, $box->items['a']: 1
+152:12 scope $box: Inspect\PendingReferences\Box, $flag: false, $a: 1
+152:12 paths $box->items: array{a: 1, b: 2}, $box->items['a']: 1
+150:5 scope $box: Inspect\PendingReferences\Box, $flag: bool, $a: 1
+150:5 paths $box->items: array{a: 1, b: 2}, $box->items['a']: 1
+155:13 $a => 1|'one'
+155:5 $seen = $a => 1|'one'
+155:5 scope $box: Inspect\PendingReferences\Box, $flag: bool, $a: 1|'one'
+155:5 paths $box->items: array{a: 'one', b: 2}|array{a: 1, b: 'two'}, $box->items['a']: 1|'one'
+156:10 5 => 5
+156:5 $a = 5 => 5
+156:5 scope $box: Inspect\PendingReferences\Box, $flag: bool, $a: 1|'one', $seen: 1|'one'
+156:5 paths $box->items: array{a: 'one', b: 2}|array{a: 1, b: 'two'}, $box->items['a']: 1|'one'
+158:13 $seen => 1|'one'
+158:20 $box => Inspect\PendingReferences\Box
+158:20 $box->items => array{a: 5, b: 2|'two'}
+158:12 [$seen, $box->items] => array{1|'one', array{a: 5, b: 2|'two'}}
+158:5 scope $box: Inspect\PendingReferences\Box, $flag: bool, $a: 5, $seen: 1|'one'
+158:5 paths $box->items: array{a: 5, b: 2|'two'}, $box->items['a']: 5
+161:19 enforced bool $flag
+163:15 'a' => 'a'
+163:22 1 => 1
+163:25 'b' => 'b'
+163:32 2 => 2
+163:35 'c' => 'c'
+163:42 3 => 3
+163:14 ['a' => 1, 'b' => 2, 'c' => 3] => array{a: 1, b: 2, c: 3}
+163:5 $items = ['a' => 1, 'b' => 2, 'c' => 3] => array{a: 1, b: 2, c: 3}
+163:5 scope $flag: bool
+164:14 $items => array{a: 1, b: 2, c: 3}
+164:21 $flag => bool
+164:29 'a' => 'a'
+164:35 'b' => 'b'
+164:21 $flag ? 'a' : 'b' => 'a'|'b'
+164:14 $items[$flag ? 'a' : 'b'] => 1|2
+164:14 offset exists $items[$flag ? 'a' : 'b']
+164:5 $some = &$items[$flag ? 'a' : 'b'] => 1|2
+164:5 scope $flag: bool, $items: array{a: 1, b: 2, c: 3}
+165:5 $items => array{a: 1|2, b: 1|2, c: 3}
+165:12 'c' => 'c'
+165:19 'three' => 'three'
+165:5 $items['c'] = 'three' => 'three'
+165:5 scope $flag: bool, $items: array{a: 1|2, b: 1|2, c: 3}, $some: 1|2
+166:5 $items => array{a: 1|2, b: 1|2, c: 'three'}
+166:12 'a' => 'a'
+166:19 'one' => 'one'
+166:5 $items['a'] = 'one' => 'one'
+166:5 scope $flag: bool, $items: array{a: 1|2, b: 1|2, c: 'three'}, $some: 1|2|'three'
+166:5 paths $items['c']: 'three'
+167:13 $some => 1|2|'one'|'three'
+167:5 $seen = $some => 1|2|'one'|'three'
+167:5 scope $flag: bool, $items: array{a: 'one', b: 1|2, c: 'three'}, $some: 1|2|'one'|'three'
+167:5 paths $items['c']: 'three', $items['a']: 'one'
+169:13 $seen => 1|2|'one'|'three'
+169:20 $items => array{a: 'one', b: 1|2, c: 'three'}
+169:12 [$seen, $items] => array{1|2|'one'|'three', array{a: 'one', b: 1|2, c: 'three'}}
+169:5 scope $flag: bool, $items: array{a: 'one', b: 1|2, c: 'three'}, $some: 1|2|'one'|'three', $seen: 1|2|'one'|'three'
+169:5 paths $items['c']: 'three', $items['a']: 'one'
+174:15 1 => 1
+174:18 1 => 1
+174:14 [1, 1] => array{1, 1}
+174:5 $items = [1, 1] => array{1, 1}
+174:5 scope 
+175:15 $items => array{1, 1}
+175:22 0 => 0
+175:15 $items[0] => 1
+175:15 offset exists $items[0]
+175:5 $first = &$items[0] => 1
+175:5 scope $items: array{1, 1}
+176:5 $items => array{1, 1}
+176:12 2 => 2
+176:17 1 => 1
+176:5 $items[2] = 1 => 1
+176:5 scope $items: array{1, 1}, $first: 1
+176:5 paths $items[0]: 1
+177:17 $items => array{1, 1, 1}
+177:5 array_shift($items) => 1
+177:5 scope $items: array{1, 1, 1}, $first: 1
+177:5 paths $items[0]: 1, $items[2]: 1
+178:14 null => null
+178:5 $first = null => null
+178:5 scope $items: array{1, 1}, $first: 1
+180:12 $items => non-empty-array<1|null>
+180:5 scope $items: non-empty-array<1|null>, $first: null
+186:15 'a' => 'a'
+186:22 $one => 1
+186:28 'b' => 'b'
+186:35 2 => 2
+186:14 ['a' => $one, 'b' => 2] => array{a: 1, b: 2}
+186:5 $items = ['a' => $one, 'b' => 2] => array{a: 1, b: 2}
+186:5 scope $one: 1
+187:11 $items => array{a: 1, b: 2}
+187:18 'a' => 'a'
+187:11 $items['a'] => 1
+187:11 offset exists $items['a']
+187:5 $a = &$items['a'] => 1
+187:5 scope $one: 1, $items: array{a: 1, b: 2}
+188:5 $items => array{a: 1, b: 2}
+188:12 'b' => 'b'
+188:19 3 => 3
+188:5 $items['b'] = 3 => 3
+188:5 scope $one: 1, $items: array{a: 1, b: 2}, $a: 1
+188:5 paths $items['a']: 1
+189:5 $items => array{a: 1, b: 3}
+189:12 'a' => 'a'
+189:19 1 => 1
+189:5 $items['a'] = 1 => 1
+189:5 scope $one: 1, $items: array{a: 1, b: 3}, $a: 1
+189:5 paths $items['a']: 1, $items['b']: 3
+190:9 $a => 1
+190:16 1 => 1
+190:9 $a === 1 => true
+191:16 1 => 1
+191:9 scope $one: 1, $items: array{a: 1, b: 3}, $a: 1
+191:9 paths $items['a']: 1, $items['b']: 3
+190:19 scope $one: 1, $items: array{a: 1, b: 3}, $a: 1
+190:19 paths $items['a']: 1, $items['b']: 3
+190:5 scope $one: 1, $items: array{a: 1, b: 3}, $a: 1
+190:5 paths $items['a']: 1, $items['b']: 3
+197:24 enforced string $key
+199:15 'a' => 'a'
+199:22 1 => 1
+199:25 'b' => 'b'
+199:32 2 => 2
+199:35 'c' => 'c'
+199:42 3 => 3
+199:14 ['a' => 1, 'b' => 2, 'c' => 3] => array{a: 1, b: 2, c: 3}
+199:5 $items = ['a' => 1, 'b' => 2, 'c' => 3] => array{a: 1, b: 2, c: 3}
+199:5 scope $key: string
+200:11 $items => array{a: 1, b: 2, c: 3}
+200:18 'a' => 'a'
+200:11 $items['a'] => 1
+200:11 offset exists $items['a']
+200:5 $a = &$items['a'] => 1
+200:5 scope $key: string, $items: array{a: 1, b: 2, c: 3}
+201:11 $items => array{a: 1, b: 2, c: 3}
+201:18 'b' => 'b'
+201:11 $items['b'] => 2
+201:11 offset exists $items['b']
+201:5 $b = &$items['b'] => 2
+201:5 scope $key: string, $items: array{a: 1, b: 2, c: 3}, $a: 1
+201:5 paths $items['a']: 1
+202:11 $items => array{a: 1, b: 2, c: 3}
+202:18 $key => string
+202:11 $items[$key] => 1|2|3
+202:5 scope $key: string, $items: array{a: 1, b: 2, c: 3}, $a: 1, $b: 2
+202:5 paths $items['b']: 2
+203:10 'two' => 'two'
+203:5 $b = 'two' => 'two'
+203:5 scope $key: string, $items: array{a?: 1, b?: 2, c?: 3}, $a: 1, $b: 2
+204:10 'one' => 'one'
+204:5 $a = 'one' => 'one'
+204:5 scope $key: string, $items: array{a?: 1, b?: 2|'two', c?: 3}, $a: 1, $b: 'two'
+206:13 $items => array{a?: 1|'one', b?: 2|'two', c?: 3}
+206:21 $a => 'one'
+206:25 $b => 'two'
+206:12 [$items, $a, $b] => array{array{a?: 1|'one', b?: 2|'two', c?: 3}, 'one', 'two'}
+206:5 scope $key: string, $items: array{a?: 1|'one', b?: 2|'two', c?: 3}, $a: 'one', $b: 'two'
+209:28 enforced Box $box
+209:38 enforced array &$items
+211:5 $box => Inspect\PendingReferences\Box
+211:5 $box->value => mixed
+211:20 $items => array
+211:5 $box->value = &$items => array
+211:5 scope $box: Inspect\PendingReferences\Box, $items: array
+212:5 $box => Inspect\PendingReferences\Box
+212:5 $box->value => array
+212:17 'a' => 'a'
+212:5 $box->value['a'] => 1
+212:24 1 => 1
+212:5 $box->value['a'] = 1 => 1
+212:5 scope $box: Inspect\PendingReferences\Box, $items: array
+212:5 paths $box->value: array
+214:13 $items => non-empty-array
+214:21 $box => Inspect\PendingReferences\Box
+214:21 $box->value => non-empty-array
+214:12 [$items, $box->value] => array{non-empty-array, non-empty-array}
+214:5 scope $box: Inspect\PendingReferences\Box, $items: non-empty-array
+214:5 paths $box->value: non-empty-array, $box->value['a']: 1
+217:23 enforced bool $flag
+219:14 1 => 1
+219:5 $first = 1 => 1
+219:5 scope $flag: bool
+220:15 2 => 2
+220:5 $second = 2 => 2
+220:5 scope $flag: bool, $first: 1
+221:13 0 => 0
+221:5 $some = 0 => 0
+221:5 scope $flag: bool, $first: 1, $second: 2
+222:9 $flag => bool
+223:18 $first => 1
+223:9 $some = &$first => 1
+223:9 scope $flag: true, $first: 1, $second: 2, $some: 0
+222:16 scope $flag: true, $first: 1, $second: 2, $some: 0
+222:5 scope $flag: bool, $first: 1, $second: 2, $some: 0
+225:15 $second => 2
+225:5 $first = &$second => 2
+225:5 scope $flag: bool, $first: 1, $second: 2, $some: 0|1
+226:14 'one' => 'one'
+226:5 $first = 'one' => 'one'
+226:5 scope $flag: bool, $first: 2, $second: 2, $some: 0|1
+228:13 $some => 0|1
+228:20 $second => 'one'
+228:12 [$some, $second] => array{0|1, 'one'}
+228:5 scope $flag: bool, $first: 'one', $second: 'one', $some: 0|1
+231:26 enforced Box $box
+233:14 2 => 2
+233:5 $other = 2 => 2
+233:5 scope $box: Inspect\PendingReferences\Box
+234:5 $box => Inspect\PendingReferences\Box
+234:5 $box->value => mixed
+234:19 1 => 1
+234:5 $box->value = 1 => 1
+234:5 scope $box: Inspect\PendingReferences\Box, $other: 2
+235:15 $box => Inspect\PendingReferences\Box
+235:15 $box->value => 1
+235:5 $value = &$box->value => 1
+235:5 scope $box: Inspect\PendingReferences\Box, $other: 2
+235:5 paths $box->value: 1
+236:5 $box => Inspect\PendingReferences\Box
+236:5 $box->value => mixed
+236:20 $other => 2
+236:5 $box->value = &$other => 2
+236:5 scope $box: Inspect\PendingReferences\Box, $other: 2, $value: 1
+236:5 paths $box->value: 1
+237:14 'two' => 'two'
+237:5 $other = 'two' => 'two'
+237:5 scope $box: Inspect\PendingReferences\Box, $other: 2, $value: 1
+237:5 paths $box->value: 2
+239:13 $value => 1
+239:21 $box => Inspect\PendingReferences\Box
+239:21 $box->value => 'two'
+239:12 [$value, $box->value] => array{1, 'two'}
+239:5 scope $box: Inspect\PendingReferences\Box, $other: 'two', $value: 1
+239:5 paths $box->value: 'two'
+259:25 enforced Holder $holder
+261:9 $holder => Inspect\PendingReferences\Holder
+261:9 $holder->part => Inspect\PendingReferences\Part|null
+261:9 enforced $holder->part
+261:27 null => null
+261:9 $holder->part === null => bool
+262:16 [] => array{}
+262:9 scope $holder: Inspect\PendingReferences\Holder
+262:9 paths $holder->part: null
+261:33 scope $holder: Inspect\PendingReferences\Holder
+261:33 paths $holder->part: null
+261:5 scope $holder: Inspect\PendingReferences\Holder
+264:14 $holder => Inspect\PendingReferences\Holder
+264:14 $holder->part => Inspect\PendingReferences\Part
+264:14 $holder->part->size => int|string
+264:5 $size = &$holder->part->size => int|string
+264:5 scope $holder: Inspect\PendingReferences\Holder
+264:5 paths $holder->part: Inspect\PendingReferences\Part
+265:9 $holder => Inspect\PendingReferences\Holder
+265:9 $holder->part => Inspect\PendingReferences\Part
+265:9 $holder->part instanceof NamedPart => bool
+266:17 $size => int|string
+266:24 $holder => Inspect\PendingReferences\Holder
+266:24 $holder->part => Inspect\PendingReferences\NamedPart
+266:24 $holder->part->size => int|string
+266:16 [$size, $holder->part->size] => array{int|string, int|string}
+266:9 scope $holder: Inspect\PendingReferences\Holder, $size: int|string
+266:9 paths $holder->part: Inspect\PendingReferences\NamedPart, $holder->part->size: int|string
+265:45 scope $holder: Inspect\PendingReferences\Holder, $size: int|string
+265:45 paths $holder->part: Inspect\PendingReferences\NamedPart, $holder->part->size: int|string
+265:5 scope $holder: Inspect\PendingReferences\Holder, $size: int|string
+265:5 paths $holder->part: Inspect\PendingReferences\Part, $holder->part->size: int|string
+269:13 $size => int|string
+269:12 [$size] => array{int|string}
+269:5 scope $holder: Inspect\PendingReferences\Holder, $size: int|string
+269:5 paths $holder->part: Inspect\PendingReferences\Part, $holder->part->size: int|string
+272:30 enforced Holder $holder
+272:46 enforced Part $part
+272:58 enforced bool $flag
+274:5 $holder => Inspect\PendingReferences\Holder
+274:5 $holder->part => Inspect\PendingReferences\Part|null
+274:21 new Part() => Inspect\PendingReferences\Part
+274:5 $holder->part = new Part() => Inspect\PendingReferences\Part
+274:5 scope $holder: Inspect\PendingReferences\Holder, $part: Inspect\PendingReferences\Part, $flag: bool
+275:14 $holder => Inspect\PendingReferences\Holder
+275:14 $holder->part => Inspect\PendingReferences\Part
+275:14 $holder->part->size => int|string
+275:5 $size = &$holder->part->size => int|string
+275:5 scope $holder: Inspect\PendingReferences\Holder, $part: Inspect\PendingReferences\Part, $flag: bool
+275:5 paths $holder->part: Inspect\PendingReferences\Part
+276:9 $flag => bool
+277:9 $holder => Inspect\PendingReferences\Holder
+277:9 $holder->part => Inspect\PendingReferences\Part|null
+277:25 $part => Inspect\PendingReferences\Part
+277:9 $holder->part = $part => Inspect\PendingReferences\Part
+277:9 scope $holder: Inspect\PendingReferences\Holder, $part: Inspect\PendingReferences\Part, $flag: true, $size: int|string
+277:9 paths $holder->part: Inspect\PendingReferences\Part, $holder->part->size: int|string
+276:16 scope $holder: Inspect\PendingReferences\Holder, $part: Inspect\PendingReferences\Part, $flag: true, $size: int|string
+276:16 paths $holder->part: Inspect\PendingReferences\Part, $holder->part->size: int|string
+276:5 scope $holder: Inspect\PendingReferences\Holder, $part: Inspect\PendingReferences\Part, $flag: bool, $size: int|string
+276:5 paths $holder->part: Inspect\PendingReferences\Part, $holder->part->size: int|string
+279:13 'large' => 'large'
+279:5 $size = 'large' => 'large'
+279:5 scope $holder: Inspect\PendingReferences\Holder, $part: Inspect\PendingReferences\Part, $flag: bool, $size: int|string
+279:5 paths $holder->part: Inspect\PendingReferences\Part
+281:13 $size => 'large'
+281:20 $holder => Inspect\PendingReferences\Holder
+281:20 $holder->part => Inspect\PendingReferences\Part
+281:20 $holder->part->size => 'large'
+281:12 [$size, $holder->part->size] => array{'large', 'large'}
+281:5 scope $holder: Inspect\PendingReferences\Holder, $part: Inspect\PendingReferences\Part, $flag: bool, $size: 'large'
+281:5 paths $holder->part: Inspect\PendingReferences\Part, $holder->part->size: 'large'
+pendingreferences.php:14:1 missing-iterable-value-type Inspect\PendingReferences\replacedObject return type with no value type in iterable type array
+pendingreferences.php:23:1 missing-iterable-value-type Inspect\PendingReferences\replacedInner return type with no value type in iterable type array
+pendingreferences.php:33:1 missing-iterable-value-type Inspect\PendingReferences\otherKeys return type with no value type in iterable type array
+pendingreferences.php:45:1 missing-iterable-value-type Inspect\PendingReferences\anyKey return type with no value type in iterable type array
+pendingreferences.php:56:1 missing-iterable-value-type Inspect\PendingReferences\sortedAfterwards return type with no value type in iterable type array
+pendingreferences.php:67:1 missing-iterable-value-type Inspect\PendingReferences\shiftedAfterwards return type with no value type in iterable type array
+pendingreferences.php:78:1 missing-iterable-value-type Inspect\PendingReferences\whole return type with no value type in iterable type array
+pendingreferences.php:89:1 missing-iterable-value-type Inspect\PendingReferences\maybeWhole return type with no value type in iterable type array
+pendingreferences.php:101:1 missing-iterable-value-type Inspect\PendingReferences\twice return type with no value type in iterable type array
+pendingreferences.php:112:1 missing-iterable-value-type Inspect\PendingReferences\shared return type with no value type in iterable type array
+pendingreferences.php:123:1 missing-iterable-value-type Inspect\PendingReferences\removed return type with no value type in iterable type array
+pendingreferences.php:137:1 missing-iterable-value-type Inspect\PendingReferences\documented return type with no value type in iterable type array
+pendingreferences.php:146:1 missing-iterable-value-type Inspect\PendingReferences\branches return type with no value type in iterable type array
+pendingreferences.php:161:1 missing-iterable-value-type Inspect\PendingReferences\oneOfTwo return type with no value type in iterable type array
+pendingreferences.php:172:1 missing-iterable-value-type Inspect\PendingReferences\shiftedBack return type with no value type in iterable type array
+pendingreferences.php:190:9 redundant-condition $a === 1 is always true
+pendingreferences.php:194:5 unreachable-code code after if is unreachable
+pendingreferences.php:197:1 missing-iterable-value-type Inspect\PendingReferences\removedByName return type with no value type in iterable type array
+pendingreferences.php:209:1 missing-iterable-value-type Inspect\PendingReferences\assignedThenGrown has parameter $items with no value type in iterable type array
+pendingreferences.php:209:1 missing-iterable-value-type Inspect\PendingReferences\assignedThenGrown return type with no value type in iterable type array
+pendingreferences.php:217:1 missing-iterable-value-type Inspect\PendingReferences\reboundMaybe return type with no value type in iterable type array
+pendingreferences.php:231:1 missing-iterable-value-type Inspect\PendingReferences\reboundProperty return type with no value type in iterable type array
+pendingreferences.php:259:1 missing-iterable-value-type Inspect\PendingReferences\narrowedHolder return type with no value type in iterable type array
+pendingreferences.php:272:1 missing-iterable-value-type Inspect\PendingReferences\replacedOnOneBranch return type with no value type in iterable type array
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 7:28 PHP_INT_MAX => 2147483647|9223372036854775807
 7:42 2 => 2
 7:28 PHP_INT_MAX * 2 => 4294967294|1.8446744073709552E+19

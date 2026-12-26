@@ -1,6 +1,10 @@
 package analyzer
 
-import "iter"
+import (
+	"iter"
+
+	"github.com/stubbedev/phpkit/types"
+)
 
 const (
 	fewestDropped = 8
@@ -9,9 +13,9 @@ const (
 
 // referenceTable holds the references of a scope in the order they were made.
 // Scopes share one until either changes it. A reference that is not pending is
-// settled: following it changes nothing while its variable and the variable of
-// its slot hold what is noted of them. What a property holds is not noted, so
-// a reference to a slot of one is never settled.
+// settled: following it changes nothing while its variable and what holds its slot
+// hold what is noted of them, and nothing else is written that the path of its
+// property reads. Readers holds those references for each place they read.
 type referenceTable struct {
 	refs       []slotReference
 	variables  []referredVariable
@@ -19,16 +23,20 @@ type referenceTable struct {
 	slots      []int32
 	pending    []int32
 	properties []int32
+	readers    numberLists
 	dropped    int
 	owners     int32
 	pool       *referencePool
 }
 
-// referredVariable is a variable that refers to slots, or that has slots which
-// are referred to. Items tells that references to items it holds may be certain.
+// referredVariable is a variable that refers to slots, or a variable or the path of
+// a property that has slots which are referred to. Items tells that references to
+// items it holds may be certain. Holder is what it held when all of them were
+// followed.
 type referredVariable struct {
 	number int
 	held   variableState
+	holder types.Type
 	named  referenceList
 	within referenceList
 	items  bool
@@ -92,6 +100,7 @@ func (t *referenceTable) empty() {
 		t.entries[t.variables[i].number] = noReference
 	}
 	clear(t.slots)
+	t.readers.reset()
 	t.refs, t.variables, t.pending, t.properties, t.dropped = t.refs[:0], t.variables[:0], t.pending[:0], t.properties[:0], 0
 }
 
@@ -101,6 +110,7 @@ func (t *referenceTable) copied() *referenceTable {
 	own.refs, own.variables = append(own.refs, t.refs...), append(own.variables, t.variables...)
 	own.entries, own.slots = append(own.entries[:0], t.entries...), append(own.slots[:0], t.slots...)
 	own.pending, own.properties = append(own.pending, t.pending...), append(own.properties, t.properties...)
+	own.readers.lists, own.readers.entries = append(own.readers.lists, t.readers.lists...), append(own.readers.entries, t.readers.entries...)
 	own.dropped = t.dropped
 	return own
 }
@@ -175,19 +185,13 @@ func (t *referenceTable) named(number int) iter.Seq2[int, *slotReference] {
 	return t.along(linkNamed, first)
 }
 
-// within gives the references to the variable at a number and to its slots.
+// within gives the references to slots of the variable at a number.
 func (t *referenceTable) within(number int) iter.Seq2[int, *slotReference] {
 	first := int32(noReference)
 	if v := t.variable(number); v != nil {
 		first = v.within.first
 	}
 	return t.along(linkWithin, first)
-}
-
-// slot gives the references to the slot at a place so many keys deep, and to
-// those in it.
-func (t *referenceTable) slot(place, depth int) iter.Seq2[int, *slotReference] {
-	return t.along(slotLink(depth), t.slotted(place))
 }
 
 func slotLink(depth int) referenceLink { return linkSlot + referenceLink(depth) }
@@ -242,6 +246,17 @@ func (t *referenceTable) unlinkSlot(at, place, depth int) {
 		next = &t.refs[*next-1].next[link]
 	}
 	*next = t.refs[at].next[link]
+}
+
+// listed adds the places of the references of a list to others.
+func (t *referenceTable) listed(to []int32, link referenceLink, first int32) []int32 {
+	for at := first; at != noReference; at = t.refs[at-1].next[link] {
+		t.pool.visited++
+		if !t.refs[at-1].dropped {
+			to = append(to, at-1)
+		}
+	}
+	return to
 }
 
 func (t *referenceTable) drop(at int) {

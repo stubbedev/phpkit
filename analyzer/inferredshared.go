@@ -36,20 +36,12 @@ func mayHoldItems(t types.Type) bool { return isArray(t) || !cannotHoldObject(t)
 // shares tells whether references that count are to items of what a variable or
 // a property holds.
 func (a *Analyzer) shares(root ast.Expr, s *scope, counts func(slotReference) bool) bool {
-	if v, ok := ast.As[ast.Variable](root); ok {
-		for _, r := range s.references.within(s.vars.names.find(ast.VariableName(a.src.Text, v))) {
-			if len(r.keys) > 0 && counts(*r) {
-				return true
-			}
-		}
-		return false
-	}
-	path, ok := a.pathOf(root)
+	container, ok := a.stateKey(root)
 	if !ok {
 		return false
 	}
-	for _, r := range s.references.toProperties() {
-		if len(r.keys) > 0 && r.root == path && counts(*r) {
+	for _, r := range s.references.within(s.vars.names.find(container)) {
+		if counts(*r) {
 			return true
 		}
 	}

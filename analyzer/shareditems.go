@@ -294,14 +294,16 @@ func (a *Analyzer) itemsShared(from, to string, held types.Type, depth int, s *s
 	}
 }
 
-func itemText(key types.Type) string {
+func itemText(key types.Type) string { return string(appendItemText(nil, key)) }
+
+func appendItemText(b []byte, key types.Type) []byte {
 	switch key.Kind() {
 	case types.KindIntLit:
-		return strconv.FormatInt(key.IntValue(), 10)
+		return strconv.AppendInt(b, key.IntValue(), decimalBase)
 	case types.KindStringLit:
-		return string(rune(token.CharSingleQuote)) + key.Literal() + string(rune(token.CharSingleQuote))
+		return append(append(append(b, token.CharSingleQuote), key.Literal()...), token.CharSingleQuote)
 	}
-	return everyItem
+	return append(b, everyItem...)
 }
 
 func (s *scope) appendLinkedItems(keys []string, array string) []string {
