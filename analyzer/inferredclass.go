@@ -61,11 +61,17 @@ type memberSite struct {
 	at     ast.Span
 }
 
+// classBody is a method of the class. It is wanted when it writes properties or calls
+// methods that slots are of, or when the class is asked what it returns.
 type classBody struct {
 	in       Input
 	look     codex.Lookup
 	member   int
 	wanted   bool
+	returns  bool
+	left     bool
+	pass     int
+	sites    []int
 	due      bool
 	underway bool
 	skips    bool
@@ -91,7 +97,7 @@ type classReader struct {
 	queue    []dueBody
 	reading  int
 	nested   int
-	touches  bool
+	touched  []int
 	refers   bool
 	changed  bool
 	conceded int
@@ -296,7 +302,11 @@ func (r *classReader) wants(m codex.Member) bool {
 	if number == missing || r.members[number].body == missing {
 		return false
 	}
-	if b := &r.bodies[r.members[number].body]; !b.wanted {
+	b := &r.bodies[r.members[number].body]
+	if b.returns {
+		return true
+	}
+	if b.returns = true; !b.wanted || b.left {
 		b.wanted = true
 		r.enqueue(r.members[number].body)
 	}
@@ -319,7 +329,7 @@ func (r *classReader) read(slot memberSlot) (slotValue, bool) {
 	}
 	m := &r.members[number]
 	s := r.slot(m.first + slot.param)
-	if !s.open && s.typ.IsNil() && m.Kind() == symbols.Method && slot.param == valueSlot {
+	if !s.open && m.Kind() == symbols.Method && slot.param == valueSlot {
 		r.follow(m.body)
 	}
 	switch {
@@ -334,10 +344,10 @@ func (r *classReader) read(slot memberSlot) (slotValue, bool) {
 	return slotValue{typ: r.a.arena.Import(s.typ), overflows: s.overflows}, true
 }
 
-// follow reads the body of a method that is called for the first time, for the
-// code after the call to know what it returns.
+// follow reads the body of a method that is called before its turn, for the code
+// after the call to know what it returns.
 func (r *classReader) follow(i int) {
-	if i == missing || r.a.inferred.stopped() || !r.bodies[i].due || r.bodies[i].underway || r.nested == inferredNesting {
+	if i == missing || r.a.inferred.stopped() || !r.bodies[i].due || r.bodies[i].pass == r.pass || r.bodies[i].underway || r.nested == inferredNesting {
 		return
 	}
 	outer, reading := r.a, r.reading
@@ -465,10 +475,37 @@ func (r *classReader) settle() {
 	}
 }
 
+// tells whether the body can still tell something: what it returns, or what a member
+// it writes or calls is given.
+func (r *classReader) tells(b *classBody) bool {
+	return b.returns && !r.slot(r.members[b.member].first).open || slices.ContainsFunc(b.sites, r.undecided)
+}
+
+func (r *classReader) undecided(member int) bool {
+	if member == missing {
+		return slices.ContainsFunc(r.members, func(m classMember) bool { return m.Kind() == symbols.Property && !r.slot(m.first).open })
+	}
+	m := &r.members[member]
+	at := m.first
+	if m.Kind() == symbols.Method {
+		at += firstParamSlot
+	}
+	for ; at < m.first+m.slots; at++ {
+		if !r.slot(at).open {
+			return true
+		}
+	}
+	return false
+}
+
 func (r *classReader) evaluate(i int) {
 	b := &r.bodies[i]
+	b.due, b.left = false, !r.tells(b)
+	if b.left {
+		return
+	}
 	r.visited++
-	r.reading, b.due, b.underway, b.skips = i, false, true, false
+	r.reading, b.pass, b.underway, b.skips = i, r.pass, true, false
 	r.a.arena.Reset()
 	r.a.begin(b.in)
 	returned, ok := r.a.returnedFrom(declared{member: b.look.Member(), look: b.look, class: r.class, name: b.look.Name(), kind: MethodCall, ok: true, exact: true})

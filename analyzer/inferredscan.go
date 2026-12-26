@@ -42,9 +42,9 @@ func (r *classReader) scanCode(in Input, decl codex.ClassLike) {
 		if p, ok := ast.As[ast.Property](m); ok {
 			r.defaults(p)
 		}
-		r.touches, r.refers = false, true
+		r.touched, r.refers = nil, true
 		codex.WalkOwnCode(m.Node(), r.visit)
-		if r.touches {
+		if len(r.touched) > 0 {
 			r.openEverything()
 		}
 	}
@@ -85,12 +85,12 @@ func (r *classReader) scanMethod(in Input, m ast.Method) {
 			}
 		}
 	}
-	r.touches, r.refers = false, m.ByRef() || refersWithin(m.Body())
+	r.touched, r.refers = nil, m.ByRef() || refersWithin(m.Body())
 	codex.WalkOwnCode(m.Node(), r.visit)
 	if number != missing {
 		r.members[number].body = len(r.bodies)
 	}
-	r.bodies = append(r.bodies, classBody{in: in, look: look, member: number, wanted: r.touches || returns})
+	r.bodies = append(r.bodies, classBody{in: in, look: look, member: number, wanted: returns || len(r.touched) > 0, returns: returns, sites: r.touched})
 }
 
 // refersWithin tells whether a function in the body returns references.
@@ -202,7 +202,9 @@ func (r *classReader) write(target ast.Expr) {
 
 func (r *classReader) site(member int, at ast.Span) {
 	r.sites[memberSite{member, r.a.file, at}] = false
-	r.touches = true
+	if len(r.touched) == 0 || r.touched[len(r.touched)-1] != member {
+		r.touched = append(r.touched, member)
+	}
 }
 
 func (r *classReader) unnamed(fetch ast.Expr) {
