@@ -56,6 +56,9 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 	case ast.KindForeach:
 		f := ast.Narrow[ast.Foreach](st)
 		t := a.expr(f.Subject(), s)
+		if f.ByRef() || takesParts(f.Value()) {
+			a.inferredSwept(t, f.Span(), s)
+		}
 		e.held, e.some = a.itemsHeld(f, t, s)
 		iterated, e.iterated = t, t
 		subject := a.after(f.Subject(), t)

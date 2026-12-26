@@ -106,26 +106,31 @@ func (r *classReader) visit(n ast.Node) bool {
 	switch n.Kind() {
 	case ast.KindAssign:
 		as := ast.Narrow[ast.Assign](n)
-		refers := r.writes(as.Target())
+		refers := codex.AssignTargets(as.Target(), r.write)
 		if as.ByRef() {
 			r.lends(as.Target())
 		}
-		if as.ByRef() || refers {
+		if as.ByRef() {
 			r.lends(as.Value())
+		}
+		if refers {
+			r.lendsParts(as.Value())
 		}
 	case ast.KindForeach:
 		loop := ast.Narrow[ast.Foreach](n)
 		if !loop.Key().IsNil() {
-			r.writes(loop.Key())
+			codex.AssignTargets(loop.Key(), r.write)
 		}
-		refers := r.writes(loop.Value())
+		refers := codex.AssignTargets(loop.Value(), r.write)
 		if loop.ByRef() {
 			r.lends(loop.Value())
 		}
 		if loop.ByRef() || refers {
-			r.lends(loop.Subject())
-			r.lendsObject(loop.Subject())
+			r.lendsParts(loop.Subject())
+			r.sweeps(loop.Subject(), loop.Span())
 		}
+	case ast.KindArray:
+		r.callable(ast.Narrow[ast.Array](n))
 	case ast.KindArrayItem:
 		if item := ast.Narrow[ast.ArrayItem](n); item.ByRef() {
 			r.lends(item.Value())
@@ -181,23 +186,6 @@ func (r *classReader) visit(n ast.Node) bool {
 	return true
 }
 
-// writes notes what an assignment writes and tells whether it takes references
-// to parts of the value.
-func (r *classReader) writes(target ast.Expr) bool {
-	items := codex.Destructured(target)
-	if items.Len() == 0 {
-		r.write(target)
-		return false
-	}
-	refers := false
-	for _, item := range items.All() {
-		if !item.IsNil() {
-			refers = r.writes(item.Value()) || item.ByRef() || refers
-		}
-	}
-	return refers
-}
-
 func (r *classReader) write(target ast.Expr) {
 	root := codex.OffsetsRemoved(target)
 	if at := r.propertyAt(root); at >= 0 {
@@ -228,10 +216,44 @@ func (r *classReader) lends(target ast.Expr) {
 	r.unnamed(root)
 }
 
-func (r *classReader) lendsObject(e ast.Expr) {
-	if isThis(e, r.a.src.Text) {
-		r.openAll(symbols.Property)
+// lendsParts notes that something else may write the items of what a property
+// holds from now on. It cannot replace the value itself, which PHP makes an array
+// when it was nothing.
+func (r *classReader) lendsParts(target ast.Expr) {
+	root := codex.OffsetsRemoved(target)
+	if at := r.propertyAt(root); at >= 0 {
+		r.join(at, valued{typ: r.a.arena.MixedArray(types.MaybeEmpty)})
+		return
 	}
+	r.unnamed(root)
+}
+
+// sweeps notes code that takes a reference to each property of an object.
+func (r *classReader) sweeps(object ast.Expr, at ast.Span) {
+	if isThis(object, r.a.src.Text) {
+		r.openAll(symbols.Property)
+		return
+	}
+	r.site(codex.Member{}, at)
+}
+
+// callable gives up the methods when an array names one that only running the
+// code tells.
+func (r *classReader) callable(array ast.Array) {
+	items := array.Items()
+	if items.Len() != codex.CallablePairItems || items.At(0).IsNil() || items.At(1).IsNil() || items.At(1).Value().Kind() == ast.KindLiteral || !r.ownObject(items.At(0).Value()) {
+		return
+	}
+	r.openAll(symbols.Method)
+}
+
+func (r *classReader) ownObject(e ast.Expr) bool {
+	fetch, ok := ast.As[ast.ClassConstFetch](e)
+	if !ok {
+		return isThis(e, r.a.src.Text)
+	}
+	ref, named := codex.ClassOf(fetch.Class(), r.a.src)
+	return !named || r.mayBe(ref.Name)
 }
 
 // named gives up a method that a string may be the name of.
@@ -330,6 +352,8 @@ func (r *classReader) call(c ast.Call) {
 		default:
 			r.lends(arg.Value())
 		}
-		r.lendsObject(arg.Value())
+		if walksProperties(fn) {
+			r.sweeps(arg.Value(), arg.Span())
+		}
 	}
 }

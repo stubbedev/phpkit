@@ -272,7 +272,9 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 	case ast.KindAssign:
 		as := ast.Narrow[ast.Assign](e)
 		a.assignmentTarget(as)
-		return a.assignExpr(as, s)
+		t := a.assignExpr(as, s)
+		a.inferredStored(as, t, s)
+		return t
 	case ast.KindArray:
 		return a.array(ast.Narrow[ast.Array](e), s)
 	case ast.KindBinary:
@@ -1767,6 +1769,7 @@ func (a *Analyzer) arrayOf(arr ast.Array, s *scope, valueOf func(ast.Expr) types
 			continue
 		}
 		written := valueOf(item.Value())
+		a.inferred.refers = a.inferred.refers || item.ByRef()
 		value := a.orMixed(written)
 		if item.Unpack() {
 			if a.reports(codes(InvalidArrayUnpacking)) {

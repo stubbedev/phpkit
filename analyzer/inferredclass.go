@@ -38,7 +38,8 @@ type inferredSlot struct {
 	changed uint32
 }
 
-// memberSite is a place in the class that writes a property or calls a method.
+// memberSite is a place in the class that writes a property or calls a method. One
+// without a member writes any property of an object.
 type memberSite struct {
 	member codex.Member
 	file   *codex.File
@@ -411,7 +412,11 @@ func (r *classReader) concede() bool {
 		}
 	}
 	for site, seen := range r.sites {
-		if !seen {
+		switch {
+		case seen:
+		case site.member == (codex.Member{}):
+			r.openAll(symbols.Property)
+		default:
 			r.openMember(site.member, siteSlot(site.member))
 		}
 	}
@@ -549,22 +554,24 @@ func (a *Analyzer) mayBelong(fetch ast.Expr, s *scope) bool {
 	p, ok := ast.As[ast.PropertyFetch](fetch)
 	if !ok {
 		ref, named := codex.ClassOf(ast.Narrow[ast.StaticPropertyFetch](fetch).Class(), a.src)
-		return !named || a.mayBeClass(ref.Name)
+		return !named || a.inferred.reader.mayBe(ref.Name)
 	}
 	return isThis(p.Object(), a.src.Text) || a.mayBeOwn(a.quietly(p.Object(), s).typ)
 }
 
-func (a *Analyzer) mayBeClass(name string) bool {
-	k, ok := a.classNamed(name)
-	own := a.inferred.reader.class
-	return !ok || k.Extends(own.Name()) || own.Extends(k.Name()) || k.Decl().Kind() == symbols.Interface && !a.cb.Final(own.Name())
+// mayBe tells whether an object of the class that is read can be one of the named
+// class.
+func (r *classReader) mayBe(name string) bool {
+	k, ok := r.a.classNamed(name)
+	own := r.class.Name()
+	return !ok || k.Extends(own) || r.class.Extends(k.Name()) || k.Decl().Kind() == symbols.Interface && !r.a.cb.Final(own)
 }
 
 // mayBeOwn tells whether a value can be an object of the class that is read.
 func (a *Analyzer) mayBeOwn(object types.Type) bool {
 	return isUnknown(object) || a.anyOf(object, func(atom types.Type) bool {
 		if atom.Kind() == types.KindNamed {
-			return a.mayBeClass(atom.Class())
+			return a.inferred.reader.mayBe(atom.Class())
 		}
 		return !cannotHoldObject(atom)
 	})
@@ -608,6 +615,9 @@ func (a *Analyzer) inferredCalled(look codex.Lookup, params []parameter, args []
 	for _, given := range a.pair(callee{params: params, member: m}, args) {
 		i := slices.IndexFunc(params, func(p parameter) bool { return p.name == given.param.name })
 		if slot := r.find(memberSlot{m, firstParamSlot + i}); slot >= 0 {
+			if given.arg.shared {
+				r.opens(slot)
+			}
 			r.join(slot, a.ofAnyObject(given.arg.valued))
 		}
 	}

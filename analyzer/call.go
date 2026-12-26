@@ -37,6 +37,7 @@ type argument struct {
 	value      ast.Expr
 	variable   string
 	entries    int
+	shared     bool
 }
 
 func (g argument) inferred() types.Type {
@@ -468,6 +469,7 @@ func (a *Analyzer) argument(at *argument, arg ast.Arg, i int, s *scope, d declar
 		at.valued = at.each(a.copiedIntoMap)
 	}
 	at.entries = a.leastEntries(arg.Value(), at.typ, s)
+	at.shared = a.lendsItems(arg.Value(), at.typ, s, anyReference)
 }
 
 const (

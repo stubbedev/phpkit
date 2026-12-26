@@ -110,6 +110,7 @@ type inferring struct {
 	key       inferredKey
 	reader    *classReader
 	unreached bool
+	refers    bool
 	assumed   types.Type
 	asked     bool
 	depth     uint8

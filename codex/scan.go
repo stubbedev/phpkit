@@ -725,7 +725,7 @@ func changesState(n ast.Node, src string) bool {
 func WriteTargets(n ast.Node, write func(ast.Expr)) {
 	switch n.Kind() {
 	case ast.KindAssign:
-		if assign := ast.Narrow[ast.Assign](n); assignTargets(assign.Target(), write) || assign.ByRef() {
+		if assign := ast.Narrow[ast.Assign](n); AssignTargets(assign.Target(), write) || assign.ByRef() {
 			write(assign.Value())
 		}
 	case ast.KindArrayItem:
@@ -737,7 +737,7 @@ func WriteTargets(n ast.Node, write func(ast.Expr)) {
 		if !loop.Key().IsNil() {
 			write(loop.Key())
 		}
-		if assignTargets(loop.Value(), write) || loop.ByRef() {
+		if AssignTargets(loop.Value(), write) || loop.ByRef() {
 			write(loop.Subject())
 		}
 	case ast.KindPostfix:
@@ -753,7 +753,9 @@ func WriteTargets(n ast.Node, write func(ast.Expr)) {
 	}
 }
 
-func assignTargets(target ast.Expr, write func(ast.Expr)) bool {
+// AssignTargets gives each part of what is assigned to and tells whether any takes
+// a reference to a part of the value.
+func AssignTargets(target ast.Expr, write func(ast.Expr)) bool {
 	items := Destructured(target)
 	if items.Len() == 0 {
 		write(target)
@@ -762,7 +764,7 @@ func assignTargets(target ast.Expr, write func(ast.Expr)) bool {
 	refers := false
 	for _, item := range items.All() {
 		if !item.IsNil() {
-			refers = assignTargets(item.Value(), write) || item.ByRef() || refers
+			refers = AssignTargets(item.Value(), write) || item.ByRef() || refers
 		}
 	}
 	return refers

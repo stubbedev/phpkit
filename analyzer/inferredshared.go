@@ -1,0 +1,132 @@
+package analyzer
+
+import (
+	"slices"
+
+	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/symbols"
+	"github.com/stubbedev/phpkit/token"
+	"github.com/stubbedev/phpkit/types"
+)
+
+// sharesItems tells whether an array of the value holds references as items,
+// which whoever else holds them can write, and which of them count.
+func (a *Analyzer) sharesItems(value ast.Expr, held types.Type, s *scope, counts func(slotReference) bool) bool {
+	if a.inferred.level == 0 || !a.inferred.refers && len(s.references) == 0 || !held.IsNil() && !a.anyOf(held, mayHoldItems) {
+		return false
+	}
+	shares := false
+	ast.Walk(value.Node(), func(n ast.Node) bool {
+		switch n.Kind() {
+		case ast.KindClosure, ast.KindArrowFunction, ast.KindClassDecl:
+			return false
+		case ast.KindArrayItem:
+			shares = shares || ast.Narrow[ast.ArrayItem](n).ByRef()
+		case ast.KindVariable, ast.KindPropertyFetch, ast.KindStaticPropertyFetch:
+			shares = shares || slices.ContainsFunc(s.references, func(r slotReference) bool {
+				return len(r.keys) > 0 && a.rootedAt(r.slot, ast.Narrow[ast.Expr](n)) && counts(r)
+			})
+		}
+		return !shares
+	})
+	return shares
+}
+
+func mayHoldItems(t types.Type) bool { return isArray(t) || !cannotHoldObject(t) }
+
+func (a *Analyzer) rootedAt(at slot, root ast.Expr) bool {
+	if v, ok := ast.As[ast.Variable](root); ok {
+		return at.property.IsNil() && at.variable == ast.VariableName(a.src.Text, v)
+	}
+	path, ok := a.pathOf(root)
+	return ok && !at.property.IsNil() && at.root == path
+}
+
+func anyReference(slotReference) bool { return true }
+
+// outlasts tells whether something besides a property still shares the item when
+// the body has ended: of what a foreach left behind nothing does, as only its
+// variable refers to the item.
+func (a *Analyzer) outlasts(r slotReference, s *scope) bool {
+	if !r.existing {
+		return true
+	}
+	a.capturedWrites()
+	return slices.Contains(a.fn.capturedByReference, r.name) ||
+		slices.ContainsFunc(s.references, func(o slotReference) bool { return o.name == r.name && !o.property.IsNil() && !o.equal(r.slot) })
+}
+
+// lendsItems is sharesItems for a value that code out of sight gets: it can
+// write the properties too that share an item with anything.
+func (a *Analyzer) lendsItems(value ast.Expr, held types.Type, s *scope, counts func(slotReference) bool) bool {
+	if !a.sharesItems(value, held, s, counts) {
+		return false
+	}
+	if r := a.inferred.reader; r != nil && !unreached(s) {
+		for _, shared := range s.references {
+			if !shared.property.IsNil() {
+				r.lends(shared.property)
+			}
+		}
+	}
+	return true
+}
+
+// returnedApart gives the type of what a body returns as its callers see it.
+func (a *Analyzer) returnedApart(value ast.Expr, held types.Type, s *scope) types.Type {
+	if !a.inClosure() && a.lendsItems(value, held, s, func(r slotReference) bool { return !r.property.IsNil() || a.outlasts(r, s) }) {
+		return a.arena.Mixed(types.MixedAny)
+	}
+	return held
+}
+
+// inferredStored gives up the properties whose arrays share items with what
+// outlasts the method.
+func (a *Analyzer) inferredStored(as ast.Assign, stored types.Type, s *scope) {
+	r := a.inferred.reader
+	if r == nil || unreached(s) || a.observesClosures() {
+		return
+	}
+	if !a.placesReferences(as) && a.sharesItems(as.Value(), stored, s, anyReference) {
+		codex.WriteTargets(as.Node(), r.lends)
+	}
+	for _, shared := range s.references {
+		if !shared.property.IsNil() && a.outlasts(shared, s) {
+			r.lends(shared.property)
+		}
+	}
+}
+
+// placesReferences tells whether storeReferences follows what the assignment
+// copies to where it puts it.
+func (a *Analyzer) placesReferences(as ast.Assign) bool {
+	if as.Op() != token.Equals || destructures(as.Target()) {
+		return false
+	}
+	switch as.Value().Kind() {
+	case ast.KindVariable, ast.KindPropertyFetch, ast.KindStaticPropertyFetch, ast.KindArrayDimFetch:
+		return true
+	}
+	return false
+}
+
+// walksProperties tells whether a function takes a reference to each property of
+// an object it is given.
+func walksProperties(fn codex.Member) bool {
+	name := token.ToLowerASCII(fn.Name())
+	return name == functionArrayWalk || name == functionArrayWalkRecursive
+}
+
+// inferredSwept looks at code that takes a reference to each property of an
+// object.
+func (a *Analyzer) inferredSwept(object types.Type, at ast.Span, s *scope) {
+	r := a.inferred.reader
+	if r == nil || unreached(s) || a.observesClosures() {
+		return
+	}
+	if a.mayBeOwn(object) {
+		r.openAll(symbols.Property)
+	}
+	r.saw(codex.Member{}, at)
+}
