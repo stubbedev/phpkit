@@ -56,9 +56,10 @@ func (l *inferenceLevels) at(level uint8, infer func(*inference)) *inference {
 
 // inferences are shared by the analyzers of a codebase that infer alike.
 type inferences struct {
-	lock  sync.Mutex
-	known map[inferredKey]*inferenceLevels
-	spare []*Analyzer
+	lock    sync.Mutex
+	known   map[inferredKey]*inferenceLevels
+	spare   []*Analyzer
+	visited atomic.Int64
 }
 
 func newInferences() *inferences {

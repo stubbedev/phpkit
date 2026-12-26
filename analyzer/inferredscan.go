@@ -15,9 +15,9 @@ import (
 // call without being seen to.
 func (r *classReader) scan(inputs []Input) {
 	a := r.a
-	for i := range r.slots {
-		if a.cb.MovedCodeReaches(r.slots[i].member.Name()) {
-			r.openMember(r.slots[i].member, siteSlot(r.slots[i].member))
+	for i := range r.members {
+		if a.cb.MovedCodeReaches(r.members[i].Name()) {
+			r.openSite(i)
 		}
 	}
 	decl := r.class.Decl()
@@ -52,7 +52,7 @@ func (r *classReader) scanCode(in Input, decl codex.ClassLike) {
 
 func (r *classReader) defaults(p ast.Property) {
 	for _, item := range p.Items().All() {
-		if at := r.propertyNamed(ast.VariableName(r.a.src.Text, item.Var())); at >= 0 && r.slots[at].member.File() == r.a.file {
+		if at := r.propertyNamed(ast.VariableName(r.a.src.Text, item.Var())); at != missing && r.members[r.slots[at].member].File() == r.a.file {
 			held := certain(r.a.arena.Null())
 			if !item.Default().IsNil() {
 				held = r.constant(item.Default())
@@ -74,16 +74,24 @@ func (r *classReader) scanMethod(in Input, m ast.Method) {
 	if !ok || m.Body().IsNil() || look.Member().File() != a.file || look.Member().Span() != m.Span() {
 		return
 	}
-	for i, p := range m.Params().All() {
-		if at := r.find(memberSlot{look.Member(), firstParamSlot + i}); at >= 0 && !p.Default().IsNil() {
-			r.join(at, a.ofAnyObject(r.constant(p.Default())))
+	number, returns := r.numberOf(look.Member()), false
+	if number != missing {
+		returns = !r.slots[r.members[number].first].open
+		for i, p := range m.Params().All() {
+			if at := r.members[number].first + firstParamSlot + i; !p.Default().IsNil() && !r.slots[at].open {
+				r.join(at, a.ofAnyObject(r.constant(p.Default())))
+			}
 		}
 	}
 	r.touches, r.refers = false, m.ByRef() || refersWithin(m.Body())
 	codex.WalkOwnCode(m.Node(), r.visit)
-	if r.touches || r.find(memberSlot{look.Member(), valueSlot}) >= 0 {
-		r.bodies = append(r.bodies, classBody{in: in, look: look})
+	if !r.touches && !returns {
+		return
 	}
+	if number != missing {
+		r.members[number].body = len(r.bodies)
+	}
+	r.bodies = append(r.bodies, classBody{in: in, look: look, member: number})
 }
 
 // refersWithin tells whether a function in the body returns references.
@@ -109,8 +117,6 @@ func (r *classReader) visit(n ast.Node) bool {
 		refers := codex.AssignTargets(as.Target(), r.write)
 		if as.ByRef() {
 			r.lends(as.Target())
-		}
-		if as.ByRef() {
 			r.lends(as.Value())
 		}
 		if refers {
@@ -188,15 +194,15 @@ func (r *classReader) visit(n ast.Node) bool {
 
 func (r *classReader) write(target ast.Expr) {
 	root := codex.OffsetsRemoved(target)
-	if at := r.propertyAt(root); at >= 0 {
+	if at := r.propertyAt(root); at != missing {
 		r.site(r.slots[at].member, target.Span())
 		return
 	}
 	r.unnamed(root)
 }
 
-func (r *classReader) site(m codex.Member, at ast.Span) {
-	r.sites[memberSite{m, r.a.file, at}] = false
+func (r *classReader) site(member int, at ast.Span) {
+	r.sites[memberSite{member, r.a.file, at}] = false
 	r.touches = true
 }
 
@@ -209,7 +215,7 @@ func (r *classReader) unnamed(fetch ast.Expr) {
 // lends gives up a property that something else may write from now on.
 func (r *classReader) lends(target ast.Expr) {
 	root := codex.OffsetsRemoved(target)
-	if at := r.propertyAt(root); at >= 0 {
+	if at := r.propertyAt(root); at != missing {
 		r.opens(at)
 		return
 	}
@@ -221,7 +227,7 @@ func (r *classReader) lends(target ast.Expr) {
 // when it was nothing.
 func (r *classReader) lendsParts(target ast.Expr) {
 	root := codex.OffsetsRemoved(target)
-	if at := r.propertyAt(root); at >= 0 {
+	if at := r.propertyAt(root); at != missing {
 		r.join(at, valued{typ: r.a.arena.MixedArray(types.MaybeEmpty)})
 		return
 	}
@@ -234,7 +240,7 @@ func (r *classReader) sweeps(object ast.Expr, at ast.Span) {
 		r.openAll(symbols.Property)
 		return
 	}
-	r.site(codex.Member{}, at)
+	r.site(missing, at)
 }
 
 // callable gives up the methods when an array names one that only running the
@@ -261,14 +267,14 @@ func (r *classReader) named(text string) {
 	if i := strings.LastIndex(text, token.TextDoubleColon); i >= 0 {
 		text = text[i+len(token.TextDoubleColon):]
 	}
-	if m, ok := r.methodCalled(text); ok {
-		r.openMember(m, firstParamSlot)
+	if m := r.methodCalled(text); m != missing {
+		r.openParams(m)
 	}
 }
 
 func (r *classReader) staticFetch(p ast.StaticPropertyFetch) {
 	at := r.propertyAt(p.Expr())
-	if at < 0 {
+	if at == missing {
 		return
 	}
 	ref, named := codex.ClassOf(p.Class(), r.a.src)
@@ -285,11 +291,11 @@ func (r *classReader) calls(name ast.Expr, args ast.ArgList, call ast.Node) {
 	if !named || r.a.cb.TakesReferences(text) {
 		r.passes(args)
 	}
-	m, ok := r.methodCalled(text)
+	m := r.methodCalled(text)
 	switch {
-	case !named || !ok:
+	case !named || m == missing:
 	case args.RestPlaceholder():
-		r.openMember(m, firstParamSlot)
+		r.openParams(m)
 	default:
 		r.site(m, call.Span())
 	}

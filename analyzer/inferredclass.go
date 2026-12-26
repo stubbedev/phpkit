@@ -31,46 +31,71 @@ type slotValue struct {
 	overflows overflow
 }
 
+// inferredSlot counts the passes that changed it, for what keeps growing to be
+// widened and in the end given up.
 type inferredSlot struct {
-	memberSlot
 	slotValue
+	member  int
 	open    bool
-	changed uint32
+	readers []int
+	passes  int
+	pass    int
+}
+
+// classMember is a private member of the class that is read: its slots, how many
+// of its parameters nothing is known of, and the body it has.
+type classMember struct {
+	codex.Member
+	first int
+	slots int
+	lacks int
+	takes bool
+	body  int
 }
 
 // memberSite is a place in the class that writes a property or calls a method. One
-// without a member writes any property of an object.
+// of no member writes any property of an object.
 type memberSite struct {
-	member codex.Member
+	member int
 	file   *codex.File
 	at     ast.Span
 }
 
 type classBody struct {
-	in        Input
-	look      codex.Lookup
-	evaluated bool
-	skips     bool
-	since     uint32
-	reads     []int
+	in       Input
+	look     codex.Lookup
+	member   int
+	due      bool
+	underway bool
+	skips    bool
+}
+
+type dueBody struct {
+	body int
+	pass int
 }
 
 // classReader finds the types of the private members of a class together, as
 // what one holds depends on what the others do: it starts from nothing and reads
 // the bodies again until none adds to what is known.
 type classReader struct {
-	a       *Analyzer
-	class   codex.Class
-	arena   *types.Arena
-	slots   []inferredSlot
-	bodies  []classBody
-	sites   map[memberSite]bool
-	reading int
-	nested  int
-	touches bool
-	refers  bool
-	changes uint32
-	pass    uint32
+	a        *Analyzer
+	class    codex.Class
+	arena    *types.Arena
+	slots    []inferredSlot
+	members  []classMember
+	numbers  map[codex.Member]int
+	bodies   []classBody
+	sites    map[memberSite]bool
+	queue    []dueBody
+	reading  int
+	nested   int
+	touches  bool
+	refers   bool
+	changed  bool
+	conceded int
+	pass     int
+	visited  int
 }
 
 // inferredIn gives the type of a slot of a class to code in the scope of it.
@@ -200,7 +225,7 @@ func takesInferred(look codex.Lookup) bool {
 }
 
 func (a *Analyzer) inferClass(k codex.Class, inputs []Input, made *inference) {
-	r := &classReader{a: a, class: k, arena: types.NewArena(), sites: map[memberSite]bool{}}
+	r := &classReader{a: a, class: k, arena: types.NewArena(), numbers: map[codex.Member]int{}, sites: map[memberSite]bool{}}
 	r.collect()
 	if len(r.slots) > 0 {
 		r.scan(inputs)
@@ -208,6 +233,7 @@ func (a *Analyzer) inferClass(k codex.Class, inputs []Input, made *inference) {
 		r.solve()
 		a.inferred.reader = nil
 	}
+	a.inferred.shared.visited.Add(int64(r.visited))
 	made.slots = r.held()
 	made.depth, made.cut = a.inferred.depth+1, a.inferred.cut
 }
@@ -222,45 +248,67 @@ func (r *classReader) collect() {
 		switch m.Kind() {
 		case symbols.Property:
 			if m.Flags()&(symbols.Promoted|symbols.Abstract) == 0 && m.Body()&codex.HookedProperty == 0 && a.memberType(look).IsNil() {
-				r.slots = append(r.slots, inferredSlot{memberSlot: memberSlot{m, valueSlot}})
+				r.add(m, false, nil)
 			}
 		case symbols.Method:
 			if m.Flags()&symbols.Abstract != 0 || !takesInferred(look) {
 				continue
 			}
-			if a.memberType(look).IsNil() {
-				r.slots = append(r.slots, inferredSlot{memberSlot: memberSlot{m, valueSlot}})
-			}
-			for i, p := range a.lookupParams(r.class, look) {
-				if undeclaredParam(p) {
-					r.slots = append(r.slots, inferredSlot{memberSlot: memberSlot{m, firstParamSlot + i}})
-				}
+			params, declared := a.lookupParams(r.class, look), !a.memberType(look).IsNil()
+			if !declared || slices.ContainsFunc(params, undeclaredParam) {
+				r.add(m, declared, params)
 			}
 		}
 	}
 }
 
-func (r *classReader) find(slot memberSlot) int {
-	return slices.IndexFunc(r.slots, func(s inferredSlot) bool { return s.memberSlot == slot })
+// add takes a member with a slot for its value and one for each parameter. Those
+// that declare a type stay as open as what nothing is found out about.
+func (r *classReader) add(m codex.Member, declared bool, params []parameter) {
+	number := len(r.members)
+	added := classMember{Member: m, first: len(r.slots), slots: firstParamSlot + len(params), body: missing}
+	r.slots = append(r.slots, inferredSlot{member: number, open: declared})
+	for _, p := range params {
+		undeclared := undeclaredParam(p)
+		if undeclared {
+			added.takes = true
+			added.lacks++
+		}
+		r.slots = append(r.slots, inferredSlot{member: number, open: !undeclared})
+	}
+	r.members = append(r.members, added)
+	r.numbers[m] = number
+}
+
+func (r *classReader) numberOf(m codex.Member) int {
+	if number, ok := r.numbers[m]; ok {
+		return number
+	}
+	return missing
+}
+
+func (r *classReader) slot(at int) *inferredSlot {
+	r.visited++
+	return &r.slots[at]
 }
 
 func (r *classReader) read(slot memberSlot) (slotValue, bool) {
-	at := r.find(slot)
-	if at < 0 {
+	number := r.numberOf(slot.member)
+	if number == missing {
 		return slotValue{}, false
 	}
-	body := &r.bodies[r.reading]
-	if !slices.Contains(body.reads, at) {
-		body.reads = append(body.reads, at)
-	}
-	s := &r.slots[at]
-	if !s.open && s.typ.IsNil() && s.member.Kind() == symbols.Method && s.param == valueSlot {
-		r.follow(s.member)
+	m := &r.members[number]
+	s := r.slot(m.first + slot.param)
+	if !s.open && s.typ.IsNil() && m.Kind() == symbols.Method && slot.param == valueSlot {
+		r.follow(m.body)
 	}
 	switch {
 	case s.open:
 		return slotValue{}, false
-	case s.typ.IsNil():
+	case len(s.readers) == 0 || s.readers[len(s.readers)-1] != r.reading:
+		s.readers = append(s.readers, r.reading)
+	}
+	if s.typ.IsNil() {
 		return slotValue{typ: r.a.arena.Never()}, true
 	}
 	return slotValue{typ: r.a.arena.Import(s.typ), overflows: s.overflows}, true
@@ -268,9 +316,8 @@ func (r *classReader) read(slot memberSlot) (slotValue, bool) {
 
 // follow reads the body of a method that is called for the first time, for the
 // code after the call to know what it returns.
-func (r *classReader) follow(m codex.Member) {
-	i := slices.IndexFunc(r.bodies, func(b classBody) bool { return b.look.Member() == m })
-	if i < 0 || r.bodies[i].evaluated || r.missing(m) >= 0 || r.nested == inferredNesting {
+func (r *classReader) follow(i int) {
+	if i == missing || !r.bodies[i].due || r.bodies[i].underway || r.nested == inferredNesting {
 		return
 	}
 	outer, reading := r.a, r.reading
@@ -284,30 +331,59 @@ func (r *classReader) follow(m codex.Member) {
 	r.a, r.reading = outer, reading
 }
 
-func (r *classReader) change(at int) {
-	r.changes++
-	r.slots[at].changed = r.changes
+// change has the bodies read again that have read the slot. They note that anew
+// when they do.
+func (r *classReader) change(at int, first bool) {
+	r.changed = true
+	s := &r.slots[at]
+	m := &r.members[s.member]
+	if first && at != m.first {
+		if m.lacks--; m.lacks == 0 && m.body != missing {
+			r.enqueue(m.body)
+		}
+	}
+	readers := s.readers
+	s.readers = readers[:0]
+	for _, body := range readers {
+		r.visited++
+		r.enqueue(body)
+	}
+}
+
+func (r *classReader) enqueue(body int) {
+	if b := &r.bodies[body]; !b.due {
+		b.due = true
+		r.queue = append(r.queue, dueBody{body, r.pass + 1})
+	}
 }
 
 func (r *classReader) opens(at int) {
-	if s := &r.slots[at]; !s.open {
+	if s := r.slot(at); !s.open {
 		s.open = true
-		r.change(at)
+		r.change(at, s.typ.IsNil())
 	}
 }
 
-func (r *classReader) openMember(m codex.Member, first int) {
-	for i := range r.slots {
-		if s := &r.slots[i]; s.member == m && s.param >= first {
-			r.opens(i)
-		}
+func (r *classReader) openParams(member int) {
+	m := &r.members[member]
+	for at := m.first + firstParamSlot; at < m.first+m.slots; at++ {
+		r.opens(at)
 	}
+}
+
+// openSite gives up what a place that writes or calls the member decides.
+func (r *classReader) openSite(member int) {
+	if m := &r.members[member]; m.Kind() == symbols.Property {
+		r.opens(m.first)
+		return
+	}
+	r.openParams(member)
 }
 
 func (r *classReader) openAll(kind symbols.MemberKind) {
-	for i := range r.slots {
-		if s := &r.slots[i]; s.member.Kind() == kind && (kind == symbols.Property || s.param >= firstParamSlot) {
-			r.opens(i)
+	for i := range r.members {
+		if r.members[i].Kind() == kind {
+			r.openSite(i)
 		}
 	}
 }
@@ -318,11 +394,15 @@ func (r *classReader) openEverything() {
 }
 
 func (r *classReader) join(at int, value valued) {
-	a, s := r.a, &r.slots[at]
+	a, s := r.a, r.slot(at)
 	if s.open || value.typ.Kind() == types.KindNever && !value.typ.IsNil() {
 		return
 	}
-	if isUnknown(value.typ) || r.pass > inferredRounds {
+	passes := s.passes
+	if s.pass != r.pass {
+		passes++
+	}
+	if isUnknown(value.typ) || passes > inferredRounds {
 		r.opens(at)
 		return
 	}
@@ -332,7 +412,7 @@ func (r *classReader) join(at int, value valued) {
 		t = a.arena.Widen(before, t)
 	}
 	t = a.arena.Inferred(t)
-	if r.pass > preciseRounds && !before.IsNil() {
+	if passes > preciseRounds && !before.IsNil() {
 		t = a.arena.Inferred(a.widened(before, t))
 	}
 	overflows := s.overflows | value.overflows&overflowsTyped
@@ -341,98 +421,89 @@ func (r *classReader) join(at int, value valued) {
 		r.opens(at)
 	case before.IsNil() || !types.Equal(before, t) || overflows != s.overflows:
 		s.slotValue = slotValue{typ: r.arena.Import(t), overflows: overflows}
-		r.change(at)
+		s.passes, s.pass = passes, r.pass
+		r.change(at, before.IsNil())
 	}
 }
 
 func (r *classReader) solve() {
+	for i := range r.bodies {
+		if member := r.bodies[i].member; member == missing || r.members[member].lacks == 0 {
+			r.enqueue(i)
+		}
+	}
 	for r.settle(); r.concede(); r.settle() {
 	}
 }
 
 func (r *classReader) settle() {
-	for changed := true; changed; {
-		r.pass++
-		before := r.changes
-		for i := range r.bodies {
-			if r.outdated(i) {
-				r.evaluate(i)
-			}
+	for len(r.queue) > 0 {
+		due := r.queue[0]
+		r.queue = r.queue[1:]
+		if r.bodies[due.body].due {
+			r.pass = due.pass
+			r.evaluate(due.body)
 		}
-		changed = r.changes != before
 	}
-	r.pass = 0
-}
-
-func (r *classReader) outdated(i int) bool {
-	b := &r.bodies[i]
-	if !b.evaluated {
-		return r.missing(b.look.Member()) < 0
-	}
-	return slices.ContainsFunc(b.reads, func(at int) bool { return r.slots[at].changed > b.since })
-}
-
-// missing gives a parameter that no call has given anything yet.
-func (r *classReader) missing(m codex.Member) int {
-	return slices.IndexFunc(r.slots, func(s inferredSlot) bool {
-		return s.member == m && s.param >= firstParamSlot && !s.open && s.typ.IsNil()
-	})
 }
 
 func (r *classReader) evaluate(i int) {
 	b := &r.bodies[i]
-	r.reading, b.evaluated, b.skips, b.since = i, true, false, r.changes
+	r.visited++
+	r.reading, b.due, b.underway, b.skips = i, false, true, false
 	r.a.arena.Reset()
 	r.a.begin(b.in)
 	returned, ok := r.a.returnedFrom(declared{member: b.look.Member(), look: b.look, class: r.class, name: b.look.Name(), kind: MethodCall, ok: true, exact: true})
-	at := r.find(memberSlot{b.look.Member(), valueSlot})
 	switch {
-	case at < 0:
+	case b.member == missing:
 	case !ok:
-		r.opens(at)
+		r.opens(r.members[b.member].first)
 	default:
-		r.join(at, returned)
+		r.join(r.members[b.member].first, returned)
 	}
+	b.underway = false
 }
 
 // concede gives up what the bodies did not tell: parameters no call was found
 // for, members written or called where reading them did not get to, and what
 // holds nothing yet and may be filled in ways that are not seen.
 func (r *classReader) concede() bool {
-	before := r.changes
-	for i := range r.bodies {
-		if at := r.missing(r.bodies[i].look.Member()); !r.bodies[i].evaluated && at >= 0 {
-			r.opens(at)
+	for ; r.conceded < len(r.bodies); r.conceded++ {
+		if member := r.bodies[r.conceded].member; member != missing && r.members[member].lacks > 0 {
+			r.openLacking(member)
 			return true
 		}
 	}
+	r.changed = false
 	for i := range r.bodies {
-		if at := r.find(memberSlot{r.bodies[i].look.Member(), valueSlot}); r.bodies[i].skips && at >= 0 {
-			r.opens(at)
+		if b := &r.bodies[i]; b.skips && b.member != missing {
+			r.opens(r.members[b.member].first)
 		}
 	}
 	for site, seen := range r.sites {
 		switch {
 		case seen:
-		case site.member == (codex.Member{}):
+		case site.member == missing:
 			r.openAll(symbols.Property)
 		default:
-			r.openMember(site.member, siteSlot(site.member))
+			r.openSite(site.member)
 		}
 	}
 	for i := range r.slots {
-		if s := &r.slots[i]; (s.member.Kind() == symbols.Property || s.param >= firstParamSlot) && !s.open && !s.typ.IsNil() && r.a.allOf(s.typ, tellsNothing) {
+		if s := r.slot(i); !s.open && !s.typ.IsNil() && (i != r.members[s.member].first || r.members[s.member].Kind() == symbols.Property) && r.a.allOf(s.typ, tellsNothing) {
 			r.opens(i)
 		}
 	}
-	return r.changes != before
+	return r.changed
 }
 
-func siteSlot(m codex.Member) int {
-	if m.Kind() == symbols.Property {
-		return valueSlot
+func (r *classReader) openLacking(member int) {
+	m := &r.members[member]
+	for at := m.first + firstParamSlot; at < m.first+m.slots; at++ {
+		if r.slot(at).typ.IsNil() {
+			r.opens(at)
+		}
 	}
-	return firstParamSlot
 }
 
 func tellsNothing(t types.Type) bool { return isNull(t) || types.IsEmptyShape(t) }
@@ -441,13 +512,15 @@ func (r *classReader) held() map[memberSlot]slotValue {
 	held := make(map[memberSlot]slotValue, len(r.slots))
 	kept := types.NewArena()
 	for i := range r.slots {
-		s := &r.slots[i]
+		s := r.slot(i)
+		m := &r.members[s.member]
+		slot := memberSlot{m.Member, i - m.first}
 		switch {
 		case s.open:
 		case !s.typ.IsNil():
-			held[s.memberSlot] = slotValue{typ: kept.Import(s.typ), overflows: s.overflows}
-		case s.param == valueSlot && s.member.Kind() == symbols.Method:
-			held[s.memberSlot] = slotValue{typ: kept.Never()}
+			held[slot] = slotValue{typ: kept.Import(s.typ), overflows: s.overflows}
+		case slot.param == valueSlot && m.Kind() == symbols.Method:
+			held[slot] = slotValue{typ: kept.Never()}
 		}
 	}
 	kept.Freeze()
@@ -482,7 +555,7 @@ func (a *Analyzer) inferredAssigned(target ast.Expr, value valued, s *scope) {
 	}
 	root := codex.OffsetsRemoved(target)
 	at := r.propertyAt(root)
-	if at < 0 {
+	if at == missing {
 		return
 	}
 	if a.mayBelong(root, s) {
@@ -507,8 +580,8 @@ func (a *Analyzer) skipsReturn(s *scope) bool {
 	return true
 }
 
-func (r *classReader) saw(m codex.Member, at ast.Span) {
-	if site := (memberSite{m, r.a.file, at}); !r.sites[site] {
+func (r *classReader) saw(member int, at ast.Span) {
+	if site := (memberSite{member, r.a.file, at}); !r.sites[site] {
 		if _, known := r.sites[site]; known {
 			r.sites[site] = true
 		}
@@ -519,23 +592,29 @@ func (r *classReader) saw(m codex.Member, at ast.Span) {
 func (r *classReader) propertyAt(fetch ast.Expr) int {
 	name, ok := fetchedName(fetch, r.a.src.Text)
 	if !ok {
-		return -1
+		return missing
 	}
 	return r.propertyNamed(name)
 }
 
 func (r *classReader) propertyNamed(name string) int {
-	return slices.IndexFunc(r.slots, func(s inferredSlot) bool { return s.member.Kind() == symbols.Property && s.member.Name() == name })
+	if look, ok := r.class.Property(name); ok {
+		if number := r.numberOf(look.Member()); number != missing {
+			return r.members[number].first
+		}
+	}
+	return missing
 }
 
-func (r *classReader) methodCalled(name string) (codex.Member, bool) {
-	at := slices.IndexFunc(r.slots, func(s inferredSlot) bool {
-		return s.param >= firstParamSlot && strings.EqualFold(s.member.Name(), name)
-	})
-	if at < 0 {
-		return codex.Member{}, false
+// methodCalled finds the method of that name if calls of it tell what one of its
+// parameters is given.
+func (r *classReader) methodCalled(name string) int {
+	if look, ok := r.class.Method(name); ok {
+		if number := r.numberOf(look.Member()); number != missing && r.members[number].takes {
+			return number
+		}
 	}
-	return r.slots[at].member, true
+	return missing
 }
 
 func fetchedName(fetch ast.Expr, src string) (string, bool) {
@@ -584,15 +663,15 @@ func (a *Analyzer) inferredReceiver(call ast.MethodCall, name string, object typ
 	if r == nil || unreached(s) || a.observesClosures() || isThis(call.Object(), a.src.Text) {
 		return
 	}
-	m, ok := r.methodCalled(name)
+	m := r.methodCalled(name)
 	switch {
-	case !ok:
+	case m == missing:
 	case !a.mayBeOwn(object):
 		r.saw(m, call.Span())
 	case isUnknown(object) || !a.allOf(object, func(atom types.Type) bool {
 		return isNull(atom) || atom.Kind() == types.KindNamed && (strings.EqualFold(atom.Class(), r.class.Name()) || !a.mayBeOwn(atom))
 	}):
-		r.openMember(m, firstParamSlot)
+		r.openParams(m)
 	}
 }
 
@@ -602,24 +681,24 @@ func (a *Analyzer) inferredCalled(look codex.Lookup, params []parameter, args []
 		return
 	}
 	m := look.Member()
-	if first := slices.IndexFunc(r.slots, func(s inferredSlot) bool { return s.member == m && s.param >= firstParamSlot }); first < 0 {
+	number := r.numberOf(m)
+	if number == missing || !r.members[number].takes {
 		return
 	}
-	defer r.saw(m, at)
+	defer r.saw(number, at)
 	if slices.ContainsFunc(args, func(arg argument) bool { return arg.unpack }) {
-		r.openMember(m, firstParamSlot)
+		r.openParams(number)
 		return
 	}
 	mark := len(a.pairs)
 	defer func() { a.pairs = a.pairs[:mark] }()
 	for _, given := range a.pair(callee{params: params, member: m}, args) {
 		i := slices.IndexFunc(params, func(p parameter) bool { return p.name == given.param.name })
-		if slot := r.find(memberSlot{m, firstParamSlot + i}); slot >= 0 {
-			if given.arg.shared {
-				r.opens(slot)
-			}
-			r.join(slot, a.ofAnyObject(given.arg.valued))
+		slot := r.members[number].first + firstParamSlot + i
+		if given.arg.shared {
+			r.opens(slot)
 		}
+		r.join(slot, a.ofAnyObject(given.arg.valued))
 	}
 }
 

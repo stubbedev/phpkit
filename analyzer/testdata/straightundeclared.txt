@@ -1,0 +1,6 @@
+# as straight.txt, with the types of undeclared code inferred
+written `<?php class A { /* repeated */ }` `private $p@ = @; public function s@() { $this->p@ = $this->p~; }` slots 4 -
+called `<?php class A { private function m0($x) { return $x; } /* repeated */ }` `private function m@($x) { return $this->m~($x); }` slots 4 -
+uncalled `<?php class A { /* repeated */ }` `private function m@($x) { return $x; }` slots 4 -
+uses `<?php class A { private $n = 0; private function add($n) { $this->n += $n; } /* repeated */ }` `public function g@() { $this->add(@); return $this->n; }` slots 4 -
+arguments `<?php class A { private function f(/* repeated */ $n) { return $n; } public function g() { return $this->f(n: 1); } }` `$p@ = @,` slots 2 -

@@ -62,6 +62,7 @@ const (
 	nestedCall      = "(new A)->g()"
 	nestedSteps     = 14
 	straightCases   = "straight.txt"
+	inferringCases  = "straightundeclared.txt"
 	straightRepeats = 400
 	bodyCases       = "bodies.txt"
 	lateCases       = "lateclauses.txt"
@@ -414,22 +415,30 @@ func grown(source, statement string, repeats int) string {
 	return source
 }
 
-func straightFile(t testing.TB, c []string, repeats int) (*analyzer.Analyzer, analyzer.Input) {
+func straightFile(t testing.TB, cfg analyzer.Config, c []string, repeats int) (*analyzer.Analyzer, analyzer.Input) {
 	b := codextest.NewBuilder(t, nil, token.PHP84)
 	f := b.Add(growthSource, grown(c[1], c[2], repeats))
-	return analyzer.New(b.Codebase, analyzer.Configure(analyzer.MaxLevel)), f.Input()
+	return analyzer.New(b.Codebase, cfg), f.Input()
 }
 
-func straightWork(t *testing.T, c []string, repeats int) map[string]int {
-	a, in := straightFile(t, c, repeats)
+func straightWork(t *testing.T, cfg analyzer.Config, c []string, repeats int) map[string]int {
+	a, in := straightFile(t, cfg, c, repeats)
 	return a.Work(in)
 }
 
 func TestStraightCodeGrowsLinearly(t *testing.T) {
+	straightGrowsLinearly(t, straightCases, analyzer.Configure(analyzer.MaxLevel))
+}
+
+func TestStraightUndeclaredCodeGrowsLinearly(t *testing.T) {
+	straightGrowsLinearly(t, inferringCases, inferring(nil))
+}
+
+func straightGrowsLinearly(t *testing.T, cases string, cfg analyzer.Config) {
 	const most = straightScale * straightRepeats
-	for _, c := range casefile.Fixed(t, straightCases, 6) {
+	for _, c := range casefile.Fixed(t, cases, 6) {
 		t.Run(c[0], func(t *testing.T) {
-			few, many := straightWork(t, c, straightRepeats), straightWork(t, c, most)
+			few, many := straightWork(t, cfg, c, straightRepeats), straightWork(t, cfg, c, most)
 			sought, faster := c[3], c[5]
 			times, err := strconv.Atoi(c[4])
 			if err != nil {

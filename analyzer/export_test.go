@@ -76,6 +76,7 @@ const (
 	ReferencesSeen   = "references"
 	ClassesCompared  = "classes"
 	TypesStored      = "types"
+	SlotsVisited     = "slots"
 )
 
 // comparingHierarchy counts how often the checker asks whether a class extends
@@ -104,6 +105,9 @@ func (a *Analyzer) Work(in Input) map[string]int {
 	a.run(in)
 	defer a.leaveFile()
 	work := map[string]int{VariablesVisited: a.chunks.visited, MethodsWalked: len(a.methodWriters.found), DeclaredNames: a.declaredNames.sought, ReferencesSeen: a.references.visited, ClassesCompared: classes.compared, TypesStored: a.arena.Size()}
+	if a.infersUndeclared() {
+		work[SlotsVisited] = int(a.inferences().visited.Load())
+	}
 	for _, t := range a.spareNames {
 		work[ScopeNames] += t.sought + t.places.sought
 	}

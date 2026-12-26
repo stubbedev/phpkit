@@ -146,5 +146,5 @@ func (a *Analyzer) inferredSwept(object types.Type, at ast.Span, s *scope) {
 	if a.mayBeOwn(object) {
 		r.openAll(symbols.Property)
 	}
-	r.saw(codex.Member{}, at)
+	r.saw(missing, at)
 }
