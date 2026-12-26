@@ -25,12 +25,39 @@ const (
 	mismatched
 )
 
-func (a *Analyzer) coercedArgument(issue Issue) {
-	a.breach(MixedArgumentCoercion, issue.Span, msgMixedArgumentCoercion, issue.parameter(), issue.subject, issue.types[0], issue.types[1])
+func (a *Analyzer) coercedArgument(issue Issue, expected types.Type) {
+	a.breach(MixedArgumentCoercion, issue.Span, msgMixedArgumentCoercion, issue.parameter(), issue.subject, expected, issue.types[1])
 }
 
-func (a *Analyzer) coercesArgument(c callee, m pairing, declared types.Type) bool {
-	return !m.arg.passed && a.coercesUnknown(declared, m.arg.typ) && !a.leavesOpen(c, m.param.typ, m.arg.typ) && !a.takenFromList(m.arg.value)
+func (a *Analyzer) coercedTo(c callee, m pairing, declared types.Type, binds []bound) types.Type {
+	switch {
+	case a.quiet > 0 || a.flow.mixed.lost || !a.enabled.has(MixedArgumentCoercion):
+	case isUnknown(declared):
+		return a.coercedToCallback(c, m, binds)
+	case !m.arg.passed && a.coercesUnknown(declared, m.arg.typ) && !a.leavesOpen(c, m.param.typ, m.arg.typ) && !a.takenFromList(m.arg.value):
+		return declared
+	}
+	return types.Type{}
+}
+
+func (a *Analyzer) coercedToCallback(c callee, m pairing, binds []bound) types.Type {
+	if !m.arg.typ.HasSignature() || !m.param.typ.IsUnion() || !a.anyOf(m.param.typ, types.Type.HasSignature) {
+		return types.Type{}
+	}
+	callback := a.bindArgument(a.filter(m.param.typ, types.Type.HasSignature), binds, c)
+	if !a.anyOf(callback, func(expected types.Type) bool { return a.refusesArgument(m.arg.typ, expected) }) {
+		return types.Type{}
+	}
+	return callback
+}
+
+func (a *Analyzer) refusesArgument(given, expected types.Type) bool {
+	for i := range min(given.Len(), expected.Len()) {
+		if _, refused := a.argumentCode(given.At(i).ParamType(), expected.At(i).ParamType()); refused {
+			return true
+		}
+	}
+	return false
 }
 
 func (a *Analyzer) leavesOpen(c callee, param, given types.Type) bool {

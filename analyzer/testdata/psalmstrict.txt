@@ -140,6 +140,8 @@ coercedarguments.php:178:9 forbidden-function var_dump() is a debugging or shell
 coercedarguments.php:184:22 mixed-argument-coercion argument $validator of AskedQuestion::check expects (callable(mixed): mixed)|null, and nothing shows that Closure is one
 coercedarguments.php:191:22 mixed-argument-coercion argument $validator of AskedQuestion::check expects (callable(mixed): mixed)|null, and nothing shows that Closure is one
 coercedarguments.php:192:22 invalid-argument argument $validator of ChosenQuestion::check expects (Closure(string): string)|int, null given
+coercedarguments.php:201:9 forbidden-function var_dump() is a debugging or shell function
+coercedarguments.php:211:21 mixed-argument-coercion argument $callback of RejectedItems::reject expects callable(mixed): bool, and nothing shows that static-pure-Closure(string $item): bool is one
 combinedbits.php:13:23 non-numeric-operand & expects a number, int|null given
 combinedbits.php:19:9 non-numeric-operand | expects a number, bool given
 conditionalreturns.php:15:57 unsafe-generic-instantiation new static() in generic ConditionalReturns\Items is unsafe: a subclass can fix the type arguments

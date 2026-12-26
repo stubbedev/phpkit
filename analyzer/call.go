@@ -935,7 +935,7 @@ func (a *Analyzer) invoke(c callee, args []argument, at ast.Span) (types.Type, [
 			}
 			issue.types[0] = want
 			if inUnion {
-				a.union.arguments = append(a.union.arguments, unionArgument{Issue: issue, coerced: a.coercesArgument(c, m, want)})
+				a.union.arguments = append(a.union.arguments, unionArgument{Issue: issue, coercedTo: a.coercedTo(c, m, want, binds)})
 				continue
 			}
 			code, rejected := a.argumentCode(want, m.arg.typ)
@@ -949,9 +949,8 @@ func (a *Analyzer) invoke(c callee, args []argument, at ast.Span) (types.Type, [
 			if !rejected {
 				a.provenCallable(c, issue)
 				a.overfedCallback(c, issue)
-				issue.types[0] = a.statedCallback(c, m.param.name, want, m.arg.typ)
-				if a.coercesArgument(c, m, issue.types[0]) {
-					a.coercedArgument(issue)
+				if expected := a.coercedTo(c, m, a.statedCallback(c, m.param.name, want, m.arg.typ), binds); !expected.IsNil() {
+					a.coercedArgument(issue, expected)
 				}
 				continue
 			}

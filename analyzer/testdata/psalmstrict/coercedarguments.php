@@ -191,3 +191,25 @@ function askedOfOthers(AskedQuestion|ChosenQuestion $question, Closure $validato
     $question->check($validator);
     $question->check(null);
 }
+
+/** @template TItem */
+final class RejectedItems
+{
+    /** @param (callable(TItem): bool)|bool|TItem $callback */
+    public function reject(mixed $callback): void
+    {
+        var_dump($callback);
+    }
+}
+
+/**
+ * @param RejectedItems<mixed> $untold
+ * @param RejectedItems<string> $told
+ */
+function rejectedItems(RejectedItems $untold, RejectedItems $told): void
+{
+    $untold->reject(static fn (string $item): bool => $item === '');
+    $untold->reject(static fn (mixed $item): bool => $item === '');
+    $untold->reject('');
+    $told->reject(static fn (string $item): bool => $item === '');
+}

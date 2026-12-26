@@ -28,7 +28,8 @@ type unionCall struct {
 
 type unionArgument struct {
 	Issue
-	coerced, reported bool
+	coercedTo types.Type
+	reported  bool
 }
 
 type joinedCall struct {
@@ -85,9 +86,9 @@ func (a *Analyzer) checkEachArgument(arguments []unionArgument) {
 		}
 	}
 	for i := range arguments {
-		if arg := &arguments[i]; arg.coerced && !reportedAt(arguments, arg.Span) {
+		if arg := &arguments[i]; !arg.coercedTo.IsNil() && !reportedAt(arguments, arg.Span) {
 			arg.reported = true
-			a.coercedArgument(arg.Issue)
+			a.coercedArgument(arg.Issue, arg.coercedTo)
 		}
 	}
 }
