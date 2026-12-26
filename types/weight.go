@@ -30,12 +30,16 @@ func (a *Arena) weigh(n node) int {
 }
 
 func (a *Arena) withinWeight(n node) Type {
-	n = a.lightened(n, uint16(maxWeight/(lightShare*children(n))))
+	n = a.lightened(n, shareOfWeight(children(n)))
 	if n.kind == KindUnion && n.d == 1 {
 		return a.Type(a.lists[n.c])
 	}
 	return a.weighed(n, min(a.weigh(n), math.MaxUint16))
 }
+
+// shareOfWeight is how much each of the parts of a type may weigh, which is never
+// less than the lightest types do.
+func shareOfWeight(parts int) uint16 { return uint16(max(1, maxWeight/(lightShare*parts))) }
 
 func children(n node) int {
 	f, count := layouts[n.kind], 0
