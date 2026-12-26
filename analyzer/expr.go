@@ -392,7 +392,7 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 	case ast.KindYieldFrom:
 		operand := ast.Narrow[ast.YieldFrom](e).Operand()
 		a.yieldPlace(e.Span())
-		from := a.expr(operand, s)
+		from, delegated := a.delegate(operand, s)
 		a.checkIterable(from, operand.Span())
 		a.traversedOn(operand, from, s)
 		key, value := a.keyValue(from)
@@ -400,6 +400,9 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 			a.yielded(e.Span(), key, value)
 		}
 		a.delegated(e.Span(), from)
+		if delegated {
+			key = a.arena.Never()
+		}
 		a.generate(key, value)
 		a.handedOver(s)
 		return a.generatorPart(from, generatorReturn)

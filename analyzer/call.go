@@ -2404,7 +2404,7 @@ func (a *Analyzer) call(c ast.Call, s *scope) types.Type {
 		a.callableKeeping(d, c.Span())
 		return a.callableFrom(types.CallableSpec{Form: types.Closure, Purity: documentedPurity(fn), NoDiscard: fn.Doc()&codex.NoDiscard != 0, Origin: types.CallableOrigin{Function: fn.Name()}}, params, a.expand(a.functionReturnType(fn)))
 	}
-	return a.recalled(c.Expr(), d, a.prefixedReturn(c.Expr(), d, a.withFailure(fn.Name(), a.invokeFunction(fn, a.retypedParams(d, params, args), args, c.Span()))), s)
+	return a.recalled(c.Expr(), d, a.exactReturn(c.Expr(), d, a.withFailure(fn.Name(), a.invokeFunction(fn, a.retypedParams(d, params, args), args, c.Span()))), s)
 }
 
 func (a *Analyzer) invokableObject(t types.Type) bool {
@@ -3495,6 +3495,9 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool
 		a.reassign(m.Object(), documented(out), s)
 	}
 	a.receiverOut = types.Type{}
+	if d.ok && object.NumAtoms() == 1 && (runsExactly(d) || object.Instance()) {
+		t = a.yieldedReturn(m.Expr(), d, t)
+	}
 	a.mayThrow(s)
 	defer func() { a.flow.escaped = m.ID() }()
 	a.generatorCalled(m.Object(), object, name, s)
@@ -4448,7 +4451,7 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 		t = closure
 	}
 	if ref, ok := codex.ClassOf(c.Class(), a.src); ok && (ref.Late == types.Exact || runsExactly(d)) {
-		t = a.prefixedReturn(c.Expr(), d, t)
+		t = a.exactReturn(c.Expr(), d, t)
 	}
 	if onThis {
 		a.mayThrow(s)

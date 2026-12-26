@@ -342,10 +342,7 @@ func (a *Analyzer) builtinHandling(d declared, args []argument, i int, p codex.P
 // givenHandling follows the body of a function to see what it does with its
 // parameters. It gives nil for one whose body cannot be read.
 func (a *Analyzer) givenHandling(d declared) *givenValues {
-	key := followedKey{member: d.member}
-	if d.kind != FunctionCall {
-		key.class = d.class.Name()
-	}
+	key := followedKeyOf(d)
 	if given, ok := a.given[key]; ok {
 		return given
 	}

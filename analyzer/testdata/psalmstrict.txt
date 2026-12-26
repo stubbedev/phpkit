@@ -2043,6 +2043,22 @@ writtenbeneath.php:88:9 possibly-invalid-return-statement App\WrittenBeneath\Hol
 writtenbeneath.php:81:53 invalid-return-declaration App\WrittenBeneath\Holder::renamedElsewhere declares the return type string but returns string|null
 writtenbeneath.php:99:9 possibly-invalid-return-statement App\WrittenBeneath\Holder::aliased returns string|null, declared string
 writtenbeneath.php:91:32 invalid-return-declaration App\WrittenBeneath\Holder::aliased declares the return type string but returns string|null
+yieldedkeys.php:20:1 missing-iterable-value-type YieldedKeys\handed has parameter $x with no value type in iterable type iterable
+yieldedkeys.php:22:5 invalid-return-statement YieldedKeys\handed returns iterable, declared iterable<string>
+yieldedkeys.php:19:5 mixed-return-coercion YieldedKeys\handed returns iterable, and nothing shows that it is the declared iterable<string>
+yieldedkeys.php:25:1 missing-iterable-value-type YieldedKeys\calls return type with no value type in iterable type array
+yieldedkeys.php:32:10 invalid-array-unpacking unpacking iterable<stdClass, string> into an array, which may have keys that are neither int nor string
+yieldedkeys.php:37:10 invalid-array-unpacking unpacking iterable<1.5|int, string> into an array, which may have keys that are neither int nor string
+yieldedkeys.php:38:10 invalid-array-unpacking unpacking iterable<1.5|int, string> into an array, which may have keys that are neither int nor string
+yieldedkeys.php:39:10 invalid-array-unpacking unpacking iterable<string> into an array, which may have keys that are neither int nor string
+yieldedkeys.php:45:10 invalid-array-unpacking unpacking iterable<string> into an array, which may have keys that are neither int nor string
+yieldedkeys.php:46:10 invalid-array-unpacking unpacking iterable<string> into an array, which may have keys that are neither int nor string
+yieldedkeys.php:48:13 invalid-argument-unpacking the arguments of max unpack iterable<stdClass, string>, which may have keys that are neither int nor string
+yieldedrules.php:82:5 missing-iterable-value-type YieldedKeys\Rules::calls return type with no value type in iterable type array
+yieldedrules.php:30:9 invalid-yield YieldedKeys\Rules::generator yields 1, declared string
+yieldedrules.php:86:14 invalid-array-unpacking unpacking iterable<string> into an array, which may have keys that are neither int nor string
+yieldedrules.php:87:14 invalid-array-unpacking unpacking iterable<string> into an array, which may have keys that are neither int nor string
+yieldedrules.php:96:14 missing-closure-return-type closure has no return type, and returns Generator<stdClass, string, mixed, void>
 coercedarguments.php:154:9 unused-pure-result calling written on its own has no effect: it is pure and its result is not used
 coercedarguments.php:155:9 unused-pure-result calling written on its own has no effect: it is pure and its result is not used
 coercedarguments.php:156:9 unused-pure-result calling writtenAnyKey on its own has no effect: it is pure and its result is not used

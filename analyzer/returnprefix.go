@@ -41,11 +41,15 @@ func (a *Analyzer) returnedPrefix(actual, declared types.Type) string {
 	return prefix
 }
 
-func (a *Analyzer) followed(d declared) types.Type {
-	key := followedKey{member: d.member}
-	if d.kind != FunctionCall {
-		key.class = d.class.Name()
+func followedKeyOf(d declared) followedKey {
+	if d.kind == FunctionCall {
+		return followedKey{member: d.member}
 	}
+	return followedKey{class: d.class.Name(), member: d.member}
+}
+
+func (a *Analyzer) followed(d declared) types.Type {
+	key := followedKeyOf(d)
 	if t, ok := a.followedReturns[key]; ok {
 		return t
 	}
