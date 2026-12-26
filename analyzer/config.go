@@ -136,7 +136,9 @@ type Config struct {
 	Extenders  []Extender
 	Pragmas    Pragmas
 	Analysed   func(path string) bool
-	Load       func(path string) Input
+	// Load gives the file at a path for its bodies to be read, or an empty Input
+	// when only the declarations of it are kept.
+	Load func(path string) Input
 }
 
 func Configure(level Level) Config {

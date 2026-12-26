@@ -1,0 +1,26 @@
+src/Basket.php:15 $this->lines[] = $price->amount() => __benevolent<(lowercase-string&non-falsy-string)|null>
+src/Basket.php:16 $this->total = $this->sum(0) => __benevolent<float|int>
+src/Basket.php:23 $sum = 0 => 0
+src/Basket.php:24 $i = $from => int
+src/Basket.php:25 $sum += $this->lines[$i] => __benevolent<float|int>
+src/Basket.php:9:13 missing-property-type property Shop\Basket::$lines has no type
+src/Basket.php:11:13 missing-property-type property Shop\Basket::$total has no type
+src/Basket.php:13:5 missing-return-type Shop\Basket::add has no return type
+src/Basket.php:21:5 missing-parameter-type Shop\Basket::sum has parameter $from with no type
+src/Basket.php:21:5 missing-return-type Shop\Basket::sum has no return type
+src/Basket.php:31:5 missing-return-type Shop\Basket::total has no return type
+src/Basket.php:36:5 missing-return-type Shop\Basket::given has no return type
+src/Basket.php:41:5 missing-parameter-type Shop\Basket::down has parameter $left with no type
+src/Basket.php:41:5 missing-return-type Shop\Basket::down has no return type
+src/Basket.php:43:47 invalid-operand - on mixed and 1
+src/Order.php:9 $basket = (new Basket())->add(new Price(2))->add(new Price(3)) => Shop\Basket
+src/Order.php:10 $total = $basket->total() => __benevolent<float|int|null>
+src/Order.php:11 $given = $basket->given() => mixed
+src/Order.php:12 $down = $basket->down(3) => literal-string&lowercase-string&non-falsy-string
+src/Order.php:13 $up = (new Price(1))->up(3) => literal-string&lowercase-string&non-falsy-string
+src/Order.php:7:5 missing-return-type Shop\Order::run has no return type
+src/Price.php:11 $this->amount = $amount . ' kr' => lowercase-string&non-falsy-string
+src/Price.php:7:13 missing-property-type property Shop\Price::$amount has no type
+src/Price.php:14:5 missing-return-type Shop\Price::amount has no return type
+src/Price.php:19:5 missing-parameter-type Shop\Price::up has parameter $left with no type
+src/Price.php:19:5 missing-return-type Shop\Price::up has no return type

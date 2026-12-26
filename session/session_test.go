@@ -6,10 +6,12 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"sync"
 	"testing"
+	"weak"
 
 	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/ast"
@@ -27,11 +29,16 @@ import (
 const (
 	pluginName   = "facts"
 	fixture      = "testdata/project"
+	untyped      = "testdata/untyped"
+	untypedEdits = "testdata/untypededits"
 	edits        = "testdata/edits"
 	openGolden   = "testdata/opened.txt"
 	editedGolden = "testdata/edited.txt"
 	removed      = "testdata/removed.txt"
 	allGolden    = "testdata/all.txt"
+	untypedFound = "testdata/untyped.txt"
+	untypedAfter = "testdata/untypededited.txt"
+	priceFile    = "src/Price.php"
 	entityFile   = "src/Entity.php"
 	invoiceFile  = "src/Invoice.php"
 	reportFile   = "src/Report.php"
@@ -57,6 +64,7 @@ const (
 	errIssues      = "%s reports %v"
 	errNotAnalysed = "%s: got %v, want ErrNotAnalysed"
 	errUnnamed     = "%v does not name %s"
+	errTreeHeld    = "the replaced tree of %s is still held"
 	errPosition    = "%s at %s is %s, want %s"
 	errPluginRuns  = "the plugin was built %d times, want %d"
 	errAlias       = "%s is declared before %t, during %t, after %t"
@@ -84,7 +92,16 @@ func edited(tb testing.TB, name string) string {
 
 func located(tb testing.TB) project.Root {
 	tb.Helper()
-	return project.Root{Host: composertest.Host(tb, hostfs.OS()), Dir: at(tb, token.TextNone), Version: token.Latest}
+	return locatedAt(tb, fixture)
+}
+
+func locatedAt(tb testing.TB, dir string) project.Root {
+	tb.Helper()
+	path, err := filepath.Abs(dir)
+	if err != nil {
+		tb.Fatal(err)
+	}
+	return project.Root{Host: composertest.Host(tb, hostfs.OS()), Dir: path, Version: token.Latest}
 }
 
 func open(tb testing.TB, cfg analyzer.Config, use ...plugins.Plugin) *session.Session {
@@ -116,13 +133,18 @@ func inspect(tb testing.TB, s *session.Session, name string) session.Inspection 
 
 func report(tb testing.TB, s *session.Session) string {
 	tb.Helper()
+	return reportFrom(tb, located(tb), s)
+}
+
+func reportFrom(tb testing.TB, root project.Root, s *session.Session) string {
+	tb.Helper()
 	var lines []string
 	for _, path := range s.Files() {
 		seen, err := s.Inspect(path)
 		if err != nil {
 			tb.Fatal(err)
 		}
-		lines = codextest.AppendResult(lines, codextest.Rel(tb, at(tb, token.TextNone), path), seen.Tree, seen.Src, seen.Result, seen.Issues())
+		lines = codextest.AppendResult(lines, codextest.Rel(tb, root.Dir, path), seen.Tree, seen.Src, seen.Result, seen.Issues())
 		if err := s.Issues(path, func(src string, issues []analyzer.Issue) {
 			if src != seen.Src || !slices.EqualFunc(issues, seen.Issues(), sameIssue) {
 				tb.Errorf(errIssues, path, issues)
@@ -172,6 +194,51 @@ func TestCheckReportsWhatIssuesDoes(t *testing.T) {
 	if want := s.Files(); !slices.Equal(checked, want) {
 		t.Errorf(errContext, checked, want)
 	}
+}
+
+func TestCheckInfersTheSameOnAnyNumberOfCores(t *testing.T) {
+	defer runtime.GOMAXPROCS(runtime.GOMAXPROCS(0))
+	for _, cores := range [...]int{1, 2, lookups} {
+		runtime.GOMAXPROCS(cores)
+		root, s := inferring(t)
+		s.Check(func(string, string, []analyzer.Issue) {})
+		golden.Check(t, untypedFound, reportFrom(t, root, s))
+	}
+}
+
+func inferring(tb testing.TB) (project.Root, *session.Session) {
+	tb.Helper()
+	cfg := analyzer.Configure(analyzer.MaxLevel)
+	cfg.Features |= analyzer.FeatureInferUndeclared
+	root := locatedAt(tb, untyped)
+	s, err := session.Open(root, cfg)
+	if err != nil {
+		tb.Fatal(err)
+	}
+	return root, s
+}
+
+func TestUpdatesReachWhatIsInferredFromABody(t *testing.T) {
+	root, s := inferring(t)
+	reportFrom(t, root, s)
+	price := filepath.Join(root.Dir, priceFile)
+	seen, err := s.Inspect(price)
+	if err != nil {
+		t.Fatal(err)
+	}
+	replaced := weak.Make(seen.Tree)
+	src, err := os.ReadFile(filepath.Join(untypedEdits, priceFile))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Set(price, string(src)); err != nil {
+		t.Fatal(err)
+	}
+	runtime.GC()
+	if replaced.Value() != nil {
+		t.Errorf(errTreeHeld, priceFile)
+	}
+	golden.Check(t, untypedAfter, reportFrom(t, root, s))
 }
 
 func TestCheckLeavesOutARemovedFile(t *testing.T) {

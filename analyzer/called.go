@@ -144,7 +144,11 @@ func (a *Analyzer) enterFile(f *codex.File) func() {
 	}
 }
 
-func (a *Analyzer) readable(f *codex.File) bool { return f == a.file || a.load != nil }
+// readable tells whether the bodies of a file are at hand. Config.Load gives an
+// empty input for a file of which only the declarations are kept.
+func (a *Analyzer) readable(f *codex.File) bool {
+	return f == a.file || a.load != nil && !a.cb.Builtin(f) && a.loadedInput(f).Tree != nil
+}
 
 func (a *Analyzer) hasTree(f *codex.File) bool {
 	return f == a.file || a.load != nil && !a.cb.Builtin(f) && a.analysed(f.Path())
@@ -155,11 +159,18 @@ func (a *Analyzer) fileInput(f *codex.File) Input {
 	if f == a.file {
 		return a.input()
 	}
+	return a.loadedInput(f)
+}
+
+func (a *Analyzer) loadedInput(f *codex.File) Input {
 	path := f.Path()
 	if in, ok := a.loaded[path]; ok && in.Scan == f {
 		return in
 	}
 	in := a.load(path)
+	if in.Tree == nil {
+		return Input{}
+	}
 	if in.Scan != f {
 		panic(fmt.Sprintf(errLoadedScan, path))
 	}

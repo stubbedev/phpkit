@@ -1,0 +1,1 @@
+{"autoload": {"psr-4": {"Shop\\": "src/", "Acme\\Given\\": "vendor/acme/given/src/"}}}

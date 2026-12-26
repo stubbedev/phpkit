@@ -125,6 +125,9 @@ func Open(root project.Root, cfg analyzer.Config, use ...plugins.Plugin) (*Sessi
 	index := project.New(autoload, root.Version)
 	s := &Session{version: root.Version, config: cfg, extend: added.extend, index: index, codebase: codex.New(index, root.Version), at: map[string]uint32{}}
 	s.config.Analysed = s.analysed
+	if cfg.Features&analyzer.FeatureInferUndeclared != 0 {
+		s.config.Load = s.load
+	}
 	if len(added.loadOrder) > 0 {
 		index.SetLoadOrder(added.loadOrder)
 	}
@@ -255,8 +258,20 @@ func (s *Session) analysed(path string) bool {
 	return err == nil
 }
 
+// load lends an analyzer the bodies of an analysed file. Analyzers run while
+// the session is locked for reading.
+func (s *Session) load(path string) analyzer.Input {
+	f, err := s.file(path)
+	if err != nil {
+		return analyzer.Input{}
+	}
+	return f.input
+}
+
+// renewAnalyzers lets go of the analyzers that keep what the extensions read or
+// the bodies of files they inferred from.
 func (s *Session) renewAnalyzers() {
-	if s.pool == nil || len(s.config.Extenders)+len(s.extend) > 0 {
+	if s.pool == nil || s.config.Load != nil || len(s.config.Extenders)+len(s.extend) > 0 {
 		s.pool = newAnalyzers(s.codebase, s.config, s.extend)
 	}
 }

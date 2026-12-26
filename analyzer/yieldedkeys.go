@@ -66,7 +66,7 @@ func (a *Analyzer) keyedBy(atom, key types.Type) types.Type {
 
 func (a *Analyzer) yieldsReadably(d declared) bool {
 	file := d.member.File()
-	return d.ok && !a.cb.Builtin(file) && a.readable(file) && mayYield(d.member.Span().Text(a.fileInput(file).Src))
+	return d.ok && a.readable(file) && mayYield(d.member.Span().Text(a.fileInput(file).Src))
 }
 
 func (a *Analyzer) delegate(operand ast.Expr, s *scope) (from types.Type, left bool) {

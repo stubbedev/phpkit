@@ -129,7 +129,10 @@ fmt.Println("reanalyze users of", changed)
   the session.
 - A session reads Composer's rules and the frameworks' configuration once. Open
   the project again when they change.
-- `Config.Load` cannot be set.
+- `Config.Load` cannot be set. With `FeatureInferUndeclared` a session gives
+  the analyzers the bodies of the analyzed files itself.
+- With that feature a new body in one file can change issues in any other. The
+  classes `Set` and `Remove` return do not tell which: analyze all files again.
 
 `all.Plugins()` holds every plugin. Each applies to the projects whose Composer
 packages it names; `Always()` applies one regardless, for example to a WordPress
@@ -669,6 +672,15 @@ for _, issue := range a.File(analyzer.Input{Tree: tree, Src: src, Names: resolve
   unused values, internal symbols used from another root namespace, imported
   type aliases that use a class template, and overrides
   that assert less than the method they override.
+- `FeatureInferUndeclared` reads bodies for the types that neither native
+  declarations nor docblocks give: what functions and methods return, what
+  private properties hold and what private methods are passed. It is off by
+  default. What a body gives counts only where that body is certain to run, so
+  not for a method that a subclass may override. Bodies in other files are read
+  when `Config.Load` gives them. The first run over code without types takes
+  about twice the work; analyzers of the same codebase share what is found until
+  a file changes. What `Reflection`, `unserialize` and `PDO::FETCH_CLASS` write
+  into private properties is not seen.
 - `Config.EnableStrictRules` turns on the codes that match phpstan-strict-rules,
   and `Config.EnablePsalmRules` those only Psalm has, such as missing types on
   closures. No level includes either.
@@ -705,7 +717,8 @@ for _, issue := range a.File(analyzer.Input{Tree: tree, Src: src, Names: resolve
   and checks each run per code and identifier.
 - `Input.Scan` must be the scan the codebase holds for that file. The same
   holds for what `Config.Load` returns; it is asked again once the codebase
-  holds a new scan for the path, and a stale one panics.
+  holds a new scan for the path, and a stale one panics. It may return an empty
+  `Input` for a file whose bodies are not at hand: only its declarations count.
 - Trait methods are analysed once per using class in the codebase;
   `Config.Analysed` restricts those classes to the files being analysed.
 - `Issues()` is valid until the analyzer's next call.

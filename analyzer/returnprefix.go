@@ -61,7 +61,7 @@ func (a *Analyzer) followed(d declared) types.Type {
 
 func (a *Analyzer) follow(d declared) types.Type {
 	file := d.member.File()
-	if a.cb.Builtin(file) || !a.readable(file) {
+	if !a.readable(file) {
 		return types.Type{}
 	}
 	defer a.enterFile(file)()

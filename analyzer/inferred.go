@@ -36,7 +36,7 @@ func (a *Analyzer) returnedBy(d declared) types.Type {
 
 func (a *Analyzer) runsReadably(d declared) bool {
 	m := d.member
-	if a.cb.Builtin(m.File()) || m.Origin() != codex.Declared || !a.readable(m.File()) || m.Flags()&symbols.Abstract != 0 || m.Span().End-m.Span().Start > inferredBytes {
+	if m.Origin() != codex.Declared || m.Flags()&symbols.Abstract != 0 || m.Span().End-m.Span().Start > inferredBytes || !a.readable(m.File()) {
 		return false
 	}
 	if d.kind == FunctionCall {

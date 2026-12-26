@@ -124,7 +124,7 @@ func (a *Analyzer) inferredIn(k codex.Class, slot memberSlot) (slotValue, bool) 
 // readsWhole tells whether it is certain that this code of the class runs and all
 // of it can be read.
 func (a *Analyzer) readsWhole(k codex.Class) bool {
-	if !a.infersUndeclared() || k == (codex.Class{}) || k.Decl().Kind() == symbols.Trait || a.cb.Builtin(k.Decl().File()) || !a.readable(k.Decl().File()) || !a.cb.OnlyClass(k.Name()) {
+	if !a.infersUndeclared() || k == (codex.Class{}) || k.Decl().Kind() == symbols.Trait || !a.cb.OnlyClass(k.Name()) || !a.readable(k.Decl().File()) {
 		return false
 	}
 	for range k.Decl().Adaptations() {
@@ -133,7 +133,7 @@ func (a *Analyzer) readsWhole(k codex.Class) bool {
 	size := k.Decl().Span().End - k.Decl().Span().Start
 	for name := range k.Decl().Traits() {
 		trait, ok := a.cb.Class(name)
-		if !ok || trait.Decl().Kind() != symbols.Trait || a.cb.Builtin(trait.Decl().File()) || !a.readable(trait.Decl().File()) || !a.cb.OnlyClass(trait.Name()) {
+		if !ok || trait.Decl().Kind() != symbols.Trait || !a.cb.OnlyClass(trait.Name()) || !a.readable(trait.Decl().File()) {
 			return false
 		}
 		for range trait.Decl().Traits() {
