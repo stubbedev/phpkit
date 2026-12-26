@@ -43,6 +43,8 @@ type scanner struct {
 	arena        *types.Arena
 	joining      *types.Arena
 	spare        *types.Arena
+	joinedKeys   []types.Type
+	joinedValues []types.Type
 	f            records
 	text         []byte
 	interned     intern.Set

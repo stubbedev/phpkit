@@ -487,7 +487,9 @@ func (s *scanner) orMixed(t types.Type) types.Type {
 }
 
 func (s *scanner) generalArray(items ast.Nodes[ast.ArrayItem]) types.Type {
-	j := arrayJoin{list: true, size: types.MaybeEmpty, limit: minJoinSize}
+	keys, values := len(s.joinedKeys), len(s.joinedValues)
+	defer func() { s.joinedKeys, s.joinedValues = s.joinedKeys[:keys], s.joinedValues[:values] }()
+	j := arrayJoin{keys: keys, values: values, list: true, size: types.MaybeEmpty, limit: minJoinSize}
 	if s.arena == s.joining {
 		for _, item := range items.All() {
 			j.add(s, item)
@@ -507,10 +509,10 @@ func (s *scanner) generalArray(items ast.Nodes[ast.ArrayItem]) types.Type {
 }
 
 type arrayJoin struct {
-	key, value types.Type
-	list       bool
-	size       types.Size
-	limit      int
+	keys, values int
+	list         bool
+	size         types.Size
+	limit        int
 }
 
 func (j *arrayJoin) add(s *scanner, item ast.ArrayItem) {
@@ -520,7 +522,8 @@ func (j *arrayJoin) add(s *scanner, item ast.ArrayItem) {
 	a := s.arena
 	if item.Unpack() {
 		j.list = false
-		j.key, j.value = a.Union(j.key, a.ArrayKey()), a.UnresolvedMixed()
+		s.joinedKeys = append(s.joinedKeys, a.ArrayKey())
+		s.joinedValues = append(s.joinedValues[:j.values], a.UnresolvedMixed())
 		return
 	}
 	j.size = types.NonEmptySize
@@ -531,23 +534,31 @@ func (j *arrayJoin) add(s *scanner, item ast.ArrayItem) {
 			k = a.ArrayKey()
 		}
 	}
-	j.key, j.value = a.Union(j.key, k), a.Union(j.value, s.orMixed(s.valueType(item.Value())))
+	v := s.orMixed(s.valueType(item.Value()))
+	s.joinedKeys, s.joinedValues = append(s.joinedKeys, k), append(s.joinedValues, v)
+}
+
+func (j *arrayJoin) joined(s *scanner) (key, value types.Type) {
+	return s.arena.Union(s.joinedKeys[j.keys:]...), s.arena.Union(s.joinedValues[j.values:]...)
 }
 
 func (j *arrayJoin) compact(s *scanner) {
 	if s.joining.Size() < j.limit {
 		return
 	}
+	key, value := j.joined(s)
 	s.joining, s.spare = s.spare, s.joining
 	s.joining.Reset()
 	s.arena = s.joining
-	j.key, j.value = s.joining.Import(j.key), s.joining.Import(j.value)
+	s.joinedKeys = append(s.joinedKeys[:j.keys], s.joining.Import(key))
+	s.joinedValues = append(s.joinedValues[:j.values], s.joining.Import(value))
 	j.limit = max(minJoinSize, compactedGrowth*s.joining.Size())
 }
 
 func (j *arrayJoin) array(s *scanner) types.Type {
+	key, value := j.joined(s)
 	if j.list {
-		return s.arena.List(s.orMixed(j.value), j.size)
+		return s.arena.List(s.orMixed(value), j.size)
 	}
-	return s.arena.Array(s.orMixed(j.key), s.orMixed(j.value), j.size)
+	return s.arena.Array(s.orMixed(key), s.orMixed(value), j.size)
 }
