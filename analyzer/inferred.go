@@ -108,10 +108,20 @@ func (a *Analyzer) grown(before, found types.Type, round int) types.Type {
 		return t
 	}
 	t = a.arena.Inferred(a.widened(before, t))
-	if depth := max(1, types.ArrayDepth(before)); types.ArrayDepth(t) > depth {
+	if depth, deeper := deepened(before, t); deeper {
 		return a.arena.Flattened(t, depth)
 	}
 	return t
+}
+
+// deepened tells whether a type holds arrays deeper than the one before, and how deep
+// that one does.
+func deepened(before, t types.Type) (depth int, deeper bool) {
+	if types.Equal(before, t) {
+		return 0, false
+	}
+	depth = max(1, types.ArrayDepth(before))
+	return depth, types.ArrayDepth(t) > depth
 }
 
 func keptApart(t types.Type) types.Type {

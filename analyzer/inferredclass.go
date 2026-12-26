@@ -32,7 +32,8 @@ type slotValue struct {
 }
 
 // inferredSlot counts the passes that changed it, for what keeps growing to be
-// widened and in the end given up.
+// widened and in the end given up, and how often it got deeper: each body of a pass
+// can put what is there into one more array.
 type inferredSlot struct {
 	slotValue
 	member  int
@@ -40,6 +41,7 @@ type inferredSlot struct {
 	readers []int
 	passes  int
 	pass    int
+	deeper  int
 }
 
 // classMember is a private member of the class that is read, or another method of
@@ -461,6 +463,11 @@ func (r *classReader) join(at int, value valued) {
 		before = a.arena.Import(s.typ)
 	}
 	t := a.grown(before, value.typ, passes)
+	if depth, deeper := deepened(before, t); deeper {
+		if s.deeper++; s.deeper > preciseRounds {
+			t = a.arena.Flattened(t, depth)
+		}
+	}
 	overflows := s.overflows | value.overflows&overflowsTyped
 	switch {
 	case isUnknown(t):

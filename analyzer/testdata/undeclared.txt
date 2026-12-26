@@ -208,6 +208,27 @@ bound.php:26:23 invalid-argument argument $statement of ocibindbyname expects re
 bound.php:27:25 invalid-argument argument $statement of ocidefinebyname expects resource, mixed given
 calledforeffect.php:27 $this->open = false => false
 calledforeffect.php:35:5 missing-return-type App\CalledForEffect\Connection::send has no return type
+keptinitself.php:12 $this->list[] = $this->list => list<list<list>>
+keptinitself.php:13 $this->rows[] = ['first' => $this->rows] => array{first: list<__benevolent<array{first: list<__benevolent<array{first: list}|array{fourth: list}|array{second: list}|array{third: list}>>}|array{fourth: list<__benevolent<array{first: list}|array{fourth: list}|array{second: list}|array{third: list}>>}|array{second: list<__benevolent<array{first: list}|array{fourth: list}|array{second: list}|array{third: list}>>}|array{third: list<__benevolent<array{first: list}|array{fourth: list}|array{second: list}|array{third: list}>>}>>}
+keptinitself.php:18 $this->list[] = $this->list => list<list<list>>
+keptinitself.php:19 $this->rows[] = ['second' => $this->rows] => array{second: list<__benevolent<array{first: list<__benevolent<array{first: list}|array{fourth: list}|array{second: list}|array{third: list}>>}|array{fourth: list<__benevolent<array{first: list}|array{fourth: list}|array{second: list}|array{third: list}>>}|array{second: list<__benevolent<array{first: list}|array{fourth: list}|array{second: list}|array{third: list}>>}|array{third: list<__benevolent<array{first: list}|array{fourth: list}|array{second: list}|array{third: list}>>}>>}
+keptinitself.php:24 $this->list[] = $this->list => list<list<list>>
+keptinitself.php:25 $this->rows[] = ['third' => $this->rows] => array{third: list<__benevolent<array{first: list<__benevolent<array{first: list}|array{fourth: list}|array{second: list}|array{third: list}>>}|array{fourth: list<__benevolent<array{first: list}|array{fourth: list}|array{second: list}|array{third: list}>>}|array{second: list<__benevolent<array{first: list}|array{fourth: list}|array{second: list}|array{third: list}>>}|array{third: list<__benevolent<array{first: list}|array{fourth: list}|array{second: list}|array{third: list}>>}>>}
+keptinitself.php:30 $this->list[] = $this->list => list<list<list>>
+keptinitself.php:31 $this->rows[] = ['fourth' => $this->rows] => array{fourth: list<__benevolent<array{first: list<__benevolent<array{first: list}|array{fourth: list}|array{second: list}|array{third: list}>>}|array{fourth: list<__benevolent<array{first: list}|array{fourth: list}|array{second: list}|array{third: list}>>}|array{second: list<__benevolent<array{first: list}|array{fourth: list}|array{second: list}|array{third: list}>>}|array{third: list<__benevolent<array{first: list}|array{fourth: list}|array{second: list}|array{third: list}>>}>>}
+keptinitself.php:36 $list = $this->list => list<list<list>>
+keptinitself.php:37 $rows = $this->rows => list<__benevolent<array{first: list<__benevolent<array{first: list}|array{fourth: list}|array{second: list}|array{third: list}>>}|array{fourth: list<__benevolent<array{first: list}|array{fourth: list}|array{second: list}|array{third: list}>>}|array{second: list<__benevolent<array{first: list}|array{fourth: list}|array{second: list}|array{third: list}>>}|array{third: list<__benevolent<array{first: list}|array{fourth: list}|array{second: list}|array{third: list}>>}>>
+keptinitself.php:43 $nested = new Nested() => Undeclared\KeptInItself\Nested
+keptinitself.php:7:13 missing-property-type property Undeclared\KeptInItself\Nested::$list has no type
+keptinitself.php:8:13 missing-property-type property Undeclared\KeptInItself\Nested::$rows has no type
+keptinitself.php:10:5 missing-return-type Undeclared\KeptInItself\Nested::first has no return type
+keptinitself.php:16:5 missing-return-type Undeclared\KeptInItself\Nested::second has no return type
+keptinitself.php:22:5 missing-return-type Undeclared\KeptInItself\Nested::third has no return type
+keptinitself.php:28:5 missing-return-type Undeclared\KeptInItself\Nested::fourth has no return type
+keptinitself.php:34:5 missing-return-type Undeclared\KeptInItself\Nested::read has no return type
+keptinitself.php:41:1 missing-return-type Undeclared\KeptInItself\usesNested has no return type
+keptinitself.php:44:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
+keptinitself.php:50:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
 lender.php:12 $owned = $this->owned => mixed
 lender.php:13 $kept = $this->kept => __benevolent<int|(literal-string&lowercase-string&non-falsy-string)>
 lender.php:15 $this->owned = $value => mixed
