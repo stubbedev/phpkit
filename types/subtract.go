@@ -1,6 +1,7 @@
 package types
 
 import (
+	"math"
 	"strings"
 
 	"github.com/stubbedev/phpkit/token"
@@ -311,10 +312,10 @@ func stringMinus(f StringFlags, literal string) StringFlags {
 
 func (a *Arena) rangeMinus(x, r Range, build func(Range) Type) Type {
 	var below, above Type
-	if r.HasMin && (!x.HasMin || x.Min < r.Min) {
+	if r.HasMin && r.Min > math.MinInt64 && (!x.HasMin || x.Min < r.Min) {
 		below = build(intersectRanges(x, Range{Max: r.Min - 1, HasMax: true}))
 	}
-	if r.HasMax && (!x.HasMax || x.Max > r.Max) {
+	if r.HasMax && r.Max < math.MaxInt64 && (!x.HasMax || x.Max > r.Max) {
 		above = build(intersectRanges(x, Range{Min: r.Max + 1, HasMin: true}))
 	}
 	if below.IsNil() && above.IsNil() {

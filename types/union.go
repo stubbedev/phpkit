@@ -667,7 +667,7 @@ func mergeRanges(y, x Range) (Range, bool) {
 	if !x.HasMin || y.HasMin && x.Min < y.Min {
 		lowY, lowX = x, y
 	}
-	if lowY.HasMax && lowX.HasMin && lowX.Min > lowY.Max && lowX.Min-lowY.Max > 1 {
+	if lowY.HasMax && lowX.HasMin && lowX.Min > lowY.Max && lowX.Min-1 > lowY.Max {
 		return Range{}, false
 	}
 	return Range{Min: lowY.Min, HasMin: lowY.HasMin && lowX.HasMin, HasMax: y.HasMax && x.HasMax, Max: max(y.Max, x.Max)}, true
