@@ -77,6 +77,8 @@ const (
 	bodilessLoaded     = "loaded"
 	bodilessAlone      = "loaded, not analysed"
 	bodilessUnread     = "not loaded"
+	errAskedAgain      = "Config.Load is asked %d times for %s, which gave nothing, want once"
+	errUntold          = "Config.Asked is not told that %s asks for %s"
 	lineBodies         = "%s, %s %s:"
 	everyRule          = readBeforeRules + codeSeparator + strictRules + codeSeparator + bleedingEdge
 	unresolvedProject  = "unresolved"
@@ -258,7 +260,7 @@ func TestBodiesAtHand(t *testing.T) {
 		cfg.Load, cfg.Analysed = load, analysed
 		return analyzer.New(cb, cfg).Inspect(f.Input(), types.NewArena())
 	}
-	alone := func(path string) bool { return path == f.Path }
+	alone := func(path string) bool { return path == f.Scan.Path() }
 	unread := analyse(nil, nil)
 	var lines []string
 	for _, c := range []struct {
@@ -275,6 +277,49 @@ func TestBodiesAtHand(t *testing.T) {
 	empty := analyse(func(string) analyzer.Input { return analyzer.Input{} }, nil)
 	if want, got := inspected(f, unread), inspected(f, empty); !slices.Equal(got, want) {
 		t.Errorf(errMismatch, f.Path, strings.Join(got, token.TextNewline), strings.Join(want, token.TextNewline))
+	}
+}
+
+// TestLoadIsAskedOnceForAFile gives the bodies of a trait only once the class that
+// uses it was analysed without them. Its constructor, which is in a third file,
+// asks for the trait too.
+func TestLoadIsAskedOnceForAFile(t *testing.T) {
+	cb, files := codextest.Load(t, filepath.Join(testdata, bodilessProject))
+	f, trait := files[1], files[2].Scan.Path()
+	cfg := configured(t, strconv.Itoa(int(analyzer.MaxLevel)), everyRule, noCodes)
+	load := codextest.Loader(t, files)
+	cfg.Load = load
+	loaded := inspected(f, analyzer.New(cb, cfg).Inspect(f.Input(), types.NewArena()))
+	loads, given := 0, false
+	cfg.Load = func(path string) analyzer.Input {
+		if path != trait {
+			return load(path)
+		}
+		loads++
+		if !given {
+			return analyzer.Input{}
+		}
+		return load(path)
+	}
+	told := map[string]bool{}
+	cfg.Asked = func(by, of string) { told[by] = told[by] || of == trait }
+	a := analyzer.New(cb, cfg)
+	for range 2 {
+		loads = 0
+		clear(told)
+		a.File(f.Input())
+		if loads != 1 {
+			t.Errorf(errAskedAgain, loads, trait)
+		}
+		for _, by := range files[:2] {
+			if !told[by.Scan.Path()] {
+				t.Errorf(errUntold, by.Path, trait)
+			}
+		}
+	}
+	given = true
+	if got := inspected(f, a.Inspect(f.Input(), types.NewArena())); !slices.Equal(got, loaded) {
+		t.Errorf(errMismatch, f.Path, strings.Join(got, token.TextNewline), strings.Join(loaded, token.TextNewline))
 	}
 }
 

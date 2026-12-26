@@ -7,6 +7,7 @@ import "github.com/stubbedev/phpkit/codex"
 func (a *Analyzer) leaveFile() {
 	a.tree, a.file, a.src, a.fn = nil, nil, codex.Source{}, function{}
 	clear(a.shapes)
+	clear(a.bodiless)
 	wipe(&a.anonymous)
 	wipe(&a.argBuf)
 	wipe(&a.pairs)

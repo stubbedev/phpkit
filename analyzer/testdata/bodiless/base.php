@@ -38,14 +38,6 @@ abstract class Always
     abstract protected function prepare(): void;
 }
 
-trait Prepares
-{
-    protected function prepare(): void
-    {
-        $this->size = 1;
-    }
-}
-
 final class Reader
 {
     public function name()

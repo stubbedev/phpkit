@@ -170,8 +170,12 @@ func (a *Analyzer) loadedInput(f *codex.File) Input {
 	if in, ok := a.loaded[path]; ok && in.Scan == f {
 		return in
 	}
+	if _, asked := a.bodiless[f]; asked {
+		return Input{}
+	}
 	in := a.load(path)
 	if in.Tree == nil {
+		a.bodiless[f] = struct{}{}
 		return Input{}
 	}
 	if in.Scan != f {
