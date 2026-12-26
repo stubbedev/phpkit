@@ -36,14 +36,15 @@ func (a *Analyzer) returnedBy(d declared) types.Type {
 
 func (a *Analyzer) runsReadably(d declared) bool {
 	m := d.member
-	if m.Origin() != codex.Declared || m.Flags()&symbols.Abstract != 0 || m.Span().End-m.Span().Start > inferredBytes || !a.readable(m.File()) {
+	if m.Origin() != codex.Declared || m.Flags()&symbols.Abstract != 0 || m.Span().End-m.Span().Start > inferredBytes {
 		return false
 	}
 	if d.kind == FunctionCall {
-		return a.cb.OnlyFunction(m.Name())
+		return a.cb.OnlyFunction(m.Name()) && a.readable(m.File())
 	}
 	return d.exact && !constructor(m) && d.look.Declaring().Kind() != symbols.Interface && a.cb.OnlyClass(d.look.Declaring().Name()) &&
-		a.visible(visibilityQuery{receiver: d.class, owner: d.look.Declaring(), kind: symbols.Method, name: d.look.Name()}, d.look.Visibility())
+		a.visible(visibilityQuery{receiver: d.class, owner: d.look.Declaring(), kind: symbols.Method, name: d.look.Name()}, d.look.Visibility()) &&
+		a.readable(m.File())
 }
 
 func inferredKeyOf(d declared) inferredKey {

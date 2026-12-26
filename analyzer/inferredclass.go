@@ -1,6 +1,7 @@
 package analyzer
 
 import (
+	"iter"
 	"slices"
 	"strings"
 
@@ -124,7 +125,7 @@ func (a *Analyzer) inferredIn(k codex.Class, slot memberSlot) (slotValue, bool) 
 // readsWhole tells whether it is certain that this code of the class runs and all
 // of it can be read.
 func (a *Analyzer) readsWhole(k codex.Class) bool {
-	if !a.infersUndeclared() || k == (codex.Class{}) || k.Decl().Kind() == symbols.Trait || !a.cb.OnlyClass(k.Name()) || !a.readable(k.Decl().File()) {
+	if !a.infersUndeclared() || k == (codex.Class{}) || k.Decl().Kind() == symbols.Trait || !a.cb.OnlyClass(k.Name()) {
 		return false
 	}
 	for range k.Decl().Adaptations() {
@@ -133,7 +134,7 @@ func (a *Analyzer) readsWhole(k codex.Class) bool {
 	size := k.Decl().Span().End - k.Decl().Span().Start
 	for name := range k.Decl().Traits() {
 		trait, ok := a.cb.Class(name)
-		if !ok || trait.Decl().Kind() != symbols.Trait || !a.cb.OnlyClass(trait.Name()) || !a.readable(trait.Decl().File()) {
+		if !ok || trait.Decl().Kind() != symbols.Trait || !a.cb.OnlyClass(trait.Name()) {
 			return false
 		}
 		for range trait.Decl().Traits() {
@@ -141,14 +142,36 @@ func (a *Analyzer) readsWhole(k codex.Class) bool {
 		}
 		size += trait.Decl().Span().End - trait.Decl().Span().Start
 	}
-	return size <= inferredClassBytes
+	if size > inferredClassBytes {
+		return false
+	}
+	for f := range a.classFiles(k) {
+		if !a.readable(f) {
+			return false
+		}
+	}
+	return true
+}
+
+// classFiles gives the files that hold the code of a class of which every trait is
+// known: its own and those of the traits.
+func (a *Analyzer) classFiles(k codex.Class) iter.Seq[*codex.File] {
+	return func(yield func(*codex.File) bool) {
+		if !yield(k.Decl().File()) {
+			return
+		}
+		for name := range k.Decl().Traits() {
+			if trait, _ := a.cb.Class(name); !yield(trait.Decl().File()) {
+				return
+			}
+		}
+	}
 }
 
 func (a *Analyzer) classInputs(k codex.Class) []Input {
-	inputs := []Input{a.fileInput(k.Decl().File())}
-	for name := range k.Decl().Traits() {
-		trait, _ := a.cb.Class(name)
-		inputs = append(inputs, a.fileInput(trait.Decl().File()))
+	var inputs []Input
+	for f := range a.classFiles(k) {
+		inputs = append(inputs, a.fileInput(f))
 	}
 	return inputs
 }

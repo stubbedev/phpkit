@@ -33,6 +33,8 @@ const (
 	undeclaredBetween    = "between.php"
 	undeclaredGiven      = "given.php"
 	readingsProject      = "readings"
+	unloadedProject      = "unloaded"
+	errLoaded            = "%s is loaded, but no body of it can be inferred from"
 	lineRead             = "%s: %d bodies of %d bytes, read %d times and %d bytes"
 	readingLimits        = "readings/limits.txt"
 	errUnlimited         = "%s has no limit for %s"
@@ -164,6 +166,15 @@ func TestUndeclaredFromAnywhere(t *testing.T) {
 		}
 		asking.Wait()
 	}
+}
+
+func TestOnlyFilesToInferFromAreLoaded(t *testing.T) {
+	cb, files := codextest.Load(t, filepath.Join(testdata, unloadedProject))
+	load := codextest.Loader(t, files)
+	analyzer.New(cb, inferring(func(path string) analyzer.Input {
+		t.Errorf(errLoaded, path)
+		return load(path)
+	})).File(files[0].Input())
 }
 
 func TestTreesInferredFromAreLetGo(t *testing.T) {
