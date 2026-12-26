@@ -20,6 +20,8 @@ const (
 	writesReceiver
 )
 
+type lentWrites func(k codex.Class, method codex.Lookup) calleeWrites
+
 type ownWrites struct {
 	properties []string
 	replaced   []string
@@ -81,7 +83,8 @@ func (a *Analyzer) receiverWritten(object ast.Expr, d declared, s *scope) {
 			a.stateWritten(key, s)
 		}
 	case mayWriteReceiver:
-		own := a.writtenBy(d.class, ownCall{look: d.look, exact: true}, a.calleeWritesHere)
+		var own ownWrites
+		a.callsWrite(d.class, []ownCall{{look: d.look, exact: true}}, a.file, &own)
 		if own.unknown || len(own.properties) == 0 {
 			return
 		}
@@ -259,7 +262,7 @@ func (a *Analyzer) outsideWrites() ownWrites {
 	walk.call(class, c.handedOut)
 	walk.reachable(class)
 	own := ownWrites{properties: slices.Clone(c.closures.writes)}
-	walk.follow(class, a.calleeWritesOf, &own)
+	a.callsWrite(class, walk.pending, nil, &own)
 	own.escapes = true
 	c.outside = own
 	return own
@@ -368,7 +371,8 @@ func (a *Analyzer) ownWrites(d declared, exactly bool) ownWrites {
 	if !a.ownFollowed() {
 		return ownWrites{unknown: true}
 	}
-	own := a.writtenBy(class, ownCall{look: d.look, exact: exactly}, a.calleeWritesOf)
+	var own ownWrites
+	a.callsWrite(class, []ownCall{{look: d.look, exact: exactly}}, nil, &own)
 	if own.escapes && !own.unknown {
 		letOut := a.letOutWrites(class)
 		own.letOut, own.unknown = letOut.properties, letOut.unknown
@@ -386,56 +390,12 @@ func (a *Analyzer) declaredWrites(class codex.Class, look codex.Lookup) ownWrite
 	return own
 }
 
-func (a *Analyzer) writtenBy(class codex.Class, call ownCall, lent lentWrites) ownWrites {
-	walk := &a.ownWalk
-	walk.begin()
-	walk.pending = append(walk.pending, call)
-	own := ownWrites{properties: walk.properties[:0]}
-	walk.follow(class, lent, &own)
-	walk.properties = own.properties
-	return own
-}
-
 func (w *ownWalk) begin() {
 	if w.visited == nil {
 		w.visited = map[codex.Member]uint32{}
 	}
 	w.pending = w.pending[:0]
 	w.walk++
-}
-
-type lentWrites func(k codex.Class, method codex.Lookup) calleeWrites
-
-func (w *ownWalk) follow(class codex.Class, lent lentWrites, own *ownWrites) {
-	for len(w.pending) > 0 {
-		call := w.pending[len(w.pending)-1]
-		w.pending = w.pending[:len(w.pending)-1]
-		m := call.look.Member()
-		if !ownCode(class, call.look) || m.Flags()&symbols.Abstract != 0 || m.Origin() == codex.PseudoMethod {
-			own.escapes = true
-			continue
-		}
-		if !call.exact && !runsExactly(declared{member: m, class: class}) {
-			own.escapes = true
-		}
-		if w.visited[m] == w.walk {
-			continue
-		}
-		w.visited[m] = w.walk
-		own.bodyWrites(class, call.look, lent)
-		if own.unknown {
-			return
-		}
-		own.escapes = own.escapes || m.Body()&codex.RunsOutside != 0
-		for name := range m.Calls() {
-			called, ok := class.Method(name)
-			if !ok {
-				own.escapes = true
-				continue
-			}
-			w.pending = append(w.pending, ownCall{look: called})
-		}
-	}
 }
 
 func (w *ownWalk) followDeclared(a *Analyzer, class codex.Class, own *ownWrites) {
@@ -524,7 +484,7 @@ func (a *Analyzer) letOutWrites(k codex.Class) ownWrites {
 		walk.call(k, c.closures.calls)
 	}
 	walk.thisLetOut(k)
-	walk.follow(k, a.calleeWritesOf, &own)
+	a.callsWrite(k, walk.pending, nil, &own)
 	a.letOut = append(a.letOut[:from], own.properties...)
 	own.properties = a.letOut[from:len(a.letOut):len(a.letOut)]
 	c.letOut = own

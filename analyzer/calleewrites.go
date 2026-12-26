@@ -51,13 +51,6 @@ func (a *Analyzer) calleeWritesOf(k codex.Class, look codex.Lookup) calleeWrites
 	return c
 }
 
-func (a *Analyzer) calleeWritesHere(k codex.Class, look codex.Lookup) calleeWrites {
-	if look.Member().File() != a.file {
-		return calleeWrites{unnamed: true}
-	}
-	return a.calleeWritesOf(k, look)
-}
-
 func (a *Analyzer) calleeWritesAnalysed(k codex.Class, look codex.Lookup) calleeWrites {
 	if !a.analysed(look.Member().File().Path()) {
 		return calleeWrites{unnamed: true}
