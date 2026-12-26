@@ -139,6 +139,11 @@ type Config struct {
 	// Load gives the file at a path for its bodies to be read, or an empty Input
 	// when only the declarations of it are kept.
 	Load func(path string) Input
+	// Asked is told of each file whose bodies code of another file asks for, also
+	// when they are not at hand. What is found in a file rests on the files it asks
+	// for, and on what those ask for. Analyzers on several goroutines may call it at
+	// once, and more than once for the same files.
+	Asked func(by, of string)
 }
 
 func Configure(level Level) Config {

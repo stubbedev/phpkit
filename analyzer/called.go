@@ -163,6 +163,7 @@ func (a *Analyzer) fileInput(f *codex.File) Input {
 }
 
 func (a *Analyzer) loadedInput(f *codex.File) Input {
+	a.ask(f)
 	path := f.Path()
 	if in, ok := a.loaded[path]; ok && in.Scan == f {
 		return in

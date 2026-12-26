@@ -213,7 +213,7 @@ func (a *Analyzer) inferences() *inferences {
 // inferrer makes an analyzer that infers the same whoever asks: it reports
 // nothing and is as strict as can be.
 func (a *Analyzer) inferrer() *Analyzer {
-	return New(a.cb, Config{Strict: everyStrictness, Features: a.features, Extenders: a.extenders, Analysed: a.analysed, Load: a.load})
+	return New(a.cb, Config{Strict: everyStrictness, Features: a.features, Extenders: a.extenders, Analysed: a.analysed, Load: a.load, Asked: a.asks.tell})
 }
 
 // inferring is what an analyzer holds of inferences: those it asks, and what it

@@ -142,15 +142,12 @@ func (a *Analyzer) readsWhole(k codex.Class) bool {
 		}
 		size += trait.Decl().Span().End - trait.Decl().Span().Start
 	}
-	if size > inferredClassBytes {
-		return false
-	}
 	for f := range a.classFiles(k) {
 		if !a.readable(f) {
 			return false
 		}
 	}
-	return true
+	return size <= inferredClassBytes
 }
 
 // classFiles gives the files that hold the code of a class of which every trait is
