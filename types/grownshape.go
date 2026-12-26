@@ -14,10 +14,9 @@ const (
 // grownShapes lets a shape share its list of items with the shapes that further
 // items are added to, so that adding items one by one stores each of them once.
 type grownShapes struct {
-	lists  []grownList
-	keys   []grownKey
-	held   int
-	passed int
+	lists []grownList
+	keys  []grownKey
+	held  int
 }
 
 // grownList is a list that several shapes start with. The hash is that of all its
@@ -81,9 +80,9 @@ func (g *grownShapes) keep(k grownKey) {
 	*at = k
 }
 
-// ItemsPassed counts the items of shapes gone through since the arena was made, to
-// find one of many or to write another to them.
-func (a *Arena) ItemsPassed() int { return a.grown.passed }
+// PartsPassed counts the parts of types gone through since the arena was made, to
+// find one item of many, to write another to them, or to count them.
+func (a *Arena) PartsPassed() int { return a.passed }
 
 // WithItem gives what writing a value to a literal key makes of a shape.
 func (a *Arena) WithItem(shape, key, value Type) Type {
@@ -94,7 +93,7 @@ func (a *Arena) WithItem(shape, key, value Type) Type {
 			return grown
 		}
 	}
-	a.grown.passed += shape.Len()
+	a.passed += shape.Len()
 	mark := len(a.parts)
 	defer a.drop(mark)
 	place := shape.Len()
@@ -248,7 +247,7 @@ func (a *Arena) ItemOf(shape, key Type) (Type, bool) {
 	n := *shape.n()
 	if l := a.grownList(n); !l.indexed && l.reads < fewestScans {
 		l.reads++
-		a.grown.passed += shape.Len()
+		a.passed += shape.Len()
 		return findItem(shape, key, 0)
 	}
 	a.indexedList(n)

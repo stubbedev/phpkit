@@ -123,7 +123,7 @@ func arrayFill(c Call) (types.Type, bool) {
 }
 
 func (c Call) fills(count int64, value types.Type) bool {
-	return count <= arrayCountLimit && count*int64(1+types.ShapeItems(value)) <= arrayCountLimit
+	return count <= arrayCountLimit && count*int64(1+c.Arena.ShapeItems(value)) <= arrayCountLimit
 }
 
 func (c Call) filledShape(start, count int64, value types.Type) types.Type {

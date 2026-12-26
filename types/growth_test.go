@@ -17,6 +17,8 @@ const (
 	manyShapes    = 2048
 	classes       = 128
 	linearGrowth  = 3
+	deepLevels    = 20
+	deeperLevels  = 800
 	errGrown      = "adding a class to a union of %d compared %d classes, to one of %d compared %d"
 	errManyShapes = "%s joined with %s: got %s beside many atoms, want %s"
 	manyClasses   = 512
@@ -46,6 +48,7 @@ const (
 	errDisjoint    = "%s beside many classes is disjoint from %s: got %t, want %t"
 	errSubtracted  = "%s subtracted from %s beside many classes: got %s, want %s"
 	errContained   = "%s is contained in a set of %s: got %t, want %t"
+	errDeep        = "joining arrays of %d levels relates %d pairs and passes %d parts, of %d levels %d and %d"
 	errWidening    = "widening %d shapes compared %d classes, widening %d compared %d"
 )
 
@@ -438,6 +441,38 @@ func TestShapesJoinAlikeBesideManyAtoms(t *testing.T) {
 			if got := a.Union(append(padding[:paddingCases:paddingCases], x, y)...); !types.Equal(got, want) {
 				t.Errorf(errManyShapes, x, y, got, want)
 			}
+		}
+	}
+}
+
+// deepList gives lists in lists around a value, down to a depth.
+func deepList(a *types.Arena, value types.Type, size types.Size, depth int) types.Type {
+	for range depth {
+		value = a.List(value, size)
+	}
+	return value
+}
+
+// workJoiningDeep counts what joining two arrays of so many levels looks at, and
+// then what they hold at each level with what the levels around it gave.
+func workJoiningDeep(levels int) (pairs, parts int) {
+	a := types.NewArena()
+	before, after := deepList(a, a.Shape(types.ShapeSpec{}), types.MaybeEmpty, levels), deepList(a, a.Null(), types.NonEmptySize, levels)
+	after = a.Widen(before, after)
+	defer a.Relate().Done()
+	for range levels {
+		after = a.Widen(before, after)
+		before, after = before.Value(), after.Value()
+	}
+	return a.PairsRelated(), a.PartsPassed()
+}
+
+func TestJoiningDeepArraysGrowsLinearly(t *testing.T) {
+	for _, levels := range [...]int{deepLevels, deeperLevels} {
+		pairs, parts := workJoiningDeep(levels)
+		morePairs, moreParts := workJoiningDeep(2 * levels)
+		if morePairs > linearGrowth*pairs || moreParts > linearGrowth*parts {
+			t.Errorf(errDeep, levels, pairs, parts, 2*levels, morePairs, moreParts)
 		}
 	}
 }

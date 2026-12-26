@@ -3,6 +3,7 @@ package types
 const (
 	sharedAfter   = 1 << 12
 	reusedRelated = 1 << 14
+	heavyWeight   = 4
 )
 
 type shared struct {
@@ -54,7 +55,7 @@ type related struct {
 }
 
 func (r *related) forget() {
-	if r.remembers() {
+	if len(r.contained)+len(r.met) > 0 {
 		r.contained, r.met = emptied(r.contained), emptied(r.met)
 	}
 	r.forgotten = r.steps
@@ -62,7 +63,7 @@ func (r *related) forget() {
 
 func (r *related) remembers() bool { return r.steps-r.forgotten > sharedAfter }
 
-func emptied[V any](held map[typePair]V) map[typePair]V {
+func emptied[K comparable, V any](held map[K]V) map[K]V {
 	if len(held) > reusedRelated {
 		return nil
 	}
@@ -81,10 +82,14 @@ func (c *Checker) mode() checkMode {
 	return checkMode{accepting: c.accepting, normalizing: c.normalizing, covariant: c.covariant, strictMixed: c.strictMixed}
 }
 
-func (c *Checker) remembers() bool {
+func (c *Checker) remembers(x, y Type) bool {
 	c.related.steps++
-	return c.related.remembers() && len(c.assumed) == 0
+	return (c.related.remembers() || heavy(x, y)) && len(c.assumed) == 0
 }
+
+// heavy tells whether two types have so many parts that it is cheaper to remember
+// what was found out about them than to look again.
+func heavy(x, y Type) bool { return min(x.n().weight, y.n().weight) > heavyWeight }
 
 // PairsRelated tells how many pairs of types the checker has compared or
 // intersected.

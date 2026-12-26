@@ -72,6 +72,7 @@ const (
 	lateCases       = "lateclauses.txt"
 	lateClauses     = 100
 	straightScale   = 4
+	deepLevels      = 50
 	straightLimit   = 5
 	collections     = 3
 	configuredPlain = "plain"
@@ -89,6 +90,8 @@ const (
 	errCalls        = "the calls in a condition of %d operands are asked about %d times, in one of %d %d times"
 	errJoins        = "%d branches build %d types, %d branches %d"
 	errFolded       = "%d steps take %d bytes, want at most %d"
+	errDepth        = "an array of %d levels behind %d others is found to have %d"
+	errWidening     = "widening arrays of %d levels relates %d pairs and looks at %d levels, of %d levels %d and %d"
 	errStraight     = "%d repetitions look at %d %s, %d at %d"
 	errUnsought     = "%d repetitions look at only %d %s, want %d for each"
 	errUnthrown     = "after %d clauses %d declared exceptions are never thrown, want %s"
@@ -464,6 +467,27 @@ func straightGrowsLinearly(t *testing.T, cases string, cfg analyzer.Config, repe
 				}
 			}
 		})
+	}
+}
+
+func TestWideningDeepArraysGrowsLinearly(t *testing.T) {
+	work := func(levels int) (pairs, looked int) {
+		a, _ := growing(t, token.TextOpenTag, token.TextNone)
+		return a.WorkWideningDeep(levels)
+	}
+	pairs, levels := work(deepLevels)
+	morePairs, moreLevels := work(straightScale * deepLevels)
+	if levels == 0 || morePairs > straightLimit*pairs || moreLevels > straightLimit*levels {
+		t.Errorf(errWidening, deepLevels, pairs, levels, straightScale*deepLevels, morePairs, moreLevels)
+	}
+}
+
+func TestDepthsAreForgottenWithTheirTypes(t *testing.T) {
+	a, in := growing(t, token.TextOpenTag, token.TextNone)
+	for others := range 3 {
+		if depth := a.DepthBehind(in, others, deepLevels); depth != deepLevels {
+			t.Errorf(errDepth, deepLevels, others, depth)
+		}
 	}
 }
 

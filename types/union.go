@@ -51,7 +51,7 @@ func (a *Arena) normalizer() *Checker {
 
 func (a *Arena) NormalizeAgainst(h Hierarchy) {
 	if a.hierarchy != h {
-		a.hierarchy, a.norm = h, nil
+		a.hierarchy, a.norm, a.merged = h, nil, emptied(a.merged)
 	}
 }
 
@@ -849,7 +849,29 @@ func (a *Arena) shapeParams(shape Type) (Type, Type) {
 	return key, value
 }
 
+// mergedPair is two arrays that were merged, and what their arena was set to make of it.
+type mergedPair struct {
+	y, x                        ID
+	apart, exact, joins, signed bool
+}
+
 func (a *Arena) mergeArrays(y, x Type) Type {
+	if !heavy(y, x) {
+		return a.mergeArraysAnew(y, x)
+	}
+	pair := mergedPair{y: a.own(y), x: a.own(x), apart: a.apart, exact: a.exact, joins: a.joins, signed: a.signed}
+	if merged, ok := a.merged[pair]; ok {
+		return a.Type(merged)
+	}
+	merged := a.mergeArraysAnew(y, x)
+	if a.merged == nil {
+		a.merged = map[mergedPair]ID{}
+	}
+	a.merged[pair] = a.own(merged)
+	return merged
+}
+
+func (a *Arena) mergeArraysAnew(y, x Type) Type {
 	if y.Kind() == KindShape && x.Kind() == KindShape {
 		return a.mergeShapes(y, x)
 	}

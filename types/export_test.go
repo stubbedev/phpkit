@@ -1,5 +1,7 @@
 package types
 
+import "iter"
+
 // Steps tells how many pairs of types were related since the relation was opened.
 func (r Relation) Steps() int { return r.checker.related.steps - r.checker.related.forgotten }
 
@@ -17,3 +19,6 @@ func (a *Arena) SharedInScratch(x, y Type, exactly bool) Type {
 const SharedAfter = sharedAfter
 
 var IDsTell = idsTell
+
+// Parts gives every type a type is made of.
+func (t Type) Parts() iter.Seq[Type] { return t.children(everyPart) }

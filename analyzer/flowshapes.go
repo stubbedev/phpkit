@@ -254,14 +254,19 @@ func (a *Analyzer) widenedArrays(before, after types.Type, depth int) types.Type
 }
 
 func (a *Analyzer) arrayDepth(t types.Type) int {
-	depth := 0
-	for a.anyOf(t, isArray) {
-		depth++
-		if !a.allOf(t, isArray) {
-			break
-		}
-		_, t = a.keyValue(t)
+	switch {
+	case !a.anyOf(t, isArray):
+		return 0
+	case !a.allOf(t, isArray):
+		return 1
 	}
+	a.arrayLevels++
+	if depth, known := a.arrayDepths[t]; known {
+		return depth
+	}
+	_, value := a.keyValue(t)
+	depth := 1 + a.arrayDepth(value)
+	a.arrayDepths[t] = depth
 	return depth
 }
 

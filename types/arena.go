@@ -88,7 +88,10 @@ type builder struct {
 	shapeJoins shapeIndex
 	literals   []ID
 	outlines   map[ID]shapeOutline
+	itemsHeld  map[ID]int
+	merged     map[mergedPair]ID
 	grown      grownShapes
+	passed     int
 	places     []int
 	removed    []Range
 	constants  [2][]string
@@ -108,8 +111,7 @@ func (a *Arena) Reset() {
 	a.nodes, a.lists, a.text = append(a.nodes, node{}), packed.Emptied(a.lists), packed.Emptied(a.text)
 	a.texts.Reset()
 	clear(a.seen)
-	clear(a.outlines)
-	a.grown.reset()
+	a.forgetTypes()
 	a.copying = copying{}
 	clear(a.capped)
 }
@@ -120,7 +122,13 @@ func (a *Arena) Adopt(from *Arena) {
 	a.nodes, a.lists, a.text = append(a.nodes[:0], from.nodes...), append(a.lists[:0], from.lists...), append(a.text[:0], from.text...)
 	a.seen = nil
 	a.texts.Reset()
+	a.forgetTypes()
+}
+
+// forgetTypes drops what is known of types by their numbers.
+func (a *Arena) forgetTypes() {
 	clear(a.outlines)
+	a.itemsHeld, a.merged = emptied(a.itemsHeld), emptied(a.merged)
 	a.grown.reset()
 }
 

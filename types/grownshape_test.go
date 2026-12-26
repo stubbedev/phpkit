@@ -206,7 +206,7 @@ func passedReading(items int) int {
 	for i := range items {
 		a.ItemOf(shape, a.IntLit(int64(i)))
 	}
-	return a.ItemsPassed()
+	return a.PartsPassed()
 }
 
 func TestReadingAShapeGrowsLinearly(t *testing.T) {

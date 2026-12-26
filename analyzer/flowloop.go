@@ -717,6 +717,7 @@ func (a *Analyzer) widenedPass(before, after types.Type) types.Type {
 }
 
 func (a *Analyzer) widened(before, after types.Type) types.Type {
+	defer a.arena.Relate().Done()
 	return a.widenedAt(before, after, 0)
 }
 

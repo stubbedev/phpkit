@@ -10,6 +10,9 @@ const (
 	unionShapesLimit  = 16
 	unionGenericLimit = 16
 	arrayCountLimit   = 256
+
+	// itemWeight is what an item of a shape weighs at least, with its key and value.
+	itemWeight = 3
 )
 
 func (a *Arena) Widen(ts ...Type) Type {
@@ -134,31 +137,35 @@ func (a *Arena) withinShapeLimits(ids []ID) bool {
 	if a.shapeCount(ids) > unionShapesLimit {
 		return false
 	}
-	values, counted := 0, tally{}
+	weight, items := 0, 0
 	for _, id := range ids {
-		values += counted.shapeItems(a.Type(id))
+		weight += int(a.nodes[id].weight)
 	}
-	return values <= arrayCountLimit
+	if weight <= itemWeight*arrayCountLimit {
+		return true
+	}
+	for _, id := range ids {
+		items += a.shapeItems(id)
+	}
+	return items <= arrayCountLimit
 }
 
-func ShapeItems(t Type) int {
-	var counted tally
-	return counted.shapeItems(t)
-}
+// ShapeItems counts the items of the shapes in a type, up to the first that are too
+// many to keep.
+func (a *Arena) ShapeItems(t Type) int { return a.shapeItems(a.own(t)) }
 
-type tally struct {
-	steps int
-	items map[Type]int
-}
-
-func (c *tally) shapeItems(t Type) int {
+func (a *Arena) shapeItems(id ID) int {
+	t := a.Type(id)
 	if t.IsNil() {
 		return 0
 	}
-	c.steps++
-	if items, ok := c.items[t]; ok {
-		return items
+	heavy := t.n().weight > itemWeight*arrayCountLimit
+	if heavy {
+		if items, known := a.itemsHeld[id]; known {
+			return items
+		}
 	}
+	a.passed++
 	items := 0
 	if t.Kind() == KindShape {
 		items = t.Len()
@@ -167,13 +174,13 @@ func (c *tally) shapeItems(t Type) int {
 		if items > arrayCountLimit {
 			break
 		}
-		items += c.shapeItems(child)
+		items += a.shapeItems(child.id)
 	}
-	if c.steps > sharedAfter {
-		if c.items == nil {
-			c.items = map[Type]int{}
+	if heavy {
+		if a.itemsHeld == nil {
+			a.itemsHeld = map[ID]int{}
 		}
-		c.items[t] = items
+		a.itemsHeld[id] = items
 	}
 	return items
 }

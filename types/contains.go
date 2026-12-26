@@ -145,7 +145,7 @@ func (c *Checker) contains(container, input Type) bool {
 	if casesOfOneEnum(container, input) {
 		return holdsCases(container, input)
 	}
-	if !c.remembers() {
+	if !c.remembers(container, input) {
 		return c.containsAtoms(container, input)
 	}
 	r := typePair{x: container, y: input, mode: c.mode()}

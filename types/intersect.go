@@ -148,7 +148,7 @@ func (c *Checker) intersect(dst *Arena, x, y Type) Type {
 	case x.a == dst && casesOfOneEnum(x, y):
 		return dst.sharedCases(x, y)
 	}
-	if !c.remembers() {
+	if !c.remembers(x, y) {
 		return c.intersectUnions(dst, x, y)
 	}
 	r := typePair{x: x, y: y, dst: dst, exact: dst.exact, mode: c.mode()}

@@ -77,7 +77,7 @@ const (
 	ClassesCompared  = "classes"
 	TypesStored      = "types"
 	PairsRelated     = "pairs"
-	ItemsPassed      = "items"
+	PartsPassed      = "parts"
 	SlotsVisited     = "slots"
 	BodiesRead       = "bodies"
 	BytesRead        = "bytes"
@@ -106,10 +106,10 @@ func (a *Analyzer) Work(in Input) map[string]int {
 	a.check = types.NewChecker(classes)
 	a.arena.Reset()
 	a.arena.NormalizeAgainst(classes)
-	joined, passed := a.arena.PairsRelated(), a.arena.ItemsPassed()
+	joined, passed := a.arena.PairsRelated(), a.arena.PartsPassed()
 	a.run(in)
 	defer a.leaveFile()
-	work := map[string]int{VariablesVisited: a.chunks.visited, MethodsWalked: len(a.methodUses.found), DeclaredNames: a.declaredNames.sought, ReferencesSeen: a.references.visited, ClassesCompared: classes.compared, TypesStored: a.arena.Size(), PairsRelated: a.check.PairsRelated() + a.arena.PairsRelated() - joined, ItemsPassed: a.arena.ItemsPassed() - passed}
+	work := map[string]int{VariablesVisited: a.chunks.visited, MethodsWalked: len(a.methodUses.found), DeclaredNames: a.declaredNames.sought, ReferencesSeen: a.references.visited, ClassesCompared: classes.compared, TypesStored: a.arena.Size(), PairsRelated: a.check.PairsRelated() + a.arena.PairsRelated() - joined, PartsPassed: a.arena.PartsPassed() - passed}
 	if a.infersUndeclared() {
 		inferred := a.inferences()
 		work[SlotsVisited], work[BodiesRead], work[BytesRead] = int(inferred.visited.Load()), int(inferred.bodies.Load()), int(inferred.bytes.Load())
@@ -121,4 +121,30 @@ func (a *Analyzer) Work(in Input) map[string]int {
 		work[MemberNames] += a.spareUses[i].names.sought
 	}
 	return work
+}
+
+// WorkWideningDeep counts the pairs of types and the levels that a fresh analyzer
+// looks at to widen an array of so many levels by another.
+func (a *Analyzer) WorkWideningDeep(levels int) (pairs, looked int) {
+	ar := a.arena
+	before, after := ar.Shape(types.ShapeSpec{}), ar.Null()
+	for range levels {
+		before, after = ar.List(before, types.MaybeEmpty), ar.List(after, types.NonEmptySize)
+	}
+	a.widened(before, ar.Widen(before, after))
+	return ar.PairsRelated(), a.arrayLevels
+}
+
+// DepthBehind tells how deep an array of so many levels is found to be in a file, where
+// so many other types were made before it.
+func (a *Analyzer) DepthBehind(in Input, others, levels int) int {
+	a.File(in)
+	for i := range others {
+		a.arena.List(a.arena.IntLit(int64(i)), types.MaybeEmpty)
+	}
+	t := a.arena.Null()
+	for range levels {
+		t = a.arena.List(t, types.MaybeEmpty)
+	}
+	return a.arrayDepth(t)
 }
