@@ -515,3 +515,5 @@ psalm vendor/guzzlehttp/guzzle/src/Handler/CurlMultiHandler.php 216 MixedArgumen
 psalm vendor/guzzlehttp/guzzle/src/Handler/CurlMultiHandler.php 224 MixedArgumentTypeCoercion handleroptions.php
 psalm vendor/symfony/routing/Matcher/Dumper/CompiledUrlMatcherDumper.php 149 MixedArgumentTypeCoercion exportedroutes.php
 psalm vendor/symfony/routing/Matcher/Dumper/CompiledUrlMatcherDumper.php 161 MixedArgumentTypeCoercion exportedroutes.php
+psalm vendor/symfony/console/Command/InvokableCommand.php 258 InvalidOperand mappedinteractions.php
+psalm vendor/symfony/console/Command/InvokableCommand.php 258 PropertyTypeCoercion mappedinteractions.php
