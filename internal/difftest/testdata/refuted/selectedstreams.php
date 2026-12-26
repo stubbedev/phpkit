@@ -3,9 +3,10 @@
 use Symfony\Component\Process\Pipes\UnixPipes;
 
 $written = static function (bool $full, mixed $input): ?array {
-    [$near, $far] = stream_socket_pair(STREAM_PF_UNIX, STREAM_SOCK_STREAM, 0);
+    [$near, $far] = stream_socket_pair(PHP_OS_FAMILY === 'Windows' ? STREAM_PF_INET : STREAM_PF_UNIX, STREAM_SOCK_STREAM, 0);
     stream_set_blocking($near, false);
-    while ($full && @fwrite($near, str_repeat('a', 65536))) {
+    for ($refused = 0; $full && $refused < 20; usleep(1000)) {
+        $refused = @fwrite($near, str_repeat('a', 65536)) ? 0 : $refused + 1;
     }
     $pipes = new UnixPipes(null, false, $input, false);
     $pipes->pipes = [$near];
