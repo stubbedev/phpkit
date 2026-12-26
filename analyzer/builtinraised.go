@@ -365,19 +365,19 @@ func (a *Analyzer) raisedByCalled(d declared, args []argument, at ast.Span) {
 	switch {
 	case !a.cb.Builtin(d.member.File()):
 	case d.kind == FunctionCall:
-		a.raised(subject{name: d.member.Name()}, args, at)
+		a.raised(subject{name: d.member.Name()}, a.thrownCall(d.member, args), at)
 	default:
 		a.raisedByMethod(d.look, args, at)
 	}
 }
 
 func (a *Analyzer) raisedByMethod(look codex.Lookup, args []argument, at ast.Span) {
-	a.raised(subject{class: look.Declaring().Name(), name: look.Name()}, args, at)
+	a.raised(subject{class: look.Declaring().Name(), name: look.Name()}, a.thrownCall(look.Member(), args), at)
 }
 
-func (a *Analyzer) raised(by subject, args []argument, at ast.Span) {
+func (a *Analyzer) raised(by subject, c thrownCall, at ast.Span) {
 	if a.reports(raisedCodes) {
-		a.eachRaised(by, thrownCall{from: a, args: args}, func(raised types.Type) { a.raises(raised, by, at) })
+		a.eachRaised(by, c, func(raised types.Type) { a.raises(raised, by, at) })
 	}
 }
 

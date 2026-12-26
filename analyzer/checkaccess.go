@@ -271,7 +271,7 @@ var namedArgumentCodes = codes(InvalidNamedArgument, MissingArgument, SkippedArg
 
 func callsByName(c callee, pairs []pairing, args []argument) bool {
 	return !slices.ContainsFunc(c.params, func(p parameter) bool { return p.name == token.TextNone }) &&
-		(slices.ContainsFunc(args, func(arg argument) bool { return arg.name != token.TextNone || unpacksNames(arg) }) ||
+		(slices.ContainsFunc(args, func(arg argument) bool { return arg.named() || unpacksNames(arg) }) ||
 			slices.ContainsFunc(pairs, func(m pairing) bool { return m.arg.name != token.TextNone }))
 }
 

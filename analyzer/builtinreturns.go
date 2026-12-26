@@ -11,6 +11,8 @@ import (
 	"unicode/utf8"
 
 	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
@@ -250,41 +252,53 @@ func (builtinReturning) ReturnType(c Call) (types.Type, bool) {
 }
 
 func (c Call) inParameterOrder() (Call, bool) {
-	first := slices.IndexFunc(c.args, func(arg argument) bool { return arg.name != token.TextNone })
-	if first < 0 {
+	if !slices.ContainsFunc(c.args, argument.named) {
 		return c, true
 	}
 	fn, ok := c.from.cb.Function(c.Callee.Name)
-	if !ok || slices.ContainsFunc(c.args, func(arg argument) bool { return arg.unpack }) {
+	if !ok {
 		return c, false
 	}
-	for first < min(len(c.args), fn.NumParams()) && c.args[first].name == fn.Param(first).Name() {
-		first++
+	args, bound, ok := c.from.inParameterOrder(fn, c.args)
+	if !ok {
+		return c, false
 	}
-	left := len(c.args) - first
-	if left == 0 {
-		return c, true
-	}
-	given, givenTypes := c.args[first:], c.Args[first:]
-	args, typed := slices.Clone(c.args[:first]), slices.Clone(c.Args[:first])
-	for i := first; left > 0; i++ {
-		if i == fn.NumParams() {
-			return c, false
+	typed := make([]types.Type, len(args))
+	for i, at := range bound {
+		if typed[i] = args[i].typ; at != unboundArgument {
+			typed[i] = c.Args[at]
 		}
-		p := fn.Param(i)
-		if at := slices.IndexFunc(given, func(arg argument) bool { return arg.name == p.Name() }); at >= 0 {
-			args, typed = append(args, given[at]), append(typed, givenTypes[at])
-			left--
-			continue
-		}
-		if p.Default().IsNil() {
-			return c, false
-		}
-		def := c.from.expand(c.Arena.Import(p.Default()))
-		args, typed = append(args, argument{valued: certain(def)}), append(typed, def)
 	}
 	c.args, c.Args, c.Names = args, typed, nil
 	return c, true
+}
+
+func (arg argument) named() bool { return arg.name != token.TextNone }
+
+func (a *Analyzer) inParameterOrder(m codex.Member, args []argument) (ordered []argument, bound []int, ok bool) {
+	if spreads(args) {
+		return nil, nil, false
+	}
+	if bound, ok = boundArguments(nil, m, args); !ok {
+		return nil, nil, false
+	}
+	ordered = make([]argument, len(bound))
+	for i, at := range bound {
+		if at != unboundArgument {
+			if args[at].named() && m.Param(i).Flags()&symbols.Variadic != 0 {
+				return nil, nil, false
+			}
+			ordered[i] = args[at]
+			ordered[i].name = token.TextNone
+			continue
+		}
+		def := m.Param(i).Default()
+		if def.IsNil() {
+			return nil, nil, false
+		}
+		ordered[i] = argument{valued: certain(a.expand(a.arena.Import(def)))}
+	}
+	return ordered, bound, true
 }
 
 func (c Call) position(arg argument) int {

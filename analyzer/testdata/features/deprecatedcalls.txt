@@ -62,6 +62,7 @@
 100:9 [7.4, 8.0] too-many-arguments hash expects at most 3 arguments, 4 given
 100:9 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] unused-pure-result calling hash on its own has no effect: it is pure and its result is not used
 101:9 [8.4, 8.5, 8.6] deprecated-usage hash() with a seed that is not an int is deprecated
+101:9 [8.1, 8.2, 8.3, 8.4, 8.5, 8.6] unused-pure-result calling hash on its own has no effect: it is pure and its result is not used
 101:29 [7.4, 8.0] invalid-named-argument hash has no parameter $options
 102:9 [7.4, 8.0] too-many-arguments hash expects at most 3 arguments, 4 given
 102:9 [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6] unused-pure-result calling hash on its own has no effect: it is pure and its result is not used

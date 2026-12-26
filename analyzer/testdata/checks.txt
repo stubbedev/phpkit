@@ -228,6 +228,7 @@ castable.php:43:5 uncastable-array-values argument #1 of sort expects an array o
 castable.php:44:5 uncastable-array-values argument #1 of sort expects an array of values castable to string and float, list<stdClass> given
 castable.php:48:10 uncastable-array-values argument #2 of implode expects an array of values castable to string, list<stdClass> given
 castable.php:49:10 uncastable-array-values argument #2 of implode expects an array of values castable to string, list<stdClass> given
+castable.php:50:5 unused-pure-result calling array_combine on its own has no effect: it is pure and its result is not used
 castable.php:50:35 invalid-argument argument $keys of array_combine expects array<int|string>, list<stdClass> given
 castable.php:50:5 uncastable-array-values argument #1 of array_combine expects an array of values castable to string, list<stdClass> given
 castable.php:51:5 unused-pure-result calling array_intersect on its own has no effect: it is pure and its result is not used
@@ -674,6 +675,7 @@ filtercallbacks.php:37:5 unused-pure-result calling filter_var on its own has no
 filtercallbacks.php:38:5 unused-pure-result calling filter_var on its own has no effect: it is pure and its result is not used
 filtercallbacks.php:39:5 unused-pure-result calling filter_var on its own has no effect: it is pure and its result is not used
 filtercallbacks.php:40:5 unused-pure-result calling filter_var on its own has no effect: it is pure and its result is not used
+filtercallbacks.php:41:5 unused-pure-result calling filter_var on its own has no effect: it is pure and its result is not used
 filtercallbacks.php:42:5 unused-pure-result calling filter_var on its own has no effect: it is pure and its result is not used
 filtercallbacks.php:43:5 unused-pure-result calling filter_var_array on its own has no effect: it is pure and its result is not used
 generictags.php:25:3 mismatching-docblock-constant-type constant Checks\GenericTags\Tags::A has the value 1, which its documented type Checks\GenericTags\Plain<int> does not cover
@@ -1082,6 +1084,10 @@ missingparents.php:22:5 missing-parameter-type Checks\MissingParents\Alone::eith
 missingparents.php:20:26 outside-class-scope parent is used in Checks\MissingParents\Alone, which does not extend a class
 missingparents.php:22:34 outside-class-scope parent is used in Checks\MissingParents\Alone, which does not extend a class
 missingparents.php:25:7 trait-unused trait Checks\MissingParents\Shared is used by no analysed class, so its methods are not analysed
+namedfilters.php:7:5 unused-pure-result calling filter_var on its own has no effect: it is pure and its result is not used
+namedfilters.php:8:5 unused-pure-result calling filter_var on its own has no effect: it is pure and its result is not used
+namedfilters.php:9:5 unused-pure-result calling filter_var on its own has no effect: it is pure and its result is not used
+namedfilters.php:10:5 unused-pure-result calling filter_input on its own has no effect: it is pure and its result is not used
 narrowedtemplates.php:51:14 invalid-argument argument $given of NarrowedTemplates\text expects string, T&ArrayObject given
 narrowedtemplates.php:52:17 invalid-argument argument $given of NarrowedTemplates\numbers expects array<int>, T&ArrayObject given
 narrowedtemplates.php:55:19 possibly-invalid-argument argument $given of NarrowedTemplates\countable expects Countable, (T&SplObjectStorage)|(T&stdClass) given

@@ -375,7 +375,7 @@ func (a *Analyzer) constructorThrows(n ast.New, k codex.Class, ctor codex.Lookup
 	case a.invokesCallback(codex.ConstructorArgs(n), declared{member: m}):
 		a.throwsAnything()
 	case a.cb.Builtin(m.File()) && extended:
-		a.extensionThrows(throws, thrownCall{from: a, args: args}, n.Span())
+		a.extensionThrows(throws, a.thrownCall(m, args), n.Span())
 	case tagged(documented):
 		a.declaredThrows(documented, n.Span())
 	case n.Expr().ID() != a.flow.throwing || !k.Extends(token.TextThrowable):

@@ -3150,7 +3150,7 @@ func (a *Analyzer) construct(n ast.New, k codex.Class, late types.Late, property
 	var binds []bound
 	if !hasCtor {
 		if _, limited := codex.Accepting(k.Name(), token.TextConstructor); limited {
-			a.raised(subject{class: k.Name(), name: token.TextConstructor}, args, n.Span())
+			a.raised(subject{class: k.Name(), name: token.TextConstructor}, thrownCall{from: a, args: args}, n.Span())
 			a.throwsAnything()
 		} else if late == types.Exact {
 			a.flow.escaped = n.ID()

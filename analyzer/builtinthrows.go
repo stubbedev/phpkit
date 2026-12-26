@@ -90,8 +90,9 @@ var builtinThrows = map[string]builtinThrow{
 }
 
 func (a *Analyzer) builtinFunctionThrows(fn codex.Member, args []argument, at ast.Span) {
-	a.raised(subject{name: fn.Name()}, args, at)
-	switch thrown, origin, known := a.thrownByBuiltin(fn, thrownCall{from: a, args: args}); {
+	c := a.thrownCall(fn, args)
+	a.raised(subject{name: fn.Name()}, c, at)
+	switch thrown, origin, known := a.thrownByBuiltin(fn, c); {
 	case !thrown.IsNil():
 		a.throwsType(thrown, origin, at)
 	case !known && (len(args) > 0 || requiredParams(fn) > 0):
@@ -136,9 +137,18 @@ func requiredParams(fn codex.Member) int {
 
 func (c thrownCall) since(v token.Version) bool { return c.from.cb.Version() >= v }
 
+func (a *Analyzer) thrownCall(m codex.Member, args []argument) thrownCall {
+	if slices.ContainsFunc(args, argument.named) {
+		if ordered, _, ok := a.inParameterOrder(m, args); ok {
+			args = ordered
+		}
+	}
+	return thrownCall{from: a, args: args}
+}
+
 func (c thrownCall) spread() bool {
 	for _, arg := range c.args {
-		if arg.unpack || arg.name != token.TextNone {
+		if arg.unpack || arg.named() {
 			return true
 		}
 	}
@@ -629,11 +639,12 @@ var reflectionInvokers = [...]signatureKey{
 
 func (a *Analyzer) builtinMethodThrows(look codex.Lookup, args []argument, at ast.Span) {
 	a.raisedByMethod(look, args, at)
-	if (thrownCall{from: a, args: args}).passes(safeMemberCall(look)) {
+	c := a.thrownCall(look.Member(), args)
+	if c.passes(safeMemberCall(look)) {
 		return
 	}
 	if throws, ok := builtinMemberThrow(look); ok {
-		a.extensionThrows(throws, thrownCall{from: a, args: args}, at)
+		a.extensionThrows(throws, c, at)
 		return
 	}
 	if slices.Contains(reflectionInvokers[:], signatureKey{look.Declaring().Name(), look.Name()}) {

@@ -171,7 +171,7 @@ func (c boundCall) release() { c.from.boundBuf = c.from.boundBuf[:len(c.from.bou
 func boundArguments(bound []int, fn codex.Member, args []argument) ([]int, bool) {
 	for i, arg := range args {
 		at := i
-		if arg.name != token.TextNone {
+		if arg.named() {
 			j, ok := paramPosition(fn, arg.name)
 			if !ok {
 				return nil, false

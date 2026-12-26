@@ -937,6 +937,9 @@ mongonullbytes.php:11:45 missing-throws-docblock MongoNullBytes\pattern can thro
 mongonullbytes.php:12:43 missing-throws-docblock MongoNullBytes\flags can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
 mongonullbytes.php:13:49 missing-throws-docblock MongoNullBytes\script can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
 mongonullbytes.php:14:36 missing-throws-docblock MongoNullBytes\logged can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+namedarguments.php:10:48 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+namedarguments.php:11:47 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+namedarguments.php:12:57 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 namedkeepers.php:40:5 invalid-return-statement NamedKeepers\byText returns mixed, declared int
 namedkeepers.php:48:5 invalid-return-statement NamedKeepers\byPair returns mixed, declared int
 namedkeepers.php:56:5 invalid-return-statement NamedKeepers\byObject returns mixed, declared int
@@ -1328,7 +1331,6 @@ splittexts.php:11:80 unproven-offset nothing shows that the offset 1 exists on n
 splittexts.php:12:82 unproven-offset nothing shows that the offset 0 exists on list<string>
 splittexts.php:12:82 unproven-offset nothing shows that the offset 1 exists on list<string>
 splittexts.php:13:90 unproven-offset nothing shows that the offset 1 exists on non-empty-list<string>
-splittexts.php:14:92 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 splittexts.php:17:117 unproven-offset nothing shows that the offset 1 exists on non-empty-list<string>
 spreadarguments.php:6:41 unproven-call nothing shows that SpreadArguments\two accepts these arguments
 spreadarguments.php:8:42 unproven-call nothing shows that SpreadArguments\two accepts these arguments
