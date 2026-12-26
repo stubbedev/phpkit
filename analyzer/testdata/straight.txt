@@ -32,6 +32,15 @@ catches `<?php function g(int $n): void {} function f(int $n): int { try { g($n)
 declaredcatches `<?php /* repeated */ function g(int $n): void {} function f(int $n): int { try { g($n); return 0; } /* repeated */ return $n; }` `class E@ extends Exception {}/* repeated */catch (E@ $e) { $n = @; }` classes 1 -
 thrownandcaught `<?php /* repeated */ /** @throws E1 @throws E2 */ function g(int $n): void {} function f(int $n): int { try { g($n); return 0; } /* repeated */ return $n; }` `class E@ extends Exception {}/* repeated */catch (E@ $e) { $n = @; }` classes 1 -
 finallycatches `<?php /* repeated */ function g(int $n): void {} function f(int $n): int { try { g($n); $n = 0; } /* repeated */ finally { g($n); } return $n; }` `class E@ extends Exception {}/* repeated */catch (E@ $e) { $n = @; }` classes 1 -
+matcharms `<?php function f(int $n): int { return match ($n) { /* repeated */ default => 0 }; }` `@ => $n + @,` names 1 -
+matchstrings `<?php function f(string $s): int { return match ($s) { /* repeated */ default => 0 }; }` `'k@' => @,` names 1 -
+matchconditions `<?php function f(int $n, int $m): int { return match (true) { /* repeated */ default => 0 }; }` `$n === @ => $m + @,` names 1 -
+matchassigns `<?php function f(int $n, int $m): int { $v = match ($n) { /* repeated */ default => 0 }; return $v + $m; }` `@ => $m = @,` names 1 -
+matchcases `<?php enum E: int { /* repeated */ } function f(E $e): int { return match ($e) { /* repeated */ }; }` `case C@ = @;/* repeated */E::C@ => @,` names 1 -
+matchclasses `<?php /* repeated */ function f(object $o): int { return match ($o::class) { /* repeated */ default => 0 }; }` `final class C@ {}/* repeated */C@::class => @,` names 1 -
+matchmany `<?php function f(int $n): int { return match ($n) { /* repeated */ 0 => 1, default => 0 }; }` `@,` names 1 -
+matchgaps `<?php function f(int $n): int { return match ($n) { /* repeated */ default => 0 }; }` `@0 => $n + @,` names 1 -
+matchmixed `<?php function f(mixed $m): int { return match ($m) { /* repeated */ default => 0 }; }` `@0 => @, 'k@' => @,` names 1 -
 switchgaps `<?php function f(int $n): int { switch ($n) { /* repeated */ default: return 0; } }` `case @0: return $n + @;` names 1 types
 switchmixed `<?php function f(mixed $m): int { switch ($m) { /* repeated */ default: return 0; } }` `case @0: return @; case 'k@': return @;` types 50 -
 returnsgaps `<?php function f(int $n): int { /* repeated */ return 0; }` `if ($n === @0) { return @; }` names 1 types

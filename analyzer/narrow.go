@@ -8,7 +8,6 @@ import (
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/phpdoc"
-	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
@@ -1562,18 +1561,11 @@ func (a *Analyzer) narrowKind(probe, other ast.Expr, s *scope, positive bool) bo
 		}
 		t = build(a.arena)
 	case of == probeClass && constantText(value):
-		class := value.Literal()
-		if value.Kind() == types.KindClassStringLit {
-			class = value.Class()
-		}
-		k, exists := a.classNamed(class)
-		if !exists {
+		k, exists := a.classNamed(nameIn(value))
+		if !exists || !positive && !final(k.Decl()) {
 			return true
 		}
 		t = a.arena.Named(k.Name(), types.Exact)
-		if !positive && k.Decl().Flags()&symbols.Final == 0 {
-			return true
-		}
 	default:
 		return true
 	}

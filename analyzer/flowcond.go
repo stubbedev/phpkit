@@ -1222,6 +1222,13 @@ func constantText(t types.Type) bool {
 	return t.Kind() == types.KindStringLit || t.Kind() == types.KindClassStringLit
 }
 
+func nameIn(text types.Type) string {
+	if text.Kind() == types.KindClassStringLit {
+		return text.Class()
+	}
+	return text.Literal()
+}
+
 func (a *Analyzer) assignmentDecides(as ast.Assign, relation types.Truth, s *scope) bool {
 	if as.Op() != token.Equals {
 		return true

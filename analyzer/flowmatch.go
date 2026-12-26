@@ -17,6 +17,7 @@ type matching struct {
 	settled    bool
 	exhausted  bool
 	natively   coverage
+	postponed  postponed
 }
 
 type coverage struct {
@@ -37,8 +38,10 @@ type armReach struct {
 func (a *Analyzer) match(m ast.Match, s *scope) types.Type {
 	subject := a.evaluate(m.Subject(), s)
 	matched := matching{subject: m.Subject(), whole: subject.typ, remaining: subject.each(a.namingFinals), conditions: subject.typ.Kind() == types.KindTrue}
-	rest, after := a.clone(s), a.clone(s)
-	after.exited = true
+	matched.postponed = a.postponing(&matched)
+	rest, unmatched := a.clone(s), a.clone(s)
+	unmatched.exited = true
+	joined := a.pile(nil, unmatched)
 	last, silent := a.flow.last, a.silent
 	mark, nativeMark := len(a.typeBuf), len(a.nativeBuf)
 	var overflows overflow
@@ -62,9 +65,10 @@ func (a *Analyzer) match(m ast.Match, s *scope) types.Type {
 			overflows |= body.overflows & overflowsNatively
 		}
 		branch.exited = branch.exited || body.typ.Kind() == types.KindNever && ends(arm.Body())
-		a.absorb(after, branch)
-		a.release(branch)
+		joined = a.pile(joined, branch)
 	}
+	a.dropPostponed(&matched.postponed)
+	after := a.unpile(joined)
 	switch {
 	case !matched.exhausted:
 		a.absorb(after, s)
@@ -98,6 +102,7 @@ func (a *Analyzer) armsType(arms []types.Type) types.Type {
 
 func (a *Analyzer) armTaken(m *matching, conds ast.Nodes[ast.Expr], rest *scope, last bool) (*scope, armReach) {
 	if conds.Len() == 0 {
+		a.takePostponed(m, rest)
 		taken := armReach{documented: true, natively: !m.natively.settled}
 		m.exhausted, m.natively.exhausted = true, true
 		return a.clone(rest), taken
@@ -108,23 +113,36 @@ func (a *Analyzer) armTaken(m *matching, conds ast.Nodes[ast.Expr], rest *scope,
 		if last {
 			a.flow.last = cond.ID()
 		}
+		later := m.postponed.possible && constantCase(cond)
+		if !later {
+			a.takePostponed(m, rest)
+		}
 		v := a.evaluate(cond, rest)
+		if later = later && a.postpone(m, v); !later {
+			a.takePostponed(m, rest)
+		}
 		a.maskAmbiguity(m.subject, m.whole, v.typ, true, cond.Span(), rest)
 		d := a.armTruth(m, cond, v, rest)
 		next := a.clone(rest)
-		if m.conditions {
+		switch {
+		case m.conditions:
 			untracked := a.untrackedItems(cond, rest, branching)
 			a.narrow(cond, next, true)
 			a.narrow(cond, rest, false)
 			a.forgetUntracked(untracked, next, rest)
-		} else {
+		case later:
+			a.narrowIdentity(m.subject, cond, next, true)
+			a.narrowReleasesTo(m.subject, cond, next, true, true)
+		default:
 			a.narrowIdentity(m.subject, cond, next, true)
 			a.sizeMatched(m.subject, v.typ, next)
 			a.narrowIdentity(m.subject, cond, rest, false)
 			a.narrowReleasesTo(m.subject, cond, next, true, true)
 			a.narrowReleasesTo(m.subject, cond, rest, true, false)
 		}
-		m.remaining = a.remainingAfter(m.remaining, v)
+		if !later {
+			m.remaining = a.remainingAfter(m.remaining, v)
+		}
 		taken.documented = taken.documented || d.truth != types.AlwaysFalsy && !m.settled
 		taken.natively = taken.natively || d.natively != types.AlwaysFalsy && !m.natively.settled
 		m.settled = m.settled || d.truth == types.AlwaysTruthy
@@ -142,15 +160,22 @@ func (a *Analyzer) armTaken(m *matching, conds ast.Nodes[ast.Expr], rest *scope,
 
 func (a *Analyzer) remainingAfter(remaining, matched valued) valued {
 	left := remaining.with(matched, func(t, value types.Type) types.Type {
-		if value.IsNil() || !constantValue(value) || !settled(t) && t.Kind() != types.KindMixed {
+		if value.IsNil() || !constantValue(value) {
 			return t
 		}
-		return a.check.Subtract(a.arena, t, value, &a.cases)
+		return a.leftOf(t, value)
 	})
 	if matched.native.IsNil() {
 		left.native = remaining.native
 	}
 	return left
+}
+
+func (a *Analyzer) leftOf(t, removed types.Type) types.Type {
+	if !settled(t) && t.Kind() != types.KindMixed {
+		return t
+	}
+	return a.check.Subtract(a.arena, t, removed, &a.cases)
 }
 
 func (a *Analyzer) armTruth(m *matching, cond ast.Expr, v valued, rest *scope) decision {
@@ -233,6 +258,8 @@ func (a *Analyzer) unmatched(m ast.Match, mark int) (types.Type, bool) {
 		return types.Type{}, false
 	}
 	remaining = a.namingFinals(remaining)
+	from := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:from] }()
 	for _, arm := range m.Arms().All() {
 		for _, cond := range arm.Conds().All() {
 			t, ok := a.evaluatedType(cond, mark)
@@ -240,11 +267,14 @@ func (a *Analyzer) unmatched(m ast.Match, mark int) (types.Type, bool) {
 				return types.Type{}, false
 			}
 			if constantValue(t) {
-				remaining = a.check.Subtract(a.arena, remaining, t, &a.cases)
+				a.typeBuf = append(a.typeBuf, t)
 			}
 		}
 	}
-	return remaining, true
+	if len(a.typeBuf) == from {
+		return remaining, true
+	}
+	return a.check.Subtract(a.arena, remaining, a.arena.UnionExactly(a.typeBuf[from:]...), &a.cases), true
 }
 
 // namingFinals spells out the class strings that can only be the names of final
