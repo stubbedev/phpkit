@@ -374,12 +374,12 @@ func (a *Analyzer) callsRebound(e ast.Expr) bool {
 		return false
 	}
 	var name ast.Expr
-	rebinding := methodBind
+	rebinding := token.TextBind
 	switch callee := call.Callee(); callee.Kind() {
 	case ast.KindStaticCall:
 		name = ast.Narrow[ast.StaticCall](callee).Name()
 	case ast.KindMethodCall:
-		name, rebinding = ast.Narrow[ast.MethodCall](callee).Name(), methodBindTo
+		name, rebinding = ast.Narrow[ast.MethodCall](callee).Name(), token.TextBindTo
 	default:
 		return false
 	}

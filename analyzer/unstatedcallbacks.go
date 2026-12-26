@@ -29,7 +29,7 @@ var callsNothing = map[builtinMethod]bool{
 	{name: functionIteratorApply}:            true,
 
 	{name: functionOpcacheJITBlacklist}:               true,
-	{token.TextClosure, methodBind}:                   true,
+	{token.TextClosure, token.TextBind}:               true,
 	{token.TextClosure, methodFromCallable}:           true,
 	{token.TextReflectionFunc, token.TextConstructor}: true,
 }

@@ -292,6 +292,7 @@ type records struct {
 	bodies      []bodyRecord
 	fnAliases   []functionAliasRecord
 	strictTypes bool
+	movedNames  uint32
 }
 
 type section[T any] list
@@ -334,6 +335,7 @@ type File struct {
 	version     token.Version
 	mode        lexer.Mode
 	strictTypes bool
+	movedNames  uint32
 }
 
 func (f *File) templates() []templateRecord { return f.sections.templates.of(f.body) }
@@ -381,6 +383,7 @@ func (f *File) records() records {
 		bodies:      f.bodies,
 		fnAliases:   f.fnAliases(),
 		strictTypes: f.strictTypes,
+		movedNames:  f.movedNames,
 	}
 }
 
@@ -430,6 +433,12 @@ func (f *File) Arena() *types.Arena { return &f.arena }
 func (f *File) Path() string { return f.path }
 
 func (f *File) StrictTypes() bool { return f.strictTypes }
+
+// MovedNames are the members that closures of the file write, call or hand to a
+// call and that may be those of any class, as the closures may be bound to it.
+func (f *File) MovedNames() iter.Seq[string] {
+	return f.nameList(list{first: f.sections.names.count - f.movedNames, count: f.movedNames})
+}
 
 func (f *File) Classes() iter.Seq[ClassLike] {
 	return func(yield func(ClassLike) bool) {

@@ -8,9 +8,6 @@ import (
 )
 
 const (
-	methodBind         = "bind"
-	methodBindTo       = "bindTo"
-	methodClosureCall  = "call"
 	methodFromCallable = "fromCallable"
 )
 
@@ -18,17 +15,17 @@ type closureReturning struct{}
 
 func (closureReturning) Callees() []Callee {
 	return []Callee{
-		{Class: token.TextClosure, Name: methodBind},
-		{Class: token.TextClosure, Name: methodBindTo},
-		{Class: token.TextClosure, Name: methodClosureCall},
+		{Class: token.TextClosure, Name: token.TextBind},
+		{Class: token.TextClosure, Name: token.TextBindTo},
+		{Class: token.TextClosure, Name: token.TextCallClosure},
 	}
 }
 
 func (closureReturning) ReturnType(c Call) (types.Type, bool) {
 	switch c.Callee.Name {
-	case methodClosureCall:
+	case token.TextCallClosure:
 		return c.Receiver.Return(), c.Receiver.Kind() == types.KindCallable && c.Receiver.HasSignature()
-	case methodBindTo:
+	case token.TextBindTo:
 		return c.rebound(c.Receiver, 0)
 	}
 	if len(c.Args) == 0 {
@@ -62,9 +59,9 @@ func (closureScopeChecking) Callees() []Callee { return closureReturning{}.Calle
 func (closureScopeChecking) CheckCall(c Call) {
 	at := bindScopeArg
 	switch c.Callee.Name {
-	case methodClosureCall:
+	case token.TextCallClosure:
 		at = 0
-	case methodBindTo:
+	case token.TextBindTo:
 		at = bindScopeArg - 1
 	}
 	if scope, ok := c.arg(at); ok && !c.from.allOf(scope, c.from.bindableScope) {

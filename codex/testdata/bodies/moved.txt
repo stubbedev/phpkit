@@ -1,0 +1,16 @@
+moved closures reach [written offset taken keyed passed removed chained called named nested static outside]
+Binds::bind
+  writes: []
+  calls: []
+  lambda writes: [written offset taken keyed removed]
+  lambda calls: [chained called named nested]
+  parent calls: []
+  lends: [passed]
+  writes unnamed properties
+Binds::plain
+  writes: [unmoved]
+  calls: []
+  lambda writes: []
+  lambda calls: []
+  parent calls: []
+  lends: []

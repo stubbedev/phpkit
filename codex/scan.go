@@ -83,6 +83,7 @@ type scanner struct {
 	spareMembers []memberRecord
 	items        []types.Type
 	moved        []movedParams
+	moving       moving
 }
 
 var scanners = sync.Pool{New: func() any {
@@ -166,6 +167,7 @@ func declaresStrictTypes(tree *ast.File, src string) bool {
 }
 
 func (s *scanner) finish(version token.Version, mode lexer.Mode) *File {
+	s.f.movedNames = s.movedNames()
 	l := layoutOf(&s.f, len(s.text), s.arena)
 	body := packed.Block(l.size())
 	pack(&s.f, s.text, s.arena, body)
@@ -183,6 +185,8 @@ func (s *scanner) release() {
 		signatures: s.f.signatures[:0], bodies: s.f.bodies[:0], fnAliases: s.f.fnAliases[:0],
 	}
 	s.text = s.text[:0]
+	clear(s.moving.closures)
+	s.moving = moving{closures: s.moving.closures[:0]}
 	s.base = base{classOrder: s.base.classOrder[:0], functionOrder: s.base.functionOrder[:0]}
 	s.clearScope()
 	scanners.Put(s)
@@ -194,6 +198,7 @@ func (s *scanner) clearScope() {
 
 func (s *scanner) node(n ast.Node) bool {
 	if decl, ok := symbols.ClassDeclOf(n); ok {
+		s.moving.classEnd = max(s.moving.classEnd, decl.Span.End)
 		if !decl.Name.IsNil() {
 			s.class(decl, names.NameOf(s.names, decl.Name, s.src), decl.Name.Span())
 		}
@@ -211,6 +216,12 @@ func (s *scanner) node(n ast.Node) bool {
 		s.constants(ast.Narrow[ast.Const](n))
 	case ast.KindCall:
 		s.define(ast.Narrow[ast.Call](n))
+	case ast.KindStaticCall:
+		s.moving.binds = s.moving.binds || nameIs(ast.Narrow[ast.StaticCall](n).Name(), s.src, token.TextBind)
+	case ast.KindMethodCall:
+		s.moving.binds = s.moving.binds || nameIs(ast.Narrow[ast.MethodCall](n).Name(), s.src, token.TextBindTo, token.TextCallClosure)
+	case ast.KindClosure, ast.KindArrowFunction:
+		s.moving.closure(n)
 	}
 	return true
 }

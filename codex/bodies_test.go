@@ -18,6 +18,7 @@ import (
 const (
 	bodiesGlob   = "testdata/bodies/*.php"
 	lineBody     = "%s::%s"
+	lineMoved    = "moved closures reach %v"
 	lineNames    = indent + "%s: %v"
 	bodyWrites   = "writes"
 	bodyCalls    = "calls"
@@ -50,6 +51,9 @@ func TestBodies(t *testing.T) {
 
 func describeBodies(f *codex.File) description {
 	var d description
+	if moved := slices.Collect(f.MovedNames()); len(moved) > 0 {
+		d.add(lineMoved, moved)
+	}
 	for c := range f.Classes() {
 		for m := range c.Members() {
 			if m.Kind() != symbols.Method {

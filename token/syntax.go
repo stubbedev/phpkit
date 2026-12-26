@@ -297,6 +297,9 @@ const (
 const (
 	TextStdClass                  = "stdClass"
 	TextClosure                   = "Closure"
+	TextBind                      = "bind"
+	TextBindTo                    = "bindTo"
+	TextCallClosure               = "call"
 	TextTraversable               = "Traversable"
 	TextIterator                  = "Iterator"
 	TextFilterIterator            = "FilterIterator"

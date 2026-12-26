@@ -436,7 +436,7 @@ func (a *Analyzer) frameCalled(m ast.MethodCall, s *scope) {
 	if !isLambda(m.Object()) || m.Args().Args().Len() == 0 {
 		return
 	}
-	if name, ok := codex.MemberName(m.Name(), a.src.Text); ok && strings.EqualFold(name, methodClosureCall) {
+	if name, ok := codex.MemberName(m.Name(), a.src.Text); ok && strings.EqualFold(name, token.TextCallClosure) {
 		a.frameThis(a.quietly(m.Args().Args().At(0).Value(), s).typ)
 	}
 }
@@ -476,7 +476,7 @@ const (
 )
 
 func (a *Analyzer) closureBinding(d declared, i int, args []argument) (types.Type, codex.Class, bool) {
-	if i != 0 || d.kind != StaticCall || !strings.EqualFold(d.class.Name(), token.TextClosure) || !strings.EqualFold(d.name, methodBind) || len(args) <= bindThisArg {
+	if i != 0 || d.kind != StaticCall || !strings.EqualFold(d.class.Name(), token.TextClosure) || !strings.EqualFold(d.name, token.TextBind) || len(args) <= bindThisArg {
 		return types.Type{}, codex.Class{}, false
 	}
 	this := args[bindThisArg].typ
