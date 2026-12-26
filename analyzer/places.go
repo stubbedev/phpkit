@@ -10,8 +10,9 @@ import (
 const indexedSteps = 4
 
 // eachPlace visits the places a name reads: every variable, static member and
-// class in it, and what each of the first steps from there leads to.
-func eachPlace(name string, visit func(place string)) {
+// class in it, and what each of the first steps from there leads to. The rest is
+// what the name has behind the place.
+func eachPlace(name string, visit func(place, rest string)) {
 	eachStep(name, classNameEnd(name, 0), visit)
 	for at := 0; at < len(name); at++ {
 		switch {
@@ -30,13 +31,13 @@ func eachPlace(name string, visit func(place string)) {
 
 // readPlace gives the longest indexed place at the start of a key.
 func readPlace(key string) (place string, ok bool) {
-	eachStep(key, classNameEnd(key, 0), func(step string) { place, ok = step, true })
+	eachStep(key, classNameEnd(key, 0), func(step, _ string) { place, ok = step, true })
 	return place, ok
 }
 
-func eachStep(name string, end int, visit func(place string)) {
+func eachStep(name string, end int, visit func(place, rest string)) {
 	for steps := 0; end > 0 && steps < indexedSteps; steps++ {
-		visit(name[:end])
+		visit(name[:end], name[end:])
 		next := stepEnd(name, end)
 		if next == end {
 			return

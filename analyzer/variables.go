@@ -374,24 +374,12 @@ func (x *variables) become(y *variables) {
 // readBy gives the paths a key may reach, and others, but not every item that
 // is kept.
 func (x *variables) readBy(key string, kept *keptItems, visit func(at int, v *variable)) {
-	if x.count(pathVariable) > scannedPaths {
-		if place, ok := x.names.place(key); ok {
-			x.readAt(place, kept, visit)
-			return
-		}
+	place, ok := x.placeRead(key)
+	if !ok {
+		x.eachPath(visit)
+		return
 	}
-	for i, v := range x.of(pathVariable) {
-		visit(i, v)
-	}
-}
-
-func (x *variables) readAt(place int, kept *keptItems, visit func(at int, v *variable)) {
-	held := func(at int) {
-		x.pool.visited++
-		if x.holds(at) && x.at(at).path {
-			visit(at, x.at(at))
-		}
-	}
+	held := x.heldPath(visit)
 	x.names.mentions.each(x.names.mentions.of(place), held)
 	if kept == nil {
 		x.names.items.each(x.names.items.of(place), held)
@@ -399,5 +387,38 @@ func (x *variables) readAt(place int, kept *keptItems, visit func(at int, v *var
 	}
 	for _, offset := range kept.written {
 		x.names.spellings(kept.container, offset, held)
+	}
+}
+
+// calledOn gives the paths that call something behind what a key reads, and others.
+func (x *variables) calledOn(key string, visit func(at int, v *variable)) {
+	if place, ok := x.placeRead(key); ok {
+		x.names.calls.each(x.names.calls.of(place), x.heldPath(visit))
+		return
+	}
+	x.eachPath(visit)
+}
+
+// placeRead gives the place a key reads where there are too many paths to look
+// at them all.
+func (x *variables) placeRead(key string) (int, bool) {
+	if x.count(pathVariable) <= scannedPaths {
+		return missing, false
+	}
+	return x.names.place(key)
+}
+
+func (x *variables) eachPath(visit func(at int, v *variable)) {
+	for i, v := range x.of(pathVariable) {
+		visit(i, v)
+	}
+}
+
+func (x *variables) heldPath(visit func(at int, v *variable)) func(at int) {
+	return func(at int) {
+		x.pool.visited++
+		if x.holds(at) && x.at(at).path {
+			visit(at, x.at(at))
+		}
 	}
 }

@@ -2,6 +2,7 @@ package analyzer
 
 import (
 	"hash/maphash"
+	"strings"
 
 	"github.com/stubbedev/phpkit/internal/packed"
 	"github.com/stubbedev/phpkit/token"
@@ -151,6 +152,7 @@ type nameTable struct {
 	places   numbering
 	mentions numberLists
 	items    numberLists
+	calls    numberLists
 	sources  numberLists
 	linked   numberLists
 }
@@ -164,6 +166,7 @@ func (t *nameTable) reset() {
 	t.places.reset()
 	t.mentions.reset()
 	t.items.reset()
+	t.calls.reset()
 	t.sources.reset()
 	t.linked.reset()
 	t.indexed = 0
@@ -176,7 +179,8 @@ func (t *nameTable) labelledKey(label, path string) []byte {
 }
 
 // place gives the number of the place a key reads, after which mentions and
-// items hold the names that read it. It is not ok for a key without a place.
+// items hold the names that read it, and calls those with a call behind it. It
+// is not ok for a key without a place.
 func (t *nameTable) place(key string) (int, bool) {
 	read, ok := readPlace(key)
 	if !ok {
@@ -184,11 +188,15 @@ func (t *nameTable) place(key string) (int, bool) {
 	}
 	for ; t.indexed < len(t.names); t.indexed++ {
 		name := t.names[t.indexed]
-		eachPlace(name, func(place string) {
+		eachPlace(name, func(place, rest string) {
+			at := t.places.number(place)
 			if _, item := itemOffset(name, place); item {
-				t.items.add(t.places.number(place), t.indexed)
+				t.items.add(at, t.indexed)
 			} else {
-				t.mentions.add(t.places.number(place), t.indexed)
+				t.mentions.add(at, t.indexed)
+			}
+			if strings.Contains(rest, token.TextLeftParen) {
+				t.calls.add(at, t.indexed)
 			}
 		})
 	}
@@ -211,7 +219,7 @@ func (t *nameTable) appendItem(item string) {
 func (t *nameTable) link(source string, linked int) {
 	at := t.number(source)
 	if t.linked.of(at).size == 0 {
-		eachPlace(source, func(place string) { t.sources.add(t.places.number(place), at) })
+		eachPlace(source, func(place, _ string) { t.sources.add(t.places.number(place), at) })
 	}
 	t.linked.add(at, linked)
 }

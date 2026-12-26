@@ -400,11 +400,15 @@ func (s *scope) dropPathsReading(key string, dropped func(name string) bool) {
 			kept = &s.kept[i]
 		}
 	}
-	s.vars.readBy(key, kept, func(at int, v *variable) {
+	s.vars.readBy(key, kept, s.dropping(dropped))
+}
+
+func (s *scope) dropping(dropped func(name string) bool) func(at int, v *variable) {
+	return func(at int, v *variable) {
 		if dropped(v.name) && !s.keeps(v.name) {
 			s.vars.remove(at)
 		}
-	})
+	}
 }
 
 func (s *scope) forgetRelated(forgotten func(key string) bool) {
@@ -424,9 +428,12 @@ func checksResource(key string) bool {
 func (s *scope) forgetStatics() { s.forgetWhere(readsStatic) }
 
 func (s *scope) forgetMethodResults(object string) {
-	s.forgetReached(object, func(key string) bool {
+	forgotten := func(key string) bool {
 		return pathUnder(key, object) && methodResult(key[len(object):]) || isExclusionKey(key) && indexedWhere(key, object, methodResult)
-	})
+	}
+	s.vars.calledOn(object, s.dropping(forgotten))
+	s.dropLinksReading(object, forgotten)
+	s.forgetRelated(forgotten)
 }
 
 func readsStatic(key string) bool {

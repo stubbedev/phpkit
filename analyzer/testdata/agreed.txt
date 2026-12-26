@@ -1185,6 +1185,17 @@ magicreturns.php:4:143 missing-iterable-value-type Agreed\Magicreturns\B::__unse
 magicreturns.php:4:185 missing-iterable-value-type Agreed\Magicreturns\B::__set_state has parameter $x with no value type in iterable type array
 magicreturns.php:5:87 missing-iterable-value-type Agreed\Magicreturns\C::__debugInfo return type with no value type in iterable type array
 magicreturns.php:5:146 missing-iterable-value-type Agreed\Magicreturns\C::__serialize return type with no value type in iterable type array
+manypaths.php:7:44 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 'on' given
+manypaths.php:7:85 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string|null given
+manypaths.php:7:112 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 1 given
+manypaths.php:9:52 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string|null given
+manypaths.php:9:76 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 1 given
+manypaths.php:11:120 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 'on' given
+manypaths.php:11:215 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string|null given
+manypaths.php:13:55 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 'on' given
+manypaths.php:13:109 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string|null given
+manypaths.php:15:67 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 'on' given
+manypaths.php:15:86 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string|null given
 maskedconstants.php:14:12 missing-property-type property Agreed\Maskedconstants\A::$p has no type
 maskedconstants.php:16:12 missing-property-type property Agreed\Maskedconstants\A::$q has no type
 maskedconstants.php:30:5 missing-parameter-type Agreed\Maskedconstants\A::f has parameter $a with no type
