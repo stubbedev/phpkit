@@ -145,7 +145,14 @@ type declared struct {
 	at       ast.Span
 	kind     CallKind
 	lambda   ast.Expr
+	exact    bool
 	ok       bool
+}
+
+func methodCalled(kind CallKind, k codex.Class, look codex.Lookup, receiver types.Type, at ast.Span) declared {
+	d := declared{member: look.Member(), look: look, class: k, receiver: receiver, name: look.Name(), at: at, kind: kind, ok: true}
+	d.exact = runsExactly(d) || receiver.Instance()
+	return d
 }
 
 func (a *Analyzer) declaredMethod(kind CallKind, k codex.Class, receiver types.Type, name string, at ast.Span) declared {
@@ -2455,7 +2462,7 @@ func (a *Analyzer) invokeFunction(fn codex.Member, params []parameter, args []ar
 
 func (a *Analyzer) functionCalled(fn codex.Member, params []parameter, args []argument, at ast.Span) Call {
 	a.noteCallee(Callee{Name: fn.Name()})
-	c := callee{subject: subject{name: fn.Name()}, params: params, returns: a.functionReturnType(fn), member: fn, extra: fn.Body()&codex.ReadsArguments != 0}
+	c := callee{subject: subject{name: fn.Name()}, params: params, returns: a.returnedBy(declared{member: fn, kind: FunctionCall, ok: true}), member: fn, extra: fn.Body()&codex.ReadsArguments != 0}
 	defer a.dropBinds(len(a.keptBinds))
 	t, binds := a.invoke(c, args, at)
 	call := Call{Kind: FunctionCall, Callee: Callee{Name: fn.Name()}, Returns: t}
@@ -4136,7 +4143,7 @@ func (a *Analyzer) callMethod(k codex.Class, receiver types.Type, x access) (typ
 	case ok:
 		a.nameCase(look.Name(), x.name, x.at)
 		a.impure(look.Member(), k, x.args, x.at)
-		return a.callLookup(kind, k, look, receiver, x.args, x.at), true
+		return a.callLookup(methodCalled(kind, k, look, receiver, x.at), x.args), true
 	case x.guarded:
 		return a.foundMethod(kind, accessOf(k, receiver, x.name), x.args, x.at), true
 	}
@@ -4235,15 +4242,16 @@ func (a *Analyzer) methodReferenced(k codex.Class, receiver types.Type, x access
 	return a.firstClass(), true
 }
 
-func (a *Analyzer) callLookup(kind CallKind, k codex.Class, look codex.Lookup, receiver types.Type, args []argument, at ast.Span) types.Type {
+func (a *Analyzer) callLookup(d declared, args []argument) types.Type {
+	kind, k, look, receiver, at := d.kind, d.class, d.look, d.receiver, d.at
 	a.noteCallee(Callee{Class: k.Name(), Name: look.Name()})
 	a.methodAccess(k, look, at)
 	a.memberUsed(k, look, at)
 	a.deprecatedMethodCall(kind, look, receiver, args, at)
 	a.deprecatedCallbacks(look.Member(), args)
-	params := a.retypedParams(declared{class: k, receiver: receiver, name: look.Name(), at: at, kind: kind}, a.lookupParams(k, look), args)
+	params := a.retypedParams(d, a.lookupParams(k, look), args)
 	c := callee{
-		subject: subject{class: k.Name(), name: look.Name()}, params: params, returns: a.memberType(look), member: look.Member(),
+		subject: subject{class: k.Name(), name: look.Name()}, params: params, returns: a.returnedBy(d), member: look.Member(),
 		receiver: receiver, class: k, extra: look.Member().Body()&codex.ReadsArguments != 0,
 	}
 	defer a.dropBinds(len(a.keptBinds))
@@ -4437,11 +4445,13 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 		return a.closureOfMethod(d)
 	}
 	a.impure(look.Member(), k, args, c.Span())
-	t := a.callLookup(StaticCall, k, look, receiver, args, c.Span())
+	ref, ok := codex.ClassOf(c.Class(), a.src)
+	d.exact = ok && (ref.Late == types.Exact || runsExactly(d))
+	t := a.callLookup(d, args)
 	if closure, ok := a.closureFromCallable(k, look, args); ok {
 		t = closure
 	}
-	if ref, ok := codex.ClassOf(c.Class(), a.src); ok && (ref.Late == types.Exact || runsExactly(d)) {
+	if d.exact {
 		t = a.exactReturn(c.Expr(), d, t)
 	}
 	if onThis {
@@ -4477,7 +4487,7 @@ func (a *Analyzer) staticCallNamed(c ast.StaticCall, target classTarget, named t
 		}
 		a.staticAccess(k, look, c.Span(), s)
 		a.impure(look.Member(), k, args, c.Span())
-		return a.callLookup(StaticCall, k, look, receiver, args, c.Span())
+		return a.callLookup(methodCalled(StaticCall, k, look, receiver, c.Span()), args)
 	})
 }
 

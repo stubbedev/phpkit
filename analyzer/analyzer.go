@@ -226,6 +226,8 @@ type Analyzer struct {
 	keptBinds        []bound
 	deferredUnrolls  int
 	rereads          rereads
+	extenders        []Extender
+	inferred         inferring
 }
 
 type function struct {
@@ -295,7 +297,7 @@ func New(cb *codex.Codebase, cfg Config) *Analyzer {
 		printfFormats: map[string]printfFormat{}, shapes: map[string]propertyShape{}, expanded: map[types.Type]types.Type{}, apart: map[typePair]types.Type{}, places: map[string]int{}, joinedPairs: map[[2]valued]valued{}, mirroredTypes: map[mirroring]types.Type{}, asserting: newAssertingCalls(), keysSeen: map[types.Type]ast.Span{}, manyKeysSeen: map[types.Type]ast.Span{}, keyPlaces: map[types.Type]int{}, called: map[calledKey]calledExit{}, signatures: map[paramsKey][]parameter{},
 		calleeWrites: map[calleeKey]calleeWrites{}, declaredNames: newNumbering(), methodWriters: writers{places: map[writerKey]int{}}, paramWrites: map[codex.Param]paramWritten{}, leaked: map[codex.Code][]string{}, setterUntolds: map[string]codex.BodyFlags{}, followedReturns: map[followedKey]types.Type{}, followedKeys: map[followedKey]*yieldedKeys{}, given: map[followedKey]*givenValues{}, kept: map[propertyKey]handling{}, lambdasGiven: map[lambdaKey]*givenValues{},
 		pragmas: pragmas{tools: cfg.Pragmas}, patterns: map[string]*pcre.Pattern{}, matchShapes: map[matchedShape]types.Type{}, analysed: cfg.Analysed, collected: map[string]*collectedFile{}, lowerNames: map[string]loweredName{}, usersOf: map[string][]codex.TraitUser{},
-		load: cfg.Load, loaded: map[string]Input{}, leastTwins: leastTwins,
+		load: cfg.Load, loaded: map[string]Input{}, leastTwins: leastTwins, extenders: cfg.Extenders,
 	}
 	a.normalize(a.arena)
 	a.normalize(a.recording.staged)
@@ -361,7 +363,8 @@ func (a *Analyzer) normalize(arena *types.Arena) {
 	a.check.CompareLateArguments(a.infersFromValidParts())
 }
 
-func (a *Analyzer) run(in Input) {
+// begin forgets what the last file left behind and turns to the one given.
+func (a *Analyzer) begin(in Input) {
 	a.tree, a.issues, a.src, a.file, a.fn = in.Tree, a.issues[:0], codex.Source{Path: in.Scan.Path(), Text: in.Src, Names: in.Names}, in.Scan, function{}
 	a.anonymous = a.anonymous[:0]
 	a.constants, a.holdsConstants, a.checksResources = a.constants[:0], false, false
@@ -390,6 +393,11 @@ func (a *Analyzer) run(in Input) {
 	a.pure, a.writers = nil, nil
 	a.pragmas.parse(in.Tree, in.Src)
 	a.strictTypes = in.Scan.StrictTypes()
+}
+
+func (a *Analyzer) run(in Input) {
+	a.begin(in)
+	a.inferred.forget()
 	for i := range in.Scan.Issues() {
 		a.report(named(InvalidDocblock, i.Span(), i.Message()))
 	}

@@ -39,10 +39,11 @@ const (
 	iniPath       = "testdata/php.ini"
 	skippedPath   = "testdata/skippedbuiltins.txt"
 
-	projectChecks   = "checks"
-	projectFeatures = "features"
-	projectImplicit = "implicit"
-	projectInspect  = "inspect"
+	projectChecks     = "checks"
+	projectFeatures   = "features"
+	projectImplicit   = "implicit"
+	projectInspect    = "inspect"
+	projectUndeclared = "undeclared"
 
 	unusedPrefix   = "unused"
 	missingPrefix  = "missing"
@@ -108,7 +109,7 @@ const (
 )
 
 var (
-	projects     = [...]string{projectChecks, projectFeatures, projectImplicit, projectInspect}
+	projects     = [...]string{projectChecks, projectFeatures, projectImplicit, projectInspect, projectUndeclared}
 	ignoredCodes = [...]string{unusedPrefix, missingPrefix, unreadPrefix, internalPrefix}
 )
 
@@ -184,7 +185,7 @@ func newProgram(t *testing.T, php phpref.PHP, project string, cb *codex.Codebase
 // configurations are the strictest usual one and that with the proof rules.
 func configurations() (usual, proving analyzer.Config) {
 	usual = analyzer.Configure(analyzer.MaxLevel)
-	usual.Features = analyzer.BleedingEdge
+	usual.Features = analyzer.BleedingEdge | analyzer.FeatureInferUndeclared
 	proving = usual
 	proving.EnableProofRules()
 	return usual, proving

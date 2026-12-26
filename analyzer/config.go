@@ -31,6 +31,8 @@ const (
 	// written.
 	StrictAliases
 	StrictNativeBranches
+
+	everyStrictness = StrictNulls | StrictMixed | StrictImplicitMixed | StrictFloats | StrictMaybes | StrictBuiltins | StrictAliases | StrictNativeBranches
 )
 
 type Feature uint64
@@ -84,6 +86,9 @@ const (
 	FeatureTrustCallables
 	FeatureCheckListsAmongShapes
 	FeatureCheckSpreadKeys
+	// FeatureInferUndeclared reads bodies for the types that neither native
+	// declarations nor docblocks give.
+	FeatureInferUndeclared
 )
 
 const BleedingEdge = FeatureStaticVariablesFromUsages | FeatureClosureSignaturesFromUsages |

@@ -59,6 +59,7 @@ type Codebase struct {
 	scratch   []resolved
 	owners    []owner
 	checkers  sync.Pool
+	derived   derived
 }
 
 func New(index *project.Index, version token.Version) *Codebase {
@@ -77,6 +78,7 @@ func NewWithBuiltins(index *project.Index, builtins *File) *Codebase {
 func (c *Codebase) Set(path string, f *File) []string {
 	c.mu.Lock()
 	defer c.mu.Unlock()
+	c.derived.forget()
 	key := hostfs.Key(path)
 	old := c.files[key]
 	c.dropShadows(old.file)
@@ -90,6 +92,7 @@ func (c *Codebase) Set(path string, f *File) []string {
 func (c *Codebase) SupplyClasses(s project.ClassSource) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
+	c.derived.forget()
 	c.index.SupplyClasses(s)
 	c.supplying = s != nil
 	c.retrySupply(nil)
@@ -112,6 +115,7 @@ func (c *Codebase) Remove(path string) []string {
 	if !ok {
 		return nil
 	}
+	c.derived.forget()
 	delete(c.files, key)
 	c.indexAliases(old.aliases, nil)
 	c.dropShadows(old.file)

@@ -1,0 +1,180 @@
+returns.php:7 $n = 0 => 0
+returns.php:59 $said = 1 => 1
+returns.php:91 $value = 'z' => 'z'
+returns.php:93 $other = '9' => '9'
+returns.php:95 $none = null => null
+returns.php:103 $still = null => null
+returns.php:125 $value = 1 => 1
+returns.php:126 $alias = &$value => 1
+returns.php:127 $alias = 'changed' => 'changed'
+returns.php:131 $list = [1, 2] => array{1, 2}
+returns.php:133 $item = "$item" => '1'|'2'
+returns.php:142 $target = 'text' => 'text'
+returns.php:149 $target = 1 => 1
+returns.php:173 $x = 1 => 1
+returns.php:177 $x = 'late' => 'late'
+returns.php:194 $last = yield from generated(0) => __benevolent<array{}|float|int|literal-string|false|null>
+returns.php:204 $calls = 'many' => 'many'
+returns.php:379 $open = $base->open() => mixed
+returns.php:380 $closed = $child->closed() => array{literal-string&lowercase-string&non-falsy-string}
+returns.php:381 $hidden = $base->hidden() => mixed
+returns.php:382 $opened = $base->opened() => mixed
+returns.php:383 $itself = (new Child())->itself() => Undeclared\Returns\Child
+returns.php:384 $made = Child::make() => Undeclared\Returns\Child
+returns.php:385 $late = Child::late() => mixed
+returns.php:386 $first = Child::early() => int
+returns.php:387 $parent = (new Child())->fromParent() => int
+returns.php:388 $own = (new Child())->own() => int
+returns.php:389 $exact = (new Child())->open() => literal-string&lowercase-string&non-falsy-string
+returns.php:390 $leafOpen = $leaf->open() => literal-string&lowercase-string&non-falsy-string
+returns.php:391 $numbered = $leaf->numbered() => int
+returns.php:392 $got = (new Base())->unknown() => mixed
+returns.php:393 $called = (new Base())->forwarded() => mixed
+returns.php:394 $few = (new Few())->amounts() => int
+returns.php:395 $many = (new Many())->amounts() => array{literal-string&lowercase-string&non-falsy-string}
+returns.php:396 $named = (new Many())->named() => Undeclared\Returns\Many::class
+returns.php:403 $total = total([1, 2]) => int<0, max>
+returns.php:410 $factorial = factorial(5) => __benevolent<float|int>
+returns.php:417 $untilA = untilA(1) => literal-string&lowercase-string&non-falsy-string
+returns.php:424 $deepening = deepening(0) => __benevolent<array{}|array{mixed}>
+returns.php:431 $even = isEven(3) => mixed
+returns.php:438 $silent = silent() => null
+returns.php:445 $early = [early(0), early(1), early(2)] => array{__benevolent<(literal-string&lowercase-string&non-falsy-string)|null>, __benevolent<(literal-string&lowercase-string&non-falsy-string)|null>, __benevolent<(literal-string&lowercase-string&non-falsy-string)|null>}
+returns.php:452 $loose = [loose('one'), loose('0'), loose('two')] => array{mixed, mixed, mixed}
+returns.php:459 $incremented = incremented('x') => array{literal-string&lowercase-string&non-falsy-string, int, int}
+returns.php:466 $decremented = decremented('x') => null
+returns.php:473 $reference = throughReference(1) => __benevolent<non-empty-list<literal-string&lowercase-string&non-falsy-string&numeric-string&uppercase-string>|(literal-string&lowercase-string&non-falsy-string)>
+returns.php:480 $referenced = throughReference(0) => __benevolent<non-empty-list<literal-string&lowercase-string&non-falsy-string&numeric-string&uppercase-string>|(literal-string&lowercase-string&non-falsy-string)>
+returns.php:487 $written = writtenByCallee() => mixed
+returns.php:494 $finally = [finallyWins(0), finallyWins(1), finallyWins(2)] => array{__benevolent<int|(literal-string&lowercase-string&non-falsy-string)|null>, __benevolent<int|(literal-string&lowercase-string&non-falsy-string)|null>, __benevolent<int|(literal-string&lowercase-string&non-falsy-string)|null>}
+returns.php:501 $writes = finallyWrites() => int
+returns.php:508 $counted = [counted(), counted(), counted(), counted()] => array{__benevolent<array{}|bool|float|int|string>, __benevolent<array{}|bool|float|int|string>, __benevolent<array{}|bool|float|int|string>, __benevolent<array{}|bool|float|int|string>}
+returns.php:515 $documented = documented(1) => int
+returns.php:522 $declared = declaredOnly(0) => int|null
+returns.php:529 $twice = twice() => mixed
+returns.php:537 $up = stepped($any) => __benevolent<bool|float|int|string>
+returns.php:545 $down = steppedDown($any) => __benevolent<bool|float|int|string|null>
+returns.php:552 $generated = generated(0) => Generator<__benevolent<int|(literal-string&lowercase-string&non-falsy-string)>, __benevolent<float|int>, mixed, __benevolent<array{}|float|int|literal-string|false|null>>
+returns.php:554 $both = [$key, $value] => array{__benevolent<int|(literal-string&lowercase-string&non-falsy-string)>, __benevolent<float|int>}
+returns.php:556 $empty = generated(1) => Generator<__benevolent<int|(literal-string&lowercase-string&non-falsy-string)>, __benevolent<float|int>, mixed, __benevolent<array{}|float|int|literal-string|false|null>>
+returns.php:557 $delegated = delegated() => Generator<__benevolent<int|(literal-string&lowercase-string&non-falsy-string)>, __benevolent<float|int>, mixed, array{__benevolent<array{}|float|int|literal-string|false|null>}>
+returns.php:559 $all = [$key, $value] => array{__benevolent<int|(literal-string&lowercase-string&non-falsy-string)>, __benevolent<float|int>}
+returns.php:561 $result = $delegated->getReturn() => array{__benevolent<array{}|float|int|literal-string|false|null>}
+returns.php:569 $refused = refuses() => never
+returns.php:572 $forever = forever(0) => never
+returns.php:5:1 missing-parameter-type Undeclared\Returns\total has parameter $items with no type
+returns.php:5:1 missing-return-type Undeclared\Returns\total has no return type
+returns.php:8:14 mixed-iterator foreach over mixed, which is not iterable
+returns.php:15:1 missing-parameter-type Undeclared\Returns\factorial has parameter $n with no type
+returns.php:15:1 missing-return-type Undeclared\Returns\factorial has no return type
+returns.php:17:41 invalid-operand - on mixed and 1
+returns.php:17:26 invalid-operand * on mixed and (float|int)
+returns.php:20:1 missing-parameter-type Undeclared\Returns\untilA has parameter $n with no type
+returns.php:20:1 missing-return-type Undeclared\Returns\untilA has no return type
+returns.php:26:19 invalid-operand + on mixed and 1
+returns.php:29:1 missing-parameter-type Undeclared\Returns\forever has parameter $n with no type
+returns.php:29:1 missing-return-type Undeclared\Returns\forever has no return type
+returns.php:35:20 invalid-operand + on mixed and 1
+returns.php:38:1 missing-parameter-type Undeclared\Returns\deepening has parameter $n with no type
+returns.php:38:1 missing-return-type Undeclared\Returns\deepening has no return type
+returns.php:44:23 invalid-operand + on mixed and 1
+returns.php:47:1 missing-parameter-type Undeclared\Returns\isEven has parameter $n with no type
+returns.php:47:1 missing-return-type Undeclared\Returns\isEven has no return type
+returns.php:49:35 invalid-operand - on mixed and 1
+returns.php:52:1 missing-parameter-type Undeclared\Returns\isOdd has parameter $n with no type
+returns.php:52:1 missing-return-type Undeclared\Returns\isOdd has no return type
+returns.php:54:37 invalid-operand - on mixed and 1
+returns.php:57:1 missing-return-type Undeclared\Returns\silent has no return type
+returns.php:62:1 missing-return-type Undeclared\Returns\refuses has no return type
+returns.php:67:1 missing-parameter-type Undeclared\Returns\early has parameter $n with no type
+returns.php:67:1 missing-return-type Undeclared\Returns\early has no return type
+returns.php:77:1 missing-parameter-type Undeclared\Returns\loose has parameter $x with no type
+returns.php:77:1 missing-return-type Undeclared\Returns\loose has no return type
+returns.php:89:1 missing-parameter-type Undeclared\Returns\incremented has parameter $text with no type
+returns.php:89:1 missing-return-type Undeclared\Returns\incremented has no return type
+returns.php:92:5 invalid-step-operand ++ on 'z'
+returns.php:101:1 missing-parameter-type Undeclared\Returns\decremented has parameter $text with no type
+returns.php:101:1 missing-return-type Undeclared\Returns\decremented has no return type
+returns.php:104:5 invalid-step-operand -- on null
+returns.php:109:1 missing-parameter-type Undeclared\Returns\stepped has parameter $any with no type
+returns.php:109:1 missing-return-type Undeclared\Returns\stepped has no return type
+returns.php:111:5 invalid-step-operand ++ on mixed
+returns.php:116:1 missing-parameter-type Undeclared\Returns\steppedDown has parameter $any with no type
+returns.php:116:1 missing-return-type Undeclared\Returns\steppedDown has no return type
+returns.php:118:5 invalid-step-operand -- on mixed
+returns.php:123:1 missing-parameter-type Undeclared\Returns\throughReference has parameter $n with no type
+returns.php:123:1 missing-return-type Undeclared\Returns\throughReference has no return type
+returns.php:140:1 missing-parameter-type Undeclared\Returns\setText has parameter $target with no type
+returns.php:140:1 missing-return-type Undeclared\Returns\setText has no return type
+returns.php:147:1 missing-return-type Undeclared\Returns\writtenByCallee has no return type
+returns.php:155:1 missing-parameter-type Undeclared\Returns\finallyWins has parameter $n with no type
+returns.php:155:1 missing-return-type Undeclared\Returns\finallyWins has no return type
+returns.php:166:13 deprecated-syntax returning from a finally block is deprecated since PHP 8.6
+returns.php:171:1 missing-return-type Undeclared\Returns\finallyWrites has no return type
+returns.php:181:1 missing-parameter-type Undeclared\Returns\generated has parameter $n with no type
+returns.php:181:1 missing-return-type Undeclared\Returns\generated has no return type
+returns.php:192:1 missing-return-type Undeclared\Returns\delegated has no return type
+returns.php:199:1 missing-return-type Undeclared\Returns\counted has no return type
+returns.php:202:5 invalid-step-operand ++ on mixed
+returns.php:211:1 missing-parameter-type Undeclared\Returns\documented has parameter $n with no type
+returns.php:216:1 missing-parameter-type Undeclared\Returns\declaredOnly has parameter $n with no type
+returns.php:221:5 redundant-condition \PHP_VERSION_ID > 1 is always true
+returns.php:222:5 missing-return-type Undeclared\Returns\twice has no return type
+returns.php:227:5 missing-return-type Undeclared\Returns\twice has no return type
+returns.php:235:12 missing-property-type property Undeclared\Returns\Base::$tag has no type
+returns.php:237:5 missing-return-type Undeclared\Returns\Base::open has no return type
+returns.php:242:5 missing-return-type Undeclared\Returns\Base::closed has no return type
+returns.php:247:5 missing-return-type Undeclared\Returns\Base::hidden has no return type
+returns.php:252:5 missing-return-type Undeclared\Returns\Base::itself has no return type
+returns.php:257:5 missing-return-type Undeclared\Returns\Base::make has no return type
+returns.php:262:5 missing-return-type Undeclared\Returns\Base::kind has no return type
+returns.php:267:5 missing-return-type Undeclared\Returns\Base::late has no return type
+returns.php:272:5 missing-return-type Undeclared\Returns\Base::early has no return type
+returns.php:277:5 missing-return-type Undeclared\Returns\Base::opened has no return type
+returns.php:282:5 missing-parameter-type Undeclared\Returns\Base::__get has parameter $name with no type
+returns.php:282:5 missing-return-type Undeclared\Returns\Base::__get has no return type
+returns.php:287:5 missing-parameter-type Undeclared\Returns\Base::__call has parameter $name with no type
+returns.php:287:5 missing-parameter-type Undeclared\Returns\Base::__call has parameter $arguments with no type
+returns.php:287:5 missing-return-type Undeclared\Returns\Base::__call has no return type
+returns.php:292:5 missing-return-type Undeclared\Returns\Base::unknown has no return type
+returns.php:297:5 missing-return-type Undeclared\Returns\Base::forwarded has no return type
+returns.php:259:16 unsafe-new-static new static() in Undeclared\Returns\Base is unsafe: a subclass can change the constructor
+returns.php:305:5 missing-return-type Undeclared\Returns\Child::open has no return type
+returns.php:310:5 missing-return-type Undeclared\Returns\Child::kind has no return type
+returns.php:315:5 missing-return-type Undeclared\Returns\Child::fromParent has no return type
+returns.php:320:5 missing-return-type Undeclared\Returns\Child::hidden has no return type
+returns.php:325:5 missing-return-type Undeclared\Returns\Child::own has no return type
+returns.php:333:5 missing-return-type Undeclared\Returns\Leaf::numbered has no return type
+returns.php:341:5 missing-return-type Undeclared\Returns\Few::named has no return type
+returns.php:346:5 missing-return-type Undeclared\Returns\Few::counted has no return type
+returns.php:351:5 missing-return-type Undeclared\Returns\Few::amounts has no return type
+returns.php:341:5 missing-return-type Undeclared\Returns\Many::named has no return type
+returns.php:346:5 missing-return-type Undeclared\Returns\Many::counted has no return type
+returns.php:351:5 missing-return-type Undeclared\Returns\Many::amounts has no return type
+returns.php:361:5 missing-return-type Undeclared\Returns\Few::amount has no return type
+returns.php:371:5 missing-return-type Undeclared\Returns\Many::amount has no return type
+returns.php:377:1 missing-return-type Undeclared\Returns\outside has no return type
+returns.php:401:1 missing-return-type Undeclared\Returns\givesTotal has no return type
+returns.php:408:1 missing-return-type Undeclared\Returns\givesFactorial has no return type
+returns.php:415:1 missing-return-type Undeclared\Returns\givesUntilA has no return type
+returns.php:422:1 missing-return-type Undeclared\Returns\givesDeepening has no return type
+returns.php:429:1 missing-return-type Undeclared\Returns\givesEven has no return type
+returns.php:436:1 missing-return-type Undeclared\Returns\givesSilent has no return type
+returns.php:443:1 missing-return-type Undeclared\Returns\givesEarly has no return type
+returns.php:450:1 missing-return-type Undeclared\Returns\givesLoose has no return type
+returns.php:457:1 missing-return-type Undeclared\Returns\givesIncremented has no return type
+returns.php:464:1 missing-return-type Undeclared\Returns\givesDecremented has no return type
+returns.php:471:1 missing-return-type Undeclared\Returns\givesReference has no return type
+returns.php:478:1 missing-return-type Undeclared\Returns\givesReferenced has no return type
+returns.php:485:1 missing-return-type Undeclared\Returns\givesWritten has no return type
+returns.php:492:1 missing-return-type Undeclared\Returns\givesFinally has no return type
+returns.php:499:1 missing-return-type Undeclared\Returns\givesWrites has no return type
+returns.php:506:1 missing-return-type Undeclared\Returns\givesCounted has no return type
+returns.php:513:1 missing-return-type Undeclared\Returns\givesDocumented has no return type
+returns.php:520:1 missing-return-type Undeclared\Returns\givesDeclared has no return type
+returns.php:527:1 missing-return-type Undeclared\Returns\givesTwice has no return type
+returns.php:535:1 missing-return-type Undeclared\Returns\givesStepped has no return type
+returns.php:543:1 missing-return-type Undeclared\Returns\givesSteppedDown has no return type
+returns.php:550:1 missing-return-type Undeclared\Returns\givesGenerated has no return type
+returns.php:566:1 missing-parameter-type Undeclared\Returns\stops has parameter $n with no type
+returns.php:566:1 missing-return-type Undeclared\Returns\stops has no return type

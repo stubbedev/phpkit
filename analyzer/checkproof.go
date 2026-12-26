@@ -43,7 +43,7 @@ const (
 var provenByOthers = codes(MismatchedVarTag, UninitializedProperty, UnsetProperty, UninitializedRead, UnprovenArgument, MissingThrowsDocblock)
 
 func (c *Config) EnableProofRules() {
-	c.Strict |= StrictNulls | StrictMixed | StrictImplicitMixed | StrictFloats | StrictMaybes | StrictBuiltins | StrictAliases | StrictNativeBranches
+	c.Strict |= everyStrictness
 	c.Features |= FeatureCheckSpreadKeys
 	c.enableGroup(proofRules)
 	for code := range registeredCodes() {

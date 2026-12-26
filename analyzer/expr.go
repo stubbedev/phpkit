@@ -3017,7 +3017,7 @@ func (a *Analyzer) offsetCall(object types.Type, method string, at offsetSite, k
 		defer func() { a.silent = outer }()
 	}
 	defer a.leaveCallee(a.enterCallee(at.node))
-	return a.callLookup(MethodCall, k, look, object, args, at.span), true
+	return a.callLookup(methodCalled(MethodCall, k, look, object, at.span), args), true
 }
 
 func (a *Analyzer) offsetWrite(d ast.ArrayDimFetch, container, key, value types.Type, s *scope) {

@@ -265,6 +265,9 @@ func (a *Analyzer) stepped(op token.Kind, t types.Type) types.Type {
 	if next, constant := a.arena.MapConstants(t, step); constant {
 		return next
 	}
+	if a.infersUndeclared() {
+		return a.steppedAtoms(op, t)
+	}
 	if !a.allOf(t, stringLike) {
 		return a.operation(by, t, one)
 	}

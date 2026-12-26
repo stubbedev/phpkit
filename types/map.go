@@ -5,6 +5,7 @@ type Mapping func(atom Type) (Type, bool)
 type mapping struct {
 	replace     Mapping
 	renormalize bool
+	lenient     bool
 	shared      *shared
 }
 
@@ -49,7 +50,7 @@ func (a *Arena) mappedOnce(t Type, m mapping) Type {
 		}
 		out := t
 		switch {
-		case (changed || m.renormalize) && t.Benevolent():
+		case m.lenient, (changed || m.renormalize) && t.Benevolent():
 			out = a.Benevolent(a.parts[mark:]...)
 		case changed || m.renormalize:
 			out = a.UnionInMixed(a.parts[mark:]...)
