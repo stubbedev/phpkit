@@ -1667,6 +1667,9 @@ func (a *Analyzer) instanceTestable(atom types.Type) bool {
 }
 
 func (a *Analyzer) undeclaredObjects(t types.Type, at ast.Span, s *scope) bool {
+	if a.anyOf(t, isArray) {
+		return false
+	}
 	t = a.expand(t)
 	if a.strict&StrictNulls == 0 && t.IsUnion() {
 		t = a.without(t, types.KindNull)
