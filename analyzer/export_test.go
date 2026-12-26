@@ -45,3 +45,24 @@ func (a *Analyzer) ChunksLost(in Input) int {
 	}
 	return len(spare)
 }
+
+const (
+	VariablesVisited = "variables"
+	MethodsWalked    = "methods"
+	ScopeNames       = "names"
+	DeclaredNames    = "declared"
+	MemberNames      = "members"
+)
+
+// Work counts what a fresh analyzer looks at to analyse a file.
+func (a *Analyzer) Work(in Input) map[string]int {
+	a.File(in)
+	work := map[string]int{VariablesVisited: a.chunks.visited, MethodsWalked: len(a.methodWriters.found), DeclaredNames: a.declaredNames.sought}
+	for _, t := range a.spareNames {
+		work[ScopeNames] += t.sought + t.places.sought
+	}
+	for i := range a.spareUses {
+		work[MemberNames] += a.spareUses[i].names.sought
+	}
+	return work
+}

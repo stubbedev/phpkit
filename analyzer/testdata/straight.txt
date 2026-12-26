@@ -1,0 +1,19 @@
+# name source statement sought times faster: /* repeated */ stands for the repetitions of the statement, @ for the number of one and ~ for the one before
+# each repetition looks at what is sought so many times at least, and nothing is looked at more often as the code grows, but for what still grows faster
+variables `<?php function f(int $n): void { /* repeated */ }` `$v@ = $n + @;` names 1 -
+chain `<?php function f(int $v0): void { /* repeated */ }` `$v@ = $v~ + 1;` names 1 -
+toplevel `<?php $v0 = 1; /* repeated */` `$v@ = $v~ + 1;` names 1 -
+try `<?php function f(string $s): int { try { /* repeated */ } catch (Exception $e) { return 1; } return 2; }` `$x@ = strlen($s);` names 1 -
+tries `<?php function f(string $s): int { $n = 0; /* repeated */ return $n; }` `try { $s = trim($s); } catch (RuntimeException $e@) { $n = @; }` names 1 names
+closures `<?php function f(int $n): int { /* repeated */ return $n; }` `$f@ = function () use (&$n): void { $n = @; }; $f@();` declared 3 -
+destructuring `<?php /** @param array{int, string} $a */ function f(array $a): void { /* repeated */ }` `[$a@, $b@] = $a;` names 1 -
+offsets `<?php /** @param array<string, int> $a */ function f(array $a): void { /* repeated */ }` `$v@ = $a['k@'];` names 1 -
+parameters `<?php function f(/* repeated */ int $n): int { return $n; }` `int $p@,` declared 1 -
+promoted `<?php class A { public function __construct(/* repeated */ private int $n) { $this->n = $n; } }` `private int $p@,` declared 2 -
+methods `<?php class A { public function m0(int $x): int { return $x; } /* repeated */ }` `public function m@(int $x): int { return $this->m~($x); }` methods 1 -
+privates `<?php class A { private function m0(int $x): int { return $x; } /* repeated */ }` `private function m@(int $x): int { return $this->m~($x); }` methods 1 -
+properties `<?php class A { /* repeated */ }` `private int $p@ = 1; public function g@(): int { return $this->p@; }` members 2 -
+keys `<?php function f(int $n): array { $r = []; /* repeated */ return $r; }` `$r['k@'] = $n;` names 1 -
+keysread `<?php function f(int $n): array { $r = []; $m = 0; /* repeated */ return [$r, $m]; }` `$r['k@'] = $n; $m = $r['k~'] ?? 1;` names 1 -
+paths `<?php class A { public ?A $a = null; } function f(A $o): void { /* repeated */ }` `$o@ = new A; $o@->a = $o;` names 1 -
+returns `<?php function f(int $n): int { /* repeated */ return $n; }` `$v@ = $n; if ($n === @) { return $v@; }` names 1 -

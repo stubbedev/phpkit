@@ -59,11 +59,15 @@ const (
 	nestedTop       = "nestedtop.php"
 	nestedCall      = "(new A)->g()"
 	nestedSteps     = 14
+	straightCases   = "straight.txt"
+	straightRepeats = 400
+	bodyCases       = "bodies.txt"
+	straightScale   = 4
+	straightLimit   = 5
 	configuredPlain = "plain"
 	configuredPsalm = "psalm"
 	configuredProof = "proof"
 	configuredTop   = "top"
-	bodyCases       = "bodies.txt"
 	nestedReads     = 1 << (nestedSteps - 1)
 	fewestJoins     = 4
 	mostJoins       = 16
@@ -75,6 +79,8 @@ const (
 	errCalls        = "the calls in a condition of %d operands are asked about %d times, in one of %d %d times"
 	errJoins        = "%d branches build %d types, %d branches %d"
 	errFolded       = "%d steps take %d bytes, want at most %d"
+	errStraight     = "%d repetitions look at %d %s, %d at %d"
+	errUnsought     = "%d repetitions look at only %d %s, want %d for each"
 	errChunks       = "%d chunks of variables are not given back"
 	errNested       = "%d levels read the innermost call %d times, want 1 to %d"
 	errUsers        = "the types of a trait with %d users take %d bytes, with %d users %d"
@@ -388,6 +394,44 @@ func TestReadsOfNestedCodeGrowPolynomially(t *testing.T) {
 				}
 			})
 		}
+	}
+}
+
+func straightFile(t testing.TB, c []string, repeats int) (*analyzer.Analyzer, analyzer.Input) {
+	var statements strings.Builder
+	for i := range repeats {
+		statements.WriteString(foldedStep(c[2], i+1) + token.TextNewline)
+	}
+	b := codextest.NewBuilder(t, nil, token.PHP84)
+	f := b.Add(growthSource, strings.Replace(c[1], growthPlace, statements.String(), 1))
+	return analyzer.New(b.Codebase, analyzer.Configure(analyzer.MaxLevel)), f.Input()
+}
+
+func straightWork(t *testing.T, c []string, repeats int) map[string]int {
+	a, in := straightFile(t, c, repeats)
+	return a.Work(in)
+}
+
+func TestStraightCodeGrowsLinearly(t *testing.T) {
+	const most = straightScale * straightRepeats
+	for _, c := range casefile.Fixed(t, straightCases, 6) {
+		t.Run(c[0], func(t *testing.T) {
+			few, many := straightWork(t, c, straightRepeats), straightWork(t, c, most)
+			sought, faster := c[3], c[5]
+			times, err := strconv.Atoi(c[4])
+			if err != nil {
+				t.Fatal(err)
+			}
+			if many[sought] < times*most {
+				t.Errorf(errUnsought, most, many[sought], sought, times)
+			}
+			for counted := range many {
+				t.Logf(errStraight, straightRepeats, few[counted], counted, most, many[counted])
+				if linear := many[counted] <= straightLimit*few[counted]; linear == (counted == faster) {
+					t.Errorf(errStraight, straightRepeats, few[counted], counted, most, many[counted])
+				}
+			}
+		})
 	}
 }
 

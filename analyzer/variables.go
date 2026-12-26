@@ -50,7 +50,12 @@ type variableChunk struct {
 	joined  *variableChunk
 }
 
-type chunkPool struct{ spare []*variableChunk }
+// chunkPool keeps the chunks no scope holds. Visited counts the variables looked
+// at in search of some.
+type chunkPool struct {
+	spare   []*variableChunk
+	visited int
+}
 
 func (p *chunkPool) take() *variableChunk {
 	n := len(p.spare)
@@ -220,6 +225,7 @@ func (x *variables) of(sort variableSort) iter.Seq2[int, *variable] {
 
 func (x *variables) visit(k int, sort variableSort, yield func(int, *variable) bool) bool {
 	for left := x.chunks[k].held[sort]; left != 0; left &= left - 1 {
+		x.pool.visited++
 		off := bits.TrailingZeros8(left)
 		if !yield(k<<chunkBits|off, &x.chunks[k].vars[off]) {
 			return false
@@ -355,6 +361,7 @@ func (x *variables) readBy(key string, kept *keptItems, visit func(at int, v *va
 
 func (x *variables) readAt(place int, kept *keptItems, visit func(at int, v *variable)) {
 	held := func(at int) {
+		x.pool.visited++
 		if x.holds(at) && x.at(at).path {
 			visit(at, x.at(at))
 		}

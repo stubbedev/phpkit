@@ -19,12 +19,14 @@ type nameSlot struct {
 	epoch uint32
 }
 
-// numbering numbers names in the order they are first asked for.
+// numbering numbers names in the order they are first asked for. Sought counts
+// the names looked up.
 type numbering struct {
-	names []string
-	slots []nameSlot
-	seed  maphash.Seed
-	epoch uint32
+	names  []string
+	slots  []nameSlot
+	seed   maphash.Seed
+	epoch  uint32
+	sought int
 }
 
 func newNumbering() numbering {
@@ -41,6 +43,7 @@ func (t *numbering) reset() {
 }
 
 func (t *numbering) slot(name string) (at, hash uint32) {
+	t.sought++
 	hash = uint32(maphash.String(t.seed, name))
 	mask := uint32(len(t.slots) - 1)
 	for at = hash & mask; ; at = (at + 1) & mask {
