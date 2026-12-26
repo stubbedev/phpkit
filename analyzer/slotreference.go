@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
@@ -395,6 +396,10 @@ func (a *Analyzer) slotHeld(at slot, s *scope) bool {
 }
 
 func (a *Analyzer) storeReferences(as ast.Assign, s *scope) {
+	if destructures(as.Target()) {
+		a.referToParts(as.Target(), a.referencedSlots(token.TextNone, as.Value(), s), s)
+		return
+	}
 	byRef := as.ByRef() && as.Target().Kind() != ast.KindVariable
 	array, literal := ast.As[ast.Array](as.Value())
 	if a.peeking() || len(s.references) == 0 && !byRef && (!literal || !holdsReference(array)) {
@@ -413,6 +418,65 @@ func (a *Analyzer) storeReferences(as ast.Assign, s *scope) {
 		return
 	}
 	a.referWithin(as.Value(), at, s)
+}
+
+// referToParts makes what an array is destructured to by reference refer to the
+// parts of it.
+func (a *Analyzer) referToParts(target ast.Expr, from []slotReference, s *scope) {
+	if a.peeking() || len(from) == 0 || !takesParts(target) {
+		return
+	}
+	for i, item := range codex.Destructured(target).All() {
+		if item.IsNil() {
+			continue
+		}
+		key := a.arena.IntLit(int64(i))
+		if !item.Key().IsNil() {
+			key = a.arena.CastKey(a.quietly(item.Key(), s).typ)
+		}
+		parts := slices.Clone(from)
+		for i := range parts {
+			parts[i].slot, parts[i].path = from[i].within(key), token.TextNone
+		}
+		v, ok := ast.As[ast.Variable](item.Value())
+		switch {
+		case !item.ByRef():
+			a.referToParts(item.Value(), parts, s)
+		case ok:
+			for i := range parts {
+				parts[i].name = ast.VariableName(a.src.Text, v)
+			}
+			a.refer(parts, s)
+		default:
+			for _, part := range parts {
+				a.referTo(item.Value(), part, s)
+			}
+		}
+	}
+}
+
+// takesParts tells whether destructuring to the target takes references.
+func takesParts(target ast.Expr) bool {
+	for _, item := range codex.Destructured(target).All() {
+		if !item.IsNil() && (item.ByRef() || takesParts(item.Value())) {
+			return true
+		}
+	}
+	return false
+}
+
+// detachParts ends what the variables referred to that are about to refer to
+// parts of an array.
+func (a *Analyzer) detachParts(target ast.Expr, s *scope) {
+	for _, item := range codex.Destructured(target).All() {
+		if item.IsNil() {
+			continue
+		}
+		if v, ok := ast.As[ast.Variable](item.Value()); ok && item.ByRef() {
+			s.detach(ast.VariableName(a.src.Text, v))
+		}
+		a.detachParts(item.Value(), s)
+	}
 }
 
 func (s *scope) replaceBeneath(at slot, itself bool) {

@@ -282,6 +282,7 @@ func (a *Analyzer) bindIteration(f ast.Foreach, it iteration, body *scope) {
 	if refers {
 		body.detach(ast.VariableName(a.src.Text, element))
 	}
+	a.detachParts(f.Value(), body)
 	if e := a.exits[len(a.exits)-1]; e.item != token.TextNone {
 		a.itemsHandled(f, e, body)
 	}
@@ -294,6 +295,13 @@ func (a *Analyzer) bindIteration(f ast.Foreach, it iteration, body *scope) {
 	a.silent = outer
 	if refers {
 		a.referToItem(ast.VariableName(a.src.Text, element), f.Subject(), it.key.typ, body)
+	}
+	if takesParts(f.Value()) {
+		items := a.referencedSlots(token.TextNone, f.Subject(), body)
+		for i := range items {
+			items[i].slot = items[i].within(a.orArrayKey(it.key.typ))
+		}
+		a.referToParts(f.Value(), items, body)
 	}
 	a.trackIteration(f, it.value, body)
 	a.bindKeyed(f, body)

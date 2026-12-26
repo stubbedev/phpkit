@@ -6275,6 +6275,182 @@ dateformats.php:25:5 unread-variable variable $twoDots is never read
 dateformats.php:26:5 unread-variable variable $literal is never read
 dateformats.php:27:5 unread-variable variable $unknown is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+7:14 1 => 1
+7:13 [1] => array{1}
+7:5 $five = [1] => array{1}
+7:5 scope 
+8:7 $part => 1
+8:5 [&$part] => array{1}
+8:16 $five => array{1}
+8:5 [&$part] = $five => array{1}
+8:5 scope $five: array{1}
+9:13 'x' => 'x'
+9:5 $part = 'x' => 'x'
+9:5 scope $five: array{1}, $part: 1
+10:13 $five => array{'x'}
+10:5 $read = $five => array{'x'}
+10:5 scope $five: array{'x'}, $part: 'x'
+11:15 'a' => 'a'
+11:22 1 => 1
+11:25 'b' => 'b'
+11:33 2 => 2
+11:32 [2] => array{2}
+11:14 ['a' => 1, 'b' => [2]] => array{a: 1, b: array{2}}
+11:5 $named = ['a' => 1, 'b' => [2]] => array{a: 1, b: array{2}}
+11:5 scope $five: array{'x'}, $part: 'x', $read: array{'x'}
+12:6 'a' => 'a'
+12:14 $one => 1
+12:20 'b' => 'b'
+12:29 $two => 2
+12:27 [&$two] => array{2}
+12:5 ['a' => &$one, 'b' => [&$two]] => array{a: 1, b: array{2}}
+12:38 $named => array{a: 1, b: array{2}}
+12:5 ['a' => &$one, 'b' => [&$two]] = $named => array{a: 1, b: array{2}}
+12:5 scope $five: array{'x'}, $part: 'x', $read: array{'x'}, $named: array{a: 1, b: array{2}}
+13:12 'x' => 'x'
+13:5 $one = 'x' => 'x'
+13:5 scope $five: array{'x'}, $part: 'x', $read: array{'x'}, $named: array{a: 1, b: array{2}}, $one: 1, $two: 2
+14:12 'y' => 'y'
+14:5 $two = 'y' => 'y'
+14:5 scope $five: array{'x'}, $part: 'x', $read: array{'x'}, $named: array{a: 'x', b: array{2}}, $one: 'x', $two: 2
+15:13 $named => array{a: 'x', b: array{'y'}}
+15:5 $read = $named => array{a: 'x', b: array{'y'}}
+15:5 scope $five: array{'x'}, $part: 'x', $read: array{'x'}, $named: array{a: 'x', b: array{'y'}}, $one: 'x', $two: 'y'
+16:15 1 => 1
+16:14 [1] => array{1}
+16:20 2 => 2
+16:19 [2] => array{2}
+16:13 [[1], [2]] => array{array{1}, array{2}}
+16:5 $rows = [[1], [2]] => array{array{1}, array{2}}
+16:5 scope $five: array{'x'}, $part: 'x', $read: array{a: 'x', b: array{'y'}}, $named: array{a: 'x', b: array{'y'}}, $one: 'x', $two: 'y'
+17:14 $rows => array{array{1}, array{2}}
+17:25 $cell => 1|2
+17:23 [&$cell] => array{1}|array{2}
+18:17 'x' => 'x'
+18:9 $cell = 'x' => 'x'
+18:9 scope $five: array{'x'}, $part: 'x', $read: array{a: 'x', b: array{'y'}}, $named: array{a: 'x', b: array{'y'}}, $one: 'x', $two: 'y', $rows: array{array{'x'}|array{1|2}, array{'x'}|array{1|2}}, $cell: 1|2
+17:33 scope $five: array{'x'}, $part: 'x', $read: array{a: 'x', b: array{'y'}}, $named: array{a: 'x', b: array{'y'}}, $one: 'x', $two: 'y', $rows: array{array{'x'}|array{1|2}, array{'x'}|array{1|2}}, $cell: 1|2
+17:5 scope $five: array{'x'}, $part: 'x', $read: array{a: 'x', b: array{'y'}}, $named: array{a: 'x', b: array{'y'}}, $one: 'x', $two: 'y', $rows: array{array{1}, array{2}}
+20:13 $rows => array{array{'x'}|array{1|2}, array{'x'}|array{1|2}}
+20:5 $read = $rows => array{array{'x'}|array{1|2}, array{'x'}|array{1|2}}
+20:5 scope $five: array{'x'}, $part: 'x', $read: array{a: 'x', b: array{'y'}}, $named: array{a: 'x', b: array{'y'}}, $one: 'x', $two: 'y', $rows: array{array{'x'}|array{1|2}, array{'x'}|array{1|2}}, $cell: 'x'
+25:15 'a' => 'a'
+25:22 1 => 1
+25:25 'b' => 'b'
+25:33 1.5 => 1.5
+25:32 [1.5] => array{1.5}
+25:14 ['a' => 1, 'b' => [1.5]] => array{a: 1, b: array{1.5}}
+25:41 'a' => 'a'
+25:48 2 => 2
+25:51 'b' => 'b'
+25:59 2.5 => 2.5
+25:58 [2.5] => array{2.5}
+25:40 ['a' => 2, 'b' => [2.5]] => array{a: 2, b: array{2.5}}
+25:13 [['a' => 1, 'b' => [1.5]], ['a' => 2, 'b' => [2.5]]] => array{array{a: 1, b: array{1.5}}, array{a: 2, b: array{2.5}}}
+25:5 $rows = [['a' => 1, 'b' => [1.5]], ['a' => 2, 'b' => [2.5]]] => array{array{a: 1, b: array{1.5}}, array{a: 2, b: array{2.5}}}
+25:5 scope 
+26:14 $rows => array{array{a: 1, b: array{1.5}}, array{a: 2, b: array{2.5}}}
+26:24 'a' => 'a'
+26:32 $a => 1|2
+26:36 'b' => 'b'
+26:45 $b => 1.5|2.5
+26:43 [&$b] => array{1.5}|array{2.5}
+26:23 ['a' => &$a, 'b' => [&$b]] => array{a: 1, b: array{1.5}}|array{a: 2, b: array{2.5}}
+27:13 $a => 1|2
+27:18 1 => 1
+27:13 $a > 1 => bool
+28:18 'x' => 'x'
+28:13 $a = 'x' => 'x'
+28:13 scope $rows: array{array{a: 1|2|'x', b: array{1.5|2.5}|array{null}}, array{a: 1|2|'x', b: array{1.5|2.5}|array{null}}}, $a: 2, $b: 1.5|2.5
+27:21 scope $rows: array{array{a: 1|2|'x', b: array{1.5|2.5}|array{null}}, array{a: 1|2|'x', b: array{1.5|2.5}|array{null}}}, $a: 2, $b: 1.5|2.5
+27:9 scope $rows: array{array{a: 1|2|'x', b: array{1.5|2.5}|array{null}}, array{a: 1|2|'x', b: array{1.5|2.5}|array{null}}}, $a: 1|2, $b: 1.5|2.5
+30:14 null => null
+30:9 $b = null => null
+30:9 scope $rows: array{array{a: 1|2|'x', b: array{1.5|2.5}|array{null}}, array{a: 1|2|'x', b: array{1.5|2.5}|array{null}}}, $a: 1|'x', $b: 1.5|2.5
+26:51 scope $rows: array{array{a: 1|2|'x', b: array{1.5|2.5}|array{null}}, array{a: 1|2|'x', b: array{1.5|2.5}|array{null}}}, $a: 1|2, $b: 1.5|2.5
+26:5 scope $rows: array{array{a: 1, b: array{1.5}}, array{a: 2, b: array{2.5}}}
+32:13 $rows => array{array{a: 1|2|'x', b: array{1.5|2.5}|array{null}}, array{a: 1|2|'x', b: array{1.5|2.5}|array{null}}}
+32:5 $read = $rows => array{array{a: 1|2|'x', b: array{1.5|2.5}|array{null}}, array{a: 1|2|'x', b: array{1.5|2.5}|array{null}}}
+32:5 scope $rows: array{array{a: 1|2|'x', b: array{1.5|2.5}|array{null}}, array{a: 1|2|'x', b: array{1.5|2.5}|array{null}}}, $a: 1|'x', $b: null
+33:10 'last' => 'last'
+33:5 $b = 'last' => 'last'
+33:5 scope $rows: array{array{a: 1|2|'x', b: array{1.5|2.5}|array{null}}, array{a: 1|2|'x', b: array{1.5|2.5}|array{null}}}, $a: 1|'x', $b: null, $read: array{array{a: 1|2|'x', b: array{1.5|2.5}|array{null}}, array{a: 1|2|'x', b: array{1.5|2.5}|array{null}}}
+34:13 $rows => array{array{a: 1|2|'x', b: array{'last'}|array{1.5|2.5}|array{null}}, array{a: 1|2|'x', b: array{'last'}|array{1.5|2.5}|array{null}}}
+34:5 $read = $rows => array{array{a: 1|2|'x', b: array{'last'}|array{1.5|2.5}|array{null}}, array{a: 1|2|'x', b: array{'last'}|array{1.5|2.5}|array{null}}}
+34:5 scope $rows: array{array{a: 1|2|'x', b: array{'last'}|array{1.5|2.5}|array{null}}, array{a: 1|2|'x', b: array{'last'}|array{1.5|2.5}|array{null}}}, $a: 1|'x', $b: 'last', $read: array{array{a: 1|2|'x', b: array{'last'}|array{1.5|2.5}|array{null}}, array{a: 1|2|'x', b: array{'last'}|array{1.5|2.5}|array{null}}}
+35:5 scope $rows: array{array{a: 1|2|'x', b: array{'last'}|array{1.5|2.5}|array{null}}, array{a: 1|2|'x', b: array{'last'}|array{1.5|2.5}|array{null}}}, $a: 1|'x', $b: 'last', $read: array{array{a: 1|2|'x', b: array{'last'}|array{1.5|2.5}|array{null}}, array{a: 1|2|'x', b: array{'last'}|array{1.5|2.5}|array{null}}}
+36:14 [] => array{}
+36:5 $empty = [] => array{}
+36:5 scope $rows: array{array{a: 1|2|'x', b: array{'last'}|array{1.5|2.5}|array{null}}, array{a: 1|2|'x', b: array{'last'}|array{1.5|2.5}|array{null}}}, $read: array{array{a: 1|2|'x', b: array{'last'}|array{1.5|2.5}|array{null}}, array{a: 1|2|'x', b: array{'last'}|array{1.5|2.5}|array{null}}}
+37:6 'a' => 'a'
+37:21 'k' => 'k'
+37:5 ['a' => &$made, 'k' => &$key] => array{}
+37:37 $empty => array{}
+37:5 ['a' => &$made, 'k' => &$key] = $empty => array{}
+37:5 scope $rows: array{array{a: 1|2|'x', b: array{'last'}|array{1.5|2.5}|array{null}}, array{a: 1|2|'x', b: array{'last'}|array{1.5|2.5}|array{null}}}, $read: array{array{a: 1|2|'x', b: array{'last'}|array{1.5|2.5}|array{null}}, array{a: 1|2|'x', b: array{'last'}|array{1.5|2.5}|array{null}}}, $empty: array{}
+38:13 $empty => array{a: null, k: null}
+38:5 $read = $empty => array{a: null, k: null}
+38:5 scope $rows: array{array{a: 1|2|'x', b: array{'last'}|array{1.5|2.5}|array{null}}, array{a: 1|2|'x', b: array{'last'}|array{1.5|2.5}|array{null}}}, $read: array{array{a: 1|2|'x', b: array{'last'}|array{1.5|2.5}|array{null}}, array{a: 1|2|'x', b: array{'last'}|array{1.5|2.5}|array{null}}}, $empty: array{a: null, k: null}, $made: null, $key: null
+39:13 1 => 1
+39:5 $made = 1 => 1
+39:5 scope $rows: array{array{a: 1|2|'x', b: array{'last'}|array{1.5|2.5}|array{null}}, array{a: 1|2|'x', b: array{'last'}|array{1.5|2.5}|array{null}}}, $read: array{a: null, k: null}, $empty: array{a: null, k: null}, $made: null, $key: null
+40:13 $empty => array{a: 1, k: null}
+40:5 $read = $empty => array{a: 1, k: null}
+40:5 scope $rows: array{array{a: 1|2|'x', b: array{'last'}|array{1.5|2.5}|array{null}}, array{a: 1|2|'x', b: array{'last'}|array{1.5|2.5}|array{null}}}, $read: array{a: 1, k: null}, $empty: array{a: 1, k: null}, $made: 1, $key: null
+41:10 1 => 1
+41:5 $z = 1 => 1
+41:5 scope $rows: array{array{a: 1|2|'x', b: array{'last'}|array{1.5|2.5}|array{null}}, array{a: 1|2|'x', b: array{'last'}|array{1.5|2.5}|array{null}}}, $read: array{a: 1, k: null}, $empty: array{a: 1, k: null}, $made: 1, $key: null
+42:14 $z => 1
+42:5 $made = &$z => 1
+42:5 scope $rows: array{array{a: 1|2|'x', b: array{'last'}|array{1.5|2.5}|array{null}}, array{a: 1|2|'x', b: array{'last'}|array{1.5|2.5}|array{null}}}, $read: array{a: 1, k: null}, $empty: array{a: 1, k: null}, $made: 1, $key: null, $z: 1
+43:14 'q' => 'q'
+43:13 ['q'] => array{'q'}
+43:5 $list = ['q'] => array{'q'}
+43:5 scope $rows: array{array{a: 1|2|'x', b: array{'last'}|array{1.5|2.5}|array{null}}, array{a: 1|2|'x', b: array{'last'}|array{1.5|2.5}|array{null}}}, $read: array{a: 1, k: null}, $empty: array{a: 1, k: null}, $made: 1, $key: null, $z: 1
+44:10 $z => 1
+44:5 $z = $z => 1
+44:5 scope $rows: array{array{a: 1|2|'x', b: array{'last'}|array{1.5|2.5}|array{null}}, array{a: 1|2|'x', b: array{'last'}|array{1.5|2.5}|array{null}}}, $read: array{a: 1, k: null}, $empty: array{a: 1, k: null}, $made: 1, $key: null, $z: 1, $list: array{'q'}
+49:10 1 => 1
+49:5 $z = 1 => 1
+49:5 scope 
+50:14 $z => 1
+50:5 $part = &$z => 1
+50:5 scope $z: 1
+51:14 'q' => 'q'
+51:19 'r' => 'r'
+51:13 ['q', 'r'] => array{'q', 'r'}
+51:5 $list = ['q', 'r'] => array{'q', 'r'}
+51:5 scope $z: 1, $part: 1
+52:7 $part => 'q'
+52:5 [&$part] => array{'q', 'r'}
+52:16 $list => array{'q', 'r'}
+52:5 [&$part] = $list => array{'q', 'r'}
+52:5 scope $z: 1, $part: 1, $list: array{'q', 'r'}
+53:13 2 => 2
+53:5 $part = 2 => 2
+53:5 scope $z: 1, $part: 'q', $list: array{'q', 'r'}
+54:13 $z => 1
+54:5 $read = $z => 1
+54:5 scope $z: 1, $part: 2, $list: array{2, 'r'}
+55:13 $list => array{2, 'r'}
+55:5 $read = $list => array{2, 'r'}
+55:5 scope $z: 1, $part: 2, $list: array{2, 'r'}, $read: 1
+destructuredreferences.php:5:1 missing-return-type DestructuredReferences\destructured has no return type
+destructuredreferences.php:10:5 unread-variable variable $read is never read
+destructuredreferences.php:15:5 unread-variable variable $read is never read
+destructuredreferences.php:20:5 unread-variable variable $read is never read
+destructuredreferences.php:23:1 missing-return-type DestructuredReferences\parted has no return type
+destructuredreferences.php:37:5 undefined-array-index offset 'a' does not exist on array{}
+destructuredreferences.php:37:5 undefined-array-index offset 'k' does not exist on array{}
+destructuredreferences.php:32:5 unread-variable variable $read is never read
+destructuredreferences.php:34:5 unread-variable variable $read is never read
+destructuredreferences.php:38:5 unread-variable variable $read is never read
+destructuredreferences.php:40:5 unread-variable variable $read is never read
+destructuredreferences.php:43:5 unread-variable variable $list is never read
+destructuredreferences.php:47:1 missing-return-type DestructuredReferences\rebound has no return type
+destructuredreferences.php:54:5 unread-variable variable $read is never read
+destructuredreferences.php:55:5 unread-variable variable $read is never read
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 35:17 $key => 'a'|'b'
 35:23 $value => int|string
 35:31 $mask => int<0, 7>
@@ -11361,8 +11537,10 @@ language.php:645:1 void-without-effects Inspect\Language\concatenations returns 
 246:18 0 => 0
 246:9 $first = 0 => 0
 246:9 scope $this: $this(LentProperties\Destructures), $first: int
+246:9 paths $this->a: non-empty-list<int>
 248:16 true => true
 248:9 scope $this: $this(LentProperties\Destructures), $first: 0
+248:9 paths $this->a: non-empty-list<int>
 253:20 1 => 1
 253:23 2 => 2
 253:19 [1, 2] => array{1, 2}
@@ -11396,26 +11574,26 @@ language.php:645:1 void-without-effects Inspect\Language\concatenations returns 
 263:13 scope $this: $this(LentProperties\Destructures)
 263:13 paths $this->n: 1, $this->a: non-empty-list<int>
 264:13 $this => $this(LentProperties\Destructures)
-264:13 $this->a => list<int>
+264:13 $this->a => non-empty-list<int>
 264:13 scope $this: $this(LentProperties\Destructures)
-264:13 paths $this->n: 1
+264:13 paths $this->n: 1, $this->a: non-empty-list<int>
 265:13 $this => $this(LentProperties\Destructures)
 265:13 $this->n => 1
 265:13 scope $this: $this(LentProperties\Destructures)
-265:13 paths $this->n: 1
+265:13 paths $this->n: 1, $this->a: non-empty-list<int>
 266:13 $this => $this(LentProperties\Destructures)
 266:13 $this->items() => bool
 266:13 enforced $this->items()
 266:13 scope $this: $this(LentProperties\Destructures)
-266:13 paths $this->n: 1
+266:13 paths $this->n: 1, $this->a: non-empty-list<int>
 267:13 $this => $this(LentProperties\Destructures)
-267:13 $this->a => list<int>
+267:13 $this->a => non-empty-list<int>
 267:13 scope $this: $this(LentProperties\Destructures)
-267:13 paths $this->n: 2
+267:13 paths $this->n: 2, $this->a: non-empty-list<int>
 268:13 $this => $this(LentProperties\Destructures)
 268:13 $this->n => 2
 268:13 scope $this: $this(LentProperties\Destructures)
-268:13 paths $this->n: 2
+268:13 paths $this->n: 2, $this->a: non-empty-list<int>
 262:48 scope $this: $this(LentProperties\Destructures)
 262:48 paths $this->n: 1, $this->a: non-empty-list<int>
 262:9 scope $this: $this(LentProperties\Destructures)

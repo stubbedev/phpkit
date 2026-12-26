@@ -574,6 +574,7 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 			s.detach(name)
 			a.staticWritten(as.Value(), s)
 		}
+		a.detachParts(as.Target(), s)
 		if !branched || !a.branchTarget.IsNil() {
 			a.branchTarget = ast.Expr{}
 			annotated := a.annotatedTarget(as.Target(), value)
