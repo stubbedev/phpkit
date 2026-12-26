@@ -18745,6 +18745,214 @@ slotreferences.php:44:1 missing-iterable-value-type referencedProperties return 
 slotreferences.php:57:1 missing-iterable-value-type grownTree return type with no value type in iterable type array
 slotreferences.php:77:5 missing-iterable-value-type SlotStore::append return type with no value type in iterable type array
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+13:13 self::$seen => array<int, int>|null
+13:29 null => null
+13:13 self::$seen === null => bool
+13:44 self::$seen => array<int, int>
+13:56 1 => 1
+13:44 self::$seen[1] => int
+13:38 isset(self::$seen[1]) => bool
+13:37 !isset(self::$seen[1]) => bool
+13:13 self::$seen === null || !isset(self::$seen[1]) => bool
+13:71 $items => array<int, int|string>
+13:78 0 => 0
+13:71 $items[0] => int|string
+13:64 is_int($items[0]) => bool
+13:64 enforced is_int($items[0])
+13:63 !is_int($items[0]) => bool
+13:13 self::$seen === null || !isset(self::$seen[1]) || !is_int($items[0]) => bool
+13:93 $items => non-empty-array<int, int|string>
+13:100 1 => 1
+13:93 $items[1] => int|string
+13:86 is_int($items[1]) => bool
+13:86 enforced is_int($items[1])
+13:85 !is_int($items[1]) => bool
+13:13 self::$seen === null || !isset(self::$seen[1]) || !is_int($items[0]) || !is_int($items[1]) => bool
+13:115 $items => non-empty-array<int, int|string>
+13:122 2 => 2
+13:115 $items[2] => int|string
+13:108 is_int($items[2]) => bool
+13:108 enforced is_int($items[2])
+13:107 !is_int($items[2]) => bool
+13:13 self::$seen === null || !isset(self::$seen[1]) || !is_int($items[0]) || !is_int($items[1]) || !is_int($items[2]) => bool
+14:24 $items => non-empty-array<int, int|string>
+14:31 3 => 3
+14:24 $items[3] => int|string
+14:17 is_int($items[3]) => bool
+14:17 enforced is_int($items[3])
+14:16 !is_int($items[3]) => bool
+13:13 self::$seen === null || !isset(self::$seen[1]) || !is_int($items[0]) || !is_int($items[1]) || !is_int($items[2])
+            || !is_int($items[3]) => bool
+14:46 $items => non-empty-array<int, int|string>
+14:53 4 => 4
+14:46 $items[4] => int|string
+14:39 is_int($items[4]) => bool
+14:39 enforced is_int($items[4])
+14:38 !is_int($items[4]) => bool
+13:13 self::$seen === null || !isset(self::$seen[1]) || !is_int($items[0]) || !is_int($items[1]) || !is_int($items[2])
+            || !is_int($items[3]) || !is_int($items[4]) => bool
+14:68 $items => non-empty-array<int, int|string>
+14:75 5 => 5
+14:68 $items[5] => int|string
+14:61 is_int($items[5]) => bool
+14:61 enforced is_int($items[5])
+14:60 !is_int($items[5]) => bool
+13:13 self::$seen === null || !isset(self::$seen[1]) || !is_int($items[0]) || !is_int($items[1]) || !is_int($items[2])
+            || !is_int($items[3]) || !is_int($items[4]) || !is_int($items[5]) => bool
+14:90 $items => non-empty-array<int, int|string>
+14:97 6 => 6
+14:90 $items[6] => int|string
+14:83 is_int($items[6]) => bool
+14:83 enforced is_int($items[6])
+14:82 !is_int($items[6]) => bool
+13:13 self::$seen === null || !isset(self::$seen[1]) || !is_int($items[0]) || !is_int($items[1]) || !is_int($items[2])
+            || !is_int($items[3]) || !is_int($items[4]) || !is_int($items[5]) || !is_int($items[6]) => bool
+14:112 $items => non-empty-array<int, int|string>
+14:119 7 => 7
+14:112 $items[7] => int|string
+14:105 is_int($items[7]) => bool
+14:105 enforced is_int($items[7])
+14:104 !is_int($items[7]) => bool
+13:13 self::$seen === null || !isset(self::$seen[1]) || !is_int($items[0]) || !is_int($items[1]) || !is_int($items[2])
+            || !is_int($items[3]) || !is_int($items[4]) || !is_int($items[5]) || !is_int($items[6]) || !is_int($items[7]) => bool
+15:24 $items => non-empty-array<int, int|string>
+15:31 8 => 8
+15:24 $items[8] => int|string
+15:17 is_int($items[8]) => bool
+15:17 enforced is_int($items[8])
+15:16 !is_int($items[8]) => bool
+13:13 self::$seen === null || !isset(self::$seen[1]) || !is_int($items[0]) || !is_int($items[1]) || !is_int($items[2])
+            || !is_int($items[3]) || !is_int($items[4]) || !is_int($items[5]) || !is_int($items[6]) || !is_int($items[7])
+            || !is_int($items[8]) => bool
+15:46 $items => non-empty-array<int, int|string>
+15:53 9 => 9
+15:46 $items[9] => int|string
+15:39 is_int($items[9]) => bool
+15:39 enforced is_int($items[9])
+15:38 !is_int($items[9]) => bool
+13:13 self::$seen === null || !isset(self::$seen[1]) || !is_int($items[0]) || !is_int($items[1]) || !is_int($items[2])
+            || !is_int($items[3]) || !is_int($items[4]) || !is_int($items[5]) || !is_int($items[6]) || !is_int($items[7])
+            || !is_int($items[8]) || !is_int($items[9]) => bool
+15:68 $items => non-empty-array<int, int|string>
+15:75 10 => 10
+15:68 $items[10] => int|string
+15:61 is_int($items[10]) => bool
+15:61 enforced is_int($items[10])
+15:60 !is_int($items[10]) => bool
+13:13 self::$seen === null || !isset(self::$seen[1]) || !is_int($items[0]) || !is_int($items[1]) || !is_int($items[2])
+            || !is_int($items[3]) || !is_int($items[4]) || !is_int($items[5]) || !is_int($items[6]) || !is_int($items[7])
+            || !is_int($items[8]) || !is_int($items[9]) || !is_int($items[10]) => bool
+15:91 $items => non-empty-array<int, int|string>
+15:98 11 => 11
+15:91 $items[11] => int|string
+15:84 is_int($items[11]) => bool
+15:84 enforced is_int($items[11])
+15:83 !is_int($items[11]) => bool
+13:13 self::$seen === null || !isset(self::$seen[1]) || !is_int($items[0]) || !is_int($items[1]) || !is_int($items[2])
+            || !is_int($items[3]) || !is_int($items[4]) || !is_int($items[5]) || !is_int($items[6]) || !is_int($items[7])
+            || !is_int($items[8]) || !is_int($items[9]) || !is_int($items[10]) || !is_int($items[11]) => bool
+15:114 $items => non-empty-array<int, int|string>
+15:121 12 => 12
+15:114 $items[12] => int|string
+15:107 is_int($items[12]) => bool
+15:107 enforced is_int($items[12])
+15:106 !is_int($items[12]) => bool
+13:13 self::$seen === null || !isset(self::$seen[1]) || !is_int($items[0]) || !is_int($items[1]) || !is_int($items[2])
+            || !is_int($items[3]) || !is_int($items[4]) || !is_int($items[5]) || !is_int($items[6]) || !is_int($items[7])
+            || !is_int($items[8]) || !is_int($items[9]) || !is_int($items[10]) || !is_int($items[11]) || !is_int($items[12]) => bool
+16:24 $items => non-empty-array<int, int|string>
+16:31 13 => 13
+16:24 $items[13] => int|string
+16:17 is_int($items[13]) => bool
+16:17 enforced is_int($items[13])
+16:16 !is_int($items[13]) => bool
+13:13 self::$seen === null || !isset(self::$seen[1]) || !is_int($items[0]) || !is_int($items[1]) || !is_int($items[2])
+            || !is_int($items[3]) || !is_int($items[4]) || !is_int($items[5]) || !is_int($items[6]) || !is_int($items[7])
+            || !is_int($items[8]) || !is_int($items[9]) || !is_int($items[10]) || !is_int($items[11]) || !is_int($items[12])
+            || !is_int($items[13]) => bool
+16:47 $items => non-empty-array<int, int|string>
+16:54 14 => 14
+16:47 $items[14] => int|string
+16:40 is_int($items[14]) => bool
+16:40 enforced is_int($items[14])
+16:39 !is_int($items[14]) => bool
+13:13 self::$seen === null || !isset(self::$seen[1]) || !is_int($items[0]) || !is_int($items[1]) || !is_int($items[2])
+            || !is_int($items[3]) || !is_int($items[4]) || !is_int($items[5]) || !is_int($items[6]) || !is_int($items[7])
+            || !is_int($items[8]) || !is_int($items[9]) || !is_int($items[10]) || !is_int($items[11]) || !is_int($items[12])
+            || !is_int($items[13]) || !is_int($items[14]) => bool
+16:70 $items => non-empty-array<int, int|string>
+16:77 15 => 15
+16:70 $items[15] => int|string
+16:63 is_int($items[15]) => bool
+16:63 enforced is_int($items[15])
+16:62 !is_int($items[15]) => bool
+13:13 self::$seen === null || !isset(self::$seen[1]) || !is_int($items[0]) || !is_int($items[1]) || !is_int($items[2])
+            || !is_int($items[3]) || !is_int($items[4]) || !is_int($items[5]) || !is_int($items[6]) || !is_int($items[7])
+            || !is_int($items[8]) || !is_int($items[9]) || !is_int($items[10]) || !is_int($items[11]) || !is_int($items[12])
+            || !is_int($items[13]) || !is_int($items[14]) || !is_int($items[15]) => bool
+16:93 $items => non-empty-array<int, int|string>
+16:100 16 => 16
+16:93 $items[16] => int|string
+16:86 is_int($items[16]) => bool
+16:86 enforced is_int($items[16])
+16:85 !is_int($items[16]) => bool
+13:13 self::$seen === null || !isset(self::$seen[1]) || !is_int($items[0]) || !is_int($items[1]) || !is_int($items[2])
+            || !is_int($items[3]) || !is_int($items[4]) || !is_int($items[5]) || !is_int($items[6]) || !is_int($items[7])
+            || !is_int($items[8]) || !is_int($items[9]) || !is_int($items[10]) || !is_int($items[11]) || !is_int($items[12])
+            || !is_int($items[13]) || !is_int($items[14]) || !is_int($items[15]) || !is_int($items[16]) => bool
+17:13 scope $this: $this(Inspect\StaticAmongPaths\Counter), $items: array<int, int|string>
+16:106 scope $this: $this(Inspect\StaticAmongPaths\Counter), $items: array<int, int|string>
+13:9 scope $this: $this(Inspect\StaticAmongPaths\Counter), $items: array<int, int|string>
+19:19 self::$seen => non-empty-array<int, int>
+19:9 $before = self::$seen => non-empty-array<int, int>
+19:9 scope $this: $this(Inspect\StaticAmongPaths\Counter), $items: non-empty-array<int, int|string>
+19:9 paths $self::$seen: non-empty-array<int, int>, $self::$seen[1]: int, $items[0]: int, $is_int($items[0]): true, $items[1]: int, $is_int($items[1]): true, $items[2]: int, $is_int($items[2]): true, $items[3]: int, $is_int($items[3]): true, $items[4]: int, $is_int($items[4]): true, $items[5]: int, $is_int($items[5]): true, $items[6]: int, $is_int($items[6]): true, $items[7]: int, $is_int($items[7]): true, $items[8]: int, $is_int($items[8]): true, $items[9]: int, $is_int($items[9]): true, $items[10]: int, $is_int($items[10]): true, $items[11]: int, $is_int($items[11]): true, $items[12]: int, $is_int($items[12]): true, $items[13]: int, $is_int($items[13]): true, $items[14]: int, $is_int($items[14]): true, $items[15]: int, $is_int($items[15]): true, $items[16]: int, $is_int($items[16]): true
+20:9 $this => $this(Inspect\StaticAmongPaths\Counter)
+20:9 $this->forget() => void
+20:9 enforced $this->forget()
+20:9 scope $this: $this(Inspect\StaticAmongPaths\Counter), $items: non-empty-array<int, int|string>, $before: non-empty-array<int, int>
+20:9 paths $self::$seen: non-empty-array<int, int>, $self::$seen[1]: int, $items[0]: int, $is_int($items[0]): true, $items[1]: int, $is_int($items[1]): true, $items[2]: int, $is_int($items[2]): true, $items[3]: int, $is_int($items[3]): true, $items[4]: int, $is_int($items[4]): true, $items[5]: int, $is_int($items[5]): true, $items[6]: int, $is_int($items[6]): true, $items[7]: int, $is_int($items[7]): true, $items[8]: int, $is_int($items[8]): true, $items[9]: int, $is_int($items[9]): true, $items[10]: int, $is_int($items[10]): true, $items[11]: int, $is_int($items[11]): true, $items[12]: int, $is_int($items[12]): true, $items[13]: int, $is_int($items[13]): true, $items[14]: int, $is_int($items[14]): true, $items[15]: int, $is_int($items[15]): true, $items[16]: int, $is_int($items[16]): true
+21:18 self::$seen => array<int, int>|null
+21:9 $after = self::$seen => array<int, int>|null
+21:9 scope $this: $this(Inspect\StaticAmongPaths\Counter), $items: non-empty-array<int, int|string>, $before: non-empty-array<int, int>
+21:9 paths $items[0]: int, $is_int($items[0]): true, $items[1]: int, $is_int($items[1]): true, $items[2]: int, $is_int($items[2]): true, $items[3]: int, $is_int($items[3]): true, $items[4]: int, $is_int($items[4]): true, $items[5]: int, $is_int($items[5]): true, $items[6]: int, $is_int($items[6]): true, $items[7]: int, $is_int($items[7]): true, $items[8]: int, $is_int($items[8]): true, $items[9]: int, $is_int($items[9]): true, $items[10]: int, $is_int($items[10]): true, $items[11]: int, $is_int($items[11]): true, $items[12]: int, $is_int($items[12]): true, $items[13]: int, $is_int($items[13]): true, $items[14]: int, $is_int($items[14]): true, $items[15]: int, $is_int($items[15]): true, $items[16]: int, $is_int($items[16]): true
+22:17 $items => non-empty-array<int, int|string>
+22:24 16 => 16
+22:17 $items[16] => int
+22:9 $item = $items[16] => int
+22:9 scope $this: $this(Inspect\StaticAmongPaths\Counter), $items: non-empty-array<int, int|string>, $before: non-empty-array<int, int>, $after: array<int, int>|null
+22:9 paths $items[0]: int, $is_int($items[0]): true, $items[1]: int, $is_int($items[1]): true, $items[2]: int, $is_int($items[2]): true, $items[3]: int, $is_int($items[3]): true, $items[4]: int, $is_int($items[4]): true, $items[5]: int, $is_int($items[5]): true, $items[6]: int, $is_int($items[6]): true, $items[7]: int, $is_int($items[7]): true, $items[8]: int, $is_int($items[8]): true, $items[9]: int, $is_int($items[9]): true, $items[10]: int, $is_int($items[10]): true, $items[11]: int, $is_int($items[11]): true, $items[12]: int, $is_int($items[12]): true, $items[13]: int, $is_int($items[13]): true, $items[14]: int, $is_int($items[14]): true, $items[15]: int, $is_int($items[15]): true, $items[16]: int, $is_int($items[16]): true
+27:9 self::$seen => array<int, int>|null
+27:23 self::$seen => array<int, int>|null
+27:39 null => null
+27:23 self::$seen === null => bool
+27:47 1 => 1
+27:52 1 => 1
+27:46 [1 => 1] => array{1: 1}
+27:57 null => null
+27:23 self::$seen === null ? [1 => 1] : null => array{1: 1}|null
+27:9 self::$seen = self::$seen === null ? [1 => 1] : null => array{1: 1}|null
+27:9 scope $this: $this(Inspect\StaticAmongPaths\Counter)
+32:9 self::$seen => array<int, int>|null
+32:24 1 => 1
+32:29 1 => 1
+32:23 [1 => 1] => array{1: 1}
+32:9 self::$seen = [1 => 1] => array{1: 1}
+32:9 scope 
+36:1 Counter::fill() => void
+36:1 enforced Counter::fill()
+36:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+37:2 new Counter() => Inspect\StaticAmongPaths\Counter
+37:30 0 => 0
+37:33 16 => 16
+37:24 range(0, 16) => array{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16}
+37:1 (new Counter())->count(range(0, 16)) => void
+37:1 enforced (new Counter())->count(range(0, 16))
+37:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+staticamongpaths.php:19:9 unread-variable variable $before is never read
+staticamongpaths.php:21:9 unread-variable variable $after is never read
+staticamongpaths.php:22:9 unread-variable variable $item is never read
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 19:27 enforced self $other
 21:17 static::PLAIN => mixed
 21:9 $seen = static::PLAIN => mixed

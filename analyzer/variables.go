@@ -399,10 +399,25 @@ func (x *variables) calledOn(key string, visit func(at int, v *variable)) {
 	x.eachPath(visit)
 }
 
+// ofClasses gives the paths that name a class, and others.
+func (x *variables) ofClasses(visit func(at int, v *variable)) {
+	if !x.manyPaths() {
+		x.eachPath(visit)
+		return
+	}
+	x.names.index()
+	held := x.heldPath(visit)
+	for _, at := range x.names.statics {
+		held(at)
+	}
+}
+
+func (x *variables) manyPaths() bool { return x.count(pathVariable) > scannedPaths }
+
 // placeRead gives the place a key reads where there are too many paths to look
 // at them all.
 func (x *variables) placeRead(key string) (int, bool) {
-	if x.count(pathVariable) <= scannedPaths {
+	if !x.manyPaths() {
 		return missing, false
 	}
 	return x.names.place(key)

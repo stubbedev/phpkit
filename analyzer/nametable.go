@@ -155,6 +155,7 @@ type nameTable struct {
 	calls    numberLists
 	sources  numberLists
 	linked   numberLists
+	statics  []int
 }
 
 func newNameTable() *nameTable {
@@ -169,6 +170,7 @@ func (t *nameTable) reset() {
 	t.calls.reset()
 	t.sources.reset()
 	t.linked.reset()
+	t.statics = t.statics[:0]
 	t.indexed = 0
 }
 
@@ -186,8 +188,18 @@ func (t *nameTable) place(key string) (int, bool) {
 	if !ok {
 		return missing, false
 	}
+	t.index()
+	return t.places.find(read), true
+}
+
+// index sorts the names numbered since the last time by the places they read.
+// Statics hold those that name a class.
+func (t *nameTable) index() {
 	for ; t.indexed < len(t.names); t.indexed++ {
 		name := t.names[t.indexed]
+		if strings.Contains(name, token.TextDoubleColon) {
+			t.statics = append(t.statics, t.indexed)
+		}
 		eachPlace(name, func(place, rest string) {
 			at := t.places.number(place)
 			if _, item := itemOffset(name, place); item {
@@ -200,7 +212,6 @@ func (t *nameTable) place(key string) (int, bool) {
 			}
 		})
 	}
-	return t.places.find(read), true
 }
 
 // keyPlace numbers the place whose text is built in the key.

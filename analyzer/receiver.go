@@ -340,14 +340,11 @@ func (a *Analyzer) forgetStatics(k codex.Class, s *scope, forgets func(property 
 		return strings.EqualFold(owner, short) || strings.EqualFold(strings.TrimPrefix(owner, token.TextNamespaceSeparator), k.Name())
 	}
 	var keys []string
-	for _, v := range s.vars.of(pathVariable) {
-		if !v.path {
-			continue
-		}
+	s.vars.ofClasses(func(_ int, v *variable) {
 		if owner, property, ok := strings.Cut(v.name, token.TextDoubleColon); ok && written(owner, property) || readsStaticWhere(v.name, written) {
 			keys = append(keys, v.name)
 		}
-	}
+	})
 	for _, key := range keys {
 		s.dropPath(key)
 	}
