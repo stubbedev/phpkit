@@ -77,6 +77,7 @@ const (
 	ClassesCompared  = "classes"
 	TypesStored      = "types"
 	PairsRelated     = "pairs"
+	ItemsPassed      = "items"
 	SlotsVisited     = "slots"
 	BodiesRead       = "bodies"
 	BytesRead        = "bytes"
@@ -105,10 +106,10 @@ func (a *Analyzer) Work(in Input) map[string]int {
 	a.check = types.NewChecker(classes)
 	a.arena.Reset()
 	a.arena.NormalizeAgainst(classes)
-	joined := a.arena.PairsRelated()
+	joined, passed := a.arena.PairsRelated(), a.arena.ItemsPassed()
 	a.run(in)
 	defer a.leaveFile()
-	work := map[string]int{VariablesVisited: a.chunks.visited, MethodsWalked: len(a.methodUses.found), DeclaredNames: a.declaredNames.sought, ReferencesSeen: a.references.visited, ClassesCompared: classes.compared, TypesStored: a.arena.Size(), PairsRelated: a.check.PairsRelated() + a.arena.PairsRelated() - joined}
+	work := map[string]int{VariablesVisited: a.chunks.visited, MethodsWalked: len(a.methodUses.found), DeclaredNames: a.declaredNames.sought, ReferencesSeen: a.references.visited, ClassesCompared: classes.compared, TypesStored: a.arena.Size(), PairsRelated: a.check.PairsRelated() + a.arena.PairsRelated() - joined, ItemsPassed: a.arena.ItemsPassed() - passed}
 	if a.infersUndeclared() {
 		inferred := a.inferences()
 		work[SlotsVisited], work[BodiesRead], work[BytesRead] = int(inferred.visited.Load()), int(inferred.bodies.Load()), int(inferred.bytes.Load())

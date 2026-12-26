@@ -14,21 +14,25 @@ const (
 // grownShapes lets a shape share its list of items with the shapes that further
 // items are added to, so that adding items one by one stores each of them once.
 type grownShapes struct {
-	lists []grownList
-	keys  []grownKey
-	held  int
+	lists  []grownList
+	keys   []grownKey
+	held   int
+	passed int
 }
 
 // grownList is a list that several shapes start with. The hash is that of all its
-// items, sequential how many of them are there with their place as key, heaviest what the
+// items, placed how many of them have their place as key, sequential how many of
+// those are there, repeats that two have the same key, heaviest what the
 // heaviest key or value weighs, and room how many more items fit behind them. All
 // that is known once the list was read some times or is added to.
 type grownList struct {
 	indexed    bool
+	repeats    bool
 	reads      uint8
 	heaviest   uint16
 	length     uint32
 	room       uint32
+	placed     uint32
 	sequential uint32
 	hash       uint64
 }
@@ -77,15 +81,20 @@ func (g *grownShapes) keep(k grownKey) {
 	*at = k
 }
 
+// ItemsPassed counts the items of shapes gone through since the arena was made, to
+// find one of many or to write another to them.
+func (a *Arena) ItemsPassed() int { return a.grown.passed }
+
 // WithItem gives what writing a value to a literal key makes of a shape.
 func (a *Arena) WithItem(shape, key, value Type) Type {
 	shape = a.Import(shape)
 	item := a.ShapeItem(key, value, false)
 	if shape.Len() >= fewestGrown {
-		if grown, ok := a.grownShape(*shape.n(), item); ok {
+		if grown, ok := a.grownShape(shape, item); ok {
 			return grown
 		}
 	}
+	a.grown.passed += shape.Len()
 	mark := len(a.parts)
 	defer a.drop(mark)
 	place := shape.Len()
@@ -118,13 +127,16 @@ func listWith(items []Type, place int) bool {
 
 func isPlace(key Type, at int) bool { return key.Kind() == KindIntLit && key.IntValue() == int64(at) }
 
-// grownShape gives a shape with an item more. It leaves to others a shape that
-// holds the key, was given another item before, or becomes too heavy.
-func (a *Arena) grownShape(from node, item Type) (Type, bool) {
-	last, l := *item.n(), a.indexedList(from)
+// grownShape gives a shape with an item more, or as it is where the item changes
+// nothing. It leaves to others a shape that has another item of the key, was given
+// another item before, or becomes too heavy.
+func (a *Arena) grownShape(shape, item Type) (Type, bool) {
+	from, last := *shape.n(), *item.n()
+	l := a.indexedList(from)
 	key := *a.grown.find(from.c, ID(last.a))
 	if key.used && key.at < from.d {
-		return Type{}, false
+		list := !shape.Unsealed() && l.placed >= from.d && key.at <= l.sequential
+		return shape, a.lists[from.c+key.at] == item.id && list == shape.IsList() && !l.repeats
 	}
 	if l.length > from.d {
 		return a.Type(key.shape), key.used && key.at == from.d && a.lists[from.c+from.d] == item.id
@@ -133,13 +145,16 @@ func (a *Arena) grownShape(from node, item Type) (Type, bool) {
 	if weight > maxWeight && max(l.heaviest, a.heaviestPart(last), a.heaviestPart(from)) > shareOfWeight(children(from)+1) {
 		return Type{}, false
 	}
-	n, sequential := from, l.sequential
+	n, placed, sequential := from, l.placed, l.sequential
 	n.weight, n.d = uint16(min(weight, math.MaxUint16)), from.d+1
 	n.flags = from.flags&(flagUnsealed|flagUnorderedKeys) | (from.flags|last.flags)&derivedFlags
-	if sequential >= from.d && isPlace(item.Key(), int(from.d)) {
-		sequential = n.d
-		if n.flags&flagUnsealed == 0 {
-			n.flags |= flagListShape
+	if placed >= from.d && isPlace(item.Key(), int(from.d)) {
+		placed = n.d
+		if sequential >= from.d {
+			sequential = n.d
+			if !shape.Unsealed() {
+				n.flags |= flagListShape
+			}
 		}
 	}
 	a.makeSlots()
@@ -152,7 +167,7 @@ func (a *Arena) grownShape(from node, item Type) (Type, bool) {
 		}
 	}
 	l, n.c = a.placeBehind(from, item.id)
-	l.length, l.hash, l.heaviest, l.sequential = n.d, hash, max(l.heaviest, a.heaviestPart(last)), sequential
+	l.length, l.hash, l.heaviest, l.placed, l.sequential = n.d, hash, max(l.heaviest, a.heaviestPart(last)), placed, sequential
 	grown := a.settle(at, h, n)
 	a.grown.keep(grownKey{start: n.c, key: ID(last.a), at: from.d, shape: grown.id})
 	return grown, true
@@ -209,12 +224,17 @@ func (a *Arena) indexedList(shape node) *grownList {
 	for at, id := range a.list(shape) {
 		item := a.Type(id)
 		key := item.Key()
-		if !a.grown.find(shape.c, key.id).used {
+		if a.grown.find(shape.c, key.id).used {
+			l.repeats = true
+		} else {
 			a.grown.keep(grownKey{start: shape.c, key: key.id, at: uint32(at)})
 		}
 		l.heaviest = max(l.heaviest, a.heaviestPart(a.nodes[id]))
-		if int(l.sequential) == at && !item.Optional() && isPlace(key, at) {
-			l.sequential++
+		if int(l.placed) == at && isPlace(key, at) {
+			l.placed++
+			if int(l.sequential) == at && !item.Optional() {
+				l.sequential++
+			}
 		}
 	}
 	return l
@@ -228,6 +248,7 @@ func (a *Arena) ItemOf(shape, key Type) (Type, bool) {
 	n := *shape.n()
 	if l := a.grownList(n); !l.indexed && l.reads < fewestScans {
 		l.reads++
+		a.grown.passed += shape.Len()
 		return findItem(shape, key, 0)
 	}
 	a.indexedList(n)

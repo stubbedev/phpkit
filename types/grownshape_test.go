@@ -23,6 +23,7 @@ const (
 	errOverwrite = "a type became %s, was %s"
 	errWrittenTo = "write %d to %d items is unlike the built shape, with the heavy item at %d"
 	errWritten   = "write %d: got %s, want %s"
+	errPassed    = "reading a shape of %d items passes %d, one of %d passes %d"
 	errFoundItem = "write %d: item %s of %s is %s, %t, want %s, %t"
 )
 
@@ -195,5 +196,22 @@ func TestHeavyShapesAreWrittenLikeBuiltOnes(t *testing.T) {
 			}
 			shape = got
 		}
+	}
+}
+
+// passedReading counts the items gone through to read each item of a shape.
+func passedReading(items int) int {
+	a := types.NewArena()
+	shape := a.Shape(types.ShapeSpec{Items: nullItems(a, items)})
+	for i := range items {
+		a.ItemOf(shape, a.IntLit(int64(i)))
+	}
+	return a.ItemsPassed()
+}
+
+func TestReadingAShapeGrowsLinearly(t *testing.T) {
+	once, twice := passedReading(lightItems), passedReading(2*lightItems)
+	if once == 0 || twice > linearGrowth*once {
+		t.Errorf(errPassed, lightItems, once, 2*lightItems, twice)
 	}
 }

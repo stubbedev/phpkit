@@ -20,6 +20,7 @@ keysbetween `<?php function f(int $n): array { $r = []; $l = []; /* repeated */ 
 keysofmany `<?php function f(int $n): array { $r = []; $s = [1]; /* repeated */ return [$r, $s]; }` `$r['k@'] = @; $s[] = $n;` names 1 -
 propertykeys `<?php class A { public array $r = []; function f(int $n): void { /* repeated */ } }` `$this->r['k@'] = $n;` names 1 -
 propertykeysinloop `<?php class A { public $r = []; function f(array $a): void { foreach ($a as $v) { /* repeated */ } } }` `$this->r['k@'] = $v;` names 1 -
+keysinloop `<?php function f($a) { foreach ($a as $v) { /* repeated */ } return $r; }` `$r['k@'] = $v;` names 1 -
 paths `<?php class A { public ?A $a = null; } function f(A $o): void { /* repeated */ }` `$o@ = new A; $o@->a = $o;` names 1 -
 returns `<?php function f(int $n): int { /* repeated */ return $n; }` `$v@ = $n; if ($n === @) { return $v@; }` names 1 pairs
 references `<?php function f(array $a, int $n): array { /* repeated */ return $a; }` `$r@ = &$a['k@'];` references 1 -
