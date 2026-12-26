@@ -66,7 +66,7 @@ func canonicalVersion(version string) string {
 	}
 	for i := 1; i < len(version); i++ {
 		before, c := version[i-1], version[i]
-		words := !token.IsDigit(before) && before != token.CharDot && !separatesVersion(before) && token.IsDigit(c) ||
+		words := !token.IsDigit(before) && before != token.CharDot && token.IsDigit(c) ||
 			token.IsDigit(before) && !token.IsDigit(c) && c != token.CharDot
 		switch {
 		case separatesVersion(c):
