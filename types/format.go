@@ -562,7 +562,7 @@ func (t Type) describedAsList() bool {
 func sequential(n int, at func(int) Type) bool {
 	for i := range n {
 		item := at(i)
-		if item.Optional() || item.Key().Kind() != KindIntLit || item.Key().IntValue() != int64(i) {
+		if item.Optional() || !isPlace(item.Key(), i) {
 			return false
 		}
 	}

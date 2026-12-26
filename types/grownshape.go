@@ -20,7 +20,7 @@ type grownShapes struct {
 }
 
 // grownList is a list that several shapes start with. The hash is that of all its
-// items, sequential how many of them have their place as key, heaviest what the
+// items, sequential how many of them are there with their place as key, heaviest what the
 // heaviest key or value weighs, and room how many more items fit behind them. All
 // that is known once the list was read some times or is added to.
 type grownList struct {
@@ -88,30 +88,32 @@ func (a *Arena) WithItem(shape, key, value Type) Type {
 	}
 	mark := len(a.parts)
 	defer a.drop(mark)
-	replaced := false
+	place := shape.Len()
 	for held := range shape.Elems() {
 		if Equal(held.Key(), item.Key()) {
-			held, replaced = item, true
+			held, place = item, len(a.parts)-mark
 		}
 		a.parts = append(a.parts, held)
 	}
-	if !replaced {
+	if place == shape.Len() {
 		a.parts = append(a.parts, item)
 	}
 	items := a.parts[mark:]
 	return a.Shape(ShapeSpec{
-		Items: items, List: !shape.Unsealed() && placedKeys(items) == len(items), UnorderedKeys: !shape.KeyOrderKnown(),
+		Items: items, List: !shape.Unsealed() && listWith(items, place), UnorderedKeys: !shape.KeyOrderKnown(),
 		Unsealed: shape.Unsealed(), RestKey: shape.Key(), RestValue: shape.Value(),
 	})
 }
 
-func placedKeys(items []Type) int {
-	for at, item := range items {
-		if !isPlace(item.Key(), at) {
-			return at
+// listWith tells whether items are a list where the one at a place is there: what
+// comes before it has to be there as well.
+func listWith(items []Type, place int) bool {
+	for i, item := range items {
+		if !isPlace(item.Key(), i) || i < place && item.Optional() {
+			return false
 		}
 	}
-	return len(items)
+	return true
 }
 
 func isPlace(key Type, at int) bool { return key.Kind() == KindIntLit && key.IntValue() == int64(at) }
@@ -137,7 +139,7 @@ func (a *Arena) grownShape(from node, item Type) (Type, bool) {
 	if sequential >= from.d && isPlace(item.Key(), int(from.d)) {
 		sequential = n.d
 		if n.flags&flagUnsealed == 0 {
-			n.flags = n.flags&^flagUnorderedKeys | flagListShape
+			n.flags |= flagListShape
 		}
 	}
 	a.makeSlots()
@@ -205,12 +207,13 @@ func (a *Arena) indexedList(shape node) *grownList {
 	}
 	l.indexed, l.length, l.hash = true, shape.d, a.hashList(shape)
 	for at, id := range a.list(shape) {
-		key := a.Type(id).Key()
+		item := a.Type(id)
+		key := item.Key()
 		if !a.grown.find(shape.c, key.id).used {
 			a.grown.keep(grownKey{start: shape.c, key: key.id, at: uint32(at)})
 		}
 		l.heaviest = max(l.heaviest, a.heaviestPart(a.nodes[id]))
-		if int(l.sequential) == at && isPlace(key, at) {
+		if int(l.sequential) == at && !item.Optional() && isPlace(key, at) {
 			l.sequential++
 		}
 	}

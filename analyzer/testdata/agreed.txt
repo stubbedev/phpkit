@@ -2183,6 +2183,16 @@ windowsfunctions.php:6:19 invalid-argument argument $type of Agreed\shown expect
 windowsfunctions.php:7:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, mixed given
 windowsfunctions.php:9:66 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-array<string, mixed>|false given
 windowsfunctions.php:9:102 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, bool given
+writtenlists.php:4:85 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 1 given
+writtenlists.php:4:112 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 2 given
+writtenlists.php:6:85 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 1 given
+writtenlists.php:6:112 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 2 given
+writtenlists.php:8:49 redundant-condition array_is_list($a) is always true
+writtenlists.php:8:84 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 1 given
+writtenlists.php:8:111 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 2 given
+writtenlists.php:10:51 redundant-condition array_is_list($a) is always true
+writtenlists.php:10:86 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 1 given
+writtenlists.php:10:113 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 2 given
 stubbedfunctions.php:7:5 unused-pure-result calling Agreed\Stubbedfunctions\E on its own has no effect: it is pure and its result is not used
 stubbedfunctions.php:8:5 unused-pure-result calling Agreed\Stubbedfunctions\E on its own has no effect: it is pure and its result is not used
 templatearguments.php:60:3 unused-pure-result calling wrap on its own has no effect: it is pure and its result is not used

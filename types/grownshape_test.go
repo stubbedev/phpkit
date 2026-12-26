@@ -11,7 +11,7 @@ import (
 
 const (
 	grownWrites  = 1500
-	grownSeeds   = 10
+	grownSeeds   = 22
 	keptShapes   = 24
 	writtenKeys  = 400
 	grownValues  = 3
@@ -28,19 +28,19 @@ const (
 
 // written is what WithItem gives, built item by item.
 func written(a *types.Arena, shape, key, value types.Type) types.Type {
-	item, replaced, list := a.ShapeItem(key, value, false), false, !shape.Unsealed()
+	item, place, list := a.ShapeItem(key, value, false), shape.Len(), !shape.Unsealed()
 	var items []types.Type
 	for held := range shape.Elems() {
 		if types.Equal(held.Key(), key) {
-			held, replaced = item, true
+			held, place = item, len(items)
 		}
 		items = append(items, held)
 	}
-	if !replaced {
+	if place == shape.Len() {
 		items = append(items, item)
 	}
 	for i, held := range items {
-		list = list && types.Equal(held.Key(), a.IntLit(int64(i)))
+		list = list && types.Equal(held.Key(), a.IntLit(int64(i))) && (i >= place || !held.Optional())
 	}
 	return a.Shape(types.ShapeSpec{Items: items, List: list, UnorderedKeys: !shape.KeyOrderKnown(), Unsealed: shape.Unsealed(), RestKey: shape.Key(), RestValue: shape.Value()})
 }
@@ -81,6 +81,10 @@ func firstShapes(a *types.Arena) []madeType {
 	many := nullItems(a, startItems)
 	return made(
 		a.Shape(types.ShapeSpec{UnorderedKeys: true, Items: many}),
+		a.Shape(types.ShapeSpec{UnorderedKeys: true, Items: absentFrom(a, many, 0)}),
+		a.Shape(types.ShapeSpec{Items: absentFrom(a, many, startItems/2)}),
+		a.Shape(types.ShapeSpec{List: true, Items: absentFrom(a, many, startItems/2)}),
+		a.Shape(types.ShapeSpec{List: true, Unsealed: true, RestKey: a.Int(), RestValue: a.Null(), Items: many}),
 		a.Shape(types.ShapeSpec{Items: append(slices.Clone(many), a.ShapeItem(a.IntLit(1), a.True(), false))}),
 		a.Shape(types.ShapeSpec{}),
 		a.Shape(types.ShapeSpec{Unsealed: true, RestKey: a.String(types.NonEmpty), RestValue: a.Int()}),
@@ -88,6 +92,15 @@ func firstShapes(a *types.Arena) []madeType {
 		a.Shape(types.ShapeSpec{UnorderedKeys: true, Items: []types.Type{a.ShapeItem(a.IntLit(0), a.Null(), true), a.ShapeItem(a.IntLit(1), a.Null(), true)}}),
 		a.Shape(types.ShapeSpec{Items: []types.Type{a.ShapeItem(a.IntLit(1), a.Null(), false), a.ShapeItem(a.IntLit(1), a.True(), false)}}),
 	)
+}
+
+// absentFrom gives items of which those from a place on may be absent.
+func absentFrom(a *types.Arena, items []types.Type, place int) []types.Type {
+	items = slices.Clone(items)
+	for i, item := range items[place:] {
+		items[place+i] = a.ShapeItem(item.Key(), item.Value(), true)
+	}
+	return items
 }
 
 func nullItems(a *types.Arena, count int) []types.Type {
