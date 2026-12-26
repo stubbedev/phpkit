@@ -55,14 +55,23 @@ func statedType(called builtinMethod, param string) types.Type {
 }
 
 func (a *Analyzer) statedCallback(c callee, param string, declared, given types.Type) types.Type {
-	if !a.builtin(c) || !a.unsigned(given) || !a.anyOf(declared, opaqueCallable) {
+	if !a.builtin(c) || !a.leavesUnstated(declared, given) {
 		return declared
 	}
 	stated := statedType(builtinMethod{c.subject.class, c.subject.name}, param)
-	if !a.anyOf(stated, types.Type.HasSignature) {
+	if stated.IsNil() || a.leavesUnstated(stated, given) {
 		return declared
 	}
 	return a.arena.Import(stated)
+}
+
+func (a *Analyzer) leavesUnstated(declared, given types.Type) bool {
+	if a.allOf(declared, isArray) && a.allOf(given, isArray) {
+		_, item := a.keyValue(declared)
+		_, passed := a.keyValue(given)
+		return a.leavesUnstated(item, passed)
+	}
+	return a.unsigned(given) && a.anyOf(declared, opaqueCallable)
 }
 
 func (a *Analyzer) callsWithRest(name string, args []argument, at ast.Span) {

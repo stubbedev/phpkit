@@ -1468,6 +1468,11 @@ statedcallables.php:7:31 mixed-argument-coercion argument $callback of header_re
 statedcallables.php:8:31 mixed-argument-coercion argument $callback of header_register_callback expects callable(): mixed, and nothing shows that Closure is one
 statedcallables.php:9:29 mixed-argument-coercion argument $handler of pcntl_signal expects 0|1|(callable(int, mixed): mixed), and nothing shows that callable is one
 statedcallables.php:10:15 mixed-argument-coercion argument $callback of ob_start expects (callable(string, int): mixed)|null, and nothing shows that callable is one
+stateditems.php:8:62 mixed-argument-coercion argument $callback of CallbackFilterIterator::__construct expects callable(mixed, mixed, Iterator<mixed, mixed>): mixed, and nothing shows that callable is one
+stateditems.php:9:62 mixed-argument-coercion argument $callback of CallbackFilterIterator::__construct expects callable(mixed, mixed, Iterator<mixed, mixed>): mixed, and nothing shows that Closure is one
+stateditems.php:15:71 mixed-argument-coercion argument $callback of RecursiveCallbackFilterIterator::__construct expects callable(mixed, mixed, RecursiveIterator<mixed, mixed>): mixed, and nothing shows that callable is one
+stateditems.php:21:52 mixed-argument-coercion argument $pattern of preg_replace_callback_array expects array<string, callable(array<mixed>): string>, and nothing shows that array<string, callable> is one
+stateditems.php:22:52 mixed-argument-coercion argument $pattern of preg_replace_callback_array expects array<string, callable(array<mixed>): string>, and nothing shows that array{'/a/': callable, '/b/': Closure} is one
 steppedtexts.php:7:5 invalid-step-operand ++ on string
 steppedtexts.php:8:5 invalid-step-operand ++ on string
 steppedtexts.php:9:5 invalid-step-operand ++ on int|string

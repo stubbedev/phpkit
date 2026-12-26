@@ -1994,6 +1994,9 @@ function preg_match($pattern, $subject, $matches, $flags, $offset) {}
 /** @param 0|1|2|256|257|258|512|513|514|768|769|770 $flags */
 function preg_match_all($pattern, $subject, $matches, $flags, $offset) {}
 
+/** @param array<string, callable(array<mixed>): string> $pattern */
+function preg_replace_callback_array($pattern, $subject, $limit, &$count, $flags) {}
+
 /** @throws \TypeError */
 function proc_close($process) {}
 
@@ -3415,6 +3418,18 @@ class ArrayIterator
      * @throws \Error
      */
     public function natcasesort() {}
+}
+
+class CallbackFilterIterator
+{
+    /** @param callable(mixed, mixed, \Iterator<mixed, mixed>): mixed $callback */
+    public function __construct($callback) {}
+}
+
+class RecursiveCallbackFilterIterator
+{
+    /** @param callable(mixed, mixed, \RecursiveIterator<mixed, mixed>): mixed $callback */
+    public function __construct($callback) {}
 }
 
 class Closure
