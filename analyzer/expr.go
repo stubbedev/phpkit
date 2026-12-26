@@ -2797,6 +2797,8 @@ func (a *Analyzer) dimFetchOn(d ast.ArrayDimFetch, array types.Type, s *scope) t
 			a.mixedKey(array, key, d, s)
 		} else if a.creates(d.Expr()) || a.anyOf(array, isObject) {
 			a.mixedKey(array, key, d, s)
+		} else if a.infersFromValidParts() && !isUnknown(array) && literalKey(key) && a.anyOf(held.typ, isNull) {
+			a.offsetRead(d, array, key, s)
 		}
 		a.sourced = heldSource(held.valued)
 		return held.typ
@@ -2839,9 +2841,10 @@ func (a *Analyzer) offsetValue(at offsetSite, array, key types.Type) types.Type 
 		}
 		switch atom.Kind() {
 		case types.KindShape, types.KindArray, types.KindList, types.KindIterable:
-			if v, ok := a.arrayElement(atom, a.arena.CastKey(key)); ok && (!generalArray(atom) || !a.lacksLiteral(atom, key)) {
+			cast := a.arena.CastKey(key)
+			if v, ok := a.arrayElement(atom, cast); ok && (!generalArray(atom) || !a.lacksLiteral(atom, key)) {
 				a.typeBuf = append(a.typeBuf, v)
-				if a.infersFromValidParts() && readsAbsent(atom, a.arena.CastKey(key)) {
+				if a.infersFromValidParts() && readsAbsent(atom, cast) || a.leavesOut(atom, cast) && a.anyOf(array, isShape) {
 					a.typeBuf = append(a.typeBuf, a.arena.Null())
 				}
 			}

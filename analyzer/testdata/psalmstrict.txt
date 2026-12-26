@@ -1750,6 +1750,19 @@ undefinedcomparisons.php:18:14 undefined-variable variable $left is not defined
 undefinedcomparisons.php:23:13 undefined-variable variable $text is not defined
 undefinedcomparisons.php:29:6 redundant-condition null !== $defined is always true
 ungenericancestors.php:6:1 invalid-ancestor-type RecursiveDirectoryIterator<string, SplFileInfo> in @extends is no generic class
+unguardedoffsets.php:13:14 dynamic-static-method-call static method App\UnguardedOffsets\Subscriber::events is called on an object
+unguardedoffsets.php:14:45 possibly-undefined-array-index offset 0 might not exist on array{string, int}|list<array{0: string, 1?: int}>
+unguardedoffsets.php:19:74 possibly-undefined-array-index offset 0 might not exist on array{string, int}|list<array{0: string, 1?: int}>
+unguardedoffsets.php:33:19 possibly-undefined-array-index offset 0 might not exist on array{string, int}|list<array{string}>
+unguardedoffsets.php:36:24 possibly-undefined-array-index offset 0 might not exist on array{string, int}|list<array{string}>
+unguardedoffsets.php:42:19 possibly-undefined-array-index offset 0 might not exist on array{string, int}|list<array{string}>
+unguardedoffsets.php:50:17 possibly-undefined-array-index offset 'name' might not exist on array{name?: int|string}
+unguardedoffsets.php:53:25 possibly-undefined-array-index offset 'name' might not exist on array{name?: string}
+unguardedoffsets.php:59:21 possibly-undefined-array-index offset 'name' might not exist on array{name?: int|string}
+unguardedoffsets.php:85:9 possibly-undefined-array-index offset 'name' might not exist on array{name?: string|null}
+unguardedoffsets.php:86:29 possibly-undefined-array-index offset 'name' might not exist on array{name?: null}
+unguardedoffsets.php:86:47 absent-coalesced-offset $options['name'] on the left side of ?? is never set
+unguardedoffsets.php:86:81 impossible-isset $options['name'] in isset() is never set
 unitedcalls.php:16:5 possibly-invalid-function-call invoking (Closure(int): int)|null, which might not be callable
 unitedcalls.php:16:15 possibly-invalid-argument argument #1 of (Closure(int): int)|null expects int, int|null given
 unitedcalls.php:17:5 possibly-invalid-function-call invoking (Closure(int): int)|null, which might not be callable

@@ -398,7 +398,8 @@ func (a *Analyzer) holdingAt(shape, key, value types.Type) (types.Type, bool) {
 		if !types.Equal(item.Key(), key) {
 			return item
 		}
-		return a.arena.ShapeItem(key, a.check.Intersect(a.arena, item.Value(), value), false)
+		mayLack := a.infersFromValidParts() && item.Optional() && a.anyOf(value, isNull)
+		return a.arena.ShapeItem(key, a.check.Intersect(a.arena, item.Value(), value), mayLack)
 	})
 }
 
@@ -445,7 +446,7 @@ func (a *Analyzer) mayHoldAt(shape, key, value types.Type) bool {
 		return a.anyOf(value, func(atom types.Type) bool { return atom.Kind() == types.KindNull || isUnknown(atom) })
 	case generalArray(shape):
 		_, held := a.keyValue(shape)
-		return isUnknown(held) || a.check.Intersect(a.arena, held, value).Kind() != types.KindNever
+		return isUnknown(held) || a.leavesOut(shape, key) && a.anyOf(value, isNull) || a.check.Intersect(a.arena, held, value).Kind() != types.KindNever
 	}
 	if shape.Kind() != types.KindShape || shape.Unsealed() {
 		return true
