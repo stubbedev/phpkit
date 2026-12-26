@@ -60,6 +60,19 @@ func receiverEffectOf(m codex.Member) receiverEffect {
 	return mayWriteReceiver
 }
 
+// receiverEffect counts a method that is found to give nothing as one declared void:
+// it is called for what it changes.
+func (a *Analyzer) receiverEffect(d declared) receiverEffect {
+	effect := receiverEffectOf(d.member)
+	if effect != mayWriteReceiver || !a.infersUndeclared() || !d.member.Type().IsNil() {
+		return effect
+	}
+	if d.exact = d.exact || runsExactly(d); isNull(a.returnedBy(d)) {
+		return writesReceiver
+	}
+	return effect
+}
+
 func statesWritingReceiver(m codex.Member) bool {
 	const stated = codex.Restricted | codex.WritesOwnProperties
 	return m.Capabilities()&stated == stated
@@ -77,7 +90,7 @@ func (a *Analyzer) receiverWritten(object ast.Expr, d declared, s *scope) {
 		}
 		return
 	}
-	switch receiverEffectOf(d.member) {
+	switch a.receiverEffect(d) {
 	case writesReceiver:
 		if key, ok := a.stateKey(object); ok {
 			a.stateWritten(key, s)
@@ -95,10 +108,11 @@ func (a *Analyzer) receiverWritten(object ast.Expr, d declared, s *scope) {
 }
 
 func (a *Analyzer) thisWritten(d declared, exactly bool, s *scope) bool {
+	d.exact = exactly
 	if a.trustsDeclaredWrites() {
 		return a.declaredWritten(token.TextThis, d, s)
 	}
-	effect := receiverEffectOf(d.member)
+	effect := a.receiverEffect(d)
 	if effect == keepsReceiver {
 		return true
 	}
@@ -120,7 +134,7 @@ func (a *Analyzer) trustsDeclaredWrites() bool {
 }
 
 func (a *Analyzer) declaredWritten(key string, d declared, s *scope) bool {
-	effect := receiverEffectOf(d.member)
+	effect := a.receiverEffect(d)
 	if effect == keepsReceiver {
 		return true
 	}

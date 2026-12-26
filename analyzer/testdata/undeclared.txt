@@ -206,6 +206,8 @@ bound.php:24:28 invalid-argument argument $statement of oci_define_by_name expec
 bound.php:25:32 invalid-argument argument $statement of oci_bind_array_by_name expects resource, mixed given
 bound.php:26:23 invalid-argument argument $statement of ocibindbyname expects resource, mixed given
 bound.php:27:25 invalid-argument argument $statement of ocidefinebyname expects resource, mixed given
+calledforeffect.php:27 $this->open = false => false
+calledforeffect.php:35:5 missing-return-type App\CalledForEffect\Connection::send has no return type
 lender.php:12 $owned = $this->owned => mixed
 lender.php:13 $kept = $this->kept => __benevolent<int|(literal-string&lowercase-string&non-falsy-string)>
 lender.php:15 $this->owned = $value => mixed
