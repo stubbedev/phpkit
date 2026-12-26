@@ -160,33 +160,11 @@ func (a *Analyzer) functionRoot() ast.Node {
 	return a.fn.body.Node()
 }
 
-func (a *Analyzer) inFunctionBody(visit func(ast.Node) bool) {
-	root := a.functionRoot()
-	found := false
-	ast.Walk(root, func(n ast.Node) bool {
-		if found {
-			return false
-		}
-		switch n.Kind() {
-		case ast.KindClosure, ast.KindFunctionDecl, ast.KindMethod, ast.KindArrowFunction:
-			return n == root
-		}
-		found = visit(n)
-		return !found
-	})
-}
-
 func (a *Analyzer) jumpTarget(g ast.Goto) {
 	if a.quiet > 0 || !a.enabled.has(InvalidJump) {
 		return
 	}
-	name, found := g.Label().Span().Text(a.src.Text), false
-	a.inFunctionBody(func(n ast.Node) bool {
-		l, ok := ast.As[ast.Label](n)
-		found = ok && l.Name().Span().Text(a.src.Text) == name
-		return found
-	})
-	if !found {
+	if name := g.Label().Span().Text(a.src.Text); !a.labelNames().placed[name] {
 		a.breach(InvalidJump, g.Span(), msgUndefinedLabel, name)
 	}
 }
@@ -195,15 +173,29 @@ func (a *Analyzer) jumpedTo(l ast.Label) {
 	if a.quiet > 0 || !a.enabled.has(UnusedLabel) {
 		return
 	}
-	name, found := l.Name().Span().Text(a.src.Text), false
-	a.inFunctionBody(func(n ast.Node) bool {
-		g, ok := ast.As[ast.Goto](n)
-		found = ok && g.Label().Span().Text(a.src.Text) == name
-		return found
-	})
-	if !found {
+	if name := l.Name().Span().Text(a.src.Text); !a.labelNames().targeted[name] {
 		a.breach(UnusedLabel, l.Span(), msgUnusedLabel, name)
 	}
+}
+
+func (a *Analyzer) labelNames() *labelNames {
+	if a.fn.labels != nil {
+		return a.fn.labels
+	}
+	names := &labelNames{placed: map[string]bool{}, targeted: map[string]bool{}}
+	ast.Walk(a.functionRoot(), func(n ast.Node) bool {
+		switch n.Kind() {
+		case ast.KindClosure, ast.KindFunctionDecl, ast.KindMethod, ast.KindArrowFunction:
+			return false
+		case ast.KindLabel:
+			names.placed[ast.Narrow[ast.Label](n).Name().Span().Text(a.src.Text)] = true
+		case ast.KindGoto:
+			names.targeted[ast.Narrow[ast.Goto](n).Label().Span().Text(a.src.Text)] = true
+		}
+		return true
+	})
+	a.fn.labels = names
+	return names
 }
 
 func (a *Analyzer) classScope(ref ast.Expr) {

@@ -253,6 +253,7 @@ type function struct {
 	assigns      bool
 	asksUser     bool
 	gotos, back  []jumped
+	labels       *labelNames
 	statics      []staticVar
 	globals      []string
 	closures     []closureSite
@@ -265,6 +266,8 @@ type function struct {
 	capturedKnown       bool
 	capturedByReference []string
 }
+
+type labelNames struct{ placed, targeted map[string]bool }
 
 type jumped struct {
 	label string
