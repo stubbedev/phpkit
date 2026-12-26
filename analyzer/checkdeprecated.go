@@ -25,9 +25,9 @@ func (a *Analyzer) signatureDeclared(params ast.Nodes[ast.Param], returns ast.Ty
 	}
 	a.implicitlyNullableParams(params)
 	a.requiredAfterOptional(params)
-	for i, p := range params.All() {
+	a.paramNames(params)
+	for _, p := range params.All() {
 		a.paramAttributes(p)
-		a.paramName(params, i)
 		a.resolvable(p.Type(), p.Var().Span().Text(a.src.Text))
 	}
 }

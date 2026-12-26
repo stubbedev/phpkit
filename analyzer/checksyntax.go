@@ -52,22 +52,15 @@ const (
 	msgInstantiated      = "cannot create an object from a value of type %s"
 )
 
-func (a *Analyzer) paramName(params ast.Nodes[ast.Param], i int) {
-	p := params.At(i)
-	name := ast.VariableName(a.src.Text, p.Var())
-	a.reservedVariable(name, useParameter, p.Span())
-	if a.paramBefore(params, i, name) {
-		a.breach(DuplicateDeclaration, p.Span(), msgRepeatedParameter, name)
-	}
-}
-
-func (a *Analyzer) paramBefore(params ast.Nodes[ast.Param], i int, name string) bool {
-	for j := range i {
-		if ast.VariableName(a.src.Text, params.At(j).Var()) == name {
-			return true
+func (a *Analyzer) paramNames(params ast.Nodes[ast.Param]) {
+	a.declaredNames.reset()
+	for _, p := range params.All() {
+		name := ast.VariableName(a.src.Text, p.Var())
+		a.reservedVariable(name, useParameter, p.Span())
+		if !a.declaredNames.add(name) {
+			a.breach(DuplicateDeclaration, p.Span(), msgRepeatedParameter, name)
 		}
 	}
-	return false
 }
 
 func (a *Analyzer) reservedVariable(name, use string, at ast.Span) bool {

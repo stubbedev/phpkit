@@ -155,6 +155,9 @@ func (a *Analyzer) overridesHook(in codex.Class, look codex.Lookup, h ast.Proper
 }
 
 func (a *Analyzer) memberDeclarations(decl codex.ClassLike, in codex.Class) {
+	if in.Decl() == decl {
+		a.promotedAgain(in)
+	}
 	for m := range decl.Members() {
 		if in.Decl() == decl && m.Origin() == codex.Declared {
 			a.duplicateMember(in, m)

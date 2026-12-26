@@ -72,6 +72,12 @@ func (t *numbering) number(name string) int {
 	return n
 }
 
+// add numbers a name, and tells whether it had no number yet.
+func (t *numbering) add(name string) bool {
+	known := len(t.names)
+	return t.number(name) == known
+}
+
 func (t *numbering) grow() {
 	old := t.slots
 	t.slots = make([]nameSlot, nameSlotsPerName*len(old))

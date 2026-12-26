@@ -89,26 +89,40 @@ func (a *Analyzer) duplicateMember(k codex.Class, m codex.Member) {
 	if !a.enabled.has(DuplicateMember) {
 		return
 	}
+	if m.Flags()&symbols.Promoted != 0 {
+		return
+	}
 	first, ok := memberLookups[m.Kind()](k, m.Name())
 	repeated := ok && first.Member() != m && first.Declaring().Name() == k.Name() && first.Member().Flags()&symbols.Promoted == 0
-	if m.Flags()&symbols.Promoted != 0 {
-		repeated = redeclaresProperty(k, m)
-	}
 	if !repeated && k.Decl().Kind() == symbols.Enum {
 		repeated = declaredBefore(k, m, symbols.Constant, symbols.Case) || declaredBefore(k, m, symbols.Case, symbols.Constant)
 	}
 	if repeated {
-		a.reportFormatted(DuplicateMember, m.NameSpan(), []any{memberSubject(k.Name(), m)})
+		a.memberRepeated(k, m)
 	}
 }
 
-func redeclaresProperty(k codex.Class, promoted codex.Member) bool {
-	for m := range k.Decl().Members() {
-		if m.Kind() == symbols.Property && m != promoted && m.Origin() == codex.Declared && m.Name() == promoted.Name() && (m.Flags()&symbols.Promoted == 0 || m.Span().Start < promoted.Span().Start) {
-			return true
+func (a *Analyzer) memberRepeated(k codex.Class, m codex.Member) {
+	a.reportFormatted(DuplicateMember, m.NameSpan(), []any{memberSubject(k.Name(), m)})
+}
+
+// promotedAgain reports the parameters that promote a property the class
+// declares already.
+func (a *Analyzer) promotedAgain(k codex.Class) {
+	if !a.enabled.has(DuplicateMember) {
+		return
+	}
+	a.declaredNames.reset()
+	for _, promoted := range [...]symbols.Flags{0, symbols.Promoted} {
+		for m := range k.Decl().Members() {
+			if m.Kind() != symbols.Property || m.Origin() != codex.Declared || m.Flags()&symbols.Promoted != promoted {
+				continue
+			}
+			if !a.declaredNames.add(m.Name()) && promoted != 0 {
+				a.memberRepeated(k, m)
+			}
 		}
 	}
-	return false
 }
 
 func declaredBefore(k codex.Class, m codex.Member, kind, other symbols.MemberKind) bool {

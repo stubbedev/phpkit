@@ -42,17 +42,28 @@ func (a *Analyzer) closureSites(body ast.Block) []closureSite {
 	if len(c.sites) == 0 || !c.closed(body) {
 		return nil
 	}
-	for i := range c.sites {
-		if site := &c.sites[i]; !c.calledOnly(site.name) {
-			site.captures = nil
-		}
-	}
+	c.keepCalled()
 	return slices.DeleteFunc(c.sites, func(site closureSite) bool { return site.arity() == 0 && len(site.captures) == 0 })
 }
 
-func (c *closureSites) calledOnly(name string) bool {
-	first := slices.Index(c.written, name)
-	return first >= 0 && !slices.Contains(c.written[first+1:], name) && slices.Contains(c.called, name)
+// keepCalled leaves the captures of the closures that are held by a variable
+// written once and called.
+func (c *closureSites) keepCalled() {
+	if !slices.ContainsFunc(c.sites, func(site closureSite) bool { return len(site.captures) > 0 }) {
+		return
+	}
+	names := c.names(c.called)
+	writes := make([]int, len(names.names))
+	for _, name := range c.written {
+		if i := names.find(name); i != missing {
+			writes[i]++
+		}
+	}
+	for i := range c.sites {
+		if at := names.find(c.sites[i].name); at == missing || writes[at] != 1 {
+			c.sites[i].captures = nil
+		}
+	}
 }
 
 func (c *closureSites) visit(n ast.Node) bool {
@@ -150,7 +161,20 @@ func (c *closureSites) closed(body ast.Block) bool {
 	c.referenced(c.a.fn.head.params)
 	c.captured(c.a.fn.head.uses)
 	ast.Walk(body.Node(), c.scan)
-	return !c.open && !slices.ContainsFunc(c.written, func(name string) bool { return slices.Contains(c.byRef, name) })
+	if c.open || len(c.byRef) == 0 {
+		return !c.open
+	}
+	names := c.names(c.byRef)
+	return !slices.ContainsFunc(c.written, func(name string) bool { return names.find(name) != missing })
+}
+
+func (c *closureSites) names(of []string) *numbering {
+	names := &c.a.declaredNames
+	names.reset()
+	for _, name := range of {
+		names.number(name)
+	}
+	return names
 }
 
 func (c *closureSites) referenced(params ast.Nodes[ast.Param]) {
