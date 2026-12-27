@@ -103,6 +103,7 @@ type scope struct {
 	setters    []setterPath
 	effects    []evaluation
 	references *referenceTable
+	made       madeSlot
 	kept       []keptItems
 	referred   *referencePool
 	piled
@@ -893,7 +894,7 @@ func (a *Analyzer) fresh() *scope {
 	s.vars.names = a.names
 	s.facts, s.setters, s.effects = s.facts[:0], s.setters[:0], s.effects[:0]
 	s.kept = s.kept[:0]
-	s.exited, s.exclusion, s.linked = false, exclusion{}, false
+	s.exited, s.exclusion, s.linked, s.made = false, exclusion{}, false, madeSlot{}
 	return s
 }
 
@@ -903,7 +904,7 @@ func (a *Analyzer) clone(s *scope) *scope {
 	c.facts, c.setters = append(c.facts, s.facts...), append(c.setters, s.setters...)
 	c.effects = append(c.effects, s.effects...)
 	c.shareReferences(s.references)
-	c.exited, c.exclusion, c.linked = s.exited, s.exclusion, s.linked
+	c.exited, c.exclusion, c.linked, c.made = s.exited, s.exclusion, s.linked, s.made
 	return c
 }
 
@@ -919,7 +920,7 @@ func (a *Analyzer) replace(s, with *scope) {
 	s.setters, with.setters = with.setters, s.setters
 	s.effects, with.effects = with.effects, s.effects
 	s.references, with.references = with.references, s.references
-	s.exited, s.exclusion, s.linked = with.exited, with.exclusion, with.linked
+	s.exited, s.exclusion, s.linked, s.made = with.exited, with.exclusion, with.linked, with.made
 	a.release(with)
 }
 
@@ -952,12 +953,13 @@ func (a *Analyzer) absorb(dst, src *scope) {
 		if !dst.exited {
 			src.joinNatives(dst, a.join)
 		}
-		dst.exclusion, dst.linked = src.exclusion, src.linked
+		dst.exclusion, dst.linked, dst.made = src.exclusion, src.linked, src.made
 		dst.vars.become(&src.vars)
 		dst.facts, dst.setters, dst.exited = append(dst.facts[:0], src.facts...), append(dst.setters[:0], src.setters...), false
 		dst.shareReferences(src.references)
 		return
 	}
+	made, sameSlot := dst.sameSlotMade(src)
 	dst.vars.unsettle(&src.vars)
 	a.unjoined = dst.vars.unjoined(&src.vars, a.unjoined[:0])
 	a.shareExclusions(dst, src)
@@ -1019,6 +1021,9 @@ func (a *Analyzer) absorb(dst, src *scope) {
 		dst.vars.put(joined)
 	}
 	a.settleReferences(dst)
+	if dst.made = (madeSlot{}); sameSlot {
+		dst.noteMade(int(made.by)-1, made.before)
+	}
 }
 
 // joinHeld joins what two scopes know of a variable apart from its type.

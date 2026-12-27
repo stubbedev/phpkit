@@ -28,6 +28,7 @@ type slotReference struct {
 	slot
 	next     [numReferenceLinks]int32
 	existing bool
+	known    int
 	path     string
 	beyond   []types.Type
 	written  valued
@@ -44,6 +45,10 @@ func (x slot) equal(y slot) bool {
 }
 
 func (r *slotReference) toCertainItem() bool { return r.existing && !r.maybe }
+
+// inside tells whether the slot is in the one that so many of its keys after the
+// first lead to.
+func (x slot) inside(depth int) bool { return len(x.keys) > depth+1 }
 
 func (r slotReference) refersAs(o slotReference) bool {
 	return r.name == o.name && r.equal(o.slot)
@@ -78,9 +83,13 @@ func (a *Analyzer) referencedSlots(target string, source ast.Expr, s *scope) []s
 			key = a.arena.CastKey(given)
 		}
 		path, pathed := a.pathOf(source)
+		held := pathed && s.surelyHolds(path)
 		slots := a.referencedSlots(target, d.Array(), s)
 		for i := range slots {
 			slots[i].slot = slots[i].within(key)
+			if held {
+				slots[i].known = len(slots[i].keys)
+			}
 			if pathed {
 				slots[i].path, slots[i].beyond = path, nil
 			} else {
@@ -96,7 +105,9 @@ func (s *scope) slotsOf(name string) []slotReference {
 	var slots []slotReference
 	number := s.vars.names.find(name)
 	for _, r := range s.references.named(number) {
-		slots = append(slots, *r)
+		held := *r
+		held.known = len(held.keys)
+		slots = append(slots, held)
 	}
 	if !s.vars.holds(number) || s.vars.at(number).alias == 0 {
 		return slots
@@ -308,17 +319,89 @@ func (a *Analyzer) refer(slots []slotReference, s *scope) {
 			a.register(r, s)
 			continue
 		}
-		if a.opens(r.slot, s) {
-			s.assignCell(r.name, certain(a.arena.Null()))
+		found := a.slotPresence(r, s)
+		if found != present {
+			stored := certain(a.arena.Null())
+			if found == maybePresent {
+				stored = held.with(stored, a.either)
+			}
+			s.assignCell(r.name, stored)
 			held, _ = s.get(r.name)
 		}
 		r.written = held.valued
-		a.fill(r, r.written, s)
+		var before valued
+		if found == present {
+			a.fill(r, r.written, s)
+		} else {
+			before = a.makeSlot(r, s)
+		}
 		if r.path != token.TextNone && len(r.beyond) == 0 && !r.maybe {
 			s.narrowPath(r.path, r.written)
 		}
-		a.register(r, s)
+		if at := a.register(r, s); found != present && at != missing && !r.maybe {
+			s.noteTouched((*scope).pendChanged)
+			s.noteMade(at, before)
+		}
 	}
+}
+
+// makeSlot stores null in a slot that may be missing and gives what held it
+// before. What holds the slot is different for that, and no other slot is, so of
+// the references only those to what holds it are to be followed.
+func (a *Analyzer) makeSlot(r slotReference, s *scope) valued {
+	before, _ := a.slotContainer(r.slot, s)
+	s.noteTouched((*scope).pendChanged)
+	a.store(r, r.written, s)
+	s.noteHolder(r.base())
+	if s.references.live() == 0 {
+		return before
+	}
+	own := s.ownReferences()
+	own.pending = s.whole(own.pending, r.base())
+	s.eachSlot(r.slot, func(place, depth int) {
+		if r.inside(depth) {
+			own.pendTo(place, depth)
+		}
+	})
+	return before
+}
+
+// noteMade notes what held the slot of a reference before the slot was there.
+func (s *scope) noteMade(at int, before valued) {
+	if holder := s.vars.names.find(s.references.at(at).base()); s.vars.holds(holder) {
+		s.made = madeSlot{int32(at) + 1, holder, before, s.vars.at(holder).valued}
+	}
+}
+
+// unmake takes the slot a reference made out of what holds it, if nothing else was
+// written there since, and tells what is left.
+func (s *scope) unmake(at int) (before valued, ok bool) {
+	made, ok := s.untouchedSlot()
+	if !ok || made.by != int32(at)+1 {
+		return valued{}, false
+	}
+	s.vars.edit(made.holder).valued = made.before
+	s.noteHolder(s.references.at(at).base())
+	return made.before, true
+}
+
+// untouchedSlot gives the slot a reference made if nothing else was written there
+// since.
+func (s *scope) untouchedSlot() (madeSlot, bool) {
+	made := s.made
+	return made, made.by != 0 && s.vars.holds(made.holder) && s.vars.at(made.holder).valued == made.after
+}
+
+// sameSlotMade gives the slot that one reference made before two scopes went
+// apart, if only that reference was written through in either.
+func (s *scope) sameSlotMade(o *scope) (madeSlot, bool) {
+	made, ok := s.untouchedSlot()
+	other, same := o.untouchedSlot()
+	if !ok || !same || made.holder != other.holder || made.before != other.before {
+		return madeSlot{}, false
+	}
+	r := s.references.at(int(made.by) - 1)
+	return made, !r.maybe && !r.dropped && o.findReference(*r) == int(other.by)-1 && !o.references.at(int(other.by)-1).maybe
 }
 
 // referToItem makes a variable refer to an item the array of source holds
@@ -329,6 +412,7 @@ func (a *Analyzer) referToItem(name string, source ast.Expr, key types.Type, s *
 	}
 	for _, r := range a.referencedSlots(name, source, s) {
 		r.slot, r.existing, r.path = r.within(a.orArrayKey(key)), true, token.TextNone
+		r.known = len(r.keys)
 		a.register(r, s)
 	}
 }
@@ -366,23 +450,28 @@ func (a *Analyzer) holdsItems(atom types.Type) bool {
 	return isArray(atom) || isTemplate(atom) && a.allOf(a.unbound(atom), isArray)
 }
 
-func (a *Analyzer) opens(at slot, s *scope) bool {
-	container, _ := a.slotContainer(at, s)
-	t := container.typ
-	for _, key := range at.keys {
+// slotPresence tells whether a slot is there before something refers to it, which
+// otherwise makes it and stores null in it.
+func (a *Analyzer) slotPresence(r slotReference, s *scope) presence {
+	container, _ := a.slotContainer(r.slot, s)
+	t, found := container.typ, present
+	for i, key := range r.keys {
 		switch {
 		case t.IsNil():
-			return false
+			return found
+		case i < r.known:
 		case key.IsNil(), a.allOf(t, vivifies):
-			return true
-		case !a.allOf(t, isArray):
-			return false
+			return absent
+		case !a.allOf(t, func(atom types.Type) bool { return isArray(atom) || vivifies(atom) }):
+			return found
 		case a.offsetPresence(t, key) == absent:
-			return true
+			return absent
+		case a.anyOf(t, vivifies), a.offsetPresence(t, key) == maybePresent:
+			found = maybePresent
 		}
 		t = a.keptAt(t, key)
 	}
-	return false
+	return found
 }
 
 func (a *Analyzer) slotContainer(at slot, s *scope) (valued, bool) {
@@ -421,10 +510,20 @@ func (a *Analyzer) keptAt(container, key types.Type) types.Type {
 	return value
 }
 
+// fill writes a value to the slot of a reference, and checks what that leaves in
+// the property the slot is in.
 func (a *Analyzer) fill(r slotReference, value valued, s *scope) {
+	if left := a.store(r, value, s); !left.IsNil() {
+		a.provenReferencedWrite(r.property, left, s)
+	}
+}
+
+// store writes a value to the slot of a reference and gives what the property it
+// is in holds then, where that is known.
+func (a *Analyzer) store(r slotReference, value valued, s *scope) types.Type {
 	container, ok := a.slotContainer(r.slot, s)
 	if !ok {
-		return
+		return types.Type{}
 	}
 	exact, kept := s.get(r.path)
 	kept = kept && r.path != token.TextNone && !exact.maybe
@@ -445,17 +544,17 @@ func (a *Analyzer) fill(r slotReference, value valued, s *scope) {
 	}
 	if r.property.IsNil() {
 		s.set(r.variable, filled)
-		return
+		return types.Type{}
 	}
 	if isUnknown(filled.typ) {
 		s.forgetPath(r.root)
 		s.noteTouched((*scope).pendChanged)
-		return
+		return types.Type{}
 	}
-	a.provenReferencedWrite(r.property, filled.typ, s)
 	a.quiet++
 	a.overwrite(r.property, filled, s)
 	a.quiet--
+	return filled.typ
 }
 
 func (a *Analyzer) filled(container types.Type, keys []types.Type, value types.Type) types.Type {
@@ -535,8 +634,11 @@ func (a *Analyzer) syncReferences(s *scope) bool {
 			continue
 		}
 		stored := a.slotValue(r.slot, s)
+		var before valued
+		made := false
 		switch {
 		case held.valued != r.written && (!r.existing || held.bound != boundByForeach):
+			before, made = s.unmake(i)
 			a.fill(r, held.valued, s)
 			if s.references.inDoubt() {
 				s.slotWritten(r.slot)
@@ -570,6 +672,9 @@ func (a *Analyzer) syncReferences(s *scope) bool {
 		s.noteReference(i, r)
 		a.synced = append(a.synced, int32(i))
 		places = s.unsettledAfter(places, at)
+		if made {
+			s.noteMade(i, before)
+		}
 	}
 	return changed
 }
@@ -903,25 +1008,30 @@ func (r slotReference) settled(appended types.Type) slotReference {
 	return r
 }
 
-func (a *Analyzer) register(r slotReference, s *scope) {
+// register notes a reference and gives its place, or missing where nothing is
+// noted.
+func (a *Analyzer) register(r slotReference, s *scope) int {
 	if len(r.keys) > slotDepthLimit {
 		r.keys = r.keys[:1]
 		a.fill(r.settled(a.arena.Int()), documented(a.arena.ExplicitMixed()), s)
-		return
+		return missing
 	}
 	held, ok := s.get(r.name)
 	if !ok || r.name == r.variable || r.property.IsNil() && s.find(r.variable) < 0 {
-		return
+		return missing
 	}
 	r = r.settled(a.arena.Int())
 	r.written, r.stored = held.valued, a.slotValue(r.slot, s)
-	if s.findReference(r) == missing {
+	at := s.findReference(r)
+	if at == missing {
+		at = len(s.ownReferences().refs)
 		if !r.property.IsNil() {
 			r.declared = a.targetPropertyType(r.property, s)
 		}
 		s.addReference(r)
 		s.references.variable(s.vars.names.find(r.base())).holder = a.holderOf(r.slot, s)
 	}
+	return at
 }
 
 func (a *Analyzer) fixedSlot(at slot) bool {

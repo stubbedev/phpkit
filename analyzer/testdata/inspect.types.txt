@@ -6187,6 +6187,292 @@ convertedproperties.php:32:9 invalid-property-assignment-value property $truth o
 convertedproperties.php:34:9 invalid-property-assignment-value property $either of Inspect\ConvertedProperties\Text expects int|string, float given
 convertedproperties.php:38:9 invalid-property-assignment-value property $either of Inspect\ConvertedProperties\Text expects int|string, array{} given
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+11:14 $items => non-empty-array<'a'|'b', int>
+11:21 $key => 'a'|'z'
+11:14 $items[$key] => int
+11:5 $some = &$items[$key] => int
+11:5 scope $items: non-empty-array<'a'|'b', int>, $key: 'a'|'z'
+13:13 $some => int|null
+13:20 $items => non-empty-array<'a'|'b'|'z', int|null>
+13:12 [$some, $items] => array{int|null, non-empty-array<'a'|'b'|'z', int|null>}
+13:5 scope $items: non-empty-array<'a'|'b'|'z', int|null>, $key: 'a'|'z', $some: int|null
+13:5 paths $items[$key]: int|null
+19:15 $items => array{a?: int, b: int}
+19:22 'a' => 'a'
+19:15 $items['a'] => int
+19:5 $first = &$items['a'] => int
+19:5 scope $items: array{a?: int, b: int}
+20:16 $items => array{a: int|null, b: int}
+20:23 'b' => 'b'
+20:16 $items['b'] => int
+20:16 offset exists $items['b']
+20:5 $second = &$items['b'] => int
+20:5 scope $items: array{a: int|null, b: int}, $first: int|null
+20:5 paths $items['a']: int|null
+22:13 $first => int|null
+22:21 $second => int
+22:30 $items => array{a: int|null, b: int}
+22:12 [$first, $second, $items] => array{int|null, int, array{a: int|null, b: int}}
+22:5 scope $items: array{a: int|null, b: int}, $first: int|null, $second: int
+22:5 paths $items['b']: int
+28:15 'a' => 'a'
+28:23 'n' => 'n'
+28:30 1 => 1
+28:22 ['n' => 1] => array{n: 1}
+28:14 ['a' => ['n' => 1]] => array{a: array{n: 1}}
+28:5 $items = ['a' => ['n' => 1]] => array{a: array{n: 1}}
+28:5 scope $key: 'a'|'z'
+29:14 $items => array{a: array{n: 1}}
+29:21 $key => 'a'|'z'
+29:14 $items[$key] => array{n: 1}
+29:27 'n' => 'n'
+29:14 $items[$key]['n'] => 1
+29:14 offset exists $items[$key]['n']
+29:5 $some = &$items[$key]['n'] => 1
+29:5 scope $key: 'a'|'z', $items: array{a: array{n: 1}}
+31:13 $some => 1|null
+31:20 $items => array{a: array{n: 1|null}, z?: array{n: 1|null}}
+31:12 [$some, $items] => array{1|null, array{a: array{n: 1|null}, z?: array{n: 1|null}}}
+31:5 scope $key: 'a'|'z', $items: array{a: array{n: 1|null}, z?: array{n: 1|null}}, $some: 1|null
+31:5 paths $items[$key]['n']: 1|null
+37:14 $items => array{n: int}|null
+37:21 'n' => 'n'
+37:14 $items['n'] => int
+37:5 $some = &$items['n'] => int
+37:5 scope $items: array{n: int}|null
+39:13 $some => int|null
+39:20 $items => array{n: int|null}
+39:12 [$some, $items] => array{int|null, array{n: int|null}}
+39:5 scope $items: array{n: int|null}, $some: int|null
+39:5 paths $items['n']: int|null
+48:14 $items => non-empty-array<'a'|'b', int>
+48:21 $key => 'a'|'z'
+48:14 $items[$key] => int
+48:5 $some = &$items[$key] => int
+48:5 scope $items: non-empty-array<'a'|'b', int>, $key: 'a'|'z'
+49:13 3 => 3
+49:5 $some = 3 => 3
+49:5 scope $items: non-empty-array<'a'|'b'|'z', int|null>, $key: 'a'|'z', $some: int|null
+49:5 paths $items[$key]: int|null
+51:13 $some => 3
+51:20 $items => non-empty-array<'a'|'b'|'z', int>
+51:12 [$some, $items] => array{3, non-empty-array<'a'|'b'|'z', int>}
+51:5 scope $items: non-empty-array<'a'|'b'|'z', int>, $key: 'a'|'z', $some: 3
+51:5 paths $items[$key]: 3
+60:14 $items => non-empty-array<'a'|'b', int>
+60:21 $key => 'a'|'z'
+60:14 $items[$key] => int
+60:5 $some = &$items[$key] => int
+60:5 scope $items: non-empty-array<'a'|'b', int>, $key: 'a'|'z'
+61:9 $some => int|null
+61:19 null => null
+61:9 $some === null => bool
+62:17 0 => 0
+62:9 $some = 0 => 0
+62:9 scope $items: non-empty-array<'a'|'b'|'z', int|null>, $key: 'a'|'z', $some: null
+62:9 paths $items[$key]: int|null
+61:25 scope $items: non-empty-array<'a'|'b'|'z', int|null>, $key: 'a'|'z', $some: null
+61:25 paths $items[$key]: int|null
+61:5 scope $items: non-empty-array<'a'|'b'|'z', int|null>, $key: 'a'|'z', $some: int|null
+61:5 paths $items[$key]: int|null
+64:5 $some => int
+64:5 $some++ => int
+64:5 scope $items: non-empty-array<'a'|'b'|'z', int|null>, $key: 'a'|'z', $some: int
+64:5 paths $items[$key]: int|null
+66:13 $some => int
+66:20 $items => non-empty-array<'a'|'b'|'z', int>
+66:12 [$some, $items] => array{int, non-empty-array<'a'|'b'|'z', int>}
+66:5 scope $items: non-empty-array<'a'|'b'|'z', int>, $key: 'a'|'z', $some: int
+66:5 paths $items[$key]: int
+75:14 $items => non-empty-array<'a'|'b', int>
+75:21 $key => 'a'|'z'
+75:14 $items[$key] => int
+75:5 $some = &$items[$key] => int
+75:5 scope $items: non-empty-array<'a'|'b', int>, $key: 'a'|'z'
+76:5 scope $items: non-empty-array<'a'|'b'|'z', int|null>, $key: 'a'|'z', $some: int|null
+76:5 paths $items[$key]: int|null
+77:13 3 => 3
+77:5 $some = 3 => 3
+77:5 scope $items: non-empty-array<'a'|'b'|'z', int|null>, $key: 'a'|'z'
+77:5 paths $items[$key]: int|null
+79:13 $some => 3
+79:20 $items => non-empty-array<'a'|'b'|'z', int|null>
+79:12 [$some, $items] => array{3, non-empty-array<'a'|'b'|'z', int|null>}
+79:5 scope $items: non-empty-array<'a'|'b'|'z', int|null>, $key: 'a'|'z', $some: 3
+79:5 paths $items[$key]: int|null
+89:15 $items => non-empty-array<'a'|'b', int>
+89:22 $key => 'a'|'z'
+89:15 $items[$key] => int
+89:5 $first = &$items[$key] => int
+89:5 scope $items: non-empty-array<'a'|'b', int>, $key: 'a'|'z', $other: 'b'|'y'
+90:16 $items => non-empty-array<'a'|'b'|'z', int|null>
+90:23 $other => 'b'|'y'
+90:16 $items[$other] => int|null
+90:5 $second = &$items[$other] => int|null
+90:5 scope $items: non-empty-array<'a'|'b'|'z', int|null>, $key: 'a'|'z', $other: 'b'|'y', $first: int|null
+90:5 paths $items[$key]: int|null
+91:14 3 => 3
+91:5 $first = 3 => 3
+91:5 scope $items: non-empty-array<'a'|'b'|'y'|'z', int|null>, $key: 'a'|'z', $other: 'b'|'y', $first: int|null, $second: int|null
+91:5 paths $items[$other]: int|null
+93:13 $second => int|null
+93:22 $items => non-empty-array<'a'|'b'|'y'|'z', int|null>
+93:12 [$second, $items] => array{int|null, non-empty-array<'a'|'b'|'y'|'z', int|null>}
+93:5 scope $items: non-empty-array<'a'|'b'|'y'|'z', int|null>, $key: 'a'|'z', $other: 'b'|'y', $first: 3, $second: int|null
+101:69 enforced bool $flag
+103:14 $items => non-empty-array<'a'|'b', int>
+103:21 $key => 'a'|'z'
+103:14 $items[$key] => int
+103:5 $some = &$items[$key] => int
+103:5 scope $items: non-empty-array<'a'|'b', int>, $key: 'a'|'z', $other: 'b'|'y', $flag: bool
+104:9 $flag => bool
+105:9 $items => non-empty-array<'a'|'b'|'z', int|null>
+105:16 $other => 'b'|'y'
+105:26 null => null
+105:9 $items[$other] = null => null
+105:9 scope $items: non-empty-array<'a'|'b'|'z', int|null>, $key: 'a'|'z', $other: 'b'|'y', $flag: true, $some: int|null
+105:9 paths $items[$key]: int|null
+104:16 scope $items: non-empty-array<'a'|'b'|'z', int|null>, $key: 'a'|'z', $other: 'b'|'y', $flag: true, $some: int|null
+104:16 paths $items[$key]: int|null
+104:5 scope $items: non-empty-array<'a'|'b'|'z', int|null>, $key: 'a'|'z', $other: 'b'|'y', $flag: bool, $some: int|null
+104:5 paths $items[$key]: int|null
+107:13 3 => 3
+107:5 $some = 3 => 3
+107:5 scope $items: non-empty-array<'a'|'b'|'y'|'z', int|null>, $key: 'a'|'z', $other: 'b'|'y', $flag: bool, $some: int|null
+109:13 $items => non-empty-array<'a'|'b'|'y'|'z', int|null>
+109:12 [$items] => array{non-empty-array<'a'|'b'|'y'|'z', int|null>}
+109:5 scope $items: non-empty-array<'a'|'b'|'y'|'z', int|null>, $key: 'a'|'z', $other: 'b'|'y', $flag: bool, $some: 3
+118:16 $items => non-empty-array<'a'|'b', int>
+118:23 $key => 'a'|'z'
+118:16 $items[$key] => int
+118:10 isset($items[$key]) => bool
+118:9 !isset($items[$key]) => bool
+119:16 [] => array{}
+119:9 scope $items: non-empty-array<'a'|'b', int>, $key: 'a'|'z'
+118:31 scope $items: non-empty-array<'a'|'b', int>, $key: 'a'|'z'
+118:5 scope $items: non-empty-array<'a'|'b', int>, $key: 'a'|'z'
+121:14 $items => non-empty-array<'a'|'b', int>
+121:21 $key => 'a'
+121:14 $items[$key] => int
+121:5 $some = &$items[$key] => int
+121:5 scope $items: non-empty-array<'a'|'b', int>, $key: 'a'
+121:5 paths $items[$key]: int, $items['a']: int
+123:13 $some => int
+123:20 $items => non-empty-array<'a'|'b', int>
+123:12 [$some, $items] => array{int, non-empty-array<'a'|'b', int>}
+123:5 scope $items: non-empty-array<'a'|'b', int>, $key: 'a', $some: int
+123:5 paths $items[$key]: int
+129:13 [] => array{}
+129:5 $tree = [] => array{}
+129:5 scope $path: non-empty-list<'a'|'z'>
+130:17 $tree => array{}
+130:5 $current = &$tree => array{}
+130:5 scope $path: non-empty-list<'a'|'z'>, $tree: array{}
+131:14 $path => non-empty-list<'a'|'z'>
+132:20 $current => nonnull
+132:29 $key => 'a'|'z'
+132:20 $current[$key] => mixed
+132:14 isset($current[$key]) => bool
+132:13 !isset($current[$key]) => bool
+133:13 $current => nonnull
+133:22 $key => 'a'|'z'
+133:30 [] => array{}
+133:13 $current[$key] = [] => array{}
+133:13 scope $path: non-empty-list<'a'|'z'>, $tree: nonnull, $current: nonnull, $key: 'a'|'z'
+132:37 scope $path: non-empty-list<'a'|'z'>, $tree: nonnull, $current: nonnull, $key: 'a'|'z'
+132:9 scope $path: non-empty-list<'a'|'z'>, $tree: nonnull, $current: nonnull, $key: 'a'|'z'
+135:21 $current => nonnull
+135:30 $key => 'a'|'z'
+135:21 $current[$key] => nonnull
+135:9 $current = &$current[$key] => nonnull
+135:9 scope $path: non-empty-list<'a'|'z'>, $tree: nonnull, $current: nonnull, $key: 'a'|'z'
+135:9 paths $current[$key]: nonnull
+131:29 scope $path: non-empty-list<'a'|'z'>, $tree: nonnull, $current: nonnull, $key: 'a'|'z'
+131:5 scope $path: non-empty-list<'a'|'z'>, $tree: array{}, $current: array{}
+138:13 $tree => nonnull
+138:12 [$tree] => array{nonnull}
+138:5 scope $path: non-empty-list<'a'|'z'>, $tree: nonnull, $current: nonnull, $key: 'a'|'z'
+149:19 $this => $this(Inspect\CreatedItems\Counts)
+149:19 $this->counts => array<'a'|'z', int>
+149:33 $key => 'a'|'z'
+149:19 $this->counts[$key] => int
+149:9 $count = &$this->counts[$key] => int
+149:9 scope $this: $this(Inspect\CreatedItems\Counts), $key: 'a'|'z'
+151:17 $count => int|null
+151:25 $this => $this(Inspect\CreatedItems\Counts)
+151:25 $this->counts => non-empty-array<'a'|'z', int|null>
+151:16 [$count, $this->counts] => array{int|null, non-empty-array<'a'|'z', int|null>}
+151:9 scope $this: $this(Inspect\CreatedItems\Counts), $key: 'a'|'z', $count: int|null
+151:9 paths $this->counts[$key]: int|null, $this->counts: non-empty-array<'a'|'z', int|null>
+157:19 $this => $this(Inspect\CreatedItems\Counts)
+157:19 $this->counts => array<'a'|'z', int>
+157:33 $key => 'a'|'z'
+157:19 $this->counts[$key] => int
+157:9 $count = &$this->counts[$key] => int
+157:9 scope $this: $this(Inspect\CreatedItems\Counts), $key: 'a'|'z'
+158:18 3 => 3
+158:9 $count = 3 => 3
+158:9 scope $this: $this(Inspect\CreatedItems\Counts), $key: 'a'|'z', $count: int|null
+158:9 paths $this->counts[$key]: int|null, $this->counts: non-empty-array<'a'|'z', int|null>
+160:17 $count => 3
+160:25 $this => $this(Inspect\CreatedItems\Counts)
+160:25 $this->counts => non-empty-array<'a'|'z', int>
+160:16 [$count, $this->counts] => array{3, non-empty-array<'a'|'z', int>}
+160:9 scope $this: $this(Inspect\CreatedItems\Counts), $key: 'a'|'z', $count: 3
+160:9 paths $this->counts[$key]: 3, $this->counts: non-empty-array<'a'|'z', int>
+165:24 enforced Counts $counts
+167:13 $counts => Inspect\CreatedItems\Counts
+167:13 $counts->counts => array<'a'|'z', int>
+167:5 $all = &$counts->counts => array<'a'|'z', int>
+167:5 scope $counts: Inspect\CreatedItems\Counts, $key: 'a'|'z'
+168:14 $counts => Inspect\CreatedItems\Counts
+168:14 $counts->counts => array<'a'|'z', int>
+168:30 $key => 'a'|'z'
+168:14 $counts->counts[$key] => int
+168:5 $some = &$counts->counts[$key] => int
+168:5 scope $counts: Inspect\CreatedItems\Counts, $key: 'a'|'z', $all: array<'a'|'z', int>
+168:5 paths $counts->counts: array<'a'|'z', int>
+170:13 $all => non-empty-array<'a'|'z', int|null>
+170:19 $some => int|null
+170:12 [$all, $some] => array{non-empty-array<'a'|'z', int|null>, int|null}
+170:5 scope $counts: Inspect\CreatedItems\Counts, $key: 'a'|'z', $all: non-empty-array<'a'|'z', int|null>, $some: int|null
+170:5 paths $counts->counts: non-empty-array<'a'|'z', int|null>, $counts->counts[$key]: int|null
+179:13 $rows => array{a: array{n: int}}
+179:19 'a' => 'a'
+179:13 $rows['a'] => array{n: int}
+179:13 offset exists $rows['a']
+179:5 $row = &$rows['a'] => array{n: int}
+179:5 scope $rows: array{a: array{n: int}}, $key: 'n'|'z'
+180:14 $rows => array{a: array{n: int}}
+180:20 'a' => 'a'
+180:14 $rows['a'] => array{n: int}
+180:14 offset exists $rows['a']
+180:25 $key => 'n'|'z'
+180:14 $rows['a'][$key] => int
+180:5 $some = &$rows['a'][$key] => int
+180:5 scope $rows: array{a: array{n: int}}, $key: 'n'|'z', $row: array{n: int}
+180:5 paths $rows['a']: array{n: int}
+182:13 $row => array{n: int|null, z?: int|null}
+182:19 $some => int|null
+182:12 [$row, $some] => array{array{n: int|null, z?: int|null}, int|null}
+182:5 scope $rows: array{a: array{n: int|null, z?: int|null}}, $key: 'n'|'z', $row: array{n: int|null, z?: int|null}, $some: int|null
+182:5 paths $rows['a'][$key]: int|null
+createditems.php:9:1 missing-iterable-value-type Inspect\CreatedItems\created return type with no value type in iterable type array
+createditems.php:17:1 missing-iterable-value-type Inspect\CreatedItems\createdOptional return type with no value type in iterable type array
+createditems.php:26:1 missing-iterable-value-type Inspect\CreatedItems\createdWithin return type with no value type in iterable type array
+createditems.php:35:1 missing-iterable-value-type Inspect\CreatedItems\createdInNull return type with no value type in iterable type array
+createditems.php:46:1 missing-iterable-value-type Inspect\CreatedItems\written return type with no value type in iterable type array
+createditems.php:58:1 missing-iterable-value-type Inspect\CreatedItems\counted return type with no value type in iterable type array
+createditems.php:73:1 missing-iterable-value-type Inspect\CreatedItems\released return type with no value type in iterable type array
+createditems.php:87:1 missing-iterable-value-type Inspect\CreatedItems\createdTwice return type with no value type in iterable type array
+createditems.php:101:1 missing-iterable-value-type Inspect\CreatedItems\clearedMeanwhile return type with no value type in iterable type array
+createditems.php:116:1 missing-iterable-value-type Inspect\CreatedItems\tested return type with no value type in iterable type array
+createditems.php:127:1 missing-iterable-value-type Inspect\CreatedItems\testedOnTheWay return type with no value type in iterable type array
+createditems.php:147:5 missing-iterable-value-type Inspect\CreatedItems\Counts::created return type with no value type in iterable type array
+createditems.php:155:5 missing-iterable-value-type Inspect\CreatedItems\Counts::written return type with no value type in iterable type array
+createditems.php:165:1 missing-iterable-value-type Inspect\CreatedItems\heldByAnother return type with no value type in iterable type array
+createditems.php:177:1 missing-iterable-value-type Inspect\CreatedItems\heldOnTheWay return type with no value type in iterable type array
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 7:27 enforced \DateInterval $interval
 9:30 $interval => DateInterval
 9:18 parent::add($interval) => static(Inspect\DateFormats\Point)
@@ -12287,8 +12573,8 @@ lateclasses.php:37:5 too-wide-bool App\Lateclasses\Square::own is never false, s
 245:9 scope $this: $this(LentProperties\Destructures)
 246:18 0 => 0
 246:9 $first = 0 => 0
-246:9 scope $this: $this(LentProperties\Destructures), $first: int
-246:9 paths $this->a: non-empty-list<int>
+246:9 scope $this: $this(LentProperties\Destructures), $first: int|null
+246:9 paths $this->a: non-empty-list<int|null>
 248:16 true => true
 248:9 scope $this: $this(LentProperties\Destructures), $first: 0
 248:9 paths $this->a: non-empty-list<int>
@@ -16156,27 +16442,27 @@ paths.php:76:13 unread-variable variable $lost is never read
 49:14 $items[$key] => 1
 49:5 $some = &$items[$key] => 1
 49:5 scope $key: 'a'|'z', $items: array{a: 1, b: 2}
-50:11 $items => array{a: 1, b: 2, z?: 1}
+50:11 $items => array{a: 1|null, b: 2, z?: 1|null}
 50:18 'b' => 'b'
 50:11 $items['b'] => 2
 50:11 offset exists $items['b']
 50:5 $b = &$items['b'] => 2
-50:5 scope $key: 'a'|'z', $items: array{a: 1, b: 2, z?: 1}, $some: 1
-50:5 paths $items[$key]: 1
-51:5 $items => array{a: 1, b: 2, z?: 1}
+50:5 scope $key: 'a'|'z', $items: array{a: 1|null, b: 2, z?: 1|null}, $some: 1|null
+50:5 paths $items[$key]: 1|null
+51:5 $items => array{a: 1|null, b: 2, z?: 1|null}
 51:12 'a' => 'a'
 51:19 'one' => 'one'
 51:5 $items['a'] = 'one' => 'one'
-51:5 scope $key: 'a'|'z', $items: array{a: 1, b: 2, z?: 1}, $some: 1, $b: 2
+51:5 scope $key: 'a'|'z', $items: array{a: 1|null, b: 2, z?: 1|null}, $some: 1|null, $b: 2
 51:5 paths $items['b']: 2
 52:13 'any' => 'any'
 52:5 $some = 'any' => 'any'
-52:5 scope $key: 'a'|'z', $items: array{a: 'one', b: 2, z?: 1}, $some: 1|2|'one', $b: 2
+52:5 scope $key: 'a'|'z', $items: array{a: 'one', b: 2, z?: 1|null}, $some: 1|2|'one'|null, $b: 2
 52:5 paths $items['b']: 2, $items['a']: 'one'
 54:13 $b => 2
-54:17 $items => array{a: 'any'|'one', b: 2, z?: 1|'any'}
-54:12 [$b, $items] => array{2, array{a: 'any'|'one', b: 2, z?: 1|'any'}}
-54:5 scope $key: 'a'|'z', $items: array{a: 'any'|'one', b: 2, z?: 1|'any'}, $some: 'any', $b: 2
+54:17 $items => array{a: 'any'|'one', b: 2, z?: 1|'any'|null}
+54:12 [$b, $items] => array{2, array{a: 'any'|'one', b: 2, z?: 1|'any'|null}}
+54:5 scope $key: 'a'|'z', $items: array{a: 'any'|'one', b: 2, z?: 1|'any'|null}, $some: 'any', $b: 2
 59:15 'a' => 'a'
 59:22 3 => 3
 59:25 'b' => 'b'
@@ -20638,39 +20924,39 @@ slicechunk.php:45:5 unread-variable variable $pairs is never read
 23:25 1 => 1
 23:17 ['a' => 1] => array{a: 1}
 23:5 $released = ['a' => 1] => array{a: 1}
-23:5 scope $flag: bool, $written: array{a: 'x', b: 2}, $item: 'x', $readBack: array{a: 7}, $seen: 7, $created: array{n: array{m: null}}, $missing: null, $appended: non-empty-array<int, 2|null>, $last: 2
+23:5 scope $flag: bool, $written: array{a: 'x', b: 2}, $item: 'x', $readBack: array{a: 7}, $seen: 7, $created: array{n: array{m: null}}, $missing: null, $appended: non-empty-array<int, 2>, $last: 2
 23:5 paths $written['a']: 'x', $readBack['a']: 7, $created['n']['m']: null
 24:14 $released => array{a: 1}
 24:24 'a' => 'a'
 24:14 $released['a'] => 1
 24:14 offset exists $released['a']
 24:5 $gone = &$released['a'] => 1
-24:5 scope $flag: bool, $written: array{a: 'x', b: 2}, $item: 'x', $readBack: array{a: 7}, $seen: 7, $created: array{n: array{m: null}}, $missing: null, $appended: non-empty-array<int, 2|null>, $last: 2, $released: array{a: 1}
+24:5 scope $flag: bool, $written: array{a: 'x', b: 2}, $item: 'x', $readBack: array{a: 7}, $seen: 7, $created: array{n: array{m: null}}, $missing: null, $appended: non-empty-array<int, 2>, $last: 2, $released: array{a: 1}
 24:5 paths $written['a']: 'x', $readBack['a']: 7, $created['n']['m']: null
-25:5 scope $flag: bool, $written: array{a: 'x', b: 2}, $item: 'x', $readBack: array{a: 7}, $seen: 7, $created: array{n: array{m: null}}, $missing: null, $appended: non-empty-array<int, 2|null>, $last: 2, $released: array{a: 1}, $gone: 1
+25:5 scope $flag: bool, $written: array{a: 'x', b: 2}, $item: 'x', $readBack: array{a: 7}, $seen: 7, $created: array{n: array{m: null}}, $missing: null, $appended: non-empty-array<int, 2>, $last: 2, $released: array{a: 1}, $gone: 1
 25:5 paths $written['a']: 'x', $readBack['a']: 7, $created['n']['m']: null, $released['a']: 1
 26:13 2 => 2
 26:5 $gone = 2 => 2
-26:5 scope $flag: bool, $written: array{a: 'x', b: 2}, $item: 'x', $readBack: array{a: 7}, $seen: 7, $created: array{n: array{m: null}}, $missing: null, $appended: non-empty-array<int, 2|null>, $last: 2, $released: array{a: 1}
+26:5 scope $flag: bool, $written: array{a: 'x', b: 2}, $item: 'x', $readBack: array{a: 7}, $seen: 7, $created: array{n: array{m: null}}, $missing: null, $appended: non-empty-array<int, 2>, $last: 2, $released: array{a: 1}
 26:5 paths $written['a']: 'x', $readBack['a']: 7, $created['n']['m']: null, $released['a']: 1
 27:18 'a' => 'a'
 27:25 1 => 1
 27:17 ['a' => 1] => array{a: 1}
 27:5 $replaced = ['a' => 1] => array{a: 1}
-27:5 scope $flag: bool, $written: array{a: 'x', b: 2}, $item: 'x', $readBack: array{a: 7}, $seen: 7, $created: array{n: array{m: null}}, $missing: null, $appended: non-empty-array<int, 2|null>, $last: 2, $released: array{a: 1}, $gone: 2
+27:5 scope $flag: bool, $written: array{a: 'x', b: 2}, $item: 'x', $readBack: array{a: 7}, $seen: 7, $created: array{n: array{m: null}}, $missing: null, $appended: non-empty-array<int, 2>, $last: 2, $released: array{a: 1}, $gone: 2
 27:5 paths $written['a']: 'x', $readBack['a']: 7, $created['n']['m']: null, $released['a']: 1
 28:13 $replaced => array{a: 1}
 28:23 'a' => 'a'
 28:13 $replaced['a'] => 1
 28:13 offset exists $replaced['a']
 28:5 $old = &$replaced['a'] => 1
-28:5 scope $flag: bool, $written: array{a: 'x', b: 2}, $item: 'x', $readBack: array{a: 7}, $seen: 7, $created: array{n: array{m: null}}, $missing: null, $appended: non-empty-array<int, 2|null>, $last: 2, $released: array{a: 1}, $gone: 2, $replaced: array{a: 1}
+28:5 scope $flag: bool, $written: array{a: 'x', b: 2}, $item: 'x', $readBack: array{a: 7}, $seen: 7, $created: array{n: array{m: null}}, $missing: null, $appended: non-empty-array<int, 2>, $last: 2, $released: array{a: 1}, $gone: 2, $replaced: array{a: 1}
 28:5 paths $written['a']: 'x', $readBack['a']: 7, $created['n']['m']: null, $released['a']: 1
 29:18 'a' => 'a'
 29:25 9 => 9
 29:17 ['a' => 9] => array{a: 9}
 29:5 $replaced = ['a' => 9] => array{a: 9}
-29:5 scope $flag: bool, $written: array{a: 'x', b: 2}, $item: 'x', $readBack: array{a: 7}, $seen: 7, $created: array{n: array{m: null}}, $missing: null, $appended: non-empty-array<int, 2|null>, $last: 2, $released: array{a: 1}, $gone: 2, $replaced: array{a: 1}, $old: 1
+29:5 scope $flag: bool, $written: array{a: 'x', b: 2}, $item: 'x', $readBack: array{a: 7}, $seen: 7, $created: array{n: array{m: null}}, $missing: null, $appended: non-empty-array<int, 2>, $last: 2, $released: array{a: 1}, $gone: 2, $replaced: array{a: 1}, $old: 1
 29:5 paths $written['a']: 'x', $readBack['a']: 7, $created['n']['m']: null, $released['a']: 1, $replaced['a']: 1
 30:16 'a' => 'a'
 30:24 'b' => 'b'
@@ -20678,35 +20964,35 @@ slicechunk.php:45:5 unread-variable variable $pairs is never read
 30:23 ['b' => 1] => array{b: 1}
 30:15 ['a' => ['b' => 1]] => array{a: array{b: 1}}
 30:5 $nested = ['a' => ['b' => 1]] => array{a: array{b: 1}}
-30:5 scope $flag: bool, $written: array{a: 'x', b: 2}, $item: 'x', $readBack: array{a: 7}, $seen: 7, $created: array{n: array{m: null}}, $missing: null, $appended: non-empty-array<int, 2|null>, $last: 2, $released: array{a: 1}, $gone: 2, $replaced: array{a: 9}, $old: 1
+30:5 scope $flag: bool, $written: array{a: 'x', b: 2}, $item: 'x', $readBack: array{a: 7}, $seen: 7, $created: array{n: array{m: null}}, $missing: null, $appended: non-empty-array<int, 2>, $last: 2, $released: array{a: 1}, $gone: 2, $replaced: array{a: 9}, $old: 1
 30:5 paths $written['a']: 'x', $readBack['a']: 7, $created['n']['m']: null, $released['a']: 1
 31:15 $nested => array{a: array{b: 1}}
 31:23 'a' => 'a'
 31:15 $nested['a'] => array{b: 1}
 31:15 offset exists $nested['a']
 31:5 $outer = &$nested['a'] => array{b: 1}
-31:5 scope $flag: bool, $written: array{a: 'x', b: 2}, $item: 'x', $readBack: array{a: 7}, $seen: 7, $created: array{n: array{m: null}}, $missing: null, $appended: non-empty-array<int, 2|null>, $last: 2, $released: array{a: 1}, $gone: 2, $replaced: array{a: 9}, $old: 1, $nested: array{a: array{b: 1}}
+31:5 scope $flag: bool, $written: array{a: 'x', b: 2}, $item: 'x', $readBack: array{a: 7}, $seen: 7, $created: array{n: array{m: null}}, $missing: null, $appended: non-empty-array<int, 2>, $last: 2, $released: array{a: 1}, $gone: 2, $replaced: array{a: 9}, $old: 1, $nested: array{a: array{b: 1}}
 31:5 paths $written['a']: 'x', $readBack['a']: 7, $created['n']['m']: null, $released['a']: 1
 32:15 $outer => array{b: 1}
 32:22 'b' => 'b'
 32:15 $outer['b'] => 1
 32:15 offset exists $outer['b']
 32:5 $inner = &$outer['b'] => 1
-32:5 scope $flag: bool, $written: array{a: 'x', b: 2}, $item: 'x', $readBack: array{a: 7}, $seen: 7, $created: array{n: array{m: null}}, $missing: null, $appended: non-empty-array<int, 2|null>, $last: 2, $released: array{a: 1}, $gone: 2, $replaced: array{a: 9}, $old: 1, $nested: array{a: array{b: 1}}, $outer: array{b: 1}
+32:5 scope $flag: bool, $written: array{a: 'x', b: 2}, $item: 'x', $readBack: array{a: 7}, $seen: 7, $created: array{n: array{m: null}}, $missing: null, $appended: non-empty-array<int, 2>, $last: 2, $released: array{a: 1}, $gone: 2, $replaced: array{a: 9}, $old: 1, $nested: array{a: array{b: 1}}, $outer: array{b: 1}
 32:5 paths $written['a']: 'x', $readBack['a']: 7, $created['n']['m']: null, $released['a']: 1, $nested['a']: array{b: 1}
 33:14 'deep' => 'deep'
 33:5 $inner = 'deep' => 'deep'
-33:5 scope $flag: bool, $written: array{a: 'x', b: 2}, $item: 'x', $readBack: array{a: 7}, $seen: 7, $created: array{n: array{m: null}}, $missing: null, $appended: non-empty-array<int, 2|null>, $last: 2, $released: array{a: 1}, $gone: 2, $replaced: array{a: 9}, $old: 1, $nested: array{a: array{b: 1}}, $outer: array{b: 1}, $inner: 1
+33:5 scope $flag: bool, $written: array{a: 'x', b: 2}, $item: 'x', $readBack: array{a: 7}, $seen: 7, $created: array{n: array{m: null}}, $missing: null, $appended: non-empty-array<int, 2>, $last: 2, $released: array{a: 1}, $gone: 2, $replaced: array{a: 9}, $old: 1, $nested: array{a: array{b: 1}}, $outer: array{b: 1}, $inner: 1
 33:5 paths $written['a']: 'x', $readBack['a']: 7, $created['n']['m']: null, $released['a']: 1, $nested['a']: array{b: 1}, $outer['b']: 1
 34:17 'a' => 'a'
 34:24 1 => 1
 34:16 ['a' => 1] => array{a: 1}
 34:5 $perhaps = ['a' => 1] => array{a: 1}
-34:5 scope $flag: bool, $written: array{a: 'x', b: 2}, $item: 'x', $readBack: array{a: 7}, $seen: 7, $created: array{n: array{m: null}}, $missing: null, $appended: non-empty-array<int, 2|null>, $last: 2, $released: array{a: 1}, $gone: 2, $replaced: array{a: 9}, $old: 1, $nested: array{a: array{b: 'deep'}}, $outer: array{b: 'deep'}, $inner: 'deep'
+34:5 scope $flag: bool, $written: array{a: 'x', b: 2}, $item: 'x', $readBack: array{a: 7}, $seen: 7, $created: array{n: array{m: null}}, $missing: null, $appended: non-empty-array<int, 2>, $last: 2, $released: array{a: 1}, $gone: 2, $replaced: array{a: 9}, $old: 1, $nested: array{a: array{b: 'deep'}}, $outer: array{b: 'deep'}, $inner: 'deep'
 34:5 paths $written['a']: 'x', $readBack['a']: 7, $created['n']['m']: null, $released['a']: 1, $nested['a']: array{b: 'deep'}, $outer['b']: 'deep'
 35:14 0 => 0
 35:5 $maybe = 0 => 0
-35:5 scope $flag: bool, $written: array{a: 'x', b: 2}, $item: 'x', $readBack: array{a: 7}, $seen: 7, $created: array{n: array{m: null}}, $missing: null, $appended: non-empty-array<int, 2|null>, $last: 2, $released: array{a: 1}, $gone: 2, $replaced: array{a: 9}, $old: 1, $nested: array{a: array{b: 'deep'}}, $outer: array{b: 'deep'}, $inner: 'deep', $perhaps: array{a: 1}
+35:5 scope $flag: bool, $written: array{a: 'x', b: 2}, $item: 'x', $readBack: array{a: 7}, $seen: 7, $created: array{n: array{m: null}}, $missing: null, $appended: non-empty-array<int, 2>, $last: 2, $released: array{a: 1}, $gone: 2, $replaced: array{a: 9}, $old: 1, $nested: array{a: array{b: 'deep'}}, $outer: array{b: 'deep'}, $inner: 'deep', $perhaps: array{a: 1}
 35:5 paths $written['a']: 'x', $readBack['a']: 7, $created['n']['m']: null, $released['a']: 1, $nested['a']: array{b: 'deep'}, $outer['b']: 'deep'
 36:9 $flag => bool
 37:19 $perhaps => array{a: 1}
@@ -20714,130 +21000,129 @@ slicechunk.php:45:5 unread-variable variable $pairs is never read
 37:19 $perhaps['a'] => 1
 37:19 offset exists $perhaps['a']
 37:9 $maybe = &$perhaps['a'] => 1
-37:9 scope $flag: true, $written: array{a: 'x', b: 2}, $item: 'x', $readBack: array{a: 7}, $seen: 7, $created: array{n: array{m: null}}, $missing: null, $appended: non-empty-array<int, 2|null>, $last: 2, $released: array{a: 1}, $gone: 2, $replaced: array{a: 9}, $old: 1, $nested: array{a: array{b: 'deep'}}, $outer: array{b: 'deep'}, $inner: 'deep', $perhaps: array{a: 1}, $maybe: 0
+37:9 scope $flag: true, $written: array{a: 'x', b: 2}, $item: 'x', $readBack: array{a: 7}, $seen: 7, $created: array{n: array{m: null}}, $missing: null, $appended: non-empty-array<int, 2>, $last: 2, $released: array{a: 1}, $gone: 2, $replaced: array{a: 9}, $old: 1, $nested: array{a: array{b: 'deep'}}, $outer: array{b: 'deep'}, $inner: 'deep', $perhaps: array{a: 1}, $maybe: 0
 37:9 paths $written['a']: 'x', $readBack['a']: 7, $created['n']['m']: null, $released['a']: 1, $nested['a']: array{b: 'deep'}, $outer['b']: 'deep'
-36:16 scope $flag: true, $written: array{a: 'x', b: 2}, $item: 'x', $readBack: array{a: 7}, $seen: 7, $created: array{n: array{m: null}}, $missing: null, $appended: non-empty-array<int, 2|null>, $last: 2, $released: array{a: 1}, $gone: 2, $replaced: array{a: 9}, $old: 1, $nested: array{a: array{b: 'deep'}}, $outer: array{b: 'deep'}, $inner: 'deep', $perhaps: array{a: 1}, $maybe: 0
+36:16 scope $flag: true, $written: array{a: 'x', b: 2}, $item: 'x', $readBack: array{a: 7}, $seen: 7, $created: array{n: array{m: null}}, $missing: null, $appended: non-empty-array<int, 2>, $last: 2, $released: array{a: 1}, $gone: 2, $replaced: array{a: 9}, $old: 1, $nested: array{a: array{b: 'deep'}}, $outer: array{b: 'deep'}, $inner: 'deep', $perhaps: array{a: 1}, $maybe: 0
 36:16 paths $written['a']: 'x', $readBack['a']: 7, $created['n']['m']: null, $released['a']: 1, $nested['a']: array{b: 'deep'}, $outer['b']: 'deep'
-36:5 scope $flag: bool, $written: array{a: 'x', b: 2}, $item: 'x', $readBack: array{a: 7}, $seen: 7, $created: array{n: array{m: null}}, $missing: null, $appended: non-empty-array<int, 2|null>, $last: 2, $released: array{a: 1}, $gone: 2, $replaced: array{a: 9}, $old: 1, $nested: array{a: array{b: 'deep'}}, $outer: array{b: 'deep'}, $inner: 'deep', $perhaps: array{a: 1}, $maybe: 0
+36:5 scope $flag: bool, $written: array{a: 'x', b: 2}, $item: 'x', $readBack: array{a: 7}, $seen: 7, $created: array{n: array{m: null}}, $missing: null, $appended: non-empty-array<int, 2>, $last: 2, $released: array{a: 1}, $gone: 2, $replaced: array{a: 9}, $old: 1, $nested: array{a: array{b: 'deep'}}, $outer: array{b: 'deep'}, $inner: 'deep', $perhaps: array{a: 1}, $maybe: 0
 36:5 paths $written['a']: 'x', $readBack['a']: 7, $created['n']['m']: null, $released['a']: 1, $nested['a']: array{b: 'deep'}, $outer['b']: 'deep'
 39:14 'q' => 'q'
 39:5 $maybe = 'q' => 'q'
-39:5 scope $flag: bool, $written: array{a: 'x', b: 2}, $item: 'x', $readBack: array{a: 7}, $seen: 7, $created: array{n: array{m: null}}, $missing: null, $appended: non-empty-array<int, 2|null>, $last: 2, $released: array{a: 1}, $gone: 2, $replaced: array{a: 9}, $old: 1, $nested: array{a: array{b: 'deep'}}, $outer: array{b: 'deep'}, $inner: 'deep', $perhaps: array{a: 1}, $maybe: 0|1
+39:5 scope $flag: bool, $written: array{a: 'x', b: 2}, $item: 'x', $readBack: array{a: 7}, $seen: 7, $created: array{n: array{m: null}}, $missing: null, $appended: non-empty-array<int, 2>, $last: 2, $released: array{a: 1}, $gone: 2, $replaced: array{a: 9}, $old: 1, $nested: array{a: array{b: 'deep'}}, $outer: array{b: 'deep'}, $inner: 'deep', $perhaps: array{a: 1}, $maybe: 0|1
 39:5 paths $written['a']: 'x', $readBack['a']: 7, $created['n']['m']: null, $released['a']: 1, $nested['a']: array{b: 'deep'}, $outer['b']: 'deep'
 41:13 $written => array{a: 'x', b: 2}
 41:23 $seen => 7
 41:30 $created => array{n: array{m: null}}
-41:40 $appended => non-empty-array<int, 2|null>
+41:40 $appended => non-empty-array<int, 2>
 41:51 $released => array{a: 1}
 41:62 $old => 1
 41:68 $nested => array{a: array{b: 'deep'}}
 41:77 $perhaps => array{a: 'q'}|array{a: 1}
-41:12 [$written, $seen, $created, $appended, $released, $old, $nested, $perhaps] => array{array{a: 'x', b: 2}, 7, array{n: array{m: null}}, non-empty-array<int, 2|null>, array{a: 1}, 1, array{a: array{b: 'deep'}}, array{a: 'q'}|array{a: 1}}
-41:5 scope $flag: bool, $written: array{a: 'x', b: 2}, $item: 'x', $readBack: array{a: 7}, $seen: 7, $created: array{n: array{m: null}}, $missing: null, $appended: non-empty-array<int, 2|null>, $last: 2, $released: array{a: 1}, $gone: 2, $replaced: array{a: 9}, $old: 1, $nested: array{a: array{b: 'deep'}}, $outer: array{b: 'deep'}, $inner: 'deep', $perhaps: array{a: 'q'}|array{a: 1}, $maybe: 'q'
+41:12 [$written, $seen, $created, $appended, $released, $old, $nested, $perhaps] => array{array{a: 'x', b: 2}, 7, array{n: array{m: null}}, non-empty-array<int, 2>, array{a: 1}, 1, array{a: array{b: 'deep'}}, array{a: 'q'}|array{a: 1}}
+41:5 scope $flag: bool, $written: array{a: 'x', b: 2}, $item: 'x', $readBack: array{a: 7}, $seen: 7, $created: array{n: array{m: null}}, $missing: null, $appended: non-empty-array<int, 2>, $last: 2, $released: array{a: 1}, $gone: 2, $replaced: array{a: 9}, $old: 1, $nested: array{a: array{b: 'deep'}}, $outer: array{b: 'deep'}, $inner: 'deep', $perhaps: array{a: 'q'}|array{a: 1}, $maybe: 'q'
 41:5 paths $written['a']: 'x', $readBack['a']: 7, $created['n']['m']: null, $released['a']: 1, $nested['a']: array{b: 'deep'}, $outer['b']: 'deep'
-44:31 enforced Slots $slots
-44:45 enforced string $name
-46:5 $slots => Slots
-46:5 $slots->value => mixed
-46:21 1 => 1
-46:5 $slots->value = 1 => 1
-46:5 scope $slots: Slots, $name: string
-47:15 $slots => Slots
-47:15 $slots->value => 1
-47:5 $value = &$slots->value => 1
-47:5 scope $slots: Slots, $name: string
-47:5 paths $slots->value: 1
-48:14 'z' => 'z'
-48:5 $value = 'z' => 'z'
-48:5 scope $slots: Slots, $name: string, $value: 1
+45:31 enforced Slots $slots
+47:5 $slots => Slots
+47:5 $slots->value => mixed
+47:21 1 => 1
+47:5 $slots->value = 1 => 1
+47:5 scope $slots: Slots, $name: 'a'|'z'
+48:15 $slots => Slots
+48:15 $slots->value => 1
+48:5 $value = &$slots->value => 1
+48:5 scope $slots: Slots, $name: 'a'|'z'
 48:5 paths $slots->value: 1
-49:5 $slots => Slots
-49:5 $slots->counts => array<string, int>
-49:22 [] => array{}
-49:5 $slots->counts = [] => array{}
-49:5 scope $slots: Slots, $name: string, $value: 'z'
-49:5 paths $slots->value: 'z'
-50:15 $slots => Slots
-50:15 $slots->counts => array{}
-50:30 $name => string
-50:15 $slots->counts[$name] => mixed
-50:5 $count = &$slots->counts[$name] => mixed
-50:5 scope $slots: Slots, $name: string, $value: 'z'
-50:5 paths $slots->value: 'z', $slots->counts: array{}
-51:14 1 => 1
-51:5 $count = 1 => 1
-51:5 scope $slots: Slots, $name: string, $value: 'z', $count: null
-51:5 paths $slots->value: 'z', $slots->counts: non-empty-array<string, null>, $slots->counts[$name]: null
-53:13 $slots => Slots
-53:13 $slots->value => 'z'
-53:28 $slots => Slots
-53:28 $slots->counts => non-empty-array<string, 1|null>
-53:12 [$slots->value, $slots->counts] => array{'z', non-empty-array<string, 1|null>}
-53:5 scope $slots: Slots, $name: string, $value: 'z', $count: 1
-53:5 paths $slots->value: 'z', $slots->counts: non-empty-array<string, 1|null>, $slots->counts[$name]: 1
-59:13 [] => array{}
-59:5 $tree = [] => array{}
-59:5 scope $path: list<string>
-60:17 $tree => array{}
-60:5 $current = &$tree => array{}
-60:5 scope $path: list<string>, $tree: array{}
-61:14 $path => list<string>
-62:20 $current => nonnull
-62:29 $key => string
-62:20 $current[$key] => mixed
-62:14 isset($current[$key]) => bool
-62:13 !isset($current[$key]) => bool
-63:13 $current => nonnull
-63:22 $key => string
-63:30 [] => array{}
-63:13 $current[$key] = [] => array{}
-63:13 scope $path: non-empty-list<string>, $tree: nonnull, $current: nonnull, $key: string
-62:37 scope $path: non-empty-list<string>, $tree: nonnull, $current: nonnull, $key: string
-62:9 scope $path: non-empty-list<string>, $tree: nonnull, $current: nonnull, $key: string
-65:21 $current => nonnull
-65:30 $key => string
-65:21 $current[$key] => nonnull
-65:9 $current = &$current[$key] => nonnull
-65:9 scope $path: non-empty-list<string>, $tree: nonnull, $current: nonnull, $key: string
-65:9 paths $current[$key]: nonnull
-61:29 scope $path: non-empty-list<string>, $tree: nonnull, $current: nonnull, $key: string
-61:5 scope $path: list<string>, $tree: array{}, $current: array{}
-67:16 'leaf' => 'leaf'
-67:5 $current = 'leaf' => 'leaf'
-67:5 scope $path: list<string>, $tree: nonnull, $current: nonnull, $key: string?
-69:13 $tree => nonnull
-69:12 [$tree] => array{nonnull}
-69:5 scope $path: list<string>, $tree: nonnull, $current: 'leaf', $key: string?
-77:28 enforced string $name
-79:9 $this => $this(SlotStore)
-79:9 $this->stored => array<string, mixed>
-79:23 $name => string
-79:9 $this->stored[$name] => array{}
-79:32 [] => array{}
-79:9 $this->stored[$name] = [] => array{}
-79:9 scope $this: $this(SlotStore), $name: string
-80:18 $this => $this(SlotStore)
-80:18 $this->stored => non-empty-array<string, mixed>
-80:32 $name => string
-80:18 $this->stored[$name] => array{}
-80:18 $this->stored[$name][] => never
-80:9 $last = &$this->stored[$name][] => never
+49:14 'z' => 'z'
+49:5 $value = 'z' => 'z'
+49:5 scope $slots: Slots, $name: 'a'|'z', $value: 1
+49:5 paths $slots->value: 1
+50:5 $slots => Slots
+50:5 $slots->counts => array<string, int>
+50:22 [] => array{}
+50:5 $slots->counts = [] => array{}
+50:5 scope $slots: Slots, $name: 'a'|'z', $value: 'z'
+50:5 paths $slots->value: 'z'
+51:15 $slots => Slots
+51:15 $slots->counts => array{}
+51:30 $name => 'a'|'z'
+51:15 $slots->counts[$name] => mixed
+51:5 $count = &$slots->counts[$name] => mixed
+51:5 scope $slots: Slots, $name: 'a'|'z', $value: 'z'
+51:5 paths $slots->value: 'z', $slots->counts: array{}
+52:14 1 => 1
+52:5 $count = 1 => 1
+52:5 scope $slots: Slots, $name: 'a'|'z', $value: 'z', $count: null
+52:5 paths $slots->value: 'z', $slots->counts: non-empty-array{a?: null, z?: null}, $slots->counts[$name]: null
+54:13 $slots => Slots
+54:13 $slots->value => 'z'
+54:28 $slots => Slots
+54:28 $slots->counts => non-empty-array{a?: 1, z?: 1}
+54:12 [$slots->value, $slots->counts] => array{'z', non-empty-array{a?: 1, z?: 1}}
+54:5 scope $slots: Slots, $name: 'a'|'z', $value: 'z', $count: 1
+54:5 paths $slots->value: 'z', $slots->counts: non-empty-array{a?: 1, z?: 1}, $slots->counts[$name]: 1
+60:13 [] => array{}
+60:5 $tree = [] => array{}
+60:5 scope $path: list<string>
+61:17 $tree => array{}
+61:5 $current = &$tree => array{}
+61:5 scope $path: list<string>, $tree: array{}
+62:14 $path => list<string>
+63:20 $current => nonnull
+63:29 $key => string
+63:20 $current[$key] => mixed
+63:14 isset($current[$key]) => bool
+63:13 !isset($current[$key]) => bool
+64:13 $current => nonnull
+64:22 $key => string
+64:30 [] => array{}
+64:13 $current[$key] = [] => array{}
+64:13 scope $path: non-empty-list<string>, $tree: nonnull, $current: nonnull, $key: string
+63:37 scope $path: non-empty-list<string>, $tree: nonnull, $current: nonnull, $key: string
+63:9 scope $path: non-empty-list<string>, $tree: nonnull, $current: nonnull, $key: string
+66:21 $current => nonnull
+66:30 $key => string
+66:21 $current[$key] => nonnull
+66:9 $current = &$current[$key] => nonnull
+66:9 scope $path: non-empty-list<string>, $tree: nonnull, $current: nonnull, $key: string
+66:9 paths $current[$key]: nonnull
+62:29 scope $path: non-empty-list<string>, $tree: nonnull, $current: nonnull, $key: string
+62:5 scope $path: list<string>, $tree: array{}, $current: array{}
+68:16 'leaf' => 'leaf'
+68:5 $current = 'leaf' => 'leaf'
+68:5 scope $path: list<string>, $tree: nonnull, $current: nonnull, $key: string?
+70:13 $tree => nonnull
+70:12 [$tree] => array{nonnull}
+70:5 scope $path: list<string>, $tree: nonnull, $current: 'leaf', $key: string?
+78:28 enforced string $name
+80:9 $this => $this(SlotStore)
+80:9 $this->stored => array<string, mixed>
+80:23 $name => string
+80:9 $this->stored[$name] => array{}
+80:32 [] => array{}
+80:9 $this->stored[$name] = [] => array{}
 80:9 scope $this: $this(SlotStore), $name: string
-80:9 paths $this->stored: non-empty-array<string, mixed>, $this->stored[$name]: array{}
-81:17 5 => 5
-81:9 $last = 5 => 5
-81:9 scope $this: $this(SlotStore), $name: string, $last: null
-81:9 paths $this->stored: non-empty-array<string, mixed>, $this->stored[$name]: array{null}
-83:16 $this => $this(SlotStore)
-83:16 $this->stored => non-empty-array<string, mixed>
-83:30 $name => string
-83:16 $this->stored[$name] => non-empty-array<int, 5|null>
-83:9 scope $this: $this(SlotStore), $name: string, $last: 5
-83:9 paths $this->stored: non-empty-array<string, mixed>, $this->stored[$name]: non-empty-array<int, 5|null>
+81:18 $this => $this(SlotStore)
+81:18 $this->stored => non-empty-array<string, mixed>
+81:32 $name => string
+81:18 $this->stored[$name] => array{}
+81:18 $this->stored[$name][] => never
+81:9 $last = &$this->stored[$name][] => never
+81:9 scope $this: $this(SlotStore), $name: string
+81:9 paths $this->stored: non-empty-array<string, mixed>, $this->stored[$name]: array{}
+82:17 5 => 5
+82:9 $last = 5 => 5
+82:9 scope $this: $this(SlotStore), $name: string, $last: null
+82:9 paths $this->stored: non-empty-array<string, mixed>, $this->stored[$name]: array{null}
+84:16 $this => $this(SlotStore)
+84:16 $this->stored => non-empty-array<string, mixed>
+84:30 $name => string
+84:16 $this->stored[$name] => non-empty-array<int, 5|null>
+84:9 scope $this: $this(SlotStore), $name: string, $last: 5
+84:9 paths $this->stored: non-empty-array<string, mixed>, $this->stored[$name]: non-empty-array<int, 5|null>
 slotreferences.php:10:1 missing-iterable-value-type referencedItems return type with no value type in iterable type array
-slotreferences.php:44:1 missing-iterable-value-type referencedProperties return type with no value type in iterable type array
-slotreferences.php:57:1 missing-iterable-value-type grownTree return type with no value type in iterable type array
-slotreferences.php:77:5 missing-iterable-value-type SlotStore::append return type with no value type in iterable type array
+slotreferences.php:45:1 missing-iterable-value-type referencedProperties return type with no value type in iterable type array
+slotreferences.php:58:1 missing-iterable-value-type grownTree return type with no value type in iterable type array
+slotreferences.php:78:5 missing-iterable-value-type SlotStore::append return type with no value type in iterable type array
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 10:12 $each => array<int<0, max>|string, T>
 10:18 0 => 0

@@ -41,6 +41,7 @@ function referencedItems(bool $flag): array
     return [$written, $seen, $created, $appended, $released, $old, $nested, $perhaps];
 }
 
+/** @param 'a'|'z' $name */
 function referencedProperties(Slots $slots, string $name): array
 {
     $slots->value = 1;

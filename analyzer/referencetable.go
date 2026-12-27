@@ -30,6 +30,15 @@ type referenceTable struct {
 	pool       *referencePool
 }
 
+// madeSlot is the slot that the reference at a place made last, and what holds it
+// before and after. The reference is noted from one on. Until something else is
+// written there, all that differs is what the slot holds.
+type madeSlot struct {
+	by            int32
+	holder        int
+	before, after valued
+}
+
 // referredVariable is a variable that refers to slots, or a variable or the path of
 // a property that has slots which are referred to. Items tells that references to
 // items it holds may be certain. Holder is what it held when all of them were
@@ -243,9 +252,27 @@ func (t *referenceTable) link(link referenceLink, list *referenceList, at int) {
 	list.last = int32(at + 1)
 }
 
+// linkSlot adds a reference to the list of a slot it is in, those to the slot
+// itself before those to what is in it.
 func (t *referenceTable) linkSlot(at, place, depth int) {
 	t.slots = reaching(t.slots, place)
-	t.refs[at].next[slotLink(depth)], t.slots[place] = t.slots[place], int32(at+1)
+	link, next := slotLink(depth), &t.slots[place]
+	if t.refs[at].inside(depth) {
+		for *next != noReference && !t.refs[*next-1].inside(depth) {
+			t.pool.visited++
+			next = &t.refs[*next-1].next[link]
+		}
+	}
+	t.refs[at].next[link], *next = *next, int32(at+1)
+}
+
+// pendTo makes the references to the slot at a place pending, and not those to
+// what is in it.
+func (t *referenceTable) pendTo(place, depth int) {
+	for at := t.slotted(place); at != noReference && !t.refs[at-1].inside(depth); at = t.refs[at-1].next[slotLink(depth)] {
+		t.pool.visited++
+		t.pending = append(t.pending, at-1)
+	}
 }
 
 func (t *referenceTable) unlinkSlot(at, place, depth int) {

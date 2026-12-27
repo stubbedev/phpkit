@@ -79,10 +79,14 @@ func (s *scope) slotted(to []int32, place, depth int) []int32 {
 
 // packReferences leaves the dropped references behind.
 func (s *scope) packReferences() {
-	t := s.references
-	s.references = s.referred.take()
-	for _, r := range t.all() {
+	t, made := s.references, s.made
+	s.references, s.made = s.referred.take(), madeSlot{}
+	for i, r := range t.all() {
 		s.addReference(*r)
+		if made.by == int32(i)+1 {
+			s.made = made
+			s.made.by = int32(len(s.references.refs))
+		}
 	}
 	s.referred.leave(t)
 }
@@ -188,6 +192,9 @@ func (s *scope) readers(key string) []int32 {
 func (s *scope) noteTouched(take func(s *scope, number int, before variableState)) {
 	for _, at := range s.vars.touched {
 		number := int(at)
+		if s.made.holder == number {
+			s.made = madeSlot{}
+		}
 		held := s.stateOf(number)
 		v := s.references.variable(number)
 		if v != nil && v.held == held {
