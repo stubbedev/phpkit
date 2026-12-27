@@ -312,6 +312,7 @@ callresults.php:33:16 invalid-argument argument $type of Agreed\shown expects Ag
 callresults.php:34:16 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, bool given
 callresults.php:35:16 impossible-condition is_numeric($s) is always false
 callresults.php:35:16 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, false given
+closedproperty.php:11:13 too-wide-property-type property Agreed\ClosedProperty\Output::$other is never assigned int, so it can be removed from the property type
 closuretemplates.php:3:42 invalid-docblock phpdoc: expected the end of the line, found "with"
 closuretemplates.php:6:21 invalid-docblock phpdoc: expected a type, found the end of the tag
 closuretemplates.php:7:19 invalid-docblock phpdoc: expected a type, found the end of the tag

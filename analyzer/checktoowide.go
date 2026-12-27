@@ -49,7 +49,7 @@ func (a *Analyzer) unusedAtoms(declared, used types.Type) iter.Seq[types.Type] {
 			return
 		}
 		for atom := range declared.Atoms() {
-			if isTemplate(atom) || isUnknown(atom) || a.namesUnknown(atom) || a.reaches(atom, used) {
+			if isTemplate(atom) || isUnknown(atom) || a.namesUnknown(atom) || a.reaches(atom, used) || closedResource(atom) && a.anyOf(used, isResource) {
 				continue
 			}
 			if !yield(atom) {
