@@ -71,7 +71,7 @@ func (a *Arena) union(ts []Type) Type {
 	if !slices.ContainsFunc(ts, func(t Type) bool { return !t.IsNil() && (t.a != a || t.id != first.id) }) {
 		return first
 	}
-	if !a.apart && len(ts) == 2 && rangesHold(first, ts[1-most]) {
+	if len(ts) == 2 && (!a.apart || first.kinds()&arrayKinds == 0) && (rangesHold(first, ts[1-most]) || holdsAtoms(first, ts[1-most])) {
 		return first
 	}
 	defer a.Relate().Done()

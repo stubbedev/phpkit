@@ -94,8 +94,71 @@ func (c *Checker) meet(x, y Type) bool {
 		return sameCase(x, y)
 	case literalKeys.has(xk) && literalKeys.has(yk):
 		return Equal(x, y)
+	case xk == KindShape && yk == KindShape:
+		return c.shapesMeet(x, y)
 	}
 	return c.intersectAtoms(c.scratch, x, y).Kind() != KindNever
+}
+
+// shapesMeet tells whether Intersect gives a shape for two. One that needs an item
+// of no value is still shared with a shape that contains it.
+func (c *Checker) shapesMeet(x, y Type) bool {
+	return c.allItemsMeet(x, y) || (needsNever(x) || needsNever(y)) && (c.contains(y, x) || c.contains(x, y))
+}
+
+func needsNever(shape Type) bool {
+	for item := range shape.Elems() {
+		if !item.Optional() && item.Value().Kind() == KindNever {
+			return true
+		}
+	}
+	return false
+}
+
+func (c *Checker) allItemsMeet(x, y Type) bool {
+	if !inSameKeyOrder(x, y) {
+		return false
+	}
+	some, met := c.itemsMeet(x, y, true)
+	if !met {
+		return false
+	}
+	more, met := c.itemsMeet(y, x, false)
+	return met && (some || more || !x.NonEmpty() && !y.NonEmpty() || x.Unsealed() && y.Unsealed())
+}
+
+// itemsMeet tells whether no item keeps the shapes apart, and whether an array of
+// both may hold any of the items.
+func (c *Checker) itemsMeet(from, other Type, shared bool) (some, met bool) {
+	others := keyLookup{shape: other}
+	defer others.release()
+	for at := range from.Len() {
+		item := from.At(at)
+		match, found := others.item(item.Key(), at)
+		if found && !shared {
+			continue
+		}
+		if value, optional := c.facing(item, match, other); !c.disjoint(item.Value(), value) {
+			some = true
+		} else if !optional {
+			return some, false
+		}
+	}
+	return some, true
+}
+
+// facing gives what another shape holds at the key of an item, and whether arrays
+// of both shapes may lack it.
+func (c *Checker) facing(item, match, other Type) (value Type, optional bool) {
+	if !match.IsNil() {
+		return match.Value(), item.Optional() && match.Optional()
+	}
+	if other.Unsealed() {
+		if key, rest := c.restParams(other); c.contains(key, item.Key()) {
+			return rest, item.Optional()
+		}
+	}
+	return c.scratch.Never(), item.Optional()
 }
 
 // manyDisjoint compares a class with those classes of the other type it may
@@ -603,7 +666,7 @@ func (c *Checker) shapeWithin(dst *Arena, shape, container Type) Type {
 }
 
 func (c *Checker) intersectShapes(dst *Arena, x, y Type) Type {
-	if x.KeyOrderKnown() && y.KeyOrderKnown() && !sharesKeyOrder(x, y) {
+	if !inSameKeyOrder(x, y) {
 		return dst.Never()
 	}
 	mark := len(dst.parts)
@@ -631,6 +694,10 @@ func (c *Checker) intersectShapes(dst *Arena, x, y Type) Type {
 	return dst.Shape(spec)
 }
 
+func inSameKeyOrder(x, y Type) bool {
+	return !x.KeyOrderKnown() || !y.KeyOrderKnown() || sharesKeyOrder(x, y)
+}
+
 func (c *Checker) intersectItems(dst *Arena, from, other Type, shared bool) bool {
 	others := keyLookup{shape: other}
 	defer others.release()
@@ -640,20 +707,8 @@ func (c *Checker) intersectItems(dst *Arena, from, other Type, shared bool) bool
 		if found && !shared {
 			continue
 		}
-		value, optional := item.Value(), item.Optional()
-		switch {
-		case found:
-			value, optional = c.intersect(dst, value, match.Value()), optional && match.Optional()
-		case other.Unsealed():
-			restKey, restValue := c.restParams(other)
-			if !c.contains(restKey, item.Key()) {
-				value = dst.Never()
-				break
-			}
-			value = c.intersect(dst, value, restValue)
-		default:
-			value = dst.Never()
-		}
+		value, optional := c.facing(item, match, other)
+		value = c.intersect(dst, item.Value(), value)
 		if value.Kind() == KindNever {
 			if !optional {
 				return false

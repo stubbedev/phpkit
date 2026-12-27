@@ -12,8 +12,11 @@ import (
 const (
 	manyLacked = 100
 	manyItems  = 5000
+	apartKeys  = 5
+	apartDraws = 20000
 
 	errLost       = "without %s and %s is left %s, which holds no %s"
+	errShared     = "%s and %s are disjoint: %t, but share %s"
 	errApart      = "without %s is left %s, which shares nothing with %s"
 	errLostJoined = "%s joined with %s is %s, which holds no %s"
 	errLackedKeys = "%s copied as %s: holds %s: %t, want true"
@@ -46,7 +49,11 @@ func TestWhatATypeLacksIsExact(t *testing.T) {
 	apart := map[[2]types.Type]bool{}
 	for _, x := range held {
 		for _, y := range held {
-			apart[[2]types.Type{x, y}] = checker.Disjoint(x, y)
+			disjoint := checker.Disjoint(x, y)
+			if shared := checker.Intersect(a, x, y); disjoint != (shared.Kind() == types.KindNever) {
+				t.Errorf(errShared, x, y, disjoint, shared)
+			}
+			apart[[2]types.Type{x, y}] = disjoint
 		}
 	}
 	for i, x := range held {
@@ -73,6 +80,59 @@ func TestWhatATypeLacksIsExact(t *testing.T) {
 				}
 			}
 		}
+	}
+}
+
+// drawnShape draws a shape that may be open, lack items or their order, and hold
+// what no value is.
+func drawnShape(draw *rand.Rand, a *types.Arena, held []types.Type) types.Type {
+	value := func() types.Type { return held[draw.IntN(len(held))] }
+	maybe := func() bool { return draw.IntN(3) == 0 }
+	spec := types.ShapeSpec{UnorderedKeys: maybe(), NonEmpty: maybe(), List: maybe()}
+	keys := draw.Perm(apartKeys)[:draw.IntN(apartKeys)]
+	if spec.List {
+		slices.Sort(keys)
+	}
+	for i, key := range keys {
+		if spec.List {
+			key = 2*i + 1
+		}
+		spec.Items = append(spec.Items, a.ShapeItem(addedKey(a, key), value(), maybe()))
+	}
+	if maybe() {
+		spec.Unsealed, spec.RestValue = true, value()
+		if !spec.List && maybe() {
+			spec.RestKey = a.String(0)
+		}
+	}
+	return a.Shape(spec)
+}
+
+func TestShapesAreDisjointWhenTheyShareNever(t *testing.T) {
+	h := loadHierarchy(t)
+	a := types.NewArena()
+	a.NormalizeAgainst(h)
+	checker, draw := types.NewChecker(h), rand.New(rand.NewPCG(0, 0))
+	held := append(valueTypes(t, h, a), a.Never(), a.Mixed(types.MixedAny))
+	seen := map[bool]int{}
+	for i := range apartDraws {
+		few := held
+		if i%2 == 0 {
+			few = []types.Type{held[draw.IntN(len(held))], held[draw.IntN(len(held))], a.Null(), a.Union(a.Null(), a.True())}
+		}
+		x, y := drawnShape(draw, a, few), drawnShape(draw, a, few)
+		if i%4 == 0 {
+			few = []types.Type{x, y, a.Null()}
+			x, y = drawnShape(draw, a, few), drawnShape(draw, a, few)
+		}
+		disjoint, shared := checker.Disjoint(x, y), checker.Intersect(a, x, y)
+		if disjoint != (shared.Kind() == types.KindNever) {
+			t.Errorf(errShared, x, y, disjoint, shared)
+		}
+		seen[disjoint]++
+	}
+	if min(seen[true], seen[false]) < apartDraws/16 {
+		t.Error(seen)
 	}
 }
 

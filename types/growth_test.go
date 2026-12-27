@@ -37,6 +37,7 @@ const (
 
 	intersectionAtoms = "intersections"
 	disjointUnions    = "telling apart"
+	disjointShapes    = "telling apart arrays of"
 	subtractedUnions  = "subtracting"
 	containedClasses  = "looking for"
 	unknownClass      = "unknown"
@@ -47,6 +48,7 @@ const (
 	errGrowth      = "joining %d shapes compared %d classes, joining %d compared %d"
 	errRandom      = "union %d: got %s beside many atoms, want %s"
 	errCompared    = "%s %d classes asked %d times, %d asked %d times"
+	errHeld        = "joining %s to a union that has it gives %s and compares %d classes"
 	errDisjoint    = "%s beside many classes is disjoint from %s: got %t, want %t"
 	errSubtracted  = "%s subtracted from %s beside many classes: got %s, want %s"
 	errContained   = "%s is contained in a set of %s: got %t, want %t"
@@ -264,6 +266,19 @@ func comparedClasses(n int, atom func(a *types.Arena, class string, i int) types
 	return h.compared
 }
 
+func TestJoiningWhatAUnionHasComparesNothing(t *testing.T) {
+	h := &countingHierarchy{}
+	a := types.NewArena()
+	a.NormalizeAgainst(h)
+	union, part := numbered(a, 0, manyClasses), numbered(a, 1, manyClasses/2)
+	h.compared = 0
+	for _, held := range []types.Type{part, part.Atom(0)} {
+		if joined := a.Union(union, held); joined != union || h.compared != 0 {
+			t.Errorf(errHeld, held, joined, h.compared)
+		}
+	}
+}
+
 func TestJoiningClassesGrowsLinearly(t *testing.T) {
 	atoms := map[string]func(a *types.Arena, class string, i int) types.Type{
 		namedAtoms: func(a *types.Arena, class string, _ int) types.Type { return a.Named(class, types.Static) },
@@ -309,6 +324,7 @@ func comparedWith(n int, compare func(c *types.Checker, a *types.Arena, x, y typ
 func TestComparingUnionsOfClassesGrowsLinearly(t *testing.T) {
 	for name, compare := range map[string]func(c *types.Checker, a *types.Arena, x, y types.Type){
 		disjointUnions:   func(c *types.Checker, _ *types.Arena, x, y types.Type) { c.Disjoint(x, y) },
+		disjointShapes:   func(c *types.Checker, a *types.Arena, x, y types.Type) { c.Disjoint(inShape(a, x), inShape(a, y)) },
 		subtractedUnions: func(c *types.Checker, a *types.Arena, x, y types.Type) { c.Subtract(a, x, y, nil) },
 		containedClasses: func(c *types.Checker, _ *types.Arena, x, y types.Type) {
 			var held types.ClassSet

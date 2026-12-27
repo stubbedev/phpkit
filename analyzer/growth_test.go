@@ -455,11 +455,15 @@ func TestStraightCodeGrowsLinearly(t *testing.T) {
 	straightGrowsLinearly(t, straightCases, analyzer.Configure(analyzer.MaxLevel), straightRepeats)
 }
 
+func forPsalm() analyzer.Config {
+	cfg := analyzer.Configure(analyzer.MaxLevel)
+	cfg.EnablePsalmRules()
+	return cfg
+}
+
 // TestStraightCodeGrowsLinearlyForPsalm takes the same code with the rules of Psalm,
 // which keep more of a type apart and ask more of a statement.
 func TestStraightCodeGrowsLinearlyForPsalm(t *testing.T) {
-	cfg := analyzer.Configure(analyzer.MaxLevel)
-	cfg.EnablePsalmRules()
 	differs := map[string][]string{}
 	for _, c := range casefile.Fixed(t, straightPsalm, 4) {
 		differs[c[0]] = c[1:]
@@ -474,7 +478,7 @@ func TestStraightCodeGrowsLinearlyForPsalm(t *testing.T) {
 	for name := range differs {
 		t.Errorf(errNoCase, straightPsalm, name, straightCases)
 	}
-	eachGrowsLinearly(t, cases, cfg, straightRepeats)
+	eachGrowsLinearly(t, cases, forPsalm(), straightRepeats)
 }
 
 func TestStraightUndeclaredCodeGrowsLinearly(t *testing.T) {
@@ -483,6 +487,10 @@ func TestStraightUndeclaredCodeGrowsLinearly(t *testing.T) {
 
 func TestComparisonsWithConstantsGrowLinearly(t *testing.T) {
 	straightGrowsLinearly(t, comparingCases, analyzer.Configure(analyzer.MaxLevel), comparingTimes)
+}
+
+func TestComparisonsWithConstantsGrowLinearlyForPsalm(t *testing.T) {
+	straightGrowsLinearly(t, comparingCases, forPsalm(), comparingTimes)
 }
 
 func straightGrowsLinearly(t *testing.T, cases string, cfg analyzer.Config, repeats int) {

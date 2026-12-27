@@ -1,6 +1,9 @@
 package types
 
-import "sort"
+import (
+	"slices"
+	"sort"
+)
 
 // searchedKinds are those of integers and texts, which a union has in the order
 // of their values and apart from each other.
@@ -56,6 +59,26 @@ func (t Type) sharingBetween(from, past int, x Type) (int, bool) {
 func holdsAtom(t, atom Type) bool {
 	_, held := sort.Find(t.NumAtoms(), func(i int) int { return Compare(atom, t.Atom(i)) })
 	return held
+}
+
+// holdsAtoms tells whether a union has all atoms of t, a type of the same arena,
+// so that joining them gives the union.
+func holdsAtoms(union, t Type) bool {
+	if t.IsNil() || t.a != union.a || !union.IsUnion() || union.Benevolent() || t.Benevolent() {
+		return false
+	}
+	if !t.IsUnion() {
+		return slices.Contains(union.ids(), t.id)
+	}
+	held := union.ids()
+	for _, id := range t.ids() {
+		at := slices.Index(held, id)
+		if at < 0 {
+			return false
+		}
+		held = held[at+1:]
+	}
+	return true
 }
 
 // pastKind gives the first place from another one on of an atom of a later kind,
