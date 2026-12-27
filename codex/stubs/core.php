@@ -661,6 +661,7 @@ abstract class ReflectionFunctionAbstract implements Reflector, Stringable
     public function getAttributes(?string $name = null, int $flags = 0): array {}
 }
 
+/** @psalm-immutable */
 class ReflectionParameter implements Reflector, Stringable
 {
     /**
