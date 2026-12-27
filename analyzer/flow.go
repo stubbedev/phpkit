@@ -154,7 +154,8 @@ func (a *Analyzer) settle(e ast.Expr, s *scope) types.Type {
 		a.mayThrow(s)
 	}
 	a.throwsAt(e, mark, s)
-	a.implicitThrows(e, mark, s)
+	a.implicitCalls(e, mark, s)
+	a.implicitlyRan(s)
 	a.noteThrown(e.ID(), threw)
 	a.flow.unreached = unreached
 	undeclared := a.undeclaredProperty(e, mark)

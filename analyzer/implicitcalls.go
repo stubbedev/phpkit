@@ -41,41 +41,75 @@ var (
 	offsetMethods   = [accesses]string{accessRead: methodOffsetGet, accessWrite: methodOffsetSet, accessTest: methodOffsetExists, accessUnset: methodOffsetUnset}
 )
 
+var accessHooks = [accesses]hookKind{accessRead: getHook, accessWrite: setHook, accessTest: getHook}
+
 var iteratorMethods = [...]string{methodRewind, methodValid, methodCurrent, methodNext}
 
-var convertingFunctions = map[string]string{
-	functionCount: functionCount, functionSizeof: functionCount, functionJSONEncode: methodJSONSerialize, functionSerialize: token.TextSerializeMethod,
+type conversion struct {
+	method string
+	within bool
 }
 
-func (a *Analyzer) implicitThrows(e ast.Expr, mark int, s *scope) {
+var convertingFunctions = map[string]conversion{
+	functionCount: {method: functionCount}, functionSizeof: {method: functionCount},
+	functionJSONEncode: {method: methodJSONSerialize, within: true}, functionSerialize: {method: token.TextSerializeMethod, within: true},
+	functionPrintR: {method: token.TextDebugInfo, within: true}, functionVarDump: {method: token.TextDebugInfo, within: true},
+}
+
+func (a *Analyzer) implicitCalls(e ast.Expr, mark int, s *scope) {
 	if array, ok := ast.As[ast.Array](e); ok {
-		a.spreadThrows(array, mark, s)
+		a.spreadRuns(array, mark, s)
 	}
-	if !a.reports(codes(UncaughtError)) {
+	if !a.followsImplicitCalls() {
 		return
 	}
 	switch e.Kind() {
 	case ast.KindPropertyFetch, ast.KindArrayDimFetch:
-		a.readThrows(e, mark, s)
+		a.readRuns(e, mark, s)
 	case ast.KindAssign:
 		as := ast.Narrow[ast.Assign](e)
 		if codex.Destructured(as.Target()).Len() > 0 {
-			a.methodThrows(a.heldOperand(as.Value(), mark, s), methodOffsetGet, as.Value().Span())
+			a.methodRuns(a.heldOperand(as.Value(), mark, s), methodOffsetGet, as.Value().Span())
 		}
-		a.accessThrows(as.Target(), accessWrite, mark, s)
+		a.accessRuns(as.Target(), accessWrite, mark, s)
 	case ast.KindPostfix, ast.KindUnary:
 		if operand, _, steps := stepped(e); steps {
-			a.accessThrows(operand, accessWrite, mark, s)
+			a.accessRuns(operand, accessWrite, mark, s)
 		}
 	case ast.KindClone:
 		if operand := ast.Narrow[ast.Clone](e).Operand(); !operand.IsNil() {
-			a.methodThrows(a.heldOperand(operand, mark, s), token.TextCloneMethod, e.Span())
+			a.methodRuns(a.heldOperand(operand, mark, s), token.TextCloneMethod, e.Span())
 		}
 	case ast.KindBinary:
-		a.comparisonThrows(ast.Narrow[ast.Binary](e), mark, s)
+		a.comparisonRuns(ast.Narrow[ast.Binary](e), mark, s)
 	case ast.KindYieldFrom:
 		operand := ast.Narrow[ast.YieldFrom](e).Operand()
-		a.traversalThrows(a.heldOperand(operand, mark, s), false, operand.Span())
+		a.traversalRuns(a.heldOperand(operand, mark, s), false, operand.Span())
+	}
+}
+
+func (a *Analyzer) followsImplicitCalls() bool {
+	return a.strict&StrictAliases != 0 || a.reports(codes(UncaughtError))
+}
+
+// implicitlyRun notes what a method that PHP calls without being told may do:
+// throw, and change what is known of properties.
+func (a *Analyzer) implicitlyRun(d declared, at ast.Span) {
+	if a.reports(codes(UncaughtError)) && !a.cb.Builtin(d.member.File()) {
+		a.declaredThrows(a.inheritedThrows(d.look), at)
+	}
+	a.implicitlyWrites(d)
+}
+
+func (a *Analyzer) implicitlyWrites(d declared) {
+	a.ranImplicitly = a.ranImplicitly || a.strict&StrictAliases != 0 && !a.keepsState(d, nil)
+}
+
+// implicitlyRan forgets what the methods that PHP called may have changed.
+func (a *Analyzer) implicitlyRan(s *scope) {
+	if a.ranImplicitly {
+		a.ranImplicitly = false
+		a.anythingRan(s)
 	}
 }
 
@@ -89,11 +123,11 @@ func (a *Analyzer) destructorThrows(k codex.Class, at ast.Span) {
 	}
 }
 
-func (a *Analyzer) spreadThrows(array ast.Array, mark int, s *scope) {
+func (a *Analyzer) spreadRuns(array ast.Array, mark int, s *scope) {
 	for _, item := range array.Items().All() {
 		if !item.IsNil() && item.Unpack() {
 			spread := a.heldOperand(item.Value(), mark, s)
-			a.traversalThrows(spread, false, item.Span())
+			a.traversalRuns(spread, false, item.Span())
 			a.traversedWhole(item.Value(), spread, s)
 		}
 	}
@@ -110,44 +144,47 @@ func (a *Analyzer) heldOperand(e ast.Expr, mark int, s *scope) types.Type {
 	return types.Type{}
 }
 
-func (a *Analyzer) readThrows(e ast.Expr, mark int, s *scope) {
+func (a *Analyzer) readRuns(e ast.Expr, mark int, s *scope) {
 	switch whole := e.ID() == a.testedWhole; {
 	case a.undefinedRead == issetRead && whole:
-		a.accessThrows(e, accessTest, mark, s)
+		a.accessRuns(e, accessTest, mark, s)
 	case a.undefinedRead == issetRead:
-		a.accessThrows(e, accessTest, mark, s)
-		a.accessThrows(e, accessRead, mark, s)
+		a.accessRuns(e, accessTest, mark, s)
+		a.accessRuns(e, accessRead, mark, s)
 	case a.undefinedRead.unsets() && whole:
-		a.accessThrows(e, accessUnset, mark, s)
+		a.accessRuns(e, accessUnset, mark, s)
 	default:
-		a.accessThrows(e, accessRead, mark, s)
+		a.accessRuns(e, accessRead, mark, s)
 	}
 }
 
-func (a *Analyzer) accessThrows(e ast.Expr, by accessed, mark int, s *scope) {
+func (a *Analyzer) accessRuns(e ast.Expr, by accessed, mark int, s *scope) {
 	switch e.Kind() {
 	case ast.KindPropertyFetch:
 		p := ast.Narrow[ast.PropertyFetch](e)
-		a.magicThrows(p, a.heldOperand(p.Object(), mark, s), propertyMethods[by])
+		a.propertyRuns(p, a.heldOperand(p.Object(), mark, s), by)
 	case ast.KindArrayDimFetch:
-		a.methodThrows(a.heldOperand(ast.Narrow[ast.ArrayDimFetch](e).Array(), mark, s), offsetMethods[by], e.Span())
+		a.methodRuns(a.heldOperand(ast.Narrow[ast.ArrayDimFetch](e).Array(), mark, s), offsetMethods[by], e.Span())
 	}
 }
 
-func (a *Analyzer) magicThrows(p ast.PropertyFetch, object types.Type, method string) {
+func (a *Analyzer) propertyRuns(p ast.PropertyFetch, object types.Type, by accessed) {
+	method := propertyMethods[by]
 	if codex.IsThis(p.Object(), a.src.Text) && a.fn.inClass && strings.EqualFold(a.fn.subject.name, method) {
 		return
 	}
 	name, named := codex.MemberName(p.Name(), a.src.Text)
-	a.eachMethod(object, method, func(k codex.Class, look codex.Lookup) {
-		if held, ok := k.Property(name); !named || !ok ||
-			!a.visible(visibilityQuery{receiver: k, owner: held.Declaring(), kind: symbols.Property, name: name}, held.Visibility()) {
-			a.declaredThrows(a.inheritedThrows(look), p.Span())
+	a.eachObject(object, func(receiver types.Type, k codex.Class) {
+		held, ok := k.Property(name)
+		if named && ok && a.visible(visibilityQuery{receiver: k, owner: held.Declaring(), kind: symbols.Property, name: name}, held.Visibility()) {
+			a.hookWrites(held, accessHooks[by], receiver.Instance())
+		} else if look, ok := k.Method(method); ok {
+			a.implicitlyRun(declaredOn(receiver, k, look), p.Span())
 		}
 	})
 }
 
-func (a *Analyzer) unnamedThrows(object types.Type, name, method string, at ast.Span) {
+func (a *Analyzer) unnamedRuns(object types.Type, name, method string, at ast.Span) {
 	if !a.reports(codes(UncaughtError)) {
 		return
 	}
@@ -158,18 +195,16 @@ func (a *Analyzer) unnamedThrows(object types.Type, name, method string, at ast.
 	})
 }
 
-func (a *Analyzer) unnamedStaticThrows(k codex.Class, onThis bool, name string, at ast.Span) {
+func (a *Analyzer) unnamedStaticRuns(k codex.Class, onThis bool, name string, at ast.Span) {
 	kind := StaticCall
 	if _, ok := k.Method(magicCalls[MethodCall]); ok && onThis {
 		kind = MethodCall
 	}
-	a.unnamedThrows(a.arena.Named(k.Name(), types.Exact), name, magicCalls[kind], at)
+	a.unnamedRuns(a.arena.Named(k.Name(), types.Exact), name, magicCalls[kind], at)
 }
 
-func (a *Analyzer) methodThrows(object types.Type, method string, at ast.Span) {
-	a.eachMethod(object, method, func(_ codex.Class, look codex.Lookup) {
-		a.declaredThrows(a.inheritedThrows(look), at)
-	})
+func (a *Analyzer) methodRuns(object types.Type, method string, at ast.Span) {
+	a.eachDeclared(object, method, func(d declared) { a.implicitlyRun(d, at) })
 }
 
 func (a *Analyzer) eachMethod(object types.Type, method string, visit func(k codex.Class, look codex.Lookup)) {
@@ -181,6 +216,22 @@ func (a *Analyzer) eachMethod(object types.Type, method string, visit func(k cod
 }
 
 func (a *Analyzer) eachReceived(object types.Type, method string, visit func(k codex.Class, look codex.Lookup)) {
+	a.eachDeclared(object, method, func(d declared) { visit(d.class, d.look) })
+}
+
+func (a *Analyzer) eachDeclared(object types.Type, method string, visit func(d declared)) {
+	a.eachObject(object, func(receiver types.Type, k codex.Class) {
+		if look, ok := k.Method(method); ok {
+			visit(declaredOn(receiver, k, look))
+		}
+	})
+}
+
+func declaredOn(receiver types.Type, k codex.Class, look codex.Lookup) declared {
+	return declared{member: look.Member(), look: look, class: k, receiver: receiver, kind: MethodCall, ok: true}
+}
+
+func (a *Analyzer) eachObject(object types.Type, visit func(receiver types.Type, k codex.Class)) {
 	if object.IsNil() {
 		return
 	}
@@ -191,58 +242,59 @@ func (a *Analyzer) eachReceived(object types.Type, method string, visit func(k c
 		if atom.Kind() != types.KindNamed {
 			continue
 		}
-		k, ok := a.classNamed(atom.Class())
-		if !ok {
-			continue
-		}
-		if look, ok := k.Method(method); ok {
-			visit(k, look)
+		if k, ok := a.classNamed(atom.Class()); ok {
+			visit(atom, k)
 		}
 	}
 }
 
-func (a *Analyzer) traversalThrows(iterated types.Type, keyed bool, at ast.Span) {
-	if iterated.IsNil() || !a.reports(codes(UncaughtError)) {
+func (a *Analyzer) traversalRuns(iterated types.Type, keyed bool, at ast.Span) {
+	if iterated.IsNil() || !a.followsImplicitCalls() {
 		return
 	}
 	iterator := iterated
-	a.eachMethod(iterated, methodGetIterator, func(k codex.Class, look codex.Lookup) {
-		a.declaredThrows(a.inheritedThrows(look), at)
-		iterator = a.expand(a.arena.Import(look.Member().Type()))
+	a.eachDeclared(iterated, methodGetIterator, func(d declared) {
+		a.implicitlyRun(d, at)
+		if !a.cb.Builtin(d.member.File()) {
+			iterator = a.expand(a.arena.Import(d.member.Type()))
+		}
 	})
 	for _, method := range iteratorMethods {
-		a.methodThrows(iterator, method, at)
+		a.methodRuns(iterator, method, at)
 	}
 	if keyed {
-		a.methodThrows(iterator, methodKey, at)
+		a.methodRuns(iterator, methodKey, at)
 	}
 }
 
-func (a *Analyzer) comparisonThrows(b ast.Binary, mark int, s *scope) {
+func (a *Analyzer) comparisonRuns(b ast.Binary, mark int, s *scope) {
 	if op := b.Op(); !comparisonOperators[op] && op != token.IsEqual && op != token.IsNotEqual {
 		return
 	}
-	a.comparedThrows(a.heldOperand(b.Left(), mark, s), a.heldOperand(b.Right(), mark, s), b.Span())
+	a.comparedRuns(a.heldOperand(b.Left(), mark, s), a.heldOperand(b.Right(), mark, s), b.Span())
 }
 
-func (a *Analyzer) comparedThrows(l, r types.Type, at ast.Span) {
-	if !a.reports(codes(UncaughtError)) {
+func (a *Analyzer) comparedRuns(l, r types.Type, at ast.Span) {
+	if !a.followsImplicitCalls() {
 		return
 	}
-	for _, pair := range [...][2]types.Type{{l, r}, {r, l}} {
-		if !pair[0].IsNil() && a.anyOf(pair[0], stringLike) {
-			a.methodThrows(pair[1], token.TextToString, at)
+	for depth := 0; depth <= deepestLeaves && !l.IsNil() && !r.IsNil(); depth++ {
+		for _, pair := range [...][2]types.Type{{l, r}, {r, l}} {
+			if a.anyOf(pair[0], stringLike) {
+				a.methodRuns(pair[1], token.TextToString, at)
+			}
 		}
+		l, r = a.itemTypes(l), a.itemTypes(r)
 	}
 }
 
-func (a *Analyzer) textThrows(accepted, given types.Type, at ast.Span) {
-	if given.IsNil() || accepted.IsNil() || !a.reports(codes(UncaughtError)) || !a.anyOf(accepted, isPlainString) {
+func (a *Analyzer) textRuns(accepted, given types.Type, at ast.Span) {
+	if given.IsNil() || accepted.IsNil() || !a.followsImplicitCalls() || !a.anyOf(accepted, isPlainString) {
 		return
 	}
 	for atom := range given.Atoms() {
 		if !a.check.Contains(accepted, atom) {
-			a.conversionThrows(atom, at)
+			a.conversionRuns(atom, at)
 		}
 	}
 }
@@ -256,21 +308,66 @@ func (a *Analyzer) itemTypes(t types.Type) types.Type {
 	return items
 }
 
-func (a *Analyzer) convertedThrows(d declared, args []argument, at ast.Span) {
-	if !a.reports(codes(UncaughtError)) {
+// convertsItems tells whether a function compares or casts the items it is given,
+// which calls __toString().
+func convertsItems(function string) bool {
+	_, compares := comparedValuesOf[function]
+	_, casts := castedArgumentsOf[function]
+	_, mayCast := moreCastedArgumentsOf[function]
+	return compares || casts || mayCast
+}
+
+// reachesObject tells whether a value may be an object or hold one in an array.
+func (a *Analyzer) reachesObject(t types.Type) bool {
+	for depth := 0; depth <= deepestLeaves && !t.IsNil(); depth++ {
+		if !a.allOf(t, cannotHoldObject) {
+			return true
+		}
+		t = a.itemTypes(t)
+	}
+	return !t.IsNil()
+}
+
+// hookWrites notes that a hook of a property runs that may change what is known of
+// others. The hook runs for nothing but the property it belongs to.
+func (a *Analyzer) hookWrites(look codex.Lookup, hook hookKind, exactly bool) {
+	m := look.Member()
+	if a.strict&StrictAliases == 0 || m.Body()&hook.declared == 0 || a.fn.hooked == m.Name() {
+		return
+	}
+	a.ranImplicitly = a.ranImplicitly || !exactly && overridable(look) || !a.hookOnlyReads(hook.of(m))
+}
+
+func (a *Analyzer) hookOnlyReads(hook codex.Code) bool {
+	if reads, known := a.readingHooks[hook]; known {
+		return reads
+	}
+	reads := false
+	if a.readable(hook.File()) {
+		in := a.fileInput(hook.File())
+		reads = codex.OnlyReadsIn(bodyOf(in, hook), in.Src)
+	}
+	a.readingHooks[hook] = reads
+	return reads
+}
+
+func (a *Analyzer) convertedRuns(d declared, args []argument, at ast.Span) {
+	if !a.followsImplicitCalls() {
 		return
 	}
 	for _, arg := range args {
 		if arg.unpack {
-			a.traversalThrows(arg.typ, false, arg.span)
+			a.traversalRuns(arg.typ, false, arg.span)
 		}
 	}
 	if d.kind != FunctionCall || !a.cb.Builtin(d.member.File()) {
 		return
 	}
-	if method, converts := convertingFunctions[d.member.Name()]; converts && len(args) > 0 {
-		a.methodThrows(args[firstArg].typ, method, at)
+	if converted, converts := convertingFunctions[d.member.Name()]; converts && len(args) > 0 {
+		a.methodRuns(args[firstArg].typ, converted.method, at)
+		a.ranImplicitly = a.ranImplicitly || converted.within && a.strict&StrictAliases != 0 && a.reachesObject(args[firstArg].typ)
 	}
+	compares := convertsItems(d.member.Name())
 	from, written := formattedFrom[d.member.Name()]
 	if !written {
 		from, written = writtenFrom[d.member.Name()]
@@ -281,13 +378,17 @@ func (a *Analyzer) convertedThrows(d declared, args []argument, at ast.Span) {
 			continue
 		}
 		items := a.itemTypes(arg.typ)
+		if compares {
+			a.eachDeclared(arg.typ, token.TextToString, a.implicitlyWrites)
+			a.eachDeclared(items, token.TextToString, a.implicitlyWrites)
+		}
 		if written && i >= from {
-			a.conversionThrows(arg.typ, arg.span)
-			a.conversionThrows(items, arg.span)
+			a.conversionRuns(arg.typ, arg.span)
+			a.conversionRuns(items, arg.span)
 			continue
 		}
 		accepted := a.arena.Import(p.Type())
-		a.textThrows(accepted, arg.typ, arg.span)
-		a.textThrows(a.itemTypes(accepted), items, arg.span)
+		a.textRuns(accepted, arg.typ, arg.span)
+		a.textRuns(a.itemTypes(accepted), items, arg.span)
 	}
 }

@@ -50,7 +50,6 @@ func losesAsInt(atom types.Type) bool {
 }
 
 func (a *Analyzer) coercedToString(declared, given types.Type, at ast.Span) {
-	a.textThrows(declared, given, at)
 	if !a.strictTypes && a.enabled.has(ImplicitStringCast) && a.anyOf(declared, isPlainString) {
 		a.objectToString(declared, given, at)
 	}

@@ -467,6 +467,11 @@ func (a *Analyzer) mayRunHook(look codex.Lookup, hook hookKind) bool {
 	if m.Body()&hook.declared != 0 {
 		return !declaresVoidThrows(hook.of(m))
 	}
+	return overridable(look)
+}
+
+func overridable(look codex.Lookup) bool {
+	m := look.Member()
 	return m.Visibility() != symbols.Private && m.Flags()&symbols.Final == 0 && !final(look.Declaring())
 }
 

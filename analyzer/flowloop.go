@@ -65,6 +65,7 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 		subject := a.after(f.Subject(), t)
 		a.iterated(t, f.Subject().Span(), s)
 		a.iterationThrows(f, t)
+		a.implicitlyRan(s)
 		a.rewound(f.Subject(), t, s)
 		if a.allOf(t, types.IsEmptyShape) {
 			if !a.mayEnter(subject.native) {

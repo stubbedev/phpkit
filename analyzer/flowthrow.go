@@ -288,7 +288,7 @@ func (a *Analyzer) calledThrows(e ast.Expr, d declared, args []argument) {
 		return
 	}
 	defer a.throwingWithin(e.ID())()
-	a.convertedThrows(d, args, e.Span())
+	a.convertedRuns(d, args, e.Span())
 	a.handedThrows(d, args, e.Span())
 	if a.invokesCallback(written, d) {
 		a.callbackThrows(d, args, e.Span())
@@ -540,7 +540,7 @@ func (a *Analyzer) inert(t types.Type) bool {
 
 func (a *Analyzer) iterationThrows(f ast.Foreach, iterated types.Type) {
 	defer a.noteThrown(f.Stmt().ID(), a.entersThrowing())
-	a.traversalThrows(iterated, !f.Key().IsNil(), f.Subject().Span())
+	a.traversalRuns(iterated, !f.Key().IsNil(), f.Subject().Span())
 	if !a.inert(iterated) {
 		a.impureAt()
 	}
@@ -553,7 +553,7 @@ func plainTarget(e ast.Expr) bool { return e.Kind() == ast.KindVariable }
 
 func (a *Analyzer) implicitToString(t types.Type, at ast.Span) {
 	if !a.inert(t) {
-		a.conversionThrows(t, at)
+		a.conversionRuns(t, at)
 		a.impureConversion(t, at)
 		a.throwsAnything()
 		a.impurity |= effectful
@@ -592,7 +592,7 @@ func (a *Analyzer) conversionFails(atom types.Type) bool {
 	return fails
 }
 
-func (a *Analyzer) conversionThrows(t types.Type, at ast.Span) {
+func (a *Analyzer) conversionRuns(t types.Type, at ast.Span) {
 	if t.IsNil() {
 		return
 	}
@@ -603,6 +603,7 @@ func (a *Analyzer) conversionThrows(t types.Type, at ast.Span) {
 		if k, ok := a.classNamed(atom.Class()); ok {
 			if look, ok := k.Method(token.TextToString); ok {
 				a.knownThrows(a.inheritedThrows(look), at)
+				a.implicitlyWrites(declaredOn(atom, k, look))
 			}
 		}
 	}

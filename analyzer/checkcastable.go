@@ -273,7 +273,7 @@ func (castableChecking) CheckCall(c Call) {
 			_, values := a.keyValue(arrays)
 			a.provenText(values, c.args[cast.arg].span)
 			if a.reports(codes(UncaughtError)) {
-				a.conversionThrows(values, c.args[cast.arg].span)
+				a.conversionRuns(values, c.args[cast.arg].span)
 			}
 		}
 		if a.uncastableValues(arrays, cast.to) {

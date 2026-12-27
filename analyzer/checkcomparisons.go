@@ -45,7 +45,7 @@ func (comparisonChecking) CheckCall(c Call) {
 	if !ok {
 		return
 	}
-	a.comparedThrows(l, r, c.at)
+	a.comparedRuns(l, r, c.at)
 	if a.comparisonConverts(l, r) {
 		c.report(UnprovenOperand, WholeCall, false, fmt.Sprintf(msgUnprovenComparison, c.Callee.Name, l.Describe(), r.Describe()))
 	}

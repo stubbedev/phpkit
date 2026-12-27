@@ -945,6 +945,11 @@ func (a *Analyzer) invoke(c callee, args []argument, at ast.Span) (types.Type, [
 	a.literalSearched(c, matched)
 	a.checkFilter(c, matched)
 	a.insecureCall(c, matched, at)
+	if a.followsImplicitCalls() {
+		for _, m := range matched {
+			a.textRuns(m.param.typ, m.arg.typ, m.arg.span)
+		}
+	}
 	if a.reports(argumentCodes) {
 		for _, m := range matched {
 			if m.param.flags&symbols.ByRef != 0 && !m.param.out.IsNil() {
@@ -2458,6 +2463,7 @@ func (a *Analyzer) invokeObject(c ast.Call, object types.Type, s *scope) types.T
 	if c.Args().RestPlaceholder() {
 		return a.closureOfMethod(d)
 	}
+	a.eachDeclared(object, token.TextInvoke, a.implicitlyWrites)
 	outer := a.silence(codes(InaccessibleMethod))
 	defer func() { a.silent = outer }()
 	if object.IsUnion() {
@@ -3512,7 +3518,7 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool
 		return closure
 	}
 	if !guarded {
-		a.unnamedThrows(object, name, magicCalls[MethodCall], m.Span())
+		a.unnamedRuns(object, name, magicCalls[MethodCall], m.Span())
 	}
 	a.receiverOut = types.Type{}
 	t := a.onObjects(object, m.Nullsafe(), m.Span(), access{kind: methodAccess, name: name, args: args, at: m.Span(), object: m.Object(), linked: linked, guarded: guarded}, s)
@@ -4454,7 +4460,7 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 				return a.closureOf(m.Callable)
 			}
 		} else {
-			a.unnamedStaticThrows(k, onThis, name, c.Span())
+			a.unnamedStaticRuns(k, onThis, name, c.Span())
 		}
 		t, _ := a.missingMethod(StaticCall, x, args, c.Span())
 		return t

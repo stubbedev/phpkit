@@ -677,7 +677,7 @@ implicitthrows.php:35:11 uncaught-error UnhandledMatchError can be thrown here, 
 implicitthrows.php:36:5 uncaught-error TypeError can be thrown here, and nothing catches or declares it
 implicitthrows.php:36:5 invalid-operand + on mixed and 1
 implicitthrows.php:37:5 uncaught-error TypeError can be thrown here, and nothing catches or declares it
-implicitthrows.php:37:5 possible-integer-overflow __benevolent<float|int> + 1 can leave the integer range and become a float
+implicitthrows.php:37:5 invalid-step-operand ++ on mixed
 implicitthrows.php:38:5 uncaught-error UnhandledMatchError can be thrown here, and nothing catches or declares it
 implicitthrows.php:39:5 uncaught-error UnhandledMatchError can be thrown here, and nothing catches or declares it
 implicitthrows.php:40:11 uncaught-error UnhandledMatchError can be thrown here, and nothing catches or declares it
@@ -792,6 +792,112 @@ implicitundeclared.php:78:5 unused-expression the result of this expression is n
 implicitundeclared.php:79:11 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 implicitundeclared.php:80:11 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 implicitundeclared.php:80:5 unused-expression the result of this expression is not used
+implicitwrites.php:21:5 missing-type-arguments ImplicitWrites\B::getIterator return type with generic ArrayIterator but no type arguments
+implicitwrites.php:7:16 uninitialized-property property ImplicitWrites\B::$h has no default value and the constructor does not always set it
+implicitwrites.php:5:1 missing-template-parameter IteratorAggregate is generic but its type arguments are not given
+implicitwrites.php:8:44 possible-integer-overflow int + 1 can leave the integer range and become a float
+implicitwrites.php:9:45 possible-integer-overflow int + 1 can leave the integer range and become a float
+implicitwrites.php:10:54 possible-integer-overflow int + 1 can leave the integer range and become a float
+implicitwrites.php:11:48 possible-integer-overflow int + 1 can leave the integer range and become a float
+implicitwrites.php:12:48 possible-integer-overflow int + 1 can leave the integer range and become a float
+implicitwrites.php:13:39 possible-integer-overflow int + 1 can leave the integer range and become a float
+implicitwrites.php:15:48 possible-integer-overflow int + 1 can leave the integer range and become a float
+implicitwrites.php:16:59 possible-integer-overflow int + 1 can leave the integer range and become a float
+implicitwrites.php:17:52 possible-integer-overflow int + 1 can leave the integer range and become a float
+implicitwrites.php:18:51 possible-integer-overflow int + 1 can leave the integer range and become a float
+implicitwrites.php:19:36 possible-integer-overflow int + 1 can leave the integer range and become a float
+implicitwrites.php:20:44 possible-integer-overflow int + 1 can leave the integer range and become a float
+implicitwrites.php:21:53 possible-integer-overflow int + 1 can leave the integer range and become a float
+implicitwrites.php:22:44 possible-integer-overflow int + 1 can leave the integer range and become a float
+implicitwrites.php:23:38 possible-integer-overflow int + 1 can leave the integer range and become a float
+implicitwrites.php:7:27 possible-integer-overflow int + 1 can leave the integer range and become a float
+implicitwrites.php:7:57 possible-integer-overflow int + 1 can leave the integer range and become a float
+implicitwrites.php:25:1 missing-template-parameter Iterator is generic but its type arguments are not given
+implicitwrites.php:29:36 possible-integer-overflow int + 1 can leave the integer range and become a float
+implicitwrites.php:34:1 missing-type-arguments ImplicitWrites\gen return type with generic Generator but no type arguments
+implicitwrites.php:34:34 possible-integer-overflow int + 1 can leave the integer range and become a float
+implicitwrites.php:54:16 invalid-operand + on mixed and 2
+implicitwrites.php:55:16 invalid-step-operand ++ on mixed
+implicitwrites.php:66:27 redundant-isset $b['a'] in isset() is always set and never null
+implicitwrites.php:76:22 invalid-array-unpacking unpacking ImplicitWrites\B into an array, which may have keys that are neither int nor string
+implicitwrites.php:77:21 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+implicitwrites.php:77:25 invalid-argument-unpacking the arguments of max unpack ImplicitWrites\B, which may have keys that are neither int nor string
+implicitwrites.php:77:21 unproven-call nothing shows that max accepts these arguments
+implicitwrites.php:86:45 redundant-condition $b->n === 1 is always true
+implicitwrites.php:38:16 unread-variable variable $q is never read
+implicitwrites.php:39:16 unread-variable variable $q is never read
+implicitwrites.php:40:16 unread-variable variable $q is never read
+implicitwrites.php:41:26 unused-assignment value assigned to $s is never read
+implicitwrites.php:44:16 unread-variable variable $q is never read
+implicitwrites.php:45:16 unread-variable variable $q is never read
+implicitwrites.php:46:16 unread-variable variable $q is never read
+implicitwrites.php:48:16 unread-variable variable $q is never read
+implicitwrites.php:49:16 unread-variable variable $q is never read
+implicitwrites.php:50:16 unread-variable variable $q is never read
+implicitwrites.php:51:16 unread-variable variable $q is never read
+implicitwrites.php:52:16 unread-variable variable $q is never read
+implicitwrites.php:56:16 unread-variable variable $q is never read
+implicitwrites.php:57:16 unread-variable variable $q is never read
+implicitwrites.php:58:16 unread-variable variable $q is never read
+implicitwrites.php:61:16 unread-variable variable $q is never read
+implicitwrites.php:63:16 unread-variable variable $q is never read
+implicitwrites.php:66:16 unread-variable variable $q is never read
+implicitwrites.php:68:24 unread-variable variable $q is never read
+implicitwrites.php:69:16 unread-variable variable $q is never read
+implicitwrites.php:70:16 unread-variable variable $q is never read
+implicitwrites.php:71:16 unread-variable variable $q is never read
+implicitwrites.php:72:16 unread-variable variable $q is never read
+implicitwrites.php:73:16 unread-variable variable $q is never read
+implicitwrites.php:74:31 overwritten-foreach-value foreach value $q is overwritten before it is read
+implicitwrites.php:75:32 overwritten-foreach-value foreach value $q is overwritten before it is read
+implicitwrites.php:76:16 unread-variable variable $q is never read
+implicitwrites.php:77:16 unread-variable variable $q is never read
+implicitwrites.php:78:16 unread-variable variable $q is never read
+implicitwrites.php:79:16 unread-variable variable $q is never read
+implicitwrites.php:84:16 unread-variable variable $q is never read
+implicitwrites.php:86:16 unread-variable variable $q is never read
+implicitwrites.php:93:107 unproven-offset nothing shows that the offset 'a' exists on non-empty-array<string, int>
+implicitwrites.php:93:205 invalid-return-statement ImplicitWrites\U::go returns int, declared 1|2|3
+implicitwritesinloops.php:5:44 possible-integer-overflow int + 1 can leave the integer range and become a float
+implicitwritesinloops.php:14:36 invalid-return-statement ImplicitWrites\Weak\Pure::count returns int, declared int<0, max>
+implicitwritesinloops.php:10:32 possible-integer-overflow int * 2 can leave the integer range and become a float
+implicitwritesinloops.php:11:31 possible-integer-overflow int + 1 can leave the integer range and become a float
+implicitwritesinloops.php:17:49 uninitialized-property property ImplicitWrites\Weak\T::$b has no default value and the constructor does not always set it
+implicitwritesinloops.php:17:88 unused-constructor-parameter ImplicitWrites\Weak\T::__construct never uses its parameter $x
+implicitwritesinloops.php:18:23 unused-local-parameter ImplicitWrites\Weak\takes never uses its parameter $s
+implicitwritesinloops.php:21:32 redundant-condition $p->n === 1 is always true
+implicitwritesinloops.php:22:34 redundant-condition $p->n === 1 is always true
+implicitwritesinloops.php:23:37 redundant-condition $p->n === 1 is always true
+implicitwritesinloops.php:24:32 redundant-condition $p->n === 1 is always true
+implicitwritesinloops.php:25:37 redundant-condition $p->n === 1 is always true
+implicitwritesinloops.php:21:16 unread-variable variable $q is never read
+implicitwritesinloops.php:22:16 unread-variable variable $q is never read
+implicitwritesinloops.php:23:16 unread-variable variable $q is never read
+implicitwritesinloops.php:24:16 unread-variable variable $q is never read
+implicitwritesinloops.php:25:16 unread-variable variable $q is never read
+implicitwritesinloops.php:26:16 unread-variable variable $q is never read
+implicitwritesinloops.php:43:43 invalid-argument argument $subject of str_replace expects array<string>|string, array{ImplicitWrites\Weak\B} given
+implicitwritesinloops.php:44:21 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+implicitwritesinloops.php:44:35 invalid-argument argument $keys of array_combine expects array<int|string>, array{ImplicitWrites\Weak\B} given
+implicitwritesinloops.php:49:21 redundant-condition $b ? 1 : 2 is always true
+implicitwritesinloops.php:49:38 redundant-condition $b->n === 1 is always true
+implicitwritesinloops.php:30:79 unread-variable variable $q is never read
+implicitwritesinloops.php:32:81 unread-variable variable $q is never read
+implicitwritesinloops.php:33:89 unread-variable variable $q is never read
+implicitwritesinloops.php:34:76 unread-variable variable $q is never read
+implicitwritesinloops.php:35:81 unread-variable variable $q is never read
+implicitwritesinloops.php:36:80 unread-variable variable $q is never read
+implicitwritesinloops.php:37:80 unread-variable variable $q is never read
+implicitwritesinloops.php:39:16 unread-variable variable $q is never read
+implicitwritesinloops.php:41:16 unread-variable variable $q is never read
+implicitwritesinloops.php:42:16 unread-variable variable $q is never read
+implicitwritesinloops.php:43:16 unread-variable variable $q is never read
+implicitwritesinloops.php:44:16 unread-variable variable $q is never read
+implicitwritesinloops.php:45:16 unread-variable variable $q is never read
+implicitwritesinloops.php:46:16 unread-variable variable $q is never read
+implicitwritesinloops.php:47:16 unread-variable variable $q is never read
+implicitwritesinloops.php:48:16 unread-variable variable $q is never read
+implicitwritesinloops.php:49:16 unread-variable variable $q is never read
 indirect.php:12:5 unproven-return nothing shows that App\Proof\guessed returns ($value is null ? 'null' : 'other') in the case where it returns 'null'
 indirect.php:32:5 unproven-return nothing shows that App\Proof\negated returns ($value is not null ? non-empty-string : string) in the case where it returns ''|'x'
 indirect.php:41:13 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int

@@ -306,6 +306,7 @@ func (a *Analyzer) staticWritten(target ast.Expr, s *scope) {
 	if !ok {
 		return
 	}
+	a.staticAliasesWritten(p, s)
 	a.quiet++
 	class, known := a.class(p.Class(), s)
 	a.quiet--
@@ -315,6 +316,36 @@ func (a *Analyzer) staticWritten(target ast.Expr, s *scope) {
 		a.forgetStatics(class.class, s, namedAtRunTime)
 	default:
 		a.forgetStaticState(class.class, s)
+	}
+}
+
+// staticAliasesWritten notes that the written property may be the one that is known
+// under other names of its class: self, static, parent and a name may mean the same.
+func (a *Analyzer) staticAliasesWritten(p ast.StaticPropertyFetch, s *scope) {
+	if a.strict&StrictAliases == 0 {
+		return
+	}
+	owner, name := p.Class().Span().Text(a.src.Text), p.Name().Span().Text(a.src.Text)
+	alias := func(class, member string) bool {
+		return !strings.EqualFold(class, owner) && propertyLabel(member) == name
+	}
+	var held []variable
+	s.vars.ofClasses(func(_ int, v *variable) {
+		if class, member, ok := strings.Cut(v.name, token.TextDoubleColon); ok && member == name && alias(class, member) {
+			held = append(held, *v)
+		}
+	})
+	s.forgetStaticPaths(alias)
+	path, ok := a.pathOf(p.Expr())
+	if !ok {
+		return
+	}
+	written, ok := s.get(path)
+	if !ok {
+		return
+	}
+	for _, v := range held {
+		s.setPath(v.name, v.with(written.valued, a.unionOf))
 	}
 }
 
@@ -339,6 +370,10 @@ func (a *Analyzer) forgetStatics(k codex.Class, s *scope, forgets func(property 
 		}
 		return strings.EqualFold(owner, short) || strings.EqualFold(strings.TrimPrefix(owner, token.TextNamespaceSeparator), k.Name())
 	}
+	s.forgetStaticPaths(written)
+}
+
+func (s *scope) forgetStaticPaths(written func(owner, property string) bool) {
 	reads := func(path string) bool {
 		owner, property, ok := strings.Cut(path, token.TextDoubleColon)
 		return ok && written(owner, property) || readsStaticWhere(path, written)

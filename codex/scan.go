@@ -693,6 +693,16 @@ func (m chainedMethods) returnsThis(name string) bool {
 	return method.bodyFlags&ReturnsThis != 0
 }
 
+// OnlyReadsIn tells whether code changes nothing outside of itself and calls nothing.
+func OnlyReadsIn(body ast.Node, src string) bool {
+	reads := !body.IsNil()
+	WalkOwnCode(body, func(n ast.Node) bool {
+		reads = reads && !changesState(n, src) && n.Kind() != ast.KindMethodCall
+		return reads
+	})
+	return reads
+}
+
 func changesState(n ast.Node, src string) bool {
 	switch n.Kind() {
 	case ast.KindCall, ast.KindNew, ast.KindClone, ast.KindInclude, ast.KindEval, ast.KindYield, ast.KindYieldFrom,
