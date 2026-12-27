@@ -4735,6 +4735,12 @@ narrowedmixed.php:104:14 unused-local-parameter Narrowedmixed\thr never uses its
 narrowedmixed.php:119:15 invalid-argument argument $a of Narrowedmixed\takes expects array<string, int>, array<int|string, string> given
 narrowedmixed.php:123:1 missing-iterable-value-type Narrowedmixed\vals has parameter $values with no value type in iterable type iterable
 narrowedmixed.php:137:15 possibly-invalid-argument argument $c of Narrowedmixed\completes expects (callable(string): list<string>)|null, (Closure(): list<mixed>)|(Closure(): mixed)|null given
+narrowedproperties.php:42:15 incompatible-property-type property Reference\NarrowedProperties\Child::$config is array{}|object{debugger: bool|null, lazy: bool}, which does not match the overridden array<string, mixed>|object
+narrowedproperties.php:45:15 incompatible-property-type property Reference\NarrowedProperties\Child::$list is list<int>, which does not match the overridden iterable<int>
+narrowedproperties.php:48:15 incompatible-property-type property Reference\NarrowedProperties\Child::$either is int, which does not match the overridden int|string
+narrowedproperties.php:51:15 incompatible-property-type property Reference\NarrowedProperties\Child::$text is int, which does not match the overridden string
+narrowedproperties.php:60:15 incompatible-property-type property Reference\NarrowedProperties\Child::$mixed is int, which does not match the overridden mixed
+narrowedproperties.php:63:20 incompatible-property-type property Reference\NarrowedProperties\Child::$native is int<1, max>|null, which does not match the overridden int|null
 narrowedunknowns.php:12:23 non-existent-class class Reference\NarrowedUnknowns\Gone does not exist
 narrowedunknowns.php:12:41 non-existent-class class Reference\NarrowedUnknowns\Gone does not exist
 narrowedunknowns.php:12:55 non-existent-class class Reference\NarrowedUnknowns\Gone does not exist

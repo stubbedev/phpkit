@@ -240,7 +240,14 @@ func (a *Analyzer) overriddenProperty(k codex.Class, look codex.Lookup) {
 		return
 	}
 	own, inherited := a.memberType(look), a.inContext(k, owner, a.memberType(overridden))
-	if isUnknown(inherited) || a.anyOf(own, a.unknownClass) || a.anyOf(inherited, a.unknownClass) || a.check.Contains(a.expand(inherited), a.expand(own)) {
+	if a.anyOf(own, a.unknownClass) || a.anyOf(inherited, a.unknownClass) {
+		return
+	}
+	fits := a.narrows
+	if a.infersAsPsalm() || a.features&FeatureReportMaybesInSignatures != 0 {
+		fits = a.keeps
+	}
+	if fits(a.expand(inherited), a.expand(own)) {
 		return
 	}
 	where := subject{class: k.Name(), name: token.TextVariablePrefix + look.Name()}

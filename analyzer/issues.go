@@ -1295,7 +1295,7 @@ const (
 	msgUnknownVarTagVariable           = "@var names $%s, which this statement neither assigns nor can read"
 	msgRequiredTemplateAfterOptional   = "template type %s of %s has no default but follows %s, which has one"
 	msgMismatchingDocblockPropertyType = "@var of property %s is %s, which its native type %s does not allow"
-	msgIncompatiblePropertyType        = "property %s is %s, which is not within the overridden %s"
+	msgIncompatiblePropertyType        = "property %s is %s, which does not match the overridden %s"
 	msgUnreadProperty                  = "private property %s::$%s is never read"
 	msgInvalidDestructuring            = "destructuring %s, which might be no array"
 	msgInvalidOffsetWrite              = "offset %s cannot be written to %s"

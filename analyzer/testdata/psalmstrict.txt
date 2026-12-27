@@ -1056,6 +1056,21 @@ namesofclasses.php:35:27 unproven-argument ReflectionMethod::__construct takes c
 namesofclasses.php:36:29 unproven-argument ReflectionProperty::__construct takes class-string, but string is given, and the call fails or does nothing for the rest
 namesofclasses.php:37:34 unproven-argument ReflectionClassConstant::__construct takes class-string, but string is given, and the call fails or does nothing for the rest
 namesofclasses.php:38:5 deprecated-usage new ReflectionMethod() with one argument is deprecated
+narrowedproperties.php:39:15 incompatible-property-type property PsalmStrict\NarrowedProperties\Child::$config is array{}|object{debugger: bool|null, lazy: bool}, which does not match the overridden array<string, mixed>|object
+narrowedproperties.php:42:15 incompatible-property-type property PsalmStrict\NarrowedProperties\Child::$list is list<int>, which does not match the overridden iterable<int>
+narrowedproperties.php:45:15 incompatible-property-type property PsalmStrict\NarrowedProperties\Child::$either is int, which does not match the overridden int|string
+narrowedproperties.php:48:15 incompatible-property-type property PsalmStrict\NarrowedProperties\Child::$text is int, which does not match the overridden string
+narrowedproperties.php:54:15 incompatible-property-type property PsalmStrict\NarrowedProperties\Child::$mixed is int, which does not match the overridden mixed
+narrowedproperties.php:57:20 incompatible-property-type property PsalmStrict\NarrowedProperties\Child::$native is int<1, max>|null, which does not match the overridden int|null
+narrowedproperties.php:39:15 missing-override-attribute property PsalmStrict\NarrowedProperties\Child::$config overrides an inherited member but is not marked #[Override]
+narrowedproperties.php:42:15 missing-override-attribute property PsalmStrict\NarrowedProperties\Child::$list overrides an inherited member but is not marked #[Override]
+narrowedproperties.php:45:15 missing-override-attribute property PsalmStrict\NarrowedProperties\Child::$either overrides an inherited member but is not marked #[Override]
+narrowedproperties.php:48:15 missing-override-attribute property PsalmStrict\NarrowedProperties\Child::$text overrides an inherited member but is not marked #[Override]
+narrowedproperties.php:51:15 missing-override-attribute property PsalmStrict\NarrowedProperties\Child::$held overrides an inherited member but is not marked #[Override]
+narrowedproperties.php:54:15 missing-override-attribute property PsalmStrict\NarrowedProperties\Child::$mixed overrides an inherited member but is not marked #[Override]
+narrowedproperties.php:57:20 missing-override-attribute property PsalmStrict\NarrowedProperties\Child::$native overrides an inherited member but is not marked #[Override]
+narrowedproperties.php:60:15 missing-override-attribute property PsalmStrict\NarrowedProperties\Child::$same overrides an inherited member but is not marked #[Override]
+narrowedproperties.php:62:15 missing-override-attribute property PsalmStrict\NarrowedProperties\Child::$undocumented overrides an inherited member but is not marked #[Override]
 narrowkeys.php:15:25 possibly-invalid-array-offset array key $name might have the invalid type string
 narrowkeys.php:15:42 invalid-array-offset array key $number has the invalid type int
 narrowkeys.php:15:63 invalid-array-offset array key $name has the invalid type string
