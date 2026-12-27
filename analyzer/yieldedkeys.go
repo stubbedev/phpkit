@@ -70,7 +70,7 @@ func (a *Analyzer) yieldsReadably(d declared) bool {
 }
 
 func (a *Analyzer) delegate(operand ast.Expr, s *scope) (from types.Type, left bool) {
-	if !a.fn.followed || a.fn.lambda {
+	if !a.fn.followed || a.fn.lambda != noLambda {
 		return a.expr(operand, s), false
 	}
 	outer, mark := a.fn.delegating, len(a.delegates)

@@ -1961,7 +1961,7 @@ func (a *Analyzer) inferCondition(c callee, matched []pairing, binds *[]bound) {
 }
 
 func (a *Analyzer) unresolvable(param, want types.Type, matched []pairing) bool {
-	if a.fn.lambda || !types.HasTemplate(param) || !mentions(want, types.KindNever) || mentions(param, types.KindNever) {
+	if a.fn.lambda != noLambda || !types.HasTemplate(param) || !mentions(want, types.KindNever) || mentions(param, types.KindNever) {
 		return false
 	}
 	return mentions(param, types.KindIntersection) || slices.ContainsFunc(matched, func(m pairing) bool {
@@ -5479,7 +5479,7 @@ func (a *Analyzer) classConstFetch(c ast.ClassConstFetch, s *scope) types.Type {
 
 func (a *Analyzer) classNameFetched(c ast.ClassConstFetch, k codex.Class) string {
 	r, ok := codex.ClassOf(c.Class(), a.src)
-	if !ok || codex.ClassKeyword(c.Class(), a.src.Text) && (a.fn.closure || a.fn.lambda || a.src.In.Kind == symbols.Trait) {
+	if !ok || codex.ClassKeyword(c.Class(), a.src.Text) && (a.fn.closure || a.fn.lambda != noLambda || a.src.In.Kind == symbols.Trait) {
 		return k.Name()
 	}
 	return r.Name

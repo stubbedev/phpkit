@@ -464,6 +464,24 @@ func (t Type) walked(visit func(Type) bool, r reach, s *shared) {
 	}
 }
 
+// WiderThan tells whether a type is written with more than so many parts, each counted as
+// often as it occurs.
+func (t Type) WiderThan(parts int) bool { return t.without(parts) < 0 }
+
+func (t Type) without(parts int) int {
+	if t.IsNil() {
+		return parts
+	}
+	parts--
+	for child := range t.children(everyPart) {
+		if parts < 0 {
+			break
+		}
+		parts = child.without(parts)
+	}
+	return parts
+}
+
 func heldFields(k Kind) fields {
 	switch k {
 	case KindUnion, KindShape:

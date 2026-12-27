@@ -1,6 +1,7 @@
 package types
 
-const shapePlusLimit = 256
+// ShapeLimit is how wide a shape is made from others before it becomes a plain array.
+const ShapeLimit = 256
 
 func KeyedShape(t Type) bool {
 	return t.Kind() == KindShape && (!t.Unsealed() || !t.IsList())
@@ -19,7 +20,7 @@ func (c *Checker) ArrayPlus(a *Arena, l, r Type) (Type, bool) {
 func isArray(t Type) bool { return arrayKinds.has(t.Kind()) }
 
 func (c *Checker) ShapePlus(a *Arena, l, r Type) (Type, bool) {
-	if l.IsNil() || r.IsNil() || !allAtoms(l, KeyedShape) || !allAtoms(r, KeyedShape) || l.NumAtoms()+r.NumAtoms() >= shapePlusLimit {
+	if l.IsNil() || r.IsNil() || !allAtoms(l, KeyedShape) || !allAtoms(r, KeyedShape) || l.NumAtoms()+r.NumAtoms() >= ShapeLimit {
 		return Type{}, false
 	}
 	mark := len(a.parts)

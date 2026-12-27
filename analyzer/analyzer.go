@@ -246,6 +246,15 @@ type Analyzer struct {
 	forLambda
 }
 
+// lambdaKind tells whether the code is that of a function within another one.
+type lambdaKind uint8
+
+const (
+	noLambda lambdaKind = iota
+	closureLambda
+	arrowLambda
+)
+
 type function struct {
 	subject      subject
 	hooked       string
@@ -266,7 +275,7 @@ type function struct {
 	body         ast.Block
 	closure      bool
 	head         bodyHead
-	lambda       bool
+	lambda       lambdaKind
 	followed     bool
 	delegating   ast.NodeID
 	generator    generator
@@ -289,6 +298,8 @@ type function struct {
 	asksVersion  bool
 
 	capturedKnown       bool
+	creating            bool
+	creatingKnown       bool
 	capturedByReference []string
 	aliased             aliasedNames
 }
@@ -1137,7 +1148,7 @@ func (a *Analyzer) ownStatics(t types.Type) types.Type {
 
 func (a *Analyzer) body(f function, body ast.Block, s *scope) {
 	outer := a.fn
-	f.body, f.generator, f.exits, f.declared, f.yields, f.yieldedFrom, f.gotos, f.back, f.statics, f.closures, f.captured, f.capturedByReference, f.capturedKnown, f.aliased = body, generatorUnknown, len(a.exits), types.Type{}, [2]types.Type{}, len(a.flow.yielded), nil, nil, nil, nil, nil, nil, false, aliasedNames{}
+	f.body, f.generator, f.exits, f.declared, f.yields, f.yieldedFrom, f.gotos, f.back, f.statics, f.closures, f.captured, f.capturedByReference, f.capturedKnown, f.creating, f.creatingKnown, f.aliased = body, generatorUnknown, len(a.exits), types.Type{}, [2]types.Type{}, len(a.flow.yielded), nil, nil, nil, nil, nil, nil, false, false, false, aliasedNames{}
 	a.fn = f
 	if !f.closure {
 		frame := a.templates

@@ -49,7 +49,7 @@ func (a *Arena) renumbered(key Type) (Type, bool) {
 }
 
 func (a *Arena) spreadShape(array, spread Type) (Type, bool) {
-	if !wholeShape(array) || !wholeShape(spread) || array.Len()+spread.Len() > shapePlusLimit {
+	if !wholeShape(array) || !wholeShape(spread) || array.Len()+spread.Len() > ShapeLimit {
 		return Type{}, false
 	}
 	mark := len(a.parts)

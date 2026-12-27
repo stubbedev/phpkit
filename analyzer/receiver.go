@@ -324,7 +324,7 @@ func (a *Analyzer) outsideWrites() ownUse {
 }
 
 func (a *Analyzer) ownFollowed() bool {
-	return !a.fn.lambda && a.walking.class == a.fn.class && a.walking.trait == (codex.Class{}) && a.traitsFollowed(a.fn.class)
+	return a.fn.lambda == noLambda && a.walking.class == a.fn.class && a.walking.trait == (codex.Class{}) && a.traitsFollowed(a.fn.class)
 }
 
 func (a *Analyzer) staticWritten(target ast.Expr, s *scope) {

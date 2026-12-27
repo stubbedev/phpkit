@@ -78,3 +78,6 @@ testedproperties `<?php class A { public int $held = 0; } /** @param array<strin
 roundproperties `<?php class A { public ?A $a = null; public int $held = 0; } function f(int $n): void { /* repeated */ }` `$o@ = new A; $o@->a = $o@; $o@->a->a->held = $n;` names 1 -
 walkedproperties `<?php class A { public ?A $a = null; public int $held = 0; } function f(A $q, A $o, int $n): void { /* repeated */ }` `$q->a = $o; $q = $q->a; $q->held = $n;` names 1 -
 calledstops `<?php function f(): void { $go = true; /* repeated */ }` `$f@ = function () use (&$go): void { $go = false; }; $f@();` names 1 -
+definedvariables `<?php function f(int $n): void { /* repeated */ }` `$x@ = get_defined_vars();` names 1 -
+definedwritten `<?php function f(int $n): void { /* repeated */ }` `$x@ = get_defined_vars(); $x@['k'] = $n;` names 1 -
+definedpassed `<?php function g(array $a): void {} function f(int $n): void { /* repeated */ }` `$x@ = $n + @; g(get_defined_vars());` names 1 -

@@ -216,7 +216,7 @@ func (a *Analyzer) magicConst(c ast.MagicConst) types.Type {
 	a.magicContext(c, a.magicScope())
 	switch c.Token() {
 	case token.FunctionConst, token.MethodConst:
-		if a.fn.closure || a.fn.lambda {
+		if a.fn.closure || a.fn.lambda != noLambda {
 			return a.arena.String(types.Literal | types.NonFalsy)
 		}
 		return a.arena.StringLit(a.runningName(c.Token()))
@@ -787,7 +787,7 @@ func (a *Analyzer) namedVariables(v ast.VariableVariable, name types.Type, s *sc
 
 func (a *Analyzer) dynamicKey(v ast.VariableVariable) (string, bool) {
 	variable, ok := ast.As[ast.Variable](v.Name())
-	if !ok || a.fn.lambda {
+	if !ok || a.fn.lambda != noLambda {
 		return token.TextNone, false
 	}
 	key := variable.Span().Text(a.src.Text)
@@ -3200,18 +3200,19 @@ func (a *Analyzer) returnType(d declared) types.Type {
 }
 
 type lambdaFrame struct {
-	assigning    pendingAssignment
-	pure, lambda bool
-	handed       handing
-	impurity     impurity
-	exit         *scope
-	effects      *effects
+	assigning pendingAssignment
+	pure      bool
+	lambda    lambdaKind
+	handed    handing
+	impurity  impurity
+	exit      *scope
+	effects   *effects
 }
 
-func (a *Analyzer) enterLambda() lambdaFrame {
+func (a *Analyzer) enterLambda(kind lambdaKind) lambdaFrame {
 	outer := lambdaFrame{a.assigning, a.fn.pure, a.fn.lambda, a.handed, a.impurity, a.fn.exit, a.fn.effects}
 	a.assigning, a.handed = pendingAssignment{}, notHanded
-	a.fn.pure, a.impurity, a.fn.lambda, a.fn.exit, a.fn.effects = false, effectless, true, nil, nil
+	a.fn.pure, a.impurity, a.fn.lambda, a.fn.exit, a.fn.effects = false, effectless, kind, nil, nil
 	return outer
 }
 
@@ -3404,7 +3405,7 @@ func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (valued, []v
 	native := a.native(c.ReturnType())
 	returns, sent, documented := a.lambdaReturns(native, cl.sent, head)
 	a.reachableWritten(inner)
-	outer := a.enterLambda()
+	outer := a.enterLambda(closureLambda)
 	f := a.fn
 	f.returns, f.subject, f.closure, f.sentReturn, f.head = returns, subject{name: token.TextFunction}, true, sent, bodyHead{params: c.Params(), uses: c.Uses(), shared: shared, returnsRef: c.ByRef(), hinted: head.hinted, closure: c.Span(), returns: a.lambdaReturnSpan(c.ReturnType(), head, c.Span())}
 	f.templates = head.templates
@@ -3546,7 +3547,7 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 	native := a.native(f.ReturnType())
 	returns, sent, documented := a.lambdaReturns(native, sent, head)
 	a.reachableWritten(inner)
-	outer := a.enterLambda()
+	outer := a.enterLambda(arrowLambda)
 	defer a.returning(returns)()
 	throws := a.openThrows()
 	base := a.flow.base

@@ -648,6 +648,22 @@ declaredvalues.php:5:102 invalid-property-default the default of property $list 
 declaredvalues.php:5:161 invalid-property-default the default of property $map of Agreed\Declaredvalues\Unknowns is array{a: 1, b: 'x'}, which array<string, int> does not accept
 declaredvalues.php:9:69 invalid-method-call method provided() called on string|null
 declaredvalues.php:10:153 possibly-invalid-argument argument $callback of call_user_func_array expects callable, array{object, array-key} given
+definedvars.php:13:23 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{a: int} given
+definedvars.php:19:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{label: string, n: int} given
+definedvars.php:31:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{a: int, rest: array<int<0, max>|string, int>, c?: 1.5} given
+definedvars.php:35:1 missing-iterable-value-type Agreed\DefinedVars\open has parameter $given with no value type in iterable type array
+definedvars.php:38:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{a: int, given: array, name: string, ...} given
+definedvars.php:44:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{a: int, name: 1|string, ...} given
+definedvars.php:50:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{a: int, ...} given
+definedvars.php:56:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{a: int, ...} given
+definedvars.php:61:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{} given
+definedvars.php:67:23 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{a: int, x: int} given
+definedvars.php:64:1 void-without-effects Agreed\DefinedVars\closures returns nothing and has no effects
+definedvars.php:74:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array<string, mixed> given
+definedvars.php:81:23 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{names: non-empty-list<string>, k: int<0, max>, v: string, w?: string} given
+definedvars.php:108:18 invalid-argument argument $n of Agreed\DefinedVars\P::__construct expects int, string given
+definedvars.php:113:18 invalid-named-argument Agreed\DefinedVars\P::__construct has no parameter $lable
+definedvars.php:113:12 missing-argument Agreed\DefinedVars\P::__construct is called without its required parameter $label
 documentedreturns.php:3:1 missing-type-arguments Agreed\Documentedreturns\f has parameter $a with generic ArrayObject but no type arguments
 documentedreturns.php:3:1 missing-type-arguments Agreed\Documentedreturns\f has parameter $fi with generic Fiber but no type arguments
 documentedreturns.php:3:1 missing-type-arguments Agreed\Documentedreturns\f has parameter $rc with generic ReflectionClass but no type arguments

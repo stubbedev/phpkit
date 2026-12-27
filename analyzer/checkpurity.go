@@ -139,7 +139,7 @@ func (a *Analyzer) impure(callee codex.Member, class codex.Class, args []argumen
 }
 
 func (a *Analyzer) mutates(callee codex.Member, class codex.Class) bool {
-	if a.inheritsPurity() || a.fn.member == (codex.Member{}) || a.fn.lambda || a.fn.member.Doc()&codex.MutationFree == 0 || class == (codex.Class{}) || a.cb.Builtin(callee.File()) {
+	if a.inheritsPurity() || a.fn.member == (codex.Member{}) || a.fn.lambda != noLambda || a.fn.member.Doc()&codex.MutationFree == 0 || class == (codex.Class{}) || a.cb.Builtin(callee.File()) {
 		return false
 	}
 	return contractOf(callee, class.Decl()).Allowed()&^codex.ReadsProperties != 0 && (!constructor(callee) || !setsOnlyThis(callee))

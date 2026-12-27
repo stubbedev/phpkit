@@ -139,6 +139,7 @@ var builtinReturns = map[string]builtinReturn{
 	functionArrayChunk:          arrayChunk,
 	functionArrayColumn:         arrayColumn,
 	token.TextCompact:           compactVariables,
+	token.TextGetDefinedVars:    definedVariables,
 	functionArrayReplace:        arrayReplace,
 	functionArrayMerge:          arrayMerge,
 	functionArrayPop:            lastEdge.taken,

@@ -198,7 +198,9 @@ func (a *Analyzer) variableSetness(v ast.Variable, check setCheck, found setness
 	return found
 }
 
-func (a *Analyzer) atFileLevel() bool { return a.fn.subject.name == token.TextNone && !a.fn.lambda }
+func (a *Analyzer) atFileLevel() bool {
+	return a.fn.subject.name == token.TextNone && a.fn.lambda == noLambda
+}
 
 func (a *Analyzer) presenceOf(name string, s *scope) presence {
 	global := a.atFileLevel()
@@ -385,7 +387,7 @@ func isThis(e ast.Expr, src string) bool {
 
 func (a *Analyzer) constructorSets(property codex.Lookup) bool {
 	w := a.walking
-	if !a.fn.inClass || w.class != a.fn.class || a.fn.closure || a.fn.lambda || a.fn.static || strings.EqualFold(a.fn.subject.name, token.TextUnserializeMethod) || w.trait != (codex.Class{}) || property.Declaring().Name() != w.class.Name() {
+	if !a.fn.inClass || w.class != a.fn.class || a.fn.closure || a.fn.lambda != noLambda || a.fn.static || strings.EqualFold(a.fn.subject.name, token.TextUnserializeMethod) || w.trait != (codex.Class{}) || property.Declaring().Name() != w.class.Name() {
 		return false
 	}
 	if property.Member().Flags()&symbols.Promoted != 0 {
