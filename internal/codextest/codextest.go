@@ -59,70 +59,40 @@ type Builder struct {
 	Codebase *codex.Codebase
 	tb       testing.TB
 	version  token.Version
-	declared map[string]*codex.File
 }
 
 func NewBuilder(tb testing.TB, autoload *composer.Autoload, version token.Version) *Builder {
 	index := project.New(autoload, version)
-	return &Builder{Index: index, Codebase: codex.New(index, version), tb: tb, version: version, declared: map[string]*codex.File{}}
+	return &Builder{Index: index, Codebase: codex.New(index, version), tb: tb, version: version}
 }
 
 func (b *Builder) Add(path, src string) File {
 	b.tb.Helper()
-	f := b.scan(b.parse(path, src))
+	f := b.parse(path, src)
 	b.tb.Cleanup(func() { closeTree(b.tb, f.Tree) })
 	return f
 }
 
 func (b *Builder) Declare(path, src string) {
 	b.tb.Helper()
-	f := b.scan(b.parse(path, src))
-	closeTree(b.tb, f.Tree)
-	b.declared[path] = f.Scan
-}
-
-// Loader gives the files read as the function Loader does, and reads those that were only
-// declared again when they are asked for.
-func (b *Builder) Loader(files []File) func(path string) analyzer.Input {
-	load, again := Loader(b.tb, files), map[string]analyzer.Input{}
-	return func(path string) analyzer.Input {
-		scan, declared := b.declared[path]
-		if !declared {
-			return load(path)
-		}
-		in, ok := again[path]
-		if !ok {
-			f := b.parse(path, readSource(b.tb, path))
-			b.tb.Cleanup(func() { closeTree(b.tb, f.Tree) })
-			f.Scan = scan
-			in = f.Input()
-			again[path] = in
-		}
-		return in
-	}
+	closeTree(b.tb, b.parse(path, src).Tree)
 }
 
 func (b *Builder) Read(paths []string, analysed func(path string) bool) []File {
 	b.tb.Helper()
 	var files []File
 	for _, path := range paths {
-		src := readSource(b.tb, path)
+		data, err := os.ReadFile(path) //nolint:gosec
+		if err != nil {
+			b.tb.Fatal(err)
+		}
 		if !analysed(path) {
-			b.Declare(path, src)
+			b.Declare(path, string(data))
 			continue
 		}
-		files = append(files, b.Add(path, src))
+		files = append(files, b.Add(path, string(data)))
 	}
 	return files
-}
-
-func readSource(tb testing.TB, path string) string {
-	tb.Helper()
-	data, err := os.ReadFile(path) //nolint:gosec
-	if err != nil {
-		tb.Fatal(err)
-	}
-	return string(data)
 }
 
 func (b *Builder) parse(path, src string) File {
@@ -131,15 +101,12 @@ func (b *Builder) parse(path, src string) File {
 	if err != nil {
 		b.tb.Fatal(err)
 	}
-	return File{Path: path, Src: src, Tree: tree, Names: names.Resolve(tree, src)}
-}
-
-func (b *Builder) scan(f File) File {
-	table := symbols.Build(f.Tree, f.Src, f.Names)
-	b.Index.Set(f.Path, table)
-	f.Scan = codex.Scan(f.Path, f.Tree, f.Src, f.Names, table)
-	b.Codebase.Set(f.Path, f.Scan)
-	return f
+	resolved := names.Resolve(tree, src)
+	table := symbols.Build(tree, src, resolved)
+	b.Index.Set(path, table)
+	scan := codex.Scan(path, tree, src, resolved, table)
+	b.Codebase.Set(path, scan)
+	return File{Path: path, Src: src, Tree: tree, Names: resolved, Scan: scan}
 }
 
 func Load(tb testing.TB, dir string) (*codex.Codebase, []File) {
@@ -200,12 +167,6 @@ func Composer(tb testing.TB, dir string) Project {
 
 func (p Project) Load(tb testing.TB, version token.Version, dirs []string, files ...string) (*codex.Codebase, []File) {
 	tb.Helper()
-	b, read := p.Build(tb, version, dirs, files...)
-	return b.Codebase, read
-}
-
-func (p Project) Build(tb testing.TB, version token.Version, dirs []string, files ...string) (*Builder, []File) {
-	tb.Helper()
 	analysed := make(map[string]bool, len(files))
 	for _, path := range files {
 		analysed[path] = true
@@ -221,7 +182,7 @@ func (p Project) Build(tb testing.TB, version token.Version, dirs []string, file
 	}
 	slices.Sort(sources)
 	b := NewBuilder(tb, p.Autoload, version)
-	return b, b.Read(slices.Compact(sources), func(path string) bool { return analysed[path] })
+	return b.Codebase, b.Read(slices.Compact(sources), func(path string) bool { return analysed[path] })
 }
 
 func Sources(tb testing.TB, dir string) []string {

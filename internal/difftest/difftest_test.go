@@ -169,9 +169,8 @@ func TestReports(t *testing.T) {
 		t.Skip(msgNoReport)
 	}
 	root := phpref.CorpusDir()
-	b, files := codextest.Composer(t, root).Build(t, corpusPHP, strings.Fields(readFile(t, pathsFile)))
-	cb, infers := b.Codebase, os.Getenv(inferEnvVar) != token.TextNone
-	isAnalysed := analysed(t, files)
+	cb, files := codextest.Composer(t, root).Load(t, corpusPHP, strings.Fields(readFile(t, pathsFile)))
+	isAnalysed, infers := analysed(t, files), os.Getenv(inferEnvVar) != token.TextNone
 	verified, refuted := readVerified(t), readRefuted(t)
 	runs := readRuns(t)
 	bodies := traitBodies(cb, files, func(path string) string { return relative(t, root, path) })
@@ -196,7 +195,7 @@ func TestReports(t *testing.T) {
 			cfg := configureRun(t, run, files)
 			if infers {
 				cfg.Features |= analyzer.FeatureInferUndeclared
-				cfg.Load = b.Loader(files)
+				cfg.Load = loadedAsBySession(cfg.Load, isAnalysed)
 			}
 			issues := difftest.Analyze(cb, cfg, files)
 			for i := range issues {
@@ -224,6 +223,16 @@ func TestReports(t *testing.T) {
 				t.Error(err)
 			}
 		})
+	}
+}
+
+// loadedAsBySession keeps the bodies of files that are not analysed from inference.
+func loadedAsBySession(load func(path string) analyzer.Input, isAnalysed func(path string) bool) func(path string) analyzer.Input {
+	return func(path string) analyzer.Input {
+		if !isAnalysed(path) {
+			return analyzer.Input{}
+		}
+		return load(path)
 	}
 }
 
