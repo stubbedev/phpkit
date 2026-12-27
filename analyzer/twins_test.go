@@ -77,7 +77,7 @@ func TestTwinsShareWhatEachIsGiven(t *testing.T) {
 				t.Errorf(errTwinsDiffer, twinsTrait, got[i], want[i])
 			}
 		}
-		if g, w := collectedLines(sharing, files), collectedLines(each, files); g != w {
+		if g, w := collectedLines(t, sharing, files), collectedLines(t, each, files); g != w {
 			t.Errorf(errTwinsDiffer, twinsTrait, g, w)
 		}
 		if sharing.TypesMade() >= each.TypesMade() {
@@ -86,10 +86,11 @@ func TestTwinsShareWhatEachIsGiven(t *testing.T) {
 	}
 }
 
-func collectedLines(a *analyzer.Analyzer, files []codextest.File) string {
+func collectedLines(tb testing.TB, a *analyzer.Analyzer, files []codextest.File) string {
+	tb.Helper()
 	var lines []string
 	for _, f := range files {
-		lines = appendIssues(lines, f, a.Collected(f.Scan))
+		lines = appendIssues(tb, lines, f, a.Collected(f.Scan))
 	}
 	return strings.Join(lines, token.TextNewline)
 }

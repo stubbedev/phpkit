@@ -53,7 +53,8 @@ func inferring(load func(string) analyzer.Input) analyzer.Config {
 	return cfg
 }
 
-func assignedLines(a *analyzer.Analyzer, f codextest.File) []string {
+func assignedLines(tb testing.TB, a *analyzer.Analyzer, f codextest.File) []string {
+	tb.Helper()
 	result := a.Inspect(f.Input(), types.NewArena())
 	positions := ast.NewLines(f.Src)
 	var lines []string
@@ -64,7 +65,7 @@ func assignedLines(a *analyzer.Analyzer, f codextest.File) []string {
 			lines = append(lines, fmt.Sprintf(lineAssigned, filepath.Base(f.Path), line+1, n.Span().Text(f.Src), typ))
 		}
 	}
-	return append(lines, issueLines(a, []codextest.File{f})...)
+	return append(lines, issueLines(tb, a, []codextest.File{f})...)
 }
 
 func TestUndeclared(t *testing.T) {
@@ -74,7 +75,7 @@ func TestUndeclared(t *testing.T) {
 			a := analyzer.New(cb, inferring(codextest.Loader(t, files)))
 			var lines []string
 			for _, f := range files {
-				lines = append(lines, assignedLines(a, f)...)
+				lines = append(lines, assignedLines(t, a, f)...)
 			}
 			golden.Check(t, filepath.Join(testdata, project+goldenExt), strings.Join(lines, token.TextNewline))
 		})
@@ -92,7 +93,7 @@ func TestUndeclaredSupplied(t *testing.T) {
 	cb.SupplyClasses(func(name string) (string, string, bool) {
 		return suppliedFile, string(src), name == suppliedClass
 	})
-	golden.Check(t, project+goldenExt, strings.Join(assignedLines(analyzer.New(cb, inferring(nil)), files[0]), token.TextNewline))
+	golden.Check(t, project+goldenExt, strings.Join(assignedLines(t, analyzer.New(cb, inferring(nil)), files[0]), token.TextNewline))
 }
 
 // TestInferenceReadsBodiesFewTimes shows how often inference reads the bodies of a
@@ -121,7 +122,7 @@ func TestInferenceReadsBodiesFewTimes(t *testing.T) {
 			t.Errorf(errRead, name, read, bytes, limit)
 		}
 		lines = append(lines, fmt.Sprintf(lineRead, name, bodies, bytes, work[analyzer.BodiesRead], read))
-		lines = append(lines, assignedLines(analyzer.New(cb, inferring(nil)), f)...)
+		lines = append(lines, assignedLines(t, analyzer.New(cb, inferring(nil)), f)...)
 	}
 	golden.Check(t, filepath.Join(testdata, readingsProject+goldenExt), strings.Join(lines, token.TextNewline))
 }
@@ -150,7 +151,7 @@ func TestUndeclaredWithoutLoad(t *testing.T) {
 	cb, files := codextest.Load(t, filepath.Join(testdata, undeclaredProject))
 	shared, own := analyzer.New(cb, inferring(codextest.Loader(t, files))), analyzer.New(cb, inferring(nil))
 	for _, f := range files {
-		want, got := strings.Join(assignedLines(shared, f), token.TextNewline), strings.Join(assignedLines(own, f), token.TextNewline)
+		want, got := strings.Join(assignedLines(t, shared, f), token.TextNewline), strings.Join(assignedLines(t, own, f), token.TextNewline)
 		if got != want {
 			t.Errorf(errOrderShows, f.Path, golden.Diff(got, want))
 		}
@@ -169,14 +170,14 @@ func TestUndeclaredFromAnywhere(t *testing.T) {
 	a := analyzer.New(cb, cfg)
 	want := make([]string, len(files))
 	for i, f := range files {
-		want[i] = strings.Join(assignedLines(a, f), token.TextNewline)
+		want[i] = strings.Join(assignedLines(t, a, f), token.TextNewline)
 	}
 	for first := 0; first < len(files); first += filesBetweenFirst {
 		cb, files, cfg := alone(first)
 		var asking sync.WaitGroup
 		for i, f := range slices.Backward(files) {
 			asking.Go(func() {
-				if got := strings.Join(assignedLines(analyzer.New(cb, cfg), f), token.TextNewline); got != want[i] {
+				if got := strings.Join(assignedLines(t, analyzer.New(cb, cfg), f), token.TextNewline); got != want[i] {
 					t.Errorf(errOrderShows, f.Path, golden.Diff(got, want[i]))
 				}
 			})
@@ -231,8 +232,8 @@ func TestUndeclaredChange(t *testing.T) {
 	add(project, undeclaredBetween)
 	caller := add(project, undeclaredCaller)
 	a := analyzer.New(b.Codebase, inferring(func(path string) analyzer.Input { return inputs[path] }))
-	lines := assignedLines(a, caller)
+	lines := assignedLines(t, a, caller)
 	add(filepath.Join(project, undeclaredEdited), undeclaredGiven)
-	lines = append(lines, assignedLines(a, caller)...)
+	lines = append(lines, assignedLines(t, a, caller)...)
 	golden.Check(t, filepath.Join(testdata, undeclaredChange+goldenExt), strings.Join(lines, token.TextNewline))
 }

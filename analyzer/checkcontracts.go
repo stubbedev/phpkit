@@ -26,6 +26,7 @@ var contractCodes = codes(ImmutableDependency, MutableDependency)
 
 func (a *Analyzer) contracts(k codex.Class, head ast.Span) {
 	a.contractWithAncestors(k, head)
+	a.usedContracts(k, head)
 	a.missingContract(k.Decl(), head)
 	if a.enabled.has(CircularInheritance) && a.inheritsItself(k.Decl()) {
 		a.breach(CircularInheritance, head, msgCircular, k.Name())
@@ -63,19 +64,49 @@ func (a *Analyzer) overrideContract(o *overriding) {
 	if !a.enabled.has(ImmutableDependency) || constructor(o.look.Member()) {
 		return
 	}
-	own := contractOf(o.look.Member(), o.look.Declaring())
-	for ancestor := range o.k.Ancestors() {
-		m, ok := ancestor.DeclaredMethod(o.look.Name())
-		if !ok || m == o.look.Member() || m.Visibility() == symbols.Private || a.cb.Builtin(m.File()) && m.Capabilities() == 0 || contractOf(m, ancestor).Allows(own) {
-			continue
-		}
-		at := o.head
-		if ancestor.Kind() == symbols.Interface {
-			at = headOf(o.k.Decl())
-		}
-		a.breach(ImmutableDependency, at, msgLooserThanMethod, subject{class: o.k.Name(), name: o.look.Name()}, subject{class: ancestor.Name(), name: m.Name()})
+	fromTrait := o.look.Declaring().Kind() == symbols.Trait
+	ancestor, m, broken := a.looserThan(o.k, o.look, func(kind symbols.ClassKind) bool { return !fromTrait || kind != symbols.Interface })
+	if !broken {
 		return
 	}
+	at := o.head
+	if ancestor.Kind() == symbols.Interface {
+		at = headOf(o.k.Decl())
+	}
+	a.breach(ImmutableDependency, at, msgLooserThanMethod, subject{class: o.k.Name(), name: o.look.Name()}, subject{class: ancestor.Name(), name: m.Name()})
+}
+
+// usedContracts compares the methods that a class has from traits with those of its
+// interfaces. That is told at the class, which may be in another file than the trait.
+func (a *Analyzer) usedContracts(k codex.Class, head ast.Span) {
+	if !a.enabled.has(ImmutableDependency) {
+		return
+	}
+	for look := range k.Members() {
+		if look.Member().Kind() != symbols.Method || look.Declaring().Kind() != symbols.Trait || constructor(look.Member()) {
+			continue
+		}
+		if ancestor, m, broken := a.looserThan(k, look, func(kind symbols.ClassKind) bool { return kind == symbols.Interface }); broken {
+			a.breach(ImmutableDependency, head, msgLooserThanMethod, subject{class: k.Name(), name: look.Name()}, subject{class: ancestor.Name(), name: m.Name()})
+		}
+	}
+}
+
+// looserThan gives the first ancestor of a kind that is compared whose method of the same
+// name may change less.
+func (a *Analyzer) looserThan(k codex.Class, look codex.Lookup, compared func(symbols.ClassKind) bool) (codex.ClassLike, codex.Member, bool) {
+	own := contractOf(look.Member(), look.Declaring())
+	for ancestor := range k.Ancestors() {
+		if !compared(ancestor.Kind()) {
+			continue
+		}
+		m, ok := ancestor.DeclaredMethod(look.Name())
+		if !ok || m == look.Member() || m.Visibility() == symbols.Private || a.cb.Builtin(m.File()) && m.Capabilities() == 0 || contractOf(m, ancestor).Allows(own) {
+			continue
+		}
+		return ancestor, m, true
+	}
+	return codex.ClassLike{}, codex.Member{}, false
 }
 
 const mutationFree = codex.Restricted | codex.ReadsProperties

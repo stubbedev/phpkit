@@ -91,6 +91,7 @@ const (
 	anonProject        = "anonymous"
 	partialProject     = "partial"
 	partialSkipped     = "skipped.php"
+	errPlace           = "%s: %v is no place in it for %s %s"
 	errListedTwice     = "%s is listed twice"
 	errUnsettled       = "%s: loops go past their last round: %t, want %t"
 	errMismatch        = "output differs from %s:\n got:\n%s\nwant:\n%s"
@@ -146,25 +147,41 @@ func configured(t *testing.T, level, features, extra string) analyzer.Config {
 	return cfg
 }
 
-func issueLines(a *analyzer.Analyzer, files []codextest.File) []string {
+func issueLines(tb testing.TB, a *analyzer.Analyzer, files []codextest.File) []string {
+	tb.Helper()
 	var lines []string
 	for _, f := range files {
-		lines = appendIssues(lines, f, a.File(f.Input()).Issues())
+		lines = appendIssues(tb, lines, f, a.File(f.Input()).Issues())
 	}
 	for _, f := range files {
-		lines = appendIssues(lines, f, a.Collected(f.Scan))
+		lines = appendIssues(tb, lines, f, a.Collected(f.Scan))
 	}
 	return lines
 }
 
-func appendIssues(lines []string, f codextest.File, issues []analyzer.Issue) []string {
+func appendIssues(tb testing.TB, lines []string, f codextest.File, issues []analyzer.Issue) []string {
+	tb.Helper()
 	positions := ast.NewLines(f.Src)
 	for _, issue := range issues {
+		if !placedIn(f.Src, issue.Span) {
+			tb.Errorf(errPlace, f.Path, issue.Span, issue.Code, issue.Message())
+		}
 		line, col := positions.Position(issue.Span.Start)
 		lines = append(lines, fmt.Sprintf(lineIssue, filepath.Base(f.Path), line+1, col+1, issue.Code, issue.Message()))
 	}
 	return lines
 }
+
+// placedIn tells whether a span may be one of the source: it lies within it and does not
+// begin in the middle of a word.
+func placedIn(src string, at ast.Span) bool {
+	if at.Start > at.End || int(at.End) > len(src) {
+		return false
+	}
+	return at.Start == 0 || int(at.Start) == len(src) || !inWord(src[at.Start-1]) || !inWord(src[at.Start])
+}
+
+func inWord(c byte) bool { return token.IsLetterASCII(c) || token.IsDigit(c) }
 
 func TestAnalyzer(t *testing.T) {
 	for _, c := range casefile.Fixed(t, configsFile, configFields) {
@@ -183,7 +200,7 @@ func TestAnalyzer(t *testing.T) {
 				}
 				paths = append(paths, abs, filepath.ToSlash(f.Path))
 			}
-			out := strings.NewReplacer(paths...).Replace(strings.Join(issueLines(a, files), token.TextNewline))
+			out := strings.NewReplacer(paths...).Replace(strings.Join(issueLines(t, a, files), token.TextNewline))
 			golden.Check(t, filepath.Join(testdata, c[0]+goldenExt), out)
 			if analyzer.Unsettled(a) > 0 {
 				t.Errorf(errUnsettled, c[0], true, false)
@@ -197,16 +214,17 @@ func TestReusedAnalyzer(t *testing.T) {
 		t.Run(project, func(t *testing.T) {
 			cb, files := codextest.Load(t, filepath.Join(testdata, project))
 			a := analyzer.New(cb, analyzer.Configure(analyzer.DefaultLevel))
-			first := issueLines(a, files)
-			if second := issueLines(a, files); !slices.Equal(first, second) {
+			first := issueLines(t, a, files)
+			if second := issueLines(t, a, files); !slices.Equal(first, second) {
 				t.Errorf(errMismatch, project, strings.Join(second, token.TextNewline), strings.Join(first, token.TextNewline))
 			}
 		})
 	}
 }
 
-func inspected(f codextest.File, r analyzer.Result) []string {
-	lines := appendIssues(nil, f, r.Issues())
+func inspected(tb testing.TB, f codextest.File, r analyzer.Result) []string {
+	tb.Helper()
+	lines := appendIssues(tb, nil, f, r.Issues())
 	for id := range f.Tree.NumNodes() {
 		n := ast.NodeID(id)
 		vars, _ := r.Variables(n)
@@ -224,10 +242,10 @@ func TestInspectionOutlivesTheNextFile(t *testing.T) {
 		results := make([]analyzer.Result, len(files))
 		for i, f := range files {
 			results[i] = a.Inspect(f.Input(), types.NewArena())
-			want[i] = inspected(f, results[i])
+			want[i] = inspected(t, f, results[i])
 		}
 		for i, f := range files {
-			if got := inspected(f, results[i]); !slices.Equal(got, want[i]) {
+			if got := inspected(t, f, results[i]); !slices.Equal(got, want[i]) {
 				t.Errorf(errMismatch, f.Path, strings.Join(got, token.TextNewline), strings.Join(want[i], token.TextNewline))
 			}
 		}
@@ -241,13 +259,13 @@ func TestAnalysisRestsOnNoFileReadBefore(t *testing.T) {
 	want := make([][]string, len(files))
 	for i, f := range files {
 		r := analyzer.New(cb, cfg).Inspect(f.Input(), types.NewArena())
-		issues, want[i] = appendIssues(issues, f, r.Issues()), inspected(f, r)
+		issues, want[i] = appendIssues(t, issues, f, r.Issues()), inspected(t, f, r)
 	}
 	golden.Check(t, filepath.Join(testdata, readBeforeProject+goldenExt), strings.Join(issues, token.TextNewline))
 	for _, order := range [...]iter.Seq2[int, codextest.File]{slices.All(files), slices.Backward(files)} {
 		a := analyzer.New(cb, cfg)
 		for i, f := range order {
-			if got := inspected(f, a.Inspect(f.Input(), types.NewArena())); !slices.Equal(got, want[i]) {
+			if got := inspected(t, f, a.Inspect(f.Input(), types.NewArena())); !slices.Equal(got, want[i]) {
 				t.Errorf(errMismatch, f.Path, strings.Join(got, token.TextNewline), strings.Join(want[i], token.TextNewline))
 			}
 		}
@@ -277,11 +295,11 @@ func TestBodiesAtHand(t *testing.T) {
 		{bodilessAlone, analyse(load, alone)},
 		{bodilessUnread, unread},
 	} {
-		lines = appendIssues(append(lines, fmt.Sprintf(lineBodies, filepath.Base(f.Path), filepath.Base(other.Path), c.name)), f, c.Issues())
+		lines = appendIssues(t, append(lines, fmt.Sprintf(lineBodies, filepath.Base(f.Path), filepath.Base(other.Path), c.name)), f, c.Issues())
 	}
 	golden.Check(t, filepath.Join(testdata, bodilessProject+goldenExt), strings.Join(lines, token.TextNewline))
 	empty := analyse(func(string) analyzer.Input { return analyzer.Input{} }, nil)
-	if want, got := inspected(f, unread), inspected(f, empty); !slices.Equal(got, want) {
+	if want, got := inspected(t, f, unread), inspected(t, f, empty); !slices.Equal(got, want) {
 		t.Errorf(errMismatch, f.Path, strings.Join(got, token.TextNewline), strings.Join(want, token.TextNewline))
 	}
 }
@@ -295,7 +313,7 @@ func TestLoadIsAskedOnceForAFile(t *testing.T) {
 	cfg := configured(t, strconv.Itoa(int(analyzer.MaxLevel)), everyRule, noCodes)
 	load := codextest.Loader(t, files)
 	cfg.Load = load
-	loaded := inspected(f, analyzer.New(cb, cfg).Inspect(f.Input(), types.NewArena()))
+	loaded := inspected(t, f, analyzer.New(cb, cfg).Inspect(f.Input(), types.NewArena()))
 	loads, given := 0, false
 	cfg.Load = func(path string) analyzer.Input {
 		if path != trait {
@@ -324,7 +342,7 @@ func TestLoadIsAskedOnceForAFile(t *testing.T) {
 		}
 	}
 	given = true
-	if got := inspected(f, a.Inspect(f.Input(), types.NewArena())); !slices.Equal(got, loaded) {
+	if got := inspected(t, f, a.Inspect(f.Input(), types.NewArena())); !slices.Equal(got, loaded) {
 		t.Errorf(errMismatch, f.Path, strings.Join(got, token.TextNewline), strings.Join(loaded, token.TextNewline))
 	}
 }
@@ -338,7 +356,7 @@ func TestVersions(t *testing.T) {
 		t.Run(c[0]+c[1], func(t *testing.T) {
 			cb, files := codextest.LoadAt(t, filepath.Join(testdata, c[0]), version)
 			a := analyzer.New(cb, configured(t, c[2], c[3], c[4]))
-			golden.Check(t, filepath.Join(testdata, fmt.Sprintf(versionGolden, c[0], c[1])), strings.Join(issueLines(a, files), token.TextNewline))
+			golden.Check(t, filepath.Join(testdata, fmt.Sprintf(versionGolden, c[0], c[1])), strings.Join(issueLines(t, a, files), token.TextNewline))
 		})
 	}
 }
@@ -424,7 +442,7 @@ func TestAnonymousClasses(t *testing.T) {
 	for i, f := range files {
 		paths[i] = f.Path
 	}
-	golden.Check(t, filepath.Join(testdata, anonProject+goldenExt), codextest.SlashPaths(strings.Join(issueLines(a, files), token.TextNewline), paths...))
+	golden.Check(t, filepath.Join(testdata, anonProject+goldenExt), codextest.SlashPaths(strings.Join(issueLines(t, a, files), token.TextNewline), paths...))
 }
 
 func TestPartialAnalysis(t *testing.T) {
@@ -433,7 +451,7 @@ func TestPartialAnalysis(t *testing.T) {
 	cfg.Analysed = func(path string) bool { return filepath.Base(path) != partialSkipped }
 	analysed := slices.DeleteFunc(files, func(f codextest.File) bool { return !cfg.Analysed(f.Path) })
 	a := analyzer.New(cb, cfg)
-	golden.Check(t, filepath.Join(testdata, partialProject+goldenExt), strings.Join(issueLines(a, analysed), token.TextNewline))
+	golden.Check(t, filepath.Join(testdata, partialProject+goldenExt), strings.Join(issueLines(t, a, analysed), token.TextNewline))
 }
 
 func TestLevels(t *testing.T) {
@@ -603,8 +621,8 @@ func TestPrefixes(t *testing.T) {
 	var lines []string
 	for _, f := range files {
 		result := a.Inspect(f.Input(), types.NewArena())
-		lines = appendIssues(append(lines, prefixLines(f, result)...), f, result.Issues())
-		analysed, inspected := appendIssues(nil, f, a.File(f.Input()).Issues()), appendIssues(nil, f, result.Issues())
+		lines = appendIssues(t, append(lines, prefixLines(f, result)...), f, result.Issues())
+		analysed, inspected := appendIssues(t, nil, f, a.File(f.Input()).Issues()), appendIssues(t, nil, f, result.Issues())
 		if !slices.Equal(analysed, inspected) {
 			t.Errorf(errMismatch, f.Path, inspected, analysed)
 		}
@@ -935,7 +953,7 @@ func TestExtensions(t *testing.T) {
 		}
 	}}
 	a := analyzer.New(cb, cfg)
-	lines := issueLines(a, files)
+	lines := issueLines(t, a, files)
 	var b analyzer.Baseline
 	total := 0
 	for _, f := range files {
@@ -989,9 +1007,9 @@ func TestReloadedFile(t *testing.T) {
 	cfg := analyzer.Configure(analyzer.DefaultLevel)
 	cfg.Load = func(path string) analyzer.Input { return inputs[path] }
 	a := analyzer.New(b.Codebase, cfg)
-	lines := append([]string{fmt.Sprintf(lineReloadStep, stepLoaded)}, issueLines(a, consumer)...)
+	lines := append([]string{fmt.Sprintf(lineReloadStep, stepLoaded)}, issueLines(t, a, consumer)...)
 	add(filepath.Join(project, reloadEdited), reloadTrait)
-	lines = append(append(lines, fmt.Sprintf(lineReloadStep, stepEdited)), issueLines(a, consumer)...)
+	lines = append(append(lines, fmt.Sprintf(lineReloadStep, stepEdited)), issueLines(t, a, consumer)...)
 	golden.Check(t, filepath.Join(testdata, reloadGolden), strings.Join(lines, token.TextNewline))
 	inputs[loaded.Path] = loaded.Input()
 	defer func() {

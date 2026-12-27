@@ -2276,6 +2276,9 @@ untypedcallbacks.php:122:41 missing-closure-parameter-type closure has parameter
 untypedcallbacks.php:128:34 missing-closure-parameter-type closure has parameter $b with no type
 untypedcallbacks.php:128:38 missing-closure-parameter-type closure has parameter $k with no type
 untypedcallbacks.php:128:20 possibly-invalid-argument argument $array of array_walk expects array|object, list<int>|null given
+usedcontract.php:12:5 immutable-dependency UsedContract\Holder::shared may change more than UsedContract\Base::shared, which it overrides, allows
+usedcontracts.php:26:1 immutable-dependency UsedContract\Holder::isEmpty may change more than UsedContract\MayBeEmpty::isEmpty, which it overrides, allows
+usedcontracts.php:31:1 immutable-dependency UsedContract\Written::isEmpty may change more than UsedContract\MayBeEmpty::isEmpty, which it overrides, allows
 writtenbeneath.php:28:9 possibly-invalid-return-statement App\WrittenBeneath\Holder::rename returns string|null, declared string
 writtenbeneath.php:21:31 invalid-return-declaration App\WrittenBeneath\Holder::rename declares the return type string but returns string|null
 writtenbeneath.php:38:16 possibly-null-concatenation string|null is joined to a string, and null becomes an empty string
