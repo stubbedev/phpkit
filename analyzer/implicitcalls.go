@@ -327,11 +327,26 @@ func (a *Analyzer) unnamedRuns(object types.Type, name, method string, at ast.Sp
 }
 
 func (a *Analyzer) unnamedStaticRuns(k codex.Class, onThis bool, name string, at ast.Span) {
-	kind := StaticCall
+	a.unnamedRuns(a.arena.Named(k.Name(), types.Exact), name, magicCalls[unnamedStaticKind(k, onThis)], at)
+}
+
+func unnamedStaticKind(k codex.Class, onThis bool) CallKind {
 	if _, ok := k.Method(magicCalls[MethodCall]); ok && onThis {
-		kind = MethodCall
+		return MethodCall
 	}
-	a.unnamedRuns(a.arena.Named(k.Name(), types.Exact), name, magicCalls[kind], at)
+	return StaticCall
+}
+
+// unnamedStaticWrites forgets what the handler of a static call of no method may write.
+func (a *Analyzer) unnamedStaticWrites(k codex.Class, onThis bool, s *scope) {
+	kind := unnamedStaticKind(k, onThis)
+	switch look, ok := k.Method(magicCalls[kind]); {
+	case !ok:
+	case kind == MethodCall:
+		a.unknownMethodCalled(s)
+	default:
+		a.staticStateWritten(k, look, s)
+	}
 }
 
 func (a *Analyzer) methodRuns(object types.Type, method string, at ast.Span) {

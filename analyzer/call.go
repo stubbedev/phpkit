@@ -3620,12 +3620,16 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool
 	if d.ok && object.NumAtoms() == 1 && (runsExactly(d) || object.Instance()) {
 		t = a.yieldedReturn(m.Expr(), d, t)
 	}
-	a.methodMayThrow(m.Object(), d, a.takeAtMost(m.ID()), s)
+	runs := d
+	if !d.ok && !guarded {
+		runs = a.methodDeclared(MethodCall, object, token.TextCall, m.Span())
+	}
+	a.methodMayThrow(m.Object(), runs, a.takeAtMost(m.ID()), s)
 	defer func() { a.flow.escaped = m.ID() }()
 	a.generatorCalled(m.Object(), object, name, s)
 	held := slices.Clone(s.setters)
-	if d.ok {
-		a.receiverWritten(m.Object(), d, s)
+	if runs.ok {
+		a.receiverWritten(m.Object(), runs, s)
 	}
 	if codex.IsThis(m.Object(), a.src.Text) {
 		if !d.ok && !guarded && a.fn.inClass {
@@ -4561,6 +4565,7 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 			}
 		} else {
 			a.unnamedStaticRuns(k, onThis, name, c.Span())
+			a.unnamedStaticWrites(k, onThis, s)
 		}
 		if a.methodGuarded(c.Class(), name, s) {
 			return a.foundMethod(StaticCall, x, args, c.Span())

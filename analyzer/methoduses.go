@@ -1,11 +1,13 @@
 package analyzer
 
 import (
+	"iter"
 	"slices"
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/symbols"
+	"github.com/stubbedev/phpkit/token"
 )
 
 // ownUseKind is what is asked about a method: which properties of its own object it
@@ -74,13 +76,30 @@ func (a *Analyzer) callsWrite(class codex.Class, calls []ownCall, in *codex.File
 		if own.unknown {
 			return
 		}
-		if !walkable(class, call.look) {
+		look, ok := runBy(class, call.look)
+		if !ok || !walkable(class, look) {
 			own.escapes = true
 			continue
 		}
-		own.escapes = own.escapes || !call.exact && !runsExactly(declared{member: call.look.Member(), class: class})
-		own.join(a.methodUses.found[a.useOf(class, call.look, useAsk{kind: propertiesWritten, in: in})].ownUse)
+		own.escapes = own.escapes || !call.exact && !runsExactly(declared{member: look.Member(), class: class})
+		own.join(a.methodUses.found[a.useOf(class, look, useAsk{kind: propertiesWritten, in: in})].ownUse)
 	}
+}
+
+// methodRun gives the method that runs when one is called by its name: __call() where
+// the class has none of that name, or only a documented one.
+func methodRun(class codex.Class, name string) (codex.Lookup, bool) {
+	if look, ok := class.Method(name); ok {
+		return runBy(class, look)
+	}
+	return class.Method(token.TextCall)
+}
+
+func runBy(class codex.Class, look codex.Lookup) (codex.Lookup, bool) {
+	if look.Member().Origin() != codex.PseudoMethod {
+		return look, true
+	}
+	return class.Method(token.TextCall)
 }
 
 func walkable(class codex.Class, look codex.Lookup) bool {
@@ -111,6 +130,7 @@ func (a *Analyzer) useOf(class codex.Class, look codex.Lookup, ask useAsk) int {
 			return a.calleeWritesOf(k, method)
 		})
 		own.escapes = own.escapes || body.Flags()&codex.RunsOutside != 0
+		calls = a.callsAndAccesses(class, look)
 	case propertiesRead:
 		own.lends = true
 		own.ownUse = a.bodyReads(class, look)
@@ -128,7 +148,7 @@ func (a *Analyzer) useOf(class codex.Class, look codex.Lookup, ask useAsk) int {
 		if own.unknown {
 			break
 		}
-		called, ok := class.Method(name)
+		called, ok := methodRun(class, name)
 		if ask.kind == propertiesAssigned && ok && !walkable(class, called) {
 			continue
 		}
@@ -156,6 +176,43 @@ func (a *Analyzer) useOf(class codex.Class, look codex.Lookup, ask useAsk) int {
 	}
 	w.walking = w.walking[:depth]
 	return at
+}
+
+// callsAndAccesses names the methods of its own object that a method calls, and __set()
+// and __get() where it writes or may read a property that the class does not declare.
+func (a *Analyzer) callsAndAccesses(class codex.Class, look codex.Lookup) iter.Seq[string] {
+	body := look.Member().Body(a)
+	sets, gets := a.writesThrough(class, token.TextSet), a.writesThrough(class, token.TextGet)
+	if !sets && !gets {
+		return body.Calls()
+	}
+	return func(yield func(string) bool) {
+		for name := range body.Calls() {
+			if !yield(name) {
+				return
+			}
+		}
+		if sets && writesUndeclared(class, body) && !yield(token.TextSet) {
+			return
+		}
+		if gets && a.bodyReads(class, look).unknown {
+			yield(token.TextGet)
+		}
+	}
+}
+
+func (a *Analyzer) writesThrough(class codex.Class, handler string) bool {
+	look, ok := class.Method(handler)
+	return ok && walkable(class, look) && look.Member().Body(a).Flags()&codex.OnlyReads == 0
+}
+
+func writesUndeclared(class codex.Class, body codex.Body) bool {
+	for name := range body.Writes() {
+		if _, ok := class.Property(name); !ok {
+			return true
+		}
+	}
+	return false
 }
 
 // bodyReads gives the properties a body names. They are not known when it reaches its

@@ -16343,6 +16343,533 @@ magicdocs.php:128:5 unread-variable variable $replaced is never read
 magicdocs.php:129:5 unread-variable variable $demanded is never read
 magicdocs.php:130:5 unread-variable variable $brought is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+10:28 enforced string $name
+12:9 $this => $this(MagicWrites\HandlesCalls)
+12:9 $this->x => int|null
+12:20 1 => 1
+12:9 $this->x = 1 => 1
+12:9 scope $this: $this(MagicWrites\HandlesCalls), $name: string, $arguments: array<mixed>
+21:28 enforced string $name
+23:9 $this => $this(MagicWrites\CallsUnnamed)
+23:9 $this->x => int|null
+23:20 1 => 1
+23:9 $this->x = 1 => 1
+23:9 scope $this: $this(MagicWrites\CallsUnnamed), $name: string, $arguments: array<mixed>
+28:9 $this => $this(MagicWrites\CallsUnnamed)
+28:9 $this->x => int|null
+28:20 null => null
+28:9 $this->x = null => null
+28:9 scope $this: $this(MagicWrites\CallsUnnamed)
+29:9 $this => $this(MagicWrites\CallsUnnamed)
+29:9 $this->unknown() => void
+29:9 scope $this: $this(MagicWrites\CallsUnnamed)
+29:9 paths $this->x: null
+31:13 $this => $this(MagicWrites\CallsUnnamed)
+31:13 $this->x => int|null
+31:13 enforced $this->x
+31:26 null => null
+31:13 $this->x !== null => bool
+32:20 $this => $this(MagicWrites\CallsUnnamed)
+32:20 $this->x => int
+32:13 scope $this: $this(MagicWrites\CallsUnnamed)
+32:13 paths $this->x: int
+31:32 scope $this: $this(MagicWrites\CallsUnnamed)
+31:32 paths $this->x: int
+31:9 scope $this: $this(MagicWrites\CallsUnnamed)
+35:16 null => null
+35:9 scope $this: $this(MagicWrites\CallsUnnamed)
+35:9 paths $this->x: null
+44:28 enforced string $name
+46:9 $this => $this(MagicWrites\CallsUnnamedGiving)
+46:9 $this->x => int|null
+46:20 1 => 1
+46:9 $this->x = 1 => 1
+46:9 scope $this: $this(MagicWrites\CallsUnnamedGiving), $name: string, $arguments: array<mixed>
+48:16 $name => string
+48:9 scope $this: $this(MagicWrites\CallsUnnamedGiving), $name: string, $arguments: array<mixed>
+48:9 paths $this->x: 1
+53:9 $this => $this(MagicWrites\CallsUnnamedGiving)
+53:9 $this->x => int|null
+53:20 null => null
+53:9 $this->x = null => null
+53:9 scope $this: $this(MagicWrites\CallsUnnamedGiving)
+54:9 $this => $this(MagicWrites\CallsUnnamedGiving)
+54:9 $this->unknown() => mixed
+54:9 scope $this: $this(MagicWrites\CallsUnnamedGiving)
+54:9 paths $this->x: null
+56:13 $this => $this(MagicWrites\CallsUnnamedGiving)
+56:13 $this->x => int|null
+56:13 enforced $this->x
+56:26 null => null
+56:13 $this->x !== null => bool
+57:20 $this => $this(MagicWrites\CallsUnnamedGiving)
+57:20 $this->x => int
+57:13 scope $this: $this(MagicWrites\CallsUnnamedGiving)
+57:13 paths $this->x: int
+56:32 scope $this: $this(MagicWrites\CallsUnnamedGiving)
+56:32 paths $this->x: int
+56:9 scope $this: $this(MagicWrites\CallsUnnamedGiving)
+60:16 null => null
+60:9 scope $this: $this(MagicWrites\CallsUnnamedGiving)
+60:9 paths $this->x: null
+69:28 enforced string $name
+71:9 $this => $this(MagicWrites\CallsUnnamedThrough)
+71:9 $this->x => int|null
+71:20 1 => 1
+71:9 $this->x = 1 => 1
+71:9 scope $this: $this(MagicWrites\CallsUnnamedThrough), $name: string, $arguments: array<mixed>
+76:9 $this => $this(MagicWrites\CallsUnnamedThrough)
+76:9 $this->unknown() => void
+76:9 scope $this: $this(MagicWrites\CallsUnnamedThrough)
+81:9 $this => $this(MagicWrites\CallsUnnamedThrough)
+81:9 $this->x => int|null
+81:20 null => null
+81:9 $this->x = null => null
+81:9 scope $this: $this(MagicWrites\CallsUnnamedThrough)
+82:9 $this => $this(MagicWrites\CallsUnnamedThrough)
+82:9 $this->through() => void
+82:9 enforced $this->through()
+82:9 scope $this: $this(MagicWrites\CallsUnnamedThrough)
+82:9 paths $this->x: null
+84:13 $this => $this(MagicWrites\CallsUnnamedThrough)
+84:13 $this->x => int|null
+84:13 enforced $this->x
+84:26 null => null
+84:13 $this->x !== null => bool
+85:20 $this => $this(MagicWrites\CallsUnnamedThrough)
+85:20 $this->x => int
+85:13 scope $this: $this(MagicWrites\CallsUnnamedThrough)
+85:13 paths $this->x: int
+84:32 scope $this: $this(MagicWrites\CallsUnnamedThrough)
+84:32 paths $this->x: int
+84:9 scope $this: $this(MagicWrites\CallsUnnamedThrough)
+88:16 null => null
+88:9 scope $this: $this(MagicWrites\CallsUnnamedThrough)
+88:9 paths $this->x: null
+98:28 enforced string $name
+100:9 $this => $this(MagicWrites\CallsDocumented)
+100:9 $this->x => int|null
+100:20 1 => 1
+100:9 $this->x = 1 => 1
+100:9 scope $this: $this(MagicWrites\CallsDocumented), $name: string, $arguments: array<mixed>
+105:9 $this => $this(MagicWrites\CallsDocumented)
+105:9 $this->documented() => void
+105:9 scope $this: $this(MagicWrites\CallsDocumented)
+110:9 $this => $this(MagicWrites\CallsDocumented)
+110:9 $this->x => int|null
+110:20 null => null
+110:9 $this->x = null => null
+110:9 scope $this: $this(MagicWrites\CallsDocumented)
+111:9 $this => $this(MagicWrites\CallsDocumented)
+111:9 $this->documented() => void
+111:9 scope $this: $this(MagicWrites\CallsDocumented)
+111:9 paths $this->x: null
+113:13 $this => $this(MagicWrites\CallsDocumented)
+113:13 $this->x => int|null
+113:13 enforced $this->x
+113:26 null => null
+113:13 $this->x !== null => bool
+114:20 $this => $this(MagicWrites\CallsDocumented)
+114:20 $this->x => int
+114:13 scope $this: $this(MagicWrites\CallsDocumented)
+114:13 paths $this->x: int
+113:32 scope $this: $this(MagicWrites\CallsDocumented)
+113:32 paths $this->x: int
+113:9 scope $this: $this(MagicWrites\CallsDocumented)
+117:16 null => null
+117:9 scope $this: $this(MagicWrites\CallsDocumented)
+117:9 paths $this->x: null
+122:9 $this => $this(MagicWrites\CallsDocumented)
+122:9 $this->x => int|null
+122:20 null => null
+122:9 $this->x = null => null
+122:9 scope $this: $this(MagicWrites\CallsDocumented)
+123:9 $this => $this(MagicWrites\CallsDocumented)
+123:9 $this->through() => void
+123:9 enforced $this->through()
+123:9 scope $this: $this(MagicWrites\CallsDocumented)
+123:9 paths $this->x: null
+125:13 $this => $this(MagicWrites\CallsDocumented)
+125:13 $this->x => int|null
+125:13 enforced $this->x
+125:26 null => null
+125:13 $this->x !== null => bool
+126:20 $this => $this(MagicWrites\CallsDocumented)
+126:20 $this->x => int
+126:13 scope $this: $this(MagicWrites\CallsDocumented)
+126:13 paths $this->x: int
+125:32 scope $this: $this(MagicWrites\CallsDocumented)
+125:32 paths $this->x: int
+125:9 scope $this: $this(MagicWrites\CallsDocumented)
+129:16 null => null
+129:9 scope $this: $this(MagicWrites\CallsDocumented)
+129:9 paths $this->x: null
+138:41 enforced string $name
+140:9 self::$x => int|null
+140:20 1 => 1
+140:9 self::$x = 1 => 1
+140:9 scope $name: string, $arguments: array<mixed>
+145:9 self::unknown() => void
+145:9 scope 
+150:9 self::$x => int|null
+150:20 null => null
+150:9 self::$x = null => null
+150:9 scope 
+151:9 self::unknown() => void
+151:9 scope 
+151:9 paths $self::$x: null
+153:13 self::$x => int|null
+153:13 enforced self::$x
+153:26 null => null
+153:13 self::$x !== null => bool
+154:20 self::$x => int
+154:13 scope 
+154:13 paths $self::$x: int
+153:32 scope 
+153:32 paths $self::$x: int
+153:9 scope 
+157:16 null => null
+157:9 scope 
+157:9 paths $self::$x: null
+162:9 self::$x => int|null
+162:20 null => null
+162:9 self::$x = null => null
+162:9 scope 
+163:9 self::through() => void
+163:9 enforced self::through()
+163:9 scope 
+163:9 paths $self::$x: null
+165:13 self::$x => int|null
+165:13 enforced self::$x
+165:26 null => null
+165:13 self::$x !== null => bool
+166:20 self::$x => int
+166:13 scope 
+166:13 paths $self::$x: int
+165:32 scope 
+165:32 paths $self::$x: int
+165:9 scope 
+169:16 null => null
+169:9 scope 
+169:9 paths $self::$x: null
+178:28 enforced string $name
+180:9 $this => $this(MagicWrites\CallsStaticOnThis)
+180:9 $this->x => int|null
+180:20 1 => 1
+180:9 $this->x = 1 => 1
+180:9 scope $this: $this(MagicWrites\CallsStaticOnThis), $name: string, $arguments: array<mixed>
+185:9 $this => $this(MagicWrites\CallsStaticOnThis)
+185:9 $this->x => int|null
+185:20 null => null
+185:9 $this->x = null => null
+185:9 scope $this: $this(MagicWrites\CallsStaticOnThis)
+186:9 self::unknown() => mixed
+186:9 scope $this: $this(MagicWrites\CallsStaticOnThis)
+186:9 paths $this->x: null
+188:13 $this => $this(MagicWrites\CallsStaticOnThis)
+188:13 $this->x => int|null
+188:13 enforced $this->x
+188:26 null => null
+188:13 $this->x !== null => bool
+189:20 $this => $this(MagicWrites\CallsStaticOnThis)
+189:20 $this->x => int
+189:13 scope $this: $this(MagicWrites\CallsStaticOnThis)
+189:13 paths $this->x: int
+188:32 scope $this: $this(MagicWrites\CallsStaticOnThis)
+188:32 paths $this->x: int
+188:9 scope $this: $this(MagicWrites\CallsStaticOnThis)
+192:16 null => null
+192:9 scope $this: $this(MagicWrites\CallsStaticOnThis)
+192:9 paths $this->x: null
+200:27 enforced string $name
+202:9 $this => $this(MagicWrites\Reads)
+202:9 $this->x => int|null
+202:20 1 => 1
+202:9 $this->x = 1 => 1
+202:9 scope $this: $this(MagicWrites\Reads), $name: string
+204:16 $name => string
+204:9 scope $this: $this(MagicWrites\Reads), $name: string
+204:9 paths $this->x: 1
+209:17 $this => $this(MagicWrites\Reads)
+209:17 $this->missing => mixed
+209:9 $read = $this->missing => mixed
+209:9 scope $this: $this(MagicWrites\Reads)
+214:9 $this => $this(MagicWrites\Reads)
+214:9 $this->x => int|null
+214:20 null => null
+214:9 $this->x = null => null
+214:9 scope $this: $this(MagicWrites\Reads)
+215:17 $this => $this(MagicWrites\Reads)
+215:17 $this->missing => mixed
+215:9 $read = $this->missing => mixed
+215:9 scope $this: $this(MagicWrites\Reads)
+215:9 paths $this->x: null
+217:13 $this => $this(MagicWrites\Reads)
+217:13 $this->x => null
+217:26 null => null
+217:13 $this->x !== null => bool
+218:20 $this => $this(MagicWrites\Reads)
+218:20 $this->x => int
+218:13 scope $this: $this(MagicWrites\Reads), $read: mixed
+218:13 paths $this->x: int
+217:32 scope $this: $this(MagicWrites\Reads), $read: mixed
+217:32 paths $this->x: int
+217:9 scope $this: $this(MagicWrites\Reads), $read: mixed
+217:9 paths $this->x: null
+221:16 null => null
+221:9 scope $this: $this(MagicWrites\Reads), $read: mixed
+221:9 paths $this->x: null
+226:9 $this => $this(MagicWrites\Reads)
+226:9 $this->x => int|null
+226:20 null => null
+226:9 $this->x = null => null
+226:9 scope $this: $this(MagicWrites\Reads)
+227:9 $this => $this(MagicWrites\Reads)
+227:9 $this->through() => void
+227:9 enforced $this->through()
+227:9 scope $this: $this(MagicWrites\Reads)
+227:9 paths $this->x: null
+229:13 $this => $this(MagicWrites\Reads)
+229:13 $this->x => int|null
+229:13 enforced $this->x
+229:26 null => null
+229:13 $this->x !== null => bool
+230:20 $this => $this(MagicWrites\Reads)
+230:20 $this->x => int
+230:13 scope $this: $this(MagicWrites\Reads)
+230:13 paths $this->x: int
+229:32 scope $this: $this(MagicWrites\Reads)
+229:32 paths $this->x: int
+229:9 scope $this: $this(MagicWrites\Reads)
+233:16 null => null
+233:9 scope $this: $this(MagicWrites\Reads)
+233:9 paths $this->x: null
+241:27 enforced string $name
+241:41 enforced mixed $value
+243:9 $this => $this(MagicWrites\Writes)
+243:9 $this->x => int|null
+243:20 1 => 1
+243:9 $this->x = 1 => 1
+243:9 scope $this: $this(MagicWrites\Writes), $name: string, $value: mixed
+248:9 $this => $this(MagicWrites\Writes)
+248:26 1 => 1
+248:9 $this->missing = 1 => 1
+248:9 scope $this: $this(MagicWrites\Writes)
+253:9 $this => $this(MagicWrites\Writes)
+253:9 $this->x => int|null
+253:20 null => null
+253:9 $this->x = null => null
+253:9 scope $this: $this(MagicWrites\Writes)
+254:9 $this => $this(MagicWrites\Writes)
+254:26 1 => 1
+254:9 $this->missing = 1 => 1
+254:9 scope $this: $this(MagicWrites\Writes)
+254:9 paths $this->x: null
+256:13 $this => $this(MagicWrites\Writes)
+256:13 $this->x => null
+256:26 null => null
+256:13 $this->x !== null => bool
+257:20 $this => $this(MagicWrites\Writes)
+257:20 $this->x => int
+257:13 scope $this: $this(MagicWrites\Writes)
+257:13 paths $this->x: int, $this->missing: 1
+256:32 scope $this: $this(MagicWrites\Writes)
+256:32 paths $this->x: int, $this->missing: 1
+256:9 scope $this: $this(MagicWrites\Writes)
+256:9 paths $this->x: null, $this->missing: 1
+260:16 null => null
+260:9 scope $this: $this(MagicWrites\Writes)
+260:9 paths $this->x: null, $this->missing: 1
+265:9 $this => $this(MagicWrites\Writes)
+265:9 $this->x => int|null
+265:20 null => null
+265:9 $this->x = null => null
+265:9 scope $this: $this(MagicWrites\Writes)
+266:9 $this => $this(MagicWrites\Writes)
+266:9 $this->through() => void
+266:9 enforced $this->through()
+266:9 scope $this: $this(MagicWrites\Writes)
+266:9 paths $this->x: null
+268:13 $this => $this(MagicWrites\Writes)
+268:13 $this->x => int|null
+268:13 enforced $this->x
+268:26 null => null
+268:13 $this->x !== null => bool
+269:20 $this => $this(MagicWrites\Writes)
+269:20 $this->x => int
+269:13 scope $this: $this(MagicWrites\Writes)
+269:13 paths $this->x: int, $this->missing: 1
+268:32 scope $this: $this(MagicWrites\Writes)
+268:32 paths $this->x: int, $this->missing: 1
+268:9 scope $this: $this(MagicWrites\Writes)
+268:9 paths $this->missing: 1
+272:16 null => null
+272:9 scope $this: $this(MagicWrites\Writes)
+272:9 paths $this->x: null, $this->missing: 1
+282:9 $this => $this(MagicWrites\Invokes)
+282:9 $this->x => int|null
+282:20 1 => 1
+282:9 $this->x = 1 => 1
+282:9 scope $this: $this(MagicWrites\Invokes)
+287:9 $this => $this(MagicWrites\Invokes)
+287:9 $this() => void
+287:9 enforced $this()
+287:9 scope $this: $this(MagicWrites\Invokes)
+292:9 $this => $this(MagicWrites\Invokes)
+292:9 $this->x => int|null
+292:20 null => null
+292:9 $this->x = null => null
+292:9 scope $this: $this(MagicWrites\Invokes)
+293:9 $this => $this(MagicWrites\Invokes)
+293:9 $this() => void
+293:9 enforced $this()
+293:9 scope $this: $this(MagicWrites\Invokes)
+293:9 paths $this->x: null
+295:13 $this => $this(MagicWrites\Invokes)
+295:13 $this->x => null
+295:26 null => null
+295:13 $this->x !== null => bool
+296:20 $this => $this(MagicWrites\Invokes)
+296:20 $this->x => int
+296:13 scope $this: $this(MagicWrites\Invokes)
+296:13 paths $this->x: int
+295:32 scope $this: $this(MagicWrites\Invokes)
+295:32 paths $this->x: int
+295:9 scope $this: $this(MagicWrites\Invokes)
+295:9 paths $this->x: null
+299:16 null => null
+299:9 scope $this: $this(MagicWrites\Invokes)
+299:9 paths $this->x: null
+304:9 $this => $this(MagicWrites\Invokes)
+304:9 $this->x => int|null
+304:20 null => null
+304:9 $this->x = null => null
+304:9 scope $this: $this(MagicWrites\Invokes)
+305:9 $this => $this(MagicWrites\Invokes)
+305:9 $this->through() => void
+305:9 enforced $this->through()
+305:9 scope $this: $this(MagicWrites\Invokes)
+305:9 paths $this->x: null
+307:13 $this => $this(MagicWrites\Invokes)
+307:13 $this->x => int|null
+307:13 enforced $this->x
+307:26 null => null
+307:13 $this->x !== null => bool
+308:20 $this => $this(MagicWrites\Invokes)
+308:20 $this->x => int
+308:13 scope $this: $this(MagicWrites\Invokes)
+308:13 paths $this->x: int
+307:32 scope $this: $this(MagicWrites\Invokes)
+307:32 paths $this->x: int
+307:9 scope $this: $this(MagicWrites\Invokes)
+311:16 null => null
+311:9 scope $this: $this(MagicWrites\Invokes)
+311:9 paths $this->x: null
+320:28 enforced string $name
+322:9 $this => $this(MagicWrites\CallsUnnamedOnAnother)
+322:9 $this->x => int|null
+322:20 1 => 1
+322:9 $this->x = 1 => 1
+322:9 scope $this: $this(MagicWrites\CallsUnnamedOnAnother), $name: string, $arguments: array<mixed>
+327:18 new self() => MagicWrites\CallsUnnamedOnAnother
+327:9 $other = new self() => MagicWrites\CallsUnnamedOnAnother
+327:9 scope $this: $this(MagicWrites\CallsUnnamedOnAnother)
+328:9 $other => MagicWrites\CallsUnnamedOnAnother
+328:9 $other->x => int|null
+328:21 null => null
+328:9 $other->x = null => null
+328:9 scope $this: $this(MagicWrites\CallsUnnamedOnAnother), $other: MagicWrites\CallsUnnamedOnAnother
+329:9 $other => MagicWrites\CallsUnnamedOnAnother
+329:9 $other->unknown() => void
+329:9 scope $this: $this(MagicWrites\CallsUnnamedOnAnother), $other: MagicWrites\CallsUnnamedOnAnother
+329:9 paths $other->x: null
+331:13 $other => MagicWrites\CallsUnnamedOnAnother
+331:13 $other->x => int|null
+331:13 enforced $other->x
+331:27 null => null
+331:13 $other->x !== null => bool
+332:20 $other => MagicWrites\CallsUnnamedOnAnother
+332:20 $other->x => int
+332:13 scope $this: $this(MagicWrites\CallsUnnamedOnAnother), $other: MagicWrites\CallsUnnamedOnAnother
+332:13 paths $other->x: int
+331:33 scope $this: $this(MagicWrites\CallsUnnamedOnAnother), $other: MagicWrites\CallsUnnamedOnAnother
+331:33 paths $other->x: int
+331:9 scope $this: $this(MagicWrites\CallsUnnamedOnAnother), $other: MagicWrites\CallsUnnamedOnAnother
+335:16 null => null
+335:9 scope $this: $this(MagicWrites\CallsUnnamedOnAnother), $other: MagicWrites\CallsUnnamedOnAnother
+335:9 paths $other->x: null
+343:9 $this => $this(MagicWrites\CallsUnnamedOfParent)
+343:9 $this->unknown() => void
+343:9 scope $this: $this(MagicWrites\CallsUnnamedOfParent)
+348:9 $this => $this(MagicWrites\CallsUnnamedOfParent)
+348:9 $this->x => int|null
+348:20 null => null
+348:9 $this->x = null => null
+348:9 scope $this: $this(MagicWrites\CallsUnnamedOfParent)
+349:9 $this => $this(MagicWrites\CallsUnnamedOfParent)
+349:9 $this->through() => void
+349:9 enforced $this->through()
+349:9 scope $this: $this(MagicWrites\CallsUnnamedOfParent)
+349:9 paths $this->x: null
+351:13 $this => $this(MagicWrites\CallsUnnamedOfParent)
+351:13 $this->x => int|null
+351:13 enforced $this->x
+351:26 null => null
+351:13 $this->x !== null => bool
+352:20 $this => $this(MagicWrites\CallsUnnamedOfParent)
+352:20 $this->x => int
+352:13 scope $this: $this(MagicWrites\CallsUnnamedOfParent)
+352:13 paths $this->x: int
+351:32 scope $this: $this(MagicWrites\CallsUnnamedOfParent)
+351:32 paths $this->x: int
+351:9 scope $this: $this(MagicWrites\CallsUnnamedOfParent)
+355:16 null => null
+355:9 scope $this: $this(MagicWrites\CallsUnnamedOfParent)
+355:9 paths $this->x: null
+364:28 enforced string $name
+366:9 $this => $this(MagicWrites\CallsUnnamedAtTimes)
+366:9 $this->x => int|null
+366:20 1 => 1
+366:9 $this->x = 1 => 1
+366:9 scope $this: $this(MagicWrites\CallsUnnamedAtTimes), $name: string, $arguments: array<mixed>
+368:16 $name => string
+368:9 scope $this: $this(MagicWrites\CallsUnnamedAtTimes), $name: string, $arguments: array<mixed>
+368:9 paths $this->x: 1
+373:9 $this => $this(MagicWrites\CallsUnnamedAtTimes)
+373:9 $this->unknown() => mixed
+373:9 scope $this: $this(MagicWrites\CallsUnnamedAtTimes)
+375:16 'a' => 'a'
+375:9 scope $this: $this(MagicWrites\CallsUnnamedAtTimes)
+380:9 $this => $this(MagicWrites\CallsUnnamedAtTimes)
+380:9 $this->x => int|null
+380:20 null => null
+380:9 $this->x = null => null
+380:9 scope $this: $this(MagicWrites\CallsUnnamedAtTimes)
+381:9 $this => $this(MagicWrites\CallsUnnamedAtTimes)
+381:9 $this->through() => string
+381:9 enforced $this->through()
+381:9 scope $this: $this(MagicWrites\CallsUnnamedAtTimes)
+381:9 paths $this->x: null
+383:13 $this => $this(MagicWrites\CallsUnnamedAtTimes)
+383:13 $this->x => int|null
+383:13 enforced $this->x
+383:26 null => null
+383:13 $this->x !== null => bool
+384:20 $this => $this(MagicWrites\CallsUnnamedAtTimes)
+384:20 $this->x => int
+384:13 scope $this: $this(MagicWrites\CallsUnnamedAtTimes)
+384:13 paths $this->x: int
+383:32 scope $this: $this(MagicWrites\CallsUnnamedAtTimes)
+383:32 paths $this->x: int
+383:9 scope $this: $this(MagicWrites\CallsUnnamedAtTimes)
+387:16 null => null
+387:9 scope $this: $this(MagicWrites\CallsUnnamedAtTimes)
+387:9 paths $this->x: null
+magicwrites.php:186:9 non-existent-method method MagicWrites\CallsStaticOnThis::unknown() does not exist
+magicwrites.php:209:9 unread-variable variable $read is never read
+magicwrites.php:207:5 void-without-effects MagicWrites\Reads::through returns nothing and has no effects
+magicwrites.php:215:9 unread-variable variable $read is never read
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 5:17 enforced ?int $a
 5:26 enforced ?int $b
 5:35 enforced ?int $c

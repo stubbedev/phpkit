@@ -19,7 +19,7 @@ final class Runs extends Base
 
     public function __construct(private A $a, private string $s) {}
 
-    public function __call(string $name, mixed $arguments): void {}
+    public function __call(string $name, mixed $arguments): void { $this->n = null; }
 
     protected function nothing(): void {}
 
