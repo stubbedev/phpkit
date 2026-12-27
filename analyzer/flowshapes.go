@@ -271,7 +271,7 @@ func (a *Analyzer) arrayDepth(t types.Type) int {
 }
 
 func sameKeyOrder(x, y types.Type) bool {
-	if x.IsUnion() || y.IsUnion() || x.Len() != y.Len() {
+	if x.IsUnion() || y.IsUnion() || !x.KeyOrderKnown() || !y.KeyOrderKnown() || x.Len() != y.Len() {
 		return false
 	}
 	for i := range x.Len() {
