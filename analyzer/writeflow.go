@@ -73,6 +73,7 @@ type writtenName struct {
 	read    bool
 	escaped bool
 	doubted bool
+	refers  bool
 }
 
 func (n writtenName) bit(slot, target uint32) uint32 { return n.base + slot*(n.targets+1) + target }
@@ -168,6 +169,8 @@ type writeFlow struct {
 	bindings []loopBinding
 	probes   uint32
 	reads    []valueFlow
+	taken    []valueFlow
+	taker    uint32
 	inputs   []valueFlow
 	sources  []uint64
 	pending  []flowVisit
@@ -183,7 +186,8 @@ func (w *writeFlow) reset(a *Analyzer) {
 	w.nodes, w.names, w.writes = append(w.nodes[:0], flowNode{kind: flowSequence}), w.names[:0], w.writes[:0]
 	w.sets, w.targets = w.sets[:0], w.targets[:0]
 	w.value, w.loops, w.own, w.bindings = consumedValue, 0, 0, w.bindings[:0]
-	w.reads, w.inputs = w.reads[:0], w.inputs[:0]
+	w.reads, w.taken, w.inputs = w.reads[:0], w.taken[:0], w.inputs[:0]
+	w.taker = 0
 }
 
 func (w *writeFlow) src() string { return w.a.src.Text }
@@ -245,6 +249,9 @@ func (w *writeFlow) read(v ast.Variable, slot func(name uint32) uint32) {
 		return
 	}
 	w.names[name].read = true
+	if w.taker != 0 {
+		w.taken = append(w.taken, valueFlow{source: name, target: w.taker - 1})
+	}
 	w.add(flowNode{kind: flowRead, name: name, slot: slot(name), last: w.targetOf(name)})
 }
 
@@ -277,9 +284,74 @@ func (w *writeFlow) escape(e ast.Expr) {
 	if v, ok := dimRoot(e); ok {
 		if name, ok := w.named(ast.VariableName(w.src(), v)); ok {
 			w.names[name].escaped = true
+			w.names[name].refers = w.names[name].refers || e.Kind() == ast.KindArrayDimFetch
 			w.add(flowNode{kind: flowEscape, name: name})
 		}
 	}
+}
+
+// refer notes that an item of an array is a reference.
+func (w *writeFlow) refer(array ast.Expr) {
+	w.escape(array)
+	if name, ok := w.rootOf(array); ok {
+		w.names[name].refers = true
+	}
+}
+
+func (w *writeFlow) rootOf(e ast.Expr) (uint32, bool) {
+	v, ok := dimRoot(e)
+	if !ok {
+		return 0, false
+	}
+	name, ok := w.index[ast.VariableName(w.src(), v)]
+	return name, ok
+}
+
+// take notes that a target takes an item of an array, or each of the targets in a list.
+func (w *writeFlow) take(target, array ast.Expr) {
+	if target.IsNil() {
+		return
+	}
+	if list(target) {
+		for _, item := range listed(target).All() {
+			if !item.IsNil() {
+				w.take(item.Value(), array)
+			}
+		}
+		return
+	}
+	source, given := w.rootOf(array)
+	taker, known := w.rootOf(target)
+	if given && known {
+		w.taken = append(w.taken, valueFlow{source: source, target: taker})
+	}
+}
+
+// shareReferences lets the writes to the items of a copy escape where the array it
+// was copied from has a reference in it: PHP keeps the reference in both.
+func (w *writeFlow) shareReferences() {
+	if !slices.ContainsFunc(w.names, func(n writtenName) bool { return n.refers }) {
+		return
+	}
+	for shared := true; shared; {
+		shared = false
+		for _, taken := range w.taken {
+			shared = w.shareReference(taken.source, taken.target) || shared
+		}
+	}
+	for _, write := range w.writes {
+		if write.kind != writeItem && write.slot != slotWhole && w.names[write.name].refers {
+			w.names[write.name].escaped = true
+		}
+	}
+}
+
+func (w *writeFlow) shareReference(from, to uint32) bool {
+	if !w.names[from].refers || w.names[to].refers {
+		return false
+	}
+	w.names[to].refers = true
+	return true
 }
 
 func (w *writeFlow) untrack(v ast.Variable) {
@@ -489,7 +561,7 @@ func (w *writeFlow) bindItems(items ast.Nodes[ast.ArrayItem], loop loopHead) {
 func (w *writeFlow) foreach(f ast.Foreach) {
 	w.expr(f.Subject())
 	if f.ByRef() {
-		w.escape(f.Subject())
+		w.refer(f.Subject())
 	}
 	value := writeForeachValue
 	if !f.Key().IsNil() {
@@ -507,6 +579,7 @@ func (w *writeFlow) foreach(f ast.Foreach) {
 			})
 			w.bind(f.Key(), own)
 			w.bind(f.Value(), own)
+			w.take(f.Value(), f.Subject())
 			if f.ByRef() {
 				w.escape(f.Value())
 			}
@@ -890,7 +963,15 @@ func (w *writeFlow) assign(as ast.Assign) {
 	}
 	w.within(read, func() { w.target(target, compound) })
 	value := func() {
+		outer := w.taker
+		if fed {
+			w.taker = w.writes[site].name + 1
+		}
 		w.within(feeding, func() { w.expr(as.Value()) })
+		if fed && outer != 0 {
+			w.taken = append(w.taken, valueFlow{source: w.taker - 1, target: outer - 1})
+		}
+		w.taker = outer
 		w.consumeInputs(site, fed, at)
 		if list(target) {
 			w.write(target, writeAssigned)
@@ -907,18 +988,23 @@ func (w *writeFlow) assign(as ast.Assign) {
 		w.escape(target)
 		w.escape(as.Value())
 	}
-	if array, ok := ast.As[ast.Array](as.Value()); ok && holdsReference(array) {
-		w.escape(target)
+	if list(target) {
+		w.take(target, as.Value())
+		if holdsReference(listed(target)) {
+			w.refer(as.Value())
+		}
+	}
+	if array, ok := ast.As[ast.Array](as.Value()); ok && holdsReference(array.Items()) {
+		w.refer(target)
 	}
 }
 
-func holdsReference(array ast.Array) bool {
-	for _, item := range array.Items().All() {
+func holdsReference(items ast.Nodes[ast.ArrayItem]) bool {
+	for _, item := range items.All() {
 		if item.IsNil() {
 			continue
 		}
-		nested, ok := ast.As[ast.Array](item.Value())
-		if item.ByRef() || ok && holdsReference(nested) {
+		if item.ByRef() || !item.Value().IsNil() && list(item.Value()) && holdsReference(listed(item.Value())) {
 			return true
 		}
 	}
@@ -975,6 +1061,13 @@ func list(target ast.Expr) bool {
 	return target.Kind() == ast.KindArray || target.Kind() == ast.KindList
 }
 
+func listed(target ast.Expr) ast.Nodes[ast.ArrayItem] {
+	if array, ok := ast.As[ast.Array](target); ok {
+		return array.Items()
+	}
+	return ast.Narrow[ast.List](target).Items()
+}
+
 func (w *writeFlow) target(e ast.Expr, read bool) {
 	switch e.Kind() {
 	case ast.KindVariable:
@@ -1003,10 +1096,8 @@ func (w *writeFlow) target(e ast.Expr, read bool) {
 
 func (w *writeFlow) write(target ast.Expr, kind writeKind) {
 	switch target.Kind() {
-	case ast.KindArray:
-		w.items(ast.Narrow[ast.Array](target).Items())
-	case ast.KindList:
-		w.items(ast.Narrow[ast.List](target).Items())
+	case ast.KindArray, ast.KindList:
+		w.items(listed(target))
 	default:
 		w.commit(w.site(target, kind))
 	}

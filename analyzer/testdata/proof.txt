@@ -21,7 +21,6 @@ adversary.php:24:23 possibly-invalid-argument argument $string of strlen expects
 adversary.php:32:9 unproven-call nothing shows that Closure accepts these arguments
 adversary.php:33:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
 adversary.php:44:5 invalid-return-statement Adversary\referenceInArray returns 'text', declared int
-adversary.php:43:5 unused-assignment value assigned to $b[0] is never read
 adversary.php:52:5 invalid-return-statement Adversary\referencedVariable returns 'text', declared int
 adversary.php:67:5 invalid-return-statement Adversary\byReferenceForeach returns 'text', declared int
 adversary.php:77:5 possibly-invalid-return-statement Adversary\capturedByReference returns 1|'text', declared int
@@ -618,7 +617,6 @@ heldreferences.php:11:93 possibly-invalid-return-statement HeldReferences\byRef 
 heldreferences.php:12:93 invalid-argument argument $value of count expects array<mixed, mixed>|Countable, mixed given
 heldreferences.php:13:60 invalid-return-statement HeldReferences\inArray returns 'x', declared int
 heldreferences.php:14:68 invalid-return-statement HeldReferences\copied returns 'x', declared int
-heldreferences.php:14:55 unused-assignment value assigned to $c[0] is never read
 heldreferences.php:15:85 invalid-return-statement HeldReferences\viaObject returns 'x', declared int
 heldreferences.php:16:89 unproven-call nothing shows that callable accepts these arguments
 heldreferences.php:16:97 invalid-return-statement HeldReferences\viaObjectPassed returns mixed, declared int

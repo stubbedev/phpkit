@@ -1,3 +1,5 @@
+copiedreferences.php:162:5 unused-assignment value assigned to $copy['a'] is never read
+copiedreferences.php:173:5 unused-assignment value assigned to $copy is never read
 flow.php:29:9 overwritten-assignment value assigned to $x is overwritten before it is read
 flow.php:32:9 unused-assignment value assigned to $x is never read
 flow.php:43:9 overwritten-assignment value assigned to $lost is overwritten before it is read

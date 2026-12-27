@@ -966,7 +966,7 @@ func (a *Analyzer) storeReferences(as ast.Assign, s *scope) {
 		}
 	}
 	array, literal := ast.As[ast.Array](as.Value())
-	if a.peeking() || s.references.live() == 0 && !byRef && (!literal || !holdsReference(array)) {
+	if a.peeking() || s.references.live() == 0 && !byRef && (!literal || !holdsReference(array.Items())) {
 		return
 	}
 	placed := a.referencedSlots(token.TextNone, as.Target(), s)

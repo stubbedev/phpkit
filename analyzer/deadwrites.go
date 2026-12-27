@@ -240,6 +240,9 @@ func (a *Analyzer) assignTracked(target ast.Expr, value valued, s *scope) {
 		a.flow.notes.escaped.remember(target.ID(), a.anyOf(held.typ, a.destructible))
 		return
 	}
+	if a.writesReference(target, s) {
+		a.flow.notes.escaped.remember(target.ID(), true)
+	}
 	before, found := s.get(name)
 	replaced := !found || a.anyOf(before.typ, takesOffsets)
 	a.assignTarget(target, value, s)
@@ -249,6 +252,14 @@ func (a *Analyzer) assignTracked(target ast.Expr, value valued, s *scope) {
 		replaced = !a.writeFails(d, before.typ, key, value.typ)
 	}
 	a.flow.notes.arrays.remember(target.ID(), replaced && (a.allOf(after.typ, isArray) || a.allOf(after.typ, isString)))
+}
+
+func (a *Analyzer) writesReference(target ast.Expr, s *scope) bool {
+	if s.references.live() == 0 {
+		return false
+	}
+	at, ok := a.assignedSlot(target)
+	return ok && len(s.beneath(at)) > 0
 }
 
 func takesOffsets(t types.Type) bool { return isArray(t) || isString(t) || isNull(t) }
@@ -360,6 +371,7 @@ func (a *Analyzer) deadWrites(body ast.Block) {
 			w.names[i].escaped, w.names[i].doubted = true, true
 		}
 	}
+	w.shareReferences()
 	w.settleUses()
 	a.unusedInputs(body, w)
 	if a.reportsWrites(FeatureReportDeadWrites, deadWriteCodes) {
