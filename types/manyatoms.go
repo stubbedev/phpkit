@@ -41,6 +41,10 @@ type joinedValues struct {
 // insertMany adds the atoms of all but the held type, which has a number, and
 // gives the lineages of the classes of the joined one.
 func (a *Arena) insertMany(j joining, ts []Type, held int, of ID) *lineages {
+	j.outlined = true
+	if gathered := a.joinAlikeShapes(j, ts, held); len(gathered) > 0 {
+		ts = withoutTypes(ts, gathered)
+	}
 	joined := joinedValues{ids: a.valueIDs, classes: a.lineages, joins: a.shapeJoins}
 	a.valueIDs, a.lineages, a.shapeJoins = nil, nil, shapeIndex{}
 	if joined.ids == nil {
@@ -49,7 +53,6 @@ func (a *Arena) insertMany(j joining, ts []Type, held int, of ID) *lineages {
 	if joined.classes == nil {
 		joined.classes = newLineages()
 	}
-	j.outlined = true
 	for _, id := range a.scratch[j.mark:] {
 		if heldLiterals.has(a.nodes[id].kind) {
 			joined.ids[a.valueHash(id)] = id
