@@ -3366,9 +3366,11 @@ type closing struct {
 func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (valued, []valued) {
 	inner := a.fresh()
 	inner.vars.putAll(s.appendGuards(nil))
+	names := a.namesTaken(c.Body().Node(), s)
+	defer a.leaveNames(names)
 	if cl.bound && !c.Static() {
 		inner.set(token.TextThis, certain(cl.this))
-		a.keepThis(inner, s, c.Body().Node(), cl.atOnce)
+		a.keepThis(inner, s, names, cl.atOnce)
 	}
 	var shared []string
 	writesShared := false
@@ -3385,9 +3387,9 @@ func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (valued, []v
 			if v.bound.passed() {
 				inner.bind(name, v.bound)
 			}
-			inner.copyMethodGuards(s, name, name)
+			a.keepGuards(inner, s, name, names)
 			if s.sharesItems(name) {
-				shared, writesShared = append(shared, name), a.captureShared(name, c.Body().Node(), inner, s) || writesShared
+				shared, writesShared = append(shared, name), a.captureShared(name, names, inner, s) || writesShared
 			}
 		} else if !superglobals[name] {
 			a.report(named(UndefinedVariable, use.Var().Span(), name))
@@ -3524,15 +3526,21 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 	sent := a.closureReturn
 	a.closureReturn = types.Type{}
 	inner := a.clone(s)
+	names := a.namesTaken(f.Body().Node(), s)
+	defer a.leaveNames(names)
 	inner.exited, inner.watched = false, watchedCaptures{unlisted: true}
 	inner.shareReferences(nil)
 	inner.vars.drop(markedVariable, func(v *variable) bool { return isKeptKey(v.name) })
 	inner.vars.conceal()
 	writesShared := false
 	if s.references.live() > 0 {
-		for _, name := range s.names() {
+		variables := names.variables
+		if names.open {
+			variables = s.names()
+		}
+		for _, name := range variables {
 			if s.sharesItems(name) {
-				writesShared = a.captureShared(name, f.Body().Node(), inner, s) || writesShared
+				writesShared = a.captureShared(name, names, inner, s) || writesShared
 			}
 		}
 	}
@@ -3546,7 +3554,7 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 		inner.forgetPath(lateClassPath)
 	case bound:
 		inner.set(token.TextThis, certain(this))
-		a.keepThis(inner, s, f.Body().Node(), atOnce)
+		a.keepThis(inner, s, names, atOnce)
 	}
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()

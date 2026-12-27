@@ -215,10 +215,10 @@ func (a *Analyzer) keepShared(name string, at ast.Span, s *scope) {
 // captureShared doubts what an array that a closure captures by value shares with the code
 // around it: PHP keeps the references in it, so each may write to what the other one reads.
 // It tells whether the closure does.
-func (a *Analyzer) captureShared(array string, body ast.Node, inner, s *scope) (writes bool) {
+func (a *Analyzer) captureShared(array string, b *bodyNames, inner, s *scope) (writes bool) {
 	inner.doubtHeld(array)
 	a.flow.doubts = true
-	if writes = writesItemOf(body, array, a.src.Text); writes {
+	if writes = among(b.items, array); writes {
 		s.doubt(array)
 	}
 	return writes
@@ -234,18 +234,6 @@ func (s *scope) sharesItems(array string) bool {
 		}
 	}
 	return false
-}
-
-func writesItemOf(body ast.Node, array, src string) bool {
-	writes := false
-	ast.Walk(body, func(n ast.Node) bool {
-		codex.WriteTargets(n, func(target ast.Expr) {
-			v, ok := dimRoot(target)
-			writes = writes || ok && target.Kind() == ast.KindArrayDimFetch && ast.VariableName(src, v) == array
-		})
-		return !writes
-	})
-	return writes
 }
 
 func (s *scope) replaceSlots(variable string) {

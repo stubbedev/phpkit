@@ -67,6 +67,7 @@ const (
 	straightCases   = "straight.txt"
 	templateCases   = "straighttemplates.txt"
 	straightPsalm   = "straightpsalm.txt"
+	straightProof   = "straightproof.txt"
 	straightFields  = 6
 	straightSought  = 3
 	inferringCases  = "straightundeclared.txt"
@@ -466,8 +467,22 @@ func forPsalm() analyzer.Config {
 // TestStraightCodeGrowsLinearlyForPsalm takes the same code with the rules of Psalm,
 // which keep more of a type apart and ask more of a statement.
 func TestStraightCodeGrowsLinearlyForPsalm(t *testing.T) {
+	eachGrowsLinearly(t, straightDiffering(t, straightPsalm), forPsalm(), straightRepeats)
+}
+
+// TestStraightCodeGrowsLinearlyForProof takes it with the proof rules, for which code that
+// runs elsewhere may write any object.
+func TestStraightCodeGrowsLinearlyForProof(t *testing.T) {
+	cfg := analyzer.Configure(analyzer.MaxLevel)
+	cfg.EnableProofRules()
+	eachGrowsLinearly(t, straightDiffering(t, straightProof), cfg, straightRepeats)
+}
+
+// straightDiffering gives the straight code with what is sought of it as a file tells of
+// the cases that differ with other rules.
+func straightDiffering(t *testing.T, file string) [][]string {
 	differs := map[string][]string{}
-	for _, c := range casefile.Fixed(t, straightPsalm, 4) {
+	for _, c := range casefile.Fixed(t, file, 4) {
 		differs[c[0]] = c[1:]
 	}
 	cases := casefile.Fixed(t, straightCases, straightFields)
@@ -478,15 +493,9 @@ func TestStraightCodeGrowsLinearlyForPsalm(t *testing.T) {
 		}
 	}
 	for name := range differs {
-		t.Errorf(errNoCase, straightPsalm, name, straightCases)
+		t.Errorf(errNoCase, file, name, straightCases)
 	}
-	eachGrowsLinearly(t, cases, forPsalm(), straightRepeats)
-}
-
-func TestStraightCodeGrowsLinearlyForProof(t *testing.T) {
-	cfg := analyzer.Configure(analyzer.MaxLevel)
-	cfg.EnableProofRules()
-	straightGrowsLinearly(t, straightCases, cfg, straightRepeats)
+	return cases
 }
 
 // TestLackingTemplateArgumentsGrowLinearly has many new objects that lack an argument in one

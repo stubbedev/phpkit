@@ -1,0 +1,164 @@
+package analyzer
+
+import (
+	"slices"
+	"strings"
+
+	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/token"
+	"github.com/stubbedev/phpkit/types"
+)
+
+// bodyNames are the names that the body of a lambda mentions, so that the lambda takes from
+// the scope it is made in only what it may use.
+type bodyNames struct {
+	variables []string
+	// whole holds the variables that are used for more than to name a member of them.
+	whole []string
+	// properties and methods hold the members that are named, of any object.
+	properties []string
+	methods    []string
+	// written holds the properties that are written, or a part of them.
+	written []string
+	// items holds the variables of which an item is written.
+	items []string
+	// open tells that the body may read variables it does not name.
+	open bool
+	// unnamed tells that the body reads a member that it does not name, and writesUnnamed
+	// that it writes one.
+	unnamed       bool
+	writesUnnamed bool
+	// object is the one that the last member was named of, and visit collects from a node.
+	object ast.Expr
+	visit  func(ast.Node) bool
+}
+
+// namesTaken collects the names in the body of a lambda, unless nothing is known that it
+// may take besides its variables. The caller gives them back with leaveNames.
+func (a *Analyzer) namesTaken(body ast.Node, s *scope) *bodyNames {
+	b := a.takeNames()
+	b.variables, b.whole, b.properties, b.methods = b.variables[:0], b.whole[:0], b.properties[:0], append(b.methods[:0], token.TextNone)
+	b.written, b.items = b.written[:0], b.items[:0]
+	b.open, b.unnamed, b.writesUnnamed = false, false, false
+	if s.vars.count(pathVariable) == 0 && s.references.live() == 0 {
+		return b
+	}
+	ast.Walk(body, b.visit)
+	b.variables, b.whole, b.properties = sortedNames(b.variables), sortedNames(b.whole), sortedNames(b.properties)
+	b.methods, b.written, b.items = sortedNames(b.methods), sortedNames(b.written), sortedNames(b.items)
+	return b
+}
+
+func sortedNames(names []string) []string {
+	slices.Sort(names)
+	return slices.Compact(names)
+}
+
+func (a *Analyzer) takeNames() *bodyNames {
+	if n := len(a.namesLeft); n > 0 {
+		b := a.namesLeft[n-1]
+		a.namesLeft = a.namesLeft[:n-1]
+		return b
+	}
+	b := &bodyNames{}
+	write := func(target ast.Expr) { b.writes(target, a) }
+	b.visit = func(n ast.Node) bool {
+		codex.WriteTargets(n, write)
+		b.mentions(n, a)
+		return true
+	}
+	return b
+}
+
+func (a *Analyzer) leaveNames(b *bodyNames) {
+	b.object = ast.Expr{}
+	a.namesLeft = append(a.namesLeft, b)
+}
+
+func (b *bodyNames) mentions(n ast.Node, a *Analyzer) {
+	b.open = b.open || a.opensScope(n)
+	switch n.Kind() {
+	case ast.KindVariable:
+		v := ast.Narrow[ast.Variable](n)
+		name := ast.VariableName(a.src.Text, v)
+		b.variables = append(b.variables, name)
+		if v.Expr() != b.object {
+			b.whole = append(b.whole, name)
+		}
+	case ast.KindPropertyFetch:
+		fetch := ast.Narrow[ast.PropertyFetch](n)
+		name, known := codex.PropertyName(fetch, a.src.Text)
+		b.properties, b.object, b.unnamed = append(b.properties, name), fetch.Object(), b.unnamed || !known
+	case ast.KindMethodCall:
+		call := ast.Narrow[ast.MethodCall](n)
+		name, known := codex.MemberName(call.Name(), a.src.Text)
+		b.methods, b.object, b.unnamed = append(b.methods, name), call.Object(), b.unnamed || !known
+	}
+}
+
+func (b *bodyNames) writes(target ast.Expr, a *Analyzer) {
+	if name, known, ok := a.writtenProperty(target); ok {
+		b.written, b.writesUnnamed = append(b.written, name), b.writesUnnamed || !known
+	} else if v, ok := dimRoot(target); ok && target.Kind() == ast.KindArrayDimFetch {
+		b.items = append(b.items, ast.VariableName(a.src.Text, v))
+	}
+}
+
+func among(names []string, name string) bool {
+	_, found := slices.BinarySearch(names, name)
+	return found
+}
+
+// anyMember tells whether the body may use a member of a variable that it does not name.
+func (b *bodyNames) anyMember(variable string) bool {
+	return b.open || b.unnamed || among(b.whole, variable)
+}
+
+// keepThis gives a lambda what is known of $this where it is made: of a property that may
+// change only where it runs at once and does not write the property itself.
+func (a *Analyzer) keepThis(s, from *scope, b *bodyNames, atOnce bool) {
+	outer, _ := from.get(token.TextThis)
+	inner, _ := s.get(token.TextThis)
+	if !types.Equal(outer.typ, inner.typ) {
+		return
+	}
+	a.keepGuards(s, from, token.TextThis, b)
+	if !a.fn.inClass {
+		return
+	}
+	atOnce = atOnce && a.strict&StrictCallees == 0 && !a.infersAsPsalm() && !b.writesUnnamed
+	kept := func(v variable, property string) {
+		if a.settledProperty(a.fn.class, v) || atOnce && !v.maybe && among(b.properties, property) && !among(b.written, property) {
+			s.put(v)
+		}
+	}
+	if !from.vars.manyPaths() || b.anyMember(token.TextThis) {
+		for _, v := range from.vars.of(pathVariable) {
+			if property, own := strings.CutPrefix(v.name, thisMember); own {
+				kept(*v, property)
+			}
+		}
+		return
+	}
+	for _, property := range b.properties {
+		a.keyBuf = append(append(a.keyBuf[:0], thisMember...), property...)
+		if at := from.findKey(a.keyBuf); at >= 0 && from.vars.at(at).path {
+			kept(*from.vars.at(at), property)
+		}
+	}
+}
+
+// keepGuards gives a lambda which methods an object is known to have, of those it may call.
+func (a *Analyzer) keepGuards(s, from *scope, object string, b *bodyNames) {
+	if b.anyMember(object) {
+		s.copyMethodGuards(from, object, object)
+		return
+	}
+	for _, method := range b.methods {
+		a.keyBuf = appendMethodGuard(a.keyBuf[:0], object, method)
+		if at := from.findKey(a.keyBuf); at >= 0 && from.vars.at(at).path {
+			s.narrowPath(from.vars.at(at).name, valued{})
+		}
+	}
+}

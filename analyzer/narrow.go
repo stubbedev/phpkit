@@ -38,6 +38,7 @@ const (
 	functionIsInfinite     = "is_infinite"
 	calledSuffix           = token.TextLeftParen + string(rune(token.CharRightParen))
 	existsSuffix           = string(rune(guardMark))
+	methodGuardBuffer      = 64
 	lateClassPath          = token.TextStatic + token.TextDoubleColon + token.TextClass
 	typeNameNull           = "NULL"
 	typeNameResource       = "resource"
@@ -2605,71 +2606,18 @@ func (a *Analyzer) holdsMethod(object, member ast.Expr, s *scope) {
 }
 
 func methodGuard(object, method string) string {
-	return object + pathSeparator + strings.ToLower(method) + existsSuffix
+	var keyBuf [methodGuardBuffer]byte
+	return string(appendMethodGuard(keyBuf[:0], object, method))
+}
+
+func appendMethodGuard(key []byte, object, method string) []byte {
+	return append(token.AppendLowerASCII(append(append(key, object...), pathSeparator...), method), existsSuffix...)
 }
 
 func guardsMethodOf(rest string) bool {
 	name, ok := strings.CutSuffix(rest, existsSuffix)
 	name, member := strings.CutPrefix(name, pathSeparator)
 	return ok && member && !strings.Contains(name, pathSeparator) && !strings.Contains(name, dimOpen)
-}
-
-// keepThis gives a lambda what is known of $this where it is made: of a property that may
-// change only where it runs at once and does not write the property itself.
-func (a *Analyzer) keepThis(s, from *scope, body ast.Node, atOnce bool) {
-	outer, _ := from.get(token.TextThis)
-	inner, _ := s.get(token.TextThis)
-	if !types.Equal(outer.typ, inner.typ) {
-		return
-	}
-	s.copyMethodGuards(from, token.TextThis, token.TextThis)
-	if !a.fn.inClass {
-		return
-	}
-	for _, v := range from.vars.of(pathVariable) {
-		if a.settledProperty(a.fn.class, *v) {
-			s.put(*v)
-		}
-	}
-	if atOnce && a.strict&StrictCallees == 0 && !a.infersAsPsalm() && from.vars.count(pathVariable) > 0 {
-		for _, path := range a.ownPropertiesLeft(body) {
-			if v, ok := from.get(path); ok && v.path && !v.maybe {
-				s.put(v)
-			}
-		}
-	}
-}
-
-// ownPropertiesLeft gives the paths of the properties of $this that body reads and writes
-// to no property of the same name.
-func (a *Analyzer) ownPropertiesLeft(body ast.Node) []string {
-	read, written, unknown := a.propertiesRead[:0], a.propertiesWrote[:0], false
-	ast.Walk(body, func(n ast.Node) bool {
-		codex.WriteTargets(n, func(target ast.Expr) {
-			if name, known, ok := a.writtenProperty(target); ok {
-				written, unknown = append(written, name), unknown || !known
-			}
-		})
-		if fetch, ok := ast.As[ast.PropertyFetch](n); ok && isThis(fetch.Object(), a.src.Text) {
-			if name, known := codex.PropertyName(fetch, a.src.Text); known {
-				read = append(read, name)
-			}
-		}
-		return !unknown
-	})
-	a.propertiesRead, a.propertiesWrote = read, written
-	if unknown {
-		return nil
-	}
-	slices.Sort(read)
-	slices.Sort(written)
-	paths := read[:0]
-	for _, name := range slices.Compact(read) {
-		if _, found := slices.BinarySearch(written, name); !found {
-			paths = append(paths, a.arena.Text(thisMember, name))
-		}
-	}
-	return paths
 }
 
 // writtenProperty gives the property that a write to target changes, or changes a part of.
@@ -2768,7 +2716,7 @@ func (a *Analyzer) methodGuarded(object ast.Expr, name string, s *scope) bool {
 	if !ok {
 		return false
 	}
-	a.keyBuf = append(token.AppendLowerASCII(append(append(a.keyBuf[:0], base...), pathSeparator...), name), existsSuffix...)
+	a.keyBuf = appendMethodGuard(a.keyBuf[:0], base, name)
 	return s.has(a.keyBuf)
 }
 

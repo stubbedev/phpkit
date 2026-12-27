@@ -254,7 +254,14 @@ func (s *scope) hold(name string, origin ast.Expr) {
 
 // forgetReading forgets every path that reads a name.
 func (s *scope) forgetReading(name string) {
-	s.forgetReached(name, func(key string) bool { return pathUnder(key, name) || indexedBy(key, name) })
+	reads := func(key string) bool { return pathUnder(key, name) || indexedBy(key, name) }
+	if name != token.TextThis || len(s.kept) > 0 || !s.vars.manyPaths() {
+		s.forgetReached(name, reads)
+		return
+	}
+	s.vars.dropThis(reads)
+	s.dropLinksReading(name, reads)
+	s.forgetRelated(reads)
 }
 
 func indexedBy(key, name string) bool {

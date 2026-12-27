@@ -83,3 +83,9 @@ definedwritten `<?php function f(int $n): void { /* repeated */ }` `$x@ = get_de
 definedpassed `<?php function g(array $a): void {} function f(int $n): void { /* repeated */ }` `$x@ = $n + @; g(get_defined_vars());` names 1 -
 outsidewrites `<?php function f(\Closure $f, int &$n): void { /* repeated */ }` `global $g@; $g@ = 1; $f();` names 1 -
 outsideitems `<?php /** @param array<string, int> $a */ function f(\Closure $f, array &$a): void { /* repeated */ }` `$a['k@'] = 1; $f();` names 1 -
+lambdasatonce `<?php class A { public ?int $p = null; public function f(array $a, A $o): void { /* repeated */ } }` `if ($this->p@ !== null) { $x@ = array_map(fn (int $i) => $this->p@ + $i, $a); }` evaluations 1 -
+lambdaslater `<?php class A { public ?int $p = null; public function f(array $a, A $o): void { /* repeated */ } }` `if ($this->p@ !== null) { $x@ = fn (int $i) => $this->p@ + $i; }` evaluations 1 -
+lambdasofanother `<?php class A { public ?int $p = null; public function f(array $a, A $o): void { /* repeated */ } }` `if ($o->p@ !== null) { $x@ = array_map(fn (int $i) => $o->p@ + $i, $a); }` evaluations 1 -
+lambdaswithreference `<?php class A { public ?int $p = null; public function f(array $a, A $o): void { $r = &$a['k']; /* repeated */ } }` `if ($this->p@ !== null) { $x@ = array_map(fn (int $i) => $this->p@ + $i, $a); }` evaluations 1 -
+lambdasofshared `<?php class A { public ?int $p = null; public function f(array $a, A $o): void { /* repeated */ } }` `$b@ = [1]; $r@ = &$b@['k']; $x@ = array_map(fn (int $i) => $b@ + [$i], $a);` evaluations 1 -
+closuresatonce `<?php class A { public ?int $p = null; public function f(array $a, A $o): void { /* repeated */ } }` `if ($this->p@ !== null) { $x@ = array_map(function (int $i) use ($o) { return $this->p@ + $i; }, $a); }` evaluations 1 names

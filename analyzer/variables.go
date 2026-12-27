@@ -65,6 +65,11 @@ type variableChunk struct {
 	fleeting bool
 	owners   int32
 	joined   *variableChunk
+	// free is what is left of the chunk without the paths of $this, once a scope that shares
+	// it dropped those: each lambda does, and the scope it is made in keeps them.
+	free *variableChunk
+	// thisless tells that no path of the chunk reads $this.
+	thisless bool
 }
 
 // chunkPool keeps the chunks no scope holds. Those from written on were held
@@ -86,7 +91,7 @@ func (p *chunkPool) take() *variableChunk {
 	}
 	c := p.spare[n-1]
 	p.spare, p.written = p.spare[:n-1], min(p.written, n-1)
-	c.held, c.settled, c.fleeting, c.owners = [numVariableSorts]uint8{}, false, false, 1
+	c.held, c.settled, c.fleeting, c.thisless, c.owners = [numVariableSorts]uint8{}, false, false, false, 1
 	return c
 }
 
@@ -109,8 +114,10 @@ func (p *chunkPool) wipe() {
 
 func (p *chunkPool) part(c *variableChunk) {
 	joined := c.joined
-	c.joined = nil
+	free := c.free
+	c.joined, c.free = nil, nil
 	p.leave(joined)
+	p.leave(free)
 }
 
 // join notes that c is joined with a chunk, unless c is written to again.
@@ -171,7 +178,7 @@ func (x *variables) doubt(at int) {
 func (x *variables) own(k int) *variableChunk {
 	c := x.chunks[k]
 	if c.owners == 1 {
-		c.settled, c.fleeting = false, false
+		c.settled, c.fleeting, c.thisless = false, false, false
 		x.pool.part(c)
 		return c
 	}
@@ -277,6 +284,49 @@ func (x *variables) drop(sort variableSort, dropped func(v *variable) bool) {
 			x.remove(i)
 		}
 	}
+}
+
+// dropThis drops the paths that read $this.
+func (x *variables) dropThis(reads func(key string) bool) {
+	for k, c := range x.chunks {
+		if c == nil || c.thisless || c.held[pathVariable] == 0 {
+			continue
+		}
+		if c.free == nil {
+			drop := uint8(0)
+			for left := c.held[pathVariable]; left != 0; left &= left - 1 {
+				x.pool.visited++
+				if off := bits.TrailingZeros8(left); reads(c.vars[off].name) {
+					drop |= 1 << off
+				}
+			}
+			if c.thisless = drop == 0; c.thisless {
+				continue
+			}
+			x.pool.copied++
+			free := x.pool.take()
+			free.thisless = true
+			free.vars, free.held = c.vars, c.held
+			for sort := range free.held {
+				free.held[sort] &^= drop
+			}
+			c.free = free
+		}
+		x.takeFree(k)
+	}
+}
+
+func (x *variables) takeFree(k int) {
+	c := x.chunks[k]
+	for dropped := c.held[anyVariable] &^ c.free.held[anyVariable]; dropped != 0; dropped &= dropped - 1 {
+		x.touch(k<<chunkBits | bits.TrailingZeros8(dropped))
+	}
+	for sort := range numVariableSorts {
+		x.counts[sort] -= int32(bits.OnesCount8(c.held[sort] &^ c.free.held[sort]))
+	}
+	c.free.owners++
+	x.chunks[k] = c.free
+	x.pool.leave(c)
 }
 
 // dropPathsAlike drops the paths, but for exclusions, of which y holds the same and
