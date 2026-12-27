@@ -71,3 +71,4 @@ itemproperties `<?php class A { public int $held = 0; } /** @param array<string,
 loopedproperties `<?php class A { public int $held = 0; } /** @param array<string, A> $a */ function f(array $a, int $n, A $q): void { foreach ($a as $o) { /* repeated */ } }` `$q->p@ = $n; $o->p@ = $n;` names 1 -
 crowdedproperties `<?php class A { public ?A $a = null; public int $held = 0; } function f(A $q, int $n): void { /* repeated */ }` `$o@ = new A; $o@->a = $q; $o@->held = $n;` names 1 -
 calledproperties `<?php class A { public ?A $a = null; public function m(): void { $this->a = null; } } function f(A $q): void { /* repeated */ }` `$o@ = new A; $o@->a = $q; $o@->m();` names 1 -
+unpackedproperties `<?php class A { public int $held = 0; } /** @param array<string, A> $a */ function f(array $a, int $n): void { /* repeated */ }` `['k@' => $o@] = $a; $o@->held = $n;` names 1 -

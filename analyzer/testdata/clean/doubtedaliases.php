@@ -58,6 +58,25 @@ function named(array $nodes, Node $o, string $property): void
     show($o->held === 1);
 }
 
+function unpacked(Node $o): void
+{
+    $a = ['x' => $o];
+    ['x' => $q] = $a;
+    $o->held = 1;
+    $q->held = 'new';
+    show($o->held === 1);
+}
+
+/** @param list<array{Node, int}> $rows */
+function unpackedRows(array $rows, Node $o): void
+{
+    $o->held = 1;
+    foreach ($rows as [$node]) {
+        $node->held = 'new';
+    }
+    show($o->held === 1);
+}
+
 function shifted(Node $o, Node $p): void
 {
     $a = [$o, $p];
@@ -166,6 +185,8 @@ Node::remember(new Node());
 copied(new Node());
 visited([$node], $node);
 named([$node], $node, 'held');
+unpacked(new Node());
+unpackedRows([[$node, 1]], $node);
 shifted(new Node(), new Node());
 spelled(new Node());
 called(new Node(), new Node());

@@ -196,7 +196,7 @@ func (s *scope) heldByArray(key string) bool {
 
 func (s *scope) readFromArray(key string) bool {
 	_, _, item := splitItem(key)
-	return item || s.holdsBinding(key, boundByForeach)
+	return item || s.holdsBinding(key, boundByForeach) || s.holdsBinding(key, boundByDestructuring)
 }
 
 // reachedByWrite tells which paths read the property that is written, on an object that

@@ -31,6 +31,7 @@ const (
 	boundByWrite binding = iota
 	boundByParameter
 	boundByForeach
+	boundByDestructuring
 	boundByTest
 	boundByPresence
 	boundByKeyTest
