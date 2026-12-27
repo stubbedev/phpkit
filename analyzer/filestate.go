@@ -19,6 +19,7 @@ func (a *Analyzer) leaveFile() {
 	wipe(&a.flow.asserted)
 	wipe(&a.flow.leaving)
 	wipe(&a.flow.catches)
+	wipe(&a.flow.clauses)
 	wipe(&a.flow.finals)
 	wipe(&a.flow.mixed.made)
 	a.references.wipe()

@@ -3212,6 +3212,7 @@ func (a *Analyzer) construct(n ast.New, k codex.Class, late types.Late, property
 	case late != types.Exact:
 		a.throwsAnything()
 	case hasCtor:
+		a.constructsAtMost(n, d, args)
 		a.constructorThrows(n, k, ctor, args)
 	}
 	var binds []bound
@@ -3578,7 +3579,7 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool
 	if d.ok && object.NumAtoms() == 1 && (runsExactly(d) || object.Instance()) {
 		t = a.yieldedReturn(m.Expr(), d, t)
 	}
-	a.mayThrow(s)
+	a.mayThrowAtMost(s, a.takeAtMost(m.ID()))
 	defer func() { a.flow.escaped = m.ID() }()
 	a.generatorCalled(m.Object(), object, name, s)
 	held := slices.Clone(s.setters)
@@ -4533,7 +4534,7 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 		t = a.exactReturn(c.Expr(), d, t)
 	}
 	if onThis {
-		a.mayThrow(s)
+		a.mayThrowAtMost(s, a.takeAtMost(c.ID()))
 		defer func() { a.flow.escaped = c.ID() }()
 		held := slices.Clone(s.setters)
 		a.calledOnThis(d, target.late == types.Static, s)

@@ -408,6 +408,7 @@ func (a *Analyzer) begin(in Input) {
 	a.calledAssigned = a.calledAssigned[:0]
 	a.hooks.noted = a.hooks.noted[:0]
 	a.flow.points, a.flow.anything, a.flow.noted = a.flow.points[:0], false, a.flow.noted[:0]
+	a.flow.clauses, a.flow.atMost = a.flow.clauses[:0], thrownAtMost{}
 	a.flow.evaluated, a.flow.replaced = a.flow.evaluated[:0], a.flow.replaced[:0]
 	a.flow.mixed.reset()
 	a.flow.doubts, a.flow.arrayObjects = false, false

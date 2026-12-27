@@ -1,6 +1,7 @@
 package codex
 
 import (
+	"slices"
 	"strings"
 	"sync"
 
@@ -155,4 +156,81 @@ func (c *Codebase) MethodReturnsOwnTemplate(method string) bool {
 	names := c.memberNames()
 	_, ok := names.generic[token.ToLowerASCII(method)]
 	return ok || names.supplying
+}
+
+type extendedKey struct{}
+
+// extended are the builtin classes that others are a subtype of, by their lower-case name,
+// and the names of parents that nothing declares, which may be aliases of builtin ones.
+type extended struct {
+	builtins map[string]struct{}
+	unknown  []string
+}
+
+// Extended tells whether a class that is not builtin is a subtype of the builtin one, and
+// so may have methods that run in place of the builtin ones.
+func (c *Codebase) Extended(builtin string) bool {
+	held := c.Derived(extendedKey{}, func() any { return c.extended() }).(*extended)
+	if _, ok := held.builtins[token.ToLowerASCII(builtin)]; ok {
+		return true
+	}
+	return slices.ContainsFunc(held.unknown, func(alias string) bool {
+		k, ok := c.Class(alias)
+		return ok && k.Extends(builtin)
+	})
+}
+
+func (c *Codebase) extended() *extended {
+	builtins := make(map[string]ClassLike, len(c.builtins.classes))
+	for class := range c.builtins.Classes() {
+		builtins[token.ToLowerASCII(class.Name())] = class
+	}
+	parents := map[string]string{}
+	declared := map[string]struct{}{}
+	for _, s := range c.files {
+		if s.file == nil {
+			continue
+		}
+		for class := range s.file.Classes() {
+			declared[token.ToLowerASCII(class.Name())] = struct{}{}
+			for name := range class.supertypes {
+				parents[token.ToLowerASCII(name)] = name
+			}
+		}
+	}
+	held := &extended{builtins: map[string]struct{}{}}
+	for key, name := range parents {
+		_, known := declared[key]
+		if class, ok := builtins[key]; ok {
+			held.add(class, builtins)
+		} else if !known {
+			held.unknown = append(held.unknown, name)
+		}
+	}
+	return held
+}
+
+func (e *extended) add(class ClassLike, builtins map[string]ClassLike) {
+	name := token.ToLowerASCII(class.Name())
+	if _, known := e.builtins[name]; known {
+		return
+	}
+	e.builtins[name] = struct{}{}
+	for parent := range class.supertypes {
+		if above, ok := builtins[token.ToLowerASCII(parent)]; ok {
+			e.add(above, builtins)
+		}
+	}
+}
+
+// supertypes gives the names of the parent and the interfaces a class is declared with.
+func (c ClassLike) supertypes(yield func(string) bool) {
+	if parent := c.Parent(); parent != token.TextNone && !yield(parent) {
+		return
+	}
+	for name := range c.Interfaces() {
+		if !yield(name) {
+			return
+		}
+	}
 }

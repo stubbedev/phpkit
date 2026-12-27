@@ -1,0 +1,8 @@
+# A builtin class, then whether a class of testdata/extended is a subtype of it.
+ReflectionProperty true
+Reflector true
+reflectionproperty true
+ReflectionClass false
+ArrayObject true
+ArrayIterator false
+Countable true

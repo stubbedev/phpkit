@@ -16,6 +16,9 @@ import (
 const (
 	containsCases = "contains.txt"
 	ancestorCases = "ancestors.txt"
+	extendedDir   = "testdata/extended"
+	extendedCases = "extended.txt"
+	errExtended   = "Extended(%s) = %t, want %s"
 	ancestorsDir  = "testdata/ancestors"
 	returnStart   = "/** @return "
 	returnEnd     = " */"
@@ -65,6 +68,15 @@ func TestAncestorsOfAnAliasBeginWithItsClass(t *testing.T) {
 	for _, c := range casefile.Fixed(t, ancestorCases, 2) {
 		if got := slices.Collect(cb.Ancestors(c[0])); !slices.Equal(got, strings.Fields(c[1])) {
 			t.Errorf(errAncestors, c[0], got, c[1])
+		}
+	}
+}
+
+func TestExtendedBuiltins(t *testing.T) {
+	cb, _ := codebase(t, extendedDir)
+	for _, c := range casefile.Fixed(t, extendedCases, 2) {
+		if got := cb.Extended(c[0]); got != casefile.Bool(t, c[1]) {
+			t.Errorf(errExtended, c[0], got, c[1])
 		}
 	}
 }

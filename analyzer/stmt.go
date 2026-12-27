@@ -767,11 +767,12 @@ func (a *Analyzer) try(t ast.Try, s *scope) {
 		a.flow.finallies++
 		a.enterFinal()
 	}
+	clauses := len(a.flow.clauses)
 	catching := a.enterTry(t, s)
 	body := a.clone(s)
 	a.block(t.Body().Stmts(), body)
 	states := body
-	clauses := len(a.flow.dead)
+	dead := len(a.flow.dead)
 	if catching {
 		states = a.leaveTry(t)
 	}
@@ -781,13 +782,13 @@ func (a *Analyzer) try(t ast.Try, s *scope) {
 		live = a.pile(nil, a.living(body))
 	}
 	for i, c := range t.Catches().All() {
-		branch := a.thrownFrom(s, body, states)
+		branch := a.thrownFrom(s, body, a.statesOf(clauses+i, states))
 		if !c.Var().IsNil() {
 			branch.set(ast.VariableName(a.src.Text, c.Var()), certain(a.caught(c)))
 			a.referenceAssigned(c.Var().Expr(), branch)
 			a.thisNamed(ast.VariableName(a.src.Text, c.Var()), useCaught, c.Var().Span())
 		}
-		if a.flow.dead[clauses+i] {
+		if a.flow.dead[dead+i] {
 			throws, left := a.openThrows(), len(a.flow.leaving)
 			a.block(c.Body().Stmts(), branch)
 			a.flow.leaving = a.flow.leaving[:left]
@@ -800,9 +801,10 @@ func (a *Analyzer) try(t ast.Try, s *scope) {
 		}
 		joined = a.pile(joined, branch)
 	}
-	a.flow.dead = a.flow.dead[:clauses]
+	a.flow.dead = a.flow.dead[:dead]
 	after := a.unpile(joined)
 	if catching {
+		a.leaveClauses(clauses)
 		a.release(states)
 	}
 	a.release(body)

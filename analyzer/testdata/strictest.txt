@@ -1,3 +1,9 @@
+catchstates.php:43:16 possibly-null-method-call method allowsNull() called on ReflectionType|null, which might be null
+catchstates.php:56:16 possibly-null-method-call method allowsNull() called on ReflectionType|null, which might be null
+catchstates.php:52:14 unread-variable variable $t is never read
+catchstates.php:72:27 possibly-invalid-argument argument $string of strtolower expects string, 'a'|null given
+catchstates.php:106:27 possibly-invalid-argument argument $string of strtolower expects string, 'a'|null given
+catchstates.php:119:27 invalid-argument argument $string of strtolower expects string, null given
 conditionaloverrides.php:25:5 incompatible-return-type Strictest\ConditionalOverrides\Files::read returns SplFileInfo, which the overridden ($type is class-string<T> ? T : mixed) does not cover
 conditionaloverrides.php:30:5 incompatible-return-type Strictest\ConditionalOverrides\Files::text returns string, which the overridden ($n is int ? string : int) does not cover
 conditionaloverrides.php:35:5 incompatible-return-type Strictest\ConditionalOverrides\Files::maybe returns int|null, which the overridden ($n is int ? string : int)|null does not cover

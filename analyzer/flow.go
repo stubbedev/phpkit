@@ -35,6 +35,8 @@ type flow struct {
 	unused       []ast.NodeID
 	unusedAt     int
 	catches      []catching
+	clauses      []clauseStates
+	atMost       thrownAtMost
 	base         covering
 	covers       []types.Type
 	dead         []bool
@@ -157,7 +159,7 @@ func (a *Analyzer) settle(e ast.Expr, s *scope) types.Type {
 		s.buffer(a.arithmetic(token.Plus, level, a.arena.IntLit(delta)))
 	}
 	if canThrow(e) && a.flow.escaped != e.ID() || !a.peeking() && a.catching() && a.propertyMayThrow(e, mark) {
-		a.mayThrow(s)
+		a.mayThrowAtMost(s, a.expressionThrowsAtMost(e, mark))
 	}
 	a.throwsAt(e, mark, s)
 	a.implicitCalls(e, mark, s)

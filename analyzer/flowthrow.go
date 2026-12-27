@@ -13,9 +13,10 @@ import (
 )
 
 type catching struct {
-	caught types.Type
-	scope  *scope
-	throws throwFrame
+	caught  types.Type
+	scope   *scope
+	throws  throwFrame
+	clauses clauseRange
 }
 
 type finalizing struct {
@@ -95,18 +96,28 @@ func (a *Analyzer) enterTry(t ast.Try, s *scope) bool {
 	if t.Catches().Len() == 0 {
 		return false
 	}
-	mark := len(a.typeBuf)
+	mark, clauses := len(a.typeBuf), len(a.flow.clauses)
 	for _, c := range t.Catches().All() {
+		clause := clauseStates{known: true}
+		from := len(a.typeBuf)
 		for _, name := range c.Types().All() {
-			if class, ok := a.className(name, s); ok {
-				a.typeBuf = append(a.typeBuf, a.arena.Named(class, types.Exact))
+			class, ok := a.className(name, s)
+			if !ok {
+				clause.known = false
+				continue
 			}
+			k, declared := a.classNamed(class)
+			clause.known = clause.known && declared
+			clause.builtin = clause.builtin || declared && a.cb.Builtin(k.Decl().File())
+			a.typeBuf = append(a.typeBuf, a.arena.Named(class, types.Exact))
 		}
+		clause.caught = a.arena.Union(a.typeBuf[from:]...)
+		a.flow.clauses = append(a.flow.clauses, clause)
 	}
 	states := a.fresh()
 	states.exited = true
 	caught := a.arena.Union(a.typeBuf[mark:]...)
-	a.flow.catches = append(a.flow.catches, catching{caught: caught, scope: states, throws: a.openThrows()})
+	a.flow.catches = append(a.flow.catches, catching{caught: caught, scope: states, throws: a.openThrows(), clauses: clauseRange{from: clauses, to: len(a.flow.clauses)}})
 	a.flow.covers = append(a.flow.covers, caught)
 	a.typeBuf = a.typeBuf[:mark]
 	return true
@@ -287,6 +298,7 @@ func (a *Analyzer) calledThrows(e ast.Expr, d declared, args []argument) {
 	if written.RestPlaceholder() {
 		return
 	}
+	a.throwsAtMost(e, d, args)
 	defer a.throwingWithin(e.ID())()
 	a.convertedRuns(d, args, e.Span())
 	a.handedThrows(d, args, e.Span())
@@ -829,13 +841,15 @@ func requiresAncestor(c codex.ClassLike) bool {
 	return false
 }
 
-func (a *Analyzer) mayThrow(s *scope) {
+func (a *Analyzer) mayThrow(s *scope) { a.mayThrowAtMost(s, thrownAtMost{}) }
+
+func (a *Analyzer) mayThrowAtMost(s *scope, thrown thrownAtMost) {
 	catches := len(a.flow.catches)
 	for i := len(a.flow.finals) - 1; i >= a.flow.base.finals && a.flow.finals[i].catches == catches; i-- {
 		a.absorb(a.flow.finals[i].scope, s)
 	}
 	if catches > a.flow.base.catches {
-		a.absorb(a.flow.catches[catches-1].scope, s)
+		a.reachCatches(a.flow.catches[catches-1], s, thrown)
 	}
 }
 
