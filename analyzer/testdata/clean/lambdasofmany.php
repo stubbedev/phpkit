@@ -73,4 +73,24 @@ class Holder
             array_map(fn (int $number) => \call_user_func([$this, 'added'], $number), $numbers),
         ];
     }
+    /** @return array<mixed> */
+    public function named(): array
+    {
+        $first = $this;
+        $second = $this;
+        $third = $second;
+        $fourth = $this;
+        $fifth = $this;
+        $sixth = $this;
+        $names = [$fourth, $fifth, $sixth];
+        if ($first->a === null || $this->b === null || $this->c === null || $this->d === null || $this->e === null || $this->f === null
+            || $this->g === null || $this->h === null || $this->i === null || $this->j === null || $this->k === null || $this->l === null
+            || $this->m === null || $this->n === null || $this->o === null || $this->p === null || $this->open === null) {
+            return $names;
+        }
+        return [
+            fn (): array => [$third->a = null, $first->a === null],
+            fn (): array => [$first->open = null, $third->open === null],
+        ];
+    }
 }

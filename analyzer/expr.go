@@ -3538,7 +3538,7 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 	defer a.leaveNames(names)
 	inner.exited, inner.watched = false, watchedCaptures{unlisted: true}
 	inner.shareReferences(nil)
-	inner.vars.drop(markedVariable, func(v *variable) bool { return isKeptKey(v.name) })
+	inner.dropKept()
 	inner.vars.conceal()
 	writesShared := false
 	if s.references.live() > 0 {
@@ -3561,7 +3561,7 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 		inner.unset(token.TextThis)
 		inner.forgetPath(lateClassPath)
 	case bound:
-		inner.set(token.TextThis, certain(this))
+		inner.setThis(certain(this), names)
 		a.keepThis(inner, s, names, atOnce)
 		a.keepAliases(inner, s, names)
 	}

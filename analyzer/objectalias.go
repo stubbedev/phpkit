@@ -121,6 +121,50 @@ func (s *scope) pushAliasesAround(key string) []objectAlias {
 	return edges
 }
 
+// pushAliasesReaching gives those of the aliases that name a variable that others lead to
+// through any aliases, or all of them where that is less to look at.
+func (s *scope) pushAliasesReaching(variable string, others []string) []objectAlias {
+	place, ok := s.vars.placeRead(variable)
+	if !ok {
+		return s.pushAliasesAround(variable)
+	}
+	marks := &s.vars.names.marks
+	mark, left := len(s.aliases.edges), int(marks.of(place).size)
+	var rootBuf [aliasBuffer]string
+	roots := append(rootBuf[:0], others...)
+	for i := 0; i < len(roots) && left > 0; i++ {
+		if roots[i] == variable {
+			continue
+		}
+		if around, read := s.vars.placeRead(roots[i]); read {
+			left -= int(marks.of(around).size)
+		}
+		if left <= 0 {
+			s.aliases.edges = s.aliases.edges[:mark]
+			return s.pushAliasesAround(variable)
+		}
+		reaching := len(s.aliases.edges)
+		for _, e := range s.pushAliasesAround(roots[i]) {
+			for _, side := range [...]string{e.side, e.other} {
+				root, rest := splitLabel(side)
+				if rest != token.TextNone && !within(rest) {
+					root = side
+				}
+				if root == variable {
+					s.aliases.edges[reaching] = e
+					reaching++
+				} else if !slices.Contains(roots, root) {
+					roots = append(roots, root)
+				}
+			}
+		}
+		s.aliases.edges = s.aliases.edges[:reaching]
+	}
+	edges := s.aliases.edges[mark:]
+	slices.SortFunc(edges, func(x, y objectAlias) int { return x.at - y.at })
+	return edges
+}
+
 func (s *scope) popAliases(edges []objectAlias) { s.aliases.edges = popped(s.aliases.edges, edges) }
 
 func aliasTrustOf(v variable) aliasTrust {
@@ -469,7 +513,12 @@ func replacedBy(keys []string) func(side string) bool {
 }
 
 func (s *scope) replacing(key string, replace func()) {
-	edges := s.pushAliasesAround(key)
+	s.replacingAmong(s.pushAliasesAround(key), key, replace)
+}
+
+// replacingAmong replaces a key of which the edges are the aliases that matter, and gives
+// those back.
+func (s *scope) replacingAmong(edges []objectAlias, key string, replace func()) {
 	replace()
 	if len(edges) > 0 {
 		s.reconnectObjects(edges, replacedBy([]string{key}))

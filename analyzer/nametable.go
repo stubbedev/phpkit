@@ -184,6 +184,8 @@ type nameTable struct {
 	untraced bool
 	// exposed is set once code outside of the body may refer to a variable.
 	exposed bool
+	// kept is set once a scope holds what a reference that code outside keeps was written.
+	kept bool
 }
 
 func newNameTable() *nameTable {
@@ -205,7 +207,7 @@ func (t *nameTable) reset() {
 	t.statics, t.telling = t.statics[:0], t.telling[:0]
 	t.members.reset()
 	t.untold = t.untold[:0]
-	t.indexed, t.placed, t.untraced, t.exposed = 0, 0, false, false
+	t.indexed, t.placed, t.untraced, t.exposed, t.kept = 0, 0, false, false, false
 }
 
 // labelledKey gives the name of a path under a label, which holds until the next one is built.

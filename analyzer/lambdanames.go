@@ -149,6 +149,18 @@ func (a *Analyzer) keepThis(s, from *scope, b *bodyNames, atOnce bool) {
 	}
 }
 
+// setThis gives $this of a lambda that holds all of the scope it is made in. The other names
+// of what $this was stay linked where the body can tell.
+func (s *scope) setThis(t valued, b *bodyNames) {
+	if b.open || !s.vars.manyPaths() || s.vars.count(markedVariable) == 0 {
+		s.set(token.TextThis, t)
+		return
+	}
+	s.variableWritten(token.TextThis)
+	s.doubtItems(token.TextThis)
+	s.replacingAmong(s.pushAliasesReaching(token.TextThis, b.variables), token.TextThis, func() { s.setVariable(token.TextThis, t) })
+}
+
 // keepAliases gives a lambda which of its variables are of one object where it is made, as
 // they stay so when it runs.
 func (a *Analyzer) keepAliases(s, from *scope, b *bodyNames) {

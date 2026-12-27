@@ -45,7 +45,13 @@ var bindsVariables = map[string]bool{
 func isKeptKey(name string) bool { return strings.HasPrefix(name, keptKey) }
 
 func (s *scope) holdsKept() bool {
-	return s.vars.any(markedVariable, func(v *variable) bool { return isKeptKey(v.name) })
+	return s.vars.names.kept && s.vars.any(markedVariable, func(v *variable) bool { return isKeptKey(v.name) })
+}
+
+func (s *scope) dropKept() {
+	if s.vars.names.kept {
+		s.vars.drop(markedVariable, func(v *variable) bool { return isKeptKey(v.name) })
+	}
 }
 
 func (a *Analyzer) referencesKept(d declared, args []argument, s *scope) {
@@ -153,6 +159,7 @@ func (a *Analyzer) keep(lent ast.Expr, written valued, d declared, s *scope) {
 func (a *Analyzer) anyWritten() valued { return documented(a.arena.Mixed(types.MixedAny)) }
 
 func (s *scope) keepReference(name string, written valued) {
+	s.vars.names.kept = true
 	s.put(variable{name: s.arena.Text(keptKey, name), valued: written, path: true})
 }
 
