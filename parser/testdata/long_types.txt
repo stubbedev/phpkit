@@ -1,0 +1,13 @@
+# type class text message: /* classes */ stands for the class repeated more often than members are compared one by one, @ for its number
+"A/* classes */|A" "|C@" "A" "type 'A' is redundant with type 'A'"
+"A/* classes */|a" "|C@" "a" "type 'a' is redundant with type 'A'"
+"int/* classes */|INT" "|C@" "INT" "type 'INT' is redundant with type 'int'"
+"object/* classes */" "|C@" "C0" "type 'C0' is redundant with type 'object'"
+"A/* classes */|object" "|C@" "object" "type 'object' is redundant with type 'A'"
+"bool/* classes */|false" "|C@" "false" "type 'false' is redundant with type 'bool'"
+"(A&B)/* classes */|A" "|C@" "A" "type 'A' is redundant with type '(A&B)'"
+"A/* classes */|(A&B)" "|C@" "(A&B)" "type '(A&B)' is redundant with type 'A'"
+"A|(B&D)/* classes */|D|A" "|C@" "D" "type 'D' is redundant with type '(B&D)'"
+"(A&B)/* classes */|(B&A)" "|C@" "(B&A)" "type '(B&A)' is redundant with type '(A&B)'"
+"A/* classes */&a" "&C@" "a" "type 'a' is redundant with type 'A'"
+"A/* classes */&int" "&C@" "int" "type 'int' cannot be part of an intersection type"

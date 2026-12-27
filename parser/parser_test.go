@@ -35,6 +35,7 @@ const (
 	versionedSyntaxCases     = "versioned_syntax.txt"
 	removedSyntaxCases       = "removed_syntax.txt"
 	compileErrorCases        = "compile_errors.txt"
+	longTypeCases            = "long_types.txt"
 	lexicalErrorCases        = "lexical_errors.txt"
 	namesOn74Cases           = "names_on_74.txt"
 	nestedDestructuringCases = "nested_destructuring.txt"
@@ -55,6 +56,12 @@ const (
 	subclassHeader = classHeader + " extends B"
 	methodStart    = " {\n    public function m() {\n        "
 	methodEnd      = "\n    }\n}\n"
+
+	longTypeStart   = "<?php function f("
+	longTypeEnd     = " $x) {}"
+	longTypeClasses = "/* classes */"
+	longTypeNumber  = "@"
+	longTypeLength  = 40
 
 	diagnosticFormat    = "%d-%d %s"
 	diagnosticSeparator = "; "
@@ -808,6 +815,21 @@ func TestCompileErrorsAreReportedWhereTheyAre(t *testing.T) {
 			t.Errorf(errSourceGot, src, errs)
 		}
 		checkTree(t, src, token.Latest)
+	}
+}
+
+func TestRedundantMembersOfLongTypesAreReported(t *testing.T) {
+	for _, c := range casefile.Fixed(t, longTypeCases, 4) {
+		typ, class, text, message := c[0], c[1], c[2], c[3]
+		var classes strings.Builder
+		for i := range longTypeLength {
+			classes.WriteString(strings.Replace(class, longTypeNumber, strconv.Itoa(i), 1))
+		}
+		src := longTypeStart + strings.Replace(typ, longTypeClasses, classes.String(), 1) + longTypeEnd
+		errs := mustParse(t, src, token.Latest).Errors
+		if len(errs) == 0 || errs[0].Text(src) != text || errs[0].Message != message {
+			t.Errorf(errSourceGot, src, errs)
+		}
 	}
 }
 
