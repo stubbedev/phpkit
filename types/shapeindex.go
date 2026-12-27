@@ -38,6 +38,7 @@ type shapeIndex struct {
 	found    []ID
 	added    uint32
 	surveys  uint32
+	passed   int
 }
 
 type postings struct{ last, count int32 }
@@ -133,15 +134,26 @@ func (x *shapeIndex) post(at uint64, id ID) {
 	x.heads[at] = postings{last: int32(len(x.postings) - 1), count: head.count + 1}
 }
 
+// find lists the held shapes posted there and forgets the others, which joining
+// the same shape again and again would leave behind.
 func (x *shapeIndex) find(at uint64) {
 	head, posted := x.heads[at]
 	if !posted {
 		return
 	}
+	kept := postings{last: unposted}
+	last := &kept.last
+	x.passed += int(head.count)
 	for i := head.last; i != unposted; i = x.postings[i].next {
 		if id := x.postings[i].id; x.holds(id) {
 			x.found = append(x.found, id)
+			*last, last = i, &x.postings[i].next
+			kept.count++
 		}
+	}
+	if kept.count < head.count {
+		*last = unposted
+		x.heads[at] = kept
 	}
 }
 
@@ -157,6 +169,7 @@ func (x *shapeIndex) candidates(a *Arena, id ID) ([]ID, bool) {
 	if !o.sealed {
 		return nil, false
 	}
+	defer func(before int) { a.passed += x.passed - before }(x.passed)
 	items := a.list(a.nodes[id])
 	x.found = x.found[:0]
 	for _, open := range x.open {
