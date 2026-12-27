@@ -582,7 +582,7 @@ func (a *Analyzer) hookWrites(d declared, hook hookKind) {
 	}
 	ran := a.hookRan(hook.of(d.member))
 	if a.forgetsRan() {
-		a.anyImplicitly(!d.receiver.Instance() && overridable(d.look) || !ran.onlyReads)
+		a.anyImplicitly(!d.receiver.Instance() && overridable(d.look) || !ran.plainly)
 	}
 	if a.forgetsAliases() {
 		return
@@ -592,8 +592,9 @@ func (a *Analyzer) hookWrites(d declared, hook hookKind) {
 
 // ranHook is what running the body of a hook does.
 type ranHook struct {
-	onlyReads bool
-	writes    []string
+	// plainly tells that it only reads, and asks no value for more than what it is.
+	plainly bool
+	writes  []string
 }
 
 func (a *Analyzer) hookRan(hook codex.Code) ranHook {
@@ -604,7 +605,7 @@ func (a *Analyzer) hookRan(hook codex.Code) ranHook {
 	if a.readable(hook.File()) {
 		in := a.fileInput(hook.File())
 		body := bodyOf(in, hook)
-		ran.onlyReads = codex.OnlyReadsIn(body, in.Src)
+		ran.plainly = codex.OnlyReadsIn(body, in.Src) && !codex.AsksValuesIn(body, in.Src) && !a.hookConverts(hook)
 		codex.WalkOwnCode(body, func(n ast.Node) bool {
 			codex.WriteTargets(n, func(target ast.Expr) {
 				if state := codex.StateOf(target, token.TextThis, in.Src); state.Written == codex.WritesThis && state.Property != hook.Name() {
@@ -616,6 +617,12 @@ func (a *Analyzer) hookRan(hook codex.Code) ranHook {
 	}
 	a.ranHooks[hook] = ran
 	return ran
+}
+
+// hookConverts tells whether PHP makes a string of an object that a hook gives, as it does
+// where the file does not declare strict types.
+func (a *Analyzer) hookConverts(hook codex.Code) bool {
+	return !hook.File().StrictTypes() && a.anyOf(a.arena.Import(hook.Type()), isString)
 }
 
 // convertedWhole follows what a function calls that converts a value and, if it goes

@@ -747,6 +747,17 @@ func changesState(n ast.Node, src string) bool {
 	return changed
 }
 
+// AsksValuesIn tells whether code does something to a value that makes PHP call a method if
+// the value is an object.
+func AsksValuesIn(body ast.Node, src string) bool {
+	asks := false
+	WalkOwnCode(body, func(n ast.Node) bool {
+		asks = asks || asksValue(n, src)
+		return !asks
+	})
+	return asks
+}
+
 // asksValue tells whether code compares, writes out, looks into or converts a value.
 func asksValue(n ast.Node, src string) bool {
 	switch n.Kind() {
