@@ -36,3 +36,11 @@ class Widened extends Counted implements Texts
         echo $count;
     }
 }
+
+class Untyped extends Widened
+{
+    public function count($count): void
+    {
+        echo $count;
+    }
+}
