@@ -44,9 +44,6 @@ func (a *Analyzer) calledOnThis(d declared, late bool, s *scope) {
 		return
 	}
 	exactly := !late || runsExactly(d)
-	if a.fn.exit != nil && d.member.Body()&codex.WritesThis != 0 {
-		a.writes = append(a.writes, token.TextThis)
-	}
 	known := true
 	if a.fn.inClass && d.member.Flags()&symbols.Static == 0 {
 		known = a.thisWritten(d, exactly, s)
@@ -73,7 +70,7 @@ func (a *Analyzer) calledExitOf(d declared, exactly bool) calledExit {
 	}
 	c := a.classScan()
 	m, ok := c.declaredMethod(d.member)
-	if !ok || !c.walkedBefore(m, a.walking.current) {
+	if !ok || !c.walkedBefore(m, a.walking.current) || a.assignsNothing(d.class, d.look) {
 		return calledExit{}
 	}
 	return a.walkOf(m)

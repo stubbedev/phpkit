@@ -3010,6 +3010,956 @@ callables.php:36:5 unread-variable variable $written is never read
 callables.php:50:9 unread-variable variable $seen is never read
 callables.php:53:9 unread-variable variable $ran is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+11:9 $this => $this(CalledAssigns\Base)
+11:9 $this->left => int|null
+11:23 1 => 1
+11:9 $this->left = 1 => 1
+11:9 scope $this: $this(CalledAssigns\Base)
+19:9 $this => $this(CalledAssigns\InTrait)
+19:9 $this->x => int|null
+19:20 1 => 1
+19:9 $this->x = 1 => 1
+19:9 scope $this: $this(CalledAssigns\InTrait)
+23:16 enforced ?int &$into
+25:13 1 => 1
+25:5 $into = 1 => 1
+25:5 scope $into: int|null
+28:17 enforced Lets $to
+30:5 $to => CalledAssigns\Lets
+30:5 $to->x => int|null
+30:14 1 => 1
+30:5 $to->x = 1 => 1
+30:5 scope $to: CalledAssigns\Lets
+34:15 enforced mixed $value
+36:9 $value => mixed
+36:20 null => null
+36:9 $value === null => bool
+37:15 new \LogicException() => LogicException
+37:9 throw new \LogicException() => never
+37:9 scope $value: null
+36:26 scope $value: null
+36:5 scope $value: mixed
+47:9 $this => $this(CalledAssigns\Through)
+47:9 $this->x => int|null
+47:20 1 => 1
+47:9 $this->x = 1 => 1
+47:9 scope $this: $this(CalledAssigns\Through)
+52:9 $this => $this(CalledAssigns\Through)
+52:9 $this->direct() => void
+52:9 enforced $this->direct()
+52:9 scope $this: $this(CalledAssigns\Through)
+57:9 $this => $this(CalledAssigns\Through)
+57:9 $this->x => int|null
+57:20 null => null
+57:9 $this->x = null => null
+57:9 scope $this: $this(CalledAssigns\Through)
+58:9 $this => $this(CalledAssigns\Through)
+58:9 $this->assigns() => void
+58:9 enforced $this->assigns()
+58:9 scope $this: $this(CalledAssigns\Through)
+58:9 paths $this->x: null
+60:16 $this => $this(CalledAssigns\Through)
+60:16 $this->x => 1
+60:9 scope $this: $this(CalledAssigns\Through)
+60:9 paths $this->x: 1
+70:9 $this => $this(CalledAssigns\ThroughSelf)
+70:9 $this->x => int|null
+70:20 1 => 1
+70:9 $this->x = 1 => 1
+70:9 scope $this: $this(CalledAssigns\ThroughSelf)
+75:9 self::direct() => void
+75:9 enforced self::direct()
+75:9 scope $this: $this(CalledAssigns\ThroughSelf)
+80:9 $this => $this(CalledAssigns\ThroughSelf)
+80:9 $this->x => int|null
+80:20 null => null
+80:9 $this->x = null => null
+80:9 scope $this: $this(CalledAssigns\ThroughSelf)
+81:9 $this => $this(CalledAssigns\ThroughSelf)
+81:9 $this->assigns() => void
+81:9 enforced $this->assigns()
+81:9 scope $this: $this(CalledAssigns\ThroughSelf)
+81:9 paths $this->x: null
+83:16 $this => $this(CalledAssigns\ThroughSelf)
+83:16 $this->x => 1
+83:9 scope $this: $this(CalledAssigns\ThroughSelf)
+83:9 paths $this->x: 1
+93:9 $this => $this(CalledAssigns\ThroughStatic)
+93:9 $this->x => int|null
+93:20 1 => 1
+93:9 $this->x = 1 => 1
+93:9 scope $this: $this(CalledAssigns\ThroughStatic)
+98:9 static::direct() => void
+98:9 enforced static::direct()
+98:9 scope $this: $this(CalledAssigns\ThroughStatic)
+103:9 $this => $this(CalledAssigns\ThroughStatic)
+103:9 $this->x => int|null
+103:20 null => null
+103:9 $this->x = null => null
+103:9 scope $this: $this(CalledAssigns\ThroughStatic)
+104:9 $this => $this(CalledAssigns\ThroughStatic)
+104:9 $this->assigns() => void
+104:9 enforced $this->assigns()
+104:9 scope $this: $this(CalledAssigns\ThroughStatic)
+104:9 paths $this->x: null
+106:16 $this => $this(CalledAssigns\ThroughStatic)
+106:16 $this->x => int|null
+106:16 enforced $this->x
+106:9 scope $this: $this(CalledAssigns\ThroughStatic)
+116:9 $this => $this(CalledAssigns\ThroughObject)
+116:9 $this->x => int|null
+116:20 1 => 1
+116:9 $this->x = 1 => 1
+116:9 scope $this: $this(CalledAssigns\ThroughObject)
+121:9 $this => $this(CalledAssigns\ThroughObject)
+121:9 $this::direct() => void
+121:9 enforced $this::direct()
+121:9 scope $this: $this(CalledAssigns\ThroughObject)
+126:9 $this => $this(CalledAssigns\ThroughObject)
+126:9 $this->x => int|null
+126:20 null => null
+126:9 $this->x = null => null
+126:9 scope $this: $this(CalledAssigns\ThroughObject)
+127:9 $this => $this(CalledAssigns\ThroughObject)
+127:9 $this->assigns() => void
+127:9 enforced $this->assigns()
+127:9 scope $this: $this(CalledAssigns\ThroughObject)
+127:9 paths $this->x: null
+129:16 $this => $this(CalledAssigns\ThroughObject)
+129:16 $this->x => int|null
+129:16 enforced $this->x
+129:9 scope $this: $this(CalledAssigns\ThroughObject)
+139:9 $this => $this(CalledAssigns\ThroughNullsafe)
+139:9 $this->x => int|null
+139:20 1 => 1
+139:9 $this->x = 1 => 1
+139:9 scope $this: $this(CalledAssigns\ThroughNullsafe)
+144:9 $this => $this(CalledAssigns\ThroughNullsafe)
+144:9 $this?->direct() => void
+144:9 enforced $this?->direct()
+144:9 scope $this: $this(CalledAssigns\ThroughNullsafe)
+149:9 $this => $this(CalledAssigns\ThroughNullsafe)
+149:9 $this->x => int|null
+149:20 null => null
+149:9 $this->x = null => null
+149:9 scope $this: $this(CalledAssigns\ThroughNullsafe)
+150:9 $this => $this(CalledAssigns\ThroughNullsafe)
+150:9 $this->assigns() => void
+150:9 enforced $this->assigns()
+150:9 scope $this: $this(CalledAssigns\ThroughNullsafe)
+150:9 paths $this->x: null
+152:16 $this => $this(CalledAssigns\ThroughNullsafe)
+152:16 $this->x => 1
+152:9 scope $this: $this(CalledAssigns\ThroughNullsafe)
+152:9 paths $this->x: 1
+162:9 $this => $this(CalledAssigns\ThroughClassName)
+162:9 $this->x => int|null
+162:20 1 => 1
+162:9 $this->x = 1 => 1
+162:9 scope $this: $this(CalledAssigns\ThroughClassName)
+167:9 ThroughClassName::direct() => void
+167:9 enforced ThroughClassName::direct()
+167:9 scope $this: $this(CalledAssigns\ThroughClassName)
+172:9 $this => $this(CalledAssigns\ThroughClassName)
+172:9 $this->x => int|null
+172:20 null => null
+172:9 $this->x = null => null
+172:9 scope $this: $this(CalledAssigns\ThroughClassName)
+173:9 $this => $this(CalledAssigns\ThroughClassName)
+173:9 $this->assigns() => void
+173:9 enforced $this->assigns()
+173:9 scope $this: $this(CalledAssigns\ThroughClassName)
+173:9 paths $this->x: null
+175:16 $this => $this(CalledAssigns\ThroughClassName)
+175:16 $this->x => 1
+175:9 scope $this: $this(CalledAssigns\ThroughClassName)
+175:9 paths $this->x: 1
+185:9 $this => $this(CalledAssigns\ThroughQuotedName)
+185:9 $this->x => int|null
+185:20 1 => 1
+185:9 $this->x = 1 => 1
+185:9 scope $this: $this(CalledAssigns\ThroughQuotedName)
+190:9 $this => $this(CalledAssigns\ThroughQuotedName)
+190:17 'direct' => 'direct'
+190:9 $this->{'direct'}() => void
+190:9 enforced $this->{'direct'}()
+190:9 scope $this: $this(CalledAssigns\ThroughQuotedName)
+195:9 $this => $this(CalledAssigns\ThroughQuotedName)
+195:9 $this->x => int|null
+195:20 null => null
+195:9 $this->x = null => null
+195:9 scope $this: $this(CalledAssigns\ThroughQuotedName)
+196:9 $this => $this(CalledAssigns\ThroughQuotedName)
+196:9 $this->assigns() => void
+196:9 enforced $this->assigns()
+196:9 scope $this: $this(CalledAssigns\ThroughQuotedName)
+196:9 paths $this->x: null
+198:16 $this => $this(CalledAssigns\ThroughQuotedName)
+198:16 $this->x => int|null
+198:16 enforced $this->x
+198:9 scope $this: $this(CalledAssigns\ThroughQuotedName)
+208:9 parent::leave() => void
+208:9 enforced parent::leave()
+208:9 scope $this: $this(CalledAssigns\ThroughParent)
+213:9 $this => $this(CalledAssigns\ThroughParent)
+213:9 $this->left => int|null
+213:23 null => null
+213:9 $this->left = null => null
+213:9 scope $this: $this(CalledAssigns\ThroughParent)
+214:9 $this => $this(CalledAssigns\ThroughParent)
+214:9 $this->assigns() => void
+214:9 enforced $this->assigns()
+214:9 scope $this: $this(CalledAssigns\ThroughParent)
+214:9 paths $this->left: null
+216:16 $this => $this(CalledAssigns\ThroughParent)
+216:16 $this->left => int|null
+216:16 enforced $this->left
+216:9 scope $this: $this(CalledAssigns\ThroughParent)
+226:9 $this => $this(CalledAssigns\ThroughClosure)
+226:9 $this->x => int|null
+226:20 1 => 1
+226:9 $this->x = 1 => 1
+226:9 scope $this: $this(CalledAssigns\ThroughClosure)
+231:14 0 => 0
+231:9 $n = 0 => 0
+231:9 scope $this: $this(CalledAssigns\ThroughClosure)
+232:20 enforced int &$n
+233:13 $this => $this(CalledAssigns\ThroughClosure)
+233:13 $this->direct() => void
+233:13 enforced $this->direct()
+233:13 scope $this: $this(CalledAssigns\ThroughClosure), $n: int
+232:10 function (int &$n): void {
+            $this->direct();
+        } => Closure(int &$n): void
+234:12 $n => 0
+232:9 (function (int &$n): void {
+            $this->direct();
+        })($n) => void
+232:9 scope $this: $this(CalledAssigns\ThroughClosure), $n: 0
+239:9 $this => $this(CalledAssigns\ThroughClosure)
+239:9 $this->x => int|null
+239:20 null => null
+239:9 $this->x = null => null
+239:9 scope $this: $this(CalledAssigns\ThroughClosure)
+240:9 $this => $this(CalledAssigns\ThroughClosure)
+240:9 $this->assigns() => void
+240:9 enforced $this->assigns()
+240:9 scope $this: $this(CalledAssigns\ThroughClosure)
+240:9 paths $this->x: null
+242:16 $this => $this(CalledAssigns\ThroughClosure)
+242:16 $this->x => int|null
+242:16 enforced $this->x
+242:9 scope $this: $this(CalledAssigns\ThroughClosure)
+252:14 0 => 0
+252:9 $n = 0 => 0
+252:9 scope $this: $this(CalledAssigns\InClosure)
+253:20 enforced int &$n
+254:13 $this => $this(CalledAssigns\InClosure)
+254:13 $this->x => int|null
+254:24 1 => 1
+254:13 $this->x = 1 => 1
+254:13 scope $this: $this(CalledAssigns\InClosure), $n: int
+253:10 function (int &$n): void {
+            $this->x = 1;
+        } => Closure(int &$n): void
+255:12 $n => 0
+253:9 (function (int &$n): void {
+            $this->x = 1;
+        })($n) => void
+253:9 scope $this: $this(CalledAssigns\InClosure), $n: 0
+260:9 $this => $this(CalledAssigns\InClosure)
+260:9 $this->x => int|null
+260:20 null => null
+260:9 $this->x = null => null
+260:9 scope $this: $this(CalledAssigns\InClosure)
+261:9 $this => $this(CalledAssigns\InClosure)
+261:9 $this->assigns() => void
+261:9 enforced $this->assigns()
+261:9 scope $this: $this(CalledAssigns\InClosure)
+261:9 paths $this->x: null
+263:16 $this => $this(CalledAssigns\InClosure)
+263:16 $this->x => int|null
+263:16 enforced $this->x
+263:9 scope $this: $this(CalledAssigns\InClosure)
+274:13 $this => $this(CalledAssigns\InPlainClosure)
+274:13 $this->x => int|null
+274:24 1 => 1
+274:13 $this->x = 1 => 1
+274:13 scope $this: $this(CalledAssigns\InPlainClosure)
+273:10 function (): void {
+            $this->x = 1;
+        } => Closure(): void
+273:9 (function (): void {
+            $this->x = 1;
+        })() => void
+273:9 scope $this: $this(CalledAssigns\InPlainClosure)
+280:9 $this => $this(CalledAssigns\InPlainClosure)
+280:9 $this->x => int|null
+280:20 null => null
+280:9 $this->x = null => null
+280:9 scope $this: $this(CalledAssigns\InPlainClosure)
+281:9 $this => $this(CalledAssigns\InPlainClosure)
+281:9 $this->assigns() => void
+281:9 enforced $this->assigns()
+281:9 scope $this: $this(CalledAssigns\InPlainClosure)
+281:9 paths $this->x: null
+283:16 $this => $this(CalledAssigns\InPlainClosure)
+283:16 $this->x => int|null
+283:16 enforced $this->x
+283:9 scope $this: $this(CalledAssigns\InPlainClosure)
+293:16 $_GET => array<mixed>
+293:22 'name' => 'name'
+293:16 $_GET['name'] => mixed
+293:9 scope $this: $this(CalledAssigns\DynamicName)
+298:17 $this => $this(CalledAssigns\DynamicName)
+298:17 $this->name() => string
+298:17 enforced $this->name()
+298:9 $name = $this->name() => string
+298:9 scope $this: $this(CalledAssigns\DynamicName)
+299:9 $this => $this(CalledAssigns\DynamicName)
+299:16 $name => string
+299:24 1 => 1
+299:9 $this->$name = 1 => 1
+299:9 scope $this: $this(CalledAssigns\DynamicName), $name: string
+304:9 $this => $this(CalledAssigns\DynamicName)
+304:9 $this->x => int|null
+304:20 null => null
+304:9 $this->x = null => null
+304:9 scope $this: $this(CalledAssigns\DynamicName)
+305:9 $this => $this(CalledAssigns\DynamicName)
+305:9 $this->assigns() => void
+305:9 enforced $this->assigns()
+305:9 scope $this: $this(CalledAssigns\DynamicName)
+305:9 paths $this->x: null
+307:16 $this => $this(CalledAssigns\DynamicName)
+307:16 $this->x => int|null
+307:16 enforced $this->x
+307:9 scope $this: $this(CalledAssigns\DynamicName)
+317:9 $this => $this(CalledAssigns\QuotedName)
+317:17 'x' => 'x'
+317:9 $this->{'x'} => int|null
+317:24 1 => 1
+317:9 $this->{'x'} = 1 => 1
+317:9 scope $this: $this(CalledAssigns\QuotedName)
+322:9 $this => $this(CalledAssigns\QuotedName)
+322:9 $this->x => int|null
+322:20 null => null
+322:9 $this->x = null => null
+322:9 scope $this: $this(CalledAssigns\QuotedName)
+323:9 $this => $this(CalledAssigns\QuotedName)
+323:9 $this->assigns() => void
+323:9 enforced $this->assigns()
+323:9 scope $this: $this(CalledAssigns\QuotedName)
+323:9 paths $this->x: null
+325:16 $this => $this(CalledAssigns\QuotedName)
+325:16 $this->x => int|null
+325:16 enforced $this->x
+325:9 scope $this: $this(CalledAssigns\QuotedName)
+335:17 'x' => 'x'
+335:9 $name = 'x' => 'x'
+335:9 scope $this: $this(CalledAssigns\KnownName)
+336:9 $this => $this(CalledAssigns\KnownName)
+336:16 $name => 'x'
+336:9 $this->$name => int|null
+336:24 1 => 1
+336:9 $this->$name = 1 => 1
+336:9 scope $this: $this(CalledAssigns\KnownName), $name: 'x'
+341:9 $this => $this(CalledAssigns\KnownName)
+341:9 $this->x => int|null
+341:20 null => null
+341:9 $this->x = null => null
+341:9 scope $this: $this(CalledAssigns\KnownName)
+342:9 $this => $this(CalledAssigns\KnownName)
+342:9 $this->assigns() => void
+342:9 enforced $this->assigns()
+342:9 scope $this: $this(CalledAssigns\KnownName)
+342:9 paths $this->x: null
+344:16 $this => $this(CalledAssigns\KnownName)
+344:16 $this->x => int|null
+344:16 enforced $this->x
+344:9 scope $this: $this(CalledAssigns\KnownName)
+354:10 'a' => 'a'
+354:17 $this => $this(CalledAssigns\Destructures)
+354:17 $this->x => int|null
+354:9 ['a' => $this->x] => array{a: 1}
+354:30 'a' => 'a'
+354:37 1 => 1
+354:29 ['a' => 1] => array{a: 1}
+354:9 ['a' => $this->x] = ['a' => 1] => array{a: 1}
+354:9 scope $this: $this(CalledAssigns\Destructures)
+359:9 $this => $this(CalledAssigns\Destructures)
+359:9 $this->x => int|null
+359:20 null => null
+359:9 $this->x = null => null
+359:9 scope $this: $this(CalledAssigns\Destructures)
+360:9 $this => $this(CalledAssigns\Destructures)
+360:9 $this->assigns() => void
+360:9 enforced $this->assigns()
+360:9 scope $this: $this(CalledAssigns\Destructures)
+360:9 paths $this->x: null
+362:16 $this => $this(CalledAssigns\Destructures)
+362:16 $this->x => 1
+362:9 scope $this: $this(CalledAssigns\Destructures)
+362:9 paths $this->x: 1
+372:19 1 => 1
+372:22 2 => 2
+372:18 [1, 2] => array{1, 2}
+372:28 $this => $this(CalledAssigns\Loops)
+372:28 $this->x => int|null
+372:38 scope $this: $this(CalledAssigns\Loops)
+372:38 paths $this->x: 1|2
+372:9 scope $this: $this(CalledAssigns\Loops)
+378:9 $this => $this(CalledAssigns\Loops)
+378:9 $this->x => int|null
+378:20 null => null
+378:9 $this->x = null => null
+378:9 scope $this: $this(CalledAssigns\Loops)
+379:9 $this => $this(CalledAssigns\Loops)
+379:9 $this->assigns() => void
+379:9 enforced $this->assigns()
+379:9 scope $this: $this(CalledAssigns\Loops)
+379:9 paths $this->x: null
+381:16 $this => $this(CalledAssigns\Loops)
+381:16 $this->x => 1|2
+381:9 scope $this: $this(CalledAssigns\Loops)
+381:9 paths $this->x: 1|2
+391:9 $this => $this(CalledAssigns\Counts)
+391:9 $this->x => int|null
+391:20 1 => 1
+391:9 $this->x = 1 => 1
+391:9 scope $this: $this(CalledAssigns\Counts)
+392:9 $this => $this(CalledAssigns\Counts)
+392:9 $this->x => 1
+392:9 $this->x++ => 1
+392:9 scope $this: $this(CalledAssigns\Counts)
+392:9 paths $this->x: 1
+397:9 $this => $this(CalledAssigns\Counts)
+397:9 $this->x => int|null
+397:20 null => null
+397:9 $this->x = null => null
+397:9 scope $this: $this(CalledAssigns\Counts)
+398:9 $this => $this(CalledAssigns\Counts)
+398:9 $this->assigns() => void
+398:9 enforced $this->assigns()
+398:9 scope $this: $this(CalledAssigns\Counts)
+398:9 paths $this->x: null
+400:16 $this => $this(CalledAssigns\Counts)
+400:16 $this->x => 2
+400:9 scope $this: $this(CalledAssigns\Counts)
+400:9 paths $this->x: 2
+410:9 $this => $this(CalledAssigns\Coalesces)
+410:9 $this->x => int|null
+410:9 enforced $this->x
+410:22 1 => 1
+410:9 $this->x ??= 1 => int
+410:9 scope $this: $this(CalledAssigns\Coalesces)
+415:9 $this => $this(CalledAssigns\Coalesces)
+415:9 $this->x => int|null
+415:20 null => null
+415:9 $this->x = null => null
+415:9 scope $this: $this(CalledAssigns\Coalesces)
+416:9 $this => $this(CalledAssigns\Coalesces)
+416:9 $this->assigns() => void
+416:9 enforced $this->assigns()
+416:9 scope $this: $this(CalledAssigns\Coalesces)
+416:9 paths $this->x: null
+418:16 $this => $this(CalledAssigns\Coalesces)
+418:16 $this->x => int
+418:9 scope $this: $this(CalledAssigns\Coalesces)
+418:9 paths $this->x: int
+428:15 $this => $this(CalledAssigns\Lends)
+428:15 $this->x => int|null
+428:15 enforced $this->x
+428:9 fills($this->x) => void
+428:9 enforced fills($this->x)
+428:9 scope $this: $this(CalledAssigns\Lends)
+433:9 $this => $this(CalledAssigns\Lends)
+433:9 $this->x => int|null
+433:20 null => null
+433:9 $this->x = null => null
+433:9 scope $this: $this(CalledAssigns\Lends)
+434:9 $this => $this(CalledAssigns\Lends)
+434:9 $this->assigns() => void
+434:9 enforced $this->assigns()
+434:9 scope $this: $this(CalledAssigns\Lends)
+434:9 paths $this->x: null
+436:16 $this => $this(CalledAssigns\Lends)
+436:16 $this->x => int|null
+436:9 scope $this: $this(CalledAssigns\Lends)
+436:9 paths $this->x: int|null
+444:27 enforced ?int &$into
+446:17 1 => 1
+446:9 $into = 1 => 1
+446:9 scope $this: $this(CalledAssigns\LendsOwn), $into: int|null
+451:9 $this => $this(CalledAssigns\LendsOwn)
+451:21 $this => $this(CalledAssigns\LendsOwn)
+451:21 $this->x => int|null
+451:21 enforced $this->x
+451:9 $this->fill($this->x) => void
+451:9 enforced $this->fill($this->x)
+451:9 scope $this: $this(CalledAssigns\LendsOwn)
+456:9 $this => $this(CalledAssigns\LendsOwn)
+456:9 $this->x => int|null
+456:20 null => null
+456:9 $this->x = null => null
+456:9 scope $this: $this(CalledAssigns\LendsOwn)
+457:9 $this => $this(CalledAssigns\LendsOwn)
+457:9 $this->assigns() => void
+457:9 enforced $this->assigns()
+457:9 scope $this: $this(CalledAssigns\LendsOwn)
+457:9 paths $this->x: null
+459:16 $this => $this(CalledAssigns\LendsOwn)
+459:16 $this->x => int|null
+459:9 scope $this: $this(CalledAssigns\LendsOwn)
+459:9 paths $this->x: int|null
+472:20 '/a/' => '/a/'
+472:27 'a' => 'a'
+472:32 $this => $this(CalledAssigns\LendsBuiltin)
+472:32 $this->list => array<string>
+472:9 preg_match('/a/', 'a', $this->list) => 0|1|false
+472:9 scope $this: $this(CalledAssigns\LendsBuiltin)
+477:9 $this => $this(CalledAssigns\LendsBuiltin)
+477:9 $this->list => array<string>
+477:23 [] => array{}
+477:9 $this->list = [] => array{}
+477:9 scope $this: $this(CalledAssigns\LendsBuiltin)
+478:9 $this => $this(CalledAssigns\LendsBuiltin)
+478:9 $this->assigns() => void
+478:9 enforced $this->assigns()
+478:9 scope $this: $this(CalledAssigns\LendsBuiltin)
+478:9 paths $this->list: array{}
+480:16 $this => $this(CalledAssigns\LendsBuiltin)
+480:16 $this->list => array{}|array{non-empty-string}
+480:9 scope $this: $this(CalledAssigns\LendsBuiltin)
+480:9 paths $this->list: array{}|array{non-empty-string}
+490:15 $this => $this(CalledAssigns\Refers)
+490:15 $this->x => int|null
+490:15 enforced $this->x
+490:9 $x = &$this->x => int|null
+490:9 scope $this: $this(CalledAssigns\Refers)
+491:14 1 => 1
+491:9 $x = 1 => 1
+491:9 scope $this: $this(CalledAssigns\Refers), $x: int|null
+491:9 paths $this->x: int|null
+496:9 $this => $this(CalledAssigns\Refers)
+496:9 $this->x => int|null
+496:20 null => null
+496:9 $this->x = null => null
+496:9 scope $this: $this(CalledAssigns\Refers)
+497:9 $this => $this(CalledAssigns\Refers)
+497:9 $this->assigns() => void
+497:9 enforced $this->assigns()
+497:9 scope $this: $this(CalledAssigns\Refers)
+497:9 paths $this->x: null
+499:16 $this => $this(CalledAssigns\Refers)
+499:16 $this->x => 1
+499:9 scope $this: $this(CalledAssigns\Refers)
+499:9 paths $this->x: 1
+512:15 $this => $this(CalledAssigns\Forgets)
+512:15 $this->list => array<string>
+512:27 0 => 0
+512:15 $this->list[0] => string
+512:9 scope $this: $this(CalledAssigns\Forgets)
+517:9 $this => $this(CalledAssigns\Forgets)
+517:9 $this->list => array<string>
+517:24 'a' => 'a'
+517:23 ['a'] => array{'a'}
+517:9 $this->list = ['a'] => array{'a'}
+517:9 scope $this: $this(CalledAssigns\Forgets)
+518:9 $this => $this(CalledAssigns\Forgets)
+518:9 $this->assigns() => void
+518:9 enforced $this->assigns()
+518:9 scope $this: $this(CalledAssigns\Forgets)
+518:9 paths $this->list: array{'a'}
+520:16 $this => $this(CalledAssigns\Forgets)
+520:16 $this->list => array<string>
+520:9 scope $this: $this(CalledAssigns\Forgets)
+520:9 paths $this->list: array<string>
+530:16 $_GET => array<mixed>
+530:22 'name' => 'name'
+530:16 $_GET['name'] => mixed
+530:9 scope $this: $this(CalledAssigns\Includes)
+535:17 $this => $this(CalledAssigns\Includes)
+535:17 $this->name() => string
+535:17 enforced $this->name()
+535:9 include $this->name() => mixed
+535:9 scope $this: $this(CalledAssigns\Includes)
+540:9 $this => $this(CalledAssigns\Includes)
+540:9 $this->x => int|null
+540:20 null => null
+540:9 $this->x = null => null
+540:9 scope $this: $this(CalledAssigns\Includes)
+541:9 $this => $this(CalledAssigns\Includes)
+541:9 $this->assigns() => void
+541:9 enforced $this->assigns()
+541:9 scope $this: $this(CalledAssigns\Includes)
+541:9 paths $this->x: null
+543:16 $this => $this(CalledAssigns\Includes)
+543:16 $this->x => int|null
+543:16 enforced $this->x
+543:9 scope $this: $this(CalledAssigns\Includes)
+553:16 $_GET => array<mixed>
+553:22 'name' => 'name'
+553:16 $_GET['name'] => mixed
+553:9 scope $this: $this(CalledAssigns\Evaluates)
+558:14 $this => $this(CalledAssigns\Evaluates)
+558:14 $this->name() => string
+558:14 enforced $this->name()
+558:9 eval($this->name()) => mixed
+558:9 scope $this: $this(CalledAssigns\Evaluates)
+563:9 $this => $this(CalledAssigns\Evaluates)
+563:9 $this->x => int|null
+563:20 null => null
+563:9 $this->x = null => null
+563:9 scope $this: $this(CalledAssigns\Evaluates)
+564:9 $this => $this(CalledAssigns\Evaluates)
+564:9 $this->assigns() => void
+564:9 enforced $this->assigns()
+564:9 scope $this: $this(CalledAssigns\Evaluates)
+564:9 paths $this->x: null
+566:16 $this => $this(CalledAssigns\Evaluates)
+566:16 $this->x => int|null
+566:16 enforced $this->x
+566:9 scope $this: $this(CalledAssigns\Evaluates)
+574:28 enforced self $on
+576:9 $on => CalledAssigns\HandsOn
+576:9 $on->x => int|null
+576:18 1 => 1
+576:9 $on->x = 1 => 1
+576:9 scope $this: $this(CalledAssigns\HandsOn), $on: CalledAssigns\HandsOn
+581:9 $this => $this(CalledAssigns\HandsOn)
+581:22 $this => $this(CalledAssigns\HandsOn)
+581:9 $this->takes($this) => void
+581:9 enforced $this->takes($this)
+581:9 scope $this: $this(CalledAssigns\HandsOn)
+586:9 $this => $this(CalledAssigns\HandsOn)
+586:9 $this->x => int|null
+586:20 null => null
+586:9 $this->x = null => null
+586:9 scope $this: $this(CalledAssigns\HandsOn)
+587:9 $this => $this(CalledAssigns\HandsOn)
+587:9 $this->assigns() => void
+587:9 enforced $this->assigns()
+587:9 scope $this: $this(CalledAssigns\HandsOn)
+587:9 paths $this->x: null
+589:16 $this => $this(CalledAssigns\HandsOn)
+589:16 $this->x => int|null
+589:16 enforced $this->x
+589:9 scope $this: $this(CalledAssigns\HandsOn)
+599:16 $this => $this(CalledAssigns\Lets)
+599:9 writes($this) => void
+599:9 enforced writes($this)
+599:9 scope $this: $this(CalledAssigns\Lets)
+604:9 $this => $this(CalledAssigns\Lets)
+604:9 $this->x => int|null
+604:20 null => null
+604:9 $this->x = null => null
+604:9 scope $this: $this(CalledAssigns\Lets)
+605:9 $this => $this(CalledAssigns\Lets)
+605:9 $this->assigns() => void
+605:9 enforced $this->assigns()
+605:9 scope $this: $this(CalledAssigns\Lets)
+605:9 paths $this->x: null
+607:16 $this => $this(CalledAssigns\Lets)
+607:16 $this->x => int|null
+607:16 enforced $this->x
+607:9 scope $this: $this(CalledAssigns\Lets)
+617:14 $this => $this(CalledAssigns\Asserts)
+617:14 $this->x => int|null
+617:14 enforced $this->x
+617:9 sure($this->x) => void
+617:9 enforced sure($this->x)
+617:9 scope $this: $this(CalledAssigns\Asserts)
+622:9 $this => $this(CalledAssigns\Asserts)
+622:9 $this->x => int|null
+622:20 2 => 2
+622:9 $this->x = 2 => 2
+622:9 scope $this: $this(CalledAssigns\Asserts)
+623:9 $this => $this(CalledAssigns\Asserts)
+623:9 $this->assigns() => void
+623:9 enforced $this->assigns()
+623:9 scope $this: $this(CalledAssigns\Asserts)
+623:9 paths $this->x: 2
+625:16 $this => $this(CalledAssigns\Asserts)
+625:16 $this->x => 2
+625:9 scope $this: $this(CalledAssigns\Asserts)
+625:9 paths $this->x: 2
+635:16 $_GET => array<mixed>
+635:22 'name' => 'name'
+635:16 $_GET['name'] => mixed
+635:9 scope $this: $this(CalledAssigns\MayThrow)
+640:13 $this => $this(CalledAssigns\MayThrow)
+640:13 $this->name() => string
+640:13 enforced $this->name()
+640:31 '' => ''
+640:13 $this->name() === '' => bool
+641:19 new \LogicException() => LogicException
+641:13 throw new \LogicException() => never
+641:13 scope $this: $this(CalledAssigns\MayThrow)
+641:13 paths $this->name(): ''
+640:35 scope $this: $this(CalledAssigns\MayThrow)
+640:35 paths $this->name(): ''
+640:9 scope $this: $this(CalledAssigns\MayThrow)
+643:9 $this => $this(CalledAssigns\MayThrow)
+643:9 $this->x => int|null
+643:20 1 => 1
+643:9 $this->x = 1 => 1
+643:9 scope $this: $this(CalledAssigns\MayThrow)
+643:9 paths $this->name(): non-empty-string
+648:9 $this => $this(CalledAssigns\MayThrow)
+648:9 $this->x => int|null
+648:20 null => null
+648:9 $this->x = null => null
+648:9 scope $this: $this(CalledAssigns\MayThrow)
+649:9 $this => $this(CalledAssigns\MayThrow)
+649:9 $this->assigns() => void
+649:9 enforced $this->assigns()
+649:9 scope $this: $this(CalledAssigns\MayThrow)
+649:9 paths $this->x: null
+651:16 $this => $this(CalledAssigns\MayThrow)
+651:16 $this->x => 1
+651:9 scope $this: $this(CalledAssigns\MayThrow)
+651:9 paths $this->x: 1
+661:16 $_GET => array<mixed>
+661:22 'name' => 'name'
+661:16 $_GET['name'] => mixed
+661:9 scope $this: $this(CalledAssigns\Returns)
+666:13 $this => $this(CalledAssigns\Returns)
+666:13 $this->name() => string
+666:13 enforced $this->name()
+666:31 '' => ''
+666:13 $this->name() === '' => bool
+667:13 scope $this: $this(CalledAssigns\Returns)
+667:13 paths $this->name(): ''
+666:35 scope $this: $this(CalledAssigns\Returns)
+666:35 paths $this->name(): ''
+666:9 scope $this: $this(CalledAssigns\Returns)
+669:9 $this => $this(CalledAssigns\Returns)
+669:9 $this->x => int|null
+669:20 1 => 1
+669:9 $this->x = 1 => 1
+669:9 scope $this: $this(CalledAssigns\Returns)
+669:9 paths $this->name(): non-empty-string
+674:9 $this => $this(CalledAssigns\Returns)
+674:9 $this->x => int|null
+674:20 null => null
+674:9 $this->x = null => null
+674:9 scope $this: $this(CalledAssigns\Returns)
+675:9 $this => $this(CalledAssigns\Returns)
+675:9 $this->assigns() => void
+675:9 enforced $this->assigns()
+675:9 scope $this: $this(CalledAssigns\Returns)
+675:9 paths $this->x: null
+677:16 $this => $this(CalledAssigns\Returns)
+677:16 $this->x => int|null
+677:16 enforced $this->x
+677:9 scope $this: $this(CalledAssigns\Returns)
+689:9 $this => $this(CalledAssigns\InTrait)
+689:9 $this->x => int|null
+689:20 null => null
+689:9 $this->x = null => null
+689:9 scope $this: $this(CalledAssigns\InTrait)
+690:9 $this => $this(CalledAssigns\InTrait)
+690:9 $this->assigns() => void
+690:9 enforced $this->assigns()
+690:9 scope $this: $this(CalledAssigns\InTrait)
+690:9 paths $this->x: null
+692:16 $this => $this(CalledAssigns\InTrait)
+692:16 $this->x => 1
+692:9 scope $this: $this(CalledAssigns\InTrait)
+692:9 paths $this->x: 1
+700:13 $this => $this(CalledAssigns\Hooked)
+700:13 $this->x => int|null
+700:24 $value => int|null
+700:13 $this->x = $value => int|null
+700:13 scope $this: $this(CalledAssigns\Hooked), $value: int|null
+706:9 $this => $this(CalledAssigns\Hooked)
+706:9 $this->x => int|null
+706:20 1 => 1
+706:9 $this->x = 1 => 1
+706:9 scope $this: $this(CalledAssigns\Hooked)
+711:9 $this => $this(CalledAssigns\Hooked)
+711:9 $this->x => int|null
+711:20 null => null
+711:9 $this->x = null => null
+711:9 scope $this: $this(CalledAssigns\Hooked)
+712:9 $this => $this(CalledAssigns\Hooked)
+712:9 $this->assigns() => void
+712:9 enforced $this->assigns()
+712:9 scope $this: $this(CalledAssigns\Hooked)
+712:9 paths $this->x: null
+714:16 $this => $this(CalledAssigns\Hooked)
+714:16 $this->x => 1
+714:9 scope $this: $this(CalledAssigns\Hooked)
+714:9 paths $this->x: 1
+725:9 $this => $this(CalledAssigns\SelfOut)
+725:9 $this->x => int|null
+725:20 1 => 1
+725:9 $this->x = 1 => 1
+725:9 scope $this: $this(CalledAssigns\SelfOut)
+730:9 $this => $this(CalledAssigns\SelfOut)
+730:9 $this->x => int|null
+730:20 null => null
+730:9 $this->x = null => null
+730:9 scope $this: $this(CalledAssigns\SelfOut)
+731:9 $this => $this(CalledAssigns\SelfOut)
+731:9 $this->assigns() => void
+731:9 enforced $this->assigns()
+731:9 scope $this: $this(CalledAssigns\SelfOut)
+731:9 paths $this->x: null
+733:16 $this => $this(CalledAssigns\SelfOut)
+733:16 $this->x => 1
+733:9 scope $this: $this(CalledAssigns\SelfOut)
+733:9 paths $this->x: 1
+746:9 $this => $this(CalledAssigns\Offset)
+746:9 $this->list => array<string>
+746:9 $this->list[] => 'a'
+746:25 'a' => 'a'
+746:9 $this->list[] = 'a' => 'a'
+746:9 scope $this: $this(CalledAssigns\Offset)
+751:9 $this => $this(CalledAssigns\Offset)
+751:9 $this->list => array<string>
+751:23 [] => array{}
+751:9 $this->list = [] => array{}
+751:9 scope $this: $this(CalledAssigns\Offset)
+752:9 $this => $this(CalledAssigns\Offset)
+752:9 $this->assigns() => void
+752:9 enforced $this->assigns()
+752:9 scope $this: $this(CalledAssigns\Offset)
+752:9 paths $this->list: array{}
+754:16 $this => $this(CalledAssigns\Offset)
+754:16 $this->list => array<string>
+754:9 scope $this: $this(CalledAssigns\Offset)
+764:14 $this => $this(CalledAssigns\Reads)
+764:14 $this->x => int|null
+764:14 enforced $this->x
+764:9 $x = $this->x => int|null
+764:9 scope $this: $this(CalledAssigns\Reads)
+769:9 $this => $this(CalledAssigns\Reads)
+769:9 $this->x => int|null
+769:20 2 => 2
+769:9 $this->x = 2 => 2
+769:9 scope $this: $this(CalledAssigns\Reads)
+770:9 $this => $this(CalledAssigns\Reads)
+770:9 $this->assigns() => void
+770:9 enforced $this->assigns()
+770:9 scope $this: $this(CalledAssigns\Reads)
+770:9 paths $this->x: 2
+772:16 $this => $this(CalledAssigns\Reads)
+772:16 $this->x => 2
+772:9 scope $this: $this(CalledAssigns\Reads)
+772:9 paths $this->x: 2
+789:20 new self() => CalledAssigns\AssignsAnother
+789:9 $another = new self() => CalledAssigns\AssignsAnother
+789:9 scope $this: $this(CalledAssigns\AssignsAnother)
+790:9 $another => CalledAssigns\AssignsAnother
+790:9 $another->x => int|string|null
+790:23 null => null
+790:9 $another->x = null => null
+790:9 scope $this: $this(CalledAssigns\AssignsAnother), $another: CalledAssigns\AssignsAnother
+792:16 $another => CalledAssigns\AssignsAnother
+792:9 scope $this: $this(CalledAssigns\AssignsAnother), $another: CalledAssigns\AssignsAnother
+792:9 paths $another->x: null
+797:9 $this => $this(CalledAssigns\AssignsAnother)
+797:9 $this->copies() => CalledAssigns\AssignsAnother
+797:9 enforced $this->copies()
+797:9 scope $this: $this(CalledAssigns\AssignsAnother)
+798:9 $this => $this(CalledAssigns\AssignsAnother)
+798:9 $this->x => int|string|null
+798:20 'cleared' => 'cleared'
+798:9 $this->x = 'cleared' => 'cleared'
+798:9 scope $this: $this(CalledAssigns\AssignsAnother)
+803:9 $this => $this(CalledAssigns\AssignsAnother)
+803:9 $this->x => int|string|null
+803:20 1 => 1
+803:9 $this->x = 1 => 1
+803:9 scope $this: $this(CalledAssigns\AssignsAnother)
+808:9 $this => $this(CalledAssigns\AssignsAnother)
+808:9 $this->copies() => CalledAssigns\AssignsAnother
+808:9 enforced $this->copies()
+808:9 scope $this: $this(CalledAssigns\AssignsAnother)
+809:9 $this => $this(CalledAssigns\AssignsAnother)
+809:9 $this->fill() => void
+809:9 enforced $this->fill()
+809:9 scope $this: $this(CalledAssigns\AssignsAnother)
+811:16 $this => $this(CalledAssigns\AssignsAnother)
+811:16 $this->x => 1|'cleared'|null
+811:9 scope $this: $this(CalledAssigns\AssignsAnother)
+811:9 paths $this->x: 1|'cleared'|null
+821:20 new self() => CalledAssigns\AssignsBoth
+821:9 $another = new self() => CalledAssigns\AssignsBoth
+821:9 scope $this: $this(CalledAssigns\AssignsBoth)
+822:9 $another => CalledAssigns\AssignsBoth
+822:9 $another->x => int|string|null
+822:23 null => null
+822:9 $another->x = null => null
+822:9 scope $this: $this(CalledAssigns\AssignsBoth), $another: CalledAssigns\AssignsBoth
+823:9 $this => $this(CalledAssigns\AssignsBoth)
+823:9 $this->x => int|string|null
+823:20 'cleared' => 'cleared'
+823:9 $this->x = 'cleared' => 'cleared'
+823:9 scope $this: $this(CalledAssigns\AssignsBoth), $another: CalledAssigns\AssignsBoth
+823:9 paths $another->x: null
+828:9 $this => $this(CalledAssigns\AssignsBoth)
+828:9 $this->x => int|string|null
+828:20 1 => 1
+828:9 $this->x = 1 => 1
+828:9 scope $this: $this(CalledAssigns\AssignsBoth)
+833:9 $this => $this(CalledAssigns\AssignsBoth)
+833:9 $this->clear() => void
+833:9 enforced $this->clear()
+833:9 scope $this: $this(CalledAssigns\AssignsBoth)
+834:9 $this => $this(CalledAssigns\AssignsBoth)
+834:9 $this->fill() => void
+834:9 enforced $this->fill()
+834:9 scope $this: $this(CalledAssigns\AssignsBoth)
+834:9 paths $this->x: 'cleared'|null
+836:16 $this => $this(CalledAssigns\AssignsBoth)
+836:16 $this->x => 1|'cleared'|null
+836:9 scope $this: $this(CalledAssigns\AssignsBoth)
+836:9 paths $this->x: 1|'cleared'|null
+846:20 new self() => CalledAssigns\ClearsAnother
+846:9 $another = new self() => CalledAssigns\ClearsAnother
+846:9 scope $this: $this(CalledAssigns\ClearsAnother)
+847:9 $another => CalledAssigns\ClearsAnother
+847:9 $another->x => int|string|null
+847:23 null => null
+847:9 $another->x = null => null
+847:9 scope $this: $this(CalledAssigns\ClearsAnother), $another: CalledAssigns\ClearsAnother
+852:9 $this => $this(CalledAssigns\ClearsAnother)
+852:9 $this->x => int|string|null
+852:20 1 => 1
+852:9 $this->x = 1 => 1
+852:9 scope $this: $this(CalledAssigns\ClearsAnother)
+857:9 $this => $this(CalledAssigns\ClearsAnother)
+857:9 $this->clear() => void
+857:9 enforced $this->clear()
+857:9 scope $this: $this(CalledAssigns\ClearsAnother)
+858:9 $this => $this(CalledAssigns\ClearsAnother)
+858:9 $this->fill() => void
+858:9 enforced $this->fill()
+858:9 scope $this: $this(CalledAssigns\ClearsAnother)
+860:16 $this => $this(CalledAssigns\ClearsAnother)
+860:16 $this->x => 1|null
+860:9 scope $this: $this(CalledAssigns\ClearsAnother)
+860:9 paths $this->x: 1|null
+calledassigns.php:23:1 too-wide-reference-type CalledAssigns\fills never assigns null to &$into, so it can be removed from the parameter type
+calledassigns.php:144:9 unnecessary-nullsafe ?-> on $this(CalledAssigns\ThroughNullsafe) is unnecessary: use -> instead
+calledassigns.php:204:18 unread-property private property CalledAssigns\ThroughParent::$x is never read
+calledassigns.php:204:18 too-wide-property-type property CalledAssigns\ThroughParent::$x is never assigned int, so it can be removed from the property type
+calledassigns.php:444:5 too-wide-reference-type CalledAssigns\LendsOwn::fill never assigns null to &$into, so it can be removed from the parameter type
+calledassigns.php:465:18 unread-property private property CalledAssigns\LendsBuiltin::$x is never read
+calledassigns.php:465:18 too-wide-property-type property CalledAssigns\LendsBuiltin::$x is never assigned int, so it can be removed from the property type
+calledassigns.php:505:18 unread-property private property CalledAssigns\Forgets::$x is never read
+calledassigns.php:505:18 too-wide-property-type property CalledAssigns\Forgets::$x is never assigned int, so it can be removed from the property type
+calledassigns.php:526:18 too-wide-property-type property CalledAssigns\Includes::$x is never assigned int, so it can be removed from the property type
+calledassigns.php:549:18 too-wide-property-type property CalledAssigns\Evaluates::$x is never assigned int, so it can be removed from the property type
+calledassigns.php:739:18 unread-property private property CalledAssigns\Offset::$x is never read
+calledassigns.php:739:18 too-wide-property-type property CalledAssigns\Offset::$x is never assigned int, so it can be removed from the property type
+calledassigns.php:764:9 unread-variable variable $x is never read
+calledassigns.php:762:5 void-without-effects CalledAssigns\Reads::assigns returns nothing and has no effects
+calledassigns.php:842:29 too-wide-property-type property CalledAssigns\ClearsAnother::$x is never assigned string, so it can be removed from the property type
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 18:16 [] => array{}
 18:9 scope $body: callable(): void
 24:17 null => null

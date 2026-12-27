@@ -89,3 +89,4 @@ lambdasofanother `<?php class A { public ?int $p = null; public function f(array
 lambdaswithreference `<?php class A { public ?int $p = null; public function f(array $a, A $o): void { $r = &$a['k']; /* repeated */ } }` `if ($this->p@ !== null) { $x@ = array_map(fn (int $i) => $this->p@ + $i, $a); }` evaluations 1 -
 lambdasofshared `<?php class A { public ?int $p = null; public function f(array $a, A $o): void { /* repeated */ } }` `$b@ = [1]; $r@ = &$b@['k']; $x@ = array_map(fn (int $i) => $b@ + [$i], $a);` evaluations 1 -
 closuresatonce `<?php class A { public ?int $p = null; public function f(array $a, A $o): void { /* repeated */ } }` `if ($this->p@ !== null) { $x@ = array_map(function (int $i) use ($o) { return $this->p@ + $i; }, $a); }` evaluations 1 names
+calledmethods `<?php final class C { private int $n = 0; private function m0(): int { return $this->n; } /* repeated */ }` `public function m@(): int { return $this->m~() + 1; }` names 1 -

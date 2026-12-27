@@ -1,0 +1,13 @@
+# name reads body: how often a call in the private method run() is read when the method after it calls run() on $this
+nothing 1 `$this->a->g();`
+outside 1 `strlen('a'); $this->a->g();`
+named 1 `$this->a->g(); A::made(null);`
+through 1 `$this->a->g(); $this->nothing();`
+assigns 2 `$this->n = $this->a->g();`
+throughassigns 2 `$this->a->g(); $this->assigns();`
+closure 2 `$this->a->g(); (function () { $this->n = null; })();`
+dynamic 2 `$this->a->g(); $this->{$this->s} = null;`
+includes 2 `$this->a->g(); include $this->s;`
+handson 2 `$this->a->g(); $this->takes($this);`
+parent 2 `$this->a->g(); parent::nothing();`
+magic 2 `$this->a->g(); $this->undeclared();`

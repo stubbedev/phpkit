@@ -60,6 +60,8 @@ const (
 	foldedBytes     = 128 << 20
 	nestedCases     = "nested.txt"
 	nestedTop       = "nestedtop.php"
+	walkedCases     = "calledwalks.txt"
+	walkedSource    = "calledwalks.php"
 	nestedCall      = "(new A)->g()"
 	nestedSteps     = 14
 	manyNamesCases  = "manynames.txt"
@@ -108,6 +110,7 @@ const (
 	errChunks       = "%d chunks of variables are not given back"
 	errTree         = "%s: the tree of a file is held on to after its analysis"
 	errNested       = "%d levels read the innermost call %d times, want 1 to %d"
+	errWalked       = "a call in a method that another one calls is read %d times, want %s"
 	errUsers        = "the types of a trait with %d users take %d bytes, with %d users %d"
 )
 
@@ -418,6 +421,22 @@ func TestReadsOfNestedCodeGrowPolynomially(t *testing.T) {
 				}
 			})
 		}
+	}
+}
+
+// TestMethodsAreWalkedForWhatTheyAssign counts how often a method is walked that is
+// called on $this: once more than for its own issues only if it may assign a property.
+func TestMethodsAreWalkedForWhatTheyAssign(t *testing.T) {
+	source := readTemplate(t, walkedSource)
+	for _, c := range casefile.Fixed(t, walkedCases, 3) {
+		t.Run(c[0], func(t *testing.T) {
+			calls := 0
+			a, in := growing(t, source, c[2], counting(&calls))
+			a.File(in)
+			if strconv.Itoa(calls) != c[1] {
+				t.Errorf(errWalked, calls, c[1])
+			}
+		})
 	}
 }
 

@@ -9,13 +9,14 @@ import (
 )
 
 // ownUseKind is what is asked about a method: which properties of its own object it
-// writes or which it reads.
+// writes, which it reads, or which of them a walk of its body may find assigned.
 type ownUseKind uint8
 
 const (
 	propertiesWritten ownUseKind = iota
 	propertiesRead
 	onlyReading
+	propertiesAssigned
 )
 
 // useAsk is what is asked about a method, and the one file whose bodies may be read to
@@ -98,7 +99,7 @@ func (a *Analyzer) useOf(class codex.Class, look codex.Lookup, ask useAsk) int {
 	}
 	at, depth := len(w.found), len(w.walking)
 	w.places[key], w.found, w.walking = at, append(w.found, methodUse{}), append(w.walking, at)
-	own := methodUse{lowest: depth}
+	own, calls := methodUse{lowest: depth}, m.Calls()
 	switch ask.kind {
 	case propertiesWritten:
 		own.lends = m.LendsProperties()
@@ -114,13 +115,22 @@ func (a *Analyzer) useOf(class codex.Class, look codex.Lookup, ask useAsk) int {
 		own.ownUse = a.bodyReads(class, look)
 	case onlyReading:
 		own.unknown, own.bodies = m.Body()&codex.OnlyReads == 0, m.Body()
+	case propertiesAssigned:
+		calls = m.CallsAnywhere()
+		own.lends = m.LendsProperties()
+		own.bodyWrites(class, look, a.calleeWritesOf)
+		own.properties = addNames(own.properties, m.LambdaWrites())
+		own.unknown = own.unknown || m.Body()&codex.WritesUnnamed != 0
 	}
 	w.found[at] = own
-	for name := range m.Calls() {
+	for name := range calls {
 		if own.unknown {
 			break
 		}
 		called, ok := class.Method(name)
+		if ask.kind == propertiesAssigned && ok && !walkable(class, called) {
+			continue
+		}
 		if !ok || ask.kind != onlyReading && !walkable(class, called) {
 			own.escapes, own.unknown = true, ask.kind != propertiesWritten
 			continue
@@ -189,4 +199,11 @@ func (a *Analyzer) readsAny(class codex.Class, method string, properties []strin
 	}
 	read := a.methodUses.found[a.useOf(class, look, useAsk{kind: propertiesRead})]
 	return !read.unknown && slices.ContainsFunc(read.properties, func(p string) bool { return slices.Contains(properties, p) })
+}
+
+// assignsNothing tells whether walking a method and those it calls is known to find no
+// property of $this assigned.
+func (a *Analyzer) assignsNothing(class codex.Class, look codex.Lookup) bool {
+	assigned := a.methodUses.found[a.useOf(class, look, useAsk{kind: propertiesAssigned})]
+	return !assigned.unknown && len(assigned.properties) == 0
 }
