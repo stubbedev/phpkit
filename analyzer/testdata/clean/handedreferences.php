@@ -27,6 +27,21 @@ final class Switchboard
         return self::$boards === 1 ? 'same' : 'changed';
     }
 
+    /** @var ?string */
+    private $label = null;
+
+    private bool $ringing = false;
+
+    public function &label(): ?string
+    {
+        return $this->label;
+    }
+
+    public function &ringing(): bool
+    {
+        return $this->ringing;
+    }
+
     public function &count(): int
     {
         return $this->count;
@@ -96,3 +111,8 @@ $holder->hold(Switchboard::boards());
 echo Switchboard::added(function () use ($holder): void {
     $holder->change(2);
 }), "\n";
+$label = &$board->label();
+$label = 'changed';
+$ringing = &$board->ringing();
+$ringing = true;
+echo $board->label(), $board->ringing() ? ' ringing' : '', "\n";

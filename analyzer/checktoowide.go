@@ -264,7 +264,7 @@ func (a *Analyzer) tooWideProperties() {
 		if assigned.IsNil() {
 			continue
 		}
-		if !a.tooWide(w.declared, assigned) || a.traitsWrite(w.class.Decl(), w.member.Name()) {
+		if !a.tooWide(w.declared, assigned) || a.traitsWrite(w.class.Decl(), w.member.Name()) || a.handsOut(w.class, w.member.Name()) {
 			continue
 		}
 		a.tooWideBool(w.declared, assigned, at, subject{class: w.class.Name(), name: token.TextVariablePrefix + w.member.Name()})

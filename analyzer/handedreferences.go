@@ -216,3 +216,8 @@ func (a *Analyzer) handedProperties(class codex.Class) (names []string, unnamed 
 	}
 	return names, unnamed
 }
+
+func (a *Analyzer) handsOut(class codex.Class, property string) bool {
+	names, unnamed := a.handedProperties(class)
+	return unnamed || slices.Contains(names, property)
+}
