@@ -255,7 +255,24 @@ func (a *Analyzer) varTagFits(e ast.Expr, native, annotated types.Type) bool {
 	case a.allOf(native, constantValue):
 		return a.varTagMaybeFits(native, annotated)
 	}
+	if a.anyOf(native, func(atom types.Type) bool { return atom.HasSignature() && atom.Len() == 0 }) {
+		annotated = a.withSignatures(annotated)
+	}
 	return a.check.ContainsCovariant(a.arena.WithoutInstances(native), annotated)
+}
+
+// withSignatures reads a callable that is given no signature as callable(): mixed.
+func (a *Analyzer) withSignatures(t types.Type) types.Type {
+	return a.arena.Map(t, func(atom types.Type) (types.Type, bool) {
+		if !signatureless(atom) {
+			return atom, true
+		}
+		form := types.AnyCallable
+		if plainClosure(atom) {
+			form = types.Closure
+		}
+		return a.arena.Callable(types.CallableSpec{Form: form, Signature: true, Return: a.arena.ExplicitMixed()}), true
+	})
 }
 
 func (a *Analyzer) classesOnly(t types.Type) types.Type {

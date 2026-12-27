@@ -6272,6 +6272,9 @@ subclassofitself.php:54:9 redundant-condition is_subclass_of($object, Named::cla
 subclassreceivers.php:38:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Subclassreceivers\Fulfilled<int>|Subclassreceivers\Promised<string> given
 subclassreceivers.php:39:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Subclassreceivers\Promised<int> given
 subclassreceivers.php:40:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string given
+taggedcallables.php:22:5 mismatching-docblock-var-type @var of $name is string, which the assigned (callable(): mixed)|int does not allow
+taggedcallables.php:28:5 mismatched-var-tag @var of $counted is callable, which the assigned callable(): int does not allow
+taggedcallables.php:30:5 mismatched-var-tag @var of $counter is Closure, which the assigned callable(): int does not allow
 taggedstatics.php:6:21 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<string, int> given
 taggedstatics.php:9:21 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<string, int> given
 taggedstatics.php:11:3 invalid-docblock-tag the @var tag does not name the variable it describes
