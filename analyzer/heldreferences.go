@@ -249,18 +249,30 @@ func (s *scope) expose(name string) {
 	s.vars.edit(s.find(name)).exposed = true
 }
 
+// escape notes that a closure which may outlive its call refers to a variable.
+func (s *scope) escape(name string) {
+	if i := s.find(name); i >= 0 {
+		s.vars.edit(i).escaped = true
+	}
+}
+
+// reachedElsewhere tells whether other code than this body and a closure that runs at once
+// may refer to a variable.
+func (s *scope) reachedElsewhere(name string) bool {
+	held, ok := s.get(name)
+	return ok && (held.exposed || held.escaped || held.alias != 0)
+}
+
 // exposedWritten lets a call write to what code outside of the body may refer to: what is
-// known of what is reached is doubted, and forgotten with StrictAliases.
-func (a *Analyzer) exposedWritten(s *scope, reached func(name string) bool) {
+// known of it is doubted, and forgotten with StrictAliases.
+func (a *Analyzer) exposedWritten(s *scope) {
 	if s.vars.count(exposedVariable) == 0 {
 		return
 	}
 	var atBuf [aliasBuffer]int
 	exposed := atBuf[:0]
-	for at, v := range s.vars.of(exposedVariable) {
-		if reached(v.name) {
-			exposed = append(exposed, at)
-		}
+	for at := range s.vars.of(exposedVariable) {
+		exposed = append(exposed, at)
 	}
 	for _, at := range exposed {
 		name := s.vars.at(at).name
@@ -359,8 +371,9 @@ func (a *Analyzer) literalsLeft(lambda ast.Expr, s *scope) {
 }
 
 func (s *scope) letGo(name string) {
-	if i := s.find(name); i >= 0 && s.vars.at(i).exposed {
-		s.vars.edit(i).exposed = false
+	if i := s.find(name); i >= 0 && (s.vars.at(i).exposed || s.vars.at(i).escaped) {
+		v := s.vars.edit(i)
+		v.exposed, v.escaped = false, false
 		s.vars.disarm(i)
 	}
 	if s.vars.count(markedVariable) == 0 {

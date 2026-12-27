@@ -17,13 +17,16 @@ const (
 )
 
 func (a *Analyzer) codeRan(d declared, args []argument, s *scope) {
+	if a.asksForeign(s) && a.runsForeign(d, args) {
+		a.foreignRan(s)
+	}
 	switch {
 	case a.strict&StrictAliases == 0:
 		if len(a.fn.globals) > 0 && a.followsResources() && !a.keepsState(d, args) {
 			a.handlesReplaced(a.fn.globals, s)
 		}
 	case !a.keepsState(d, args):
-		a.anythingRan(s)
+		a.stateWrittenOutside(s)
 	case s.holdsKept() && a.cb.Builtin(d.member.File()):
 		if pure, _ := a.purityOf(d.member, d.class); !pure {
 			a.keptWritten(s)
@@ -31,14 +34,20 @@ func (a *Analyzer) codeRan(d declared, args []argument, s *scope) {
 	}
 }
 
-// anythingRan forgets what code outside of the function may have changed: the
-// properties it can reach and the global variables.
+// anythingRan lets code outside of the function change what it can reach: the variables it
+// may refer to and, with StrictAliases, the properties.
 func (a *Analyzer) anythingRan(s *scope) {
+	a.foreignRan(s)
+	a.stateWrittenOutside(s)
+}
+
+// stateWrittenOutside forgets, with StrictAliases, the properties and the captured variables
+// that code outside of the function can write.
+func (a *Analyzer) stateWrittenOutside(s *scope) {
 	if a.strict&StrictAliases == 0 {
 		return
 	}
 	a.reachableWritten(s)
-	a.exposedWritten(s, func(name string) bool { return slices.Contains(a.fn.globals, name) })
 	a.keptWritten(s)
 }
 
@@ -418,6 +427,25 @@ func (a *Analyzer) keepsThrown(bodies codex.BodyFlags) bool {
 	return bodies&codex.WritesToThrow == 0 || bodies&codex.Catches == 0 && !a.catching()
 }
 
+// namesPureCallback tells whether a string names a function that is pure whatever it is
+// given, unlike call_user_func().
+func (a *Analyzer) namesPureCallback(t types.Type) bool {
+	if !a.namesPureFunction(t, nil) {
+		return false
+	}
+	fn, _ := a.functionSeen(t.Literal())
+	return !conditional(fn)
+}
+
+// namedRan lets the functions that a callable names change what they can reach.
+func (a *Analyzer) namedRan(callable types.Type, args []argument, s *scope) {
+	for name := range callable.Atoms() {
+		if fn, ok := a.functionSeen(name.Literal()); ok {
+			a.codeRan(declared{member: fn, name: fn.Name(), kind: FunctionCall, ok: true}, args, s)
+		}
+	}
+}
+
 func (a *Analyzer) runsGiven(d declared) bool {
 	if d.kind == FunctionCall {
 		return false
@@ -435,7 +463,7 @@ func (a *Analyzer) givenCode(d declared, args []argument) bool {
 		p, ok := memberParam(d.member, i, arg.name)
 		if ok && a.anyOf(a.arena.Import(p.Type()), isCallable) &&
 			!a.allOf(arg.typ, func(atom types.Type) bool {
-				return isNull(atom) || pureCallable(atom) || a.namesPureFunction(atom, nil)
+				return isNull(atom) || pureCallable(atom) || a.namesPureCallback(atom)
 			}) {
 			return true
 		}

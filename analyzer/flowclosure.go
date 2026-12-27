@@ -117,10 +117,25 @@ func (a *Analyzer) justCalled(c ast.Closure) bool {
 	return site != nil && !site.escapes
 }
 
-// capturesListed tells whether all that is written to what a closure captures is known.
-func (a *Analyzer) capturesListed(c ast.Closure) bool {
+// capturesListed gives what may be in the variables that a closure captures by reference
+// while it runs: what it starts with and what the function lists as written to them.
+func (a *Analyzer) capturesListed(c ast.Closure, refs []written) []written {
 	site := siteAt(a.fn.closures, c.Span())
-	return site != nil && len(site.captures) > 0
+	if site == nil || len(site.captures) == 0 {
+		return nil
+	}
+	listed := slices.Clone(site.captures)
+	for i, capture := range listed {
+		for _, ref := range refs {
+			if ref.variable != capture.variable {
+				continue
+			}
+			if listed[i].valued = ref.valued; !capture.typ.IsNil() {
+				listed[i].valued = ref.with(capture.valued, a.either)
+			}
+		}
+	}
+	return listed
 }
 
 func (c *closureSites) unlisted(site *closureSite) {

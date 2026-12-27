@@ -13,6 +13,11 @@ closurebind.php:9:17 unread-property private property ClosureBinding\Request::$c
 closurebind.php:7:28 too-wide-property-type property ClosureBinding\Request::$format is never assigned string, so it can be removed from the property type
 corpus.php:257:17 possibly-invalid-argument argument $callback of Corpus\call expects callable|string, array{object{newInstance: Closure(): object}, 'newInstance'} given
 directwrites.php:14:21 too-wide-property-type property DirectWrites\Kept::$value is never assigned string, so it can be removed from the property type
+foreignbodies.php:10:44 invalid-property-assignment-value property $l of ForeignBodies\H expects list<ForeignBodies\Dying>, array<int<1, max>, ForeignBodies\Dying> given
+foreignbodies.php:23:42 non-existent-property property object::$nope does not exist
+foreignbodies.php:25:34 non-existent-property property object::$zip does not exist
+foreignbodies.php:34:1 missing-template-parameter ArrayAccess is generic but its type arguments are not given
+foreignbodies.php:34:1 missing-template-parameter IteratorAggregate is generic but its type arguments are not given
 generics.php:98:23 possibly-invalid-array-offset array key $offset might have the invalid type string|null
 narrowedlisteners.php:20:32 redundant-condition is_string($listener[0]) is always true
 narrowedlisteners.php:29:38 redundant-isset $listener[0] in isset() is always set and never null
@@ -34,6 +39,15 @@ thisescapes.php:55:21 too-wide-property-type property App\ThisEscapes\ThroughSel
 thisescapes.php:76:21 too-wide-property-type property App\ThisEscapes\LeakingCounter::$name is never assigned string, so it can be removed from the property type
 calibration.php:158:5 unused-pure-result calling Calibration\variadicArgs on its own has no effect: it is pure and its result is not used
 features.php:95:5 unused-pure-result calling Features\covariantShelter on its own has no effect: it is pure and its result is not used
+foreignbodies.php:44:53 unused-pure-result calling ForeignBodies\convCall on its own has no effect: it is pure and its result is not used
+foreignbodies.php:46:53 unused-pure-result calling ForeignBodies\same on its own has no effect: it is pure and its result is not used
+foreignbodies.php:47:53 unused-pure-result calling ForeignBodies\inn on its own has no effect: it is pure and its result is not used
+foreignbodies.php:48:53 unused-pure-result calling ForeignBodies\imp on its own has no effect: it is pure and its result is not used
+foreignbodies.php:52:53 unused-pure-result calling ForeignBodies\prop on its own has no effect: it is pure and its result is not used
+foreignbodies.php:53:53 unused-pure-result calling ForeignBodies\item on its own has no effect: it is pure and its result is not used
+foreignbodies.php:55:53 unused-pure-result calling ForeignBodies\cl on its own has no effect: it is pure and its result is not used
+foreignbodies.php:57:53 unused-pure-result calling ForeignBodies\cnt on its own has no effect: it is pure and its result is not used
+foreignbodies.php:60:53 unused-pure-result calling ForeignBodies\iss on its own has no effect: it is pure and its result is not used
 plugins.php:25:5 unused-pure-result calling addArgument on its own has no effect: it is pure and its result is not used
 plugins.php:28:5 unused-pure-result calling addArgument on its own has no effect: it is pure and its result is not used
 plugins.php:29:5 unused-pure-result calling addArgument on its own has no effect: it is pure and its result is not used

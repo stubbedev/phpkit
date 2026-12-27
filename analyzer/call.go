@@ -2444,6 +2444,7 @@ func (a *Analyzer) call(c ast.Call, s *scope) types.Type {
 		a.deprecatedCallback(callable, c.Span())
 		if a.allOf(callable, a.functionName) {
 			defer a.leaveCallee(a.enterCallee(c.ID()))
+			a.namedRan(callable, args, s)
 			return a.calledByName(callable, args, c.Span())
 		}
 		lambda := a.lambdaCalled(c.Callee(), s)
@@ -2678,10 +2679,12 @@ func (a *Analyzer) piped(b ast.Binary, s *scope) types.Type {
 	a.pipedByRef(callable, b.Right().Span())
 	a.valueThrows(callable, args, b.Span())
 	if a.allOf(callable, a.functionName) {
+		a.namedRan(callable, args, s)
 		return a.calledByName(callable, args, b.Span())
 	}
 	if fn, ok := a.originFunction(callable); ok {
 		a.resultUse(b.Expr(), declared{member: fn, name: fn.Name()})
+		a.codeRan(declared{member: fn, name: fn.Name(), kind: FunctionCall, ok: true}, args, s)
 		return a.invokeFunction(fn, a.memberParams(fn), args, b.Span())
 	}
 	a.outsideCalled(callable, s)
@@ -3107,6 +3110,7 @@ func (a *Analyzer) unknownInstantiated(t types.Type, at ast.Span, s *scope) {
 
 func (a *Analyzer) newDynamic(n ast.New, target classTarget, s *scope) types.Type {
 	a.dynamicNew(target.source, n.Span())
+	a.runForeign()
 	classes := a.instantiated(target)
 	var callee declared
 	if len(classes) > 0 {
@@ -3238,6 +3242,7 @@ func (a *Analyzer) construct(n ast.New, k codex.Class, late types.Late, property
 	a.rejectedArguments(Callee{Class: k.Name(), Name: token.TextConstructor}, args)
 	thrown := a.throwingWithin(n.ID())
 	a.destructorThrows(k, n.Span())
+	a.destroyed(object, k)
 	switch {
 	case late != types.Exact:
 		a.throwsAnything()

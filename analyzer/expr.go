@@ -941,6 +941,7 @@ func (a *Analyzer) assignTarget(target ast.Expr, value valued, s *scope) {
 		}
 		defer a.objectReplaced(target, s)
 	}
+	a.releasedRuns(target, s)
 	switch target.Kind() {
 	case ast.KindVariable:
 		name := ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](target))
@@ -3253,7 +3254,7 @@ func (a *Analyzer) closure(c ast.Closure, s *scope, reading rereadAt) types.Type
 	doubts := !forgets && !atOnce && !a.justCalled(c)
 	pass := func() (valued, []valued) {
 		a.closureParams = expected
-		return a.closurePass(c, s, closing{this: this, bound: bound, refs: refs, listed: !atOnce && a.capturesListed(c), doubts: doubts, atOnce: atOnce, sent: sent, made: made})
+		return a.closurePass(c, s, closing{this: this, bound: bound, refs: refs, doubts: doubts, atOnce: atOnce, sent: sent, made: made})
 	}
 	var priced types.Type
 	if len(refs) > 0 {
@@ -3275,6 +3276,11 @@ func (a *Analyzer) closure(c ast.Closure, s *scope, reading rereadAt) types.Type
 	a.closureSite, a.closurePlace = site, place
 	held, _ := pass()
 	a.capturesHeld(c, refs, s)
+	if !atOnce {
+		for _, ref := range refs {
+			s.escape(ref.variable)
+		}
+	}
 	s.watched.log.closureMade(c)
 	a.closureKeeping(c)
 	a.lambdaHandled(c.Expr(), a.capturedGiven)
@@ -3357,8 +3363,6 @@ type closing struct {
 	this  types.Type
 	bound bool
 	refs  []written
-	// listed tells that the references are known to hold no more than refs whenever it runs.
-	listed bool
 	// doubts tells that the references may have been written since the closure was made.
 	doubts bool
 	atOnce bool
@@ -3404,7 +3408,9 @@ func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (valued, []v
 	inner.restoreMade(cl.made)
 	for _, ref := range cl.refs {
 		inner.set(ref.variable, ref.doubting(ref.doubted || cl.doubts))
-		inner.expose(ref.variable)
+		if !cl.atOnce || s.reachedElsewhere(ref.variable) {
+			inner.expose(ref.variable)
+		}
 	}
 	a.flow.doubts = a.flow.doubts || cl.doubts && len(cl.refs) > 0
 	mark := len(a.typeBuf)
@@ -3421,9 +3427,7 @@ func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (valued, []v
 	f := a.fn
 	f.returns, f.subject, f.closure, f.sentReturn, f.head = returns, subject{name: token.TextFunction}, true, sent, bodyHead{params: c.Params(), uses: c.Uses(), shared: shared, returnsRef: c.ByRef(), hinted: head.hinted, closure: c.Span(), returns: a.lambdaReturnSpan(c.ReturnType(), head, c.Span())}
 	f.templates = head.templates
-	if cl.listed {
-		f.head.captures = cl.refs
-	}
+	f.head.captures = a.capturesListed(c, cl.refs)
 	writes, assigned := len(a.writes), len(a.assigned)
 	f.given = a.captured(c, inner)
 	lent := a.lentFirst(c.Params(), c.Body().Node())

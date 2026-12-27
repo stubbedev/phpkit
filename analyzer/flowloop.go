@@ -66,6 +66,7 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 		subject := a.after(f.Subject(), t)
 		a.iterated(t, f.Subject().Span(), s)
 		a.iterationThrows(f, t)
+		a.needsArray(t)
 		a.implicitlyRan(s, f.Subject().Node())
 		a.rewound(f.Subject(), t, s)
 		if a.allOf(t, types.IsEmptyShape) {

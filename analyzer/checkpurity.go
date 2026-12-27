@@ -159,6 +159,7 @@ func (a *Analyzer) setsOnlyThis(m codex.Member) bool {
 }
 
 func (a *Analyzer) unknownCallee(at ast.Span) {
+	a.runForeign()
 	if a.fn.pure && a.enabled.has(ImpureFunctionCall) {
 		a.report(named(ImpureFunctionCall, at, a.fn.subject.String()))
 	}

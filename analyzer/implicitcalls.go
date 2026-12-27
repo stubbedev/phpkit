@@ -94,9 +94,9 @@ func (a *Analyzer) implicitCalls(e ast.Expr, mark int, s *scope) {
 }
 
 // followsImplicitCalls tells whether it matters what PHP calls unasked: for what it
-// throws, or for what is known of a property here.
+// throws, or for what is known here of a property or of a variable that other code may write.
 func (a *Analyzer) followsImplicitCalls() bool {
-	return a.within != nil && a.within.vars.count(pathVariable) > 0 || a.forgetsAliases() || a.reports(codes(UncaughtError))
+	return a.within != nil && a.within.vars.count(pathVariable) > 0 || a.forgetsRan() || a.reports(codes(UncaughtError))
 }
 
 func (a *Analyzer) entersWithin(s *scope) (outer *scope) {
@@ -105,6 +105,11 @@ func (a *Analyzer) entersWithin(s *scope) (outer *scope) {
 }
 
 func (a *Analyzer) forgetsAliases() bool { return a.strict&StrictAliases != 0 }
+
+// forgetsRan tells whether anything is forgotten or doubted once any other code ran.
+func (a *Analyzer) forgetsRan() bool {
+	return a.forgetsAliases() || a.asksForeign(a.within)
+}
 
 // implicitlyRun notes what a method that PHP calls without being told may do:
 // throw, and change what is known of properties.
@@ -116,8 +121,11 @@ func (a *Analyzer) implicitlyRun(d declared, at ast.Span) {
 }
 
 func (a *Analyzer) implicitlyWrites(d declared) {
-	if a.forgetsAliases() {
+	if a.forgetsRan() {
 		a.ranImplicitly = a.ranImplicitly || !a.keepsState(d, nil)
+		a.foreign.implicitly = a.foreign.implicitly || a.asksForeign(a.within) && a.runsForeign(d, nil)
+	}
+	if a.forgetsAliases() {
 		return
 	}
 	if d.member.Body(a).Flags()&codex.OnlyReads != 0 || a.cb.Builtin(d.member.File()) {
@@ -126,6 +134,11 @@ func (a *Analyzer) implicitlyWrites(d declared) {
 	var own ownUse
 	a.callsWrite(d.class, []ownCall{{look: d.look, exact: true}}, a.file, &own)
 	a.implicitlyWritten(implicitWrite{on: d.receiver, class: d.class, by: d.look.Name(), own: own})
+}
+
+// anyImplicitly notes whether PHP called code of which nothing is known.
+func (a *Analyzer) anyImplicitly(ran bool) {
+	a.ranImplicitly, a.foreign.implicitly = a.ranImplicitly || ran, a.foreign.implicitly || ran
 }
 
 func (a *Analyzer) implicitlyWritten(w implicitWrite) {
@@ -138,9 +151,13 @@ func (a *Analyzer) implicitlyWritten(w implicitWrite) {
 // StrictAliases it only doubts what they are known to write on the objects named in
 // the code that made PHP call them.
 func (a *Analyzer) implicitlyRan(s *scope, within ast.Node) {
+	if a.foreign.implicitly {
+		a.foreign.implicitly = false
+		a.foreignRan(s)
+	}
 	if a.ranImplicitly {
 		a.ranImplicitly = false
-		a.anythingRan(s)
+		a.stateWrittenOutside(s)
 	}
 	if len(a.implicitWrites) == 0 {
 		return
@@ -183,6 +200,50 @@ func (a *Analyzer) destructorThrows(k codex.Class, at ast.Span) {
 	if look, ok := k.Method(token.TextDestructor); ok && a.reports(codes(UncaughtError)) {
 		a.knownThrows(a.inheritedThrows(look), at)
 	}
+}
+
+// releasedRuns follows the destructors of what a variable, a property or an item held
+// before it is written or unset.
+func (a *Analyzer) releasedRuns(target ast.Expr, s *scope) {
+	a.followedRelease(target, s)
+	if !a.forgetsRan() {
+		return
+	}
+	if held := a.releasedValue(target, s); !held.IsNil() && !a.allOf(held, isScalar) {
+		a.destroys(held)
+	}
+}
+
+// releasedValue is what is known of a value without evaluating the code that names it.
+func (a *Analyzer) releasedValue(target ast.Expr, s *scope) types.Type {
+	if key, ok := a.stateKey(target); ok {
+		if held, ok := s.get(key); ok {
+			return held.typ
+		}
+	}
+	switch target.Kind() {
+	case ast.KindArrayDimFetch:
+		if array := a.releasedValue(ast.Narrow[ast.ArrayDimFetch](target).Array(), s); !array.IsNil() {
+			return a.itemTypes(array)
+		}
+	case ast.KindPropertyFetch:
+		p := ast.Narrow[ast.PropertyFetch](target)
+		if name, named := codex.PropertyName(p, a.src.Text); named {
+			return a.propertyOfEach(a.releasedValue(p.Object(), s), name)
+		}
+	}
+	return types.Type{}
+}
+
+func (a *Analyzer) destroys(held types.Type) {
+	for depth := 0; depth <= deepestLeaves && a.carriesObject(held, depth); depth++ {
+		a.eachDeclared(held, token.TextDestructor, a.implicitlyWrites)
+		held = a.itemTypes(held)
+	}
+}
+
+func isTraversable(atom types.Type) bool {
+	return atom.Kind() == types.KindIterable || atom.Kind() == types.KindNamed && strings.EqualFold(atom.Class(), token.TextTraversable)
 }
 
 func (a *Analyzer) spreadRuns(array ast.Array, mark int, s *scope) {
@@ -407,8 +468,10 @@ func (a *Analyzer) hookWrites(d declared, hook hookKind) {
 		return
 	}
 	ran := a.hookRan(hook.of(d.member))
+	if a.forgetsRan() {
+		a.anyImplicitly(!d.receiver.Instance() && overridable(d.look) || !ran.onlyReads)
+	}
 	if a.forgetsAliases() {
-		a.ranImplicitly = a.ranImplicitly || !d.receiver.Instance() && overridable(d.look) || !ran.onlyReads
 		return
 	}
 	a.implicitlyWritten(implicitWrite{on: d.receiver, class: d.class, by: d.look.Name(), own: ownUse{properties: ran.writes}})
@@ -445,7 +508,7 @@ func (a *Analyzer) hookRan(hook codex.Code) ranHook {
 // convertedWhole follows what a function calls that converts a value and, if it goes
 // within, all the value holds.
 func (a *Analyzer) convertedWhole(t types.Type, by conversion, at ast.Span) {
-	a.ranImplicitly = a.ranImplicitly || by.within && a.forgetsAliases() && a.reachesObject(t)
+	a.anyImplicitly(by.within && a.forgetsRan() && a.reachesObject(t))
 	for depth := 0; depth <= deepestLeaves && a.carriesObject(t, depth); depth++ {
 		a.methodRuns(t, by.method, at)
 		if !by.within {
@@ -511,6 +574,12 @@ func (a *Analyzer) convertedRuns(d declared, args []argument, at ast.Span) {
 			continue
 		}
 		accepted := a.arena.Import(p.Type())
+		if a.anyOf(accepted, isTraversable) {
+			a.eachDeclared(arg.typ, methodGetIterator, a.implicitlyWrites)
+			for _, method := range iteratorMethods {
+				a.eachDeclared(arg.typ, method, a.implicitlyWrites)
+			}
+		}
 		a.textRuns(accepted, arg.typ, arg.span)
 		a.textRuns(a.itemTypes(accepted), items, arg.span)
 	}

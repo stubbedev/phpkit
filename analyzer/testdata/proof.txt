@@ -523,6 +523,17 @@ filterflags.php:9:55 missing-throws-docblock FilterFlags\thrownOptioned can thro
 filterflags.php:11:82 missing-throws-docblock FilterFlags\thrownUnknown can throw Filter\FilterFailedException, which it does not declare
 filterflags.php:11:132 missing-throws-docblock FilterFlags\thrownUnknown can throw Filter\FilterFailedException, which it does not declare
 filterflags.php:13:53 missing-throws-docblock FilterFlags\thrownListed can throw Filter\FilterFailedException, which it does not declare
+foreigncalls.php:42:1 missing-iterable-value-type ForeignCallsProven\replace has parameter $all with no value type in iterable type array
+foreigncalls.php:52:1 missing-iterable-value-type ForeignCallsProven\choose has parameter $all with no value type in iterable type array
+foreigncalls.php:54:14 uncaught-error Error can be thrown here, and nothing catches or declares it
+foreigncalls.php:64:5 uncaught-error Error can be thrown here, and nothing catches or declares it
+foreigncalls.php:77:5 unused-pure-result calling SplQueue on its own has no effect: it is pure and its result is not used
+foreigncalls.php:85:5 invalid-return-statement ForeignCallsProven\foreign returns mixed, declared int
+foreigncalls.php:92:5 invalid-return-statement ForeignCallsProven\recursive returns mixed, declared int
+foreigncalls.php:95:1 missing-iterable-value-type ForeignCallsProven\destroying has parameter $all with no value type in iterable type array
+foreigncalls.php:99:5 invalid-return-statement ForeignCallsProven\destroying returns mixed, declared int
+foreigncalls.php:105:5 non-existent-method method object::__construct() does not exist
+foreigncalls.php:106:5 invalid-return-statement ForeignCallsProven\rebuilding returns mixed, declared int
 foundmethods.php:17:9 invalid-return-statement FoundMethods\Magic::own returns mixed, declared int
 foundmethods.php:28:5 unproven-member FoundMethods\Sub::envelope has the type string, while FoundMethods\Magic::__call stands for it with the type int
 foundmethods.php:44:13 invalid-return-statement FoundMethods\Calls::found returns mixed, declared int
@@ -2245,4 +2256,6 @@ usedgenerators.php:274:5 spent-value $other->g is left holding a generator that 
 usedgenerators.php:306:1 missing-type-arguments UsedGenerators\renew has parameter $g with generic Generator but no type arguments
 usedgenerators.php:319:14 mixed-conversion echo cannot convert mixed
 usedgenerators.php:375:14 missing-throws-docblock UsedGenerators\capturedByValue can throw Exception, which it does not declare
+foreigncalls.php:71:5 unused-pure-result calling ForeignCallsProven\twice on its own has no effect: it is pure and its result is not used
+foreigncalls.php:73:5 unused-pure-result calling x on its own has no effect: it is pure and its result is not used
 leftbyerrors.php:165:5 unused-pure-result calling LeftByErrors\later on its own has no effect: it is pure and its result is not used

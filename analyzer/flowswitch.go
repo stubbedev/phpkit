@@ -78,6 +78,8 @@ func (a *Analyzer) caseBranch(m *switched, c ast.Case, subject types.Type, rest 
 	}
 	value := a.evaluate(c.Cond(), rest)
 	a.caseMatches(a.keyRead(m.subject, documented(subject), rest).typ, value.typ, c.Span())
+	a.needsPlain(subject)
+	a.needsPlain(value.typ)
 	a.implicitlyRan(rest, m.subject.Node())
 	truth := a.caseTruth(m, c.Cond(), value, rest)
 	a.checkCase(m, c, subject, value, truth)

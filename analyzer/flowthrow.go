@@ -608,6 +608,7 @@ func (a *Analyzer) conversionRuns(t types.Type, at ast.Span) {
 	if t.IsNil() {
 		return
 	}
+	a.needsPlain(t)
 	for atom := range t.Atoms() {
 		if atom.Kind() != types.KindNamed {
 			continue

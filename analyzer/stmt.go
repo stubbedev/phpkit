@@ -595,6 +595,7 @@ func (a *Analyzer) dispatch(st ast.Stmt, s *scope) {
 		for _, v := range vars.All() {
 			a.unsetProperty(v, s)
 			a.foreachReferenceUnset(v, s)
+			a.releasedRuns(v, s)
 			if variable, ok := ast.As[ast.Variable](v); ok {
 				a.unsetVariable(variable, s)
 				name := ast.VariableName(a.src.Text, variable)

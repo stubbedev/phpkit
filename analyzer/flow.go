@@ -162,6 +162,7 @@ func (a *Analyzer) settle(e ast.Expr, s *scope) types.Type {
 	}
 	a.throwsAt(e, mark, s)
 	a.implicitCalls(e, mark, s)
+	a.followedOperation(e, mark, s)
 	a.implicitlyRan(s, e.Node())
 	a.within = around
 	a.noteThrown(e.ID(), threw)
@@ -584,6 +585,9 @@ func (a *Analyzer) block(stmts ast.Nodes[ast.Stmt], s *scope) {
 		if live && last != (ast.Stmt{}) && (s.exited || s.dead > dead) && reachable(st) && !a.fn.asksUser {
 			a.report(named(UnreachableCode, st.Span(), terminator(last, a.src.Text)))
 			live = false
+		}
+		if a.knownForeign() {
+			return
 		}
 		if !s.exited {
 			a.flow.last = 0

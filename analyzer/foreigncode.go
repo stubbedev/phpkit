@@ -1,0 +1,269 @@
+package analyzer
+
+import (
+	"strings"
+
+	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/symbols"
+	"github.com/stubbedev/phpkit/token"
+	"github.com/stubbedev/phpkit/types"
+)
+
+// foreignCode tells which bodies may run code that is not known, or reach a variable of the
+// code that calls them other than by an argument.
+type foreignCode struct {
+	known map[followedKey]foreignRun
+	foreignRun
+	// implicitly tells that PHP itself called such code.
+	implicitly bool
+}
+
+// foreignRun is what running a body may do to the variables of others.
+type foreignRun struct {
+	ran bool
+	// drops tells that it writes to what it is given by reference, which destroys the
+	// objects that were in there.
+	drops bool
+}
+
+// foreignRan notes that code ran that is not known, and lets it write what other code may
+// refer to.
+func (a *Analyzer) foreignRan(s *scope) {
+	a.runForeign()
+	a.exposedWritten(s)
+}
+
+func (a *Analyzer) runForeign() { a.foreign.ran = a.foreign.ran || a.fn.foreign }
+
+// knownForeign tells whether nothing more is to be learned from a body that is followed.
+func (a *Analyzer) knownForeign() bool { return a.fn.foreign && !a.fn.closure && a.foreign.ran }
+
+// asksForeign tells whether it matters here that code runs that is not known.
+func (a *Analyzer) asksForeign(s *scope) bool {
+	return a.fn.foreign || s != nil && s.vars.count(exposedVariable) > 0
+}
+
+func (a *Analyzer) runsForeign(d declared, args []argument) bool {
+	if a.fn.foreign && a.foreign.ran {
+		return true
+	}
+	if !d.ok {
+		return !a.makesPlainly(d)
+	}
+	switch file := d.member.File(); {
+	case a.cb.Builtin(file):
+		return a.fn.foreign && !a.testsType(d.member) && !a.holdNoObjects(d, args, false) || !a.keepsState(d, args)
+	case d.member.Flags()&symbols.Abstract != 0, d.kind != FunctionCall && !d.receiver.Instance() && !runsExactly(d):
+		pure, _ := a.purityOf(d.member, d.class)
+		return !pure
+	case !a.followable(file):
+		return !a.keepsState(d, args)
+	}
+	key := followedKeyOf(d)
+	run, known := a.foreign.known[key]
+	if !known {
+		a.foreign.known[key] = foreignRun{ran: true}
+		run = a.followForeign(d)
+		a.foreign.known[key] = run
+	}
+	return run.ran || run.drops && !a.holdNoObjects(d, args, true)
+}
+
+// makesPlainly tells whether a class is instantiated that has no constructor.
+func (a *Analyzer) makesPlainly(d declared) bool {
+	return d.name == token.TextConstructor && d.class != (codex.Class{}) && !a.inheritsUnknown(d.class)
+}
+
+func (a *Analyzer) followForeign(d declared) foreignRun {
+	defer a.enterFile(d.member.File())()
+	defer a.leaveFollowed(a.enterFollowed())
+	f, body, s, ok := a.followedEntry(d)
+	if !ok {
+		return foreignRun{ran: true}
+	}
+	defer a.leaveBody(s)
+	if a.reachesOutside(body.Node()) {
+		return foreignRun{ran: true}
+	}
+	defer a.performAgain()()
+	outer, implicitly, writes, within := a.foreign, a.ranImplicitly, a.implicitWrites, a.within
+	a.foreign.foreignRun, a.foreign.implicitly = foreignRun{}, false
+	f.foreign = true
+	a.ranImplicitly, a.implicitWrites, a.within = false, nil, nil
+	a.body(f, body, s)
+	run := a.foreign.foreignRun
+	a.foreign, a.ranImplicitly, a.implicitWrites, a.within = outer, implicitly, writes, within
+	return run
+}
+
+// reachesOutside tells whether code names variables that are not its own, or is not all there.
+func (a *Analyzer) reachesOutside(body ast.Node) bool {
+	reaches := false
+	ast.Walk(body, func(n ast.Node) bool {
+		switch n.Kind() {
+		case ast.KindGlobal, ast.KindStatic, ast.KindInclude, ast.KindEval, ast.KindYield, ast.KindYieldFrom, ast.KindVariableVariable:
+			reaches = true
+		case ast.KindVariable:
+			reaches = reaches || ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](n)) == token.TextGlobals
+		}
+		return !reaches
+	})
+	return reaches
+}
+
+// holdsNoObject tells whether a value certainly is no object and holds none, so that nothing done to
+// it runs a method.
+func (a *Analyzer) holdsNoObject(t types.Type) bool {
+	for depth := 0; depth <= deepestLeaves; depth++ {
+		if t.IsNil() || !a.allOf(t, cannotHoldObject) {
+			return false
+		}
+		if !a.anyOf(t, isArray) {
+			return true
+		}
+		t = a.itemTypes(t)
+	}
+	return false
+}
+
+// holdNoObjects tells whether the arguments, or only those given by reference, hold no object.
+func (a *Analyzer) holdNoObjects(d declared, args []argument, onlyReferences bool) bool {
+	for i, arg := range args {
+		p, ok := memberParam(d.member, i, arg.name)
+		if (!onlyReferences || !ok || p.Flags()&symbols.ByRef != 0) && !a.holdsNoObject(arg.typ) {
+			return false
+		}
+	}
+	return true
+}
+
+// testsType tells whether a builtin function does nothing but test the type of a value, which
+// it takes as it is.
+func (a *Analyzer) testsType(m codex.Member) bool {
+	p, ok := memberParam(m, firstArg, token.TextNone)
+	if !ok || a.arena.Import(p.Type()).Kind() != types.KindMixed {
+		return false
+	}
+	for range m.Assertions() {
+		return true
+	}
+	return false
+}
+
+// needsPlain notes that code which is followed does something to a value that runs a method
+// if the value is an object.
+func (a *Analyzer) needsPlain(t types.Type) {
+	a.foreign.ran = a.foreign.ran || a.fn.foreign && !a.holdsNoObject(t)
+}
+
+// needsArray notes that code which is followed looks for items in a value, which runs a
+// method if the value is an object.
+func (a *Analyzer) needsArray(t types.Type) {
+	a.foreign.ran = a.foreign.ran || a.fn.foreign && (t.IsNil() || !a.allOf(t, cannotHoldObject))
+}
+
+// followedOperation notes whether an operation of code that is followed may run a method.
+func (a *Analyzer) followedOperation(e ast.Expr, mark int, s *scope) {
+	if !a.fn.foreign || a.foreign.ran {
+		return
+	}
+	held := func(part ast.Expr) types.Type { return a.heldOperand(part, mark, s) }
+	switch e.Kind() {
+	case ast.KindBinary:
+		b := ast.Narrow[ast.Binary](e)
+		if op := b.Op(); !isLogical(e) && op != token.IsIdentical && op != token.IsNotIdentical && op != token.Coalesce {
+			a.needsPlain(held(b.Left()))
+			a.needsPlain(held(b.Right()))
+		}
+	case ast.KindUnary:
+		if u := ast.Narrow[ast.Unary](e); u.Op() != token.Bang {
+			a.needsPlain(held(u.Operand()))
+		}
+	case ast.KindPostfix:
+		a.needsPlain(held(ast.Narrow[ast.Postfix](e).Operand()))
+	case ast.KindCast:
+		a.needsPlain(held(ast.Narrow[ast.Cast](e).Operand()))
+	case ast.KindInterpolatedString:
+		for _, part := range ast.Narrow[ast.InterpolatedString](e).Parts().All() {
+			if part.Kind() != ast.KindStringPart {
+				a.needsPlain(held(part))
+			}
+		}
+	case ast.KindArrayDimFetch:
+		a.needsArray(held(ast.Narrow[ast.ArrayDimFetch](e).Array()))
+	case ast.KindPropertyFetch:
+		p := ast.Narrow[ast.PropertyFetch](e)
+		a.foreign.ran = !a.declaresProperty(held(p.Object()), p)
+	case ast.KindClone:
+		a.foreign.ran = true
+	case ast.KindAssign:
+		as := ast.Narrow[ast.Assign](e)
+		if as.Op() != token.Equals {
+			a.needsPlain(held(as.Value()))
+		}
+		if codex.Destructured(as.Target()).Len() > 0 {
+			a.needsArray(held(as.Value()))
+		}
+	}
+}
+
+// declaresProperty tells whether a property is one that every class the object may have
+// declares, so that no __get() is called for it.
+func (a *Analyzer) declaresProperty(object types.Type, p ast.PropertyFetch) bool {
+	name, named := codex.PropertyName(p, a.src.Text)
+	visible := true
+	return named && a.eachProperty(object, name, func(look codex.Lookup) {
+		k, ok := a.classNamed(look.Declaring().Name())
+		visible = visible && ok && a.visible(visibilityQuery{receiver: k, owner: look.Declaring(), kind: symbols.Property, name: name}, look.Visibility())
+	}) && visible
+}
+
+// followedRelease notes whether code that is followed may destroy an object by writing or
+// unsetting a target. What only its own variables hold was made by it, and destroyed tells
+// of that, or is held by its caller.
+func (a *Analyzer) followedRelease(target ast.Expr, s *scope) {
+	if !a.fn.foreign || a.foreign.ran {
+		return
+	}
+	switch target.Kind() {
+	case ast.KindVariable:
+		if name := ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](target)); s.reachedElsewhere(name) {
+			held, _ := s.get(name)
+			switch {
+			case a.holdsNoObject(held.typ):
+			case held.exposed && !held.escaped && held.alias == 0:
+				a.foreign.drops = true
+			default:
+				a.foreign.ran = true
+			}
+		}
+	case ast.KindArrayDimFetch:
+		array := ast.Narrow[ast.ArrayDimFetch](target).Array()
+		a.needsArray(a.releasedValue(array, s))
+		a.followedRelease(array, s)
+	case ast.KindPropertyFetch:
+		p := ast.Narrow[ast.PropertyFetch](target)
+		if codex.IsThis(p.Object(), a.src.Text) && strings.EqualFold(a.fn.subject.name, token.TextConstructor) {
+			this, _ := s.get(token.TextThis)
+			a.foreign.ran = !a.declaresProperty(this.typ, p)
+			return
+		}
+		a.needsPlain(a.releasedValue(target, s))
+	case ast.KindList, ast.KindArray:
+		for _, item := range codex.Destructured(target).All() {
+			if !item.IsNil() {
+				a.followedRelease(item.Value(), s)
+			}
+		}
+	default:
+		a.foreign.ran = true
+	}
+}
+
+// destroyed notes that an object is made whose destructor runs once nothing holds it.
+func (a *Analyzer) destroyed(made types.Type, k codex.Class) {
+	if look, ok := k.Method(token.TextDestructor); ok {
+		a.implicitlyWrites(declaredOn(made, k, look))
+	}
+}
