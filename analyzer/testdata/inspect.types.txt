@@ -15479,6 +15479,254 @@ partlysums.php:25:5 unread-variable variable $left is never read
 partlysums.php:22:1 void-without-effects Inspect\PartlySums\arrays returns nothing and has no effects
 partlysums.php:34:13 unread-variable variable $value is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+13:9 $this => $this(Inspect\PathReferences\Part)
+13:9 $this->size => int|string
+13:34 0 => 0
+13:37 9 => 9
+13:23 random_int(0, 9) => int<0, 9>
+13:9 $this->size = random_int(0, 9) => int<0, 9>
+13:9 scope $this: $this(Inspect\PathReferences\Part)
+24:9 $this => $this(Inspect\PathReferences\NamedPart)
+24:9 $this->size => string
+24:23 'large' => 'large'
+24:9 $this->size = 'large' => 'large'
+24:9 scope $this: $this(Inspect\PathReferences\NamedPart)
+36:9 $this => $this(Inspect\PathReferences\Holder)
+36:9 $this->part => Inspect\PathReferences\Part
+36:23 new Part() => Inspect\PathReferences\Part
+36:9 $this->part = new Part() => Inspect\PathReferences\Part
+36:9 scope $this: $this(Inspect\PathReferences\Holder)
+40:19 enforced Holder $holder
+42:14 $holder => Inspect\PathReferences\Holder
+42:14 $holder->part => Inspect\PathReferences\Part
+42:14 enforced $holder->part
+42:14 $holder->part->size => int|string
+42:5 $size = &$holder->part->size => int|string
+42:5 scope $holder: Inspect\PathReferences\Holder
+43:5 $holder => Inspect\PathReferences\Holder
+43:5 $holder->part => Inspect\PathReferences\Part
+43:5 enforced $holder->part
+43:5 $holder->part->resize() => void
+43:5 enforced $holder->part->resize()
+43:5 scope $holder: Inspect\PathReferences\Holder, $size: int|string
+43:5 paths $holder->part->size: int|string
+44:9 $holder => Inspect\PathReferences\Holder
+44:9 $holder->part => Inspect\PathReferences\Part
+44:9 enforced $holder->part
+44:9 $holder->part instanceof NamedPart => bool
+45:21 true => true
+45:9 $followed = true => true
+45:9 scope $holder: Inspect\PathReferences\Holder, $size: int|string
+45:9 paths $holder->part: Inspect\PathReferences\NamedPart
+47:17 $size => string
+47:24 $holder => Inspect\PathReferences\Holder
+47:24 $holder->part => Inspect\PathReferences\NamedPart
+47:24 $holder->part->size => string
+47:16 [$size, $holder->part->size] => array{string, string}
+47:9 scope $holder: Inspect\PathReferences\Holder, $size: string, $followed: true
+47:9 paths $holder->part: Inspect\PathReferences\NamedPart
+44:45 scope $holder: Inspect\PathReferences\Holder, $size: int|string
+44:45 paths $holder->part: Inspect\PathReferences\NamedPart
+44:5 scope $holder: Inspect\PathReferences\Holder, $size: int|string
+50:13 $size => int|string
+50:12 [$size] => array{int|string}
+50:5 scope $holder: Inspect\PathReferences\Holder, $size: int|string
+50:5 paths $holder->part: Inspect\PathReferences\Part
+53:25 enforced Holder $holder
+55:9 $holder => Inspect\PathReferences\Holder
+55:9 $holder->part => Inspect\PathReferences\Part
+55:9 enforced $holder->part
+55:9 $holder->part->next => Inspect\PathReferences\Part|null
+55:9 enforced $holder->part->next
+55:33 null => null
+55:9 $holder->part->next === null => bool
+56:16 [] => array{}
+56:9 scope $holder: Inspect\PathReferences\Holder
+56:9 paths $holder->part->next: null
+55:39 scope $holder: Inspect\PathReferences\Holder
+55:39 paths $holder->part->next: null
+55:5 scope $holder: Inspect\PathReferences\Holder
+58:14 $holder => Inspect\PathReferences\Holder
+58:14 $holder->part => Inspect\PathReferences\Part
+58:14 enforced $holder->part
+58:14 $holder->part->next => Inspect\PathReferences\Part
+58:14 $holder->part->next->size => int|string
+58:5 $size = &$holder->part->next->size => int|string
+58:5 scope $holder: Inspect\PathReferences\Holder
+58:5 paths $holder->part->next: Inspect\PathReferences\Part
+59:5 $holder => Inspect\PathReferences\Holder
+59:5 $holder->part => Inspect\PathReferences\Part
+59:5 enforced $holder->part
+59:5 $holder->part->next => Inspect\PathReferences\Part
+59:5 $holder->part->next->resize() => void
+59:5 enforced $holder->part->next->resize()
+59:5 scope $holder: Inspect\PathReferences\Holder, $size: int|string
+59:5 paths $holder->part->next: Inspect\PathReferences\Part, $holder->part->next->size: int|string
+60:9 $holder => Inspect\PathReferences\Holder
+60:9 $holder->part => Inspect\PathReferences\Part
+60:9 enforced $holder->part
+60:9 $holder->part->next => Inspect\PathReferences\Part
+60:9 $holder->part->next instanceof NamedPart => bool
+61:21 true => true
+61:9 $followed = true => true
+61:9 scope $holder: Inspect\PathReferences\Holder, $size: int|string
+61:9 paths $holder->part->next: Inspect\PathReferences\NamedPart
+63:17 $size => string
+63:24 $holder => Inspect\PathReferences\Holder
+63:24 $holder->part => Inspect\PathReferences\Part
+63:24 enforced $holder->part
+63:24 $holder->part->next => Inspect\PathReferences\NamedPart
+63:24 $holder->part->next->size => string
+63:16 [$size, $holder->part->next->size] => array{string, string}
+63:9 scope $holder: Inspect\PathReferences\Holder, $size: string, $followed: true
+63:9 paths $holder->part->next: Inspect\PathReferences\NamedPart
+60:51 scope $holder: Inspect\PathReferences\Holder, $size: int|string
+60:51 paths $holder->part->next: Inspect\PathReferences\NamedPart
+60:5 scope $holder: Inspect\PathReferences\Holder, $size: int|string
+60:5 paths $holder->part->next: Inspect\PathReferences\Part
+66:13 $size => int|string
+66:12 [$size] => array{int|string}
+66:5 scope $holder: Inspect\PathReferences\Holder, $size: int|string
+66:5 paths $holder->part->next: Inspect\PathReferences\Part
+69:27 enforced Part $part
+71:14 $part => Inspect\PathReferences\Part
+71:14 $part->size => int|string
+71:5 $size = &$part->size => int|string
+71:5 scope $part: Inspect\PathReferences\Part
+72:5 $part => Inspect\PathReferences\Part
+72:5 $part->resize() => void
+72:5 enforced $part->resize()
+72:5 scope $part: Inspect\PathReferences\Part, $size: int|string
+72:5 paths $part->size: int|string
+73:9 $part => Inspect\PathReferences\Part
+73:9 $part instanceof NamedPart => bool
+74:21 true => true
+74:9 $followed = true => true
+74:9 scope $part: Inspect\PathReferences\NamedPart, $size: int|string
+76:17 $size => string
+76:24 $part => Inspect\PathReferences\NamedPart
+76:24 $part->size => string
+76:16 [$size, $part->size] => array{string, string}
+76:9 scope $part: Inspect\PathReferences\NamedPart, $size: string, $followed: true
+73:37 scope $part: Inspect\PathReferences\NamedPart, $size: int|string
+73:5 scope $part: Inspect\PathReferences\Part, $size: int|string
+79:13 $size => int|string
+79:12 [$size] => array{int|string}
+79:5 scope $part: Inspect\PathReferences\Part, $size: int|string
+82:23 enforced Holder $holder
+84:16 $holder => Inspect\PathReferences\Holder
+84:16 $holder->parts => array<string, Inspect\PathReferences\Part>
+84:31 'first' => 'first'
+84:16 $holder->parts['first'] => Inspect\PathReferences\Part
+84:10 isset($holder->parts['first']) => bool
+84:9 !isset($holder->parts['first']) => bool
+85:16 [] => array{}
+85:9 scope $holder: Inspect\PathReferences\Holder
+84:42 scope $holder: Inspect\PathReferences\Holder
+84:5 scope $holder: Inspect\PathReferences\Holder
+87:14 $holder => Inspect\PathReferences\Holder
+87:14 $holder->parts => non-empty-array<string, Inspect\PathReferences\Part>
+87:29 'first' => 'first'
+87:14 $holder->parts['first'] => Inspect\PathReferences\Part
+87:14 $holder->parts['first']->size => int|string
+87:5 $size = &$holder->parts['first']->size => int|string
+87:5 scope $holder: Inspect\PathReferences\Holder
+87:5 paths $holder->parts['first']: Inspect\PathReferences\Part, $holder->parts: non-empty-array<string, Inspect\PathReferences\Part>
+88:5 $holder => Inspect\PathReferences\Holder
+88:5 $holder->parts => non-empty-array<string, Inspect\PathReferences\Part>
+88:20 'first' => 'first'
+88:5 $holder->parts['first'] => Inspect\PathReferences\Part
+88:5 $holder->parts['first']->resize() => void
+88:5 enforced $holder->parts['first']->resize()
+88:5 scope $holder: Inspect\PathReferences\Holder, $size: int|string
+88:5 paths $holder->parts['first']: Inspect\PathReferences\Part, $holder->parts: non-empty-array<string, Inspect\PathReferences\Part>, $holder->parts['first']->size: int|string
+89:9 $holder => Inspect\PathReferences\Holder
+89:9 $holder->parts => non-empty-array<string, Inspect\PathReferences\Part>
+89:24 'first' => 'first'
+89:9 $holder->parts['first'] => Inspect\PathReferences\Part
+89:9 $holder->parts['first'] instanceof NamedPart => bool
+90:21 true => true
+90:9 $followed = true => true
+90:9 scope $holder: Inspect\PathReferences\Holder, $size: int|string
+90:9 paths $holder->parts['first']: Inspect\PathReferences\NamedPart, $holder->parts: non-empty-array<string, Inspect\PathReferences\Part>
+92:17 $size => string
+92:24 $holder => Inspect\PathReferences\Holder
+92:24 $holder->parts => non-empty-array<string, Inspect\PathReferences\Part>
+92:39 'first' => 'first'
+92:24 $holder->parts['first'] => Inspect\PathReferences\NamedPart
+92:24 $holder->parts['first']->size => string
+92:16 [$size, $holder->parts['first']->size] => array{string, string}
+92:9 scope $holder: Inspect\PathReferences\Holder, $size: string, $followed: true
+92:9 paths $holder->parts['first']: Inspect\PathReferences\NamedPart, $holder->parts: non-empty-array<string, Inspect\PathReferences\Part>
+89:55 scope $holder: Inspect\PathReferences\Holder, $size: int|string
+89:55 paths $holder->parts['first']: Inspect\PathReferences\NamedPart, $holder->parts: non-empty-array<string, Inspect\PathReferences\Part>
+89:5 scope $holder: Inspect\PathReferences\Holder, $size: int|string
+89:5 paths $holder->parts['first']: Inspect\PathReferences\Part, $holder->parts: non-empty-array<string, Inspect\PathReferences\Part>
+95:13 $size => int|string
+95:12 [$size] => array{int|string}
+95:5 scope $holder: Inspect\PathReferences\Holder, $size: int|string
+95:5 paths $holder->parts['first']: Inspect\PathReferences\Part, $holder->parts: non-empty-array<string, Inspect\PathReferences\Part>
+98:32 enforced Holder $holder
+98:48 enforced array $items
+100:14 $holder => Inspect\PathReferences\Holder
+100:14 $holder->part => Inspect\PathReferences\Part
+100:14 enforced $holder->part
+100:14 $holder->part->size => int|string
+100:5 $size = &$holder->part->size => int|string
+100:5 scope $holder: Inspect\PathReferences\Holder, $items: array
+101:5 $holder => Inspect\PathReferences\Holder
+101:5 $holder->part => Inspect\PathReferences\Part
+101:5 enforced $holder->part
+101:5 $holder->part->resize() => void
+101:5 enforced $holder->part->resize()
+101:5 scope $holder: Inspect\PathReferences\Holder, $items: array, $size: int|string
+101:5 paths $holder->part->size: int|string
+102:15 $holder => Inspect\PathReferences\Holder
+102:5 $before = $holder => Inspect\PathReferences\Holder
+102:5 scope $holder: Inspect\PathReferences\Holder, $items: array, $size: int|string
+103:9 $items => array
+103:20 [] => array{}
+103:9 $items !== [] => bool
+104:18 $items => non-empty-array
+104:25 'first' => 'first'
+104:18 $items['first'] => mixed
+104:9 $item = &$items['first'] => mixed
+104:9 scope $holder: Inspect\PathReferences\Holder, $items: non-empty-array, $size: int|string, $before: Inspect\PathReferences\Holder
+105:13 $holder => Inspect\PathReferences\Holder
+105:13 $holder->part => Inspect\PathReferences\Part
+105:13 enforced $holder->part
+105:13 $holder->part instanceof NamedPart => bool
+106:25 true => true
+106:13 $followed = true => true
+106:13 scope $holder: Inspect\PathReferences\Holder, $items: non-empty-array, $size: int|string, $before: Inspect\PathReferences\Holder, $item: mixed
+106:13 paths $items['first']: mixed, $holder->part: Inspect\PathReferences\NamedPart
+108:21 $size => string
+108:28 $item => mixed
+108:20 [$size, $item] => array{string, mixed}
+108:13 scope $holder: Inspect\PathReferences\Holder, $items: non-empty-array, $size: string, $before: Inspect\PathReferences\Holder, $item: mixed, $followed: true
+108:13 paths $items['first']: mixed, $holder->part: Inspect\PathReferences\NamedPart
+105:49 scope $holder: Inspect\PathReferences\Holder, $items: non-empty-array, $size: int|string, $before: Inspect\PathReferences\Holder, $item: mixed
+105:49 paths $items['first']: mixed, $holder->part: Inspect\PathReferences\NamedPart
+105:9 scope $holder: Inspect\PathReferences\Holder, $items: non-empty-array, $size: int|string, $before: Inspect\PathReferences\Holder, $item: mixed
+105:9 paths $items['first']: mixed
+103:24 scope $holder: Inspect\PathReferences\Holder, $items: non-empty-array, $size: int|string, $before: Inspect\PathReferences\Holder
+103:5 scope $holder: Inspect\PathReferences\Holder, $items: array, $size: int|string, $before: Inspect\PathReferences\Holder
+112:13 $size => int|string
+112:20 $before => Inspect\PathReferences\Holder
+112:12 [$size, $before] => array{int|string, Inspect\PathReferences\Holder}
+112:5 scope $holder: Inspect\PathReferences\Holder, $items: array, $size: int|string, $before: Inspect\PathReferences\Holder, $item: mixed?
+pathreferences.php:40:1 missing-iterable-value-type Inspect\PathReferences\narrowed return type with no value type in iterable type array
+pathreferences.php:45:9 unread-variable variable $followed is never read
+pathreferences.php:53:1 missing-iterable-value-type Inspect\PathReferences\narrowedDeeper return type with no value type in iterable type array
+pathreferences.php:61:9 unread-variable variable $followed is never read
+pathreferences.php:69:1 missing-iterable-value-type Inspect\PathReferences\narrowedVariable return type with no value type in iterable type array
+pathreferences.php:74:9 unread-variable variable $followed is never read
+pathreferences.php:82:1 missing-iterable-value-type Inspect\PathReferences\narrowedItem return type with no value type in iterable type array
+pathreferences.php:90:9 unread-variable variable $followed is never read
+pathreferences.php:98:1 missing-iterable-value-type Inspect\PathReferences\narrowedBesideAnother has parameter $items with no value type in iterable type array
+pathreferences.php:98:1 missing-iterable-value-type Inspect\PathReferences\narrowedBesideAnother return type with no value type in iterable type array
+pathreferences.php:106:13 unread-variable variable $followed is never read
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 21:9 $this => $this(Paths\Job)
 21:9 $this->own => Paths\FooHandler|null
 21:22 new FooHandler() => Paths\FooHandler
