@@ -196,6 +196,9 @@ func (s *scope) noteTouched(take func(s *scope, number int, before variableState
 		if readers := s.readers(s.vars.names.names[number]); len(readers) > 0 {
 			own := s.ownReferences()
 			own.pending = append(own.pending, readers...)
+			if !held.held {
+				s.doubtObject(s.vars.names.names[number])
+			}
 		}
 		if v == nil {
 			continue

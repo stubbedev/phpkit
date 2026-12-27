@@ -46,6 +46,11 @@ func eachStep(name string, end int, visit func(place, rest string)) {
 	}
 }
 
+// leadsThrough tells whether a path goes on from another one.
+func leadsThrough(path, start string) bool {
+	return strings.HasPrefix(path, start) && stepEnd(path, len(start)) > len(start)
+}
+
 func labelEnd(name string, at int) int {
 	for at < len(name) && lexer.IsLabelChar(name[at]) {
 		at++

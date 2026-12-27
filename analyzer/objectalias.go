@@ -364,6 +364,7 @@ func (s *scope) writeObjectPath(key string, t valued, write func(key string, t v
 			s.holderWritten(aliased)
 			if held, ok := s.get(aliased); alias.certain && ok && held.path && !held.maybe {
 				s.replacePath(aliased, t)
+				s.doubtObject(aliased)
 				continue
 			}
 			s.forgetPath(aliased)

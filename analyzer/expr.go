@@ -577,6 +577,9 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 		var slots []slotReference
 		if name, refers := a.referenceTarget(as); refers {
 			slots = a.referencedSlots(name, as.Value(), s)
+			for i := range slots {
+				slots[i].from = int32(as.Span().Start) + 1
+			}
 			s.detach(name)
 			a.staticWritten(as.Value(), s)
 		}
@@ -923,6 +926,7 @@ func (a *Analyzer) assignTarget(target ast.Expr, value valued, s *scope) {
 	a.dynamicNames(target)
 	if s.references.live() > 0 {
 		a.pathWritten(target, s)
+		defer a.objectReplaced(target, s)
 	}
 	switch target.Kind() {
 	case ast.KindVariable:

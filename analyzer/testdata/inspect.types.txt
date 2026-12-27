@@ -16007,13 +16007,13 @@ paths.php:76:13 unread-variable variable $lost is never read
 28:5 $box->inner = $other => Inspect\PendingReferences\Box
 28:5 scope $box: Inspect\PendingReferences\Box, $other: Inspect\PendingReferences\Box, $value: 'old'
 28:5 paths $box->inner: Inspect\PendingReferences\Box, $box->inner->value: 'old'
-30:13 $value => mixed
+30:13 $value => 'old'
 30:21 $box => Inspect\PendingReferences\Box
 30:21 $box->inner => Inspect\PendingReferences\Box
 30:21 $box->inner->value => mixed
 30:21 enforced $box->inner->value
-30:12 [$value, $box->inner->value] => array{mixed, mixed}
-30:5 scope $box: Inspect\PendingReferences\Box, $other: Inspect\PendingReferences\Box, $value: mixed
+30:12 [$value, $box->inner->value] => array{'old', mixed}
+30:5 scope $box: Inspect\PendingReferences\Box, $other: Inspect\PendingReferences\Box, $value: 'old'
 30:5 paths $box->inner: Inspect\PendingReferences\Box
 33:20 enforced Box $box
 35:5 $box => Inspect\PendingReferences\Box
@@ -16686,10 +16686,314 @@ paths.php:76:13 unread-variable variable $lost is never read
 282:13 $size => 'large'
 282:20 $holder => Inspect\PendingReferences\Holder
 282:20 $holder->part => Inspect\PendingReferences\Part
-282:20 $holder->part->size => 'large'
-282:12 [$size, $holder->part->size] => array{'large', 'large'}
+282:20 $holder->part->size => int|string
+282:12 [$size, $holder->part->size] => array{'large', int|string}
 282:5 scope $holder: Inspect\PendingReferences\Holder, $part: Inspect\PendingReferences\Part, $flag: bool, $size: 'large'
-282:5 paths $holder->part: Inspect\PendingReferences\Part, $holder->part->size: 'large'
+282:5 paths $holder->part: Inspect\PendingReferences\Part, $holder->part->size: int|string
+285:18 enforced Holder $holder
+287:5 $holder => Inspect\PendingReferences\Holder
+287:5 $holder->part => Inspect\PendingReferences\Part|null
+287:32 0 => 0
+287:35 1 => 1
+287:21 random_int(0, 1) => int<0, 1>
+287:42 1 => 1
+287:21 random_int(0, 1) === 1 => bool
+287:46 new Part() => Inspect\PendingReferences\Part
+287:59 new NamedPart() => Inspect\PendingReferences\NamedPart
+287:21 random_int(0, 1) === 1 ? new Part() : new NamedPart() => Inspect\PendingReferences\NamedPart|Inspect\PendingReferences\Part
+287:5 $holder->part = random_int(0, 1) === 1 ? new Part() : new NamedPart() => Inspect\PendingReferences\NamedPart|Inspect\PendingReferences\Part
+287:5 scope $holder: Inspect\PendingReferences\Holder
+290:28 enforced Holder $holder
+292:5 $holder => Inspect\PendingReferences\Holder
+292:5 $holder->part => Inspect\PendingReferences\Part|null
+292:21 new Part() => Inspect\PendingReferences\Part
+292:5 $holder->part = new Part() => Inspect\PendingReferences\Part
+292:5 scope $holder: Inspect\PendingReferences\Holder
+293:14 $holder => Inspect\PendingReferences\Holder
+293:14 $holder->part => Inspect\PendingReferences\Part
+293:14 $holder->part->size => int|string
+293:5 $size = &$holder->part->size => int|string
+293:5 scope $holder: Inspect\PendingReferences\Holder
+293:5 paths $holder->part: Inspect\PendingReferences\Part
+294:13 $holder => Inspect\PendingReferences\Holder
+294:5 changed($holder) => void
+294:5 enforced changed($holder)
+294:5 scope $holder: Inspect\PendingReferences\Holder, $size: int|string
+294:5 paths $holder->part: Inspect\PendingReferences\Part, $holder->part->size: int|string
+295:9 $holder => Inspect\PendingReferences\Holder
+295:9 $holder->part => Inspect\PendingReferences\Part|null
+295:9 enforced $holder->part
+295:9 $holder->part instanceof NamedPart => bool
+296:17 $size => int|string
+296:24 $holder => Inspect\PendingReferences\Holder
+296:24 $holder->part => Inspect\PendingReferences\NamedPart
+296:24 $holder->part->size => string
+296:16 [$size, $holder->part->size] => array{int|string, string}
+296:9 scope $holder: Inspect\PendingReferences\Holder, $size: int|string
+296:9 paths $holder->part: Inspect\PendingReferences\NamedPart
+295:45 scope $holder: Inspect\PendingReferences\Holder, $size: int|string
+295:45 paths $holder->part: Inspect\PendingReferences\NamedPart
+295:5 scope $holder: Inspect\PendingReferences\Holder, $size: int|string
+299:13 $size => int|string
+299:12 [$size] => array{int|string}
+299:5 scope $holder: Inspect\PendingReferences\Holder, $size: int|string
+299:5 paths $holder->part: Inspect\PendingReferences\Part|null
+302:26 enforced Holder $holder
+302:42 enforced NamedPart $part
+304:5 $holder => Inspect\PendingReferences\Holder
+304:5 $holder->part => Inspect\PendingReferences\Part|null
+304:21 new Part() => Inspect\PendingReferences\Part
+304:5 $holder->part = new Part() => Inspect\PendingReferences\Part
+304:5 scope $holder: Inspect\PendingReferences\Holder, $part: Inspect\PendingReferences\NamedPart
+305:14 $holder => Inspect\PendingReferences\Holder
+305:14 $holder->part => Inspect\PendingReferences\Part
+305:14 $holder->part->size => int|string
+305:5 $size = &$holder->part->size => int|string
+305:5 scope $holder: Inspect\PendingReferences\Holder, $part: Inspect\PendingReferences\NamedPart
+305:5 paths $holder->part: Inspect\PendingReferences\Part
+306:13 $holder => Inspect\PendingReferences\Holder
+306:5 changed($holder) => void
+306:5 enforced changed($holder)
+306:5 scope $holder: Inspect\PendingReferences\Holder, $part: Inspect\PendingReferences\NamedPart, $size: int|string
+306:5 paths $holder->part: Inspect\PendingReferences\Part, $holder->part->size: int|string
+307:5 $holder => Inspect\PendingReferences\Holder
+307:5 $holder->part => Inspect\PendingReferences\Part|null
+307:21 $part => Inspect\PendingReferences\NamedPart
+307:5 $holder->part = $part => Inspect\PendingReferences\NamedPart
+307:5 scope $holder: Inspect\PendingReferences\Holder, $part: Inspect\PendingReferences\NamedPart, $size: int|string
+309:13 $size => int|string
+309:20 $holder => Inspect\PendingReferences\Holder
+309:20 $holder->part => Inspect\PendingReferences\NamedPart
+309:20 $holder->part->size => string
+309:12 [$size, $holder->part->size] => array{int|string, string}
+309:5 scope $holder: Inspect\PendingReferences\Holder, $part: Inspect\PendingReferences\NamedPart, $size: int|string
+309:5 paths $holder->part: Inspect\PendingReferences\NamedPart
+321:19 enforced array $all
+323:15 [] => array{}
+323:5 $result = [] => array{}
+323:5 scope $all: array
+324:16 $result => array{}
+324:5 $target = &$result => array{}
+324:5 scope $all: array, $result: array{}
+325:14 $all => array
+326:13 $each => mixed
+326:13 $each instanceof Block => bool
+327:17 $each => Inspect\PendingReferences\Block
+327:17 $each->statements => mixed
+327:39 null => null
+327:17 $each->statements === null => bool
+328:17 $each => Inspect\PendingReferences\Block
+328:37 [] => array{}
+328:17 $each->statements = [] => array{}
+328:17 scope $all: non-empty-array, $result: list, $target: list, $each: Inspect\PendingReferences\Block
+328:17 paths $each->statements: null
+329:28 $each => Inspect\PendingReferences\Block
+329:28 $each->statements => array{}
+329:17 $target = &$each->statements => array{}
+329:17 scope $all: non-empty-array, $result: list, $target: list, $each: Inspect\PendingReferences\Block
+329:17 paths $each->statements: array{}
+330:17 $result => list
+330:29 $each => Inspect\PendingReferences\Block
+330:17 $result[] = $each => Inspect\PendingReferences\Block
+330:17 scope $all: non-empty-array, $result: list, $target: array{}, $each: Inspect\PendingReferences\Block
+330:17 paths $each->statements: array{}
+327:45 scope $all: non-empty-array, $result: list, $target: list, $each: Inspect\PendingReferences\Block
+327:45 paths $each->statements: null
+332:17 $result => list
+332:29 $each => Inspect\PendingReferences\Block
+332:17 $result[] = $each => Inspect\PendingReferences\Block
+332:17 scope $all: non-empty-array, $result: list, $target: list, $each: Inspect\PendingReferences\Block
+332:17 paths $each->statements: nonnull
+333:28 $result => non-empty-list
+333:17 $target = &$result => non-empty-list
+333:17 scope $all: non-empty-array, $result: non-empty-list, $target: list, $each: Inspect\PendingReferences\Block
+333:17 paths $each->statements: nonnull
+331:20 scope $all: non-empty-array, $result: list, $target: list, $each: Inspect\PendingReferences\Block
+331:20 paths $each->statements: nonnull
+327:13 scope $all: non-empty-array, $result: list, $target: list, $each: Inspect\PendingReferences\Block
+326:37 scope $all: non-empty-array, $result: list, $target: list, $each: Inspect\PendingReferences\Block
+335:19 $each => mixed~Inspect\PendingReferences\Block
+335:19 $each instanceof Statement => bool
+336:13 $result => list
+336:25 $each => Inspect\PendingReferences\Statement
+336:13 $result[] = $each => Inspect\PendingReferences\Statement
+336:13 scope $all: non-empty-array, $result: list, $target: list, $each: Inspect\PendingReferences\Statement
+335:47 scope $all: non-empty-array, $result: list, $target: list, $each: Inspect\PendingReferences\Statement
+338:13 $target => list
+338:25 $each => mixed~Inspect\PendingReferences\Statement
+338:13 $target[] = $each => mixed~Inspect\PendingReferences\Statement
+338:13 scope $all: non-empty-array, $result: list, $target: list, $each: mixed~Inspect\PendingReferences\Statement
+337:16 scope $all: non-empty-array, $result: list, $target: list, $each: mixed~Inspect\PendingReferences\Statement
+326:9 scope $all: non-empty-array, $result: list, $target: list, $each: mixed
+325:29 scope $all: non-empty-array, $result: list, $target: list, $each: mixed
+325:5 scope $all: array, $result: array{}, $target: array{}
+342:12 $result => list
+342:5 scope $all: array, $result: list, $target: list, $each: mixed?
+359:16 [] => array{}
+359:5 $adapted = [] => array{}
+359:5 scope $all: non-empty-list<Inspect\PendingReferences\Adaptation>
+360:14 $all => non-empty-list<Inspect\PendingReferences\Adaptation>
+361:13 $each => Inspect\PendingReferences\Adaptation
+361:13 $each instanceof Precedence => bool
+362:22 $each => Inspect\PendingReferences\Precedence
+362:22 $each->instead => list<int>
+363:24 $one => int
+363:31 1 => 1
+363:24 $one + 1 => int
+363:17 $one = $one + 1 => int
+363:17 scope $all: non-empty-list<Inspect\PendingReferences\Adaptation>, $adapted: list<int>, $each: Inspect\PendingReferences\Precedence, $one: int
+363:17 paths $each->instead: non-empty-list<int>
+364:17 $adapted => list<int>
+364:30 $one => int
+364:17 $adapted[] = $one => int
+364:17 scope $all: non-empty-list<Inspect\PendingReferences\Adaptation>, $adapted: list<int>, $each: Inspect\PendingReferences\Precedence, $one: int
+364:17 paths $each->instead: non-empty-list<int>
+362:47 scope $all: non-empty-list<Inspect\PendingReferences\Adaptation>, $adapted: list<int>, $each: Inspect\PendingReferences\Precedence, $one: int
+362:47 paths $each->instead: non-empty-list<int>
+362:13 scope $all: non-empty-list<Inspect\PendingReferences\Adaptation>, $adapted: list<int>, $each: Inspect\PendingReferences\Precedence, $one: int?
+361:42 scope $all: non-empty-list<Inspect\PendingReferences\Adaptation>, $adapted: list<int>, $each: Inspect\PendingReferences\Precedence, $one: int?
+361:9 scope $all: non-empty-list<Inspect\PendingReferences\Adaptation>, $adapted: list<int>, $each: Inspect\PendingReferences\Adaptation, $one: int?
+360:29 scope $all: non-empty-list<Inspect\PendingReferences\Adaptation>, $adapted: list<int>, $each: Inspect\PendingReferences\Adaptation, $one: int?
+360:5 scope $all: non-empty-list<Inspect\PendingReferences\Adaptation>, $adapted: array{}
+369:12 $adapted => list<int>
+369:5 scope $all: non-empty-list<Inspect\PendingReferences\Adaptation>, $adapted: list<int>, $each: Inspect\PendingReferences\Adaptation, $one: int?
+384:29 enforced Space $space
+386:13 $space => Inspect\PendingReferences\Space
+386:13 $space->nodes => list<Inspect\PendingReferences\Node>
+386:31 [] => array{}
+386:13 $space->nodes !== [] => bool
+387:13 $space => Inspect\PendingReferences\Space
+387:13 $space->nodes => list<Inspect\PendingReferences\Node>
+387:29 [] => array{}
+387:13 $space->nodes = [] => array{}
+387:13 scope $this: $this(Inspect\PendingReferences\Spaces), $space: Inspect\PendingReferences\Space
+387:13 paths $space->nodes: non-empty-list<Inspect\PendingReferences\Node>
+386:35 scope $this: $this(Inspect\PendingReferences\Spaces), $space: Inspect\PendingReferences\Space
+386:35 paths $space->nodes: non-empty-list<Inspect\PendingReferences\Node>
+386:9 scope $this: $this(Inspect\PendingReferences\Spaces), $space: Inspect\PendingReferences\Space
+394:19 [] => array{}
+394:9 $result = [] => array{}
+394:9 scope $this: $this(Inspect\PendingReferences\Spaces), $all: list<Inspect\PendingReferences\Node>
+395:20 $result => array{}
+395:9 $target = &$result => array{}
+395:9 scope $this: $this(Inspect\PendingReferences\Spaces), $all: list<Inspect\PendingReferences\Node>, $result: array{}
+396:17 null => null
+396:9 $last = null => null
+396:9 scope $this: $this(Inspect\PendingReferences\Spaces), $all: list<Inspect\PendingReferences\Node>, $result: array{}, $target: array{}
+397:18 $all => list<Inspect\PendingReferences\Node>
+398:17 $node => Inspect\PendingReferences\Node
+398:17 $node instanceof Space => bool
+399:21 $last => Inspect\PendingReferences\Space|null
+399:31 null => null
+399:21 $last !== null => bool
+400:21 $this => $this(Inspect\PendingReferences\Spaces)
+400:35 $last => Inspect\PendingReferences\Space
+400:21 $this->finish($last) => void
+400:21 enforced $this->finish($last)
+400:21 scope $this: $this(Inspect\PendingReferences\Spaces), $all: non-empty-list<Inspect\PendingReferences\Node>, $result: list<Inspect\PendingReferences\Node>, $target: list<Inspect\PendingReferences\Node>, $last: Inspect\PendingReferences\Space, $node: Inspect\PendingReferences\Space
+399:37 scope $this: $this(Inspect\PendingReferences\Spaces), $all: non-empty-list<Inspect\PendingReferences\Node>, $result: list<Inspect\PendingReferences\Node>, $target: list<Inspect\PendingReferences\Node>, $last: Inspect\PendingReferences\Space, $node: Inspect\PendingReferences\Space
+399:17 scope $this: $this(Inspect\PendingReferences\Spaces), $all: non-empty-list<Inspect\PendingReferences\Node>, $result: list<Inspect\PendingReferences\Node>, $target: list<Inspect\PendingReferences\Node>, $last: Inspect\PendingReferences\Space|null, $node: Inspect\PendingReferences\Space
+402:21 $node => Inspect\PendingReferences\Space
+402:21 $node->nodes => list<Inspect\PendingReferences\Node>
+402:38 null => null
+402:21 $node->nodes === null => bool
+403:21 $node => Inspect\PendingReferences\Space
+403:21 $node->nodes => list<Inspect\PendingReferences\Node>
+403:36 [] => array{}
+403:21 $node->nodes = [] => array{}
+403:21 scope $this: $this(Inspect\PendingReferences\Spaces), $all: non-empty-list<Inspect\PendingReferences\Node>, $result: list<Inspect\PendingReferences\Node>, $target: list<Inspect\PendingReferences\Node>, $last: Inspect\PendingReferences\Space|null, $node: Inspect\PendingReferences\Space
+403:21 paths $node->nodes: never
+404:32 $node => Inspect\PendingReferences\Space
+404:32 $node->nodes => array{}
+404:21 $target = &$node->nodes => array{}
+404:21 scope $this: $this(Inspect\PendingReferences\Spaces), $all: non-empty-list<Inspect\PendingReferences\Node>, $result: list<Inspect\PendingReferences\Node>, $target: list<Inspect\PendingReferences\Node>, $last: Inspect\PendingReferences\Space|null, $node: Inspect\PendingReferences\Space
+404:21 paths $node->nodes: array{}
+405:21 $result => list<Inspect\PendingReferences\Node>
+405:33 $node => Inspect\PendingReferences\Space
+405:21 $result[] = $node => Inspect\PendingReferences\Space
+405:21 scope $this: $this(Inspect\PendingReferences\Spaces), $all: non-empty-list<Inspect\PendingReferences\Node>, $result: list<Inspect\PendingReferences\Node>, $target: array{}, $last: Inspect\PendingReferences\Space|null, $node: Inspect\PendingReferences\Space
+405:21 paths $node->nodes: array{}
+402:44 scope $this: $this(Inspect\PendingReferences\Spaces), $all: non-empty-list<Inspect\PendingReferences\Node>, $result: list<Inspect\PendingReferences\Node>, $target: list<Inspect\PendingReferences\Node>, $last: Inspect\PendingReferences\Space|null, $node: Inspect\PendingReferences\Space
+402:44 paths $node->nodes: never
+407:21 $result => list<Inspect\PendingReferences\Node>
+407:33 $node => Inspect\PendingReferences\Space
+407:21 $result[] = $node => Inspect\PendingReferences\Space
+407:21 scope $this: $this(Inspect\PendingReferences\Spaces), $all: non-empty-list<Inspect\PendingReferences\Node>, $result: list<Inspect\PendingReferences\Node>, $target: list<Inspect\PendingReferences\Node>, $last: Inspect\PendingReferences\Space|null, $node: Inspect\PendingReferences\Space
+407:21 paths $node->nodes: list<Inspect\PendingReferences\Node>
+408:32 $result => non-empty-list<Inspect\PendingReferences\Node>
+408:21 $target = &$result => non-empty-list<Inspect\PendingReferences\Node>
+408:21 scope $this: $this(Inspect\PendingReferences\Spaces), $all: non-empty-list<Inspect\PendingReferences\Node>, $result: non-empty-list<Inspect\PendingReferences\Node>, $target: list<Inspect\PendingReferences\Node>, $last: Inspect\PendingReferences\Space|null, $node: Inspect\PendingReferences\Space
+408:21 paths $node->nodes: list<Inspect\PendingReferences\Node>
+406:24 scope $this: $this(Inspect\PendingReferences\Spaces), $all: non-empty-list<Inspect\PendingReferences\Node>, $result: list<Inspect\PendingReferences\Node>, $target: list<Inspect\PendingReferences\Node>, $last: Inspect\PendingReferences\Space|null, $node: Inspect\PendingReferences\Space
+406:24 paths $node->nodes: list<Inspect\PendingReferences\Node>
+402:17 scope $this: $this(Inspect\PendingReferences\Spaces), $all: non-empty-list<Inspect\PendingReferences\Node>, $result: list<Inspect\PendingReferences\Node>, $target: list<Inspect\PendingReferences\Node>, $last: Inspect\PendingReferences\Space|null, $node: Inspect\PendingReferences\Space
+410:25 $node => Inspect\PendingReferences\Space
+410:17 $last = $node => Inspect\PendingReferences\Space
+410:17 scope $this: $this(Inspect\PendingReferences\Spaces), $all: non-empty-list<Inspect\PendingReferences\Node>, $result: non-empty-list<Inspect\PendingReferences\Node>, $target: list<Inspect\PendingReferences\Node>, $last: Inspect\PendingReferences\Space|null, $node: Inspect\PendingReferences\Space
+410:17 paths $node->nodes: list<Inspect\PendingReferences\Node>
+398:41 scope $this: $this(Inspect\PendingReferences\Spaces), $all: non-empty-list<Inspect\PendingReferences\Node>, $result: list<Inspect\PendingReferences\Node>, $target: list<Inspect\PendingReferences\Node>, $last: Inspect\PendingReferences\Space|null, $node: Inspect\PendingReferences\Space
+412:17 $target => list<Inspect\PendingReferences\Node>
+412:29 $node => Inspect\PendingReferences\Node
+412:17 $target[] = $node => Inspect\PendingReferences\Node
+412:17 scope $this: $this(Inspect\PendingReferences\Spaces), $all: non-empty-list<Inspect\PendingReferences\Node>, $result: list<Inspect\PendingReferences\Node>, $target: list<Inspect\PendingReferences\Node>, $last: Inspect\PendingReferences\Space|null, $node: Inspect\PendingReferences\Node
+411:20 scope $this: $this(Inspect\PendingReferences\Spaces), $all: non-empty-list<Inspect\PendingReferences\Node>, $result: list<Inspect\PendingReferences\Node>, $target: list<Inspect\PendingReferences\Node>, $last: Inspect\PendingReferences\Space|null, $node: Inspect\PendingReferences\Node
+398:13 scope $this: $this(Inspect\PendingReferences\Spaces), $all: non-empty-list<Inspect\PendingReferences\Node>, $result: list<Inspect\PendingReferences\Node>, $target: list<Inspect\PendingReferences\Node>, $last: Inspect\PendingReferences\Space|null, $node: Inspect\PendingReferences\Node
+397:33 scope $this: $this(Inspect\PendingReferences\Spaces), $all: non-empty-list<Inspect\PendingReferences\Node>, $result: list<Inspect\PendingReferences\Node>, $target: list<Inspect\PendingReferences\Node>, $last: Inspect\PendingReferences\Space|null, $node: Inspect\PendingReferences\Node
+397:9 scope $this: $this(Inspect\PendingReferences\Spaces), $all: list<Inspect\PendingReferences\Node>, $result: array{}, $target: array{}, $last: null
+415:13 $last => Inspect\PendingReferences\Space|null
+415:23 null => null
+415:13 $last !== null => bool
+416:13 $this => $this(Inspect\PendingReferences\Spaces)
+416:27 $last => Inspect\PendingReferences\Space
+416:13 $this->finish($last) => void
+416:13 enforced $this->finish($last)
+416:13 scope $this: $this(Inspect\PendingReferences\Spaces), $all: non-empty-list<Inspect\PendingReferences\Node>, $result: list<Inspect\PendingReferences\Node>, $target: list<Inspect\PendingReferences\Node>, $last: Inspect\PendingReferences\Space, $node: Inspect\PendingReferences\Node
+415:29 scope $this: $this(Inspect\PendingReferences\Spaces), $all: non-empty-list<Inspect\PendingReferences\Node>, $result: list<Inspect\PendingReferences\Node>, $target: list<Inspect\PendingReferences\Node>, $last: Inspect\PendingReferences\Space, $node: Inspect\PendingReferences\Node
+415:9 scope $this: $this(Inspect\PendingReferences\Spaces), $all: list<Inspect\PendingReferences\Node>, $result: list<Inspect\PendingReferences\Node>, $target: list<Inspect\PendingReferences\Node>, $last: Inspect\PendingReferences\Space|null, $node: Inspect\PendingReferences\Node?
+419:16 $result => list<Inspect\PendingReferences\Node>
+419:9 scope $this: $this(Inspect\PendingReferences\Spaces), $all: list<Inspect\PendingReferences\Node>, $result: list<Inspect\PendingReferences\Node>, $target: list<Inspect\PendingReferences\Node>, $last: Inspect\PendingReferences\Space|null, $node: Inspect\PendingReferences\Node?
+423:27 enforced Box $box
+423:37 enforced bool $flag
+425:15 'a' => 'a'
+425:22 1 => 1
+425:14 ['a' => 1] => array{a: 1}
+425:5 $items = ['a' => 1] => array{a: 1}
+425:5 scope $box: Inspect\PendingReferences\Box, $flag: bool
+426:5 $box => Inspect\PendingReferences\Box
+426:5 $box->value => mixed
+426:19 2 => 2
+426:5 $box->value = 2 => 2
+426:5 scope $box: Inspect\PendingReferences\Box, $flag: bool, $items: array{a: 1}
+427:9 $flag => bool
+428:18 $box => Inspect\PendingReferences\Box
+428:18 $box->value => 2
+428:9 $some = &$box->value => 2
+428:9 scope $box: Inspect\PendingReferences\Box, $flag: true, $items: array{a: 1}
+428:9 paths $box->value: 2
+427:16 scope $box: Inspect\PendingReferences\Box, $flag: true, $items: array{a: 1}
+427:16 paths $box->value: 2
+430:18 $items => array{a: 1}
+430:25 'a' => 'a'
+430:18 $items['a'] => 1
+430:18 offset exists $items['a']
+430:9 $some = &$items['a'] => 1
+430:9 scope $box: Inspect\PendingReferences\Box, $flag: false, $items: array{a: 1}
+430:9 paths $box->value: 2
+429:12 scope $box: Inspect\PendingReferences\Box, $flag: false, $items: array{a: 1}
+429:12 paths $box->value: 2
+427:5 scope $box: Inspect\PendingReferences\Box, $flag: bool, $items: array{a: 1}
+427:5 paths $box->value: 2
+432:5 $box => Inspect\PendingReferences\Box
+432:5 $box->value => mixed
+432:19 'other' => 'other'
+432:5 $box->value = 'other' => 'other'
+432:5 scope $box: Inspect\PendingReferences\Box, $flag: bool, $items: array{a: 1}, $some: 1|2
+432:5 paths $box->value: 2
+434:13 $some => 1|2|'other'
+434:20 $items => array{a: 1}
+434:12 [$some, $items] => array{1|2|'other', array{a: 1}}
+434:5 scope $box: Inspect\PendingReferences\Box, $flag: bool, $items: array{a: 1}, $some: 1|2|'other'
+434:5 paths $box->value: 'other'
 pendingreferences.php:14:1 missing-iterable-value-type Inspect\PendingReferences\replacedObject return type with no value type in iterable type array
 pendingreferences.php:23:1 missing-iterable-value-type Inspect\PendingReferences\replacedInner return type with no value type in iterable type array
 pendingreferences.php:33:1 missing-iterable-value-type Inspect\PendingReferences\otherKeys return type with no value type in iterable type array
@@ -16714,6 +17018,14 @@ pendingreferences.php:218:1 missing-iterable-value-type Inspect\PendingReference
 pendingreferences.php:232:1 missing-iterable-value-type Inspect\PendingReferences\reboundProperty return type with no value type in iterable type array
 pendingreferences.php:260:1 missing-iterable-value-type Inspect\PendingReferences\narrowedHolder return type with no value type in iterable type array
 pendingreferences.php:273:1 missing-iterable-value-type Inspect\PendingReferences\replacedOnOneBranch return type with no value type in iterable type array
+pendingreferences.php:290:1 missing-iterable-value-type Inspect\PendingReferences\narrowedAfterCall return type with no value type in iterable type array
+pendingreferences.php:302:1 missing-iterable-value-type Inspect\PendingReferences\clearedOnTheWay return type with no value type in iterable type array
+pendingreferences.php:314:12 missing-property-type property Inspect\PendingReferences\Statement::$statements has no type
+pendingreferences.php:321:1 missing-iterable-value-type Inspect\PendingReferences\gathered has parameter $all with no value type in iterable type array
+pendingreferences.php:321:1 missing-iterable-value-type Inspect\PendingReferences\gathered return type with no value type in iterable type array
+pendingreferences.php:357:1 missing-iterable-value-type Inspect\PendingReferences\adapted return type with no value type in iterable type array
+pendingreferences.php:392:5 missing-iterable-value-type Inspect\PendingReferences\Spaces::gathered return type with no value type in iterable type array
+pendingreferences.php:423:1 missing-iterable-value-type Inspect\PendingReferences\writtenElsewhere return type with no value type in iterable type array
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 7:28 PHP_INT_MAX => 2147483647|9223372036854775807
 7:42 2 => 2

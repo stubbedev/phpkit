@@ -842,6 +842,7 @@ func (a *Analyzer) enforce(s *scope, i int, f fact) {
 func (s *scope) unset(name string) {
 	s.replacing(name, func() {
 		s.replaceSlots(name)
+		s.replaceObject(name)
 		s.letGo(name)
 		s.forgetVariable(name)
 	})

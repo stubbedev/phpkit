@@ -281,3 +281,155 @@ function replacedOnOneBranch(Holder $holder, Part $part, bool $flag): array
 
     return [$size, $holder->part->size];
 }
+
+function changed(Holder $holder): void
+{
+    $holder->part = random_int(0, 1) === 1 ? new Part() : new NamedPart();
+}
+
+function narrowedAfterCall(Holder $holder): array
+{
+    $holder->part = new Part();
+    $size = &$holder->part->size;
+    changed($holder);
+    if ($holder->part instanceof NamedPart) {
+        return [$size, $holder->part->size];
+    }
+
+    return [$size];
+}
+
+function clearedOnTheWay(Holder $holder, NamedPart $part): array
+{
+    $holder->part = new Part();
+    $size = &$holder->part->size;
+    changed($holder);
+    $holder->part = $part;
+
+    return [$size, $holder->part->size];
+}
+
+class Statement
+{
+    public $statements;
+}
+
+final class Block extends Statement
+{
+}
+
+function gathered(array $all): array
+{
+    $result = [];
+    $target = &$result;
+    foreach ($all as $each) {
+        if ($each instanceof Block) {
+            if ($each->statements === null) {
+                $each->statements = [];
+                $target = &$each->statements;
+                $result[] = $each;
+            } else {
+                $result[] = $each;
+                $target = &$result;
+            }
+        } elseif ($each instanceof Statement) {
+            $result[] = $each;
+        } else {
+            $target[] = $each;
+        }
+    }
+
+    return $result;
+}
+
+class Adaptation
+{
+    public ?string $trait = null;
+}
+
+final class Precedence extends Adaptation
+{
+    /** @var list<int> */
+    public $instead = [1];
+}
+
+/** @param non-empty-list<Adaptation> $all */
+function adapted(array $all): array
+{
+    $adapted = [];
+    foreach ($all as $each) {
+        if ($each instanceof Precedence) {
+            foreach ($each->instead as &$one) {
+                $one = $one + 1;
+                $adapted[] = $one;
+            }
+        }
+    }
+
+    return $adapted;
+}
+
+abstract class Node
+{
+}
+
+final class Space extends Node
+{
+    /** @var list<Node> */
+    public $nodes = [];
+}
+
+final class Spaces
+{
+    private function finish(Space $space): void
+    {
+        if ($space->nodes !== []) {
+            $space->nodes = [];
+        }
+    }
+
+    /** @param list<Node> $all */
+    public function gathered(array $all): array
+    {
+        $result = [];
+        $target = &$result;
+        $last = null;
+        foreach ($all as $node) {
+            if ($node instanceof Space) {
+                if ($last !== null) {
+                    $this->finish($last);
+                }
+                if ($node->nodes === null) {
+                    $node->nodes = [];
+                    $target = &$node->nodes;
+                    $result[] = $node;
+                } else {
+                    $result[] = $node;
+                    $target = &$result;
+                }
+                $last = $node;
+            } else {
+                $target[] = $node;
+            }
+        }
+        if ($last !== null) {
+            $this->finish($last);
+        }
+
+        return $result;
+    }
+}
+
+function writtenElsewhere(Box $box, bool $flag): array
+{
+    $items = ['a' => 1];
+    $box->value = 2;
+    if ($flag) {
+        $some = &$box->value;
+    } else {
+        $some = &$items['a'];
+    }
+    $box->value = 'other';
+
+    return [$some, $items];
+}

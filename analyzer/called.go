@@ -62,6 +62,7 @@ func (a *Analyzer) calledOnThis(d declared, late bool, s *scope) {
 		property, _ := propertyOf(strings.TrimPrefix(w.variable, token.TextThis))
 		if overridden, ok := a.overrideAssigned(property); ok {
 			s.setPath(w.variable, w.with(certain(overridden), a.unionOf))
+			s.doubtObject(w.variable)
 		}
 	}
 }
