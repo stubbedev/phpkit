@@ -4827,11 +4827,17 @@ func (a *Analyzer) propertyFetchOn(p ast.PropertyFetch, object types.Type, linke
 	a.dynamicPropertyNamed(p, object, dynamic)
 	names := constantNames(dynamic)
 	a.provenName(names, p.Name(), accessedProperty)
-	if names.IsNil() || a.infersAsPsalm() && p.Name().Kind() == ast.KindLiteral {
+	if names.IsNil() || a.infersAsPsalm() && p.Name().Kind() == ast.KindLiteral || !a.findsByName(object) {
 		a.namelessFetch(p, object)
 		return a.arena.Mixed(types.MixedAny)
 	}
 	return a.eachName(names, func(name string) types.Type { return a.fetchNamed(p, object, name, linked, s) })
+}
+
+// findsByName tells whether a property named at run time is looked for. Psalm does not do so
+// on an object of which nothing else is known, and follows no isset() of such a property.
+func (a *Analyzer) findsByName(object types.Type) bool {
+	return !a.infersAsPsalm() || !a.allOf(object, func(atom types.Type) bool { return isNull(atom) || atom.Kind() == types.KindObject })
 }
 
 func (a *Analyzer) namelessCall(m ast.MethodCall, held types.Type, s *scope) {
@@ -5172,7 +5178,7 @@ func (a *Analyzer) assignProperty(p ast.PropertyFetch, value valued, s *scope) {
 		a.dynamicPropertyNamed(p, object, name)
 		named := constantNames(name)
 		a.provenName(named, p.Name(), accessedProperty)
-		if !named.IsNil() {
+		if !named.IsNil() && a.findsByName(object) {
 			t = a.eachName(named, written)
 		}
 	}
