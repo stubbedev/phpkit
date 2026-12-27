@@ -1091,6 +1091,7 @@ func (a *Analyzer) bindParams(params []parameter, nodes ast.Nodes[ast.Param], s 
 			a.rec.note(nodes.At(i).ID(), factEnforced, factDocumented, p.enforced)
 		}
 	}
+	a.relateConditionalParams(params, s)
 }
 
 func (a *Analyzer) requiredThis(trait codex.ClassLike) types.Type {
