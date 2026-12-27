@@ -38,9 +38,13 @@ jobs:
               git diff --exit-code
               packages=$(go list ./...)
               go test -race -timeout 600s $(grep -v '/analyzer$' <<< "$packages")
-          # Needs every core to stay within the limit.
+          # Each needs every core to stay within the limit.
           - name: analyzer
-            run: go test -race -timeout 600s ./analyzer
+            run: go test -race -timeout 600s -skip "$NESTED|$STRAIGHT" ./analyzer
+          - name: analyzer, nested code
+            run: go test -race -timeout 600s -run "$NESTED" ./analyzer
+          - name: analyzer, straight code
+            run: go test -race -timeout 600s -run "$STRAIGHT" ./analyzer
           - name: php
             tokenizers: >-
               php;docker run --rm -i -v /tmp:/tmp:ro php:7.4-cli php;docker run --rm -i -v /tmp:/tmp:ro php:8.0-cli php;docker run --rm -i -v /tmp:/tmp:ro php:8.5-cli php;docker run --rm -i -v /tmp:/tmp:ro php:8.6-cli php
@@ -64,6 +68,8 @@ jobs:
       - name: Test
         env:
           PHP_TOKENIZERS: ${{ matrix.part.tokenizers }}
+          NESTED: ^TestReadsOfNestedCode
+          STRAIGHT: ^TestStraight
         run: ${{ matrix.part.run }}
 
   image:
