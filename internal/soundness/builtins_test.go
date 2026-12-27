@@ -114,7 +114,7 @@ func TestBuiltinMethodTypesHoldAtRunTime(t *testing.T) {
 func (g *sampler) builtinMethodCalls(b *strings.Builder, k codex.Class, object string, skipped []string) {
 	for l := range k.Members() {
 		m := l.Member()
-		if slices.Contains(skipped, k.Name()+token.TextDoubleColon+l.Name()) {
+		if slices.Contains(skipped, k.Name()+token.TextDoubleColon+l.Name()) || slices.Contains(skipped, l.Declaring().Name()+token.TextDoubleColon+l.Name()) {
 			continue
 		}
 		if m.Kind() != symbols.Method || l.Visibility() != symbols.Public || strings.HasPrefix(l.Name(), token.TextMagicPrefix) {
