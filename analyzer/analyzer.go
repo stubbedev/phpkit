@@ -147,6 +147,7 @@ type Analyzer struct {
 	delegates        []declared
 	given            map[followedKey]*givenValues
 	foreign          foreignCode
+	lastItems        itemsFound
 	kept             map[propertyKey]handling
 	lambdasGiven     map[lambdaKey]*givenValues
 	calledPaths      []written
@@ -315,6 +316,7 @@ func (a *Analyzer) forgetTypes() {
 	clear(a.apart)
 	clear(a.ruledOutBy)
 	clear(a.joinedPairs)
+	a.lastItems = itemsFound{}
 	clear(a.mirroredTypes)
 	clear(a.expanded)
 	clear(a.matchShapes)

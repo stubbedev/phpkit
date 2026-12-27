@@ -1711,8 +1711,7 @@ func (a *Analyzer) arrayElement(array, key types.Type) (types.Type, bool) {
 			return v, true
 		}
 	}
-	_, v := a.keyValue(array)
-	return v, true
+	return a.iteratedValue(array), true
 }
 
 func (a *Analyzer) reachedItems(shape, key types.Type) (types.Type, bool) {

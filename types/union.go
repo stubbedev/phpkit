@@ -57,6 +57,7 @@ func (a *Arena) NormalizeAgainst(h Hierarchy) {
 }
 
 func (a *Arena) union(ts []Type) Type {
+	a.joinedOf += len(ts)
 	for len(ts) > 0 && ts[0].IsNil() {
 		ts = ts[1:]
 	}

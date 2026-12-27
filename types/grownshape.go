@@ -84,6 +84,9 @@ func (g *grownShapes) keep(k grownKey) {
 // find one item of many, to write another to them, or to count them.
 func (a *Arena) PartsPassed() int { return a.passed }
 
+// TypesJoined counts the types that were given to be joined since the arena was made.
+func (a *Arena) TypesJoined() int { return a.joinedOf }
+
 // WithItem gives what writing a value to a literal key makes of a shape. An item that
 // may have been absent is then in its place or behind all others.
 func (a *Arena) WithItem(shape, key, value Type) Type {

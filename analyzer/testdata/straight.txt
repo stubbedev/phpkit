@@ -26,7 +26,7 @@ properties `<?php class A { /* repeated */ }` `private int $p@ = 1; public funct
 keys `<?php function f(int $n): array { $r = []; /* repeated */ return $r; }` `$r['k@'] = $n;` names 1 -
 keysread `<?php function f(int $n): array { $r = []; $m = 0; /* repeated */ return [$r, $m]; }` `$r['k@'] = $n; $m = $r['k~'] ?? 1;` names 1 -
 keysbetween `<?php function f(int $n): array { $r = []; $l = []; /* repeated */ return [$r, $l]; }` `$l = [$n, @]; $r['k@'] = $n;` names 1 -
-keysofmany `<?php function f(int $n): array { $r = []; $s = [1]; /* repeated */ return [$r, $s]; }` `$r['k@'] = @; $s[] = $n;` names 1 -
+keysofmany `<?php function f(int $n): array { $r = []; $s = [1]; /* repeated */ return [$r, $s]; }` `$r['k@'] = @; $s[] = $n;` names 1 joined
 keysappended `<?php function f(int $n): array { $r = []; /* repeated */ return $r; }` `$r['k@'][] = $n;` names 1 -
 keysadded `<?php function f(int $n): array { $r = []; /* repeated */ return $r; }` `$r += ['k@' => $n];` names 1 -
 propertykeys `<?php class A { public array $r = []; function f(int $n): void { /* repeated */ } }` `$this->r['k@'] = $n;` names 1 -
@@ -37,7 +37,7 @@ returns `<?php function f(int $n): int { /* repeated */ return $n; }` `$v@ = $n;
 instances `<?php function f(mixed $m): mixed { /* repeated */ return $m; }` `if ($m instanceof A@) { return @; }` classes 1 types
 conditions `<?php function f(array $a): int { if (/* repeated */ true) { return 1; } return 0; }` "$a['k@'] === @ &&" names 1 -
 links `<?php function f(array $a): void { foreach ($a as $v) { /* repeated */ } }` `$x@ = $v;` names 1 -
-ifs `<?php function f(int $n, string $s): string { /* repeated */ return $s; }` `if ($n === @) { $s = 'a@'; }` names 1 pairs
+ifs `<?php function f(int $n, string $s): string { /* repeated */ return $s; }` `if ($n === @) { $s = 'a@'; }` names 1 "joined pairs"
 references `<?php function f(array $a, int $n): array { /* repeated */ return $a; }` `$r@ = &$a['k@'];` names 1 -
 itemreferences `<?php function f(array $a, int $n): array { /* repeated */ return $a; }` `$v@ = $n; $a['k@'] = &$v@;` names 1 -
 referencewrites `<?php /** @param array<string, int> $a */ function f(array $a, int $n): array { /* repeated */ return $a; }` `$r@ = &$a['k@']; $r@ = $n;` references 1 -

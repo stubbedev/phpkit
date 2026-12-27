@@ -139,9 +139,33 @@ func (a *Analyzer) readKey(array types.Type) types.Type {
 }
 
 func (a *Analyzer) keyValue(t types.Type) (types.Type, types.Type) {
-	ar := a.arena
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	a.addEntries(t)
+	entries := len(a.typeBuf) - mark
+	if entries == 0 {
+		return a.arena.Never(), a.arena.Never()
+	}
+	key := a.arena.Union(a.entryColumn(mark, entries, entryKey)...)
+	return key, a.arena.Widen(a.entryColumn(mark, entries, entryValue)...)
+}
+
+// iteratedValue is what keyValue gives beside the key, which it does not join.
+func (a *Analyzer) iteratedValue(t types.Type) types.Type {
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	a.addEntries(t)
+	entries := len(a.typeBuf) - mark
+	if entries == 0 {
+		return a.arena.Never()
+	}
+	return a.arena.Widen(a.entryColumn(mark, entries, entryValue)...)
+}
+
+// addEntries adds the keys and values of what is iterated to the buffer, as entryColumn
+// takes them.
+func (a *Analyzer) addEntries(t types.Type) {
+	ar := a.arena
 	pair := func(k, v types.Type) { a.typeBuf = append(a.typeBuf, types.Type{}, k, v) }
 	for i := range t.NumAtoms() {
 		atom := t.Atom(i)
@@ -174,12 +198,6 @@ func (a *Analyzer) keyValue(t types.Type) (types.Type, types.Type) {
 			pair(ar.Mixed(types.MixedAny), ar.Mixed(types.MixedAny))
 		}
 	}
-	entries := len(a.typeBuf) - mark
-	if entries == 0 {
-		return ar.Never(), ar.Never()
-	}
-	key := ar.Union(a.entryColumn(mark, entries, entryKey)...)
-	return key, ar.Widen(a.entryColumn(mark, entries, entryValue)...)
 }
 
 func (a *Analyzer) intersectedPair(intersection types.Type) (types.Type, types.Type) {

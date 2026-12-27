@@ -92,6 +92,7 @@ type builder struct {
 	merged     map[mergedPair]ID
 	grown      grownShapes
 	passed     int
+	joinedOf   int
 	places     []int
 	removed    []Range
 	constants  [2][]string

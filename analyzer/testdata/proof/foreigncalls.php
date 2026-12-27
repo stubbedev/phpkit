@@ -105,3 +105,24 @@ function rebuilding(int &$n, object $any): int
     $any->__construct();
     return $n;
 }
+
+final class Dying
+{
+    public function __construct(private \Closure $call)
+    {
+    }
+
+    public function __destruct()
+    {
+        ($this->call)();
+    }
+}
+
+function writesBeside(bool &$go, \Closure $stop): bool
+{
+    $all = [new Dying($stop)];
+    $go = true;
+    $all[] = 2;
+    $all['o'] = 3;
+    return $go === true;
+}

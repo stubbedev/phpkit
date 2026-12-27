@@ -223,8 +223,12 @@ func (a *Analyzer) releasedValue(target ast.Expr, s *scope) types.Type {
 	}
 	switch target.Kind() {
 	case ast.KindArrayDimFetch:
-		if array := a.releasedValue(ast.Narrow[ast.ArrayDimFetch](target).Array(), s); !array.IsNil() {
-			return a.itemTypes(array)
+		d := ast.Narrow[ast.ArrayDimFetch](target)
+		if d.Dim().IsNil() {
+			return types.Type{}
+		}
+		if array := a.releasedValue(d.Array(), s); !array.IsNil() {
+			return a.releasedItem(array, d.Dim())
 		}
 	case ast.KindPropertyFetch:
 		p := ast.Narrow[ast.PropertyFetch](target)
@@ -233,6 +237,28 @@ func (a *Analyzer) releasedValue(target ast.Expr, s *scope) types.Type {
 		}
 	}
 	return types.Type{}
+}
+
+// releasedItem gives what an array holds under an offset: null where nothing is there.
+func (a *Analyzer) releasedItem(array types.Type, dim ast.Expr) types.Type {
+	key, literal := a.literalOffset(dim)
+	if !literal {
+		return a.itemTypes(array)
+	}
+	arrays := a.filter(array, isArray)
+	if arrays.Kind() == types.KindNever {
+		return types.Type{}
+	}
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	for atom := range arrays.Atoms() {
+		item, ok := a.arrayElement(atom, key)
+		if !ok {
+			item = a.arena.Null()
+		}
+		a.typeBuf = append(a.typeBuf, item)
+	}
+	return a.arena.Union(a.typeBuf[mark:]...)
 }
 
 func (a *Analyzer) destroys(held types.Type) {
@@ -455,12 +481,18 @@ func (a *Analyzer) textRuns(accepted, given types.Type, at ast.Span) {
 	}
 }
 
+// itemsFound is what itemTypes found last.
+type itemsFound struct{ of, items types.Type }
+
 func (a *Analyzer) itemTypes(t types.Type) types.Type {
-	arrays := a.filter(t, isArray)
-	if arrays.Kind() == types.KindNever {
-		return types.Type{}
+	if a.lastItems.of == t {
+		return a.lastItems.items
 	}
-	_, items := a.keyValue(arrays)
+	var items types.Type
+	if arrays := a.filter(t, isArray); arrays.Kind() != types.KindNever {
+		items = a.iteratedValue(arrays)
+	}
+	a.lastItems = itemsFound{of: t, items: items}
 	return items
 }
 

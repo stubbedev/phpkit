@@ -534,6 +534,13 @@ foreigncalls.php:95:1 missing-iterable-value-type ForeignCallsProven\destroying 
 foreigncalls.php:99:5 invalid-return-statement ForeignCallsProven\destroying returns mixed, declared int
 foreigncalls.php:105:5 non-existent-method method object::__construct() does not exist
 foreigncalls.php:106:5 invalid-return-statement ForeignCallsProven\rebuilding returns mixed, declared int
+foreigncalls.php:117:9 unproven-call nothing shows that Closure accepts these arguments
+foreigncalls.php:127:12 redundant-condition $go === true is always true
+foreigncalls.php:121:1 too-wide-bool $go is never false, so its type can be changed to true
+foreigncalls.php:121:1 too-wide-bool ForeignCallsProven\writesBeside is never false, so its type can be changed to true
+foreigncalls.php:123:13 unused-array-item offset 0 of the assigned array is never read
+foreigncalls.php:125:5 unused-assignment value assigned to $all[] is never read
+foreigncalls.php:126:5 unused-assignment value assigned to $all['o'] is never read
 foundmethods.php:17:9 invalid-return-statement FoundMethods\Magic::own returns mixed, declared int
 foundmethods.php:28:5 unproven-member FoundMethods\Sub::envelope has the type string, while FoundMethods\Magic::__call stands for it with the type int
 foundmethods.php:44:13 invalid-return-statement FoundMethods\Calls::found returns mixed, declared int
