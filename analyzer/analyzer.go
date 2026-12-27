@@ -164,6 +164,7 @@ type Analyzer struct {
 	references       referencePool
 	caughtBefore     types.ClassSet
 	syncing          []int32
+	beside           []int32
 	synced           []int32
 	tellers          []teller
 	keySpans         []ast.Span

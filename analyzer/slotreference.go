@@ -602,8 +602,9 @@ func (a *Analyzer) keptAt(container, key types.Type) types.Type {
 // fill writes a value to the slot of a reference, and checks what that leaves in
 // the property the slot is in.
 func (a *Analyzer) fill(r slotReference, value valued, s *scope) {
-	var buf [aliasBuffer]int32
-	settled := a.settledBeside(buf[:0], r, s)
+	settled := a.settledBeside(a.beside[:0], r, s)
+	a.beside = nil
+	defer func() { a.beside = settled }()
 	if r.deep {
 		value = documented(a.arena.ExplicitMixed())
 	}
