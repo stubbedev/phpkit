@@ -128,7 +128,7 @@ func (a *Analyzer) implicitlyWrites(d declared) {
 	if a.forgetsAliases() {
 		return
 	}
-	if d.member.Body(a).Flags()&codex.OnlyReads != 0 || a.cb.Builtin(d.member.File()) {
+	if a.cb.Builtin(d.member.File()) {
 		return
 	}
 	var own ownUse

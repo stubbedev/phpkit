@@ -244,7 +244,7 @@ func (a *Analyzer) mayNameOwnClass(class codex.Class, look codex.Lookup) bool {
 
 func (a *Analyzer) writesThrough(class codex.Class, handler string) bool {
 	look, ok := class.Method(handler)
-	return ok && walkable(class, look) && look.Member().Body(a).Flags()&codex.OnlyReads == 0
+	return ok && (walkable(class, look) || a.inheritedCode(look)) && a.methodUses.found[a.useOf(class, look, useAsk{kind: onlyReading})].unknown
 }
 
 func writesUndeclared(class codex.Class, body codex.Body) bool {

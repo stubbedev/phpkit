@@ -4978,6 +4978,9 @@ func (a *Analyzer) property(k codex.Class, receiver types.Type, name string, at 
 	}
 	if _, magic := k.Method(token.TextGet); magic {
 		a.magicProperty(k, name, at)
+		if a.fn.effects != nil && a.writesThrough(k, token.TextGet) {
+			a.impureAt()
+		}
 		return types.Type{}, false
 	}
 	if a.lacksProperty(k) {
