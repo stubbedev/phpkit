@@ -4,6 +4,7 @@ import (
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/internal/packed"
 	"github.com/stubbedev/phpkit/token"
 )
 
@@ -33,6 +34,12 @@ func (a *Analyzer) foreachReferenceLeft(st ast.Stmt, s *scope) {
 	}
 }
 
+func (s *scope) findForeachReference(key string) int {
+	names := s.vars.names
+	names.key = append(append(names.key[:0], foreachReferenceKey...), key...)
+	return s.vars.find(packed.Text(names.key))
+}
+
 func keepForeachReferences(s, back *scope) {
 	for _, v := range back.vars.of(markedVariable) {
 		if isForeachReferenceKey(v.name) && s.find(v.name) < 0 {
@@ -42,7 +49,7 @@ func keepForeachReferences(s, back *scope) {
 }
 
 func (a *Analyzer) foreachReference(target ast.Expr, s *scope) int {
-	if !s.vars.any(markedVariable, func(v *variable) bool { return isForeachReferenceKey(v.name) }) {
+	if s.vars.count(markedVariable) == 0 {
 		return -1
 	}
 	for target.Kind() == ast.KindArrayDimFetch {
@@ -52,14 +59,7 @@ func (a *Analyzer) foreachReference(target ast.Expr, s *scope) int {
 	if !ok {
 		return -1
 	}
-	return heldForeachReference(key, s)
-}
-
-func heldForeachReference(key string, s *scope) int {
-	return s.vars.index(markedVariable, func(v *variable) bool {
-		referred, ok := strings.CutPrefix(v.name, foreachReferenceKey)
-		return ok && referred == key
-	})
+	return s.findForeachReference(key)
 }
 
 func (a *Analyzer) foreachReferenceAssigned(target ast.Expr, s *scope) {
@@ -69,7 +69,7 @@ func (a *Analyzer) foreachReferenceAssigned(target ast.Expr, s *scope) {
 }
 
 func (a *Analyzer) foreachReferenceWritten(name string, at ast.Span, s *scope) {
-	if a.quiet == 0 && a.enabled.has(ForeachReferenceOverwrite) && heldForeachReference(name, s) >= 0 {
+	if a.quiet == 0 && a.enabled.has(ForeachReferenceOverwrite) && s.findForeachReference(name) >= 0 {
 		a.breach(ForeachReferenceOverwrite, at, msgForeachReferenceOverwrite, token.TextVariablePrefix+name)
 	}
 }

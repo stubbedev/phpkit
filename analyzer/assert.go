@@ -218,6 +218,16 @@ func (a *Analyzer) linkCallee(e ast.Expr, s *scope) (Link, bool) {
 	return Link{Kind: FunctionCall, Callee: Callee{Name: fn.Name()}}, true
 }
 
+// asserts tells whether a statement may say something of the variables it leaves.
+func (a *Analyzer) asserts(e ast.Expr) bool {
+	if b, ok := ast.As[ast.Binary](e); ok && (b.Op() == token.BooleanOr || b.Op() == token.Or) {
+		return a.asserts(b.Left()) || a.asserts(b.Right())
+	}
+	_, known := a.asserting.at(e.ID())
+	_, tested := a.assertedTest(e)
+	return known || tested
+}
+
 func (a *Analyzer) assertedBy(e ast.Expr, s *scope) {
 	if b, ok := ast.As[ast.Binary](e); ok && (b.Op() == token.BooleanOr || b.Op() == token.Or) {
 		a.assertedBy(b.Left(), s)

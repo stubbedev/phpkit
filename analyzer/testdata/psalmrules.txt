@@ -176,6 +176,13 @@ ternarytruth.php:16:15 risky-truthy-falsy-comparison a condition of type bool|st
 ternarytruth.php:17:14 risky-truthy-falsy-comparison a condition of type string|null is false for more than one kind of value
 ternarytruth.php:18:15 risky-truthy-falsy-comparison a condition of type string|null is false for more than one kind of value
 ternarytruth.php:19:15 risky-truthy-falsy-comparison a condition of type string|false|null is false for more than one kind of value
+typedlater.php:24:9 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+typedlater.php:23:9 mixed-assignment $left takes a value whose type is unknown
+typedlater.php:32:9 unused-expression the result of this expression is not used
+typedlater.php:29:9 mixed-assignment $either takes a value whose type is unknown
+typedlater.php:31:9 mixed-assignment $neither takes a value whose type is unknown
+typedlater.php:68:9 mixed-assignment $truthy takes a value whose type is unknown
+typedlater.php:82:9 foreach-reference-overwrite $row still refers to the last element of the array a foreach walked by reference, so this overwrites that element
 closures.php:62:1 unused-pure-result calling App\UntypedClosures\typedItems on its own has no effect: it is pure and its result is not used
 handedclosures.php:67:9 unused-pure-result calling App\HandedClosures\hooked on its own has no effect: it is pure and its result is not used
 handedclosures.php:68:9 unused-pure-result calling App\HandedClosures\plainHooks on its own has no effect: it is pure and its result is not used

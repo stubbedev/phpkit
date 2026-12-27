@@ -366,7 +366,11 @@ func (a *Analyzer) typedByChecks(cond ast.Expr, before, after *scope) {
 	}
 	from, disjoined := lastAlternatives(cond)
 	rederived := disjoined && assignsSince(cond, from)
-	for _, v := range after.vars.all() {
+	reached := after.vars.apart(&before.vars)
+	if rederived {
+		reached = after.vars.all()
+	}
+	for _, v := range reached {
 		typed := !a.unknownOrFalsy(v.typ) || rederived && v.typ.Mixed() == types.MixedTruthy
 		if v.mixed != 0 && typed && v.by != narrowedByOther && !a.typedAlready(before, v) {
 			a.typedSince(v.name, v.mixed)
@@ -422,7 +426,7 @@ func (a *Analyzer) typedByReplacing(i ast.If, before, then, otherwise *scope) {
 	if !a.enabled.has(MixedAssignment) || a.quiet > 0 {
 		return
 	}
-	for _, v := range otherwise.vars.all() {
+	for _, v := range otherwise.vars.apart(&before.vars) {
 		if v.mixed == 0 || a.untyped(v) || v.by == narrowedByOther || a.typedAlready(before, v) || !a.assigns(i.Then().Node(), v.name) {
 			continue
 		}

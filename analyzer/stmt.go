@@ -492,12 +492,14 @@ func (a *Analyzer) dispatch(st ast.Stmt, s *scope) {
 			a.escapes(a.fn.exits, false)
 			s.exited = true
 		}
-		a.typedByCall(s, func() {
-			a.assertedBy(e, s)
-			if test, ok := a.assertedTest(e); ok {
-				a.narrow(test, s, true)
-			}
-		})
+		if a.asserts(e) {
+			a.typedByCall(s, func() {
+				a.assertedBy(e, s)
+				if test, ok := a.assertedTest(e); ok {
+					a.narrow(test, s, true)
+				}
+			})
+		}
 	case ast.KindEcho:
 		for _, e := range ast.Narrow[ast.Echo](st).Exprs().All() {
 			a.echoed(e, s)
