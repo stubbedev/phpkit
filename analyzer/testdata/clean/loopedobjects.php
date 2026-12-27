@@ -105,3 +105,16 @@ function changedSome(array $boxes): bool
 
     return $boxes[0]->held === 1;
 }
+
+/** @param list<Box> $boxes */
+function writtenQuoted(array $boxes): bool
+{
+    $same = true;
+    foreach ($boxes as $box) {
+        $box->held = 1;
+        $boxes[0]->{'held'} = 'q';
+        $same = $box->held === 1;
+    }
+
+    return $same;
+}

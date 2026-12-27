@@ -476,15 +476,38 @@ func (a *Analyzer) linkObjectAlias(target, value ast.Expr, certain bool, s *scop
 
 // linkStoredObject links the objects that a property, an item or a literal array was
 // given to the names they were given by.
-func (a *Analyzer) linkStoredObject(target, value ast.Expr, held types.Type, s *scope) {
+func (a *Analyzer) linkStoredObject(target, value ast.Expr, held types.Type, certain bool, s *scope) {
 	if value.Kind() != ast.KindArray && target.Kind() == ast.KindVariable || !a.anyOf(held, a.linksWithin) {
 		return
 	}
 	if to, ok := a.objectHolder(target, s); ok && s.linksStored() {
+		to.hooked = to.hooked || !certain
 		a.linkStored(to, value, held, s)
 		if !s.linksStored() {
 			a.doubtProperties(s)
 		}
+	}
+}
+
+// filling keeps what the object of a target of ??= was known by where the target keeps it,
+// and links it to the value where it may take that.
+func (a *Analyzer) filling(as ast.Assign, held types.Type, taken bool, s *scope, write func()) {
+	to, ok := a.objectHolder(as.Target(), s)
+	if !ok {
+		write()
+		return
+	}
+	known := s.pushAliasesOf(to.key)
+	write()
+	for _, o := range known {
+		if !readsThrough(o.key, to.key) {
+			s.linkObjects(to.key, o.key, o.through(aliasTrust{certain: !taken, partly: taken}))
+		}
+	}
+	s.popAliasClass(known)
+	if taken {
+		a.linkObjectAlias(as.Target(), as.Value(), false, s)
+		a.linkStoredObject(as.Target(), as.Value(), held, false, s)
 	}
 }
 
@@ -548,29 +571,59 @@ func (a *Analyzer) linkStored(to objectHolder, value ast.Expr, held types.Type, 
 }
 
 func (a *Analyzer) linkAssignedObject(name string, value ast.Expr, certain bool, s *scope) {
+	eachCarried(value, certain, func(value ast.Expr, certain bool) {
+		if key, ok := a.stateKey(value); ok && readsThrough(key, name) {
+			s.bind(name, boundUntraced)
+			return
+		}
+		if held, ok := a.objectHolder(value, s); ok {
+			s.linkObjects(name, held.key, aliasTrust{certain: certain && !held.hooked, partly: !certain})
+		}
+	})
+}
+
+// eachCarried gives the expressions whose object a value may be, and whether it is that
+// one for certain: an assignment gives what its target holds then, and a clone is an
+// object of its own.
+func eachCarried(value ast.Expr, certain bool, visit func(from ast.Expr, certain bool)) {
 	switch value.Kind() {
+	case ast.KindAssign:
+		as := ast.Narrow[ast.Assign](value)
+		if as.Target().Kind() == ast.KindArrayDimFetch {
+			eachCarried(as.Value(), false, visit)
+			return
+		}
+		eachCarried(as.Target(), certain, visit)
 	case ast.KindTernary:
 		t := ast.Narrow[ast.Ternary](value)
 		then := t.Then()
 		if then.IsNil() {
 			then = t.Cond()
 		}
-		a.linkAssignedObject(name, then, false, s)
-		a.linkAssignedObject(name, t.Else(), false, s)
-		return
+		eachCarried(then, false, visit)
+		eachCarried(t.Else(), false, visit)
 	case ast.KindBinary:
-		if b := ast.Narrow[ast.Binary](value); b.Op() == token.Coalesce {
-			a.linkAssignedObject(name, b.Left(), false, s)
-			a.linkAssignedObject(name, b.Right(), false, s)
+		b := ast.Narrow[ast.Binary](value)
+		if b.Op() != token.Coalesce {
+			visit(value, certain)
 			return
 		}
-	}
-	if key, ok := a.stateKey(value); ok && readsThrough(key, name) {
-		s.bind(name, boundUntraced)
-		return
-	}
-	if held, ok := a.objectHolder(value, s); ok {
-		s.linkObjects(name, held.key, aliasTrust{certain: certain && !held.hooked, partly: !certain})
+		eachCarried(b.Left(), false, visit)
+		eachCarried(b.Right(), false, visit)
+	case ast.KindMatch:
+		for _, arm := range ast.Narrow[ast.Match](value).Arms().All() {
+			eachCarried(arm.Body(), false, visit)
+		}
+	case ast.KindCast:
+		if c := ast.Narrow[ast.Cast](value); c.Token() == token.ObjectCast {
+			eachCarried(c.Operand(), certain, visit)
+		}
+	case ast.KindUnary:
+		if u := ast.Narrow[ast.Unary](value); u.Op() == token.At {
+			eachCarried(u.Operand(), certain, visit)
+		}
+	default:
+		visit(value, certain)
 	}
 }
 
