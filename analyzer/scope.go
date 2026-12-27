@@ -32,7 +32,7 @@ const (
 	boundByParameter
 	boundByVariadic
 	boundByForeach
-	boundByDestructuring
+	boundUntraced
 	boundByTest
 	boundByPresence
 	boundByKeyTest
@@ -376,6 +376,9 @@ func (s *scope) forgetPath(key string) {
 
 func (s *scope) put(v variable) int {
 	s.forgetSetters(func(key string) bool { return key == v.name })
+	if v.path {
+		s.noteUntraced(v.name)
+	}
 	return s.vars.put(v)
 }
 

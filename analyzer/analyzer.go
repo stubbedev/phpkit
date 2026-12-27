@@ -411,7 +411,7 @@ func (a *Analyzer) begin(in Input) {
 	a.flow.clauses, a.flow.atMost = a.flow.clauses[:0], thrownAtMost{}
 	a.flow.evaluated, a.flow.replaced = a.flow.evaluated[:0], a.flow.replaced[:0]
 	a.flow.mixed.reset()
-	a.flow.doubts, a.flow.arrayObjects = false, false
+	a.flow.doubts = false
 	if f := a.collected[in.Scan.Path()]; f != nil {
 		f.empty()
 	}

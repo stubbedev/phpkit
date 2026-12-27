@@ -169,6 +169,8 @@ type nameTable struct {
 	// readers hold the names that read each of the properties.
 	properties numbering
 	readers    numberLists
+	// untraced is set once a path reads an object that may have names that are not known.
+	untraced bool
 }
 
 func newNameTable() *nameTable {
@@ -187,7 +189,7 @@ func (t *nameTable) reset() {
 	t.sources.reset()
 	t.linked.reset()
 	t.statics = t.statics[:0]
-	t.indexed = 0
+	t.indexed, t.untraced = 0, false
 }
 
 // labelledKey gives the name of a path under a label, which holds until the next one is built.

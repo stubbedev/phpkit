@@ -128,11 +128,11 @@ func (a *Analyzer) readonlyProperty(object types.Type, name string) (held types.
 
 // aliasesWritten forgets the written property of every other object that may be
 // the one it is written on, and what methods gave, which may have read it. Without
-// StrictAliases it only doubts the property of objects that arrays hold.
+// StrictAliases it only doubts the property where not all names of an object are known.
 func (a *Analyzer) aliasesWritten(target ast.Expr, s *scope) {
 	if a.strict&StrictAliases == 0 {
 		if p, ok := ast.As[ast.PropertyFetch](itemRoot(target)); ok {
-			a.heldAliasesWritten(p, s)
+			a.untracedWritten(p, s)
 		}
 		return
 	}
@@ -156,19 +156,19 @@ func (a *Analyzer) aliasesWritten(target ast.Expr, s *scope) {
 	s.popAliasClass(written)
 }
 
-// heldAliasesWritten doubts the written property of the objects that may be the one it is
-// written on because an array held one of the two: any name may lead to the same item.
-func (a *Analyzer) heldAliasesWritten(p ast.PropertyFetch, s *scope) {
-	fromArray := a.heldByArray(p.Object(), s)
-	a.flow.arrayObjects = a.flow.arrayObjects || fromArray
-	if !a.flow.arrayObjects {
+// untracedWritten doubts the written property of the objects that may be the one it is
+// written on because not all names of one of the two are known.
+func (a *Analyzer) untracedWritten(p ast.PropertyFetch, s *scope) {
+	fromUntraced := a.untraced(p.Object(), s)
+	s.vars.names.untraced = s.vars.names.untraced || fromUntraced
+	if !s.vars.names.untraced {
 		return
 	}
 	property, _ := codex.MemberName(p.Name(), a.src.Text)
 	if !s.vars.undoubtedReader(property) {
 		return
 	}
-	reached, written := a.reachedByWrite(p, s, func(holder string) bool { return fromArray || s.heldByArray(holder) })
+	reached, written := a.reachedByWrite(p, s, func(holder string) bool { return fromUntraced || s.untraced(holder) })
 	s.vars.undoubtedReading(property, func(at int, v *variable) {
 		if root, rest := splitLabel(v.name); !strings.Contains(rest, token.TextLeftParen) && reached(root, rest) {
 			s.vars.doubt(at)
@@ -178,25 +178,50 @@ func (a *Analyzer) heldAliasesWritten(p ast.PropertyFetch, s *scope) {
 	s.popAliasClass(written)
 }
 
-func (a *Analyzer) heldByArray(object ast.Expr, s *scope) bool {
+func (a *Analyzer) untraced(object ast.Expr, s *scope) bool {
 	key, ok := a.stateKey(object)
-	return ok && s.heldByArray(key) || !ok && object.Kind() == ast.KindArrayDimFetch
+	return ok && s.untraced(key) || !ok && object.Kind() == ast.KindArrayDimFetch
 }
 
-// heldByArray tells whether a key names an object that was read from an array and that no
-// other name is known of.
-func (s *scope) heldByArray(key string) bool {
-	if !s.readFromArray(key) {
-		return false
+// untraced tells whether a key names an object that may have other names than those known:
+// it was read from an array or from beneath itself, or the key passes one object twice.
+func (s *scope) untraced(key string) bool {
+	if !s.readUntraced(key) {
+		return s.passesTwice(key)
 	}
 	named := s.pushAliasesOf(key)
 	defer s.popAliasClass(named)
-	return !slices.ContainsFunc(named, func(o aliasedObject) bool { return o.certain && !s.readFromArray(o.key) })
+	return !slices.ContainsFunc(named, func(o aliasedObject) bool { return o.certain && !s.readUntraced(o.key) })
 }
 
-func (s *scope) readFromArray(key string) bool {
+func (s *scope) readUntraced(key string) bool {
 	_, _, item := splitItem(key)
-	return item || s.holdsBinding(key, boundByForeach) || s.holdsBinding(key, boundByDestructuring)
+	return item || s.holdsBinding(key, boundByForeach) || s.holdsBinding(key, boundUntraced)
+}
+
+// passesTwice tells whether two objects on the way to what a key names are the same.
+func (s *scope) passesTwice(key string) bool {
+	if s.vars.count(markedVariable) == 0 || strings.Count(key, pathSeparator) < passingTwice {
+		return false
+	}
+	for inner, _, ok := splitPropertyPath(key); ok; inner, _, ok = splitPropertyPath(inner) {
+		named := s.pushAliasesOf(inner)
+		twice := slices.ContainsFunc(named, func(o aliasedObject) bool { return o.key != inner && readsThrough(inner, o.key) })
+		s.popAliasClass(named)
+		if twice {
+			return true
+		}
+	}
+	return false
+}
+
+// noteUntraced notes that a path is held that reads an object with names not known.
+func (s *scope) noteUntraced(path string) {
+	if s.vars.names.untraced {
+		return
+	}
+	object, _, ok := splitPropertyPath(path)
+	s.vars.names.untraced = ok && s.untraced(object)
 }
 
 // reachedByWrite tells which paths read the property that is written, on an object that

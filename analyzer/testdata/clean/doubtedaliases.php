@@ -24,6 +24,17 @@ class Node
     }
 }
 
+class Ring
+{
+    public Ring $next;
+    public int|string $held = 0;
+
+    public function __construct()
+    {
+        $this->next = $this;
+    }
+}
+
 function show(bool $holds): void
 {
     echo $holds ? 'true' : 'false', "\n";
@@ -180,6 +191,63 @@ function many(Node $o, Node $q): void
     show($q->held === 1);
 }
 
+/** @param array<string, Node> $nodes */
+function tested(array $nodes, Node $o): void
+{
+    if ($nodes['x']->held === 1) {
+        $o->held = 'new';
+        show($nodes['x']->held === 1);
+    }
+}
+
+/** @param list<Node> $nodes */
+function testedEach(array $nodes, Node $o): void
+{
+    foreach ($nodes as $node) {
+        if ($node->held === 1) {
+            $o->held = 'new';
+            show($node->held === 1);
+        }
+    }
+}
+
+function round(Ring $n): void
+{
+    $n->next = $n;
+    $n->next->next->held = 1;
+    $n->held = 'new';
+    show($n->next->next->held === 1);
+}
+
+function skipped(Ring $n, Ring $o, Ring $p): void
+{
+    $n->next = $o;
+    $o->next = $p;
+    $n->next = $n->next->next;
+    $n->next->held = 1;
+    $p->held = 'new';
+    show($n->next->held === 1);
+}
+
+function skippedTo(Ring $n, Ring $o, Ring $p): void
+{
+    $n->next = $o;
+    $o->next = $p;
+    $n->next = $n->next->next;
+    $p->held = 1;
+    $n->next->held = 'new';
+    show($p->held === 1);
+}
+
+function walked(Ring $n, Ring $o): void
+{
+    $n->next = $o;
+    $n = $n->next;
+    $n->held = 1;
+    $o->held = 'new';
+    show($n->held === 1);
+}
+
 $node = new Node();
 Node::remember(new Node());
 copied(new Node());
@@ -191,3 +259,11 @@ shifted(new Node(), new Node());
 spelled(new Node());
 called(new Node(), new Node());
 many(new Node(), new Node());
+$node->held = 1;
+tested(['x' => $node], $node);
+$node->held = 1;
+testedEach([$node], $node);
+round(new Ring());
+skipped(new Ring(), new Ring(), new Ring());
+skippedTo(new Ring(), new Ring(), new Ring());
+walked(new Ring(), new Ring());

@@ -18,6 +18,7 @@ const (
 	aliasBuffer           = 8
 	closedLinkLimit       = 32
 	storedLinkLimit       = 32
+	passingTwice          = 2
 )
 
 type aliasTrust struct {
@@ -562,7 +563,11 @@ func (a *Analyzer) linkAssignedObject(name string, value ast.Expr, certain bool,
 			return
 		}
 	}
-	if held, ok := a.objectHolder(value, s); ok && !readsThrough(held.key, name) {
+	if key, ok := a.stateKey(value); ok && readsThrough(key, name) {
+		s.bind(name, boundUntraced)
+		return
+	}
+	if held, ok := a.objectHolder(value, s); ok {
 		s.linkObjects(name, held.key, aliasTrust{certain: certain && !held.hooked, partly: !certain})
 	}
 }

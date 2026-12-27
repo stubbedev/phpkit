@@ -1659,7 +1659,7 @@ func (a *Analyzer) destructure(target ast.Expr, value valued, s *scope) {
 		a.assign(item.Value(), bound, s)
 		a.mixedItem(item.Value(), value.typ, bound.typ, s)
 		if v, ok := ast.As[ast.Variable](item.Value()); ok {
-			s.bind(ast.VariableName(a.src.Text, v), boundByDestructuring)
+			s.bind(ast.VariableName(a.src.Text, v), boundUntraced)
 			if a.rec != nil {
 				a.rec.expr(item.Value(), bound)
 			}
