@@ -3248,7 +3248,7 @@ func (a *Analyzer) closure(c ast.Closure, s *scope, reading rereadAt) types.Type
 	doubts := !forgets && !atOnce && !a.justCalled(c)
 	pass := func() (valued, []valued) {
 		a.closureParams = expected
-		return a.closurePass(c, s, closing{this: this, bound: bound, refs: refs, doubts: doubts, atOnce: atOnce, sent: sent, made: made})
+		return a.closurePass(c, s, closing{this: this, bound: bound, refs: refs, listed: !atOnce && a.capturesListed(c), doubts: doubts, atOnce: atOnce, sent: sent, made: made})
 	}
 	var priced types.Type
 	if len(refs) > 0 {
@@ -3352,6 +3352,8 @@ type closing struct {
 	this  types.Type
 	bound bool
 	refs  []written
+	// listed tells that the references are known to hold no more than refs whenever it runs.
+	listed bool
 	// doubts tells that the references may have been written since the closure was made.
 	doubts bool
 	atOnce bool
@@ -3394,6 +3396,7 @@ func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (valued, []v
 	inner.restoreMade(cl.made)
 	for _, ref := range cl.refs {
 		inner.set(ref.variable, ref.doubting(ref.doubted || cl.doubts))
+		inner.expose(ref.variable)
 	}
 	a.flow.doubts = a.flow.doubts || cl.doubts && len(cl.refs) > 0
 	mark := len(a.typeBuf)
@@ -3410,6 +3413,9 @@ func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (valued, []v
 	f := a.fn
 	f.returns, f.subject, f.closure, f.sentReturn, f.head = returns, subject{name: token.TextFunction}, true, sent, bodyHead{params: c.Params(), uses: c.Uses(), shared: shared, returnsRef: c.ByRef(), hinted: head.hinted, closure: c.Span(), returns: a.lambdaReturnSpan(c.ReturnType(), head, c.Span())}
 	f.templates = head.templates
+	if cl.listed {
+		f.head.captures = cl.refs
+	}
 	writes, assigned := len(a.writes), len(a.assigned)
 	f.given = a.captured(c, inner)
 	lent := a.lentFirst(c.Params(), c.Body().Node())
@@ -3519,6 +3525,7 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 	inner.exited, inner.watched = false, watchedCaptures{unlisted: true}
 	inner.shareReferences(nil)
 	inner.vars.drop(markedVariable, func(v *variable) bool { return isKeptKey(v.name) })
+	inner.vars.conceal()
 	writesShared := false
 	if s.references.live() > 0 {
 		for _, name := range s.names() {
@@ -3645,6 +3652,9 @@ func (a *Analyzer) signature(ps ast.Nodes[ast.Param], s *scope, head lambdaHead)
 		s.set(name, valued{typ: local, native: native}.each(func(t types.Type) types.Type { return a.paramType(t, variadic(p)) }))
 		if p.Variadic() {
 			s.bind(name, boundByVariadic)
+		}
+		if p.ByRef() {
+			s.expose(name)
 		}
 		if a.rec != nil {
 			a.rec.note(p.ID(), factEnforced, factDocumented, !native.IsNil() && types.Equal(local, native))

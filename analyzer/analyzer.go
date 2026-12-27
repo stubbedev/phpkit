@@ -1044,6 +1044,9 @@ func (a *Analyzer) bindParams(params []parameter, nodes ast.Nodes[ast.Param], s 
 	for i, p := range params {
 		s.set(p.name, normalized(p.typ, p.native).each(func(t types.Type) types.Type { return a.paramType(t, p.flags) }))
 		s.bind(p.name, boundAs(p.flags))
+		if p.flags&symbols.ByRef != 0 {
+			s.expose(p.name)
+		}
 		if a.rec != nil && i < nodes.Len() {
 			a.rec.note(nodes.At(i).ID(), factEnforced, factDocumented, p.enforced)
 		}

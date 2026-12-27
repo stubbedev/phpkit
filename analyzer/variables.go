@@ -29,6 +29,9 @@ const (
 	// undoubtedPath is of every path that is not doubted, and may be of others, so that
 	// equal scopes may count it differently. It comes after the sorts they count alike.
 	undoubtedPath
+	// exposedVariable is of every variable that code outside of the body may refer to and
+	// that is not doubted, or has a path that is not.
+	exposedVariable
 	numVariableSorts
 )
 
@@ -44,6 +47,8 @@ func (v *variable) is(sort variableSort) bool {
 		return v.links&memberLinks != 0
 	case undoubtedPath:
 		return v.path && !v.doubted
+	case exposedVariable:
+		return v.exposed
 	}
 	return true
 }
@@ -154,6 +159,7 @@ func (x *variables) edit(at int) *variable {
 	c := x.own(at >> chunkBits)
 	v := &c.vars[at&chunkMask]
 	x.sort(c, at, undoubtedPath, v.path)
+	x.arm(at)
 	return v
 }
 
@@ -196,6 +202,35 @@ func (x *variables) write(at int, v variable) {
 	c.vars[at&chunkMask] = v
 	for sort := range numVariableSorts {
 		x.sort(c, at, sort, v.is(sort))
+	}
+	x.arm(at)
+}
+
+// arm lets the next call look at an exposed variable again, as it or a path of it is written.
+func (x *variables) arm(at int) {
+	if !x.names.exposed {
+		return
+	}
+	if v := x.at(at); v.path {
+		at = x.find(v.name[:classNameEnd(v.name, 0)])
+	}
+	if at >= 0 && x.at(at).exposed {
+		x.sort(x.own(at>>chunkBits), at, exposedVariable, true)
+	}
+}
+
+func (x *variables) disarm(at int) { x.sort(x.own(at>>chunkBits), at, exposedVariable, false) }
+
+// conceal makes copies of the exposed variables, which nothing else refers to.
+func (x *variables) conceal() {
+	if !x.names.exposed {
+		return
+	}
+	for at, v := range x.all() {
+		if v.exposed {
+			x.edit(at).exposed = false
+			x.disarm(at)
+		}
 	}
 }
 
@@ -552,6 +587,22 @@ func (x *variables) undoubtedReading(property string, visit func(at int, v *vari
 		if readsProperty(v.name, property) {
 			undoubted(at, v)
 		}
+	}
+}
+
+// undoubtedUnder gives the paths under a key that are not doubted.
+func (x *variables) undoubtedUnder(key string, visit func(at int)) {
+	undoubted := func(at int, v *variable) {
+		if !v.doubted && pathUnder(v.name, key) {
+			visit(at)
+		}
+	}
+	if x.count(undoubtedPath) > scannedPaths {
+		x.readBy(key, nil, undoubted)
+		return
+	}
+	for at, v := range x.of(undoubtedPath) {
+		undoubted(at, v)
 	}
 }
 

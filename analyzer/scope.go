@@ -74,6 +74,7 @@ type variable struct {
 	path      bool
 	excluded  bool
 	untracked bool
+	exposed   bool
 	bound     binding
 	by        narrowing
 }
@@ -183,8 +184,8 @@ func (s *scope) setVariable(name string, t valued) {
 		s.vars.put(variable{name: name, valued: t})
 		return
 	}
-	since, alias := s.vars.at(i).since, s.vars.at(i).alias
-	s.vars.put(variable{name: name, valued: t, since: since, alias: alias})
+	since, alias, exposed := s.vars.at(i).since, s.vars.at(i).alias, s.vars.at(i).exposed
+	s.vars.put(variable{name: name, valued: t, since: since, alias: alias, exposed: exposed})
 	if alias == 0 {
 		return
 	}
@@ -1101,6 +1102,7 @@ func (a *Analyzer) joinHeld(joined, own, other *variable) {
 	joined.partly = own.partly || other.partly || partlyKey(own, other)
 	joined.untracked = own.untracked || other.untracked
 	joined.doubted = own.doubted || other.doubted
+	joined.exposed = own.exposed || other.exposed
 	joined.maybe, joined.by = own.maybe || other.maybe, own.by.joined(other.by)
 	joined.mixed = a.flow.mixed.joined(own.mixed, other.mixed)
 	if !other.passed() {

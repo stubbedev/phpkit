@@ -1466,6 +1466,9 @@ operandparts.php:13:90 unproven-operand nothing shows that -- can be applied to 
 operandparts.php:13:90 possible-integer-overflow array-key - 1 can leave the integer range and become a float
 operandparts.php:24:127 unproven-operand nothing shows that + can be applied to __benevolent<array|float|int> and array<int>|int
 operandparts.php:24:127 possible-integer-overflow __benevolent<array|float|int> + array<int>|int can leave the integer range and become a float
+outsidewrites.php:8:5 unproven-call nothing shows that Closure accepts these arguments
+outsidewrites.php:9:5 invalid-return-statement OutsideWritesProven\kept returns mixed, declared int
+outsidewrites.php:14:5 unproven-call nothing shows that Closure accepts these arguments
 ownitems.php:22:52 redundant-function-call array_filter() keeps every value of array<int, Generator<int, int, mixed, mixed>>, which holds no falsy values
 ownitems.php:24:112 missing-throws-docblock OwnItems\selfMergedTwice can throw Exception, which it does not declare
 ownitems.php:34:150 missing-throws-docblock OwnItems\selfWalkedThenSliced can throw Exception, which it does not declare

@@ -1,6 +1,7 @@
 package analyzer
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
@@ -234,6 +235,65 @@ func (a *Analyzer) itemsJoined(array, written types.Type) types.Type {
 	})
 }
 
+// expose notes that code outside of the body may hold a reference to a variable as well.
+func (s *scope) expose(name string) {
+	s.vars.names.exposed = true
+	s.vars.edit(s.find(name)).exposed = true
+}
+
+// exposedWritten lets a call write to what code outside of the body may refer to: what is
+// known of what is reached is doubted, and forgotten with StrictAliases.
+func (a *Analyzer) exposedWritten(s *scope, reached func(name string) bool) {
+	if s.vars.count(exposedVariable) == 0 {
+		return
+	}
+	var atBuf [aliasBuffer]int
+	exposed := atBuf[:0]
+	for at, v := range s.vars.of(exposedVariable) {
+		if reached(v.name) {
+			exposed = append(exposed, at)
+		}
+	}
+	for _, at := range exposed {
+		name := s.vars.at(at).name
+		if a.strict&StrictAliases != 0 {
+			s.set(name, s.vars.at(at).with(a.exposedType(name), a.unionOf))
+			continue
+		}
+		s.doubt(name)
+		s.vars.undoubtedUnder(name, func(at int) { s.vars.doubt(at) })
+		a.flow.doubts = true
+	}
+	for _, at := range exposed {
+		s.vars.disarm(at)
+	}
+}
+
+// exposedType gives what code outside of the body may write to a variable. That of a static
+// one is known, as nothing but its function names it, and that of a captured one where the
+// function that has it lists what is written to it.
+func (a *Analyzer) exposedType(name string) valued {
+	for i := range a.fn.head.captures {
+		if a.fn.head.captures[i].variable == name {
+			return a.fn.head.captures[i].valued
+		}
+	}
+	for i := range a.fn.statics {
+		if v := &a.fn.statics[i]; v.name == name && !v.declared.IsNil() {
+			return documented(a.staticType(name, v.declared))
+		}
+	}
+	if slices.Contains(a.fn.globals, name) {
+		return a.globalType(name)
+	}
+	return a.anyWritten()
+}
+
+// globalType gives what a global variable holds where nothing more is known of it.
+func (a *Analyzer) globalType(name string) valued {
+	return documented(a.annotated(name, a.global(name, a.arena.Mixed(types.MixedAny))))
+}
+
 // leavesLiteral tells whether a call of a closure is certain to write a literal to what it
 // captured by reference.
 func (a *Analyzer) leavesLiteral(lambda ast.Expr) bool {
@@ -291,6 +351,10 @@ func (a *Analyzer) literalsLeft(lambda ast.Expr, s *scope) {
 }
 
 func (s *scope) letGo(name string) {
+	if i := s.find(name); i >= 0 && s.vars.at(i).exposed {
+		s.vars.edit(i).exposed = false
+		s.vars.disarm(i)
+	}
 	if s.vars.count(markedVariable) == 0 {
 		return
 	}

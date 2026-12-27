@@ -117,6 +117,12 @@ func (a *Analyzer) justCalled(c ast.Closure) bool {
 	return site != nil && !site.escapes
 }
 
+// capturesListed tells whether all that is written to what a closure captures is known.
+func (a *Analyzer) capturesListed(c ast.Closure) bool {
+	site := siteAt(a.fn.closures, c.Span())
+	return site != nil && len(site.captures) > 0
+}
+
 func (c *closureSites) unlisted(site *closureSite) {
 	site.marked, site.escapes, site.resolved = 0, true, c.open
 	for j := range site.captures {

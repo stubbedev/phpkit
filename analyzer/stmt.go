@@ -560,7 +560,8 @@ func (a *Analyzer) dispatch(st ast.Stmt, s *scope) {
 				a.thisNamed(name, useGlobal, st.Span())
 				a.fn.globals = append(a.fn.globals, name)
 				s.letGo(name)
-				s.set(name, documented(a.annotated(name, a.global(name, a.arena.Mixed(types.MixedAny)))))
+				s.set(name, a.globalType(name))
+				s.expose(name)
 			}
 		}
 	case ast.KindConst:
@@ -586,6 +587,7 @@ func (a *Analyzer) dispatch(st ast.Stmt, s *scope) {
 			}
 			s.letGo(name)
 			s.set(name, held)
+			s.expose(name)
 		}
 	case ast.KindUnset:
 		vars := ast.Narrow[ast.Unset](st).Vars()

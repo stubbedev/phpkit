@@ -227,6 +227,7 @@ func (a *Analyzer) stateWritten(key string, s *scope) {
 func (a *Analyzer) outsideCalled(callable types.Type, s *scope) {
 	defer s.followAgain(s.valuesFollowed())
 	if !a.allOf(callable, pureCallable) {
+		a.exposedWritten(s, func(string) bool { return true })
 		if a.strict&StrictAliases == 0 {
 			a.keptWritten(s)
 		} else {

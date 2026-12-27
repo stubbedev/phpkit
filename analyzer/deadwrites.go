@@ -105,9 +105,12 @@ func (n *writeNotes) leave(outer noteMarks) {
 }
 
 type bodyHead struct {
-	params     ast.Nodes[ast.Param]
-	uses       ast.Nodes[ast.ClosureUse]
-	shared     []string
+	params ast.Nodes[ast.Param]
+	uses   ast.Nodes[ast.ClosureUse]
+	shared []string
+	// captures hold what the variables captured by reference may hold whenever the closure
+	// runs, where the function lists all that is written to them.
+	captures   []written
 	returnsRef bool
 	constructs bool
 	hinted     uint32

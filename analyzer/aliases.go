@@ -38,9 +38,7 @@ func (a *Analyzer) anythingRan(s *scope) {
 		return
 	}
 	a.reachableWritten(s)
-	for _, name := range a.fn.globals {
-		s.set(name, documented(a.annotated(name, a.global(name, a.arena.Mixed(types.MixedAny)))))
-	}
+	a.exposedWritten(s, func(name string) bool { return slices.Contains(a.fn.globals, name) })
 	a.keptWritten(s)
 }
 

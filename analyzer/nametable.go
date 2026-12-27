@@ -178,6 +178,8 @@ type nameTable struct {
 	untold     []int
 	// untraced is set once a path reads an object that may have names that are not known.
 	untraced bool
+	// exposed is set once code outside of the body may refer to a variable.
+	exposed bool
 }
 
 func newNameTable() *nameTable {
@@ -198,7 +200,7 @@ func (t *nameTable) reset() {
 	t.statics = t.statics[:0]
 	t.members.reset()
 	t.untold = t.untold[:0]
-	t.indexed, t.placed, t.untraced = 0, 0, false
+	t.indexed, t.placed, t.untraced, t.exposed = 0, 0, false, false
 }
 
 // labelledKey gives the name of a path under a label, which holds until the next one is built.

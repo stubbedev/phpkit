@@ -3519,6 +3519,10 @@ func (a *Analyzer) invokedClosure(object types.Type, name string) (types.Type, b
 	if !strings.EqualFold(name, token.TextInvoke) {
 		return types.Type{}, false
 	}
+	return a.closureHeld(object)
+}
+
+func (a *Analyzer) closureHeld(object types.Type) (types.Type, bool) {
 	closure := a.without(object, types.KindNull)
 	return closure, a.allOf(closure, func(atom types.Type) bool { return isClosure(atom) || plainClosure(atom) })
 }
@@ -3560,6 +3564,8 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool
 	if invokes {
 		a.valueThrows(closure, args, m.Span())
 		a.outsideCalled(closure, s)
+	} else if bound, ok := a.closureHeld(object); ok && strings.EqualFold(name, token.TextCallClosure) {
+		a.outsideCalled(bound, s)
 	}
 	mark := len(a.targetBuf)
 	defer func() { a.targetBuf = a.targetBuf[:mark] }()

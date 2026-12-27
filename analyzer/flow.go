@@ -389,6 +389,7 @@ func (a *Analyzer) link(as ast.Assign, s *scope) {
 		s.vars.edit(si).alias = a.flow.aliases
 	}
 	s.vars.edit(ti).alias = s.vars.at(si).alias
+	s.vars.edit(ti).exposed = s.vars.at(si).exposed
 }
 
 func canThrow(e ast.Expr) bool {
