@@ -3248,7 +3248,7 @@ func (a *Analyzer) closure(c ast.Closure, s *scope, reading rereadAt) types.Type
 	doubts := !forgets && !atOnce && !a.justCalled(c)
 	pass := func() (valued, []valued) {
 		a.closureParams = expected
-		return a.closurePass(c, s, closing{this: this, bound: bound, refs: refs, doubts: doubts, sent: sent, made: made})
+		return a.closurePass(c, s, closing{this: this, bound: bound, refs: refs, doubts: doubts, atOnce: atOnce, sent: sent, made: made})
 	}
 	var priced types.Type
 	if len(refs) > 0 {
@@ -3354,6 +3354,7 @@ type closing struct {
 	refs  []written
 	// doubts tells that the references may have been written since the closure was made.
 	doubts bool
+	atOnce bool
 	sent   types.Type
 	made   []madeCapture
 }
@@ -3363,7 +3364,7 @@ func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (valued, []v
 	inner.vars.putAll(s.appendGuards(nil))
 	if cl.bound && !c.Static() {
 		inner.set(token.TextThis, certain(cl.this))
-		a.keepThis(inner, s)
+		a.keepThis(inner, s, c.Body().Node(), cl.atOnce)
 	}
 	var shared []string
 	writesShared := false
@@ -3509,6 +3510,7 @@ func (a *Analyzer) capturedReferences(c ast.Closure, s *scope) []written {
 
 func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 	this, bound := a.takeThis(s)
+	atOnce := a.takeAtOnce() || a.calledNow == f.Span()
 	defer a.rescoped(a.takeScope())()
 	defer a.uncovered()()
 	sent := a.closureReturn
@@ -3535,7 +3537,7 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 		inner.forgetPath(lateClassPath)
 	case bound:
 		inner.set(token.TextThis, certain(this))
-		a.keepThis(inner, s)
+		a.keepThis(inner, s, f.Body().Node(), atOnce)
 	}
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()

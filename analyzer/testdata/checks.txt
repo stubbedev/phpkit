@@ -1043,6 +1043,10 @@ lambdaaccess.php:184:18 non-existent-property property Checks\LambdaAccess\InB::
 lambdaaccess.php:195:10 inaccessible-method method Checks\LambdaAccess\Base::__construct() is not visible here
 lambdaaccess.php:197:10 undefined-variable variable $this is not defined
 lambdaaccess.php:198:12 inaccessible-method method Checks\LambdaAccess\Base::__construct() is not visible here
+lambdasatonce.php:7:40 redundant-condition $s instanceof Shown is always true
+lambdasatonce.php:21:28 invalid-argument argument $s of Checks\LambdasAtOnce\shown expects Checks\LambdasAtOnce\Shown, int|null given
+lambdasatonce.php:21:46 invalid-argument argument $s of Checks\LambdasAtOnce\shown expects Checks\LambdasAtOnce\Shown, int given
+lambdasatonce.php:34:28 invalid-argument argument $s of Checks\LambdasAtOnce\shown expects Checks\LambdasAtOnce\Shown, int|null given
 lateclass.php:38:17 redundant-condition static::class === Child::class is always true
 lateclass.php:41:17 impossible-condition static::class === Other::class is always false
 lateclass.php:44:17 impossible-condition static::class !== Child::class is always false

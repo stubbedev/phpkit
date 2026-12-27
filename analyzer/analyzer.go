@@ -208,6 +208,8 @@ type Analyzer struct {
 	widths           propertyWidths
 	calledAssigned   []assignment
 	writes           []string
+	propertiesRead   []string
+	propertiesWrote  []string
 	signatures       map[paramsKey][]parameter
 	signed           []parameter
 	patterns         map[string]*pcre.Pattern

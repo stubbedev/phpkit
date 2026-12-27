@@ -2605,7 +2605,9 @@ func guardsMethodOf(rest string) bool {
 	return ok && member && !strings.Contains(name, pathSeparator) && !strings.Contains(name, dimOpen)
 }
 
-func (a *Analyzer) keepThis(s, from *scope) {
+// keepThis gives a lambda what is known of $this where it is made: of a property that may
+// change only where it runs at once and does not write the property itself.
+func (a *Analyzer) keepThis(s, from *scope, body ast.Node, atOnce bool) {
 	outer, _ := from.get(token.TextThis)
 	inner, _ := s.get(token.TextThis)
 	if !types.Equal(outer.typ, inner.typ) {
@@ -2618,6 +2620,60 @@ func (a *Analyzer) keepThis(s, from *scope) {
 	for _, v := range from.vars.of(pathVariable) {
 		if a.settledProperty(a.fn.class, *v) {
 			s.put(*v)
+		}
+	}
+	if atOnce && a.strict&StrictCallees == 0 && !a.infersAsPsalm() && from.vars.count(pathVariable) > 0 {
+		for _, path := range a.ownPropertiesLeft(body) {
+			if v, ok := from.get(path); ok && v.path && !v.maybe {
+				s.put(v)
+			}
+		}
+	}
+}
+
+// ownPropertiesLeft gives the paths of the properties of $this that body reads and writes
+// to no property of the same name.
+func (a *Analyzer) ownPropertiesLeft(body ast.Node) []string {
+	read, written, unknown := a.propertiesRead[:0], a.propertiesWrote[:0], false
+	ast.Walk(body, func(n ast.Node) bool {
+		codex.WriteTargets(n, func(target ast.Expr) {
+			if name, known, ok := a.writtenProperty(target); ok {
+				written, unknown = append(written, name), unknown || !known
+			}
+		})
+		if fetch, ok := ast.As[ast.PropertyFetch](n); ok && isThis(fetch.Object(), a.src.Text) {
+			if name, known := codex.PropertyName(fetch, a.src.Text); known {
+				read = append(read, name)
+			}
+		}
+		return !unknown
+	})
+	a.propertiesRead, a.propertiesWrote = read, written
+	if unknown {
+		return nil
+	}
+	slices.Sort(read)
+	slices.Sort(written)
+	paths := read[:0]
+	for _, name := range slices.Compact(read) {
+		if _, found := slices.BinarySearch(written, name); !found {
+			paths = append(paths, a.arena.Text(thisMember, name))
+		}
+	}
+	return paths
+}
+
+// writtenProperty gives the property that a write to target changes, or changes a part of.
+func (a *Analyzer) writtenProperty(target ast.Expr) (name string, known, ok bool) {
+	for {
+		switch target.Kind() {
+		case ast.KindArrayDimFetch:
+			target = ast.Narrow[ast.ArrayDimFetch](target).Array()
+		case ast.KindPropertyFetch:
+			name, known = codex.PropertyName(ast.Narrow[ast.PropertyFetch](target), a.src.Text)
+			return name, known, true
+		default:
+			return token.TextNone, false, false
 		}
 	}
 }

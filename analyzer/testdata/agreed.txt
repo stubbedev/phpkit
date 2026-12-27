@@ -1089,6 +1089,16 @@ knownitems.php:82:20 mixed-array-access offset int|string accessed on mixed
 knownitems.php:90:38 mixed-array-access offset string accessed on mixed
 knownitems.php:90:38 invalid-argument argument $haystack of array_search expects array, mixed given
 knownitems.php:92:20 mixed-array-access offset int|string accessed on mixed
+lambdasatonce.php:32:36 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int given
+lambdasatonce.php:33:38 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int|null given
+lambdasatonce.php:34:43 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int|null given
+lambdasatonce.php:35:43 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int|null given
+lambdasatonce.php:44:36 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int given
+lambdasatonce.php:53:59 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int given
+lambdasatonce.php:53:100 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int|null given
+lambdasatonce.php:54:23 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int|null given
+lambdasatonce.php:58:44 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int given
+lambdasatonce.php:66:33 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int given
 lateconstants.php:13:87 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int given
 lateconstants.php:13:113 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string given
 lateconstants.php:13:139 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int given
