@@ -70,6 +70,8 @@ type variableChunk struct {
 	free *variableChunk
 	// thisless tells that no path of the chunk reads $this.
 	thisless bool
+	// memberless tells that no path of the chunk reads a member.
+	memberless bool
 }
 
 // chunkPool keeps the chunks no scope holds. Those from written on were held
@@ -91,7 +93,7 @@ func (p *chunkPool) take() *variableChunk {
 	}
 	c := p.spare[n-1]
 	p.spare, p.written = p.spare[:n-1], min(p.written, n-1)
-	c.held, c.settled, c.fleeting, c.thisless, c.owners = [numVariableSorts]uint8{}, false, false, false, 1
+	c.held, c.settled, c.fleeting, c.thisless, c.memberless, c.owners = [numVariableSorts]uint8{}, false, false, false, false, 1
 	return c
 }
 
@@ -178,7 +180,7 @@ func (x *variables) doubt(at int) {
 func (x *variables) own(k int) *variableChunk {
 	c := x.chunks[k]
 	if c.owners == 1 {
-		c.settled, c.fleeting, c.thisless = false, false, false
+		c.settled, c.fleeting, c.thisless, c.memberless = false, false, false, false
 		x.pool.part(c)
 		return c
 	}
@@ -436,10 +438,12 @@ func (x *variables) chunk(k int) *variableChunk {
 }
 
 // apart gives what x holds in the chunks it does not share with y.
-func (x *variables) apart(y *variables) iter.Seq2[int, *variable] {
+func (x *variables) apart(y *variables) iter.Seq2[int, *variable] { return x.apartAs(y, anyVariable) }
+
+func (x *variables) apartAs(y *variables, sort variableSort) iter.Seq2[int, *variable] {
 	return func(yield func(int, *variable) bool) {
 		for k, c := range x.chunks {
-			if c != nil && c != y.chunk(k) && !x.visit(k, anyVariable, yield) {
+			if c != nil && c != y.chunk(k) && !x.visit(k, sort, yield) {
 				return
 			}
 		}
@@ -675,13 +679,31 @@ func (x *variables) readingMember(property string) []int32 {
 	x.pool.found = x.pool.found[:0]
 	found := func(at int, _ *variable) { x.pool.found = append(x.pool.found, int32(at)) }
 	if property == token.TextNone || !x.manyPaths() || x.names.numReadingMember(property) >= x.count(pathVariable) {
-		x.eachPath(found)
+		x.eachOnMember(found)
 		return x.pool.found
 	}
 	x.names.readingMember(property, x.heldPath(found))
 	slices.Sort(x.pool.found)
 	x.pool.found = slices.Compact(x.pool.found)
 	return x.pool.found
+}
+
+// eachOnMember visits the paths that read a member.
+func (x *variables) eachOnMember(visit func(at int, v *variable)) {
+	for k, c := range x.chunks {
+		if c == nil || c.memberless || c.held[pathVariable] == 0 {
+			continue
+		}
+		memberless := true
+		x.visit(k, pathVariable, func(at int, v *variable) bool {
+			if readsMember(v.name) {
+				memberless = false
+				visit(at, v)
+			}
+			return true
+		})
+		c.memberless = memberless
+	}
 }
 
 // fewerReadMember tells whether fewer names may read a property or hold what a method
@@ -692,6 +714,28 @@ func (x *variables) fewerReadMember(property, key string) bool {
 	}
 	place, ok := x.placeRead(key)
 	return ok && x.names.numReadingMember(property) < x.names.numReading(place)
+}
+
+// markedAs gives the marked paths of a kind, which the names of that kind tell of where there
+// are too many paths to look at them all.
+func (x *variables) markedAs(names func(t *nameTable) []int, kind func(name string) bool) iter.Seq2[int, *variable] {
+	return func(yield func(int, *variable) bool) {
+		if !x.manyPaths() {
+			for at, v := range x.of(markedVariable) {
+				if kind(v.name) && !yield(at, v) {
+					return
+				}
+			}
+			return
+		}
+		x.names.index()
+		for _, at := range names(x.names) {
+			x.pool.visited++
+			if x.holds(at) && x.at(at).path && !yield(at, x.at(at)) {
+				return
+			}
+		}
+	}
 }
 
 func (x *variables) manyPaths() bool { return x.count(pathVariable) > scannedPaths }

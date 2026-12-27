@@ -169,6 +169,10 @@ type nameTable struct {
 	sources  numberLists
 	linked   numberLists
 	statics  []int
+	// kept holds the names of what a reference that code outside keeps was written, and states
+	// those of the states of a value that a member holds.
+	kept   []int
+	states []int
 	// telling holds, by their numbers, the names that facts are about.
 	telling []bool
 	// readers hold the names that read each of the properties, members the places that
@@ -184,8 +188,6 @@ type nameTable struct {
 	untraced bool
 	// exposed is set once code outside of the body may refer to a variable.
 	exposed bool
-	// kept is set once a scope holds what a reference that code outside keeps was written.
-	kept bool
 }
 
 func newNameTable() *nameTable {
@@ -204,10 +206,10 @@ func (t *nameTable) reset() {
 	t.calls.reset()
 	t.sources.reset()
 	t.linked.reset()
-	t.statics, t.telling = t.statics[:0], t.telling[:0]
+	t.statics, t.telling, t.kept, t.states = t.statics[:0], t.telling[:0], t.kept[:0], t.states[:0]
 	t.members.reset()
 	t.untold = t.untold[:0]
-	t.indexed, t.placed, t.untraced, t.exposed, t.kept = 0, 0, false, false, false
+	t.indexed, t.placed, t.untraced, t.exposed = 0, 0, false, false
 }
 
 // labelledKey gives the name of a path under a label, which holds until the next one is built.
@@ -235,6 +237,11 @@ func (t *nameTable) index() {
 		name := t.names[t.indexed]
 		if strings.Contains(name, token.TextDoubleColon) {
 			t.statics = append(t.statics, t.indexed)
+		}
+		if isKeptKey(name) {
+			t.kept = append(t.kept, t.indexed)
+		} else if isMemberState(name) {
+			t.states = append(t.states, t.indexed)
 		}
 		for property, rest, more := nextProperty(name); more; property, rest, more = nextProperty(rest) {
 			t.readers.add(t.properties.number(property), t.indexed)

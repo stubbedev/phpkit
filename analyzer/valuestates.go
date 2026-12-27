@@ -28,6 +28,10 @@ func isValueStateKey(name string) bool {
 	return strings.HasPrefix(name, givenKey) || strings.HasPrefix(name, sharedValueKey) || strings.HasPrefix(name, advancedKey) || strings.HasPrefix(name, finishedKey) || strings.HasPrefix(name, closedKey) || strings.HasPrefix(name, repeatedKey)
 }
 
+func isMemberState(name string) bool {
+	return isValueStateKey(name) && (readsMember(name) || readsStatic(name))
+}
+
 func valueState(name string) (state valueStateKind, key string, ok bool) {
 	for _, state := range valueStates {
 		if key, ok := labelled(name, state.key); ok {

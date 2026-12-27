@@ -114,11 +114,7 @@ func (s *scope) pushAliasesAround(key string) []objectAlias {
 	}
 	mark := len(s.aliases.edges)
 	s.vars.marking(key[:root], s.pushAlias)
-	edges := s.aliases.edges[mark:]
-	slices.SortFunc(edges, func(x, y objectAlias) int { return x.at - y.at })
-	edges = slices.CompactFunc(edges, func(x, y objectAlias) bool { return x.at == y.at })
-	s.aliases.edges = s.aliases.edges[:mark+len(edges)]
-	return edges
+	return s.orderAliases(mark)
 }
 
 // pushAliasesReaching gives those of the aliases that name a variable that others lead to
@@ -128,40 +124,72 @@ func (s *scope) pushAliasesReaching(variable string, others []string) []objectAl
 	if !ok {
 		return s.pushAliasesAround(variable)
 	}
-	marks := &s.vars.names.marks
-	mark, left := len(s.aliases.edges), int(marks.of(place).size)
-	var rootBuf [aliasBuffer]string
-	roots := append(rootBuf[:0], others...)
-	for i := 0; i < len(roots) && left > 0; i++ {
-		if roots[i] == variable {
+	if edges, all := s.pushAliasesThrough(others, variable, int(s.vars.names.marks.of(place).size)); all {
+		return edges
+	}
+	return s.pushAliasesAround(variable)
+}
+
+// pushAliasesJoined gives the aliases that lead anywhere from what a key starts with, or all
+// aliases where those are many.
+func (s *scope) pushAliasesJoined(key string) []objectAlias {
+	if s.vars.manyPaths() {
+		if edges, all := s.pushAliasesThrough([]string{aliasRoot(key)}, token.TextNone, s.vars.count(markedVariable)); all {
+			return edges
+		}
+	}
+	return s.pushAliases()
+}
+
+// aliasRoot gives the variable that a side of an alias is of, or the side where it starts
+// with something else.
+func aliasRoot(side string) string {
+	if root, rest := splitLabel(side); root != token.TextNone && (rest == token.TextNone || within(rest)) {
+		return root
+	}
+	return side
+}
+
+// pushAliasesThrough gives the aliases that some variables lead to through any aliases, or of
+// those the ones that name the last variable, beyond which it does not go. It does not give
+// all that there are where it has more to look at than a limit, or many variables.
+func (s *scope) pushAliasesThrough(from []string, last string, limit int) ([]objectAlias, bool) {
+	mark := len(s.aliases.edges)
+	var rootBuf [scannedPaths]string
+	roots := append(rootBuf[:0], from...)
+	for i := 0; i < len(roots); i++ {
+		if roots[i] == last {
 			continue
 		}
-		if around, read := s.vars.placeRead(roots[i]); read {
-			left -= int(marks.of(around).size)
-		}
-		if left <= 0 {
+		place, ok := s.vars.placeRead(roots[i])
+		if limit -= int(s.vars.names.marks.of(place).size); !ok || limit < 0 || len(roots) > scannedPaths {
 			s.aliases.edges = s.aliases.edges[:mark]
-			return s.pushAliasesAround(variable)
+			return nil, false
 		}
-		reaching := len(s.aliases.edges)
+		kept := len(s.aliases.edges)
 		for _, e := range s.pushAliasesAround(roots[i]) {
-			for _, side := range [...]string{e.side, e.other} {
-				root, rest := splitLabel(side)
-				if rest != token.TextNone && !within(rest) {
-					root = side
-				}
-				if root == variable {
-					s.aliases.edges[reaching] = e
-					reaching++
-				} else if !slices.Contains(roots, root) {
+			side, other := aliasRoot(e.side), aliasRoot(e.other)
+			if last == token.TextNone || side == last || other == last {
+				s.aliases.edges[kept] = e
+				kept++
+			}
+			for _, root := range [...]string{side, other} {
+				if !slices.Contains(roots, root) {
 					roots = append(roots, root)
 				}
 			}
 		}
-		s.aliases.edges = s.aliases.edges[:reaching]
+		s.aliases.edges = s.aliases.edges[:kept]
 	}
+	return s.orderAliases(mark), true
+}
+
+// orderAliases puts the aliases from a mark on in the order they are held, each once.
+func (s *scope) orderAliases(mark int) []objectAlias {
 	edges := s.aliases.edges[mark:]
 	slices.SortFunc(edges, func(x, y objectAlias) int { return x.at - y.at })
+	edges = slices.CompactFunc(edges, func(x, y objectAlias) bool { return x.at == y.at })
+	s.aliases.edges = s.aliases.edges[:mark+len(edges)]
 	return edges
 }
 
@@ -185,7 +213,11 @@ func (s *scope) linkObjects(x, y string, trust aliasTrust) {
 func (s *scope) closeLinks(other *scope) {
 	var ownBuf [aliasBuffer]objectAlias
 	own := ownBuf[:0]
-	edges := s.pushAliases()
+	mark := len(s.aliases.edges)
+	for at, v := range s.vars.apartAs(&other.vars, markedVariable) {
+		s.pushAlias(at, v)
+	}
+	edges := s.aliases.edges[mark:]
 	for _, e := range edges {
 		if !e.doubtful() && other.find(e.name) < 0 {
 			own = append(own, e)
@@ -305,7 +337,7 @@ func (s *scope) anyObjectWritten() {
 }
 
 func (s *scope) pushAliasesOf(key string) []aliasedObject {
-	edges := s.pushAliases()
+	edges := s.pushAliasesJoined(key)
 	class := s.pushAliasClass(key, edges)
 	s.popAliases(edges)
 	return class
@@ -527,7 +559,7 @@ func (s *scope) replacingAmong(edges []objectAlias, key string, replace func()) 
 }
 
 func (s *scope) writeObjectPath(key string, t valued, write func(key string, t valued)) {
-	edges := s.pushAliases()
+	edges := s.pushAliasesJoined(key)
 	object, name, property := splitPropertyPath(key)
 	if property {
 		s.forgetMethodResults(object)
@@ -575,7 +607,7 @@ func (s *scope) mutateObject(key string, forgotten func(rest string) bool) {
 // writeObject forgets what forgotten tells of beneath an object. With a property that is
 // among what reads it and what methods gave.
 func (s *scope) writeObject(key, property string, forgotten func(rest string) bool, written valued) {
-	edges := s.pushAliases()
+	edges := s.pushAliasesJoined(key)
 	if s.holdsBinding(key, boundByForeach) {
 		s.bind(key, boundByWrite)
 	}
@@ -602,7 +634,7 @@ func (s *scope) writeObject(key, property string, forgotten func(rest string) bo
 // mutateWhole forgets what is known beneath an object of which a method may have replaced
 // anything. What a property held before it may still hold.
 func (s *scope) mutateWhole(key string) {
-	edges := s.pushAliases()
+	edges := s.pushAliasesAround(key)
 	s.mutateObject(key, everyPath)
 	for _, e := range edges {
 		if s.find(e.name) < 0 && (heldIn(e.side, key) || heldIn(e.other, key)) {

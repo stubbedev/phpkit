@@ -1,6 +1,7 @@
 package analyzer
 
 import (
+	"iter"
 	"slices"
 	"strings"
 
@@ -45,12 +46,20 @@ var bindsVariables = map[string]bool{
 func isKeptKey(name string) bool { return strings.HasPrefix(name, keptKey) }
 
 func (s *scope) holdsKept() bool {
-	return s.vars.names.kept && s.vars.any(markedVariable, func(v *variable) bool { return isKeptKey(v.name) })
+	for range s.kepts() {
+		return true
+	}
+	return false
+}
+
+// kepts gives what references that code outside keeps were written.
+func (s *scope) kepts() iter.Seq2[int, *variable] {
+	return s.vars.markedAs(func(t *nameTable) []int { return t.kept }, isKeptKey)
 }
 
 func (s *scope) dropKept() {
-	if s.vars.names.kept {
-		s.vars.drop(markedVariable, func(v *variable) bool { return isKeptKey(v.name) })
+	for at := range s.kepts() {
+		s.vars.remove(at)
 	}
 }
 
@@ -159,7 +168,6 @@ func (a *Analyzer) keep(lent ast.Expr, written valued, d declared, s *scope) {
 func (a *Analyzer) anyWritten() valued { return documented(a.arena.Mixed(types.MixedAny)) }
 
 func (s *scope) keepReference(name string, written valued) {
-	s.vars.names.kept = true
 	s.put(variable{name: s.arena.Text(keptKey, name), valued: written, path: true})
 }
 
@@ -215,10 +223,8 @@ func (a *Analyzer) slotsKept(lent ast.Expr, slots []lentSlot, written valued, d 
 func (a *Analyzer) keptWritten(s *scope) {
 	var keptBuf [aliasBuffer]variable
 	kept := keptBuf[:0]
-	for _, v := range s.vars.of(markedVariable) {
-		if isKeptKey(v.name) {
-			kept = append(kept, *v)
-		}
+	for _, v := range s.kepts() {
+		kept = append(kept, *v)
 	}
 	for _, v := range kept {
 		name, within := strings.CutSuffix(v.name[len(keptKey):], itemSuffix)

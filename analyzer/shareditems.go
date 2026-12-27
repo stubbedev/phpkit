@@ -222,10 +222,8 @@ func (s *scope) repeatHeld(from, to string) {
 
 func (s *scope) valuesFollowed() []variable {
 	var followed []variable
-	for _, v := range s.vars.of(markedVariable) {
-		if isValueStateKey(v.name) && (readsMember(v.name) || readsStatic(v.name)) {
-			followed = append(followed, *v)
-		}
+	for _, v := range s.vars.markedAs(func(t *nameTable) []int { return t.states }, isMemberState) {
+		followed = append(followed, *v)
 	}
 	return followed
 }
