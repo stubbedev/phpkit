@@ -448,7 +448,7 @@ func (a *Analyzer) mayBeSame(l, r types.Type) bool {
 // keepsState tells whether a call can change nothing but its arguments. What a body
 // writes only to throw counts where the exception can be caught.
 func (a *Analyzer) keepsState(d declared, args []argument) bool {
-	if !d.ok {
+	if !d.ok || a.standsForOthers(d) {
 		return false
 	}
 	m := d.member

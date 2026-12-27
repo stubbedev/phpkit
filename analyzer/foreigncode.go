@@ -110,10 +110,23 @@ func (a *Analyzer) makesPlainly(d declared) bool {
 // standsForOthers tells whether a builtin method is called of which any other class may have
 // its own, so that nothing said of the builtin one holds for what runs.
 func (a *Analyzer) standsForOthers(d declared) bool {
-	if d.kind == FunctionCall || !a.cb.Builtin(d.member.File()) || d.receiver.Instance() {
+	if d.kind == FunctionCall || !a.cb.Builtin(d.member.File()) || d.exact || d.receiver.Instance() {
 		return false
 	}
+	if permitted, sealed := nativelySealed[d.look.Declaring().Name()]; sealed {
+		return slices.ContainsFunc(permitted, func(class string) bool { return a.mayBeReplaced(class, d.member.Name()) })
+	}
 	return d.look.Declaring().Kind() == symbols.Interface || d.member.Flags()&symbols.Abstract != 0 || !runsExactly(d) && a.cb.Extended(d.class.Name())
+}
+
+// mayBeReplaced tells whether a class may have a method of its own in place of a builtin one.
+func (a *Analyzer) mayBeReplaced(class, method string) bool {
+	k, ok := a.classNamed(class)
+	if !ok {
+		return true
+	}
+	look, ok := k.Method(method)
+	return !ok || !runsExactly(declared{member: look.Member(), class: k}) && a.cb.Extended(class)
 }
 
 func (a *Analyzer) followForeign(d declared) foreignRun {

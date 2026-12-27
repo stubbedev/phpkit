@@ -123,6 +123,30 @@ benevolentresults.php:34:12 missing-throws-docblock App\Benevolentresults\moved 
 benevolentresults.php:44:23 possibly-invalid-argument argument $string of strtoupper expects string, string|false given
 benevolentresults.php:49:5 possibly-invalid-return-statement App\Benevolentresults\encoded returns non-empty-string|false, declared string
 benevolentresults.php:54:17 possibly-invalid-argument argument $string of trim expects string, string|false given
+builtininterfaces.php:18:9 unproven-call nothing shows that Closure accepts these arguments
+builtininterfaces.php:23:1 missing-template-parameter ArrayObject is generic but its type arguments are not given
+builtininterfaces.php:29:10 possibly-invalid-function-call invoking Closure|null, which might not be callable
+builtininterfaces.php:42:9 unproven-call nothing shows that Closure accepts these arguments
+builtininterfaces.php:63:5 missing-type-arguments BuiltinInterfaces\Uses::open has parameter $listed with generic ArrayObject but no type arguments
+builtininterfaces.php:70:5 missing-type-arguments BuiltinInterfaces\Uses::closed has parameter $listed with generic ArrayObject but no type arguments
+builtininterfaces.php:66:9 unused-pure-result calling count on its own has no effect: it is pure and its result is not used
+builtininterfaces.php:73:9 unused-pure-result calling getFlags on its own has no effect: it is pure and its result is not used
+builtininterfaces.php:87:9 unused-pure-result calling count on its own has no effect: it is pure and its result is not used
+builtininterfaces.php:94:9 unused-pure-result calling getName on its own has no effect: it is pure and its result is not used
+builtininterfaces.php:95:14 redundant-condition $this->n === 5 is always true
+builtininterfaces.php:119:5 unused-pure-result calling count on its own has no effect: it is pure and its result is not used
+builtininterfaces.php:120:10 redundant-condition $holder->n === 5 is always true
+builtininterfaces.php:126:5 unused-pure-result calling getMessage on its own has no effect: it is pure and its result is not used
+builtininterfaces.php:127:10 redundant-condition $holder->n === 5 is always true
+builtininterfaces.php:128:5 unused-pure-result calling getMessage on its own has no effect: it is pure and its result is not used
+builtininterfaces.php:129:10 redundant-condition $holder->n === 5 is always true
+builtininterfaces.php:130:5 unused-pure-result calling getTimestamp on its own has no effect: it is pure and its result is not used
+builtininterfaces.php:131:10 redundant-condition $holder->n === 5 is always true
+builtininterfaces.php:132:5 unused-pure-result calling cases on its own has no effect: it is pure and its result is not used
+builtininterfaces.php:133:10 redundant-condition $holder->n === 5 is always true
+builtininterfaces.php:134:5 uncaught-error TypeError can be thrown here, and nothing catches or declares it
+builtininterfaces.php:135:10 redundant-condition $holder->n === 5 is always true
+builtininterfaces.php:157:1 uncaught-error TypeError can be thrown here, and nothing catches or declares it
 builtins.php:8:5 unread-variable variable $name is never read
 builtins.php:9:5 unread-variable variable $key is never read
 builtins.php:10:5 unread-variable variable $count is never read
