@@ -66,6 +66,48 @@ function byAnotherName(Box $box): int
     return $same->open;
 }
 
+/** @return list<int> */
+function byNamesInARow(Box $box): array
+{
+    if ($box->open === null) {
+        return [];
+    }
+    $second = $box;
+    $third = $second;
+    $fourth = $third;
+    return [$third->open, $fourth->open];
+}
+
+final class Holder
+{
+    public function __construct(public readonly Box $box) {}
+}
+
+/** @return list<int> */
+function beneathNamesInARow(Holder $holder): array
+{
+    if ($holder->box->open === null) {
+        return [];
+    }
+    $second = $holder;
+    $third = $second;
+    $box = $third->box;
+    $same = $box;
+    return [$third->box->open, $box->open, $same->open];
+}
+
+function byANameLeft(Box $box): int
+{
+    if ($box->open === null) {
+        return 0;
+    }
+    $second = $box;
+    $third = $second;
+    $second = new Box(2);
+    $second->open = null;
+    return $third->open;
+}
+
 function byNameHeld(Box $box): int
 {
     $name = 'open';
@@ -76,4 +118,4 @@ function byNameHeld(Box $box): int
 }
 
 $box = new Box(1);
-echo $box->byAnotherName(), $box->checkedLater(), implode(',', $box->inArrow()), $box->later()(), byAnotherName($box), byNameHeld($box), "\n";
+echo $box->byAnotherName(), $box->checkedLater(), implode(',', $box->inArrow()), $box->later()(), byAnotherName($box), byNameHeld($box), implode(',', byNamesInARow($box)), implode(',', beneathNamesInARow(new Holder($box))), byANameLeft($box), "\n";

@@ -386,6 +386,7 @@ assignedreferences.php:35:14 invalid-argument argument $values of PHPStan\dumpTy
 assignedreferences.php:36:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int|null given
 assignedreferences.php:46:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int|null given
 assignedreferences.php:47:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int|null given
+assignedreferences.php:55:31 impossible-condition $second->x === null is always false
 assignedreferences.php:59:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int|null given
 assignedreferences.php:60:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int|null given
 bareusedtraits.php:28:5 missing-template-parameter BareUsedTraits\Generic is generic but its type arguments are not given

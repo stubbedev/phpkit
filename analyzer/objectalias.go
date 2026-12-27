@@ -1,7 +1,6 @@
 package analyzer
 
 import (
-	"iter"
 	"slices"
 	"strings"
 
@@ -368,55 +367,84 @@ func appendMember(to []byte, object, names, property string) []byte {
 }
 
 // sameMember looks for a property of an object by the other names of the object, or among
-// the paths that end with such a property where those are fewer. It looks at no more than a
-// few, so that a read costs the same however many names there are.
+// the paths that end with such a property. It looks at no more than a few of each, so that a
+// read costs the same however many names there are.
 func (a *Analyzer) sameMember(base, property string, s *scope) int {
 	if s.vars.count(markedVariable) == 0 {
 		return missing
 	}
-	certain := func(v *variable) bool { return v.path && !v.maybe && !aliasTrustOf(*v).doubtful() }
-	named := func(at int, v *variable) int {
-		side, other, ok := aliasSides(v.name)
-		if !ok || !certain(v) {
+	if place, ok := s.vars.placeRead(base[:labelEnd(base, 0)]); ok {
+		names := s.vars.names
+		ending := names.ending.of(names.properties.find(property))
+		if ending.size == 0 {
 			return missing
 		}
-		for _, sides := range [...][2]string{{side, other}, {other, side}} {
-			names, beneath := fetchedFrom(base, sides[0])
-			if !beneath {
+		if ending.size <= names.marks.of(place).size {
+			for at, v := range s.vars.listed(&names.ending, ending) {
+				object, _, _ := splitPropertyPath(v.name)
+				if v.path && !v.maybe && a.surelySame(object, base, s) {
+					return at
+				}
+			}
+		}
+	}
+	return a.memberByLinks(base, property, s)
+}
+
+// objectBehind is the object that some names read of another one.
+type objectBehind struct{ object, names string }
+
+// memberByLinks looks for a property of an object by the names that links lead to one after
+// another, of which it looks at a few in all.
+func (a *Analyzer) memberByLinks(base, property string, s *scope) int {
+	var queueBuf [scannedPaths]objectBehind
+	queue := queueBuf[:0]
+	for object, more := base, true; more && len(queue) < cap(queue); object, _, more = splitPropertyPath(object) {
+		queue = append(queue, objectBehind{object, base[len(object):]})
+	}
+	for i, left := 0, scannedPaths; i < len(queue) && left > 0; i++ {
+		from := queue[i]
+		edges := s.pushFewAliases(from.object)
+		s.popAliases(edges)
+		for _, e := range edges {
+			other, ok := e.across(from.object)
+			if !ok {
 				continue
 			}
-			a.keyBuf = appendMember(a.keyBuf[:0], sides[1], names, property)
+			if left--; left < 0 {
+				break
+			}
+			to := objectBehind{other, from.names}
+			if !e.certain || e.doubtful() || slices.Contains(queue, to) {
+				continue
+			}
+			a.keyBuf = appendMember(a.keyBuf[:0], to.object, to.names, property)
 			if held := s.findKey(a.keyBuf); held >= 0 && !s.vars.at(held).maybe {
 				return held
 			}
-		}
-		return missing
-	}
-	place, ok := s.vars.placeRead(base[:labelEnd(base, 0)])
-	if !ok {
-		return s.firstOf(s.vars.of(markedVariable), named)
-	}
-	names := s.vars.names
-	ending, marks := names.ending.of(names.properties.find(property)), names.marks.of(place)
-	if marks.size < ending.size {
-		return s.firstOf(s.vars.listed(&names.marks, marks), named)
-	}
-	return s.firstOf(s.vars.listed(&names.ending, ending), func(at int, v *variable) int {
-		object, _, _ := splitPropertyPath(v.name)
-		if !certain(v) || !a.surelySame(object, base, s) {
-			return missing
-		}
-		return at
-	})
-}
-
-func (s *scope) firstOf(found iter.Seq2[int, *variable], look func(at int, v *variable) int) int {
-	for at, v := range found {
-		if held := look(at, v); held != missing {
-			return held
+			for object, more := other, true; more && len(queue) < cap(queue); object, _, more = splitPropertyPath(object) {
+				if object == other || from.names == token.TextNone {
+					queue = append(queue, objectBehind{object, other[len(object):] + from.names})
+				}
+			}
 		}
 	}
 	return missing
+}
+
+// pushFewAliases gives the last few aliases that name what a key reads.
+func (s *scope) pushFewAliases(key string) []objectAlias {
+	mark := len(s.aliases.edges)
+	if place, ok := s.vars.placeRead(key); ok {
+		for at, v := range s.vars.listed(&s.vars.names.marks, s.vars.names.marks.of(place)) {
+			s.pushAlias(at, v)
+		}
+	} else {
+		for at, v := range s.vars.of(markedVariable) {
+			s.pushAlias(at, v)
+		}
+	}
+	return s.aliases.edges[mark:]
 }
 
 // surelySame tells whether two paths are of one object, as they or what the same names are
