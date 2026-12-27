@@ -185,15 +185,19 @@ func (a *Analyzer) keepShared(name string, at ast.Span, s *scope) {
 	if s.references.variable(number) == nil {
 		return
 	}
-	var shared []slotReference
-	certain := false
+	slots, certain := 0, false
 	for _, r := range s.references.named(number) {
-		shared, certain = append(shared, *r), certain || !r.maybe
+		slots, certain = slots+1, certain || !r.maybe
 	}
 	held, ok := s.get(name)
-	if !ok || !certain || len(shared) < sharingSlots {
+	if !ok || !certain || slots < sharingSlots {
 		return
 	}
+	shared := s.referred.shared[:0]
+	for _, r := range s.references.named(number) {
+		shared = append(shared, *r)
+	}
+	s.referred.shared = shared
 	cell := sharedCellAt(at)
 	s.detach(cell)
 	s.assignCell(cell, held.valued)

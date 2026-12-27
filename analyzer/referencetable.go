@@ -86,6 +86,7 @@ const (
 type referencePool struct {
 	spare   []*referenceTable
 	found   []int32
+	shared  []slotReference
 	visited int
 }
 
