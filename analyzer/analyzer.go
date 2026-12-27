@@ -82,6 +82,7 @@ type Analyzer struct {
 	propagations    propagations
 	apart           map[typePair]types.Type
 	ruledOutBy      map[typePair]bool
+	factsWeighed    int
 	postponed       []types.Type
 	postponedIn     map[postponedValue]struct{}
 	joinedPairs     map[[2]valued]valued

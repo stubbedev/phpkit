@@ -4,7 +4,7 @@ variables `<?php function f(int $n): void { /* repeated */ }` `$v@ = $n + @;` na
 chain `<?php function f(int $v0): void { /* repeated */ }` `$v@ = $v~ + 1;` names 1 -
 toplevel `<?php $v0 = 1; /* repeated */` `$v@ = $v~ + 1;` names 1 -
 try `<?php function f(string $s): int { try { /* repeated */ } catch (Exception $e) { return 1; } return 2; }` `$x@ = strlen($s);` names 1 -
-tries `<?php function f(string $s): int { $n = 0; /* repeated */ return $n; }` `try { $s = trim($s); } catch (RuntimeException $e@) { $n = @; }` names 1 names
+tries `<?php function f(string $s): int { $n = 0; /* repeated */ return $n; }` `try { $s = trim($s); } catch (RuntimeException $e@) { $n = @; }` names 1 "facts names"
 closures `<?php function f(int $n): int { /* repeated */ return $n; }` `$f@ = function () use (&$n): void { $n = @; }; $f@();` declared 3 -
 escapedclosures `<?php function f(int $x): array { $l = []; /* repeated */ return $l; }` `$l[] = function () use (&$x) { return $x; }; $x = @;` declared 1 -
 escapedwrites `<?php function f(int $x): array { $l = [function () use (&$x) { return $x; }]; /* repeated */ return $l; }` `$x = @; $x = 'a@';` names 1 -
@@ -37,7 +37,7 @@ returns `<?php function f(int $n): int { /* repeated */ return $n; }` `$v@ = $n;
 instances `<?php function f(mixed $m): mixed { /* repeated */ return $m; }` `if ($m instanceof A@) { return @; }` classes 1 types
 conditions `<?php function f(array $a): int { if (/* repeated */ true) { return 1; } return 0; }` "$a['k@'] === @ &&" names 1 -
 links `<?php function f(array $a): void { foreach ($a as $v) { /* repeated */ } }` `$x@ = $v;` names 1 -
-ifs `<?php function f(int $n, string $s): string { /* repeated */ return $s; }` `if ($n === @) { $s = 'a@'; }` names 1 "joined pairs"
+ifs `<?php function f(int $n, string $s): string { /* repeated */ return $s; }` `if ($n === @) { $s = 'a@'; }` names 1 facts
 references `<?php function f(array $a, int $n): array { /* repeated */ return $a; }` `$r@ = &$a['k@'];` names 1 -
 itemreferences `<?php function f(array $a, int $n): array { /* repeated */ return $a; }` `$v@ = $n; $a['k@'] = &$v@;` names 1 -
 referencewrites `<?php /** @param array<string, int> $a */ function f(array $a, int $n): array { /* repeated */ return $a; }` `$r@ = &$a['k@']; $r@ = $n;` references 1 -

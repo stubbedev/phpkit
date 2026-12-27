@@ -65,6 +65,7 @@ const (
 	errOrder       = "%s: imported as %s, its atoms joined give %s"
 	errWantAnswer  = "%s: want %q, not yes or no"
 	errContains    = "%s contains %s: got %v, want %v"
+	errAbsorbs     = "%s absorbs %s: got %v, want %v"
 	errSubstituted = "%s with T as %s: got %s, want %s"
 	errIntersect   = "%s and %s: got %s, want %s"
 	errSubtract    = "%s without %s: got %s, want %s"
@@ -377,6 +378,23 @@ func TestContains(t *testing.T) {
 		}
 		if got := checker.Contains(container, input); got != want {
 			t.Errorf(errContains, container, input, got, want)
+		}
+	}
+}
+
+func TestAbsorbs(t *testing.T) {
+	a := types.NewArena()
+	checker := types.NewChecker(loadHierarchy(t))
+	var all []types.Type
+	for _, c := range casefile.Fixed(t, containsCases, 3) {
+		all = append(all, mustConvert(t, a, c[0]), mustConvert(t, a, c[1]))
+	}
+	for _, x := range all {
+		for _, y := range all {
+			want := checker.Contains(x, y) && types.Equal(a.Union(x, y), x)
+			if got := checker.Absorbs(a, x, y); got != want {
+				t.Errorf(errAbsorbs, x, y, got, want)
+			}
 		}
 	}
 }

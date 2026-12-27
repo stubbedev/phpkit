@@ -4,6 +4,16 @@ int "int<0, 5>" yes
 "int<0, 5>" int no
 "int<0, 5>" 3 yes
 "int<0, 5>" 6 no
+"1|int<3, 5>" 4 yes
+"1|int<3, 5>" 2 no
+"1|int<3, 5>" 1|5 yes
+"1|int<3, 5>" "int<1, 5>" no
+"int<min, 2>|int<4, max>" "int<min, 1>|int<5, max>" yes
+"int<min, 2>|int<4, max>" 3 no
+"int<min, 2>|int<4, max>" 2|string no
+1|2|3 2|3 yes
+"int<1, 2>" 1|2 yes
+1|2 "int<1, 2>" no
 bool true yes
 true|false bool yes
 int|string array-key yes

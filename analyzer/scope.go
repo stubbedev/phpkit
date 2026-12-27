@@ -868,6 +868,7 @@ func (s *scope) surely(name string) types.Type {
 }
 
 func (a *Analyzer) outlivesJoin(f fact, g *factGivers) bool {
+	a.factsWeighed++
 	g.seek(f.variable)
 	given := a.givenBy(f, g.byOther)
 	switch {
@@ -881,10 +882,7 @@ func (a *Analyzer) outlivesJoin(f fact, g *factGivers) bool {
 }
 
 func (a *Analyzer) givenBy(f fact, held types.Type) bool {
-	if held.IsNil() || f.typ.IsNil() {
-		return false
-	}
-	return types.Equal(held, f.typ) || a.check.Contains(f.typ, held) && types.Equal(a.arena.Union(f.typ, held), f.typ)
+	return !held.IsNil() && !f.typ.IsNil() && a.check.Absorbs(a.arena, f.typ, held)
 }
 
 func (a *Analyzer) rulesOut(held types.Type, f fact) bool {

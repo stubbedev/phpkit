@@ -181,3 +181,56 @@ func rangesHold(t, x Type) bool {
 	}
 	return held
 }
+
+// Absorbs tells whether a type contains another and is what joining the two gives.
+func (c *Checker) Absorbs(a *Arena, t, x Type) bool {
+	if Equal(t, x) {
+		return true
+	}
+	if t.Kind() == KindStringLit && x.Kind() == KindStringLit {
+		return false
+	}
+	var outer, inner [searchedAtoms]Range
+	if in, ok := x.plainInts(inner[:0]); ok {
+		if of, ok := t.plainInts(outer[:0]); ok {
+			return rangesWithin(of, in)
+		}
+	}
+	return c.Contains(t, x) && Equal(a.Union(t, x), t)
+}
+
+func rangesWithin(outer, inner []Range) bool {
+	for _, x := range inner {
+		if !slices.ContainsFunc(outer, func(r Range) bool { return rangeContains(r, x) }) {
+			return false
+		}
+	}
+	return true
+}
+
+// plainInts adds the ranges of a type to those it is given, for a type that is
+// nothing but a few integers.
+func (t Type) plainInts(ranges []Range) ([]Range, bool) {
+	n := t.n()
+	if n.kind != KindUnion {
+		return t.plainInt(ranges)
+	}
+	ids := t.a.list(*n)
+	if n.flags&flagBenevolent != 0 || len(ids) > cap(ranges) {
+		return nil, false
+	}
+	for _, id := range ids {
+		var ok bool
+		if ranges, ok = t.a.Type(id).plainInt(ranges); !ok {
+			return nil, false
+		}
+	}
+	return ranges, true
+}
+
+func (t Type) plainInt(ranges []Range) ([]Range, bool) {
+	if n := t.n(); !intKinds.has(n.kind) || n.flags&^boundFlags != 0 {
+		return nil, false
+	}
+	return append(ranges, t.Range()), true
+}
