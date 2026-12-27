@@ -693,7 +693,9 @@ for _, issue := range a.File(analyzer.Input{Tree: tree, Src: src, Names: resolve
   unknown when that says no more than that it is an array, or the class or
   interface of an object, which may have members beyond those. It also stays
   unknown when a `string` parameter took it without `strict_types`, since some
-  builtin classes convert to a string without being `Stringable`. What
+  builtin classes convert to a string without being `Stringable`. In both cases
+  it is known to be no array where the parameter takes none. An unknown array key
+  that is neither an array nor an object is not reported. What
   `Reflection`, `unserialize` and `PDO::FETCH_CLASS` write into private
   properties is not seen.
 - `Config.EnableStrictRules` turns on the codes that match phpstan-strict-rules,
