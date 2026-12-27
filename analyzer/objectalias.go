@@ -585,7 +585,7 @@ func (a *Analyzer) objectHolder(e ast.Expr, s *scope) (objectHolder, bool) {
 		return objectHolder{key: name}, true
 	case ast.KindPropertyFetch:
 		p := ast.Narrow[ast.PropertyFetch](e)
-		name, ok := codex.MemberName(p.Name(), a.src.Text)
+		name, ok := codex.PropertyName(p, a.src.Text)
 		if !ok || p.Nullsafe() {
 			break
 		}

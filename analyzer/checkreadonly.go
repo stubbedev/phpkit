@@ -204,7 +204,7 @@ func (i *constructorRun) fetches(n ast.Node) bool {
 	if !ok || i.outside() || !codex.IsThis(fetch.Object(), i.a.src.Text) {
 		return false
 	}
-	name, named := codex.MemberName(fetch.Name(), i.a.src.Text)
+	name, named := codex.PropertyName(fetch, i.a.src.Text)
 	return named && name == i.property
 }
 
@@ -244,7 +244,7 @@ func (i *constructorRun) touched(root ast.Node) bool {
 		switch n.Kind() {
 		case ast.KindPropertyFetch:
 			fetch := ast.Narrow[ast.PropertyFetch](n)
-			if _, named := codex.MemberName(fetch.Name(), src); named && codex.IsThis(fetch.Object(), src) {
+			if _, named := codex.PropertyName(fetch, src); named && codex.IsThis(fetch.Object(), src) {
 				return false
 			}
 		case ast.KindMethodCall:

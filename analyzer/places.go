@@ -2,12 +2,42 @@ package analyzer
 
 import (
 	"strings"
+	"unicode/utf8"
 
 	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/token"
 )
 
-const indexedSteps = 4
+const (
+	indexedSteps = 4
+	labelEscape  = '\xff'
+)
+
+// appendMemberNamed writes the name of a member as one label, so that a name such as
+// $ref or a->b is not read as a variable or as a longer path.
+func appendMemberNamed(b []byte, name string) []byte {
+	if lexer.IsLabel(name) {
+		return append(b, name...)
+	}
+	b = append(b, labelEscape)
+	for at := range len(name) {
+		if c := name[at]; lexer.IsLabelChar(c) {
+			b = append(b, c)
+		} else {
+			b = append(b, labelEscape, c|utf8.RuneSelf)
+		}
+	}
+	return b
+}
+
+// namesMember tells whether a label in a key stands for the member of a name.
+func (a *Analyzer) namesMember(label, name string) bool {
+	if lexer.IsLabel(name) {
+		return label == name
+	}
+	a.keyBuf = appendMemberNamed(a.keyBuf[:0], name)
+	return label == string(a.keyBuf)
+}
 
 // eachPlace visits the places a name reads: every variable, static member and
 // class in it, and what each of the first steps from there leads to. The rest is

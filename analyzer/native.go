@@ -348,7 +348,7 @@ func (a *Analyzer) nativeOf(e ast.Expr, t types.Type, sources nativeSources, mar
 		return a.chainedNatively(m.Object(), m.Nullsafe(), t, access{kind: methodAccess, name: name}, sources, mark)
 	case ast.KindPropertyFetch:
 		p := ast.Narrow[ast.PropertyFetch](e)
-		name, _ := codex.MemberName(p.Name(), a.src.Text)
+		name, _ := codex.PropertyName(p, a.src.Text)
 		return a.chainedNatively(p.Object(), p.Nullsafe(), t, access{kind: propertyAccess, name: name}, sources, mark)
 	case ast.KindBinary:
 		if ast.Narrow[ast.Binary](e).Op() == token.Pipe && sources.resolved > 0 {

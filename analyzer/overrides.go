@@ -293,7 +293,7 @@ func (b *bodyScan) write(target ast.Expr, plain, closure bool) {
 	if target.Kind() != ast.KindPropertyFetch {
 		return
 	}
-	name, ok := codex.MemberName(ast.Narrow[ast.PropertyFetch](target).Name(), b.site.src.Text)
+	name, ok := codex.PropertyName(ast.Narrow[ast.PropertyFetch](target), b.site.src.Text)
 	if !ok {
 		b.unknown(closure)
 		return

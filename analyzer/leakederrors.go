@@ -486,7 +486,7 @@ func (w *leakWalk) eachReceived(object types.Type, name ast.Expr, visit func(cod
 }
 
 func (w *leakWalk) eachProperty(p ast.PropertyFetch, visit func(codex.Lookup)) {
-	name, named := codex.MemberName(p.Name(), w.src.Text)
+	name, named := codex.PropertyName(p, w.src.Text)
 	if !named {
 		return
 	}

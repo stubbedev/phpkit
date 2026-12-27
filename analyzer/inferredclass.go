@@ -723,7 +723,7 @@ func (r *classReader) methodCalled(name string) int {
 func fetchedName(fetch ast.Expr, src string) (string, bool) {
 	switch fetch.Kind() {
 	case ast.KindPropertyFetch:
-		return codex.MemberName(ast.Narrow[ast.PropertyFetch](fetch).Name(), src)
+		return codex.PropertyName(ast.Narrow[ast.PropertyFetch](fetch), src)
 	case ast.KindStaticPropertyFetch:
 		if v, ok := ast.As[ast.Variable](ast.Narrow[ast.StaticPropertyFetch](fetch).Name()); ok {
 			return ast.VariableName(src, v), true

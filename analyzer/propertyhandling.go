@@ -82,7 +82,7 @@ func (r *propertyReads) names(e ast.Expr) bool {
 	if !ok {
 		return false
 	}
-	name, _ := codex.MemberName(fetch.Name(), r.a.src.Text)
+	name, _ := codex.PropertyName(fetch, r.a.src.Text)
 	return name == r.name
 }
 
@@ -98,7 +98,7 @@ func (r *propertyReads) visit(n ast.Node) bool {
 	switch n.Kind() {
 	case ast.KindPropertyFetch:
 		fetch := ast.Narrow[ast.PropertyFetch](n)
-		if _, literal := codex.MemberName(fetch.Name(), src); !literal {
+		if _, literal := codex.PropertyName(fetch, src); !literal {
 			r.escapes = true
 		}
 		if r.names(fetch.Expr()) {

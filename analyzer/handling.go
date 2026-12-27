@@ -939,7 +939,7 @@ func (a *Analyzer) onlyStepped(key string) bool {
 		if !ok {
 			return false
 		}
-		read, literal := codex.MemberName(fetch.Name(), a.src.Text)
+		read, literal := codex.PropertyName(fetch, a.src.Text)
 		return !literal || read == name
 	}
 	for _, m := range a.walking.members.All() {

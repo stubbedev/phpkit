@@ -36,7 +36,7 @@ func (a *Analyzer) shapeModified(e ast.Expr, s *scope) {
 	if !ok {
 		return
 	}
-	name, ok := codex.MemberName(fetch.Name(), a.src.Text)
+	name, ok := codex.PropertyName(fetch, a.src.Text)
 	if !ok {
 		return
 	}

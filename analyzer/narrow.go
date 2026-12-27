@@ -620,14 +620,14 @@ func (a *Analyzer) pathOf(e ast.Expr) (string, bool) {
 }
 
 func (a *Analyzer) recallable(e ast.Expr) bool {
-	return (pathable(e) || a.lateClassName(e)) && a.repeats(e) && (!a.infersAsPsalm() || !throughDynamicName(e))
+	return (pathable(e) || a.lateClassName(e)) && a.repeats(e) && (!a.infersAsPsalm() || !a.throughDynamicName(e))
 }
 
-func throughDynamicName(e ast.Expr) bool {
+func (a *Analyzer) throughDynamicName(e ast.Expr) bool {
 	for ; !e.IsNil(); e = inner(e) {
 		switch e.Kind() {
 		case ast.KindPropertyFetch:
-			if ast.Narrow[ast.PropertyFetch](e).Name().Kind() != ast.KindIdentifierExpr {
+			if _, named := codex.PropertyName(ast.Narrow[ast.PropertyFetch](e), a.src.Text); !named {
 				return true
 			}
 		case ast.KindStaticPropertyFetch:
@@ -709,13 +709,20 @@ func (a *Analyzer) heldKey(text string) string {
 	return a.arena.TextOf(a.keyBuf)
 }
 
+func (a *Analyzer) appendProperty(b []byte, p ast.PropertyFetch) []byte {
+	if name, ok := ast.StringValue(p.Name(), a.src.Text); ok {
+		return appendMemberNamed(b, name)
+	}
+	return append(b, p.Name().Span().Text(a.src.Text)...)
+}
+
 func (a *Analyzer) appendPath(b []byte, e ast.Expr) []byte {
 	switch e.Kind() {
 	case ast.KindVariable:
 		return append(b, ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](e))...)
 	case ast.KindPropertyFetch:
 		p := ast.Narrow[ast.PropertyFetch](e)
-		return append(append(a.appendPath(b, p.Object()), pathSeparator...), p.Name().Span().Text(a.src.Text)...)
+		return a.appendProperty(append(a.appendPath(b, p.Object()), pathSeparator...), p)
 	case ast.KindArrayDimFetch:
 		d := ast.Narrow[ast.ArrayDimFetch](e)
 		return append(a.appendOperand(append(a.appendPath(b, d.Array()), dimOpen...), d.Dim()), token.CharRightBracket)
@@ -800,7 +807,9 @@ func steady(e ast.Expr) bool {
 	switch e.Kind() {
 	case ast.KindPropertyFetch:
 		p := ast.Narrow[ast.PropertyFetch](e)
-		if p.Name().Kind() != ast.KindIdentifierExpr && p.Name().Kind() != ast.KindVariable {
+		switch p.Name().Kind() {
+		case ast.KindIdentifierExpr, ast.KindVariable, ast.KindLiteral:
+		default:
 			return false
 		}
 		inner = p.Object()
@@ -2539,7 +2548,7 @@ func (a *Analyzer) propertyExists(args ast.ArgList, s *scope) {
 		}
 		return
 	}
-	key := base + pathSeparator + name
+	key := a.memberKey(base, access{kind: propertyAccess, name: name})
 	if s.find(key) >= 0 {
 		return
 	}

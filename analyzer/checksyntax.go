@@ -293,7 +293,7 @@ func (a *Analyzer) unsetProperty(e ast.Expr, s *scope) {
 	if !ok {
 		return
 	}
-	if _, named := codex.MemberName(p.Name(), a.src.Text); !named {
+	if _, named := codex.PropertyName(p, a.src.Text); !named {
 		a.dynamicName(p.Name(), accessedProperty, s)
 		return
 	}

@@ -536,7 +536,7 @@ func (a *Analyzer) undeclaredProperty(e ast.Expr, mark int) bool {
 	switch e.Kind() {
 	case ast.KindPropertyFetch:
 		p := ast.Narrow[ast.PropertyFetch](e)
-		name, ok := codex.MemberName(p.Name(), a.src.Text)
+		name, ok := codex.PropertyName(p, a.src.Text)
 		object, evaluated := a.evaluatedType(p.Object(), mark)
 		return ok && evaluated && a.anyOf(object, func(atom types.Type) bool {
 			return atom.Kind() == types.KindNamed && a.withoutNativeType(atom.Class(), name)

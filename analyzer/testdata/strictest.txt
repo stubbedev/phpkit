@@ -84,6 +84,15 @@ optionalfetches.php:44:63 invalid-method-call method k() called on class-string|
 optionalfetches.php:44:63 mixed-method-call method z() called on mixed
 optionalfetches.php:35:109 unused-foreach-value foreach value $x is never read
 optionalfetches.php:44:5 unread-variable variable $me is never read
+quotedproperties.php:14:13 impossible-condition $this->{'n'} !== null is always false
+quotedproperties.php:26:13 invalid-return-statement QuotedProperties\Named::write returns null, declared int
+quotedproperties.php:45:12 non-existent-property property object::$$other does not exist
+quotedproperties.php:45:5 invalid-return-statement QuotedProperties\guarded returns mixed, declared string
+quotedproperties.php:51:16 dynamic-name-access a property is accessed by a dynamic name
+quotedproperties.php:51:9 invalid-return-statement QuotedProperties\apart returns mixed, declared string
+quotedproperties.php:62:9 invalid-return-statement QuotedProperties\overwritten returns 5, declared string
+quotedproperties.php:86:16 non-existent-property property object::$c does not exist
+quotedproperties.php:86:9 invalid-return-statement QuotedProperties\replacedAbove returns mixed, declared string
 strictsignatures.php:23:3 incompatible-parameter-type parameter $a of StrictRules\Child::one accepts array<string, int<0, 5>>, which does not cover the overridden array<string, int>
 strictsignatures.php:25:3 incompatible-parameter-type parameter $a of StrictRules\Child::two accepts int, which does not cover the overridden int|string
 strictsignatures.php:27:3 incompatible-parameter-type parameter $c of StrictRules\Child::three accepts callable(int|string): string, which does not cover the overridden callable(int): string

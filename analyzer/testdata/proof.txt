@@ -1443,6 +1443,18 @@ promoteditems.php:13:21 unproven-write a write through a reference leaves $this-
 promoteditems.php:21:34 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
 promoteditems.php:23:18 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
 promoteditems.php:19:17 missing-throws-docblock PromotedItems\Settings::set can throw LogicException, which it does not declare
+quotednames.php:13:5 non-existent-property property object::$$ref does not exist
+quotednames.php:16:27 non-existent-property property object::$$ref does not exist
+quotednames.php:16:27 invalid-argument argument $string of strlen expects string, mixed given
+quotednames.php:16:12 possible-integer-overflow int<0, max> + int<0, max> can leave the integer range and become a float
+quotednames.php:24:5 non-existent-property property object::$$ref does not exist
+quotednames.php:27:27 non-existent-property property object::$$ref does not exist
+quotednames.php:27:27 invalid-argument argument $string of strlen expects string, mixed given
+quotednames.php:27:12 possible-integer-overflow int<0, max> + int<0, max> can leave the integer range and become a float
+quotednames.php:32:16 mixed-property-access property $c accessed on mixed
+quotednames.php:32:36 impossible-condition !is_object($o->{'a->b'}) is always false
+quotednames.php:37:19 non-existent-property property object::$c does not exist
+quotednames.php:37:19 invalid-argument argument $string of strlen expects string, mixed given
 raised.php:8:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 raised.php:9:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 raised.php:22:12 uncaught-error DivisionByZeroError can be thrown here, and nothing catches or declares it

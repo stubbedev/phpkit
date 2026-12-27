@@ -4,6 +4,7 @@ import (
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 )
@@ -27,6 +28,19 @@ func MemberName(e ast.Expr, src string) (string, bool) {
 	return e.Span().Text(src), true
 }
 
+// PropertyName gives the name of a property that is written as a name, or as a
+// string that could have been written as one: $object->{'name'}.
+func PropertyName(f ast.PropertyFetch, src string) (string, bool) {
+	if name, ok := MemberName(f.Name(), src); ok {
+		return name, true
+	}
+	name, ok := ast.StringValue(f.Name(), src)
+	if !ok || !lexer.IsLabel(name) {
+		return token.TextNone, false
+	}
+	return name, true
+}
+
 func IsHook(h ast.PropertyHook, name, src string) bool {
 	return strings.EqualFold(h.Name().Span().Text(src), name)
 }
@@ -36,7 +50,7 @@ func BackingFetch(n ast.Node, property, src string) (ast.PropertyFetch, bool) {
 	if !ok || f.Nullsafe() || !IsThis(f.Object(), src) {
 		return ast.PropertyFetch{}, false
 	}
-	name, named := MemberName(f.Name(), src)
+	name, named := PropertyName(f, src)
 	return f, named && name == property
 }
 

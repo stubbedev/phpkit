@@ -393,7 +393,7 @@ func (a *Analyzer) assertedType(d declared, assertion codex.Assertion, given ass
 }
 
 func (a *Analyzer) memberKey(base string, member access) string {
-	a.keyBuf = append(append(append(a.keyBuf[:0], base...), pathSeparator...), member.name...)
+	a.keyBuf = appendMemberNamed(append(append(a.keyBuf[:0], base...), pathSeparator...), member.name)
 	if member.kind == methodAccess {
 		a.keyBuf = append(a.keyBuf, calledSuffix...)
 	}

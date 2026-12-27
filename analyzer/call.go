@@ -3341,7 +3341,7 @@ func (a *Analyzer) targetPropertyType(target ast.Expr, s *scope) types.Type {
 	switch target.Kind() {
 	case ast.KindPropertyFetch:
 		p := ast.Narrow[ast.PropertyFetch](target)
-		name, ok := codex.MemberName(p.Name(), a.src.Text)
+		name, ok := codex.PropertyName(p, a.src.Text)
 		if !ok {
 			return types.Type{}
 		}
@@ -4796,7 +4796,7 @@ func (a *Analyzer) propertyOwner(p ast.PropertyFetch, s *scope) types.Type {
 func (a *Analyzer) propertyFetchOn(p ast.PropertyFetch, object types.Type, linked bool, s *scope) types.Type {
 	if key, ok := a.fetchedPath(p, object); ok {
 		if t, ok := a.heldAt(key, s); ok {
-			if name, ok := codex.MemberName(p.Name(), a.src.Text); ok && (p.Nullsafe() || !a.allOf(object, isObject)) {
+			if name, ok := codex.PropertyName(p, a.src.Text); ok && (p.Nullsafe() || !a.allOf(object, isObject)) {
 				outer, sourced := a.silence(undeclaredCodes), a.takeSourced()
 				a.fetchNamed(p, object, name, false, s)
 				a.silent, a.sourced = outer, sourced
@@ -4813,7 +4813,7 @@ func (a *Analyzer) propertyFetchOn(p ast.PropertyFetch, object types.Type, linke
 	if p.Nullsafe() && a.anyOf(object, isNull) {
 		defer a.leaveUndefinedRead(a.leaveReadChain())
 	}
-	name, named := codex.MemberName(p.Name(), a.src.Text)
+	name, named := codex.PropertyName(p, a.src.Text)
 	if a.mayHoldUndeclared(object) || named && a.copiesProperty(p.Object(), name, s) {
 		outer := a.silence(undeclaredCodes)
 		defer func() { a.silent = outer }()
@@ -4825,7 +4825,7 @@ func (a *Analyzer) propertyFetchOn(p ast.PropertyFetch, object types.Type, linke
 	a.dynamicPropertyNamed(p, object, dynamic)
 	names := constantNames(dynamic)
 	a.provenName(names, p.Name(), accessedProperty)
-	if names.IsNil() {
+	if names.IsNil() || a.infersAsPsalm() && p.Name().Kind() == ast.KindLiteral {
 		a.namelessFetch(p, object)
 		return a.arena.Mixed(types.MixedAny)
 	}
@@ -5162,7 +5162,7 @@ func (a *Analyzer) assignProperty(p ast.PropertyFetch, value valued, s *scope) {
 		a.provenWrite(p, name, s)
 		return t
 	}
-	if name, ok := codex.MemberName(p.Name(), a.src.Text); ok {
+	if name, ok := codex.PropertyName(p, a.src.Text); ok {
 		t = written(name)
 	} else {
 		a.widths.unknown = true
@@ -5190,7 +5190,7 @@ func (a *Analyzer) assignProperty(p ast.PropertyFetch, value valued, s *scope) {
 }
 
 func (a *Analyzer) storedProperty(object types.Type, p ast.PropertyFetch, value types.Type) types.Type {
-	name, ok := codex.MemberName(p.Name(), a.src.Text)
+	name, ok := codex.PropertyName(p, a.src.Text)
 	if !ok {
 		return value
 	}

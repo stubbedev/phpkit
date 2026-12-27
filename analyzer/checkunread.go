@@ -321,7 +321,7 @@ func (s propertyShape) backed(src, name string) bool {
 		fetched := false
 		ast.Walk(body, func(n ast.Node) bool {
 			if f, ok := ast.As[ast.PropertyFetch](n); ok && codex.IsThis(f.Object(), src) {
-				fetchedName, named := codex.MemberName(f.Name(), src)
+				fetchedName, named := codex.PropertyName(f, src)
 				fetched = fetched || named && fetchedName == name
 			}
 			return !fetched
@@ -638,7 +638,7 @@ func (u *memberUses) fetched(e ast.Expr) {
 
 func (u *memberUses) property(e ast.Expr) (name string, onThis bool) {
 	if f, ok := ast.As[ast.PropertyFetch](e); ok {
-		name, _ = codex.MemberName(f.Name(), u.src())
+		name, _ = codex.PropertyName(f, u.src())
 		return name, codex.IsThis(f.Object(), u.src())
 	}
 	return ast.VariableName(u.src(), ast.Narrow[ast.Variable](ast.Narrow[ast.StaticPropertyFetch](e).Name())), false

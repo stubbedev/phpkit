@@ -144,7 +144,10 @@ func (s *scanner) movedName(n ast.Node) {
 func (s *scanner) movedProperty(target ast.Expr) {
 	switch target = OffsetsRemoved(target); target.Kind() {
 	case ast.KindPropertyFetch:
-		s.movedMember(ast.Narrow[ast.PropertyFetch](target).Name())
+		fetch := ast.Narrow[ast.PropertyFetch](target)
+		if name, ok := PropertyName(fetch, s.src); ok {
+			s.moves(name, fetch.Name().Span().Start)
+		}
 	case ast.KindStaticPropertyFetch:
 		if v, ok := ast.As[ast.Variable](ast.Narrow[ast.StaticPropertyFetch](target).Name()); ok {
 			s.moves(ast.VariableName(s.src, v), v.Span().Start)

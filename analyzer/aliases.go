@@ -203,6 +203,9 @@ func (s *scope) readFromArray(key string) bool {
 // holds tells of and that may be the written one.
 func (a *Analyzer) reachedByWrite(p ast.PropertyFetch, s *scope, holds func(holder string) bool) (reached func(root, rest string) bool, written []aliasedObject) {
 	spelled := p.Name().Span().Text(a.src.Text)
+	if p.Name().Kind() == ast.KindLiteral {
+		spelled = string(a.appendProperty(nil, p))
+	}
 	a.quiet++
 	object := a.expr(p.Object(), s)
 	names := a.writtenNames(p.Name(), s)
@@ -252,7 +255,7 @@ func (a *Analyzer) mayNameSame(label string, names types.Type, s *scope) bool {
 	}
 	variable, dynamic := strings.CutPrefix(label, token.TextVariablePrefix)
 	if !dynamic {
-		return a.anyOf(names, func(name types.Type) bool { return name.Literal() == label })
+		return a.anyOf(names, func(name types.Type) bool { return a.namesMember(label, name.Literal()) })
 	}
 	held, ok := s.get(variable)
 	if !ok {

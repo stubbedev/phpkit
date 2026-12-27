@@ -243,7 +243,7 @@ func (a *Analyzer) propertyRuns(p ast.PropertyFetch, object types.Type, by acces
 	if codex.IsThis(p.Object(), a.src.Text) && a.fn.inClass && strings.EqualFold(a.fn.subject.name, method) {
 		return
 	}
-	name, named := codex.MemberName(p.Name(), a.src.Text)
+	name, named := codex.PropertyName(p, a.src.Text)
 	a.eachObject(object, func(receiver types.Type, k codex.Class) {
 		held, ok := k.Property(name)
 		if named && ok && a.visible(visibilityQuery{receiver: k, owner: held.Declaring(), kind: symbols.Property, name: name}, held.Visibility()) {

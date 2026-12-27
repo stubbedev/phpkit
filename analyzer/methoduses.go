@@ -157,7 +157,7 @@ func (a *Analyzer) bodyReads(class codex.Class, look codex.Lookup) ownUse {
 		switch n.Kind() {
 		case ast.KindPropertyFetch:
 			if fetch := ast.Narrow[ast.PropertyFetch](n); codex.IsThis(fetch.Object(), site.src.Text) {
-				name, named := codex.MemberName(fetch.Name(), site.src.Text)
+				name, named := codex.PropertyName(fetch, site.src.Text)
 				own.unknown = !named || !storedIn(class, name)
 				own.properties = addName(own.properties, name)
 			}

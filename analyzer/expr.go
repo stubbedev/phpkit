@@ -990,7 +990,7 @@ func (a *Analyzer) assignTarget(target ast.Expr, value valued, s *scope) {
 				a.quiet--
 				if object.Kind() == types.KindNamed {
 					if k, ok := a.classNamed(object.Class()); ok {
-						name, _ := codex.MemberName(p.Name(), a.src.Text)
+						name, _ := codex.PropertyName(p, a.src.Text)
 						a.offsetWrittenProperty(writtenProperty{p.Expr(), k, object, name}, offsetWritten{at, container, key, value}, s)
 					}
 				}

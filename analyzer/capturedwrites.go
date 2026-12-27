@@ -104,7 +104,7 @@ func (a *Analyzer) propertyWritten(target ast.Expr) (write capturedWrite, ok boo
 			target, write.within = ast.Narrow[ast.ArrayDimFetch](target).Array(), true
 		case ast.KindPropertyFetch:
 			fetch := ast.Narrow[ast.PropertyFetch](target)
-			write.property, _ = codex.MemberName(fetch.Name(), a.src.Text)
+			write.property, _ = codex.PropertyName(fetch, a.src.Text)
 			write.within = write.within && !ok
 			target, ok = fetch.Object(), true
 		case ast.KindVariable:
