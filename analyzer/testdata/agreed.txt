@@ -1646,6 +1646,10 @@ ownaggregates.php:38:13 invalid-return-statement Agreed\OwnAggregates\Said::firs
 ownaggregates.php:49:13 invalid-return-statement Agreed\OwnAggregates\Inherited::key returns string, declared int|null
 ownaggregates.php:55:1 missing-template-parameter DatePeriod is generic but its type arguments are not given
 ownaggregates.php:60:13 invalid-return-statement Agreed\OwnAggregates\Period::first returns DateTimeInterface, declared DateTime|null
+partlyinherited.php:29:9 invalid-return-statement Agreed\PartlyInherited\Known::items returns array{'a'}, declared list<int>
+partlyinherited.php:34:9 invalid-return-statement Agreed\PartlyInherited\Known::numbers returns array{'x'}, declared array<int>
+partlyinherited.php:39:9 invalid-return-statement Agreed\PartlyInherited\Known::name returns '', declared non-empty-string
+partlyinherited.php:45:12 impossible-condition $known->position() < 0 is always false
 platformchecks.php:4:95 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int<80200, max> given
 platformchecks.php:5:89 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int<80200, max> given
 platformchecks.php:6:95 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int<80200, max> given

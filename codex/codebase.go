@@ -1291,13 +1291,36 @@ func (l Lookup) decided(dst *types.Arena, native, doc types.Type) types.Type {
 		return doc
 	}
 	own := l.inClass(dst, native, l.r.owner)
-	if l.c.cb.contains(own, l.c.cb.Expand(dst, doc)) {
+	expanded := l.c.cb.Expand(dst, doc)
+	if l.c.cb.contains(own, expanded) {
 		return doc
+	}
+	if l.r.kind == symbols.Method {
+		if kept := l.c.cb.within(dst, own, expanded); !kept.IsNil() {
+			return kept
+		}
 	}
 	if inherited, o := l.beneathMagic(); !inherited.IsNil() {
 		return l.inClass(dst, inherited, o)
 	}
 	return own
+}
+
+// within gives the members of a union that a native type allows: an overriding
+// method that returns less than the one it takes its docs from.
+func (c *Codebase) within(dst *types.Arena, native, doc types.Type) types.Type {
+	kept := types.Type{}
+	for atom := range doc.Atoms() {
+		if !c.contains(native, atom) {
+			continue
+		}
+		if kept.IsNil() {
+			kept = atom
+		} else {
+			kept = dst.Union(kept, atom)
+		}
+	}
+	return kept
 }
 
 // beneathMagic gives the doc type a magic member hides from the one it describes.
