@@ -27,6 +27,7 @@ const (
 	lineDigest          = "%s %x\n"
 	builtinClass        = "class"
 	builtinFunction     = "function"
+	deprecatedNames     = "../builtins/stubs/deprecated.txt"
 	errNoFunction       = "function %s is not in the codebase"
 	errBuiltinsDiffer   = "the decoded builtins differ from the scanned ones"
 	errBuiltinKind      = "unknown builtin kind %q"
@@ -69,6 +70,39 @@ func TestBuiltinsDigest(t *testing.T) {
 		fmt.Fprintf(&b, lineDigest, v, sha256.Sum256([]byte(strings.Join(decls, token.TextNewline))))
 	}
 	golden.Check(t, digestGolden, b.String())
+}
+
+// TestDeprecatedSince keeps the builtins a later PHP deprecates up to date.
+func TestDeprecatedSince(t *testing.T) {
+	var lines []string
+	before := map[string]bool{}
+	for v := token.PHP74; v <= token.Latest; v++ {
+		now := map[string]bool{}
+		add := func(kind, name string, doc codex.DocFlags) {
+			symbol := builtins.DeprecatedSymbol(kind, name, v)
+			key := strings.TrimSuffix(symbol, v.String()+token.TextNewline)
+			now[key] = doc&codex.Deprecated != 0
+			if was, had := before[key]; had && !was && now[key] {
+				lines = append(lines, symbol)
+			}
+		}
+		f := codex.Builtins(v)
+		for fn := range f.Functions() {
+			add(builtins.KindFunction, fn.Name(), fn.Doc())
+		}
+		for k := range f.Constants() {
+			add(builtins.KindConstant, k.Name(), k.Doc())
+		}
+		for class := range f.Classes() {
+			add(builtins.KindClass, class.Name(), class.Doc())
+			for m := range class.Members() {
+				add(m.Kind().String(), class.Name()+token.TextDoubleColon+m.Name(), m.Doc())
+			}
+		}
+		before = now
+	}
+	slices.Sort(lines)
+	golden.Check(t, deprecatedNames, strings.Join(lines, token.TextNone))
 }
 
 func TestDecodedBuiltinsServeACodebase(t *testing.T) {

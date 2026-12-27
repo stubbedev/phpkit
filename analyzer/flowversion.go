@@ -42,7 +42,7 @@ func (a *Analyzer) assumedConstant(name string) (types.Type, bool) {
 	if !codex.NamesVersion(name) {
 		return types.Type{}, false
 	}
-	a.versions.read = true
+	a.versions.read, a.fn.asksVersion = true, true
 	if a.versions.assumed == codex.NoRelease {
 		return types.Type{}, false
 	}
@@ -50,7 +50,7 @@ func (a *Analyzer) assumedConstant(name string) (types.Type, bool) {
 }
 
 func phpVersion(c Call) (types.Type, bool) {
-	c.from.versions.read = true
+	c.from.versions.read, c.from.fn.asksVersion = true, true
 	switch {
 	case len(c.Args) > 0:
 		return types.Type{}, false

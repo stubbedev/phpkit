@@ -230,6 +230,7 @@ precision forbidden-function                      0 / 0       100.0%
 precision unproven-argument                       0 / 0       100.0%
 precision foreach-reference-overwrite             0 / 0       100.0%
 precision duplicate-function                      0 / 0       100.0%
+precision later-deprecated                        0 / 0       100.0%
 precision all                                    11 / 11      100.0%
 recall    UndefinedVariable                       1 / 1       100.0%
 recall    UndefinedGlobalVariable                 0 / 0       100.0%

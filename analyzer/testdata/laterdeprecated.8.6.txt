@@ -1,0 +1,8 @@
+laterdeprecated.php:7:5 deprecated-usage curl_close is deprecated
+laterdeprecated.php:12:12 deprecated-usage strcoll is deprecated
+laterdeprecated.php:18:13 deprecated-usage SORT_LOCALE_STRING is deprecated
+laterdeprecated.php:18:33 deprecated-usage PDO::MYSQL_ATTR_FOUND_ROWS is deprecated
+laterdeprecated.php:23:18 deprecated-usage an object as the array of ArrayObject is deprecated
+laterdeprecated.php:35:5 deprecated-usage SplObjectStorage::attach is deprecated
+laterdeprecated.php:44:22 deprecated-usage is_long is deprecated
+laterdeprecated.php:58:56 deprecated-usage strcoll is deprecated

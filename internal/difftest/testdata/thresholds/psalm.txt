@@ -230,6 +230,7 @@ precision forbidden-function 1.000
 precision unproven-argument 1.000
 precision foreach-reference-overwrite 1.000
 precision duplicate-function 1.000
+precision later-deprecated 1.000
 precision all 1.000
 recall UndefinedVariable 0.000
 recall UndefinedGlobalVariable 0.975
@@ -416,7 +417,7 @@ recall InheritorViolation 0.000
 recall TooManyTemplateParams 0.000
 recall EmptyArrayAccess 0.000
 recall NullArrayOffset 0.000
-recall DeprecatedMethod 0.750
+recall DeprecatedMethod 0.800
 recall DeprecatedClass 0.937
 recall DeprecatedFunction 0.000
 recall DeprecatedProperty 0.333

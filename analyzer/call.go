@@ -2426,7 +2426,7 @@ func (a *Analyzer) call(c ast.Call, s *scope) types.Type {
 	a.nameCase(fn.Name(), name, fetch.Span())
 	a.nameCase(fn.Name(), fetch.Name().Span().Text(a.src.Text), fetch.Span())
 	d := declared{member: fn, name: fn.Name(), at: c.Span(), kind: FunctionCall, ok: true}
-	a.used(usage{doc: fn.Doc(), file: fn.File(), owner: fn.Name(), what: subject{name: fn.Name()}}, c.Span())
+	a.used(usage{doc: fn.Doc(), file: fn.File(), owner: fn.Name(), kind: builtins.KindFunction, what: subject{name: fn.Name()}}, c.Span())
 	a.scopeBoundClosure(fn, c)
 	a.noteCall(c.Expr(), d)
 	outer := a.silence(a.silencedArguments(fn.Name()))
@@ -5634,7 +5634,7 @@ func (a *Analyzer) constFetch(c ast.ConstFetch, s *scope) types.Type {
 		}
 		return a.arena.UnresolvedMixed()
 	}
-	a.used(usage{doc: k.Doc(), file: k.File(), owner: k.Name(), what: subject{name: k.Name()}}, c.Span())
+	a.used(usage{doc: k.Doc(), file: k.File(), owner: k.Name(), kind: builtins.KindConstant, what: subject{name: k.Name()}}, c.Span())
 	return a.heldConstant(k.Name(), a.constantType(k), a.fullyQualified(c), s)
 }
 

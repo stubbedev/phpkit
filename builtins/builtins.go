@@ -22,17 +22,21 @@ import (
 //go:generate go run ./gen/constants
 
 const (
-	Path              = "php://builtins.php"
-	UnknownDefault    = "UNKNOWN"
-	Syntax            = token.Latest
-	permanentPath     = stubfile.Dir + "/permanent.txt"
-	permanentClass    = "class "
-	permanentFunction = "function "
-	permanentConstant = "constant "
-	extensionsGlob    = stubfile.Dir + "/extensions/*.php.gz"
-	reflectionPath    = stubfile.Dir + "/" + stubfile.Reflection
-	errParse          = "parsing the embedded PHP %s %s: %v"
-	errRead           = "reading the embedded PHP %s stubs: %v"
+	Path           = "php://builtins.php"
+	UnknownDefault = "UNKNOWN"
+	Syntax         = token.Latest
+	permanentPath  = stubfile.Dir + "/permanent.txt"
+	deprecatedPath = stubfile.Dir + "/deprecated.txt"
+	KindClass      = "class"
+	KindFunction   = "function"
+	KindConstant   = "constant"
+	kindEnd        = " "
+	symbolEnd      = " "
+	extensionsGlob = stubfile.Dir + "/extensions/*.php.gz"
+	reflectionPath = stubfile.Dir + "/" + stubfile.Reflection
+	errParse       = "parsing the embedded PHP %s %s: %v"
+	errDeprecated  = "reading when %s was deprecated: %v"
+	errRead        = "reading the embedded PHP %s stubs: %v"
 )
 
 //go:embed stubs
@@ -63,42 +67,71 @@ var extensionStubs = sync.OnceValue(func() []string {
 	return files
 })
 
-var permanent = sync.OnceValue(func() string {
-	text, err := stubs.ReadFile(permanentPath)
+var (
+	permanent  = sync.OnceValue(func() string { return symbolList(permanentPath) })
+	deprecated = sync.OnceValue(func() string { return symbolList(deprecatedPath) })
+)
+
+func symbolList(path string) string {
+	text, err := stubs.ReadFile(path)
 	if err != nil {
 		panic(fmt.Sprintf(errRead, Syntax, err))
 	}
 	return string(text)
-})
+}
 
 // PermanentClass reports whether every PHP that has the class was built with it,
 // whichever extensions it loads.
 func PermanentClass(name string) bool {
-	return isPermanent(permanentClass, token.ToLowerASCII(name))
+	return isPermanent(KindClass, token.ToLowerASCII(name))
 }
 
 // PermanentFunction is PermanentClass for functions.
 func PermanentFunction(name string) bool {
-	return isPermanent(permanentFunction, token.ToLowerASCII(name))
+	return isPermanent(KindFunction, token.ToLowerASCII(name))
 }
 
-func PermanentConstant(name string) bool { return isPermanent(permanentConstant, name) }
+func PermanentConstant(name string) bool { return isPermanent(KindConstant, name) }
 
 func isPermanent(kind, name string) bool {
-	wanted, sorted := kind+name, permanent()
+	_, ok := listed(permanent(), kind+kindEnd+name+token.TextNewline)
+	return ok
+}
+
+// DeprecatedSince is the first PHP that calls the symbol deprecated, of those
+// that were not always deprecated. The name is as PHP declares it, a member's
+// after its class and a double colon.
+func DeprecatedSince(kind, name string) (token.Version, bool) {
+	since, ok := listed(deprecated(), kind+kindEnd+name+symbolEnd)
+	if !ok {
+		return 0, false
+	}
+	v, err := token.ParseVersion(strings.TrimSuffix(since, token.TextNewline))
+	if err != nil {
+		panic(fmt.Sprintf(errDeprecated, name, err))
+	}
+	return v, true
+}
+
+func DeprecatedSymbol(kind, name string, since token.Version) string {
+	return kind + kindEnd + name + symbolEnd + since.String() + token.TextNewline
+}
+
+func listed(sorted, wanted string) (rest string, ok bool) {
 	for sorted != token.TextNone {
 		start := strings.LastIndexByte(sorted[:len(sorted)/2], token.CharNewline) + 1
-		end := start + strings.IndexByte(sorted[start:], token.CharNewline)
-		switch strings.Compare(wanted, sorted[start:end]) {
+		end := start + strings.IndexByte(sorted[start:], token.CharNewline) + 1
+		line := sorted[start:end]
+		switch strings.Compare(wanted, line[:min(len(wanted), len(line))]) {
 		case 0:
-			return true
+			return line[len(wanted):], true
 		case -1:
 			sorted = sorted[:start]
 		default:
-			sorted = sorted[end+1:]
+			sorted = sorted[end:]
 		}
 	}
-	return false
+	return token.TextNone, false
 }
 
 func read(v token.Version, extensions ...string) string {

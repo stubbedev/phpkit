@@ -7,6 +7,9 @@ builtinmethods 7.4 8 - -
 builtinmethods 8.4 8 - -
 rules 8.5 8 - -
 laterclasses 8.4 4 psalm-rules -
+laterdeprecated 8.4 4 psalm-rules deprecated-usage
+laterdeprecated 8.5 4 psalm-rules deprecated-usage
+laterdeprecated 8.6 4 psalm-rules deprecated-usage
 iteratedarrays 8.1 8 - -
 iteratedarrays 8.2 8 - -
 literalcalls 7.4 8 - -

@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/builtins"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/symbols"
@@ -14,24 +15,51 @@ import (
 
 const anonymousConstruction = "new class"
 
-var usageCodes = codes(DeprecatedUsage, InternalUsage)
+var (
+	usageCodes      = codes(DeprecatedUsage, InternalUsage, LaterDeprecated)
+	deprecatedUsage = codes(DeprecatedUsage, LaterDeprecated)
+)
 
 type usage struct {
 	doc   codex.DocFlags
 	file  *codex.File
 	owner string
+	kind  string
 	what  subject
 }
 
 func (a *Analyzer) used(u usage, at ast.Span) {
-	if u.doc&(codex.Deprecated|codex.Internal) == 0 || !a.reports(usageCodes) {
+	if !a.reports(usageCodes) {
 		return
 	}
-	if u.doc&codex.Deprecated != 0 && !a.deprecatedOnlyHere(u.file) {
+	if u.doc&codex.Deprecated == 0 {
+		a.laterDeprecated(u, at)
+	} else if !a.deprecatedOnlyHere(u.file) {
 		a.report(named(DeprecatedUsage, at, u.what.String()))
 	}
 	if u.doc&codex.Internal != 0 && !strings.EqualFold(rootNamespace(u.owner), a.rootNamespaceAt(at)) {
 		a.report(named(InternalUsage, at, u.what.String()))
+	}
+}
+
+func (a *Analyzer) laterDeprecated(u usage, at ast.Span) {
+	if !a.enabled.has(LaterDeprecated) || !a.cb.Builtin(u.file) {
+		return
+	}
+	declared := u.what
+	if declared.class != token.TextNone {
+		declared.class = u.owner
+	}
+	if since, ok := builtins.DeprecatedSince(u.kind, declared.String()); ok {
+		a.deprecatedLater(at, u.what.String(), since)
+	}
+}
+
+// deprecatedLater leaves out code that asks for the version of PHP, which may
+// never run in the one that deprecates it.
+func (a *Analyzer) deprecatedLater(at ast.Span, written string, since token.Version) {
+	if !a.fn.asksVersion {
+		a.reportFormatted(LaterDeprecated, at, []any{written, since})
 	}
 }
 
@@ -53,7 +81,7 @@ func rootNamespace(name string) string {
 }
 
 func (a *Analyzer) classUsed(k codex.Class, at ast.Span) {
-	a.used(usage{doc: k.Decl().Doc(), file: k.Decl().File(), owner: k.Name(), what: subject{name: k.Name()}}, at)
+	a.used(usage{doc: k.Decl().Doc(), file: k.Decl().File(), owner: k.Name(), kind: builtins.KindClass, what: subject{name: k.Name()}}, at)
 }
 
 func (a *Analyzer) deprecatedClass(target classTarget, ref ast.Expr) {
@@ -63,20 +91,18 @@ func (a *Analyzer) deprecatedClass(target classTarget, ref ast.Expr) {
 }
 
 func (a *Analyzer) deprecatedClassNamed(k codex.Class, at ast.Span) {
-	if !a.enabled.has(DeprecatedUsage) || k == (codex.Class{}) || k.Decl().Kind() == symbols.Trait || strings.EqualFold(k.Name(), a.src.In.Self) {
+	if k == (codex.Class{}) || k.Decl().Kind() == symbols.Trait || strings.EqualFold(k.Name(), a.src.In.Self) {
 		return
 	}
-	if k.Decl().Doc()&codex.Deprecated != 0 && !a.deprecatedOnlyHere(k.Decl().File()) {
-		a.report(named(DeprecatedUsage, at, k.Name()))
-	}
+	a.used(usage{doc: k.Decl().Doc() & codex.Deprecated, file: k.Decl().File(), owner: k.Name(), kind: builtins.KindClass, what: subject{name: k.Name()}}, at)
 }
 
 func (a *Analyzer) memberUsed(k codex.Class, look codex.Lookup, at ast.Span) {
-	a.used(usage{doc: look.Member().Doc(), file: look.Member().File(), owner: look.Declaring().Name(), what: subject{class: k.Name(), name: look.Name()}}, at)
+	a.used(usage{doc: look.Member().Doc(), file: look.Member().File(), owner: look.Declaring().Name(), kind: look.Member().Kind().String(), what: subject{class: k.Name(), name: look.Name()}}, at)
 }
 
 func (a *Analyzer) deprecatedCallbacks(m codex.Member, args []argument) {
-	if !a.reports(codes(DeprecatedUsage)) {
+	if !a.reports(deprecatedUsage) {
 		return
 	}
 	for i, arg := range args {
@@ -87,7 +113,7 @@ func (a *Analyzer) deprecatedCallbacks(m codex.Member, args []argument) {
 }
 
 func (a *Analyzer) deprecatedCallback(callable types.Type, at ast.Span) {
-	if !a.reports(codes(DeprecatedUsage)) || callable.IsNil() {
+	if !a.reports(deprecatedUsage) || callable.IsNil() {
 		return
 	}
 	c, ok := a.namedCallee(callable)
@@ -97,7 +123,11 @@ func (a *Analyzer) deprecatedCallback(callable types.Type, at ast.Span) {
 	if pairsClassName(callable) {
 		a.deprecatedClassNamed(c.class, at)
 	}
-	a.used(usage{doc: c.member.Doc() & codex.Deprecated, file: c.member.File(), owner: c.member.Name(), what: subject{class: c.origin().Class, name: c.member.Name()}}, at)
+	u := usage{doc: c.member.Doc() & codex.Deprecated, file: c.member.File(), owner: c.member.Name(), kind: builtins.KindFunction, what: subject{class: c.origin().Class, name: c.member.Name()}}
+	if c.class != (codex.Class{}) {
+		u.owner, u.kind = c.look.Declaring().Name(), c.member.Kind().String()
+	}
+	a.used(u, at)
 }
 
 func pairsClassName(callable types.Type) bool {
@@ -106,14 +136,14 @@ func pairsClassName(callable types.Type) bool {
 }
 
 func (a *Analyzer) deprecatedFunctionCall(fn codex.Member, args []argument, at ast.Span) {
-	if a.reports(codes(DeprecatedUsage)) && a.cb.Builtin(fn.File()) && !a.elsewhere.only {
+	if a.reports(deprecatedUsage) && a.cb.Builtin(fn.File()) && !a.elsewhere.only {
 		a.deprecatedCall(FunctionCall, codex.DeprecatedCalls(token.TextNone, fn.Name()), args, at)
 		a.deprecatedArguments(fn, args, at)
 	}
 }
 
 func (a *Analyzer) deprecatedMethodCall(kind CallKind, look codex.Lookup, receiver types.Type, args []argument, at ast.Span) {
-	if a.reports(codes(DeprecatedUsage)) && a.cb.Builtin(look.Member().File()) && !a.elsewhere.only {
+	if a.reports(deprecatedUsage) && a.cb.Builtin(look.Member().File()) && !a.elsewhere.only {
 		a.deprecatedCall(kind, codex.DeprecatedCalls(look.Declaring().Name(), look.Name()), args, at)
 		a.missingConstantRead(look, receiver, args, at)
 		a.serializedFetch(look, args, at)
@@ -122,8 +152,13 @@ func (a *Analyzer) deprecatedMethodCall(kind CallKind, look codex.Lookup, receiv
 
 func (a *Analyzer) deprecatedCall(kind CallKind, ways []codex.DeprecatedCall, args []argument, at ast.Span) {
 	for _, way := range ways {
-		if a.cb.Version() >= way.Since && (kind == StaticCall || way.Takes.Flags()&symbols.Static == 0) && a.surelyCalls(way.Takes, args) {
+		if kind != StaticCall && way.Takes.Flags()&symbols.Static != 0 || !a.surelyCalls(way.Takes, args) {
+			continue
+		}
+		if a.cb.Version() >= way.Since {
 			a.report(named(DeprecatedUsage, at, way.Written))
+		} else {
+			a.deprecatedLater(at, way.Written, way.Since)
 		}
 	}
 }

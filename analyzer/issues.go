@@ -405,6 +405,7 @@ const (
 	InvalidClassAlias
 	NonVariableReferenceAssignment
 	InvalidEval
+	LaterDeprecated
 	numCodes
 )
 
@@ -576,6 +577,7 @@ const (
 	codeDuplicateArgument                      = "duplicate-argument"
 	codeDisallowedNamedArgument                = "disallowed-named-argument"
 	codeRequiredAfterOptional                  = "required-after-optional"
+	codeLaterDeprecated                        = "later-deprecated"
 	codeDeprecatedSyntax                       = "deprecated-syntax"
 	codeMissingMagicSerialization              = "missing-magic-serialization"
 	codeIncompatibleTentativeReturn            = "incompatible-tentative-return"
@@ -1582,6 +1584,7 @@ var codeTable = [MaxCodes]codeInfo{
 	DuplicateArgument:                      {codeDuplicateArgument, psalmInvalidNamedArgument, 0, shapeSubjectName, msgDuplicateArgument},
 	DisallowedNamedArgument:                {codeDisallowedNamedArgument, psalmNamedArgumentNotAllowed, 0, shapeSubjectName, msgDisallowedNamedArgument},
 	RequiredAfterOptional:                  {codeRequiredAfterOptional, psalmDeprecatedSyntax, 0, shapeFormatted, msgRequiredAfterOptional},
+	LaterDeprecated:                        {codeLaterDeprecated, psalmDeprecatedUsage, psalmRules, shapeFormatted, msgDeprecatedSyntax},
 	DeprecatedSyntax:                       {codeDeprecatedSyntax, psalmDeprecatedSyntax, 0, shapeFormatted, msgDeprecatedSyntax},
 	MissingMagicSerialization:              {codeMissingMagicSerialization, psalmDeprecatedInterface, 0, shapeMember, msgMissingMagicSerialization},
 	IncompatibleTentativeReturn:            {codeIncompatibleTentativeReturn, psalmMethodSignatureMustProvideReturnType, 0, shapeFormatted, msgIncompatibleTentativeReturn},

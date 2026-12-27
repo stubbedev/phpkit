@@ -280,6 +280,7 @@ type function struct {
 	unrollFactor int
 	given        *givenValues
 	templates    []types.Type
+	asksVersion  bool
 
 	capturedKnown       bool
 	capturedByReference []string
