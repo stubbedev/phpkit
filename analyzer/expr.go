@@ -265,7 +265,7 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 		if !written && a.undefinedRead == definedRead {
 			a.provenName(constantNames(name), v.Name(), accessedVariable)
 		}
-		if keyed {
+		if keyed && (written || !a.allOf(constantNames(name), s.holdsNamed)) {
 			return a.orMixed(held.typ)
 		}
 		return a.namedVariables(v, name, s)
@@ -784,6 +784,8 @@ func (a *Analyzer) namedVariables(v ast.VariableVariable, name types.Type, s *sc
 	}
 	return a.eachName(named, func(name string) types.Type { return a.variableNamed(name, v.Expr(), s) })
 }
+
+func (s *scope) holdsNamed(name types.Type) bool { return s.surelyHolds(name.Literal()) }
 
 func (a *Analyzer) dynamicKey(v ast.VariableVariable) (string, bool) {
 	variable, ok := ast.As[ast.Variable](v.Name())

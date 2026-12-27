@@ -1150,6 +1150,8 @@ leastcounted.php:30:23 invalid-argument argument $type of Agreed\shown expects A
 leastcounted.php:33:23 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{a: int, b?: int, c?: int} given
 leastcounted.php:36:23 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{a: int, b: int, c: int} given
 leastcounted.php:44:23 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{a: list<int>, b?: int} given
+listednames.php:14:25 invalid-argument argument $size of Agreed\ListedNames\length expects int, string given
+listednames.php:24:5 invalid-return-statement Agreed\ListedNames\assigned returns 5, declared string
 listkeeping.php:10:62 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-list<int> given
 listkeeping.php:16:31 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-list<int> given
 listkeeping.php:21:53 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-list<int> given

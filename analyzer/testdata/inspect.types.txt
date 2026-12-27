@@ -7179,10 +7179,10 @@ dsmapkeys.php:36:1 missing-iterable-value-type DsMapKeys\put return type with no
 36:5 scope $post: Inspect\DynamicAssign\Post
 37:6 $k => 'post'
 37:12 $k => 'post'
-37:11 $$k => mixed
+37:11 $$k => Inspect\DynamicAssign\Post
 37:18 1 => 1
-37:11 $$k ?? 1 => nonnull
-37:5 $$k = $$k ?? 1 => nonnull
+37:11 $$k ?? 1 => Inspect\DynamicAssign\Post
+37:5 $$k = $$k ?? 1 => Inspect\DynamicAssign\Post
 37:5 scope $post: Inspect\DynamicAssign\Post, $k: 'post'
 38:10 'missing' => 'missing'
 38:5 $j = 'missing' => 'missing'
@@ -7209,10 +7209,10 @@ dsmapkeys.php:36:1 missing-iterable-value-type DsMapKeys\put return type with no
 45:9 scope $this: $this(Inspect\DynamicAssign\Holder), $b: bool, $n: int
 46:10 $k => 'n'|'this'
 46:16 $k => 'n'|'this'
-46:15 $$k => mixed
+46:15 $$k => $this(Inspect\DynamicAssign\Holder)|int
 46:22 1 => 1
-46:15 $$k ?? 1 => nonnull
-46:9 $$k = $$k ?? 1 => nonnull
+46:15 $$k ?? 1 => $this(Inspect\DynamicAssign\Holder)|int
+46:9 $$k = $$k ?? 1 => $this(Inspect\DynamicAssign\Holder)|int
 46:9 scope $this: $this(Inspect\DynamicAssign\Holder), $b: bool, $n: int, $k: 'n'|'this'
 47:14 $this => $this(Inspect\DynamicAssign\Holder)
 47:14 $this->size => int
@@ -7406,10 +7406,10 @@ dsmapkeys.php:36:1 missing-iterable-value-type DsMapKeys\put return type with no
 106:5 scope $post: Inspect\DynamicAssign\Post|null
 107:6 $k => 'post'
 107:12 $k => 'post'
-107:11 $$k => mixed
+107:11 $$k => Inspect\DynamicAssign\Post|null
 107:18 new Post() => Inspect\DynamicAssign\Post
-107:11 $$k ?? new Post() => nonnull
-107:5 $$k = $$k ?? new Post() => nonnull
+107:11 $$k ?? new Post() => Inspect\DynamicAssign\Post
+107:5 $$k = $$k ?? new Post() => Inspect\DynamicAssign\Post
 107:5 scope $post: Inspect\DynamicAssign\Post|null, $k: 'post'
 108:14 $post => Inspect\DynamicAssign\Post
 108:5 var_dump($post) => void
@@ -7438,6 +7438,8 @@ dsmapkeys.php:36:1 missing-iterable-value-type DsMapKeys\put return type with no
 dynamicassign.php:13:12 possibly-invalid-property-access property $title accessed on Inspect\DynamicAssign\Post|int, which might not be an object
 dynamicassign.php:28:14 possibly-undefined-variable variable $late might not be defined
 dynamicassign.php:33:21 possibly-undefined-variable variable $other might not be defined
+dynamicassign.php:37:11 non-nullable-coalesce $$k on the left side of ?? is always set and never null
+dynamicassign.php:46:15 non-nullable-coalesce $$k on the left side of ?? is always set and never null
 dynamicassign.php:88:1 missing-iterable-value-type Inspect\DynamicAssign\extracted has parameter $data with no value type in iterable type array
 dynamicassign.php:102:18 undefined-variable variable $undefined is not defined
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
