@@ -257,7 +257,7 @@ func (a *Analyzer) replaceAfterLoop(out, start, back *scope) {
 	if back.exited {
 		return
 	}
-	for i, v := range out.vars.all() {
+	for i, v := range out.vars.apart(&back.vars) {
 		if !v.typ.Joined() {
 			continue
 		}
