@@ -97,7 +97,9 @@ const (
 	unsoundLine  = "%s/%s:%d:%d %s => %s%s\n"
 	silentProof  = ", and the proof rules report nothing in that function"
 	unloadedLine = "%s/%s cannot be loaded\n"
+	unmendedLine = "%s/%s cannot be loaded, nor can the rest of it without what PHP refuses\n"
 	logUnloaded  = "%s/%s cannot be loaded: %s"
+	logUnmended  = "%s/%s cannot be loaded without the parts PHP refuses either: %s"
 	logUnsound   = "%s:%d %s => %s, but is %s"
 	logChecked   = "%s: %d values checked"
 	errNoValues  = "%s: no value was checked"
@@ -128,6 +130,7 @@ type program struct {
 	proven   []analyzer.Result
 	m        *membership
 	g        *sampler
+	refused  refused
 }
 
 func TestTypesHoldAtRunTime(t *testing.T) {
@@ -352,42 +355,60 @@ func (p *program) run() {
 	if err != nil {
 		p.t.Fatal(err)
 	}
+	p.refused.complaints = map[string]string{}
+	p.eachFile(func(_ int, name string) {
+		if err := os.Mkdir(filepath.Join(p.dir, name+workSuffix), workMode); err != nil {
+			p.t.Error(err)
+			return
+		}
+		p.refused.add(name, p.makeCalls(ini, name))
+	})
+	p.eachFile(func(i int, name string) {
+		if complaint := p.refused.complaints[name]; complaint != token.TextNone {
+			p.t.Logf(logUnloaded, p.project, name, complaint)
+			if left := p.runRest(ini, i, complaint); left != token.TextNone {
+				p.t.Logf(logUnmended, p.project, name, left)
+			}
+		}
+	})
+}
+
+func (p *program) eachFile(run func(i int, name string)) {
 	var running sync.WaitGroup
 	free := make(chan struct{}, processes)
-	for _, f := range p.files {
+	for i, f := range p.files {
 		running.Go(func() {
 			free <- struct{}{}
 			defer func() { <-free }()
-			p.runFile(ini, codextest.Base(f))
+			run(i, codextest.Base(f))
 		})
 	}
 	running.Wait()
 }
 
-func (p *program) runFile(ini, name string) {
+// makeCalls makes the calls of a file, going on after one that ends PHP, and gives
+// what PHP says when it does not compile the file.
+func (p *program) makeCalls(ini, name string) (complaint string) {
 	total := strings.Count(p.read(name+callsSuffix), callStart)
-	work := filepath.Join(p.dir, name+workSuffix)
-	if err := os.Mkdir(work, workMode); err != nil {
-		p.t.Error(err)
-		return
-	}
 	first := 0
 	for range restartLimit {
-		if !p.start(ini, work, name, first) {
-			return
+		if complaint = p.start(ini, name, first); complaint != token.TextNone {
+			return complaint
 		}
 		last := lastCall(p.read(name + seenSuffix))
 		if last < 0 || last >= total {
-			return
+			return token.TextNone
 		}
 		first = last + 1
 	}
 	p.t.Errorf(errRestarts, p.project, name, restartLimit, first, total)
+	return token.TextNone
 }
 
-// start runs a file from a call on, and tells whether it is any use to run it
-// again.
-func (p *program) start(ini, work, name string, first int) bool {
+// start runs a file from a call on, and gives what PHP says when it does not
+// compile the file.
+func (p *program) start(ini, name string, first int) (complaint string) {
+	work := filepath.Join(p.dir, name+workSuffix)
 	ctx, cancel := context.WithTimeout(context.Background(), p.timeout())
 	defer cancel()
 	args := append(slices.Clone(p.php.Command[1:]), iniFlag, ini, settingFlag, p.disabled, settingFlag, openBasedir+strings.Join(append([]string{p.dir}, p.booted.directories()...), string(os.PathListSeparator)), settingFlag, temporaryDir+work, filepath.Join(p.dir, driverName), p.dir, name, strconv.Itoa(first))
@@ -396,24 +417,24 @@ func (p *program) start(ini, work, name string, first int) bool {
 	cmd.Dir = work
 	cmd.Env = []string{homeVariable + work, pathVariable + assignOperator + os.Getenv(pathVariable)}
 	var exit *exec.ExitError
-	var complaint strings.Builder
-	cmd.Stderr = &complaint
+	var said strings.Builder
+	cmd.Stderr = &said
 	switch err := cmd.Run(); {
 	case err == nil:
 	case !errors.As(err, &exit):
 		p.t.Errorf(errRun, name, err)
 	case exit.ExitCode() == unbooted:
-		p.t.Errorf(errBoot, p.project, complaint.String())
-		return false
+		p.t.Errorf(errBoot, p.project, said.String())
+		return token.TextNone
 	}
 	switch {
 	case lastCall(p.read(name+seenSuffix)) >= 0:
 	case ctx.Err() != nil:
 		p.t.Errorf(errTimeout, p.project, name, p.timeout())
 	default:
-		p.t.Logf(logUnloaded, p.project, name, complaint.String())
+		return said.String()
 	}
-	return true
+	return token.TextNone
 }
 
 func (p *program) timeout() time.Duration {
@@ -462,8 +483,11 @@ func (p *program) report() string {
 		name := codextest.Base(f)
 		text := p.read(name + seenSuffix)
 		if lastCall(text) < 0 {
-			fmt.Fprintf(&out, unloadedLine, p.project, name)
+			fmt.Fprintf(&out, unmendedLine, p.project, name)
 			continue
+		}
+		if p.refused.complaints[name] != token.TextNone {
+			fmt.Fprintf(&out, unloadedLine, p.project, name)
 		}
 		seen := p.seen(name, text)
 		broken := brokenProperties(f, p.results[i])

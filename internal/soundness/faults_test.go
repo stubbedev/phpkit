@@ -23,6 +23,7 @@ const (
 	called     = `[\w\\]+\(`
 	ownWarning = `^[\w\\]+(::\w+)?\(([^)]*)\): `
 	numbered   = `(\w)#\d+`
+	unknown    = `^Error: Class "([^"]+)" not found`
 	undefined  = `^Error: Call to undefined function (\w+)\(\)`
 	anyObject  = "$1#"
 	elsewhere  = ", and that function has other reports"
@@ -33,6 +34,7 @@ var (
 	builtinWarning = regexp.MustCompile(ownWarning)
 	calledName     = regexp.MustCompile(called)
 	objectNumber   = regexp.MustCompile(numbered)
+	unknownClass   = regexp.MustCompile(unknown)
 	undefinedCall  = regexp.MustCompile(undefined)
 )
 
@@ -47,12 +49,18 @@ type fault struct {
 // then is part of its type.
 func (p *program) faults(f codextest.File) []fault {
 	var out []fault
+	taken := map[string]bool{}
+	if p.refused.complaints[codextest.Base(f)] != token.TextNone {
+		for c := range f.Scan.Classes() {
+			taken[c.Name()] = true
+		}
+	}
 	for line := range strings.Lines(p.read(codextest.Base(f) + seenSuffix)) {
 		recorded, ok := strings.CutPrefix(strings.TrimSuffix(line, token.TextNewline), faultMark+fieldEnd)
 		if !ok {
 			continue
 		}
-		if at := p.fault(recorded); at.file == codextest.Base(f) && !builtinWarning.MatchString(at.message) && !p.callsDisabled(at.message) {
+		if at := p.fault(recorded); at.file == codextest.Base(f) && !builtinWarning.MatchString(at.message) && !p.callsDisabled(at.message) && !namesOneOf(taken, at.message) {
 			out = append(out, at)
 		}
 	}
@@ -60,6 +68,13 @@ func (p *program) faults(f codextest.File) []fault {
 		return cmp.Or(cmp.Compare(x.line, y.line), strings.Compare(x.message, y.message))
 	})
 	return out
+}
+
+// namesOneOf tells whether a class is only unknown because PHP refuses it, so that
+// the file runs without it.
+func namesOneOf(taken map[string]bool, message string) bool {
+	class := unknownClass.FindStringSubmatch(message)
+	return class != nil && taken[class[1]]
 }
 
 func (p *program) callsDisabled(message string) bool {

@@ -1,2 +1,30 @@
+checks/attributedproperties.php:17 Cannot use string as default value for property Checks\AttributedProperties\T::$x of type int
+checks/attributedproperties.php:21 Cannot use string as default value for property Checks\AttributedProperties\T::$p2 of type int
+checks/builtinclasses.php:7 Cannot redeclare interface Stringable
+checks/implementations.php:140 TypeError: Implementations\Case30\C::__toString(): Return value must be of type string, none returned
+checks/inheritedsignatures.php:59 Declaration of InheritedSignatures\Case10\C::f(string $a) must be compatible with InheritedSignatures\Case10\P::f(int $a)
+checks/inheritedsignatures.php:71 Cannot override final method InheritedSignatures\Case12\P::f()
+checks/inheritedsignatures.php:79 The modifiers of the trait method f() are changed, but this method does not exist. Error
+checks/inheritedsignatures.php:97 Class InheritedSignatures\Case16\C contains 1 abstract method and must therefore be declared abstract or implement the remaining method (InheritedSignatures\Case16\I::f)
+checks/inheritedsignatures.php:108 Class InheritedSignatures\Case18\C contains 1 abstract method and must therefore be declared abstract or implement the remaining method (InheritedSignatures\Case18\C::f)
+checks/inheritedsignatures.php:114 Class InheritedSignatures\Case19\C contains 1 abstract method and must therefore be declared abstract or implement the remaining method (InheritedSignatures\Case19\C::f)
+checks/inheritedsignatures.php:131 Declaration of InheritedSignatures\Case22\P::f(string $a) must be compatible with InheritedSignatures\Case22\T::f(int $a)
+checks/inheritedsignatures.php:163 Declaration of InheritedSignatures\Case28\I::f(int $a) must be compatible with InheritedSignatures\Case28\J::f(string $a)
+checks/inheritedsignatures.php:175 Declaration of InheritedSignatures\Case30\I::f(int $a) must be compatible with InheritedSignatures\Case30\J::f(string $a)
+checks/inheritedsignatures.php:181 Declaration of InheritedSignatures\Case31\I::f(int $a) must be compatible with InheritedSignatures\Case31\J::f(string $a)
+checks/inheritedsignatures.php:187 Cannot make static method InheritedSignatures\Case32\J::f() non static in class InheritedSignatures\Case32\I
+checks/inheritedsignatures.php:194 Declaration of InheritedSignatures\Case33\P::f(string $a) must be compatible with InheritedSignatures\Case33\I::f(int $a)
+checks/inheritedsignatures.php:200 Access level to InheritedSignatures\Case34\P::f() must be public (as in class InheritedSignatures\Case34\I)
+checks/inheritedsignatures.php:206 Declaration of InheritedSignatures\Case35\P::f() must be compatible with InheritedSignatures\Case35\I::f(): int
+checks/inheritedsignatures.php:240 Declaration of InheritedSignatures\Case41\P::__construct() must be compatible with InheritedSignatures\Case41\I::__construct($a)
+checks/inheritedsignatures.php:326 Only variable references should be returned by reference
+checks/usednames.php:13 Cannot redeclare function UsedNames\Case3\f() (previously declared in /usednames.php:13)
+checks/usednames.php:85 Constant usednames\case21\X already defined, this will be an error in PHP 9
+checks/usednames.php:136 Cannot redeclare class UsedNames\Case33\Q (previously declared in /usednames.php:137)
+features/nevers.php:17 TypeError: Features\Nevers\falls(): never-returning function must not implicitly return
+features/nevers.php:21 TypeError: Features\Nevers\empty_(): never-returning function must not implicitly return
+features/overridden.php:13 Class Features\Inheritance\E2 contains 1 abstract method and must therefore be declared abstract or implement the remaining method (Countable::count)
+features/readonly.php:99 Error: Cannot modify readonly property Features\Readonlys\Written::$n
 features/templateoperands.php:60 TypeError: Unsupported operand types: ArrayObject + ArrayObject, and that function has other reports
+features/visibility.php:103 Error: Cannot unset private(set) property Features\Visibility\Asymmetric::$a from global scope
 inspect/builtins.php:21 Error: SimpleXMLElement is not properly initialized, and that function has other reports

@@ -36,6 +36,10 @@ features/override.php cannot be loaded
 features/promoted.php cannot be loaded
 features/readonly.php cannot be loaded
 features/sethooks.php cannot be loaded
+features/sethooks.php:11:42 $value => int|list<int>, and the proof rules report nothing in that function
+features/sethooks.php:11:34 (array) $value => list<int>, and the proof rules report nothing in that function
+features/sethooks.php:19:16 $value => list<int>, and the proof rules report nothing in that function
+features/sethooks.php:27:30 $value => list<int>, and the proof rules report nothing in that function
 features/traitconstants.php cannot be loaded
 features/typedconstants.php cannot be loaded
 features/typedproperties.php cannot be loaded

@@ -122,6 +122,9 @@ func isPlace(e ast.Expr) bool {
 }
 
 func (in *instrumenter) visit(n ast.Node) {
+	if isBlank(n.Span().Text(in.src)) {
+		return
+	}
 	switch n.Kind() {
 	case ast.KindAttributeGroup, ast.KindClassConst, ast.KindPropertyItem, ast.KindEnumCase, ast.KindConst, ast.KindDeclareDirective, ast.KindStaticVar,
 		ast.KindGlobal, ast.KindClosureUse, ast.KindInlineHTML, ast.KindParam:
@@ -181,7 +184,31 @@ func (in *instrumenter) leavePlaces(n ast.Node) {
 		}
 	case ast.KindExprStmt:
 		in.skip(ast.Narrow[ast.ExprStmt](n).Expr())
+	case ast.KindFunctionDecl:
+		if f := ast.Narrow[ast.FunctionDecl](n); f.ByRef() {
+			in.leaveReturned(n)
+		}
+	case ast.KindMethod:
+		if m := ast.Narrow[ast.Method](n); m.ByRef() {
+			in.leaveReturned(n)
+		}
+	case ast.KindClosure:
+		if c := ast.Narrow[ast.Closure](n); c.ByRef() {
+			in.leaveReturned(n)
+		}
 	}
+}
+
+func (in *instrumenter) leaveReturned(body ast.Node) {
+	ast.Walk(body, func(n ast.Node) bool {
+		switch n.Kind() {
+		case ast.KindReturn:
+			in.place(ast.Narrow[ast.Return](n).Value())
+		case ast.KindYield:
+			in.place(ast.Narrow[ast.Yield](n).Value())
+		}
+		return true
+	})
 }
 
 func (in *instrumenter) leaveNames(n ast.Node) {
