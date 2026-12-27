@@ -189,7 +189,7 @@ func (a *Analyzer) returnsInEveryCase(declared, t types.Type, s *scope) bool {
 		})
 	}
 	truth := types.MaybeTruthy
-	if subject := declared.Subject(); subject.Kind() == types.KindParamRef && s.holdsBinding(subject.Name(), boundByParameter) {
+	if subject := declared.Subject(); subject.Kind() == types.KindParamRef && s.holdsPassed(subject.Name()) {
 		held, _ := s.get(subject.Name())
 		truth = a.relation(a.orMixed(held.typ), a.expand(declared.Target()))
 	}

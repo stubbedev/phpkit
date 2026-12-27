@@ -1076,10 +1076,17 @@ func (a *Analyzer) methodEntry(k, trait codex.Class, m ast.Method) (function, *s
 	return f, s, true
 }
 
+func boundAs(flags symbols.Flags) binding {
+	if flags&symbols.Variadic != 0 {
+		return boundByVariadic
+	}
+	return boundByParameter
+}
+
 func (a *Analyzer) bindParams(params []parameter, nodes ast.Nodes[ast.Param], s *scope) {
 	for i, p := range params {
 		s.set(p.name, normalized(p.typ, p.native).each(func(t types.Type) types.Type { return a.paramType(t, p.flags) }))
-		s.bind(p.name, boundByParameter)
+		s.bind(p.name, boundAs(p.flags))
 		if a.rec != nil && i < nodes.Len() {
 			a.rec.note(nodes.At(i).ID(), factEnforced, factDocumented, p.enforced)
 		}

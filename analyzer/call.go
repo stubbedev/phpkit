@@ -30,7 +30,10 @@ type argument struct {
 	priced types.Type
 	unpack bool
 	// mayLack tells that what is unpacked may have no value for the parameter.
-	mayLack    bool
+	mayLack bool
+	// handedOn tells that what is unpacked are the arguments of a variadic parameter,
+	// where PHP puts the positional ones first.
+	handedOn   bool
 	lambda     bool
 	sent       bool
 	passed     bool
@@ -379,7 +382,7 @@ func (a *Analyzer) arguments(list ast.ArgList, s *scope, d declared) []argument 
 	defer func() { a.handed, a.madeCaptures = handed, a.madeCaptures[:captured] }()
 	lambdas := false
 	for i, arg := range list.Args().All() {
-		at := argument{unpack: arg.Unpack(), span: arg.Span(), value: arg.Value()}
+		at := argument{unpack: arg.Unpack(), span: arg.Span(), value: arg.Value(), handedOn: arg.Unpack() && a.holdsArguments(arg.Value(), s)}
 		if !arg.Name().IsNil() {
 			at.name = arg.Name().Span().Text(a.src.Text)
 		}
@@ -1385,7 +1388,16 @@ func (a *Analyzer) checkUnpacking(arg argument, callee subject) {
 	}
 	if reason, bad := a.refusesUnpacking(arg.typ); bad {
 		a.report(Issue{Code: InvalidArgumentUnpacking, Span: arg.span, subject: callee, name: reason, types: [2]types.Type{arg.typ}})
+		return
 	}
+	if a.strict&StrictUnpacking != 0 && a.cb.Version() >= token.PHP80 && !arg.handedOn && a.anyOf(a.expand(arg.typ), a.mixesPositions) {
+		a.report(Issue{Code: InvalidArgumentUnpacking, Span: arg.span, subject: callee, name: reasonOrder, types: [2]types.Type{arg.typ}})
+	}
+}
+
+func (a *Analyzer) holdsArguments(e ast.Expr, s *scope) bool {
+	v, ok := ast.As[ast.Variable](e)
+	return ok && s.holdsBinding(ast.VariableName(a.src.Text, v), boundByVariadic)
 }
 
 func (a *Analyzer) pairUnpacked(c callee, arg argument, at int) {

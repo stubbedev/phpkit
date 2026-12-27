@@ -3373,8 +3373,8 @@ func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (valued, []v
 				a.report(named(PossiblyUndefinedVariable, use.Var().Span(), name))
 			}
 			inner.set(name, v.valued)
-			if v.bound == boundByParameter {
-				inner.bind(name, boundByParameter)
+			if v.bound.passed() {
+				inner.bind(name, v.bound)
 			}
 			inner.copyMethodGuards(s, name, name)
 		} else if !superglobals[name] {
@@ -3622,6 +3622,9 @@ func (a *Analyzer) signature(ps ast.Nodes[ast.Param], s *scope, head lambdaHead)
 			}
 		}
 		s.set(name, valued{typ: local, native: native}.each(func(t types.Type) types.Type { return a.paramType(t, variadic(p)) }))
+		if p.Variadic() {
+			s.bind(name, boundByVariadic)
+		}
 		if a.rec != nil {
 			a.rec.note(p.ID(), factEnforced, factDocumented, !native.IsNil() && types.Equal(local, native))
 		}

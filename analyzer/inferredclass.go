@@ -243,7 +243,7 @@ func (a *Analyzer) bindInferred(k codex.Class, look codex.Lookup, params []param
 		if held, ok := a.inferredIn(k, memberSlot{look.Member(), firstParamSlot + i}); ok {
 			s.set(params[i].name, documented(held.typ).overflowing(held.overflows).doubting(held.doubted))
 			a.flow.doubts = a.flow.doubts || held.doubted
-			s.bind(params[i].name, boundByParameter)
+			s.bind(params[i].name, boundAs(params[i].flags))
 		}
 	}
 }

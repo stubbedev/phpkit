@@ -9,6 +9,7 @@ import (
 
 const (
 	reasonNotIterable = "which is not iterable"
+	reasonOrder       = "which may have an int key after a string key"
 	reasonKeys        = "which may have keys that are neither int nor string"
 )
 
@@ -161,6 +162,38 @@ func (a *Analyzer) refusesUnpacking(t types.Type) (reason string, refused bool) 
 		return reasonKeys, true
 	}
 	return token.TextNone, false
+}
+
+// mixesPositions tells whether an int key may follow a string key in an iterable. PHP
+// throws when it unpacks one as arguments.
+func (a *Analyzer) mixesPositions(atom types.Type) bool {
+	if atom.Kind() != types.KindShape {
+		if !a.iterableAtom(atom) {
+			return false
+		}
+		key, _ := a.keyValue(atom)
+		return a.mayBeKey(key, a.arena.Int()) && a.mayBeKey(key, a.arena.String(0))
+	}
+	positioned, named := false, false
+	for item := range atom.Elems() {
+		if _, text := item.Key().StringValue(); text {
+			named = true
+			continue
+		}
+		if named && atom.KeyOrderKnown() {
+			return true
+		}
+		positioned = true
+	}
+	if atom.Unsealed() {
+		positionedRest, namedRest := a.mayBeKey(atom.Key(), a.arena.Int()), a.mayBeKey(atom.Key(), a.arena.String(0))
+		return positionedRest && (named || namedRest) || namedRest && positioned && !atom.KeyOrderKnown()
+	}
+	return positioned && named && !atom.KeyOrderKnown()
+}
+
+func (a *Analyzer) mayBeKey(key, kind types.Type) bool {
+	return !a.check.Disjoint(a.orMixed(key), kind)
 }
 
 func (a *Analyzer) spreadKey(key types.Type) types.Type {

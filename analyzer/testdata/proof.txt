@@ -1873,6 +1873,7 @@ splittexts.php:17:117 unproven-offset nothing shows that the offset 1 exists on 
 spreadarguments.php:6:41 unproven-call nothing shows that SpreadArguments\two accepts these arguments
 spreadarguments.php:8:42 unproven-call nothing shows that SpreadArguments\two accepts these arguments
 spreadarguments.php:10:47 unproven-call nothing shows that SpreadArguments\two accepts these arguments
+spreadarguments.php:12:43 invalid-argument-unpacking the arguments of SpreadArguments\two unpack array{a: int, ...}, which may have an int key after a string key
 spreadarguments.php:12:39 unproven-call nothing shows that SpreadArguments\two accepts these arguments
 spreadarguments.php:14:41 unproven-call nothing shows that SpreadArguments\two accepts these arguments
 spreadarguments.php:16:55 invalid-argument-unpacking the arguments of SpreadArguments\two unpack Traversable<mixed, int>, which may have keys that are neither int nor string
@@ -2055,6 +2056,16 @@ unpackeddefaults.php:40:1 too-wide-bool Proof\UnpackedDefaults\neverEmpty is nev
 unpackeddefaults.php:48:12 impossible-condition first(1, ...$list) === null is always false
 unpackeddefaults.php:46:1 too-wide-bool Proof\UnpackedDefaults\givenBefore is never true, so its type can be changed to false
 unpackeddefaults.php:56:23 unused-local-parameter Proof\UnpackedDefaults\second never uses its parameter $first
+unpackedorder.php:13:19 invalid-argument-unpacking the arguments of Proof\UnpackedOrder\taking unpack array<int>, which may have an int key after a string key
+unpackedorder.php:31:19 invalid-argument-unpacking the arguments of Proof\UnpackedOrder\taking unpack array{a: int, 0: int}, which may have an int key after a string key
+unpackedorder.php:43:19 invalid-argument-unpacking the arguments of Proof\UnpackedOrder\taking unpack array{a: int, ...<int, int>}, which may have an int key after a string key
+unpackedorder.php:48:12 possible-integer-overflow int + int can leave the integer range and become a float
+unpackedorder.php:53:19 invalid-argument-unpacking the arguments of Proof\UnpackedOrder\taking unpack array{b: 2, 0: 1}, which may have an int key after a string key
+unpackedorder.php:59:19 invalid-argument-unpacking the arguments of Proof\UnpackedOrder\taking unpack Traversable<int|string, int>, which may have an int key after a string key
+unpackedorder.php:73:12 possible-integer-overflow int + int can leave the integer range and become a float
+unpackedorder.php:73:12 possible-integer-overflow int + int can leave the integer range and become a float
+unpackedorder.php:73:12 possible-integer-overflow int + int can leave the integer range and become a float
+unpackedorder.php:80:19 invalid-argument-unpacking the arguments of Proof\UnpackedOrder\taking unpack non-empty-array<int<0, max>|string, int>, which may have an int key after a string key
 unproven.php:17:13 unproven-write nothing shows that the readonly property App\Proof\Counter::$limit is not set yet
 unproven.php:46:5 unproven-call nothing shows that callable accepts these arguments
 unproven.php:47:5 unproven-call nothing shows that Closure accepts these arguments

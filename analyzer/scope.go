@@ -30,6 +30,7 @@ type binding uint8
 const (
 	boundByWrite binding = iota
 	boundByParameter
+	boundByVariadic
 	boundByForeach
 	boundByDestructuring
 	boundByTest
@@ -37,6 +38,8 @@ const (
 	boundByKeyTest
 	boundByAbsence
 )
+
+func (b binding) passed() bool { return b == boundByParameter || b == boundByVariadic }
 
 func (b binding) tested() bool {
 	return b == boundByTest || b == boundByPresence || b == boundByAbsence
@@ -221,6 +224,11 @@ func (s *scope) bind(name string, by binding) {
 func (s *scope) holdsBinding(name string, by binding) bool {
 	v, ok := s.get(name)
 	return ok && v.bound == by
+}
+
+func (s *scope) holdsPassed(name string) bool {
+	v, ok := s.get(name)
+	return ok && v.bound.passed()
 }
 
 func (s *scope) possibly(name string) { s.vars.edit(s.find(name)).maybe = true }
