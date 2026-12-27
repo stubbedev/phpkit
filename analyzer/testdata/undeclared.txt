@@ -1816,7 +1816,7 @@ writes.php:370 $made = gotoes(3) => __benevolent<array{__benevolent<array{__bene
 writes.php:375 $made = extracts() => literal-string&lowercase-string&non-falsy-string
 writes.php:376 $made = named() => literal-string&lowercase-string&non-falsy-string
 writes.php:377 $made = globals() => mixed
-writes.php:378 $made = captures() => __benevolent<int|(literal-string&lowercase-string&non-falsy-string)>
+writes.php:378 $made = captures() => literal-string&lowercase-string&non-falsy-string
 writes.php:383 $made = nullsafe(null) => mixed
 writes.php:384 $made = nullsafe(new \ArrayObject([1])) => mixed
 writes.php:389 $made = matches(1) => __benevolent<int|(literal-string&lowercase-string&non-falsy-string)|null>

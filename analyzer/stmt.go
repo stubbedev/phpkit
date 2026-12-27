@@ -542,6 +542,7 @@ func (a *Analyzer) dispatch(st ast.Stmt, s *scope) {
 				name := ast.VariableName(a.src.Text, variable)
 				a.thisNamed(name, useGlobal, st.Span())
 				a.fn.globals = append(a.fn.globals, name)
+				s.letGo(name)
 				s.set(name, documented(a.annotated(name, a.global(name, a.arena.Mixed(types.MixedAny)))))
 			}
 		}
@@ -566,6 +567,7 @@ func (a *Analyzer) dispatch(st ast.Stmt, s *scope) {
 			if vars.Len() == 1 {
 				held = a.annotatedValue(token.TextNone, held)
 			}
+			s.letGo(name)
 			s.set(name, held)
 		}
 	case ast.KindUnset:

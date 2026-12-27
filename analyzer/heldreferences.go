@@ -10,7 +10,10 @@ import (
 	"github.com/stubbedev/phpkit/types"
 )
 
-const keptKey = "\\kept\\"
+const (
+	keptKey    = "\\kept\\"
+	reboundKey = "\\rebound\\"
+)
 
 const parameterKey = "\\parameter\\"
 
@@ -231,9 +234,68 @@ func (a *Analyzer) itemsJoined(array, written types.Type) types.Type {
 	})
 }
 
+// leavesLiteral tells whether a call of a closure is certain to write a literal to what it
+// captured by reference.
+func (a *Analyzer) leavesLiteral(lambda ast.Expr) bool {
+	c, ok := ast.As[ast.Closure](lambda)
+	if !ok {
+		return false
+	}
+	for _, use := range c.Uses().All() {
+		if _, left := a.literalLeft(c, use); left {
+			return true
+		}
+	}
+	return false
+}
+
+func (a *Analyzer) literalLeft(c ast.Closure, use ast.ClosureUse) (ast.Expr, bool) {
+	if !use.ByRef() {
+		return ast.Expr{}, false
+	}
+	return codex.LeavesInReference(c, ast.VariableName(a.src.Text, use.Var()), a.src.Text)
+}
+
+// lambdaCalled gives the lambda that a callee is certain to hold.
+func (a *Analyzer) lambdaCalled(callee ast.Expr, s *scope) ast.Expr {
+	if v, ok := ast.As[ast.Variable](callee); ok {
+		if held, known := s.get(ast.VariableName(a.src.Text, v)); known && held.alias != 0 {
+			return ast.Expr{}
+		}
+	}
+	return a.held(callee, s)
+}
+
+// literalsLeft gives what a closure captured the literals that it leaves there, after a call.
+func (a *Analyzer) literalsLeft(lambda ast.Expr, s *scope) {
+	c, ok := ast.As[ast.Closure](lambda)
+	if !ok || s.references.live() > 0 {
+		return
+	}
+	for _, use := range c.Uses().All() {
+		left, ok := a.literalLeft(c, use)
+		if !ok {
+			continue
+		}
+		name := ast.VariableName(a.src.Text, use.Var())
+		held, known := s.get(name)
+		kept, captured := s.get(s.arena.Text(keptKey, name))
+		if !known || held.alias != 0 || !captured || kept.maybe || s.find(reboundKey+name) >= 0 {
+			continue
+		}
+		a.mayThrow(s)
+		a.quiet++
+		s.renew(name, certain(a.expr(left, s)))
+		a.quiet--
+	}
+}
+
 func (s *scope) letGo(name string) {
 	if s.vars.count(markedVariable) == 0 {
 		return
+	}
+	if s.find(keptKey+name) >= 0 {
+		s.put(variable{name: s.arena.Text(reboundKey, name), path: true})
 	}
 	for _, key := range [...]string{parameterKey + name, keptKey + name, keptKey + name + itemSuffix} {
 		if i := s.find(key); i >= 0 {

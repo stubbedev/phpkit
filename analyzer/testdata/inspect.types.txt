@@ -10998,7 +10998,7 @@ keywordclasses.php:18:1 missing-iterable-value-type KeywordClasses\kinds return 
     } => pure-Closure(): void
 68:21 'text' => 'text'
 68:9 $referred = 'text' => 'text'
-68:9 scope $referred: 'text'|int
+68:9 scope $referred: 'text'
 67:9 function () use (&$referred) {
         $referred = 'text';
     } => Closure(): void
@@ -11032,7 +11032,7 @@ keywordclasses.php:18:1 missing-iterable-value-type KeywordClasses\kinds return 
 70:5 enforced run(function () use ($extracted) {
         $before = $extracted;
     }, extract(['extracted' => 'text']))
-70:5 scope $stepped: __benevolent<float|int>, $matched: array{}|array{non-empty-string}, $referred: 'text'|int, $extracted: int, $listed: int
+70:5 scope $stepped: __benevolent<float|int>, $matched: array{}|array{non-empty-string}, $referred: 'text', $extracted: int, $listed: int
 74:19 $listed => int
 74:9 $before = $listed => int
 74:9 scope $listed: int
@@ -11050,7 +11050,7 @@ keywordclasses.php:18:1 missing-iterable-value-type KeywordClasses\kinds return 
 73:5 enforced run(function () use ($listed) {
         $before = $listed;
     }, [$listed] = ['text'])
-73:5 scope $stepped: __benevolent<float|int>, $matched: array{}|array{non-empty-string}, $referred: 'text'|int, $extracted: 'text', $listed: int
+73:5 scope $stepped: __benevolent<float|int>, $matched: array{}|array{non-empty-string}, $referred: 'text', $extracted: 'text', $listed: int
 78:17 enforced int $x
 80:15 $x => int
 80:5 $alias = &$x => int

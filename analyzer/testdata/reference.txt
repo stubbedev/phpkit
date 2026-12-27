@@ -507,8 +507,8 @@ byrefstatics.php:35:12 invalid-argument argument $values of PHPStan\dumpType exp
 byrefstatics.php:37:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 5|null given
 byrefstatics.php:45:71 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 5|null given
 byrefstatics.php:46:69 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 5|null given
-byrefstatics.php:47:68 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 5|null given
-byrefstatics.php:48:75 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 5|null given
+byrefstatics.php:47:68 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 5 given
+byrefstatics.php:48:75 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 5 given
 byrefstatics.php:49:86 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 5|null given
 callablearity.php:8:20 redundant-condition $x ? $a : $b is always true
 callablearity.php:8:13 invalid-return-statement Callablearity\f returns callable(int, int): mixed, declared callable(int): mixed
@@ -800,12 +800,12 @@ callablestacks.php:26:1 missing-type-arguments Callablestacks\run2 has parameter
 callablestacks.php:26:97 unresolvable-argument-type argument $m of Callablestacks\Stack::push expects callable(never): never, which no value can satisfy, callable(callable(int): string): callable(int): string given
 callablestacks.php:33:3 missing-type-arguments Callablestacks\Stack2::make return type with generic Callablestacks\Stack2 but no type arguments
 callablestacks.php:30:24 unread-property private property Callablestacks\Stack2::$h is never read
-calledcaptures.php:5:76 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, literal-string&non-falsy-string given
-calledcaptures.php:6:72 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 0|5 given
-calledcaptures.php:7:72 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 0|5 given
+calledcaptures.php:5:76 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 'y' given
+calledcaptures.php:6:72 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 5 given
+calledcaptures.php:7:72 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 0 given
 calledcaptures.php:8:70 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int<0, max> given
 calledcaptures.php:9:92 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 'p'|'q'|null given
-calledcaptures.php:10:79 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, bool given
+calledcaptures.php:10:79 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, true given
 calledcaptures.php:11:79 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string given
 calledcaptures.php:12:75 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<1> given
 calledcaptures.php:13:86 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{a: 1}|array{a: 2} given
@@ -813,7 +813,7 @@ calledcaptures.php:14:92 invalid-argument argument $values of PHPStan\dumpType e
 calledcaptures.php:15:87 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, literal-string&non-falsy-string given
 calledcaptures.php:16:76 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 'x' given
 calledcaptures.php:17:117 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 'a'|'b'|null given
-calledcaptures.php:18:76 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 1.5|2.5 given
+calledcaptures.php:18:76 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 2.5 given
 calledcaptures.php:19:88 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 0|1 given
 capturedkeys.php:5:2 missing-iterable-value-type Capturedkeys\T::f has parameter $plain with no value type in iterable type array
 capturedkeys.php:5:2 missing-parameter-type Capturedkeys\T::f has parameter $im with no type
@@ -865,7 +865,7 @@ capturedtypes.php:10:53 unused-array-item offset 1 of the assigned array is neve
 capturedtypes.php:10:85 unused-array-item offset 'b' of the assigned array is never read
 capturedtypes.php:19:8 unread-variable variable $n is never read
 capturewrites.php:6:70 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, literal-string&non-falsy-string given
-capturewrites.php:6:90 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, literal-string&non-falsy-string given
+capturewrites.php:6:90 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 'a' given
 capturewrites.php:7:55 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 1|'b' given
 capturewrites.php:7:79 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 'b' given
 capturewrites.php:7:96 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 1|'b' given

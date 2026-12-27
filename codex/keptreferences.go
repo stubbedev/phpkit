@@ -2,6 +2,7 @@ package codex
 
 import (
 	"slices"
+	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/token"
@@ -182,6 +183,66 @@ func WritesReference(c ast.Closure, name, src string) (whole, items bool) {
 	writes := referenceWrites{src: src, name: name}
 	ast.Walk(c.Body().Node(), writes.visit)
 	return writes.whole, writes.items
+}
+
+// LeavesInReference gives the literal that a variable captured by reference holds after every
+// call of a closure that returns: the last statements assign literals, one of them to the
+// variable, which nothing else in the body names or may bind to another place.
+func LeavesInReference(c ast.Closure, name, src string) (left ast.Expr, ok bool) {
+	body := c.Body().Stmts()
+	for at := body.Len() - 1; at >= 0 && left.IsNil(); at-- {
+		st, isExpr := ast.As[ast.ExprStmt](body.At(at))
+		if !isExpr {
+			return ast.Expr{}, false
+		}
+		as, assigns := ast.As[ast.Assign](st.Expr())
+		if !assigns || as.ByRef() || as.Op() != token.Equals || !isLiteral(as.Value(), src) {
+			return ast.Expr{}, false
+		}
+		v, isVariable := ast.As[ast.Variable](as.Target())
+		if !isVariable {
+			return ast.Expr{}, false
+		}
+		if ast.VariableName(src, v) == name {
+			left = as.Value()
+		}
+	}
+	return left, !left.IsNil() && !mayReturnWithout(c.Body().Node(), name, src)
+}
+
+// CallsExtract tells so of a call that may write to any variable of its function.
+func CallsExtract(c ast.Call, src string) bool {
+	callee := c.Callee().Span().Text(src)
+	return strings.EqualFold(callee[strings.LastIndexByte(callee, token.CharBackslash)+1:], token.TextExtract)
+}
+
+func isLiteral(e ast.Expr, src string) bool {
+	switch e.Kind() {
+	case ast.KindLiteral:
+		return true
+	case ast.KindConstFetch:
+		word := e.Span().Text(src)
+		return strings.EqualFold(word, token.TextTrue) || strings.EqualFold(word, token.TextFalse) || strings.EqualFold(word, token.TextNull)
+	}
+	return false
+}
+
+func mayReturnWithout(body ast.Node, name, src string) bool {
+	named, may := 0, false
+	ast.Walk(body, func(n ast.Node) bool {
+		switch n.Kind() {
+		case ast.KindReturn, ast.KindYield, ast.KindYieldFrom, ast.KindGoto, ast.KindVariableVariable, ast.KindInclude, ast.KindEval:
+			may = true
+		case ast.KindCall:
+			may = may || CallsExtract(ast.Narrow[ast.Call](n), src)
+		case ast.KindVariable:
+			if ast.VariableName(src, ast.Narrow[ast.Variable](n)) == name {
+				named++
+			}
+		}
+		return !may
+	})
+	return may || named > 1
 }
 
 type referenceWrites struct {

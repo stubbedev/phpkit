@@ -23,7 +23,7 @@ adversary.php:33:23 possibly-invalid-argument argument $string of strlen expects
 adversary.php:44:5 invalid-return-statement Adversary\referenceInArray returns 'text', declared int
 adversary.php:52:5 invalid-return-statement Adversary\referencedVariable returns 'text', declared int
 adversary.php:67:5 invalid-return-statement Adversary\byReferenceForeach returns 'text', declared int
-adversary.php:77:5 possibly-invalid-return-statement Adversary\capturedByReference returns 1|'text', declared int
+adversary.php:77:5 invalid-return-statement Adversary\capturedByReference returns 'text', declared int
 adversary.php:85:5 invalid-return-statement Adversary\globalChanged returns mixed, declared int
 adversary.php:98:5 possibly-invalid-return-statement Adversary\staticKept returns 0|'text', declared int
 adversary.php:105:5 invalid-return-statement Adversary\extracted returns 'text', declared int
@@ -540,7 +540,7 @@ generatorsinarrays.php:33:91 missing-throws-docblock GeneratorsInArrays\extended
 generatorsinarrays.php:34:91 missing-throws-docblock GeneratorsInArrays\spentBefore can throw Exception, which it does not declare
 generatorsinarrays.php:35:101 missing-throws-docblock GeneratorsInArrays\chosen can throw Exception, which it does not declare
 generatorsinarrays.php:41:73 unused-array-item offset 1 of the assigned array is never read
-givenreferences.php:14:5 possibly-invalid-return-statement GivenReferences\assignedAfterCapture returns 1|2|'s', declared int
+givenreferences.php:14:5 invalid-return-statement GivenReferences\assignedAfterCapture returns 's', declared int
 givenreferences.php:34:5 invalid-return-statement GivenReferences\sharedKept returns mixed, declared int
 givenreferences.php:40:19 unread-property private property GivenReferences\Bus::$all is never read
 givenreferences.php:71:21 kept-reference GivenReferences\Bus::keep keeps a reference to $this->numbers[0], which is int, and may write mixed to it
@@ -613,7 +613,7 @@ handedresources.php:196:1 missing-parameter-type HandedResources\untyped has par
 handedresources.php:198:12 invalid-argument argument $stream of fclose expects resource, mixed given
 handedresources.php:205:5 unproven-call nothing shows that fwrite accepts these arguments
 handedresources.php:280:5 spent-value HandedResources\ClosingWriter::put leaves its parameter $h holding a resource that may be closed, which HandedResources\Writer::put does not do
-heldreferences.php:11:93 possibly-invalid-return-statement HeldReferences\byRef returns 1|'changed', declared int
+heldreferences.php:11:93 invalid-return-statement HeldReferences\byRef returns 'changed', declared int
 heldreferences.php:12:93 invalid-argument argument $value of count expects array<mixed, mixed>|Countable, mixed given
 heldreferences.php:13:60 invalid-return-statement HeldReferences\inArray returns 'x', declared int
 heldreferences.php:14:68 invalid-return-statement HeldReferences\copied returns 'x', declared int
@@ -1986,6 +1986,7 @@ statedcallbacks.php:37:53 unproven-call nothing shows that callable accepts thes
 statedcallbacks.php:38:1 missing-type-arguments StatedCallbacks\started return type with generic Fiber but no type arguments
 statedcallbacks.php:38:66 unproven-call nothing shows that callable can be called the way Fiber::__construct calls $callback, which is callable
 steppedgenerators.php:43:5 spent-value $this->g is left holding a generator that may have been iterated, and whatever reads it next cannot use that
+stoppedhandles.php:28:16 possibly-invalid-argument argument $stream of fclose expects resource, closed-resource|resource given
 storedreferences.php:6:19 unread-property private property StoredReferences\Bus::$all is never read
 storedreferences.php:15:65 mixed-array-access offset 0 accessed on mixed
 storedreferences.php:15:97 mixed-array-access offset 0 accessed on mixed

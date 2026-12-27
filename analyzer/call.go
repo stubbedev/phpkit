@@ -2446,10 +2446,13 @@ func (a *Analyzer) call(c ast.Call, s *scope) types.Type {
 			defer a.leaveCallee(a.enterCallee(c.ID()))
 			return a.calledByName(callable, args, c.Span())
 		}
+		lambda := a.lambdaCalled(c.Callee(), s)
 		a.outsideCalled(callable, s)
 		a.callableWritten(c.Callee(), callable, s)
 		a.referencesLent(declared{}, args, s)
-		return a.callValue(callable, args, c.Span(), subject{value: callable})
+		result := a.callValue(callable, args, c.Span(), subject{value: callable})
+		a.literalsLeft(lambda, s)
+		return result
 	}
 	fn, name, ok := a.function(fetch.Name())
 	if !ok {

@@ -19,6 +19,9 @@ plugins.php:96:33 unread-property private property PluginFixes\ArrayCollection::
 plugins.php:141:9 invalid-return-statement PluginFixes\EntityManager::getRepository returns PluginFixes\Repository<object>, declared PluginFixes\Repository<T>
 plugins.php:152:17 unread-property private property PluginFixes\Model::$attributes is never read
 precision.php:348:15 possibly-invalid-argument argument $listener of Precision\subscribe expects callable, array{Precision\Forwarding, 'anything'} given
+stoppedloops.php:20:14 impossible-condition $go === true is always false
+stoppedloops.php:103:10 impossible-condition $go === false is always false
+stoppedloops.php:159:5 unused-expression the result of this expression is not used
 thisescapes.php:7:21 too-wide-property-type property App\ThisEscapes\Untouched::$name is never assigned string, so it can be removed from the property type
 thisescapes.php:35:17 unread-property private property App\ThisEscapes\FluentStatic::$count is never read
 thisescapes.php:33:21 too-wide-property-type property App\ThisEscapes\FluentStatic::$name is never assigned string, so it can be removed from the property type

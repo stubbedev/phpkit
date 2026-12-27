@@ -910,7 +910,7 @@ func (a *Analyzer) assignHeld(as ast.Assign, value valued, s *scope) {
 		s.copyMethodGuards(s, object, name)
 		a.copyUndeclared(s, object, name, value.typ)
 	}
-	if isCall(origin) && !a.heldThrough(origin, name, s) || a.lentBy(origin) >= 0 || a.followsValues() && isLambda(origin) {
+	if isCall(origin) && !a.heldThrough(origin, name, s) || a.lentBy(origin) >= 0 || a.followsValues() && isLambda(origin) || a.leavesLiteral(origin) {
 		s.hold(name, origin)
 	}
 	a.mirrorSource(as.Value(), name, value.typ, s)
@@ -3509,6 +3509,7 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 	inner := a.clone(s)
 	inner.exited, inner.watched = false, watchedCaptures{unlisted: true}
 	inner.shareReferences(nil)
+	inner.vars.drop(markedVariable, func(v *variable) bool { return isKeptKey(v.name) })
 	inner.forgetStatics()
 	made := a.takeMade()
 	defer func() { a.made = made }()

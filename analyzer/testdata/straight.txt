@@ -77,3 +77,4 @@ unpackedproperties `<?php class A { public int $held = 0; } /** @param array<str
 testedproperties `<?php class A { public int $held = 0; } /** @param array<string, A> $a */ function f(array $a, int $n, A $q): void { /* repeated */ }` `if ($a['k@']->held === 1) { $q->p@ = $n; }` names 1 -
 roundproperties `<?php class A { public ?A $a = null; public int $held = 0; } function f(int $n): void { /* repeated */ }` `$o@ = new A; $o@->a = $o@; $o@->a->a->held = $n;` names 1 -
 walkedproperties `<?php class A { public ?A $a = null; public int $held = 0; } function f(A $q, A $o, int $n): void { /* repeated */ }` `$q->a = $o; $q = $q->a; $q->held = $n;` names 1 -
+calledstops `<?php function f(): void { $go = true; /* repeated */ }` `$f@ = function () use (&$go): void { $go = false; }; $f@();` names 1 -

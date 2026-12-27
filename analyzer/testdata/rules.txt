@@ -710,7 +710,6 @@ referencesleft.php:61:28 invalid-reference-assignment parameter &$i of Rules\End
 referencesleft.php:61:28 invalid-reference-assignment parameter &$i of Rules\Ends\matched expects int, array{}|array{non-empty-string} given
 referencesleft.php:59:36 unused-local-parameter Rules\Ends\matched never uses its parameter $b
 referencesleft.php:93:5 invalid-reference-assignment parameter &$i of Rules\Ends\switched expects int, 1|string given
-referencesleft.php:114:5 invalid-reference-assignment parameter &$i of Rules\Ends\closing expects int, 1|string given
 referencesleft.php:139:25 invalid-reference-assignment parameter &$i of Rules\Ends\caught expects int, Exception given
 referencesleft.php:143:1 missing-iterable-value-type Rules\Ends\refs has parameter $a with no value type in iterable type array
 referencesleft.php:146:5 invalid-reference-assignment parameter &$i of Rules\Ends\refs expects int, 'a' given
