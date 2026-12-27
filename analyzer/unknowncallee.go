@@ -97,7 +97,8 @@ func (a *Analyzer) doubtWrites(key string, written func(rest string) bool, s *sc
 			rest, beneath := strings.CutPrefix(v.name, o.key)
 			return beneath && written(rest)
 		}) {
-			s.vars.edit(i).doubted, a.flow.doubts = true, true
+			s.vars.doubt(i)
+			a.flow.doubts = true
 		}
 	}
 	s.popAliasClass(named)
@@ -136,14 +137,14 @@ func (s *scope) doubtHeld(key string) {
 	if i < 0 {
 		return
 	}
-	s.vars.edit(i).doubted = true
+	s.vars.doubt(i)
 	alias := s.vars.at(i).alias
 	if alias == 0 {
 		return
 	}
 	for j, v := range s.vars.all() {
 		if v.alias == alias {
-			s.vars.edit(j).doubted = true
+			s.vars.doubt(j)
 		}
 	}
 }

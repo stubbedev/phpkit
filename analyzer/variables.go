@@ -24,6 +24,9 @@ const (
 	pathVariable
 	markedVariable
 	linkedVariable
+	// undoubtedPath is of every path that is not doubted, and may be of others, so that
+	// equal scopes may count it differently. It comes after the sorts they count alike.
+	undoubtedPath
 	numVariableSorts
 )
 
@@ -35,6 +38,8 @@ func (v *variable) is(sort variableSort) bool {
 		return isMarked(v.name)
 	case linkedVariable:
 		return v.links != noLinks
+	case undoubtedPath:
+		return v.path && !v.doubted
 	}
 	return true
 }
@@ -140,7 +145,15 @@ func (x *variables) at(at int) *variable { return &x.chunks[at>>chunkBits].vars[
 // edit gives a variable to change, except for what makes it of a sort.
 func (x *variables) edit(at int) *variable {
 	x.touch(at)
-	return &x.own(at >> chunkBits).vars[at&chunkMask]
+	c := x.own(at >> chunkBits)
+	v := &c.vars[at&chunkMask]
+	x.sort(c, at, undoubtedPath, v.path)
+	return v
+}
+
+func (x *variables) doubt(at int) {
+	x.edit(at).doubted = true
+	x.sort(x.chunks[at>>chunkBits], at, undoubtedPath, false)
 }
 
 func (x *variables) own(k int) *variableChunk {
@@ -399,8 +412,10 @@ func (x *variables) unsettle(y *variables) {
 }
 
 func (x *variables) equal(y *variables) bool {
-	if x.counts != y.counts {
-		return false
+	for sort := range undoubtedPath {
+		if x.counts[sort] != y.counts[sort] {
+			return false
+		}
 	}
 	for i, v := range x.apart(y) {
 		if !y.holds(i) || *y.at(i) != *v {
@@ -496,6 +511,53 @@ func (x *variables) ofClasses(visit func(at int, v *variable)) {
 	for _, at := range x.names.statics {
 		held(at)
 	}
+}
+
+// undoubtedReader tells whether a path that is not doubted may read a property, or one that
+// is named at run time. For no name it asks for any property.
+func (x *variables) undoubtedReader(property string) bool {
+	if named, dynamic, ok := x.readersOf(property); ok {
+		return named.size+dynamic.size > 0
+	}
+	for _, v := range x.of(undoubtedPath) {
+		if !v.doubted && readsProperty(v.name, property) {
+			return true
+		}
+	}
+	return false
+}
+
+// undoubtedReading gives the paths that undoubtedReader asks for.
+func (x *variables) undoubtedReading(property string, visit func(at int, v *variable)) {
+	undoubted := func(at int, v *variable) {
+		if !v.doubted {
+			visit(at, v)
+		}
+	}
+	if named, dynamic, ok := x.readersOf(property); ok {
+		held := x.heldPath(undoubted)
+		x.names.readers.each(named, held)
+		x.names.readers.each(dynamic, held)
+		return
+	}
+	for at, v := range x.of(undoubtedPath) {
+		if readsProperty(v.name, property) {
+			undoubted(at, v)
+		}
+	}
+}
+
+// readersOf gives the names that may read a property where they are fewer than the paths
+// that are not doubted.
+func (x *variables) readersOf(property string) (named, dynamic numberList, ok bool) {
+	undoubted := x.count(undoubtedPath)
+	if undoubted <= scannedPaths || property == token.TextNone {
+		return numberList{}, numberList{}, false
+	}
+	x.names.index()
+	named = x.names.readers.of(x.names.properties.find(property))
+	dynamic = x.names.readers.of(x.names.properties.find(token.TextVariablePrefix))
+	return named, dynamic, int(named.size+dynamic.size) < undoubted
 }
 
 func (x *variables) manyPaths() bool { return x.count(pathVariable) > scannedPaths }

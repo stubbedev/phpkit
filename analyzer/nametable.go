@@ -166,15 +166,20 @@ type nameTable struct {
 	sources  numberLists
 	linked   numberLists
 	statics  []int
+	// readers hold the names that read each of the properties.
+	properties numbering
+	readers    numberLists
 }
 
 func newNameTable() *nameTable {
-	return &nameTable{numbering: newNumbering(), places: newNumbering()}
+	return &nameTable{numbering: newNumbering(), places: newNumbering(), properties: newNumbering()}
 }
 
 func (t *nameTable) reset() {
 	t.numbering.reset()
 	t.places.reset()
+	t.properties.reset()
+	t.readers.reset()
 	t.mentions.reset()
 	t.marks.reset()
 	t.items.reset()
@@ -204,12 +209,15 @@ func (t *nameTable) place(key string) (int, bool) {
 }
 
 // index sorts the names numbered since the last time by the places they read.
-// Statics hold those that name a class.
+// Statics hold those that name a class, and readers those that read a property.
 func (t *nameTable) index() {
 	for ; t.indexed < len(t.names); t.indexed++ {
 		name := t.names[t.indexed]
 		if strings.Contains(name, token.TextDoubleColon) {
 			t.statics = append(t.statics, t.indexed)
+		}
+		for property, rest, more := nextProperty(name); more; property, rest, more = nextProperty(rest) {
+			t.readers.add(t.properties.number(property), t.indexed)
 		}
 		eachPlace(name, func(place, rest string) {
 			at := t.places.number(place)

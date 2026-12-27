@@ -491,11 +491,10 @@ func (a *Analyzer) doubtProperties(s *scope) {
 	if a.strict&StrictAliases != 0 {
 		return
 	}
-	for i, v := range s.vars.of(pathVariable) {
-		if _, rest := splitLabel(v.name); readsMember(rest) {
-			s.vars.edit(i).doubted, a.flow.doubts = true, true
-		}
-	}
+	s.vars.undoubtedReading(token.TextNone, func(at int, _ *variable) {
+		s.vars.doubt(at)
+		a.flow.doubts = true
+	})
 }
 
 // crowdedWritten doubts a property that is written where other names of its object may not

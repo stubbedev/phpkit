@@ -6,7 +6,6 @@ import (
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
-	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
@@ -162,27 +161,21 @@ func (a *Analyzer) aliasesWritten(target ast.Expr, s *scope) {
 func (a *Analyzer) heldAliasesWritten(p ast.PropertyFetch, s *scope) {
 	fromArray := a.heldByArray(p.Object(), s)
 	a.flow.arrayObjects = a.flow.arrayObjects || fromArray
-	if !a.flow.arrayObjects || !s.mayReadProperty(p.Name().Span().Text(a.src.Text)) {
+	if !a.flow.arrayObjects {
+		return
+	}
+	property, _ := codex.MemberName(p.Name(), a.src.Text)
+	if !s.vars.undoubtedReader(property) {
 		return
 	}
 	reached, written := a.reachedByWrite(p, s, func(holder string) bool { return fromArray || s.heldByArray(holder) })
-	for i, v := range s.vars.of(pathVariable) {
-		if root, rest := splitLabel(v.name); !v.doubted && readsMember(rest) && !strings.Contains(rest, token.TextLeftParen) && reached(root, rest) {
-			s.vars.edit(i).doubted, a.flow.doubts = true, true
+	s.vars.undoubtedReading(property, func(at int, v *variable) {
+		if root, rest := splitLabel(v.name); !strings.Contains(rest, token.TextLeftParen) && reached(root, rest) {
+			s.vars.doubt(at)
+			a.flow.doubts = true
 		}
-	}
+	})
 	s.popAliasClass(written)
-}
-
-// mayReadProperty tells whether a path that is not doubted reads a property spelled so, or
-// one that is named at run time.
-func (s *scope) mayReadProperty(spelled string) bool {
-	for _, v := range s.vars.of(pathVariable) {
-		if !v.doubted && (strings.Contains(v.name, pathSeparator+token.TextVariablePrefix) || strings.Contains(v.name, spelled)) {
-			return true
-		}
-	}
-	return !lexer.IsLabelChar(spelled[0]) && s.vars.count(pathVariable) > 0
 }
 
 func (a *Analyzer) heldByArray(object ast.Expr, s *scope) bool {

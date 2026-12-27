@@ -46,6 +46,27 @@ func eachStep(name string, end int, visit func(place, rest string)) {
 	}
 }
 
+// nextProperty gives the first property that a path reads and what is behind it. One named
+// at run time is given as the prefix of a variable.
+func nextProperty(path string) (property, rest string, ok bool) {
+	_, rest, ok = strings.Cut(path, pathSeparator)
+	if strings.HasPrefix(rest, token.TextVariablePrefix) {
+		return token.TextVariablePrefix, rest, ok
+	}
+	property, rest = splitLabel(rest)
+	return property, rest, ok
+}
+
+// readsProperty tells whether a path may read a property, or any for no name.
+func readsProperty(path, property string) bool {
+	for read, rest, more := nextProperty(path); more; read, rest, more = nextProperty(rest) {
+		if property == token.TextNone || read == property || read == token.TextVariablePrefix {
+			return true
+		}
+	}
+	return false
+}
+
 // leadsThrough tells whether a path goes on from another one.
 func leadsThrough(path, start string) bool {
 	return strings.HasPrefix(path, start) && stepEnd(path, len(start)) > len(start)
