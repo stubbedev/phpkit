@@ -22931,6 +22931,73 @@ untypedreferences.php:19:15 invalid-argument argument $filled of fillTyped expec
 26:12 besideTheFirst(['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j']) => list<array{string, string}>
 26:5 scope 
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+6:32 enforced int $steps
+8:12 $steps => int
+8:12 $steps-- => int
+8:23 0 => 0
+8:12 $steps-- > 0 => bool
+9:9 $left => float<min, max>
+9:18 1.5 => 1.5
+9:9 $left -= 1.5 => float<min, max>
+9:9 scope $left: float<min, max>, $steps: int
+8:26 scope $left: float<min, max>, $steps: int
+8:5 scope $left: float<0.0, max>, $steps: int
+12:12 $left => float<min, max>
+12:5 scope $left: float<min, max>, $steps: int
+16:31 enforced int $steps
+18:12 $steps => int
+18:12 $steps-- => int
+18:23 0 => 0
+18:12 $steps-- > 0 => bool
+19:13 $left => float<min, max>|null
+19:23 null => null
+19:13 $left !== null => bool
+20:13 $left => float<min, max>
+20:22 1.5 => 1.5
+20:13 $left += 1.5 => float<min, max>
+20:13 scope $left: float<min, max>, $steps: int
+19:29 scope $left: float<min, max>, $steps: int
+19:9 scope $left: float<min, max>|null, $steps: int
+18:26 scope $left: float<min, max>|null, $steps: int
+18:5 scope $left: float<min, 0.0>|null, $steps: int
+24:12 $left => float<min, max>|null
+24:5 scope $left: float<min, max>|null, $steps: int
+28:29 enforced int $steps
+30:12 $steps => int
+30:12 $steps-- => int
+30:23 0 => 0
+30:12 $steps-- > 0 => bool
+31:9 $left => float<5.0E-324, max>
+31:18 1.5 => 1.5
+31:9 $left += 1.5 => float<1.5, max>
+31:9 scope $left: float<5.0E-324, max>, $steps: int
+30:26 scope $left: float<5.0E-324, max>, $steps: int
+30:5 scope $left: float<5.0E-324, max>, $steps: int
+34:12 $left => float<5.0E-324, max>
+34:5 scope $left: float<5.0E-324, max>, $steps: int
+40:22 0.0 => 0.0
+40:27 10 => 10
+40:13 lessened(0.0, 10) => float
+40:13 enforced lessened(0.0, 10)
+40:39 0.0 => 0.0
+40:44 10 => 10
+40:32 raised(0.0, 10) => float|null
+40:32 enforced raised(0.0, 10)
+40:55 0.5 => 0.5
+40:60 10 => 10
+40:49 grown(0.5, 10) => float
+40:49 enforced grown(0.5, 10)
+40:74 INF => INF
+40:79 10 => 10
+40:65 lessened(INF, 10) => float
+40:65 enforced lessened(INF, 10)
+40:90 INF => INF
+40:95 10 => 10
+40:84 grown(INF, 10) => float
+40:84 enforced grown(INF, 10)
+40:12 [lessened(0.0, 10), raised(0.0, 10), grown(0.5, 10), lessened(INF, 10), grown(INF, 10)] => array{float, float|null, float, float, float}
+40:5 scope 
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 6:34 enforced int $steps
 8:12 $steps => int
 8:12 $steps-- => int

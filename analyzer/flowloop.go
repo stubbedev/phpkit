@@ -1,6 +1,7 @@
 package analyzer
 
 import (
+	"math"
 	"slices"
 	"strings"
 
@@ -779,6 +780,8 @@ func (a *Analyzer) widenedAtoms(before, after types.Type) types.Type {
 		case isIntRange(atom) && a.anyOf(before, isIntRange):
 			was, _ := intBounds(a.filter(before, isInt))
 			return a.widenedInts(was, atom.Range()), true
+		case isFloatRange(atom) && a.anyOf(before, isFloatRange):
+			return a.widenedFloats(before, atom), true
 		case !atom.KeyBound().IsNil():
 			return a.arena.Unbounded(atom), true
 		}
@@ -787,6 +790,8 @@ func (a *Analyzer) widenedAtoms(before, after types.Type) types.Type {
 }
 
 func isIntRange(t types.Type) bool { return t.Kind() == types.KindInt }
+
+func isFloatRange(t types.Type) bool { return t.Kind() == types.KindFloat }
 
 // widenedInts lets a range of integers grow without end where it grows past the one before it.
 func (a *Analyzer) widenedInts(was, now types.Range) types.Type {
@@ -800,6 +805,33 @@ func (a *Analyzer) widenedInts(was, now types.Range) types.Type {
 		return a.arena.Int()
 	}
 	return a.arena.IntRange(now)
+}
+
+// widenedFloats lets a range of floats grow without end where it grows past those before it.
+func (a *Analyzer) widenedFloats(before, after types.Type) types.Type {
+	now, ranged := after.FloatRange()
+	if !ranged {
+		return after
+	}
+	was := floatBounds(before)
+	if now.Min < was.Min {
+		now.Min = math.Inf(-1)
+	}
+	if now.Max > was.Max {
+		now.Max = math.Inf(1)
+	}
+	return a.arena.FloatRange(now)
+}
+
+// floatBounds gives the bounds of the floats in a type that holds any.
+func floatBounds(t types.Type) types.FloatRange {
+	bounds := types.FloatRange{Min: math.Inf(1), Max: math.Inf(-1)}
+	for atom := range t.Atoms() {
+		if r, ok := atom.FloatRange(); ok {
+			bounds.Min, bounds.Max = min(bounds.Min, r.Min), max(bounds.Max, r.Max)
+		}
+	}
+	return bounds
 }
 
 func (a *Analyzer) leave(s *scope) {
