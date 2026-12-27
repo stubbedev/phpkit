@@ -175,6 +175,7 @@ var builtinReturns = map[string]builtinReturn{
 	functionMax:                 minMax,
 	functionGetenv:              getenv,
 	functionGetClass:            getClass,
+	functionGettype:             typeNameOf,
 	functionGetCalledClass:      getCalledClass,
 	functionCallUserFunc:        callUserFunc,
 	functionCallUserFuncArray:   callUserFuncArray,
@@ -1345,6 +1346,30 @@ func getenv(c Call) (types.Type, bool) {
 
 func getCalledClass(c Call) (types.Type, bool) {
 	return c.Arena.False(), !c.from.fn.inClass
+}
+
+// typeNameOf gives the names of the types that the value may have.
+func typeNameOf(c Call) (types.Type, bool) {
+	a := c.from
+	if len(c.args) == 0 || c.args[0].typ.IsNil() || c.args[0].doubted || a.infersAsPsalm() {
+		return types.Type{}, false
+	}
+	value := a.withOverflow(c.args[0].valued)
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	for _, name := range sortedTypeNames {
+		if a.check.Disjoint(value, typeNames[name](c.Arena)) {
+			continue
+		}
+		a.typeBuf = append(a.typeBuf, c.Arena.StringLit(name))
+		if name == typeNameResource {
+			a.typeBuf = append(a.typeBuf, c.Arena.StringLit(typeNameClosedResource))
+		}
+	}
+	if a.anyOf(value, func(atom types.Type) bool { return atom.Kind() == types.KindMixed }) {
+		a.typeBuf = append(a.typeBuf, c.Arena.StringLit(typeNameUnknown))
+	}
+	return c.Arena.Union(a.typeBuf[mark:]...), len(a.typeBuf) > mark
 }
 
 func getClass(c Call) (types.Type, bool) {

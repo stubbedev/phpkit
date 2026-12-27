@@ -417,7 +417,7 @@ func (a *Analyzer) checkAliasExists(alias string, at ast.Span) {
 }
 
 func (c Call) checkAliasName(alias string) {
-	if name := alias[strings.LastIndexByte(alias, token.CharBackslash)+1:]; token.IsReservedClassName(name, c.from.cb.Version()) {
+	if name := lexer.LastSegment(alias); token.IsReservedClassName(name, c.from.cb.Version()) {
 		c.Report(InvalidClassAlias, classAliasName, name)
 	}
 }

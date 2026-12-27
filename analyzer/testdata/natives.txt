@@ -291,6 +291,7 @@ matched.php:18:18 $given => non-empty-string, natively string
 matched.php:19:13 $this->label => non-empty-string, natively string
 matched.php:19:28 $given => non-empty-string, natively string
 matched.php:19:28 $given === '' => false, natively bool
+matched.php:26:10 gettype($v) => 'array'|'boolean'|'double'|'integer'|'NULL'|'object'|'resource'|'resource (closed)'|'string'|'unknown type', natively string
 matched.php:37:17 $key => 'a'|'b', natively string
 matched.php:38:16 $number => int<1, 9>, natively int
 matched.php:37:10 match ($key) {

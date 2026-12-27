@@ -613,7 +613,7 @@ func (a *Analyzer) exceedsSignature(wide, narrow types.Type) bool {
 	if a.features&FeatureReportMaybesInSignatures == 0 {
 		return false
 	}
-	if a.missesConditional(wide, narrow) {
+	if a.missesConditional(wide, narrow) || !a.infersAsPsalm() && a.missesBranch(wide, narrow) {
 		return true
 	}
 	replaced := isTemplate
@@ -632,6 +632,23 @@ func (a *Analyzer) exceedsSignature(wide, narrow types.Type) bool {
 
 func declaredByMember(atom types.Type) bool {
 	return isTemplate(atom) && strings.Contains(atom.Owner(), token.TextDoubleColon)
+}
+
+// missesBranch tells whether a type that depends on an argument may come out as one that does
+// not hold what an override gives whatever the argument is.
+func (a *Analyzer) missesBranch(wide, narrow types.Type) bool {
+	return a.anyOf(wide, isConditional) && a.anyOf(narrow, func(atom types.Type) bool {
+		return !isConditional(atom) && !a.unknownClass(atom) && !a.holdsInEachBranch(wide, atom)
+	})
+}
+
+func (a *Analyzer) holdsInEachBranch(wide, atom types.Type) bool {
+	return a.anyOf(wide, func(part types.Type) bool {
+		if isConditional(part) {
+			return a.holdsInEachBranch(part.Then(), atom) && a.holdsInEachBranch(part.Else(), atom)
+		}
+		return a.unknownClass(part) || a.check.Contains(a.expand(part), a.expand(atom))
+	})
 }
 
 func (a *Analyzer) missesConditional(wide, narrow types.Type) bool {

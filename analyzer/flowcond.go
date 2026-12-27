@@ -512,7 +512,7 @@ func nonNullMixed(t types.Type) bool {
 }
 
 func (a *Analyzer) mayNameSameClass(l, r types.Type) bool {
-	if !unknownClassString(l) && !unknownClassString(r) || !a.allOf(l, namesClass) || !a.allOf(r, namesClass) {
+	if !unknownClassString(l) && !unknownClassString(r) || !a.allOf(l, a.mayNameClass) || !a.allOf(r, a.mayNameClass) {
 		return false
 	}
 	left, _ := a.classObject(l)
@@ -523,7 +523,14 @@ func (a *Analyzer) mayNameSameClass(l, r types.Type) bool {
 	return !a.check.Disjoint(a.exact(left), a.exact(right))
 }
 
-func namesClass(t types.Type) bool { return stringLike(t) && types.Truthiness(t) != types.AlwaysFalsy }
+// mayNameClass tells whether code may give a class the name. PHP refuses reserved words, also
+// behind a namespace and as an alias, but no other text.
+func (a *Analyzer) mayNameClass(t types.Type) bool {
+	if !stringLike(t) || types.Truthiness(t) == types.AlwaysFalsy {
+		return false
+	}
+	return t.Kind() != types.KindStringLit || !token.IsReservedClassName(lexer.LastSegment(t.Literal()), a.cb.Version())
+}
 
 func constantValue(t types.Type) bool { return literal(t) || t.Kind() == types.KindClassStringLit }
 

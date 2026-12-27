@@ -563,6 +563,7 @@ matcharms.php:33:25 impossible-condition is_string($i) is always false
 matcharms.php:35:31 impossible-condition 'x' is always false
 matcharms.php:35:49 impossible-condition 3 is always false
 matcharms.php:36:10 void-expression-used the result of match ($i) { 1 => nothing(), default => nothing() } is used, but it returns void
+matcharms.php:38:50 impossible-condition 'nope' is always false
 matcharms.php:18:5 unread-variable variable $x is never read
 matcharms.php:19:5 unread-variable variable $x is never read
 matcharms.php:20:5 unread-variable variable $x is never read

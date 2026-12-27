@@ -1,6 +1,7 @@
 package analyzer
 
 import (
+	"maps"
 	"math"
 	"slices"
 	"strings"
@@ -40,6 +41,8 @@ const (
 	lateClassPath          = token.TextStatic + token.TextDoubleColon + token.TextClass
 	typeNameNull           = "NULL"
 	typeNameResource       = "resource"
+	typeNameClosedResource = "resource (closed)"
+	typeNameUnknown        = "unknown type"
 	strictArgument         = 2
 	inArrayNeedle          = "needle"
 	inArrayHaystack        = "haystack"
@@ -1666,6 +1669,8 @@ var typeNames = map[string]func(*types.Arena) types.Type{
 	typeNameNull:     (*types.Arena).Null,
 	typeNameResource: func(a *types.Arena) types.Type { return a.Resource(types.AnyResource) },
 }
+
+var sortedTypeNames = slices.Sorted(maps.Keys(typeNames))
 
 func (a *Analyzer) coalesced(side, other ast.Expr, s *scope) bool {
 	as, assigns := ast.As[ast.Assign](side)

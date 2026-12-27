@@ -3965,8 +3965,7 @@ closuresends.php:65:9 invalid-property-assignment-value property $shared of Clos
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 5:15 enforced mixed $v
 7:18 $v => mixed
-7:10 gettype($v) => string
-7:10 enforced gettype($v)
+7:10 gettype($v) => 'array'|'boolean'|'double'|'integer'|'NULL'|'object'|'resource'|'resource (closed)'|'string'|'unknown type'
 7:5 scope $v: mixed
 11:12 'a' => 'a'
 12:14 $x => 1
@@ -8219,11 +8218,9 @@ enforcedmembers.php:57:5 unread-variable variable $narrowed is never read
 229:5 $after = $x => int|null
 229:5 scope $x: int|null, $held: array{Closure(): void}, $before: 1
 230:18 $before => 1
-230:10 gettype($before) => string
-230:10 enforced gettype($before)
+230:10 gettype($before) => 'integer'
 230:36 $after => int|null
-230:28 gettype($after) => string
-230:28 enforced gettype($after)
+230:28 gettype($after) => 'integer'|'NULL'
 230:45 "\n" => "\n"
 230:5 scope $x: int|null, $held: array{Closure(): void}, $before: 1, $after: int|null
 233:23 enforced int $x
@@ -8313,8 +8310,7 @@ enforcedmembers.php:57:5 unread-variable variable $narrowed is never read
 259:1 scope $argv: non-empty-list<string>, $argc: int<1, max>, $given: int?, $passed: int, $returned: Closure(): mixed
 260:14 $returned => Closure(): mixed
 260:14 $returned() => mixed
-260:6 gettype($returned()) => string
-260:6 enforced gettype($returned())
+260:6 gettype($returned()) => 'array'|'boolean'|'double'|'integer'|'NULL'|'object'|'resource'|'resource (closed)'|'string'|'unknown type'
 260:28 "\n" => "\n"
 260:1 scope $argv: non-empty-list<string>, $argc: int<1, max>, $given: int?, $passed: 'text', $returned: Closure(): mixed
 261:10 1 => 1

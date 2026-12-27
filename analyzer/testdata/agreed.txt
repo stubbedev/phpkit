@@ -2023,6 +2023,14 @@ typelessparams.php:19:5 missing-parameter-type Agreed\Typelessparams\Zz::msg has
 typelessparams.php:19:5 missing-parameter-type Agreed\Typelessparams\Zz::msg has parameter $err with no type
 typelessparams.php:19:5 missing-parameter-type Agreed\Typelessparams\Zz::msg has parameter $template with no type
 typelessparams.php:13:5 unknown-param-tag @param references $i, which is not a parameter
+typenames.php:16:53 impossible-condition 'nope' is always false
+typenames.php:22:10 impossible-condition gettype($i) === 'string' is always false
+typenames.php:23:10 impossible-condition gettype($s) === 'integer' is always false
+typenames.php:24:10 redundant-condition gettype($list) === 'array' is always true
+typenames.php:25:10 impossible-condition gettype($b) === 'null' is always false
+typenames.php:31:10 impossible-condition $class === 'self' is always false
+typenames.php:32:10 impossible-condition $class === 'STATIC' is always false
+typenames.php:33:10 redundant-condition 'int' !== $class is always true
 uncertainnames.php:6:64 invalid-unset property Agreed\Uncertainnames\Open::$t cannot be unset, because a child class may give it hooks
 uncertainnames.php:10:165 impossible-condition $k['w'] is always false
 undeclaredcopies.php:18:9 non-existent-property property Agreed\Undeclaredcopies\Tok::$other does not exist

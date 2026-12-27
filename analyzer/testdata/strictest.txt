@@ -1,3 +1,7 @@
+conditionaloverrides.php:25:5 incompatible-return-type Strictest\ConditionalOverrides\Files::read returns SplFileInfo, which the overridden ($type is class-string<T> ? T : mixed) does not cover
+conditionaloverrides.php:30:5 incompatible-return-type Strictest\ConditionalOverrides\Files::text returns string, which the overridden ($n is int ? string : int) does not cover
+conditionaloverrides.php:35:5 incompatible-return-type Strictest\ConditionalOverrides\Files::maybe returns int|null, which the overridden ($n is int ? string : int)|null does not cover
+conditionaloverrides.php:50:44 non-existent-class class Absent\Node does not exist
 optionalfetches.php:7:66 missing-iterable-value-type Optionalfetches\V::$arr type with no value type in iterable type array
 optionalfetches.php:7:44 unread-property private property Optionalfetches\V::$pr is never read
 optionalfetches.php:34:3 missing-parameter-type Optionalfetches\U::b has parameter $im with no type

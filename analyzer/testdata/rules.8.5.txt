@@ -372,6 +372,7 @@ matcharms.php:33:25 impossible-condition is_string($i) is always false
 matcharms.php:35:31 impossible-condition 'x' is always false
 matcharms.php:35:49 impossible-condition 3 is always false
 matcharms.php:36:10 void-expression-used the result of match ($i) { 1 => nothing(), default => nothing() } is used, but it returns void
+matcharms.php:38:50 impossible-condition 'nope' is always false
 matcharms.php:43:1 generic-enum enum Matches\Generic has a @template tag, but enums cannot be generic
 matcharms.php:52:5 missing-iterable-value-type Matches\Dyn::f has parameter $l with no value type in iterable type array
 matcharms.php:54:16 invalid-constant-name $i names a class constant but is int
