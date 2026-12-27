@@ -80,6 +80,7 @@ var builtinReturns = map[string]builtinReturn{
 	functionStrIReplace:         replacedAt(2, 1),
 	functionPregReplace:         replacedAt(2, 1),
 	functionPregReplaceCallback: replacedAt(2, noReplacement),
+	functionPregFilter:          replacedAt(2, 1),
 	functionSubstrReplace:       replacedAt(0, 1),
 	functionStrtr:               translated,
 	functionConstant:            constantNamed,
@@ -235,6 +236,8 @@ var builtinReturns = map[string]builtinReturn{
 	functionArrayUintersect:       arrayKeptFirst,
 	functionArrayUintersectAssoc:  arrayKeptFirst,
 	functionArrayUintersectUassoc: arrayKeptFirst,
+
+	functionPregReplaceCallbackArray: replacedByEach,
 }
 
 type builtinReturning struct{}
@@ -758,16 +761,23 @@ func replaced(c Call, subjectArg int, replacement types.Type) (types.Type, bool)
 	if len(texts) > 0 {
 		parts = append(parts, ar.String(replacedFlags(ar.Union(texts...), replacement)))
 	}
-	for i := range c.Returns.NumAtoms() {
-		if atom := c.Returns.Atom(i); atom.Kind() == types.KindNull {
-			parts = append(parts, atom)
-			break
-		}
+	if !c.from.allOf(subject, isArray) && c.from.anyOf(c.Returns, isNull) {
+		parts = append(parts, ar.Null())
 	}
 	if len(parts) == 0 {
 		return types.Type{}, false
 	}
 	return ar.Union(parts...), true
+}
+
+// replacedByEach gives null for an array only before PHP 8.0, where no patterns at all
+// were an error.
+func replacedByEach(c Call) (types.Type, bool) {
+	t, ok := replaced(c, 1, types.Type{})
+	if ok && c.from.cb.Version() < token.PHP80 {
+		t = c.Arena.Union(t, c.Arena.Null())
+	}
+	return t, ok
 }
 
 func (c Call) replacement(replaceArg int) types.Type {

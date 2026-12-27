@@ -1561,22 +1561,11 @@ repeatedloops.php:61:20 non-existent-class class Nope\Emoji does not exist
 repeatedloops.php:63:9 unreachable-code code after foreach is unreachable
 repeatedloops.php:75:18 non-existent-class class Nope\Emoji does not exist
 replacedeach.php:6:85 invalid-argument argument $pattern of preg_replace_callback_array expects array<string, callable(array<mixed>): string>, array{'/a/': callable(): string} given
-replacedeach.php:6:50 possibly-invalid-return-statement ReplacedEach\none returns array|string|null, declared string|null
-replacedeach.php:8:57 possibly-invalid-return-statement ReplacedEach\noneClosure returns array|string|null, declared string|null
-replacedeach.php:9:38 possibly-invalid-return-statement ReplacedEach\arrow returns array|string|null, declared string|null
-replacedeach.php:11:51 possibly-invalid-return-statement ReplacedEach\whole returns array|string|null, declared string|null
-replacedeach.php:13:51 possibly-invalid-return-statement ReplacedEach\keyed returns array|string|null, declared string|null
 replacedeach.php:15:88 invalid-argument argument $callback of preg_replace_callback expects callable(array<string>): string, callable(): string given
 replacedeach.php:18:98 invalid-argument argument $pattern of preg_replace_callback_array expects array<string, callable(array<mixed>): string>, array{'/a/': callable(array<string>): string, '/b/': callable(): string} given
-replacedeach.php:18:63 possibly-invalid-return-statement ReplacedEach\both returns array|string|null, declared string|null
 replacedeach.php:20:84 invalid-argument argument $pattern of preg_replace_callback_array expects array<string, callable(array<mixed>): string>, array<string, callable(): string> given
-replacedeach.php:20:49 possibly-invalid-return-statement ReplacedEach\given returns array|string|null, declared string|null
-replacedeach.php:22:54 possibly-invalid-return-statement ReplacedEach\givenWhole returns array|string|null, declared string|null
-replacedeach.php:23:38 possibly-invalid-return-statement ReplacedEach\named returns array|string|null, declared string|null
 replacedeach.php:25:86 invalid-argument argument $pattern of preg_replace_callback_array expects array<string, callable(array<mixed>): string>, array{'/a/': callable(): int} given
-replacedeach.php:25:51 possibly-invalid-return-statement ReplacedEach\other returns array|string|null, declared string|null
 replacedeach.php:27:87 mixed-argument-coercion argument $pattern of preg_replace_callback_array expects array<string, callable(array<mixed>): string>, and nothing shows that array<string, callable> is one
-replacedeach.php:27:52 possibly-invalid-return-statement ReplacedEach\unsigned returns array|string|null, declared string|null
 replacedeach.php:31:51 invalid-argument argument $fs of ReplacedEach\takesEach expects array<string, callable(string, int): bool>, array{a: callable(string): bool} given
 replacedeach.php:33:49 invalid-argument argument $fs of ReplacedEach\takesEach expects array<string, callable(string, int): bool>, array<string, callable(string): bool> given
 replacedeach.php:35:49 invalid-argument argument $fs of ReplacedEach\takesEach expects array<string, callable(string, int): bool>, array<string, callable(string): int> given

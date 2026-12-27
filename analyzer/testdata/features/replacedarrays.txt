@@ -1,0 +1,12 @@
+14:14 [7.4, 8.0] preg_replace('/a/', 'b', $all) => array<string, string>
+15:14 [7.4, 8.0] preg_replace_callback('/a/', $by, $all) => array<string, string>
+16:14 [7.4, 8.0] preg_filter('/a/', 'b', $all) => array<string, string>
+17:14 [8.0] preg_replace_callback_array(['/a/' => $by], $all) => array<string, string>
+17:14 [7.4] preg_replace_callback_array(['/a/' => $by], $all) => array<string, string>|null
+18:14 [7.4, 8.0] preg_replace('/a/', 'b', $either) => array<string, string>|string|null
+19:14 [7.4, 8.0] preg_replace_callback('/a/', $by, $either) => array<string, string>|string|null
+20:14 [7.4, 8.0] preg_filter('/a/', 'b', $either) => array<string, string>|string|null
+21:14 [7.4, 8.0] preg_replace_callback_array(['/a/' => $by], $either) => array<string, string>|string|null
+22:14 [7.4, 8.0] preg_replace('/a/', 'b', $text) => string|null
+23:14 [7.4, 8.0] preg_filter('/a/', 'b', $text) => string|null
+24:14 [7.4, 8.0] preg_replace_callback_array(['/a/' => $by], $text) => string|null
