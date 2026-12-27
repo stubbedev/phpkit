@@ -4625,7 +4625,7 @@ func (a *Analyzer) staticAccessOnOther(kind accessKind, name string, target clas
 	if a.strict&StrictNulls == 0 && !a.allOf(source, isNull) {
 		checked = withoutNull(a.arena, source)
 	}
-	if source.Benevolent() || a.allOf(checked, isString) {
+	if source.Benevolent() || a.allOf(checked, stringLike) {
 		return
 	}
 	classes, scalars := 0, 0
