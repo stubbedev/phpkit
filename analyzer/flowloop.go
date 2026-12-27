@@ -151,7 +151,10 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 		}
 		next = a.rejoin(start, back)
 		if round >= widenAfter {
+			mark := len(a.widenedFrom)
 			a.widen(next, head)
+			a.widenFacts(next, start, a.widenedFrom[mark:])
+			a.widenedFrom = a.widenedFrom[:mark]
 		}
 		final := &a.exits[len(a.exits)-1].final
 		converged := *final || round == maxPasses || a.same(head, next) || !a.rereads.again(reading)
@@ -699,11 +702,52 @@ func (a *Analyzer) widen(next, head *scope) {
 		switch j := head.find(v.name); {
 		case j >= 0:
 			widened := head.vars.at(j).with(v.valued, a.widenedPass)
+			if widened.typ != v.typ {
+				a.widenedFrom = append(a.widenedFrom, *v)
+			}
 			next.vars.edit(i).valued = widened
 		case v.path && !isExclusionKey(v.name):
 			next.vars.remove(i)
 		}
 	}
+}
+
+// widenFacts makes the facts that tell the values of the loop from those before it
+// tell the widened ones, as joining them in another round does.
+func (a *Analyzer) widenFacts(s, start *scope, from []variable) {
+	for _, v := range from {
+		held := s.surely(v.name)
+		if held.IsNil() {
+			continue
+		}
+		was, now := a.gained(v.typ, held, start.surely(v.name))
+		for i := range s.facts {
+			f := &s.facts[i]
+			if f.subject == v.name && !f.guard.IsNil() && types.Equal(f.guard, was) {
+				f.guard = now
+			}
+			switch {
+			case f.variable != v.name || f.typ.IsNil():
+			case types.Equal(f.typ, v.typ):
+				f.typ = held
+			case types.Equal(f.typ, was):
+				f.typ = now
+			}
+		}
+	}
+}
+
+// gained gives what a loop adds to the type a variable has before it, as it was and
+// as it is widened, or nothing if either cannot be told from that type.
+func (a *Analyzer) gained(joined, widened, before types.Type) (was, now types.Type) {
+	if before.IsNil() {
+		return was, now
+	}
+	was, now = a.onlyIn(joined, before), a.onlyIn(widened, before)
+	if was.IsNil() || now.IsNil() || was.Kind() == types.KindNever {
+		return types.Type{}, types.Type{}
+	}
+	return was, now
 }
 
 func (a *Analyzer) widenedPass(before, after types.Type) types.Type {

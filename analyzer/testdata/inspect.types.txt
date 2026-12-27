@@ -10523,19 +10523,19 @@ lambdamade.php:171:25 unread-variable variable $old is never read
 105:13 $i !== 0 => bool
 106:25 $words => non-empty-array<int<0, max>, string>
 106:13 $previous = $words => non-empty-array<int<0, max>, string>
-106:13 scope $words: non-empty-array<int<0, max>, string>, $count: int<1, max>, $i: int<1, max>, $previous: array<int<0, max>, string>|bool?
+106:13 scope $words: non-empty-array<int<0, max>, string>, $count: int<1, max>, $i: int<1, max>, $previous: non-empty-array<int<0, max>, string>?
 106:13 paths $$i < $count: true
-105:23 scope $words: non-empty-array<int<0, max>, string>, $count: int<1, max>, $i: int<1, max>, $previous: array<int<0, max>, string>|bool?
+105:23 scope $words: non-empty-array<int<0, max>, string>, $count: int<1, max>, $i: int<1, max>, $previous: non-empty-array<int<0, max>, string>?
 105:23 paths $$i < $count: true
-105:9 scope $words: array<int<0, max>, string>|false, $count: int<1, max>, $i: int<0, max>, $previous: array<int<0, max>, string>|bool?
+105:9 scope $words: array<int<0, max>, string>|false, $count: int<1, max>, $i: int<0, max>, $previous: non-empty-array<int<0, max>, string>?
 105:9 paths $$i < $count: true
 108:9 $words => array<int<0, max>, string>|false
 108:16 $i => int<0, max>
 108:22 'word' => 'word'
 108:9 $words[$i] = 'word' => 'word'
-108:9 scope $words: array<int<0, max>, string>|false, $count: int<1, max>, $i: int<0, max>, $previous: array<int<0, max>, string>|bool?
+108:9 scope $words: array<int<0, max>, string>|false, $count: int<1, max>, $i: int<0, max>, $previous: non-empty-array<int<0, max>, string>?
 108:9 paths $$i < $count: true
-104:37 scope $words: array<int<0, max>, string>|false, $count: int<1, max>, $i: int<0, max>, $previous: array<int<0, max>, string>|bool?
+104:37 scope $words: array<int<0, max>, string>|false, $count: int<1, max>, $i: int<0, max>, $previous: non-empty-array<int<0, max>, string>?
 104:37 paths $$i < $count: true
 104:5 scope $words: list<string>|false, $count: int
 113:45 enforced ?int $count
@@ -22817,6 +22817,45 @@ untypedreferences.php:19:15 invalid-argument argument $filled of fillTyped expec
 103:40 $texts => array<string, int|list<int>>
 103:12 [$nested, $shape, $unknown, $texts] => array{array<string, 'more'|list<'more'|null>|null>, array{a: 1.5, b: array{c: 1.5, d?: 1.5}}, array<string, mixed>, array<string, int|list<int>>}
 103:5 scope $nested: array<string, 'more'|list<'more'|null>|null>, $shape: array{a: 1.5, b: array{c: 1.5, d?: 1.5}}, $unknown: array<string, mixed>, $texts: array<string, int|list<int>>
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+11:13 [] => array{}
+11:5 $rows = [] => array{}
+11:5 scope $names: list<string>
+12:14 null => null
+12:5 $first = null => null
+12:5 scope $names: list<string>, $rows: array{}
+13:14 $names => list<string>
+14:13 $first => string|null
+14:24 null => null
+14:13 $first === null => bool
+15:22 $name => string
+15:13 $first = $name => string
+15:13 scope $names: non-empty-list<string>, $rows: array{}, $first: null, $name: string
+14:30 scope $names: non-empty-list<string>, $rows: array{}, $first: null, $name: string
+14:9 scope $names: non-empty-list<string>, $rows: list<array{string, string}>, $first: string|null, $name: string
+17:9 $rows => list<array{string, string}>
+17:20 $first => string
+17:28 $name => string
+17:19 [$first, $name] => array{string, string}
+17:9 $rows[] = [$first, $name] => array{string, string}
+17:9 scope $names: non-empty-list<string>, $rows: list<array{string, string}>, $first: string, $name: string
+13:31 scope $names: non-empty-list<string>, $rows: list<array{string, string}>, $first: string|null, $name: string
+13:5 scope $names: list<string>, $rows: array{}, $first: null
+20:12 $rows => list<array{string, string}>
+20:5 scope $names: list<string>, $rows: list<array{string, string}>, $first: string|null, $name: string?
+26:28 'a' => 'a'
+26:33 'b' => 'b'
+26:38 'c' => 'c'
+26:43 'd' => 'd'
+26:48 'e' => 'e'
+26:53 'f' => 'f'
+26:58 'g' => 'g'
+26:63 'h' => 'h'
+26:68 'i' => 'i'
+26:73 'j' => 'j'
+26:27 ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j'] => array{'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j'}
+26:12 besideTheFirst(['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j']) => list<array{string, string}>
+26:5 scope 
 2:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 7:45 1 => 1
 7:38 scope $this: $this(WrappedIterators\Counts)

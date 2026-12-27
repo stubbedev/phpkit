@@ -102,6 +102,7 @@ type Analyzer struct {
 	overwritten     []overwritten
 	learned         []fact
 	guards          []guard
+	widenedFrom     []variable
 	listed          factList
 	cascade         cascade
 	declared        []written
