@@ -139,7 +139,7 @@ func (a *Analyzer) assertedMember(on types.Type, x access) (held types.Type, dec
 		_, magic := k.Method(token.TextGet)
 		return types.Type{}, magic
 	}
-	return look.Type(a.arena), true
+	return a.propertyType(k, look, on), true
 }
 
 func (a *Analyzer) assertsOutsideFunctions(k codex.Class, decl symbols.ClassDecl) {

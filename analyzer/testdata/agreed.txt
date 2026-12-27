@@ -177,6 +177,7 @@ arraysorobjects.php:26:1 missing-parameter-type Agreed\Arraysorobjects\d has par
 arraysorobjects.php:26:62 invalid-method-call method zip() called on object|string
 arraysorobjects.php:26:116 invalid-method-call method zip() called on class-string|object
 askedusers.php:10:80 unreachable-code code after if is unreachable
+assertnullable.php:30:5 redundant-assert-tag @phpstan-assert-if-true for $this->never tells nothing new: the type is already non-empty-string
 assignedcalls.php:7:39 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string|null given
 assignedcalls.php:7:74 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string|null given
 assignedcalls.php:10:37 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string|null given
