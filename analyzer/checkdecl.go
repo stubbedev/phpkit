@@ -732,7 +732,7 @@ func (a *Analyzer) compatible(k codex.Class, look codex.Lookup, ak codex.Class, 
 		return
 	}
 	for i := range min(m.NumParams(), p.NumParams()) {
-		child, inherited := a.memberParamType(look, i), a.inContext(k, ak, a.memberParamType(parent, i))
+		child, inherited := a.acceptedParamType(look, i), a.inContext(k, ak, a.acceptedParamType(parent, i))
 		if m.Param(i).DocType().IsNil() && p.Origin() == codex.PseudoMethod && !m.Param(i).Native().IsNil() {
 			child = look.InClass(a.arena, m.Param(i).Native())
 		}
@@ -743,6 +743,12 @@ func (a *Analyzer) compatible(k codex.Class, look codex.Lookup, ak codex.Class, 
 			a.report(Issue{Code: IncompatibleParameterType, Span: a.parameterSpan(m, i, head), subject: subject, name: m.Param(i).Name(), types: [2]types.Type{child, inherited}})
 		}
 	}
+}
+
+// acceptedParamType is what a parameter takes where it widens the native type and leaves the
+// doc type to the method it overrides.
+func (a *Analyzer) acceptedParamType(look codex.Lookup, i int) types.Type {
+	return a.describedParam(look.InClass(a.arena, look.Member().Param(i).Native()), a.memberParamType(look, i))
 }
 
 func (a *Analyzer) parameterSpan(m codex.Member, i int, head ast.Span) ast.Span {
