@@ -3,5 +3,3 @@ methods methods 0 -
 privates methods 0 -
 results methods 1 -
 returns names 1 "chunks pairs variables"
-routes types 1 "pairs types"
-pairsofliterals parts 0 -

@@ -30,7 +30,7 @@ const (
 	mostShapes   = 64
 	mostItems    = 4
 	mostValues   = 40
-	kindsDrawn   = 12
+	kindsDrawn   = 14
 
 	namedAtoms       = "classes"
 	classStringAtoms = "class strings"
@@ -157,6 +157,10 @@ func (d drawing) value(nested bool) types.Type {
 	case 4:
 		return d.a.String(0)
 	case 5:
+		return d.a.Callable(types.CallableSpec{Signature: true, Return: d.a.IntLit(int64(d.IntN(d.values)))})
+	case 6:
+		return d.a.Callable(types.CallableSpec{})
+	case 7:
 		if !nested {
 			return d.a.Shape(types.ShapeSpec{Items: []types.Type{d.a.ShapeItem(d.a.IntLit(0), d.value(true), false)}, List: true})
 		}
@@ -175,8 +179,9 @@ func (d drawing) shape(items, step int) types.Type {
 }
 
 func TestRandomShapesJoinAlikeBesideManyAtoms(t *testing.T) {
-	for seed := range uint64(randomUnions) {
+	for seed := range uint64(2 * randomUnions) {
 		a := types.NewArena()
+		a.KeepSignatures(seed%2 == 1)
 		r := rand.New(rand.NewPCG(seed, seed))
 		d := drawing{Rand: r, a: a, values: 1 + r.IntN(mostValues)}
 		items, step := 1+r.IntN(mostItems), 1+r.IntN(2)

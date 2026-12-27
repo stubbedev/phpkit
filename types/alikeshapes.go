@@ -17,7 +17,7 @@ type alikeShapes struct {
 // places of those it added. Added singly, each of them joins all that the item held
 // before anew.
 func (a *Arena) joinAlikeShapes(j joining, ts []Type, held int) []int {
-	if a.signed || a.exact || j.emptyShape || !a.manyNested(ts) {
+	if a.exact || j.emptyShape || !a.manyNested(ts) {
 		return nil
 	}
 	alike := map[uint64]int{}

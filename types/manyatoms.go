@@ -212,7 +212,7 @@ func (v *joinedValues) takes(a *Arena, j joining, x Type) bool {
 }
 
 func (v *joinedValues) takesShape(a *Arena, j joining, x Type) bool {
-	if a.signed || j.emptyShape || v.present&meets[KindShape] != 0 {
+	if j.emptyShape || v.present&meets[KindShape] != 0 {
 		return false
 	}
 	for again := true; again; {
