@@ -35,6 +35,8 @@ const (
 	readingsProject      = "readings"
 	unloadedProject      = "unloaded"
 	undeclaredSupplied   = "undeclaredsupplied"
+	undeclaredAccepted   = "undeclaredaccepted"
+	lineUndeclaredLevel  = "level %d"
 	suppliedFile         = "supplied/Filler.php"
 	suppliedClass        = `Undeclared\Supplied\Filler`
 	errLoaded            = "%s is loaded, but no body of it can be inferred from"
@@ -80,6 +82,20 @@ func TestUndeclared(t *testing.T) {
 			golden.Check(t, filepath.Join(testdata, project+goldenExt), strings.Join(lines, token.TextNewline))
 		})
 	}
+}
+
+// A call that takes an unknown value tells what it is. What the call before was not
+// reported for is not reported for the next one.
+func TestUndeclaredAccepted(t *testing.T) {
+	project := filepath.Join(testdata, undeclaredAccepted)
+	cb, files := codextest.Load(t, project)
+	var lines []string
+	for level := analyzer.MaxLevel - 3; level <= analyzer.MaxLevel; level++ {
+		cfg := inferring(codextest.Loader(t, files))
+		cfg.Strict = analyzer.Configure(level).Strict
+		lines = append(append(lines, fmt.Sprintf(lineUndeclaredLevel, level)), issueLines(t, analyzer.New(cb, cfg), files)...)
+	}
+	golden.Check(t, project+goldenExt, strings.Join(lines, token.TextNewline))
 }
 
 // What a class takes by reference counts before anything asked for the class.

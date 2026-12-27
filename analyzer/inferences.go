@@ -212,10 +212,14 @@ func (a *Analyzer) inferences() *inferences {
 	return a.inferred.shared
 }
 
-// inferredStrictly is as strict as can be. Only StrictCallees is left to who asks, as it
-// forgets types in code that is right nearly always.
+// askersStrictness is left to who asks for an inference: StrictCallees forgets types in code
+// that is right nearly always, and whether an unknown value is reported tells how sure what is
+// inferred of it is taken to be.
+const askersStrictness = StrictCallees | StrictMixed | StrictImplicitMixed
+
+// inferredStrictly is as strict as can be, but for what is left to who asks.
 func (a *Analyzer) inferredStrictly() Strictness {
-	return everyStrictness&^StrictCallees | a.strict&StrictCallees
+	return everyStrictness&^askersStrictness | a.strict&askersStrictness
 }
 
 // inferrer makes an analyzer that infers the same for all that share inferences. It reports

@@ -113,7 +113,8 @@ func (a *Analyzer) paramNative(d declared, p codex.Param) types.Type {
 // provenByCoercion leaves an unknown value unknown when the parameter type leaves open what
 // is in it, as a mixed item or member would be reported where nothing is known to be wrong.
 // Without strict types a string parameter also takes the objects of some builtin classes that
-// no type tells from others.
+// no type tells from others. What is not reported for the unknown value is not reported for
+// the values taken of it either.
 func (a *Analyzer) provenByCoercion(native types.Type, builtin bool, held *variable) (refinement, bool) {
 	switch {
 	case isUnknown(native) || a.anyOf(native, isTemplate):
@@ -130,6 +131,9 @@ func (a *Analyzer) provenByCoercion(native types.Type, builtin bool, held *varia
 		return refinement{}, false
 	}
 	narrowed := a.check.Intersect(a.arena, held.typ, taken)
+	if a.uncheckedMixed(held.typ) {
+		taken = a.arena.Benevolent(taken)
+	}
 	return refinement{to: taken, exact: true}, narrowed.Kind() != types.KindNever && !types.Equal(narrowed, held.typ) && !a.aliased(held.name)
 }
 
