@@ -32,12 +32,14 @@ func (v *variable) is(sort variableSort) bool {
 	case pathVariable:
 		return v.path
 	case markedVariable:
-		return strings.HasPrefix(v.name, token.TextNamespaceSeparator)
+		return isMarked(v.name)
 	case linkedVariable:
 		return v.links != noLinks
 	}
 	return true
 }
+
+func isMarked(name string) bool { return strings.HasPrefix(name, token.TextNamespaceSeparator) }
 
 // variableChunk holds the variables of a run of numbers. Scopes share one until
 // either writes to it. Joining the chunk it is joined with into it once more
@@ -381,12 +383,39 @@ func (x *variables) readBy(key string, kept *keptItems, visit func(at int, v *va
 	}
 	held := x.heldPath(visit)
 	x.names.mentions.each(x.names.mentions.of(place), held)
+	x.names.marks.each(x.names.marks.of(place), held)
 	if kept == nil {
 		x.names.items.each(x.names.items.of(place), held)
 		return
 	}
 	for _, offset := range kept.written {
 		x.names.spellings(kept.container, offset, held)
+	}
+}
+
+// under gives the paths that start with a key, and others.
+func (x *variables) under(key string, visit func(at int, v *variable)) {
+	place, ok := x.placeRead(key)
+	if !ok {
+		x.eachPath(visit)
+		return
+	}
+	held := x.heldPath(visit)
+	x.names.mentions.each(x.names.mentions.of(place), held)
+	x.names.items.each(x.names.items.of(place), held)
+}
+
+// marking gives the marked paths that read a key, and others.
+func (x *variables) marking(key string, visit func(at int, v *variable)) {
+	if x.count(markedVariable) == 0 {
+		return
+	}
+	if place, ok := x.placeRead(key); ok {
+		x.names.marks.each(x.names.marks.of(place), x.heldPath(visit))
+		return
+	}
+	for i, v := range x.of(markedVariable) {
+		visit(i, v)
 	}
 }
 

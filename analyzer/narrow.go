@@ -2588,7 +2588,7 @@ func (a *Analyzer) keepThis(s, from *scope) {
 }
 
 func (s *scope) copyMethodGuards(from *scope, object, to string) {
-	from.vars.readBy(object, nil, func(_ int, v *variable) {
+	from.vars.under(object, func(_ int, v *variable) {
 		if rest, under := strings.CutPrefix(v.name, object); under && guardsMethodOf(rest) {
 			s.narrowPath(to+rest, valued{})
 		}
@@ -2596,7 +2596,7 @@ func (s *scope) copyMethodGuards(from *scope, object, to string) {
 }
 
 func (a *Analyzer) copyUndeclared(s *scope, object, to string, taken types.Type) {
-	s.vars.readBy(object, nil, func(_ int, v *variable) {
+	s.vars.under(object, func(_ int, v *variable) {
 		if v.maybe || !strings.HasPrefix(v.name, object) {
 			return
 		}

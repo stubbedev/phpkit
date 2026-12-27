@@ -31,7 +31,11 @@ func (t aliasTrust) through(next aliasTrust) aliasTrust {
 
 func (t aliasTrust) doubtful() bool { return t.partly || t.apart }
 
+// keepsTrust tells whether going through more aliases of the same trust loses none of it.
+func (t aliasTrust) keepsTrust() bool { return t.through(t) == t }
+
 type objectAlias struct {
+	at    int
 	name  string
 	side  string
 	other string
@@ -69,20 +73,41 @@ func (e objectAlias) across(side string) (string, bool) {
 
 func (s *scope) pushAliases() []objectAlias {
 	mark := len(s.aliases.edges)
-	for _, v := range s.vars.of(markedVariable) {
-		rest, ok := strings.CutPrefix(v.name, objectAliasPrefix)
-		if !ok {
-			continue
-		}
-		x, y, _ := strings.Cut(rest, objectAliasSeparator)
-		s.aliases.edges = append(s.aliases.edges, objectAlias{
-			name:       v.name,
-			side:       strings.TrimPrefix(x, token.TextVariablePrefix),
-			other:      strings.TrimPrefix(y, token.TextVariablePrefix),
-			aliasTrust: aliasTrustOf(*v),
-		})
+	for i, v := range s.vars.of(markedVariable) {
+		s.pushAlias(i, v)
 	}
 	return s.aliases.edges[mark:]
+}
+
+func (s *scope) pushAlias(at int, v *variable) {
+	rest, ok := strings.CutPrefix(v.name, objectAliasPrefix)
+	if !ok {
+		return
+	}
+	x, y, _ := strings.Cut(rest, objectAliasSeparator)
+	s.aliases.edges = append(s.aliases.edges, objectAlias{
+		at:         at,
+		name:       v.name,
+		side:       strings.TrimPrefix(x, token.TextVariablePrefix),
+		other:      strings.TrimPrefix(y, token.TextVariablePrefix),
+		aliasTrust: aliasTrustOf(*v),
+	})
+}
+
+// pushAliasesAround gives the aliases that name the variable a key starts with,
+// which are all that replacing the key can break or go through.
+func (s *scope) pushAliasesAround(key string) []objectAlias {
+	root := labelEnd(key, 0)
+	if root == 0 || root < len(key) && !strings.HasPrefix(key[root:], pathSeparator) && key[root] != token.CharLeftBracket {
+		return s.pushAliases()
+	}
+	mark := len(s.aliases.edges)
+	s.vars.marking(key[:root], s.pushAlias)
+	edges := s.aliases.edges[mark:]
+	slices.SortFunc(edges, func(x, y objectAlias) int { return x.at - y.at })
+	edges = slices.CompactFunc(edges, func(x, y objectAlias) bool { return x.at == y.at })
+	s.aliases.edges = s.aliases.edges[:mark+len(edges)]
+	return edges
 }
 
 func (s *scope) popAliases(edges []objectAlias) { s.aliases.edges = popped(s.aliases.edges, edges) }
@@ -256,6 +281,9 @@ type brokenAlias struct {
 	survivor aliasedObject
 }
 
+// reconnectObjects links what the changed keys were an alias of to one of them:
+// to the last of those that serve alike, as code that assigns one after another
+// comes to it last.
 func (s *scope) reconnectObjects(edges []objectAlias, changed func(side string) bool) {
 	var brokenBuf [aliasBuffer]brokenAlias
 	broken := brokenBuf[:0]
@@ -283,6 +311,13 @@ func (s *scope) reconnectObjects(edges []objectAlias, changed func(side string) 
 		if changed(representative.key) {
 			continue
 		}
+		if representative.keepsTrust() {
+			for _, other := range broken[i:] {
+				if sameSide(other) && other.survivor.aliasTrust == representative.aliasTrust {
+					representative = other.survivor
+				}
+			}
+		}
 		for _, other := range broken[i:] {
 			if sameSide(other) {
 				s.linkObjects(other.survivor.key, representative.key, other.survivor.through(representative.aliasTrust))
@@ -298,7 +333,7 @@ func replacedBy(keys []string) func(side string) bool {
 }
 
 func (s *scope) replacing(key string, replace func()) {
-	edges := s.pushAliases()
+	edges := s.pushAliasesAround(key)
 	replace()
 	if len(edges) > 0 {
 		s.reconnectObjects(edges, replacedBy([]string{key}))

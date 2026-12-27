@@ -160,6 +160,7 @@ type nameTable struct {
 	indexed  int
 	places   numbering
 	mentions numberLists
+	marks    numberLists
 	items    numberLists
 	calls    numberLists
 	sources  numberLists
@@ -175,6 +176,7 @@ func (t *nameTable) reset() {
 	t.numbering.reset()
 	t.places.reset()
 	t.mentions.reset()
+	t.marks.reset()
 	t.items.reset()
 	t.calls.reset()
 	t.sources.reset()
@@ -189,9 +191,9 @@ func (t *nameTable) labelledKey(label, path string) []byte {
 	return t.key
 }
 
-// place gives the number of the place a key reads, after which mentions and
-// items hold the names that read it, and calls those with a call behind it. It
-// is not ok for a key without a place.
+// place gives the number of the place a key reads, after which mentions, items
+// and marks, which are of marked names, hold the names that read it, and calls
+// those with a call behind it. It is not ok for a key without a place.
 func (t *nameTable) place(key string) (int, bool) {
 	read, ok := readPlace(key)
 	if !ok {
@@ -213,6 +215,8 @@ func (t *nameTable) index() {
 			at := t.places.number(place)
 			if _, item := itemOffset(name, place); item {
 				t.items.add(at, t.indexed)
+			} else if isMarked(name) {
+				t.marks.add(at, t.indexed)
 			} else {
 				t.mentions.add(at, t.indexed)
 			}
