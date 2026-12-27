@@ -18,6 +18,8 @@ type evaluation struct {
 	undeclared bool
 }
 
+type yielded struct{ key, value types.Type }
+
 type flow struct {
 	doubts       bool
 	evaluated    []evaluation
@@ -49,6 +51,7 @@ type flow struct {
 	uses         []variableUse
 	aliases      uint32
 	returned     []types.Type
+	yielded      []yielded
 	overflown    overflow
 	doubtful     bool
 	mixed        mixedAssignments
@@ -529,7 +532,7 @@ func (a *Analyzer) walkBody(body ast.Block, s *scope) {
 		result := a.inferredReturn(ends)
 		a.flow.mixedResult = a.whollyMixed(result)
 		if a.generator() {
-			result = a.generatorOf(a.fn.generated, result)
+			result = a.generatorOf(result)
 		}
 		a.flow.result = certain(result).overflowing(a.flow.overflown).doubting(a.flow.doubtful)
 		if a.inClosure() {
@@ -892,8 +895,16 @@ func (a *Analyzer) bufferDelta(e ast.Expr) (int64, bool) {
 }
 
 func (a *Analyzer) generate(key, value types.Type) {
-	a.fn.generated[0] = a.arena.Union(a.fn.generated[0], key)
-	a.fn.generated[1] = a.arena.Union(a.fn.generated[1], value)
+	a.flow.yielded = append(a.flow.yielded, yielded{key: key, value: value})
+}
+
+func (a *Analyzer) joinedYields(part func(yielded) types.Type) types.Type {
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	for _, y := range a.flow.yielded[a.fn.yieldedFrom:] {
+		a.typeBuf = append(a.typeBuf, part(y))
+	}
+	return a.arena.Union(a.typeBuf[mark:]...)
 }
 
 func (a *Analyzer) yieldedPart(e ast.Expr, t types.Type, absent func(*types.Arena) types.Type) types.Type {
@@ -924,6 +935,8 @@ func (a *Analyzer) generatorPart(t types.Type, part int) types.Type {
 	return a.arena.Union(a.typeBuf[mark:]...)
 }
 
-func (a *Analyzer) generatorOf(generated [2]types.Type, returned types.Type) types.Type {
-	return a.arena.Named(token.TextGenerator, types.Exact, a.orMixed(generated[0]), a.orMixed(generated[1]), a.arena.Mixed(types.MixedAny), a.orMixed(returned))
+func (a *Analyzer) generatorOf(returned types.Type) types.Type {
+	key := a.joinedYields(func(y yielded) types.Type { return y.key })
+	value := a.joinedYields(func(y yielded) types.Type { return y.value })
+	return a.arena.Named(token.TextGenerator, types.Exact, a.orMixed(key), a.orMixed(value), a.arena.Mixed(types.MixedAny), a.orMixed(returned))
 }

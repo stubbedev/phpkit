@@ -255,7 +255,7 @@ type function struct {
 	static       bool
 	pure         bool
 	yields       [2]types.Type
-	generated    [2]types.Type
+	yieldedFrom  int
 	returns      types.Type
 	declared     types.Type
 	sentReturn   types.Type
@@ -1122,7 +1122,7 @@ func (a *Analyzer) ownStatics(t types.Type) types.Type {
 
 func (a *Analyzer) body(f function, body ast.Block, s *scope) {
 	outer := a.fn
-	f.body, f.generator, f.exits, f.declared, f.yields, f.generated, f.gotos, f.back, f.statics, f.closures, f.captured, f.capturedByReference, f.capturedKnown = body, generatorUnknown, len(a.exits), types.Type{}, [2]types.Type{}, [2]types.Type{}, nil, nil, nil, nil, nil, nil, false
+	f.body, f.generator, f.exits, f.declared, f.yields, f.yieldedFrom, f.gotos, f.back, f.statics, f.closures, f.captured, f.capturedByReference, f.capturedKnown = body, generatorUnknown, len(a.exits), types.Type{}, [2]types.Type{}, len(a.flow.yielded), nil, nil, nil, nil, nil, nil, false
 	a.fn = f
 	if !f.closure {
 		frame := a.templates
@@ -1143,6 +1143,7 @@ func (a *Analyzer) body(f function, body ast.Block, s *scope) {
 	statement, voided, finallies := a.flow.statement, a.flow.voided, a.flow.finallies
 	a.flow.finallies = 0
 	a.walkBody(body, s)
+	a.flow.yielded = a.flow.yielded[:f.yieldedFrom]
 	a.fn, a.flow.statement, a.flow.voided, a.flow.finallies = outer, statement, voided, finallies
 }
 

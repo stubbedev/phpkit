@@ -62,3 +62,4 @@ objectloops `<?php function f(object $o): int { $x = 0; /* repeated */ return $x
 items `<?php function f(): array { return [/* repeated */]; }` `@,` evaluations 1 -
 armsofcases `<?php enum E { /* repeated */ function f(): int { return match ($this) { /* repeated */ }; } }` `case C@;/* repeated */self::C@ => @,` evaluations 1 -
 routes `<?php return [/* repeated */];` `'/r@' => [[['_route' => 'r@', '_controller' => 'C@::m'], null, ['GET' => 0], null, false, false, null]],` types 1 -
+yields `<?php $f = function () { /* repeated */ };` `yield 'k@' => ['i@', @];` types 1 -

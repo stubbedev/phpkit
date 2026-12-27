@@ -3522,7 +3522,7 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 	base := a.flow.base
 	a.flow.base = a.covering()
 	enclosing := a.fn
-	a.fn.returns, a.fn.declared, a.fn.yields, a.fn.generated = returns, types.Type{}, [2]types.Type{}, [2]types.Type{}
+	a.fn.returns, a.fn.declared, a.fn.yields, a.fn.yieldedFrom = returns, types.Type{}, [2]types.Type{}, len(a.flow.yielded)
 	a.fn.head.returns = a.lambdaReturnSpan(f.ReturnType(), head, f.Span())
 	a.fn.templates = head.templates
 	leaveGiven := a.arrowParametersGiven(f, inner)
@@ -3533,7 +3533,7 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 	returned := a.after(f.Body(), inferred)
 	a.endDiscard(unused)
 	if generates(f.Node()) == generatorYes {
-		inferred = a.generatorOf(a.fn.generated, a.arena.Void())
+		inferred = a.generatorOf(a.arena.Void())
 	} else if !returns.IsNil() && inferred.Kind() != types.KindNever {
 		if !native.IsNil() {
 			a.tooWideLambda(native, returned, f.Span())
@@ -3546,7 +3546,8 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 	if !documented {
 		returns = a.lambdaReturn(returns, inferred)
 	}
-	a.fn.returns, a.fn.declared, a.fn.yields, a.fn.generated, a.fn.head, a.fn.templates = enclosing.returns, enclosing.declared, enclosing.yields, enclosing.generated, enclosing.head, enclosing.templates
+	a.flow.yielded = a.flow.yielded[:a.fn.yieldedFrom]
+	a.fn.returns, a.fn.declared, a.fn.yields, a.fn.yieldedFrom, a.fn.head, a.fn.templates = enclosing.returns, enclosing.declared, enclosing.yields, enclosing.yieldedFrom, enclosing.head, enclosing.templates
 	a.flow.base = base
 	a.closeThrows(throws)
 	purity := a.leaveLambda(outer, f.Params(), f.Body().Node())
