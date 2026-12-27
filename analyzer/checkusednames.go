@@ -19,6 +19,7 @@ const (
 	msgBuiltinConstant   = "PHP has a constant %s, so it cannot be declared"
 	msgCustomAssert      = "assert() cannot be declared, because PHP compiles calls of it specially"
 	msgCustomAutoload    = "__autoload() cannot be declared, because PHP no longer calls it: use spl_autoload_register()"
+	msgConstantKept      = "constant %s is already defined, so PHP warns and keeps its first value"
 	msgDuplicateFunction = "function %s is already declared in this file"
 	msgNameInUse         = "%s cannot be declared, because the name is already in use"
 	msgImportInUse       = "%s cannot be imported, because the name is already in use"
@@ -26,7 +27,7 @@ const (
 
 const classAliasName = 1
 
-var usedNameCodes = codes(DuplicateDeclaration, DuplicateFunction)
+var usedNameCodes = codes(DuplicateDeclaration, DuplicateFunction, RefusedByPHP)
 
 type nameSpace uint8
 
@@ -337,9 +338,11 @@ func (a *Analyzer) repeatedNames(scope nameScope) {
 
 func (a *Analyzer) repeatedName(u, earlier usedName) bool {
 	switch {
+	case u.space == constNames && !u.origin.imports() && !earlier.origin.imports():
+		a.breach(RefusedByPHP, u.at, msgConstantKept, u.name)
 	case u.origin.imports() && earlier.origin.imports(), u.origin == nameImported && earlier.origin == nameDeclared:
 		a.breach(DuplicateDeclaration, u.at, msgImportInUse, u.name)
-	case u.origin.imports(), earlier.origin == nameOwnImport, earlier.origin == nameNested, u.origin == nameNested && earlier.origin == nameDeclared, u.space == constNames && earlier.origin == nameDeclared:
+	case u.origin.imports(), earlier.origin == nameOwnImport, earlier.origin == nameNested, u.origin == nameNested && earlier.origin == nameDeclared:
 		return false
 	case u.space == functionNames && earlier.origin == nameDeclared:
 		a.breach(DuplicateFunction, u.at, msgDuplicateFunction, u.name)

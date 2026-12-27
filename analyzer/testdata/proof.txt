@@ -1539,6 +1539,9 @@ refusedvalues.php:21:49 unproven-call nothing shows that mb_encode_mimeheader ac
 refusedvalues.php:21:49 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 refusedvalues.php:22:73 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 refusedvalues.php:23:42 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+repeatedconstants.php:7:19 refused-by-php constant IN_ONE is already defined, so PHP warns and keeps its first value
+repeatedconstants.php:6:7 refused-by-php constant TWICE is already defined, so PHP warns and keeps its first value
+repeatedconstants.php:13:7 refused-by-php constant TWICE is already defined, so PHP warns and keeps its first value
 repeatedgenerators.php:19:119 missing-throws-docblock RepeatedGenerators\appendedTwice can throw Exception, which it does not declare
 repeatedgenerators.php:20:138 missing-throws-docblock RepeatedGenerators\appendedInLoop can throw Exception, which it does not declare
 repeatedgenerators.php:21:145 missing-throws-docblock RepeatedGenerators\secondLoop can throw Exception, which it does not declare
