@@ -55,7 +55,7 @@ func (a *Analyzer) runsForeign(d declared, args []argument) bool {
 	case a.standsForOthers(d):
 		return true
 	case a.cb.Builtin(file):
-		return a.fn.foreign && !a.testsType(d.member) && !a.holdNoObjects(d, args, false) || !a.keepsState(d, args)
+		return a.fn.foreign && !a.testsType(d.member) && !a.holdNoObjects(d, args, false) || !a.keepsState(d, args) || a.callbackConverts(d, args)
 	case d.member.Flags()&symbols.Abstract != 0, d.kind != FunctionCall && !d.receiver.Instance() && !runsExactly(d):
 		pure, _ := a.purityOf(d.member, d.class)
 		return !pure
@@ -172,6 +172,50 @@ func (a *Analyzer) needsPlain(t types.Type) {
 // method if the value is an object.
 func (a *Analyzer) needsArray(t types.Type) {
 	a.foreign.ran = a.foreign.ran || a.fn.foreign && (t.IsNil() || !a.allOf(t, cannotHoldObject))
+}
+
+// unaskedMethods are those that PHP may call itself where a function does something to a value.
+var unaskedMethods = [...]string{
+	token.TextToString, functionCount, methodGetIterator, methodCurrent, methodOffsetExists, methodOffsetGet,
+	methodJSONSerialize, token.TextSerializeMethod, token.TextDebugInfo, token.TextGet, token.TextIssetMethod, token.TextCloneMethod,
+}
+
+// callbackConverts tells whether a builtin function is given the name of a function together
+// with objects of which that function may make PHP call a method.
+func (a *Analyzer) callbackConverts(d declared, args []argument) bool {
+	for i, arg := range args {
+		p, ok := memberParam(d.member, i, arg.name)
+		if !ok || !a.anyOf(a.arena.Import(p.Type()), isCallable) || !a.anyOf(arg.typ, a.mayConvert) {
+			continue
+		}
+		for j, given := range args {
+			if j != i && a.runsUnasked(given.typ) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func (a *Analyzer) mayConvert(callback types.Type) bool {
+	fn, ok := a.functionBehind(callback)
+	return ok && (!a.cb.Builtin(fn.File()) || !a.testsType(fn))
+}
+
+// runsUnasked tells whether a value may be or hold an object with a method that PHP calls
+// itself.
+func (a *Analyzer) runsUnasked(t types.Type) bool {
+	runs := false
+	for depth := 0; depth <= deepestLeaves && !t.IsNil() && !runs; depth++ {
+		runs = a.anyUnnamedObject(t)
+		for _, method := range unaskedMethods {
+			a.eachDeclared(t, method, func(d declared) {
+				runs = runs || !a.cb.Builtin(d.member.File()) || a.standsForOthers(d)
+			})
+		}
+		t = a.itemTypes(t)
+	}
+	return runs
 }
 
 // unnamedObject tells whether a value may be an object of a class that is not known.

@@ -2444,10 +2444,11 @@ func (a *Analyzer) call(c ast.Call, s *scope) types.Type {
 		a.deprecatedCallback(callable, c.Span())
 		if a.allOf(callable, a.functionName) {
 			defer a.leaveCallee(a.enterCallee(c.ID()))
-			a.namedRan(callable, args, s)
+			a.namedRan(callable, args, c.Span(), s)
 			return a.calledByName(callable, args, c.Span())
 		}
 		lambda := a.lambdaCalled(c.Callee(), s)
+		a.namedRan(callable, args, c.Span(), s)
 		a.outsideCalled(callable, s)
 		a.callableWritten(c.Callee(), callable, s)
 		a.referencesLent(declared{}, args, s)
@@ -2679,12 +2680,12 @@ func (a *Analyzer) piped(b ast.Binary, s *scope) types.Type {
 	a.pipedByRef(callable, b.Right().Span())
 	a.valueThrows(callable, args, b.Span())
 	if a.allOf(callable, a.functionName) {
-		a.namedRan(callable, args, s)
+		a.namedRan(callable, args, b.Span(), s)
 		return a.calledByName(callable, args, b.Span())
 	}
 	if fn, ok := a.originFunction(callable); ok {
 		a.resultUse(b.Expr(), declared{member: fn, name: fn.Name()})
-		a.codeRan(declared{member: fn, name: fn.Name(), kind: FunctionCall, ok: true}, args, s)
+		a.namedRan(callable, args, b.Span(), s)
 		return a.invokeFunction(fn, a.memberParams(fn), args, b.Span())
 	}
 	a.outsideCalled(callable, s)

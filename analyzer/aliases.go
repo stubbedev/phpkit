@@ -483,13 +483,24 @@ func (a *Analyzer) namesPureCallback(t types.Type) bool {
 	return !conditional(fn)
 }
 
-// namedRan lets the functions that a callable names change what they can reach.
-func (a *Analyzer) namedRan(callable types.Type, args []argument, s *scope) {
-	for name := range callable.Atoms() {
-		if fn, ok := a.functionSeen(name.Literal()); ok {
-			a.codeRan(declared{member: fn, name: fn.Name(), kind: FunctionCall, ok: true}, args, s)
+// namedRan lets the functions that a callable names, and what they convert, change what they
+// can reach.
+func (a *Analyzer) namedRan(callable types.Type, args []argument, at ast.Span, s *scope) {
+	for atom := range callable.Atoms() {
+		if fn, ok := a.functionBehind(atom); ok {
+			d := declared{member: fn, name: fn.Name(), kind: FunctionCall, ok: true}
+			a.convertedRuns(d, args, at)
+			a.codeRan(d, args, s)
 		}
 	}
+}
+
+// functionBehind gives the function that a callable stands for, by its name or as strval(...).
+func (a *Analyzer) functionBehind(callable types.Type) (codex.Member, bool) {
+	if a.functionName(callable) {
+		return a.functionSeen(callable.Literal())
+	}
+	return a.originFunction(callable)
 }
 
 func (a *Analyzer) runsGiven(d declared) bool {
