@@ -45,11 +45,12 @@ func isMarked(name string) bool { return strings.HasPrefix(name, token.TextNames
 // either writes to it. Joining the chunk it is joined with into it once more
 // changes nothing, and relates none of its variables to others.
 type variableChunk struct {
-	vars    [chunkSize]variable
-	held    [numVariableSorts]uint8
-	settled bool
-	owners  int32
-	joined  *variableChunk
+	vars     [chunkSize]variable
+	held     [numVariableSorts]uint8
+	settled  bool
+	fleeting bool
+	owners   int32
+	joined   *variableChunk
 }
 
 // chunkPool keeps the chunks no scope holds. Those from written on were held
@@ -69,7 +70,7 @@ func (p *chunkPool) take() *variableChunk {
 	}
 	c := p.spare[n-1]
 	p.spare, p.written = p.spare[:n-1], min(p.written, n-1)
-	c.held, c.settled, c.owners = [numVariableSorts]uint8{}, false, 1
+	c.held, c.settled, c.fleeting, c.owners = [numVariableSorts]uint8{}, false, false, 1
 	return c
 }
 
@@ -145,7 +146,7 @@ func (x *variables) edit(at int) *variable {
 func (x *variables) own(k int) *variableChunk {
 	c := x.chunks[k]
 	if c.owners == 1 {
-		c.settled = false
+		c.settled, c.fleeting = false, false
 		x.pool.part(c)
 		return c
 	}
@@ -222,23 +223,30 @@ func (x *variables) drop(sort variableSort, dropped func(v *variable) bool) {
 	}
 }
 
-// dropAlike drops of what dropped tells so if y holds the same and kept nothing in
-// its place. A chunk shared with y goes as a whole if nothing of it stays.
-func (x *variables) dropAlike(y, kept *variables, sort variableSort, dropped func(v *variable) bool) {
+// dropPathsAlike drops the paths, but for exclusions, of which y holds the same and
+// kept nothing in its place. A chunk shared with y goes as a whole if nothing of it stays.
+func (x *variables) dropPathsAlike(y, kept *variables) {
 	for k, c := range x.chunks {
 		if c == nil {
 			continue
 		}
-		x.pool.visited += bits.OnesCount8(c.held[sort])
 		drop, shared := uint8(0), c == y.chunk(k)
-		for left := c.held[sort]; left != 0; left &= left - 1 {
+		if shared && c.fleeting && kept.chunk(k) == nil {
+			x.leaveChunk(k)
+			continue
+		}
+		x.pool.visited += bits.OnesCount8(c.held[pathVariable])
+		for left := c.held[pathVariable]; left != 0; left &= left - 1 {
 			off := bits.TrailingZeros8(left)
 			at, v := k<<chunkBits|off, &c.vars[off]
-			if !kept.holds(at) && (shared || y.holds(at) && *y.at(at) == *v) && dropped(v) {
+			if !kept.holds(at) && (shared || y.holds(at) && *y.at(at) == *v) && !isExclusionKey(v.name) {
 				drop |= 1 << off
 			}
 		}
 		if drop == c.held[anyVariable] {
+			if shared && kept.chunk(k) == nil {
+				x.noteFleeting(k)
+			}
 			x.leaveChunk(k)
 			continue
 		}
@@ -333,10 +341,10 @@ func (x *variables) apart(y *variables) iter.Seq2[int, *variable] {
 }
 
 // unjoined adds the chunks in which x or y holds what the other does not, but
-// for those that are joined already.
+// for those that are joined already and those of y of which nothing stays without x.
 func (x *variables) unjoined(y *variables, chunks []int) []int {
 	for k := range max(len(x.chunks), len(y.chunks)) {
-		if own, other := x.chunk(k), y.chunk(k); own != other && (own == nil || own.joined == nil || own.joined != other) {
+		if own, other := x.chunk(k), y.chunk(k); own != other && (own == nil || own.joined == nil || own.joined != other) && (own != nil || !other.fleeting) {
 			chunks = append(chunks, k)
 		}
 	}
@@ -366,6 +374,15 @@ func (x *variables) joinsAgain(y *variables, k int) bool {
 		with := y.at(i)
 		return v.alias == 0 && with.alias == 0 && (v.maybe || !with.maybe && v.valued == with.valued)
 	})
+}
+
+// noteFleeting notes whether nothing of what x holds in a chunk stays when it is
+// joined with a scope that holds nothing there. Only paths are fleeting, and none that
+// is marked, such as an exclusion.
+func (x *variables) noteFleeting(k int) {
+	c := x.chunk(k)
+	paths := c.held[pathVariable] == c.held[anyVariable] && c.held[markedVariable]|c.held[linkedVariable] == 0
+	c.fleeting = paths && x.visit(k, anyVariable, func(_ int, v *variable) bool { return !v.joinsAlone() && !v.holdsWrittenItems() })
 }
 
 // unsettle parts x from y where what they share does not join to itself.

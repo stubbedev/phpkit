@@ -1758,7 +1758,7 @@ func (a *Analyzer) joinFailed(b ast.Binary, s, short *scope, right operandRun, t
 	held, identifies := a.identified(b.Left(), !truthy, failed, short)
 	excluded := settled.truth == ordered(!truthy, truthy)
 	a.narrow(b.Right(), both, truthy)
-	both.vars.dropAlike(&failed.vars, &s.vars, pathVariable, func(v *variable) bool { return !isExclusionKey(v.name) })
+	both.vars.dropPathsAlike(&failed.vars, &s.vars)
 	if excluded && settled.natively != settled.truth && !both.exited && !short.exited {
 		short.joinNatives(both, a.join)
 	}

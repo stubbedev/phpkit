@@ -979,6 +979,9 @@ func (a *Analyzer) absorb(dst, src *scope) {
 		a.relateJoined(j)
 	}
 	for _, k := range a.unjoined {
+		if dst.vars.chunk(k) == nil {
+			src.vars.noteFleeting(k)
+		}
 		if dst.vars.joinsAgain(&src.vars, k) {
 			a.chunks.join(dst.vars.chunk(k), src.vars.chunk(k))
 		}
