@@ -721,7 +721,7 @@ func (a *Analyzer) compatible(k codex.Class, look codex.Lookup, ak codex.Class, 
 	if a.enabled.has(IncompatibleReturnType) {
 		child, inherited := a.memberType(look), a.inContext(k, ak, a.memberType(parent))
 		if nativeOnly {
-			child, inherited = a.arena.Import(m.Native()), a.arena.Import(p.Native())
+			child, inherited = look.Native(a.arena), a.inContext(k, ak, parent.Native(a.arena))
 		}
 		if inherited.Kind() != types.KindVoid && a.disjointSignatures(child, inherited) || a.breaksInvariance(inherited, child) || inherited.Kind() == types.KindNever && !isUnknown(child) && child.Kind() != types.KindNever ||
 			!returnsNothing(inherited) && a.exceedsSignature(inherited, child) {
@@ -737,7 +737,7 @@ func (a *Analyzer) compatible(k codex.Class, look codex.Lookup, ak codex.Class, 
 			child = look.InClass(a.arena, m.Param(i).Native())
 		}
 		if nativeOnly {
-			child, inherited = a.arena.Import(m.Param(i).Native()), a.arena.Import(p.Param(i).Native())
+			child, inherited = look.InClass(a.arena, m.Param(i).Native()), a.inContext(k, ak, parent.InClass(a.arena, p.Param(i).Native()))
 		}
 		if a.disjointSignatures(child, inherited) || !constructs && (a.breaksInvariance(child, inherited) || a.exceedsSignature(child, inherited)) {
 			a.report(Issue{Code: IncompatibleParameterType, Span: a.parameterSpan(m, i, head), subject: subject, name: m.Param(i).Name(), types: [2]types.Type{child, inherited}})

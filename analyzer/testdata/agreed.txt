@@ -2065,6 +2065,19 @@ traitparents.php:24:140 invalid-argument argument $a of Agreed\Traitparents\Seco
 traitparents.php:26:92 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Traitparents\Base2 given
 traitparents.php:26:119 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Traitparents\Base2|null given
 traitparents.php:26:145 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Traitparents\Base2|null given
+traitsignatures.php:9:5 incompatible-override Agreed\TraitSignatures\Q::likes() takes Agreed\TraitSignatures\Q as parameter #1 $x, which does not cover Agreed\TraitSignatures\P, unlike the overridden method of Agreed\TraitSignatures\P
+traitsignatures.php:4:5 missing-iterable-value-type Agreed\TraitSignatures\M::__set_state has parameter $array with no value type in iterable type array
+traitsignatures.php:4:5 missing-iterable-value-type Agreed\TraitSignatures\I::__set_state has parameter $array with no value type in iterable type array
+traitsignatures.php:4:5 missing-iterable-value-type Agreed\TraitSignatures\Q::__set_state has parameter $array with no value type in iterable type array
+traitsignatures.php:7:5 missing-parameter-type Agreed\TraitSignatures\Q::createFromFormat has parameter $format with no type
+traitsignatures.php:7:5 missing-parameter-type Agreed\TraitSignatures\Q::createFromFormat has parameter $time with no type
+traitsignatures.php:7:5 missing-parameter-type Agreed\TraitSignatures\Q::createFromFormat has parameter $timezone with no type
+traitsignatures.php:4:71 unsafe-new-static new static() in Agreed\TraitSignatures\Making is unsafe: a subclass can change the constructor
+traitsignatures.php:6:120 unsafe-new-static new static() in Agreed\TraitSignatures\Making is unsafe: a subclass can change the constructor
+traitsignatures.php:8:97 unsafe-new-static new static() in Agreed\TraitSignatures\Making is unsafe: a subclass can change the constructor
+traitsignatures.php:14:33 incompatible-override Agreed\TraitSignatures\Q::other() returns static(Agreed\TraitSignatures\Q)|null, which Agreed\TraitSignatures\P does not cover, unlike the overridden method of Agreed\TraitSignatures\P
+traitsignatures.php:15:15 incompatible-override Agreed\TraitSignatures\W::other() returns Agreed\TraitSignatures\W|int, which Agreed\TraitSignatures\P does not cover, unlike the overridden method of Agreed\TraitSignatures\P
+traitsignatures.php:17:23 incompatible-override Agreed\TraitSignatures\Own::likes() takes Agreed\TraitSignatures\Own as parameter #1 $x, which does not cover Agreed\TraitSignatures\P, unlike the overridden method of Agreed\TraitSignatures\P
 traittemplates.php:30:12 missing-template-parameter Agreed\Traittemplates\TK is generic but its type arguments are not given
 typelessparams.php:15:30 invalid-docblock phpdoc: expected a variable, found the end of the tag
 typelessparams.php:16:20 invalid-docblock phpdoc: expected a variable, found the end of the tag
