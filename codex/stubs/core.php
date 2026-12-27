@@ -637,6 +637,13 @@ class IntlChar
 class ReflectionClass implements Reflector, Stringable
 {
     /**
+     * @template TParent of object
+     * @param class-string<TParent>|ReflectionClass<TParent> $class
+     * @phpstan-assert-if-true =self<TParent> $this
+     */
+    public function isSubclassOf(ReflectionClass|string $class): bool {}
+
+    /**
      * @template TAttribute of object
      * @return ($name is class-string<TAttribute> ? list<ReflectionAttribute<TAttribute>> : list<ReflectionAttribute<object>>)
      */

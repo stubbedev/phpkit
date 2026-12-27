@@ -1716,6 +1716,7 @@ referencedvalues.php:10:92 invalid-reference-assignment parameter &$u of Agreed\
 referencedvalues.php:11:63 invalid-reference-assignment parameter &$u of Agreed\Referencedvalues\a8 expects callable, string given
 referencedvalues.php:12:71 invalid-reference-assignment parameter &$u of Agreed\Referencedvalues\a9 expects non-empty-string, string given
 referencedvalues.php:14:64 invalid-reference-assignment parameter &$u of Agreed\Referencedvalues\a10 expects array<string, int>, array<int> given
+reflectedsubclass.php:34:9 invalid-return-statement Agreed\ReflectedSubclass\Finder::any returns ReflectionClass<object>, declared ReflectionClass<Agreed\ReflectedSubclass\Shape>|null
 regexcounts.php:6:63 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{non-falsy-string, non-empty-string, non-empty-string} given
 regexcounts.php:7:57 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{non-empty-string, non-empty-string} given
 regexcounts.php:12:33 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{array{non-empty-string, numeric-string}, array{non-empty-string, numeric-string}} given
