@@ -886,10 +886,10 @@ func (c *Checker) inShape(y, x Type) bool {
 	}
 	switch x.Kind() {
 	case KindShape:
-		if y.IsList() && !x.IsList() || y.KeyOrderKnown() && x.KeyOrderKnown() && !sharesKeyOrder(y, x) || ordersKeys(y) && !x.KeyOrderKnown() {
+		if y.IsList() && !x.IsList() || ordersKeys(y) && !x.KeyOrderKnown() || apartByLength(y, x) {
 			return false
 		}
-		return c.shapeItemsIn(y, x)
+		return c.shapeItemsIn(y, x) && (!y.KeyOrderKnown() || !x.KeyOrderKnown() || sharesKeyOrder(y, x))
 	case KindArray, KindList:
 		if !y.Unsealed() || y.IsList() && x.Kind() != KindList {
 			return false
@@ -905,6 +905,12 @@ func (c *Checker) inShape(y, x Type) bool {
 		return c.contains(restKey, key) && c.contains(restValue, value)
 	}
 	return false
+}
+
+// apartByLength tells whether x surely has an item y has no room for, or lacks one
+// that y requires.
+func apartByLength(y, x Type) bool {
+	return x.Len() > y.Len() && !y.Unsealed() || y.Len() > x.Len() && requiredItems(y) > x.Len()
 }
 
 func (c *Checker) restParams(shape Type) (Type, Type) {

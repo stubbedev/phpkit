@@ -32,6 +32,9 @@ func (a *Arena) possiblyEmpty(shape Type) Type {
 }
 
 func (a *Arena) unionSealed(bigger, smaller Type) (Type, bool) {
+	if bigger.Len()-smaller.Len() > 1 && (!bigger.IsList() || !smaller.IsList()) {
+		return Type{}, false
+	}
 	if bigger.KeyOrderKnown() && smaller.KeyOrderKnown() && !sharesKeyOrder(bigger, smaller) {
 		bigger, smaller = a.forgetKeyOrder(bigger), a.forgetKeyOrder(smaller)
 	}

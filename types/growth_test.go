@@ -22,6 +22,8 @@ const (
 	errGrown      = "adding a class to a union of %d compared %d classes, to one of %d compared %d"
 	errManyShapes = "%s joined with %s: got %s beside many atoms, want %s"
 	manyClasses   = 512
+	shorterItems  = 8
+	longerItems   = 200
 
 	randomUnions = 1000
 	fewestShapes = 20
@@ -49,6 +51,7 @@ const (
 	errSubtracted  = "%s subtracted from %s beside many classes: got %s, want %s"
 	errContained   = "%s is contained in a set of %s: got %t, want %t"
 	errDeep        = "joining arrays of %d levels relates %d pairs and passes %d parts, of %d levels %d and %d"
+	errLonger      = "joining a shape of %d items with one of %d relates %d pairs, one of %d with one of %d relates %d"
 	errWidening    = "widening %d shapes compared %d classes, widening %d compared %d"
 )
 
@@ -83,6 +86,24 @@ func TestJoiningShapesGrowsLinearly(t *testing.T) {
 	once, twice := comparedJoining(manyShapes), comparedJoining(2*manyShapes)
 	if twice > linearGrowth*once {
 		t.Errorf(errGrowth, manyShapes, once, 2*manyShapes, twice)
+	}
+}
+
+func pairsJoiningLonger(items int) int {
+	a := types.NewArena()
+	var spec types.ShapeSpec
+	for i := range items {
+		spec.Items = append(spec.Items, a.ShapeItem(a.StringLit(strconv.Itoa(i)), a.Int(), false))
+	}
+	shorter := a.Shape(types.ShapeSpec{Items: spec.Items[:items/2]})
+	a.Union(shorter, a.Shape(spec))
+	return a.PairsRelated()
+}
+
+func TestShapesOfOtherLengthsAreToldApartAtOnce(t *testing.T) {
+	few, many := pairsJoiningLonger(shorterItems), pairsJoiningLonger(longerItems)
+	if few == 0 || many != few {
+		t.Errorf(errLonger, shorterItems/2, shorterItems, few, longerItems/2, longerItems, many)
 	}
 }
 
