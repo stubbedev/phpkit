@@ -1080,6 +1080,30 @@ refusedarrays.php:10:28 possibly-invalid-argument argument $array of array_value
 refusedarrays.php:16:1 missing-return-type Undeclared\RefusedArrays\caught has no return type
 refusedarrays.php:19:35 possibly-invalid-argument argument $array of array_reverse expects array, list<int>|null given
 refusedarrays.php:26:1 unused-pure-result calling Undeclared\RefusedArrays\caught on its own has no effect: it is pure and its result is not used
+refusedkeys.php:27 $class = is_object($classOrObject) ? $classOrObject::class : $classOrObject => mixed~(array|object)
+refusedkeys.php:29 self::$cache[$class] = new \ReflectionClass($class) => ReflectionClass<object>
+refusedkeys.php:31 $reflection = self::$cache[$class] => ReflectionClass<object>
+refusedkeys.php:38 $iterates = parent::iterates($class) => bool
+refusedkeys.php:39 $given = $class => mixed
+refusedkeys.php:46 $allows = parent::allows($class, 'name') => bool
+refusedkeys.php:47 $given = $class => mixed~array
+refusedkeys.php:55 $only = $rows ?? [] => array
+refusedkeys.php:57 $left = $only => array
+refusedkeys.php:12:5 missing-iterable-value-type Undeclared\Keys\Normalizer::iterates has parameter $class with no value type in iterable type iterable
+refusedkeys.php:20:20 missing-property-type property Undeclared\Keys\MethodNormalizer::$cache has no type
+refusedkeys.php:22:5 missing-parameter-type Undeclared\Keys\MethodNormalizer::allows has parameter $classOrObject with no type
+refusedkeys.php:36:5 missing-parameter-type Undeclared\Keys\MethodNormalizer::iterates has parameter $class with no type
+refusedkeys.php:44:5 missing-parameter-type Undeclared\Keys\MethodNormalizer::named has parameter $class with no type
+refusedkeys.php:24:29 invalid-argument argument $class of Undeclared\Keys\Normalizer::allows expects object|string, mixed given
+refusedkeys.php:29:57 invalid-argument argument $objectOrClass of ReflectionClass::__construct expects class-string<object>|object, mixed given
+refusedkeys.php:38:38 invalid-argument argument $class of Undeclared\Keys\Normalizer::iterates expects iterable|string, mixed given
+refusedkeys.php:41:48 possibly-invalid-array-offset array key $given might have the invalid type mixed
+refusedkeys.php:46:34 invalid-argument argument $class of Undeclared\Keys\Normalizer::allows expects object|string, mixed given
+refusedkeys.php:49:46 possibly-invalid-array-offset array key $given might have the invalid type mixed
+refusedkeys.php:53:1 missing-iterable-value-type Undeclared\Keys\refused has parameter $rows with no value type in iterable type array
+refusedkeys.php:56:5 unused-pure-result calling trim on its own has no effect: it is pure and its result is not used
+refusedkeys.php:56:10 invalid-argument argument $string of trim expects string, array given
+refusedkeys.php:58:10 array-to-string-conversion echo converts array to a string
 returns.php:7 $n = 0 => 0
 returns.php:59 $said = 1 => 1
 returns.php:91 $value = 'z' => 'z'
@@ -1446,14 +1470,14 @@ shared.php:206:5 unused-pure-result calling read on its own has no effect: it is
 shared.php:208:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
 takenarguments.php:48 $value = [] => array{}
 takenarguments.php:56 $whole = $value => bool|float|int|numeric-string
-takenarguments.php:64 $shownText = $text => mixed
+takenarguments.php:64 $shownText = $text => mixed~array
 takenarguments.php:66 $shownFlag = $flag => bool|float|int|string
 takenarguments.php:68 $shownRows = $rows => mixed
 takenarguments.php:70 $shownEither = $either => bool|float|int|numeric-string|null
 takenarguments.php:72 $shownTaker = $taker => Undeclared\TakenArguments\Taker
-takenarguments.php:74 $shownBuiltin = $builtin => mixed
-takenarguments.php:80 $shownObject = $object => mixed
-takenarguments.php:82 $shownOpen = $open => mixed
+takenarguments.php:74 $shownBuiltin = $builtin => mixed~array
+takenarguments.php:80 $shownObject = $object => mixed~array
+takenarguments.php:82 $shownOpen = $open => mixed~array
 takenarguments.php:84 $shownDocumented = $documented => mixed
 takenarguments.php:86 $exact = $overridable => mixed
 takenarguments.php:92 $final = $one => bool|float|int|numeric-string
@@ -1472,10 +1496,10 @@ takenarguments.php:124 $list = $referred => mixed
 takenarguments.php:131 $taken = $value => mixed
 takenarguments.php:133 $refused = $value => mixed
 takenarguments.php:135 $either = $value => mixed
-takenarguments.php:145 $text = $value => nonnull
+takenarguments.php:145 $text = $value => nonnull~array
 takenarguments.php:152 $whole = $value => int
 takenarguments.php:162 $text = $value => string
-takenarguments.php:164 $kept = $either => array|string|Undeclared\TakenArguments\Taker
+takenarguments.php:164 $kept = $either => string|Undeclared\TakenArguments\Taker
 takenarguments.php:170 $called = $taker => Undeclared\TakenArguments\Taker
 takenarguments.php:178 $changed = $shared => mixed
 takenarguments.php:184 $shared = [] => array{}
@@ -1498,7 +1522,7 @@ takenarguments.php:221 $this->held = &$held => mixed
 takenarguments.php:226 $this->held = [] => array{}
 takenarguments.php:235 $changed = $value => mixed
 takenarguments.php:240 $i = 0 => 0
-takenarguments.php:242 $text = $value => mixed
+takenarguments.php:242 $text = $value => mixed~array
 takenarguments.php:243 $value = $i ? 'text' : 1.5 => 1.5|'text'
 takenarguments.php:247 $shared = 'text' => 'text'
 takenarguments.php:268 $given = 'text' => 'text'

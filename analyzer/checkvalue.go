@@ -1886,8 +1886,14 @@ func (a *Analyzer) invalidKey(key types.Type, fits acceptance, known bool, e ast
 	}
 }
 
+func (a *Analyzer) neverRefusedAsKey(key types.Type) bool {
+	return a.check.Disjoint(key, a.arena.MixedArray(types.MaybeEmpty)) && a.check.Disjoint(key, a.arena.Object())
+}
+
+// keyFits tells how a key fits an array. PHP takes all but arrays and objects, while PHPStan
+// reports an unknown key also where both are ruled out.
 func (a *Analyzer) keyFits(key types.Type) (acceptance, bool) {
-	if kind := key.Kind(); kind == types.KindIntLit || kind == types.KindStringLit {
+	if kind := key.Kind(); kind == types.KindIntLit || kind == types.KindStringLit || a.infersUndeclared() && isUnknown(key) && a.neverRefusedAsKey(key) {
 		return acceptsAll, true
 	}
 	if isUnknown(key) {

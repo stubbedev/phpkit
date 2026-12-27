@@ -4533,6 +4533,8 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 		a.nameCase(look.Name(), name, c.Span())
 		a.privateThroughStatic(c.Class(), k, look, c.Span())
 	}
+	ref, ok := codex.ClassOf(c.Class(), a.src)
+	d.exact = found && ok && (ref.Late == types.Exact || runsExactly(d))
 	a.constructorCalledStatically(c, name, target)
 	a.noteCall(c.Expr(), d)
 	args := a.arguments(c.Args(), s, d)
@@ -4573,8 +4575,6 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 		return a.closureOfMethod(d)
 	}
 	a.impure(look.Member(), k, args, c.Span())
-	ref, ok := codex.ClassOf(c.Class(), a.src)
-	d.exact = ok && (ref.Late == types.Exact || runsExactly(d))
 	t := a.callLookup(d, args)
 	if closure, ok := a.closureFromCallable(k, look, args); ok {
 		t = closure

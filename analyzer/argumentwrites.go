@@ -120,11 +120,11 @@ func (a *Analyzer) provenByCoercion(native types.Type, builtin bool, held *varia
 	case isUnknown(native) || a.anyOf(native, isTemplate):
 		return refinement{}, false
 	case isUnknown(held.typ) && a.anyOf(native, a.leavesPartsOpen):
-		return refinement{}, false
+		return a.withoutArrays(native, held)
 	case !isUnknown(held.typ) && a.check.Contains(native, held.typ):
 		return refinement{}, false
 	case !a.strictTypes && a.anyOf(native, isString) && !a.allOf(held.typ, cannotHoldObject):
-		return refinement{}, false
+		return a.withoutArrays(native, held)
 	}
 	taken := a.coercible(native, builtin)
 	if held.maybe && a.anyOf(taken, isNull) || !isUnknown(held.typ) && a.check.Contains(taken, held.typ) {
@@ -135,6 +135,16 @@ func (a *Analyzer) provenByCoercion(native types.Type, builtin bool, held *varia
 		taken = a.arena.Benevolent(taken)
 	}
 	return refinement{to: taken, exact: true}, narrowed.Kind() != types.KindNever && !types.Equal(narrowed, held.typ) && !a.aliased(held.name)
+}
+
+// withoutArrays leaves all of a value but the arrays, which PHP converts to no other type.
+func (a *Analyzer) withoutArrays(native types.Type, held *variable) (refinement, bool) {
+	leavesRest := isUnknown(held.typ) || a.anyOf(held.typ, isArray) && !a.allOf(held.typ, isArray)
+	return refinement{removed: a.arena.MixedArray(types.MaybeEmpty)}, leavesRest && !a.anyOf(native, takesArrays) && !a.aliased(held.name)
+}
+
+func takesArrays(native types.Type) bool {
+	return isArray(native) || native.Kind() == types.KindIterable || native.Kind() == types.KindCallable
 }
 
 // leavesPartsOpen tells whether a native type says of a value what it is, but not what is in
@@ -212,7 +222,7 @@ func isRead(e ast.Expr) bool { return e.Kind() == ast.KindVariable || e.Kind() =
 
 func runsDeclared(d declared) bool {
 	named := d.kind == StaticCall || constructor(d.member)
-	return d.kind == FunctionCall || !d.among && (named && d.receiver.Late() == types.Exact || runsExactly(d))
+	return d.kind == FunctionCall || !d.among && (d.exact || named && d.receiver.Late() == types.Exact || runsExactly(d))
 }
 
 func (a *Analyzer) variablePassed(d declared, i int, arg argument, s *scope) (p codex.Param, held int) {
