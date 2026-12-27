@@ -3517,6 +3517,7 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool
 	}
 	d.among = object.NumAtoms() > 1
 	a.inferredReceiver(m, name, object, s)
+	a.calledOnObject(m, s)
 	a.staticCalledOn(m, d)
 	a.noteCall(m.Expr(), d)
 	args := a.arguments(m.Args(), s, d)

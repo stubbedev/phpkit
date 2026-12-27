@@ -684,8 +684,15 @@ for _, issue := range a.File(analyzer.Input{Tree: tree, Src: src, Names: resolve
   about twice the work; analyzers of the same codebase share what is found until
   a file changes. `Config.Asked` is told which files the analysis of a file rests
   on. Arithmetic on values that PHP may throw for gives what it computes with the
-  others, where it is `mixed` otherwise. What `Reflection`, `unserialize` and
-  `PDO::FETCH_CLASS` write into private properties is not seen.
+  others, where it is `mixed` otherwise. A call that returns shows that a
+  variable passed to it had a value its native parameter type takes, and a method
+  call that a nullable variable held an object. A variable of unknown type stays
+  unknown when that says no more than that it is an array, or the class or
+  interface of an object, which may have members beyond those. It also stays
+  unknown when a `string` parameter took it without `strict_types`, since some
+  builtin classes convert to a string without being `Stringable`. What
+  `Reflection`, `unserialize` and `PDO::FETCH_CLASS` write into private
+  properties is not seen.
 - `Config.EnableStrictRules` turns on the codes that match phpstan-strict-rules,
   and `Config.EnablePsalmRules` those only Psalm has, such as missing types on
   closures. No level includes either.

@@ -9,3 +9,7 @@ backwards `<?php /* repeated */` `function f~($n) { return $n > 0 ? f@($n) : @; 
 circle `<?php function f0($n) { return $n > 0 ? f1($n) : f100($n); } /* repeated */` `function f@($n) { return $n > 0 ? f~($n) : f0($n); }` slots 1 -
 nested `<?php class A { private $p = []; /* repeated */ }` `public function s@(int $n): void { while ($n-- > 0) { $this->p['k@'][$n] = $this->p; } }` slots 4 -
 listed `<?php class A { private $p = []; /* repeated */ }` `public function s@() { $this->p[] = $this->p; }` slots 4 -
+taken `<?php final class A { public function m($x, $y) { /* repeated */ return $x; } private function f(int $n) {} }` `$this->f($x); strlen($x);` names 4 -
+takenanew `<?php final class A { public function m($x, $y) { /* repeated */ return $x; } private function f(int $n) {} }` `$this->f($x); $x = $y;` names 4 -
+takeneach `<?php final class A { public function m($x) { /* repeated */ } private function f(int $n) {} }` `$v@ = $x[@]; $this->f($v@);` names 4 -
+takencaught `<?php final class A { public function m($x) { /* repeated */ } private function f(int $n) {} }` `try { $this->f($x); } catch (TypeError) { $x = $x[@]; }` names 4 -

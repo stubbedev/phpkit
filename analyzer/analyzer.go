@@ -286,6 +286,7 @@ type function struct {
 
 	capturedKnown       bool
 	capturedByReference []string
+	aliased             aliasedNames
 }
 
 type labelNames struct{ placed, targeted map[string]bool }
@@ -1122,7 +1123,7 @@ func (a *Analyzer) ownStatics(t types.Type) types.Type {
 
 func (a *Analyzer) body(f function, body ast.Block, s *scope) {
 	outer := a.fn
-	f.body, f.generator, f.exits, f.declared, f.yields, f.yieldedFrom, f.gotos, f.back, f.statics, f.closures, f.captured, f.capturedByReference, f.capturedKnown = body, generatorUnknown, len(a.exits), types.Type{}, [2]types.Type{}, len(a.flow.yielded), nil, nil, nil, nil, nil, nil, false
+	f.body, f.generator, f.exits, f.declared, f.yields, f.yieldedFrom, f.gotos, f.back, f.statics, f.closures, f.captured, f.capturedByReference, f.capturedKnown, f.aliased = body, generatorUnknown, len(a.exits), types.Type{}, [2]types.Type{}, len(a.flow.yielded), nil, nil, nil, nil, nil, nil, false, aliasedNames{}
 	a.fn = f
 	if !f.closure {
 		frame := a.templates

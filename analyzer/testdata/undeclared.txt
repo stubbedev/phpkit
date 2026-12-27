@@ -1041,15 +1041,13 @@ properties.php:314:5 unused-pure-result calling count on its own has no effect: 
 properties.php:316:5 unused-pure-result calling count on its own has no effect: it is pure and its result is not used
 refusedarrays.php:9 $reversed = array_reverse($list) => list<int>
 refusedarrays.php:10 $values = array_values($map) => list<float>
-refusedarrays.php:11 $keys = array_keys($map) => list<int|string>
+refusedarrays.php:11 $keys = array_keys($map) => list<string>
 refusedarrays.php:12 $last = array_pop($list) => int|null
 refusedarrays.php:19 $reversed = array_reverse($list) => list<int>
 refusedarrays.php:21 $left = $list => list<int>|null
 refusedarrays.php:7:1 missing-return-type Undeclared\RefusedArrays\computed has no return type
 refusedarrays.php:9:31 possibly-invalid-argument argument $array of array_reverse expects array, list<int>|null given
 refusedarrays.php:10:28 possibly-invalid-argument argument $array of array_values expects array<float>, array<string, float>|int|null given
-refusedarrays.php:11:24 possibly-invalid-argument argument $array of array_keys expects array<string, mixed>, array<string, float>|int|null given
-refusedarrays.php:12:23 possibly-invalid-argument argument $array of array_pop expects array, list<int>|null given
 refusedarrays.php:16:1 missing-return-type Undeclared\RefusedArrays\caught has no return type
 refusedarrays.php:19:35 possibly-invalid-argument argument $array of array_reverse expects array, list<int>|null given
 refusedarrays.php:26:1 unused-pure-result calling Undeclared\RefusedArrays\caught on its own has no effect: it is pure and its result is not used
@@ -1417,6 +1415,243 @@ shared.php:200:5 unused-pure-result calling read on its own has no effect: it is
 shared.php:203:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
 shared.php:206:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
 shared.php:208:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
+takenarguments.php:48 $value = [] => array{}
+takenarguments.php:56 $whole = $value => bool|float|int|numeric-string
+takenarguments.php:64 $shownText = $text => mixed
+takenarguments.php:66 $shownFlag = $flag => bool|float|int|string
+takenarguments.php:68 $shownRows = $rows => mixed
+takenarguments.php:70 $shownEither = $either => bool|float|int|numeric-string|null
+takenarguments.php:72 $shownTaker = $taker => Undeclared\TakenArguments\Taker
+takenarguments.php:74 $shownBuiltin = $builtin => mixed
+takenarguments.php:80 $shownObject = $object => mixed
+takenarguments.php:82 $shownOpen = $open => mixed
+takenarguments.php:84 $shownDocumented = $documented => mixed
+takenarguments.php:86 $exact = $overridable => mixed
+takenarguments.php:92 $final = $one => bool|float|int|numeric-string
+takenarguments.php:94 $overridable = $two => mixed
+takenarguments.php:96 $closed = $three => bool|float|int|numeric-string
+takenarguments.php:98 $other = $four => mixed
+takenarguments.php:104 $kept = $value => mixed
+takenarguments.php:111 $any = $first => mixed
+takenarguments.php:112 $whole = $second => bool|float|int|numeric-string
+takenarguments.php:114 $variadic = $rest => mixed
+takenarguments.php:119 $assigned = 'text' => 'text'
+takenarguments.php:120 $text = $assigned => 'text'
+takenarguments.php:121 $stepped .= 'text' => non-falsy-string
+takenarguments.php:122 $joined = $stepped => non-falsy-string
+takenarguments.php:124 $list = $referred => mixed
+takenarguments.php:131 $taken = $value => mixed
+takenarguments.php:133 $refused = $value => mixed
+takenarguments.php:135 $either = $value => mixed
+takenarguments.php:145 $text = $value => nonnull
+takenarguments.php:152 $whole = $value => int
+takenarguments.php:162 $text = $value => string
+takenarguments.php:164 $kept = $either => array|string|Undeclared\TakenArguments\Taker
+takenarguments.php:170 $called = $taker => Undeclared\TakenArguments\Taker
+takenarguments.php:178 $changed = $shared => mixed
+takenarguments.php:184 $shared = [] => array{}
+takenarguments.php:191 $shownKept = $kept => mixed
+takenarguments.php:193 $shownGiven = $given => mixed
+takenarguments.php:194 $alias = &$assigned => mixed
+takenarguments.php:196 $alias = [] => array{}
+takenarguments.php:197 $shownAssigned = $assigned => array{}
+takenarguments.php:198 $list = [&$itemized] => array{mixed}
+takenarguments.php:200 $list[0] = [] => array{}
+takenarguments.php:201 $shownItemized = $itemized => array{}
+takenarguments.php:203 $captured = [] => array{}
+takenarguments.php:202 $change = function () use (&$captured) {
+        $captured = [];
+    } => Closure(): void
+takenarguments.php:207 $shownCaptured = $captured => mixed
+takenarguments.php:210 $rows[0] = [] => array{}
+takenarguments.php:211 $shownRow = $row => mixed
+takenarguments.php:221 $this->held = &$held => mixed
+takenarguments.php:226 $this->held = [] => array{}
+takenarguments.php:235 $changed = $value => mixed
+takenarguments.php:240 $i = 0 => 0
+takenarguments.php:242 $text = $value => mixed
+takenarguments.php:243 $value = $i ? 'text' : 1.5 => 1.5|'text'
+takenarguments.php:247 $shared = 'text' => 'text'
+takenarguments.php:268 $given = 'text' => 'text'
+takenarguments.php:7:5 missing-parameter-type Undeclared\TakenArguments\Taker::whole has parameter $rest with no type
+takenarguments.php:7:5 missing-return-type Undeclared\TakenArguments\Taker::whole has no return type
+takenarguments.php:9:5 missing-return-type Undeclared\TakenArguments\Taker::text has no return type
+takenarguments.php:11:5 missing-return-type Undeclared\TakenArguments\Taker::answer has no return type
+takenarguments.php:19:5 missing-return-type Undeclared\TakenArguments\OpenTaker::whole has no return type
+takenarguments.php:21:5 missing-return-type Undeclared\TakenArguments\OpenTaker::closed has no return type
+takenarguments.php:26:5 missing-parameter-type Undeclared\TakenArguments\AnyTaker::whole has parameter $any with no type
+takenarguments.php:26:5 missing-return-type Undeclared\TakenArguments\AnyTaker::whole has no return type
+takenarguments.php:29:1 missing-parameter-type Undeclared\TakenArguments\takesWhole has parameter $other with no type
+takenarguments.php:29:1 missing-return-type Undeclared\TakenArguments\takesWhole has no return type
+takenarguments.php:31:1 missing-return-type Undeclared\TakenArguments\takesBool has no return type
+takenarguments.php:33:1 missing-iterable-value-type Undeclared\TakenArguments\takesRows has parameter $rows with no value type in iterable type array
+takenarguments.php:33:1 missing-return-type Undeclared\TakenArguments\takesRows has no return type
+takenarguments.php:35:1 missing-return-type Undeclared\TakenArguments\takesDefault has no return type
+takenarguments.php:35:23 implicitly-nullable-parameter parameter $whole is implicitly nullable through its default null, which PHP 8.4 deprecates
+takenarguments.php:37:1 missing-return-type Undeclared\TakenArguments\takesObject has no return type
+takenarguments.php:39:1 missing-return-type Undeclared\TakenArguments\takesTaker has no return type
+takenarguments.php:41:1 missing-return-type Undeclared\TakenArguments\takesOpen has no return type
+takenarguments.php:44:1 missing-return-type Undeclared\TakenArguments\takesDocumented has no return type
+takenarguments.php:46:1 missing-parameter-type Undeclared\TakenArguments\replaces has parameter $value with no type
+takenarguments.php:46:1 missing-return-type Undeclared\TakenArguments\replaces has no return type
+takenarguments.php:53:1 missing-parameter-type Undeclared\TakenArguments\shown has parameter $value with no type
+takenarguments.php:53:1 missing-return-type Undeclared\TakenArguments\shown has no return type
+takenarguments.php:55:16 invalid-argument argument $whole of Undeclared\TakenArguments\takesWhole expects int, mixed given
+takenarguments.php:61:1 missing-parameter-type Undeclared\TakenArguments\kinds has parameter $text with no type
+takenarguments.php:61:1 missing-parameter-type Undeclared\TakenArguments\kinds has parameter $flag with no type
+takenarguments.php:61:1 missing-parameter-type Undeclared\TakenArguments\kinds has parameter $rows with no type
+takenarguments.php:61:1 missing-parameter-type Undeclared\TakenArguments\kinds has parameter $either with no type
+takenarguments.php:61:1 missing-parameter-type Undeclared\TakenArguments\kinds has parameter $taker with no type
+takenarguments.php:61:1 missing-parameter-type Undeclared\TakenArguments\kinds has parameter $builtin with no type
+takenarguments.php:61:1 missing-return-type Undeclared\TakenArguments\kinds has no return type
+takenarguments.php:63:17 invalid-argument argument $text of Undeclared\TakenArguments\Taker::text expects string, mixed given
+takenarguments.php:65:15 invalid-argument argument $flag of Undeclared\TakenArguments\takesBool expects bool, mixed given
+takenarguments.php:67:15 invalid-argument argument $rows of Undeclared\TakenArguments\takesRows expects array, mixed given
+takenarguments.php:69:18 invalid-argument argument $whole of Undeclared\TakenArguments\takesDefault expects int|null, mixed given
+takenarguments.php:71:16 invalid-argument argument $taker of Undeclared\TakenArguments\takesTaker expects Undeclared\TakenArguments\Taker, mixed given
+takenarguments.php:73:5 unused-pure-result calling trim on its own has no effect: it is pure and its result is not used
+takenarguments.php:73:10 invalid-argument argument $string of trim expects string, mixed given
+takenarguments.php:77:1 missing-parameter-type Undeclared\TakenArguments\leftUnknown has parameter $object with no type
+takenarguments.php:77:1 missing-parameter-type Undeclared\TakenArguments\leftUnknown has parameter $open with no type
+takenarguments.php:77:1 missing-parameter-type Undeclared\TakenArguments\leftUnknown has parameter $documented with no type
+takenarguments.php:77:1 missing-parameter-type Undeclared\TakenArguments\leftUnknown has parameter $overridable with no type
+takenarguments.php:77:1 missing-return-type Undeclared\TakenArguments\leftUnknown has no return type
+takenarguments.php:79:17 invalid-argument argument $object of Undeclared\TakenArguments\takesObject expects object, mixed given
+takenarguments.php:81:15 invalid-argument argument $taker of Undeclared\TakenArguments\takesOpen expects Undeclared\TakenArguments\OpenTaker, mixed given
+takenarguments.php:83:21 invalid-argument argument $whole of Undeclared\TakenArguments\takesDocumented expects int, mixed given
+takenarguments.php:85:30 invalid-argument argument $whole of Undeclared\TakenArguments\OpenTaker::whole expects int, mixed given
+takenarguments.php:89:1 missing-parameter-type Undeclared\TakenArguments\methods has parameter $one with no type
+takenarguments.php:89:1 missing-parameter-type Undeclared\TakenArguments\methods has parameter $two with no type
+takenarguments.php:89:1 missing-parameter-type Undeclared\TakenArguments\methods has parameter $three with no type
+takenarguments.php:89:1 missing-parameter-type Undeclared\TakenArguments\methods has parameter $four with no type
+takenarguments.php:89:1 missing-return-type Undeclared\TakenArguments\methods has no return type
+takenarguments.php:91:19 invalid-argument argument $whole of Undeclared\TakenArguments\Taker::whole expects int, mixed given
+takenarguments.php:93:18 invalid-argument argument $whole of Undeclared\TakenArguments\OpenTaker::whole expects int, mixed given
+takenarguments.php:95:19 invalid-argument argument $whole of Undeclared\TakenArguments\OpenTaker::closed expects int, mixed given
+takenarguments.php:97:20 invalid-argument argument $any of Undeclared\TakenArguments\AnyTaker::whole expects int, mixed given
+takenarguments.php:101:1 missing-parameter-type Undeclared\TakenArguments\skipped has parameter $value with no type
+takenarguments.php:101:1 missing-return-type Undeclared\TakenArguments\skipped has no return type
+takenarguments.php:103:20 invalid-argument argument $whole of Undeclared\TakenArguments\Taker::whole expects int, mixed given
+takenarguments.php:108:1 missing-parameter-type Undeclared\TakenArguments\byPosition has parameter $first with no type
+takenarguments.php:108:1 missing-parameter-type Undeclared\TakenArguments\byPosition has parameter $second with no type
+takenarguments.php:108:1 missing-parameter-type Undeclared\TakenArguments\byPosition has parameter $rest with no type
+takenarguments.php:108:1 missing-return-type Undeclared\TakenArguments\byPosition has no return type
+takenarguments.php:110:31 invalid-argument argument $whole of Undeclared\TakenArguments\takesWhole expects int, mixed given
+takenarguments.php:117:1 missing-parameter-type Undeclared\TakenArguments\writtenLater has parameter $assigned with no type
+takenarguments.php:117:1 missing-parameter-type Undeclared\TakenArguments\writtenLater has parameter $stepped with no type
+takenarguments.php:117:1 missing-parameter-type Undeclared\TakenArguments\writtenLater has parameter $referred with no type
+takenarguments.php:117:1 missing-return-type Undeclared\TakenArguments\writtenLater has no return type
+takenarguments.php:119:16 invalid-argument argument $whole of Undeclared\TakenArguments\takesWhole expects int, mixed given
+takenarguments.php:121:26 invalid-operand . on mixed and 'text'
+takenarguments.php:121:16 invalid-argument argument $whole of Undeclared\TakenArguments\takesWhole expects int, mixed given
+takenarguments.php:123:16 invalid-argument argument $whole of Undeclared\TakenArguments\takesWhole expects int, mixed given
+takenarguments.php:127:1 missing-parameter-type Undeclared\TakenArguments\caught has parameter $value with no type
+takenarguments.php:127:1 missing-return-type Undeclared\TakenArguments\caught has no return type
+takenarguments.php:130:19 invalid-argument argument $rows of Undeclared\TakenArguments\takesRows expects array, mixed given
+takenarguments.php:139:1 missing-parameter-type Undeclared\TakenArguments\keptNonNull has parameter $value with no type
+takenarguments.php:139:1 missing-return-type Undeclared\TakenArguments\keptNonNull has no return type
+takenarguments.php:144:5 unused-pure-result calling trim on its own has no effect: it is pure and its result is not used
+takenarguments.php:144:10 invalid-argument argument $string of trim expects string, mixed given
+takenarguments.php:149:1 missing-return-type Undeclared\TakenArguments\known has no return type
+takenarguments.php:151:16 possibly-invalid-argument argument $whole of Undeclared\TakenArguments\takesWhole expects int, array<string>|int|null given
+takenarguments.php:159:1 missing-iterable-value-type Undeclared\TakenArguments\knownText has parameter $value with no value type in iterable type array
+takenarguments.php:159:1 missing-iterable-value-type Undeclared\TakenArguments\knownText has parameter $either with no value type in iterable type array
+takenarguments.php:159:1 missing-return-type Undeclared\TakenArguments\knownText has no return type
+takenarguments.php:161:17 possibly-invalid-argument argument $text of Undeclared\TakenArguments\Taker::text expects string, array|string|null given
+takenarguments.php:163:17 possibly-invalid-argument argument $text of Undeclared\TakenArguments\Taker::text expects string, array|string|Undeclared\TakenArguments\Taker given
+takenarguments.php:167:1 missing-return-type Undeclared\TakenArguments\calledOn has no return type
+takenarguments.php:169:5 possibly-invalid-method-call method answer() called on string|Undeclared\TakenArguments\Taker|null, which might not be an object
+takenarguments.php:173:1 missing-return-type Undeclared\TakenArguments\ofGlobal has no return type
+takenarguments.php:176:5 unused-pure-result calling trim on its own has no effect: it is pure and its result is not used
+takenarguments.php:176:10 invalid-argument argument $string of trim expects string, mixed given
+takenarguments.php:181:1 missing-return-type Undeclared\TakenArguments\changesGlobal has no return type
+takenarguments.php:187:1 missing-parameter-type Undeclared\TakenArguments\referred has parameter $given with no type
+takenarguments.php:187:1 missing-parameter-type Undeclared\TakenArguments\referred has parameter $assigned with no type
+takenarguments.php:187:1 missing-parameter-type Undeclared\TakenArguments\referred has parameter $itemized with no type
+takenarguments.php:187:1 missing-parameter-type Undeclared\TakenArguments\referred has parameter $captured with no type
+takenarguments.php:187:1 missing-parameter-type Undeclared\TakenArguments\referred has parameter $rows with no type
+takenarguments.php:187:1 missing-return-type Undeclared\TakenArguments\referred has no return type
+takenarguments.php:190:5 unused-pure-result calling trim on its own has no effect: it is pure and its result is not used
+takenarguments.php:190:10 invalid-argument argument $string of trim expects string, mixed given
+takenarguments.php:192:5 unused-pure-result calling trim on its own has no effect: it is pure and its result is not used
+takenarguments.php:192:10 invalid-argument argument $string of trim expects string, mixed given
+takenarguments.php:195:5 unused-pure-result calling trim on its own has no effect: it is pure and its result is not used
+takenarguments.php:195:10 invalid-argument argument $string of trim expects string, mixed given
+takenarguments.php:199:5 unused-pure-result calling trim on its own has no effect: it is pure and its result is not used
+takenarguments.php:199:10 invalid-argument argument $string of trim expects string, mixed given
+takenarguments.php:205:5 unused-pure-result calling trim on its own has no effect: it is pure and its result is not used
+takenarguments.php:205:10 invalid-argument argument $string of trim expects string, mixed given
+takenarguments.php:208:14 mixed-iterator foreach over mixed, which is not iterable
+takenarguments.php:209:9 unused-pure-result calling trim on its own has no effect: it is pure and its result is not used
+takenarguments.php:209:14 invalid-argument argument $string of trim expects string, mixed given
+takenarguments.php:210:9 mixed-array-access offset 0 accessed on mixed
+takenarguments.php:217:13 missing-property-type property Undeclared\TakenArguments\Holder::$held has no type
+takenarguments.php:219:5 missing-parameter-type Undeclared\TakenArguments\Holder::hold has parameter $held with no type
+takenarguments.php:219:5 missing-return-type Undeclared\TakenArguments\Holder::hold has no return type
+takenarguments.php:224:5 missing-return-type Undeclared\TakenArguments\Holder::change has no return type
+takenarguments.php:230:1 missing-parameter-type Undeclared\TakenArguments\heldByCallee has parameter $value with no type
+takenarguments.php:230:1 missing-return-type Undeclared\TakenArguments\heldByCallee has no return type
+takenarguments.php:233:5 unused-pure-result calling trim on its own has no effect: it is pure and its result is not used
+takenarguments.php:233:10 invalid-argument argument $string of trim expects string, mixed given
+takenarguments.php:238:1 missing-parameter-type Undeclared\TakenArguments\inLoop has parameter $value with no type
+takenarguments.php:238:1 missing-return-type Undeclared\TakenArguments\inLoop has no return type
+takenarguments.php:241:9 unused-pure-result calling trim on its own has no effect: it is pure and its result is not used
+takenarguments.php:241:14 invalid-argument argument $string of trim expects string, mixed given
+takenarguments.php:55:5 unused-pure-result calling Undeclared\TakenArguments\takesWhole on its own has no effect: it is pure and its result is not used
+takenarguments.php:63:5 unused-pure-result calling text on its own has no effect: it is pure and its result is not used
+takenarguments.php:65:5 unused-pure-result calling Undeclared\TakenArguments\takesBool on its own has no effect: it is pure and its result is not used
+takenarguments.php:67:5 unused-pure-result calling Undeclared\TakenArguments\takesRows on its own has no effect: it is pure and its result is not used
+takenarguments.php:69:5 unused-pure-result calling Undeclared\TakenArguments\takesDefault on its own has no effect: it is pure and its result is not used
+takenarguments.php:71:5 unused-pure-result calling Undeclared\TakenArguments\takesTaker on its own has no effect: it is pure and its result is not used
+takenarguments.php:79:5 unused-pure-result calling Undeclared\TakenArguments\takesObject on its own has no effect: it is pure and its result is not used
+takenarguments.php:81:5 unused-pure-result calling Undeclared\TakenArguments\takesOpen on its own has no effect: it is pure and its result is not used
+takenarguments.php:83:5 unused-pure-result calling Undeclared\TakenArguments\takesDocumented on its own has no effect: it is pure and its result is not used
+takenarguments.php:91:5 unused-pure-result calling whole on its own has no effect: it is pure and its result is not used
+takenarguments.php:95:5 unused-pure-result calling closed on its own has no effect: it is pure and its result is not used
+takenarguments.php:97:5 unused-pure-result calling whole on its own has no effect: it is pure and its result is not used
+takenarguments.php:103:5 unused-pure-result calling whole on its own has no effect: it is pure and its result is not used
+takenarguments.php:110:5 unused-pure-result calling Undeclared\TakenArguments\takesWhole on its own has no effect: it is pure and its result is not used
+takenarguments.php:113:5 unused-pure-result calling whole on its own has no effect: it is pure and its result is not used
+takenarguments.php:119:5 unused-pure-result calling Undeclared\TakenArguments\takesWhole on its own has no effect: it is pure and its result is not used
+takenarguments.php:121:5 unused-pure-result calling Undeclared\TakenArguments\takesWhole on its own has no effect: it is pure and its result is not used
+takenarguments.php:123:5 unused-pure-result calling Undeclared\TakenArguments\takesWhole on its own has no effect: it is pure and its result is not used
+takenarguments.php:130:9 unused-pure-result calling Undeclared\TakenArguments\takesRows on its own has no effect: it is pure and its result is not used
+takenarguments.php:151:5 unused-pure-result calling Undeclared\TakenArguments\takesWhole on its own has no effect: it is pure and its result is not used
+takenarguments.php:161:5 unused-pure-result calling text on its own has no effect: it is pure and its result is not used
+takenarguments.php:163:5 unused-pure-result calling text on its own has no effect: it is pure and its result is not used
+takenarguments.php:248:1 unused-pure-result calling Undeclared\TakenArguments\shown on its own has no effect: it is pure and its result is not used
+takenarguments.php:249:1 unused-pure-result calling Undeclared\TakenArguments\shown on its own has no effect: it is pure and its result is not used
+takenarguments.php:250:1 unused-pure-result calling Undeclared\TakenArguments\kinds on its own has no effect: it is pure and its result is not used
+takenarguments.php:251:1 unused-pure-result calling Undeclared\TakenArguments\kinds on its own has no effect: it is pure and its result is not used
+takenarguments.php:252:1 unused-pure-result calling Undeclared\TakenArguments\kinds on its own has no effect: it is pure and its result is not used
+takenarguments.php:253:1 unused-pure-result calling Undeclared\TakenArguments\kinds on its own has no effect: it is pure and its result is not used
+takenarguments.php:256:1 unused-pure-result calling Undeclared\TakenArguments\skipped on its own has no effect: it is pure and its result is not used
+takenarguments.php:257:1 unused-pure-result calling Undeclared\TakenArguments\skipped on its own has no effect: it is pure and its result is not used
+takenarguments.php:258:1 unused-pure-result calling Undeclared\TakenArguments\byPosition on its own has no effect: it is pure and its result is not used
+takenarguments.php:260:1 unused-pure-result calling Undeclared\TakenArguments\caught on its own has no effect: it is pure and its result is not used
+takenarguments.php:261:1 unused-pure-result calling Undeclared\TakenArguments\caught on its own has no effect: it is pure and its result is not used
+takenarguments.php:262:1 unused-pure-result calling Undeclared\TakenArguments\keptNonNull on its own has no effect: it is pure and its result is not used
+takenarguments.php:263:1 unused-pure-result calling Undeclared\TakenArguments\keptNonNull on its own has no effect: it is pure and its result is not used
+takenarguments.php:264:1 unused-pure-result calling Undeclared\TakenArguments\known on its own has no effect: it is pure and its result is not used
+takenarguments.php:265:1 unused-pure-result calling Undeclared\TakenArguments\knownText on its own has no effect: it is pure and its result is not used
+takenarguments.php:271:1 unused-pure-result calling Undeclared\TakenArguments\inLoop on its own has no effect: it is pure and its result is not used
+takenargumentsstrict.php:14 $shownWhole = $whole => int
+takenargumentsstrict.php:16 $shownFraction = $fraction => float|int
+takenargumentsstrict.php:18 $shownText = $text => string
+takenargumentsstrict.php:7:1 missing-return-type Undeclared\TakenArguments\Strict\takesWhole has no return type
+takenargumentsstrict.php:9:1 missing-return-type Undeclared\TakenArguments\Strict\takesFraction has no return type
+takenargumentsstrict.php:11:1 missing-parameter-type Undeclared\TakenArguments\Strict\kinds has parameter $whole with no type
+takenargumentsstrict.php:11:1 missing-parameter-type Undeclared\TakenArguments\Strict\kinds has parameter $fraction with no type
+takenargumentsstrict.php:11:1 missing-parameter-type Undeclared\TakenArguments\Strict\kinds has parameter $text with no type
+takenargumentsstrict.php:11:1 missing-return-type Undeclared\TakenArguments\Strict\kinds has no return type
+takenargumentsstrict.php:13:16 invalid-argument argument $whole of Undeclared\TakenArguments\Strict\takesWhole expects int, mixed given
+takenargumentsstrict.php:15:19 invalid-argument argument $fraction of Undeclared\TakenArguments\Strict\takesFraction expects float, mixed given
+takenargumentsstrict.php:17:5 unused-pure-result calling trim on its own has no effect: it is pure and its result is not used
+takenargumentsstrict.php:17:10 invalid-argument argument $string of trim expects string, mixed given
+takenargumentsstrict.php:13:5 unused-pure-result calling Undeclared\TakenArguments\Strict\takesWhole on its own has no effect: it is pure and its result is not used
+takenargumentsstrict.php:15:5 unused-pure-result calling Undeclared\TakenArguments\Strict\takesFraction on its own has no effect: it is pure and its result is not used
+takenargumentsstrict.php:21:1 unused-pure-result calling Undeclared\TakenArguments\Strict\kinds on its own has no effect: it is pure and its result is not used
+takenargumentsstrict.php:22:1 unused-pure-result calling Undeclared\TakenArguments\Strict\kinds on its own has no effect: it is pure and its result is not used
 unknowncallees.php:22 $number = $kept => int
 unknowncallees.php:23 $written = $n => int
 unknowncallees.php:24 $given = $held => Undeclared\UnknownCallees\Held

@@ -16,6 +16,7 @@ func (a *Analyzer) argumentsWritten(d declared, args []argument, s *scope) {
 		a.inferredSwept(args[iteratedArg].typ, args[iteratedArg].span, s)
 	}
 	a.argumentsTyped(d, args, s)
+	a.aliasedByCallee(d, args)
 	a.valuesRefused(d, args, s)
 	a.nullBytesRefused(d, args, s)
 	a.callbacksCalled(d, args, s)
@@ -43,44 +44,152 @@ func (a *Analyzer) argumentsWritten(d declared, args []argument, s *scope) {
 	}
 }
 
+// valuesRefused narrows the variables a call was given to what its native parameter types
+// take, since the call throws for the rest.
 func (a *Analyzer) valuesRefused(d declared, args []argument, s *scope) {
-	if !d.ok || !a.infersAsPsalm() || a.cb.Builtin(d.member.File()) || !runsDeclared(d) {
+	if !d.ok || a.peeking() || !a.infersAsPsalm() && !a.infersUndeclared() {
 		return
 	}
 	for i, arg := range args {
-		if !isUnknown(arg.typ) && (!arg.typ.IsUnion() || !a.anyOf(arg.typ, isNull)) {
+		if !arg.typ.IsUnion() && cannotHoldObject(arg.typ) {
 			continue
 		}
 		p, held := a.variablePassed(d, i, arg, s)
-		if held < 0 || s.vars.at(held).typ != arg.typ || p.Flags()&symbols.ByRef != 0 || a.writesLater(args[i+1:], s.vars.at(held).name) {
+		if held < 0 || s.vars.at(held).typ != arg.typ || p.Flags()&symbols.ByRef != 0 {
 			continue
 		}
-		native := a.arena.Import(p.Native())
+		if !a.provesByTaking(d) {
+			return
+		}
+		proof, proven := a.provenByTaking(d, p, s.vars.at(held))
+		if !proven || a.writesLater(args[i+1:], s.vars.at(held).name) || !a.declaredOnce(d) {
+			continue
+		}
 		a.mayThrow(s)
-		switch {
-		case isUnknown(arg.typ):
-			if taken, proven := a.provenByTaking(native); proven {
-				a.refine(arg.value, s, refinement{to: taken})
-				s.vars.edit(held).by = narrowedByOther
-			}
-		case !a.anyOf(native, isNull):
-			a.refine(arg.value, s, refinement{removed: a.arena.Null()})
+		a.refine(arg.value, s, proof)
+		if isUnknown(arg.typ) {
+			s.vars.edit(held).by = narrowedByOther
 		}
 	}
 }
 
-func (a *Analyzer) provenByTaking(native types.Type) (taken types.Type, proven bool) {
+func (a *Analyzer) provesByTaking(d declared) bool {
+	builtin := a.cb.Builtin(d.member.File())
 	switch {
-	case !a.strictTypes:
-		return native, !a.anyOf(native, coercesScalars)
-	case a.anyOf(native, isFloat):
-		return a.arena.Union(native, a.arena.Int()), true
+	case !runsDeclared(d):
+		return false
+	case a.infersAsPsalm():
+		return !builtin
 	}
-	return native, true
+	return d.member.Origin() == codex.Declared && (!builtin || a.cb.Version() >= token.PHP80)
+}
+
+func (a *Analyzer) declaredOnce(d declared) bool {
+	switch {
+	case a.infersAsPsalm():
+		return true
+	case d.kind == FunctionCall:
+		return a.cb.OnlyFunction(d.member.Name())
+	}
+	return a.cb.OnlyClass(d.look.Declaring().Name())
+}
+
+func (a *Analyzer) provenByTaking(d declared, p codex.Param, held *variable) (refinement, bool) {
+	if !a.infersAsPsalm() {
+		return a.provenByCoercion(a.paramNative(d, p), a.cb.Builtin(d.member.File()), held)
+	}
+	native := a.arena.Import(p.Native())
+	if !isUnknown(held.typ) {
+		return refinement{removed: a.arena.Null()}, held.typ.IsUnion() && a.anyOf(held.typ, isNull) && !a.anyOf(native, isNull)
+	}
+	return refinement{to: a.coercible(native, false)}, a.strictTypes || !a.anyOf(native, coercesScalars)
+}
+
+func (a *Analyzer) paramNative(d declared, p codex.Param) types.Type {
+	params := a.declaredParams(d)
+	return params[slices.IndexFunc(params, func(q parameter) bool { return q.name == p.Name() })].native
+}
+
+// provenByCoercion leaves an unknown value unknown when the parameter type leaves open what
+// is in it, as a mixed item or member would be reported where nothing is known to be wrong.
+// Without strict types a string parameter also takes the objects of some builtin classes that
+// no type tells from others.
+func (a *Analyzer) provenByCoercion(native types.Type, builtin bool, held *variable) (refinement, bool) {
+	switch {
+	case isUnknown(native) || a.anyOf(native, isTemplate):
+		return refinement{}, false
+	case isUnknown(held.typ) && a.anyOf(native, a.leavesPartsOpen):
+		return refinement{}, false
+	case !isUnknown(held.typ) && a.check.Contains(native, held.typ):
+		return refinement{}, false
+	case !a.strictTypes && a.anyOf(native, isString) && !a.allOf(held.typ, cannotHoldObject):
+		return refinement{}, false
+	}
+	taken := a.coercible(native, builtin)
+	if held.maybe && a.anyOf(taken, isNull) || !isUnknown(held.typ) && a.check.Contains(taken, held.typ) {
+		return refinement{}, false
+	}
+	narrowed := a.check.Intersect(a.arena, held.typ, taken)
+	return refinement{to: taken, exact: true}, narrowed.Kind() != types.KindNever && !types.Equal(narrowed, held.typ) && !a.aliased(held.name)
+}
+
+// leavesPartsOpen tells whether a native type says of a value what it is, but not what is in
+// it: the items of an array, or members beyond those of a class.
+func (a *Analyzer) leavesPartsOpen(atom types.Type) bool {
+	switch atom.Kind() {
+	case types.KindArray, types.KindObject, types.KindCallable, types.KindIterable, types.KindIntersection:
+		return true
+	case types.KindNamed:
+		return !a.isFinal(atom)
+	}
+	return false
+}
+
+// coercible gives the values that a parameter of a native type takes. What PHP converts
+// for the callee keeps its type in the variable.
+func (a *Analyzer) coercible(native types.Type, builtin bool) types.Type {
+	ar := a.arena
+	if a.strictTypes {
+		if a.anyOf(native, isFloat) {
+			return ar.Union(native, ar.Int())
+		}
+		return native
+	}
+	if !a.anyOf(native, coercesScalars) {
+		return native
+	}
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	a.typeBuf = append(a.typeBuf, native, ar.Int(), ar.Float(), ar.Bool(), ar.String(types.Numeric))
+	if a.anyOf(native, func(atom types.Type) bool { return atom.Kind() == types.KindBool || isString(atom) }) {
+		a.typeBuf = append(a.typeBuf, ar.String(0))
+	}
+	if builtin {
+		a.typeBuf = append(a.typeBuf, ar.Null())
+	}
+	return ar.Union(a.typeBuf[mark:]...)
 }
 
 func coercesScalars(native types.Type) bool {
 	return isNumber(native) || isString(native) || native.Kind() == types.KindBool
+}
+
+// calledOnObject narrows a variable of a known type to the objects in it, since a method call
+// throws for the rest before it evaluates the arguments.
+func (a *Analyzer) calledOnObject(m ast.MethodCall, s *scope) {
+	if m.Nullsafe() || m.Object().Kind() != ast.KindVariable || !a.infersUndeclared() || a.peeking() {
+		return
+	}
+	i := s.find(ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](m.Object())))
+	if i < 0 || isUnknown(s.vars.at(i).typ) || a.allOf(s.vars.at(i).typ, isObject) {
+		return
+	}
+	proof := refinement{to: a.arena.Object(), exact: true}
+	if a.refinedType(s.vars.at(i).typ, proof).Kind() == types.KindNever || a.aliased(s.vars.at(i).name) {
+		return
+	}
+	a.mayThrow(s)
+	a.refine(m.Object(), s, proof)
 }
 
 // writesLater tells whether an argument evaluated after the variable may write it.
