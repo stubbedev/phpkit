@@ -6,12 +6,15 @@ import (
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/symbols"
+	"github.com/stubbedev/phpkit/token"
 )
 
 // aliasedNames are the variables of a function that may change where the function does not
 // name them, since a reference holds them too.
 type aliasedNames struct {
 	names []string
+	// every tells that a reference may hold a variable the function does not name.
+	every bool
 	known bool
 }
 
@@ -29,7 +32,7 @@ func (a *Analyzer) aliased(name string) bool {
 		a.fn.aliased.known = true
 		a.collectAliased()
 	}
-	return slices.Contains(a.fn.aliased.names, name)
+	return a.fn.aliased.every || slices.Contains(a.fn.aliased.names, name)
 }
 
 // aliasedByCallee notes the variables a callee keeps a reference to.
@@ -45,8 +48,11 @@ func (a *Analyzer) aliasedByCallee(d declared, args []argument) {
 }
 
 func (a *Analyzer) noteAliased(e ast.Expr) {
-	if v, ok := ast.As[ast.Variable](e); ok {
-		a.fn.aliased.add(ast.VariableName(a.src.Text, v))
+	switch e.Kind() {
+	case ast.KindVariable:
+		a.fn.aliased.add(ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](e)))
+	case ast.KindVariableVariable:
+		a.fn.aliased.every = true
 	}
 }
 
@@ -78,6 +84,12 @@ func (a *Analyzer) collectAliased() {
 			return false
 		case ast.KindArrowFunction:
 			a.aliasedParams(ast.Narrow[ast.ArrowFunction](n).Params())
+		case ast.KindCall:
+			if a.callsNamed(ast.Narrow[ast.Call](n), token.TextExtract) {
+				a.fn.aliased.every = true
+			}
+		case ast.KindInclude, ast.KindEval:
+			a.fn.aliased.every = true
 		case ast.KindAssign:
 			if as := ast.Narrow[ast.Assign](n); as.ByRef() {
 				a.noteAliased(as.Target())

@@ -1,3 +1,32 @@
+aliasedbyname.php:11 $r = &$$name => mixed
+aliasedbyname.php:13 $r = [] => array{}
+aliasedbyname.php:21 $all['x'] = [] => array{}
+aliasedbyname.php:27 $GLOBALS['made'] = &$x => mixed
+aliasedbyname.php:29 $GLOBALS['made'] = [] => array{}
+aliasedbyname.php:35 $all = [&$$name] => array{mixed}
+aliasedbyname.php:37 $all[0] = [] => array{}
+aliasedbyname.php:45 $r = [] => array{}
+aliasedbyname.php:49 $one = 1 => 1
+aliasedbyname.php:50 $all = ['x' => &$one] => array{x: 1}
+aliasedbyname.php:9:1 missing-parameter-type Undeclared\AliasedByName\byName has parameter $x with no type
+aliasedbyname.php:9:1 missing-parameter-type Undeclared\AliasedByName\byName has parameter $name with no type
+aliasedbyname.php:9:1 missing-return-type Undeclared\AliasedByName\byName has no return type
+aliasedbyname.php:12:14 invalid-argument argument $n of Undeclared\AliasedByName\takesInt expects int, mixed given
+aliasedbyname.php:17:1 missing-parameter-type Undeclared\AliasedByName\extracted has parameter $x with no type
+aliasedbyname.php:17:1 missing-iterable-value-type Undeclared\AliasedByName\extracted has parameter $all with no value type in iterable type array
+aliasedbyname.php:17:1 missing-return-type Undeclared\AliasedByName\extracted has no return type
+aliasedbyname.php:20:14 invalid-argument argument $n of Undeclared\AliasedByName\takesInt expects int, mixed given
+aliasedbyname.php:25:1 missing-parameter-type Undeclared\AliasedByName\globals has parameter $x with no type
+aliasedbyname.php:25:1 missing-return-type Undeclared\AliasedByName\globals has no return type
+aliasedbyname.php:28:14 invalid-argument argument $n of Undeclared\AliasedByName\takesInt expects int, mixed given
+aliasedbyname.php:30:12 redundant-condition is_array($x) is always true
+aliasedbyname.php:33:1 missing-parameter-type Undeclared\AliasedByName\itemOfName has parameter $x with no type
+aliasedbyname.php:33:1 missing-parameter-type Undeclared\AliasedByName\itemOfName has parameter $name with no type
+aliasedbyname.php:33:1 missing-return-type Undeclared\AliasedByName\itemOfName has no return type
+aliasedbyname.php:36:14 invalid-argument argument $n of Undeclared\AliasedByName\takesInt expects int, mixed given
+aliasedbyname.php:41:1 missing-parameter-type Undeclared\AliasedByName\evaluated has parameter $x with no type
+aliasedbyname.php:41:1 missing-return-type Undeclared\AliasedByName\evaluated has no return type
+aliasedbyname.php:44:14 invalid-argument argument $n of Undeclared\AliasedByName\takesInt expects int, mixed given
 aliases.php:16 $one = 1 => 1
 aliases.php:17 $items = [&$one] => array{1}
 aliases.php:18 $this->items = $items => array{1}
