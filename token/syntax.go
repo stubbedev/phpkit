@@ -349,6 +349,7 @@ const (
 	TextReflectionClass           = "ReflectionClass"
 	TextReflectionConst           = "ReflectionClassConstant"
 	TextReflectionFunc            = "ReflectionFunction"
+	TextReflectionFuncAbstract    = "ReflectionFunctionAbstract"
 	TextReflectionMethod          = "ReflectionMethod"
 	TextReflectionParam           = "ReflectionParameter"
 	TextReflectionProp            = "ReflectionProperty"

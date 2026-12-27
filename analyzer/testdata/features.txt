@@ -60,3 +60,4 @@ unpackednull 7.4 8.0
 unsealedlists 8.3
 unusedtraits 8.0 8.4
 visibility 8.4 8.6
+reflectionreturns 8.3

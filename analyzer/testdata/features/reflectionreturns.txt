@@ -1,0 +1,12 @@
+43:14 [8.3] $class->getInterfaces() => array<interface-string, ReflectionClass>
+44:14 [8.3] $class->getTraits() => array<trait-string, ReflectionClass>
+45:14 [8.3] $class->getStartLine() => int<1, max>|false
+46:14 [8.3] $class->getEndLine() => int<1, max>|false
+47:14 [8.3] $function->getStartLine() => int<1, max>|false
+48:14 [8.3] $method->getEndLine() => int<1, max>|false
+49:14 [8.3] $constant->getName() => non-empty-string
+50:14 [8.3] $case->getName() => non-empty-string
+51:14 [8.3] $lines->getStartLine() => int
+52:14 [8.3] $lines->getEndLine() => int<1, max>|false
+53:14 [8.3] $named->getInterfaces() => array<string, ReflectionClass<object>>
+54:14 [8.3] $named->getTraits() => array<trait-string, ReflectionClass>

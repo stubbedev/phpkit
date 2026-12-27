@@ -5787,8 +5787,8 @@ reflectedtypes.php:4:1 missing-type-arguments Reflectedtypes\f has parameter $a 
 reflectedtypes.php:4:1 missing-type-arguments Reflectedtypes\f has parameter $o with generic ReflectionObject but no type arguments
 reflectedtypes.php:5:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<ReflectionIntersectionType|ReflectionNamedType> given
 reflectedtypes.php:5:38 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<ReflectionNamedType> given
-reflectedtypes.php:6:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<string, ReflectionClass> given
-reflectedtypes.php:6:43 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<string, ReflectionClass> given
+reflectedtypes.php:6:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<interface-string, ReflectionClass> given
+reflectedtypes.php:6:43 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<trait-string, ReflectionClass> given
 reflectedtypes.php:6:70 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<trait-string> given
 reflectedtypes.php:6:101 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<string, string> given
 reflectedtypes.php:6:134 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<class-string> given

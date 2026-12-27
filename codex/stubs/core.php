@@ -641,6 +641,12 @@ class ReflectionClass implements Reflector, Stringable
      * @return ($name is class-string<TAttribute> ? list<ReflectionAttribute<TAttribute>> : list<ReflectionAttribute<object>>)
      */
     public function getAttributes(?string $name = null, int $flags = 0): array {}
+
+    /** @return int|false */
+    public function getStartLine(): int|false {}
+
+    /** @return int|false */
+    public function getEndLine(): int|false {}
 }
 
 class ReflectionClassConstant implements Reflector, Stringable
@@ -654,6 +660,12 @@ class ReflectionClassConstant implements Reflector, Stringable
 
 abstract class ReflectionFunctionAbstract implements Reflector, Stringable
 {
+    /** @return int|false */
+    public function getStartLine(): int|false {}
+
+    /** @return int|false */
+    public function getEndLine(): int|false {}
+
     /**
      * @template TAttribute of object
      * @return ($name is class-string<TAttribute> ? list<ReflectionAttribute<TAttribute>> : list<ReflectionAttribute<object>>)
