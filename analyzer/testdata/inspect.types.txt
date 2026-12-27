@@ -1337,6 +1337,7 @@ builtinresults.php:9:1 missing-iterable-value-type BuiltinResults\results return
 23:14 array_key_first($map) => string|null
 23:5 $first = array_key_first($map) => string|null
 23:5 scope $list: list<string>, $map: array<string, int>, $filled: non-empty-array<string, int>, $iterator: Iterator<string, int>, $text: string, $unknown: mixed, $found: int<0, max>|false, $decoded: string, $strictly: string|false, $counted: string, $counts: array<int, int>, $pieces: list<non-empty-string>|false, $offsets: non-empty-list<array{string, int<0, max>}>|false, $ord: int, $copied: array<string, int>, $values: list<int>
+24:5 $last => string
 24:28 $filled => non-empty-array<string, int>
 24:13 array_key_last($filled) => string
 24:5 $last = array_key_last($filled) => string
@@ -1347,6 +1348,7 @@ builtinresults.php:9:1 missing-iterable-value-type BuiltinResults\results return
 25:17 str_replace('a', 'b', $unknown) => __benevolent<array<string>|string>
 25:5 $replaced = str_replace('a', 'b', $unknown) => __benevolent<array<string>|string>
 25:5 scope $list: list<string>, $map: array<string, int>, $filled: non-empty-array<string, int>, $iterator: Iterator<string, int>, $text: string, $unknown: mixed, $found: int<0, max>|false, $decoded: string, $strictly: string|false, $counted: string, $counts: array<int, int>, $pieces: list<non-empty-string>|false, $offsets: non-empty-list<array{string, int<0, max>}>|false, $ord: int, $copied: array<string, int>, $values: list<int>, $first: string|null, $last: string
+25:5 paths $filled[$last]: int
 33:60 enforced string $text
 35:25 $name => non-empty-string
 35:14 strtolower($name) => lowercase-string&non-empty-string
@@ -12494,6 +12496,7 @@ lambdamade.php:171:25 unread-variable variable $old is never read
 506:9 scope $declared: array{a: int, b: int}, $i: int, $c: bool, $literal: never
 505:46 scope $declared: array{a: int, b: int}, $i: int, $c: bool, $literal: never
 505:5 scope $declared: array{a: int, b: int}, $i: int, $c: bool, $literal: array{a: int, b: int}
+508:5 $first => 'a'|'b'
 508:30 $declared => array{a: int, b: int}
 508:14 array_key_first($declared) => 'a'|'b'
 508:5 $first = array_key_first($declared) => 'a'|'b'
@@ -12512,14 +12515,19 @@ lambdamade.php:171:25 unread-variable variable $old is never read
 509:15 $c ? ['a' => $i, 'b' => $i] : ['b' => $i, 'a' => $i] => array{b: int, a: int}
 509:5 $either = $c ? ['a' => $i, 'b' => $i] : ['b' => $i, 'a' => $i] => array{b: int, a: int}
 509:5 scope $declared: array{a: int, b: int}, $i: int, $c: bool, $literal: array{a: int, b: int}, $first: 'a'|'b'
+509:5 paths $declared[$first]: int
+510:5 $anyFirst => 'a'|'b'
 510:33 $either => array{b: int, a: int}
 510:17 array_key_first($either) => 'a'|'b'
 510:5 $anyFirst = array_key_first($either) => 'a'|'b'
 510:5 scope $declared: array{a: int, b: int}, $i: int, $c: bool, $literal: array{a: int, b: int}, $first: 'a'|'b', $either: array{b: int, a: int}
+510:5 paths $declared[$first]: int
+511:5 $known => 'a'
 511:30 $literal => array{a: int, b: int}
 511:14 array_key_first($literal) => 'a'
 511:5 $known = array_key_first($literal) => 'a'
 511:5 scope $declared: array{a: int, b: int}, $i: int, $c: bool, $literal: array{a: int, b: int}, $first: 'a'|'b', $either: array{b: int, a: int}, $anyFirst: 'a'|'b'
+511:5 paths $declared[$first]: int, $either[$anyFirst]: int
 520:72 enforced string $name
 520:86 enforced int $at
 522:14 1 => 1

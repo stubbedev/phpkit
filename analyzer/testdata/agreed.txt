@@ -757,6 +757,9 @@ dynamicoffsets.php:29:456 invalid-argument argument $type of Agreed\shown expect
 dynamicoffsets.php:29:484 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int|non-empty-string given
 dynamicoffsets.php:30:1 missing-iterable-value-type Agreed\Dynamicoffsets\o2 has parameter $a with no value type in iterable type array
 dynamicoffsets.php:30:1 void-without-effects Agreed\Dynamicoffsets\o2 returns nothing and has no effects
+edgekeys.php:45:9 invalid-return-statement Agreed\EdgeKeys\Stack::removed returns non-empty-array<int<0, max>, array{1: 5}|array{string, int, int}>, declared non-empty-list<array{string, int, int}>
+edgekeys.php:55:17 possibly-invalid-array-offset array key $index might have the invalid type 0|null
+edgekeys.php:56:9 invalid-return-statement Agreed\EdgeKeys\Stack::maybeEmpty returns non-empty-array<''|int<0, max>, array{1: 5}|array{string, int, int}>, declared list<array{string, int, int}>
 emptycorrelations.php:3:1 missing-iterable-value-type Agreed\Emptycorrelations\keys return type with no value type in iterable type array
 emptycorrelations.php:6:1 missing-iterable-value-type Agreed\Emptycorrelations\f1 has parameter $meta with no value type in iterable type array
 emptycorrelations.php:10:1 missing-iterable-value-type Agreed\Emptycorrelations\f2 has parameter $meta with no value type in iterable type array

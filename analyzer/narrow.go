@@ -2876,6 +2876,7 @@ func (a *Analyzer) rememberCondition(as ast.Assign, s *scope) {
 	}
 	subject := ast.VariableName(a.src.Text, v)
 	a.rememberNotFalse(as.Value(), v, s)
+	a.rememberEdge(as.Value(), as.Target(), s)
 	if !a.checked(as.Value()) && !a.specified(as.Value()) && !a.countedValue(as.Value()) && !castsToBool(as.Value()) {
 		return
 	}

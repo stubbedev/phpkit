@@ -48,6 +48,19 @@ func (a *Analyzer) holdsEdge(d ast.ArrayDimFetch, array types.Type) bool {
 		a.allOf(array, isArray) && types.Truthiness(array) == types.AlwaysTruthy
 }
 
+// rememberEdge knows the item at a key that array_key_first() or array_key_last() gave of an
+// array that is not empty.
+func (a *Analyzer) rememberEdge(value, key ast.Expr, s *scope) {
+	name, args, ok := a.calledFunction(value)
+	if !ok || name != functionArrayKeyFirst && name != functionArrayKeyLast || args.Args().Len() == 0 {
+		return
+	}
+	array := args.Args().At(0).Value()
+	if held := a.quietly(array, s).typ; a.allOf(held, isArray) && types.Truthiness(held) == types.AlwaysTruthy {
+		a.trackExisting(array, key, a.quietly(key, s).typ, s)
+	}
+}
+
 func (a *Analyzer) passesArray(args ast.ArgList, d ast.ArrayDimFetch) bool {
 	return args.Args().Len() > 0 && a.samePath(args.Args().At(0).Value(), d.Array())
 }
