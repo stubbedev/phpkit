@@ -70,6 +70,10 @@ func (a *Analyzer) forgetMembers(s *scope, forgotten func(root, rest string) boo
 		s.mutateObject(root, func(rest string) bool { return readsMember(rest) && forgotten(root, rest) })
 	}
 	s.forgetWhere(readsStatic)
+	s.propertiesWritten(func(path string) bool {
+		root, rest := splitLabel(path)
+		return readsStatic(path) || readsMember(rest) && forgotten(root, rest)
+	})
 	s.followAgain(kept)
 }
 

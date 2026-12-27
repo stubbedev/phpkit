@@ -23,7 +23,7 @@ func (c capturedWrite) reaches(rest string) bool {
 func (a *Analyzer) capturedWritten(s *scope) {
 	a.capturedReplaced(s)
 	writes := a.capturedWrites()
-	if len(writes) == 0 || !s.vars.any(anyVariable, showsProperties) {
+	if len(writes) == 0 || !s.vars.any(anyVariable, showsProperties) && !s.references.inDoubt() {
 		return
 	}
 	for _, write := range writes {

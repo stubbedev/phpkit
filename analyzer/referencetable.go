@@ -123,6 +123,10 @@ func (t *referenceTable) live() int {
 	return len(t.refs) - t.dropped
 }
 
+// inDoubt tells whether a reference may not refer to its slot, which then does not
+// tell of every write by its type.
+func (t *referenceTable) inDoubt() bool { return t != nil && t.doubted }
+
 func (t *referenceTable) sparse() bool { return t.dropped > max(fewestDropped, t.live()) }
 
 func (t *referenceTable) at(i int) *slotReference { return &t.refs[i] }

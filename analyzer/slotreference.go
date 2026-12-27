@@ -151,20 +151,49 @@ func (s *scope) replaceSlots(variable string) {
 	s.doubtObject(variable)
 }
 
-func (a *Analyzer) pathWritten(target ast.Expr, s *scope) {
-	path, ok := a.pathOf(target)
-	for d, item := ast.As[ast.ArrayDimFetch](target); !ok && item; d, item = ast.As[ast.ArrayDimFetch](d.Array()) {
-		path, ok = a.pathOf(d.Array())
+func (a *Analyzer) targetWritten(target ast.Expr, s *scope) {
+	if at, ok := a.assignedSlot(target); ok {
+		s.slotWritten(at)
 	}
-	if ok && s.references.doubted {
-		s.slotsWritten(s.whole(s.referred.found[:0], path))
+}
+
+// slotWritten notes that something is written to a slot, and with it to those it is
+// in. What refers into a value that is replaced keeps its slot of the old one.
+func (s *scope) slotWritten(at slot) {
+	found := slices.DeleteFunc(s.beneath(at), func(i int32) bool { return len(s.references.at(int(i)).keys) > len(at.keys) })
+	found = s.whole(found, at.base())
+	s.eachSlot(at, func(place, depth int) { found = s.slotted(found, place, depth) })
+	s.slotsWritten(found)
+}
+
+// assignedSlot gives the slot an assignment is to. A key that is not written out is
+// any key.
+func (a *Analyzer) assignedSlot(target ast.Expr) (slot, bool) {
+	switch target.Kind() {
+	case ast.KindVariable:
+		return slot{variable: ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](target))}, true
+	case ast.KindPropertyFetch, ast.KindStaticPropertyFetch:
+		path, ok := a.pathOf(target)
+		return slot{root: path, property: target}, ok
+	case ast.KindArrayDimFetch:
+		d := ast.Narrow[ast.ArrayDimFetch](target)
+		at, ok := a.assignedSlot(d.Array())
+		if d.Dim().IsNil() {
+			return at.within(types.Type{}), ok
+		}
+		key, written := a.literalOffset(d.Dim())
+		if !written {
+			key = a.arena.ArrayKey()
+		}
+		return at.within(key), ok
 	}
+	return slot{}, false
 }
 
 // holderWritten notes that any slot of a variable or of a property may have been
 // written to.
 func (s *scope) holderWritten(name string) {
-	if s.references != nil && s.references.doubted {
+	if s.references.inDoubt() {
 		s.slotsWritten(s.within(s.whole(s.referred.found[:0], name), s.vars.names.find(name)))
 	}
 }
@@ -207,13 +236,28 @@ func (s *scope) noteHolder(name string) {
 // slotsWrittenIn notes that the properties of an object that forgotten tells of
 // may have been written to.
 func (s *scope) slotsWrittenIn(object string, forgotten func(rest string) bool) {
-	if s.references == nil || !s.references.doubted {
+	if !s.references.inDoubt() {
 		return
 	}
 	s.slotsWritten(slices.DeleteFunc(s.readers(object), func(i int32) bool {
 		root := s.references.at(int(i)).root
 		return !pathUnder(root, object) || !forgotten(root[len(object):])
 	}))
+}
+
+// propertiesWritten notes that the properties whose paths written tells of may have
+// been written to, also where nothing is known of what they hold.
+func (s *scope) propertiesWritten(written func(path string) bool) {
+	if !s.references.inDoubt() {
+		return
+	}
+	found := s.referred.found[:0]
+	for i, r := range s.references.toProperties() {
+		if written(r.root) {
+			found = append(found, int32(i))
+		}
+	}
+	s.slotsWritten(found)
 }
 
 // slotsWritten notes that something else than their variables may have been
@@ -494,6 +538,9 @@ func (a *Analyzer) syncReferences(s *scope) bool {
 		switch {
 		case held.valued != r.written && (!r.existing || held.bound != boundByForeach):
 			a.fill(r, held.valued, s)
+			if s.references.inDoubt() {
+				s.slotWritten(r.slot)
+			}
 			a.noteOwnWrite(r.name, s)
 			changed = true
 		case stored.typ.IsNil():
@@ -505,7 +552,9 @@ func (a *Analyzer) syncReferences(s *scope) bool {
 			}
 		case stored != r.stored:
 			if isUnknown(stored.typ) && !r.declared.IsNil() {
-				stored = documented(a.keptWithin(a.expand(r.declared), r.keys))
+				if declared := a.keptWithin(a.expand(r.declared), r.keys); !isUnknown(declared) {
+					stored = documented(declared)
+				}
 			}
 			if r.maybe || !a.fixedSlot(r.slot) {
 				stored = stored.with(held.valued, a.either)

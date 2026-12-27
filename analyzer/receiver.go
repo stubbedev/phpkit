@@ -339,15 +339,20 @@ func (a *Analyzer) forgetStatics(k codex.Class, s *scope, forgets func(property 
 		}
 		return strings.EqualFold(owner, short) || strings.EqualFold(strings.TrimPrefix(owner, token.TextNamespaceSeparator), k.Name())
 	}
+	reads := func(path string) bool {
+		owner, property, ok := strings.Cut(path, token.TextDoubleColon)
+		return ok && written(owner, property) || readsStaticWhere(path, written)
+	}
 	var keys []string
 	s.vars.ofClasses(func(_ int, v *variable) {
-		if owner, property, ok := strings.Cut(v.name, token.TextDoubleColon); ok && written(owner, property) || readsStaticWhere(v.name, written) {
+		if reads(v.name) {
 			keys = append(keys, v.name)
 		}
 	})
 	for _, key := range keys {
 		s.dropPath(key)
 	}
+	s.propertiesWritten(reads)
 }
 
 func (a *Analyzer) preservable(property string, escapes bool) bool {
