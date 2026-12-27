@@ -137,7 +137,7 @@ func (a *Analyzer) keepThis(s, from *scope, b *bodyNames, atOnce bool) {
 	if !a.fn.inClass {
 		return
 	}
-	atOnce = atOnce && a.strict&StrictCallees == 0 && !a.infersAsPsalm() && !b.writesUnnamed
+	atOnce = atOnce && a.leavesMembers(b)
 	kept := func(v variable, property string) {
 		if a.settledProperty(a.fn.class, v) || atOnce && !v.maybe && (b.unnamed || among(b.properties, property)) && !among(b.written, property) {
 			s.put(v)
@@ -159,6 +159,17 @@ func (a *Analyzer) keepThis(s, from *scope, b *bodyNames, atOnce bool) {
 	}
 }
 
+// leavesMembers tells whether a lambda that runs at once finds the members that its body does
+// not write as they are where it is made.
+func (a *Analyzer) leavesMembers(b *bodyNames) bool {
+	return a.strict&StrictCallees == 0 && !a.infersAsPsalm() && !b.writesUnnamed
+}
+
+// staysAtOnce tells whether a path leads to the same object when a lambda runs at once.
+func (a *Analyzer) staysAtOnce(b *bodyNames, path string) bool {
+	return a.leavesMembers(b) && !slices.ContainsFunc(b.written, func(property string) bool { return readsProperty(path, property) })
+}
+
 // setThis gives $this of a lambda that holds all of the scope it is made in. The other names
 // of what $this was stay linked where the body can tell.
 func (s *scope) setThis(t valued, b *bodyNames) {
@@ -171,9 +182,10 @@ func (s *scope) setThis(t valued, b *bodyNames) {
 	s.replacingAmong(s.pushAliasesReaching(token.TextThis, b.variables), token.TextThis, func() { s.setVariable(token.TextThis, t) })
 }
 
-// keepAliases gives a lambda which of its variables are of one object where it is made, as
-// they stay so when it runs.
-func (a *Analyzer) keepAliases(s, from *scope, b *bodyNames) {
+// keepAliases gives a lambda which of the names it may use are of one object where it is made.
+// Variables stay so when it runs, but a property may hold another object by then, unless the
+// lambda runs at once and leaves it alone.
+func (a *Analyzer) keepAliases(s, from *scope, b *bodyNames, atOnce bool) {
 	if from.vars.count(markedVariable) == 0 {
 		return
 	}
@@ -190,25 +202,53 @@ func (a *Analyzer) keepAliases(s, from *scope, b *bodyNames) {
 	if bound && len(taken) > 0 && !slices.Contains(taken, token.TextThis) {
 		taken = append(taken, token.TextThis)
 	}
-	for _, name := range taken {
-		link := func(other string, trust aliasTrust) { s.linkObjects(name, other, trust) }
-		if place, ok := from.vars.placeRead(name); ok && int(from.vars.names.marks.of(place).size) > len(taken) {
-			for _, other := range taken {
-				a.keyBuf = appendAlias(a.keyBuf[:0], name, other)
-				if at := from.findKey(a.keyBuf); at >= 0 {
-					link(other, aliasTrustOf(*from.vars.at(at)))
-				}
-			}
-			continue
-		}
-		edges := from.pushAliasesAround(name)
-		for _, e := range edges {
-			if other, ok := e.across(name); ok && slices.Contains(taken, other) {
-				link(other, e.aliasTrust)
-			}
-		}
-		from.popAliases(edges)
+	usable := func(path string) bool {
+		root := aliasRoot(path)
+		return slices.Contains(taken, root) && b.mayRead(root, path[len(root):])
 	}
+	edges := a.pushAliasesTaken(from, taken, b.properties)
+	defer from.popAliases(edges)
+	var keyBuf [aliasBuffer]string
+	keys := keyBuf[:0]
+	for _, e := range edges {
+		for _, side := range [...]string{e.side, e.other} {
+			if usable(side) && !slices.Contains(keys, side) {
+				keys = append(keys, side)
+			}
+		}
+	}
+	stays := func(path string) bool { return !readsMember(path) || atOnce && a.staysAtOnce(b, path) }
+	for _, key := range keys {
+		held := s.pushAliasesJoined(key)
+		linked := s.pushAliasClass(key, held)
+		class := s.pushAliasClass(key, edges)
+		for _, same := range class[1:] {
+			if !usable(same.key) || slices.ContainsFunc(linked, func(o aliasedObject) bool { return o.key == same.key }) {
+				continue
+			}
+			trust := same.aliasTrust
+			if !stays(key) || !stays(same.key) {
+				trust = trust.through(aliasTrust{partly: true})
+			}
+			s.linkObjects(key, same.key, trust)
+		}
+		s.popAliasClass(class)
+		s.popAliasClass(linked)
+		s.popAliases(held)
+	}
+}
+
+// mayRead tells whether the body may read what is behind a variable.
+func (b *bodyNames) mayRead(variable, rest string) bool {
+	if b.anyMember(variable) || strings.Contains(rest, token.TextLeftParen) {
+		return true
+	}
+	for property, behind, more := nextProperty(rest); more; property, behind, more = nextProperty(behind) {
+		if !among(b.properties, property) {
+			return false
+		}
+	}
+	return true
 }
 
 // keepGuards gives a lambda which methods an object is known to have, of those it may call.

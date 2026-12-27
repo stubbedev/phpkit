@@ -183,6 +183,62 @@ func (s *scope) pushAliasesThrough(from []string, last string, limit int) ([]obj
 	return s.orderAliases(mark), true
 }
 
+// pushAliasesTaken gives the aliases that lead from variables to each other, or from the
+// properties of them, also through variables that are not among them. Of one with many aliases
+// it asks for those to the variables and properties alone.
+func (a *Analyzer) pushAliasesTaken(s *scope, taken, properties []string) []objectAlias {
+	if !s.vars.manyPaths() {
+		return s.pushAliases()
+	}
+	mark := len(s.aliases.edges)
+	asked := len(taken) * (len(properties) + 1) * (len(properties) + 1)
+	var rootBuf [scannedPaths]string
+	roots := append(rootBuf[:0], taken...)
+	for i := 0; i < len(roots); i++ {
+		place, ok := s.vars.placeRead(roots[i])
+		if !ok || len(roots) > len(taken)+scannedPaths {
+			s.aliases.edges = s.aliases.edges[:mark]
+			return s.pushAliases()
+		}
+		from := len(s.aliases.edges)
+		if int(s.vars.names.marks.of(place).size) > max(asked, scannedPaths) {
+			a.pushAliasesBetween(s, roots[i], taken, properties)
+		} else {
+			s.pushAliasesAround(roots[i])
+		}
+		for _, e := range s.aliases.edges[from:] {
+			for _, side := range [...]string{e.side, e.other} {
+				if root := aliasRoot(side); !slices.Contains(roots, root) {
+					roots = append(roots, root)
+				}
+			}
+		}
+	}
+	return s.orderAliases(mark)
+}
+
+// pushAliasesBetween gives the aliases of a variable or a property of it to some variables or
+// a property of those.
+func (a *Analyzer) pushAliasesBetween(s *scope, variable string, others, properties []string) {
+	for own := -1; own < len(properties); own++ {
+		for _, other := range others {
+			for its := -1; its < len(properties); its++ {
+				x, y := variable, other
+				if own >= 0 {
+					x = s.arena.Text(x, pathSeparator, properties[own])
+				}
+				if its >= 0 {
+					y = s.arena.Text(y, pathSeparator, properties[its])
+				}
+				a.keyBuf = appendAlias(a.keyBuf[:0], x, y)
+				if at := s.findKey(a.keyBuf); at >= 0 {
+					s.pushAlias(at, s.vars.at(at))
+				}
+			}
+		}
+	}
+}
+
 // orderAliases puts the aliases from a mark on in the order they are held, each once.
 func (s *scope) orderAliases(mark int) []objectAlias {
 	edges := s.aliases.edges[mark:]
