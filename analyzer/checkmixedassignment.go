@@ -280,9 +280,15 @@ func (a *Analyzer) losesStatement(e ast.Expr, s *scope) bool {
 	case ast.KindCast:
 		return a.losesStatement(ast.Narrow[ast.Cast](e).Operand(), s)
 	case ast.KindArrayDimFetch:
-		return a.losesStatement(ast.Narrow[ast.ArrayDimFetch](e).Array(), s)
+		d := ast.Narrow[ast.ArrayDimFetch](e)
+		return a.losesStatement(d.Array(), s) || a.losesStatement(d.Dim(), s)
 	case ast.KindTernary:
-		return a.losesStatement(ast.Narrow[ast.Ternary](e).Cond(), s)
+		t := ast.Narrow[ast.Ternary](e)
+		return a.losesStatement(t.Cond(), s) || a.losesStatement(t.Then(), s) || a.losesStatement(t.Else(), s)
+	case ast.KindMatch:
+		return a.losesMatch(ast.Narrow[ast.Match](e), s)
+	case ast.KindThrow:
+		return a.losesStatement(ast.Narrow[ast.Throw](e).Operand(), s)
 	case ast.KindMethodCall:
 		return a.losesStatement(ast.Narrow[ast.MethodCall](e).Object(), s)
 	case ast.KindPropertyFetch:
@@ -295,6 +301,29 @@ func (a *Analyzer) losesStatement(e ast.Expr, s *scope) bool {
 		return a.namesUnknownClass(ast.Narrow[ast.InstanceOf](e).Class(), s)
 	}
 	return false
+}
+
+func (a *Analyzer) losesMatch(m ast.Match, s *scope) bool {
+	if a.losesStatement(m.Subject(), s) {
+		return true
+	}
+	for _, arm := range m.Arms().All() {
+		for _, cond := range arm.Conds().All() {
+			if a.losesStatement(cond, s) {
+				return true
+			}
+		}
+		if a.losesStatement(arm.Body(), s) {
+			return true
+		}
+	}
+	return false
+}
+
+// enterElseIf gives up from here on what follows, where the condition names an unknown class.
+func (a *Analyzer) enterElseIf(cond ast.Expr, s *scope) {
+	m := &a.flow.mixed
+	m.lost = m.lost || a.enabled.has(MixedAssignment) && a.losesStatement(cond, s)
 }
 
 func (a *Analyzer) namesUnknownClass(ref ast.Expr, s *scope) bool {

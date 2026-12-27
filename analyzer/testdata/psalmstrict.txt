@@ -376,6 +376,80 @@ generatedcollections.php:62:16 unsafe-generic-instantiation new static() in gene
 generatedcollections.php:77:16 unsafe-generic-instantiation new static() in generic GeneratedCollections\Lazy is unsafe: a subclass can fix the type arguments
 generatedcollections.php:90:11 mixed-argument-coercion argument $items of GeneratedCollections\takes expects Closure(): Generator<array-key, string, mixed, mixed>, and nothing shows that static-Closure(): Generator<mixed, 'a', mixed, void> is one
 generatedcollections.php:93:11 mixed-argument-coercion argument $items of GeneratedCollections\takes expects Closure(): Generator<array-key, string, mixed, mixed>, and nothing shows that static-Closure(): Generator<'a', mixed, mixed, void> is one
+givenupstatements.php:6:5 missing-iterable-value-type App\GivenUpStatements\Forms::if has parameter $c with no value type in iterable type array
+givenupstatements.php:13:5 missing-iterable-value-type App\GivenUpStatements\Forms::elseif has parameter $c with no value type in iterable type array
+givenupstatements.php:20:5 missing-iterable-value-type App\GivenUpStatements\Forms::elseifAnd has parameter $c with no value type in iterable type array
+givenupstatements.php:27:5 missing-iterable-value-type App\GivenUpStatements\Forms::elseif2 has parameter $c with no value type in iterable type array
+givenupstatements.php:34:5 missing-iterable-value-type App\GivenUpStatements\Forms::elseIfNested has parameter $c with no value type in iterable type array
+givenupstatements.php:41:5 missing-iterable-value-type App\GivenUpStatements\Forms::whileCond has parameter $c with no value type in iterable type array
+givenupstatements.php:48:5 missing-iterable-value-type App\GivenUpStatements\Forms::whilePlain has parameter $c with no value type in iterable type array
+givenupstatements.php:55:5 missing-iterable-value-type App\GivenUpStatements\Forms::doWhile has parameter $c with no value type in iterable type array
+givenupstatements.php:62:5 missing-iterable-value-type App\GivenUpStatements\Forms::forCond has parameter $c with no value type in iterable type array
+givenupstatements.php:69:5 missing-iterable-value-type App\GivenUpStatements\Forms::matchTrueFirst has parameter $c with no value type in iterable type array
+givenupstatements.php:76:5 missing-iterable-value-type App\GivenUpStatements\Forms::matchTrueSecond has parameter $c with no value type in iterable type array
+givenupstatements.php:83:5 missing-iterable-value-type App\GivenUpStatements\Forms::matchTrueLater has parameter $c with no value type in iterable type array
+givenupstatements.php:90:5 missing-iterable-value-type App\GivenUpStatements\Forms::matchResult has parameter $c with no value type in iterable type array
+givenupstatements.php:97:5 missing-iterable-value-type App\GivenUpStatements\Forms::matchResult1 has parameter $c with no value type in iterable type array
+givenupstatements.php:104:5 missing-iterable-value-type App\GivenUpStatements\Forms::matchSubject has parameter $c with no value type in iterable type array
+givenupstatements.php:111:5 missing-iterable-value-type App\GivenUpStatements\Forms::matchValue has parameter $c with no value type in iterable type array
+givenupstatements.php:118:5 missing-iterable-value-type App\GivenUpStatements\Forms::ternaryElse has parameter $c with no value type in iterable type array
+givenupstatements.php:125:5 missing-iterable-value-type App\GivenUpStatements\Forms::ternaryThen has parameter $c with no value type in iterable type array
+givenupstatements.php:132:5 missing-iterable-value-type App\GivenUpStatements\Forms::ternaryElseCond has parameter $c with no value type in iterable type array
+givenupstatements.php:139:5 missing-iterable-value-type App\GivenUpStatements\Forms::argument has parameter $c with no value type in iterable type array
+givenupstatements.php:146:5 missing-iterable-value-type App\GivenUpStatements\Forms::item has parameter $c with no value type in iterable type array
+givenupstatements.php:153:5 missing-iterable-value-type App\GivenUpStatements\Forms::echoed has parameter $c with no value type in iterable type array
+givenupstatements.php:160:5 missing-iterable-value-type App\GivenUpStatements\Forms::coalesceRight has parameter $c with no value type in iterable type array
+givenupstatements.php:167:5 missing-iterable-value-type App\GivenUpStatements\Forms::isset has parameter $c with no value type in iterable type array
+givenupstatements.php:174:5 missing-iterable-value-type App\GivenUpStatements\Forms::thrown has parameter $c with no value type in iterable type array
+givenupstatements.php:181:5 missing-iterable-value-type App\GivenUpStatements\Forms::inBlock has parameter $c with no value type in iterable type array
+givenupstatements.php:188:5 missing-iterable-value-type App\GivenUpStatements\Forms::interpolated has parameter $c with no value type in iterable type array
+givenupstatements.php:195:5 missing-iterable-value-type App\GivenUpStatements\Forms::offset has parameter $c with no value type in iterable type array
+givenupstatements.php:8:27 non-existent-class class App\GivenUpStatements\Missing does not exist
+givenupstatements.php:15:57 non-existent-class class App\GivenUpStatements\Missing does not exist
+givenupstatements.php:22:57 non-existent-class class App\GivenUpStatements\Missing does not exist
+givenupstatements.php:22:68 non-existent-class class App\GivenUpStatements\Missing does not exist
+givenupstatements.php:29:87 non-existent-class class App\GivenUpStatements\Missing does not exist
+givenupstatements.php:36:58 non-existent-class class App\GivenUpStatements\Missing does not exist
+givenupstatements.php:43:30 non-existent-class class App\GivenUpStatements\Missing does not exist
+givenupstatements.php:44:9 mixed-assignment $a takes a value whose type is unknown
+givenupstatements.php:50:30 non-existent-class class App\GivenUpStatements\Missing does not exist
+givenupstatements.php:51:9 mixed-assignment $a takes a value whose type is unknown
+givenupstatements.php:57:45 non-existent-class class App\GivenUpStatements\Missing does not exist
+givenupstatements.php:58:9 mixed-assignment $a takes a value whose type is unknown
+givenupstatements.php:64:30 non-existent-class class App\GivenUpStatements\Missing does not exist
+givenupstatements.php:65:9 mixed-assignment $a takes a value whose type is unknown
+givenupstatements.php:71:43 non-existent-class class App\GivenUpStatements\Missing does not exist
+givenupstatements.php:78:58 non-existent-class class App\GivenUpStatements\Missing does not exist
+givenupstatements.php:85:53 non-existent-class class App\GivenUpStatements\Missing does not exist
+givenupstatements.php:92:45 non-existent-class class App\GivenUpStatements\Missing does not exist
+givenupstatements.php:92:67 non-existent-class class App\GivenUpStatements\Missing does not exist
+givenupstatements.php:99:41 non-existent-class class App\GivenUpStatements\Missing does not exist
+givenupstatements.php:106:35 non-existent-class class App\GivenUpStatements\Missing does not exist
+givenupstatements.php:113:27 non-existent-class class App\GivenUpStatements\Missing does not exist
+givenupstatements.php:120:29 non-existent-class class App\GivenUpStatements\Missing does not exist
+givenupstatements.php:127:25 non-existent-class class App\GivenUpStatements\Missing does not exist
+givenupstatements.php:134:44 non-existent-class class App\GivenUpStatements\Missing does not exist
+givenupstatements.php:141:21 non-existent-class class App\GivenUpStatements\Missing does not exist
+givenupstatements.php:141:21 invalid-argument argument $string of strlen expects string, mixed given
+givenupstatements.php:142:9 mixed-assignment $a takes a value whose type is unknown
+givenupstatements.php:148:15 non-existent-class class App\GivenUpStatements\Missing does not exist
+givenupstatements.php:149:9 mixed-assignment $a takes a value whose type is unknown
+givenupstatements.php:155:14 non-existent-class class App\GivenUpStatements\Missing does not exist
+givenupstatements.php:155:14 mixed-conversion echo cannot convert mixed
+givenupstatements.php:156:9 mixed-assignment $a takes a value whose type is unknown
+givenupstatements.php:162:20 non-existent-class class App\GivenUpStatements\Missing does not exist
+givenupstatements.php:162:9 mixed-assignment $q takes a value whose type is unknown
+givenupstatements.php:163:9 mixed-assignment $a takes a value whose type is unknown
+givenupstatements.php:169:32 non-existent-class class App\GivenUpStatements\Missing does not exist
+givenupstatements.php:170:9 mixed-assignment $a takes a value whose type is unknown
+givenupstatements.php:176:31 non-existent-class class App\GivenUpStatements\Missing does not exist
+givenupstatements.php:183:25 non-existent-class class App\GivenUpStatements\Missing does not exist
+givenupstatements.php:190:20 non-existent-class class App\GivenUpStatements\Missing does not exist
+givenupstatements.php:190:20 possibly-invalid-array-offset array key Missing::x() might have the invalid type mixed
+givenupstatements.php:190:17 mixed-array-offset the key used on $c has an unknown type
+givenupstatements.php:190:17 mixed-conversion interpolation cannot convert mixed
+givenupstatements.php:191:9 mixed-assignment $a takes a value whose type is unknown
+givenupstatements.php:197:17 non-existent-class class App\GivenUpStatements\Missing does not exist
 globalwildcards.php:13:30 invalid-docblock phpdoc: only the constants of a class can be matched with a wildcard
 globalwildcards.php:16:28 invalid-docblock phpdoc: only the constants of a class can be matched with a wildcard
 globalwildcards.php:19:29 invalid-docblock phpdoc: only the constants of a class can be matched with a wildcard

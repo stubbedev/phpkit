@@ -611,6 +611,7 @@ func (a *Analyzer) ifStmt(i ast.If, s *scope) {
 		if k == n-1 && elseLast {
 			a.flow.last = elseIf.Cond().ID()
 		}
+		a.enterElseIf(elseIf.Cond(), rest)
 		branch := a.branch(elseIf.Cond(), rest)
 		a.branchBody(elseIf.Body(), s, branch)
 		leaves = leaves && branch.exited
