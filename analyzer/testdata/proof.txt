@@ -965,7 +965,10 @@ integerresults.php:9:42 possible-integer-overflow array_product of list<int> can
 integerresults.php:10:41 possible-integer-overflow abs of int can leave the integer range and become a float
 invokedclosures.php:8:5 unproven-call nothing shows that Closure accepts these arguments
 invokedclosures.php:9:5 unproven-call nothing shows that fclose accepts these arguments
+invokedclosures.php:9:12 invalid-argument argument $stream of fclose expects resource, mixed given
 invokedclosures.php:21:5 unproven-call nothing shows that Closure accepts these arguments
+invokedclosures.php:22:14 mixed-iterator foreach over mixed, which is not iterable
+invokedclosures.php:23:9 invalid-return-statement Proof\InvokedClosures\traversed returns mixed, declared int
 invokedclosures.php:22:14 missing-throws-docblock Proof\InvokedClosures\traversed can throw Exception, which it does not declare
 invokedclosures.php:32:5 unproven-call nothing shows that Closure accepts these arguments
 invokedclosures.php:33:14 mixed-iterator foreach over mixed, which is not iterable

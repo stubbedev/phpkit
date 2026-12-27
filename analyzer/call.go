@@ -3470,6 +3470,16 @@ func (a *Analyzer) receiver(object ast.Expr, s *scope) types.Type {
 	return t
 }
 
+// invokedClosure gives the closure that a method call calls by its __invoke, whose
+// declaration tells nothing of the parameters.
+func (a *Analyzer) invokedClosure(object types.Type, name string) (types.Type, bool) {
+	if !strings.EqualFold(name, token.TextInvoke) {
+		return types.Type{}, false
+	}
+	closure := a.without(object, types.KindNull)
+	return closure, a.allOf(closure, func(atom types.Type) bool { return isClosure(atom) || plainClosure(atom) })
+}
+
 func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool, s *scope) types.Type {
 	inner := a.fluent
 	a.fluent = fluentCall{}
@@ -3489,6 +3499,10 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool
 		name = named.Literal()
 	}
 	d := a.methodDeclared(MethodCall, object, name, m.Span())
+	closure, invokes := a.invokedClosure(object, name)
+	if invokes = invokes && !m.Args().RestPlaceholder(); invokes {
+		d = a.valueDeclared(closure, m.Span())
+	}
 	d.among = object.NumAtoms() > 1
 	a.inferredReceiver(m, name, object, s)
 	a.staticCalledOn(m, d)
@@ -3499,6 +3513,10 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool
 	a.calledThrows(m.Expr(), d, args)
 	defer a.dropArguments(args)
 	a.argumentsWritten(d, args, s)
+	if invokes {
+		a.valueThrows(closure, args, m.Span())
+		a.outsideCalled(closure, s)
+	}
 	mark := len(a.targetBuf)
 	defer func() { a.targetBuf = a.targetBuf[:mark] }()
 	nullable, resolved := a.receiverMethods(MethodCall, object, name)
