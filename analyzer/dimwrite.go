@@ -23,6 +23,18 @@ type keptItems struct {
 }
 
 func (k *keptItems) keeps(path string) bool {
+	if x, y, ok := aliasSides(path); ok {
+		return k.keepsBeside(x, y) || k.keepsBeside(y, x)
+	}
+	return k.keepsItem(path)
+}
+
+// keepsBeside tells whether an alias stays of an item that is kept.
+func (k *keptItems) keepsBeside(item, other string) bool {
+	return k.keepsItem(item) && (k.keepsItem(other) || !readsThrough(other, k.container))
+}
+
+func (k *keptItems) keepsItem(path string) bool {
 	offset, ok := itemOffset(path, k.container)
 	return ok && !slices.Contains(k.written, offset)
 }

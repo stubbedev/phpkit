@@ -17,6 +17,7 @@ const (
 	objectAliasClassLimit = 256
 	aliasBuffer           = 8
 	closedLinkLimit       = 32
+	storedLinkLimit       = 32
 )
 
 type aliasTrust struct {
@@ -59,6 +60,15 @@ func (w *aliasStacks) reset() {
 
 func popped[T any](stack, top []T) []T { return stack[:len(stack)-len(top)] }
 
+func aliasSides(name string) (side, other string, ok bool) {
+	rest, ok := strings.CutPrefix(name, objectAliasPrefix)
+	if !ok {
+		return token.TextNone, token.TextNone, false
+	}
+	side, other, _ = strings.Cut(rest, objectAliasSeparator)
+	return strings.TrimPrefix(side, token.TextVariablePrefix), strings.TrimPrefix(other, token.TextVariablePrefix), true
+}
+
 func isObjectAliasKey(name string) bool { return strings.HasPrefix(name, objectAliasPrefix) }
 
 func (e objectAlias) across(side string) (string, bool) {
@@ -80,16 +90,15 @@ func (s *scope) pushAliases() []objectAlias {
 }
 
 func (s *scope) pushAlias(at int, v *variable) {
-	rest, ok := strings.CutPrefix(v.name, objectAliasPrefix)
+	side, other, ok := aliasSides(v.name)
 	if !ok {
 		return
 	}
-	x, y, _ := strings.Cut(rest, objectAliasSeparator)
 	s.aliases.edges = append(s.aliases.edges, objectAlias{
 		at:         at,
 		name:       v.name,
-		side:       strings.TrimPrefix(x, token.TextVariablePrefix),
-		other:      strings.TrimPrefix(y, token.TextVariablePrefix),
+		side:       side,
+		other:      other,
 		aliasTrust: aliasTrustOf(*v),
 	})
 }
@@ -190,6 +199,18 @@ func (o aliasedObject) joins(object, names string) bool {
 	return len(o.key) == len(object)+len(names) && o.key[:len(object)] == object && o.key[len(object):] == names
 }
 
+// goesRound tells whether a name leads back to its object once more than another one does,
+// as names of an object that holds itself do without end.
+func goesRound(class []aliasedObject, object, names string) bool {
+	within := func(c aliasedObject) bool {
+		inner, beneath := strings.CutPrefix(c.key, object)
+		return readsThrough(object, c.key) || beneath && readsThrough(names, inner)
+	}
+	return slices.ContainsFunc(class, func(c aliasedObject) bool {
+		return within(c) && slices.ContainsFunc(class, func(outer aliasedObject) bool { return outer.key != c.key && readsThrough(c.key, outer.key) })
+	})
+}
+
 func (s *scope) pushAliasClass(key string, edges []objectAlias) []aliasedObject {
 	return s.pushAliasClassUntil(key, edges, func(string) bool { return false })
 }
@@ -207,7 +228,7 @@ func (s *scope) pushAliasClassUntil(key string, edges []objectAlias, last func(k
 					continue
 				}
 				class := s.aliases.classes[mark:]
-				if slices.ContainsFunc(class, func(c aliasedObject) bool { return c.joins(other, names) }) {
+				if slices.ContainsFunc(class, func(c aliasedObject) bool { return c.joins(other, names) }) || names != token.TextNone && goesRound(class, other, names) {
 					continue
 				}
 				if len(class) >= objectAliasClassLimit {
@@ -437,6 +458,56 @@ func (a *Analyzer) linkObjectAlias(target, value ast.Expr, certain bool, s *scop
 	a.linkAssignedObject(name, value, certain, s)
 }
 
+// linkStoredObject links the objects that a property, an item or a literal array was
+// given to the names they were given by.
+func (a *Analyzer) linkStoredObject(target, value ast.Expr, held types.Type, s *scope) {
+	if value.Kind() != ast.KindArray && target.Kind() == ast.KindVariable || !a.anyOf(held, a.linksWithin) {
+		return
+	}
+	if to, ok := a.objectHolder(target, s); ok {
+		a.linkStored(to, value, held, s)
+	}
+}
+
+// linksWithin tells whether a type is one of an object or of a literal array with one.
+func (a *Analyzer) linksWithin(held types.Type) bool {
+	if held.Kind() != types.KindShape {
+		return !a.cannotShare(held)
+	}
+	for item := range held.Elems() {
+		if a.anyOf(item.Value(), a.linksWithin) {
+			return true
+		}
+	}
+	return false
+}
+
+// linksStored tells whether another name through a property or an item is followed.
+// Every write to an object looks at all of them.
+func (s *scope) linksStored() bool { return s.vars.count(markedVariable) < storedLinkLimit }
+
+func (a *Analyzer) linkStored(to objectHolder, value ast.Expr, held types.Type, s *scope) {
+	if !s.linksStored() {
+		return
+	}
+	array, ok := ast.As[ast.Array](value)
+	if !ok {
+		a.linkAssignedObject(to.key, value, !to.hooked, s)
+		return
+	}
+	if held.Kind() != types.KindShape || held.Unsealed() || held.Len() != array.Items().Len() {
+		return
+	}
+	at := 0
+	eachItem(array.Items(), func(item ast.ArrayItem, position int) {
+		stored := held.At(at).Value()
+		at++
+		if key := s.itemKey(to.key, item, position, a.src.Text); namesOne(key) && !item.ByRef() && a.anyOf(stored, a.linksWithin) {
+			a.linkStored(objectHolder{key: key, hooked: to.hooked}, item.Value(), stored, s)
+		}
+	})
+}
+
 func (a *Analyzer) linkAssignedObject(name string, value ast.Expr, certain bool, s *scope) {
 	switch value.Kind() {
 	case ast.KindTernary:
@@ -455,14 +526,19 @@ func (a *Analyzer) linkAssignedObject(name string, value ast.Expr, certain bool,
 			return
 		}
 	}
-	if held, ok := a.objectHolder(value, s); ok && held.root != name {
+	if held, ok := a.objectHolder(value, s); ok && !readsThrough(held.key, name) {
 		s.linkObjects(name, held.key, aliasTrust{certain: certain && !held.hooked, partly: !certain})
 	}
 }
 
+// readsThrough tells whether a key names what another one holds, or something in it.
+func readsThrough(key, name string) bool {
+	rest, ok := strings.CutPrefix(key, name)
+	return ok && (rest == token.TextNone || !lexer.IsLabelChar(rest[0]))
+}
+
 type objectHolder struct {
 	key    string
-	root   string
 	hooked bool
 }
 
@@ -470,7 +546,7 @@ func (a *Analyzer) objectHolder(e ast.Expr, s *scope) (objectHolder, bool) {
 	switch e.Kind() {
 	case ast.KindVariable:
 		name := ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](e))
-		return objectHolder{key: name, root: name}, true
+		return objectHolder{key: name}, true
 	case ast.KindPropertyFetch:
 		p := ast.Narrow[ast.PropertyFetch](e)
 		name, ok := codex.MemberName(p.Name(), a.src.Text)
@@ -486,9 +562,23 @@ func (a *Analyzer) objectHolder(e ast.Expr, s *scope) (objectHolder, bool) {
 		a.quiet--
 		if a.allProperties(holder, name, func(m codex.Member) bool { return m.Origin() == codex.Declared }) {
 			held.key += pathSeparator + name
-			held.hooked = held.hooked || !a.allProperties(holder, name, func(m codex.Member) bool { return m.Body()&codex.GetHook == 0 })
+			held.hooked = held.hooked || !a.allProperties(holder, name, func(m codex.Member) bool { return m.Body()&(codex.GetHook|codex.SetHook) == 0 })
 			return held, true
 		}
+	case ast.KindArrayDimFetch:
+		d := ast.Narrow[ast.ArrayDimFetch](e)
+		if !s.linksStored() || d.Dim().IsNil() || d.Dim().Kind() != ast.KindLiteral {
+			break
+		}
+		held, ok := a.objectHolder(d.Array(), s)
+		if !ok {
+			break
+		}
+		if array, known := s.get(held.key); !known || !a.allOf(array.typ, isArray) {
+			break
+		}
+		held.key = s.arena.Text(held.key, dimOpen, d.Dim().Span().Text(a.src.Text), dimClose)
+		return held, true
 	}
 	return objectHolder{}, false
 }

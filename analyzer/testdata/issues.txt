@@ -1378,6 +1378,21 @@ stepoperands.php:40:17 invalid-step-operand -- on 'abc'
 stepoperands.php:42:17 invalid-step-operand ++ on 'abc'
 stepoperands.php:43:14 invalid-step-operand -- on array{}
 stepoperands.php:9:1 void-without-effects App\StepOperands\step returns nothing and has no effects
+storedaliases.php:35:52 impossible-condition $n->next->held === 1 is always false
+storedaliases.php:38:52 impossible-condition $n->held === 1 is always false
+storedaliases.php:46:44 impossible-condition $n->next->held === 1 is always false
+storedaliases.php:49:44 impossible-condition $o->held === 1 is always false
+storedaliases.php:57:5 possibly-null-property-access property $held accessed on StoredAliases\Node|null, which might be null
+storedaliases.php:58:44 impossible-condition $n->held === 1 is always false
+storedaliases.php:66:40 impossible-condition $o->held === 1 is always false
+storedaliases.php:69:47 impossible-condition $p->held === 1 is always false
+storedaliases.php:73:50 impossible-condition $a['x']->held === 1 is always false
+storedaliases.php:77:54 impossible-condition $o->held === 1 is always false
+storedaliases.php:86:48 redundant-condition $o->held === 1 is always true
+storedaliases.php:89:48 redundant-condition $o->held === 1 is always true
+storedaliases.php:93:44 redundant-condition $o->held === 1 is always true
+storedaliases.php:94:11 duplicate-array-key the array has more than one item with key 'x'
+storedaliases.php:96:44 redundant-condition $o->held === 1 is always true
 templatebounds.php:84:1 missing-return-type TemplateBounds\run has no return type
 templatebounds.php:86:36 invalid-argument argument $x of TemplateBounds\wrap expects TemplateBounds\Dog, TemplateBounds\Cat given
 templatebounds.php:88:37 invalid-argument argument $g of TemplateBounds\merge expects callable(TemplateBounds\Cat): void, Closure(TemplateBounds\Dog): void given

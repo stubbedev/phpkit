@@ -888,6 +888,7 @@ func (a *Analyzer) assignHeld(as ast.Assign, value valued, s *scope) {
 	v, ok := ast.As[ast.Variable](as.Target())
 	if !ok {
 		a.assign(as.Target(), value, s)
+		a.linkStoredObject(as.Target(), as.Value(), value.typ, s)
 		a.valueStored(as.Target(), as.Value(), value.typ, s)
 		if as.Target().Kind() == ast.KindPropertyFetch || as.Target().Kind() == ast.KindStaticPropertyFetch {
 			a.arrayKept(as.Value(), s)
@@ -902,6 +903,7 @@ func (a *Analyzer) assignHeld(as ast.Assign, value valued, s *scope) {
 	own, spent := a.ownItems(name, as.Value(), value.typ, s)
 	a.assign(as.Target(), value, s)
 	a.linkObjectAlias(as.Target(), as.Value(), true, s)
+	a.linkStoredObject(as.Target(), as.Value(), value.typ, s)
 	a.valueStored(as.Target(), as.Value(), value.typ, s)
 	s.enterStatesInPart(own, spent)
 	if object, ok := a.objectPath(cloned(as.Value())); ok && object != name {
