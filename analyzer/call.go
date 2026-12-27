@@ -3843,13 +3843,7 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 	var invalid, scalar types.Type
 	nulls, others := 0, 0
 	unknown := false
-	loose := a.strict&StrictMaybes == 0 && (x.guarded || slices.ContainsFunc(a.typeBuf[mark:end], func(atom types.Type) bool {
-		if atom.Kind() != types.KindNamed {
-			return false
-		}
-		k, ok := a.classNamed(atom.Class())
-		return ok && x.has(k)
-	}))
+	loose := a.strict&StrictMaybes == 0 && (x.guarded || slices.ContainsFunc(a.typeBuf[mark:end], func(atom types.Type) bool { return a.offers(atom, x) }))
 	partly := a.strict&StrictMaybes == 0 && a.refusedBySome(a.typeBuf[mark:end], x)
 	if !loose && (x.kind.calls() || a.undefinedRead == definedRead) && a.uncallableUnion(a.typeBuf[mark:end], x) {
 		if a.infersAsPsalm() && !x.object.IsNil() && slices.ContainsFunc(a.typeBuf[mark:end], isAnyObject) {
@@ -3956,7 +3950,7 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 			}
 			return types.Type{}
 		}
-		if loose && atom.Kind() == types.KindNamed && !x.has(k) || partly && a.refusedBy(atom, x) {
+		if loose && (atom.Kind() == types.KindNamed || atom.Kind() == types.KindCallable) && !a.offers(atom, x) || partly && a.refusedBy(atom, x) {
 			continue
 		}
 		undeclared := slices.ContainsFunc(a.typeBuf[mark:end], a.unknownObject)
@@ -4024,6 +4018,22 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 		a.report(typed(c.possiblyNull, at, x.name, x.describing(object)))
 	}
 	return a.arena.Union(a.typeBuf[end:]...)
+}
+
+// offers tells whether the class of an object has the member that x asks for. A closure
+// is called by __invoke() too, which its class does not declare.
+func (a *Analyzer) offers(atom types.Type, x access) bool {
+	class := token.TextClosure
+	switch {
+	case atom.Kind() == types.KindNamed:
+		class = atom.Class()
+	case atom.Kind() != types.KindCallable || atom.Form() != types.Closure:
+		return false
+	case x.kind.calls() && strings.EqualFold(x.name, token.TextInvoke):
+		return true
+	}
+	k, ok := a.classNamed(class)
+	return ok && x.has(k)
 }
 
 func (a *Analyzer) checksShapeProperty(x access) bool {

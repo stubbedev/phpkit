@@ -237,6 +237,8 @@ closuresignatures.php:33:12 invalid-argument argument $closure of Loose\ClosureS
 closuresignatures.php:35:12 invalid-argument argument $closure of Loose\ClosureSignatures\signed expects Closure(int): string, callable-string given
 closuresignatures.php:39:10 invalid-argument argument $closure of Loose\ClosureSignatures\bare expects Closure, callable-string given
 closuresignatures.php:40:17 invalid-argument argument $callable of Loose\ClosureSignatures\anyCallable expects callable(int): string, Closure(int, int): string given
+closureunions.php:8:2 non-existent-method method Loose\ClosureUnions\O::add() does not exist
+closureunions.php:9:2 non-existent-method method Closure::add() does not exist
 comparisons.php:44:10 invalid-comparison == compares float with array
 comparisons.php:44:10 impossible-condition $float == $array is always false
 comparisons.php:46:10 impossible-condition $intOrString == $array is always false
