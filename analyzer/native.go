@@ -3,6 +3,7 @@ package analyzer
 import (
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
@@ -179,7 +180,7 @@ func (a *Analyzer) outWritten(p parameter, out types.Type, c callee) valued {
 }
 
 func (a *Analyzer) returnedNatively(c callee, args []argument, returned types.Type, binds []bound) {
-	declared := a.boundNative(c.member.Native(), binds, c)
+	declared := a.boundNative(a.nativeInClass(c), binds, c)
 	if letsOverflowIn(declared) && returnsFromCallback(c) {
 		a.sources.overflows |= calledOverflow(args)
 	}
@@ -188,6 +189,19 @@ func (a *Analyzer) returnedNatively(c callee, args []argument, returned types.Ty
 		native = returned
 	}
 	a.sourceDeclared(declared, native)
+}
+
+// nativeInClass is the native return type in the class that is called: self in a trait
+// names the class that uses it.
+func (a *Analyzer) nativeInClass(c callee) types.Type {
+	native := c.member.Native()
+	if c.class == (codex.Class{}) || !a.anyOf(native, isNamed) {
+		return native
+	}
+	if look, ok := c.class.MethodFrom(c.member); ok && look.Declaring().Kind() == symbols.Trait {
+		return look.Native(a.arena)
+	}
+	return native
 }
 
 func independent(t types.Type) bool { return settled(t) && !types.HasTemplate(t) }
