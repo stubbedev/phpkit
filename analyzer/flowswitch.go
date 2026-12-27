@@ -78,7 +78,7 @@ func (a *Analyzer) caseBranch(m *switched, c ast.Case, subject types.Type, rest 
 	}
 	value := a.evaluate(c.Cond(), rest)
 	a.caseMatches(subject, value.typ, c.Span())
-	a.implicitlyRan(rest)
+	a.implicitlyRan(rest, m.subject.Node())
 	truth := a.caseTruth(m, c.Cond(), value, rest)
 	a.checkCase(m, c, subject, value, truth)
 	branch := a.clone(rest)

@@ -132,16 +132,36 @@ func (a *Analyzer) thisWritten(d declared, exactly bool, s *scope) bool {
 // that read them. What the called method gave before is kept: most that write what they
 // read fill it in once.
 func (a *Analyzer) namedWritten(key string, class codex.Class, called string, own ownUse, s *scope) {
-	if len(own.properties) == 0 {
-		return
+	if len(own.properties) > 0 {
+		s.mutateObject(key, a.touchedBy(class, called, own))
 	}
-	s.mutateObject(key, func(rest string) bool {
+}
+
+func (a *Analyzer) touchedBy(class codex.Class, called string, own ownUse) func(rest string) bool {
+	return func(rest string) bool {
 		if own.writesItself(rest) {
 			return true
 		}
 		method, ok := resultOf(rest)
 		return ok && !strings.EqualFold(method, called) && a.readsAny(class, method, own.properties)
-	})
+	}
+}
+
+// namesMethod tells whether an expression is written like [$object, 'method'].
+func namesMethod(callable ast.Expr) bool {
+	array, ok := ast.As[ast.Array](callable)
+	return ok && array.Items().Len() == codex.CallablePairItems
+}
+
+// callableWritten treats a call of [$object, 'method'] as one of the method.
+func (a *Analyzer) callableWritten(callable ast.Expr, typ types.Type, s *scope) {
+	if !namesMethod(callable) {
+		return
+	}
+	object := ast.Narrow[ast.Array](callable).Items().At(0)
+	if d, known := a.calleeOf(typ); known && d.kind == MethodCall && !object.IsNil() && !object.Unpack() {
+		a.receiverWritten(object.Value(), d, s)
+	}
 }
 
 func (a *Analyzer) trustsDeclaredWrites() bool {
@@ -306,10 +326,12 @@ func (a *Analyzer) staticWritten(target ast.Expr, s *scope) {
 	if !ok {
 		return
 	}
-	a.staticAliasesWritten(p, s)
 	a.quiet++
 	class, known := a.class(p.Class(), s)
 	a.quiet--
+	if known || a.forgetsAliases() {
+		a.staticAliasesWritten(p, class.class, s)
+	}
 	switch {
 	case !known:
 	case p.Name().Kind() == ast.KindVariable:
@@ -321,13 +343,10 @@ func (a *Analyzer) staticWritten(target ast.Expr, s *scope) {
 
 // staticAliasesWritten notes that the written property may be the one that is known
 // under other names of its class: self, static, parent and a name may mean the same.
-func (a *Analyzer) staticAliasesWritten(p ast.StaticPropertyFetch, s *scope) {
-	if a.strict&StrictAliases == 0 {
-		return
-	}
+func (a *Analyzer) staticAliasesWritten(p ast.StaticPropertyFetch, written codex.Class, s *scope) {
 	owner, name := p.Class().Span().Text(a.src.Text), p.Name().Span().Text(a.src.Text)
 	alias := func(class, member string) bool {
-		return !strings.EqualFold(class, owner) && propertyLabel(member) == name
+		return !strings.EqualFold(class, owner) && propertyLabel(member) == name && (a.forgetsAliases() || a.namesClass(class, written))
 	}
 	var held []variable
 	s.vars.ofClasses(func(_ int, v *variable) {
@@ -340,13 +359,27 @@ func (a *Analyzer) staticAliasesWritten(p ast.StaticPropertyFetch, s *scope) {
 	if !ok {
 		return
 	}
-	written, ok := s.get(path)
+	value, ok := s.get(path)
 	if !ok {
 		return
 	}
 	for _, v := range held {
-		s.setPath(v.name, v.with(written.valued, a.unionOf))
+		s.setPath(v.name, v.with(value.valued, a.unionOf))
 	}
+}
+
+// namesClass tells whether a class is written the way that may name another one here.
+func (a *Analyzer) namesClass(name string, k codex.Class) bool {
+	switch strings.ToLower(name) {
+	case token.TextSelf, token.TextStatic, token.TextParent:
+		return a.withinHierarchyOf(k)
+	}
+	return namesShortly(name, k)
+}
+
+func namesShortly(name string, k codex.Class) bool {
+	short := k.Name()[strings.LastIndexByte(k.Name(), token.CharBackslash)+1:]
+	return strings.EqualFold(name, short) || strings.EqualFold(strings.TrimPrefix(name, token.TextNamespaceSeparator), k.Name())
 }
 
 func namedAtRunTime(property string) bool {
@@ -359,7 +392,6 @@ func (a *Analyzer) forgetStaticState(k codex.Class, s *scope) {
 }
 
 func (a *Analyzer) forgetStatics(k codex.Class, s *scope, forgets func(property string) bool) {
-	short := k.Name()[strings.LastIndexByte(k.Name(), token.CharBackslash)+1:]
 	written := func(owner, property string) bool {
 		if !forgets(property) {
 			return false
@@ -368,7 +400,7 @@ func (a *Analyzer) forgetStatics(k codex.Class, s *scope, forgets func(property 
 		case token.TextSelf, token.TextStatic, token.TextParent:
 			return true
 		}
-		return strings.EqualFold(owner, short) || strings.EqualFold(strings.TrimPrefix(owner, token.TextNamespaceSeparator), k.Name())
+		return namesShortly(owner, k)
 	}
 	s.forgetStaticPaths(written)
 }

@@ -136,10 +136,18 @@ func (a *Analyzer) callbacksCalled(d declared, args []argument, s *scope) {
 		return
 	}
 	for i, arg := range args {
+		callable := a.anyOf(arg.typ, isCallable)
+		if !callable && !namesMethod(arg.value) {
+			continue
+		}
 		p, ok := memberParam(d.member, i, arg.name)
-		if ok && a.callsAtOnce(d, p) && a.anyOf(arg.typ, isCallable) {
+		if !ok || !a.callsAtOnce(d, p) {
+			continue
+		}
+		if callable {
 			a.outsideCalled(arg.typ, s)
 		}
+		a.callableWritten(arg.value, arg.typ, s)
 	}
 }
 

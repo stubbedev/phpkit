@@ -51,8 +51,10 @@ func (a *Analyzer) stmt(st ast.Stmt, s *scope) {
 	}
 	evaluated, replaced := len(a.flow.evaluated), len(a.flow.replaced)
 	performed := a.perform(s)
+	around := a.entersWithin(s)
 	a.dispatch(st, s)
-	a.implicitlyRan(s)
+	a.implicitlyRan(s, st.Node())
+	a.within = around
 	a.followReferences(s)
 	performed()
 	if assigned != token.TextNone && !s.exited {

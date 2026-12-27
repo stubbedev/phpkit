@@ -2,6 +2,7 @@ package analyzer
 
 import (
 	"slices"
+	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
@@ -86,6 +87,20 @@ func (a *Analyzer) doubt(target ast.Expr, s *scope) {
 		}
 		target = d.Array()
 	}
+}
+
+// doubtWrites doubts what is known beneath an object that was written.
+func (a *Analyzer) doubtWrites(key string, written func(rest string) bool, s *scope) {
+	named := s.pushAliasesOf(key)
+	for i, v := range s.vars.of(pathVariable) {
+		if v.path && slices.ContainsFunc(named, func(o aliasedObject) bool {
+			rest, beneath := strings.CutPrefix(v.name, o.key)
+			return beneath && written(rest)
+		}) {
+			s.vars.edit(i).doubted, a.flow.doubts = true, true
+		}
+	}
+	s.popAliasClass(named)
 }
 
 // doubt doubts what a key holds, and with it what refers to its slots and the slots that it

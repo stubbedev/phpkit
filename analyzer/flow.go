@@ -111,7 +111,7 @@ func (a *Analyzer) settle(e ast.Expr, s *scope) types.Type {
 			return kept.typ
 		}
 	}
-	threw, unreached := a.entersThrowing(), a.entersScope(s)
+	threw, unreached, around := a.entersThrowing(), a.entersScope(s), a.entersWithin(s)
 	outer := a.sources
 	t := a.exprType(e, s)
 	if t.IsNil() && !a.creates(e) && !fetchesConstant(e) {
@@ -157,7 +157,8 @@ func (a *Analyzer) settle(e ast.Expr, s *scope) types.Type {
 	}
 	a.throwsAt(e, mark, s)
 	a.implicitCalls(e, mark, s)
-	a.implicitlyRan(s)
+	a.implicitlyRan(s, e.Node())
+	a.within = around
 	a.noteThrown(e.ID(), threw)
 	a.flow.unreached = unreached
 	undeclared := a.undeclaredProperty(e, mark)

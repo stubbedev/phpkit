@@ -714,6 +714,16 @@ implicitnullable.php:23:54 implicitly-nullable-parameter parameter $own is impli
 implicitnullable.php:23:72 implicitly-nullable-parameter parameter $list is implicitly nullable through its default null, which PHP 8.4 deprecates
 implicitnullable.php:25:30 implicitly-nullable-parameter parameter $inClosure is implicitly nullable through its default null, which PHP 8.4 deprecates
 implicitnullable.php:27:22 implicitly-nullable-parameter parameter $inArrow is implicitly nullable through its default null, which PHP 8.4 deprecates
+implicitwrites.php:45:16 redundant-condition self::$held === 1 is always true
+implicitwrites.php:58:10 redundant-condition $p->n === 1 is always true
+implicitwrites.php:60:10 redundant-condition $p->n === 1 is always true
+implicitwrites.php:62:10 redundant-condition $p->n === 1 is always true
+implicitwrites.php:64:10 redundant-condition $p->n === 1 is always true
+implicitwrites.php:66:10 redundant-condition $p->n === 1 is always true
+implicitwrites.php:68:10 redundant-condition $p->n === 1 is always true
+implicitwrites.php:77:10 redundant-condition $a->n === 1 is always true
+implicitwrites.php:78:10 redundant-condition $b->other === 1 is always true
+implicitwrites.php:80:10 redundant-condition $b->n === 2 is always true
 impurecalls.php:13:5 impure-function-call pure App\ImpureCalls\measured calls impure code
 impurecalls.php:28:9 impure-function-call pure App\ImpureCalls\Meter::width calls impure code
 indexedpaths.php:37:17 invalid-array-access offset int accessed on list<string>|false

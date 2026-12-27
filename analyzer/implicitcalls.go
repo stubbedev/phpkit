@@ -45,6 +45,14 @@ var accessHooks = [accesses]hookKind{accessRead: getHook, accessWrite: setHook, 
 
 var iteratorMethods = [...]string{methodRewind, methodValid, methodCurrent, methodNext}
 
+// implicitWrite is what a method or a hook that PHP called writes on its object.
+type implicitWrite struct {
+	on    types.Type
+	class codex.Class
+	by    string
+	own   ownUse
+}
+
 type conversion struct {
 	method string
 	within bool
@@ -59,9 +67,6 @@ var convertingFunctions = map[string]conversion{
 func (a *Analyzer) implicitCalls(e ast.Expr, mark int, s *scope) {
 	if array, ok := ast.As[ast.Array](e); ok {
 		a.spreadRuns(array, mark, s)
-	}
-	if !a.followsImplicitCalls() {
-		return
 	}
 	switch e.Kind() {
 	case ast.KindPropertyFetch, ast.KindArrayDimFetch:
@@ -88,9 +93,18 @@ func (a *Analyzer) implicitCalls(e ast.Expr, mark int, s *scope) {
 	}
 }
 
+// followsImplicitCalls tells whether it matters what PHP calls unasked: for what it
+// throws, or for what is known of a property here.
 func (a *Analyzer) followsImplicitCalls() bool {
-	return a.strict&StrictAliases != 0 || a.reports(codes(UncaughtError))
+	return a.within != nil && a.within.vars.count(pathVariable) > 0 || a.forgetsAliases() || a.reports(codes(UncaughtError))
 }
+
+func (a *Analyzer) entersWithin(s *scope) (outer *scope) {
+	outer, a.within = a.within, s
+	return outer
+}
+
+func (a *Analyzer) forgetsAliases() bool { return a.strict&StrictAliases != 0 }
 
 // implicitlyRun notes what a method that PHP calls without being told may do:
 // throw, and change what is known of properties.
@@ -102,14 +116,62 @@ func (a *Analyzer) implicitlyRun(d declared, at ast.Span) {
 }
 
 func (a *Analyzer) implicitlyWrites(d declared) {
-	a.ranImplicitly = a.ranImplicitly || a.strict&StrictAliases != 0 && !a.keepsState(d, nil)
+	if a.forgetsAliases() {
+		a.ranImplicitly = a.ranImplicitly || !a.keepsState(d, nil)
+		return
+	}
+	if d.member.Body()&codex.OnlyReads != 0 || a.cb.Builtin(d.member.File()) {
+		return
+	}
+	var own ownUse
+	a.callsWrite(d.class, []ownCall{{look: d.look, exact: true}}, a.file, &own)
+	a.implicitlyWritten(implicitWrite{on: d.receiver, class: d.class, by: d.look.Name(), own: own})
 }
 
-// implicitlyRan forgets what the methods that PHP called may have changed.
-func (a *Analyzer) implicitlyRan(s *scope) {
+func (a *Analyzer) implicitlyWritten(w implicitWrite) {
+	if !w.own.unknown && len(w.own.properties) > 0 {
+		a.implicitWrites = append(a.implicitWrites, w)
+	}
+}
+
+// implicitlyRan forgets what the methods that PHP called may have changed. Without
+// StrictAliases it only doubts what they are known to write on the objects named in
+// the code that made PHP call them.
+func (a *Analyzer) implicitlyRan(s *scope, within ast.Node) {
 	if a.ranImplicitly {
 		a.ranImplicitly = false
 		a.anythingRan(s)
+	}
+	if len(a.implicitWrites) == 0 {
+		return
+	}
+	ast.Walk(within, func(n ast.Node) bool {
+		switch n.Kind() {
+		case ast.KindClosure, ast.KindArrowFunction, ast.KindClassDecl:
+			return false
+		}
+		if e, ok := ast.As[ast.Expr](n); ok {
+			a.implicitWritesOn(e, s)
+		}
+		return true
+	})
+	clear(a.implicitWrites)
+	a.implicitWrites = a.implicitWrites[:0]
+}
+
+func (a *Analyzer) implicitWritesOn(object ast.Expr, s *scope) {
+	key, ok := a.stateKey(object)
+	if !ok {
+		return
+	}
+	held, ok := s.get(key)
+	if !ok {
+		return
+	}
+	for _, w := range a.implicitWrites {
+		if !a.check.Disjoint(held.typ, w.on) {
+			a.doubtWrites(key, a.touchedBy(w.class, w.by, w.own), s)
+		}
 	}
 }
 
@@ -159,6 +221,9 @@ func (a *Analyzer) readRuns(e ast.Expr, mark int, s *scope) {
 }
 
 func (a *Analyzer) accessRuns(e ast.Expr, by accessed, mark int, s *scope) {
+	if !a.followsImplicitCalls() {
+		return
+	}
 	switch e.Kind() {
 	case ast.KindPropertyFetch:
 		p := ast.Narrow[ast.PropertyFetch](e)
@@ -177,7 +242,7 @@ func (a *Analyzer) propertyRuns(p ast.PropertyFetch, object types.Type, by acces
 	a.eachObject(object, func(receiver types.Type, k codex.Class) {
 		held, ok := k.Property(name)
 		if named && ok && a.visible(visibilityQuery{receiver: k, owner: held.Declaring(), kind: symbols.Property, name: name}, held.Visibility()) {
-			a.hookWrites(held, accessHooks[by], receiver.Instance())
+			a.hookWrites(declaredOn(receiver, k, held), accessHooks[by])
 		} else if look, ok := k.Method(method); ok {
 			a.implicitlyRun(declaredOn(receiver, k, look), p.Span())
 		}
@@ -204,7 +269,9 @@ func (a *Analyzer) unnamedStaticRuns(k codex.Class, onThis bool, name string, at
 }
 
 func (a *Analyzer) methodRuns(object types.Type, method string, at ast.Span) {
-	a.eachDeclared(object, method, func(d declared) { a.implicitlyRun(d, at) })
+	if a.followsImplicitCalls() {
+		a.eachDeclared(object, method, func(d declared) { a.implicitlyRun(d, at) })
+	}
 }
 
 func (a *Analyzer) eachMethod(object types.Type, method string, visit func(k codex.Class, look codex.Lookup)) {
@@ -275,7 +342,7 @@ func (a *Analyzer) comparisonRuns(b ast.Binary, mark int, s *scope) {
 }
 
 func (a *Analyzer) comparedRuns(l, r types.Type, at ast.Span) {
-	if !a.followsImplicitCalls() {
+	if !a.followsImplicitCalls() || !a.carriesObject(l, 0) && !a.carriesObject(r, 0) {
 		return
 	}
 	for depth := 0; depth <= deepestLeaves && !l.IsNil() && !r.IsNil(); depth++ {
@@ -289,11 +356,11 @@ func (a *Analyzer) comparedRuns(l, r types.Type, at ast.Span) {
 }
 
 func (a *Analyzer) textRuns(accepted, given types.Type, at ast.Span) {
-	if given.IsNil() || accepted.IsNil() || !a.followsImplicitCalls() || !a.anyOf(accepted, isPlainString) {
+	if given.IsNil() || accepted.IsNil() || !a.followsImplicitCalls() {
 		return
 	}
 	for atom := range given.Atoms() {
-		if !a.check.Contains(accepted, atom) {
+		if atom.Kind() == types.KindNamed && a.anyOf(accepted, isPlainString) && !a.check.Contains(accepted, atom) {
 			a.conversionRuns(atom, at)
 		}
 	}
@@ -330,25 +397,77 @@ func (a *Analyzer) reachesObject(t types.Type) bool {
 
 // hookWrites notes that a hook of a property runs that may change what is known of
 // others. The hook runs for nothing but the property it belongs to.
-func (a *Analyzer) hookWrites(look codex.Lookup, hook hookKind, exactly bool) {
-	m := look.Member()
-	if a.strict&StrictAliases == 0 || m.Body()&hook.declared == 0 || a.fn.hooked == m.Name() {
+func (a *Analyzer) hookWrites(d declared, hook hookKind) {
+	if d.member.Body()&hook.declared == 0 || a.fn.hooked == d.member.Name() {
 		return
 	}
-	a.ranImplicitly = a.ranImplicitly || !exactly && overridable(look) || !a.hookOnlyReads(hook.of(m))
+	ran := a.hookRan(hook.of(d.member))
+	if a.forgetsAliases() {
+		a.ranImplicitly = a.ranImplicitly || !d.receiver.Instance() && overridable(d.look) || !ran.onlyReads
+		return
+	}
+	a.implicitlyWritten(implicitWrite{on: d.receiver, class: d.class, by: d.look.Name(), own: ownUse{properties: ran.writes}})
 }
 
-func (a *Analyzer) hookOnlyReads(hook codex.Code) bool {
-	if reads, known := a.readingHooks[hook]; known {
-		return reads
+// ranHook is what running the body of a hook does.
+type ranHook struct {
+	onlyReads bool
+	writes    []string
+}
+
+func (a *Analyzer) hookRan(hook codex.Code) ranHook {
+	if ran, known := a.ranHooks[hook]; known {
+		return ran
 	}
-	reads := false
+	var ran ranHook
 	if a.readable(hook.File()) {
 		in := a.fileInput(hook.File())
-		reads = codex.OnlyReadsIn(bodyOf(in, hook), in.Src)
+		body := bodyOf(in, hook)
+		ran.onlyReads = codex.OnlyReadsIn(body, in.Src)
+		codex.WalkOwnCode(body, func(n ast.Node) bool {
+			codex.WriteTargets(n, func(target ast.Expr) {
+				if state := codex.StateOf(target, token.TextThis, in.Src); state.Written == codex.WritesThis && state.Property != hook.Name() {
+					ran.writes = addName(ran.writes, state.Property)
+				}
+			})
+			return n.Kind() != ast.KindClosure && n.Kind() != ast.KindArrowFunction
+		})
 	}
-	a.readingHooks[hook] = reads
-	return reads
+	a.ranHooks[hook] = ran
+	return ran
+}
+
+// convertedWhole follows what a function calls that converts a value and, if it goes
+// within, all the value holds.
+func (a *Analyzer) convertedWhole(t types.Type, by conversion, at ast.Span) {
+	a.ranImplicitly = a.ranImplicitly || by.within && a.forgetsAliases() && a.reachesObject(t)
+	for depth := 0; depth <= deepestLeaves && a.carriesObject(t, depth); depth++ {
+		a.methodRuns(t, by.method, at)
+		if !by.within {
+			return
+		}
+		t = a.itemTypes(t)
+	}
+}
+
+// carriesObject tells whether a type names an object or an array that holds one.
+func (a *Analyzer) carriesObject(t types.Type, depth int) bool {
+	return !t.IsNil() && a.anyOf(t, func(atom types.Type) bool {
+		switch atom.Kind() {
+		case types.KindNamed, types.KindTemplate, types.KindConditional, types.KindRecursive, types.KindIntersection:
+			return true
+		case types.KindArray, types.KindList:
+			return depth < deepestLeaves && a.carriesObject(atom.Value(), depth+1)
+		case types.KindShape:
+			for item := range atom.Elems() {
+				if depth < deepestLeaves && a.carriesObject(item.Value(), depth+1) {
+					return true
+				}
+			}
+			return atom.Unsealed()
+		}
+		return false
+	})
 }
 
 func (a *Analyzer) convertedRuns(d declared, args []argument, at ast.Span) {
@@ -364,8 +483,7 @@ func (a *Analyzer) convertedRuns(d declared, args []argument, at ast.Span) {
 		return
 	}
 	if converted, converts := convertingFunctions[d.member.Name()]; converts && len(args) > 0 {
-		a.methodRuns(args[firstArg].typ, converted.method, at)
-		a.ranImplicitly = a.ranImplicitly || converted.within && a.strict&StrictAliases != 0 && a.reachesObject(args[firstArg].typ)
+		a.convertedWhole(args[firstArg].typ, converted, at)
 	}
 	compares := convertsItems(d.member.Name())
 	from, written := formattedFrom[d.member.Name()]
@@ -374,7 +492,7 @@ func (a *Analyzer) convertedRuns(d declared, args []argument, at ast.Span) {
 	}
 	for i, arg := range args {
 		p, ok := memberParam(d.member, i, arg.name)
-		if !ok || arg.typ.IsNil() {
+		if !ok || !a.carriesObject(arg.typ, 0) {
 			continue
 		}
 		items := a.itemTypes(arg.typ)
