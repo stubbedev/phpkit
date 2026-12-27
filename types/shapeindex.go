@@ -340,6 +340,9 @@ func (a *Arena) equalAt(item node) uint64 {
 	if layouts[a.nodes[value].kind].has(listCD) {
 		for _, id := range a.list(a.nodes[value]) {
 			h = mix(h, a.equalHash(id))
+			if n := a.nodes[id]; n.kind == KindShapeItem {
+				h = mix(h, a.equalHash(ID(n.b)))
+			}
 		}
 	}
 	return h
@@ -347,7 +350,7 @@ func (a *Arena) equalAt(item node) uint64 {
 
 func (a *Arena) equalHash(id ID) uint64 {
 	n := a.nodes[id]
-	if interned.has(n.kind) {
+	if interned.has(n.kind) || n.kind == KindShape && a.outline(id).plain {
 		return uint64(id)
 	}
 	h, f := mix(uint64(n.kind), uint64(n.flags&^derivedFlags)), layouts[n.kind]

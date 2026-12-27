@@ -107,14 +107,20 @@ func TestShapesOfOtherLengthsAreToldApartAtOnce(t *testing.T) {
 	}
 }
 
-func comparedJoiningOwn(shapes int) int {
+func inItself(_ *types.Arena, class types.Type) types.Type { return class }
+
+func inShape(a *types.Arena, class types.Type) types.Type {
+	return a.Shape(types.ShapeSpec{Items: []types.Type{a.ShapeItem(a.IntLit(0), class, false)}})
+}
+
+func comparedJoiningOwn(shapes int, held func(*types.Arena, types.Type) types.Type) int {
 	h := &countingHierarchy{}
 	a := types.NewArena()
 	a.NormalizeAgainst(h)
 	joined := make([]types.Type, shapes)
 	for i := range joined {
 		joined[i] = a.Shape(types.ShapeSpec{Items: []types.Type{
-			a.ShapeItem(a.IntLit(0), a.Named(strconv.Itoa(i), types.Exact), false),
+			a.ShapeItem(a.IntLit(0), held(a, a.Named(strconv.Itoa(i), types.Exact)), false),
 			a.ShapeItem(a.IntLit(1), a.IntLit(int64(i)), false),
 		}})
 	}
@@ -123,9 +129,11 @@ func comparedJoiningOwn(shapes int) int {
 }
 
 func TestJoiningShapesWithAnItemOfTheirOwnGrowsLinearly(t *testing.T) {
-	once, twice := comparedJoiningOwn(manyClasses), comparedJoiningOwn(2*manyClasses)
-	if twice > linearGrowth*once {
-		t.Errorf(errGrowth, manyClasses, once, 2*manyClasses, twice)
+	for _, held := range []func(*types.Arena, types.Type) types.Type{inItself, inShape} {
+		once, twice := comparedJoiningOwn(manyClasses, held), comparedJoiningOwn(2*manyClasses, held)
+		if twice > linearGrowth*once {
+			t.Errorf(errGrowth, manyClasses, once, 2*manyClasses, twice)
+		}
 	}
 }
 
