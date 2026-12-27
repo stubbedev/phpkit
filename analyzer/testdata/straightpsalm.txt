@@ -1,0 +1,43 @@
+# what is different from straight.txt with the rules of Psalm, by the name of the case: sought times faster
+variables names 1 variables
+chain names 1 variables
+toplevel names 1 variables
+try names 1 variables
+tries names 1 "names variables"
+closures declared 3 variables
+escapedvariables names 1 variables
+unknowncallees names 1 variables
+unknownreferences references 1 variables
+unknownitems references 1 variables
+unknowncreates names 1 variables
+destructuring names 1 variables
+offsets names 1 variables
+methods methods 0 -
+privates methods 0 -
+results methods 1 -
+keys names 1 variables
+keysread names 1 variables
+keysbetween names 1 variables
+keysofmany names 1 variables
+keysappended names 1 variables
+propertykeys names 1 variables
+paths names 1 variables
+returns names 1 "chunks pairs variables"
+links names 1 variables
+references references 1 variables
+itemreferences names 1 variables
+referencewrites references 1 variables
+samereference names 1 variables
+slotreferences references 1 variables
+heldreferences names 1 variables
+branchreferences references 1 variables
+appendedreferences names 1 variables
+propertyreferences names 1 variables
+objectreferences names 1 variables
+propertyitemreferences references 1 variables
+grownreferences references 1 "parts types variables"
+manyaliases names 1 variables
+pathsread names 1 variables
+testeditems names 4 "names pairs variables"
+routes types 1 "pairs types"
+pairsofliterals parts 0 -

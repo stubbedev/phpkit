@@ -65,6 +65,9 @@ const (
 	manyNamesCases  = "manynames.txt"
 	manyNames       = 300
 	straightCases   = "straight.txt"
+	straightPsalm   = "straightpsalm.txt"
+	straightFields  = 6
+	straightSought  = 3
 	inferringCases  = "straightundeclared.txt"
 	straightRepeats = 400
 	comparingCases  = "straightconstants.txt"
@@ -94,6 +97,7 @@ const (
 	errFolded       = "%d steps take %d bytes, want at most %d"
 	errDepth        = "an array of %d levels behind %d others is found to have %d"
 	errWidening     = "widening arrays of %d levels relates %d pairs and looks at %d levels, of %d levels %d and %d"
+	errNoCase       = "%s names %s, which is no case of %s"
 	errStraight     = "%d repetitions look at %d %s, %d at %d"
 	errUnsought     = "%d repetitions look at only %d %s, want %d for each"
 	errUnthrown     = "after %d clauses %d declared exceptions are never thrown, want %s"
@@ -451,6 +455,28 @@ func TestStraightCodeGrowsLinearly(t *testing.T) {
 	straightGrowsLinearly(t, straightCases, analyzer.Configure(analyzer.MaxLevel), straightRepeats)
 }
 
+// TestStraightCodeGrowsLinearlyForPsalm takes the same code with the rules of Psalm,
+// which keep more of a type apart and ask more of a statement.
+func TestStraightCodeGrowsLinearlyForPsalm(t *testing.T) {
+	cfg := analyzer.Configure(analyzer.MaxLevel)
+	cfg.EnablePsalmRules()
+	differs := map[string][]string{}
+	for _, c := range casefile.Fixed(t, straightPsalm, 4) {
+		differs[c[0]] = c[1:]
+	}
+	cases := casefile.Fixed(t, straightCases, straightFields)
+	for _, c := range cases {
+		if with, ok := differs[c[0]]; ok {
+			copy(c[straightSought:], with)
+			delete(differs, c[0])
+		}
+	}
+	for name := range differs {
+		t.Errorf(errNoCase, straightPsalm, name, straightCases)
+	}
+	eachGrowsLinearly(t, cases, cfg, straightRepeats)
+}
+
 func TestStraightUndeclaredCodeGrowsLinearly(t *testing.T) {
 	straightGrowsLinearly(t, inferringCases, inferring(nil), inferringTimes)
 }
@@ -460,12 +486,16 @@ func TestComparisonsWithConstantsGrowLinearly(t *testing.T) {
 }
 
 func straightGrowsLinearly(t *testing.T, cases string, cfg analyzer.Config, repeats int) {
+	eachGrowsLinearly(t, casefile.Fixed(t, cases, straightFields), cfg, repeats)
+}
+
+func eachGrowsLinearly(t *testing.T, cases [][]string, cfg analyzer.Config, repeats int) {
 	most := straightScale * repeats
-	for _, c := range casefile.Fixed(t, cases, 6) {
+	for _, c := range cases {
 		t.Run(c[0], func(t *testing.T) {
 			t.Parallel()
 			few, many := straightWork(t, cfg, c, repeats), straightWork(t, cfg, c, most)
-			sought, faster := c[3], strings.Fields(c[5])
+			sought, faster := c[straightSought], strings.Fields(c[5])
 			times, err := strconv.Atoi(c[4])
 			if err != nil {
 				t.Fatal(err)
