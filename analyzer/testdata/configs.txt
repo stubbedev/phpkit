@@ -23,3 +23,4 @@ reference 10 strict-rules,bleeding-edge -
 rivals 9 bleeding-edge -
 psalmstrict 10 strict-rules,bleeding-edge,psalm-rules -
 proof 10 bleeding-edge,proof-rules -
+mixedproof 10 bleeding-edge,proof-rules mixed-assignment

@@ -213,7 +213,7 @@ func (a *Analyzer) isFalsyMixed(t types.Type, of types.MixedKind) bool {
 }
 
 func (a *Analyzer) takesUnknownClass(s *scope) bool {
-	if !a.enabled.has(MixedAssignment) || a.initializesProperties() || a.capturesReferences() {
+	if !a.givesUp() || a.initializesProperties() || a.capturesReferences() {
 		return false
 	}
 	mark := len(a.typeBuf)
@@ -237,7 +237,7 @@ func (a *Analyzer) capturesReferences() bool {
 
 func (a *Analyzer) enterStatement(st ast.Stmt, s *scope) (lost bool) {
 	m := &a.flow.mixed
-	if m.lost || !a.enabled.has(MixedAssignment) {
+	if m.lost || !a.givesUp() {
 		return m.lost
 	}
 	switch st.Kind() {
@@ -259,8 +259,12 @@ func (a *Analyzer) enterStatement(st ast.Stmt, s *scope) (lost bool) {
 }
 
 func (a *Analyzer) leavesUnread(e ast.Expr, s *scope) bool {
-	return a.enabled.has(MixedAssignment) && a.losesStatement(e, s)
+	return a.givesUp() && a.losesStatement(e, s)
 }
+
+// givesUp tells whether mixed values go unreported after an unknown class, as they do
+// in Psalm.
+func (a *Analyzer) givesUp() bool { return a.infersAsPsalm() && a.enabled.has(MixedAssignment) }
 
 func (a *Analyzer) losesStatement(e ast.Expr, s *scope) bool {
 	switch e.Kind() {
@@ -323,7 +327,7 @@ func (a *Analyzer) losesMatch(m ast.Match, s *scope) bool {
 // enterElseIf gives up from here on what follows, where the condition names an unknown class.
 func (a *Analyzer) enterElseIf(cond ast.Expr, s *scope) {
 	m := &a.flow.mixed
-	m.lost = m.lost || a.enabled.has(MixedAssignment) && a.losesStatement(cond, s)
+	m.lost = m.lost || a.givesUp() && a.losesStatement(cond, s)
 }
 
 func (a *Analyzer) namesUnknownClass(ref ast.Expr, s *scope) bool {

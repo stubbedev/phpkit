@@ -1,0 +1,106 @@
+givenupstatements.php:6:5 missing-iterable-value-type MixedProof\GivenUpStatements\Forms::if has parameter $c with no value type in iterable type array
+givenupstatements.php:13:5 missing-iterable-value-type MixedProof\GivenUpStatements\Forms::elseif has parameter $c with no value type in iterable type array
+givenupstatements.php:20:5 missing-iterable-value-type MixedProof\GivenUpStatements\Forms::elseifAnd has parameter $c with no value type in iterable type array
+givenupstatements.php:27:5 missing-iterable-value-type MixedProof\GivenUpStatements\Forms::elseif2 has parameter $c with no value type in iterable type array
+givenupstatements.php:34:5 missing-iterable-value-type MixedProof\GivenUpStatements\Forms::elseIfNested has parameter $c with no value type in iterable type array
+givenupstatements.php:41:5 missing-iterable-value-type MixedProof\GivenUpStatements\Forms::whileCond has parameter $c with no value type in iterable type array
+givenupstatements.php:48:5 missing-iterable-value-type MixedProof\GivenUpStatements\Forms::whilePlain has parameter $c with no value type in iterable type array
+givenupstatements.php:55:5 missing-iterable-value-type MixedProof\GivenUpStatements\Forms::doWhile has parameter $c with no value type in iterable type array
+givenupstatements.php:62:5 missing-iterable-value-type MixedProof\GivenUpStatements\Forms::forCond has parameter $c with no value type in iterable type array
+givenupstatements.php:69:5 missing-iterable-value-type MixedProof\GivenUpStatements\Forms::matchTrueFirst has parameter $c with no value type in iterable type array
+givenupstatements.php:76:5 missing-iterable-value-type MixedProof\GivenUpStatements\Forms::matchTrueSecond has parameter $c with no value type in iterable type array
+givenupstatements.php:83:5 missing-iterable-value-type MixedProof\GivenUpStatements\Forms::matchTrueLater has parameter $c with no value type in iterable type array
+givenupstatements.php:90:5 missing-iterable-value-type MixedProof\GivenUpStatements\Forms::matchResult has parameter $c with no value type in iterable type array
+givenupstatements.php:97:5 missing-iterable-value-type MixedProof\GivenUpStatements\Forms::matchResult1 has parameter $c with no value type in iterable type array
+givenupstatements.php:104:5 missing-iterable-value-type MixedProof\GivenUpStatements\Forms::matchSubject has parameter $c with no value type in iterable type array
+givenupstatements.php:111:5 missing-iterable-value-type MixedProof\GivenUpStatements\Forms::matchValue has parameter $c with no value type in iterable type array
+givenupstatements.php:118:5 missing-iterable-value-type MixedProof\GivenUpStatements\Forms::ternaryElse has parameter $c with no value type in iterable type array
+givenupstatements.php:125:5 missing-iterable-value-type MixedProof\GivenUpStatements\Forms::ternaryThen has parameter $c with no value type in iterable type array
+givenupstatements.php:132:5 missing-iterable-value-type MixedProof\GivenUpStatements\Forms::ternaryElseCond has parameter $c with no value type in iterable type array
+givenupstatements.php:139:5 missing-iterable-value-type MixedProof\GivenUpStatements\Forms::argument has parameter $c with no value type in iterable type array
+givenupstatements.php:146:5 missing-iterable-value-type MixedProof\GivenUpStatements\Forms::item has parameter $c with no value type in iterable type array
+givenupstatements.php:153:5 missing-iterable-value-type MixedProof\GivenUpStatements\Forms::echoed has parameter $c with no value type in iterable type array
+givenupstatements.php:160:5 missing-iterable-value-type MixedProof\GivenUpStatements\Forms::coalesceRight has parameter $c with no value type in iterable type array
+givenupstatements.php:167:5 missing-iterable-value-type MixedProof\GivenUpStatements\Forms::isset has parameter $c with no value type in iterable type array
+givenupstatements.php:174:5 missing-iterable-value-type MixedProof\GivenUpStatements\Forms::thrown has parameter $c with no value type in iterable type array
+givenupstatements.php:181:5 missing-iterable-value-type MixedProof\GivenUpStatements\Forms::inBlock has parameter $c with no value type in iterable type array
+givenupstatements.php:188:5 missing-iterable-value-type MixedProof\GivenUpStatements\Forms::interpolated has parameter $c with no value type in iterable type array
+givenupstatements.php:195:5 missing-iterable-value-type MixedProof\GivenUpStatements\Forms::offset has parameter $c with no value type in iterable type array
+givenupstatements.php:8:27 non-existent-class class MixedProof\GivenUpStatements\Missing does not exist
+givenupstatements.php:9:9 mixed-assignment $a takes a value whose type is unknown
+givenupstatements.php:15:57 non-existent-class class MixedProof\GivenUpStatements\Missing does not exist
+givenupstatements.php:16:9 mixed-assignment $a takes a value whose type is unknown
+givenupstatements.php:22:57 non-existent-class class MixedProof\GivenUpStatements\Missing does not exist
+givenupstatements.php:22:68 non-existent-class class MixedProof\GivenUpStatements\Missing does not exist
+givenupstatements.php:23:9 mixed-assignment $a takes a value whose type is unknown
+givenupstatements.php:29:87 non-existent-class class MixedProof\GivenUpStatements\Missing does not exist
+givenupstatements.php:30:9 mixed-assignment $a takes a value whose type is unknown
+givenupstatements.php:36:58 non-existent-class class MixedProof\GivenUpStatements\Missing does not exist
+givenupstatements.php:37:9 mixed-assignment $a takes a value whose type is unknown
+givenupstatements.php:43:30 non-existent-class class MixedProof\GivenUpStatements\Missing does not exist
+givenupstatements.php:44:9 mixed-assignment $a takes a value whose type is unknown
+givenupstatements.php:50:30 non-existent-class class MixedProof\GivenUpStatements\Missing does not exist
+givenupstatements.php:51:9 mixed-assignment $a takes a value whose type is unknown
+givenupstatements.php:57:45 non-existent-class class MixedProof\GivenUpStatements\Missing does not exist
+givenupstatements.php:58:9 mixed-assignment $a takes a value whose type is unknown
+givenupstatements.php:64:30 non-existent-class class MixedProof\GivenUpStatements\Missing does not exist
+givenupstatements.php:65:9 mixed-assignment $a takes a value whose type is unknown
+givenupstatements.php:71:43 non-existent-class class MixedProof\GivenUpStatements\Missing does not exist
+givenupstatements.php:72:9 mixed-assignment $a takes a value whose type is unknown
+givenupstatements.php:78:58 non-existent-class class MixedProof\GivenUpStatements\Missing does not exist
+givenupstatements.php:79:9 mixed-assignment $a takes a value whose type is unknown
+givenupstatements.php:85:53 non-existent-class class MixedProof\GivenUpStatements\Missing does not exist
+givenupstatements.php:86:9 mixed-assignment $a takes a value whose type is unknown
+givenupstatements.php:92:45 non-existent-class class MixedProof\GivenUpStatements\Missing does not exist
+givenupstatements.php:92:67 non-existent-class class MixedProof\GivenUpStatements\Missing does not exist
+givenupstatements.php:92:9 mixed-assignment $q takes a value whose type is unknown
+givenupstatements.php:93:9 mixed-assignment $a takes a value whose type is unknown
+givenupstatements.php:99:41 non-existent-class class MixedProof\GivenUpStatements\Missing does not exist
+givenupstatements.php:99:9 mixed-assignment $q takes a value whose type is unknown
+givenupstatements.php:100:9 mixed-assignment $a takes a value whose type is unknown
+givenupstatements.php:106:35 non-existent-class class MixedProof\GivenUpStatements\Missing does not exist
+givenupstatements.php:107:9 mixed-assignment $a takes a value whose type is unknown
+givenupstatements.php:113:27 non-existent-class class MixedProof\GivenUpStatements\Missing does not exist
+givenupstatements.php:114:9 mixed-assignment $a takes a value whose type is unknown
+givenupstatements.php:120:29 non-existent-class class MixedProof\GivenUpStatements\Missing does not exist
+givenupstatements.php:120:9 mixed-assignment $q takes a value whose type is unknown
+givenupstatements.php:121:9 mixed-assignment $a takes a value whose type is unknown
+givenupstatements.php:127:25 non-existent-class class MixedProof\GivenUpStatements\Missing does not exist
+givenupstatements.php:127:9 mixed-assignment $q takes a value whose type is unknown
+givenupstatements.php:128:9 mixed-assignment $a takes a value whose type is unknown
+givenupstatements.php:134:44 non-existent-class class MixedProof\GivenUpStatements\Missing does not exist
+givenupstatements.php:135:9 mixed-assignment $a takes a value whose type is unknown
+givenupstatements.php:141:21 non-existent-class class MixedProof\GivenUpStatements\Missing does not exist
+givenupstatements.php:141:21 invalid-argument argument $string of strlen expects string, mixed given
+givenupstatements.php:142:9 mixed-assignment $a takes a value whose type is unknown
+givenupstatements.php:148:15 non-existent-class class MixedProof\GivenUpStatements\Missing does not exist
+givenupstatements.php:149:9 mixed-assignment $a takes a value whose type is unknown
+givenupstatements.php:155:14 non-existent-class class MixedProof\GivenUpStatements\Missing does not exist
+givenupstatements.php:155:14 mixed-conversion echo cannot convert mixed
+givenupstatements.php:156:9 mixed-assignment $a takes a value whose type is unknown
+givenupstatements.php:162:20 non-existent-class class MixedProof\GivenUpStatements\Missing does not exist
+givenupstatements.php:162:9 mixed-assignment $q takes a value whose type is unknown
+givenupstatements.php:163:9 mixed-assignment $a takes a value whose type is unknown
+givenupstatements.php:169:32 non-existent-class class MixedProof\GivenUpStatements\Missing does not exist
+givenupstatements.php:170:9 mixed-assignment $a takes a value whose type is unknown
+givenupstatements.php:176:31 non-existent-class class MixedProof\GivenUpStatements\Missing does not exist
+givenupstatements.php:176:31 invalid-throw throwing mixed, which is not Throwable
+givenupstatements.php:177:9 mixed-assignment $a takes a value whose type is unknown
+givenupstatements.php:183:25 non-existent-class class MixedProof\GivenUpStatements\Missing does not exist
+givenupstatements.php:184:9 mixed-assignment $a takes a value whose type is unknown
+givenupstatements.php:190:20 non-existent-class class MixedProof\GivenUpStatements\Missing does not exist
+givenupstatements.php:190:20 possibly-invalid-array-offset array key Missing::x() might have the invalid type mixed
+givenupstatements.php:190:17 unproven-offset nothing shows that the offset mixed exists on array
+givenupstatements.php:190:17 mixed-conversion interpolation cannot convert mixed
+givenupstatements.php:191:9 mixed-assignment $a takes a value whose type is unknown
+givenupstatements.php:197:17 non-existent-class class MixedProof\GivenUpStatements\Missing does not exist
+givenupstatements.php:197:17 possibly-invalid-array-offset array key Missing::x() might have the invalid type mixed
+givenupstatements.php:197:14 unproven-offset nothing shows that the offset mixed exists on array
+givenupstatements.php:197:9 mixed-assignment $q takes a value whose type is unknown
+givenupstatements.php:198:9 mixed-assignment $a takes a value whose type is unknown
+givenupstatements.php:205:27 non-existent-class class MixedProof\GivenUpStatements\Missing does not exist
+givenupstatements.php:205:5 missing-iterable-value-type MixedProof\GivenUpStatements\Taken::takes has parameter $c with no value type in iterable type array
+givenupstatements.php:207:9 mixed-assignment $a takes a value whose type is unknown
+givenupstatements.php:212:1 non-existent-class class MixedProof\GivenUpStatements\Missing does not exist
+givenupstatements.php:214:5 missing-iterable-value-type MixedProof\GivenUpStatements\Inheriting::inherits has parameter $c with no value type in iterable type array
+givenupstatements.php:216:9 mixed-assignment $a takes a value whose type is unknown
