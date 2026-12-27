@@ -2399,11 +2399,12 @@ func (a *Analyzer) narrowInstance(args ast.ArgList, stringsByDefault bool, s *sc
 		allowString = a.expr(list.At(allowStringArgument).Value(), s).Kind() != types.KindFalse
 	}
 	a.quiet--
+	name := a.arena.ClassString(types.AnyClass, class)
 	if !ok {
-		return
+		class = a.arena.Object()
 	}
 	if allowString {
-		class = a.arena.Union(class, a.arena.ClassString(types.AnyClass, class))
+		class = a.arena.Union(class, name)
 	}
 	a.refine(list.At(0).Value(), s, refinement{to: class})
 }
