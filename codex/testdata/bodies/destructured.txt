@@ -6,6 +6,7 @@ Destructured::both
   lambda calls: []
   parent calls: []
   lends: []
+  asks values
 Destructured::offsets
   writes: [third]
   calls: []
@@ -13,6 +14,7 @@ Destructured::offsets
   lambda calls: []
   parent calls: []
   lends: []
+  asks values
 Destructured::locals
   writes: []
   calls: []
@@ -20,6 +22,7 @@ Destructured::locals
   lambda calls: []
   parent calls: []
   lends: []
+  asks values
 Destructured::shared
   writes: [first]
   calls: []
@@ -27,6 +30,7 @@ Destructured::shared
   lambda calls: []
   parent calls: []
   lends: []
+  asks values
 Destructured::sharedFrom
   writes: [third]
   calls: []
@@ -34,6 +38,7 @@ Destructured::sharedFrom
   lambda calls: []
   parent calls: []
   lends: []
+  asks values
 Destructured::unnamed
   writes: [first]
   calls: []
@@ -42,6 +47,7 @@ Destructured::unnamed
   parent calls: []
   lends: []
   writes unnamed properties
+  asks values
 Destructured::inLambda
   writes: []
   calls: []

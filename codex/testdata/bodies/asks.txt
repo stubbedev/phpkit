@@ -1,0 +1,101 @@
+unsets ["" "size" "length"]
+Asks\Values::joined
+  writes: []
+  calls: []
+  lambda writes: []
+  lambda calls: []
+  parent calls: []
+  lends: []
+  asks values
+Asks\Values::appended
+  writes: []
+  calls: []
+  lambda writes: []
+  lambda calls: []
+  parent calls: []
+  lends: []
+  asks values
+Asks\Values::cast
+  writes: []
+  calls: []
+  lambda writes: []
+  lambda calls: []
+  parent calls: []
+  lends: []
+  asks values
+Asks\Values::compared
+  writes: []
+  calls: []
+  lambda writes: []
+  lambda calls: []
+  parent calls: []
+  lends: []
+  asks values
+Asks\Values::item
+  writes: []
+  calls: []
+  lambda writes: []
+  lambda calls: []
+  parent calls: []
+  lends: []
+  asks values
+Asks\Values::property
+  writes: []
+  calls: []
+  lambda writes: []
+  lambda calls: []
+  parent calls: []
+  lends: []
+  asks values
+Asks\Values::parts
+  writes: []
+  calls: []
+  lambda writes: []
+  lambda calls: []
+  parent calls: []
+  lends: []
+  asks values
+Asks\Values::returned
+  writes: []
+  calls: []
+  lambda writes: []
+  lambda calls: []
+  parent calls: []
+  lends: []
+  asks values
+Asks\Values::same
+  writes: []
+  calls: []
+  lambda writes: []
+  lambda calls: []
+  parent calls: []
+  lends: []
+Asks\Values::own
+  writes: []
+  calls: []
+  lambda writes: []
+  lambda calls: []
+  parent calls: []
+  lends: []
+Asks\Values::whole
+  writes: []
+  calls: []
+  lambda writes: []
+  lambda calls: []
+  parent calls: []
+  lends: []
+Asks\Values::unsets
+  writes: [size]
+  calls: []
+  lambda writes: []
+  lambda calls: []
+  parent calls: []
+  lends: []
+Asks\Other::unsets
+  writes: []
+  calls: []
+  lambda writes: []
+  lambda calls: []
+  parent calls: []
+  lends: []
+  asks values

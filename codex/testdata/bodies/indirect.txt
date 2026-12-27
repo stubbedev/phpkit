@@ -44,6 +44,7 @@ Bodies\Indirect::offset
   lambda calls: []
   parent calls: []
   lends: [items]
+  asks values
 Bodies\Indirect::reference
   writes: [items]
   calls: []
@@ -51,6 +52,7 @@ Bodies\Indirect::reference
   lambda calls: []
   parent calls: []
   lends: []
+  asks values
 Bodies\Indirect::item
   writes: [items]
   calls: []
@@ -58,6 +60,7 @@ Bodies\Indirect::item
   lambda calls: []
   parent calls: []
   lends: []
+  asks values
 Bodies\Indirect::loop
   writes: [items]
   calls: []
@@ -72,6 +75,7 @@ Bodies\Indirect::read
   lambda calls: []
   parent calls: []
   lends: []
+  asks values
 Bodies\Indirect::target
   writes: [items]
   calls: []
@@ -86,6 +90,7 @@ Bodies\Indirect::key
   lambda calls: []
   parent calls: []
   lends: []
+  asks values
 Bodies\Indirectly::keyword
   writes: []
   calls: []

@@ -27,6 +27,7 @@ const (
 	lambdaCalls  = "lambda calls"
 	lineUnnamed  = indent + "writes unnamed properties"
 	bodyLends    = "lends"
+	lineAsks     = indent + "asks values"
 	lineUnset    = "unsets %q"
 	lineFluent   = indent + "returns $this"
 	lineGetter   = indent + "returns a property"
@@ -87,6 +88,9 @@ func describeBodies(f *codex.File) description {
 			}
 			if body.Flags()&codex.WritesUnnamed != 0 {
 				d.add(lineUnnamed)
+			}
+			if body.Flags()&codex.AsksValues != 0 {
+				d.add(lineAsks)
 			}
 			if body.Flags()&codex.ReturnsThis != 0 {
 				d.add(lineFluent)

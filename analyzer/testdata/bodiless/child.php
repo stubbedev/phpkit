@@ -92,3 +92,31 @@ function readerName(Reader $reader): int
     }
     return $reader->name() === 'other' || label() === 'other' ? 1 : \count($found);
 }
+
+function converts(bool &$go, object $any): void
+{
+    $go = true;
+    wrapped($any);
+    echo $go === true ? 'a' : 'b';
+}
+
+function keeps(bool &$go, object $any): void
+{
+    $go = true;
+    kept($any);
+    echo $go === true ? 'a' : 'b';
+}
+
+function readsMagic(bool &$go, Magic $magic): void
+{
+    $go = true;
+    $magic->read();
+    echo $go === true ? 'a' : 'b';
+}
+
+function readsSimple(bool &$go, Simple $simple): void
+{
+    $go = true;
+    $simple->read();
+    echo $go === true ? 'a' : 'b';
+}

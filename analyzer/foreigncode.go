@@ -61,7 +61,7 @@ func (a *Analyzer) runsForeign(d declared, args []argument) bool {
 		pure, _ := a.purityOf(d.member, d.class)
 		return !pure
 	case !a.followable(file):
-		return !a.keepsState(d, args)
+		return !a.readsPlainly(d, args)
 	}
 	key := followedKeyOf(d)
 	run, known := a.foreign.known[key]
@@ -71,6 +71,35 @@ func (a *Analyzer) runsForeign(d declared, args []argument) bool {
 		a.foreign.known[key] = run
 	}
 	return run.ran || run.drops && !a.holdNoObjects(d, args, true)
+}
+
+// readsPlainly tells whether codex shows that a body which is not at hand only reads, and
+// asks no value for more than what it is.
+func (a *Analyzer) readsPlainly(d declared, args []argument) bool {
+	if pure, _ := a.purityOf(d.member, d.class); pure || a.meetsConditions(d.member, args) {
+		return true
+	}
+	bodies := d.member.Body(a).Flags()
+	if d.kind != FunctionCall {
+		if a.runsForProperties(d.receiver, d.class) {
+			return false
+		}
+		bodies = a.methodUses.found[a.useOf(d.class, d.look, useAsk{kind: onlyReading})].bodies
+	}
+	return bodies&codex.AsksValues == 0 && a.keepsState(d, args)
+}
+
+// runsForProperties tells whether reading a property may run a method or a hook of the class.
+func (a *Analyzer) runsForProperties(receiver types.Type, k codex.Class) bool {
+	if a.accessesProperties(receiver, k) {
+		return true
+	}
+	for look := range k.Members() {
+		if look.Member().Stated()&codex.HookedProperty != 0 {
+			return true
+		}
+	}
+	return false
 }
 
 // makesPlainly tells whether a class is instantiated that has no constructor.
@@ -252,18 +281,14 @@ func (a *Analyzer) followedOperation(e ast.Expr, mark int, s *scope) {
 	switch e.Kind() {
 	case ast.KindBinary:
 		b := ast.Narrow[ast.Binary](e)
-		if op := b.Op(); !isLogical(e) && op != token.IsIdentical && op != token.IsNotIdentical && op != token.Coalesce {
+		if codex.AsksOperands(b.Op()) {
 			a.needsPlain(held(b.Left()))
 			a.needsPlain(held(b.Right()))
 		}
-	case ast.KindUnary:
-		if u := ast.Narrow[ast.Unary](e); u.Op() != token.Bang {
-			a.needsPlain(held(u.Operand()))
-		}
-	case ast.KindPostfix:
-		a.needsPlain(held(ast.Narrow[ast.Postfix](e).Operand()))
 	case ast.KindCast:
-		a.needsPlain(held(ast.Narrow[ast.Cast](e).Operand()))
+		if c := ast.Narrow[ast.Cast](e); c.Token() == token.StringCast {
+			a.needsPlain(held(c.Operand()))
+		}
 	case ast.KindInterpolatedString:
 		for _, part := range ast.Narrow[ast.InterpolatedString](e).Parts().All() {
 			if part.Kind() != ast.KindStringPart {
@@ -279,7 +304,7 @@ func (a *Analyzer) followedOperation(e ast.Expr, mark int, s *scope) {
 		a.foreign.ran = true
 	case ast.KindAssign:
 		as := ast.Narrow[ast.Assign](e)
-		if as.Op() != token.Equals {
+		if as.Op() == token.ConcatEqual {
 			a.needsPlain(held(as.Value()))
 		}
 		if codex.Destructured(as.Target()).Len() > 0 {

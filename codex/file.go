@@ -90,6 +90,9 @@ const (
 	AlwaysCallsThis
 	WritesToThrow
 	Catches
+	// AsksValues tells that code does something to a value for which PHP calls a method if
+	// the value is an object.
+	AsksValues
 )
 
 const writesUnnamed = WritesAnyProperty | WritesUnnamed

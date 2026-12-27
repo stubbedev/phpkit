@@ -63,3 +63,4 @@ Bodies\Unnamed::property
   parent calls: []
   lends: []
   writes unnamed properties
+  asks values

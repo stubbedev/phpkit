@@ -98,6 +98,7 @@ Bodies\Setters::appended
   lambda calls: []
   parent calls: []
   lends: []
+  asks values
 Bodies\Setters::named
   writes: []
   calls: [plain]

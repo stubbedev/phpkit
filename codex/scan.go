@@ -464,6 +464,9 @@ func (s *scanner) body(body ast.Block) (bodyRecord, BodyFlags, StatedFlags) {
 			default:
 				onlyReads = false
 			}
+			if asksValue(n, s.src) {
+				flags |= AsksValues
+			}
 			scanThis(n)
 			if runsUnnamed(n) {
 				flags |= writesUnnamed
@@ -742,6 +745,61 @@ func changesState(n ast.Node, src string) bool {
 	changed := false
 	WriteTargets(n, func(target ast.Expr) { changed = changed || target.Kind() != ast.KindVariable })
 	return changed
+}
+
+// asksValue tells whether code compares, writes out, looks into or converts a value.
+func asksValue(n ast.Node, src string) bool {
+	switch n.Kind() {
+	case ast.KindEcho, ast.KindPrint, ast.KindInterpolatedString, ast.KindSwitch, ast.KindList:
+		return true
+	case ast.KindArrayDimFetch:
+		switch ast.Narrow[ast.ArrayDimFetch](n).Array().Kind() {
+		case ast.KindClassConstFetch, ast.KindConstFetch, ast.KindArray:
+			return false
+		}
+		return true
+	case ast.KindPropertyFetch:
+		fetch := ast.Narrow[ast.PropertyFetch](n)
+		return !IsThis(fetch.Object(), src) || fetch.Name().Kind() != ast.KindIdentifierExpr
+	case ast.KindCast:
+		return ast.Narrow[ast.Cast](n).Token() == token.StringCast
+	case ast.KindBinary:
+		return AsksOperands(ast.Narrow[ast.Binary](n).Op())
+	case ast.KindAssign:
+		assign := ast.Narrow[ast.Assign](n)
+		return assign.Op() == token.ConcatEqual || Destructured(assign.Target()).Len() > 0
+	}
+	return false
+}
+
+// AsksOperands tells whether an operator calls a method of an operand that is an object, as
+// those of arithmetic do not: they throw.
+func AsksOperands(op token.Kind) bool {
+	switch op {
+	case token.Dot, token.IsEqual, token.IsNotEqual, token.LessThan, token.IsSmallerOrEqual, token.GreaterThan, token.IsGreaterOrEqual, token.Spaceship:
+		return true
+	}
+	return false
+}
+
+func namesString(t ast.Type, src string) bool {
+	names := false
+	if !t.IsNil() {
+		ast.Walk(t.Node(), func(n ast.Node) bool {
+			names = names || n.Kind() == ast.KindNamedType && strings.EqualFold(n.Span().Text(src), token.TextString)
+			return !names
+		})
+	}
+	return names
+}
+
+// convertsResult tells whether PHP makes a string of an object that is returned, as it does
+// where the file does not declare strict types.
+func (s *scanner) convertsResult(returns ast.Type) BodyFlags {
+	if s.f.strictTypes || !namesString(returns, s.src) {
+		return 0
+	}
+	return AsksValues
 }
 
 func WriteTargets(n ast.Node, write func(ast.Expr)) {
@@ -1048,6 +1106,7 @@ func (s *scanner) method(m ast.Method) {
 	r.span = m.Span()
 	body, bodyFlags, stated := s.body(m.Body())
 	body.handed = s.handed(m, bodyFlags)
+	bodyFlags |= s.convertsResult(m.ReturnType())
 	s.keptReferences(m.Params(), s.f.params[r.params.first:], m.Body())
 	s.calledParams(m.Params(), s.f.params[r.params.first:], m.Body(), stated)
 	if m.Params().Len() == 0 && s.returnsProperty(m.Body()) {
@@ -1108,6 +1167,7 @@ func (s *scanner) function(f ast.FunctionDecl) {
 	r := s.callable(signature{name: f.Name(), owner: templateOwner{member: name}, doc: f.Doc(), attrs: f.Attrs(), params: f.Params(), returns: f.ReturnType(), byRef: f.ByRef()})
 	r.name, r.span = s.intern(name), f.Span()
 	body, flags, stated := s.body(f.Body())
+	flags |= s.convertsResult(f.ReturnType())
 	s.keptReferences(f.Params(), s.f.params[r.params.first:], f.Body())
 	s.calledParams(f.Params(), s.f.params[r.params.first:], f.Body(), stated)
 	r.body, r.bodyFlags, r.stated = s.keepBody(body), flags, r.stated|stated

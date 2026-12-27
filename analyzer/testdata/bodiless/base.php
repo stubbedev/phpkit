@@ -60,3 +60,36 @@ function label()
 {
     return 'label';
 }
+
+function wrapped($any)
+{
+    return 'x' . $any;
+}
+
+function kept($any)
+{
+    return $any;
+}
+
+final class Magic
+{
+    public function read()
+    {
+        return $this->nope;
+    }
+
+    public function __get(string $name)
+    {
+        echo $name;
+    }
+}
+
+final class Simple
+{
+    private int $size = 1;
+
+    public function read()
+    {
+        return $this->size;
+    }
+}

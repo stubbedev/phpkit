@@ -27,6 +27,7 @@ App\Getters::named
   lambda calls: []
   parent calls: []
   lends: []
+  asks values
 App\Getters::late
   writes: []
   calls: []
