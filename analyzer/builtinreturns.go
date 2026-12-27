@@ -1265,8 +1265,28 @@ func implode(c Call) (types.Type, bool) {
 			out |= types.NonEmpty
 		}
 	}
+	out |= separated(sep, array)
 	out |= values & sep & (types.Lowercase | types.Uppercase | types.Literal)
 	return ar.String(out), true
+}
+
+// separated tells what the separators alone make of the joined text: they stand between the
+// items even where every item is empty.
+func separated(separator types.StringFlags, array types.Type) types.StringFlags {
+	fewest := math.MaxInt
+	for atom := range array.Atoms() {
+		if atom.Kind() != types.KindShape {
+			return 0
+		}
+		fewest = min(fewest, requiredItems(atom))
+	}
+	switch separators := fewest - 1; {
+	case separators > 0 && separator&types.NonFalsy != 0, separators > 1 && emptiness(separator) != 0:
+		return types.NonFalsy
+	case separators > 0 && emptiness(separator) != 0:
+		return types.NonEmpty
+	}
+	return 0
 }
 
 func joinedLiterals(separator, array types.Type) (string, bool) {

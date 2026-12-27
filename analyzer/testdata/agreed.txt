@@ -510,7 +510,7 @@ constantvalues.php:18:202 invalid-argument argument $type of Agreed\shown expect
 constantvalues.php:18:238 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, literal-string&non-falsy-string given
 constantvalues.php:18:278 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, literal-string&non-falsy-string given
 constantvalues.php:18:311 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string given
-constantvalues.php:18:344 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string given
+constantvalues.php:18:344 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-falsy-string given
 constantvalues.php:18:384 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-falsy-string given
 constantvalues.php:18:424 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 'kki' given
 constructedproperties.php:8:36 non-existent-method method Agreed\Constructedproperties\A::only() does not exist
@@ -1053,6 +1053,7 @@ iteratorkeys.php:41:12 invalid-argument argument $values of IteratorKeys\walked 
 iteratorkeys.php:42:15 invalid-argument argument $values of IteratorKeys\traversed expects Traversable<array-key, int>, Iterator<float, int> given
 iteratorkeys.php:43:14 invalid-argument argument $values of IteratorKeys\iterated expects Iterator<array-key, int>, Iterator<object, int> given
 iteratorkeys.php:44:12 invalid-argument argument $values of IteratorKeys\walked expects iterable<array-key, int>, Iterator<object, int> given
+joinedseparators.php:33:9 invalid-return-statement Agreed\JoinedSeparators\Joined::unseparated returns string, declared non-empty-string
 keyedlists.php:6:1 missing-iterable-value-type Agreed\Keyedlists\b has parameter $raw with no value type in iterable type array
 keyedlists.php:6:1 missing-parameter-type Agreed\Keyedlists\b has parameter $u with no type
 keyedlists.php:6:57 invalid-argument argument $p of Agreed\Keyedlists\st expects array<string, mixed>, list<mixed> given
