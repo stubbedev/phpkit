@@ -2200,6 +2200,7 @@ unsetproperties.php:34:23 possibly-null-property-access property $a accessed on 
 unsetproperties.php:34:11 possibly-null-property-access property $a accessed on App\UnsetProperties\Known|null, which might be null
 unsetproperties.php:35:10 non-existent-property property object::$never does not exist
 unsetproperties.php:35:10 mixed-conversion echo cannot convert mixed
+unsetwithin.php:22:12 invalid-argument argument $e of UnsetWithin\decode expects array{body: string, headers?: array<string, string>}, array{body: string, headers: array<string, string>|null} given
 unsignedcallables.php:17:23 mixed-argument-coercion argument $change of UnsignedCallables\Box::change expects callable(T): T, and nothing shows that callable is one
 unsignedcallables.php:18:23 mixed-argument-coercion argument $change of UnsignedCallables\Box::change expects callable(T): T, and nothing shows that Closure is one
 unsignedcallables.php:28:18 mixed-argument-coercion argument $change of UnsignedCallables\Box::change expects callable(int): int, and nothing shows that callable is one

@@ -1256,6 +1256,8 @@ func (a *Analyzer) unsetIn(d ast.ArrayDimFetch, s *scope) (key, container valued
 	return key, container, !isUnknown(container.typ) && !key.typ.IsNil()
 }
 
+// withHeld gives a container one of whose items lost an offset. Where the item was not there
+// or was null, PHP leaves it so.
 func (a *Analyzer) withHeld(container, key, value types.Type) types.Type {
 	ar := a.arena
 	return ar.Map(container, func(atom types.Type) (types.Type, bool) {
@@ -1265,19 +1267,28 @@ func (a *Analyzer) withHeld(container, key, value types.Type) types.Type {
 			for i, item := range spec.Items {
 				switch {
 				case types.Equal(item.Key(), key):
-					spec.Items[i] = ar.ShapeItem(item.Key(), value, item.Optional())
+					spec.Items[i] = ar.ShapeItem(item.Key(), a.leftIn(item.Value(), value), item.Optional())
 				case a.check.MayBeKey(key, item.Key()):
-					spec.Items[i] = ar.ShapeItem(item.Key(), ar.Union(item.Value(), value), item.Optional())
+					spec.Items[i] = ar.ShapeItem(item.Key(), ar.Union(item.Value(), a.leftIn(item.Value(), value)), item.Optional())
 				}
 			}
 			return ar.Shape(spec), true
 		case types.KindList:
-			return ar.BoundedList(atom.KeyBound(), ar.Union(atom.Value(), value), sizeOf(atom.NonEmpty())), true
+			return ar.BoundedList(atom.KeyBound(), ar.Union(atom.Value(), a.leftIn(atom.Value(), value)), sizeOf(atom.NonEmpty())), true
 		case types.KindArray:
-			return ar.Array(atom.Key(), ar.Union(atom.Value(), value), sizeOf(atom.NonEmpty())), true
+			return ar.Array(atom.Key(), ar.Union(atom.Value(), a.leftIn(atom.Value(), value)), sizeOf(atom.NonEmpty())), true
 		}
 		return atom, true
 	})
+}
+
+// leftIn takes the null out of what unset() left in an item that is never null, as it only
+// stands for the item not being there.
+func (a *Analyzer) leftIn(held, left types.Type) types.Type {
+	if isUnknown(held) || a.anyOf(held, isNull) {
+		return left
+	}
+	return a.nonNull(left)
 }
 
 func (a *Analyzer) withoutOffset(container, key types.Type) types.Type {
