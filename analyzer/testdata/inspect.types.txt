@@ -24655,6 +24655,253 @@ templateinference.php:175:5 unresolvable-template-type TemplateInference\Coll::c
 templateinference.php:185:5 unused-pure-result calling SplObjectStorage on its own has no effect: it is pure and its result is not used
 templateinference.php:186:5 unused-pure-result calling WeakMap on its own has no effect: it is pure and its result is not used
 templateinference.php:187:5 unused-pure-result calling SplQueue on its own has no effect: it is pure and its result is not used
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+11:9 $this => $this(ThrowingWrites\Throws)
+11:9 $this->x => int|null
+11:20 1 => 1
+11:9 $this->x = 1 => 1
+11:9 scope $this: $this(ThrowingWrites\Throws)
+12:15 new \LogicException() => LogicException
+12:9 throw new \LogicException() => never
+12:9 scope $this: $this(ThrowingWrites\Throws)
+12:9 paths $this->x: 1
+17:9 $this => $this(ThrowingWrites\Throws)
+17:9 $this->x => int|null
+17:20 null => null
+17:9 $this->x = null => null
+17:9 scope $this: $this(ThrowingWrites\Throws)
+19:13 $this => $this(ThrowingWrites\Throws)
+19:13 $this->fails() => never
+19:13 enforced $this->fails()
+19:13 scope $this: $this(ThrowingWrites\Throws)
+19:13 paths $this->x: null
+21:17 $this => $this(ThrowingWrites\Throws)
+21:17 $this->x => int|null
+21:17 enforced $this->x
+21:30 null => null
+21:17 $this->x !== null => bool
+22:24 $this => $this(ThrowingWrites\Throws)
+22:24 $this->x => int
+22:17 scope $this: $this(ThrowingWrites\Throws)
+22:17 paths $this->x: int
+21:36 scope $this: $this(ThrowingWrites\Throws)
+21:36 paths $this->x: int
+21:13 scope $this: $this(ThrowingWrites\Throws)
+25:20 null => null
+25:13 scope $this: $this(ThrowingWrites\Throws)
+25:13 paths $this->x: null
+18:9 scope $this: $this(ThrowingWrites\Throws)
+18:9 paths $this->x: null
+36:9 $this => $this(ThrowingWrites\ThrowsAtTimes)
+36:9 $this->x => int|null
+36:20 1 => 1
+36:9 $this->x = 1 => 1
+36:9 scope $this: $this(ThrowingWrites\ThrowsAtTimes)
+37:18 0 => 0
+37:21 1 => 1
+37:13 rand(0, 1) => int<0, 1>
+37:26 2 => 2
+37:13 rand(0, 1) < 2 => true
+38:19 new \LogicException() => LogicException
+38:13 throw new \LogicException() => never
+38:13 scope $this: $this(ThrowingWrites\ThrowsAtTimes)
+38:13 paths $this->x: 1
+37:29 scope $this: $this(ThrowingWrites\ThrowsAtTimes)
+37:29 paths $this->x: 1
+37:9 scope $this: $this(ThrowingWrites\ThrowsAtTimes)
+37:9 paths $this->x: 1
+45:9 $this => $this(ThrowingWrites\ThrowsAtTimes)
+45:9 $this->x => int|null
+45:20 null => null
+45:9 $this->x = null => null
+45:9 scope $this: $this(ThrowingWrites\ThrowsAtTimes)
+47:13 $this => $this(ThrowingWrites\ThrowsAtTimes)
+47:13 $this->fails() => void
+47:13 enforced $this->fails()
+47:13 scope $this: $this(ThrowingWrites\ThrowsAtTimes)
+47:13 paths $this->x: null
+49:17 $this => $this(ThrowingWrites\ThrowsAtTimes)
+49:17 $this->x => null
+49:30 null => null
+49:17 $this->x !== null => bool
+50:24 $this => $this(ThrowingWrites\ThrowsAtTimes)
+50:24 $this->x => null
+50:17 scope $this: $this(ThrowingWrites\ThrowsAtTimes)
+50:17 paths $this->x: null
+49:36 scope $this: $this(ThrowingWrites\ThrowsAtTimes)
+49:36 paths $this->x: null
+49:13 scope $this: $this(ThrowingWrites\ThrowsAtTimes)
+49:13 paths $this->x: null
+53:20 null => null
+53:13 scope $this: $this(ThrowingWrites\ThrowsAtTimes)
+53:13 paths $this->x: null
+46:9 scope $this: $this(ThrowingWrites\ThrowsAtTimes)
+46:9 paths $this->x: null
+56:13 $this => $this(ThrowingWrites\ThrowsAtTimes)
+56:13 $this->x => int|null
+56:13 enforced $this->x
+56:26 null => null
+56:13 $this->x !== null => bool
+57:20 $this => $this(ThrowingWrites\ThrowsAtTimes)
+57:20 $this->x => int
+57:13 scope $this: $this(ThrowingWrites\ThrowsAtTimes)
+57:13 paths $this->x: int
+56:32 scope $this: $this(ThrowingWrites\ThrowsAtTimes)
+56:32 paths $this->x: int
+56:9 scope $this: $this(ThrowingWrites\ThrowsAtTimes)
+60:16 null => null
+60:9 scope $this: $this(ThrowingWrites\ThrowsAtTimes)
+60:9 paths $this->x: null
+70:9 $this => $this(ThrowingWrites\ThrowsThrough)
+70:9 $this->x => int|null
+70:20 1 => 1
+70:9 $this->x = 1 => 1
+70:9 scope $this: $this(ThrowingWrites\ThrowsThrough)
+71:15 new \LogicException() => LogicException
+71:9 throw new \LogicException() => never
+71:9 scope $this: $this(ThrowingWrites\ThrowsThrough)
+71:9 paths $this->x: 1
+76:9 $this => $this(ThrowingWrites\ThrowsThrough)
+76:9 $this->fails() => never
+76:9 enforced $this->fails()
+76:9 scope $this: $this(ThrowingWrites\ThrowsThrough)
+81:9 $this => $this(ThrowingWrites\ThrowsThrough)
+81:9 $this->x => int|null
+81:20 null => null
+81:9 $this->x = null => null
+81:9 scope $this: $this(ThrowingWrites\ThrowsThrough)
+83:20 $this => $this(ThrowingWrites\ThrowsThrough)
+83:20 $this->through() => int
+83:20 enforced $this->through()
+83:13 scope $this: $this(ThrowingWrites\ThrowsThrough)
+83:13 paths $this->x: null
+85:17 $this => $this(ThrowingWrites\ThrowsThrough)
+85:17 $this->x => null
+85:30 null => null
+85:17 $this->x !== null => bool
+86:24 $this => $this(ThrowingWrites\ThrowsThrough)
+86:24 $this->x => null
+86:17 scope $this: $this(ThrowingWrites\ThrowsThrough)
+86:17 paths $this->x: null
+85:36 scope $this: $this(ThrowingWrites\ThrowsThrough)
+85:36 paths $this->x: null
+85:13 scope $this: $this(ThrowingWrites\ThrowsThrough)
+85:13 paths $this->x: null
+89:20 null => null
+89:13 scope $this: $this(ThrowingWrites\ThrowsThrough)
+89:13 paths $this->x: null
+82:9 scope $this: $this(ThrowingWrites\ThrowsThrough)
+82:9 paths $this->x: null
+103:9 $this => $this(ThrowingWrites\ThrowsInFinally)
+103:9 $this->x => int|null
+103:20 1 => 1
+103:9 $this->x = 1 => 1
+103:9 scope $this: $this(ThrowingWrites\ThrowsInFinally)
+104:15 new \LogicException() => LogicException
+104:9 throw new \LogicException() => never
+104:9 scope $this: $this(ThrowingWrites\ThrowsInFinally)
+104:9 paths $this->x: 1
+109:9 $this => $this(ThrowingWrites\ThrowsInFinally)
+109:9 $this->x => int|null
+109:20 null => null
+109:9 $this->x = null => null
+109:9 scope $this: $this(ThrowingWrites\ThrowsInFinally)
+111:13 $this => $this(ThrowingWrites\ThrowsInFinally)
+111:13 $this->fails() => never
+111:13 enforced $this->fails()
+111:13 scope $this: $this(ThrowingWrites\ThrowsInFinally)
+111:13 paths $this->x: null
+113:13 $this => $this(ThrowingWrites\ThrowsInFinally)
+113:13 $this->seen => list<int|null>
+113:28 $this => $this(ThrowingWrites\ThrowsInFinally)
+113:28 $this->x => int|null
+113:28 enforced $this->x
+113:27 [$this->x] => array{int|null}
+113:13 $this->seen = [$this->x] => array{int|null}
+113:13 scope $this: $this(ThrowingWrites\ThrowsInFinally)
+110:9 scope $this: $this(ThrowingWrites\ThrowsInFinally)
+110:9 paths $this->x: null
+121:13 $this => $this(ThrowingWrites\ThrowsInFinally)
+121:13 $this->runs() => void
+121:13 enforced $this->runs()
+121:13 scope $this: $this(ThrowingWrites\ThrowsInFinally)
+120:9 scope $this: $this(ThrowingWrites\ThrowsInFinally)
+125:16 $this => $this(ThrowingWrites\ThrowsInFinally)
+125:16 $this->seen => list<int|null>
+125:9 scope $this: $this(ThrowingWrites\ThrowsInFinally)
+135:9 $this => $this(ThrowingWrites\ThrowsAnother)
+135:9 $this->x => int|null
+135:20 1 => 1
+135:9 $this->x = 1 => 1
+135:9 scope $this: $this(ThrowingWrites\ThrowsAnother)
+136:15 new \LogicException() => LogicException
+136:9 throw new \LogicException() => never
+136:9 scope $this: $this(ThrowingWrites\ThrowsAnother)
+136:9 paths $this->x: 1
+141:18 new self() => ThrowingWrites\ThrowsAnother
+141:9 $other = new self() => ThrowingWrites\ThrowsAnother
+141:9 scope $this: $this(ThrowingWrites\ThrowsAnother)
+142:9 $this => $this(ThrowingWrites\ThrowsAnother)
+142:9 $this->x => int|null
+142:20 null => null
+142:9 $this->x = null => null
+142:9 scope $this: $this(ThrowingWrites\ThrowsAnother), $other: ThrowingWrites\ThrowsAnother
+144:13 $other => ThrowingWrites\ThrowsAnother
+144:13 $other->fails() => never
+144:13 enforced $other->fails()
+144:13 scope $this: $this(ThrowingWrites\ThrowsAnother), $other: ThrowingWrites\ThrowsAnother
+144:13 paths $this->x: null
+146:20 $this => $this(ThrowingWrites\ThrowsAnother)
+146:20 $this->x => null
+146:32 $other => ThrowingWrites\ThrowsAnother
+146:32 $other->x => int|null
+146:32 enforced $other->x
+146:20 $this->x ?? $other->x => int|null
+146:13 scope $this: $this(ThrowingWrites\ThrowsAnother), $other: ThrowingWrites\ThrowsAnother
+146:13 paths $this->x: null
+143:9 scope $this: $this(ThrowingWrites\ThrowsAnother), $other: ThrowingWrites\ThrowsAnother
+143:9 paths $this->x: null
+157:9 $this => $this(ThrowingWrites\ThrowsOnAnother)
+157:9 $this->x => int|null
+157:20 1 => 1
+157:9 $this->x = 1 => 1
+157:9 scope $this: $this(ThrowingWrites\ThrowsOnAnother)
+158:15 new \LogicException() => LogicException
+158:9 throw new \LogicException() => never
+158:9 scope $this: $this(ThrowingWrites\ThrowsOnAnother)
+158:9 paths $this->x: 1
+163:18 new self() => ThrowingWrites\ThrowsOnAnother
+163:9 $other = new self() => ThrowingWrites\ThrowsOnAnother
+163:9 scope $this: $this(ThrowingWrites\ThrowsOnAnother)
+164:9 $other => ThrowingWrites\ThrowsOnAnother
+164:9 $other->x => int|null
+164:21 null => null
+164:9 $other->x = null => null
+164:9 scope $this: $this(ThrowingWrites\ThrowsOnAnother), $other: ThrowingWrites\ThrowsOnAnother
+166:13 $other => ThrowingWrites\ThrowsOnAnother
+166:13 $other->fails() => never
+166:13 enforced $other->fails()
+166:13 scope $this: $this(ThrowingWrites\ThrowsOnAnother), $other: ThrowingWrites\ThrowsOnAnother
+166:13 paths $other->x: null
+168:17 $other => ThrowingWrites\ThrowsOnAnother
+168:17 $other->x => int|null
+168:17 enforced $other->x
+168:31 null => null
+168:17 $other->x !== null => bool
+169:24 $other => ThrowingWrites\ThrowsOnAnother
+169:24 $other->x => int
+169:17 scope $this: $this(ThrowingWrites\ThrowsOnAnother), $other: ThrowingWrites\ThrowsOnAnother
+169:17 paths $other->x: int
+168:37 scope $this: $this(ThrowingWrites\ThrowsOnAnother), $other: ThrowingWrites\ThrowsOnAnother
+168:37 paths $other->x: int
+168:13 scope $this: $this(ThrowingWrites\ThrowsOnAnother), $other: ThrowingWrites\ThrowsOnAnother
+172:20 null => null
+172:13 scope $this: $this(ThrowingWrites\ThrowsOnAnother), $other: ThrowingWrites\ThrowsOnAnother
+172:13 paths $other->x: null
+165:9 scope $this: $this(ThrowingWrites\ThrowsOnAnother), $other: ThrowingWrites\ThrowsOnAnother
+165:9 paths $other->x: null
+throwingwrites.php:37:13 redundant-condition rand(0, 1) < 2 is always true
+throwingwrites.php:40:9 unreachable-code code after if is unreachable
 5:27 enforced ?string $given
 7:19 self::PREFIX => 'count'|'name'
 7:9 $prefix = self::PREFIX => 'count'|'name'

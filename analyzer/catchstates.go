@@ -60,6 +60,45 @@ func (a *Analyzer) reachCatches(c catching, s *scope, thrown thrownAtMost) {
 	a.absorb(c.scope, s)
 }
 
+func (a *Analyzer) methodMayThrow(object ast.Expr, d declared, thrown thrownAtMost, s *scope) {
+	if key, ok := a.stateKey(object); ok {
+		a.objectMayThrow(key, d, thrown, s)
+		return
+	}
+	a.mayThrowAtMost(s, thrown)
+}
+
+// objectMayThrow leaves for the clauses what a method may have written on its object before
+// it threw: doubted, for it may have thrown before, and forgotten if it always throws.
+func (a *Analyzer) objectMayThrow(key string, d declared, thrown thrownAtMost, s *scope) {
+	if !a.catching() || !d.ok || d.member.Flags()&symbols.Static != 0 || a.cb.Builtin(d.member.File()) {
+		a.mayThrowAtMost(s, thrown)
+		return
+	}
+	within := a.file
+	if key == token.TextThis {
+		within = nil
+	}
+	var own ownUse
+	a.callsWrite(d.class, []ownCall{{look: d.look, exact: true}}, within, &own)
+	if !own.unknown && len(own.properties) == 0 || own.unknown && a.receiverEffect(d) != writesReceiver {
+		a.mayThrowAtMost(s, thrown)
+		return
+	}
+	written := everyPath
+	if !own.unknown {
+		written = a.touchedBy(d.class, d.look.Name(), own)
+	}
+	left := a.clone(s)
+	if d.member.Type().Kind() == types.KindNever {
+		left.mutateObject(key, written)
+	} else {
+		a.doubtWrites(key, written, left)
+	}
+	a.mayThrowAtMost(left, thrown)
+	a.release(left)
+}
+
 // statesOf gives what the body of a try may leave a clause with. Where nothing is known to
 // reach the clause, that is what may reach any.
 func (a *Analyzer) statesOf(clause int, states *scope) *scope {

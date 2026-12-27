@@ -3620,7 +3620,7 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool
 	if d.ok && object.NumAtoms() == 1 && (runsExactly(d) || object.Instance()) {
 		t = a.yieldedReturn(m.Expr(), d, t)
 	}
-	a.mayThrowAtMost(s, a.takeAtMost(m.ID()))
+	a.methodMayThrow(m.Object(), d, a.takeAtMost(m.ID()), s)
 	defer func() { a.flow.escaped = m.ID() }()
 	a.generatorCalled(m.Object(), object, name, s)
 	held := slices.Clone(s.setters)
@@ -4588,7 +4588,7 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 		t = a.exactReturn(c.Expr(), d, t)
 	}
 	if onThis {
-		a.mayThrowAtMost(s, a.takeAtMost(c.ID()))
+		a.objectMayThrow(token.TextThis, d, a.takeAtMost(c.ID()), s)
 		defer func() { a.flow.escaped = c.ID() }()
 		held := slices.Clone(s.setters)
 		a.calledOnThis(d, target.late == types.Static, s)
