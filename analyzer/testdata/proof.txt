@@ -1824,6 +1824,11 @@ singlerounds.php:307:15 missing-throws-docblock SingleRounds\testedAfterTwice ca
 singlerounds.php:320:15 missing-throws-docblock SingleRounds\addedTwice can throw Exception, which it does not declare
 singlerounds.php:331:11 missing-throws-docblock SingleRounds\namedInTheRound can throw Exception, which it does not declare
 singlerounds.php:341:16 possibly-invalid-argument argument $stream of fclose expects resource, closed-resource|resource given
+sometimeselsewhere.php:13:5 mixed-array-access offset int|string accessed on mixed
+sometimeselsewhere.php:13:10 possibly-numeric-key the key int|string may be a decimal integer, which PHP stores as an int
+sometimeselsewhere.php:37:11 mixed-array-access offset 'a' accessed on mixed
+sometimeselsewhere.php:67:12 redundant-condition $rows === [] is always true
+sometimeselsewhere.php:59:1 too-wide-bool Proof\SometimesElsewhere\stillEmpty is never false, so its type can be changed to true
 splititems.php:30:103 unproven-offset nothing shows that the offset int<0, max> exists on non-empty-array<int, Generator<int, int, mixed, mixed>>
 splititems.php:36:171 missing-throws-docblock SplitItems\bothAppended can throw Exception, which it does not declare
 splititems.php:38:178 missing-throws-docblock SplitItems\partAndWhole can throw Exception, which it does not declare

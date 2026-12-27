@@ -1182,6 +1182,9 @@ func (a *Analyzer) unsetOffset(e ast.Expr, s *scope) {
 		a.impureAt()
 	}
 	if !ok {
+		if v, ok := dimRoot(e); ok {
+			s.variableWritten(ast.VariableName(a.src.Text, v))
+		}
 		return
 	}
 	left := container.with(key, a.withoutOffset)

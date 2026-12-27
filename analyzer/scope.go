@@ -154,11 +154,18 @@ func (s *scope) get(name string) (variable, bool) {
 }
 
 func (s *scope) set(name string, t valued) {
+	s.variableWritten(name)
+	s.renew(name, t)
+}
+
+// renew makes a variable hold what is learned of it other than by a write to it.
+func (s *scope) renew(name string, t valued) {
 	s.doubtItems(name)
 	s.replacing(name, func() { s.setVariable(name, t) })
 }
 
 func (s *scope) extend(name string, t valued) {
+	s.variableWritten(name)
 	items := s.itemStates(name)
 	s.replacing(name, func() { s.setVariable(name, t) })
 	s.vars.putAll(items)

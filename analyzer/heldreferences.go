@@ -211,7 +211,7 @@ func (a *Analyzer) keptWritten(s *scope) {
 		if within {
 			join = a.itemsJoined
 		}
-		s.set(name, held.with(v.valued, join))
+		s.renew(name, held.with(v.valued, join))
 		if held.maybe {
 			s.possibly(name)
 		}

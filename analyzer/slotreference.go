@@ -27,7 +27,7 @@ type slot struct {
 // among what the variable holds because a reference made the slot with it. Narrow
 // is its place in the list of those that following again may change, from one on.
 // A deep one refers to the slot or to something in it, further down than keys are
-// followed.
+// followed. An owed one has yet to take what was written to its variable.
 type slotReference struct {
 	name string
 	slot
@@ -45,6 +45,7 @@ type slotReference struct {
 	dropped  bool
 	nulled   bool
 	deep     bool
+	owed     bool
 	narrow   int32
 }
 
@@ -293,6 +294,26 @@ func (s *scope) rootsWritten(written func(r *slotReference) bool) {
 		}
 	}
 	s.slotsWritten(found)
+}
+
+// variableWritten notes that a variable is written to, which the slots it refers to
+// have to take even where its type stays the same.
+func (s *scope) variableWritten(name string) {
+	if s.references.live() == 0 {
+		return
+	}
+	found := s.referred.found[:0]
+	for i, r := range s.references.named(s.vars.names.find(name)) {
+		if r.written != r.stored {
+			found = append(found, int32(i))
+		}
+	}
+	s.referred.found = found
+	for _, i := range found {
+		own := s.ownReferences()
+		own.at(int(i)).owed = true
+		own.pending = append(own.pending, i)
+	}
 }
 
 // slotsWritten notes that something else than their variables may have been
@@ -742,7 +763,7 @@ func (a *Analyzer) syncReferences(s *scope) bool {
 		var before valued
 		made := false
 		switch {
-		case held.valued != r.written && (!r.existing || held.bound != boundByForeach):
+		case (r.owed || held.valued != r.written) && (!r.existing || held.bound != boundByForeach):
 			before, made = a.unmake(i, s)
 			r.nulled = r.nulled && !r.maybe
 			a.fill(r, held.valued, s)
@@ -842,12 +863,12 @@ func (a *Analyzer) noteOwnWrite(name string, s *scope) {
 func (a *Analyzer) noteReference(at int, r slotReference, s *scope) {
 	held := s.references.at(at)
 	wide := !r.stored.typ.IsNil() && !r.moved && a.readThrough(&r, r.stored, r.written) == r.written && a.readsAsNoted(&r, s)
-	if held.maybe == r.maybe && held.moved == r.moved && held.written == r.written && held.stored == r.stored && held.nulled == r.nulled && wide == (held.narrow == noReference) {
+	if held.maybe == r.maybe && held.moved == r.moved && held.written == r.written && held.stored == r.stored && held.nulled == r.nulled && !held.owed && wide == (held.narrow == noReference) {
 		return
 	}
 	own := s.ownReferences()
 	held = own.at(at)
-	held.maybe, held.moved, held.written, held.stored, held.nulled = r.maybe, r.moved, r.written, r.stored, r.nulled
+	held.maybe, held.moved, held.written, held.stored, held.nulled, held.owed = r.maybe, r.moved, r.written, r.stored, r.nulled, false
 	if wide {
 		own.widened(at)
 	} else {
@@ -1085,7 +1106,7 @@ func (s *scope) assignCell(name string, value valued) {
 		s.rewritePath(name, value)
 		return
 	}
-	s.set(name, value)
+	s.renew(name, value)
 }
 
 func (a *Analyzer) referWithin(value ast.Expr, at slotReference, s *scope) {
