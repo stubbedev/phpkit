@@ -57,17 +57,61 @@ func (a *Analyzer) reachableWritten(s *scope) {
 	if a.strict&StrictAliases == 0 {
 		return
 	}
+	a.forgetMembers(s, []string{token.TextNone}, a.reachable(s))
+}
+
+// reachableWrittenBefore forgets the properties that code outside of a lambda can write before
+// it runs, of those that the body can read.
+func (a *Analyzer) reachableWrittenBefore(s *scope, b *bodyNames) {
+	if a.strict&StrictAliases == 0 {
+		return
+	}
+	castShape := func(name string) bool {
+		at := s.find(name)
+		return at >= 0 && holdsCastShape(s.vars.at(at).valued)
+	}
+	if !s.vars.manyPaths() || s.references.live() > 0 || b.anyMembers() || slices.ContainsFunc(b.whole, s.vars.anyReading) || slices.ContainsFunc(b.variables, castShape) {
+		a.reachableWritten(s)
+		return
+	}
+	reachable := a.reachable(s)
+	forgotten := func(root, rest string) bool {
+		property, _, named := nextProperty(rest)
+		return (!named || among(b.properties, property)) && reachable(root, rest)
+	}
+	for _, property := range b.properties {
+		s.dropAliasesOfMember(property, forgotten)
+	}
+	a.forgetMembers(s, b.properties, forgotten)
+}
+
+// dropAliasesOfMember drops the links to the members of a name that forgotten tells of, also
+// where nothing else is known of the object that has it.
+func (s *scope) dropAliasesOfMember(property string, forgotten func(root, rest string) bool) {
+	for _, at := range s.vars.readingMember(property) {
+		side, other, _ := aliasSides(s.vars.at(int(at)).name)
+		for _, path := range [...]string{side, other} {
+			if root, rest := splitLabel(path); readsMember(rest) && forgotten(root, rest) {
+				s.vars.remove(int(at))
+				break
+			}
+		}
+	}
+}
+
+// reachable tells of the members of a scope whether code outside of the function can write them.
+func (a *Analyzer) reachable(s *scope) func(root, rest string) bool {
 	own := ownUse{unknown: true}
 	if a.fn.inClass {
 		own = a.outsideWrites()
 	}
-	a.forgetMembers(s, token.TextNone, func(root, rest string) bool { return !a.staysPut(root, rest, own, s) })
+	return func(root, rest string) bool { return !a.staysPut(root, rest, own, s) }
 }
 
-// forgetMembers forgets the members that forgotten tells of. With a property those are
-// among what reads it and what methods gave, without one they may be any.
-func (a *Analyzer) forgetMembers(s *scope, property string, forgotten func(root, rest string) bool) {
-	reached := s.mayReach(property, forgotten)
+// forgetMembers forgets the members that forgotten tells of. Those are among what reads the
+// properties and what methods gave, or may be any for a property without a name.
+func (a *Analyzer) forgetMembers(s *scope, properties []string, forgotten func(root, rest string) bool) {
+	reached := slices.ContainsFunc(properties, func(property string) bool { return s.mayReach(property, forgotten) })
 	member := func(path string) bool {
 		if !readsMember(path) {
 			return false
@@ -77,8 +121,10 @@ func (a *Analyzer) forgetMembers(s *scope, property string, forgotten func(root,
 	}
 	kept := s.valuesFollowed()
 	if reached {
-		s.objectsWritten(property, forgotten)
-		s.dropLinksReadingMember(property, member)
+		for _, property := range properties {
+			s.objectsWritten(property, forgotten)
+			s.dropLinksReadingMember(property, member)
+		}
 		s.forgetRelated(member)
 	}
 	s.forgetStatics()
@@ -217,7 +263,7 @@ func (a *Analyzer) aliasesWritten(target ast.Expr, s *scope) {
 	}
 	reached, written := a.reachedByWrite(a.writtenOn(p, s), s, func(string) bool { return true })
 	property, _ := codex.MemberName(p.Name(), a.src.Text)
-	a.forgetMembers(s, property, func(root, rest string) bool {
+	a.forgetMembers(s, []string{property}, func(root, rest string) bool {
 		return strings.Contains(rest, token.TextLeftParen) || reached(root+rest, len(root))
 	})
 	s.popAliasClass(written)

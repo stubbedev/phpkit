@@ -706,6 +706,16 @@ func (x *variables) eachOnMember(visit func(at int, v *variable)) {
 	}
 }
 
+// anyReading tells whether any other name reads a variable.
+func (x *variables) anyReading(name string) bool {
+	place, ok := x.names.place(name)
+	own := 0
+	if x.names.find(name) != missing {
+		own = 1
+	}
+	return !ok || x.names.numReading(place) > own
+}
+
 // fewerReadMember tells whether fewer names may read a property or hold what a method
 // gave than read what a key does.
 func (x *variables) fewerReadMember(property, key string) bool {

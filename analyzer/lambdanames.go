@@ -29,6 +29,8 @@ type bodyNames struct {
 	// that it writes one.
 	unnamed       bool
 	writesUnnamed bool
+	// callsClass tells that the body calls a method by a class, which may say something of $this.
+	callsClass bool
 	// object is the one that the last member was named of, and visit collects from a node.
 	object ast.Expr
 	visit  func(ast.Node) bool
@@ -40,7 +42,7 @@ func (a *Analyzer) namesTaken(body ast.Node, s *scope) *bodyNames {
 	b := a.takeNames()
 	b.variables, b.whole, b.properties, b.methods = b.variables[:0], b.whole[:0], b.properties[:0], append(b.methods[:0], token.TextNone)
 	b.written, b.items = b.written[:0], b.items[:0]
-	b.open, b.unnamed, b.writesUnnamed = false, false, false
+	b.open, b.unnamed, b.writesUnnamed, b.callsClass = false, false, false, false
 	if s.vars.count(pathVariable) == 0 && s.references.live() == 0 {
 		return b
 	}
@@ -90,6 +92,8 @@ func (b *bodyNames) mentions(n ast.Node, a *Analyzer) {
 		fetch := ast.Narrow[ast.PropertyFetch](n)
 		name, known := codex.PropertyName(fetch, a.src.Text)
 		b.properties, b.object, b.unnamed = append(b.properties, name), fetch.Object(), b.unnamed || !known
+	case ast.KindStaticCall:
+		b.callsClass = true
 	case ast.KindMethodCall:
 		call := ast.Narrow[ast.MethodCall](n)
 		name, known := codex.MemberName(call.Name(), a.src.Text)
@@ -113,6 +117,12 @@ func among(names []string, name string) bool {
 // anyMember tells whether the body may use a member of a variable that it does not name.
 func (b *bodyNames) anyMember(variable string) bool {
 	return b.open || b.unnamed || among(b.whole, variable)
+}
+
+// anyMembers tells whether the body may use members that it does not name, or names so many
+// that all are looked at sooner.
+func (b *bodyNames) anyMembers() bool {
+	return b.open || b.unnamed || b.callsClass || len(b.methods) > 1 || len(b.properties) > scannedPaths
 }
 
 // keepThis gives a lambda what is known of $this where it is made: of a property that may

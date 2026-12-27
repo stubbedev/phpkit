@@ -3422,7 +3422,7 @@ func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (valued, []v
 	params := a.signature(c.Params(), inner, head)
 	native := a.native(c.ReturnType())
 	returns, sent, documented := a.lambdaReturns(native, cl.sent, head)
-	a.reachableWritten(inner)
+	a.reachableWrittenBefore(inner, names)
 	outer := a.enterLambda(closureLambda)
 	f := a.fn
 	f.returns, f.subject, f.closure, f.sentReturn, f.head = returns, subject{name: token.TextFunction}, true, sent, bodyHead{params: c.Params(), uses: c.Uses(), shared: shared, returnsRef: c.ByRef(), hinted: head.hinted, closure: c.Span(), returns: a.lambdaReturnSpan(c.ReturnType(), head, c.Span())}
@@ -3574,7 +3574,7 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 	params := a.signature(f.Params(), inner, head)
 	native := a.native(f.ReturnType())
 	returns, sent, documented := a.lambdaReturns(native, sent, head)
-	a.reachableWritten(inner)
+	a.reachableWrittenBefore(inner, names)
 	outer := a.enterLambda(arrowLambda)
 	defer a.returning(returns)()
 	throws := a.openThrows()
