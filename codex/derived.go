@@ -6,6 +6,7 @@ import (
 
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
+	"github.com/stubbedev/phpkit/types"
 )
 
 type derived struct {
@@ -45,9 +46,14 @@ func (c *Codebase) OnlyClass(name string) bool {
 	return anonymous || len(c.index.Classes(name)) == 1
 }
 
+// memberNames holds what is told of members by their names. Generic are those of the
+// methods that return a template of their own, and those that a class gives to methods
+// of traits. Supplying tells that there may be classes that are not read yet.
 type memberNames struct {
 	moved       map[string]mover
 	byReference map[string]struct{}
+	generic     map[string]struct{}
+	supplying   bool
 }
 
 // mover is the only class of which moved code names a member that the class has
@@ -58,7 +64,7 @@ type memberNamesKey struct{}
 
 func (c *Codebase) memberNames() *memberNames {
 	return c.Derived(memberNamesKey{}, func() any {
-		names := &memberNames{moved: map[string]mover{}, byReference: map[string]struct{}{}}
+		names := &memberNames{moved: map[string]mover{}, byReference: map[string]struct{}{}, generic: map[string]struct{}{}, supplying: c.supplying}
 		names.add(c.builtins)
 		for _, s := range c.files {
 			if s.file != nil {
@@ -74,10 +80,18 @@ func (n *memberNames) add(f *File) {
 		n.moved[token.ToLowerASCII(name)] = mover{}
 	}
 	n.addMovers(f)
+	for class := range f.Classes() {
+		for renamed := range class.Adaptations() {
+			n.generic[token.ToLowerASCII(renamed.Alias())] = struct{}{}
+		}
+	}
 	for i := range f.members {
 		m := f.members[i]
 		if m.kind != symbols.Method {
 			continue
+		}
+		if (Member{f, uint32(i), classMembers}).ReturnsOwnTemplate() {
+			n.generic[token.ToLowerASCII(f.str(m.name))] = struct{}{}
 		}
 		for _, p := range cut(f.params, m.params) {
 			if p.flags&symbols.ByRef != 0 {
@@ -123,4 +137,22 @@ func (c *Codebase) MovedCodeReaches(class, member string) bool {
 func (c *Codebase) TakesReferences(method string) bool {
 	_, ok := c.memberNames().byReference[token.ToLowerASCII(method)]
 	return ok
+}
+
+// ReturnsOwnTemplate tells whether a call may give a type with a template that the
+// function or the method declares itself.
+func (m Member) ReturnsOwnTemplate() bool {
+	if m.NumTemplates() == 0 {
+		return false
+	}
+	returned, global := m.Type(), m.GlobalReturn()
+	return returned.IsNil() || types.HasTemplate(returned) || !global.IsNil() && types.HasTemplate(global)
+}
+
+// MethodReturnsOwnTemplate tells whether ReturnsOwnTemplate may hold for a method of
+// the name in any class.
+func (c *Codebase) MethodReturnsOwnTemplate(method string) bool {
+	names := c.memberNames()
+	_, ok := names.generic[token.ToLowerASCII(method)]
+	return ok || names.supplying
 }

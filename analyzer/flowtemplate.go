@@ -2,6 +2,7 @@ package analyzer
 
 import (
 	"strconv"
+	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
@@ -33,11 +34,16 @@ type templateFrame struct {
 	observing bool
 }
 
-func (a *Analyzer) observesTemplates(body ast.Block) bool {
-	if a.features&FeatureUnresolvedTemplateArguments == 0 || a.quiet > 0 {
-		return false
+// templatesOf gives the template arguments that the uses of new objects in a body tell.
+// The body is only read for them where it may make an object that lacks some.
+func (a *Analyzer) templatesOf(body ast.Block, s *scope) *templateFrame {
+	if a.features&FeatureUnresolvedTemplateArguments == 0 || a.quiet > 0 || body.IsNil() || !instantiates(body.Node()) {
+		return nil
 	}
-	return !body.IsNil() && instantiates(body.Node())
+	if !a.mayLackArguments(body.Node(), false) {
+		return &a.noTemplates
+	}
+	return a.inferTemplates(body, s)
 }
 
 func instantiates(body ast.Node) bool {
@@ -50,6 +56,68 @@ func instantiates(body ast.Node) bool {
 		return !found && !isDeclaration(n)
 	})
 	return found
+}
+
+// mayLackArguments tells whether evaluating code may ask for a template argument that
+// nothing gives: that of a class it makes an object of, or one that a function or a
+// method it calls declares. Inside of a class declared in it, self is another class.
+func (a *Analyzer) mayLackArguments(code ast.Node, nested bool) bool {
+	lacks := false
+	ast.Walk(code, func(n ast.Node) bool {
+		if lacks {
+			return false
+		}
+		switch n.Kind() {
+		case ast.KindNew:
+			lacks = a.newMayLackArguments(ast.Narrow[ast.New](n), nested)
+		case ast.KindCall:
+			lacks = a.callMayLackArguments(ast.Narrow[ast.Call](n))
+		case ast.KindMethodCall:
+			lacks = a.methodMayLackArguments(ast.Narrow[ast.MethodCall](n).Name())
+		case ast.KindStaticCall:
+			lacks = a.methodMayLackArguments(ast.Narrow[ast.StaticCall](n).Name())
+		case ast.KindArrayDimFetch, ast.KindList, ast.KindArray:
+			lacks = a.cb.MethodReturnsOwnTemplate(methodOffsetGet)
+		default:
+			if !isDeclaration(n) || n.ID() == code.ID() {
+				return true
+			}
+			lacks = a.mayLackArguments(n, true)
+			return false
+		}
+		return !lacks
+	})
+	return lacks
+}
+
+func (a *Analyzer) newMayLackArguments(n ast.New, nested bool) bool {
+	if anonymous := n.Anonymous(); !anonymous.IsNil() {
+		k, ok := a.declaredClass(anonymous.Span())
+		return ok && k.Decl().NumTemplates() > 0
+	}
+	if nested && codex.ClassKeyword(n.Class(), a.src.Text) {
+		return true
+	}
+	r, named := codex.ClassOf(n.Class(), a.src)
+	if !named {
+		return true
+	}
+	k, ok := a.classNamed(r.Name)
+	return ok && k.Decl().NumTemplates() > 0
+}
+
+func (a *Analyzer) callMayLackArguments(c ast.Call) bool {
+	fetch, named := ast.As[ast.ConstFetch](c.Callee())
+	if !named {
+		return true
+	}
+	fn, _, ok := a.function(fetch.Name())
+	return ok && (fn.ReturnsOwnTemplate() || callsPassed(fn.Name()))
+}
+
+func (a *Analyzer) methodMayLackArguments(name ast.Expr) bool {
+	text, named := codex.MemberName(name, a.src.Text)
+	return !named || len(a.hooks.methods) > 0 || strings.EqualFold(text, token.TextInvoke) || a.cb.MethodReturnsOwnTemplate(text)
 }
 
 func (a *Analyzer) inferTemplates(body ast.Block, s *scope) *templateFrame {

@@ -79,6 +79,7 @@ type Analyzer struct {
 	newProperty     types.Type
 	inferring       []closureSite
 	templates       *templateFrame
+	noTemplates     templateFrame
 	memberNames     map[ast.NodeID]types.Type
 	writeFlow       writeFlow
 	declaring       codex.Class
@@ -1132,10 +1133,7 @@ func (a *Analyzer) body(f function, body ast.Block, s *scope) {
 	if !f.closure {
 		frame := a.templates
 		defer func() { a.templates = frame }()
-		a.templates = nil
-		if a.observesTemplates(body) {
-			a.templates = a.inferTemplates(body, s)
-		}
+		a.templates = a.templatesOf(body, s)
 	}
 	if sites := a.staticSites(body); len(sites) > 0 && !f.closure && a.generatorKind() != generatorYes {
 		a.fn.statics = a.inferStatics(body, s, sites)

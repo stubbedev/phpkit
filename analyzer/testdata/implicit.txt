@@ -1288,6 +1288,25 @@ keycallbacks.php:13:37 invalid-argument argument $type of Keycallbacks\show expe
 keycallbacks.php:12:55 unread-variable variable $c is never read
 keycallbacks.php:38:14 invalid-argument argument $c of Keycallbacks\Z::b expects callable(int|string): int, Closure(string): 1 given
 keycallbacks.php:38:50 invalid-argument argument $c of Keycallbacks\Z::b expects callable(int|string): int, callable(string): int given
+lackingarguments.php:11:33 unread-property private property LackingArguments\Bag::$items is never read
+lackingarguments.php:31:1 undetermined-template @template T of LackingArguments\bag is not used by any parameter
+lackingarguments.php:42:5 undetermined-template @template T of LackingArguments\Bags::bag is not used by any parameter
+lackingarguments.php:51:5 undetermined-template @template T of LackingArguments\Bags::sack is not used by any parameter
+lackingarguments.php:71:5 undetermined-template @template T of LackingArguments\Shelf::offsetGet is not used by any parameter
+lackingarguments.php:81:15 invalid-argument argument $item of LackingArguments\Bag::add expects string, 1 given
+lackingarguments.php:96:15 invalid-argument argument $item of LackingArguments\Bag::add expects string, 1 given
+lackingarguments.php:104:15 invalid-argument argument $item of LackingArguments\Bag::add expects string, 1 given
+lackingarguments.php:111:15 invalid-argument argument $item of LackingArguments\Bag::add expects string, 1 given
+lackingarguments.php:118:15 invalid-argument argument $item of LackingArguments\Bag::add expects string, 1 given
+lackingarguments.php:125:15 invalid-argument argument $item of LackingArguments\Bag::add expects string, 1 given
+lackingarguments.php:133:15 invalid-argument argument $item of LackingArguments\Bag::add expects string, 1 given
+lackingarguments.php:142:15 invalid-argument argument $item of LackingArguments\Bag::add expects string, 1 given
+lackingarguments.php:138:33 unused-local-parameter LackingArguments\calledAsClosure never uses its parameter $bag
+lackingarguments.php:149:15 invalid-argument argument $item of LackingArguments\Bag::add expects string, 1 given
+lackingarguments.php:155:50 invalid-argument argument $item of LackingArguments\Bag::add expects string, 1 given
+lackingarguments.php:155:40 void-result-used the result of add is used, but it returns void
+lackingarguments.php:155:54 void-result-used the result of text is used, but it returns void
+lackingarguments.php:156:46 unused-constructor-parameter class@anonymoustestdata/implicit/lackingarguments.php:2413::__construct never uses its parameter $held
 loopednests.php:7:1 missing-iterable-value-type Loopednests\a has parameter $x with no value type in iterable type array
 loopednests.php:12:10 invalid-argument argument $type of Loopednests\show expects Loopednests\Nothing, array<int<0, max>, non-empty-array<int, array{c: string}>> given
 loopednests.php:7:32 unused-local-parameter Loopednests\a never uses its parameter $x
