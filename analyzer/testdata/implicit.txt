@@ -1307,6 +1307,45 @@ lackingarguments.php:155:50 invalid-argument argument $item of LackingArguments\
 lackingarguments.php:155:40 void-result-used the result of add is used, but it returns void
 lackingarguments.php:155:54 void-result-used the result of text is used, but it returns void
 lackingarguments.php:156:46 unused-constructor-parameter class@anonymoustestdata/implicit/lackingarguments.php:2413::__construct never uses its parameter $held
+lateargument.php:13:33 unread-property private property LateArgument\Bag::$items is never read
+lateargument.php:27:19 unused-local-parameter LateArgument\text never uses its parameter $bag
+lateargument.php:53:15 invalid-argument argument $item of LateArgument\Bag::add expects string, int given
+lateargument.php:55:9 impossible-condition $name === null is always false
+lateargument.php:55:27 impossible-condition $count === 3 is always false
+lateargument.php:55:9 impossible-condition $name === null || $count === 3 is always false
+lateargument.php:67:28 invalid-argument argument $item of LateArgument\Bag::add expects string, int<0, max> given
+lateargument.php:71:13 redundant-condition $kept !== null is always true
+lateargument.php:85:19 invalid-argument argument $item of LateArgument\Bag::add expects string, int given
+lateargument.php:89:25 impossible-condition $seen === 1 is always false
+lateargument.php:89:9 impossible-condition $each === [] && $seen === 1 is always false
+lateargument.php:113:13 impossible-condition $state === 'after' is always false
+lateargument.php:118:20 invalid-argument argument $item of LateArgument\Bag::add expects string, 1 given
+lateargument.php:104:5 overwritten-assignment value assigned to $state is overwritten before it is read
+lateargument.php:108:9 unused-assignment value assigned to $state is never read
+lateargument.php:130:13 redundant-condition $this->filled === 2 is always true
+lateargument.php:132:23 invalid-argument argument $item of LateArgument\Bag::add expects string, 2 given
+lateargument.php:135:13 impossible-condition $this->filled === 3 is always false
+lateargument.php:153:64 invalid-argument argument $item of LateArgument\Bag::add expects string, 1 given
+lateargument.php:153:33 redundant-condition $bag = new Bag() is always true
+lateargument.php:161:9 redundant-condition is_int($held[1]) is always true
+lateargument.php:161:9 redundant-condition is_int($held[1]) is always true
+lateargument.php:161:30 redundant-condition $bag = $held[0] is always true
+lateargument.php:161:60 invalid-argument argument $item of LateArgument\Bag::add expects string, 1 given
+lateargument.php:172:9 redundant-condition ($bag = new Bag()) instanceof Bag is always true
+lateargument.php:172:56 invalid-argument argument $item of LateArgument\Bag::add expects string, 3 given
+lateargument.php:173:20 redundant-condition $limit === 3 is always true
+lateargument.php:181:15 invalid-argument argument $item of LateArgument\Bag::add expects string, 1 given
+lateargument.php:191:15 invalid-argument argument $item of LateArgument\Bag::add expects string, 1 given
+lateargument.php:198:17 invalid-argument argument $item of LateArgument\Bag::add expects string, 1 given
+lateargument.php:218:26 invalid-argument argument $item of LateArgument\Bag::add expects string, int given
+lateargument.php:230:29 invalid-argument argument $item of LateArgument\Bag::add expects string, 1 given
+lateargument.php:233:29 invalid-argument argument $item of LateArgument\Bag::add expects string, 2 given
+lateargument.php:254:21 invalid-argument argument $item of LateArgument\Bag::add expects string, 1 given
+lateargument.php:256:21 invalid-argument argument $item of LateArgument\Bag::add expects string, 2 given
+lateargument.php:263:39 redundant-condition $bag = new Bag() is always true
+lateargument.php:263:70 invalid-argument argument $item of LateArgument\Bag::add expects string, int<3, max> given
+lateargument.php:273:45 invalid-argument argument $item of LateArgument\Bag::add expects string, int|null given
+lateargument.php:203:25 invalid-argument argument $item of LateArgument\Bag::add expects string, 2 given
 loopednests.php:7:1 missing-iterable-value-type Loopednests\a has parameter $x with no value type in iterable type array
 loopednests.php:12:10 invalid-argument argument $type of Loopednests\show expects Loopednests\Nothing, array<int<0, max>, non-empty-array<int, array{c: string}>> given
 loopednests.php:7:32 unused-local-parameter Loopednests\a never uses its parameter $x
@@ -3193,5 +3232,18 @@ excludedcalls.php:20:22 unused-pure-result calling Excludedcalls\id on its own h
 excludedcalls.php:23:24 unused-pure-result calling Excludedcalls\id on its own has no effect: it is pure and its result is not used
 excludedcalls.php:25:49 unused-pure-result calling Excludedcalls\id on its own has no effect: it is pure and its result is not used
 keycallbacks.php:22:27 unused-pure-result calling len on its own has no effect: it is pure and its result is not used
+lateargument.php:54:5 unused-pure-result calling LateArgument\text on its own has no effect: it is pure and its result is not used
+lateargument.php:72:13 unused-pure-result calling LateArgument\text on its own has no effect: it is pure and its result is not used
+lateargument.php:112:9 unused-pure-result calling LateArgument\text on its own has no effect: it is pure and its result is not used
+lateargument.php:119:9 unused-pure-result calling LateArgument\text on its own has no effect: it is pure and its result is not used
+lateargument.php:133:13 unused-pure-result calling LateArgument\text on its own has no effect: it is pure and its result is not used
+lateargument.php:133:13 unused-pure-result calling LateArgument\text on its own has no effect: it is pure and its result is not used
+lateargument.php:182:5 unused-pure-result calling LateArgument\text on its own has no effect: it is pure and its result is not used
+lateargument.php:207:5 unused-pure-result calling LateArgument\text on its own has no effect: it is pure and its result is not used
+lateargument.php:237:9 unused-pure-result calling LateArgument\text on its own has no effect: it is pure and its result is not used
+lateargument.php:258:5 unused-pure-result calling LateArgument\text on its own has no effect: it is pure and its result is not used
+lateargument.php:264:9 unused-pure-result calling LateArgument\text on its own has no effect: it is pure and its result is not used
+lateargument.php:274:9 unused-pure-result calling LateArgument\text on its own has no effect: it is pure and its result is not used
+lateargument.php:204:13 unused-pure-result calling LateArgument\text on its own has no effect: it is pure and its result is not used
 nullablereceivers.php:30:5 unused-pure-result calling Nullablereceivers\EP on its own has no effect: it is pure and its result is not used
 nullablereceivers.php:32:5 unused-pure-result calling Nullablereceivers\EP on its own has no effect: it is pure and its result is not used

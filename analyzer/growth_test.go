@@ -65,6 +65,7 @@ const (
 	manyNamesCases  = "manynames.txt"
 	manyNames       = 300
 	straightCases   = "straight.txt"
+	templateCases   = "straighttemplates.txt"
 	straightPsalm   = "straightpsalm.txt"
 	straightFields  = 6
 	straightSought  = 3
@@ -486,6 +487,14 @@ func TestStraightCodeGrowsLinearlyForProof(t *testing.T) {
 	cfg := analyzer.Configure(analyzer.MaxLevel)
 	cfg.EnableProofRules()
 	straightGrowsLinearly(t, straightCases, cfg, straightRepeats)
+}
+
+// TestLackingTemplateArgumentsGrowLinearly has many new objects that lack an argument in one
+// body, which is read once for all of them.
+func TestLackingTemplateArgumentsGrowLinearly(t *testing.T) {
+	cfg := analyzer.Configure(analyzer.MaxLevel)
+	cfg.Features |= analyzer.BleedingEdge
+	straightGrowsLinearly(t, templateCases, cfg, straightRepeats)
 }
 
 func TestStraightUndeclaredCodeGrowsLinearly(t *testing.T) {

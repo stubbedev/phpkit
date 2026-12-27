@@ -780,7 +780,7 @@ func (a *Analyzer) inferredReceiver(call ast.MethodCall, name string, object typ
 
 func (a *Analyzer) inferredCalled(look codex.Lookup, params []parameter, args []argument, at ast.Span) {
 	r := a.inferred.reader
-	if r == nil || a.inferred.unreached || a.observesClosures() {
+	if r == nil || a.callUnreached || a.observesClosures() {
 		return
 	}
 	m := look.Member()

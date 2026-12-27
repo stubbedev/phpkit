@@ -19,7 +19,6 @@ type arity struct {
 }
 
 type unionCall struct {
-	opened    bool
 	from      int
 	calls     []joinedCall
 	params    []parameter
@@ -48,8 +47,8 @@ func (a *Analyzer) openUnionCall() unionMark {
 }
 
 func (a *Analyzer) takeUnionCall() bool {
-	opened := a.union.opened
-	a.union.opened = false
+	opened := a.unionOpened
+	a.unionOpened = false
 	return opened
 }
 

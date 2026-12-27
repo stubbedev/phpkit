@@ -43,63 +43,24 @@ type Analyzer struct {
 	rec             *recorder
 	recording       recorder
 	calleeSite      calleeSite
-	sources         nativeSources
-	sourced         nativeSources
-	fluent          fluentCall
 	strictTypes     bool
 	fn              function
-	impurity        impurity
-	handed          handing
-	pureCallee      pureCall
-	throwingCall    ast.NodeID
-	explicitThrows  int
-	quiet           int
-	otherVersion    bool
-	elsewhere       elsewhere
-	versions        versionChecks
-	performing      int
-	rerunning       bool
-	disjuncts       int
 	connected       []ast.Binary
 	untracked       []untrackedItem
-	awaited         ast.Expr
-	passed          *scope
-	silent          codeSet
-	loopTail        ast.Expr
-	undefinedRead   undefinedRead
-	reread          issueRange
-	testedWhole     ast.NodeID
-	outsideRead     codeSet
-	madeCaptures    []madeCapture
-	closurePriced   types.Type
-	pricing         bool
-	sends           []lambdaSend
-	branchTarget    ast.Expr
-	assigning       pendingAssignment
-	newProperty     types.Type
-	inferring       []closureSite
 	templates       *templateFrame
-	noTemplates     templateFrame
+	spareTemplates  []*templateFrame
 	memberNames     map[ast.NodeID]types.Type
 	writeFlow       writeFlow
-	declaring       codex.Class
 	anonymous       []ast.ClassDecl
-	callScope       *scope
-	callObject      ast.Expr
-	receiverOut     types.Type
 	printfFormats   map[string]printfFormat
 	printfPieces    []string
 	placed          []placeholder
 	shapes          map[string]propertyShape
 	spareUses       []memberUses
-	chained         bool
-	contravariant   bool
-	shorted         bool
 	unknownFrom     int
 	visitUnknown    func(types.Type) bool
 	returnTarget    func() types.Type
 	outs            []written
-	taken           takenItem
 	overwritten     []overwritten
 	learned         []fact
 	guards          []guard
@@ -109,12 +70,8 @@ type Analyzer struct {
 	matched         []int32
 	cascade         cascade
 	declared        []written
-	constants       []written
 	holdsConstants  bool
 	checksResources bool
-	narrowing       narrowings
-	mapped          int
-	mappedInAll     int
 	links           linkTable
 	linkBuf         []link
 	aliases         aliasStacks
@@ -128,14 +85,9 @@ type Analyzer struct {
 	postponed       []types.Type
 	postponedIn     map[postponedValue]struct{}
 	joinedPairs     map[[2]valued]valued
-	mixedOrigin     mixedOrigin
 	mirroredTypes   map[mirroring]types.Type
 	shapePairs      []shapePair
-	creating        ast.Expr
-	writing         offsetWriteBack
-	declaredFrom    int
 	exits           []exit
-	liveExits       int
 	flow            flow
 
 	spare            []*scope
@@ -179,9 +131,6 @@ type Analyzer struct {
 	called           map[calledKey]calledExit
 	leaked           map[codex.Code][]string
 	ranHooks         map[codex.Code]ranHook
-	ranImplicitly    bool
-	within           *scope
-	implicitWrites   []implicitWrite
 	calleeWrites     map[calleeKey]calleeWrites
 	methodUses       methodUses
 	declaredNames    numbering
@@ -199,10 +148,6 @@ type Analyzer struct {
 	given            map[followedKey]*givenValues
 	kept             map[propertyKey]handling
 	lambdasGiven     map[lambdaKey]*givenValues
-	calledNow        ast.Span
-	capturedGiven    *givenValues
-	followedCalls    []ast.NodeID
-	walking          walking
 	calledPaths      []written
 	assigned         []assignment
 	widths           propertyWidths
@@ -240,12 +185,11 @@ type Analyzer struct {
 	siteMessages     map[sitedMessage]int
 	passCounts       map[issueSite]passCount
 	keptBinds        []bound
-	deferredUnrolls  int
 	rereads          rereads
 	extenders        []Extender
 	inferred         inferring
 
-	forLambda
+	surroundings
 }
 
 // lambdaKind tells whether the code is that of a function within another one.
@@ -1154,7 +1098,10 @@ func (a *Analyzer) body(f function, body ast.Block, s *scope) {
 	a.fn = f
 	if !f.closure {
 		frame := a.templates
-		defer func() { a.templates = frame }()
+		defer func() {
+			a.leaveTemplates(a.templates)
+			a.templates = frame
+		}()
 		a.templates = a.templatesOf(body, s)
 	}
 	if sites := a.staticSites(body); len(sites) > 0 && !f.closure && a.generatorKind() != generatorYes {

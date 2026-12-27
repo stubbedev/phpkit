@@ -131,12 +131,6 @@ func (a *Analyzer) leavesUnstated(declared, given types.Type) bool {
 	return a.unsigned(given) && a.anyOf(declared, opaqueCallable)
 }
 
-// callsPassed tells whether what a call of the function does or gives is known from calling
-// the callable that is passed to it.
-func callsPassed(function string) bool {
-	return function == functionCallUserFunc || function == functionCallUserFuncArray || function == functionIteratorApply || callsRest[function]
-}
-
 func (a *Analyzer) callsWithRest(name string, args []argument, at ast.Span) {
 	applies := name == functionIteratorApply
 	if !applies && !callsRest[name] || len(args) == 0 || spreads(args) || !a.reports(codes(UnprovenCall)) {

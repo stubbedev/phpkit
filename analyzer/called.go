@@ -139,10 +139,14 @@ func (a *Analyzer) enterFile(f *codex.File) func() {
 	in := a.fileInput(f)
 	tree, src, file, asserted, anonymous, names, outer := a.tree, a.src, a.file, a.asserting, a.anonymous, a.memberNames, a.flow
 	a.tree, a.src.Text, a.src.Names, a.file = in.Tree, in.Src, in.Names, in.Scan
-	a.asserting, a.anonymous, a.memberNames, a.flow = newAssertingCalls(), nil, nil, flow{ends: a.flow.ends[len(a.flow.ends):], unreturned: a.flow.unreturned[len(a.flow.unreturned):]}
+	a.asserting, a.anonymous, a.memberNames, a.flow = newAssertingCalls(), nil, nil, a.innerFlow()
 	return func() {
 		a.tree, a.src, a.file, a.asserting, a.anonymous, a.memberNames, a.flow = tree, src, file, asserted, anonymous, names, outer
 	}
+}
+
+func (a *Analyzer) innerFlow() flow {
+	return flow{ends: a.flow.ends[len(a.flow.ends):], unreturned: a.flow.unreturned[len(a.flow.unreturned):]}
 }
 
 // readable tells whether the bodies of a file are at hand. Config.Load gives an

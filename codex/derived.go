@@ -8,7 +8,6 @@ import (
 
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
-	"github.com/stubbedev/phpkit/types"
 )
 
 // derived holds what is made of all declarations. Extended is what Extended told of each
@@ -51,13 +50,12 @@ func (c *Codebase) OnlyClass(name string) bool {
 	return anonymous || len(c.index.Classes(name)) == 1
 }
 
-// memberNames holds what is told of members by their names. Generic are those of the
-// methods that return a template of their own. Renamed are the names that classes give
-// to methods of traits. Supplying tells that there may be classes that are not read yet.
+// memberNames holds what is told of members by their names. Renamed are the names
+// that classes give to methods of traits. Supplying tells that there may be classes that
+// are not read yet.
 type memberNames struct {
 	moved       map[string]mover
 	byReference map[string]struct{}
-	generic     map[string]struct{}
 	renamed     []renaming
 	supplying   bool
 }
@@ -72,7 +70,7 @@ type memberNamesKey struct{}
 
 func (c *Codebase) memberNames() *memberNames {
 	return c.Derived(memberNamesKey{}, func() any {
-		names := &memberNames{moved: map[string]mover{}, byReference: map[string]struct{}{}, generic: map[string]struct{}{}, supplying: c.supplying}
+		names := &memberNames{moved: map[string]mover{}, byReference: map[string]struct{}{}, supplying: c.supplying}
 		names.add(c.builtins)
 		for _, s := range c.files {
 			if s.file != nil {
@@ -101,9 +99,6 @@ func (n *memberNames) add(f *File) {
 		if m.kind != symbols.Method {
 			continue
 		}
-		if (Member{f, uint32(i), classMembers}).ReturnsOwnTemplate() {
-			n.generic[token.ToLowerASCII(f.str(m.name))] = struct{}{}
-		}
 		for _, p := range cut(f.params, m.params) {
 			if p.flags&symbols.ByRef != 0 {
 				n.byReference[token.ToLowerASCII(f.str(m.name))] = struct{}{}
@@ -116,16 +111,13 @@ func (n *memberNames) add(f *File) {
 // rename tells of each alias what is told of the method, which may be an alias too.
 func (n *memberNames) rename() {
 	for grown := true; grown; {
-		grown = false
-		for _, told := range [...]map[string]struct{}{n.byReference, n.generic} {
-			known := len(told)
-			for _, r := range n.renamed {
-				if _, ok := told[r.method]; ok {
-					told[r.alias] = struct{}{}
-				}
+		known := len(n.byReference)
+		for _, r := range n.renamed {
+			if _, ok := n.byReference[r.method]; ok {
+				n.byReference[r.alias] = struct{}{}
 			}
-			grown = grown || len(told) > known
 		}
+		grown = len(n.byReference) > known
 	}
 }
 
@@ -163,29 +155,8 @@ func (c *Codebase) MovedCodeReaches(class, member string) bool {
 // argument by reference.
 func (c *Codebase) TakesReferences(method string) bool {
 	names := c.memberNames()
-	return names.mayHold(names.byReference, method)
-}
-
-func (n *memberNames) mayHold(told map[string]struct{}, method string) bool {
-	_, ok := told[token.ToLowerASCII(method)]
-	return ok || n.supplying
-}
-
-// ReturnsOwnTemplate tells whether a call may give a type with a template that the
-// function or the method declares itself.
-func (m Member) ReturnsOwnTemplate() bool {
-	if m.NumTemplates() == 0 {
-		return false
-	}
-	returned, global := m.Type(), m.GlobalReturn()
-	return returned.IsNil() || types.HasTemplate(returned) || !global.IsNil() && types.HasTemplate(global)
-}
-
-// MethodReturnsOwnTemplate tells whether ReturnsOwnTemplate may hold for a method of
-// the name in any class.
-func (c *Codebase) MethodReturnsOwnTemplate(method string) bool {
-	names := c.memberNames()
-	return names.mayHold(names.generic, method)
+	_, ok := names.byReference[token.ToLowerASCII(method)]
+	return ok || names.supplying
 }
 
 type extendedKey struct{}

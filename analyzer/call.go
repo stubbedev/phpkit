@@ -2589,7 +2589,7 @@ func (a *Analyzer) calledByName(names types.Type, args []argument, at ast.Span) 
 	}
 	for name := range names.Atoms() {
 		fn, _ := a.functionSeen(name.Literal())
-		a.union.opened = joins
+		a.unionOpened = joins
 		a.typeBuf = append(a.typeBuf, a.invokeFunction(fn, a.memberParams(fn), args, at))
 	}
 	a.outs = append(a.outs[:outs], a.mergedWrites(a.outs[outs:])...)
@@ -2762,7 +2762,7 @@ func (a *Analyzer) callEach(callables types.Type, args []argument, at ast.Span, 
 		if !ok {
 			continue
 		}
-		a.union.opened = true
+		a.unionOpened = true
 		t, _ := a.invoke(callee{subject: who, params: a.callableParams(signed), returns: signed.Return(), callable: signed, extra: a.features&FeatureCheckCallableUnions != 0}, args, at)
 		a.typeBuf = append(a.typeBuf, a.orMixed(t))
 	}
@@ -3958,12 +3958,12 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 		if quiet {
 			a.quiet++
 		}
-		a.union.opened = joins
+		a.unionOpened = joins
 		if receiver == atom {
 			receiver = templateReceiver(object, atom)
 		}
 		t, ok := a.member(x, k, receiver)
-		a.union.opened = false
+		a.unionOpened = false
 		if quiet {
 			a.quiet--
 		}

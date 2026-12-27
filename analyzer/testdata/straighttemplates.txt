@@ -1,0 +1,2 @@
+# as straight.txt, with bleeding edge
+lackingarguments `<?php /** @template T */ class Bag { /** @param array<T> $items */ public function __construct(private array $items = []) {} /** @param T $item */ public function add($item): void { $this->items[] = $item; } } function f(int $n): void { /* repeated */ }` `$o@ = new Bag; $o@->add($n);` names 1 -

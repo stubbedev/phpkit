@@ -227,17 +227,16 @@ func (a *Analyzer) inferrer() *Analyzer {
 // inferring is what an analyzer holds of inferences: those it asks, and what it
 // makes when it is one that infers, which is of a level or whole.
 type inferring struct {
-	shared    *inferences
-	chain     *inferenceChain
-	level     uint8
-	nested    uint8
-	key       inferredKey
-	stop      *inferenceStop
-	reader    *classReader
-	unreached bool
-	refers    bool
-	assumed   types.Type
-	recurs    bool
+	shared  *inferences
+	chain   *inferenceChain
+	level   uint8
+	nested  uint8
+	key     inferredKey
+	stop    *inferenceStop
+	reader  *classReader
+	refers  bool
+	assumed types.Type
+	recurs  bool
 }
 
 // inferenceStop tells that a whole inference is given up: as it rests on a circular

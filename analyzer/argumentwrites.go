@@ -11,7 +11,7 @@ import (
 )
 
 func (a *Analyzer) argumentsWritten(d declared, args []argument, s *scope) {
-	a.inferred.unreached = unreached(s)
+	a.callUnreached = unreached(s)
 	if d.ok && d.kind == FunctionCall && walksProperties(d.member) && len(args) > iteratedArg {
 		a.inferredSwept(args[iteratedArg].typ, args[iteratedArg].span, s)
 	}

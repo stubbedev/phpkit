@@ -45,6 +45,17 @@ func (a *Analyzer) referencesOf(params []parameter, body ast.Block) *references 
 	return refs
 }
 
+func (r *references) unassigned() *references {
+	if r == nil {
+		return nil
+	}
+	params := slices.Clone(r.params)
+	for i := range params {
+		params[i].left, params[i].unknown = nil, false
+	}
+	return &references{params: params}
+}
+
 func isReference(p parameter) bool { return p.flags&symbols.ByRef != 0 }
 
 func endsOf(stmts ast.Nodes[ast.Stmt], ends []ast.NodeID) []ast.NodeID {

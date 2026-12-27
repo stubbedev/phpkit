@@ -2,7 +2,6 @@ package analyzer
 
 import (
 	"strconv"
-	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
@@ -31,19 +30,49 @@ type templateFact struct {
 type templateFrame struct {
 	sites     []templateSite
 	facts     []templateFact
+	unread    unreadBody
 	observing bool
 }
 
+// unreadBody is a body that is not read for template arguments yet, with what it starts
+// from. Without a start it is read.
+type unreadBody struct {
+	start  *scope
+	fn     function
+	in     codex.Enclosing
+	around surroundings
+}
+
 // templatesOf gives the template arguments that the uses of new objects in a body tell.
-// The body is only read for them where it may make an object that lacks some.
+// The body is only read for them once an object lacks some.
 func (a *Analyzer) templatesOf(body ast.Block, s *scope) *templateFrame {
 	if a.features&FeatureUnresolvedTemplateArguments == 0 || a.quiet > 0 || body.IsNil() || !instantiates(body.Node()) {
 		return nil
 	}
-	if !a.mayLackArguments(body.Node(), false) {
-		return &a.noTemplates
+	frame := a.spareFrame()
+	frame.unread = unreadBody{start: a.clone(s), fn: a.fn, in: a.src.In, around: a.surroundings.apart()}
+	return frame
+}
+
+func (a *Analyzer) spareFrame() *templateFrame {
+	n := len(a.spareTemplates)
+	if n == 0 {
+		return &templateFrame{}
 	}
-	return a.inferTemplates(body, s)
+	frame := a.spareTemplates[n-1]
+	a.spareTemplates = a.spareTemplates[:n-1]
+	return frame
+}
+
+func (a *Analyzer) leaveTemplates(frame *templateFrame) {
+	if frame == nil {
+		return
+	}
+	if start := frame.unread.start; start != nil {
+		a.release(start)
+	}
+	*frame = templateFrame{sites: frame.sites[:0], facts: frame.facts[:0]}
+	a.spareTemplates = append(a.spareTemplates, frame)
 }
 
 func instantiates(body ast.Node) bool {
@@ -58,80 +87,25 @@ func instantiates(body ast.Node) bool {
 	return found
 }
 
-// mayLackArguments tells whether evaluating code may ask for a template argument that
-// nothing gives: that of a class it makes an object of, or one that a function or a
-// method it calls declares. Inside of a class declared in it, self is another class.
-func (a *Analyzer) mayLackArguments(code ast.Node, nested bool) bool {
-	lacks := false
-	ast.Walk(code, func(n ast.Node) bool {
-		if lacks {
-			return false
-		}
-		switch n.Kind() {
-		case ast.KindNew:
-			lacks = a.newMayLackArguments(ast.Narrow[ast.New](n), nested)
-		case ast.KindCall:
-			lacks = a.callMayLackArguments(ast.Narrow[ast.Call](n))
-		case ast.KindMethodCall:
-			lacks = a.methodMayLackArguments(ast.Narrow[ast.MethodCall](n).Name())
-		case ast.KindStaticCall:
-			lacks = a.methodMayLackArguments(ast.Narrow[ast.StaticCall](n).Name())
-		case ast.KindArrayDimFetch, ast.KindList, ast.KindArray:
-			lacks = a.cb.MethodReturnsOwnTemplate(methodOffsetGet)
-		default:
-			if !isDeclaration(n) || n.ID() == code.ID() {
-				return true
-			}
-			lacks = a.mayLackArguments(n, true)
-			return false
-		}
-		return !lacks
-	})
-	return lacks
-}
-
-func (a *Analyzer) newMayLackArguments(n ast.New, nested bool) bool {
-	if anonymous := n.Anonymous(); !anonymous.IsNil() {
-		k, ok := a.declaredClass(anonymous.Span())
-		return ok && k.Decl().NumTemplates() > 0
+// readTemplates reads the body for template arguments, from its start and with what was
+// around it there, as this may be asked for anywhere in the body.
+func (a *Analyzer) readTemplates(frame *templateFrame) {
+	unread := frame.unread
+	if unread.start == nil {
+		return
 	}
-	if nested && codex.ClassKeyword(n.Class(), a.src.Text) {
-		return true
-	}
-	r, named := codex.ClassOf(n.Class(), a.src)
-	if !named {
-		return true
-	}
-	k, ok := a.classNamed(r.Name)
-	return ok && k.Decl().NumTemplates() > 0
-}
-
-func (a *Analyzer) callMayLackArguments(c ast.Call) bool {
-	fetch, named := ast.As[ast.ConstFetch](c.Callee())
-	if !named {
-		return true
-	}
-	fn, _, ok := a.function(fetch.Name())
-	return ok && (fn.ReturnsOwnTemplate() || callsPassed(fn.Name()))
-}
-
-func (a *Analyzer) methodMayLackArguments(name ast.Expr) bool {
-	text, named := codex.MemberName(name, a.src.Text)
-	return !named || len(a.hooks.methods) > 0 || strings.EqualFold(text, token.TextInvoke) || a.cb.MethodReturnsOwnTemplate(text)
-}
-
-func (a *Analyzer) inferTemplates(body ast.Block, s *scope) *templateFrame {
-	defer a.observing()()
-	frame := &templateFrame{observing: true}
-	f := a.fn
-	a.templates = frame
-	pass := a.clone(s)
-	a.walkBody(body, pass)
-	a.release(pass)
-	a.fn = f
+	frame.unread = unreadBody{}
+	fn, in, around, names, flowing, reread := a.fn, a.src.In, a.surroundings, a.names, a.flow, a.rereads
+	a.fn, a.src.In, a.surroundings, a.names, a.flow, a.rereads = unread.fn, unread.in, unread.around, unread.start.vars.names, a.innerFlow(), rereads{}
+	a.fn.exits, a.fn.yieldedFrom, a.fn.references = len(a.exits), len(a.flow.yielded), a.fn.references.unassigned()
+	seen := a.observing()
+	frame.observing = true
+	a.walkBody(a.fn.body, unread.start)
+	a.release(unread.start)
 	a.solveTemplates(frame)
 	frame.observing = false
-	return frame
+	seen()
+	a.fn, a.src.In, a.surroundings, a.names, a.flow, a.rereads = fn, in, around, names, flowing, reread
 }
 
 func (a *Analyzer) observingTemplates() bool { return a.templates != nil && a.templates.observing }
@@ -244,6 +218,7 @@ func (a *Analyzer) templateArgument(at ast.Span, template, def, inferred, fallba
 	case covariant && !inferred.IsNil() && inferred.Kind() != types.KindNever:
 		return inferred
 	case !frame.observing:
+		a.readTemplates(frame)
 		i := frame.siteOf(at, template)
 		if i < 0 || frame.sites[i].initial.IsNil() && !inferred.IsNil() {
 			return fallback
