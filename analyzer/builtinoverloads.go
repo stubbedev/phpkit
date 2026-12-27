@@ -81,6 +81,9 @@ func itemsParameter(c Call, param int) (types.Type, bool) {
 	if !ok {
 		return types.Type{}, false
 	}
+	if walked, ok := ordered.arg(iteratedArg); ok && c.from.hidesAsPsalm() && c.from.anyOf(walked, isObject) {
+		return types.Type{}, false
+	}
 	passed, ok := typing.types(ordered)
 	if !ok {
 		return types.Type{}, false

@@ -2290,6 +2290,9 @@ untypedcallbacks.php:128:20 possibly-invalid-argument argument $array of array_w
 usedcontract.php:12:5 immutable-dependency UsedContract\Holder::shared may change more than UsedContract\Base::shared, which it overrides, allows
 usedcontracts.php:26:1 immutable-dependency UsedContract\Holder::isEmpty may change more than UsedContract\MayBeEmpty::isEmpty, which it overrides, allows
 usedcontracts.php:31:1 immutable-dependency UsedContract\Written::isEmpty may change more than UsedContract\MayBeEmpty::isEmpty, which it overrides, allows
+walkedobjects.php:15:9 deprecated-usage array_walk() on an object is deprecated
+walkedobjects.php:18:9 deprecated-usage array_walk() on an object is deprecated
+walkedobjects.php:21:27 invalid-argument argument $callback of array_walk expects callable(int, string): mixed, Closure(string, string): void given
 writtenbeneath.php:28:9 possibly-invalid-return-statement App\WrittenBeneath\Holder::rename returns string|null, declared string
 writtenbeneath.php:21:31 invalid-return-declaration App\WrittenBeneath\Holder::rename declares the return type string but returns string|null
 writtenbeneath.php:38:16 possibly-null-concatenation string|null is joined to a string, and null becomes an empty string
