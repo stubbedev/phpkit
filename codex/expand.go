@@ -487,7 +487,7 @@ func (c *Codebase) project(dst *types.Arena, op types.Operator, atom types.Type)
 			return dst.Never(), true
 		}
 		return dst.Union(parts...), op == types.KeyOf || op == types.ValueOf
-	case types.KindArray, types.KindList:
+	case types.KindArray, types.KindList, types.KindIterable:
 		key := atom.Key()
 		if atom.Kind() == types.KindList {
 			key = dst.IntRange(types.Range{HasMin: true})
