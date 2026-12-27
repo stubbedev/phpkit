@@ -54,27 +54,64 @@ func (a *Analyzer) reachableWritten(s *scope) {
 	if a.fn.inClass {
 		own = a.outsideWrites()
 	}
-	a.forgetMembers(s, func(root, rest string) bool { return !a.staysPut(root, rest, own, s) })
+	a.forgetMembers(s, token.TextNone, func(root, rest string) bool { return !a.staysPut(root, rest, own, s) })
 }
 
-func (a *Analyzer) forgetMembers(s *scope, forgotten func(root, rest string) bool) {
+// forgetMembers forgets the members that forgotten tells of. With a property those are
+// among what reads it and what methods gave, without one they may be any.
+func (a *Analyzer) forgetMembers(s *scope, property string, forgotten func(root, rest string) bool) {
+	reached := s.mayReach(property, forgotten)
+	kept := s.valuesFollowed()
+	if reached {
+		s.objectsWritten(property, forgotten)
+	}
+	s.forgetStatics()
+	if reached {
+		s.propertiesWritten(func(path string) bool {
+			root, rest := splitLabel(path)
+			return readsStatic(path) || readsMember(rest) && forgotten(root, rest)
+		})
+	}
+	s.followAgain(kept)
+}
+
+func (s *scope) objectsWritten(property string, forgotten func(root, rest string) bool) {
 	var rootBuf [aliasBuffer]string
 	roots := rootBuf[:0]
-	for _, v := range s.vars.of(pathVariable) {
-		if root, rest := splitLabel(v.name); readsMember(rest) && !slices.Contains(roots, root) && forgotten(root, rest) {
+	for _, at := range s.vars.readingMember(property) {
+		if root, rest := splitLabel(s.vars.at(int(at)).name); readsMember(rest) && !slices.Contains(roots, root) && forgotten(root, rest) {
 			roots = append(roots, root)
 		}
 	}
-	kept := s.valuesFollowed()
 	for _, root := range roots {
-		s.mutateObject(root, func(rest string) bool { return readsMember(rest) && forgotten(root, rest) })
+		s.writeObject(root, property, func(rest string) bool { return readsMember(rest) && forgotten(root, rest) }, valued{})
 	}
-	s.forgetWhere(readsStatic)
-	s.propertiesWritten(func(path string) bool {
-		root, rest := splitLabel(path)
-		return readsStatic(path) || readsMember(rest) && forgotten(root, rest)
+}
+
+// mayReach tells whether a path or a reference may read a member with this name, or any for
+// no name, whose place reached tells of, or one that says nothing of its place.
+func (s *scope) mayReach(member string, reached func(root, rest string) bool) bool {
+	if !s.vars.manyPaths() && s.references.live() <= scannedPaths {
+		return true
+	}
+	names := s.vars.names
+	names.index()
+	if len(names.untold) > 0 || len(names.statics) > 0 && s.references.live() > 0 {
+		return true
+	}
+	if member == token.TextNone {
+		return len(names.members.entries) > 0
+	}
+	places := names.members.of(names.properties.find(member))
+	if int(places.size) > s.vars.count(pathVariable)+s.references.live() {
+		return true
+	}
+	may := false
+	names.members.each(places, func(place int) {
+		s.vars.pool.visited++
+		may = may || reached(splitLabel(names.places.names[place]))
 	})
-	s.followAgain(kept)
+	return may
 }
 
 func readsMember(rest string) bool { return strings.Contains(rest, pathSeparator) }
@@ -151,7 +188,8 @@ func (a *Analyzer) aliasesWritten(target ast.Expr, s *scope) {
 		return
 	}
 	reached, written := a.reachedByWrite(a.writtenOn(p, s), s, func(string) bool { return true })
-	a.forgetMembers(s, func(root, rest string) bool {
+	property, _ := codex.MemberName(p.Name(), a.src.Text)
+	a.forgetMembers(s, property, func(root, rest string) bool {
 		return strings.Contains(rest, token.TextLeftParen) || reached(root, rest)
 	})
 	s.popAliasClass(written)

@@ -383,7 +383,7 @@ func (s *scope) put(v variable) int {
 }
 
 func (s *scope) forget(name string) {
-	s.forgetPaths(name, everyPath)
+	s.forgetPaths(name, token.TextNone, everyPath)
 }
 
 func (s *scope) copyFacts(from *scope) {
@@ -396,12 +396,20 @@ func (s *scope) copyFacts(from *scope) {
 
 func everyPath(string) bool { return true }
 
-func (s *scope) forgetPaths(key string, forgotten func(rest string) bool) {
+func (s *scope) forgetPaths(key, property string, forgotten func(rest string) bool) {
 	reaches := func(rest string) bool { return within(rest) && forgotten(rest) }
 	under := func(name string) bool {
 		return pathUnder(name, key) && forgotten(name[len(key):]) || indexedWhere(name, key, reaches)
 	}
-	s.forgetReached(key, under)
+	if !s.vars.fewerReadMember(property, key) {
+		s.forgetReached(key, under)
+		return
+	}
+	s.vars.names.readingMember(property, s.vars.heldPath(s.dropping(under)))
+	if s.vars.count(linkedVariable) > 0 {
+		s.vars.names.readingMember(property, func(source int) { s.dropLinksTo(source, under) })
+	}
+	s.forgetRelated(under)
 }
 
 func (s *scope) forgetWhere(forgotten func(key string) bool) {
@@ -449,7 +457,24 @@ func checksResource(key string) bool {
 	return call && strings.EqualFold(lexer.TrimLeadingSeparator(called), functionIsResource)
 }
 
-func (s *scope) forgetStatics() { s.forgetWhere(readsStatic) }
+func (s *scope) forgetStatics() {
+	if !s.vars.manyPaths() && s.vars.count(linkedVariable) <= scannedPaths {
+		s.forgetWhere(readsStatic)
+		return
+	}
+	names := s.vars.names
+	names.index()
+	for _, at := range names.statics {
+		if !readsStatic(names.names[at]) {
+			continue
+		}
+		if s.vars.holds(at) && s.vars.at(at).path {
+			s.vars.remove(at)
+		}
+		s.dropLinksTo(at, readsStatic)
+	}
+	s.forgetRelated(readsStatic)
+}
 
 func (s *scope) forgetMethodResults(object string) {
 	forgotten := func(key string) bool {

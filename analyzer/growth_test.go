@@ -481,6 +481,12 @@ func TestStraightCodeGrowsLinearlyForPsalm(t *testing.T) {
 	eachGrowsLinearly(t, cases, forPsalm(), straightRepeats)
 }
 
+func TestStraightCodeGrowsLinearlyForProof(t *testing.T) {
+	cfg := analyzer.Configure(analyzer.MaxLevel)
+	cfg.EnableProofRules()
+	straightGrowsLinearly(t, straightCases, cfg, straightRepeats)
+}
+
 func TestStraightUndeclaredCodeGrowsLinearly(t *testing.T) {
 	straightGrowsLinearly(t, inferringCases, inferring(nil), inferringTimes)
 }

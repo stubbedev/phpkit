@@ -13,6 +13,9 @@ const (
 	missing          = -1
 	firstNameSlots   = 64
 	nameSlotsPerName = 2
+
+	untoldPlaces  = token.TextVariablePrefix + token.TextLeftParen
+	dynamicMember = pathSeparator + token.TextVariablePrefix
 )
 
 type nameSlot struct {
@@ -166,9 +169,13 @@ type nameTable struct {
 	sources  numberLists
 	linked   numberLists
 	statics  []int
-	// readers hold the names that read each of the properties.
+	// readers hold the names that read each of the properties, members the places that
+	// end with one, and untold the names with members that no place tells of.
 	properties numbering
 	readers    numberLists
+	members    numberLists
+	placed     int
+	untold     []int
 	// untraced is set once a path reads an object that may have names that are not known.
 	untraced bool
 }
@@ -189,7 +196,9 @@ func (t *nameTable) reset() {
 	t.sources.reset()
 	t.linked.reset()
 	t.statics = t.statics[:0]
-	t.indexed, t.untraced = 0, false
+	t.members.reset()
+	t.untold = t.untold[:0]
+	t.indexed, t.placed, t.untraced = 0, 0, false
 }
 
 // labelledKey gives the name of a path under a label, which holds until the next one is built.
@@ -221,6 +230,9 @@ func (t *nameTable) index() {
 		for property, rest, more := nextProperty(name); more; property, rest, more = nextProperty(rest) {
 			t.readers.add(t.properties.number(property), t.indexed)
 		}
+		if readsMember(name) && !placesTellMembers(name) {
+			t.untold = append(t.untold, t.indexed)
+		}
 		eachPlace(name, func(place, rest string) {
 			at := t.places.number(place)
 			if _, item := itemOffset(name, place); item {
@@ -235,6 +247,44 @@ func (t *nameTable) index() {
 			}
 		})
 	}
+	for ; t.placed < len(t.places.names); t.placed++ {
+		place := t.places.names[t.placed]
+		if i := strings.LastIndex(place, pathSeparator); i >= 0 && labelEnd(place, i+len(pathSeparator)) == len(place) {
+			t.members.add(t.properties.number(place[i+len(pathSeparator):]), t.placed)
+		}
+	}
+}
+
+// placesTellMembers tells whether each member a name reads is one that a place ends
+// with: none is an argument or a method, named at run time or too far behind.
+func placesTellMembers(name string) bool {
+	if isMarked(name) {
+		return !strings.Contains(name, token.TextLeftParen) && !strings.Contains(name, dynamicMember)
+	}
+	if strings.ContainsAny(name, untoldPlaces) {
+		return false
+	}
+	told := false
+	eachStep(name, labelEnd(name, 0), func(_, rest string) { told = told || !readsMember(rest) })
+	return told
+}
+
+// readingMember visits the names that may read a property or that hold what a method
+// gave, and others.
+func (t *nameTable) readingMember(property string, visit func(at int)) {
+	t.readers.each(t.readers.of(t.properties.find(property)), visit)
+	for _, at := range t.untold {
+		visit(at)
+	}
+}
+
+func (t *nameTable) numReadingMember(property string) int {
+	return int(t.readers.of(t.properties.find(property)).size) + len(t.untold)
+}
+
+// numReading tells how many names read a place.
+func (t *nameTable) numReading(place int) int {
+	return int(t.mentions.of(place).size + t.marks.of(place).size + t.items.of(place).size)
 }
 
 // keyPlace numbers the place whose text is built in the key.

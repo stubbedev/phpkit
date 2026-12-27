@@ -31,7 +31,7 @@ func (a *Analyzer) capturedWritten(s *scope) {
 		if write.within {
 			written = certain(a.arena.MixedArray(types.MaybeEmpty))
 		}
-		s.writeObject(write.variable, write.reaches, written)
+		s.writeObject(write.variable, token.TextNone, write.reaches, written)
 	}
 }
 

@@ -414,16 +414,18 @@ func methodResult(rest string) bool {
 }
 
 func (s *scope) mutateObject(key string, forgotten func(rest string) bool) {
-	s.writeObject(key, forgotten, valued{})
+	s.writeObject(key, token.TextNone, forgotten, valued{})
 }
 
-func (s *scope) writeObject(key string, forgotten func(rest string) bool, written valued) {
+// writeObject forgets what forgotten tells of beneath an object. With a property that is
+// among what reads it and what methods gave.
+func (s *scope) writeObject(key, property string, forgotten func(rest string) bool, written valued) {
 	edges := s.pushAliases()
 	if s.holdsBinding(key, boundByForeach) {
 		s.bind(key, boundByWrite)
 	}
 	forgotten = keepingMethodGuards(forgotten)
-	s.forgetPaths(key, forgotten)
+	s.forgetPaths(key, property, forgotten)
 	s.slotsWrittenIn(key, forgotten)
 	s.outdate(key, forgotten, written)
 	if len(edges) == 0 {
@@ -431,7 +433,7 @@ func (s *scope) writeObject(key string, forgotten func(rest string) bool, writte
 	}
 	targets := s.pushHeldObjects(key, edges)
 	for _, target := range targets[1:] {
-		s.forgetPaths(target, forgotten)
+		s.forgetPaths(target, property, forgotten)
 		s.slotsWrittenIn(target, forgotten)
 		s.outdate(target, forgotten, written)
 	}

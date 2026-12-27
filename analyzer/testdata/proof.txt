@@ -260,6 +260,12 @@ createdkeys.php:3:61 possibly-invalid-array-offset array key $key might have the
 createdkeys.php:5:64 possibly-invalid-array-offset array key $key might have the invalid type int|list<int>
 createdkeys.php:7:59 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
 createdkeys.php:7:52 mixed-array-access offset 'a' accessed on mixed
+crowdedmembers.php:75:13 redundant-condition $a->kept === 1 is always true
+crowdedmembers.php:78:13 redundant-condition $crowd->p01 === 1 is always true
+crowdedmembers.php:130:17 unproven-member nothing shows that $name names a property that exists
+crowdedmembers.php:134:17 unproven-member nothing shows that $name names a property that exists
+crowdedmembers.php:159:13 unproven-offset nothing shows that the offset int exists on array<int, int>
+crowdedmembers.php:163:13 unproven-offset nothing shows that the offset int exists on array<int, int>
 deepreferences.php:13:14 mixed-array-access offset 'b' accessed on mixed
 deepreferences.php:13:14 mixed-array-access offset 'c' accessed on mixed
 deepreferences.php:13:14 mixed-array-access offset 'd' accessed on mixed

@@ -3,6 +3,7 @@ package analyzer
 import (
 	"iter"
 	"math/bits"
+	"slices"
 	"strings"
 
 	"github.com/stubbedev/phpkit/token"
@@ -60,12 +61,14 @@ type variableChunk struct {
 
 // chunkPool keeps the chunks no scope holds. Those from written on were held
 // since the pool was last wiped. Visited counts the variables looked at in
-// search of some, and copied the chunks copied to write to them.
+// search of some, and copied the chunks copied to write to them. Found is what the last
+// search gave.
 type chunkPool struct {
 	spare   []*variableChunk
 	written int
 	visited int
 	copied  int
+	found   []int32
 }
 
 func (p *chunkPool) take() *variableChunk {
@@ -558,6 +561,31 @@ func (x *variables) readersOf(property string) (named, dynamic numberList, ok bo
 	named = x.names.readers.of(x.names.properties.find(property))
 	dynamic = x.names.readers.of(x.names.properties.find(token.TextVariablePrefix))
 	return named, dynamic, int(named.size+dynamic.size) < undoubted
+}
+
+// readingMember gives the paths that may read a property or hold what a method gave, and
+// others. For no name it gives those that may read any.
+func (x *variables) readingMember(property string) []int32 {
+	x.pool.found = x.pool.found[:0]
+	found := func(at int, _ *variable) { x.pool.found = append(x.pool.found, int32(at)) }
+	if property == token.TextNone || !x.manyPaths() || x.names.numReadingMember(property) >= x.count(pathVariable) {
+		x.eachPath(found)
+		return x.pool.found
+	}
+	x.names.readingMember(property, x.heldPath(found))
+	slices.Sort(x.pool.found)
+	x.pool.found = slices.Compact(x.pool.found)
+	return x.pool.found
+}
+
+// fewerReadMember tells whether fewer names may read a property or hold what a method
+// gave than read what a key does.
+func (x *variables) fewerReadMember(property, key string) bool {
+	if property == token.TextNone {
+		return false
+	}
+	place, ok := x.placeRead(key)
+	return ok && x.names.numReadingMember(property) < x.names.numReading(place)
 }
 
 func (x *variables) manyPaths() bool { return x.count(pathVariable) > scannedPaths }
