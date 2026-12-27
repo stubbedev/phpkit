@@ -1,0 +1,12 @@
+# A step, its file, and the classes that it names. All of extending/asked.txt are
+# asked about before each step.
+set plain.php
+set mine.php reflectionclass
+set mine.php
+set another.php
+remove another.php reflectionclass
+remove mine.php reflectionclass
+set nested.php arrayiterator
+set held.php
+set alias.php "extending\\items" arrayiterator arrayobject reflectionclass
+remove held.php arrayobject "extending\\items"

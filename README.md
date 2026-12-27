@@ -641,7 +641,8 @@ cb.Remove(deleted)
 ```
 
 - `Set` and `Remove` return the lower-case names of the classes the change
-  touches, including every class built on them.
+  touches, including every class built on them. A builtin class is among them
+  when a class begins or ceases to extend it and `Extended` was asked for it.
 - A `Lookup` gives types on the class looked up: templates bound, `static`
   bound, doc types inherited. Its `Type(dst)` copies into `dst`.
 - Lookups may run on many goroutines; `Set` and `Remove` must not run

@@ -1,6 +1,7 @@
 package codex
 
 import (
+	"maps"
 	"slices"
 	"strings"
 	"sync"
@@ -10,9 +11,12 @@ import (
 	"github.com/stubbedev/phpkit/types"
 )
 
+// derived holds what is made of all declarations. Extended is what Extended told of each
+// class, which outlives a change so that the change can tell whom it concerns.
 type derived struct {
-	lock sync.Mutex
-	held map[any]any
+	lock     sync.Mutex
+	held     map[any]any
+	extended map[string]bool
 }
 
 func (d *derived) forget() {
@@ -193,24 +197,35 @@ type extended struct {
 	unknown  []string
 }
 
-// Extended tells whether a class that is not builtin is a subtype of the builtin one, and
-// so may have methods that run in place of the builtin ones.
+// Extended tells whether a class that is not builtin may be a subtype of the builtin one,
+// and so have methods that run in place of the builtin ones. Classes that are supplied on
+// demand may not be read yet. Set and Remove name the builtin class when they change that.
 func (c *Codebase) Extended(builtin string) bool {
-	held := c.Derived(extendedKey{}, func() any { return c.extended() }).(*extended)
-	if _, ok := held.builtins[token.ToLowerASCII(builtin)]; ok {
+	if c.supplying {
 		return true
 	}
-	return slices.ContainsFunc(held.unknown, func(alias string) bool {
+	key := token.ToLowerASCII(builtin)
+	held := c.Derived(extendedKey{}, func() any { return c.extended() }).(*extended)
+	_, is := held.builtins[key]
+	is = is || slices.ContainsFunc(held.unknown, func(alias string) bool {
 		k, ok := c.Class(alias)
 		return ok && k.Extends(builtin)
 	})
+	c.derived.noteExtended(key, is)
+	return is
+}
+
+func (d *derived) noteExtended(key string, is bool) {
+	d.lock.Lock()
+	defer d.lock.Unlock()
+	if d.extended == nil {
+		d.extended = map[string]bool{}
+	}
+	d.extended[key] = is
 }
 
 func (c *Codebase) extended() *extended {
-	builtins := make(map[string]ClassLike, len(c.builtins.classes))
-	for class := range c.builtins.Classes() {
-		builtins[token.ToLowerASCII(class.Name())] = class
-	}
+	builtins := c.builtinClasses()
 	parents := map[string]string{}
 	declared := map[string]struct{}{}
 	for _, s := range c.files {
@@ -219,10 +234,8 @@ func (c *Codebase) extended() *extended {
 		}
 		for class := range s.file.Classes() {
 			declared[token.ToLowerASCII(class.Name())] = struct{}{}
-			for name := range class.supertypes {
-				parents[token.ToLowerASCII(name)] = name
-			}
 		}
+		s.file.addSupertypes(parents)
 	}
 	held := &extended{builtins: map[string]struct{}{}}
 	for key, name := range parents {
@@ -236,6 +249,66 @@ func (c *Codebase) extended() *extended {
 	return held
 }
 
+func (c *Codebase) builtinClasses() map[string]ClassLike {
+	builtins := make(map[string]ClassLike, len(c.builtins.classes))
+	for class := range c.builtins.Classes() {
+		builtins[token.ToLowerASCII(class.Name())] = class
+	}
+	return builtins
+}
+
+// invalidateExtended adds the builtin classes of which Extended may tell something else
+// once a file changed: those that its classes begin or cease to be a subtype of. An alias
+// may stand for any.
+func (c *Codebase) invalidateExtended(old, now source, changed []string) []string {
+	if len(c.derived.extended) == 0 {
+		return changed
+	}
+	before, after := map[string]string{}, map[string]string{}
+	old.file.addSupertypes(before)
+	now.file.addSupertypes(after)
+	aliased := len(old.aliases)+len(now.aliases) > 0
+	if !aliased && maps.Equal(before, after) {
+		return changed
+	}
+	gained, lost := c.builtinsAbove(after, before), c.builtinsAbove(before, after)
+	var concerned []string
+	for key, is := range c.derived.extended {
+		by := gained
+		if is {
+			by = lost
+		}
+		if _, ok := by[key]; ok || aliased {
+			concerned = append(concerned, key)
+		}
+	}
+	slices.Sort(concerned)
+	for _, key := range concerned {
+		delete(c.derived.extended, key)
+		changed = c.invalidate(key, changed)
+	}
+	return changed
+}
+
+// builtinsAbove gives the builtin classes that those of the names which are not among the
+// others are or are a subtype of.
+func (c *Codebase) builtinsAbove(names, others map[string]string) map[string]struct{} {
+	above := &extended{builtins: map[string]struct{}{}}
+	var builtins map[string]ClassLike
+	for key, name := range names {
+		if _, ok := others[key]; ok {
+			continue
+		}
+		if class, ok := c.decl(name); ok && c.Builtin(class.File()) {
+			if builtins == nil {
+				builtins = c.builtinClasses()
+			}
+			above.add(class, builtins)
+		}
+	}
+	return above.builtins
+}
+
 func (e *extended) add(class ClassLike, builtins map[string]ClassLike) {
 	name := token.ToLowerASCII(class.Name())
 	if _, known := e.builtins[name]; known {
@@ -245,6 +318,18 @@ func (e *extended) add(class ClassLike, builtins map[string]ClassLike) {
 	for parent := range class.supertypes {
 		if above, ok := builtins[token.ToLowerASCII(parent)]; ok {
 			e.add(above, builtins)
+		}
+	}
+}
+
+// addSupertypes adds the names of the parents and the interfaces of the classes in the file.
+func (f *File) addSupertypes(names map[string]string) {
+	if f == nil {
+		return
+	}
+	for class := range f.Classes() {
+		for name := range class.supertypes {
+			names[token.ToLowerASCII(name)] = name
 		}
 	}
 }

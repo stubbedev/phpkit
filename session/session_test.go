@@ -32,6 +32,8 @@ const (
 	untyped      = "testdata/untyped"
 	untypedEdits = "testdata/untypededits"
 	edits        = "testdata/edits"
+	reflecting   = "testdata/reflecting"
+	extending    = "testdata/reflectingedits"
 	openGolden   = "testdata/opened.txt"
 	editedGolden = "testdata/edited.txt"
 	removed      = "testdata/removed.txt"
@@ -53,6 +55,9 @@ const (
 	drawingFile  = "src/drawing.php"
 	drawerFile   = "src/Drawer.php"
 	addedFile    = "src/Added.php"
+	mineFile     = "src/Mine.php"
+	nestedFile   = "src/nested.php"
+	readerFile   = "src/Reader.php"
 	aliasesFile  = "src/aliases.php"
 	clockFile    = "vendor/acme/clock/src/Clock.php"
 	missingDir   = "missing"
@@ -60,6 +65,7 @@ const (
 	classAdded   = `App\Added`
 	classAlias   = `App\Bill`
 	classClock   = `Acme\Clock\Clock`
+	parameterKey = "reflectionparameter"
 	needleID     = "$id"
 	typeInt      = "int"
 	typeString   = "string"
@@ -82,6 +88,7 @@ const (
 	errDiffers     = "%s differs:\n%s"
 	errIssues      = "%s reports %v"
 	errNotAnalysed = "%s: got %v, want ErrNotAnalysed"
+	errCount       = "%s has %d issues"
 	errLooks       = "a chain of %d files reaches %d by looking at %d asks"
 	errUnnamed     = "%v names every file or not %s"
 	errTreeHeld    = "the replaced tree of %s is still held"
@@ -441,6 +448,55 @@ func TestUpdatesReachAFileAnalysedAlone(t *testing.T) {
 			}
 		})
 	}
+}
+
+// What a catch can tell of a builtin method ends where a class of the project may
+// override it, and holds again without that class.
+func TestAFileIsNamedWhenABuiltinItRestsOnIsExtended(t *testing.T) {
+	configs := map[bool]analyzer.Config{false: analyzer.Configure(analyzer.MaxLevel), true: inferringConfig()}
+	for _, name := range [...]string{mineFile, nestedFile} {
+		src, err := os.ReadFile(filepath.Join(extending, name))
+		if err != nil {
+			t.Fatal(err)
+		}
+		for inferring, cfg := range configs {
+			root := locatedAt(t, reflecting)
+			s, err := session.Open(root, cfg)
+			if err != nil {
+				t.Fatal(err)
+			}
+			reader, path := filepath.Join(root.Dir, readerFile), filepath.Join(root.Dir, name)
+			for _, step := range [...]struct {
+				apply  func() (session.Change, error)
+				issues int
+			}{
+				{func() (session.Change, error) { return s.Set(path, string(src)) }, 1},
+				{func() (session.Change, error) { return s.Remove(path) }, 0},
+			} {
+				if before := issuesAt(t, s, reader); before == step.issues {
+					t.Errorf(errCount, readerFile, before)
+				}
+				change, err := step.apply()
+				if err != nil {
+					t.Fatal(err)
+				}
+				if !slices.Contains(change.Classes, parameterKey) || slices.Contains(change.Files, reader) != inferring {
+					t.Errorf(errUnnamed, change, readerFile)
+				}
+				if after := issuesAt(t, s, reader); after != step.issues {
+					t.Errorf(errCount, readerFile, after)
+				}
+			}
+		}
+	}
+}
+
+func issuesAt(tb testing.TB, s *session.Session, path string) (count int) {
+	tb.Helper()
+	if err := s.Issues(path, func(_ string, issues []analyzer.Issue) { count = len(issues) }); err != nil {
+		tb.Fatal(err)
+	}
+	return count
 }
 
 func TestAChainOfFilesIsReachedInOnePass(t *testing.T) {
