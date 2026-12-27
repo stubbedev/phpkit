@@ -94,3 +94,25 @@ function anotherKeyWithin(array $rows, string $key): bool
 
     return $some === 1;
 }
+
+/** @param array<mixed> $rows */
+function throughOuter(array $rows): bool
+{
+    $some = &$rows['row']['key'];
+    $row = &$rows['row'];
+    $some = 1;
+    $row['key'] = 5;
+
+    return $some === 1;
+}
+
+/** @param array<string, array<mixed>> $rows */
+function throughOuterOfUnknownKey(array $rows, string $key): bool
+{
+    $some = &$rows['row']['key'];
+    $row = &$rows[$key];
+    $some = 1;
+    change($row['key']);
+
+    return $some === 1;
+}

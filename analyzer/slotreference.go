@@ -24,7 +24,8 @@ type slot struct {
 }
 
 // slotReference is a variable that refers to a slot. It is nulled when null is only
-// among what the variable holds because a reference made the slot with it.
+// among what the variable holds because a reference made the slot with it. Narrow
+// is its place in the list of those that following again may change, from one on.
 type slotReference struct {
 	name string
 	slot
@@ -41,6 +42,7 @@ type slotReference struct {
 	moved    bool
 	dropped  bool
 	nulled   bool
+	narrow   int32
 }
 
 func (x slot) equal(y slot) bool {
@@ -67,10 +69,6 @@ func (r *slotReference) toCertainItem() bool { return r.existing && !r.maybe }
 // inside tells whether the slot is in the one that so many of its keys after the
 // first lead to.
 func (x slot) inside(depth int) bool { return len(x.keys) > depth+1 }
-
-// narrower tells whether what the variable holds may be known better than what the
-// slot holds.
-func (r *slotReference) narrower() bool { return r.maybe || r.written != r.stored }
 
 func (r slotReference) refersAs(o slotReference) bool {
 	return r.name == o.name && r.equal(o.slot)
@@ -232,9 +230,7 @@ func (a *Analyzer) assignedSlot(target ast.Expr) (slot, bool) {
 // holderWritten notes that any slot of a variable or of a property may have been
 // written to.
 func (s *scope) holderWritten(name string) {
-	if s.references.anyNarrower() {
-		s.slotsWritten(s.within(s.whole(s.referred.found[:0], name), s.vars.names.find(name)))
-	}
+	s.rootsWritten(func(r *slotReference) bool { return r.base() == name })
 }
 
 func makesObject(e ast.Expr) bool { return e.Kind() == ast.KindNew || e.Kind() == ast.KindClone }
@@ -252,7 +248,7 @@ func (a *Analyzer) objectReplaced(target ast.Expr, s *scope) {
 		if r := *s.references.at(int(i)); r.stored != (valued{}) {
 			s.noteHolder(r.root)
 			a.followMoved(&r, s)
-			s.noteReference(int(i), r)
+			a.noteReference(int(i), r, s)
 		}
 	}
 }
@@ -275,24 +271,21 @@ func (s *scope) noteHolder(name string) {
 // slotsWrittenIn notes that the properties of an object that forgotten tells of
 // may have been written to.
 func (s *scope) slotsWrittenIn(object string, forgotten func(rest string) bool) {
-	if !s.references.anyNarrower() {
-		return
-	}
-	s.slotsWritten(slices.DeleteFunc(s.readers(object), func(i int32) bool {
-		root := s.references.at(int(i)).root
-		return !pathUnder(root, object) || !forgotten(root[len(object):])
-	}))
+	s.propertiesWritten(func(path string) bool { return pathUnder(path, object) && forgotten(path[len(object):]) })
 }
 
 // propertiesWritten notes that the properties whose paths written tells of may have
 // been written to, also where nothing is known of what they hold.
 func (s *scope) propertiesWritten(written func(path string) bool) {
-	if !s.references.anyNarrower() {
-		return
-	}
+	s.rootsWritten(func(r *slotReference) bool { return !r.property.IsNil() && written(r.root) })
+}
+
+// rootsWritten notes that what holds the slots of the references that written tells
+// of may have been written to.
+func (s *scope) rootsWritten(written func(r *slotReference) bool) {
 	found := s.referred.found[:0]
-	for i, r := range s.references.toProperties() {
-		if written(r.root) {
+	for i, r := range s.references.narrower() {
+		if written(r) {
 			found = append(found, int32(i))
 		}
 	}
@@ -305,7 +298,7 @@ func (s *scope) propertiesWritten(written func(path string) bool) {
 func (s *scope) slotsWritten(places []int32) {
 	s.referred.found = places
 	for _, i := range places {
-		if s.references.at(int(i)).narrower() {
+		if r := s.references.at(int(i)); r.narrow != noReference && (r.maybe || r.written != r.stored) {
 			own := s.ownReferences()
 			r := own.at(int(i))
 			r.stored, r.moved = valued{}, false
@@ -395,7 +388,7 @@ func (a *Analyzer) makeSlot(r slotReference, s *scope) valued {
 	own.pending = s.whole(own.pending, r.base())
 	s.eachSlot(r.slot, func(place, depth int) {
 		if r.inside(depth) {
-			own.pendTo(place, depth)
+			own.pending = s.exactly(own.pending, place, depth)
 		}
 	})
 	return before
@@ -424,15 +417,17 @@ func (a *Analyzer) unmake(at int, s *scope) (before valued, ok bool) {
 	}
 	innermost, within := missing, 0
 	s.eachSlot(maker.slot, func(place, depth int) { innermost, within = place, depth })
-	for i := range s.references.exactly(innermost, within) {
+	for _, i := range s.references.listed(nil, slotLink(within), s.references.alongside(maker.slot, innermost, within)) {
 		r := s.references.at(int(i))
 		held, ok := s.get(r.name)
-		if r.dropped || !r.nulled || !ok || held.valued != r.written {
+		if !r.nulled || !r.equal(maker.slot) || !ok || held.valued != r.written {
 			continue
 		}
 		if left := a.withoutNull(held.valued); !left.typ.IsNil() {
 			s.assignCell(r.name, left)
-			s.ownReferences().at(int(i)).written = left
+			own := s.ownReferences()
+			own.at(int(i)).written = left
+			own.narrowed(int(i))
 		}
 	}
 	return made.before, true
@@ -689,7 +684,7 @@ func (a *Analyzer) takePlaces() []int32 {
 
 func (a *Analyzer) syncReferences(s *scope) bool {
 	changed := false
-	places := s.unsettled(a.takePlaces(), (*scope).pendChanged)
+	places := a.unsettledReferences(a.takePlaces(), s)
 	defer func() { a.syncing = places }()
 	s.settleAll()
 	for at := 0; at < len(places); at++ {
@@ -724,15 +719,7 @@ func (a *Analyzer) syncReferences(s *scope) bool {
 				a.followMoved(&r, s)
 			}
 		case stored != r.stored:
-			if isUnknown(stored.typ) && !r.declared.IsNil() {
-				if declared := a.keptWithin(a.expand(r.declared), r.keys); !isUnknown(declared) {
-					stored = documented(declared)
-				}
-			}
-			if r.maybe || !a.fixedSlot(r.slot) {
-				stored = stored.with(held.valued, a.either)
-			}
-			s.assignCell(r.name, stored)
+			s.assignCell(r.name, a.readThrough(&r, stored, held.valued))
 			s.keepApart(&r, held.valued)
 			s.doubtBeneath(r.name)
 			changed = true
@@ -740,14 +727,28 @@ func (a *Analyzer) syncReferences(s *scope) bool {
 		r.maybe, r.moved = r.maybe || !a.slotHeld(r.slot, s), false
 		held, _ = s.get(r.name)
 		r.written, r.stored = held.valued, a.slotValue(r.slot, s)
-		s.noteReference(i, r)
+		a.noteReference(i, r, s)
 		a.synced = append(a.synced, int32(i))
-		places = s.unsettledAfter(places, at)
+		places = a.unsettledAfter(places, at, s)
 		if made {
 			s.noteMade(i, before)
 		}
 	}
 	return changed
+}
+
+// readThrough gives what a variable holds after something is written to the slot it
+// refers to.
+func (a *Analyzer) readThrough(r *slotReference, stored, held valued) valued {
+	if isUnknown(stored.typ) && !r.declared.IsNil() {
+		if declared := a.keptWithin(a.expand(r.declared), r.keys); !isUnknown(declared) {
+			stored = documented(declared)
+		}
+	}
+	if r.maybe || !a.fixedSlot(r.slot) {
+		return stored.with(held, a.either)
+	}
+	return stored
 }
 
 // excludes tells whether a variable that refers to one slot does not refer to the
@@ -766,7 +767,9 @@ func (s *scope) keepApart(r *slotReference, before valued) {
 	held, _ := s.get(r.name)
 	for i, o := range s.references.named(s.vars.names.find(r.name)) {
 		if r.excludes(o) && o.written == before {
-			s.ownReferences().at(i).written = held.valued
+			own := s.ownReferences()
+			own.at(i).written = held.valued
+			own.narrowed(i)
 		}
 	}
 }
@@ -784,25 +787,39 @@ func (a *Analyzer) noteOwnWrite(name string, s *scope) {
 	for i, r := range s.references.named(s.vars.names.find(name)) {
 		if r.stored == (valued{}) {
 			stored := a.slotValue(r.slot, s)
-			s.ownReferences().at(i).stored = stored
+			own := s.ownReferences()
+			own.at(i).stored = stored
+			own.narrowed(i)
 		}
 	}
 }
 
 // noteReference notes what following a reference made of it. Writing to its own
 // slot leaves it as certain as it was.
-func (s *scope) noteReference(at int, r slotReference) {
+func (a *Analyzer) noteReference(at int, r slotReference, s *scope) {
 	held := s.references.at(at)
-	if held.maybe == r.maybe && held.moved == r.moved && held.written == r.written && held.stored == r.stored && held.nulled == r.nulled {
+	wide := !r.stored.typ.IsNil() && !r.moved && a.readThrough(&r, r.stored, r.written) == r.written && a.readsAsNoted(&r, s)
+	if held.maybe == r.maybe && held.moved == r.moved && held.written == r.written && held.stored == r.stored && held.nulled == r.nulled && wide == (held.narrow == noReference) {
 		return
 	}
 	own := s.ownReferences()
 	held = own.at(at)
 	held.maybe, held.moved, held.written, held.stored, held.nulled = r.maybe, r.moved, r.written, r.stored, r.nulled
-	own.narrower = own.narrower || r.narrower()
+	if wide {
+		own.widened(at)
+	} else {
+		own.narrowed(at)
+	}
 	if held.toCertainItem() && held.property.IsNil() {
 		own.variable(s.vars.names.find(held.variable)).items = true
 	}
+}
+
+// readsAsNoted tells whether the slot of a reference read as is noted of what holds
+// it when the reference was followed.
+func (a *Analyzer) readsAsNoted(r *slotReference, s *scope) bool {
+	container, _ := a.slotContainer(r.slot, s)
+	return len(r.keys) == 0 || container.each(a.readAlike) == s.references.variable(s.vars.names.find(r.base())).read
 }
 
 // nulledAt tells whether a variable holds no null but that of the slot that the
@@ -836,8 +853,14 @@ func (a *Analyzer) rearrangedReferences(s *scope) {
 	if s.references == nil || a.peeking() {
 		return
 	}
-	places := s.unsettled(a.takePlaces(), (*scope).pendWithin)
+	s.noteTouched((*scope).noteChanged)
+	places := append(a.takePlaces(), s.references.pending...)
 	defer func() { a.syncing = places }()
+	for _, number := range s.references.changed {
+		if v := s.references.variable(int(number)); v.within.first != noReference && a.holderOf(s.references.at(int(v.within.first-1)).slot, s) != v.holder {
+			places = s.ownReferences().toRearrange(places, int(number))
+		}
+	}
 	for _, at := range places {
 		r := s.references.at(int(at))
 		if r.dropped || len(r.keys) == 0 || a.holderOf(r.slot, s) == s.references.variable(s.vars.names.find(r.base())).holder {
@@ -850,6 +873,7 @@ func (a *Analyzer) rearrangedReferences(s *scope) {
 		r.keys[0] = a.arena.ArrayKey()
 		r.path = token.TextNone
 		own.doubt(int(at))
+		own.pending = append(own.pending, at)
 		s.enterSlots(int(at), r.slot)
 	}
 }
@@ -1066,7 +1090,7 @@ func (a *Analyzer) copyReferences(value ast.Expr, at slotReference, s *scope) {
 	}
 	from := copied[0].slot
 	var within []slotReference
-	for _, i := range s.beneath(from) {
+	for _, i := range s.insideOf(from) {
 		r := s.references.at(int(i))
 		if covered := from.covers(r.slot, false); covered != absent {
 			within = append(within, *r)
@@ -1174,13 +1198,13 @@ func (a *Analyzer) settleReferences(s *scope) {
 	if s.references == nil {
 		return
 	}
-	places := s.unsettled(a.takePlaces(), (*scope).pendChanged)
+	places := a.unsettledReferences(a.takePlaces(), s)
 	defer func() { a.syncing = places }()
 	for _, i := range places {
 		if r := *s.references.at(int(i)); !r.dropped {
 			held, _ := s.get(r.name)
 			r.written, r.stored = held.valued, a.slotValue(r.slot, s)
-			s.noteReference(int(i), r)
+			a.noteReference(int(i), r, s)
 		}
 	}
 }

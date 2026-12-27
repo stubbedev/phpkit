@@ -1710,6 +1710,9 @@ sameitems.php:79:1 too-wide-bool SameItems\anotherKey is never false, so its typ
 sameitems.php:91:20 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
 sameitems.php:95:12 redundant-condition $some === 1 is always true
 sameitems.php:89:1 too-wide-bool SameItems\anotherKeyWithin is never false, so its type can be changed to true
+sameitems.php:101:14 mixed-array-access offset 'key' accessed on mixed
+sameitems.php:104:5 mixed-array-access offset 'key' accessed on mixed
+sameitems.php:113:19 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
 scopes.php:9:1 missing-type-arguments Scopes\rebound has parameter $builtin with generic ArrayObject but no type arguments
 scopes.php:14:5 unproven-call nothing shows that Closure::bindTo accepts these arguments
 scopes.php:15:5 unused-pure-result calling bind on its own has no effect: it is pure and its result is not used

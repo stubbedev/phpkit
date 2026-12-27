@@ -74,7 +74,15 @@ func (s *scope) within(to []int32, number int) []int32 {
 // slotted adds the places of the references to the slot at a place so many keys
 // deep, and to those in it.
 func (s *scope) slotted(to []int32, place, depth int) []int32 {
+	return s.inside(s.exactly(to, place, depth), place, depth)
+}
+
+func (s *scope) exactly(to []int32, place, depth int) []int32 {
 	return s.references.listed(to, slotLink(depth), s.references.slotted(place))
+}
+
+func (s *scope) inside(to []int32, place, depth int) []int32 {
+	return s.references.listed(to, slotLink(depth), s.references.slottedIn(place))
 }
 
 // packReferences leaves the dropped references behind.
@@ -146,7 +154,12 @@ func (s *scope) referringTo(number int) []int32 {
 
 // beneath gives the places of the references that a slot may cover, in order,
 // until it is asked again, but not of those to the whole of what holds it.
-func (s *scope) beneath(at slot) []int32 {
+func (s *scope) beneath(at slot) []int32 { return s.covered(at, s.slotted) }
+
+// insideOf gives those of them that refer to what is in the slot.
+func (s *scope) insideOf(at slot) []int32 { return s.covered(at, s.inside) }
+
+func (s *scope) covered(at slot, listed func(to []int32, place, depth int) []int32) []int32 {
 	if s.references == nil || slices.ContainsFunc(at.keys, types.Type.IsNil) {
 		return nil
 	}
@@ -156,12 +169,12 @@ func (s *scope) beneath(at slot) []int32 {
 	for ; depth < min(len(at.keys), slotDepthLimit) && literalKey(at.keys[depth]); depth++ {
 		outer := len(names.key)
 		names.appendItem(types.Type{})
-		found = s.slotted(found, names.places.find(packed.Text(names.key)), depth)
+		found = listed(found, names.places.find(packed.Text(names.key)), depth)
 		names.key = names.key[:outer]
 		names.appendItem(at.keys[depth])
 	}
 	if depth > 0 {
-		found = s.slotted(found, names.places.find(packed.Text(names.key)), depth-1)
+		found = listed(found, names.places.find(packed.Text(names.key)), depth-1)
 	} else {
 		found = s.within(found, names.find(at.base()))
 	}
@@ -221,13 +234,15 @@ func (s *scope) noteTouched(take func(s *scope, number int, before variableState
 	s.vars.touched = s.vars.touched[:0]
 }
 
-func (s *scope) pendWithin(number int, _ variableState) {
+// noteChanged notes a variable that holds something else than before.
+func (s *scope) noteChanged(number int, _ variableState) {
 	own := s.ownReferences()
-	own.pending = s.within(s.whole(own.pending, s.vars.names.names[number]), number)
+	own.pending = s.whole(own.pending, s.vars.names.names[number])
+	own.changed = append(own.changed, int32(number))
 }
 
 // pendChanged makes the references pending within a variable whose slots hold
-// something else than before.
+// something else than before, or notes the variable where that is not known.
 func (s *scope) pendChanged(number int, before variableState) {
 	own, names := s.ownReferences(), s.vars.names
 	v := own.variable(number)
@@ -239,7 +254,7 @@ func (s *scope) pendChanged(number int, before variableState) {
 		own.pending = s.slotted(own.pending, names.places.find(packed.Text(names.key)), 0)
 	}
 	if before.overflows != v.held.overflows || !changedKeys(before.typ, v.held.typ, pend) || !changedKeys(before.native, v.held.native, pend) {
-		s.pendWithin(number, before)
+		s.noteChanged(number, before)
 		return
 	}
 	pend(types.Type{})
@@ -251,19 +266,63 @@ func changedKeys(x, y types.Type, visit func(key types.Type)) bool {
 	return x == y || !x.IsNil() && !y.IsNil() && types.ChangedKeys(x, y, visit)
 }
 
-// unsettled adds the places of the references that following may change, in order,
-// and of those within what take tells of.
-func (s *scope) unsettled(places []int32, take func(s *scope, number int, before variableState)) []int32 {
-	s.noteTouched(take)
+// unsettledReferences adds the places of the references that following may change, in order.
+func (a *Analyzer) unsettledReferences(places []int32, s *scope) []int32 {
+	a.pendTouched(s)
 	places = append(places, s.references.pending...)
 	slices.Sort(places)
 	return slices.Compact(places)
 }
 
+func (a *Analyzer) pendTouched(s *scope) {
+	s.noteTouched((*scope).pendChanged)
+	a.pendWithinChanged(s)
+}
+
+// pendWithinChanged makes the references pending within the variables that hold
+// something else than before. Where their items read as before, those are that may
+// change all the same.
+func (a *Analyzer) pendWithinChanged(s *scope) {
+	if len(s.references.changed) == 0 {
+		return
+	}
+	own := s.ownReferences()
+	for _, number := range own.changed {
+		v := own.variable(int(number))
+		if v.within.first == noReference {
+			continue
+		}
+		container, _ := a.slotContainer(own.at(int(v.within.first-1)).slot, s)
+		read := container.each(a.readAlike)
+		v.holder = container.typ
+		if read.typ.IsNil() || read != v.read {
+			v.read = read
+			own.pending = s.within(own.pending, int(number))
+			continue
+		}
+		base := s.vars.names.names[number]
+		for at, r := range own.narrower() {
+			if r.base() == base {
+				own.pending = append(own.pending, int32(at))
+			}
+		}
+	}
+	own.changed = own.changed[:0]
+}
+
+// readAlike gives what every item of a container reads as, if that is the same for
+// all of them.
+func (a *Analyzer) readAlike(container types.Type) types.Type {
+	if container.IsNil() || a.anyOf(container, func(atom types.Type) bool { return isShape(atom) || isNull(atom) }) {
+		return types.Type{}
+	}
+	return a.keptAt(container, a.arena.ArrayKey())
+}
+
 // unsettledAfter adds what became pending to the places that come after the one
 // at hand. Those before it stay pending.
-func (s *scope) unsettledAfter(places []int32, at int) []int32 {
-	s.noteTouched((*scope).pendChanged)
+func (a *Analyzer) unsettledAfter(places []int32, at int, s *scope) []int32 {
+	a.pendTouched(s)
 	if len(s.references.pending) == 0 {
 		return places
 	}
