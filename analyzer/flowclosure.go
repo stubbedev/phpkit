@@ -366,6 +366,7 @@ func (a *Analyzer) inferClosures(body ast.Block, s *scope, sites []closureSite) 
 	reading := a.enterRereads(body.ID())
 	defer a.leaveRereads()
 	if resolved := a.rereads.keptClosures(reading); resolved != nil {
+		a.givenAnything(resolved)
 		return resolved
 	}
 	a.rereads.again(reading)
@@ -387,6 +388,19 @@ func (a *Analyzer) inferClosures(body ast.Block, s *scope, sites []closureSite) 
 	}
 	a.rereads.keepClosures(reading, sites)
 	return sites
+}
+
+// givenAnything lets closures be called with anything, and anything be written to what
+// they capture, as it is not read again how they are used.
+func (a *Analyzer) givenAnything(sites []closureSite) {
+	for _, site := range sites {
+		for i := range site.params {
+			site.params[i] = a.arena.Mixed(types.MixedAny)
+		}
+		for i := range site.captures {
+			site.captures[i].typ = a.arena.Mixed(types.MixedAny)
+		}
+	}
 }
 
 func (a *Analyzer) observesClosures() bool { return len(a.inferring) > 0 && !a.inferring[0].resolved }

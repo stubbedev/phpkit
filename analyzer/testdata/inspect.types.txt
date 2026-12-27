@@ -22023,6 +22023,176 @@ slotreferences.php:45:1 missing-iterable-value-type referencedProperties return 
 slotreferences.php:58:1 missing-iterable-value-type grownTree return type with no value type in iterable type array
 slotreferences.php:78:5 missing-iterable-value-type SlotStore::append return type with no value type in iterable type array
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+6:26 enforced int $n
+8:13 [] => array{}
+8:5 $seen = [] => array{}
+8:5 scope $n: int
+9:20 0 => 0
+9:15 $z = 0 => 0
+9:10 $y = $z = 0 => 0
+9:5 $x = $y = $z = 0 => 0
+9:5 scope $n: int, $seen: array{}
+10:15 0 => 0
+10:10 $p = 0 => 0
+10:18 $p => int<0, max>
+10:23 $n => int
+10:18 $p < $n => bool
+10:27 $p => int<0, max>
+10:27 $p++ => int<0, max>
+11:19 0 => 0
+11:14 $q = 0 => 0
+11:22 $q => int<0, max>
+11:27 $n => int<1, max>
+11:22 $q < $n => bool
+11:31 $q => int<0, max>
+11:31 $q++ => int<0, max>
+12:23 0 => 0
+12:18 $r = 0 => 0
+12:26 $r => int<0, max>
+12:31 $n => int<1, max>
+12:26 $r < $n => bool
+12:35 $r => int<0, max>
+12:35 $r++ => int<0, max>
+13:27 0 => 0
+13:22 $s = 0 => 0
+13:30 $s => int<0, max>
+13:35 $n => int<1, max>
+13:30 $s < $n => bool
+13:39 $s => int<0, max>
+13:39 $s++ => int<0, max>
+14:31 0 => 0
+14:26 $t = 0 => 0
+14:34 $t => int<0, max>
+14:39 $n => int<1, max>
+14:34 $t < $n => bool
+14:43 $t => int<0, max>
+14:43 $t++ => int<0, max>
+15:35 0 => 0
+15:30 $u = 0 => 0
+15:38 $u => int<0, max>
+15:43 $n => int<1, max>
+15:38 $u < $n => bool
+15:47 $u => int<0, max>
+15:47 $u++ => int<0, max>
+16:39 0 => 0
+16:34 $v = 0 => 0
+16:42 $v => int<0, max>
+16:47 $n => int<1, max>
+16:42 $v < $n => bool
+16:51 $v => int<0, max>
+16:51 $v++ => int<0, max>
+17:33 $seen => array
+17:39 $p => int<0, max>
+18:45 0 => 0
+18:37 $left = 0 => 0
+18:37 scope $x: int|(literal-string&lowercase-string&non-falsy-string)
+20:49 $given => mixed
+20:41 $left = $given => mixed
+20:41 scope $left: mixed, $given: mixed
+22:48 $given => mixed
+22:41 scope $left: mixed, $given: mixed
+19:45 function ($given) use (&$left) {
+                                        $left = $given;
+
+                                        return $given;
+                                    } => Closure(mixed $given): mixed
+19:37 $give = function ($given) use (&$left) {
+                                        $left = $given;
+
+                                        return $given;
+                                    } => Closure(mixed $given): mixed
+19:37 scope $x: int|(literal-string&lowercase-string&non-falsy-string), $left: 0
+24:45 $give => Closure(mixed $given): mixed
+24:51 $x => int|(literal-string&lowercase-string&non-falsy-string)
+24:45 $give($x) => mixed
+24:37 $gave = $give($x) => mixed
+24:37 scope $x: int|(literal-string&lowercase-string&non-falsy-string), $left: mixed, $give: Closure(mixed $given): mixed
+26:45 $gave => mixed
+26:52 $left => mixed
+26:44 [$gave, $left] => array{mixed, mixed}
+26:37 scope $x: int|(literal-string&lowercase-string&non-falsy-string), $left: mixed, $give: Closure(mixed $given): mixed, $gave: mixed
+17:46 function () use ($x): array {
+                                    $left = 0;
+                                    $give = function ($given) use (&$left) {
+                                        $left = $given;
+
+                                        return $given;
+                                    };
+                                    $gave = $give($x);
+
+                                    return [$gave, $left];
+                                } => Closure(): array{mixed, mixed}
+17:45 (function () use ($x): array {
+                                    $left = 0;
+                                    $give = function ($given) use (&$left) {
+                                        $left = $given;
+
+                                        return $given;
+                                    };
+                                    $gave = $give($x);
+
+                                    return [$gave, $left];
+                                })() => array{mixed, mixed}
+17:33 $seen[$p] = (function () use ($x): array {
+                                    $left = 0;
+                                    $give = function ($given) use (&$left) {
+                                        $left = $given;
+
+                                        return $given;
+                                    };
+                                    $gave = $give($x);
+
+                                    return [$gave, $left];
+                                })() => array{mixed, mixed}
+17:33 scope $n: int<1, max>, $seen: array, $z: 0|'new', $y: 0|'new', $x: int|(literal-string&lowercase-string&non-falsy-string), $p: int<0, max>, $q: int<0, max>, $r: int<0, max>, $s: int<0, max>, $t: int<0, max>, $u: int<0, max>, $v: int<0, max>
+17:33 paths $$p < $n: true, $$q < $n: true, $$r < $n: true, $$s < $n: true, $$t < $n: true, $$u < $n: true, $$v < $n: true
+16:57 scope $n: int<1, max>, $seen: array, $z: 0|'new', $y: 0|'new', $x: int|(literal-string&lowercase-string&non-falsy-string), $p: int<0, max>, $q: int<0, max>, $r: int<0, max>, $s: int<0, max>, $t: int<0, max>, $u: int<0, max>, $v: int<0, max>
+16:57 paths $$p < $n: true, $$q < $n: true, $$r < $n: true, $$s < $n: true, $$t < $n: true, $$u < $n: true, $$v < $n: true
+16:29 scope $n: int<1, max>, $seen: array, $z: 0|'new', $y: 0|'new', $x: int|(literal-string&lowercase-string&non-falsy-string), $p: int<0, max>, $q: int<0, max>, $r: int<0, max>, $s: int<0, max>, $t: int<0, max>, $u: int<0, max>, $v: int<1, max>?
+16:29 paths $$p < $n: true, $$q < $n: true, $$r < $n: true, $$s < $n: true, $$t < $n: true, $$u < $n: true
+15:53 scope $n: int<1, max>, $seen: array, $z: 0|'new', $y: 0|'new', $x: int|(literal-string&lowercase-string&non-falsy-string), $p: int<0, max>, $q: int<0, max>, $r: int<0, max>, $s: int<0, max>, $t: int<0, max>, $u: int<0, max>, $v: int<1, max>?
+15:53 paths $$p < $n: true, $$q < $n: true, $$r < $n: true, $$s < $n: true, $$t < $n: true, $$u < $n: true
+15:25 scope $n: int<1, max>, $seen: array, $z: 0|'new', $y: 0|'new', $x: int|(literal-string&lowercase-string&non-falsy-string), $p: int<0, max>, $q: int<0, max>, $r: int<0, max>, $s: int<0, max>, $t: int<0, max>, $u: int<1, max>?, $v: int<1, max>?
+15:25 paths $$p < $n: true, $$q < $n: true, $$r < $n: true, $$s < $n: true, $$t < $n: true
+14:49 scope $n: int<1, max>, $seen: array, $z: 0|'new', $y: 0|'new', $x: int|(literal-string&lowercase-string&non-falsy-string), $p: int<0, max>, $q: int<0, max>, $r: int<0, max>, $s: int<0, max>, $t: int<0, max>, $u: int<1, max>?, $v: int<1, max>?
+14:49 paths $$p < $n: true, $$q < $n: true, $$r < $n: true, $$s < $n: true, $$t < $n: true
+14:21 scope $n: int<1, max>, $seen: array, $z: 0|'new', $y: 0|'new', $x: int|(literal-string&lowercase-string&non-falsy-string), $p: int<0, max>, $q: int<0, max>, $r: int<0, max>, $s: int<0, max>, $t: int<1, max>?, $u: int<1, max>?, $v: int<1, max>?
+14:21 paths $$p < $n: true, $$q < $n: true, $$r < $n: true, $$s < $n: true
+13:45 scope $n: int<1, max>, $seen: array, $z: 0|'new', $y: 0|'new', $x: int|(literal-string&lowercase-string&non-falsy-string), $p: int<0, max>, $q: int<0, max>, $r: int<0, max>, $s: int<0, max>, $t: int<1, max>?, $u: int<1, max>?, $v: int<1, max>?
+13:45 paths $$p < $n: true, $$q < $n: true, $$r < $n: true, $$s < $n: true
+13:17 scope $n: int<1, max>, $seen: array, $z: 0|'new', $y: 0|'new', $x: int|(literal-string&lowercase-string&non-falsy-string), $p: int<0, max>, $q: int<0, max>, $r: int<0, max>, $s: int<1, max>?, $t: int<1, max>?, $u: int<1, max>?, $v: int<1, max>?
+13:17 paths $$p < $n: true, $$q < $n: true, $$r < $n: true
+12:41 scope $n: int<1, max>, $seen: array, $z: 0|'new', $y: 0|'new', $x: int|(literal-string&lowercase-string&non-falsy-string), $p: int<0, max>, $q: int<0, max>, $r: int<0, max>, $s: int<1, max>?, $t: int<1, max>?, $u: int<1, max>?, $v: int<1, max>?
+12:41 paths $$p < $n: true, $$q < $n: true, $$r < $n: true
+12:13 scope $n: int<1, max>, $seen: array, $z: 0|'new', $y: 0|'new', $x: int|(literal-string&lowercase-string&non-falsy-string), $p: int<0, max>, $q: int<0, max>, $r: int<1, max>?, $s: int<1, max>?, $t: int<1, max>?, $u: int<1, max>?, $v: int<1, max>?
+12:13 paths $$p < $n: true, $$q < $n: true
+11:37 scope $n: int<1, max>, $seen: array, $z: 0|'new', $y: 0|'new', $x: int|(literal-string&lowercase-string&non-falsy-string), $p: int<0, max>, $q: int<0, max>, $r: int<1, max>?, $s: int<1, max>?, $t: int<1, max>?, $u: int<1, max>?, $v: int<1, max>?
+11:37 paths $$p < $n: true, $$q < $n: true
+11:9 scope $n: int<1, max>, $seen: array, $z: 0|'new', $y: 0|'new', $x: int|(literal-string&lowercase-string&non-falsy-string), $p: int<0, max>, $q: int<1, max>?, $r: int<1, max>?, $s: int<1, max>?, $t: int<1, max>?, $u: int<1, max>?, $v: int<1, max>?
+11:9 paths $$p < $n: true
+34:14 $y => 0|'new'
+34:9 $x = $y => 0|'new'
+34:9 scope $n: int<1, max>, $seen: non-empty-array, $z: 0|'new', $y: 0|'new', $x: int|(literal-string&lowercase-string&non-falsy-string), $p: int<0, max>, $q: int<1, max>, $r: int<1, max>, $s: int<1, max>, $t: int<1, max>, $u: int<1, max>, $v: int<1, max>
+34:9 paths $$p < $n: true, $$q < $n: false, $$r < $n: false, $$s < $n: false, $$t < $n: false, $$u < $n: false, $$v < $n: false, $seen[$p]: array{mixed, mixed}
+35:14 $z => 0|'new'
+35:9 $y = $z => 0|'new'
+35:9 scope $n: int<1, max>, $seen: non-empty-array, $z: 0|'new', $y: 0|'new', $x: 0|'new', $p: int<0, max>, $q: int<1, max>, $r: int<1, max>, $s: int<1, max>, $t: int<1, max>, $u: int<1, max>, $v: int<1, max>
+35:9 paths $$p < $n: true, $$q < $n: false, $$r < $n: false, $$s < $n: false, $$t < $n: false, $$u < $n: false, $$v < $n: false, $seen[$p]: array{mixed, mixed}
+36:14 'new' => 'new'
+36:9 $z = 'new' => 'new'
+36:9 scope $n: int<1, max>, $seen: non-empty-array, $z: 0|'new', $y: 0|'new', $x: 0|'new', $p: int<0, max>, $q: int<1, max>, $r: int<1, max>, $s: int<1, max>, $t: int<1, max>, $u: int<1, max>, $v: int<1, max>
+36:9 paths $$p < $n: true, $$q < $n: false, $$r < $n: false, $$s < $n: false, $$t < $n: false, $$u < $n: false, $$v < $n: false, $seen[$p]: array{mixed, mixed}
+10:33 scope $n: int<1, max>, $seen: array, $z: 0|'new', $y: 0|'new', $x: int|(literal-string&lowercase-string&non-falsy-string), $p: int<0, max>, $q: int<1, max>?, $r: int<1, max>?, $s: int<1, max>?, $t: int<1, max>?, $u: int<1, max>?, $v: int<1, max>?
+10:33 paths $$p < $n: true
+10:5 scope $n: int, $seen: array{}, $z: 0, $y: 0, $x: 0
+39:25 $seen => array
+39:12 array_values($seen) => list
+39:5 scope $n: int, $seen: array, $z: 0|'new', $y: 0|'new', $x: int|(literal-string&lowercase-string&non-falsy-string), $p: int<0, max>, $q: int<1, max>?, $r: int<1, max>?, $s: int<1, max>?, $t: int<1, max>?, $u: int<1, max>?, $v: int<1, max>?
+39:5 paths $$p < $n: false
+45:28 4 => 4
+45:12 givenDeepInside(4) => list<array{int|string, int|string}>
+45:5 scope 
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 10:12 $each => array<int<0, max>|string, T>
 10:18 0 => 0
 10:12 $each[0] => T
