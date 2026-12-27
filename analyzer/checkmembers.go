@@ -447,12 +447,17 @@ func hasHooks(m codex.Member) bool {
 }
 
 // defaultOf is the default value of a property: null without a type, and nothing
-// for a typed property that states none.
+// for a typed property that states none. The default of a promoted one is that of the
+// parameter alone.
 func (a *Analyzer) defaultOf(m codex.Member) types.Type {
-	if value := m.Value(); !value.IsNil() || !m.Native().IsNil() {
-		return value
+	value := m.Value()
+	if m.Flags()&symbols.Promoted != 0 {
+		value = types.Type{}
 	}
-	return a.arena.Null()
+	if value.IsNil() && m.Native().IsNil() {
+		return a.arena.Null()
+	}
+	return value
 }
 
 func (a *Analyzer) classConstantValue(k codex.Class, m codex.Member) {

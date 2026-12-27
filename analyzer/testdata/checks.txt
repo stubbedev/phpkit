@@ -1610,6 +1610,17 @@ traitproperties.php:60:9 incompatible-property-override property Checks\TraitPro
 traitproperties.php:72:12 incompatible-property-override property Checks\TraitProperties\ThroughNested::$free overrides property Checks\TraitProperties\Others::$free, which has the value 1
 traitproperties.php:72:12 missing-property-type property Checks\TraitProperties\ThroughNested::$free has no type
 traitproperties.php:77:12 missing-property-type property Checks\TraitProperties\Base::$loose has no type
+traitproperties.php:98:12 missing-property-type property Checks\TraitProperties\PromotesUntyped::$p has no type
+traitproperties.php:98:12 missing-property-type property Checks\TraitProperties\PromotesTyped::$p has no type
+traitproperties.php:112:5 missing-parameter-type Checks\TraitProperties\PromotesUntyped::__construct has parameter $p with no type
+traitproperties.php:119:33 incompatible-property-override property Checks\TraitProperties\PromotesSameValue::$p overrides property Checks\TraitProperties\Valued::$p, which has the value 5
+traitproperties.php:126:33 incompatible-property-override property Checks\TraitProperties\PromotesOtherType::$p overrides property Checks\TraitProperties\Typed::$p, which has the type int
+traitproperties.php:133:33 incompatible-property-override property Checks\TraitProperties\PromotesHidden::$p overrides property Checks\TraitProperties\Typed::$p, which is public
+traitproperties.php:140:33 incompatible-property-override property Checks\TraitProperties\PromotesTyped::$p overrides property Checks\TraitProperties\Untyped::$p, which has no type
+traitproperties.php:147:33 incompatible-property-override property Checks\TraitProperties\PromotesReadonly::$p overrides property Checks\TraitProperties\Typed::$p, which is not readonly
+traitproperties.php:154:16 incompatible-property-override property Checks\TraitProperties\Declares::$p overrides property Checks\TraitProperties\Typed::$p, which has no default value
+traitproperties.php:173:16 incompatible-property-override property Checks\TraitProperties\UsesPromotingWithValue::$p overrides property Checks\TraitProperties\Promoting::$p, which has no default value
+traitproperties.php:185:16 incompatible-property-override property Checks\TraitProperties\OtherValue::$p overrides property Checks\TraitProperties\Valued::$p, which has the value 5
 traitpropertynames.php:14:15 unread-property private property Checks\TraitPropertyNames\A::$w is never read
 traitpropertynames.php:15:15 unread-property private property Checks\TraitPropertyNames\A::$u is never read
 traitpropertynames.php:17:18 unread-property private property Checks\TraitPropertyNames\A::$s is never read

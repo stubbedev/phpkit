@@ -82,3 +82,105 @@ final class Inherits extends Base
 {
     use Settings;
 }
+
+trait Typed
+{
+    public int $p;
+}
+
+trait Valued
+{
+    public int $p = 5;
+}
+
+trait Untyped
+{
+    public $p;
+}
+
+final class Promotes
+{
+    use Typed;
+
+    public function __construct(public int $p = 5) {}
+}
+
+final class PromotesUntyped
+{
+    use Untyped;
+
+    public function __construct(public $p = 5) {}
+}
+
+final class PromotesSameValue
+{
+    use Valued;
+
+    public function __construct(public int $p = 5) {}
+}
+
+final class PromotesOtherType
+{
+    use Typed;
+
+    public function __construct(public string $p = 'a') {}
+}
+
+final class PromotesHidden
+{
+    use Typed;
+
+    public function __construct(protected int $p = 5) {}
+}
+
+final class PromotesTyped
+{
+    use Untyped;
+
+    public function __construct(public int $p = 5) {}
+}
+
+final class PromotesReadonly
+{
+    use Typed;
+
+    public function __construct(public readonly int $p = 5) {}
+}
+
+final class Declares
+{
+    use Typed;
+
+    public int $p = 5;
+}
+
+trait Promoting
+{
+    public function __construct(public int $p = 5) {}
+}
+
+final class UsesPromoting
+{
+    use Promoting;
+
+    public int $p;
+}
+
+final class UsesPromotingWithValue
+{
+    use Promoting;
+
+    public int $p = 5;
+}
+
+final class UsesBoth
+{
+    use Typed, Promoting;
+}
+
+final class OtherValue
+{
+    use Valued;
+
+    public int $p = 6;
+}
