@@ -17,7 +17,6 @@ checks/inheritedsignatures.php:194 Declaration of InheritedSignatures\Case33\P::
 checks/inheritedsignatures.php:200 Access level to InheritedSignatures\Case34\P::f() must be public (as in class InheritedSignatures\Case34\I)
 checks/inheritedsignatures.php:206 Declaration of InheritedSignatures\Case35\P::f() must be compatible with InheritedSignatures\Case35\I::f(): int
 checks/inheritedsignatures.php:240 Declaration of InheritedSignatures\Case41\P::__construct() must be compatible with InheritedSignatures\Case41\I::__construct($a)
-checks/inheritedsignatures.php:326 Only variable references should be returned by reference
 checks/usednames.php:13 Cannot redeclare function UsedNames\Case3\f() (previously declared in /usednames.php:13)
 features/nevers.php:17 TypeError: Features\Nevers\falls(): never-returning function must not implicitly return
 features/nevers.php:21 TypeError: Features\Nevers\empty_(): never-returning function must not implicitly return

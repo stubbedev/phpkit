@@ -914,6 +914,7 @@ func (a *Analyzer) returnStmt(r ast.Return, s *scope) {
 		a.exitThrough(s)
 		s.exited = true
 		a.emptyReturn(r)
+		a.returnedNoReference(r.Span())
 		return
 	}
 	a.flow.returnedTest = returnedTest(r.Value())

@@ -28,6 +28,7 @@ const (
 	msgUnassignable      = "%s cannot be assigned to"
 	msgUndefinedLabel    = "label %s does not exist"
 	msgContinueSwitch    = "%s targets a switch, which makes it a break"
+	msgNoReference       = "%s returns by reference, and PHP warns here because no variable is returned"
 	msgReferenceReturn   = "only a variable can be returned by reference"
 	msgGlobalOutside     = "global does nothing outside of a function"
 	msgJumpOutside       = "%s is used outside of a loop or a switch"
@@ -399,6 +400,12 @@ func (a *Analyzer) globalPlace(st ast.Stmt, s *scope) {
 func (a *Analyzer) returnedReference(value ast.Expr) {
 	if a.fn.head.returnsRef && !refersToValue(value) {
 		a.breach(NonVariableReferenceReturn, value.Span(), msgReferenceReturn)
+	}
+}
+
+func (a *Analyzer) returnedNoReference(at ast.Span) {
+	if a.fn.head.returnsRef && (a.fn.returns.IsNil() || a.fn.returns.Kind() == types.KindVoid) && !a.generator() {
+		a.breach(RefusedByPHP, at, msgNoReference, a.fn.subject)
 	}
 }
 

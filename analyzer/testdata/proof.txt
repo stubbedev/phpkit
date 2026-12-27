@@ -413,6 +413,20 @@ emptynames.php:16:40 uncaught-error ValueError can be thrown here, and nothing c
 emptynames.php:18:55 unproven-call nothing shows that yaml_emit accepts these arguments
 emptynames.php:20:36 unproven-call nothing shows that socket_create_pair accepts these arguments
 emptynames.php:20:36 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+emptyreferences.php:5:1 missing-return-type Proof\EmptyReferences\nothing has no return type
+emptyreferences.php:7:1 refused-by-php Proof\EmptyReferences\nothing returns by reference, and PHP warns here because no variable is returned
+emptyreferences.php:11:5 refused-by-php Proof\EmptyReferences\nothingVoid returns by reference, and PHP warns here because no variable is returned
+emptyreferences.php:9:1 void-without-effects Proof\EmptyReferences\nothingVoid returns nothing and has no effects
+emptyreferences.php:14:1 missing-return-type Proof\EmptyReferences\sometimes has no return type
+emptyreferences.php:20:1 refused-by-php Proof\EmptyReferences\sometimes returns by reference, and PHP warns here because no variable is returned
+emptyreferences.php:22:1 missing-return-type Proof\EmptyReferences\always has no return type
+emptyreferences.php:28:1 missing-return-type Proof\EmptyReferences\throws has no return type
+emptyreferences.php:30:5 missing-throws-docblock Proof\EmptyReferences\throws can throw LogicException, which it does not declare
+emptyreferences.php:33:1 missing-return-type Proof\EmptyReferences\yields has no return type
+emptyreferences.php:40:1 missing-return-statement Proof\EmptyReferences\typed can end without returning int|null
+emptyreferences.php:45:5 missing-return-type Proof\EmptyReferences\Refs::nothing has no return type
+emptyreferences.php:48:13 refused-by-php Proof\EmptyReferences\Refs::nothing returns by reference, and PHP warns here because no variable is returned
+emptyreferences.php:55:1 refused-by-php function returns by reference, and PHP warns here because no variable is returned
 excludedthrows.php:9:10 redundant-condition is_int($x) is always true
 excludedthrows.php:17:10 redundant-condition is_int($x) is always true
 excludedthrows.php:23:50 non-nullable-coalesce $x on the left side of ?? is always set and never null
