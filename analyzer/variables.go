@@ -54,11 +54,12 @@ type variableChunk struct {
 
 // chunkPool keeps the chunks no scope holds. Those from written on were held
 // since the pool was last wiped. Visited counts the variables looked at in
-// search of some.
+// search of some, and copied the chunks copied to write to them.
 type chunkPool struct {
 	spare   []*variableChunk
 	written int
 	visited int
+	copied  int
 }
 
 func (p *chunkPool) take() *variableChunk {
@@ -148,6 +149,7 @@ func (x *variables) own(k int) *variableChunk {
 		x.pool.part(c)
 		return c
 	}
+	x.pool.copied++
 	own := x.pool.take()
 	own.vars, own.held = c.vars, c.held
 	c.owners--
@@ -218,6 +220,44 @@ func (x *variables) drop(sort variableSort, dropped func(v *variable) bool) {
 			x.remove(i)
 		}
 	}
+}
+
+// dropAlike drops of what dropped tells so if y holds the same and kept nothing in
+// its place. A chunk shared with y goes as a whole if nothing of it stays.
+func (x *variables) dropAlike(y, kept *variables, sort variableSort, dropped func(v *variable) bool) {
+	for k, c := range x.chunks {
+		if c == nil {
+			continue
+		}
+		x.pool.visited += bits.OnesCount8(c.held[sort])
+		drop, shared := uint8(0), c == y.chunk(k)
+		for left := c.held[sort]; left != 0; left &= left - 1 {
+			off := bits.TrailingZeros8(left)
+			at, v := k<<chunkBits|off, &c.vars[off]
+			if !kept.holds(at) && (shared || y.holds(at) && *y.at(at) == *v) && dropped(v) {
+				drop |= 1 << off
+			}
+		}
+		if drop == c.held[anyVariable] {
+			x.leaveChunk(k)
+			continue
+		}
+		for ; drop != 0; drop &= drop - 1 {
+			x.remove(k<<chunkBits | bits.TrailingZeros8(drop))
+		}
+	}
+}
+
+func (x *variables) leaveChunk(k int) {
+	c := x.chunks[k]
+	for left := c.held[anyVariable]; left != 0; left &= left - 1 {
+		x.touch(k<<chunkBits | bits.TrailingZeros8(left))
+	}
+	for sort := range numVariableSorts {
+		x.counts[sort] -= int32(bits.OnesCount8(c.held[sort]))
+	}
+	x.pool.leave(c)
+	x.chunks[k] = nil
 }
 
 func (x *variables) any(sort variableSort, met func(v *variable) bool) bool {
