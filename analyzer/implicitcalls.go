@@ -305,6 +305,7 @@ func (a *Analyzer) propertyRuns(p ast.PropertyFetch, object types.Type, by acces
 		return
 	}
 	name, named := codex.PropertyName(p, a.src.Text)
+	a.unknownRuns(object)
 	a.eachObject(object, func(receiver types.Type, k codex.Class) {
 		held, ok := k.Property(name)
 		if named && ok && a.visible(visibilityQuery{receiver: k, owner: held.Declaring(), kind: symbols.Property, name: name}, held.Visibility()) {
@@ -351,6 +352,7 @@ func (a *Analyzer) unnamedStaticWrites(k codex.Class, onThis bool, s *scope) {
 
 func (a *Analyzer) methodRuns(object types.Type, method string, at ast.Span) {
 	if a.followsImplicitCalls() {
+		a.unknownRuns(object)
 		a.eachDeclared(object, method, func(d declared) { a.implicitlyRun(d, at) })
 	}
 }
@@ -387,6 +389,12 @@ func (a *Analyzer) eachObject(object types.Type, visit func(receiver types.Type,
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	a.typeBuf = a.receivers(object, a.typeBuf)
 	for _, atom := range a.typeBuf[mark:] {
+		if isIntersection(atom) {
+			for part := range atom.Elems() {
+				a.eachObject(part, visit)
+			}
+			continue
+		}
 		if atom.Kind() != types.KindNamed {
 			continue
 		}
@@ -423,12 +431,12 @@ func (a *Analyzer) comparisonRuns(b ast.Binary, mark int, s *scope) {
 }
 
 func (a *Analyzer) comparedRuns(l, r types.Type, at ast.Span) {
-	if !a.followsImplicitCalls() || !a.carriesObject(l, 0) && !a.carriesObject(r, 0) {
+	if !a.followsImplicitCalls() || !a.mayHoldObject(l) && !a.mayHoldObject(r) {
 		return
 	}
 	for depth := 0; depth <= deepestLeaves && !l.IsNil() && !r.IsNil(); depth++ {
 		for _, pair := range [...][2]types.Type{{l, r}, {r, l}} {
-			if a.anyOf(pair[0], stringLike) {
+			if a.anyOf(pair[0], stringLike) || a.anyUnnamedObject(pair[0]) {
 				a.methodRuns(pair[1], token.TextToString, at)
 			}
 		}
@@ -441,7 +449,7 @@ func (a *Analyzer) textRuns(accepted, given types.Type, at ast.Span) {
 		return
 	}
 	for atom := range given.Atoms() {
-		if atom.Kind() == types.KindNamed && a.anyOf(accepted, isPlainString) && !a.check.Contains(accepted, atom) {
+		if (atom.Kind() == types.KindNamed || a.unnamedObject(atom)) && a.anyOf(accepted, isPlainString) && !a.check.Contains(accepted, atom) {
 			a.conversionRuns(atom, at)
 		}
 	}
@@ -524,6 +532,7 @@ func (a *Analyzer) hookRan(hook codex.Code) ranHook {
 // within, all the value holds.
 func (a *Analyzer) convertedWhole(t types.Type, by conversion, at ast.Span) {
 	a.anyImplicitly(by.within && a.forgetsRan() && a.reachesObject(t))
+	a.unknownRuns(t)
 	for depth := 0; depth <= deepestLeaves && a.carriesObject(t, depth); depth++ {
 		a.methodRuns(t, by.method, at)
 		if !by.within {
@@ -531,6 +540,12 @@ func (a *Analyzer) convertedWhole(t types.Type, by conversion, at ast.Span) {
 		}
 		t = a.itemTypes(t)
 	}
+}
+
+// mayHoldObject tells whether a type names an object, may be one, or is an array that may
+// hold one.
+func (a *Analyzer) mayHoldObject(t types.Type) bool {
+	return a.carriesObject(t, 0) || a.asksForeign(a.within) && a.reachesObject(t)
 }
 
 // carriesObject tells whether a type names an object or an array that holds one.
@@ -575,13 +590,15 @@ func (a *Analyzer) convertedRuns(d declared, args []argument, at ast.Span) {
 	}
 	for i, arg := range args {
 		p, ok := memberParam(d.member, i, arg.name)
-		if !ok || !a.carriesObject(arg.typ, 0) {
+		if !ok || !a.mayHoldObject(arg.typ) {
 			continue
 		}
 		items := a.itemTypes(arg.typ)
 		if compares {
 			a.eachDeclared(arg.typ, token.TextToString, a.implicitlyWrites)
 			a.eachDeclared(items, token.TextToString, a.implicitlyWrites)
+			a.unknownRuns(arg.typ)
+			a.unknownRuns(items)
 		}
 		if written && i >= from {
 			a.conversionRuns(arg.typ, arg.span)
@@ -590,6 +607,7 @@ func (a *Analyzer) convertedRuns(d declared, args []argument, at ast.Span) {
 		}
 		accepted := a.arena.Import(p.Type())
 		if a.anyOf(accepted, isTraversable) {
+			a.unknownRuns(arg.typ)
 			a.eachDeclared(arg.typ, methodGetIterator, a.implicitlyWrites)
 			for _, method := range iteratorMethods {
 				a.eachDeclared(arg.typ, method, a.implicitlyWrites)

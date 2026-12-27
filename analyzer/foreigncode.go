@@ -52,6 +52,8 @@ func (a *Analyzer) runsForeign(d declared, args []argument) bool {
 		return !a.makesPlainly(d)
 	}
 	switch file := d.member.File(); {
+	case a.standsForOthers(d):
+		return true
 	case a.cb.Builtin(file):
 		return a.fn.foreign && !a.testsType(d.member) && !a.holdNoObjects(d, args, false) || !a.keepsState(d, args)
 	case d.member.Flags()&symbols.Abstract != 0, d.kind != FunctionCall && !d.receiver.Instance() && !runsExactly(d):
@@ -73,6 +75,15 @@ func (a *Analyzer) runsForeign(d declared, args []argument) bool {
 // makesPlainly tells whether a class is instantiated that has no constructor.
 func (a *Analyzer) makesPlainly(d declared) bool {
 	return d.name == token.TextConstructor && d.class != (codex.Class{}) && !a.inheritsUnknown(d.class)
+}
+
+// standsForOthers tells whether a builtin method is called of which any other class may have
+// its own, so that nothing said of the builtin one holds for what runs.
+func (a *Analyzer) standsForOthers(d declared) bool {
+	if d.kind == FunctionCall || !a.cb.Builtin(d.member.File()) || d.receiver.Instance() {
+		return false
+	}
+	return d.look.Declaring().Kind() == symbols.Interface || d.member.Flags()&symbols.Abstract != 0 || !runsExactly(d) && a.cb.Extended(d.class.Name())
 }
 
 func (a *Analyzer) followForeign(d declared) foreignRun {
@@ -161,6 +172,30 @@ func (a *Analyzer) needsPlain(t types.Type) {
 // method if the value is an object.
 func (a *Analyzer) needsArray(t types.Type) {
 	a.foreign.ran = a.foreign.ran || a.fn.foreign && (t.IsNil() || !a.allOf(t, cannotHoldObject))
+}
+
+// unnamedObject tells whether a value may be an object of a class that is not known.
+func (a *Analyzer) unnamedObject(atom types.Type) bool {
+	if cannotHoldObject(atom) || a.check.Disjoint(atom, a.arena.Object()) {
+		return false
+	}
+	if atom.Kind() == types.KindIntersection {
+		return !anyPart(atom, func(part types.Type) bool { return !a.unnamedObject(part) })
+	}
+	if atom.Kind() != types.KindNamed {
+		return true
+	}
+	_, known := a.classNamed(atom.Class())
+	return !known
+}
+
+func (a *Analyzer) anyUnnamedObject(t types.Type) bool {
+	return !t.IsNil() && a.anyOf(t, a.unnamedObject)
+}
+
+// unknownRuns notes that PHP may call a method of a value of which it is not known what it is.
+func (a *Analyzer) unknownRuns(t types.Type) {
+	a.foreign.implicitly = a.foreign.implicitly || a.asksForeign(a.within) && a.anyUnnamedObject(t)
 }
 
 // followedOperation notes whether an operation of code that is followed may run a method.
