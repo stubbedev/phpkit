@@ -151,7 +151,7 @@ func holdsUnknown(t types.Type) bool {
 }
 
 func (a *Analyzer) dependsOnItself() bool {
-	return !a.fn.closure && a.fn.member.CallsItself()
+	return !a.fn.closure && a.fn.member.Body(a).CallsItself()
 }
 
 func (a *Analyzer) coercionOf(declared, given types.Type) coercion {

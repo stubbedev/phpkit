@@ -37,7 +37,7 @@ func (a *Analyzer) overrideHookThrows(k codex.Class, head ast.Span) {
 	}
 	for look := range k.Members() {
 		m := look.Member()
-		if m.Kind() != symbols.Property || m.Body()&codex.HookedProperty == 0 {
+		if m.Kind() != symbols.Property || m.Stated()&codex.HookedProperty == 0 {
 			continue
 		}
 		at := head
@@ -208,14 +208,14 @@ func (w *leakWalk) walk(n ast.Node) {
 			w.eachCalled(ast.Narrow[ast.Expr](n), func(c called) { w.add(w.visit(c.throws)...) })
 		case ast.KindPropertyFetch:
 			w.eachProperty(ast.Narrow[ast.PropertyFetch](n), func(look codex.Lookup) {
-				if look.Member().Body()&codex.GetHook != 0 {
+				if look.Member().Stated()&codex.GetHook != 0 {
 					w.add(w.visit(getHook.of(look.Member()))...)
 				}
 			})
 		case ast.KindAssign:
 			if target, ok := ast.As[ast.PropertyFetch](ast.Narrow[ast.Assign](n).Target()); ok {
 				w.eachProperty(target, func(look codex.Lookup) {
-					if look.Member().Body()&codex.SetHook != 0 {
+					if look.Member().Stated()&codex.SetHook != 0 {
 						w.add(w.visit(setHook.of(look.Member()))...)
 					}
 				})

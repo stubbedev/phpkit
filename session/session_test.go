@@ -4,6 +4,8 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"maps"
+	"math/rand/v2"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -45,6 +47,7 @@ const (
 	getterEdits  = "testdata/getteredits"
 	counterFile  = "src/Counter.php"
 	labelFile    = "src/Label.php"
+	loneFile     = "src/Lone.php"
 	bodyEdits    = "testdata/bodies.txt"
 	priceFile    = "src/Price.php"
 	entityFile   = "src/Entity.php"
@@ -64,6 +67,7 @@ const (
 	classEntity  = `App\Entity`
 	classAdded   = `App\Added`
 	classAlias   = `App\Bill`
+	classLone    = `Shop\Lone`
 	classClock   = `Acme\Clock\Clock`
 	parameterKey = "reflectionparameter"
 	needleID     = "$id"
@@ -81,6 +85,8 @@ const (
 	separator    = " "
 	lookups      = 4
 	rounds       = 25
+	shuffles     = 4
+	randomEdits  = 60
 	chainedFiles = 1000
 	looksPerFile = 5
 
@@ -358,10 +364,10 @@ func (r *reaching) set(what, path, src string) {
 	r.update(what, func(s *session.Session) (session.Change, error) { return s.Set(path, src) })
 }
 
-func newReaching(tb testing.TB, dir string) *reaching {
+func newReaching(tb testing.TB, dir string, cfg analyzer.Config) *reaching {
 	tb.Helper()
-	root, s := openAt(tb, dir, provingConfig())
-	_, whole := openAt(tb, dir, provingConfig())
+	root, s := openAt(tb, dir, cfg)
+	_, whole := openAt(tb, dir, cfg)
 	return &reaching{TB: tb, dir: root.Dir, s: s, whole: whole, kept: map[string]string{}, all: map[string]string{}}
 }
 
@@ -392,7 +398,7 @@ func editsOf(tb testing.TB) []string {
 }
 
 func TestUpdatesNameTheFilesTheyReach(t *testing.T) {
-	r := newReaching(t, untyped)
+	r := newReaching(t, untyped, provingConfig())
 	files, edits := r.s.Files(), editsOf(t)
 	analysed(t, r.dir, r.s, files, r.kept)
 	for _, path := range files {
@@ -408,9 +414,84 @@ func TestUpdatesNameTheFilesTheyReach(t *testing.T) {
 	golden.Check(t, reachGolden, strings.Join(r.lines, token.TextNewline))
 }
 
+// The edits stay, so that each meets what others left. Without the proof rules, a file may
+// rest on what the bodies of another one do and not on the bodies.
+func TestUpdatesInAnyOrderFindWhatANewSessionDoes(t *testing.T) {
+	edits := editsOf(t)
+	for _, dir := range [...]string{untyped, getters} {
+		for seed := range uint64(shuffles) {
+			random, cfg := rand.New(rand.NewPCG(seed, seed)), provingConfig()
+			if seed%2 == 0 {
+				cfg = inferringConfig()
+				cfg.Severities[analyzer.UninitializedProperty] = analyzer.Error
+			}
+			r := newReaching(t, dir, cfg)
+			files, written := r.s.Files(), map[string]string{}
+			analysed(t, r.dir, r.s, files, r.kept)
+			for range randomEdits {
+				path := files[random.IntN(len(files))]
+				seen, err := r.whole.Inspect(path)
+				if err != nil {
+					t.Fatal(err)
+				}
+				bodies := bodiesOf(seen)
+				if len(bodies) == 0 {
+					continue
+				}
+				body, edit := bodies[random.IntN(len(bodies))], edits[random.IntN(len(edits))]
+				written[path] = seen.Src[:body.span.Start] + edit + seen.Src[body.span.End:]
+				r.set(fmt.Sprintf(lineEdit, codextest.Rel(t, r.dir, path), body.name, edit), path, written[path])
+			}
+			_, anew := openAt(t, dir, cfg)
+			for path, src := range written {
+				if _, err := anew.Set(path, src); err != nil {
+					t.Fatal(err)
+				}
+			}
+			found := map[string]string{}
+			analysed(t, r.dir, anew, files, found)
+			if !maps.Equal(r.kept, found) {
+				t.Errorf(errContext, r.kept, found)
+			}
+		}
+	}
+}
+
+// An extension does not tell for which file it reads what a body does.
+func TestAnyFileMayRestOnABodyThatAnExtensionRead(t *testing.T) {
+	reading := plugins.Library(pluginName, func(cb *codex.Codebase) analyzer.Extender {
+		if class, ok := cb.Class(classLone); ok {
+			for look := range class.Members() {
+				look.Member().Body(cb)
+			}
+		}
+		return func() analyzer.Extensions { return analyzer.Extensions{} }
+	})
+	for reads, use := range map[bool][]plugins.Plugin{false: nil, true: {reading}} {
+		root := locatedAt(t, untyped)
+		s, err := session.Open(root, inferringConfig(), use...)
+		if err != nil {
+			t.Fatal(err)
+		}
+		lone := filepath.Join(root.Dir, loneFile)
+		seen, err := s.Inspect(lone)
+		if err != nil {
+			t.Fatal(err)
+		}
+		body := bodiesOf(seen)[0].span
+		change, err := s.Set(lone, seen.Src[:body.Start]+editsOf(t)[2]+seen.Src[body.End:])
+		if err != nil {
+			t.Fatal(err)
+		}
+		if slices.Equal(change.Files, s.Files()) != reads {
+			t.Errorf(errContext, change.Files, s.Files())
+		}
+	}
+}
+
 // A call leaves what is known of a property while all methods it leads to only read.
 func TestAMethodThatComesToWriteReachesItsCallers(t *testing.T) {
-	r := newReaching(t, getters)
+	r := newReaching(t, getters, provingConfig())
 	analysed(t, r.dir, r.s, r.s.Files(), r.kept)
 	caller := filepath.Join(r.dir, labelFile)
 	before := r.kept[caller]
@@ -615,7 +696,7 @@ func TestMisuse(t *testing.T) {
 	cfg := analyzer.Configure(analyzer.DefaultLevel)
 	cfg.Load = func(string) analyzer.Input { return analyzer.Input{} }
 	_, load := session.Open(located(t), cfg)
-	cfg.Load, cfg.Asked = nil, func(string, string) {}
+	cfg.Load, cfg.Asked = nil, func(string, string, analyzer.Ask) {}
 	_, asked := session.Open(located(t), cfg)
 	s := open(t, analyzer.Configure(analyzer.DefaultLevel))
 	_, relativeSet := s.Set(entityFile, token.TextNone)

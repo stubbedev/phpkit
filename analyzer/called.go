@@ -115,7 +115,7 @@ func (a *Analyzer) walkCalled(m *scannedMethod) calledExit {
 		}
 		w := written{variable: key}
 		property, _ := propertyOf(strings.TrimPrefix(key, token.TextThis))
-		if v, ok := exit.get(key); ok && v.path && !exit.exited && !types.HasTemplate(v.typ) && !lambdaWritten(a.walking.class, property) {
+		if v, ok := exit.get(key); ok && v.path && !exit.exited && !types.HasTemplate(v.typ) && !a.lambdaWritten(a.walking.class, property) {
 			w.valued = v.valued
 		}
 		a.calledPaths = append(a.calledPaths, w)
@@ -167,7 +167,7 @@ func (a *Analyzer) fileInput(f *codex.File) Input {
 }
 
 func (a *Analyzer) loadedInput(f *codex.File) Input {
-	a.ask(f)
+	a.ask(f, AskBodies)
 	path := f.Path()
 	if in, ok := a.loaded[path]; ok && in.Scan == f {
 		return in

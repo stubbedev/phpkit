@@ -10,8 +10,8 @@ import (
 
 // calledParams marks the callable parameters that the body does nothing with but call, so
 // that they are not kept.
-func (s *scanner) calledParams(params ast.Nodes[ast.Param], records []paramRecord, body ast.Block, flags BodyFlags) {
-	if body.IsNil() || flags&ReadsArguments != 0 {
+func (s *scanner) calledParams(params ast.Nodes[ast.Param], records []paramRecord, body ast.Block, stated StatedFlags) {
+	if body.IsNil() || stated&ReadsArguments != 0 {
 		return
 	}
 	for i, p := range params.All() {

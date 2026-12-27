@@ -151,7 +151,7 @@ func (r *constructorReach) sets(m reachedMethod, property codex.Lookup) bool {
 	if r.outside(m.of, property) {
 		return false
 	}
-	for name := range m.member.Writes() {
+	for name := range m.member.Body(r.a).Writes() {
 		if name == property.Name() {
 			return true
 		}
@@ -170,11 +170,11 @@ func (r *constructorReach) reach(m codex.Member, of codex.ClassLike) {
 		return
 	}
 	r.followed = append(r.followed, reachedMethod{m, of})
-	for name := range m.ParentCalls() {
+	for name := range m.Body(r.a).ParentCalls() {
 		r.followAncestors(name)
 	}
-	mayNotCall := constructor(m) && of.Name() != r.class.Name() && m.Body()&codex.AlwaysCallsThis == 0
-	for name := range m.CallsAnywhere() {
+	mayNotCall := constructor(m) && of.Name() != r.class.Name() && m.Body(r.a).Flags()&codex.AlwaysCallsThis == 0
+	for name := range m.Body(r.a).CallsAnywhere() {
 		look, ok := r.method(of, name)
 		if !ok || r.ownOnly && !r.settles(look) {
 			continue

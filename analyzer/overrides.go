@@ -556,10 +556,10 @@ func (a *Analyzer) collectWrites(c *classScan, root string) ([]string, bool, boo
 			continue
 		}
 		visited = append(visited, call.name)
-		if scanned.unknown || m.Body()&codex.WritesAnyProperty != 0 {
+		if scanned.unknown || m.Body(a).Flags()&codex.WritesAnyProperty != 0 {
 			return nil, false, false
 		}
-		escapes = escapes || m.Body()&codex.RunsOutside != 0
+		escapes = escapes || m.Body(a).Flags()&codex.RunsOutside != 0
 		for _, name := range scanned.writes {
 			written = addName(written, name)
 		}

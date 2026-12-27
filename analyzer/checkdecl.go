@@ -147,7 +147,7 @@ func (a *Analyzer) overridesHook(in codex.Class, look codex.Lookup, h ast.Proper
 		hook, lacking = codex.SetHook, symbols.Unwritable
 	}
 	for inherited := range a.prototypes(in, look.Member()) {
-		if body := inherited.Member().Body(); body&hook != 0 || body&codex.HookedProperty == 0 && inherited.Restrictions()&lacking == 0 {
+		if body := inherited.Member().Stated(); body&hook != 0 || body&codex.HookedProperty == 0 && inherited.Restrictions()&lacking == 0 {
 			return true
 		}
 	}
@@ -872,13 +872,13 @@ func (a *Analyzer) inherits(k codex.Class, look codex.Lookup) bool {
 
 // hookNeeds collects, from the class outwards, the hooks its property still lacks.
 type hookNeeds struct {
-	provided, missing codex.BodyFlags
+	provided, missing codex.StatedFlags
 	getter, setter    string
 }
 
 func (n *hookNeeds) declaration(look codex.Lookup) {
 	m, owner := look.Member(), look.Declaring()
-	abstracts := m.Body() & abstractHooks
+	abstracts := m.Stated() & abstractHooks
 	missing := abstracts &^ (n.provided | n.missing)
 	n.missing |= missing
 	if missing&codex.AbstractGetHook != 0 {

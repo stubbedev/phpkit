@@ -4,11 +4,12 @@ import (
 	"slices"
 	"sync"
 
+	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/hostfs"
 )
 
-// ask is a file whose analysis needed the bodies of another one, both by their
-// place among the files of the session.
+// ask is a file whose analysis asked something of another one, both by their place among
+// the files of the session.
 type ask struct{ of, by uint32 }
 
 // asked are the asks since each of the files was last to be analysed again. Those of
@@ -45,19 +46,40 @@ func (a *asked) next(k ask) uint32 {
 	return k.of
 }
 
-// reached takes out what rests on the bodies of a file, itself included.
-func (a *asked) reached(of uint32) []uint32 {
+// askedFor are the asks for each thing that a file can ask for.
+type askedFor [analyzer.AskBodies + 1]asked
+
+func (a *askedFor) reset() {
+	for i := range a {
+		a[i].reset()
+	}
+}
+
+// reached takes out what rests on a file whose bodies changed, itself included. Those who
+// asked what its bodies do are reached when they do something else. What the bodies of
+// another file do does not change with that.
+func (a *askedFor) reached(of uint32, doElse bool) []uint32 {
 	files, seen := []uint32{of}, map[uint32]struct{}{of: {}}
+	if doElse {
+		files = a[analyzer.AskWhatBodiesDo].addAsking(files, of, seen)
+	}
 	for i := 0; i < len(files); i++ {
-		of := files[i]
-		for by := a.next(ask{of: of, by: of}); by != of; by = a.next(ask{of: of, by: by}) {
-			if _, ok := seen[by]; !ok {
-				seen[by] = struct{}{}
-				files = append(files, by)
-			}
+		files = a[analyzer.AskBodies].addAsking(files, files[i], seen)
+	}
+	for i := range a {
+		a[i].forget(seen)
+	}
+	return files
+}
+
+// addAsking adds the files that asked the file something and are not seen yet.
+func (a *asked) addAsking(files []uint32, of uint32, seen map[uint32]struct{}) []uint32 {
+	for by := a.next(ask{of: of, by: of}); by != of; by = a.next(ask{of: of, by: by}) {
+		if _, ok := seen[by]; !ok {
+			seen[by] = struct{}{}
+			files = append(files, by)
 		}
 	}
-	a.forget(seen)
 	return files
 }
 
@@ -85,13 +107,13 @@ func (a *asked) forget(files map[uint32]struct{}) {
 	}
 }
 
-// asks keeps which file needed the bodies of which other one. Analyzers run while
-// the session is locked for reading.
-func (s *Session) asks(by, of string) {
+// asks keeps what each file asked of which other one. Analyzers run while the session is
+// locked for reading.
+func (s *Session) asks(by, of string, what analyzer.Ask) {
 	from, asking := s.at[hostfs.Key(by)]
 	to, held := s.at[hostfs.Key(of)]
 	if asking && held {
-		s.asked.add(ask{of: to, by: from})
+		s.asked[what].add(ask{of: to, by: from})
 	}
 }
 
@@ -103,10 +125,15 @@ func (s *Session) reach(path string, read scanned) (files []string, bodiesOnly b
 		return nil, false
 	}
 	table, _ := s.index.Table(path)
-	if !table.DeclaresAs(read.table) || !s.files[id].input.Scan.DeclaresAs(read.input.Scan) {
+	before := s.files[id].input.Scan
+	if !table.DeclaresAs(read.table) || !before.DeclaresAs(read.input.Scan) {
 		return nil, false
 	}
-	for _, id := range s.asked.reached(id) {
+	doElse := !before.BodiesDoAs(read.input.Scan)
+	if doElse && s.codebase.BodiesRead(path) {
+		return nil, false
+	}
+	for _, id := range s.asked.reached(id, doElse) {
 		files = append(files, s.files[id].path)
 	}
 	slices.Sort(files)

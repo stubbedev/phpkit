@@ -404,7 +404,7 @@ func (a *Analyzer) keepsState(d declared, args []argument) bool {
 		return m.Flags()&symbols.Abstract == 0 && !a.runsGiven(d) && !a.givenCode(d, args)
 	}
 	if d.kind == FunctionCall {
-		return m.Body()&codex.OnlyReads != 0 && a.keepsThrown(m.Body())
+		return m.Body(a).Flags()&codex.OnlyReads != 0 && a.keepsThrown(m.Body(a).Flags())
 	}
 	exact := d.receiver.Instance()
 	if !exact && !runsExactly(declared{member: m, class: d.class}) {

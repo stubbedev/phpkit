@@ -85,7 +85,7 @@ func (s *scanner) movedNames() uint32 {
 			s.indexMembers(class)
 		}
 		if declared, ok := s.declared(class, m.name); ok {
-			declared.bodyFlags |= NamedByMoved
+			declared.stated |= NamedByMoved
 			continue
 		}
 		s.f.names = append(s.f.names, m.name)

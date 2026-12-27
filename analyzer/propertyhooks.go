@@ -191,7 +191,7 @@ func (a *Analyzer) overriddenBy(k codex.Class, name string) (codex.Lookup, bool)
 }
 
 func (a *Analyzer) backed(k codex.Class, p hookedProperty) bool {
-	if overridden, ok := a.overriddenBy(k, p.name); ok && overridden.Member().Body()&codex.HookedProperty == 0 {
+	if overridden, ok := a.overriddenBy(k, p.name); ok && overridden.Member().Stated()&codex.HookedProperty == 0 {
 		return true
 	}
 	for _, h := range p.hooks.All() {

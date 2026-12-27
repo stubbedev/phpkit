@@ -218,7 +218,7 @@ func (a *Analyzer) propertyOverrides(k codex.Class, m codex.Member) {
 			a.accessConflicts(o)
 		}
 		a.visibilityConflict(o)
-		inherited, own := parent.Member().Body(), m.Body()
+		inherited, own := parent.Member().Stated(), m.Stated()
 		if inherited&codex.FinalGetHook != 0 && own&codex.GetHook != 0 {
 			a.conflicts(o, conflictFinalGetHook)
 		}
@@ -231,7 +231,7 @@ func (a *Analyzer) propertyOverrides(k codex.Class, m codex.Member) {
 		a.setTypeConflict(o)
 		if implicitlyFinal(parent.Member()) || parent.Member().Doc()&codex.Final != 0 {
 			a.conflicts(o, conflictFinal)
-		} else if m.Flags()&symbols.Abstract != 0 && !abstract(parent) && m.Body()&parent.Member().Body()&codex.GetHook != 0 {
+		} else if m.Flags()&symbols.Abstract != 0 && !abstract(parent) && m.Stated()&parent.Member().Stated()&codex.GetHook != 0 {
 			a.conflicts(o, conflictConcrete)
 		}
 		if parent.Member().Native().IsNil() && !m.Native().IsNil() {
@@ -252,7 +252,7 @@ func (a *Analyzer) propertyOverrides(k codex.Class, m codex.Member) {
 // inherited one does.
 func (a *Analyzer) setTypeConflict(o override) {
 	inherited, taken := o.parent.Member(), o.member.Native()
-	if inherited.NumParams() == 0 || o.member.Body()&codex.SetHook == 0 && !abstract(o.parent) {
+	if inherited.NumParams() == 0 || o.member.Stated()&codex.SetHook == 0 && !abstract(o.parent) {
 		return
 	}
 	if o.member.NumParams() > 0 {
@@ -443,7 +443,7 @@ func (a *Analyzer) composition(own, used codex.Member) (string, bool) {
 }
 
 func hasHooks(m codex.Member) bool {
-	return m.Body()&(codex.GetHook|codex.SetHook) != 0 || m.Flags()&symbols.Abstract != 0
+	return m.Stated()&(codex.GetHook|codex.SetHook) != 0 || m.Flags()&symbols.Abstract != 0
 }
 
 // defaultOf is the default value of a property: null without a type, and nothing

@@ -1,3 +1,4 @@
 { return 1.5; }
 { return PHP_INT_SIZE > 4 ? 'a' : null; }
 { return priced(1); }
+{ $this->amount = null; return $this; }

@@ -54,7 +54,7 @@ func receiverEffectOf(m codex.Member) receiverEffect {
 		return writesReceiver
 	case m.Doc()&codex.Pure != 0:
 		return keepsReceiver
-	case m.Doc()&codex.Impure != 0, m.Body()&codex.StatesWritingThis != 0, isThisType(returns), statesWritingReceiver(m):
+	case m.Doc()&codex.Impure != 0, m.Stated()&codex.StatesWritingThis != 0, isThisType(returns), statesWritingReceiver(m):
 		return writesReceiver
 	}
 	return mayWriteReceiver
@@ -524,14 +524,14 @@ func (w *ownWalk) followDeclared(a *Analyzer, class codex.Class, own *ownUse) {
 			own.builtinWrites(a.cb, class, m)
 			continue
 		}
-		own.replaced = addNames(own.replaced, slices.Values(own.bodyWrites(class, call.look, a.calleeWritesAnalysed)))
-		own.replaced = addNames(own.replaced, m.Replaces())
-		for name := range m.Calls() {
+		own.replaced = addNames(own.replaced, slices.Values(own.bodyWrites(a, class, call.look, a.calleeWritesAnalysed)))
+		own.replaced = addNames(own.replaced, m.Body(a).Replaces())
+		for name := range m.Body(a).Calls() {
 			if called, ok := class.Method(name); ok {
 				w.pending = append(w.pending, ownCall{look: called})
 			}
 		}
-		for name := range m.ParentCalls() {
+		for name := range m.Body(a).ParentCalls() {
 			if called, ok := a.parentMethod(class, call.look, name); ok {
 				w.pending = append(w.pending, ownCall{look: called})
 			}
@@ -551,11 +551,11 @@ func (a *Analyzer) parentMethod(class codex.Class, caller codex.Lookup, name str
 	return parent.Method(name)
 }
 
-func (w *ownUse) bodyWrites(class codex.Class, look codex.Lookup, lent lentWrites) []string {
-	m := look.Member()
-	w.unknown = w.unknown || m.Body()&codex.WritesAnyProperty != 0
-	w.properties = addNames(w.properties, m.Writes())
-	if !m.LendsProperties() {
+func (w *ownUse) bodyWrites(by codex.BodyReader, class codex.Class, look codex.Lookup, lent lentWrites) []string {
+	body := look.Member().Body(by)
+	w.unknown = w.unknown || body.Flags()&codex.WritesAnyProperty != 0
+	w.properties = addNames(w.properties, body.Writes())
+	if !body.LendsProperties() {
 		return nil
 	}
 	callees := lent(class, look)
@@ -596,7 +596,7 @@ func (a *Analyzer) letOutWrites(k codex.Class) ownUse {
 		}
 		walk.call(k, c.closures.calls)
 	}
-	walk.thisLetOut(k)
+	walk.thisLetOut(a, k)
 	a.callsWrite(k, walk.pending, nil, &own)
 	a.letOut = append(a.letOut[:from], own.properties...)
 	own.properties = a.letOut[from:len(a.letOut):len(a.letOut)]
@@ -612,10 +612,10 @@ func (w *ownWalk) call(k codex.Class, calls []scannedCall) {
 	}
 }
 
-func (w *ownWalk) thisLetOut(k codex.Class) {
+func (w *ownWalk) thisLetOut(by codex.BodyReader, k codex.Class) {
 	letOut := false
 	for look := range k.Members() {
-		if look.Member().Kind() == symbols.Method && ownCode(k, look) && look.Member().Body()&codex.LetsThisOut != 0 {
+		if look.Member().Kind() == symbols.Method && ownCode(k, look) && look.Member().Body(by).Flags()&codex.LetsThisOut != 0 {
 			letOut = true
 			break
 		}
@@ -662,13 +662,13 @@ func (a *Analyzer) traitsFollowed(k codex.Class) bool {
 	return true
 }
 
-func lambdaWritten(k codex.Class, property string) bool {
+func (a *Analyzer) lambdaWritten(k codex.Class, property string) bool {
 	for look := range k.Members() {
 		m := look.Member()
 		if m.Kind() != symbols.Method || !ownCode(k, look) {
 			continue
 		}
-		for written := range m.LambdaWrites() {
+		for written := range m.Body(a).LambdaWrites() {
 			if written == property {
 				return true
 			}

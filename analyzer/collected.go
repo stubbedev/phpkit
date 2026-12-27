@@ -434,7 +434,7 @@ func (a *Analyzer) thisProperty(e ast.Expr) bool {
 }
 
 func (a *Analyzer) readHook(p codex.Member, at ast.Span) {
-	if p.Body()&codex.ImpureGetHook != 0 {
+	if p.Stated()&codex.ImpureGetHook != 0 {
 		a.impurity |= effectful
 		a.impureAt()
 	}
@@ -442,7 +442,7 @@ func (a *Analyzer) readHook(p codex.Member, at ast.Span) {
 }
 
 type hookKind struct {
-	declared codex.BodyFlags
+	declared codex.StatedFlags
 	accessor codex.Accessor
 }
 
@@ -454,7 +454,7 @@ var (
 func (h hookKind) of(p codex.Member) codex.Code { return codex.Code{Member: p, Accessor: h.accessor} }
 
 func (a *Analyzer) hookThrows(p codex.Member, hook hookKind, at ast.Span) {
-	if p.Body()&hook.declared != 0 && a.fn.hooked != p.Name() {
+	if p.Stated()&hook.declared != 0 && a.fn.hooked != p.Name() {
 		a.knownThrows(hook.of(p), at)
 	}
 }
@@ -464,7 +464,7 @@ func (a *Analyzer) mayRunHook(look codex.Lookup, hook hookKind) bool {
 		return false
 	}
 	m := look.Member()
-	if m.Body()&hook.declared != 0 {
+	if m.Stated()&hook.declared != 0 {
 		return !declaresVoidThrows(hook.of(m))
 	}
 	return overridable(look)

@@ -38,35 +38,35 @@ type Passed struct {
 	Arg    int
 }
 
-func (m Member) Stores() iter.Seq[Stored] {
+func (b Body) Stores() iter.Seq[Stored] {
 	return func(yield func(Stored) bool) {
-		for _, h := range m.handed() {
-			if h.arg == handedStored && !yield(Stored{Property: m.f.str(h.target), Param: int(h.param)}) {
+		for _, h := range b.handed() {
+			if h.arg == handedStored && !yield(Stored{Property: b.m.f.str(h.target), Param: int(h.param)}) {
 				return
 			}
 		}
 	}
 }
 
-func (m Member) Passes() iter.Seq[Passed] { return m.passes(handedOwn, handedOwn) }
+func (b Body) Passes() iter.Seq[Passed] { return b.passes(handedOwn, handedOwn) }
 
-func (m Member) ParentPasses() iter.Seq[Passed] { return m.passes(handedParent, handedParent) }
+func (b Body) ParentPasses() iter.Seq[Passed] { return b.passes(handedParent, handedParent) }
 
-func (m Member) PassesThroughChain() iter.Seq[Passed] { return m.passes(handedOwn, handedChained) }
+func (b Body) PassesThroughChain() iter.Seq[Passed] { return b.passes(handedOwn, handedChained) }
 
-func (m Member) passes(via, or handedVia) iter.Seq[Passed] {
+func (b Body) passes(via, or handedVia) iter.Seq[Passed] {
 	return func(yield func(Passed) bool) {
-		for _, h := range m.handed() {
-			if h.arg != handedStored && (h.via == via || h.via == or) && !yield(Passed{Method: m.f.str(h.target), Param: int(h.param), Arg: int(h.arg)}) {
+		for _, h := range b.handed() {
+			if h.arg != handedStored && (h.via == via || h.via == or) && !yield(Passed{Method: b.m.f.str(h.target), Param: int(h.param), Arg: int(h.arg)}) {
 				return
 			}
 		}
 	}
 }
 
-func (m Member) handed() []handedRecord {
-	l := m.body().handed
-	return m.f.handed()[l.first : l.first+l.count]
+func (b Body) handed() []handedRecord {
+	l := b.r().handed
+	return b.m.f.handed()[l.first : l.first+l.count]
 }
 
 func (s *scanner) handed(m ast.Method, flags BodyFlags) list {

@@ -38,7 +38,7 @@ func (c calleeWrites) writes(property string) bool {
 
 func (a *Analyzer) calleeWritesOf(k codex.Class, look codex.Lookup) calleeWrites {
 	m := look.Member()
-	if !m.LendsProperties() && m.Body()&codex.CallsNamedClass == 0 {
+	if !m.Body(a).LendsProperties() && m.Body(a).Flags()&codex.CallsNamedClass == 0 {
 		return calleeWrites{}
 	}
 	a.readsTwin(m.File())
@@ -69,7 +69,7 @@ func (a *Analyzer) walkCallees(k codex.Class, look codex.Lookup) calleeWrites {
 		if call, ok := ast.As[ast.StaticCall](n); ok && a.callsAncestorMethod(site, call) {
 			c.ancestor = true
 		}
-		if !c.unnamed && m.LendsProperties() {
+		if !c.unnamed && m.Body(a).LendsProperties() {
 			c.unnamed = !a.lentToCall(site, n, func(property string) { c.lent = addName(c.lent, property) })
 		}
 		return !c.unnamed

@@ -365,7 +365,7 @@ func (a *Analyzer) pureCalled(e ast.Expr, d declared, args []argument) {
 func (a *Analyzer) callImpurity(m codex.Member, args []argument) impurity {
 	switch {
 	case a.pureCall(m, args):
-		if m.Body()&codex.WeaklyPure != 0 {
+		if m.Stated()&codex.WeaklyPure != 0 {
 			return leavesError
 		}
 		return effectless

@@ -142,17 +142,17 @@ func (a *Analyzer) mutates(callee codex.Member, class codex.Class) bool {
 	if a.inheritsPurity() || a.fn.member == (codex.Member{}) || a.fn.lambda != noLambda || a.fn.member.Doc()&codex.MutationFree == 0 || class == (codex.Class{}) || a.cb.Builtin(callee.File()) {
 		return false
 	}
-	return contractOf(callee, class.Decl()).Allowed()&^codex.ReadsProperties != 0 && (!constructor(callee) || !setsOnlyThis(callee))
+	return contractOf(callee, class.Decl()).Allowed()&^codex.ReadsProperties != 0 && (!constructor(callee) || !a.setsOnlyThis(callee))
 }
 
-func setsOnlyThis(m codex.Member) bool {
-	if m.Body()&(codex.RunsOutside|codex.WritesUnnamed) != 0 {
+func (a *Analyzer) setsOnlyThis(m codex.Member) bool {
+	if m.Body(a).Flags()&(codex.RunsOutside|codex.WritesUnnamed) != 0 {
 		return false
 	}
-	for range m.Calls() {
+	for range m.Body(a).Calls() {
 		return false
 	}
-	for range m.ParentCalls() {
+	for range m.Body(a).ParentCalls() {
 		return false
 	}
 	return true
@@ -188,10 +188,10 @@ func (a *Analyzer) impureConversion(t types.Type, at ast.Span) {
 }
 
 func (a *Analyzer) weaklyPure(m codex.Member, class codex.Class, args []argument) bool {
-	if pure, _ := a.purityOf(m, class); pure || m.Body()&codex.WeaklyPure != 0 || a.meetsConditions(m, args) {
+	if pure, _ := a.purityOf(m, class); pure || m.Stated()&codex.WeaklyPure != 0 || a.meetsConditions(m, args) {
 		return true
 	}
-	if !a.inheritsPurity() && m.Body()&codex.ReturnsProperty != 0 {
+	if !a.inheritsPurity() && m.Body(a).Flags()&codex.ReturnsProperty != 0 {
 		return true
 	}
 	if !a.cb.Builtin(m.File()) {

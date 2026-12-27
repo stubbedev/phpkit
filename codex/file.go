@@ -49,21 +49,14 @@ const (
 	OnlyCalled
 )
 
-type BodyFlags uint32
+// StatedFlags tell what a member states, and what its body does that others may rest on
+// without asking for it.
+type StatedFlags uint16
 
 const (
-	ReadsArguments BodyFlags = 1 << iota
-	WritesThis
-	WritesAnyProperty
-	RunsOutside
+	ReadsArguments StatedFlags = 1 << iota
 	ImpureGetHook
-	LetsThisOut
-	WritesUnnamed
 	HookedProperty
-	ReturnsThis
-	HandsThisOut
-	CallsNamedClass
-	LendsToCalls
 	GetHook
 	SetHook
 	FinalGetHook
@@ -72,17 +65,32 @@ const (
 	WeaklyPure
 	AbstractGetHook
 	AbstractSetHook
-	OnlyReads
 	StatesWritingThis
-	Throws
-	ReturnsProperty
-	AlwaysCallsThis
 	NamedByMoved
-	WritesToThrow
-	Catches
 )
 
 const statedEffects = WeaklyPure | StatesWritingThis
+
+// BodyFlags tell what a body does, which Member.Body gives.
+type BodyFlags uint16
+
+const (
+	WritesThis BodyFlags = 1 << iota
+	WritesAnyProperty
+	RunsOutside
+	LetsThisOut
+	WritesUnnamed
+	ReturnsThis
+	HandsThisOut
+	CallsNamedClass
+	LendsToCalls
+	OnlyReads
+	Throws
+	ReturnsProperty
+	AlwaysCallsThis
+	WritesToThrow
+	Catches
+)
 
 const writesUnnamed = WritesAnyProperty | WritesUnnamed
 
@@ -163,9 +171,16 @@ type memberRecord struct {
 	origin        Origin
 	flags         symbols.Flags
 	docFlags      DocFlags
-	body          uint32
+	body          bodyPlace
+	stated        StatedFlags
 	bodyFlags     BodyFlags
 }
+
+// bodyPlace is one more than the place of a body among those of its file, or none.
+type bodyPlace uint32
+
+// bodyName is a name that a body holds, which are apart from those that are declared.
+type bodyName text
 
 type bodyRecord struct {
 	writes       list
@@ -294,6 +309,7 @@ type records struct {
 	ids         []types.ID
 	signatures  []signatureRecord
 	bodies      []bodyRecord
+	bodyNames   []bodyName
 	fnAliases   []functionAliasRecord
 	strictTypes bool
 	movedNames  uint32
@@ -321,6 +337,7 @@ type sections struct {
 	names       section[text]
 	handed      section[handedRecord]
 	ids         section[types.ID]
+	bodyNames   section[bodyName]
 	fnAliases   section[functionAliasRecord]
 }
 
@@ -364,6 +381,8 @@ func (f *File) handed() []handedRecord { return f.sections.handed.of(f.body) }
 
 func (f *File) ids() []types.ID { return f.sections.ids.of(f.body) }
 
+func (f *File) bodyNames() []bodyName { return f.sections.bodyNames.of(f.body) }
+
 func (f *File) fnAliases() []functionAliasRecord { return f.sections.fnAliases.of(f.body) }
 
 func (f *File) records() records {
@@ -385,6 +404,7 @@ func (f *File) records() records {
 		ids:         f.ids(),
 		signatures:  f.signatures,
 		bodies:      f.bodies,
+		bodyNames:   f.bodyNames(),
 		fnAliases:   f.fnAliases(),
 		strictTypes: f.strictTypes,
 		movedNames:  f.movedNames,
@@ -416,16 +436,6 @@ func all[V any](n int, view func(i uint32) V) iter.Seq[V] {
 
 func (f *File) nameList(l list) iter.Seq[string] {
 	return span(l, func(i uint32) string { return f.str(f.names()[i]) })
-}
-
-func (f *File) nameLists(yield func(string) bool, lists ...list) {
-	for _, l := range lists {
-		for _, name := range cut(f.names(), l) {
-			if !yield(f.str(name)) {
-				return
-			}
-		}
-	}
 }
 
 func (f *File) typeList(l list) iter.Seq[types.Type] {
@@ -570,61 +580,7 @@ func (m Member) SetVisibility() symbols.Visibility { return m.r().setVisibility 
 func (m Member) Origin() Origin                    { return m.r().origin }
 func (m Member) Flags() symbols.Flags              { return m.r().flags }
 func (m Member) Doc() DocFlags                     { return m.r().docFlags }
-func (m Member) Body() BodyFlags                   { return m.r().bodyFlags }
-
-func (m Member) Writes() iter.Seq[string] {
-	return func(yield func(string) bool) { m.f.nameLists(yield, m.body().writes) }
-}
-
-func (m Member) Replaces() iter.Seq[string] {
-	return func(yield func(string) bool) { m.f.nameLists(yield, m.body().replaces) }
-}
-
-func (m Member) Calls() iter.Seq[string] {
-	return func(yield func(string) bool) { m.f.nameLists(yield, m.body().calls) }
-}
-
-func (m Member) LambdaWrites() iter.Seq[string] {
-	return func(yield func(string) bool) { m.f.nameLists(yield, m.body().lambdaWrites) }
-}
-
-func (m Member) LambdaCalls() iter.Seq[string] {
-	return func(yield func(string) bool) { m.f.nameLists(yield, m.body().lambdaCalls) }
-}
-
-func (m Member) ParentCalls() iter.Seq[string] {
-	return func(yield func(string) bool) { m.f.nameLists(yield, m.body().parentCalls) }
-}
-
-func (m Member) Lends() iter.Seq[string] {
-	return func(yield func(string) bool) { m.f.nameLists(yield, m.body().lent) }
-}
-
-func (m Member) LendsProperties() bool { return m.body().lent.count > 0 || m.Body()&LendsToCalls != 0 }
-
-func (m Member) ReturnedChain() iter.Seq[string] {
-	return func(yield func(string) bool) { m.f.nameLists(yield, m.body().chained) }
-}
-
-func (m Member) CallsAnywhere() iter.Seq[string] {
-	return func(yield func(string) bool) { m.f.nameLists(yield, m.body().calls, m.body().lambdaCalls) }
-}
-
-func (m Member) CallsItself() bool {
-	body := m.body()
-	for _, calls := range [...]list{body.calls, body.lambdaCalls, body.parentCalls} {
-		for _, name := range cut(m.f.names(), calls) {
-			if strings.EqualFold(m.f.str(name), m.Name()) {
-				return true
-			}
-		}
-	}
-	return false
-}
-
-func (m Member) WritesAnywhere() iter.Seq[string] {
-	return func(yield func(string) bool) { m.f.nameLists(yield, m.body().writes, m.body().lambdaWrites) }
-}
+func (m Member) Stated() StatedFlags               { return m.r().stated }
 
 func (m Member) Span() ast.Span             { return m.r().span }
 func (m Member) NameSpan() ast.Span         { return m.r().nameSpan }
@@ -639,13 +595,6 @@ func (m Member) GlobalReturn() types.Type   { return m.f.typ(m.signature().globa
 func (m Member) Throws() iter.Seq[types.Type] { return m.Code().Throws() }
 
 func (m Member) Code() Code { return Code{Member: m} }
-
-func (m Member) body() *bodyRecord {
-	if i := m.r().body; i > 0 {
-		return &m.f.bodies[i-1]
-	}
-	return &noBody
-}
 
 func (m Member) signature() signatureRecord {
 	if i := m.r().signature; i > 0 {

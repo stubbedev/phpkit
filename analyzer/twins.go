@@ -168,7 +168,7 @@ func (a *Analyzer) twinsOf(users []codex.Class, decl symbols.ClassDecl) []twin {
 		}
 		at := slices.IndexFunc(groups, func(g *twinGroup) bool {
 			first := g.classes[0]
-			return codex.Twins(first.Decl(), user.Decl(), func(x, y codex.Member) bool { return a.reachAlike(first, x, user, y) })
+			return codex.Twins(first.Decl(), user.Decl(), a, func(x, y codex.Member) bool { return a.reachAlike(first, x, user, y) })
 		})
 		if at < 0 {
 			at = len(groups)

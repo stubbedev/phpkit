@@ -45,7 +45,7 @@ type Session struct {
 	at       map[string]uint32
 	files    []file
 	free     []uint32
-	asked    asked
+	asked    askedFor
 	pool     *analyzers
 }
 

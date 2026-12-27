@@ -67,6 +67,7 @@ type layout struct {
 	ids         uint32
 	signatures  uint32
 	bodies      uint32
+	bodyNames   uint32
 	text        uint32
 	strictTypes uint32
 	fnAliases   uint32
@@ -78,7 +79,6 @@ type header struct {
 	cache.Header
 	layout
 	body uint32
-	_    uint32
 	path uint64
 	sum  uint32
 	_    uint32
@@ -111,6 +111,7 @@ func layoutOf(r *records, text int, arena *types.Arena) layout {
 		ids:         uint32(len(r.ids)),
 		signatures:  uint32(len(r.signatures)),
 		bodies:      uint32(len(r.bodies)),
+		bodyNames:   uint32(len(r.bodyNames)),
 		text:        uint32(text),
 		strictTypes: strictTypesWord(r.strictTypes),
 		fnAliases:   uint32(len(r.fnAliases)),
@@ -131,7 +132,7 @@ func (l layout) size() int {
 		packed.Size[templateRecord](l.templates) + packed.Size[inheritRecord](l.inherits) + packed.Size[aliasRecord](l.aliases) +
 		packed.Size[adaptationRecord](l.adaptations) + packed.Size[attributeRecord](l.attributes) + packed.Size[assertRecord](l.asserts) + packed.Size[memberRecord](l.functions) +
 		packed.Size[constantRecord](l.constants) + packed.Size[issueRecord](l.issues) + packed.Size[text](l.names) + packed.Size[handedRecord](l.handed) +
-		packed.Size[types.ID](l.ids) + packed.Size[signatureRecord](l.signatures) + packed.Size[bodyRecord](l.bodies) + packed.Size[functionAliasRecord](l.fnAliases) + l.arena.WordSize() + int(l.text) + int(l.arena.Text)
+		packed.Size[types.ID](l.ids) + packed.Size[signatureRecord](l.signatures) + packed.Size[bodyRecord](l.bodies) + packed.Size[bodyName](l.bodyNames) + packed.Size[functionAliasRecord](l.fnAliases) + l.arena.WordSize() + int(l.text) + int(l.arena.Text)
 }
 
 func pack(r *records, text []byte, arena *types.Arena, body []byte) {
@@ -142,7 +143,7 @@ func pack(r *records, text []byte, arena *types.Arena, body []byte) {
 		memory.BorrowBytes(r.signatures), memory.BorrowBytes(r.bodies), memory.BorrowBytes(r.templates),
 		memory.BorrowBytes(r.inherits), memory.BorrowBytes(r.aliases), memory.BorrowBytes(r.adaptations), memory.BorrowBytes(r.attributes), memory.BorrowBytes(r.asserts),
 		memory.BorrowBytes(r.constants), memory.BorrowBytes(r.issues), memory.BorrowBytes(r.names), memory.BorrowBytes(r.handed),
-		memory.BorrowBytes(r.ids), memory.BorrowBytes(r.fnAliases), nodes, lists, text, arenaText,
+		memory.BorrowBytes(r.ids), memory.BorrowBytes(r.bodyNames), memory.BorrowBytes(r.fnAliases), nodes, lists, text, arenaText,
 	} {
 		at += copy(body[at:], s)
 	}
@@ -170,6 +171,7 @@ func unpack(l layout, body []byte, path string, version token.Version, mode lexe
 		names:       sectionAt[text](&at, l.names),
 		handed:      sectionAt[handedRecord](&at, l.handed),
 		ids:         sectionAt[types.ID](&at, l.ids),
+		bodyNames:   sectionAt[bodyName](&at, l.bodyNames),
 		fnAliases:   sectionAt[functionAliasRecord](&at, l.fnAliases),
 	}
 	rest = body[at:]

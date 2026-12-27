@@ -99,28 +99,29 @@ func (a *Analyzer) useOf(class codex.Class, look codex.Lookup, ask useAsk) int {
 	}
 	at, depth := len(w.found), len(w.walking)
 	w.places[key], w.found, w.walking = at, append(w.found, methodUse{}), append(w.walking, at)
-	own, calls := methodUse{lowest: depth}, m.Calls()
+	own, body := methodUse{lowest: depth}, m.Body(a)
+	calls := body.Calls()
 	switch ask.kind {
 	case propertiesWritten:
-		own.lends = m.LendsProperties()
-		own.bodyWrites(class, look, func(k codex.Class, method codex.Lookup) calleeWrites {
+		own.lends = body.LendsProperties()
+		own.bodyWrites(a, class, look, func(k codex.Class, method codex.Lookup) calleeWrites {
 			if ask.in != nil && method.Member().File() != ask.in {
 				return calleeWrites{unnamed: true}
 			}
 			return a.calleeWritesOf(k, method)
 		})
-		own.escapes = own.escapes || m.Body()&codex.RunsOutside != 0
+		own.escapes = own.escapes || body.Flags()&codex.RunsOutside != 0
 	case propertiesRead:
 		own.lends = true
 		own.ownUse = a.bodyReads(class, look)
 	case onlyReading:
-		own.unknown, own.bodies = m.Body()&codex.OnlyReads == 0, m.Body()
+		own.unknown, own.bodies = body.Flags()&codex.OnlyReads == 0, body.Flags()
 	case propertiesAssigned:
-		calls = m.CallsAnywhere()
-		own.lends = m.LendsProperties()
-		own.bodyWrites(class, look, a.calleeWritesOf)
-		own.properties = addNames(own.properties, m.LambdaWrites())
-		own.unknown = own.unknown || m.Body()&codex.WritesUnnamed != 0
+		calls = body.CallsAnywhere()
+		own.lends = body.LendsProperties()
+		own.bodyWrites(a, class, look, a.calleeWritesOf)
+		own.properties = addNames(own.properties, body.LambdaWrites())
+		own.unknown = own.unknown || body.Flags()&codex.WritesUnnamed != 0
 	}
 	w.found[at] = own
 	for name := range calls {
@@ -161,7 +162,7 @@ func (a *Analyzer) useOf(class codex.Class, look codex.Lookup, ask useAsk) int {
 // object in a way that does not name them.
 func (a *Analyzer) bodyReads(class codex.Class, look codex.Lookup) ownUse {
 	m := look.Member()
-	if m.Body()&codex.WritesUnnamed != 0 || !a.followable(m.File()) {
+	if m.Body(a).Flags()&codex.WritesUnnamed != 0 || !a.followable(m.File()) {
 		return ownUse{unknown: true}
 	}
 	site, ok := a.methodSite(class, look)
@@ -188,7 +189,7 @@ func (a *Analyzer) bodyReads(class codex.Class, look codex.Lookup) ownUse {
 // storedIn tells whether reading the property runs no code.
 func storedIn(class codex.Class, property string) bool {
 	look, ok := class.Property(property)
-	return ok && look.Member().Body()&codex.HookedProperty == 0
+	return ok && look.Member().Stated()&codex.HookedProperty == 0
 }
 
 // readsAny tells whether a method is known to read one of the properties.

@@ -2550,7 +2550,7 @@ func (a *Analyzer) invokeFunction(fn codex.Member, params []parameter, args []ar
 
 func (a *Analyzer) functionCalled(fn codex.Member, params []parameter, args []argument, at ast.Span) Call {
 	a.noteCallee(Callee{Name: fn.Name()})
-	c := callee{subject: subject{name: fn.Name()}, params: params, returns: a.returnedBy(declared{member: fn, kind: FunctionCall, ok: true}), member: fn, extra: fn.Body()&codex.ReadsArguments != 0}
+	c := callee{subject: subject{name: fn.Name()}, params: params, returns: a.returnedBy(declared{member: fn, kind: FunctionCall, ok: true}), member: fn, extra: fn.Stated()&codex.ReadsArguments != 0}
 	defer a.dropBinds(len(a.keptBinds))
 	t, binds := a.invoke(c, args, at)
 	call := Call{Kind: FunctionCall, Callee: Callee{Name: fn.Name()}, Returns: t}
@@ -3637,7 +3637,7 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool
 			if on.certain {
 				a.setterCalled(on.object, d, args, s)
 			}
-			a.fluent = fluentReturned(m.Expr(), on, called, t)
+			a.fluent = a.fluentReturned(m.Expr(), on, called, t)
 		}
 	}
 	return a.recalled(m.Expr(), d, t, s)
@@ -4377,7 +4377,7 @@ func (a *Analyzer) callLookup(d declared, args []argument) types.Type {
 	a.inferredCalled(look, params, args, at)
 	c := callee{
 		subject: subject{class: k.Name(), name: look.Name()}, params: params, returns: a.returnedBy(d), member: look.Member(),
-		receiver: receiver, class: k, extra: look.Member().Body()&codex.ReadsArguments != 0,
+		receiver: receiver, class: k, extra: look.Member().Stated()&codex.ReadsArguments != 0,
 	}
 	defer a.dropBinds(len(a.keptBinds))
 	t, binds := a.invoke(c, args, at)
@@ -4590,7 +4590,7 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 		if a.rec != nil {
 			s.setters = a.settersKept(held, token.TextThis, d)
 			a.setterCalled(token.TextThis, d, args, s)
-			a.fluent = fluentReturned(c.Expr(), fluentCall{object: token.TextThis, certain: true}, d, t)
+			a.fluent = a.fluentReturned(c.Expr(), fluentCall{object: token.TextThis, certain: true}, d, t)
 		}
 	}
 	t = a.recalled(c.Expr(), d, t, s)

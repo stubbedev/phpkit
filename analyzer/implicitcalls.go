@@ -120,7 +120,7 @@ func (a *Analyzer) implicitlyWrites(d declared) {
 		a.ranImplicitly = a.ranImplicitly || !a.keepsState(d, nil)
 		return
 	}
-	if d.member.Body()&codex.OnlyReads != 0 || a.cb.Builtin(d.member.File()) {
+	if d.member.Body(a).Flags()&codex.OnlyReads != 0 || a.cb.Builtin(d.member.File()) {
 		return
 	}
 	var own ownUse
@@ -403,7 +403,7 @@ func (a *Analyzer) reachesObject(t types.Type) bool {
 // hookWrites notes that a hook of a property runs that may change what is known of
 // others. The hook runs for nothing but the property it belongs to.
 func (a *Analyzer) hookWrites(d declared, hook hookKind) {
-	if d.member.Body()&hook.declared == 0 || a.fn.hooked == d.member.Name() {
+	if d.member.Stated()&hook.declared == 0 || a.fn.hooked == d.member.Name() {
 		return
 	}
 	ran := a.hookRan(hook.of(d.member))

@@ -50,6 +50,10 @@ func TestBodies(t *testing.T) {
 	}
 }
 
+type anyone struct{}
+
+func (anyone) ReadsBodies(*codex.File) {}
+
 func describeBodies(f *codex.File) description {
 	var d description
 	if moved := slices.Collect(f.MovedNames()); len(moved) > 0 {
@@ -58,7 +62,7 @@ func describeBodies(f *codex.File) description {
 	for c := range f.Classes() {
 		var named []string
 		for m := range c.Members() {
-			if m.Body()&codex.NamedByMoved != 0 {
+			if m.Stated()&codex.NamedByMoved != 0 {
 				named = append(named, m.Name())
 			}
 		}
@@ -70,31 +74,32 @@ func describeBodies(f *codex.File) description {
 				continue
 			}
 			d.add(lineBody, c.Name(), m.Name())
+			body := m.Body(anyone{})
 			for _, list := range [...]struct {
 				label string
 				names iter.Seq[string]
-			}{{bodyWrites, m.Writes()}, {bodyCalls, m.Calls()}, {lambdaWrites, m.LambdaWrites()}, {lambdaCalls, m.LambdaCalls()}, {parentCalls, m.ParentCalls()}, {bodyLends, m.Lends()}} {
+			}{{bodyWrites, body.Writes()}, {bodyCalls, body.Calls()}, {lambdaWrites, body.LambdaWrites()}, {lambdaCalls, body.LambdaCalls()}, {parentCalls, body.ParentCalls()}, {bodyLends, body.Lends()}} {
 				d.add(lineNames, list.label, slices.Collect(list.names))
 			}
-			if m.Body()&codex.WritesUnnamed != 0 {
+			if body.Flags()&codex.WritesUnnamed != 0 {
 				d.add(lineUnnamed)
 			}
-			if m.Body()&codex.ReturnsThis != 0 {
+			if body.Flags()&codex.ReturnsThis != 0 {
 				d.add(lineFluent)
 			}
-			if m.Body()&codex.ReturnsProperty != 0 {
+			if body.Flags()&codex.ReturnsProperty != 0 {
 				d.add(lineGetter)
 			}
-			if chained := slices.Collect(m.ReturnedChain()); len(chained) > 0 {
+			if chained := slices.Collect(body.ReturnedChain()); len(chained) > 0 {
 				d.add(lineChained, chained)
 			}
-			for stored := range m.Stores() {
+			for stored := range body.Stores() {
 				d.add(lineStored, stored.Param, stored.Property)
 			}
-			for passed := range m.Passes() {
+			for passed := range body.Passes() {
 				d.add(linePassed, passed.Param, passed.Arg, passed.Method)
 			}
-			for passed := range m.ParentPasses() {
+			for passed := range body.ParentPasses() {
 				d.add(lineParent, passed.Param, passed.Arg, passed.Method)
 			}
 		}

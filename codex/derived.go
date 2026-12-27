@@ -6,6 +6,7 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 )
@@ -16,6 +17,7 @@ type derived struct {
 	lock     sync.Mutex
 	held     map[any]any
 	extended map[string]bool
+	read     map[string]struct{}
 }
 
 func (d *derived) forget() {
@@ -65,6 +67,24 @@ type renaming struct{ method, alias string }
 // mover is the only class of which moved code names a member that the class has
 // itself, or none when there are others.
 type mover struct{ class string }
+
+// ReadsBodies makes the codebase the codex.BodyReader for who cannot tell for which file
+// it reads. BodiesRead then tells it of the file for good.
+func (c *Codebase) ReadsBodies(of *File) {
+	c.derived.lock.Lock()
+	defer c.derived.lock.Unlock()
+	if c.derived.read == nil {
+		c.derived.read = map[string]struct{}{}
+	}
+	c.derived.read[hostfs.Key(of.Path())] = struct{}{}
+}
+
+func (c *Codebase) BodiesRead(path string) bool {
+	c.derived.lock.Lock()
+	defer c.derived.lock.Unlock()
+	_, read := c.derived.read[hostfs.Key(path)]
+	return read
+}
 
 type memberNamesKey struct{}
 
@@ -130,7 +150,7 @@ func (n *memberNames) addMovers(f *File) {
 			by.class = class.Name()
 		}
 		for m := range class.Members() {
-			if m.Body()&NamedByMoved == 0 {
+			if m.Stated()&NamedByMoved == 0 {
 				continue
 			}
 			name := token.ToLowerASCII(m.Name())

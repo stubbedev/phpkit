@@ -183,7 +183,7 @@ func (s *scanner) release() {
 		classes: s.f.classes[:0], members: s.f.members[:0], params: s.f.params[:0], templates: s.f.templates[:0],
 		inherits: s.f.inherits[:0], aliases: s.f.aliases[:0], adaptations: s.f.adaptations[:0], attributes: s.f.attributes[:0], asserts: s.f.asserts[:0],
 		functions: s.f.functions[:0], constants: s.f.constants[:0], issues: s.f.issues[:0], names: s.f.names[:0], handed: s.f.handed[:0], ids: s.f.ids[:0],
-		signatures: s.f.signatures[:0], bodies: s.f.bodies[:0], fnAliases: s.f.fnAliases[:0],
+		signatures: s.f.signatures[:0], bodies: s.f.bodies[:0], bodyNames: s.f.bodyNames[:0], fnAliases: s.f.fnAliases[:0],
 	}
 	s.text = s.text[:0]
 	s.moving = moving{classes: s.moving.classes[:0], named: s.moving.named[:0]}
@@ -391,8 +391,9 @@ func (s *scanner) holdsThis(id ast.NodeID) bool {
 	return false
 }
 
-func (s *scanner) body(body ast.Block) (bodyRecord, BodyFlags) {
+func (s *scanner) body(body ast.Block) (bodyRecord, BodyFlags, StatedFlags) {
 	var flags BodyFlags
+	var stated StatedFlags
 	s.written, s.beneath, s.called, s.lambdaWrites, s.lambdaCalled, s.parentCalled, s.lent = s.written[:0], s.beneath[:0], s.called[:0], s.lambdaWrites[:0], s.lambdaCalled[:0], s.parentCalled[:0], s.lent[:0]
 	addText := func(to []text, t text) []text {
 		if slices.Contains(to, t) {
@@ -496,7 +497,7 @@ func (s *scanner) body(body ast.Block) (bodyRecord, BodyFlags) {
 			case ast.KindCall:
 				flags |= RunsOutside
 				if fetch, ok := ast.As[ast.ConstFetch](ast.Narrow[ast.Call](n).Callee()); ok && readsArguments(fetch.Name().Span().Text(s.src)) {
-					flags |= ReadsArguments
+					stated |= ReadsArguments
 				}
 			case ast.KindNew:
 				flags |= RunsOutside
@@ -529,16 +530,18 @@ func (s *scanner) body(body ast.Block) (bodyRecord, BodyFlags) {
 		flags |= ReturnsThis
 	}
 	kept := func(names []text) list {
-		first := len(s.f.names)
-		s.f.names = append(s.f.names, names...)
-		return s.since(first, len(s.f.names))
+		first := len(s.f.bodyNames)
+		for _, name := range names {
+			s.f.bodyNames = append(s.f.bodyNames, bodyName(name))
+		}
+		return s.since(first, len(s.f.bodyNames))
 	}
 	replaced := len(s.written)
 	for _, property := range s.beneath {
 		s.written = addText(s.written, property)
 	}
 	writes := kept(s.written)
-	return bodyRecord{writes: writes, replaces: s.since(int(writes.first), int(writes.first)+replaced), calls: kept(s.called), lambdaWrites: kept(s.lambdaWrites), lambdaCalls: kept(s.lambdaCalled), parentCalls: kept(s.parentCalled), lent: kept(s.lent)}, flags
+	return bodyRecord{writes: writes, replaces: s.since(int(writes.first), int(writes.first)+replaced), calls: kept(s.called), lambdaWrites: kept(s.lambdaWrites), lambdaCalls: kept(s.lambdaCalled), parentCalls: kept(s.parentCalled), lent: kept(s.lent)}, flags, stated
 }
 
 func (s *scanner) returnsProperty(body ast.Block) bool {
@@ -571,12 +574,12 @@ func (s *scanner) alwaysCallsThis(body ast.Block) bool {
 	return found
 }
 
-func (s *scanner) keepBody(b bodyRecord) uint32 {
+func (s *scanner) keepBody(b bodyRecord) bodyPlace {
 	if b == noBody {
 		return 0
 	}
 	s.f.bodies = append(s.f.bodies, b)
-	return uint32(len(s.f.bodies))
+	return bodyPlace(len(s.f.bodies))
 }
 
 type chainedReturn struct {
@@ -629,11 +632,11 @@ func (s *scanner) returnsThisThrough(members []memberRecord, first int, final bo
 		if c.returnsThis {
 			continue
 		}
-		start := len(s.f.names)
+		start := len(s.f.bodyNames)
 		for _, name := range cut(s.chainedCalls, c.calls) {
-			s.f.names = append(s.f.names, s.intern(name))
+			s.f.bodyNames = append(s.f.bodyNames, bodyName(s.intern(name)))
 		}
-		m, chained := &members[c.member-first], s.since(start, len(s.f.names))
+		m, chained := &members[c.member-first], s.since(start, len(s.f.bodyNames))
 		if m.body == 0 {
 			m.body = s.keepBody(bodyRecord{chained: chained})
 			continue
@@ -1008,10 +1011,10 @@ func (s *scanner) callable(sig signature) memberRecord {
 	r.docFlags |= flags | Commented
 	r.flags |= positional(doc)
 	for range doc.TagsOf(phpdoc.TagWeaklyPure) {
-		r.bodyFlags |= WeaklyPure
+		r.stated |= WeaklyPure
 	}
 	for range doc.TagsOf(phpdoc.TagWritesThis) {
-		r.bodyFlags |= StatesWritingThis
+		r.stated |= StatesWritingThis
 	}
 	if t, ok := BestTag(doc, phpdoc.TagReturn, s.src, AnyName); ok {
 		r.docType = s.docType(t.Type)
@@ -1037,17 +1040,17 @@ func (s *scanner) method(m ast.Method) {
 		params: m.Params(), returns: m.ReturnType(), byRef: m.ByRef(),
 	})
 	r.span = m.Span()
-	body, bodyFlags := s.body(m.Body())
+	body, bodyFlags, stated := s.body(m.Body())
 	body.handed = s.handed(m, bodyFlags)
 	s.keptReferences(m.Params(), s.f.params[r.params.first:], m.Body())
-	s.calledParams(m.Params(), s.f.params[r.params.first:], m.Body(), bodyFlags)
+	s.calledParams(m.Params(), s.f.params[r.params.first:], m.Body(), stated)
 	if m.Params().Len() == 0 && s.returnsProperty(m.Body()) {
 		bodyFlags |= ReturnsProperty
 	}
 	if strings.EqualFold(name, token.TextConstructor) && s.alwaysCallsThis(m.Body()) {
 		bodyFlags |= AlwaysCallsThis
 	}
-	r.body, r.bodyFlags = s.keepBody(body), r.bodyFlags|bodyFlags
+	r.body, r.bodyFlags, r.stated = s.keepBody(body), bodyFlags, r.stated|stated
 	if len(s.chained) > 0 {
 		s.chainedBy = append(s.chainedBy, chainedReturn{member: len(s.f.members), calls: s.since(len(s.chainedCalls), len(s.chainedCalls)+len(s.chained))})
 		s.chainedCalls, s.chained = append(s.chainedCalls, s.chained...), s.chained[:0]
@@ -1075,7 +1078,7 @@ func (s *scanner) promoted(p ast.Param, param *paramRecord) {
 	r := memberRecord{
 		kind: symbols.Property, name: param.name, span: p.Span(), nameSpan: p.Var().Span(),
 		native: param.native, docType: param.docType, value: param.def,
-		visibility: vis, setVisibility: set, flags: flags | symbols.Promoted, bodyFlags: s.hooks(p.Hooks()),
+		visibility: vis, setVisibility: set, flags: flags | symbols.Promoted, stated: s.hooks(p.Hooks()),
 		attributes: s.attributes(p.Attrs()), signature: s.hookThrows(p.Hooks()),
 	}
 	if p.Hooks().Len() > 0 {
@@ -1098,10 +1101,10 @@ func (s *scanner) function(f ast.FunctionDecl) {
 	name := names.NameOf(s.names, f.Name(), s.src)
 	r := s.callable(signature{name: f.Name(), owner: templateOwner{member: name}, doc: f.Doc(), attrs: f.Attrs(), params: f.Params(), returns: f.ReturnType(), byRef: f.ByRef()})
 	r.name, r.span = s.intern(name), f.Span()
-	body, flags := s.body(f.Body())
+	body, flags, stated := s.body(f.Body())
 	s.keptReferences(f.Params(), s.f.params[r.params.first:], f.Body())
-	s.calledParams(f.Params(), s.f.params[r.params.first:], f.Body(), flags)
-	r.body, r.bodyFlags = s.keepBody(body), r.bodyFlags|flags
+	s.calledParams(f.Params(), s.f.params[r.params.first:], f.Body(), stated)
+	r.body, r.bodyFlags, r.stated = s.keepBody(body), flags, r.stated|stated
 	s.f.functions = append(s.f.functions, r)
 	s.scope.fnTemplates = s.scope.fnTemplates[:0]
 }
@@ -1160,7 +1163,7 @@ func (s *scanner) property(p ast.Property) {
 		s.f.members = append(s.f.members, memberRecord{
 			kind: symbols.Property, name: s.intern(name),
 			span: p.Span(), nameSpan: item.Var().Span(), native: native, docType: docType, value: s.value(item.Default()),
-			visibility: vis, setVisibility: set, flags: flags | s.hookedAccess(p.Hooks(), name), docFlags: docs, bodyFlags: hooks, attributes: attributes, params: setParam, signature: throws,
+			visibility: vis, setVisibility: set, flags: flags | s.hookedAccess(p.Hooks(), name), docFlags: docs, stated: hooks, attributes: attributes, params: setParam, signature: throws,
 		})
 	}
 }
@@ -1207,8 +1210,8 @@ func (s *scanner) hookedAccess(hooks ast.Nodes[ast.PropertyHook], property strin
 	return access
 }
 
-func (s *scanner) hooks(hooks ast.Nodes[ast.PropertyHook]) BodyFlags {
-	var flags BodyFlags
+func (s *scanner) hooks(hooks ast.Nodes[ast.PropertyHook]) StatedFlags {
+	var flags StatedFlags
 	if hooks.Len() > 0 {
 		flags |= HookedProperty
 	}
@@ -1248,7 +1251,7 @@ func (s *scanner) signed(d signatureRecord) uint32 {
 	return uint32(len(s.f.signatures))
 }
 
-func (s *scanner) hookFlags(h ast.PropertyHook, get bool) BodyFlags {
+func (s *scanner) hookFlags(h ast.PropertyHook, get bool) StatedFlags {
 	flags, final, abstract := SetHook, FinalSetHook, AbstractSetHook
 	if get {
 		flags, final, abstract = GetHook, FinalGetHook, AbstractGetHook

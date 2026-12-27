@@ -658,7 +658,7 @@ func (a *Analyzer) objectHolder(e ast.Expr, s *scope) (objectHolder, bool) {
 		a.quiet--
 		if a.allProperties(holder, name, func(m codex.Member) bool { return m.Origin() == codex.Declared }) {
 			held.key = s.arena.Text(held.key, pathSeparator, name)
-			held.hooked = held.hooked || !a.allProperties(holder, name, func(m codex.Member) bool { return m.Body()&(codex.GetHook|codex.SetHook) == 0 })
+			held.hooked = held.hooked || !a.allProperties(holder, name, func(m codex.Member) bool { return m.Stated()&(codex.GetHook|codex.SetHook) == 0 })
 			return held, true
 		}
 	case ast.KindStaticPropertyFetch:

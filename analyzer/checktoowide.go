@@ -226,7 +226,7 @@ func (a *Analyzer) traitsWrite(decl codex.ClassLike, property string) bool {
 			return true
 		}
 		for m := range trait.Decl().Members() {
-			for written := range m.WritesAnywhere() {
+			for written := range m.Body(a).WritesAnywhere() {
 				if written == property {
 					return true
 				}

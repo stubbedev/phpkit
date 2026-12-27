@@ -326,7 +326,7 @@ func TestLoadIsAskedOnceForAFile(t *testing.T) {
 		return load(path)
 	}
 	told := map[string]bool{}
-	cfg.Asked = func(by, of string) { told[by] = told[by] || of == trait }
+	cfg.Asked = func(by, of string, _ analyzer.Ask) { told[by] = told[by] || of == trait }
 	a := analyzer.New(cb, cfg)
 	for range 2 {
 		loads = 0

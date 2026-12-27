@@ -280,7 +280,7 @@ func (r *classReader) collect() {
 		}
 		switch m.Kind() {
 		case symbols.Property:
-			if m.Flags()&(symbols.Promoted|symbols.Abstract) == 0 && m.Body()&codex.HookedProperty == 0 && a.memberType(look).IsNil() {
+			if m.Flags()&(symbols.Promoted|symbols.Abstract) == 0 && m.Stated()&codex.HookedProperty == 0 && a.memberType(look).IsNil() {
 				r.add(m, false, nil)
 			}
 		case symbols.Method:
