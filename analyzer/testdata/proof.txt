@@ -1722,6 +1722,7 @@ refusedvalues.php:22:73 uncaught-error ValueError can be thrown here, and nothin
 refusedvalues.php:23:42 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 rememberedmembers.php:20:13 unproven-call nothing shows that Closure accepts these arguments
 rememberedmembers.php:33:18 redundant-condition $a->kept === 1 is always true
+rememberedmembers.php:48:5 possibly-invalid-return-statement Proof\RememberedMembers\copied returns int|null, declared int
 repeatedconstants.php:7:19 refused-by-php constant IN_ONE is already defined, so PHP warns and keeps its first value
 repeatedconstants.php:6:7 refused-by-php constant TWICE is already defined, so PHP warns and keeps its first value
 repeatedconstants.php:13:7 refused-by-php constant TWICE is already defined, so PHP warns and keeps its first value

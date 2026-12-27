@@ -35,6 +35,26 @@ function written(Node $a, Node $b): void
     }
 }
 
+final class Edge
+{
+    public ?int $weight = 1;
+    public ?int $length = 1;
+}
+
+function copied(Edge $a, Edge $b): int
+{
+    $weight = $a->weight;
+    $b->weight = null;
+    return $weight === null ? 0 : $a->weight;
+}
+
+function copiedOther(Edge $a, Edge $b): int
+{
+    $length = $a->length;
+    $b->weight = null;
+    return $length === null ? 0 : $a->length;
+}
+
 function called(Node $a, Runs $runs): void
 {
     $one = $a->held === 1;
@@ -52,3 +72,11 @@ $node->held = 1;
 called($node, new Runs(function () use ($node): void {
     $node->held = 2;
 }));
+$edge = new Edge();
+copiedOther($edge, $edge);
+$edge->weight = 1;
+try {
+    copied($edge, $edge);
+} catch (\TypeError) {
+    echo 'returns null';
+}
