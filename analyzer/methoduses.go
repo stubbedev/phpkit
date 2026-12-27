@@ -3,6 +3,7 @@ package analyzer
 import (
 	"iter"
 	"slices"
+	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
@@ -77,7 +78,7 @@ func (a *Analyzer) callsWrite(class codex.Class, calls []ownCall, in *codex.File
 			return
 		}
 		look, ok := runBy(class, call.look)
-		if !ok || !walkable(class, look) {
+		if !ok || !walkable(class, look) && !a.inheritedCode(look) {
 			own.escapes = true
 			continue
 		}
@@ -93,6 +94,26 @@ func methodRun(class codex.Class, name string) (codex.Lookup, bool) {
 		return runBy(class, look)
 	}
 	return class.Method(token.TextCall)
+}
+
+// methodRunFrom gives the method that runs when the body of another calls one of its own
+// object: a private one of the class that declares the body comes first.
+func (a *Analyzer) methodRunFrom(class codex.Class, caller codex.Lookup, name string) (codex.Lookup, bool) {
+	if !ownCode(class, caller) {
+		if declaring, ok := a.cb.Class(caller.Declaring().Name()); ok {
+			if look, ok := declaring.Method(name); ok && look.Visibility() == symbols.Private && ownCode(declaring, look) {
+				return look, true
+			}
+		}
+	}
+	return methodRun(class, name)
+}
+
+// inheritedCode tells whether the body of a method that a class inherits, which cannot
+// write the private properties of that class, is followed to the methods it calls.
+func (a *Analyzer) inheritedCode(look codex.Lookup) bool {
+	m := look.Member()
+	return m.Flags()&symbols.Abstract == 0 && m.Origin() != codex.PseudoMethod && !a.cb.Builtin(m.File()) && a.analysed(m.File().Path())
 }
 
 func runBy(class codex.Class, look codex.Lookup) (codex.Lookup, bool) {
@@ -122,6 +143,11 @@ func (a *Analyzer) useOf(class codex.Class, look codex.Lookup, ask useAsk) int {
 	calls := body.Calls()
 	switch ask.kind {
 	case propertiesWritten:
+		calls = a.callsAndAccesses(class, look, ask.in)
+		if !ownCode(class, look) {
+			own.escapes = true
+			break
+		}
 		own.lends = body.LendsProperties()
 		own.bodyWrites(a, class, look, func(k codex.Class, method codex.Lookup) calleeWrites {
 			if ask.in != nil && method.Member().File() != ask.in {
@@ -130,7 +156,6 @@ func (a *Analyzer) useOf(class codex.Class, look codex.Lookup, ask useAsk) int {
 			return a.calleeWritesOf(k, method)
 		})
 		own.escapes = own.escapes || body.Flags()&codex.RunsOutside != 0
-		calls = a.callsAndAccesses(class, look, ask.in)
 	case propertiesRead:
 		own.lends = true
 		own.ownUse = a.bodyReads(class, look)
@@ -148,11 +173,11 @@ func (a *Analyzer) useOf(class codex.Class, look codex.Lookup, ask useAsk) int {
 		if own.unknown {
 			break
 		}
-		called, ok := methodRun(class, name)
+		called, ok := a.methodRunFrom(class, look, name)
 		if ask.kind == propertiesAssigned && ok && !walkable(class, called) {
 			continue
 		}
-		if !ok || ask.kind != onlyReading && !walkable(class, called) {
+		if !ok || ask.kind != onlyReading && !walkable(class, called) && (ask.kind != propertiesWritten || !a.inheritedCode(called)) {
 			own.escapes, own.unknown = true, ask.kind != propertiesWritten
 			continue
 		}
@@ -185,7 +210,7 @@ func (a *Analyzer) callsAndAccesses(class codex.Class, look codex.Lookup, in *co
 	body := look.Member().Body(a)
 	sets, gets := a.writesThrough(class, token.TextSet), a.writesThrough(class, token.TextGet)
 	var named []string
-	if body.Flags()&codex.CallsNamedClass != 0 && a.mayNameOwnClass(look) && (in == nil || in == look.Member().File()) {
+	if body.Flags()&codex.CallsNamedClass != 0 && a.mayNameOwnClass(class, look) && (in == nil || in == look.Member().File()) {
 		named = a.calleeWritesAnalysed(class, look).named
 	}
 	if !sets && !gets && len(named) == 0 {
@@ -213,8 +238,8 @@ func (a *Analyzer) callsAndAccesses(class codex.Class, look codex.Lookup, in *co
 
 // mayNameOwnClass tells whether a method can name the class of its object other than as
 // the class that declares it.
-func (a *Analyzer) mayNameOwnClass(look codex.Lookup) bool {
-	return look.Declaring().Kind() == symbols.Trait || a.cb.HasAliases()
+func (a *Analyzer) mayNameOwnClass(class codex.Class, look codex.Lookup) bool {
+	return !strings.EqualFold(look.Declaring().Name(), class.Name()) || a.cb.HasAliases()
 }
 
 func (a *Analyzer) writesThrough(class codex.Class, handler string) bool {
