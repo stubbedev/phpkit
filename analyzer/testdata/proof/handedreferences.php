@@ -232,3 +232,49 @@ function eitherWritten(Counter|Native $counter): void
     $count = &$counter->count();
     $count = 'text';
 }
+
+final class Named
+{
+    /** @var string */
+    private $name = '';
+
+    /** @var int|string */
+    private $either = 1;
+
+    public function &name(): string
+    {
+        return $this->name;
+    }
+
+    public function &either(): int|string
+    {
+        return $this->either;
+    }
+
+    public function read(): string
+    {
+        return $this->name;
+    }
+}
+
+function branchWritten(Counter $counter, Named $named, bool $counts): int
+{
+    if ($counts) {
+        $held = &$counter->count();
+    } else {
+        $held = &$named->name();
+    }
+    $held = 'text';
+    return $counter->read();
+}
+
+function branchShared(Counter $counter, Named $named, bool $counts): void
+{
+    if ($counts) {
+        $held = &$counter->count();
+    } else {
+        $held = &$named->either();
+    }
+    $held = 5;
+    $held = 'text';
+}

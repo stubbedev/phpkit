@@ -1103,6 +1103,9 @@ func (a *Analyzer) absorb(dst, src *scope) {
 
 // joinHeld joins what two scopes know of a variable apart from its type.
 func (a *Analyzer) joinHeld(joined, own, other *variable) {
+	if own.path && isHandedKey(own.name) {
+		joined.valued = a.handedJoined(own, other)
+	}
 	if a.keptApart(own, other) {
 		joined.typ = a.arena.Unjoined(joined.typ)
 	}

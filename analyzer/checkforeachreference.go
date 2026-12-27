@@ -21,7 +21,7 @@ func isLinkKey(name string) bool {
 }
 
 func survivesJoin(name string) bool {
-	return isObjectAliasKey(name) || isForeachReferenceKey(name) || isSharedCellKey(name) || isValueStateKey(name) || isKeptKey(name) || strings.HasPrefix(name, reboundKey) || strings.HasPrefix(name, handedKey) || name == createdKey
+	return isObjectAliasKey(name) || isForeachReferenceKey(name) || isSharedCellKey(name) || isValueStateKey(name) || isKeptKey(name) || strings.HasPrefix(name, reboundKey) || isHandedKey(name) || name == createdKey
 }
 
 func (a *Analyzer) foreachReferenceLeft(st ast.Stmt, s *scope) {

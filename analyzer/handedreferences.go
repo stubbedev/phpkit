@@ -160,7 +160,7 @@ func (a *Analyzer) handedReferred(name string, value ast.Expr, s *scope) {
 			slot.native = a.arena.Mixed(types.MixedAny)
 		}
 		if !shared.declared.IsNil() {
-			slot = lentSlot{declared: a.check.Intersect(a.arena, shared.declared, slot.declared), native: a.arena.Union(shared.native, slot.native)}
+			slot = lentSlot{declared: a.sharedDeclared(shared.declared, slot.declared), native: a.arena.Union(shared.native, slot.native)}
 		}
 		shared = slot
 	}
@@ -168,6 +168,25 @@ func (a *Analyzer) handedReferred(name string, value ast.Expr, s *scope) {
 		s.put(variable{name: s.arena.Text(handedKey, name), valued: documented(shared.declared), path: true})
 		s.put(variable{name: s.arena.Text(handedNativeKey, name), valued: documented(shared.native), path: true})
 	}
+}
+
+// sharedDeclared gives what two slots are both meant to hold.
+func (a *Analyzer) sharedDeclared(x, y types.Type) types.Type {
+	if x == y {
+		return x
+	}
+	return a.check.Intersect(a.arena, x, y)
+}
+
+func isHandedKey(name string) bool { return strings.HasPrefix(name, handedKey) }
+
+// handedJoined joins what two branches know of the slot that a variable refers to, as
+// handedReferred does for the slots of one call.
+func (a *Analyzer) handedJoined(own, other *variable) valued {
+	if strings.HasPrefix(own.name, handedNativeKey) {
+		return documented(a.either(own.typ, other.typ))
+	}
+	return documented(a.sharedDeclared(own.typ, other.typ))
 }
 
 // handedWritten reports what a write leaves in the property that a variable refers to.

@@ -611,6 +611,8 @@ handedreferences.php:197:5 unproven-write a write through a reference leaves $si
 handedreferences.php:226:5 unproven-write a write through a reference leaves $count holding 'text', declared int
 handedreferences.php:227:19 kept-reference HandedReferences\Keeper::keep keeps a reference to Shared::count(), which is int, and may write mixed to it
 handedreferences.php:233:5 unproven-write a write through a reference leaves $count holding 'text', declared int
+handedreferences.php:267:5 unproven-write a write through a reference leaves $held holding 'text', declared never
+handedreferences.php:279:5 unproven-write a write through a reference leaves $held holding 'text', declared int
 handedresources.php:10:9 missing-throws-docblock HandedResources\open can throw RuntimeException, which it does not declare
 handedresources.php:45:1 spent-value $h is left holding a resource that may be closed, and whatever reads it next cannot use that
 handedresources.php:51:5 unproven-call nothing shows that fwrite accepts these arguments
