@@ -130,7 +130,7 @@ func (a *Analyzer) useOf(class codex.Class, look codex.Lookup, ask useAsk) int {
 			return a.calleeWritesOf(k, method)
 		})
 		own.escapes = own.escapes || body.Flags()&codex.RunsOutside != 0
-		calls = a.callsAndAccesses(class, look)
+		calls = a.callsAndAccesses(class, look, ask.in)
 	case propertiesRead:
 		own.lends = true
 		own.ownUse = a.bodyReads(class, look)
@@ -178,16 +178,26 @@ func (a *Analyzer) useOf(class codex.Class, look codex.Lookup, ask useAsk) int {
 	return at
 }
 
-// callsAndAccesses names the methods of its own object that a method calls, and __set()
-// and __get() where it writes or may read a property that the class does not declare.
-func (a *Analyzer) callsAndAccesses(class codex.Class, look codex.Lookup) iter.Seq[string] {
+// callsAndAccesses names the methods of its own object that a method calls, also by the
+// name of its class, and __set() and __get() where it writes or may read a property that
+// the class does not declare.
+func (a *Analyzer) callsAndAccesses(class codex.Class, look codex.Lookup, in *codex.File) iter.Seq[string] {
 	body := look.Member().Body(a)
 	sets, gets := a.writesThrough(class, token.TextSet), a.writesThrough(class, token.TextGet)
-	if !sets && !gets {
+	var named []string
+	if body.Flags()&codex.CallsNamedClass != 0 && a.mayNameOwnClass(look) && (in == nil || in == look.Member().File()) {
+		named = a.calleeWritesAnalysed(class, look).named
+	}
+	if !sets && !gets && len(named) == 0 {
 		return body.Calls()
 	}
 	return func(yield func(string) bool) {
 		for name := range body.Calls() {
+			if !yield(name) {
+				return
+			}
+		}
+		for _, name := range named {
 			if !yield(name) {
 				return
 			}
@@ -199,6 +209,12 @@ func (a *Analyzer) callsAndAccesses(class codex.Class, look codex.Lookup) iter.S
 			yield(token.TextGet)
 		}
 	}
+}
+
+// mayNameOwnClass tells whether a method can name the class of its object other than as
+// the class that declares it.
+func (a *Analyzer) mayNameOwnClass(look codex.Lookup) bool {
+	return look.Declaring().Kind() == symbols.Trait
 }
 
 func (a *Analyzer) writesThrough(class codex.Class, handler string) bool {

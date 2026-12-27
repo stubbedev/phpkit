@@ -25479,6 +25479,68 @@ throwingwrites.php:40:9 unreachable-code code after if is unreachable
 44:9 scope $this: $this(LabelledName)
 traitusers.php:10:13 unread-variable variable $extra is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+9:9 UsesTrait::direct() => void
+9:9 enforced UsesTrait::direct()
+9:9 scope $this: $this(TraitWrites\UsesTrait)
+14:9 $this => $this(TraitWrites\UsesTrait)
+14:9 $this->x => int|null
+14:20 null => null
+14:9 $this->x = null => null
+14:9 scope $this: $this(TraitWrites\UsesTrait)
+15:9 UsesTrait::direct() => void
+15:9 enforced UsesTrait::direct()
+15:9 scope $this: $this(TraitWrites\UsesTrait)
+15:9 paths $this->x: null
+17:13 $this => $this(TraitWrites\UsesTrait)
+17:13 $this->x => int|null
+17:13 enforced $this->x
+17:26 null => null
+17:13 $this->x !== null => bool
+18:20 $this => $this(TraitWrites\UsesTrait)
+18:20 $this->x => int
+18:13 scope $this: $this(TraitWrites\UsesTrait)
+18:13 paths $this->x: int
+17:32 scope $this: $this(TraitWrites\UsesTrait)
+17:32 paths $this->x: int
+17:9 scope $this: $this(TraitWrites\UsesTrait)
+21:16 null => null
+21:9 scope $this: $this(TraitWrites\UsesTrait)
+21:9 paths $this->x: null
+33:9 $this => $this(TraitWrites\UsesTrait)
+33:9 $this->x => int|null
+33:20 1 => 1
+33:9 $this->x = 1 => 1
+33:9 scope $this: $this(TraitWrites\UsesTrait)
+38:9 $this => $this(TraitWrites\UsesTrait)
+38:9 $this->x => int|null
+38:20 null => null
+38:9 $this->x = null => null
+38:9 scope $this: $this(TraitWrites\UsesTrait)
+39:9 $this => $this(TraitWrites\UsesTrait)
+39:9 $this->through() => void
+39:9 enforced $this->through()
+39:9 scope $this: $this(TraitWrites\UsesTrait)
+39:9 paths $this->x: null
+41:13 $this => $this(TraitWrites\UsesTrait)
+41:13 $this->x => int|null
+41:13 enforced $this->x
+41:26 null => null
+41:13 $this->x !== null => bool
+42:20 $this => $this(TraitWrites\UsesTrait)
+42:20 $this->x => int
+42:13 scope $this: $this(TraitWrites\UsesTrait)
+42:13 paths $this->x: int
+41:32 scope $this: $this(TraitWrites\UsesTrait)
+41:32 paths $this->x: int
+41:9 scope $this: $this(TraitWrites\UsesTrait)
+45:16 null => null
+45:9 scope $this: $this(TraitWrites\UsesTrait)
+45:9 paths $this->x: null
+50:16 $this => $this(TraitWrites\UsesTrait)
+50:16 $this->named() => int|null
+50:16 enforced $this->named()
+50:9 scope $this: $this(TraitWrites\UsesTrait)
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 7:25 'élan vital über alles' => 'élan vital über alles'
 7:17 ucwords('élan vital über alles') => 'élan Vital über Alles'
 7:5 $accented = ucwords('élan vital über alles') => 'élan Vital über Alles'

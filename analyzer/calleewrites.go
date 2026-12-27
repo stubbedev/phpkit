@@ -28,6 +28,7 @@ type calleeWrites struct {
 	lent     []string
 	unnamed  bool
 	ancestor bool
+	named    []string
 }
 
 func (c calleeWrites) unknown() bool { return c.unnamed || c.ancestor }
@@ -68,6 +69,8 @@ func (a *Analyzer) walkCallees(k codex.Class, look codex.Lookup) calleeWrites {
 	codex.WalkOwnCode(site.body, func(n ast.Node) bool {
 		if call, ok := ast.As[ast.StaticCall](n); ok && a.callsAncestorMethod(site, call) {
 			c.ancestor = true
+		} else if ok && a.callsOwnMethod(site, call) {
+			c.named = addName(c.named, call.Name().Span().Text(site.src.Text))
 		}
 		if !c.unnamed && m.Body(a).LendsProperties() {
 			c.unnamed = !a.lentToCall(site, n, func(property string) { c.lent = addName(c.lent, property) })
@@ -323,6 +326,16 @@ func (a *Analyzer) callsAncestorMethod(site bodySite, call ast.StaticCall) bool 
 	var few [fewTargets]declared
 	targets, found := methodsNamed([]codex.Class{class}, call.Name(), site.src.Text, few[:0])
 	return !found || targets[0].member.Flags()&symbols.Static == 0
+}
+
+// callsOwnMethod tells whether a call that names a class calls a method of the object itself.
+func (a *Analyzer) callsOwnMethod(site bodySite, call ast.StaticCall) bool {
+	class, ok := a.siteClass(site, call.Class())
+	if !ok || call.Name().Kind() != ast.KindIdentifierExpr || !strings.EqualFold(class.Name(), site.class.Name()) {
+		return false
+	}
+	look, declared := class.Method(call.Name().Span().Text(site.src.Text))
+	return !declared || look.Member().Flags()&symbols.Static == 0
 }
 
 func declarationAt[T ast.View[T]](tree *ast.File, at ast.Span) T {
