@@ -814,7 +814,10 @@ class DirectoryIterator extends SplFileInfo implements SeekableIterator
     /** @psalm-capabilities read-props */
     public function current() {}
 
-    /** @psalm-capabilities read-props */
+    /**
+     * @return int|string
+     * @psalm-capabilities read-props
+     */
     public function key() {}
 
     /** @psalm-capabilities read-props */
@@ -841,7 +844,10 @@ class FilesystemIterator extends DirectoryIterator
     /** @psalm-capabilities read-props */
     public function current() {}
 
-    /** @psalm-capabilities read-props */
+    /**
+     * @return string
+     * @psalm-capabilities read-props
+     */
     public function key() {}
 
     /** @psalm-capabilities read-props */
@@ -1006,6 +1012,11 @@ class EventHttpRequest
     public function getUri() {}
 }
 
+class IntlBreakIterator
+{
+    public function getPartsIterator(int $type = IntlPartsIterator::KEY_SEQUENTIAL) {}
+}
+
 class IntlIterator implements Iterator
 {
     /** @return int */
@@ -1079,6 +1090,30 @@ class Imagick
 {
     /** @return string|false */
     public function getFont() {}
+
+    /** @return array{x: float, y: float, z: float} */
+    public function getImageBluePrimary() {}
+
+    /** @return array<int, array{mean: float, minima: float, maxima: float, standardDeviation: float, depth: int}> */
+    public function getImageChannelStatistics() {}
+
+    /** @return array{x: float, y: float, z: float} */
+    public function getImageGreenPrimary() {}
+
+    /** @return string|false */
+    public function getImageProperty() {}
+
+    /** @return array{x: float, y: float, z: float} */
+    public function getImageRedPrimary() {}
+
+    /** @return array{x: float, y: float, z: float} */
+    public function getImageWhitePoint() {}
+
+    /** @return array{imageName: string, mimetype: string, format: string, units: string, colorSpace: string, type: string, compression: string, fileSize: string, geometry: array{width: int<0, max>, height: int<0, max>}, resolution: array{x: float, y: float}, signature: string, rawOutput?: string} */
+    public function identifyImage() {}
+
+    /** @return Imagick */
+    public function previewImages() {}
 
     /** @return array{quantumDepthLong: int<0, max>, quantumDepthString: non-falsy-string} */
     public static function getQuantumDepth() {}

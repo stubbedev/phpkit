@@ -2719,6 +2719,24 @@ class GMP
     public function __construct($num, $base) {}
 }
 
+class IntlBreakIterator
+{
+    /** @param int<-2147483648, 2147483647> $offset */
+    public function following($offset) {}
+
+    /** @param 0|1|2 $type */
+    public function getPartsIterator($type) {}
+
+    /** @param int<-2147483648, 2147483647> $offset */
+    public function isBoundary($offset) {}
+
+    /** @param int<-2147483648, 2147483647>|null $offset */
+    public function next($offset) {}
+
+    /** @param int<-2147483648, 2147483647> $offset */
+    public function preceding($offset) {}
+}
+
 class IntlCalendar
 {
     /**
@@ -4206,6 +4224,27 @@ class PDO
      * @throws \ErrorException
      */
     public function sqliteCreateCollation($name, $callback) {}
+
+    /** @param non-empty-string $statement */
+    public function exec($statement) {}
+
+    /** @param non-empty-string $query */
+    public function prepare($query, $options) {}
+
+    /** @param non-empty-string $query */
+    public function query($query, $fetchMode, ...$fetchModeArgs) {}
+
+    /**
+     * @throws \TypeError
+     * @throws \ValueError
+     */
+    public function setAttribute($attribute, $value) {}
+}
+
+class UConverter
+{
+    /** @param int<0, 5> $reason */
+    public function reasonText($reason) {}
 }
 
 class ResourceBundle
@@ -5316,6 +5355,9 @@ class Sqlite
      * @throws \ErrorException
      */
     public function setAuthorizer($callback) {}
+
+    /** @throws \ErrorException */
+    public function openBlob($table, $column, $rowid, $dbname, $flags) {}
 }
 
 }
