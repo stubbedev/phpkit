@@ -1387,6 +1387,9 @@ func getClass(c Call) (types.Type, bool) {
 	if object.IsNil() {
 		return types.Type{}, false
 	}
+	if object.Kind() == types.KindNever {
+		return object, true
+	}
 	if inTrait && a.anyOf(object, isThisType) {
 		return ar.ClassString(types.AnyClass, types.Type{}), true
 	}
