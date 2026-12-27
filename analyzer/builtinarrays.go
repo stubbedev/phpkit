@@ -81,7 +81,7 @@ func (c Call) arrayAt(i int) (arrayArg, bool) {
 	t, ok := c.arg(i)
 	switch {
 	case !ok:
-	case c.from.infersFromValidParts():
+	case c.from.infersAsPsalm():
 		t = c.from.filter(t, isArray)
 	case c.from.infersUndeclared() && c.from.cb.Version() >= token.PHP80:
 		t = c.from.withoutScalars(t)
@@ -832,7 +832,7 @@ func (c Call) partlyRead(t, missing types.Type) (types.Type, bool) {
 		return missing, true
 	case !c.from.allOf(t, func(atom types.Type) bool { return isArray(atom) || scalarOrNull(atom) }):
 		return types.Type{}, false
-	case t.Benevolent() || c.from.infersFromValidParts():
+	case t.Benevolent() || c.from.infersAsPsalm():
 		return c.from.filter(t, isArray), true
 	}
 	return c.Arena.UnresolvedMixed(), true
@@ -854,7 +854,7 @@ func (r edgeRead) returns(c Call) (types.Type, bool) {
 			return read, ok
 		}
 		t = read
-		nonEmpty = c.from.infersFromValidParts() && c.from.allOf(t, types.Type.NonEmpty)
+		nonEmpty = c.from.infersAsPsalm() && c.from.allOf(t, types.Type.NonEmpty)
 	}
 	if t.Kind() == types.KindShape && t.Len() == 0 {
 		return missing, true
@@ -987,7 +987,7 @@ func arraySize(c Call) (types.Type, bool) {
 	if !c.from.allOf(t, isArray) {
 		countable := ar.Union(ar.MixedArray(types.MaybeEmpty), ar.Named(token.TextCountable, types.Exact))
 		uncountable := func(atom types.Type) bool { return c.from.relation(atom, countable) == types.AlwaysFalsy }
-		return ar.Mixed(types.MixedAny), !c.from.infersFromValidParts() && len(c.Args) == 1 && c.from.anyOf(t, uncountable)
+		return ar.Mixed(types.MixedAny), !c.from.infersAsPsalm() && len(c.Args) == 1 && c.from.anyOf(t, uncountable)
 	}
 	if !c.countsTopLevel(t) {
 		if c.from.allOf(t, types.Type.NonEmpty) {

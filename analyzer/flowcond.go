@@ -138,7 +138,7 @@ func (a *Analyzer) condition(e ast.Expr, d decision) {
 
 func (a *Analyzer) checksOverflow(e ast.Expr) bool {
 	_, args, ok := a.calledFunction(e)
-	return ok && a.infersFromValidParts() && args.Args().Len() == 1 && a.assignedFrom(args.Args().At(0).Value(), isArithmetic)
+	return ok && a.infersAsPsalm() && args.Args().Len() == 1 && a.assignedFrom(args.Args().At(0).Value(), isArithmetic)
 }
 
 func (a *Analyzer) inTrait() bool {
@@ -914,12 +914,12 @@ func (a *Analyzer) testable(e ast.Expr, test codex.Member) bool {
 	switch {
 	case a.narrowable(e) || shortCircuits(e):
 		return true
-	case throughCall(e) || a.infersFromValidParts() && strings.EqualFold(test.Name(), functionIsCallable):
+	case throughCall(e) || a.infersAsPsalm() && strings.EqualFold(test.Name(), functionIsCallable):
 		return false
 	}
 	switch e.Kind() {
 	case ast.KindClassConstFetch:
-		return !a.infersFromValidParts()
+		return !a.infersAsPsalm()
 	case ast.KindInclude, ast.KindEval, ast.KindYield, ast.KindYieldFrom:
 		return false
 	}
@@ -1017,7 +1017,7 @@ func (a *Analyzer) membershipTruth(args ast.ArgList, mark int) types.Truth {
 }
 
 func (a *Analyzer) holdsKey(array, index ast.Expr, held, offset types.Type, s *scope) bool {
-	if a.infersFromValidParts() || !pure(index) || !a.narrowable(array) || !a.known(held) || !a.allOf(held, generalArray) {
+	if a.infersAsPsalm() || !pure(index) || !a.narrowable(array) || !a.known(held) || !a.allOf(held, generalArray) {
 		return false
 	}
 	path, ok := s.get(a.dimKey(array, index))
@@ -1039,7 +1039,7 @@ func (a *Analyzer) keyTruth(args ast.ArgList, mark int, s *scope) types.Truth {
 	}
 	key := a.arena.CastKey(offset)
 	switch {
-	case a.offsetExists(array, key) && !a.infersFromValidParts():
+	case a.offsetExists(array, key) && !a.infersAsPsalm():
 		return types.AlwaysTruthy
 	case a.allOf(array, func(atom types.Type) bool { return a.lacksEvery(atom, key) }):
 		return types.AlwaysFalsy
@@ -1048,7 +1048,7 @@ func (a *Analyzer) keyTruth(args ast.ArgList, mark int, s *scope) types.Truth {
 }
 
 func (a *Analyzer) lacksEvery(array, keys types.Type) bool {
-	if a.infersFromValidParts() && (generalArray(array) || array.Len() == 0) {
+	if a.infersAsPsalm() && (generalArray(array) || array.Len() == 0) {
 		return false
 	}
 	return a.allOf(keys, func(key types.Type) bool {

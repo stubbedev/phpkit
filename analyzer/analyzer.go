@@ -373,9 +373,9 @@ func (a *Analyzer) normalize(arena *types.Arena) {
 	arena.NormalizeAgainst(a.cb)
 	arena.KeepArraysApart(a.features&FeatureKeepArraysApart != 0)
 	arena.MarkJoinedMixed(a.enabled.has(MissingClosureReturnType))
-	arena.KeepSignatures(a.infersFromValidParts())
-	a.check.KeepTemplateKeysApart(a.infersFromValidParts())
-	a.check.CompareLateArguments(a.infersFromValidParts())
+	arena.KeepSignatures(a.infersAsPsalm())
+	a.check.KeepTemplateKeysApart(a.infersAsPsalm())
+	a.check.CompareLateArguments(a.infersAsPsalm())
 }
 
 // begin forgets what the last file left behind and turns to the one given.
@@ -472,7 +472,7 @@ func (a *Analyzer) report(i Issue) {
 type issueRange struct{ from, to int }
 
 func (a *Analyzer) repeatsRead(i Issue) bool {
-	if i.Code == MixedArrayAccess && a.infersFromValidParts() {
+	if i.Code == MixedArrayAccess && a.infersAsPsalm() {
 		return false
 	}
 	return slices.ContainsFunc(a.issues[a.reread.from:a.reread.to], i.tellsSame)
@@ -536,14 +536,14 @@ func (a *Analyzer) enterUndefinedRead(read undefinedRead) undefinedReadScope {
 
 func (a *Analyzer) enterExistenceTest() undefinedReadScope {
 	outer := a.enterUndefinedRead(issetRead)
-	if a.infersFromValidParts() {
+	if a.infersAsPsalm() {
 		a.silence(codes(MixedArrayAccess))
 	}
 	return outer
 }
 
 func (a *Analyzer) enterUnset(target ast.Expr) undefinedReadScope {
-	if target.Kind() == ast.KindPropertyFetch && !a.infersFromValidParts() {
+	if target.Kind() == ast.KindPropertyFetch && !a.infersAsPsalm() {
 		return a.enterUndefinedRead(unsetPropertyRead)
 	}
 	return a.enterUndefinedRead(unsetRead)
@@ -554,7 +554,7 @@ func (a *Analyzer) readsMissingProperty() bool {
 	case issetRead, unsetPropertyRead:
 		return false
 	case unsetRead:
-		return !a.infersFromValidParts()
+		return !a.infersAsPsalm()
 	}
 	return true
 }
@@ -593,7 +593,7 @@ func (a *Analyzer) paramType(t types.Type, flags symbols.Flags) types.Type {
 		return a.arena.List(t, types.MaybeEmpty)
 	}
 	key := a.argumentKey()
-	if a.infersFromValidParts() {
+	if a.infersAsPsalm() {
 		key = a.arena.Benevolent(key)
 	}
 	return a.arena.Array(key, t, types.MaybeEmpty)
@@ -613,7 +613,7 @@ func (a *Analyzer) declaration(n ast.Node, s *scope) bool {
 		return true
 	}
 	outer := a.otherVersion
-	a.otherVersion = outer || a.infersFromValidParts() && a.releasesReaching(s).only
+	a.otherVersion = outer || a.infersAsPsalm() && a.releasesReaching(s).only
 	switch {
 	case declaresFunction:
 		a.functionDecl(fd)
@@ -1154,7 +1154,7 @@ func (a *Analyzer) checksReturns() bool {
 	case generatorNo:
 		return true
 	case generatorNested:
-		return a.fn.closure || a.infersFromValidParts()
+		return a.fn.closure || a.infersAsPsalm()
 	}
 	return false
 }
@@ -1407,7 +1407,7 @@ func (a *Analyzer) expand(t types.Type) types.Type {
 		return e
 	}
 	e := a.arena.Evaluate(a.cb.Expand(a.arena, t))
-	if a.infersFromValidParts() {
+	if a.infersAsPsalm() {
 		e = a.shapesMerged(e)
 	}
 	e = a.arena.Normalize(e)

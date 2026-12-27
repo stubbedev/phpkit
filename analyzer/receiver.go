@@ -165,7 +165,7 @@ func (a *Analyzer) callableWritten(callable ast.Expr, typ types.Type, s *scope) 
 }
 
 func (a *Analyzer) trustsDeclaredWrites() bool {
-	return a.infersFromValidParts() && a.fn.exit == nil
+	return a.infersAsPsalm() && a.fn.exit == nil
 }
 
 func (a *Analyzer) declaredWritten(key string, d declared, s *scope) bool {
@@ -237,7 +237,7 @@ func (a *Analyzer) outsideCalled(callable types.Type, s *scope) {
 func (a *Analyzer) handedOver(s *scope) {
 	defer s.followAgain(s.valuesFollowed())
 	a.anythingRan(s)
-	if a.fn.inClass && a.infersFromValidParts() {
+	if a.fn.inClass && a.infersAsPsalm() {
 		a.ownPropertiesWritten(a.outsideWrites(), s)
 	}
 }

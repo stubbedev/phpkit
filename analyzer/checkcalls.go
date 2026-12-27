@@ -46,7 +46,7 @@ func (a *Analyzer) builtinCall(e ast.Expr, name string, params []parameter, args
 }
 
 func (a *Analyzer) lowersNothing(args []argument, at ast.Span) {
-	if !a.infersFromValidParts() || len(args) != 1 || args[0].unpack || !a.enabled.has(RedundantFunctionCall) {
+	if !a.infersAsPsalm() || len(args) != 1 || args[0].unpack || !a.enabled.has(RedundantFunctionCall) {
 		return
 	}
 	text := a.expand(args[0].typ)

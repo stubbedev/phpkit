@@ -36,5 +36,5 @@ func (a *Analyzer) opened(shape types.Type) types.Type {
 }
 
 func (a *Analyzer) mergesShapes(intersection types.Type) bool {
-	return a.infersFromValidParts() && a.expand(a.arena.Import(intersection)).Kind() == types.KindShape
+	return a.infersAsPsalm() && a.expand(a.arena.Import(intersection)).Kind() == types.KindShape
 }

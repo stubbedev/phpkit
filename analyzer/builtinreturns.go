@@ -908,7 +908,7 @@ func countChars(c Call) (types.Type, bool) {
 func pregSplit(c Call) (types.Type, bool) {
 	ar := c.Arena
 	for _, at := range [...]int{pregSplitLimitArg, pregSplitFlagsArg} {
-		if at < len(c.Args) && !c.from.infersFromValidParts() && !c.from.allOf(c.Args[at], func(t types.Type) bool { return isInt(t) || isString(t) }) {
+		if at < len(c.Args) && !c.from.infersAsPsalm() && !c.from.allOf(c.Args[at], func(t types.Type) bool { return isInt(t) || isString(t) }) {
 			return ar.Mixed(types.MixedAny), true
 		}
 	}
@@ -946,7 +946,7 @@ func nonEmptyString(t types.Type) bool {
 }
 
 func mbEncoded(c Call) (types.Type, bool) {
-	if c.from.infersFromValidParts() {
+	if c.from.infersAsPsalm() {
 		return types.Type{}, false
 	}
 	if len(c.Args) <= mbEncodingArg {
@@ -1157,7 +1157,7 @@ func explode(c Call) (types.Type, bool) {
 	pieces := ar.List(piece, size)
 	contained := limit >= piecesWhenContained && c.provenToContain(explodeStringArg, explodeSeparatorArg)
 	switch {
-	case contained && limit == piecesWhenContained, limit >= 0 && limit <= limitedPiecesLimit && c.from.infersFromValidParts():
+	case contained && limit == piecesWhenContained, limit >= 0 && limit <= limitedPiecesLimit && c.from.infersAsPsalm():
 		pieces = limitedPieces(ar, piece, max(int(limit), 1), contained)
 	case contained:
 		pieces = c.from.holding(pieces, piecesWhenContained)
@@ -1628,7 +1628,7 @@ func (c Call) randomWithin(low, high types.Type) (types.Type, bool) {
 }
 
 func hexParsed(c Call) (types.Type, bool) {
-	if !c.from.infersFromValidParts() {
+	if !c.from.infersAsPsalm() {
 		return types.Type{}, false
 	}
 	return c.Arena.Benevolent(c.Returns), true
@@ -1644,7 +1644,7 @@ func buffered(c Call) (types.Type, bool) {
 
 func classRelations(c Call) (types.Type, bool) {
 	returns, typed := c.Returns, false
-	if c.from.infersFromValidParts() {
+	if c.from.infersAsPsalm() {
 		classes := c.from.without(returns, types.KindFalse).Value()
 		returns, typed = c.Arena.Union(c.Arena.Array(classes, classes, types.MaybeEmpty), c.Arena.False()), true
 	}

@@ -99,7 +99,7 @@ func (a *Analyzer) excludeOperand(left decision, continueWhen bool, s *scope) {
 
 func (a *Analyzer) leaveDocumented(s *scope, natively bool) {
 	reachable := !natively && a.strict&StrictNativeBranches != 0
-	if !reachable && !a.infersFromValidParts() {
+	if !reachable && !a.infersAsPsalm() {
 		s.exited = true
 		return
 	}

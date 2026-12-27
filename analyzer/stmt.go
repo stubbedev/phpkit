@@ -962,7 +962,7 @@ func (a *Analyzer) returnedValue(t types.Type, at ast.Span) {
 	if !a.fn.returns.IsNil() && a.observingTemplates() && a.checksReturns() {
 		a.sentTo(a.declaredReturn(), t)
 	}
-	if a.fn.returns.IsNil() || !a.reports(returnCodes) || !a.checksReturns() || a.infersFromValidParts() && a.inTraitMethod() && isUnknown(t) {
+	if a.fn.returns.IsNil() || !a.reports(returnCodes) || !a.checksReturns() || a.infersAsPsalm() && a.inTraitMethod() && isUnknown(t) {
 		return
 	}
 	if a.fn.closure {
@@ -981,7 +981,7 @@ func (a *Analyzer) returnedValue(t types.Type, at ast.Span) {
 }
 
 func (a *Analyzer) promisesMore(t types.Type) bool {
-	return a.infersFromValidParts() && isUnknown(t) && !a.flow.mixed.lost && !isUnknown(a.expand(a.fn.returns)) &&
+	return a.infersAsPsalm() && isUnknown(t) && !a.flow.mixed.lost && !isUnknown(a.expand(a.fn.returns)) &&
 		a.accepts(a.declaredReturn(), t) == acceptsAll
 }
 
@@ -1014,7 +1014,7 @@ func (a *Analyzer) misreturned(by subject, declared, t types.Type, at ast.Span) 
 	case acceptsNone:
 		issue.Code = InvalidReturnStatement
 	case acceptsSome:
-		if a.infersFromValidParts() && isTemplate(declared) && isUnknown(declared.Bound()) && a.accepts(declared, a.without(t, types.KindNull)) == acceptsAll {
+		if a.infersAsPsalm() && isTemplate(declared) && isUnknown(declared.Bound()) && a.accepts(declared, a.without(t, types.KindNull)) == acceptsAll {
 			return
 		}
 		issue.Code = PossiblyInvalidReturnStatement
@@ -1047,7 +1047,7 @@ func mayBeVoid(t types.Type) bool {
 func (a *Analyzer) declaredReturn() types.Type {
 	if a.fn.declared.IsNil() {
 		a.fn.declared = a.expand(a.branches(a.fn.returns))
-		if !a.fn.closure && !a.infersFromValidParts() {
+		if !a.fn.closure && !a.infersAsPsalm() {
 			a.fn.declared = a.ownStatics(a.fn.declared)
 		}
 	}

@@ -132,7 +132,7 @@ func (a *Analyzer) without(t types.Type, k types.Kind) types.Type {
 }
 
 func (a *Analyzer) readKey(array types.Type) types.Type {
-	if a.infersFromValidParts() {
+	if a.infersAsPsalm() {
 		return a.arena.KnownKey(array.Key())
 	}
 	return a.arena.ReadKey(array.Key())
@@ -278,10 +278,10 @@ func (a *Analyzer) iterate(t types.Type) (types.Type, types.Type) {
 }
 
 func (a *Analyzer) accepts(declared, given types.Type) acceptance {
-	if a.infersFromValidParts() && a.overfeedsItem(declared, given) {
+	if a.infersAsPsalm() && a.overfeedsItem(declared, given) {
 		return acceptsNone
 	}
-	if a.infersFromValidParts() && !isUnknown(declared) && a.anyOf(given, mayRefuseArguments) {
+	if a.infersAsPsalm() && !isUnknown(declared) && a.anyOf(given, mayRefuseArguments) {
 		declared = a.expand(declared)
 		others := a.filter(given, func(atom types.Type) bool { return !mayRefuseArguments(atom) || !overfeeds(declared, atom) })
 		switch {
@@ -341,7 +341,7 @@ func (a *Analyzer) acceptsNamed(declared, given types.Type) acceptance {
 		declared, given = a.widenFloats(declared), a.widenParamFloats(given)
 	}
 	declared = a.looseCallables(declared)
-	if a.infersFromValidParts() && a.anyOf(declared, a.keyedByTemplate) {
+	if a.infersAsPsalm() && a.anyOf(declared, a.keyedByTemplate) {
 		given = a.listsKeyedByInt(given)
 	}
 	if a.takesKeysForTemplate(declared, given) {
@@ -420,7 +420,7 @@ func (a *Analyzer) atomAccepted(declared, atom, given types.Type) acceptance {
 		return acceptsNone
 	case a.opaquelyAccepted(declared, atom), a.strict&StrictMaybes == 0 && a.maybeAccepted(declared, atom):
 		return acceptsSome
-	case atom.Oversized() && !a.infersFromValidParts() && a.maybeAccepted(declared, atom):
+	case atom.Oversized() && !a.infersAsPsalm() && a.maybeAccepted(declared, atom):
 		return acceptsAll
 	}
 	return acceptsNone
@@ -486,7 +486,7 @@ func (a *Analyzer) checkAccepts(declared, given types.Type) bool {
 
 func (a *Analyzer) strictMixed() types.StrictMixed {
 	switch {
-	case a.strict&StrictImplicitMixed != 0 && a.infersFromValidParts():
+	case a.strict&StrictImplicitMixed != 0 && a.infersAsPsalm():
 		return types.StrictMixedAndTemplates
 	case a.strict&StrictImplicitMixed != 0:
 		return types.EveryStrictMixed
@@ -719,11 +719,11 @@ func (a *Analyzer) uncheckedMixed(t types.Type) bool {
 }
 
 func (a *Analyzer) unknownWritten(t types.Type) bool {
-	return a.uncheckedMixed(t) || a.infersFromValidParts() && isUnknown(t)
+	return a.uncheckedMixed(t) || a.infersAsPsalm() && isUnknown(t)
 }
 
 func (a *Analyzer) unknownResult(t types.Type) bool {
-	return a.infersFromValidParts() && nonNullMixed(t)
+	return a.infersAsPsalm() && nonNullMixed(t)
 }
 
 func (a *Analyzer) withinLower(declared, atom types.Type) bool {
@@ -796,7 +796,7 @@ func (a *Analyzer) lenientAtom(atom types.Type) (types.Type, bool) {
 }
 
 func (a *Analyzer) lenientArg(named, arg types.Type) types.Type {
-	anyKey := !a.infersFromValidParts() || named.Instance()
+	anyKey := !a.infersAsPsalm() || named.Instance()
 	return a.arena.Map(arg, func(atom types.Type) (types.Type, bool) {
 		if atom.Kind() == types.KindArrayKey && anyKey || a.uncheckedArray(atom) {
 			return a.arena.Never(), true

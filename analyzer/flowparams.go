@@ -20,7 +20,7 @@ func (a *Analyzer) memberType(look codex.Lookup) types.Type {
 	if m.Native().Kind() == types.KindVoid && codex.ImpliesReturn(m.Name()) {
 		return a.arena.Void()
 	}
-	if a.infersFromValidParts() {
+	if a.infersAsPsalm() {
 		if doc := look.GlobalReturn(a.arena); !doc.IsNil() {
 			return a.described(look.Native(a.arena), doc)
 		}
@@ -39,7 +39,7 @@ func (a *Analyzer) decided(native, doc, def types.Type) types.Type {
 func isNull(t types.Type) bool { return t.Kind() == types.KindNull }
 
 func (a *Analyzer) describedParam(native, doc types.Type) types.Type {
-	if a.infersFromValidParts() && takesIterable(native) && !doc.IsNil() && a.allOf(doc, isArray) {
+	if a.infersAsPsalm() && takesIterable(native) && !doc.IsNil() && a.allOf(doc, isArray) {
 		return doc
 	}
 	return a.described(native, doc)

@@ -97,11 +97,11 @@ func itemsParameter(c Call, param int) (types.Type, bool) {
 }
 
 func textParameter(c Call, param int) (types.Type, bool) {
-	return c.Arena.String(0), param == firstArg && c.from.infersFromValidParts()
+	return c.Arena.String(0), param == firstArg && c.from.infersAsPsalm()
 }
 
 func contentsParameter(c Call, param int) (types.Type, bool) {
-	if param != secondArg || !c.from.infersFromValidParts() {
+	if param != secondArg || !c.from.infersAsPsalm() {
 		return types.Type{}, false
 	}
 	text := c.Arena.String(0)

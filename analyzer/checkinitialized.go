@@ -70,7 +70,7 @@ func (a *Analyzer) uninitializedProperties(k codex.Class, head ast.Span) {
 }
 
 func (a *Analyzer) initializable(k codex.Class) bool {
-	return !anonymousClass(k) || a.infersFromValidParts() && a.insideKnownClasses(k.Decl())
+	return !anonymousClass(k) || a.infersAsPsalm() && a.insideKnownClasses(k.Decl())
 }
 
 func (a *Analyzer) skips(reach *constructorReach, constructor, property codex.Lookup) bool {

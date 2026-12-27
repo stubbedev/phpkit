@@ -482,7 +482,7 @@ func (a *Analyzer) ancestorMethod(anc codex.ClassLike, name string) (codex.Class
 }
 
 func (a *Analyzer) forwardsDocumented(k codex.Class, m codex.Member) bool {
-	if m.Origin() != codex.PseudoMethod || !a.infersFromValidParts() || k.Decl().Kind() != symbols.Class {
+	if m.Origin() != codex.PseudoMethod || !a.infersAsPsalm() || k.Decl().Kind() != symbols.Class {
 		return false
 	}
 	kind := MethodCall
@@ -610,7 +610,7 @@ func (a *Analyzer) exceedsSignature(wide, narrow types.Type) bool {
 		return true
 	}
 	replaced := isTemplate
-	if a.infersFromValidParts() {
+	if a.infersAsPsalm() {
 		replaced = declaredByMember
 	}
 	wide, narrow = a.expand(a.withBounds(wide, replaced)), a.expand(a.withBounds(narrow, replaced))
@@ -620,7 +620,7 @@ func (a *Analyzer) exceedsSignature(wide, narrow types.Type) bool {
 	if a.anyOf(wide, a.unknownClass) || a.anyOf(narrow, a.unknownClass) || a.check.Contains(wide, narrow) {
 		return false
 	}
-	return !a.infersFromValidParts() || !a.check.Contains(a.withBounds(wide, func(atom types.Type) bool { return isTemplate(atom) && unboundTemplate(atom) }), narrow)
+	return !a.infersAsPsalm() || !a.check.Contains(a.withBounds(wide, func(atom types.Type) bool { return isTemplate(atom) && unboundTemplate(atom) }), narrow)
 }
 
 func declaredByMember(atom types.Type) bool {
@@ -722,7 +722,7 @@ func (a *Analyzer) compatible(k codex.Class, look codex.Lookup, ak codex.Class, 
 }
 
 func (a *Analyzer) parameterSpan(m codex.Member, i int, head ast.Span) ast.Span {
-	if a.infersFromValidParts() && head == memberHead(m) {
+	if a.infersAsPsalm() && head == memberHead(m) {
 		return m.Param(i).Span()
 	}
 	return head
@@ -1039,7 +1039,7 @@ func (a *Analyzer) defaults(where subject, declared types.Type, p codex.Param) {
 }
 
 func (a *Analyzer) holdsDefault(property, def types.Type) bool {
-	if a.infersFromValidParts() && !unresolved(property) {
+	if a.infersAsPsalm() && !unresolved(property) {
 		return a.accepts(property, def) == acceptsAll
 	}
 	return a.accepts(a.boundsOnly(property), def) != acceptsNone

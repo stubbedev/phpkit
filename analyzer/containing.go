@@ -125,7 +125,7 @@ func (a *Analyzer) narrowContaining(c ast.Expr, s *scope) {
 	needle, text := a.expr(args.Args().At(at.needle).Value(), s), a.expr(haystack, s)
 	a.quiet--
 	if !a.allOf(needle, nonEmptyString) || !a.allOf(text, func(t types.Type) bool {
-		return isString(t) || isNull(t) || isClassString(t) || isArrayKey(t) && a.infersFromValidParts()
+		return isString(t) || isNull(t) || isClassString(t) || isArrayKey(t) && a.infersAsPsalm()
 	}) {
 		return
 	}
@@ -152,7 +152,7 @@ func (a *Analyzer) refineCoalesced(c ast.Binary, s *scope, r refinement) bool {
 }
 
 func (a *Analyzer) leavesKeyOpen(read ast.Expr, removed types.Type, s *scope) {
-	if !a.infersFromValidParts() || removed.IsNil() || literal(removed) || read.Kind() != ast.KindArrayDimFetch {
+	if !a.infersAsPsalm() || removed.IsNil() || literal(removed) || read.Kind() != ast.KindArrayDimFetch {
 		return
 	}
 	if path, ok := a.pathOf(read); ok {
@@ -161,13 +161,13 @@ func (a *Analyzer) leavesKeyOpen(read ast.Expr, removed types.Type, s *scope) {
 }
 
 func (a *Analyzer) findsKey(read ast.Expr, s *scope) {
-	if path, ok := a.pathOf(read); ok && a.infersFromValidParts() {
+	if path, ok := a.pathOf(read); ok && a.infersAsPsalm() {
 		s.leaveState(openKey, path)
 	}
 }
 
 func (a *Analyzer) keyLeftOpen(d ast.ArrayDimFetch, array types.Type, s *scope) bool {
-	if a.undefinedRead != definedRead || !a.infersFromValidParts() || a.creates(d.Expr()) || !a.allOf(array, generalArray) {
+	if a.undefinedRead != definedRead || !a.infersAsPsalm() || a.creates(d.Expr()) || !a.allOf(array, generalArray) {
 		return false
 	}
 	path, ok := a.pathOf(d.Expr())
@@ -175,7 +175,7 @@ func (a *Analyzer) keyLeftOpen(d ast.ArrayDimFetch, array types.Type, s *scope) 
 }
 
 func (c Call) provenToContain(haystack, needle int) bool {
-	if !c.from.enabled.has(UnprovenOffset) && !c.from.infersFromValidParts() || c.scope == nil || max(haystack, needle) >= len(c.args) {
+	if !c.from.enabled.has(UnprovenOffset) && !c.from.infersAsPsalm() || c.scope == nil || max(haystack, needle) >= len(c.args) {
 		return false
 	}
 	in, text := c.args[haystack], c.args[needle]

@@ -173,7 +173,7 @@ func (a *Analyzer) pastEnd(c callee, result types.Type) types.Type {
 		return result
 	case result.Kind() == types.KindNever:
 		return a.arena.Null()
-	case a.infersFromValidParts() && !c.class.Extends(token.TextFilterIterator):
+	case a.infersAsPsalm() && !c.class.Extends(token.TextFilterIterator):
 		return a.arena.Union(result, a.arena.Null())
 	}
 	return result

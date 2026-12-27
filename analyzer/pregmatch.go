@@ -148,7 +148,7 @@ func (matchReplacing) Callees() []Callee { return []Callee{{Name: functionPregCa
 
 func (matchReplacing) ParameterType(c Call, param int) (types.Type, bool) {
 	c, ok := c.inParameterOrder()
-	if !ok || param != pregCallbackArg || c.from.infersFromValidParts() || len(c.Args) > pregCallbackArg && !isClosureOrUnknown(c.Args[pregCallbackArg]) {
+	if !ok || param != pregCallbackArg || c.from.infersAsPsalm() || len(c.Args) > pregCallbackArg && !isClosureOrUnknown(c.Args[pregCallbackArg]) {
 		return types.Type{}, false
 	}
 	pattern, ok := c.arg(pregPatternArg)

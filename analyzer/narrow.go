@@ -416,7 +416,7 @@ func (a *Analyzer) holdingAt(shape, key, value types.Type) (types.Type, bool) {
 		if !types.Equal(item.Key(), key) {
 			return item
 		}
-		mayLack := a.infersFromValidParts() && item.Optional() && a.anyOf(value, isNull)
+		mayLack := a.infersAsPsalm() && item.Optional() && a.anyOf(value, isNull)
 		return a.arena.ShapeItem(key, a.check.Intersect(a.arena, item.Value(), value), mayLack)
 	})
 }
@@ -509,7 +509,7 @@ func (a *Analyzer) isSet(e ast.Expr, s *scope) {
 		a.nullsafeReached(e, s, refinement{removed: null})
 		return
 	}
-	named := a.infersFromValidParts()
+	named := a.infersAsPsalm()
 	for ; steady(e); e = inner(e) {
 		key := a.pathKey(e)
 		current := a.quietlyApart(e, s)
@@ -620,7 +620,7 @@ func (a *Analyzer) pathOf(e ast.Expr) (string, bool) {
 }
 
 func (a *Analyzer) recallable(e ast.Expr) bool {
-	return (pathable(e) || a.lateClassName(e)) && a.repeats(e) && (!a.infersFromValidParts() || !throughDynamicName(e))
+	return (pathable(e) || a.lateClassName(e)) && a.repeats(e) && (!a.infersAsPsalm() || !throughDynamicName(e))
 }
 
 func throughDynamicName(e ast.Expr) bool {
@@ -1048,7 +1048,7 @@ func (a *Analyzer) definesCompared(e, other ast.Expr, s *scope) {
 }
 
 func (a *Analyzer) nullOrUndefined(e, other ast.Expr, s *scope) bool {
-	if !a.infersFromValidParts() || !a.atFileLevel() {
+	if !a.infersAsPsalm() || !a.atFileLevel() {
 		return false
 	}
 	v, ok := ast.As[ast.Variable](e)
@@ -1790,7 +1790,7 @@ func (a *Analyzer) joinFailed(b ast.Binary, s, short *scope, right operandRun, t
 }
 
 func (a *Analyzer) staysUnknown(f fact) bool {
-	return a.infersFromValidParts() && f.path && f.typ.Kind() == types.KindMixed
+	return a.infersAsPsalm() && f.path && f.typ.Kind() == types.KindMixed
 }
 
 func (a *Analyzer) keepMaybe(b ast.Binary, entry, narrowed *scope, truthy bool) {
@@ -1910,7 +1910,7 @@ func (a *Analyzer) narrowInstanceOf(i ast.InstanceOf, s *scope, truthy bool) {
 func (a *Analyzer) instanceOfClass(e ast.Expr, s *scope) (types.Type, bool) {
 	if ref, ok := codex.ClassOf(e, a.src); ok {
 		named := a.referred(ref)
-		if a.infersFromValidParts() {
+		if a.infersAsPsalm() {
 			named = a.ownStatics(named)
 		}
 		return named, true
@@ -2032,7 +2032,7 @@ func (a *Analyzer) ruledOutKey(c ast.Expr, s *scope) bool {
 
 func (a *Analyzer) absencePath(args ast.ArgList) (string, bool) {
 	index, array := assigned(args.Args().At(0).Value()), args.Args().At(1).Value()
-	if !a.infersFromValidParts() || !pure(index) || !a.narrowable(array) {
+	if !a.infersAsPsalm() || !pure(index) || !a.narrowable(array) {
 		return token.TextNone, false
 	}
 	return a.dimKey(array, index), true

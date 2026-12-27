@@ -31,7 +31,7 @@ func (a *Analyzer) returnsUndeclared(value ast.Expr, t types.Type) {
 }
 
 func (a *Analyzer) argumentsLeftOpen(value ast.Expr, made types.Type) bool {
-	if !a.infersFromValidParts() || value.Kind() != ast.KindNew || made.Kind() != types.KindNamed || made.Len() == 0 {
+	if !a.infersAsPsalm() || value.Kind() != ast.KindNew || made.Kind() != types.KindNamed || made.Len() == 0 {
 		return false
 	}
 	k, ok := a.classNamed(made.Class())

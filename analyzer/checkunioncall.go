@@ -59,7 +59,7 @@ func (a *Analyzer) closeUnionCall(mark unionMark) {
 	}
 	a.union.calls, a.union.from = a.union.calls[:a.union.from], mark.from
 	arguments := a.union.arguments[mark.arguments:]
-	if a.infersFromValidParts() {
+	if a.infersAsPsalm() {
 		a.checkEachArgument(arguments)
 	} else {
 		a.checkJoinedArguments(arguments)
@@ -196,7 +196,7 @@ func (a *Analyzer) checkArgument(issue Issue) (rejected bool) {
 }
 
 func (a *Analyzer) argumentCode(declared, given types.Type) (code Code, rejected bool) {
-	if a.infersFromValidParts() && isUnknown(given) && !a.uncheckedMixed(given) && a.anyOf(declared, unboundTemplate) {
+	if a.infersAsPsalm() && isUnknown(given) && !a.uncheckedMixed(given) && a.anyOf(declared, unboundTemplate) {
 		return InvalidArgument, true
 	}
 	switch a.accepts(declared, given) {

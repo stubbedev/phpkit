@@ -288,7 +288,7 @@ func (a *Analyzer) undefinedWithin(e ast.Expr, s *scope) setness {
 }
 
 func (a *Analyzer) heldByProperty(e ast.Expr, p fetchedProperty, s *scope) types.Type {
-	if a.infersFromValidParts() {
+	if a.infersAsPsalm() {
 		if held, tracked := a.pathType(e, s); tracked {
 			return held
 		}

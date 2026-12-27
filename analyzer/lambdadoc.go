@@ -12,7 +12,7 @@ import (
 
 func (a *Analyzer) readLambdaDoc(doc ast.Span) lambdaHead {
 	head := lambdaHead{doc: doc, templates: a.fn.templates}
-	if doc == (ast.Span{}) || !a.infersFromValidParts() {
+	if doc == (ast.Span{}) || !a.infersAsPsalm() {
 		return head
 	}
 	head.read = true

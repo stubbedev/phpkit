@@ -411,7 +411,7 @@ func (classAliasChecking) CheckCall(c Call) {
 }
 
 func (a *Analyzer) checkAliasExists(alias string, at ast.Span) {
-	if k, known := a.classNamed(alias); known && !strings.EqualFold(k.Name(), alias) && !a.infersFromValidParts() {
+	if k, known := a.classNamed(alias); known && !strings.EqualFold(k.Name(), alias) && !a.infersAsPsalm() {
 		a.report(named(NonExistentClass, at, alias))
 	}
 }

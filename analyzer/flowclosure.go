@@ -694,7 +694,7 @@ type lambdaSend struct {
 }
 
 func (a *Analyzer) sendExpr(value ast.Expr, s *scope, target func() types.Type) types.Type {
-	if !a.typesClosuresByUse() || a.infersFromValidParts() {
+	if !a.typesClosuresByUse() || a.infersAsPsalm() {
 		return a.expr(value, s)
 	}
 	mark := len(a.sends)

@@ -35,7 +35,7 @@ func (a *Analyzer) literalAsClass(e ast.Expr, own, compared types.Type) {
 }
 
 func (a *Analyzer) memberOfUnknownClass(source types.Type, method string, at ast.Span) {
-	if a.infersFromValidParts() && a.enabled.has(MixedMethodCall) && !source.IsNil() && namesUnknownClass(source) {
+	if a.infersAsPsalm() && a.enabled.has(MixedMethodCall) && !source.IsNil() && namesUnknownClass(source) {
 		a.report(typed(MixedMethodCall, at, method, source))
 	}
 }

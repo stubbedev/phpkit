@@ -21,7 +21,7 @@ type untrackedItem struct {
 
 func (a *Analyzer) untrackedItems(cond ast.Expr, s *scope, decides conditionUse) int {
 	from := len(a.untracked)
-	if !a.infersFromValidParts() || cond.Kind() == ast.KindAssign || decides == looping && conjoins(cond) {
+	if !a.infersAsPsalm() || cond.Kind() == ast.KindAssign || decides == looping && conjoins(cond) {
 		return from
 	}
 	known, rejectedKnown := branchesKnown(cond)
@@ -124,7 +124,7 @@ func (a *Analyzer) untrackedRead(d ast.ArrayDimFetch, s *scope) bool {
 }
 
 func (a *Analyzer) indexed(e ast.Expr, s *scope) bool {
-	return a.infersFromValidParts() && e.Kind() != ast.KindArrayDimFetch && s.indexes(a.pathKey(e))
+	return a.infersAsPsalm() && e.Kind() != ast.KindArrayDimFetch && s.indexes(a.pathKey(e))
 }
 
 func conjoins(cond ast.Expr) bool { return !conjoinedTail(cond).IsNil() }

@@ -84,6 +84,9 @@ const (
 	FeatureCheckWholeVersionRange
 	FeatureReportBuiltinFailures
 	FeatureCheckCallableUnions
+	// FeatureInferFromValidParts infers as Psalm does from the parts of a type that an
+	// operation is valid for. Only the Psalm rules set it: neither the default mode nor
+	// the proof rules have it.
 	FeatureInferFromValidParts
 	FeatureReportConditionsOnce
 	FeatureCheckPlaceholderValues

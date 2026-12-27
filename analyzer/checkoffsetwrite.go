@@ -312,7 +312,7 @@ func (a *Analyzer) checkWrittenKey(d ast.ArrayDimFetch, container, key types.Typ
 }
 
 func (a *Analyzer) rejectsWrite(container types.Type, fit func(types.Type) offsetFit) bool {
-	if a.infersFromValidParts() {
+	if a.infersAsPsalm() {
 		container = a.filter(container, func(atom types.Type) bool { return atom.Kind() != types.KindNamed })
 	}
 	if isUnknown(container) {

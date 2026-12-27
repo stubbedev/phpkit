@@ -9,7 +9,7 @@ import (
 // throwsPartly tells whether an operation may throw for the kinds of values it is given,
 // which leaves a result for the others alone.
 func (a *Analyzer) throwsPartly(op token.Kind, l, r types.Type) bool {
-	if a.infersFromValidParts() || !numericOperators[op] {
+	if a.infersAsPsalm() || !numericOperators[op] {
 		return false
 	}
 	if op == token.Plus && a.eitherArrays(l, r) && !a.hasNoResult(op, l, r) {

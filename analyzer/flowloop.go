@@ -278,7 +278,7 @@ func (a *Analyzer) replaceAfterLoop(out, start, back *scope) {
 }
 
 func (a *Analyzer) isolated(s *scope) *scope {
-	if a.features&FeatureIsolateLoopScopes != 0 && !a.infersFromValidParts() {
+	if a.features&FeatureIsolateLoopScopes != 0 && !a.infersAsPsalm() {
 		return a.clone(s)
 	}
 	entry := a.fresh()

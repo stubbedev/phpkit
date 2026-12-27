@@ -49,7 +49,7 @@ var strictArguments = map[string]int{
 }
 
 func (a *Analyzer) booleanOperand(t types.Type, context string, at ast.Span) {
-	if t.IsNil() || t.Kind() == types.KindNever && a.infersFromValidParts() || !a.reports(codes(NonBooleanCondition)) {
+	if t.IsNil() || t.Kind() == types.KindNever && a.infersAsPsalm() || !a.reports(codes(NonBooleanCondition)) {
 		return
 	}
 	if isUnknown(t) {
@@ -174,12 +174,12 @@ func (a *Analyzer) uselessCast(c ast.Cast, operand types.Type) {
 }
 
 func (a *Analyzer) numericOperands(op token.Kind, l, r types.Type, at ast.Span) {
-	numeric := arithmeticOperators[op] || bitwiseOperators[op] && a.infersFromValidParts()
+	numeric := arithmeticOperators[op] || bitwiseOperators[op] && a.infersAsPsalm()
 	if !a.enabled.has(NonNumericOperand) || !numeric || op == token.Plus && a.anyOf(l, isArray) && a.anyOf(r, isArray) {
 		return
 	}
 	a.numericOperand(op, l, at)
-	if a.infersFromValidParts() && a.allOf(l, holdsNothing) {
+	if a.infersAsPsalm() && a.allOf(l, holdsNothing) {
 		return
 	}
 	a.numericOperand(op, r, at)

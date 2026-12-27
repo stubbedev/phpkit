@@ -12,7 +12,7 @@ const (
 )
 
 func (a *Analyzer) unrolledKeys(f ast.Foreach, iterated types.Type) (int, bool) {
-	if a.infersFromValidParts() || f.ByRef() || f.Value().Kind() != ast.KindVariable || !f.Key().IsNil() && f.Key().Kind() != ast.KindVariable || iterated.IsNil() {
+	if a.infersAsPsalm() || f.ByRef() || f.Value().Kind() != ast.KindVariable || !f.Key().IsNil() && f.Key().Kind() != ast.KindVariable || iterated.IsNil() {
 		return 0, false
 	}
 	keys := 0
@@ -341,7 +341,7 @@ func (a *Analyzer) bindKeyed(f ast.Foreach, body *scope) {
 	_, value := a.iterateValue(a.quietly(array, body))
 	path := a.variableDim(a.pathKey(array), key)
 	body.narrowPath(path, a.mixedOr(value))
-	if a.infersFromValidParts() {
+	if a.infersAsPsalm() {
 		body.untrack(path)
 	}
 }

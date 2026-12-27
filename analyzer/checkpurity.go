@@ -234,7 +234,7 @@ func (a *Analyzer) purityOf(m codex.Member, class codex.Class) (pure, known bool
 	return declaredPurity(doc, owner, constructor(m) || m.Type().Kind() != types.KindVoid)
 }
 
-func (a *Analyzer) inheritsPurity() bool { return !a.infersFromValidParts() }
+func (a *Analyzer) inheritsPurity() bool { return !a.infersAsPsalm() }
 
 func (a *Analyzer) checkedPure(m codex.Member, class codex.Class) bool {
 	pure, known := a.purityOf(m, class)

@@ -13,7 +13,7 @@ const msgCallbackTakesReference = "argument %s of %s takes parameter #%d by refe
 // and called with more arguments than it takes: PHP throws for builtins, while
 // functions written in PHP ignore the rest.
 func (a *Analyzer) overfedCallback(c callee, passed Issue) {
-	if a.reports(codes(TooManyArguments)) && (a.builtin(c) || a.infersFromValidParts() || a.enabled.has(UncaughtError)) {
+	if a.reports(codes(TooManyArguments)) && (a.builtin(c) || a.infersAsPsalm() || a.enabled.has(UncaughtError)) {
 		a.overfeeding(passed.types[0], passed.types[1], passed.Span)
 	}
 }

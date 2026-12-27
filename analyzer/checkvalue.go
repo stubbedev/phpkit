@@ -207,7 +207,7 @@ func (a *Analyzer) convertsMixed(t types.Type, context string, at ast.Span) bool
 	if !a.checkedMixed(t) {
 		return false
 	}
-	if !a.infersFromValidParts() || !isCast(context) {
+	if !a.infersAsPsalm() || !isCast(context) {
 		a.report(typed(MixedConversion, at, context, t))
 	}
 	return true
@@ -327,11 +327,11 @@ const (
 )
 
 func (a *Analyzer) unsetsBesideArray(container types.Type) bool {
-	return a.infersFromValidParts() && a.undefinedRead.unsets() && a.anyOf(container, isArray) && !a.anyOf(container, isString)
+	return a.infersAsPsalm() && a.undefinedRead.unsets() && a.anyOf(container, isArray) && !a.anyOf(container, isString)
 }
 
 func (a *Analyzer) callLeavesNoType(e ast.Expr, s *scope) bool {
-	if !a.infersFromValidParts() {
+	if !a.infersAsPsalm() {
 		return false
 	}
 	switch e.Kind() {
@@ -365,7 +365,7 @@ func (a *Analyzer) offsetRead(d ast.ArrayDimFetch, array, key types.Type, s *sco
 		if a.undefinedRead == definedRead || a.offsetAccessIllegal(array) || a.unsetsBesideArray(array) {
 			a.misaccessed(InvalidArrayAccess, d, key, array)
 		}
-		if !a.infersFromValidParts() {
+		if !a.infersAsPsalm() {
 			return
 		}
 		array = a.filter(array, a.offsetAccessible)
@@ -382,7 +382,7 @@ func (a *Analyzer) offsetRead(d ast.ArrayDimFetch, array, key types.Type, s *sco
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	a.typeBuf = a.receivers(a.toCheck(array, a.offsetAccessible), a.typeBuf)
-	if a.undefinedRead == definedRead && a.infersFromValidParts() && !constant(d.Array()) && a.allOf(key, a.validArrayKey) {
+	if a.undefinedRead == definedRead && a.infersAsPsalm() && !constant(d.Array()) && a.allOf(key, a.validArrayKey) {
 		a.invalidKey(key, a.keyHeld(array, key), true, d.Dim())
 	}
 	a.missingOffset(offsetLookup{atoms: a.typeBuf[mark:], array: array, key: key, at: d.Span()})
@@ -854,7 +854,7 @@ func (a *Analyzer) operandsToCheck(op token.Kind, l, r types.Type) (types.Type, 
 }
 
 func (a *Analyzer) partlyAdds(l, r types.Type) bool {
-	return a.infersFromValidParts() && a.strict&StrictMaybes != 0 && (a.allOf(l, isArray) && a.partlyArray(r) || a.allOf(r, isArray) && a.partlyArray(l))
+	return a.infersAsPsalm() && a.strict&StrictMaybes != 0 && (a.allOf(l, isArray) && a.partlyArray(r) || a.allOf(r, isArray) && a.partlyArray(l))
 }
 
 func (a *Analyzer) partlyArray(t types.Type) bool { return a.anyOf(t, isArray) && !a.allOf(t, isArray) }
@@ -1048,7 +1048,7 @@ func (a *Analyzer) arithmeticOperand(atom types.Type) bool {
 	case types.KindClassString, types.KindClassStringLit:
 		return false
 	case types.KindArrayKey:
-		return !a.infersFromValidParts()
+		return !a.infersAsPsalm()
 	}
 	return true
 }
@@ -1134,7 +1134,7 @@ func (a *Analyzer) checkUnsetOffset(d ast.ArrayDimFetch, s *scope) bool {
 }
 
 func (a *Analyzer) unsetsText(container types.Type) bool {
-	return a.infersFromValidParts() && a.anyOf(container, isString)
+	return a.infersAsPsalm() && a.anyOf(container, isString)
 }
 
 func (a *Analyzer) lacksOffset(container, key types.Type) bool {
@@ -1278,7 +1278,7 @@ func (a *Analyzer) withHeld(container, key, value types.Type) types.Type {
 func (a *Analyzer) withoutOffset(container, key types.Type) types.Type {
 	ar := a.arena
 	literal := literalKey(key)
-	if !a.infersFromValidParts() && a.anyOf(container, scalarContainer) {
+	if !a.infersAsPsalm() && a.anyOf(container, scalarContainer) {
 		return ar.UnresolvedMixed()
 	}
 	return ar.Map(container, func(atom types.Type) (types.Type, bool) {
@@ -1366,7 +1366,7 @@ func (a *Analyzer) maybeIterable(atom types.Type) bool {
 }
 
 func (a *Analyzer) checksUndeclared(atom types.Type) bool {
-	return a.strict&StrictMaybes != 0 && !a.infersFromValidParts() && a.unknownObject(atom)
+	return a.strict&StrictMaybes != 0 && !a.infersAsPsalm() && a.unknownObject(atom)
 }
 
 func (a *Analyzer) iterability(t types.Type) (checked types.Type, fits, misses int) {
@@ -1441,7 +1441,7 @@ func (a *Analyzer) invocable(t types.Type, at ast.Span, s *scope) {
 		return
 	}
 	t = a.toCheck(a.expand(t), a.invokes)
-	if a.infersFromValidParts() && callableOfUnknownTemplate(t) {
+	if a.infersAsPsalm() && callableOfUnknownTemplate(t) {
 		a.report(described(PossiblyInvalidFunctionCall, at, t))
 		return
 	}
@@ -1593,7 +1593,7 @@ func (a *Analyzer) steps(op token.Kind, atom types.Type) bool {
 	if op == token.Increment {
 		deprecated = a.cb.Version() >= token.PHP85
 	}
-	return !deprecated && !a.infersFromValidParts() || numericString(atom)
+	return !deprecated && !a.infersAsPsalm() || numericString(atom)
 }
 
 func (a *Analyzer) steppedObject(class string) bool {
@@ -1606,7 +1606,7 @@ func (a *Analyzer) steppedObject(class string) bool {
 var throwCodes = codes(InvalidThrow, PossiblyInvalidThrow)
 
 func (a *Analyzer) thrown(t types.Type, at ast.Span, s *scope) {
-	if a.uncheckedMixed(t) || isUnknown(t) && a.infersFromValidParts() || !a.reports(throwCodes) {
+	if a.uncheckedMixed(t) || isUnknown(t) && a.infersAsPsalm() || !a.reports(throwCodes) {
 		return
 	}
 	t = a.expand(t)
@@ -1712,7 +1712,7 @@ func (a *Analyzer) undeclaredObject(value, object types.Type, at ast.Span, s *sc
 }
 
 func (a *Analyzer) stopsAtUndeclared(t types.Type, at ast.Span, s *scope) bool {
-	return !a.infersFromValidParts() && a.undeclaredObjects(t, at, s)
+	return !a.infersAsPsalm() && a.undeclaredObjects(t, at, s)
 }
 
 func (a *Analyzer) throwable(atom types.Type) bool {

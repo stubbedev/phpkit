@@ -515,7 +515,7 @@ func (a *Analyzer) walkBody(body ast.Block, s *scope) {
 	a.jumpsBack(body.Node(), body.Stmts(), s)
 	a.block(body.Stmts(), s)
 	a.dropJumps()
-	s.exited = s.exited || s.nativeDead > 0 && a.infersFromValidParts()
+	s.exited = s.exited || s.nativeDead > 0 && a.infersAsPsalm()
 	a.reportMixedAssignments(mixed)
 	a.endReferences(s)
 	if !s.exited {
@@ -740,7 +740,7 @@ func reachable(st ast.Stmt) bool {
 	return !isDeclaration(st.Node())
 }
 
-func (a *Analyzer) exemptsLast() bool { return !a.infersFromValidParts() }
+func (a *Analyzer) exemptsLast() bool { return !a.infersAsPsalm() }
 
 func lastCondition(st, next ast.Stmt) ast.NodeID {
 	i, ok := ast.As[ast.If](st)
@@ -841,7 +841,7 @@ func (a *Analyzer) missingReturn(body ast.Block, returned []types.Type, ends []a
 	if a.anyOf(declared, returnsNothing) && !a.mixedNeedsReturn(declared, native) {
 		return
 	}
-	if len(ends) == 0 || a.infersFromValidParts() {
+	if len(ends) == 0 || a.infersAsPsalm() {
 		a.report(typed(MissingReturnStatement, a.missingReturnSpan(body, declared, returned), a.fn.subject.String(), declared))
 		return
 	}
@@ -851,7 +851,7 @@ func (a *Analyzer) missingReturn(body ast.Block, returned []types.Type, ends []a
 }
 
 func (a *Analyzer) missingReturnSpan(body ast.Block, declared types.Type, returned []types.Type) ast.Span {
-	if len(returned) == 0 && !a.fn.closure && a.infersFromValidParts() && !a.anyOf(declared, isNull) {
+	if len(returned) == 0 && !a.fn.closure && a.infersAsPsalm() && !a.anyOf(declared, isNull) {
 		return a.returnDeclarationSpan(a.fn.member)
 	}
 	if n := body.Stmts().Len(); n > 0 {
@@ -865,7 +865,7 @@ func (a *Analyzer) writtenReturn() (declared, native types.Type) {
 	if m == (codex.Member{}) {
 		return a.declaredReturn(), types.Type{}
 	}
-	if doc := m.DocType(); a.infersFromValidParts() && !doc.IsNil() && codex.ImpliesReturn(m.Name()) {
+	if doc := m.DocType(); a.infersAsPsalm() && !doc.IsNil() && codex.ImpliesReturn(m.Name()) {
 		return a.expand(a.arena.Import(doc)), types.Type{}
 	}
 	return a.declaredReturn(), m.Native()

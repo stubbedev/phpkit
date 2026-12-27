@@ -68,7 +68,7 @@ func (a *Analyzer) returnedPlace(value ast.Expr) lambdaPlace {
 }
 
 func (a *Analyzer) returnedParams(value ast.Expr) []types.Type {
-	if !isLambda(value) || a.fn.returns.IsNil() || !a.infersFromValidParts() {
+	if !isLambda(value) || a.fn.returns.IsNil() || !a.infersAsPsalm() {
 		return nil
 	}
 	signature, ok := signatureOf(a.declaredReturn())
@@ -79,7 +79,7 @@ func (a *Analyzer) returnedParams(value ast.Expr) []types.Type {
 }
 
 func (a *Analyzer) returnedReturn(value ast.Expr) types.Type {
-	if !closureLiteral(value) || a.fn.returns.IsNil() || !a.infersFromValidParts() || a.declaredReturn().IsUnion() {
+	if !closureLiteral(value) || a.fn.returns.IsNil() || !a.infersAsPsalm() || a.declaredReturn().IsUnion() {
 		return types.Type{}
 	}
 	signature, _ := signatureOf(a.declaredReturn())
@@ -125,7 +125,7 @@ func isClosure(t types.Type) bool { return isCallable(t) && t.Form() == types.Cl
 func (a *Analyzer) lambdaHead(lambda ast.Expr) lambdaHead {
 	place := a.closurePlace
 	a.closurePlace = lambdaPlace{}
-	if !a.infersFromValidParts() && !a.reports(untypedLambdaCodes) {
+	if !a.infersAsPsalm() && !a.reports(untypedLambdaCodes) {
 		return lambdaHead{}
 	}
 	doc, ok := a.tree.DocBefore(lambda.Span().Start)

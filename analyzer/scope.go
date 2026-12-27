@@ -1063,7 +1063,7 @@ func (v *variable) settled() bool {
 }
 
 func (a *Analyzer) keptApart(v, other *variable) bool {
-	return a.infersFromValidParts() && !v.path && v.since == other.since && !v.typ.Joined() && !other.typ.Joined()
+	return a.infersAsPsalm() && !v.path && v.since == other.since && !v.typ.Joined() && !other.typ.Joined()
 }
 
 func (s *scope) joinNatives(excluded *scope, join func(x, y types.Type) types.Type) {

@@ -737,7 +737,7 @@ func (a *Analyzer) staticNames(p ast.StaticPropertyFetch, s *scope) iter.Seq[str
 			yield(ast.VariableName(a.src.Text, v))
 			return
 		}
-		if a.infersFromValidParts() {
+		if a.infersAsPsalm() {
 			return
 		}
 		a.quiet++

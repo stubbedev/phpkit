@@ -14,7 +14,7 @@ type staticVar struct {
 }
 
 func (a *Analyzer) staticSites(body ast.Block) []staticVar {
-	if a.features&FeatureStaticVariablesFromUsages == 0 || a.infersFromValidParts() {
+	if a.features&FeatureStaticVariablesFromUsages == 0 || a.infersAsPsalm() {
 		return nil
 	}
 	var sites []staticVar
@@ -96,7 +96,7 @@ func (a *Analyzer) staticType(name string, declared types.Type) types.Type {
 		}
 		return v.typ
 	}
-	if a.infersFromValidParts() && a.keepsInitializer(name) {
+	if a.infersAsPsalm() && a.keepsInitializer(name) {
 		return declared
 	}
 	return a.arena.Mixed(types.MixedAny)

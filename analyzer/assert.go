@@ -488,7 +488,7 @@ func (a *Analyzer) asserted(call asserting, site callSite, argTypes []types.Type
 			if matched.param.name != assertion.Target() || autoload && (constantText(matched.arg.typ) || negated && isUnknown(matched.arg.typ)) {
 				continue
 			}
-			if a.infersFromValidParts() && assertion.Type().Kind() == types.KindString && assertion.Equality() && isUnknown(matched.arg.typ) && a.cb.Builtin(m.File()) {
+			if a.infersAsPsalm() && assertion.Type().Kind() == types.KindString && assertion.Equality() && isUnknown(matched.arg.typ) && a.cb.Builtin(m.File()) {
 				continue
 			}
 			target := a.assertedType(call.declared, assertion, given)

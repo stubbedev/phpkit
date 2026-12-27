@@ -644,7 +644,7 @@ func seeded(expected types.Type, binds []bound) bool {
 }
 
 func (a *Analyzer) unresolved(template types.Type) types.Type {
-	if a.infersFromValidParts() {
+	if a.infersAsPsalm() {
 		return a.arena.Mixed(types.MixedAny)
 	}
 	return a.arena.Import(template)
@@ -968,7 +968,7 @@ func (a *Analyzer) invoke(c callee, args []argument, at ast.Span) (types.Type, [
 			if m.param.flags&symbols.ByRef != 0 && !m.param.out.IsNil() {
 				continue
 			}
-			if a.infersFromValidParts() && isUnknown(m.arg.typ) && a.invokesArgument(c, m) {
+			if a.infersAsPsalm() && isUnknown(m.arg.typ) && a.invokesArgument(c, m) {
 				a.report(described(PossiblyInvalidFunctionCall, at, m.arg.typ))
 				continue
 			}
@@ -1367,10 +1367,10 @@ func (a *Analyzer) paired(c callee, i int, name string) (parameter, bool) {
 }
 
 func (a *Analyzer) positionalUnpacking(c callee, arg argument) {
-	if !takesPositions(c) || !a.reports(namedArgumentCodes) || a.builtin(c) && !a.infersFromValidParts() {
+	if !takesPositions(c) || !a.reports(namedArgumentCodes) || a.builtin(c) && !a.infersAsPsalm() {
 		return
 	}
-	if key, _ := a.keyValue(arg.typ); key.Kind() == types.KindMixed || a.anyOf(key, isString) || a.infersFromValidParts() && a.anyOf(key, isArrayKey) {
+	if key, _ := a.keyValue(arg.typ); key.Kind() == types.KindMixed || a.anyOf(key, isString) || a.infersAsPsalm() && a.anyOf(key, isArrayKey) {
 		a.report(Issue{Code: DisallowedNamedArgument, Span: arg.span, subject: c.subject, name: arg.typ.Describe()})
 	}
 }
@@ -1445,7 +1445,7 @@ func (a *Analyzer) spreadValue(t types.Type) types.Type {
 func (a *Analyzer) pairEach(c callee, spread argument, at int, value types.Type) {
 	fewest, most := spreadLengths(spread.typ)
 	reached := int64(1)
-	if a.strict&StrictUnpacking != 0 || a.infersFromValidParts() && isUnknown(value) {
+	if a.strict&StrictUnpacking != 0 || a.infersAsPsalm() && isUnknown(value) {
 		reached = max(reached, min(int64(len(c.params)-at), most))
 	}
 	for i := range reached {
@@ -1534,7 +1534,7 @@ func (a *Analyzer) bindTo(binds *[]bound, template, value types.Type) {
 	a.infer(template.Bound(), value, &inner)
 	var outside types.Type
 	switch {
-	case !a.infersFromValidParts() || !a.outsideLimit(template.Bound(), value):
+	case !a.infersAsPsalm() || !a.outsideLimit(template.Bound(), value):
 		value = a.fitting(template, a.arena.WithoutInstances(value), inner)
 	case isUnknown(value):
 		outside, value = a.arena.UnresolvedMixed(), a.resolvedBound(template.Bound(), inner)
@@ -1902,7 +1902,7 @@ func (a *Analyzer) inferClassString(param, atom types.Type, binds *[]bound) {
 		}
 		a.infer(param.Of(), of, binds)
 	case types.KindString:
-		if a.infersFromValidParts() {
+		if a.infersAsPsalm() {
 			a.infer(param.Of(), a.namedByString(param), binds)
 		}
 	}
@@ -2102,7 +2102,7 @@ func (a *Analyzer) bind(t types.Type, binds []bound, c callee) types.Type {
 }
 
 func (a *Analyzer) boundMembers(union types.Type, binds []bound, c callee) types.Type {
-	if !a.infersFromValidParts() || !union.IsUnion() || !types.HasTemplate(union) {
+	if !a.infersAsPsalm() || !union.IsUnion() || !types.HasTemplate(union) {
 		return union
 	}
 	members := a.filter(union, func(atom types.Type) bool {
@@ -2239,7 +2239,7 @@ func (a *Analyzer) classArg(c callee, atom types.Type) (types.Type, bool) {
 	if raw {
 		arg = a.resolvedBound(arg, nil)
 	}
-	if limit := atom.Bound(); isUnknown(arg) && !isUnknown(limit) && a.infersFromValidParts() {
+	if limit := atom.Bound(); isUnknown(arg) && !isUnknown(limit) && a.infersAsPsalm() {
 		return a.resolvedBound(limit, nil), ok
 	}
 	return arg, ok
@@ -2329,7 +2329,7 @@ func (a *Analyzer) boundNative(native types.Type, binds []bound, c callee) types
 }
 
 func (a *Analyzer) memberParamType(look codex.Lookup, i int) types.Type {
-	if a.infersFromValidParts() {
+	if a.infersAsPsalm() {
 		return look.ParamTypeOfContract(a.arena, i)
 	}
 	return look.ParamType(a.arena, i)
@@ -2549,7 +2549,7 @@ func (a *Analyzer) functionName(t types.Type) bool {
 func (a *Analyzer) calledByName(names types.Type, args []argument, at ast.Span) types.Type {
 	mark, outs := len(a.typeBuf), len(a.outs)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
-	joins := names.IsUnion() && a.infersFromValidParts()
+	joins := names.IsUnion() && a.infersAsPsalm()
 	switch {
 	case joins:
 		defer a.closeUnionCall(a.openUnionCall())
@@ -2691,7 +2691,7 @@ func (a *Analyzer) callValue(callable types.Type, args []argument, at ast.Span, 
 		return a.functionCalled(fn, a.memberParams(fn), args, at).Returns
 	}
 	a.callableUnionArity(callable, args, at, who)
-	if !a.infersFromValidParts() && !a.allOf(a.toCheck(callable, a.invokes), a.invokes) {
+	if !a.infersAsPsalm() && !a.allOf(a.toCheck(callable, a.invokes), a.invokes) {
 		a.quiet++
 		defer func() { a.quiet-- }()
 	}
@@ -2719,7 +2719,7 @@ func (a *Analyzer) callValue(callable types.Type, args []argument, at ast.Span, 
 
 func (a *Analyzer) callEach(callables types.Type, args []argument, at ast.Span, who subject) types.Type {
 	known := a.allOf(callables, a.tellsParams)
-	if !callables.IsUnion() || a.anyOf(callables, unboundTemplate) || !known && !a.infersFromValidParts() {
+	if !callables.IsUnion() || a.anyOf(callables, unboundTemplate) || !known && !a.infersAsPsalm() {
 		return a.returnOfAny(callables)
 	}
 	params, returns := len(a.params), len(a.typeBuf)
@@ -2818,7 +2818,7 @@ func (a *Analyzer) callableParams(callable types.Type) []parameter {
 		var written types.Type
 		if p.ByRef() {
 			flags |= symbols.ByRef
-			if written = p.ParamType(); written.IsNil() || !a.infersFromValidParts() {
+			if written = p.ParamType(); written.IsNil() || !a.infersAsPsalm() {
 				written = a.arena.Mixed(types.MixedAny)
 			}
 		}
@@ -3030,13 +3030,13 @@ func (a *Analyzer) newExpr(n ast.New, s *scope) types.Type {
 		a.unknownCallee(n.Span())
 		a.throwsAnything()
 		a.args(n.Args(), s)
-		if r, written := codex.ClassOf(n.Class(), a.src); written && a.infersFromValidParts() && a.undeclaredClass(r.Name) {
+		if r, written := codex.ClassOf(n.Class(), a.src); written && a.infersAsPsalm() && a.undeclaredClass(r.Name) {
 			return a.arena.Mixed(types.MixedAny)
 		}
 		if target.receiver.IsNil() && a.anyOf(target.source, func(atom types.Type) bool { return isUnknown(atom) || isString(atom) }) {
 			return a.arena.Object()
 		}
-		if target.receiver.IsNil() && a.infersFromValidParts() {
+		if target.receiver.IsNil() && a.infersAsPsalm() {
 			return a.arena.Object()
 		}
 		return target.receiver
@@ -3226,7 +3226,7 @@ func (a *Analyzer) construct(n ast.New, k codex.Class, late types.Late, property
 	}
 	thrown()
 	if hasCtor {
-		if late == types.Static && !a.infersFromValidParts() && !a.consistentConstructor(k, ctor, hasCtor) {
+		if late == types.Static && !a.infersAsPsalm() && !a.consistentConstructor(k, ctor, hasCtor) {
 			outer := a.silence(callCodes)
 			defer func() { a.silent = outer }()
 		}
@@ -3250,7 +3250,7 @@ func (a *Analyzer) construct(n ast.New, k codex.Class, late types.Late, property
 		return object
 	}
 	resolved := slices.ContainsFunc(binds, func(b bound) bool { return strings.EqualFold(b.template.Owner(), k.Name()) })
-	untold := a.infersFromValidParts() && !a.cb.Builtin(k.Decl().File()) && (!hasCtor || !templatedParams(ctor.Member()))
+	untold := a.infersAsPsalm() && !a.cb.Builtin(k.Decl().File()) && (!hasCtor || !templatedParams(ctor.Member()))
 	if !resolved && !property.IsNil() && (!untold || !boundedTemplates(k)) {
 		if t := a.check.Intersect(a.arena, property, a.arena.Named(k.Name(), late)); t.Kind() != types.KindNever {
 			return a.declaredInstance(k, late, t)
@@ -3611,7 +3611,7 @@ func (a *Analyzer) keepsResult(d declared) bool {
 }
 
 func (a *Analyzer) recalled(call ast.Expr, d declared, t types.Type, s *scope) types.Type {
-	if d.ok && (d.member.Doc()&codex.Impure != 0 || a.infersFromValidParts() && d.class != (codex.Class{}) && !a.keepsResult(d)) {
+	if d.ok && (d.member.Doc()&codex.Impure != 0 || a.infersAsPsalm() && d.class != (codex.Class{}) && !a.keepsResult(d)) {
 		return t
 	}
 	if !a.recallable(call) || !a.pathHeldIn(call, s) {
@@ -3786,7 +3786,7 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 		if object.IsNil() {
 			return object
 		}
-		if known := object.KnownParts(); a.infersFromValidParts() && a.anyOf(known, isNamed) {
+		if known := object.KnownParts(); a.infersAsPsalm() && a.anyOf(known, isNamed) {
 			classes := a.filter(known, isNamed)
 			reported := len(a.issues)
 			a.objectOfUnknownClass(classes, at, s)
@@ -3807,7 +3807,7 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 	a.typeBuf = a.receivers(object, a.typeBuf)
 	end := len(a.typeBuf)
 	possiblyNull := !nullsafe && !object.Benevolent() && a.enabled.has(c.possiblyNull) && !a.silent.has(c.possiblyNull) && slices.ContainsFunc(a.typeBuf[mark:end], isNull)
-	unchecked := possiblyNull && !a.infersFromValidParts()
+	unchecked := possiblyNull && !a.infersAsPsalm()
 	var invalid, scalar types.Type
 	nulls, others := 0, 0
 	unknown := false
@@ -3820,17 +3820,17 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 	}))
 	partly := a.strict&StrictMaybes == 0 && a.refusedBySome(a.typeBuf[mark:end], x)
 	if !loose && (x.kind.calls() || a.undefinedRead == definedRead) && a.uncallableUnion(a.typeBuf[mark:end], x) {
-		if a.infersFromValidParts() && !x.object.IsNil() && slices.ContainsFunc(a.typeBuf[mark:end], isAnyObject) {
+		if a.infersAsPsalm() && !x.object.IsNil() && slices.ContainsFunc(a.typeBuf[mark:end], isAnyObject) {
 			a.report(member(c.missing, x.at, token.TextObject, x.name))
 		}
 		a.report(typed(c.invalid, at, x.name, x.describing(object)))
 		return types.Type{}
 	}
-	if x.kind.calls() && a.strict&StrictMaybes != 0 && !a.infersFromValidParts() && end-mark > 1 && a.lackedBySome(a.typeBuf[mark:end], x) {
+	if x.kind.calls() && a.strict&StrictMaybes != 0 && !a.infersAsPsalm() && end-mark > 1 && a.lackedBySome(a.typeBuf[mark:end], x) {
 		outer := a.silence(argumentCodes)
 		defer func() { a.silent = outer }()
 	}
-	if x.kind == propertyWrite && !a.infersFromValidParts() && slices.ContainsFunc(a.typeBuf[mark:end], func(atom types.Type) bool { return isNull(atom) || notObject(atom.Kind()) }) {
+	if x.kind == propertyWrite && !a.infersAsPsalm() && slices.ContainsFunc(a.typeBuf[mark:end], func(atom types.Type) bool { return isNull(atom) || notObject(atom.Kind()) }) {
 		outer := a.silence(propertyCodes)
 		defer func() { a.silent = outer }()
 	}
@@ -3995,7 +3995,7 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 }
 
 func (a *Analyzer) checksShapeProperty(x access) bool {
-	return !x.kind.calls() && !x.guarded && a.undefinedRead != issetRead && a.strict&StrictMaybes != 0 && !a.infersFromValidParts()
+	return !x.kind.calls() && !x.guarded && a.undefinedRead != issetRead && a.strict&StrictMaybes != 0 && !a.infersAsPsalm()
 }
 
 func (a *Analyzer) unknownObject(atom types.Type) bool {
@@ -4009,10 +4009,10 @@ func (a *Analyzer) heldByOthers(atoms []types.Type, x access, missing types.Type
 	switch {
 	case missing.IsNil() || len(atoms) == 1:
 		return missing
-	case x.kind.calls() && a.infersFromValidParts():
+	case x.kind.calls() && a.infersAsPsalm():
 		return a.arena.Mixed(types.MixedAny)
 	}
-	if !a.infersFromValidParts() {
+	if !a.infersAsPsalm() {
 		a.quiet++
 		defer func() { a.quiet-- }()
 	}
@@ -4204,7 +4204,7 @@ func (a *Analyzer) classOfAccess(name string, at ast.Span, s *scope) (codex.Clas
 }
 
 func (a *Analyzer) methodOfLaterClass(class, method string, at ast.Span) {
-	if a.infersFromValidParts() && builtins.LaterClass(a.cb.Version(), class) {
+	if a.infersAsPsalm() && builtins.LaterClass(a.cb.Version(), class) {
 		a.report(member(NonExistentMethod, at, class, method))
 	}
 }
@@ -4658,7 +4658,7 @@ func (a *Analyzer) withinHierarchyOf(k codex.Class) bool {
 
 func (a *Analyzer) closureOf(callable types.Type) types.Type {
 	if callable.Kind() != types.KindCallable || !callable.HasSignature() {
-		if a.infersFromValidParts() || a.allOf(callable, onlyClosure) {
+		if a.infersAsPsalm() || a.allOf(callable, onlyClosure) {
 			return a.firstClass()
 		}
 		return a.arena.Callable(types.CallableSpec{
@@ -4846,7 +4846,7 @@ func (a *Analyzer) namelessFetch(p ast.PropertyFetch, held types.Type) {
 }
 
 func (a *Analyzer) checksNameless(object ast.Expr, held types.Type) bool {
-	return a.infersFromValidParts() && !a.uncheckedMixed(held) && !isThis(object, a.src.Text)
+	return a.infersAsPsalm() && !a.uncheckedMixed(held) && !isThis(object, a.src.Text)
 }
 
 func (a *Analyzer) fetchNamed(p ast.PropertyFetch, object types.Type, name string, linked bool, s *scope) types.Type {
@@ -5173,7 +5173,7 @@ func (a *Analyzer) assignProperty(p ast.PropertyFetch, value valued, s *scope) {
 		stored := func(t types.Type) types.Type { return a.storedProperty(object, p, t) }
 		s.setPath(key, a.refinedBy(value, stored, stored))
 		a.wroteProperty(p, key)
-		if a.infersFromValidParts() && isUnknown(a.openly(object)) {
+		if a.infersAsPsalm() && isUnknown(a.openly(object)) {
 			s.dropPath(key)
 		}
 	}
@@ -5212,7 +5212,7 @@ func (a *Analyzer) nativelyStored(k codex.Class, name string, value types.Type) 
 		return types.Type{}, false
 	}
 	native := look.Native(a.arena)
-	if native.IsNil() || a.infersFromValidParts() && isUnknown(value) {
+	if native.IsNil() || a.infersAsPsalm() && isUnknown(value) {
 		return types.Type{}, false
 	}
 	return a.check.Intersect(a.arena, a.keptAs(native, value), a.expand(native)), true
@@ -5225,7 +5225,7 @@ func (a *Analyzer) assignStaticProperty(p ast.StaticPropertyFetch, value valued,
 	v, isVariable := ast.As[ast.Variable](p.Name())
 	if !isVariable {
 		a.widths.unknown = true
-		if names := a.dynamicStaticNames(p, s); ok && !names.IsNil() && !a.infersFromValidParts() {
+		if names := a.dynamicStaticNames(p, s); ok && !names.IsNil() && !a.infersAsPsalm() {
 			a.eachName(names, func(name string) types.Type { return a.staticAssigned(p, target, name, value.typ) })
 		}
 		return
@@ -5363,7 +5363,7 @@ func (a *Analyzer) staticFetched(p ast.StaticPropertyFetch, target classTarget, 
 
 func (a *Analyzer) dynamicStaticFetch(p ast.StaticPropertyFetch, target classTarget, known bool, s *scope) types.Type {
 	names := a.dynamicStaticNames(p, s)
-	if !known || names.IsNil() || a.infersFromValidParts() {
+	if !known || names.IsNil() || a.infersAsPsalm() {
 		return a.arena.Mixed(types.MixedAny)
 	}
 	defer a.leaveSources(a.enterSources())
@@ -5628,7 +5628,7 @@ func (a *Analyzer) memberOf(target classTarget, fetch func() (types.Type, bool))
 }
 
 func (a *Analyzer) classOfObject(object types.Type) types.Type {
-	if isUnknown(object) && a.infersFromValidParts() {
+	if isUnknown(object) && a.infersAsPsalm() {
 		return a.arena.ClassString(types.AnyClass, types.Type{})
 	}
 	if object.IsNil() || a.allOf(object, isNull) || !a.allOf(object, func(atom types.Type) bool {

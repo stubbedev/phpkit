@@ -44,7 +44,7 @@ func (a *Analyzer) argumentsWritten(d declared, args []argument, s *scope) {
 }
 
 func (a *Analyzer) valuesRefused(d declared, args []argument, s *scope) {
-	if !d.ok || !a.infersFromValidParts() || a.cb.Builtin(d.member.File()) || !runsDeclared(d) {
+	if !d.ok || !a.infersAsPsalm() || a.cb.Builtin(d.member.File()) || !runsDeclared(d) {
 		return
 	}
 	for i, arg := range args {

@@ -608,7 +608,7 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 	if op == token.CoalesceEqual {
 		outer := a.enterUndefinedRead(issetRead)
 		a.silence(offsetCodes)
-		if a.infersFromValidParts() {
+		if a.infersAsPsalm() {
 			a.silence(codes(MixedArrayAccess))
 		}
 		checked := a.pathHeldIn(as.Target(), s)
@@ -631,7 +631,7 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 			a.checkCompoundContainer(offset)
 		}
 		value := a.withoutNull(current)
-		if !a.infersFromValidParts() || held != alwaysSet && (!isPropertyFetch(as.Target()) || !a.neverNull(current.typ)) {
+		if !a.infersAsPsalm() || held != alwaysSet && (!isPropertyFetch(as.Target()) || !a.neverNull(current.typ)) {
 			value = value.with(assigned, a.unionOf)
 		}
 		silenced := codes(InvalidOffsetValue)
@@ -1111,7 +1111,7 @@ func (a *Analyzer) typeless(e ast.Expr, s *scope) bool {
 	if !ok {
 		return a.undefinedRoot(e, s)
 	}
-	if !a.infersFromValidParts() || p.Name().Kind() == ast.KindVariable {
+	if !a.infersAsPsalm() || p.Name().Kind() == ast.KindVariable {
 		return false
 	}
 	a.quiet++
@@ -2025,10 +2025,10 @@ func (a *Analyzer) binary(op token.Kind, left, right ast.Expr, s *scope) types.T
 	return a.operation(op, l, r)
 }
 
-func (a *Analyzer) infersFromValidParts() bool { return a.features&FeatureInferFromValidParts != 0 }
+func (a *Analyzer) infersAsPsalm() bool { return a.features&FeatureInferFromValidParts != 0 }
 
 func (a *Analyzer) oneOf(between ...types.Type) types.Type {
-	if a.infersFromValidParts() {
+	if a.infersAsPsalm() {
 		return a.arena.Union(between...)
 	}
 	return a.arena.Benevolent(between...)
@@ -2036,16 +2036,16 @@ func (a *Analyzer) oneOf(between ...types.Type) types.Type {
 
 func (a *Analyzer) operation(op token.Kind, l, r types.Type) types.Type {
 	ar := a.arena
-	if a.infersFromValidParts() && (arithmeticOperators[op] || bitwiseOperators[op]) && (a.unknownOperand(l) || a.unknownOperand(r)) {
+	if a.infersAsPsalm() && (arithmeticOperators[op] || bitwiseOperators[op]) && (a.unknownOperand(l) || a.unknownOperand(r)) {
 		return ar.Mixed(types.MixedNonNull)
 	}
 	l, r = a.operandType(l), a.operandType(r)
 	switch {
-	case a.infersFromValidParts() && arithmeticOperators[op]:
+	case a.infersAsPsalm() && arithmeticOperators[op]:
 		l, r = a.computableParts(op, l, r)
 	case a.throwsPartly(op, l, r):
 		return a.partialOperation(op, l, r)
-	case a.hasNoResult(op, l, r) && (!a.infersFromValidParts() || a.anyOf(l, isArray) || a.anyOf(r, isArray)):
+	case a.hasNoResult(op, l, r) && (!a.infersAsPsalm() || a.anyOf(l, isArray) || a.anyOf(r, isArray)):
 		return types.Type{}
 	}
 	return a.computed(op, l, r)
@@ -2178,7 +2178,7 @@ func conjoinedTail(test ast.Expr) ast.Expr {
 
 func (a *Analyzer) passTest(operand ast.Expr, rest *scope, truthy bool) {
 	a.narrow(operand, rest, truthy)
-	if !a.infersFromValidParts() {
+	if !a.infersAsPsalm() {
 		return
 	}
 	if object, tested := a.testedObject(operand); tested && object.Kind() == ast.KindArrayDimFetch {
@@ -2812,7 +2812,7 @@ func (a *Analyzer) dimFetchOn(d ast.ArrayDimFetch, array types.Type, s *scope) t
 			a.mixedKey(array, key, d, s)
 		} else if a.creates(d.Expr()) || a.anyOf(array, isObject) {
 			a.mixedKey(array, key, d, s)
-		} else if a.infersFromValidParts() && !isUnknown(array) && literalKey(key) && a.anyOf(held.typ, isNull) {
+		} else if a.infersAsPsalm() && !isUnknown(array) && literalKey(key) && a.anyOf(held.typ, isNull) {
 			a.offsetRead(d, array, key, s)
 		}
 		a.sourced = heldSource(held.valued)
@@ -2830,7 +2830,7 @@ func (a *Analyzer) dimFetchOn(d ast.ArrayDimFetch, array types.Type, s *scope) t
 }
 
 func (a *Analyzer) writesBeneathTested(d ast.ArrayDimFetch, s *scope) bool {
-	if !a.infersFromValidParts() || !a.creates(d.Expr()) {
+	if !a.infersAsPsalm() || !a.creates(d.Expr()) {
 		return false
 	}
 	held, ok := a.pathVariable(d.Expr(), s)
@@ -2838,7 +2838,7 @@ func (a *Analyzer) writesBeneathTested(d ast.ArrayDimFetch, s *scope) bool {
 }
 
 func (a *Analyzer) answersAnew(array types.Type, held variable) bool {
-	return a.infersFromValidParts() && held.bound == boundByPresence && a.anyOf(array, isNamed)
+	return a.infersAsPsalm() && held.bound == boundByPresence && a.anyOf(array, isNamed)
 }
 
 func (a *Analyzer) offsetValue(at offsetSite, array, key types.Type) types.Type {
@@ -2859,7 +2859,7 @@ func (a *Analyzer) offsetValue(at offsetSite, array, key types.Type) types.Type 
 			cast := a.arena.CastKey(key)
 			if v, ok := a.arrayElement(atom, cast); ok && (!generalArray(atom) || !a.lacksLiteral(atom, key)) {
 				a.typeBuf = append(a.typeBuf, v)
-				if a.infersFromValidParts() && a.readsAbsent(atom, cast) || a.leavesOut(atom, cast) && a.anyOf(array, isShape) {
+				if a.infersAsPsalm() && a.readsAbsent(atom, cast) || a.leavesOut(atom, cast) && a.anyOf(array, isShape) {
 					a.typeBuf = append(a.typeBuf, a.arena.Null())
 				}
 			}
@@ -2868,7 +2868,7 @@ func (a *Analyzer) offsetValue(at offsetSite, array, key types.Type) types.Type 
 				a.typeBuf = append(a.typeBuf, a.arena.String(types.NonEmpty))
 			}
 		case types.KindNamed:
-			if a.infersFromValidParts() && a.undefinedRead == issetRead {
+			if a.infersAsPsalm() && a.undefinedRead == issetRead {
 				a.offsetCall(atom, methodOffsetExists, at, key, types.Type{})
 			}
 			t, ok := a.offsetCall(atom, methodOffsetGet, at, key, types.Type{})
@@ -2900,12 +2900,12 @@ func (a *Analyzer) offsetValue(at offsetSite, array, key types.Type) types.Type 
 			}
 			a.typeBuf = append(a.typeBuf, v)
 		case types.KindCallable:
-			if !a.infersFromValidParts() || atom.Form() == types.Closure {
+			if !a.infersAsPsalm() || atom.Form() == types.Closure {
 				return types.Type{}
 			}
 			a.typeBuf = append(a.typeBuf, a.callablePart(key))
 		case types.KindNull:
-			if a.infersFromValidParts() {
+			if a.infersAsPsalm() {
 				a.typeBuf = append(a.typeBuf, atom)
 			}
 		default:
@@ -3024,7 +3024,7 @@ func (a *Analyzer) offsetCall(object types.Type, method string, at offsetSite, k
 	}
 	args := a.argBuf[mark:len(a.argBuf):len(a.argBuf)]
 	defer a.dropArguments(args)
-	if !a.infersFromValidParts() || method == methodOffsetGet && a.undefinedRead != definedRead {
+	if !a.infersAsPsalm() || method == methodOffsetGet && a.undefinedRead != definedRead {
 		outer := a.silence(argumentListCodes)
 		defer func() { a.silent = outer }()
 	}
@@ -3041,7 +3041,7 @@ func (a *Analyzer) offsetWrite(d ast.ArrayDimFetch, container, key, value types.
 	a.createdKey(d, container, key)
 	if container.Kind() == types.KindMixed {
 		held, known := a.pathVariable(d.Expr(), s)
-		if (!known || held.bound == boundByAbsence || a.infersFromValidParts() && !isLiteralText(key)) && !a.uncheckedMixed(container) && !a.typeless(d.Array(), s) {
+		if (!known || held.bound == boundByAbsence || a.infersAsPsalm() && !isLiteralText(key)) && !a.uncheckedMixed(container) && !a.typeless(d.Array(), s) {
 			a.misaccessed(MixedArrayAccess, d, key, container)
 			a.mixedKey(container, key, d, s)
 		}
@@ -3086,7 +3086,7 @@ func (a *Analyzer) rememberOffset(d ast.ArrayDimFetch, key types.Type, value val
 
 func (a *Analyzer) rememberCast(value ast.Expr, s *scope) {
 	cast, ok := ast.As[ast.Cast](value)
-	if !ok || !a.infersFromValidParts() {
+	if !ok || !a.infersAsPsalm() {
 		return
 	}
 	if d, ok := ast.As[ast.ArrayDimFetch](cast.Operand()); ok {
@@ -3574,7 +3574,7 @@ func (a *Analyzer) lambdaReturns(native, sent types.Type, head lambdaHead) (decl
 	if doc := a.lambdaDocReturn(head); !doc.IsNil() {
 		declared, documented = a.narrowed(a.orMixed(native), doc), true
 	}
-	if !sent.IsNil() && a.infersFromValidParts() && (declared.IsNil() || a.accepts(a.expand(declared), sent) == acceptsAll) {
+	if !sent.IsNil() && a.infersAsPsalm() && (declared.IsNil() || a.accepts(a.expand(declared), sent) == acceptsAll) {
 		return sent, types.Type{}, true
 	}
 	return declared, sent, documented
