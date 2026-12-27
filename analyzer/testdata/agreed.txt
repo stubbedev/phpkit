@@ -1260,6 +1260,7 @@ magicguards.php:12:21 missing-return-type Agreed\Magicguards\N::c has no return 
 magicguards.php:13:2 missing-return-type Agreed\Magicguards\N::d has no return type
 magicguards.php:14:2 missing-return-type Agreed\Magicguards\N::e has no return type
 magicguards.php:16:11 missing-return-type Agreed\Magicguards\P::h has no return type
+magicpropertyset.php:40:16 non-nullable-coalesce $this->declared on the left side of ?? is always set and never null
 magicreturns.php:3:121 missing-parameter-type Agreed\Magicreturns\A::__isset has parameter $n with no type
 magicreturns.php:3:159 missing-parameter-type Agreed\Magicreturns\A::__unserialize has parameter $d with no type
 magicreturns.php:3:234 missing-parameter-type Agreed\Magicreturns\A::__set_state has parameter $x with no type

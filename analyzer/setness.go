@@ -376,7 +376,7 @@ func (a *Analyzer) fetchable(e ast.Expr, p fetchedProperty) bool {
 	m := p.look.Member()
 	q := p.query()
 	static := m.Flags()&symbols.Static != 0
-	return m.Origin() != codex.PseudoProperty && static == (e.Kind() == ast.KindStaticPropertyFetch) &&
+	return m.Origin() == codex.Declared && static == (e.Kind() == ast.KindStaticPropertyFetch) &&
 		(q.owner.Name() == p.class.Name() || a.visible(q, p.look.Visibility()))
 }
 
