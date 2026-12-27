@@ -290,7 +290,7 @@ func arrayMap(c Call) (types.Type, bool) {
 	}
 	if !a.list {
 		return c.Arena.Map(mapped, func(atom types.Type) (types.Type, bool) {
-			if !atom.IsList() {
+			if !isArray(atom) {
 				return atom, true
 			}
 			_, value := c.from.keyValue(atom)

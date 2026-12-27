@@ -1293,6 +1293,7 @@ manypaths.php:13:55 invalid-argument argument $type of Agreed\shown expects Agre
 manypaths.php:13:109 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string|null given
 manypaths.php:15:67 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 'on' given
 manypaths.php:15:86 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string|null given
+mappedkeys.php:29:5 invalid-return-statement Agreed\MappedKeys\numbered returns array<int, 'a'>, declared array<string, string>
 maskedconstants.php:14:12 missing-property-type property Agreed\Maskedconstants\A::$p has no type
 maskedconstants.php:16:12 missing-property-type property Agreed\Maskedconstants\A::$q has no type
 maskedconstants.php:30:5 missing-parameter-type Agreed\Maskedconstants\A::f has parameter $a with no type
