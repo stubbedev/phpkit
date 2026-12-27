@@ -35,6 +35,7 @@ func (a *Analyzer) generalizeUnsettled(next, head *scope) (settled bool) {
 			next.vars.edit(i).valued = held.with(v.valued, a.joinedForm)
 		}
 	}
+	a.settleReferences(next)
 	return a.same(head, next)
 }
 

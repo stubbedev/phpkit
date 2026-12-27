@@ -578,9 +578,34 @@ func (a *Analyzer) keptAt(container, key types.Type) types.Type {
 // fill writes a value to the slot of a reference, and checks what that leaves in
 // the property the slot is in.
 func (a *Analyzer) fill(r slotReference, value valued, s *scope) {
+	var buf [aliasBuffer]int32
+	settled := a.settledBeside(buf[:0], r, s)
 	if left := a.store(r, value, s); !left.IsNil() {
 		a.provenReferencedWrite(r.property, left, s)
 	}
+	for _, i := range settled {
+		if stored := a.slotValue(s.references.at(int(i)).slot, s); stored != s.references.at(int(i)).stored {
+			own := s.ownReferences()
+			own.at(int(i)).stored = stored
+			own.narrowed(int(i))
+		}
+	}
+}
+
+// settledBeside adds the places of the other references of a variable whose slots
+// read as they did when they were followed. Writing the value of the variable to one
+// of its slots tells it nothing through the others, which hold that value or are not
+// what it refers to.
+func (a *Analyzer) settledBeside(places []int32, r slotReference, s *scope) []int32 {
+	if s.references.live() == 0 {
+		return places
+	}
+	for i, beside := range s.references.named(s.vars.names.find(r.name)) {
+		if beside.maybe && beside.stored != (valued{}) && beside.stored == a.slotValue(beside.slot, s) {
+			places = append(places, int32(i))
+		}
+	}
+	return places
 }
 
 // store writes a value to the slot of a reference and gives what the property it

@@ -716,6 +716,7 @@ func (a *Analyzer) widen(next, head *scope) {
 			next.vars.remove(i)
 		}
 	}
+	a.settleReferences(next)
 }
 
 // widenFacts makes the facts that tell the values of the loop from those before it
