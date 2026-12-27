@@ -341,6 +341,7 @@ phpstan vendor/guzzlehttp/promises/src/Promise.php 204 argument.unpackNonIterabl
 phpstan vendor/guzzlehttp/promises/src/Promise.php 206 assign.propertyType forwardedhandlers.php
 phpstan vendor/guzzlehttp/promises/src/Promise.php 208 argument.unpackNonIterable forwardedhandlers.php
 phpstan vendor/guzzlehttp/promises/src/Promise.php 208 assign.propertyType forwardedhandlers.php
+phpstan vendor/symfony/http-foundation/UrlHelper.php 45 argument.type relativeurls.php
 phpstan vendor/symfony/http-foundation/Session/Storage/Handler/PdoSessionHandler.php 581 binaryOp.invalid joinedtexts.php between mixed and ';'
 phpstan vendor/symfony/http-foundation/Session/Storage/Handler/PdoSessionHandler.php 585 binaryOp.invalid joinedtexts.php between mixed and ';'
 phpstan vendor/laravel/framework/src/Illuminate/Filesystem/FilesystemAdapter.php 514 argument.type joinedtexts.php of function trim

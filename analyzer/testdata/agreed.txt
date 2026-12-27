@@ -1164,6 +1164,8 @@ listkeeping.php:87:18 invalid-argument argument $type of Agreed\shown expects Ag
 listkeeping.php:90:18 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-array<'a'|int, 5|string> given
 listkeeping.php:91:18 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-array<string, 5|string> given
 listkeeping.php:92:18 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{0: 1|2, k?: 2, 1?: 3} given
+listplus.php:18:66 possibly-invalid-argument argument $haystack of str_ends_with expects string, string|null given
+listplus.php:26:59 possibly-invalid-argument argument $haystack of str_ends_with expects string, string|null given
 loopedshapes.php:5:91 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, list<array{string, stdClass}> given
 loopedshapes.php:8:242 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{list<array{string, stdClass}>, array<int<0, max>, array{string, stdClass}>} given
 loopedshapes.php:10:364 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-list<array{'k'|'s'|'z', string}> given
