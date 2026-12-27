@@ -6,6 +6,7 @@ import (
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/lexer"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
@@ -127,9 +128,13 @@ func (a *Analyzer) readonlyProperty(object types.Type, name string) (held types.
 }
 
 // aliasesWritten forgets the written property of every other object that may be
-// the one it is written on, and what methods gave, which may have read it.
+// the one it is written on, and what methods gave, which may have read it. Without
+// StrictAliases it only doubts the property of objects that arrays hold.
 func (a *Analyzer) aliasesWritten(target ast.Expr, s *scope) {
 	if a.strict&StrictAliases == 0 {
+		if p, ok := ast.As[ast.PropertyFetch](itemRoot(target)); ok {
+			a.heldAliasesWritten(p, s)
+		}
 		return
 	}
 	if target.Kind() == ast.KindArrayDimFetch {
@@ -145,20 +150,75 @@ func (a *Analyzer) aliasesWritten(target ast.Expr, s *scope) {
 	if !ok {
 		return
 	}
+	reached, written := a.reachedByWrite(p, s, func(string) bool { return true })
+	a.forgetMembers(s, func(root, rest string) bool {
+		return strings.Contains(rest, token.TextLeftParen) || reached(root, rest)
+	})
+	s.popAliasClass(written)
+}
+
+// heldAliasesWritten doubts the written property of the objects that may be the one it is
+// written on because an array held one of the two: any name may lead to the same item.
+func (a *Analyzer) heldAliasesWritten(p ast.PropertyFetch, s *scope) {
+	fromArray := a.heldByArray(p.Object(), s)
+	a.flow.arrayObjects = a.flow.arrayObjects || fromArray
+	if !a.flow.arrayObjects || !s.mayReadProperty(p.Name().Span().Text(a.src.Text)) {
+		return
+	}
+	reached, written := a.reachedByWrite(p, s, func(holder string) bool { return fromArray || s.heldByArray(holder) })
+	for i, v := range s.vars.of(pathVariable) {
+		if root, rest := splitLabel(v.name); !v.doubted && readsMember(rest) && !strings.Contains(rest, token.TextLeftParen) && reached(root, rest) {
+			s.vars.edit(i).doubted, a.flow.doubts = true, true
+		}
+	}
+	s.popAliasClass(written)
+}
+
+// mayReadProperty tells whether a path that is not doubted reads a property spelled so, or
+// one that is named at run time.
+func (s *scope) mayReadProperty(spelled string) bool {
+	for _, v := range s.vars.of(pathVariable) {
+		if !v.doubted && (strings.Contains(v.name, pathSeparator+token.TextVariablePrefix) || strings.Contains(v.name, spelled)) {
+			return true
+		}
+	}
+	return !lexer.IsLabelChar(spelled[0]) && s.vars.count(pathVariable) > 0
+}
+
+func (a *Analyzer) heldByArray(object ast.Expr, s *scope) bool {
+	key, ok := a.stateKey(object)
+	return ok && s.heldByArray(key) || !ok && object.Kind() == ast.KindArrayDimFetch
+}
+
+// heldByArray tells whether a key names an object that was read from an array and that no
+// other name is known of.
+func (s *scope) heldByArray(key string) bool {
+	if !s.readFromArray(key) {
+		return false
+	}
+	named := s.pushAliasesOf(key)
+	defer s.popAliasClass(named)
+	return !slices.ContainsFunc(named, func(o aliasedObject) bool { return o.certain && !s.readFromArray(o.key) })
+}
+
+func (s *scope) readFromArray(key string) bool {
+	_, _, item := splitItem(key)
+	return item || s.holdsBinding(key, boundByForeach)
+}
+
+// reachedByWrite tells which paths read the property that is written, on an object that
+// holds tells of and that may be the written one.
+func (a *Analyzer) reachedByWrite(p ast.PropertyFetch, s *scope, holds func(holder string) bool) (reached func(root, rest string) bool, written []aliasedObject) {
 	spelled := p.Name().Span().Text(a.src.Text)
 	a.quiet++
 	object := a.expr(p.Object(), s)
 	names := a.writtenNames(p.Name(), s)
 	a.quiet--
-	var written []aliasedObject
 	if key, ok := a.stateKey(p.Object()); ok {
 		written = s.pushAliasesOf(key)
 	}
-	a.forgetMembers(s, func(root, rest string) bool {
+	return func(root, rest string) bool {
 		key := root + rest
-		if strings.Contains(rest, token.TextLeftParen) {
-			return true
-		}
 		for at := len(root); at < len(key); {
 			i := strings.Index(key[at:], pathSeparator)
 			if i < 0 {
@@ -172,13 +232,12 @@ func (a *Analyzer) aliasesWritten(target ast.Expr, s *scope) {
 				label == spelled && slices.ContainsFunc(written, func(w aliasedObject) bool { return w.certain && w.key == holder }) {
 				continue
 			}
-			if held, ok := s.get(holder); !ok || a.mayBeSame(held.typ, object) {
+			if held, ok := s.get(holder); holds(holder) && (!ok || a.mayBeSame(held.typ, object)) {
 				return true
 			}
 		}
 		return false
-	})
-	s.popAliasClass(written)
+	}, written
 }
 
 func (a *Analyzer) writtenNames(name ast.Expr, s *scope) types.Type {

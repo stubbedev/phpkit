@@ -1109,7 +1109,7 @@
 1 invalid-step-operand "stepoperands.php" "-- on string"
 1 void-without-effects "stepoperands.php" "App\\StepOperands\\step returns nothing and has no effects"
 1 possibly-null-property-access "storedaliases.php" "property $held accessed on StoredAliases\\Node|null, which might be null"
-4 redundant-condition "storedaliases.php" "$o->held === 1 is always true"
+3 redundant-condition "storedaliases.php" "$o->held === 1 is always true"
 1 impossible-condition "storedaliases.php" "$a['x']->held === 1 is always false"
 2 impossible-condition "storedaliases.php" "$n->held === 1 is always false"
 2 impossible-condition "storedaliases.php" "$n->next->held === 1 is always false"

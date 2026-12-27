@@ -1392,7 +1392,6 @@ storedaliases.php:86:48 redundant-condition $o->held === 1 is always true
 storedaliases.php:89:48 redundant-condition $o->held === 1 is always true
 storedaliases.php:93:44 redundant-condition $o->held === 1 is always true
 storedaliases.php:94:11 duplicate-array-key the array has more than one item with key 'x'
-storedaliases.php:96:44 redundant-condition $o->held === 1 is always true
 templatebounds.php:84:1 missing-return-type TemplateBounds\run has no return type
 templatebounds.php:86:36 invalid-argument argument $x of TemplateBounds\wrap expects TemplateBounds\Dog, TemplateBounds\Cat given
 templatebounds.php:88:37 invalid-argument argument $g of TemplateBounds\merge expects callable(TemplateBounds\Cat): void, Closure(TemplateBounds\Dog): void given

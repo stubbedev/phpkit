@@ -212,7 +212,7 @@ func (a *Analyzer) staticStateWritten(k codex.Class, look codex.Lookup, s *scope
 }
 
 func (a *Analyzer) stateWritten(key string, s *scope) {
-	s.mutateObject(key, everyPath)
+	s.mutateWhole(key)
 	if key == token.TextThis && a.fn.inClass {
 		a.forgetStaticState(a.fn.class, s)
 	}

@@ -404,7 +404,7 @@ func (a *Analyzer) begin(in Input) {
 	a.flow.points, a.flow.anything, a.flow.noted = a.flow.points[:0], false, a.flow.noted[:0]
 	a.flow.evaluated, a.flow.replaced = a.flow.evaluated[:0], a.flow.replaced[:0]
 	a.flow.mixed.reset()
-	a.flow.doubts = false
+	a.flow.doubts, a.flow.arrayObjects = false, false
 	if f := a.collected[in.Scan.Path()]; f != nil {
 		f.empty()
 	}

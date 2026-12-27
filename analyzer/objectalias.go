@@ -441,6 +441,19 @@ func (s *scope) writeObject(key string, forgotten func(rest string) bool, writte
 	s.popAliases(edges)
 }
 
+// mutateWhole forgets what is known beneath an object of which a method may have replaced
+// anything. What a property held before it may still hold.
+func (s *scope) mutateWhole(key string) {
+	edges := s.pushAliases()
+	s.mutateObject(key, everyPath)
+	for _, e := range edges {
+		if s.find(e.name) < 0 && (heldIn(e.side, key) || heldIn(e.other, key)) {
+			s.linkObjects(e.side, e.other, aliasTrust{partly: true})
+		}
+	}
+	s.popAliases(edges)
+}
+
 func keepingMethodGuards(forgotten func(rest string) bool) func(rest string) bool {
 	return func(rest string) bool { return !guardsMethodOf(rest) && forgotten(rest) }
 }
@@ -464,8 +477,32 @@ func (a *Analyzer) linkStoredObject(target, value ast.Expr, held types.Type, s *
 	if value.Kind() != ast.KindArray && target.Kind() == ast.KindVariable || !a.anyOf(held, a.linksWithin) {
 		return
 	}
-	if to, ok := a.objectHolder(target, s); ok {
+	if to, ok := a.objectHolder(target, s); ok && s.linksStored() {
 		a.linkStored(to, value, held, s)
+		if !s.linksStored() {
+			a.doubtProperties(s)
+		}
+	}
+}
+
+// doubtProperties doubts what is known of the properties of all objects, as other names of
+// them are not followed any more.
+func (a *Analyzer) doubtProperties(s *scope) {
+	if a.strict&StrictAliases != 0 {
+		return
+	}
+	for i, v := range s.vars.of(pathVariable) {
+		if _, rest := splitLabel(v.name); readsMember(rest) {
+			s.vars.edit(i).doubted, a.flow.doubts = true, true
+		}
+	}
+}
+
+// crowdedWritten doubts a property that is written where other names of its object may not
+// be followed.
+func (a *Analyzer) crowdedWritten(target ast.Expr, s *scope) {
+	if a.strict&StrictAliases == 0 && target.Kind() == ast.KindPropertyFetch && !s.linksStored() {
+		a.doubt(target, s)
 	}
 }
 
@@ -564,6 +601,10 @@ func (a *Analyzer) objectHolder(e ast.Expr, s *scope) (objectHolder, bool) {
 			held.key = s.arena.Text(held.key, pathSeparator, name)
 			held.hooked = held.hooked || !a.allProperties(holder, name, func(m codex.Member) bool { return m.Body()&(codex.GetHook|codex.SetHook) == 0 })
 			return held, true
+		}
+	case ast.KindStaticPropertyFetch:
+		if key, ok := a.pathOf(e); ok && !strings.Contains(key, objectAliasSeparator) {
+			return objectHolder{key: key, hooked: true}, true
 		}
 	case ast.KindArrayDimFetch:
 		d := ast.Narrow[ast.ArrayDimFetch](e)

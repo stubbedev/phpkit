@@ -22,6 +22,7 @@ type yielded struct{ key, value types.Type }
 
 type flow struct {
 	doubts       bool
+	arrayObjects bool
 	evaluated    []evaluation
 	sought       int
 	replaced     []replacedValue

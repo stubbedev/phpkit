@@ -93,7 +93,7 @@ function replaced(Node $n, Node $o, Node $p): void
     show('always: the item holds another', $o->held === 1);
     $a = ['x' => $o, 'x' => $p];
     $a['x']->held = 'new';
-    show('always: the key is given twice', $o->held === 1);
+    show('unknown: the key is given twice', $o->held === 1);
 }
 
 function copied(Copying $c, Node $o): void
