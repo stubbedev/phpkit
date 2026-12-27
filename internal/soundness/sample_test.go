@@ -340,6 +340,8 @@ func (g *sampler) projectObjects(class string, depth int) []string {
 
 func isAnonymous(c codex.ClassLike) bool { return strings.Contains(c.Name(), anonymousClass[:1]) }
 
+// created makes an object. One of SimpleXML gets no options, as phpkit reports those with
+// which PHP makes an object that it never initializes.
 func (g *sampler) created(decl codex.ClassLike, depth int) (string, bool) {
 	k, ok := g.cb.Class(decl.Name())
 	if !ok || decl.Flags()&symbols.Abstract != 0 {
@@ -350,6 +352,9 @@ func (g *sampler) created(decl codex.ClassLike, depth int) (string, bool) {
 		return fmt.Sprintf(newObject, decl.Name(), token.TextNone), true
 	}
 	args, ok := g.arguments(constructor, depth+1)
+	if g.m.isA(decl.Name(), token.TextSimpleXMLElement) {
+		args = args[:min(len(args), 1)]
+	}
 	return fmt.Sprintf(newObject, decl.Name(), strings.Join(args, itemSeparator)), ok && constructor.Visibility() == symbols.Public
 }
 

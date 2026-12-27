@@ -186,12 +186,14 @@ func newProgram(t *testing.T, php phpref.PHP, project string, cb *codex.Codebase
 	return p.declaredBy(cb)
 }
 
-// configurations are the strictest usual one and that with the proof rules.
+// configurations are the strictest usual one and that with the proof rules, which also
+// report what a fixture asks to ignore.
 func configurations() (usual, proving analyzer.Config) {
 	usual = analyzer.Configure(analyzer.MaxLevel)
 	usual.Features = analyzer.BleedingEdge | analyzer.FeatureInferUndeclared
 	proving = usual
 	proving.EnableProofRules()
+	proving.Pragmas = 0
 	return usual, proving
 }
 
