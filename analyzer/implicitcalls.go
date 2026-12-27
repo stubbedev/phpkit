@@ -336,10 +336,28 @@ func (a *Analyzer) propertyRuns(p ast.PropertyFetch, object types.Type, by acces
 		held, ok := k.Property(name)
 		if named && ok && a.visible(visibilityQuery{receiver: k, owner: held.Declaring(), kind: symbols.Property, name: name}, held.Visibility()) {
 			a.hookWrites(declaredOn(receiver, k, held), accessHooks[by])
+			a.unsetRuns(receiver, k, name, method)
 		} else if look, ok := k.Method(method); ok {
 			a.implicitlyRun(declaredOn(receiver, k, look), p.Span())
 		}
 	})
+}
+
+// unsetRuns notes the method that PHP calls for a declared property once it is unset.
+func (a *Analyzer) unsetRuns(receiver types.Type, k codex.Class, name, method string) {
+	if !a.asksForeign(a.within) || !a.cb.MayBeUnset(k.Name(), name) {
+		return
+	}
+	if look, ok := k.Method(method); ok {
+		a.implicitlyWrites(declaredOn(receiver, k, look))
+	}
+	a.foreign.implicitly = a.foreign.implicitly || a.accessedBeneath(receiver, k)
+}
+
+// accessedBeneath tells whether an object may be of a subclass which has a method that PHP
+// calls for a property that is unset.
+func (a *Analyzer) accessedBeneath(receiver types.Type, k codex.Class) bool {
+	return !receiver.Instance() && !a.cb.Final(k.Name()) && a.cb.SubclassAccesses(k.Name())
 }
 
 func (a *Analyzer) unnamedRuns(object types.Type, name, method string, at ast.Span) {

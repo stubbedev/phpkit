@@ -86,7 +86,7 @@ func (c *Codebase) Set(path string, f *File) []string {
 	now := source{path: path, file: f, aliases: c.aliasKeys(path)}
 	c.files[key] = now
 	c.indexAliases(old.aliases, now.aliases)
-	return c.retrySupply(c.invalidateExtended(old, now, c.invalidateAll(old, now)))
+	return c.retrySupply(c.invalidateUnset(old, now, c.invalidateExtended(old, now, c.invalidateAll(old, now))))
 }
 
 func (c *Codebase) SupplyClasses(s project.ClassSource) {
@@ -121,7 +121,7 @@ func (c *Codebase) Remove(path string) []string {
 	c.dropShadows(old.file)
 	c.indexTraitUses(key, old.file, nil)
 	now := source{aliases: c.aliasKeys(path)}
-	return c.retrySupply(c.invalidateExtended(old, now, c.invalidateAll(old, now)))
+	return c.retrySupply(c.invalidateUnset(old, now, c.invalidateExtended(old, now, c.invalidateAll(old, now))))
 }
 
 func (c *Codebase) aliasKeys(path string) []string {

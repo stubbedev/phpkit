@@ -85,6 +85,7 @@ type scanner struct {
 	moved        []movedParams
 	moving       moving
 	moveProperty func(ast.Expr)
+	unset        []text
 }
 
 var scanners = sync.Pool{New: func() any {
@@ -168,6 +169,7 @@ func declaresStrictTypes(tree *ast.File, src string) bool {
 }
 
 func (s *scanner) finish(version token.Version, mode lexer.Mode) *File {
+	s.f.unsetNames = s.unsetNames()
 	s.f.movedNames = s.movedNames()
 	l := layoutOf(&s.f, len(s.text), s.arena)
 	body := packed.Block(l.size())
@@ -179,6 +181,7 @@ func (s *scanner) release() {
 	s.interned.Reset()
 	s.arena.Reset()
 	s.path, s.src, s.names, s.table, s.defines, s.next = token.TextNone, token.TextNone, nil, nil, s.defines[:0], 0
+	s.unset = s.unset[:0]
 	s.f = records{
 		classes: s.f.classes[:0], members: s.f.members[:0], params: s.f.params[:0], templates: s.f.templates[:0],
 		inherits: s.f.inherits[:0], aliases: s.f.aliases[:0], adaptations: s.f.adaptations[:0], attributes: s.f.attributes[:0], asserts: s.f.asserts[:0],
@@ -216,8 +219,11 @@ func (s *scanner) node(n ast.Node) bool {
 		s.constants(ast.Narrow[ast.Const](n))
 	case ast.KindCall:
 		s.define(ast.Narrow[ast.Call](n))
-	case ast.KindStaticCall, ast.KindMethodCall, ast.KindAssign, ast.KindForeach, ast.KindPostfix, ast.KindUnary, ast.KindUnset, ast.KindArrayItem, ast.KindArg:
+	case ast.KindStaticCall, ast.KindMethodCall, ast.KindAssign, ast.KindForeach, ast.KindPostfix, ast.KindUnary, ast.KindArrayItem, ast.KindArg:
 		s.movedName(n)
+	case ast.KindUnset:
+		s.movedName(n)
+		s.unsets(ast.Narrow[ast.Unset](n))
 	case ast.KindClosure, ast.KindArrowFunction:
 		s.moving.end = max(s.moving.end, n.Span().End)
 	case ast.KindArray:

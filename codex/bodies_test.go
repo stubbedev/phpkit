@@ -27,6 +27,7 @@ const (
 	lambdaCalls  = "lambda calls"
 	lineUnnamed  = indent + "writes unnamed properties"
 	bodyLends    = "lends"
+	lineUnset    = "unsets %q"
 	lineFluent   = indent + "returns $this"
 	lineGetter   = indent + "returns a property"
 	lineChained  = indent + "returns $this if %v do"
@@ -58,6 +59,9 @@ func describeBodies(f *codex.File) description {
 	var d description
 	if moved := slices.Collect(f.MovedNames()); len(moved) > 0 {
 		d.add(lineMoved, moved)
+	}
+	if unset := slices.Collect(f.UnsetNames()); len(unset) > 0 {
+		d.add(lineUnset, unset)
 	}
 	for c := range f.Classes() {
 		var named []string

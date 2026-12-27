@@ -1,0 +1,48 @@
+set lazy.php magic.php names [],  differ
+set drop.php length.php names [],  differ
+set drop.php size.php names [resting\held resting\lazy], src/Reader.php differ
+set named.php computed.php names [],  differ
+remove drop.php names [],  differ
+remove named.php names [resting\held resting\lazy], src/Reader.php differ
+set named.php computed.php names [resting\held resting\lazy], src/Reader.php differ
+set lazy.php plain.php names [resting\lazy resting\held], src/Reader.php differ
+set asks.php silent.php names [],  differ
+set passes.php passes.php names [],  differ
+set lazy.php uses.php names [resting\lazy],  differ
+set asks.php asks.php names [resting\asks resting\passes resting\lazy resting\held], src/Reader.php differ
+remove passes.php names [resting\passes resting\lazy resting\held], src/Reader.php differ
+remove lazy.php names [resting\lazy],  differ
+set beneath.php beneath.php names [],  differ
+set alias.php alias.php names [resting\kept resting\deep resting\held], src/Reader.php differ
+remove alias.php names [resting\kept resting\deep resting\held], src/Reader.php differ
+remove beneath.php names [resting\deep],  differ
+set lambda.php other.php names [],  differ
+set lambda.php moved.php names [],  differ
+remove lambda.php names [],  differ
+set taker.php giver.php names [],  differ
+set taker.php taker.php names [resting\taker],  differ
+set taker.php giver.php names [resting\taker],  differ
+set lazy.php magic.php names [],  differ
+set drop.php length.php names [],  differ
+set drop.php size.php names [resting\held resting\lazy], src/Reader.php differ
+set named.php computed.php names [],  differ
+remove drop.php names [],  differ
+remove named.php names [resting\held resting\lazy], src/Reader.php differ
+set named.php computed.php names [resting\held resting\lazy], src/Reader.php differ
+set lazy.php plain.php names [resting\lazy resting\held], src/Reader.php differ
+set asks.php silent.php names [],  differ
+set passes.php passes.php names [],  differ
+set lazy.php uses.php names [resting\lazy],  differ
+set asks.php asks.php names [resting\asks resting\passes resting\lazy resting\held], src/Reader.php differ
+remove passes.php names [resting\passes resting\lazy resting\held], src/Reader.php differ
+remove lazy.php names [resting\lazy],  differ
+set beneath.php beneath.php names [],  differ
+set alias.php alias.php names [resting\kept resting\deep resting\held], src/Reader.php differ
+remove alias.php names [resting\kept resting\deep resting\held], src/Reader.php differ
+remove beneath.php names [resting\deep],  differ
+set lambda.php other.php names [],  differ
+set lambda.php moved.php names [], src/Counted.php differ
+remove lambda.php names [], src/Counted.php differ
+set taker.php giver.php names [],  differ
+set taker.php taker.php names [resting\taker], src/Counted.php differ
+set taker.php giver.php names [resting\taker], src/Counted.php differ

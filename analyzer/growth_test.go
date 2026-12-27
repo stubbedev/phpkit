@@ -22,8 +22,6 @@ import (
 const (
 	growthCases     = "growth.txt"
 	growthSource    = "growth.php"
-	growthPlace     = "/* repeated */"
-	growthNumber    = "@"
 	growthRepeats   = 100
 	growthLimit     = 3
 	growthOperands  = 100
@@ -55,7 +53,6 @@ const (
 	foldedFiles     = "foldedfiles.txt"
 	foldedFile      = "folded@.php"
 	foldedOpening   = token.TextOpenTag + token.TextNewline
-	foldedPrevious  = "~"
 	foldedSteps     = 24
 	foldedBytes     = 128 << 20
 	nestedCases     = "nested.txt"
@@ -120,7 +117,7 @@ func growing(t testing.TB, source, body string, extenders ...analyzer.Extender) 
 
 func growingWith(t testing.TB, cfg analyzer.Config, source, body string, extenders ...analyzer.Extender) (*analyzer.Analyzer, analyzer.Input) {
 	b := codextest.NewBuilder(t, nil, token.PHP84)
-	f := b.Add(growthSource, strings.Replace(source, growthPlace, body, 1))
+	f := b.Add(growthSource, strings.Replace(source, casefile.Place, body, 1))
 	cfg.Extenders = extenders
 	return analyzer.New(b.Codebase, cfg), f.Input()
 }
@@ -148,7 +145,7 @@ func repeated(text, separator string, repeats int) string {
 		if i > 0 {
 			all.WriteString(separator)
 		}
-		all.WriteString(strings.ReplaceAll(text, growthNumber, strconv.Itoa(i)))
+		all.WriteString(strings.ReplaceAll(text, casefile.Number, strconv.Itoa(i)))
 	}
 	return all.String()
 }
@@ -161,7 +158,7 @@ func factsThroughBranches(t *testing.T, source, statement string, repeats int) i
 func ofOperands(condition []string, operands int) string {
 	prepared := repeated(condition[0], token.TextNewline, operands)
 	joined := repeated(condition[1], condition[2], operands)
-	return prepared + strings.Replace(condition[3], growthNumber, joined, 1)
+	return prepared + strings.Replace(condition[3], casefile.Number, joined, 1)
 }
 
 func callsThroughCondition(t *testing.T, source string, condition []string, operands int) int {
@@ -183,7 +180,7 @@ func bytesThroughCondition(t *testing.T, source string, condition []string, oper
 func typesOfTraitUsers(t *testing.T, source string, c []string, users int) int {
 	b := codextest.NewBuilder(t, nil, token.PHP84)
 	body := strings.Replace(source, traitValue, c[1], 1)
-	f := b.Add(traitSource, strings.Replace(body, growthPlace, repeated(c[2], token.TextNewline, users), 1))
+	f := b.Add(traitSource, strings.Replace(body, casefile.Place, repeated(c[2], token.TextNewline, users), 1))
 	arena := types.NewArena()
 	analyzer.New(b.Codebase, analyzer.Configure(analyzer.MaxLevel)).Inspect(f.Input(), arena)
 	return arena.Size()
@@ -191,7 +188,7 @@ func typesOfTraitUsers(t *testing.T, source string, c []string, users int) int {
 
 func typesOfJoins(t *testing.T, source string, c []string, branches int) int {
 	body := strings.Replace(c[1], joinsItems, repeated(c[2], joinsSeparator, branches), 1)
-	body = strings.Replace(body, growthPlace, repeated(c[3], token.TextNewline, branches), 1)
+	body = strings.Replace(body, casefile.Place, repeated(c[3], token.TextNewline, branches), 1)
 	a, in := growing(t, source, body)
 	arena := types.NewArena()
 	a.Inspect(in, arena)
@@ -248,10 +245,10 @@ func BenchmarkFirstInspectOfTraitUsers(b *testing.B) {
 	source := readTemplate(b, takenSource)
 	for _, c := range casefile.Fixed(b, takenCases, 2) {
 		project := codextest.NewBuilder(b, nil, token.PHP84)
-		trait := project.Add(takenSource, strings.Replace(source, growthPlace, repeated(c[1], token.TextNewline, takenMethods), 1))
+		trait := project.Add(takenSource, strings.Replace(source, casefile.Place, repeated(c[1], token.TextNewline, takenMethods), 1))
 		for i := range traitUsers {
 			number := strconv.Itoa(i)
-			project.Add(strings.ReplaceAll(userFile, growthNumber, number), strings.ReplaceAll(c[0], growthNumber, number))
+			project.Add(strings.ReplaceAll(userFile, casefile.Number, number), strings.ReplaceAll(c[0], casefile.Number, number))
 		}
 		in := trait.Input()
 		b.ReportAllocs()
@@ -339,19 +336,15 @@ func TestTypesOfJoinedBranchesGrowPolynomially(t *testing.T) {
 	}
 }
 
-func foldedStep(text string, number int) string {
-	return strings.ReplaceAll(strings.ReplaceAll(text, growthNumber, strconv.Itoa(number)), foldedPrevious, strconv.Itoa(number-1))
-}
-
 func foldedText(c []string) string {
-	return foldedOpening + nestedText(c[0], c[1], foldedStep(c[2], foldedSteps), c[3], c[4], foldedSteps)
+	return foldedOpening + nestedText(c[0], c[1], casefile.Numbered(c[2], foldedSteps), c[3], c[4], foldedSteps)
 }
 
 func nestedText(before, step, innermost, closing, after string, depth int) string {
 	var steps, closings strings.Builder
 	for at := range depth {
-		steps.WriteString(token.TextNewline + foldedStep(step, at+1))
-		closings.WriteString(token.TextNewline + foldedStep(closing, depth-at))
+		steps.WriteString(token.TextNewline + casefile.Numbered(step, at+1))
+		closings.WriteString(token.TextNewline + casefile.Numbered(closing, depth-at))
 	}
 	return before + steps.String() + token.TextNewline + innermost + closings.String() + after
 }
@@ -359,9 +352,9 @@ func nestedText(before, step, innermost, closing, after string, depth int) strin
 func foldedAcross(c []string) []string {
 	files := []string{foldedOpening + c[0]}
 	for step := range foldedSteps {
-		files = append(files, foldedOpening+foldedStep(c[1], step+1))
+		files = append(files, foldedOpening+casefile.Numbered(c[1], step+1))
 	}
-	return append(files, foldedOpening+foldedStep(c[2], foldedSteps))
+	return append(files, foldedOpening+casefile.Numbered(c[2], foldedSteps))
 }
 
 func bytesOfFolding(t *testing.T, sources ...string) uint64 {
@@ -370,7 +363,7 @@ func bytesOfFolding(t *testing.T, sources ...string) uint64 {
 	runtime.ReadMemStats(&before)
 	var last codextest.File
 	for i, source := range sources {
-		last = b.Add(strings.ReplaceAll(foldedFile, growthNumber, strconv.Itoa(i)), source)
+		last = b.Add(strings.ReplaceAll(foldedFile, casefile.Number, strconv.Itoa(i)), source)
 	}
 	analyzer.New(b.Codebase, analyzer.Configure(analyzer.MaxLevel)).File(last.Input())
 	runtime.ReadMemStats(&after)
@@ -451,20 +444,9 @@ func TestWritesReachEveryNameOfAnObject(t *testing.T) {
 	}
 }
 
-func grown(source, statement string, repeats int) string {
-	for part := range strings.SplitSeq(statement, growthPlace) {
-		var statements strings.Builder
-		for i := range repeats {
-			statements.WriteString(foldedStep(part, i+1) + token.TextNewline)
-		}
-		source = strings.Replace(source, growthPlace, statements.String(), 1)
-	}
-	return source
-}
-
 func straightFile(t testing.TB, cfg analyzer.Config, c []string, repeats int) (*analyzer.Analyzer, analyzer.Input) {
 	b := codextest.NewBuilder(t, nil, token.PHP84)
-	f := b.Add(growthSource, grown(c[1], c[2], repeats))
+	f := b.Add(growthSource, casefile.Repeated(c[1], c[2], repeats))
 	return analyzer.New(b.Codebase, cfg), f.Input()
 }
 
@@ -596,7 +578,7 @@ func TestClausesAreDeadWhereverTheyStand(t *testing.T) {
 	for _, c := range casefile.Fixed(t, lateCases, 4) {
 		t.Run(c[0], func(t *testing.T) {
 			for _, clauses := range [...]int{1, lateClauses} {
-				a, in := bodyFile(t, grown(c[1], c[2], clauses))
+				a, in := bodyFile(t, casefile.Repeated(c[1], c[2], clauses))
 				unthrown := 0
 				for _, issue := range a.File(in).Issues() {
 					if issue.Code == analyzer.TooWideThrowsType {

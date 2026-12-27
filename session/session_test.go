@@ -19,6 +19,7 @@ import (
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/hostfs"
+	"github.com/stubbedev/phpkit/internal/casefile"
 	"github.com/stubbedev/phpkit/internal/codextest"
 	"github.com/stubbedev/phpkit/internal/composertest"
 	"github.com/stubbedev/phpkit/internal/golden"
@@ -36,6 +37,14 @@ const (
 	edits        = "testdata/edits"
 	reflecting   = "testdata/reflecting"
 	extending    = "testdata/reflectingedits"
+	resting      = "testdata/resting"
+	restingEdits = "testdata/restingedits"
+	restingSteps = "restingsteps.txt"
+	restingFound = "testdata/resting.txt"
+	sources      = "src"
+	opSet        = "set"
+	heldKey      = `resting\held`
+	lineRest     = "%s names %v, %s differ"
 	openGolden   = "testdata/opened.txt"
 	editedGolden = "testdata/edited.txt"
 	removed      = "testdata/removed.txt"
@@ -570,6 +579,72 @@ func TestAFileIsNamedWhenABuiltinItRestsOnIsExtended(t *testing.T) {
 			}
 		}
 	}
+}
+
+// What any code unsets, which classes have a __get(), what closures write and which methods
+// take a reference is asked of the whole project. A file that rests on the answer is found
+// again once another file changes it: without inference by the class it looked up.
+func TestAFileIsNamedWhenWhatItAskedOfTheProjectChanges(t *testing.T) {
+	var lines []string
+	for _, cfg := range [...]analyzer.Config{analyzer.Configure(analyzer.MaxLevel), inferringConfig()} {
+		inferring := cfg.Features&analyzer.FeatureInferUndeclared != 0
+		r := newReaching(t, resting, cfg)
+		own := r.s.Files()
+		found := map[string]string{}
+		analysed(t, r.dir, r.s, r.s.Files(), found)
+		for _, step := range casefile.Read(t, restingSteps) {
+			path := filepath.Join(r.dir, sources, step[1])
+			apply := func(s *session.Session) (session.Change, error) { return s.Remove(path) }
+			if step[0] == opSet {
+				src, err := os.ReadFile(filepath.Join(restingEdits, step[2]))
+				if err != nil {
+					t.Fatal(err)
+				}
+				apply = func(s *session.Session) (session.Change, error) { return s.Set(path, string(src)) }
+			}
+			change, err := apply(r.s)
+			if err != nil {
+				t.Fatal(err)
+			}
+			what := strings.Join(step, separator)
+			fresh := map[string]string{}
+			analysed(t, r.dir, freshLike(t, r, cfg), r.s.Files(), fresh)
+			var differ []string
+			for _, file := range own {
+				if found[file] == fresh[file] {
+					continue
+				}
+				differ = append(differ, codextest.Rel(t, r.dir, file))
+				if !slices.Contains(change.Files, file) && (inferring || !slices.Contains(change.Classes, heldKey)) {
+					t.Errorf(errUnreached, what, file, found[file], fresh[file])
+				}
+			}
+			lines = append(lines, fmt.Sprintf(lineRest, what, change.Classes, strings.Join(differ, separator)))
+			analysed(t, r.dir, r.s, r.s.Files(), found)
+			for file, want := range fresh {
+				if found[file] != want {
+					t.Errorf(errUnreached, what, file, found[file], want)
+				}
+			}
+		}
+	}
+	golden.Check(t, restingFound, strings.Join(lines, token.TextNewline))
+}
+
+// freshLike opens a session of its own with the files that the other one has now.
+func freshLike(tb testing.TB, r *reaching, cfg analyzer.Config) *session.Session {
+	tb.Helper()
+	_, s := openAt(tb, resting, cfg)
+	for _, path := range r.s.Files() {
+		seen, err := r.s.Inspect(path)
+		if err != nil {
+			tb.Fatal(err)
+		}
+		if _, err := s.Set(path, seen.Src); err != nil {
+			tb.Fatal(err)
+		}
+	}
+	return s
 }
 
 func issuesAt(tb testing.TB, s *session.Session, path string) (count int) {

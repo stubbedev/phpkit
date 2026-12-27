@@ -1,0 +1,5 @@
+# name source statement: /* repeated */ stands for the repetitions of the statement, @ for the number of one and ~ for the one before
+beneath `<?php class C { public $p; } /* repeated */` `class C@ extends C { function __get($n) { return 1; } }`
+chained `<?php class C0 { public $p; } /* repeated */` `class C@ extends C~ { function __get($n) { return 1; } }`
+traits `<?php trait C0 { function __get($n) { return 1; } } /* repeated */` `trait C@ { use C~; }`
+interfaces `<?php interface C {} /* repeated */` `class C@ implements C { function __isset($n) { return true; } }`

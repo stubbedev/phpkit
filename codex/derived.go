@@ -12,11 +12,13 @@ import (
 )
 
 // derived holds what is made of all declarations. Extended is what Extended told of each
-// class, which outlives a change so that the change can tell whom it concerns.
+// class, and unset what was told of properties that are unset. Both outlive a change so that
+// the change can tell whom it concerns.
 type derived struct {
 	lock     sync.Mutex
 	held     map[any]any
 	extended map[string]bool
+	unset    map[unsetAsk]bool
 	read     map[string]struct{}
 }
 

@@ -90,11 +90,37 @@ func (s *scanner) movedNames() uint32 {
 		}
 		s.f.names = append(s.f.names, m.name)
 	}
-	moved := s.f.names[first:]
-	slices.SortFunc(moved, func(x, y text) int { return cmp.Compare(x.at, y.at) })
-	moved = slices.Compact(moved)
-	s.f.names = s.f.names[:first+len(moved)]
-	return uint32(len(moved))
+	return s.distinctNames(first)
+}
+
+// distinctNames drops the names since the first that are there twice, and counts the rest.
+func (s *scanner) distinctNames(first int) uint32 {
+	names := s.f.names[first:]
+	slices.SortFunc(names, func(x, y text) int { return cmp.Compare(x.at, y.at) })
+	names = slices.Compact(names)
+	s.f.names = s.f.names[:first+len(names)]
+	return uint32(len(names))
+}
+
+// unsets notes the properties that are unset, without a name where the code computes it.
+func (s *scanner) unsets(n ast.Unset) {
+	for _, target := range n.Vars().All() {
+		fetch, ok := ast.As[ast.PropertyFetch](target)
+		if !ok {
+			continue
+		}
+		var unset text
+		if name, named := PropertyName(fetch, s.src); named {
+			unset = s.intern(name)
+		}
+		s.unset = append(s.unset, unset)
+	}
+}
+
+func (s *scanner) unsetNames() uint32 {
+	first := len(s.f.names)
+	s.f.names = append(s.f.names, s.unset...)
+	return s.distinctNames(first)
 }
 
 func (s *scanner) membersOf(class int) []memberRecord {

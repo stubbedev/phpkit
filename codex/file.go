@@ -312,6 +312,7 @@ type records struct {
 	bodyNames   []bodyName
 	fnAliases   []functionAliasRecord
 	strictTypes bool
+	unsetNames  uint32
 	movedNames  uint32
 }
 
@@ -356,6 +357,7 @@ type File struct {
 	version     token.Version
 	mode        lexer.Mode
 	strictTypes bool
+	unsetNames  uint32
 	movedNames  uint32
 }
 
@@ -407,6 +409,7 @@ func (f *File) records() records {
 		bodyNames:   f.bodyNames(),
 		fnAliases:   f.fnAliases(),
 		strictTypes: f.strictTypes,
+		unsetNames:  f.unsetNames,
 		movedNames:  f.movedNames,
 	}
 }
@@ -454,6 +457,12 @@ func (f *File) StrictTypes() bool { return f.strictTypes }
 // has itself are not among them but marked as NamedByMoved.
 func (f *File) MovedNames() iter.Seq[string] {
 	return f.nameList(list{first: f.sections.names.count - f.movedNames, count: f.movedNames})
+}
+
+// UnsetNames are the properties that the file unsets, with token.TextNone for those whose
+// name it computes.
+func (f *File) UnsetNames() iter.Seq[string] {
+	return f.nameList(list{first: f.sections.names.count - f.movedNames - f.unsetNames, count: f.unsetNames})
 }
 
 func (f *File) Classes() iter.Seq[ClassLike] {

@@ -1,0 +1,25 @@
+# A step, the file under src that it sets or removes, and what of restingedits it is set to.
+set lazy.php magic.php
+set drop.php length.php
+set drop.php size.php
+set named.php computed.php
+remove drop.php
+remove named.php
+set named.php computed.php
+set lazy.php plain.php
+set asks.php silent.php
+set passes.php passes.php
+set lazy.php uses.php
+set asks.php asks.php
+remove passes.php
+remove lazy.php
+set beneath.php beneath.php
+set alias.php alias.php
+remove alias.php
+remove beneath.php
+set lambda.php other.php
+set lambda.php moved.php
+remove lambda.php
+set taker.php giver.php
+set taker.php taker.php
+set taker.php giver.php

@@ -1,6 +1,7 @@
 package analyzer
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
@@ -288,14 +289,31 @@ func (a *Analyzer) followedOperation(e ast.Expr, mark int, s *scope) {
 }
 
 // declaresProperty tells whether a property is one that every class the object may have
-// declares, so that no __get() is called for it.
+// declares and none lacks because it was unset, so that no __get() is called for it.
 func (a *Analyzer) declaresProperty(object types.Type, p ast.PropertyFetch) bool {
 	name, named := codex.PropertyName(p, a.src.Text)
 	visible := true
 	return named && a.eachProperty(object, name, func(look codex.Lookup) {
 		k, ok := a.classNamed(look.Declaring().Name())
 		visible = visible && ok && a.visible(visibilityQuery{receiver: k, owner: look.Declaring(), kind: symbols.Property, name: name}, look.Visibility())
-	}) && visible
+	}) && visible && !a.accessedOnceUnset(object, name)
+}
+
+func (a *Analyzer) accessedOnceUnset(object types.Type, property string) bool {
+	accessed := false
+	a.eachObject(object, func(receiver types.Type, k codex.Class) {
+		accessed = accessed || a.cb.MayBeUnset(k.Name(), property) && a.accessesProperties(receiver, k)
+	})
+	return accessed
+}
+
+// accessesProperties tells whether an object of the class may have a method that PHP calls
+// for a property that is not there.
+func (a *Analyzer) accessesProperties(receiver types.Type, k codex.Class) bool {
+	return slices.ContainsFunc(codex.PropertyMethods[:], func(method string) bool {
+		_, has := k.Method(method)
+		return has
+	}) || a.accessedBeneath(receiver, k)
 }
 
 // followedRelease notes whether code that is followed may destroy an object by writing or

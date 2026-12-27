@@ -18,6 +18,7 @@ foreignbodies.php:23:42 non-existent-property property object::$nope does not ex
 foreignbodies.php:25:34 non-existent-property property object::$zip does not exist
 foreignbodies.php:34:1 missing-template-parameter ArrayAccess is generic but its type arguments are not given
 foreignbodies.php:34:1 missing-template-parameter IteratorAggregate is generic but its type arguments are not given
+foreignunset.php:32:15 invalid-unset property ForeignUnset\Plain::$length cannot be unset, because a child class may give it hooks
 generics.php:98:23 possibly-invalid-array-offset array key $offset might have the invalid type string|null
 lambdasofmany.php:92:48 redundant-condition $first->a === null is always true
 lambdasofmany.php:93:51 redundant-condition $third->open === null is always true

@@ -1,4 +1,5 @@
 moved code reaches [written offset taken keyed passed removed chained called named nested static outside]
+unsets ["removed"]
 Binds::bind
   writes: []
   calls: []

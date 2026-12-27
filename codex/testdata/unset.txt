@@ -1,0 +1,7 @@
+# A class of testdata/unset and a property, then whether any code may unset the property and whether the class or a subtype has a method that PHP calls once it is.
+Unsetting\Held size true true
+Unsetting\Held length true true
+Unsetting\Held kept false true
+Unsetting\Lazy size true true
+Unsetting\Alone kept false true
+Unsetting\Bare kept false false

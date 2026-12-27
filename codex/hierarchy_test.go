@@ -19,6 +19,17 @@ const (
 	containsCases  = "contains.txt"
 	ancestorCases  = "ancestors.txt"
 	extendedDir    = "testdata/extended"
+	unsetDir       = "testdata/unset"
+	unsetCases     = "unset.txt"
+	errUnset       = "MayBeUnset(%s) = %t, want %s"
+	errAccessed    = "SubclassAccesses(%s) = %t, want %s"
+	accessorCases  = "accessors.txt"
+	accessorSource = "accessors.php"
+	accessorTimes  = 100
+	accessorScale  = 4
+	accessorLimit  = 5
+	errLooked      = "%d classes look at %d names, %d at %d"
+	errLookedAgain = "asking about %d classes looks at %d names, not at %d"
 	extendedCases  = "extended.txt"
 	errExtended    = "Extended(%s) = %t, want %s"
 	extendingDir   = "testdata/extending"
@@ -76,6 +87,45 @@ func TestAncestorsOfAnAliasBeginWithItsClass(t *testing.T) {
 		if got := slices.Collect(cb.Ancestors(c[0])); !slices.Equal(got, strings.Fields(c[1])) {
 			t.Errorf(errAncestors, c[0], got, c[1])
 		}
+	}
+}
+
+func TestUnsetProperties(t *testing.T) {
+	cb, _ := codebase(t, unsetDir)
+	for _, c := range casefile.Fixed(t, unsetCases, 4) {
+		if got := cb.MayBeUnset(c[0], c[1]); got != casefile.Bool(t, c[2]) {
+			t.Errorf(errUnset, c[1], got, c[2])
+		}
+		if got := cb.SubclassAccesses(c[0]); got != casefile.Bool(t, c[3]) {
+			t.Errorf(errAccessed, c[0], got, c[3])
+		}
+	}
+}
+
+// TestAccessorsAreFoundOnce has more and more classes with a __get(), which are gone through
+// once however often it is asked about any of them.
+func TestAccessorsAreFoundOnce(t *testing.T) {
+	for _, c := range casefile.Fixed(t, accessorCases, 3) {
+		t.Run(c[0], func(t *testing.T) {
+			looked := func(classes int) int {
+				w, declared := newWorkspace(), map[string]bool{}
+				w.set(t, accessorSource, casefile.Repeated(c[1], c[2], classes), declared)
+				once := w.cb.AccessorsLooked()
+				for name := range declared {
+					if !w.cb.SubclassAccesses(name) {
+						t.Errorf(errAccessed, name, false, yes)
+					}
+				}
+				if again := w.cb.AccessorsLooked(); again != once {
+					t.Errorf(errLookedAgain, classes, again, once)
+				}
+				return once
+			}
+			few, many := looked(accessorTimes), looked(accessorScale*accessorTimes)
+			if few < accessorTimes || many > accessorLimit*few {
+				t.Errorf(errLooked, accessorTimes, few, accessorScale*accessorTimes, many)
+			}
+		})
 	}
 }
 
