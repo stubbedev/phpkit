@@ -67,7 +67,7 @@ func SkipPooledAllocs(t *testing.T) {
 // Versions are the PHPs to compare with, from PHP_TOKENIZERS. Under the
 // race detector it skips the test: the comparisons parse the whole corpus
 // once per PHP on one goroutine each, which -race makes several times slower
-// without anything to find, so CI runs them in a step of their own without it.
+// without anything to find, so CI runs them in a job of their own without it.
 func Versions(t testing.TB) []PHP {
 	t.Helper()
 	if raceDetector {
