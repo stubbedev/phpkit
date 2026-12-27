@@ -36,9 +36,10 @@ type lambdaPlace struct {
 }
 
 type lambdaHead struct {
-	hinted uint32
-	doc    ast.Span
-	read   bool
+	hinted    uint32
+	doc       ast.Span
+	read      bool
+	templates []types.Type
 }
 
 func (a *Analyzer) argumentPlace(d declared, i int, args []argument) lambdaPlace {
@@ -127,34 +128,26 @@ func (a *Analyzer) lambdaHead(lambda ast.Expr) lambdaHead {
 	if !a.infersFromValidParts() && !a.reports(untypedLambdaCodes) {
 		return lambdaHead{}
 	}
-	head := lambdaHead{hinted: place.hinted}
-	if a.handed == handedInArray {
-		head.hinted = a.itemPlace.hinted
-	}
 	doc, ok := a.tree.DocBefore(lambda.Span().Start)
 	if !ok {
 		doc, _ = a.tree.DocBefore(place.assigned)
 	}
-	head.doc = doc
-	if doc != (ast.Span{}) && a.infersFromValidParts() {
-		a.lambdaDoc.Parse(a.src.Text, doc)
-		head.read = true
+	head := a.readLambdaDoc(doc)
+	head.hinted = place.hinted
+	if a.handed == handedInArray {
+		head.hinted = a.itemPlace.hinted
 	}
 	return head
 }
 
 func (a *Analyzer) lambdaParam(head lambdaHead, name string) types.Type {
-	if !head.read {
-		return types.Type{}
-	}
-	return a.lambdaTag(phpdoc.TagParam, name)
+	t, _ := a.lambdaTag(head, phpdoc.TagParam, name)
+	return a.expand(t)
 }
 
 func (a *Analyzer) lambdaDocReturn(head lambdaHead) types.Type {
-	if !head.read {
-		return types.Type{}
-	}
-	return a.lambdaTag(phpdoc.TagReturn, codex.AnyName)
+	t, _ := a.lambdaTag(head, phpdoc.TagReturn, codex.AnyName)
+	return a.expand(t)
 }
 
 func (a *Analyzer) lambdaReturnSpan(native ast.Type, head lambdaHead, lambda ast.Span) ast.Span {
@@ -167,18 +160,6 @@ func (a *Analyzer) lambdaReturnSpan(native ast.Type, head lambdaHead, lambda ast
 		return native.Span()
 	}
 	return lambda
-}
-
-func (a *Analyzer) lambdaTag(kind phpdoc.TagKind, name string) types.Type {
-	tag, ok := codex.BestTag(&a.lambdaDoc, kind, a.src.Text, name)
-	if !ok {
-		return types.Type{}
-	}
-	t, err := a.arena.FromDoc(tag.Type, docScope{a.src.Names, a.src.In, &a.fn, a.arena})
-	if err != nil {
-		return types.Type{}
-	}
-	return a.expand(t)
 }
 
 func (a *Analyzer) untypedLambdaParam(p ast.Param, head lambdaHead, i int) {

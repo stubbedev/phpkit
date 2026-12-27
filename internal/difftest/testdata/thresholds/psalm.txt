@@ -236,7 +236,7 @@ recall UndefinedGlobalVariable 0.975
 recall PossiblyUndefinedVariable 0.636
 recall PossiblyUndefinedGlobalVariable 0.000
 recall UndefinedClass 0.963
-recall UndefinedDocblockClass 0.893
+recall UndefinedDocblockClass 0.961
 recall UndefinedAttributeClass 0.000
 recall UndefinedTrait 0.000
 recall UndefinedFunction 0.000

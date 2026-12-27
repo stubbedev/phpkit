@@ -279,6 +279,7 @@ type function struct {
 	references   *references
 	unrollFactor int
 	given        *givenValues
+	templates    []types.Type
 
 	capturedKnown       bool
 	capturedByReference []string
@@ -1207,10 +1208,15 @@ func isDeclaration(n ast.Node) bool {
 }
 
 type docScope struct {
-	names *names.Table
-	in    codex.Enclosing
-	fn    *function
-	arena *types.Arena
+	names     *names.Table
+	in        codex.Enclosing
+	fn        *function
+	arena     *types.Arena
+	templates []types.Type
+}
+
+func (a *Analyzer) docScope() docScope {
+	return docScope{a.src.Names, a.src.In, &a.fn, a.arena, a.fn.templates}
 }
 
 func (d docScope) Class(name string, at uint32) string { return d.names.Class(name, at) }
@@ -1234,6 +1240,11 @@ func (d docScope) Alias(name string) (types.Type, bool) {
 }
 
 func (d docScope) Template(name string) (types.Type, bool) {
+	for _, t := range slices.Backward(d.templates) {
+		if t.Name() == name {
+			return t, true
+		}
+	}
 	if d.fn.member != (codex.Member{}) {
 		for t := range d.fn.member.Templates() {
 			if t.Name() == name {
@@ -1367,7 +1378,7 @@ func (a *Analyzer) inlineVars(out []written) []written {
 		if t.Variable.End == t.Variable.Start && typed != 1 {
 			continue
 		}
-		typ, err := a.arena.FromDoc(t.Type, docScope{a.src.Names, a.src.In, &a.fn, a.arena})
+		typ, err := a.arena.FromDoc(t.Type, a.docScope())
 		if err != nil {
 			continue
 		}

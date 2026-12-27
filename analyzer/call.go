@@ -1048,10 +1048,13 @@ func (a *Analyzer) untypedAs(want types.Type, arg argument) types.Type {
 	if !ok || params.Len() == 0 {
 		return arg.typ
 	}
+	doc, _ := a.tree.DocBefore(arg.value.Span().Start)
+	documented := a.readLambdaDoc(doc)
 	at := -1
 	return a.withParams(arg.typ, func(t types.Type) types.Type {
 		at++
-		if at >= min(params.Len(), expected.Len()) || !params.At(at).Type().IsNil() {
+		if at >= min(params.Len(), expected.Len()) || !params.At(at).Type().IsNil() ||
+			!a.lambdaParam(documented, ast.VariableName(a.src.Text, params.At(at).Var())).IsNil() {
 			return t
 		}
 		return expected.At(at).ParamType()

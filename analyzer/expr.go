@@ -1760,6 +1760,9 @@ func (a *Analyzer) arrayOf(arr ast.Array, s *scope, valueOf func(ast.Expr) types
 		if item.IsNil() {
 			continue
 		}
+		if !item.Key().IsNil() && isLambda(item.Value()) {
+			a.closurePlace.assigned = item.Span().Start
+		}
 		written := valueOf(item.Value())
 		a.inferred.refers = a.inferred.refers || item.ByRef()
 		value := a.orMixed(written)
@@ -3356,6 +3359,7 @@ func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (valued, []v
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	a.lambdaClasses(c.Params(), c.ReturnType())
 	head := a.lambdaHead(c.Expr())
+	a.lambdaDocChecked(c.Params(), c.ReturnType(), head)
 	a.unusedClosureParameters(c.Params(), c.Body().Node())
 	params := a.signature(c.Params(), inner, head)
 	native := a.native(c.ReturnType())
@@ -3364,6 +3368,7 @@ func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (valued, []v
 	outer := a.enterLambda()
 	f := a.fn
 	f.returns, f.subject, f.closure, f.sentReturn, f.head = returns, subject{name: token.TextFunction}, true, sent, bodyHead{params: c.Params(), uses: c.Uses(), returnsRef: c.ByRef(), hinted: head.hinted, closure: c.Span(), returns: a.lambdaReturnSpan(c.ReturnType(), head, c.Span())}
+	f.templates = head.templates
 	writes, assigned := len(a.writes), len(a.assigned)
 	f.given = a.captured(c, inner)
 	lent := a.lentFirst(c.Params(), c.Body().Node())
@@ -3403,7 +3408,7 @@ func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (valued, []v
 	if !documented {
 		returns = a.lambdaReturn(returns, a.flow.result.typ)
 	}
-	closure := a.arena.Callable(types.CallableSpec{Form: types.Closure, Static: c.Static(), NoDiscard: a.marksNoDiscard(c.Attrs()), Purity: purity, Signature: true, Params: params, Return: a.orMixed(returns)})
+	closure := a.arena.Callable(types.CallableSpec{Form: types.Closure, Static: c.Static(), NoDiscard: a.marksNoDiscard(c.Attrs()), Purity: purity, Signature: true, Templates: head.templates[len(a.fn.templates):], Params: params, Return: a.orMixed(returns)})
 	return certain(closure).overflowing(overflows), end
 }
 
@@ -3478,6 +3483,7 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	a.lambdaClasses(f.Params(), f.ReturnType())
 	head := a.lambdaHead(f.Expr())
+	a.lambdaDocChecked(f.Params(), f.ReturnType(), head)
 	a.unusedClosureParameters(f.Params(), f.Body().Node())
 	params := a.signature(f.Params(), inner, head)
 	native := a.native(f.ReturnType())
@@ -3491,6 +3497,7 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 	enclosing := a.fn
 	a.fn.returns, a.fn.declared, a.fn.yields, a.fn.generated = returns, types.Type{}, [2]types.Type{}, [2]types.Type{}
 	a.fn.head.returns = a.lambdaReturnSpan(f.ReturnType(), head, f.Span())
+	a.fn.templates = head.templates
 	leaveGiven := a.arrowParametersGiven(f, inner)
 	unused := a.discard(f.Body())
 	a.closureParams, a.closureReturn = a.returnedParams(f.Body()), a.returnedReturn(f.Body())
@@ -3512,7 +3519,7 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 	if !documented {
 		returns = a.lambdaReturn(returns, inferred)
 	}
-	a.fn.returns, a.fn.declared, a.fn.yields, a.fn.generated, a.fn.head = enclosing.returns, enclosing.declared, enclosing.yields, enclosing.generated, enclosing.head
+	a.fn.returns, a.fn.declared, a.fn.yields, a.fn.generated, a.fn.head, a.fn.templates = enclosing.returns, enclosing.declared, enclosing.yields, enclosing.generated, enclosing.head, enclosing.templates
 	a.flow.base = base
 	a.closeThrows(throws)
 	purity := a.leaveLambda(outer, f.Params(), f.Body().Node())
@@ -3525,7 +3532,7 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 	a.arrowHandled(f, inner, s)
 	a.arrowHolds(f, s)
 	a.release(inner)
-	closure := a.arena.Callable(types.CallableSpec{Form: types.Closure, Static: f.Static(), NoDiscard: a.marksNoDiscard(f.Attrs()), Purity: purity, Signature: true, Params: params, Return: a.orMixed(returns)})
+	closure := a.arena.Callable(types.CallableSpec{Form: types.Closure, Static: f.Static(), NoDiscard: a.marksNoDiscard(f.Attrs()), Purity: purity, Signature: true, Templates: head.templates[len(a.fn.templates):], Params: params, Return: a.orMixed(returns)})
 	a.sourced = heldSource(certain(closure).overflowing(returned.overflows.returnedAs(native, documented)))
 	return closure
 }
