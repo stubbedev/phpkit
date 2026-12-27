@@ -436,6 +436,15 @@ func classDeclAt(tree *ast.File, at ast.Span) symbols.ClassDecl {
 
 func (a *Analyzer) overrideWrites(c *classScan) {
 	k := a.walking.class
+	var properties []string
+	for look := range k.Members() {
+		if look.Member().Kind() == symbols.Property && ownCode(k, look) && look.Member().Flags()&symbols.Static == 0 && ownWritten(k, look) {
+			properties = append(properties, look.Name())
+		}
+	}
+	if len(properties) == 0 {
+		return
+	}
 	parent, hasParent := a.cb.Class(k.Decl().Parent())
 	for look := range k.Members() {
 		if look.Member().Kind() != symbols.Method || look.Visibility() == symbols.Private || strings.EqualFold(look.Name(), token.TextConstructor) {
@@ -450,18 +459,13 @@ func (a *Analyzer) overrideWrites(c *classScan) {
 				continue
 			}
 		}
-		c.overrides = a.overrideWritesOf(c, look.Name(), c.overrides)
+		c.overrides = a.overrideWritesOf(c, look.Name(), properties, c.overrides)
 	}
 }
 
-func (a *Analyzer) overrideWritesOf(c *classScan, root string, out []overrideWrite) []overrideWrite {
-	k := a.walking.class
+func (a *Analyzer) overrideWritesOf(c *classScan, root string, properties []string, out []overrideWrite) []overrideWrite {
 	written, escapes, known := a.collectWrites(c, root)
-	for look := range k.Members() {
-		property := look.Name()
-		if look.Member().Kind() != symbols.Property || !ownCode(k, look) || look.Member().Flags()&symbols.Static != 0 || !ownWritten(k, look) {
-			continue
-		}
+	for _, property := range properties {
 		if known && !slices.Contains(written, property) {
 			continue
 		}
