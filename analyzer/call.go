@@ -4801,6 +4801,7 @@ func (a *Analyzer) propertyFetchOn(p ast.PropertyFetch, object types.Type, linke
 				a.fetchNamed(p, object, name, false, s)
 				a.silent, a.sourced = outer, sourced
 			} else if ok {
+				a.stopsAtUndeclared(object, p.Span(), s)
 				a.provenRead(object, name, p.Name().Span())
 			} else {
 				a.dynamicPropertyNamed(p, object, a.dynamicProperty(p.Name(), s))

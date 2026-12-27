@@ -4735,6 +4735,26 @@ narrowedmixed.php:104:14 unused-local-parameter Narrowedmixed\thr never uses its
 narrowedmixed.php:119:15 invalid-argument argument $a of Narrowedmixed\takes expects array<string, int>, array<int|string, string> given
 narrowedmixed.php:123:1 missing-iterable-value-type Narrowedmixed\vals has parameter $values with no value type in iterable type iterable
 narrowedmixed.php:137:15 possibly-invalid-argument argument $c of Narrowedmixed\completes expects (callable(string): list<string>)|null, (Closure(): list<mixed>)|(Closure(): mixed)|null given
+narrowedunknowns.php:12:23 non-existent-class class Reference\NarrowedUnknowns\Gone does not exist
+narrowedunknowns.php:12:41 non-existent-class class Reference\NarrowedUnknowns\Gone does not exist
+narrowedunknowns.php:12:55 non-existent-class class Reference\NarrowedUnknowns\Gone does not exist
+narrowedunknowns.php:13:14 non-existent-class class Reference\NarrowedUnknowns\Gone does not exist
+narrowedunknowns.php:14:20 non-existent-class class Reference\NarrowedUnknowns\Gone does not exist
+narrowedunknowns.php:15:14 non-existent-class class Reference\NarrowedUnknowns\Gone does not exist
+narrowedunknowns.php:16:15 non-existent-class class Reference\NarrowedUnknowns\Gone does not exist
+narrowedunknowns.php:22:24 non-existent-class class Reference\NarrowedUnknowns\Gone does not exist
+narrowedunknowns.php:22:46 non-existent-class class Reference\NarrowedUnknowns\Lost does not exist
+narrowedunknowns.php:22:55 non-existent-class class Reference\NarrowedUnknowns\Gone does not exist
+narrowedunknowns.php:22:55 non-existent-class class Reference\NarrowedUnknowns\Lost does not exist
+narrowedunknowns.php:23:14 non-existent-class class Reference\NarrowedUnknowns\Gone does not exist
+narrowedunknowns.php:23:14 non-existent-class class Reference\NarrowedUnknowns\Lost does not exist
+narrowedunknowns.php:29:30 non-existent-class class Reference\NarrowedUnknowns\Gone does not exist
+narrowedunknowns.php:29:38 non-existent-class class Reference\NarrowedUnknowns\Gone does not exist
+narrowedunknowns.php:29:65 non-existent-class class Reference\NarrowedUnknowns\Lost does not exist
+narrowedunknowns.php:29:73 non-existent-class class Reference\NarrowedUnknowns\Gone does not exist
+narrowedunknowns.php:29:73 non-existent-class class Reference\NarrowedUnknowns\Lost does not exist
+narrowedunknowns.php:30:14 non-existent-class class Reference\NarrowedUnknowns\Gone does not exist
+narrowedunknowns.php:30:14 non-existent-class class Reference\NarrowedUnknowns\Lost does not exist
 nativeoverdocmethod.php:10:40 invalid-return-statement Nativeoverdocmethod\Moment::min returns Nativeoverdocmethod\Moment, declared static(Nativeoverdocmethod\Moment)
 nativeoverdocmethod.php:12:69 invalid-argument argument $date of Nativeoverdocmethod\Moment::resolve expects Nativeoverdocmethod\Moment|null, mixed given
 negatedconditions.php:8:12 invalid-array-access offset 1 accessed on list<string>|false
