@@ -1580,6 +1580,12 @@ repeatedgenerators.php:77:106 missing-throws-docblock RepeatedGenerators\given c
 repeatedgenerators.php:81:68 missing-throws-docblock RepeatedGenerators\givenThenAgain can throw Exception, which it does not declare
 repeatedgenerators.php:85:68 missing-throws-docblock RepeatedGenerators\givenDeepAgain can throw Exception, which it does not declare
 repeatedgenerators.php:87:64 possible-integer-overflow int<0, max> + int<0, max> can leave the integer range and become a float
+repeatedinbodies.php:7:11 refused-by-php Late cannot be declared when this runs, because the code around it declares it too
+repeatedinbodies.php:10:14 refused-by-php taken cannot be declared when this runs, because the code around it declares it too
+repeatedinbodies.php:22:18 refused-by-php TAKEN cannot be declared when this runs, because the code around it declares it too
+repeatedinbodies.php:10:5 nested-function function taken is declared inside another function
+repeatedinbodies.php:22:9 nested-function function TAKEN is declared inside another function
+repeatedinbodies.php:35:9 nested-function function taken is declared inside another function
 replacedmagic.php:12:35 invalid-return-statement ReplacedMagic\Magic::read returns mixed, declared int
 replacedmagic.php:16:19 unproven-member ReplacedMagic\Replacing::size has the type string, while ReplacedMagic\Magic::__get stands for it with the type int
 replacedmagic.php:21:5 unproven-member ReplacedMagic\Replacing::envelope has the type string, while ReplacedMagic\Magic::__call stands for it with the type int

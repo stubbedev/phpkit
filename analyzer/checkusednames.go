@@ -21,6 +21,7 @@ const (
 	msgCustomAutoload    = "__autoload() cannot be declared, because PHP no longer calls it: use spl_autoload_register()"
 	msgConstantKept      = "constant %s is already defined, so PHP warns and keeps its first value"
 	msgDuplicateFunction = "function %s is already declared in this file"
+	msgDeclaredByFile    = "%s cannot be declared when this runs, because the code around it declares it too"
 	msgNameInUse         = "%s cannot be declared, because the name is already in use"
 	msgImportInUse       = "%s cannot be imported, because the name is already in use"
 )
@@ -68,6 +69,8 @@ const (
 	// of a namespace with capitals counts as one, since PHP only compares constants
 	// with later imports under the lowercase name of the namespace.
 	nameNested
+	// nameInBody is declared whenever the function around it runs.
+	nameInBody
 )
 
 func (o nameOrigin) imports() bool { return o == nameImported || o == nameOwnImport }
@@ -138,10 +141,6 @@ func (a *Analyzer) usedName(st ast.Stmt, namespace string) bool {
 			a.usedNames = append(a.usedNames, a.importedName(use, item, namespace))
 		}
 		return true
-	case ast.KindFunctionDecl:
-		if name := ast.Narrow[ast.FunctionDecl](st).Name(); !name.IsNil() {
-			a.usedNames = append(a.usedNames, usedName{name: name.Span().Text(a.src.Text), at: name.Span(), space: functionNames, origin: nameDeclared})
-		}
 	case ast.KindConst:
 		origin := nameNested
 		if namespace == strings.ToLower(namespace) {
@@ -150,12 +149,48 @@ func (a *Analyzer) usedName(st ast.Stmt, namespace string) bool {
 		for _, item := range ast.Narrow[ast.Const](st).Items().All() {
 			a.usedNames = append(a.usedNames, usedName{name: item.Name().Span().Text(a.src.Text), at: item.Name().Span(), space: constNames, origin: origin})
 		}
+	case ast.KindFunctionDecl:
+		a.declaredName(st, nameDeclared)
+		a.namesInBody(ast.Narrow[ast.FunctionDecl](st).Body())
 	case ast.KindClassDecl, ast.KindInterfaceDecl, ast.KindTraitDecl, ast.KindEnumDecl:
-		if decl, _ := symbols.ClassDeclOf(st.Node()); !decl.Name.IsNil() {
-			a.usedNames = append(a.usedNames, usedName{name: decl.Name.Span().Text(a.src.Text), at: decl.Name.Span(), origin: nameDeclared})
+		a.declaredName(st, nameDeclared)
+		decl, _ := symbols.ClassDeclOf(st.Node())
+		for _, m := range decl.Members.All() {
+			if method, ok := ast.As[ast.Method](m); ok {
+				a.namesInBody(method.Body())
+			}
 		}
 	}
 	return false
+}
+
+func (a *Analyzer) declaredName(st ast.Stmt, origin nameOrigin) {
+	var name ast.Identifier
+	space := classNames
+	if fn, ok := ast.As[ast.FunctionDecl](st); ok {
+		name, space = fn.Name(), functionNames
+	} else if decl, ok := symbols.ClassDeclOf(st.Node()); ok {
+		name = decl.Name
+	}
+	if !name.IsNil() {
+		a.usedNames = append(a.usedNames, usedName{name: name.Span().Text(a.src.Text), at: name.Span(), space: space, origin: origin})
+	}
+}
+
+func (a *Analyzer) namesInBody(body ast.Block) {
+	if body.IsNil() || !a.enabled.has(RefusedByPHP) {
+		return
+	}
+	end := body.Span().End
+	if start, ok := a.mayLeave(body.Stmts()); ok {
+		end = start
+	}
+	for _, st := range body.Stmts().All() {
+		if st.Span().Start >= end {
+			return
+		}
+		a.declaredName(st, nameInBody)
+	}
 }
 
 func (a *Analyzer) refusedFunctions() {
@@ -279,7 +314,7 @@ func (a *Analyzer) repeatedInBlock(stmts ast.Nodes[ast.Stmt]) {
 func (a *Analyzer) nestedNames(scope nameScope) {
 	top := a.usedNames
 	add := func(at ast.Span, space nameSpace) {
-		if at != (ast.Span{}) && scope.holds(at) && !slices.ContainsFunc(top, func(u usedName) bool { return u.at == at }) {
+		if at != (ast.Span{}) && scope.holds(at) && !slices.ContainsFunc(top, func(u usedName) bool { return u.at == at && u.origin != nameInBody }) {
 			a.usedNames = append(a.usedNames, usedName{name: at.Text(a.src.Text), at: at, space: space, origin: nameNested})
 		}
 	}
@@ -338,6 +373,13 @@ func (a *Analyzer) repeatedNames(scope nameScope) {
 
 func (a *Analyzer) repeatedName(u, earlier usedName) bool {
 	switch {
+	case u.origin == nameInBody && earlier.origin == nameDeclared:
+		a.breach(RefusedByPHP, u.at, msgDeclaredByFile, u.name)
+	case u.origin == nameDeclared && earlier.origin == nameInBody:
+		a.breach(RefusedByPHP, earlier.at, msgDeclaredByFile, earlier.name)
+		return false
+	case u.origin == nameInBody, earlier.origin == nameInBody:
+		return false
 	case u.space == constNames && !u.origin.imports() && !earlier.origin.imports():
 		a.breach(RefusedByPHP, u.at, msgConstantKept, u.name)
 	case u.origin.imports() && earlier.origin.imports(), u.origin == nameImported && earlier.origin == nameDeclared:
