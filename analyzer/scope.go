@@ -744,8 +744,11 @@ func (a *Analyzer) joinFacts(own, other *scope) []fact {
 		}
 		joined = append(joined, f)
 	}
-	if held == len(facts) {
+	switch {
+	case held == len(facts):
 		return joined
+	case len(joined) == 0:
+		return append(joined, facts[held:]...)
 	}
 	all := a.listed.over(joined)
 	for _, f := range facts[held:] {

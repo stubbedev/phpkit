@@ -81,6 +81,7 @@ const (
 	SlotsVisited     = "slots"
 	BodiesRead       = "bodies"
 	BytesRead        = "bytes"
+	FactsIndexed     = "facts"
 )
 
 // comparingHierarchy counts how often the checker asks whether a class extends
@@ -109,7 +110,7 @@ func (a *Analyzer) Work(in Input) map[string]int {
 	joined, passed := a.arena.PairsRelated(), a.arena.PartsPassed()
 	a.run(in)
 	defer a.leaveFile()
-	work := map[string]int{VariablesVisited: a.chunks.visited, MethodsWalked: len(a.methodUses.found), DeclaredNames: a.declaredNames.sought, ReferencesSeen: a.references.visited, ClassesCompared: classes.compared, TypesStored: a.arena.Size(), PairsRelated: a.check.PairsRelated() + a.arena.PairsRelated() - joined, PartsPassed: a.arena.PartsPassed() - passed}
+	work := map[string]int{VariablesVisited: a.chunks.visited, MethodsWalked: len(a.methodUses.found), DeclaredNames: a.declaredNames.sought, ReferencesSeen: a.references.visited, ClassesCompared: classes.compared, TypesStored: a.arena.Size(), PairsRelated: a.check.PairsRelated() + a.arena.PairsRelated() - joined, PartsPassed: a.arena.PartsPassed() - passed, FactsIndexed: a.listed.pairs.linked + a.cascade.subjects.linked}
 	if a.infersUndeclared() {
 		inferred := a.inferences()
 		work[SlotsVisited], work[BodiesRead], work[BytesRead] = int(inferred.visited.Load()), int(inferred.bodies.Load()), int(inferred.bytes.Load())

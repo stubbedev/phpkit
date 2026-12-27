@@ -5,6 +5,7 @@ import "slices"
 const (
 	noFact            = -1
 	scannedFacts      = 32
+	scans             = 4
 	factsPerPairLimit = 16
 	factsLimit        = 1024
 )
@@ -16,6 +17,7 @@ type factChain struct{ first, last int32 }
 type factIndex[K comparable] struct {
 	chains map[K]factChain
 	next   []int32
+	linked int
 }
 
 func (x *factIndex[K]) reset() {
@@ -29,6 +31,7 @@ func (x *factIndex[K]) reset() {
 func (x *factIndex[K]) link(key K) {
 	at := int32(len(x.next))
 	x.next = append(x.next, noFact)
+	x.linked++
 	chain, ok := x.chains[key]
 	if ok {
 		x.next[chain.last] = at
@@ -47,35 +50,35 @@ func (x *factIndex[K]) first(key K) int32 {
 }
 
 // factList is a list of facts that finds those about a subject and a variable,
-// in the order of the list. A short list is scanned instead of indexed.
+// in the order of the list. A list is indexed only once it is long and has been
+// scanned a few times.
 type factList struct {
 	facts   []fact
 	pairs   factIndex[factPair]
+	scanned int
 	indexed bool
 }
 
-// over makes the list one of facts, reusing its index.
+// over makes the list one of facts.
 func (l *factList) over(facts []fact) *factList {
-	l.facts, l.indexed = facts, len(facts) > scannedFacts
-	if !l.indexed {
-		return l
-	}
-	l.pairs.reset()
-	for i := range facts {
-		l.pairs.link(facts[i].pair())
-	}
+	l.facts, l.scanned, l.indexed = facts, 0, false
 	return l
+}
+
+func (l *factList) index() {
+	l.pairs.reset()
+	for i := range l.facts {
+		l.pairs.link(l.facts[i].pair())
+	}
+	l.indexed = true
 }
 
 func (f *fact) pair() factPair { return factPair{f.subject, f.variable} }
 
 func (l *factList) append(f fact) {
 	l.facts = append(l.facts, f)
-	switch {
-	case l.indexed:
+	if l.indexed {
 		l.pairs.link(f.pair())
-	case len(l.facts) > scannedFacts:
-		l.over(l.facts)
 	}
 }
 
@@ -88,6 +91,11 @@ func (l *factList) full() bool { return len(l.facts) >= factsLimit }
 // after gives the first position past at that holds a fact about what f is
 // about, or noFact.
 func (l *factList) after(f fact, at int) int {
+	if !l.indexed && at == noFact && len(l.facts) > scannedFacts {
+		if l.scanned++; l.scanned > scans {
+			l.index()
+		}
+	}
 	if !l.indexed {
 		for at++; at < len(l.facts); at++ {
 			if l.facts[at].about(f) {

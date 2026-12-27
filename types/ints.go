@@ -162,3 +162,22 @@ func (a *Arena) keepInts(atom Type, left Range) {
 	}
 	a.scratch = append(a.scratch, id)
 }
+
+const boundFlags = flagHasMin | flagHasMax
+
+// rangesHold tells whether t is nothing but ranges of integers, one of which has
+// the integer x, so that joining them gives t.
+func rangesHold(t, x Type) bool {
+	if x.IsNil() || x.Kind() != KindIntLit || t.n().flags&^boundFlags != 0 {
+		return false
+	}
+	held := false
+	for at := range t.NumAtoms() {
+		atom := t.Atom(at)
+		if atom.Kind() != KindInt || atom.n().flags&^boundFlags != 0 {
+			return false
+		}
+		held = held || rangeContains(atom.Range(), x.Range())
+	}
+	return held
+}

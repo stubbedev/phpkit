@@ -5,3 +5,11 @@ Producer<int>|Producer<string> Producer<int|string>
 "Pair<int, string>|Pair<int, float>" "Pair<int, float|string>"
 "Pair<int, string>|Pair<float, string>" "Pair<int, string>|Pair<float, string>"
 "Pair<int, string>|Pair<int, string>" "Pair<int, string>"
+# A union of ranges of integers and a number, which is in one of them, next to
+# one or in none.
+"int<1, max>|5" "int<1, max>"
+int|5 int
+"int<1, max>|0" "int<0, max>"
+"int<1, max>|-5" "-5|int<1, max>"
+"int<min, 1>|int<5, max>|7" "int<min, 1>|int<5, max>"
+"int<min, 1>|int<5, max>|3" "3|int<min, 1>|int<5, max>"
