@@ -983,7 +983,10 @@ func (c *Checker) inCallable(y, x Type) bool {
 		if !y.HasSignature() {
 			return closure || c.h.Invokable(x.Class())
 		}
-		return !closure && c.invokedIn(y, x)
+		if closure {
+			return c.accepting
+		}
+		return c.invokedIn(y, x)
 	case KindString, KindStringLit:
 		return y.Form() == AnyCallable && !y.Pure() && !y.HasSignature() && c.stringIn(CallableString, x)
 	default:
