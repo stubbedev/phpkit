@@ -81,6 +81,9 @@ func statesWritingReceiver(m codex.Member) bool {
 func callablePure(p codex.Param) bool { return p.Doc()&codex.PureUnlessCallableIsImpure != 0 }
 
 func (a *Analyzer) receiverWritten(object ast.Expr, d declared, s *scope) {
+	for object.Kind() == ast.KindAssign {
+		object = ast.Narrow[ast.Assign](object).Target()
+	}
 	if codex.IsThis(object, a.src.Text) && a.fn.inClass {
 		return
 	}
