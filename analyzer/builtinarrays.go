@@ -1111,8 +1111,10 @@ func minMax(c Call) (types.Type, bool) {
 			return types.Type{}, false
 		}
 	}
-	if t, ok := c.extremeOfPair(pick); ok {
-		return t, true
+	if len(c.Args) == 2 {
+		if t, ok := c.extremeOfPair(pick, c.Args[0], c.Args[1]); ok {
+			return t, true
+		}
 	}
 	if t, ok := c.extremeAmong(c.Args, pick); ok {
 		return t, true
@@ -1162,14 +1164,25 @@ func extremeOf(function string) extreme {
 	return extremeMin
 }
 
-func (c Call) extremeOfPair(pick extreme) (types.Type, bool) {
-	if len(c.Args) != 2 {
-		return types.Type{}, false
+// neverPicks tells whether an atom is the infinity that every int beats.
+func (e extreme) neverPicks(atom types.Type) bool {
+	if atom.Kind() != types.KindFloatLit {
+		return false
 	}
-	x, y := c.Args[0], c.Args[1]
+	sign := 1
+	if e == extremeMax {
+		sign = -1
+	}
+	return math.IsInf(atom.FloatValue(), sign)
+}
+
+func (c Call) extremeOfPair(pick extreme, x, y types.Type) (types.Type, bool) {
 	order, ok := numberOrder(x, y)
 	switch {
 	case !ok:
+		if t, ok := c.extremeBesideInfinity(x, y, pick); ok {
+			return t, true
+		}
 		if t, ok := c.extremeOfInts(x, y, pick); ok {
 			return t, true
 		}
@@ -1180,6 +1193,25 @@ func (c Call) extremeOfPair(pick extreme) (types.Type, bool) {
 		return x, true
 	}
 	return c.Arena.Union(y, x), true
+}
+
+// extremeBesideInfinity drops the infinity that every int beats: min($int, INF) is always
+// the int, and so is max($int, -INF).
+func (c Call) extremeBesideInfinity(x, y types.Type, pick extreme) (types.Type, bool) {
+	if c.from.allOf(y, isInt) {
+		x, y = y, x
+	}
+	if !c.from.allOf(x, isInt) || !c.from.anyOf(y, pick.neverPicks) {
+		return types.Type{}, false
+	}
+	y = c.from.filter(y, func(atom types.Type) bool { return !pick.neverPicks(atom) })
+	if y.Kind() == types.KindNever {
+		return x, true
+	}
+	if t, ok := c.extremeOfPair(pick, x, y); ok {
+		y = t
+	}
+	return c.Arena.Union(x, y), true
 }
 
 func (c Call) extremeWithNull(x, y types.Type, pick extreme) (types.Type, bool) {

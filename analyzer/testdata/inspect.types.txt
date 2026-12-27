@@ -9349,6 +9349,69 @@ escapedcaptures.php:173:5 possibly-invalid-function-call invoking (Closure(): in
 17:13 max($mixed, 5) => int<1, 9>|string
 17:5 $kept = max($mixed, 5) => int<1, 9>|string
 17:5 scope $any: int, $positive: int<1, max>, $text: string, $mixed: int<1, 9>|string, $floor: int<0, max>, $clamped: int<0, 350>, $between: int<5, 20>, $above: int<1, max>, $atMost: int, $capped: int<0, 5>
+20:25 enforced int $any
+20:35 enforced int $other
+20:47 enforced string $text
+20:61 enforced float $float
+22:19 $any => int
+22:25 INF => INF
+22:15 min($any, INF) => int
+22:5 $lowest = min($any, INF) => int
+22:5 scope $any: int, $other: int, $text: string, $float: float
+23:21 INF => INF
+23:20 -INF => -INF
+23:26 $any => int
+23:16 max(-INF, $any) => int
+23:5 $highest = max(-INF, $any) => int
+23:5 scope $any: int, $other: int, $text: string, $float: float, $lowest: int
+24:22 $any => int
+24:28 INF => INF
+24:18 max($any, INF) => INF|int
+24:5 $unbounded = max($any, INF) => INF|int
+24:5 scope $any: int, $other: int, $text: string, $float: float, $lowest: int, $highest: int
+25:18 $any => int
+25:29 0 => 0
+25:32 1 => 1
+25:24 rand(0, 1) => int<0, 1>
+25:37 INF => INF
+25:43 $other => int
+25:24 rand(0, 1) ? INF : $other => INF|int
+25:14 min($any, rand(0, 1) ? INF : $other) => int
+25:5 $lower = min($any, rand(0, 1) ? INF : $other) => int
+25:5 scope $any: int, $other: int, $text: string, $float: float, $lowest: int, $highest: int, $unbounded: INF|int
+26:23 0 => 0
+26:26 1 => 1
+26:18 rand(0, 1) => int<0, 1>
+26:32 INF => INF
+26:31 -INF => -INF
+26:38 7 => 7
+26:18 rand(0, 1) ? -INF : 7 => -INF|7
+26:41 $any => int
+26:14 max(rand(0, 1) ? -INF : 7, $any) => int
+26:5 $upper = max(rand(0, 1) ? -INF : 7, $any) => int
+26:5 scope $any: int, $other: int, $text: string, $float: float, $lowest: int, $highest: int, $unbounded: INF|int, $lower: int
+27:27 $text => string
+27:20 strlen($text) => int<0, max>
+27:40 0 => 0
+27:43 1 => 1
+27:35 rand(0, 1) => int<0, 1>
+27:48 INF => INF
+27:54 5 => 5
+27:35 rand(0, 1) ? INF : 5 => 5|INF
+27:16 min(strlen($text), rand(0, 1) ? INF : 5) => int<0, max>
+27:5 $bounded = min(strlen($text), rand(0, 1) ? INF : 5) => int<0, max>
+27:5 scope $any: int, $other: int, $text: string, $float: float, $lowest: int, $highest: int, $unbounded: INF|int, $lower: int, $upper: int
+28:19 $any => int
+28:25 $float => float
+28:15 min($any, $float) => float|int
+28:5 $either = min($any, $float) => float|int
+28:5 scope $any: int, $other: int, $text: string, $float: float, $lowest: int, $highest: int, $unbounded: INF|int, $lower: int, $upper: int, $bounded: int<0, max>
+29:18 $any => int
+29:24 NAN => NAN
+29:29 INF => INF
+29:14 min($any, NAN, INF) => INF|NAN|int
+29:5 $three = min($any, NAN, INF) => INF|NAN|int
+29:5 scope $any: int, $other: int, $text: string, $float: float, $lowest: int, $highest: int, $unbounded: INF|int, $lower: int, $upper: int, $bounded: int<0, max>, $either: float|int
 extremes.php:11:5 unread-variable variable $floor is never read
 extremes.php:12:5 unread-variable variable $clamped is never read
 extremes.php:13:5 unread-variable variable $between is never read
@@ -9356,6 +9419,14 @@ extremes.php:14:5 unread-variable variable $above is never read
 extremes.php:15:5 unread-variable variable $atMost is never read
 extremes.php:16:5 unread-variable variable $capped is never read
 extremes.php:17:5 unread-variable variable $kept is never read
+extremes.php:22:5 unread-variable variable $lowest is never read
+extremes.php:23:5 unread-variable variable $highest is never read
+extremes.php:24:5 unread-variable variable $unbounded is never read
+extremes.php:25:5 unread-variable variable $lower is never read
+extremes.php:26:5 unread-variable variable $upper is never read
+extremes.php:27:5 unread-variable variable $bounded is never read
+extremes.php:28:5 unread-variable variable $either is never read
+extremes.php:29:5 unread-variable variable $three is never read
 2:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 14:16 $size => int<1, max>
 14:9 scope $this: $this(Inspect\Facts\Box), $size: int<1, max>
