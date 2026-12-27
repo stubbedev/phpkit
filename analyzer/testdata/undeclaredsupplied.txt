@@ -1,0 +1,6 @@
+given.php:17 $passed = $this->passed => mixed
+given.php:18 $kept = $this->kept => int
+given.php:7:13 missing-property-type property Undeclared\Supplied\Passes::$passed has no type
+given.php:8:13 missing-property-type property Undeclared\Supplied\Passes::$kept has no type
+given.php:10:5 missing-return-type Undeclared\Supplied\Passes::pass has no return type
+given.php:15:5 missing-return-type Undeclared\Supplied\Passes::read has no return type

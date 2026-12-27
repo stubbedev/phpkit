@@ -48,14 +48,17 @@ func (c *Codebase) OnlyClass(name string) bool {
 }
 
 // memberNames holds what is told of members by their names. Generic are those of the
-// methods that return a template of their own, and those that a class gives to methods
-// of traits. Supplying tells that there may be classes that are not read yet.
+// methods that return a template of their own. Renamed are the names that classes give
+// to methods of traits. Supplying tells that there may be classes that are not read yet.
 type memberNames struct {
 	moved       map[string]mover
 	byReference map[string]struct{}
 	generic     map[string]struct{}
+	renamed     []renaming
 	supplying   bool
 }
+
+type renaming struct{ method, alias string }
 
 // mover is the only class of which moved code names a member that the class has
 // itself, or none when there are others.
@@ -72,6 +75,7 @@ func (c *Codebase) memberNames() *memberNames {
 				names.add(s.file)
 			}
 		}
+		names.rename()
 		return names
 	}).(*memberNames)
 }
@@ -82,8 +86,10 @@ func (n *memberNames) add(f *File) {
 	}
 	n.addMovers(f)
 	for class := range f.Classes() {
-		for renamed := range class.Adaptations() {
-			n.generic[token.ToLowerASCII(renamed.Alias())] = struct{}{}
+		for adapted := range class.Adaptations() {
+			if adapted.Alias() != token.TextNone {
+				n.renamed = append(n.renamed, renaming{method: token.ToLowerASCII(adapted.Method()), alias: token.ToLowerASCII(adapted.Alias())})
+			}
 		}
 	}
 	for i := range f.members {
@@ -99,6 +105,22 @@ func (n *memberNames) add(f *File) {
 				n.byReference[token.ToLowerASCII(f.str(m.name))] = struct{}{}
 				break
 			}
+		}
+	}
+}
+
+// rename tells of each alias what is told of the method, which may be an alias too.
+func (n *memberNames) rename() {
+	for grown := true; grown; {
+		grown = false
+		for _, told := range [...]map[string]struct{}{n.byReference, n.generic} {
+			known := len(told)
+			for _, r := range n.renamed {
+				if _, ok := told[r.method]; ok {
+					told[r.alias] = struct{}{}
+				}
+			}
+			grown = grown || len(told) > known
 		}
 	}
 }
@@ -133,11 +155,16 @@ func (c *Codebase) MovedCodeReaches(class, member string) bool {
 	return ok && (by == mover{} || !strings.EqualFold(by.class, class))
 }
 
-// TakesReferences tells whether any class has a method of the name that takes an
+// TakesReferences tells whether any class may have a method of the name that takes an
 // argument by reference.
 func (c *Codebase) TakesReferences(method string) bool {
-	_, ok := c.memberNames().byReference[token.ToLowerASCII(method)]
-	return ok
+	names := c.memberNames()
+	return names.mayHold(names.byReference, method)
+}
+
+func (n *memberNames) mayHold(told map[string]struct{}, method string) bool {
+	_, ok := told[token.ToLowerASCII(method)]
+	return ok || n.supplying
 }
 
 // ReturnsOwnTemplate tells whether a call may give a type with a template that the
@@ -154,8 +181,7 @@ func (m Member) ReturnsOwnTemplate() bool {
 // the name in any class.
 func (c *Codebase) MethodReturnsOwnTemplate(method string) bool {
 	names := c.memberNames()
-	_, ok := names.generic[token.ToLowerASCII(method)]
-	return ok || names.supplying
+	return names.mayHold(names.generic, method)
 }
 
 type extendedKey struct{}

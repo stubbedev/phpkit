@@ -34,6 +34,9 @@ const (
 	undeclaredGiven      = "given.php"
 	readingsProject      = "readings"
 	unloadedProject      = "unloaded"
+	undeclaredSupplied   = "undeclaredsupplied"
+	suppliedFile         = "supplied/Filler.php"
+	suppliedClass        = `Undeclared\Supplied\Filler`
 	errLoaded            = "%s is loaded, but no body of it can be inferred from"
 	lineRead             = "%s: %d bodies of %d bytes, read %d times and %d bytes"
 	readingLimits        = "readings/limits.txt"
@@ -76,6 +79,20 @@ func TestUndeclared(t *testing.T) {
 			golden.Check(t, filepath.Join(testdata, project+goldenExt), strings.Join(lines, token.TextNewline))
 		})
 	}
+}
+
+// What a class takes by reference counts before anything asked for the class.
+func TestUndeclaredSupplied(t *testing.T) {
+	project := filepath.Join(testdata, undeclaredSupplied)
+	src, err := os.ReadFile(filepath.Join(project, suppliedFile))
+	if err != nil {
+		t.Fatal(err)
+	}
+	cb, files := codextest.Load(t, project)
+	cb.SupplyClasses(func(name string) (string, string, bool) {
+		return suppliedFile, string(src), name == suppliedClass
+	})
+	golden.Check(t, project+goldenExt, strings.Join(assignedLines(analyzer.New(cb, inferring(nil)), files[0]), token.TextNewline))
 }
 
 // TestInferenceReadsBodiesFewTimes shows how often inference reads the bodies of a

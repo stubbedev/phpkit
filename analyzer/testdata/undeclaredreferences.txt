@@ -24,3 +24,17 @@ given.php:58:5 missing-return-type Undeclared\References\Iterated::read has no r
 given.php:60:18 invalid-iterator foreach over $this(Undeclared\References\Iterated), which is not iterable
 given.php:67:1 missing-return-type Undeclared\References\write has no return type
 given.php:71:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
+renamed.php:9 $value = 'x' => 'x'
+renamed.php:14 $value = 'x' => 'x'
+renamed.php:48 $passed = $this->passed => mixed
+renamed.php:49 $statically = $this->passedStatically => mixed
+renamed.php:50 $own = $this->passedByOwnName => mixed
+renamed.php:7:5 missing-parameter-type Undeclared\Renamed\Filler::fill has parameter $value with no type
+renamed.php:7:5 missing-return-type Undeclared\Renamed\Filler::fill has no return type
+renamed.php:12:5 missing-parameter-type Undeclared\Renamed\Filler::fillStatically has parameter $value with no type
+renamed.php:12:5 missing-return-type Undeclared\Renamed\Filler::fillStatically has no return type
+renamed.php:35:13 missing-property-type property Undeclared\Renamed\Passes::$passed has no type
+renamed.php:36:13 missing-property-type property Undeclared\Renamed\Passes::$passedStatically has no type
+renamed.php:37:13 missing-property-type property Undeclared\Renamed\Passes::$passedByOwnName has no type
+renamed.php:39:5 missing-return-type Undeclared\Renamed\Passes::pass has no return type
+renamed.php:46:5 missing-return-type Undeclared\Renamed\Passes::read has no return type
