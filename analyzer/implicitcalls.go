@@ -186,9 +186,10 @@ func (a *Analyzer) destructorThrows(k codex.Class, at ast.Span) {
 }
 
 func (a *Analyzer) spreadRuns(array ast.Array, mark int, s *scope) {
+	evaluated := a.evaluationsInTurn(mark)
 	for _, item := range array.Items().All() {
 		if !item.IsNil() && item.Unpack() {
-			spread := a.heldOperand(item.Value(), mark, s)
+			spread := a.heldAmong(item.Value(), evaluated, s)
 			a.traversalRuns(spread, false, item.Span())
 			a.traversedWhole(item.Value(), spread, s)
 		}
@@ -196,8 +197,12 @@ func (a *Analyzer) spreadRuns(array ast.Array, mark int, s *scope) {
 }
 
 func (a *Analyzer) heldOperand(e ast.Expr, mark int, s *scope) types.Type {
-	if t, ok := a.evaluatedType(e, mark); ok {
-		return t
+	return a.heldAmong(e, func(e ast.Expr) (evaluation, bool) { return a.evaluation(e, mark) }, s)
+}
+
+func (a *Analyzer) heldAmong(e ast.Expr, evaluated func(ast.Expr) (evaluation, bool), s *scope) types.Type {
+	if ev, ok := evaluated(e); ok {
+		return a.followedType(ev)
 	}
 	if v, ok := ast.As[ast.Variable](e); ok {
 		held, _ := s.get(ast.VariableName(a.src.Text, v))

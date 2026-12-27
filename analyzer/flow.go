@@ -449,10 +449,14 @@ func (a *Analyzer) hookMayThrow(fetch ast.PropertyFetch, hook hookKind, mark int
 
 func (a *Analyzer) evaluatedType(e ast.Expr, mark int) (types.Type, bool) {
 	ev, ok := a.evaluation(e, mark)
+	return a.followedType(ev), ok
+}
+
+func (a *Analyzer) followedType(ev evaluation) types.Type {
 	if a.flow.natively {
-		return ev.native, ok
+		return ev.native
 	}
-	return ev.typ, ok
+	return ev.typ
 }
 
 func (a *Analyzer) evaluation(e ast.Expr, mark int) (evaluation, bool) {

@@ -64,3 +64,4 @@ armsofcases `<?php enum E { /* repeated */ function f(): int { return match ($th
 routes `<?php return [/* repeated */];` `'/r@' => [[['_route' => 'r@', '_controller' => 'C@::m'], null, ['GET' => 0], null, false, false, null]],` types 1 -
 yields `<?php $f = function () { /* repeated */ };` `yield 'k@' => ['i@', @];` types 1 -
 pairsofliterals `<?php return [/* repeated */];` `'k@' => ['a' => true, 'b' => @],` parts 1 -
+spreads `<?php function f(array $n): array { return [/* repeated */]; }` `...$n,` evaluations 1 -
