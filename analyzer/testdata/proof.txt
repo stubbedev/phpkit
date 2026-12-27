@@ -586,10 +586,12 @@ hiddencallbacks.php:20:44 unproven-call nothing shows that 'HiddenCallbacks\\For
 hiddencallbacks.php:21:58 unproven-call nothing shows that array{HiddenCallbacks\Formatter, 'quoted'} can be called the way ob_start calls $callback, which is callable|null
 hiddenunsets.php:21:15 refused-by-php property Proof\HiddenUnsets\Asymmetric::$a is private for writes, so it cannot be unset here
 hiddenunsets.php:38:11 refused-by-php property Proof\HiddenUnsets\Asymmetric::$a is private for writes, so it cannot be unset here
-hiddenunsets.php:39:11 refused-by-php property Proof\HiddenUnsets\Closed::$a is private for writes, so it cannot be unset here
-hiddenunsets.php:40:11 refused-by-php property Proof\HiddenUnsets\Closed::$b is protected for writes, so it cannot be unset here
-hiddenunsets.php:47:11 refused-by-php property Proof\HiddenUnsets\Asymmetric::$a is private for writes, so it cannot be unset here
-hiddenunsets.php:48:11 refused-by-php property Proof\HiddenUnsets\Asymmetric::$b is protected for writes, so it cannot be unset here
+hiddenunsets.php:39:11 refused-by-php property Proof\HiddenUnsets\Asymmetric::$b is protected for writes, so it cannot be unset here
+hiddenunsets.php:40:11 invalid-unset property Proof\HiddenUnsets\Asymmetric::$c cannot be unset, because a child class may give it hooks
+hiddenunsets.php:41:11 refused-by-php property Proof\HiddenUnsets\Closed::$a is private for writes, so it cannot be unset here
+hiddenunsets.php:42:11 refused-by-php property Proof\HiddenUnsets\Closed::$b is protected for writes, so it cannot be unset here
+hiddenunsets.php:49:11 refused-by-php property Proof\HiddenUnsets\Asymmetric::$a is private for writes, so it cannot be unset here
+hiddenunsets.php:50:11 refused-by-php property Proof\HiddenUnsets\Asymmetric::$b is protected for writes, so it cannot be unset here
 hostile.php:27:1 unset-property property Hostile\Lazy::$size has no default value and the constructor does not always set it
 hostile.php:46:16 unproven-offset nothing shows that the offset string exists on array<string, int>
 hostile.php:52:5 invalid-return-statement Hostile\magicMissing returns mixed, declared int

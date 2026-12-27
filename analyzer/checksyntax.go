@@ -310,10 +310,10 @@ func (a *Analyzer) unsetProperty(e ast.Expr, s *scope) {
 		a.breach(InvalidUnset, p.Span(), msgUnsetReadonly, owner.Name(), look.Name())
 	case m.Body()&codex.HookedProperty != 0:
 		a.breach(InvalidUnset, p.Span(), msgUnsetHooked, owner.Name(), look.Name())
+	case a.enabled.has(RefusedByPHP) && a.cb.Version() >= token.PHP84 && a.hiddenForWrites(fetched.class, look):
+		a.breach(RefusedByPHP, p.Span(), msgUnsetHidden, owner.Name(), look.Name(), m.SetVisibility())
 	case (!fetched.receiver.Instance() || !strings.EqualFold(fetched.receiver.Class(), owner.Name())) && a.supports(token.PHP84, s) && look.Visibility() != symbols.Private && !implicitlyFinal(m) && !declaredFinal(owner):
 		a.breach(InvalidUnset, p.Span(), msgUnsetMayHook, owner.Name(), look.Name())
-	case a.cb.Version() >= token.PHP84 && a.hiddenForWrites(fetched.class, look):
-		a.breach(RefusedByPHP, p.Span(), msgUnsetHidden, owner.Name(), look.Name(), m.SetVisibility())
 	}
 }
 

@@ -36,6 +36,8 @@ final class Closed
 function outside(Asymmetric $open, Closed $closed): void
 {
     unset($open->a);
+    unset($open->b);
+    unset($open->c);
     unset($closed->a);
     unset($closed->b);
     unset($closed->c);
