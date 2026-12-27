@@ -426,7 +426,9 @@ func (a *Analyzer) missingOffset(l offsetLookup) {
 	case absent:
 		a.report(typed(UndefinedArrayIndex, l.at, l.key.String(), l.array))
 	case maybePresent:
-		a.report(typed(PossiblyUndefinedArrayIndex, l.at, l.key.String(), l.array))
+		if !l.array.Benevolent() || a.allOf(l.array, isArray) {
+			a.report(typed(PossiblyUndefinedArrayIndex, l.at, l.key.String(), l.array))
+		}
 	case present:
 		a.provenOffsets(l)
 	}

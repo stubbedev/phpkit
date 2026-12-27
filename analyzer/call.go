@@ -4943,6 +4943,15 @@ func (a *Analyzer) xmlChild(k codex.Class, name string) (types.Type, bool) {
 	return a.arena.Benevolent(a.arena.Named(k.Name(), types.Exact), a.arena.Null()), true
 }
 
+// xmlOffset gives an attribute or a sibling of an element, of which PHP makes the
+// class of the element. It gives null for one that is not there.
+func (a *Analyzer) xmlOffset(atom types.Type) (types.Type, bool) {
+	if !a.holdsXML(atom) {
+		return types.Type{}, false
+	}
+	return a.arena.Named(atom.Class(), types.Exact), true
+}
+
 func (a *Analyzer) shapedProperty(receiver types.Type, name string, declared types.Type) types.Type {
 	if held := shapeProperty(receiver, name); !held.IsNil() {
 		return a.check.Intersect(a.arena, declared, held)

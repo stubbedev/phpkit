@@ -182,3 +182,6 @@ unknownconditions.php:65:13 non-existent-property property Strictest\UnknownCond
 unknownconditions.php:68:16 non-boolean-condition ? expects a boolean, int given
 unknownconditions.php:77:13 non-boolean-condition if expects a boolean, int|string given
 unknownconditions.php:80:16 non-boolean-condition ? expects a boolean, mixed given
+xmlattributes.php:21:72 possibly-null-method-call method getName() called on SimpleXMLElement|null, which might be null
+xmlattributes.php:21:93 possibly-null-method-call method getName() called on XmlAttributes\Element|null, which might be null
+xmlattributes.php:26:21 possibly-undefined-array-index offset 'b' might not exist on SimpleXMLElement|null

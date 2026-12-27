@@ -2871,6 +2871,10 @@ func (a *Analyzer) offsetValue(at offsetSite, array, key types.Type) types.Type 
 			if a.infersAsPsalm() && a.undefinedRead == issetRead {
 				a.offsetCall(atom, methodOffsetExists, at, key, types.Type{})
 			}
+			if item, ok := a.xmlOffset(atom); ok {
+				a.typeBuf = append(a.typeBuf, item, a.arena.Null())
+				continue
+			}
 			t, ok := a.offsetCall(atom, methodOffsetGet, at, key, types.Type{})
 			if !ok && a.offsetAccessible(atom) {
 				return a.arena.Mixed(types.MixedAny)
@@ -2913,6 +2917,9 @@ func (a *Analyzer) offsetValue(at offsetSite, array, key types.Type) types.Type 
 				return types.Type{}
 			}
 		}
+	}
+	if array.Benevolent() {
+		return a.arena.Benevolent(a.typeBuf[mark:]...)
 	}
 	return a.arena.Union(a.typeBuf[mark:]...)
 }
