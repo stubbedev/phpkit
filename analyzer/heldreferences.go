@@ -192,12 +192,16 @@ func (a *Analyzer) keptProperty(lent, root ast.Expr, written valued, d declared,
 // slotsKept reports a callee that keeps a reference to what the offsets of an expression
 // lead to in one of the slots that its root refers to.
 func (a *Analyzer) slotsKept(lent ast.Expr, slots []lentSlot, written valued, d declared) {
+	other := false
 	for _, slot := range slots {
-		slot = slot.item(lent, a)
+		slot, other = slot.item(lent, a), other || slot.other
 		if _, refused := slot.refused(written.typ, a); refused {
 			a.breach(KeptReference, lent.Span(), msgPropertyKept, d.subject(), lent.Span().Text(a.src.Text), slot.declared.Describe(), written.typ.Describe())
 			return
 		}
+	}
+	if other {
+		a.breach(KeptReference, lent.Span(), msgOtherKept, d.subject(), lent.Span().Text(a.src.Text))
 	}
 }
 
@@ -365,7 +369,7 @@ func (s *scope) letGo(name string) {
 	if s.find(keptKey+name) >= 0 {
 		s.put(variable{name: s.arena.Text(reboundKey, name), path: true})
 	}
-	for _, key := range [...]string{parameterKey + name, handedKey + name, handedNativeKey + name, keptKey + name, keptKey + name + itemSuffix} {
+	for _, key := range [...]string{parameterKey + name, handedKey + name, handedNativeKey + name, handedOtherKey + name, keptKey + name, keptKey + name + itemSuffix} {
 		if i := s.find(key); i >= 0 {
 			s.vars.remove(i)
 		}

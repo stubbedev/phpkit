@@ -154,6 +154,7 @@ type Analyzer struct {
 	calledAssigned   []assignment
 	writes           []string
 	namesLeft        []*bodyNames
+	handing          int
 	signatures       map[paramsKey][]parameter
 	signed           []parameter
 	patterns         map[string]*pcre.Pattern

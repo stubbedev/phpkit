@@ -613,6 +613,18 @@ handedreferences.php:227:19 kept-reference HandedReferences\Keeper::keep keeps a
 handedreferences.php:233:5 unproven-write a write through a reference leaves $count holding 'text', declared int
 handedreferences.php:267:5 unproven-write a write through a reference leaves $held holding 'text', declared never
 handedreferences.php:279:5 unproven-write a write through a reference leaves $held holding 'text', declared int
+handedreferences.php:350:5 unproven-write a write through a reference leaves $size holding 'text', declared int
+handedreferences.php:362:5 unproven-write nothing shows what the reference in $size is meant to hold, and a write leaves it holding 2
+handedreferences.php:368:5 unproven-write nothing shows what the reference in $size is meant to hold, and a write leaves it holding -1
+handedreferences.php:374:5 unproven-write nothing shows what the reference in $size is meant to hold, and a write leaves it holding -1
+handedreferences.php:379:14 mixed-method-call method size() called on mixed
+handedreferences.php:380:5 unproven-write nothing shows what the reference in $size is meant to hold, and a write leaves it holding -1
+handedreferences.php:386:5 unproven-write nothing shows what the reference in $count is meant to hold, and a write leaves it holding 'text'
+handedreferences.php:392:5 unproven-write a write through a reference leaves $size holding 'text', declared int
+handedreferences.php:402:5 unproven-write nothing shows what the reference in $count is meant to hold, and a write leaves it holding 'text'
+handedreferences.php:407:19 kept-reference HandedReferences\Keeper::keep keeps a reference to $sized->size(), and nothing shows what that is meant to hold
+handedreferences.php:408:19 kept-reference HandedReferences\Keeper::keep keeps a reference to sizeOf($handing), which is int, and may write mixed to it
+handedreferences.php:409:19 kept-reference HandedReferences\Keeper::keep keeps a reference to counted(), and nothing shows what that is meant to hold
 handedresources.php:10:9 missing-throws-docblock HandedResources\open can throw RuntimeException, which it does not declare
 handedresources.php:45:1 spent-value $h is left holding a resource that may be closed, and whatever reads it next cannot use that
 handedresources.php:51:5 unproven-call nothing shows that fwrite accepts these arguments

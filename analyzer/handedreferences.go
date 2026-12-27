@@ -14,6 +14,13 @@ import (
 const (
 	handedKey       = "\\handed\\"
 	handedNativeKey = handedKey + "native\\"
+	handedOtherKey  = handedKey + "other\\"
+
+	// handingLimit is how many methods that return what another one hands out are followed.
+	handingLimit = 4
+
+	msgOtherWritten = "nothing shows what the reference in %s is meant to hold, and a write leaves it holding %s"
+	msgOtherKept    = "%s keeps a reference to %s, and nothing shows what that is meant to hold"
 )
 
 // lentSlot is what a reference is to: a property, or an item in one.
@@ -22,6 +29,8 @@ type lentSlot struct {
 	declared types.Type
 	// native is the type that PHP keeps the property to whatever is written to it.
 	native types.Type
+	// other tells that the reference may be to something that is not known.
+	other bool
 }
 
 func (a *Analyzer) lentSlotOf(property ast.Expr, s *scope) (slot lentSlot, ok bool) {
@@ -45,6 +54,9 @@ func (a *Analyzer) referredSlots(name string, s *scope) (slots []lentSlot) {
 		native, _ := s.get(handedNativeKey + name)
 		slots = append(slots, lentSlot{declared: handed.typ, native: native.typ})
 	}
+	if s.find(handedOtherKey+name) >= 0 {
+		slots = append(slots, lentSlot{other: true})
+	}
 	for _, r := range s.references.named(s.vars.names.find(name)) {
 		if r.property.IsNil() || len(r.keys) > 0 {
 			continue
@@ -58,6 +70,9 @@ func (a *Analyzer) referredSlots(name string, s *scope) (slots []lentSlot) {
 
 // item gives the slot that the offsets of an expression lead to.
 func (l lentSlot) item(e ast.Expr, a *Analyzer) lentSlot {
+	if l.other {
+		return l
+	}
 	for ; e.Kind() == ast.KindArrayDimFetch; e = ast.Narrow[ast.ArrayDimFetch](e).Array() {
 		if l.native = (types.Type{}); l.declared.IsNil() || !a.allOf(l.declared, isArray) {
 			return lentSlot{}
@@ -76,27 +91,38 @@ func (l lentSlot) refused(written types.Type, a *Analyzer) (left types.Type, ref
 	return written, !l.declared.IsNil() && !a.check.Contains(l.declared, written)
 }
 
-// handedSlots gives the slots that a call may give a reference to, which are those of the
-// properties that a method returning by reference returns.
+// handedSlots gives the slots that a call may give a reference to, which are those of what
+// a function returning by reference returns.
 func (a *Analyzer) handedSlots(call ast.Expr, s *scope) (slots []lentSlot) {
-	if a.peeking() {
-		return nil
-	}
+	other := []lentSlot{{other: true}}
 	switch call.Kind() {
+	case ast.KindCall:
+		callee := ast.Narrow[ast.Call](call).Callee()
+		if fetch, ok := ast.As[ast.ConstFetch](callee); ok {
+			if fn, _, found := a.functionIn(a.src, fetch.Name()); found {
+				return a.slotsHandedBy(declared{member: fn, name: fn.Name(), kind: FunctionCall, ok: true})
+			}
+		}
+		return other
 	case ast.KindMethodCall:
 		m := ast.Narrow[ast.MethodCall](call)
 		name, named := codex.MemberName(m.Name(), a.src.Text)
 		receiver := a.quietly(m.Object(), s).typ
 		if !named || receiver.IsNil() {
-			return nil
+			return other
 		}
 		for atom := range receiver.Atoms() {
-			if atom.Kind() != types.KindNamed {
+			if isNull(atom) {
 				continue
 			}
-			if class, known := a.classNamed(atom.Class()); known {
-				slots = append(slots, a.slotsHandedBy(class, name, MethodCall)...)
+			class, known := codex.Class{}, false
+			if atom.Kind() == types.KindNamed {
+				class, known = a.classNamed(atom.Class())
 			}
+			if !known {
+				return other
+			}
+			slots = append(slots, a.slotsHandedByMethod(class, name, MethodCall)...)
 		}
 	case ast.KindStaticCall:
 		c := ast.Narrow[ast.StaticCall](call)
@@ -104,31 +130,74 @@ func (a *Analyzer) handedSlots(call ast.Expr, s *scope) (slots []lentSlot) {
 		a.quiet++
 		target, known := a.class(c.Class(), s)
 		a.quiet--
-		if named && known {
-			slots = a.slotsHandedBy(target.class, name, StaticCall)
+		if !named || !known {
+			return other
 		}
+		slots = a.slotsHandedByMethod(target.class, name, StaticCall)
 	}
 	return slots
 }
 
-func (a *Analyzer) slotsHandedBy(class codex.Class, method string, kind CallKind) (slots []lentSlot) {
-	look, ok := class.Method(method)
-	if !ok || look.Member().Flags()&symbols.ByRef == 0 || !a.readable(look.Member().File()) {
-		return nil
-	}
-	defer a.enterFile(look.Member().File())()
-	defer a.leaveFollowed(a.enterFollowed())
-	_, body, inner, ok := a.followedEntry(declared{member: look.Member(), look: look, class: class, name: method, kind: kind, ok: true})
+func (a *Analyzer) slotsHandedByMethod(class codex.Class, name string, kind CallKind) []lentSlot {
+	look, ok := class.Method(name)
 	if !ok {
 		return nil
 	}
+	slots := a.slotsHandedBy(declared{member: look.Member(), look: look, class: class, name: name, kind: kind, ok: true})
+	if look.Member().Flags()&symbols.ByRef != 0 && !exactTarget(look.Member(), look.Declaring()) && !final(class.Decl()) {
+		slots = append(slots, lentSlot{other: true})
+	}
+	return slots
+}
+
+func (a *Analyzer) slotsHandedBy(d declared) (slots []lentSlot) {
+	if d.member.Flags()&symbols.ByRef == 0 {
+		return nil
+	}
+	other := []lentSlot{{other: true}}
+	if a.handing == handingLimit || !a.readable(d.member.File()) {
+		return other
+	}
+	a.handing++
+	defer func() { a.handing-- }()
+	defer a.enterFile(d.member.File())()
+	defer a.leaveFollowed(a.enterFollowed())
+	f, body, inner, ok := a.followedEntry(d)
+	if !ok {
+		return other
+	}
 	defer a.leaveBody(inner)
+	enclosing := a.fn
+	defer func() { a.fn = enclosing }()
+	f.body = body
+	a.fn = f
 	eachReturned(body.Node(), func(value ast.Expr) {
-		if slot, ok := a.lentSlotOf(offsetBase(value), inner); ok {
+		for _, slot := range a.slotsReturned(offsetBase(value), inner) {
 			slots = append(slots, slot.item(value, a))
 		}
 	})
 	return slots
+}
+
+// slotsReturned gives the slots that returning an expression by reference hands out. There
+// are none of a variable that nothing else refers to, nor of a value of its own.
+func (a *Analyzer) slotsReturned(value ast.Expr, s *scope) []lentSlot {
+	switch value.Kind() {
+	case ast.KindPropertyFetch, ast.KindStaticPropertyFetch:
+		if slot, ok := a.lentSlotOf(value, s); ok {
+			return []lentSlot{slot}
+		}
+	case ast.KindCall, ast.KindMethodCall, ast.KindStaticCall:
+		return a.handedSlots(value, s)
+	case ast.KindVariable:
+		if !a.aliased(ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](value))) {
+			return nil
+		}
+	case ast.KindVariableVariable:
+	default:
+		return nil
+	}
+	return []lentSlot{{other: true}}
 }
 
 func eachReturned(body ast.Node, visit func(value ast.Expr)) {
@@ -148,11 +217,14 @@ func eachReturned(body ast.Node, visit func(value ast.Expr)) {
 // handedReferred notes what a variable is a reference to that a call gave. Where it may be
 // to several slots it holds what all of them are meant to, and PHP refuses what none takes.
 func (a *Analyzer) handedReferred(name string, value ast.Expr, s *scope) {
-	if a.strict&StrictAliases == 0 {
+	if a.strict&StrictAliases == 0 || a.peeking() {
 		return
 	}
 	var shared lentSlot
 	for _, slot := range a.handedSlots(value, s) {
+		if slot.other {
+			s.put(variable{name: s.arena.Text(handedOtherKey, name), path: true})
+		}
 		if slot.declared.IsNil() {
 			continue
 		}
@@ -183,7 +255,10 @@ func isHandedKey(name string) bool { return strings.HasPrefix(name, handedKey) }
 // handedJoined joins what two branches know of the slot that a variable refers to, as
 // handedReferred does for the slots of one call.
 func (a *Analyzer) handedJoined(own, other *variable) valued {
-	if strings.HasPrefix(own.name, handedNativeKey) {
+	switch {
+	case strings.HasPrefix(own.name, handedOtherKey):
+		return own.valued
+	case strings.HasPrefix(own.name, handedNativeKey):
 		return documented(a.either(own.typ, other.typ))
 	}
 	return documented(a.sharedDeclared(own.typ, other.typ))
@@ -199,14 +274,19 @@ func (a *Analyzer) handedWritten(target ast.Expr, s *scope) {
 		return
 	}
 	name := ast.VariableName(a.src.Text, v)
-	handed, refers := s.get(handedKey + name)
 	held, ok := s.get(name)
-	if !refers || !ok || held.typ.IsNil() {
+	if !ok || held.typ.IsNil() {
 		return
 	}
-	native, _ := s.get(handedNativeKey + name)
-	if left, refused := (lentSlot{declared: handed.typ, native: native.typ}).refused(held.typ, a); refused {
-		a.breach(UnprovenWrite, target.Span(), msgReferencedWrite, v.Span().Text(a.src.Text), left, handed.typ)
+	if handed, refers := s.get(handedKey + name); refers {
+		native, _ := s.get(handedNativeKey + name)
+		if left, refused := (lentSlot{declared: handed.typ, native: native.typ}).refused(held.typ, a); refused {
+			a.breach(UnprovenWrite, target.Span(), msgReferencedWrite, v.Span().Text(a.src.Text), left, handed.typ)
+			return
+		}
+	}
+	if s.find(handedOtherKey+name) >= 0 {
+		a.breach(UnprovenWrite, target.Span(), msgOtherWritten, v.Span().Text(a.src.Text), held.typ)
 	}
 }
 

@@ -278,3 +278,134 @@ function branchShared(Counter $counter, Named $named, bool $counts): void
     $held = 5;
     $held = 'text';
 }
+
+final class Handing
+{
+    /** @var int */
+    private $size = 1;
+
+    public function &size(): int
+    {
+        return $this->size;
+    }
+
+    public function &again(): int
+    {
+        return $this->size();
+    }
+
+    public function &own(): int
+    {
+        $own = 1;
+        return $own;
+    }
+
+    public function &endless(): int
+    {
+        return $this->endless();
+    }
+}
+
+interface Sized
+{
+    public function &size(): int;
+}
+
+class Overridden
+{
+    /** @var int */
+    protected $size = 1;
+
+    public function &size(): int
+    {
+        return $this->size;
+    }
+}
+
+final class Overriding extends Overridden implements Sized
+{
+    /** @var positive-int */
+    private $positive = 1;
+
+    public function &size(): int
+    {
+        return $this->positive;
+    }
+}
+
+function &counted(): int
+{
+    static $count = 1;
+    return $count;
+}
+
+function &sizeOf(Handing $handing): int
+{
+    return $handing->size();
+}
+
+function againWritten(Handing $handing): void
+{
+    $size = &$handing->again();
+    $size = 'text';
+}
+
+function ownWritten(Handing $handing): void
+{
+    $own = &$handing->own();
+    $own = 'text';
+}
+
+function endlessWritten(Handing $handing): void
+{
+    $size = &$handing->endless();
+    $size = 2;
+}
+
+function sizedWritten(Sized $sized): void
+{
+    $size = &$sized->size();
+    $size = -1;
+}
+
+function overriddenWritten(Overridden $overridden): void
+{
+    $size = &$overridden->size();
+    $size = -1;
+}
+
+function unknownWritten(mixed $sized): void
+{
+    $size = &$sized->size();
+    $size = -1;
+}
+
+function countedWritten(): void
+{
+    $count = &counted();
+    $count = 'text';
+}
+
+function sizeOfWritten(Handing $handing): void
+{
+    $size = &sizeOf($handing);
+    $size = 'text';
+}
+
+function closureWritten(): void
+{
+    $counts = function &(): int {
+        static $count = 1;
+        return $count;
+    };
+    $count = &$counts();
+    $count = 'text';
+}
+
+function handedOn(Keeper $keeper, Sized $sized, Handing $handing): void
+{
+    $keeper->keep($sized->size());
+    $keeper->keep(sizeOf($handing));
+    $keeper->keep(counted());
+    $keeper->keep($handing->own());
+}
