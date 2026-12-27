@@ -26,6 +26,8 @@ type slot struct {
 // slotReference is a variable that refers to a slot. It is nulled when null is only
 // among what the variable holds because a reference made the slot with it. Narrow
 // is its place in the list of those that following again may change, from one on.
+// A deep one refers to the slot or to something in it, further down than keys are
+// followed.
 type slotReference struct {
 	name string
 	slot
@@ -42,6 +44,7 @@ type slotReference struct {
 	moved    bool
 	dropped  bool
 	nulled   bool
+	deep     bool
 	narrow   int32
 }
 
@@ -71,7 +74,7 @@ func (r *slotReference) toCertainItem() bool { return r.existing && !r.maybe }
 func (x slot) inside(depth int) bool { return len(x.keys) > depth+1 }
 
 func (r slotReference) refersAs(o slotReference) bool {
-	return r.name == o.name && r.equal(o.slot)
+	return r.name == o.name && r.deep == o.deep && r.equal(o.slot)
 }
 
 // base names what holds the slot: a variable, or the path of a property.
@@ -336,7 +339,7 @@ func (a *Analyzer) refer(slots []slotReference, s *scope) {
 		if !ok {
 			return
 		}
-		if len(r.keys) > slotDepthLimit {
+		if r.deep || len(r.keys) > slotDepthLimit {
 			a.register(r, s)
 			continue
 		}
@@ -580,6 +583,9 @@ func (a *Analyzer) keptAt(container, key types.Type) types.Type {
 func (a *Analyzer) fill(r slotReference, value valued, s *scope) {
 	var buf [aliasBuffer]int32
 	settled := a.settledBeside(buf[:0], r, s)
+	if r.deep {
+		value = documented(a.arena.ExplicitMixed())
+	}
 	if left := a.store(r, value, s); !left.IsNil() {
 		a.provenReferencedWrite(r.property, left, s)
 	}
@@ -774,6 +780,9 @@ func (a *Analyzer) syncReferences(s *scope) bool {
 // readThrough gives what a variable holds after something is written to the slot it
 // refers to.
 func (a *Analyzer) readThrough(r *slotReference, stored, held valued) valued {
+	if r.deep {
+		return documented(a.arena.ExplicitMixed())
+	}
 	if isUnknown(stored.typ) && !r.declared.IsNil() {
 		if declared := a.keptWithin(a.expand(r.declared), r.keys); !isUnknown(declared) {
 			stored = documented(declared)
@@ -1154,16 +1163,18 @@ func (r slotReference) settled(appended types.Type) slotReference {
 // register notes a reference and gives its place, or missing where nothing is
 // noted.
 func (a *Analyzer) register(r slotReference, s *scope) int {
-	if len(r.keys) > slotDepthLimit {
-		r.keys = r.keys[:1]
-		a.fill(r.settled(a.arena.Int()), documented(a.arena.ExplicitMixed()), s)
-		return missing
+	if len(r.keys) > slotDepthLimit || r.maybe && len(r.keys) == slotDepthLimit {
+		r.keys, r.known = r.keys[:slotDepthLimit], min(r.known, slotDepthLimit)
+		r.deep, r.maybe, r.nulled, r.path = true, true, false, token.TextNone
 	}
 	held, ok := s.get(r.name)
 	if !ok || r.name == r.variable || r.property.IsNil() && s.find(r.variable) < 0 {
 		return missing
 	}
 	r = r.settled(a.arena.Int())
+	if r.deep {
+		a.fill(r, held.valued, s)
+	}
 	r.written, r.stored = held.valued, a.slotValue(r.slot, s)
 	at := s.findReference(r)
 	if at == missing {

@@ -259,6 +259,59 @@ createdkeys.php:3:61 possibly-invalid-array-offset array key $key might have the
 createdkeys.php:5:64 possibly-invalid-array-offset array key $key might have the invalid type int|list<int>
 createdkeys.php:7:59 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
 createdkeys.php:7:52 mixed-array-access offset 'a' accessed on mixed
+deepreferences.php:13:14 mixed-array-access offset 'b' accessed on mixed
+deepreferences.php:13:14 mixed-array-access offset 'c' accessed on mixed
+deepreferences.php:13:14 mixed-array-access offset 'd' accessed on mixed
+deepreferences.php:15:5 mixed-array-access offset 'b' accessed on mixed
+deepreferences.php:15:5 mixed-array-access offset 'c' accessed on mixed
+deepreferences.php:15:5 mixed-array-access offset 'd' accessed on mixed
+deepreferences.php:23:14 mixed-array-access offset 'b' accessed on mixed
+deepreferences.php:23:14 mixed-array-access offset 'c' accessed on mixed
+deepreferences.php:23:14 mixed-array-access offset 'd' accessed on mixed
+deepreferences.php:24:5 mixed-array-access offset 'b' accessed on mixed
+deepreferences.php:24:5 mixed-array-access offset 'c' accessed on mixed
+deepreferences.php:24:5 mixed-array-access offset 'd' accessed on mixed
+deepreferences.php:27:12 unproven-offset nothing shows that the offset 'a' exists on non-empty-array<mixed>
+deepreferences.php:27:12 mixed-array-access offset 'b' accessed on mixed
+deepreferences.php:27:12 mixed-array-access offset 'c' accessed on mixed
+deepreferences.php:27:12 mixed-array-access offset 'd' accessed on mixed
+deepreferences.php:33:14 mixed-array-access offset 'b' accessed on mixed
+deepreferences.php:33:14 mixed-array-access offset 'c' accessed on mixed
+deepreferences.php:33:14 mixed-array-access offset 'd' accessed on mixed
+deepreferences.php:33:14 mixed-array-access offset 'e' accessed on mixed
+deepreferences.php:35:13 mixed-array-access offset 'b' accessed on mixed
+deepreferences.php:36:5 mixed-array-access offset 'c' accessed on mixed
+deepreferences.php:36:5 mixed-array-access offset 'd' accessed on mixed
+deepreferences.php:36:5 mixed-array-access offset 'e' accessed on mixed
+deepreferences.php:44:14 mixed-array-access offset 'b' accessed on mixed
+deepreferences.php:44:14 mixed-array-access offset 'c' accessed on mixed
+deepreferences.php:44:14 mixed-array-access offset 'd' accessed on mixed
+deepreferences.php:45:15 mixed-array-access offset 'b' accessed on mixed
+deepreferences.php:45:15 mixed-array-access offset 'c' accessed on mixed
+deepreferences.php:45:15 mixed-array-access offset 'd' accessed on mixed
+deepreferences.php:55:14 mixed-array-access offset 'b' accessed on mixed
+deepreferences.php:55:14 mixed-array-access offset 'c' accessed on mixed
+deepreferences.php:55:14 mixed-array-access offset 'd' accessed on mixed
+deepreferences.php:58:12 mixed-array-access offset 'b' accessed on mixed
+deepreferences.php:58:12 mixed-array-access offset 'c' accessed on mixed
+deepreferences.php:58:12 mixed-array-access offset 'd' accessed on mixed
+deepreferences.php:70:18 mixed-array-access offset 'b' accessed on mixed
+deepreferences.php:70:18 mixed-array-access offset 'c' accessed on mixed
+deepreferences.php:70:18 mixed-array-access offset 'd' accessed on mixed
+deepreferences.php:72:9 mixed-array-access offset 'b' accessed on mixed
+deepreferences.php:72:9 mixed-array-access offset 'c' accessed on mixed
+deepreferences.php:72:9 mixed-array-access offset 'd' accessed on mixed
+deepreferences.php:79:18 mixed-array-access offset 'b' accessed on mixed
+deepreferences.php:79:18 mixed-array-access offset 'c' accessed on mixed
+deepreferences.php:79:18 mixed-array-access offset 'd' accessed on mixed
+deepreferences.php:88:9 mixed-array-access offset 'b' accessed on mixed
+deepreferences.php:88:9 mixed-array-access offset 'c' accessed on mixed
+deepreferences.php:88:9 mixed-array-access offset 'd' accessed on mixed
+deepreferences.php:95:14 mixed-array-access offset 'b' accessed on mixed
+deepreferences.php:95:14 mixed-array-access offset 'c' accessed on mixed
+deepreferences.php:95:14 mixed-array-access offset 'd' accessed on mixed
+deepreferences.php:98:12 redundant-condition $deep === 1 is always true
+deepreferences.php:93:1 too-wide-bool Proof\DeepReferences\stillCertain is never false, so its type can be changed to true
 defines.php:5:1 unproven-call nothing shows that define accepts these arguments
 defines.php:6:1 unproven-call nothing shows that define accepts these arguments
 defines.php:10:1 unproven-call nothing shows that define accepts these arguments

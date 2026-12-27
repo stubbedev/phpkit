@@ -6377,20 +6377,20 @@ convertedproperties.php:38:9 invalid-property-assignment-value property $either 
 133:22 $key => 'a'|'z'
 133:30 [] => array{}
 133:13 $current[$key] = [] => array{}
-133:13 scope $path: non-empty-list<'a'|'z'>, $tree: array{a?: mixed, z?: mixed}, $current: array{}, $key: 'a'|'z'
-132:37 scope $path: non-empty-list<'a'|'z'>, $tree: array{a?: mixed, z?: mixed}, $current: array{}, $key: 'a'|'z'
-132:9 scope $path: non-empty-list<'a'|'z'>, $tree: array{a?: mixed, z?: mixed}, $current: array{}, $key: 'a'|'z'
+133:13 scope $path: non-empty-list<'a'|'z'>, $tree: array{a?: array{a?: array<'a'|'z', mixed>, z?: array<'a'|'z', mixed>}, z?: array{a?: array<'a'|'z', mixed>, z?: array<'a'|'z', mixed>}}, $current: array{}, $key: 'a'|'z'
+132:37 scope $path: non-empty-list<'a'|'z'>, $tree: array{a?: array{a?: array<'a'|'z', mixed>, z?: array<'a'|'z', mixed>}, z?: array{a?: array<'a'|'z', mixed>, z?: array<'a'|'z', mixed>}}, $current: array{}, $key: 'a'|'z'
+132:9 scope $path: non-empty-list<'a'|'z'>, $tree: array{a?: array{a?: array<'a'|'z', mixed>, z?: array<'a'|'z', mixed>}, z?: array{a?: array<'a'|'z', mixed>, z?: array<'a'|'z', mixed>}}, $current: array{}, $key: 'a'|'z'
 135:21 $current => non-empty-array{a?: array{}, z?: array{}}
 135:30 $key => 'a'|'z'
 135:21 $current[$key] => array{}
 135:9 $current = &$current[$key] => array{}
-135:9 scope $path: non-empty-list<'a'|'z'>, $tree: array{a?: mixed, z?: mixed}, $current: non-empty-array{a?: array{}, z?: array{}}, $key: 'a'|'z'
+135:9 scope $path: non-empty-list<'a'|'z'>, $tree: array{a?: array{a?: array<'a'|'z', mixed>, z?: array<'a'|'z', mixed>}, z?: array{a?: array<'a'|'z', mixed>, z?: array<'a'|'z', mixed>}}, $current: non-empty-array{a?: array{}, z?: array{}}, $key: 'a'|'z'
 135:9 paths $current[$key]: array{}
-131:29 scope $path: non-empty-list<'a'|'z'>, $tree: array{a?: mixed, z?: mixed}, $current: array{}, $key: 'a'|'z'
+131:29 scope $path: non-empty-list<'a'|'z'>, $tree: array{a?: array{a?: array<'a'|'z', mixed>, z?: array<'a'|'z', mixed>}, z?: array{a?: array<'a'|'z', mixed>, z?: array<'a'|'z', mixed>}}, $current: array{}, $key: 'a'|'z'
 131:5 scope $path: non-empty-list<'a'|'z'>, $tree: array{}, $current: array{}
-138:13 $tree => array{a?: mixed, z?: mixed}
-138:12 [$tree] => array{array{a?: mixed, z?: mixed}}
-138:5 scope $path: non-empty-list<'a'|'z'>, $tree: array{a?: mixed, z?: mixed}, $current: array{}, $key: 'a'|'z'
+138:13 $tree => array{a?: array{a?: array<'a'|'z', mixed>, z?: array<'a'|'z', mixed>}, z?: array{a?: array<'a'|'z', mixed>, z?: array<'a'|'z', mixed>}}
+138:12 [$tree] => array{array{a?: array{a?: array<'a'|'z', mixed>, z?: array<'a'|'z', mixed>}, z?: array{a?: array<'a'|'z', mixed>, z?: array<'a'|'z', mixed>}}}
+138:5 scope $path: non-empty-list<'a'|'z'>, $tree: array{a?: array{a?: array<'a'|'z', mixed>, z?: array<'a'|'z', mixed>}, z?: array{a?: array<'a'|'z', mixed>, z?: array<'a'|'z', mixed>}}, $current: array{}, $key: 'a'|'z'
 149:19 $this => $this(Inspect\CreatedItems\Counts)
 149:19 $this->counts => array<'a'|'z', int>
 149:33 $key => 'a'|'z'
@@ -21972,23 +21972,23 @@ slicechunk.php:45:5 unread-variable variable $pairs is never read
 64:22 $key => string
 64:30 [] => array{}
 64:13 $current[$key] = [] => array{}
-64:13 scope $path: non-empty-list<string>, $tree: array<string, mixed>, $current: array{}, $key: string
-63:37 scope $path: non-empty-list<string>, $tree: array<string, mixed>, $current: array{}, $key: string
-63:9 scope $path: non-empty-list<string>, $tree: array<string, mixed>, $current: array{}, $key: string
+64:13 scope $path: non-empty-list<string>, $tree: array<string, array<string, array<string, mixed>>>, $current: array{}, $key: string
+63:37 scope $path: non-empty-list<string>, $tree: array<string, array<string, array<string, mixed>>>, $current: array{}, $key: string
+63:9 scope $path: non-empty-list<string>, $tree: array<string, array<string, array<string, mixed>>>, $current: array{}, $key: string
 66:21 $current => non-empty-array<string, array{}>
 66:30 $key => string
 66:21 $current[$key] => array{}
 66:9 $current = &$current[$key] => array{}
-66:9 scope $path: non-empty-list<string>, $tree: array<string, mixed>, $current: non-empty-array<string, array{}>, $key: string
+66:9 scope $path: non-empty-list<string>, $tree: array<string, array<string, array<string, mixed>>>, $current: non-empty-array<string, array{}>, $key: string
 66:9 paths $current[$key]: array{}
-62:29 scope $path: non-empty-list<string>, $tree: array<string, mixed>, $current: array{}, $key: string
+62:29 scope $path: non-empty-list<string>, $tree: array<string, array<string, array<string, mixed>>>, $current: array{}, $key: string
 62:5 scope $path: list<string>, $tree: array{}, $current: array{}
 68:16 'leaf' => 'leaf'
 68:5 $current = 'leaf' => 'leaf'
-68:5 scope $path: list<string>, $tree: array<string, mixed>, $current: array{}, $key: string?
-70:13 $tree => 'leaf'|array<string, mixed>
-70:12 [$tree] => array{'leaf'|array<string, mixed>}
-70:5 scope $path: list<string>, $tree: 'leaf'|array<string, mixed>, $current: 'leaf', $key: string?
+68:5 scope $path: list<string>, $tree: array<string, array<string, array<string, mixed>>>, $current: array{}, $key: string?
+70:13 $tree => 'leaf'|array<string, 'leaf'|array<string, 'leaf'|array<string, mixed>>>
+70:12 [$tree] => array{'leaf'|array<string, 'leaf'|array<string, 'leaf'|array<string, mixed>>>}
+70:5 scope $path: list<string>, $tree: 'leaf'|array<string, 'leaf'|array<string, 'leaf'|array<string, mixed>>>, $current: 'leaf', $key: string?
 78:28 enforced string $name
 80:9 $this => $this(SlotStore)
 80:9 $this->stored => array<string, mixed>
