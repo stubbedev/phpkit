@@ -264,7 +264,11 @@ func (a *Analyzer) leavesUnread(e ast.Expr, s *scope) bool {
 
 // givesUp tells whether mixed values go unreported after an unknown class, as they do
 // in Psalm.
-func (a *Analyzer) givesUp() bool { return a.infersAsPsalm() && a.enabled.has(MixedAssignment) }
+func (a *Analyzer) givesUp() bool { return a.hidesAsPsalm() && a.enabled.has(MixedAssignment) }
+
+// hidesAsPsalm tells whether what Psalm does not look at goes unreported. The proof
+// rules, which alone set StrictCallees, leave nothing out.
+func (a *Analyzer) hidesAsPsalm() bool { return a.infersAsPsalm() && a.strict&StrictCallees == 0 }
 
 func (a *Analyzer) losesStatement(e ast.Expr, s *scope) bool {
 	switch e.Kind() {

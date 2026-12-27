@@ -369,7 +369,7 @@ func (a *Analyzer) callsRebound(e ast.Expr) bool {
 }
 
 func (a *Analyzer) insideKnownClass() bool {
-	return !a.infersAsPsalm() || a.fn.class == (codex.Class{}) || a.insideKnownClasses(a.fn.class.Decl())
+	return !a.hidesAsPsalm() || a.fn.class == (codex.Class{}) || a.insideKnownClasses(a.fn.class.Decl())
 }
 
 func (a *Analyzer) insideKnownClasses(decl codex.ClassLike) bool {

@@ -43,6 +43,7 @@ const (
 	noCodes            = "-"
 	codeOff            = "!"
 	configsFile        = "configs.txt"
+	variantSeparator   = "."
 	versionsFile       = "versions.txt"
 	versionFields      = 1 + configFields
 	versionGolden      = "%s.%s.txt"
@@ -169,8 +170,8 @@ func TestAnalyzer(t *testing.T) {
 	for _, c := range casefile.Fixed(t, configsFile, configFields) {
 		t.Run(c[0], func(t *testing.T) {
 			t.Parallel()
-			dir := filepath.Join(testdata, c[0])
-			cb, files := codextest.Load(t, dir)
+			project, _, _ := strings.Cut(c[0], variantSeparator)
+			cb, files := codextest.Load(t, filepath.Join(testdata, project))
 			cfg := configured(t, c[1], c[2], c[3])
 			cfg.Load = codextest.Loader(t, files)
 			a := analyzer.New(cb, cfg)
