@@ -3278,9 +3278,7 @@ func (a *Analyzer) withGeneralStrings(t types.Type) types.Type {
 
 func (a *Analyzer) pricedClosure(refs []written, pass func() (valued, []valued)) types.Type {
 	held := slices.Clone(refs)
-	for i := range refs {
-		refs[i].valued = certain(a.arena.Mixed(types.MixedAny))
-	}
+	a.anyCaptured(refs)
 	outer := a.pricing
 	a.pricing = true
 	priced, _ := pass()
@@ -3291,7 +3289,7 @@ func (a *Analyzer) pricedClosure(refs []written, pass func() (valued, []valued))
 
 func (a *Analyzer) settleCaptures(refs []written, pass func() (valued, []valued), reading rereadAt) valued {
 	var closure valued
-	for round := 0; round < maxPasses && a.rereads.again(reading); round++ {
+	for round := 0; a.rereads.again(reading); round++ {
 		var end []valued
 		closure, end = pass()
 		settled := true
@@ -3303,10 +3301,19 @@ func (a *Analyzer) settleCaptures(refs []written, pass func() (valued, []valued)
 			refs[i].valued, settled = joined, false
 		}
 		if settled {
-			break
+			return closure
 		}
 	}
+	a.anyCaptured(refs)
 	return closure
+}
+
+// anyCaptured lets variables captured by reference hold anything, as what the closure
+// leaves in them is not known.
+func (a *Analyzer) anyCaptured(refs []written) {
+	for i := range refs {
+		refs[i].valued = certain(a.arena.Mixed(types.MixedAny))
+	}
 }
 
 func (a *Analyzer) joinedCapture(before, after types.Type, round int) types.Type {
@@ -3314,6 +3321,8 @@ func (a *Analyzer) joinedCapture(before, after types.Type, round int) types.Type
 	switch {
 	case types.Equal(joined, before):
 		return before
+	case round >= maxPasses:
+		return a.joinedForm(before, after)
 	case round >= widenAfter:
 		return a.widened(before, joined)
 	case a.anyOf(before, isStringLit):
@@ -3445,15 +3454,24 @@ func (a *Analyzer) lambdaKept(e ast.Expr, reading rereadAt, s *scope) types.Type
 	a.closureReturn, a.closurePriced = types.Type{}, types.Type{}
 	if c, ok := ast.As[ast.Closure](e); ok {
 		refs := a.capturedReferences(c, s)
-		a.rereads.resumeCaptures(reading, refs, a.either)
+		a.anyCaptured(refs)
 		for _, ref := range refs {
 			s.set(ref.variable, ref.valued)
 		}
 		a.declared = a.declared[:len(a.declared)-len(refs)]
 	}
-	held := a.rereads.nodes[reading].lambda
+	held := a.returningAnything(a.rereads.nodes[reading].lambda)
 	a.sourced = heldSource(certain(held))
 	return held
+}
+
+// returningAnything gives a closure of which it is not known what it returns.
+func (a *Analyzer) returningAnything(closure types.Type) types.Type {
+	params := make([]types.Type, closure.Len())
+	for i := range params {
+		params[i] = closure.At(i)
+	}
+	return a.arena.Callable(types.CallableSpec{Form: closure.Form(), Static: closure.Static(), NoDiscard: closure.NoDiscard(), Purity: closure.Purity(), Signature: true, Params: params, Return: a.arena.Mixed(types.MixedAny)})
 }
 
 func (a *Analyzer) capturedReferences(c ast.Closure, s *scope) []written {

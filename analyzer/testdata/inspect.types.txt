@@ -24494,6 +24494,104 @@ unresolvedtemplates.php:71:3 unused-expression the result of this expression is 
 unresolvedtemplates.php:75:3 unused-expression the result of this expression is not used
 unresolvedtemplates.php:79:25 unused-expression the result of this expression is not used
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+6:28 enforced int $steps
+8:55 0 => 0
+8:50 $j = 0 => 0
+8:45 $i = $j = 0 => 0
+8:40 $h = $i = $j = 0 => 0
+8:35 $g = $h = $i = $j = 0 => 0
+8:30 $f = $g = $h = $i = $j = 0 => 0
+8:25 $e = $f = $g = $h = $i = $j = 0 => 0
+8:20 $d = $e = $f = $g = $h = $i = $j = 0 => 0
+8:15 $c = $d = $e = $f = $g = $h = $i = $j = 0 => 0
+8:10 $b = $c = $d = $e = $f = $g = $h = $i = $j = 0 => 0
+8:5 $a = $b = $c = $d = $e = $f = $g = $h = $i = $j = 0 => 0
+8:5 scope $steps: int
+10:14 $i => int|string
+10:9 $j = $i => int|string
+10:9 scope $j: int|string, $i: int|string, $h: int|string, $g: int|string, $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 0|'new'
+11:14 $h => int|string
+11:9 $i = $h => int|string
+11:9 scope $j: int|string, $i: int|string, $h: int|string, $g: int|string, $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 0|'new'
+12:14 $g => int|string
+12:9 $h = $g => int|string
+12:9 scope $j: int|string, $i: int|string, $h: int|string, $g: int|string, $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 0|'new'
+13:14 $f => int|(literal-string&lowercase-string&non-falsy-string)
+13:9 $g = $f => int|(literal-string&lowercase-string&non-falsy-string)
+13:9 scope $j: int|string, $i: int|string, $h: int|string, $g: int|string, $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 0|'new'
+14:14 $e => int|(literal-string&lowercase-string&non-falsy-string)
+14:9 $f = $e => int|(literal-string&lowercase-string&non-falsy-string)
+14:9 scope $j: int|string, $i: int|string, $h: int|string, $g: int|(literal-string&lowercase-string&non-falsy-string), $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 0|'new'
+15:14 $d => int|(literal-string&lowercase-string&non-falsy-string)
+15:9 $e = $d => int|(literal-string&lowercase-string&non-falsy-string)
+15:9 scope $j: int|string, $i: int|string, $h: int|string, $g: int|(literal-string&lowercase-string&non-falsy-string), $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 0|'new'
+16:14 $c => int|(literal-string&lowercase-string&non-falsy-string)
+16:9 $d = $c => int|(literal-string&lowercase-string&non-falsy-string)
+16:9 scope $j: int|string, $i: int|string, $h: int|string, $g: int|(literal-string&lowercase-string&non-falsy-string), $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 0|'new'
+17:14 $b => 0|'new'
+17:9 $c = $b => 0|'new'
+17:9 scope $j: int|string, $i: int|string, $h: int|string, $g: int|(literal-string&lowercase-string&non-falsy-string), $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 0|'new'
+18:14 $a => 0|'new'
+18:9 $b = $a => 0|'new'
+18:9 scope $j: int|string, $i: int|string, $h: int|string, $g: int|(literal-string&lowercase-string&non-falsy-string), $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: 0|'new', $b: 0|'new', $a: 0|'new'
+19:14 'new' => 'new'
+19:9 $a = 'new' => 'new'
+19:9 scope $j: int|string, $i: int|string, $h: int|string, $g: int|(literal-string&lowercase-string&non-falsy-string), $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: 0|'new', $b: 0|'new', $a: 0|'new'
+9:13 function () use (&$a, &$b, &$c, &$d, &$e, &$f, &$g, &$h, &$i, &$j): void {
+        $j = $i;
+        $i = $h;
+        $h = $g;
+        $g = $f;
+        $f = $e;
+        $e = $d;
+        $d = $c;
+        $c = $b;
+        $b = $a;
+        $a = 'new';
+    } => Closure(): void
+9:5 $pass = function () use (&$a, &$b, &$c, &$d, &$e, &$f, &$g, &$h, &$i, &$j): void {
+        $j = $i;
+        $i = $h;
+        $h = $g;
+        $g = $f;
+        $f = $e;
+        $e = $d;
+        $d = $c;
+        $c = $b;
+        $b = $a;
+        $a = 'new';
+    } => Closure(): void
+9:5 scope $steps: int, $j: 0, $i: 0, $h: 0, $g: 0, $f: 0, $e: 0, $d: 0, $c: 0, $b: 0, $a: 0
+21:15 $pass => Closure(): void
+21:33 0 => 0
+21:40 $steps => int
+21:48 0 => 0
+21:36 max($steps, 0) => int<0, max>
+21:52 null => null
+21:22 array_fill(0, max($steps, 0), null) => list<null>
+21:5 array_map($pass, array_fill(0, max($steps, 0), null)) => list<void>
+21:5 scope $steps: int, $j: int|string, $i: int|string, $h: int|string, $g: int|string, $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 0|'new', $pass: Closure(): void
+23:13 $a => 0|'new'
+23:17 $b => 0|'new'
+23:21 $c => int|(literal-string&lowercase-string&non-falsy-string)
+23:25 $d => int|(literal-string&lowercase-string&non-falsy-string)
+23:29 $e => int|(literal-string&lowercase-string&non-falsy-string)
+23:33 $f => int|(literal-string&lowercase-string&non-falsy-string)
+23:37 $g => int|string
+23:41 $h => int|string
+23:45 $i => int|string
+23:49 $j => int|string
+23:12 [$a, $b, $c, $d, $e, $f, $g, $h, $i, $j] => array{0|'new', 0|'new', int|(literal-string&lowercase-string&non-falsy-string), int|(literal-string&lowercase-string&non-falsy-string), int|(literal-string&lowercase-string&non-falsy-string), int|(literal-string&lowercase-string&non-falsy-string), int|string, int|string, int|string, int|string}
+23:5 scope $steps: int, $j: int|string, $i: int|string, $h: int|string, $g: int|string, $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 0|'new', $pass: Closure(): void
+29:31 0 => 0
+29:13 passedOnByClosure(0) => array{int|string, int|string, int|string, int|string, int|string, int|string, int|string, int|string, int|string, int|string}
+29:53 4 => 4
+29:35 passedOnByClosure(4) => array{int|string, int|string, int|string, int|string, int|string, int|string, int|string, int|string, int|string, int|string}
+29:75 12 => 12
+29:57 passedOnByClosure(12) => array{int|string, int|string, int|string, int|string, int|string, int|string, int|string, int|string, int|string, int|string}
+29:12 [passedOnByClosure(0), passedOnByClosure(4), passedOnByClosure(12)] => array{array{int|string, int|string, int|string, int|string, int|string, int|string, int|string, int|string, int|string, int|string}, array{int|string, int|string, int|string, int|string, int|string, int|string, int|string, int|string, int|string, int|string}, array{int|string, int|string, int|string, int|string, int|string, int|string, int|string, int|string, int|string, int|string}}
+29:5 scope 
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 6:19 enforced int $steps
 8:55 0 => 0
 8:50 $j = 0 => 0
