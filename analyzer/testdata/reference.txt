@@ -3169,7 +3169,7 @@ impossiblecases.php:175:9 loose-comparison loose comparison with ==
 impossiblecases.php:176:18 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, object given
 impureclosures.php:4:1 missing-parameter-type ImpureClosures\untyped has parameter $given with no type
 impureclosures.php:4:1 missing-return-type ImpureClosures\untyped has no return type
-impureclosures.php:29:23 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (Closure(): 1)|(Closure(): mixed) given
+impureclosures.php:29:23 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (Closure(): 1)|(Closure(): null) given
 impureclosures.php:40:23 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (Closure(): array<mixed>)|(Closure(): mixed) given
 impureclosures.php:41:15 invalid-argument argument $source of ImpureClosures\completes expects (callable(string): list<string>)|null, (Closure(): array<mixed>)|(Closure(): mixed) given
 impureclosures.php:48:23 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Closure(): mixed given

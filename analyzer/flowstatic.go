@@ -96,7 +96,8 @@ func (a *Analyzer) staticType(name string, declared types.Type) types.Type {
 		}
 		return v.typ
 	}
-	if a.infersAsPsalm() && a.keepsInitializer(name) {
+	typesUnwritten := a.infersAsPsalm() || a.fn.closure && a.features&FeatureStaticVariablesFromUsages != 0
+	if typesUnwritten && a.keepsInitializer(name) {
 		return declared
 	}
 	return a.arena.Mixed(types.MixedAny)
