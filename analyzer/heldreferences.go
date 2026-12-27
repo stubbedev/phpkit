@@ -58,8 +58,8 @@ func (s *scope) kepts() iter.Seq2[int, *variable] {
 }
 
 func (s *scope) dropKept() {
-	for at := range s.kepts() {
-		s.vars.remove(at)
+	if s.holdsKept() {
+		s.vars.dropAs(keptByReference, isKeptKey)
 	}
 }
 
@@ -221,6 +221,12 @@ func (a *Analyzer) slotsKept(lent ast.Expr, slots []lentSlot, written valued, d 
 }
 
 func (a *Analyzer) keptWritten(s *scope) {
+	a.keptWrittenBut(s, func(string) bool { return false })
+}
+
+// keptWrittenBut lets the references that code outside keeps be written, but for those of
+// variables of which it is known what they hold.
+func (a *Analyzer) keptWrittenBut(s *scope, known func(name string) bool) {
 	var keptBuf [aliasBuffer]variable
 	kept := keptBuf[:0]
 	for _, v := range s.kepts() {
@@ -229,7 +235,7 @@ func (a *Analyzer) keptWritten(s *scope) {
 	for _, v := range kept {
 		name, within := strings.CutSuffix(v.name[len(keptKey):], itemSuffix)
 		held, ok := s.get(name)
-		if !ok {
+		if !ok || known(name) {
 			continue
 		}
 		join := a.unionOf

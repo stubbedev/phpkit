@@ -261,7 +261,7 @@ func (s *scope) forgetReading(name string) {
 		s.forgetReached(name, reads)
 		return
 	}
-	s.vars.dropThis(reads)
+	s.vars.dropAs(readsThis, reads)
 	s.dropLinksReading(name, reads)
 	s.forgetRelated(reads)
 }

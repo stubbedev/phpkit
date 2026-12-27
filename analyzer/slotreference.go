@@ -781,17 +781,28 @@ func (a *Analyzer) followReferences(s *scope) {
 		s.packReferences()
 	}
 	a.synced = a.synced[:0]
-	for range s.references.live() {
-		if !a.syncReferences(s) {
-			break
-		}
+	a.syncAll(s)
+	if a.itemsWritten && a.strict&StrictAliases != 0 {
+		a.keptWrittenBut(s, func(name string) bool {
+			return slices.ContainsFunc(a.synced, func(i int32) bool { r := s.references.at(int(i)); return r.name == name || r.base() == name })
+		})
+		a.syncAll(s)
 	}
+	a.itemsWritten = false
 	for _, i := range a.synced {
 		if r := s.references.at(int(i)); !r.dropped {
 			number, holder := s.vars.names.find(r.base()), a.holderOf(r.slot, s)
 			if holder != s.references.variable(number).holder {
 				s.ownReferences().variable(number).holder = holder
 			}
+		}
+	}
+}
+
+func (a *Analyzer) syncAll(s *scope) {
+	for range s.references.live() {
+		if !a.syncReferences(s) {
+			break
 		}
 	}
 }
@@ -832,7 +843,7 @@ func (a *Analyzer) syncReferences(s *scope) bool {
 				s.slotWritten(r.slot)
 			}
 			a.noteOwnWrite(r.name, s)
-			changed = true
+			changed, a.itemsWritten = true, a.itemsWritten || len(r.keys) > 0
 		case stored.typ.IsNil():
 			s.ownReferences().drop(i)
 			continue

@@ -28,7 +28,7 @@ func (a *Analyzer) codeRan(d declared, args []argument, s *scope) {
 	case !a.keepsState(d, args):
 		a.stateWrittenOutside(s)
 	case s.holdsKept() && a.cb.Builtin(d.member.File()):
-		if pure, _ := a.purityOf(d.member, d.class); !pure {
+		if pure, _ := a.purityOf(d.member, d.class); !pure && !a.computesAlone(d.member, args) {
 			a.keptWritten(s)
 		}
 	}
@@ -443,6 +443,84 @@ func (a *Analyzer) mayNameSame(label string, names types.Type, s *scope) bool {
 
 func (a *Analyzer) mayBeSame(l, r types.Type) bool {
 	return l.IsNil() || r.IsNil() || !a.check.Disjoint(l, r)
+}
+
+// computesAlone tells whether a builtin function runs nothing but lambdas that write nothing, call
+// nothing and take no reference. A pure one may still write what an array it copied refers to, and
+// whatever makes PHP call a method of an object may write anything.
+func (a *Analyzer) computesAlone(m codex.Member, args []argument) bool {
+	if !a.meetsConditions(m, args) {
+		return false
+	}
+	for i, arg := range args {
+		p, ok := memberParam(m, i, arg.name)
+		if !ok || p.Doc()&codex.PureUnlessCallableIsImpure == 0 {
+			continue
+		}
+		if a.anyOf(a.returnOfAny(a.arena.Import(p.Type())), stringLike) || !a.onlyComputes(arg.value) {
+			return false
+		}
+	}
+	return true
+}
+
+func (a *Analyzer) onlyComputes(lambda ast.Expr) bool {
+	var (
+		params  ast.Nodes[ast.Param]
+		returns ast.Type
+		body    ast.Node
+	)
+	switch lambda.Kind() {
+	case ast.KindArrowFunction:
+		arrow := ast.Narrow[ast.ArrowFunction](lambda)
+		params, returns, body = arrow.Params(), arrow.ReturnType(), arrow.Body().Node()
+	case ast.KindClosure:
+		closure := ast.Narrow[ast.Closure](lambda)
+		params, returns, body = closure.Params(), closure.ReturnType(), closure.Body().Node()
+	default:
+		return false
+	}
+	for _, p := range params.All() {
+		if a.convertsTo(p.Type()) || !p.Default().IsNil() && !computes(p.Default().Node()) {
+			return false
+		}
+	}
+	return !a.convertsTo(returns) && computes(body)
+}
+
+// convertsTo tells whether PHP may call code to make a value fit a native type: __toString() for
+// a string, and the autoloader to see whether a value is callable.
+func (a *Analyzer) convertsTo(native ast.Type) bool {
+	converts := false
+	if !native.IsNil() {
+		ast.Walk(native.Node(), func(n ast.Node) bool {
+			if n.Kind() == ast.KindNamedType {
+				name := n.Span().Text(a.src.Text)
+				converts = converts || strings.EqualFold(name, token.TextString) || strings.EqualFold(name, token.TextCallable)
+			}
+			return !converts
+		})
+	}
+	return converts
+}
+
+func computes(code ast.Node) bool {
+	plain := true
+	ast.Walk(code, func(n ast.Node) bool {
+		switch n.Kind() {
+		case ast.KindBlock, ast.KindReturn, ast.KindVariable, ast.KindLiteral, ast.KindArray, ast.KindTernary:
+		case ast.KindBinary:
+			op := ast.Narrow[ast.Binary](n).Op()
+			plain = plain && op != token.Pipe && !codex.AsksOperands(op)
+		case ast.KindArrayItem:
+			item := ast.Narrow[ast.ArrayItem](n)
+			plain = plain && !item.ByRef() && !item.Unpack()
+		default:
+			plain = false
+		}
+		return plain
+	})
+	return plain
 }
 
 // keepsState tells whether a call can change nothing but its arguments. What a body

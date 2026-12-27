@@ -98,3 +98,4 @@ namesinlambda `<?php class A { public ?int $p = null; public ?A $n = null; publi
 foreigncalls `<?php final class B { public function run(\Closure $f): void { $f(); } } /** @param array<string, int> $a */ function f(B $b, \Closure $f, array &$a): void { /* repeated */ }` `$a['k@'] = 1; $b->run($f);` names 1 -
 foreignbodies `<?php /* repeated */ function f(int &$n): void { /* repeated */ }` `function h@(): int { return 1; }/* repeated */$n = @; h@();` names 1 -
 globalsatcalls `<?php final class B { private int $n = 0; public function run(): void { $this->n++; } } function f(B $b): void { /* repeated */ }` `global $g@; $g@ = 1; $b->run();` names 1 -
+referenceskept `<?php function f(\Closure $f): void { /* repeated */ }` `$b@ = [1]; $r@ = &$b@['k']; $x@ = fn (): array => $b@; $f();` names 1 -

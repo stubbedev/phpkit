@@ -120,6 +120,7 @@ type Analyzer struct {
 	syncing          []int32
 	beside           []int32
 	synced           []int32
+	itemsWritten     bool
 	tellers          []teller
 	keySpans         []ast.Span
 	keysSeen         map[types.Type]ast.Span

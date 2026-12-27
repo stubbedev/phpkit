@@ -55,6 +55,15 @@ func (v *variable) is(sort variableSort) bool {
 
 func isMarked(name string) bool { return strings.HasPrefix(name, token.TextNamespaceSeparator) }
 
+// lambdaDrop is a kind of paths that a lambda does not take from the scope it is made in.
+type lambdaDrop uint8
+
+const (
+	readsThis lambdaDrop = iota
+	keptByReference
+	numLambdaDrops
+)
+
 // variableChunk holds the variables of a run of numbers. Scopes share one until
 // either writes to it. Joining the chunk it is joined with into it once more
 // changes nothing, and relates none of its variables to others.
@@ -65,11 +74,11 @@ type variableChunk struct {
 	fleeting bool
 	owners   int32
 	joined   *variableChunk
-	// free is what is left of the chunk without the paths of $this, once a scope that shares
-	// it dropped those: each lambda does, and the scope it is made in keeps them.
-	free *variableChunk
-	// thisless tells that no path of the chunk reads $this.
-	thisless bool
+	// without holds what is left of the chunk without the paths of a kind, once a scope that
+	// shares it dropped those: each lambda does, and the scope it is made in keeps them.
+	without [numLambdaDrops]*variableChunk
+	// lacks tells that the chunk holds no path of a kind.
+	lacks [numLambdaDrops]bool
 	// memberless tells that no path of the chunk reads a member.
 	memberless bool
 	// unclosed tells that nothing in the chunk is a closed resource.
@@ -95,7 +104,7 @@ func (p *chunkPool) take() *variableChunk {
 	}
 	c := p.spare[n-1]
 	p.spare, p.written = p.spare[:n-1], min(p.written, n-1)
-	c.held, c.settled, c.fleeting, c.thisless, c.memberless, c.unclosed, c.owners = [numVariableSorts]uint8{}, false, false, false, false, false, 1
+	c.held, c.settled, c.fleeting, c.lacks, c.memberless, c.unclosed, c.owners = [numVariableSorts]uint8{}, false, false, [numLambdaDrops]bool{}, false, false, 1
 	return c
 }
 
@@ -118,10 +127,12 @@ func (p *chunkPool) wipe() {
 
 func (p *chunkPool) part(c *variableChunk) {
 	joined := c.joined
-	free := c.free
-	c.joined, c.free = nil, nil
+	without := c.without
+	c.joined, c.without = nil, [numLambdaDrops]*variableChunk{}
 	p.leave(joined)
-	p.leave(free)
+	for _, rest := range without {
+		p.leave(rest)
+	}
 }
 
 // join notes that c is joined with a chunk, unless c is written to again.
@@ -182,7 +193,7 @@ func (x *variables) doubt(at int) {
 func (x *variables) own(k int) *variableChunk {
 	c := x.chunks[k]
 	if c.owners == 1 {
-		c.settled, c.fleeting, c.thisless, c.memberless, c.unclosed = false, false, false, false, false
+		c.settled, c.fleeting, c.lacks, c.memberless, c.unclosed = false, false, [numLambdaDrops]bool{}, false, false
 		x.pool.part(c)
 		return c
 	}
@@ -290,46 +301,47 @@ func (x *variables) drop(sort variableSort, dropped func(v *variable) bool) {
 	}
 }
 
-// dropThis drops the paths that read $this.
-func (x *variables) dropThis(reads func(key string) bool) {
+// dropAs drops the paths of a kind that every lambda drops of what it takes over.
+func (x *variables) dropAs(kind lambdaDrop, dropped func(name string) bool) {
 	for k, c := range x.chunks {
-		if c == nil || c.thisless || c.held[pathVariable] == 0 {
+		if c == nil || c.lacks[kind] || c.held[pathVariable] == 0 {
 			continue
 		}
-		if c.free == nil {
+		if c.without[kind] == nil {
 			drop := uint8(0)
 			for left := c.held[pathVariable]; left != 0; left &= left - 1 {
 				x.pool.visited++
-				if off := bits.TrailingZeros8(left); reads(c.vars[off].name) {
+				if off := bits.TrailingZeros8(left); dropped(c.vars[off].name) {
 					drop |= 1 << off
 				}
 			}
-			if c.thisless = drop == 0; c.thisless {
+			if c.lacks[kind] = drop == 0; c.lacks[kind] {
 				continue
 			}
 			x.pool.copied++
-			free := x.pool.take()
-			free.thisless = true
-			free.vars, free.held = c.vars, c.held
-			for sort := range free.held {
-				free.held[sort] &^= drop
+			rest := x.pool.take()
+			rest.lacks[kind] = true
+			rest.vars, rest.held = c.vars, c.held
+			for sort := range rest.held {
+				rest.held[sort] &^= drop
 			}
-			c.free = free
+			c.without[kind] = rest
 		}
-		x.takeFree(k)
+		x.takeWithout(k, kind)
 	}
 }
 
-func (x *variables) takeFree(k int) {
+func (x *variables) takeWithout(k int, kind lambdaDrop) {
 	c := x.chunks[k]
-	for dropped := c.held[anyVariable] &^ c.free.held[anyVariable]; dropped != 0; dropped &= dropped - 1 {
+	rest := c.without[kind]
+	for dropped := c.held[anyVariable] &^ rest.held[anyVariable]; dropped != 0; dropped &= dropped - 1 {
 		x.touch(k<<chunkBits | bits.TrailingZeros8(dropped))
 	}
 	for sort := range numVariableSorts {
-		x.counts[sort] -= int32(bits.OnesCount8(c.held[sort] &^ c.free.held[sort]))
+		x.counts[sort] -= int32(bits.OnesCount8(c.held[sort] &^ rest.held[sort]))
 	}
-	c.free.owners++
-	x.chunks[k] = c.free
+	rest.owners++
+	x.chunks[k] = rest
 	x.pool.leave(c)
 }
 

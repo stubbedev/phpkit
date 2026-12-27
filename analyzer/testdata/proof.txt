@@ -280,6 +280,23 @@ convertedobjects.php:52:61 unproven-operand nothing shows that == can compare in
 convertedobjects.php:53:37 unused-local-parameter ConvertedObjects\switchesTrue never uses its parameter $p
 convertedobjects.php:54:55 redundant-switch-case a case of type true always matches the subject, which is ConvertedObjects\Plain here
 convertedobjects.php:54:76 unproven-operand nothing shows that == can compare ConvertedObjects\Plain with 2
+convertingcallbacks.php:31:38 impossible-condition $made === null is always false
+convertingcallbacks.php:44:38 impossible-condition $made === null is always false
+convertingcallbacks.php:57:38 impossible-condition $made === null is always false
+convertingcallbacks.php:70:38 impossible-condition $made === null is always false
+convertingcallbacks.php:83:38 impossible-condition $made === null is always false
+convertingcallbacks.php:94:23 invalid-argument argument $callback of array_map expects (callable(ConvertingCallbacks\Writer): 1)|null, Closure(string|null): 1 given
+convertingcallbacks.php:96:38 impossible-condition $made === null is always false
+convertingcallbacks.php:109:38 impossible-condition $made === null is always false
+convertingcallbacks.php:120:42 invalid-argument argument $callback of preg_replace_callback expects callable(array{non-empty-string}): string, Closure(array{non-empty-string}): ConvertingCallbacks\Writer given
+convertingcallbacks.php:135:38 impossible-condition $made === null is always false
+convertingcallbacks.php:146:34 impossible-condition $x === 'a' is always false
+convertingcallbacks.php:148:13 redundant-condition $r === 1 is always true
+convertingcallbacks.php:148:23 redundant-condition $b['k'] === 1 is always true
+convertingcallbacks.php:148:38 impossible-condition $made === null is always false
+convertingcallbacks.php:161:13 redundant-condition $r === 1 is always true
+convertingcallbacks.php:161:23 redundant-condition $b['k'] === 1 is always true
+convertingcallbacks.php:161:38 impossible-condition $made === null is always false
 createdkeys.php:3:61 possibly-invalid-array-offset array key $key might have the invalid type mixed
 createdkeys.php:5:64 possibly-invalid-array-offset array key $key might have the invalid type int|list<int>
 createdkeys.php:7:59 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
@@ -1962,6 +1979,13 @@ senttophp.php:8:46 unproven-offset nothing shows that the offset 'a' exists on a
 senttophp.php:10:39 too-many-arguments is_string expects at most 1 arguments, 2 given
 senttophp.php:11:44 too-many-arguments is_string expects at most 1 arguments, 2 given
 senttophp.php:12:42 too-many-arguments is_string expects at most 1 arguments, 2 given
+sharedcopies.php:15:23 impossible-condition $later() === [] is always false
+sharedcopies.php:28:23 impossible-condition $later() === [] is always false
+sharedcopies.php:43:23 impossible-condition $made === $later() is always false
+sharedcopies.php:54:13 redundant-condition $r === 1 is always true
+sharedcopies.php:54:23 impossible-condition $made === $later() is always false
+sharedcopies.php:66:55 impossible-condition $later() === [] is always false
+sharedcopies.php:78:34 impossible-condition $later() === [] is always false
 sharedresources.php:10:9 missing-throws-docblock SharedResources\open can throw RuntimeException, which it does not declare
 sharedresources.php:20:12 invalid-argument argument $stream of fwrite expects resource, closed-resource given
 sharedresources.php:28:12 invalid-argument argument $stream of fwrite expects resource, closed-resource given

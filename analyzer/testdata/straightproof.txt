@@ -1,3 +1,3 @@
 # what is different from straight.txt with the proof rules, by the name of the case: sought times faster
-lambdasofshared evaluations 1 "chunks joined names variables"
 keysofmany names 1 -
+referenceskept names 1 "chunks joined names variables"
