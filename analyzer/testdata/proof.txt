@@ -550,7 +550,7 @@ heldreferences.php:96:5 invalid-return-statement HeldReferences\spoiledWithin re
 heldreferences.php:103:14 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
 heldreferences.php:105:5 invalid-return-statement HeldReferences\unknownGlobal returns mixed, declared int
 heldreferences.php:152:9 unproven-call nothing shows that callable accepts these arguments
-heldreferences.php:153:9 possible-integer-overflow __benevolent<float|int> + 1|2 can leave the integer range and become a float
+heldreferences.php:153:9 invalid-operand + on (float|int) and mixed
 heldreferences.php:169:27 unused-local-parameter HeldReferences\writesNumber never uses its parameter $n
 hiddencallbacks.php:15:59 unproven-call nothing shows that array{HiddenCallbacks\Formatter, 'quoted'} can be called the way array_map calls $callback, which is (callable('a'): string)|null
 hiddencallbacks.php:18:66 unproven-call nothing shows that array{HiddenCallbacks\Formatter, 'quoted'} can be called the way array_map calls $callback, which is (callable('a'): string)|null
@@ -1637,6 +1637,16 @@ rough.php:400:1 missing-type-arguments Rough\weakMap has parameter $map with gen
 rough.php:402:5 invalid-return-statement Rough\weakMap returns mixed, declared int
 rough.php:409:9 invalid-return-statement function returns 'text', declared int
 rough.php:423:41 invalid-argument argument $stream of fgets expects resource, closed-resource given
+sameitems.php:21:21 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+sameitems.php:33:19 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+sameitems.php:41:21 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+sameitems.php:51:21 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+sameitems.php:61:26 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+sameitems.php:85:12 redundant-condition $some === 1 is always true
+sameitems.php:79:1 too-wide-bool SameItems\anotherKey is never false, so its type can be changed to true
+sameitems.php:91:20 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+sameitems.php:95:12 redundant-condition $some === 1 is always true
+sameitems.php:89:1 too-wide-bool SameItems\anotherKeyWithin is never false, so its type can be changed to true
 scopes.php:9:1 missing-type-arguments Scopes\rebound has parameter $builtin with generic ArrayObject but no type arguments
 scopes.php:14:5 unproven-call nothing shows that Closure::bindTo accepts these arguments
 scopes.php:15:5 unused-pure-result calling bind on its own has no effect: it is pure and its result is not used

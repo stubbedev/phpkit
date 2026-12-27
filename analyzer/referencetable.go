@@ -25,7 +25,7 @@ type referenceTable struct {
 	properties []int32
 	readers    numberLists
 	dropped    int
-	doubted    bool
+	narrower   bool
 	owners     int32
 	pool       *referencePool
 }
@@ -111,7 +111,7 @@ func (t *referenceTable) empty() {
 	}
 	clear(t.slots)
 	t.readers.reset()
-	t.refs, t.variables, t.pending, t.properties, t.dropped, t.doubted = t.refs[:0], t.variables[:0], t.pending[:0], t.properties[:0], 0, false
+	t.refs, t.variables, t.pending, t.properties, t.dropped, t.narrower = t.refs[:0], t.variables[:0], t.pending[:0], t.properties[:0], 0, false
 }
 
 func (t *referenceTable) copied() *referenceTable {
@@ -121,7 +121,7 @@ func (t *referenceTable) copied() *referenceTable {
 	own.entries, own.slots = append(own.entries[:0], t.entries...), append(own.slots[:0], t.slots...)
 	own.pending, own.properties = append(own.pending, t.pending...), append(own.properties, t.properties...)
 	own.readers.lists, own.readers.entries = append(own.readers.lists, t.readers.lists...), append(own.readers.entries, t.readers.entries...)
-	own.dropped, own.doubted = t.dropped, t.doubted
+	own.dropped, own.narrower = t.dropped, t.narrower
 	return own
 }
 
@@ -132,9 +132,9 @@ func (t *referenceTable) live() int {
 	return len(t.refs) - t.dropped
 }
 
-// inDoubt tells whether a reference may not refer to its slot, which then does not
+// anyNarrower tells whether a reference may be narrower than its slot, which then does not
 // tell of every write by its type.
-func (t *referenceTable) inDoubt() bool { return t != nil && t.doubted }
+func (t *referenceTable) anyNarrower() bool { return t != nil && t.narrower }
 
 func (t *referenceTable) sparse() bool { return t.dropped > max(fewestDropped, t.live()) }
 
@@ -232,12 +232,12 @@ func (t *referenceTable) toProperties() iter.Seq2[int, *slotReference] {
 }
 
 // doubt notes that a reference may not refer to its slot.
-func (t *referenceTable) doubt(at int) { t.refs[at].maybe, t.doubted = true, true }
+func (t *referenceTable) doubt(at int) { t.refs[at].maybe, t.narrower = true, true }
 
 // add adds a reference, which is pending.
 func (t *referenceTable) add(r slotReference) int {
 	at := len(t.refs)
-	t.doubted = t.doubted || r.maybe
+	t.narrower = t.narrower || r.narrower()
 	r.next, r.dropped = [numReferenceLinks]int32{}, false
 	t.refs, t.pending = append(t.refs, r), append(t.pending, int32(at))
 	return at
