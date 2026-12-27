@@ -1358,13 +1358,12 @@ func typeNameOf(c Call) (types.Type, bool) {
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	for _, name := range sortedTypeNames {
-		if a.check.Disjoint(value, typeNames[name](c.Arena)) {
-			continue
+		if !a.check.Disjoint(value, typeNames[name](c.Arena)) {
+			a.typeBuf = append(a.typeBuf, c.Arena.StringLit(name))
 		}
-		a.typeBuf = append(a.typeBuf, c.Arena.StringLit(name))
-		if name == typeNameResource {
-			a.typeBuf = append(a.typeBuf, c.Arena.StringLit(typeNameClosedResource))
-		}
+	}
+	if !a.check.Disjoint(value, c.Arena.Resource(types.AnyResource)) || !a.check.Disjoint(value, c.Arena.Resource(types.ClosedResource)) {
+		a.typeBuf = append(a.typeBuf, c.Arena.StringLit(typeNameClosedResource))
 	}
 	if a.anyOf(value, func(atom types.Type) bool { return atom.Kind() == types.KindMixed }) {
 		a.typeBuf = append(a.typeBuf, c.Arena.StringLit(typeNameUnknown))

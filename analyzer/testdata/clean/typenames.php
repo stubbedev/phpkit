@@ -17,6 +17,12 @@ function closed($handle): bool
     return gettype($handle) === 'resource (closed)';
 }
 
+/** @param closed-resource|int $handle */
+function closedOr($handle): bool
+{
+    return gettype($handle) === 'resource (closed)';
+}
+
 /**
  * @template T
  * @param T $value
