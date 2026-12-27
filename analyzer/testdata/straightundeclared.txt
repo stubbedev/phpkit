@@ -13,3 +13,4 @@ taken `<?php final class A { public function m($x, $y) { /* repeated */ return $
 takenanew `<?php final class A { public function m($x, $y) { /* repeated */ return $x; } private function f(int $n) {} }` `$this->f($x); $x = $y;` names 4 -
 takeneach `<?php final class A { public function m($x) { /* repeated */ } private function f(int $n) {} }` `$v@ = $x[@]; $this->f($v@);` names 4 -
 takencaught `<?php final class A { public function m($x) { /* repeated */ } private function f(int $n) {} }` `try { $this->f($x); } catch (TypeError) { $x = $x[@]; }` names 4 -
+guardedbyclasses `<?php final class A0 {} final class B {} final class C {} /* repeated */ function f(A0/* repeated */ $o, bool $t, bool $u): void { if ($t) { /* repeated */ } else { $o = new B; } if ($u) { $o = new C; } }` `final class A@ {}/* repeated */|A@/* repeated */$v@ = 1;` names 1 -

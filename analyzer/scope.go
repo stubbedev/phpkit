@@ -815,7 +815,13 @@ func (a *Analyzer) rulesOut(held types.Type, f fact) bool {
 	if f.guard.IsNil() {
 		return types.Truthiness(held) == ordered(!f.truthy, f.truthy)
 	}
-	return a.check.Disjoint(held, f.guard)
+	pair := typePair{held, f.guard}
+	out, ok := a.ruledOutBy[pair]
+	if !ok {
+		out = a.check.Disjoint(held, f.guard)
+		a.ruledOutBy[pair] = out
+	}
+	return out
 }
 
 func (f fact) matches(o fact) bool {
