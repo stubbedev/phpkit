@@ -170,10 +170,12 @@ type nameTable struct {
 	linked   numberLists
 	statics  []int
 	// readers hold the names that read each of the properties, members the places that
-	// end with one, and untold the names with members that no place tells of.
+	// end with one, ending the paths that do, which are none of marked names, and untold the
+	// names with members that no place tells of.
 	properties numbering
 	readers    numberLists
 	members    numberLists
+	ending     numberLists
 	placed     int
 	untold     []int
 	// untraced is set once a path reads an object that may have names that are not known.
@@ -191,6 +193,7 @@ func (t *nameTable) reset() {
 	t.places.reset()
 	t.properties.reset()
 	t.readers.reset()
+	t.ending.reset()
 	t.mentions.reset()
 	t.marks.reset()
 	t.items.reset()
@@ -231,6 +234,9 @@ func (t *nameTable) index() {
 		}
 		for property, rest, more := nextProperty(name); more; property, rest, more = nextProperty(rest) {
 			t.readers.add(t.properties.number(property), t.indexed)
+		}
+		if _, property, ok := splitPropertyPath(name); ok && !isMarked(name) {
+			t.ending.add(t.properties.number(property), t.indexed)
 		}
 		if readsMember(name) && !placesTellMembers(name) {
 			t.untold = append(t.untold, t.indexed)

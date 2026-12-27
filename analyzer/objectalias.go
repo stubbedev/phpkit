@@ -1,6 +1,7 @@
 package analyzer
 
 import (
+	"iter"
 	"slices"
 	"strings"
 
@@ -264,6 +265,111 @@ func (s *scope) pushAliasesOf(key string) []aliasedObject {
 	class := s.pushAliasClass(key, edges)
 	s.popAliases(edges)
 	return class
+}
+
+// memberHeld gives what is known of a property of an object by any name that is certain to
+// be of the same object.
+func (a *Analyzer) memberHeld(object ast.Expr, property string, s *scope) (types.Type, bool) {
+	if s.vars.count(pathVariable) == 0 {
+		return types.Type{}, false
+	}
+	base, ok := a.objectPath(object)
+	if !ok {
+		return types.Type{}, false
+	}
+	a.keyBuf = appendMember(a.keyBuf[:0], base, token.TextNone, property)
+	at := s.findKey(a.keyBuf)
+	if at < 0 || s.vars.at(at).maybe {
+		if at = a.sameMember(base, property, s); at == missing {
+			return types.Type{}, false
+		}
+	}
+	return a.heldAt(s.vars.at(at).name, s)
+}
+
+func appendMember(to []byte, object, names, property string) []byte {
+	return append(append(append(append(to, object...), names...), pathSeparator...), property...)
+}
+
+// sameMember looks for a property of an object by the other names of the object, or among
+// the paths that end with such a property where those are fewer. It looks at no more than a
+// few, so that a read costs the same however many names there are.
+func (a *Analyzer) sameMember(base, property string, s *scope) int {
+	if s.vars.count(markedVariable) == 0 {
+		return missing
+	}
+	certain := func(v *variable) bool { return v.path && !v.maybe && !aliasTrustOf(*v).doubtful() }
+	named := func(at int, v *variable) int {
+		side, other, ok := aliasSides(v.name)
+		if !ok || !certain(v) {
+			return missing
+		}
+		for _, sides := range [...][2]string{{side, other}, {other, side}} {
+			names, beneath := fetchedFrom(base, sides[0])
+			if !beneath {
+				continue
+			}
+			a.keyBuf = appendMember(a.keyBuf[:0], sides[1], names, property)
+			if held := s.findKey(a.keyBuf); held >= 0 && !s.vars.at(held).maybe {
+				return held
+			}
+		}
+		return missing
+	}
+	place, ok := s.vars.placeRead(base[:labelEnd(base, 0)])
+	if !ok {
+		return s.firstOf(s.vars.of(markedVariable), named)
+	}
+	names := s.vars.names
+	ending, marks := names.ending.of(names.properties.find(property)), names.marks.of(place)
+	if marks.size < ending.size {
+		return s.firstOf(s.vars.listed(&names.marks, marks), named)
+	}
+	return s.firstOf(s.vars.listed(&names.ending, ending), func(at int, v *variable) int {
+		object, _, _ := splitPropertyPath(v.name)
+		if !certain(v) || !a.surelySame(object, base, s) {
+			return missing
+		}
+		return at
+	})
+}
+
+func (s *scope) firstOf(found iter.Seq2[int, *variable], look func(at int, v *variable) int) int {
+	for at, v := range found {
+		if held := look(at, v); held != missing {
+			return held
+		}
+	}
+	return missing
+}
+
+// surelySame tells whether two paths are of one object, as they or what the same names are
+// read of are linked.
+func (a *Analyzer) surelySame(x, y string, s *scope) bool {
+	for {
+		a.keyBuf = appendAlias(a.keyBuf[:0], x, y)
+		if at := s.findKey(a.keyBuf); at >= 0 {
+			if trust := aliasTrustOf(*s.vars.at(at)); trust.certain && !trust.doubtful() {
+				return true
+			}
+		}
+		outerX, nameX, ok := splitPropertyPath(x)
+		outerY, nameY, beneath := splitPropertyPath(y)
+		if !ok || !beneath || nameX != nameY {
+			return false
+		}
+		x, y = outerX, outerY
+	}
+}
+
+// appendAlias appends the key of the link between two names, which is the same for either
+// order of them.
+func appendAlias(to []byte, x, y string) []byte {
+	if x > y {
+		x, y = y, x
+	}
+	to = append(append(append(to, objectAliasPrefix...), token.TextVariablePrefix...), x...)
+	return append(append(append(to, objectAliasSeparator...), token.TextVariablePrefix...), y...)
 }
 
 func (s *scope) popAliasClass(class []aliasedObject) {

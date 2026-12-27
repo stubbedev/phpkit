@@ -1219,6 +1219,12 @@ offsetwrites.php:127:15 invalid-operand + on string and 1.5
 offsetwrites.php:128:26 invalid-operand + on string and 1
 offsetwrites.php:129:15 invalid-offset-value Checks\OffsetWrites\Native does not accept float
 other.php:7:12 internal-usage Checks\Usage\hidden is internal
+otherobjects.php:22:5 possibly-invalid-return-statement OtherObjects\clearedByAnotherName returns int|null, declared int
+otherobjects.php:32:5 invalid-return-statement OtherObjects\writtenByAnotherName returns null, declared int
+otherobjects.php:38:33 impossible-condition $box->open === null is always false
+otherobjects.php:42:5 possibly-invalid-return-statement OtherObjects\replaced returns int|null, declared int
+otherobjects.php:51:5 possibly-invalid-return-statement OtherObjects\eitherOne returns int|null, declared int
+otherobjects.php:61:5 invalid-return-statement OtherObjects\writtenByNameHeld returns null, declared int
 overfedcallbacks.php:13:25 too-many-arguments strlen expects at most 1 arguments, 2 given
 overfedcallbacks.php:14:25 too-many-arguments strlen expects at most 1 arguments, 2 given
 overfedcallbacks.php:16:35 too-many-arguments strlen expects at most 1 arguments, 2 given

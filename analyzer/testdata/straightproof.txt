@@ -1,3 +1,4 @@
 # what is different from straight.txt with the proof rules, by the name of the case: sought times faster
 lambdasofanother evaluations 1 "chunks names variables"
 lambdasofshared evaluations 1 "chunks names variables"
+objectschecked names 1 "names variables"

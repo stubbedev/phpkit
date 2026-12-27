@@ -1,5 +1,7 @@
 anonymousbodies.php:7:21 too-wide-property-type property AnonymousBodies\Outer::$value is never assigned string, so it can be removed from the property type
 app.php:60:25 array-values-of-list array_values of list<string>, which is already a list, has no effect
+assignedreceivers.php:41:32 impossible-condition $other->held === 1 is always false
+assignedreceivers.php:49:32 impossible-condition $other->held === 1 is always false
 byrefcallables.php:18:5 unused-expression the result of this expression is not used
 calibration.php:281:1 undetermined-template @template T of Calibration\unresolvedBag is not used by any parameter
 callables.php:31:1 mismatching-docblock-param-type @param of $callback in Clean\Callables\numbers is (callable(int): int)|float, which the native callable does not allow

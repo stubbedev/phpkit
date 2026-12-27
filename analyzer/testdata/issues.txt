@@ -1383,7 +1383,6 @@ storedaliases.php:35:52 impossible-condition $n->next->held === 1 is always fals
 storedaliases.php:38:52 impossible-condition $n->held === 1 is always false
 storedaliases.php:46:44 impossible-condition $n->next->held === 1 is always false
 storedaliases.php:49:44 impossible-condition $o->held === 1 is always false
-storedaliases.php:57:5 possibly-null-property-access property $held accessed on StoredAliases\Node|null, which might be null
 storedaliases.php:58:44 impossible-condition $n->held === 1 is always false
 storedaliases.php:66:40 impossible-condition $o->held === 1 is always false
 storedaliases.php:69:47 impossible-condition $p->held === 1 is always false

@@ -4870,6 +4870,11 @@ func (a *Analyzer) propertyFetchOn(p ast.PropertyFetch, object types.Type, linke
 		defer func() { a.silent = outer }()
 	}
 	if named {
+		if held, ok := a.memberHeld(p.Object(), name, s); ok {
+			a.stopsAtUndeclared(object, p.Span(), s)
+			a.provenRead(object, name, p.Name().Span())
+			return held
+		}
 		return a.fetchNamed(p, object, name, linked, s)
 	}
 	dynamic := a.dynamicProperty(p.Name(), s)
@@ -4880,7 +4885,12 @@ func (a *Analyzer) propertyFetchOn(p ast.PropertyFetch, object types.Type, linke
 		a.namelessFetch(p, object)
 		return a.arena.Mixed(types.MixedAny)
 	}
-	return a.eachName(names, func(name string) types.Type { return a.fetchNamed(p, object, name, linked, s) })
+	return a.eachName(names, func(name string) types.Type {
+		if held, ok := a.memberHeld(p.Object(), name, s); ok {
+			return held
+		}
+		return a.fetchNamed(p, object, name, linked, s)
+	})
 }
 
 // findsByName tells whether a property named at run time is looked for. Psalm does not do so

@@ -711,6 +711,18 @@ func (x *variables) eachPath(visit func(at int, v *variable)) {
 	}
 }
 
+// listed gives the paths held among the last few names of a list.
+func (x *variables) listed(lists *numberLists, list numberList) iter.Seq2[int, *variable] {
+	return func(yield func(int, *variable) bool) {
+		for at, left := list.head, scannedPaths; at != 0 && left > 0; at, left = lists.entries[at-1].next, left-1 {
+			x.pool.visited++
+			if number := int(lists.entries[at-1].number); x.holds(number) && x.at(number).path && !yield(number, x.at(number)) {
+				return
+			}
+		}
+	}
+}
+
 func (x *variables) heldPath(visit func(at int, v *variable)) func(at int) {
 	return func(at int) {
 		x.pool.visited++

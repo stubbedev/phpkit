@@ -129,7 +129,7 @@ func (a *Analyzer) keepThis(s, from *scope, b *bodyNames, atOnce bool) {
 	}
 	atOnce = atOnce && a.strict&StrictCallees == 0 && !a.infersAsPsalm() && !b.writesUnnamed
 	kept := func(v variable, property string) {
-		if a.settledProperty(a.fn.class, v) || atOnce && !v.maybe && among(b.properties, property) && !among(b.written, property) {
+		if a.settledProperty(a.fn.class, v) || atOnce && !v.maybe && (b.unnamed || among(b.properties, property)) && !among(b.written, property) {
 			s.put(v)
 		}
 	}
@@ -146,6 +146,46 @@ func (a *Analyzer) keepThis(s, from *scope, b *bodyNames, atOnce bool) {
 		if at := from.findKey(a.keyBuf); at >= 0 && from.vars.at(at).path {
 			kept(*from.vars.at(at), property)
 		}
+	}
+}
+
+// keepAliases gives a lambda which of its variables are of one object where it is made, as
+// they stay so when it runs.
+func (a *Analyzer) keepAliases(s, from *scope, b *bodyNames) {
+	if from.vars.count(markedVariable) == 0 {
+		return
+	}
+	outer, _ := from.get(token.TextThis)
+	inner, bound := s.get(token.TextThis)
+	bound = bound && types.Equal(outer.typ, inner.typ)
+	var takenBuf [aliasBuffer]string
+	taken := takenBuf[:0]
+	for _, name := range b.variables {
+		if s.find(name) >= 0 && (bound || name != token.TextThis) {
+			taken = append(taken, name)
+		}
+	}
+	if bound && len(taken) > 0 && !slices.Contains(taken, token.TextThis) {
+		taken = append(taken, token.TextThis)
+	}
+	for _, name := range taken {
+		link := func(other string, trust aliasTrust) { s.linkObjects(name, other, trust) }
+		if place, ok := from.vars.placeRead(name); ok && int(from.vars.names.marks.of(place).size) > len(taken) {
+			for _, other := range taken {
+				a.keyBuf = appendAlias(a.keyBuf[:0], name, other)
+				if at := from.findKey(a.keyBuf); at >= 0 {
+					link(other, aliasTrustOf(*from.vars.at(at)))
+				}
+			}
+			continue
+		}
+		edges := from.pushAliasesAround(name)
+		for _, e := range edges {
+			if other, ok := e.across(name); ok && slices.Contains(taken, other) {
+				link(other, e.aliasTrust)
+			}
+		}
+		from.popAliases(edges)
 	}
 }
 

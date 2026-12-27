@@ -3398,6 +3398,7 @@ func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (valued, []v
 			a.report(named(UndefinedVariable, use.Var().Span(), name))
 		}
 	}
+	a.keepAliases(inner, s, names)
 	inner.copyFacts(s)
 	inner.copyLinks(s)
 	inner.restoreMade(cl.made)
@@ -3558,6 +3559,7 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 	case bound:
 		inner.set(token.TextThis, certain(this))
 		a.keepThis(inner, s, names, atOnce)
+		a.keepAliases(inner, s, names)
 	}
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
