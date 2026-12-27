@@ -166,7 +166,7 @@ func (a *Analyzer) neverKeeps(d declared, i int, name string) bool {
 	switch {
 	case !ok:
 		return false
-	case p.Doc()&codex.ImmediatelyInvoked != 0:
+	case p.Doc()&codex.ImmediatelyInvoked != 0, p.Doc()&codex.OnlyCalled != 0 && (d.kind == FunctionCall || runsExactly(d)):
 		return true
 	}
 	called := a.hooks.lowered(d.name)

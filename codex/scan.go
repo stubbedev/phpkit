@@ -1040,6 +1040,7 @@ func (s *scanner) method(m ast.Method) {
 	body, bodyFlags := s.body(m.Body())
 	body.handed = s.handed(m, bodyFlags)
 	s.keptReferences(m.Params(), s.f.params[r.params.first:], m.Body())
+	s.calledParams(m.Params(), s.f.params[r.params.first:], m.Body(), bodyFlags)
 	if m.Params().Len() == 0 && s.returnsProperty(m.Body()) {
 		bodyFlags |= ReturnsProperty
 	}
@@ -1099,6 +1100,7 @@ func (s *scanner) function(f ast.FunctionDecl) {
 	r.name, r.span = s.intern(name), f.Span()
 	body, flags := s.body(f.Body())
 	s.keptReferences(f.Params(), s.f.params[r.params.first:], f.Body())
+	s.calledParams(f.Params(), s.f.params[r.params.first:], f.Body(), flags)
 	r.body, r.bodyFlags = s.keepBody(body), r.bodyFlags|flags
 	s.f.functions = append(s.f.functions, r)
 	s.scope.fnTemplates = s.scope.fnTemplates[:0]

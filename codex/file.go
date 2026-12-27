@@ -46,6 +46,7 @@ const (
 	KeptByReference
 	KeptUntyped
 	HandedOn
+	OnlyCalled
 )
 
 type BodyFlags uint32

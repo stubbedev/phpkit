@@ -17,5 +17,5 @@ class App\Tags\Box [] doc=allow-private-mutation parent="" interfaces=[] traits=
     param $item [] native=- doc-type=U out=- default=- doc=
 class App\Tags\Child [] doc= parent="" interfaces=[] traits=[] backing=-
 function App\Tags\apply public/public [] doc= origin=0 native=mixed doc-type=- value=- self-out=- throws=
-  param $callback [] native=callable doc-type=- out=- default=- doc=pure-unless-callable-is-impure
+  param $callback [] native=callable doc-type=- out=- default=- doc=pure-unless-callable-is-impure,only-called
   param $matches [byref,optional] native=array|null doc-type=- out=- default=null doc=pure-unless-parameter-passed

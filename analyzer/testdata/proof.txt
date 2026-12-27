@@ -164,6 +164,7 @@ callablethrows.php:50:32 invalid-return-statement CallableThrows\d6 returns mixe
 callablethrows.php:50:39 missing-throws-docblock CallableThrows\d6 can throw RuntimeException, which it does not declare
 callablethrows.php:51:58 missing-throws-docblock CallableThrows\d7 can throw RuntimeException, which it does not declare
 callablethrows.php:58:24 invalid-return-statement CallableThrows\c3 returns array{float|int<0, max>}, declared array<int>
+calledparameters.php:26:16 redundant-condition $x === 1 is always true
 caughtagain.php:12:16 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 caughtagain.php:21:16 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 caughtagain.php:30:16 uncaught-error ValueError can be thrown here, and nothing catches or declares it

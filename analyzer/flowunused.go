@@ -12,13 +12,11 @@ import (
 )
 
 const (
-	functionCompact        = "compact"
-	functionGetDefinedVars = "get_defined_vars"
-	ignoredPrefix          = "_"
-	unusedPrefix           = "unused"
+	ignoredPrefix = "_"
+	unusedPrefix  = "unused"
 )
 
-var scopeBoundFunctions = [...]string{functionCompact, token.TextExtract, token.TextFuncGetArg, token.TextFuncGetArgs, token.TextFuncNumArgs, functionGetDefinedVars}
+var scopeBoundFunctions = [...]string{token.TextCompact, token.TextExtract, token.TextFuncGetArg, token.TextFuncGetArgs, token.TextFuncNumArgs, token.TextGetDefinedVars}
 
 var unusedCodes = codes(UnusedVariable, UnusedParameter)
 
@@ -81,11 +79,11 @@ func (u *variableUses) call(c ast.Call) {
 	}
 	var buf [foldBuffer]byte
 	switch string(token.AppendLowerASCII(buf[:0], name)) {
-	case token.TextExtract, functionGetDefinedVars:
+	case token.TextExtract, token.TextGetDefinedVars:
 		u.opaque = true
 	case token.TextFuncGetArgs, token.TextFuncGetArg, token.TextFuncNumArgs:
 		u.args = true
-	case functionCompact:
+	case token.TextCompact:
 		for _, arg := range args.Args().All() {
 			if lit, ok := ast.As[ast.Literal](arg.Value()); ok {
 				if t := codex.LiteralType(u.a.arena, lit, u.a.src.Text); t.Kind() == types.KindStringLit {

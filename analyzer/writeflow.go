@@ -768,11 +768,11 @@ func (w *writeFlow) call(c ast.Call) {
 	w.expr(c.Callee())
 	w.node(c.Args().Node())
 	switch {
-	case w.a.callsNamed(c, token.TextExtract), w.a.callsNamed(c, functionGetDefinedVars):
+	case w.a.callsNamed(c, token.TextExtract), w.a.callsNamed(c, token.TextGetDefinedVars):
 		w.add(flowNode{kind: flowReadAll})
 	case w.a.callsNamed(c, token.TextFuncGetArgs), w.a.callsNamed(c, token.TextFuncGetArg):
 		w.argumentsRead = true
-	case w.a.callsNamed(c, functionCompact):
+	case w.a.callsNamed(c, token.TextCompact):
 		for _, arg := range c.Args().Args().All() {
 			w.compacted(arg.Value())
 		}

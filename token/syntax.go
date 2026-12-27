@@ -286,6 +286,8 @@ const (
 	TextEnumExists            = "enum_exists"
 	TextDirname               = "dirname"
 	TextExtract               = "extract"
+	TextCompact               = "compact"
+	TextGetDefinedVars        = "get_defined_vars"
 	TextParseStr              = "parse_str"
 	TextDirectorySeparator    = "DIRECTORY_SEPARATOR"
 	TextPathSeparatorConstant = "PATH_SEPARATOR"

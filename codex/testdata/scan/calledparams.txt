@@ -1,0 +1,40 @@
+class Scan\CalledParams\Keeper [] doc= parent="" interfaces=[] traits=[] backing=-
+  method __construct public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
+    param $promoted [promoted] native=Closure doc-type=- out=- default=- doc=
+  property promoted private/private [promoted] doc= origin=0 native=Closure doc-type=- value=- self-out=- throws=
+  method calls public/public [] doc= origin=0 native=mixed doc-type=- value=- self-out=- throws=
+    param $c [] native=callable doc-type=- out=- default=- doc=only-called
+function Scan\CalledParams\calls public/public [] doc= origin=0 native=mixed doc-type=- value=- self-out=- throws=
+  param $c [] native=callable doc-type=- out=- default=- doc=only-called
+  param $n [] native=int doc-type=- out=- default=- doc=
+function Scan\CalledParams\callsClosure public/public [] doc= origin=0 native=mixed doc-type=- value=- self-out=- throws=
+  param $c [] native=Closure doc-type=- out=- default=- doc=only-called
+function Scan\CalledParams\documented public/public [] doc= origin=0 native=int doc-type=- value=- self-out=- throws=
+  param $c [] native=- doc-type=callable(): int out=- default=- doc=only-called
+function Scan\CalledParams\untyped public/public [] doc= origin=0 native=mixed doc-type=- value=- self-out=- throws=
+  param $c [] native=- doc-type=- out=- default=- doc=
+function Scan\CalledParams\returns public/public [] doc= origin=0 native=callable doc-type=- value=- self-out=- throws=
+  param $c [] native=callable doc-type=- out=- default=- doc=
+function Scan\CalledParams\stores public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
+  param $c [] native=callable doc-type=- out=- default=- doc=
+function Scan\CalledParams\passes public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
+  param $c [] native=callable doc-type=- out=- default=- doc=
+function Scan\CalledParams\firstClass public/public [] doc= origin=0 native=Closure doc-type=- value=- self-out=- throws=
+  param $c [] native=callable doc-type=- out=- default=- doc=
+function Scan\CalledParams\inArrow public/public [] doc= origin=0 native=Closure doc-type=- value=- self-out=- throws=
+  param $c [] native=callable doc-type=- out=- default=- doc=
+function Scan\CalledParams\inClosure public/public [] doc= origin=0 native=Closure doc-type=- value=- self-out=- throws=
+  param $c [] native=callable doc-type=- out=- default=- doc=
+function Scan\CalledParams\generates public/public [] doc= origin=0 native=Generator doc-type=- value=- self-out=- throws=
+  param $c [] native=callable doc-type=- out=- default=- doc=
+function Scan\CalledParams\reads public/public [] doc= origin=0 native=array doc-type=- value=- self-out=- throws=
+  param $c [] native=callable doc-type=- out=- default=- doc=
+function Scan\CalledParams\compacts public/public [] doc= origin=0 native=array doc-type=- value=- self-out=- throws=
+  param $c [] native=callable doc-type=- out=- default=- doc=
+function Scan\CalledParams\lists public/public [] doc= origin=0 native=array doc-type=- value=- self-out=- throws=
+  param $c [] native=callable doc-type=- out=- default=- doc=
+function Scan\CalledParams\named public/public [] doc= origin=0 native=mixed doc-type=- value=- self-out=- throws=
+  param $c [] native=callable doc-type=- out=- default=- doc=
+  param $name [] native=string doc-type=- out=- default=- doc=
+function Scan\CalledParams\never public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
+  param $c [] native=callable doc-type=- out=- default=- doc=
