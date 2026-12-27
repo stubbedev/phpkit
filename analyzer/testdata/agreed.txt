@@ -1707,6 +1707,7 @@ purecasts.php:20:9 impure-function-call pure Agreed\Purecasts\Ax::v4 calls impur
 purecasts.php:20:23 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, mixed given
 purecasts.php:21:16 mixed-conversion (string) cannot convert mixed
 purecasts.php:24:75 impure-function-call pure Agreed\Purecasts\Ax::v5 calls impure code
+raisednumbers.php:13:5 invalid-return-statement Agreed\RaisedNumbers\power returns float, declared string
 randomranges.php:6:228 invalid-argument argument $min of rand expects int, string given
 randomranges.php:6:17 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{int<0, max>, int<0, max>, int<1, 5>, int<1, 5>, int<1, 9>, int<1, 9>, int<1, 9>, int<1, 9>, int<3, 5>, int, int<5, max>, 3, float<0.0, 1.0>, int, int} given
 randomranges.php:7:17 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{array{2}, array{a: 1, b: 2}, string, non-empty-string, non-empty-string, non-empty-string, 'bc', string, string} given

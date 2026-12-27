@@ -87,6 +87,7 @@ var builtinReturns = map[string]builtinReturn{
 	functionHrtime:              hrtime,
 	functionTimeOfDay:           timeOfDay,
 	functionAbs:                 absolute,
+	functionPow:                 raised,
 	functionHexDec:              hexParsed,
 	functionStrRepeat:           strRepeat,
 	functionStrlen:              stringLength,
@@ -1228,6 +1229,13 @@ func (a *Analyzer) explodedText(text, by string, limit int64) types.Type {
 		pieces = pieces[:max(int64(len(pieces))+limit, 0)]
 	}
 	return constantList(a.arena, pieces)
+}
+
+func raised(c Call) (types.Type, bool) {
+	if len(c.Args) != 2 || !c.from.allOf(c.Args[0], isNumber) || !c.from.allOf(c.Args[1], isNumber) {
+		return types.Type{}, false
+	}
+	return c.from.operation(token.Pow, c.Args[0], c.Args[1]), true
 }
 
 func implode(c Call) (types.Type, bool) {
