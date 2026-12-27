@@ -661,6 +661,7 @@ keysofeitherkind.php:45:18 array-key-coercion the key __benevolent<int<0, max>|s
 keysofeitherkind.php:70:18 array-key-coercion the key array-key may not be one that non-empty-list<string> holds
 keysofeitherkind.php:71:42 array-key-coercion the key array-key may not be one that non-empty-list<string> holds
 keysofeitherkind.php:95:18 possibly-invalid-array-offset array key $key might have the invalid type int|string
+keysofeitherkind.php:95:12 possibly-undefined-array-index offset int|string might not exist on list<string>
 lackedmethods.php:4:24 missing-override-attribute method LackedMethods\S::open() overrides an inherited member but is not marked #[Override]
 lackedmethods.php:5:72 non-existent-class class Nope\X does not exist
 lackedmethods.php:5:93 non-existent-class class Nope\X does not exist
@@ -1087,9 +1088,11 @@ narrowedproperties.php:60:15 missing-override-attribute property PsalmStrict\Nar
 narrowedproperties.php:62:15 missing-override-attribute property PsalmStrict\NarrowedProperties\Child::$undocumented overrides an inherited member but is not marked #[Override]
 narrowkeys.php:15:25 possibly-invalid-array-offset array key $name might have the invalid type string
 narrowkeys.php:15:42 invalid-array-offset array key $number has the invalid type int
+narrowkeys.php:15:34 possibly-undefined-array-index offset int might not exist on array<string, int>
 narrowkeys.php:15:63 invalid-array-offset array key $name has the invalid type string
 narrowkeys.php:15:80 possibly-invalid-array-offset array key $name might have the invalid type string
 narrowkeys.php:15:97 possibly-invalid-array-offset array key $either might have the invalid type int|string
+narrowkeys.php:15:89 possibly-undefined-array-index offset int|string might not exist on array<string, int>
 narrowkeys.php:15:118 possibly-invalid-array-offset array key $either might have the invalid type int|string
 narrowkeys.php:15:138 possibly-invalid-array-offset array key $either might have the invalid type int|string
 narrowlykeyed.php:15:16 array-key-coercion the key nonnull may not be one that array<string, int> holds

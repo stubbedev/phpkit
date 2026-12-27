@@ -525,9 +525,12 @@ func (a *Analyzer) unknownKeyPresence(atoms []types.Type, offset types.Type) pre
 	found, missing := false, false
 	for _, atom := range atoms {
 		for key := range offset.Atoms() {
-			if elementless(atom) || a.shapeLacks(atom, a.arena.CastKey(key)) || atom.Kind() == types.KindArray && a.lacksLiteral(atom, key) {
+			switch {
+			case elementless(atom) || a.shapeLacks(atom, a.arena.CastKey(key)) || a.lacksLiteral(atom, key):
 				missing = true
-			} else {
+			case !offset.Benevolent() && a.keyedOtherThan(atom, key):
+				found, missing = true, true
+			default:
 				found = true
 			}
 		}
@@ -546,9 +549,7 @@ func (a *Analyzer) shapeLacks(atom, key types.Type) bool {
 }
 
 func generalArrays(atoms []types.Type) bool {
-	return !slices.ContainsFunc(atoms, func(atom types.Type) bool {
-		return atom.Kind() != types.KindArray && atom.Kind() != types.KindList
-	})
+	return !slices.ContainsFunc(atoms, func(atom types.Type) bool { return !generalArray(atom) })
 }
 
 func (a *Analyzer) generalArrayPresence(atoms []types.Type, raw types.Type) (found, missing bool) {
@@ -565,7 +566,23 @@ func (a *Analyzer) generalArrayPresence(atoms []types.Type, raw types.Type) (fou
 
 func (a *Analyzer) lacksLiteral(array, offset types.Type) bool {
 	key := a.arena.CastKey(offset)
-	return literalKey(key) && a.generalArrayLacks(array, key)
+	return generalArray(array) && literalKey(key) && a.generalArrayLacks(array, key)
+}
+
+// keyedOtherThan tells whether a key is no int where a list is read, or an int where all
+// keys are strings. PHP finds an element only where it converts the key.
+func (a *Analyzer) keyedOtherThan(array, offset types.Type) bool {
+	switch array.Kind() {
+	case types.KindList:
+		return scalarOrNull(offset) && !isInt(offset)
+	case types.KindArray:
+		return isInt(offset) && a.allOf(array.Key(), wordKey)
+	}
+	return false
+}
+
+func wordKey(key types.Type) bool {
+	return isString(key) && key.StringFlags()&(types.Numeric|types.DecimalInt) == 0
 }
 
 func (a *Analyzer) generalArrayLacks(atom, key types.Type) bool {

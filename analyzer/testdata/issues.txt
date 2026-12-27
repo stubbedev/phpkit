@@ -1173,6 +1173,7 @@ operators.php:43:18 invalid-property-default the default of property $environmen
 operators.php:48:29 invalid-param-default the default of $depth of App\Operators\Defaults::flatten is INF, which int does not accept
 operators.php:59:15 invalid-array-offset array key $ratio has the invalid type float
 operators.php:60:15 possibly-invalid-array-offset array key $either might have the invalid type array<string>|string
+operators.php:62:10 possibly-undefined-array-index offset int might not exist on array<string, int>
 paramtags.php:9:1 unknown-param-tag @param references $bytes, which is not a parameter
 paramtags.php:26:5 unknown-param-tag @param references $width, which is not a parameter
 paramtags.php:14:7 trait-unused trait App\ParamTags\Formats is used by no analysed class, so its methods are not analysed

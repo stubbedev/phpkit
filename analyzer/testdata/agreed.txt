@@ -377,6 +377,7 @@ compacted.php:15:29 missing-iterable-value-type Agreed\Compacted\F5::$matches ty
 compacted.php:16:2 missing-iterable-value-type Agreed\Compacted\F5::m return type with no value type in iterable type array
 compacted.php:17:59 invalid-argument argument $array of array_keys expects array<mixed>, array|null given
 compacted.php:17:75 possibly-invalid-array-offset array key $this->h might have the invalid type int|null
+compacted.php:17:48 possibly-undefined-array-index offset int|null might not exist on list<int|string>
 compacted.php:19:15 missing-iterable-value-type Agreed\Compacted\F6::$p type with no value type in iterable type array
 compacted.php:20:2 missing-iterable-value-type Agreed\Compacted\F6::a has parameter $order with no value type in iterable type array
 compacted.php:20:2 missing-parameter-type Agreed\Compacted\F6::a has parameter $after with no type

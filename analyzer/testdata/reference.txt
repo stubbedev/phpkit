@@ -2274,6 +2274,7 @@ existingoffsets.php:16:13 possibly-invalid-array-offset array key $m might have 
 existingoffsets.php:16:4 non-nullable-coalesce $this->c[$m] on the left side of ?? is always set and never null
 existingoffsets.php:17:29 invalid-property-assignment-value property $c of Existingoffsets\T expects array<string, int>, non-empty-array<int|string, int> given
 existingoffsets.php:20:29 invalid-property-assignment-value property $c of Existingoffsets\T expects array<string, int>, non-empty-array<int|string, int> given
+existingoffsets.php:22:29 possibly-undefined-array-index offset int might not exist on array<string, int>
 existingoffsets.php:22:29 invalid-property-assignment-value property $c of Existingoffsets\T expects array<string, int>, non-empty-array<int|string, int> given
 existingoffsets.php:30:4 invalid-property-assignment-value property $c of Existingoffsets\U expects array<string, int>, non-empty-array<string, 'x'|int> given
 existingoffsets.php:32:4 invalid-property-assignment-value property $c of Existingoffsets\U expects array<string, int>, non-empty-array<string, 'x'|int> given
@@ -3338,6 +3339,7 @@ issetscalars.php:14:31 invalid-property-assignment-value property $c of Issetsca
 issetscalars.php:15:32 invalid-property-assignment-value property $c of Issetscalars\T expects array<string, int>, non-empty-array<string, int|non-falsy-string> given
 issetscalars.php:16:32 invalid-property-assignment-value property $c of Issetscalars\T expects array<string, int>, non-empty-array<string, 'x'|int> given
 issetscalars.php:17:32 invalid-property-assignment-value property $c of Issetscalars\T expects array<string, int>, non-empty-array<string, float|int> given
+issetscalars.php:18:29 possibly-undefined-array-index offset int might not exist on array<string, int>
 issetscalars.php:18:29 invalid-property-assignment-value property $c of Issetscalars\T expects array<string, int>, non-empty-array<int|string, int> given
 issetscalars.php:19:29 absent-coalesced-offset $this->c[$m] on the left side of ?? is never set
 issetscalars.php:19:29 invalid-property-assignment-value property $c of Issetscalars\T expects array<string, int>, non-empty-array<int|string, int> given
@@ -3573,6 +3575,44 @@ keyedoptions.php:20:14 invalid-argument argument $values of PHPStan\dumpType exp
 keyedoptions.php:20:33 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array given
 keyedoptions.php:20:62 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array given
 keyedoptions.php:20:93 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array<string, bool|float|int|string> given
+keyedotherwise.php:13:17 possibly-invalid-array-offset array key $k might have the invalid type int|null
+keyedotherwise.php:13:14 possibly-undefined-array-index offset int|null might not exist on list<string>
+keyedotherwise.php:14:17 possibly-invalid-array-offset array key $k might have the invalid type int|null
+keyedotherwise.php:15:17 possibly-invalid-array-offset array key $k might have the invalid type int|null
+keyedotherwise.php:15:14 possibly-undefined-array-index offset int|null might not exist on array<int, string>
+keyedotherwise.php:16:17 possibly-invalid-array-offset array key $k might have the invalid type int|null
+keyedotherwise.php:16:14 possibly-undefined-array-index offset int|null might not exist on non-empty-list<int>
+keyedotherwise.php:17:17 possibly-invalid-array-offset array key $k might have the invalid type int|null
+keyedotherwise.php:17:14 possibly-undefined-array-index offset int|null might not exist on array<string, int>
+keyedotherwise.php:18:17 possibly-invalid-array-offset array key $f might have the invalid type int<0, max>|false
+keyedotherwise.php:18:14 possibly-undefined-array-index offset int<0, max>|false might not exist on list<string>
+keyedotherwise.php:21:14 possibly-undefined-array-index offset int|string might not exist on list<string>
+keyedotherwise.php:22:17 possibly-invalid-array-offset array key $t might have the invalid type string|null
+keyedotherwise.php:22:14 possibly-undefined-array-index offset string|null might not exist on list<string>
+keyedotherwise.php:23:17 possibly-invalid-array-offset array key $t might have the invalid type string|null
+keyedotherwise.php:24:17 possibly-invalid-array-offset array key $k might have the invalid type int|null
+keyedotherwise.php:24:14 possibly-undefined-array-index offset int|null might not exist on array{0: string, 1?: string}
+keyedotherwise.php:25:18 possibly-invalid-array-offset array key $k might have the invalid type int|null
+keyedotherwise.php:25:14 possibly-undefined-array-index offset int|null might not exist on array{string, string}
+keyedotherwise.php:27:17 invalid-array-offset array key null has the invalid type null
+keyedotherwise.php:27:14 undefined-array-index offset null does not exist on list<string>
+keyedotherwise.php:27:14 mixed-conversion echo cannot convert mixed
+keyedotherwise.php:28:29 possibly-invalid-array-offset array key $k might have the invalid type int|null
+keyedotherwise.php:28:14 possibly-undefined-array-index offset int|null might not exist on list<int|string>
+keyedotherwise.php:30:17 possibly-invalid-array-offset array key $t might have the invalid type string|null
+keyedotherwise.php:30:14 possibly-undefined-array-index offset string|null might not exist on array<int, string>
+keyedotherwise.php:32:14 possibly-undefined-array-index offset string might not exist on list<string>
+keyedotherwise.php:33:14 possibly-undefined-array-index offset int|string might not exist on array<string, int>
+keyedotherwise.php:34:14 possibly-undefined-array-index offset int might not exist on array<string, int>
+keyedotherwise.php:35:17 possibly-invalid-array-offset array key $f might have the invalid type int<0, max>|false
+keyedotherwise.php:36:17 possibly-invalid-array-offset array key $k might have the invalid type int|null
+keyedotherwise.php:37:17 non-boolean-condition ? expects a boolean, int given
+keyedotherwise.php:37:14 possibly-undefined-array-index offset 'a'|int<min, -1>|int<1, max> might not exist on list<string>
+keyedotherwise.php:43:23 possibly-invalid-array-offset array key array_search($name, $names, true) might have the invalid type int<0, max>|false
+keyedotherwise.php:43:16 possibly-undefined-array-index offset int<0, max>|false might not exist on list<string>
+keyedotherwise.php:43:67 invalid-array-offset array key $either has the invalid type bool
+keyedotherwise.php:43:60 possibly-undefined-array-index offset bool might not exist on list<string>
+keyedotherwise.php:52:24 invalid-operand + on mixed and int
 keyedreads.php:9:8 disallowed-construct empty() is not allowed
 keyedreads.php:9:14 redundant-empty $list['q'] in empty() is always empty
 keyedreads.php:9:38 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<string> given
@@ -6356,6 +6396,8 @@ typedoffsets.php:36:8 possibly-undefined-array-index offset 0|1 might not exist 
 typedoffsets.php:37:8 possibly-undefined-array-index offset int might not exist on string|null
 typedoffsets.php:38:8 possibly-undefined-array-index offset -1 might not exist on string|null
 typedoffsets.php:39:8 possibly-undefined-array-index offset 0 might not exist on string|null
+typedoffsets.php:42:8 possibly-undefined-array-index offset int|string might not exist on array<string, int>
+typedoffsets.php:43:8 possibly-undefined-array-index offset int might not exist on array<string, int>
 typedoffsets.php:18:36 unused-local-parameter Typedoffsets\t never uses its parameter $wa
 typedoffsets.php:47:3 unused-assignment value assigned to $n[$s] is never read
 typedoffsets.php:50:35 possibly-undefined-array-index offset string might not exist on array<string, int>|null
