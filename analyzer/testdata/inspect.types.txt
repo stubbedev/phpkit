@@ -197,6 +197,69 @@ aliasedtraits.php:67:75 impossible-condition $square::class === Quad::class is a
 aliasedtraits.php:69:101 redundant-condition $square instanceof Form is always true
 aliasedtraits.php:69:126 redundant-condition $quad instanceof Shape is always true
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+5:13 AliasOfItself::class => AliasedWrites\AliasOfItself::class
+5:35 'AliasedWrites\Renamed' => 'AliasedWrites\\Renamed'
+5:1 class_alias(AliasOfItself::class, 'AliasedWrites\Renamed') => bool
+5:1 enforced class_alias(AliasOfItself::class, 'AliasedWrites\Renamed')
+5:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+13:9 $this => $this(AliasedWrites\AliasOfItself)
+13:9 $this->x => int|null
+13:20 1 => 1
+13:9 $this->x = 1 => 1
+13:9 scope $this: $this(AliasedWrites\AliasOfItself)
+18:9 Renamed::direct() => void
+18:9 enforced Renamed::direct()
+18:9 scope $this: $this(AliasedWrites\AliasOfItself)
+23:9 $this => $this(AliasedWrites\AliasOfItself)
+23:9 $this->x => int|null
+23:20 null => null
+23:9 $this->x = null => null
+23:9 scope $this: $this(AliasedWrites\AliasOfItself)
+24:9 $this => $this(AliasedWrites\AliasOfItself)
+24:9 $this->through() => void
+24:9 enforced $this->through()
+24:9 scope $this: $this(AliasedWrites\AliasOfItself)
+24:9 paths $this->x: null
+26:13 $this => $this(AliasedWrites\AliasOfItself)
+26:13 $this->x => int|null
+26:13 enforced $this->x
+26:26 null => null
+26:13 $this->x !== null => bool
+27:20 $this => $this(AliasedWrites\AliasOfItself)
+27:20 $this->x => int
+27:13 scope $this: $this(AliasedWrites\AliasOfItself)
+27:13 paths $this->x: int
+26:32 scope $this: $this(AliasedWrites\AliasOfItself)
+26:32 paths $this->x: int
+26:9 scope $this: $this(AliasedWrites\AliasOfItself)
+30:16 null => null
+30:9 scope $this: $this(AliasedWrites\AliasOfItself)
+30:9 paths $this->x: null
+35:9 $this => $this(AliasedWrites\AliasOfItself)
+35:9 $this->x => int|null
+35:20 null => null
+35:9 $this->x = null => null
+35:9 scope $this: $this(AliasedWrites\AliasOfItself)
+36:9 Renamed::direct() => void
+36:9 enforced Renamed::direct()
+36:9 scope $this: $this(AliasedWrites\AliasOfItself)
+36:9 paths $this->x: null
+38:13 $this => $this(AliasedWrites\AliasOfItself)
+38:13 $this->x => int|null
+38:13 enforced $this->x
+38:26 null => null
+38:13 $this->x !== null => bool
+39:20 $this => $this(AliasedWrites\AliasOfItself)
+39:20 $this->x => int
+39:13 scope $this: $this(AliasedWrites\AliasOfItself)
+39:13 paths $this->x: int
+38:32 scope $this: $this(AliasedWrites\AliasOfItself)
+38:32 paths $this->x: int
+38:9 scope $this: $this(AliasedWrites\AliasOfItself)
+42:16 null => null
+42:9 scope $this: $this(AliasedWrites\AliasOfItself)
+42:9 paths $this->x: null
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 5:18 enforced ?int $n
 5:27 enforced array $list
 7:10 1 => 1

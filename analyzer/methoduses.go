@@ -214,7 +214,7 @@ func (a *Analyzer) callsAndAccesses(class codex.Class, look codex.Lookup, in *co
 // mayNameOwnClass tells whether a method can name the class of its object other than as
 // the class that declares it.
 func (a *Analyzer) mayNameOwnClass(look codex.Lookup) bool {
-	return look.Declaring().Kind() == symbols.Trait
+	return look.Declaring().Kind() == symbols.Trait || a.cb.HasAliases()
 }
 
 func (a *Analyzer) writesThrough(class codex.Class, handler string) bool {

@@ -1007,6 +1007,13 @@ func (k Class) ancestorIndex(name string) int {
 	return ownClass
 }
 
+// HasAliases tells whether class_alias() names any class.
+func (c *Codebase) HasAliases() bool {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return len(c.aliases) > 0
+}
+
 func (c *Codebase) Aliased(name string) (string, bool) {
 	k, ok := c.Class(name)
 	if !ok || strings.EqualFold(k.Name(), lexer.TrimLeadingSeparator(name)) {
