@@ -287,11 +287,12 @@ func (a *Analyzer) keepsState(d declared, args []argument) bool {
 	if d.kind == FunctionCall {
 		return m.Body()&codex.OnlyReads != 0 && a.keepsThrown(m.Body())
 	}
-	walk := &a.ownWalk
-	walk.begin()
-	walk.pending = append(walk.pending, ownCall{look: d.look, exact: d.receiver.Instance()})
-	bodies, reads := walk.onlyReads(d.class)
-	return reads && a.keepsThrown(bodies)
+	exact := d.receiver.Instance()
+	if !exact && !runsExactly(declared{member: m, class: d.class}) {
+		return false
+	}
+	use := a.methodUses.found[a.useOf(d.class, d.look, useAsk{kind: onlyReading})]
+	return !use.unknown && (exact || !use.escapes) && a.keepsThrown(use.bodies)
 }
 
 func (a *Analyzer) keepsThrown(bodies codex.BodyFlags) bool {
@@ -391,32 +392,6 @@ func (a *Analyzer) knownSignature(callable types.Type) (types.Type, bool) {
 		callable, _ = a.namedCallable(callable)
 	}
 	return callable, !callable.IsNil() && callable.HasSignature()
-}
-
-// onlyReads tells whether the pending calls and all they lead to only read, and what
-// their bodies do together.
-func (w *ownWalk) onlyReads(class codex.Class) (bodies codex.BodyFlags, reads bool) {
-	for len(w.pending) > 0 {
-		call := w.pending[len(w.pending)-1]
-		w.pending = w.pending[:len(w.pending)-1]
-		m := call.look.Member()
-		if m.Body()&codex.OnlyReads == 0 || !call.exact && !runsExactly(declared{member: m, class: class}) {
-			return bodies, false
-		}
-		if w.visited[m] == w.walk {
-			continue
-		}
-		w.visited[m] = w.walk
-		bodies |= m.Body()
-		for name := range m.Calls() {
-			called, ok := class.Method(name)
-			if !ok {
-				return bodies, false
-			}
-			w.pending = append(w.pending, ownCall{look: called, exact: call.exact})
-		}
-	}
-	return bodies, true
 }
 
 func (a *Analyzer) orNext(sent types.Type) types.Type {

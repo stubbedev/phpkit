@@ -15,6 +15,7 @@ type ownUseKind uint8
 const (
 	propertiesWritten ownUseKind = iota
 	propertiesRead
+	onlyReading
 )
 
 // useAsk is what is asked about a method, and the one file whose bodies may be read to
@@ -29,10 +30,12 @@ type methodUseKey struct {
 	useAsk
 }
 
-// methodUse is what a method and those it calls write or read. While the methods it
-// calls are walked, lowest is the oldest method still walked that they reach.
+// methodUse is what a method and those it calls write or read, or what their bodies do
+// if they only read. While the methods it calls are walked, lowest is the oldest method
+// still walked that they reach.
 type methodUse struct {
 	ownUse
+	bodies codex.BodyFlags
 	lends  bool
 	lowest int
 }
@@ -109,6 +112,8 @@ func (a *Analyzer) useOf(class codex.Class, look codex.Lookup, ask useAsk) int {
 	case propertiesRead:
 		own.lends = true
 		own.ownUse = a.bodyReads(class, look)
+	case onlyReading:
+		own.unknown, own.bodies = m.Body()&codex.OnlyReads == 0, m.Body()
 	}
 	w.found[at] = own
 	for name := range m.Calls() {
@@ -116,8 +121,8 @@ func (a *Analyzer) useOf(class codex.Class, look codex.Lookup, ask useAsk) int {
 			break
 		}
 		called, ok := class.Method(name)
-		if !ok || !walkable(class, called) {
-			own.escapes, own.unknown = true, ask.kind == propertiesRead
+		if !ok || ask.kind != onlyReading && !walkable(class, called) {
+			own.escapes, own.unknown = true, ask.kind != propertiesWritten
 			continue
 		}
 		own.escapes = own.escapes || !runsExactly(declared{member: called.Member(), class: class})
@@ -126,6 +131,7 @@ func (a *Analyzer) useOf(class codex.Class, look codex.Lookup, ask useAsk) int {
 			own.lowest = min(own.lowest, next.lowest)
 		}
 		own.lends = own.lends || next.lends
+		own.bodies |= next.bodies
 		own.join(next.ownUse)
 		w.found[at] = own
 	}
