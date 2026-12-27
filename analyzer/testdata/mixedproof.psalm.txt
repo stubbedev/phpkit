@@ -105,3 +105,5 @@ givenupstatements.php:207:9 mixed-assignment $a takes a value whose type is unkn
 givenupstatements.php:212:1 non-existent-class class MixedProof\GivenUpStatements\Missing does not exist
 givenupstatements.php:214:5 missing-iterable-value-type MixedProof\GivenUpStatements\Inheriting::inherits has parameter $c with no value type in iterable type array
 givenupstatements.php:216:9 mixed-assignment $a takes a value whose type is unknown
+objectkeys.php:47:17 impossible-condition $key === 5 is always false
+objectkeys.php:58:17 impossible-condition $key === 5 is always false
