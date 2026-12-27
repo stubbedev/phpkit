@@ -326,11 +326,11 @@ func (a *Analyzer) handling(d declared, args []argument, i int, s *scope) handli
 		d = callee.declared()
 	}
 	p, ok := memberParam(d.member, i, args[i].name)
-	if a.cb.Builtin(d.member.File()) {
-		return a.builtinHandling(d, args, i, p, s)
-	}
 	if !ok {
 		return handlesAnyhow
+	}
+	if a.cb.Builtin(d.member.File()) {
+		return a.builtinHandling(d, args, i, p, s)
 	}
 	given := a.givenHandling(d)
 	if given == nil {
