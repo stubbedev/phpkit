@@ -420,6 +420,7 @@ func (a *Analyzer) run(in Input) {
 		a.report(named(InvalidDocblock, i.Span(), i.Message()))
 	}
 	top := a.enterBody()
+	top.watched.unlisted = true
 	top.set(argv, certain(a.arena.List(a.arena.String(0), types.NonEmptySize)))
 	top.set(argc, certain(a.arena.IntRange(types.Range{Min: 1, HasMin: true})))
 	a.namesInUse(in.Tree.Program())
@@ -1133,7 +1134,9 @@ func (a *Analyzer) body(f function, body ast.Block, s *scope) {
 	if sites := a.staticSites(body); len(sites) > 0 && !f.closure && a.generatorKind() != generatorYes {
 		a.fn.statics = a.inferStatics(body, s, sites)
 	}
-	if sites := a.closureSites(body); len(sites) > 0 {
+	if sites := a.closureSites(body); len(sites) > 0 && sites[0].resolved {
+		a.fn.closures = sites
+	} else if len(sites) > 0 {
 		a.fn.closures = a.inferClosures(body, s, sites)
 	}
 	statement, voided, finallies := a.flow.statement, a.flow.voided, a.flow.finallies

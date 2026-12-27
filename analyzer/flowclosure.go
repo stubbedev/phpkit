@@ -1,6 +1,7 @@
 package analyzer
 
 import (
+	"cmp"
 	"math/bits"
 	"slices"
 	"strconv"
@@ -15,9 +16,12 @@ type closureSite struct {
 	marked    uint32
 	recursive bool
 	resolved  bool
+	escapes   bool
+	generates bool
 	span      ast.Span
 	params    []types.Type
 	captures  []written
+	since     []int
 }
 
 const (
@@ -32,37 +36,91 @@ type closureSites struct {
 	sites   []closureSite
 	written []string
 	called  []string
+	read    []string
 	byRef   []string
+	shared  []string
 	open    bool
 }
 
 func (a *Analyzer) closureSites(body ast.Block) []closureSite {
 	c := closureSites{a: a}
 	ast.Walk(body.Node(), c.visit)
-	if len(c.sites) == 0 || !c.closed(body) {
+	if len(c.sites) == 0 {
 		return nil
 	}
-	c.keepCalled()
+	slices.SortStableFunc(c.sites, func(x, y closureSite) int { return cmp.Compare(x.span.Start, y.span.Start) })
+	c.sites = slices.CompactFunc(c.sites, func(x, y closureSite) bool { return x.span == y.span })
+	c.referenced(a.fn.head.params)
+	c.captured(a.fn.head.uses)
+	c.shared = slices.Clone(c.byRef)
+	ast.Walk(body.Node(), c.scan)
+	c.escaping()
+	if c.a.strict&StrictCallees == 0 {
+		c.dropEscaped()
+	}
 	return slices.DeleteFunc(c.sites, func(site closureSite) bool { return site.arity() == 0 && len(site.captures) == 0 })
 }
 
-// keepCalled leaves the captures of the closures that are held by a variable
-// written once and called.
-func (c *closureSites) keepCalled() {
-	if !slices.ContainsFunc(c.sites, func(site closureSite) bool { return len(site.captures) > 0 }) {
+// escaping marks the closures that are not just called through the one variable that holds
+// them. Any later call may run those, and what they capture is unknown where the function
+// does not list what is written to it.
+func (c *closureSites) escaping() {
+	names := c.names(c.byRef)
+	for i := range c.sites {
+		if site := &c.sites[i]; c.open || names.find(site.name) != missing {
+			c.unlisted(site)
+		}
+	}
+	if c.open || !slices.ContainsFunc(c.sites, func(site closureSite) bool { return len(site.captures) > 0 }) {
 		return
 	}
-	names := c.names(c.called)
-	writes := make([]int, len(names.names))
-	for _, name := range c.written {
-		if i := names.find(name); i != missing {
-			writes[i]++
+	names = c.names(c.called)
+	writes, others := make([]int, len(names.names)), make([]int, len(names.names))
+	count := func(counts []int, of []string, by int) {
+		for _, name := range of {
+			if i := names.find(name); i != missing {
+				counts[i] += by
+			}
 		}
 	}
+	count(writes, c.written, 1)
+	count(others, c.read, 1)
+	count(others, c.called, -1)
+	count(others, c.written, -1)
 	for i := range c.sites {
-		if at := names.find(c.sites[i].name); at == missing || writes[at] != 1 {
+		site := &c.sites[i]
+		at := names.find(site.name)
+		site.escapes = site.escapes || site.generates || at == missing || writes[at] != 1 || others[at] > 0
+	}
+	names = c.names(c.shared)
+	for _, site := range c.sites {
+		for j, capture := range site.captures {
+			if site.escapes && names.find(capture.variable) != missing {
+				site.captures[j].valued = c.a.anyWritten()
+			}
+		}
+	}
+}
+
+// dropEscaped lists no writes for the closures that only doubt what they capture.
+func (c *closureSites) dropEscaped() {
+	for i := range c.sites {
+		if c.sites[i].escapes {
 			c.sites[i].captures = nil
 		}
+	}
+}
+
+// justCalled tells whether a closure runs only where the variable that holds it is called.
+func (a *Analyzer) justCalled(c ast.Closure) bool {
+	site := siteAt(a.fn.closures, c.Span())
+	return site != nil && !site.escapes
+}
+
+func (c *closureSites) unlisted(site *closureSite) {
+	site.marked, site.escapes, site.resolved = 0, true, c.open
+	for j := range site.captures {
+		site.captures[j].valued = c.a.anyWritten()
 	}
 }
 
@@ -74,10 +132,36 @@ func (c *closureSites) visit(n ast.Node) bool {
 		}
 	case ast.KindForeach:
 		c.hold(ast.Narrow[ast.Foreach](n).Subject(), token.TextNone)
-	case ast.KindClosure, ast.KindArrowFunction, ast.KindFunctionDecl:
+	case ast.KindClosure:
+		c.capturing(ast.Narrow[ast.Closure](n))
 		return false
+	case ast.KindArrowFunction, ast.KindFunctionDecl:
+		return false
+	case ast.KindClassDecl:
+		ast.Walk(ast.Narrow[ast.ClassDecl](n).Args().Node(), c.visit)
 	}
 	return !isDeclaration(n)
+}
+
+func (c *closureSites) capturing(closure ast.Closure) {
+	if site := c.capturedBy(closure, token.TextNone); len(site.captures) > 0 {
+		c.sites = append(c.sites, site)
+	}
+}
+
+func (c *closureSites) capturedBy(closure ast.Closure, self string) closureSite {
+	site := closureSite{name: self, span: closure.Span(), generates: generates(closure.Node()) == generatorYes}
+	for _, use := range closure.Uses().All() {
+		name := ast.VariableName(c.a.src.Text, use.Var())
+		switch {
+		case !use.ByRef():
+		case name == self:
+			site.recursive = true
+		default:
+			site.captures = append(site.captures, written{variable: name})
+		}
+	}
+	return site
 }
 
 func (c *closureSites) assigned(as ast.Assign) {
@@ -124,19 +208,11 @@ func (c *closureSites) hold(value ast.Expr, self string) {
 }
 
 func (c *closureSites) site(value ast.Expr, self string) {
-	site := closureSite{name: self, span: value.Span(), marked: c.a.untypedParams(value)}
-	if closure, ok := ast.As[ast.Closure](value); ok && self != token.TextNone {
-		for _, use := range closure.Uses().All() {
-			name := ast.VariableName(c.a.src.Text, use.Var())
-			switch {
-			case !use.ByRef():
-			case name == self:
-				site.recursive = true
-			default:
-				site.captures = append(site.captures, written{variable: name})
-			}
-		}
+	site := closureSite{name: self, span: value.Span()}
+	if closure, ok := ast.As[ast.Closure](value); ok {
+		site = c.capturedBy(closure, self)
 	}
+	site.marked = c.a.untypedParams(value)
 	if site.arity() == 0 && len(site.captures) == 0 {
 		return
 	}
@@ -159,17 +235,6 @@ func (a *Analyzer) untypedParams(lambda ast.Expr) uint32 {
 		}
 	}
 	return untyped
-}
-
-func (c *closureSites) closed(body ast.Block) bool {
-	c.referenced(c.a.fn.head.params)
-	c.captured(c.a.fn.head.uses)
-	ast.Walk(body.Node(), c.scan)
-	if c.open || len(c.byRef) == 0 {
-		return !c.open
-	}
-	names := c.names(c.byRef)
-	return !slices.ContainsFunc(c.written, func(name string) bool { return names.find(name) != missing })
 }
 
 func (c *closureSites) names(of []string) *numbering {
@@ -213,23 +278,57 @@ func (a *Analyzer) opensScope(n ast.Node) bool {
 func (c *closureSites) scan(n ast.Node) bool {
 	c.open = c.open || c.a.opensScope(n)
 	switch n.Kind() {
+	case ast.KindVariable:
+		c.read = append(c.read, ast.VariableName(c.a.src.Text, ast.Narrow[ast.Variable](n)))
 	case ast.KindCall:
 		if v, ok := ast.As[ast.Variable](ast.Narrow[ast.Call](n).Callee()); ok {
 			c.called = append(c.called, ast.VariableName(c.a.src.Text, v))
 		}
-	case ast.KindClosure, ast.KindArrowFunction:
-		params := lambdaParams(ast.Narrow[ast.Expr](n))
-		c.referenced(params)
+	case ast.KindClosure:
+		c.referenced(ast.Narrow[ast.Closure](n).Params())
+	case ast.KindArrowFunction:
+		c.referenced(ast.Narrow[ast.ArrowFunction](n).Params())
+		c.calledLater(ast.Narrow[ast.ArrowFunction](n))
 	case ast.KindAssign:
-		c.target(ast.Narrow[ast.Assign](n).Target())
+		as := ast.Narrow[ast.Assign](n)
+		if as.ByRef() && as.Value().Kind() != ast.KindVariable {
+			c.shares(as.Target())
+		}
+		c.target(as.Target())
 	case ast.KindForeach:
 		loop := ast.Narrow[ast.Foreach](n)
+		if loop.ByRef() {
+			c.shares(loop.Value())
+		}
 		c.target(loop.Key())
 		c.target(loop.Value())
+	case ast.KindStaticVar:
+		c.shares(ast.Narrow[ast.StaticVar](n).Var().Expr())
+	case ast.KindClassDecl:
+		ast.Walk(ast.Narrow[ast.ClassDecl](n).Args().Node(), c.scan)
 	case ast.KindFunctionDecl:
 		return false
 	}
 	return !c.open && !isDeclaration(n)
+}
+
+// calledLater counts what an arrow function calls as read once more, as nothing tells when
+// that is called.
+func (c *closureSites) calledLater(f ast.ArrowFunction) {
+	ast.Walk(f.Body().Node(), func(n ast.Node) bool {
+		if call, ok := ast.As[ast.Call](n); ok {
+			if v, ok := ast.As[ast.Variable](call.Callee()); ok {
+				c.read = append(c.read, ast.VariableName(c.a.src.Text, v))
+			}
+		}
+		return true
+	})
+}
+
+func (c *closureSites) shares(e ast.Expr) {
+	if v, ok := ast.As[ast.Variable](e); ok {
+		c.shared = append(c.shared, ast.VariableName(c.a.src.Text, v))
+	}
 }
 
 func (c *closureSites) target(e ast.Expr) {
@@ -276,9 +375,12 @@ func (a *Analyzer) inferClosures(body ast.Block, s *scope, sites []closureSite) 
 	}
 	f, inferring := a.fn, a.inferring
 	a.fn.closures, a.inferring = sites, sites
+	watched := watchCaptures(sites, a.repeatsLabel(body.Stmts()))
 	pass := a.clone(s)
+	pass.watched.log = watched
 	a.walkBody(body, pass)
 	a.release(pass)
+	watched.settle(a.join)
 	a.fn, a.inferring = f, inferring
 	for i := range sites {
 		sites[i].resolved = true
@@ -447,7 +549,7 @@ func (a *Analyzer) observeCaptures(callee ast.Expr, s *scope) {
 	name := ast.VariableName(a.src.Text, v)
 	for i := range a.inferring {
 		site := &a.inferring[i]
-		if site.name != name || site.arity() > 0 {
+		if site.name != name || site.escapes || site.arity() > 0 {
 			continue
 		}
 		for j := range site.captures {
@@ -458,18 +560,17 @@ func (a *Analyzer) observeCaptures(callee ast.Expr, s *scope) {
 	}
 }
 
-func (a *Analyzer) seedCaptures(closure ast.Closure, refs []written) bool {
+func (a *Analyzer) seedCaptures(closure ast.Closure, refs []written, atOnce bool) bool {
+	site := siteAt(a.fn.closures, closure.Span())
+	if site == nil || !site.resolved || site.escapes && !site.generates && atOnce {
+		return false
+	}
 	seeded := false
-	for _, site := range a.fn.closures {
-		if site.span.Start != closure.Span().Start || !site.resolved {
-			continue
-		}
-		for _, capture := range site.captures {
-			for i := range refs {
-				if refs[i].variable == capture.variable && !refs[i].typ.IsNil() && !capture.typ.IsNil() {
-					refs[i].valued = refs[i].learned(a.arena.Union(refs[i].typ, capture.typ))
-					seeded = true
-				}
+	for _, capture := range site.captures {
+		for i := range refs {
+			if refs[i].variable == capture.variable && !refs[i].typ.IsNil() && !capture.typ.IsNil() {
+				refs[i].valued = refs[i].learned(a.arena.Union(refs[i].typ, capture.typ))
+				seeded = true
 			}
 		}
 	}
@@ -537,15 +638,12 @@ func (a *Analyzer) observe(site *closureSite, params []types.Type) {
 }
 
 func (a *Analyzer) usageParams(lambda ast.Expr, params ast.Nodes[ast.Param]) {
-	for i := range a.fn.closures {
-		site := &a.fn.closures[i]
-		switch {
-		case site.span.Start != lambda.Span().Start || site.arity() == 0:
-		case site.resolved:
-			a.closureParams = a.inferredParams(a.withDefaults(site.params, params))
-		default:
-			a.closureSite = site
-		}
+	switch site := siteAt(a.fn.closures, lambda.Span()); {
+	case site == nil || site.arity() == 0:
+	case site.resolved:
+		a.closureParams = a.inferredParams(a.withDefaults(site.params, params))
+	default:
+		a.closureSite = site
 	}
 	for _, sent := range a.sends {
 		if sent.lambda == lambda.ID() {

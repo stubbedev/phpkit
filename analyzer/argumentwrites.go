@@ -150,6 +150,30 @@ func (a *Analyzer) callsAtOnce(d declared, p codex.Param) bool {
 	return p.Doc()&codex.ImmediatelyInvoked != 0 || d.kind == FunctionCall && a.anyOf(a.arena.Import(p.Type()), isCallable)
 }
 
+// callsBackAtOnce names the builtins, besides those of builtinClosureParams, that are done with
+// a callable when they return. One that is missing here only leaves a type wider.
+var callsBackAtOnce = map[string]bool{
+	functionArrayReduce: true, functionUsort: true, functionUasort: true, functionUksort: true,
+	functionPregReplaceCallback: true, functionIteratorApply: true,
+	functionCallUserFunc: true, functionCallUserFuncArray: true,
+	functionForwardStaticCall: true, functionForwardStaticCallArray: true,
+}
+
+// neverKeeps tells whether a callee is known to run a callable only while it is called.
+// Any other may keep it, also where callsAtOnce takes it to be run at once.
+func (a *Analyzer) neverKeeps(d declared, i int, name string) bool {
+	p, ok := memberParam(d.member, i, name)
+	switch {
+	case !ok:
+		return false
+	case p.Doc()&codex.ImmediatelyInvoked != 0:
+		return true
+	}
+	called := a.hooks.lowered(d.name)
+	_, iterates := builtinClosureParams[string(called)]
+	return d.kind == FunctionCall && a.cb.Builtin(d.member.File()) && (iterates || callsBackAtOnce[string(called)])
+}
+
 func (a *Analyzer) writesArguments(d declared) bool {
 	m := d.member
 	isConstructor := d.kind != FunctionCall && constructor(m)

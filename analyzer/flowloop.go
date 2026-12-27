@@ -45,6 +45,7 @@ type exit struct {
 
 func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 	e := exit{stmt: st, loop: true, once: st.Kind() == ast.KindFor}
+	s.watched.log.repeated(st.Span())
 	var iterates, skippable bool
 	var iterated types.Type
 	entry := a.isolated(s)

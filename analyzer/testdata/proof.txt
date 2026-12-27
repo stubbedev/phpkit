@@ -952,6 +952,7 @@ keptreferences.php:58:9 possible-integer-overflow int + 1 can leave the integer 
 keptreferences.php:104:9 mixed-array-access offset 0 accessed on mixed
 keptreferences.php:115:24 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
 keptreferences.php:123:13 possible-integer-overflow int + int can leave the integer range and become a float
+keptreferences.php:139:13 mixed-array-access offset [] accessed on mixed
 keptreferences.php:146:24 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
 keptreferences.php:146:9 invalid-reference-assignment parameter &$tree of KeptReferences\LetsGo::sets expects array<mixed>, mixed given
 keptreferences.php:147:9 invalid-reference-assignment parameter &$tree of KeptReferences\LetsGo::sets expects array<mixed>, 'x' given
@@ -1304,12 +1305,15 @@ passedreferences.php:52:84 invalid-return-statement PassedReferences\onwardItem 
 passedreferences.php:53:89 invalid-return-statement PassedReferences\onwardStatic returns mixed, declared int
 passedreferences.php:57:90 invalid-return-statement PassedReferences\Prop::own returns mixed, declared int
 passedreferences.php:60:1 missing-iterable-value-type PassedReferences\pushes has parameter $values with no value type in iterable type array
+passedreferences.php:60:87 mixed-array-access offset 0 accessed on mixed
 passedreferences.php:61:71 unproven-offset nothing shows that the offset 0 exists on array
 passedreferences.php:61:64 invalid-return-statement PassedReferences\itemWritten returns mixed, declared int
 passedreferences.php:63:1 missing-iterable-value-type PassedReferences\appends has parameter $values with no value type in iterable type array
+passedreferences.php:63:88 mixed-array-access offset [] accessed on mixed
 passedreferences.php:64:106 invalid-argument argument $n of PassedReferences\twice expects int, mixed given
 passedreferences.php:65:38 possible-integer-overflow int * 2 can leave the integer range and become a float
 passedreferences.php:67:1 missing-iterable-value-type PassedReferences\sorter has parameter $values with no value type in iterable type array
+passedreferences.php:67:98 invalid-argument argument $v of PassedReferences\spoilArray expects array, mixed given
 passedreferences.php:68:1 missing-iterable-value-type PassedReferences\spoilArray has parameter $v with no value type in iterable type array
 passedreferences.php:69:77 mixed-array-access offset 0 accessed on mixed
 passedreferences.php:69:70 invalid-return-statement PassedReferences\passedOnInClosure returns mixed, declared int

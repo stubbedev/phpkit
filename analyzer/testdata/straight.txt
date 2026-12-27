@@ -6,6 +6,11 @@ toplevel `<?php $v0 = 1; /* repeated */` `$v@ = $v~ + 1;` names 1 -
 try `<?php function f(string $s): int { try { /* repeated */ } catch (Exception $e) { return 1; } return 2; }` `$x@ = strlen($s);` names 1 -
 tries `<?php function f(string $s): int { $n = 0; /* repeated */ return $n; }` `try { $s = trim($s); } catch (RuntimeException $e@) { $n = @; }` names 1 names
 closures `<?php function f(int $n): int { /* repeated */ return $n; }` `$f@ = function () use (&$n): void { $n = @; }; $f@();` declared 3 -
+escapedclosures `<?php function f(int $x): array { $l = []; /* repeated */ return $l; }` `$l[] = function () use (&$x) { return $x; }; $x = @;` declared 1 -
+escapedwrites `<?php function f(int $x): array { $l = [function () use (&$x) { return $x; }]; /* repeated */ return $l; }` `$x = @; $x = 'a@';` names 1 -
+escapedwriters `<?php function f(int $x): array { $l = []; /* repeated */ return $l; }` `$l[] = function () use (&$x) { $x = @; };` declared 1 -
+escapedinloop `<?php function f(int $x, array $o): void { foreach ($o as $k) { /* repeated */ } }` `$k->keep(function () use (&$x) { return $x; }); $x = @;` names 1 -
+escapedvariables `<?php function f(int $n): array { $l = []; /* repeated */ return $l; }` `$v@ = $n; $l[] = function () use (&$v@) { return $v@; }; $v@ = 'a';` names 1 -
 unknowncallees `<?php function f(callable $c, int $n): void { /* repeated */ }` `$v@ = $n; $c($v@); if (is_int($v@)) { $n = @; }` names 1 -
 unknownreferences `<?php function f(callable $c, array $a): array { /* repeated */ return $a; }` `$r@ = &$a['k@']; $r@ = @; $c($r@);` references 1 -
 unknownitems `<?php function f(callable $c, array $a): array { /* repeated */ return $a; }` `$r@ = &$a['k@']; $r@ = @; $c($a['k@']);` references 1 -

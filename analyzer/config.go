@@ -32,8 +32,9 @@ const (
 	StrictAliases
 	StrictNativeBranches
 	// StrictCallees forgets what is known of a variable passed to a callee that
-	// nothing is known of. PHPStan and Psalm keep its type; without this, so does
-	// the analyzer, but decides no condition by it.
+	// nothing is known of, or captured by a closure that may run. PHPStan and Psalm
+	// keep its type; without this, so does the analyzer, but decides no condition
+	// by it.
 	StrictCallees
 
 	everyStrictness = StrictNulls | StrictMixed | StrictImplicitMixed | StrictFloats | StrictMaybes | StrictBuiltins | StrictAliases | StrictNativeBranches | StrictCallees

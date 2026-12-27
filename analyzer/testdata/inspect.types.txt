@@ -7655,6 +7655,701 @@ enforcedmembers.php:54:5 unread-variable variable $self is never read
 enforcedmembers.php:55:5 unread-variable variable $length is never read
 enforcedmembers.php:57:5 unread-variable variable $narrowed is never read
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+10:26 enforced callable $callable
+12:9 $this => $this(Inspect\EscapedCaptures\Keeper)
+12:9 $this->kept => callable|null
+12:23 $callable => callable
+12:9 $this->kept = $callable => callable
+12:9 scope $this: $this(Inspect\EscapedCaptures\Keeper), $callable: callable
+17:16 $this => $this(Inspect\EscapedCaptures\Keeper)
+17:16 $this->kept => callable|null
+17:32 null => null
+17:16 $this->kept === null => bool
+17:39 null => null
+17:47 $this => $this(Inspect\EscapedCaptures\Keeper)
+17:47 $this->kept => callable
+17:46 ($this->kept)() => mixed
+17:16 $this->kept === null ? null : ($this->kept)() => mixed
+17:9 scope $this: $this(Inspect\EscapedCaptures\Keeper)
+22:15 enforced callable $callable
+24:5 $to => array<mixed>
+24:13 $callable => callable
+24:5 $to[] = $callable => callable
+24:5 scope $callable: callable, $to: array<mixed>
+27:14 enforced callable $callable
+29:12 $callable => callable
+29:12 $callable() => mixed
+29:5 scope $callable: callable
+32:18 enforced int $x
+35:17 $x => int
+35:9 $read = $x => int
+35:9 scope $x: int
+36:16 $read => int
+36:9 scope $x: int, $read: int
+34:14 function () use (&$x) {
+        $read = $x;
+        return $read;
+    } => Closure(): int
+34:13 [function () use (&$x) {
+        $read = $x;
+        return $read;
+    }] => array{Closure(): int}
+34:5 $held = [function () use (&$x) {
+        $read = $x;
+        return $read;
+    }] => array{Closure(): int}
+34:5 scope $x: int
+38:10 1.5 => 1.5
+38:5 $x = 1.5 => 1.5
+38:5 scope $x: int, $held: array{Closure(): int}
+39:5 $held => array{Closure(): int}
+39:11 0 => 0
+39:5 $held[0] => Closure(): int
+39:5 offset exists $held[0]
+39:5 $held[0]() => int
+39:5 scope $x: 1.5, $held: array{Closure(): int}
+40:10 'text' => 'text'
+40:5 $x = 'text' => 'text'
+40:5 scope $x: 1.5, $held: array{Closure(): int}
+41:5 $held => array{Closure(): int}
+41:11 0 => 0
+41:5 $held[0] => Closure(): int
+41:5 offset exists $held[0]
+41:5 $held[0]() => int
+41:5 scope $x: 'text', $held: array{Closure(): int}
+44:25 enforced int $x
+46:10 'text' => 'text'
+46:5 $x = 'text' => 'text'
+46:5 scope $x: int
+47:10 1 => 1
+47:5 $x = 1 => 1
+47:5 scope $x: 'text'
+49:17 $x => 1
+49:9 $read = $x => 1
+49:9 scope $x: 1
+50:16 $read => 1
+50:9 scope $x: 1, $read: 1
+48:14 function () use (&$x) {
+        $read = $x;
+        return $read;
+    } => Closure(): 1
+48:13 [function () use (&$x) {
+        $read = $x;
+        return $read;
+    }] => array{Closure(): 1}
+48:5 $held = [function () use (&$x) {
+        $read = $x;
+        return $read;
+    }] => array{Closure(): 1}
+48:5 scope $x: 1
+52:5 $held => array{Closure(): 1}
+52:11 0 => 0
+52:5 $held[0] => Closure(): 1
+52:5 offset exists $held[0]
+52:5 $held[0]() => 1
+52:5 scope $x: 1, $held: array{Closure(): 1}
+53:10 null => null
+53:5 $x = null => null
+53:5 scope $x: 1, $held: array{Closure(): 1}
+54:5 $held => array{Closure(): 1}
+54:11 0 => 0
+54:5 $held[0] => Closure(): 1
+54:5 offset exists $held[0]
+54:5 $held[0]() => 1
+54:5 scope $x: null, $held: array{Closure(): 1}
+57:21 enforced int $x
+57:29 enforced Keeper $keeper
+59:5 $keeper => Inspect\EscapedCaptures\Keeper
+59:5 $keeper->kept => callable|null
+60:17 $x => int
+60:9 $read = $x => int
+60:9 scope $x: int
+61:16 $read => int
+61:9 scope $x: int, $read: int
+59:21 function () use (&$x) {
+        $read = $x;
+        return $read;
+    } => Closure(): int
+59:5 $keeper->kept = function () use (&$x) {
+        $read = $x;
+        return $read;
+    } => Closure(): int
+59:5 scope $x: int, $keeper: Inspect\EscapedCaptures\Keeper
+63:10 'text' => 'text'
+63:5 $x = 'text' => 'text'
+63:5 scope $x: int, $keeper: Inspect\EscapedCaptures\Keeper
+63:5 paths $keeper->kept: Closure(): int
+64:5 $keeper => Inspect\EscapedCaptures\Keeper
+64:5 $keeper->call() => mixed
+64:5 enforced $keeper->call()
+64:5 scope $x: 'text', $keeper: Inspect\EscapedCaptures\Keeper
+64:5 paths $keeper->kept: Closure(): int
+67:21 enforced int $x
+67:29 enforced Keeper $keeper
+69:5 $keeper => Inspect\EscapedCaptures\Keeper
+70:17 $x => int
+70:9 $read = $x => int
+70:9 scope $x: int
+71:16 $read => int
+71:9 scope $x: int, $read: int
+69:19 function () use (&$x) {
+        $read = $x;
+        return $read;
+    } => Closure(): int
+69:5 $keeper->keep(function () use (&$x) {
+        $read = $x;
+        return $read;
+    }) => void
+69:5 enforced $keeper->keep(function () use (&$x) {
+        $read = $x;
+        return $read;
+    })
+69:5 scope $x: int, $keeper: Inspect\EscapedCaptures\Keeper
+73:10 'text' => 'text'
+73:5 $x = 'text' => 'text'
+73:5 scope $x: int, $keeper: Inspect\EscapedCaptures\Keeper
+73:5 paths $keeper->kept: Closure(): int
+74:5 $keeper => Inspect\EscapedCaptures\Keeper
+74:5 $keeper->call() => mixed
+74:5 enforced $keeper->call()
+74:5 scope $x: 'text', $keeper: Inspect\EscapedCaptures\Keeper
+74:5 paths $keeper->kept: Closure(): int
+77:21 enforced int $x
+80:17 $x => int
+80:9 $read = $x => int
+80:9 scope $x: int
+81:16 $read => int
+81:9 scope $x: int, $read: int
+79:9 function () use (&$x) {
+        $read = $x;
+        return $read;
+    } => Closure(): int
+79:5 run(function () use (&$x) {
+        $read = $x;
+        return $read;
+    }) => mixed
+79:5 enforced run(function () use (&$x) {
+        $read = $x;
+        return $read;
+    })
+79:5 scope $x: int
+84:17 $x => int
+84:9 $read = $x => int
+84:9 scope $x: int, $n: 1
+85:16 $read => int
+85:9 scope $x: int, $read: int, $n: 1
+83:15 function (int $n) use (&$x) {
+        $read = $x;
+        return $read;
+    } => Closure(int $n): int
+86:9 1 => 1
+86:8 [1] => array{1}
+83:5 array_map(function (int $n) use (&$x) {
+        $read = $x;
+        return $read;
+    }, [1]) => array{mixed}
+83:5 scope $x: int
+87:10 'text' => 'text'
+87:5 $x = 'text' => 'text'
+87:5 scope $x: int
+88:10 $x => 'text'
+88:14 "\n" => "\n"
+88:5 scope $x: 'text'
+91:21 enforced int $x
+93:11 [] => array{}
+93:5 $to = [] => array{}
+93:5 scope $x: int
+95:17 $x => int
+95:9 $read = $x => int
+95:9 scope $x: int
+96:16 $read => int
+96:9 scope $x: int, $read: int
+94:10 function () use (&$x) {
+        $read = $x;
+        return $read;
+    } => Closure(): int
+97:8 $to => array{}
+94:5 push(function () use (&$x) {
+        $read = $x;
+        return $read;
+    }, $to) => void
+94:5 enforced push(function () use (&$x) {
+        $read = $x;
+        return $read;
+    }, $to)
+94:5 scope $x: int, $to: array{}
+98:10 'text' => 'text'
+98:5 $x = 'text' => 'text'
+98:5 scope $x: int, $to: array<mixed>
+99:14 $to => array<mixed>
+100:25 $callable => mixed
+100:13 is_callable($callable) => bool
+100:13 enforced is_callable($callable)
+101:13 $callable => callable
+101:13 $callable() => mixed
+101:13 scope $x: 'text', $to: non-empty-array<mixed>, $callable: callable
+100:37 scope $x: 'text', $to: non-empty-array<mixed>, $callable: callable
+100:9 scope $x: 'text', $to: non-empty-array<mixed>, $callable: mixed
+99:32 scope $x: 'text', $to: non-empty-array<mixed>, $callable: mixed
+99:5 scope $x: 'text', $to: array<mixed>
+106:17 enforced int $x
+109:17 $x => int
+109:9 $read = $x => int
+109:9 scope $x: int
+110:16 $read => int
+110:9 scope $x: int, $read: int
+108:16 function () use (&$x) {
+        $read = $x;
+        return $read;
+    } => Closure(): int
+108:5 $closure = function () use (&$x) {
+        $read = $x;
+        return $read;
+    } => Closure(): int
+108:5 scope $x: int
+112:13 $closure => Closure(): int
+112:5 $copy = $closure => Closure(): int
+112:5 scope $x: int, $closure: Closure(): int
+113:10 'text' => 'text'
+113:5 $x = 'text' => 'text'
+113:5 scope $x: int, $closure: Closure(): int, $copy: Closure(): int
+114:5 $copy => Closure(): int
+114:5 $copy() => int
+114:5 scope $x: 'text', $closure: Closure(): int, $copy: Closure(): int
+117:24 enforced int $x
+120:17 $x => 1.5|int
+120:9 $read = $x => 1.5|int
+120:9 scope $x: 1.5|int
+121:16 $read => 1.5|int
+121:9 scope $x: 1.5|int, $read: 1.5|int
+119:16 function () use (&$x) {
+        $read = $x;
+        return $read;
+    } => Closure(): (1.5|int)
+119:5 $closure = function () use (&$x) {
+        $read = $x;
+        return $read;
+    } => Closure(): (1.5|int)
+119:5 scope $x: int
+123:5 $closure => Closure(): (1.5|int)
+123:5 $closure() => 1.5|int
+123:5 scope $x: int, $closure: Closure(): (1.5|int)
+124:10 'text' => 'text'
+124:5 $x = 'text' => 'text'
+124:5 scope $x: int, $closure: Closure(): (1.5|int)
+125:10 1.5 => 1.5
+125:5 $x = 1.5 => 1.5
+125:5 scope $x: 'text', $closure: Closure(): (1.5|int)
+126:5 $closure => Closure(): (1.5|int)
+126:5 $closure() => 1.5|int
+126:5 scope $x: 1.5, $closure: Closure(): (1.5|int)
+129:17 enforced int $x
+129:25 enforced Keeper $keeper
+131:15 1 => 1
+131:18 2 => 2
+131:14 [1, 2] => array{1, 2}
+132:9 $keeper => Inspect\EscapedCaptures\Keeper
+132:9 $keeper->call() => mixed
+132:9 enforced $keeper->call()
+132:9 scope $x: 'text'|int, $keeper: Inspect\EscapedCaptures\Keeper, $n: 1|2
+133:14 1 => 1
+133:9 $x = 1 => 1
+133:9 scope $x: 'text'|int, $keeper: Inspect\EscapedCaptures\Keeper, $n: 1|2
+134:9 $keeper => Inspect\EscapedCaptures\Keeper
+135:21 $x => 1
+135:13 $read = $x => 1
+135:13 scope $x: 1
+136:20 $read => 1
+136:13 scope $x: 1, $read: 1
+134:23 function () use (&$x) {
+            $read = $x;
+            return $read;
+        } => Closure(): 1
+134:9 $keeper->keep(function () use (&$x) {
+            $read = $x;
+            return $read;
+        }) => void
+134:9 enforced $keeper->keep(function () use (&$x) {
+            $read = $x;
+            return $read;
+        })
+134:9 scope $x: 1, $keeper: Inspect\EscapedCaptures\Keeper, $n: 1|2
+138:14 'text' => 'text'
+138:9 $x = 'text' => 'text'
+138:9 scope $x: 1, $keeper: Inspect\EscapedCaptures\Keeper, $n: 1|2
+138:9 paths $keeper->kept: Closure(): 1
+131:28 scope $x: 'text'|int, $keeper: Inspect\EscapedCaptures\Keeper, $n: 1|2
+131:5 scope $x: int, $keeper: Inspect\EscapedCaptures\Keeper
+143:20 enforced int $x
+146:17 $x => int
+146:9 $read = $x => int
+146:9 scope $x: int
+147:15 1 => 1
+147:9 yield 1 => mixed
+147:9 scope $x: int, $read: int
+148:18 $x => int
+148:9 $later = $x => int
+148:9 scope $x: int, $read: int
+149:22 $read => int
+149:14 gettype($read) => string
+149:14 enforced gettype($read)
+149:38 $later => int
+149:30 gettype($later) => string
+149:30 enforced gettype($later)
+149:47 "\n" => "\n"
+149:9 scope $x: int, $read: int, $later: int
+145:13 function () use (&$x) {
+        $read = $x;
+        yield 1;
+        $later = $x;
+        echo gettype($read), gettype($later), "\n";
+    } => Closure(): Generator<int, 1, mixed, void>
+145:5 $make = function () use (&$x) {
+        $read = $x;
+        yield 1;
+        $later = $x;
+        echo gettype($read), gettype($later), "\n";
+    } => Closure(): Generator<int, 1, mixed, void>
+145:5 scope $x: int
+151:14 $make => Closure(): Generator<int, 1, mixed, void>
+151:14 $make() => Generator<int, 1, mixed, void>
+152:14 'text' => 'text'
+152:9 $x = 'text' => 'text'
+152:9 scope $x: 'text'|int, $make: Closure(): Generator<int, 1, mixed, void>, $n: 1
+153:15 $n => 1
+153:9 yield $n => mixed
+153:9 scope $x: 'text', $make: Closure(): Generator<int, 1, mixed, void>, $n: 1
+151:29 scope $x: 'text'|int, $make: Closure(): Generator<int, 1, mixed, void>, $n: 1
+151:5 scope $x: int, $make: Closure(): Generator<int, 1, mixed, void>
+158:19 enforced int &$x
+161:17 $x => int
+161:9 $read = $x => int
+161:9 scope $x: int
+162:16 $read => int
+162:9 scope $x: int, $read: int
+160:12 function () use (&$x) {
+        $read = $x;
+        return $read;
+    } => Closure(): int
+160:5 scope $x: int
+166:19 enforced int $x
+166:27 enforced string $name
+169:17 $x => int
+169:9 $read = $x => int
+169:9 scope $x: int
+170:16 $read => int
+170:9 scope $x: int, $read: int
+168:14 function () use (&$x) {
+        $read = $x;
+        return $read;
+    } => Closure(): int
+168:13 [function () use (&$x) {
+        $read = $x;
+        return $read;
+    }] => array{Closure(): int}
+168:5 $held = [function () use (&$x) {
+        $read = $x;
+        return $read;
+    }] => array{Closure(): int}
+168:5 scope $x: int, $name: string
+172:6 $name => string
+172:14 'text' => 'text'
+172:5 $$name = 'text' => 'text'
+172:5 scope $x: int, $name: string, $held: array{Closure(): int}
+173:5 $held => 'text'|array{Closure(): int}
+173:11 0 => 0
+173:5 $held[0] => (Closure(): int)|non-empty-string
+173:5 $held[0]() => mixed
+173:5 scope $x: 'text'|int, $name: string, $held: 'text'|array{Closure(): int}
+176:15 enforced int $x
+178:15 $x => int
+178:5 $other = &$x => int
+178:5 scope $x: int
+180:17 $x => int
+180:9 $read = $x => int
+180:9 scope $x: int
+181:16 $read => int
+181:9 scope $x: int, $read: int
+179:14 function () use (&$x) {
+        $read = $x;
+        return $read;
+    } => Closure(): int
+179:13 [function () use (&$x) {
+        $read = $x;
+        return $read;
+    }] => array{Closure(): int}
+179:5 $held = [function () use (&$x) {
+        $read = $x;
+        return $read;
+    }] => array{Closure(): int}
+179:5 scope $x: int, $other: int
+183:14 'text' => 'text'
+183:5 $other = 'text' => 'text'
+183:5 scope $x: int, $other: int, $held: array{Closure(): int}
+184:5 $held => array{Closure(): int}
+184:11 0 => 0
+184:5 $held[0] => Closure(): int
+184:5 offset exists $held[0]
+184:5 $held[0]() => int
+184:5 scope $x: 'text', $other: 'text', $held: array{Closure(): int}
+185:14 1 => 1
+185:5 $other = 1 => 1
+185:5 scope $x: 'text', $other: 'text', $held: array{Closure(): int}
+188:21 enforced int $x
+191:17 $x => int
+191:9 $read = $x => int
+191:9 scope $x: int
+192:16 $read => int
+192:9 scope $x: int, $read: int
+190:13 function () use (&$x) {
+        $read = $x;
+        return $read;
+    } => Closure(): int
+190:5 $read = function () use (&$x) {
+        $read = $x;
+        return $read;
+    } => Closure(): int
+190:5 scope $x: int
+194:13 $read => Closure(): int
+195:14 'text' => 'text'
+195:9 $x = 'text' => 'text'
+195:9 scope $x: 'text'|int
+194:20 function () use (&$x) {
+        $x = 'text';
+    } => Closure(): void
+194:12 [$read, function () use (&$x) {
+        $x = 'text';
+    }] => array{Closure(): int, Closure(): void}
+194:5 $all = [$read, function () use (&$x) {
+        $x = 'text';
+    }] => array{Closure(): int, Closure(): void}
+194:5 scope $x: int, $read: Closure(): int
+197:5 $all => array{Closure(): int, Closure(): void}
+197:10 1 => 1
+197:5 $all[1] => Closure(): void
+197:5 offset exists $all[1]
+197:5 $all[1]() => void
+197:5 scope $x: 'text'|int, $read: Closure(): int, $all: array{Closure(): int, Closure(): void}
+198:5 $all => array{Closure(): int, Closure(): void}
+198:10 0 => 0
+198:5 $all[0] => Closure(): int
+198:5 offset exists $all[0]
+198:5 $all[0]() => int
+198:5 scope $x: 'text'|int, $read: Closure(): int, $all: array{Closure(): int, Closure(): void}
+201:24 enforced int $x
+204:14 'text' => 'text'
+204:9 $x = 'text' => 'text'
+204:9 scope $x: 'text'|int
+203:14 function () use (&$x) {
+        $x = 'text';
+    } => Closure(): void
+203:13 [function () use (&$x) {
+        $x = 'text';
+    }] => array{Closure(): void}
+203:5 $held = [function () use (&$x) {
+        $x = 'text';
+    }] => array{Closure(): void}
+203:5 scope $x: int
+206:5 $held => array{Closure(): void}
+206:11 0 => 0
+206:5 $held[0] => Closure(): void
+206:5 offset exists $held[0]
+206:5 $held[0]() => void
+206:5 scope $x: 'text'|int, $held: array{Closure(): void}
+207:14 $x => 'text'|int
+207:5 $after = $x => 'text'|int
+207:5 scope $x: 'text'|int, $held: array{Closure(): void}
+208:10 $after => 'text'|int
+208:18 "\n" => "\n"
+208:5 scope $x: 'text'|int, $held: array{Closure(): void}, $after: 'text'|int
+211:27 enforced int $x
+211:35 enforced Keeper $keeper
+213:5 $keeper => Inspect\EscapedCaptures\Keeper
+213:5 $keeper->kept => callable|null
+214:14 'text' => 'text'
+214:9 $x = 'text' => 'text'
+214:9 scope $x: 'text'|int
+213:21 function () use (&$x) {
+        $x = 'text';
+    } => Closure(): void
+213:5 $keeper->kept = function () use (&$x) {
+        $x = 'text';
+    } => Closure(): void
+213:5 scope $x: int, $keeper: Inspect\EscapedCaptures\Keeper
+216:5 $keeper => Inspect\EscapedCaptures\Keeper
+216:5 $keeper->call() => mixed
+216:5 enforced $keeper->call()
+216:5 scope $x: 'text'|int, $keeper: Inspect\EscapedCaptures\Keeper
+216:5 paths $keeper->kept: Closure(): void
+217:14 $x => 'text'|int
+217:5 $after = $x => 'text'|int
+217:5 scope $x: 'text'|int, $keeper: Inspect\EscapedCaptures\Keeper
+217:5 paths $keeper->kept: Closure(): void
+218:10 $after => 'text'|int
+218:18 "\n" => "\n"
+218:5 scope $x: 'text'|int, $keeper: Inspect\EscapedCaptures\Keeper, $after: 'text'|int
+218:5 paths $keeper->kept: Closure(): void
+221:25 enforced ?int $x
+224:14 null => null
+224:9 $x = null => null
+224:9 scope $x: int|null
+223:14 function () use (&$x) {
+        $x = null;
+    } => Closure(): void
+223:13 [function () use (&$x) {
+        $x = null;
+    }] => array{Closure(): void}
+223:5 $held = [function () use (&$x) {
+        $x = null;
+    }] => array{Closure(): void}
+223:5 scope $x: int|null
+226:10 1 => 1
+226:5 $x = 1 => 1
+226:5 scope $x: int|null, $held: array{Closure(): void}
+227:15 $x => 1
+227:5 $before = $x => 1
+227:5 scope $x: 1, $held: array{Closure(): void}
+228:5 $held => array{Closure(): void}
+228:11 0 => 0
+228:5 $held[0] => Closure(): void
+228:5 offset exists $held[0]
+228:5 $held[0]() => void
+228:5 scope $x: 1, $held: array{Closure(): void}, $before: 1
+229:14 $x => int|null
+229:5 $after = $x => int|null
+229:5 scope $x: int|null, $held: array{Closure(): void}, $before: 1
+230:18 $before => 1
+230:10 gettype($before) => string
+230:10 enforced gettype($before)
+230:36 $after => int|null
+230:28 gettype($after) => string
+230:28 enforced gettype($after)
+230:45 "\n" => "\n"
+230:5 scope $x: int|null, $held: array{Closure(): void}, $before: 1, $after: int|null
+233:23 enforced int $x
+237:18 'text' => 'text'
+237:13 $x = 'text' => 'text'
+237:13 scope $x: 'text'|int
+236:16 function () use (&$x) {
+            $x = 'text';
+        } => Closure(): void
+236:9 scope $x: 'text'|int
+235:14 function () use (&$x) {
+        return function () use (&$x) {
+            $x = 'text';
+        };
+    } => Closure(): Closure(): void
+235:5 $outer = function () use (&$x) {
+        return function () use (&$x) {
+            $x = 'text';
+        };
+    } => Closure(): Closure(): void
+235:5 scope $x: int
+240:5 $outer => Closure(): Closure(): void
+240:5 $outer() => Closure(): void
+240:5 $outer()() => void
+240:5 scope $x: 'text'|int, $outer: Closure(): Closure(): void
+241:14 $x => 'text'|int
+241:5 $after = $x => 'text'|int
+241:5 scope $x: 'text'|int, $outer: Closure(): Closure(): void
+242:10 $after => 'text'|int
+242:18 "\n" => "\n"
+242:5 scope $x: 'text'|int, $outer: Closure(): Closure(): void, $after: 'text'|int
+245:9 1 => 1
+245:1 inArray(1) => void
+245:1 enforced inArray(1)
+245:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+246:16 1 => 1
+246:1 beforeItIsMade(1) => void
+246:1 enforced beforeItIsMade(1)
+246:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+247:12 1 => 1
+247:15 new Keeper() => Inspect\EscapedCaptures\Keeper
+247:1 inProperty(1, new Keeper()) => void
+247:1 enforced inProperty(1, new Keeper())
+247:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+248:12 1 => 1
+248:15 new Keeper() => Inspect\EscapedCaptures\Keeper
+248:1 asArgument(1, new Keeper()) => void
+248:1 enforced asArgument(1, new Keeper())
+248:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+249:12 1 => 1
+249:1 onlyCalled(1) => void
+249:1 enforced onlyCalled(1)
+249:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+250:12 1 => 1
+250:1 handedOver(1) => void
+250:1 enforced handedOver(1)
+250:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+251:8 1 => 1
+251:1 copied(1) => void
+251:1 enforced copied(1)
+251:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+252:15 1 => 1
+252:1 heldAndCalled(1) => void
+252:1 enforced heldAndCalled(1)
+252:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+253:8 1 => 1
+253:11 new Keeper() => Inspect\EscapedCaptures\Keeper
+253:1 inLoop(1, new Keeper()) => void
+253:1 enforced inLoop(1, new Keeper())
+253:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+254:20 1 => 1
+254:10 generated(1) => Generator<int, int, mixed, mixed>
+255:10 $given => int
+255:18 "\n" => "\n"
+255:5 scope $argv: non-empty-list<string>, $argc: int<1, max>, $given: int
+254:34 scope $argv: non-empty-list<string>, $argc: int<1, max>, $given: int
+254:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+257:11 1 => 1
+257:1 $passed = 1 => 1
+257:1 scope $argv: non-empty-list<string>, $argc: int<1, max>, $given: int?
+258:22 $passed => 1
+258:13 returned($passed) => Closure(): mixed
+258:1 $returned = returned($passed) => Closure(): mixed
+258:1 scope $argv: non-empty-list<string>, $argc: int<1, max>, $given: int?, $passed: 1
+259:11 'text' => 'text'
+259:1 $passed = 'text' => 'text'
+259:1 scope $argv: non-empty-list<string>, $argc: int<1, max>, $given: int?, $passed: int, $returned: Closure(): mixed
+260:14 $returned => Closure(): mixed
+260:14 $returned() => mixed
+260:6 gettype($returned()) => string
+260:6 enforced gettype($returned())
+260:28 "\n" => "\n"
+260:1 scope $argv: non-empty-list<string>, $argc: int<1, max>, $given: int?, $passed: 'text', $returned: Closure(): mixed
+261:10 1 => 1
+261:13 'x' => 'x'
+261:1 unlisted(1, 'x') => void
+261:1 enforced unlisted(1, 'x')
+261:1 scope $argv: non-empty-list<string>, $argc: int<1, max>, $given: int?, $passed: 'text', $returned: Closure(): mixed
+262:6 1 => 1
+262:1 lent(1) => void
+262:1 enforced lent(1)
+262:1 scope $argv: non-empty-list<string>, $argc: int<1, max>, $given: int?, $passed: 'text', $returned: Closure(): mixed
+263:12 1 => 1
+263:1 byTheOther(1) => void
+263:1 enforced byTheOther(1)
+263:1 scope $argv: non-empty-list<string>, $argc: int<1, max>, $given: int?, $passed: 'text', $returned: Closure(): mixed
+264:15 1 => 1
+264:1 writesInArray(1) => void
+264:1 enforced writesInArray(1)
+264:1 scope $argv: non-empty-list<string>, $argc: int<1, max>, $given: int?, $passed: 'text', $returned: Closure(): mixed
+265:18 1 => 1
+265:21 new Keeper() => Inspect\EscapedCaptures\Keeper
+265:1 writesInProperty(1, new Keeper()) => void
+265:1 enforced writesInProperty(1, new Keeper())
+265:1 scope $argv: non-empty-list<string>, $argc: int<1, max>, $given: int?, $passed: 'text', $returned: Closure(): mixed
+266:16 1 => 1
+266:1 writesOnceMore(1) => void
+266:1 enforced writesOnceMore(1)
+266:1 scope $argv: non-empty-list<string>, $argc: int<1, max>, $given: int?, $passed: 'text', $returned: Closure(): mixed
+267:14 1 => 1
+267:1 writesWithin(1) => void
+267:1 enforced writesWithin(1)
+267:1 scope $argv: non-empty-list<string>, $argc: int<1, max>, $given: int?, $passed: 'text', $returned: Closure(): mixed
+escapedcaptures.php:131:24 unused-foreach-value foreach value $n is never read
+escapedcaptures.php:173:5 possibly-invalid-function-call invoking (Closure(): int)|non-empty-string, which might not be callable
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 9:19 enforced int $any
 9:44 enforced string $text
 11:18 0 => 0

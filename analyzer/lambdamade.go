@@ -19,6 +19,7 @@ type forLambda struct {
 	closureReturn types.Type
 	closureSite   *closureSite
 	made          []madeCapture
+	runsAtOnce    bool
 }
 
 // madeCapture is what a variable held where a lambda was made. The lambda captures that,
@@ -162,4 +163,10 @@ func (a *Analyzer) gatherWrites(within ast.Node, b *laterWrites) {
 		}
 		return true
 	})
+}
+
+func (a *Analyzer) takeAtOnce() bool {
+	atOnce := a.runsAtOnce
+	a.runsAtOnce = false
+	return atOnce
 }

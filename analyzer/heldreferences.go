@@ -347,6 +347,7 @@ func (a *Analyzer) capturesHeld(c ast.Closure, refs []written, s *scope) {
 	for _, ref := range refs {
 		if whole, items := codex.WritesReference(c, ref.variable, a.src.Text); whole || items {
 			s.keepReference(ref.variable, ref.valued)
+			s.watched.log.noteCaptured(ref, a.arena)
 		}
 	}
 	if a.strict&StrictAliases == 0 {

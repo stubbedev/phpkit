@@ -812,7 +812,7 @@ calledcaptures.php:13:86 invalid-argument argument $values of PHPStan\dumpType e
 calledcaptures.php:14:92 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, literal-string&non-falsy-string given
 calledcaptures.php:15:87 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, literal-string&non-falsy-string given
 calledcaptures.php:16:76 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 'x' given
-calledcaptures.php:17:117 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (literal-string&non-falsy-string)|null given
+calledcaptures.php:17:117 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 'a'|'b'|null given
 calledcaptures.php:18:76 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 1.5|2.5 given
 calledcaptures.php:19:88 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 0|1 given
 capturedkeys.php:5:2 missing-iterable-value-type Capturedkeys\T::f has parameter $plain with no value type in iterable type array

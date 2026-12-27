@@ -416,11 +416,12 @@ func (a *Analyzer) arguments(list ast.ArgList, s *scope, d declared) []argument 
 		params := a.expectedParams(d, i, args, s)
 		a.frameLambda(d, i, args)
 		a.closureParams, a.closurePlace = params, a.argumentPlace(d, i, args)
+		a.runsAtOnce = d.ok && a.neverKeeps(d, i, args[i].name)
 		a.argument(&args[i], arg, i, s, d)
 		if arg.Value().Kind() == ast.KindClosure {
 			args[i].priced = a.closurePriced
 		}
-		a.closureParams, a.closurePlace, a.closurePriced, a.made = nil, lambdaPlace{}, types.Type{}, nil
+		a.closureParams, a.closurePlace, a.closurePriced, a.made, a.runsAtOnce = nil, lambdaPlace{}, types.Type{}, nil, false
 	}
 	return args
 }

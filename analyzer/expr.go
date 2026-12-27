@@ -3219,15 +3219,19 @@ func (a *Analyzer) closure(c ast.Closure, s *scope, reading rereadAt) types.Type
 	a.closureReturn = types.Type{}
 	mark := len(a.declared)
 	defer func() { a.declared = a.declared[:mark] }()
-	made := a.takeMade()
+	made, atOnce := a.takeMade(), a.takeAtOnce() || a.calledNow == c.Span()
 	defer func() { a.made = made }()
-	refs := a.capturedReferences(c, s)
-	for _, ref := range refs {
-		a.captureWritten(ref.variable, s)
+	refs, forgets := a.capturedReferences(c, s), a.strict&StrictCallees != 0
+	for i := range refs {
+		a.captureWritten(refs[i].variable, s)
+		if forgets && s.watched.unlisted && !atOnce {
+			refs[i].valued = a.anyWritten()
+		}
 	}
+	doubts := !forgets && !atOnce && !a.justCalled(c)
 	pass := func() (valued, []valued) {
 		a.closureParams = expected
-		return a.closurePass(c, s, closing{this: this, bound: bound, refs: refs, sent: sent, made: made})
+		return a.closurePass(c, s, closing{this: this, bound: bound, refs: refs, doubts: doubts, sent: sent, made: made})
 	}
 	var priced types.Type
 	if len(refs) > 0 {
@@ -3237,7 +3241,7 @@ func (a *Analyzer) closure(c ast.Closure, s *scope, reading rereadAt) types.Type
 		for _, ref := range refs {
 			s.set(ref.variable, ref.valued)
 		}
-		if !resumed && a.seedCaptures(c, refs) {
+		if !resumed && a.seedCaptures(c, refs, atOnce) {
 			settled = a.settleCaptures(refs, pass, reading)
 		}
 		a.rereads.keepCaptures(reading, refs)
@@ -3249,6 +3253,7 @@ func (a *Analyzer) closure(c ast.Closure, s *scope, reading rereadAt) types.Type
 	a.closureSite, a.closurePlace = site, place
 	held, _ := pass()
 	a.capturesHeld(c, refs, s)
+	s.watched.log.closureMade(c)
 	a.closureKeeping(c)
 	a.lambdaHandled(c.Expr(), a.capturedGiven)
 	a.capturesHandled(c, a.capturedGiven, s)
@@ -3321,8 +3326,10 @@ type closing struct {
 	this  types.Type
 	bound bool
 	refs  []written
-	sent  types.Type
-	made  []madeCapture
+	// doubts tells that the references may have been written since the closure was made.
+	doubts bool
+	sent   types.Type
+	made   []madeCapture
 }
 
 func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (valued, []valued) {
@@ -3354,8 +3361,9 @@ func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (valued, []v
 	inner.copyLinks(s)
 	inner.restoreMade(cl.made)
 	for _, ref := range cl.refs {
-		inner.set(ref.variable, ref.valued)
+		inner.set(ref.variable, ref.doubting(ref.doubted || cl.doubts))
 	}
+	a.flow.doubts = a.flow.doubts || cl.doubts && len(cl.refs) > 0
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	a.lambdaClasses(c.Params(), c.ReturnType())
@@ -3466,7 +3474,7 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 	sent := a.closureReturn
 	a.closureReturn = types.Type{}
 	inner := a.clone(s)
-	inner.exited = false
+	inner.exited, inner.watched = false, watchedCaptures{unlisted: true}
 	inner.shareReferences(nil)
 	inner.forgetStatics()
 	made := a.takeMade()

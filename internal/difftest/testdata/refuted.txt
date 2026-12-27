@@ -183,6 +183,7 @@ phpstan vendor/symfony/error-handler/DebugClassLoader.php 248 argument.type unre
 phpstan vendor/symfony/error-handler/DebugClassLoader.php 1302 offsetAccess.nonOffsetAccessible unreadableclosures.php
 phpstan vendor/guzzlehttp/guzzle/src/Handler/CurlHandler.php 54 cast.useless numberedoptions.php
 phpstan vendor/guzzlehttp/guzzle/src/Handler/StreamHandler.php 164 cast.useless numberedoptions.php
+phpstan vendor/guzzlehttp/guzzle/src/Handler/StreamHandler.php 1643 if.alwaysFalse committedsessions.php
 psalm vendor/guzzlehttp/guzzle/src/Handler/CurlHandler.php 54 RedundantCast numberedoptions.php
 psalm vendor/guzzlehttp/guzzle/src/Handler/StreamHandler.php 164 RedundantCast numberedoptions.php
 psalm vendor/symfony/error-handler/DebugClassLoader.php 1302 PossiblyInvalidArrayAccess unreadableclosures.php

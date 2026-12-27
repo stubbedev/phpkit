@@ -110,6 +110,7 @@ type scope struct {
 	links   *linkTable
 	aliases *aliasStacks
 	arena   *types.Arena
+	watched watchedCaptures
 	linked  bool
 	exited  bool
 	exclusion
@@ -165,6 +166,7 @@ func (s *scope) extend(name string, t valued) {
 func (s *scope) setVariable(name string, t valued) {
 	s.forgetReading(name)
 	s.unlink(name)
+	s.watched.log.note(name, t.typ, s.arena)
 	i := s.find(name)
 	if i < 0 {
 		s.vars.put(variable{name: name, valued: t})
@@ -182,6 +184,7 @@ func (s *scope) setVariable(name string, t valued) {
 			s.vars.relink(j, noLinks)
 			v = s.vars.edit(j)
 			v.valued, v.maybe, v.bound = t, false, boundByWrite
+			s.watched.log.note(v.name, t.typ, s.arena)
 			aliases = append(aliases, v.name)
 		}
 	}
@@ -894,7 +897,7 @@ func (a *Analyzer) fresh() *scope {
 	s.vars.names = a.names
 	s.facts, s.setters, s.effects = s.facts[:0], s.setters[:0], s.effects[:0]
 	s.kept = s.kept[:0]
-	s.exited, s.exclusion, s.linked, s.made = false, exclusion{}, false, madeSlot{}
+	s.exited, s.exclusion, s.linked, s.made, s.watched = false, exclusion{}, false, madeSlot{}, watchedCaptures{}
 	return s
 }
 
@@ -904,7 +907,7 @@ func (a *Analyzer) clone(s *scope) *scope {
 	c.facts, c.setters = append(c.facts, s.facts...), append(c.setters, s.setters...)
 	c.effects = append(c.effects, s.effects...)
 	c.shareReferences(s.references)
-	c.exited, c.exclusion, c.linked, c.made = s.exited, s.exclusion, s.linked, s.made
+	c.exited, c.exclusion, c.linked, c.made, c.watched = s.exited, s.exclusion, s.linked, s.made, s.watched
 	return c
 }
 
@@ -953,7 +956,7 @@ func (a *Analyzer) absorb(dst, src *scope) {
 		if !dst.exited {
 			src.joinNatives(dst, a.join)
 		}
-		dst.exclusion, dst.linked, dst.made = src.exclusion, src.linked, src.made
+		dst.exclusion, dst.linked, dst.made, dst.watched = src.exclusion, src.linked, src.made, src.watched
 		dst.vars.become(&src.vars)
 		dst.facts, dst.setters, dst.exited = append(dst.facts[:0], src.facts...), append(dst.setters[:0], src.setters...), false
 		dst.shareReferences(src.references)
