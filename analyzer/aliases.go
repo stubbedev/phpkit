@@ -132,7 +132,8 @@ func (a *Analyzer) readonlyProperty(object types.Type, name string) (held types.
 func (a *Analyzer) aliasesWritten(target ast.Expr, s *scope) {
 	if a.strict&StrictAliases == 0 {
 		if p, ok := ast.As[ast.PropertyFetch](itemRoot(target)); ok {
-			a.untracedWritten(p, s)
+			property, _ := codex.PropertyName(p, a.src.Text)
+			a.untracedWritten(a.writtenOn(p, s), property, s)
 		}
 		return
 	}
@@ -149,7 +150,7 @@ func (a *Analyzer) aliasesWritten(target ast.Expr, s *scope) {
 	if !ok {
 		return
 	}
-	reached, written := a.reachedByWrite(p, s, func(string) bool { return true })
+	reached, written := a.reachedByWrite(a.writtenOn(p, s), s, func(string) bool { return true })
 	a.forgetMembers(s, func(root, rest string) bool {
 		return strings.Contains(rest, token.TextLeftParen) || reached(root, rest)
 	})
@@ -158,24 +159,48 @@ func (a *Analyzer) aliasesWritten(target ast.Expr, s *scope) {
 
 // untracedWritten doubts the written property of the objects that may be the one it is
 // written on because not all names of one of the two are known.
-func (a *Analyzer) untracedWritten(p ast.PropertyFetch, s *scope) {
-	fromUntraced := a.untraced(p.Object(), s)
+func (a *Analyzer) untracedWritten(w aliasWrite, property string, s *scope) {
+	fromUntraced := a.untraced(w.object, s)
 	s.vars.names.untraced = s.vars.names.untraced || fromUntraced
 	if !s.vars.names.untraced {
 		return
 	}
-	property, _ := codex.MemberName(p.Name(), a.src.Text)
 	if !s.vars.undoubtedReader(property) {
 		return
 	}
-	reached, written := a.reachedByWrite(p, s, func(holder string) bool { return fromUntraced || s.untraced(holder) })
+	reached, written := a.reachedByWrite(w, s, func(holder string) bool { return fromUntraced || s.untraced(holder) })
+	var referred []string
 	s.vars.undoubtedReading(property, func(at int, v *variable) {
 		if root, rest := splitLabel(v.name); !strings.Contains(rest, token.TextLeftParen) && reached(root, rest) {
 			s.vars.doubt(at)
 			a.flow.doubts = true
+			if s.references.live() > 0 {
+				referred = append(referred, v.name)
+			}
 		}
 	})
 	s.popAliasClass(written)
+	for _, path := range referred {
+		s.doubt(path)
+	}
+}
+
+// untracedReceiverWritten doubts what a method writes on its receiver on the other objects
+// that may be the receiver.
+func (a *Analyzer) untracedReceiverWritten(object ast.Expr, s *scope, properties ...string) {
+	if a.strict&StrictAliases != 0 {
+		return
+	}
+	if _, ok := a.stateKey(object); !ok && object.Kind() != ast.KindArrayDimFetch {
+		return
+	}
+	for _, property := range properties {
+		w := aliasWrite{object: object, spelled: property}
+		if property != token.TextNone {
+			w.names = a.arena.StringLit(property)
+		}
+		a.untracedWritten(w, property, s)
+	}
 }
 
 func (a *Analyzer) untraced(object ast.Expr, s *scope) bool {
@@ -224,18 +249,30 @@ func (s *scope) noteUntraced(path string) {
 	s.vars.names.untraced = ok && s.untraced(object)
 }
 
-// reachedByWrite tells which paths read the property that is written, on an object that
-// holds tells of and that may be the written one.
-func (a *Analyzer) reachedByWrite(p ast.PropertyFetch, s *scope, holds func(holder string) bool) (reached func(root, rest string) bool, written []aliasedObject) {
-	spelled := p.Name().Span().Text(a.src.Text)
+// aliasWrite is a write to a property that may have any of some names, or any name
+// at all where none are known.
+type aliasWrite struct {
+	object  ast.Expr
+	spelled string
+	names   types.Type
+}
+
+func (a *Analyzer) writtenOn(p ast.PropertyFetch, s *scope) aliasWrite {
+	w := aliasWrite{object: p.Object(), spelled: p.Name().Span().Text(a.src.Text)}
 	if p.Name().Kind() == ast.KindLiteral {
-		spelled = string(a.appendProperty(nil, p))
+		w.spelled = string(a.appendProperty(nil, p))
 	}
 	a.quiet++
-	object := a.expr(p.Object(), s)
-	names := a.writtenNames(p.Name(), s)
+	w.names = a.writtenNames(p.Name(), s)
 	a.quiet--
-	if key, ok := a.stateKey(p.Object()); ok {
+	return w
+}
+
+// reachedByWrite tells which paths read the property that is written, on an object that
+// holds tells of and that may be the written one.
+func (a *Analyzer) reachedByWrite(w aliasWrite, s *scope, holds func(holder string) bool) (reached func(root, rest string) bool, written []aliasedObject) {
+	object := a.quietly(w.object, s).typ
+	if key, ok := a.stateKey(w.object); ok {
 		written = s.pushAliasesOf(key)
 	}
 	return func(root, rest string) bool {
@@ -249,8 +286,8 @@ func (a *Analyzer) reachedByWrite(p ast.PropertyFetch, s *scope, holds func(hold
 			at += i + len(pathSeparator)
 			label := propertyLabel(key[at:])
 			at += len(label)
-			if !a.mayNameSame(label, names, s) ||
-				label == spelled && slices.ContainsFunc(written, func(w aliasedObject) bool { return w.certain && w.key == holder }) {
+			if !a.mayNameSame(label, w.names, s) ||
+				label == w.spelled && slices.ContainsFunc(written, func(o aliasedObject) bool { return o.certain && o.key == holder }) {
 				continue
 			}
 			if held, ok := s.get(holder); holds(holder) && (!ok || a.mayBeSame(held.typ, object)) {

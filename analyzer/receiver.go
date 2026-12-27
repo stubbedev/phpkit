@@ -98,6 +98,7 @@ func (a *Analyzer) receiverWritten(object ast.Expr, d declared, s *scope) {
 		if key, ok := a.stateKey(object); ok {
 			a.stateWritten(key, s)
 		}
+		a.untracedReceiverWritten(object, s, token.TextNone)
 	case mayWriteReceiver:
 		var own ownUse
 		a.callsWrite(d.class, []ownCall{{look: d.look, exact: true}}, a.file, &own)
@@ -107,6 +108,7 @@ func (a *Analyzer) receiverWritten(object ast.Expr, d declared, s *scope) {
 		if key, ok := a.stateKey(object); ok {
 			a.namedWritten(key, d.class, d.look.Name(), own, s)
 		}
+		a.untracedReceiverWritten(object, s, own.properties...)
 	}
 }
 
