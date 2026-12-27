@@ -36,30 +36,42 @@ func (a *Analyzer) keysWithoutNul(atom types.Type) bool {
 	return isString(atom) || isClassString(atom) || atom.Kind() == types.KindEnumCase || isScalarValue(atom)
 }
 
+// documentsWithoutNul tells so of the options that are named in documents, by a shape
+// where an option holds others.
 func (a *Analyzer) documentsWithoutNul(documents, options types.Type) bool {
 	if types.IsSealedShape(options) {
 		for option := range options.Elems() {
-			if a.mayName(documents, option.Key()) && !a.allOf(option.Value(), a.keysWithoutNul) {
+			if !a.eachNamed(documents, option.Key(), func(document types.Type) bool { return a.documentWithoutNul(document, option.Value()) }) {
 				return false
 			}
 		}
 		return true
 	}
 	if !isArray(options) {
-		return isNull(options)
+		return isNull(options) || a.keysWithoutNul(options)
 	}
 	key, value := a.keyValue(options)
-	return key.IsNil() || !a.mayName(documents, key) || a.allOf(value, a.keysWithoutNul)
+	return key.IsNil() || a.eachNamed(documents, key, func(document types.Type) bool { return a.documentWithoutNul(document, value) })
 }
 
-func (a *Analyzer) mayName(documents, key types.Type) bool {
-	return !a.allOf(key, func(atom types.Type) bool {
-		if !isTextLiteral(atom) {
-			return isInt(atom)
+func (a *Analyzer) documentWithoutNul(document, held types.Type) bool {
+	if document.Kind() != types.KindShape {
+		return a.allOf(held, a.keysWithoutNul)
+	}
+	return a.allOf(held, func(atom types.Type) bool { return a.documentsWithoutNul(document, atom) })
+}
+
+// eachNamed tells whether all of the documents that a key may name satisfy a condition.
+func (a *Analyzer) eachNamed(documents, key types.Type, met func(document types.Type) bool) bool {
+	for document := range documents.Elems() {
+		other := func(atom types.Type) bool {
+			return isInt(atom) || isTextLiteral(atom) && atom.Literal() != document.Key().Literal()
 		}
-		_, named := a.arena.ItemOf(documents, atom)
-		return !named
-	})
+		if !a.allOf(key, other) && !met(document.Value()) {
+			return false
+		}
+	}
+	return true
 }
 
 func refusesNul(p codex.Param) bool { return !p.Native().IsNil() }
@@ -266,14 +278,22 @@ func (a *Analyzer) documentsLackNul(documents types.Type, e ast.Expr, held types
 			return false
 		}
 		key := option.Key()
-		if key.IsNil() || !a.mayName(documents, a.typeOfPart(key, s)) {
+		if key.IsNil() {
 			continue
 		}
-		if !a.keysLackNul(option.Value(), a.typeOfPart(option.Value(), s), s) {
+		held := a.typeOfPart(option.Value(), s)
+		if !a.eachNamed(documents, a.typeOfPart(key, s), func(document types.Type) bool { return a.documentLacksNul(document, option.Value(), held, s) }) {
 			return false
 		}
 	}
 	return true
+}
+
+func (a *Analyzer) documentLacksNul(document types.Type, e ast.Expr, held types.Type, s *scope) bool {
+	if document.Kind() != types.KindShape {
+		return a.keysLackNul(e, held, s)
+	}
+	return a.documentsLackNul(document, e, held, s)
 }
 
 func (a *Analyzer) partLacksNul(e ast.Expr, s *scope) bool {

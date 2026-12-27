@@ -1209,6 +1209,75 @@ lookedatproperties.php:40:95 missing-throws-docblock LookedAtProperties\drainedT
 lookedatproperties.php:41:96 missing-throws-docblock LookedAtProperties\drainedOwn can throw Exception, which it does not declare
 methodguards.php:36:9 non-existent-method method MethodGuards\Service::prepare() does not exist
 methodguards.php:42:13 non-existent-method method MethodGuards\Service::finish() does not exist
+mongoencryption.php:9:71 missing-throws-docblock MongoEncryption\providers can throw MongoDB\Driver\Exception\UnexpectedValueException, which it does not declare
+mongoencryption.php:10:179 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+mongoencryption.php:10:64 missing-throws-docblock MongoEncryption\tls can throw MongoDB\Driver\Exception\UnexpectedValueException, which it does not declare
+mongoencryption.php:11:169 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+mongoencryption.php:11:68 missing-throws-docblock MongoEncryption\created can throw MongoDB\Driver\Exception\UnexpectedValueException, which it does not declare
+mongoencryption.php:11:68 missing-throws-docblock MongoEncryption\created can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongoencryption.php:11:68 missing-throws-docblock MongoEncryption\created can throw MongoDB\Driver\Exception\RuntimeException, which it does not declare
+mongoencryption.php:12:173 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+mongoencryption.php:12:69 missing-throws-docblock MongoEncryption\expiring can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongoencryption.php:12:69 missing-throws-docblock MongoEncryption\expiring can throw MongoDB\Driver\Exception\RuntimeException, which it does not declare
+mongoencryption.php:13:104 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+mongoencryption.php:13:60 missing-throws-docblock MongoEncryption\masterKey can throw MongoDB\Driver\Exception\UnexpectedValueException, which it does not declare
+mongoencryption.php:13:60 missing-throws-docblock MongoEncryption\masterKey can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongoencryption.php:13:60 missing-throws-docblock MongoEncryption\masterKey can throw MongoDB\Driver\Exception\RuntimeException, which it does not declare
+mongoencryption.php:14:105 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+mongoencryption.php:14:59 missing-throws-docblock MongoEncryption\altNames can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongoencryption.php:14:59 missing-throws-docblock MongoEncryption\altNames can throw MongoDB\Driver\Exception\RuntimeException, which it does not declare
+mongoencryption.php:15:69 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+mongoencryption.php:15:56 missing-throws-docblock MongoEncryption\value can throw MongoDB\Driver\Exception\UnexpectedValueException, which it does not declare
+mongoencryption.php:15:56 missing-throws-docblock MongoEncryption\value can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongoencryption.php:15:56 missing-throws-docblock MongoEncryption\value can throw MongoDB\Driver\Exception\RuntimeException, which it does not declare
+mongoencryption.php:16:55 missing-throws-docblock MongoEncryption\text can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongoencryption.php:16:55 missing-throws-docblock MongoEncryption\text can throw MongoDB\Driver\Exception\RuntimeException, which it does not declare
+mongoencryption.php:17:102 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+mongoencryption.php:17:60 missing-throws-docblock MongoEncryption\rangeFrom can throw MongoDB\Driver\Exception\UnexpectedValueException, which it does not declare
+mongoencryption.php:17:60 missing-throws-docblock MongoEncryption\rangeFrom can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongoencryption.php:17:60 missing-throws-docblock MongoEncryption\rangeFrom can throw MongoDB\Driver\Exception\RuntimeException, which it does not declare
+mongoencryption.php:18:111 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+mongoencryption.php:18:58 missing-throws-docblock MongoEncryption\rangeTo can throw MongoDB\Driver\Exception\UnexpectedValueException, which it does not declare
+mongoencryption.php:18:58 missing-throws-docblock MongoEncryption\rangeTo can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongoencryption.php:18:58 missing-throws-docblock MongoEncryption\rangeTo can throw MongoDB\Driver\Exception\RuntimeException, which it does not declare
+mongoencryption.php:19:126 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+mongoencryption.php:19:60 missing-throws-docblock MongoEncryption\rangeName can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongoencryption.php:19:60 missing-throws-docblock MongoEncryption\rangeName can throw MongoDB\Driver\Exception\RuntimeException, which it does not declare
+mongoencryption.php:21:67 missing-throws-docblock MongoEncryption\rangeOfInts can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongoencryption.php:21:67 missing-throws-docblock MongoEncryption\rangeOfInts can throw MongoDB\Driver\Exception\RuntimeException, which it does not declare
+mongoencryption.php:23:66 missing-throws-docblock MongoEncryption\rangeOfAny can throw MongoDB\Driver\Exception\UnexpectedValueException, which it does not declare
+mongoencryption.php:23:66 missing-throws-docblock MongoEncryption\rangeOfAny can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongoencryption.php:23:66 missing-throws-docblock MongoEncryption\rangeOfAny can throw MongoDB\Driver\Exception\RuntimeException, which it does not declare
+mongoencryption.php:24:84 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+mongoencryption.php:24:61 missing-throws-docblock MongoEncryption\expression can throw MongoDB\Driver\Exception\UnexpectedValueException, which it does not declare
+mongoencryption.php:24:61 missing-throws-docblock MongoEncryption\expression can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongoencryption.php:24:61 missing-throws-docblock MongoEncryption\expression can throw MongoDB\Driver\Exception\RuntimeException, which it does not declare
+mongoencryption.php:25:80 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+mongoencryption.php:25:57 missing-throws-docblock MongoEncryption\filter can throw MongoDB\Driver\Exception\UnexpectedValueException, which it does not declare
+mongoencryption.php:25:57 missing-throws-docblock MongoEncryption\filter can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongoencryption.php:25:57 missing-throws-docblock MongoEncryption\filter can throw MongoDB\Driver\Exception\RuntimeException, which it does not declare
+mongoencryption.php:26:124 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+mongoencryption.php:26:60 missing-throws-docblock MongoEncryption\rewrapped can throw MongoDB\Driver\Exception\UnexpectedValueException, which it does not declare
+mongoencryption.php:26:60 missing-throws-docblock MongoEncryption\rewrapped can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongoencryption.php:26:60 missing-throws-docblock MongoEncryption\rewrapped can throw MongoDB\Driver\Exception\RuntimeException, which it does not declare
+mongoencryption.php:27:106 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+mongoencryption.php:27:46 missing-throws-docblock MongoEncryption\schema can throw MongoDB\Driver\Exception\UnexpectedValueException, which it does not declare
+mongoencryption.php:27:46 missing-throws-docblock MongoEncryption\schema can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongoencryption.php:27:46 missing-throws-docblock MongoEncryption\schema can throw MongoDB\Driver\Exception\RuntimeException, which it does not declare
+mongoencryption.php:28:125 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+mongoencryption.php:28:46 missing-throws-docblock MongoEncryption\fields can throw MongoDB\Driver\Exception\UnexpectedValueException, which it does not declare
+mongoencryption.php:28:46 missing-throws-docblock MongoEncryption\fields can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongoencryption.php:28:46 missing-throws-docblock MongoEncryption\fields can throw MongoDB\Driver\Exception\RuntimeException, which it does not declare
+mongoencryption.php:29:108 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+mongoencryption.php:29:45 missing-throws-docblock MongoEncryption\extra can throw MongoDB\Driver\Exception\UnexpectedValueException, which it does not declare
+mongoencryption.php:29:45 missing-throws-docblock MongoEncryption\extra can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongoencryption.php:29:45 missing-throws-docblock MongoEncryption\extra can throw MongoDB\Driver\Exception\RuntimeException, which it does not declare
+mongoencryption.php:30:68 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+mongoencryption.php:30:98 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+mongoencryption.php:30:45 missing-throws-docblock MongoEncryption\named can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongoencryption.php:30:45 missing-throws-docblock MongoEncryption\named can throw MongoDB\Driver\Exception\RuntimeException, which it does not declare
+mongoencryption.php:31:38 missing-throws-docblock MongoEncryption\literal can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare
+mongoencryption.php:31:38 missing-throws-docblock MongoEncryption\literal can throw MongoDB\Driver\Exception\RuntimeException, which it does not declare
 mongokeys.php:17:54 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
 mongokeys.php:17:43 missing-throws-docblock MongoKeys\keyed can throw MongoDB\Driver\Exception\UnexpectedValueException, which it does not declare
 mongokeys.php:17:43 missing-throws-docblock MongoKeys\keyed can throw MongoDB\Driver\Exception\InvalidArgumentException, which it does not declare

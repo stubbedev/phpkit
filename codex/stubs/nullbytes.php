@@ -967,6 +967,24 @@ class BulkWriteCommand
     public function updateOne($namespace, array $filter, array $update, $options) {}
 }
 
+class ClientEncryption
+{
+    /** @param array{kmsProviders?: array, tlsOptions?: array} $options */
+    public function __construct($options) {}
+
+    /** @param array{masterKey?: array} $options */
+    public function createDataKey($kmsProvider, $options) {}
+
+    /** @param array{rangeOpts?: array{max?: array, min?: array}} $options */
+    public function encrypt(array $value, $options) {}
+
+    /** @param array{rangeOpts?: array{max?: array, min?: array}} $options */
+    public function encryptExpression(array $expr, $options) {}
+
+    /** @param array{masterKey?: array} $options */
+    public function rewrapManyDataKey(array $filter, $options) {}
+}
+
 class Command
 {
     public function __construct(array $document, $commandOptions) {}
@@ -974,7 +992,11 @@ class Command
 
 class Manager
 {
+    /** @param array{autoEncryption?: array{encryptedFieldsMap?: array, extraOptions?: array, kmsProviders?: array, schemaMap?: array, tlsOptions?: array}} $driverOptions */
     public function __construct($uri, array $uriOptions, $driverOptions) {}
+
+    /** @param array{kmsProviders?: array, tlsOptions?: array} $options */
+    public function createClientEncryption($options) {}
 }
 
 class Query

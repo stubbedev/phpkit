@@ -1289,3 +1289,39 @@ function memory() {}
 /** @return array|null */
 function waiting() {}
 }
+
+namespace MongoDB\Driver {
+
+class ClientEncryption
+{
+    /** @throws \MongoDB\Driver\Exception\InvalidArgumentException|\MongoDB\Driver\Exception\RuntimeException */
+    public function addKeyAltName() {}
+
+    /** @throws \MongoDB\Driver\Exception\InvalidArgumentException|\MongoDB\Driver\Exception\RuntimeException */
+    public function createDataKey() {}
+
+    /** @throws \MongoDB\Driver\Exception\InvalidArgumentException|\MongoDB\Driver\Exception\RuntimeException */
+    public function deleteKey() {}
+
+    /** @throws \MongoDB\Driver\Exception\InvalidArgumentException|\MongoDB\Driver\Exception\RuntimeException */
+    public function encrypt() {}
+
+    /** @throws \MongoDB\Driver\Exception\InvalidArgumentException|\MongoDB\Driver\Exception\RuntimeException */
+    public function encryptExpression() {}
+
+    /** @throws \MongoDB\Driver\Exception\InvalidArgumentException|\MongoDB\Driver\Exception\RuntimeException */
+    public function getKey() {}
+
+    /** @throws \MongoDB\Driver\Exception\InvalidArgumentException|\MongoDB\Driver\Exception\RuntimeException */
+    public function getKeyByAltName() {}
+
+    /** @throws \MongoDB\Driver\Exception\InvalidArgumentException|\MongoDB\Driver\Exception\RuntimeException */
+    public function getKeys() {}
+
+    /** @throws \MongoDB\Driver\Exception\InvalidArgumentException|\MongoDB\Driver\Exception\RuntimeException */
+    public function removeKeyAltName() {}
+
+    /** @throws \MongoDB\Driver\Exception\InvalidArgumentException|\MongoDB\Driver\Exception\RuntimeException */
+    public function rewrapManyDataKey() {}
+}
+}
