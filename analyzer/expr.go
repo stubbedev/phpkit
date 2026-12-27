@@ -925,6 +925,7 @@ func (a *Analyzer) assignTarget(target ast.Expr, value valued, s *scope) {
 	}
 	a.dynamicNames(target)
 	if s.references.live() > 0 {
+		a.unmakeWritten(target, s)
 		if s.references.inDoubt() {
 			a.targetWritten(target, s)
 		}

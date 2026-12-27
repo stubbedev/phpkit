@@ -181,3 +181,78 @@ function heldOnTheWay(array $rows, string $key): array
 
     return [$row, $some];
 }
+
+/** @param 'a'|'z' $key */
+function writtenDirectly(Counts $counts, string $key): array
+{
+    $some = &$counts->counts[$key];
+    $counts->counts[$key] = 2;
+
+    return [$counts->counts, $some];
+}
+
+/**
+ * @param array<string, int> $items
+ * @param 'a'|'z' $key
+ */
+function writtenToAnotherKey(array $items, string $key): array
+{
+    $some = &$items[$key];
+    $key = 'other';
+    $items[$key] = 2;
+
+    return [$items, $some];
+}
+
+/** @return array{int, int, int} */
+function writtenForAll(Counts $counts, bool $refers): array
+{
+    $surely = &$counts->counts['a'];
+    $maybe = 0;
+    if ($refers) {
+        $maybe = &$counts->counts['a'];
+    }
+    $counts->counts['a'] = 1;
+
+    return [$counts->counts['a'], $surely, $maybe];
+}
+
+/** @return array{int, int|null} */
+function nullOfItsOwn(Counts $counts, bool $refers): array
+{
+    $surely = &$counts->counts['a'];
+    $maybe = null;
+    if ($refers) {
+        $maybe = &$counts->counts['a'];
+    }
+    $counts->counts['a'] = 1;
+
+    return [$surely, $maybe];
+}
+
+/** @return array{int|null, int|null} */
+function nullWrittenMeanwhile(Counts $counts, bool $refers): array
+{
+    $surely = &$counts->counts['a'];
+    $maybe = 0;
+    if ($refers) {
+        $maybe = &$counts->counts['a'];
+    }
+    $maybe = null;
+    $counts->counts['a'] = 1;
+
+    return [$surely, $maybe];
+}
+
+/** @return array{int|null, int|null} */
+function nullWrittenAtOnce(Counts $counts, bool $refers): array
+{
+    $surely = &$counts->counts['a'];
+    $maybe = 0;
+    if ($refers) {
+        $maybe = &$counts->counts['a'];
+    }
+    $counts->counts['a'] = [$maybe = null, 1][1];
+
+    return [$surely, $maybe];
+}

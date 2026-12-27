@@ -23,6 +23,8 @@ type slot struct {
 	keys     []types.Type
 }
 
+// slotReference is a variable that refers to a slot. It is nulled when null is only
+// among what the variable holds because a reference made the slot with it.
 type slotReference struct {
 	name string
 	slot
@@ -38,6 +40,7 @@ type slotReference struct {
 	maybe    bool
 	moved    bool
 	dropped  bool
+	nulled   bool
 }
 
 func (x slot) equal(y slot) bool {
@@ -329,17 +332,25 @@ func (a *Analyzer) refer(slots []slotReference, s *scope) {
 			held, _ = s.get(r.name)
 		}
 		r.written = held.valued
+		s.noteTouched((*scope).pendChanged)
+		made, untouched := s.untouchedSlot()
 		var before valued
 		if found == present {
 			a.fill(r, r.written, s)
+			r.nulled = untouched && s.references.at(int(made.by)-1).equal(r.slot)
 		} else {
 			before = a.makeSlot(r, s)
+			r.nulled = true
 		}
 		if r.path != token.TextNone && len(r.beyond) == 0 && !r.maybe {
 			s.narrowPath(r.path, r.written)
 		}
-		if at := a.register(r, s); found != present && at != missing && !r.maybe {
-			s.noteTouched((*scope).pendChanged)
+		at := a.register(r, s)
+		s.noteTouched((*scope).pendChanged)
+		switch {
+		case found == present && untouched:
+			s.made = made
+		case found != present && at != missing && !r.maybe:
 			s.noteMade(at, before)
 		}
 	}
@@ -350,7 +361,6 @@ func (a *Analyzer) refer(slots []slotReference, s *scope) {
 // the references only those to what holds it are to be followed.
 func (a *Analyzer) makeSlot(r slotReference, s *scope) valued {
 	before, _ := a.slotContainer(r.slot, s)
-	s.noteTouched((*scope).pendChanged)
 	a.store(r, r.written, s)
 	s.noteHolder(r.base())
 	if s.references.live() == 0 {
@@ -374,15 +384,50 @@ func (s *scope) noteMade(at int, before valued) {
 }
 
 // unmake takes the slot a reference made out of what holds it, if nothing else was
-// written there since, and tells what is left.
-func (s *scope) unmake(at int) (before valued, ok bool) {
+// written there since, and tells what is left. The null it was made with goes from
+// the variables that refer to it.
+func (a *Analyzer) unmake(at int, s *scope) (before valued, ok bool) {
 	made, ok := s.untouchedSlot()
 	if !ok || made.by != int32(at)+1 {
 		return valued{}, false
 	}
+	maker := *s.references.at(at)
 	s.vars.edit(made.holder).valued = made.before
-	s.noteHolder(s.references.at(at).base())
+	s.noteHolder(maker.base())
+	if left := a.slotValue(maker.slot, s); a.holdsNull(left.typ) {
+		return made.before, true
+	}
+	innermost, within := missing, 0
+	s.eachSlot(maker.slot, func(place, depth int) { innermost, within = place, depth })
+	for i := range s.references.exactly(innermost, within) {
+		r := s.references.at(int(i))
+		held, ok := s.get(r.name)
+		if r.dropped || !r.nulled || !ok || held.valued != r.written {
+			continue
+		}
+		if left := a.withoutNull(held.valued); !left.typ.IsNil() {
+			s.assignCell(r.name, left)
+			s.ownReferences().at(int(i)).written = left
+		}
+	}
 	return made.before, true
+}
+
+// unmakeWritten takes out the slot a reference made when that is what is written
+// next.
+func (a *Analyzer) unmakeWritten(target ast.Expr, s *scope) {
+	if s.made.by == 0 || target.Kind() != ast.KindArrayDimFetch {
+		return
+	}
+	s.noteTouched((*scope).pendChanged)
+	if s.made.by == 0 {
+		return
+	}
+	at := int(s.made.by) - 1
+	r := s.references.at(at)
+	if path, ok := a.pathOf(target); ok && path == r.path && len(r.beyond) == 0 && s.surelyHolds(path) {
+		a.unmake(at, s)
+	}
 }
 
 // untouchedSlot gives the slot a reference made if nothing else was written there
@@ -638,7 +683,8 @@ func (a *Analyzer) syncReferences(s *scope) bool {
 		made := false
 		switch {
 		case held.valued != r.written && (!r.existing || held.bound != boundByForeach):
-			before, made = s.unmake(i)
+			before, made = a.unmake(i, s)
+			r.nulled = r.nulled && !r.maybe
 			a.fill(r, held.valued, s)
 			if s.references.inDoubt() {
 				s.slotWritten(r.slot)
@@ -722,16 +768,30 @@ func (a *Analyzer) noteOwnWrite(name string, s *scope) {
 // slot leaves it as certain as it was.
 func (s *scope) noteReference(at int, r slotReference) {
 	held := s.references.at(at)
-	if held.maybe == r.maybe && held.moved == r.moved && held.written == r.written && held.stored == r.stored {
+	if held.maybe == r.maybe && held.moved == r.moved && held.written == r.written && held.stored == r.stored && held.nulled == r.nulled {
 		return
 	}
 	own := s.ownReferences()
 	held = own.at(at)
-	held.maybe, held.moved, held.written, held.stored = r.maybe, r.moved, r.written, r.stored
+	held.maybe, held.moved, held.written, held.stored, held.nulled = r.maybe, r.moved, r.written, r.stored, r.nulled
 	own.doubted = own.doubted || r.maybe
 	if held.toCertainItem() && held.property.IsNil() {
 		own.variable(s.vars.names.find(held.variable)).items = true
 	}
+}
+
+// nulledAt tells whether a variable holds no null but that of the slot that the
+// reference at a place made, or none where it does not refer to it.
+func (a *Analyzer) nulledAt(at int, name string, s *scope) bool {
+	if at != missing && s.references.at(at).nulled {
+		return true
+	}
+	held, ok := s.get(name)
+	return !ok || !a.holdsNull(held.typ)
+}
+
+func (a *Analyzer) holdsNull(t types.Type) bool {
+	return !t.IsNil() && !types.Equal(a.nonNull(t), t)
 }
 
 func (s *scope) doubtBeneath(variable string) {
@@ -1070,11 +1130,14 @@ func (a *Analyzer) joinReferences(dst, src *scope) {
 		if at != missing && r.from != 0 && src.references.at(at).from == 0 {
 			dst.ownReferences().at(i).from = 0
 		}
+		if r.nulled && !a.nulledAt(at, r.name, src) {
+			dst.ownReferences().at(i).nulled = false
+		}
 	}
 	for _, r := range src.references.all() {
 		if dst.findReference(*r) == missing {
 			added := *r
-			added.maybe = true
+			added.maybe, added.nulled = true, r.nulled && a.nulledAt(missing, r.name, dst)
 			dst.addReference(added)
 		}
 	}

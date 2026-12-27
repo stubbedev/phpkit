@@ -269,9 +269,21 @@ func (t *referenceTable) linkSlot(at, place, depth int) {
 // pendTo makes the references to the slot at a place pending, and not those to
 // what is in it.
 func (t *referenceTable) pendTo(place, depth int) {
-	for at := t.slotted(place); at != noReference && !t.refs[at-1].inside(depth); at = t.refs[at-1].next[slotLink(depth)] {
-		t.pool.visited++
-		t.pending = append(t.pending, at-1)
+	for at := range t.exactly(place, depth) {
+		t.pending = append(t.pending, at)
+	}
+}
+
+// exactly gives the places of the references to the slot at a place, and not of
+// those to what is in it.
+func (t *referenceTable) exactly(place, depth int) iter.Seq[int32] {
+	return func(yield func(int32) bool) {
+		for at := t.slotted(place); at != noReference && !t.refs[at-1].inside(depth); at = t.refs[at-1].next[slotLink(depth)] {
+			t.pool.visited++
+			if !yield(at - 1) {
+				return
+			}
+		}
 	}
 }
 

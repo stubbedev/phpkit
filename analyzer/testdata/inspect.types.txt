@@ -6457,6 +6457,208 @@ convertedproperties.php:38:9 invalid-property-assignment-value property $either 
 182:12 [$row, $some] => array{array{n: int|null, z?: int|null}, int|null}
 182:5 scope $rows: array{a: array{n: int|null, z?: int|null}}, $key: 'n'|'z', $row: array{n: int|null, z?: int|null}, $some: int|null
 182:5 paths $rows['a'][$key]: int|null
+186:26 enforced Counts $counts
+188:14 $counts => Inspect\CreatedItems\Counts
+188:14 $counts->counts => array<'a'|'z', int>
+188:30 $key => 'a'|'z'
+188:14 $counts->counts[$key] => int
+188:5 $some = &$counts->counts[$key] => int
+188:5 scope $counts: Inspect\CreatedItems\Counts, $key: 'a'|'z'
+189:5 $counts => Inspect\CreatedItems\Counts
+189:5 $counts->counts => array<'a'|'z', int>
+189:21 $key => 'a'|'z'
+189:5 $counts->counts[$key] => 2
+189:29 2 => 2
+189:5 $counts->counts[$key] = 2 => 2
+189:5 scope $counts: Inspect\CreatedItems\Counts, $key: 'a'|'z', $some: int|null
+189:5 paths $counts->counts[$key]: int|null, $counts->counts: non-empty-array<'a'|'z', int|null>
+191:13 $counts => Inspect\CreatedItems\Counts
+191:13 $counts->counts => non-empty-array<'a'|'z', int>
+191:30 $some => int
+191:12 [$counts->counts, $some] => array{non-empty-array<'a'|'z', int>, int}
+191:5 scope $counts: Inspect\CreatedItems\Counts, $key: 'a'|'z', $some: int
+191:5 paths $counts->counts[$key]: 2, $counts->counts: non-empty-array<'a'|'z', int>
+200:14 $items => array<string, int>
+200:21 $key => 'a'|'z'
+200:14 $items[$key] => int
+200:5 $some = &$items[$key] => int
+200:5 scope $items: array<string, int>, $key: 'a'|'z'
+201:12 'other' => 'other'
+201:5 $key = 'other' => 'other'
+201:5 scope $items: non-empty-array<string, int|null>, $key: 'a'|'z', $some: int|null
+201:5 paths $items[$key]: int|null
+202:5 $items => non-empty-array<string, int|null>
+202:12 $key => 'other'
+202:20 2 => 2
+202:5 $items[$key] = 2 => 2
+202:5 scope $items: non-empty-array<string, int|null>, $key: 'other', $some: int|null
+204:13 $items => non-empty-array<string, int|null>
+204:21 $some => int|null
+204:12 [$items, $some] => array{non-empty-array<string, int|null>, int|null}
+204:5 scope $items: non-empty-array<string, int|null>, $key: 'other', $some: int|null
+204:5 paths $items[$key]: 2, $items['other']: 2
+208:24 enforced Counts $counts
+208:40 enforced bool $refers
+210:16 $counts => Inspect\CreatedItems\Counts
+210:16 $counts->counts => array<'a'|'z', int>
+210:32 'a' => 'a'
+210:16 $counts->counts['a'] => int
+210:5 $surely = &$counts->counts['a'] => int
+210:5 scope $counts: Inspect\CreatedItems\Counts, $refers: bool
+211:14 0 => 0
+211:5 $maybe = 0 => 0
+211:5 scope $counts: Inspect\CreatedItems\Counts, $refers: bool, $surely: int|null
+211:5 paths $counts->counts['a']: int|null, $counts->counts: non-empty-array<'a'|'z', int|null>
+212:9 $refers => bool
+213:19 $counts => Inspect\CreatedItems\Counts
+213:19 $counts->counts => non-empty-array<'a'|'z', int|null>
+213:35 'a' => 'a'
+213:19 $counts->counts['a'] => int|null
+213:9 $maybe = &$counts->counts['a'] => int|null
+213:9 scope $counts: Inspect\CreatedItems\Counts, $refers: true, $surely: int|null, $maybe: 0
+213:9 paths $counts->counts['a']: int|null, $counts->counts: non-empty-array<'a'|'z', int|null>
+212:18 scope $counts: Inspect\CreatedItems\Counts, $refers: true, $surely: int|null, $maybe: 0
+212:18 paths $counts->counts['a']: int|null, $counts->counts: non-empty-array<'a'|'z', int|null>
+212:5 scope $counts: Inspect\CreatedItems\Counts, $refers: bool, $surely: int|null, $maybe: 0
+212:5 paths $counts->counts['a']: int|null, $counts->counts: non-empty-array<'a'|'z', int|null>
+215:5 $counts => Inspect\CreatedItems\Counts
+215:5 $counts->counts => array<'a'|'z', int>
+215:21 'a' => 'a'
+215:5 $counts->counts['a'] => 1
+215:28 1 => 1
+215:5 $counts->counts['a'] = 1 => 1
+215:5 scope $counts: Inspect\CreatedItems\Counts, $refers: bool, $surely: int|null, $maybe: int|null
+215:5 paths $counts->counts['a']: int|null, $counts->counts: non-empty-array<'a'|'z', int|null>
+217:13 $counts => Inspect\CreatedItems\Counts
+217:13 $counts->counts => non-empty-array<'a'|'z', int>
+217:29 'a' => 'a'
+217:13 $counts->counts['a'] => 1
+217:35 $surely => int
+217:44 $maybe => int
+217:12 [$counts->counts['a'], $surely, $maybe] => array{1, int, int}
+217:5 scope $counts: Inspect\CreatedItems\Counts, $refers: bool, $surely: int, $maybe: int
+217:5 paths $counts->counts['a']: 1, $counts->counts: non-empty-array<'a'|'z', int>
+221:23 enforced Counts $counts
+221:39 enforced bool $refers
+223:16 $counts => Inspect\CreatedItems\Counts
+223:16 $counts->counts => array<'a'|'z', int>
+223:32 'a' => 'a'
+223:16 $counts->counts['a'] => int
+223:5 $surely = &$counts->counts['a'] => int
+223:5 scope $counts: Inspect\CreatedItems\Counts, $refers: bool
+224:14 null => null
+224:5 $maybe = null => null
+224:5 scope $counts: Inspect\CreatedItems\Counts, $refers: bool, $surely: int|null
+224:5 paths $counts->counts['a']: int|null, $counts->counts: non-empty-array<'a'|'z', int|null>
+225:9 $refers => bool
+226:19 $counts => Inspect\CreatedItems\Counts
+226:19 $counts->counts => non-empty-array<'a'|'z', int|null>
+226:35 'a' => 'a'
+226:19 $counts->counts['a'] => int|null
+226:9 $maybe = &$counts->counts['a'] => int|null
+226:9 scope $counts: Inspect\CreatedItems\Counts, $refers: true, $surely: int|null, $maybe: null
+226:9 paths $counts->counts['a']: int|null, $counts->counts: non-empty-array<'a'|'z', int|null>
+225:18 scope $counts: Inspect\CreatedItems\Counts, $refers: true, $surely: int|null, $maybe: null
+225:18 paths $counts->counts['a']: int|null, $counts->counts: non-empty-array<'a'|'z', int|null>
+225:5 scope $counts: Inspect\CreatedItems\Counts, $refers: bool, $surely: int|null, $maybe: null
+225:5 paths $counts->counts['a']: int|null, $counts->counts: non-empty-array<'a'|'z', int|null>
+228:5 $counts => Inspect\CreatedItems\Counts
+228:5 $counts->counts => array<'a'|'z', int>
+228:21 'a' => 'a'
+228:5 $counts->counts['a'] => 1
+228:28 1 => 1
+228:5 $counts->counts['a'] = 1 => 1
+228:5 scope $counts: Inspect\CreatedItems\Counts, $refers: bool, $surely: int|null, $maybe: int|null
+228:5 paths $counts->counts['a']: int|null, $counts->counts: non-empty-array<'a'|'z', int|null>
+230:13 $surely => int
+230:22 $maybe => int|null
+230:12 [$surely, $maybe] => array{int, int|null}
+230:5 scope $counts: Inspect\CreatedItems\Counts, $refers: bool, $surely: int, $maybe: int|null
+230:5 paths $counts->counts['a']: 1, $counts->counts: non-empty-array<'a'|'z', int>
+234:31 enforced Counts $counts
+234:47 enforced bool $refers
+236:16 $counts => Inspect\CreatedItems\Counts
+236:16 $counts->counts => array<'a'|'z', int>
+236:32 'a' => 'a'
+236:16 $counts->counts['a'] => int
+236:5 $surely = &$counts->counts['a'] => int
+236:5 scope $counts: Inspect\CreatedItems\Counts, $refers: bool
+237:14 0 => 0
+237:5 $maybe = 0 => 0
+237:5 scope $counts: Inspect\CreatedItems\Counts, $refers: bool, $surely: int|null
+237:5 paths $counts->counts['a']: int|null, $counts->counts: non-empty-array<'a'|'z', int|null>
+238:9 $refers => bool
+239:19 $counts => Inspect\CreatedItems\Counts
+239:19 $counts->counts => non-empty-array<'a'|'z', int|null>
+239:35 'a' => 'a'
+239:19 $counts->counts['a'] => int|null
+239:9 $maybe = &$counts->counts['a'] => int|null
+239:9 scope $counts: Inspect\CreatedItems\Counts, $refers: true, $surely: int|null, $maybe: 0
+239:9 paths $counts->counts['a']: int|null, $counts->counts: non-empty-array<'a'|'z', int|null>
+238:18 scope $counts: Inspect\CreatedItems\Counts, $refers: true, $surely: int|null, $maybe: 0
+238:18 paths $counts->counts['a']: int|null, $counts->counts: non-empty-array<'a'|'z', int|null>
+238:5 scope $counts: Inspect\CreatedItems\Counts, $refers: bool, $surely: int|null, $maybe: 0
+238:5 paths $counts->counts['a']: int|null, $counts->counts: non-empty-array<'a'|'z', int|null>
+241:14 null => null
+241:5 $maybe = null => null
+241:5 scope $counts: Inspect\CreatedItems\Counts, $refers: bool, $surely: int|null, $maybe: int|null
+241:5 paths $counts->counts['a']: int|null, $counts->counts: non-empty-array<'a'|'z', int|null>
+242:5 $counts => Inspect\CreatedItems\Counts
+242:5 $counts->counts => non-empty-array<'a'|'z', int|null>
+242:21 'a' => 'a'
+242:5 $counts->counts['a'] => 1
+242:28 1 => 1
+242:5 $counts->counts['a'] = 1 => 1
+242:5 scope $counts: Inspect\CreatedItems\Counts, $refers: bool, $surely: int|null, $maybe: null
+242:5 paths $counts->counts: non-empty-array<'a'|'z', int|null>
+244:13 $surely => int|null
+244:22 $maybe => int|null
+244:12 [$surely, $maybe] => array{int|null, int|null}
+244:5 scope $counts: Inspect\CreatedItems\Counts, $refers: bool, $surely: int|null, $maybe: int|null
+244:5 paths $counts->counts['a']: 1, $counts->counts: non-empty-array<'a'|'z', int|null>
+248:28 enforced Counts $counts
+248:44 enforced bool $refers
+250:16 $counts => Inspect\CreatedItems\Counts
+250:16 $counts->counts => array<'a'|'z', int>
+250:32 'a' => 'a'
+250:16 $counts->counts['a'] => int
+250:5 $surely = &$counts->counts['a'] => int
+250:5 scope $counts: Inspect\CreatedItems\Counts, $refers: bool
+251:14 0 => 0
+251:5 $maybe = 0 => 0
+251:5 scope $counts: Inspect\CreatedItems\Counts, $refers: bool, $surely: int|null
+251:5 paths $counts->counts['a']: int|null, $counts->counts: non-empty-array<'a'|'z', int|null>
+252:9 $refers => bool
+253:19 $counts => Inspect\CreatedItems\Counts
+253:19 $counts->counts => non-empty-array<'a'|'z', int|null>
+253:35 'a' => 'a'
+253:19 $counts->counts['a'] => int|null
+253:9 $maybe = &$counts->counts['a'] => int|null
+253:9 scope $counts: Inspect\CreatedItems\Counts, $refers: true, $surely: int|null, $maybe: 0
+253:9 paths $counts->counts['a']: int|null, $counts->counts: non-empty-array<'a'|'z', int|null>
+252:18 scope $counts: Inspect\CreatedItems\Counts, $refers: true, $surely: int|null, $maybe: 0
+252:18 paths $counts->counts['a']: int|null, $counts->counts: non-empty-array<'a'|'z', int|null>
+252:5 scope $counts: Inspect\CreatedItems\Counts, $refers: bool, $surely: int|null, $maybe: 0
+252:5 paths $counts->counts['a']: int|null, $counts->counts: non-empty-array<'a'|'z', int|null>
+255:5 $counts => Inspect\CreatedItems\Counts
+255:5 $counts->counts => non-empty-array<'a'|'z', int|null>
+255:21 'a' => 'a'
+255:5 $counts->counts['a'] => 1
+255:38 null => null
+255:29 $maybe = null => null
+255:44 1 => 1
+255:28 [$maybe = null, 1] => array{null, 1}
+255:47 1 => 1
+255:28 [$maybe = null, 1][1] => 1
+255:28 offset exists [$maybe = null, 1][1]
+255:5 $counts->counts['a'] = [$maybe = null, 1][1] => 1
+255:5 scope $counts: Inspect\CreatedItems\Counts, $refers: bool, $surely: int|null, $maybe: int|null
+255:5 paths $counts->counts['a']: int|null, $counts->counts: non-empty-array<'a'|'z', int|null>
+257:13 $surely => int|null
+257:22 $maybe => int|null
+257:12 [$surely, $maybe] => array{int|null, int|null}
+257:5 scope $counts: Inspect\CreatedItems\Counts, $refers: bool, $surely: int|null, $maybe: int|null
+257:5 paths $counts->counts['a']: 1, $counts->counts: non-empty-array<'a'|'z', int|null>
 createditems.php:9:1 missing-iterable-value-type Inspect\CreatedItems\created return type with no value type in iterable type array
 createditems.php:17:1 missing-iterable-value-type Inspect\CreatedItems\createdOptional return type with no value type in iterable type array
 createditems.php:26:1 missing-iterable-value-type Inspect\CreatedItems\createdWithin return type with no value type in iterable type array
@@ -6472,6 +6674,8 @@ createditems.php:147:5 missing-iterable-value-type Inspect\CreatedItems\Counts::
 createditems.php:155:5 missing-iterable-value-type Inspect\CreatedItems\Counts::written return type with no value type in iterable type array
 createditems.php:165:1 missing-iterable-value-type Inspect\CreatedItems\heldByAnother return type with no value type in iterable type array
 createditems.php:177:1 missing-iterable-value-type Inspect\CreatedItems\heldOnTheWay return type with no value type in iterable type array
+createditems.php:186:1 missing-iterable-value-type Inspect\CreatedItems\writtenDirectly return type with no value type in iterable type array
+createditems.php:198:1 missing-iterable-value-type Inspect\CreatedItems\writtenToAnotherKey return type with no value type in iterable type array
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 7:27 enforced \DateInterval $interval
 9:30 $interval => DateInterval
@@ -23859,28 +24063,28 @@ unresolvedtemplates.php:79:25 unused-expression the result of this expression is
 101:5 scope $relay: Inspect\UnsettledLoops\Relay, $refers: bool, $steps: int, $h: 0, $g: 0, $f: 0, $e: 0, $d: 0, $c: 0, $b: 0, $a: 0
 102:14 0 => 0
 102:5 $maybe = 0 => 0
-102:5 scope $relay: Inspect\UnsettledLoops\Relay, $refers: bool, $steps: int, $h: 0, $g: 0, $f: 0, $e: 0, $d: 0, $c: 0, $b: 0, $a: 0, $surely: float|int|string
-102:5 paths $relay->items['last']: float|int|string, $relay->items: non-empty-array<string, float|int|string>
+102:5 scope $relay: Inspect\UnsettledLoops\Relay, $refers: bool, $steps: int, $h: 0, $g: 0, $f: 0, $e: 0, $d: 0, $c: 0, $b: 0, $a: 0, $surely: float|int|string|null
+102:5 paths $relay->items['last']: float|int|string|null, $relay->items: non-empty-array<string, float|int|string|null>
 103:9 $refers => bool
 104:19 $relay => Inspect\UnsettledLoops\Relay
-104:19 $relay->items => non-empty-array<string, float|int|string>
+104:19 $relay->items => non-empty-array<string, float|int|string|null>
 104:33 'last' => 'last'
-104:19 $relay->items['last'] => float|int|string
-104:9 $maybe = &$relay->items['last'] => float|int|string
-104:9 scope $relay: Inspect\UnsettledLoops\Relay, $refers: true, $steps: int, $h: 0, $g: 0, $f: 0, $e: 0, $d: 0, $c: 0, $b: 0, $a: 0, $surely: float|int|string, $maybe: 0
-104:9 paths $relay->items['last']: float|int|string, $relay->items: non-empty-array<string, float|int|string>
-103:18 scope $relay: Inspect\UnsettledLoops\Relay, $refers: true, $steps: int, $h: 0, $g: 0, $f: 0, $e: 0, $d: 0, $c: 0, $b: 0, $a: 0, $surely: float|int|string, $maybe: 0
-103:18 paths $relay->items['last']: float|int|string, $relay->items: non-empty-array<string, float|int|string>
-103:5 scope $relay: Inspect\UnsettledLoops\Relay, $refers: bool, $steps: int, $h: 0, $g: 0, $f: 0, $e: 0, $d: 0, $c: 0, $b: 0, $a: 0, $surely: float|int|string, $maybe: 0
-103:5 paths $relay->items['last']: float|int|string, $relay->items: non-empty-array<string, float|int|string>
+104:19 $relay->items['last'] => float|int|string|null
+104:9 $maybe = &$relay->items['last'] => float|int|string|null
+104:9 scope $relay: Inspect\UnsettledLoops\Relay, $refers: true, $steps: int, $h: 0, $g: 0, $f: 0, $e: 0, $d: 0, $c: 0, $b: 0, $a: 0, $surely: float|int|string|null, $maybe: 0
+104:9 paths $relay->items['last']: float|int|string|null, $relay->items: non-empty-array<string, float|int|string|null>
+103:18 scope $relay: Inspect\UnsettledLoops\Relay, $refers: true, $steps: int, $h: 0, $g: 0, $f: 0, $e: 0, $d: 0, $c: 0, $b: 0, $a: 0, $surely: float|int|string|null, $maybe: 0
+103:18 paths $relay->items['last']: float|int|string|null, $relay->items: non-empty-array<string, float|int|string|null>
+103:5 scope $relay: Inspect\UnsettledLoops\Relay, $refers: bool, $steps: int, $h: 0, $g: 0, $f: 0, $e: 0, $d: 0, $c: 0, $b: 0, $a: 0, $surely: float|int|string|null, $maybe: 0
+103:5 paths $relay->items['last']: float|int|string|null, $relay->items: non-empty-array<string, float|int|string|null>
 106:5 $relay => Inspect\UnsettledLoops\Relay
-106:5 $relay->items => non-empty-array<string, float|int|string>
+106:5 $relay->items => array<string, float|int|string>
 106:19 'last' => 'last'
 106:5 $relay->items['last'] => 0
 106:29 0 => 0
 106:5 $relay->items['last'] = 0 => 0
-106:5 scope $relay: Inspect\UnsettledLoops\Relay, $refers: bool, $steps: int, $h: 0, $g: 0, $f: 0, $e: 0, $d: 0, $c: 0, $b: 0, $a: 0, $surely: float|int|string, $maybe: float|int|string
-106:5 paths $relay->items['last']: float|int|string, $relay->items: non-empty-array<string, float|int|string>
+106:5 scope $relay: Inspect\UnsettledLoops\Relay, $refers: bool, $steps: int, $h: 0, $g: 0, $f: 0, $e: 0, $d: 0, $c: 0, $b: 0, $a: 0, $surely: float|int|string|null, $maybe: float|int|string|null
+106:5 paths $relay->items['last']: float|int|string|null, $relay->items: non-empty-array<string, float|int|string|null>
 107:12 $steps => int
 107:12 $steps-- => int
 107:23 0 => 0
