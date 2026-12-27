@@ -423,11 +423,14 @@ func intBounds(t types.Type) (types.Range, bool) {
 			out = r
 			continue
 		}
-		out.HasMin = out.HasMin && r.HasMin
-		out.HasMax = out.HasMax && r.HasMax
-		out.Min, out.Max = min(out.Min, r.Min), max(out.Max, r.Max)
+		out = hull(out, r)
 	}
 	return out, !t.IsNil()
+}
+
+// hull gives the smallest range that holds two.
+func hull(x, y types.Range) types.Range {
+	return types.Range{Min: min(x.Min, y.Min), Max: max(x.Max, y.Max), HasMin: x.HasMin && y.HasMin, HasMax: x.HasMax && y.HasMax}
 }
 
 func isBoolean(t types.Type) bool {

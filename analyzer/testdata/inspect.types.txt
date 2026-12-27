@@ -22856,6 +22856,203 @@ untypedreferences.php:19:15 invalid-argument argument $filled of fillTyped expec
 26:27 ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j'] => array{'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j'}
 26:12 besideTheFirst(['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j']) => list<array{string, string}>
 26:5 scope 
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+6:34 enforced int $steps
+8:12 $steps => int
+8:12 $steps-- => int
+8:23 0 => 0
+8:12 $steps-- > 0 => bool
+9:13 $left => int|null
+9:23 null => null
+9:13 $left !== null => bool
+10:13 $left => int
+10:13 $left-- => int
+10:13 scope $left: int, $steps: int
+9:29 scope $left: int, $steps: int
+9:9 scope $left: int|null, $steps: int
+8:26 scope $left: int|null, $steps: int
+8:5 scope $left: int<0, max>|null, $steps: int
+14:12 $left => int|null
+14:5 scope $left: int|null, $steps: int
+19:24 0 => 0
+19:27 10 => 10
+19:12 countedDown(0, 10) => int|null
+19:12 enforced countedDown(0, 10)
+19:5 scope 
+23:32 enforced int $steps
+25:12 $steps => int
+25:12 $steps-- => int
+25:23 0 => 0
+25:12 $steps-- > 0 => bool
+26:13 $left => int|null
+26:23 null => null
+26:13 $left !== null => bool
+27:13 $left => int
+27:13 $left++ => int
+27:13 scope $left: int, $steps: int
+26:29 scope $left: int, $steps: int
+26:9 scope $left: int|null, $steps: int
+25:26 scope $left: int|null, $steps: int
+25:5 scope $left: int<min, 0>|null, $steps: int
+31:12 $left => int|null
+31:5 scope $left: int|null, $steps: int
+36:22 0 => 0
+36:25 10 => 10
+36:12 countedUp(0, 10) => int|null
+36:12 enforced countedUp(0, 10)
+36:5 scope 
+40:39 enforced int $steps
+42:12 $steps => int
+42:12 $steps-- => int
+42:23 0 => 0
+42:12 $steps-- > 0 => bool
+43:20 $left => float|int|string
+43:13 is_int($left) => bool
+43:13 enforced is_int($left)
+44:13 $left => int
+44:13 $left-- => int
+44:13 scope $left: int, $steps: int
+44:13 paths $is_int($left): true
+43:28 scope $left: int, $steps: int
+43:28 paths $is_int($left): true
+43:9 scope $left: float|int|string, $steps: int
+42:26 scope $left: float|int|string, $steps: int
+42:5 scope $left: int<0, max>|string, $steps: int
+48:12 $left => float|int|string
+48:5 scope $left: float|int|string, $steps: int
+53:23 0 => 0
+53:26 10 => 10
+53:12 besideText(0, 10) => int|string
+53:12 enforced besideText(0, 10)
+53:5 scope 
+57:38 enforced int $steps
+59:12 $steps => int
+59:12 $steps-- => int
+59:23 0 => 0
+59:12 $steps-- > 0 => bool
+60:20 $left => float|int|list<string>
+60:13 is_int($left) => bool
+60:13 enforced is_int($left)
+61:13 $left => int
+61:13 $left-- => int
+61:13 scope $left: int, $steps: int
+61:13 paths $is_int($left): true
+60:28 scope $left: int, $steps: int
+60:28 paths $is_int($left): true
+60:9 scope $left: float|int|list<string>, $steps: int
+59:26 scope $left: float|int|list<string>, $steps: int
+59:5 scope $left: int<0, max>|list<string>, $steps: int
+65:12 $left => float|int|list<string>
+65:5 scope $left: float|int|list<string>, $steps: int
+70:23 0 => 0
+70:26 10 => 10
+70:12 besideList(0, 10) => array|int
+70:12 enforced besideList(0, 10)
+70:5 scope 
+74:39 enforced int $steps
+76:12 $steps => int
+76:12 $steps-- => int
+76:23 0 => 0
+76:12 $steps-- > 0 => bool
+77:20 $left => float|int
+77:13 is_int($left) => bool
+77:13 enforced is_int($left)
+78:13 $left => int
+78:13 $left-- => int
+78:13 scope $left: int, $steps: int
+78:13 paths $is_int($left): true
+77:28 scope $left: int, $steps: int
+77:28 paths $is_int($left): true
+77:9 scope $left: float|int, $steps: int
+76:26 scope $left: float|int, $steps: int
+76:5 scope $left: float|int<0, max>, $steps: int
+82:12 $left => float|int
+82:5 scope $left: float|int, $steps: int
+87:24 0 => 0
+87:27 10 => 10
+87:12 besideFloat(0, 10) => float|int
+87:12 enforced besideFloat(0, 10)
+87:5 scope 
+94:31 enforced int $steps
+96:12 $steps => int
+96:12 $steps-- => int
+96:23 0 => 0
+96:12 $steps-- > 0 => bool
+97:9 $left => array{n: int, m: int|null}
+97:15 'n' => 'n'
+97:9 $left['n'] => int
+97:9 offset exists $left['n']
+97:9 $left['n']-- => int
+97:9 scope $left: array{n: int, m: int|null}, $steps: int
+98:13 $left => array{n: int, m: int|null}
+98:19 'm' => 'm'
+98:13 $left['m'] => int|null
+98:13 offset exists $left['m']
+98:28 null => null
+98:13 $left['m'] !== null => bool
+99:13 $left => array{n: int, m: int}
+99:19 'm' => 'm'
+99:13 $left['m'] => int
+99:13 offset exists $left['m']
+99:13 $left['m']++ => int
+99:13 scope $left: array{n: int, m: int}, $steps: int
+99:13 paths $left['n']: int, $left['m']: int
+98:34 scope $left: array{n: int, m: int}, $steps: int
+98:34 paths $left['n']: int, $left['m']: int
+98:9 scope $left: array{n: int, m: int|null}, $steps: int
+98:9 paths $left['n']: int
+96:26 scope $left: array{n: int, m: int|null}, $steps: int
+96:5 scope $left: array{n: int<0, max>, m: int<min, 0>|null}, $steps: int
+103:12 $left => array{n: int, m: int|null}
+103:5 scope $left: array{n: int, m: int|null}, $steps: int
+109:21 'n' => 'n'
+109:28 0 => 0
+109:31 'm' => 'm'
+109:38 0 => 0
+109:20 ['n' => 0, 'm' => 0] => array{n: 0, m: 0}
+109:42 10 => 10
+109:12 inItems(['n' => 0, 'm' => 0], 10) => array{n: int, m: int|null}
+109:5 scope 
+116:32 enforced int $steps
+118:12 $steps => int
+118:12 $steps-- => int
+118:23 0 => 0
+118:12 $steps-- > 0 => bool
+119:18 $left => array<string, int|null>
+120:17 $value => int|null
+120:28 null => null
+120:17 $value !== null => bool
+121:17 $left => non-empty-array<string, int|null>
+121:23 $key => string
+121:31 $value => int
+121:40 1 => 1
+121:31 $value - 1 => int
+121:17 $left[$key] = $value - 1 => int
+121:17 scope $left: non-empty-array<string, int|null>, $steps: int, $key: string, $value: int
+121:17 paths $left[$key]: int|null
+120:34 scope $left: non-empty-array<string, int|null>, $steps: int, $key: string, $value: int
+120:34 paths $left[$key]: int|null
+120:13 scope $left: non-empty-array<string, int|null>, $steps: int, $key: string, $value: int|null
+120:13 paths $left[$key]: int|null
+119:43 scope $left: non-empty-array<string, int|null>, $steps: int, $key: string, $value: int|null
+119:43 paths $left[$key]: int|null
+119:9 scope $left: array<string, int|null>, $steps: int, $key: string?, $value: int|null?
+118:26 scope $left: array<string, int|null>, $steps: int, $key: string?, $value: int|null?
+118:5 scope $left: array<string, int<0, max>|null>, $steps: int
+126:12 $left => array<string, int|null>
+126:5 scope $left: array<string, int|null>, $steps: int, $key: string?, $value: int|null?
+132:22 'n' => 'n'
+132:29 0 => 0
+132:32 'm' => 'm'
+132:39 null => null
+132:21 ['n' => 0, 'm' => null] => array{n: 0, m: null}
+132:46 10 => 10
+132:12 inValues(['n' => 0, 'm' => null], 10) => array<string, int|null>
+132:5 scope 
+widenedints.php:48:5 possibly-invalid-return-statement Inspect\WidenedInts\besideText returns float|int|string, declared int|string
+widenedints.php:57:1 missing-iterable-value-type Inspect\WidenedInts\besideList return type with no value type in iterable type array
+widenedints.php:65:5 possibly-invalid-return-statement Inspect\WidenedInts\besideList returns float|int|list<string>, declared array|int
+widenedints.php:68:1 missing-iterable-value-type Inspect\WidenedInts\besideListByTen return type with no value type in iterable type array
 2:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 7:45 1 => 1
 7:38 scope $this: $this(WrappedIterators\Counts)

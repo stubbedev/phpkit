@@ -768,25 +768,38 @@ func (a *Analyzer) widened(before, after types.Type) types.Type {
 func (a *Analyzer) widenedAtoms(before, after types.Type) types.Type {
 	was, okBefore := intBounds(before)
 	now, okAfter := intBounds(after)
-	if !okBefore || !okAfter {
-		return a.arena.GeneralizeSpecific(a.arena.Map(after, func(atom types.Type) (types.Type, bool) {
-			if atom.KeyBound().IsNil() || a.anyOf(before, func(was types.Type) bool { return types.Equal(was, atom) }) {
-				return types.Type{}, false
-			}
+	if okBefore && okAfter {
+		return a.widenedInts(was, hull(was, now))
+	}
+	return a.arena.GeneralizeSpecific(a.arena.Map(after, func(atom types.Type) (types.Type, bool) {
+		if a.anyOf(before, func(was types.Type) bool { return types.Equal(was, atom) }) {
+			return types.Type{}, false
+		}
+		switch {
+		case isIntRange(atom) && a.anyOf(before, isIntRange):
+			was, _ := intBounds(a.filter(before, isInt))
+			return a.widenedInts(was, atom.Range()), true
+		case !atom.KeyBound().IsNil():
 			return a.arena.Unbounded(atom), true
-		}))
+		}
+		return types.Type{}, false
+	}))
+}
+
+func isIntRange(t types.Type) bool { return t.Kind() == types.KindInt }
+
+// widenedInts lets a range of integers grow without end where it grows past the one before it.
+func (a *Analyzer) widenedInts(was, now types.Range) types.Type {
+	if was.HasMin && now.Min < was.Min {
+		now.HasMin = false
 	}
-	var r types.Range
-	if was.HasMin && now.HasMin && now.Min >= was.Min {
-		r.Min, r.HasMin = was.Min, true
+	if was.HasMax && now.Max > was.Max {
+		now.HasMax = false
 	}
-	if was.HasMax && now.HasMax && now.Max <= was.Max {
-		r.Max, r.HasMax = was.Max, true
-	}
-	if !r.HasMin && !r.HasMax {
+	if !now.HasMin && !now.HasMax {
 		return a.arena.Int()
 	}
-	return a.arena.IntRange(r)
+	return a.arena.IntRange(now)
 }
 
 func (a *Analyzer) leave(s *scope) {
