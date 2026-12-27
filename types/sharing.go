@@ -20,7 +20,7 @@ func (t Type) sharing(from, n int, x Type) int {
 }
 
 func (t Type) searched(from, n int, x Type) int {
-	if !searchedKinds.has(x.Kind()) {
+	if !x.Searched() {
 		return from
 	}
 	for from < n {
@@ -55,6 +55,10 @@ func (t Type) sharingBetween(from, past int, x Type) (int, bool) {
 	held := t.Atom(at).Range()
 	return at, !held.HasMin || !r.HasMax || held.Min <= r.Max
 }
+
+// Searched tells whether t is an integer or a text, which a large union is searched
+// for, so that comparing the two costs less than remembering how it came out.
+func (t Type) Searched() bool { return searchedKinds.has(t.Kind()) }
 
 func holdsAtom(t, atom Type) bool {
 	_, held := sort.Find(t.NumAtoms(), func(i int) int { return Compare(atom, t.Atom(i)) })
