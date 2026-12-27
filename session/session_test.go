@@ -39,6 +39,10 @@ const (
 	untypedFound = "testdata/untyped.txt"
 	untypedAfter = "testdata/untypededited.txt"
 	reachGolden  = "testdata/untypedreach.txt"
+	getters      = "testdata/getters"
+	getterEdits  = "testdata/getteredits"
+	counterFile  = "src/Counter.php"
+	labelFile    = "src/Label.php"
 	bodyEdits    = "testdata/bodies.txt"
 	priceFile    = "src/Price.php"
 	entityFile   = "src/Entity.php"
@@ -241,7 +245,12 @@ func provingConfig() analyzer.Config {
 
 func openUntyped(tb testing.TB, cfg analyzer.Config) (project.Root, *session.Session) {
 	tb.Helper()
-	root := locatedAt(tb, untyped)
+	return openAt(tb, untyped, cfg)
+}
+
+func openAt(tb testing.TB, dir string, cfg analyzer.Config) (project.Root, *session.Session) {
+	tb.Helper()
+	root := locatedAt(tb, dir)
 	s, err := session.Open(root, cfg)
 	if err != nil {
 		tb.Fatal(err)
@@ -342,10 +351,10 @@ func (r *reaching) set(what, path, src string) {
 	r.update(what, func(s *session.Session) (session.Change, error) { return s.Set(path, src) })
 }
 
-func newReaching(tb testing.TB) *reaching {
+func newReaching(tb testing.TB, dir string) *reaching {
 	tb.Helper()
-	root, s := openUntyped(tb, provingConfig())
-	_, whole := openUntyped(tb, provingConfig())
+	root, s := openAt(tb, dir, provingConfig())
+	_, whole := openAt(tb, dir, provingConfig())
 	return &reaching{TB: tb, dir: root.Dir, s: s, whole: whole, kept: map[string]string{}, all: map[string]string{}}
 }
 
@@ -376,7 +385,7 @@ func editsOf(tb testing.TB) []string {
 }
 
 func TestUpdatesNameTheFilesTheyReach(t *testing.T) {
-	r := newReaching(t)
+	r := newReaching(t, untyped)
 	files, edits := r.s.Files(), editsOf(t)
 	analysed(t, r.dir, r.s, files, r.kept)
 	for _, path := range files {
@@ -390,6 +399,23 @@ func TestUpdatesNameTheFilesTheyReach(t *testing.T) {
 		r.set(fmt.Sprintf(lineStep, name, stepAdded), path, seen.Src)
 	}
 	golden.Check(t, reachGolden, strings.Join(r.lines, token.TextNewline))
+}
+
+// A call leaves what is known of a property while all methods it leads to only read.
+func TestAMethodThatComesToWriteReachesItsCallers(t *testing.T) {
+	r := newReaching(t, getters)
+	analysed(t, r.dir, r.s, r.s.Files(), r.kept)
+	caller := filepath.Join(r.dir, labelFile)
+	before := r.kept[caller]
+	src, err := os.ReadFile(filepath.Join(getterEdits, counterFile))
+	if err != nil {
+		t.Fatal(err)
+	}
+	r.set(counterFile, filepath.Join(r.dir, counterFile), string(src))
+	analysed(t, r.dir, r.whole, []string{caller}, r.all)
+	if r.kept[caller] != r.all[caller] || r.kept[caller] == before {
+		t.Errorf(errUnreached, counterFile, labelFile, r.kept[caller], r.all[caller])
+	}
 }
 
 // The proof rules read bodies on their own and forget results after any call that
