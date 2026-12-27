@@ -103,6 +103,7 @@ type Analyzer struct {
 	learned         []fact
 	guards          []guard
 	widenedFrom     []variable
+	unsettled       int
 	listed          factList
 	cascade         cascade
 	declared        []written

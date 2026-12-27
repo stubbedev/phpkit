@@ -368,6 +368,11 @@ func (a *Analyzer) joinSetters(dst, src *scope) []setterPath {
 	return joined
 }
 
+// keepSetters keeps only what the other scope knows of setters as well.
+func (s *scope) keepSetters(other *scope) {
+	s.setters = slices.DeleteFunc(s.setters, func(p setterPath) bool { return !slices.Contains(other.setters, p) })
+}
+
 func sameSetters(x, y []setterPath) bool {
 	return len(x) == len(y) && !slices.ContainsFunc(x, func(p setterPath) bool { return !slices.Contains(y, p) })
 }

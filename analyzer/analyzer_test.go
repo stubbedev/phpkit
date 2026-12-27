@@ -70,6 +70,7 @@ const (
 	baselineGolden     = "baseline.txt"
 	nativesProject     = "natives"
 	inspectProject     = "inspect"
+	unsettledFile      = "unsettledloops.php"
 	inspectGolden      = "inspect.types.txt"
 	readBeforeProject  = "readbefore"
 	readBeforeRules    = psalmRules + codeSeparator + proofRules
@@ -90,6 +91,7 @@ const (
 	partialProject     = "partial"
 	partialSkipped     = "skipped.php"
 	errListedTwice     = "%s is listed twice"
+	errUnsettled       = "%s: loops go past their last round: %t, want %t"
 	errMismatch        = "output differs from %s:\n got:\n%s\nwant:\n%s"
 	errUnknownCode     = "unknown code %q in %s"
 	errUnknownFeatures = "unknown features %q in %s"
@@ -182,6 +184,9 @@ func TestAnalyzer(t *testing.T) {
 			}
 			out := strings.NewReplacer(paths...).Replace(strings.Join(issueLines(a, files), token.TextNewline))
 			golden.Check(t, filepath.Join(testdata, c[0]+goldenExt), out)
+			if analyzer.Unsettled(a) > 0 {
+				t.Errorf(errUnsettled, c[0], true, false)
+			}
 		})
 	}
 }
@@ -544,7 +549,11 @@ func inspectLines(t *testing.T, a *analyzer.Analyzer, files []codextest.File, ar
 	t.Helper()
 	var lines []string
 	for _, f := range files {
+		earlier := analyzer.Unsettled(a)
 		result := a.Inspect(f.Input(), arena())
+		if got, want := analyzer.Unsettled(a) > earlier, filepath.Base(f.Path) == unsettledFile; got != want {
+			t.Errorf(errUnsettled, f.Path, got, want)
+		}
 		positions := ast.NewLines(f.Src)
 		for id := range f.Tree.NumNodes() {
 			n := f.Tree.Node(ast.NodeID(id))

@@ -158,7 +158,11 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 			a.widenedFrom = a.widenedFrom[:mark]
 		}
 		final := &a.exits[len(a.exits)-1].final
-		converged := *final || round == maxPasses || a.same(head, next) || !a.rereads.again(reading)
+		settled := *final || a.same(head, next)
+		if round >= maxPasses && !settled {
+			settled = a.generalizeUnsettled(next, head)
+		}
+		converged := settled || !a.rereads.again(reading)
 		if converged && (*final || !a.unrollsInFinalWalk(deferred)) {
 			a.keepHead(reading, next)
 			break
@@ -698,7 +702,7 @@ func (a *Analyzer) same(x, y *scope) bool {
 }
 
 func (a *Analyzer) widen(next, head *scope) {
-	next.setters = slices.DeleteFunc(next.setters, func(p setterPath) bool { return !slices.Contains(head.setters, p) })
+	next.keepSetters(head)
 	for i, v := range next.vars.apart(&head.vars) {
 		switch j := head.find(v.name); {
 		case j >= 0:

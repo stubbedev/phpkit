@@ -150,3 +150,6 @@ func (a *Analyzer) DepthBehind(in Input, others, levels int) int {
 	}
 	return a.arrayDepth(t)
 }
+
+// Unsettled tells how often a loop was not settled by the last of its rounds.
+func Unsettled(a *Analyzer) int { return a.unsettled }

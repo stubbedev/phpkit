@@ -609,7 +609,7 @@ func (a *Analyzer) jumpsBack(body ast.Node, stmts ast.Nodes[ast.Stmt], s *scope)
 		a.flow.returned = a.flow.returned[:returned]
 	}()
 	defer func() { a.keepJumps(reading) }()
-	for round := first; round <= maxPasses && a.rereads.again(reading); round++ {
+	for round := first; a.rereads.again(reading); round++ {
 		pass := a.clone(s)
 		stop := a.perform(pass)
 		a.block(stmts, pass)
@@ -625,13 +625,35 @@ func (a *Analyzer) jumpsBack(body ast.Node, stmts ast.Nodes[ast.Stmt], s *scope)
 				}
 			}
 		}
-		converged := slices.EqualFunc(a.fn.back, back, func(x, y jumped) bool { return x.sameLabel(y) && a.same(x.scope, y.scope) })
+		converged := a.sameJumps(a.fn.back, back)
+		if round >= maxPasses && !converged {
+			back = a.generalizedJumps(back)
+			converged = a.sameJumps(a.fn.back, back)
+		}
 		a.releaseJumps(a.fn.back)
 		a.fn.back = back
 		if converged {
 			return
 		}
 	}
+}
+
+func (a *Analyzer) sameJumps(x, y []jumped) bool {
+	return slices.EqualFunc(x, y, func(x, y jumped) bool { return x.sameLabel(y) && a.same(x.scope, y.scope) })
+}
+
+// generalizedJumps joins each jump with the one to the same label the round before, and
+// keeps those that only that round made.
+func (a *Analyzer) generalizedJumps(back []jumped) []jumped {
+	for _, held := range a.fn.back {
+		if i := slices.IndexFunc(back, held.sameLabel); i >= 0 {
+			a.generalizeUnsettled(back[i].scope, held.scope)
+			continue
+		}
+		back = append(back, jumped{label: held.label, scope: a.clone(held.scope)})
+	}
+	slices.SortFunc(back, func(x, y jumped) int { return strings.Compare(x.label, y.label) })
+	return back
 }
 
 func (j jumped) sameLabel(o jumped) bool { return j.label == o.label }
