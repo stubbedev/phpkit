@@ -495,7 +495,9 @@ fmt.Println(index.Includes(filepath.Join(root, "index.php")))
 - `SupplyClasses(func(name) (path, src, ok))` serves classes no file
   declares, such as generated ones; it is asked again after `Set` or
   `Remove`. A supplied source that does not declare the class, or does not
-  parse, leaves the class not found; `SupplyErrors` says why.
+  parse, leaves the class not found; `SupplyErrors` says why. A supplied
+  class may not bind closures into another class; `SupplyErrors` reports
+  one that does, once it is asked for.
 
 ## Builtins
 
