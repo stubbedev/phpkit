@@ -83,7 +83,7 @@ func (a *Analyzer) provenStep(op token.Kind, operand ast.Expr, held types.Type, 
 
 func isOneLit(t types.Type) bool { return t.Kind() == types.KindIntLit && t.IntValue() == 1 }
 
-func (a *Analyzer) limitedPath(e ast.Expr) (string, bool) {
+func (a *Analyzer) heldName(e ast.Expr) (string, bool) {
 	if v, ok := ast.As[ast.Variable](e); ok {
 		return ast.VariableName(a.src.Text, v), true
 	}
@@ -91,7 +91,7 @@ func (a *Analyzer) limitedPath(e ast.Expr) (string, bool) {
 }
 
 func (a *Analyzer) holdsLimit(limit string, e ast.Expr, s *scope) bool {
-	path, ok := a.limitedPath(e)
+	path, ok := a.heldName(e)
 	return ok && s.findLabelled(limit, path) >= 0
 }
 
@@ -117,7 +117,7 @@ func (a *Analyzer) limitApart(b ast.Binary, s *scope, truthy bool) {
 }
 
 func (a *Analyzer) limitTo(limit string, e ast.Expr, s *scope) {
-	if path, ok := a.limitedPath(e); ok {
+	if path, ok := a.heldName(e); ok {
 		s.narrowPath(a.arena.Text(limit, token.TextVariablePrefix, path), documented(a.arena.True()))
 	}
 }

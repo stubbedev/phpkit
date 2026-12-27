@@ -11,6 +11,8 @@ type valued struct {
 	typ       types.Type
 	native    types.Type
 	overflows overflow
+	// doubted tells that an unknown callee may have replaced the value.
+	doubted bool
 }
 
 func certain(t types.Type) valued { return valued{typ: t, native: t} }
@@ -31,15 +33,15 @@ func (v valued) learned(t types.Type) valued {
 	if v.certain() {
 		native = t
 	}
-	return valued{typ: t, native: native, overflows: v.overflows.of(t, native)}
+	return valued{typ: t, native: native, overflows: v.overflows.of(t, native), doubted: v.doubted}
 }
 
 func (v valued) each(derive func(types.Type) types.Type) valued {
 	t := derive(v.typ)
 	if v.certain() {
-		return certain(t).overflowing(v.overflows)
+		return certain(t).overflowing(v.overflows).doubting(v.doubted)
 	}
-	return normalized(t, derive(v.native)).overflowing(v.overflows)
+	return normalized(t, derive(v.native)).overflowing(v.overflows).doubting(v.doubted)
 }
 
 func (v valued) overflowing(overflows overflow) valued {
@@ -47,15 +49,20 @@ func (v valued) overflowing(overflows overflow) valued {
 	return v
 }
 
+func (v valued) doubting(doubted bool) valued {
+	v.doubted = doubted
+	return v
+}
+
 func (v valued) with(other valued, combine func(x, y types.Type) types.Type) valued {
-	t, overflows := combine(v.typ, other.typ), v.overflows|other.overflows
+	t, overflows, doubted := combine(v.typ, other.typ), v.overflows|other.overflows, v.doubted || other.doubted
 	switch {
 	case v.certain() && other.certain():
-		return certain(t).overflowing(overflows)
+		return certain(t).overflowing(overflows).doubting(doubted)
 	case v.native.IsNil() || other.native.IsNil():
-		return documented(t).overflowing(overflows)
+		return documented(t).overflowing(overflows).doubting(doubted)
 	}
-	return normalized(t, combine(v.native, other.native)).overflowing(overflows)
+	return normalized(t, combine(v.native, other.native)).overflowing(overflows).doubting(doubted)
 }
 
 func (a *Analyzer) unionOf(x, y types.Type) types.Type { return a.arena.Union(x, y) }
@@ -106,11 +113,12 @@ type nativeSources struct {
 	declared  uint32
 	known     uint32
 	held      bool
+	doubted   bool
 	overflows overflow
 }
 
 func heldSource(v valued) nativeSources {
-	return nativeSources{native: v.native, held: true, overflows: v.overflows}
+	return nativeSources{native: v.native, held: true, overflows: v.overflows, doubted: v.doubted}
 }
 
 func (n nativeSources) declares(t types.Type) bool {
@@ -132,7 +140,7 @@ func (a *Analyzer) enterSources() nativeSources {
 
 func (a *Analyzer) leaveSources(outer nativeSources) {
 	if a.sourced.held {
-		a.sources.native, a.sources.held, a.sources.overflows = a.sourced.native, true, a.sourced.overflows
+		a.sources.native, a.sources.held, a.sources.overflows, a.sources.doubted = a.sourced.native, true, a.sourced.overflows, a.sourced.doubted
 	}
 	a.sourced, a.sources = a.sources, outer
 }
@@ -265,24 +273,34 @@ func (a *Analyzer) containerForWrite(d ast.ArrayDimFetch, held valued, s *scope)
 func (a *Analyzer) iterateValue(v valued) (valued, valued) {
 	key, value := a.iterate(v.typ)
 	if v.certain() {
-		return certain(key), certain(value).overflowing(v.overflows)
+		return v.given(certain(key), certain(value))
 	}
 	nativeKey, nativeValue := a.iterate(v.native)
-	return normalized(key, nativeKey), normalized(value, nativeValue).overflowing(v.overflows)
+	return v.given(normalized(key, nativeKey), normalized(value, nativeValue))
 }
 
 func (a *Analyzer) itemIteration(shape valued, item types.Type) iteration {
-	key, value := item.Key(), item.Value()
-	if shape.certain() {
-		return iteration{key: certain(key), value: certain(value).overflowing(shape.overflows)}
+	key, value := certain(item.Key()), certain(item.Value())
+	if !shape.certain() {
+		key, value = a.nativeItem(shape.native, item)
 	}
-	if shape.native.Kind() == types.KindShape {
-		if held, ok := a.shapeItem(shape.native, key); ok {
-			return iteration{key: certain(key), value: normalized(value, held).overflowing(shape.overflows)}
+	key, value = shape.given(key, value)
+	return iteration{key: key, value: value}
+}
+
+func (a *Analyzer) nativeItem(native, item types.Type) (key, value valued) {
+	if native.Kind() == types.KindShape {
+		if held, ok := a.shapeItem(native, item.Key()); ok {
+			return certain(item.Key()), normalized(item.Value(), held)
 		}
 	}
-	nativeKey, nativeValue := a.iterate(shape.native)
-	return iteration{key: normalized(key, nativeKey), value: normalized(value, nativeValue).overflowing(shape.overflows)}
+	nativeKey, nativeValue := a.iterate(native)
+	return normalized(item.Key(), nativeKey), normalized(item.Value(), nativeValue)
+}
+
+// given passes on to a key and an item what is known of the value they come from.
+func (v valued) given(key, value valued) (valued, valued) {
+	return key.doubting(v.doubted), value.overflowing(v.overflows).doubting(v.doubted)
 }
 
 func (a *Analyzer) evaluated(e ast.Expr, mark int) valued {
@@ -292,11 +310,11 @@ func (a *Analyzer) evaluated(e ast.Expr, mark int) valued {
 
 func (a *Analyzer) valueOf(e ast.Expr, t types.Type, sources nativeSources, mark int, s *scope) valued {
 	if sources.held {
-		return normalized(t, sources.native).overflowing(sources.overflows)
+		return normalized(t, sources.native).overflowing(sources.overflows).doubting(sources.doubted)
 	}
 	if v, ok := ast.As[ast.Variable](e); ok {
 		if held, ok := s.get(ast.VariableName(a.src.Text, v)); ok {
-			return normalized(t, held.native).overflowing(held.overflows)
+			return normalized(t, held.native).overflowing(held.overflows).doubting(held.doubted)
 		}
 		return certain(t)
 	}

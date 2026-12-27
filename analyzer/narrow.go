@@ -204,10 +204,30 @@ func (a *Analyzer) refined(v valued, r refinement) valued {
 		natively.to = r.native
 	}
 	typedBy := func(t types.Type) types.Type { return a.refinedType(t, r) }
+	if v.doubted && typedBy(v.typ).Kind() == types.KindNever {
+		if a.quiet > 0 || v.typ.Kind() == types.KindNever {
+			return v.each(typedBy)
+		}
+		held, ok := a.heldInstead(v, typedBy)
+		if !ok {
+			return v
+		}
+		v = held
+	}
 	if v.overflows == inRange && natively.to == r.to {
 		return v.each(typedBy)
 	}
 	return a.refinedBy(v, typedBy, func(t types.Type) types.Type { return a.refinedType(t, natively) })
+}
+
+// heldInstead gives what a doubted value may be where what is known of it says that this is
+// not reached: one more of its kind, or else anything, unless that tells nothing.
+func (a *Analyzer) heldInstead(v valued, refined func(types.Type) types.Type) (valued, bool) {
+	if general := v.each(a.arena.GeneralizeLessSpecific); refined(general.typ).Kind() != types.KindNever {
+		return general, true
+	}
+	anything := a.anyWritten().doubting(true)
+	return anything, !isUnknown(refined(anything.typ))
 }
 
 func (a *Analyzer) refinedType(t types.Type, r refinement) types.Type {

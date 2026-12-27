@@ -189,6 +189,7 @@ func (i *inferences) giveBack(spare *Analyzer) {
 }
 
 type inferencesKey struct {
+	strict    Strictness
 	features  Feature
 	extenders int
 	first     *Extender
@@ -202,7 +203,7 @@ func (a *Analyzer) inferences() *inferences {
 		a.inferred.shared = newInferences()
 		return a.inferred.shared
 	}
-	key := inferencesKey{features: a.features, extenders: len(a.extenders)}
+	key := inferencesKey{strict: a.inferredStrictly(), features: a.features, extenders: len(a.extenders)}
 	if key.extenders > 0 {
 		key.first = &a.extenders[0]
 	}
@@ -210,10 +211,16 @@ func (a *Analyzer) inferences() *inferences {
 	return a.inferred.shared
 }
 
-// inferrer makes an analyzer that infers the same whoever asks: it reports
-// nothing and is as strict as can be.
+// inferredStrictly is as strict as can be. Only StrictCallees is left to who asks, as it
+// forgets types in code that is right nearly always.
+func (a *Analyzer) inferredStrictly() Strictness {
+	return everyStrictness&^StrictCallees | a.strict&StrictCallees
+}
+
+// inferrer makes an analyzer that infers the same for all that share inferences. It reports
+// nothing.
 func (a *Analyzer) inferrer() *Analyzer {
-	return New(a.cb, Config{Strict: everyStrictness, Features: a.features, Extenders: a.extenders, Analysed: a.analysed, Load: a.load, Asked: a.asks.tell})
+	return New(a.cb, Config{Strict: a.inferredStrictly(), Features: a.features, Extenders: a.extenders, Analysed: a.analysed, Load: a.load, Asked: a.asks.tell})
 }
 
 // inferring is what an analyzer holds of inferences: those it asks, and what it

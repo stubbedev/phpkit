@@ -17,7 +17,7 @@ const (
 	implicitMixedLevel Level = 10
 )
 
-type Strictness uint8
+type Strictness uint16
 
 const (
 	StrictNulls Strictness = 1 << iota
@@ -31,8 +31,12 @@ const (
 	// written.
 	StrictAliases
 	StrictNativeBranches
+	// StrictCallees forgets what is known of a variable passed to a callee that
+	// nothing is known of. PHPStan and Psalm keep its type; without this, so does
+	// the analyzer, but decides no condition by it.
+	StrictCallees
 
-	everyStrictness = StrictNulls | StrictMixed | StrictImplicitMixed | StrictFloats | StrictMaybes | StrictBuiltins | StrictAliases | StrictNativeBranches
+	everyStrictness = StrictNulls | StrictMixed | StrictImplicitMixed | StrictFloats | StrictMaybes | StrictBuiltins | StrictAliases | StrictNativeBranches | StrictCallees
 )
 
 type Feature uint64

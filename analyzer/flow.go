@@ -19,6 +19,7 @@ type evaluation struct {
 }
 
 type flow struct {
+	doubts       bool
 	evaluated    []evaluation
 	replaced     []replacedValue
 	optional     int
@@ -117,8 +118,14 @@ func (a *Analyzer) settle(e ast.Expr, s *scope) types.Type {
 	a.sources = outer
 	sources := a.takeSourced()
 	v := a.valueOf(e, t, sources, mark, s)
-	t, truth := a.conclude(e, t, mark, s)
+	truth, doubted := undecidable, a.flow.doubts && a.doubtedSince(mark) && a.isDoubted(e, mark, s)
+	if doubted && !isLogical(e) {
+		t = a.unlessDecided(t)
+	} else {
+		t, truth = a.conclude(e, t, mark, s)
+	}
 	v = a.concluded(v, t, truth)
+	v.doubted = v.doubted || doubted && !givesOwn(e)
 	if a.rec != nil && sources.resolved > 0 {
 		a.noteFact(e, factEnforced, factDocumented, sources.declares(a.arena.Unjoined(t)))
 	}

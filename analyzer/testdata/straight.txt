@@ -6,6 +6,10 @@ toplevel `<?php $v0 = 1; /* repeated */` `$v@ = $v~ + 1;` names 1 -
 try `<?php function f(string $s): int { try { /* repeated */ } catch (Exception $e) { return 1; } return 2; }` `$x@ = strlen($s);` names 1 -
 tries `<?php function f(string $s): int { $n = 0; /* repeated */ return $n; }` `try { $s = trim($s); } catch (RuntimeException $e@) { $n = @; }` names 1 names
 closures `<?php function f(int $n): int { /* repeated */ return $n; }` `$f@ = function () use (&$n): void { $n = @; }; $f@();` declared 3 -
+unknowncallees `<?php function f(callable $c, int $n): void { /* repeated */ }` `$v@ = $n; $c($v@); if (is_int($v@)) { $n = @; }` names 1 -
+unknownreferences `<?php function f(callable $c, array $a): array { /* repeated */ return $a; }` `$r@ = &$a['k@']; $r@ = @; $c($r@);` references 1 -
+unknownitems `<?php function f(callable $c, array $a): array { /* repeated */ return $a; }` `$r@ = &$a['k@']; $r@ = @; $c($a['k@']);` references 1 -
+unknowncreates `<?php function f(callable $c): void { /* repeated */ }` `$c($v@['k']); if (isset($v@)) { echo 1; }` names 1 -
 destructuring `<?php /** @param array{int, string} $a */ function f(array $a): void { /* repeated */ }` `[$a@, $b@] = $a;` names 1 -
 offsets `<?php /** @param array<string, int> $a */ function f(array $a): void { /* repeated */ }` `$v@ = $a['k@'];` names 1 -
 parameters `<?php function f(/* repeated */ int $n): int { return $n; }` `int $p@,` declared 1 -

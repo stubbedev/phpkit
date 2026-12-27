@@ -116,7 +116,7 @@ func (a *Analyzer) parentHookCall(c ast.StaticCall, s *scope) (types.Type, bool)
 	if !ok || a.fn.hooked == token.TextNone {
 		return types.Type{}, false
 	}
-	a.args(c.Args(), s)
+	a.argsOf(declared{construct: true}, c.Args(), s)
 	if a.fn.assigns && called.property == a.fn.hooked && token.EqualFoldASCII(called.hook, token.TextHookSet) {
 		s.put(variable{name: referenceWrittenKey + a.fn.hooked, path: true})
 	}

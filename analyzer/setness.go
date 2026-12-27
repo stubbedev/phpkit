@@ -47,6 +47,9 @@ func (a *Analyzer) checkSet(e ast.Expr, check setCheck, s *scope) setness {
 	a.quiet++
 	found := a.setness(e, check, maybeSet, s)
 	a.quiet--
+	if a.flow.doubts && found != maybeSet && a.quietly(e, s).doubted {
+		found = maybeSet
+	}
 	text := func() string { return e.Span().Text(a.src.Text) }
 	switch {
 	case found == alwaysSet:
@@ -205,7 +208,7 @@ func (a *Analyzer) presenceOf(name string, s *scope) presence {
 		return maybePresent
 	case ok && !found.maybe || superglobals[name]:
 		return present
-	case ok || s.extracted() || global:
+	case ok || s.extracted() || global || s.creates():
 		return maybePresent
 	}
 	return absent

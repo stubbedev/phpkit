@@ -109,7 +109,7 @@ func (a *Analyzer) unroll(f ast.Foreach, iterated valued, u unrolling, s *scope)
 	a.rereads.add(reading, u.keys)
 	var body, ends *scope
 	for shape := range iterated.typ.Atoms() {
-		entries, end := a.unrolledShape(f, valued{shape, iterated.native, iterated.overflows}, start)
+		entries, end := a.unrolledShape(f, valued{typ: shape, native: iterated.native, overflows: iterated.overflows, doubted: iterated.doubted}, start)
 		if entries == nil {
 			continue
 		}

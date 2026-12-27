@@ -145,9 +145,7 @@ func (a *Analyzer) withNativeOverflow(v valued) types.Type {
 func (a *Analyzer) refinedBy(v valued, typed, natively func(types.Type) types.Type) valued {
 	t, typedOverflow := a.refinedOverflown(v.typ, v.overflows&overflowsTyped, typed)
 	native, nativeOverflow := a.refinedOverflown(v.native, v.overflows&overflowsNatively, natively)
-	refined := normalized(t, native)
-	refined.overflows = typedOverflow | nativeOverflow
-	return refined
+	return normalized(t, native).overflowing(typedOverflow | nativeOverflow).doubting(v.doubted)
 }
 
 func (a *Analyzer) refinedOverflown(t types.Type, overflows overflow, derive func(types.Type) types.Type) (types.Type, overflow) {

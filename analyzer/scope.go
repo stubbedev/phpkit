@@ -14,6 +14,7 @@ import (
 
 const (
 	extractedKey     = "\\extract\\"
+	createdKey       = "\\created\\"
 	bufferKey        = "\\ob_get_level\\"
 	pathSeparator    = token.TextObjectOperator
 	dimOpen          = string(rune(token.CharLeftBracket))
@@ -473,6 +474,12 @@ func within(rest string) bool {
 func (s *scope) extracted() bool { return s.find(extractedKey) >= 0 }
 
 func (s *scope) extract() { s.put(variable{name: extractedKey, path: true}) }
+
+// creates tells whether an unknown callee was given a variable that was never written, which
+// PHP creates for a parameter by reference.
+func (s *scope) creates() bool { return s.find(createdKey) >= 0 }
+
+func (s *scope) create() { s.put(variable{name: createdKey, path: true}) }
 
 func (s *scope) buffering() (types.Type, bool) {
 	v, ok := s.get(bufferKey)
@@ -1021,6 +1028,7 @@ func (a *Analyzer) joinHeld(joined, own, other *variable) {
 	}
 	joined.partly = own.partly || other.partly || partlyKey(own, other)
 	joined.untracked = own.untracked || other.untracked
+	joined.doubted = own.doubted || other.doubted
 	joined.maybe, joined.by = own.maybe || other.maybe, own.by.joined(other.by)
 	joined.mixed = a.flow.mixed.joined(own.mixed, other.mixed)
 	if !other.passed() {

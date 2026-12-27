@@ -363,7 +363,7 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 		a.compiles(ast.Narrow[ast.Eval](e), a.expr(ast.Narrow[ast.Eval](e).Operand(), s))
 		s.dropPath(bufferKey)
 	case ast.KindExit:
-		a.args(ast.Narrow[ast.Exit](e).Args(), s)
+		a.argsOf(declared{construct: true}, ast.Narrow[ast.Exit](e).Args(), s)
 		return ar.Never()
 	case ast.KindPrint:
 		p := ast.Narrow[ast.Print](e)
@@ -662,7 +662,7 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 	}
 	mark := len(a.flow.evaluated)
 	result := a.binary(compoundOps[op], as.Target(), as.Value(), s)
-	value := normalized(result, a.nativeBinary(compoundOps[op], as.Target(), as.Value(), result, mark))
+	value := normalized(result, a.nativeBinary(compoundOps[op], as.Target(), as.Value(), result, mark)).doubting(a.flow.doubts && a.doubtedSince(mark))
 	if holdsInt(result) {
 		value = value.overflowing(a.operationOverflows(compoundOps[op], a.evaluated(as.Target(), mark), a.evaluated(as.Value(), mark)))
 	}

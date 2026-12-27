@@ -151,7 +151,9 @@ type declared struct {
 	exact    bool
 	// among tells that the receiver may be of another type, or null.
 	among bool
-	ok    bool
+	// construct tells that the language itself takes the arguments, which it does by value.
+	construct bool
+	ok        bool
 }
 
 func methodCalled(kind CallKind, k codex.Class, look codex.Lookup, receiver types.Type, at ast.Span) declared {
@@ -390,6 +392,7 @@ func (a *Analyzer) arguments(list ast.ArgList, s *scope, d declared) []argument 
 	}
 	args := a.argBuf[mark:len(a.argBuf):len(a.argBuf)]
 	a.nullBytesPassed(d, args, s)
+	defer a.unknownWrites(d, args, s)
 	if !lambdas {
 		return args
 	}
@@ -881,9 +884,11 @@ func (a *Analyzer) dropArguments(args []argument) {
 	a.argBuf = a.argBuf[:len(a.argBuf)-len(args)]
 }
 
-func (a *Analyzer) args(list ast.ArgList, s *scope) {
+func (a *Analyzer) args(list ast.ArgList, s *scope) { a.argsOf(declared{}, list, s) }
+
+func (a *Analyzer) argsOf(d declared, list ast.ArgList, s *scope) {
 	if !list.IsNil() {
-		a.dropArguments(a.arguments(list, s, declared{}))
+		a.dropArguments(a.arguments(list, s, d))
 	}
 }
 
@@ -3919,10 +3924,11 @@ func (a *Analyzer) onObjects(object types.Type, nullsafe bool, at ast.Span, x ac
 		a.report(typed(c.possiblyInvalid, at, x.name, x.describing(object)))
 	}
 	if nullsafe && nulls == 0 && others > 0 && invalid.IsNil() && !object.Benevolent() {
-		issue := named(UnnecessaryNullsafe, at, object.String())
-		on, evaluated := a.evaluation(x.object, 0)
-		issue.documented = evaluated && !a.neverNull(on.native)
-		a.report(issue)
+		if on, evaluated := a.evaluation(x.object, 0); !on.doubted {
+			issue := named(UnnecessaryNullsafe, at, object.String())
+			issue.documented = evaluated && !a.neverNull(on.native)
+			a.report(issue)
+		}
 	}
 	switch {
 	case nulls > 0 && nullsafe && x.linked:

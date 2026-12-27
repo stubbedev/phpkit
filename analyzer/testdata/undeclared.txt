@@ -1405,6 +1405,36 @@ shared.php:200:5 unused-pure-result calling read on its own has no effect: it is
 shared.php:203:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
 shared.php:206:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
 shared.php:208:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
+unknowncallees.php:22 $number = $kept => int
+unknowncallees.php:23 $written = $n => int
+unknowncallees.php:24 $given = $held => Undeclared\UnknownCallees\Held
+unknowncallees.php:25 $item = $items['k'] => int
+unknowncallees.php:26 $shared = Held::$shared => int
+unknowncallees.php:27 $unpacked = $spread => array<int<0, max>|string, int>
+unknowncallees.php:35 $items = [] => array{}
+unknowncallees.php:37 $left = $items => array{}
+unknowncallees.php:52 $left = $object->items => mixed
+unknowncallees.php:58 $value = 1 => 1
+unknowncallees.php:66 $count = 0 => 0
+unknowncallees.php:69 $below = $count => int<min, -1>
+unknowncallees.php:72 $i = 0 => 0
+unknowncallees.php:75 $stepped = $count => int<min, 2>
+unknowncallees.php:81 $left = $count => int<min, -1>
+unknowncallees.php:95 $count = -2 => -2
+unknowncallees.php:98 $given = 'text' => 'text'
+unknowncallees.php:97 $result = returned(function (mixed &$given): void {
+    $given = 'text';
+}) => int
+unknowncallees.php:104 $given = [] => array{}
+unknowncallees.php:107 $first = 'text' => 'text'
+unknowncallees.php:111 $value = 'text' => 'text'
+unknowncallees.php:36:15 undefined-array-index offset 'k' does not exist on array{}
+unknowncallees.php:36:28 undefined-variable variable $absent is not defined
+unknowncallees.php:51:15 non-existent-property property object::$items does not exist
+unknowncallees.php:51:15 mixed-array-access offset 0 accessed on mixed
+unknowncallees.php:52:13 non-existent-property property object::$items does not exist
+unknowncallees.php:56:1 missing-return-type Undeclared\UnknownCallees\returned has no return type
+unknowncallees.php:91:12 redundant-condition $calls[$key] !== null is always true
 writes.php:57 $chain = $this->chain() => $this(Undeclared\Writes\FluentChild)
 writes.php:58 $made = self::make() => Undeclared\Writes\FluentChild
 writes.php:59 $made = parent::make() => Undeclared\Writes\FluentChild

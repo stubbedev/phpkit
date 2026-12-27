@@ -28,7 +28,7 @@ func (a *Analyzer) clonedCall(passed ast.ArgList, at ast.Span, s *scope) types.T
 	if passed.RestPlaceholder() {
 		return a.closureFrom(types.CallableOrigin{}, target.params, target.returns)
 	}
-	args := a.arguments(passed, s, declared{})
+	args := a.arguments(passed, s, declared{construct: true})
 	defer a.dropArguments(args)
 	defer a.dropBinds(len(a.keptBinds))
 	a.invoke(target, args, at)

@@ -793,6 +793,9 @@ func (a *Analyzer) sideTruth(e ast.Expr, mark int) decision {
 }
 
 func (a *Analyzer) evaluatedTruth(ev evaluation) decision {
+	if ev.doubted {
+		return undecidable
+	}
 	if ev.truth != undecided {
 		return ev.decision
 	}

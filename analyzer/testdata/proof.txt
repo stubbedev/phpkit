@@ -529,6 +529,7 @@ heldreferences.php:17:70 invalid-return-statement HeldReferences\passedArray ret
 heldreferences.php:18:76 invalid-return-statement HeldReferences\byGlobal returns 'x', declared int
 heldreferences.php:18:39 unread-variable variable $a is never read
 heldreferences.php:19:46 unproven-call nothing shows that callable accepts these arguments
+heldreferences.php:19:54 invalid-return-statement HeldReferences\byParam returns mixed, declared int
 heldreferences.php:22:66 unproven-call nothing shows that callable accepts these arguments
 heldreferences.php:26:35 unused-assignment value assigned to $b[0] is never read
 heldreferences.php:26:1 void-without-effects HeldReferences\writes returns nothing and has no effects
@@ -548,7 +549,7 @@ heldreferences.php:96:5 invalid-return-statement HeldReferences\spoiledWithin re
 heldreferences.php:103:14 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
 heldreferences.php:105:5 invalid-return-statement HeldReferences\unknownGlobal returns mixed, declared int
 heldreferences.php:152:9 unproven-call nothing shows that callable accepts these arguments
-heldreferences.php:153:9 possible-integer-overflow int<0, max> + 1|2 can leave the integer range and become a float
+heldreferences.php:153:9 possible-integer-overflow __benevolent<float|int> + 1|2 can leave the integer range and become a float
 heldreferences.php:169:27 unused-local-parameter HeldReferences\writesNumber never uses its parameter $n
 hiddencallbacks.php:15:59 unproven-call nothing shows that array{HiddenCallbacks\Formatter, 'quoted'} can be called the way array_map calls $callback, which is (callable('a'): string)|null
 hiddencallbacks.php:18:66 unproven-call nothing shows that array{HiddenCallbacks\Formatter, 'quoted'} can be called the way array_map calls $callback, which is (callable('a'): string)|null
@@ -1189,6 +1190,7 @@ passedreferences.php:7:5 kept-reference PassedReferences\Impl::keep keeps a refe
 passedreferences.php:13:5 kept-reference PassedReferences\Sub::keep keeps a reference to its parameter $v, which PassedReferences\Base::keep does not do
 passedreferences.php:19:5 kept-reference PassedReferences\Override::keep keeps a reference to its parameter $v, which PassedReferences\Plain::keep does not do
 passedreferences.php:28:69 unproven-call nothing shows that callable accepts these arguments
+passedreferences.php:28:91 invalid-return-statement PassedReferences\byCallable returns mixed, declared int
 passedreferences.php:33:19 unread-property private property PassedReferences\Holder::$all is never read
 passedreferences.php:50:81 invalid-return-statement PassedReferences\arrayItem returns mixed, declared int
 passedreferences.php:51:72 invalid-return-statement PassedReferences\onward returns mixed, declared int
@@ -1756,6 +1758,17 @@ uninitializedobjects.php:4:62 unproven-call nothing shows that SimpleXMLElement:
 uninitializedobjects.php:6:73 unproven-call nothing shows that SimpleXMLElement::__construct accepts these arguments
 uninitializedobjects.php:7:65 unproven-call nothing shows that simplexml_load_string accepts these arguments
 uninitializedobjects.php:11:70 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+unknowncallees.php:21:5 unproven-call nothing shows that callable accepts these arguments
+unknowncallees.php:28:84 unproven-offset nothing shows that the offset 0 exists on array<int<0, max>|string, mixed>
+unknowncallees.php:36:15 undefined-array-index offset 'k' does not exist on array{}
+unknowncallees.php:36:28 undefined-variable variable $absent is not defined
+unknowncallees.php:36:5 unproven-call nothing shows that callable accepts these arguments
+unknowncallees.php:51:15 non-existent-property property object::$items does not exist
+unknowncallees.php:51:15 mixed-array-access offset 0 accessed on mixed
+unknowncallees.php:51:5 unproven-call nothing shows that callable accepts these arguments
+unknowncallees.php:52:13 non-existent-property property object::$items does not exist
+unknowncallees.php:56:1 missing-return-type Proof\UnknownCallees\returned has no return type
+unknowncallees.php:59:5 unproven-call nothing shows that callable accepts these arguments
 unknownclass.php:6:17 non-existent-class class Not\Known does not exist
 unknownclass.php:8:16 unproven-member nothing shows that a class class-string<Not\Known> names can be created with these arguments
 unknownclass.php:12:5 uncaught-error Error can be thrown here, and nothing catches or declares it

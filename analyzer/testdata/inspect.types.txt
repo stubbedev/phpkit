@@ -10217,7 +10217,8 @@ keywordclasses.php:18:1 missing-iterable-value-type KeywordClasses\kinds return 
 171:48 $swap($seen) => mixed
 171:72 $seen => Inspect\LambdaMade\Held
 171:72 $seen->value => int
-171:62 is_string($seen->value) => false
+171:62 is_string($seen->value) => bool
+171:62 enforced is_string($seen->value)
 171:89 exit() => never
 171:62 is_string($seen->value) or exit() => bool
 171:47 [$swap($seen), is_string($seen->value) or exit()] => array{mixed, bool}
@@ -10341,7 +10342,6 @@ lambdamade.php:158:25 unused-assignment value assigned to $old is never read
 lambdamade.php:159:25 unused-assignment value assigned to $old is never read
 lambdamade.php:169:47 void-result-used the result of swap is used, but it returns void
 lambdamade.php:171:48 possibly-invalid-function-call invoking non-falsy-string, which might not be callable
-lambdamade.php:171:62 impossible-condition is_string($seen->value) is always false
 lambdamade.php:168:25 unread-variable variable $kept is never read
 lambdamade.php:169:25 unread-variable variable $old is never read
 lambdamade.php:171:25 unread-variable variable $old is never read
@@ -22399,6 +22399,674 @@ uniontemplates.php:37:19 unused-local-parameter UnionTemplates\rejected never us
 uniontemplates.php:50:5 unread-variable variable $items is never read
 uniontemplates.php:51:5 unread-variable variable $kinds is never read
 uniontemplates.php:52:5 unread-variable variable $defaulted is never read
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+14:33 enforced mixed &...$given
+16:17 $given => array<int<0, max>|string, mixed>
+16:9 swap(...$given) => void
+16:9 enforced swap(...$given)
+16:9 scope $this: $this(Inspect\UnknownCallees\Swaps), $given: array<int<0, max>|string, mixed>
+19:25 enforced mixed &...$given
+21:17 $given => array<int<0, max>|string, mixed>
+21:9 swap(...$given) => void
+21:9 enforced swap(...$given)
+21:9 scope $this: $this(Inspect\UnknownCallees\Swaps), $given: array<int<0, max>|string, mixed>
+24:33 enforced mixed &...$given
+26:17 $given => array<int<0, max>|string, mixed>
+26:9 swap(...$given) => void
+26:9 enforced swap(...$given)
+26:9 scope $given: array<int<0, max>|string, mixed>
+30:15 enforced mixed &...$given
+32:14 $given => array<int<0, max>|string, mixed>
+33:13 $value => mixed
+33:13 $value instanceof Held => bool
+34:13 $value => Inspect\UnknownCallees\Held
+34:13 $value->value => int|string
+34:29 'text' => 'text'
+34:13 $value->value = 'text' => 'text'
+34:13 scope $given: non-empty-array<__benevolent<int<0, max>|string>, mixed>, $value: Inspect\UnknownCallees\Held
+33:37 scope $given: non-empty-array<__benevolent<int<0, max>|string>, mixed>, $value: Inspect\UnknownCallees\Held
+36:22 'text' => 'text'
+36:13 $value = 'text' => 'text'
+36:13 scope $given: non-empty-array<__benevolent<int<0, max>|string>, mixed>, $value: mixed~Inspect\UnknownCallees\Held
+35:16 scope $given: non-empty-array<__benevolent<int<0, max>|string>, mixed>, $value: mixed~Inspect\UnknownCallees\Held
+33:9 scope $given: non-empty-array<__benevolent<int<0, max>|string>, mixed>, $value: mixed
+32:33 scope $given: non-empty-array<__benevolent<int<0, max>|string>, mixed>, $value: mixed
+32:5 scope $given: array<int<0, max>|string, mixed>
+41:17 enforced string $name
+41:31 enforced int $n
+41:39 enforced Held $held
+43:17 $held => Inspect\UnknownCallees\Held
+43:17 $held->value => int|string
+43:17 enforced $held->value
+43:10 is_int($held->value) => bool
+43:10 enforced is_int($held->value)
+43:9 !is_int($held->value) => bool
+44:9 scope $name: string, $n: int, $held: Inspect\UnknownCallees\Held
+44:9 paths $held->value: string, $is_int($held->value): false
+43:32 scope $name: string, $n: int, $held: Inspect\UnknownCallees\Held
+43:32 paths $held->value: string, $is_int($held->value): false
+43:5 scope $name: string, $n: int, $held: Inspect\UnknownCallees\Held
+46:5 $name => string
+46:11 $n => int
+46:15 $held => Inspect\UnknownCallees\Held
+46:5 $name($n, $held) => mixed
+46:5 scope $name: string, $n: int, $held: Inspect\UnknownCallees\Held
+46:5 paths $held->value: int, $is_int($held->value): true
+47:19 $n => int
+47:9 is_string($n) => bool
+47:9 enforced is_string($n)
+47:36 $held => Inspect\UnknownCallees\Held
+47:36 $held->value => int
+47:26 is_string($held->value) => bool
+47:26 enforced is_string($held->value)
+47:9 is_string($n) && is_string($held->value) => bool
+48:14 __FUNCTION__ => 'Inspect\\UnknownCallees\\byText'
+48:28 "\n" => "\n"
+48:9 scope $name: string, $n: string, $held: Inspect\UnknownCallees\Held
+48:9 paths $held->value: string, $is_int($held->value): true, $is_string($n): true, $is_string($held->value): true
+47:51 scope $name: string, $n: string, $held: Inspect\UnknownCallees\Held
+47:51 paths $held->value: string, $is_int($held->value): true, $is_string($n): true, $is_string($held->value): true
+47:5 scope $name: string, $n: int, $held: Inspect\UnknownCallees\Held
+47:5 paths $held->value: int, $is_int($held->value): true
+52:18 enforced mixed $any
+52:30 enforced int $n
+52:38 enforced Held $held
+54:17 $held => Inspect\UnknownCallees\Held
+54:17 $held->value => int|string
+54:17 enforced $held->value
+54:10 is_int($held->value) => bool
+54:10 enforced is_int($held->value)
+54:9 !is_int($held->value) => bool
+55:9 scope $any: mixed, $n: int, $held: Inspect\UnknownCallees\Held
+55:9 paths $held->value: string, $is_int($held->value): false
+54:32 scope $any: mixed, $n: int, $held: Inspect\UnknownCallees\Held
+54:32 paths $held->value: string, $is_int($held->value): false
+54:5 scope $any: mixed, $n: int, $held: Inspect\UnknownCallees\Held
+57:5 $any => mixed
+57:10 $n => int
+57:14 $held => Inspect\UnknownCallees\Held
+57:5 $any($n, $held) => mixed
+57:5 scope $any: mixed, $n: int, $held: Inspect\UnknownCallees\Held
+57:5 paths $held->value: int, $is_int($held->value): true
+58:19 $n => int
+58:9 is_string($n) => bool
+58:9 enforced is_string($n)
+58:36 $held => Inspect\UnknownCallees\Held
+58:36 $held->value => int
+58:26 is_string($held->value) => bool
+58:26 enforced is_string($held->value)
+58:9 is_string($n) && is_string($held->value) => bool
+59:14 __FUNCTION__ => 'Inspect\\UnknownCallees\\byMixed'
+59:28 "\n" => "\n"
+59:9 scope $any: mixed, $n: string, $held: Inspect\UnknownCallees\Held
+59:9 paths $held->value: string, $is_int($held->value): true, $is_string($n): true, $is_string($held->value): true
+58:51 scope $any: mixed, $n: string, $held: Inspect\UnknownCallees\Held
+58:51 paths $held->value: string, $is_int($held->value): true, $is_string($n): true, $is_string($held->value): true
+58:5 scope $any: mixed, $n: int, $held: Inspect\UnknownCallees\Held
+58:5 paths $held->value: int, $is_int($held->value): true
+63:21 enforced callable $callable
+63:41 enforced int $n
+63:49 enforced Held $held
+65:17 $held => Inspect\UnknownCallees\Held
+65:17 $held->value => int|string
+65:17 enforced $held->value
+65:10 is_int($held->value) => bool
+65:10 enforced is_int($held->value)
+65:9 !is_int($held->value) => bool
+66:9 scope $callable: callable, $n: int, $held: Inspect\UnknownCallees\Held
+66:9 paths $held->value: string, $is_int($held->value): false
+65:32 scope $callable: callable, $n: int, $held: Inspect\UnknownCallees\Held
+65:32 paths $held->value: string, $is_int($held->value): false
+65:5 scope $callable: callable, $n: int, $held: Inspect\UnknownCallees\Held
+68:5 $callable => callable
+68:15 $n => int
+68:19 $held => Inspect\UnknownCallees\Held
+68:5 $callable($n, $held) => mixed
+68:5 scope $callable: callable, $n: int, $held: Inspect\UnknownCallees\Held
+68:5 paths $held->value: int, $is_int($held->value): true
+69:19 $n => int
+69:9 is_string($n) => bool
+69:9 enforced is_string($n)
+69:36 $held => Inspect\UnknownCallees\Held
+69:36 $held->value => int
+69:26 is_string($held->value) => bool
+69:26 enforced is_string($held->value)
+69:9 is_string($n) && is_string($held->value) => bool
+70:14 __FUNCTION__ => 'Inspect\\UnknownCallees\\byCallable'
+70:28 "\n" => "\n"
+70:9 scope $callable: callable, $n: string, $held: Inspect\UnknownCallees\Held
+70:9 paths $held->value: string, $is_int($held->value): true, $is_string($n): true, $is_string($held->value): true
+69:51 scope $callable: callable, $n: string, $held: Inspect\UnknownCallees\Held
+69:51 paths $held->value: string, $is_int($held->value): true, $is_string($n): true, $is_string($held->value): true
+69:5 scope $callable: callable, $n: int, $held: Inspect\UnknownCallees\Held
+69:5 paths $held->value: int, $is_int($held->value): true
+74:20 enforced \Closure $closure
+74:39 enforced int $n
+74:47 enforced Held $held
+76:17 $held => Inspect\UnknownCallees\Held
+76:17 $held->value => int|string
+76:17 enforced $held->value
+76:10 is_int($held->value) => bool
+76:10 enforced is_int($held->value)
+76:9 !is_int($held->value) => bool
+77:9 scope $closure: Closure, $n: int, $held: Inspect\UnknownCallees\Held
+77:9 paths $held->value: string, $is_int($held->value): false
+76:32 scope $closure: Closure, $n: int, $held: Inspect\UnknownCallees\Held
+76:32 paths $held->value: string, $is_int($held->value): false
+76:5 scope $closure: Closure, $n: int, $held: Inspect\UnknownCallees\Held
+79:5 $closure => Closure
+79:14 $n => int
+79:18 $held => Inspect\UnknownCallees\Held
+79:5 $closure($n, $held) => mixed
+79:5 scope $closure: Closure, $n: int, $held: Inspect\UnknownCallees\Held
+79:5 paths $held->value: int, $is_int($held->value): true
+80:19 $n => int
+80:9 is_string($n) => bool
+80:9 enforced is_string($n)
+80:36 $held => Inspect\UnknownCallees\Held
+80:36 $held->value => int
+80:26 is_string($held->value) => bool
+80:26 enforced is_string($held->value)
+80:9 is_string($n) && is_string($held->value) => bool
+81:14 __FUNCTION__ => 'Inspect\\UnknownCallees\\byClosure'
+81:28 "\n" => "\n"
+81:9 scope $closure: Closure, $n: string, $held: Inspect\UnknownCallees\Held
+81:9 paths $held->value: string, $is_int($held->value): true, $is_string($n): true, $is_string($held->value): true
+80:51 scope $closure: Closure, $n: string, $held: Inspect\UnknownCallees\Held
+80:51 paths $held->value: string, $is_int($held->value): true, $is_string($n): true, $is_string($held->value): true
+80:5 scope $closure: Closure, $n: int, $held: Inspect\UnknownCallees\Held
+80:5 paths $held->value: int, $is_int($held->value): true
+86:41 enforced int $n
+86:49 enforced Held $held
+88:17 $held => Inspect\UnknownCallees\Held
+88:17 $held->value => int|string
+88:17 enforced $held->value
+88:10 is_int($held->value) => bool
+88:10 enforced is_int($held->value)
+88:9 !is_int($held->value) => bool
+89:9 scope $closure: Closure(int, Inspect\UnknownCallees\Held): void, $n: int, $held: Inspect\UnknownCallees\Held
+89:9 paths $held->value: string, $is_int($held->value): false
+88:32 scope $closure: Closure(int, Inspect\UnknownCallees\Held): void, $n: int, $held: Inspect\UnknownCallees\Held
+88:32 paths $held->value: string, $is_int($held->value): false
+88:5 scope $closure: Closure(int, Inspect\UnknownCallees\Held): void, $n: int, $held: Inspect\UnknownCallees\Held
+91:5 $closure => Closure(int, Inspect\UnknownCallees\Held): void
+91:14 $n => int
+91:18 $held => Inspect\UnknownCallees\Held
+91:5 $closure($n, $held) => void
+91:5 scope $closure: Closure(int, Inspect\UnknownCallees\Held): void, $n: int, $held: Inspect\UnknownCallees\Held
+91:5 paths $held->value: int, $is_int($held->value): true
+92:19 $n => int
+92:9 is_string($n) => false
+93:14 __FUNCTION__ => 'Inspect\\UnknownCallees\\bySignature'
+93:28 "\n" => "\n"
+93:9 scope $closure: Closure(int, Inspect\UnknownCallees\Held): void, $n: never, $held: Inspect\UnknownCallees\Held
+93:9 paths $held->value: int, $is_int($held->value): true, $is_string($n): true
+92:24 scope $closure: Closure(int, Inspect\UnknownCallees\Held): void, $n: never, $held: Inspect\UnknownCallees\Held
+92:24 paths $held->value: int, $is_int($held->value): true, $is_string($n): true
+92:5 scope $closure: Closure(int, Inspect\UnknownCallees\Held): void, $n: int, $held: Inspect\UnknownCallees\Held
+92:5 paths $held->value: int, $is_int($held->value): true
+97:19 enforced object $object
+97:35 enforced int $n
+97:43 enforced Held $held
+99:17 $held => Inspect\UnknownCallees\Held
+99:17 $held->value => int|string
+99:17 enforced $held->value
+99:10 is_int($held->value) => bool
+99:10 enforced is_int($held->value)
+99:9 !is_int($held->value) => bool
+100:9 scope $object: object, $n: int, $held: Inspect\UnknownCallees\Held
+100:9 paths $held->value: string, $is_int($held->value): false
+99:32 scope $object: object, $n: int, $held: Inspect\UnknownCallees\Held
+99:32 paths $held->value: string, $is_int($held->value): false
+99:5 scope $object: object, $n: int, $held: Inspect\UnknownCallees\Held
+102:5 $object => object
+102:18 $n => int
+102:22 $held => Inspect\UnknownCallees\Held
+102:5 $object->run($n, $held) => mixed
+102:5 scope $object: object, $n: int, $held: Inspect\UnknownCallees\Held
+102:5 paths $held->value: int, $is_int($held->value): true
+103:19 $n => int
+103:9 is_string($n) => bool
+103:9 enforced is_string($n)
+103:36 $held => Inspect\UnknownCallees\Held
+103:36 $held->value => int
+103:26 is_string($held->value) => bool
+103:26 enforced is_string($held->value)
+103:9 is_string($n) && is_string($held->value) => bool
+104:14 __FUNCTION__ => 'Inspect\\UnknownCallees\\byMethod'
+104:28 "\n" => "\n"
+104:9 scope $object: object, $n: string, $held: Inspect\UnknownCallees\Held
+104:9 paths $held->value: string, $is_int($held->value): true, $is_string($n): true, $is_string($held->value): true
+103:51 scope $object: object, $n: string, $held: Inspect\UnknownCallees\Held
+103:51 paths $held->value: string, $is_int($held->value): true, $is_string($n): true, $is_string($held->value): true
+103:5 scope $object: object, $n: int, $held: Inspect\UnknownCallees\Held
+103:5 paths $held->value: int, $is_int($held->value): true
+108:25 enforced object $like
+108:39 enforced int $n
+108:47 enforced Held $held
+110:17 $held => Inspect\UnknownCallees\Held
+110:17 $held->value => int|string
+110:17 enforced $held->value
+110:10 is_int($held->value) => bool
+110:10 enforced is_int($held->value)
+110:9 !is_int($held->value) => bool
+111:9 scope $like: object, $n: int, $held: Inspect\UnknownCallees\Held
+111:9 paths $held->value: string, $is_int($held->value): false
+110:32 scope $like: object, $n: int, $held: Inspect\UnknownCallees\Held
+110:32 paths $held->value: string, $is_int($held->value): false
+110:5 scope $like: object, $n: int, $held: Inspect\UnknownCallees\Held
+113:24 $like => object
+113:31 'make' => 'make'
+113:10 method_exists($like, 'make') => bool
+113:10 enforced method_exists($like, 'make')
+113:9 !method_exists($like, 'make') => bool
+114:9 scope $like: object, $n: int, $held: Inspect\UnknownCallees\Held
+114:9 paths $held->value: int, $is_int($held->value): true
+113:40 scope $like: object, $n: int, $held: Inspect\UnknownCallees\Held
+113:40 paths $held->value: int, $is_int($held->value): true
+113:5 scope $like: object, $n: int, $held: Inspect\UnknownCallees\Held
+113:5 paths $held->value: int, $is_int($held->value): true
+116:5 $like => object
+116:17 $n => int
+116:21 $held => Inspect\UnknownCallees\Held
+116:5 $like::make($n, $held) => mixed
+116:5 scope $like: object, $n: int, $held: Inspect\UnknownCallees\Held
+116:5 paths $held->value: int, $is_int($held->value): true, $like->make\: 
+117:19 $n => int
+117:9 is_string($n) => bool
+117:9 enforced is_string($n)
+117:36 $held => Inspect\UnknownCallees\Held
+117:36 $held->value => int
+117:26 is_string($held->value) => bool
+117:26 enforced is_string($held->value)
+117:9 is_string($n) && is_string($held->value) => bool
+118:14 __FUNCTION__ => 'Inspect\\UnknownCallees\\byStaticMethod'
+118:28 "\n" => "\n"
+118:9 scope $like: object, $n: string, $held: Inspect\UnknownCallees\Held
+118:9 paths $held->value: string, $is_int($held->value): true, $like->make\: , $is_string($n): true, $is_string($held->value): true
+117:51 scope $like: object, $n: string, $held: Inspect\UnknownCallees\Held
+117:51 paths $held->value: string, $is_int($held->value): true, $like->make\: , $is_string($n): true, $is_string($held->value): true
+117:5 scope $like: object, $n: int, $held: Inspect\UnknownCallees\Held
+117:5 paths $held->value: int, $is_int($held->value): true, $like->make\: 
+122:24 enforced object $like
+122:38 enforced int $n
+122:46 enforced Held $held
+124:17 $held => Inspect\UnknownCallees\Held
+124:17 $held->value => int|string
+124:17 enforced $held->value
+124:10 is_int($held->value) => bool
+124:10 enforced is_int($held->value)
+124:9 !is_int($held->value) => bool
+125:9 scope $like: object, $n: int, $held: Inspect\UnknownCallees\Held
+125:9 paths $held->value: string, $is_int($held->value): false
+124:32 scope $like: object, $n: int, $held: Inspect\UnknownCallees\Held
+124:32 paths $held->value: string, $is_int($held->value): false
+124:5 scope $like: object, $n: int, $held: Inspect\UnknownCallees\Held
+128:13 $like => object
+128:19 $n => int
+128:23 $held => Inspect\UnknownCallees\Held
+128:9 new $like($n, $held) => object
+128:9 scope $like: object, $n: int, $held: Inspect\UnknownCallees\Held
+128:9 paths $held->value: int, $is_int($held->value): true
+130:9 scope $like: object, $n: int, $held: Inspect\UnknownCallees\Held
+130:9 paths $held->value: int, $is_int($held->value): true
+127:5 scope $like: object, $n: int, $held: Inspect\UnknownCallees\Held
+127:5 paths $held->value: int, $is_int($held->value): true
+132:19 $n => int
+132:9 is_string($n) => bool
+132:9 enforced is_string($n)
+132:36 $held => Inspect\UnknownCallees\Held
+132:36 $held->value => int
+132:26 is_string($held->value) => bool
+132:26 enforced is_string($held->value)
+132:9 is_string($n) && is_string($held->value) => bool
+133:14 __FUNCTION__ => 'Inspect\\UnknownCallees\\byConstructor'
+133:28 "\n" => "\n"
+133:9 scope $like: object, $n: string, $held: Inspect\UnknownCallees\Held
+133:9 paths $held->value: string, $is_int($held->value): true, $is_string($n): true, $is_string($held->value): true
+132:51 scope $like: object, $n: string, $held: Inspect\UnknownCallees\Held
+132:51 paths $held->value: string, $is_int($held->value): true, $is_string($n): true, $is_string($held->value): true
+132:5 scope $like: object, $n: int, $held: Inspect\UnknownCallees\Held
+132:5 paths $held->value: int, $is_int($held->value): true
+138:16 enforced callable $callable
+138:50 enforced int ...$spread
+140:17 Held::$shared => int|string
+140:17 enforced Held::$shared
+140:10 is_int(Held::$shared) => bool
+140:10 enforced is_int(Held::$shared)
+140:9 !is_int(Held::$shared) => bool
+141:9 scope $callable: callable, $items: array{k: int}, $spread: array<int<0, max>|string, int>
+141:9 paths $Held::$shared: string, $is_int(Held::$shared): false
+140:33 scope $callable: callable, $items: array{k: int}, $spread: array<int<0, max>|string, int>
+140:33 paths $Held::$shared: string, $is_int(Held::$shared): false
+140:5 scope $callable: callable, $items: array{k: int}, $spread: array<int<0, max>|string, int>
+143:5 $callable => callable
+143:15 $items => array{k: int}
+143:22 'k' => 'k'
+143:15 $items['k'] => int
+143:15 offset exists $items['k']
+143:28 Held::$shared => int
+143:46 $spread => array<int<0, max>|string, int>
+143:5 $callable($items['k'], Held::$shared, ...$spread) => mixed
+143:5 scope $callable: callable, $items: array{k: int}, $spread: array<int<0, max>|string, int>
+143:5 paths $Held::$shared: int, $is_int(Held::$shared): true
+144:19 $items => array{k: int}
+144:26 'k' => 'k'
+144:19 $items['k'] => int
+144:19 offset exists $items['k']
+144:9 is_string($items['k']) => bool
+144:9 enforced is_string($items['k'])
+144:45 Held::$shared => int
+144:35 is_string(Held::$shared) => bool
+144:35 enforced is_string(Held::$shared)
+144:9 is_string($items['k']) && is_string(Held::$shared) => bool
+145:14 __FUNCTION__ => 'Inspect\\UnknownCallees\\parts'
+145:28 "\n" => "\n"
+145:9 scope $callable: callable, $items: array{k: int}, $spread: array<int<0, max>|string, int>
+145:9 paths $Held::$shared: string, $is_int(Held::$shared): true, $items['k']: string, $is_string($items['k']): true, $is_string(Held::$shared): true
+144:61 scope $callable: callable, $items: array{k: int}, $spread: array<int<0, max>|string, int>
+144:61 paths $Held::$shared: string, $is_int(Held::$shared): true, $items['k']: string, $is_string($items['k']): true, $is_string(Held::$shared): true
+144:5 scope $callable: callable, $items: array{k: int}, $spread: array<int<0, max>|string, int>
+144:5 paths $Held::$shared: int, $is_int(Held::$shared): true
+147:14 $spread => array<int<0, max>|string, int>
+148:23 $n => int
+148:13 is_string($n) => bool
+148:13 enforced is_string($n)
+149:18 __FUNCTION__ => 'Inspect\\UnknownCallees\\parts'
+149:32 "\n" => "\n"
+149:13 scope $callable: callable, $items: array{k: int}, $spread: non-empty-array<__benevolent<int<0, max>|string>, int>, $n: string
+149:13 paths $Held::$shared: int|string, $is_int(Held::$shared): true, $is_string($n): true
+148:28 scope $callable: callable, $items: array{k: int}, $spread: non-empty-array<__benevolent<int<0, max>|string>, int>, $n: string
+148:28 paths $Held::$shared: int|string, $is_int(Held::$shared): true, $is_string($n): true
+148:9 scope $callable: callable, $items: array{k: int}, $spread: non-empty-array<__benevolent<int<0, max>|string>, int>, $n: int
+148:9 paths $Held::$shared: int|string, $is_int(Held::$shared): true
+147:29 scope $callable: callable, $items: array{k: int}, $spread: non-empty-array<__benevolent<int<0, max>|string>, int>, $n: int
+147:29 paths $Held::$shared: int|string, $is_int(Held::$shared): true
+147:5 scope $callable: callable, $items: array{k: int}, $spread: array<int<0, max>|string, int>
+147:5 paths $Held::$shared: int|string, $is_int(Held::$shared): true
+154:20 enforced callable $callable
+154:40 enforced int $n
+154:48 enforced Held $held
+154:60 enforced int $by
+156:15 $by => int
+156:5 $bound = &$by => int
+156:5 scope $callable: callable, $n: int, $held: Inspect\UnknownCallees\Held, $by: int
+157:5 $callable => callable
+157:15 $n => int
+157:19 $held => Inspect\UnknownCallees\Held
+157:26 $by => int
+157:5 $callable($n, $held, $by) => mixed
+157:5 scope $callable: callable, $n: int, $held: Inspect\UnknownCallees\Held, $by: int, $bound: int
+158:19 $bound => int
+158:9 is_string($bound) => bool
+158:9 enforced is_string($bound)
+159:14 "bound\n" => "bound\n"
+159:9 scope $callable: callable, $n: int, $held: Inspect\UnknownCallees\Held, $by: int, $bound: string
+159:9 paths $is_string($bound): true
+158:28 scope $callable: callable, $n: int, $held: Inspect\UnknownCallees\Held, $by: int, $bound: string
+158:28 paths $is_string($bound): true
+158:5 scope $callable: callable, $n: int, $held: Inspect\UnknownCallees\Held, $by: int, $bound: int
+161:19 $n => int
+161:9 is_string($n) => bool
+161:9 enforced is_string($n)
+162:25 $n => string
+162:14 strtoupper($n) => uppercase-string
+162:30 "\n" => "\n"
+162:9 scope $callable: callable, $n: string, $held: Inspect\UnknownCallees\Held, $by: int, $bound: int|string
+162:9 paths $is_string($bound): bool, $is_string($n): true
+161:24 scope $callable: callable, $n: string, $held: Inspect\UnknownCallees\Held, $by: int, $bound: int|string
+161:24 paths $is_string($bound): bool, $is_string($n): true
+161:5 scope $callable: callable, $n: int, $held: Inspect\UnknownCallees\Held, $by: int, $bound: int|string
+161:5 paths $is_string($bound): bool
+164:17 true => true
+165:19 $n => int|string
+165:9 is_string($n) => bool
+165:9 enforced is_string($n)
+165:26 "match\n" => "match\n"
+166:20 "other\n" => "other\n"
+164:10 match (true) {
+        is_string($n) => "match\n",
+        default => "other\n",
+    } => "match\n"|"other\n"
+164:5 scope $callable: callable, $n: int|string, $held: Inspect\UnknownCallees\Held, $by: int, $bound: int|string
+164:5 paths $is_string($bound): bool, $is_string($n): bool
+168:25 $n => int|string
+168:15 is_string($n) => bool
+168:15 enforced is_string($n)
+168:5 $isText = is_string($n) => bool
+168:5 scope $callable: callable, $n: int|string, $held: Inspect\UnknownCallees\Held, $by: int, $bound: int|string
+168:5 paths $is_string($bound): bool, $is_string($n): bool
+169:9 $isText => bool
+170:14 "kept\n" => "kept\n"
+170:9 scope $callable: callable, $n: string, $held: Inspect\UnknownCallees\Held, $by: int, $bound: int|string, $isText: true
+170:9 paths $is_string($bound): bool, $is_string($n): true
+169:18 scope $callable: callable, $n: string, $held: Inspect\UnknownCallees\Held, $by: int, $bound: int|string, $isText: true
+169:18 paths $is_string($bound): bool, $is_string($n): true
+169:5 scope $callable: callable, $n: int|string, $held: Inspect\UnknownCallees\Held, $by: int, $bound: int|string, $isText: bool
+169:5 paths $is_string($bound): bool, $is_string($n): bool
+172:13 $n => int|string
+172:5 $copy = $n => int|string
+172:5 scope $callable: callable, $n: int|string, $held: Inspect\UnknownCallees\Held, $by: int, $bound: int|string, $isText: bool
+172:5 paths $is_string($bound): bool, $is_string($n): bool
+173:19 $copy => int|string
+173:9 is_string($copy) => bool
+173:9 enforced is_string($copy)
+174:14 "copy\n" => "copy\n"
+174:9 scope $callable: callable, $n: int<min, -1>|int<1, max>|string, $held: Inspect\UnknownCallees\Held, $by: int, $bound: int|string, $isText: bool, $copy: string
+174:9 paths $is_string($bound): bool, $is_string($n): bool, $is_string($copy): true
+173:27 scope $callable: callable, $n: int<min, -1>|int<1, max>|string, $held: Inspect\UnknownCallees\Held, $by: int, $bound: int|string, $isText: bool, $copy: string
+173:27 paths $is_string($bound): bool, $is_string($n): bool, $is_string($copy): true
+173:5 scope $callable: callable, $n: int|string, $held: Inspect\UnknownCallees\Held, $by: int, $bound: int|string, $isText: bool, $copy: int|string
+173:5 paths $is_string($bound): bool, $is_string($n): bool
+176:13 $n => int|string
+177:14 'text' => 'text'
+178:18 "switch\n" => "switch\n"
+178:13 scope $callable: callable, $n: 'text', $held: Inspect\UnknownCallees\Held, $by: int, $bound: int|string, $isText: true, $copy: 'text'
+178:13 paths $is_string($bound): bool, $is_string($n): true, $is_string($copy): bool
+176:5 scope $callable: callable, $n: int|string, $held: Inspect\UnknownCallees\Held, $by: int, $bound: int|string, $isText: bool, $copy: int|string
+176:5 paths $is_string($bound): bool, $is_string($n): bool, $is_string($copy): bool
+180:16 $n => int|string
+180:9 is_int($n) => bool
+180:9 enforced is_int($n)
+181:9 scope $callable: callable, $n: int, $held: Inspect\UnknownCallees\Held, $by: int, $bound: int|string, $isText: false, $copy: int
+181:9 paths $is_string($bound): bool, $is_string($n): false, $is_string($copy): bool, $is_int($n): true
+180:21 scope $callable: callable, $n: int, $held: Inspect\UnknownCallees\Held, $by: int, $bound: int|string, $isText: false, $copy: int
+180:21 paths $is_string($bound): bool, $is_string($n): false, $is_string($copy): bool, $is_int($n): true
+180:5 scope $callable: callable, $n: int|string, $held: Inspect\UnknownCallees\Held, $by: int, $bound: int|string, $isText: bool, $copy: int|string
+180:5 paths $is_string($bound): bool, $is_string($n): bool, $is_string($copy): bool
+183:10 "reached\n" => "reached\n"
+183:5 scope $callable: callable, $n: string, $held: Inspect\UnknownCallees\Held, $by: int, $bound: int|string, $isText: true, $copy: string
+183:5 paths $is_string($bound): bool, $is_string($n): true, $is_string($copy): bool, $is_int($n): false
+184:10 $held => Inspect\UnknownCallees\Held
+184:10 $held?->next => Inspect\UnknownCallees\Held|null
+184:10 enforced $held?->next
+184:27 null => null
+184:10 $held?->next === null => bool
+184:34 "none\n" => "none\n"
+184:45 "some\n" => "some\n"
+184:10 $held?->next === null ? "none\n" : "some\n" => "none\n"|"some\n"
+184:5 scope $callable: callable, $n: string, $held: Inspect\UnknownCallees\Held, $by: int, $bound: int|string, $isText: true, $copy: string
+184:5 paths $is_string($bound): bool, $is_string($n): true, $is_string($copy): bool, $is_int($n): false
+185:10 5 => 5
+185:5 $n = 5 => 5
+185:5 scope $callable: callable, $n: string, $held: Inspect\UnknownCallees\Held, $by: int, $bound: int|string, $isText: true, $copy: string
+185:5 paths $is_string($bound): bool, $is_string($n): true, $is_string($copy): bool, $is_int($n): false
+186:19 $n => 5
+186:9 is_string($n) => false
+187:14 "never\n" => "never\n"
+187:9 scope $callable: callable, $n: never, $held: Inspect\UnknownCallees\Held, $by: int, $bound: int|string, $isText: true, $copy: string
+187:9 paths $is_string($bound): bool, $is_string($n): true, $is_string($copy): bool
+186:24 scope $callable: callable, $n: never, $held: Inspect\UnknownCallees\Held, $by: int, $bound: int|string, $isText: true, $copy: string
+186:24 paths $is_string($bound): bool, $is_string($n): true, $is_string($copy): bool
+186:5 scope $callable: callable, $n: 5, $held: Inspect\UnknownCallees\Held, $by: int, $bound: int|string, $isText: true, $copy: string
+186:5 paths $is_string($bound): bool, $is_string($copy): bool
+191:16 enforced callable $callable
+191:36 enforced int $n
+191:44 enforced Held $held
+193:5 $callable => callable
+193:15 $n => int
+193:19 $held => Inspect\UnknownCallees\Held
+193:5 $callable($n, $held) => mixed
+193:5 scope $callable: callable, $n: int, $held: Inspect\UnknownCallees\Held
+194:16 $n => int
+194:10 isset($n) => bool
+194:9 !isset($n) => bool
+194:5 scope $callable: callable, $n: int, $held: Inspect\UnknownCallees\Held
+197:10 $n => int
+197:16 "coalesced\n" => "coalesced\n"
+197:10 $n ?? "coalesced\n" => "coalesced\n"|int
+197:5 scope $callable: callable, $n: int, $held: Inspect\UnknownCallees\Held
+198:15 $held => Inspect\UnknownCallees\Held
+198:9 empty($held) => bool
+199:14 "empty\n" => "empty\n"
+199:9 scope $callable: callable, $n: int, $held: 0|0.0|''|'0'|array{}|false|null
+198:23 scope $callable: callable, $n: int, $held: 0|0.0|''|'0'|array{}|false|null
+198:5 scope $callable: callable, $n: int, $held: Inspect\UnknownCallees\Held
+201:10 $held => 0|0.0|''|'0'|array{}|Inspect\UnknownCallees\Held|false|null
+201:9 !$held => bool
+202:14 "falsy\n" => "falsy\n"
+202:9 scope $callable: callable, $n: int, $held: 0|0.0|''|'0'|array{}|false|null
+201:17 scope $callable: callable, $n: int, $held: 0|0.0|''|'0'|array{}|false|null
+201:5 scope $callable: callable, $n: int, $held: 0|0.0|''|'0'|array{}|Inspect\UnknownCallees\Held|false|null
+204:10 $held => 0|0.0|''|'0'|array{}|Inspect\UnknownCallees\Held|false|null
+204:10 $held instanceof Held => bool
+204:9 !$held instanceof Held => bool
+205:14 "no object\n" => "no object\n"
+205:9 scope $callable: callable, $n: int, $held: 0|0.0|''|'0'|array{}|false|null
+204:33 scope $callable: callable, $n: int, $held: 0|0.0|''|'0'|array{}|false|null
+204:5 scope $callable: callable, $n: int, $held: 0|0.0|''|'0'|array{}|Inspect\UnknownCallees\Held|false|null
+209:18 enforced callable $callable
+209:38 enforced bool $calls
+211:9 $calls => bool
+212:9 $callable => callable
+212:19 $absent => mixed
+212:27 'k' => 'k'
+212:19 $absent['k'] => mixed
+212:33 $other => mixed
+212:9 $callable($absent['k'], $other) => mixed
+212:9 scope $callable: callable, $calls: true
+211:17 scope $callable: callable, $calls: true
+211:5 scope $callable: callable, $calls: bool
+214:15 $absent => mixed
+214:9 isset($absent) => bool
+215:14 "items\n" => "items\n"
+215:9 scope $callable: callable, $calls: bool, $absent: nonnull
+214:25 scope $callable: callable, $calls: bool, $absent: nonnull
+214:5 scope $callable: callable, $calls: bool
+217:10 $other => mixed
+217:20 'other' => 'other'
+217:10 $other ?? 'other' => nonnull
+217:29 "\n" => "\n"
+217:5 scope $callable: callable, $calls: bool, $absent: nonnull?
+220:9 __NAMESPACE__ => 'Inspect\\UnknownCallees'
+220:25 '\swap' => '\\swap'
+220:9 __NAMESPACE__ . '\swap' => 'Inspect\\UnknownCallees\\swap'
+220:1 $swap = __NAMESPACE__ . '\swap' => 'Inspect\\UnknownCallees\\swap'
+220:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+221:8 $swap => 'Inspect\\UnknownCallees\\swap'
+221:15 1 => 1
+221:18 new Held() => Inspect\UnknownCallees\Held
+221:1 byText($swap, 1, new Held()) => void
+221:1 enforced byText($swap, 1, new Held())
+221:1 scope $argv: non-empty-list<string>, $argc: int<1, max>, $swap: 'Inspect\\UnknownCallees\\swap'
+222:9 $swap => 'Inspect\\UnknownCallees\\swap'
+222:16 1 => 1
+222:19 new Held() => Inspect\UnknownCallees\Held
+222:1 byMixed($swap, 1, new Held()) => void
+222:1 enforced byMixed($swap, 1, new Held())
+222:1 scope $argv: non-empty-list<string>, $argc: int<1, max>, $swap: 'Inspect\\UnknownCallees\\swap'
+223:12 $swap => 'Inspect\\UnknownCallees\\swap'
+223:19 1 => 1
+223:22 new Held() => Inspect\UnknownCallees\Held
+223:1 byCallable($swap, 1, new Held()) => void
+223:1 enforced byCallable($swap, 1, new Held())
+223:1 scope $argv: non-empty-list<string>, $argc: int<1, max>, $swap: 'Inspect\\UnknownCallees\\swap'
+224:11 swap(...) => Closure(mixed &...$given): void
+224:11 origin swap(...) => Inspect\UnknownCallees\swap
+224:22 1 => 1
+224:25 new Held() => Inspect\UnknownCallees\Held
+224:1 byClosure(swap(...), 1, new Held()) => void
+224:1 enforced byClosure(swap(...), 1, new Held())
+224:1 scope $argv: non-empty-list<string>, $argc: int<1, max>, $swap: 'Inspect\\UnknownCallees\\swap'
+225:23 enforced int $n
+225:31 enforced Held $held
+225:13 function (int $n, Held $held): void {
+} => pure-Closure(int $n, Inspect\UnknownCallees\Held $held): void
+226:4 1 => 1
+226:7 new Held() => Inspect\UnknownCallees\Held
+225:1 bySignature(function (int $n, Held $held): void {
+}, 1, new Held()) => void
+225:1 enforced bySignature(function (int $n, Held $held): void {
+}, 1, new Held())
+225:1 scope $argv: non-empty-list<string>, $argc: int<1, max>, $swap: 'Inspect\\UnknownCallees\\swap'
+227:10 new Swaps() => Inspect\UnknownCallees\Swaps
+227:23 1 => 1
+227:26 new Held() => Inspect\UnknownCallees\Held
+227:1 byMethod(new Swaps(), 1, new Held()) => void
+227:1 enforced byMethod(new Swaps(), 1, new Held())
+227:1 scope $argv: non-empty-list<string>, $argc: int<1, max>, $swap: 'Inspect\\UnknownCallees\\swap'
+228:16 new Swaps() => Inspect\UnknownCallees\Swaps
+228:29 1 => 1
+228:32 new Held() => Inspect\UnknownCallees\Held
+228:1 byStaticMethod(new Swaps(), 1, new Held()) => void
+228:1 enforced byStaticMethod(new Swaps(), 1, new Held())
+228:1 scope $argv: non-empty-list<string>, $argc: int<1, max>, $swap: 'Inspect\\UnknownCallees\\swap'
+229:15 new Swaps() => Inspect\UnknownCallees\Swaps
+229:28 1 => 1
+229:31 new Held() => Inspect\UnknownCallees\Held
+229:1 byConstructor(new Swaps(), 1, new Held()) => void
+229:1 enforced byConstructor(new Swaps(), 1, new Held())
+229:1 scope $argv: non-empty-list<string>, $argc: int<1, max>, $swap: 'Inspect\\UnknownCallees\\swap'
+230:7 $swap => 'Inspect\\UnknownCallees\\swap'
+230:15 'k' => 'k'
+230:22 1 => 1
+230:14 ['k' => 1] => array{k: 1}
+230:26 1 => 1
+230:29 2 => 2
+230:1 parts($swap, ['k' => 1], 1, 2) => void
+230:1 enforced parts($swap, ['k' => 1], 1, 2)
+230:1 scope $argv: non-empty-list<string>, $argc: int<1, max>, $swap: 'Inspect\\UnknownCallees\\swap'
+231:11 $swap => 'Inspect\\UnknownCallees\\swap'
+231:18 1 => 1
+231:21 new Held() => Inspect\UnknownCallees\Held
+231:33 1 => 1
+231:1 decisions($swap, 1, new Held(), 1) => void
+231:1 enforced decisions($swap, 1, new Held(), 1)
+231:1 scope $argv: non-empty-list<string>, $argc: int<1, max>, $swap: 'Inspect\\UnknownCallees\\swap'
+232:17 enforced mixed &$n
+232:28 enforced mixed &$held
+233:18 null => null
+233:10 $held = null => null
+233:5 $n = $held = null => null
+233:5 scope $n: mixed, $held: mixed
+232:7 function (mixed &$n, mixed &$held): void {
+    $n = $held = null;
+} => Closure(mixed &$n, mixed &$held): void
+234:4 1 => 1
+234:7 new Held() => Inspect\UnknownCallees\Held
+232:1 nulls(function (mixed &$n, mixed &$held): void {
+    $n = $held = null;
+}, 1, new Held()) => void
+232:1 enforced nulls(function (mixed &$n, mixed &$held): void {
+    $n = $held = null;
+}, 1, new Held())
+232:1 scope $argv: non-empty-list<string>, $argc: int<1, max>, $swap: 'Inspect\\UnknownCallees\\swap'
+235:9 $swap => 'Inspect\\UnknownCallees\\swap'
+235:16 true => true
+235:1 created($swap, true) => void
+235:1 enforced created($swap, true)
+235:1 scope $argv: non-empty-list<string>, $argc: int<1, max>, $swap: 'Inspect\\UnknownCallees\\swap'
+236:9 $swap => 'Inspect\\UnknownCallees\\swap'
+236:16 false => false
+236:1 created($swap, false) => void
+236:1 enforced created($swap, false)
+236:1 scope $argv: non-empty-list<string>, $argc: int<1, max>, $swap: 'Inspect\\UnknownCallees\\swap'
+unknowncallees.php:46:5 possibly-invalid-function-call invoking string, which might not be callable
+unknowncallees.php:92:9 impossible-condition is_string($n) is always false
+unknowncallees.php:102:5 non-existent-method method object::run() does not exist
+unknowncallees.php:186:9 impossible-condition is_string($n) is always false
+unknowncallees.php:212:19 undefined-variable variable $absent is not defined
+unknowncallees.php:212:33 undefined-variable variable $other is not defined
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 5:9 'UnknownConstants\GIVEN' => 'UnknownConstants\\GIVEN'
 5:40 1 => 1
