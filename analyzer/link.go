@@ -190,7 +190,7 @@ func (a *Analyzer) followLinks(s *scope, i int) {
 	if len(a.reached) > 1 {
 		return
 	}
-	a.marked = append(a.marked[:0], make([]bool, len(s.vars.names.names))...)
+	a.marked = zeroed(a.marked, len(s.vars.names.names))
 	for followed, backwards := 0, false; followed < len(a.reached); backwards = !backwards {
 		from := followed
 		for ; followed < len(a.reached); followed++ {
@@ -361,7 +361,7 @@ func (a *Analyzer) joinLinks(j joining) {
 		return
 	}
 	dst.linked = true
-	a.marked = append(a.marked[:0], make([]bool, len(dst.vars.names.names))...)
+	a.marked = zeroed(a.marked, len(dst.vars.names.names))
 	for i, v := range j.dst.unjoined() {
 		if v.path {
 			continue

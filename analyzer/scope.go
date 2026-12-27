@@ -571,7 +571,7 @@ type joining struct {
 
 func (a *Analyzer) pairUp(dst, src *scope) joining {
 	ours, theirs := len(dst.vars.chunks), len(src.vars.chunks)
-	a.keptBits = append(a.keptBits[:0], make([]uint8, ours+theirs)...)
+	a.keptBits = zeroed(a.keptBits, ours+theirs)
 	j := joining{dst: side{own: dst, other: src, chunks: a.unjoined, kept: a.keptBits[:ours]}, src: side{own: src, other: dst, chunks: a.unjoined, kept: a.keptBits[ours:]}, narrows: true}
 	differing := 0
 	for i, v := range j.dst.unjoined() {
@@ -735,9 +735,17 @@ func (a *Analyzer) addFacts(s *scope, learned []fact) {
 	s.facts = facts.facts
 }
 
+// zeroed gives a buffer n zero values, and allocates only when it has to grow.
+// Appending what make gives allocates each time in a build that is instrumented.
+func zeroed[T any](buf []T, n int) []T {
+	buf = slices.Grow(buf[:0], n)[:n]
+	clear(buf)
+	return buf
+}
+
 func (a *Analyzer) joinFacts(own, other *scope) []fact {
 	facts, held := own.facts, len(own.facts)
-	matched := append(a.matched[:0], make([]int32, held)...)
+	matched := zeroed(a.matched, held)
 	a.matched = matched
 	next, ours, asked := 0, a.listed.over(facts), factGivers{held: other, other: own}
 	for at, f := range other.facts {
