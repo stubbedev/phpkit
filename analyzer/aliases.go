@@ -193,7 +193,7 @@ func (a *Analyzer) aliasesWritten(target ast.Expr, s *scope) {
 	reached, written := a.reachedByWrite(a.writtenOn(p, s), s, func(string) bool { return true })
 	property, _ := codex.MemberName(p.Name(), a.src.Text)
 	a.forgetMembers(s, property, func(root, rest string) bool {
-		return strings.Contains(rest, token.TextLeftParen) || reached(root, rest)
+		return strings.Contains(rest, token.TextLeftParen) || reached(root+rest, len(root))
 	})
 	s.popAliasClass(written)
 }
@@ -212,7 +212,7 @@ func (a *Analyzer) untracedWritten(w aliasWrite, property string, s *scope) {
 	reached, written := a.reachedByWrite(w, s, func(holder string) bool { return fromUntraced || s.untraced(holder) })
 	var referred []string
 	s.vars.undoubtedReading(property, func(at int, v *variable) {
-		if root, rest := splitLabel(v.name); !strings.Contains(rest, token.TextLeftParen) && reached(root, rest) {
+		if root, rest := splitLabel(v.name); !strings.Contains(rest, token.TextLeftParen) && reached(v.name, len(root)) {
 			s.vars.doubt(at)
 			a.flow.doubts = true
 			if s.references.live() > 0 {
@@ -310,22 +310,22 @@ func (a *Analyzer) writtenOn(p ast.PropertyFetch, s *scope) aliasWrite {
 }
 
 // reachedByWrite tells which paths read the property that is written, on an object that
-// holds tells of and that may be the written one.
-func (a *Analyzer) reachedByWrite(w aliasWrite, s *scope, holds func(holder string) bool) (reached func(root, rest string) bool, written []aliasedObject) {
+// holds tells of and that may be the written one. Root is where the name that a path starts
+// with ends.
+func (a *Analyzer) reachedByWrite(w aliasWrite, s *scope, holds func(holder string) bool) (reached func(path string, root int) bool, written []aliasedObject) {
 	object := a.quietly(w.object, s).typ
 	if key, ok := a.stateKey(w.object); ok {
 		written = s.pushAliasesOf(key)
 	}
-	return func(root, rest string) bool {
-		key := root + rest
-		for at := len(root); at < len(key); {
-			i := strings.Index(key[at:], pathSeparator)
+	return func(path string, root int) bool {
+		for at := root; at < len(path); {
+			i := strings.Index(path[at:], pathSeparator)
 			if i < 0 {
 				return false
 			}
-			holder := key[:at+i]
+			holder := path[:at+i]
 			at += i + len(pathSeparator)
-			label := propertyLabel(key[at:])
+			label := propertyLabel(path[at:])
 			at += len(label)
 			if !a.mayNameSame(label, w.names, s) ||
 				label == w.spelled && slices.ContainsFunc(written, func(o aliasedObject) bool { return o.certain && o.key == holder }) {
