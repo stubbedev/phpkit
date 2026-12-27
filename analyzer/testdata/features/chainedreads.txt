@@ -35,7 +35,7 @@
 48:43 [8.3] $t => non-empty-string
 49:42 [8.3] $t => non-empty-string
 50:34 [8.3] $t => string
-51:46 [8.3] $t => string|null
+51:46 [8.3] $t => non-empty-string
 52:40 [8.3] $n->v => int<min, -1>|int<1, max>
 53:31 [8.3] $n->v => int
 54:40 [8.3] $n->s => string

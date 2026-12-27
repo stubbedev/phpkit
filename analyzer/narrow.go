@@ -887,7 +887,9 @@ func (a *Analyzer) narrowBinary(b ast.Binary, s *scope, truthy bool) {
 		a.flow.replaced = append(a.flow.replaced[:0], recorded...)
 		return
 	case token.IsIdentical, token.IsNotIdentical:
+		a.narrowLength(b, s, truthy)
 	case token.IsEqual, token.IsNotEqual:
+		a.narrowLength(b, s, truthy)
 		a.definesCompared(b.Left(), b.Right(), s)
 		a.definesCompared(b.Right(), b.Left(), s)
 		a.equalOffset(b.Left(), b.Right(), s)
@@ -903,6 +905,7 @@ func (a *Analyzer) narrowBinary(b ast.Binary, s *scope, truthy bool) {
 		}
 		return
 	case token.LessThan, token.GreaterThan, token.IsSmallerOrEqual, token.IsGreaterOrEqual:
+		a.narrowLength(b, s, truthy)
 		a.definesCompared(b.Left(), b.Right(), s)
 		a.definesCompared(b.Right(), b.Left(), s)
 		if !a.narrowCount(b, s, truthy) {
@@ -2002,10 +2005,16 @@ func (a *Analyzer) narrowCall(c ast.Expr, s *scope, truthy bool) {
 		if target, ok := a.counted(c); ok {
 			a.refineCounted(target, s)
 		}
+		if measured, ok := a.measuredText(c, s); ok {
+			a.refineLength(measured, 1, s)
+		}
 	}
 	if !truthy {
 		a.narrowKeyAbsence(c, s)
 		a.narrowAbsence(c, s)
+		if measured, ok := a.measuredText(c, s); ok {
+			a.refineNoLength(measured, s)
+		}
 	}
 	a.narrowDigits(c, s, truthy)
 	a.narrowNaN(c, s, truthy)
