@@ -718,23 +718,23 @@ func (a *Analyzer) addFacts(s *scope, learned []fact) {
 
 func (a *Analyzer) joinFacts(own, other *scope) []fact {
 	facts, held := own.facts, len(own.facts)
-	next, ours := 0, a.listed.over(facts)
+	next, ours, asked := 0, a.listed.over(facts), factGivers{held: other, other: own}
 	for _, f := range other.facts {
 		if i := ours.matching(f, next); i != noFact {
 			next = i + 1
-		} else if a.outlivesJoin(f, other, own) {
+		} else if a.outlivesJoin(f, &asked) {
 			facts = append(facts, f)
 		}
 	}
 	joined := facts[:0]
-	next, theirs := 0, a.listed.over(other.facts)
+	next, theirs, asked := 0, a.listed.over(other.facts), factGivers{held: own, other: other}
 	for _, f := range facts[:held] {
 		i := theirs.matching(f, next)
 		if i != noFact {
 			next = i + 1
 		}
 		switch {
-		case i == noFact && !a.outlivesJoin(f, own, other):
+		case i == noFact && !a.outlivesJoin(f, &asked):
 			continue
 		case i != noFact && other.facts[i].typ != f.typ:
 			f.typ = a.arena.WithoutPrefix(f.typ)
@@ -757,23 +757,47 @@ func (a *Analyzer) joinFacts(own, other *scope) []fact {
 	return all.facts
 }
 
-func (a *Analyzer) outlivesJoin(f fact, held, other *scope) bool {
-	if isExclusionKey(f.subject) && a.onlyExcluded(other, f.subject, f.guard) {
-		return true
-	}
-	if a.givenBy(f, other) {
-		return !a.givenBy(f, held)
-	}
-	subject, ok := other.get(f.subject)
-	return ok && !subject.maybe && !subject.typ.IsNil() && (a.rulesOut(subject.typ, f) || a.ruledOut(other, f.subject, f.guard))
+// factGivers are the scope that holds a fact and the one it is joined with, and
+// what both hold of the variable asked about last, which many facts in a row are
+// about.
+type factGivers struct {
+	held, other     *scope
+	variable        string
+	byHeld, byOther types.Type
 }
 
-func (a *Analyzer) givenBy(f fact, s *scope) bool {
-	held, ok := s.get(f.variable)
-	if !ok || held.maybe || held.typ.IsNil() || f.typ.IsNil() {
+func (g *factGivers) seek(variable string) {
+	if g.variable != variable {
+		g.variable, g.byHeld, g.byOther = variable, g.held.surely(variable), g.other.surely(variable)
+	}
+}
+
+// surely gives the type of a variable that a scope is sure to hold.
+func (s *scope) surely(name string) types.Type {
+	if held, ok := s.get(name); ok && !held.maybe {
+		return held.typ
+	}
+	return types.Type{}
+}
+
+func (a *Analyzer) outlivesJoin(f fact, g *factGivers) bool {
+	g.seek(f.variable)
+	given := a.givenBy(f, g.byOther)
+	switch {
+	case given && !a.givenBy(f, g.byHeld), isExclusionKey(f.subject) && a.onlyExcluded(g.other, f.subject, f.guard):
+		return true
+	case given:
 		return false
 	}
-	return types.Equal(held.typ, f.typ) || a.check.Contains(f.typ, held.typ) && types.Equal(a.arena.Union(f.typ, held.typ), f.typ)
+	subject := g.other.surely(f.subject)
+	return !subject.IsNil() && (a.rulesOut(subject, f) || a.ruledOut(g.other, f.subject, f.guard))
+}
+
+func (a *Analyzer) givenBy(f fact, held types.Type) bool {
+	if held.IsNil() || f.typ.IsNil() {
+		return false
+	}
+	return types.Equal(held, f.typ) || a.check.Contains(f.typ, held) && types.Equal(a.arena.Union(f.typ, held), f.typ)
 }
 
 func (a *Analyzer) rulesOut(held types.Type, f fact) bool {

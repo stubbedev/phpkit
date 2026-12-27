@@ -446,18 +446,20 @@ func (a *Analyzer) joinedLinks(x, y uint32, own, other *scope) uint32 {
 }
 
 func (a *Analyzer) surviveJoin(x, y, end uint32, held, other *scope) {
+	asked := factGivers{held: held, other: other}
 	for ; x != end; x = other.links.at(x).next {
 		l := *other.links.at(x)
-		if other.links.contains(y, &l) || a.survives(&l, held, other) {
+		if other.links.contains(y, &l) || a.survives(&l, &asked) {
 			a.linkBuf = append(a.linkBuf, l)
 		}
 	}
 }
 
-func (a *Analyzer) survives(l *link, held, other *scope) bool {
+func (a *Analyzer) survives(l *link, g *factGivers) bool {
 	if !l.mirrors {
-		return a.outlivesJoin(l.fact, held, other)
+		return a.outlivesJoin(l.fact, g)
 	}
+	other := g.other
 	l.copies = false
 	subject, ok := other.get(l.subject)
 	if !ok || subject.maybe || subject.typ.IsNil() {
