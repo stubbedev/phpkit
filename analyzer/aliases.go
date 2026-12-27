@@ -62,8 +62,11 @@ func (a *Analyzer) reachableWritten(s *scope) {
 func (a *Analyzer) forgetMembers(s *scope, property string, forgotten func(root, rest string) bool) {
 	reached := s.mayReach(property, forgotten)
 	member := func(path string) bool {
+		if !readsMember(path) {
+			return false
+		}
 		root, rest := splitLabel(path)
-		return readsMember(rest) && forgotten(root, rest)
+		return readsMember(rest) && !guardsMethodOf(rest) && forgotten(root, rest)
 	}
 	kept := s.valuesFollowed()
 	if reached {
@@ -133,37 +136,52 @@ func (a *Analyzer) staysPut(root, rest string, own ownUse, s *scope) bool {
 		if strings.HasPrefix(tail, token.TextLeftParen) {
 			return false
 		}
-		next, readonly := a.readonlyProperty(object, name)
-		if !readonly && (root != token.TextThis || own.unknown || own.writes(name) || !a.preservable(name, true)) {
+		if !a.readonlyProperty(object, name) && (root != token.TextThis || own.unknown || own.writes(name) || !a.preservable(name, true)) {
 			return false
 		}
-		root, object, rest = token.TextNone, next, tail
+		if readsMember(tail) {
+			object = a.propertyOfEach(object, name)
+		}
+		root, rest = token.TextNone, tail
 	}
 	return !readsMember(rest)
 }
 
-func (a *Analyzer) readonlyProperty(object types.Type, name string) (held types.Type, readonly bool) {
+func (a *Analyzer) readonlyProperty(object types.Type, name string) bool {
+	readonly := true
+	return a.eachProperty(object, name, func(look codex.Lookup) { readonly = readonly && readonlyMember(look) }) && readonly
+}
+
+// propertyOfEach gives what the property may hold on any of the objects, or nothing where
+// one of them has none that is known.
+func (a *Analyzer) propertyOfEach(object types.Type, name string) (held types.Type) {
+	if !a.eachProperty(object, name, func(look codex.Lookup) { held = a.unionOf(held, a.expand(a.memberType(look))) }) {
+		return types.Type{}
+	}
+	return held
+}
+
+// eachProperty visits the property of each of the objects until one has none that is known.
+func (a *Analyzer) eachProperty(object types.Type, name string, visit func(codex.Lookup)) (known bool) {
 	object = a.without(object, types.KindNull)
 	if object.IsNil() || object.Kind() == types.KindNever {
-		return types.Type{}, false
+		return false
 	}
-	readonly = true
 	for atom := range object.Atoms() {
 		if atom.Kind() != types.KindNamed {
-			return types.Type{}, false
+			return false
 		}
 		k, ok := a.classNamed(atom.Class())
 		if !ok {
-			return types.Type{}, false
+			return false
 		}
 		look, ok := k.Property(name)
 		if !ok {
-			return types.Type{}, false
+			return false
 		}
-		readonly = readonly && readonlyMember(look)
-		held = a.unionOf(held, a.expand(a.memberType(look)))
+		visit(look)
 	}
-	return held, readonly
+	return true
 }
 
 // aliasesWritten forgets the written property of every other object that may be

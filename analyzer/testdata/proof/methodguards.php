@@ -43,3 +43,48 @@ class Caller
         }
     }
 }
+
+class Remembers
+{
+    public int $held = 0;
+
+    public function writes(): void
+    {
+        $wakes = method_exists($this, '__wakeup');
+        $this->held = 1;
+        if ($wakes) {
+            $this->__wakeup();
+        }
+    }
+
+    public function writesOther(Remembers $other): void
+    {
+        $wakes = method_exists($this, '__wakeup');
+        $other->held = 1;
+        if ($wakes) {
+            $this->__wakeup();
+        }
+    }
+
+    /** @param callable(): void $run */
+    public function calls(callable $run): void
+    {
+        $wakes = method_exists($this, '__wakeup');
+        $run();
+        if ($wakes) {
+            $this->__wakeup();
+        }
+    }
+}
+
+final class Wakes extends Remembers
+{
+    public function __wakeup(): void
+    {
+        echo 'awake';
+    }
+}
+
+(new Wakes())->writes();
+(new Wakes())->writesOther(new Wakes());
+(new Wakes())->calls(static function (): void {});
