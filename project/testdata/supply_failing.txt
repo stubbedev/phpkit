@@ -1,3 +1,11 @@
 Zoo\Broken class=testdata/supply_failing/Broken.php
 Zoo\Elsewhere class=none
+Zoo\Binding class=testdata/supply_failing/Binding.php
+Zoo\OwnBinding class=testdata/supply_failing/OwnBinding.php
+project: the supplied source of Zoo\Binding at testdata/supply_failing/Binding.php binds a closure into Farm\Cow
+project: the supplied source of Zoo\Binding at testdata/supply_failing/Binding.php binds a closure into Zoo\Dog
+project: the supplied source of Zoo\Binding at testdata/supply_failing/Binding.php binds a closure into Zoo\Cat
+project: the supplied source of Zoo\Binding at testdata/supply_failing/Binding.php binds a closure into Zoo\Animal
+project: the supplied source of Zoo\Binding at testdata/supply_failing/Binding.php binds a closure into $any
+project: the supplied source of Zoo\Binding at testdata/supply_failing/Binding.php binds a closure into $dog
 project: the source supplied at testdata/supply_failing/Elsewhere.php does not declare Zoo\Elsewhere

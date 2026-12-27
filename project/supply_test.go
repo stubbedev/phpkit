@@ -36,6 +36,8 @@ const (
 	supplyFailingGolden = "supply_failing.txt"
 	brokenClass         = `Zoo\Broken`
 	elsewhereClass      = `Zoo\Elsewhere`
+	bindingClass        = `Zoo\Binding`
+	ownBindingClass     = `Zoo\OwnBinding`
 	lineSupplyFailure   = "%s class=%s"
 )
 
@@ -103,7 +105,7 @@ func TestSuppliedClassFailures(t *testing.T) {
 		return filepath.ToSlash(path), string(src), true
 	})
 	var lines []string
-	for _, name := range [...]string{brokenClass, elsewhereClass} {
+	for _, name := range [...]string{brokenClass, elsewhereClass, bindingClass, ownBindingClass} {
 		d, ok := x.Class(name)
 		lines = append(lines, fmt.Sprintf(lineSupplyFailure, name, pathOf(d.Path, ok)))
 	}
