@@ -4539,6 +4539,9 @@ func (a *Analyzer) staticCall(c ast.StaticCall, s *scope) types.Type {
 		} else {
 			a.unnamedStaticRuns(k, onThis, name, c.Span())
 		}
+		if a.methodGuarded(c.Class(), name, s) {
+			return a.foundMethod(StaticCall, x, args, c.Span())
+		}
 		t, _ := a.missingMethod(StaticCall, x, args, c.Span())
 		return t
 	}
@@ -4638,7 +4641,7 @@ func (a *Analyzer) staticCallOnObjects(c ast.StaticCall, target classTarget, nam
 		outer := a.silence(argumentListCodes)
 		defer func() { a.silent = outer }()
 	}
-	return a.onObjects(objects, false, c.Span(), access{kind: staticMethodAccess, name: name, args: args, at: c.Span(), described: target.source}, s)
+	return a.onObjects(objects, false, c.Span(), access{kind: staticMethodAccess, name: name, args: args, at: c.Span(), described: target.source, guarded: a.methodGuarded(c.Class(), name, s)}, s)
 }
 
 func (a *Analyzer) staticAccessOnOther(kind accessKind, name string, target classTarget, at ast.Span) {

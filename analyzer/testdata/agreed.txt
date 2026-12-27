@@ -914,6 +914,9 @@ guardedcalls.php:8:128 non-existent-method method Countable::gf() does not exist
 guardedcalls.php:9:123 non-existent-method method object::__invoke() does not exist
 guardedcalls.php:9:123 too-many-arguments ArrayObject::count expects at most 0 arguments, 1 given
 guardedcalls.php:10:105 non-existent-method method Countable::valid() does not exist
+guardedstatics.php:10:41 non-existent-method method DateTimeZone::other() does not exist
+guardedstatics.php:17:49 non-existent-method method DateTimeZone::instance() does not exist
+guardedstatics.php:18:3 non-existent-method method DateTimeZone::instance() does not exist
 heldchecks.php:10:86 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Heldchecks\Sub|false given
 heldchecks.php:10:115 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, true given
 heldchecks.php:16:114 possibly-undefined-variable variable $pv might not be defined
