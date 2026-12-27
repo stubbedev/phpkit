@@ -1629,6 +1629,13 @@ unknownsummary.php:35:23 possibly-invalid-argument argument $string of strlen ex
 unknownsummary.php:62:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
 unknownsummary.php:75:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
 unknownsummary.php:89:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
+unpackeddefaults.php:24:12 impossible-condition first(...$list) === null is always false
+unpackeddefaults.php:30:12 impossible-condition which(...$list) === 'none' is always false
+unpackeddefaults.php:36:12 impossible-condition first(...$named) === null is always false
+unpackeddefaults.php:42:12 impossible-condition first(...$list) === null is always false
+unpackeddefaults.php:48:12 impossible-condition first(1, ...$list) === null is always false
+unpackeddefaults.php:64:12 redundant-condition second(...$list) === null is always true
+unpackeddefaults.php:70:12 redundant-condition second(...$list) === null is always true
 unpacking.php:15:5 unused-constructor-parameter App\Unpacking\Target::__construct never uses its parameter $values
 unpacking.php:58:1 missing-parameter-type App\Unpacking\unpack has parameter $im with no type
 unpacking.php:58:1 missing-iterable-value-type App\Unpacking\unpack has parameter $tr with no value type in iterable type Traversable

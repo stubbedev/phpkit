@@ -27,8 +27,10 @@ func notObject(k types.Kind) bool {
 type argument struct {
 	name string
 	valued
-	priced     types.Type
-	unpack     bool
+	priced types.Type
+	unpack bool
+	// mayLack tells that what is unpacked may have no value for the parameter.
+	mayLack    bool
 	lambda     bool
 	sent       bool
 	passed     bool
@@ -929,7 +931,7 @@ func (a *Analyzer) invoke(c callee, args []argument, at ast.Span) (types.Type, [
 		}
 	}
 	a.inferDefaults(c, func(name string) bool {
-		return slices.ContainsFunc(matched, func(m pairing) bool { return m.param.name == name })
+		return slices.ContainsFunc(matched, func(m pairing) bool { return m.param.name == name && !a.leavesDefault(m) })
 	}, &binds)
 	a.pin(binds, pins)
 	a.inferCondition(c, matched, &binds)
@@ -1409,10 +1411,11 @@ func (a *Analyzer) pairUnpacked(c callee, arg argument, at int) {
 	for k := range n {
 		mark := len(a.typeBuf)
 		name, common, optional := token.TextNone, true, false
+		spread.mayLack = false
 		for atom := range arg.typ.Atoms() {
 			item := atom.At(k)
 			a.typeBuf = append(a.typeBuf, item.Value())
-			optional = item.Optional()
+			optional, spread.mayLack = item.Optional(), spread.mayLack || item.Optional()
 			key, isString := item.Key().StringValue()
 			switch {
 			case len(a.typeBuf) == mark+1:
@@ -1440,11 +1443,14 @@ func (a *Analyzer) spreadValue(t types.Type) types.Type {
 }
 
 func (a *Analyzer) pairEach(c callee, spread argument, at int, value types.Type) {
-	a.pairSpread(c, spread, at, value)
-	if isUnknown(value) && a.infersFromValidParts() {
-		for i := at + 1; i < len(c.params); i++ {
-			a.pairSpread(c, spread, i, value)
-		}
+	fewest, most := spreadLengths(spread.typ)
+	reached := int64(1)
+	if a.strict&StrictUnpacking != 0 || a.infersFromValidParts() && isUnknown(value) {
+		reached = max(reached, min(int64(len(c.params)-at), most))
+	}
+	for i := range reached {
+		spread.mayLack = i >= fewest
+		a.pairSpread(c, spread, at+int(i), value)
 	}
 }
 
@@ -1959,20 +1965,26 @@ func (a *Analyzer) builtin(c callee) bool {
 
 func (a *Analyzer) argumentOf(name string, c callee, matched []pairing) types.Type {
 	var given types.Type
+	lacking := true
 	for _, m := range matched {
 		if m.param.name == name {
-			given = a.arena.Union(given, m.arg.typ)
+			given, lacking = a.arena.Union(given, m.arg.typ), lacking && a.leavesDefault(m)
 		}
 	}
-	if !given.IsNil() {
+	if !given.IsNil() && !lacking {
 		return given
 	}
 	for _, p := range c.params {
-		if p.name == name {
-			return a.expand(p.def)
+		if p.name == name && !p.def.IsNil() {
+			return a.arena.Union(given, a.expand(p.def))
 		}
 	}
-	return types.Type{}
+	return given
+}
+
+// leavesDefault tells whether a parameter may keep its default.
+func (a *Analyzer) leavesDefault(m pairing) bool {
+	return m.arg.mayLack && a.strict&StrictUnpacking != 0
 }
 
 func (a *Analyzer) inferUnion(param, arg types.Type, binds *[]bound) {

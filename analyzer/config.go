@@ -36,8 +36,12 @@ const (
 	// keep its type; without this, so does the analyzer, but decides no condition
 	// by it.
 	StrictCallees
+	// StrictUnpacking expects of an unpacked argument what its type says: that it may
+	// have no value for a parameter, or one for each of several. PHPStan and Psalm take
+	// it to have one value.
+	StrictUnpacking
 
-	everyStrictness = StrictNulls | StrictMixed | StrictImplicitMixed | StrictFloats | StrictMaybes | StrictBuiltins | StrictAliases | StrictNativeBranches | StrictCallees
+	everyStrictness = StrictNulls | StrictMixed | StrictImplicitMixed | StrictFloats | StrictMaybes | StrictBuiltins | StrictAliases | StrictNativeBranches | StrictCallees | StrictUnpacking
 )
 
 type Feature uint64

@@ -1318,6 +1318,7 @@ nullbytes.php:124:9 uncaught-error ValueError can be thrown here, and nothing ca
 nullbytes.php:131:10 unproven-call nothing shows that strtoupper accepts these arguments
 nullbytes.php:132:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 nullbytes.php:132:5 unproven-call nothing shows that unlink accepts these arguments
+nullbytes.php:132:12 invalid-argument argument $context of unlink expects resource|null, string given
 nullbytes.php:144:9 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 nullbytes.php:155:9 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 nullbytes.php:165:9 uncaught-error ValueError can be thrown here, and nothing catches or declares it
@@ -1810,6 +1811,7 @@ spreadarguments.php:22:40 possible-integer-overflow int + int can leave the inte
 spreadarguments.php:26:41 possible-integer-overflow int + int can leave the integer range and become a float
 spreadarguments.php:26:41 possible-integer-overflow int + int can leave the integer range and become a float
 spreadarguments.php:32:53 invalid-argument argument $a of SpreadArguments\two expects int, mixed given
+spreadarguments.php:32:53 invalid-argument argument $b of SpreadArguments\two expects int, mixed given
 statedcallbacks.php:10:47 unproven-call nothing shows that ob_start accepts these arguments
 statedcallbacks.php:11:49 unproven-call nothing shows that ob_start accepts these arguments
 statedcallbacks.php:12:36 unproven-call nothing shows that ob_start accepts these arguments
@@ -1974,6 +1976,12 @@ unknownclass.php:6:17 non-existent-class class Not\Known does not exist
 unknownclass.php:8:16 unproven-member nothing shows that a class class-string<Not\Known> names can be created with these arguments
 unknownclass.php:12:5 uncaught-error Error can be thrown here, and nothing catches or declares it
 unnamedparameters.php:8:21 unproven-call nothing shows that callable can be called the way Closure(int, callable(int): string): string calls #2, which is callable(int): string
+unpackeddefaults.php:18:5 unproven-return nothing shows that Proof\UnpackedDefaults\which returns ($x is null ? string : int) in the case where it returns 'none'|int
+unpackeddefaults.php:42:12 impossible-condition first(...$list) === null is always false
+unpackeddefaults.php:40:1 too-wide-bool Proof\UnpackedDefaults\neverEmpty is never true, so its type can be changed to false
+unpackeddefaults.php:48:12 impossible-condition first(1, ...$list) === null is always false
+unpackeddefaults.php:46:1 too-wide-bool Proof\UnpackedDefaults\givenBefore is never true, so its type can be changed to false
+unpackeddefaults.php:56:23 unused-local-parameter Proof\UnpackedDefaults\second never uses its parameter $first
 unproven.php:17:13 unproven-write nothing shows that the readonly property App\Proof\Counter::$limit is not set yet
 unproven.php:46:5 unproven-call nothing shows that callable accepts these arguments
 unproven.php:47:5 unproven-call nothing shows that Closure accepts these arguments
