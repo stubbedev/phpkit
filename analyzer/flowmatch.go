@@ -260,14 +260,15 @@ func (a *Analyzer) unmatched(m ast.Match, mark int) (types.Type, bool) {
 	remaining = a.namingFinals(remaining)
 	from := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:from] }()
+	evaluated := a.evaluationsInTurn(mark)
 	for _, arm := range m.Arms().All() {
 		for _, cond := range arm.Conds().All() {
-			t, ok := a.evaluatedType(cond, mark)
-			if !ok || !settled(t) {
+			ev, ok := evaluated(cond)
+			if !ok || !settled(ev.typ) {
 				return types.Type{}, false
 			}
-			if constantValue(t) {
-				a.typeBuf = append(a.typeBuf, t)
+			if constantValue(ev.typ) {
+				a.typeBuf = append(a.typeBuf, ev.typ)
 			}
 		}
 	}

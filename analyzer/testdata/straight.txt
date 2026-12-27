@@ -59,3 +59,5 @@ thrownandcaught `<?php /* repeated */ /** @throws E1 @throws E2 */ function g(in
 finallycatches `<?php /* repeated */ function g(int $n): void {} function f(int $n): int { try { g($n); $n = 0; } /* repeated */ finally { g($n); } return $n; }` `class E@ extends Exception {}/* repeated */catch (E@ $e) { $n = @; }` classes 1 -
 testeditems `<?php final class A { /** @param array<mixed> $x */ public function m(array $x): void { /* repeated */ } private function f(int $n): void {} }` `$v@ = $x[@]; if (!is_int($v@)) { return; } $this->f($v@);` names 4 -
 objectloops `<?php function f(object $o): int { $x = 0; /* repeated */ return $x; }` `foreach ($o as $k@) { $x = 1; }` names 1 -
+items `<?php function f(): array { return [/* repeated */]; }` `@,` evaluations 1 -
+armsofcases `<?php enum E { /* repeated */ function f(): int { return match ($this) { /* repeated */ }; } }` `case C@;/* repeated */self::C@ => @,` evaluations 1 -

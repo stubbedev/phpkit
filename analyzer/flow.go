@@ -21,6 +21,7 @@ type evaluation struct {
 type flow struct {
 	doubts       bool
 	evaluated    []evaluation
+	sought       int
 	replaced     []replacedValue
 	optional     int
 	last         ast.NodeID
@@ -454,12 +455,30 @@ func (a *Analyzer) evaluation(e ast.Expr, mark int) (evaluation, bool) {
 		return evaluation{}, false
 	}
 	id := e.ID()
-	for _, ev := range a.flow.evaluated[mark:] {
+	for i, ev := range a.flow.evaluated[mark:] {
 		if ev.id == id {
+			a.flow.sought += i + 1
 			return ev, true
 		}
 	}
+	a.flow.sought += len(a.flow.evaluated) - mark
 	return evaluation{}, false
+}
+
+// evaluationsInTurn finds the evaluations of many parts of one expression that are
+// asked for in the order they were evaluated in.
+func (a *Analyzer) evaluationsInTurn(mark int) func(ast.Expr) (evaluation, bool) {
+	at := mark
+	return func(e ast.Expr) (evaluation, bool) {
+		for i := at; i < len(a.flow.evaluated); i++ {
+			if a.flow.evaluated[i].id == e.ID() {
+				a.flow.sought += i + 1 - at
+				at = i + 1
+				return a.flow.evaluated[i], true
+			}
+		}
+		return a.evaluation(e, mark)
+	}
 }
 
 func (a *Analyzer) truthAfter(e ast.Expr) decision {

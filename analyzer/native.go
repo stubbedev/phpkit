@@ -406,14 +406,10 @@ func (a *Analyzer) composedNatively(e ast.Expr, t types.Type, sources nativeSour
 }
 
 func (a *Analyzer) nativelyFrom(mark int) func(ast.Expr) types.Type {
-	at, end := mark, len(a.flow.evaluated)
+	evaluated := a.evaluationsInTurn(mark)
 	return func(e ast.Expr) types.Type {
-		for ; at < end; at++ {
-			if ev := &a.flow.evaluated[at]; ev.id == e.ID() {
-				return ev.native
-			}
-		}
-		return types.Type{}
+		ev, _ := evaluated(e)
+		return ev.native
 	}
 }
 

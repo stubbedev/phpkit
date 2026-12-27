@@ -466,6 +466,13 @@ func (f *File) Functions() iter.Seq[Member] {
 	return all(len(f.functions), func(i uint32) Member { return Member{f, i, fileFunctions} })
 }
 
+// FunctionAt returns the function declared at the span. Functions are kept in the
+// order they start in.
+func (f *File) FunctionAt(at ast.Span) (Member, bool) {
+	i, ok := slices.BinarySearchFunc(f.functions, at.Start, func(r memberRecord, start uint32) int { return cmp.Compare(r.span.Start, start) })
+	return Member{f, uint32(i), fileFunctions}, ok
+}
+
 func (f *File) Constants() iter.Seq[Constant] {
 	return all(int(f.sections.constants.count), func(i uint32) Constant { return Constant{f, i} })
 }

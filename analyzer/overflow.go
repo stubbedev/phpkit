@@ -293,10 +293,11 @@ func (a *Analyzer) overflowsOf(e ast.Expr, mark int) overflow {
 	case ast.KindArrayDimFetch:
 		return a.evaluated(ast.Narrow[ast.ArrayDimFetch](e).Array(), mark).overflows
 	case ast.KindArray:
-		items := inRange
+		items, evaluated := inRange, a.evaluationsInTurn(mark)
 		for _, item := range ast.Narrow[ast.Array](e).Items().All() {
 			if !item.IsNil() {
-				items |= a.evaluated(item.Value(), mark).overflows
+				ev, _ := evaluated(item.Value())
+				items |= ev.overflows
 			}
 		}
 		return items

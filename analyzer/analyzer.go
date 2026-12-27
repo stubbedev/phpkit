@@ -629,38 +629,36 @@ func (a *Analyzer) functionDecl(fd ast.FunctionDecl) {
 	if a.fn.subject.name != token.TextNone {
 		a.breach(NestedFunction, fd.Span(), msgNestedFunction, fd.Name().Span().Text(a.src.Text))
 	}
-	for fn := range a.file.Functions() {
-		if fn.Span() != fd.Span() {
-			continue
-		}
-		a.checkDeclaration(Declaration{Kind: FunctionDeclaration, Member: fn, Node: fd.Node()})
-		a.noDiscardTarget(fn, fd.ReturnType(), subject{name: fn.Name()})
-		a.functionGenerics(fn)
-		a.functionMissingTypes(fn)
-		a.memberTemplateArguments(fn, memberHead(fn))
-		a.memberTemplateBounds(fn, codex.Class{}, memberHead(fn))
-		a.unknownParamTags(fd.Doc(), fd.Params(), memberHead(fn))
-		a.attributesOn(fd.Attrs(), attributePlace{target: targetFunction, name: placeFunction})
-		a.signatureDeclared(fd.Params(), fd.ReturnType())
-		a.paramInitializers(fd.Params(), fn.Name())
-		a.templateTags(fn.Templates(), subject{name: fn.Name()}, memberHead(fn))
-		a.variantTemplates(fn, subject{name: fn.Name()}, memberHead(fn))
-		a.memberTemplates(fn, codex.ClassLike{}, memberHead(fn))
-		a.memberTags(fn, codex.ClassLike{}, memberHead(fn))
-		if a.enabled.has(InvalidDocblockTag) {
-			a.resolvableMember(fn, subject{name: fn.Name()}, memberHead(fn))
-		}
-		a.misplacedVarTag(fd.Doc(), token.TextFunction, memberHead(fn))
-		a.functionAliasTags(fn, codex.Class{}, fd.Doc())
-		a.docblockSignature(fn, a.arena.Import, memberHead(fn))
-		a.assertTags(fn, a.memberParams(fn), types.Type{}, memberHead(fn))
-		f, s := a.functionEntry(fn, fd)
-		a.purityTags(fn, codex.Class{})
-		f.effects = a.functionEffects(fn, fd.Body())
-		a.declare(a.functionCallable(fn.Name()), a.watched(f, fd.Body(), s))
-		a.leaveBody(s)
+	fn, ok := a.file.FunctionAt(fd.Span())
+	if !ok {
 		return
 	}
+	a.checkDeclaration(Declaration{Kind: FunctionDeclaration, Member: fn, Node: fd.Node()})
+	a.noDiscardTarget(fn, fd.ReturnType(), subject{name: fn.Name()})
+	a.functionGenerics(fn)
+	a.functionMissingTypes(fn)
+	a.memberTemplateArguments(fn, memberHead(fn))
+	a.memberTemplateBounds(fn, codex.Class{}, memberHead(fn))
+	a.unknownParamTags(fd.Doc(), fd.Params(), memberHead(fn))
+	a.attributesOn(fd.Attrs(), attributePlace{target: targetFunction, name: placeFunction})
+	a.signatureDeclared(fd.Params(), fd.ReturnType())
+	a.paramInitializers(fd.Params(), fn.Name())
+	a.templateTags(fn.Templates(), subject{name: fn.Name()}, memberHead(fn))
+	a.variantTemplates(fn, subject{name: fn.Name()}, memberHead(fn))
+	a.memberTemplates(fn, codex.ClassLike{}, memberHead(fn))
+	a.memberTags(fn, codex.ClassLike{}, memberHead(fn))
+	if a.enabled.has(InvalidDocblockTag) {
+		a.resolvableMember(fn, subject{name: fn.Name()}, memberHead(fn))
+	}
+	a.misplacedVarTag(fd.Doc(), token.TextFunction, memberHead(fn))
+	a.functionAliasTags(fn, codex.Class{}, fd.Doc())
+	a.docblockSignature(fn, a.arena.Import, memberHead(fn))
+	a.assertTags(fn, a.memberParams(fn), types.Type{}, memberHead(fn))
+	f, s := a.functionEntry(fn, fd)
+	a.purityTags(fn, codex.Class{})
+	f.effects = a.functionEffects(fn, fd.Body())
+	a.declare(a.functionCallable(fn.Name()), a.watched(f, fd.Body(), s))
+	a.leaveBody(s)
 }
 
 func (a *Analyzer) functionEntry(fn codex.Member, fd ast.FunctionDecl) (function, *scope) {
