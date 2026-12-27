@@ -1,6 +1,8 @@
 package analyzer
 
 import (
+	"slices"
+
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
@@ -90,21 +92,24 @@ func (a *Analyzer) heldInArrays(handle ast.Expr, s *scope) bool {
 	return true
 }
 
+// handlesReplaced lets code that ran have opened again what the variables with some names hold.
 func (a *Analyzer) handlesReplaced(names []string, s *scope) {
-	for _, name := range names {
-		if i := s.find(name); i >= 0 {
-			if held := s.vars.at(i).each(a.reopened); held != s.vars.at(i).valued {
-				s.vars.edit(i).valued = held
-			}
+	if len(names) == 0 {
+		return
+	}
+	var closedBuf [aliasBuffer]int
+	closed := closedBuf[:0]
+	holds := func(v *variable) bool { return a.anyOf(v.typ, closedResource) || a.anyOf(v.native, closedResource) }
+	s.vars.eachMeeting(anyVariable, func(c *variableChunk) *bool { return &c.unclosed }, holds, func(at int, _ *variable) { closed = append(closed, at) })
+	for _, at := range closed {
+		if !s.vars.holds(at) {
+			continue
 		}
-		for {
-			i := s.vars.index(pathVariable, func(v *variable) bool {
-				return a.anyOf(v.typ, closedResource) && (pathUnder(v.name, name) || indexedBy(v.name, name))
-			})
-			if i < 0 {
-				break
-			}
-			key := s.vars.at(i).name
+		v := s.vars.at(at)
+		switch key := v.name; {
+		case !v.path && slices.Contains(names, key):
+			s.vars.edit(at).valued = v.each(a.reopened)
+		case v.path && a.anyOf(v.typ, closedResource) && slices.ContainsFunc(names, func(name string) bool { return pathUnder(key, name) || indexedBy(key, name) }):
 			s.forgetPath(key)
 			s.leaveStates(key)
 		}

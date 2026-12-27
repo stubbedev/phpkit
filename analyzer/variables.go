@@ -72,6 +72,8 @@ type variableChunk struct {
 	thisless bool
 	// memberless tells that no path of the chunk reads a member.
 	memberless bool
+	// unclosed tells that nothing in the chunk is a closed resource.
+	unclosed bool
 }
 
 // chunkPool keeps the chunks no scope holds. Those from written on were held
@@ -93,7 +95,7 @@ func (p *chunkPool) take() *variableChunk {
 	}
 	c := p.spare[n-1]
 	p.spare, p.written = p.spare[:n-1], min(p.written, n-1)
-	c.held, c.settled, c.fleeting, c.thisless, c.memberless, c.owners = [numVariableSorts]uint8{}, false, false, false, false, 1
+	c.held, c.settled, c.fleeting, c.thisless, c.memberless, c.unclosed, c.owners = [numVariableSorts]uint8{}, false, false, false, false, false, 1
 	return c
 }
 
@@ -180,7 +182,7 @@ func (x *variables) doubt(at int) {
 func (x *variables) own(k int) *variableChunk {
 	c := x.chunks[k]
 	if c.owners == 1 {
-		c.settled, c.fleeting, c.thisless, c.memberless = false, false, false, false
+		c.settled, c.fleeting, c.thisless, c.memberless, c.unclosed = false, false, false, false, false
 		x.pool.part(c)
 		return c
 	}
@@ -690,19 +692,25 @@ func (x *variables) readingMember(property string) []int32 {
 
 // eachOnMember visits the paths that read a member.
 func (x *variables) eachOnMember(visit func(at int, v *variable)) {
+	x.eachMeeting(pathVariable, func(c *variableChunk) *bool { return &c.memberless }, func(v *variable) bool { return readsMember(v.name) }, visit)
+}
+
+// eachMeeting visits the variables of a sort that meet a condition, and notes of the chunks
+// that hold none that they do, so that those are not looked at again until written to.
+func (x *variables) eachMeeting(sort variableSort, without func(c *variableChunk) *bool, met func(v *variable) bool, visit func(at int, v *variable)) {
 	for k, c := range x.chunks {
-		if c == nil || c.memberless || c.held[pathVariable] == 0 {
+		if c == nil || *without(c) || c.held[sort] == 0 {
 			continue
 		}
-		memberless := true
-		x.visit(k, pathVariable, func(at int, v *variable) bool {
-			if readsMember(v.name) {
-				memberless = false
+		none := true
+		x.visit(k, sort, func(at int, v *variable) bool {
+			if met(v) {
+				none = false
 				visit(at, v)
 			}
 			return true
 		})
-		c.memberless = memberless
+		*without(c) = none
 	}
 }
 
