@@ -9080,256 +9080,271 @@ filematch.php:14:22 match-not-exhaustive match on rand(0, 2) does not handle 0
 68:21 microtime($unknown) => __benevolent<float<0.0, max>|non-falsy-string>
 68:5 $microUnknown = microtime($unknown) => __benevolent<float<0.0, max>|non-falsy-string>
 68:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $i: int, $flag: bool, $unknown: mixed, $hrFloat: __benevolent<float<1.0, max>|int<1, max>>, $hrParts: array{int<1, max>, int<0, 999999999>}, $hrEither: array{int<1, max>, int<0, 999999999>}|float<1.0, max>|int<1, max>, $microFloat: float<0.0, max>, $microText: non-falsy-string, $microEither: float<0.0, max>|non-falsy-string
-69:18 $f => float
-69:13 sqrt($f) => float
-69:13 enforced sqrt($f)
-69:5 $root = sqrt($f) => float
+69:40 true => true
+69:17 gettimeofday(as_float: true) => float
+69:5 $dayFloat = gettimeofday(as_float: true) => float
 69:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $i: int, $flag: bool, $unknown: mixed, $hrFloat: __benevolent<float<1.0, max>|int<1, max>>, $hrParts: array{int<1, max>, int<0, 999999999>}, $hrEither: array{int<1, max>, int<0, 999999999>}|float<1.0, max>|int<1, max>, $microFloat: float<0.0, max>, $microText: non-falsy-string, $microEither: float<0.0, max>|non-falsy-string, $microUnknown: __benevolent<float<0.0, max>|non-falsy-string>
-70:26 $positive => float<5.0E-324, max>
-70:21 sqrt($positive) => float<2.2227587494850775E-162, max>
-70:5 $rootPositive = sqrt($positive) => float<2.2227587494850775E-162, max>
-70:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $i: int, $flag: bool, $unknown: mixed, $hrFloat: __benevolent<float<1.0, max>|int<1, max>>, $hrParts: array{int<1, max>, int<0, 999999999>}, $hrEither: array{int<1, max>, int<0, 999999999>}|float<1.0, max>|int<1, max>, $microFloat: float<0.0, max>, $microText: non-falsy-string, $microEither: float<0.0, max>|non-falsy-string, $microUnknown: __benevolent<float<0.0, max>|non-falsy-string>, $root: float
-71:25 $bounded => float<1.0, 2.0>
-71:20 sqrt($bounded) => float<1.0, 1.4142135623730951>
-71:5 $rootBounded = sqrt($bounded) => float<1.0, 1.4142135623730951>
-71:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $i: int, $flag: bool, $unknown: mixed, $hrFloat: __benevolent<float<1.0, max>|int<1, max>>, $hrParts: array{int<1, max>, int<0, 999999999>}, $hrEither: array{int<1, max>, int<0, 999999999>}|float<1.0, max>|int<1, max>, $microFloat: float<0.0, max>, $microText: non-falsy-string, $microEither: float<0.0, max>|non-falsy-string, $microUnknown: __benevolent<float<0.0, max>|non-falsy-string>, $root: float, $rootPositive: float<2.2227587494850775E-162, max>
-72:22 4 => 4
-72:17 sqrt(4) => 2.0
-72:5 $rootFour = sqrt(4) => 2.0
-72:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $i: int, $flag: bool, $unknown: mixed, $hrFloat: __benevolent<float<1.0, max>|int<1, max>>, $hrParts: array{int<1, max>, int<0, 999999999>}, $hrEither: array{int<1, max>, int<0, 999999999>}|float<1.0, max>|int<1, max>, $microFloat: float<0.0, max>, $microText: non-falsy-string, $microEither: float<0.0, max>|non-falsy-string, $microUnknown: __benevolent<float<0.0, max>|non-falsy-string>, $root: float, $rootPositive: float<2.2227587494850775E-162, max>, $rootBounded: float<1.0, 1.4142135623730951>
-73:27 4 => 4
-73:26 -4 => -4
-73:21 sqrt(-4) => NAN
-73:5 $rootNegative = sqrt(-4) => NAN
-73:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $i: int, $flag: bool, $unknown: mixed, $hrFloat: __benevolent<float<1.0, max>|int<1, max>>, $hrParts: array{int<1, max>, int<0, 999999999>}, $hrEither: array{int<1, max>, int<0, 999999999>}|float<1.0, max>|int<1, max>, $microFloat: float<0.0, max>, $microText: non-falsy-string, $microEither: float<0.0, max>|non-falsy-string, $microUnknown: __benevolent<float<0.0, max>|non-falsy-string>, $root: float, $rootPositive: float<2.2227587494850775E-162, max>, $rootBounded: float<1.0, 1.4142135623730951>, $rootFour: 2.0
-74:22 $ints => int<1, 10>
-74:17 sqrt($ints) => float<1.0, 3.1622776601683795>
-74:5 $rootInts = sqrt($ints) => float<1.0, 3.1622776601683795>
-74:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $i: int, $flag: bool, $unknown: mixed, $hrFloat: __benevolent<float<1.0, max>|int<1, max>>, $hrParts: array{int<1, max>, int<0, 999999999>}, $hrEither: array{int<1, max>, int<0, 999999999>}|float<1.0, max>|int<1, max>, $microFloat: float<0.0, max>, $microText: non-falsy-string, $microEither: float<0.0, max>|non-falsy-string, $microUnknown: __benevolent<float<0.0, max>|non-falsy-string>, $root: float, $rootPositive: float<2.2227587494850775E-162, max>, $rootBounded: float<1.0, 1.4142135623730951>, $rootFour: 2.0, $rootNegative: NAN
-75:29 $nonNegative => float<0.0, max>
-75:24 sqrt($nonNegative) => float<0.0, max>
-75:5 $rootNonNegative = sqrt($nonNegative) => float<0.0, max>
-75:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $i: int, $flag: bool, $unknown: mixed, $hrFloat: __benevolent<float<1.0, max>|int<1, max>>, $hrParts: array{int<1, max>, int<0, 999999999>}, $hrEither: array{int<1, max>, int<0, 999999999>}|float<1.0, max>|int<1, max>, $microFloat: float<0.0, max>, $microText: non-falsy-string, $microEither: float<0.0, max>|non-falsy-string, $microUnknown: __benevolent<float<0.0, max>|non-falsy-string>, $root: float, $rootPositive: float<2.2227587494850775E-162, max>, $rootBounded: float<1.0, 1.4142135623730951>, $rootFour: 2.0, $rootNegative: NAN, $rootInts: float<1.0, 3.1622776601683795>
-76:26 $spanning => float<-3.0, 5.0>
-76:21 sqrt($spanning) => NAN|float<0.0, 2.23606797749979>
-76:5 $rootSpanning = sqrt($spanning) => NAN|float<0.0, 2.23606797749979>
-76:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $i: int, $flag: bool, $unknown: mixed, $hrFloat: __benevolent<float<1.0, max>|int<1, max>>, $hrParts: array{int<1, max>, int<0, 999999999>}, $hrEither: array{int<1, max>, int<0, 999999999>}|float<1.0, max>|int<1, max>, $microFloat: float<0.0, max>, $microText: non-falsy-string, $microEither: float<0.0, max>|non-falsy-string, $microUnknown: __benevolent<float<0.0, max>|non-falsy-string>, $root: float, $rootPositive: float<2.2227587494850775E-162, max>, $rootBounded: float<1.0, 1.4142135623730951>, $rootFour: 2.0, $rootNegative: NAN, $rootInts: float<1.0, 3.1622776601683795>, $rootNonNegative: float<0.0, max>
-77:17 $f => float
-77:21 2.0 => 2.0
-77:12 fmod($f, 2.0) => float
-77:12 enforced fmod($f, 2.0)
-77:5 $mod = fmod($f, 2.0) => float
-77:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $i: int, $flag: bool, $unknown: mixed, $hrFloat: __benevolent<float<1.0, max>|int<1, max>>, $hrParts: array{int<1, max>, int<0, 999999999>}, $hrEither: array{int<1, max>, int<0, 999999999>}|float<1.0, max>|int<1, max>, $microFloat: float<0.0, max>, $microText: non-falsy-string, $microEither: float<0.0, max>|non-falsy-string, $microUnknown: __benevolent<float<0.0, max>|non-falsy-string>, $root: float, $rootPositive: float<2.2227587494850775E-162, max>, $rootBounded: float<1.0, 1.4142135623730951>, $rootFour: 2.0, $rootNegative: NAN, $rootInts: float<1.0, 3.1622776601683795>, $rootNonNegative: float<0.0, max>, $rootSpanning: NAN|float<0.0, 2.23606797749979>
-78:25 $positive => float<5.0E-324, max>
-78:36 2.0 => 2.0
-78:20 fmod($positive, 2.0) => NAN|float<0.0, 2.0>
-78:5 $modPositive = fmod($positive, 2.0) => NAN|float<0.0, 2.0>
-78:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $i: int, $flag: bool, $unknown: mixed, $hrFloat: __benevolent<float<1.0, max>|int<1, max>>, $hrParts: array{int<1, max>, int<0, 999999999>}, $hrEither: array{int<1, max>, int<0, 999999999>}|float<1.0, max>|int<1, max>, $microFloat: float<0.0, max>, $microText: non-falsy-string, $microEither: float<0.0, max>|non-falsy-string, $microUnknown: __benevolent<float<0.0, max>|non-falsy-string>, $root: float, $rootPositive: float<2.2227587494850775E-162, max>, $rootBounded: float<1.0, 1.4142135623730951>, $rootFour: 2.0, $rootNegative: NAN, $rootInts: float<1.0, 3.1622776601683795>, $rootNonNegative: float<0.0, max>, $rootSpanning: NAN|float<0.0, 2.23606797749979>, $mod: float
-79:24 $bounded => float<1.0, 2.0>
-79:34 2.0 => 2.0
-79:19 fmod($bounded, 2.0) => float<0.0, 2.0>
-79:5 $modBounded = fmod($bounded, 2.0) => float<0.0, 2.0>
-79:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $i: int, $flag: bool, $unknown: mixed, $hrFloat: __benevolent<float<1.0, max>|int<1, max>>, $hrParts: array{int<1, max>, int<0, 999999999>}, $hrEither: array{int<1, max>, int<0, 999999999>}|float<1.0, max>|int<1, max>, $microFloat: float<0.0, max>, $microText: non-falsy-string, $microEither: float<0.0, max>|non-falsy-string, $microUnknown: __benevolent<float<0.0, max>|non-falsy-string>, $root: float, $rootPositive: float<2.2227587494850775E-162, max>, $rootBounded: float<1.0, 1.4142135623730951>, $rootFour: 2.0, $rootNegative: NAN, $rootInts: float<1.0, 3.1622776601683795>, $rootNonNegative: float<0.0, max>, $rootSpanning: NAN|float<0.0, 2.23606797749979>, $mod: float, $modPositive: NAN|float<0.0, 2.0>
-80:24 5.5 => 5.5
-80:29 2.0 => 2.0
-80:19 fmod(5.5, 2.0) => 1.5
-80:5 $modLiteral = fmod(5.5, 2.0) => 1.5
-80:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $i: int, $flag: bool, $unknown: mixed, $hrFloat: __benevolent<float<1.0, max>|int<1, max>>, $hrParts: array{int<1, max>, int<0, 999999999>}, $hrEither: array{int<1, max>, int<0, 999999999>}|float<1.0, max>|int<1, max>, $microFloat: float<0.0, max>, $microText: non-falsy-string, $microEither: float<0.0, max>|non-falsy-string, $microUnknown: __benevolent<float<0.0, max>|non-falsy-string>, $root: float, $rootPositive: float<2.2227587494850775E-162, max>, $rootBounded: float<1.0, 1.4142135623730951>, $rootFour: 2.0, $rootNegative: NAN, $rootInts: float<1.0, 3.1622776601683795>, $rootNonNegative: float<0.0, max>, $rootSpanning: NAN|float<0.0, 2.23606797749979>, $mod: float, $modPositive: NAN|float<0.0, 2.0>, $modBounded: float<0.0, 2.0>
-81:25 $spanning => float<-3.0, 5.0>
-81:36 2.0 => 2.0
-81:20 fmod($spanning, 2.0) => float<-2.0, 2.0>
-81:5 $modSpanning = fmod($spanning, 2.0) => float<-2.0, 2.0>
-81:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $i: int, $flag: bool, $unknown: mixed, $hrFloat: __benevolent<float<1.0, max>|int<1, max>>, $hrParts: array{int<1, max>, int<0, 999999999>}, $hrEither: array{int<1, max>, int<0, 999999999>}|float<1.0, max>|int<1, max>, $microFloat: float<0.0, max>, $microText: non-falsy-string, $microEither: float<0.0, max>|non-falsy-string, $microUnknown: __benevolent<float<0.0, max>|non-falsy-string>, $root: float, $rootPositive: float<2.2227587494850775E-162, max>, $rootBounded: float<1.0, 1.4142135623730951>, $rootFour: 2.0, $rootNegative: NAN, $rootInts: float<1.0, 3.1622776601683795>, $rootNonNegative: float<0.0, max>, $rootSpanning: NAN|float<0.0, 2.23606797749979>, $mod: float, $modPositive: NAN|float<0.0, 2.0>, $modBounded: float<0.0, 2.0>, $modLiteral: 1.5
-82:21 $bounded => float<1.0, 2.0>
-82:31 0.0 => 0.0
-82:16 fmod($bounded, 0.0) => NAN
-82:5 $modZero = fmod($bounded, 0.0) => NAN
-82:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $i: int, $flag: bool, $unknown: mixed, $hrFloat: __benevolent<float<1.0, max>|int<1, max>>, $hrParts: array{int<1, max>, int<0, 999999999>}, $hrEither: array{int<1, max>, int<0, 999999999>}|float<1.0, max>|int<1, max>, $microFloat: float<0.0, max>, $microText: non-falsy-string, $microEither: float<0.0, max>|non-falsy-string, $microUnknown: __benevolent<float<0.0, max>|non-falsy-string>, $root: float, $rootPositive: float<2.2227587494850775E-162, max>, $rootBounded: float<1.0, 1.4142135623730951>, $rootFour: 2.0, $rootNegative: NAN, $rootInts: float<1.0, 3.1622776601683795>, $rootNonNegative: float<0.0, max>, $rootSpanning: NAN|float<0.0, 2.23606797749979>, $mod: float, $modPositive: NAN|float<0.0, 2.0>, $modBounded: float<0.0, 2.0>, $modLiteral: 1.5, $modSpanning: float<-2.0, 2.0>
-83:22 $f => float
-83:16 round($f) => float
-83:16 enforced round($f)
-83:5 $rounded = round($f) => float
-83:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $i: int, $flag: bool, $unknown: mixed, $hrFloat: __benevolent<float<1.0, max>|int<1, max>>, $hrParts: array{int<1, max>, int<0, 999999999>}, $hrEither: array{int<1, max>, int<0, 999999999>}|float<1.0, max>|int<1, max>, $microFloat: float<0.0, max>, $microText: non-falsy-string, $microEither: float<0.0, max>|non-falsy-string, $microUnknown: __benevolent<float<0.0, max>|non-falsy-string>, $root: float, $rootPositive: float<2.2227587494850775E-162, max>, $rootBounded: float<1.0, 1.4142135623730951>, $rootFour: 2.0, $rootNegative: NAN, $rootInts: float<1.0, 3.1622776601683795>, $rootNonNegative: float<0.0, max>, $rootSpanning: NAN|float<0.0, 2.23606797749979>, $mod: float, $modPositive: NAN|float<0.0, 2.0>, $modBounded: float<0.0, 2.0>, $modLiteral: 1.5, $modSpanning: float<-2.0, 2.0>, $modZero: NAN
-84:29 $bounded => float<1.0, 2.0>
-84:23 round($bounded) => float<1.0, 2.0>
-84:5 $roundedBounded = round($bounded) => float<1.0, 2.0>
-84:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $i: int, $flag: bool, $unknown: mixed, $hrFloat: __benevolent<float<1.0, max>|int<1, max>>, $hrParts: array{int<1, max>, int<0, 999999999>}, $hrEither: array{int<1, max>, int<0, 999999999>}|float<1.0, max>|int<1, max>, $microFloat: float<0.0, max>, $microText: non-falsy-string, $microEither: float<0.0, max>|non-falsy-string, $microUnknown: __benevolent<float<0.0, max>|non-falsy-string>, $root: float, $rootPositive: float<2.2227587494850775E-162, max>, $rootBounded: float<1.0, 1.4142135623730951>, $rootFour: 2.0, $rootNegative: NAN, $rootInts: float<1.0, 3.1622776601683795>, $rootNonNegative: float<0.0, max>, $rootSpanning: NAN|float<0.0, 2.23606797749979>, $mod: float, $modPositive: NAN|float<0.0, 2.0>, $modBounded: float<0.0, 2.0>, $modLiteral: 1.5, $modSpanning: float<-2.0, 2.0>, $modZero: NAN, $rounded: float
-85:31 $spanning => float<-3.0, 5.0>
-85:42 1 => 1
-85:25 round($spanning, 1) => float<min, max>
-85:5 $roundedPrecision = round($spanning, 1) => float<min, max>
-85:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $i: int, $flag: bool, $unknown: mixed, $hrFloat: __benevolent<float<1.0, max>|int<1, max>>, $hrParts: array{int<1, max>, int<0, 999999999>}, $hrEither: array{int<1, max>, int<0, 999999999>}|float<1.0, max>|int<1, max>, $microFloat: float<0.0, max>, $microText: non-falsy-string, $microEither: float<0.0, max>|non-falsy-string, $microUnknown: __benevolent<float<0.0, max>|non-falsy-string>, $root: float, $rootPositive: float<2.2227587494850775E-162, max>, $rootBounded: float<1.0, 1.4142135623730951>, $rootFour: 2.0, $rootNegative: NAN, $rootInts: float<1.0, 3.1622776601683795>, $rootNonNegative: float<0.0, max>, $rootSpanning: NAN|float<0.0, 2.23606797749979>, $mod: float, $modPositive: NAN|float<0.0, 2.0>, $modBounded: float<0.0, 2.0>, $modLiteral: 1.5, $modSpanning: float<-2.0, 2.0>, $modZero: NAN, $rounded: float, $roundedBounded: float<1.0, 2.0>
-86:29 2.5 => 2.5
-86:23 round(2.5) => float<2.0, 3.0>
-86:5 $roundedLiteral = round(2.5) => float<2.0, 3.0>
-86:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $i: int, $flag: bool, $unknown: mixed, $hrFloat: __benevolent<float<1.0, max>|int<1, max>>, $hrParts: array{int<1, max>, int<0, 999999999>}, $hrEither: array{int<1, max>, int<0, 999999999>}|float<1.0, max>|int<1, max>, $microFloat: float<0.0, max>, $microText: non-falsy-string, $microEither: float<0.0, max>|non-falsy-string, $microUnknown: __benevolent<float<0.0, max>|non-falsy-string>, $root: float, $rootPositive: float<2.2227587494850775E-162, max>, $rootBounded: float<1.0, 1.4142135623730951>, $rootFour: 2.0, $rootNegative: NAN, $rootInts: float<1.0, 3.1622776601683795>, $rootNonNegative: float<0.0, max>, $rootSpanning: NAN|float<0.0, 2.23606797749979>, $mod: float, $modPositive: NAN|float<0.0, 2.0>, $modBounded: float<0.0, 2.0>, $modLiteral: 1.5, $modSpanning: float<-2.0, 2.0>, $modZero: NAN, $rounded: float, $roundedBounded: float<1.0, 2.0>, $roundedPrecision: float<min, max>
-87:26 $ints => int<1, 10>
-87:20 round($ints) => float<1.0, 10.0>
-87:5 $roundedInts = round($ints) => float<1.0, 10.0>
-87:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $i: int, $flag: bool, $unknown: mixed, $hrFloat: __benevolent<float<1.0, max>|int<1, max>>, $hrParts: array{int<1, max>, int<0, 999999999>}, $hrEither: array{int<1, max>, int<0, 999999999>}|float<1.0, max>|int<1, max>, $microFloat: float<0.0, max>, $microText: non-falsy-string, $microEither: float<0.0, max>|non-falsy-string, $microUnknown: __benevolent<float<0.0, max>|non-falsy-string>, $root: float, $rootPositive: float<2.2227587494850775E-162, max>, $rootBounded: float<1.0, 1.4142135623730951>, $rootFour: 2.0, $rootNegative: NAN, $rootInts: float<1.0, 3.1622776601683795>, $rootNonNegative: float<0.0, max>, $rootSpanning: NAN|float<0.0, 2.23606797749979>, $mod: float, $modPositive: NAN|float<0.0, 2.0>, $modBounded: float<0.0, 2.0>, $modLiteral: 1.5, $modSpanning: float<-2.0, 2.0>, $modZero: NAN, $rounded: float, $roundedBounded: float<1.0, 2.0>, $roundedPrecision: float<min, max>, $roundedLiteral: float<2.0, 3.0>
-88:30 $positive => float<5.0E-324, max>
-88:24 round($positive) => float<0.0, max>
-88:5 $roundedPositive = round($positive) => float<0.0, max>
-88:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $i: int, $flag: bool, $unknown: mixed, $hrFloat: __benevolent<float<1.0, max>|int<1, max>>, $hrParts: array{int<1, max>, int<0, 999999999>}, $hrEither: array{int<1, max>, int<0, 999999999>}|float<1.0, max>|int<1, max>, $microFloat: float<0.0, max>, $microText: non-falsy-string, $microEither: float<0.0, max>|non-falsy-string, $microUnknown: __benevolent<float<0.0, max>|non-falsy-string>, $root: float, $rootPositive: float<2.2227587494850775E-162, max>, $rootBounded: float<1.0, 1.4142135623730951>, $rootFour: 2.0, $rootNegative: NAN, $rootInts: float<1.0, 3.1622776601683795>, $rootNonNegative: float<0.0, max>, $rootSpanning: NAN|float<0.0, 2.23606797749979>, $mod: float, $modPositive: NAN|float<0.0, 2.0>, $modBounded: float<0.0, 2.0>, $modLiteral: 1.5, $modSpanning: float<-2.0, 2.0>, $modZero: NAN, $rounded: float, $roundedBounded: float<1.0, 2.0>, $roundedPrecision: float<min, max>, $roundedLiteral: float<2.0, 3.0>, $roundedInts: float<1.0, 10.0>
-89:25 $i => int
-89:19 round($i) => float
-89:19 enforced round($i)
-89:5 $roundedInt = round($i) => float
-89:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $i: int, $flag: bool, $unknown: mixed, $hrFloat: __benevolent<float<1.0, max>|int<1, max>>, $hrParts: array{int<1, max>, int<0, 999999999>}, $hrEither: array{int<1, max>, int<0, 999999999>}|float<1.0, max>|int<1, max>, $microFloat: float<0.0, max>, $microText: non-falsy-string, $microEither: float<0.0, max>|non-falsy-string, $microUnknown: __benevolent<float<0.0, max>|non-falsy-string>, $root: float, $rootPositive: float<2.2227587494850775E-162, max>, $rootBounded: float<1.0, 1.4142135623730951>, $rootFour: 2.0, $rootNegative: NAN, $rootInts: float<1.0, 3.1622776601683795>, $rootNonNegative: float<0.0, max>, $rootSpanning: NAN|float<0.0, 2.23606797749979>, $mod: float, $modPositive: NAN|float<0.0, 2.0>, $modBounded: float<0.0, 2.0>, $modLiteral: 1.5, $modSpanning: float<-2.0, 2.0>, $modZero: NAN, $rounded: float, $roundedBounded: float<1.0, 2.0>, $roundedPrecision: float<min, max>, $roundedLiteral: float<2.0, 3.0>, $roundedInts: float<1.0, 10.0>, $roundedPositive: float<0.0, max>
-90:20 $bounded => float<1.0, 2.0>
-90:15 ceil($bounded) => float<1.0, 2.0>
-90:5 $ceiled = ceil($bounded) => float<1.0, 2.0>
-90:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $i: int, $flag: bool, $unknown: mixed, $hrFloat: __benevolent<float<1.0, max>|int<1, max>>, $hrParts: array{int<1, max>, int<0, 999999999>}, $hrEither: array{int<1, max>, int<0, 999999999>}|float<1.0, max>|int<1, max>, $microFloat: float<0.0, max>, $microText: non-falsy-string, $microEither: float<0.0, max>|non-falsy-string, $microUnknown: __benevolent<float<0.0, max>|non-falsy-string>, $root: float, $rootPositive: float<2.2227587494850775E-162, max>, $rootBounded: float<1.0, 1.4142135623730951>, $rootFour: 2.0, $rootNegative: NAN, $rootInts: float<1.0, 3.1622776601683795>, $rootNonNegative: float<0.0, max>, $rootSpanning: NAN|float<0.0, 2.23606797749979>, $mod: float, $modPositive: NAN|float<0.0, 2.0>, $modBounded: float<0.0, 2.0>, $modLiteral: 1.5, $modSpanning: float<-2.0, 2.0>, $modZero: NAN, $rounded: float, $roundedBounded: float<1.0, 2.0>, $roundedPrecision: float<min, max>, $roundedLiteral: float<2.0, 3.0>, $roundedInts: float<1.0, 10.0>, $roundedPositive: float<0.0, max>, $roundedInt: float
-91:22 $spanning => float<-3.0, 5.0>
-91:16 floor($spanning) => float<-3.0, 5.0>
-91:5 $floored = floor($spanning) => float<-3.0, 5.0>
-91:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $i: int, $flag: bool, $unknown: mixed, $hrFloat: __benevolent<float<1.0, max>|int<1, max>>, $hrParts: array{int<1, max>, int<0, 999999999>}, $hrEither: array{int<1, max>, int<0, 999999999>}|float<1.0, max>|int<1, max>, $microFloat: float<0.0, max>, $microText: non-falsy-string, $microEither: float<0.0, max>|non-falsy-string, $microUnknown: __benevolent<float<0.0, max>|non-falsy-string>, $root: float, $rootPositive: float<2.2227587494850775E-162, max>, $rootBounded: float<1.0, 1.4142135623730951>, $rootFour: 2.0, $rootNegative: NAN, $rootInts: float<1.0, 3.1622776601683795>, $rootNonNegative: float<0.0, max>, $rootSpanning: NAN|float<0.0, 2.23606797749979>, $mod: float, $modPositive: NAN|float<0.0, 2.0>, $modBounded: float<0.0, 2.0>, $modLiteral: 1.5, $modSpanning: float<-2.0, 2.0>, $modZero: NAN, $rounded: float, $roundedBounded: float<1.0, 2.0>, $roundedPrecision: float<min, max>, $roundedLiteral: float<2.0, 3.0>, $roundedInts: float<1.0, 10.0>, $roundedPositive: float<0.0, max>, $roundedInt: float, $ceiled: float<1.0, 2.0>
-92:27 1.2 => 1.2
-92:22 ceil(1.2) => 2.0
-92:5 $ceiledLiteral = ceil(1.2) => 2.0
-92:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $i: int, $flag: bool, $unknown: mixed, $hrFloat: __benevolent<float<1.0, max>|int<1, max>>, $hrParts: array{int<1, max>, int<0, 999999999>}, $hrEither: array{int<1, max>, int<0, 999999999>}|float<1.0, max>|int<1, max>, $microFloat: float<0.0, max>, $microText: non-falsy-string, $microEither: float<0.0, max>|non-falsy-string, $microUnknown: __benevolent<float<0.0, max>|non-falsy-string>, $root: float, $rootPositive: float<2.2227587494850775E-162, max>, $rootBounded: float<1.0, 1.4142135623730951>, $rootFour: 2.0, $rootNegative: NAN, $rootInts: float<1.0, 3.1622776601683795>, $rootNonNegative: float<0.0, max>, $rootSpanning: NAN|float<0.0, 2.23606797749979>, $mod: float, $modPositive: NAN|float<0.0, 2.0>, $modBounded: float<0.0, 2.0>, $modLiteral: 1.5, $modSpanning: float<-2.0, 2.0>, $modZero: NAN, $rounded: float, $roundedBounded: float<1.0, 2.0>, $roundedPrecision: float<min, max>, $roundedLiteral: float<2.0, 3.0>, $roundedInts: float<1.0, 10.0>, $roundedPositive: float<0.0, max>, $roundedInt: float, $ceiled: float<1.0, 2.0>, $floored: float<-3.0, 5.0>
-103:21 enforced float $f
-103:91 enforced int $i
-105:16 $bounded => float<1.0, 2.0>
-105:27 1.0 => 1.0
-105:16 $bounded + 1.0 => float<2.0, 3.0>
-105:5 $plusOne = $bounded + 1.0 => float<2.0, 3.0>
-105:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $pair: 1.5|2.5, $i: int
-106:12 $bounded => float<1.0, 2.0>
-106:23 $spanning => float<-3.0, 5.0>
-106:12 $bounded + $spanning => float<-2.0, 7.0>
-106:5 $sum = $bounded + $spanning => float<-2.0, 7.0>
-106:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $pair: 1.5|2.5, $i: int, $plusOne: float<2.0, 3.0>
-107:19 $bounded => float<1.0, 2.0>
-107:30 $spanning => float<-3.0, 5.0>
-107:19 $bounded - $spanning => float<-4.0, 5.0>
-107:5 $difference = $bounded - $spanning => float<-4.0, 5.0>
-107:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $pair: 1.5|2.5, $i: int, $plusOne: float<2.0, 3.0>, $sum: float<-2.0, 7.0>
-108:16 $bounded => float<1.0, 2.0>
-108:27 $spanning => float<-3.0, 5.0>
-108:16 $bounded * $spanning => float<-6.0, 10.0>
-108:5 $product = $bounded * $spanning => float<-6.0, 10.0>
-108:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $pair: 1.5|2.5, $i: int, $plusOne: float<2.0, 3.0>, $sum: float<-2.0, 7.0>, $difference: float<-4.0, 5.0>
-109:17 $bounded => float<1.0, 2.0>
-109:28 $spanning => float<-3.0, 5.0>
-109:17 $bounded / $spanning => float<min, -0.3333333333333333>|float<0.2, max>
-109:5 $quotient = $bounded / $spanning => float<min, -0.3333333333333333>|float<0.2, max>
-109:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $pair: 1.5|2.5, $i: int, $plusOne: float<2.0, 3.0>, $sum: float<-2.0, 7.0>, $difference: float<-4.0, 5.0>, $product: float<-6.0, 10.0>
-110:13 $bounded => float<1.0, 2.0>
-110:24 2.0 => 2.0
-110:13 $bounded / 2.0 => float<0.5, 1.0>
-110:5 $half = $bounded / 2.0 => float<0.5, 1.0>
-110:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $pair: 1.5|2.5, $i: int, $plusOne: float<2.0, 3.0>, $sum: float<-2.0, 7.0>, $difference: float<-4.0, 5.0>, $product: float<-6.0, 10.0>, $quotient: float<min, -0.3333333333333333>|float<0.2, max>
-111:21 $positive => float<5.0E-324, max>
-111:33 1.0 => 1.0
-111:21 $positive + 1.0 => float<1.0, max>
-111:5 $positivePlus = $positive + 1.0 => float<1.0, max>
-111:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $pair: 1.5|2.5, $i: int, $plusOne: float<2.0, 3.0>, $sum: float<-2.0, 7.0>, $difference: float<-4.0, 5.0>, $product: float<-6.0, 10.0>, $quotient: float<min, -0.3333333333333333>|float<0.2, max>, $half: float<0.5, 1.0>
-112:15 $positive => float<5.0E-324, max>
-112:27 $positive => float<5.0E-324, max>
-112:15 $positive * $positive => float<0.0, max>
-112:5 $square = $positive * $positive => float<0.0, max>
-112:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $pair: 1.5|2.5, $i: int, $plusOne: float<2.0, 3.0>, $sum: float<-2.0, 7.0>, $difference: float<-4.0, 5.0>, $product: float<-6.0, 10.0>, $quotient: float<min, -0.3333333333333333>|float<0.2, max>, $half: float<0.5, 1.0>, $positivePlus: float<1.0, max>
-113:22 $positive => float<5.0E-324, max>
-113:34 1.0 => 1.0
-113:22 $positive - 1.0 => float<-1.0, max>
-113:5 $positiveMinus = $positive - 1.0 => float<-1.0, max>
-113:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $pair: 1.5|2.5, $i: int, $plusOne: float<2.0, 3.0>, $sum: float<-2.0, 7.0>, $difference: float<-4.0, 5.0>, $product: float<-6.0, 10.0>, $quotient: float<min, -0.3333333333333333>|float<0.2, max>, $half: float<0.5, 1.0>, $positivePlus: float<1.0, max>, $square: float<0.0, max>
-114:17 $bounded => float<1.0, 2.0>
-114:28 $ints => int<1, 10>
-114:17 $bounded + $ints => float<2.0, 12.0>
-114:5 $mixedSum = $bounded + $ints => float<2.0, 12.0>
-114:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $pair: 1.5|2.5, $i: int, $plusOne: float<2.0, 3.0>, $sum: float<-2.0, 7.0>, $difference: float<-4.0, 5.0>, $product: float<-6.0, 10.0>, $quotient: float<min, -0.3333333333333333>|float<0.2, max>, $half: float<0.5, 1.0>, $positivePlus: float<1.0, max>, $square: float<0.0, max>, $positiveMinus: float<-1.0, max>
-115:16 $bounded => float<1.0, 2.0>
-115:27 2 => 2
-115:16 $bounded * 2 => float<2.0, 4.0>
-115:5 $doubled = $bounded * 2 => float<2.0, 4.0>
-115:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $pair: 1.5|2.5, $i: int, $plusOne: float<2.0, 3.0>, $sum: float<-2.0, 7.0>, $difference: float<-4.0, 5.0>, $product: float<-6.0, 10.0>, $quotient: float<min, -0.3333333333333333>|float<0.2, max>, $half: float<0.5, 1.0>, $positivePlus: float<1.0, max>, $square: float<0.0, max>, $positiveMinus: float<-1.0, max>, $mixedSum: float<2.0, 12.0>
-116:17 $bounded => float<1.0, 2.0>
-116:16 -$bounded => float<-2.0, -1.0>
-116:5 $negated = -$bounded => float<-2.0, -1.0>
-116:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $pair: 1.5|2.5, $i: int, $plusOne: float<2.0, 3.0>, $sum: float<-2.0, 7.0>, $difference: float<-4.0, 5.0>, $product: float<-6.0, 10.0>, $quotient: float<min, -0.3333333333333333>|float<0.2, max>, $half: float<0.5, 1.0>, $positivePlus: float<1.0, max>, $square: float<0.0, max>, $positiveMinus: float<-1.0, max>, $mixedSum: float<2.0, 12.0>, $doubled: float<2.0, 4.0>
-117:14 $bounded => float<1.0, 2.0>
-117:26 2 => 2
-117:14 $bounded ** 2 => float
-117:5 $power = $bounded ** 2 => float
-117:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $pair: 1.5|2.5, $i: int, $plusOne: float<2.0, 3.0>, $sum: float<-2.0, 7.0>, $difference: float<-4.0, 5.0>, $product: float<-6.0, 10.0>, $quotient: float<min, -0.3333333333333333>|float<0.2, max>, $half: float<0.5, 1.0>, $positivePlus: float<1.0, max>, $square: float<0.0, max>, $positiveMinus: float<-1.0, max>, $mixedSum: float<2.0, 12.0>, $doubled: float<2.0, 4.0>, $negated: float<-2.0, -1.0>
-118:14 $f => float
-118:19 1.0 => 1.0
-118:14 $f + 1.0 => float
-118:5 $plain = $f + 1.0 => float
-118:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $pair: 1.5|2.5, $i: int, $plusOne: float<2.0, 3.0>, $sum: float<-2.0, 7.0>, $difference: float<-4.0, 5.0>, $product: float<-6.0, 10.0>, $quotient: float<min, -0.3333333333333333>|float<0.2, max>, $half: float<0.5, 1.0>, $positivePlus: float<1.0, max>, $square: float<0.0, max>, $positiveMinus: float<-1.0, max>, $mixedSum: float<2.0, 12.0>, $doubled: float<2.0, 4.0>, $negated: float<-2.0, -1.0>, $power: float
-119:23 $nonNegative => float<0.0, max>
-119:38 $nonNegative => float<0.0, max>
-119:23 $nonNegative + $nonNegative => float<0.0, max>
-119:5 $nonNegativeSum = $nonNegative + $nonNegative => float<0.0, max>
-119:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $pair: 1.5|2.5, $i: int, $plusOne: float<2.0, 3.0>, $sum: float<-2.0, 7.0>, $difference: float<-4.0, 5.0>, $product: float<-6.0, 10.0>, $quotient: float<min, -0.3333333333333333>|float<0.2, max>, $half: float<0.5, 1.0>, $positivePlus: float<1.0, max>, $square: float<0.0, max>, $positiveMinus: float<-1.0, max>, $mixedSum: float<2.0, 12.0>, $doubled: float<2.0, 4.0>, $negated: float<-2.0, -1.0>, $power: float, $plain: float
-120:18 $bounded => float<1.0, 2.0>
-120:29 $i => int
-120:18 $bounded + $i => float<min, max>
-120:5 $unbounded = $bounded + $i => float<min, max>
-120:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $pair: 1.5|2.5, $i: int, $plusOne: float<2.0, 3.0>, $sum: float<-2.0, 7.0>, $difference: float<-4.0, 5.0>, $product: float<-6.0, 10.0>, $quotient: float<min, -0.3333333333333333>|float<0.2, max>, $half: float<0.5, 1.0>, $positivePlus: float<1.0, max>, $square: float<0.0, max>, $positiveMinus: float<-1.0, max>, $mixedSum: float<2.0, 12.0>, $doubled: float<2.0, 4.0>, $negated: float<-2.0, -1.0>, $power: float, $plain: float, $nonNegativeSum: float<0.0, max>
-121:17 1.5 => 1.5
-121:23 2.5 => 2.5
-121:17 1.5 + 2.5 => 4.0
-121:5 $literals = 1.5 + 2.5 => 4.0
-121:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $pair: 1.5|2.5, $i: int, $plusOne: float<2.0, 3.0>, $sum: float<-2.0, 7.0>, $difference: float<-4.0, 5.0>, $product: float<-6.0, 10.0>, $quotient: float<min, -0.3333333333333333>|float<0.2, max>, $half: float<0.5, 1.0>, $positivePlus: float<1.0, max>, $square: float<0.0, max>, $positiveMinus: float<-1.0, max>, $mixedSum: float<2.0, 12.0>, $doubled: float<2.0, 4.0>, $negated: float<-2.0, -1.0>, $power: float, $plain: float, $nonNegativeSum: float<0.0, max>, $unbounded: float<min, max>
-122:15 $bounded => float<1.0, 2.0>
-122:26 $ints => int<1, 10>
-122:15 $bounded / $ints => float<0.1, 2.0>
-122:5 $byInts = $bounded / $ints => float<0.1, 2.0>
-122:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $pair: 1.5|2.5, $i: int, $plusOne: float<2.0, 3.0>, $sum: float<-2.0, 7.0>, $difference: float<-4.0, 5.0>, $product: float<-6.0, 10.0>, $quotient: float<min, -0.3333333333333333>|float<0.2, max>, $half: float<0.5, 1.0>, $positivePlus: float<1.0, max>, $square: float<0.0, max>, $positiveMinus: float<-1.0, max>, $mixedSum: float<2.0, 12.0>, $doubled: float<2.0, 4.0>, $negated: float<-2.0, -1.0>, $power: float, $plain: float, $nonNegativeSum: float<0.0, max>, $unbounded: float<min, max>, $literals: 4.0
-123:14 $pair => 1.5|2.5
-123:22 2.0 => 2.0
-123:14 $pair * 2.0 => 3.0|5.0
-123:5 $pairs = $pair * 2.0 => 3.0|5.0
-123:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $pair: 1.5|2.5, $i: int, $plusOne: float<2.0, 3.0>, $sum: float<-2.0, 7.0>, $difference: float<-4.0, 5.0>, $product: float<-6.0, 10.0>, $quotient: float<min, -0.3333333333333333>|float<0.2, max>, $half: float<0.5, 1.0>, $positivePlus: float<1.0, max>, $square: float<0.0, max>, $positiveMinus: float<-1.0, max>, $mixedSum: float<2.0, 12.0>, $doubled: float<2.0, 4.0>, $negated: float<-2.0, -1.0>, $power: float, $plain: float, $nonNegativeSum: float<0.0, max>, $unbounded: float<min, max>, $literals: 4.0, $byInts: float<0.1, 2.0>
-124:21 $f => float
-124:26 2.0 => 2.0
-124:21 $f * 2.0 => float
-124:5 $plainProduct = $f * 2.0 => float
-124:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $pair: 1.5|2.5, $i: int, $plusOne: float<2.0, 3.0>, $sum: float<-2.0, 7.0>, $difference: float<-4.0, 5.0>, $product: float<-6.0, 10.0>, $quotient: float<min, -0.3333333333333333>|float<0.2, max>, $half: float<0.5, 1.0>, $positivePlus: float<1.0, max>, $square: float<0.0, max>, $positiveMinus: float<-1.0, max>, $mixedSum: float<2.0, 12.0>, $doubled: float<2.0, 4.0>, $negated: float<-2.0, -1.0>, $power: float, $plain: float, $nonNegativeSum: float<0.0, max>, $unbounded: float<min, max>, $literals: 4.0, $byInts: float<0.1, 2.0>, $pairs: 3.0|5.0
-125:22 $f => float
-125:21 -$f => float
-125:5 $negatedPlain = -$f => float
-125:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $pair: 1.5|2.5, $i: int, $plusOne: float<2.0, 3.0>, $sum: float<-2.0, 7.0>, $difference: float<-4.0, 5.0>, $product: float<-6.0, 10.0>, $quotient: float<min, -0.3333333333333333>|float<0.2, max>, $half: float<0.5, 1.0>, $positivePlus: float<1.0, max>, $square: float<0.0, max>, $positiveMinus: float<-1.0, max>, $mixedSum: float<2.0, 12.0>, $doubled: float<2.0, 4.0>, $negated: float<-2.0, -1.0>, $power: float, $plain: float, $nonNegativeSum: float<0.0, max>, $unbounded: float<min, max>, $literals: 4.0, $byInts: float<0.1, 2.0>, $pairs: 3.0|5.0, $plainProduct: float
-126:17 $positive => float<5.0E-324, max>
-126:29 0.0 => 0.0
-126:17 $positive * 0.0 => 0.0|NAN
-126:5 $infinite = $positive * 0.0 => 0.0|NAN
-126:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $pair: 1.5|2.5, $i: int, $plusOne: float<2.0, 3.0>, $sum: float<-2.0, 7.0>, $difference: float<-4.0, 5.0>, $product: float<-6.0, 10.0>, $quotient: float<min, -0.3333333333333333>|float<0.2, max>, $half: float<0.5, 1.0>, $positivePlus: float<1.0, max>, $square: float<0.0, max>, $positiveMinus: float<-1.0, max>, $mixedSum: float<2.0, 12.0>, $doubled: float<2.0, 4.0>, $negated: float<-2.0, -1.0>, $power: float, $plain: float, $nonNegativeSum: float<0.0, max>, $unbounded: float<min, max>, $literals: 4.0, $byInts: float<0.1, 2.0>, $pairs: 3.0|5.0, $plainProduct: float, $negatedPlain: float
-127:19 $ints => int<1, 10>
-127:27 2.0 => 2.0
-127:19 $ints / 2.0 => float<0.5, 5.0>
-127:5 $intByFloat = $ints / 2.0 => float<0.5, 5.0>
-127:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $pair: 1.5|2.5, $i: int, $plusOne: float<2.0, 3.0>, $sum: float<-2.0, 7.0>, $difference: float<-4.0, 5.0>, $product: float<-6.0, 10.0>, $quotient: float<min, -0.3333333333333333>|float<0.2, max>, $half: float<0.5, 1.0>, $positivePlus: float<1.0, max>, $square: float<0.0, max>, $positiveMinus: float<-1.0, max>, $mixedSum: float<2.0, 12.0>, $doubled: float<2.0, 4.0>, $negated: float<-2.0, -1.0>, $power: float, $plain: float, $nonNegativeSum: float<0.0, max>, $unbounded: float<min, max>, $literals: 4.0, $byInts: float<0.1, 2.0>, $pairs: 3.0|5.0, $plainProduct: float, $negatedPlain: float, $infinite: 0.0|NAN
-128:22 10 => 10
-128:27 $bounded => float<1.0, 2.0>
-128:22 10 - $bounded => float<8.0, 9.0>
-128:5 $intMinusFloat = 10 - $bounded => float<8.0, 9.0>
-128:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $pair: 1.5|2.5, $i: int, $plusOne: float<2.0, 3.0>, $sum: float<-2.0, 7.0>, $difference: float<-4.0, 5.0>, $product: float<-6.0, 10.0>, $quotient: float<min, -0.3333333333333333>|float<0.2, max>, $half: float<0.5, 1.0>, $positivePlus: float<1.0, max>, $square: float<0.0, max>, $positiveMinus: float<-1.0, max>, $mixedSum: float<2.0, 12.0>, $doubled: float<2.0, 4.0>, $negated: float<-2.0, -1.0>, $power: float, $plain: float, $nonNegativeSum: float<0.0, max>, $unbounded: float<min, max>, $literals: 4.0, $byInts: float<0.1, 2.0>, $pairs: 3.0|5.0, $plainProduct: float, $negatedPlain: float, $infinite: 0.0|NAN, $intByFloat: float<0.5, 5.0>
-131:21 9223372036854775807 => 9223372036854775807
-131:20 -9223372036854775807 => -9223372036854775807
-131:43 1 => 1
-131:20 -9223372036854775807 - 1 => -9223372036854775808
-131:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
-132:21 9223372036854775807 => 9223372036854775807
-132:43 1 => 1
-132:21 9223372036854775807 + 1 => 9.223372036854776E+18
-132:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
-133:22 1 => 1
-133:26 2.5 => 2.5
-133:22 1 + 2.5 => 3.5
-133:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
-137:12 FOLDED_MIN => -9223372036854775808
-137:5 $min = FOLDED_MIN => -9223372036854775808
-137:5 scope 
-138:13 FOLDED_OVER => 9.223372036854776E+18
-138:5 $over = FOLDED_OVER => 9.223372036854776E+18
-138:5 scope $min: -9223372036854775808
-139:14 FOLDED_MIXED => 3.5
-139:5 $mixed = FOLDED_MIXED => 3.5
-139:5 scope $min: -9223372036854775808, $over: 9.223372036854776E+18
+70:17 gettimeofday() => array{sec: int, usec: int, minuteswest: int, dsttime: int}
+70:5 $dayParts = gettimeofday() => array{sec: int, usec: int, minuteswest: int, dsttime: int}
+70:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $i: int, $flag: bool, $unknown: mixed, $hrFloat: __benevolent<float<1.0, max>|int<1, max>>, $hrParts: array{int<1, max>, int<0, 999999999>}, $hrEither: array{int<1, max>, int<0, 999999999>}|float<1.0, max>|int<1, max>, $microFloat: float<0.0, max>, $microText: non-falsy-string, $microEither: float<0.0, max>|non-falsy-string, $microUnknown: __benevolent<float<0.0, max>|non-falsy-string>, $dayFloat: float
+71:31 $flag => bool
+71:18 gettimeofday($flag) => array{sec: int, usec: int, minuteswest: int, dsttime: int}|float
+71:5 $dayEither = gettimeofday($flag) => array{sec: int, usec: int, minuteswest: int, dsttime: int}|float
+71:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $i: int, $flag: bool, $unknown: mixed, $hrFloat: __benevolent<float<1.0, max>|int<1, max>>, $hrParts: array{int<1, max>, int<0, 999999999>}, $hrEither: array{int<1, max>, int<0, 999999999>}|float<1.0, max>|int<1, max>, $microFloat: float<0.0, max>, $microText: non-falsy-string, $microEither: float<0.0, max>|non-falsy-string, $microUnknown: __benevolent<float<0.0, max>|non-falsy-string>, $dayFloat: float, $dayParts: array{sec: int, usec: int, minuteswest: int, dsttime: int}
+72:32 $unknown => mixed
+72:19 gettimeofday($unknown) => __benevolent<array{sec: int, usec: int, minuteswest: int, dsttime: int}|float>
+72:5 $dayUnknown = gettimeofday($unknown) => __benevolent<array{sec: int, usec: int, minuteswest: int, dsttime: int}|float>
+72:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $i: int, $flag: bool, $unknown: mixed, $hrFloat: __benevolent<float<1.0, max>|int<1, max>>, $hrParts: array{int<1, max>, int<0, 999999999>}, $hrEither: array{int<1, max>, int<0, 999999999>}|float<1.0, max>|int<1, max>, $microFloat: float<0.0, max>, $microText: non-falsy-string, $microEither: float<0.0, max>|non-falsy-string, $microUnknown: __benevolent<float<0.0, max>|non-falsy-string>, $dayFloat: float, $dayParts: array{sec: int, usec: int, minuteswest: int, dsttime: int}, $dayEither: array{sec: int, usec: int, minuteswest: int, dsttime: int}|float
+73:18 $f => float
+73:13 sqrt($f) => float
+73:13 enforced sqrt($f)
+73:5 $root = sqrt($f) => float
+73:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $i: int, $flag: bool, $unknown: mixed, $hrFloat: __benevolent<float<1.0, max>|int<1, max>>, $hrParts: array{int<1, max>, int<0, 999999999>}, $hrEither: array{int<1, max>, int<0, 999999999>}|float<1.0, max>|int<1, max>, $microFloat: float<0.0, max>, $microText: non-falsy-string, $microEither: float<0.0, max>|non-falsy-string, $microUnknown: __benevolent<float<0.0, max>|non-falsy-string>, $dayFloat: float, $dayParts: array{sec: int, usec: int, minuteswest: int, dsttime: int}, $dayEither: array{sec: int, usec: int, minuteswest: int, dsttime: int}|float, $dayUnknown: __benevolent<array{sec: int, usec: int, minuteswest: int, dsttime: int}|float>
+74:26 $positive => float<5.0E-324, max>
+74:21 sqrt($positive) => float<2.2227587494850775E-162, max>
+74:5 $rootPositive = sqrt($positive) => float<2.2227587494850775E-162, max>
+74:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $i: int, $flag: bool, $unknown: mixed, $hrFloat: __benevolent<float<1.0, max>|int<1, max>>, $hrParts: array{int<1, max>, int<0, 999999999>}, $hrEither: array{int<1, max>, int<0, 999999999>}|float<1.0, max>|int<1, max>, $microFloat: float<0.0, max>, $microText: non-falsy-string, $microEither: float<0.0, max>|non-falsy-string, $microUnknown: __benevolent<float<0.0, max>|non-falsy-string>, $dayFloat: float, $dayParts: array{sec: int, usec: int, minuteswest: int, dsttime: int}, $dayEither: array{sec: int, usec: int, minuteswest: int, dsttime: int}|float, $dayUnknown: __benevolent<array{sec: int, usec: int, minuteswest: int, dsttime: int}|float>, $root: float
+75:25 $bounded => float<1.0, 2.0>
+75:20 sqrt($bounded) => float<1.0, 1.4142135623730951>
+75:5 $rootBounded = sqrt($bounded) => float<1.0, 1.4142135623730951>
+75:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $i: int, $flag: bool, $unknown: mixed, $hrFloat: __benevolent<float<1.0, max>|int<1, max>>, $hrParts: array{int<1, max>, int<0, 999999999>}, $hrEither: array{int<1, max>, int<0, 999999999>}|float<1.0, max>|int<1, max>, $microFloat: float<0.0, max>, $microText: non-falsy-string, $microEither: float<0.0, max>|non-falsy-string, $microUnknown: __benevolent<float<0.0, max>|non-falsy-string>, $dayFloat: float, $dayParts: array{sec: int, usec: int, minuteswest: int, dsttime: int}, $dayEither: array{sec: int, usec: int, minuteswest: int, dsttime: int}|float, $dayUnknown: __benevolent<array{sec: int, usec: int, minuteswest: int, dsttime: int}|float>, $root: float, $rootPositive: float<2.2227587494850775E-162, max>
+76:22 4 => 4
+76:17 sqrt(4) => 2.0
+76:5 $rootFour = sqrt(4) => 2.0
+76:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $i: int, $flag: bool, $unknown: mixed, $hrFloat: __benevolent<float<1.0, max>|int<1, max>>, $hrParts: array{int<1, max>, int<0, 999999999>}, $hrEither: array{int<1, max>, int<0, 999999999>}|float<1.0, max>|int<1, max>, $microFloat: float<0.0, max>, $microText: non-falsy-string, $microEither: float<0.0, max>|non-falsy-string, $microUnknown: __benevolent<float<0.0, max>|non-falsy-string>, $dayFloat: float, $dayParts: array{sec: int, usec: int, minuteswest: int, dsttime: int}, $dayEither: array{sec: int, usec: int, minuteswest: int, dsttime: int}|float, $dayUnknown: __benevolent<array{sec: int, usec: int, minuteswest: int, dsttime: int}|float>, $root: float, $rootPositive: float<2.2227587494850775E-162, max>, $rootBounded: float<1.0, 1.4142135623730951>
+77:27 4 => 4
+77:26 -4 => -4
+77:21 sqrt(-4) => NAN
+77:5 $rootNegative = sqrt(-4) => NAN
+77:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $i: int, $flag: bool, $unknown: mixed, $hrFloat: __benevolent<float<1.0, max>|int<1, max>>, $hrParts: array{int<1, max>, int<0, 999999999>}, $hrEither: array{int<1, max>, int<0, 999999999>}|float<1.0, max>|int<1, max>, $microFloat: float<0.0, max>, $microText: non-falsy-string, $microEither: float<0.0, max>|non-falsy-string, $microUnknown: __benevolent<float<0.0, max>|non-falsy-string>, $dayFloat: float, $dayParts: array{sec: int, usec: int, minuteswest: int, dsttime: int}, $dayEither: array{sec: int, usec: int, minuteswest: int, dsttime: int}|float, $dayUnknown: __benevolent<array{sec: int, usec: int, minuteswest: int, dsttime: int}|float>, $root: float, $rootPositive: float<2.2227587494850775E-162, max>, $rootBounded: float<1.0, 1.4142135623730951>, $rootFour: 2.0
+78:22 $ints => int<1, 10>
+78:17 sqrt($ints) => float<1.0, 3.1622776601683795>
+78:5 $rootInts = sqrt($ints) => float<1.0, 3.1622776601683795>
+78:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $i: int, $flag: bool, $unknown: mixed, $hrFloat: __benevolent<float<1.0, max>|int<1, max>>, $hrParts: array{int<1, max>, int<0, 999999999>}, $hrEither: array{int<1, max>, int<0, 999999999>}|float<1.0, max>|int<1, max>, $microFloat: float<0.0, max>, $microText: non-falsy-string, $microEither: float<0.0, max>|non-falsy-string, $microUnknown: __benevolent<float<0.0, max>|non-falsy-string>, $dayFloat: float, $dayParts: array{sec: int, usec: int, minuteswest: int, dsttime: int}, $dayEither: array{sec: int, usec: int, minuteswest: int, dsttime: int}|float, $dayUnknown: __benevolent<array{sec: int, usec: int, minuteswest: int, dsttime: int}|float>, $root: float, $rootPositive: float<2.2227587494850775E-162, max>, $rootBounded: float<1.0, 1.4142135623730951>, $rootFour: 2.0, $rootNegative: NAN
+79:29 $nonNegative => float<0.0, max>
+79:24 sqrt($nonNegative) => float<0.0, max>
+79:5 $rootNonNegative = sqrt($nonNegative) => float<0.0, max>
+79:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $i: int, $flag: bool, $unknown: mixed, $hrFloat: __benevolent<float<1.0, max>|int<1, max>>, $hrParts: array{int<1, max>, int<0, 999999999>}, $hrEither: array{int<1, max>, int<0, 999999999>}|float<1.0, max>|int<1, max>, $microFloat: float<0.0, max>, $microText: non-falsy-string, $microEither: float<0.0, max>|non-falsy-string, $microUnknown: __benevolent<float<0.0, max>|non-falsy-string>, $dayFloat: float, $dayParts: array{sec: int, usec: int, minuteswest: int, dsttime: int}, $dayEither: array{sec: int, usec: int, minuteswest: int, dsttime: int}|float, $dayUnknown: __benevolent<array{sec: int, usec: int, minuteswest: int, dsttime: int}|float>, $root: float, $rootPositive: float<2.2227587494850775E-162, max>, $rootBounded: float<1.0, 1.4142135623730951>, $rootFour: 2.0, $rootNegative: NAN, $rootInts: float<1.0, 3.1622776601683795>
+80:26 $spanning => float<-3.0, 5.0>
+80:21 sqrt($spanning) => NAN|float<0.0, 2.23606797749979>
+80:5 $rootSpanning = sqrt($spanning) => NAN|float<0.0, 2.23606797749979>
+80:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $i: int, $flag: bool, $unknown: mixed, $hrFloat: __benevolent<float<1.0, max>|int<1, max>>, $hrParts: array{int<1, max>, int<0, 999999999>}, $hrEither: array{int<1, max>, int<0, 999999999>}|float<1.0, max>|int<1, max>, $microFloat: float<0.0, max>, $microText: non-falsy-string, $microEither: float<0.0, max>|non-falsy-string, $microUnknown: __benevolent<float<0.0, max>|non-falsy-string>, $dayFloat: float, $dayParts: array{sec: int, usec: int, minuteswest: int, dsttime: int}, $dayEither: array{sec: int, usec: int, minuteswest: int, dsttime: int}|float, $dayUnknown: __benevolent<array{sec: int, usec: int, minuteswest: int, dsttime: int}|float>, $root: float, $rootPositive: float<2.2227587494850775E-162, max>, $rootBounded: float<1.0, 1.4142135623730951>, $rootFour: 2.0, $rootNegative: NAN, $rootInts: float<1.0, 3.1622776601683795>, $rootNonNegative: float<0.0, max>
+81:17 $f => float
+81:21 2.0 => 2.0
+81:12 fmod($f, 2.0) => float
+81:12 enforced fmod($f, 2.0)
+81:5 $mod = fmod($f, 2.0) => float
+81:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $i: int, $flag: bool, $unknown: mixed, $hrFloat: __benevolent<float<1.0, max>|int<1, max>>, $hrParts: array{int<1, max>, int<0, 999999999>}, $hrEither: array{int<1, max>, int<0, 999999999>}|float<1.0, max>|int<1, max>, $microFloat: float<0.0, max>, $microText: non-falsy-string, $microEither: float<0.0, max>|non-falsy-string, $microUnknown: __benevolent<float<0.0, max>|non-falsy-string>, $dayFloat: float, $dayParts: array{sec: int, usec: int, minuteswest: int, dsttime: int}, $dayEither: array{sec: int, usec: int, minuteswest: int, dsttime: int}|float, $dayUnknown: __benevolent<array{sec: int, usec: int, minuteswest: int, dsttime: int}|float>, $root: float, $rootPositive: float<2.2227587494850775E-162, max>, $rootBounded: float<1.0, 1.4142135623730951>, $rootFour: 2.0, $rootNegative: NAN, $rootInts: float<1.0, 3.1622776601683795>, $rootNonNegative: float<0.0, max>, $rootSpanning: NAN|float<0.0, 2.23606797749979>
+82:25 $positive => float<5.0E-324, max>
+82:36 2.0 => 2.0
+82:20 fmod($positive, 2.0) => NAN|float<0.0, 2.0>
+82:5 $modPositive = fmod($positive, 2.0) => NAN|float<0.0, 2.0>
+82:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $i: int, $flag: bool, $unknown: mixed, $hrFloat: __benevolent<float<1.0, max>|int<1, max>>, $hrParts: array{int<1, max>, int<0, 999999999>}, $hrEither: array{int<1, max>, int<0, 999999999>}|float<1.0, max>|int<1, max>, $microFloat: float<0.0, max>, $microText: non-falsy-string, $microEither: float<0.0, max>|non-falsy-string, $microUnknown: __benevolent<float<0.0, max>|non-falsy-string>, $dayFloat: float, $dayParts: array{sec: int, usec: int, minuteswest: int, dsttime: int}, $dayEither: array{sec: int, usec: int, minuteswest: int, dsttime: int}|float, $dayUnknown: __benevolent<array{sec: int, usec: int, minuteswest: int, dsttime: int}|float>, $root: float, $rootPositive: float<2.2227587494850775E-162, max>, $rootBounded: float<1.0, 1.4142135623730951>, $rootFour: 2.0, $rootNegative: NAN, $rootInts: float<1.0, 3.1622776601683795>, $rootNonNegative: float<0.0, max>, $rootSpanning: NAN|float<0.0, 2.23606797749979>, $mod: float
+83:24 $bounded => float<1.0, 2.0>
+83:34 2.0 => 2.0
+83:19 fmod($bounded, 2.0) => float<0.0, 2.0>
+83:5 $modBounded = fmod($bounded, 2.0) => float<0.0, 2.0>
+83:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $i: int, $flag: bool, $unknown: mixed, $hrFloat: __benevolent<float<1.0, max>|int<1, max>>, $hrParts: array{int<1, max>, int<0, 999999999>}, $hrEither: array{int<1, max>, int<0, 999999999>}|float<1.0, max>|int<1, max>, $microFloat: float<0.0, max>, $microText: non-falsy-string, $microEither: float<0.0, max>|non-falsy-string, $microUnknown: __benevolent<float<0.0, max>|non-falsy-string>, $dayFloat: float, $dayParts: array{sec: int, usec: int, minuteswest: int, dsttime: int}, $dayEither: array{sec: int, usec: int, minuteswest: int, dsttime: int}|float, $dayUnknown: __benevolent<array{sec: int, usec: int, minuteswest: int, dsttime: int}|float>, $root: float, $rootPositive: float<2.2227587494850775E-162, max>, $rootBounded: float<1.0, 1.4142135623730951>, $rootFour: 2.0, $rootNegative: NAN, $rootInts: float<1.0, 3.1622776601683795>, $rootNonNegative: float<0.0, max>, $rootSpanning: NAN|float<0.0, 2.23606797749979>, $mod: float, $modPositive: NAN|float<0.0, 2.0>
+84:24 5.5 => 5.5
+84:29 2.0 => 2.0
+84:19 fmod(5.5, 2.0) => 1.5
+84:5 $modLiteral = fmod(5.5, 2.0) => 1.5
+84:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $i: int, $flag: bool, $unknown: mixed, $hrFloat: __benevolent<float<1.0, max>|int<1, max>>, $hrParts: array{int<1, max>, int<0, 999999999>}, $hrEither: array{int<1, max>, int<0, 999999999>}|float<1.0, max>|int<1, max>, $microFloat: float<0.0, max>, $microText: non-falsy-string, $microEither: float<0.0, max>|non-falsy-string, $microUnknown: __benevolent<float<0.0, max>|non-falsy-string>, $dayFloat: float, $dayParts: array{sec: int, usec: int, minuteswest: int, dsttime: int}, $dayEither: array{sec: int, usec: int, minuteswest: int, dsttime: int}|float, $dayUnknown: __benevolent<array{sec: int, usec: int, minuteswest: int, dsttime: int}|float>, $root: float, $rootPositive: float<2.2227587494850775E-162, max>, $rootBounded: float<1.0, 1.4142135623730951>, $rootFour: 2.0, $rootNegative: NAN, $rootInts: float<1.0, 3.1622776601683795>, $rootNonNegative: float<0.0, max>, $rootSpanning: NAN|float<0.0, 2.23606797749979>, $mod: float, $modPositive: NAN|float<0.0, 2.0>, $modBounded: float<0.0, 2.0>
+85:25 $spanning => float<-3.0, 5.0>
+85:36 2.0 => 2.0
+85:20 fmod($spanning, 2.0) => float<-2.0, 2.0>
+85:5 $modSpanning = fmod($spanning, 2.0) => float<-2.0, 2.0>
+85:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $i: int, $flag: bool, $unknown: mixed, $hrFloat: __benevolent<float<1.0, max>|int<1, max>>, $hrParts: array{int<1, max>, int<0, 999999999>}, $hrEither: array{int<1, max>, int<0, 999999999>}|float<1.0, max>|int<1, max>, $microFloat: float<0.0, max>, $microText: non-falsy-string, $microEither: float<0.0, max>|non-falsy-string, $microUnknown: __benevolent<float<0.0, max>|non-falsy-string>, $dayFloat: float, $dayParts: array{sec: int, usec: int, minuteswest: int, dsttime: int}, $dayEither: array{sec: int, usec: int, minuteswest: int, dsttime: int}|float, $dayUnknown: __benevolent<array{sec: int, usec: int, minuteswest: int, dsttime: int}|float>, $root: float, $rootPositive: float<2.2227587494850775E-162, max>, $rootBounded: float<1.0, 1.4142135623730951>, $rootFour: 2.0, $rootNegative: NAN, $rootInts: float<1.0, 3.1622776601683795>, $rootNonNegative: float<0.0, max>, $rootSpanning: NAN|float<0.0, 2.23606797749979>, $mod: float, $modPositive: NAN|float<0.0, 2.0>, $modBounded: float<0.0, 2.0>, $modLiteral: 1.5
+86:21 $bounded => float<1.0, 2.0>
+86:31 0.0 => 0.0
+86:16 fmod($bounded, 0.0) => NAN
+86:5 $modZero = fmod($bounded, 0.0) => NAN
+86:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $i: int, $flag: bool, $unknown: mixed, $hrFloat: __benevolent<float<1.0, max>|int<1, max>>, $hrParts: array{int<1, max>, int<0, 999999999>}, $hrEither: array{int<1, max>, int<0, 999999999>}|float<1.0, max>|int<1, max>, $microFloat: float<0.0, max>, $microText: non-falsy-string, $microEither: float<0.0, max>|non-falsy-string, $microUnknown: __benevolent<float<0.0, max>|non-falsy-string>, $dayFloat: float, $dayParts: array{sec: int, usec: int, minuteswest: int, dsttime: int}, $dayEither: array{sec: int, usec: int, minuteswest: int, dsttime: int}|float, $dayUnknown: __benevolent<array{sec: int, usec: int, minuteswest: int, dsttime: int}|float>, $root: float, $rootPositive: float<2.2227587494850775E-162, max>, $rootBounded: float<1.0, 1.4142135623730951>, $rootFour: 2.0, $rootNegative: NAN, $rootInts: float<1.0, 3.1622776601683795>, $rootNonNegative: float<0.0, max>, $rootSpanning: NAN|float<0.0, 2.23606797749979>, $mod: float, $modPositive: NAN|float<0.0, 2.0>, $modBounded: float<0.0, 2.0>, $modLiteral: 1.5, $modSpanning: float<-2.0, 2.0>
+87:22 $f => float
+87:16 round($f) => float
+87:16 enforced round($f)
+87:5 $rounded = round($f) => float
+87:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $i: int, $flag: bool, $unknown: mixed, $hrFloat: __benevolent<float<1.0, max>|int<1, max>>, $hrParts: array{int<1, max>, int<0, 999999999>}, $hrEither: array{int<1, max>, int<0, 999999999>}|float<1.0, max>|int<1, max>, $microFloat: float<0.0, max>, $microText: non-falsy-string, $microEither: float<0.0, max>|non-falsy-string, $microUnknown: __benevolent<float<0.0, max>|non-falsy-string>, $dayFloat: float, $dayParts: array{sec: int, usec: int, minuteswest: int, dsttime: int}, $dayEither: array{sec: int, usec: int, minuteswest: int, dsttime: int}|float, $dayUnknown: __benevolent<array{sec: int, usec: int, minuteswest: int, dsttime: int}|float>, $root: float, $rootPositive: float<2.2227587494850775E-162, max>, $rootBounded: float<1.0, 1.4142135623730951>, $rootFour: 2.0, $rootNegative: NAN, $rootInts: float<1.0, 3.1622776601683795>, $rootNonNegative: float<0.0, max>, $rootSpanning: NAN|float<0.0, 2.23606797749979>, $mod: float, $modPositive: NAN|float<0.0, 2.0>, $modBounded: float<0.0, 2.0>, $modLiteral: 1.5, $modSpanning: float<-2.0, 2.0>, $modZero: NAN
+88:29 $bounded => float<1.0, 2.0>
+88:23 round($bounded) => float<1.0, 2.0>
+88:5 $roundedBounded = round($bounded) => float<1.0, 2.0>
+88:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $i: int, $flag: bool, $unknown: mixed, $hrFloat: __benevolent<float<1.0, max>|int<1, max>>, $hrParts: array{int<1, max>, int<0, 999999999>}, $hrEither: array{int<1, max>, int<0, 999999999>}|float<1.0, max>|int<1, max>, $microFloat: float<0.0, max>, $microText: non-falsy-string, $microEither: float<0.0, max>|non-falsy-string, $microUnknown: __benevolent<float<0.0, max>|non-falsy-string>, $dayFloat: float, $dayParts: array{sec: int, usec: int, minuteswest: int, dsttime: int}, $dayEither: array{sec: int, usec: int, minuteswest: int, dsttime: int}|float, $dayUnknown: __benevolent<array{sec: int, usec: int, minuteswest: int, dsttime: int}|float>, $root: float, $rootPositive: float<2.2227587494850775E-162, max>, $rootBounded: float<1.0, 1.4142135623730951>, $rootFour: 2.0, $rootNegative: NAN, $rootInts: float<1.0, 3.1622776601683795>, $rootNonNegative: float<0.0, max>, $rootSpanning: NAN|float<0.0, 2.23606797749979>, $mod: float, $modPositive: NAN|float<0.0, 2.0>, $modBounded: float<0.0, 2.0>, $modLiteral: 1.5, $modSpanning: float<-2.0, 2.0>, $modZero: NAN, $rounded: float
+89:31 $spanning => float<-3.0, 5.0>
+89:42 1 => 1
+89:25 round($spanning, 1) => float<min, max>
+89:5 $roundedPrecision = round($spanning, 1) => float<min, max>
+89:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $i: int, $flag: bool, $unknown: mixed, $hrFloat: __benevolent<float<1.0, max>|int<1, max>>, $hrParts: array{int<1, max>, int<0, 999999999>}, $hrEither: array{int<1, max>, int<0, 999999999>}|float<1.0, max>|int<1, max>, $microFloat: float<0.0, max>, $microText: non-falsy-string, $microEither: float<0.0, max>|non-falsy-string, $microUnknown: __benevolent<float<0.0, max>|non-falsy-string>, $dayFloat: float, $dayParts: array{sec: int, usec: int, minuteswest: int, dsttime: int}, $dayEither: array{sec: int, usec: int, minuteswest: int, dsttime: int}|float, $dayUnknown: __benevolent<array{sec: int, usec: int, minuteswest: int, dsttime: int}|float>, $root: float, $rootPositive: float<2.2227587494850775E-162, max>, $rootBounded: float<1.0, 1.4142135623730951>, $rootFour: 2.0, $rootNegative: NAN, $rootInts: float<1.0, 3.1622776601683795>, $rootNonNegative: float<0.0, max>, $rootSpanning: NAN|float<0.0, 2.23606797749979>, $mod: float, $modPositive: NAN|float<0.0, 2.0>, $modBounded: float<0.0, 2.0>, $modLiteral: 1.5, $modSpanning: float<-2.0, 2.0>, $modZero: NAN, $rounded: float, $roundedBounded: float<1.0, 2.0>
+90:29 2.5 => 2.5
+90:23 round(2.5) => float<2.0, 3.0>
+90:5 $roundedLiteral = round(2.5) => float<2.0, 3.0>
+90:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $i: int, $flag: bool, $unknown: mixed, $hrFloat: __benevolent<float<1.0, max>|int<1, max>>, $hrParts: array{int<1, max>, int<0, 999999999>}, $hrEither: array{int<1, max>, int<0, 999999999>}|float<1.0, max>|int<1, max>, $microFloat: float<0.0, max>, $microText: non-falsy-string, $microEither: float<0.0, max>|non-falsy-string, $microUnknown: __benevolent<float<0.0, max>|non-falsy-string>, $dayFloat: float, $dayParts: array{sec: int, usec: int, minuteswest: int, dsttime: int}, $dayEither: array{sec: int, usec: int, minuteswest: int, dsttime: int}|float, $dayUnknown: __benevolent<array{sec: int, usec: int, minuteswest: int, dsttime: int}|float>, $root: float, $rootPositive: float<2.2227587494850775E-162, max>, $rootBounded: float<1.0, 1.4142135623730951>, $rootFour: 2.0, $rootNegative: NAN, $rootInts: float<1.0, 3.1622776601683795>, $rootNonNegative: float<0.0, max>, $rootSpanning: NAN|float<0.0, 2.23606797749979>, $mod: float, $modPositive: NAN|float<0.0, 2.0>, $modBounded: float<0.0, 2.0>, $modLiteral: 1.5, $modSpanning: float<-2.0, 2.0>, $modZero: NAN, $rounded: float, $roundedBounded: float<1.0, 2.0>, $roundedPrecision: float<min, max>
+91:26 $ints => int<1, 10>
+91:20 round($ints) => float<1.0, 10.0>
+91:5 $roundedInts = round($ints) => float<1.0, 10.0>
+91:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $i: int, $flag: bool, $unknown: mixed, $hrFloat: __benevolent<float<1.0, max>|int<1, max>>, $hrParts: array{int<1, max>, int<0, 999999999>}, $hrEither: array{int<1, max>, int<0, 999999999>}|float<1.0, max>|int<1, max>, $microFloat: float<0.0, max>, $microText: non-falsy-string, $microEither: float<0.0, max>|non-falsy-string, $microUnknown: __benevolent<float<0.0, max>|non-falsy-string>, $dayFloat: float, $dayParts: array{sec: int, usec: int, minuteswest: int, dsttime: int}, $dayEither: array{sec: int, usec: int, minuteswest: int, dsttime: int}|float, $dayUnknown: __benevolent<array{sec: int, usec: int, minuteswest: int, dsttime: int}|float>, $root: float, $rootPositive: float<2.2227587494850775E-162, max>, $rootBounded: float<1.0, 1.4142135623730951>, $rootFour: 2.0, $rootNegative: NAN, $rootInts: float<1.0, 3.1622776601683795>, $rootNonNegative: float<0.0, max>, $rootSpanning: NAN|float<0.0, 2.23606797749979>, $mod: float, $modPositive: NAN|float<0.0, 2.0>, $modBounded: float<0.0, 2.0>, $modLiteral: 1.5, $modSpanning: float<-2.0, 2.0>, $modZero: NAN, $rounded: float, $roundedBounded: float<1.0, 2.0>, $roundedPrecision: float<min, max>, $roundedLiteral: float<2.0, 3.0>
+92:30 $positive => float<5.0E-324, max>
+92:24 round($positive) => float<0.0, max>
+92:5 $roundedPositive = round($positive) => float<0.0, max>
+92:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $i: int, $flag: bool, $unknown: mixed, $hrFloat: __benevolent<float<1.0, max>|int<1, max>>, $hrParts: array{int<1, max>, int<0, 999999999>}, $hrEither: array{int<1, max>, int<0, 999999999>}|float<1.0, max>|int<1, max>, $microFloat: float<0.0, max>, $microText: non-falsy-string, $microEither: float<0.0, max>|non-falsy-string, $microUnknown: __benevolent<float<0.0, max>|non-falsy-string>, $dayFloat: float, $dayParts: array{sec: int, usec: int, minuteswest: int, dsttime: int}, $dayEither: array{sec: int, usec: int, minuteswest: int, dsttime: int}|float, $dayUnknown: __benevolent<array{sec: int, usec: int, minuteswest: int, dsttime: int}|float>, $root: float, $rootPositive: float<2.2227587494850775E-162, max>, $rootBounded: float<1.0, 1.4142135623730951>, $rootFour: 2.0, $rootNegative: NAN, $rootInts: float<1.0, 3.1622776601683795>, $rootNonNegative: float<0.0, max>, $rootSpanning: NAN|float<0.0, 2.23606797749979>, $mod: float, $modPositive: NAN|float<0.0, 2.0>, $modBounded: float<0.0, 2.0>, $modLiteral: 1.5, $modSpanning: float<-2.0, 2.0>, $modZero: NAN, $rounded: float, $roundedBounded: float<1.0, 2.0>, $roundedPrecision: float<min, max>, $roundedLiteral: float<2.0, 3.0>, $roundedInts: float<1.0, 10.0>
+93:25 $i => int
+93:19 round($i) => float
+93:19 enforced round($i)
+93:5 $roundedInt = round($i) => float
+93:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $i: int, $flag: bool, $unknown: mixed, $hrFloat: __benevolent<float<1.0, max>|int<1, max>>, $hrParts: array{int<1, max>, int<0, 999999999>}, $hrEither: array{int<1, max>, int<0, 999999999>}|float<1.0, max>|int<1, max>, $microFloat: float<0.0, max>, $microText: non-falsy-string, $microEither: float<0.0, max>|non-falsy-string, $microUnknown: __benevolent<float<0.0, max>|non-falsy-string>, $dayFloat: float, $dayParts: array{sec: int, usec: int, minuteswest: int, dsttime: int}, $dayEither: array{sec: int, usec: int, minuteswest: int, dsttime: int}|float, $dayUnknown: __benevolent<array{sec: int, usec: int, minuteswest: int, dsttime: int}|float>, $root: float, $rootPositive: float<2.2227587494850775E-162, max>, $rootBounded: float<1.0, 1.4142135623730951>, $rootFour: 2.0, $rootNegative: NAN, $rootInts: float<1.0, 3.1622776601683795>, $rootNonNegative: float<0.0, max>, $rootSpanning: NAN|float<0.0, 2.23606797749979>, $mod: float, $modPositive: NAN|float<0.0, 2.0>, $modBounded: float<0.0, 2.0>, $modLiteral: 1.5, $modSpanning: float<-2.0, 2.0>, $modZero: NAN, $rounded: float, $roundedBounded: float<1.0, 2.0>, $roundedPrecision: float<min, max>, $roundedLiteral: float<2.0, 3.0>, $roundedInts: float<1.0, 10.0>, $roundedPositive: float<0.0, max>
+94:20 $bounded => float<1.0, 2.0>
+94:15 ceil($bounded) => float<1.0, 2.0>
+94:5 $ceiled = ceil($bounded) => float<1.0, 2.0>
+94:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $i: int, $flag: bool, $unknown: mixed, $hrFloat: __benevolent<float<1.0, max>|int<1, max>>, $hrParts: array{int<1, max>, int<0, 999999999>}, $hrEither: array{int<1, max>, int<0, 999999999>}|float<1.0, max>|int<1, max>, $microFloat: float<0.0, max>, $microText: non-falsy-string, $microEither: float<0.0, max>|non-falsy-string, $microUnknown: __benevolent<float<0.0, max>|non-falsy-string>, $dayFloat: float, $dayParts: array{sec: int, usec: int, minuteswest: int, dsttime: int}, $dayEither: array{sec: int, usec: int, minuteswest: int, dsttime: int}|float, $dayUnknown: __benevolent<array{sec: int, usec: int, minuteswest: int, dsttime: int}|float>, $root: float, $rootPositive: float<2.2227587494850775E-162, max>, $rootBounded: float<1.0, 1.4142135623730951>, $rootFour: 2.0, $rootNegative: NAN, $rootInts: float<1.0, 3.1622776601683795>, $rootNonNegative: float<0.0, max>, $rootSpanning: NAN|float<0.0, 2.23606797749979>, $mod: float, $modPositive: NAN|float<0.0, 2.0>, $modBounded: float<0.0, 2.0>, $modLiteral: 1.5, $modSpanning: float<-2.0, 2.0>, $modZero: NAN, $rounded: float, $roundedBounded: float<1.0, 2.0>, $roundedPrecision: float<min, max>, $roundedLiteral: float<2.0, 3.0>, $roundedInts: float<1.0, 10.0>, $roundedPositive: float<0.0, max>, $roundedInt: float
+95:22 $spanning => float<-3.0, 5.0>
+95:16 floor($spanning) => float<-3.0, 5.0>
+95:5 $floored = floor($spanning) => float<-3.0, 5.0>
+95:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $i: int, $flag: bool, $unknown: mixed, $hrFloat: __benevolent<float<1.0, max>|int<1, max>>, $hrParts: array{int<1, max>, int<0, 999999999>}, $hrEither: array{int<1, max>, int<0, 999999999>}|float<1.0, max>|int<1, max>, $microFloat: float<0.0, max>, $microText: non-falsy-string, $microEither: float<0.0, max>|non-falsy-string, $microUnknown: __benevolent<float<0.0, max>|non-falsy-string>, $dayFloat: float, $dayParts: array{sec: int, usec: int, minuteswest: int, dsttime: int}, $dayEither: array{sec: int, usec: int, minuteswest: int, dsttime: int}|float, $dayUnknown: __benevolent<array{sec: int, usec: int, minuteswest: int, dsttime: int}|float>, $root: float, $rootPositive: float<2.2227587494850775E-162, max>, $rootBounded: float<1.0, 1.4142135623730951>, $rootFour: 2.0, $rootNegative: NAN, $rootInts: float<1.0, 3.1622776601683795>, $rootNonNegative: float<0.0, max>, $rootSpanning: NAN|float<0.0, 2.23606797749979>, $mod: float, $modPositive: NAN|float<0.0, 2.0>, $modBounded: float<0.0, 2.0>, $modLiteral: 1.5, $modSpanning: float<-2.0, 2.0>, $modZero: NAN, $rounded: float, $roundedBounded: float<1.0, 2.0>, $roundedPrecision: float<min, max>, $roundedLiteral: float<2.0, 3.0>, $roundedInts: float<1.0, 10.0>, $roundedPositive: float<0.0, max>, $roundedInt: float, $ceiled: float<1.0, 2.0>
+96:27 1.2 => 1.2
+96:22 ceil(1.2) => 2.0
+96:5 $ceiledLiteral = ceil(1.2) => 2.0
+96:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $i: int, $flag: bool, $unknown: mixed, $hrFloat: __benevolent<float<1.0, max>|int<1, max>>, $hrParts: array{int<1, max>, int<0, 999999999>}, $hrEither: array{int<1, max>, int<0, 999999999>}|float<1.0, max>|int<1, max>, $microFloat: float<0.0, max>, $microText: non-falsy-string, $microEither: float<0.0, max>|non-falsy-string, $microUnknown: __benevolent<float<0.0, max>|non-falsy-string>, $dayFloat: float, $dayParts: array{sec: int, usec: int, minuteswest: int, dsttime: int}, $dayEither: array{sec: int, usec: int, minuteswest: int, dsttime: int}|float, $dayUnknown: __benevolent<array{sec: int, usec: int, minuteswest: int, dsttime: int}|float>, $root: float, $rootPositive: float<2.2227587494850775E-162, max>, $rootBounded: float<1.0, 1.4142135623730951>, $rootFour: 2.0, $rootNegative: NAN, $rootInts: float<1.0, 3.1622776601683795>, $rootNonNegative: float<0.0, max>, $rootSpanning: NAN|float<0.0, 2.23606797749979>, $mod: float, $modPositive: NAN|float<0.0, 2.0>, $modBounded: float<0.0, 2.0>, $modLiteral: 1.5, $modSpanning: float<-2.0, 2.0>, $modZero: NAN, $rounded: float, $roundedBounded: float<1.0, 2.0>, $roundedPrecision: float<min, max>, $roundedLiteral: float<2.0, 3.0>, $roundedInts: float<1.0, 10.0>, $roundedPositive: float<0.0, max>, $roundedInt: float, $ceiled: float<1.0, 2.0>, $floored: float<-3.0, 5.0>
+107:21 enforced float $f
+107:91 enforced int $i
+109:16 $bounded => float<1.0, 2.0>
+109:27 1.0 => 1.0
+109:16 $bounded + 1.0 => float<2.0, 3.0>
+109:5 $plusOne = $bounded + 1.0 => float<2.0, 3.0>
+109:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $pair: 1.5|2.5, $i: int
+110:12 $bounded => float<1.0, 2.0>
+110:23 $spanning => float<-3.0, 5.0>
+110:12 $bounded + $spanning => float<-2.0, 7.0>
+110:5 $sum = $bounded + $spanning => float<-2.0, 7.0>
+110:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $pair: 1.5|2.5, $i: int, $plusOne: float<2.0, 3.0>
+111:19 $bounded => float<1.0, 2.0>
+111:30 $spanning => float<-3.0, 5.0>
+111:19 $bounded - $spanning => float<-4.0, 5.0>
+111:5 $difference = $bounded - $spanning => float<-4.0, 5.0>
+111:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $pair: 1.5|2.5, $i: int, $plusOne: float<2.0, 3.0>, $sum: float<-2.0, 7.0>
+112:16 $bounded => float<1.0, 2.0>
+112:27 $spanning => float<-3.0, 5.0>
+112:16 $bounded * $spanning => float<-6.0, 10.0>
+112:5 $product = $bounded * $spanning => float<-6.0, 10.0>
+112:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $pair: 1.5|2.5, $i: int, $plusOne: float<2.0, 3.0>, $sum: float<-2.0, 7.0>, $difference: float<-4.0, 5.0>
+113:17 $bounded => float<1.0, 2.0>
+113:28 $spanning => float<-3.0, 5.0>
+113:17 $bounded / $spanning => float<min, -0.3333333333333333>|float<0.2, max>
+113:5 $quotient = $bounded / $spanning => float<min, -0.3333333333333333>|float<0.2, max>
+113:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $pair: 1.5|2.5, $i: int, $plusOne: float<2.0, 3.0>, $sum: float<-2.0, 7.0>, $difference: float<-4.0, 5.0>, $product: float<-6.0, 10.0>
+114:13 $bounded => float<1.0, 2.0>
+114:24 2.0 => 2.0
+114:13 $bounded / 2.0 => float<0.5, 1.0>
+114:5 $half = $bounded / 2.0 => float<0.5, 1.0>
+114:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $pair: 1.5|2.5, $i: int, $plusOne: float<2.0, 3.0>, $sum: float<-2.0, 7.0>, $difference: float<-4.0, 5.0>, $product: float<-6.0, 10.0>, $quotient: float<min, -0.3333333333333333>|float<0.2, max>
+115:21 $positive => float<5.0E-324, max>
+115:33 1.0 => 1.0
+115:21 $positive + 1.0 => float<1.0, max>
+115:5 $positivePlus = $positive + 1.0 => float<1.0, max>
+115:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $pair: 1.5|2.5, $i: int, $plusOne: float<2.0, 3.0>, $sum: float<-2.0, 7.0>, $difference: float<-4.0, 5.0>, $product: float<-6.0, 10.0>, $quotient: float<min, -0.3333333333333333>|float<0.2, max>, $half: float<0.5, 1.0>
+116:15 $positive => float<5.0E-324, max>
+116:27 $positive => float<5.0E-324, max>
+116:15 $positive * $positive => float<0.0, max>
+116:5 $square = $positive * $positive => float<0.0, max>
+116:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $pair: 1.5|2.5, $i: int, $plusOne: float<2.0, 3.0>, $sum: float<-2.0, 7.0>, $difference: float<-4.0, 5.0>, $product: float<-6.0, 10.0>, $quotient: float<min, -0.3333333333333333>|float<0.2, max>, $half: float<0.5, 1.0>, $positivePlus: float<1.0, max>
+117:22 $positive => float<5.0E-324, max>
+117:34 1.0 => 1.0
+117:22 $positive - 1.0 => float<-1.0, max>
+117:5 $positiveMinus = $positive - 1.0 => float<-1.0, max>
+117:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $pair: 1.5|2.5, $i: int, $plusOne: float<2.0, 3.0>, $sum: float<-2.0, 7.0>, $difference: float<-4.0, 5.0>, $product: float<-6.0, 10.0>, $quotient: float<min, -0.3333333333333333>|float<0.2, max>, $half: float<0.5, 1.0>, $positivePlus: float<1.0, max>, $square: float<0.0, max>
+118:17 $bounded => float<1.0, 2.0>
+118:28 $ints => int<1, 10>
+118:17 $bounded + $ints => float<2.0, 12.0>
+118:5 $mixedSum = $bounded + $ints => float<2.0, 12.0>
+118:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $pair: 1.5|2.5, $i: int, $plusOne: float<2.0, 3.0>, $sum: float<-2.0, 7.0>, $difference: float<-4.0, 5.0>, $product: float<-6.0, 10.0>, $quotient: float<min, -0.3333333333333333>|float<0.2, max>, $half: float<0.5, 1.0>, $positivePlus: float<1.0, max>, $square: float<0.0, max>, $positiveMinus: float<-1.0, max>
+119:16 $bounded => float<1.0, 2.0>
+119:27 2 => 2
+119:16 $bounded * 2 => float<2.0, 4.0>
+119:5 $doubled = $bounded * 2 => float<2.0, 4.0>
+119:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $pair: 1.5|2.5, $i: int, $plusOne: float<2.0, 3.0>, $sum: float<-2.0, 7.0>, $difference: float<-4.0, 5.0>, $product: float<-6.0, 10.0>, $quotient: float<min, -0.3333333333333333>|float<0.2, max>, $half: float<0.5, 1.0>, $positivePlus: float<1.0, max>, $square: float<0.0, max>, $positiveMinus: float<-1.0, max>, $mixedSum: float<2.0, 12.0>
+120:17 $bounded => float<1.0, 2.0>
+120:16 -$bounded => float<-2.0, -1.0>
+120:5 $negated = -$bounded => float<-2.0, -1.0>
+120:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $pair: 1.5|2.5, $i: int, $plusOne: float<2.0, 3.0>, $sum: float<-2.0, 7.0>, $difference: float<-4.0, 5.0>, $product: float<-6.0, 10.0>, $quotient: float<min, -0.3333333333333333>|float<0.2, max>, $half: float<0.5, 1.0>, $positivePlus: float<1.0, max>, $square: float<0.0, max>, $positiveMinus: float<-1.0, max>, $mixedSum: float<2.0, 12.0>, $doubled: float<2.0, 4.0>
+121:14 $bounded => float<1.0, 2.0>
+121:26 2 => 2
+121:14 $bounded ** 2 => float
+121:5 $power = $bounded ** 2 => float
+121:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $pair: 1.5|2.5, $i: int, $plusOne: float<2.0, 3.0>, $sum: float<-2.0, 7.0>, $difference: float<-4.0, 5.0>, $product: float<-6.0, 10.0>, $quotient: float<min, -0.3333333333333333>|float<0.2, max>, $half: float<0.5, 1.0>, $positivePlus: float<1.0, max>, $square: float<0.0, max>, $positiveMinus: float<-1.0, max>, $mixedSum: float<2.0, 12.0>, $doubled: float<2.0, 4.0>, $negated: float<-2.0, -1.0>
+122:14 $f => float
+122:19 1.0 => 1.0
+122:14 $f + 1.0 => float
+122:5 $plain = $f + 1.0 => float
+122:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $pair: 1.5|2.5, $i: int, $plusOne: float<2.0, 3.0>, $sum: float<-2.0, 7.0>, $difference: float<-4.0, 5.0>, $product: float<-6.0, 10.0>, $quotient: float<min, -0.3333333333333333>|float<0.2, max>, $half: float<0.5, 1.0>, $positivePlus: float<1.0, max>, $square: float<0.0, max>, $positiveMinus: float<-1.0, max>, $mixedSum: float<2.0, 12.0>, $doubled: float<2.0, 4.0>, $negated: float<-2.0, -1.0>, $power: float
+123:23 $nonNegative => float<0.0, max>
+123:38 $nonNegative => float<0.0, max>
+123:23 $nonNegative + $nonNegative => float<0.0, max>
+123:5 $nonNegativeSum = $nonNegative + $nonNegative => float<0.0, max>
+123:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $pair: 1.5|2.5, $i: int, $plusOne: float<2.0, 3.0>, $sum: float<-2.0, 7.0>, $difference: float<-4.0, 5.0>, $product: float<-6.0, 10.0>, $quotient: float<min, -0.3333333333333333>|float<0.2, max>, $half: float<0.5, 1.0>, $positivePlus: float<1.0, max>, $square: float<0.0, max>, $positiveMinus: float<-1.0, max>, $mixedSum: float<2.0, 12.0>, $doubled: float<2.0, 4.0>, $negated: float<-2.0, -1.0>, $power: float, $plain: float
+124:18 $bounded => float<1.0, 2.0>
+124:29 $i => int
+124:18 $bounded + $i => float<min, max>
+124:5 $unbounded = $bounded + $i => float<min, max>
+124:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $pair: 1.5|2.5, $i: int, $plusOne: float<2.0, 3.0>, $sum: float<-2.0, 7.0>, $difference: float<-4.0, 5.0>, $product: float<-6.0, 10.0>, $quotient: float<min, -0.3333333333333333>|float<0.2, max>, $half: float<0.5, 1.0>, $positivePlus: float<1.0, max>, $square: float<0.0, max>, $positiveMinus: float<-1.0, max>, $mixedSum: float<2.0, 12.0>, $doubled: float<2.0, 4.0>, $negated: float<-2.0, -1.0>, $power: float, $plain: float, $nonNegativeSum: float<0.0, max>
+125:17 1.5 => 1.5
+125:23 2.5 => 2.5
+125:17 1.5 + 2.5 => 4.0
+125:5 $literals = 1.5 + 2.5 => 4.0
+125:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $pair: 1.5|2.5, $i: int, $plusOne: float<2.0, 3.0>, $sum: float<-2.0, 7.0>, $difference: float<-4.0, 5.0>, $product: float<-6.0, 10.0>, $quotient: float<min, -0.3333333333333333>|float<0.2, max>, $half: float<0.5, 1.0>, $positivePlus: float<1.0, max>, $square: float<0.0, max>, $positiveMinus: float<-1.0, max>, $mixedSum: float<2.0, 12.0>, $doubled: float<2.0, 4.0>, $negated: float<-2.0, -1.0>, $power: float, $plain: float, $nonNegativeSum: float<0.0, max>, $unbounded: float<min, max>
+126:15 $bounded => float<1.0, 2.0>
+126:26 $ints => int<1, 10>
+126:15 $bounded / $ints => float<0.1, 2.0>
+126:5 $byInts = $bounded / $ints => float<0.1, 2.0>
+126:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $pair: 1.5|2.5, $i: int, $plusOne: float<2.0, 3.0>, $sum: float<-2.0, 7.0>, $difference: float<-4.0, 5.0>, $product: float<-6.0, 10.0>, $quotient: float<min, -0.3333333333333333>|float<0.2, max>, $half: float<0.5, 1.0>, $positivePlus: float<1.0, max>, $square: float<0.0, max>, $positiveMinus: float<-1.0, max>, $mixedSum: float<2.0, 12.0>, $doubled: float<2.0, 4.0>, $negated: float<-2.0, -1.0>, $power: float, $plain: float, $nonNegativeSum: float<0.0, max>, $unbounded: float<min, max>, $literals: 4.0
+127:14 $pair => 1.5|2.5
+127:22 2.0 => 2.0
+127:14 $pair * 2.0 => 3.0|5.0
+127:5 $pairs = $pair * 2.0 => 3.0|5.0
+127:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $pair: 1.5|2.5, $i: int, $plusOne: float<2.0, 3.0>, $sum: float<-2.0, 7.0>, $difference: float<-4.0, 5.0>, $product: float<-6.0, 10.0>, $quotient: float<min, -0.3333333333333333>|float<0.2, max>, $half: float<0.5, 1.0>, $positivePlus: float<1.0, max>, $square: float<0.0, max>, $positiveMinus: float<-1.0, max>, $mixedSum: float<2.0, 12.0>, $doubled: float<2.0, 4.0>, $negated: float<-2.0, -1.0>, $power: float, $plain: float, $nonNegativeSum: float<0.0, max>, $unbounded: float<min, max>, $literals: 4.0, $byInts: float<0.1, 2.0>
+128:21 $f => float
+128:26 2.0 => 2.0
+128:21 $f * 2.0 => float
+128:5 $plainProduct = $f * 2.0 => float
+128:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $pair: 1.5|2.5, $i: int, $plusOne: float<2.0, 3.0>, $sum: float<-2.0, 7.0>, $difference: float<-4.0, 5.0>, $product: float<-6.0, 10.0>, $quotient: float<min, -0.3333333333333333>|float<0.2, max>, $half: float<0.5, 1.0>, $positivePlus: float<1.0, max>, $square: float<0.0, max>, $positiveMinus: float<-1.0, max>, $mixedSum: float<2.0, 12.0>, $doubled: float<2.0, 4.0>, $negated: float<-2.0, -1.0>, $power: float, $plain: float, $nonNegativeSum: float<0.0, max>, $unbounded: float<min, max>, $literals: 4.0, $byInts: float<0.1, 2.0>, $pairs: 3.0|5.0
+129:22 $f => float
+129:21 -$f => float
+129:5 $negatedPlain = -$f => float
+129:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $pair: 1.5|2.5, $i: int, $plusOne: float<2.0, 3.0>, $sum: float<-2.0, 7.0>, $difference: float<-4.0, 5.0>, $product: float<-6.0, 10.0>, $quotient: float<min, -0.3333333333333333>|float<0.2, max>, $half: float<0.5, 1.0>, $positivePlus: float<1.0, max>, $square: float<0.0, max>, $positiveMinus: float<-1.0, max>, $mixedSum: float<2.0, 12.0>, $doubled: float<2.0, 4.0>, $negated: float<-2.0, -1.0>, $power: float, $plain: float, $nonNegativeSum: float<0.0, max>, $unbounded: float<min, max>, $literals: 4.0, $byInts: float<0.1, 2.0>, $pairs: 3.0|5.0, $plainProduct: float
+130:17 $positive => float<5.0E-324, max>
+130:29 0.0 => 0.0
+130:17 $positive * 0.0 => 0.0|NAN
+130:5 $infinite = $positive * 0.0 => 0.0|NAN
+130:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $pair: 1.5|2.5, $i: int, $plusOne: float<2.0, 3.0>, $sum: float<-2.0, 7.0>, $difference: float<-4.0, 5.0>, $product: float<-6.0, 10.0>, $quotient: float<min, -0.3333333333333333>|float<0.2, max>, $half: float<0.5, 1.0>, $positivePlus: float<1.0, max>, $square: float<0.0, max>, $positiveMinus: float<-1.0, max>, $mixedSum: float<2.0, 12.0>, $doubled: float<2.0, 4.0>, $negated: float<-2.0, -1.0>, $power: float, $plain: float, $nonNegativeSum: float<0.0, max>, $unbounded: float<min, max>, $literals: 4.0, $byInts: float<0.1, 2.0>, $pairs: 3.0|5.0, $plainProduct: float, $negatedPlain: float
+131:19 $ints => int<1, 10>
+131:27 2.0 => 2.0
+131:19 $ints / 2.0 => float<0.5, 5.0>
+131:5 $intByFloat = $ints / 2.0 => float<0.5, 5.0>
+131:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $pair: 1.5|2.5, $i: int, $plusOne: float<2.0, 3.0>, $sum: float<-2.0, 7.0>, $difference: float<-4.0, 5.0>, $product: float<-6.0, 10.0>, $quotient: float<min, -0.3333333333333333>|float<0.2, max>, $half: float<0.5, 1.0>, $positivePlus: float<1.0, max>, $square: float<0.0, max>, $positiveMinus: float<-1.0, max>, $mixedSum: float<2.0, 12.0>, $doubled: float<2.0, 4.0>, $negated: float<-2.0, -1.0>, $power: float, $plain: float, $nonNegativeSum: float<0.0, max>, $unbounded: float<min, max>, $literals: 4.0, $byInts: float<0.1, 2.0>, $pairs: 3.0|5.0, $plainProduct: float, $negatedPlain: float, $infinite: 0.0|NAN
+132:22 10 => 10
+132:27 $bounded => float<1.0, 2.0>
+132:22 10 - $bounded => float<8.0, 9.0>
+132:5 $intMinusFloat = 10 - $bounded => float<8.0, 9.0>
+132:5 scope $f: float, $positive: float<5.0E-324, max>, $bounded: float<1.0, 2.0>, $spanning: float<-3.0, 5.0>, $ints: int<1, 10>, $nonNegative: float<0.0, max>, $pair: 1.5|2.5, $i: int, $plusOne: float<2.0, 3.0>, $sum: float<-2.0, 7.0>, $difference: float<-4.0, 5.0>, $product: float<-6.0, 10.0>, $quotient: float<min, -0.3333333333333333>|float<0.2, max>, $half: float<0.5, 1.0>, $positivePlus: float<1.0, max>, $square: float<0.0, max>, $positiveMinus: float<-1.0, max>, $mixedSum: float<2.0, 12.0>, $doubled: float<2.0, 4.0>, $negated: float<-2.0, -1.0>, $power: float, $plain: float, $nonNegativeSum: float<0.0, max>, $unbounded: float<min, max>, $literals: 4.0, $byInts: float<0.1, 2.0>, $pairs: 3.0|5.0, $plainProduct: float, $negatedPlain: float, $infinite: 0.0|NAN, $intByFloat: float<0.5, 5.0>
+135:21 9223372036854775807 => 9223372036854775807
+135:20 -9223372036854775807 => -9223372036854775807
+135:43 1 => 1
+135:20 -9223372036854775807 - 1 => -9223372036854775808
+135:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+136:21 9223372036854775807 => 9223372036854775807
+136:43 1 => 1
+136:21 9223372036854775807 + 1 => 9.223372036854776E+18
+136:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+137:22 1 => 1
+137:26 2.5 => 2.5
+137:22 1 + 2.5 => 3.5
+137:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+141:12 FOLDED_MIN => -9223372036854775808
+141:5 $min = FOLDED_MIN => -9223372036854775808
+141:5 scope 
+142:13 FOLDED_OVER => 9.223372036854776E+18
+142:5 $over = FOLDED_OVER => 9.223372036854776E+18
+142:5 scope $min: -9223372036854775808
+143:14 FOLDED_MIXED => 3.5
+143:5 $mixed = FOLDED_MIXED => 3.5
+143:5 scope $min: -9223372036854775808, $over: 9.223372036854776E+18
 floats.php:8:9 unread-variable variable $positive is never read
 floats.php:10:9 unread-variable variable $rest is never read
 floats.php:13:9 unread-variable variable $atMostOne is never read
@@ -9357,58 +9372,62 @@ floats.php:65:5 unread-variable variable $microFloat is never read
 floats.php:66:5 unread-variable variable $microText is never read
 floats.php:67:5 unread-variable variable $microEither is never read
 floats.php:68:5 unread-variable variable $microUnknown is never read
-floats.php:69:5 unread-variable variable $root is never read
-floats.php:70:5 unread-variable variable $rootPositive is never read
-floats.php:71:5 unread-variable variable $rootBounded is never read
-floats.php:72:5 unread-variable variable $rootFour is never read
-floats.php:73:5 unread-variable variable $rootNegative is never read
-floats.php:74:5 unread-variable variable $rootInts is never read
-floats.php:75:5 unread-variable variable $rootNonNegative is never read
-floats.php:76:5 unread-variable variable $rootSpanning is never read
-floats.php:77:5 unread-variable variable $mod is never read
-floats.php:78:5 unread-variable variable $modPositive is never read
-floats.php:79:5 unread-variable variable $modBounded is never read
-floats.php:80:5 unread-variable variable $modLiteral is never read
-floats.php:81:5 unread-variable variable $modSpanning is never read
-floats.php:82:5 unread-variable variable $modZero is never read
-floats.php:83:5 unread-variable variable $rounded is never read
-floats.php:84:5 unread-variable variable $roundedBounded is never read
-floats.php:85:5 unread-variable variable $roundedPrecision is never read
-floats.php:86:5 unread-variable variable $roundedLiteral is never read
-floats.php:87:5 unread-variable variable $roundedInts is never read
-floats.php:88:5 unread-variable variable $roundedPositive is never read
-floats.php:89:5 unread-variable variable $roundedInt is never read
-floats.php:90:5 unread-variable variable $ceiled is never read
-floats.php:91:5 unread-variable variable $floored is never read
-floats.php:92:5 unread-variable variable $ceiledLiteral is never read
-floats.php:105:5 unread-variable variable $plusOne is never read
-floats.php:106:5 unread-variable variable $sum is never read
-floats.php:107:5 unread-variable variable $difference is never read
-floats.php:108:5 unread-variable variable $product is never read
-floats.php:109:5 unread-variable variable $quotient is never read
-floats.php:110:5 unread-variable variable $half is never read
-floats.php:111:5 unread-variable variable $positivePlus is never read
-floats.php:112:5 unread-variable variable $square is never read
-floats.php:113:5 unread-variable variable $positiveMinus is never read
-floats.php:114:5 unread-variable variable $mixedSum is never read
-floats.php:115:5 unread-variable variable $doubled is never read
-floats.php:116:5 unread-variable variable $negated is never read
-floats.php:117:5 unread-variable variable $power is never read
-floats.php:118:5 unread-variable variable $plain is never read
-floats.php:119:5 unread-variable variable $nonNegativeSum is never read
-floats.php:120:5 unread-variable variable $unbounded is never read
-floats.php:121:5 unread-variable variable $literals is never read
-floats.php:122:5 unread-variable variable $byInts is never read
-floats.php:123:5 unread-variable variable $pairs is never read
-floats.php:124:5 unread-variable variable $plainProduct is never read
-floats.php:125:5 unread-variable variable $negatedPlain is never read
-floats.php:126:5 unread-variable variable $infinite is never read
-floats.php:127:5 unread-variable variable $intByFloat is never read
-floats.php:128:5 unread-variable variable $intMinusFloat is never read
-floats.php:137:5 unread-variable variable $min is never read
-floats.php:138:5 unread-variable variable $over is never read
-floats.php:139:5 unread-variable variable $mixed is never read
-floats.php:135:1 void-without-effects Inspect\Floats\folded returns nothing and has no effects
+floats.php:69:5 unread-variable variable $dayFloat is never read
+floats.php:70:5 unread-variable variable $dayParts is never read
+floats.php:71:5 unread-variable variable $dayEither is never read
+floats.php:72:5 unread-variable variable $dayUnknown is never read
+floats.php:73:5 unread-variable variable $root is never read
+floats.php:74:5 unread-variable variable $rootPositive is never read
+floats.php:75:5 unread-variable variable $rootBounded is never read
+floats.php:76:5 unread-variable variable $rootFour is never read
+floats.php:77:5 unread-variable variable $rootNegative is never read
+floats.php:78:5 unread-variable variable $rootInts is never read
+floats.php:79:5 unread-variable variable $rootNonNegative is never read
+floats.php:80:5 unread-variable variable $rootSpanning is never read
+floats.php:81:5 unread-variable variable $mod is never read
+floats.php:82:5 unread-variable variable $modPositive is never read
+floats.php:83:5 unread-variable variable $modBounded is never read
+floats.php:84:5 unread-variable variable $modLiteral is never read
+floats.php:85:5 unread-variable variable $modSpanning is never read
+floats.php:86:5 unread-variable variable $modZero is never read
+floats.php:87:5 unread-variable variable $rounded is never read
+floats.php:88:5 unread-variable variable $roundedBounded is never read
+floats.php:89:5 unread-variable variable $roundedPrecision is never read
+floats.php:90:5 unread-variable variable $roundedLiteral is never read
+floats.php:91:5 unread-variable variable $roundedInts is never read
+floats.php:92:5 unread-variable variable $roundedPositive is never read
+floats.php:93:5 unread-variable variable $roundedInt is never read
+floats.php:94:5 unread-variable variable $ceiled is never read
+floats.php:95:5 unread-variable variable $floored is never read
+floats.php:96:5 unread-variable variable $ceiledLiteral is never read
+floats.php:109:5 unread-variable variable $plusOne is never read
+floats.php:110:5 unread-variable variable $sum is never read
+floats.php:111:5 unread-variable variable $difference is never read
+floats.php:112:5 unread-variable variable $product is never read
+floats.php:113:5 unread-variable variable $quotient is never read
+floats.php:114:5 unread-variable variable $half is never read
+floats.php:115:5 unread-variable variable $positivePlus is never read
+floats.php:116:5 unread-variable variable $square is never read
+floats.php:117:5 unread-variable variable $positiveMinus is never read
+floats.php:118:5 unread-variable variable $mixedSum is never read
+floats.php:119:5 unread-variable variable $doubled is never read
+floats.php:120:5 unread-variable variable $negated is never read
+floats.php:121:5 unread-variable variable $power is never read
+floats.php:122:5 unread-variable variable $plain is never read
+floats.php:123:5 unread-variable variable $nonNegativeSum is never read
+floats.php:124:5 unread-variable variable $unbounded is never read
+floats.php:125:5 unread-variable variable $literals is never read
+floats.php:126:5 unread-variable variable $byInts is never read
+floats.php:127:5 unread-variable variable $pairs is never read
+floats.php:128:5 unread-variable variable $plainProduct is never read
+floats.php:129:5 unread-variable variable $negatedPlain is never read
+floats.php:130:5 unread-variable variable $infinite is never read
+floats.php:131:5 unread-variable variable $intByFloat is never read
+floats.php:132:5 unread-variable variable $intMinusFloat is never read
+floats.php:141:5 unread-variable variable $min is never read
+floats.php:142:5 unread-variable variable $over is never read
+floats.php:143:5 unread-variable variable $mixed is never read
+floats.php:139:1 void-without-effects Inspect\Floats\folded returns nothing and has no effects
 6:11 'a' => 'a'
 6:18 1 => 1
 6:5 yield 'a' => 1 => mixed

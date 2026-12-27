@@ -85,6 +85,7 @@ var builtinReturns = map[string]builtinReturn{
 	functionStrtr:               translated,
 	functionConstant:            constantNamed,
 	functionHrtime:              hrtime,
+	functionTimeOfDay:           timeOfDay,
 	functionAbs:                 absolute,
 	functionHexDec:              hexParsed,
 	functionStrRepeat:           strRepeat,

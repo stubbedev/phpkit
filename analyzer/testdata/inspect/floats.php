@@ -66,6 +66,10 @@ function builtins(float $f, $positive, $bounded, $spanning, $ints, $nonNegative,
     $microText = microtime();
     $microEither = microtime($flag);
     $microUnknown = microtime($unknown);
+    $dayFloat = gettimeofday(as_float: true);
+    $dayParts = gettimeofday();
+    $dayEither = gettimeofday($flag);
+    $dayUnknown = gettimeofday($unknown);
     $root = sqrt($f);
     $rootPositive = sqrt($positive);
     $rootBounded = sqrt($bounded);
