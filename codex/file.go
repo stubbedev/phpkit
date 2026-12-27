@@ -77,6 +77,8 @@ const (
 	ReturnsProperty
 	AlwaysCallsThis
 	NamedByMoved
+	WritesToThrow
+	Catches
 )
 
 const statedEffects = WeaklyPure | StatesWritingThis

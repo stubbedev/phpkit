@@ -677,7 +677,7 @@ implicitthrows.php:35:11 uncaught-error UnhandledMatchError can be thrown here, 
 implicitthrows.php:36:5 uncaught-error TypeError can be thrown here, and nothing catches or declares it
 implicitthrows.php:36:5 invalid-operand + on mixed and 1
 implicitthrows.php:37:5 uncaught-error TypeError can be thrown here, and nothing catches or declares it
-implicitthrows.php:37:5 invalid-step-operand ++ on mixed
+implicitthrows.php:37:5 possible-integer-overflow __benevolent<float|int> + 1 can leave the integer range and become a float
 implicitthrows.php:38:5 uncaught-error UnhandledMatchError can be thrown here, and nothing catches or declares it
 implicitthrows.php:39:5 uncaught-error UnhandledMatchError can be thrown here, and nothing catches or declares it
 implicitthrows.php:40:11 uncaught-error UnhandledMatchError can be thrown here, and nothing catches or declares it
@@ -1834,6 +1834,15 @@ thrown.php:15:10 uncaught-error ValueError can be thrown here, and nothing catch
 thrown.php:16:10 uncaught-error Error can be thrown here, and nothing catches or declares it
 thrown.php:16:10 mixed-conversion echo cannot convert mixed
 thrown.php:33:10 missing-throws-docblock App\Proof\settled can throw Random\RandomException, which it does not declare
+thrownwrites.php:32:27 missing-type-arguments ThrownWrites\Holder::$rows type with generic ArrayObject but no type arguments
+thrownwrites.php:34:5 missing-type-arguments ThrownWrites\Holder::rows return type with generic ArrayObject but no type arguments
+thrownwrites.php:36:31 missing-throws-docblock ThrownWrites\Holder::rows can throw ThrownWrites\Missing, which it does not declare
+thrownwrites.php:44:17 redundant-condition $this->state === 1 is always true
+thrownwrites.php:52:13 missing-throws-docblock ThrownWrites\Holder::refuse can throw ThrownWrites\Refusal, which it does not declare
+thrownwrites.php:71:13 deprecated-syntax returning from a finally block is deprecated since PHP 8.6
+thrownwrites.php:124:13 missing-throws-docblock ThrownWrites\Counter::refuse can throw ThrownWrites\Counted, which it does not declare
+thrownwrites.php:143:13 deprecated-syntax returning from a finally block is deprecated since PHP 8.6
+thrownwrites.php:154:17 redundant-condition $count->thrown === 1 is always true
 tickedcallbacks.php:8:5 too-few-arguments Closure(int): void expects at least 1 arguments, 0 given
 tickedcallbacks.php:10:5 unproven-call nothing shows that callable accepts these arguments
 tickedcallbacks.php:11:5 unproven-call nothing shows that callable accepts these arguments

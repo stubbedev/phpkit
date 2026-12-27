@@ -216,7 +216,8 @@ func (a *Analyzer) mayBeSame(l, r types.Type) bool {
 	return l.IsNil() || r.IsNil() || !a.check.Disjoint(l, r)
 }
 
-// keepsState tells whether a call can change nothing but its arguments.
+// keepsState tells whether a call can change nothing but its arguments. What a body
+// writes only to throw counts where the exception can be caught.
 func (a *Analyzer) keepsState(d declared, args []argument) bool {
 	if !d.ok {
 		return false
@@ -229,12 +230,17 @@ func (a *Analyzer) keepsState(d declared, args []argument) bool {
 		return m.Flags()&symbols.Abstract == 0 && !a.runsGiven(d) && !a.givenCode(d, args)
 	}
 	if d.kind == FunctionCall {
-		return m.Body()&codex.OnlyReads != 0
+		return m.Body()&codex.OnlyReads != 0 && a.keepsThrown(m.Body())
 	}
 	walk := &a.ownWalk
 	walk.begin()
 	walk.pending = append(walk.pending, ownCall{look: d.look, exact: d.receiver.Instance()})
-	return walk.onlyReads(d.class)
+	bodies, reads := walk.onlyReads(d.class)
+	return reads && a.keepsThrown(bodies)
+}
+
+func (a *Analyzer) keepsThrown(bodies codex.BodyFlags) bool {
+	return bodies&codex.WritesToThrow == 0 || bodies&codex.Catches == 0 && !a.catching()
 }
 
 func (a *Analyzer) runsGiven(d declared) bool {
@@ -332,27 +338,30 @@ func (a *Analyzer) knownSignature(callable types.Type) (types.Type, bool) {
 	return callable, !callable.IsNil() && callable.HasSignature()
 }
 
-func (w *ownWalk) onlyReads(class codex.Class) bool {
+// onlyReads tells whether the pending calls and all they lead to only read, and what
+// their bodies do together.
+func (w *ownWalk) onlyReads(class codex.Class) (bodies codex.BodyFlags, reads bool) {
 	for len(w.pending) > 0 {
 		call := w.pending[len(w.pending)-1]
 		w.pending = w.pending[:len(w.pending)-1]
 		m := call.look.Member()
 		if m.Body()&codex.OnlyReads == 0 || !call.exact && !runsExactly(declared{member: m, class: class}) {
-			return false
+			return bodies, false
 		}
 		if w.visited[m] == w.walk {
 			continue
 		}
 		w.visited[m] = w.walk
+		bodies |= m.Body()
 		for name := range m.Calls() {
 			called, ok := class.Method(name)
 			if !ok {
-				return false
+				return bodies, false
 			}
 			w.pending = append(w.pending, ownCall{look: called, exact: call.exact})
 		}
 	}
-	return true
+	return bodies, true
 }
 
 func (a *Analyzer) orNext(sent types.Type) types.Type {

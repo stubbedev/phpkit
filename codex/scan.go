@@ -448,9 +448,15 @@ func (s *scanner) body(body ast.Block) (bodyRecord, BodyFlags) {
 		}
 	}
 	if !body.IsNil() {
-		onlyReads := true
+		onlyReads, thrown := true, uint32(0)
 		WalkOwnCode(body.Node(), func(n ast.Node) bool {
-			onlyReads = onlyReads && !changesState(n, s.src)
+			switch end := n.Span().End; {
+			case !changesState(n, s.src):
+			case end <= thrown:
+				flags |= WritesToThrow
+			default:
+				onlyReads = false
+			}
 			scanThis(n)
 			if runsUnnamed(n) {
 				flags |= writesUnnamed
@@ -496,6 +502,9 @@ func (s *scanner) body(body ast.Block) (bodyRecord, BodyFlags) {
 				flags |= RunsOutside
 			case ast.KindThrow:
 				flags |= Throws
+				thrown = max(thrown, n.Span().End)
+			case ast.KindTry:
+				flags |= Catches
 			}
 			if name, called, ok := s.memberCall(n); ok {
 				if name != token.TextNone {
