@@ -256,14 +256,14 @@ func (a *Analyzer) followFacts(s *scope, reached []int) {
 func (a *Analyzer) followSources(s *scope, from int) {
 	for at := s.vars.at(from).links; at != noLinks; at = s.links.at(at).next {
 		l, held := s.links.at(at), s.vars.at(from).typ
-		if l.reverse || held.IsNil() || !a.check.Contains(l.guard, held) {
+		if l.reverse || held.IsNil() {
 			continue
 		}
 		i, f := s.sourceOf(l), l.fact
+		if l.mirrors && i >= 0 && !s.vars.at(i).maybe && types.Equal(s.vars.at(i).typ, held) || !a.check.Contains(l.guard, held) {
+			continue
+		}
 		if l.mirrors {
-			if i >= 0 && !s.vars.at(i).maybe && !s.vars.at(i).typ.IsNil() && types.Equal(s.vars.at(i).typ, held) {
-				continue
-			}
 			f.typ = a.reflected(mirroring{source: f.typ, held: held, tracked: i >= 0})
 		}
 		if i >= 0 && !s.vars.at(i).maybe && f.narrows {

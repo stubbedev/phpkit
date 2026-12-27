@@ -408,8 +408,11 @@ func (a *Analyzer) typedByChecks(cond ast.Expr, before, after *scope) {
 		reached = after.vars.all()
 	}
 	for _, v := range reached {
+		if v.mixed == 0 || v.by == narrowedByOther {
+			continue
+		}
 		typed := !a.unknownOrFalsy(v.typ) || rederived && v.typ.Mixed() == types.MixedTruthy
-		if v.mixed != 0 && typed && v.by != narrowedByOther && !a.typedAlready(before, v) {
+		if typed && !a.typedAlready(before, v) {
 			a.typedSince(v.name, v.mixed)
 		}
 	}
