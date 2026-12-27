@@ -105,6 +105,7 @@ type Analyzer struct {
 	widenedFrom     []variable
 	unsettled       int
 	listed          factList
+	matched         []int32
 	cascade         cascade
 	declared        []written
 	constants       []written

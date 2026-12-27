@@ -729,21 +729,23 @@ func (a *Analyzer) addFacts(s *scope, learned []fact) {
 
 func (a *Analyzer) joinFacts(own, other *scope) []fact {
 	facts, held := own.facts, len(own.facts)
+	matched := append(a.matched[:0], make([]int32, held)...)
+	a.matched = matched
 	next, ours, asked := 0, a.listed.over(facts), factGivers{held: other, other: own}
-	for _, f := range other.facts {
+	for at, f := range other.facts {
 		if i := ours.matching(f, next); i != noFact {
 			next = i + 1
+			if matched[i] == 0 {
+				matched[i] = int32(at) + 1
+			}
 		} else if a.outlivesJoin(f, &asked) {
 			facts = append(facts, f)
 		}
 	}
 	joined := facts[:0]
-	next, theirs, asked := 0, a.listed.over(other.facts), factGivers{held: own, other: other}
-	for _, f := range facts[:held] {
-		i := theirs.matching(f, next)
-		if i != noFact {
-			next = i + 1
-		}
+	asked = factGivers{held: own, other: other}
+	for at, f := range facts[:held] {
+		i := int(matched[at]) - 1
 		switch {
 		case i == noFact && !a.outlivesJoin(f, &asked):
 			continue
