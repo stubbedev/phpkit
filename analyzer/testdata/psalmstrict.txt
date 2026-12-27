@@ -649,6 +649,14 @@ keptcallbacks.php:17:30 invalid-argument argument #1 of callable('err'|'out', st
 keptcallbacks.php:36:9 possibly-invalid-function-call invoking (callable(int): void)|null, which might not be callable
 keptcallbacks.php:36:19 possibly-invalid-argument argument #1 of (callable(int): void)|null expects int, int|null given
 keptcallbacks.php:37:9 possibly-invalid-function-call invoking (callable(int): void)|null, which might not be callable
+keyconditions.php:63:18 impossible-condition $key === null is always false
+keyconditions.php:63:45 impossible-condition $key === 5.0 is always false
+keyconditions.php:63:71 impossible-condition is_float($key) is always false
+keyconditions.php:63:99 redundant-condition is_scalar($key) is always true
+keyconditions.php:66:18 impossible-condition $key === 5 is always false
+keyconditions.php:69:18 impossible-condition $key === 5 is always false
+keyconditions.php:69:42 impossible-condition is_int($key) is always false
+keyconditions.php:72:18 impossible-condition is_int($key) is always false
 keyoperands.php:13:14 invalid-operand + on array-key and 1
 keyoperands.php:14:14 invalid-operand & on int and array-key
 keyoperands.php:15:14 invalid-unary-operand unary - on array-key

@@ -198,9 +198,10 @@ func (a *Analyzer) armTruth(m *matching, cond ast.Expr, v valued, rest *scope) d
 		}
 		return truth
 	}
-	d := certainly(a.related(m.remaining, v, false, relation))
-	if d.truth != types.MaybeTruthy && (!m.remaining.certain() || !v.certain()) {
-		d.natively = a.related(m.remaining, v, true, relation)
+	remaining := a.keyRead(m.subject, m.remaining, rest)
+	d := certainly(a.related(remaining, v, false, relation))
+	if d.truth != types.MaybeTruthy && (!remaining.certain() || !v.certain()) {
+		d.natively = a.related(remaining, v, true, relation)
 	}
 	a.condition(cond, d)
 	return d

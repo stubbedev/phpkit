@@ -129,7 +129,7 @@ func (a *Analyzer) settle(e ast.Expr, s *scope) types.Type {
 	if doubted && !isLogical(e) {
 		t = a.unlessDecided(t)
 	} else {
-		t, truth = a.conclude(e, t, mark, s)
+		t, truth = a.concludeWithKeys(e, t, mark, s)
 	}
 	v = a.concluded(v, t, truth)
 	v.doubted = v.doubted || doubted && !givesOwn(e)

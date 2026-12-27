@@ -3,6 +3,7 @@ package analyzer
 import (
 	"iter"
 	"math"
+	"slices"
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
@@ -21,6 +22,42 @@ const undecided = types.AlwaysFalsy + 1
 var undecidable = decision{types.MaybeTruthy, types.MaybeTruthy}
 
 var openDecision = decision{undecided, undecided}
+
+// concludeWithKeys decides a comparison or a call with each key that a foreach reads as
+// a string taken for an int too.
+func (a *Analyzer) concludeWithKeys(e ast.Expr, t types.Type, mark int, s *scope) (types.Type, decision) {
+	if !a.infersAsPsalm() || e.Kind() != ast.KindBinary && e.Kind() != ast.KindCall {
+		return a.conclude(e, t, mark, s)
+	}
+	operands := a.flow.evaluated[mark:]
+	var read []evaluation
+	for i, operand := range operands {
+		e, ok := ast.As[ast.Expr](a.tree.Node(operand.id))
+		if !ok {
+			continue
+		}
+		if key := a.keyRead(e, operand.valued, s); key != operand.valued {
+			if read == nil {
+				read = slices.Clone(operands)
+			}
+			operands[i].valued = key
+		}
+	}
+	t, truth := a.conclude(e, t, mark, s)
+	copy(a.flow.evaluated[mark:], read)
+	if read != nil && (truth.truth == types.MaybeTruthy || truth.truth == undecided) && a.allOf(t, isBoolean) {
+		t = a.arena.Bool()
+	}
+	return t, truth
+}
+
+// keyRead adds int to a string that a foreach reads as a key.
+func (a *Analyzer) keyRead(e ast.Expr, held valued, s *scope) valued {
+	if !a.infersAsPsalm() || !a.mayBeIntKey(e, held.typ, s) {
+		return held
+	}
+	return held.each(func(t types.Type) types.Type { return a.arena.Union(a.arena.Int(), t) })
+}
 
 func (a *Analyzer) conclude(e ast.Expr, t types.Type, mark int, s *scope) (types.Type, decision) {
 	var truth decision
