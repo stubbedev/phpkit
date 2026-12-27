@@ -1033,6 +1033,13 @@ keytests.php:23:9 redundant-condition array_key_exists('0', $first) is always tr
 keytests.php:24:9 impossible-condition array_key_exists('x', $list) is always false
 keytests.php:25:9 redundant-condition key_exists('a', $shape) is always true
 keytests.php:26:12 impossible-condition array_key_exists('z', $shape) is always false
+knownitems.php:11:9 mixed-array-access offset string accessed on mixed
+knownitems.php:18:20 mixed-array-access offset string accessed on mixed
+knownitems.php:19:13 mixed-array-access offset string accessed on mixed
+knownitems.php:27:9 mixed-array-access offset string accessed on mixed
+knownitems.php:29:16 mixed-array-access offset string accessed on mixed
+knownitems.php:34:9 mixed-array-access offset string accessed on mixed
+knownitems.php:37:16 mixed-array-access offset string accessed on mixed
 lateconstants.php:13:87 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int given
 lateconstants.php:13:113 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string given
 lateconstants.php:13:139 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int given

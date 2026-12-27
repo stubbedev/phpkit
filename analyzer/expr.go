@@ -1024,6 +1024,7 @@ func (a *Analyzer) assignTarget(target ast.Expr, value valued, s *scope) {
 					s.forget(path)
 					s.narrowPath(path, a.storedIn(at, container, key, value))
 				})
+				a.rememberOffset(d, key.typ, value, s)
 				return
 			}
 			if r, ok := root(target); ok {
