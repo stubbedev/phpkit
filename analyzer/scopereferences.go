@@ -167,7 +167,7 @@ func (s *scope) beneath(at slot) []int32 {
 }
 
 // readers gives the places of the references to properties whose paths read a key
-// on their way, and maybe of others, until it is asked again.
+// on their way, until it is asked again. No path reads a key without a place.
 func (s *scope) readers(key string) []int32 {
 	t, names := s.references, s.vars.names
 	if t == nil || len(t.properties) == 0 {
@@ -175,7 +175,7 @@ func (s *scope) readers(key string) []int32 {
 	}
 	place, ok := readPlace(key)
 	if !ok {
-		return t.properties
+		return nil
 	}
 	s.referred.found = t.readers.appended(s.referred.found[:0], names.places.find(place))
 	t.pool.visited += len(s.referred.found)
@@ -199,6 +199,9 @@ func (s *scope) noteTouched(take func(s *scope, number int, before variableState
 		}
 		if v == nil {
 			continue
+		}
+		if v.held.held && !held.held {
+			s.holderWritten(s.vars.names.names[number])
 		}
 		own, before := s.ownReferences(), v.held
 		own.variable(number).held = held

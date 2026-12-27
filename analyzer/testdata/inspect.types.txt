@@ -15715,6 +15715,34 @@ partlysums.php:34:13 unread-variable variable $value is never read
 112:20 $before => Inspect\PathReferences\Holder
 112:12 [$size, $before] => array{int|string, Inspect\PathReferences\Holder}
 112:5 scope $holder: Inspect\PathReferences\Holder, $items: array, $size: int|string, $before: Inspect\PathReferences\Holder, $item: mixed?
+120:19 enforced Anything $anything
+120:39 enforced bool $flag
+122:13 [] => array{}
+122:5 $some = [] => array{}
+122:5 scope $anything: Inspect\PathReferences\Anything, $flag: bool
+123:9 $flag => bool
+124:18 $anything => Inspect\PathReferences\Anything
+124:18 $anything->value => mixed
+124:18 enforced $anything->value
+124:9 $some = &$anything->value => mixed
+124:9 scope $anything: Inspect\PathReferences\Anything, $flag: true, $some: array{}
+123:16 scope $anything: Inspect\PathReferences\Anything, $flag: true, $some: array{}
+123:5 scope $anything: Inspect\PathReferences\Anything, $flag: bool, $some: array{}
+126:14 1 => 1
+126:13 [1] => array{1}
+126:5 $some = [1] => array{1}
+126:5 scope $anything: Inspect\PathReferences\Anything, $flag: bool, $some: mixed
+127:5 $anything => Inspect\PathReferences\Anything
+127:5 $anything->value => mixed
+127:5 enforced $anything->value
+127:5 $anything->value[] => 2
+127:26 2 => 2
+127:5 $anything->value[] = 2 => 2
+127:5 scope $anything: Inspect\PathReferences\Anything, $flag: bool, $some: array{1}
+129:13 $some => mixed
+129:12 [$some] => array{mixed}
+129:5 scope $anything: Inspect\PathReferences\Anything, $flag: bool, $some: mixed
+129:5 paths $anything->value: mixed
 pathreferences.php:40:1 missing-iterable-value-type Inspect\PathReferences\narrowed return type with no value type in iterable type array
 pathreferences.php:45:9 unread-variable variable $followed is never read
 pathreferences.php:53:1 missing-iterable-value-type Inspect\PathReferences\narrowedDeeper return type with no value type in iterable type array
@@ -15726,6 +15754,7 @@ pathreferences.php:90:9 unread-variable variable $followed is never read
 pathreferences.php:98:1 missing-iterable-value-type Inspect\PathReferences\narrowedBesideAnother has parameter $items with no value type in iterable type array
 pathreferences.php:98:1 missing-iterable-value-type Inspect\PathReferences\narrowedBesideAnother return type with no value type in iterable type array
 pathreferences.php:106:13 unread-variable variable $followed is never read
+pathreferences.php:120:1 missing-iterable-value-type Inspect\PathReferences\appended return type with no value type in iterable type array
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 21:9 $this => $this(Paths\Job)
 21:9 $this->own => Paths\FooHandler|null

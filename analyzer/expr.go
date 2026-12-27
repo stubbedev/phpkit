@@ -456,6 +456,7 @@ func (a *Analyzer) written(result types.Type, s *scope) types.Type {
 		} else {
 			s.set(w.variable, w.valued)
 		}
+		s.holderWritten(w.variable)
 		a.referenceWritten(w.variable, w.at, s)
 		if !slices.ContainsFunc(a.outs[:i], func(o written) bool { return o.at == w.at }) {
 			a.foreachReferenceWritten(w.variable, w.at, s)
@@ -466,6 +467,9 @@ func (a *Analyzer) written(result types.Type, s *scope) types.Type {
 	a.overwritten = nil
 	for _, w := range replaced {
 		a.overwrite(w.target, w.valued, s)
+		if path, ok := a.pathOf(w.target); ok {
+			s.holderWritten(path)
+		}
 		if w.target.Kind() == ast.KindPropertyFetch {
 			a.mixedAssigned(w.target, w.typ, s)
 		}
@@ -917,6 +921,9 @@ func (a *Analyzer) assignTarget(target ast.Expr, value valued, s *scope) {
 		a.storeClosures(target, value.typ, s)
 	}
 	a.dynamicNames(target)
+	if s.references.live() > 0 {
+		a.pathWritten(target, s)
+	}
 	switch target.Kind() {
 	case ast.KindVariable:
 		name := ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](target))

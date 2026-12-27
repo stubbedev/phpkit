@@ -111,3 +111,20 @@ function narrowedBesideAnother(Holder $holder, array $items): array
 
     return [$size, $before];
 }
+
+final class Anything
+{
+    public mixed $value = [];
+}
+
+function appended(Anything $anything, bool $flag): array
+{
+    $some = [];
+    if ($flag) {
+        $some = &$anything->value;
+    }
+    $some = [1];
+    $anything->value[] = 2;
+
+    return [$some];
+}

@@ -152,6 +152,50 @@ func (s *scope) replaceSlots(variable string) {
 	}
 }
 
+func (a *Analyzer) pathWritten(target ast.Expr, s *scope) {
+	path, ok := a.pathOf(target)
+	for d, item := ast.As[ast.ArrayDimFetch](target); !ok && item; d, item = ast.As[ast.ArrayDimFetch](d.Array()) {
+		path, ok = a.pathOf(d.Array())
+	}
+	if ok && s.references.doubted {
+		s.slotsWritten(s.whole(s.referred.found[:0], path))
+	}
+}
+
+// holderWritten notes that any slot of a variable or of a property may have been
+// written to.
+func (s *scope) holderWritten(name string) {
+	if s.references != nil && s.references.doubted {
+		s.slotsWritten(s.within(s.whole(s.referred.found[:0], name), s.vars.names.find(name)))
+	}
+}
+
+// slotsWrittenIn notes that the properties of an object that forgotten tells of
+// may have been written to.
+func (s *scope) slotsWrittenIn(object string, forgotten func(rest string) bool) {
+	if s.references == nil || !s.references.doubted {
+		return
+	}
+	s.slotsWritten(slices.DeleteFunc(s.readers(object), func(i int32) bool {
+		root := s.references.at(int(i)).root
+		return !pathUnder(root, object) || !forgotten(root[len(object):])
+	}))
+}
+
+// slotsWritten notes that something else than their variables may have been
+// written to the slots of references, even where their types stay the same.
+// Only those that may not refer to their slot do not tell from its type.
+func (s *scope) slotsWritten(places []int32) {
+	s.referred.found = places
+	for _, i := range places {
+		if s.references.at(int(i)).maybe {
+			own := s.ownReferences()
+			own.at(int(i)).stored = valued{}
+			own.pending = append(own.pending, i)
+		}
+	}
+}
+
 func isFetchedFrom(key, object string) bool {
 	_, ok := fetchedFrom(key, object)
 	return ok
@@ -309,6 +353,7 @@ func (a *Analyzer) fill(r slotReference, value valued, s *scope) {
 	}
 	if isUnknown(filled.typ) {
 		s.forgetPath(r.root)
+		s.noteTouched((*scope).pendChanged)
 		return
 	}
 	a.provenReferencedWrite(r.property, filled.typ, s)
@@ -397,6 +442,7 @@ func (a *Analyzer) syncReferences(s *scope) bool {
 		switch {
 		case held.valued != r.written && (!r.existing || held.bound != boundByForeach):
 			a.fill(r, held.valued, s)
+			a.noteOwnWrite(r.name, s)
 			changed = true
 		case stored.typ.IsNil():
 			s.ownReferences().drop(i)
@@ -419,6 +465,17 @@ func (a *Analyzer) syncReferences(s *scope) bool {
 	return changed
 }
 
+// noteOwnWrite notes that what was written to the slots a variable refers to is
+// what it holds itself.
+func (a *Analyzer) noteOwnWrite(name string, s *scope) {
+	for i, r := range s.references.named(s.vars.names.find(name)) {
+		if r.stored == (valued{}) {
+			stored := a.slotValue(r.slot, s)
+			s.ownReferences().at(i).stored = stored
+		}
+	}
+}
+
 // noteReference notes what following a reference made of it. Writing to its own
 // slot leaves it as certain as it was.
 func (s *scope) noteReference(at int, r slotReference) {
@@ -429,6 +486,7 @@ func (s *scope) noteReference(at int, r slotReference) {
 	own := s.ownReferences()
 	held = own.at(at)
 	held.maybe, held.written, held.stored = r.maybe, r.written, r.stored
+	own.doubted = own.doubted || r.maybe
 	if held.toCertainItem() && held.property.IsNil() {
 		own.variable(s.vars.names.find(held.variable)).items = true
 	}
@@ -437,7 +495,7 @@ func (s *scope) noteReference(at int, r slotReference) {
 func (s *scope) doubtBeneath(variable string) {
 	for i, r := range s.references.within(s.vars.names.find(variable)) {
 		if !r.maybe {
-			s.ownReferences().at(i).maybe = true
+			s.ownReferences().doubt(i)
 		}
 	}
 }
@@ -463,7 +521,8 @@ func (a *Analyzer) rearrangedReferences(s *scope) {
 		s.leaveSlots(int(at), r.slot)
 		r.keys = slices.Clone(r.keys)
 		r.keys[0] = a.arena.ArrayKey()
-		r.path, r.maybe = token.TextNone, true
+		r.path = token.TextNone
+		own.doubt(int(at))
 		s.enterSlots(int(at), r.slot)
 	}
 }
@@ -575,7 +634,7 @@ func (s *scope) replaceBeneath(at slot, itself bool) {
 		case present:
 			s.ownReferences().drop(int(i))
 		case maybePresent:
-			s.ownReferences().at(int(i)).maybe = true
+			s.ownReferences().doubt(int(i))
 		}
 	}
 }
@@ -750,7 +809,7 @@ func (a *Analyzer) joinReferences(dst, src *scope) {
 	}
 	for i, r := range dst.references.all() {
 		if at := src.findReference(*r); !r.maybe && (at == missing || src.references.at(at).maybe) {
-			dst.ownReferences().at(i).maybe = true
+			dst.ownReferences().doubt(i)
 		}
 	}
 	for _, r := range src.references.all() {

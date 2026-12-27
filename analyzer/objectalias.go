@@ -361,6 +361,7 @@ func (s *scope) writeObjectPath(key string, t valued, write func(key string, t v
 			s.outdateProperty(alias.key, name, t)
 			aliased := s.arena.Text(alias.key, pathSeparator, name)
 			s.aliases.keys = append(s.aliases.keys, aliased)
+			s.holderWritten(aliased)
 			if held, ok := s.get(aliased); alias.certain && ok && held.path && !held.maybe {
 				s.replacePath(aliased, t)
 				continue
@@ -392,6 +393,7 @@ func (s *scope) writeObject(key string, forgotten func(rest string) bool, writte
 	}
 	forgotten = keepingMethodGuards(forgotten)
 	s.forgetPaths(key, forgotten)
+	s.slotsWrittenIn(key, forgotten)
 	s.outdate(key, forgotten, written)
 	if len(edges) == 0 {
 		return
@@ -399,6 +401,7 @@ func (s *scope) writeObject(key string, forgotten func(rest string) bool, writte
 	targets := s.pushHeldObjects(key, edges)
 	for _, target := range targets[1:] {
 		s.forgetPaths(target, forgotten)
+		s.slotsWrittenIn(target, forgotten)
 		s.outdate(target, forgotten, written)
 	}
 	s.reconnectObjects(edges, func(side string) bool {
