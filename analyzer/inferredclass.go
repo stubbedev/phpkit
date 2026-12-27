@@ -29,6 +29,7 @@ type memberSlot struct {
 type slotValue struct {
 	typ       types.Type
 	overflows overflow
+	doubted   bool
 }
 
 // inferredSlot counts the passes that changed it, for what keeps growing to be
@@ -121,7 +122,7 @@ func (a *Analyzer) inferredIn(k codex.Class, slot memberSlot) (slotValue, bool) 
 		return slotValue{}, false
 	}
 	held, ok := found.slots[slot]
-	return slotValue{typ: a.arena.Import(held.typ), overflows: held.overflows}, ok
+	return held.importedInto(a.arena), ok
 }
 
 // readsWhole tells whether it is certain that this code of the class runs and all
@@ -175,6 +176,18 @@ func (a *Analyzer) classInputs(k codex.Class) []Input {
 	return inputs
 }
 
+func (s slotValue) importedInto(arena *types.Arena) slotValue {
+	s.typ = arena.Import(s.typ)
+	return s
+}
+
+// inferredSource notes of what is evaluated that it holds what was inferred.
+func (a *Analyzer) inferredSource(held slotValue) {
+	a.sources.overflows |= held.overflows
+	a.sources.doubted = a.sources.doubted || held.doubted
+	a.flow.doubts = a.flow.doubts || held.doubted
+}
+
 func (a *Analyzer) inferredProperty(look codex.Lookup) types.Type {
 	k, ok := a.ownMember(look, codex.Class.Property)
 	if !ok {
@@ -184,7 +197,7 @@ func (a *Analyzer) inferredProperty(look codex.Lookup) types.Type {
 	if !ok {
 		return types.Type{}
 	}
-	a.sources.overflows |= held.overflows
+	a.inferredSource(held)
 	return held.typ
 }
 
@@ -228,7 +241,8 @@ func (a *Analyzer) bindInferred(k codex.Class, look codex.Lookup, params []param
 			return
 		}
 		if held, ok := a.inferredIn(k, memberSlot{look.Member(), firstParamSlot + i}); ok {
-			s.set(params[i].name, documented(held.typ).overflowing(held.overflows))
+			s.set(params[i].name, documented(held.typ).overflowing(held.overflows).doubting(held.doubted))
+			a.flow.doubts = a.flow.doubts || held.doubted
 			s.bind(params[i].name, boundByParameter)
 		}
 	}
@@ -363,7 +377,7 @@ func (r *classReader) read(slot memberSlot) (slotValue, bool) {
 	if s.typ.IsNil() {
 		return slotValue{typ: r.a.arena.Never()}, true
 	}
-	return slotValue{typ: r.a.arena.Import(s.typ), overflows: s.overflows}, true
+	return s.importedInto(r.a.arena), true
 }
 
 // follow reads the body of a method that is called before its turn, for the code
@@ -468,13 +482,13 @@ func (r *classReader) join(at int, value valued) {
 			t = a.arena.Flattened(t, depth)
 		}
 	}
-	overflows := s.overflows | value.overflows&overflowsTyped
+	overflows, doubted := s.overflows|value.overflows&overflowsTyped, s.doubted || value.doubted
 	switch {
 	case isUnknown(t):
 		r.opens(at)
-	case s.typ.IsNil() || !types.Equal(before, t) || overflows != s.overflows:
+	case s.typ.IsNil() || !types.Equal(before, t) || overflows != s.overflows || doubted != s.doubted:
 		first := s.typ.IsNil()
-		s.slotValue = slotValue{typ: r.arena.Import(t), overflows: overflows}
+		s.slotValue = slotValue{typ: r.arena.Import(t), overflows: overflows, doubted: doubted}
 		s.passes, s.pass = passes, r.pass
 		r.change(at, first)
 	}
@@ -607,7 +621,7 @@ func (r *classReader) held() map[memberSlot]slotValue {
 		switch {
 		case s.open || m.Visibility() != symbols.Private:
 		case !s.typ.IsNil():
-			held[slot] = slotValue{typ: kept.Import(s.typ), overflows: s.overflows}
+			held[slot] = s.importedInto(kept)
 		case slot.param == valueSlot && r.wanted(m):
 			held[slot] = slotValue{typ: kept.Never()}
 		}

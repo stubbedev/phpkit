@@ -29,6 +29,7 @@ type inference struct {
 	made      sync.Once
 	typ       types.Type
 	overflows overflow
+	doubted   bool
 	slots     map[memberSlot]slotValue
 }
 

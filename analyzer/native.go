@@ -318,7 +318,7 @@ func (a *Analyzer) valueOf(e ast.Expr, t types.Type, sources nativeSources, mark
 		}
 		return certain(t)
 	}
-	value := normalized(t, a.nativeOf(e, t, sources, mark, s))
+	value := normalized(t, a.nativeOf(e, t, sources, mark, s)).doubting(sources.doubted)
 	if mayOverflow(t) {
 		value = value.overflowing(a.overflowsOf(e, mark) | sources.overflows)
 	}

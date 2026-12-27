@@ -929,6 +929,7 @@ func (a *Analyzer) returnStmt(r ast.Return, s *scope) {
 		a.flow.returned = append(a.flow.returned, a.returnedApart(r.Value(), t, s))
 	}
 	a.flow.overflown |= held.overflows
+	a.flow.doubtful = a.flow.doubtful || held.doubted
 	a.referencesLeft(s)
 	a.spentHanded(r.Value(), t, s)
 	a.spentLeft(r.Span(), s)

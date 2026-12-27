@@ -208,6 +208,18 @@ bound.php:26:23 invalid-argument argument $statement of ocibindbyname expects re
 bound.php:27:25 invalid-argument argument $statement of ocidefinebyname expects resource, mixed given
 calledforeffect.php:27 $this->open = false => false
 calledforeffect.php:35:5 missing-return-type App\CalledForEffect\Connection::send has no return type
+doubtedreturns.php:7 $value = 1 => 1
+doubtedreturns.php:24 $count = 1 => 1
+doubtedreturns.php:26 $this->count = $count => 1
+doubtedreturns.php:41 $count = 1 => 1
+doubtedreturns.php:57 $value = given($callable) => int|string
+doubtedreturns.php:59 $counter = new Counter() => Undeclared\DoubtedReturns\Counter
+doubtedreturns.php:67 $value = 'text' => 'text'
+doubtedreturns.php:5:1 missing-return-type Undeclared\DoubtedReturns\given has no return type
+doubtedreturns.php:13:1 missing-return-type Undeclared\DoubtedReturns\handedOn has no return type
+doubtedreturns.php:20:13 missing-property-type property Undeclared\DoubtedReturns\Counter::$count has no type
+doubtedreturns.php:29:5 missing-return-type Undeclared\DoubtedReturns\Counter::counted has no return type
+doubtedreturns.php:47:5 missing-parameter-type Undeclared\DoubtedReturns\Counter::takes has parameter $count with no type
 keptinitself.php:12 $this->list[] = $this->list => list<list<list>>
 keptinitself.php:13 $this->rows[] = ['first' => $this->rows] => array{first: list<__benevolent<array{first: list<__benevolent<array{first: list}|array{fourth: list}|array{second: list}|array{third: list}>>}|array{fourth: list<__benevolent<array{first: list}|array{fourth: list}|array{second: list}|array{third: list}>>}|array{second: list<__benevolent<array{first: list}|array{fourth: list}|array{second: list}|array{third: list}>>}|array{third: list<__benevolent<array{first: list}|array{fourth: list}|array{second: list}|array{third: list}>>}>>}
 keptinitself.php:18 $this->list[] = $this->list => list<list<list>>

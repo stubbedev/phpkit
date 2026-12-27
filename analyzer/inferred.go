@@ -22,7 +22,7 @@ func (a *Analyzer) returnedBy(d declared) types.Type {
 	}
 	if d.kind != FunctionCall {
 		if held, told := a.returnedInClass(d); told {
-			a.sources.overflows |= held.overflows
+			a.inferredSource(held)
 			return held.typ
 		}
 	}
@@ -30,7 +30,7 @@ func (a *Analyzer) returnedBy(d declared) types.Type {
 	if found == nil || found.typ.IsNil() {
 		return types.Type{}
 	}
-	a.sources.overflows |= found.overflows & overflowsTyped
+	a.inferredSource(slotValue{overflows: found.overflows & overflowsTyped, doubted: found.doubted})
 	return a.arena.Import(found.typ)
 }
 
@@ -92,7 +92,7 @@ func (a *Analyzer) inferBody(d declared, in Input, made *inference) {
 			break
 		}
 		if !a.inferred.recurs || types.Equal(before, t) {
-			made.typ, made.overflows = keptApart(t), returned.overflows
+			made.typ, made.overflows, made.doubted = keptApart(t), returned.overflows, returned.doubted
 			break
 		}
 		a.inferred.assumed = keptApart(t)
