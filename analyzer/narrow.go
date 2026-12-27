@@ -198,6 +198,7 @@ type refinement struct {
 	unequal   types.Type
 	size      int
 	otherSize int
+	leastSize int64
 	exact     bool
 }
 
@@ -239,6 +240,8 @@ func (a *Analyzer) refinedType(t types.Type, r refinement) types.Type {
 		return a.sizedTo(t, r.size)
 	case r.otherSize > 0:
 		return a.sizedOtherThan(t, r.otherSize)
+	case r.leastSize > 0:
+		return a.sizedAtLeast(t, r.leastSize)
 	case !r.equal.IsNil():
 		return a.looselyEqualToAny(t, r.equal)
 	case !r.unequal.IsNil():
@@ -1220,6 +1223,7 @@ func (a *Analyzer) narrowCount(b ast.Binary, s *scope, truthy bool) bool {
 			a.narrow(target, s, true)
 		}
 		a.refineFilled(target, s)
+		a.refineLeast(size, target, leastCounted(op, limit), s)
 	case (op == token.IsNotIdentical || op == token.IsNotEqual) && n.Kind() == types.KindIntLit && limit == 0:
 		a.refineNotEmpty(target, s)
 	case (op == token.IsNotIdentical || op == token.IsNotEqual) && n.Kind() == types.KindIntLit && a.refinable(target) && a.allOf(a.quietly(target, s).typ, isArray):
