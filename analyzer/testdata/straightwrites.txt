@@ -1,0 +1,2 @@
+# name source statement sought times faster, as in straight.txt, with the writes reported that nothing reads
+copiesinreverse `<?php function f(array $v400, array $v1600): array { $r = &$v400[0]; $s = &$v1600[0]; /* repeated */ $v0[0] = 5; return [$r, $s]; }` `$v~ = $v@;` copies 1 -

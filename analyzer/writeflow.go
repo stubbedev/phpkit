@@ -1,6 +1,7 @@
 package analyzer
 
 import (
+	"cmp"
 	"slices"
 	"strings"
 
@@ -171,6 +172,8 @@ type writeFlow struct {
 	reads    []valueFlow
 	taken    []valueFlow
 	taker    uint32
+	sharing  []uint32
+	passed   int
 	inputs   []valueFlow
 	sources  []uint64
 	pending  []flowVisit
@@ -330,13 +333,27 @@ func (w *writeFlow) take(target, array ast.Expr) {
 // shareReferences lets the writes to the items of a copy escape where the array it
 // was copied from has a reference in it: PHP keeps the reference in both.
 func (w *writeFlow) shareReferences() {
-	if !slices.ContainsFunc(w.names, func(n writtenName) bool { return n.refers }) {
+	w.sharing = w.sharing[:0]
+	for i, name := range w.names {
+		if name.refers {
+			w.sharing = append(w.sharing, uint32(i))
+		}
+	}
+	if len(w.sharing) == 0 {
 		return
 	}
-	for shared := true; shared; {
-		shared = false
-		for _, taken := range w.taken {
-			shared = w.shareReference(taken.source, taken.target) || shared
+	bySource := func(x, y valueFlow) int { return cmp.Compare(x.source, y.source) }
+	slices.SortFunc(w.taken, bySource)
+	for len(w.sharing) > 0 {
+		source := w.sharing[len(w.sharing)-1]
+		w.sharing = w.sharing[:len(w.sharing)-1]
+		at, _ := slices.BinarySearchFunc(w.taken, valueFlow{source: source}, bySource)
+		for ; at < len(w.taken) && w.taken[at].source == source; at++ {
+			w.passed++
+			if target := w.taken[at].target; !w.names[target].refers {
+				w.names[target].refers = true
+				w.sharing = append(w.sharing, target)
+			}
 		}
 	}
 	for _, write := range w.writes {
@@ -344,14 +361,6 @@ func (w *writeFlow) shareReferences() {
 			w.names[write.name].escaped = true
 		}
 	}
-}
-
-func (w *writeFlow) shareReference(from, to uint32) bool {
-	if !w.names[from].refers || w.names[to].refers {
-		return false
-	}
-	w.names[to].refers = true
-	return true
 }
 
 func (w *writeFlow) untrack(v ast.Variable) {

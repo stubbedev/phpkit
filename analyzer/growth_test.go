@@ -71,6 +71,7 @@ const (
 	inferringCases  = "straightundeclared.txt"
 	straightRepeats = 400
 	comparingCases  = "straightconstants.txt"
+	writingCases    = "straightwrites.txt"
 	comparingTimes  = 40
 	inferringTimes  = 100
 	bodyCases       = "bodies.txt"
@@ -489,6 +490,12 @@ func TestStraightCodeGrowsLinearlyForProof(t *testing.T) {
 
 func TestStraightUndeclaredCodeGrowsLinearly(t *testing.T) {
 	straightGrowsLinearly(t, inferringCases, inferring(nil), inferringTimes)
+}
+
+func TestUnreadWritesGrowLinearly(t *testing.T) {
+	cfg := analyzer.Configure(analyzer.MaxLevel)
+	cfg.Features |= analyzer.FeatureReportDeadWrites
+	straightGrowsLinearly(t, writingCases, cfg, straightRepeats)
 }
 
 func TestComparisonsWithConstantsGrowLinearly(t *testing.T) {
