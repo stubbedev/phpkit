@@ -38,6 +38,7 @@ ancestortags.php:186:1 invalid-docblock-tag @phpstan-assert-if-true needs Ancest
 appendreads.php:7:8 append-read $a[] reads from an offset that only a write can create
 appendreads.php:7:8 array-to-string-conversion echo converts array<mixed> to a string
 appendreads.php:8:8 append-read $a[] reads from an offset that only a write can create
+appendreads.php:9:9 invalid-argument argument $x of Rules\AppendReads\taker expects array<mixed>, null given
 appendreads.php:10:10 append-read $a[] reads from an offset that only a write can create
 appendreads.php:13:3 non-existent-property property object::$p does not exist
 appendreads.php:16:12 append-read $a[] reads from an offset that only a write can create

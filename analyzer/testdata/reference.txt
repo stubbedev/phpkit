@@ -5834,7 +5834,7 @@ refusedappends.php:12:51 disallowed-construct empty() is not allowed
 refusedappends.php:12:57 append-read $items[] reads from an offset that only a write can create
 refusedappends.php:13:11 append-read $items[] reads from an offset that only a write can create
 refusedappends.php:14:11 append-read $items[] reads from an offset that only a write can create
-refusedappends.php:27:10 possibly-invalid-argument argument $array of sort expects list<int>, list<int>|null given
+refusedappends.php:27:10 invalid-argument argument $array of sort expects array, null given
 relatedparts.php:14:30 redundant-condition $source !== null is always true
 relatedparts.php:25:16 redundant-condition $source === null is always true
 relatedparts.php:67:9 invalid-return-statement RelatedParts\rewritten returns string, declared int

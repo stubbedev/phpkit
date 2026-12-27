@@ -325,15 +325,22 @@ func (a *Analyzer) readsReference(d declared, i int, name string) bool {
 }
 
 func (a *Analyzer) refusesUndefined(d declared, i int, name string) bool {
-	var native types.Type
-	switch {
-	case !d.ok:
-		native = a.lambdaNative(d.lambda, i, name)
-	case !a.cb.Builtin(d.member.File()):
+	return (!d.ok || !a.cb.Builtin(d.member.File())) && a.refusesNull(d, i, name)
+}
+
+func (a *Analyzer) refusesNull(d declared, i int, name string) bool {
+	native := a.lambdaNative(d.lambda, i, name)
+	if d.ok {
 		p, _ := callee{params: a.declaredParams(d)}.paramFor(i, name)
 		native = p.native
 	}
 	return !native.IsNil() && a.neverNull(a.expand(native))
+}
+
+// passesNewItem tells whether an argument is an item PHP appends to an array for
+// the call, which holds null.
+func (a *Analyzer) passesNewItem(arg ast.Expr, s *scope) bool {
+	return appends(arg) && a.allOf(a.quietly(ast.Narrow[ast.ArrayDimFetch](arg).Array(), s).typ, isArray)
 }
 
 func (a *Analyzer) lambdaNative(lambda ast.Expr, i int, name string) types.Type {
@@ -482,6 +489,9 @@ func (a *Analyzer) argument(at *argument, arg ast.Arg, i int, s *scope, d declar
 		a.passedByReference(d, i, arg, s)
 		outer := a.silence(writableOffsetCodes)
 		at.valued = a.createdBy(arg.Value(), s)
+		if a.passesNewItem(arg.Value(), s) && a.refusesNull(d, i, at.name) {
+			at.valued = certain(a.arena.Null())
+		}
 		a.silent = outer
 	default:
 		at.valued, at.passed = a.evaluate(arg.Value(), s), a.passedBefore(arg.Value(), s)
