@@ -149,7 +149,11 @@ func (s *scope) appendShared(keys []aliasedObject, key string) []aliasedObject {
 	within := func(key string) { add(key, aliasTrust{}) }
 	within(key)
 	one := true
-	for next := mark; next < len(keys) && next-mark < objectAliasClassLimit; next++ {
+	for next := mark; next < len(keys); next++ {
+		if next-mark == objectAliasClassLimit {
+			s.anyObjectWritten()
+			break
+		}
 		key := keys[next].key
 		held = keys[next].aliasTrust
 		s.eachGeneral(key, within)

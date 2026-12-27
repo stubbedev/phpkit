@@ -1,0 +1,2 @@
+# name source statement: the statement is repeated in the source with the names of one object, more of them than are followed, and nothing may be reported
+chain `<?php final class Box { public int|string $held = 0; } function written(Box $x0): void { /* repeated */ $x300->held = 1; $x0->held = 'new'; if ($x300->held === 1) { echo 1; } }` `$x@ = $x~;`

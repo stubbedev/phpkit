@@ -62,6 +62,8 @@ const (
 	nestedTop       = "nestedtop.php"
 	nestedCall      = "(new A)->g()"
 	nestedSteps     = 14
+	manyNamesCases  = "manynames.txt"
+	manyNames       = 300
 	straightCases   = "straight.txt"
 	inferringCases  = "straightundeclared.txt"
 	straightRepeats = 400
@@ -409,6 +411,17 @@ func TestReadsOfNestedCodeGrowPolynomially(t *testing.T) {
 				}
 			})
 		}
+	}
+}
+
+func TestWritesReachEveryNameOfAnObject(t *testing.T) {
+	for _, c := range casefile.Fixed(t, manyNamesCases, 3) {
+		t.Run(c[0], func(t *testing.T) {
+			a, in := straightFile(t, analyzer.Configure(analyzer.MaxLevel), c, manyNames)
+			for _, issue := range a.File(in).Issues() {
+				t.Error(issue.Message())
+			}
+		})
 	}
 }
 

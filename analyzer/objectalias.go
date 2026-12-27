@@ -211,6 +211,7 @@ func (s *scope) pushAliasClassUntil(key string, edges []objectAlias, last func(k
 					continue
 				}
 				if len(class) >= objectAliasClassLimit {
+					s.anyObjectWritten()
 					return class
 				}
 				joined := aliasedObject{key: s.arena.Text(other, names), aliasTrust: member.through(e.aliasTrust)}
@@ -227,6 +228,13 @@ func (s *scope) pushAliasClassUntil(key string, edges []objectAlias, last func(k
 		}
 	}
 	return s.aliases.classes[mark:]
+}
+
+// anyObjectWritten forgets what the properties of all objects hold, for a write to one
+// with more names than are followed.
+func (s *scope) anyObjectWritten() {
+	s.forgetWhere(readsMember)
+	s.propertiesWritten(readsMember)
 }
 
 func (s *scope) pushAliasesOf(key string) []aliasedObject {
