@@ -36,4 +36,62 @@ final class Items
 
         return self::$shared[$key];
     }
+
+    public function found(mixed $rows, string $sought): mixed
+    {
+        $key = array_search($sought, $rows, true);
+        if ($key !== false) {
+            return $rows[$key];
+        }
+
+        return null;
+    }
+
+    public function foundWithin(mixed $rows, string $row, string $sought): mixed
+    {
+        $key = array_search($sought, $rows[$row], true);
+        if ($key !== false) {
+            unset($rows[$row][$key]);
+        }
+
+        return $rows;
+    }
+
+    public function notFound(mixed $rows, string $sought): mixed
+    {
+        $key = array_search($sought, $rows, true);
+
+        return $rows[$key];
+    }
+
+    public function foundInOther(mixed $rows, mixed $others, string $sought): mixed
+    {
+        $key = array_search($sought, $rows, true);
+        if ($key !== false) {
+            return $others[$key];
+        }
+
+        return null;
+    }
+
+    public function foundBefore(mixed $rows, mixed $others, string $sought): mixed
+    {
+        $key = array_search($sought, $rows, true);
+        $rows = $others;
+        if ($key !== false) {
+            return $rows[$key];
+        }
+
+        return null;
+    }
+
+    public function foundInRowOfOldKey(mixed $rows, string $key, string $sought): mixed
+    {
+        $key = array_search($sought, $rows[$key], true);
+        if ($key !== false) {
+            return $rows[$key];
+        }
+
+        return null;
+    }
 }

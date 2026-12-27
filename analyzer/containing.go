@@ -80,9 +80,42 @@ func (a *Analyzer) certainMatches(call ast.Expr, s *scope) {
 	}
 }
 
-func (a *Analyzer) rememberNotFalse(value ast.Expr, subject string, s *scope) {
+// narrowFound notes the item that array_search found the key of, which key holds.
+func (a *Analyzer) narrowFound(call ast.Expr, key ast.Variable, s *scope) {
+	_, args, _ := a.calledFunction(call)
+	needle, hasNeedle := args.Find(0, inArrayNeedle, a.src.Text)
+	haystack, hasHaystack := args.Find(1, inArrayHaystack, a.src.Text)
+	if !hasNeedle || !hasHaystack || !a.narrowable(haystack) || a.mentions(call.Node(), []string{ast.VariableName(a.src.Text, key)}) {
+		return
+	}
+	item := a.quietly(haystack, s).typ
+	switch {
+	case a.allOf(item, isArray):
+		_, item = a.keyValue(item)
+	case !isUnknown(item):
+		return
+	}
+	if a.comparesStrictly(args, s) {
+		item = a.refinedType(item, refinement{to: a.quietly(needle, s).typ, exact: true})
+	}
+	if item.IsNil() || item.Kind() == types.KindNever {
+		return
+	}
+	for e := haystack; e.Kind() == ast.KindArrayDimFetch; e = inner(e) {
+		s.narrowPath(a.pathKey(e), a.quietly(e, s))
+	}
+	s.narrowPath(a.variableDim(a.pathKey(haystack), key), documented(item))
+}
+
+func (a *Analyzer) searchesKey(call ast.Expr) bool {
+	name, _, ok := a.calledFunction(call)
+	return ok && name == functionArraySearch && !a.infersAsPsalm()
+}
+
+func (a *Analyzer) rememberNotFalse(value ast.Expr, target ast.Variable, s *scope) {
+	subject, searches := ast.VariableName(a.src.Text, target), a.searchesKey(value)
 	call, _ := a.asserting.at(value.ID())
-	if _, _, ok := a.containingCall(value); !ok && !call.asserts {
+	if _, _, ok := a.containingCall(value); !ok && !call.asserts && !searches {
 		return
 	}
 	assigned, ok := s.get(subject)
@@ -96,6 +129,9 @@ func (a *Analyzer) rememberNotFalse(value ast.Expr, subject string, s *scope) {
 	branch := a.clone(s)
 	a.quiet++
 	a.narrowNotFalse(value, branch)
+	if searches {
+		a.narrowFound(value, target, branch)
+	}
 	if a.narrowable(value) {
 		a.refine(value, branch, refinement{removed: a.arena.False()})
 	}
