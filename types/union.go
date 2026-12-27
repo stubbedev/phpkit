@@ -74,6 +74,9 @@ func (a *Arena) union(ts []Type) Type {
 	if len(ts) == 2 && (!a.apart || first.kinds()&arrayKinds == 0) && (rangesHold(first, ts[1-most]) || holdsAtoms(first, ts[1-most])) {
 		return first
 	}
+	if startsWithCase(first) && atomsOf(ts) > searchedAtoms && a.holdCasesLike(first, ts...) {
+		return a.joinedCases(ts)
+	}
 	defer a.Relate().Done()
 	mark := len(a.scratch)
 	defer a.truncate(mark)

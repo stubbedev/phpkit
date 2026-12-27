@@ -3,6 +3,7 @@ package types_test
 import (
 	"math"
 	"math/rand/v2"
+	"slices"
 	"strconv"
 	"testing"
 
@@ -20,6 +21,12 @@ const (
 	stepSlack   = 40
 	manyShared  = 100
 	fewShared   = 40
+	fewCases    = 20
+
+	relatesJoined = "joining them"
+	relatesAdded  = "adding one"
+	relatesLeft   = "taking one out"
+	relatesShared = "sharing all but one"
 
 	errLargeHolds    = "%s holds %s: %t, want %t"
 	errLargeApart    = "%s and %s are apart: %t, want %t"
@@ -30,6 +37,7 @@ const (
 	errLargeKnown    = "%s was joined with %s, though it lacks %s"
 	errLargeOrder    = "%s has %s before %s"
 	errLargeSteps    = "case %d relates %d pairs beside %d atoms and %d beside %d"
+	errCasePairs     = "%s relates %d cases and null in %d pairs"
 	errSharedExactly = "%d constants shared exactly are %d types after they were shared otherwise"
 )
 
@@ -38,6 +46,7 @@ type mixture int
 
 const (
 	onlyIntegers mixture = iota
+	onlyCases
 	anyConstants
 	anyAtoms
 	mixtures
@@ -48,6 +57,7 @@ type largeUnions struct {
 	c        *types.Checker
 	r        *rand.Rand
 	integers []types.Type
+	cases    []types.Type
 	values   []types.Type
 }
 
@@ -55,8 +65,9 @@ func newLargeUnions(t *testing.T) largeUnions {
 	h := loadHierarchy(t)
 	a := types.NewArena()
 	a.NormalizeAgainst(h)
-	l := largeUnions{a: a, c: types.NewChecker(h), r: rand.New(rand.NewPCG(1, 1)), integers: []types.Type{a.IntLit(math.MinInt64), a.IntLit(math.MaxInt64)}, values: []types.Type{a.Null(), a.True(), a.False()}}
+	l := largeUnions{a: a, c: types.NewChecker(h), r: rand.New(rand.NewPCG(1, 1)), cases: []types.Type{a.Null()}, integers: []types.Type{a.IntLit(math.MinInt64), a.IntLit(math.MaxInt64)}, values: []types.Type{a.Null(), a.True(), a.False()}}
 	for i := -largeValues; i <= largeValues; i++ {
+		l.cases = append(l.cases, a.EnumCase(selfClass, strconv.Itoa(i)))
 		l.integers = append(l.integers, a.IntLit(int64(i)))
 		l.values = append(l.values, a.StringLit(strconv.Itoa(i)), a.EnumCase(selfClass, strconv.Itoa(i)))
 	}
@@ -65,14 +76,23 @@ func newLargeUnions(t *testing.T) largeUnions {
 }
 
 func (l largeUnions) value(of mixture) types.Type {
-	if of == onlyIntegers {
+	switch of {
+	case onlyIntegers:
 		return l.integers[l.r.IntN(len(l.integers))]
+	case onlyCases:
+		return l.cases[l.r.IntN(len(l.cases))]
 	}
 	return l.values[l.r.IntN(len(l.values))]
 }
 
 func (l largeUnions) atoms(of mixture, most int) []types.Type {
 	atoms := []types.Type{l.value(of)}
+	if of == onlyCases {
+		for range l.r.IntN(most) {
+			atoms = append(atoms, l.value(of))
+		}
+		return atoms
+	}
 	for range l.r.IntN(most) {
 		switch low := int64(l.r.IntN(2*largeValues) - largeValues); l.r.IntN(12) {
 		case 0:
@@ -271,6 +291,34 @@ func TestConstantsRelateToLargeUnionsBySearch(t *testing.T) {
 		}
 		if few, many := steps(stepAtoms), steps(linearGrowth*stepAtoms); many > few+stepSlack {
 			t.Errorf(errLargeSteps, i, few, stepAtoms, many, linearGrowth*stepAtoms)
+		}
+	}
+}
+
+func TestCasesOfANullableEnumRelateAtOnce(t *testing.T) {
+	relate := map[string]func(c *types.Checker, a *types.Arena, all, one types.Type){
+		relatesJoined: func(_ *types.Checker, a *types.Arena, all, _ types.Type) {
+			a.Union(slices.Collect(all.Atoms())...)
+		},
+		relatesAdded: func(c *types.Checker, a *types.Arena, all, one types.Type) {
+			a.Union(c.Subtract(a, all, one, nil), one)
+		},
+		relatesLeft: func(c *types.Checker, a *types.Arena, all, one types.Type) {
+			c.Contains(all, c.Subtract(a, all, one, nil))
+		},
+		relatesShared: func(c *types.Checker, a *types.Arena, all, one types.Type) {
+			c.Intersect(a, all, c.Subtract(a, all, one, nil))
+		},
+	}
+	for name, relate := range relate {
+		for _, n := range [...]int{fewCases, linearGrowth * fewCases, stepAtoms} {
+			a := types.NewArena()
+			c := types.NewChecker(loadHierarchy(t))
+			all, one := a.UnionExactly(numberedCases(a, n), a.Null()), a.EnumCase(selfClass, strconv.Itoa(1))
+			relate(c, a, all, one)
+			if pairs := c.PairsRelated() + a.PairsRelated(); pairs > stepSlack {
+				t.Errorf(errCasePairs, name, n, pairs)
+			}
 		}
 	}
 }
