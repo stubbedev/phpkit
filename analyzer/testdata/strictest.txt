@@ -8,6 +8,12 @@ conditionaloverrides.php:25:5 incompatible-return-type Strictest\ConditionalOver
 conditionaloverrides.php:30:5 incompatible-return-type Strictest\ConditionalOverrides\Files::text returns string, which the overridden ($n is int ? string : int) does not cover
 conditionaloverrides.php:35:5 incompatible-return-type Strictest\ConditionalOverrides\Files::maybe returns int|null, which the overridden ($n is int ? string : int)|null does not cover
 conditionaloverrides.php:50:44 non-existent-class class Absent\Node does not exist
+divergingoperands.php:31:5 redundant-condition $i === 4 is always true
+divergingoperands.php:36:5 non-boolean-condition || expects a boolean, int given
+divergingoperands.php:37:5 non-boolean-condition && expects a boolean, string given
+divergingoperands.php:38:5 non-boolean-condition || expects a boolean, int<min, -1>|int<1, max> given
+divergingoperands.php:38:5 redundant-condition $i is always true
+divergingoperands.php:43:5 disallowed-construct the short ternary operator is not allowed
 optionalfetches.php:7:66 missing-iterable-value-type Optionalfetches\V::$arr type with no value type in iterable type array
 optionalfetches.php:7:44 unread-property private property Optionalfetches\V::$pr is never read
 optionalfetches.php:34:3 missing-parameter-type Optionalfetches\U::b has parameter $im with no type

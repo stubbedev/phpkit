@@ -51,14 +51,12 @@ strict.php:19:6 redundant-condition !$a is always true
 strict.php:20:6 non-boolean-condition ? expects a boolean, 0 given
 strict.php:20:6 impossible-condition $a ? 1 : 2 is always false
 strict.php:21:6 non-boolean-condition && expects a boolean, 0 given
-strict.php:21:6 non-boolean-condition && expects a boolean, never given
 strict.php:21:6 impossible-condition $a is always false
 strict.php:22:6 non-boolean-condition || expects a boolean, 0 given
 strict.php:22:6 non-boolean-condition || expects a boolean, 0 given
 strict.php:22:6 impossible-condition $a is always false
 strict.php:22:12 impossible-condition $a is always false
 strict.php:23:6 non-boolean-condition and expects a boolean, 0 given
-strict.php:23:6 non-boolean-condition and expects a boolean, never given
 strict.php:23:6 impossible-condition $a is always false
 strict.php:24:6 non-boolean-condition or expects a boolean, 0 given
 strict.php:24:6 non-boolean-condition or expects a boolean, 0 given
