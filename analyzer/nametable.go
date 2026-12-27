@@ -169,6 +169,8 @@ type nameTable struct {
 	sources  numberLists
 	linked   numberLists
 	statics  []int
+	// telling holds, by their numbers, the names that facts are about.
+	telling []bool
 	// readers hold the names that read each of the properties, members the places that
 	// end with one, ending the paths that do, which are none of marked names, and untold the
 	// names with members that no place tells of.
@@ -200,7 +202,7 @@ func (t *nameTable) reset() {
 	t.calls.reset()
 	t.sources.reset()
 	t.linked.reset()
-	t.statics = t.statics[:0]
+	t.statics, t.telling = t.statics[:0], t.telling[:0]
 	t.members.reset()
 	t.untold = t.untold[:0]
 	t.indexed, t.placed, t.untraced, t.exposed = 0, 0, false, false
@@ -316,6 +318,18 @@ func (t *nameTable) link(source string, linked int) {
 	}
 	t.linked.add(at, linked)
 }
+
+// tell notes that there is a fact about a name.
+func (t *nameTable) tell(subject string) {
+	at := t.number(subject)
+	for len(t.telling) <= at {
+		t.telling = append(t.telling, false)
+	}
+	t.telling[at] = true
+}
+
+// tells tells whether there ever was a fact about the name with a number.
+func (t *nameTable) tells(at int) bool { return at < len(t.telling) && t.telling[at] }
 
 // spellings visits the numbers of the paths to one item of a container.
 func (t *nameTable) spellings(container, offset string, visit func(at int)) {

@@ -396,7 +396,20 @@ func (s *scope) forget(name string) {
 	s.forgetPaths(name, token.TextNone, everyPath)
 }
 
+// holdsSubject tells whether there may be a fact about a variable that is held.
+func (s *scope) holdsSubject() bool {
+	for i := range s.vars.all() {
+		if s.vars.names.tells(i) {
+			return true
+		}
+	}
+	return false
+}
+
 func (s *scope) copyFacts(from *scope) {
+	if len(from.facts) == 0 || !s.holdsSubject() {
+		return
+	}
 	for _, f := range from.facts {
 		if !f.path && s.find(f.subject) >= 0 && s.find(f.variable) >= 0 {
 			s.facts = append(s.facts, f)
@@ -765,6 +778,7 @@ func (a *Analyzer) addFact(facts *factList, f fact) {
 	if facts.full() {
 		return
 	}
+	a.names.tell(f.subject)
 	facts.append(f)
 }
 
