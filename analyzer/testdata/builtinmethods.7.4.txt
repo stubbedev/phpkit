@@ -60,6 +60,8 @@ overrides.php:220:5 non-public-magic-method magic method App\Overrides\Failure::
 overrides.php:220:5 less-visible-override App\Overrides\Failure::__toString() is protected, but the overridden method of Exception is public
 overrides.php:228:42 invalid-param-default the default of $value of App\Overrides\Document::createElement is 1, which string does not accept
 overrides.php:235:9 invalid-return-statement App\Overrides\Document::getElementsByTagName returns 1, declared DOMNodeList<DOMElement>
+ownintervals.php:11:9 invalid-return-statement App\OwnIntervals\Interval::parsed returns DateInterval|false, declared static(App\OwnIntervals\Interval)
+ownintervals.php:16:9 possibly-invalid-return-statement App\OwnIntervals\Interval::unparsed returns DateInterval|false, declared DateInterval
 versions.php:18:5 non-existent-method method FFI\CType::getKind() does not exist
 versions.php:19:10 non-existent-class-constant constant FFI\CType::TYPE_VOID does not exist
 versions.php:20:5 non-existent-method method SNMP::setOidOutputFormat() does not exist

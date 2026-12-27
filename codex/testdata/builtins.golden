@@ -263,7 +263,7 @@ class DateInterval [] doc= parent="" interfaces=[] traits=[] backing=-
   method __unserialize public/public [] doc= origin=0 native=void doc-type=- value=- self-out=- throws=
     param $data [] native=array doc-type=- out=- default=- doc=
   method __wakeup public/public [] doc=deprecated,return-type-will-change origin=0 native=void doc-type=- value=- self-out=- throws=
-  method createFromDateString public/public [static] doc=pure,return-type-will-change origin=0 native=DateInterval doc-type=static(DateInterval) value=- self-out=- throws=DateMalformedIntervalStringException
+  method createFromDateString public/public [static] doc=pure,return-type-will-change origin=0 native=DateInterval doc-type=DateInterval value=- self-out=- throws=DateMalformedIntervalStringException
     param $datetime [] native=string doc-type=- out=- default=- doc=
   method format public/public [] doc=pure,return-type-will-change origin=0 native=string doc-type=- value=- self-out=- throws=
     param $format [] native=string doc-type=- out=- default=- doc=

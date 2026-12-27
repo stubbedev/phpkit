@@ -23,12 +23,14 @@ import (
 
 const (
 	coreStubs       = "stubs/core.php"
+	coreDir         = "stubs/core"
 	acceptedStubs   = "stubs/accepted.php"
 	deprecatedStubs = "stubs/deprecated.php"
 	nullByteStubs   = "stubs/nullbytes.php"
 	functionsDir    = "stubs/functions"
 	AddedStubs      = "added"
 	stubsPattern    = "*.php.gz"
+	corePattern     = "*.php"
 	errBuiltins     = "scanning the embedded PHP %s %s: %v"
 	errDeprecation  = "%s: the deprecation of %s: %v"
 )
@@ -166,6 +168,9 @@ func scanBuiltins(v token.Version) *File {
 	s.overlay(adding)
 	s.redeclare()
 	s.scanStub(v, coreStubs)
+	for _, name := range stubFiles(v, coreDir, corePattern) {
+		s.scanStub(v, name)
+	}
 	s.overlay(stating)
 	s.redeclare()
 	return s.finish(v, mode)
@@ -180,20 +185,26 @@ func (s *scanner) scanStub(v token.Version, name string) {
 }
 
 func (s *scanner) scanStubs(v token.Version, dir string) {
+	src, err := embedphp.Read(stubs, stubFiles(v, functionsDir, path.Join(dir, stubsPattern))...)
+	if err != nil {
+		panic(fmt.Sprintf(errBuiltins, v, path.Join(functionsDir, dir), err))
+	}
+	s.scanSource(v, functionsDir, src)
+}
+
+// stubFiles names the files that match a pattern in the directories of the version ranges
+// a version is in.
+func stubFiles(v token.Version, dir, pattern string) []string {
 	var files []string
 	for _, versions := range rangesOver(v) {
-		pattern := path.Join(functionsDir, versions.Dir(), dir, stubsPattern)
+		pattern := path.Join(dir, versions.Dir(), pattern)
 		matched, err := fs.Glob(stubs, pattern)
 		if err != nil {
 			panic(fmt.Sprintf(errBuiltins, v, pattern, err))
 		}
 		files = append(files, matched...)
 	}
-	src, err := embedphp.Read(stubs, files...)
-	if err != nil {
-		panic(fmt.Sprintf(errBuiltins, v, path.Join(functionsDir, dir), err))
-	}
-	s.scanSource(v, functionsDir, src)
+	return files
 }
 
 func (s *scanner) scanSource(v token.Version, name, src string) {

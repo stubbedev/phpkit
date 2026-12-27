@@ -58,6 +58,7 @@ overrides.php:220:5 less-visible-override App\Overrides\Failure::__toString() is
 overrides.php:233:5 incompatible-tentative-return App\Overrides\Document::getElementsByTagName returns an undeclared type, which the tentative return type DOMNodeList does not cover
 overrides.php:228:42 invalid-param-default the default of $value of App\Overrides\Document::createElement is 1, which string does not accept
 overrides.php:235:9 invalid-return-statement App\Overrides\Document::getElementsByTagName returns 1, declared DOMNodeList<DOMElement>
+ownintervals.php:11:9 invalid-return-statement App\OwnIntervals\Interval::parsed returns DateInterval, declared static(App\OwnIntervals\Interval)
 versions.php:20:5 non-existent-method method SNMP::setOidOutputFormat() does not exist
 versions.php:21:5 non-existent-method method SNMP::setStringOutputFormat() does not exist
 versions.php:30:12 non-existent-method method ImagickPixel::clone() does not exist
