@@ -414,6 +414,7 @@ func (a *Analyzer) implicitArray(as ast.Assign, s *scope) {
 
 func (a *Analyzer) caseMatches(subject, value types.Type, at ast.Span) {
 	a.comparedRuns(subject, value, at)
+	a.provenComparison(token.IsEqual, subject, value, at)
 	if subject.IsNil() || value.IsNil() || !a.enabled.has(SwitchTypeMismatch) {
 		return
 	}

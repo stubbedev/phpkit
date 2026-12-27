@@ -34,6 +34,7 @@ const (
 	msgUnprovenReplace = "%s has the type %s, while %s stands for it with the type %s"
 	msgUnprovenText    = "%s is converted to a string, which warns for NAN"
 	msgUnprovenCast    = "%s turns %s into an int, which can leave the integer range"
+	msgUnprovenNumber  = "%s turns %s into a number, which PHP warns about for an object"
 	msgUnprovenOperand = "nothing shows that %s can be applied to %s and %s"
 	msgUnprovenUnary   = "nothing shows that %s can be applied to %s"
 	msgUnprovenWrite   = "nothing shows that the readonly property %s::$%s is not set yet"
@@ -313,6 +314,25 @@ func (a *Analyzer) provenInteger(by string, t types.Type, at ast.Span) {
 	if !t.IsNil() && a.reports(codes(UnprovenCast)) && a.anyOf(t, leavesIntegers) && !a.reportedWithin(at, codes(UnprovenCast), at) {
 		a.breach(UnprovenCast, at, msgUnprovenCast, by, t)
 	}
+}
+
+// provenNumber reports what may be an object that PHP warns about when it makes it a
+// number.
+func (a *Analyzer) provenNumber(by string, to token.Kind, t types.Type, at ast.Span) {
+	if t.IsNil() || !a.reports(codes(UnprovenCast)) || a.reportedWithin(at, codes(UnprovenCast), at) {
+		return
+	}
+	if a.anyOf(a.unbound(t), func(atom types.Type) bool { return a.refusesNumber(atom, to) }) {
+		a.breach(UnprovenCast, at, msgUnprovenNumber, by, t)
+	}
+}
+
+func (a *Analyzer) refusesNumber(atom types.Type, to token.Kind) bool {
+	if atom.Kind() != types.KindNamed {
+		return isObject(atom) || atom.Kind() == types.KindCallable
+	}
+	identified := to == token.IntCast && (strings.EqualFold(atom.Class(), token.TextCurlHandle) || strings.EqualFold(atom.Class(), token.TextCurlMultiHandle))
+	return !identified && !a.convertsToNumber(atom.Class())
 }
 
 // provenRead reports the read of a property that only __set was given.

@@ -87,9 +87,13 @@ func (a *Analyzer) listedItem(list types.Type, i int) types.Type {
 func (a *Analyzer) settledNumber(value argument, name types.Type) {
 	to, known := settypeCasts[name.Literal()]
 	if !known || to == token.StringCast {
-		a.provenText(value.typ, value.span)
+		a.convertsToString(value.typ, functionSettype, value.span)
 	}
 	if to == token.IntCast {
 		a.provenInteger(functionSettype, value.typ, value.span)
+	}
+	if !known || to == token.IntCast || to == token.FloatCast {
+		a.convertsMixed(value.typ, functionSettype, value.span)
+		a.provenNumber(functionSettype, to, value.typ, value.span)
 	}
 }

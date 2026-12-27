@@ -227,6 +227,34 @@ convertednumbers.php:20:82 uncaught-error ValueError can be thrown here, and not
 convertednumbers.php:23:50 unproven-cast intval turns float into an int, which can leave the integer range
 convertednumbers.php:24:48 possible-integer-overflow 1 + 9223372036854775807 can leave the integer range and become a float
 convertednumbers.php:24:41 invalid-return-statement ConvertedNumbers\readKnown returns float, declared int
+convertedobjects.php:11:43 unproven-cast (int) turns ConvertedObjects\Plain into a number, which PHP warns about for an object
+convertedobjects.php:12:47 unproven-cast (float) turns ConvertedObjects\Plain into a number, which PHP warns about for an object
+convertedobjects.php:13:53 invalid-argument argument $value of intval expects array|bool|float|GMP|int|resource|SimpleXMLElement|string|null, ConvertedObjects\Plain given
+convertedobjects.php:14:59 invalid-argument argument $value of floatval expects array|bool|float|GMP|int|resource|SimpleXMLElement|string|null, ConvertedObjects\Plain given
+convertedobjects.php:17:57 unproven-cast (float) turns CurlHandle into a number, which PHP warns about for an object
+convertedobjects.php:19:48 array-to-string-conversion (string) converts array<int, int> to a string
+convertedobjects.php:20:49 unproven-cast settype turns object into a number, which PHP warns about for an object
+convertedobjects.php:21:49 unproven-cast settype turns ConvertedObjects\Plain into a number, which PHP warns about for an object
+convertedobjects.php:22:50 unproven-cast settype turns ConvertedObjects\Plain into a number, which PHP warns about for an object
+convertedobjects.php:23:50 unproven-cast settype turns ConvertedObjects\Text into a number, which PHP warns about for an object
+convertedobjects.php:28:54 object-to-string-conversion settype cannot convert ConvertedObjects\Plain to a string
+convertedobjects.php:30:50 array-to-string-conversion settype converts array<int, int> to a string
+convertedobjects.php:34:56 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+convertedobjects.php:34:64 object-to-string-conversion settype cannot convert ConvertedObjects\Plain to a string
+convertedobjects.php:34:64 unproven-cast settype turns ConvertedObjects\Plain into a number, which PHP warns about for an object
+convertedobjects.php:35:50 mixed-conversion settype cannot convert mixed
+convertedobjects.php:36:54 mixed-conversion settype cannot convert mixed
+convertedobjects.php:37:54 unproven-cast settype turns ConvertedObjects\Plain|int into a number, which PHP warns about for an object
+convertedobjects.php:42:51 unproven-operand nothing shows that == can compare object with 1
+convertedobjects.php:43:55 unproven-operand nothing shows that == can compare ConvertedObjects\Plain with 1
+convertedobjects.php:44:55 unproven-operand nothing shows that == can compare ConvertedObjects\Plain with 1.5
+convertedobjects.php:44:55 impossible-switch-case a case of type 1.5 never matches the subject, which is ConvertedObjects\Plain here
+convertedobjects.php:46:56 impossible-switch-case a case of type 'a' never matches the subject, which is ConvertedObjects\Plain here
+convertedobjects.php:51:55 unproven-operand nothing shows that == can compare mixed with 1
+convertedobjects.php:52:61 unproven-operand nothing shows that == can compare int with ConvertedObjects\Plain
+convertedobjects.php:53:37 unused-local-parameter ConvertedObjects\switchesTrue never uses its parameter $p
+convertedobjects.php:54:55 redundant-switch-case a case of type true always matches the subject, which is ConvertedObjects\Plain here
+convertedobjects.php:54:76 unproven-operand nothing shows that == can compare ConvertedObjects\Plain with 2
 createdkeys.php:3:61 possibly-invalid-array-offset array key $key might have the invalid type mixed
 createdkeys.php:5:64 possibly-invalid-array-offset array key $key might have the invalid type int|list<int>
 createdkeys.php:7:59 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
@@ -1784,6 +1812,7 @@ textthrows.php:16:72 missing-throws-docblock TextThrows\replacesIn can throw Run
 textthrows.php:17:41 missing-throws-docblock TextThrows\maxes can throw RuntimeException, which it does not declare
 textthrows.php:18:51 missing-throws-docblock TextThrows\strvals can throw RuntimeException, which it does not declare
 textthrows.php:19:61 invalid-return-statement TextThrows\settypes returns mixed, declared string
+textthrows.php:19:46 missing-throws-docblock TextThrows\settypes can throw RuntimeException, which it does not declare
 textthrows.php:20:48 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 textthrows.php:20:62 invalid-argument argument $keys of array_combine expects array<int|string>, array{TextThrows\Text} given
 textthrows.php:20:62 missing-throws-docblock TextThrows\combines can throw RuntimeException, which it does not declare

@@ -319,9 +319,11 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 			a.convertsMixed(operand, conversionIntCast, c.Span())
 			a.arrayToNumber(operand, conversionIntCast, c.Span())
 			a.provenInteger(conversionIntCast, operand, c.Span())
+			a.provenNumber(conversionIntCast, token.IntCast, operand, c.Span())
 		case token.FloatCast:
 			a.convertsMixed(operand, conversionFloatCast, c.Span())
 			a.arrayToNumber(operand, conversionFloatCast, c.Span())
+			a.provenNumber(conversionFloatCast, token.FloatCast, operand, c.Span())
 		}
 		return a.castTo(c.Token(), operand)
 	case ast.KindInstanceOf:

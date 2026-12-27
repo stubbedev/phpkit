@@ -356,6 +356,8 @@ const (
 	TextSimpleXMLElement          = "SimpleXMLElement"
 	TextSimpleXMLIterator         = "SimpleXMLIterator"
 	TextGMP                       = "GMP"
+	TextCurlHandle                = "CurlHandle"
+	TextCurlMultiHandle           = "CurlMultiHandle"
 	TextBcNumber                  = "BcMath\\Number"
 	TextDOMDocument               = "DOMDocument"
 	TextDOMException              = "DOMException"
