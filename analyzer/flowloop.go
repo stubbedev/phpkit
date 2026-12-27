@@ -671,8 +671,8 @@ func (a *Analyzer) same(x, y *scope) bool {
 	if x.vars.count(anyVariable) != y.vars.count(anyVariable) || x.exited != y.exited || len(x.facts) != len(y.facts) || !sameSetters(x.setters, y.setters) || !sameReferences(x, y) {
 		return false
 	}
-	for _, f := range x.facts {
-		if !slices.Contains(y.facts, f) {
+	for i, f := range x.facts {
+		if y.facts[i] != f && !slices.Contains(y.facts, f) {
 			return false
 		}
 	}
