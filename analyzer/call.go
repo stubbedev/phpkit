@@ -2368,8 +2368,12 @@ func (a *Analyzer) cachedParams(of signatureKey, m codex.Member, typesOf func(in
 	for i := range m.NumParams() {
 		p := m.Param(i)
 		native, typ, out := typesOf(i)
+		allowed := native
+		if !p.DocType().IsNil() && !a.cb.Builtin(m.File()) {
+			allowed = a.describedPart(native, typ)
+		}
 		next := parameter{
-			name: p.Name(), typ: a.decided(native, typ, p.Default()), out: out, def: p.Default(),
+			name: p.Name(), typ: a.decided(allowed, typ, p.Default()), out: out, def: p.Default(),
 			flags: p.Flags() | m.Flags()&symbols.Positional,
 		}
 		if !native.IsNil() {

@@ -9,7 +9,7 @@ func (a *Analyzer) functionReturnType(fn codex.Member) types.Type {
 	if a.cb.Builtin(fn.File()) {
 		return a.arena.Import(fn.Type())
 	}
-	return a.described(a.arena.Import(fn.Native()), a.arena.Import(fn.DocType()))
+	return a.documented(a.arena.Import(fn.Native()), a.arena.Import(fn.DocType()))
 }
 
 func (a *Analyzer) memberType(look codex.Lookup) types.Type {
@@ -24,6 +24,9 @@ func (a *Analyzer) memberType(look codex.Lookup) types.Type {
 		if doc := look.GlobalReturn(a.arena); !doc.IsNil() {
 			return a.described(look.Native(a.arena), doc)
 		}
+	}
+	if !m.DocType().IsNil() {
+		return look.Decided(a.arena, a.documented)
 	}
 	return look.Decided(a.arena, a.described)
 }
@@ -46,6 +49,21 @@ func (a *Analyzer) describedParam(native, doc types.Type) types.Type {
 }
 
 func takesIterable(native types.Type) bool { return native.Kind() == types.KindIterable }
+
+// documented joins the native type of a declaration with its own doc type, not one it
+// inherits.
+func (a *Analyzer) documented(native, doc types.Type) types.Type {
+	return a.described(a.describedPart(native, doc), doc)
+}
+
+// describedPart gives what is left of a native union beside the doc type of the same
+// declaration. Psalm drops what the doc type is silent about, except null.
+func (a *Analyzer) describedPart(native, doc types.Type) types.Type {
+	if !a.hidesAsPsalm() || !native.IsUnion() || doc.IsNil() || !settled(native) || !settled(doc) || !a.check.Contains(native, a.expand(doc)) {
+		return native
+	}
+	return a.filter(native, func(atom types.Type) bool { return isNull(atom) || !a.check.Disjoint(atom, doc) })
+}
 
 func (a *Analyzer) described(native, doc types.Type) types.Type {
 	switch {
