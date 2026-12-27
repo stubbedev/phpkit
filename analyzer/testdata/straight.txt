@@ -25,6 +25,7 @@ propertykeysinloop `<?php class A { public $r = []; function f(array $a): void {
 keysinloop `<?php function f($a) { foreach ($a as $v) { /* repeated */ } return $r; }` `$r['k@'] = $v;` names 1 -
 paths `<?php class A { public ?A $a = null; } function f(A $o): void { /* repeated */ }` `$o@ = new A; $o@->a = $o;` names 1 -
 returns `<?php function f(int $n): int { /* repeated */ return $n; }` `$v@ = $n; if ($n === @) { return $v@; }` names 1 pairs
+instances `<?php function f(mixed $m): mixed { /* repeated */ return $m; }` `if ($m instanceof A@) { return @; }` classes 1 types
 links `<?php function f(array $a): void { foreach ($a as $v) { /* repeated */ } }` `$x@ = $v;` names 1 -
 ifs `<?php function f(int $n, string $s): string { /* repeated */ return $s; }` `if ($n === @) { $s = 'a@'; }` names 1 pairs
 references `<?php function f(array $a, int $n): array { /* repeated */ return $a; }` `$r@ = &$a['k@'];` references 1 -

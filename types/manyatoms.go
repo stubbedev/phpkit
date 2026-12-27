@@ -38,22 +38,24 @@ type joinedValues struct {
 	shapes  int
 }
 
-func (a *Arena) insertMany(j joining, ts []Type, held int) {
+// insertMany adds the atoms of all but the held type, which has a number, and
+// gives the lineages of the classes of the joined one.
+func (a *Arena) insertMany(j joining, ts []Type, held int, of ID) *lineages {
 	joined := joinedValues{ids: a.valueIDs, classes: a.lineages, joins: a.shapeJoins}
 	a.valueIDs, a.lineages, a.shapeJoins = nil, nil, shapeIndex{}
 	if joined.ids == nil {
-		joined.ids, joined.classes, joined.joins = map[uint64]ID{}, newLineages(), newShapeIndex()
+		joined.ids, joined.joins = map[uint64]ID{}, newShapeIndex()
+	}
+	if joined.classes == nil {
+		joined.classes = newLineages()
 	}
 	j.outlined = true
 	for _, id := range a.scratch[j.mark:] {
 		if heldLiterals.has(a.nodes[id].kind) {
 			joined.ids[a.valueHash(id)] = id
 		}
-		if t := a.Type(id); classesOnly(t) {
-			joined.classes.trace(a.normalizer().h, t)
-			joined.classes.hold()
-		}
 	}
+	joined.classes.holdAll(a, of, a.scratch[j.mark:])
 	a.joinClassStrings(j, ts, held)
 	taken := a.joinLacking(j, ts, held)
 	joined.survey(a, j)
@@ -77,9 +79,9 @@ func (a *Arena) insertMany(j joining, ts []Type, held int) {
 		}
 	}
 	clear(joined.ids)
-	joined.classes.reset()
 	joined.joins.reset()
-	a.valueIDs, a.lineages, a.shapeJoins = joined.ids, joined.classes, joined.joins
+	a.valueIDs, a.shapeJoins = joined.ids, joined.joins
+	return joined.classes
 }
 
 func joinsClassString(t Type) bool {

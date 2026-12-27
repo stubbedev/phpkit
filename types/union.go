@@ -51,6 +51,7 @@ func (a *Arena) normalizer() *Checker {
 
 func (a *Arena) NormalizeAgainst(h Hierarchy) {
 	if a.hierarchy != h {
+		a.lineages.forget()
 		a.hierarchy, a.norm, a.merged = h, nil, emptied(a.merged)
 	}
 }
@@ -79,16 +80,22 @@ func (a *Arena) union(ts []Type) Type {
 	j := joining{mark: mark, emptyShape: slices.ContainsFunc(ts, holdsEmptyShape)}
 	a.takeAtoms(first)
 	few := fewLiterals(ts, most)
+	var classes *lineages
 	switch {
 	case few && apartLiterals(first, ts, most):
 		a.insertLiterals(first, ts, most)
 	case !few && atomsOf(ts) > manyAtoms:
-		a.insertMany(j, ts, most)
+		classes = a.insertMany(j, ts, most, first.id)
 	default:
 		a.insertAll(j, ts, most)
 	}
 	a.capLiterals(j)
-	return a.unionOf(a.scratch[mark:], first, ts...)
+	joined := a.unionOf(a.scratch[mark:], first, ts...)
+	if classes != nil {
+		classes.of = joined.id
+		a.lineages = classes
+	}
+	return joined
 }
 
 func (a *Arena) takeAtoms(t Type) {

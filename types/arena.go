@@ -128,6 +128,7 @@ func (a *Arena) Adopt(from *Arena) {
 // forgetTypes drops what is known of types by their numbers.
 func (a *Arena) forgetTypes() {
 	clear(a.outlines)
+	a.lineages.forget()
 	a.itemsHeld, a.merged = emptied(a.itemsHeld), emptied(a.merged)
 	a.grown.reset()
 }

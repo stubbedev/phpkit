@@ -16,15 +16,40 @@ const (
 // lineages tells by hash which classes are held, and which ones have a held
 // class below them. It is asked about a class, or an intersection of classes,
 // that was traced: own are the hashes of its classes, and above those of what
-// they extend.
+// they extend. Of is the type whose classes are held, and maybe more, or 0.
 type lineages struct {
+	of         ID
 	known      map[uint64]lineage
 	own, above []uint64
 }
 
 func newLineages() *lineages { return &lineages{known: map[uint64]lineage{}} }
 
-func (l *lineages) reset() { clear(l.known) }
+func (l *lineages) reset() {
+	clear(l.known)
+	l.of = 0
+}
+
+func (l *lineages) forget() {
+	if l != nil {
+		l.reset()
+	}
+}
+
+// holdAll holds the classes of a type that has some atoms. Those of the type that
+// was joined last are held already, as adding to it one by one asks for them again.
+func (l *lineages) holdAll(a *Arena, of ID, atoms []ID) {
+	if l.of == of {
+		return
+	}
+	l.reset()
+	for _, id := range atoms {
+		if t := a.Type(id); classesOnly(t) {
+			l.trace(a.normalizer().h, t)
+			l.hold()
+		}
+	}
+}
 
 func classHash(class string) uint64 {
 	h := uint64(0)
