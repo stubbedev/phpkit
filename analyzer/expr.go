@@ -596,6 +596,9 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 			}
 		}
 		a.refer(slots, s)
+		if name, refers := a.referenceTarget(as); refers {
+			a.handedReferred(name, as.Value(), s)
+		}
 		a.storeReferences(as, s)
 		if !as.ByRef() && !passed && (!a.inClosure() || !a.fetchesOwnItem(as.Value())) {
 			a.mixedAssigned(as.Target(), value.typ, s)

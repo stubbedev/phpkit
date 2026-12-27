@@ -595,6 +595,22 @@ handedgenerators.php:251:14 missing-throws-docblock HandedGenerators\byCallable 
 handedgenerators.php:260:20 missing-throws-docblock HandedGenerators\loops can throw Exception, which it does not declare
 handedgenerators.php:298:30 unused-local-parameter HandedGenerators\replaces never uses its parameter $g
 handedgenerators.php:315:18 missing-throws-docblock HandedGenerators\iterableTwice can throw Exception, which it does not declare
+handedreferences.php:65:19 kept-reference HandedReferences\Keeper::keep keeps a reference to $counter->count(), which is int, and may write mixed to it
+handedreferences.php:73:19 kept-reference HandedReferences\Keeper::keep keeps a reference to $count, which is int, and may write mixed to it
+handedreferences.php:80:19 kept-reference HandedReferences\Keeper::keep keeps a reference to $counter->count, which is int, and may write mixed to it
+handedreferences.php:80:19 invalid-property-assignment-value property $count of HandedReferences\Open expects int, mixed given
+handedreferences.php:95:19 kept-reference HandedReferences\Keeper::keep keeps a reference to $count, which is int, and may write mixed to it
+handedreferences.php:103:5 unproven-write a write through a reference leaves $count holding 'text', declared int
+handedreferences.php:109:15 unproven-write a write through a reference leaves $counter->count holding 'text', declared int
+handedreferences.php:127:16 unproven-offset nothing shows that the offset 0 exists on array<int, int>
+handedreferences.php:138:19 kept-reference HandedReferences\Keeper::keep keeps a reference to $numbers->first(), which is int, and may write mixed to it
+handedreferences.php:146:19 kept-reference HandedReferences\Keeper::keep keeps a reference to $all[0], which is int, and may write mixed to it
+handedreferences.php:184:5 unproven-write a write through a reference leaves $items holding array{'x'}, declared list<int>
+handedreferences.php:190:5 unproven-write a write through a reference leaves $items holding non-empty-list<'x'|int>, declared list<int>
+handedreferences.php:197:5 unproven-write a write through a reference leaves $size holding -1, declared int<1, max>
+handedreferences.php:226:5 unproven-write a write through a reference leaves $count holding 'text', declared int
+handedreferences.php:227:19 kept-reference HandedReferences\Keeper::keep keeps a reference to Shared::count(), which is int, and may write mixed to it
+handedreferences.php:233:5 unproven-write a write through a reference leaves $count holding 'text', declared int
 handedresources.php:10:9 missing-throws-docblock HandedResources\open can throw RuntimeException, which it does not declare
 handedresources.php:45:1 spent-value $h is left holding a resource that may be closed, and whatever reads it next cannot use that
 handedresources.php:51:5 unproven-call nothing shows that fwrite accepts these arguments
@@ -653,6 +669,7 @@ heldreferences.php:105:5 invalid-return-statement HeldReferences\unknownGlobal r
 heldreferences.php:152:9 unproven-call nothing shows that callable accepts these arguments
 heldreferences.php:153:9 invalid-operand + on (float|int) and mixed
 heldreferences.php:169:27 unused-local-parameter HeldReferences\writesNumber never uses its parameter $n
+heldreferences.php:195:18 kept-reference HeldReferences\Keeps::keep keeps a reference to $lender->lend(), which is array<int>, and may write mixed to it
 hiddencallbacks.php:15:59 unproven-call nothing shows that array{HiddenCallbacks\Formatter, 'quoted'} can be called the way array_map calls $callback, which is (callable('a'): string)|null
 hiddencallbacks.php:18:66 unproven-call nothing shows that array{HiddenCallbacks\Formatter, 'quoted'} can be called the way array_map calls $callback, which is (callable('a'): string)|null
 hiddencallbacks.php:20:44 unproven-call nothing shows that 'HiddenCallbacks\\Formatter::trimmed' can be called the way array_map calls $callback, which is (callable('a'): string)|null

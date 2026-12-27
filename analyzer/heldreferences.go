@@ -145,6 +145,9 @@ func (a *Analyzer) keep(lent ast.Expr, written valued, d declared, s *scope) {
 		a.givenKept(name, does, s)
 		s.keepReference(name, written)
 	}
+	if ok {
+		a.slotsKept(lent, a.referredSlots(ast.VariableName(a.src.Text, v), s), written, d)
+	}
 }
 
 func (a *Analyzer) anyWritten() valued { return documented(a.arena.Mixed(types.MixedAny)) }
@@ -176,24 +179,25 @@ func (s *scope) bindParameter(name string) {
 func (s *scope) bindsParameter(name string) bool { return s.find(parameterKey+name) >= 0 }
 
 func (a *Analyzer) keptProperty(lent, root ast.Expr, written valued, d declared, s *scope) {
-	p, ok := a.fetchedProperty(root, s)
-	if !ok || a.peeking() {
+	if a.peeking() {
 		return
 	}
-	declared := a.propertyType(p.class, p.look, p.receiver)
-	if lent == root {
-		if native := p.look.Member().Native(); !native.IsNil() {
-			written = certain(a.boundNative(native, nil, callee{receiver: p.receiver, class: p.class}))
-		}
+	slots := a.handedSlots(root, s)
+	if slot, ok := a.lentSlotOf(root, s); ok {
+		slots = append(slots, slot)
 	}
-	for at := lent; at != root; at = ast.Narrow[ast.ArrayDimFetch](at).Array() {
-		if declared.IsNil() || !a.allOf(declared, isArray) {
+	a.slotsKept(lent, slots, written, d)
+}
+
+// slotsKept reports a callee that keeps a reference to what the offsets of an expression
+// lead to in one of the slots that its root refers to.
+func (a *Analyzer) slotsKept(lent ast.Expr, slots []lentSlot, written valued, d declared) {
+	for _, slot := range slots {
+		slot = slot.item(lent, a)
+		if _, refused := slot.refused(written.typ, a); refused {
+			a.breach(KeptReference, lent.Span(), msgPropertyKept, d.subject(), lent.Span().Text(a.src.Text), slot.declared.Describe(), written.typ.Describe())
 			return
 		}
-		_, declared = a.keyValue(declared)
-	}
-	if !declared.IsNil() && !a.check.Contains(declared, written.typ) {
-		a.breach(KeptReference, lent.Span(), msgPropertyKept, d.subject(), lent.Span().Text(a.src.Text), declared.Describe(), written.typ.Describe())
 	}
 }
 
@@ -361,7 +365,7 @@ func (s *scope) letGo(name string) {
 	if s.find(keptKey+name) >= 0 {
 		s.put(variable{name: s.arena.Text(reboundKey, name), path: true})
 	}
-	for _, key := range [...]string{parameterKey + name, keptKey + name, keptKey + name + itemSuffix} {
+	for _, key := range [...]string{parameterKey + name, handedKey + name, handedNativeKey + name, keptKey + name, keptKey + name + itemSuffix} {
 		if i := s.find(key); i >= 0 {
 			s.vars.remove(i)
 		}

@@ -320,6 +320,8 @@ func (a *Analyzer) outsideWrites() ownUse {
 	own := ownUse{properties: slices.Clone(c.closures.writes)}
 	a.callsWrite(class, walk.pending, nil, &own)
 	own.escapes = true
+	handed, unnamed := a.handedProperties(class)
+	own.properties, own.unknown = addNames(own.properties, slices.Values(handed)), own.unknown || unnamed
 	c.outside = own
 	return own
 }

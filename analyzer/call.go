@@ -5282,7 +5282,13 @@ func (a *Analyzer) nativelyStored(k codex.Class, name string, value types.Type) 
 	if native.IsNil() || a.infersAsPsalm() && isUnknown(value) {
 		return types.Type{}, false
 	}
-	return a.check.Intersect(a.arena, a.keptAs(native, value), a.expand(native)), true
+	return a.storedAs(native, value), true
+}
+
+// storedAs gives what is left of a value where PHP keeps to a native type, which is never
+// where it refuses the value.
+func (a *Analyzer) storedAs(native, value types.Type) types.Type {
+	return a.check.Intersect(a.arena, a.keptAs(native, value), a.expand(native))
 }
 
 func (a *Analyzer) assignStaticProperty(p ast.StaticPropertyFetch, value valued, s *scope) {
