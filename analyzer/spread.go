@@ -13,6 +13,20 @@ const (
 	reasonKeys        = "which may have keys that are neither int nor string"
 )
 
+const (
+	methodNewInstanceArgs = "newInstanceArgs"
+
+	paramArgs = "args"
+)
+
+// unpacksArgs holds what calls something with the arguments in the array $args.
+var unpacksArgs = map[builtinMethod]bool{
+	{name: functionCallUserFuncArray}:                  true,
+	{token.TextReflectionClass, methodNewInstanceArgs}: true,
+	{token.TextReflectionFunc, methodInvokeArgs}:       true,
+	{token.TextReflectionMethod, methodInvokeArgs}:     true,
+}
+
 type autoKeys struct {
 	least, most   int64
 	resumes, used bool

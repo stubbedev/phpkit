@@ -31,7 +31,7 @@ type argument struct {
 	unpack bool
 	// mayLack tells that what is unpacked may have no value for the parameter.
 	mayLack bool
-	// handedOn tells that what is unpacked are the arguments of a variadic parameter,
+	// handedOn tells that what is passed are the arguments of a variadic parameter,
 	// where PHP puts the positional ones first.
 	handedOn   bool
 	lambda     bool
@@ -382,7 +382,7 @@ func (a *Analyzer) arguments(list ast.ArgList, s *scope, d declared) []argument 
 	defer func() { a.handed, a.madeCaptures = handed, a.madeCaptures[:captured] }()
 	lambdas := false
 	for i, arg := range list.Args().All() {
-		at := argument{unpack: arg.Unpack(), span: arg.Span(), value: arg.Value(), handedOn: arg.Unpack() && a.holdsArguments(arg.Value(), s)}
+		at := argument{unpack: arg.Unpack(), span: arg.Span(), value: arg.Value(), handedOn: a.strict&StrictUnpacking != 0 && a.holdsArguments(arg.Value(), s)}
 		if !arg.Name().IsNil() {
 			at.name = arg.Name().Span().Text(a.src.Text)
 		}
@@ -1272,6 +1272,13 @@ func (a *Analyzer) checkPassed(c callee, args []argument, matched []pairing, at 
 			a.positionalUnpacking(c, arg)
 		}
 	}
+	if a.builtin(c) && unpacksArgs[builtinMethod{c.subject.class, c.subject.name}] && a.reports(codes(InvalidArgumentUnpacking)) {
+		for _, m := range matched {
+			if m.param.name == paramArgs && !m.arg.unpack {
+				a.checkOrder(m.arg, c.subject)
+			}
+		}
+	}
 	switch {
 	case callsByName(c, matched, args):
 		a.namedArguments(c, args, matched, at)
@@ -1390,6 +1397,10 @@ func (a *Analyzer) checkUnpacking(arg argument, callee subject) {
 		a.report(Issue{Code: InvalidArgumentUnpacking, Span: arg.span, subject: callee, name: reason, types: [2]types.Type{arg.typ}})
 		return
 	}
+	a.checkOrder(arg, callee)
+}
+
+func (a *Analyzer) checkOrder(arg argument, callee subject) {
 	if a.strict&StrictUnpacking != 0 && a.cb.Version() >= token.PHP80 && !arg.handedOn && a.anyOf(a.expand(arg.typ), a.mixesPositions) {
 		a.report(Issue{Code: InvalidArgumentUnpacking, Span: arg.span, subject: callee, name: reasonOrder, types: [2]types.Type{arg.typ}})
 	}

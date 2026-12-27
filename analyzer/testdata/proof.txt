@@ -1478,6 +1478,23 @@ packedvalues.php:10:37 unproven-call nothing shows that pack accepts these argum
 packedvalues.php:11:50 unproven-call nothing shows that pack accepts these arguments
 packedvalues.php:11:50 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 packedvalues.php:12:46 unproven-call nothing shows that pack accepts these arguments
+passedorder.php:7:40 unused-constructor-parameter Proof\PassedOrder\Taking::__construct never uses its parameter $given
+passedorder.php:15:5 uncaught-error Error can be thrown here, and nothing catches or declares it
+passedorder.php:15:71 invalid-argument-unpacking the arguments of call_user_func_array unpack array<int>, which may have an int key after a string key
+passedorder.php:16:5 uncaught-error Error can be thrown here, and nothing catches or declares it
+passedorder.php:16:26 invalid-argument-unpacking the arguments of call_user_func_array unpack array<int>, which may have an int key after a string key
+passedorder.php:22:5 uncaught-error Error can be thrown here, and nothing catches or declares it
+passedorder.php:22:60 invalid-argument-unpacking the arguments of ReflectionClass::newInstanceArgs unpack array<int>, which may have an int key after a string key
+passedorder.php:28:5 uncaught-error Error can be thrown here, and nothing catches or declares it
+passedorder.php:28:88 invalid-argument-unpacking the arguments of ReflectionFunction::invokeArgs unpack array<int>, which may have an int key after a string key
+passedorder.php:29:5 uncaught-error Error can be thrown here, and nothing catches or declares it
+passedorder.php:29:69 invalid-argument-unpacking the arguments of ReflectionMethod::invokeArgs unpack array<int>, which may have an int key after a string key
+passedorder.php:38:5 uncaught-error Error can be thrown here, and nothing catches or declares it
+passedorder.php:39:5 uncaught-error Error can be thrown here, and nothing catches or declares it
+passedorder.php:40:5 uncaught-error Error can be thrown here, and nothing catches or declares it
+passedorder.php:41:5 uncaught-error Error can be thrown here, and nothing catches or declares it
+passedorder.php:46:5 uncaught-error Error can be thrown here, and nothing catches or declares it
+passedorder.php:47:5 uncaught-error Error can be thrown here, and nothing catches or declares it
 passedreferences.php:7:5 kept-reference PassedReferences\Impl::keep keeps a reference to its parameter $v, which PassedReferences\Keeper::keep does not do
 passedreferences.php:13:5 kept-reference PassedReferences\Sub::keep keeps a reference to its parameter $v, which PassedReferences\Base::keep does not do
 passedreferences.php:19:5 kept-reference PassedReferences\Override::keep keeps a reference to its parameter $v, which PassedReferences\Plain::keep does not do
