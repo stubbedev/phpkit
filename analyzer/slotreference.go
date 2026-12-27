@@ -527,7 +527,7 @@ func (a *Analyzer) slotPresence(r slotReference, s *scope) presence {
 		case i < r.known:
 		case key.IsNil(), a.allOf(t, vivifies):
 			return absent
-		case !a.allOf(t, func(atom types.Type) bool { return isArray(atom) || vivifies(atom) }):
+		case !a.allOf(t, takesItems):
 			return found
 		case a.offsetPresence(t, key) == absent:
 			return absent
@@ -647,12 +647,21 @@ func (a *Analyzer) store(r slotReference, value valued, s *scope) types.Type {
 	return filled.typ
 }
 
+// takesItems tells whether writing an item to a value makes an array of it.
+func takesItems(atom types.Type) bool { return isArray(atom) || vivifies(atom) }
+
+// filled gives a container after a write to what keys lead to in it. What cannot
+// hold the item stays, as it was not what was written to.
 func (a *Analyzer) filled(container types.Type, keys []types.Type, value types.Type) types.Type {
 	if len(keys) == 0 {
 		return value
 	}
-	if !container.IsNil() && !a.allOf(container, func(atom types.Type) bool { return isArray(atom) || vivifies(atom) }) {
-		return container
+	if !container.IsNil() && !a.allOf(container, takesItems) {
+		if !a.anyOf(container, takesItems) {
+			return container
+		}
+		others := a.filter(container, func(atom types.Type) bool { return !takesItems(atom) })
+		return a.either(others, a.filled(a.filter(container, takesItems), keys, value))
 	}
 	if value.IsNil() {
 		value = a.arena.Mixed(types.MixedAny)
