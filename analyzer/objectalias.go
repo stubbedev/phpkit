@@ -561,7 +561,7 @@ func (a *Analyzer) objectHolder(e ast.Expr, s *scope) (objectHolder, bool) {
 		holder := a.expr(p.Object(), s)
 		a.quiet--
 		if a.allProperties(holder, name, func(m codex.Member) bool { return m.Origin() == codex.Declared }) {
-			held.key += pathSeparator + name
+			held.key = s.arena.Text(held.key, pathSeparator, name)
 			held.hooked = held.hooked || !a.allProperties(holder, name, func(m codex.Member) bool { return m.Body()&(codex.GetHook|codex.SetHook) == 0 })
 			return held, true
 		}
