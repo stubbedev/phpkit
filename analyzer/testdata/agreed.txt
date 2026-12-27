@@ -227,6 +227,8 @@ backwardgotos.php:16:131 redundant-condition $i === 2 is always true
 backwardgotos.php:16:157 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 2 given
 backwardgotos.php:17:213 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, bool given
 backwardgotos.php:26:5 impossible-condition $i === 1 is always false
+bareaggregates.php:5:1 missing-template-parameter IteratorAggregate is generic but its type arguments are not given
+bareaggregates.php:20:15 invalid-argument argument $row of Agreed\BareAggregates\takes expects string, mixed given
 bitwiseranges.php:10:1 missing-parameter-type Agreed\Bitwiseranges\f has parameter $m with no type
 bitwiseranges.php:11:16 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 0|1 given
 bitwiseranges.php:12:16 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 0|1|2|3 given
@@ -1624,6 +1626,14 @@ orderedintegers.php:5:86 redundant-condition $c >= 0 is always true
 orderedintegers.php:5:111 impossible-condition $c > 9 is always false
 orderedintegers.php:6:61 impossible-condition $c > 9 is always false
 orderedintegers.php:6:85 redundant-condition $c < 10 is always true
+ownaggregates.php:5:1 missing-template-parameter DatePeriod is generic but its type arguments are not given
+ownaggregates.php:15:13 invalid-return-statement Agreed\OwnAggregates\Unsaid::first returns mixed, declared DateTime|null
+ownaggregates.php:23:9 invalid-return-statement Agreed\OwnAggregates\Unsaid::all returns array<mixed, mixed>, declared array<DateTime>
+ownaggregates.php:27:1 missing-template-parameter DatePeriod is generic but its type arguments are not given
+ownaggregates.php:38:13 invalid-return-statement Agreed\OwnAggregates\Said::first returns int, declared DateTime|null
+ownaggregates.php:49:13 invalid-return-statement Agreed\OwnAggregates\Inherited::key returns string, declared int|null
+ownaggregates.php:55:1 missing-template-parameter DatePeriod is generic but its type arguments are not given
+ownaggregates.php:60:13 invalid-return-statement Agreed\OwnAggregates\Period::first returns DateTimeInterface, declared DateTime|null
 platformchecks.php:4:95 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int<80200, max> given
 platformchecks.php:5:89 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int<80200, max> given
 platformchecks.php:6:95 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int<80200, max> given

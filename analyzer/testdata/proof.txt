@@ -929,9 +929,8 @@ implicitwrites.php:34:34 possible-integer-overflow int + 1 can leave the integer
 implicitwrites.php:54:16 invalid-operand + on mixed and 2
 implicitwrites.php:55:16 invalid-step-operand ++ on mixed
 implicitwrites.php:66:27 redundant-isset $b['a'] in isset() is always set and never null
-implicitwrites.php:76:22 invalid-array-unpacking unpacking ImplicitWrites\B into an array, which may have keys that are neither int nor string
 implicitwrites.php:77:21 uncaught-error ValueError can be thrown here, and nothing catches or declares it
-implicitwrites.php:77:25 invalid-argument-unpacking the arguments of max unpack ImplicitWrites\B, which may have keys that are neither int nor string
+implicitwrites.php:77:25 invalid-argument-unpacking the arguments of max unpack ImplicitWrites\B, which may have an int key after a string key
 implicitwrites.php:77:21 unproven-call nothing shows that max accepts these arguments
 implicitwrites.php:86:45 redundant-condition $b->n === 1 is always true
 implicitwrites.php:38:16 unread-variable variable $q is never read

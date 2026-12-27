@@ -234,6 +234,9 @@ func (a *Analyzer) traversed(named types.Type) (types.Type, types.Type) {
 	if ok && k.Extends(token.TextDOMNamedNodeMap) {
 		return a.arena.ExplicitMixed(), value
 	}
+	if ok && k.Extends(token.TextIteratorAggregate) {
+		return a.aggregated(k, named, key, value)
+	}
 	if !isUnknown(key) && !isUnknown(value) || !ok || !k.Extends(token.TextIterator) {
 		return key, value
 	}
@@ -244,6 +247,64 @@ func (a *Analyzer) traversed(named types.Type) (types.Type, types.Type) {
 		value = a.declaredReturnOf(k, named, methodCurrent, value)
 	}
 	return key, value
+}
+
+// aggregated gives what iterating an aggregate yields. PHP iterates what getIterator()
+// returns, so one that the project declares counts before the arguments of a builtin parent.
+func (a *Analyzer) aggregated(k codex.Class, named, key, value types.Type) (types.Type, types.Type) {
+	look, ok := k.Method(methodGetIterator)
+	if !ok || a.cb.Builtin(look.Declaring().File()) {
+		return key, value
+	}
+	unknown := a.arena.ExplicitMixed()
+	ownKey, ownValue := unknown, unknown
+	if iterator := a.declaredReturnOf(k, named, methodGetIterator, unknown); a.allOf(iterator, a.isIterator) {
+		ownKey, ownValue = a.keyValue(iterator)
+	}
+	stated := a.statesIterated(k)
+	if isUnknown(ownKey) && (stated || isUnknown(key)) {
+		ownKey = key
+	}
+	if isUnknown(ownValue) && (stated || isUnknown(value)) {
+		ownValue = value
+	}
+	return ownKey, ownValue
+}
+
+func (a *Analyzer) isIterator(atom types.Type) bool {
+	if atom.Kind() != types.KindNamed {
+		return false
+	}
+	k, ok := a.classNamed(atom.Class())
+	return ok && k.Extends(token.TextIterator)
+}
+
+// statesIterated tells whether the project states type arguments for a parent that is iterated.
+func (a *Analyzer) statesIterated(k codex.Class) bool {
+	if a.statesParentIterated(k.Decl()) {
+		return true
+	}
+	for decl := range k.Ancestors() {
+		if a.statesParentIterated(decl) {
+			return true
+		}
+	}
+	return false
+}
+
+func (a *Analyzer) statesParentIterated(decl codex.ClassLike) bool {
+	if a.cb.Builtin(decl.File()) {
+		return false
+	}
+	for h := range decl.Inherits() {
+		if h.NumArgs() == 0 {
+			continue
+		}
+		if parent, ok := a.classNamed(h.Name()); ok && parent.Extends(token.TextTraversable) {
+			return true
+		}
+	}
+	return false
 }
 
 func (a *Analyzer) declaredReturnOf(k codex.Class, receiver types.Type, method string, fallback types.Type) types.Type {
