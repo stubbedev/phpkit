@@ -220,9 +220,7 @@ func (a *Analyzer) valuesHanded(d declared, args []argument, s *scope) {
 			if a.handsOnPart(arg.value) {
 				does |= partial
 			}
-			if a.refusesClosed(d, args, i) {
-				does &^= operates
-			}
+			does &^= a.refusedHandling(d, args, i, depth)
 			a.valueHanded(key, does, arg.span, d, s)
 		}
 	}

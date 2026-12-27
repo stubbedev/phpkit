@@ -2,6 +2,7 @@ package analyzer
 
 import (
 	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
 
@@ -38,12 +39,24 @@ func (a *Analyzer) resourcesClosed(d declared, args []argument, s *scope) {
 	a.closeResource(args[closedArg], s)
 }
 
-func (a *Analyzer) refusesClosed(d declared, args []argument, i int) bool {
-	if !d.ok || !a.anyOf(args[i].typ, closedResource) {
-		return false
+// refusedHandling gives what a callee cannot do with an argument, because its parameter takes no
+// value it could do that with. Depth is how deep in arrays the value is.
+func (a *Analyzer) refusedHandling(d declared, args []argument, i, depth int) handling {
+	if !d.ok {
+		return 0
 	}
 	p, ok := memberParam(d.member, i, args[i].name)
-	return ok && !a.check.Accepts(a.arena.Import(p.Type()), a.arena.Resource(types.ClosedResource))
+	if !ok {
+		return 0
+	}
+	refused := handling(0)
+	if a.anyOf(args[i].typ, closedResource) && !a.check.Accepts(a.arena.Import(p.Type()), a.arena.Resource(types.ClosedResource)) {
+		refused |= operates
+	}
+	if native := a.arena.Import(p.Native()); depth == 0 && !native.IsNil() && !a.check.Accepts(native, a.arena.Named(token.TextGenerator, types.Exact)) {
+		refused |= handlesGenerator
+	}
+	return refused
 }
 
 func (a *Analyzer) closeResource(handle argument, s *scope) {

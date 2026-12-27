@@ -1700,6 +1700,10 @@ refusedfurther.php:13:38 uncaught-error ValueError can be thrown here, and nothi
 refusedfurther.php:15:51 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 refusedfurther.php:15:1 too-wide-return-type RefusedFurther\domain never returns false, so it can be removed from the return type
 refusedfurther.php:27:1 too-wide-return-type RefusedFurther\knownDomain never returns false, so it can be removed from the return type
+refusedgenerators.php:29:35 invalid-argument argument $lines of RefusedGenerators\Printer::print expects array<mixed>, iterable given
+refusedgenerators.php:40:34 invalid-argument argument $line of RefusedGenerators\Printer::text expects string, iterable given
+refusedgenerators.php:53:9 spent-value $this->lines is left holding a generator that may have been iterated, and whatever reads it next cannot use that
+refusedgenerators.php:60:18 missing-throws-docblock RefusedGenerators\Runner::ofItems can throw Exception, which it does not declare
 refusedvalues.php:4:40 unproven-call nothing shows that file_put_contents accepts these arguments
 refusedvalues.php:7:27 unproven-call nothing shows that sodium_crypto_pwhash_str accepts these arguments
 refusedvalues.php:7:27 missing-throws-docblock RefusedValues\hashed can throw SodiumException, which it does not declare
