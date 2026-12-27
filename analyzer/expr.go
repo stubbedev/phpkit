@@ -307,7 +307,7 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 		a.deprecatedCast(c)
 		mark := len(a.flow.evaluated)
 		operand := a.expr(c.Operand(), s)
-		a.uselessCast(c, a.withOverflow(a.evaluated(c.Operand(), mark)))
+		a.uselessCast(c, a.withOverflow(a.evaluated(c.Operand(), mark)), s)
 		switch c.Token() {
 		case token.StringCast:
 			a.convertsToString(operand, conversionCast, c.Span())

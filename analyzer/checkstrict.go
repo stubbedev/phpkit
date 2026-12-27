@@ -147,7 +147,32 @@ func (a *Analyzer) checkDynamicName(name ast.Expr, t types.Type, accessed string
 	}
 }
 
-func (a *Analyzer) uselessCast(c ast.Cast, operand types.Type) {
+// mayBeIntKey tells whether an expression is the key of an array that a foreach reads,
+// where PHP gives an int for a string such as "5".
+func (a *Analyzer) mayBeIntKey(e ast.Expr, held types.Type, s *scope) bool {
+	v, ok := ast.As[ast.Variable](e)
+	if !ok || !a.anyOf(held, mayBecomeInteger) {
+		return false
+	}
+	name := ast.VariableName(a.src.Text, v)
+	return s.holdsBinding(name, boundByForeach) && slices.ContainsFunc(a.exits[a.fn.exits:], func(e exit) bool {
+		f, loops := ast.As[ast.Foreach](e.stmt)
+		if !loops {
+			return false
+		}
+		key, keyed := ast.As[ast.Variable](f.Key())
+		return keyed && ast.VariableName(a.src.Text, key) == name && a.hidesIntKeys(a.expand(a.quietly(f.Subject(), s).typ))
+	})
+}
+
+// hidesIntKeys tells whether the keys of an iterable are declared as strings only. Where
+// ints are declared too, a string is one that a test left over.
+func (a *Analyzer) hidesIntKeys(t types.Type) bool {
+	key, _ := a.keyValue(t)
+	return a.allOf(key, isString) && a.anyOf(t, func(atom types.Type) bool { return isArray(atom) || takesIterable(atom) })
+}
+
+func (a *Analyzer) uselessCast(c ast.Cast, operand types.Type, s *scope) {
 	if isUnknown(operand) || operand.Kind() == types.KindNever || !a.reports(codes(UselessCast)) {
 		return
 	}
@@ -168,7 +193,7 @@ func (a *Analyzer) uselessCast(c ast.Cast, operand types.Type) {
 	default:
 		return
 	}
-	if a.allOf(operand, held) {
+	if a.allOf(operand, held) && (!a.infersAsPsalm() || !a.mayBeIntKey(c.Operand(), operand, s)) {
 		a.breach(UselessCast, c.Span(), msgUselessCast, c.Token().Text(), operand.Describe())
 	}
 }

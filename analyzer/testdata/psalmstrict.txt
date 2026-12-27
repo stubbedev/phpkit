@@ -73,6 +73,10 @@ calledbynames.php:16:18 possibly-invalid-argument argument $string of strtolower
 calledbynames.php:23:12 too-many-arguments strtolower expects at most 1 arguments, 2 given
 calledbynames.php:30:18 invalid-argument argument $string of strtoupper expects string, int given
 calledbynames.php:38:28 possibly-invalid-argument argument $replacement of preg_replace expects array<float|int|string>|string, (Closure(array<string>): string)|string given
+castkeys.php:21:18 useless-cast (string) converts a value that is already 'x'|'y'
+castkeys.php:24:18 useless-cast (string) converts a value that is already string
+castkeys.php:28:18 useless-cast (string) converts a value that is already non-falsy-string
+castkeys.php:41:22 useless-cast (string) converts a value that is already string
 checkedassignments.php:41:5 missing-iterable-value-type CheckedAssignments\Reader::assignedBeforeLoop has parameter $items with no value type in iterable type array
 checkedassignments.php:20:13 mixed-assignment $value takes a value whose type is unknown
 checkedassignments.php:56:9 overwritten-assignment value assigned to $value is overwritten before it is read
