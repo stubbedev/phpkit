@@ -5001,7 +5001,7 @@ offsetaccumulation.php:41:32 non-boolean-condition while expects a boolean, int<
 offsetaccumulation.php:41:70 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{a?: int, b: string, ...} given
 offsetaccumulation.php:44:86 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{a?: int, b: 1|string, ...} given
 offsetaccumulation.php:44:134 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{a?: int, b: 1|string, ...} given
-offsetaccumulation.php:46:93 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array given
+offsetaccumulation.php:46:93 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{a?: int, b: int<0, 299>|string, ...} given
 offsetcallables.php:6:37 redundant-condition is_callable($c['h']) is always true
 offsetcallables.php:8:37 redundant-condition is_callable($c['h']) is always true
 offsetcallables.php:10:37 redundant-condition is_callable($c['h']) is always true

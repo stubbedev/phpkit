@@ -1,0 +1,4 @@
+21:14 [8.3] $n => array<string, array{calls: int<0, max>, name: string, ...}>
+31:14 [8.3] $n => array{calls: int<0, max>, late?: 1|string, ...<string, bool>}
+40:14 [8.3] $n => array{in: mixed, ...}
+50:14 [8.3] $n => array{calls: int<0, max>, ...}

@@ -215,12 +215,45 @@ func (a *Analyzer) widenedAt(before, after types.Type, depth int) types.Type {
 	switch {
 	case a.bothShaped(before, after):
 		return a.widenedShapes(before, after, depth)
+	case isOpenShape(before) && isOpenShape(after) && a.sameOpenKeys(before, after):
+		return a.grownOpenShape(before, after, depth)
 	case a.anyOf(before, generalArray) && a.anyOf(after, isArray):
 		return a.widenedArrays(before, after, depth)
 	case a.anyOf(after, generalArray), a.anyOf(after, isArray) && !a.anyOf(before, isArray):
 		return a.besides(a.filter(after, isArray), before, after)
 	}
 	return a.widenedAtoms(before, after)
+}
+
+func isOpenShape(t types.Type) bool { return t.Kind() == types.KindShape && t.Unsealed() }
+
+func (a *Analyzer) sameOpenKeys(x, y types.Type) bool {
+	if x.Len() != y.Len() || !sameOrNone(x.Key(), y.Key()) || !sameOrNone(x.Value(), y.Value()) {
+		return false
+	}
+	for item := range x.Elems() {
+		if _, ok := a.arena.ItemOf(y, item.Key()); !ok {
+			return false
+		}
+	}
+	return true
+}
+
+func sameOrNone(x, y types.Type) bool {
+	if x.IsNil() || y.IsNil() {
+		return x.IsNil() && y.IsNil()
+	}
+	return types.Equal(x, y)
+}
+
+func (a *Analyzer) grownOpenShape(before, after types.Type, depth int) types.Type {
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	pair := shapePair{before, after}
+	for item := range after.Elems() {
+		a.typeBuf = append(a.typeBuf, a.grownItem(item.Key(), pair, pair, depth))
+	}
+	return a.arena.Shape(after.SpecWith(a.typeBuf[mark:]))
 }
 
 func (a *Analyzer) besides(arrays, before, after types.Type) types.Type {
