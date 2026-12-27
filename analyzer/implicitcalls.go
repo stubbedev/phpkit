@@ -211,6 +211,7 @@ func (a *Analyzer) releasedRuns(target ast.Expr, s *scope) {
 	}
 	if held := a.releasedValue(target, s); !held.IsNil() && !a.allOf(held, isScalar) {
 		a.destroys(held)
+		a.unknownDestroyed(held)
 	}
 }
 
@@ -266,6 +267,45 @@ func (a *Analyzer) destroys(held types.Type) {
 		a.eachDeclared(held, token.TextDestructor, a.implicitlyWrites)
 		held = a.itemTypes(held)
 	}
+}
+
+// unknownDestroyed notes that a value which is let go may be or hold an object of a class that
+// is not known, whose destructor may do anything. Of code that is followed followedRelease
+// tells this.
+func (a *Analyzer) unknownDestroyed(held types.Type) {
+	if !a.fn.foreign && a.asksForeign(a.within) {
+		a.foreign.implicitly = a.foreign.implicitly || a.holdsUnnamed(held, 0)
+	}
+}
+
+// holdsUnnamed tells whether a value may be an object of a class that is not known, or an array
+// that holds one.
+func (a *Analyzer) holdsUnnamed(t types.Type, depth int) bool {
+	if a.anyUnnamedObject(t) {
+		return true
+	}
+	if depth == deepestLeaves {
+		return false
+	}
+	for atom := range t.Atoms() {
+		if !isArray(atom) {
+			continue
+		}
+		if atom.Kind() != types.KindShape || atom.Unsealed() {
+			if a.holdsUnnamed(a.orMixed(atom.Value()), depth+1) {
+				return true
+			}
+		}
+		if atom.Kind() != types.KindShape {
+			continue
+		}
+		for item := range atom.Elems() {
+			if a.holdsUnnamed(item.Value(), depth+1) {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 func isTraversable(atom types.Type) bool {
