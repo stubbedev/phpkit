@@ -25,6 +25,7 @@ const (
 	pathVariable
 	markedVariable
 	linkedVariable
+	memberLinked
 	// undoubtedPath is of every path that is not doubted, and may be of others, so that
 	// equal scopes may count it differently. It comes after the sorts they count alike.
 	undoubtedPath
@@ -39,6 +40,8 @@ func (v *variable) is(sort variableSort) bool {
 		return isMarked(v.name)
 	case linkedVariable:
 		return v.links != noLinks
+	case memberLinked:
+		return v.links&memberLinks != 0
 	case undoubtedPath:
 		return v.path && !v.doubted
 	}
@@ -214,7 +217,9 @@ func (x *variables) relink(at int, links uint32) {
 	}
 	c := x.own(at >> chunkBits)
 	c.vars[at&chunkMask].links = links
-	x.sort(c, at, linkedVariable, links != noLinks)
+	v := &c.vars[at&chunkMask]
+	x.sort(c, at, linkedVariable, v.is(linkedVariable))
+	x.sort(c, at, memberLinked, v.is(memberLinked))
 }
 
 func (x *variables) putAll(vars []variable) {

@@ -3,10 +3,16 @@ package analyzer
 import (
 	"slices"
 
+	"github.com/stubbedev/phpkit/token"
 	"github.com/stubbedev/phpkit/types"
 )
 
-const noLinks = 0
+const (
+	noLinks = 0
+	// memberLinks is set in the number of links of which a source reads a member.
+	memberLinks    = 1
+	linkNumberBits = 1
+)
 
 type link struct {
 	fact
@@ -30,12 +36,16 @@ func (l *link) matches(o *link) bool {
 
 type linkTable struct{ entries []link }
 
-func (t *linkTable) at(id uint32) *link { return &t.entries[id-1] }
+func (t *linkTable) at(id uint32) *link { return &t.entries[id>>linkNumberBits-1] }
 
 func (t *linkTable) prepend(id uint32, l link) uint32 {
 	l.next = id
 	t.entries = append(t.entries, l)
-	return uint32(len(t.entries))
+	number := uint32(len(t.entries))<<linkNumberBits | id&memberLinks
+	if readsMember(l.source()) {
+		number |= memberLinks
+	}
+	return number
 }
 
 func (t *linkTable) contains(id uint32, l *link) bool {
@@ -145,6 +155,22 @@ func (s *scope) dropLinksReading(key string, dropped func(source string) bool) {
 		}
 	}
 	s.dropLinks(dropped)
+}
+
+// dropLinksReadingMember drops the links to the sources that may read a property or hold what
+// a method gave of which dropped tells so, or to any for no name.
+func (s *scope) dropLinksReadingMember(property string, dropped func(source string) bool) {
+	if s.vars.count(memberLinked) == 0 {
+		return
+	}
+	s.vars.names.index()
+	if property == token.TextNone || s.vars.count(memberLinked) <= s.vars.names.numReadingMember(property) {
+		for i, v := range s.vars.of(memberLinked) {
+			s.dropLinksOf(i, v, dropped)
+		}
+		return
+	}
+	s.vars.names.readingMember(property, func(source int) { s.dropLinksTo(source, dropped) })
 }
 
 func (s *scope) dropLinksOf(i int, v *variable, dropped func(source string) bool) {

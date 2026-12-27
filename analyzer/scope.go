@@ -406,9 +406,7 @@ func (s *scope) forgetPaths(key, property string, forgotten func(rest string) bo
 		return
 	}
 	s.vars.names.readingMember(property, s.vars.heldPath(s.dropping(under)))
-	if s.vars.count(linkedVariable) > 0 {
-		s.vars.names.readingMember(property, func(source int) { s.dropLinksTo(source, under) })
-	}
+	s.dropLinksReadingMember(property, under)
 	s.forgetRelated(under)
 }
 

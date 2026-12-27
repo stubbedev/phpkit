@@ -136,6 +136,34 @@ final class Written
         }
     }
 
+    public function told(Crowd $crowd, Node $a, Node $b): void
+    {
+        $crowd->p01 = 1;
+        $crowd->p02 = 2;
+        $crowd->p03 = 3;
+        $crowd->p04 = 4;
+        $crowd->p05 = 5;
+        $crowd->p06 = 6;
+        $crowd->p07 = 7;
+        $crowd->p08 = 8;
+        $crowd->p09 = 9;
+        $crowd->p10 = 10;
+        $crowd->p11 = 11;
+        $crowd->p12 = 12;
+        $crowd->p13 = 13;
+        $crowd->p14 = 14;
+        $crowd->p15 = 15;
+        $crowd->p16 = 16;
+        $crowd->p17 = 17;
+        $one = $a->held === 1;
+        $b->held = 2;
+        if ($one) {
+            if ($a->held === 1) {
+                echo 'may be another object';
+            }
+        }
+    }
+
     /** @param array<int, int> $list */
     public function offset(Crowd $crowd, Node $a, Node $b, array $list): void
     {

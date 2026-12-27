@@ -61,16 +61,19 @@ func (a *Analyzer) reachableWritten(s *scope) {
 // among what reads it and what methods gave, without one they may be any.
 func (a *Analyzer) forgetMembers(s *scope, property string, forgotten func(root, rest string) bool) {
 	reached := s.mayReach(property, forgotten)
+	member := func(path string) bool {
+		root, rest := splitLabel(path)
+		return readsMember(rest) && forgotten(root, rest)
+	}
 	kept := s.valuesFollowed()
 	if reached {
 		s.objectsWritten(property, forgotten)
+		s.dropLinksReadingMember(property, member)
+		s.forgetRelated(member)
 	}
 	s.forgetStatics()
 	if reached {
-		s.propertiesWritten(func(path string) bool {
-			root, rest := splitLabel(path)
-			return readsStatic(path) || readsMember(rest) && forgotten(root, rest)
-		})
+		s.propertiesWritten(func(path string) bool { return readsStatic(path) || member(path) })
 	}
 	s.followAgain(kept)
 }

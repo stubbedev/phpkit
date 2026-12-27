@@ -264,8 +264,8 @@ crowdedmembers.php:75:13 redundant-condition $a->kept === 1 is always true
 crowdedmembers.php:78:13 redundant-condition $crowd->p01 === 1 is always true
 crowdedmembers.php:130:17 unproven-member nothing shows that $name names a property that exists
 crowdedmembers.php:134:17 unproven-member nothing shows that $name names a property that exists
-crowdedmembers.php:159:13 unproven-offset nothing shows that the offset int exists on array<int, int>
-crowdedmembers.php:163:13 unproven-offset nothing shows that the offset int exists on array<int, int>
+crowdedmembers.php:187:13 unproven-offset nothing shows that the offset int exists on array<int, int>
+crowdedmembers.php:191:13 unproven-offset nothing shows that the offset int exists on array<int, int>
 deepreferences.php:13:14 mixed-array-access offset 'b' accessed on mixed
 deepreferences.php:13:14 mixed-array-access offset 'c' accessed on mixed
 deepreferences.php:13:14 mixed-array-access offset 'd' accessed on mixed
@@ -1714,6 +1714,8 @@ refusedvalues.php:21:49 unproven-call nothing shows that mb_encode_mimeheader ac
 refusedvalues.php:21:49 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 refusedvalues.php:22:73 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 refusedvalues.php:23:42 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+rememberedmembers.php:20:13 unproven-call nothing shows that Closure accepts these arguments
+rememberedmembers.php:33:18 redundant-condition $a->kept === 1 is always true
 repeatedconstants.php:7:19 refused-by-php constant IN_ONE is already defined, so PHP warns and keeps its first value
 repeatedconstants.php:6:7 refused-by-php constant TWICE is already defined, so PHP warns and keeps its first value
 repeatedconstants.php:13:7 refused-by-php constant TWICE is already defined, so PHP warns and keeps its first value
