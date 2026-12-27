@@ -182,10 +182,10 @@ func (a *Analyzer) beyondKeys(f ast.Foreach, iterated valued, body, ends *scope,
 			a.widen(back, head)
 		}
 		settled := a.same(head, back)
-		if round >= maxPasses && !settled {
+		if !settled && !a.goesOn(reading, round) {
 			settled = a.generalizeUnsettled(back, head)
 		}
-		if settled || !a.rereads.again(reading) {
+		if settled {
 			a.release(back)
 			break
 		}

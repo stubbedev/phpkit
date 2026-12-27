@@ -6,6 +6,16 @@ import (
 	"github.com/stubbedev/phpkit/types"
 )
 
+// goesOn tells whether what is read again until it settles may be read once more
+// as it is. It takes general forms when not.
+func (a *Analyzer) goesOn(reading rereadAt, round int) bool {
+	if round >= maxPasses {
+		a.unsettled++
+		return false
+	}
+	return a.rereads.again(reading)
+}
+
 // generalizeUnsettled makes what a loop still changes after its last round change only
 // a limited number of times more, and tells whether nothing is left that changes. The
 // scope takes all that the one before it held, so that it never goes back to what it
@@ -13,9 +23,8 @@ import (
 // A path is dropped instead, as the type declared for it holds then, and so is a
 // fact, as nothing is claimed without it.
 func (a *Analyzer) generalizeUnsettled(next, head *scope) (settled bool) {
-	a.unsettled++
 	a.absorb(next, head)
-	next.facts = slices.DeleteFunc(next.facts, func(f fact) bool { return !slices.Contains(head.facts, f) })
+	next.keepFacts(head)
 	next.keepSetters(head)
 	for i, v := range next.vars.apart(&head.vars) {
 		switch held, ok := head.get(v.name); {
@@ -27,6 +36,11 @@ func (a *Analyzer) generalizeUnsettled(next, head *scope) (settled bool) {
 		}
 	}
 	return a.same(head, next)
+}
+
+// keepFacts keeps only the facts that the other scope knows as well.
+func (s *scope) keepFacts(other *scope) {
+	s.facts = slices.DeleteFunc(s.facts, func(f fact) bool { return !slices.Contains(other.facts, f) })
 }
 
 func (a *Analyzer) joinedForm(before, after types.Type) types.Type {

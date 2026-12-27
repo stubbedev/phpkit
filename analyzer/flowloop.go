@@ -161,17 +161,16 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 		}
 		final := &a.exits[len(a.exits)-1].final
 		settled := *final || a.same(head, next)
-		if round >= maxPasses && !settled {
+		if !settled && !a.goesOn(reading, round) {
 			settled = a.generalizeUnsettled(next, head)
 		}
-		converged := settled || !a.rereads.again(reading)
-		if converged && (*final || !a.unrollsInFinalWalk(deferred)) {
+		if settled && (*final || !a.unrollsInFinalWalk(deferred)) {
 			a.keepHead(reading, next)
 			break
 		}
 		a.issues, a.flow.thrown, a.flow.points = a.issues[:issues], a.flow.thrown[:thrown], a.flow.points[:points]
 		a.release(out)
-		if converged {
+		if settled {
 			*final = true
 			a.release(next)
 			continue

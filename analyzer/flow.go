@@ -605,10 +605,15 @@ func (a *Analyzer) jumpsBack(body ast.Node, stmts ast.Nodes[ast.Stmt], s *scope)
 	}
 	reading := a.enterRereads(body.ID())
 	defer a.leaveRereads()
-	first, resumed := 1, a.keptJumps(reading)
-	if resumed {
+	first, start := 1, a.clone(s)
+	if from, resumed := a.keptJumps(reading); resumed {
 		first = widenAfter
+		if a.generalizeUnsettled(start, from) {
+			a.release(start)
+			return
+		}
 	}
+	defer func() { a.keepJumps(reading, start) }()
 	issues, thrown, points := len(a.issues), len(a.flow.thrown), len(a.flow.points)
 	returned := len(a.flow.returned)
 	a.quiet++
@@ -616,9 +621,8 @@ func (a *Analyzer) jumpsBack(body ast.Node, stmts ast.Nodes[ast.Stmt], s *scope)
 		a.quiet--
 		a.flow.returned = a.flow.returned[:returned]
 	}()
-	defer func() { a.keepJumps(reading) }()
-	for round := first; a.rereads.again(reading); round++ {
-		pass := a.clone(s)
+	for round := first; ; round++ {
+		pass := a.clone(start)
 		stop := a.perform(pass)
 		a.block(stmts, pass)
 		stop()
@@ -634,7 +638,7 @@ func (a *Analyzer) jumpsBack(body ast.Node, stmts ast.Nodes[ast.Stmt], s *scope)
 			}
 		}
 		converged := a.sameJumps(a.fn.back, back)
-		if round >= maxPasses && !converged {
+		if !converged && !a.goesOn(reading, round) {
 			back = a.generalizedJumps(back)
 			converged = a.sameJumps(a.fn.back, back)
 		}

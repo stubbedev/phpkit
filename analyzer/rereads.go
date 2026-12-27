@@ -23,6 +23,7 @@ type reread struct {
 	exact    int
 	head     *scope
 	back     []jumped
+	from     *scope
 	captures []valued
 	closures []closureSite
 	lambda   types.Type
@@ -77,7 +78,7 @@ func (a *Analyzer) leaveRereads() {
 		if head := r.nodes[i].head; head != nil {
 			a.release(head)
 		}
-		a.releaseJumps(r.nodes[i].back)
+		a.releaseKeptJumps(&r.nodes[i])
 	}
 	clear(r.at)
 	clear(r.nodes)
@@ -206,25 +207,36 @@ func (a *Analyzer) keptHead(at rereadAt, start *scope) (*scope, bool) {
 	head, kept := a.clone(start), a.rereads.nodes[at].head
 	a.rereads.nodes[at].head = nil
 	a.absorb(head, kept)
+	head.keepFacts(kept)
 	a.release(kept)
 	return head, true
 }
 
-func (a *Analyzer) keepJumps(at rereadAt) {
+// keepJumps keeps the jumps back of a body, and the scope from which it was read for
+// them. They hold for what enters the body with no more than that one.
+func (a *Analyzer) keepJumps(at rereadAt, from *scope) {
 	if a.rereads.exact(at) {
+		a.release(from)
 		return
 	}
 	kept := &a.rereads.nodes[at]
-	a.releaseJumps(kept.back)
-	kept.back = a.copiedJumps(a.fn.back)
+	a.releaseKeptJumps(kept)
+	kept.back, kept.from = a.copiedJumps(a.fn.back), from
 }
 
-func (a *Analyzer) keptJumps(at rereadAt) bool {
-	if a.rereads.exact(at) || a.rereads.nodes[at].back == nil {
-		return false
+func (a *Analyzer) keptJumps(at rereadAt) (from *scope, kept bool) {
+	if a.rereads.exact(at) || a.rereads.nodes[at].from == nil {
+		return nil, false
 	}
 	a.fn.back = a.copiedJumps(a.rereads.nodes[at].back)
-	return true
+	return a.rereads.nodes[at].from, true
+}
+
+func (a *Analyzer) releaseKeptJumps(kept *reread) {
+	a.releaseJumps(kept.back)
+	if kept.from != nil {
+		a.release(kept.from)
+	}
 }
 
 func (a *Analyzer) copiedJumps(jumps []jumped) []jumped {

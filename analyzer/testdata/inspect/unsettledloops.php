@@ -156,3 +156,46 @@ function passedOnBeyondKeysThroughout(): array
         passedOnBeyondKeys(['first' => 1, 'second' => 2, 'c' => 3, 'd' => 4, 'e' => 5, 'f' => 6, 'g' => 7, 'h' => 8, 'i' => 9, 'j' => 10, 'k' => 11, 'l' => 12]),
     ];
 }
+
+/** @return list<int|string> */
+function passedOnDeepInside(int $n): array
+{
+    $seen = [];
+    $x = $y = $z = 0;
+    for ($p = 0; $p < $n; $p++) {
+        for ($q = 0; $q < $n; $q++) {
+            for ($r = 0; $r < $n; $r++) {
+                for ($s = 0; $s < $n; $s++) {
+                    for ($t = 0; $t < $n; $t++) {
+                        for ($u = 0; $u < $n; $u++) {
+                            for ($v = 0; $v < $n; $v++) {
+                                $a = $x;
+                                $b = $c = $d = $e = $f = 0;
+                                for ($w = 0; $w < 6; $w++) {
+                                    $seen[$p] = [$a, $b, $c, $d, $e, $f];
+                                    $f = $e;
+                                    $e = $d;
+                                    $d = $c;
+                                    $c = $b;
+                                    $b = $a;
+                                }
+                                $a = $b = $c = $d = $e = $f = null;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        $x = $y;
+        $y = $z;
+        $z = 'new';
+    }
+
+    return $seen[$n - 1] ?? [];
+}
+
+/** @return list<list<int|string>> */
+function passedOnDeepInsideThroughout(): array
+{
+    return [passedOnDeepInside(1), passedOnDeepInside(4)];
+}
