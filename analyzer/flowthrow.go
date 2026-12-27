@@ -908,8 +908,7 @@ func (a *Analyzer) current() (codex.Member, bool) {
 	case a.inClosure(), a.fn.inClass && a.fn.member == (codex.Member{}):
 		return codex.Member{}, false
 	case a.fn.inClass:
-		look, ok := a.fn.class.Method(a.fn.subject.name)
-		return look.Member(), ok
+		return methodOf(a.fn.class, a.fn.subject.name)
 	}
 	return a.functionSeen(a.fn.subject.name)
 }

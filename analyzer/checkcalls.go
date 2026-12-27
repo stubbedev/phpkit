@@ -156,11 +156,18 @@ func (a *Analyzer) calledMember(e ast.Expr, s *scope) (codex.Member, bool) {
 		target, ok := a.class(c.Class(), s)
 		a.quiet--
 		if named && ok {
-			look, found := target.class.Method(name)
-			return look.Member(), found
+			return methodOf(target.class, name)
 		}
 	}
 	return codex.Member{}, false
+}
+
+func methodOf(k codex.Class, name string) (codex.Member, bool) {
+	look, ok := k.Method(name)
+	if !ok {
+		return codex.Member{}, false
+	}
+	return look.Member(), true
 }
 
 func (a *Analyzer) refersToResult(as ast.Assign, s *scope) {
