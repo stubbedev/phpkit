@@ -26,11 +26,13 @@ type switched struct {
 	settled    bool
 	exhausted  bool
 	natively   coverage
+	postponed  postponed
 }
 
 func (a *Analyzer) switchStmt(sw ast.Switch, s *scope) {
 	subject := a.evaluate(sw.Subject(), s)
 	matched := switched{subject: sw.Subject(), remaining: subject.each(a.namingFinals), seen: len(a.typeBuf), last: lastCase(sw.Cases()), conditions: subject.typ.Kind() == types.KindTrue}
+	matched.postponed = postponed{possible: !matched.conditions && (a.narrowable(assigned(sw.Subject())) || !a.dynamic(sw.Subject())), from: len(a.postponed)}
 	defer func() { a.typeBuf = a.typeBuf[:matched.seen] }()
 	a.exits = append(a.exits, exit{})
 	rest := a.clone(s)
@@ -43,6 +45,7 @@ func (a *Analyzer) switchStmt(sw ast.Switch, s *scope) {
 		a.block(c.Stmts(), branch)
 		a.replace(after, branch)
 	}
+	a.takePostponedCases(&matched, rest)
 	switch {
 	case !matched.exhausted:
 		a.absorb(after, rest)
@@ -72,23 +75,39 @@ func lastCase(cases ast.Nodes[ast.Case]) ast.NodeID {
 }
 
 func (a *Analyzer) caseBranch(m *switched, c ast.Case, subject types.Type, rest *scope) *scope {
+	later := !c.Cond().IsNil() && m.postponed.possible && constantCase(c.Cond())
+	if !later {
+		a.takePostponedCases(m, rest)
+	}
 	if c.Cond().IsNil() {
 		m.exhausted, m.natively.exhausted = true, true
 		return a.clone(rest)
 	}
 	value := a.evaluate(c.Cond(), rest)
+	if later = later && a.postponeCase(m, value); !later {
+		a.takePostponedCases(m, rest)
+	}
 	a.caseMatches(a.keyRead(m.subject, documented(subject), rest).typ, value.typ, c.Span())
 	a.needsPlain(subject)
 	a.needsPlain(value.typ)
 	a.implicitlyRan(rest, m.subject.Node())
-	truth := a.caseTruth(m, c.Cond(), value, rest)
-	a.checkCase(m, c, subject, value, truth)
+	truth := undecidable
+	if later {
+		a.typeBuf = append(a.typeBuf, value.typ)
+	} else {
+		truth = a.caseTruth(m, c.Cond(), value, rest)
+		a.checkCase(m, c, subject, value, truth)
+	}
 	branch := a.clone(rest)
 	switch {
 	case m.conditions:
 		a.narrow(c.Cond(), branch, true)
 		a.narrow(c.Cond(), rest, false)
 	case !caseLiteral(value.typ):
+	case later:
+		if a.narrowable(assigned(m.subject)) {
+			a.refineCase(m.subject, m.remaining.each(func(types.Type) types.Type { return value.typ }), branch)
+		}
 	case a.narrowable(assigned(m.subject)):
 		a.narrowCase(m, value.typ, branch, rest)
 	case !a.dynamic(m.subject) && !a.dynamic(c.Cond()):

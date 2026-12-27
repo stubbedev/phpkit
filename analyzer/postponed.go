@@ -108,24 +108,41 @@ func (a *Analyzer) truthyValuesOf(atom types.Type) int {
 // postpone tells whether the value need not be taken out of the subject before
 // the next arm.
 func (a *Analyzer) postpone(m *matching, v valued) bool {
-	p := &m.postponed
-	if !v.certain() || !truthyConstant(v.typ) || a.learnsNoClass(m.subject, v.typ) {
-		return false
-	}
+	return v.certain() && truthyConstant(v.typ) && !a.learnsNoClass(m.subject, v.typ) && a.postponeValue(&m.postponed, m.remaining, v.typ)
+}
+
+// postponeValue postpones a truthy value unless it is repeated or too few others may
+// be left of what remained when none was postponed.
+func (a *Analyzer) postponeValue(p *postponed, remaining valued, value types.Type) bool {
 	if len(a.postponed) == p.from {
-		p.left = a.valuesLeft(m.remaining)
+		p.left = a.valuesLeft(remaining)
 	}
 	if p.left-(len(a.postponed)-p.from) < 2 {
 		return false
 	}
-	key := a.postponedKey(p, v.typ)
+	key := a.postponedKey(p, value)
 	if _, repeated := a.postponedIn[key]; repeated {
 		return false
 	}
 	a.postponedIn[key] = struct{}{}
-	a.postponed = append(a.postponed, v.typ)
+	a.postponed = append(a.postponed, value)
 	return true
 }
+
+// postponeCase tells whether the case of an enum need not be taken out of the subject
+// of a switch before the next case. It is one of the cases that are left of the subject,
+// so that it can match and is all that the subject holds then.
+func (a *Analyzer) postponeCase(m *switched, v valued) bool {
+	return v.certain() && v.typ.Kind() == types.KindEnumCase && a.leavesCase(m, m.remaining.typ, v.typ) &&
+		(m.remaining.certain() || a.leavesCase(m, m.remaining.native, v.typ)) && a.postponeValue(&m.postponed, m.remaining, v.typ)
+}
+
+func (a *Analyzer) leavesCase(m *switched, remaining, value types.Type) bool {
+	known := len(a.postponed) > m.postponed.from
+	return remaining.HasAtom(value) && (known || a.allOf(remaining, caseOrNull))
+}
+
+func caseOrNull(t types.Type) bool { return t.Kind() == types.KindEnumCase || isNull(t) }
 
 // learnsNoClass tells whether the arm of a class learns nothing of the object
 // but what the arms before it left.
@@ -173,6 +190,20 @@ func (a *Analyzer) takePostponed(m *matching, rest *scope) {
 	removed := a.arena.UnionExactly(values...)
 	a.dropPostponed(&m.postponed)
 	m.remaining = m.remaining.with(certain(removed), a.leftOf)
+}
+
+// takePostponedCases takes the postponed cases out of the subject of a switch.
+func (a *Analyzer) takePostponedCases(m *switched, rest *scope) {
+	values := a.postponed[m.postponed.from:]
+	if len(values) == 0 {
+		return
+	}
+	removed := a.arena.UnionExactly(values...)
+	a.dropPostponed(&m.postponed)
+	m.remaining = m.remaining.each(func(t types.Type) types.Type { return a.check.Subtract(a.arena, t, removed, &a.cases) })
+	if a.narrowable(assigned(m.subject)) {
+		a.refineCase(m.subject, m.remaining, rest)
+	}
 }
 
 // refinePostponed takes out of the subject, or out of the object whose class it

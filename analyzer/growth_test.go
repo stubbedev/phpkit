@@ -597,6 +597,7 @@ func bodyFile(t *testing.T, source string) (*analyzer.Analyzer, analyzer.Input) 
 	cfg := analyzer.Configure(analyzer.MaxLevel)
 	cfg.EnablePsalmRules()
 	cfg.EnableProofRules()
+	cfg.Features |= analyzer.FeatureCheckSwitchCases
 	return growingWith(t, cfg, source, token.TextNone)
 }
 

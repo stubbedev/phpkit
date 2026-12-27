@@ -60,6 +60,9 @@ func (t Type) sharingBetween(from, past int, x Type) (int, bool) {
 // for, so that comparing the two costs less than remembering how it came out.
 func (t Type) Searched() bool { return searchedKinds.has(t.Kind()) }
 
+// HasAtom tells whether a type is the atom or a union with it.
+func (t Type) HasAtom(atom Type) bool { return !t.IsNil() && holdsAtom(t, atom) }
+
 func holdsAtom(t, atom Type) bool {
 	_, held := sort.Find(t.NumAtoms(), func(i int) int { return Compare(atom, t.Atom(i)) })
 	return held

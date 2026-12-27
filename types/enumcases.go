@@ -5,6 +5,8 @@ import (
 	"strings"
 )
 
+var casesOrNull = kinds(KindEnumCase, KindNull)
+
 func sameCase(x, y Type) bool {
 	return x.Name() == y.Name() && strings.EqualFold(x.Class(), y.Class())
 }
@@ -31,6 +33,11 @@ func (w *caseWalk) reaches(x Type) bool {
 // cases of the same enum, and null, which comes after all cases.
 func casesOfOneEnum(x, y Type) bool {
 	return x.a == y.a && (x.IsUnion() || y.IsUnion()) && startsWithCase(x) && x.a.holdCasesLike(x, x, y)
+}
+
+// hasCase tells whether a union holds nothing but cases, and null, of which t is one.
+func hasCase(union, t Type) bool {
+	return union.a == t.a && t.Kind() == KindEnumCase && union.IsUnion() && !union.Benevolent() && onlyOf(union, casesOrNull) && holdsAtom(union, t)
 }
 
 func startsWithCase(t Type) bool { return t.Atom(0).n().kind == KindEnumCase }

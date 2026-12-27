@@ -63,6 +63,8 @@ Box<Child> Box Box<Child>
 Box|null Box<Child> Box<Child>
 Suit Suit::Hearts Suit::Hearts
 Suit::Hearts Suit::Spades never
+Suit::Hearts|Suit::Spades|null Suit::Spades Suit::Spades
+Suit::Hearts|null Suit::Spades never
 T int T&int
 "array{a: int}|null" "array{a: string}|null" null
 "iterable<int, string>" "Traversable<int, string|int>" "Traversable<int, string>"

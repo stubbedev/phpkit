@@ -208,6 +208,8 @@ func (c *Checker) intersect(dst *Arena, x, y Type) Type {
 		return dst.Import(y)
 	case y.IsNil(), x.NumAtoms() > 1 && Equal(x, y):
 		return dst.Import(x)
+	case x.a == dst && hasCase(x, y):
+		return y
 	case x.a == dst && casesOfOneEnum(x, y):
 		return dst.sharedCases(x, y)
 	}

@@ -30,7 +30,7 @@ func armsRead(t *testing.T, source, before string) []string {
 	for id := range in.Tree.NumNodes() {
 		n := in.Tree.Node(ast.NodeID(id))
 		if n.Kind() == ast.KindVariable && n.Span().Text(in.Src) != sameName || n.Kind() == ast.KindMatch {
-			read = append(read, result.TypeOf(n.ID()).String())
+			read = append(read, result.TypeOf(n.ID()).String(), result.NativeTypeOf(n.ID()).String())
 		}
 	}
 	for _, issue := range result.Issues() {
