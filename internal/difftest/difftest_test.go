@@ -18,6 +18,7 @@ import (
 
 const (
 	reportsEnvVar          = "DIFFTEST_REPORTS"
+	inferEnvVar            = "DIFFTEST_INFER"
 	sampleDir              = "testdata/sample"
 	sampleReport           = "testdata/sample.json"
 	sampleGolden           = "testdata/sample.txt"
@@ -160,13 +161,16 @@ func TestRuns(t *testing.T) {
 	}
 }
 
+// The thresholds are of what is found without inference. With inferEnvVar set the test tells
+// only what inference finds and leaves out beside the tools.
 func TestReports(t *testing.T) {
 	reports := os.Getenv(reportsEnvVar)
 	if reports == token.TextNone {
 		t.Skip(msgNoReport)
 	}
 	root := phpref.CorpusDir()
-	cb, files := codextest.Composer(t, root).Load(t, corpusPHP, strings.Fields(readFile(t, pathsFile)))
+	b, files := codextest.Composer(t, root).Build(t, corpusPHP, strings.Fields(readFile(t, pathsFile)))
+	cb, infers := b.Codebase, os.Getenv(inferEnvVar) != token.TextNone
 	isAnalysed := analysed(t, files)
 	verified, refuted := readVerified(t), readRefuted(t)
 	runs := readRuns(t)
@@ -189,7 +193,12 @@ func TestReports(t *testing.T) {
 			for i, by := range confirmers[run.Name] {
 				confirming[i] = difftest.Reference{Tool: by.Tool, Findings: findings[by.Name]}
 			}
-			issues := difftest.Analyze(cb, configureRun(t, run, files), files)
+			cfg := configureRun(t, run, files)
+			if infers {
+				cfg.Features |= analyzer.FeatureInferUndeclared
+				cfg.Load = b.Loader(files)
+			}
+			issues := difftest.Analyze(cb, cfg, files)
 			for i := range issues {
 				issues[i].Path = relative(t, root, issues[i].Path)
 			}
@@ -203,6 +212,9 @@ func TestReports(t *testing.T) {
 			t.Logf(msgUnexpected, len(result.Unexpected), run.Tool, min(listLimit, len(result.Unexpected)), difftest.FormatIssues(result.Unexpected, listLimit))
 			t.Logf(msgMissed, len(result.Missed), run.Tool, min(listLimit, len(result.Missed)), difftest.FormatFindings(result.Missed, listLimit))
 			t.Logf(msgUnmapped, run.Tool, difftest.FormatUnmapped(result.Unmapped))
+			if infers {
+				return
+			}
 			thresholds := readThresholds(t, run)
 			if golden.Updating() {
 				golden.Check(t, thresholdsFile(run), difftest.FormatThresholds(metrics, thresholdMargin, thresholds))
