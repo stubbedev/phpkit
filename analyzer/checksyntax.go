@@ -43,6 +43,7 @@ const (
 	msgDeclareValue      = "%s must be declared with a literal, not %s"
 	msgUnsetReadonly     = "readonly property %s::$%s cannot be unset"
 	msgUnsetHooked       = "property %s::$%s has hooks and cannot be unset"
+	msgUnsetHidden       = "property %s::$%s is %s for writes, so it cannot be unset here"
 	msgUnsetMayHook      = "property %s::$%s cannot be unset, because a child class may give it hooks"
 	msgPrivateStatic     = "%s %s::%s is private, so static:: may not reach it"
 	msgStaticAccess      = "property %s::$%s is not static, but is accessed statically"
@@ -284,6 +285,8 @@ func (a *Analyzer) constantOperand(e ast.Expr) types.Type {
 	return types.Type{}
 }
 
+var unsetCodes = codes(InvalidUnset, RefusedByPHP)
+
 func (a *Analyzer) unsetProperty(e ast.Expr, s *scope) {
 	p, ok := ast.As[ast.PropertyFetch](e)
 	if !ok {
@@ -293,7 +296,7 @@ func (a *Analyzer) unsetProperty(e ast.Expr, s *scope) {
 		a.dynamicName(p.Name(), accessedProperty, s)
 		return
 	}
-	if !a.enabled.has(InvalidUnset) {
+	if !a.reports(unsetCodes) {
 		return
 	}
 	fetched, ok := a.fetchedInstanceProperty(e, s)
@@ -307,9 +310,10 @@ func (a *Analyzer) unsetProperty(e ast.Expr, s *scope) {
 		a.breach(InvalidUnset, p.Span(), msgUnsetReadonly, owner.Name(), look.Name())
 	case m.Body()&codex.HookedProperty != 0:
 		a.breach(InvalidUnset, p.Span(), msgUnsetHooked, owner.Name(), look.Name())
-	case fetched.receiver.Instance() && strings.EqualFold(fetched.receiver.Class(), owner.Name()):
-	case a.supports(token.PHP84, s) && look.Visibility() != symbols.Private && !implicitlyFinal(m) && !declaredFinal(owner):
+	case (!fetched.receiver.Instance() || !strings.EqualFold(fetched.receiver.Class(), owner.Name())) && a.supports(token.PHP84, s) && look.Visibility() != symbols.Private && !implicitlyFinal(m) && !declaredFinal(owner):
 		a.breach(InvalidUnset, p.Span(), msgUnsetMayHook, owner.Name(), look.Name())
+	case a.cb.Version() >= token.PHP84 && a.hiddenForWrites(fetched.class, look):
+		a.breach(RefusedByPHP, p.Span(), msgUnsetHidden, owner.Name(), look.Name(), m.SetVisibility())
 	}
 }
 

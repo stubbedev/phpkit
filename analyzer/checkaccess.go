@@ -116,6 +116,11 @@ func (a *Analyzer) propertyRead(k codex.Class, look codex.Lookup, at ast.Span) {
 	}
 }
 
+func (a *Analyzer) hiddenForWrites(k codex.Class, look codex.Lookup) bool {
+	q := propertyQuery(k, look)
+	return a.visible(q, look.Visibility()) && !a.visible(q, look.Member().SetVisibility())
+}
+
 func (a *Analyzer) propertyWritable(k codex.Class, look codex.Lookup, at ast.Span) bool {
 	v := look.Visibility()
 	if a.cb.Version() >= token.PHP84 {

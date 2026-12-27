@@ -406,6 +406,7 @@ const (
 	NonVariableReferenceAssignment
 	InvalidEval
 	LaterDeprecated
+	RefusedByPHP
 	numCodes
 )
 
@@ -793,6 +794,7 @@ const (
 	codeUnprovenWrite                          = "unproven-write"
 	codeUnprovenOperand                        = "unproven-operand"
 	codeSpentValue                             = "spent-value"
+	codeRefusedByPHP                           = "refused-by-php"
 	codeKeptReference                          = "kept-reference"
 	codeNonPublicMagicMethod                   = "non-public-magic-method"
 	codeInvalidNativeType                      = "invalid-native-type"
@@ -1154,6 +1156,7 @@ const (
 	psalmUnprovenWrite                          = ""
 	psalmUnprovenOperand                        = ""
 	psalmSpentValue                             = ""
+	psalmRefusedByPHP                           = ""
 	psalmKeptReference                          = ""
 	psalmNonPublicMagicMethod                   = ""
 	psalmInvalidNativeType                      = ""
@@ -1791,6 +1794,7 @@ var codeTable = [MaxCodes]codeInfo{
 	UnprovenWrite:                          {codeUnprovenWrite, psalmUnprovenWrite, proofRules, shapeFormatted, msgSpecific},
 	UnprovenOperand:                        {codeUnprovenOperand, psalmUnprovenOperand, proofRules, shapeFormatted, msgSpecific},
 	SpentValue:                             {codeSpentValue, psalmSpentValue, proofRules, shapeFormatted, msgSpecific},
+	RefusedByPHP:                           {codeRefusedByPHP, psalmRefusedByPHP, proofRules, shapeFormatted, msgSpecific},
 	KeptReference:                          {codeKeptReference, psalmKeptReference, proofRules, shapeFormatted, msgSpecific},
 	NonPublicMagicMethod:                   {codeNonPublicMagicMethod, psalmNonPublicMagicMethod, 0, shapeMember, msgNonPublicMagicMethod},
 	InvalidNativeType:                      {codeInvalidNativeType, psalmInvalidNativeType, 0, shapeFormatted, msgSpecific},
