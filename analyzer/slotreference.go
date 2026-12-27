@@ -13,6 +13,7 @@ import (
 
 const (
 	slotDepthLimit = 3
+	sharingSlots   = 2
 	sharedCellKey  = "\\cell\\"
 )
 
@@ -174,6 +175,73 @@ func (s *scope) detach(name string) {
 		s.vars.edit(i).alias = 0
 	}
 	s.letGo(name)
+}
+
+// keepShared keeps what several slots may still share by a reference that a variable is
+// about to leave, like an array and a copy of it. Slots that it refers to only perhaps are
+// taken for one or the other.
+func (a *Analyzer) keepShared(name string, at ast.Span, s *scope) {
+	number := s.vars.names.find(name)
+	if s.references.variable(number) == nil {
+		return
+	}
+	var shared []slotReference
+	certain := false
+	for _, r := range s.references.named(number) {
+		shared, certain = append(shared, *r), certain || !r.maybe
+	}
+	held, ok := s.get(name)
+	if !ok || !certain || len(shared) < sharingSlots {
+		return
+	}
+	cell := sharedCellAt(at)
+	s.detach(cell)
+	s.assignCell(cell, held.valued)
+	for _, r := range shared {
+		if len(r.keys) == slotDepthLimit {
+			s.doubtHeld(r.base())
+			a.flow.doubts = true
+			continue
+		}
+		r.name, r.maybe, r.path = cell, true, token.TextNone
+		a.register(r, s)
+	}
+}
+
+// captureShared doubts what an array that a closure captures by value shares with the code
+// around it: PHP keeps the references in it, so each may write to what the other one reads.
+// It tells whether the closure does.
+func (a *Analyzer) captureShared(array string, body ast.Node, inner, s *scope) (writes bool) {
+	inner.doubtHeld(array)
+	a.flow.doubts = true
+	if writes = writesItemOf(body, array, a.src.Text); writes {
+		s.doubt(array)
+	}
+	return writes
+}
+
+func (s *scope) sharesItems(array string) bool {
+	if s.references.live() == 0 {
+		return false
+	}
+	for _, r := range s.references.within(s.vars.names.find(array)) {
+		if len(r.keys) > 0 {
+			return true
+		}
+	}
+	return false
+}
+
+func writesItemOf(body ast.Node, array, src string) bool {
+	writes := false
+	ast.Walk(body, func(n ast.Node) bool {
+		codex.WriteTargets(n, func(target ast.Expr) {
+			v, ok := dimRoot(target)
+			writes = writes || ok && target.Kind() == ast.KindArrayDimFetch && ast.VariableName(src, v) == array
+		})
+		return !writes
+	})
+	return writes
 }
 
 func (s *scope) replaceSlots(variable string) {
@@ -1084,7 +1152,7 @@ func (a *Analyzer) referTo(source ast.Expr, at slotReference, s *scope) {
 		a.register(at, s)
 		return
 	}
-	cell := sharedCellKey + strconv.FormatUint(uint64(source.Span().Start), decimalBase)
+	cell := sharedCellAt(source.Span())
 	at = at.settled(a.arena.Int())
 	slots := a.referencedSlots(cell, source, s)
 	if len(slots) == 0 {
@@ -1098,6 +1166,10 @@ func (a *Analyzer) referTo(source ast.Expr, at slotReference, s *scope) {
 	a.fill(at, held.valued, s)
 	at.name = cell
 	a.register(at, s)
+}
+
+func sharedCellAt(at ast.Span) string {
+	return sharedCellKey + strconv.FormatUint(uint64(at.Start), decimalBase)
 }
 
 func isSharedCellKey(name string) bool { return strings.HasPrefix(name, sharedCellKey) }

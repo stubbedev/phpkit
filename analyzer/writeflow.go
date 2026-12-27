@@ -388,6 +388,11 @@ func (w *writeFlow) head(h bodyHead) {
 			w.write(use.Var().Expr(), writeUntold)
 		}
 	}
+	for _, array := range h.shared {
+		if name, ok := w.index[array]; ok {
+			w.names[name].refers = true
+		}
+	}
 }
 
 func (w *writeFlow) block(b ast.Block) {

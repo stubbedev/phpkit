@@ -582,6 +582,7 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 			for i := range slots {
 				slots[i].from = int32(as.Span().Start) + 1
 			}
+			a.keepShared(name, as.Span(), s)
 			s.detach(name)
 			a.staticWritten(as.Value(), s)
 		}
@@ -3363,6 +3364,8 @@ func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (valued, []v
 		inner.set(token.TextThis, certain(cl.this))
 		a.keepThis(inner, s)
 	}
+	var shared []string
+	writesShared := false
 	for _, use := range c.Uses().All() {
 		if use.ByRef() {
 			continue
@@ -3377,6 +3380,9 @@ func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (valued, []v
 				inner.bind(name, v.bound)
 			}
 			inner.copyMethodGuards(s, name, name)
+			if s.sharesItems(name) {
+				shared, writesShared = append(shared, name), a.captureShared(name, c.Body().Node(), inner, s) || writesShared
+			}
 		} else if !superglobals[name] {
 			a.report(named(UndefinedVariable, use.Var().Span(), name))
 		}
@@ -3400,7 +3406,7 @@ func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (valued, []v
 	a.reachableWritten(inner)
 	outer := a.enterLambda()
 	f := a.fn
-	f.returns, f.subject, f.closure, f.sentReturn, f.head = returns, subject{name: token.TextFunction}, true, sent, bodyHead{params: c.Params(), uses: c.Uses(), returnsRef: c.ByRef(), hinted: head.hinted, closure: c.Span(), returns: a.lambdaReturnSpan(c.ReturnType(), head, c.Span())}
+	f.returns, f.subject, f.closure, f.sentReturn, f.head = returns, subject{name: token.TextFunction}, true, sent, bodyHead{params: c.Params(), uses: c.Uses(), shared: shared, returnsRef: c.ByRef(), hinted: head.hinted, closure: c.Span(), returns: a.lambdaReturnSpan(c.ReturnType(), head, c.Span())}
 	f.templates = head.templates
 	writes, assigned := len(a.writes), len(a.assigned)
 	f.given = a.captured(c, inner)
@@ -3412,7 +3418,7 @@ func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (valued, []v
 	a.body(f, c.Body(), inner)
 	a.capturedGiven = f.given
 	purity := a.leaveLambda(outer, c.Params(), c.Body().Node())
-	if len(cl.refs) > 0 {
+	if len(cl.refs) > 0 || writesShared {
 		purity = types.Impure
 	}
 	overflows := a.flow.result.overflows.returnedAs(native, documented)
@@ -3510,6 +3516,14 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 	inner.exited, inner.watched = false, watchedCaptures{unlisted: true}
 	inner.shareReferences(nil)
 	inner.vars.drop(markedVariable, func(v *variable) bool { return isKeptKey(v.name) })
+	writesShared := false
+	if s.references.live() > 0 {
+		for _, name := range s.names() {
+			if s.sharesItems(name) {
+				writesShared = a.captureShared(name, f.Body().Node(), inner, s) || writesShared
+			}
+		}
+	}
 	inner.forgetStatics()
 	made := a.takeMade()
 	defer func() { a.made = made }()
@@ -3567,6 +3581,9 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 	a.flow.base = base
 	a.closeThrows(throws)
 	purity := a.leaveLambda(outer, f.Params(), f.Body().Node())
+	if writesShared {
+		purity = types.Impure
+	}
 	a.flow.mixedResult = a.whollyMixed(inferred)
 	if !documented {
 		a.untypedLambdaReturn(f.ReturnType(), head, a.orMixed(returns), f.Span())

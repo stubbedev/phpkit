@@ -107,6 +107,7 @@ func (n *writeNotes) leave(outer noteMarks) {
 type bodyHead struct {
 	params     ast.Nodes[ast.Param]
 	uses       ast.Nodes[ast.ClosureUse]
+	shared     []string
 	returnsRef bool
 	constructs bool
 	hinted     uint32

@@ -581,6 +581,7 @@ func (a *Analyzer) dispatch(st ast.Stmt, s *scope) {
 				name := ast.VariableName(a.src.Text, variable)
 				held, _ := s.get(name)
 				a.noteReleased(v, held.typ)
+				a.keepShared(name, v.Span(), s)
 				s.unset(name)
 				continue
 			}
