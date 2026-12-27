@@ -42,6 +42,7 @@ function otherKeys(Box $box): array
     return [$a, $b, $box->items];
 }
 
+/** @param 'a'|'z' $key */
 function anyKey(string $key): array
 {
     $items = ['a' => 1, 'b' => 2];
