@@ -24725,11 +24725,11 @@ templateinference.php:187:5 unused-pure-result calling SplQueue on its own has n
 49:30 null => null
 49:17 $this->x !== null => bool
 50:24 $this => $this(ThrowingWrites\ThrowsAtTimes)
-50:24 $this->x => null
+50:24 $this->x => int
 50:17 scope $this: $this(ThrowingWrites\ThrowsAtTimes)
-50:17 paths $this->x: null
+50:17 paths $this->x: int
 49:36 scope $this: $this(ThrowingWrites\ThrowsAtTimes)
-49:36 paths $this->x: null
+49:36 paths $this->x: int
 49:13 scope $this: $this(ThrowingWrites\ThrowsAtTimes)
 49:13 paths $this->x: null
 53:20 null => null
@@ -24780,11 +24780,11 @@ templateinference.php:187:5 unused-pure-result calling SplQueue on its own has n
 85:30 null => null
 85:17 $this->x !== null => bool
 86:24 $this => $this(ThrowingWrites\ThrowsThrough)
-86:24 $this->x => null
+86:24 $this->x => int
 86:17 scope $this: $this(ThrowingWrites\ThrowsThrough)
-86:17 paths $this->x: null
+86:17 paths $this->x: int
 85:36 scope $this: $this(ThrowingWrites\ThrowsThrough)
-85:36 paths $this->x: null
+85:36 paths $this->x: int
 85:13 scope $this: $this(ThrowingWrites\ThrowsThrough)
 85:13 paths $this->x: null
 89:20 null => null

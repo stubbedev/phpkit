@@ -279,7 +279,7 @@ func (a *Analyzer) refine(target ast.Expr, s *scope, r refinement) {
 
 func (a *Analyzer) refineHeld(target ast.Expr, s *scope, r refinement) {
 	if key, ok := a.pathOf(target); ok {
-		changed := a.refined(a.quietlyApart(target, s), r)
+		changed := a.refinedPath(target, key, s, r)
 		if a.lateClassName(target) && changed.typ.Kind() == types.KindNever {
 			return
 		}
@@ -318,6 +318,18 @@ func (a *Analyzer) refineHeld(target ast.Expr, s *scope, r refinement) {
 	}
 	s.vars.edit(i).valued = changed
 	a.settled(s, i, changed.typ)
+}
+
+// refinedPath takes a doubted value that a test contradicts for what it was doubted to be,
+// and refines what the path is declared as.
+func (a *Analyzer) refinedPath(target ast.Expr, key string, s *scope, r refinement) valued {
+	held := a.quietlyApart(target, s)
+	changed := a.refined(held, r)
+	if !held.doubted || changed != held || a.refinedType(held.typ, r).Kind() != types.KindNever || s.find(key) < 0 {
+		return changed
+	}
+	s.dropPath(key)
+	return a.refined(a.quietlyApart(target, s), r)
 }
 
 func (a *Analyzer) settled(s *scope, at int, t types.Type) {
