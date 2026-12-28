@@ -2084,7 +2084,6 @@ sharedresources.php:98:9 impossible-condition is_resource($b) is always false
 sharedresources.php:160:10 spent-value $a holds a resource that may be closed when the closure runs again
 sharedresources.php:164:5 unproven-call nothing shows that fwrite accepts these arguments
 singlerounds.php:75:9 unused-assignment value assigned to $one is never read
-singlerounds.php:133:12 possible-integer-overflow int<min, 1> - 1 can leave the integer range and become a float
 singlerounds.php:143:14 impossible-condition false is always false
 singlerounds.php:184:15 missing-throws-docblock SingleRounds\twoItems can throw Exception, which it does not declare
 singlerounds.php:194:15 missing-throws-docblock SingleRounds\twiceInOneRound can throw Exception, which it does not declare
@@ -2098,7 +2097,6 @@ singlerounds.php:250:15 missing-throws-docblock SingleRounds\countedUnknown can 
 singlerounds.php:260:11 missing-throws-docblock SingleRounds\afterCountedOnce can throw Exception, which it does not declare
 singlerounds.php:268:19 missing-throws-docblock SingleRounds\countedOnceInTwo can throw Exception, which it does not declare
 singlerounds.php:279:15 missing-throws-docblock SingleRounds\flaggedAgain can throw Exception, which it does not declare
-singlerounds.php:288:12 possible-integer-overflow int<min, 2> - 1 can leave the integer range and become a float
 singlerounds.php:289:15 missing-throws-docblock SingleRounds\countedDownFromTwo can throw Exception, which it does not declare
 singlerounds.php:298:14 impossible-condition false is always false
 singlerounds.php:299:11 missing-throws-docblock SingleRounds\afterTestedAfter can throw Exception, which it does not declare

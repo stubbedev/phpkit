@@ -7825,6 +7825,199 @@ convertedproperties.php:32:9 invalid-property-assignment-value property $truth o
 convertedproperties.php:34:9 invalid-property-assignment-value property $either of Inspect\ConvertedProperties\Text expects int|string, float given
 convertedproperties.php:38:9 invalid-property-assignment-value property $either of Inspect\ConvertedProperties\Text expects int|string, array{} given
 3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
+5:17 enforced int $i
+7:11 $i => int
+7:9 --$i => int
+7:17 0 => 0
+7:9 --$i >= 0 => bool
+8:9 $kept => int<0, max>
+8:17 $i => int<0, max>
+8:9 $kept = $i => int<0, max>
+8:9 scope $i: int<0, max>
+7:20 scope $i: int<0, max>
+10:9 $below => int<min, -1>
+10:18 $i => int<min, -1>
+10:9 $below = $i => int<min, -1>
+10:9 scope $i: int<min, -1>
+9:12 scope $i: int<min, -1>
+7:5 scope $i: int
+12:9 3 => 3
+12:15 $i => int
+12:13 ++$i => int
+12:9 3 < ++$i => bool
+13:9 $above => int<4, max>
+13:18 $i => int<4, max>
+13:9 $above = $i => int<4, max>
+13:9 scope $i: int<4, max>, $kept: int<0, max>?, $below: int<min, -1>?
+12:19 scope $i: int<4, max>, $kept: int<0, max>?, $below: int<min, -1>?
+12:5 scope $i: int, $kept: int<0, max>?, $below: int<min, -1>?
+17:16 enforced int $i
+19:9 $i => int
+19:9 $i-- => int
+19:16 0 => 0
+19:9 $i-- > 0 => bool
+20:9 $kept => int<0, max>
+20:17 $i => int<0, max>
+20:9 $kept = $i => int<0, max>
+20:9 scope $i: int<0, max>
+19:19 scope $i: int<0, max>
+22:9 $below => int<min, -1>
+22:18 $i => int<min, -1>
+22:9 $below = $i => int<min, -1>
+22:9 scope $i: int<min, -1>
+21:12 scope $i: int<min, -1>
+19:5 scope $i: int
+24:9 $i => int
+24:9 $i++ => int
+24:16 10 => 10
+24:9 $i++ < 10 => bool
+25:9 $most => int<min, 10>
+25:17 $i => int<min, 10>
+25:9 $most = $i => int<min, 10>
+25:9 scope $i: int<min, 10>, $kept: int<0, max>?, $below: int<min, -1>?
+24:20 scope $i: int<min, 10>, $kept: int<0, max>?, $below: int<min, -1>?
+24:5 scope $i: int, $kept: int<0, max>?, $below: int<min, -1>?
+32:5 $i => int<0, max>
+32:16 $all => list<int>
+32:10 count($all) => int<0, max>
+32:5 $i = count($all) => int<0, max>
+32:5 scope $all: list<int>
+33:12 $i => int<0, max>
+33:12 $i-- => int<0, max>
+34:9 $index => int<0, max>
+34:18 $i => int<0, max>
+34:9 $index = $i => int<0, max>
+34:9 scope $all: list<int>, $i: int<0, max>, $index: int<0, max>?
+33:18 scope $all: list<int>, $i: int<0, max>, $index: int<0, max>?
+33:5 scope $all: list<int>, $i: int<0, max>
+36:5 $left => -1
+36:13 $i => -1
+36:5 $left = $i => -1
+36:5 scope $all: list<int>, $i: -1, $index: int<0, max>?
+40:26 enforced int $j
+40:34 enforced int $k
+40:42 enforced int $l
+42:11 $i => int<1, max>
+42:9 --$i => int<0, max>
+43:9 $more => int<1, max>
+43:17 $i => int<1, max>
+43:9 $more = $i => int<1, max>
+43:9 scope $i: int<1, max>, $j: int, $k: int, $l: int
+42:15 scope $i: int<1, max>, $j: int, $k: int, $l: int
+45:9 $none => 0
+45:17 $i => 0
+45:9 $none = $i => 0
+45:9 scope $i: 0, $j: int, $k: int, $l: int
+44:12 scope $i: 0, $j: int, $k: int, $l: int
+42:5 scope $i: int<1, max>, $j: int, $k: int, $l: int
+47:9 $j => int
+47:9 $j-- => int
+47:16 0 => 0
+47:9 $j-- > 0 => bool
+47:22 $j => -5
+47:28 5 => 5
+47:27 -5 => -5
+47:22 $j = -5 => -5
+47:9 $j-- > 0 && ($j = -5) => bool
+48:9 $written => -5
+48:20 $j => -5
+48:9 $written = $j => -5
+48:9 scope $i: int<0, max>, $j: -5, $k: int, $l: int, $more: int<1, max>?, $none: 0?
+47:32 scope $i: int<0, max>, $j: -5, $k: int, $l: int, $more: int<1, max>?, $none: 0?
+47:5 scope $i: int<0, max>, $j: int, $k: int, $l: int, $more: int<1, max>?, $none: 0?
+50:9 $k => int
+50:9 $k-- => int
+50:16 0 => 0
+50:9 $k-- > 0 => bool
+50:21 $k => int<0, max>
+50:21 $k-- => int<0, max>
+50:28 0 => 0
+50:21 $k-- > 0 => bool
+50:9 $k-- > 0 && $k-- > 0 => bool
+51:9 $twice => int<0, max>
+51:18 $k => int<0, max>
+51:9 $twice = $k => int<0, max>
+51:9 scope $i: int<0, max>, $j: int<min, -1>, $k: int<0, max>, $l: int, $more: int<1, max>?, $none: 0?, $written: -5?
+50:31 scope $i: int<0, max>, $j: int<min, -1>, $k: int<0, max>, $l: int, $more: int<1, max>?, $none: 0?, $written: -5?
+50:5 scope $i: int<0, max>, $j: int<min, -1>, $k: int, $l: int, $more: int<1, max>?, $none: 0?, $written: -5?
+53:9 $l => int
+53:9 $l-- => int
+53:16 0 => 0
+53:9 $l-- > 0 => bool
+53:21 $l => int<min, -1>
+53:27 5 => 5
+53:26 -5 => -5
+53:21 $l < -5 => bool
+53:9 $l-- > 0 || $l < -5 => bool
+54:9 $either => int<min, -6>|int<0, max>
+54:19 $l => int<min, -6>|int<0, max>
+54:9 $either = $l => int<min, -6>|int<0, max>
+54:9 scope $i: int<0, max>, $j: int<min, -1>, $k: int, $l: int<min, -6>|int<0, max>, $more: int<1, max>?, $none: 0?, $written: -5?, $twice: int<0, max>?
+53:30 scope $i: int<0, max>, $j: int<min, -1>, $k: int, $l: int<min, -6>|int<0, max>, $more: int<1, max>?, $none: 0?, $written: -5?, $twice: int<0, max>?
+56:9 $neither => int<-5, -1>
+56:20 $l => int<-5, -1>
+56:9 $neither = $l => int<-5, -1>
+56:9 scope $i: int<0, max>, $j: int<min, -1>, $k: int, $l: int<-5, -1>, $more: int<1, max>?, $none: 0?, $written: -5?, $twice: int<0, max>?
+55:12 scope $i: int<0, max>, $j: int<min, -1>, $k: int, $l: int<-5, -1>, $more: int<1, max>?, $none: 0?, $written: -5?, $twice: int<0, max>?
+53:5 scope $i: int<0, max>, $j: int<min, -1>, $k: int, $l: int, $more: int<1, max>?, $none: 0?, $written: -5?, $twice: int<0, max>?
+60:16 enforced float $f
+60:26 enforced ?int $n
+60:35 enforced string $s
+62:9 $f => float
+62:9 $f-- => float
+62:16 0 => 0
+62:9 $f-- > 0 => bool
+63:9 $float => float
+63:18 $f => float
+63:9 $float = $f => float
+63:9 scope $f: float, $n: int|null, $s: string
+62:19 scope $f: float, $n: int|null, $s: string
+62:5 scope $f: float, $n: int|null, $s: string
+65:9 $n => int|null
+65:9 $n-- => int|null
+65:16 0 => 0
+65:9 $n-- > 0 => bool
+66:9 $null => int
+66:17 $n => int
+66:9 $null = $n => int
+66:9 scope $f: float, $n: int, $s: string, $float: float?
+65:19 scope $f: float, $n: int, $s: string, $float: float?
+65:5 scope $f: float, $n: int|null, $s: string, $float: float?
+68:9 $s => string
+68:9 $s++ => string
+68:16 0 => 0
+68:9 $s++ > 0 => bool
+69:9 $text => __benevolent<float|int|string>
+69:17 $s => __benevolent<float|int|string>
+69:9 $text = $s => __benevolent<float|int|string>
+69:9 scope $f: float, $n: int, $s: __benevolent<float|int|string>, $float: float?, $null: int?
+68:19 scope $f: float, $n: int, $s: __benevolent<float|int|string>, $float: float?, $null: int?
+68:5 scope $f: float, $n: int, $s: string, $float: float?, $null: int?
+countedsteps.php:8:9 unread-variable variable $kept is never read
+countedsteps.php:10:9 unread-variable variable $below is never read
+countedsteps.php:13:9 unread-variable variable $above is never read
+countedsteps.php:5:1 void-without-effects App\CountedSteps\before returns nothing and has no effects
+countedsteps.php:20:9 unread-variable variable $kept is never read
+countedsteps.php:22:9 unread-variable variable $below is never read
+countedsteps.php:25:9 unread-variable variable $most is never read
+countedsteps.php:17:1 void-without-effects App\CountedSteps\after returns nothing and has no effects
+countedsteps.php:34:9 unread-variable variable $index is never read
+countedsteps.php:36:5 unread-variable variable $left is never read
+countedsteps.php:47:22 redundant-condition $j = -5 is always true
+countedsteps.php:43:9 unread-variable variable $more is never read
+countedsteps.php:45:9 unread-variable variable $none is never read
+countedsteps.php:48:9 unread-variable variable $written is never read
+countedsteps.php:51:9 unread-variable variable $twice is never read
+countedsteps.php:54:9 unread-variable variable $either is never read
+countedsteps.php:56:9 unread-variable variable $neither is never read
+countedsteps.php:40:1 void-without-effects App\CountedSteps\decided returns nothing and has no effects
+countedsteps.php:65:9 invalid-step-operand -- on int|null
+countedsteps.php:68:9 invalid-step-operand ++ on string
+countedsteps.php:63:9 unread-variable variable $float is never read
+countedsteps.php:66:9 unread-variable variable $null is never read
+countedsteps.php:69:9 unread-variable variable $text is never read
+countedsteps.php:60:1 void-without-effects App\CountedSteps\other returns nothing and has no effects
+3:1 scope $argv: non-empty-list<string>, $argc: int<1, max>
 11:5 $some => int
 11:14 $items => non-empty-array<'a'|'b', int>
 11:21 $key => 'a'|'z'
@@ -17386,15 +17579,15 @@ literalcalls.php:244:30 invalid-argument argument $times of str_repeat expects i
 12:9 $counts['a'] => int<0, max>
 12:9 offset exists $counts['a']
 12:9 $counts['a']++ => int<0, max>
-12:9 scope $counts: array{a: int<0, max>, b: int}, $steps: int
-11:26 scope $counts: array{a: int<0, max>, b: int}, $steps: int
+12:9 scope $counts: array{a: int<0, max>, b: int}, $steps: int<0, max>
+11:26 scope $counts: array{a: int<0, max>, b: int}, $steps: int<0, max>
 11:5 scope $counts: array{a: int<0, 1>, b: int}, $steps: int
 15:28 $counts => array{a: int<0, max>, b: int}
 15:13 array_key_last($counts) => 'a'|'b'
 15:49 $counts => array{a: int<0, max>, b: int}
 15:38 array_keys($counts) => array{'a'|'b', 'a'|'b'}
 15:12 [array_key_last($counts), array_keys($counts)] => array{'a'|'b', array{'a'|'b', 'a'|'b'}}
-15:5 scope $counts: array{a: int<0, max>, b: int}, $steps: int
+15:5 scope $counts: array{a: int<0, max>, b: int}, $steps: int<min, -1>
 21:25 'b' => 'b'
 21:32 0 => 0
 21:35 'a' => 'a'
@@ -17434,15 +17627,15 @@ literalcalls.php:244:30 invalid-argument argument $times of str_repeat expects i
 33:9 $picked['a'] => int<0, max>
 33:9 offset exists $picked['a']
 33:9 $picked['a']++ => int<0, max>
-33:9 scope $first: bool, $steps: int, $picked: array{b: 0, a: int<0, max>}
-32:26 scope $first: bool, $steps: int, $picked: array{b: 0, a: int<0, max>}
+33:9 scope $first: bool, $steps: int<0, max>, $picked: array{b: 0, a: int<0, max>}
+32:26 scope $first: bool, $steps: int<0, max>, $picked: array{b: 0, a: int<0, max>}
 32:5 scope $first: bool, $steps: int, $picked: array{b: 0, a: 0}
 36:28 $picked => array{b: 0, a: int<0, max>}
 36:13 array_key_last($picked) => 'a'|'b'
 36:49 $picked => array{b: 0, a: int<0, max>}
 36:38 array_keys($picked) => array{'a'|'b', 'a'|'b'}
 36:12 [array_key_last($picked), array_keys($picked)] => array{'a'|'b', array{'a'|'b', 'a'|'b'}}
-36:5 scope $first: bool, $steps: int, $picked: array{b: 0, a: int<0, max>}
+36:5 scope $first: bool, $steps: int<min, -1>, $picked: array{b: 0, a: int<0, max>}
 42:24 true => true
 42:30 3 => 3
 42:13 lastPicked(true, 3) => array{int|string, list<int|string>}
@@ -23241,22 +23434,22 @@ sealed.php:26:1 void-without-effects Inspect\Sealed\split returns nothing and ha
 192:9 $ctx => Setters\Context
 192:9 $ctx->strategy => Setters\Strategy|null
 192:9 enforced $ctx->strategy
-192:9 scope $ctx: Setters\Context, $times: int
+192:9 scope $ctx: Setters\Context, $times: int<0, max>
 192:9 paths $ctx->strategy: Setters\Fast|Setters\Slow
 193:9 $ctx => Setters\Context
 193:31 new Slow() => Setters\Slow
 193:9 $ctx->replaceStrategy(new Slow()) => bool
 193:9 enforced $ctx->replaceStrategy(new Slow())
-193:9 scope $ctx: Setters\Context, $times: int
+193:9 scope $ctx: Setters\Context, $times: int<0, max>
 193:9 paths $ctx->strategy: Setters\Fast|Setters\Slow
-191:26 scope $ctx: Setters\Context, $times: int
+191:26 scope $ctx: Setters\Context, $times: int<0, max>
 191:26 paths $ctx->strategy: Setters\Fast|Setters\Slow
 191:5 scope $ctx: Setters\Context, $times: int
 191:5 paths $ctx->strategy: Setters\Fast
 195:5 $ctx => Setters\Context
 195:5 $ctx->strategy => Setters\Strategy|null
 195:5 enforced $ctx->strategy
-195:5 scope $ctx: Setters\Context, $times: int
+195:5 scope $ctx: Setters\Context, $times: int<min, -1>
 195:5 paths $ctx->strategy: Setters\Fast|Setters\Slow
 200:30 enforced int $limit
 202:9 $this => $this(Setters\Limited)
@@ -26738,7 +26931,7 @@ steps.php:48:23 unused-foreach-value foreach value $row is never read
 30:12 $i++ => int<0, max>
 30:19 3 => 3
 30:12 $i++ < 3 => bool
-30:22 scope $rows: non-empty-array<int, array{int, string}|list{0: 1, 1?: string}>, $j: int, $n: 2, $nested: 2, $built: array{a: array{1: array{r: 1}}, 1: array{q: 1}}, $deep: 2, $coalesced: 2, $numbers: array{1, '2a', 2}, $compound: 3, $found: 2, $grown: 3, $ordered: array{array{1}, array{2, 2}, 3}, $i: int<1, max>
+30:22 scope $rows: non-empty-array<int, array{int, string}|list{0: 1, 1?: string}>, $j: int, $n: 2, $nested: 2, $built: array{a: array{1: array{r: 1}}, 1: array{q: 1}}, $deep: 2, $coalesced: 2, $numbers: array{1, '2a', 2}, $compound: 3, $found: 2, $grown: 3, $ordered: array{array{1}, array{2, 2}, 3}, $i: int<1, 3>
 30:5 scope $rows: non-empty-array<int, array{int, string}|list{0: 1, 1?: string}>, $j: int, $n: 2, $nested: 2, $built: array{a: array{1: array{r: 1}}, 1: array{q: 1}}, $deep: 2, $coalesced: 2, $numbers: array{1, '2a', 2}, $compound: 3, $found: 2, $grown: 3, $ordered: array{array{1}, array{2, 2}, 3}, $i: 0
 33:13 $nested => 2
 33:22 $deep => 2
@@ -26747,9 +26940,9 @@ steps.php:48:23 unused-foreach-value foreach value $row is never read
 33:52 $found => 2
 33:60 $grown => 3
 33:68 $ordered => array{array{1}, array{2, 2}, 3}
-33:78 $i => int<2, max>
-33:12 [$nested, $deep, $coalesced, $compound, $found, $grown, $ordered, $i] => array{2, 2, 2, 3, 2, 3, array{array{1}, array{2, 2}, 3}, int<2, max>}
-33:5 scope $rows: non-empty-array<int, array{int, string}|list{0: 1, 1?: string}>, $j: int, $n: 2, $nested: 2, $built: array{a: array{1: array{r: 1}}, 1: array{q: 1}}, $deep: 2, $coalesced: 2, $numbers: array{1, '2a', 2}, $compound: 3, $found: 2, $grown: 3, $ordered: array{array{1}, array{2, 2}, 3}, $i: int<2, max>
+33:78 $i => 4
+33:12 [$nested, $deep, $coalesced, $compound, $found, $grown, $ordered, $i] => array{2, 2, 2, 3, 2, 3, array{array{1}, array{2, 2}, 3}, 4}
+33:5 scope $rows: non-empty-array<int, array{int, string}|list{0: 1, 1?: string}>, $j: int, $n: 2, $nested: 2, $built: array{a: array{1: array{r: 1}}, 1: array{q: 1}}, $deep: 2, $coalesced: 2, $numbers: array{1, '2a', 2}, $compound: 3, $found: 2, $grown: 3, $ordered: array{array{1}, array{2, 2}, 3}, $i: 4
 stepsonce.php:4:1 missing-iterable-value-type stepsOnce return type with no value type in iterable type array
 stepsonce.php:14:5 absent-coalesced-offset $built[$n++]['q'] on the left side of ?? is never set
 stepsonce.php:21:11 invalid-offset-unset offset 3 cannot be unset on array{1, '2a', 2}
@@ -29049,44 +29242,44 @@ unresolvedtemplates.php:79:25 unused-expression the result of this expression is
 10:9 $j => int|string
 10:14 $i => int|string
 10:9 $j = $i => int|string
-10:9 scope $steps: int, $j: int|string, $i: int|string, $h: int|string, $g: int|string, $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 0|'new'
+10:9 scope $steps: int<0, max>, $j: int|string, $i: int|string, $h: int|string, $g: int|string, $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 0|'new'
 11:9 $i => int|string
 11:14 $h => int|string
 11:9 $i = $h => int|string
-11:9 scope $steps: int, $j: int|string, $i: int|string, $h: int|string, $g: int|string, $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 0|'new'
+11:9 scope $steps: int<0, max>, $j: int|string, $i: int|string, $h: int|string, $g: int|string, $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 0|'new'
 12:9 $h => int|string
 12:14 $g => int|string
 12:9 $h = $g => int|string
-12:9 scope $steps: int, $j: int|string, $i: int|string, $h: int|string, $g: int|string, $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 0|'new'
+12:9 scope $steps: int<0, max>, $j: int|string, $i: int|string, $h: int|string, $g: int|string, $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 0|'new'
 13:9 $g => int|(literal-string&lowercase-string&non-falsy-string)
 13:14 $f => int|(literal-string&lowercase-string&non-falsy-string)
 13:9 $g = $f => int|(literal-string&lowercase-string&non-falsy-string)
-13:9 scope $steps: int, $j: int|string, $i: int|string, $h: int|string, $g: int|string, $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 0|'new'
+13:9 scope $steps: int<0, max>, $j: int|string, $i: int|string, $h: int|string, $g: int|string, $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 0|'new'
 14:9 $f => int|(literal-string&lowercase-string&non-falsy-string)
 14:14 $e => int|(literal-string&lowercase-string&non-falsy-string)
 14:9 $f = $e => int|(literal-string&lowercase-string&non-falsy-string)
-14:9 scope $steps: int, $j: int|string, $i: int|string, $h: int|string, $g: int|(literal-string&lowercase-string&non-falsy-string), $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 0|'new'
+14:9 scope $steps: int<0, max>, $j: int|string, $i: int|string, $h: int|string, $g: int|(literal-string&lowercase-string&non-falsy-string), $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 0|'new'
 15:9 $e => int|(literal-string&lowercase-string&non-falsy-string)
 15:14 $d => int|(literal-string&lowercase-string&non-falsy-string)
 15:9 $e = $d => int|(literal-string&lowercase-string&non-falsy-string)
-15:9 scope $steps: int, $j: int|string, $i: int|string, $h: int|string, $g: int|(literal-string&lowercase-string&non-falsy-string), $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 0|'new'
+15:9 scope $steps: int<0, max>, $j: int|string, $i: int|string, $h: int|string, $g: int|(literal-string&lowercase-string&non-falsy-string), $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 0|'new'
 16:9 $d => int|(literal-string&lowercase-string&non-falsy-string)
 16:14 $c => int|(literal-string&lowercase-string&non-falsy-string)
 16:9 $d = $c => int|(literal-string&lowercase-string&non-falsy-string)
-16:9 scope $steps: int, $j: int|string, $i: int|string, $h: int|string, $g: int|(literal-string&lowercase-string&non-falsy-string), $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 0|'new'
+16:9 scope $steps: int<0, max>, $j: int|string, $i: int|string, $h: int|string, $g: int|(literal-string&lowercase-string&non-falsy-string), $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 0|'new'
 17:9 $c => 0|'new'
 17:14 $b => 0|'new'
 17:9 $c = $b => 0|'new'
-17:9 scope $steps: int, $j: int|string, $i: int|string, $h: int|string, $g: int|(literal-string&lowercase-string&non-falsy-string), $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 0|'new'
+17:9 scope $steps: int<0, max>, $j: int|string, $i: int|string, $h: int|string, $g: int|(literal-string&lowercase-string&non-falsy-string), $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 0|'new'
 18:9 $b => 0|'new'
 18:14 $a => 0|'new'
 18:9 $b = $a => 0|'new'
-18:9 scope $steps: int, $j: int|string, $i: int|string, $h: int|string, $g: int|(literal-string&lowercase-string&non-falsy-string), $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: 0|'new', $b: 0|'new', $a: 0|'new'
+18:9 scope $steps: int<0, max>, $j: int|string, $i: int|string, $h: int|string, $g: int|(literal-string&lowercase-string&non-falsy-string), $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: 0|'new', $b: 0|'new', $a: 0|'new'
 19:9 $a => 'new'
 19:14 'new' => 'new'
 19:9 $a = 'new' => 'new'
-19:9 scope $steps: int, $j: int|string, $i: int|string, $h: int|string, $g: int|(literal-string&lowercase-string&non-falsy-string), $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: 0|'new', $b: 0|'new', $a: 0|'new'
-9:26 scope $steps: int, $j: int|string, $i: int|string, $h: int|string, $g: int|string, $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 0|'new'
+19:9 scope $steps: int<0, max>, $j: int|string, $i: int|string, $h: int|string, $g: int|(literal-string&lowercase-string&non-falsy-string), $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: 0|'new', $b: 0|'new', $a: 0|'new'
+9:26 scope $steps: int<0, max>, $j: int|string, $i: int|string, $h: int|string, $g: int|string, $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 0|'new'
 9:5 scope $steps: int, $j: 0, $i: 0, $h: 0, $g: 0, $f: 0, $e: 0, $d: 0, $c: 0, $b: 0, $a: 0
 22:13 $a => 0|'new'
 22:17 $b => 0|'new'
@@ -29099,7 +29292,7 @@ unresolvedtemplates.php:79:25 unused-expression the result of this expression is
 22:45 $i => int|string
 22:49 $j => int|string
 22:12 [$a, $b, $c, $d, $e, $f, $g, $h, $i, $j] => array{0|'new', 0|'new', int|(literal-string&lowercase-string&non-falsy-string), int|(literal-string&lowercase-string&non-falsy-string), int|(literal-string&lowercase-string&non-falsy-string), int|(literal-string&lowercase-string&non-falsy-string), int|string, int|string, int|string, int|string}
-22:5 scope $steps: int, $j: int|string, $i: int|string, $h: int|string, $g: int|string, $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 0|'new'
+22:5 scope $steps: int<min, -1>, $j: int|string, $i: int|string, $h: int|string, $g: int|string, $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 0|'new'
 28:22 0 => 0
 28:13 passedOn(0) => array{int|string, int|string, int|string, int|string, int|string, int|string, int|string, int|string, int|string, int|string}
 28:35 4 => 4
@@ -29176,8 +29369,8 @@ unresolvedtemplates.php:79:25 unused-expression the result of this expression is
 46:9 $steps-- => int
 46:20 0 => 0
 46:9 $steps-- > 0 => bool
-47:9 scope $steps: int, $j: int|string, $i: int|string, $h: int|string, $g: int|string, $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 'new'
-46:23 scope $steps: int, $j: int|string, $i: int|string, $h: int|string, $g: int|string, $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 'new'
+47:9 scope $steps: int<0, max>, $j: int|string, $i: int|string, $h: int|string, $g: int|string, $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 'new'
+46:23 scope $steps: int<0, max>, $j: int|string, $i: int|string, $h: int|string, $g: int|string, $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 'new'
 46:5 scope $steps: int, $j: int|string, $i: int|string, $h: int|string, $g: int|string, $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 'new'
 50:13 $a => 'new'
 50:17 $b => 0|'new'
@@ -29190,7 +29383,7 @@ unresolvedtemplates.php:79:25 unused-expression the result of this expression is
 50:45 $i => int|string
 50:49 $j => int|string
 50:12 [$a, $b, $c, $d, $e, $f, $g, $h, $i, $j] => array{'new', 0|'new', int|(literal-string&lowercase-string&non-falsy-string), int|(literal-string&lowercase-string&non-falsy-string), int|(literal-string&lowercase-string&non-falsy-string), int|(literal-string&lowercase-string&non-falsy-string), int|string, int|string, int|string, int|string}
-50:5 scope $steps: int, $j: int|string, $i: int|string, $h: int|string, $g: int|string, $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 'new'
+50:5 scope $steps: int<min, -1>, $j: int|string, $i: int|string, $h: int|string, $g: int|string, $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 'new'
 56:29 0 => 0
 56:13 passedOnByJumps(0) => array{int|string, int|string, int|string, int|string, int|string, int|string, int|string, int|string, int|string, int|string}
 56:49 4 => 4
@@ -29256,48 +29449,48 @@ unresolvedtemplates.php:79:25 unused-expression the result of this expression is
 77:9 $relay->typed => int|string
 77:25 $h => int|string
 77:9 $relay->typed = $h => int|string
-77:9 scope $relay: Inspect\UnsettledLoops\Relay, $refers: bool, $steps: int, $h: int|string, $g: int|string, $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 0|'new', $surely: int|string, $maybe: int|string
+77:9 scope $relay: Inspect\UnsettledLoops\Relay, $refers: bool, $steps: int<0, max>, $h: int|string, $g: int|string, $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 0|'new', $surely: int|string, $maybe: int|string
 78:9 $h => int|string
 78:14 $g => int|string
 78:9 $h = $g => int|string
-78:9 scope $relay: Inspect\UnsettledLoops\Relay, $refers: bool, $steps: int, $h: int|string, $g: int|string, $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 0|'new', $surely: int|string, $maybe: int|string
+78:9 scope $relay: Inspect\UnsettledLoops\Relay, $refers: bool, $steps: int<0, max>, $h: int|string, $g: int|string, $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 0|'new', $surely: int|string, $maybe: int|string
 78:9 paths $relay->typed: int|string
 79:9 $g => int|(literal-string&lowercase-string&non-falsy-string)
 79:14 $f => int|(literal-string&lowercase-string&non-falsy-string)
 79:9 $g = $f => int|(literal-string&lowercase-string&non-falsy-string)
-79:9 scope $relay: Inspect\UnsettledLoops\Relay, $refers: bool, $steps: int, $h: int|string, $g: int|string, $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 0|'new', $surely: int|string, $maybe: int|string
+79:9 scope $relay: Inspect\UnsettledLoops\Relay, $refers: bool, $steps: int<0, max>, $h: int|string, $g: int|string, $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 0|'new', $surely: int|string, $maybe: int|string
 79:9 paths $relay->typed: int|string
 80:9 $f => int|(literal-string&lowercase-string&non-falsy-string)
 80:14 $e => int|(literal-string&lowercase-string&non-falsy-string)
 80:9 $f = $e => int|(literal-string&lowercase-string&non-falsy-string)
-80:9 scope $relay: Inspect\UnsettledLoops\Relay, $refers: bool, $steps: int, $h: int|string, $g: int|(literal-string&lowercase-string&non-falsy-string), $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 0|'new', $surely: int|string, $maybe: int|string
+80:9 scope $relay: Inspect\UnsettledLoops\Relay, $refers: bool, $steps: int<0, max>, $h: int|string, $g: int|(literal-string&lowercase-string&non-falsy-string), $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 0|'new', $surely: int|string, $maybe: int|string
 80:9 paths $relay->typed: int|string
 81:9 $e => int|(literal-string&lowercase-string&non-falsy-string)
 81:14 $d => int|(literal-string&lowercase-string&non-falsy-string)
 81:9 $e = $d => int|(literal-string&lowercase-string&non-falsy-string)
-81:9 scope $relay: Inspect\UnsettledLoops\Relay, $refers: bool, $steps: int, $h: int|string, $g: int|(literal-string&lowercase-string&non-falsy-string), $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 0|'new', $surely: int|string, $maybe: int|string
+81:9 scope $relay: Inspect\UnsettledLoops\Relay, $refers: bool, $steps: int<0, max>, $h: int|string, $g: int|(literal-string&lowercase-string&non-falsy-string), $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 0|'new', $surely: int|string, $maybe: int|string
 81:9 paths $relay->typed: int|string
 82:9 $d => int|(literal-string&lowercase-string&non-falsy-string)
 82:14 $c => int|(literal-string&lowercase-string&non-falsy-string)
 82:9 $d = $c => int|(literal-string&lowercase-string&non-falsy-string)
-82:9 scope $relay: Inspect\UnsettledLoops\Relay, $refers: bool, $steps: int, $h: int|string, $g: int|(literal-string&lowercase-string&non-falsy-string), $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 0|'new', $surely: int|string, $maybe: int|string
+82:9 scope $relay: Inspect\UnsettledLoops\Relay, $refers: bool, $steps: int<0, max>, $h: int|string, $g: int|(literal-string&lowercase-string&non-falsy-string), $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 0|'new', $surely: int|string, $maybe: int|string
 82:9 paths $relay->typed: int|string
 83:9 $c => 0|'new'
 83:14 $b => 0|'new'
 83:9 $c = $b => 0|'new'
-83:9 scope $relay: Inspect\UnsettledLoops\Relay, $refers: bool, $steps: int, $h: int|string, $g: int|(literal-string&lowercase-string&non-falsy-string), $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 0|'new', $surely: int|string, $maybe: int|string
+83:9 scope $relay: Inspect\UnsettledLoops\Relay, $refers: bool, $steps: int<0, max>, $h: int|string, $g: int|(literal-string&lowercase-string&non-falsy-string), $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 0|'new', $surely: int|string, $maybe: int|string
 83:9 paths $relay->typed: int|string
 84:9 $b => 0|'new'
 84:14 $a => 0|'new'
 84:9 $b = $a => 0|'new'
-84:9 scope $relay: Inspect\UnsettledLoops\Relay, $refers: bool, $steps: int, $h: int|string, $g: int|(literal-string&lowercase-string&non-falsy-string), $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: 0|'new', $b: 0|'new', $a: 0|'new', $surely: int|string, $maybe: int|string
+84:9 scope $relay: Inspect\UnsettledLoops\Relay, $refers: bool, $steps: int<0, max>, $h: int|string, $g: int|(literal-string&lowercase-string&non-falsy-string), $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: 0|'new', $b: 0|'new', $a: 0|'new', $surely: int|string, $maybe: int|string
 84:9 paths $relay->typed: int|string
 85:9 $a => 'new'
 85:14 'new' => 'new'
 85:9 $a = 'new' => 'new'
-85:9 scope $relay: Inspect\UnsettledLoops\Relay, $refers: bool, $steps: int, $h: int|string, $g: int|(literal-string&lowercase-string&non-falsy-string), $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: 0|'new', $b: 0|'new', $a: 0|'new', $surely: int|string, $maybe: int|string
+85:9 scope $relay: Inspect\UnsettledLoops\Relay, $refers: bool, $steps: int<0, max>, $h: int|string, $g: int|(literal-string&lowercase-string&non-falsy-string), $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: 0|'new', $b: 0|'new', $a: 0|'new', $surely: int|string, $maybe: int|string
 85:9 paths $relay->typed: int|string
-76:26 scope $relay: Inspect\UnsettledLoops\Relay, $refers: bool, $steps: int, $h: int|string, $g: int|string, $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 0|'new', $surely: int|string, $maybe: int|string
+76:26 scope $relay: Inspect\UnsettledLoops\Relay, $refers: bool, $steps: int<0, max>, $h: int|string, $g: int|string, $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 0|'new', $surely: int|string, $maybe: int|string
 76:5 scope $relay: Inspect\UnsettledLoops\Relay, $refers: bool, $steps: int, $h: 0, $g: 0, $f: 0, $e: 0, $d: 0, $c: 0, $b: 0, $a: 0, $surely: 0, $maybe: int|string
 76:5 paths $relay->typed: 0
 88:13 $relay => Inspect\UnsettledLoops\Relay
@@ -29306,7 +29499,7 @@ unresolvedtemplates.php:79:25 unused-expression the result of this expression is
 88:28 $surely => int|string
 88:37 $maybe => int|string
 88:12 [$relay->typed, $surely, $maybe] => array{int|string, int|string, int|string}
-88:5 scope $relay: Inspect\UnsettledLoops\Relay, $refers: bool, $steps: int, $h: int|string, $g: int|string, $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 0|'new', $surely: int|string, $maybe: int|string
+88:5 scope $relay: Inspect\UnsettledLoops\Relay, $refers: bool, $steps: int<min, -1>, $h: int|string, $g: int|string, $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 0|'new', $surely: int|string, $maybe: int|string
 94:30 new Relay() => Inspect\UnsettledLoops\Relay
 94:43 true => true
 94:49 0 => 0
@@ -29385,49 +29578,49 @@ unresolvedtemplates.php:79:25 unused-expression the result of this expression is
 108:9 $relay->items['last'] => int|string
 108:33 $h => int|string
 108:9 $relay->items['last'] = $h => int|string
-108:9 scope $relay: Inspect\UnsettledLoops\Relay, $refers: bool, $steps: int, $h: int|string, $g: int|string, $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 0|'new', $surely: float|int|string, $maybe: float|int|string
+108:9 scope $relay: Inspect\UnsettledLoops\Relay, $refers: bool, $steps: int<0, max>, $h: int|string, $g: int|string, $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 0|'new', $surely: float|int|string, $maybe: float|int|string
 108:9 paths $relay->items: non-empty-array<string, float|int|string>
 109:9 $h => int|string
 109:14 $g => int|string
 109:9 $h = $g => int|string
-109:9 scope $relay: Inspect\UnsettledLoops\Relay, $refers: bool, $steps: int, $h: int|string, $g: int|string, $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 0|'new', $surely: float|int|string, $maybe: float|int|string
+109:9 scope $relay: Inspect\UnsettledLoops\Relay, $refers: bool, $steps: int<0, max>, $h: int|string, $g: int|string, $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 0|'new', $surely: float|int|string, $maybe: float|int|string
 109:9 paths $relay->items['last']: int|string, $relay->items: non-empty-array<string, float|int|string>
 110:9 $g => int|(literal-string&lowercase-string&non-falsy-string)
 110:14 $f => int|(literal-string&lowercase-string&non-falsy-string)
 110:9 $g = $f => int|(literal-string&lowercase-string&non-falsy-string)
-110:9 scope $relay: Inspect\UnsettledLoops\Relay, $refers: bool, $steps: int, $h: int|string, $g: int|string, $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 0|'new', $surely: float|int|string, $maybe: float|int|string
+110:9 scope $relay: Inspect\UnsettledLoops\Relay, $refers: bool, $steps: int<0, max>, $h: int|string, $g: int|string, $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 0|'new', $surely: float|int|string, $maybe: float|int|string
 110:9 paths $relay->items['last']: int|string, $relay->items: non-empty-array<string, float|int|string>
 111:9 $f => int|(literal-string&lowercase-string&non-falsy-string)
 111:14 $e => int|(literal-string&lowercase-string&non-falsy-string)
 111:9 $f = $e => int|(literal-string&lowercase-string&non-falsy-string)
-111:9 scope $relay: Inspect\UnsettledLoops\Relay, $refers: bool, $steps: int, $h: int|string, $g: int|(literal-string&lowercase-string&non-falsy-string), $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 0|'new', $surely: float|int|string, $maybe: float|int|string
+111:9 scope $relay: Inspect\UnsettledLoops\Relay, $refers: bool, $steps: int<0, max>, $h: int|string, $g: int|(literal-string&lowercase-string&non-falsy-string), $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 0|'new', $surely: float|int|string, $maybe: float|int|string
 111:9 paths $relay->items['last']: int|string, $relay->items: non-empty-array<string, float|int|string>
 112:9 $e => int|(literal-string&lowercase-string&non-falsy-string)
 112:14 $d => int|(literal-string&lowercase-string&non-falsy-string)
 112:9 $e = $d => int|(literal-string&lowercase-string&non-falsy-string)
-112:9 scope $relay: Inspect\UnsettledLoops\Relay, $refers: bool, $steps: int, $h: int|string, $g: int|(literal-string&lowercase-string&non-falsy-string), $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 0|'new', $surely: float|int|string, $maybe: float|int|string
+112:9 scope $relay: Inspect\UnsettledLoops\Relay, $refers: bool, $steps: int<0, max>, $h: int|string, $g: int|(literal-string&lowercase-string&non-falsy-string), $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 0|'new', $surely: float|int|string, $maybe: float|int|string
 112:9 paths $relay->items['last']: int|string, $relay->items: non-empty-array<string, float|int|string>
 113:9 $d => int|(literal-string&lowercase-string&non-falsy-string)
 113:14 $c => int|(literal-string&lowercase-string&non-falsy-string)
 113:9 $d = $c => int|(literal-string&lowercase-string&non-falsy-string)
-113:9 scope $relay: Inspect\UnsettledLoops\Relay, $refers: bool, $steps: int, $h: int|string, $g: int|(literal-string&lowercase-string&non-falsy-string), $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 0|'new', $surely: float|int|string, $maybe: float|int|string
+113:9 scope $relay: Inspect\UnsettledLoops\Relay, $refers: bool, $steps: int<0, max>, $h: int|string, $g: int|(literal-string&lowercase-string&non-falsy-string), $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 0|'new', $surely: float|int|string, $maybe: float|int|string
 113:9 paths $relay->items['last']: int|string, $relay->items: non-empty-array<string, float|int|string>
 114:9 $c => 0|'new'
 114:14 $b => 0|'new'
 114:9 $c = $b => 0|'new'
-114:9 scope $relay: Inspect\UnsettledLoops\Relay, $refers: bool, $steps: int, $h: int|string, $g: int|(literal-string&lowercase-string&non-falsy-string), $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 0|'new', $surely: float|int|string, $maybe: float|int|string
+114:9 scope $relay: Inspect\UnsettledLoops\Relay, $refers: bool, $steps: int<0, max>, $h: int|string, $g: int|(literal-string&lowercase-string&non-falsy-string), $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 0|'new', $surely: float|int|string, $maybe: float|int|string
 114:9 paths $relay->items['last']: int|string, $relay->items: non-empty-array<string, float|int|string>
 115:9 $b => 0|'new'
 115:14 $a => 0|'new'
 115:9 $b = $a => 0|'new'
-115:9 scope $relay: Inspect\UnsettledLoops\Relay, $refers: bool, $steps: int, $h: int|string, $g: int|(literal-string&lowercase-string&non-falsy-string), $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: 0|'new', $b: 0|'new', $a: 0|'new', $surely: float|int|string, $maybe: float|int|string
+115:9 scope $relay: Inspect\UnsettledLoops\Relay, $refers: bool, $steps: int<0, max>, $h: int|string, $g: int|(literal-string&lowercase-string&non-falsy-string), $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: 0|'new', $b: 0|'new', $a: 0|'new', $surely: float|int|string, $maybe: float|int|string
 115:9 paths $relay->items['last']: int|string, $relay->items: non-empty-array<string, float|int|string>
 116:9 $a => 'new'
 116:14 'new' => 'new'
 116:9 $a = 'new' => 'new'
-116:9 scope $relay: Inspect\UnsettledLoops\Relay, $refers: bool, $steps: int, $h: int|string, $g: int|(literal-string&lowercase-string&non-falsy-string), $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: 0|'new', $b: 0|'new', $a: 0|'new', $surely: float|int|string, $maybe: float|int|string
+116:9 scope $relay: Inspect\UnsettledLoops\Relay, $refers: bool, $steps: int<0, max>, $h: int|string, $g: int|(literal-string&lowercase-string&non-falsy-string), $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: 0|'new', $b: 0|'new', $a: 0|'new', $surely: float|int|string, $maybe: float|int|string
 116:9 paths $relay->items['last']: int|string, $relay->items: non-empty-array<string, float|int|string>
-107:26 scope $relay: Inspect\UnsettledLoops\Relay, $refers: bool, $steps: int, $h: int|string, $g: int|string, $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 0|'new', $surely: float|int|string, $maybe: float|int|string
+107:26 scope $relay: Inspect\UnsettledLoops\Relay, $refers: bool, $steps: int<0, max>, $h: int|string, $g: int|string, $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 0|'new', $surely: float|int|string, $maybe: float|int|string
 107:26 paths $relay->items: non-empty-array<string, float|int|string>
 107:5 scope $relay: Inspect\UnsettledLoops\Relay, $refers: bool, $steps: int, $h: 0, $g: 0, $f: 0, $e: 0, $d: 0, $c: 0, $b: 0, $a: 0, $surely: float|int|string, $maybe: float|int|string
 107:5 paths $relay->items['last']: 0, $relay->items: non-empty-array<string, float|int|string>
@@ -29437,7 +29630,7 @@ unresolvedtemplates.php:79:25 unused-expression the result of this expression is
 118:27 'last' => 'last'
 118:13 $relay->items['last'] => float|int|string
 118:5 $held = $relay->items['last'] => float|int|string
-118:5 scope $relay: Inspect\UnsettledLoops\Relay, $refers: bool, $steps: int, $h: int|string, $g: int|string, $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 0|'new', $surely: float|int|string, $maybe: float|int|string
+118:5 scope $relay: Inspect\UnsettledLoops\Relay, $refers: bool, $steps: int<min, -1>, $h: int|string, $g: int|string, $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 0|'new', $surely: float|int|string, $maybe: float|int|string
 118:5 paths $relay->items: non-empty-array<string, float|int|string>
 119:5 $relay => Inspect\UnsettledLoops\Relay
 119:5 $relay->items => non-empty-array<string, float|int|string>
@@ -29445,13 +29638,13 @@ unresolvedtemplates.php:79:25 unused-expression the result of this expression is
 119:5 $relay->items['last'] => 1.5
 119:29 1.5 => 1.5
 119:5 $relay->items['last'] = 1.5 => 1.5
-119:5 scope $relay: Inspect\UnsettledLoops\Relay, $refers: bool, $steps: int, $h: int|string, $g: int|string, $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 0|'new', $surely: float|int|string, $maybe: float|int|string, $held: float|int|string
+119:5 scope $relay: Inspect\UnsettledLoops\Relay, $refers: bool, $steps: int<min, -1>, $h: int|string, $g: int|string, $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 0|'new', $surely: float|int|string, $maybe: float|int|string, $held: float|int|string
 119:5 paths $relay->items: non-empty-array<string, float|int|string>
 121:13 $held => float|int|string
 121:20 $surely => float|int|string
 121:29 $maybe => float|int|string
 121:12 [$held, $surely, $maybe] => array{float|int|string, float|int|string, float|int|string}
-121:5 scope $relay: Inspect\UnsettledLoops\Relay, $refers: bool, $steps: int, $h: int|string, $g: int|string, $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 0|'new', $surely: float|int|string, $maybe: float|int|string, $held: float|int|string
+121:5 scope $relay: Inspect\UnsettledLoops\Relay, $refers: bool, $steps: int<min, -1>, $h: int|string, $g: int|string, $f: int|(literal-string&lowercase-string&non-falsy-string), $e: int|(literal-string&lowercase-string&non-falsy-string), $d: int|(literal-string&lowercase-string&non-falsy-string), $c: int|(literal-string&lowercase-string&non-falsy-string), $b: 0|'new', $a: 0|'new', $surely: float|int|string, $maybe: float|int|string, $held: float|int|string
 121:5 paths $relay->items['last']: 1.5, $relay->items: non-empty-array<string, float|int|string>
 127:26 new Relay() => Inspect\UnsettledLoops\Relay
 127:39 true => true
@@ -30106,11 +30299,11 @@ untypedreferences.php:19:15 invalid-argument argument $filled of fillTyped expec
 9:9 $left => float<min, max>
 9:18 1.5 => 1.5
 9:9 $left -= 1.5 => float<min, max>
-9:9 scope $left: float<min, max>, $steps: int
-8:26 scope $left: float<min, max>, $steps: int
+9:9 scope $left: float<min, max>, $steps: int<0, max>
+8:26 scope $left: float<min, max>, $steps: int<0, max>
 8:5 scope $left: float<0.0, max>, $steps: int
 12:12 $left => float<min, max>
-12:5 scope $left: float<min, max>, $steps: int
+12:5 scope $left: float<min, max>, $steps: int<min, -1>
 16:31 enforced int $steps
 18:12 $steps => int
 18:12 $steps-- => int
@@ -30122,13 +30315,13 @@ untypedreferences.php:19:15 invalid-argument argument $filled of fillTyped expec
 20:13 $left => float<min, max>
 20:22 1.5 => 1.5
 20:13 $left += 1.5 => float<min, max>
-20:13 scope $left: float<min, max>, $steps: int
-19:29 scope $left: float<min, max>, $steps: int
-19:9 scope $left: float<min, max>|null, $steps: int
-18:26 scope $left: float<min, max>|null, $steps: int
+20:13 scope $left: float<min, max>, $steps: int<0, max>
+19:29 scope $left: float<min, max>, $steps: int<0, max>
+19:9 scope $left: float<min, max>|null, $steps: int<0, max>
+18:26 scope $left: float<min, max>|null, $steps: int<0, max>
 18:5 scope $left: float<min, 0.0>|null, $steps: int
 24:12 $left => float<min, max>|null
-24:5 scope $left: float<min, max>|null, $steps: int
+24:5 scope $left: float<min, max>|null, $steps: int<min, -1>
 28:29 enforced int $steps
 30:12 $steps => int
 30:12 $steps-- => int
@@ -30137,11 +30330,11 @@ untypedreferences.php:19:15 invalid-argument argument $filled of fillTyped expec
 31:9 $left => float<5.0E-324, max>
 31:18 1.5 => 1.5
 31:9 $left += 1.5 => float<1.5, max>
-31:9 scope $left: float<5.0E-324, max>, $steps: int
-30:26 scope $left: float<5.0E-324, max>, $steps: int
+31:9 scope $left: float<5.0E-324, max>, $steps: int<0, max>
+30:26 scope $left: float<5.0E-324, max>, $steps: int<0, max>
 30:5 scope $left: float<5.0E-324, max>, $steps: int
 34:12 $left => float<5.0E-324, max>
-34:5 scope $left: float<5.0E-324, max>, $steps: int
+34:5 scope $left: float<5.0E-324, max>, $steps: int<min, -1>
 40:22 0.0 => 0.0
 40:27 10 => 10
 40:13 lessened(0.0, 10) => float
@@ -30175,13 +30368,13 @@ untypedreferences.php:19:15 invalid-argument argument $filled of fillTyped expec
 9:13 $left !== null => bool
 10:13 $left => int
 10:13 $left-- => int
-10:13 scope $left: int, $steps: int
-9:29 scope $left: int, $steps: int
-9:9 scope $left: int|null, $steps: int
-8:26 scope $left: int|null, $steps: int
+10:13 scope $left: int, $steps: int<0, max>
+9:29 scope $left: int, $steps: int<0, max>
+9:9 scope $left: int|null, $steps: int<0, max>
+8:26 scope $left: int|null, $steps: int<0, max>
 8:5 scope $left: int<0, max>|null, $steps: int
 14:12 $left => int|null
-14:5 scope $left: int|null, $steps: int
+14:5 scope $left: int|null, $steps: int<min, -1>
 19:24 0 => 0
 19:27 10 => 10
 19:12 countedDown(0, 10) => int|null
@@ -30197,13 +30390,13 @@ untypedreferences.php:19:15 invalid-argument argument $filled of fillTyped expec
 26:13 $left !== null => bool
 27:13 $left => int
 27:13 $left++ => int
-27:13 scope $left: int, $steps: int
-26:29 scope $left: int, $steps: int
-26:9 scope $left: int|null, $steps: int
-25:26 scope $left: int|null, $steps: int
+27:13 scope $left: int, $steps: int<0, max>
+26:29 scope $left: int, $steps: int<0, max>
+26:9 scope $left: int|null, $steps: int<0, max>
+25:26 scope $left: int|null, $steps: int<0, max>
 25:5 scope $left: int<min, 0>|null, $steps: int
 31:12 $left => int|null
-31:5 scope $left: int|null, $steps: int
+31:5 scope $left: int|null, $steps: int<min, -1>
 36:22 0 => 0
 36:25 10 => 10
 36:12 countedUp(0, 10) => int|null
@@ -30219,15 +30412,15 @@ untypedreferences.php:19:15 invalid-argument argument $filled of fillTyped expec
 43:13 enforced is_int($left)
 44:13 $left => int
 44:13 $left-- => int
-44:13 scope $left: int, $steps: int
+44:13 scope $left: int, $steps: int<0, max>
 44:13 paths $is_int($left): true
-43:28 scope $left: int, $steps: int
+43:28 scope $left: int, $steps: int<0, max>
 43:28 paths $is_int($left): true
-43:9 scope $left: float|int|string, $steps: int
-42:26 scope $left: float|int|string, $steps: int
+43:9 scope $left: float|int|string, $steps: int<0, max>
+42:26 scope $left: float|int|string, $steps: int<0, max>
 42:5 scope $left: int<0, max>|string, $steps: int
 48:12 $left => float|int|string
-48:5 scope $left: float|int|string, $steps: int
+48:5 scope $left: float|int|string, $steps: int<min, -1>
 53:23 0 => 0
 53:26 10 => 10
 53:12 besideText(0, 10) => int|string
@@ -30243,15 +30436,15 @@ untypedreferences.php:19:15 invalid-argument argument $filled of fillTyped expec
 60:13 enforced is_int($left)
 61:13 $left => int
 61:13 $left-- => int
-61:13 scope $left: int, $steps: int
+61:13 scope $left: int, $steps: int<0, max>
 61:13 paths $is_int($left): true
-60:28 scope $left: int, $steps: int
+60:28 scope $left: int, $steps: int<0, max>
 60:28 paths $is_int($left): true
-60:9 scope $left: float|int|list<string>, $steps: int
-59:26 scope $left: float|int|list<string>, $steps: int
+60:9 scope $left: float|int|list<string>, $steps: int<0, max>
+59:26 scope $left: float|int|list<string>, $steps: int<0, max>
 59:5 scope $left: int<0, max>|list<string>, $steps: int
 65:12 $left => float|int|list<string>
-65:5 scope $left: float|int|list<string>, $steps: int
+65:5 scope $left: float|int|list<string>, $steps: int<min, -1>
 70:23 0 => 0
 70:26 10 => 10
 70:12 besideList(0, 10) => array|int
@@ -30267,15 +30460,15 @@ untypedreferences.php:19:15 invalid-argument argument $filled of fillTyped expec
 77:13 enforced is_int($left)
 78:13 $left => int
 78:13 $left-- => int
-78:13 scope $left: int, $steps: int
+78:13 scope $left: int, $steps: int<0, max>
 78:13 paths $is_int($left): true
-77:28 scope $left: int, $steps: int
+77:28 scope $left: int, $steps: int<0, max>
 77:28 paths $is_int($left): true
-77:9 scope $left: float|int, $steps: int
-76:26 scope $left: float|int, $steps: int
+77:9 scope $left: float|int, $steps: int<0, max>
+76:26 scope $left: float|int, $steps: int<0, max>
 76:5 scope $left: float|int<0, max>, $steps: int
 82:12 $left => float|int
-82:5 scope $left: float|int, $steps: int
+82:5 scope $left: float|int, $steps: int<min, -1>
 87:24 0 => 0
 87:27 10 => 10
 87:12 besideFloat(0, 10) => float|int
@@ -30291,7 +30484,7 @@ untypedreferences.php:19:15 invalid-argument argument $filled of fillTyped expec
 97:9 $left['n'] => int
 97:9 offset exists $left['n']
 97:9 $left['n']-- => int
-97:9 scope $left: array{n: int, m: int|null}, $steps: int
+97:9 scope $left: array{n: int, m: int|null}, $steps: int<0, max>
 98:13 $left => array{n: int, m: int|null}
 98:19 'm' => 'm'
 98:13 $left['m'] => int|null
@@ -30303,16 +30496,16 @@ untypedreferences.php:19:15 invalid-argument argument $filled of fillTyped expec
 99:13 $left['m'] => int
 99:13 offset exists $left['m']
 99:13 $left['m']++ => int
-99:13 scope $left: array{n: int, m: int}, $steps: int
+99:13 scope $left: array{n: int, m: int}, $steps: int<0, max>
 99:13 paths $left['n']: int, $left['m']: int
-98:34 scope $left: array{n: int, m: int}, $steps: int
+98:34 scope $left: array{n: int, m: int}, $steps: int<0, max>
 98:34 paths $left['n']: int, $left['m']: int
-98:9 scope $left: array{n: int, m: int|null}, $steps: int
+98:9 scope $left: array{n: int, m: int|null}, $steps: int<0, max>
 98:9 paths $left['n']: int
-96:26 scope $left: array{n: int, m: int|null}, $steps: int
+96:26 scope $left: array{n: int, m: int|null}, $steps: int<0, max>
 96:5 scope $left: array{n: int<0, max>, m: int<min, 0>|null}, $steps: int
 103:12 $left => array{n: int, m: int|null}
-103:5 scope $left: array{n: int, m: int|null}, $steps: int
+103:5 scope $left: array{n: int, m: int|null}, $steps: int<min, -1>
 109:21 'n' => 'n'
 109:28 0 => 0
 109:31 'm' => 'm'
@@ -30338,19 +30531,19 @@ untypedreferences.php:19:15 invalid-argument argument $filled of fillTyped expec
 121:40 1 => 1
 121:31 $value - 1 => int
 121:17 $left[$key] = $value - 1 => int
-121:17 scope $left: non-empty-array<string, int|null>, $steps: int, $key: string, $value: int
+121:17 scope $left: non-empty-array<string, int|null>, $steps: int<0, max>, $key: string, $value: int
 121:17 paths $left[$key]: int|null
-120:34 scope $left: non-empty-array<string, int|null>, $steps: int, $key: string, $value: int
+120:34 scope $left: non-empty-array<string, int|null>, $steps: int<0, max>, $key: string, $value: int
 120:34 paths $left[$key]: int|null
-120:13 scope $left: non-empty-array<string, int|null>, $steps: int, $key: string, $value: int|null
+120:13 scope $left: non-empty-array<string, int|null>, $steps: int<0, max>, $key: string, $value: int|null
 120:13 paths $left[$key]: int|null
-119:43 scope $left: non-empty-array<string, int|null>, $steps: int, $key: string, $value: int|null
+119:43 scope $left: non-empty-array<string, int|null>, $steps: int<0, max>, $key: string, $value: int|null
 119:43 paths $left[$key]: int|null
-119:9 scope $left: array<string, int|null>, $steps: int, $key: string?, $value: int|null?
-118:26 scope $left: array<string, int|null>, $steps: int, $key: string?, $value: int|null?
+119:9 scope $left: array<string, int|null>, $steps: int<0, max>, $key: string?, $value: int|null?
+118:26 scope $left: array<string, int|null>, $steps: int<0, max>, $key: string?, $value: int|null?
 118:5 scope $left: array<string, int<0, max>|null>, $steps: int
 126:12 $left => array<string, int|null>
-126:5 scope $left: array<string, int|null>, $steps: int, $key: string?, $value: int|null?
+126:5 scope $left: array<string, int|null>, $steps: int<min, -1>, $key: string?, $value: int|null?
 132:22 'n' => 'n'
 132:29 0 => 0
 132:32 'm' => 'm'

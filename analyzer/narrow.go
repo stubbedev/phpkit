@@ -87,7 +87,11 @@ func (a *Analyzer) narrowEach(cond ast.Expr, s *scope, truthy bool) {
 			a.narrow(u.Operand(), s, !truthy)
 		case token.At:
 			a.narrow(u.Operand(), s, truthy)
+		default:
+			a.narrowStepped(cond, a.truthiness(truthy), s)
 		}
+	case ast.KindPostfix:
+		a.narrowStepped(cond, a.truthiness(truthy), s)
 	case ast.KindCast:
 		if castsToBool(cond) {
 			a.narrow(ast.Narrow[ast.Cast](cond).Operand(), s, truthy)
@@ -1402,8 +1406,36 @@ func (a *Analyzer) narrowRange(b ast.Binary, s *scope, truthy bool) {
 	l, r := a.quietly(left, s), a.quietly(right, s)
 	a.compared(left, l, op, r.typ, s, truthy)
 	a.compared(right, r, flipped[op], l.typ, s, truthy)
+	a.comparedStep(b.Left(), op, r.typ, s, truthy)
+	a.comparedStep(b.Right(), flipped[op], l.typ, s, truthy)
 	a.comparedSource(b.Left(), op, r.typ, s, truthy)
 	a.comparedSource(b.Right(), flipped[op], l.typ, s, truthy)
+}
+
+func (a *Analyzer) comparedStep(side ast.Expr, op token.Kind, bound types.Type, s *scope, truthy bool) {
+	if to, ok := a.comparable(op, bound, truthy); ok {
+		a.narrowStepped(side, refinement{to: to, exact: true}, s)
+	}
+}
+
+// narrowStepped learns of a variable that is counted up or down from a test of what that
+// gives, which is the value before the step where the operator comes last.
+func (a *Analyzer) narrowStepped(step ast.Expr, tested refinement, s *scope) {
+	operand, op, steps := stepped(step)
+	if !steps || operand.Kind() != ast.KindVariable {
+		return
+	}
+	given := a.quietly(step, s).typ
+	if !a.allOf(given, isInt) {
+		return
+	}
+	if given = a.refinedType(given, tested); given.Kind() == types.KindNever {
+		return
+	}
+	if step.Kind() == ast.KindPostfix {
+		given = a.stepped(op, given)
+	}
+	a.refine(operand, s, refinement{to: given, exact: true})
 }
 
 func (a *Analyzer) comparedSource(side ast.Expr, op token.Kind, bound types.Type, s *scope, truthy bool) {

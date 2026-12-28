@@ -24,6 +24,7 @@
 58:5 [7.4, 8.2, 8.6] unused-expression the result of this expression is not used
 69:1 [7.4, 8.2, 8.6] void-without-effects Features\Misplaced\outside returns nothing and has no effects
 76:17 [7.4, 8.2, 8.6] invalid-jump continue is used outside of a loop or a switch
+79:9 [7.4, 8.2, 8.6] impossible-condition $i > 5 is always false
 80:9 [7.4, 8.2, 8.6] invalid-jump break is used outside of a loop or a switch
 82:5 [7.4, 8.2, 8.6] invalid-jump continue is used outside of a loop or a switch
 88:9 [7.4, 8.2, 8.6] invalid-jump label missing does not exist

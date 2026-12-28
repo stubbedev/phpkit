@@ -41,10 +41,10 @@ absentkeys.php:21:32 mixed-conversion echo cannot convert mixed
 absentkeys.php:22:13 impossible-isset $s[$i] in isset() is never set
 absentkeys.php:24:8 absent-coalesced-offset $s[$i] on the left side of ?? is never set
 absentkeys.php:24:52 redundant-empty $s[$i] in empty() is always empty
-absentkeys.php:29:17 undefined-array-index offset int does not exist on array{}
+absentkeys.php:29:17 undefined-array-index offset -1 does not exist on array{}
 absentkeys.php:29:17 mixed-conversion echo cannot convert mixed
 absentkeys.php:29:30 absent-coalesced-offset $w[$k] on the left side of ?? is never set
-absentkeys.php:30:20 undefined-array-index offset int does not exist on array{a: int, b: string}
+absentkeys.php:30:20 undefined-array-index offset -1 does not exist on array{a: int, b: string}
 absentkeys.php:14:108 unused-local-parameter Absentkeys\rd never uses its parameter $n
 absentkeys.php:14:117 unused-local-parameter Absentkeys\rd never uses its parameter $b
 absentkeys.php:14:128 unused-local-parameter Absentkeys\rd never uses its parameter $o

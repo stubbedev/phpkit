@@ -95,6 +95,9 @@ offsets.php:55:9 overwritten-assignment value assigned to $t['a'] is overwritten
 offsets.php:56:9 redundant-assignment $t['a'] is assigned the value it already has
 offsets.php:63:13 unused-assignment value assigned to $v[$w] is never read
 offsets.php:96:13 redundant-condition $c is always true
+offsets.php:96:19 redundant-condition $n is always true
+offsets.php:99:14 redundant-condition $n ? 'a' : 'b' is always true
+offsets.php:103:13 redundant-condition $z = $n is always true
 offsets.php:111:18 dead-catch Throwable is caught, but the try block never throws it
 offsets.php:70:13 unread-variable variable $last is never read
 offsets.php:75:13 unread-variable variable $y is never read
