@@ -1,13 +1,13 @@
 throws.php:8:1 function refuses(): void { throw new Refused('no'); } => Throws\Refused, all
 throws.php:10:1 function plain(int $x): int { return $x + 1; } => stated
-throws.php:12:1 function silent(): int { return strlen('x'); } => open
+throws.php:12:1 function silent(): int { return strlen('x'); } => all
 throws.php:14:1 function catches(): void { try { refuses(); } catch (Refused) { } } => stated
 throws.php:16:1 function catchesOther(): void { try { refuses(); } catch (\LogicException) { } } => Throws\Refused, stated
 throws.php:18:1 function direct(bool $b): void { if ($b) { throw new \LogicException('b'); } refuses(); } => LogicException, Throws\Refused, stated
 throws.php:20:1 function undocumented(): int { return plain(1); } => open
 throws.php:22:1 function rethrows(): void { try { refuses(); } catch (Refused $e) { throw new \DomainException('x', 0, $e); } } => DomainException, stated
 throws.php:24:1 function overwrites(): int { try { refuses(); } finally { return 1; } } => Throws\Refused, stated
-throws.php:26:1 function divides(int $a, int $b): int { return intdiv($a, $b); } => ArithmeticError, stated
+throws.php:26:1 function divides(int $a, int $b): int { return intdiv($a, $b); } => ArithmeticError, all
 throws.php:28:1 function lambdas(): void => stated
 throws.php:30:15 function (): void { throw new Refused('later'); } => Throws\Refused, stated
 throws.php:31:14 fn(): int => throw new \LogicException('short') => LogicException, stated
@@ -30,14 +30,14 @@ throws.php:87:1 function promised($x) { return $x * 2; } => stated
 throws.php:89:1 function big(int $a): int { return $a + 1; } => stated
 throws.php:91:1 function bigOrFloat(int $a): int|float { return $a + 1; } => all
 throws.php:93:1 function text2(int $a, string $s, ?float $f): string { return "$a $s" . $f; } => all
-throws.php:96:1 function guards($x): string { if (!is_string($x)) { throw new \InvalidArgumentException('x'); } return $x; } => InvalidArgumentException, open
+throws.php:96:1 function guards($x): string { if (!is_string($x)) { throw new \InvalidArgumentException('x'); } return $x; } => InvalidArgumentException, all
 throws.php:98:1 function chooses(bool $b, int $i): string { if ($b && $i > 3) { $x = 'a'; } else { $x = 'b'; } return $b ? $x : 'c'; } => all
 throws.php:100:1 function falls(bool $b): int { if ($b) { return 1; } } => stated
 throws.php:102:1 function byReference(int &$x): void { $x = 1; } => stated
 throws.php:104:1 function throwsRefused(): never { throw new Refused('no', 1); } => Throws\Refused, all
 throws.php:106:1 function wrongCode(string $code): never { throw new Refused('no', $code); } => Throws\Refused, stated
 throws.php:108:1 function matched(int $a): int { return match (true) { $a > 1 => 2, default => 3 }; } => all
-throws.php:110:1 function repeated(int $times): string { return str_repeat('x', $times); } => ValueError, open
+throws.php:110:1 function repeated(int $times): string { return str_repeat('x', $times); } => ValueError, all
 throws.php:114:5 public function __destruct() { throw new \LogicException('destroyed'); } => LogicException, all
 throws.php:117:5 public function __toString(): string { throw new \OutOfBoundsException('text'); } => OutOfBoundsException, all
 throws.php:122:1 function overwritten(Loud $l): void { $l = null; } => open

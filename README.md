@@ -899,7 +899,8 @@ s.InspectAllUses(func(path string, seen session.Inspection) {
   `ThrowsOpen` when it runs something that does not say what it throws, such as a
   function without `@throws` or an included file; `ThrowsStated` when all of it says
   so, but an `Error` for a value that a tag got wrong may be missing; and
-  `ThrowsAll` when PHP's own types show that nothing else can leave.
+  `ThrowsAll` when PHP's own types show that nothing else can leave. What PHP's own
+  functions throw is known for those that `builtins.ThrownBy` lists.
   `Result.ThrowsBesides` gives the code apart that keeps it from being told, and
   `Session.Throws(member)` goes into that code, through files, overrides and the
   `catch` around each call. Of code that runs itself again it stays open.

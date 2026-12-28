@@ -164,6 +164,7 @@ func TestTypesHoldAtRunTime(t *testing.T) {
 func (p *program) unsound() string {
 	p.write()
 	p.run()
+	p.checkThrows()
 	return p.report()
 }
 

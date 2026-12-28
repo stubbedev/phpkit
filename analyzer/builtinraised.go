@@ -103,6 +103,15 @@ type raisedError struct {
 	safe  safeCall
 }
 
+// raisedBySpread are the errors that a call with a spread argument shows as well, by how many
+// arguments there are.
+var raisedBySpread = map[subject]builtinThrow{
+	{name: functionPack}:   packThrows,
+	{name: functionMin}:    soleThrows,
+	{name: functionMax}:    soleThrows,
+	{name: functionMtRand}: mtRandThrows,
+}
+
 // raisedErrors are the errors PHP raises itself in builtins whose
 // documentation does not name them.
 var raisedErrors = map[string]raisedError{
@@ -418,15 +427,13 @@ func (a *Analyzer) eachRaised(by subject, c thrownCall, visit func(types.Type)) 
 	if raised, ok := raisedBy(by); ok && !c.passes(raised.safe) {
 		visit(c.class(raised.class))
 	}
-	switch by {
-	case subject{name: functionPack}:
-		if raised := packThrows(c); !raised.IsNil() {
+	if throws, ok := raisedBySpread[by]; ok {
+		if raised := throws(c); !raised.IsNil() {
 			visit(raised)
 		}
-	case subject{name: functionArrayPush}:
-		if len(c.args) > 0 && (c.args[firstArg].unpack || a.anyOf(c.args[firstArg].typ, a.mayBeCountedOut)) {
-			visit(c.class(token.TextError))
-		}
+	}
+	if by == (subject{name: functionArrayPush}) && len(c.args) > 0 && (c.args[firstArg].unpack || a.anyOf(c.args[firstArg].typ, a.mayBeCountedOut)) {
+		visit(c.class(token.TextError))
 	}
 	if raised := a.raisedByValue(by, c); !raised.IsNil() {
 		visit(raised)
@@ -462,6 +469,27 @@ func (a *Analyzer) raises(raised types.Type, by subject, at ast.Span) {
 			a.noteThrow(atom, thrownTagged, at)
 		}
 	}
+}
+
+// mtRandThrows takes a call of mt_rand(), which takes both bounds or none.
+func mtRandThrows(c thrownCall) types.Type {
+	if fewest, most := passedLengths(c.args); fewest > 1 || most == 0 {
+		return types.Type{}
+	}
+	return c.class(token.TextArgumentCount)
+}
+
+// soleThrows takes a call of min() or max(), which needs an argument, and an array when there is
+// no other.
+func soleThrows(c thrownCall) types.Type {
+	fewest, most := passedLengths(c.args)
+	switch {
+	case fewest > 1 || !c.since(token.PHP80) || !c.spread() && c.holds(firstArg, isArray):
+		return types.Type{}
+	case most == 0:
+		return c.class(token.TextArgumentCount)
+	}
+	return c.class(token.TextTypeError)
 }
 
 func definesFirst(c thrownCall) bool {

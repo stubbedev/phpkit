@@ -45,7 +45,8 @@ const (
 	// included code may write, or any without a name, includedRuns tells that it may run other
 	// code and includedObjects that it may leave an object in a variable. releasedClosures is
 	// a variable of the body it is from that is a closure when it is let go. bodyThrows is
-	// what leaves a body, bodyThrowsFrom what it runs without a tag, and the others how much
+	// what leaves a body, bodyThrowsFrom what it runs without a tag, bodyThrowsHanded a call that
+	// gives closures to a builtin which runs them, and the others how much
 	// of that is known.
 	// Uses gives none of them.
 	offsetCall
@@ -55,6 +56,7 @@ const (
 	releasedClosures
 	bodyThrows
 	bodyThrowsFrom
+	bodyThrowsHanded
 	bodyThrowsOpen
 	bodyThrowsStated
 	bodyThrowsAll

@@ -4,6 +4,7 @@ import (
 	"slices"
 
 	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/builtins"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
@@ -80,6 +81,8 @@ func (r Result) ThrowsBesides(body ast.NodeID) (classes []string, extent ThrowsE
 				continue
 			}
 			unstated = append(unstated, Unstated{Node: c.from, Kind: UseCall, Class: callee.Class, Name: callee.Name})
+		case bodyThrowsHanded:
+			unstated = append(unstated, r.handed(c.from)...)
 		case bodyThrows:
 			classes = append(classes, r.inspection.nameAt(c.class))
 		}
@@ -94,6 +97,17 @@ func (r Result) ThrowsBesides(body ast.NodeID) (classes []string, extent ThrowsE
 func (r Result) called(n ast.NodeID) (called []Unstated) {
 	for _, use := range r.Uses(n) {
 		if use.Kind == UseCall {
+			called = append(called, Unstated{Node: n, Use: use})
+		}
+	}
+	return called
+}
+
+// handed gives the closures that a builtin runs which a call gives it, with a Use that is not
+// Known where there may be others. What it runs that has a name is noted by itself.
+func (r Result) handed(n ast.NodeID) (called []Unstated) {
+	for _, use := range r.Uses(n) {
+		if use.Kind == UseImplicitCall && (use.Closure != 0 || !use.Known()) {
 			called = append(called, Unstated{Node: n, Use: use})
 		}
 	}
@@ -153,7 +167,7 @@ func (a *Analyzer) throwsUnstated(c codex.Code, callee Callee) {
 // throwsAsCalled notes that what is called tells what is thrown: a closure of the file is
 // known by what Result.Uses finds for the call.
 func (a *Analyzer) throwsAsCalled(e ast.Expr) {
-	if !a.traces() || a.quiet > 0 || a.flow.unreached || a.useSite.node != e.ID() || !a.rec.callsClosure(e.ID()) {
+	if !a.traces() || a.quiet > 0 || a.flow.unreached || a.useSite.node != e.ID() || !a.rec.usesValue(e.ID(), UseCall) {
 		a.throwsAnything()
 		return
 	}
@@ -161,12 +175,13 @@ func (a *Analyzer) throwsAsCalled(e ast.Expr) {
 	a.noteUnstated(Callee{})
 }
 
-func (in *recorder) callsClosure(n ast.NodeID) bool {
+// usesValue tells whether a node uses a value, of which Origins tells what it may be.
+func (in *recorder) usesValue(n ast.NodeID, kind UseKind) bool {
 	for _, r := range slices.Backward(in.sites) {
 		if r.site.node != n {
 			break
 		}
-		if r.from != 0 && r.kind == UseCall {
+		if r.from != 0 && r.kind == kind {
 			return true
 		}
 	}
@@ -178,6 +193,14 @@ func (a *Analyzer) noteUnstated(callee Callee) {
 		return
 	}
 	a.rec.unstated = append(a.rec.unstated, resolution{callee: callee, kind: bodyThrowsFrom, from: a.useSite.node})
+}
+
+// noteHanded notes that a builtin runs the closures it is given here.
+func (a *Analyzer) noteHanded() {
+	if a.quiet > 0 || a.flow.unreached {
+		return
+	}
+	a.rec.unstated = append(a.rec.unstated, resolution{kind: bodyThrowsHanded, from: a.useSite.node})
 }
 
 // propertyThrows takes a property that is read or written, of which opensByProperty tells once it
@@ -372,6 +395,8 @@ func (q *quietCode) quiet(n ast.Node) bool {
 		return (q.lists(token.TextUnhandledMatch) || hasDefault(ast.Narrow[ast.Match](n))) && q.parts(n)
 	case ast.KindMatchArm:
 		return q.parts(n)
+	case ast.KindArray:
+		return q.fills(ast.Narrow[ast.Array](n))
 	case ast.KindPostfix:
 		return q.computes(ast.Narrow[ast.Postfix](n).Operand())
 	case ast.KindAssign:
@@ -393,16 +418,56 @@ func (q *quietCode) tries(t ast.Try) bool {
 	return q.quiet(t.Body().Node()) && (t.Finally().IsNil() || q.quiet(t.Finally().Node()))
 }
 
-// calls takes a call of a function that the file always declares, so that the call finds it,
-// with as many arguments of its own types as it takes. What it throws itself is noted, unless
-// it has a tag, which may be wrong.
+// fills takes an array whose keys PHP takes as they are. An item without a key has none left
+// after the largest integer, so either all have one or none.
+func (q *quietCode) fills(made ast.Array) bool {
+	keyed := 0
+	for _, item := range made.Items().All() {
+		if item.IsNil() || item.ByRef() || item.Unpack() || !q.quiet(item.Value().Node()) {
+			return false
+		}
+		if key := item.Key(); !key.IsNil() {
+			if keyed++; !q.holds(key, isOffset) || !q.quiet(key.Node()) {
+				return false
+			}
+		}
+	}
+	return keyed == 0 || keyed == made.Items().Len()
+}
+
+func isOffset(atom types.Type) bool { return isInt(atom) || stringLike(atom) }
+
+// calls takes a call of a function that the file or PHP always declares, so that the call finds
+// it, with as many arguments of its own types as it takes. What it throws itself is noted,
+// unless it has a tag, which may be wrong.
 func (q *quietCode) calls(c ast.Call) bool {
 	fetch, ok := ast.As[ast.ConstFetch](c.Callee())
 	if !ok {
 		return false
 	}
 	fn, _, found := q.a.function(fetch.Name())
-	return found && !tagged(fn.Code()) && c.Args().Args().Len() >= requiredParams(fn) && q.given(fn, c.Args()) && q.a.declaresAlways(fn)
+	if !found || c.Args().Args().Len() < requiredParams(fn) || !q.given(fn, c.Args()) {
+		return false
+	}
+	if q.a.cb.Builtin(fn.File()) {
+		return q.asNoted(fn, c.Args())
+	}
+	return !tagged(fn.Code()) && q.a.declaresAlways(fn)
+}
+
+// asNoted tells whether a builtin throws nothing that is not noted, whatever the values of the
+// native types of its arguments are.
+func (q *quietCode) asNoted(fn codex.Member, args ast.ArgList) bool {
+	given := make([]argument, 0, args.Args().Len())
+	for i, arg := range args.Args().All() {
+		native := q.a.arena.Import(q.native(arg.Value()))
+		p, _ := memberParam(fn, i, token.TextNone)
+		if q.a.takesCallable(p) && !isNull(native) {
+			return false
+		}
+		given = append(given, argument{typ: native, span: arg.Span(), value: arg.Value()})
+	}
+	return builtins.PermanentFunction(fn.Name()) && q.a.throwsAsNoted(fn, given)
 }
 
 // given tells whether arguments fit the types of the parameters they are for.

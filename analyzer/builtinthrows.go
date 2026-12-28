@@ -5,6 +5,7 @@ import (
 	"slices"
 
 	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/builtins"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
@@ -96,8 +97,74 @@ func (a *Analyzer) builtinFunctionThrows(fn codex.Member, args []argument, at as
 	case !thrown.IsNil():
 		a.throwsType(thrown, origin, at)
 	case !known && (len(args) > 0 || requiredParams(fn) > 0):
-		a.throwsAnything()
+		a.builtinThrowsUntold(fn, c)
 	}
+}
+
+// builtinThrowsUntold takes a builtin without a tag. Its stub may miss one, so for reports it
+// throws anything, but for Throws nothing more than is noted where PHP was seen to.
+func (a *Analyzer) builtinThrowsUntold(fn codex.Member, c thrownCall) {
+	if !a.traces() || !a.throwsAsNoted(fn, c.args) {
+		a.throwsAnything()
+		return
+	}
+	a.flow.anything, a.flow.threw = true, true
+	if a.rec.usesValue(a.useSite.node, UseImplicitCall) {
+		a.noteHanded()
+	}
+}
+
+// runsNoItems are the functions that run code of an object they are given, but not of one in an
+// array.
+var runsNoItems = map[string]bool{functionCount: true, functionSizeof: true}
+
+// throwsAsNoted tells whether what a builtin throws is all noted: by itself, by the code of
+// its arguments, or because a rule tells when it does.
+func (a *Analyzer) throwsAsNoted(fn codex.Member, args []argument) bool {
+	thrown, ok := builtins.ThrownBy(fn.Name())
+	if !ok || len(thrown.Classes) > 0 && !hasThrowRule(fn.Name()) {
+		return false
+	}
+	for i, arg := range args {
+		p, ok := memberParam(fn, i, arg.name)
+		written := ok && p.Flags()&symbols.ByRef != 0 && arg.typ.IsNil()
+		switch {
+		case arg.unpack, !ok, arg.typ.IsNil() && !written:
+			return false
+		case a.handsCallback(fn, i, arg):
+			recorded := a.callsAtOnce(declared{member: fn, kind: FunctionCall}, p) && a.rec.usesValue(a.useSite.node, UseImplicitCall)
+			if !recorded && !a.allOf(arg.typ, a.throwsNamed) {
+				return false
+			}
+		case thrown.RunsNone, written, runsNoItems[fn.Name()] && a.allOf(arg.typ, cannotHoldObject):
+		case !a.holdsNoObject(arg.typ):
+			return false
+		}
+	}
+	return true
+}
+
+// throwsNamed tells whether a callback is null or a function that Throws goes into.
+func (a *Analyzer) throwsNamed(callback types.Type) bool {
+	if isNull(callback) {
+		return true
+	}
+	d, ok := a.calleeOf(callback)
+	return ok && (!a.cb.Builtin(d.member.File()) || d.kind == FunctionCall && throwsNothing(d.name))
+}
+
+func throwsNothing(function string) bool {
+	thrown, ok := builtins.ThrownBy(function)
+	return ok && thrown.RunsNone && len(thrown.Classes) == 0
+}
+
+// hasThrowRule tells whether it is known which arguments make a builtin throw.
+func hasThrowRule(function string) bool {
+	_, computed := builtinThrows[function]
+	_, raised := raisedErrors[function]
+	_, accepting := codex.Accepting(token.TextNone, function)
+	_, refusesNul := codex.NullBytes(token.TextNone, function)
+	return computed || raised || accepting || refusesNul
 }
 
 func (a *Analyzer) thrownByBuiltin(fn codex.Member, c thrownCall) (thrown types.Type, origin throwOrigin, known bool) {

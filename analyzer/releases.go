@@ -7,6 +7,7 @@ import (
 	"sync"
 
 	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/builtins"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
@@ -393,6 +394,9 @@ func (a *Analyzer) notesAsked(d declared, args []argument) {
 	if d.kind == FunctionCall {
 		if name == functionUnserialize {
 			a.noteUnknown(UseImplicitCall)
+			return
+		}
+		if thrown, ok := builtins.ThrownBy(name); ok && thrown.RunsNone {
 			return
 		}
 		if _, converts := convertingFunctions[name]; converts || convertsItems(name) || strings.HasPrefix(name, arrayFunctions) || a.testsType(d.member) {

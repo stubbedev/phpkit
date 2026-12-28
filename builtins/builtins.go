@@ -28,6 +28,9 @@ const (
 	permanentPath  = stubfile.Dir + "/permanent.txt"
 	deprecatedPath = stubfile.Dir + "/deprecated.txt"
 	effectlessPath = stubfile.Dir + "/effectless.txt"
+	throwsPath     = stubfile.Dir + "/throws.txt"
+	throwsPlain    = "plain"
+	throwsNext     = ","
 	KindClass      = "class"
 	KindFunction   = "function"
 	KindConstant   = "constant"
@@ -72,6 +75,7 @@ var (
 	permanent  = sync.OnceValue(func() string { return symbolList(permanentPath) })
 	deprecated = sync.OnceValue(func() string { return symbolList(deprecatedPath) })
 	effectless = sync.OnceValue(func() string { return symbolList(effectlessPath) })
+	throws     = sync.OnceValue(func() string { return symbolList(throwsPath) })
 )
 
 func symbolList(path string) string {
@@ -121,6 +125,29 @@ func DeprecatedSince(kind, name string) (token.Version, bool) {
 func Effectless(function string) bool {
 	_, ok := listed(effectless(), token.ToLowerASCII(function)+token.TextNewline)
 	return ok
+}
+
+// Thrown is what a function was seen to throw that PHP itself declares: the classes, when it
+// is given only values of the types it takes, and whether that holds as well when it is given
+// objects, whose code it does not run.
+type Thrown struct {
+	Classes  []string
+	RunsNone bool
+}
+
+// ThrownBy tells what a function throws besides what its callbacks do. Of most that work on
+// files, processes and the state of PHP nothing is known.
+func ThrownBy(function string) (Thrown, bool) {
+	rest, ok := listed(throws(), token.ToLowerASCII(function)+symbolEnd)
+	if !ok {
+		return Thrown{}, false
+	}
+	fields := strings.Fields(rest)
+	thrown := Thrown{RunsNone: fields[0] != throwsPlain}
+	if len(fields) > 1 {
+		thrown.Classes = strings.Split(fields[1], throwsNext)
+	}
+	return thrown, true
 }
 
 func DeprecatedSymbol(kind, name string, since token.Version) string {

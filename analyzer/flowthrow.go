@@ -394,6 +394,10 @@ func (a *Analyzer) callbackThrows(d declared, args []argument, at ast.Span) {
 	defer func() { a.argBuf = a.argBuf[:mark] }()
 	callee, passed, ok := a.forwardedCall(d, args)
 	if !ok {
+		if d.kind == FunctionCall && a.cb.Builtin(d.member.File()) {
+			a.builtinThrowsUntold(d.member, a.thrownCall(d.member, args))
+			return
+		}
 		a.throwsAnything()
 		return
 	}

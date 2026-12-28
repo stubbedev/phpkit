@@ -120,12 +120,12 @@ func (c Call) conditionFilter(params ast.Nodes[ast.Param], cond ast.Expr, by fil
 		if byKey {
 			s.set(keyName, documented(e.key))
 		}
-		outer := a.rec
+		outer, anything, open := a.rec, a.flow.anything, a.flow.open
 		a.rec = nil
 		a.quiet++
 		body, _ := a.enter(cond, s)
 		a.quiet--
-		a.rec = outer
+		a.rec, a.flow.anything, a.flow.open = outer, anything, open
 		defer func() {
 			a.release(body)
 			a.release(s)

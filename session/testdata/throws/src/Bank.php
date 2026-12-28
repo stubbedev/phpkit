@@ -110,3 +110,56 @@ function readsHooked(Hooked $h): int { return $h->width; }
 function readsAny(object $o): mixed { return $o->any; }
 
 function finallyGoesOn(int $n): int { try { $m = $n; } finally { pays($n); } return $m; }
+
+function reversed(string $s): string { return strrev($s); }
+
+function measured(string $s): array { return ['at' => strlen($s), 'parts' => explode(',', $s)]; }
+
+function splits(string $by, string $s): array { return explode($by, $s); }
+
+function repeats(string $s, int $n): string { return str_repeat($s, $n); }
+
+function joined(array $any): string { return implode(',', $any); }
+
+/** @param list<string> $names */
+function joinedNames(array $names): string { return implode(',', $names); }
+
+function mapped(array $numbers): array { return array_map(fn(int $n): int => pays($n), $numbers); }
+
+function mappedNamed(array $numbers): array { return array_map(pays(...), $numbers); }
+
+function mappedByBuiltin(array $names): array { return array_map('strtoupper', $names); }
+
+function mappedByAny(callable $by, array $names): array { return array_map($by, $names); }
+
+function sorted(array $names): array { usort($names, fn(string $a, string $b): int => strcmp($a, $b)); return $names; }
+
+function matches(string $s): bool { return preg_match('/a(b)/', $s, $found) === 1; }
+
+function loadsClass(string $class): bool { return class_exists($class); }
+
+function encodes(string $s): string { return mb_strtoupper($s); }
+
+function writesText(Written $w): string { return strrev($w); }
+
+final class Written { public function __toString(): string { throw new Refused(); } }
+
+function filtered(array $names): array { return array_filter($names, fn(string $name): bool => pays(strlen($name)) > 1); }
+
+function counted(array $items): int { return count($items); }
+
+function countedAny(\Countable $items): int { return count($items); }
+
+function greatest(int $only): mixed { return max($only); }
+
+function greatestItem(array $items): mixed { return max($items); }
+
+function greater(int $a, int $b): int { return max($a, $b); }
+
+function drawn(int $only): int { return mt_rand($only); }
+
+/** @param list<int> $any */
+function greatestOf(array $any): mixed { return max(...$any); }
+
+/** @param array{int, int} $two */
+function greaterOf(array $two): mixed { return max(...$two); }
