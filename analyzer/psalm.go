@@ -324,7 +324,7 @@ var psalmIssueTypes = []identifier{
 	{psalmParentNotFound, []Code{OutsideClassScope}},
 	{psalmStringIncrement, psalmOperand},
 	{psalmIncorrectNameCase, []Code{IncorrectNameCase}},
-	{psalmIncorrectClassCase, []Code{IncorrectClassCase}},
+	{psalmIncorrectClassCase, []Code{IncorrectClassCase, IncorrectNameCase}},
 	{psalmInvalidDeclare, []Code{InvalidDeclare}},
 	{psalmLooseComparison, []Code{LooseComparison}},
 	{psalmLooseFunctionCall, []Code{LooseFunctionCall}},
