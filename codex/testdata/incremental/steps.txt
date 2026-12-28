@@ -16,3 +16,6 @@ remove person.php
 remove hound.php
 remove feline.php
 set animal.php animal.php
+set polecat.php polecat.php
+set ferret.php ferret.php
+remove ferret.php

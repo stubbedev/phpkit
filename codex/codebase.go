@@ -550,6 +550,10 @@ func (c *Codebase) populate(name string, key []byte) (*class, string) {
 	if decl, ok := c.decl(name); ok {
 		cl.decl = decl
 		c.link(cl)
+	} else {
+		for _, alias := range c.index.Aliases(name) {
+			c.dependency(cl, alias.Symbol.Original())
+		}
 	}
 	c.store(cl)
 	return cl, cl.key

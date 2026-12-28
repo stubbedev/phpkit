@@ -15,3 +15,6 @@ remove person.php: zoo\person
 remove hound.php: zoo\hound, zoo\puppy
 remove feline.php: zoo\cat, zoo\feline
 set animal.php: zoo\animal, zoo\dog, zoo\pet
+set polecat.php: 
+set ferret.php: zoo\ferret, zoo\polecat
+remove ferret.php: zoo\ferret, zoo\polecat
