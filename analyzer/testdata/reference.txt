@@ -6458,6 +6458,9 @@ unaryoperators.php:42:219 invalid-argument argument $values of PHPStan\dumpType 
 unaryoperators.php:42:238 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
 unaryoperators.php:42:259 invalid-unary-operand unary ~ on bool
 unaryoperators.php:42:259 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
+unboundselftemplates.php:22:5 missing-parameter-type Unboundselftemplates\Coll::same has parameter $source with no type
+unboundselftemplates.php:24:25 invalid-argument argument $source of Unboundselftemplates\Coll::__construct expects callable(mixed ...): iterable, mixed given
+unboundselftemplates.php:24:9 invalid-return-statement Unboundselftemplates\Coll::same returns Unboundselftemplates\Coll<mixed, mixed>, declared Unboundselftemplates\Coll<TKey, T>
 undeclaredoffsets.php:5:16 non-existent-class class UndeclaredOffsets\Missing does not exist
 undeclaredoffsets.php:7:12 non-existent-class class UndeclaredOffsets\Missing does not exist
 undeclaredoffsets.php:10:17 non-existent-class class UndeclaredOffsets\Missing does not exist

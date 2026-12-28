@@ -3336,7 +3336,7 @@ func (a *Analyzer) construct(n ast.New, k codex.Class, late types.Late, property
 	if holdsProperties(k, args) {
 		unknown = a.arena.Mixed(types.MixedAny)
 	}
-	if hasCtor && templatedParams(ctor.Member()) && len(binds) == 0 && late != types.Static && codex.ClassKeyword(n.Class(), a.src.Text) {
+	if a.infersAsPsalm() && hasCtor && templatedParams(ctor.Member()) && len(binds) == 0 && late != types.Static {
 		return object
 	}
 	resolved := slices.ContainsFunc(binds, func(b bound) bool { return strings.EqualFold(b.template.Owner(), k.Name()) })
