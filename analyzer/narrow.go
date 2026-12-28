@@ -625,7 +625,14 @@ func (a *Analyzer) refinable(e ast.Expr) bool {
 
 func (a *Analyzer) lateClassName(e ast.Expr) bool {
 	c, ok := ast.As[ast.ClassConstFetch](e)
-	return ok && strings.EqualFold(c.Name().Span().Text(a.src.Text), token.TextClass) && strings.EqualFold(c.Class().Span().Text(a.src.Text), token.TextStatic)
+	return ok && a.lateConstant(e) && strings.EqualFold(c.Name().Span().Text(a.src.Text), token.TextClass)
+}
+
+// lateConstant tells whether e is a constant of static, which a subclass may give
+// another value but no statement can.
+func (a *Analyzer) lateConstant(e ast.Expr) bool {
+	c, ok := ast.As[ast.ClassConstFetch](e)
+	return ok && c.Name().Kind() == ast.KindIdentifierExpr && strings.EqualFold(c.Class().Span().Text(a.src.Text), token.TextStatic)
 }
 
 func (a *Analyzer) pathOf(e ast.Expr) (string, bool) {
@@ -639,7 +646,7 @@ func (a *Analyzer) pathOf(e ast.Expr) (string, bool) {
 }
 
 func (a *Analyzer) recallable(e ast.Expr) bool {
-	return (pathable(e) || a.lateClassName(e)) && a.repeats(e) && (!a.infersAsPsalm() || !a.throughDynamicName(e))
+	return (pathable(e) || a.lateConstant(e)) && a.repeats(e) && (!a.infersAsPsalm() || !a.throughDynamicName(e))
 }
 
 func (a *Analyzer) throughDynamicName(e ast.Expr) bool {

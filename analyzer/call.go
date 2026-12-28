@@ -5617,7 +5617,13 @@ func (a *Analyzer) classConstFetch(c ast.ClassConstFetch, s *scope) types.Type {
 		}
 		return a.arena.ClassStringLit(a.classNameFetched(c, k))
 	}
-	return a.memberOf(target, func() (types.Type, bool) { return a.fetchedConstant(target, k, name, c.Span()) })
+	fetched := a.memberOf(target, func() (types.Type, bool) { return a.fetchedConstant(target, k, name, c.Span()) })
+	if a.lateConstant(c.Expr()) {
+		if held, ok := a.pathType(c.Expr(), s); ok {
+			return held
+		}
+	}
+	return fetched
 }
 
 func (a *Analyzer) classNameFetched(c ast.ClassConstFetch, k codex.Class) string {
