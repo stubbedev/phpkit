@@ -1249,10 +1249,21 @@ func (a *Analyzer) asLists(arrays types.Type) types.Type {
 	})
 }
 
+// storedInUnknown gives an unknown value once an offset of it is written, which makes an
+// array of null and of false.
+func (a *Analyzer) storedInUnknown(container types.Type) types.Type {
+	if container.Subtracted().IsNil() || a.check.Disjoint(container, a.arena.Union(a.arena.Null(), a.arena.False())) {
+		return container
+	}
+	return a.arena.Union(container, a.arena.MixedArray(types.NonEmptySize))
+}
+
 func (a *Analyzer) storedAt(d ast.ArrayDimFetch, container, key, value types.Type) types.Type {
 	switch {
-	case container.Kind() == types.KindMixed, container.Kind() == types.KindNever:
+	case container.Kind() == types.KindNever:
 		return container
+	case container.Kind() == types.KindMixed:
+		return a.storedInUnknown(container)
 	case unboundTemplate(container):
 		return a.arena.ExplicitMixed()
 	}

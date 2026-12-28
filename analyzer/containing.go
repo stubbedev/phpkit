@@ -92,8 +92,10 @@ func (a *Analyzer) narrowFound(call ast.Expr, key ast.Variable, s *scope) {
 	switch {
 	case a.allOf(item, isArray):
 		_, item = a.keyValue(item)
-	case !isUnknown(item):
+	case item.IsNil() || !isUnknown(item):
 		return
+	default:
+		item = a.arena.WithOrigin(a.arena.Mixed(types.MixedAny), item)
 	}
 	if a.comparesStrictly(args, s) {
 		item = a.refinedType(item, refinement{to: a.quietly(needle, s).typ, exact: true})

@@ -445,6 +445,72 @@ lender.php:26:5 missing-parameter-type Undeclared\Shared\Owner::keep has paramet
 lender.php:26:5 missing-return-type Undeclared\Shared\Owner::keep has no return type
 lender.php:31:5 missing-parameter-type Undeclared\Shared\Owner::rent has parameter $value with no type
 lender.php:31:5 missing-return-type Undeclared\Shared\Owner::rent has no return type
+madearrays.php:10 $x['a'] = 1 => 1
+madearrays.php:11 $written = $x => mixed~array{}
+madearrays.php:12 $isArray = is_array($x) => bool
+madearrays.php:18 $x['a']['b'][] = 1 => 1
+madearrays.php:19 $written = $x => mixed~array{}
+madearrays.php:20 $isArray = is_array($x) => bool
+madearrays.php:26 $x['a'] = 1 => 1
+madearrays.php:27 $written = $x => mixed~array{}
+madearrays.php:28 $isArray = is_array($x) => bool
+madearrays.php:34 $x['a'] ??= 1 => nonnull
+madearrays.php:35 $isArray = is_array($x) => bool
+madearrays.php:41 [$x['a']] = [1] => array{1}
+madearrays.php:42 $isArray = is_array($x) => bool
+madearrays.php:49 $isArray = is_array($x) => bool
+madearrays.php:55 $r = &$x['a'] => mixed
+madearrays.php:56 $isArray = is_array($x) => bool
+madearrays.php:64 $at = array_search('1', $x) => int|string|false
+madearrays.php:65 $item = $x[$at] => mixed
+madearrays.php:66 $isInt = is_int($item) => bool
+madearrays.php:5:1 missing-return-type Undeclared\MadeArrays\takesNullable has no return type
+madearrays.php:7:1 missing-parameter-type Undeclared\MadeArrays\assigned has parameter $x with no type
+madearrays.php:7:1 missing-return-type Undeclared\MadeArrays\assigned has no return type
+madearrays.php:9:5 unused-pure-result calling trim on its own has no effect: it is pure and its result is not used
+madearrays.php:9:10 invalid-argument argument $string of trim expects string, mixed given
+madearrays.php:10:5 mixed-array-access offset 'a' accessed on mixed
+madearrays.php:15:1 missing-parameter-type Undeclared\MadeArrays\appended has parameter $x with no type
+madearrays.php:15:1 missing-return-type Undeclared\MadeArrays\appended has no return type
+madearrays.php:17:5 unused-pure-result calling trim on its own has no effect: it is pure and its result is not used
+madearrays.php:17:10 invalid-argument argument $string of trim expects string, mixed given
+madearrays.php:18:5 mixed-array-access offset 'a' accessed on mixed
+madearrays.php:18:5 mixed-array-access offset 'b' accessed on mixed
+madearrays.php:18:5 mixed-array-access offset [] accessed on mixed
+madearrays.php:23:1 missing-parameter-type Undeclared\MadeArrays\assignedOnNullable has parameter $x with no type
+madearrays.php:23:1 missing-return-type Undeclared\MadeArrays\assignedOnNullable has no return type
+madearrays.php:25:19 invalid-argument argument $counted of Undeclared\MadeArrays\takesNullable expects Countable|null, mixed given
+madearrays.php:26:5 mixed-array-access offset 'a' accessed on mixed
+madearrays.php:31:1 missing-parameter-type Undeclared\MadeArrays\coalesced has parameter $x with no type
+madearrays.php:31:1 missing-return-type Undeclared\MadeArrays\coalesced has no return type
+madearrays.php:33:5 unused-pure-result calling trim on its own has no effect: it is pure and its result is not used
+madearrays.php:33:10 invalid-argument argument $string of trim expects string, mixed given
+madearrays.php:34:5 mixed-array-access offset 'a' accessed on mixed
+madearrays.php:38:1 missing-parameter-type Undeclared\MadeArrays\destructured has parameter $x with no type
+madearrays.php:38:1 missing-return-type Undeclared\MadeArrays\destructured has no return type
+madearrays.php:40:5 unused-pure-result calling trim on its own has no effect: it is pure and its result is not used
+madearrays.php:40:10 invalid-argument argument $string of trim expects string, mixed given
+madearrays.php:41:6 mixed-array-access offset 'a' accessed on mixed
+madearrays.php:45:1 missing-parameter-type Undeclared\MadeArrays\filledByCallee has parameter $x with no type
+madearrays.php:45:1 missing-return-type Undeclared\MadeArrays\filledByCallee has no return type
+madearrays.php:47:5 unused-pure-result calling trim on its own has no effect: it is pure and its result is not used
+madearrays.php:47:10 invalid-argument argument $string of trim expects string, mixed given
+madearrays.php:48:28 mixed-array-access offset 'a' accessed on mixed
+madearrays.php:52:1 missing-parameter-type Undeclared\MadeArrays\referred has parameter $x with no type
+madearrays.php:52:1 missing-return-type Undeclared\MadeArrays\referred has no return type
+madearrays.php:54:5 unused-pure-result calling trim on its own has no effect: it is pure and its result is not used
+madearrays.php:54:10 invalid-argument argument $string of trim expects string, mixed given
+madearrays.php:55:11 mixed-array-access offset 'a' accessed on mixed
+madearrays.php:59:1 missing-parameter-type Undeclared\MadeArrays\found has parameter $x with no type
+madearrays.php:59:1 missing-return-type Undeclared\MadeArrays\found has no return type
+madearrays.php:64:43 invalid-argument argument $haystack of array_search expects array, mixed given
+madearrays.php:25:5 unused-pure-result calling Undeclared\MadeArrays\takesNullable on its own has no effect: it is pure and its result is not used
+madearrays.php:70:1 unused-pure-result calling Undeclared\MadeArrays\assigned on its own has no effect: it is pure and its result is not used
+madearrays.php:71:1 unused-pure-result calling Undeclared\MadeArrays\appended on its own has no effect: it is pure and its result is not used
+madearrays.php:72:1 unused-pure-result calling Undeclared\MadeArrays\assignedOnNullable on its own has no effect: it is pure and its result is not used
+madearrays.php:73:1 unused-pure-result calling Undeclared\MadeArrays\coalesced on its own has no effect: it is pure and its result is not used
+madearrays.php:74:1 unused-pure-result calling Undeclared\MadeArrays\destructured on its own has no effect: it is pure and its result is not used
+madearrays.php:77:1 unused-pure-result calling Undeclared\MadeArrays\found on its own has no effect: it is pure and its result is not used
 members.php:22 $unset = $this->unset => mixed
 members.php:23 $set = $this->set => int
 members.php:36 $settled = $this->settled => array{int}

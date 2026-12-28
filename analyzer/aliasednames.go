@@ -49,12 +49,16 @@ func (a *Analyzer) aliasedByCallee(d declared, args []argument) {
 	}
 }
 
+// noteAliased notes the variable a reference is taken of, or of an offset of which one is
+// taken, since that makes an array of null.
 func (a *Analyzer) noteAliased(into *aliasedNames, e ast.Expr) {
 	switch e.Kind() {
 	case ast.KindVariable:
 		into.add(ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](e)))
 	case ast.KindVariableVariable:
 		into.every = true
+	case ast.KindArrayDimFetch:
+		a.noteAliased(into, ast.Narrow[ast.ArrayDimFetch](e).Array())
 	}
 }
 
