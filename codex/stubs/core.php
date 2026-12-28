@@ -726,6 +726,12 @@ class ReflectionIntersectionType extends ReflectionType
     public function getTypes(): array {}
 }
 
+class Exception implements Throwable
+{
+    /** @var string */
+    protected $message;
+}
+
 class DOMElement extends DOMNode
 {
     /** @var string */
