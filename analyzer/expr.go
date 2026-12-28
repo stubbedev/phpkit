@@ -1852,6 +1852,7 @@ func (a *Analyzer) destructure(target ast.Expr, value valued, s *scope) {
 			bound = held[i]
 		}
 		a.assign(item.Value(), bound, s)
+		a.followReferences(s)
 		a.mixedItem(item.Value(), value.typ, bound.typ, s)
 		if v, ok := ast.As[ast.Variable](item.Value()); ok {
 			s.bind(ast.VariableName(a.src.Text, v), boundUntraced)

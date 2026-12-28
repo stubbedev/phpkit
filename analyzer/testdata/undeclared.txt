@@ -1909,6 +1909,23 @@ passedon.php:132 $w = 'words' => 'words'
 passedon.php:140 $v = 'words' => 'words'
 passedon.php:139 $write = function () use (&$v) {
         $v = 'words';
+partsreferred.php:7 $items = [1] => array{1}
+partsreferred.php:8 $first = &$items[0] => 1
+partsreferred.php:9 $second = &$items[0] => 1
+partsreferred.php:10 [$first, $second] = [[1], $number] => array{array{1}, int}
+partsreferred.php:11 $result = [$first, $second, $items] => array{int, int, array{int}}
+partsreferred.php:18 $second = 0 => 0
+partsreferred.php:19 $first = &$second => 0
+partsreferred.php:20 ['a' => $first, 'b' => $second] = ['a' => 'x', 'b' => $number] => array{a: 'x', b: int}
+partsreferred.php:21 $result = [$first, $second] => array{int, int}
+partsreferred.php:28 $items = [1, 2] => array{1, 2}
+partsreferred.php:29 $first = &$items[0] => 1
+partsreferred.php:30 $second = &$items[1] => 2
+partsreferred.php:31 [$first, $second] = [[1], $number] => array{array{1}, int}
+partsreferred.php:32 $result = [$first, $second, $items] => array{array{1}, int, array{array{1}, int}}
+partsreferred.php:5:1 missing-return-type Undeclared\PartsReferred\toOneItem has no return type
+partsreferred.php:16:1 missing-return-type Undeclared\PartsReferred\toOneVariable has no return type
+partsreferred.php:26:1 missing-return-type Undeclared\PartsReferred\apart has no return type
     } => Closure(): void
 passedon.php:149 $name = 'v' => 'v'
 passedon.php:150 $$name = 'words' => 'words'
