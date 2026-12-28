@@ -230,7 +230,7 @@ func (a *Analyzer) destructorThrows(k codex.Class, at ast.Span) {
 // before it is written or unset, and of what that holds.
 func (a *Analyzer) releasedRuns(target ast.Expr, s *scope) {
 	a.followedRelease(target, s)
-	if a.flow.computed == target.ID() {
+	if a.flow.computed == target.ID() || a.flow.fresh == target.ID() {
 		return
 	}
 	doubts := !a.forgetsAliases() && s.holdsStatics()
@@ -436,6 +436,34 @@ func (a *Analyzer) heldByForeach(target ast.Expr, s *scope) bool {
 		return false
 	}
 	return !a.writesVariable(f.Body().Node(), name)
+}
+
+// introduces tells whether a target is a variable that nothing has written yet.
+func (a *Analyzer) introduces(target ast.Expr, s *scope) bool {
+	v, ok := ast.As[ast.Variable](target)
+	if !ok || a.fn.body.IsNil() {
+		return false
+	}
+	name := ast.VariableName(a.src.Text, v)
+	return s.find(name) < 0 && !s.mayHold(name)
+}
+
+// onlyCaptures tells whether a value names the variable that it is assigned to only to capture
+// it in closures that do not write it: the variable holds nothing yet when it is assigned.
+func (a *Analyzer) onlyCaptures(as ast.Assign) bool {
+	name := ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](as.Target()))
+	only := true
+	ast.Walk(as.Value().Node(), func(n ast.Node) bool {
+		switch n.Kind() {
+		case ast.KindClosure:
+			only = only && !a.writesVariable(ast.Narrow[ast.Closure](n).Body().Node(), name)
+			return false
+		case ast.KindVariable:
+			only = only && ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](n)) != name
+		}
+		return only
+	})
+	return only
 }
 
 // writesVariable tells whether code may write a variable or an item in it, or lets other code

@@ -574,6 +574,7 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 		a.stepKeys(as.Target(), s)
 		outer := a.assigning
 		a.assigning = a.assignmentOf(as)
+		introduces := a.introduces(as.Target(), s)
 		value := a.after(as.Value(), a.assignedValue(as, s))
 		if as.ByRef() {
 			a.onlyAssigned(as.Value(), s)
@@ -609,7 +610,12 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 		if !branched || !a.branchTarget.IsNil() {
 			a.branchTarget = ast.Expr{}
 			annotated := a.annotatedTarget(as.Target(), value)
+			fresh := a.flow.fresh
+			if introduces && !a.introduces(as.Target(), s) && a.onlyCaptures(as) {
+				a.flow.fresh = as.Target().ID()
+			}
 			a.assignHeld(as, annotated, s)
+			a.flow.fresh = fresh
 			if annotated.typ != value.typ {
 				a.annotatedReferenceAssigned(as.Target(), value)
 			}

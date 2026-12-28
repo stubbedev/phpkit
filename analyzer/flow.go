@@ -55,7 +55,9 @@ type flow struct {
 	iterating ast.NodeID
 	// computed is a target that is given what is computed from its own value, which was no
 	// object that is let go.
-	computed     ast.NodeID
+	computed ast.NodeID
+	// fresh is a target that is given a value where it surely holds nothing.
+	fresh        ast.NodeID
 	returnedTest ast.NodeID
 	asserted     []assertedArg
 	uses         []variableUse
