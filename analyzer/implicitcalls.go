@@ -612,6 +612,55 @@ func (a *Analyzer) introduces(target ast.Expr, s *scope) bool {
 	return s.find(name) < 0 && !s.mayHold(name)
 }
 
+// initializes tells whether a constructor gives a typed property its first value: it holds
+// nothing before, as the constructor did no more with its object yet than to use other
+// properties.
+func (a *Analyzer) initializes(as ast.Assign) bool {
+	if !a.fn.head.constructs || a.inClosure() || len(a.exits) > 0 || as.ByRef() || a.rec == nil && !a.forgetsRan() {
+		return false
+	}
+	name, ok := a.ownFetched(as.Target())
+	if !ok {
+		return false
+	}
+	look, ok := a.fn.class.Property(name)
+	if !ok || !ownCode(a.fn.class, look) || !startsUnset(look.Member()) || look.Member().Native().IsNil() {
+		return false
+	}
+	first := true
+	fetched := a.receiversHeld[:0]
+	ast.Walk(a.fn.body.Node(), func(n ast.Node) bool {
+		if !first || n.Span().Start >= as.Span().End {
+			return false
+		}
+		switch n.Kind() {
+		case ast.KindPropertyFetch:
+			p := ast.Narrow[ast.PropertyFetch](n)
+			if codex.IsThis(p.Object(), a.src.Text) {
+				other, named := codex.PropertyName(p, a.src.Text)
+				first = named && (other != name || n.ID() == as.Target().ID())
+				fetched = append(fetched, p.Object().ID())
+			}
+		case ast.KindVariable:
+			first = !codex.IsThis(ast.Narrow[ast.Expr](n), a.src.Text) || slices.Contains(fetched, n.ID())
+		case ast.KindStaticCall, ast.KindInclude, ast.KindEval, ast.KindGoto:
+			first = false
+		}
+		return first
+	})
+	a.receiversHeld = fetched
+	return first
+}
+
+// ownFetched gives the name of the property of $this that an expression fetches.
+func (a *Analyzer) ownFetched(e ast.Expr) (string, bool) {
+	p, ok := ast.As[ast.PropertyFetch](e)
+	if !ok || !codex.IsThis(p.Object(), a.src.Text) {
+		return token.TextNone, false
+	}
+	return codex.PropertyName(p, a.src.Text)
+}
+
 // holdsDefaults notes the default values that the properties of a new object hold which no
 // constructor wrote, where their types leave open what a write to them destroys.
 func (a *Analyzer) holdsDefaults(as ast.Assign, made types.Type, s *scope) {

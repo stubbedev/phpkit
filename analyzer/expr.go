@@ -618,7 +618,7 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 			a.branchTarget = ast.Expr{}
 			annotated := a.annotatedTarget(as.Target(), value)
 			fresh := a.flow.fresh
-			if introduces && !a.introduces(as.Target(), s) && a.onlyCaptures(as) {
+			if introduces && !a.introduces(as.Target(), s) && a.onlyCaptures(as) || a.initializes(as) {
 				a.flow.fresh = as.Target().ID()
 			}
 			a.assignHeld(as, annotated, s)
