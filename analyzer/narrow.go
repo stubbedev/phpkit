@@ -211,6 +211,8 @@ type refinement struct {
 	exact     bool
 }
 
+func (r refinement) testsTruth() bool { return r.exact && r.to.Kind() == types.KindMixed }
+
 func (a *Analyzer) refined(v valued, r refinement) valued {
 	if v.missable {
 		return a.refinedMissable(v, r)
@@ -338,11 +340,32 @@ func (a *Analyzer) refineHeld(target ast.Expr, s *scope, r refinement) {
 func (a *Analyzer) refinedPath(target ast.Expr, key string, s *scope, r refinement) valued {
 	held := a.quietlyApart(target, s)
 	changed := a.refined(held, r)
+	if isUnknown(held.typ) && (isUnknown(changed.typ) || r.testsTruth()) && a.throughUnknownCall(target, s) {
+		return held
+	}
 	if !held.doubted || changed != held || a.refinedType(held.typ, r).Kind() != types.KindNever || s.find(key) < 0 {
 		return changed
 	}
 	s.dropPath(key)
 	return a.refined(a.quietlyApart(target, s), r)
+}
+
+// throughUnknownCall tells whether an unknown value is the result of a call or is read from a
+// result that is unknown too. A test of it tells nothing of the next one: what runs between the
+// two may change the result.
+func (a *Analyzer) throughUnknownCall(unknown ast.Expr, s *scope) bool {
+	for e := unknown; ; {
+		switch {
+		case isCall(e):
+			return e.ID() == unknown.ID() || isUnknown(a.quietlyApart(e, s).typ)
+		case e.Kind() == ast.KindArrayDimFetch:
+			e = ast.Narrow[ast.ArrayDimFetch](e).Array()
+		case e.Kind() == ast.KindPropertyFetch:
+			e = ast.Narrow[ast.PropertyFetch](e).Object()
+		default:
+			return false
+		}
+	}
 }
 
 func (a *Analyzer) settled(s *scope, at int, t types.Type) {

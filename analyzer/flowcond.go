@@ -235,7 +235,7 @@ func settled(t types.Type) bool {
 	for i := range t.NumAtoms() {
 		switch atom := t.Atom(i); atom.Kind() {
 		case types.KindMixed:
-			if atom.Subtracted().IsNil() {
+			if atom.Subtracted().IsNil() && atom.Mixed() != types.MixedTruthy {
 				return false
 			}
 		case types.KindTemplate:

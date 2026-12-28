@@ -118,6 +118,7 @@ strict.php:98:32 unused-assignment value assigned to $b["x"]["y"] is never read
 undeclared.php:9:14 non-existent-property property Strict\Undeclared\Holder::$missing does not exist
 undeclared.php:16:16 non-existent-property property Strict\Undeclared\Holder::$other does not exist
 undeclared.php:21:14 non-existent-property property Strict\Undeclared\Holder::$missing does not exist
+undeclared.php:25:16 redundant-condition $this->missing is always true
 undeclared.php:30:13 non-existent-property property Strict\Undeclared\Holder::$missing does not exist
 undeclared.php:34:16 non-boolean-condition && expects a boolean, mixed given
 undeclared.php:39:17 non-existent-property property Strict\Undeclared\Holder::$missing does not exist

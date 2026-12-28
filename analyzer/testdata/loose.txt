@@ -411,6 +411,12 @@ templatearguments.php:46:9 invalid-property-assignment-value property $held of A
 templateclassmethods.php:21:5 non-existent-method method T::make() does not exist
 templatekeywrites.php:46:9 invalid-offset-write offset TKey cannot be written to $this(Loose\TemplateKeyWrites\ArrayKeyNullable<TKey, TValue>)
 traitstrictloose.php:9:23 invalid-argument argument $string of strlen expects string, TraitStrict\Label given
+truthyunknowns.php:11:9 redundant-condition $a['x'] is always true
+truthyunknowns.php:21:10 redundant-condition $v ? 1 : 2 is always true
+truthyunknowns.php:22:9 impossible-condition $v === null is always false
+truthyunknowns.php:22:24 impossible-condition $v === false is always false
+truthyunknowns.php:22:9 impossible-condition $v === null || $v === false is always false
+truthyunknowns.php:38:5 possibly-undefined-variable variable $set might not be defined
 unioncalls.php:12:11 invalid-argument argument $c of App\UnionCalls\A::s expects Countable, int given
 unioncalls.php:14:11 invalid-argument argument $c of App\UnionCalls\A::i expects int|string, array given
 unioncalls.php:20:11 invalid-argument argument $c of App\UnionCalls\A::s expects Countable, int given
