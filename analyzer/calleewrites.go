@@ -24,6 +24,7 @@ type bodySite struct {
 	src       codex.Source
 }
 
+// inClass tells whether the body is of a method, for a function has no class.
 func (site bodySite) inClass() bool { return site.class != (codex.Class{}) }
 
 type calleeWrites struct {
@@ -234,7 +235,7 @@ func (a *Analyzer) siteClass(site bodySite, e ast.Expr) (codex.Class, bool) {
 	switch {
 	case !ok:
 		return codex.Class{}, false
-	case site.declaring != (codex.Class{}) && strings.EqualFold(ref.Name, site.declaring.Name()):
+	case site.inClass() && strings.EqualFold(ref.Name, site.declaring.Name()):
 		return site.class, true
 	}
 	return a.cb.Class(ref.Name)
