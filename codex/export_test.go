@@ -2,7 +2,7 @@ package codex
 
 // AccessorsLooked tells how many names were gone through to find the classes of which
 // SubclassAccesses tells, since a declaration changed.
-func (c *Codebase) AccessorsLooked() int { return c.unsetting().looked }
+func (c *Codebase) AccessorsLooked() int { return c.d.unsetting().looked }
 
 // MembersHeld tells how many records the class keeps of its members.
 func (k Class) MembersHeld() int { return len(k.c.table().members) }
@@ -16,7 +16,7 @@ func (k Class) AncestorsLooked() (looked, held int) {
 			continue
 		}
 		looked++
-		for at := startOf(k.c.places, hashName(nameHashStart, k.c.ancestors[i].cls.decl.Name())); int(k.c.places[at]) != i+1; at = after(k.c.places, at) {
+		for at := startOf(k.c.places, hashName(0, k.c.ancestors[i].cls.decl.Name())); int(k.c.places[at]) != i+1; at = after(k.c.places, at) {
 			looked++
 		}
 	}

@@ -114,7 +114,7 @@ func (a *Analyzer) promotedAgain(k codex.Class) {
 	}
 	a.declaredNames.reset()
 	for _, promoted := range [...]symbols.Flags{0, symbols.Promoted} {
-		for m := range k.Decl().Members() {
+		for m := range k.Decl().Members(a) {
 			if m.Kind() != symbols.Property || m.Origin() != codex.Declared || m.Flags()&symbols.Promoted != promoted {
 				continue
 			}

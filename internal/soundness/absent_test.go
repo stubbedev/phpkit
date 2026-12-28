@@ -75,7 +75,7 @@ func builtinSymbols(t *testing.T, version token.Version) string {
 	}
 	for k := range declared.Classes() {
 		fmt.Fprintf(&b, symbolLine, absentClass, k.Name())
-		for m := range k.Members() {
+		for m := range k.Members(codex.Unnoted{}) {
 			if name := k.Name() + token.TextDoubleColon + m.Name(); m.Origin() == codex.Declared {
 				switch m.Kind() {
 				case symbols.Method:

@@ -1028,7 +1028,7 @@ func bodied(t *testing.T, s *session.Session) (members []codex.Member) {
 				t.Fatal(err)
 			}
 			for class := range seen.Scan.Classes() {
-				for m := range class.Members() {
+				for m := range class.Members(codex.Unnoted{}) {
 					if m.Kind() == symbols.Method && m.Flags()&symbols.Abstract == 0 {
 						members = append(members, m)
 					}
@@ -1290,7 +1290,7 @@ func TestReferences(t *testing.T) {
 		}
 		for class := range seen.Scan.Classes() {
 			declares(path, class.NameSpan())
-			for m := range class.Members() {
+			for m := range class.Members(codex.Unnoted{}) {
 				declares(path, m.NameSpan())
 			}
 		}

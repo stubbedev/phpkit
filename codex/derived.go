@@ -22,41 +22,69 @@ type derived struct {
 	read     map[string]struct{}
 }
 
+// once gives what create made for the key, which lives until a declaration of the
+// codebase changes.
+func (d *derived) once(key any, create func() any) any {
+	d.lock.Lock()
+	defer d.lock.Unlock()
+	held, ok := d.held[key]
+	if !ok {
+		if d.held == nil {
+			d.held = map[any]any{}
+		}
+		held = create()
+		d.held[key] = held
+	}
+	return held
+}
+
 func (d *derived) forget() {
 	d.lock.Lock()
 	defer d.lock.Unlock()
 	clear(d.held)
 }
 
-// Derived gives what create made for the key, which lives until a declaration of
-// the codebase changes.
-func (c *Codebase) Derived(key any, create func() any) any {
-	c.derived.lock.Lock()
-	defer c.derived.lock.Unlock()
-	held, ok := c.derived.held[key]
-	if !ok {
-		if c.derived.held == nil {
-			c.derived.held = map[any]any{}
-		}
-		held = create()
-		c.derived.held[key] = held
-	}
-	return held
+// forget lets go before a change of what may be another after it.
+func (c *declarations) forget() {
+	c.derived.forget()
+	c.answered = append(c.answered[:0], ofFiles.about(token.TextNone))
 }
 
-// derivedOnce is Derived for what asks the codebase itself, which create may not do.
-func derivedOnce[T any](c *Codebase, key any, create func() T) T {
-	return c.Derived(key, func() any { return sync.OnceValue(create) }).(func() T)()
+// Derived gives what create made for the key, which lives until a declaration of the codebase
+// changes. Create is to ask only the view that it is given: whoever is given what it made is
+// noted to have asked for all of that. What it made may not hold on to the view.
+func (c *Codebase) Derived(key any, create func(view *Codebase) any) any {
+	held := c.d.onceAsked(key, func() any {
+		asks := NewAsks()
+		return asked{create(c.View(asks)), asks}
+	}).(asked)
+	c.noteAll(held.asks)
+	return held.gives
+}
+
+// asked is what was made and what the codebase was asked for that.
+type asked struct {
+	gives any
+	asks  *Asks
+}
+
+// onceAsked is once for what asks the codebase itself.
+func (c *declarations) onceAsked(key any, create func() any) any {
+	return c.derived.once(key, func() any { return sync.OnceValue(create) }).(func() any)()
 }
 
 // OnlyFunction tells whether no other declaration of the function can run in
 // place of the one the codebase chose.
-func (c *Codebase) OnlyFunction(name string) bool { return len(c.index.Functions(name)) == 1 }
+func (c *Codebase) OnlyFunction(name string) bool {
+	c.noteName(ofFunction, name)
+	return len(c.d.index.Functions(name)) == 1
+}
 
 // OnlyClass is OnlyFunction for a class.
 func (c *Codebase) OnlyClass(name string) bool {
+	c.noteName(ofClass, name)
 	_, _, anonymous := ParseAnonymousClassName(name)
-	return anonymous || len(c.index.Classes(name)) == 1
+	return anonymous || len(c.d.index.Classes(name)) == 1
 }
 
 // memberNames holds what is told of members by their names. Renamed are the names
@@ -78,25 +106,25 @@ type mover struct{ class string }
 // ReadsBodies makes the codebase the codex.BodyReader for who cannot tell for which file
 // it reads. BodiesRead then tells it of the file for good.
 func (c *Codebase) ReadsBodies(of *File) {
-	c.derived.lock.Lock()
-	defer c.derived.lock.Unlock()
-	if c.derived.read == nil {
-		c.derived.read = map[string]struct{}{}
+	c.d.derived.lock.Lock()
+	defer c.d.derived.lock.Unlock()
+	if c.d.derived.read == nil {
+		c.d.derived.read = map[string]struct{}{}
 	}
-	c.derived.read[hostfs.Key(of.Path())] = struct{}{}
+	c.d.derived.read[hostfs.Key(of.Path())] = struct{}{}
 }
 
 func (c *Codebase) BodiesRead(path string) bool {
-	c.derived.lock.Lock()
-	defer c.derived.lock.Unlock()
-	_, read := c.derived.read[hostfs.Key(path)]
+	c.d.derived.lock.Lock()
+	defer c.d.derived.lock.Unlock()
+	_, read := c.d.derived.read[hostfs.Key(path)]
 	return read
 }
 
 type memberNamesKey struct{}
 
-func (c *Codebase) memberNames() *memberNames {
-	return c.Derived(memberNamesKey{}, func() any {
+func (c *declarations) memberNames() *memberNames {
+	return c.derived.once(memberNamesKey{}, func() any {
 		names := &memberNames{moved: map[string]mover{}, byReference: map[string]struct{}{}, supplying: c.supplying}
 		names.add(c.builtins)
 		for _, s := range c.files {
@@ -156,7 +184,7 @@ func (n *memberNames) addMovers(f *File) {
 		if class.Kind() != symbols.Trait {
 			by.class = class.Name()
 		}
-		for m := range class.Members() {
+		for m := range class.members() {
 			if m.Stated()&NamedByMoved == 0 {
 				continue
 			}
@@ -174,14 +202,16 @@ func (n *memberNames) addMovers(f *File) {
 // or calls a member of the name, which may be bound to the scope of the class, or a
 // callable that may be called in it.
 func (c *Codebase) MovedCodeReaches(class, member string) bool {
-	by, ok := c.memberNames().moved[token.ToLowerASCII(member)]
+	c.noteName(ofMovedCode, member)
+	by, ok := c.d.memberNames().moved[token.ToLowerASCII(member)]
 	return ok && (by == mover{} || !strings.EqualFold(by.class, class))
 }
 
 // TakesReferences tells whether any class may have a method of the name that takes an
 // argument by reference.
 func (c *Codebase) TakesReferences(method string) bool {
-	names := c.memberNames()
+	c.noteName(ofReferences, method)
+	names := c.d.memberNames()
 	_, ok := names.byReference[token.ToLowerASCII(method)]
 	return ok || names.supplying
 }
@@ -199,10 +229,11 @@ type heirs struct {
 // Heirs counts the classes that extend a class, directly or not. It is not known where
 // classes are supplied on demand, which may not be read yet.
 func (c *Codebase) Heirs(class string) (count int, known bool) {
-	if c.supplying {
+	if c.d.supplying {
 		return 0, false
 	}
-	held := c.Derived(heirsKey{}, func() any { return c.heirs(ClassLike.extended) }).(*heirs)
+	c.note(ofHeirs.of(ofClass.about(class)))
+	held := c.d.derived.once(heirsKey{}, func() any { return c.d.heirs(ClassLike.extended) }).(*heirs)
 	key := token.ToLowerASCII(class)
 	held.lock.Lock()
 	defer held.lock.Unlock()
@@ -214,7 +245,7 @@ func (c *Codebase) Heirs(class string) (count int, known bool) {
 	return count, true
 }
 
-func (c *Codebase) heirs(above func(ClassLike, func(string) bool)) *heirs {
+func (c *declarations) heirs(above func(ClassLike, func(string) bool)) *heirs {
 	held := &heirs{of: map[string][]string{}, below: map[string]int{}}
 	for _, s := range c.files {
 		if s.file == nil {
@@ -261,10 +292,11 @@ type hierarchy struct {
 	aliases map[string][]string
 }
 
+// hierarchy is not noted: who asks for the subtypes of a class is told when these are others.
 func (c *Codebase) hierarchy() hierarchy {
-	return derivedOnce(c, subtypesKey{}, func() hierarchy {
-		return hierarchy{below: c.heirs(ClassLike.supertypes), aliases: c.aliasesOf()}
-	})
+	return c.d.onceAsked(subtypesKey{}, func() any {
+		return hierarchy{below: c.d.heirs(ClassLike.supertypes), aliases: c.d.view().aliasesOf()}
+	}).(hierarchy)
 }
 
 // Subtypes gives the classes, interfaces and enums that extend or implement a class or an
@@ -275,10 +307,11 @@ func (c *Codebase) Subtypes(class string) (subtypes []Class, all bool) {
 	if !ok {
 		return nil, false
 	}
-	return c.hierarchy().subtypes(c, asked), !c.supplying
+	return c.hierarchy().subtypes(c, asked), !c.d.supplying
 }
 
 func (h hierarchy) subtypes(c *Codebase, asked Class) []Class {
+	c.note(ofSubtypes.of(ofClass.about(asked.Name())))
 	if len(h.aliases[asked.Name()]) == 0 && len(h.below.of[token.ToLowerASCII(asked.Name())]) == 0 {
 		return nil
 	}
@@ -306,9 +339,9 @@ func byClassName(x, y Class) int { return strings.Compare(x.Name(), y.Name()) }
 
 // aliasesOf gives the lower-case names that class_alias() gives to each class.
 func (c *Codebase) aliasesOf() map[string][]string {
-	c.mu.Lock()
-	names := slices.Collect(maps.Keys(c.aliases))
-	c.mu.Unlock()
+	c.d.mu.Lock()
+	names := slices.Collect(maps.Keys(c.d.aliases))
+	c.d.mu.Unlock()
 	of := make(map[string][]string, len(names))
 	for _, alias := range names {
 		if original, ok := c.Aliased(alias); ok {
@@ -345,21 +378,25 @@ func (c *Codebase) Overrides(class, method string) (overrides []Lookup, all bool
 type havingKey struct{ method string }
 
 // Having gives the classes and enums of the project whose objects have a method, their
-// own, from a trait or inherited, by name, and whether these are all, as Subtypes does. The
-// slice is that of every caller, who does not change it.
+// own, from a trait or inherited, by name, and whether these are all, as Subtypes does.
 func (c *Codebase) Having(method string) (classes []Class, all bool) {
-	key, h := token.ToLowerASCII(method), c.hierarchy()
-	classes = derivedOnce(c, havingKey{key}, func() []Class { return c.having(key, h) })
-	return slices.Clip(classes), !c.supplying
+	key := token.ToLowerASCII(method)
+	held := c.Derived(havingKey{key}, func(view *Codebase) any { return view.having(key) }).([]*class)
+	classes = make([]Class, len(held))
+	for i, k := range held {
+		classes[i] = Class{k, c}
+	}
+	return classes, !c.d.supplying
 }
 
-func (c *Codebase) having(method string, h hierarchy) []Class {
-	var classes []Class
+func (c *Codebase) having(method string) []*class {
+	h := c.hierarchy()
+	var classes []*class
 	seen := map[string]struct{}{}
 	add := func(k Class) {
 		if _, known := seen[k.Name()]; !known && k.Decl().Kind() != symbols.Interface {
 			seen[k.Name()] = struct{}{}
-			classes = append(classes, k)
+			classes = append(classes, k.c)
 		}
 	}
 	below := func(class string) {
@@ -379,19 +416,20 @@ func (c *Codebase) having(method string, h hierarchy) []Class {
 			below(user.Class.Name())
 		}
 	}
-	slices.SortFunc(classes, byClassName)
+	slices.SortFunc(classes, func(x, y *class) int { return strings.Compare(x.decl.Name(), y.decl.Name()) })
 	return classes
 }
 
 // declaring gives what declares a method, by its lower-case name.
 func (c *Codebase) declaring(method string) []ClassLike {
+	c.noteName(ofDeclaring, method)
 	var found []ClassLike
-	for _, s := range c.files {
+	for _, s := range c.d.files {
 		if s.file == nil || c.Builtin(s.file) {
 			continue
 		}
 		for class := range s.file.Classes() {
-			for m := range class.Members() {
+			for m := range class.members() {
 				if m.Kind() == symbols.Method && token.EqualFoldASCII(m.Name(), method) {
 					found = append(found, class)
 				}
@@ -414,17 +452,18 @@ type extended struct {
 // and so have methods that run in place of the builtin ones. Classes that are supplied on
 // demand may not be read yet. Set and Remove name the builtin class when they change that.
 func (c *Codebase) Extended(builtin string) bool {
-	if c.supplying {
+	if c.d.supplying {
 		return true
 	}
 	key := token.ToLowerASCII(builtin)
-	held := c.Derived(extendedKey{}, func() any { return c.extended() }).(*extended)
+	held := c.d.derived.once(extendedKey{}, func() any { return c.d.extended() }).(*extended)
 	_, is := held.builtins[key]
 	is = is || slices.ContainsFunc(held.unknown, func(alias string) bool {
 		k, ok := c.Class(alias)
 		return ok && k.Extends(builtin)
 	})
-	c.derived.noteExtended(key, is)
+	c.note(ofExtended.of(ofClass.about(key)))
+	c.d.derived.noteExtended(key, is)
 	return is
 }
 
@@ -437,7 +476,7 @@ func (d *derived) noteExtended(key string, is bool) {
 	d.extended[key] = is
 }
 
-func (c *Codebase) extended() *extended {
+func (c *declarations) extended() *extended {
 	builtins := c.builtinClasses()
 	parents := map[string]string{}
 	declared := map[string]struct{}{}
@@ -462,7 +501,7 @@ func (c *Codebase) extended() *extended {
 	return held
 }
 
-func (c *Codebase) builtinClasses() map[string]ClassLike {
+func (c *declarations) builtinClasses() map[string]ClassLike {
 	builtins := make(map[string]ClassLike, len(c.builtins.classes))
 	for class := range c.builtins.Classes() {
 		builtins[token.ToLowerASCII(class.Name())] = class
@@ -473,7 +512,7 @@ func (c *Codebase) builtinClasses() map[string]ClassLike {
 // invalidateExtended adds the builtin classes of which Extended may tell something else
 // once a file changed: those that its classes begin or cease to be a subtype of. An alias
 // may stand for any.
-func (c *Codebase) invalidateExtended(old, now source, changed []string) []string {
+func (c *declarations) invalidateExtended(old, now source, changed []string) []string {
 	if len(c.derived.extended) == 0 {
 		return changed
 	}
@@ -498,6 +537,7 @@ func (c *Codebase) invalidateExtended(old, now source, changed []string) []strin
 	slices.Sort(concerned)
 	for _, key := range concerned {
 		delete(c.derived.extended, key)
+		c.answered = append(c.answered, ofExtended.of(ofClass.about(key)))
 		changed = c.invalidate(key, changed)
 	}
 	return changed
@@ -505,14 +545,14 @@ func (c *Codebase) invalidateExtended(old, now source, changed []string) []strin
 
 // builtinsAbove gives the builtin classes that those of the names which are not among the
 // others are or are a subtype of.
-func (c *Codebase) builtinsAbove(names, others map[string]string) map[string]struct{} {
+func (c *declarations) builtinsAbove(names, others map[string]string) map[string]struct{} {
 	above := &extended{builtins: map[string]struct{}{}}
 	var builtins map[string]ClassLike
 	for key, name := range names {
 		if _, ok := others[key]; ok {
 			continue
 		}
-		if class, ok := c.decl(name); ok && c.Builtin(class.File()) {
+		if class, ok := c.decl(name); ok && c.builtin(class.File()) {
 			if builtins == nil {
 				builtins = c.builtinClasses()
 			}

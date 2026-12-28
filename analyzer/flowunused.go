@@ -197,7 +197,7 @@ func (a *Analyzer) overridesAncestor() bool {
 		if strings.EqualFold(ancestor.Name(), k.Name()) {
 			continue
 		}
-		if ancestor.Declares(symbols.Method, a.fn.subject.name) {
+		if ancestor.Declares(a, symbols.Method, a.fn.subject.name) {
 			return true
 		}
 	}

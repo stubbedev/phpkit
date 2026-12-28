@@ -324,7 +324,7 @@ func (g *sampler) projectObjects(class string, depth int) []string {
 		}
 		switch decl.Kind() {
 		case symbols.Enum:
-			for member := range decl.Members() {
+			for member := range decl.Members(codex.Unnoted{}) {
 				if member.Kind() == symbols.Case {
 					out = append(out, fmt.Sprintf(enumCase, decl.Name(), member.Name()))
 				}

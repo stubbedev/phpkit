@@ -237,7 +237,7 @@ func builtinMember(f *codex.File, called subject) (codex.Member, bool) {
 	if !ok {
 		return codex.Member{}, false
 	}
-	for m := range k.Members() {
+	for m := range k.Members(codex.Unnoted{}) {
 		if strings.EqualFold(m.Name(), called.name) {
 			return m, true
 		}

@@ -169,7 +169,7 @@ func (a *Analyzer) propertyWidths(k codex.Class, members ast.Nodes[ast.Member]) 
 	if !a.reports(codes(TooWidePropertyType, TooWideBool)) || k.Decl().Kind() != symbols.Class {
 		return widths
 	}
-	for m := range k.Decl().Members() {
+	for m := range k.Decl().Members(a) {
 		if m.Kind() != symbols.Property || m.Origin() != codex.Declared || m.Visibility() != symbols.Private || m.Flags()&symbols.Promoted != 0 {
 			continue
 		}
@@ -227,7 +227,7 @@ func (a *Analyzer) traitsWrite(decl codex.ClassLike, property string) bool {
 		if !ok {
 			return true
 		}
-		for m := range trait.Decl().Members() {
+		for m := range trait.Decl().Members(a) {
 			for written := range m.Body(a).WritesAnywhere() {
 				if written == property {
 					return true

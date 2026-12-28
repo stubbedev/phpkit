@@ -2,6 +2,7 @@ package symbols
 
 import (
 	"reflect"
+	"slices"
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/internal/packed"
@@ -19,5 +20,19 @@ func (t *Table) DeclaresAs(other *Table) bool {
 			return true, true
 		}
 		return false, false
+	})
+}
+
+// LinksAs tells whether two versions of a file include the same and give classes the same
+// other names.
+func (t *Table) LinksAs(other *Table) bool {
+	return slices.EqualFunc(t.aliases(), other.aliases(), func(x, y aliasRecord) bool {
+		return t.str(x.name) == other.str(y.name) && t.str(x.original) == other.str(y.original)
+	}) && slices.EqualFunc(t.includes(), other.includes(), func(x, y includeRecord) bool {
+		alike := t.str(x.path) == other.str(y.path) && slices.Equal(t.partsOf(x.parts), other.partsOf(y.parts))
+		for _, r := range [...]*includeRecord{&x, &y} {
+			r.parts, r.path, r.span = list{}, text{}, ast.Span{}
+		}
+		return alike && x == y
 	})
 }

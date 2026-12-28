@@ -196,7 +196,7 @@ func (a *Analyzer) newHeir(class, base codex.Class) *heir {
 			break
 		}
 		decl := k.Decl()
-		for m := range decl.Members() {
+		for m := range decl.Members(a) {
 			if m.Kind() == symbols.Method {
 				h.methods[a.lowered(m.Name())] = m.Name()
 			}

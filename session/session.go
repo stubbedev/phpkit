@@ -47,6 +47,7 @@ type Session struct {
 	files    []file
 	free     []uint32
 	asked    askedFor
+	extended *codex.Asks
 	pool     *analyzers
 	// offered is what PHP itself declares, for CompletionsAt.
 	offered func() []Completion
@@ -65,11 +66,12 @@ type analyzers struct {
 	idle     []*analyzer.Analyzer
 }
 
-func newAnalyzers(cb *codex.Codebase, cfg analyzer.Config, extend []plugins.Extend) *analyzers {
+// newAnalyzers makes analyzers of a codebase that ask extensions, which share a view of it.
+func newAnalyzers(cb, shared *codex.Codebase, cfg analyzer.Config, extend []plugins.Extend) *analyzers {
 	return &analyzers{codebase: cb, config: sync.OnceValue(func() analyzer.Config {
 		cfg.Extenders = slices.Clone(cfg.Extenders)
 		for _, e := range extend {
-			cfg.Extenders = append(cfg.Extenders, e(cb))
+			cfg.Extenders = append(cfg.Extenders, e(shared))
 		}
 		return cfg
 	})}
@@ -131,7 +133,7 @@ func Open(root project.Root, cfg analyzer.Config, use ...plugins.Plugin) (*Sessi
 	s.offered = sync.OnceValue(func() []Completion { return offeredBy(s.codebase.Builtins()) })
 	s.config.Analysed, s.config.Lend = s.analysed, s.lend
 	if cfg.Features&analyzer.FeatureInferUndeclared != 0 {
-		s.config.Load, s.config.Asked = s.load, s.asks
+		s.config.Load, s.config.Asked, s.extended = s.load, s.asks, codex.NewAsks()
 		s.asked.reset()
 	}
 	if len(added.loadOrder) > 0 {
@@ -216,8 +218,10 @@ type Change struct {
 	// built on them included, that something looked up before.
 	Classes []string
 	// Files are the analysed files in which FeatureInferUndeclared may find
-	// something else than before, sorted: those that rest on the bodies of the file,
-	// or all when it declares something else. One that was not analysed since an
+	// something else than before, sorted: the file itself, those that asked for a
+	// declaration that is another now, and those that rest on the bodies of any of
+	// these. They are all files where a file that includes others or gives classes other
+	// names changes, or where an extension asked. One that was not analysed since an
 	// earlier update named it, or never, may be left out. Without the feature they are
 	// the files that include the file, where that does something else to their variables.
 	Files []string
@@ -245,6 +249,7 @@ func (s *Session) set(path string, read scanned) update {
 }
 
 func (s *Session) hold(path string, in analyzer.Input) {
+	in.Asks = codex.NewAsks()
 	held := file{path: path, input: in}
 	id := uint32(len(s.files))
 	if n := len(s.free); n > 0 {
@@ -291,7 +296,7 @@ func (s *Session) load(path string) analyzer.Input {
 // the bodies of files they inferred from.
 func (s *Session) renewAnalyzers() {
 	if s.pool == nil || s.config.Load != nil || len(s.config.Extenders)+len(s.extend) > 0 {
-		s.pool = newAnalyzers(s.codebase, s.config, s.extend)
+		s.pool = newAnalyzers(s.codebase, s.codebase.View(s.extended), s.config, s.extend)
 	}
 }
 

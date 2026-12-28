@@ -129,7 +129,7 @@ func (a *Analyzer) missingContract(decl codex.ClassLike, head ast.Span) {
 		return
 	}
 	unstated := false
-	for m := range decl.Members() {
+	for m := range decl.Members(a) {
 		if m.Origin() != codex.Declared || m.Kind() != symbols.Method || m.Doc()&statedContract != 0 || m.Capabilities() != 0 || decl.Kind() != symbols.Interface && m.Flags()&symbols.Abstract == 0 {
 			continue
 		}

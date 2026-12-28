@@ -139,9 +139,12 @@ fmt.Println("reanalyze users of", change.Classes)
   session gives the analyzers the bodies of the analyzed files itself.
 - With that feature a new body in one file can change issues in others.
   `Change.Files` names the files to analyze again, the changed one among them:
-  those whose analysis rests on its bodies, or all when it declares something
-  else than before. A file is not named again before it was analyzed again, so
-  keep the names until then. Without the feature it holds the files that include
+  those that asked for a declaration that is another now, also one that was not
+  there, and those whose analysis rests on the bodies of any of these. All are named
+  where a file that includes others or calls `class_alias` declares something else,
+  and where an extension asked for what changed, as it does not tell for which
+  file. A file may not be named again before it was analyzed again, so keep the
+  names until then. Without the feature it holds the files that include
   the changed one, where that now does something else to their variables.
 
 `all.Plugins()` holds every plugin. Each applies to the projects whose Composer
@@ -733,7 +736,8 @@ for _, issue := range a.File(analyzer.Input{Tree: tree, Src: src, Names: resolve
   when `Config.Load` gives them. The first run over code without types takes
   about twice the work; analyzers of the same codebase share what is found until
   a file changes. `Config.Asked` is told which files the analysis of a file rests
-  on. Arithmetic on values that PHP may throw for gives what it computes with the
+  on, and `Input.Asks` keeps what its code asked the codebase for:
+  `Codebase.Changed` tells after an update whether any of that is another. Arithmetic on values that PHP may throw for gives what it computes with the
   others, where it is `mixed` otherwise. A call that returns shows that a
   variable passed to it had a value its native parameter type takes, and a method
   call that a nullable variable held an object. A variable of unknown type stays

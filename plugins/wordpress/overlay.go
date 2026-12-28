@@ -48,7 +48,7 @@ var overlays = sync.OnceValue(func() *overlay {
 			o.add(token.TextNone, fn)
 		}
 		for k := range f.Classes() {
-			for m := range k.Members() {
+			for m := range k.Members(codex.Unnoted{}) {
 				key := token.ToLowerASCII(m.Name())
 				o.methods[key] = append(o.methods[key], owned{k.Name(), m})
 				o.add(k.Name(), m)

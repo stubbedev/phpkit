@@ -47,7 +47,7 @@ func resolveMethodThrows(b base, stubs map[string]stubClass, storm stormMethods,
 	r := methodThrows{base: b, stubs: stubs, storm: storm, fm: fm, resolved: map[string][]tag{}}
 	out := throwTags{}
 	for key, cl := range b.classes {
-		for m := range cl.Members() {
+		for m := range cl.Members(codex.Unnoted{}) {
 			if m.Kind() != symbols.Method || m.Origin() != codex.Declared {
 				continue
 			}

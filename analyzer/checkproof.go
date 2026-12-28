@@ -428,7 +428,7 @@ func (a *Analyzer) awaitWrites(f function, s *scope) {
 	if !a.enabled.has(UnprovenWrite) || f.static || !settlesReadonly(f.subject.name) {
 		return
 	}
-	for m := range f.class.Decl().Members() {
+	for m := range f.class.Decl().Members(a) {
 		if m.Kind() == symbols.Property && m.Flags()&symbols.Readonly != 0 && m.Flags()&(symbols.Promoted|symbols.Static) == 0 {
 			s.narrowPath(unsetKey+m.Name(), documented(a.arena.True()))
 		}

@@ -144,7 +144,7 @@ func (a *Analyzer) enumShape(k codex.Class, head ast.Span) {
 	}
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
-	for m := range k.Decl().Members() {
+	for m := range k.Decl().Members(a) {
 		switch {
 		case m.Origin() != codex.Declared:
 		case m.Kind() == symbols.Property:

@@ -66,7 +66,7 @@ func describeBodies(f *codex.File) description {
 	}
 	for c := range f.Classes() {
 		var named []string
-		for m := range c.Members() {
+		for m := range c.Members(codex.Unnoted{}) {
 			if m.Stated()&codex.NamedByMoved != 0 {
 				named = append(named, m.Name())
 			}
@@ -74,7 +74,7 @@ func describeBodies(f *codex.File) description {
 		if len(named) > 0 {
 			d.add(lineNamed, c.Name(), named)
 		}
-		for m := range c.Members() {
+		for m := range c.Members(codex.Unnoted{}) {
 			if m.Kind() != symbols.Method {
 				continue
 			}

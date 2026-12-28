@@ -115,9 +115,10 @@ func (in *recorder) noted(n ast.NodeID, kind UseKind) bool {
 
 // destructedClasses are the classes of the project that have a destructor, by the name of
 // each class that an object of them is of too. Releases holds what letsGo found, by the
-// releasedObject.
+// releasedObject. An analyzer that notes what it asks the codebase for has its own for each
+// file, as what it finds rests on that.
 type destructedClasses struct {
-	of         map[string][]codex.Class
+	of         map[string][]string
 	all, known bool
 	releases   *sync.Map
 }
@@ -133,20 +134,23 @@ type destructedKey struct {
 // destructed gives what lasts until a declaration changes.
 func (a *Analyzer) destructed() destructedClasses {
 	if !a.rec.destructed.known {
-		classes, all := a.cb.Having(token.TextDestructor)
-		a.rec.destructed = a.cb.Derived(destructedKey{a.strict, a.features}, func() any {
+		a.rec.destructed = a.cb.Derived(destructedKey{a.strict, a.features}, func(cb *codex.Codebase) any {
+			classes, all := cb.Having(token.TextDestructor)
 			return destructedClasses{of: byAncestor(classes), all: all, known: true, releases: &sync.Map{}}
 		}).(destructedClasses)
+		if a.cb.Kept() != nil {
+			a.rec.destructed.releases = &sync.Map{}
+		}
 	}
 	return a.rec.destructed
 }
 
-func byAncestor(classes []codex.Class) map[string][]codex.Class {
-	of := map[string][]codex.Class{}
+func byAncestor(classes []codex.Class) map[string][]string {
+	of := map[string][]string{}
 	for _, k := range classes {
-		of[k.Name()] = append(of[k.Name()], k)
+		of[k.Name()] = append(of[k.Name()], k.Name())
 		for ancestor := range k.Ancestors() {
-			of[ancestor.Name()] = append(of[ancestor.Name()], k)
+			of[ancestor.Name()] = append(of[ancestor.Name()], k.Name())
 		}
 	}
 	return of
@@ -393,8 +397,9 @@ func (a *Analyzer) letsGo(receiver types.Type, k codex.Class) releasedClasses {
 	for at := 0; at < len(walk.seen) && let.unknown == token.TextNone; at++ {
 		held := walk.seen[at]
 		exactly := at == 0 && of.exactly
-		for _, class := range destructed.of[held.Name()] {
-			if (!exactly || class.Name() == held.Name()) && !slices.Contains(let.classes, class) {
+		for _, name := range destructed.of[held.Name()] {
+			class, ok := a.cb.Class(name)
+			if ok && (!exactly || name == held.Name()) && !slices.Contains(let.classes, class) {
 				let.classes = append(let.classes, class)
 			}
 		}

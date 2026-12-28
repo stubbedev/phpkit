@@ -78,7 +78,7 @@ func (w *setterWalk) collect(look codex.Lookup) bool {
 		return false
 	}
 	for stored := range m.Body(w.a).Stores() {
-		if ownProperty(w.class, look, stored.Property) && !callees.writes(stored.Property) && !w.a.laterWritten(w.class, look, stored.Property, w.untold, codex.Member{}) {
+		if w.a.ownProperty(w.class, look, stored.Property) && !callees.writes(stored.Property) && !w.a.laterWritten(w.class, look, stored.Property, w.untold, codex.Member{}) {
 			w.writes = append(w.writes, setterWrite{property: stored.Property, param: stored.Param})
 		}
 	}
@@ -120,7 +120,7 @@ func (w *setterWalk) pass(caller codex.Lookup, passed codex.Passed, callees call
 	return true
 }
 
-func ownProperty(k codex.Class, method codex.Lookup, property string) bool {
+func (a *Analyzer) ownProperty(k codex.Class, method codex.Lookup, property string) bool {
 	look, ok := k.Property(property)
 	switch {
 	case !ok || look.Member().Flags()&symbols.Static != 0:
@@ -130,7 +130,7 @@ func ownProperty(k codex.Class, method codex.Lookup, property string) bool {
 	case look.Visibility() == symbols.Private:
 		return ownCode(k, look) && ownCode(k, method)
 	}
-	for m := range method.Declaring().Members() {
+	for m := range method.Declaring().Members(a) {
 		if m.Kind() == symbols.Property && m.Visibility() == symbols.Private && m.Name() == property {
 			return false
 		}
@@ -160,7 +160,7 @@ func (a *Analyzer) handsThisOut(k codex.Class) bool {
 		}
 	}
 	for ancestor := range k.Ancestors() {
-		for m := range ancestor.Members() {
+		for m := range ancestor.Members(a) {
 			if handsOut(m) {
 				return true
 			}
@@ -214,7 +214,7 @@ func (a *Analyzer) returnsThisOn(k codex.Class, look codex.Lookup, through []cod
 	chained := false
 	for name := range m.Body(a).ReturnedChain() {
 		called, ok := a.methodCalledFrom(k, look, name)
-		if !ok || called.Member().Flags()&symbols.Static != 0 || !dispatchedFrom(k, look, called) || !a.returnsThisOn(k, called, append(through, m)) {
+		if !ok || called.Member().Flags()&symbols.Static != 0 || !a.dispatchedFrom(k, look, called) || !a.returnsThisOn(k, called, append(through, m)) {
 			return false
 		}
 		chained = true
@@ -222,11 +222,11 @@ func (a *Analyzer) returnsThisOn(k codex.Class, look codex.Lookup, through []cod
 	return chained
 }
 
-func dispatchedFrom(k codex.Class, caller, called codex.Lookup) bool {
+func (a *Analyzer) dispatchedFrom(k codex.Class, caller, called codex.Lookup) bool {
 	if called.Visibility() == symbols.Private {
 		return strings.EqualFold(called.Declaring().Name(), caller.Declaring().Name())
 	}
-	for m := range caller.Declaring().Members() {
+	for m := range caller.Declaring().Members(a) {
 		if m.Kind() == symbols.Method && m.Visibility() == symbols.Private && strings.EqualFold(m.Name(), called.Name()) {
 			return false
 		}

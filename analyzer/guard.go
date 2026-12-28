@@ -209,8 +209,8 @@ func clonesWith(members ast.Nodes[ast.Member]) bool {
 	return found
 }
 
-func setsReadonly(k codex.Class) bool {
-	for m := range k.Decl().Members() {
+func (a *Analyzer) setsReadonly(k codex.Class) bool {
+	for m := range k.Decl().Members(a) {
 		if m.Kind() == symbols.Property && nativelyReadonly(m) {
 			return true
 		}

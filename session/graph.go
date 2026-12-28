@@ -134,7 +134,7 @@ func (g *Graph) In(path string) []Code {
 			}
 			for class := range f.Classes() {
 				code = append(code, Code{Path: path, Symbol: Symbol{Kind: SymbolClass, Name: class.Name()}})
-				for m := range class.Members() {
+				for m := range class.Members(codex.Unnoted{}) {
 					if m.Origin() == codex.Declared {
 						code = append(code, Code{Path: path, Symbol: symbolOf(class, m)})
 					}
@@ -190,7 +190,7 @@ type codeAround struct {
 func (f *fileEdges) find() {
 	declared := map[uint32]Symbol{}
 	for class := range f.seen.Scan.Classes() {
-		for m := range class.Members() {
+		for m := range class.Members(codex.Unnoted{}) {
 			if m.Origin() == codex.Declared && (m.Kind() == symbols.Method || m.Kind() == symbols.Property) {
 				declared[m.NameSpan().Start] = symbolOf(class, m)
 			}

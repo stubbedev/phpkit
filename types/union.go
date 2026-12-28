@@ -56,6 +56,15 @@ func (a *Arena) NormalizeAgainst(h Hierarchy) {
 	}
 }
 
+// Consult has the arena ask another hierarchy, which tells the same as the one it normalizes
+// against.
+func (a *Arena) Consult(h Hierarchy) {
+	a.hierarchy = h
+	if a.norm != nil {
+		a.norm.Consult(h)
+	}
+}
+
 func (a *Arena) union(ts []Type) Type {
 	a.joinedOf += len(ts)
 	for len(ts) > 0 && ts[0].IsNil() {

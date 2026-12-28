@@ -215,7 +215,7 @@ func (r *constructorReach) settles(look codex.Lookup) bool {
 
 func (r *constructorReach) followAncestors(name string) {
 	for ancestor := range r.class.Ancestors() {
-		for m := range ancestor.Members() {
+		for m := range ancestor.Members(r.a) {
 			if m.Kind() == symbols.Method && strings.EqualFold(m.Name(), name) {
 				r.reach(m, ancestor)
 			}

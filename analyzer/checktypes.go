@@ -50,7 +50,7 @@ func (a *Analyzer) classMissingTypes(k codex.Class, contexts []codex.Class) {
 	}
 	head := headOf(k.Decl())
 	class := subject{name: k.Name()}
-	for m := range k.Decl().Members() {
+	for m := range k.Decl().Members(a) {
 		if m.Origin() != codex.Declared {
 			pseudoTypes(class, m, head, a.iterableValues)
 		}
@@ -70,7 +70,7 @@ func pseudoTypes(class subject, m codex.Member, at ast.Span, check func(types.Ty
 
 func (a *Analyzer) memberMissingTypes(decl codex.ClassLike, in codex.Class) {
 	trait := decl.Kind() == symbols.Trait
-	for m := range decl.Members() {
+	for m := range decl.Members(a) {
 		switch {
 		case m.Origin() != codex.Declared:
 		case m.Kind() == symbols.Method:

@@ -38,7 +38,16 @@ type source struct {
 	aliases []string
 }
 
+// Codebase tells what all files declare. Each analysis has a view of its own, which notes
+// what it is asked for in the Asks that it is told to keep that in.
 type Codebase struct {
+	d        *declarations
+	checkers sync.Pool
+	asker
+}
+
+// declarations are what the views of a codebase share.
+type declarations struct {
 	index     *project.Index
 	builtins  *File
 	version   token.Version
@@ -62,8 +71,9 @@ type Codebase struct {
 	scratch    []resolved
 	owners     []owner
 	fromParent [len(memberPasses)][]resolved
-	checkers   sync.Pool
 	derived    derived
+	lineage    lineage
+	answered   []ask
 }
 
 // New makes a codebase over the files that index has and the symbols of PHP.
@@ -74,42 +84,48 @@ func New(index *project.Index, version token.Version) *Codebase {
 // NewWithBuiltins creates a codebase on builtins a caller kept from an earlier
 // process, see DecodeBuiltins, instead of scanning them.
 func NewWithBuiltins(index *project.Index, builtins *File) *Codebase {
-	c := &Codebase{index: index, builtins: builtins, version: builtins.version, files: map[string]source{}, users: map[string][]*class{}, traitUses: map[string][]string{}, aliases: map[string]int{}}
-	c.checkers.New = func() any { return types.NewChecker(c) }
-	c.read.Store(&classMap{})
-	return c
+	d := &declarations{index: index, builtins: builtins, version: builtins.version, files: map[string]source{}, users: map[string][]*class{}, traitUses: map[string][]string{}, aliases: map[string]int{}}
+	d.read.Store(&classMap{})
+	return d.view()
+}
+
+func (c *declarations) view() *Codebase {
+	view := &Codebase{d: c}
+	view.checkers.New = func() any { return types.NewChecker(view) }
+	return view
 }
 
 // Set puts the declarations of a file in place of those it had and gives the classes that may
 // have changed, in lower case.
 func (c *Codebase) Set(path string, f *File) []string {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	c.derived.forget()
+	c.d.mu.Lock()
+	defer c.d.mu.Unlock()
+	c.d.forget()
 	key := hostfs.Key(path)
-	old, had := c.files[key]
+	old, had := c.d.files[key]
 	if !had {
-		c.sorted.Store(nil)
+		c.d.sorted.Store(nil)
 	}
-	c.dropShadows(old.file)
-	c.indexTraitUses(key, old.file, f)
-	now := source{path: path, file: f, aliases: c.aliasKeys(path)}
-	c.files[key] = now
-	c.indexAliases(old.aliases, now.aliases)
-	return c.retrySupply(c.invalidateUnset(old, now, c.invalidateExtended(old, now, c.invalidateAll(old, now))))
+	c.d.relate(old.file, f)
+	c.d.dropShadows(old.file)
+	c.d.indexTraitUses(key, old.file, f)
+	now := source{path: path, file: f, aliases: c.d.aliasKeys(path)}
+	c.d.files[key] = now
+	c.d.indexAliases(old.aliases, now.aliases)
+	return c.d.retrySupply(c.d.invalidateUnset(old, now, c.d.invalidateExtended(old, now, c.d.invalidateAll(old, now))))
 }
 
 // SupplyClasses asks s for the classes that no file declares.
 func (c *Codebase) SupplyClasses(s project.ClassSource) {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	c.derived.forget()
-	c.index.SupplyClasses(s)
-	c.supplying = s != nil
-	c.retrySupply(nil)
+	c.d.mu.Lock()
+	defer c.d.mu.Unlock()
+	c.d.forget()
+	c.d.index.SupplyClasses(s)
+	c.d.supplying = s != nil
+	c.d.retrySupply(nil)
 }
 
-func (c *Codebase) retrySupply(changed []string) []string {
+func (c *declarations) retrySupply(changed []string) []string {
 	for _, key := range c.supplies {
 		changed = c.invalidate(key, changed)
 	}
@@ -121,24 +137,25 @@ func (c *Codebase) retrySupply(changed []string) []string {
 // Remove takes the declarations of a file out and gives the classes that may have changed, in
 // lower case.
 func (c *Codebase) Remove(path string) []string {
-	c.mu.Lock()
-	defer c.mu.Unlock()
+	c.d.mu.Lock()
+	defer c.d.mu.Unlock()
 	key := hostfs.Key(path)
-	old, ok := c.files[key]
+	old, ok := c.d.files[key]
 	if !ok {
 		return nil
 	}
-	c.derived.forget()
-	delete(c.files, key)
-	c.sorted.Store(nil)
-	c.indexAliases(old.aliases, nil)
-	c.dropShadows(old.file)
-	c.indexTraitUses(key, old.file, nil)
-	now := source{aliases: c.aliasKeys(path)}
-	return c.retrySupply(c.invalidateUnset(old, now, c.invalidateExtended(old, now, c.invalidateAll(old, now))))
+	c.d.forget()
+	c.d.relate(old.file, nil)
+	delete(c.d.files, key)
+	c.d.sorted.Store(nil)
+	c.d.indexAliases(old.aliases, nil)
+	c.d.dropShadows(old.file)
+	c.d.indexTraitUses(key, old.file, nil)
+	now := source{aliases: c.d.aliasKeys(path)}
+	return c.d.retrySupply(c.d.invalidateUnset(old, now, c.d.invalidateExtended(old, now, c.d.invalidateAll(old, now))))
 }
 
-func (c *Codebase) aliasKeys(path string) []string {
+func (c *declarations) aliasKeys(path string) []string {
 	t, ok := c.index.Table(path)
 	if !ok {
 		return nil
@@ -150,7 +167,10 @@ func (c *Codebase) aliasKeys(path string) []string {
 	return keys
 }
 
-func (c *Codebase) indexAliases(old, now []string) {
+func (c *declarations) indexAliases(old, now []string) {
+	if len(old)+len(now) > 0 {
+		c.lineage = nil
+	}
 	for _, key := range now {
 		c.aliases[key]++
 	}
@@ -161,7 +181,7 @@ func (c *Codebase) indexAliases(old, now []string) {
 	}
 }
 
-func (c *Codebase) invalidateAll(sources ...source) []string {
+func (c *declarations) invalidateAll(sources ...source) []string {
 	var changed []string
 	for _, s := range sources {
 		if s.file != nil {
@@ -176,7 +196,7 @@ func (c *Codebase) invalidateAll(sources ...source) []string {
 	return changed
 }
 
-func (c *Codebase) invalidate(key string, changed []string) []string {
+func (c *declarations) invalidate(key string, changed []string) []string {
 	if cl, ok := c.entries()[key]; ok && !cl.stale.Load() {
 		cl.stale.Store(true)
 		delete(c.dirty, key)
@@ -192,14 +212,14 @@ func (c *Codebase) invalidate(key string, changed []string) []string {
 	return changed
 }
 
-func (c *Codebase) entries() classMap {
+func (c *declarations) entries() classMap {
 	if c.dirty != nil {
 		return c.dirty
 	}
 	return *c.read.Load()
 }
 
-func (c *Codebase) cached(key []byte) (*class, bool) {
+func (c *declarations) cached(key []byte) (*class, bool) {
 	cl, ok := c.entries()[string(key)]
 	if !ok || cl.stale.Load() {
 		return nil, false
@@ -215,7 +235,7 @@ func (c *Codebase) cached(key []byte) (*class, bool) {
 	return cl, true
 }
 
-func (c *Codebase) store(cl *class) {
+func (c *declarations) store(cl *class) {
 	if c.dirty == nil {
 		read := *c.read.Load()
 		c.dirty = make(classMap, len(read)+1)
@@ -228,7 +248,7 @@ func (c *Codebase) store(cl *class) {
 	c.dirty[cl.key] = cl
 }
 
-func (c *Codebase) depend(user *class, key string) {
+func (c *declarations) depend(user *class, key string) {
 	users := c.users[key]
 	if len(users) == cap(users) {
 		users = slices.DeleteFunc(users, func(u *class) bool { return u.stale.Load() })
@@ -236,7 +256,7 @@ func (c *Codebase) depend(user *class, key string) {
 	c.users[key] = append(users, user)
 }
 
-func (c *Codebase) file(path string) (*File, bool) {
+func (c *declarations) file(path string) (*File, bool) {
 	if path == builtins.Path {
 		return c.builtins, true
 	}
@@ -259,7 +279,7 @@ func classSpan(r *classRecord) ast.Span       { return r.span }
 func memberSpan(r *memberRecord) ast.Span     { return r.span }
 func constantSpan(r *constantRecord) ast.Span { return r.span }
 
-func (c *Codebase) decl(name string) (ClassLike, bool) {
+func (c *declarations) decl(name string) (ClassLike, bool) {
 	if path, start, ok := ParseAnonymousClassName(name); ok {
 		return c.anonymous(name, path, start)
 	}
@@ -278,14 +298,14 @@ func (c *Codebase) decl(name string) (ClassLike, bool) {
 	return ClassLike{f, uint32(i)}, ok
 }
 
-func (c *Codebase) declaringFile(name, path string) (*File, bool) {
+func (c *declarations) declaringFile(name, path string) (*File, bool) {
 	if f, ok := c.file(path); ok {
 		return f, true
 	}
 	return c.suppliedFile(name, path)
 }
 
-func (c *Codebase) anonymous(name, path string, start uint32) (ClassLike, bool) {
+func (c *declarations) anonymous(name, path string, start uint32) (ClassLike, bool) {
 	f, ok := c.declaringFile(name, path)
 	if !ok {
 		return ClassLike{}, false
@@ -295,7 +315,7 @@ func (c *Codebase) anonymous(name, path string, start uint32) (ClassLike, bool) 
 	return ClassLike{f, uint32(i)}, i < len(classes) && f.str(classes[i].name) == name
 }
 
-func (c *Codebase) suppliedFile(name, path string) (*File, bool) {
+func (c *declarations) suppliedFile(name, path string) (*File, bool) {
 	src, ok := c.index.Supplied(path)
 	if !ok {
 		return nil, false
@@ -325,22 +345,23 @@ func scanSupplied(path, src string, version token.Version) (*File, error) {
 }
 
 // Builtins is the file that declares what PHP and its extensions define.
-func (c *Codebase) Builtins() *File { return c.builtins }
+func (c *Codebase) Builtins() *File { return c.d.builtins }
 
 // Files gives all that is declared: PHP's own stubs, then the files of the project by path.
 func (c *Codebase) Files() iter.Seq[*File] {
 	return func(yield func(*File) bool) {
-		if !yield(c.builtins) {
+		c.note(ofFiles.about(token.TextNone))
+		if !yield(c.d.builtins) {
 			return
 		}
-		sorted := c.sorted.Load()
+		sorted := c.d.sorted.Load()
 		if sorted == nil {
-			paths := slices.Sorted(maps.Keys(c.files))
+			paths := slices.Sorted(maps.Keys(c.d.files))
 			sorted = &paths
-			c.sorted.Store(sorted)
+			c.d.sorted.Store(sorted)
 		}
 		for _, path := range *sorted {
-			if f := c.files[path].file; f != nil && !yield(f) {
+			if f := c.d.files[path].file; f != nil && !yield(f) {
 				return
 			}
 		}
@@ -348,21 +369,24 @@ func (c *Codebase) Files() iter.Seq[*File] {
 }
 
 // Builtin tells whether f holds the declarations of PHP itself.
-func (c *Codebase) Builtin(f *File) bool { return f == c.builtins }
+func (c *Codebase) Builtin(f *File) bool { return c.d.builtin(f) }
+
+func (c *declarations) builtin(f *File) bool { return f == c.builtins }
 
 // Version is that of the PHP which the code is read for.
-func (c *Codebase) Version() token.Version { return c.version }
+func (c *Codebase) Version() token.Version { return c.d.version }
 
 // Function finds a function by its full name, whatever its case.
 func (c *Codebase) Function(name string) (Member, bool) { return c.FunctionFrom(token.TextNone, name) }
 
 // FunctionFrom finds the function that a call in file reaches where several files declare it.
 func (c *Codebase) FunctionFrom(file, name string) (Member, bool) {
-	d, ok := c.index.FunctionFrom(file, name)
+	c.noteName(ofFunction, name)
+	d, ok := c.d.index.FunctionFrom(file, name)
 	if !ok {
 		return Member{}, false
 	}
-	f, ok := c.file(d.Path)
+	f, ok := c.d.file(d.Path)
 	if !ok {
 		return Member{}, false
 	}
@@ -377,14 +401,15 @@ func (c *Codebase) Constant(name string) (Constant, bool) {
 
 // ConstantFrom finds the constant that a use in file reaches where several files define it.
 func (c *Codebase) ConstantFrom(file, name string) (Constant, bool) {
-	d, ok := c.index.ConstantFrom(file, name)
+	c.noteName(ofConstant, name)
+	d, ok := c.d.index.ConstantFrom(file, name)
 	if !ok {
 		return Constant{}, false
 	}
-	return c.declaredConstant(d)
+	return c.d.declaredConstant(d)
 }
 
-func (c *Codebase) declaredConstant(d project.Decl[symbols.ConstantSymbol]) (Constant, bool) {
+func (c *declarations) declaredConstant(d project.Decl[symbols.ConstantSymbol]) (Constant, bool) {
 	f, ok := c.file(d.Path)
 	if !ok {
 		return Constant{}, false
@@ -400,7 +425,8 @@ func (c *Codebase) declaredConstant(d project.Decl[symbols.ConstantSymbol]) (Con
 }
 
 func (c *Codebase) DefinesFirst(name, path string, nameSpan ast.Span) bool {
-	declared := c.index.Constants(name)
+	c.noteName(ofConstant, name)
+	declared := c.d.index.Constants(name)
 	for _, d := range declared {
 		if d.Path == path && d.Symbol.NameSpan() == nameSpan {
 			return len(declared) == 1 || d.Symbol.Flags()&symbols.Guarded != 0
@@ -414,7 +440,8 @@ func (c *Codebase) RivalConstants(file string, k Constant) iter.Seq[Constant] {
 		if c.Builtin(k.File()) {
 			return
 		}
-		declared := c.index.Constants(k.Name())
+		c.noteName(ofConstant, k.Name())
+		declared := c.d.index.Constants(k.Name())
 		if len(declared) == 1 && declared[0].Symbol.Flags()&symbols.Guarded == 0 {
 			return
 		}
@@ -422,7 +449,7 @@ func (c *Codebase) RivalConstants(file string, k Constant) iter.Seq[Constant] {
 			if k.File().Path() == file && d.Path != file {
 				continue
 			}
-			if rival, ok := c.declaredConstant(d); ok && !yield(rival) {
+			if rival, ok := c.d.declaredConstant(d); ok && !yield(rival) {
 				return
 			}
 		}
@@ -448,8 +475,9 @@ type resolved struct {
 }
 
 type class struct {
-	cb        *Codebase
+	d         *declarations
 	key       string
+	ask       ask
 	decl      ClassLike
 	ancestors []ancestor
 	places    ancestorPlaces
@@ -462,25 +490,42 @@ type class struct {
 }
 
 type Class struct {
-	c *class
+	c  *class
+	by *Codebase
 }
 
 // Class finds a class, interface, trait or enum by its full name, whatever its case, or by an
 // alias of it.
 func (c *Codebase) Class(name string) (Class, bool) {
+	if c.classes == nil {
+		return c.classNamed(name)
+	}
+	held := c.classes.of(name)
+	if held.class != nil && held.name == name && !held.stale.Load() {
+		return held.seen(c)
+	}
+	k, ok := c.classNamed(name)
+	if ok && k.Name() == name {
+		*held = namedClass{k.Name(), k.c}
+	}
+	return k, ok
+}
+
+func (c *Codebase) classNamed(name string) (Class, bool) {
 	name = lexer.TrimLeadingSeparator(name)
 	var buf [keyBuffer]byte
 	key := token.AppendLowerASCII(buf[:0], name)
-	if cl, ok := (*c.read.Load())[string(key)]; ok && !cl.stale.Load() {
-		return cl.view()
+	if cl, ok := (*c.d.read.Load())[string(key)]; ok && !cl.stale.Load() {
+		return cl.seen(c)
 	}
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	cl, _ := c.populate(name, key)
+	c.d.mu.Lock()
+	defer c.d.mu.Unlock()
+	cl, _ := c.d.populate(name, key)
 	if cl == nil {
+		c.noteName(ofClass, name)
 		return Class{}, false
 	}
-	return cl.view()
+	return cl.seen(c)
 }
 
 // Declared gives the class of a declaration, also of one that another of the same name hides.
@@ -488,21 +533,22 @@ func (c *Codebase) Declared(decl ClassLike) Class {
 	if k, ok := c.Class(decl.Name()); ok && k.Decl() == decl {
 		return k
 	}
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	if cl, ok := c.shadows[decl]; ok && !cl.stale.Load() {
-		return Class{cl}
+	c.d.mu.Lock()
+	defer c.d.mu.Unlock()
+	if cl, ok := c.d.shadows[decl]; ok && !cl.stale.Load() {
+		return Class{cl, c}
 	}
-	cl := &class{cb: c, key: token.ToLowerASCII(decl.Name()), decl: decl}
-	c.link(cl)
-	if c.shadows == nil {
-		c.shadows = map[ClassLike]*class{}
+	cl := newClass(c.d, token.ToLowerASCII(decl.Name()))
+	cl.decl = decl
+	c.d.link(cl)
+	if c.d.shadows == nil {
+		c.d.shadows = map[ClassLike]*class{}
 	}
-	c.shadows[decl] = cl
-	return Class{cl}
+	c.d.shadows[decl] = cl
+	return Class{cl, c}
 }
 
-func (c *Codebase) dropShadows(f *File) {
+func (c *declarations) dropShadows(f *File) {
 	if f == nil {
 		return
 	}
@@ -528,14 +574,19 @@ func (cl *class) memberOf(r *resolved) Member { return cl.member(r.owner, r.memb
 
 func (cl *class) docsOf(r *resolved) Member { return cl.member(r.docsOwner, r.docs) }
 
-func (cl *class) view() (Class, bool) {
+func newClass(d *declarations, key string) *class {
+	return &class{d: d, key: key, ask: ofClass.about(key)}
+}
+
+func (cl *class) seen(by *Codebase) (Class, bool) {
+	by.note(cl.ask)
 	if !cl.found() {
 		return Class{}, false
 	}
-	return Class{cl}, true
+	return Class{cl, by}, true
 }
 
-func (c *Codebase) populate(name string, key []byte) (*class, string) {
+func (c *declarations) populate(name string, key []byte) (*class, string) {
 	if cl, ok := c.cached(key); ok {
 		return cl, cl.key
 	}
@@ -544,7 +595,7 @@ func (c *Codebase) populate(name string, key []byte) (*class, string) {
 			return nil, v
 		}
 	}
-	cl := &class{cb: c, key: string(key)}
+	cl := newClass(c, string(key))
 	c.visiting = append(c.visiting, cl.key)
 	defer func() { c.visiting = c.visiting[:len(c.visiting)-1] }()
 	if decl, ok := c.decl(name); ok {
@@ -559,7 +610,7 @@ func (c *Codebase) populate(name string, key []byte) (*class, string) {
 	return cl, cl.key
 }
 
-func (c *Codebase) dependency(user *class, name string) *class {
+func (c *declarations) dependency(user *class, name string) *class {
 	var buf [keyBuffer]byte
 	p, key := c.populate(name, token.AppendLowerASCII(buf[:0], name))
 	c.depend(user, key)
@@ -569,7 +620,7 @@ func (c *Codebase) dependency(user *class, name string) *class {
 	return p
 }
 
-func (c *Codebase) link(cl *class) {
+func (c *declarations) link(cl *class) {
 	if declName := cl.decl.Name(); !strings.EqualFold(declName, cl.key) {
 		c.depend(cl, token.ToLowerASCII(declName))
 	}
@@ -602,7 +653,7 @@ func (c *Codebase) link(cl *class) {
 	}
 }
 
-func (c *Codebase) keepParents(parents []*class) []*class {
+func (c *declarations) keepParents(parents []*class) []*class {
 	if cap(c.kept)-len(c.kept) < len(parents) {
 		c.kept = make([]*class, 0, max(parentsChunk, len(parents)))
 	}
@@ -611,7 +662,7 @@ func (c *Codebase) keepParents(parents []*class) []*class {
 	return c.kept[at:len(c.kept):len(c.kept)]
 }
 
-func (c *Codebase) inherit(cl *class, name string) *class {
+func (c *declarations) inherit(cl *class, name string) *class {
 	p := c.dependency(cl, name)
 	if p == nil {
 		return nil
@@ -645,7 +696,7 @@ func (cl *class) ownArena() *types.Arena {
 }
 
 func implicitInterfaces(decl ClassLike, version token.Version) []string {
-	_, stringable := decl.DeclaredMethod(token.TextToString)
+	_, stringable := decl.declaredMethod(token.TextToString)
 	switch {
 	case decl.Kind() == symbols.Enum && decl.Backing().IsNil():
 		return []string{token.TextUnitEnum}
@@ -657,9 +708,8 @@ func implicitInterfaces(decl ClassLike, version token.Version) []string {
 	return nil
 }
 
-// DeclaredMethod finds a method that the declaration itself has.
-func (c ClassLike) DeclaredMethod(name string) (Member, bool) {
-	for m := range c.Members() {
+func (c ClassLike) declaredMethod(name string) (Member, bool) {
+	for m := range c.members() {
 		if m.Kind() == symbols.Method && strings.EqualFold(m.Name(), name) {
 			return m, true
 		}
@@ -839,14 +889,14 @@ func (d directParents) inherited() [2][]*class {
 // something asks for them.
 func (cl *class) table() *memberTable {
 	if !cl.resolved.Load() {
-		cl.cb.mu.Lock()
-		defer cl.cb.mu.Unlock()
-		cl.cb.resolveMembers(cl)
+		cl.d.mu.Lock()
+		defer cl.d.mu.Unlock()
+		cl.d.resolveMembers(cl)
 	}
 	return &cl.members
 }
 
-func (c *Codebase) resolveMembers(cl *class) {
+func (c *declarations) resolveMembers(cl *class) {
 	if cl.resolved.Load() {
 		return
 	}
@@ -1019,7 +1069,7 @@ func (a ancestor) overridden(kind symbols.MemberKind, name string) (resolved, bo
 }
 
 func (s *memberSet) documents(inherited, m Member) bool {
-	return documented(inherited) || s.cl.cb.Builtin(inherited.File()) && !s.cl.cb.Builtin(m.File()) && typed(inherited)
+	return documented(inherited) || s.cl.d.builtin(inherited.File()) && !s.cl.d.builtin(m.File()) && typed(inherited)
 }
 
 func typed(m Member) bool {
@@ -1059,6 +1109,7 @@ func (k Class) Ancestors() iter.Seq[ClassLike] {
 // DeclaredAbove gives the methods of a name that the ancestors of the class declare.
 func (k Class) DeclaredAbove(method string) iter.Seq2[ClassLike, Member] {
 	return func(yield func(ClassLike, Member) bool) {
+		k.by.noteMember(k.c.ask, hashMember(symbols.Method, method))
 		for _, a := range k.c.ancestors {
 			if m, ok := a.cls.declaredMethod(method); ok && !yield(a.cls.decl, m) {
 				return
@@ -1075,7 +1126,7 @@ func (cl *class) declaredMethod(name string) (Member, bool) {
 	case r.owner == ownClass:
 		return cl.memberOf(&r), true
 	}
-	return cl.decl.DeclaredMethod(name)
+	return cl.decl.declaredMethod(name)
 }
 
 // Extends tells whether the class is or has name as an ancestor, which may be an alias.
@@ -1083,7 +1134,7 @@ func (k Class) Extends(name string) bool {
 	if strings.EqualFold(k.Name(), name) || k.c.ancestorIndex(name) != ownClass {
 		return true
 	}
-	original, aliased := k.c.cb.Aliased(name)
+	original, aliased := k.by.Aliased(name)
 	return aliased && k.Extends(original)
 }
 
@@ -1091,7 +1142,7 @@ func (k Class) ancestorIndex(name string) int {
 	if i := k.c.ancestorIndex(name); i != ownClass {
 		return i
 	}
-	if original, ok := k.c.cb.Aliased(name); ok {
+	if original, ok := k.by.Aliased(name); ok {
 		return k.c.ancestorIndex(original)
 	}
 	return ownClass
@@ -1099,9 +1150,9 @@ func (k Class) ancestorIndex(name string) int {
 
 // HasAliases tells whether class_alias() names any class.
 func (c *Codebase) HasAliases() bool {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	return len(c.aliases) > 0
+	c.d.mu.Lock()
+	defer c.d.mu.Unlock()
+	return len(c.d.aliases) > 0
 }
 
 // Aliased gives the class that class_alias() gave a name to, and false for the name of a class
@@ -1173,11 +1224,19 @@ func (c ClassLike) boundArg(dst *types.Arena, named, atom types.Type) (types.Typ
 }
 
 func (k Class) member(kind symbols.MemberKind, name string) (Lookup, bool) {
-	r, ok := k.c.table().lookup(kind, name)
+	hash := hashMember(kind, name)
+	k.by.noteMember(k.c.ask, hash)
+	r, ok := k.c.table().find(hash, kind, name)
 	if !ok {
 		return Lookup{}, false
 	}
-	return Lookup{k.c, r}, true
+	return Lookup{k.c, k.by, r}, true
+}
+
+// tableRead gives the members of the class to who goes through them.
+func (k Class) tableRead() *memberTable {
+	k.by.note(ofMembers.of(k.c.ask))
+	return k.c.table()
 }
 
 // Method finds a method, whatever its case, that the class declares, inherits or has from a
@@ -1218,8 +1277,8 @@ func (k Class) MethodFrom(declared Member) (Lookup, bool) {
 // Members gives all members, own and inherited.
 func (k Class) Members() iter.Seq[Lookup] {
 	return func(yield func(Lookup) bool) {
-		for r := range k.c.table().all() {
-			if !yield(Lookup{k.c, r}) {
+		for r := range k.tableRead().all() {
+			if !yield(Lookup{k.c, k.by, r}) {
 				return
 			}
 		}
@@ -1229,8 +1288,8 @@ func (k Class) Members() iter.Seq[Lookup] {
 // OwnMembers gives the members that the class declares and those it has from its traits.
 func (k Class) OwnMembers() iter.Seq[Lookup] {
 	return func(yield func(Lookup) bool) {
-		for _, r := range k.c.table().members {
-			if (r.owner == ownClass || k.c.uses(k.c.declaring(r.owner))) && !yield(Lookup{k.c, r}) {
+		for _, r := range k.tableRead().members {
+			if (r.owner == ownClass || k.c.uses(k.c.declaring(r.owner))) && !yield(Lookup{k.c, k.by, r}) {
 				return
 			}
 		}
@@ -1248,21 +1307,21 @@ func (cl *class) uses(trait ClassLike) bool {
 
 // Base gives a class that the class extends and to which it adds little.
 func (k Class) Base() (Class, bool) {
-	t := k.c.table()
+	t := k.tableRead()
 	if t.below == nil {
 		return Class{}, false
 	}
-	return Class{t.below.parent}, true
+	return Class{t.below.parent, k.by}, true
 }
 
 // Beyond gives in order the members of the names that not only the base of the class gives it,
 // and those of the names that some members of the base have.
 func (k Class) Beyond(handed []Lookup) iter.Seq[Lookup] {
 	return func(yield func(Lookup) bool) {
-		own := k.c.table().members
+		own := k.tableRead().members
 		for _, h := range handed {
 			for len(own) > 0 && compareResolved(own[0], h.r) < 0 {
-				if !yield(Lookup{k.c, own[0]}) {
+				if !yield(Lookup{k.c, k.by, own[0]}) {
 					return
 				}
 				own = own[1:]
@@ -1275,7 +1334,7 @@ func (k Class) Beyond(handed []Lookup) iter.Seq[Lookup] {
 			}
 		}
 		for _, r := range own {
-			if !yield(Lookup{k.c, r}) {
+			if !yield(Lookup{k.c, k.by, r}) {
 				return
 			}
 		}
@@ -1283,8 +1342,9 @@ func (k Class) Beyond(handed []Lookup) iter.Seq[Lookup] {
 }
 
 type Lookup struct {
-	c *class
-	r resolved
+	c  *class
+	by *Codebase
+	r  resolved
 }
 
 // Member is the declaration that was found.
@@ -1314,7 +1374,7 @@ func (l Lookup) Tagged() (Lookup, bool) {
 		if at, ok := l.c.declaring(o).tagged(l.r.kind, l.r.name); ok {
 			tagged := l.r
 			tagged.member, tagged.owner, tagged.docs, tagged.docsOwner = at, o, at, o
-			return Lookup{l.c, tagged}, true
+			return Lookup{l.c, l.by, tagged}, true
 		}
 	}
 	return l, false
@@ -1449,7 +1509,7 @@ func (l Lookup) GlobalReturn(dst *types.Arena) types.Type {
 }
 
 func (l Lookup) inheritedType(docs Member) types.Type {
-	if doc := docs.DocType(); !doc.IsNil() || !l.c.cb.Builtin(docs.File()) || l.c.cb.Builtin(l.Member().File()) {
+	if doc := docs.DocType(); !doc.IsNil() || !l.by.Builtin(docs.File()) || l.by.Builtin(l.Member().File()) {
 		return doc
 	}
 	return docs.Native()
@@ -1468,12 +1528,12 @@ func (l Lookup) decided(dst *types.Arena, native, doc types.Type) types.Type {
 		return doc
 	}
 	own := l.inClass(dst, native, l.r.owner)
-	expanded := l.c.cb.Expand(dst, doc)
-	if l.c.cb.contains(own, expanded) {
+	expanded := l.by.Expand(dst, doc)
+	if l.by.contains(own, expanded) {
 		return doc
 	}
 	if l.r.kind == symbols.Method {
-		if kept := l.c.cb.within(dst, own, expanded); !kept.IsNil() {
+		if kept := l.by.within(dst, own, expanded); !kept.IsNil() {
 			return kept
 		}
 	}
@@ -1585,7 +1645,7 @@ func (l Lookup) documented(p Param) types.Type {
 	if p.Doc()&TypedByProperty != 0 {
 		return types.Type{}
 	}
-	if doc := p.Documented(); !doc.IsNil() || !l.c.cb.Builtin(p.f) || l.c.cb.Builtin(l.Member().File()) {
+	if doc := p.Documented(); !doc.IsNil() || !l.by.Builtin(p.f) || l.by.Builtin(l.Member().File()) {
 		return doc
 	}
 	return p.Native()
@@ -1595,14 +1655,14 @@ func (l Lookup) writtenOut(p Param) types.Type { return p.Out() }
 
 func (l Lookup) inheritedParamDoc(i int, name string, read func(Lookup, Param) types.Type, documents func(ClassLike) bool) (types.Type, owner, bool) {
 	byName := strings.EqualFold(l.r.name, token.TextConstructor)
-	if from := l.c.declaring(l.r.docsOwner); l.r.docsOwner != l.r.owner && (!byName || (l.c.cb.Builtin(l.Member().File()) || !l.c.cb.Builtin(from.File())) && documents(from)) {
+	if from := l.c.declaring(l.r.docsOwner); l.r.docsOwner != l.r.owner && (!byName || (l.by.Builtin(l.Member().File()) || !l.by.Builtin(from.File())) && documents(from)) {
 		if doc, ok := l.paramDoc(l.c.docsOf(&l.r), paramPlace{i, name, byName}, read); ok {
 			return doc, l.r.docsOwner, true
 		}
 	}
 	for _, a := range l.c.ancestors {
 		r, ok := a.overridden(l.r.kind, l.r.name)
-		if !ok || byName && (l.c.cb.Builtin(a.cls.declaring(r.owner).File()) || !documents(a.cls.decl)) {
+		if !ok || byName && (l.by.Builtin(a.cls.declaring(r.owner).File()) || !documents(a.cls.decl)) {
 			continue
 		}
 		if doc, ok := l.paramDoc(a.cls.docsOf(&r), paramPlace{i, name, byName}, read); ok {
@@ -1714,23 +1774,25 @@ func (c *Codebase) TraitUsers(trait string) []TraitUser {
 
 // TraitUsersWithin gives those TraitUsers whose file within accepts.
 func (c *Codebase) TraitUsersWithin(trait string, within func(path string) bool) []TraitUser {
-	c.mu.Lock()
-	defer c.mu.Unlock()
+	c.note(ofTraitUsers.of(ofClass.about(lexer.TrimLeadingSeparator(trait))))
+	c.d.mu.Lock()
+	defer c.d.mu.Unlock()
 	var out []TraitUser
 	traits := []string{trait}
 	for next := 0; next < len(traits); next++ {
 		name := traits[next]
-		for alias := range c.aliases {
-			if len(c.traitUses[alias]) == 0 {
+		for alias := range c.d.aliases {
+			if len(c.d.traitUses[alias]) == 0 {
 				continue
 			}
-			if original, ok := c.decl(alias); ok && sameTrait(original.Name(), name) {
+			c.noteName(ofClass, alias)
+			if original, ok := c.d.decl(alias); ok && sameTrait(original.Name(), name) {
 				traits = withTrait(traits, alias)
 			}
 		}
 		var buf [keyBuffer]byte
-		for _, key := range c.traitUses[string(appendTraitKey(buf[:0], name))] {
-			src := c.files[key]
+		for _, key := range c.d.traitUses[string(appendTraitKey(buf[:0], name))] {
+			src := c.d.files[key]
 			if !within(src.path) {
 				continue
 			}
@@ -1738,6 +1800,7 @@ func (c *Codebase) TraitUsersWithin(trait string, within func(path string) bool)
 				if !usesTrait(k, name) {
 					continue
 				}
+				c.noteName(ofClass, k.Name())
 				if k.Kind() != symbols.Trait {
 					out = append(out, TraitUser{Path: src.path, Class: k})
 					continue
@@ -1769,7 +1832,7 @@ func sameTrait(x, y string) bool {
 	return token.EqualFoldASCII(lexer.TrimLeadingSeparator(x), lexer.TrimLeadingSeparator(y))
 }
 
-func (c *Codebase) indexTraitUses(key string, old, now *File) {
+func (c *declarations) indexTraitUses(key string, old, now *File) {
 	for _, f := range [...]*File{old, now} {
 		if f == nil {
 			continue

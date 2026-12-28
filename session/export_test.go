@@ -10,7 +10,10 @@ func AsksLookedAt(files int) (reached, looked int) {
 	for by := 1; by < files; by++ {
 		a[analyzer.AskBodies].add(ask{of: uint32(by - 1), by: uint32(by)})
 	}
-	return len(a.reached(0, false)), a[analyzer.AskBodies].looked
+	first := reach{seen: map[uint32]struct{}{}}
+	first.add(0)
+	a.restOn(&first)
+	return len(first.files), a[analyzer.AskBodies].looked
 }
 
 // Waits tells whether an update waits for those that read.

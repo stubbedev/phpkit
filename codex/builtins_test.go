@@ -95,7 +95,7 @@ func TestDeprecatedSince(t *testing.T) {
 		}
 		for class := range f.Classes() {
 			add(builtins.KindClass, class.Name(), class.Doc())
-			for m := range class.Members() {
+			for m := range class.Members(codex.Unnoted{}) {
 				add(m.Kind().String(), class.Name()+token.TextDoubleColon+m.Name(), m.Doc())
 			}
 		}
@@ -130,7 +130,7 @@ func TestDecodedBuiltinsServeACodebase(t *testing.T) {
 func TestBuiltinsDeclareEachMemberOnce(t *testing.T) {
 	for v := token.PHP74; v <= token.Latest; v++ {
 		for c := range codex.Builtins(v).Classes() {
-			members := slices.Collect(c.Members())
+			members := slices.Collect(c.Members(codex.Unnoted{}))
 			for i, m := range members {
 				if slices.ContainsFunc(members[:i], func(have codex.Member) bool {
 					return have.Kind() == m.Kind() && m.Kind().CompareName(have.Name(), m.Name()) == 0
@@ -152,7 +152,7 @@ func TestWalkDoesNotAllocate(t *testing.T) {
 	params := 0
 	got := testing.AllocsPerRun(walkAllocRuns, func() {
 		for c := range f.Classes() {
-			for m := range c.Members() {
+			for m := range c.Members(codex.Unnoted{}) {
 				for range m.Params() {
 					params++
 				}

@@ -80,7 +80,7 @@ func (a *Analyzer) memberUses(k codex.Class, decl symbols.ClassDecl) memberUses 
 	uses.untracked = false
 	uses.constructor, uses.constructed = a.ownConstructor(k, decl.Members)
 	shapes := a.propertyShapes(decl.Members)
-	for m := range k.Decl().Members() {
+	for m := range k.Decl().Members(a) {
 		if m.Origin() != codex.Declared {
 			continue
 		}

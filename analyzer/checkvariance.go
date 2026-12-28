@@ -65,7 +65,7 @@ func (a *Analyzer) classVariance(k codex.Class, contexts []codex.Class) {
 }
 
 func (a *Analyzer) memberVariance(decl codex.ClassLike, in codex.Class) {
-	for m := range decl.Members() {
+	for m := range decl.Members(a) {
 		if m.Origin() != codex.Declared || m.Visibility() == symbols.Private {
 			continue
 		}

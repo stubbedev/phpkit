@@ -52,7 +52,7 @@ func (a *Analyzer) classTemplateTags(decl codex.ClassLike, contexts []codex.Clas
 	if len(contexts) == 0 {
 		return
 	}
-	for m := range decl.Members() {
+	for m := range decl.Members(a) {
 		if m.Kind() != symbols.Method {
 			continue
 		}
@@ -657,7 +657,7 @@ func (a *Analyzer) classTemplateArguments(decl codex.ClassLike, contexts []codex
 			a.docClasses(subject{class: decl.Name()}, mixin, InvalidDocblockTag, head)
 		}
 	}
-	for m := range decl.Members() {
+	for m := range decl.Members(a) {
 		at := memberHead(m)
 		if m.Origin() != codex.Declared {
 			at = head

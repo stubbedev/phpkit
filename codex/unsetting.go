@@ -29,6 +29,10 @@ type unsetting struct {
 // with token.TextNone.
 type unsetAsk struct{ class, property string }
 
+func (u unsetAsk) hash() ask {
+	return ofUnset.of(ofClass.about(u.class)).member(symbols.Property, u.property)
+}
+
 func (u *unsetting) answer(ask unsetAsk) bool {
 	if ask.property == token.TextNone {
 		_, accessed := u.accessed[token.ToLowerASCII(ask.class)]
@@ -52,11 +56,12 @@ func (c *Codebase) MayBeUnset(class, property string) bool {
 func (c *Codebase) SubclassAccesses(class string) bool { return c.askUnset(unsetAsk{class: class}) }
 
 func (c *Codebase) askUnset(ask unsetAsk) bool {
-	if c.supplying {
+	if c.d.supplying {
 		return true
 	}
-	is := c.unsetting().answer(ask)
-	c.derived.noteUnset(ask, is)
+	is := c.d.unsetting().answer(ask)
+	c.note(ask.hash())
+	c.d.derived.noteUnset(ask, is)
 	return is
 }
 
@@ -85,8 +90,8 @@ const (
 	passesOn
 )
 
-func (c *Codebase) unsetting() *unsetting {
-	return c.Derived(unsettingKey{}, func() any {
+func (c *declarations) unsetting() *unsetting {
+	return c.derived.once(unsettingKey{}, func() any {
 		held := &unsetting{unset: map[string]struct{}{}, accessed: map[string]struct{}{}}
 		var accessors []string
 		passed := map[string][]string{}
@@ -139,7 +144,7 @@ func (f *File) eachUnsetFact(visit func(unsetFact)) {
 	}
 }
 
-func (c *Codebase) eachAliasFact(s source, visit func(unsetFact)) {
+func (c *declarations) eachAliasFact(s source, visit func(unsetFact)) {
 	if len(s.aliases) == 0 {
 		return
 	}
@@ -151,7 +156,7 @@ func (c *Codebase) eachAliasFact(s source, visit func(unsetFact)) {
 }
 
 func (c ClassLike) hasAccessor() bool {
-	for m := range c.Members() {
+	for m := range c.members() {
 		if m.Kind() == symbols.Method && slices.ContainsFunc(PropertyMethods[:], func(name string) bool { return strings.EqualFold(name, m.Name()) }) {
 			return true
 		}
@@ -170,7 +175,7 @@ func (f *File) unsetFacts() []unsetFact {
 
 // invalidateUnset adds the classes of which MayBeUnset or SubclassAccesses tells something
 // else once a file changed. What an alias stood for before is not kept.
-func (c *Codebase) invalidateUnset(old, now source, changed []string) []string {
+func (c *declarations) invalidateUnset(old, now source, changed []string) []string {
 	aliased := len(old.aliases)+len(now.aliases) > 0
 	if len(c.derived.unset) == 0 || !aliased && slices.Equal(old.file.unsetFacts(), now.file.unsetFacts()) {
 		return changed
@@ -181,6 +186,7 @@ func (c *Codebase) invalidateUnset(old, now source, changed []string) []string {
 		if held.answer(ask) != was {
 			concerned[token.ToLowerASCII(ask.class)] = struct{}{}
 			delete(c.derived.unset, ask)
+			c.answered = append(c.answered, ask.hash())
 		}
 	}
 	for _, key := range slices.Sorted(maps.Keys(concerned)) {

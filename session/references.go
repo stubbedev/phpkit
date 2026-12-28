@@ -141,7 +141,7 @@ func (s *Session) SymbolsAt(path string, offset uint32) ([]Symbol, error) {
 	holds := func(at ast.Span) bool { return at.Start <= offset && offset < at.End }
 	s.Read(func(in Declarations) {
 		for class := range seen.Scan.Classes() {
-			for m := range class.Members() {
+			for m := range class.Members(codex.Unnoted{}) {
 				if m.Origin() == codex.Declared && holds(m.NameSpan()) {
 					add(symbolOf(class, m))
 					return

@@ -134,7 +134,7 @@ func (s *scanner) keepScopeNames() {
 // IncludesAlike tells whether including a file does the same with a new scan of it, which is
 // nil once the file is gone.
 func (c *Codebase) IncludesAlike(path string, now *File) bool {
-	before, ok := c.file(path)
+	before, ok := c.d.file(path)
 	return ok && now != nil && before.scopeDoesAs(now)
 }
 
@@ -150,7 +150,7 @@ type Included struct {
 // file includes in turn, or tells that any of it is not known. File is there wherever it is
 // known which one is included.
 func (c *Codebase) Included(by BodyReader, file string, at ast.Span) (Included, bool) {
-	path, ok := c.index.IncludedAt(file, at)
+	path, ok := c.d.index.IncludedAt(file, at)
 	if !ok {
 		return Included{}, false
 	}
@@ -158,7 +158,7 @@ func (c *Codebase) Included(by BodyReader, file string, at ast.Span) (Included, 
 	seen := map[string]struct{}{hostfs.Key(path): {}}
 	for paths := []string{path}; len(paths) > 0; {
 		path, paths = paths[len(paths)-1], paths[:len(paths)-1]
-		f, ok := c.file(path)
+		f, ok := c.d.file(path)
 		if !ok {
 			return Included{File: found.File}, false
 		}
@@ -170,12 +170,12 @@ func (c *Codebase) Included(by BodyReader, file string, at ast.Span) (Included, 
 			return Included{File: found.File}, false
 		}
 		found.add(f)
-		table, _ := c.index.Table(path)
+		table, _ := c.d.index.Table(path)
 		for inc := range table.Includes() {
 			if inc.Local() {
 				continue
 			}
-			to, ok := c.index.IncludedAt(path, inc.Span())
+			to, ok := c.d.index.IncludedAt(path, inc.Span())
 			if !ok {
 				return Included{File: found.File}, false
 			}

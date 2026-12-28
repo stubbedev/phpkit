@@ -39,7 +39,7 @@ func (a *Analyzer) classTags(decl codex.ClassLike) {
 			}
 		}
 	}
-	for m := range decl.Members() {
+	for m := range decl.Members(a) {
 		if m.Kind() != symbols.Method {
 			continue
 		}
@@ -54,7 +54,7 @@ func (a *Analyzer) classTags(decl codex.ClassLike) {
 		return
 	}
 	a.resolvableAncestors(decl)
-	for m := range decl.Members() {
+	for m := range decl.Members(a) {
 		at := memberHead(m)
 		if m.Origin() != codex.Declared {
 			at = headOf(decl)

@@ -20,6 +20,8 @@ type Input struct {
 	Src   string
 	Names *names.Table
 	Scan  *codex.File
+	// Asks are where to keep what the code of the file asks the codebase for, if anywhere.
+	Asks *codex.Asks
 }
 
 type Analyzer struct {
@@ -297,6 +299,9 @@ const (
 // New makes an analyzer that asks cb about all files. It serves one goroutine at a time and is
 // to be reused for many files.
 func New(cb *codex.Codebase, cfg Config) *Analyzer {
+	if cfg.Asked != nil {
+		cb = cb.View(nil)
+	}
 	a := &Analyzer{
 		cb: cb, check: types.NewChecker(cb), arena: types.NewArena(), arrayDepths: map[types.Type]int{}, recording: recorder{staged: types.NewArena()}, cases: closedClasses{cb: cb},
 		severities: cfg.Severities, enabled: cfg.enabled(), strict: cfg.Strict, features: cfg.Features, hooks: newHooks(withBuiltins(cfg.extensions())),
@@ -401,6 +406,8 @@ func (a *Analyzer) normalize(arena *types.Arena) {
 // begin forgets what the last file left behind and turns to the one given.
 func (a *Analyzer) begin(in Input) {
 	a.tree, a.issues, a.src, a.file, a.fn = in.Tree, a.issues[:0], codex.Source{Path: in.Scan.Path(), Text: in.Src, Names: in.Names}, in.Scan, function{}
+	a.asks.own = in.Asks
+	a.noteIn(in.Asks)
 	a.anonymous = a.anonymous[:0]
 	a.constants, a.holdsConstants, a.checksResources = a.constants[:0], false, false
 	a.versions, a.elsewhere = versionChecks{}, elsewhere{}
@@ -822,7 +829,7 @@ func (a *Analyzer) guardingConstructor(k codex.Class, members ast.Nodes[ast.Memb
 		if !ok || method.Body().IsNil() || !strings.EqualFold(method.Name().Span().Text(a.src.Text), token.TextConstructor) {
 			continue
 		}
-		return method, setsReadonly(k) || a.checksExistence(method.Body())
+		return method, a.setsReadonly(k) || a.checksExistence(method.Body())
 	}
 	return ast.Method{}, false
 }

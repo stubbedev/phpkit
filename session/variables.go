@@ -317,7 +317,7 @@ func memberOf(f *codex.File, code ast.Span) (codex.ClassLike, codex.Member, bool
 		}
 	}
 	for class := range f.Classes() {
-		for m := range class.Members() {
+		for m := range class.Members(codex.Unnoted{}) {
 			if m.Kind() == symbols.Method && m.Origin() == codex.Declared && m.Span() == code {
 				return class, m, true
 			}

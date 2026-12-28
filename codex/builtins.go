@@ -81,7 +81,7 @@ func scanCallables(stub string, found func(callable, Member)) {
 		found(callable{name: fn.Name()}, fn)
 	}
 	for class := range f.Classes() {
-		for method := range class.Members() {
+		for method := range class.members() {
 			found(callable{class.Name(), method.Name()}, method)
 		}
 	}

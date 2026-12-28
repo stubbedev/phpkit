@@ -149,11 +149,14 @@ func (i *inferences) borrow(asking *Analyzer) *Analyzer {
 	n := len(i.spare)
 	if n == 0 {
 		i.lock.Unlock()
-		return asking.inferrer()
+		spare := asking.inferrer()
+		spare.consult(asking.cb)
+		return spare
 	}
 	defer i.lock.Unlock()
 	spare := i.spare[n-1]
 	i.spare = i.spare[:n-1]
+	spare.consult(asking.cb)
 	return spare
 }
 
@@ -184,7 +187,7 @@ func (a *Analyzer) inferences() *inferences {
 	if key.extenders > 0 {
 		key.first = &a.extenders[0]
 	}
-	a.inferred.shared = a.cb.Derived(key, func() any { return newInferences() }).(*inferences)
+	a.inferred.shared = a.cb.Derived(key, func(*codex.Codebase) any { return newInferences() }).(*inferences)
 	return a.inferred.shared
 }
 

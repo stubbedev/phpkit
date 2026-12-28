@@ -52,7 +52,7 @@ func (u *memberUses) promotedAssigned() {
 	if !u.constructed || !u.a.reports(codes(ReadonlyPropertyWrite, ReadonlyDocWrite)) {
 		return
 	}
-	for m := range u.class.Decl().Members() {
+	for m := range u.class.Decl().Members(u.a) {
 		if m.Kind() != symbols.Property || m.Origin() != codex.Declared || m.Flags()&symbols.Promoted == 0 {
 			continue
 		}

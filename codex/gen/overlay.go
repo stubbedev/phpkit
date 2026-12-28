@@ -46,7 +46,7 @@ func newBase(files ...*codex.File) base {
 }
 
 func declaredMember(c codex.ClassLike, kind symbols.MemberKind, name string) (codex.Member, bool) {
-	for m := range c.Members() {
+	for m := range c.Members(codex.Unnoted{}) {
 		if m.Kind() == kind && m.Origin() == codex.Declared && strings.EqualFold(m.Name(), name) {
 			return m, true
 		}

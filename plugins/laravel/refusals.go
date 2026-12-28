@@ -49,15 +49,15 @@ func (r *resolver) forwardsAsShipped(k codex.Class, shipped string) bool {
 		if strings.EqualFold(decl.Name(), shipped) {
 			return true
 		}
-		if declaresMacros(decl) {
+		if declaresMacros(r.cb, decl) {
 			return false
 		}
 	}
 	return false
 }
 
-func declaresMacros(decl codex.ClassLike) bool {
-	for m := range decl.Members() {
+func declaresMacros(by codex.MemberReader, decl codex.ClassLike) bool {
+	for m := range decl.Members(by) {
 		if m.Kind() == symbols.Property && (m.Name() == macrosProperty || m.Name() == localMacrosProperty) {
 			return true
 		}

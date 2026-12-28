@@ -336,9 +336,13 @@ func (a *Analyzer) makeInference(needed neededInference, r *groupReading, before
 	defer all.giveBack(reader)
 	reader.inferred = inferring{shared: all, chain: a.inferred.chain, reading: r}
 	if needed.body.ok {
-		return reader.inferBody(needed.body, a.fileInput(needed.body.file()), before, change)
+		in := a.fileInput(needed.body.file())
+		defer a.notingIn(in.Asks)()
+		return reader.inferBody(needed.body, in, before, change)
 	}
-	return reader.inferClass(needed.class, a.classInputs(needed.class), before)
+	inputs := a.classInputs(needed.class)
+	defer a.notingIn(inputs[0].Asks)()
+	return reader.inferClass(needed.class, inputs, before)
 }
 
 // nothing tells whether an inference that is made gives no type at all.

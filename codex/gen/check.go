@@ -142,7 +142,7 @@ func (n narrower) filter(d *decl, f *codex.File, at base) int {
 		return 0
 	}
 	for c := range f.Classes() {
-		for m := range c.Members() {
+		for m := range c.Members(codex.Unnoted{}) {
 			if m.Kind() != symbols.Method || m.Origin() != codex.Declared {
 				continue
 			}
@@ -310,7 +310,7 @@ func probed(f *codex.File, owner string) codex.Member {
 		}
 	}
 	for c := range f.Classes() {
-		for m := range c.Members() {
+		for m := range c.Members(codex.Unnoted{}) {
 			if m.Kind() == symbols.Method {
 				return m
 			}

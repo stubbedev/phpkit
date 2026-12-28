@@ -113,7 +113,7 @@ func (a *Analyzer) reportWith(issue Issue, values []any) {
 }
 
 func (a *Analyzer) input() Input {
-	return Input{Tree: a.tree, Src: a.src.Text, Names: a.src.Names, Scan: a.file}
+	return Input{Tree: a.tree, Src: a.src.Text, Names: a.src.Names, Scan: a.file, Asks: a.asks.own}
 }
 
 type DeclarationKind uint8

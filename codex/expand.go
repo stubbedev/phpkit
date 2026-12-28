@@ -260,7 +260,8 @@ func (c *Codebase) namedConstant(dst *types.Arena, atom types.Type) (types.Type,
 	if atom.Len() > 0 || atom.Late() != types.Exact || !constantShaped(name) {
 		return types.Type{}, false
 	}
-	if _, ok := c.index.Class(name); ok {
+	c.noteName(ofClass, name)
+	if _, ok := c.d.index.Class(name); ok {
 		return types.Type{}, false
 	}
 	return c.constantType(dst, name, lexer.LastSegment(name))
@@ -290,9 +291,10 @@ func (k Constant) valueType(dst *types.Arena) types.Type {
 }
 
 func (c *Codebase) constantsMatching(dst *types.Arena, pattern string) (types.Type, bool) {
+	c.noteName(ofAllConstants, token.TextNone)
 	var found []types.Type
 	namespace := len(pattern) - len(lexer.LastSegment(pattern))
-	for name := range c.index.ConstantNames() {
+	for name := range c.d.index.ConstantNames() {
 		if len(name)-len(lexer.LastSegment(name)) != namespace || !matches(pattern, name) {
 			continue
 		}
@@ -396,7 +398,7 @@ func (c *Codebase) LateConstant(dst *types.Arena, class, pattern string) (types.
 func (k Class) lateConstant(dst *types.Arena, pattern string, known bool) types.Type {
 	decl := k.Decl()
 	extended := !known || decl.Kind() == symbols.Interface || decl.Flags()&symbols.Abstract != 0
-	if strings.Contains(pattern, wildcard) && extended && !k.c.cb.Final(decl.Name()) {
+	if strings.Contains(pattern, wildcard) && extended && !k.by.Final(decl.Name()) {
 		return dst.Mixed(types.MixedAny)
 	}
 	t, ok := k.constants(dst, pattern, Lookup.Type)

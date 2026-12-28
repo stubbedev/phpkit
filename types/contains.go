@@ -83,6 +83,9 @@ func NewChecker(h Hierarchy) *Checker {
 	return c
 }
 
+// Consult is Arena.Consult for a checker.
+func (c *Checker) Consult(h Hierarchy) { c.h = h }
+
 func (c *Checker) KeepTemplateKeysApart(apart bool) { c.strictKeys = apart }
 
 func (c *Checker) CompareLateArguments(compare bool) { c.strictLate = compare }

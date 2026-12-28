@@ -509,7 +509,7 @@ func (f *File) Around(offset uint32) (class ClassLike, member Member) {
 		}
 	}
 	if class != (ClassLike{}) {
-		for m := range class.Members() {
+		for m := range class.members() {
 			if m.Origin() == Declared && holds(m.Span()) && (member == (Member{}) || m.Kind() == symbols.Method) {
 				member = m
 			}
@@ -559,7 +559,7 @@ func (c ClassLike) KeepsConstructor() bool {
 	if c.Kind() == symbols.Class && c.Doc()&ConsistentConstructor != 0 {
 		return true
 	}
-	for m := range c.Members() {
+	for m := range c.members() {
 		if m.Kind() == symbols.Method && strings.EqualFold(m.Name(), token.TextConstructor) {
 			return c.Kind() == symbols.Interface || m.Flags()&symbols.Abstract != 0
 		}
@@ -587,7 +587,7 @@ func (c ClassLike) Attributes() iter.Seq[Attribute] {
 	return span(c.r().attributes, func(i uint32) Attribute { return Attribute{c.f, i} })
 }
 
-func (c ClassLike) Members() iter.Seq[Member] {
+func (c ClassLike) members() iter.Seq[Member] {
 	return span(c.r().members, func(i uint32) Member { return Member{c.f, i, classMembers} })
 }
 

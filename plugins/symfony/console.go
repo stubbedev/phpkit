@@ -163,7 +163,7 @@ func (r *resolver) console(k codex.Class) *console {
 			cmd.complete = cmd.complete && def.definition.complete
 			r.define(cmd, def.definition.inputs)
 		}
-		if !configured && command && declaresConfigure(decl) {
+		if !configured && command && declaresConfigure(r.cb, decl) {
 			cmd.complete = false
 		}
 	}
@@ -174,8 +174,8 @@ func (r *resolver) console(k codex.Class) *console {
 	return cmd
 }
 
-func declaresConfigure(decl codex.ClassLike) bool {
-	for m := range decl.Members() {
+func declaresConfigure(by codex.MemberReader, decl codex.ClassLike) bool {
+	for m := range decl.Members(by) {
 		if m.Kind() == symbols.Method && strings.EqualFold(m.Name(), configureMethod) {
 			return true
 		}

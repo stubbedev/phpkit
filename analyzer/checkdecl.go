@@ -72,7 +72,7 @@ func (a *Analyzer) declarations(k codex.Class, decl symbols.ClassDecl, contexts 
 	a.provenTags(k, head)
 	a.overrideHookThrows(k, head)
 	a.enumCases(k)
-	for m := range k.Decl().Members() {
+	for m := range k.Decl().Members(a) {
 		if m.Origin() != codex.Declared {
 			a.memberGenerics(k, m, head)
 			a.knownClasses(m, head)
@@ -158,7 +158,7 @@ func (a *Analyzer) memberDeclarations(decl codex.ClassLike, in codex.Class) {
 	if in.Decl() == decl {
 		a.promotedAgain(in)
 	}
-	for m := range decl.Members() {
+	for m := range decl.Members(a) {
 		if in.Decl() == decl && m.Origin() == codex.Declared {
 			a.duplicateMember(in, m)
 			if m.Kind() == symbols.Property {
@@ -986,7 +986,7 @@ func (a *Analyzer) enumCases(k codex.Class) {
 	if k.Decl().Kind() != symbols.Enum || backing.IsNil() || !a.enabled.has(InvalidEnumCaseValue) {
 		return
 	}
-	for m := range k.Decl().Members() {
+	for m := range k.Decl().Members(a) {
 		if m.Kind() != symbols.Case {
 			continue
 		}

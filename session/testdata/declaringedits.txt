@@ -1,0 +1,102 @@
+# A file under src, and two texts of which an edit puts the one in place of the other.
+Figure.php `public function held()` `public function kept()`
+Figure.php `const LABEL = 'figure';` `const LABEL = 7;`
+Figure.php `const SIDES = 0;` `const SIDES = 0; const ABSENT = 1;`
+Figure.php `wide: int` `wide: string`
+Figure.php `array{wide` `array{deep?: int, wide`
+Figure.php `/** @return T */` `/** @return list<T> */`
+Figure.php `@template T` `@template T of string`
+Figure.php `public $name = 'figure';` `public int $name = 1;`
+Figure.php `public $name = 'figure';` `protected $name = 'figure';`
+Figure.php `implements Drawn` `implements Named`
+Figure.php `implements Drawn` `implements Drawn, \Countable`
+Figure.php `protected function hidden(): int` `private function hidden(): int`
+Figure.php `protected function hidden(): int` `public function hidden(): string`
+Figure.php `int $times = 1` `int $times`
+Figure.php `abstract public function area(): int;` `abstract public function area(): float;`
+Figure.php `abstract public function area(): int;` `abstract public function area(): int; public function missing(): bool { return true; }`
+Figure.php `abstract class` `abstract readonly class`
+Drawn.php `extends Named` ``
+Drawn.php `const PEN = 'black';` `const PEN = null;`
+Drawn.php `const PEN = 'black';` ``
+Drawn.php `@return non-empty-string` `@return 'line'`
+Drawn.php `@throws Broken` `@deprecated`
+Drawn.php `string;` `string; public function erase(): void;`
+Named.php `interface Named` `interface Titled`
+Named.php `interface Named` `interface Named extends \Stringable`
+Broken.php `\RuntimeException` `\LogicException`
+Broken.php `class Broken` `final class Broken`
+Broken.php `class Broken` `class Shattered`
+Square.php `extends Figure` `extends Drawer`
+Square.php `Figure<int>` `Figure<string>`
+Square.php `const SIDES = 4;` ``
+Square.php `use Counts;` ``
+Square.php `use Counts;` `use Counts, Colours;`
+Square.php `class Square` `final class Square`
+Square.php `public function area(): int` `private function area(): int`
+Square.php `public function area(): int` `public function area(): int|string`
+Square.php `public function area(): int` `public static function area(): int`
+Square.php `const SIDES = 4;` `const SIDES = 4; public function __toString(): string { return ''; }`
+Square.php `return $this->held() * $this->held();` `return 1;`
+Tile.php `extends Square` `extends Figure`
+Tile.php `as protected colour` `as public colour`
+Tile.php `as protected colour` `as private shade`
+Tile.php `final class Tile` `class Tile`
+Tile.php `public function both(): string` `public function both(int $of): string`
+Tile.php `public function both(): string` `public $missed = 1; public function both(): string`
+Counts.php `public function next(): int` `public function next(): string`
+Counts.php `public function next(): int` `public function following(): int`
+Counts.php `trait Counts` `trait Counted`
+Counts.php `private function more()` `abstract private function other(): int; private function more()`
+Counts.php `$this->hidden()` `2`
+Colours.php `function paint(string $with): string` `function paint(int $with): int`
+Colours.php `function paint` `function brush`
+Colours.php `trait Colours` `class Colours`
+Suit.php `case Spades = 's';` `case Spades = 's'; case Clubs = 'c';`
+Suit.php `case Spades = 's';` ``
+Suit.php `Suit: string` `Suit: int`
+Suit.php `enum Suit: string` `enum Suit`
+functions.php `const LIMIT = 10;` `const LIMIT = 'ten';`
+functions.php `const LIMIT = 10;` ``
+functions.php `'SHAPE_MODE', 'fast'` `'SHAPE_MODE', 1.5`
+functions.php `'SHAPE_MODE', 'fast'` `'ABSENT_ONE', 1`
+functions.php `function twice(int $of): int` `function twice(string $of, $and): int`
+functions.php `function twice` `function thrice`
+functions.php `positive-int` `negative-int`
+functions.php `array &$into` `array $into`
+functions.php `function make` `function absent($a, $b) {} function make`
+functions.php `function make` `function count($a) { return 'many'; } function strlen(int $a) { return ''; } function make`
+functions.php `new Tile(1)` `new Drawer()`
+functions.php `string $name` `int $name`
+aliases.php `Square::class` `Tile::class`
+aliases.php `Shape\Quad` `Shape\Fourth`
+Album.php `@property-read Tile` `@property-read Square`
+Album.php `@property-read Tile $first` `@property-read int $second`
+Album.php `@method Square second(int $at)` `@method Drawer second()`
+Album.php `@mixin Drawer` `@mixin Square`
+Album.php `class Album` `class Album implements \IteratorAggregate`
+Album.php `class Album` `abstract class Album`
+Album.php `from Figure` `from Square`
+Album.php `): static` `): self`
+Album.php `): static` `): Square`
+Album.php `public function __call(` `public function sorted(array &$them): void {} public function __call(`
+Album.php `public function __get(` `public function got(`
+Drawer.php `opened(): string` `opened(): int`
+Drawer.php `function opened` `function closed`
+Drawer.php `class Drawer` `class Drawer extends Broken`
+Drawer.php `class Drawer` `class Drawer { public function area(): bool { return false; } } class Quad`
+Drawer.php `return 'open';` `unset($this->seen); return 'open';`
+Drawer.php `return 'open';` `return (function () { return $this->seen = 1; })();`
+Sample.php `make('square')` `make('tile')`
+Sample.php `class Sample` `final class Sample`
+Sample.php `public function held()` `public function held(): string`
+constants.php `function constants()` `function constants(): array`
+calling.php `function calling()` `function calling(int $with)`
+calling.php `function calling()` `define('SHAPE_MODE', 'slow'); function calling()`
+calling.php `function calling()` `if (!defined('SHAPE_MODE')) { define('SHAPE_MODE', 3); } function calling()`
+calling.php `function calling()` `const LIMIT = 11; function calling()`
+calling.php `function calling()` `function twice($a) { return 'text'; } function calling()`
+calling.php `function calling()` `class Tile { public function area() { return []; } } function calling()`
+strings.php `function strings(` `class More extends Square { public $missed; } final class Best extends Album { private $first; } function strings(`
+strings.php `function strings(` `class Painted { use Counts, Colours { paint as both; } protected function hidden(): int { return 2; } } function strings(`
+sampling.php `function sampling()` `class Sampled extends Sample { public function area(): string { return ''; } } function sampling()`

@@ -176,7 +176,7 @@ func (d *description) class(c codex.ClassLike) {
 		v, changes := a.Visibility()
 		d.add(lineAdapt, indent, a.Trait(), a.Method(), a.Alias(), slices.Collect(a.InsteadOf()), v, changes)
 	}
-	for m := range c.Members() {
+	for m := range c.Members(codex.Unnoted{}) {
 		d.member(indent, m.Kind().String(), m)
 	}
 }

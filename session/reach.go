@@ -1,10 +1,12 @@
 package session
 
 import (
+	"maps"
 	"slices"
 	"sync"
 
 	"github.com/stubbedev/phpkit/analyzer"
+	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/hostfs"
 )
 
@@ -55,32 +57,37 @@ func (a *askedFor) reset() {
 	}
 }
 
-// reached takes out what rests on a file whose bodies changed, itself included. Those who
-// asked what its bodies do are reached when they do something else. What the bodies of
-// another file do does not change with that.
-func (a *askedFor) reached(of uint32, doElse bool) []uint32 {
-	files, seen := []uint32{of}, map[uint32]struct{}{of: {}}
-	if doElse {
-		files = a[analyzer.AskWhatBodiesDo].addAsking(files, of, seen)
-	}
-	for i := 0; i < len(files); i++ {
-		files = a[analyzer.AskBodies].addAsking(files, files[i], seen)
-	}
-	for i := range a {
-		a[i].forget(seen)
-	}
-	return files
+// reach is a set of files, by their place, in the order they were found.
+type reach struct {
+	files []uint32
+	seen  map[uint32]struct{}
 }
 
-// addAsking adds the files that asked the file something and are not seen yet.
-func (a *asked) addAsking(files []uint32, of uint32, seen map[uint32]struct{}) []uint32 {
-	for by := a.next(ask{of: of, by: of}); by != of; by = a.next(ask{of: of, by: by}) {
-		if _, ok := seen[by]; !ok {
-			seen[by] = struct{}{}
-			files = append(files, by)
-		}
+func (r *reach) add(id uint32) {
+	if _, ok := r.seen[id]; !ok {
+		r.seen[id] = struct{}{}
+		r.files = append(r.files, id)
 	}
-	return files
+}
+
+// restOn adds to the files those that rest on their bodies, and lets go of what all of them
+// asked. What the bodies of another file do does not change with what these rest on.
+func (a *askedFor) restOn(r *reach) {
+	for at := 0; at < len(r.files); {
+		of := r.files[at]
+		at++
+		a[analyzer.AskBodies].addAsking(r, of)
+	}
+	for i := range a {
+		a[i].forget(r.seen)
+	}
+}
+
+// addAsking adds the files that asked the file something.
+func (a *asked) addAsking(r *reach, of uint32) {
+	for by := a.next(ask{of: of, by: of}); by != of; by = a.next(ask{of: of, by: by}) {
+		r.add(by)
+	}
 }
 
 // forget lets go of what the files asked.
@@ -117,42 +124,72 @@ func (s *Session) asks(by, of string, what analyzer.Ask) {
 	}
 }
 
-// reach gives the files that rest on the bodies of the file at path, or tells that
-// what was read declares something else than before, which may reach any file.
-func (s *Session) reach(path string, read scanned) (files []string, bodiesOnly bool) {
-	id, held := s.at[hostfs.Key(path)]
-	if !held || read.input.Tree == nil {
-		return nil, false
-	}
-	table, _ := s.index.Table(path)
-	before := s.files[id].input.Scan
-	if !table.DeclaresAs(read.table) || !before.DeclaresAs(read.input.Scan) {
-		return nil, false
-	}
-	doElse := !before.BodiesDoAs(read.input.Scan)
-	if doElse && s.codebase.BodiesRead(path) {
-		return nil, false
-	}
-	for _, id := range s.asked.reached(id, doElse) {
-		files = append(files, s.files[id].path)
-	}
-	slices.Sort(files)
-	return files, true
+func (r scanned) version() codex.FileVersion {
+	return codex.FileVersion{Table: r.table, Scan: r.input.Scan}
 }
 
-// renewed applies a change and names the files to analyse again.
+// renewed applies a change and names the files to analyse again: the one that changed, those
+// that asked for what is another now, and those that rest on the bodies of any of these.
 func (s *Session) renewed(path string, read scanned, apply func() update) update {
 	if s.config.Asked == nil {
 		return s.renewedIncluders(path, read, apply)
 	}
-	files, bodiesOnly := s.reach(path, read)
-	done := apply()
-	if !bodiesOnly {
-		s.asked.reset()
-		files = s.sorted()
+	was, is := s.codebase.FileVersion(path), read.version()
+	place, held := s.at[hostfs.Key(path)]
+	doElse := was.Scan == nil || is.Scan == nil || !was.Scan.DeclaresAs(is.Scan) || !was.Scan.BodiesDoAs(is.Scan)
+	unknown := !held && was.Table != nil || doElse && s.codebase.BodiesRead(path)
+	var including []string
+	if held && is.Table == nil {
+		including = s.includers(path)
 	}
-	done.Files = files
+	done := apply()
+	if was.Table == nil {
+		including = s.includers(path)
+	}
+	changed := s.codebase.Changed(path, was, is)
+	if unknown || changed.Any() || changed.Concerns(s.extended) {
+		done.Files = s.reachAll()
+		return done
+	}
+	reached := reach{seen: map[uint32]struct{}{}}
+	if held {
+		reached.add(place)
+		if doElse {
+			s.asked[analyzer.AskWhatBodiesDo].addAsking(&reached, place)
+		}
+	}
+	for _, by := range including {
+		if id, analysed := s.at[hostfs.Key(by)]; analysed {
+			reached.add(id)
+		}
+	}
+	for _, id := range s.at {
+		if s.files[id].path == path || changed.Concerns(s.files[id].input.Asks) {
+			reached.add(id)
+		}
+	}
+	s.asked.restOn(&reached)
+	done.Files = s.asksAnew(reached.files)
 	return done
+}
+
+// asksAnew lets go of what the files asked and names those of them that are still there, sorted.
+func (s *Session) asksAnew(files []uint32) []string {
+	paths := make([]string, 0, len(files))
+	for _, id := range files {
+		if f := &s.files[id]; f.input.Asks != nil {
+			f.input.Asks.Forget()
+			paths = append(paths, f.path)
+		}
+	}
+	slices.Sort(paths)
+	return paths
+}
+
+func (s *Session) reachAll() []string {
+	s.asked.reset()
+	s.extended.Forget()
+	return s.asksAnew(slices.Collect(maps.Values(s.at)))
 }
 
 // renewedIncluders applies a change and names the files that include the one at path, or
