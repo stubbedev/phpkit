@@ -1457,6 +1457,9 @@ nextkeys.php:148 $names = ['a', 'b', 'c'] => array{'a', 'b', 'c'}
 nextkeys.php:149 $at = array_search($name, $names, true) => 0|1|2|false
 nextkeys.php:169 $numbers = [1, 2] => array{1, 2}
 nextkeys.php:171 $list = takesAList($numbers) => list<int>
+nextkeys.php:178 $items = ['a' => 1] => array{a: 1}
+nextkeys.php:180 $items[-3] = 1 => 1
+nextkeys.php:182 $items[] = 2 => 2
 nextkeys.php:5:1 missing-return-type Undeclared\NextKeys\afterTheLast has no return type
 nextkeys.php:14:1 missing-return-type Undeclared\NextKeys\afterAny has no return type
 nextkeys.php:23:1 missing-return-type Undeclared\NextKeys\afterAll has no return type
@@ -1472,6 +1475,7 @@ nextkeys.php:121:1 missing-return-type Undeclared\NextKeys\sortedByValue has no 
 nextkeys.php:131:1 missing-return-type Undeclared\NextKeys\queue has no return type
 nextkeys.php:146:1 missing-return-type Undeclared\NextKeys\withoutNames has no return type
 nextkeys.php:167:1 missing-return-type Undeclared\NextKeys\listAfterUnset has no return type
+nextkeys.php:176:1 missing-return-type Undeclared\NextKeys\afterANegativeKeyPerhaps has no return type
 onlyinstance.php:14 self::$only = new Node() => Undeclared\OnlyInstance\Node
 onlyinstance.php:9:20 missing-property-type property Undeclared\OnlyInstance\Node::$only has no type
 onlyinstance.php:11:5 missing-return-type Undeclared\OnlyInstance\Node::only has no return type

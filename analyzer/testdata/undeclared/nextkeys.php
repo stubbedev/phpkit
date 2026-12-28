@@ -172,3 +172,14 @@ function listAfterUnset()
 
     return $list;
 }
+
+function afterANegativeKeyPerhaps(bool $counted)
+{
+    $items = ['a' => 1];
+    if ($counted) {
+        $items[-3] = 1;
+    }
+    $items[] = 2;
+
+    return $items;
+}

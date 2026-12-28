@@ -1739,6 +1739,7 @@ func (a *Analyzer) withAppended(shape, value types.Type) types.Type {
 		return a.withElement(shape, key, value)
 	}
 	first, last := indexes[0], slices.Max(indexes)
+	unsure := slices.ContainsFunc(indexes, func(index int64) bool { return index != first })
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	overwrites := false
@@ -1752,7 +1753,7 @@ func (a *Analyzer) withAppended(shape, value types.Type) types.Type {
 	}
 	slices.Sort(indexes)
 	for _, index := range slices.Compact(indexes) {
-		a.typeBuf = append(a.typeBuf, ar.ShapeItem(ar.IntLit(index), value, first != last))
+		a.typeBuf = append(a.typeBuf, ar.ShapeItem(ar.IntLit(index), value, unsure))
 	}
 	spec := shape.SpecWith(a.typeBuf[mark:])
 	spec.List = spec.List && spec.NextKey.IsNil()
