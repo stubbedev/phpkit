@@ -2922,6 +2922,8 @@ func (a *Analyzer) ternary(t ast.Ternary, s *scope) types.Type {
 		a.mirrorSource(t.Else(), name, otherwise.typ, whenFalse)
 		whenTrue.assigned(name, thenExpr.ID())
 		whenFalse.assigned(name, t.Else().ID())
+		a.followReferences(whenTrue)
+		a.followReferences(whenFalse)
 	}
 	origin := originOfEarlier
 	if !target.IsNil() {

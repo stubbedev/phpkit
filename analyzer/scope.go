@@ -1049,8 +1049,6 @@ func (a *Analyzer) absorb(dst, src *scope) {
 		dst.shareReferences(src.references)
 		return
 	}
-	a.followReferences(dst)
-	a.followReferences(src)
 	made, sameSlot := dst.sameSlotMade(src)
 	dst.vars.unsettle(&src.vars)
 	a.unjoined = dst.vars.unjoined(&src.vars, a.unjoined[:0])

@@ -193,3 +193,15 @@ function eachWithOneMade()
 
     return [$seen, $item];
 }
+
+function assignedFromEither(int $count, string $text)
+{
+    $items = [$count, $text];
+    foreach ($items as &$item) {
+        $count++;
+    }
+    $items[1] = 'abc';
+    $item = $text ?: 'none';
+
+    return $items;
+}
