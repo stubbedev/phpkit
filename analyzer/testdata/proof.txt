@@ -2216,6 +2216,40 @@ rough.php:400:1 missing-type-arguments Rough\weakMap has parameter $map with gen
 rough.php:402:5 invalid-return-statement Rough\weakMap returns mixed, declared int
 rough.php:409:9 invalid-return-statement function returns 'text', declared int
 rough.php:423:41 invalid-argument argument $stream of fgets expects resource, closed-resource given
+ruledoutstrict.php:18:48 invalid-argument argument $s of Proof\Ruledoutstrict\native expects string, int given
+ruledoutstrict.php:18:65 invalid-argument argument $string of strlen expects string, int given
+ruledoutstrict.php:18:74 invalid-argument argument $s of Proof\Ruledoutstrict\doc expects string, int given
+ruledoutstrict.php:18:79 invalid-property-assignment-value property $p of Proof\Ruledoutstrict\P expects string, int given
+ruledoutstrict.php:18:91 invalid-property-assignment-value property $d of Proof\Ruledoutstrict\P expects string, int given
+ruledoutstrict.php:21:17 invalid-argument argument $s of Proof\Ruledoutstrict\native expects string, mixed given
+ruledoutstrict.php:22:17 invalid-argument argument $string of strlen expects string, mixed given
+ruledoutstrict.php:23:9 invalid-argument argument $s of Proof\Ruledoutstrict\doc expects string, mixed given
+ruledoutstrict.php:24:5 invalid-property-assignment-value property $p of Proof\Ruledoutstrict\P expects string, mixed given
+ruledoutstrict.php:25:5 invalid-property-assignment-value property $d of Proof\Ruledoutstrict\P expects string, mixed given
+ruledoutstrict.php:27:35 invalid-return-statement Proof\Ruledoutstrict\retInt returns int, declared string
+ruledoutstrict.php:28:74 invalid-return-statement Proof\Ruledoutstrict\retRuled returns mixed, declared string
+ruledoutstrict.php:30:64 invalid-return-statement Proof\Ruledoutstrict\retDoc returns mixed, declared string
+ruledoutstrict.php:31:63 invalid-return-statement Proof\Ruledoutstrict\toInt returns mixed, declared int
+ruledoutstrict.php:32:80 invalid-argument argument $value of count expects array<mixed, mixed>|Countable, mixed given
+ruledoutstrict.php:33:90 invalid-argument argument $object of spl_object_id expects object, mixed given
+ruledoutstrict.php:36:17 invalid-argument argument $s of Proof\Ruledoutstrict\native expects string, mixed given
+ruledoutweak.php:16:48 invalid-argument argument $s of Proof\Ruledoutweak\native expects string, int given
+ruledoutweak.php:16:65 invalid-argument argument $string of strlen expects string, int given
+ruledoutweak.php:16:74 invalid-argument argument $s of Proof\Ruledoutweak\doc expects string, int given
+ruledoutweak.php:16:79 invalid-property-assignment-value property $p of Proof\Ruledoutweak\P expects string, int given
+ruledoutweak.php:16:91 invalid-property-assignment-value property $d of Proof\Ruledoutweak\P expects string, int given
+ruledoutweak.php:19:17 invalid-argument argument $s of Proof\Ruledoutweak\native expects string, mixed given
+ruledoutweak.php:20:17 invalid-argument argument $string of strlen expects string, mixed given
+ruledoutweak.php:21:9 invalid-argument argument $s of Proof\Ruledoutweak\doc expects string, mixed given
+ruledoutweak.php:22:5 invalid-property-assignment-value property $p of Proof\Ruledoutweak\P expects string, mixed given
+ruledoutweak.php:23:5 invalid-property-assignment-value property $d of Proof\Ruledoutweak\P expects string, mixed given
+ruledoutweak.php:25:35 invalid-return-statement Proof\Ruledoutweak\retInt returns int, declared string
+ruledoutweak.php:26:74 invalid-return-statement Proof\Ruledoutweak\retRuled returns mixed, declared string
+ruledoutweak.php:28:64 invalid-return-statement Proof\Ruledoutweak\retDoc returns mixed, declared string
+ruledoutweak.php:29:63 invalid-return-statement Proof\Ruledoutweak\toInt returns mixed, declared int
+ruledoutweak.php:30:80 invalid-argument argument $value of count expects array<mixed, mixed>|Countable, mixed given
+ruledoutweak.php:31:90 invalid-argument argument $object of spl_object_id expects object, mixed given
+ruledoutweak.php:34:17 invalid-argument argument $s of Proof\Ruledoutweak\native expects string, mixed given
 sameitems.php:21:21 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
 sameitems.php:33:19 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
 sameitems.php:41:21 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int

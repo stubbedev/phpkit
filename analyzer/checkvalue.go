@@ -39,7 +39,7 @@ var (
 
 func (a *Analyzer) assignable(k codex.Class, declared types.Type, x access) {
 	a.textRuns(declared, x.value, x.at)
-	if a.reports(propertyCodes) && !a.unknownWritten(x.value) {
+	if a.reports(propertyCodes) && (!a.unknownWritten(x.value) || a.uncheckedMixed(x.value) && a.ruledOutOfMixed(declared, x.value)) {
 		a.misassigned(k, declared, x, a.accepts(declared, x.value))
 	}
 }

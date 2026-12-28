@@ -109,6 +109,7 @@ agreed:
 - unresolvableparams.php:38:42 invalid-argument argument $array of reset expects array|object, mixed given
 + arraysorobjects.php:4:96 non-existent-property property object::$w does not exist
 + arraysorobjects.php:25:143 non-existent-method method object::zap() does not exist
++ arraysorobjects.php:26:109 invalid-argument argument $class of class_exists expects string, mixed given
 + arraysorobjects.php:26:96 impossible-condition class_exists($h) is always false
 + arraysorobjects.php:26:116 non-existent-method method object::zip() does not exist
 + closurestatics.php:8:9 possibly-invalid-return-statement function returns 5|(literal-string&non-falsy-string), declared string
@@ -289,6 +290,7 @@ loose:
 + callablenames.php:251:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, App\CallableNames\Open7&callable given
 + callablenames.php:258:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, array{App\CallableNames\Open7&callable, string} given
 + closuresignatures.php:42:9 redundant-condition $signature instanceof \Closure is always true
++ ruledoutunknowns.php:29:16 invalid-argument argument $string of strlen expects string, mixed given
 + voidresults.php:13:10 unnecessary-nullsafe ?-> on App\VoidResults\V is unnecessary: use -> instead
 + voidresults.php:16:5 unnecessary-nullsafe ?-> on App\VoidResults\V is unnecessary: use -> instead
 + voidresults.php:17:10 unnecessary-nullsafe ?-> on App\VoidResults\V is unnecessary: use -> instead

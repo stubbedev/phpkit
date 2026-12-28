@@ -369,6 +369,13 @@ referencedvalues.php:12:71 invalid-reference-assignment parameter &$u of Loose\R
 referencedvalues.php:14:64 invalid-reference-assignment parameter &$u of Loose\Referencedvalues\a10 expects array<string, int>, array<int> given
 requiredparameters.php:28:14 invalid-argument argument $maybe of Loose\Requiredparameters\optional expects callable(int=): int, Closure(int): int given
 requiredparameters.php:31:14 invalid-argument argument $any of Loose\Requiredparameters\variadic expects callable(int ...): int, Closure(int): int given
+ruledoutunknowns.php:12:5 invalid-return-statement Loose\Ruledoutunknowns\documented returns mixed, declared string
+ruledoutunknowns.php:28:9 unused-pure-result calling count on its own has no effect: it is pure and its result is not used
+ruledoutunknowns.php:29:9 unused-pure-result calling strlen on its own has no effect: it is pure and its result is not used
+ruledoutunknowns.php:43:5 invalid-property-assignment-value property $native of Loose\Ruledoutunknowns\Holder expects string, int given
+ruledoutunknowns.php:44:5 invalid-property-assignment-value property $documented of Loose\Ruledoutunknowns\Holder expects string, int given
+ruledoutunknowns.php:48:5 invalid-property-assignment-value property $native of Loose\Ruledoutunknowns\Holder expects string, mixed given
+ruledoutunknowns.php:49:5 invalid-property-assignment-value property $documented of Loose\Ruledoutunknowns\Holder expects string, mixed given
 shapedreturns.php:31:16 invalid-argument argument $first of ShapedReturns\takesFirst expects array{string}, array<string, string> given
 stepoperands.php:13:14 invalid-step-operand ++ on string
 stepoperands.php:14:14 invalid-step-operand -- on string

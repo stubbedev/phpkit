@@ -1196,6 +1196,7 @@ latedefinitions.php:85:9 redundant-condition is_array($gs = spl_autoload_functio
 latedefinitions.php:90:36 non-existent-class class Missing\A does not exist
 latestaticconstants.php:8:60 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 'multipart/alternative'|'text/plain' given
 latestaticconstants.php:14:58 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int given
+latestaticconstants.php:15:9 invalid-return-statement Agreed\Latestaticconstants\Mime::tested returns mixed, declared int
 latestaticconstants.php:18:49 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 'multipart/mixed' given
 leastcounted.php:9:23 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{non-falsy-string, ''|'b', 'c'} given
 leastcounted.php:12:23 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, list{0: non-falsy-string, 1: ''|'b', 2?: 'c'} given

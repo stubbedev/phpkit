@@ -404,7 +404,13 @@ func overfeeds(declared, callable types.Type) bool {
 }
 
 func (a *Analyzer) acceptsNamed(declared, given types.Type) acceptance {
-	if isUnknown(declared) || given.IsNil() || a.uncheckedMixed(given) {
+	if isUnknown(declared) || given.IsNil() {
+		return acceptsAll
+	}
+	if a.uncheckedMixed(given) {
+		if a.ruledOutOfMixed(declared, given) {
+			return acceptsNone
+		}
 		return acceptsAll
 	}
 	if given.Benevolent() {
@@ -795,6 +801,13 @@ func (a *Analyzer) maybeCalled(declared, given types.Type) bool {
 		}
 	}
 	return true
+}
+
+// ruledOutOfMixed tells whether a test left nothing of an unknown value that is declared, as
+// is_string() does where it fails.
+func (a *Analyzer) ruledOutOfMixed(declared, mixed types.Type) bool {
+	subtracted := mixed.Subtracted()
+	return !subtracted.IsNil() && a.check.Contains(subtracted, a.expand(declared))
 }
 
 func (a *Analyzer) uncheckedMixed(t types.Type) bool {
