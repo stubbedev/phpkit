@@ -1657,11 +1657,13 @@ func (a *Analyzer) appended(array, value types.Type) types.Type {
 			return a.appended(atom, value), true
 		}
 		k, _ := a.keyValue(atom)
-		return a.withElement(atom, a.appendedKey(k), value), true
+		return a.withElement(atom, a.appendedKey(atom, k), value), true
 	})
 }
 
-func (a *Analyzer) appendedKey(held types.Type) types.Type {
+// appendedKey gives the keys of an array that has some of the held ones after an item was
+// appended to it. PHP starts at 0 where it had no integer among them.
+func (a *Analyzer) appendedKey(array, held types.Type) types.Type {
 	if held.Kind() == types.KindArrayKey || isUnknown(held) {
 		return a.arena.ArrayKey()
 	}
@@ -1672,12 +1674,20 @@ func (a *Analyzer) appendedKey(held types.Type) types.Type {
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	a.typeBuf = append(a.typeBuf, integers)
+	if !array.NonEmpty() || !a.allOf(held, isInt) || a.cb.Version() < token.PHP83 && a.anyOf(integers, mayBeNegative) {
+		a.typeBuf = append(a.typeBuf, a.arena.IntLit(0))
+	}
 	for atom := range integers.Atoms() {
 		if bound, ok := intBounds(atom); ok && bound.HasMax && bound.Max != math.MaxInt64 {
 			a.typeBuf = append(a.typeBuf, a.arena.IntLit(bound.Max+1))
 		}
 	}
 	return a.arena.Union(a.typeBuf[mark:]...)
+}
+
+func mayBeNegative(integer types.Type) bool {
+	bound := integer.Range()
+	return !bound.HasMin || bound.Min < 0
 }
 
 func appendsItem(atom types.Type) bool {
@@ -1747,7 +1757,7 @@ func (a *Analyzer) withAppended(shape, value types.Type) types.Type {
 	indexes, ok := a.nextIndexes(buf[:0], shape)
 	if !ok || shape.Unsealed() && a.mayBeKey(shape.Key(), ar.Int()) {
 		held, _ := a.keyValue(shape)
-		key := a.appendedKey(ar.EveryKey(shape, held))
+		key := a.appendedKey(shape, ar.EveryKey(shape, held))
 		if !a.allOf(key, isInt) {
 			key = ar.Int()
 		}
