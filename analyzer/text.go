@@ -26,7 +26,7 @@ func (r Result) Text(e ast.NodeID) []TextPart {
 	if r.TypeOf(e).IsNil() {
 		return nil
 	}
-	t := textSearch{r: r, origins: newOriginSearch(r)}
+	t := textSearch{r: r, origins: newOriginSearch(r.traced())}
 	t.add(e)
 	return t.parts
 }

@@ -956,6 +956,31 @@ func TestUses(t *testing.T) {
 	})
 }
 
+// answers gives what a result tells of a node, but for the variables, which no question
+// analyses the file again for.
+func answers(r analyzer.Result, n ast.Node) string {
+	id := n.ID()
+	classes, extent, unstated := r.ThrowsBesides(id)
+	origins, all := r.Origins(id)
+	return fmt.Sprint(n.Kind(), r.TypeOf(id), r.NativeTypeOf(id), r.Enforced(id), r.OffsetExists(id), r.Uses(id), r.Callees(id), classes, extent, unstated, origins, all, r.Text(id))
+}
+
+func TestWhatIsUsedIsTheSameWheneverItIsAsked(t *testing.T) {
+	for _, project := range [...]string{usesProject, throwsProject, originsProject, textProject, inspectProject} {
+		cb, files := codextest.Load(t, filepath.Join(testdata, project))
+		a := analyzer.New(cb, analyzer.Configure(analyzer.DefaultLevel))
+		for _, f := range files {
+			later, atOnce := a.Inspect(f.Input(), types.NewArena()), a.InspectUses(f.Input(), types.NewArena())
+			ast.Walk(f.Tree.Program(), func(n ast.Node) bool {
+				if got, want := answers(later, n), answers(atOnce, n); got != want {
+					t.Errorf(errMismatch, f.Path, got, want)
+				}
+				return true
+			})
+		}
+	}
+}
+
 func TestReached(t *testing.T) {
 	checkNodes(t, reachedProject, func(a *analyzer.Analyzer, _ *codex.Codebase, files []codextest.File) string {
 		return codextest.UnreachedReport(a, files, codextest.Base)

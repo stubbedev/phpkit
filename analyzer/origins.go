@@ -23,7 +23,7 @@ import (
 // global, static or an included file that is not known. A known one gives its ast.Include for
 // each variable that it names to write or to lend, of which it may keep a reference.
 func (r Result) Origins(e ast.NodeID) (origins []ast.NodeID, all bool) {
-	if r.inspection == nil {
+	if r = r.traced(); r.inspection == nil {
 		return nil, false
 	}
 	return newOriginSearch(r).origins(e)
@@ -44,7 +44,10 @@ func newOriginSearch(r Result) *originSearch {
 // origins starts over for another expression, with the flows that are known.
 func (o *originSearch) origins(e ast.NodeID) (origins []ast.NodeID, all bool) {
 	clear(o.seen)
-	o.found, o.open = nil, false
+	o.found, o.open = nil, o.r.inspection.outdated
+	if o.open {
+		return nil, false
+	}
 	o.from(e)
 	return o.found, !o.open
 }
@@ -712,7 +715,7 @@ func (f *assignmentFlow) try(t ast.Try, held assignments) assignments {
 }
 
 func (a *Analyzer) noteReferred(d declared, p codex.Param, given ast.Expr) {
-	if a.rec == nil || given.IsNil() {
+	if !a.traces() || given.IsNil() {
 		return
 	}
 	fact := &a.rec.nodes[given.ID()].fact

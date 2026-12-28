@@ -168,7 +168,13 @@ var accessUses = [accesses]UseKind{accessRead: UseRead, accessWrite: UseWrite, a
 // no analysed class uses. Class loaders and error handlers are left out: they may run
 // anywhere.
 func (r Result) Uses(n ast.NodeID) []Use {
-	if r.inspection == nil {
+	if r = r.traced(); r.inspection == nil {
+		return nil
+	}
+	if r.inspection.outdated {
+		if _, may := ast.As[ast.Expr](r.inspection.tree.Node(n)); may {
+			return []Use{{Kind: UseImplicitCall}}
+		}
 		return nil
 	}
 	found := r.inspection.uses(n)
@@ -251,7 +257,7 @@ func (in *inspection) called(n ast.NodeID) (callRange, bool) {
 // entersUse makes a node the one whose uses are noted.
 func (a *Analyzer) entersUse(n ast.NodeID) (outer calleeSite) {
 	outer = a.useSite
-	if a.rec != nil {
+	if a.traces() {
 		a.useSite = calleeSite{node: n, pass: a.rec.passes, user: a.rec.user}
 	}
 	return outer
@@ -270,14 +276,14 @@ func (a *Analyzer) staticPropertyRead(k codex.Class, look codex.Lookup) {
 }
 
 func (a *Analyzer) noteUse(kind UseKind, class, name string) {
-	if a.rec != nil {
+	if a.traces() {
 		a.rec.sites = append(a.rec.sites, resolution{site: a.useSite, callee: Callee{Class: class, Name: name}, kind: kind})
 	}
 }
 
 // noteUnnamed notes that an object is used of which it is not known what its class is.
 func (a *Analyzer) noteUnnamed(kind UseKind, object types.Type) (noted bool) {
-	if a.rec == nil || object.IsNil() {
+	if !a.traces() || object.IsNil() {
 		return false
 	}
 	mark := len(a.typeBuf)
@@ -293,7 +299,7 @@ func (a *Analyzer) noteUnknown(kind UseKind) { a.noteUse(kind, token.TextNone, t
 
 // noteValueCalled notes what a value that is called may be.
 func (a *Analyzer) noteValueCalled(kind UseKind, callable types.Type, from ast.Expr) {
-	if a.rec == nil || callable.IsNil() {
+	if !a.traces() || callable.IsNil() {
 		return
 	}
 	for atom := range callable.Atoms() {
@@ -319,14 +325,14 @@ func (a *Analyzer) hookName(hook hookKind, property string) string {
 
 // notesModified notes the properties that a node writes to, or to an item of which.
 func (a *Analyzer) notesModified(n ast.Node) {
-	if a.rec == nil {
+	if !a.traces() {
 		return
 	}
 	codex.WriteTargets(n, a.noteModified)
 }
 
 func (a *Analyzer) noteModified(target ast.Expr) {
-	if a.rec == nil || target.IsNil() {
+	if !a.traces() || target.IsNil() {
 		return
 	}
 	if written := codex.OffsetsRemoved(target); isProperty(written) {

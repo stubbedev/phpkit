@@ -98,7 +98,7 @@ func (a *Analyzer) implicitCalls(e ast.Expr, mark int, s *scope) {
 }
 
 // followsImplicitCalls tells whether to look for what PHP calls unasked.
-func (a *Analyzer) followsImplicitCalls() bool { return a.rec != nil || a.mattersImplicitly() }
+func (a *Analyzer) followsImplicitCalls() bool { return a.traces() || a.mattersImplicitly() }
 
 // mattersImplicitly tells whether what PHP calls unasked changes anything: by what it
 // throws, or for what is known here of a property or of a variable that other code may write.
@@ -236,7 +236,7 @@ func (a *Analyzer) releasedRuns(target ast.Expr, s *scope) {
 		return
 	}
 	doubts := !a.forgetsAliases() && s.holdsStatics()
-	if a.rec == nil && !a.forgetsRan() && !doubts {
+	if !a.traces() && !a.forgetsRan() && !doubts {
 		return
 	}
 	held := a.releasedValue(target, s)
@@ -331,7 +331,7 @@ func (a *Analyzer) unknownNoted() {
 
 // recordsRelease asks for the destructors by name where they are recorded.
 func (a *Analyzer) recordsRelease() releaseAsked {
-	if a.rec == nil || a.destructed().none() {
+	if !a.traces() || a.destructed().none() {
 		return 0
 	}
 	return releaseNoted

@@ -35,7 +35,7 @@ type Completion struct {
 // a string or a comment, where a name is declared, and for an object that is not known.
 // Keywords and builtin types are no symbols.
 func (s *Session) CompletionsAt(path string, offset uint32) (found []Completion, err error) {
-	seen, err := s.Inspect(path)
+	seen, err := s.InspectUses(path)
 	if err != nil {
 		return nil, err
 	}

@@ -787,6 +787,62 @@ func TestAnInspectionOutlivesUpdates(t *testing.T) {
 	}
 }
 
+func usesOf(seen session.Inspection) (uses []analyzer.Use) {
+	ast.Walk(seen.Tree.Program(), func(n ast.Node) bool {
+		uses = append(uses, seen.Uses(n.ID())...)
+		return true
+	})
+	return uses
+}
+
+func TestAnInspectionTellsNothingOfUsesInAFileThatIsGone(t *testing.T) {
+	s := open(t, analyzer.Configure(analyzer.DefaultLevel))
+	asked, late := inspect(t, s, reportFile), inspect(t, s, reportFile)
+	known := func(u analyzer.Use) bool { return u.Known() }
+	if !slices.ContainsFunc(usesOf(asked), known) {
+		t.Error(asked.Src)
+	}
+	if _, err := s.Remove(at(t, reportFile)); err != nil {
+		t.Fatal(err)
+	}
+	if !slices.ContainsFunc(usesOf(asked), known) {
+		t.Error(asked.Src)
+	}
+	if uses := usesOf(late); len(uses) == 0 || slices.ContainsFunc(uses, known) {
+		t.Error(uses)
+	}
+	ast.Walk(late.Tree.Program(), func(n ast.Node) bool {
+		if _, extent := late.Throws(n.ID()); extent != analyzer.ThrowsOpen {
+			t.Error(extent)
+		}
+		if _, all := late.Origins(n.ID()); all {
+			t.Error(n.Kind())
+		}
+		return true
+	})
+}
+
+func TestUsesAreToldWhileAnUpdateWaits(t *testing.T) {
+	s := open(t, analyzer.Configure(analyzer.DefaultLevel))
+	seen := inspect(t, s, reportFile)
+	updated := make(chan error)
+	s.Read(func(session.Declarations) {
+		go func() {
+			_, err := s.Set(at(t, entityFile), edited(t, entityFile))
+			updated <- err
+		}()
+		for !s.Waits() {
+			runtime.Gosched()
+		}
+		if len(usesOf(seen)) == 0 {
+			t.Error(seen.Src)
+		}
+	})
+	if err := <-updated; err != nil {
+		t.Error(err)
+	}
+}
+
 func TestFilesThatAreNotAnalysed(t *testing.T) {
 	s := open(t, analyzer.Configure(analyzer.DefaultLevel))
 	if _, err := s.Remove(at(t, reportFile)); err != nil {
@@ -1223,6 +1279,7 @@ func TestLookupsAndUpdatesRunConcurrently(t *testing.T) {
 					t.Errorf(errPosition, needleID, reportFile, got, typeInt)
 				}
 				ast.Walk(seen.Tree.Program(), func(n ast.Node) bool { return seen.TypeOf(n.ID()).String() != token.TextNone || true })
+				usesOf(seen)
 				for _, path := range s.Files() {
 					err := s.Issues(path, func(_ string, issues []analyzer.Issue) {
 						for _, issue := range issues {

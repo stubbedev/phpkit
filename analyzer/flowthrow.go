@@ -187,7 +187,7 @@ func (a *Analyzer) leaveTry(t ast.Try, body *scope) *scope {
 	a.uncaught(t, c.throws)
 	if !a.check.Contains(c.caught, a.arena.Named(token.TextThrowable, types.Exact)) {
 		a.mayThrow(c.scope)
-	} else if a.rec != nil {
+	} else if a.traces() {
 		a.rec.unstated = a.rec.unstated[:c.throws.unstated]
 	}
 	return c.scope
@@ -281,7 +281,7 @@ func (a *Analyzer) uncovered() func() {
 
 func (a *Analyzer) openThrows() throwFrame {
 	f := throwFrame{from: len(a.flow.points), anything: a.flow.anything, open: a.flow.open}
-	if a.rec != nil {
+	if a.traces() {
 		f.leaving, f.unstated = len(a.rec.leaving), len(a.rec.unstated)
 	}
 	a.flow.anything, a.flow.open = false, false
@@ -290,7 +290,7 @@ func (a *Analyzer) openThrows() throwFrame {
 
 func (a *Analyzer) closeThrows(f throwFrame) {
 	a.flow.points, a.flow.anything, a.flow.open = a.flow.points[:f.from], f.anything, f.open
-	if a.rec != nil {
+	if a.traces() {
 		a.rec.leaving, a.rec.unstated = a.rec.leaving[:f.leaving], a.rec.unstated[:f.unstated]
 	}
 }

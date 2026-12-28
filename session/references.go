@@ -128,7 +128,7 @@ type Reference struct {
 // SymbolsAt gives what the name at an offset of a file declares or stands for: several
 // where an object may be of several classes. In a docblock it knows classes and variables.
 func (s *Session) SymbolsAt(path string, offset uint32) ([]Symbol, error) {
-	seen, err := s.Inspect(path)
+	seen, err := s.InspectUses(path)
 	if err != nil {
 		return nil, err
 	}
@@ -239,12 +239,12 @@ func (s *Session) References(of ...Symbol) []Reference {
 		})
 	}
 	if path, ok := search.onlyIn(); ok {
-		if seen, err := s.Inspect(path); err == nil {
+		if seen, err := s.InspectUses(path); err == nil {
 			find(path, seen)
 		}
 		return search.found
 	}
-	s.InspectAll(find)
+	s.InspectAllUses(find)
 	return search.found
 }
 

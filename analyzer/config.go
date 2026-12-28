@@ -159,6 +159,10 @@ type Config struct {
 	// Load gives the file at a path for its bodies to be read, or an empty Input
 	// when only the declarations of it are kept.
 	Load func(path string) Input
+	// Lend lends an analyzer of the same configuration to trace what a file uses that was
+	// inspected before, and gives false if the file changed since. Without it a new one is
+	// made each time, and nothing may change the codebase meanwhile.
+	Lend func(in Input, use func(*Analyzer)) bool
 	// Asked is told of each file that code of another file asks something, also when
 	// the bodies asked for are not at hand. What is found in a file rests on what its
 	// asks give. Bodies rest on what their file asks in turn, and what they do does not.

@@ -12,3 +12,10 @@ func AsksLookedAt(files int) (reached, looked int) {
 	}
 	return len(a.reached(0, false)), a[analyzer.AskBodies].looked
 }
+
+// Waits tells whether an update waits for those that read.
+func (s *Session) Waits() bool {
+	s.gate.mu.Lock()
+	defer s.gate.mu.Unlock()
+	return s.gate.waiting > 0
+}

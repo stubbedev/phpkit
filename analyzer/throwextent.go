@@ -59,7 +59,7 @@ func (r Result) Throws(body ast.NodeID) (classes []string, extent ThrowsExtent) 
 // ThrowsBesides is Throws but for the code that says nothing of what it throws, which it
 // gives. The body may catch what that throws.
 func (r Result) ThrowsBesides(body ast.NodeID) (classes []string, extent ThrowsExtent, unstated []Unstated) {
-	if r.inspection == nil {
+	if r = r.traced(); r.inspection == nil {
 		return nil, ThrowsOpen, nil
 	}
 	found, _ := r.inspection.called(body)
@@ -102,12 +102,12 @@ func (r Result) called(n ast.NodeID) (called []Unstated) {
 
 // followsThrows tells whether to keep what each part of the code may throw.
 func (a *Analyzer) followsThrows() bool {
-	return a.rec != nil || a.enabled.intersects(throwPointCodes)
+	return a.traces() || a.enabled.intersects(throwPointCodes)
 }
 
 // noteLeaving notes what may be thrown here besides the points that reports follow.
 func (a *Analyzer) noteLeaving(thrown types.Type) {
-	if a.rec == nil || a.quiet > 0 || a.flow.unreached {
+	if !a.traces() || a.quiet > 0 || a.flow.unreached {
 		return
 	}
 	for atom := range thrown.Atoms() {
@@ -118,7 +118,7 @@ func (a *Analyzer) noteLeaving(thrown types.Type) {
 }
 
 func (a *Analyzer) noteAnythingLeaving() {
-	if a.rec != nil {
+	if a.traces() {
 		a.noteLeaving(a.arena.Named(token.TextThrowable, types.Exact))
 	}
 }
@@ -126,7 +126,7 @@ func (a *Analyzer) noteAnythingLeaving() {
 // noteLeavingFrom notes what code may throw that PHP calls itself.
 func (a *Analyzer) noteLeavingFrom(c codex.Code, callee Callee) {
 	switch {
-	case a.rec == nil || a.cb.Builtin(c.File()):
+	case !a.traces() || a.cb.Builtin(c.File()):
 	case !tagged(c):
 		a.noteUnstated(callee)
 	default:
@@ -142,7 +142,7 @@ func calleeOn(k codex.Class, look codex.Lookup) Callee {
 
 // throwsUnstated notes that code runs of which no tag says what it throws.
 func (a *Analyzer) throwsUnstated(c codex.Code, callee Callee) {
-	if a.rec == nil || a.quiet > 0 || a.flow.unreached || a.cb.Builtin(c.File()) {
+	if !a.traces() || a.quiet > 0 || a.flow.unreached || a.cb.Builtin(c.File()) {
 		a.throwsAnything()
 		return
 	}
@@ -153,7 +153,7 @@ func (a *Analyzer) throwsUnstated(c codex.Code, callee Callee) {
 // throwsAsCalled notes that what is called tells what is thrown: a closure of the file is
 // known by what Result.Uses finds for the call.
 func (a *Analyzer) throwsAsCalled(e ast.Expr) {
-	if a.rec == nil || a.quiet > 0 || a.flow.unreached || a.useSite.node != e.ID() || !a.rec.callsClosure(e.ID()) {
+	if !a.traces() || a.quiet > 0 || a.flow.unreached || a.useSite.node != e.ID() || !a.rec.callsClosure(e.ID()) {
 		a.throwsAnything()
 		return
 	}
@@ -190,7 +190,7 @@ func (a *Analyzer) propertyThrows() {
 // or writes. What the hooks and methods throw that PHP calls for a known one is noted by itself,
 // but for the hook that a subclass may give it.
 func (a *Analyzer) opensByProperty(e ast.Expr) {
-	if a.rec == nil || a.quiet > 0 {
+	if !a.traces() || a.quiet > 0 {
 		return
 	}
 	property := e
@@ -233,7 +233,7 @@ func (a *Analyzer) hookBelow(property Callee, use UseKind) {
 
 // dropsThrows forgets what a branch throws that only tags show never to run, but for Throws.
 func (a *Analyzer) dropsThrows(f throwFrame, natively bool) {
-	if a.rec != nil && !natively {
+	if a.traces() && !natively {
 		for _, p := range a.flow.points[f.from:] {
 			if !p.unstated {
 				a.noteLeaving(p.typ)
@@ -253,7 +253,7 @@ type bodyEnd struct{ falls, released bool }
 
 // notesThrown notes what leaves a body that ends here.
 func (a *Analyzer) notesThrown(body ast.Node, f throwFrame, end bodyEnd) {
-	if a.rec == nil {
+	if !a.traces() {
 		return
 	}
 	defer a.leavesUse(a.entersUse(body.ID()))

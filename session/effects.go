@@ -107,7 +107,7 @@ func (c codeInspection) inspected(path string) (Inspection, bool) {
 	if seen, ok := c.seen[path]; ok {
 		return seen, true
 	}
-	seen, err := c.s.Inspect(path)
+	seen, err := c.s.InspectUses(path)
 	if err != nil {
 		return Inspection{}, false
 	}

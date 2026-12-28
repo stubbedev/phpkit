@@ -175,6 +175,7 @@ type Analyzer struct {
 	matchShapes      map[matchedShape]types.Type
 	analysed         func(path string) bool
 	load             func(path string) Input
+	lend             func(in Input, use func(*Analyzer)) bool
 	loaded           map[string]Input
 	bodiless         map[*codex.File]struct{}
 	asks             asks
@@ -306,6 +307,12 @@ func New(cb *codex.Codebase, cfg Config) *Analyzer {
 	}
 	a.normalize(a.arena)
 	a.normalize(a.recording.staged)
+	if a.lend = cfg.Lend; a.lend == nil {
+		a.lend = func(_ Input, use func(*Analyzer)) bool {
+			use(New(cb, cfg))
+			return true
+		}
+	}
 	if a.analysed == nil {
 		a.analysed = func(string) bool { return true }
 	}
@@ -321,9 +328,20 @@ func (a *Analyzer) File(in Input) Result {
 	return Result{issues: a.issues}
 }
 
-// Inspect analyses a file and also records its types, uses and variables in the result, whose
-// types are in dst. The result stays valid after the next call.
+// Inspect analyses a file and also records its types and variables in the result, whose
+// types are in dst. The result stays valid after the next call. What the code uses, which
+// Uses, Callees, Throws, Origins and Text tell, is worked out by analysing the file once more
+// when one of them is first asked, with an analyzer that Config.Lend gives.
 func (a *Analyzer) Inspect(in Input, dst *types.Arena) Result {
+	r := a.inspect(in, dst, false)
+	r.inspection.later = &tracing{in: in, lend: a.lend}
+	return r
+}
+
+// InspectUses is Inspect for a caller that is going to ask what the code uses.
+func (a *Analyzer) InspectUses(in Input, dst *types.Arena) Result { return a.inspect(in, dst, true) }
+
+func (a *Analyzer) inspect(in Input, dst *types.Arena, traced bool) Result {
 	a.normalize(dst)
 	a.arena.Reset()
 	a.rec = &a.recording
@@ -332,7 +350,7 @@ func (a *Analyzer) Inspect(in Input, dst *types.Arena) Result {
 		a.rec = nil
 		a.leaveFile()
 	}()
-	a.rec.begin(in, a.arena, dst)
+	a.rec.begin(in, a.arena, dst, traced)
 	a.run(in)
 	return a.rec.finish(a.issues, dst)
 }

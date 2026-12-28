@@ -40,7 +40,7 @@ type Session struct {
 	config  analyzer.Config
 	extend  []plugins.Extend
 
-	mu       sync.RWMutex
+	gate     *gate
 	index    *project.Index
 	codebase *codex.Codebase
 	at       map[string]uint32
@@ -104,7 +104,7 @@ func (p *analyzers) put(a *analyzer.Analyzer) {
 // Plugins read a project once: open it again when the files they read or
 // Composer's autoload rules change.
 func Open(root project.Root, cfg analyzer.Config, use ...plugins.Plugin) (*Session, error) {
-	if cfg.Load != nil || cfg.Asked != nil {
+	if cfg.Load != nil || cfg.Asked != nil || cfg.Lend != nil {
 		return nil, fmt.Errorf(errOpen, root.Dir, ErrLoad)
 	}
 	read, err := plugins.Read(root)
@@ -125,8 +125,8 @@ func Open(root project.Root, cfg analyzer.Config, use ...plugins.Plugin) (*Sessi
 		}
 	}
 	index := project.New(autoload, root.Version)
-	s := &Session{version: root.Version, config: cfg, extend: added.extend, index: index, codebase: codex.New(index, root.Version), at: map[string]uint32{}}
-	s.config.Analysed = s.analysed
+	s := &Session{version: root.Version, config: cfg, extend: added.extend, index: index, codebase: codex.New(index, root.Version), at: map[string]uint32{}, gate: newGate()}
+	s.config.Analysed, s.config.Lend = s.analysed, s.lend
 	if cfg.Features&analyzer.FeatureInferUndeclared != 0 {
 		s.config.Load, s.config.Asked = s.load, s.asks
 		s.asked.reset()
@@ -342,8 +342,8 @@ func (s *Session) update(step, path string, apply func() update) (Change, error)
 }
 
 func (s *Session) locked(apply func() update) update {
-	s.mu.Lock()
-	defer s.mu.Unlock()
+	s.gate.write()
+	defer s.gate.written()
 	done := apply()
 	s.renewAnalyzers()
 	return done
@@ -351,8 +351,8 @@ func (s *Session) locked(apply func() update) update {
 
 // Files lists the analysed files, sorted.
 func (s *Session) Files() []string {
-	s.mu.RLock()
-	defer s.mu.RUnlock()
+	s.gate.read()
+	defer s.gate.leave()
 	return s.sorted()
 }
 
@@ -396,8 +396,8 @@ type analysis struct {
 func (a analysis) release() { a.pool.put(a.by) }
 
 func (s *Session) analyse(path string) (analysis, error) {
-	s.mu.RLock()
-	defer s.mu.RUnlock()
+	s.gate.read()
+	defer s.gate.leave()
 	f, err := s.file(path)
 	if err != nil {
 		return analysis{}, err
@@ -418,10 +418,21 @@ type Inspection struct {
 }
 
 // Inspect analyses the file at path and records its types. Keep the Inspection
-// to ask about several positions.
+// to ask about several positions. The first question about what the code uses, as Uses,
+// Throws and Origins answer it, analyses the file once more, in the project as it is then.
+// After the file itself changed nothing is known of what the old code uses.
 func (s *Session) Inspect(path string) (Inspection, error) {
-	s.mu.RLock()
-	defer s.mu.RUnlock()
+	return s.inspect(path, (*analyzer.Analyzer).Inspect)
+}
+
+// InspectUses is Inspect for a caller that is going to ask what the code uses.
+func (s *Session) InspectUses(path string) (Inspection, error) {
+	return s.inspect(path, (*analyzer.Analyzer).InspectUses)
+}
+
+func (s *Session) inspect(path string, by func(*analyzer.Analyzer, analyzer.Input, *types.Arena) analyzer.Result) (Inspection, error) {
+	s.gate.read()
+	defer s.gate.leave()
 	f, err := s.file(path)
 	if err != nil {
 		return Inspection{}, fmt.Errorf(errInspect, path, err)
@@ -429,19 +440,39 @@ func (s *Session) Inspect(path string) (Inspection, error) {
 	atomic.StoreUint32(&f.lent, 1)
 	arena := types.NewArena()
 	a := s.pool.take()
-	result := a.Inspect(f.input, arena)
+	result := by(a, f.input, arena)
 	s.pool.put(a)
 	arena.Freeze()
 	return Inspection{Result: result, Src: f.input.Src, Tree: f.input.Tree, Names: f.input.Names, Scan: f.input.Scan}, nil
 }
 
+// lend gives an analyzer for a file that was inspected and is still the same.
+func (s *Session) lend(in analyzer.Input, use func(*analyzer.Analyzer)) bool {
+	s.gate.join()
+	defer s.gate.leave()
+	if f, err := s.file(in.Scan.Path()); err != nil || f.input.Tree != in.Tree {
+		return false
+	}
+	a := s.pool.take()
+	defer s.pool.put(a)
+	use(a)
+	return true
+}
+
 // InspectAll inspects every file on all cores and hands each Inspection to use, one at a
 // time in the order of Files. Those that use keeps stay valid. A file removed meanwhile is
 // left out.
-func (s *Session) InspectAll(use func(path string, seen Inspection)) {
+func (s *Session) InspectAll(use func(path string, seen Inspection)) { s.inspectAll(s.Inspect, use) }
+
+// InspectAllUses is InspectAll for a caller that is going to ask what the code uses.
+func (s *Session) InspectAllUses(use func(path string, seen Inspection)) {
+	s.inspectAll(s.InspectUses, use)
+}
+
+func (s *Session) inspectAll(inspect func(path string) (Inspection, error), use func(path string, seen Inspection)) {
 	paths := s.Files()
 	parallel.Ordered(len(paths), func(i int) *Inspection {
-		seen, err := s.Inspect(paths[i])
+		seen, err := inspect(paths[i])
 		if err != nil {
 			return nil
 		}
@@ -471,7 +502,7 @@ type Declarations interface {
 // outlive the call, and use must not call other methods of the session: an
 // update waits for use to return.
 func (s *Session) Read(use func(Declarations)) {
-	s.mu.RLock()
-	defer s.mu.RUnlock()
+	s.gate.read()
+	defer s.gate.leave()
 	use(s.codebase)
 }

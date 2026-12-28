@@ -247,7 +247,7 @@ func (v *variableSearch) aroundOffset(at uint32) []ast.Node {
 }
 
 func (s *Session) variableDeclared(of Symbol) (Location, bool) {
-	seen, err := s.Inspect(of.Scope.Path)
+	seen, err := s.InspectUses(of.Scope.Path)
 	if err != nil {
 		return Location{}, false
 	}
@@ -273,7 +273,7 @@ func codeAtMember(m codex.Member) Location { return Location{Path: m.File().Path
 // widenVariable takes in what has to keep the name of a parameter: the arguments that name it,
 // and the property that it is where it is promoted.
 func (s *Session) widenVariable(r *referenceSearch, of Symbol) {
-	seen, err := s.Inspect(of.Scope.Path)
+	seen, err := s.InspectUses(of.Scope.Path)
 	if err != nil {
 		return
 	}

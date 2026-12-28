@@ -65,6 +65,10 @@ type inspection struct {
 	calls   []callRange
 	callees []calleeRef
 	ruled   []ruledStatement
+	// later traces what the code uses, where that was not recorded, and outdated tells that
+	// it cannot be any more.
+	later    *tracing
+	outdated bool
 }
 
 // calleeRef is what a node uses. Direct tells that the node calls it, as Callees gives it.
@@ -146,6 +150,8 @@ type recordedNode struct {
 
 type recorder struct {
 	inspection
+	// traced tells that it records what Uses needs.
+	traced  bool
 	nodes   []recordedNode
 	imports types.Importer
 	nameIDs map[string]uint32
@@ -168,7 +174,8 @@ type recorder struct {
 
 type issueTexts struct{ name, class, subject types.TextRef }
 
-func (in *recorder) begin(of Input, from, dst *types.Arena) {
+func (in *recorder) begin(of Input, from, dst *types.Arena, traced bool) {
+	in.traced = traced
 	to := dst
 	if dst.Empty() {
 		to = in.staged
@@ -296,7 +303,9 @@ func (a *Analyzer) enterCallee(n ast.NodeID) calleeFrame {
 	if a.rec != nil {
 		a.rec.passes++
 		a.calleeSite = calleeSite{node: n, pass: a.rec.passes, user: a.rec.user, direct: true}
-		a.rec.sites = append(a.rec.sites, resolution{site: a.calleeSite})
+		if a.rec.traced {
+			a.rec.sites = append(a.rec.sites, resolution{site: a.calleeSite})
+		}
 	}
 	return outer
 }
@@ -308,7 +317,7 @@ func (a *Analyzer) leaveCallee(outer calleeFrame) {
 
 func (a *Analyzer) noteCallee(c Callee) {
 	a.sources.resolved++
-	if a.rec != nil {
+	if a.traces() {
 		a.rec.sites = append(a.rec.sites, resolution{site: a.calleeSite, callee: c})
 	}
 }
@@ -608,7 +617,7 @@ func (in *recorder) reachable(entries []scopeEntry, span func(*statementScope) *
 // Callees gives the functions and methods that a call names, one for each class its object may
 // have. Uses also gives those that PHP calls by itself.
 func (r Result) Callees(n ast.NodeID) []Callee {
-	if r.inspection == nil {
+	if r = r.traced(); r.inspection == nil {
 		return nil
 	}
 	found, _ := r.inspection.called(n)

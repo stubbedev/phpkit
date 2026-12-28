@@ -400,7 +400,7 @@ func calledMethod(look codex.Lookup) subject {
 func (a *Analyzer) raised(by subject, c thrownCall, at ast.Span) {
 	if a.reports(raisedCodes) {
 		a.eachRaised(by, c, func(raised types.Type) { a.raises(raised, by, at) })
-	} else if a.rec != nil {
+	} else if a.traces() {
 		a.eachRaised(by, c, a.noteLeaving)
 	}
 }

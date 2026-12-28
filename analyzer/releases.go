@@ -24,7 +24,7 @@ func everyVariable(string) bool { return true }
 // leave it open that others do.
 // The scope at its end may hold more than its own variables.
 func (a *Analyzer) notesReleased(body ast.Node, scopes int, s *scope, own func(name string) bool) (unproven bool) {
-	if a.rec == nil {
+	if !a.traces() {
 		return false
 	}
 	if a.destructed().none() {
@@ -152,7 +152,7 @@ func byAncestor(classes []codex.Class) map[string][]codex.Class {
 }
 
 func (a *Analyzer) recordedScopes() int {
-	if a.rec == nil {
+	if !a.traces() {
 		return 0
 	}
 	return len(a.rec.scopes)
@@ -386,7 +386,7 @@ func (a *Analyzer) letsGo(receiver types.Type, k codex.Class) releasedClasses {
 // notesAsked notes that a builtin may ask an object it is given for more than what the
 // known conversions call.
 func (a *Analyzer) notesAsked(d declared, args []argument) {
-	if a.rec == nil || !d.ok || !a.cb.Builtin(d.member.File()) {
+	if !a.traces() || !d.ok || !a.cb.Builtin(d.member.File()) {
 		return
 	}
 	name := d.member.Name()

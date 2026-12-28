@@ -123,6 +123,10 @@ fmt.Println("reanalyze users of", change.Classes)
   sorted by path; `Issues` analyzes one.
 - `InspectAll` does for `Inspect` what `Check` does for `Issues`: it inspects
   all files on all cores and hands them over one at a time, sorted by path.
+- `Inspect` does not record what the code uses. The first call of `Uses`, `Callees`,
+  `Throws`, `Origins` or `Text` analyses the file once more, in the project as it is
+  then; when the file itself has changed since, they answer that nothing is known.
+  `InspectUses` and `InspectAllUses` record it at once.
 - `Issues` and `Check` lend the issues until their callback returns. An `Inspection` is a
   snapshot: it stays valid, and unchanged, after its file is updated or
   removed.
@@ -804,7 +808,9 @@ for _, issue := range a.File(analyzer.Input{Tree: tree, Src: src, Names: resolve
   do not use them) and the
   members each call runs (`Callees`: per receiver class, the method found on
   it, a `__call` it falls back to, or the declared method a `Methods`
-  extension forwards to); `File` records none and is cheaper.
+  extension forwards to); `File` records none and is cheaper. What the code uses is
+  worked out when it is first asked for, by an analyzer that `Config.Lend` gives or a
+  new one; `a.InspectUses(in, arena)` does it at once.
   `OffsetExists(fetch)` says whether an array offset read finds its offset on
   every array it reads, so it cannot yield `null` with a warning;
   `Enforced(node)` says whether PHP enforces the node's type: for a parameter,
@@ -853,7 +859,7 @@ an iterator for `foreach`, a property hook or a destructor, and functions and
 methods named by strings and arrays that are passed as callables.
 
 ```go
-s.InspectAll(func(path string, seen session.Inspection) {
+s.InspectAllUses(func(path string, seen session.Inspection) {
 	s.Read(func(declared session.Declarations) {
 		ast.Walk(seen.Tree.Program(), func(n ast.Node) bool {
 			for _, use := range seen.Uses(n.ID()) {
@@ -945,7 +951,8 @@ that the code there may use, with the templates of the object filled in, after `
 `extends` and in a type the classes that fit, and in an expression the parameters
 an argument can still name, the variables that are set, functions, classes and
 constants. `Possibly` marks a variable that may not be set and a member that not
-every class of the object has. What is typed so far does not narrow them.
+every class of the object has. A third argument narrows them to the names that begin
+with it, whatever their case, with or without their namespace; pass what is typed so far.
 
 `Session.Graph()` answers what is reached from given code: `From(entries...)` walks the
 uses, through closures, overriding methods, hooks, included files and the code of the files that

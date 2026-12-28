@@ -157,7 +157,7 @@ func (g *Graph) read(steps []Step) {
 		}
 	}
 	parallel.Ordered(len(paths), func(i int) map[Symbol][]graphEdge {
-		seen, err := g.s.Inspect(paths[i])
+		seen, err := g.s.InspectUses(paths[i])
 		if err != nil {
 			return nil
 		}
