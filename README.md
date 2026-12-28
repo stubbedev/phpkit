@@ -892,7 +892,9 @@ s.InspectAll(func(path string, seen session.Inspection) {
   path of an `include` or the name in `new $class` and `$object->$name`:
   `__DIR__ . "/lang/$name.php"`, also from a variable, is a `consteval.PartDir`,
   `/lang/`, the expression `$name`, whose type tells the rest, and `.php`.
-- `Result.Reached(stmt)` tells whether control gets to a statement.
+- `Result.Reach(stmt)` tells whether control may get to a statement: `Reached`,
+  `Unreached` also for a branch whose condition PHP's own types show to never hold,
+  or `ReachedAgainstTags` where only a docblock says so.
 
 `Session.Effects(function)` tells what running a function may do, by itself and by
 all it calls: the properties it reads and writes, printing, exiting, global and

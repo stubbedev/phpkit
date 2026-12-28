@@ -71,7 +71,9 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 		a.rewound(f.Subject(), t, s)
 		if a.allOf(t, types.IsEmptyShape) {
 			if !a.mayEnter(subject.native) {
+				outer := a.reachesWithin(reachUnder(types.AlwaysFalsy, a.allOf(subject.native, types.IsEmptyShape)))
 				a.unentered(f, subject, s)
+				a.leavesReach(outer)
 				return
 			}
 			t, subject = subject.native, certain(subject.native)
@@ -627,9 +629,9 @@ func (a *Analyzer) enter(cond ast.Expr, s *scope) (*scope, tested) {
 	switch {
 	case a.excludeDocumented(condition.decision, body, s):
 	case condition.truth == types.AlwaysTruthy:
-		s.exited = true
+		s.leaves(condition.natively == condition.truth)
 	case condition.truth == types.AlwaysFalsy:
-		body.exited = true
+		body.leaves(condition.natively == condition.truth)
 	}
 	return body, condition
 }

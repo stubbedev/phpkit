@@ -451,6 +451,7 @@ func (a *Analyzer) walkBody(body ast.Block, s *scope) {
 	undeclared, converted, overflown, doubtful := a.flow.undeclared, a.flow.converted, a.flow.overflown, a.flow.doubtful
 	a.flow.base, a.flow.undeclared, a.flow.converted, a.flow.overflown, a.flow.doubtful = a.covering(), types.Type{}, types.Type{}, inRange, false
 	defer a.uncovered()()
+	defer a.leavesReach(a.entersBody())
 	outside := a.flow.leftThrown
 	a.flow.leftThrown = outside[len(outside):]
 	defer func() { a.flow.leftThrown = outside }()

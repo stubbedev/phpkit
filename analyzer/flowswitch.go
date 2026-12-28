@@ -27,6 +27,7 @@ type switched struct {
 	exhausted  bool
 	natively   coverage
 	postponed  postponed
+	reach      Reach
 }
 
 func (a *Analyzer) switchStmt(sw ast.Switch, s *scope) {
@@ -39,10 +40,15 @@ func (a *Analyzer) switchStmt(sw ast.Switch, s *scope) {
 	rest.exited = false
 	after := a.fresh()
 	after.exited = true
+	fallen := Unreached
 	for _, c := range sw.Cases().All() {
 		branch := a.caseBranch(&matched, c, subject.typ, rest)
 		a.absorb(branch, after)
+		reached := max(fallen, matched.reach)
+		outer := a.reachesWithin(reached)
 		a.block(c.Stmts(), branch)
+		a.leavesReach(outer)
+		fallen = min(reached, branch.reach())
 		a.replace(after, branch)
 	}
 	a.takePostponedCases(&matched, rest)
@@ -78,6 +84,10 @@ func (a *Analyzer) caseBranch(m *switched, c ast.Case, subject types.Type, rest 
 	later := !c.Cond().IsNil() && m.postponed.possible && constantCase(c.Cond())
 	if !later {
 		a.takePostponedCases(m, rest)
+	}
+	m.reach = Reached
+	if m.exhausted {
+		m.reach = reachUnder(types.AlwaysFalsy, m.natively.exhausted)
 	}
 	if c.Cond().IsNil() {
 		m.exhausted, m.natively.exhausted = true, true
@@ -121,6 +131,7 @@ func (a *Analyzer) caseBranch(m *switched, c ast.Case, subject types.Type, rest 
 		a.definesCompared(m.subject, c.Cond(), branch)
 		a.definesCompared(m.subject, c.Cond(), rest)
 	}
+	m.reach = min(m.reach, reachUnder(truth.truth, truth.natively == truth.truth))
 	m.settled = m.settled || truth.truth == types.AlwaysTruthy
 	m.exhausted = m.exhausted || m.settled || m.remaining.typ.Kind() == types.KindNever
 	m.natively.cover(truth.natively, m.remaining.native)

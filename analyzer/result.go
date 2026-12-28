@@ -63,6 +63,7 @@ type inspection struct {
 	paths   []scopeEntry
 	calls   []callRange
 	callees []calleeRef
+	ruled   []ruledStatement
 }
 
 // calleeRef is what a node uses. Direct tells that the node calls it, as Callees gives it.
@@ -156,6 +157,7 @@ type recorder struct {
 	held       []variable
 	leaving    []types.Type
 	destructed destructedClasses
+	reach      Reach
 }
 
 type issueTexts struct{ name, class, subject types.TextRef }
@@ -168,10 +170,12 @@ func (in *recorder) begin(of Input, from, dst *types.Arena) {
 	in.tree, in.src, in.namesAt, in.arena = of.Tree, of.Src, of.Names, to
 	in.nodes = slices.Grow(in.nodes[:0], of.Tree.NumNodes())[:of.Tree.NumNodes()]
 	clear(in.nodes)
+	in.reach = Reached
 	in.imports.Reset(from, to)
 }
 
 func (in *recorder) finish(issues []Issue, dst *types.Arena) Result {
+	in.finishRuled()
 	in.finishScopes()
 	in.finishCalls()
 	in.finishNodes()
@@ -201,14 +205,15 @@ func (in *inspection) packed() *inspection {
 	rest = packed.Move(&kept.vars, rest, in.vars)
 	rest = packed.Move(&kept.paths, rest, in.paths)
 	rest = packed.Move(&kept.calls, rest, in.calls)
-	packed.Move(&kept.callees, rest, in.callees)
+	rest = packed.Move(&kept.callees, rest, in.callees)
+	packed.Move(&kept.ruled, rest, in.ruled)
 	return kept
 }
 
 func (in *inspection) size() int {
 	return len(memory.BorrowBytes(in.types.words)) + len(memory.BorrowBytes(in.types.ids)) + len(memory.BorrowBytes(in.natives)) + len(memory.BorrowBytes(in.facts)) +
 		len(memory.BorrowBytes(in.scopes)) + len(memory.BorrowBytes(in.names)) + len(memory.BorrowBytes(in.vars)) + len(memory.BorrowBytes(in.paths)) +
-		len(memory.BorrowBytes(in.calls)) + len(memory.BorrowBytes(in.callees))
+		len(memory.BorrowBytes(in.calls)) + len(memory.BorrowBytes(in.callees)) + len(memory.BorrowBytes(in.ruled))
 }
 
 func (in *recorder) finishNodes() {
@@ -229,7 +234,7 @@ func (in *recorder) release() {
 	in.imports.Reset(nil, nil)
 	in.staged.Reset()
 	in.nodes, in.texts = packed.Emptied(in.nodes), in.texts[:0]
-	in.inspection = inspection{types: nodeTypes{words: in.types.words[:0], ids: in.types.ids[:0]}, natives: in.natives[:0], facts: in.facts[:0], scopes: in.scopes[:0], names: in.names[:0], vars: in.vars[:0], paths: in.paths[:0], calls: in.calls[:0], callees: in.callees[:0]}
+	in.inspection = inspection{types: nodeTypes{words: in.types.words[:0], ids: in.types.ids[:0]}, natives: in.natives[:0], facts: in.facts[:0], scopes: in.scopes[:0], names: in.names[:0], vars: in.vars[:0], paths: in.paths[:0], calls: in.calls[:0], callees: in.callees[:0], ruled: in.ruled[:0]}
 	in.sites, in.passes, in.leaving, in.destructed = in.sites[:0], 0, in.leaving[:0], destructedClasses{}
 }
 
@@ -631,16 +636,6 @@ func (r Result) Variables(stmt ast.NodeID) ([]Variable, bool) {
 		return nil, false
 	}
 	return r.inspection.variables(r.inspection.vars, s.vars), true
-}
-
-// Reached tells whether control may get to a statement of a body: not after a return, a
-// throw, a break or a call that never returns, by its docblock too. The branch of a
-// condition that never holds still counts as reached. A declaration, and the block that is
-// the whole body of a function, are no statements that control gets to, and the code of a
-// trait is reached only where an analysed class uses it.
-func (r Result) Reached(stmt ast.NodeID) bool {
-	_, ok := r.scope(stmt)
-	return ok
 }
 
 func (r Result) Paths(stmt ast.NodeID) ([]Variable, bool) {

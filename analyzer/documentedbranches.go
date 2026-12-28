@@ -10,6 +10,8 @@ const documentedDead = 1
 type exclusion struct {
 	dead       uint8
 	nativeDead uint8
+	// byTag tells of a scope that was left that only a tag says so.
+	byTag bool
 }
 
 func (a *Analyzer) onlyDocumented(d decision) bool {
@@ -100,7 +102,7 @@ func (a *Analyzer) excludeOperand(left decision, continueWhen bool, s *scope) {
 func (a *Analyzer) leaveDocumented(s *scope, natively bool) {
 	reachable := !natively && a.strict&StrictNativeBranches != 0
 	if !reachable && !a.infersAsPsalm() {
-		s.exited = true
+		s.leaves(natively)
 		return
 	}
 	if natively {

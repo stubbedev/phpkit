@@ -22,7 +22,6 @@ const (
 	lineUse       = "%s %s"
 	linePlaced    = "%d `%s`"
 	lineText      = "%s %q"
-	unreached     = "not reached"
 	lineDeclarer  = "%s of %s"
 	useUnknown    = "?"
 	calleeSep     = ", "
@@ -158,13 +157,16 @@ func firstLine(n ast.Node, f File) string {
 	return text
 }
 
-// UnreachedReport lists the echo statements that Reached denies.
+// UnreachedReport lists the echo statements that control may not get to.
 func UnreachedReport(a *analyzer.Analyzer, files []File, label func(File) string) string {
 	return nodeReport(a, files, label, func(f File, result analyzer.Result, n ast.Node) []string {
-		if n.Kind() != ast.KindEcho || result.Reached(n.ID()) {
+		if n.Kind() != ast.KindEcho {
 			return nil
 		}
-		return []string{unreached}
+		if reach := result.Reach(n.ID()); reach != analyzer.Reached {
+			return []string{reach.String()}
+		}
+		return nil
 	})
 }
 

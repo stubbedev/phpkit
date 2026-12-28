@@ -1034,6 +1034,7 @@ func (a *Analyzer) absorb(dst, src *scope) {
 		}
 	}
 	if src.exited {
+		dst.byTag = dst.exited && (dst.byTag || src.byTag)
 		return
 	}
 	if !dst.exited {

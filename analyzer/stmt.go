@@ -24,10 +24,14 @@ func (a *Analyzer) stmt(st ast.Stmt, s *scope) {
 	}
 	a.noteSkipped(st, s.exited)
 	if s.exited {
+		if a.rec != nil {
+			a.rec.skip(st, s)
+		}
 		return
 	}
 	if a.rec != nil {
 		a.rec.stmt(st, s)
+		a.rec.rule(st, min(s.reach(), a.rec.reach))
 	}
 	mark, outer := len(a.declared), a.declaredFrom
 	assigned := a.assignedVariable(st)
@@ -508,7 +512,7 @@ func (a *Analyzer) dispatch(st ast.Stmt, s *scope) {
 		if t.Kind() == types.KindNever && ends(e) && !a.onNever(e, s) && (s.dead == 0 || !a.passesExcluded(e, s)) {
 			a.exitPoint(st, outsideJumps, s)
 			a.escapes(a.fn.exits, false)
-			s.exited = true
+			s.leaves(a.after(e, t).native.Kind() == types.KindNever)
 		}
 		if a.asserts(e) {
 			a.typedByCall(s, func() {
