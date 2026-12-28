@@ -78,29 +78,30 @@ func (w *setterWalk) collect(look codex.Lookup) bool {
 		return false
 	}
 	for stored := range m.Body(w.a).Stores() {
-		if ownProperty(w.class, look, stored.Property) && !callees.writes(stored.Property) && !w.a.laterWritten(w.class, m, stored.Property, w.untold, codex.Member{}) {
+		if ownProperty(w.class, look, stored.Property) && !callees.writes(stored.Property) && !w.a.laterWritten(w.class, look, stored.Property, w.untold, codex.Member{}) {
 			w.writes = append(w.writes, setterWrite{property: stored.Property, param: stored.Param})
 		}
 	}
 	w.through = append(w.through, m)
 	if m.Body(w.a).Flags()&codex.ReturnsThis == 0 && w.a.returnsThisOn(w.class, look, nil) {
 		for passed := range m.Body(w.a).PassesThroughChain() {
-			if !w.pass(m, passed, callees) {
+			if !w.pass(look, passed, callees) {
 				return false
 			}
 		}
 		return true
 	}
 	for passed := range m.Body(w.a).Passes() {
-		if !w.pass(m, passed, callees) {
+		if !w.pass(look, passed, callees) {
 			return false
 		}
 	}
 	return true
 }
 
-func (w *setterWalk) pass(m codex.Member, passed codex.Passed, callees calleeWrites) bool {
-	called, ok := w.class.Method(passed.Method)
+func (w *setterWalk) pass(caller codex.Lookup, passed codex.Passed, callees calleeWrites) bool {
+	m := caller.Member()
+	called, ok := w.a.methodCalledFrom(w.class, caller, passed.Method)
 	if !ok || passed.Arg >= called.Member().NumParams() {
 		return true
 	}
@@ -111,7 +112,7 @@ func (w *setterWalk) pass(m codex.Member, passed codex.Passed, callees calleeWri
 	w.follow(called)
 	kept := w.writes[:mark]
 	for _, write := range w.writes[mark:] {
-		if write.param == passed.Arg && !w.a.writesNamed(m, write.property) && !callees.writes(write.property) && !w.a.laterWritten(w.class, m, write.property, w.untold, called.Member()) {
+		if write.param == passed.Arg && !w.a.writesNamed(m, write.property) && !callees.writes(write.property) && !w.a.laterWritten(w.class, caller, write.property, w.untold, called.Member()) {
 			kept = append(kept, setterWrite{property: write.property, param: passed.Param})
 		}
 	}
@@ -168,10 +169,11 @@ func (a *Analyzer) handsThisOut(k codex.Class) bool {
 	return false
 }
 
-func (a *Analyzer) laterWritten(k codex.Class, m codex.Member, property string, untold codex.BodyFlags, writer codex.Member) bool {
+func (a *Analyzer) laterWritten(k codex.Class, caller codex.Lookup, property string, untold codex.BodyFlags, writer codex.Member) bool {
+	m := caller.Member()
 	a.readsTwin(m.File())
 	for name := range m.Body(a).CallsAnywhere() {
-		called, ok := k.Method(name)
+		called, ok := a.methodCalledFrom(k, caller, name)
 		if !ok || called.Member() != writer && (&propertyWrites{a: a, class: k, property: property, untold: untold}).in(called) {
 			return true
 		}
@@ -211,7 +213,7 @@ func (a *Analyzer) returnsThisOn(k codex.Class, look codex.Lookup, through []cod
 	}
 	chained := false
 	for name := range m.Body(a).ReturnedChain() {
-		called, ok := k.Method(name)
+		called, ok := a.methodCalledFrom(k, look, name)
 		if !ok || called.Member().Flags()&symbols.Static != 0 || !dispatchedFrom(k, look, called) || !a.returnsThisOn(k, called, append(through, m)) {
 			return false
 		}
@@ -258,7 +260,7 @@ func (w *propertyWrites) in(look codex.Lookup) bool {
 		return true
 	}
 	for name := range m.Body(w.a).CallsAnywhere() {
-		called, ok := w.class.Method(name)
+		called, ok := w.a.methodCalledFrom(w.class, look, name)
 		if !ok || w.in(called) {
 			return true
 		}

@@ -48,6 +48,15 @@ abstract class Shape
         };
     }
 
+    public function rekinded()
+    {
+        $this->kind = 'again';
+        $this->mark();
+        $this->name();
+
+        return [$this->kind, $this->mark(), $this->name(), (fn () => $this->kind)(), $this->{'kind'}];
+    }
+
     public function badge()
     {
         return $this->label();
@@ -108,6 +117,8 @@ final class Hiding extends Shape
 
     protected function name()
     {
+        $this->kind = 8;
+
         return 'hiding';
     }
 
@@ -191,6 +202,8 @@ function usesReceivers()
     $squares = (new Square())->counted(3);
     $hidden = (new Hiding())->described();
     $mark = (new Hiding())->tag();
+    $rekinded = (new Hiding())->rekinded();
+    $ownKind = (new Hiding())->kind;
     $inherited = (new Hiding())->label();
     $twice = (new Below())->label();
     $sized = (new Below())->counted(1);

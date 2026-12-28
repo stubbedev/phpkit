@@ -87,26 +87,30 @@ func (a *Analyzer) callsWrite(class codex.Class, calls []ownCall, in *codex.File
 	}
 }
 
-// methodRun gives the method that runs when one is called by its name: __call() where
-// the class has none of that name, or only a documented one.
-func methodRun(class codex.Class, name string) (codex.Lookup, bool) {
-	if look, ok := class.Method(name); ok {
+// methodRunFrom gives the method that runs when the body of another calls one of its own
+// object: __call() where the class has none of that name, or only a documented one.
+func (a *Analyzer) methodRunFrom(class codex.Class, caller codex.Lookup, name string) (codex.Lookup, bool) {
+	if look, ok := a.methodCalledFrom(class, caller, name); ok {
 		return runBy(class, look)
 	}
 	return class.Method(token.TextCall)
 }
 
-// methodRunFrom gives the method that runs when the body of another calls one of its own
-// object: a private one of the class that declares the body comes first.
-func (a *Analyzer) methodRunFrom(class codex.Class, caller codex.Lookup, name string) (codex.Lookup, bool) {
-	if !ownCode(class, caller) {
-		if declaring, ok := a.cb.Class(caller.Declaring().Name()); ok {
-			if look, ok := ownPrivate(declaring, name, codex.Class.Method); ok {
-				return look, true
-			}
+// methodCalledFrom gives the method of the name that the body of another reaches on its own
+// object: a private one of the class that has the body comes first.
+func (a *Analyzer) methodCalledFrom(class codex.Class, caller codex.Lookup, name string) (codex.Lookup, bool) {
+	return reachedFrom(a.classWithBody(class, caller), class, name, codex.Class.Method).Method(name)
+}
+
+// classWithBody gives the one of a class and its ancestors that a method comes from, itself or
+// by a trait.
+func (a *Analyzer) classWithBody(class codex.Class, look codex.Lookup) codex.Class {
+	for k, ok := class, true; ok; k, ok = a.cb.Class(k.Decl().Parent()) {
+		if ownCode(k, look) {
+			return k
 		}
 	}
-	return methodRun(class, name)
+	return class
 }
 
 // inheritedCode tells whether the body of a method that a class inherits, which cannot

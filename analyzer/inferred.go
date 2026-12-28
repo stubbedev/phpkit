@@ -108,29 +108,7 @@ func (a *Analyzer) asReceived(d declared) (declared, bool) {
 		return declared{}, false
 	}
 	d.class, d.received = k, true
-	return d, a.inheritsCertainly(d) && a.keepsPrivates(k, declaring.Name())
-}
-
-// keepsPrivates tells whether a class declares nothing named as a private member of the
-// class it inherits from. Code of that one uses its own member, the object has the other.
-func (a *Analyzer) keepsPrivates(k codex.Class, ancestor string) bool {
-	from, ok := a.cb.Class(ancestor)
-	if !ok || from == k {
-		return ok
-	}
-	for own := range from.Members() {
-		if own.Visibility() != symbols.Private {
-			continue
-		}
-		find := codex.Class.Property
-		if own.Member().Kind() == symbols.Method {
-			find = codex.Class.Method
-		}
-		if look, ok := find(k, own.Name()); ok && look.Member() != own.Member() {
-			return false
-		}
-	}
-	return true
+	return d, a.inheritsCertainly(d)
 }
 
 // readsShort asks for the file before it looks at the size, which changes with the
