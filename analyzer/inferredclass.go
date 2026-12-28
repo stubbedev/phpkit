@@ -747,10 +747,17 @@ func (r *classReader) added(known, found heldSlot) (heldSlot, bool) {
 // ofAnyObject gives a type as code sees it that works on another object of the class:
 // what is of the same object there is of any here.
 func (a *Analyzer) ofAnyObject(v valued) valued {
-	if v.typ.IsNil() {
-		return v
+	v.typ = a.ofAnyCall(v.typ)
+	return v
+}
+
+// ofAnyCall gives a type as another call sees it, which may be on another object and
+// with other templates.
+func (a *Analyzer) ofAnyCall(t types.Type) types.Type {
+	if t.IsNil() {
+		return t
 	}
-	v.typ = a.arena.Map(a.unwrapped(v.typ), func(atom types.Type) (types.Type, bool) {
+	return a.arena.Map(a.unwrapped(t), func(atom types.Type) (types.Type, bool) {
 		switch {
 		case isTemplate(atom):
 			if bound := atom.Bound(); !bound.IsNil() && !types.HasTemplate(bound) {
@@ -762,7 +769,6 @@ func (a *Analyzer) ofAnyObject(v valued) valued {
 		}
 		return types.Type{}, false
 	})
-	return v
 }
 
 func (a *Analyzer) inferredAssigned(target ast.Expr, value valued, s *scope) {

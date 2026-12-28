@@ -179,15 +179,14 @@ func (r *classReader) visit(n ast.Node) bool {
 	case ast.KindStaticPropertyFetch:
 		r.staticFetch(ast.Narrow[ast.StaticPropertyFetch](n))
 	case ast.KindCall:
-		r.call(ast.Narrow[ast.Call](n))
+		r.swept(ast.Narrow[ast.Call](n))
 	case ast.KindMethodCall:
 		c := ast.Narrow[ast.MethodCall](n)
 		r.calls(c.Name(), c.Args(), n)
 	case ast.KindStaticCall:
 		r.staticCall(ast.Narrow[ast.StaticCall](n))
-	case ast.KindNew:
-		r.created(ast.Narrow[ast.New](n))
 	}
+	r.a.argumentsLent(n, r.lends, r.write)
 	return true
 }
 
@@ -289,9 +288,6 @@ func (r *classReader) calls(name ast.Expr, args ast.ArgList, call ast.Node) {
 	if !named {
 		r.openAll(symbols.Method)
 	}
-	if !named || r.a.cb.TakesReferences(text) {
-		r.passes(args)
-	}
 	m := r.methodCalled(text)
 	switch {
 	case !named || m == missing:
@@ -306,60 +302,24 @@ func (r *classReader) staticCall(c ast.StaticCall) {
 	ref, named := codex.ClassOf(c.Class(), r.a.src)
 	if named && ref.Late == types.Exact {
 		if k, ok := r.a.classNamed(ref.Name); ok && !k.Extends(r.class.Name()) {
-			if text, ok := codex.MemberName(c.Name(), r.a.src.Text); !ok || r.a.cb.TakesReferences(text) {
-				r.passes(c.Args())
-			}
 			return
 		}
 	}
 	r.calls(c.Name(), c.Args(), c.Node())
 }
 
-func (r *classReader) passes(args ast.ArgList) {
-	for _, arg := range args.Args().All() {
-		r.lends(arg.Value())
-	}
-}
-
-func (r *classReader) created(n ast.New) {
-	ref, named := codex.ClassOf(n.Class(), r.a.src)
-	if named {
-		if k, ok := r.a.classNamed(ref.Name); ok {
-			look, ok := k.Method(token.TextConstructor)
-			if !ok || !takesReference(look.Member()) {
-				return
-			}
-		}
-	}
-	r.passes(codex.ConstructorArgs(n))
-}
-
-func (r *classReader) call(c ast.Call) {
+// swept notes a call of a function that takes a reference to each property of an object.
+func (r *classReader) swept(c ast.Call) {
 	fetch, ok := ast.As[ast.ConstFetch](c.Callee())
 	if !ok {
-		r.passes(c.Args())
 		return
 	}
 	fn, _, found := r.a.function(fetch.Name())
-	switch {
-	case !found:
-		r.passes(c.Args())
-		return
-	case !takesReference(fn):
+	if !found || !walksProperties(fn) {
 		return
 	}
 	for i, arg := range c.Args().Args().All() {
-		switch {
-		case arg.Unpack() || !arg.Name().IsNil():
-			r.lends(arg.Value())
-		case !byRefParam(fn, i):
-			continue
-		case r.a.cb.Builtin(fn.File()):
-			r.write(arg.Value())
-		default:
-			r.lends(arg.Value())
-		}
-		if walksProperties(fn) {
+		if arg.Unpack() || !arg.Name().IsNil() || byRefParam(fn, i) {
 			r.sweeps(arg.Value(), arg.Span())
 		}
 	}

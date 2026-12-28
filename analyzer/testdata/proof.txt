@@ -672,6 +672,7 @@ handedreferences.php:227:19 kept-reference HandedReferences\Keeper::keep keeps a
 handedreferences.php:233:5 unproven-write a write through a reference leaves $count holding 'text', declared int
 handedreferences.php:267:5 unproven-write a write through a reference leaves $held holding 'text', declared never
 handedreferences.php:279:5 unproven-write a write through a reference leaves $held holding 'text', declared int
+handedreferences.php:339:5 invalid-return-statement HandedReferences\counted returns mixed, declared int
 handedreferences.php:350:5 unproven-write a write through a reference leaves $size holding 'text', declared int
 handedreferences.php:362:5 unproven-write nothing shows what the reference in $size is meant to hold, and a write leaves it holding 2
 handedreferences.php:368:5 unproven-write nothing shows what the reference in $size is meant to hold, and a write leaves it holding -1
@@ -680,6 +681,7 @@ handedreferences.php:379:14 mixed-method-call method size() called on mixed
 handedreferences.php:380:5 unproven-write nothing shows what the reference in $size is meant to hold, and a write leaves it holding -1
 handedreferences.php:386:5 unproven-write nothing shows what the reference in $count is meant to hold, and a write leaves it holding 'text'
 handedreferences.php:392:5 unproven-write a write through a reference leaves $size holding 'text', declared int
+handedreferences.php:399:9 invalid-return-statement function returns mixed, declared int
 handedreferences.php:402:5 unproven-write nothing shows what the reference in $count is meant to hold, and a write leaves it holding 'text'
 handedreferences.php:407:19 kept-reference HandedReferences\Keeper::keep keeps a reference to $sized->size(), and nothing shows what that is meant to hold
 handedreferences.php:408:19 kept-reference HandedReferences\Keeper::keep keeps a reference to sizeOf($handing), which is int, and may write mixed to it
@@ -1617,6 +1619,7 @@ passedreferences.php:67:98 invalid-argument argument $v of PassedReferences\spoi
 passedreferences.php:68:1 missing-iterable-value-type PassedReferences\spoilArray has parameter $v with no value type in iterable type array
 passedreferences.php:69:77 mixed-array-access offset 0 accessed on mixed
 passedreferences.php:69:70 invalid-return-statement PassedReferences\passedOnInClosure returns mixed, declared int
+passedreferences.php:73:46 invalid-return-statement PassedReferences\store returns mixed, declared array<mixed>
 passedreferences.php:75:32 mixed-array-access offset 0 accessed on mixed
 passedreferences.php:76:69 invalid-return-statement PassedReferences\globalKept returns mixed, declared int
 passedreferences.php:78:87 invalid-return-statement PassedReferences\boundParam returns mixed, declared int

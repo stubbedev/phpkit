@@ -259,6 +259,77 @@ func passesReference(m codex.Member, args []argument) bool {
 	return false
 }
 
+// argumentsLent gives the arguments of a call to which the callee may be given a reference:
+// those that code may keep one to, and those a builtin function writes. What the few of
+// these that keep one write later is what they are declared to write.
+func (a *Analyzer) argumentsLent(call ast.Node, lends, writes func(ast.Expr)) {
+	lendsAll := func(args ast.ArgList) {
+		for _, arg := range args.Args().All() {
+			lends(arg.Value())
+		}
+	}
+	byName := func(name ast.Expr, args ast.ArgList) {
+		if text, named := codex.MemberName(name, a.src.Text); !named || a.cb.TakesReferences(text) {
+			lendsAll(args)
+		}
+	}
+	switch call.Kind() {
+	case ast.KindMethodCall:
+		c := ast.Narrow[ast.MethodCall](call)
+		byName(c.Name(), c.Args())
+	case ast.KindStaticCall:
+		c := ast.Narrow[ast.StaticCall](call)
+		byName(c.Name(), c.Args())
+	case ast.KindNew:
+		if n := ast.Narrow[ast.New](call); a.constructorMayRefer(n) {
+			lendsAll(codex.ConstructorArgs(n))
+		}
+	case ast.KindCall:
+		c := ast.Narrow[ast.Call](call)
+		fetch, ok := ast.As[ast.ConstFetch](c.Callee())
+		if !ok {
+			lendsAll(c.Args())
+			return
+		}
+		fn, _, found := a.function(fetch.Name())
+		if !found {
+			lendsAll(c.Args())
+			return
+		}
+		a.functionLent(fn, c.Args(), lends, writes)
+	}
+}
+
+func (a *Analyzer) constructorMayRefer(n ast.New) bool {
+	ref, named := codex.ClassOf(n.Class(), a.src)
+	if !named {
+		return true
+	}
+	k, ok := a.classNamed(ref.Name)
+	if !ok {
+		return true
+	}
+	look, ok := k.Method(token.TextConstructor)
+	return ok && takesReference(look.Member())
+}
+
+func (a *Analyzer) functionLent(fn codex.Member, args ast.ArgList, lends, writes func(ast.Expr)) {
+	if !takesReference(fn) {
+		return
+	}
+	for i, arg := range args.Args().All() {
+		switch {
+		case arg.Unpack() || !arg.Name().IsNil():
+			lends(arg.Value())
+		case !byRefParam(fn, i):
+		case a.cb.Builtin(fn.File()):
+			writes(arg.Value())
+		default:
+			lends(arg.Value())
+		}
+	}
+}
+
 func possiblyPure(m codex.Member) bool {
 	return m.Doc()&(codex.Pure|codex.Impure) == 0 && m.NumAssertions() == 0 && !takesReference(m) && !declaresThrows(m)
 }

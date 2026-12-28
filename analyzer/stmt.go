@@ -581,7 +581,7 @@ func (a *Analyzer) dispatch(st ast.Stmt, s *scope) {
 			}
 			name := ast.VariableName(a.src.Text, v.Var())
 			a.thisNamed(name, useStatic, st.Span())
-			held := a.annotatedValue(name, certain(a.staticType(name, declared)))
+			held := a.annotatedValue(name, a.staticHeld(name, declared))
 			if vars.Len() == 1 {
 				held = a.annotatedValue(token.TextNone, held)
 			}

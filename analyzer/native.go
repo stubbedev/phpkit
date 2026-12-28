@@ -29,6 +29,11 @@ func normalized(t, native types.Type) valued {
 
 func (v valued) certain() bool { return v.typ == v.native }
 
+func (v valued) alike(other valued) bool {
+	sameNative := v.native == other.native || !v.native.IsNil() && !other.native.IsNil() && types.Equal(v.native, other.native)
+	return sameNative && types.Equal(v.typ, other.typ) && v.overflows == other.overflows && v.doubted == other.doubted
+}
+
 func (v valued) learned(t types.Type) valued {
 	native := v.native
 	if v.certain() {

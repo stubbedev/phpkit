@@ -1024,7 +1024,7 @@ func (a *Analyzer) methodEntry(k, trait codex.Class, m ast.Method) (function, *s
 	throws := a.inheritedThrows(look)
 	f := function{
 		subject: subject{class: k.Name(), name: name}, member: look.Member(), throws: throws, voidThrows: declaresVoidThrows(throws), class: k, trait: trait, inClass: true, static: flags&symbols.Static != 0,
-		returns: a.memberType(look), pure: a.checkedPure(look.Member(), k),
+		returns: a.memberType(look), pure: a.checkedPure(look.Member(), k), head: bodyHead{returnsRef: m.ByRef()},
 	}
 	s := a.enterBody()
 	switch {
@@ -1115,8 +1115,9 @@ func (a *Analyzer) body(f function, body ast.Block, s *scope) {
 		}()
 		a.templates = a.templatesOf(body, s)
 	}
-	if sites := a.staticSites(body); len(sites) > 0 && !f.closure && a.generatorKind() != generatorYes {
-		a.fn.statics = a.inferStatics(body, s, sites)
+	if !f.closure {
+		a.fn.statics = a.staticSites(body)
+		a.inferStatics(body, s, a.fn.statics)
 	}
 	if sites := a.closureSites(body); len(sites) > 0 && sites[0].resolved {
 		a.fn.closures = sites

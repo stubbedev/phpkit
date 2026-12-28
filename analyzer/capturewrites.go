@@ -16,6 +16,25 @@ const neverMade = -1
 type watchedCaptures struct {
 	log      *captureWrites
 	unlisted bool
+	// statics are the static variables of the function while it is read for what it writes
+	// to them.
+	statics []staticVar
+}
+
+func (s *scope) noteWritten(name string, t valued) {
+	s.watched.log.note(name, t.typ, s.arena)
+	for i := range s.watched.statics {
+		v := &s.watched.statics[i]
+		if v.name != name || !v.unsettled() {
+			continue
+		}
+		if t.typ.IsNil() {
+			t = certain(s.arena.Mixed(types.MixedAny))
+		}
+		if n := len(v.written); n == 0 || !v.written[n-1].alike(t) {
+			v.written = append(v.written, t)
+		}
+	}
 }
 
 // captureWrites notes in order what is written to the variables that escaped closures

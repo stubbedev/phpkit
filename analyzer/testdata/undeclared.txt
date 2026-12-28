@@ -1828,6 +1828,257 @@ shared.php:200:5 unused-pure-result calling read on its own has no effect: it is
 shared.php:203:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
 shared.php:206:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
 shared.php:208:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
+statics.php:8 $got = $n => mixed
+statics.php:10 $n = 'x' => 'x'
+statics.php:19 $got = $n => mixed
+statics.php:20 $n = 'x' => 'x'
+statics.php:22 $n = 1 => 1
+statics.php:50 $got = $n => mixed
+statics.php:51 $n = 'x' => 'x'
+statics.php:55 $n = 1 => 1
+statics.php:62 $got = $n => mixed
+statics.php:63 $n = 'x' => 'x'
+statics.php:65 $n = null => null
+statics.php:72 $got = $n => mixed
+statics.php:73 $r = &$n => mixed
+statics.php:74 $r = 'x' => 'x'
+statics.php:87 $got = $n => mixed
+statics.php:89 $n = 'x' => 'x'
+statics.php:102 $got = $n => mixed
+statics.php:103 $held = [&$n] => array{mixed}
+statics.php:109 $held = storedByReference() => mixed
+statics.php:110 $held[0] = 'x' => 'x'
+statics.php:117 $got = $n => mixed
+statics.php:123 $n = &returnedByReference() => mixed
+statics.php:124 $n = 'x' => 'x'
+statics.php:130 $GLOBALS['undeclared statics'] = &$value => mixed
+statics.php:136 $got = $n => mixed
+statics.php:144 $GLOBALS['undeclared statics'] = 'x' => 'x'
+statics.php:154 $this->kept = &$value => mixed
+statics.php:161 $got = $n => mixed
+statics.php:168 $keeper = new Keeper() => Undeclared\Statics\Keeper
+statics.php:170 $keeper->kept = 'x' => 'x'
+statics.php:177 $got = $n => mixed
+statics.php:185 $value = 'x' => 'x'
+statics.php:184 $write = function (&$value) {
+        $value = 'x';
+    } => Closure(mixed &$value): void
+statics.php:194 $got = $n => mixed
+statics.php:195 $$name = 'x' => 'x'
+statics.php:208 $got = $n => mixed
+statics.php:222 $got = $n => mixed
+statics.php:236 $got = $rows => mixed
+statics.php:237 $values = [1, 2] => array{1, 2}
+statics.php:241 $rows = $values => non-empty-list<2|3>
+statics.php:242 $value = 'x' => 'x'
+statics.php:255 $got = $rows => mixed
+statics.php:256 [&$first] = $rows => mixed
+statics.php:257 $first = 'x' => 'x'
+statics.php:272 $got = $rows => mixed
+statics.php:273 $first = $made => mixed
+statics.php:274 $second = $lent => mixed
+statics.php:275 $item = &$rows['a'] => mixed
+statics.php:276 $item = 5 => 5
+statics.php:284 $keeper = new Keeper() => Undeclared\Statics\Keeper
+statics.php:286 $keeper->kept = 'x' => 'x'
+statics.php:287 $GLOBALS['undeclared statics'] = 'x' => 'x'
+statics.php:295 $got = $queue => mixed
+statics.php:296 $copied = $copies => mixed
+statics.php:298 $queue[] = 1 => 1
+statics.php:301 $first = array_shift($queue) => mixed
+statics.php:311 $got = $found => mixed
+statics.php:312 $order = $sorted => mixed
+statics.php:323 $got = $items => mixed
+statics.php:324 $letters = $text => mixed
+statics.php:325 $one = $first => mixed
+statics.php:326 $two = $second => mixed
+statics.php:327 $items["k$key"]['count'] = strlen($key) => int<0, max>
+statics.php:328 $items['list'][] = $key => string
+statics.php:329 $text[0] = 'x' => 'x'
+statics.php:330 $text .= $key => string
+statics.php:331 [$first, $second] = [$second, $first] => array{mixed, mixed}
+statics.php:343 $got = $n => mixed
+statics.php:354 $items[$k] = true => true
+statics.php:360 $got = $items => mixed
+statics.php:361 $items = [] => array{}
+statics.php:368 $items[$k] = 'x' => 'x'
+statics.php:374 $got = $items => mixed
+statics.php:381 $items[] = 1 => 1
+statics.php:382 $items = 'x' => 'x'
+statics.php:386 $items = [] => array{}
+statics.php:392 $got = $items => mixed
+statics.php:393 $items = [] => array{}
+statics.php:403 $items[0] = 1 => 1
+statics.php:404 $GLOBALS['lent'] = &$items[0] => 1
+statics.php:410 $got = $items[0] ?? null => mixed
+statics.php:419 $got = $n => mixed
+statics.php:420 $left = $items => mixed
+statics.php:424 $n = 'x' => 'x'
+statics.php:427 $n = 1.5 => 1.5
+statics.php:437 $before = $calls => mixed
+statics.php:439 $made ??= new \ArrayObject() => nonnull
+statics.php:441 $first = $made => nonnull
+statics.php:446 $kept = $made => nonnull
+statics.php:453 $got = $n => mixed
+statics.php:455 $n = 'x' => 'x'
+statics.php:457 $n = null => null
+statics.php:459 $caught = $n => LogicException
+statics.php:462 $n = [] => array{}
+statics.php:471 $got = $n => mixed
+statics.php:473 $n = $n === 0 ? 'x' : 0 => 0|'x'
+statics.php:477 $n = 1.5 => 1.5
+statics.php:487 $got = $n => mixed
+statics.php:488 $n = $value => mixed
+statics.php:500 $got = $values => mixed
+statics.php:501 $values[] = $value => T
+statics.php:516 $got = $n => mixed
+statics.php:517 $n = $this->made() => mixed
+statics.php:524 $got = $n => mixed
+statics.php:525 $n = new static() => static(Undeclared\Statics\Base)
+statics.php:532 $got = $n => mixed
+statics.php:533 $n = $this::class => class-string<$this(Undeclared\Statics\Base)>
+statics.php:558 $derived = new Derived() => Undeclared\Statics\Derived
+statics.php:559 $base = new Base() => Undeclared\Statics\Base
+statics.php:561 $first = $base->shared() => mixed
+statics.php:562 $second = $base->shared() => mixed
+statics.php:564 $late = Base::sharedLate() => mixed
+statics.php:565 $later = Derived::sharedLate() => mixed
+statics.php:567 $own = $base->callsOwn() => mixed
+statics.php:575 $got = $n => mixed
+statics.php:576 $n = self::class => Undeclared\Statics\First::class|Undeclared\Statics\Second::class
+statics.php:594 $first = (new First())->remembered() => mixed
+statics.php:595 $second = (new Second())->remembered() => mixed
+statics.php:603 $got = $n => mixed
+statics.php:604 $kept = $unwritten => mixed
+statics.php:605 $n = 'x' => 'x'
+statics.php:600 $count = function () {
+        static $n = 0;
+        static $unwritten = 5;
+        $got = $n;
+        $kept = $unwritten;
+        $n = 'x';
+        return $got;
+    } => Closure(): mixed
+statics.php:617 $got = $rows => mixed
+statics.php:618 [&$first] = $rows => mixed
+statics.php:619 $first = 'x' => 'x'
+statics.php:614 $count = function () {
+        static $rows = [1];
+        static $debug = false;
+        $got = $rows;
+        [&$first] = $rows;
+        $first = 'x';
+        if ($debug) {
+            echo 'debug';
+        }
+        return $got;
+    } => Closure(): mixed
+statics.php:632 $got = $n => mixed
+statics.php:639 $value = 'x' => 'x'
+statics.php:5:1 missing-return-type Undeclared\Statics\thrown has no return type
+statics.php:16:1 missing-return-type Undeclared\Statics\mayThrow has no return type
+statics.php:33:1 missing-return-type Undeclared\Statics\callsMayThrow has no return type
+statics.php:47:1 missing-return-type Undeclared\Statics\recursive has no return type
+statics.php:59:1 missing-iterable-value-type Undeclared\Statics\recursiveThroughSort has parameter $values with no value type in iterable type array
+statics.php:59:1 missing-return-type Undeclared\Statics\recursiveThroughSort has no return type
+statics.php:69:1 missing-return-type Undeclared\Statics\assignedByReference has no return type
+statics.php:78:1 missing-return-type Undeclared\Statics\callsAssignedByReference has no return type
+statics.php:84:1 missing-return-type Undeclared\Statics\capturedByReference has no return type
+statics.php:93:1 missing-return-type Undeclared\Statics\callsCapturedByReference has no return type
+statics.php:99:1 missing-return-type Undeclared\Statics\storedByReference has no return type
+statics.php:107:1 missing-return-type Undeclared\Statics\callsStoredByReference has no return type
+statics.php:110:5 mixed-array-access offset 0 accessed on mixed
+statics.php:114:1 missing-return-type Undeclared\Statics\returnedByReference has no return type
+statics.php:121:1 missing-return-type Undeclared\Statics\callsReturnedByReference has no return type
+statics.php:128:1 missing-parameter-type Undeclared\Statics\keeps has parameter $value with no type
+statics.php:133:1 missing-return-type Undeclared\Statics\handedOver has no return type
+statics.php:141:1 missing-return-type Undeclared\Statics\callsHandedOver has no return type
+statics.php:150:12 missing-property-type property Undeclared\Statics\Keeper::$kept has no type
+statics.php:152:5 missing-parameter-type Undeclared\Statics\Keeper::keep has parameter $value with no type
+statics.php:158:1 missing-parameter-type Undeclared\Statics\handedToUnknown has parameter $keeper with no type
+statics.php:158:1 missing-return-type Undeclared\Statics\handedToUnknown has no return type
+statics.php:162:5 mixed-method-call method keep() called on mixed
+statics.php:166:1 missing-return-type Undeclared\Statics\callsHandedToUnknown has no return type
+statics.php:174:1 missing-return-type Undeclared\Statics\handedToAnyCallable has no return type
+statics.php:182:1 missing-return-type Undeclared\Statics\callsHandedToAnyCallable has no return type
+statics.php:191:1 missing-return-type Undeclared\Statics\namedByVariable has no return type
+statics.php:199:1 missing-return-type Undeclared\Statics\callsNamedByVariable has no return type
+statics.php:205:1 missing-iterable-value-type Undeclared\Statics\extracted has parameter $values with no value type in iterable type array
+statics.php:205:1 missing-return-type Undeclared\Statics\extracted has no return type
+statics.php:213:1 missing-return-type Undeclared\Statics\callsExtracted has no return type
+statics.php:219:1 missing-return-type Undeclared\Statics\evaluated has no return type
+statics.php:227:1 missing-return-type Undeclared\Statics\callsEvaluated has no return type
+statics.php:233:1 missing-return-type Undeclared\Statics\itemReferred has no return type
+statics.php:246:1 missing-return-type Undeclared\Statics\callsItemReferred has no return type
+statics.php:252:1 missing-return-type Undeclared\Statics\destructuredByReference has no return type
+statics.php:256:5 invalid-destructuring destructuring mixed, which might be no array
+statics.php:261:1 missing-return-type Undeclared\Statics\callsDestructuredByReference has no return type
+statics.php:267:1 missing-parameter-type Undeclared\Statics\itemLent has parameter $keeper with no type
+statics.php:267:1 missing-return-type Undeclared\Statics\itemLent has no return type
+statics.php:275:14 mixed-array-access offset 'a' accessed on mixed
+statics.php:277:11 mixed-array-access offset 'b' accessed on mixed
+statics.php:278:19 mixed-array-access offset 'c' accessed on mixed
+statics.php:278:5 mixed-method-call method keep() called on mixed
+statics.php:282:1 missing-return-type Undeclared\Statics\callsItemLent has no return type
+statics.php:291:1 missing-iterable-value-type Undeclared\Statics\shiftedOut has parameter $values with no value type in iterable type array
+statics.php:291:1 missing-return-type Undeclared\Statics\shiftedOut has no return type
+statics.php:298:9 mixed-array-access offset [] accessed on mixed
+statics.php:299:20 invalid-argument argument $array of array_push expects array, mixed given
+statics.php:301:26 invalid-argument argument $array of array_shift expects array, mixed given
+statics.php:307:1 missing-return-type Undeclared\Statics\writtenByBuiltin has no return type
+statics.php:314:10 invalid-argument argument $array of sort expects array, mixed given
+statics.php:318:1 missing-return-type Undeclared\Statics\writtenInParts has no return type
+statics.php:327:5 mixed-array-access offset non-falsy-string accessed on mixed
+statics.php:327:5 mixed-array-access offset 'count' accessed on mixed
+statics.php:328:5 mixed-array-access offset 'list' accessed on mixed
+statics.php:328:5 mixed-array-access offset [] accessed on mixed
+statics.php:329:5 mixed-array-access offset 0 accessed on mixed
+statics.php:330:5 invalid-operand . on mixed and string
+statics.php:340:1 missing-return-type Undeclared\Statics\boundToStatement has no return type
+statics.php:357:1 missing-return-type Undeclared\Statics\filledByCallee has no return type
+statics.php:366:1 missing-iterable-value-type Undeclared\Statics\fillUntyped has parameter $items with no value type in iterable type array
+statics.php:366:1 missing-parameter-type Undeclared\Statics\fillUntyped has parameter $k with no type
+statics.php:366:1 missing-return-type Undeclared\Statics\fillUntyped has no return type
+statics.php:368:12 possibly-invalid-array-offset array key $k might have the invalid type mixed
+statics.php:371:1 missing-parameter-type Undeclared\Statics\filledUntyped has parameter $k with no type
+statics.php:371:1 missing-return-type Undeclared\Statics\filledUntyped has no return type
+statics.php:375:17 invalid-argument argument $items of Undeclared\Statics\fillUntyped expects array, mixed given
+statics.php:379:1 missing-iterable-value-type Undeclared\Statics\replace has parameter $items with no value type in iterable type array
+statics.php:382:5 invalid-reference-assignment parameter &$items of Undeclared\Statics\replace expects array, 'x' given
+statics.php:389:1 missing-return-type Undeclared\Statics\replacedByCallee has no return type
+statics.php:401:1 missing-iterable-value-type Undeclared\Statics\lendItem has parameter $items with no value type in iterable type array
+statics.php:407:1 missing-return-type Undeclared\Statics\lentByCallee has no return type
+statics.php:410:12 mixed-array-access offset 0 accessed on mixed
+statics.php:411:14 invalid-argument argument $items of Undeclared\Statics\lendItem expects array, mixed given
+statics.php:415:1 missing-return-type Undeclared\Statics\removed has no return type
+statics.php:421:11 mixed-array-access offset 'a' accessed on mixed
+statics.php:431:1 missing-return-type Undeclared\Statics\counted has no return type
+statics.php:438:5 invalid-step-operand ++ on mixed
+statics.php:447:12 mixed-method-call method count() called on mixed
+statics.php:447:12 invalid-operand + on mixed and mixed
+statics.php:450:1 missing-return-type Undeclared\Statics\handled has no return type
+statics.php:468:1 missing-return-type Undeclared\Statics\ended has no return type
+statics.php:484:1 missing-parameter-type Undeclared\Statics\givenAnything has parameter $value with no type
+statics.php:484:1 missing-return-type Undeclared\Statics\givenAnything has no return type
+statics.php:501:5 mixed-array-access offset [] accessed on mixed
+statics.php:502:12 mixed-array-access offset 0 accessed on mixed
+statics.php:505:1 missing-return-type Undeclared\Statics\callsTemplated has no return type
+statics.php:513:5 missing-return-type Undeclared\Statics\Base::shared has no return type
+statics.php:521:5 missing-return-type Undeclared\Statics\Base::sharedLate has no return type
+statics.php:529:5 missing-return-type Undeclared\Statics\Base::own has no return type
+statics.php:537:5 missing-return-type Undeclared\Statics\Base::callsOwn has no return type
+statics.php:542:5 missing-return-type Undeclared\Statics\Base::made has no return type
+statics.php:525:14 unsafe-new-static new static() in Undeclared\Statics\Base is unsafe: a subclass can change the constructor
+statics.php:550:5 missing-return-type Undeclared\Statics\Derived::made has no return type
+statics.php:556:1 missing-return-type Undeclared\Statics\callsInherited has no return type
+statics.php:572:5 missing-return-type Undeclared\Statics\First::remembered has no return type
+statics.php:572:5 missing-return-type Undeclared\Statics\Second::remembered has no return type
+statics.php:591:1 missing-return-type Undeclared\Statics\callsRemembered has no return type
+statics.php:598:1 missing-return-type Undeclared\Statics\inClosure has no return type
+statics.php:612:1 missing-return-type Undeclared\Statics\destructuredInClosure has no return type
+statics.php:618:9 invalid-destructuring destructuring mixed, which might be no array
+statics.php:629:1 missing-return-type Undeclared\Statics\generated has no return type
+statics.php:636:1 missing-return-type Undeclared\Statics\callsGenerated has no return type
 takenarguments.php:48 $value = [] => array{}
 takenarguments.php:56 $whole = $value => bool|float|int|numeric-string
 takenarguments.php:64 $shownText = $text => mixed~array

@@ -319,7 +319,7 @@ func (a *Analyzer) exposedType(name string) valued {
 	}
 	for i := range a.fn.statics {
 		if v := &a.fn.statics[i]; v.name == name && !v.declared.IsNil() {
-			return documented(a.staticType(name, v.declared))
+			return documented(a.staticHeld(name, v.declared).typ)
 		}
 	}
 	if slices.Contains(a.fn.globals, name) {

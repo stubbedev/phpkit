@@ -179,7 +179,7 @@ func (s *scope) extend(name string, t valued) {
 func (s *scope) setVariable(name string, t valued) {
 	s.forgetReading(name)
 	s.unlink(name)
-	s.watched.log.note(name, t.typ, s.arena)
+	s.noteWritten(name, t)
 	i := s.find(name)
 	if i < 0 {
 		s.vars.put(variable{name: name, valued: t})
@@ -198,7 +198,7 @@ func (s *scope) setVariable(name string, t valued) {
 			s.vars.relink(j, noLinks)
 			v = s.vars.edit(j)
 			v.valued, v.maybe, v.bound = t, false, boundByWrite
-			s.watched.log.note(v.name, t.typ, s.arena)
+			s.noteWritten(v.name, t)
 			aliases = append(aliases, v.name)
 		}
 	}
