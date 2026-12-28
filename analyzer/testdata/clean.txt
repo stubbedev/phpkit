@@ -78,6 +78,9 @@ releasesunknown.php:102:10 redundant-condition $n === 5 is always true
 releasesunknown.php:110:10 redundant-condition $n === 5 is always true
 releasesunknown.php:118:14 redundant-condition $n === 5 is always true
 releasesunknown.php:142:57 unused-closure-use function never uses the $held it captures
+staticnames.php:64:12 redundant-condition Redeclares::$count === 0 is always true
+staticnames.php:80:12 redundant-condition Redeclares::$count === 0 is always true
+staticnames.php:112:12 redundant-condition Redeclares::$count === 0 is always true
 stoppedloops.php:20:14 impossible-condition $go === true is always false
 stoppedloops.php:103:10 impossible-condition $go === false is always false
 stoppedloops.php:159:5 unused-expression the result of this expression is not used

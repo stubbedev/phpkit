@@ -410,7 +410,7 @@ func (a *Analyzer) staticWritten(target ast.Expr, s *scope) {
 func (a *Analyzer) staticAliasesWritten(p ast.StaticPropertyFetch, written codex.Class, s *scope) {
 	owner, name := p.Class().Span().Text(a.src.Text), p.Name().Span().Text(a.src.Text)
 	alias := func(class, member string) bool {
-		return !strings.EqualFold(class, owner) && propertyLabel(member) == name && (a.forgetsAliases() || a.namesClass(class, written))
+		return !strings.EqualFold(class, owner) && propertyLabel(member) == name && (a.forgetsAliases() || a.namesClass(class, written) || a.sameStatic(class, member, written))
 	}
 	var held []variable
 	s.vars.ofClasses(func(_ int, v *variable) {
@@ -467,7 +467,7 @@ func (a *Analyzer) forgetStatics(k codex.Class, s *scope, forgets func(property 
 		case token.TextSelf, token.TextStatic, token.TextParent:
 			return true
 		}
-		return namesShortly(owner, k)
+		return namesShortly(owner, k) || a.sameStatic(owner, property, k)
 	}
 	s.forgetStaticPaths(written)
 }

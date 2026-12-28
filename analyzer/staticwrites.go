@@ -6,6 +6,7 @@ import (
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/names"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
 )
@@ -191,7 +192,7 @@ func (a *Analyzer) doubtStatics(writes spread, s *scope) {
 	}
 	written := func(owner, member string) bool {
 		for _, w := range a.staticUses.writes[writes.from:writes.to] {
-			if memberName(member) == w.property && a.namesClass(owner, w.declaring) {
+			if memberName(member) == w.property && a.mayNameStatic(owner, w) {
 				return true
 			}
 		}
@@ -207,4 +208,51 @@ func (a *Analyzer) doubtStatics(writes spread, s *scope) {
 
 func memberName(member string) string {
 	return strings.TrimPrefix(propertyLabel(member), token.TextVariablePrefix)
+}
+
+// mayNameStatic tells whether a class, as it is written here, has the property that is written.
+func (a *Analyzer) mayNameStatic(owner string, w staticWrite) bool {
+	k, known := a.classNamedHere(owner)
+	if !known {
+		return true
+	}
+	declaring, ok := a.staticDeclaring(k, w.property)
+	return ok && strings.EqualFold(declaring.Name(), w.declaring.Name())
+}
+
+// sameStatic tells whether a member that is read from one class, as it is written here, is a
+// static property that another class has too.
+func (a *Analyzer) sameStatic(owner, member string, k codex.Class) bool {
+	property := memberName(member)
+	declaring, ok := a.staticDeclaring(k, property)
+	return ok && a.mayNameStatic(owner, staticWrite{declaring: declaring, property: property})
+}
+
+// classNamedHere gives the class that a name stands for where the file writes it, unless it stands
+// for more than one.
+func (a *Analyzer) classNamedHere(name string) (codex.Class, bool) {
+	switch {
+	case strings.EqualFold(name, token.TextSelf), strings.EqualFold(name, token.TextStatic):
+		return a.classNamed(a.src.In.Self)
+	case strings.EqualFold(name, token.TextParent):
+		return a.classNamed(a.src.In.Parent)
+	}
+	stands, known := a.classesWritten[name]
+	if !known {
+		for id, resolved := range a.src.Names.All() {
+			if resolved.Symbol != names.Class || strings.EqualFold(resolved.Name, stands) || a.tree.Node(id).Span().Text(a.src.Text) != name {
+				continue
+			}
+			if stands != token.TextNone {
+				stands = token.TextNone
+				break
+			}
+			stands = resolved.Name
+		}
+		a.classesWritten[name] = stands
+	}
+	if stands == token.TextNone {
+		return codex.Class{}, false
+	}
+	return a.classNamed(stands)
 }
