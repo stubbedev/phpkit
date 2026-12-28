@@ -24,12 +24,13 @@ func (a *Analyzer) notesReleased(body ast.Node, scopes int, s *scope, own func(n
 	if a.rec == nil {
 		return false
 	}
-	destructed, all := a.rec.destructedIn(a.cb)
-	if len(destructed) == 0 && all {
+	destructed := a.rec.destructedIn(a.cb)
+	if len(destructed.of) == 0 && destructed.all {
 		return false
 	}
 	defer a.leavesUse(a.entersUse(body.ID()))
-	released := releasedValues{a: a, destructed: destructed}
+	released := releasedValues{a: a, destructed: destructed.of, seen: a.rec.released[:0]}
+	defer func() { a.rec.released = released.seen }()
 	for _, v := range s.vars.all() {
 		if !v.path && v.name != token.TextThis && own(v.name) {
 			released.add(v.typ)
@@ -66,18 +67,33 @@ func (a *Analyzer) notesReleased(body ast.Node, scopes int, s *scope, own func(n
 	return released.unknown
 }
 
-// destructedClasses are the classes of the project that have a destructor.
+// destructedClasses are the classes of the project that have a destructor, by the name of
+// each class that an object of them is of too.
 type destructedClasses struct {
-	classes    []codex.Class
+	of         map[string][]codex.Class
 	all, known bool
 }
 
-func (in *recorder) destructedIn(cb *codex.Codebase) ([]codex.Class, bool) {
+type destructedKey struct{}
+
+func (in *recorder) destructedIn(cb *codex.Codebase) destructedClasses {
 	if !in.destructed.known {
 		classes, all := cb.Having(token.TextDestructor)
-		in.destructed = destructedClasses{classes: classes, all: all, known: true}
+		of := cb.Derived(destructedKey{}, func() any { return byAncestor(classes) }).(map[string][]codex.Class)
+		in.destructed = destructedClasses{of: of, all: all, known: true}
 	}
-	return in.destructed.classes, in.destructed.all
+	return in.destructed
+}
+
+func byAncestor(classes []codex.Class) map[string][]codex.Class {
+	of := map[string][]codex.Class{}
+	for _, k := range classes {
+		of[k.Name()] = append(of[k.Name()], k)
+		for ancestor := range k.Ancestors() {
+			of[ancestor.Name()] = append(of[ancestor.Name()], k)
+		}
+	}
+	return of
 }
 
 func (a *Analyzer) recordedScopes() int {
@@ -89,7 +105,7 @@ func (a *Analyzer) recordedScopes() int {
 
 type releasedValues struct {
 	a          *Analyzer
-	destructed []codex.Class
+	destructed map[string][]codex.Class
 	seen       []types.ID
 	unknown    bool
 }
@@ -115,8 +131,8 @@ func (r *releasedValues) add(held types.Type) {
 // object notes the destructors that an object of the class or of a subclass may have, and
 // whether it may hold others in its properties.
 func (r *releasedValues) object(receiver types.Type, k codex.Class) {
-	for _, class := range r.destructed {
-		if look, ok := class.Method(token.TextDestructor); ok && class.Extends(k.Name()) {
+	for _, class := range r.destructed[k.Name()] {
+		if look, ok := class.Method(token.TextDestructor); ok {
 			r.a.noteUse(UseRelease, class.Name(), look.Name())
 			r.a.noteLeavingFrom(r.a.inheritedThrows(look))
 		}

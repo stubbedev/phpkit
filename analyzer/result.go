@@ -158,6 +158,7 @@ type recorder struct {
 	held       []variable
 	leaving    []types.Type
 	destructed destructedClasses
+	released   []types.ID
 	reach      Reach
 }
 
