@@ -159,7 +159,7 @@ func (s *scope) detach(name string) {
 					through.name, through.maybe = r.name, through.maybe || r.maybe
 					through.keys, through.loose = append(slices.Clip(through.keys), r.keys...), through.loose || r.loose
 					through.written, through.stored = r.written, r.stored
-					moved = append(moved, through)
+					moved = append(moved, through.bounded())
 				}
 			}
 		}
@@ -171,7 +171,9 @@ func (s *scope) detach(name string) {
 			own.drop(int(i))
 		}
 		for _, r := range moved {
-			s.addReference(r)
+			if s.findReference(r) == missing {
+				s.addReference(r)
+			}
 		}
 	}
 	if i := s.find(name); i >= 0 {
@@ -1299,6 +1301,15 @@ func (a *Analyzer) referencesInside(from slot, s *scope) []slotReference {
 	return inside
 }
 
+// bounded gives a reference that is followed no further down than keys are.
+func (r slotReference) bounded() slotReference {
+	if len(r.keys) > slotDepthLimit || r.maybe && len(r.keys) == slotDepthLimit {
+		r.keys, r.known = r.keys[:slotDepthLimit], min(r.known, slotDepthLimit)
+		r.deep, r.maybe, r.nulled, r.path = true, true, false, token.TextNone
+	}
+	return r
+}
+
 func (r slotReference) settled(appended types.Type) slotReference {
 	r.keys, r.beyond = slices.Clone(r.keys), slices.Clone(r.beyond)
 	for _, keys := range [...][]types.Type{r.keys, r.beyond} {
@@ -1314,10 +1325,7 @@ func (r slotReference) settled(appended types.Type) slotReference {
 // register notes a reference and gives its place, or missing where nothing is
 // noted.
 func (a *Analyzer) register(r slotReference, s *scope) int {
-	if len(r.keys) > slotDepthLimit || r.maybe && len(r.keys) == slotDepthLimit {
-		r.keys, r.known = r.keys[:slotDepthLimit], min(r.known, slotDepthLimit)
-		r.deep, r.maybe, r.nulled, r.path = true, true, false, token.TextNone
-	}
+	r = r.bounded()
 	held, ok := s.get(r.name)
 	if !ok || r.name == r.variable || r.property.IsNil() && s.find(r.variable) < 0 {
 		return missing

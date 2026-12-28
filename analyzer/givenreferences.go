@@ -178,6 +178,10 @@ func (a *Analyzer) syncLoosely(at int, r slotReference, stored valued, s *scope)
 	held, _ := s.get(r.name)
 	toSlot := r.owed || a.replacedValue(r.written, held.valued)
 	toVariable := r.stored == (valued{}) || a.replacedValue(r.stored, stored)
+	if a.strict&StrictAliases != 0 {
+		toSlot = toSlot && !a.forgotten(at, stored)
+		toVariable = toVariable && !a.forgotten(at, held.valued)
+	}
 	if toSlot {
 		a.itemsWritten = true
 		if a.strict&StrictAliases != 0 {
@@ -202,6 +206,12 @@ func (a *Analyzer) syncLoosely(at int, r slotReference, stored valued, s *scope)
 	r.written, r.stored = held.valued, a.slotValue(r.slot, s)
 	a.noteReference(at, r, s)
 	return toSlot || toVariable
+}
+
+// forgotten tells whether what one side of a loose reference holds was forgotten since a
+// write is followed, which doing so once more would not change.
+func (a *Analyzer) forgotten(at int, held valued) bool {
+	return isUnknown(held.typ) && (held.native.IsNil() || isUnknown(held.native)) && slices.Contains(a.synced, int32(at))
 }
 
 // replacedValue tells whether a value is another one than what was held, and not the same

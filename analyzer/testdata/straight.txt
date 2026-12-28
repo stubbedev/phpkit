@@ -48,6 +48,8 @@ slotreferences `<?php /** @param array<string, array<string, int>> $a */ functio
 heldreferences `<?php function f(array $a, int $n): array { $r = &$a['k']; /* repeated */ return $a; }` `$v@ = $n;` names 1 -
 branchreferences `<?php function f(array $a, int $n): array { /* repeated */ return $a; }` `$r@ = &$a['k@']; if ($n === @) { $n = 1; }` references 1 -
 appendedreferences `<?php function f(array $a, int $n): array { /* repeated */ return $a; }` `$v@ = $n; $a[] = &$v@;` names 1 -
+copiedreferences `<?php function f(array $m, bool $e) { foreach ($m as &$c) { /* repeated */ } return $m; }` `$d = $m; if ($e) { $d = &$c; }` names 1 -
+handedreferences `<?php function f(array $m, bool $e) { foreach ($m as &$c) { /* repeated */ } return $m; }` `$d = array_unique($m); if ($e) { $d = &$c; }` names 1 -
 propertyreferences `<?php class A { /* repeated */ function f(int $n): void { /* repeated */ } }` `public int $p@ = 0;/* repeated */$r@ = &$this->p@; $r@ = $n;` names 1 -
 objectreferences `<?php class A { public int $p = 0; } function f(int $n): void { /* repeated */ }` `$o@ = new A; $r@ = &$o@->p; $r@ = $n;` names 1 -
 propertyitemreferences `<?php class A { public array $a = []; function f(int $n): void { /* repeated */ } }` `$r@ = &$this->a['k@']; $r@ = $n;` references 1 -
