@@ -48,15 +48,28 @@ const (
 	rangeBounds = 2
 )
 
+type repeatMode uint8
+
+const (
+	repeatGreedy repeatMode = iota
+	repeatLazy
+	repeatPossessive
+)
+
+// node is a part of a pattern. The value of kindOptions, and of a kindNonCapturing group
+// that has some, are the letters of its options.
 type node struct {
 	kind     nodeKind
 	token    tokenKind
+	repeat   repeatMode
 	value    string
 	escaped  bool
 	min, max int
 	children []int
 
 	lookbehind bool
+	atomic     bool
+	verb       bool
 }
 
 const (
@@ -277,10 +290,18 @@ func (p *parser) quantifier(atom int) (int, error) {
 		p.at += size
 	}
 	p.skipIgnored()
-	if !p.done() && (p.peek() == token.CharQuestion || p.peek() == token.CharPlus) {
-		p.at++
+	mode := repeatGreedy
+	if !p.done() {
+		switch p.peek() {
+		case token.CharQuestion:
+			mode = repeatLazy
+			p.at++
+		case token.CharPlus:
+			mode = repeatPossessive
+			p.at++
+		}
 	}
-	return p.add(node{kind: kindQuantified, min: low, max: high, children: p.keep(atom)}), nil
+	return p.add(node{kind: kindQuantified, repeat: mode, min: low, max: high, children: p.keep(atom)}), nil
 }
 
 func braces(s string) (low, high, size int, ok bool) {
@@ -334,7 +355,7 @@ func (p *parser) atom() error {
 		return ErrSyntax
 	case token.CharCaret, token.CharDollar:
 		p.at++
-		p.push(node{kind: kindToken, token: tokenAnchor})
+		p.push(node{kind: kindToken, token: tokenAnchor, value: p.src[p.at-1 : p.at]})
 		return nil
 	case token.CharDot:
 		p.at++
@@ -398,7 +419,7 @@ func (p *parser) escape(inClass bool) error {
 		p.push(node{kind: kindToken, token: tokenCharType, value: p.src[start:p.at]})
 		return nil
 	case !inClass && strings.IndexByte(anchorEscapes, c) >= 0:
-		p.push(node{kind: kindToken, token: tokenAnchor})
+		p.push(node{kind: kindToken, token: tokenAnchor, value: p.src[start+1 : p.at]})
 		return nil
 	case !inClass && c == escapeMatchReset:
 		p.push(node{kind: kindToken, token: tokenMatchReset})
@@ -581,11 +602,11 @@ func (p *parser) group() error {
 		if strings.HasPrefix(verb, verbMark) || strings.HasPrefix(verb, verbShortMark) {
 			return ErrUnsupported
 		}
-		p.push(node{kind: kindOptions})
+		p.push(node{kind: kindOptions, verb: true})
 		return nil
 	}
 	kind := kindCapturing
-	name, lookbehind := token.TextNone, false
+	name, lookbehind, atomic := token.TextNone, false, false
 	if p.peek() == token.CharQuestion {
 		p.at++
 		if p.done() {
@@ -599,7 +620,7 @@ func (p *parser) group() error {
 			kind = kindReset
 			p.at++
 		case c == groupAtomic:
-			kind = kindNonCapturing
+			kind, atomic = kindNonCapturing, true
 			p.at++
 		case c == groupLookahead:
 			kind = kindAssertion
@@ -644,7 +665,7 @@ func (p *parser) group() error {
 			}
 			p.at += end + 1
 		case strings.IndexByte(optionLetters, c) >= 0:
-			enabled := true
+			enabled, from := true, p.at
 			for ; !p.done() && strings.IndexByte(optionLetters, p.peek()) >= 0; p.at++ {
 				switch p.peek() {
 				case modifierExtended:
@@ -658,9 +679,10 @@ func (p *parser) group() error {
 			if p.done() {
 				return ErrSyntax
 			}
+			name = p.src[from:p.at]
 			if p.peek() == token.CharRightParen {
 				p.at++
-				p.push(node{kind: kindOptions})
+				p.push(node{kind: kindOptions, value: name})
 				return nil
 			}
 			if p.peek() != token.CharColon {
@@ -681,7 +703,7 @@ func (p *parser) group() error {
 	}
 	p.at++
 	p.extended = outer
-	p.push(node{kind: kind, value: name, children: p.keep(content), lookbehind: lookbehind})
+	p.push(node{kind: kind, value: name, children: p.keep(content), lookbehind: lookbehind, atomic: atomic})
 	return nil
 }
 

@@ -2,12 +2,17 @@ package pcre_test
 
 import (
 	"bufio"
+	"bytes"
+	"encoding/json"
 	"fmt"
 	"os"
+	"os/exec"
+	"slices"
 	"strings"
 	"testing"
 
 	"github.com/stubbedev/phpkit/internal/golden"
+	"github.com/stubbedev/phpkit/internal/phpref"
 	"github.com/stubbedev/phpkit/pcre"
 )
 
@@ -16,6 +21,13 @@ const (
 	patternsGolden = "testdata/patterns.golden"
 	checksFile     = "testdata/checks.txt"
 	checksGolden   = "testdata/checks.golden"
+	runawaysFile   = "testdata/exponential.txt"
+	runawaysGolden = "testdata/exponential.golden"
+	lineRunaway    = "  exponential: %q . str_repeat(%q, %d) . %q\n"
+	lineNoRunaway  = "  no such input found\n"
+	giveUpScript   = "testdata/giveup.php"
+	errAskingPHP   = "matching the inputs with %v: %v"
+	errMatched     = "PHP does not give up:\n%s"
 	linePattern    = "%s\n"
 	lineValid      = "  valid\n"
 	lineError      = "  error: %v\n"
@@ -55,23 +67,69 @@ func TestCheck(t *testing.T) {
 	})
 }
 
+func TestExponential(t *testing.T) {
+	forEachPattern(t, runawaysFile, runawaysGolden, func(b *strings.Builder, pattern string) {
+		r, ok := pcre.Exponential(pattern)
+		if !ok {
+			b.WriteString(lineNoRunaway)
+			return
+		}
+		fmt.Fprintf(b, lineRunaway, r.Start, r.Repeated, r.Times, r.End)
+	})
+}
+
+// TestPHPGivesUp matches each input that Exponential builds.
+func TestPHPGivesUp(t *testing.T) {
+	php := phpref.ImagePHP(t)
+	type match struct {
+		Pattern, Input string
+		JIT            bool
+	}
+	var matches []match
+	eachLine(t, runawaysFile, func(pattern string) {
+		if r, ok := pcre.Exponential(pattern); ok {
+			matches = append(matches, match{pattern, r.Input(), true}, match{pattern, r.Input(), false})
+		}
+	})
+	asked, err := json.Marshal(matches)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cmd := exec.Command(php.Command[0], append(slices.Clone(php.Command[1:]), giveUpScript)...)
+	cmd.Stdin = bytes.NewReader(asked)
+	matched, err := cmd.Output()
+	if err != nil {
+		t.Fatalf(errAskingPHP, php.Command, err)
+	}
+	if len(matched) > 0 {
+		t.Errorf(errMatched, matched)
+	}
+}
+
 func forEachPattern(t *testing.T, input, want string, write func(b *strings.Builder, pattern string)) {
+	t.Helper()
+	var b strings.Builder
+	eachLine(t, input, func(pattern string) {
+		fmt.Fprintf(&b, linePattern, pattern)
+		write(&b, pattern)
+	})
+	golden.Check(t, want, b.String())
+}
+
+func eachLine(t *testing.T, input string, use func(pattern string)) {
 	t.Helper()
 	f, err := os.Open(input)
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer f.Close()
-	var b strings.Builder
 	lines := bufio.NewScanner(f)
 	for lines.Scan() {
-		fmt.Fprintf(&b, linePattern, lines.Text())
-		write(&b, lines.Text())
+		use(lines.Text())
 	}
 	if err := lines.Err(); err != nil {
 		t.Fatal(err)
 	}
-	golden.Check(t, want, b.String())
 }
 
 func describe(texts []pcre.Text) string {

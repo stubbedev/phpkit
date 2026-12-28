@@ -29,7 +29,7 @@ go get github.com/stubbedev/phpkit
 | `cursor` | Find the call argument, array key or member access at a cursor |
 | `names` | Resolve class, function and constant names to fully qualified ones |
 | `phpdoc` | Parse doc comments and their PHPStan and Psalm types |
-| `pcre` | Read what a PCRE pattern captures: its groups and the text each matches |
+| `pcre` | Read what a PCRE pattern captures: its groups and the text each matches; build an input on which it backtracks exponentially |
 | `symbols` | List what a file declares and includes |
 | `consteval` | Evaluate constant expressions without running PHP |
 | `composer` | Read Composer's autoload rules and find a class's file |
@@ -691,6 +691,9 @@ for _, issue := range a.File(analyzer.Input{Tree: tree, Src: src, Names: resolve
     `tree($node, $index, $size)` for `tree($node, $size, $index)`. Not reported where the
     function also makes the call in the right order, or where the name of the
     caller or callee says so, such as `reverse`.
+  - `ExponentialPattern`: a literal pattern that takes exponentially long on some
+    input, which the message gives. PHP gives up on it, so `preg_match()` returns
+    `false` and a filter that refuses what matches lets it through.
 - `Config.Features` turns on PHPStan's bleeding-edge behaviour (`BleedingEdge`):
   `FeatureStaticVariablesFromUsages` types a `static` variable from what the
   body assigns to it instead of `mixed`. `FeatureReportLoopOverwrites` reports

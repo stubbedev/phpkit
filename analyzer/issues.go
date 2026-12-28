@@ -408,6 +408,7 @@ const (
 	LaterDeprecated
 	RefusedByPHP
 	SwappedArguments
+	ExponentialPattern
 	numCodes
 )
 
@@ -798,6 +799,7 @@ const (
 	codeRefusedByPHP                           = "refused-by-php"
 	codeKeptReference                          = "kept-reference"
 	codeSwappedArguments                       = "swapped-arguments"
+	codeExponentialPattern                     = "exponential-pattern"
 	codeNonPublicMagicMethod                   = "non-public-magic-method"
 	codeInvalidNativeType                      = "invalid-native-type"
 	codeUnimplementedProperty                  = "unimplemented-property"
@@ -1161,6 +1163,7 @@ const (
 	psalmRefusedByPHP                           = ""
 	psalmKeptReference                          = ""
 	psalmSwappedArguments                       = ""
+	psalmExponentialPattern                     = ""
 	psalmNonPublicMagicMethod                   = ""
 	psalmInvalidNativeType                      = ""
 	psalmUnimplementedProperty                  = ""
@@ -1305,6 +1308,7 @@ const (
 	msgInvalidOffsetValue              = "%s does not accept %s"
 	msgInvalidAncestorType             = "%s in @%s is no generic class"
 	msgInvalidRegex                    = "regex %s cannot be compiled: %s"
+	msgExponentialPattern              = "%s() tries exponentially many ways to match %s and fails on %s"
 	msgUnwrittenProperty               = "private property %s::$%s is never written"
 	msgExcessTypeArguments             = "%s gives %d type arguments, but %s takes %d"
 	msgInvalidOffsetUnset              = "offset %s cannot be unset on %s"
@@ -1800,6 +1804,7 @@ var codeTable = [MaxCodes]codeInfo{
 	RefusedByPHP:                           {codeRefusedByPHP, psalmRefusedByPHP, proofRules, shapeFormatted, msgSpecific},
 	KeptReference:                          {codeKeptReference, psalmKeptReference, proofRules, shapeFormatted, msgSpecific},
 	SwappedArguments:                       {codeSwappedArguments, psalmSwappedArguments, optional, shapeFormatted, msgSpecific},
+	ExponentialPattern:                     {codeExponentialPattern, psalmExponentialPattern, optional, shapeFormatted, msgExponentialPattern},
 	NonPublicMagicMethod:                   {codeNonPublicMagicMethod, psalmNonPublicMagicMethod, 0, shapeMember, msgNonPublicMagicMethod},
 	InvalidNativeType:                      {codeInvalidNativeType, psalmInvalidNativeType, 0, shapeFormatted, msgSpecific},
 	UnimplementedProperty:                  {codeUnimplementedProperty, psalmUnimplementedProperty, 0, shapeFormatted, msgSpecific},

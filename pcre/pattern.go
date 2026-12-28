@@ -537,7 +537,16 @@ const (
 	posixCntrl  = "[:cntrl:]"
 	posixSpace  = "[:space:]"
 	posixPunct  = "[:punct:]"
-	posixWords  = "[:alpha:] [:alnum:] [:upper:] [:lower:] [:word:] [:ascii:] [:print:] [:xdigit:] [:graph:]"
+	posixAlpha  = "[:alpha:]"
+	posixAlnum  = "[:alnum:]"
+	posixUpper  = "[:upper:]"
+	posixLower  = "[:lower:]"
+	posixWord   = "[:word:]"
+	posixASCII  = "[:ascii:]"
+	posixPrint  = "[:print:]"
+	posixXdigit = "[:xdigit:]"
+	posixGraph  = "[:graph:]"
+	posixWords  = posixAlpha + posixAlnum + posixUpper + posixLower + posixWord + posixASCII + posixPrint + posixXdigit + posixGraph
 	letterText  = "a"
 	blankText   = " \t"
 	cntrlText   = "\x00\x1F"
@@ -547,7 +556,7 @@ const (
 	wordEscape  = "\\w"
 
 	typesWithoutDigits = "DWshvR"
-	posixWithoutDigits = "[:alpha:] [:upper:] [:lower:] [:blank:] [:cntrl:] [:space:] [:punct:]"
+	posixWithoutDigits = posixAlpha + posixUpper + posixLower + posixBlank + posixCntrl + posixSpace + posixPunct
 	anyChar            = "."
 )
 

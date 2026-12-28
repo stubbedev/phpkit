@@ -1,3 +1,10 @@
+exponentialpatterns.php:9:12 exponential-pattern preg_match() tries exponentially many ways to match /^([a-z0-9]+([._][a-z0-9])* ?)+$/ and fails on "a" . str_repeat("a", 28) . "-"
+exponentialpatterns.php:14:13 exponential-pattern preg_match() tries exponentially many ways to match /^(\w+\s?)*$/ and fails on "a" . str_repeat("a", 28) . "-"
+exponentialpatterns.php:19:12 exponential-pattern preg_replace() tries exponentially many ways to match ~^(?:/?[^/]+)+/?$~ and fails on "/" . str_repeat("aa/", 27) . "/a"
+exponentialpatterns.php:24:12 exponential-pattern preg_replace_callback_array() tries exponentially many ways to match /^(a|a)*$/ and fails on "a" . str_repeat("aa", 15) . "0"
+exponentialpatterns.php:27:1 missing-iterable-value-type ExponentialPatterns\eitherPattern return type with no value type in iterable type array
+exponentialpatterns.php:29:12 exponential-pattern preg_split() tries exponentially many ways to match /^(["$]+,?)+$/ and fails on "\"" . str_repeat("\"", 28) . "a"
+exponentialpatterns.php:79:12 invalid-regex regex /^((a+)+$/ cannot be compiled: the pattern is not valid
 swappedarguments.php:5:1 missing-iterable-value-type SwappedArguments\tree has parameter $nodes with no value type in iterable type array
 swappedarguments.php:13:1 missing-iterable-value-type SwappedArguments\branch has parameter $nodes with no value type in iterable type array
 swappedarguments.php:16:9 swapped-arguments SwappedArguments\branch takes $size and $index here in the place of each other
