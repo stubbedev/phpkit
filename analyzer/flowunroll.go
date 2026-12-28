@@ -19,7 +19,7 @@ func (a *Analyzer) unrolledKeys(f ast.Foreach, iterated types.Type) (int, bool) 
 	}
 	keys := 0
 	for atom := range iterated.Atoms() {
-		if atom.Kind() != types.KindShape {
+		if atom.Kind() != types.KindShape || a.strict&StrictKeyOrder != 0 && !placesKnown(atom) {
 			return 0, false
 		}
 		keys += atom.Len()

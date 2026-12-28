@@ -40,8 +40,12 @@ const (
 	// have no value for a parameter, or one for each of several. PHPStan and Psalm take
 	// it to have one value.
 	StrictUnpacking
+	// StrictKeyOrder lets a loop come to the items of an array in any order where its type
+	// does not know theirs, or has more than it lists. PHPStan and Psalm go by the order in
+	// which the type lists them.
+	StrictKeyOrder
 
-	everyStrictness = StrictNulls | StrictMixed | StrictImplicitMixed | StrictFloats | StrictMaybes | StrictBuiltins | StrictAliases | StrictNativeBranches | StrictCallees | StrictUnpacking
+	everyStrictness = StrictNulls | StrictMixed | StrictImplicitMixed | StrictFloats | StrictMaybes | StrictBuiltins | StrictAliases | StrictNativeBranches | StrictCallees | StrictUnpacking | StrictKeyOrder
 )
 
 type Feature uint64
