@@ -119,6 +119,9 @@ type scope struct {
 	watched watchedCaptures
 	linked  bool
 	exited  bool
+	// ended tells that a file was included that always exits. The code after it is analysed as
+	// any other, for elsewhere it may be another file.
+	ended bool
 	exclusion
 }
 
@@ -983,7 +986,7 @@ func (a *Analyzer) fresh() *scope {
 	s.vars.names = a.names
 	s.facts, s.setters, s.effects = s.facts[:0], s.setters[:0], s.effects[:0]
 	s.kept = s.kept[:0]
-	s.exited, s.exclusion, s.linked, s.made, s.watched = false, exclusion{}, false, madeSlot{}, watchedCaptures{}
+	s.exited, s.ended, s.exclusion, s.linked, s.made, s.watched = false, false, exclusion{}, false, madeSlot{}, watchedCaptures{}
 	return s
 }
 
@@ -993,7 +996,7 @@ func (a *Analyzer) clone(s *scope) *scope {
 	c.facts, c.setters = append(c.facts, s.facts...), append(c.setters, s.setters...)
 	c.effects = append(c.effects, s.effects...)
 	c.shareReferences(s.references)
-	c.exited, c.exclusion, c.linked, c.made, c.watched = s.exited, s.exclusion, s.linked, s.made, s.watched
+	c.exited, c.ended, c.exclusion, c.linked, c.made, c.watched = s.exited, s.ended, s.exclusion, s.linked, s.made, s.watched
 	return c
 }
 
@@ -1009,7 +1012,7 @@ func (a *Analyzer) replace(s, with *scope) {
 	s.setters, with.setters = with.setters, s.setters
 	s.effects, with.effects = with.effects, s.effects
 	s.references, with.references = with.references, s.references
-	s.exited, s.exclusion, s.linked, s.made = with.exited, with.exclusion, with.linked, with.made
+	s.exited, s.ended, s.exclusion, s.linked, s.made = with.exited, with.ended, with.exclusion, with.linked, with.made
 	a.release(with)
 }
 
@@ -1032,6 +1035,7 @@ func (a *Analyzer) absorb(dst, src *scope) {
 		dst.byTag = dst.exited && (dst.byTag || src.byTag)
 		return
 	}
+	dst.ended = src.ended && (dst.exited || dst.ended)
 	if !dst.exited {
 		a.joinDocumented(dst, src)
 	}

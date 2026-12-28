@@ -76,7 +76,7 @@ func reachUnder(truth types.Truth, natively bool) Reach {
 
 func (s *scope) reach() Reach {
 	switch {
-	case s.exited || s.nativeDead > 0:
+	case s.exited || s.nativeDead > 0 || s.ended:
 		return Unreached
 	case s.dead > 0:
 		return ReachedAgainstTags

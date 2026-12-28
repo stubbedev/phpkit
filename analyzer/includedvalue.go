@@ -12,6 +12,8 @@ import (
 type includedFile struct {
 	found     types.Type
 	overflows overflow
+	// ends is of a file whose code never gets to its end nor to a return.
+	ends bool
 }
 
 // readIncluded reads the code of a known file for what an include of it gives. That is
@@ -21,7 +23,12 @@ func (a *Analyzer) readIncluded(file *codex.File) includedFile {
 		return includedFile{}
 	}
 	found := a.inferenceFor(neededInference{body: declared{included: file, ok: true}})
-	if found == nil || found.typ.Kind() != types.KindShape {
+	switch {
+	case found == nil:
+		return includedFile{}
+	case found.typ.Kind() == types.KindNever:
+		return includedFile{ends: true}
+	case found.typ.Kind() != types.KindShape:
 		return includedFile{}
 	}
 	a.flow.doubts = true
@@ -75,6 +82,7 @@ func (a *Analyzer) variableOfInclude(f includedFile, name string, kind token.Kin
 func includesAgain(kind token.Kind) bool { return kind == token.Include || kind == token.Require }
 
 // leftByFile runs the code of the file that is read with variables of which nothing is known.
+// It gives never where that code always exits or throws.
 func (a *Analyzer) leftByFile() (valued, bool) {
 	program := a.tree.Program()
 	a.inferred.shared.bodies.Add(1)
@@ -94,7 +102,10 @@ func (a *Analyzer) leftByFile() (valued, bool) {
 		a.absorb(exit, s)
 	}
 	defer func() { a.flow.returned = a.flow.returned[:returned] }()
-	if exit.exited {
+	switch {
+	case exit.ended || exit.exited && !s.byTag:
+		return certain(a.arena.Never()), true
+	case exit.exited:
 		return valued{}, false
 	}
 	items := []types.Type{a.arena.ShapeItem(a.arena.IntLit(0), a.orMixed(a.inferredReturn(a.flow.returned[returned:])), false)}

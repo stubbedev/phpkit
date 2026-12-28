@@ -812,6 +812,7 @@ func (a *Analyzer) try(t ast.Try, s *scope) {
 	}
 	for i, c := range t.Catches().All() {
 		branch := a.thrownFrom(s, body, a.statesOf(clauses+i, states))
+		branch.ended = s.ended
 		if !c.Var().IsNil() {
 			a.releasedRuns(c.Var().Expr(), branch)
 			a.implicitlyRan(branch, c.Var().Node())
@@ -846,6 +847,7 @@ func (a *Analyzer) try(t ast.Try, s *scope) {
 		final := finalizing.left
 		a.absorb(final, lived)
 		a.release(lived)
+		final.ended = s.ended
 		returned := a.referencesReturned(a.flow.leaving[leaving:], final)
 		reading := a.enterRereads(t.Finally().Node().ID())
 		defer a.leaveRereads()

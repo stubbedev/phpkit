@@ -1,0 +1,10 @@
+includesending.php:78:1 missing-iterable-value-type EndingIncludes\looped has parameter $files with no value type in iterable type array
+includesending.php:84:14 mixed-conversion echo cannot convert mixed
+maintenance.php:4:10 mixed-conversion echo cannot convert mixed
+includesending.php:8:5 echo 'after a file that exits'; => unreached
+includesending.php:15:9 echo 'after a file that throws'; => unreached
+includesending.php:30:5 echo 'after the finally'; => unreached
+includesending.php:36:5 echo 'after a file that includes one that exits'; => unreached
+includesending.php:43:9 echo 'after it in the branch'; => unreached
+includesending.php:55:5 echo 'after both'; => unreached
+includesending.php:74:9 echo 'after it in the closure'; => unreached

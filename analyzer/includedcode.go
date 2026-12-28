@@ -18,6 +18,7 @@ func (a *Analyzer) included(e ast.Include, s *scope) types.Type {
 		return types.Type{}
 	}
 	read := a.readIncluded(does.File)
+	s.ended = s.ended || read.ends && includesAgain(e.Token())
 	if does.Effects {
 		s.dropPath(bufferKey)
 		a.anythingRan(s)

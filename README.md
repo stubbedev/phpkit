@@ -905,7 +905,8 @@ s.InspectAll(func(path string, seen session.Inspection) {
   `/lang/`, the expression `$name`, whose type tells the rest, and `.php`.
 - `Result.Reach(stmt)` tells whether control may get to a statement: `Reached`,
   `Unreached` also for a branch whose condition PHP's own types show to never hold,
-  or `ReachedAgainstTags` where only a docblock says so.
+  or `ReachedAgainstTags` where only a docblock says so. It is `Unreached` too after
+  `include` or `require` of a file that always exits, which no rule reports.
 
 `Session.Effects(function)` tells what running a function may do, by itself and by
 all it calls: the properties it reads and writes, printing, exiting, global and

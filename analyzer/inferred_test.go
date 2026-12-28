@@ -31,6 +31,7 @@ const (
 	undeclaredReferences = "undeclaredreferences"
 	// undeclaredIncludes asks for what other files return and set.
 	undeclaredIncludes  = "undeclaredincludes"
+	endingIncludes      = "endingincludes"
 	undeclaredChange    = "undeclaredchange"
 	undeclaredEdited    = "edited"
 	undeclaredCaller    = "caller.php"
@@ -125,6 +126,15 @@ func TestUndeclared(t *testing.T) {
 			golden.Check(t, filepath.Join(testdata, project+goldenExt), strings.Join(lines, token.TextNewline))
 		})
 	}
+}
+
+// Nothing runs after an included file that always exits, but nothing is reported either, for
+// elsewhere it may be another file.
+func TestEndingIncludes(t *testing.T) {
+	cb, files := codextest.Load(t, filepath.Join(testdata, endingIncludes))
+	a := analyzer.New(cb, inferring(codextest.Loader(t, files)))
+	lines := append(issueLines(t, a, files), codextest.UnreachedReport(a, files, codextest.Base))
+	golden.Check(t, filepath.Join(testdata, endingIncludes+goldenExt), strings.Join(lines, token.TextNewline))
 }
 
 // A call that takes an unknown value tells what it is. What the call before was not
