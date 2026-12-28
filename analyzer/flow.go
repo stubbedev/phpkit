@@ -123,6 +123,9 @@ func (a *Analyzer) settle(e ast.Expr, s *scope) types.Type {
 	if t.IsNil() && !a.creates(e) && !fetchesConstant(e) {
 		t = a.unknownType(e)
 	}
+	if a.followsResources() {
+		t = a.perhapsClosed(e, t, s)
+	}
 	a.sources = outer
 	sources := a.takeSourced()
 	v := a.valueOf(e, t, sources, mark, s)

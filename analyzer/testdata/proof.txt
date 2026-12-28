@@ -699,7 +699,7 @@ handedresources.php:71:10 spent-value $h holds a resource that may be closed whe
 handedresources.php:75:5 unproven-call nothing shows that fwrite accepts these arguments
 handedresources.php:81:10 spent-value $h holds a resource that may be closed when the closure runs again
 handedresources.php:83:5 unproven-call nothing shows that fwrite accepts these arguments
-handedresources.php:92:5 unproven-call nothing shows that fwrite accepts these arguments
+handedresources.php:92:12 possibly-invalid-argument argument $stream of fwrite expects resource, closed-resource|resource given
 handedresources.php:99:5 unproven-call nothing shows that fwrite accepts these arguments
 handedresources.php:107:5 unproven-call nothing shows that fwrite accepts these arguments
 handedresources.php:120:5 unproven-call nothing shows that fwrite accepts these arguments

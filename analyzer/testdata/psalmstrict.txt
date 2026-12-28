@@ -113,6 +113,18 @@ closedresources.php:204:12 invalid-argument argument $stream of rewind expects r
 closedresources.php:288:16 possibly-invalid-argument argument $stream of fclose expects resource, resource|null given
 closedresources.php:289:16 possibly-invalid-argument argument $stream of rewind expects resource, resource|null given
 closedresources.php:315:12 invalid-argument argument $stream of rewind expects resource, closed-resource given
+closedresources.php:353:16 invalid-property-assignment-value property $handles of App\ClosedResources\Several expects array<int, resource>, non-empty-array<int, closed-resource|resource> given
+closedresources.php:371:16 possibly-invalid-argument argument $stream of rewind expects resource, closed-resource|resource given
+closedresources.php:425:16 possibly-invalid-argument argument $stream of rewind expects resource, closed-resource|resource given
+closedresources.php:426:16 possibly-invalid-argument argument $stream of fclose expects resource, closed-resource|resource given
+closedresources.php:436:12 possibly-invalid-argument argument $stream of rewind expects resource, closed-resource|resource given
+closedresources.php:446:25 disallowed-construct the short ternary operator is not allowed
+closedresources.php:493:25 disallowed-construct the short ternary operator is not allowed
+closedresources.php:499:20 invalid-property-assignment-value property $handle of App\ClosedResources\Reopening expects resource, closed-resource given
+closedresources.php:508:20 invalid-property-assignment-value property $handle of App\ClosedResources\Reopening expects resource, closed-resource given
+closedresources.php:510:16 possibly-invalid-argument argument $stream of rewind expects resource, closed-resource|resource given
+closedresources.php:516:20 invalid-property-assignment-value property $handle of App\ClosedResources\Reopening expects resource, closed-resource given
+closedresources.php:516:20 possibly-invalid-argument argument $stream of fclose expects resource, closed-resource|resource given
 closurereturns.php:9:32 invalid-return-statement function returns mixed, declared int
 closurereturns.php:10:12 invalid-argument argument $string of strlen expects string, int given
 closurereturns.php:14:12 invalid-argument argument $string of strlen expects string, list<int> given
@@ -1589,6 +1601,7 @@ replacedeach.php:6:85 invalid-argument argument $pattern of preg_replace_callbac
 replacedeach.php:15:88 invalid-argument argument $callback of preg_replace_callback expects callable(array<string>): string, callable(): string given
 replacedeach.php:18:98 invalid-argument argument $pattern of preg_replace_callback_array expects array<string, callable(array<mixed>): string>, array{'/a/': callable(array<string>): string, '/b/': callable(): string} given
 replacedeach.php:20:84 invalid-argument argument $pattern of preg_replace_callback_array expects array<string, callable(array<mixed>): string>, array<string, callable(): string> given
+replacedeach.php:23:73 invalid-argument argument $pattern of preg_replace_callback_array expects array<string, callable(array<mixed>): string>, array{'/a/': 'phpversion'} given
 replacedeach.php:25:86 invalid-argument argument $pattern of preg_replace_callback_array expects array<string, callable(array<mixed>): string>, array{'/a/': callable(): int} given
 replacedeach.php:27:87 mixed-argument-coercion argument $pattern of preg_replace_callback_array expects array<string, callable(array<mixed>): string>, and nothing shows that array<string, callable> is one
 replacedeach.php:31:51 invalid-argument argument $fs of ReplacedEach\takesEach expects array<string, callable(string, int): bool>, array{a: callable(string): bool} given
@@ -1601,7 +1614,6 @@ returnedclosures.php:21:1 missing-type-arguments ReturnedClosures\untyped has pa
 returnedclosures.php:24:9 invalid-return-statement function returns ReturnedClosures\Promise<mixed>, declared ReturnedClosures\Promise<string>
 returnedclosures.php:23:12 mixed-return-coercion function returns ReturnedClosures\Promise<mixed>, and nothing shows that it is the declared ReturnedClosures\Promise<string>
 returnedclosures.php:29:1 missing-type-arguments ReturnedClosures\nested has parameter $promise with generic ReturnedClosures\Promise but no type arguments
-replacedeach.php:23:73 invalid-argument argument $pattern of preg_replace_callback_array expects array<string, callable(array<mixed>): string>, array{'/a/': 'phpversion'} given
 returnedclosures.php:33:13 invalid-return-statement function returns ReturnedClosures\Promise<mixed>, declared ReturnedClosures\Promise<string>
 returnedclosures.php:32:58 mixed-return-coercion function returns ReturnedClosures\Promise<mixed>, and nothing shows that it is the declared ReturnedClosures\Promise<string>
 returnedclosures.php:42:9 mixed-return-coercion function returns callable, and nothing shows that it is the declared callable(int): string

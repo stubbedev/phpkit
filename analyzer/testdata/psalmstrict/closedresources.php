@@ -328,3 +328,192 @@ function globalHandle(): void
     openShared();
     rewind($opened);
 }
+
+final class Several
+{
+    /** @var array<int, resource> */
+    private array $handles = [];
+
+    /** @var array<string, array<int, resource|closed-resource>> */
+    private array $nested = [];
+
+    /** @var array<int, resource|closed-resource> */
+    private array $either = [];
+
+    /** @param resource $h */
+    public function add(int $key, $h): void
+    {
+        $this->handles[$key] = $h;
+        $this->either[$key] = $h;
+        $this->nested['a'][$key] = $h;
+    }
+
+    public function closed(int $key): void
+    {
+        fclose($this->handles[$key]);
+    }
+
+    public function closedDeep(int $key): void
+    {
+        if (is_resource($this->nested['a'][$key])) {
+            fclose($this->nested['a'][$key]);
+        }
+    }
+
+    public function closedBefore(int $key, bool $done): void
+    {
+        if (!is_resource($this->either[$key])) {
+            return;
+        }
+        if ($done) {
+            fclose($this->either[$key]);
+        }
+        rewind($this->either[$key]);
+    }
+
+    public function closedAndLeft(int $key, bool $done): void
+    {
+        if (!is_resource($this->either[$key])) {
+            return;
+        }
+        if ($done) {
+            fclose($this->either[$key]);
+
+            return;
+        }
+        rewind($this->either[$key]);
+    }
+
+    /** @param resource $h */
+    public function closedAndReplaced(int $key, bool $done, $h): void
+    {
+        if (!is_resource($this->either[$key])) {
+            return;
+        }
+        if ($done) {
+            fclose($this->either[$key]);
+            $this->either[$key] = $h;
+        }
+        rewind($this->either[$key]);
+    }
+
+    public function closedAndAsked(int $key, bool $done): void
+    {
+        if ($done && is_resource($this->either[$key])) {
+            fclose($this->either[$key]);
+        }
+        if (is_resource($this->either[$key])) {
+            rewind($this->either[$key]);
+        }
+    }
+
+    public function closedAll(): void
+    {
+        foreach ($this->either as $key => $h) {
+            if (is_resource($h)) {
+                fclose($h);
+            }
+            unset($this->either[$key]);
+        }
+    }
+}
+
+/** @param array<int, resource> $all */
+function closedInRound(array $all, int $key, int $rounds): void
+{
+    for ($i = 0; $i < $rounds; $i++) {
+        rewind($all[$key]);
+        fclose($all[$key]);
+    }
+}
+
+/** @param array<int, resource> $all */
+function closedInBranch(array $all, int $key, bool $done): void
+{
+    if ($done) {
+        fclose($all[$key]);
+    }
+    rewind($all[$key]);
+}
+
+final class Kept
+{
+    /** @var resource|closed-resource|null */
+    private $handle = null;
+
+    public function open(): void
+    {
+        $this->handle = tmpfile() ?: null;
+    }
+
+    public function closedOrOpened(bool $done): void
+    {
+        if (!is_resource($this->handle)) {
+            return;
+        }
+        if ($done) {
+            fclose($this->handle);
+        } else {
+            $this->forget();
+        }
+        echo $this->handle === null ? 'none' : 'some';
+    }
+
+    public function openedAgain(bool $done): void
+    {
+        if (!is_resource($this->handle)) {
+            return;
+        }
+        if ($done) {
+            fclose($this->handle);
+            $this->open();
+        }
+        echo $this->handle === null ? 'none' : 'some';
+    }
+
+    private function forget(): void
+    {
+        $this->handle = null;
+    }
+}
+
+final class Reopening
+{
+    /** @var resource */
+    private $handle;
+
+    /** @param resource $handle */
+    public function __construct($handle)
+    {
+        $this->handle = $handle;
+    }
+
+    public function open(): void
+    {
+        $this->handle = tmpfile() ?: throw new \RuntimeException();
+    }
+
+    public function openedAgain(bool $done): void
+    {
+        if ($done) {
+            fclose($this->handle);
+            $this->open();
+        }
+        rewind($this->handle);
+    }
+
+    public function closed(bool $done): void
+    {
+        if ($done) {
+            fclose($this->handle);
+        }
+        rewind($this->handle);
+    }
+
+    public function closedInRound(int $times): void
+    {
+        for ($i = 0; $i < $times; $i++) {
+            fclose($this->handle);
+        }
+    }
+}

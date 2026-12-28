@@ -128,16 +128,47 @@ func (a *Analyzer) closed(t types.Type) types.Type {
 	})
 }
 
+// perhapsClosed lets an item or a property hold a closed handle where only some of the ways to
+// it closed the handle, which leaves no more known of it than that.
+func (a *Analyzer) perhapsClosed(e ast.Expr, t types.Type, s *scope) types.Type {
+	if !fetchesPath(e.Kind()) || !a.anyOf(t, isResource) || a.anyOf(t, closedResource) {
+		return t
+	}
+	key, ok := a.stateKey(e)
+	if !ok || s.find(key) >= 0 || !s.inState(closedKey, key) {
+		return t
+	}
+	return a.arena.Union(t, a.arena.Resource(types.ClosedResource))
+}
+
+func fetchesPath(kind ast.Kind) bool {
+	return kind == ast.KindArrayDimFetch || kind == ast.KindPropertyFetch || kind == ast.KindStaticPropertyFetch
+}
+
 func (a *Analyzer) propertyClosed(handle argument, s *scope) {
-	if a.features&FeatureFollowResources == 0 || handle.value.Kind() != ast.KindPropertyFetch && handle.value.Kind() != ast.KindStaticPropertyFetch {
+	if a.features&FeatureFollowResources == 0 {
 		return
 	}
 	a.quiet++
-	p, ok := a.fetchedProperty(handle.value, s)
+	property, left := a.arrayLeft(handle.value, a.closed(handle.typ), s)
+	var p fetchedProperty
+	ok := property.Kind() == ast.KindPropertyFetch || property.Kind() == ast.KindStaticPropertyFetch
+	if ok {
+		p, ok = a.fetchedProperty(property, s)
+	}
 	a.quiet--
 	if ok {
-		a.assignable(p.class, a.propertyType(p.class, p.look, p.receiver), access{name: p.look.Name(), at: handle.span, value: a.closed(handle.typ)})
+		a.assignable(p.class, a.propertyType(p.class, p.look, p.receiver), access{name: p.look.Name(), at: handle.span, value: left})
 	}
+}
+
+// arrayLeft gives what an item is read from, and its value once the item holds another one.
+func (a *Analyzer) arrayLeft(item ast.Expr, value types.Type, s *scope) (ast.Expr, types.Type) {
+	for d, ok := ast.As[ast.ArrayDimFetch](item); ok; d, ok = ast.As[ast.ArrayDimFetch](item) {
+		value = a.storedAt(d, a.expr(d.Array(), s), a.arena.CastKey(a.expr(d.Dim(), s)), value)
+		item = d.Array()
+	}
+	return item, value
 }
 
 func (a *Analyzer) narrowOpen(c ast.Expr, s *scope) {
