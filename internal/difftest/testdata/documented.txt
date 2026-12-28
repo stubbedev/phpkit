@@ -11,7 +11,7 @@ precision too-few-arguments                       0 / 0       100.0%
 precision too-many-arguments                      0 / 0       100.0%
 precision invalid-argument                        0 / 0       100.0%
 precision possibly-invalid-argument               1 / 1       100.0%
-precision invalid-return-statement                1 / 1       100.0%
+precision invalid-return-statement                2 / 2       100.0%
 precision possibly-invalid-return-statement       0 / 0       100.0%
 precision null-method-call                        0 / 0       100.0%
 precision possibly-null-method-call               0 / 0       100.0%
@@ -231,7 +231,7 @@ precision unproven-argument                       0 / 0       100.0%
 precision foreach-reference-overwrite             0 / 0       100.0%
 precision duplicate-function                      0 / 0       100.0%
 precision later-deprecated                        0 / 0       100.0%
-precision all                                    11 / 11      100.0%
+precision all                                    12 / 12      100.0%
 recall    UndefinedVariable                       1 / 1       100.0%
 recall    UndefinedGlobalVariable                 0 / 0       100.0%
 recall    PossiblyUndefinedVariable               0 / 0       100.0%
@@ -265,11 +265,11 @@ recall    PossiblyFalseArgument                   0 / 0       100.0%
 recall    ArgumentTypeCoercion                    0 / 0       100.0%
 recall    MixedArgument                           0 / 1         0.0%
 recall    MixedArgumentTypeCoercion               0 / 0       100.0%
-recall    InvalidReturnStatement                  1 / 1       100.0%
+recall    InvalidReturnStatement                  2 / 2       100.0%
 recall    NullableReturnStatement                 0 / 0       100.0%
 recall    FalsableReturnStatement                 0 / 0       100.0%
 recall    LessSpecificReturnStatement             0 / 0       100.0%
-recall    MixedReturnStatement                    0 / 2         0.0%
+recall    MixedReturnStatement                    0 / 3         0.0%
 recall    MixedReturnTypeCoercion                 0 / 0       100.0%
 recall    NullReference                           0 / 0       100.0%
 recall    PossiblyNullReference                   0 / 0       100.0%
@@ -507,12 +507,13 @@ recall    InvalidStringClass                      0 / 0       100.0%
 recall    MixedAssignment                         0 / 0       100.0%
 recall    ReferenceReusedFromConfusingScope       0 / 0       100.0%
 recall    DuplicateFunction                       0 / 0       100.0%
-recall    all                                    11 / 16       68.8%
+recall    all                                    12 / 18       66.7%
 
 
 testdata/documented/documented.php:19 InvalidReturnType The declared return type 'Sample\Missing' for Sample\Documented::counted is incorrect, got 'int<0, max>'
 testdata/documented/documented.php:28 MixedReturnStatement Could not infer a return type
 testdata/documented/mapped.php:15 MixedReturnStatement Could not infer a return type
+testdata/documented/restated.php:19 MixedReturnStatement Could not infer a return type
 testdata/documented/shared.php:14 UndefinedPropertyFetch Instance property Sample\Third::$missing is not defined
 testdata/documented/silenced.php:10 MixedArgument Argument 1 of echo cannot be mixed, expecting string
 

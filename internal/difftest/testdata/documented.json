@@ -191,5 +191,38 @@
         "message": "Cannot determine the methods of $value (object) when calling method later",
         "file_name": "testdata/documented/mapped.php",
         "file_path": "testdata/documented/mapped.php"
+    },
+    {
+        "severity": "error",
+        "line_from": 13,
+        "line_to": 13,
+        "type": "InvalidReturnStatement",
+        "message": "The inferred type 'Sample\\Restated|mixed' does not match the declared return type 'int' for Sample\\Restated::partly",
+        "file_name": "testdata/documented/restated.php",
+        "file_path": "testdata/documented/restated.php",
+        "column_from": 16,
+        "column_to": 33
+    },
+    {
+        "severity": "error",
+        "line_from": 13,
+        "line_to": 13,
+        "type": "MixedReturnStatement",
+        "message": "Possibly-mixed return value",
+        "file_name": "testdata/documented/restated.php",
+        "file_path": "testdata/documented/restated.php",
+        "column_from": 16,
+        "column_to": 33
+    },
+    {
+        "severity": "error",
+        "line_from": 19,
+        "line_to": 19,
+        "type": "MixedReturnStatement",
+        "message": "Could not infer a return type",
+        "file_name": "testdata/documented/restated.php",
+        "file_path": "testdata/documented/restated.php",
+        "column_from": 16,
+        "column_to": 22
     }
 ]

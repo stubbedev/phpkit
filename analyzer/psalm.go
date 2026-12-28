@@ -440,3 +440,10 @@ var psalmIssueTypes = []identifier{
 
 // PsalmIssueTypes gives each issue type of Psalm with the codes that stand for it.
 func PsalmIssueTypes() iter.Seq2[string, []Code] { return identifiers(psalmIssueTypes) }
+
+// PsalmRestated gives the issue type that Psalm has already reported where it reports this one
+// too: of a value of which a part is unknown it says that it does not match the declared return
+// type, and that it is unknown.
+func PsalmRestated(issueType string) (string, bool) {
+	return psalmInvalidReturnStatement, issueType == psalmMixedReturnStatement
+}

@@ -3,6 +3,7 @@ package difftest
 import (
 	"regexp"
 
+	"github.com/stubbedev/phpkit/analyzer"
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/internal/codextest"
@@ -62,6 +63,10 @@ func (b TraitBody) share(message string) string {
 }
 
 func (f Finding) restates(other Finding) bool {
-	return f.span != (span{}) && f.span == other.span && f.Line == other.Line && f.Identifier == other.Identifier &&
-		f.shared != token.TextNone && f.shared == other.shared
+	if f.span == (span{}) || f.span != other.span || f.Line != other.Line {
+		return false
+	}
+	restated, ok := analyzer.PsalmRestated(f.Identifier)
+	return ok && other.Identifier == restated ||
+		f.Identifier == other.Identifier && f.shared != token.TextNone && f.shared == other.shared
 }
