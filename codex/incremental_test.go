@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -29,6 +30,8 @@ const (
 	lineStep          = "%s %s: %s"
 	lineMissing       = "missing %s"
 	errStep           = "step %q: unknown operation"
+	lineAnswer        = "%d %t"
+	errUnconcerned    = "after %s %s, question %d about %s is answered with %q, not %q, and that is not told"
 	errStateDiffers   = "after %s %s, %s differs from a fresh codebase:\n%s"
 )
 
@@ -63,6 +66,54 @@ func (w workspace) remove(path string) []string {
 	return w.cb.Remove(path)
 }
 
+// questions are what a codebase can be asked about a class by its name.
+var questions = [...]func(cb *codex.Codebase, name string) string{
+	func(cb *codex.Codebase, name string) string {
+		return strings.Join(workspace{cb: cb}.describe(name), token.TextNewline)
+	},
+	func(cb *codex.Codebase, name string) string {
+		heirs, known := cb.Heirs(name)
+		return fmt.Sprintf(lineAnswer, heirs, known)
+	},
+	func(cb *codex.Codebase, name string) string {
+		subtypes, _ := cb.Subtypes(name)
+		names := make([]string, len(subtypes))
+		for i, k := range subtypes {
+			names[i] = k.Name()
+		}
+		slices.Sort(names)
+		return strings.Join(names, listSep)
+	},
+	func(cb *codex.Codebase, name string) string {
+		var names []string
+		for _, user := range cb.TraitUsers(name) {
+			names = append(names, user.Class.Name())
+		}
+		slices.Sort(names)
+		return strings.Join(names, listSep)
+	},
+	func(cb *codex.Codebase, name string) string { return strconv.FormatBool(cb.OnlyClass(name)) },
+	func(cb *codex.Codebase, name string) string { return strconv.FormatBool(cb.Final(name)) },
+}
+
+type answer struct {
+	question int
+	name     string
+	gives    string
+	asks     *codex.Asks
+}
+
+func (w workspace) answers(names []string) []answer {
+	var given []answer
+	for _, name := range names {
+		for q, question := range questions {
+			asks := codex.NewAsks()
+			given = append(given, answer{q, name, question(w.cb.View(asks), name), asks})
+		}
+	}
+	return given
+}
+
 func (w workspace) describe(name string) []string {
 	k, ok := w.cb.Class(name)
 	if !ok {
@@ -91,6 +142,7 @@ func TestIncrementalInvalidation(t *testing.T) {
 			incremental.cb.Class(name)
 		}
 		var changed []string
+		given, was := incremental.answers(slices.Sorted(maps.Keys(declared))), incremental.cb.FileVersion(path)
 		switch op {
 		case opSet:
 			sources[path] = read(step[2])
@@ -100,6 +152,12 @@ func TestIncrementalInvalidation(t *testing.T) {
 			changed = incremental.remove(path)
 		default:
 			t.Fatalf(errStep, step)
+		}
+		told := incremental.cb.Changed(path, was, incremental.cb.FileVersion(path))
+		for _, a := range given {
+			if now := questions[a.question](incremental.cb, a.name); now != a.gives && !told.Concerns(a.asks) {
+				t.Errorf(errUnconcerned, op, step[1], a.question, a.name, now, a.gives)
+			}
 		}
 		slices.Sort(changed)
 		lines = append(lines, fmt.Sprintf(lineStep, op, step[1], strings.Join(changed, listSep)))

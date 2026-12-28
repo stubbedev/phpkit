@@ -15,3 +15,11 @@ function quad(Quad $quad)
 {
     return [$quad->area(), new Quad(3), $quad instanceof Square];
 }
+
+function unknown($any)
+{
+    $values = [3];
+    $any->sorted($values);
+
+    return $values;
+}

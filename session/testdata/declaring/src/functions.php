@@ -3,6 +3,7 @@
 namespace Shape;
 
 const LIMIT = 10;
+const LIMIT_LOW = 1;
 define('SHAPE_MODE', 'fast');
 
 /** @return positive-int */

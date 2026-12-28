@@ -23,7 +23,6 @@ const (
 	declaringEdits   = "declaringedits.txt"
 	declaringReached = "testdata/declaringreach.txt"
 	editFields       = 3
-	declaringSeeds   = 4
 	declaringSteps   = 120
 	removedEvery     = 10
 	lineReplaced     = "%s %s => %s: %s"
@@ -117,7 +116,7 @@ func (d *declared) anew() map[string]string {
 	return found
 }
 
-func (d *declared) check(seed uint64, what string, named []string) {
+func (d *declared) check(seed int, what string, named []string) {
 	d.Helper()
 	found := d.anew()
 	for _, path := range slices.Sorted(maps.Keys(found)) {
@@ -158,12 +157,10 @@ func TestAChangedDeclarationNamesWhoAskedForIt(t *testing.T) {
 
 // The edits stay, so that each meets what others left.
 func TestChangedDeclarationsInAnyOrderFindWhatANewSessionDoes(t *testing.T) {
-	edits := textEdits(t)
-	for seed := range uint64(declaringSeeds) {
-		random, cfg := rand.New(rand.NewPCG(seed, seed)), provingConfig()
-		if seed%2 == 0 {
-			cfg = inferringConfig()
-		}
+	edits, asPsalm := textEdits(t), provingConfig()
+	asPsalm.EnablePsalmRules()
+	for seed, cfg := range []analyzer.Config{inferringConfig(), provingConfig(), asPsalm} {
+		random := rand.New(rand.NewPCG(uint64(seed), uint64(seed)))
 		d := newDeclared(t, cfg)
 		for range declaringSteps {
 			e := edits[random.IntN(len(edits))]
