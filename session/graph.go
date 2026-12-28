@@ -1,0 +1,305 @@
+package session
+
+import (
+	"slices"
+
+	"github.com/stubbedev/phpkit/analyzer"
+	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/builtins"
+	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/internal/parallel"
+	"github.com/stubbedev/phpkit/names"
+	"github.com/stubbedev/phpkit/symbols"
+	"github.com/stubbedev/phpkit/token"
+)
+
+// Code is what a Graph goes through: a function, a method, a class with the values of its
+// properties and constants, a property with its hooks, a constant, or, without a Symbol, what a
+// file runs outside of these. Path is the file that declares it.
+type Code struct {
+	Symbol Symbol
+	Path   string
+}
+
+// Graph tells what code of the project may run and need, by what analyzer.Result.Uses gives.
+// It reads a file once that is reached and serves one goroutine. It tells of the project as it
+// is meanwhile: make another after a change.
+type Graph struct {
+	s     *Session
+	files map[string]map[Symbol][]graphEdge
+}
+
+func (s *Session) Graph() *Graph {
+	return &Graph{s: s, files: map[string]map[Symbol][]graphEdge{}}
+}
+
+// graphEdge is what a node leads to, or, without Code, a use of what is not all known.
+type graphEdge struct {
+	to   Code
+	node ast.NodeID
+	open analyzer.Use
+}
+
+func (e graphEdge) isOpen() bool { return e.to == Code{} }
+
+// Step is code that was reached, By another step from its Node. An entry has itself as By.
+type Step struct {
+	Code
+	By   int
+	Node ast.NodeID
+}
+
+// OpenEnd is where a step uses something that is not known, or may use more than is known.
+type OpenEnd struct {
+	By   int
+	Node ast.NodeID
+	Use  analyzer.Use
+}
+
+// Walk is what is reached from some entries: the Steps from the nearest on, and where the
+// answer is Open, as code that is not known may run any.
+type Walk struct {
+	Steps []Step
+	Open  []OpenEnd
+	at    map[Code]int
+}
+
+// Reached gives the step that reaches code.
+func (w Walk) Reached(c Code) (step int, ok bool) {
+	step, ok = w.at[c]
+	return step, ok
+}
+
+// Way gives the steps that lead to one, from an entry on: a shortest way there is.
+func (w Walk) Way(step int) (way []int) {
+	for {
+		way = append(way, step)
+		if w.Steps[step].By == step {
+			slices.Reverse(way)
+			return way
+		}
+		step = w.Steps[step].By
+	}
+}
+
+// From walks from entries. A call of a method leads to all that override it too, a member to its
+// class, a class to what it extends, implements and uses, and each of them to the code of its
+// file, which runs as the file is loaded.
+func (g *Graph) From(entries ...Code) Walk {
+	w := Walk{at: map[Code]int{}}
+	for _, e := range entries {
+		w.reach(e, len(w.Steps), 0)
+	}
+	for from := 0; from < len(w.Steps); {
+		level := len(w.Steps)
+		g.read(w.Steps[from:level])
+		for ; from < level; from++ {
+			step := w.Steps[from]
+			for _, e := range g.files[step.Path][step.Symbol] {
+				if e.isOpen() {
+					w.Open = append(w.Open, OpenEnd{By: from, Node: e.node, Use: e.open})
+				} else {
+					w.reach(e.to, from, e.node)
+				}
+			}
+			if step.Symbol.Class != token.TextNone {
+				w.reach(Code{Symbol: Symbol{Kind: SymbolClass, Name: step.Symbol.Class}, Path: step.Path}, from, 0)
+			}
+			if step.Path != builtins.Path {
+				w.reach(Code{Path: step.Path}, from, 0)
+			}
+		}
+	}
+	return w
+}
+
+func (w *Walk) reach(c Code, by int, node ast.NodeID) {
+	if _, known := w.at[c]; !known {
+		w.at[c] = len(w.Steps)
+		w.Steps = append(w.Steps, Step{Code: c, By: by, Node: node})
+	}
+}
+
+// In gives all code that a file declares, the code of the file first.
+func (g *Graph) In(path string) []Code {
+	code := []Code{{Path: path}}
+	g.s.Read(func(in Declarations) {
+		for f := range in.Files() {
+			if f.Path() != path {
+				continue
+			}
+			for class := range f.Classes() {
+				code = append(code, Code{Path: path, Symbol: Symbol{Kind: SymbolClass, Name: class.Name()}})
+				for m := range class.Members() {
+					if m.Origin() == codex.Declared {
+						code = append(code, Code{Path: path, Symbol: symbolOf(class, m)})
+					}
+				}
+			}
+			for fn := range f.Functions() {
+				code = append(code, Code{Path: path, Symbol: symbolOf(codex.ClassLike{}, fn)})
+			}
+			for constant := range f.Constants() {
+				code = append(code, Code{Path: path, Symbol: Symbol{Kind: SymbolConstant, Name: constant.Name()}})
+			}
+		}
+	})
+	return code
+}
+
+// read takes in the files of steps that are new.
+func (g *Graph) read(steps []Step) {
+	var paths []string
+	for _, step := range steps {
+		if _, known := g.files[step.Path]; !known && step.Path != builtins.Path {
+			g.files[step.Path] = nil
+			paths = append(paths, step.Path)
+		}
+	}
+	parallel.Ordered(len(paths), func(i int) map[Symbol][]graphEdge {
+		seen, err := g.s.Inspect(paths[i])
+		if err != nil {
+			return nil
+		}
+		edges := fileEdges{seen: seen, found: map[Symbol][]graphEdge{}}
+		g.s.Read(func(in Declarations) {
+			edges.in = in
+			edges.find()
+		})
+		return edges.found
+	}, func(i int, found map[Symbol][]graphEdge) { g.files[paths[i]] = found })
+}
+
+// fileEdges collects what each piece of code of a file leads to.
+type fileEdges struct {
+	seen   Inspection
+	in     Declarations
+	around []codeAround
+	found  map[Symbol][]graphEdge
+}
+
+type codeAround struct {
+	of  Symbol
+	end uint32
+}
+
+func (f *fileEdges) find() {
+	declared := map[uint32]Symbol{}
+	for class := range f.seen.Scan.Classes() {
+		for m := range class.Members() {
+			if m.Origin() == codex.Declared && (m.Kind() == symbols.Method || m.Kind() == symbols.Property) {
+				declared[m.NameSpan().Start] = symbolOf(class, m)
+			}
+		}
+	}
+	for fn := range f.seen.Scan.Functions() {
+		declared[fn.NameSpan().Start] = symbolOf(codex.ClassLike{}, fn)
+	}
+	f.around = []codeAround{{end: uint32(len(f.seen.Src))}}
+	ast.Walk(f.seen.Tree.Program(), func(n ast.Node) bool {
+		f.enter(n, declared)
+		f.node(n)
+		return true
+	})
+}
+
+func (f *fileEdges) enter(n ast.Node, declared map[uint32]Symbol) {
+	span := n.Span()
+	for len(f.around) > 1 && span.Start >= f.around[len(f.around)-1].end {
+		f.around = f.around[:len(f.around)-1]
+	}
+	var of Symbol
+	switch n.Kind() {
+	case ast.KindFunctionDecl:
+		of = declared[ast.Narrow[ast.FunctionDecl](n).Name().Span().Start]
+	case ast.KindMethod:
+		of = declared[ast.Narrow[ast.Method](n).Name().Span().Start]
+	case ast.KindPropertyHook:
+		if _, m := f.seen.Scan.Around(span.Start); m != (codex.Member{}) {
+			of = declared[m.NameSpan().Start]
+		}
+	default:
+		if _, class := symbols.ClassDeclOf(n); !class {
+			return
+		}
+		k, _ := f.seen.Scan.Around(span.Start)
+		of = Symbol{Kind: SymbolClass, Name: k.Name()}
+		if n.Kind() == ast.KindClassDecl && ast.Narrow[ast.ClassDecl](n).Name().IsNil() {
+			f.add(Code{Symbol: of, Path: f.seen.Scan.Path()}, n)
+		}
+	}
+	if of != (Symbol{}) {
+		f.around = append(f.around, codeAround{of: of, end: span.End})
+	}
+}
+
+func (f *fileEdges) edge(e graphEdge) {
+	of := f.around[len(f.around)-1].of
+	f.found[of] = append(f.found[of], e)
+}
+
+func (f *fileEdges) add(to Code, at ast.Node) { f.edge(graphEdge{to: to, node: at.ID()}) }
+
+func (f *fileEdges) opens(use analyzer.Use, at ast.Node) {
+	f.edge(graphEdge{node: at.ID(), open: use})
+}
+
+func (f *fileEdges) class(name string, at ast.Node) {
+	if k, ok := f.in.Class(name); ok {
+		f.add(Code{Symbol: Symbol{Kind: SymbolClass, Name: k.Name()}, Path: k.Decl().File().Path()}, at)
+	}
+}
+
+func (f *fileEdges) node(n ast.Node) {
+	if r, ok := f.seen.Names.Lookup(n.ID()); ok && r.Role != names.Declaration {
+		switch r.Symbol {
+		case names.Class:
+			f.class(r.Name, n)
+		case names.Constant:
+			if c, ok := f.in.Constant(resolvedName(r, f.in)); ok {
+				f.add(Code{Symbol: Symbol{Kind: SymbolConstant, Name: c.Name()}, Path: c.File().Path()}, n)
+			}
+		}
+	}
+	for _, use := range f.seen.Uses(n.ID()) {
+		f.uses(use, n)
+	}
+}
+
+func (f *fileEdges) uses(use analyzer.Use, at ast.Node) {
+	switch {
+	case !use.Known():
+		f.opens(use, at)
+		return
+	case use.Closure != 0:
+		return
+	case use.Kind == analyzer.UseInclude:
+		f.add(Code{Path: use.Name}, at)
+		return
+	}
+	of, ok := use.Declared(f.in)
+	if !ok {
+		f.opens(use, at)
+		return
+	}
+	f.add(codeOfMember(of.Class, of.Member), at)
+	if use.Class == token.TextNone {
+		return
+	}
+	f.class(use.Class, at)
+	f.class(of.Class.Name(), at)
+	if of.Member.Kind() != symbols.Method || runsNamed(at, f.seen.Src) {
+		return
+	}
+	overrides, all := f.in.Overrides(use.Class, use.Name)
+	for _, look := range overrides {
+		f.add(codeOfMember(look.Declaring(), look.Member()), at)
+	}
+	if !all {
+		f.opens(use, at)
+	}
+}
+
+func codeOfMember(class codex.ClassLike, m codex.Member) Code {
+	return Code{Symbol: symbolOf(class, m), Path: m.File().Path()}
+}

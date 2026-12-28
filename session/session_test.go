@@ -55,6 +55,14 @@ const (
 	completionLine     = "\t%s %v: %v argument %v possibly %v"
 	completionBuiltins = "\tbuiltins %v"
 	builtinsListed     = 1
+	graphProject       = "testdata/graph"
+	graphFile          = "src/app.php"
+	graphEntries       = "testdata/graph/entries.txt"
+	graphGolden        = "testdata/graph.txt"
+	graphWay           = "\t%s"
+	graphArrow         = " > "
+	graphOpen          = "\topen in %s: %s %s"
+	graphUnreached     = "\tnot reached: %s"
 	variablesGolden    = "testdata/variables.txt"
 	variablesProject   = "testdata/variables"
 	throwsProject      = "testdata/throws"
@@ -1038,6 +1046,52 @@ func TestCompletions(t *testing.T) {
 		lines = append(lines, fmt.Sprintf(completionBuiltins, builtin))
 	}
 	golden.Check(t, completionGolden, strings.Join(lines, token.TextNewline))
+}
+
+func TestGraph(t *testing.T) {
+	root, s := openAt(t, graphProject, analyzer.Configure(analyzer.DefaultLevel))
+	entries, err := os.ReadFile(graphEntries)
+	if err != nil {
+		t.Fatal(err)
+	}
+	g := s.Graph()
+	var lines []string
+	text := func(c session.Code) string {
+		if c.Symbol == (session.Symbol{}) {
+			return strings.TrimPrefix(c.Path, root.Dir)
+		}
+		name := strings.Replace(c.Symbol.Name, root.Dir, token.TextNone, 1)
+		if c.Symbol.Class == token.TextNone {
+			return name
+		}
+		return strings.Replace(c.Symbol.Class, root.Dir, token.TextNone, 1) + token.TextDoubleColon + name
+	}
+	all := g.In(filepath.Join(root.Dir, graphFile))
+	for name := range strings.Lines(string(entries)) {
+		name = strings.TrimSpace(name)
+		at := slices.IndexFunc(all, func(c session.Code) bool { return text(c) == name })
+		if at < 0 {
+			t.Fatal(name)
+		}
+		walk := g.From(all[at])
+		lines = append(lines, name)
+		for i := range walk.Steps {
+			var way []string
+			for _, step := range walk.Way(i) {
+				way = append(way, text(walk.Steps[step].Code))
+			}
+			lines = append(lines, fmt.Sprintf(graphWay, strings.Join(way, graphArrow)))
+		}
+		for _, o := range walk.Open {
+			lines = append(lines, fmt.Sprintf(graphOpen, text(walk.Steps[o.By].Code), o.Use.Kind, o.Use.Name))
+		}
+		for _, c := range all {
+			if _, reached := walk.Reached(c); !reached {
+				lines = append(lines, fmt.Sprintf(graphUnreached, text(c)))
+			}
+		}
+	}
+	golden.Check(t, graphGolden, strings.Join(lines, token.TextNewline))
 }
 
 func TestVariables(t *testing.T) {
