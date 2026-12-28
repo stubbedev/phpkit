@@ -25,9 +25,7 @@ func (r Result) Origins(e ast.NodeID) (origins []ast.NodeID, all bool) {
 	if r.inspection == nil {
 		return nil, false
 	}
-	o := newOriginSearch(r)
-	o.from(e)
-	return o.found, !o.open
+	return newOriginSearch(r).origins(e)
 }
 
 type originSearch struct {
@@ -43,10 +41,10 @@ func newOriginSearch(r Result) *originSearch {
 }
 
 // origins starts over for another expression, with the flows that are known.
-func (o *originSearch) origins(e ast.Expr) (origins []ast.NodeID, all bool) {
+func (o *originSearch) origins(e ast.NodeID) (origins []ast.NodeID, all bool) {
 	clear(o.seen)
 	o.found, o.open = nil, false
-	o.from(e.ID())
+	o.from(e)
 	return o.found, !o.open
 }
 

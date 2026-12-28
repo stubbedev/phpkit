@@ -884,6 +884,10 @@ s.InspectAll(func(path string, seen session.Inspection) {
   `?:`, `match` and the variables a closure captures, or to its `ast.Param`, and
   tells whether these are all. They are not where something may write the variable
   without naming it, as a reference, `$$name`, `extract()` or `global`.
+- `Result.Text(expr)` splits the text an expression has into its parts, as for the
+  path of an `include` or the name in `new $class` and `$object->$name`:
+  `__DIR__ . "/lang/$name.php"`, also from a variable, is a `consteval.PartDir`,
+  `/lang/`, the expression `$name`, whose type tells the rest, and `.php`.
 - `Result.Reached(stmt)` tells whether control gets to a statement.
 
 ### Extensions

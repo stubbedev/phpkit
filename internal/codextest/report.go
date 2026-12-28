@@ -21,6 +21,7 @@ const (
 	lineCallees   = "%s:%d:%d %s => %s"
 	lineUse       = "%s %s"
 	linePlaced    = "%d `%s`"
+	lineText      = "%s %q"
 	unreached     = "not reached"
 	lineDeclarer  = "%s of %s"
 	useUnknown    = "?"
@@ -105,6 +106,24 @@ func UseReport(a *analyzer.Analyzer, cb *codex.Codebase, files []File, label fun
 				}
 			}
 			named = append(named, fmt.Sprintf(lineUse, u.Kind, what))
+		}
+		return named
+	})
+}
+
+// TextReport lists the parts of the text that each return gives.
+func TextReport(a *analyzer.Analyzer, files []File, label func(File) string) string {
+	return nodeReport(a, files, label, func(f File, result analyzer.Result, n ast.Node) (named []string) {
+		st, ok := ast.As[ast.Return](n)
+		if !ok || st.Value().IsNil() {
+			return nil
+		}
+		for _, p := range result.Text(st.Value().ID()) {
+			if p.Of != 0 {
+				named = append(named, placed(f, p.Of))
+			} else {
+				named = append(named, fmt.Sprintf(lineText, p.Kind, p.Text))
+			}
 		}
 		return named
 	})

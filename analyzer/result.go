@@ -10,6 +10,7 @@ import (
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/internal/packed"
+	"github.com/stubbedev/phpkit/names"
 	"github.com/stubbedev/phpkit/types"
 )
 
@@ -51,6 +52,7 @@ type entryRange struct{ first, last uint32 }
 type inspection struct {
 	tree    *ast.File
 	src     string
+	namesAt *names.Table
 	arena   *types.Arena
 	types   nodeTypes
 	natives []nativeType
@@ -163,7 +165,7 @@ func (in *recorder) begin(of Input, from, dst *types.Arena) {
 	if dst.Empty() {
 		to = in.staged
 	}
-	in.tree, in.src, in.arena = of.Tree, of.Src, to
+	in.tree, in.src, in.namesAt, in.arena = of.Tree, of.Src, of.Names, to
 	in.nodes = slices.Grow(in.nodes[:0], of.Tree.NumNodes())[:of.Tree.NumNodes()]
 	clear(in.nodes)
 	in.imports.Reset(from, to)
@@ -188,7 +190,7 @@ func (in *recorder) finish(issues []Issue, dst *types.Arena) Result {
 }
 
 func (in *inspection) packed() *inspection {
-	kept := &inspection{tree: in.tree, src: in.src, arena: in.arena}
+	kept := &inspection{tree: in.tree, src: in.src, namesAt: in.namesAt, arena: in.arena}
 	rest := packed.Block(in.size())
 	rest = packed.Move(&kept.types.words, rest, in.types.words)
 	rest = packed.Move(&kept.types.ids, rest, in.types.ids)

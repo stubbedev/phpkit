@@ -902,6 +902,7 @@ const (
 	throwsProject  = "throws"
 	reachedProject = "reached"
 	originsProject = "origins"
+	textProject    = "text"
 	calleesProject = "callees"
 	calleesFacade  = `Callees\Facade`
 	calleesTarget  = `Callees\Target`
@@ -955,6 +956,12 @@ func TestReached(t *testing.T) {
 func TestOrigins(t *testing.T) {
 	checkNodes(t, originsProject, func(a *analyzer.Analyzer, _ *codex.Codebase, files []codextest.File) string {
 		return codextest.OriginReport(a, files, codextest.Base)
+	})
+}
+
+func TestText(t *testing.T) {
+	checkNodes(t, textProject, func(a *analyzer.Analyzer, _ *codex.Codebase, files []codextest.File) string {
+		return codextest.TextReport(a, files, codextest.Base)
 	})
 }
 
