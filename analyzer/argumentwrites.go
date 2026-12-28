@@ -70,7 +70,7 @@ func (a *Analyzer) valuesRefused(d declared, args []argument, s *scope) {
 			continue
 		}
 		a.mayThrow(s)
-		a.refine(arg.value, s, proof)
+		a.refineHeld(arg.value, s, proof)
 		if isUnknown(arg.typ) {
 			s.vars.edit(held).by = narrowedByOther
 		}
@@ -114,20 +114,23 @@ func (a *Analyzer) paramNative(d declared, p codex.Param) types.Type {
 	return params[slices.IndexFunc(params, func(q parameter) bool { return q.name == p.Name() })].native
 }
 
-// provenByCoercion leaves an unknown value unknown when the parameter type leaves open what
-// is in it, as a mixed item or member would be reported where nothing is known to be wrong.
+// provenByCoercion only bounds an unknown value when the parameter type leaves open what is
+// in it, as a mixed item or member would be reported where nothing is known to be wrong.
 // Without strict types a string parameter also takes the objects of some builtin classes that
 // no type tells from others. What is not reported for the unknown value is not reported for
 // the values taken of it either.
 func (a *Analyzer) provenByCoercion(native types.Type, builtin bool, held *variable) (refinement, bool) {
+	if isUnknown(held.typ) {
+		if apart := a.kindsRefused(taking{native: native, builtin: builtin, strict: a.strictTypes, unset: held.maybe}); apart.bounds {
+			return a.boundBy(apart, held)
+		}
+	}
 	switch {
 	case isUnknown(native) || a.anyOf(native, isTemplate):
 		return refinement{}, false
-	case isUnknown(held.typ) && a.anyOf(native, a.leavesPartsOpen):
-		return a.withoutArrays(native, held)
 	case !isUnknown(held.typ) && a.check.Contains(native, held.typ):
 		return refinement{}, false
-	case !a.strictTypes && a.anyOf(native, isString) && !a.allOf(held.typ, cannotHoldObject):
+	case a.convertsObjects(native) && !a.allOf(held.typ, cannotHoldObject):
 		return a.withoutArrays(native, held)
 	}
 	taken := a.coercible(native, builtin)
@@ -141,10 +144,77 @@ func (a *Analyzer) provenByCoercion(native types.Type, builtin bool, held *varia
 	return refinement{to: taken, exact: true}, narrowed.Kind() != types.KindNever && !types.Equal(narrowed, held.typ) && !a.aliased(held.name)
 }
 
+func (a *Analyzer) convertsObjects(native types.Type) bool {
+	return !a.strictTypes && a.anyOf(native, isString)
+}
+
 // withoutArrays leaves all of a value but the arrays, which PHP converts to no other type.
 func (a *Analyzer) withoutArrays(native types.Type, held *variable) (refinement, bool) {
 	leavesRest := isUnknown(held.typ) || a.anyOf(held.typ, isArray) && !a.allOf(held.typ, isArray)
 	return refinement{removed: a.arena.MixedArray(types.MaybeEmpty)}, leavesRest && !a.anyOf(native, takesArrays) && !a.aliased(held.name)
+}
+
+// boundBy leaves an unknown value unknown, but for the kinds of values a native type refuses:
+// what it cannot be is known then, and nothing is reported of what it is.
+func (a *Analyzer) boundBy(apart kindsApart, held *variable) (refinement, bool) {
+	proof := refinement{removed: apart.kinds}
+	switch {
+	case held.typ == apart.left:
+		return refinement{}, false
+	case !held.typ.Subtracted().IsNil() && a.refinedType(held.typ, proof) == held.typ:
+		return refinement{}, false
+	}
+	return proof, !a.aliased(held.name)
+}
+
+// taking is a native type that takes a variable, which reads as null where it is unset.
+type taking struct {
+	native                 types.Type
+	builtin, strict, unset bool
+}
+
+// kindsApart are kinds of values that a native type refuses, and what they leave of mixed.
+type kindsApart struct {
+	kinds, left types.Type
+	bounds      bool
+}
+
+// kindsRefused gives the kinds of values that a native type refuses, where they are all it tells
+// of an unknown value.
+func (a *Analyzer) kindsRefused(t taking) kindsApart {
+	if known, ok := a.kindsApart[t]; ok {
+		return known
+	}
+	var apart kindsApart
+	if !isUnknown(t.native) && !a.anyOf(t.native, isTemplate) && !a.convertsObjects(t.native) && a.anyOf(t.native, a.leavesPartsOpen) {
+		kinds := a.kindsBesides(t)
+		apart = kindsApart{kinds: kinds, left: a.check.Subtract(a.arena, a.arena.Mixed(types.MixedAny), kinds, &a.cases), bounds: true}
+	}
+	a.kindsApart[t] = apart
+	return apart
+}
+
+// kindsBesides gives the kinds of values that share none with what a native type takes. No
+// native type but mixed takes a resource.
+func (a *Analyzer) kindsBesides(t taking) types.Type {
+	ar := a.arena
+	mark := len(a.typeBuf)
+	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	a.typeBuf = append(a.typeBuf, ar.Resource(types.AnyResource), ar.Resource(types.ClosedResource))
+	converts := !a.strictTypes && a.anyOf(t.native, coercesScalars)
+	if arrays := ar.MixedArray(types.MaybeEmpty); a.check.Disjoint(t.native, arrays) {
+		a.typeBuf = append(a.typeBuf, arrays)
+	}
+	if a.check.Disjoint(t.native, ar.Object()) {
+		a.typeBuf = append(a.typeBuf, ar.Object())
+	}
+	if !converts && a.check.Disjoint(t.native, ar.Scalar()) {
+		a.typeBuf = append(a.typeBuf, ar.Scalar())
+	}
+	if !t.unset && (!converts || !t.builtin) && !a.anyOf(t.native, isNull) {
+		a.typeBuf = append(a.typeBuf, ar.Null())
+	}
+	return ar.Union(a.typeBuf[mark:]...)
 }
 
 func takesArrays(native types.Type) bool {
@@ -192,22 +262,37 @@ func coercesScalars(native types.Type) bool {
 	return isNumber(native) || isString(native) || native.Kind() == types.KindBool
 }
 
-// calledOnObject narrows a variable of a known type to the objects in it, since a method call
-// throws for the rest before it evaluates the arguments.
+// calledOnObject narrows a variable to the objects in it, since a method call throws for the
+// rest before it evaluates the arguments.
 func (a *Analyzer) calledOnObject(m ast.MethodCall, s *scope) {
 	if m.Nullsafe() || m.Object().Kind() != ast.KindVariable || !a.infersUndeclared() || a.peeking() {
 		return
 	}
 	i := s.find(ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](m.Object())))
-	if i < 0 || isUnknown(a.withoutStandIns(s.vars.at(i).typ)) || a.allOf(s.vars.at(i).typ, isObject) {
+	if i < 0 || a.allOf(s.vars.at(i).typ, isObject) {
 		return
 	}
-	proof := refinement{to: a.arena.Object(), exact: true}
-	if a.refinedType(s.vars.at(i).typ, proof).Kind() == types.KindNever || a.aliased(s.vars.at(i).name) {
+	proof, proven := a.provenByCalling(s.vars.at(i))
+	if !proven {
 		return
 	}
 	a.mayThrow(s)
-	a.refine(m.Object(), s, proof)
+	unknown := isUnknown(s.vars.at(i).typ)
+	a.refineHeld(m.Object(), s, proof)
+	if unknown {
+		s.vars.edit(i).by = narrowedByOther
+	}
+}
+
+func (a *Analyzer) provenByCalling(held *variable) (refinement, bool) {
+	switch {
+	case isUnknown(held.typ):
+		return a.boundBy(a.kindsRefused(taking{native: a.arena.Object(), unset: held.maybe}), held)
+	case isUnknown(a.withoutStandIns(held.typ)):
+		return refinement{}, false
+	}
+	proof := refinement{to: a.arena.Object(), exact: true}
+	return proof, a.refinedType(held.typ, proof).Kind() != types.KindNever && !a.aliased(held.name)
 }
 
 // writesLater tells whether an argument evaluated after the variable may write it.

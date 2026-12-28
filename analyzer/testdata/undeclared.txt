@@ -318,6 +318,178 @@ castobjects.php:20:1 missing-return-type Undeclared\CastObjects\castIterable has
 castobjects.php:25:1 missing-return-type Undeclared\CastObjects\castCallable has no return type
 castobjects.php:30:1 missing-return-type Undeclared\CastObjects\castNumber has no return type
 castobjects.php:35:1 missing-return-type Undeclared\CastObjects\casts has no return type
+certainkinds.php:46 $this->held[$offset] = $value => mixed
+certainkinds.php:70 $object = $x => nonnull~(array|closed-resource|resource|scalar)
+certainkinds.php:71 $isArray = is_array($x) => false
+certainkinds.php:72 $isNull = $x === null => false
+certainkinds.php:73 $isScalar = is_scalar($x) => false
+certainkinds.php:74 $isCallable = is_callable($x) => bool
+certainkinds.php:75 $isCountable = is_countable($x) => bool
+certainkinds.php:76 $isIterable = is_iterable($x) => bool
+certainkinds.php:77 $text = (string) $x => string
+certainkinds.php:79 $same = $x => nonnull~(array|closed-resource|resource|scalar)
+certainkinds.php:85 $negated = !$x => bool
+certainkinds.php:86 $cast = (bool) $x => bool
+certainkinds.php:87 $or = $x ?: null => mixed~(array|closed-resource|resource|scalar)
+certainkinds.php:89 $empty = $x => nonnull~(array|closed-resource|resource|scalar)
+certainkinds.php:90 $stillObject = is_object($x) => true
+certainkinds.php:92 $full = $x => nonnull~(array|closed-resource|resource|scalar)
+certainkinds.php:94 $joined = $x => nonnull~(array|closed-resource|resource|scalar)
+certainkinds.php:101 $object = $x => non-empty-mixed~(array|closed-resource|resource|scalar)
+certainkinds.php:102 $isArray = is_array($x) => false
+certainkinds.php:104 $either = $x => mixed~(non-empty-array|closed-resource|int<min, -1>|int<1, max>|resource|non-falsy-string|true)
+certainkinds.php:112 $either = $x => mixed
+certainkinds.php:118 $either = $x => mixed
+certainkinds.php:124 $item = $x['a'] ?? null => mixed
+certainkinds.php:125 $x['a'] = 1 => 1
+certainkinds.php:126 $written = $x => nonnull~(array|closed-resource|resource|scalar)
+certainkinds.php:127 $isArray = is_array($x) => false
+certainkinds.php:133 $result = $x() => mixed
+certainkinds.php:134 $member = $x->anything => mixed
+certainkinds.php:135 $left = $x => nonnull~(array|closed-resource|resource|scalar)
+certainkinds.php:140 $x = [] => array{}
+certainkinds.php:141 $array = $x => array{}
+certainkinds.php:146 $r = &$x => mixed
+certainkinds.php:147 $r = 'text' => 'text'
+certainkinds.php:148 $r = [] => array{}
+certainkinds.php:149 $array = $x => array{}
+certainkinds.php:150 $isArray = is_array($x) => true
+certainkinds.php:155 $x = [] => array{}
+certainkinds.php:155 $change = function () use (&$x) { $x = []; } => Closure(): void
+certainkinds.php:158 $array = $x => mixed
+certainkinds.php:159 $isArray = is_array($x) => bool
+certainkinds.php:166 $object = $x => nonnull~(array|closed-resource|resource|scalar)
+certainkinds.php:168 $refused = $x => mixed
+certainkinds.php:170 $either = $x => mixed
+certainkinds.php:176 $rows = $x => nonnull~(closed-resource|object|resource|scalar)
+certainkinds.php:177 $isObject = is_object($x) => false
+certainkinds.php:178 $isArray = is_array($x) => true
+certainkinds.php:179 $filled = $x ?: null => mixed~(array{}|closed-resource|object|resource|scalar)
+certainkinds.php:181 $shownKey = $key => mixed
+certainkinds.php:183 $sum = $x + ['b' => 1] => non-empty-array
+certainkinds.php:184 $x[] = 1 => 1
+certainkinds.php:185 $added = $x => nonnull~(closed-resource|object|resource|scalar)
+certainkinds.php:186 $isEmpty = !$x => bool
+certainkinds.php:192 $shownIterable = $iterable => nonnull~(closed-resource|resource|scalar)
+certainkinds.php:193 $iterableNull = $iterable === null => false
+certainkinds.php:195 $shownCallable = $callable => nonnull~(closed-resource|resource)
+certainkinds.php:196 $callableText = is_string($callable) => bool
+certainkinds.php:198 $shownCountable = $countable => nonnull~(array|closed-resource|resource|scalar)
+certainkinds.php:199 $countableArray = is_array($countable) => false
+certainkinds.php:201 $shownNullable = $nullable => mixed~(array|closed-resource|resource|scalar)
+certainkinds.php:202 $nullableArray = is_array($nullable) => false
+certainkinds.php:204 $shownEither = $either => nonnull~(closed-resource|resource|scalar)
+certainkinds.php:205 $eitherText = is_string($either) => false
+certainkinds.php:213 $isObject = is_object($x) => bool
+certainkinds.php:216 $falsy = new \SimpleXMLElement('<a/>') => SimpleXMLElement
+certainkinds.php:217 $magic = new Magic() => Undeclared\CertainKinds\Magic
+certainkinds.php:218 $closure = function () { return 1; } => pure-Closure(): 1
+certainkinds.php:244 $file = fopen('php://memory', 'r') => resource|false
+certainkinds.php:5:1 missing-template-parameter ArrayAccess is generic but its type arguments are not given
+certainkinds.php:7:13 missing-property-type property Undeclared\CertainKinds\Magic::$held has no type
+certainkinds.php:9:5 missing-parameter-type Undeclared\CertainKinds\Magic::__get has parameter $name with no type
+certainkinds.php:9:5 missing-return-type Undeclared\CertainKinds\Magic::__get has no return type
+certainkinds.php:14:5 missing-parameter-type Undeclared\CertainKinds\Magic::__call has parameter $name with no type
+certainkinds.php:14:5 missing-parameter-type Undeclared\CertainKinds\Magic::__call has parameter $arguments with no type
+certainkinds.php:14:5 missing-return-type Undeclared\CertainKinds\Magic::__call has no return type
+certainkinds.php:19:5 missing-return-type Undeclared\CertainKinds\Magic::__invoke has no return type
+certainkinds.php:36:22 mixed-array-access offset mixed accessed on mixed
+certainkinds.php:41:16 mixed-array-access offset mixed accessed on mixed
+certainkinds.php:46:9 mixed-array-access offset mixed accessed on mixed
+certainkinds.php:51:15 mixed-array-access offset mixed accessed on mixed
+certainkinds.php:55:1 missing-iterable-value-type Undeclared\CertainKinds\takesArray has parameter $rows with no value type in iterable type array
+certainkinds.php:55:1 missing-return-type Undeclared\CertainKinds\takesArray has no return type
+certainkinds.php:57:1 missing-iterable-value-type Undeclared\CertainKinds\takesIterable has parameter $rows with no value type in iterable type iterable
+certainkinds.php:57:1 missing-return-type Undeclared\CertainKinds\takesIterable has no return type
+certainkinds.php:59:1 missing-return-type Undeclared\CertainKinds\takesCallable has no return type
+certainkinds.php:61:1 missing-return-type Undeclared\CertainKinds\takesCountable has no return type
+certainkinds.php:63:1 missing-return-type Undeclared\CertainKinds\takesNullable has no return type
+certainkinds.php:65:1 missing-iterable-value-type Undeclared\CertainKinds\takesEither has parameter $counted with no value type in iterable type array
+certainkinds.php:65:1 missing-return-type Undeclared\CertainKinds\takesEither has no return type
+certainkinds.php:67:1 missing-parameter-type Undeclared\CertainKinds\called has parameter $x with no type
+certainkinds.php:67:1 missing-return-type Undeclared\CertainKinds\called has no return type
+certainkinds.php:69:5 mixed-method-call method getName() called on mixed
+certainkinds.php:71:16 impossible-condition is_array($x) is always false
+certainkinds.php:72:15 impossible-condition $x === null is always false
+certainkinds.php:73:17 impossible-condition is_scalar($x) is always false
+certainkinds.php:77:13 mixed-conversion (string) cannot convert mixed
+certainkinds.php:78:5 mixed-method-call method getName() called on mixed
+certainkinds.php:82:1 missing-parameter-type Undeclared\CertainKinds\falsy has parameter $x with no type
+certainkinds.php:82:1 missing-return-type Undeclared\CertainKinds\falsy has no return type
+certainkinds.php:84:5 mixed-method-call method getName() called on mixed
+certainkinds.php:90:24 redundant-condition is_object($x) is always true
+certainkinds.php:97:1 missing-parameter-type Undeclared\CertainKinds\truthyFirst has parameter $x with no type
+certainkinds.php:97:1 missing-return-type Undeclared\CertainKinds\truthyFirst has no return type
+certainkinds.php:100:9 mixed-method-call method getName() called on mixed
+certainkinds.php:102:20 impossible-condition is_array($x) is always false
+certainkinds.php:107:1 missing-parameter-type Undeclared\CertainKinds\oneBranch has parameter $x with no type
+certainkinds.php:107:1 missing-parameter-type Undeclared\CertainKinds\oneBranch has parameter $flag with no type
+certainkinds.php:107:1 missing-return-type Undeclared\CertainKinds\oneBranch has no return type
+certainkinds.php:110:9 mixed-method-call method getName() called on mixed
+certainkinds.php:115:1 missing-parameter-type Undeclared\CertainKinds\nullsafe has parameter $x with no type
+certainkinds.php:115:1 missing-return-type Undeclared\CertainKinds\nullsafe has no return type
+certainkinds.php:117:5 mixed-method-call method getName() called on mixed
+certainkinds.php:121:1 missing-parameter-type Undeclared\CertainKinds\usedAsArray has parameter $x with no type
+certainkinds.php:121:1 missing-return-type Undeclared\CertainKinds\usedAsArray has no return type
+certainkinds.php:123:5 mixed-method-call method getName() called on mixed
+certainkinds.php:124:13 mixed-array-access offset 'a' accessed on mixed
+certainkinds.php:125:5 mixed-array-access offset 'a' accessed on mixed
+certainkinds.php:127:16 impossible-condition is_array($x) is always false
+certainkinds.php:130:1 missing-parameter-type Undeclared\CertainKinds\invoked has parameter $x with no type
+certainkinds.php:130:1 missing-return-type Undeclared\CertainKinds\invoked has no return type
+certainkinds.php:132:5 mixed-method-call method getName() called on mixed
+certainkinds.php:133:15 possibly-invalid-function-call invoking mixed, which might not be callable
+certainkinds.php:134:15 mixed-property-access property $anything accessed on mixed
+certainkinds.php:138:1 missing-parameter-type Undeclared\CertainKinds\replaced has parameter $x with no type
+certainkinds.php:138:1 missing-return-type Undeclared\CertainKinds\replaced has no return type
+certainkinds.php:140:5 mixed-method-call method getName() called on mixed
+certainkinds.php:144:1 missing-parameter-type Undeclared\CertainKinds\referred has parameter $x with no type
+certainkinds.php:144:1 missing-return-type Undeclared\CertainKinds\referred has no return type
+certainkinds.php:147:5 mixed-method-call method getName() called on mixed
+certainkinds.php:150:16 redundant-condition is_array($x) is always true
+certainkinds.php:153:1 missing-parameter-type Undeclared\CertainKinds\captured has parameter $x with no type
+certainkinds.php:153:1 missing-return-type Undeclared\CertainKinds\captured has no return type
+certainkinds.php:156:5 mixed-method-call method getName() called on mixed
+certainkinds.php:162:1 missing-parameter-type Undeclared\CertainKinds\caught has parameter $x with no type
+certainkinds.php:162:1 missing-return-type Undeclared\CertainKinds\caught has no return type
+certainkinds.php:165:9 mixed-method-call method getName() called on mixed
+certainkinds.php:173:1 missing-parameter-type Undeclared\CertainKinds\rows has parameter $x with no type
+certainkinds.php:173:1 missing-return-type Undeclared\CertainKinds\rows has no return type
+certainkinds.php:175:16 invalid-argument argument $rows of Undeclared\CertainKinds\takesArray expects array, mixed given
+certainkinds.php:177:17 impossible-condition is_object($x) is always false
+certainkinds.php:178:16 redundant-condition is_array($x) is always true
+certainkinds.php:180:14 mixed-iterator foreach over mixed, which is not iterable
+certainkinds.php:183:12 invalid-operand + on mixed and array{b: 1}
+certainkinds.php:184:5 mixed-array-access offset [] accessed on mixed
+certainkinds.php:189:1 missing-parameter-type Undeclared\CertainKinds\parameters has parameter $iterable with no type
+certainkinds.php:189:1 missing-parameter-type Undeclared\CertainKinds\parameters has parameter $callable with no type
+certainkinds.php:189:1 missing-parameter-type Undeclared\CertainKinds\parameters has parameter $countable with no type
+certainkinds.php:189:1 missing-parameter-type Undeclared\CertainKinds\parameters has parameter $nullable with no type
+certainkinds.php:189:1 missing-parameter-type Undeclared\CertainKinds\parameters has parameter $either with no type
+certainkinds.php:189:1 missing-return-type Undeclared\CertainKinds\parameters has no return type
+certainkinds.php:191:19 invalid-argument argument $rows of Undeclared\CertainKinds\takesIterable expects iterable, mixed given
+certainkinds.php:193:21 impossible-condition $iterable === null is always false
+certainkinds.php:194:19 invalid-argument argument $call of Undeclared\CertainKinds\takesCallable expects callable, mixed given
+certainkinds.php:197:20 invalid-argument argument $counted of Undeclared\CertainKinds\takesCountable expects Countable, mixed given
+certainkinds.php:199:23 impossible-condition is_array($countable) is always false
+certainkinds.php:200:19 invalid-argument argument $counted of Undeclared\CertainKinds\takesNullable expects Countable|null, mixed given
+certainkinds.php:202:22 impossible-condition is_array($nullable) is always false
+certainkinds.php:203:17 invalid-argument argument $counted of Undeclared\CertainKinds\takesEither expects array|Countable, mixed given
+certainkinds.php:205:19 impossible-condition is_string($either) is always false
+certainkinds.php:208:1 missing-parameter-type Undeclared\CertainKinds\leftOver has parameter $x with no type
+certainkinds.php:208:1 missing-return-type Undeclared\CertainKinds\leftOver has no return type
+certainkinds.php:245:8 possibly-invalid-argument argument $stream of fclose expects resource, resource|false given
+certainkinds.php:175:5 unused-pure-result calling Undeclared\CertainKinds\takesArray on its own has no effect: it is pure and its result is not used
+certainkinds.php:191:5 unused-pure-result calling Undeclared\CertainKinds\takesIterable on its own has no effect: it is pure and its result is not used
+certainkinds.php:194:5 unused-pure-result calling Undeclared\CertainKinds\takesCallable on its own has no effect: it is pure and its result is not used
+certainkinds.php:197:5 unused-pure-result calling Undeclared\CertainKinds\takesCountable on its own has no effect: it is pure and its result is not used
+certainkinds.php:200:5 unused-pure-result calling Undeclared\CertainKinds\takesNullable on its own has no effect: it is pure and its result is not used
+certainkinds.php:203:5 unused-pure-result calling Undeclared\CertainKinds\takesEither on its own has no effect: it is pure and its result is not used
+certainkinds.php:240:1 unused-pure-result calling Undeclared\CertainKinds\parameters on its own has no effect: it is pure and its result is not used
+certainkinds.php:241:1 unused-pure-result calling Undeclared\CertainKinds\parameters on its own has no effect: it is pure and its result is not used
+certainkinds.php:242:1 unused-pure-result calling Undeclared\CertainKinds\parameters on its own has no effect: it is pure and its result is not used
+certainkinds.php:243:1 unused-pure-result calling Undeclared\CertainKinds\leftOver on its own has no effect: it is pure and its result is not used
+certainkinds.php:246:1 unused-pure-result calling Undeclared\CertainKinds\leftOver on its own has no effect: it is pure and its result is not used
 classofvalue.php:8 $class = $value::class => class-string
 classofvalue.php:9 $known = is_string($class) => true
 classofvalue.php:20 $class = $value::class => class-string
@@ -894,7 +1066,7 @@ madearrays.php:18 $x['a']['b'][] = 1 => 1
 madearrays.php:19 $written = $x => mixed~array{}
 madearrays.php:20 $isArray = is_array($x) => bool
 madearrays.php:26 $x['a'] = 1 => 1
-madearrays.php:27 $written = $x => mixed~array{}
+madearrays.php:27 $written = $x => mixed~(array{}|closed-resource|resource|scalar)
 madearrays.php:28 $isArray = is_array($x) => bool
 madearrays.php:34 $x['a'] ??= 1 => nonnull
 madearrays.php:35 $isArray = is_array($x) => bool
@@ -2681,12 +2853,12 @@ takenarguments.php:48 $value = [] => array{}
 takenarguments.php:56 $whole = $value => bool|float|int|numeric-string
 takenarguments.php:64 $shownText = $text => mixed~array
 takenarguments.php:66 $shownFlag = $flag => bool|float|int|string
-takenarguments.php:68 $shownRows = $rows => mixed
+takenarguments.php:68 $shownRows = $rows => nonnull~(closed-resource|object|resource|scalar)
 takenarguments.php:70 $shownEither = $either => bool|float|int|numeric-string|null
 takenarguments.php:72 $shownTaker = $taker => Undeclared\TakenArguments\Taker
 takenarguments.php:74 $shownBuiltin = $builtin => mixed~array
-takenarguments.php:80 $shownObject = $object => mixed~array
-takenarguments.php:82 $shownOpen = $open => mixed~array
+takenarguments.php:80 $shownObject = $object => nonnull~(array|closed-resource|resource|scalar)
+takenarguments.php:82 $shownOpen = $open => nonnull~(array|closed-resource|resource|scalar)
 takenarguments.php:84 $shownDocumented = $documented => mixed
 takenarguments.php:86 $exact = $overridable => mixed
 takenarguments.php:92 $final = $one => bool|float|int|numeric-string
@@ -2702,7 +2874,7 @@ takenarguments.php:120 $text = $assigned => 'text'
 takenarguments.php:121 $stepped .= 'text' => non-falsy-string
 takenarguments.php:122 $joined = $stepped => non-falsy-string
 takenarguments.php:124 $list = $referred => array{}
-takenarguments.php:131 $taken = $value => mixed
+takenarguments.php:131 $taken = $value => nonnull~(closed-resource|object|resource|scalar)
 takenarguments.php:133 $refused = $value => mixed
 takenarguments.php:135 $either = $value => mixed
 takenarguments.php:145 $text = $value => nonnull~array

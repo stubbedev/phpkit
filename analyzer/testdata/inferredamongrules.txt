@@ -105,6 +105,7 @@ agreed:
 - countedobjects.php:17:71 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Countable|null given
 - countedobjects.php:18:65 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array|string given
 - genericsupertypes.php:45:7 invalid-argument argument $b of Agreed\Genericsupertypes\sub expects Agreed\Genericsupertypes\Sub<int>, Agreed\Genericsupertypes\Base given
+- unresolvableparams.php:38:42 invalid-argument argument $array of reset expects array|object, mixed given
 + arraysorobjects.php:4:96 non-existent-property property object::$w does not exist
 + arraysorobjects.php:25:143 non-existent-method method object::zap() does not exist
 + arraysorobjects.php:26:96 impossible-condition class_exists($h) is always false
@@ -160,6 +161,9 @@ agreed:
 implicit:
 - appendedkeys.php:42:168 invalid-argument argument $value of count expects array|Countable, iterable given
 - callablepairs.php:12:14 mixed-conversion interpolation cannot convert mixed
+- callablepairs.php:25:42 invalid-argument argument $replacements of array_replace_recursive expects array, mixed given
+- callablepairs.php:26:32 invalid-argument argument $replacements of array_replace expects array, mixed given
+- callablepairs.php:27:17 invalid-argument argument $arrays of array_merge expects array, mixed given
 - checkedkeys.php:29:47 invalid-argument argument $type of Checkedkeys\show expects Checkedkeys\Nothing, array{}|array{2: 1} given
 - checkedkeys.php:29:72 invalid-argument argument $type of Checkedkeys\show expects Checkedkeys\Nothing, array{2: 1} given
 - closurearrays.php:33:53 invalid-argument argument $type of Closurearrays\show expects Closurearrays\Nothing, 'a' given
@@ -324,6 +328,9 @@ reference:
 - accumulators.php:94:102 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 1|'a'|R given
 - accumulators.php:94:134 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 1|'a'|R given
 - accumulators.php:94:168 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 1|'a'|R given
+- arraykeysof.php:8:81 invalid-argument argument $array of array_keys expects array<mixed>, mixed given
+- arraykeysof.php:9:42 invalid-argument argument $array of array_keys expects array<mixed>, mixed given
+- arraykeysof.php:10:42 invalid-argument argument $array of array_keys expects array<mixed>, mixed given
 - arraypushes.php:39:44 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{mixed} given
 - callableoffsets.php:6:85 mixed-method-call method m() called on mixed
 - callableoffsets.php:6:94 invalid-array-access offset 0 accessed on callable
@@ -339,6 +346,10 @@ reference:
 - callablereturns.php:96:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array|ArrayAccess given
 - castoperands.php:6:47 invalid-operand . on '[' and mixed
 - castoperands.php:6:73 mixed-array-access offset 'b' accessed on mixed
+- checkedkeys.php:16:16 invalid-argument argument $array of array_filter expects array, mixed given
+- checkedkeys.php:17:16 invalid-argument argument $array of array_filter expects array, mixed given
+- checkedkeys.php:18:14 invalid-argument argument $array of array_walk expects array|object, mixed given
+- checkedkeys.php:19:14 invalid-argument argument $array of array_find expects array, mixed given
 - collectedclosures.php:18:47 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int|stdClass given
 - collectedclosures.php:18:104 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int|stdClass given
 - collectedclosures.php:20:13 invalid-argument argument $c of Collectedclosures\E::__construct expects array{f?: callable(stdClass, string): mixed, r?: callable(int, string): bool, c?: int}, array{f: Closure(int|stdClass, string): void, r: Closure(int|stdClass, string): '', c: 1} given
@@ -421,6 +432,10 @@ reference:
 - mixedaccumulators.php:35:63 non-boolean-condition && expects a boolean, mixed given
 - mixedaccumulators.php:36:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (R&mixed)|MixedAccumulators\P|null given
 - mixedaccumulators.php:37:3 mixed-method-call method failed() called on mixed
+- mixedarrays.php:33:37 invalid-argument argument $replacements of array_replace expects array, mixed given
+- mixedarrays.php:36:43 invalid-argument argument $arrays of array_intersect_key expects array, mixed given
+- mixedarrays.php:51:37 invalid-argument argument $values of array_combine expects array, mixed given
+- mixedarrays.php:69:35 invalid-argument argument $rest of array_udiff expects array, mixed given
 - mixedguards.php:9:70 non-existent-property property object::$options does not exist
 - mixedguards.php:9:92 non-existent-property property object::$options does not exist
 - mixedguards.php:10:48 non-existent-property property object::$b does not exist
@@ -431,6 +446,8 @@ reference:
 - mixedguards.php:15:49 non-existent-property property object::$b does not exist
 - mixedguards.php:16:53 mixed-array-access offset 'x' accessed on mixed
 - mixedguards.php:16:72 mixed-array-access offset 'x' accessed on mixed
+- mixedkeys.php:17:41 invalid-argument argument $array of array_map expects array, mixed given
+- mixedkeys.php:27:9 invalid-argument argument $array of usort expects array, mixed given
 - mixedoperands.php:10:43 mixed-array-access offset 0 accessed on mixed
 - mixedoperands.php:10:51 mixed-array-access offset 0 accessed on mixed
 - mixedoperands.php:10:70 mixed-array-access offset 0 accessed on mixed
@@ -647,3 +664,5 @@ psalmstrict:
 - unknownvalues.php:33:16 invalid-operand + on 1 and mixed
 - unknownvalues.php:33:9 invalid-return-statement UnknownValues::steps returns mixed, declared int
 - unknownvalues.php:31:11 mixed-assignment $fo takes a value whose type is unknown
++ joinedreceivers.php:7:74 redundant-condition $l !== null is always true
++ joinedreceivers.php:7:131 impossible-condition is_array($l) is always false
