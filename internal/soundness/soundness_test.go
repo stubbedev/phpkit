@@ -1,5 +1,16 @@
 // Package soundness runs analysed PHP and checks that every value an
 // expression takes lies in the type the analyzer inferred for it.
+//
+// TestGeneratedPrograms does so with programs put together at random from
+// testdata/generated/grammar.txt, the same ones each time. Others come from
+// another seed, in the image of docker/Dockerfile:
+//
+//	go test ./internal/soundness -run TestGeneratedPrograms -seed 7 -programs 250
+//
+// A program with a fault is made smaller until every part that is left is
+// needed for it, and is printed with the fault. One that keeps the analyzer busy
+// for too long is printed whole, since each attempt would take as long. It belongs in the fixtures of
+// the analyzer, so that it is run without its seed as well.
 package soundness
 
 import (

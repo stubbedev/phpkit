@@ -38,6 +38,17 @@ func isDecimalInt(s string) bool {
 type membership struct {
 	t  *testing.T
 	cb session.Declarations
+	// assumes lets values lie outside a type where the analyzer is documented to assume
+	// that they do not: integers that overflow, and strings that become integers as keys.
+	assumes bool
+}
+
+func (m *membership) holdsKey(t types.Type, key value) bool {
+	return m.holds(t, key) || m.assumes && key.kind == intValue && m.holds(t, value{kind: stringValue, text: strconv.FormatInt(key.integer, decimal)})
+}
+
+func (m *membership) overflown(v value) bool {
+	return m.assumes && v.kind == floatValue && math.Abs(v.float) >= math.MaxInt64
 }
 
 func (m *membership) isA(class, ancestor string) bool {
@@ -121,7 +132,7 @@ func (m *membership) inScalar(t types.Type, v value) bool {
 		return v.kind == boolValue && !v.yes
 	case types.KindInt, types.KindIntLit:
 		r := t.Range()
-		return v.kind == intValue && (!r.HasMin || v.integer >= r.Min) && (!r.HasMax || v.integer <= r.Max)
+		return m.overflown(v) || v.kind == intValue && (!r.HasMin || v.integer >= r.Min) && (!r.HasMax || v.integer <= r.Max)
 	case types.KindFloat:
 		r, bounded := t.FloatRange()
 		return v.kind == floatValue && (!bounded || v.float >= r.Min && v.float <= r.Max)
@@ -226,7 +237,7 @@ func (m *membership) inArray(t types.Type, v value) bool {
 		return false
 	}
 	for i := range v.keys {
-		if t.Kind() != types.KindList && !m.holds(t.Key(), v.keys[i]) || !m.holds(t.Value(), v.values[i]) {
+		if t.Kind() != types.KindList && !m.holdsKey(t.Key(), v.keys[i]) || !m.holds(t.Value(), v.values[i]) {
 			return false
 		}
 	}
@@ -241,7 +252,7 @@ func (m *membership) inShape(t types.Type, v value) bool {
 	for item := range t.Elems() {
 		found := false
 		for i, k := range v.keys {
-			if !m.holds(item.Key(), k) {
+			if !m.holdsKey(item.Key(), k) {
 				continue
 			}
 			if t.KeyOrderKnown() && i < last || !m.holds(item.Value(), v.values[i]) {
@@ -254,7 +265,7 @@ func (m *membership) inShape(t types.Type, v value) bool {
 		}
 	}
 	for i := range v.keys {
-		if !known[i] && (!t.Unsealed() || !m.holds(t.Key(), v.keys[i]) || !m.holds(t.Value(), v.values[i])) {
+		if !known[i] && (!t.Unsealed() || !m.holdsKey(t.Key(), v.keys[i]) || !m.holds(t.Value(), v.values[i])) {
 			return false
 		}
 	}
