@@ -1112,6 +1112,10 @@ objectaliaswrites.php:126:13 impossible-condition $this->items === [] is always 
 objectoffsets.php:7:5 invalid-array-access offset 0 accessed on object
 objectoffsets.php:12:12 invalid-array-access offset 'key' accessed on object
 objectoffsets.php:18:12 invalid-array-access offset 1 accessed on array<int, int>|object
+objectproperties.php:34:10 redundant-condition is_object($h->policy) is always true
+objectproperties.php:41:10 redundant-condition is_object($h->self()->policy) is always true
+objectproperties.php:49:9 redundant-condition is_object($h->policy) is always true
+objectproperties.php:52:9 impossible-condition !is_object($h->policy) is always false
 objectshapevalues.php:12:5 missing-iterable-value-type ObjectShapeValues\Holder::take has parameter $quoted with no value type in iterable type array
 objectshapevalues.php:12:5 missing-iterable-value-type ObjectShapeValues\Holder::take has parameter $bare with no value type in iterable type array
 offsetkeys.php:5:36 undefined-array-index offset '' does not exist on array<non-empty-string, int>

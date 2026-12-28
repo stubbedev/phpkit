@@ -220,15 +220,13 @@ func (a *Analyzer) checked(e ast.Expr) bool {
 		return false
 	}
 	_, _, member := a.membershipCall(e)
-	return member || call.asserts && !testsProperty(e)
+	return member || call.asserts && !testsChain(e)
 }
 
-func testsProperty(call ast.Expr) bool {
+func testsChain(call ast.Expr) bool {
 	args := callSiteOf(call).args.Args()
-	return args.Len() > 0 && decidedAround(assigned(args.At(0).Value()))
+	return args.Len() > 0 && shortCircuits(assigned(args.At(0).Value()))
 }
-
-func decidedAround(tested ast.Expr) bool { return isPropertyFetch(tested) || shortCircuits(tested) }
 
 func settled(t types.Type) bool {
 	if t.IsNil() {
@@ -914,8 +912,8 @@ func (a *Analyzer) callTruth(e ast.Expr, mark int, s *scope) types.Truth {
 			truth = types.MaybeTruthy
 			continue
 		}
-		if d, ok := ast.As[ast.ArrayDimFetch](target.arg); ok && !call.held {
-			_, call.held = a.pathType(d.Expr(), s)
+		if tested := target.arg; !call.held && (tested.Kind() == ast.KindArrayDimFetch || isPropertyFetch(tested)) {
+			_, call.held = a.pathType(tested, s)
 			a.asserting.put(e.ID(), call)
 		}
 		tested := a.evaluated(target.arg, mark)
