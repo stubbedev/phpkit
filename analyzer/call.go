@@ -3416,7 +3416,7 @@ func (a *Analyzer) targetPropertyType(target ast.Expr, s *scope) types.Type {
 		if !ok {
 			return types.Type{}
 		}
-		object := a.expr(p.Object(), s)
+		object := a.quietlyApart(p.Object(), s).typ
 		if object.Kind() != types.KindNamed {
 			return types.Type{}
 		}

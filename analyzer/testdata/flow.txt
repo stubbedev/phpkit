@@ -35,6 +35,7 @@ app.php:252:14 redundant-condition $node ? 'object' : 'none' is always true
 app.php:258:9 impossible-condition false is always false
 app.php:266:14 impossible-condition false is always false
 app.php:280:20 match-not-exhaustive match on $suit does not handle Flow\Suit::Clubs
+app.php:285:23 redundant-condition Suit::Spades is always true
 app.php:288:23 match-not-exhaustive match on $number does not handle int<min, 0>|int<3, max>
 app.php:280:13 missing-throws-docblock Flow\matches can throw UnhandledMatchError, which it does not declare
 app.php:288:16 missing-throws-docblock Flow\matches can throw UnhandledMatchError, which it does not declare

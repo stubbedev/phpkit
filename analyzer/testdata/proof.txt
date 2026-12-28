@@ -1358,6 +1358,20 @@ lookedatproperties.php:27:34 spent-value $this->g is left holding a generator th
 lookedatproperties.php:35:34 spent-value $this->g is left holding a generator that may have been iterated, and whatever reads it next cannot use that
 lookedatproperties.php:40:95 missing-throws-docblock LookedAtProperties\drainedThere can throw Exception, which it does not declare
 lookedatproperties.php:41:96 missing-throws-docblock LookedAtProperties\drainedOwn can throw Exception, which it does not declare
+matchedafter.php:7:22 match-not-exhaustive match on $grade does not handle string
+matchedafter.php:12:12 redundant-condition $points > 1 is always true
+matchedafter.php:12:27 impossible-condition $grade === 'c' is always false
+matchedafter.php:12:12 impossible-condition $points > 1 && $grade === 'c' is always false
+matchedafter.php:5:1 too-wide-bool App\MatchedAfter\letter is never true, so its type can be changed to false
+matchedafter.php:7:15 missing-throws-docblock App\MatchedAfter\letter can throw UnhandledMatchError, which it does not declare
+matchedafter.php:23:12 impossible-condition $number === 3 is always false
+matchedafter.php:16:1 too-wide-bool App\MatchedAfter\documented is never true, so its type can be changed to false
+matchedafter.php:18:5 missing-throws-docblock App\MatchedAfter\documented can throw UnhandledMatchError, which it does not declare
+matchedafter.php:40:22 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+matchedafter.php:47:28 match-not-exhaustive match on $type does not handle int<min, 0>|int<3, max>
+matchedafter.php:47:21 missing-throws-docblock App\MatchedAfter\Written::property can throw UnhandledMatchError, which it does not declare
+matchedafter.php:55:28 match-not-exhaustive match on $type does not handle int<min, 0>|int<3, max>
+matchedafter.php:55:21 missing-throws-docblock App\MatchedAfter\Written::item can throw UnhandledMatchError, which it does not declare
 methodguards.php:36:9 non-existent-method method MethodGuards\Service::prepare() does not exist
 methodguards.php:42:13 non-existent-method method MethodGuards\Service::finish() does not exist
 mongoencryption.php:9:71 missing-throws-docblock MongoEncryption\providers can throw MongoDB\Driver\Exception\UnexpectedValueException, which it does not declare

@@ -337,7 +337,7 @@ func (a *Analyzer) fetchedProperty(e ast.Expr, s *scope) (fetchedProperty, bool)
 		fetch := ast.Narrow[ast.PropertyFetch](e)
 		p.object = fetch.Object()
 		written, named := codex.PropertyName(fetch, a.src.Text)
-		p.receiver = a.expr(p.object, s)
+		p.receiver = a.quietlyApart(p.object, s).typ
 		if !named || p.receiver.NumAtoms() != 1 || p.receiver.Kind() != types.KindNamed {
 			return p, false
 		}

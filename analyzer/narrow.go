@@ -697,7 +697,7 @@ func (a *Analyzer) fallbackType(c ast.Binary, s *scope) types.Type {
 func throughCall(e ast.Expr) bool {
 	for ; !e.IsNil(); e = inner(e) {
 		switch e.Kind() {
-		case ast.KindCall, ast.KindMethodCall, ast.KindStaticCall:
+		case ast.KindCall, ast.KindMethodCall, ast.KindStaticCall, ast.KindMatch:
 			return true
 		}
 	}

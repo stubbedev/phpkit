@@ -153,7 +153,7 @@ func (a *Analyzer) accessedProperty(e ast.Expr, s *scope) (fetchedProperty, bool
 
 func (a *Analyzer) settledType(e ast.Expr, s *scope) types.Type {
 	defer a.unrecorded()()
-	return a.expr(e, s)
+	return a.quietlyApart(e, s).typ
 }
 
 func (a *Analyzer) holdsValue(e ast.Expr, s *scope) bool {

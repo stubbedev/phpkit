@@ -230,7 +230,7 @@ func (a *Analyzer) after(e ast.Expr, t types.Type) valued {
 func (a *Analyzer) accessed(object ast.Expr, x access, s *scope) valued {
 	a.quiet++
 	defer func() { a.quiet-- }()
-	on := a.evaluate(object, s)
+	on := a.quietlyApart(object, s)
 	outer := a.enterSources()
 	t := a.orMixed(a.onObjects(on.typ, false, object.Span(), x, s))
 	a.leaveSources(outer)

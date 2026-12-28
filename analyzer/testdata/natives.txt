@@ -120,21 +120,25 @@ documentedarms.php:55:5 $m = match ($kind) {
         'b' => 2,
     } => 1|2, natively 1|2|3
 documentedarms.php:60:10 $m => 1|2, natively 1|2|3
-documentedarms.php:62:19 $kind => 'a'|'b', natively mixed
-documentedarms.php:62:9 is_string($kind) => true, natively bool
-documentedarms.php:67:13 $kind => 'a'|'b', natively mixed
+documentedarms.php:62:19 $kind => 'a'|'b', natively 'a'|'b'|'c'
+documentedarms.php:61:10 match (true) {
+        is_string($kind) => 'text',
+        default => 'other',
+    } => 'other'|'text', natively 'text'
+documentedarms.php:61:5 $t = match (true) {
+        is_string($kind) => 'text',
+        default => 'other',
+    } => 'other'|'text', natively 'text'
+documentedarms.php:65:10 $t => 'other'|'text', natively 'text'
+documentedarms.php:67:13 $kind => 'a'|'b', natively 'a'|'b'|'c'
 documentedarms.php:75:10 $s => 1|2, natively 0|1|2
-documentedarms.php:77:12 $kind => 'a'|'b', natively mixed
-documentedarms.php:77:12 $kind === 5 => false, natively bool
-documentedarms.php:80:10 $w => 0, natively mixed
+documentedarms.php:77:12 $kind => 'a'|'b', natively 'a'|'b'|'c'
 documentedarms.php:9:9 on PHPDoc: impossible-condition $id === 1 is always false
 documentedarms.php:15:9 on PHPDoc: redundant-condition is_string($id) is always true
 documentedarms.php:23:5 on PHPDoc: redundant-condition is_string($id) is always true
 documentedarms.php:26:18 on PHPDoc: redundant-condition is_string($id) is always true
 documentedarms.php:45:10 on PHPDoc: redundant-condition is_string($id) is always true
 documentedarms.php:57:9 on PHPDoc: impossible-condition 'c' is always false
-documentedarms.php:62:9 on PHPDoc: redundant-condition is_string($kind) is always true
-documentedarms.php:77:12 on PHPDoc: impossible-condition $kind === 5 is always false
 flow.php:9:14 $i => int<1, max>, natively int
 flow.php:9:3 $this->n = $i => int<1, max>, natively int
 flow.php:9:27 $this->n => int<1, max>, natively int
@@ -326,21 +330,16 @@ matched.php:47:5 $d = match ($maybe) {
     } => int<0, max>, natively int
 matched.php:51:10 $d => int<0, max>, natively int
 matched.php:52:17 $number => int<1, 9>, natively int
-matched.php:54:20 $key => 'a'|'b', natively string
-matched.php:52:10 match ($number) {
-        1, 2 => 'low',
-        default => $key,
-    } => 'a'|'b'|'low', natively string
-matched.php:52:5 $e = match ($number) {
-        1, 2 => 'low',
-        default => $key,
-    } => 'a'|'b'|'low', natively string
-matched.php:56:10 $e => 'a'|'b'|'low', natively string
-matched.php:57:17 $key => 'a'|'b', natively string
+matched.php:57:10 match ($key) {
+        'a', 'b' => 1,
+        default => 'other',
+    } => 1|'other', natively 1
+matched.php:57:5 $f = match ($key) {
+        'a', 'b' => 1,
+        default => 'other',
+    } => 1|'other', natively 1
+matched.php:61:10 $f => 1|'other', natively 1
 matched.php:67:5 $h->names => list<string>, natively array
-matched.php:67:5 $h->names['k'] => 'a'|'b', natively string
-matched.php:67:22 $key => 'a'|'b', natively string
-matched.php:67:5 $h->names['k'] = $key => 'a'|'b', natively string
 matched.php:68:10 $h->names => non-empty-array<'k'|int<0, max>, string>, natively non-empty-array
 matched.php:69:5 $h->names => list<string>, natively array
 matched.php:69:17 $list => list<string>, natively array
@@ -360,12 +359,7 @@ matched.php:84:5 $n = $number => int<1, 9>, natively int
 matched.php:85:7 $n => int<1, 9>, natively int
 matched.php:85:5 ++$n => int<2, 10>, natively int
 matched.php:86:10 $n => int<2, 10>, natively int
-matched.php:87:12 $key => 'a'|'b', natively string
-matched.php:87:10 "x$key" => 'xa'|'xb', natively non-falsy-string
-matched.php:87:5 $s = "x$key" => 'xa'|'xb', natively non-falsy-string
-matched.php:88:10 $s => 'xa'|'xb', natively non-falsy-string
 matched.php:19:28 on PHPDoc: impossible-condition $given === '' is always false
-matched.php:58:14 on PHPDoc: redundant-condition 'b' is always true
 nullsafe.php:6:8 $x => NativeNullsafe\A, natively mixed
 nullsafe.php:6:8 $x?->b => NativeNullsafe\A, natively mixed
 nullsafe.php:6:8 $x?->b->a => NativeNullsafe\A, natively mixed

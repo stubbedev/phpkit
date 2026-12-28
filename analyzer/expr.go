@@ -210,12 +210,8 @@ func (a *Analyzer) nullable(receiver ast.Expr, s *scope) bool {
 		return false
 	}
 	mark := len(a.flow.evaluated)
-	a.quiet++
-	defer func() {
-		a.quiet--
-		a.flow.evaluated = a.flow.evaluated[:mark]
-	}()
-	return a.anyOf(a.expr(receiver, s), isNull)
+	defer func() { a.flow.evaluated = a.flow.evaluated[:mark] }()
+	return a.anyOf(a.quietlyApart(receiver, s).typ, isNull)
 }
 
 func (a *Analyzer) magicConst(c ast.MagicConst) types.Type {

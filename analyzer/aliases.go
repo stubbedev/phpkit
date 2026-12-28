@@ -384,7 +384,7 @@ func (a *Analyzer) writtenOn(p ast.PropertyFetch, s *scope) aliasWrite {
 // holds tells of and that may be the written one. Root is where the name that a path starts
 // with ends.
 func (a *Analyzer) reachedByWrite(w aliasWrite, s *scope, holds func(holder string) bool) (reached func(path string, root int) bool, written []aliasedObject) {
-	object := a.quietly(w.object, s).typ
+	object := a.quietlyApart(w.object, s).typ
 	if key, ok := a.stateKey(w.object); ok {
 		written = s.pushAliasesOf(key)
 	}
