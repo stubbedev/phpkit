@@ -1909,47 +1909,53 @@ statics.php:393 $items = [] => array{}
 statics.php:403 $items[0] = 1 => 1
 statics.php:404 $GLOBALS['lent'] = &$items[0] => 1
 statics.php:410 $got = $items[0] ?? null => mixed
-statics.php:419 $got = $n => __benevolent<float|int|(literal-string&lowercase-string&non-falsy-string)>
-statics.php:420 $left = $items => array{a?: int, b: int}
-statics.php:424 $n = 'x' => 'x'
-statics.php:427 $n = 1.5 => 1.5
-statics.php:437 $before = $calls => int<0, max>
-statics.php:439 $made ??= new \ArrayObject() => ArrayObject<never, never>
-statics.php:441 $first = $made => ArrayObject<never, never>
-statics.php:446 $kept = $made => ArrayObject<never, never>
-statics.php:453 $got = $n => __benevolent<array{}|int|LogicException|(literal-string&lowercase-string&non-falsy-string)|null>
-statics.php:455 $n = 'x' => 'x'
-statics.php:457 $n = null => null
-statics.php:459 $caught = $n => LogicException
-statics.php:462 $n = [] => array{}
-statics.php:471 $got = $n => __benevolent<float|int|(literal-string&lowercase-string&non-falsy-string)>
-statics.php:473 $n = $n === 0 ? 'x' : 0 => 0|'x'
-statics.php:477 $n = 1.5 => 1.5
-statics.php:487 $got = $n => mixed
-statics.php:488 $n = $value => mixed
-statics.php:500 $got = $values => list
-statics.php:501 $values[] = $value => T
-statics.php:516 $got = $n => mixed
-statics.php:517 $n = $this->made() => mixed
-statics.php:524 $got = $n => __benevolent<Undeclared\Statics\Base|null>
-statics.php:525 $n = new static() => static(Undeclared\Statics\Base)
-statics.php:532 $got = $n => __benevolent<class-string<Undeclared\Statics\Base>|int>
-statics.php:533 $n = $this::class => class-string<$this(Undeclared\Statics\Base)>
-statics.php:558 $derived = new Derived() => Undeclared\Statics\Derived
-statics.php:559 $base = new Base() => Undeclared\Statics\Base
-statics.php:561 $first = $base->shared() => mixed
-statics.php:562 $second = $base->shared() => mixed
-statics.php:564 $late = Base::sharedLate() => __benevolent<Undeclared\Statics\Base|null>
-statics.php:565 $later = Derived::sharedLate() => __benevolent<Undeclared\Statics\Base|null>
-statics.php:567 $own = $base->callsOwn() => __benevolent<class-string<Undeclared\Statics\Base>|int>
-statics.php:575 $got = $n => __benevolent<Undeclared\Statics\First::class|Undeclared\Statics\Second::class|int>
-statics.php:576 $n = self::class => Undeclared\Statics\First::class|Undeclared\Statics\Second::class
-statics.php:594 $first = (new First())->remembered() => __benevolent<Undeclared\Statics\First::class|int>
-statics.php:595 $second = (new Second())->remembered() => __benevolent<Undeclared\Statics\Second::class|int>
-statics.php:603 $got = $n => mixed
-statics.php:604 $kept = $unwritten => int
-statics.php:605 $n = 'x' => 'x'
-statics.php:600 $count = function () {
+statics.php:418 $old = $last => mixed
+statics.php:419 $last = $v => mixed
+statics.php:425 $first = last(1) => mixed
+statics.php:426 $second = last('x') => mixed
+statics.php:427 $third = last([1]) => mixed
+statics.php:428 $fourth = last(1) => mixed
+statics.php:435 $got = $n => __benevolent<float|int|(literal-string&lowercase-string&non-falsy-string)>
+statics.php:436 $left = $items => array{a?: int, b: int}
+statics.php:440 $n = 'x' => 'x'
+statics.php:443 $n = 1.5 => 1.5
+statics.php:453 $before = $calls => int<0, max>
+statics.php:455 $made ??= new \ArrayObject() => ArrayObject<never, never>
+statics.php:457 $first = $made => ArrayObject<never, never>
+statics.php:462 $kept = $made => ArrayObject<never, never>
+statics.php:469 $got = $n => __benevolent<array{}|int|LogicException|(literal-string&lowercase-string&non-falsy-string)|null>
+statics.php:471 $n = 'x' => 'x'
+statics.php:473 $n = null => null
+statics.php:475 $caught = $n => LogicException
+statics.php:478 $n = [] => array{}
+statics.php:487 $got = $n => __benevolent<float|int|(literal-string&lowercase-string&non-falsy-string)>
+statics.php:489 $n = $n === 0 ? 'x' : 0 => 0|'x'
+statics.php:493 $n = 1.5 => 1.5
+statics.php:503 $got = $n => mixed
+statics.php:504 $n = $value => mixed
+statics.php:516 $got = $values => list
+statics.php:517 $values[] = $value => T
+statics.php:532 $got = $n => mixed
+statics.php:533 $n = $this->made() => mixed
+statics.php:540 $got = $n => __benevolent<Undeclared\Statics\Base|null>
+statics.php:541 $n = new static() => static(Undeclared\Statics\Base)
+statics.php:548 $got = $n => __benevolent<class-string<Undeclared\Statics\Base>|int>
+statics.php:549 $n = $this::class => class-string<$this(Undeclared\Statics\Base)>
+statics.php:574 $derived = new Derived() => Undeclared\Statics\Derived
+statics.php:575 $base = new Base() => Undeclared\Statics\Base
+statics.php:577 $first = $base->shared() => mixed
+statics.php:578 $second = $base->shared() => mixed
+statics.php:580 $late = Base::sharedLate() => __benevolent<Undeclared\Statics\Base|null>
+statics.php:581 $later = Derived::sharedLate() => __benevolent<Undeclared\Statics\Base|null>
+statics.php:583 $own = $base->callsOwn() => __benevolent<class-string<Undeclared\Statics\Base>|int>
+statics.php:591 $got = $n => __benevolent<Undeclared\Statics\First::class|Undeclared\Statics\Second::class|int>
+statics.php:592 $n = self::class => Undeclared\Statics\First::class|Undeclared\Statics\Second::class
+statics.php:610 $first = (new First())->remembered() => __benevolent<Undeclared\Statics\First::class|int>
+statics.php:611 $second = (new Second())->remembered() => __benevolent<Undeclared\Statics\Second::class|int>
+statics.php:619 $got = $n => mixed
+statics.php:620 $kept = $unwritten => int
+statics.php:621 $n = 'x' => 'x'
+statics.php:616 $count = function () {
         static $n = 0;
         static $unwritten = 5;
         $got = $n;
@@ -1957,10 +1963,10 @@ statics.php:600 $count = function () {
         $n = 'x';
         return $got;
     } => Closure(): mixed
-statics.php:617 $got = $rows => mixed
-statics.php:618 [&$first] = $rows => mixed
-statics.php:619 $first = 'x' => 'x'
-statics.php:614 $count = function () {
+statics.php:633 $got = $rows => mixed
+statics.php:634 [&$first] = $rows => mixed
+statics.php:635 $first = 'x' => 'x'
+statics.php:630 $count = function () {
         static $rows = [1];
         static $debug = false;
         $got = $rows;
@@ -1971,8 +1977,8 @@ statics.php:614 $count = function () {
         }
         return $got;
     } => Closure(): mixed
-statics.php:632 $got = $n => mixed
-statics.php:639 $value = 'x' => 'x'
+statics.php:648 $got = $n => mixed
+statics.php:655 $value = 'x' => 'x'
 statics.php:5:1 missing-return-type Undeclared\Statics\thrown has no return type
 statics.php:16:1 missing-return-type Undeclared\Statics\mayThrow has no return type
 statics.php:33:1 missing-return-type Undeclared\Statics\callsMayThrow has no return type
@@ -2033,29 +2039,32 @@ statics.php:401:1 missing-iterable-value-type Undeclared\Statics\lendItem has pa
 statics.php:407:1 missing-return-type Undeclared\Statics\lentByCallee has no return type
 statics.php:410:12 mixed-array-access offset 0 accessed on mixed
 statics.php:411:14 invalid-argument argument $items of Undeclared\Statics\lendItem expects array, mixed given
-statics.php:415:1 missing-return-type Undeclared\Statics\removed has no return type
-statics.php:431:1 missing-return-type Undeclared\Statics\counted has no return type
-statics.php:450:1 missing-return-type Undeclared\Statics\handled has no return type
-statics.php:468:1 missing-return-type Undeclared\Statics\ended has no return type
-statics.php:484:1 missing-parameter-type Undeclared\Statics\givenAnything has parameter $value with no type
-statics.php:484:1 missing-return-type Undeclared\Statics\givenAnything has no return type
-statics.php:505:1 missing-return-type Undeclared\Statics\callsTemplated has no return type
-statics.php:513:5 missing-return-type Undeclared\Statics\Base::shared has no return type
-statics.php:521:5 missing-return-type Undeclared\Statics\Base::sharedLate has no return type
-statics.php:529:5 missing-return-type Undeclared\Statics\Base::own has no return type
-statics.php:537:5 missing-return-type Undeclared\Statics\Base::callsOwn has no return type
-statics.php:542:5 missing-return-type Undeclared\Statics\Base::made has no return type
-statics.php:525:14 unsafe-new-static new static() in Undeclared\Statics\Base is unsafe: a subclass can change the constructor
-statics.php:550:5 missing-return-type Undeclared\Statics\Derived::made has no return type
-statics.php:556:1 missing-return-type Undeclared\Statics\callsInherited has no return type
-statics.php:572:5 missing-return-type Undeclared\Statics\First::remembered has no return type
-statics.php:572:5 missing-return-type Undeclared\Statics\Second::remembered has no return type
-statics.php:591:1 missing-return-type Undeclared\Statics\callsRemembered has no return type
-statics.php:598:1 missing-return-type Undeclared\Statics\inClosure has no return type
-statics.php:612:1 missing-return-type Undeclared\Statics\destructuredInClosure has no return type
-statics.php:618:9 invalid-destructuring destructuring mixed, which might be no array
-statics.php:629:1 missing-return-type Undeclared\Statics\generated has no return type
-statics.php:636:1 missing-return-type Undeclared\Statics\callsGenerated has no return type
+statics.php:415:1 missing-parameter-type Undeclared\Statics\last has parameter $v with no type
+statics.php:415:1 missing-return-type Undeclared\Statics\last has no return type
+statics.php:423:1 missing-return-type Undeclared\Statics\callsLast has no return type
+statics.php:431:1 missing-return-type Undeclared\Statics\removed has no return type
+statics.php:447:1 missing-return-type Undeclared\Statics\counted has no return type
+statics.php:466:1 missing-return-type Undeclared\Statics\handled has no return type
+statics.php:484:1 missing-return-type Undeclared\Statics\ended has no return type
+statics.php:500:1 missing-parameter-type Undeclared\Statics\givenAnything has parameter $value with no type
+statics.php:500:1 missing-return-type Undeclared\Statics\givenAnything has no return type
+statics.php:521:1 missing-return-type Undeclared\Statics\callsTemplated has no return type
+statics.php:529:5 missing-return-type Undeclared\Statics\Base::shared has no return type
+statics.php:537:5 missing-return-type Undeclared\Statics\Base::sharedLate has no return type
+statics.php:545:5 missing-return-type Undeclared\Statics\Base::own has no return type
+statics.php:553:5 missing-return-type Undeclared\Statics\Base::callsOwn has no return type
+statics.php:558:5 missing-return-type Undeclared\Statics\Base::made has no return type
+statics.php:541:14 unsafe-new-static new static() in Undeclared\Statics\Base is unsafe: a subclass can change the constructor
+statics.php:566:5 missing-return-type Undeclared\Statics\Derived::made has no return type
+statics.php:572:1 missing-return-type Undeclared\Statics\callsInherited has no return type
+statics.php:588:5 missing-return-type Undeclared\Statics\First::remembered has no return type
+statics.php:588:5 missing-return-type Undeclared\Statics\Second::remembered has no return type
+statics.php:607:1 missing-return-type Undeclared\Statics\callsRemembered has no return type
+statics.php:614:1 missing-return-type Undeclared\Statics\inClosure has no return type
+statics.php:628:1 missing-return-type Undeclared\Statics\destructuredInClosure has no return type
+statics.php:634:9 invalid-destructuring destructuring mixed, which might be no array
+statics.php:645:1 missing-return-type Undeclared\Statics\generated has no return type
+statics.php:652:1 missing-return-type Undeclared\Statics\callsGenerated has no return type
 takenarguments.php:48 $value = [] => array{}
 takenarguments.php:56 $whole = $value => bool|float|int|numeric-string
 takenarguments.php:64 $shownText = $text => mixed~array

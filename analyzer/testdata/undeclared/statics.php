@@ -412,6 +412,22 @@ function lentByCallee()
     return $got;
 }
 
+function last($v)
+{
+    static $last;
+    $old = $last;
+    $last = $v;
+    return $old;
+}
+
+function callsLast()
+{
+    $first = last(1);
+    $second = last('x');
+    $third = last([1]);
+    $fourth = last(1);
+}
+
 function removed(int $k)
 {
     static $n = 0;
