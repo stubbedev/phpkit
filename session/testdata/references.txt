@@ -1,0 +1,151 @@
+class { App\Named}
+	Box.php:5:7 declares Named
+	Box.php:19:9 names Named
+property {App\Named label}
+	Box.php:7:23 declares label
+	Box.php:11:16 names label
+	Box.php:48:23 names label
+	Box.php:71:23 names label
+method {App\Named rename}
+	Box.php:9:21 declares rename
+class { App\Box}
+	Box.php:17:7 declares Box
+	Box.php:23:16 names Box
+	Box.php:24:63 names Box
+	Box.php:62:27 names Box
+	functions.php:5:9 names Box
+	functions.php:29:16 implies Carton
+	functions.php:31:38 implies Carton
+	functions.php:34:28 names Box
+	functions.php:42:83 may name 'App\Box'
+	functions.php:47:40 names Box
+	functions.php:47:78 names Box
+property {App\Box made}
+	Box.php:21:24 declares made
+	Box.php:26:16 names made
+	functions.php:31:47 names made
+method {App\Box __construct}
+	Box.php:24:21 declares __construct
+	functions.php:29:12 implies new Carton(width: 3)
+	functions.php:34:19 implies new \App\Box(1)
+	functions.php:47:36 implies new Box(1)
+	functions.php:47:74 implies new Box(2)
+property {App\Box width}
+	Box.php:24:48 declares width
+	Box.php:27:14 names width
+	Box.php:28:14 names width
+	Box.php:30:36 names width
+	Box.php:31:21 names width
+	Box.php:37:50 names width
+	Box.php:43:23 names width
+	Box.php:43:38 names width
+	functions.php:29:23 names width
+property {App\Box inner}
+	Box.php:24:68 declares inner
+	functions.php:31:22 names inner
+	functions.php:34:11 names inner
+method {App\Box area}
+	Box.php:41:21 declares area
+	Box.php:53:23 names area
+	Box.php:64:21 declares area
+	Box.php:66:24 names area
+	Shape.php:9:21 declares area
+	functions.php:15:25 names area
+	functions.php:27:11 may name area
+	functions.php:31:30 names area
+	functions.php:36:14 names area
+	functions.php:38:5 implies $box->$name()
+	functions.php:39:13 names area
+	functions.php:40:51 names Area
+	functions.php:40:66 names area
+method {App\Box __toString}
+	Box.php:46:21 declares __toString
+	functions.php:31:5 implies echo $box, $box->inner?->area(), Carton::$made, Size::Small->value;
+method {App\Box secret}
+	Box.php:51:22 declares secret
+	Box.php:58:23 names secret
+method {App\Box told}
+	Box.php:56:21 declares told
+class { App\Crate}
+	Box.php:62:13 declares Crate
+	functions.php:6:10 names Crate
+	functions.php:22:17 names Crate
+	functions.php:40:24 names Crate
+	functions.php:40:34 names Crate
+method {App\Crate area}
+	Box.php:41:21 declares area
+	Box.php:53:23 names area
+	Box.php:64:21 declares area
+	Box.php:66:24 names area
+	Shape.php:9:21 declares area
+	functions.php:15:25 names area
+	functions.php:27:11 may name area
+	functions.php:31:30 names area
+	functions.php:36:14 names area
+	functions.php:38:5 implies $box->$name()
+	functions.php:39:13 names area
+	functions.php:40:51 names Area
+	functions.php:40:66 names area
+method {App\Crate secret}
+	Box.php:69:22 declares secret
+	Box.php:76:23 names secret
+method {App\Crate whispers}
+	Box.php:74:21 declares whispers
+class { App\Room}
+	Box.php:80:13 declares Room
+	functions.php:35:37 names Room
+	functions.php:42:23 names Room
+method {App\Room area}
+	Box.php:82:21 declares area
+	functions.php:27:11 may name area
+	functions.php:36:14 names area
+class { App\Size}
+	Box.php:88:6 declares Size
+	functions.php:6:17 names Size
+	functions.php:31:53 names Size
+	functions.php:47:90 names Size
+class constant {App\Size Small}
+	Box.php:90:10 declares Small
+	Box.php:93:27 names Small
+	functions.php:31:59 names Small
+class constant {App\Size Large}
+	Box.php:91:10 declares Large
+class constant {App\Size DEFAULT}
+	Box.php:93:11 declares DEFAULT
+	functions.php:47:96 names DEFAULT
+class { App\Shape}
+	Box.php:17:22 names Shape
+	Shape.php:5:11 declares Shape
+	functions.php:11:16 names Shape
+class constant {App\Shape UNIT}
+	Box.php:48:37 names UNIT
+	Shape.php:7:11 declares UNIT
+method {App\Shape area}
+	Box.php:41:21 declares area
+	Box.php:53:23 names area
+	Box.php:64:21 declares area
+	Box.php:66:24 names area
+	Shape.php:9:21 declares area
+	functions.php:15:25 names area
+	functions.php:27:11 may name area
+	functions.php:31:30 names area
+	functions.php:36:14 names area
+	functions.php:38:5 implies $box->$name()
+	functions.php:39:13 names area
+	functions.php:40:51 names Area
+	functions.php:40:66 names area
+function { App\total}
+	functions.php:7:18 names total
+	functions.php:11:10 declares total
+	functions.php:33:5 implies array_map($summed, [$box])
+	functions.php:42:46 implies sum
+	functions.php:42:57 names total
+	functions.php:47:27 names total
+	functions.php:47:61 names total
+function { App\areas}
+	functions.php:25:10 declares areas
+function { App\sizes}
+	functions.php:45:10 declares sizes
+constant { App\LIMIT}
+	functions.php:9:7 declares LIMIT
+	functions.php:18:22 names LIMIT

@@ -48,62 +48,68 @@ const (
 	effectLine      = "%s %v at %d"
 	effectsLine     = "%v => %s"
 	effectSeparator = ", "
-	opSet           = "set"
-	heldKey         = `resting\held`
-	lineRest        = "%s names [%s], %s differ"
-	openGolden      = "testdata/opened.txt"
-	editedGolden    = "testdata/edited.txt"
-	removed         = "testdata/removed.txt"
-	allGolden       = "testdata/all.txt"
-	untypedFound    = "testdata/untyped.txt"
-	untypedAfter    = "testdata/untypededited.txt"
-	reachGolden     = "testdata/untypedreach.txt"
-	getters         = "testdata/getters"
-	getterEdits     = "testdata/getteredits"
-	counterFile     = "src/Counter.php"
-	labelFile       = "src/Label.php"
-	loneFile        = "src/Lone.php"
-	bodyEdits       = "testdata/bodies.txt"
-	priceFile       = "src/Price.php"
-	entityFile      = "src/Entity.php"
-	invoiceFile     = "src/Invoice.php"
-	reportFile      = "src/Report.php"
-	refundFile      = "src/refund.php"
-	ratesFile       = "src/rates.php"
-	drawingFile     = "src/drawing.php"
-	drawerFile      = "src/Drawer.php"
-	addedFile       = "src/Added.php"
-	mineFile        = "src/Mine.php"
-	nestedFile      = "src/nested.php"
-	readerFile      = "src/Reader.php"
-	aliasesFile     = "src/aliases.php"
-	clockFile       = "vendor/acme/clock/src/Clock.php"
-	missingDir      = "missing"
-	classEntity     = `App\Entity`
-	classAdded      = `App\Added`
-	classAlias      = `App\Bill`
-	classLone       = `Shop\Lone`
-	classClock      = `Acme\Clock\Clock`
-	parameterKey    = "reflectionparameter"
-	needleID        = "$id"
-	typeInt         = "int"
-	typeString      = "string"
-	lineChanged     = "%s changes %s\n"
-	lineFile        = "%s\n"
-	lineReach       = "%s: %s"
-	lineEdit        = "%s %s => %s"
-	lineStep        = "%s %s"
-	stepRestored    = "restored"
-	stepRemoved     = "removed"
-	stepAdded       = "added"
-	everyFile       = "all"
-	separator       = " "
-	lookups         = 4
-	rounds          = 25
-	shuffles        = 4
-	randomEdits     = 60
-	chainedFiles    = 1000
-	looksPerFile    = 5
+
+	referencesProject = "testdata/references"
+	referencesGolden  = "testdata/references.txt"
+	symbolLine        = "%v %v"
+	referenceLine     = "\t%s:%d:%d %v %s"
+	errNotDeclared    = "no declaration of %v"
+	opSet             = "set"
+	heldKey           = `resting\held`
+	lineRest          = "%s names [%s], %s differ"
+	openGolden        = "testdata/opened.txt"
+	editedGolden      = "testdata/edited.txt"
+	removed           = "testdata/removed.txt"
+	allGolden         = "testdata/all.txt"
+	untypedFound      = "testdata/untyped.txt"
+	untypedAfter      = "testdata/untypededited.txt"
+	reachGolden       = "testdata/untypedreach.txt"
+	getters           = "testdata/getters"
+	getterEdits       = "testdata/getteredits"
+	counterFile       = "src/Counter.php"
+	labelFile         = "src/Label.php"
+	loneFile          = "src/Lone.php"
+	bodyEdits         = "testdata/bodies.txt"
+	priceFile         = "src/Price.php"
+	entityFile        = "src/Entity.php"
+	invoiceFile       = "src/Invoice.php"
+	reportFile        = "src/Report.php"
+	refundFile        = "src/refund.php"
+	ratesFile         = "src/rates.php"
+	drawingFile       = "src/drawing.php"
+	drawerFile        = "src/Drawer.php"
+	addedFile         = "src/Added.php"
+	mineFile          = "src/Mine.php"
+	nestedFile        = "src/nested.php"
+	readerFile        = "src/Reader.php"
+	aliasesFile       = "src/aliases.php"
+	clockFile         = "vendor/acme/clock/src/Clock.php"
+	missingDir        = "missing"
+	classEntity       = `App\Entity`
+	classAdded        = `App\Added`
+	classAlias        = `App\Bill`
+	classLone         = `Shop\Lone`
+	classClock        = `Acme\Clock\Clock`
+	parameterKey      = "reflectionparameter"
+	needleID          = "$id"
+	typeInt           = "int"
+	typeString        = "string"
+	lineChanged       = "%s changes %s\n"
+	lineFile          = "%s\n"
+	lineReach         = "%s: %s"
+	lineEdit          = "%s %s => %s"
+	lineStep          = "%s %s"
+	stepRestored      = "restored"
+	stepRemoved       = "removed"
+	stepAdded         = "added"
+	everyFile         = "all"
+	separator         = " "
+	lookups           = 4
+	rounds            = 25
+	shuffles          = 4
+	randomEdits       = 60
+	chainedFiles      = 1000
+	looksPerFile      = 5
 
 	errVariables   = "variables at %s: %v"
 	errDiffers     = "%s differs:\n%s"
@@ -940,6 +946,58 @@ func TestEffects(t *testing.T) {
 		lines = append(lines, fmt.Sprintf(effectsLine, name, strings.Join(does, effectSeparator)))
 	}
 	golden.Check(t, effectsGolden, strings.Join(lines, token.TextNewline))
+}
+
+func TestReferences(t *testing.T) {
+	_, s := openAt(t, referencesProject, analyzer.Configure(analyzer.DefaultLevel))
+	declared := map[session.Symbol]bool{}
+	var asked []session.Symbol
+	declares := func(path string, at ast.Span) {
+		found, err := s.SymbolsAt(path, at.Start)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, of := range found {
+			if !declared[of] {
+				declared[of], asked = true, append(asked, of)
+			}
+		}
+	}
+	for _, path := range s.Files() {
+		seen, err := s.Inspect(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for class := range seen.Scan.Classes() {
+			declares(path, class.NameSpan())
+			for m := range class.Members() {
+				declares(path, m.NameSpan())
+			}
+		}
+		for fn := range seen.Scan.Functions() {
+			declares(path, fn.NameSpan())
+		}
+		for c := range seen.Scan.Constants() {
+			declares(path, c.NameSpan())
+		}
+	}
+	var lines []string
+	for _, of := range asked {
+		name := analyzer.Callee{Class: of.Class, Name: of.Name}
+		lines = append(lines, fmt.Sprintf(symbolLine, of.Kind, name))
+		if _, ok := s.Declaration(of); !ok {
+			t.Errorf(errNotDeclared, of)
+		}
+		for _, r := range s.References(of) {
+			seen, err := s.Inspect(r.Path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			line, col := ast.NewLines(seen.Src).Position(r.Span.Start)
+			lines = append(lines, fmt.Sprintf(referenceLine, filepath.Base(r.Path), line+1, col+1, r.Kind, r.Span.Text(seen.Src)))
+		}
+	}
+	golden.Check(t, referencesGolden, strings.Join(lines, token.TextNewline))
 }
 
 func TestUseMayUpdate(t *testing.T) {

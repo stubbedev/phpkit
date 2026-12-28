@@ -1,0 +1,568 @@
+package session
+
+import (
+	"cmp"
+	"slices"
+	"strings"
+
+	"github.com/stubbedev/phpkit/analyzer"
+	"github.com/stubbedev/phpkit/ast"
+	"github.com/stubbedev/phpkit/codex"
+	"github.com/stubbedev/phpkit/lexer"
+	"github.com/stubbedev/phpkit/names"
+	"github.com/stubbedev/phpkit/phpdoc"
+	"github.com/stubbedev/phpkit/symbols"
+	"github.com/stubbedev/phpkit/token"
+)
+
+type SymbolKind uint8
+
+const (
+	SymbolClass SymbolKind = iota
+	SymbolFunction
+	SymbolConstant
+	SymbolMethod
+	SymbolProperty
+	// SymbolClassConstant is of a constant of a class or a case of an enum.
+	SymbolClassConstant
+	symbolKinds
+)
+
+const (
+	textSymbolClass         = "class"
+	textSymbolFunction      = "function"
+	textSymbolConstant      = "constant"
+	textSymbolMethod        = "method"
+	textSymbolProperty      = "property"
+	textSymbolClassConstant = "class constant"
+)
+
+var symbolKindTexts = [symbolKinds]string{
+	SymbolClass: textSymbolClass, SymbolFunction: textSymbolFunction, SymbolConstant: textSymbolConstant,
+	SymbolMethod: textSymbolMethod, SymbolProperty: textSymbolProperty, SymbolClassConstant: textSymbolClassConstant,
+}
+
+func (k SymbolKind) String() string { return symbolKindTexts[k] }
+
+var memberSymbols = map[symbols.MemberKind]SymbolKind{
+	symbols.Method: SymbolMethod, symbols.Property: SymbolProperty, symbols.Constant: SymbolClassConstant, symbols.Case: SymbolClassConstant,
+}
+
+var namedSymbols = map[names.Symbol]SymbolKind{names.Class: SymbolClass, names.Function: SymbolFunction, names.Constant: SymbolConstant}
+
+// Symbol is something that code declares under a name. Class is the class, interface,
+// trait or enum that declares a member, and empty for the rest.
+type Symbol struct {
+	Kind        SymbolKind
+	Class, Name string
+}
+
+func (s Symbol) sameName(name string) bool {
+	switch s.Kind {
+	case SymbolProperty, SymbolClassConstant, SymbolConstant:
+		return s.Name == name
+	}
+	return token.EqualFoldASCII(s.Name, name)
+}
+
+// writes tells whether a name without its namespace, as code writes it, is that of the symbol.
+func (s Symbol) writes(name string) bool {
+	s.Name = lexer.LastSegment(s.Name)
+	return s.sameName(name)
+}
+
+// Location is where a name is written, without the $ of a property and the namespace.
+type Location struct {
+	Path string
+	Span ast.Span
+}
+
+type ReferenceKind uint8
+
+const (
+	// ReferenceDeclares is of the name in a declaration, also of a method that overrides
+	// the one asked for or is overridden by it.
+	ReferenceDeclares ReferenceKind = iota
+	// ReferenceNames is of the name where it is used.
+	ReferenceNames
+	// ReferenceImplies is of a use without the name: under an alias, by a name that is
+	// computed, or of a method that PHP calls by itself.
+	ReferenceImplies
+	// ReferenceMayName is of the same name on an object that is not known, and of a string
+	// with the name of the class.
+	ReferenceMayName
+	referenceKinds
+)
+
+const (
+	textReferenceDeclares = "declares"
+	textReferenceNames    = "names"
+	textReferenceImplies  = "implies"
+	textReferenceMayName  = "may name"
+)
+
+var referenceKindTexts = [referenceKinds]string{
+	ReferenceDeclares: textReferenceDeclares, ReferenceNames: textReferenceNames,
+	ReferenceImplies: textReferenceImplies, ReferenceMayName: textReferenceMayName,
+}
+
+func (k ReferenceKind) String() string { return referenceKindTexts[k] }
+
+// Reference is one place of a symbol. Node is what names or uses it there, as the
+// call of a method, and none in a declaration and a docblock.
+type Reference struct {
+	Location
+	Kind ReferenceKind
+	Node ast.NodeID
+}
+
+// SymbolsAt gives what the name at an offset of a file declares or stands for: several
+// where an object may be of several classes, and none for a variable. A name in a docblock
+// has none.
+func (s *Session) SymbolsAt(path string, offset uint32) ([]Symbol, error) {
+	seen, err := s.Inspect(path)
+	if err != nil {
+		return nil, err
+	}
+	var found []Symbol
+	add := func(sym Symbol) {
+		if !slices.Contains(found, sym) {
+			found = append(found, sym)
+		}
+	}
+	holds := func(at ast.Span) bool { return at.Start <= offset && offset < at.End }
+	s.Read(func(in Declarations) {
+		for class := range seen.Scan.Classes() {
+			for m := range class.Members() {
+				if m.Origin() == codex.Declared && holds(m.NameSpan()) {
+					add(symbolOf(class, m))
+					return
+				}
+			}
+		}
+		ast.Walk(seen.Tree.Program(), func(n ast.Node) bool {
+			if !holds(n.Span()) {
+				return false
+			}
+			if r, ok := seen.Names.Lookup(n.ID()); ok {
+				add(Symbol{Kind: namedSymbols[r.Symbol], Name: resolvedName(r, in)})
+				return true
+			}
+			if at, _ := writtenName(n, seen.Src); !holds(at) {
+				return true
+			}
+			for _, use := range seen.Uses(n.ID()) {
+				if of, ok := declared(use, in); ok {
+					add(symbolOf(of.Class, of.Member))
+				}
+			}
+			return true
+		})
+	})
+	return found, nil
+}
+
+// Declaration tells where the project or PHP's own stubs declare a symbol.
+func (s *Session) Declaration(of Symbol) (at Location, ok bool) {
+	s.Read(func(in Declarations) {
+		switch of.Kind {
+		case SymbolClass:
+			if k, found := in.Class(of.Name); found {
+				at, ok = Location{Path: k.Decl().File().Path(), Span: k.Decl().NameSpan()}, true
+			}
+		case SymbolConstant:
+			if c, found := in.Constant(of.Name); found {
+				at, ok = Location{Path: c.File().Path(), Span: c.NameSpan()}, true
+			}
+		case SymbolFunction:
+			if fn, found := in.Function(of.Name); found {
+				at, ok = memberAt(fn), true
+			}
+		default:
+			if k, found := in.Class(of.Class); found {
+				if look, found := declares(k, of); found {
+					at, ok = memberAt(look.Member()), true
+				}
+			}
+		}
+	})
+	return at, ok
+}
+
+// References finds where the project declares and uses any of the symbols, in the order of
+// Files. A rename writes the new name at each that ReferenceDeclares or ReferenceNames;
+// those that ReferenceImplies keep working or have to be looked at, and those that
+// ReferenceMayName are not known. A member comes with those it overrides, implements or
+// that do so to it, as they have to keep the same name.
+func (s *Session) References(of ...Symbol) []Reference {
+	search := referenceSearch{of: of, members: map[Location]bool{}, constructors: map[Location]Symbol{}}
+	s.Read(func(in Declarations) {
+		for _, sym := range of {
+			search.widen(sym, in)
+		}
+	})
+	s.InspectAll(func(path string, seen Inspection) {
+		s.Read(func(in Declarations) {
+			fileReferences{referenceSearch: &search, path: path, seen: seen, in: in}.find()
+		})
+	})
+	return search.found
+}
+
+type referenceSearch struct {
+	of      []Symbol
+	members map[Location]bool
+	// constructors holds the property that each constructor declares among its parameters.
+	constructors map[Location]Symbol
+	found        []Reference
+}
+
+// widen takes in all declarations that have to keep the name of a member.
+func (r *referenceSearch) widen(of Symbol, in Declarations) {
+	if of.Class == token.TextNone {
+		if fn, ok := in.Function(of.Name); ok && of.Kind == SymbolFunction {
+			r.members[memberAt(fn)] = true
+		}
+		return
+	}
+	pending, asked := []string{of.Class}, map[string]bool{}
+	for len(pending) > 0 {
+		class := pending[0]
+		pending = pending[1:]
+		k, ok := in.Class(class)
+		if !ok || asked[k.Name()] {
+			continue
+		}
+		asked[k.Name()] = true
+		look, ok := declares(k, of)
+		if !ok {
+			continue
+		}
+		r.members[memberAt(look.Member())] = true
+		if of.Kind == SymbolProperty && look.Member().Flags()&symbols.Promoted != 0 {
+			if constructor, ok := k.Method(token.TextConstructor); ok {
+				r.constructors[memberAt(constructor.Member())] = of
+			}
+		}
+		pending = append(pending, look.Declaring().Name())
+		for _, user := range in.TraitUsers(k.Name()) {
+			pending = append(pending, user.Class.Name())
+		}
+		if look.Visibility() == symbols.Private {
+			continue
+		}
+		subtypes, _ := in.Subtypes(k.Name())
+		for _, sub := range subtypes {
+			pending = append(pending, sub.Name())
+		}
+		for ancestor := range k.Ancestors() {
+			pending = append(pending, ancestor.Name())
+		}
+	}
+}
+
+type fileReferences struct {
+	*referenceSearch
+	path string
+	seen Inspection
+	in   Declarations
+}
+
+func (f fileReferences) find() {
+	first := len(f.found)
+	f.declarations()
+	f.namesResolved()
+	f.docblocks()
+	ast.Walk(f.seen.Tree.Program(), func(n ast.Node) bool {
+		f.used(n)
+		return true
+	})
+	here := f.found[first:]
+	slices.SortStableFunc(here, func(x, y Reference) int {
+		return cmp.Or(cmp.Compare(x.Span.Start, y.Span.Start), cmp.Compare(x.Span.End, y.Span.End), cmp.Compare(x.Kind, y.Kind))
+	})
+	f.found = append(f.found[:first], slices.CompactFunc(here, func(x, y Reference) bool { return x.Span == y.Span })...)
+}
+
+func (f fileReferences) add(kind ReferenceKind, at ast.Span, node ast.NodeID) {
+	f.found = append(f.found, Reference{Kind: kind, Path: f.path, Span: at, Node: node})
+}
+
+func (f fileReferences) declarations() {
+	for at := range f.members {
+		if at.Path == f.path {
+			f.add(ReferenceDeclares, at.Span, 0)
+		}
+	}
+	for _, of := range f.of {
+		switch of.Kind {
+		case SymbolClass:
+			for c := range f.seen.Scan.Classes() {
+				if of.sameName(c.Name()) {
+					f.add(ReferenceDeclares, c.NameSpan(), 0)
+				}
+			}
+		case SymbolConstant:
+			for c := range f.seen.Scan.Constants() {
+				if of.sameName(c.Name()) {
+					f.add(ReferenceDeclares, c.NameSpan(), 0)
+				}
+			}
+		}
+	}
+}
+
+func (f fileReferences) namesResolved() {
+	for id, r := range f.seen.Names.All() {
+		if r.Role == names.Declaration {
+			continue
+		}
+		name := resolvedName(r, f.in)
+		for _, of := range f.of {
+			if of.Class == token.TextNone && of.Kind == namedSymbols[r.Symbol] && of.sameName(name) {
+				f.named(of, f.seen.Tree.Node(id).Span(), id)
+			}
+		}
+	}
+}
+
+// named adds a name, which may be qualified, or an alias.
+func (f fileReferences) named(of Symbol, at ast.Span, node ast.NodeID) {
+	last := at
+	last.Start = at.End - uint32(len(lexer.LastSegment(at.Text(f.seen.Src))))
+	if of.writes(last.Text(f.seen.Src)) {
+		f.add(ReferenceNames, last, node)
+		return
+	}
+	f.add(ReferenceImplies, at, node)
+}
+
+func (f fileReferences) docblocks() {
+	if !slices.ContainsFunc(f.of, func(of Symbol) bool { return of.Kind == SymbolClass }) {
+		return
+	}
+	for comment := range f.seen.Tree.Docs() {
+		var doc phpdoc.Doc
+		doc.Parse(f.seen.Src, comment.Doc)
+		for name := range doc.Names() {
+			for _, of := range f.of {
+				if of.Kind == SymbolClass && of.sameName(f.seen.Names.Class(name.Text(), comment.Next)) {
+					f.named(of, name.Span(), 0)
+				}
+			}
+		}
+	}
+}
+
+func (f fileReferences) used(n ast.Node) {
+	at, written := writtenName(n, f.seen.Src)
+	for _, use := range f.seen.Uses(n.ID()) {
+		if !use.Known() {
+			if slices.ContainsFunc(f.of, func(of Symbol) bool { return mayUse[of.Kind][use.Kind] && of.sameName(written) }) {
+				f.add(ReferenceMayName, at, n.ID())
+			}
+			continue
+		}
+		of, ok := declared(use, f.in)
+		if !ok {
+			continue
+		}
+		declaration := memberAt(of.Member)
+		if promoted, ok := f.constructors[declaration]; ok {
+			f.argumentsNamed(n, promoted.Name)
+		}
+		switch {
+		case !f.members[declaration]:
+		case use.Kind != analyzer.UseImplicitCall && symbolOf(of.Class, of.Member).writes(written):
+			f.add(ReferenceNames, at, n.ID())
+		case f.handed(n, symbolOf(of.Class, of.Member)):
+		case !callsName(n) || use.Kind == analyzer.UseCallable && !ast.ArgsOf(n).CreatesClosure():
+			f.add(ReferenceImplies, n.Span(), n.ID())
+		}
+	}
+	switch n.Kind() {
+	case ast.KindMethod:
+		f.promoted(ast.Narrow[ast.Method](n))
+	case ast.KindLiteral:
+		text, _ := lexer.Unquote(n.Span().Text(f.seen.Src))
+		for _, of := range f.of {
+			if of.Kind == SymbolClass && of.sameName(strings.TrimPrefix(text, token.TextNamespaceSeparator)) {
+				f.add(ReferenceMayName, n.Span(), n.ID())
+			}
+		}
+	}
+}
+
+// promoted adds the variables of a constructor that hold what its property is given.
+func (f fileReferences) promoted(m ast.Method) {
+	of, ok := f.constructors[Location{Path: f.path, Span: m.Name().Span()}]
+	if !ok {
+		return
+	}
+	codex.WalkOwnCode(m.Body().Node(), func(n ast.Node) bool {
+		if !sharesVariable(n, of.Name, f.seen.Src) {
+			return false
+		}
+		if v, ok := ast.As[ast.Variable](n); ok && ast.VariableName(f.seen.Src, v) == of.Name {
+			f.add(ReferenceNames, withoutDollar(v.Span(), f.seen.Src), n.ID())
+		}
+		return true
+	})
+}
+
+// sharesVariable tells whether a variable of the code around n is the same in n: a function
+// has its own, a closure takes those it names, and an arrow function all but its parameters.
+func sharesVariable(n ast.Node, name, src string) bool {
+	switch n.Kind() {
+	case ast.KindFunctionDecl:
+		return false
+	case ast.KindClosure:
+		for _, use := range ast.Narrow[ast.Closure](n).Uses().All() {
+			if ast.VariableName(src, use.Var()) == name {
+				return true
+			}
+		}
+		return false
+	case ast.KindArrowFunction:
+		for _, param := range ast.Narrow[ast.ArrowFunction](n).Params().All() {
+			if ast.VariableName(src, param.Var()) == name {
+				return false
+			}
+		}
+	}
+	return true
+}
+
+func (f fileReferences) argumentsNamed(n ast.Node, name string) {
+	for _, arg := range ast.ArgsOf(n).Args().All() {
+		if !arg.Name().IsNil() && arg.Name().Span().Text(f.seen.Src) == name {
+			f.add(ReferenceNames, arg.Name().Span(), n.ID())
+		}
+	}
+}
+
+// handed adds the names in the arguments that are the callables which a call hands on, and
+// tells whether any has it. One that a first-class callable makes has a use of its own.
+func (f fileReferences) handed(n ast.Node, of Symbol) (found bool) {
+	for _, arg := range ast.ArgsOf(n).Args().All() {
+		value := arg.Value()
+		if value.IsNil() {
+			continue
+		}
+		at, written := writtenName(value.Node(), f.seen.Src)
+		switch {
+		case ast.ArgsOf(value.Node()).CreatesClosure():
+			found = true
+		case (value.Kind() == ast.KindLiteral || value.Kind() == ast.KindArray) && of.writes(written):
+			f.add(ReferenceNames, at, n.ID())
+			found = true
+		}
+	}
+	return found
+}
+
+var mayUse = [symbolKinds][analyzer.UseRelease + 1]bool{
+	SymbolMethod:        {analyzer.UseCall: true, analyzer.UseCallable: true},
+	SymbolProperty:      {analyzer.UseRead: true, analyzer.UseWrite: true, analyzer.UseTest: true, analyzer.UseUnset: true},
+	SymbolClassConstant: {analyzer.UseConstant: true},
+}
+
+// declared leaves out the hook that using a property calls, as the property is used too.
+func declared(use analyzer.Use, in Declarations) (analyzer.Declared, bool) {
+	if _, hook := use.Hook(); hook {
+		return analyzer.Declared{}, false
+	}
+	return use.Declared(in)
+}
+
+func declares(k codex.Class, of Symbol) (codex.Lookup, bool) {
+	switch of.Kind {
+	case SymbolMethod:
+		return k.Method(of.Name)
+	case SymbolProperty:
+		return k.Property(of.Name)
+	}
+	if look, ok := k.Case(of.Name); ok {
+		return look, true
+	}
+	return k.Constant(of.Name)
+}
+
+func symbolOf(class codex.ClassLike, m codex.Member) Symbol {
+	if class == (codex.ClassLike{}) {
+		return Symbol{Kind: SymbolFunction, Name: m.Name()}
+	}
+	return Symbol{Kind: memberSymbols[m.Kind()], Class: class.Name(), Name: m.Name()}
+}
+
+func memberAt(m codex.Member) Location {
+	at := m.NameSpan()
+	if m.Kind() == symbols.Property {
+		at.Start = at.End - uint32(len(m.Name()))
+	}
+	return Location{Path: m.File().Path(), Span: at}
+}
+
+func resolvedName(r names.Resolved, in Declarations) string {
+	if !r.Fallback {
+		return r.Name
+	}
+	found := false
+	if r.Symbol == names.Function {
+		_, found = in.Function(r.Name)
+	} else {
+		_, found = in.Constant(r.Name)
+	}
+	if found {
+		return r.Name
+	}
+	return r.Global()
+}
+
+func withoutDollar(at ast.Span, src string) ast.Span {
+	if strings.HasPrefix(at.Text(src), token.TextVariablePrefix) {
+		at.Start += uint32(len(token.TextVariablePrefix))
+	}
+	return at
+}
+
+// callsName tells of a call of a function by its name, which names.Table resolves.
+func callsName(n ast.Node) bool {
+	call, ok := ast.As[ast.Call](n)
+	return ok && call.Callee().Kind() == ast.KindConstFetch
+}
+
+// writtenName gives where a node names the member or function it uses, which a callable
+// does in a string.
+func writtenName(n ast.Node, src string) (ast.Span, string) {
+	at := n.Span()
+	switch n.Kind() {
+	case ast.KindCall:
+		if !callsName(n) {
+			return writtenName(ast.Narrow[ast.Call](n).Callee().Node(), src)
+		}
+		return at, token.TextNone
+	case ast.KindArray:
+		items := ast.Narrow[ast.Array](n).Items()
+		if items.Len() == 0 {
+			return at, token.TextNone
+		}
+		return writtenName(items.At(items.Len()-1).Value().Node(), src)
+	case ast.KindLiteral:
+		text, _ := lexer.Unquote(at.Text(src))
+		if _, member, ok := strings.Cut(text, token.TextDoubleColon); ok {
+			text = member
+		}
+		text = lexer.LastSegment(text)
+		within := ast.Span{Start: at.End - uint32(len(text)) - 1, End: at.End - 1}
+		if len(text)+1 < len(at.Text(src)) && within.Text(src) == text {
+			return within, text
+		}
+		return at, token.TextNone
+	}
+	if _, name, _ := ast.MemberAccess(n); !name.IsNil() {
+		at = withoutDollar(name.Span(), src)
+		return at, at.Text(src)
+	}
+	return at, token.TextNone
+}

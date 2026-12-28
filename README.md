@@ -904,6 +904,17 @@ nothing for a function that only gives a result. Of PHP's own functions it
 leaves out those that `builtins.Effectless` knows: the ones PHP's source marks
 as safe to run while compiling. The rest it names, `strlen` too.
 
+`Session.SymbolsAt(path, offset)` gives the classes, functions, constants and
+members that a name in the code stands for, `Session.Declaration(symbol)` where one
+is declared, and `Session.References(symbols...)` where the project declares and uses
+them. A rename is to write the new name at each `ReferenceDeclares` and
+`ReferenceNames`: they span the name alone, also in docblock types, in callables like
+`[$object, 'name']`, in imports and in named arguments of a constructor, and take
+in every method that overrides, implements or is overridden. `ReferenceImplies` is a
+use without the name, as under an alias or by `$object->$name`, and
+`ReferenceMayName` the same name on an object of an unknown class. Variables are no
+symbols.
+
 ### Extensions
 
 Extensions teach the analyzer what code does at run time. Each
