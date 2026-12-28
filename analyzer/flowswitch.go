@@ -149,7 +149,7 @@ func (a *Analyzer) caseTruth(m *switched, cond ast.Expr, value valued, rest *sco
 func (a *Analyzer) narrowCase(m *switched, value types.Type, branch, rest *scope) {
 	if isUnknown(m.remaining.typ) && fixedScalar(value) {
 		a.refine(assigned(m.subject), branch, refinement{equal: value})
-		a.refine(assigned(m.subject), rest, refinement{unequal: value})
+		a.rememberUnknown(assigned(m.subject), rest)
 		return
 	}
 	a.refineCase(m.subject, m.remaining.each(func(t types.Type) types.Type { return a.matchingCase(t, value) }), branch)
