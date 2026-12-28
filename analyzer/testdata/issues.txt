@@ -885,6 +885,9 @@ missingcallees.php:14:19 non-existent-method method Issues\MissingCallees\Runner
 missingcallees.php:20:19 non-existent-method method Issues\MissingCallees\Runner::missing() does not exist
 missingcallees.php:20:37 non-existent-function function missing does not exist
 missingcallees.php:20:48 non-existent-class class Issues\MissingCallees\Missing does not exist
+missingmixin.php:25:1 non-existent-class class Vendor\NotInstalled\Client does not exist
+missingmixin.php:45:39 invalid-argument argument $arguments of App\MissingMixin\Known::run expects list<string>, 1 given
+missingmixin.php:45:42 invalid-argument argument $keys of App\MissingMixin\Known::run expects int, 'key' given
 missingtypes.php:11:18 missing-iterable-value-type App\MissingTypes\Declarations::$plain type with no value type in iterable type array
 missingtypes.php:12:12 missing-property-type property App\MissingTypes\Declarations::$untyped has no type
 missingtypes.php:16:5 missing-iterable-value-type App\MissingTypes\Declarations::__construct has parameter $promoted with no value type in iterable type array

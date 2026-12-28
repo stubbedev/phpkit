@@ -5228,6 +5228,7 @@ func (a *Analyzer) viaMixin(x access, k codex.Class, receiver types.Type) (types
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	a.typeBuf = a.mixins(k, receiver, a.typeBuf)
+	missing := false
 	for _, mixin := range a.typeBuf[mark:] {
 		for i := range mixin.NumAtoms() {
 			atom := mixin.Atom(i)
@@ -5240,7 +5241,15 @@ func (a *Analyzer) viaMixin(x access, k codex.Class, receiver types.Type) (types
 			if atom.Kind() != types.KindNamed {
 				continue
 			}
-			if m, ok := a.classNamed(atom.Class()); ok && a.has(m, x) {
+			m, ok := a.classNamed(atom.Class())
+			if !ok {
+				missing = true
+				continue
+			}
+			if a.has(m, x) {
+				if missing {
+					return a.arena.UnresolvedMixed(), true
+				}
 				return a.member(x, m, atom)
 			}
 		}
