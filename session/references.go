@@ -118,7 +118,7 @@ var referenceKindTexts = [referenceKinds]string{
 func (k ReferenceKind) String() string { return referenceKindTexts[k] }
 
 // Reference is one place of a symbol. Node is what names or uses it there, as the
-// call of a method, and none in a declaration and a docblock.
+// call of a function or a method, and none in a declaration and a docblock.
 type Reference struct {
 	Location
 	Kind ReferenceKind
@@ -235,7 +235,7 @@ func (s *Session) References(of ...Symbol) []Reference {
 	}
 	find := func(path string, seen Inspection) {
 		s.Read(func(in Declarations) {
-			fileReferences{referenceSearch: &search, path: path, seen: seen, in: in}.find()
+			fileReferences{referenceSearch: &search, path: path, seen: seen, in: in, calls: map[ast.NodeID]ast.NodeID{}}.find()
 		})
 	}
 	if path, ok := search.onlyIn(); ok {
@@ -325,18 +325,20 @@ type fileReferences struct {
 	path string
 	seen Inspection
 	in   Declarations
+	// calls are those of functions, by the name they call.
+	calls map[ast.NodeID]ast.NodeID
 }
 
 func (f fileReferences) find() {
 	first := len(f.found)
 	f.declarations()
-	f.namesResolved()
 	f.docblocks()
 	f.variables()
 	ast.Walk(f.seen.Tree.Program(), func(n ast.Node) bool {
 		f.used(n)
 		return true
 	})
+	f.namesResolved()
 	here := f.found[first:]
 	slices.SortStableFunc(here, func(x, y Reference) int {
 		return cmp.Or(cmp.Compare(x.Span.Start, y.Span.Start), cmp.Compare(x.Span.End, y.Span.End), cmp.Compare(x.Kind, y.Kind))
@@ -380,7 +382,7 @@ func (f fileReferences) namesResolved() {
 		name := resolvedName(r, f.in)
 		for _, of := range f.of {
 			if of.Class == token.TextNone && of.Kind == namedSymbols[r.Symbol] && of.sameName(name) {
-				f.named(of, f.seen.Tree.Node(id).Span(), id)
+				f.named(of, f.seen.Tree.Node(id).Span(), cmp.Or(f.calls[id], id))
 			}
 		}
 	}
@@ -427,6 +429,9 @@ func namesInDocs(seen Inspection) iter.Seq2[ast.Span, string] {
 
 func (f fileReferences) used(n ast.Node) {
 	at, written := writtenName(n, f.seen.Src)
+	if callsName(n) {
+		f.calls[ast.Narrow[ast.ConstFetch](ast.Narrow[ast.Call](n).Callee()).Name().ID()] = n.ID()
+	}
 	for _, use := range f.seen.Uses(n.ID()) {
 		if !use.Known() {
 			if slices.ContainsFunc(f.of, func(of Symbol) bool { return mayUse[of.Kind][use.Kind] && of.sameName(written) }) {

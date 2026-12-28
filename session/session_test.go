@@ -60,6 +60,8 @@ const (
 	graphEntries       = "testdata/graph/entries.txt"
 	graphGolden        = "testdata/graph.txt"
 	graphWay           = "\t%s"
+	graphCalled        = `App\twice`
+	errNoCall          = "the reference to %s is a %s and not its call"
 	graphArrow         = " > "
 	graphOpen          = "\topen in %s: %s %s"
 	graphUnreached     = "\tnot reached: %s"
@@ -1092,6 +1094,28 @@ func TestGraph(t *testing.T) {
 		}
 	}
 	golden.Check(t, graphGolden, strings.Join(lines, token.TextNewline))
+}
+
+// A tool that changes a call finds its arguments by the reference.
+func TestReferencedCall(t *testing.T) {
+	_, s := openAt(t, graphProject, analyzer.Configure(analyzer.DefaultLevel))
+	called := 0
+	for _, r := range s.References(session.Symbol{Kind: session.SymbolFunction, Name: graphCalled}) {
+		if r.Kind != session.ReferenceNames {
+			continue
+		}
+		seen, err := s.Inspect(r.Path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		called++
+		if n := seen.Tree.Node(r.Node); ast.ArgsOf(n).IsNil() {
+			t.Errorf(errNoCall, graphCalled, n.Kind())
+		}
+	}
+	if called == 0 {
+		t.Error(graphCalled)
+	}
 }
 
 func TestVariables(t *testing.T) {
