@@ -41,10 +41,7 @@ func (f File) Input() analyzer.Input {
 }
 
 func Loader(tb testing.TB, files []File) func(path string) analyzer.Input {
-	inputs := make(map[string]analyzer.Input, len(files))
-	for _, f := range files {
-		inputs[f.Scan.Path()] = f.Input()
-	}
+	inputs := inputsOf(files)
 	return func(path string) analyzer.Input {
 		in, ok := inputs[path]
 		if !ok {
@@ -54,11 +51,28 @@ func Loader(tb testing.TB, files []File) func(path string) analyzer.Input {
 	}
 }
 
+// SessionLoader is Loader for files among others that are not analysed, which a session
+// keeps from inference.
+func SessionLoader(files []File) func(path string) analyzer.Input {
+	inputs := inputsOf(files)
+	return func(path string) analyzer.Input { return inputs[path] }
+}
+
+func inputsOf(files []File) map[string]analyzer.Input {
+	inputs := make(map[string]analyzer.Input, len(files))
+	for _, f := range files {
+		inputs[f.Scan.Path()] = f.Input()
+	}
+	return inputs
+}
+
 type Builder struct {
 	Index    *project.Index
 	Codebase *codex.Codebase
-	tb       testing.TB
-	version  token.Version
+	// Edit changes what Read reads, if set.
+	Edit    func(src string) string
+	tb      testing.TB
+	version token.Version
 }
 
 func NewBuilder(tb testing.TB, autoload *composer.Autoload, version token.Version) *Builder {
@@ -86,11 +100,15 @@ func (b *Builder) Read(paths []string, analysed func(path string) bool) []File {
 		if err != nil {
 			b.tb.Fatal(err)
 		}
+		src := string(data)
+		if b.Edit != nil {
+			src = b.Edit(src)
+		}
 		if !analysed(path) {
-			b.Declare(path, string(data))
+			b.Declare(path, src)
 			continue
 		}
-		files = append(files, b.Add(path, string(data)))
+		files = append(files, b.Add(path, src))
 	}
 	return files
 }
@@ -167,6 +185,12 @@ func Composer(tb testing.TB, dir string) Project {
 
 func (p Project) Load(tb testing.TB, version token.Version, dirs []string, files ...string) (*codex.Codebase, []File) {
 	tb.Helper()
+	return p.LoadEdited(tb, version, nil, dirs, files...)
+}
+
+// LoadEdited is Load for the sources as edit changes them.
+func (p Project) LoadEdited(tb testing.TB, version token.Version, edit func(src string) string, dirs []string, files ...string) (*codex.Codebase, []File) {
+	tb.Helper()
 	analysed := make(map[string]bool, len(files))
 	for _, path := range files {
 		analysed[path] = true
@@ -182,6 +206,7 @@ func (p Project) Load(tb testing.TB, version token.Version, dirs []string, files
 	}
 	slices.Sort(sources)
 	b := NewBuilder(tb, p.Autoload, version)
+	b.Edit = edit
 	return b.Codebase, b.Read(slices.Compact(sources), func(path string) bool { return analysed[path] })
 }
 

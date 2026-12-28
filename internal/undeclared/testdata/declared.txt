@@ -1,0 +1,2 @@
+# Path, difference, subject, declared type and inferred type of what may differ in declared, then why.
+coerced.php apart $value string int "without strict types the declared parameter converts the number it is called with"

@@ -195,7 +195,7 @@ func TestReports(t *testing.T) {
 			cfg := configureRun(t, run, files)
 			if infers {
 				cfg.Features |= analyzer.FeatureInferUndeclared
-				cfg.Load = loadedAsBySession(cfg.Load, isAnalysed)
+				cfg.Load = codextest.SessionLoader(files)
 			}
 			issues := difftest.Analyze(cb, cfg, files)
 			for i := range issues {
@@ -223,16 +223,6 @@ func TestReports(t *testing.T) {
 				t.Error(err)
 			}
 		})
-	}
-}
-
-// loadedAsBySession keeps the bodies of files that are not analysed from inference.
-func loadedAsBySession(load func(path string) analyzer.Input, isAnalysed func(path string) bool) func(path string) analyzer.Input {
-	return func(path string) analyzer.Input {
-		if !isAnalysed(path) {
-			return analyzer.Input{}
-		}
-		return load(path)
 	}
 }
 
