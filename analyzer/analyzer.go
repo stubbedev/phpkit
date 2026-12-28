@@ -43,6 +43,7 @@ type Analyzer struct {
 	rec             *recorder
 	recording       recorder
 	calleeSite      calleeSite
+	useSite         calleeSite
 	strictTypes     bool
 	fn              function
 	connected       []ast.Binary

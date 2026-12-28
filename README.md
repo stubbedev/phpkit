@@ -814,6 +814,41 @@ if err != nil {
 fmt.Println(len(known.Filter(path, a.File(in).Issues())), "new issues")
 ```
 
+### What code uses
+
+`Result.Uses(node)` tells what a node runs, reads and writes, once `Inspect`
+has seen it: also what PHP calls without a call being written, such as
+`__toString` for `"$object"`, `offsetGet` for `$object['key']`, the methods of
+an iterator for `foreach`, a property hook or a destructor, and functions and
+methods named by strings and arrays that are passed as callables.
+
+```go
+s.InspectAll(func(path string, seen session.Inspection) {
+	s.Read(func(declared session.Declarations) {
+		ast.Walk(seen.Tree.Program(), func(n ast.Node) bool {
+			for _, use := range seen.Uses(n.ID()) {
+				if of, ok := use.Declared(declared); ok {
+					fmt.Println(n.Span().Text(seen.Src), use.Kind, of.Member.Name(), of.Member.File().Path())
+				} else if !use.Known() {
+					fmt.Println(n.Span().Text(seen.Src), use.Kind, "something that is not known")
+				}
+			}
+			return true
+		})
+	})
+})
+```
+
+- A node has one use for each class its object may have. A use without a name
+  (`Known` is false) stands for whatever else may run or be touched there, as by
+  `$name()` for any string, so a node without one runs nothing that is not
+  listed, as far as its types are right. Two things are never listed: the
+  destructors of variables that go out of scope, and the callbacks that a builtin
+  function runs, which are uses of the kind `UseCallable` where they are given.
+- A method is the one the class of the expression has. An object of a subclass
+  may run another: `Codebase.Overrides` lists those.
+- `Callees(node)` gives only the calls that are written.
+
 ### Extensions
 
 Extensions teach the analyzer what code does at run time. Each

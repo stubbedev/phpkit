@@ -33,7 +33,11 @@ func (a *Analyzer) argumentsWritten(d declared, args []argument, s *scope) {
 	writes := a.writesArguments(d)
 	for i, arg := range args {
 		p, ok := memberParam(d.member, i, arg.name)
-		if ok && p.Flags()&symbols.ByRef != 0 || a.allOf(arg.typ, cannotHoldObject) {
+		if ok && p.Flags()&symbols.ByRef != 0 {
+			a.noteModified(arg.value)
+			continue
+		}
+		if a.allOf(arg.typ, cannotHoldObject) {
 			continue
 		}
 		mayWrite := writes || ok && passedWritten(p)

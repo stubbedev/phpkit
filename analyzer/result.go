@@ -62,7 +62,12 @@ type inspection struct {
 	callees []calleeRef
 }
 
-type calleeRef struct{ class, name types.TextRef }
+// calleeRef is what a node uses. Direct tells that the node calls it, as Callees gives it.
+type calleeRef struct {
+	class, name types.TextRef
+	kind        UseKind
+	direct      bool
+}
 
 const nodesPerWord = 32
 
@@ -205,7 +210,7 @@ func (in *recorder) finishNodes() {
 		if n.native != n.typ {
 			in.natives = append(in.natives, nativeType{node: ast.NodeID(i), typ: n.native})
 		}
-		if fact := n.fact &^ factEvaluated; fact != 0 {
+		if fact := n.fact &^ passingFacts; fact != 0 {
 			in.facts = append(in.facts, factedNode{node: ast.NodeID(i), fact: fact})
 		}
 	}
@@ -237,10 +242,13 @@ func (in *recorder) bindIssue(i *Issue, texts issueTexts) {
 	}
 }
 
+// calleeSite is one evaluation of a node. Direct tells it apart as the resolving of the
+// call that the node writes, which has a site also where nothing is found.
 type calleeSite struct {
-	node ast.NodeID
-	pass uint32
-	user uint32
+	node   ast.NodeID
+	pass   uint32
+	user   uint32
+	direct bool
 }
 
 type calleeFrame struct {
@@ -251,6 +259,7 @@ type calleeFrame struct {
 type resolution struct {
 	site   calleeSite
 	callee Callee
+	kind   UseKind
 }
 
 type callRange struct {
@@ -262,7 +271,7 @@ func (a *Analyzer) enterCallee(n ast.NodeID) calleeFrame {
 	outer := calleeFrame{site: a.calleeSite, sources: a.enterSources()}
 	if a.rec != nil {
 		a.rec.passes++
-		a.calleeSite = calleeSite{node: n, pass: a.rec.passes, user: a.rec.user}
+		a.calleeSite = calleeSite{node: n, pass: a.rec.passes, user: a.rec.user, direct: true}
 		a.rec.sites = append(a.rec.sites, resolution{site: a.calleeSite})
 	}
 	return outer
@@ -282,7 +291,7 @@ func (a *Analyzer) noteCallee(c Callee) {
 
 func (in *recorder) finishCalls() {
 	slices.SortStableFunc(in.sites, func(x, y resolution) int {
-		return cmp.Or(cmp.Compare(x.site.node, y.site.node), cmp.Compare(x.site.pass, y.site.pass))
+		return cmp.Or(cmp.Compare(x.site.node, y.site.node), compareBool(x.site.direct, y.site.direct), cmp.Compare(x.site.pass, y.site.pass))
 	})
 	for end := len(in.sites); end > 0; {
 		node := in.sites[end-1].site.node
@@ -294,7 +303,7 @@ func (in *recorder) finishCalls() {
 				start--
 			}
 			in.addCallees(in.sites[start:end], first)
-			for end = start; end > 0 && in.sites[end-1].site.node == node && in.sites[end-1].site.user == latest.user; end-- {
+			for end = start; latest.direct && end > 0 && in.sites[end-1].site.node == node && in.sites[end-1].site.direct && in.sites[end-1].site.user == latest.user; end-- {
 			}
 		}
 		if last := uint32(len(in.callees)); last > first {
@@ -305,11 +314,32 @@ func (in *recorder) finishCalls() {
 }
 
 func (in *recorder) addCallees(sites []resolution, first uint32) {
+	unresolved := sites[0].site.direct && in.writesCall(sites[0].site.node)
 	for _, r := range sites {
-		if r.callee != (Callee{}) && !slices.ContainsFunc(in.callees[first:], func(c calleeRef) bool { return in.callee(c) == r.callee }) {
-			in.callees = append(in.callees, calleeRef{class: in.arena.Intern(r.callee.Class), name: in.arena.Intern(r.callee.Name)})
+		if r.site.direct {
+			if r.callee == (Callee{}) {
+				continue
+			}
+			r.kind, unresolved = in.directUse(r.site.node), false
+		}
+		in.addCallee(r, first)
+	}
+	if unresolved {
+		in.addCallee(resolution{kind: UseCall}, first)
+	}
+	if node := sites[0].site.node; in.nodes[node].fact&factModified != 0 {
+		in.addModified(first)
+	}
+}
+
+func (in *recorder) addCallee(r resolution, first uint32) {
+	for i, c := range in.callees[first:] {
+		if c.kind == r.kind && in.callee(c) == r.callee {
+			in.callees[int(first)+i].direct = c.direct || r.site.direct
+			return
 		}
 	}
+	in.callees = append(in.callees, calleeRef{class: in.arena.Intern(r.callee.Class), name: in.arena.Intern(r.callee.Name), kind: r.kind, direct: r.site.direct})
 }
 
 type nodeFact uint8
@@ -320,6 +350,8 @@ const (
 	factEnforced
 	factDocumented
 	factEvaluated
+	factModified
+	passingFacts = factEvaluated | factModified
 )
 
 func (in *recorder) entered(n ast.NodeID) {
@@ -504,14 +536,12 @@ func (r Result) Callees(n ast.NodeID) []Callee {
 	if r.inspection == nil {
 		return nil
 	}
-	calls := r.inspection.calls
-	i, ok := slices.BinarySearchFunc(calls, n, func(c callRange, id ast.NodeID) int { return cmp.Compare(c.node, id) })
-	if !ok {
-		return nil
-	}
-	callees := make([]Callee, 0, calls[i].last-calls[i].first)
-	for _, c := range r.inspection.callees[calls[i].first:calls[i].last] {
-		callees = append(callees, r.inspection.callee(c))
+	found, _ := r.inspection.called(n)
+	var callees []Callee
+	for _, c := range r.inspection.callees[found.first:found.last] {
+		if c.direct {
+			callees = append(callees, r.inspection.callee(c))
+		}
 	}
 	return callees
 }

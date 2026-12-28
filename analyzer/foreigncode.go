@@ -282,6 +282,7 @@ func (a *Analyzer) anyUnnamedObject(t types.Type) bool {
 
 // unknownRuns notes that PHP may call a method of a value of which it is not known what it is.
 func (a *Analyzer) unknownRuns(t types.Type) {
+	a.noteUnnamed(UseImplicitCall, t)
 	a.foreign.implicitly = a.foreign.implicitly || a.asksForeign(a.within) && a.anyUnnamedObject(t)
 }
 

@@ -65,6 +65,7 @@ var convertingFunctions = map[string]conversion{
 }
 
 func (a *Analyzer) implicitCalls(e ast.Expr, mark int, s *scope) {
+	a.notesModified(e.Node())
 	if array, ok := ast.As[ast.Array](e); ok {
 		a.spreadRuns(array, mark, s)
 	}
@@ -93,9 +94,12 @@ func (a *Analyzer) implicitCalls(e ast.Expr, mark int, s *scope) {
 	}
 }
 
-// followsImplicitCalls tells whether it matters what PHP calls unasked: for what it
+// followsImplicitCalls tells whether to look for what PHP calls unasked.
+func (a *Analyzer) followsImplicitCalls() bool { return a.rec != nil || a.mattersImplicitly() }
+
+// mattersImplicitly tells whether what PHP calls unasked changes anything: by what it
 // throws, or for what is known here of a property or of a variable that other code may write.
-func (a *Analyzer) followsImplicitCalls() bool {
+func (a *Analyzer) mattersImplicitly() bool {
 	return a.within != nil && a.within.vars.count(pathVariable) > 0 || a.forgetsRan() || a.reports(codes(UncaughtError))
 }
 
@@ -121,6 +125,15 @@ func (a *Analyzer) implicitlyRun(d declared, at ast.Span) {
 }
 
 func (a *Analyzer) implicitlyWrites(d declared) {
+	a.noteUse(UseImplicitCall, d.class.Name(), d.look.Name())
+	a.writesOnObject(d)
+}
+
+// writesOnObject notes what a method writes that is called on the object without its name.
+func (a *Analyzer) writesOnObject(d declared) {
+	if !a.mattersImplicitly() {
+		return
+	}
 	if a.forgetsRan() {
 		a.ranImplicitly = a.ranImplicitly || !a.keepsState(d, nil)
 		a.foreign.implicitly = a.foreign.implicitly || a.asksForeign(a.within) && a.runsForeign(d, nil)
@@ -206,7 +219,7 @@ func (a *Analyzer) destructorThrows(k codex.Class, at ast.Span) {
 // before it is written or unset.
 func (a *Analyzer) releasedRuns(target ast.Expr, s *scope) {
 	a.followedRelease(target, s)
-	if !a.forgetsRan() {
+	if a.rec == nil && !a.forgetsRan() {
 		return
 	}
 	if held := a.releasedValue(target, s); !held.IsNil() && !a.allOf(held, isScalar) {
@@ -356,6 +369,7 @@ func (a *Analyzer) accessRuns(e ast.Expr, by accessed, mark int, s *scope) {
 	if !a.followsImplicitCalls() {
 		return
 	}
+	defer a.leavesUse(a.entersUse(e.ID()))
 	switch e.Kind() {
 	case ast.KindPropertyFetch:
 		p := ast.Narrow[ast.PropertyFetch](e)
@@ -371,11 +385,17 @@ func (a *Analyzer) propertyRuns(p ast.PropertyFetch, object types.Type, by acces
 		return
 	}
 	name, named := codex.PropertyName(p, a.src.Text)
+	if !named {
+		a.noteUnknown(accessUses[by])
+	} else {
+		a.noteUnnamed(accessUses[by], object)
+	}
 	a.unknownRuns(object)
 	a.eachObject(object, func(receiver types.Type, k codex.Class) {
 		k = a.reachedOn(k, name, codex.Class.Property)
 		held, ok := k.Property(name)
 		if named && ok && a.visible(visibilityQuery{receiver: k, owner: held.Declaring(), kind: symbols.Property, name: name}, held.Visibility()) {
+			a.noteUse(accessUses[by], k.Name(), held.Name())
 			a.hookWrites(declaredOn(receiver, k, held), accessHooks[by])
 			a.unsetRuns(receiver, k, name, method)
 		} else if look, ok := k.Method(method); ok {
@@ -580,6 +600,10 @@ func (a *Analyzer) reachesObject(t types.Type) bool {
 // others. The hook runs for nothing but the property it belongs to.
 func (a *Analyzer) hookWrites(d declared, hook hookKind) {
 	if d.member.Stated()&hook.declared == 0 || a.fn.hooked == d.member.Name() {
+		return
+	}
+	a.noteUse(UseImplicitCall, d.class.Name(), hookName(hook, d.look.Name()))
+	if !a.mattersImplicitly() {
 		return
 	}
 	ran := a.hookRan(hook.of(d.member))

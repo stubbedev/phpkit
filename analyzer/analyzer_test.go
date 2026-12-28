@@ -898,6 +898,7 @@ func (flags) Method(dst *types.Arena, x analyzer.MemberAccess) (analyzer.Resolve
 }
 
 const (
+	usesProject    = "uses"
 	calleesProject = "callees"
 	calleesFacade  = `Callees\Facade`
 	calleesTarget  = `Callees\Target`
@@ -928,6 +929,18 @@ func TestCallees(t *testing.T) {
 		return analyzer.Extensions{Methods: []analyzer.MethodsExtension{forwarder{}}}
 	}}
 	golden.Check(t, filepath.Join(testdata, calleesProject+goldenExt), codextest.CalleeReport(analyzer.New(cb, cfg), files, codextest.Base))
+}
+
+func checkNodes(t *testing.T, project string, report func(*analyzer.Analyzer, *codex.Codebase, []codextest.File) string) {
+	t.Helper()
+	cb, files := codextest.Load(t, filepath.Join(testdata, project))
+	golden.Check(t, filepath.Join(testdata, project+goldenExt), report(analyzer.New(cb, analyzer.Configure(analyzer.DefaultLevel)), cb, files))
+}
+
+func TestUses(t *testing.T) {
+	checkNodes(t, usesProject, func(a *analyzer.Analyzer, cb *codex.Codebase, files []codextest.File) string {
+		return codextest.UseReport(a, cb, files, codextest.Base)
+	})
 }
 
 func TestExtensions(t *testing.T) {

@@ -461,7 +461,7 @@ func (a *Analyzer) sameCallees(x, y *twinGave, forth, back *renamer) bool {
 	return slices.EqualFunc(in.sites[x.from.sites:x.to.sites], in.sites[y.from.sites:y.to.sites], func(s, t resolution) bool {
 		there, ok := forth.callee(s.callee)
 		_, known := back.callee(t.callee)
-		return ok && known && s.site.node == t.site.node && s.site.pass-x.passes == t.site.pass-y.passes && there == t.callee
+		return ok && known && s.kind == t.kind && s.site.node == t.site.node && s.site.direct == t.site.direct && s.site.pass-x.passes == t.site.pass-y.passes && there == t.callee
 	})
 }
 

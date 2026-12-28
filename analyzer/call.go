@@ -2492,6 +2492,7 @@ func (a *Analyzer) call(c ast.Call, s *scope) types.Type {
 		if !guarded(s, names.Function, name) {
 			a.report(named(NonExistentFunction, fetch.Span(), name))
 		}
+		a.noteUnknown(UseCall)
 		a.unknownCallee(c.Span())
 		return types.Type{}
 	}
@@ -2551,7 +2552,7 @@ func (a *Analyzer) invokeObject(c ast.Call, object types.Type, s *scope) types.T
 	if c.Args().RestPlaceholder() {
 		return a.closureOfMethod(d)
 	}
-	a.eachDeclared(object, token.TextInvoke, a.implicitlyWrites)
+	a.eachDeclared(object, token.TextInvoke, a.writesOnObject)
 	outer := a.silence(codes(InaccessibleMethod))
 	defer func() { a.silent = outer }()
 	if object.IsUnion() {
@@ -3142,6 +3143,9 @@ func (a *Analyzer) newDynamic(n ast.New, target classTarget, s *scope) types.Typ
 	a.dynamicNew(target.source, n.Span())
 	a.runForeign()
 	classes := a.instantiated(target)
+	if len(classes) == 0 || !a.allOf(target.source, a.tellsClass) {
+		a.noteUnknown(UseCall)
+	}
 	var callee declared
 	if len(classes) > 0 {
 		first := classes[0]
@@ -3571,6 +3575,7 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool
 		a.provenName(named, m.Name(), accessedMethod)
 		switch {
 		case named.IsNil():
+			a.noteUnknown(UseCall)
 			a.namelessCall(m, object, s)
 			a.unknownCallee(m.Span())
 			a.args(m.Args(), s)
@@ -3580,6 +3585,7 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool
 		}
 		name = named.Literal()
 	}
+	a.noteUnnamed(UseCall, object)
 	d := a.methodDeclared(MethodCall, object, name, m.Span())
 	closure, invokes := a.invokedClosure(object, name)
 	if invokes = invokes && !m.Args().RestPlaceholder(); invokes {
@@ -5005,6 +5011,7 @@ func (a *Analyzer) property(k codex.Class, receiver types.Type, name string, at 
 		}
 	}
 	if ok {
+		a.staticPropertyRead(k, look)
 		a.propertyRead(k, look, at)
 		a.readHook(look.Member(), at)
 		if a.mayRunHook(look, getHook) {
@@ -5262,6 +5269,7 @@ func (a *Analyzer) writeProperty(k codex.Class, receiver types.Type, x access) (
 	if width := a.widths.find(k, x.name); width != nil {
 		width.assigned = append(width.assigned, x.value)
 	}
+	a.noteUse(UseWrite, k.Name(), look.Name())
 	writable := a.propertyWritable(k, look, x.at)
 	a.memberUsed(k, look, x.at)
 	a.hookThrows(look.Member(), setHook, x.at)
@@ -5278,6 +5286,7 @@ func (a *Analyzer) writeProperty(k codex.Class, receiver types.Type, x access) (
 }
 
 func (a *Analyzer) assignProperty(p ast.PropertyFetch, value valued, s *scope) {
+	defer a.leavesUse(a.entersUse(p.ID()))
 	object := a.expr(p.Object(), s)
 	a.widths.unknown = a.widths.unknown || a.anyOf(object, mayLackProperty)
 	outer := a.silent
@@ -5365,6 +5374,7 @@ func (a *Analyzer) storedAs(native, value types.Type) types.Type {
 }
 
 func (a *Analyzer) assignStaticProperty(p ast.StaticPropertyFetch, value valued, s *scope) {
+	defer a.leavesUse(a.entersUse(p.ID()))
 	target, ok := a.classAccessed(p.Class(), s)
 	a.traitAccessed(target, p.Class())
 	a.stringAsClass(target.source, p.Class().Span())
@@ -5679,6 +5689,7 @@ func (a *Analyzer) declaresConstant(atom types.Type, name string) bool {
 
 func (a *Analyzer) fetchedConstant(target classTarget, k codex.Class, name string, at ast.Span) (types.Type, bool) {
 	if look, isCase := k.Case(name); isCase {
+		a.noteUse(UseConstant, k.Name(), look.Name())
 		a.memberUsed(k, look, at)
 		return a.arena.EnumCase(k.Name(), name), true
 	}
@@ -5690,6 +5701,7 @@ func (a *Analyzer) fetchedConstant(target classTarget, k codex.Class, name strin
 	if k.Decl().Kind() == symbols.Trait {
 		a.report(member(TraitConstantAccess, at, k.Name(), name))
 	}
+	a.noteUse(UseConstant, k.Name(), look.Name())
 	a.constantAccess(k, look, at)
 	a.memberUsed(k, look, at)
 	if !a.onObject(target) || a.finalClass(k) {

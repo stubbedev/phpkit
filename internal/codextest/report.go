@@ -19,6 +19,9 @@ const (
 	lineIssue     = "%s:%d:%d %s %s"
 	lineFiltered  = "%s:%d:%d filtered %s %s"
 	lineCallees   = "%s:%d:%d %s => %s"
+	lineUse       = "%s %s"
+	lineDeclarer  = "%s of %s"
+	useUnknown    = "?"
 	calleeSep     = ", "
 	benchPlain    = "plain"
 	benchExtended = "extensions"
@@ -74,23 +77,51 @@ func AppendResult(lines []string, name string, tree *ast.File, src string, resul
 	return lines
 }
 
+// CalleeReport lists what Callees gives of each node.
 func CalleeReport(a *analyzer.Analyzer, files []File, label func(File) string) string {
+	return nodeReport(a, files, label, func(result analyzer.Result, n ast.Node) (named []string) {
+		for _, c := range result.Callees(n.ID()) {
+			named = append(named, memberText(c.Class, c.Name))
+		}
+		return named
+	})
+}
+
+// UseReport lists what Uses gives of each node, with the class that declares it where that
+// is another one.
+func UseReport(a *analyzer.Analyzer, cb *codex.Codebase, files []File, label func(File) string) string {
+	return nodeReport(a, files, label, func(result analyzer.Result, n ast.Node) (named []string) {
+		for _, u := range result.Uses(n.ID()) {
+			what := useUnknown
+			if d, ok := u.Declared(cb); ok {
+				what = memberText(u.Class, u.Name)
+				if u.Class != token.TextNone && d.Class.Name() != u.Class {
+					what = fmt.Sprintf(lineDeclarer, what, d.Class.Name())
+				}
+			}
+			named = append(named, fmt.Sprintf(lineUse, u.Kind, what))
+		}
+		return named
+	})
+}
+
+func memberText(class, name string) string {
+	if class == token.TextNone {
+		return name
+	}
+	return class + token.TextDoubleColon + name
+}
+
+func nodeReport(a *analyzer.Analyzer, files []File, label func(File) string, tell func(analyzer.Result, ast.Node) []string) string {
 	var lines []string
 	for _, f := range files {
 		name := label(f)
 		result := a.Inspect(f.Input(), types.NewArena())
 		positions := ast.NewLines(f.Src)
 		ast.Walk(f.Tree.Program(), func(n ast.Node) bool {
-			callees := result.Callees(n.ID())
-			if len(callees) == 0 {
+			named := tell(result, n)
+			if len(named) == 0 {
 				return true
-			}
-			named := make([]string, len(callees))
-			for i, c := range callees {
-				named[i] = c.Name
-				if c.Class != token.TextNone {
-					named[i] = c.Class + token.TextDoubleColon + c.Name
-				}
 			}
 			line, col := positions.Position(n.Span().Start)
 			lines = append(lines, fmt.Sprintf(lineCallees, name, line+1, col+1, n.Span().Text(f.Src), strings.Join(named, calleeSep)))

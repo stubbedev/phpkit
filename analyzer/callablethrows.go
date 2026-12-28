@@ -35,6 +35,7 @@ func (a *Analyzer) throwsOf(d declared) codex.Code {
 }
 
 func (a *Analyzer) valueThrows(callable types.Type, args []argument, at ast.Span) {
+	a.noteValueCalled(UseCall, callable)
 	for atom := range callable.Atoms() {
 		switch d, ok := a.calleeOf(atom); {
 		case !ok:
@@ -61,6 +62,7 @@ func (a *Analyzer) handedThrows(d declared, args []argument, at ast.Span) {
 		if !ok || !a.handsCallback(d.member, i, arg) {
 			continue
 		}
+		a.noteValueCalled(UseCallable, arg.typ)
 		atOnce := a.callsAtOnce(d, p)
 		for atom := range arg.typ.Atoms() {
 			switch callback, ok := a.calleeOf(atom); {
