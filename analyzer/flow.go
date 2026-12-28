@@ -53,8 +53,8 @@ type flow struct {
 	// iterating is what a foreach gives the next item of an array, which it still holds with
 	// the ones before.
 	iterating ast.NodeID
-	// computed is a target that is given what is computed from its own value, which was no
-	// object that is let go.
+	// computed is a target that is given what is computed from its own value, or what was
+	// written to a part of it or through a reference: no object is let go for that.
 	computed ast.NodeID
 	// fresh is a target that is given a value where it surely holds nothing.
 	fresh        ast.NodeID
@@ -187,7 +187,11 @@ func (a *Analyzer) settle(e ast.Expr, s *scope) types.Type {
 	a.implicitCalls(e, mark, s)
 	a.opensByProperty(e)
 	a.followedOperation(e, mark, s)
+	ran := a.ranImplicitly || a.foreign.implicitly
 	a.implicitlyRan(s, e.Node())
+	if as, ok := ast.As[ast.Assign](e); ok && ran {
+		a.noteOutwritten(as.Target(), s)
+	}
 	a.within, a.useSite = around, using
 	a.noteThrown(e.ID(), threw)
 	a.flow.unreached = unreached

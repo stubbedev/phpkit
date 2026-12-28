@@ -513,7 +513,9 @@ func (a *Analyzer) overwriteReferred(target ast.Expr, value valued, s *scope) {
 	}
 	silent, rec, sources, sourced := a.silence(a.enabled.without(assignedCodes)), a.rec, a.sources, a.sourced
 	a.rec = nil
+	computed := a.enterComputed(target)
 	a.put(target, value, s)
+	a.flow.computed = computed
 	a.silent, a.rec, a.sources, a.sourced = silent, rec, sources, sourced
 }
 
@@ -1011,7 +1013,12 @@ func (a *Analyzer) assignTarget(target ast.Expr, value valued, s *scope) {
 		}
 		defer a.objectReplaced(target, s)
 	}
-	a.releasedRuns(target, s)
+	later := a.releasedLater(target, s)
+	a.writeTarget(target, value, s)
+	a.runsLater(later)
+}
+
+func (a *Analyzer) writeTarget(target ast.Expr, value valued, s *scope) {
 	switch target.Kind() {
 	case ast.KindVariable:
 		name := ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](target))
@@ -1864,6 +1871,7 @@ func (a *Analyzer) destructure(target ast.Expr, value valued, s *scope) {
 		}
 		a.assign(item.Value(), bound, s)
 		a.followReferences(s)
+		a.implicitlyRan(s, target.Node())
 		a.mixedItem(item.Value(), value.typ, bound.typ, s)
 		if v, ok := ast.As[ast.Variable](item.Value()); ok {
 			s.bind(ast.VariableName(a.src.Text, v), boundUntraced)

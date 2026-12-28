@@ -398,6 +398,7 @@ func (a *Analyzer) bindIteration(f ast.Foreach, it iteration, body *scope) {
 	outer := a.silence(iterationTargetCodes)
 	if !f.Key().IsNil() {
 		a.assign(f.Key(), it.key, body)
+		a.implicitlyRan(body, f.Key().Node())
 	}
 	element, refers := ast.As[ast.Variable](f.Value())
 	refers = refers && f.ByRef()
@@ -437,6 +438,7 @@ func (a *Analyzer) bindIteration(f ast.Foreach, it iteration, body *scope) {
 	}
 	a.trackIteration(f, it.value, body)
 	a.bindKeyed(f, body)
+	a.implicitlyRan(body, f.Value().Node())
 }
 
 func (a *Analyzer) trackIteration(f ast.Foreach, value valued, body *scope) {

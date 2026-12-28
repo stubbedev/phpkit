@@ -139,7 +139,9 @@ func (a *Analyzer) narrowEach(cond ast.Expr, s *scope, truthy bool) {
 		if a.mirrors(as) && !coalesces(as.Value()) {
 			a.narrowAssigned(as.Value(), s, truthy)
 		}
-		a.narrow(as.Target(), s, truthy)
+		if !a.outwritten[as.Target().ID()] {
+			a.narrow(as.Target(), s, truthy)
+		}
 	case ast.KindVariable, ast.KindPropertyFetch, ast.KindStaticPropertyFetch, ast.KindConstFetch:
 		a.narrowTruthiness(cond, s, truthy)
 	case ast.KindArrayDimFetch:
@@ -275,7 +277,9 @@ func (a *Analyzer) refine(target ast.Expr, s *scope, r refinement) {
 		if a.mirrors(as) {
 			a.refine(as.Value(), s, r)
 		}
-		a.refine(as.Target(), s, r)
+		if !a.outwritten[as.Target().ID()] {
+			a.refine(as.Target(), s, r)
+		}
 		return
 	}
 	if c, ok := ast.As[ast.Binary](target); ok && a.refineCoalesced(c, s, r) {

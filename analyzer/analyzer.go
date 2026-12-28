@@ -139,6 +139,8 @@ type Analyzer struct {
 	staticUses       staticUses
 	classesWritten   map[string]string
 	lambdaHeld       []types.Type
+	laterWrites      []implicitWrite
+	outwritten       map[ast.NodeID]bool
 	receiversHeld    []ast.NodeID
 	kindsApart       map[taking]kindsApart
 	methodUses       methodUses
@@ -394,7 +396,8 @@ func (a *Analyzer) begin(in Input) {
 	clear(a.setterUntolds)
 	clear(a.leaked)
 	clear(a.ranHooks)
-	a.ranImplicitly, a.implicitWrites, a.within = false, a.implicitWrites[:0], nil
+	clear(a.outwritten)
+	a.ranImplicitly, a.implicitWrites, a.laterWrites, a.within = false, a.implicitWrites[:0], a.laterWrites[:0], nil
 	clear(a.paramWrites)
 	clear(a.ownWalk.visited)
 	a.letOut = a.letOut[:0]

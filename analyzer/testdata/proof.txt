@@ -1314,9 +1314,12 @@ itemsbykey.php:32:186 missing-throws-docblock ItemsByKey\sortedThenAll can throw
 itemsbykey.php:38:80 overwritten-assignment value assigned to $all[] is overwritten before it is read
 keptgenerators.php:27:93 missing-throws-docblock KeptGenerators\Holder::appended can throw Exception, which it does not declare
 keptgenerators.php:28:109 missing-throws-docblock KeptGenerators\Holder::stored can throw Exception, which it does not declare
+keptgenerators.php:29:113 possibly-invalid-argument argument $items of KeptGenerators\spend expects iterable<int>, Generator<int, int, mixed, mixed>|null given
+keptgenerators.php:29:126 possibly-invalid-argument argument $items of KeptGenerators\spend expects iterable<int>, Generator<int, int, mixed, mixed>|null given
 keptgenerators.php:29:126 missing-throws-docblock KeptGenerators\Holder::replaced can throw Exception, which it does not declare
 keptgenerators.php:30:80 spent-value $this->one is left holding a generator that may have been iterated, and whatever reads it next cannot use that
 keptgenerators.php:31:90 spent-value $this->held is left holding a generator that may have been iterated, and whatever reads it next cannot use that
+keptgenerators.php:35:113 possibly-invalid-argument argument $items of KeptGenerators\spend expects iterable<int>, Generator<int, int, mixed, mixed>|null given
 keptitems.php:19:190 missing-throws-docblock KeptItems\appendedSame can throw Exception, which it does not declare
 keptitems.php:20:194 missing-throws-docblock KeptItems\appendedReversed can throw Exception, which it does not declare
 keptitems.php:22:170 missing-throws-docblock KeptItems\appendedGiven can throw Exception, which it does not declare
@@ -1818,6 +1821,7 @@ passedreferences.php:50:81 invalid-return-statement PassedReferences\arrayItem r
 passedreferences.php:51:72 invalid-return-statement PassedReferences\onward returns mixed, declared int
 passedreferences.php:52:84 invalid-return-statement PassedReferences\onwardItem returns mixed, declared int
 passedreferences.php:53:89 invalid-return-statement PassedReferences\onwardStatic returns mixed, declared int
+passedreferences.php:57:66 invalid-argument argument $v of PassedReferences\Holder::keep expects int, mixed given
 passedreferences.php:57:90 invalid-return-statement PassedReferences\Prop::own returns mixed, declared int
 passedreferences.php:60:1 missing-iterable-value-type PassedReferences\pushes has parameter $values with no value type in iterable type array
 passedreferences.php:60:87 mixed-array-access offset 0 accessed on mixed
@@ -1910,8 +1914,8 @@ quotednames.php:27:27 invalid-argument argument $string of strlen expects string
 quotednames.php:27:12 possible-integer-overflow int<0, max> + int<0, max> can leave the integer range and become a float
 quotednames.php:32:16 mixed-property-access property $c accessed on mixed
 quotednames.php:32:36 impossible-condition !is_object($o->{'a->b'}) is always false
-quotednames.php:35:5 non-existent-property property object::$a->b does not exist
-quotednames.php:37:19 non-existent-property property object::$c does not exist
+quotednames.php:37:19 non-existent-property property object::$a->b does not exist
+quotednames.php:37:19 mixed-property-access property $c accessed on mixed
 quotednames.php:37:19 invalid-argument argument $string of strlen expects string, mixed given
 raised.php:8:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 raised.php:9:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
@@ -2041,6 +2045,32 @@ registeredhandlers.php:49:14 unproven-call PHP may run what ob_start registers w
 registeredhandlers.php:58:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 registeredhandlers.php:58:27 unproven-call PHP may run what pcntl_signal registers wherever code is interrupted by a signal, and what that writes is not taken into account there
 registeredhandlers.php:66:10 undefined-array-index offset 'any' does not exist on array{}
+releaseorder.php:91:12 unproven-offset nothing shows that the offset 0 exists on array<int, mixed>
+releaseorder.php:98:5 mixed-array-access offset 0 accessed on mixed
+releaseorder.php:116:12 unproven-offset nothing shows that the offset 0 exists on array<int, mixed>
+releaseorder.php:132:13 unread-variable variable $x is never read
+releaseorder.php:358:12 redundant-condition Shared::$n === 0 is always true
+releaseorder.php:352:1 too-wide-bool ReleaseOrder\twice is never false, so its type can be changed to true
+releaseorder.php:429:12 redundant-condition ($b->v = 0) === 0 is always true
+releaseorder.php:435:9 redundant-condition (Shared::$v = 0) === 0 is always true
+releaseorder.php:439:5 unreachable-code code after if is unreachable
+releaseorder.php:446:12 redundant-condition (Shared::$v = 1) ? Shared::$v === 1 : true is always true
+releaseorder.php:454:13 redundant-condition $s = 1 is always true
+releaseorder.php:480:12 redundant-condition $n === 1 is always true
+releaseorder.php:480:24 redundant-condition $s === 0 is always true
+releaseorder.php:480:12 redundant-condition $n === 1 && $s === 0 is always true
+releaseorder.php:474:1 too-wide-bool ReleaseOrder\unshared is never false, so its type can be changed to true
+releaseorder.php:490:27 redundant-condition $c === null is always true
+releaseorder.php:487:5 overwritten-assignment value assigned to $c is overwritten before it is read
+releaseorder.php:499:12 redundant-condition $a === 2 is always true
+releaseorder.php:499:24 redundant-condition $b === 1 is always true
+releaseorder.php:499:12 redundant-condition $a === 2 && $b === 1 is always true
+releaseorder.php:493:1 too-wide-bool ReleaseOrder\swapped is never false, so its type can be changed to true
+releaseorder.php:520:26 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+releaseorder.php:522:20 redundant-condition $this->items[$key] === [] is always true
+releaseorder.php:517:5 too-wide-bool ReleaseOrder\Memo::filled is never false, so its type can be changed to true
+releaseorder.php:531:26 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+releaseorder.php:533:20 unproven-offset nothing shows that the offset string exists on array<string, mixed>
 rememberedmembers.php:20:13 unproven-call nothing shows that Closure accepts these arguments
 rememberedmembers.php:33:18 redundant-condition $a->kept === 1 is always true
 rememberedmembers.php:48:5 possibly-invalid-return-statement Proof\RememberedMembers\copied returns int|null, declared int
@@ -2493,6 +2523,7 @@ thrownwrites.php:32:27 missing-type-arguments ThrownWrites\Holder::$rows type wi
 thrownwrites.php:34:5 missing-type-arguments ThrownWrites\Holder::rows return type with generic ArrayObject but no type arguments
 thrownwrites.php:36:31 missing-throws-docblock ThrownWrites\Holder::rows can throw ThrownWrites\Missing, which it does not declare
 thrownwrites.php:44:17 redundant-condition $this->state === 1 is always true
+thrownwrites.php:46:16 possibly-null-method-call method count() called on ArrayObject|null, which might be null
 thrownwrites.php:52:13 missing-throws-docblock ThrownWrites\Holder::refuse can throw ThrownWrites\Refusal, which it does not declare
 thrownwrites.php:71:13 deprecated-syntax returning from a finally block is deprecated since PHP 8.6
 thrownwrites.php:124:13 missing-throws-docblock ThrownWrites\Counter::refuse can throw ThrownWrites\Counted, which it does not declare

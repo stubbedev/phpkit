@@ -227,7 +227,9 @@ func (a *Analyzer) destructorThrows(k codex.Class, at ast.Span) {
 }
 
 // releasedRuns follows the destructors of what a variable, a property or an item held
-// before it is written or unset, and of what that holds.
+// before it is written or unset, and of what that holds. Where nothing at all is known of that
+// it takes what the target is given now for what stays there, but in a loop, whose states would
+// go back and forth between both.
 func (a *Analyzer) releasedRuns(target ast.Expr, s *scope) {
 	a.followedRelease(target, s)
 	if a.flow.computed == target.ID() || a.flow.fresh == target.ID() {
@@ -243,7 +245,8 @@ func (a *Analyzer) releasedRuns(target ast.Expr, s *scope) {
 			a.unknownNoted()
 		}
 	}
-	if held.IsNil() && a.forgetsAliases() && holdsUntold(target) {
+	untold := held.IsNil() && a.forgetsAliases() && holdsUntold(target)
+	if untold {
 		held = a.arena.Mixed(types.MixedAny)
 	}
 	if held.IsNil() || a.allOf(held, isScalar) || a.heldElsewhere(target, held, s) || a.heldByForeach(target, s) {
@@ -261,6 +264,55 @@ func (a *Analyzer) releasedRuns(target ast.Expr, s *scope) {
 	if !untouched {
 		a.unknownDestroyed(held)
 	}
+	if untold && len(a.exits) == 0 {
+		a.implicitlyRan(s, target.Node())
+	}
+}
+
+// laterRuns is what the destructors of a value may do that is written over: PHP runs them
+// once the new value is stored. Writes counts those kept in laterWrites.
+type laterRuns struct {
+	anything, foreign bool
+	writes            int
+}
+
+// releasedLater is releasedRuns for a target that is about to be written. It keeps what the
+// destructors may do from the code of the target itself, which runs before them.
+func (a *Analyzer) releasedLater(target ast.Expr, s *scope) laterRuns {
+	anything, foreign, from := a.ranImplicitly, a.foreign.implicitly, len(a.implicitWrites)
+	a.ranImplicitly, a.foreign.implicitly = false, false
+	a.releasedRuns(target, s)
+	writes := a.implicitWrites[from:]
+	later := laterRuns{anything: a.ranImplicitly, foreign: a.foreign.implicitly, writes: len(writes)}
+	a.laterWrites = append(a.laterWrites, writes...)
+	clear(writes)
+	a.implicitWrites, a.ranImplicitly, a.foreign.implicitly = a.implicitWrites[:from], anything, foreign
+	return later
+}
+
+// runsLater leaves it to implicitlyRan what the destructors do, now that the value is stored.
+func (a *Analyzer) runsLater(later laterRuns) {
+	a.ranImplicitly, a.foreign.implicitly = a.ranImplicitly || later.anything, a.foreign.implicitly || later.foreign
+	writes := a.laterWrites[len(a.laterWrites)-later.writes:]
+	a.implicitWrites = append(a.implicitWrites, writes...)
+	clear(writes)
+	a.laterWrites = a.laterWrites[:len(a.laterWrites)-later.writes]
+}
+
+// noteOutwritten notes that code which ran once a value was assigned may have written its
+// target, so that a test of the assignment tells nothing of what the target holds.
+func (a *Analyzer) noteOutwritten(target ast.Expr, s *scope) {
+	if key, ok := a.pathOf(target); ok {
+		if s.find(key) >= 0 {
+			return
+		}
+	} else if v, ok := ast.As[ast.Variable](target); !ok || !s.reachedElsewhere(ast.VariableName(a.src.Text, v)) {
+		return
+	}
+	if a.outwritten == nil {
+		a.outwritten = map[ast.NodeID]bool{}
+	}
+	a.outwritten[target.ID()] = true
 }
 
 // letGo follows the destructors that run as a value is written over or unset.
@@ -326,7 +378,8 @@ func (a *Analyzer) lambdasDestroyed() {
 }
 
 // enterComputed notes that a target is written what an operator makes of its value: what `??=`
-// replaces is null, and all but `.=` take no object that has a destructor.
+// replaces is null, and all but `.=` take no object that has a destructor. So is a target that
+// holds what was written, or that a reference leads to, of which the write itself tells.
 func (a *Analyzer) enterComputed(target ast.Expr) (outer ast.NodeID) {
 	outer, a.flow.computed = a.flow.computed, target.ID()
 	return outer
@@ -471,6 +524,50 @@ func (a *Analyzer) heldByForeach(target ast.Expr, s *scope) bool {
 		return false
 	}
 	return !a.writesVariable(f.Body().Node(), name)
+}
+
+// notesFilled notes the target that `if (!isset(…))` fills at once.
+func (a *Analyzer) notesFilled(i ast.If) {
+	not, ok := ast.As[ast.Unary](i.Cond())
+	if !ok || not.Op() != token.Bang {
+		return
+	}
+	tested, ok := ast.As[ast.Isset](not.Operand())
+	if !ok || tested.Vars().Len() != 1 || !steady(tested.Vars().At(0)) {
+		return
+	}
+	first := i.Then()
+	if block, ok := ast.As[ast.Block](first); ok {
+		if block.Stmts().Len() == 0 {
+			return
+		}
+		first = block.Stmts().At(0)
+	}
+	st, ok := ast.As[ast.ExprStmt](first)
+	if !ok {
+		return
+	}
+	as, ok := ast.As[ast.Assign](st.Expr())
+	if ok && as.Op() == token.Equals && !as.ByRef() && writtenOut(as.Value()) && a.pathKey(as.Target()) == a.pathKey(tested.Vars().At(0)) {
+		a.flow.fresh = as.Target().ID()
+	}
+}
+
+// writtenOut tells whether a value is made of nothing but variables and literals, for which no
+// other code runs.
+func writtenOut(e ast.Expr) bool {
+	switch e.Kind() {
+	case ast.KindVariable, ast.KindLiteral, ast.KindConstFetch:
+		return true
+	case ast.KindArray:
+		for _, item := range ast.Narrow[ast.Array](e).Items().All() {
+			if item.IsNil() || item.Unpack() || item.ByRef() || !item.Key().IsNil() && !writtenOut(item.Key()) || !writtenOut(item.Value()) {
+				return false
+			}
+		}
+		return true
+	}
+	return false
 }
 
 // introduces tells whether a target is a variable that nothing has written yet.

@@ -41,9 +41,11 @@ func (a *Analyzer) writeBackOffset(w offsetWritten, held valued, s *scope) {
 		}
 		a.writing.depth++
 	}
+	computed := a.enterComputed(w.at.Array())
 	a.quiet++
 	a.assign(w.at.Array(), stored, s)
 	a.quiet--
+	a.flow.computed = computed
 	a.writing = outer
 }
 

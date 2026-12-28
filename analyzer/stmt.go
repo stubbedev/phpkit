@@ -565,9 +565,11 @@ func (a *Analyzer) dispatch(st ast.Stmt, s *scope) {
 				name := ast.VariableName(a.src.Text, variable)
 				a.thisNamed(name, useGlobal, st.Span())
 				a.fn.globals = append(a.fn.globals, name)
+				a.releasedRuns(v, s)
 				s.letGo(name)
 				s.set(name, a.globalType(name))
 				s.expose(name)
+				a.implicitlyRan(s, v.Node())
 			}
 		}
 	case ast.KindConst:
@@ -591,9 +593,11 @@ func (a *Analyzer) dispatch(st ast.Stmt, s *scope) {
 			if vars.Len() == 1 {
 				held = a.annotatedValue(token.TextNone, held)
 			}
+			a.releasedRuns(v.Var().Expr(), s)
 			s.letGo(name)
 			s.set(name, held)
 			s.expose(name)
+			a.implicitlyRan(s, v.Node())
 		}
 	case ast.KindUnset:
 		vars := ast.Narrow[ast.Unset](st).Vars()
@@ -601,7 +605,7 @@ func (a *Analyzer) dispatch(st ast.Stmt, s *scope) {
 		for _, v := range vars.All() {
 			a.unsetProperty(v, s)
 			a.foreachReferenceUnset(v, s)
-			a.releasedRuns(v, s)
+			later := a.releasedLater(v, s)
 			if variable, ok := ast.As[ast.Variable](v); ok {
 				a.unsetVariable(variable, s)
 				name := ast.VariableName(a.src.Text, variable)
@@ -609,6 +613,8 @@ func (a *Analyzer) dispatch(st ast.Stmt, s *scope) {
 				a.noteReleased(v, held.typ)
 				a.keepShared(name, v.Span(), s)
 				s.unset(name)
+				a.runsLater(later)
+				a.implicitlyRan(s, v.Node())
 				continue
 			}
 			a.writtenByName(v, s)
@@ -617,6 +623,8 @@ func (a *Analyzer) dispatch(st ast.Stmt, s *scope) {
 			a.itemReplaced(v, s)
 			a.inferredUnset(v, s)
 			a.staticWritten(v, s)
+			a.runsLater(later)
+			a.implicitlyRan(s, v.Node())
 		}
 	}
 }
@@ -625,6 +633,7 @@ func (a *Analyzer) ifStmt(i ast.If, s *scope) {
 	last := a.flow.last
 	rest := a.clone(s)
 	then := a.branch(i.Cond(), rest)
+	a.notesFilled(i)
 	a.branchBody(i.Then(), s, then)
 	n := i.ElseIfs().Len()
 	leaves := then.exited
@@ -816,11 +825,11 @@ func (a *Analyzer) try(t ast.Try, s *scope) {
 		branch.ended = s.ended
 		if !c.Var().IsNil() {
 			a.releasedRuns(c.Var().Expr(), branch)
-			a.implicitlyRan(branch, c.Var().Node())
 			caught := certain(a.caught(c))
 			branch.set(ast.VariableName(a.src.Text, c.Var()), caught)
 			a.defined(c.Var(), caught)
 			a.referenceAssigned(c.Var().Expr(), branch)
+			a.implicitlyRan(branch, c.Var().Node())
 			a.thisNamed(ast.VariableName(a.src.Text, c.Var()), useCaught, c.Var().Span())
 		}
 		if a.flow.dead[dead+i] {
