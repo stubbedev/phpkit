@@ -1762,6 +1762,10 @@ usage.php:97:16 invalid-argument argument $array of array_flip expects array<0, 
 usage.php:98:5 unused-pure-result calling count on its own has no effect: it is pure and its result is not used
 usage.php:115:3 deprecated-usage Checks\Usage\OldMark is deprecated
 usage.php:117:3 internal-usage ChecksOther\InnerMark is internal
+usage.php:139:1 deprecated-usage Checks\Usage\Old is deprecated
+usage.php:143:1 deprecated-usage ChecksOther\Former is deprecated
+usage.php:151:1 deprecated-usage ChecksOther\Former is deprecated
+usage.php:163:1 deprecated-usage ChecksOther\Former is deprecated
 usednames.php:5:26 duplicate-function function f is already declared in this file
 usednames.php:9:26 duplicate-function function F is already declared in this file
 usednames.php:21:28 duplicate-declaration f cannot be declared, because the name is already in use

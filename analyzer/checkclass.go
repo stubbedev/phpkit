@@ -34,6 +34,7 @@ const (
 
 func (a *Analyzer) classShape(k codex.Class, head ast.Span) {
 	a.ancestorKinds(k, head)
+	a.deprecatedAncestors(k.Decl(), head)
 	a.readonlyMismatch(k, head)
 	a.magicSerialization(k, head)
 	a.traversableDirectly(k, head)
@@ -55,6 +56,21 @@ func (a *Analyzer) ancestorKinds(k codex.Class, head ast.Span) {
 	}
 	for name := range decl.Interfaces() {
 		a.ancestorKind(k, name, relation, symbols.Interface, head)
+	}
+}
+
+func (a *Analyzer) deprecatedAncestors(decl codex.ClassLike, head ast.Span) {
+	if !a.reports(deprecatedUsage) {
+		return
+	}
+	parent, _ := a.classNamed(decl.Parent())
+	a.deprecatedClassNamed(parent, head)
+	if decl.Kind() == symbols.Interface && a.infersAsPsalm() {
+		return
+	}
+	for name := range decl.Interfaces() {
+		implemented, _ := a.classNamed(name)
+		a.deprecatedClassNamed(implemented, head)
 	}
 }
 

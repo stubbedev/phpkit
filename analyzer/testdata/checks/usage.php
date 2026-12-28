@@ -126,3 +126,41 @@ namespace ChecksOther;
 class InnerMark
 {
 }
+
+/** @deprecated */
+interface Former
+{
+}
+
+interface Present extends \Countable
+{
+}
+
+class Inheriting extends \Checks\Usage\Old
+{
+}
+
+class Implementing implements Present, Former
+{
+    public function count(): int
+    {
+        return 0;
+    }
+}
+
+interface Extending extends Former
+{
+}
+
+final class Current implements Present
+{
+    public function count(): int
+    {
+        return 1;
+    }
+}
+
+enum Listed: string implements Former
+{
+    case One = 'one';
+}

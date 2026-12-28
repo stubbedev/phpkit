@@ -301,7 +301,7 @@ var psalmIssueTypes = []identifier{
 	{psalmInvalidNoDiscard, []Code{InvalidAttributeTarget, RepeatedAttribute, NotAnAttribute, InvalidNoDiscard}},
 	{psalmNamedArgumentNotAllowed, []Code{DisallowedNamedArgument}},
 	{psalmDeprecatedSyntax, []Code{RequiredAfterOptional, DeprecatedSyntax}},
-	{psalmDeprecatedInterface, []Code{MissingMagicSerialization}},
+	{psalmDeprecatedInterface, []Code{MissingMagicSerialization, DeprecatedUsage, LaterDeprecated}},
 	{psalmMethodSignatureMustProvideReturnType, []Code{IncompatibleTentativeReturn}},
 	{psalmPrivateFinalMethod, []Code{FinalPrivateMethod}},
 	{psalmInvalidClone, []Code{InvalidClone}},
