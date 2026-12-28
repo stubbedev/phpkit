@@ -269,6 +269,8 @@ psalm vendor/symfony/routing/Matcher/TraceableUrlMatcher.php 76 PossiblyInvalidA
 psalm vendor/symfony/routing/Matcher/Dumper/CompiledUrlMatcherDumper.php 187 PossiblyInvalidArgument addedflags.php
 psalm vendor/brick/math/src/Internal/Calculator/NativeCalculator.php 220 PossiblyInvalidArgument halvedexponents.php
 psalm vendor/symfony/process/Process.php 976 InvalidOperand halvedexponents.php
+phpstan vendor/symfony/process/Process.php 982 booleanAnd.leftAlwaysTrue stoppedprocess.php
+phpstan vendor/symfony/process/Process.php 984 if.alwaysTrue stoppedprocess.php
 psalm vendor/laravel/framework/src/Illuminate/Support/BinaryCodec.php 47 PossiblyNullArgument blankvalues.php
 psalm vendor/laravel/framework/src/Illuminate/Support/BinaryCodec.php 52 PossiblyNullArgument blankvalues.php
 psalm vendor/laravel/framework/src/Illuminate/Support/BinaryCodec.php 74 PossiblyNullArgument blankvalues.php

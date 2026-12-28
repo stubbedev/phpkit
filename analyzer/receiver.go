@@ -104,7 +104,7 @@ func (a *Analyzer) objectWritten(object ast.Expr, d declared, s *scope) {
 	case mayWriteReceiver:
 		own := a.seenWritten(d.class, d.look)
 		if keyed {
-			a.namedWritten(key, d.class, d.look.Name(), own, s)
+			a.seenWrittenOn(key, d.class, d.look, s)
 		}
 		a.untracedReceiverWritten(object, s, own.properties...)
 	}
@@ -121,7 +121,7 @@ func (a *Analyzer) fluentWritten(key string, d declared, s *scope) {
 	case a.receiverEffect(d) == writesReceiver:
 		a.stateWritten(key, s)
 	case a.receiverEffect(d) == mayWriteReceiver:
-		a.namedWritten(key, d.class, d.look.Name(), a.seenWritten(d.class, d.look), s)
+		a.seenWrittenOn(key, d.class, d.look, s)
 	}
 }
 
@@ -135,7 +135,7 @@ func (a *Analyzer) thisWritten(d declared, exactly bool, s *scope) {
 	case writesReceiver:
 		a.ownPropertiesWritten(a.ownWrites(d, exactly), s)
 	case mayWriteReceiver:
-		a.namedWritten(token.TextThis, a.fn.class, d.look.Name(), a.seenWritten(a.fn.class, d.look), s)
+		a.seenWrittenOn(token.TextThis, a.fn.class, d.look, s)
 	}
 }
 
@@ -150,6 +150,23 @@ func (a *Analyzer) ownWritesKnown(d declared, exactly bool) bool {
 		return !a.declaredWrites(d.class, d.look).unknown
 	}
 	return !a.ownWrites(d, exactly).unknown
+}
+
+// seenWrittenOn forgets what a method is seen to write on an object, and doubts what is known
+// of the rest where it may write more. What the method gave before is kept.
+func (a *Analyzer) seenWrittenOn(key string, class codex.Class, look codex.Lookup, s *scope) {
+	own := a.seenWritten(class, look)
+	a.namedWritten(key, class, look.Name(), own, s)
+	if own.escapes {
+		a.doubtWrites(key, func(rest string) bool {
+			if method, ok := resultOf(rest); ok {
+				return !strings.EqualFold(method, look.Name())
+			}
+			property, _ := propertyOf(rest)
+			held, ok := class.Property(property)
+			return !ok || !readonlyMember(held)
+		}, s)
+	}
 }
 
 // seenWritten gives the properties that a method is seen to write on its object, by the code
