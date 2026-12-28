@@ -17,7 +17,7 @@ class Tool
 /**
  * @property ?Tool $tool
  */
-class App
+#[\AllowDynamicProperties] class App
 {
     public ?Container $container = null;
     public static ?Container $instance = null;
