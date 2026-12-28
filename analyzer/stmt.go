@@ -512,7 +512,6 @@ func (a *Analyzer) dispatch(st ast.Stmt, s *scope) {
 		if t.Kind() == types.KindNever && ends(e) && !a.onNever(e, s) && (s.dead == 0 || !a.passesExcluded(e, s)) {
 			a.exitPoint(st, outsideJumps, s)
 			a.escapes(a.fn.exits, false)
-			a.endsUnrefused(s)
 			s.leaves(a.after(e, t).native.Kind() == types.KindNever)
 		}
 		if a.asserts(e) {

@@ -168,8 +168,6 @@ type declared struct {
 	received bool
 	// left is the parameter of which the body is read for what it leaves in it.
 	left leftParam
-	// refused is the parameter of which the body is read for whether it refuses a value.
-	refused refusedParam
 	// included is the file of which the code outside of its functions is read, if any.
 	included *codex.File
 	ok       bool

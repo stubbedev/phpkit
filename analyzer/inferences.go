@@ -18,7 +18,6 @@ type inferredKey struct {
 	member   codex.Member
 	received bool
 	left     leftParam
-	refused  refusedParam
 	included *codex.File
 }
 
@@ -218,9 +217,8 @@ type inferring struct {
 	// declared are the unions met in the body that is read which somebody declared.
 	declared []types.Type
 	// strict tells that the body returns one of them.
-	strict  bool
-	left    *leftReading
-	refusal *refusalReading
+	strict bool
+	left   *leftReading
 }
 
 func (i *inferring) forget() { i.shared, i.refers = nil, false }

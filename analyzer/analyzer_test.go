@@ -908,7 +908,6 @@ const (
 	usesProject         = "uses"
 	throwsProject       = "throws"
 	reachedProject      = "reached"
-	refusedProject      = "refused"
 	originsProject      = "origins"
 	textProject         = "text"
 	fixedVersionProject = "fixedversion"
@@ -1010,12 +1009,6 @@ func TestFixedVersion(t *testing.T) {
 		reports = append(reports, v.String(), codextest.Report(a, files, codextest.Base), codextest.UnreachedReport(a, files, codextest.Base))
 	}
 	golden.Check(t, filepath.Join(testdata, fixedVersionProject+goldenExt), strings.Join(reports, token.TextNewline))
-}
-
-func TestRefused(t *testing.T) {
-	checkNodes(t, refusedProject, func(a *analyzer.Analyzer, _ *codex.Codebase, files []codextest.File) string {
-		return codextest.RefusedReport(a, files, codextest.Base)
-	})
 }
 
 func TestThrows(t *testing.T) {
