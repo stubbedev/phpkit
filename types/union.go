@@ -551,7 +551,22 @@ func (a *Arena) absorbed(container, x Type) Type {
 	if container.has(flagPrefixed) && x.Kind() != KindNever {
 		return a.sharedPrefix(container, container, x)
 	}
+	if container.Kind() == KindCallable && x.Kind() == KindCallable {
+		return a.sharedOrigin(container, x)
+	}
 	return a.absorbArray(container, x)
+}
+
+// sharedOrigin gives a callable that stands for another too, of which it is only known what
+// it was made of where both were made of the same.
+func (a *Arena) sharedOrigin(container, x Type) Type {
+	held, named := container.Origin()
+	if other, _ := x.Origin(); !named || held == other {
+		return container
+	}
+	n := *container.n()
+	n.e = 0
+	return a.add(n)
 }
 
 func (a *Arena) absorbArray(container, x Type) Type {

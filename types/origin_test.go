@@ -33,8 +33,10 @@ func TestCallableOrigin(t *testing.T) {
 		if !types.Equal(made, plain) || types.Compare(made, plain) != 0 {
 			t.Errorf(errOriginEqual, c[0], want)
 		}
-		if u := a.Union(made, plain); u.NumAtoms() != 1 {
-			t.Errorf(errOriginUnion, c[0], want, u)
+		for _, u := range [...]types.Type{a.Union(made, plain), a.Union(plain, made)} {
+			if _, named := u.Origin(); named || u.NumAtoms() != 1 {
+				t.Errorf(errOriginUnion, c[0], want, u)
+			}
 		}
 		bind := func(atom types.Type) (types.Type, bool) {
 			return a.Int(), atom.Kind() == types.KindTemplate && atom.Name() == boundTemplate
