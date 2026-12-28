@@ -19,6 +19,7 @@ type Environment interface {
 
 type environList map[string]string
 
+// Environ reads a list of NAME=value, as os.Environ gives it.
 func Environ(environ []string) Environment {
 	env := make(environList, len(environ))
 	for _, kv := range environ {

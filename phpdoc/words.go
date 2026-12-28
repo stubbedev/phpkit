@@ -207,6 +207,8 @@ func isWordIn(words map[string]struct{}, text string, buf *[]byte) bool {
 
 var objectWords = set(token.TextStatic, token.TextObject, KeywordCallableObject, KeywordPureClosure, KeywordStaticClosure, KeywordStaticPureClosure)
 
+// NamesNonObject tells whether a word is a type of its own that holds more or other than
+// objects, so that it names no class.
 func NamesNonObject(word string) bool {
 	var buf []byte
 	return isWordIn(keywords, word, &buf) && !isWordIn(objectWords, word, &buf)

@@ -23,6 +23,7 @@ type Host struct {
 	PasswdHome func() (string, error)
 }
 
+// OSHost is the machine that the program runs on. Tests give Load a Host of their own.
 func OSHost() Host {
 	return Host{FS: hostfs.OS(), Environ: Environ(os.Environ()), PasswdHome: passwdHome}
 }
@@ -89,6 +90,8 @@ func resolve(base, p string) string {
 	return hostfs.OnVolumeOf(p, base)
 }
 
+// Load reads how Composer finds the classes of the project at dir, an absolute path: from
+// the maps in its vendor directory, or from its composer.json when there are none.
 func Load(host Host, dir string) (*Autoload, error) {
 	layout, m, err := locate(host, dir)
 	if err != nil {
@@ -105,14 +108,22 @@ func Load(host Host, dir string) (*Autoload, error) {
 	return a, nil
 }
 
-func (a *Autoload) Source() Source         { return a.source }
-func (a *Autoload) Layout() Layout         { return a.layout }
-func (a *Autoload) Dir() string            { return a.layout.Dir }
-func (a *Autoload) VendorDir() string      { return a.layout.VendorDir }
+// Source tells whether the rules are from the maps that Composer generated or from
+// composer.json, which knows nothing of the dependencies.
+func (a *Autoload) Source() Source    { return a.source }
+func (a *Autoload) Layout() Layout    { return a.layout }
+func (a *Autoload) Dir() string       { return a.layout.Dir }
+func (a *Autoload) VendorDir() string { return a.layout.VendorDir }
+
+// Authoritative tells that a class which is not in the class map is not looked for.
 func (a *Autoload) Authoritative() bool    { return a.authoritative }
 func (a *Autoload) IncludePaths() []string { return append([]string(nil), a.includePaths...) }
+
+// Extra is the extra section of composer.json.
 func (a *Autoload) Extra() json.RawMessage { return slices.Clone(a.extra) }
 
+// AddPSR4 adds a rule, for which prefix ends in a backslash or is empty and the directories
+// are absolute.
 func (a *Autoload) AddPSR4(prefix string, dirs ...string) error {
 	if prefix != token.TextNone && !strings.HasSuffix(prefix, token.TextNamespaceSeparator) {
 		return fmt.Errorf(errPrefix, prefix, ErrRule)
@@ -128,6 +139,7 @@ func (a *Autoload) AddPSR4(prefix string, dirs ...string) error {
 	return nil
 }
 
+// AddClassMap sets the file of a class, an absolute path, before any that the class had.
 func (a *Autoload) AddClassMap(class, file string) error {
 	if !filepath.IsAbs(file) {
 		return fmt.Errorf(errRelativeFile, file, class, ErrRule)

@@ -144,8 +144,11 @@ func (Node) is(Kind) bool { return true }
 
 func (Node) wrap(n node) Node { return Node{node: n} }
 
+// Parenthesized tells whether parentheses stand around the expression, which Span leaves
+// out.
 func (e Expr) Parenthesized() bool { return e.flag(parenthesizedBit) }
 
+// OuterSpan is Span with the parentheses around the expression.
 func (e Expr) OuterSpan() Span { return e.outerSpan() }
 
 func (n node) outerSpan() Span {
@@ -165,6 +168,7 @@ type View[T any] interface {
 	wrap(node) T
 }
 
+// As gives a node as the type T when it is of a kind that T is for.
 func As[T View[T], V View[V]](n V) (T, bool) {
 	var t T
 	if n.IsNil() || !t.is(n.Kind()) {
@@ -173,6 +177,7 @@ func As[T View[T], V View[V]](n V) (T, bool) {
 	return t.wrap(n.base()), true
 }
 
+// Narrow is As for a node whose kind is known. It is nil when the kind is another.
 func Narrow[T View[T], V View[V]](n V) T {
 	t, _ := As[T](n)
 	return t
@@ -190,6 +195,7 @@ func (l Nodes[T]) Len() int {
 	return int(l.f.word(l.off))
 }
 
+// At panics when i is out of range.
 func (l Nodes[T]) At(i int) T {
 	if i < 0 || i >= l.Len() {
 		panic(fmt.Sprintf(msgListIndexOutOfRange, i, l.Len()))
@@ -269,11 +275,13 @@ func (f *File) word(i uint32) uint32 {
 
 func (f *File) Program() Program { return Program{node: node{f, f.root}} }
 
+// NumNodes is one more than the highest NodeID, as no node has the ID 0.
 func (f *File) NumNodes() int {
 	f.checkOpen()
 	return len(f.nodes)
 }
 
+// Node panics for an ID that the tree does not have. That of ID 0 is nil.
 func (f *File) Node(id NodeID) Node {
 	f.checkOpen()
 	if int(id) >= len(f.nodes) {
@@ -282,6 +290,8 @@ func (f *File) Node(id NodeID) Node {
 	return Node{node: node{f, id}}
 }
 
+// Docs gives every doc comment of the file in order, also those that belong to no
+// declaration.
 func (f *File) Docs() iter.Seq[DocComment] {
 	return func(yield func(DocComment) bool) {
 		f.checkOpen()
@@ -314,6 +324,7 @@ type DocComment struct {
 	Next uint32
 }
 
+// DocBefore gives the last doc comment before the token at off, with no other token between.
 func (f *File) DocBefore(off uint32) (Span, bool) {
 	d, ok := f.LastDoc(off)
 	if !ok || d.Next != off {
@@ -337,6 +348,7 @@ func (f *File) DocsBefore(off uint32) iter.Seq[Span] {
 	}
 }
 
+// LastDoc gives the last doc comment whose next token starts no later than at.
 func (f *File) LastDoc(at uint32) (DocComment, bool) {
 	f.checkOpen()
 	defer runtime.KeepAlive(f)
@@ -347,6 +359,7 @@ func (f *File) LastDoc(at uint32) (DocComment, bool) {
 	return f.docs[i-1], true
 }
 
+// Clean tells whether the parser had neither errors nor warnings.
 func (f *File) Clean() bool {
 	return len(f.Errors) == 0 && len(f.Warnings) == 0
 }
@@ -356,6 +369,8 @@ type Error struct {
 	Message string
 }
 
+// Children visits the direct children of a node in the order of the fields of its kind,
+// without those that are nil.
 func Children(n Node, visit func(Node)) {
 	f, r := n.f, n.rec()
 	lay := kindLayouts[r.kind]
@@ -394,6 +409,8 @@ func (f *File) visitSlot(s slot, w uint32, visit func(Node)) {
 	}
 }
 
+// Walk calls enter for a node and all below it, each before its children, and leaves out
+// what is below a node for which enter gives false.
 func Walk[V View[V]](n V, enter func(Node) bool) {
 	walk(n.base().Node(), enter)
 }

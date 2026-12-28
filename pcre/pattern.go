@@ -30,8 +30,12 @@ type Group struct {
 	forcedBranch   bool
 }
 
+// ResetsCounter tells that the group is in a (?|...), whose branches number their groups
+// alike.
 func (g Group) ResetsCounter() bool { return g.resetsCounter }
 
+// Alternation is the number of the alternation that the group is a branch of or in one, for
+// Pattern.Alternation, and negative when there is none.
 func (g Group) Alternation() int { return g.alternation }
 
 type container struct {
@@ -64,6 +68,8 @@ const (
 	walkedPerNode    = 16
 )
 
+// Parse reads the capturing groups of a pattern and what they match. It gives ErrUnsupported
+// for syntax that the package does not know.
 func Parse(pattern string) (*Pattern, error) {
 	body, modifiers, err := split(pattern)
 	if err != nil {
@@ -615,6 +621,8 @@ func (w *walker) literal(n int, literals *[]string, constant *bool, appendLitera
 	return token.TextNone, false
 }
 
+// Optional tells whether the pattern can match without the group. Groups are counted from 0
+// here and in all methods, which is one less than in PHP.
 func (p *Pattern) Optional(g int) bool {
 	group := p.Groups[g]
 	switch {
@@ -660,6 +668,7 @@ func (p *Pattern) topLevel(g int) bool {
 	return true
 }
 
+// CapturedIn tells whether the group is within one of the groups outer.
 func (p *Pattern) CapturedIn(g int, outer []int) bool {
 	for c := p.Groups[g].parent; c != none; c = p.containers[c].parent {
 		if k := p.containers[c].capture; k != none && slices.Contains(outer, k) {
@@ -669,6 +678,8 @@ func (p *Pattern) CapturedIn(g int, outer []int) bool {
 	return false
 }
 
+// TrailingOptionals counts the optional groups at the end, which preg_match() leaves out of
+// $matches when they do not match. Those that are removed do not count.
 func (p *Pattern) TrailingOptionals(removed []int) int {
 	n := 0
 	for i := range slices.Backward(p.Groups) {
@@ -683,6 +694,8 @@ func (p *Pattern) TrailingOptionals(removed []int) int {
 	return n
 }
 
+// OnlyOptionalTopLevelGroup gives the only group that is not within another one, if it is
+// optional.
 func (p *Pattern) OnlyOptionalTopLevelGroup() (int, bool) {
 	found := none
 	for i := range p.Groups {
@@ -697,6 +710,8 @@ func (p *Pattern) OnlyOptionalTopLevelGroup() (int, bool) {
 	return found, found != none
 }
 
+// OnlyTopLevelAlternation gives the alternation that all groups are in which are not within
+// another group, if there is one and it is not repeated.
 func (p *Pattern) OnlyTopLevelAlternation() (int, bool) {
 	found := none
 	for i, g := range p.Groups {
@@ -717,6 +732,7 @@ func (p *Pattern) OnlyTopLevelAlternation() (int, bool) {
 
 func (p *Pattern) Alternation(a int) Alternation { return p.alternations[a] }
 
+// Combinations counts the branches that have groups.
 func (a Alternation) Combinations() int {
 	n := 0
 	for _, g := range a.groups {
@@ -727,8 +743,10 @@ func (a Alternation) Combinations() int {
 	return n
 }
 
+// Branch gives the groups of a branch.
 func (a Alternation) Branch(i int) []int { return a.groups[i] }
 
+// ResetsCounter tells whether Group.ResetsCounter holds for any group.
 func (p *Pattern) ResetsCounter() bool {
 	for _, g := range p.Groups {
 		if g.resetsCounter {
@@ -738,6 +756,7 @@ func (p *Pattern) ResetsCounter() bool {
 	return false
 }
 
+// DuplicateNames tells whether two groups have the same name.
 func (p *Pattern) DuplicateNames() bool {
 	seen := map[string]bool{}
 	for _, g := range p.Groups {
@@ -752,18 +771,24 @@ func (p *Pattern) DuplicateNames() bool {
 	return false
 }
 
+// WithRequired gives the pattern as it is when the group matched. What the group is in then
+// makes none of those within it optional.
 func (p *Pattern) WithRequired(g int) *Pattern {
 	out := p.clone()
 	out.Groups[g].forcedRequired = true
 	return out
 }
 
+// WithBranchMatched gives the pattern as it is when the branch matched that the group is in.
+// The group is optional only if it is so within the branch.
 func (p *Pattern) WithBranchMatched(g int) *Pattern {
 	out := p.clone()
 	out.Groups[g].forcedBranch = true
 	return out
 }
 
+// WithUnmatched gives the pattern as it is when the group did not match and its item is
+// there all the same, with the text.
 func (p *Pattern) WithUnmatched(g int, text Text) *Pattern {
 	out := p.clone()
 	out.Groups[g].forcedRequired = true
@@ -771,6 +796,8 @@ func (p *Pattern) WithUnmatched(g int, text Text) *Pattern {
 	return out
 }
 
+// InOptionalAlternation tells whether the alternation that the group is in may be left out
+// as a whole.
 func (p *Pattern) InOptionalAlternation(g int) bool {
 	group := p.Groups[g]
 	if group.alternation == none {

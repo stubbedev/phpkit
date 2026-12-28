@@ -51,6 +51,8 @@ type Layout struct {
 
 type probes [numProbes]string
 
+// Lock is the path of the composer.lock that belongs to the manifest, whether it exists or
+// not.
 func (l Layout) Lock() string {
 	if base, ok := strings.CutSuffix(l.Manifest, manifestExtension); ok {
 		return base + lockExtension
@@ -58,6 +60,8 @@ func (l Layout) Lock() string {
 	return l.Manifest + lockExtension
 }
 
+// Inputs gives the files whose change may change what Load gives, also those that do not
+// exist.
 func (l Layout) Inputs() []string {
 	inputs := make([]string, 0, 10+numProbes+int(numGenerated))
 	inputs = append(inputs, l.Manifest)
@@ -79,10 +83,13 @@ func (l Layout) Inputs() []string {
 	return inputs
 }
 
+// EnvInputs gives the environment variables whose change may change the layout.
 func (l Layout) EnvInputs() EnvInputs {
 	return EnvInputs{Names: unpackEnvNames(l.envNames), Prefixes: unpackEnvNames(l.envPrefixes)}
 }
 
+// Locate finds the manifest and the vendor directory of a project as Composer does, with its
+// environment variables and global configuration.
 func Locate(host Host, dir string) (Layout, error) {
 	layout, _, err := locate(host, dir)
 	return layout, err

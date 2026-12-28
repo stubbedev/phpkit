@@ -44,6 +44,7 @@ type Tag struct {
 	Description ast.Span
 }
 
+// VariableName gives the variable that the tag is about, without its $.
 func (t *Tag) VariableName(src string) string {
 	return strings.TrimPrefix(t.Variable.Text(src), token.TextVariablePrefix)
 }
@@ -68,6 +69,8 @@ type Doc struct {
 
 var docs = sync.Pool{New: func() any { return new(Doc) }}
 
+// Inspect lends a Doc to parse comments with, one after the other. What it holds is gone
+// once use returns.
 func Inspect(use func(*Doc)) {
 	d := docs.Get().(*Doc)
 	defer d.release()
@@ -83,6 +86,7 @@ func (d *Doc) release() {
 	docs.Put(d)
 }
 
+// Parse reads the comment at a place of src, and forgets the one before.
 func (d *Doc) Parse(src string, comment ast.Span) {
 	d.src, d.Span = src, comment
 	d.Summary, d.Description = ast.Span{}, ast.Span{}
@@ -187,6 +191,8 @@ func (d *Doc) prose(region ast.Span) {
 	d.Summary, d.Description = summary, rest
 }
 
+// Prose gives the text at a place of the comment without the asterisks at the start of its
+// lines.
 func (d *Doc) Prose(s ast.Span) string {
 	var b strings.Builder
 	for line := range d.lines(s) {
@@ -198,6 +204,8 @@ func (d *Doc) Prose(s ast.Span) string {
 	return b.String()
 }
 
+// Names gives every name in the types of the comment, of classes as well as of builtin
+// types.
 func (d *Doc) Names() iter.Seq[Type] {
 	return func(yield func(Type) bool) {
 		for id := range d.nodes {
@@ -232,8 +240,11 @@ func (d *Doc) Variables() iter.Seq[ast.Span] {
 	}
 }
 
+// TagsOf gives the tags of a kind whose types could be read.
 func (d *Doc) TagsOf(kind TagKind) iter.Seq[*Tag] { return d.tagsWith(kind, 0) }
 
+// TagsMatchingGlobals gives the tags of a kind with a type such as FOO_*, which stands for
+// global constants. TagsOf leaves them out.
 func (d *Doc) TagsMatchingGlobals(kind TagKind) iter.Seq[*Tag] {
 	return d.tagsWith(kind, TagInvalid|TagMatchesGlobals)
 }
@@ -248,6 +259,8 @@ func (d *Doc) tagsWith(kind TagKind, validity TagFlags) iter.Seq[*Tag] {
 	}
 }
 
+// TypeAliases gives the tags that declare a type alias and name it, also those whose type
+// could not be read.
 func (d *Doc) TypeAliases() iter.Seq[*Tag] {
 	return func(yield func(*Tag) bool) {
 		for i := range d.Tags {

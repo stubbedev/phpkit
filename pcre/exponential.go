@@ -35,6 +35,7 @@ type Runaway struct {
 	Times                int
 }
 
+// Input is the whole input that Start, Repeated and End make.
 func (r Runaway) Input() string { return r.Start + strings.Repeat(r.Repeated, r.Times) + r.End }
 
 // Exponential builds an input on which the pattern backtracks exponentially, which it

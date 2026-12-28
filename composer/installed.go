@@ -42,6 +42,8 @@ func (p *installed) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+// Installed reads the packages that Composer lists in the vendor directory, with where each
+// of them is.
 func Installed(fsys fs.FS, vendorDir string) ([]Package, error) {
 	dir := mapsDir(vendorDir)
 	name := filepath.Join(dir, installedFile)

@@ -11,6 +11,7 @@ type Mark struct {
 	extra uint32
 }
 
+// Mark gives how far the tree is built. A Subtree lies between two of them.
 func (b *Builder) Mark() Mark {
 	return Mark{nodes: uint32(len(b.nodes)), extra: uint32(len(b.extra))}
 }
@@ -32,18 +33,22 @@ type IDRange struct {
 	Start, End NodeID
 }
 
+// From gives the IDs that the copied nodes had in the tree they come from.
 func (r Relocation) From() IDRange {
 	return IDRange{Start: NodeID(r.from.nodes), End: NodeID(r.from.nodes + r.count)}
 }
 
+// To gives the IDs of the copied nodes in the tree being built.
 func (r Relocation) To() IDRange {
 	return IDRange{Start: NodeID(r.to.nodes), End: NodeID(r.to.nodes + r.count)}
 }
 
+// Mark gives the place in the new tree of a mark that was within the copied nodes.
 func (r Relocation) Mark(m Mark) Mark {
 	return Mark{nodes: m.nodes - r.from.nodes + r.to.nodes, extra: m.extra - r.from.extra + r.to.extra}
 }
 
+// ID gives the new ID of a copied node.
 func (r Relocation) ID(id NodeID) NodeID {
 	if id == 0 {
 		return 0
@@ -51,6 +56,8 @@ func (r Relocation) ID(id NodeID) NodeID {
 	return id - NodeID(r.from.nodes) + NodeID(r.to.nodes)
 }
 
+// Graft copies a subtree of a finished tree into the one being built, with its spans moved
+// by Shift, and gives its root there.
 func Graft[T View[T]](b *Builder, t Subtree) (T, Relocation) {
 	var root T
 	t.From.checkOpen()

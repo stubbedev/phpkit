@@ -46,6 +46,8 @@ var memberKindNames = [numMemberKinds]string{Method: nameMethod, Property: nameP
 
 func (k MemberKind) String() string { return memberKindNames[k] }
 
+// CompareName compares the names of two members of a kind: those of methods without regard
+// to case.
 func (k MemberKind) CompareName(x, y string) int {
 	if k == Method {
 		return token.CompareFoldASCII(x, y)
@@ -331,6 +333,8 @@ func constantOf(t *Table, i uint32) ConstantSymbol { return ConstantSymbol{t, i}
 func includeOf(t *Table, i uint32) IncludeSymbol   { return IncludeSymbol{t, i} }
 func aliasOf(t *Table, i uint32) AliasSymbol       { return AliasSymbol{t, i} }
 
+// Classes gives the classes, interfaces, traits and enums, also those declared within a
+// function or a condition.
 func (t *Table) Classes() iter.Seq[ClassSymbol] {
 	return func(yield func(ClassSymbol) bool) {
 		for i := range t.layout.classes {
@@ -351,14 +355,17 @@ func (t *Table) Functions() iter.Seq[FunctionSymbol] {
 	}
 }
 
+// Constants gives those of const and of define() with a name that is known.
 func (t *Table) Constants() iter.Seq[ConstantSymbol] {
 	return func(yield func(ConstantSymbol) bool) { each(t, all(t.layout.constants), constantOf, yield) }
 }
 
+// Includes gives every include and require, also those whose path is not known.
 func (t *Table) Includes() iter.Seq[IncludeSymbol] {
 	return func(yield func(IncludeSymbol) bool) { each(t, all(t.layout.includes), includeOf, yield) }
 }
 
+// Aliases gives the calls of class_alias() with names that are known.
 func (t *Table) Aliases() iter.Seq[AliasSymbol] {
 	return func(yield func(AliasSymbol) bool) { each(t, all(t.layout.aliases), aliasOf, yield) }
 }
@@ -385,6 +392,7 @@ func (t *Table) IncludeAt(i uint32) IncludeSymbol { return includeOf(t, all(t.la
 
 func (t *Table) AliasAt(i uint32) AliasSymbol { return aliasOf(t, all(t.layout.aliases).at(i)) }
 
+// Class finds a class by its full name, without regard to case.
 func (t *Table) Class(name string) (ClassSymbol, bool) {
 	for i := range t.layout.classes {
 		if c := classOf(t, i); strings.EqualFold(c.Name(), name) {
@@ -401,13 +409,17 @@ type ClassSymbol struct {
 
 func (c ClassSymbol) r() *classRecord { return &c.t.classes()[c.i] }
 
-func (c ClassSymbol) Name() string        { return c.t.str(c.r().name) }
-func (c ClassSymbol) Kind() ClassKind     { return c.r().kind }
-func (c ClassSymbol) Flags() Flags        { return c.r().flags }
-func (c ClassSymbol) Span() ast.Span      { return c.r().span }
-func (c ClassSymbol) NameSpan() ast.Span  { return c.r().nameSpan }
-func (c ClassSymbol) Doc() ast.Span       { return c.r().doc }
+func (c ClassSymbol) Name() string       { return c.t.str(c.r().name) }
+func (c ClassSymbol) Kind() ClassKind    { return c.r().kind }
+func (c ClassSymbol) Flags() Flags       { return c.r().flags }
+func (c ClassSymbol) Span() ast.Span     { return c.r().span }
+func (c ClassSymbol) NameSpan() ast.Span { return c.r().nameSpan }
+func (c ClassSymbol) Doc() ast.Span      { return c.r().doc }
+
+// BackingType is the type of the cases of a backed enum.
 func (c ClassSymbol) BackingType() string { return c.t.str(c.r().backing) }
+
+// Extends gives the parent of a class, or all of those of an interface.
 func (c ClassSymbol) Extends() iter.Seq[string] {
 	return func(yield func(string) bool) { each(c.t, c.r().extends, nameOf, yield) }
 }
@@ -447,16 +459,23 @@ type MemberSymbol struct {
 
 func (m MemberSymbol) r() *memberRecord { return &m.t.members()[m.i] }
 
-func (m MemberSymbol) Name() string              { return m.t.str(m.r().name) }
-func (m MemberSymbol) Kind() MemberKind          { return m.r().kind }
-func (m MemberSymbol) Visibility() Visibility    { return m.r().visibility }
+func (m MemberSymbol) Name() string           { return m.t.str(m.r().name) }
+func (m MemberSymbol) Kind() MemberKind       { return m.r().kind }
+func (m MemberSymbol) Visibility() Visibility { return m.r().visibility }
+
+// SetVisibility is that for writing a property. Where the flags have no ExplicitSet it is
+// Visibility, or Protected for a public readonly property.
 func (m MemberSymbol) SetVisibility() Visibility { return m.r().setVisibility }
 func (m MemberSymbol) Flags() Flags              { return m.r().flags }
-func (m MemberSymbol) Type() string              { return m.t.str(m.r().typ) }
-func (m MemberSymbol) Span() ast.Span            { return m.r().span }
-func (m MemberSymbol) NameSpan() ast.Span        { return m.r().nameSpan }
-func (m MemberSymbol) Doc() ast.Span             { return m.r().doc }
-func (m MemberSymbol) Value() ast.Span           { return m.r().value }
+
+// Type is the native type of a property or a constant, or that which a method returns.
+func (m MemberSymbol) Type() string       { return m.t.str(m.r().typ) }
+func (m MemberSymbol) Span() ast.Span     { return m.r().span }
+func (m MemberSymbol) NameSpan() ast.Span { return m.r().nameSpan }
+func (m MemberSymbol) Doc() ast.Span      { return m.r().doc }
+
+// Value is where the default of a property or the value of a constant or a case stands.
+func (m MemberSymbol) Value() ast.Span { return m.r().value }
 
 func (m MemberSymbol) Params() iter.Seq[ParamSymbol] {
 	return func(yield func(ParamSymbol) bool) { each(m.t, m.r().params, paramOf, yield) }
@@ -472,9 +491,11 @@ type ParamSymbol struct {
 
 func (p ParamSymbol) r() *paramRecord { return &p.t.params()[p.i] }
 
-func (p ParamSymbol) Name() string           { return p.t.str(p.r().name) }
-func (p ParamSymbol) Type() string           { return p.t.str(p.r().typ) }
-func (p ParamSymbol) Flags() Flags           { return p.r().flags }
+func (p ParamSymbol) Name() string { return p.t.str(p.r().name) }
+func (p ParamSymbol) Type() string { return p.t.str(p.r().typ) }
+func (p ParamSymbol) Flags() Flags { return p.r().flags }
+
+// Visibility is that of the property which a promoted parameter declares.
 func (p ParamSymbol) Visibility() Visibility { return p.r().visibility }
 func (p ParamSymbol) Span() ast.Span         { return p.r().span }
 func (p ParamSymbol) Default() ast.Span      { return p.r().value }
@@ -514,6 +535,7 @@ func (c ConstantSymbol) Doc() ast.Span      { return c.r().doc }
 func (c ConstantSymbol) Value() ast.Span    { return c.r().value }
 func (c ConstantSymbol) Flags() Flags       { return c.r().flags }
 
+// Parts gives the pieces that the value is joined from, and none when it is not known.
 func (c ConstantSymbol) Parts() []consteval.Part { return c.t.partsOf(c.r().parts) }
 
 type IncludeSymbol struct {
@@ -523,14 +545,20 @@ type IncludeSymbol struct {
 
 func (s IncludeSymbol) r() *includeRecord { return &s.t.includes()[s.i] }
 
+// Kind is the keyword, such as token.RequireOnce.
 func (s IncludeSymbol) Kind() token.Kind { return s.r().kind }
-func (s IncludeSymbol) Base() PathBase   { return s.r().base }
-func (s IncludeSymbol) Path() string     { return s.t.str(s.r().path) }
-func (s IncludeSymbol) Span() ast.Span   { return s.r().span }
+
+// Base tells what Path is relative to. That of a path which is not known is Dynamic.
+func (s IncludeSymbol) Base() PathBase { return s.r().base }
+
+// Path is empty where Base is Dynamic or Composite.
+func (s IncludeSymbol) Path() string   { return s.t.str(s.r().path) }
+func (s IncludeSymbol) Span() ast.Span { return s.r().span }
 
 // Local tells that a function includes the file, and not the code outside of all of them.
 func (s IncludeSymbol) Local() bool { return s.r().local }
 
+// Parts gives the pieces that the path is joined from, for one that is Composite.
 func (s IncludeSymbol) Parts() []consteval.Part { return s.t.partsOf(s.r().parts) }
 
 type AliasSymbol struct {
@@ -540,6 +568,8 @@ type AliasSymbol struct {
 
 func (a AliasSymbol) r() *aliasRecord { return &a.t.aliases()[a.i] }
 
-func (a AliasSymbol) Name() string     { return a.t.str(a.r().name) }
+func (a AliasSymbol) Name() string { return a.t.str(a.r().name) }
+
+// Original is the class that Name is another name of.
 func (a AliasSymbol) Original() string { return a.t.str(a.r().original) }
 func (a AliasSymbol) Span() ast.Span   { return a.r().span }

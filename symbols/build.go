@@ -43,6 +43,8 @@ type ClassDecl struct {
 	Attrs      ast.Nodes[ast.AttributeGroup]
 }
 
+// ClassDeclOf reads the declaration of a class, an anonymous class, an interface, a trait or
+// an enum in one form.
 func ClassDeclOf(n ast.Node) (ClassDecl, bool) {
 	read := classDecls[n.Kind()]
 	if read == nil {
@@ -102,6 +104,7 @@ var builders = sync.Pool{New: func() any {
 	return b
 }}
 
+// Parse builds the table of a source. Build does it for a tree that is there.
 func Parse(src string, version token.Version) (*Table, error) {
 	var table *Table
 	err := parser.Inspect(src, version, func(tree *ast.File) {
@@ -110,6 +113,7 @@ func Parse(src string, version token.Version) (*Table, error) {
 	return table, err
 }
 
+// Build lists what a file declares and includes. The table keeps nothing of the tree.
 func Build(tree *ast.File, src string, table *names.Table) *Table {
 	return BuildFor(tree.Version, tree, src, table)
 }
@@ -397,10 +401,13 @@ func VisibilityOf(k token.Kind) (Visibility, bool) {
 	return v - 1, v != 0
 }
 
+// Modifiers gives the visibility, that for writing, as SetVisibility tells, and the flags.
 func Modifiers(ms ast.Nodes[ast.Modifier]) (Visibility, Visibility, Flags) {
 	return PropertyModifiers(ms, 0)
 }
 
+// PropertyModifiers is Modifiers for a property, which is readonly when the flags of its
+// class say so.
 func PropertyModifiers(ms ast.Nodes[ast.Modifier], class Flags) (Visibility, Visibility, Flags) {
 	vis, set := Public, Public
 	flags := class & Readonly
@@ -684,6 +691,7 @@ func includePath(v consteval.Value) (PathBase, string) {
 	return PathBaseOf(s), filepath.Clean(s)
 }
 
+// PathBaseOf tells what PHP takes the path of an include as relative to.
 func PathBaseOf(s string) PathBase {
 	switch {
 	case s == token.TextNone:
