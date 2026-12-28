@@ -138,6 +138,7 @@ type Analyzer struct {
 	calleeWrites     map[calleeKey]calleeWrites
 	staticUses       staticUses
 	classesWritten   map[string]string
+	lambdaHeld       []types.Type
 	receiversHeld    []ast.NodeID
 	kindsApart       map[taking]kindsApart
 	methodUses       methodUses
@@ -268,6 +269,8 @@ type function struct {
 	capturedByReference []string
 	aliased             aliasedNames
 
+	// lambdaHeld is where the values begin that the lambdas of the body hold.
+	lambdaHeld int
 	// lentForGood tells that a callee keeps a reference to a variable of the body.
 	lentForGood bool
 }
@@ -1135,6 +1138,7 @@ func (a *Analyzer) ownStatics(t types.Type) types.Type {
 
 func (a *Analyzer) body(f function, body ast.Block, s *scope) {
 	outer := a.fn
+	f.lambdaHeld = len(a.lambdaHeld)
 	f.body, f.generator, f.exits, f.declared, f.yields, f.yieldedFrom, f.gotos, f.back, f.statics, f.closures, f.captured, f.capturedByReference, f.capturedKnown, f.creating, f.creatingKnown, f.aliased = body, generatorUnknown, len(a.exits), types.Type{}, [2]types.Type{}, len(a.flow.yielded), nil, nil, nil, nil, nil, nil, false, false, false, aliasedNames{}
 	a.fn = f
 	if !f.closure {
@@ -1158,6 +1162,7 @@ func (a *Analyzer) body(f function, body ast.Block, s *scope) {
 	a.flow.finallies = 0
 	a.walkBody(body, s)
 	a.flow.yielded = a.flow.yielded[:f.yieldedFrom]
+	a.lambdaHeld = a.lambdaHeld[:f.lambdaHeld]
 	a.fn, a.flow.statement, a.flow.voided, a.flow.finallies = outer, statement, voided, finallies
 }
 

@@ -445,6 +445,7 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 		a.usageParams(e, c.Params())
 		a.lambdaDeclared(c.Attrs(), c.Params(), c.ReturnType(), s)
 		a.closureUses(c)
+		a.closureKeeps(c, s)
 		return a.lambda(e, s)
 	case ast.KindArrowFunction:
 		f := ast.Narrow[ast.ArrowFunction](e)
@@ -3729,6 +3730,7 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 	defer a.uncovered()()
 	sent := a.closureReturn
 	a.closureReturn = types.Type{}
+	a.arrowKeeps(f, s)
 	inner := a.clone(s)
 	names := a.namesTaken(f.Body().Node(), s)
 	defer a.leaveNames(names)

@@ -298,3 +298,78 @@ function bound(): bool
 
     return Counter::$count === 0 && $reset !== null;
 }
+
+function cleared(): bool
+{
+    $gone = new Dies();
+    Dies::$dead = 0;
+    clears($gone);
+
+    return Dies::$dead === 0;
+}
+
+function clears(?Dies &$given): void
+{
+    $given = null;
+}
+
+function clearedByAnother(): bool
+{
+    $gone = new Dies();
+    Dies::$dead = 0;
+    handsOn($gone);
+
+    return Dies::$dead === 0;
+}
+
+function handsOn(?Dies &$given): void
+{
+    clears($given);
+}
+
+function lent(): bool
+{
+    $lent = new Dies();
+    Dies::$dead = 0;
+    keepsGiven($lent);
+
+    return Dies::$dead === 0 && $lent instanceof Dies;
+}
+
+function keepsGiven(Dies &$given): bool
+{
+    return $given instanceof Dies;
+}
+
+function heldByClosure(): bool
+{
+    $gone = new Dies();
+    $holds = function () use ($gone): bool {
+        return $gone instanceof Dies;
+    };
+    unset($gone);
+    Dies::$dead = 0;
+    $holds = null;
+
+    return Dies::$dead === 0 && $holds === null;
+}
+
+function heldByArrow(): bool
+{
+    $gone = new Dies();
+    $holds = fn(): bool => $gone instanceof Dies;
+    unset($gone);
+    Dies::$dead = 0;
+    unset($holds);
+
+    return Dies::$dead === 0;
+}
+
+function holdsNothing(int $number): bool
+{
+    $adds = fn(int $to): int => $to + $number;
+    Dies::$dead = 0;
+    unset($adds);
+
+    return Dies::$dead === 0;
+}

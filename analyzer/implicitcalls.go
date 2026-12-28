@@ -249,6 +249,9 @@ func (a *Analyzer) releasedRuns(target ast.Expr, s *scope) {
 	if held.IsNil() || a.allOf(held, isScalar) || a.heldElsewhere(target, s) || a.heldByForeach(target, s) {
 		return
 	}
+	if doubts && a.anyOf(held, isCallable) {
+		a.lambdasDestroyed()
+	}
 	asked := releaseWrites | a.recordsRelease()
 	untouched := (doubts || a.forgetsRan()) && a.untouched(target, held)
 	if doubts && !untouched {
@@ -282,6 +285,46 @@ func (a *Analyzer) recordsRelease() releaseAsked {
 	return releaseNoted
 }
 
+// closureKeeps notes what a closure keeps of the variables that it captures by value.
+func (a *Analyzer) closureKeeps(c ast.Closure, s *scope) {
+	if a.forgetsAliases() {
+		return
+	}
+	for _, use := range c.Uses().All() {
+		if !use.ByRef() {
+			a.lambdaKeeps(use.Var(), s)
+		}
+	}
+}
+
+// arrowKeeps notes what an arrow function keeps of the variables that its body names.
+func (a *Analyzer) arrowKeeps(f ast.ArrowFunction, s *scope) {
+	if a.forgetsAliases() {
+		return
+	}
+	ast.Walk(f.Body().Node(), func(n ast.Node) bool {
+		if v, ok := ast.As[ast.Variable](n); ok {
+			a.lambdaKeeps(v, s)
+		}
+		return true
+	})
+}
+
+func (a *Analyzer) lambdaKeeps(v ast.Variable, s *scope) {
+	held, ok := s.get(ast.VariableName(a.src.Text, v))
+	if ok && a.carriesObject(held.typ, 0) && !slices.Contains(a.lambdaHeld[a.fn.lambdaHeld:], held.typ) {
+		a.lambdaHeld = append(a.lambdaHeld, held.typ)
+	}
+}
+
+// lambdasDestroyed follows the destructors of what the lambdas of the body hold, as one of
+// them is let go.
+func (a *Analyzer) lambdasDestroyed() {
+	for _, held := range a.lambdaHeld[a.fn.lambdaHeld:] {
+		a.letGo(held, releaseWrites|releaseWritesWithin)
+	}
+}
+
 // enterComputed notes that a target is written what an operator makes of its value: what `??=`
 // replaces is null, and all but `.=` take no object that has a destructor.
 func (a *Analyzer) enterComputed(target ast.Expr) (outer ast.NodeID) {
@@ -298,7 +341,7 @@ func (a *Analyzer) givenReleased(d declared, args []argument, s *scope) {
 		return
 	}
 	builtin := a.cb.Builtin(d.member.File())
-	if !builtin && !a.forgetsAliases() || builtin && d.kind == FunctionCall && (keepsItems[d.member.Name()] || onlyReads[d.member.Name()]) {
+	if builtin && d.kind == FunctionCall && (keepsItems[d.member.Name()] || onlyReads[d.member.Name()]) {
 		return
 	}
 	asked := releaseWrites
@@ -310,6 +353,12 @@ func (a *Analyzer) givenReleased(d declared, args []argument, s *scope) {
 		if !ok || p.Flags()&symbols.ByRef == 0 || arg.typ.IsNil() || a.allOf(arg.typ, isScalar) {
 			continue
 		}
+		if !builtin && !a.forgetsAliases() {
+			if doubts && a.carriesObject(arg.typ, 0) && a.replacesGiven(d, p) {
+				a.letGo(arg.typ, asked)
+			}
+			continue
+		}
 		if !builtin {
 			a.ranImplicitly = a.ranImplicitly || a.holdsUnnamed(arg.typ, 0) || a.anyOf(arg.typ, a.destructible)
 			continue
@@ -317,6 +366,27 @@ func (a *Analyzer) givenReleased(d declared, args []argument, s *scope) {
 		a.letGo(arg.typ, asked)
 		a.unknownDestroyed(arg.typ)
 	}
+}
+
+// replacesGiven tells whether a body is seen to write a parameter, or to hand it on.
+func (a *Analyzer) replacesGiven(d declared, p codex.Param) bool {
+	site, ok := a.siteOf(d)
+	if !ok {
+		return false
+	}
+	replaces := false
+	names := func(e ast.Expr) {
+		v, ok := ast.As[ast.Variable](offsetBase(e))
+		replaces = replaces || ok && ast.VariableName(site.src.Text, v) == p.Name()
+	}
+	codex.WalkOwnCode(site.body, func(n ast.Node) bool {
+		codex.WriteTargets(n, names)
+		if arg, ok := ast.As[ast.Arg](n); ok {
+			names(arg.Value())
+		}
+		return !replaces
+	})
+	return replaces
 }
 
 // keepsItems are the functions that leave in an array what it holds.

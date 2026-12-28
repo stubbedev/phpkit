@@ -383,6 +383,15 @@ destructorstatics.php:275:12 redundant-condition Buried::$dead === 0 is always t
 destructorstatics.php:290:9 undefined-variable variable $this is not defined
 destructorstatics.php:290:9 mixed-method-call method reset() called on mixed
 destructorstatics.php:299:12 redundant-condition Counter::$count === 0 is always true
+destructorstatics.php:311:1 too-wide-reference-type DestructorStatics\clears never assigns DestructorStatics\Dies to &$given, so it can be removed from the parameter type
+destructorstatics.php:336:33 redundant-condition $lent instanceof Dies is always true
+destructorstatics.php:341:12 redundant-condition $given instanceof Dies is always true
+destructorstatics.php:339:1 too-wide-bool DestructorStatics\keepsGiven is never false, so its type can be changed to true
+destructorstatics.php:348:16 redundant-condition $gone instanceof Dies is always true
+destructorstatics.php:354:33 redundant-condition $holds === null is always true
+destructorstatics.php:347:5 overwritten-assignment value assigned to $holds is overwritten before it is read
+destructorstatics.php:360:28 redundant-condition $gone instanceof Dies is always true
+destructorstatics.php:370:33 possible-integer-overflow int + int can leave the integer range and become a float
 docbranches.php:7:9 impossible-condition is_string($x) is always false
 docbranches.php:8:29 invalid-property-access property $length accessed on string
 docbranches.php:8:16 invalid-operand + on int<0, max> and mixed
