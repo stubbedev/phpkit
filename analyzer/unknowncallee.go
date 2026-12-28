@@ -171,7 +171,7 @@ func isLogical(e ast.Expr) bool {
 }
 
 func (a *Analyzer) unlessDecided(t types.Type) types.Type {
-	if t.Kind() == types.KindTrue || t.Kind() == types.KindFalse {
+	if isBoolLit(t) {
 		return a.arena.Bool()
 	}
 	return t

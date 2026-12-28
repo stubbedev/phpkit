@@ -483,6 +483,9 @@ func (r *classReader) join(at int, value valued) {
 		}
 	}
 	overflows, doubted := s.overflows|value.overflows&overflowsTyped, s.doubted || value.doubted
+	if isBoolLit(value.typ) && at == r.members[s.member].first && r.members[s.member].Kind() == symbols.Method && (s.typ.IsNil() || types.Equal(before, value.typ)) {
+		t, doubted = value.typ, true
+	}
 	switch {
 	case isUnknown(t):
 		r.opens(at)

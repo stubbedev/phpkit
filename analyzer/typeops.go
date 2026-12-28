@@ -67,6 +67,10 @@ func (a *Analyzer) callableMisses(declared, atom types.Type) bool {
 
 func scalarOrNull(t types.Type) bool { return isScalar(t) || t.Kind() == types.KindNull }
 
+func isBoolLit(t types.Type) bool {
+	return t.Kind() == types.KindTrue || t.Kind() == types.KindFalse
+}
+
 func stringLike(t types.Type) bool {
 	return isString(t) || t.Kind() == types.KindClassString || t.Kind() == types.KindClassStringLit
 }

@@ -73,7 +73,8 @@ func (a *Analyzer) inferenceOf(d declared) *inference {
 }
 
 // inferBody reads the body until what its calls to itself give holds what it
-// returns, starting from a body that never returns.
+// returns, starting from a body that never returns. The only bool that a body returns
+// stays that one, but doubted, so that no condition is called decided by it.
 func (a *Analyzer) inferBody(d declared, in Input, made *inference) {
 	assumed := types.NewArena()
 	a.inferred.assumed = assumed.Never()
@@ -92,6 +93,9 @@ func (a *Analyzer) inferBody(d declared, in Input, made *inference) {
 			break
 		}
 		if !a.inferred.recurs || types.Equal(before, t) {
+			if isBoolLit(returned.typ) {
+				t, returned.doubted = returned.typ, true
+			}
 			made.typ, made.overflows, made.doubted = keptApart(t), returned.overflows, returned.doubted
 			break
 		}
