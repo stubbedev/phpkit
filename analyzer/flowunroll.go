@@ -407,6 +407,7 @@ func (a *Analyzer) bindIteration(f ast.Foreach, it iteration, body *scope) {
 		a.itemsHandled(f, e, body)
 	}
 	a.assign(f.Value(), it.value, body)
+	a.followReferences(body)
 	a.iterationDefined(f, body)
 	a.itemTaken(f, it.value.typ, body)
 	if e := &a.exits[len(a.exits)-1]; e.unrolled {

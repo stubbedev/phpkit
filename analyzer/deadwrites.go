@@ -216,6 +216,12 @@ func dimRoot(e ast.Expr) (ast.Variable, bool) {
 }
 
 func (a *Analyzer) assign(target ast.Expr, value valued, s *scope) {
+	a.sweptWritten(target)
+	a.put(target, value, s)
+}
+
+// put is assign for what a target comes to hold through something that refers to it.
+func (a *Analyzer) put(target ast.Expr, value valued, s *scope) {
 	a.aliasesWritten(target, s)
 	a.assignTracked(target, value, s)
 	a.inferredAssigned(target, value, s)

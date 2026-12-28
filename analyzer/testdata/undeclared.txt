@@ -1122,6 +1122,67 @@ lender.php:26:5 missing-parameter-type Undeclared\Shared\Owner::keep has paramet
 lender.php:26:5 missing-return-type Undeclared\Shared\Owner::keep has no return type
 lender.php:31:5 missing-parameter-type Undeclared\Shared\Owner::rent has parameter $value with no type
 lender.php:31:5 missing-return-type Undeclared\Shared\Owner::rent has no return type
+loopedreferences.php:7 $items[] = $item => mixed
+loopedreferences.php:14 $items = [1, 2] => array{1, 2}
+loopedreferences.php:16 $seen = $item => mixed
+loopedreferences.php:28 $items = [$first, $second] => array{int, string}
+loopedreferences.php:30 $seen = [$key, $item] => array{-3|0|1, array{}|int|string}
+loopedreferences.php:31 $items[-3] = [] => array{}
+loopedreferences.php:39 $items = ['a' => 1, 'k' => 'v'] => array{a: 1, k: 'v'}
+loopedreferences.php:41 $items = [...$items, 0.5] => non-empty-array<int<0, max>|(literal-string&lowercase-string&non-falsy-string), 0.5|1|'v'>
+loopedreferences.php:52 $items = [1, 2] => array{1, 2}
+loopedreferences.php:53 $all = &$items => array{1, 2}
+loopedreferences.php:55 $seen = $item => int|(lowercase-string&non-falsy-string)
+loopedreferences.php:57 $all[] = 'a' => 'a'
+loopedreferences.php:59 $items[2] .= 'b' => lowercase-string&non-falsy-string
+loopedreferences.php:67 $items = ['a' => 1] => array{a: 1}
+loopedreferences.php:69 $value = &$items['b'] => 2
+loopedreferences.php:77 $items = [[1, 2]] => array{array{1, 2}}
+loopedreferences.php:79 $taken = $item => 1|'x'
+loopedreferences.php:81 $inner = $item => 'x'|array{1, 2}
+loopedreferences.php:90 $items = [1, 2, 3] => array{1, 2, 3}
+loopedreferences.php:92 $item *= 2 => 2|4|6
+loopedreferences.php:95 $seen = $items => non-empty-list<2|4|6|7|'last'>
+loopedreferences.php:103 $items = [$first, $second] => array{int, string}
+loopedreferences.php:105 $seen = $item => int|string
+loopedreferences.php:107 $items[1] = 'abc' => 'abc'
+loopedreferences.php:108 $item = 1.5 => 1.5
+loopedreferences.php:115 $items = [$first, $second] => array{int, string}
+loopedreferences.php:117 $before = $items => non-empty-list<int|string>
+loopedreferences.php:119 $inner = $items => non-empty-list<int|string>
+loopedreferences.php:128 $items = [$first, $second] => array{int, string}
+loopedreferences.php:129 $item = &$items[$last ? 1 : 0] => int|string
+loopedreferences.php:130 $before = $item => int|string
+loopedreferences.php:131 $item = $last ? 5 : 'x' => 5|'x'
+loopedreferences.php:138 $items = [1, 2, 3] => array{1, 2, 3}
+loopedreferences.php:140 $before = $item => 1|2|3
+loopedreferences.php:141 $item = 'text ' . $item => 'text 1'|'text 2'|'text 3'
+loopedreferences.php:144 $first = $items[0] => 'text 1'|'text 2'|'text 3'
+loopedreferences.php:151 $items = [1, 2, 3] => array{1, 2, 3}
+loopedreferences.php:154 $item = 'text' => 'text'
+loopedreferences.php:163 $rows = [['id' => 1], ['id' => 2]] => array{array{id: 1}, array{id: 2}}
+loopedreferences.php:165 $row['name'] = 'row ' . $row['id'] => 'row 1'|'row 2'
+loopedreferences.php:166 $row['at'] = $key => 0|1
+loopedreferences.php:169 $names = array_column($rows, 'name') => non-empty-list<'row 1'|'row 2'>
+loopedreferences.php:176 $items = ['a' => 1, 'b' => 'x'] => array{a: 1, b: 'x'}
+loopedreferences.php:177 $kept = [] => array{}
+loopedreferences.php:179 $kept['$' . $key] = &$items => 1|'x'
+loopedreferences.php:5:1 missing-iterable-value-type Undeclared\LoopedReferences\append has parameter $items with no value type in iterable type array
+loopedreferences.php:5:1 missing-parameter-type Undeclared\LoopedReferences\append has parameter $item with no type
+loopedreferences.php:12:1 missing-return-type Undeclared\LoopedReferences\grownByCall has no return type
+loopedreferences.php:26:1 missing-return-type Undeclared\LoopedReferences\grownByName has no return type
+loopedreferences.php:37:1 missing-return-type Undeclared\LoopedReferences\replacedOnTheWay has no return type
+loopedreferences.php:50:1 missing-return-type Undeclared\LoopedReferences\grownThroughAnother has no return type
+loopedreferences.php:65:1 missing-return-type Undeclared\LoopedReferences\writtenByTheNextRound has no return type
+loopedreferences.php:75:1 missing-return-type Undeclared\LoopedReferences\writtenByTheOuterLoop has no return type
+loopedreferences.php:88:1 missing-return-type Undeclared\LoopedReferences\writtenByALaterLoop has no return type
+loopedreferences.php:101:1 missing-return-type Undeclared\LoopedReferences\writtenAfterwards has no return type
+loopedreferences.php:113:1 missing-return-type Undeclared\LoopedReferences\writtenByALoopWithin has no return type
+loopedreferences.php:126:1 missing-return-type Undeclared\LoopedReferences\eitherOfTheItems has no return type
+loopedreferences.php:136:1 missing-return-type Undeclared\LoopedReferences\eachToText has no return type
+loopedreferences.php:149:1 missing-return-type Undeclared\LoopedReferences\eachWithTheOneBefore has no return type
+loopedreferences.php:161:1 missing-return-type Undeclared\LoopedReferences\eachNamed has no return type
+loopedreferences.php:174:1 missing-return-type Undeclared\LoopedReferences\eachInPlaceOfAll has no return type
 madearrays.php:10 $x['a'] = 1 => 1
 madearrays.php:11 $written = $x => mixed~array{}
 madearrays.php:12 $isArray = is_array($x) => bool

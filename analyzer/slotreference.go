@@ -379,14 +379,15 @@ func (s *scope) rootsWritten(written func(r *slotReference) bool) {
 }
 
 // variableWritten notes that a variable is written to, which the slots it refers to
-// have to take even where its type stays the same.
+// have to take even where its type stays the same: what one of several items is
+// replaced by need not be what it was.
 func (s *scope) variableWritten(name string) {
 	if s.references.live() == 0 {
 		return
 	}
 	found := s.referred.found[:0]
 	for i, r := range s.references.named(s.vars.names.find(name)) {
-		if r.written != r.stored {
+		if r.written != r.stored || !r.fixed() {
 			found = append(found, int32(i))
 		}
 	}
@@ -752,7 +753,7 @@ func (a *Analyzer) store(r slotReference, value valued, s *scope) types.Type {
 		return types.Type{}
 	}
 	a.quiet++
-	a.overwrite(r.property, filled, s)
+	a.overwriteReferred(r.property, filled, s)
 	a.quiet--
 	return filled.typ
 }
@@ -880,6 +881,7 @@ func (a *Analyzer) syncReferences(s *scope) bool {
 				a.followMoved(&r, s)
 			}
 		case stored != r.stored:
+			a.sweptThrough(&r, stored.typ)
 			s.assignCell(r.name, a.readThrough(&r, stored, held.valued))
 			s.keepApart(&r, held.valued)
 			s.doubtBeneath(r.name)
@@ -909,7 +911,7 @@ func (a *Analyzer) readThrough(r *slotReference, stored, held valued) valued {
 			stored = documented(declared)
 		}
 	}
-	if r.maybe || !a.fixedSlot(r.slot) {
+	if r.maybe || !r.fixed() {
 		return stored.with(held, a.either)
 	}
 	return stored
@@ -1337,7 +1339,7 @@ func (a *Analyzer) register(r slotReference, s *scope) int {
 	return at
 }
 
-func (a *Analyzer) fixedSlot(at slot) bool {
+func (at slot) fixed() bool {
 	return !slices.ContainsFunc(at.keys, func(key types.Type) bool { return !literalKey(key) })
 }
 

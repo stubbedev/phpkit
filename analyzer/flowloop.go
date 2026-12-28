@@ -41,6 +41,9 @@ type exit struct {
 	dim      string
 	element  string
 	item     string
+	// swept is what a foreach by reference goes over, where more than its variable is
+	// written to it.
+	swept ast.Expr
 }
 
 func (a *Analyzer) loop(st ast.Stmt, s *scope) {
@@ -111,6 +114,7 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 		a.quiet++
 		back, out := a.pass(st, primed)
 		a.quiet--
+		a.sweepWritten(back, first)
 		a.bodyEnded(st, back)
 		a.exits[len(a.exits)-1].once = a.followsValues() && a.entersOnce(st, back)
 		a.release(primed)
@@ -129,6 +133,7 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 		a.flow.mixed.lost = lost
 		back, out = a.pass(st, head)
 		advances = !back.exited
+		more := a.sweepWritten(back, round)
 		a.bodyEnded(st, back)
 		keepForeachReferences(out, back)
 		written = a.iterationWritten(st, &a.exits[len(a.exits)-1], back)
@@ -163,9 +168,9 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 			a.widenedFrom = a.widenedFrom[:mark]
 		}
 		final := &a.exits[len(a.exits)-1].final
-		settled := *final || a.same(head, next)
+		settled := *final || !more && a.same(head, next)
 		if !settled && !a.goesOn(reading, round) {
-			settled = a.generalizeUnsettled(next, head)
+			settled = a.generalizeUnsettled(next, head) && !more
 		}
 		if settled && (*final || !a.unrollsInFinalWalk(deferred)) {
 			a.keepHead(reading, next)
@@ -208,6 +213,71 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 	}
 	if st.Kind() != ast.KindDoWhile {
 		keepAssignmentsFromBefore(start, s)
+	}
+}
+
+// sweepWritten adds what the body of a foreach by reference leaves in what it goes over
+// to the items it takes, for PHP goes on to those that are written on the way. It tells
+// whether that is news.
+func (a *Analyzer) sweepWritten(back *scope, round int) bool {
+	e := &a.exits[len(a.exits)-1]
+	if e.swept.IsNil() || back.exited {
+		return false
+	}
+	key, value := a.iterateValue(a.quietly(e.swept, back))
+	before := iteration{e.key, e.value}
+	e.key, e.value = e.key.with(key.each(a.orArrayKey), a.either), e.value.with(a.mixedOr(value), a.either)
+	if round >= widenAfter {
+		e.key, e.value = before.key.with(e.key, a.widenedPass), before.value.with(e.value, a.widenedPass)
+	}
+	return e.key != before.key || e.value != before.value
+}
+
+// sweptWritten notes that something is written to an array that a foreach goes over by
+// reference, or to a part of it, by its name.
+func (a *Analyzer) sweptWritten(target ast.Expr) {
+	target = itemRoot(target)
+	for i := range a.exits[a.fn.exits:] {
+		e := &a.exits[a.fn.exits+i]
+		if subject, ok := a.sweeping(e.stmt); ok && e.swept.IsNil() && a.sameState(itemRoot(subject), target) {
+			e.swept = subject
+		}
+	}
+}
+
+// sweeping gives what a foreach goes over by reference, unless its variable takes the name
+// of it.
+func (a *Analyzer) sweeping(st ast.Stmt) (ast.Expr, bool) {
+	f, ok := ast.As[ast.Foreach](st)
+	if !ok || !f.ByRef() || a.sameState(itemRoot(f.Subject()), f.Value()) {
+		return ast.Expr{}, false
+	}
+	return f.Subject(), true
+}
+
+func (a *Analyzer) sameState(one, other ast.Expr) bool {
+	if one.Kind() != other.Kind() {
+		return false
+	}
+	key, ok := a.stateKey(one)
+	if !ok {
+		return false
+	}
+	same, _ := a.stateKey(other)
+	return key == same
+}
+
+// sweptThrough notes that the items of an array that a foreach goes over by reference came
+// to hold something new otherwise than through the variable of the foreach.
+func (a *Analyzer) sweptThrough(r *slotReference, stored types.Type) {
+	if !r.existing {
+		return
+	}
+	for i := range a.exits[a.fn.exits:] {
+		e := &a.exits[a.fn.exits+i]
+		if subject, ok := a.sweeping(e.stmt); ok && e.element == r.name && !a.check.Contains(a.orMixed(e.value.typ), stored) {
+			e.swept = subject
+		}
 	}
 }
 

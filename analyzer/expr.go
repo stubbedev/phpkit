@@ -499,6 +499,11 @@ func (a *Analyzer) willOverwrite(target ast.Expr, value valued) {
 }
 
 func (a *Analyzer) overwrite(target ast.Expr, value valued, s *scope) {
+	a.sweptWritten(target)
+	a.overwriteReferred(target, value, s)
+}
+
+func (a *Analyzer) overwriteReferred(target ast.Expr, value valued, s *scope) {
 	if _, pathed := a.pathOf(target); !pathed && target.Kind() != ast.KindArrayDimFetch {
 		a.aliasesWritten(target, s)
 		a.staticWritten(target, s)
@@ -507,7 +512,7 @@ func (a *Analyzer) overwrite(target ast.Expr, value valued, s *scope) {
 	}
 	silent, rec, sources, sourced := a.silence(a.enabled.without(assignedCodes)), a.rec, a.sources, a.sourced
 	a.rec = nil
-	a.assign(target, value, s)
+	a.put(target, value, s)
 	a.silent, a.rec, a.sources, a.sourced = silent, rec, sources, sourced
 }
 
