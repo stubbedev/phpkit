@@ -134,3 +134,4 @@ Twofold.php "<?php\n\nnamespace Shape;\n\nconst TWOFOLD = 1;\n" ``
 redoubled.php `function doubled() { return 'two'; }` `if (!function_exists('Shape\doubled')) { function doubled() { return 'two'; } }`
 redoubled.php `define('Shape\\DOUBLED', 'two');` `if (!defined('Shape\\DOUBLED')) { define('Shape\\DOUBLED', 'two'); }`
 running.php "define('ORDERED', 1);\ninclude __DIR__ . '/early.php';" "include __DIR__ . '/early.php';\ndefine('ORDERED', 1);"
+Drawer.php `class Drawer` `trait Paints { public function paint(string $with): int { return 1; } } class Drawer`

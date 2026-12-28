@@ -229,7 +229,7 @@ func newAsking(d *declared, edits []textEdit) asking {
 		for _, m := range members {
 			a.kinds[ofCallable] = append(a.kinds[ofCallable], text(k+token.TextDoubleColon+m))
 			a.kinds[ofMemberValue] = append(a.kinds[ofMemberValue], one(k+token.TextDoubleColon+m, func(cb *codex.Codebase, _ *types.Arena) (codex.Member, bool) {
-				if decl, ok := cb.Class(k); ok {
+				if decl, ok := cb.Class(k); ok && decl.Name() == k {
 					return decl.Decl().DeclaredMethod(codex.Unnoted{}, m)
 				}
 				return codex.Member{}, false
