@@ -108,7 +108,7 @@ func (p *analyzers) put(a *analyzer.Analyzer) {
 // Plugins read a project once: open it again when the files they read or
 // Composer's autoload rules change.
 func Open(root project.Root, cfg analyzer.Config, use ...plugins.Plugin) (*Session, error) {
-	if cfg.Load != nil || cfg.Asked != nil || cfg.Lend != nil {
+	if cfg.Load != nil || cfg.Asked != nil || cfg.Lend != nil || cfg.Inferences != nil {
 		return nil, fmt.Errorf(errOpen, root.Dir, ErrLoad)
 	}
 	read, err := plugins.Read(root)
@@ -133,7 +133,7 @@ func Open(root project.Root, cfg analyzer.Config, use ...plugins.Plugin) (*Sessi
 	s.offered = sync.OnceValue(func() []Completion { return offeredBy(s.codebase.Builtins()) })
 	s.config.Analysed, s.config.Lend = s.analysed, s.lend
 	if cfg.Features&analyzer.FeatureInferUndeclared != 0 {
-		s.config.Load, s.config.Asked, s.extended = s.load, s.asks, codex.NewAsks()
+		s.config.Load, s.config.Asked, s.config.Inferences, s.extended = s.load, s.asks, analyzer.NewInferences(), codex.NewAsks()
 		s.asked.reset()
 	}
 	if len(added.loadOrder) > 0 {

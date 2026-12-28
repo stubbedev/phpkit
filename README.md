@@ -735,7 +735,8 @@ for _, issue := range a.File(analyzer.Input{Tree: tree, Src: src, Names: resolve
   as it was, and with the proof rules every one is. Bodies in other files are read
   when `Config.Load` gives them. The first run over code without types takes
   about twice the work; analyzers of the same codebase share what is found until
-  a file changes. `Config.Asked` is told which files the analysis of a file rests
+  a file changes, or, when `Config.Inferences` is set, until its `Forget` is told
+  which files are to be analyzed again; a session does that. `Config.Asked` is told which files the analysis of a file rests
   on, and `Input.Asks` keeps what its code asked the codebase for:
   `Codebase.Changed` tells after an update whether any of that is another. Arithmetic on values that PHP may throw for gives what it computes with the
   others, where it is `mixed` otherwise. A call that returns shows that a

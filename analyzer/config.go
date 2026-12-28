@@ -169,6 +169,10 @@ type Config struct {
 	// Analyzers on several goroutines may call it at once, and more than once for the
 	// same files.
 	Asked func(by, of string, ask Ask)
+	// Inferences are kept for all analyzers that are given them, also over changes of the
+	// codebase, after which Inferences.Forget is to be told of the files that rest on
+	// those. Without them what is inferred lives until a declaration changes.
+	Inferences *Inferences
 }
 
 // Configure gives the rules of a PHPStan level, reported as errors, with inference on.

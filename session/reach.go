@@ -173,7 +173,8 @@ func (s *Session) renewed(path string, read scanned, apply func() update) update
 	return done
 }
 
-// asksAnew lets go of what the files asked and names those of them that are still there, sorted.
+// asksAnew lets go of what the files asked and of what their code gave, and names those of them
+// that are still there, sorted.
 func (s *Session) asksAnew(files []uint32) []string {
 	paths := make([]string, 0, len(files))
 	for _, id := range files {
@@ -183,6 +184,10 @@ func (s *Session) asksAnew(files []uint32) []string {
 		}
 	}
 	slices.Sort(paths)
+	s.config.Inferences.Forget(func(path string) bool {
+		_, named := slices.BinarySearch(paths, path)
+		return named || !s.analysed(path)
+	})
 	return paths
 }
 

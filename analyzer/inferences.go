@@ -48,10 +48,20 @@ func (n *neededInference) key() inferredKey {
 	return inferredKey{class: n.class.Name()}
 }
 
-// keptInference is what is known of a key: what it gives, or who makes that.
+// file gives the file whose code is read first for it. What it rests on in others, that one
+// asked for.
+func (n *neededInference) file() *codex.File {
+	if n.body.ok {
+		return n.body.file()
+	}
+	return n.class.Decl().File()
+}
+
+// keptInference is what is known of a key: what it gives and from which file, or who makes that.
 type keptInference struct {
 	maker *inferenceChain
 	made  *inference
+	from  *codex.File
 }
 
 // waitsFor tells whether an inference that is underway cannot be finished before the
@@ -66,8 +76,9 @@ func (k *keptInference) waitsFor(chain *inferenceChain) bool {
 	return false
 }
 
-// inferences are shared by the analyzers of a codebase that infer alike.
-type inferences struct {
+// Inferences are what the analyzers of a codebase infer that have the same Config, which share
+// it.
+type Inferences struct {
 	lock     sync.Mutex
 	finished *sync.Cond
 	known    map[inferredKey]*keptInference
@@ -77,13 +88,24 @@ type inferences struct {
 	bytes    atomic.Int64
 }
 
-func newInferences() *inferences {
-	i := &inferences{known: map[inferredKey]*keptInference{}}
+func NewInferences() *Inferences {
+	i := &Inferences{known: map[inferredKey]*keptInference{}}
 	i.finished = sync.NewCond(&i.lock)
 	return i
 }
 
-func (i *inferences) of(key inferredKey) *keptInference {
+// Forget lets go of what the code of some files gave, once the codebase changed and the
+// analysis of these may find something else. No analyzer may run meanwhile.
+func (i *Inferences) Forget(changed func(path string) bool) {
+	i.spare = nil
+	for key, kept := range i.known {
+		if kept.made == nil || changed(kept.from.Path()) {
+			delete(i.known, key)
+		}
+	}
+}
+
+func (i *Inferences) of(key inferredKey) *keptInference {
 	kept, ok := i.known[key]
 	if !ok {
 		kept = &keptInference{}
@@ -92,7 +114,7 @@ func (i *inferences) of(key inferredKey) *keptInference {
 	return kept
 }
 
-func (i *inferences) settled(key inferredKey) *inference {
+func (i *Inferences) settled(key inferredKey) *inference {
 	i.lock.Lock()
 	defer i.lock.Unlock()
 	return i.of(key).made
@@ -101,7 +123,7 @@ func (i *inferences) settled(key inferredKey) *inference {
 // claim gives an inference once another chain has made it. It gives nothing when the chain
 // that asks is to make it, or when the other one waits for that chain in turn: both then
 // make the same.
-func (i *inferences) claim(chain *inferenceChain, key inferredKey) *inference {
+func (i *Inferences) claim(chain *inferenceChain, key inferredKey) *inference {
 	i.lock.Lock()
 	defer i.lock.Unlock()
 	kept := i.of(key)
@@ -117,20 +139,20 @@ func (i *inferences) claim(chain *inferenceChain, key inferredKey) *inference {
 }
 
 // settle keeps what the last group of a chain gives.
-func (i *inferences) settle(chain *inferenceChain) {
+func (i *Inferences) settle(chain *inferenceChain) {
 	i.lock.Lock()
 	defer i.lock.Unlock()
 	for at := chain.top().members; at < len(chain.members); at++ {
 		m := &chain.members[at]
 		if kept := i.of(m.key); kept.made == nil {
-			kept.maker, kept.made = nil, m.last()
+			kept.maker, kept.made, kept.from = nil, m.last(), m.needed.file()
 		}
 	}
 	i.finished.Broadcast()
 }
 
 // leave has others make what a chain has not made, from a member on.
-func (i *inferences) leave(chain *inferenceChain, from int) {
+func (i *Inferences) leave(chain *inferenceChain, from int) {
 	if from == len(chain.members) {
 		return
 	}
@@ -144,7 +166,7 @@ func (i *inferences) leave(chain *inferenceChain, from int) {
 	i.finished.Broadcast()
 }
 
-func (i *inferences) borrow(asking *Analyzer) *Analyzer {
+func (i *Inferences) borrow(asking *Analyzer) *Analyzer {
 	i.lock.Lock()
 	n := len(i.spare)
 	if n == 0 {
@@ -160,7 +182,7 @@ func (i *inferences) borrow(asking *Analyzer) *Analyzer {
 	return spare
 }
 
-func (i *inferences) giveBack(spare *Analyzer) {
+func (i *Inferences) giveBack(spare *Analyzer) {
 	spare.leaveFile()
 	spare.inferred = inferring{}
 	i.lock.Lock()
@@ -175,19 +197,23 @@ type inferencesKey struct {
 	first     *Extender
 }
 
-func (a *Analyzer) inferences() *inferences {
+func (a *Analyzer) inferences() *Inferences {
 	if a.inferred.shared != nil {
 		return a.inferred.shared
 	}
+	if a.shared != nil {
+		a.inferred.shared = a.shared
+		return a.inferred.shared
+	}
 	if a.load == nil {
-		a.inferred.shared = newInferences()
+		a.inferred.shared = NewInferences()
 		return a.inferred.shared
 	}
 	key := inferencesKey{strict: a.inferredStrictly(), features: a.features, extenders: len(a.extenders)}
 	if key.extenders > 0 {
 		key.first = &a.extenders[0]
 	}
-	a.inferred.shared = a.cb.Derived(key, func(*codex.Codebase) any { return newInferences() }).(*inferences)
+	a.inferred.shared = a.cb.Derived(key, func(*codex.Codebase) any { return NewInferences() }).(*Inferences)
 	return a.inferred.shared
 }
 
@@ -210,7 +236,7 @@ func (a *Analyzer) inferrer() *Analyzer {
 // inferring is what an analyzer holds of inferences: those it asks, and the reading it
 // makes when it is one that infers.
 type inferring struct {
-	shared  *inferences
+	shared  *Inferences
 	chain   *inferenceChain
 	reading *groupReading
 	reader  *classReader
