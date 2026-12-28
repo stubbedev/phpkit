@@ -738,6 +738,21 @@ class DOMElement extends DOMNode
     public $localName;
 }
 
+class DOMDocument extends DOMNode
+{
+    /** @param non-empty-string $filename */
+    public function load(string $filename, int $options = 0) {}
+
+    /** @param non-empty-string $source */
+    public function loadXML(string $source, int $options = 0) {}
+
+    /** @param non-empty-string $source */
+    public function loadHTML(string $source, int $options = 0) {}
+
+    /** @param non-empty-string $filename */
+    public function loadHTMLFile(string $filename, int $options = 0) {}
+}
+
 class DOMAttr extends DOMNode
 {
     /** @var string */

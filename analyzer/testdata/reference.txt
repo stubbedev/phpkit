@@ -2155,6 +2155,11 @@ emptiedaccumulators.php:12:22 invalid-argument argument $values of PHPStan\dumpT
 emptiedaccumulators.php:15:22 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{k: int} given
 emptiedaccumulators.php:18:18 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{k: int, j: int<0, max>} given
 emptiedaccumulators.php:20:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{}|array{k: int, j: int<0, max>} given
+emptydocuments.php:8:14 invalid-argument argument $filename of DOMDocument::load expects non-empty-string, string given
+emptydocuments.php:9:17 invalid-argument argument $source of DOMDocument::loadXML expects non-empty-string, string given
+emptydocuments.php:10:18 invalid-argument argument $source of DOMDocument::loadHTML expects non-empty-string, string given
+emptydocuments.php:11:22 invalid-argument argument $filename of DOMDocument::loadHTMLFile expects non-empty-string, string given
+emptydocuments.php:12:17 invalid-argument argument $source of DOMDocument::loadXML expects non-empty-string, '' given
 enumstrings.php:18:13 invalid-return-statement Enumstrings\It::a returns class-string<I&BackedEnum>, declared Enumstrings\P
 enumstrings.php:30:13 invalid-return-statement Enumstrings\It::b returns I&BackedEnum, declared Enumstrings\P
 enumstrings.php:42:45 invalid-argument argument $value of BackedEnum::from expects int|string, mixed given
