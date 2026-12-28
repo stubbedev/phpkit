@@ -455,6 +455,7 @@ func (a *Analyzer) refer(slots []slotReference, s *scope) {
 			}
 			s.assignCell(r.name, stored)
 			held, _ = s.get(r.name)
+			a.sweptMade(&r, s)
 		}
 		r.written = held.valued
 		s.noteTouched((*scope).pendChanged)

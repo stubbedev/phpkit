@@ -182,3 +182,14 @@ function eachInPlaceOfAll()
 
     return $kept;
 }
+
+function eachWithOneMade()
+{
+    $items = [1, 2, 3];
+    foreach ($items as &$item) {
+        $seen = $item;
+        $made = &$items['made'];
+    }
+
+    return [$seen, $item];
+}

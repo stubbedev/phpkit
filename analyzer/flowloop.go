@@ -254,16 +254,27 @@ func (a *Analyzer) sweptWritten(target ast.Expr) {
 func (a *Analyzer) sharedWritten(r *slotReference, s *scope) {
 	for i := range a.exits[a.fn.exits:] {
 		e := &a.exits[a.fn.exits+i]
-		if f, ok := ast.As[ast.Foreach](e.stmt); ok && !f.ByRef() && !e.unrolled && e.swept.IsNil() && a.goesOver(f, r, s) {
+		if f, ok := ast.As[ast.Foreach](e.stmt); ok && !f.ByRef() && !e.unrolled && e.swept.IsNil() && a.goesOver(f.Subject(), r, s) {
 			e.swept = f.Subject()
 		}
 	}
 }
 
-func (a *Analyzer) goesOver(f ast.Foreach, r *slotReference, s *scope) bool {
-	return slices.ContainsFunc(a.referencedSlots(token.TextNone, f.Subject(), s), func(over slotReference) bool {
+func (a *Analyzer) goesOver(subject ast.Expr, r *slotReference, s *scope) bool {
+	return slices.ContainsFunc(a.referencedSlots(token.TextNone, subject, s), func(over slotReference) bool {
 		return over.variable == r.variable && over.root == r.root && len(r.keys) > len(over.keys) && over.holds(r.slot)
 	})
+}
+
+// sweptMade notes that a reference makes an item, which a foreach by reference over the
+// array comes to as well.
+func (a *Analyzer) sweptMade(r *slotReference, s *scope) {
+	for i := range a.exits[a.fn.exits:] {
+		e := &a.exits[a.fn.exits+i]
+		if subject, ok := a.sweeping(e.stmt); ok && e.swept.IsNil() && a.goesOver(subject, r, s) {
+			e.swept = subject
+		}
+	}
 }
 
 // sharedItem gives what an item that a variable refers to holds by now, which a foreach by
