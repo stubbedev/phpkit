@@ -1832,7 +1832,6 @@ func (c *Codebase) TraitUsersWithin(trait string, within func(path string) bool)
 				if !usesTrait(k, name) {
 					continue
 				}
-				c.noteName(ofClass, k.Name())
 				if k.Kind() != symbols.Trait {
 					out = append(out, TraitUser{Path: src.path, Class: k})
 					continue

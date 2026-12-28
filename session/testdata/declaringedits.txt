@@ -135,3 +135,4 @@ redoubled.php `function doubled() { return 'two'; }` `if (!function_exists('Shap
 redoubled.php `define('Shape\\DOUBLED', 'two');` `if (!defined('Shape\\DOUBLED')) { define('Shape\\DOUBLED', 'two'); }`
 running.php "define('ORDERED', 1);\ninclude __DIR__ . '/early.php';" "include __DIR__ . '/early.php';\ndefine('ORDERED', 1);"
 Drawer.php `class Drawer` `trait Paints { public function paint(string $with): int { return 1; } } class Drawer`
+Layers.php `trait Layers` `class Layers`
