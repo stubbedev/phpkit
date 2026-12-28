@@ -1206,6 +1206,18 @@ indexbounds.php:302:19 possible-integer-overflow int<0, max> + int<0, 5> can lea
 indexbounds.php:305:28 possible-integer-overflow int<0, max> + 1 can leave the integer range and become a float
 indexbounds.php:305:23 unproven-offset nothing shows that the offset int<1, max> exists on non-empty-list<string>
 indexbounds.php:318:16 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+indexedwrites.php:32:19 possible-integer-overflow int * 2 can leave the integer range and become a float
+indexedwrites.php:45:9 possible-integer-overflow int * 2 can leave the integer range and become a float
+indexedwrites.php:86:17 possible-integer-overflow int<0, max> + 1 can leave the integer range and become a float
+indexedwrites.php:89:13 possible-integer-overflow int<-1, max> + 1 can leave the integer range and become a float
+indexedwrites.php:136:5 invalid-return-statement IndexedWrites\beyond returns array<int<0, max>, int>, declared list<int>
+indexedwrites.php:145:24 possible-integer-overflow int<0, max> + 1 can leave the integer range and become a float
+indexedwrites.php:151:5 invalid-return-statement IndexedWrites\past returns non-empty-array<int<0, max>, int>, declared list<int>
+indexedwrites.php:164:5 invalid-return-statement IndexedWrites\removed returns array<int<0, max>, int>, declared list<int>
+indexedwrites.php:178:5 invalid-return-statement IndexedWrites\popped returns array<int<0, max>, int>, declared list<int>
+indexedwrites.php:190:5 invalid-return-statement IndexedWrites\negative returns array<int, int>, declared list<int>
+indexedwrites.php:212:5 invalid-return-statement IndexedWrites\noList returns array<int, int>, declared list<int>
+indexedwrites.php:240:13 invalid-property-assignment-value property $xs of IndexedWrites\Heap expects list<int>, non-empty-array<int<0, max>, int> given
 indirect.php:12:5 unproven-return nothing shows that App\Proof\guessed returns ($value is null ? 'null' : 'other') in the case where it returns 'null'
 indirect.php:32:5 unproven-return nothing shows that App\Proof\negated returns ($value is not null ? non-empty-string : string) in the case where it returns ''|'x'
 indirect.php:41:13 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int

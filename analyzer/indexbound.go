@@ -163,6 +163,18 @@ func (a *Analyzer) marginOf(array, index string, s *scope) (int64, bool) {
 	return by.Min, bounded && by.HasMin
 }
 
+// marginsLeft gives the margins that a write to an item of an array leaves as they are: how far
+// others stay below its count.
+func (a *Analyzer) marginsLeft(w dimWrite, s *scope) []variable {
+	var margins []variable
+	s.vars.readBy(w.container, &keptItems{container: w.container}, func(_ int, v *variable) {
+		if array, _, ok := strings.Cut(v.name, withinDim); ok && array == w.container {
+			margins = append(margins, *v)
+		}
+	})
+	return margins
+}
+
 // keepsWithin remembers how far a variable stays below the counts of arrays, but of none that
 // other code may write to.
 func (a *Analyzer) keepsWithin(name string, margins []indexMargin, s *scope) {
@@ -258,12 +270,12 @@ func (a *Analyzer) indexesBelow(b ast.Binary, s *scope, truthy bool) {
 
 // provesIndex tells whether an index that is looked up is one that a list or a string has.
 func (a *Analyzer) provesIndex(atom, key types.Type, l offsetLookup) bool {
-	return l.in != nil && (atom.IsList() || isString(atom)) && a.staysBelowCount(l.read, key, l.in)
+	return l.in != nil && (atom.IsList() || isString(atom)) && a.staysBelowCount(l.read, key, lastIndex, l.in)
 }
 
 // staysBelowCount tells whether an index certainly is below the count of an array, or the
-// length of a string, and not negative.
-func (a *Analyzer) staysBelowCount(read ast.ArrayDimFetch, key types.Type, s *scope) bool {
+// length of a string, by more than a margin and not negative.
+func (a *Analyzer) staysBelowCount(read ast.ArrayDimFetch, key types.Type, margin int64, s *scope) bool {
 	within, ok := intBounds(key)
 	if !ok || !within.HasMin || within.Min < 0 || !a.narrowable(read.Array()) {
 		return false
@@ -271,11 +283,11 @@ func (a *Analyzer) staysBelowCount(read ast.ArrayDimFetch, key types.Type, s *sc
 	path := a.pathKey(read.Array())
 	var marginsBuf [aliasBuffer]indexMargin
 	for _, m := range a.appendMargins(marginsBuf[:0], read.Dim(), s) {
-		if m.array == path && m.by >= lastIndex {
+		if m.array == path && m.by >= margin {
 			return true
 		}
 	}
 	size, known := a.sizeOf(read.Array(), s)
 	least, bounded := intBounds(size.typ)
-	return known && bounded && least.HasMin && within.HasMax && within.Max < least.Min
+	return known && bounded && least.HasMin && within.HasMax && within.Max+margin < least.Min
 }

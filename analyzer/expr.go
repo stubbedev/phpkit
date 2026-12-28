@@ -1032,7 +1032,7 @@ func (a *Analyzer) assignTarget(target ast.Expr, value valued, s *scope) {
 			key := a.evaluate(d.Dim(), s)
 			a.noteKey(d.Dim(), key.typ)
 			a.silent = outer
-			at := a.offsetTarget(d, key.typ, s)
+			at := a.offsetTarget(d, container.typ, key.typ, s)
 			a.offsetWrite(d, container.typ, key.typ, value.typ, s)
 			if a.rec != nil {
 				a.rec.expr(target, value)
@@ -1058,7 +1058,7 @@ func (a *Analyzer) assignTarget(target ast.Expr, value valued, s *scope) {
 					}
 				}
 				if path, ok := a.pathOf(d.Array()); ok {
-					a.rewriteOffset(dimWrite{container: path, array: container.typ, key: a.arena.CastKey(key.typ)}, s, func() {
+					a.rewriteOffset(dimWrite{container: path, array: container.typ, key: a.arena.CastKey(key.typ), count: at.count}, s, func() {
 						stored := a.storedIn(at, container, key, value)
 						s.writeObjectPath(path, stored.each(func(t types.Type) types.Type {
 							if isUnknown(t) {
@@ -1083,7 +1083,7 @@ func (a *Analyzer) assignTarget(target ast.Expr, value valued, s *scope) {
 				}
 			}
 			if path, ok := a.pathOf(d.Array()); ok && !container.typ.IsNil() {
-				a.rewriteOffset(dimWrite{container: path, array: container.typ, key: a.arena.CastKey(key.typ)}, s, func() {
+				a.rewriteOffset(dimWrite{container: path, array: container.typ, key: a.arena.CastKey(key.typ), count: at.count}, s, func() {
 					s.forget(path)
 					s.narrowPath(path, a.storedIn(at, container, key, value))
 				})
@@ -1110,10 +1110,10 @@ func (a *Analyzer) assignTarget(target ast.Expr, value valued, s *scope) {
 			key = a.evaluate(d.Dim(), s)
 			a.noteKey(d.Dim(), key.typ)
 		}
-		at := a.offsetTarget(d, key.typ, s)
+		at := a.offsetTarget(d, current.typ, key.typ, s)
 		a.offsetWrite(d, current.typ, key.typ, value.typ, s)
 		held := a.heldOrMissing(current)
-		a.rewriteOffset(dimWrite{container: name, array: held.typ, key: a.arena.CastKey(key.typ), value: value}, s, func() {
+		a.rewriteOffset(dimWrite{container: name, array: held.typ, key: a.arena.CastKey(key.typ), value: value, count: at.count}, s, func() {
 			if a.allOf(held.typ, isObject) && a.allOf(held.typ, a.offsetAccessible) {
 				s.mutateObject(name, everyPath)
 				return
@@ -1204,11 +1204,16 @@ func (a *Analyzer) storeThrough(d ast.ArrayDimFetch, value valued, before, s *sc
 		key = a.evaluate(d.Dim(), keys)
 	}
 	inner, nested := ast.As[ast.ArrayDimFetch](d.Array())
+	var name string
 	var container valued
 	if nested {
 		container = a.containerForWrite(inner, a.createdBy(d.Array(), keys), keys)
+	} else {
+		name = ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](d.Array()))
+		current, _ := keys.get(name)
+		container = current.valued
 	}
-	at := a.offsetTarget(d, key.typ, keys)
+	at := a.offsetTarget(d, container.typ, key.typ, keys)
 	performed()
 	a.quiet--
 	a.release(keys)
@@ -1216,10 +1221,9 @@ func (a *Analyzer) storeThrough(d ast.ArrayDimFetch, value valued, before, s *sc
 		a.storeThrough(inner, a.storedIn(at, container, key, value), before, s)
 		return
 	}
-	name := ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](d.Array()))
 	current, _ := s.get(name)
 	held := a.heldOrMissing(current)
-	a.rewriteOffset(dimWrite{container: name, array: held.typ, key: a.arena.CastKey(key.typ), value: value}, s, func() {
+	a.rewriteOffset(dimWrite{container: name, array: held.typ, key: a.arena.CastKey(key.typ), value: value, count: at.count}, s, func() {
 		s.set(name, a.storedIn(at, held, key, value))
 	})
 }

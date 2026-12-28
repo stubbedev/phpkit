@@ -10,11 +10,21 @@ import (
 	"github.com/stubbedev/phpkit/types"
 )
 
+// countChange tells what a write to an item does to the count of its array.
+type countChange uint8
+
+const (
+	countMayGrow countChange = iota
+	countStays
+	countMayShrink
+)
+
 type dimWrite struct {
 	container string
 	array     types.Type
 	key       types.Type
 	value     valued
+	count     countChange
 }
 
 // keptItems are the items of a container that a write to others of them leaves
@@ -46,6 +56,10 @@ func (s *scope) keeps(path string) bool {
 }
 
 func (a *Analyzer) rewriteOffset(w dimWrite, s *scope, write func()) {
+	if a.provesIndexes() && w.count != countMayShrink && !w.array.IsNil() && a.allOf(w.array, isArray) {
+		margins := a.marginsLeft(w, s)
+		defer s.vars.putAll(margins)
+	}
 	mark := len(a.textBuf)
 	defer func() { a.textBuf = a.textBuf[:mark] }()
 	if !w.key.IsNil() && !a.anyOf(w.array, isObject) && (literalKey(w.key) || a.allOf(w.array, isArray)) && a.writtenOffsets(w.key) {

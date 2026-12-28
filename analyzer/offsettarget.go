@@ -12,11 +12,27 @@ const nextOffset = 1
 type offsetTarget struct {
 	ast.ArrayDimFetch
 	tracked bool
+	count   countChange
 }
 
-func (a *Analyzer) offsetTarget(d ast.ArrayDimFetch, key types.Type, s *scope) offsetTarget {
+func (a *Analyzer) offsetTarget(d ast.ArrayDimFetch, container, key types.Type, s *scope) offsetTarget {
 	_, tracked := a.pathType(d.Expr(), s)
-	return offsetTarget{d, tracked || !d.Dim().IsNil() && (a.staysWithin(d, key, s) || a.iteratesTracked(d, key, s))}
+	at := offsetTarget{ArrayDimFetch: d, tracked: tracked}
+	if d.Dim().IsNil() {
+		return at
+	}
+	if a.provesIndexes() && !container.IsNil() && a.allOf(container, types.Type.IsList) {
+		switch {
+		case a.staysBelowCount(d, key, lastIndex, s):
+			at.tracked, at.count = true, countStays
+			return at
+		case a.staysBelowCount(d, key, atCount, s):
+			at.tracked = true
+			return at
+		}
+	}
+	at.tracked = tracked || a.staysWithin(d, key, s) || a.iteratesTracked(d, key, s)
+	return at
 }
 
 func (a *Analyzer) staysWithin(d ast.ArrayDimFetch, key types.Type, s *scope) bool {

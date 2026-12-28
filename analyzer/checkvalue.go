@@ -1249,7 +1249,7 @@ func (a *Analyzer) unsetOffset(e ast.Expr, s *scope) {
 		remove()
 		return
 	}
-	a.rewriteOffset(dimWrite{container: name, array: container.typ, key: key.typ}, s, remove)
+	a.rewriteOffset(dimWrite{container: name, array: container.typ, key: key.typ, count: countMayShrink}, s, remove)
 	if a.holdsAnyOffset(name, s) {
 		a.refineNonEmpty(d.Array(), s)
 	}
