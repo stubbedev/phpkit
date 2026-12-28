@@ -1,0 +1,55 @@
+# name times body: how often a call to g() in the body is evaluated
+statement 1 `$this->g();`
+assigned 1 `$x = $this->g();`
+argument 1 `self::made($this->g());`
+nestedargument 1 `self::made(self::made($this->g()));`
+returned 1 `return $this->g();`
+condition 3 `if ($this->g()) { $t = 1; }`
+conditionelse 3 `if ($this->g()) { $t = 1; } else { $t = 2; }`
+elseifs 3 `if ($i > 9) { $t = 1; } elseif ($this->g()) { $t = 2; } else { $t = 3; }`
+negated 3 `if (!$this->g()) { $t = 1; }`
+compared 3 `if ($this->g() === null) { $t = 1; }`
+assignedtested 3 `if (($x = $this->g()) !== null) { $t = $x->n; }`
+instance 3 `if ($this->g() instanceof A) { $t = 1; }`
+andright 5 `if ($b && $this->g()) { $t = 1; }`
+andleft 5 `if ($this->g() && $b) { $t = 1; }`
+andmany 5 `if ($b && $c && $i > 3 && $this->g()) { $t = 1; }`
+andfirst 5 `if ($this->g() && $b && $c && $i > 3) { $t = 1; }`
+orright 5 `if ($b || $this->g()) { $t = 1; }`
+ormany 5 `if ($b || $c || $i > 3 || $this->g()) { $t = 1; }`
+andvalue 5 `$x = $b && $this->g();`
+ternarytest 3 `$x = $this->g() ? 1 : 2;`
+ternarybranch 1 `$x = $b ? $this->g() : null;`
+shortternary 3 `$x = $this->g() ?: null;`
+coalesce 2 `$x = $this->g() ?? $o;`
+coalesceright 2 `$x = $o ?? $this->g();`
+matchsubject 3 `$x = match ($this->g()) { null => 1, default => 2 };`
+matcharm 1 `$x = match ($i) { 1 => $this->g(), default => null };`
+matchtrue 3 `$x = match (true) { $this->g() === null => 1, default => 2 };`
+switchsubject 3 `switch ($this->g()) { case null: $t = 1; break; default: $t = 2; }`
+switchcase 1 `switch ($i) { case 1: $this->g(); break; default: $t = 2; }`
+fallthrough 1 `switch ($i) { case 1: $t = 1; case 2: $this->g(); break; default: $t = 2; }`
+chained 2 `$x = $this->g()?->g();`
+item 1 `$x = [$this->g()];`
+interpolated 1 `$x = "a {$this->g()?->n} b";`
+inwhile 2 `while ($i > 0) { $this->g(); $i--; }`
+whiletest 6 `while ($this->g()) { $i--; }`
+whilechanging 2 `while ($i > 0) { $o = $this->g(); $i--; }`
+indo 2 `do { $this->g(); $i--; } while ($i > 0);`
+infor 5 `for ($j = 0; $j < $i; $j++) { $this->g(); }`
+inforeach 2 `foreach ($l as $v) { $this->g(); }`
+foreachsubject 1 `foreach ([$this->g()] as $v) { $t = 1; }`
+growinglist 4 `$r = []; foreach ($l as $v) { $r[] = $this->g(); }`
+counted 5 `foreach ($l as $v) { $this->g(); $t++; }`
+twoloops 4 `foreach ($l as $v) { foreach ($a as $w) { $this->g(); } }`
+twoloopscounted 7 `foreach ($l as $v) { foreach ($a as $w) { $this->g(); $t++; } }`
+threeloops 8 `foreach ($l as $v) { foreach ($a as $w) { foreach ($l as $u) { $this->g(); } } }`
+intry 1 `try { $this->g(); } catch (Failure $e) { $t = 1; }`
+incatch 1 `try { self::s($m); } catch (Failure $e) { $this->g(); }`
+infinally 2 `try { self::s($m); } finally { $this->g(); }`
+inclosure 1 `$x = function () { return $this->g(); };`
+inclosurecalled 1 `$x = (function () { return $this->g(); })();`
+inarrow 1 `$x = fn () => $this->g();`
+incallback 1 `$x = array_map(fn ($v) => $this->g(), $l);`
+closurebyref 7 `$x = function () use (&$t) { $t = $this->g(); }; $x();`
+closureinloop 2 `foreach ($l as $v) { $x = fn () => $this->g(); }`

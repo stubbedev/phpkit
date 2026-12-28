@@ -58,6 +58,7 @@ const (
 	nestedCases     = "nested.txt"
 	nestedTop       = "nestedtop.php"
 	walkedCases     = "calledwalks.txt"
+	evaluatedCases  = "evaluations.txt"
 	walkedSource    = "calledwalks.php"
 	nestedCall      = "(new A)->g()"
 	nestedSteps     = 14
@@ -107,7 +108,7 @@ const (
 	errChunks       = "%d chunks of variables are not given back"
 	errTree         = "%s: the tree of a file is held on to after its analysis"
 	errNested       = "%d levels read the innermost call %d times, want 1 to %d"
-	errWalked       = "a call in a method that another one calls is read %d times, want %s"
+	errEvaluated    = "a call is evaluated %d times, want %s"
 	errUsers        = "the types of a trait with %d users take %d bytes, with %d users %d"
 )
 
@@ -420,14 +421,24 @@ func TestReadsOfNestedCodeGrowPolynomially(t *testing.T) {
 // TestMethodsAreWalkedForWhatTheyAssign counts how often a method is walked that is
 // called on $this: once more than for its own issues only if it may assign a property.
 func TestMethodsAreWalkedForWhatTheyAssign(t *testing.T) {
-	source := readTemplate(t, walkedSource)
-	for _, c := range casefile.Fixed(t, walkedCases, 3) {
+	eachEvaluates(t, walkedSource, walkedCases)
+}
+
+// TestExpressionsAreEvaluatedAsOftenAsKnown counts the evaluations of an expression in each
+// kind of code around it. A case that takes fewer than it says is to say so.
+func TestExpressionsAreEvaluatedAsOftenAsKnown(t *testing.T) {
+	eachEvaluates(t, growthSource, evaluatedCases)
+}
+
+func eachEvaluates(t *testing.T, template, cases string) {
+	source := readTemplate(t, template)
+	for _, c := range casefile.Fixed(t, cases, 3) {
 		t.Run(c[0], func(t *testing.T) {
 			calls := 0
 			a, in := growing(t, source, c[2], counting(&calls))
 			a.File(in)
 			if strconv.Itoa(calls) != c[1] {
-				t.Errorf(errWalked, calls, c[1])
+				t.Errorf(errEvaluated, calls, c[1])
 			}
 		})
 	}
