@@ -1,9 +1,6 @@
 package constevaltest
 
 import (
-	"fmt"
-	"strconv"
-	"strings"
 	"testing"
 
 	"github.com/stubbedev/phpkit/consteval"
@@ -13,59 +10,7 @@ import (
 	"github.com/stubbedev/phpkit/token"
 )
 
-const (
-	NoReturn      = "no return"
-	quoted        = "%q"
-	pathPrefix    = "path "
-	partFormat    = "%s %q"
-	partsPrefix   = "parts "
-	listSeparator = ", "
-	itemArrow     = " => "
-	arrayOpen     = "["
-	arrayClose    = "]"
-	incomplete    = " ..."
-	floatPrefix   = "float "
-	floatFormat   = 'g'
-	floatBits     = 64
-)
-
-func Show(v consteval.Value) string {
-	switch v.Kind() {
-	case consteval.String:
-		s, _ := v.Text()
-		return fmt.Sprintf(quoted, s)
-	case consteval.Path:
-		p, _ := v.Path()
-		return pathPrefix + p
-	case consteval.Int:
-		n, _ := v.Int()
-		return strconv.FormatInt(n, 10)
-	case consteval.Bool:
-		b, _ := v.Bool()
-		return strconv.FormatBool(b)
-	case consteval.Composite:
-		parts, _ := v.Parts()
-		out := make([]string, len(parts))
-		for i, p := range parts {
-			out[i] = fmt.Sprintf(partFormat, p.Kind, p.Text)
-		}
-		return partsPrefix + strings.Join(out, listSeparator)
-	case consteval.Float:
-		f, _ := v.Float()
-		return floatPrefix + strconv.FormatFloat(f, floatFormat, -1, floatBits)
-	case consteval.Array:
-		parts := make([]string, 0, v.Items().Len())
-		for _, item := range v.Items().All() {
-			parts = append(parts, Show(item.Key)+itemArrow+Show(item.Value))
-		}
-		shown := strings.Join(parts, listSeparator)
-		if !v.Complete() {
-			shown += incomplete
-		}
-		return arrayOpen + shown + arrayClose
-	}
-	return v.Kind().String()
-}
+const NoReturn = "no return"
 
 func Interpret(t *testing.T, src string, opts consteval.Options) string {
 	t.Helper()
@@ -75,5 +20,5 @@ func Interpret(t *testing.T, src string, opts consteval.Options) string {
 	if !ok {
 		return NoReturn
 	}
-	return Show(v)
+	return v.String()
 }

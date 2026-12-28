@@ -87,7 +87,7 @@ func TestRunPushesAfterNegativeKeysByIndexRule(t *testing.T) {
 		program := consteval.Prepare(tree, src, names.Resolve(tree, src))
 		for i, rule := range rules {
 			v, _ := program.Run(runOptions(rule))
-			if got, want := constevaltest.Show(v), c[i+1]; got != want {
+			if got, want := v.String(), c[i+1]; got != want {
 				t.Errorf(errIndex, c[0], rule, got, want)
 			}
 		}

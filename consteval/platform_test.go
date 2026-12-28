@@ -5,7 +5,6 @@ import (
 
 	"github.com/stubbedev/phpkit/consteval"
 	"github.com/stubbedev/phpkit/internal/casefile"
-	"github.com/stubbedev/phpkit/internal/constevaltest"
 )
 
 const (
@@ -27,7 +26,7 @@ func TestPlatformConstants(t *testing.T) {
 		}
 		got := unknown
 		if v, ok := p.Constant(name); ok {
-			got = constevaltest.Show(v)
+			got = v.String()
 		}
 		if got != want {
 			t.Errorf(errPlatform, platform, name, got, want)

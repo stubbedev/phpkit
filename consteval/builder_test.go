@@ -6,7 +6,6 @@ import (
 
 	"github.com/stubbedev/phpkit/consteval"
 	"github.com/stubbedev/phpkit/internal/casefile"
-	"github.com/stubbedev/phpkit/internal/constevaltest"
 	"github.com/stubbedev/phpkit/token"
 )
 
@@ -56,16 +55,16 @@ func TestArrayBuilderSetAndPush(t *testing.T) {
 			base, key, value, want := c[0], c[1], c[2], c[3]
 			b := start(phpValue(t, base))
 			handedOut := b.Value()
-			shown := constevaltest.Show(handedOut)
+			shown := handedOut.String()
 			if key == token.TextNone {
 				b.Push(phpValue(t, value))
 			} else {
 				b.Set(phpValue(t, key), phpValue(t, value))
 			}
-			if got := constevaltest.Show(b.Value()); got != want {
+			if got := b.Value().String(); got != want {
 				t.Errorf(errBuilder, cases, base, key, value, got, want)
 			}
-			if got := constevaltest.Show(handedOut); got != shown {
+			if got := handedOut.String(); got != shown {
 				t.Errorf(errHandedOut, cases, base, key, value, got, shown)
 			}
 		}
@@ -78,7 +77,7 @@ func TestArrayBuilderMerge(t *testing.T) {
 		b := consteval.NewArrayBuilder(0, latestRule)
 		b.Merge(phpValue(t, left))
 		b.Merge(phpValue(t, right))
-		if got := constevaltest.Show(b.Value()); got != want {
+		if got := b.Value().String(); got != want {
 			t.Errorf(errMerge, left, right, got, want)
 		}
 	}
@@ -104,7 +103,7 @@ func TestScalarConstructors(t *testing.T) {
 		default:
 			t.Fatalf(errKind, kind)
 		}
-		got, want := constevaltest.Show(v), constevaltest.Show(phpValue(t, expr))
+		got, want := v.String(), phpValue(t, expr).String()
 		if got != want {
 			t.Errorf(errScalar, kind, text, got, expr, want)
 		}
@@ -120,8 +119,8 @@ func TestSteps(t *testing.T) {
 		for i, step := range steps {
 			got, ok := step.apply(phpValue(t, c[0]))
 			want := c[1+i]
-			if ok != (want != refusedStep) || ok && constevaltest.Show(got) != constevaltest.Show(phpValue(t, want)) {
-				t.Errorf(errStep, step.op.Text(), c[0], constevaltest.Show(got), ok, want)
+			if ok != (want != refusedStep) || ok && got.String() != phpValue(t, want).String() {
+				t.Errorf(errStep, step.op.Text(), c[0], got.String(), ok, want)
 			}
 		}
 	}

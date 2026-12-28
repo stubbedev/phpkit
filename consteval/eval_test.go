@@ -5,7 +5,6 @@ import (
 
 	"github.com/stubbedev/phpkit/consteval"
 	"github.com/stubbedev/phpkit/internal/casefile"
-	"github.com/stubbedev/phpkit/internal/constevaltest"
 	"github.com/stubbedev/phpkit/internal/treetest"
 	"github.com/stubbedev/phpkit/names"
 	"github.com/stubbedev/phpkit/parser"
@@ -37,7 +36,7 @@ func returned(t *testing.T, src string) string {
 	if !ok {
 		return unknown
 	}
-	return constevaltest.Show(v)
+	return v.String()
 }
 
 func TestReturned(t *testing.T) {
@@ -60,7 +59,7 @@ func TestLookup(t *testing.T) {
 		key, want := c[0], c[1]
 		got := unknown
 		if item, ok := v.Lookup(key); ok {
-			got = constevaltest.Show(item)
+			got = item.String()
 		}
 		if got != want {
 			t.Errorf(errLookup, key, got, want)
@@ -76,11 +75,11 @@ func TestPartsAreTheCallersOwn(t *testing.T) {
 		if !ok || !hasParts {
 			continue
 		}
-		want := constevaltest.Show(v)
+		want := v.String()
 		for i := range parts {
 			parts[i].Text += parts[i].Text
 		}
-		if got := constevaltest.Show(v); got != want {
+		if got := v.String(); got != want {
 			t.Errorf(errPartsShared, src, got, want)
 		}
 	}
