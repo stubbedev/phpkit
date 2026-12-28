@@ -993,6 +993,11 @@ instancesofunknown.php:14:23 invalid-argument argument $type of Agreed\shown exp
 instancesofunknown.php:17:23 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, class-string given
 instancesofunknown.php:23:14 invalid-argument argument $object_or_class of is_a expects object|string, mixed given
 instancesofunknown.php:24:23 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, class-string|object given
+intersectedtemplates.php:23:49 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Intersectedtemplates\Type&Agreed\Intersectedtemplates\Named given
+intersectedtemplates.php:24:23 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Intersectedtemplates\Obj|null given
+intersectedtemplates.php:25:23 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Intersectedtemplates\Iface given
+intersectedtemplates.php:26:22 invalid-argument argument $type of Agreed\Intersectedtemplates\Extender::named expects Agreed\Intersectedtemplates\Bare&Agreed\Intersectedtemplates\Named, Agreed\Intersectedtemplates\Bare given
+intersectedtemplates.php:27:9 invalid-return-statement Agreed\Intersectedtemplates\Extender::all returns Agreed\Intersectedtemplates\Iface, declared Agreed\Intersectedtemplates\Obj
 intervalformats.php:5:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, decimal-int-string given
 intervalformats.php:6:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-falsy-string&numeric-string given
 intervalformats.php:7:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-falsy-string&numeric-string given

@@ -1797,6 +1797,8 @@ func (a *Analyzer) infer(param, arg types.Type, binds *[]bound) {
 		a.bindTo(binds, param, arg)
 	case types.KindUnion:
 		a.inferUnion(param, arg, binds)
+	case types.KindIntersection:
+		a.inferParts(param, binds, func(part types.Type, inner *[]bound) { a.infer(part, arg, inner) })
 	default:
 		for i := range arg.NumAtoms() {
 			a.inferAtom(param, arg.Atom(i), binds)
@@ -1834,14 +1836,21 @@ func (a *Analyzer) inferAtom(param, atom types.Type, binds *[]bound) {
 }
 
 func (a *Analyzer) inferIntersection(param, atom types.Type, binds *[]bound) {
-	met := (*binds)[len(*binds):]
 	callable := callableIntersection(atom)
-	for part := range atom.Elems() {
+	a.inferParts(atom, binds, func(part types.Type, inner *[]bound) {
 		if callable && (part.Kind() == types.KindArray || part.Kind() == types.KindList) {
 			part = a.arena.CallableArray()
 		}
+		a.infer(param, part, inner)
+	})
+}
+
+// inferParts binds a template to what every part of an intersection infers for it at once.
+func (a *Analyzer) inferParts(intersection types.Type, binds *[]bound, infer func(part types.Type, inner *[]bound)) {
+	met := (*binds)[len(*binds):]
+	for part := range intersection.Elems() {
 		inner := met[len(met):]
-		a.infer(param, part, &inner)
+		infer(part, &inner)
 		for _, b := range inner {
 			i := indexBound(met, b.template)
 			if i < 0 {
