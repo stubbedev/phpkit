@@ -26643,6 +26643,9 @@ uniontemplates.php:52:5 unread-variable variable $defaulted is never read
 194:16 $n => int
 194:10 isset($n) => bool
 194:9 !isset($n) => bool
+195:14 "unset\n" => "unset\n"
+195:9 scope $callable: callable, $n: int, $held: Inspect\UnknownCallees\Held
+194:21 scope $callable: callable, $n: int, $held: Inspect\UnknownCallees\Held
 194:5 scope $callable: callable, $n: int, $held: Inspect\UnknownCallees\Held
 197:10 $n => int
 197:16 "coalesced\n" => "coalesced\n"

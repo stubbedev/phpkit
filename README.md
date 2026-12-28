@@ -137,7 +137,8 @@ fmt.Println("reanalyze users of", change.Classes)
   `Change.Files` names the files to analyze again, the changed one among them:
   those whose analysis rests on its bodies, or all when it declares something
   else than before. A file is not named again before it was analyzed again, so
-  keep the names until then. Without the feature it is empty.
+  keep the names until then. Without the feature it holds the files that include
+  the changed one, where that now does something else to their variables.
 
 `all.Plugins()` holds every plugin. Each applies to the projects whose Composer
 packages it names; `Always()` applies one regardless, for example to a WordPress

@@ -4,8 +4,10 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"sort"
 	"strings"
 
+	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/consteval"
 	"github.com/stubbedev/phpkit/hostfs"
 	"github.com/stubbedev/phpkit/lexer"
@@ -293,6 +295,25 @@ func (x *Index) Includes(file string) []string {
 		files[i] = s.to
 	}
 	return files
+}
+
+// IncludedAt gives the file that the code at a place of a file includes, where the path says
+// which one that is without the working directory or the include path.
+func (x *Index) IncludedAt(file string, at ast.Span) (string, bool) {
+	f, ok := x.indexed(file)
+	if !ok {
+		return token.TextNone, false
+	}
+	i := uint32(sort.Search(int(f.table.NumIncludes()), func(i int) bool { return f.table.IncludeAt(uint32(i)).Span().Start >= at.Start }))
+	if i == f.table.NumIncludes() || f.table.IncludeAt(i).Span() != at {
+		return token.TextNone, false
+	}
+	path, ok := x.evaluation(x.precedence()).value(f.path, f.table.IncludeAt(i).Parts())
+	if !ok || symbols.PathBaseOf(path) != symbols.Absolute {
+		return token.TextNone, false
+	}
+	to, ok := x.indexed(hostfs.OnVolumeOf(path, f.path))
+	return to.path, ok
 }
 
 func (x *Index) IncludedBy(file string) []string {

@@ -47,7 +47,7 @@ func (a *Analyzer) checkSet(e ast.Expr, check setCheck, s *scope) setness {
 	a.quiet++
 	found := a.setness(e, check, maybeSet, s)
 	a.quiet--
-	if a.flow.doubts && found != maybeSet && a.quietly(e, s).doubted {
+	if found != maybeSet && a.doubtful(e, s) {
 		found = maybeSet
 	}
 	text := func() string { return e.Span().Text(a.src.Text) }
@@ -107,11 +107,15 @@ func (a *Analyzer) unrecorded() func() {
 func (a *Analyzer) allSet(vars ast.Nodes[ast.Expr], s *scope) bool {
 	defer a.unrecorded()()
 	for _, v := range vars.All() {
-		if a.setness(v, issetCheck, maybeSet, s) != alwaysSet {
+		if a.setness(v, issetCheck, maybeSet, s) != alwaysSet || a.doubtful(v, s) {
 			return false
 		}
 	}
 	return true
+}
+
+func (a *Analyzer) doubtful(e ast.Expr, s *scope) bool {
+	return a.flow.doubts && a.quietly(e, s).doubted
 }
 
 func (a *Analyzer) exists(e ast.Expr, s *scope) bool {
@@ -210,7 +214,7 @@ func (a *Analyzer) presenceOf(name string, s *scope) presence {
 		return maybePresent
 	case ok && !found.maybe || superglobals[name]:
 		return present
-	case ok || s.extracted() || global || s.creates():
+	case ok || s.mayHold(name) || global || s.creates():
 		return maybePresent
 	}
 	return absent

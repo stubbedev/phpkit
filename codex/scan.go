@@ -49,6 +49,7 @@ type scanner struct {
 	f            records
 	text         []byte
 	interned     intern.Set
+	scopeNames   []scopeName
 	doc          phpdoc.Doc
 	classDoc     phpdoc.Doc
 	paramDoc     phpdoc.Doc
@@ -128,6 +129,7 @@ func Scan(path string, tree *ast.File, src string, resolved *names.Table, table 
 	s.open(src, resolved, table)
 	s.f.strictTypes = declaresStrictTypes(tree, src)
 	ast.Walk(tree.Program(), s.visit)
+	s.runsInScope(tree.Program())
 	return s.finish(tree.Version, tree.Mode)
 }
 

@@ -639,7 +639,7 @@ func (b *builder) classAlias(c ast.Call) {
 }
 
 func (b *builder) include(inc ast.Include) {
-	r := includeRecord{kind: inc.Token(), span: inc.Span()}
+	r := includeRecord{kind: inc.Token(), span: inc.Span(), local: b.scope == &b.local}
 	if v := b.scope.Eval(inc.Operand()); v.Known() {
 		var p string
 		r.base, p = includePath(v)

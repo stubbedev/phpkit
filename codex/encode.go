@@ -20,7 +20,7 @@ import (
 
 const (
 	encodingMagic     = "phpcdx\x00\x01"
-	encodingFormat    = 22
+	encodingFormat    = 23
 	encodingName      = "codex file"
 	headerSize        = int(unsafe.Sizeof(header{}))
 	headerSummed      = int(unsafe.Offsetof(header{}.sum))
@@ -73,6 +73,7 @@ type layout struct {
 	fnAliases   uint32
 	unsetNames  uint32
 	movedNames  uint32
+	scope       fileScope
 	arena       types.Packed
 }
 
@@ -117,6 +118,7 @@ func layoutOf(r *records, text int, arena *types.Arena) layout {
 		fnAliases:   uint32(len(r.fnAliases)),
 		unsetNames:  r.unsetNames,
 		movedNames:  r.movedNames,
+		scope:       r.scope,
 		arena:       arena.Packed(),
 	}
 }
@@ -152,7 +154,7 @@ func pack(r *records, text []byte, arena *types.Arena, body []byte) {
 
 func unpack(l layout, body []byte, path string, version token.Version, mode lexer.Mode) *File {
 	f := &File{body: body, path: path, version: version, mode: mode}
-	f.strictTypes, f.unsetNames, f.movedNames = l.strictTypes != 0, l.unsetNames, l.movedNames
+	f.strictTypes, f.unsetNames, f.movedNames, f.scope = l.strictTypes != 0, l.unsetNames, l.movedNames, l.scope
 	rest := packed.Cut(&f.classes, body, l.classes)
 	rest = packed.Cut(&f.members, rest, l.members)
 	rest = packed.Cut(&f.params, rest, l.params)

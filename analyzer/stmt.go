@@ -606,6 +606,7 @@ func (a *Analyzer) dispatch(st ast.Stmt, s *scope) {
 				s.unset(name)
 				continue
 			}
+			a.writtenByName(v, s)
 			a.aliasesWritten(v, s)
 			a.unsetOffset(v, s)
 			a.itemReplaced(v, s)

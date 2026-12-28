@@ -1078,7 +1078,7 @@ func compactVariables(c Call) (types.Type, bool) {
 			return types.Type{}, false
 		}
 		if v, ok := c.scope.get(name.Literal()); ok && !v.path {
-			value := a.orMixed(v.typ)
+			value := a.itemHolding(&v)
 			a.typeBuf = append(a.typeBuf, c.Arena.ShapeItem(name, value, v.maybe), name, value)
 		}
 	}

@@ -147,6 +147,7 @@ func (a *Analyzer) settle(e ast.Expr, s *scope) types.Type {
 	if as, ok := ast.As[ast.Assign](e); ok && as.ByRef() {
 		a.propertyReferenced(as.Value(), s)
 		a.link(as, s)
+		a.writtenByName(as.Value(), s)
 	}
 	if s.references.live() > 0 {
 		a.followChanges(e, s)
@@ -313,62 +314,6 @@ func (a *Analyzer) stepped(op token.Kind, t types.Type) types.Type {
 func literalString(t types.Type) bool {
 	flags, _ := types.StringFlagsOf(t)
 	return flags&types.Literal != 0
-}
-
-func (a *Analyzer) extract(c ast.Call, mark int, s *scope) {
-	args := c.Args().Args()
-	if args.Len() == 0 || !a.callsNamed(c, token.TextExtract) {
-		s.extract()
-		return
-	}
-	arrays, ok := a.evaluatedType(args.At(0).Value(), mark)
-	if !ok || !a.allOf(arrays, func(t types.Type) bool { return t.Kind() == types.KindShape }) {
-		s.extract()
-		return
-	}
-	var extracted []extractedVariable
-	for shape := range arrays.Atoms() {
-		for item := range shape.Elems() {
-			name, ok := item.Key().StringValue()
-			if !ok {
-				continue
-			}
-			i := slices.IndexFunc(extracted, func(v extractedVariable) bool { return v.name == name })
-			if i < 0 {
-				extracted = append(extracted, extractedVariable{name: name, typ: item.Value()})
-				i = len(extracted) - 1
-			} else {
-				extracted[i].typ = a.arena.Union(extracted[i].typ, item.Value())
-			}
-			extracted[i].shapes++
-			extracted[i].optional = extracted[i].optional || item.Optional()
-		}
-	}
-	for _, v := range extracted {
-		if !v.optional && v.shapes == arrays.NumAtoms() {
-			s.set(v.name, documented(v.typ))
-			continue
-		}
-		a.assignPossibly(v.name, documented(v.typ), s)
-	}
-}
-
-func (a *Analyzer) assignPossibly(name string, t valued, s *scope) {
-	prior, defined := s.get(name)
-	if defined {
-		t = prior.with(t, a.either)
-	}
-	s.set(name, t)
-	if !defined || prior.maybe {
-		s.possibly(name)
-	}
-}
-
-type extractedVariable struct {
-	name     string
-	typ      types.Type
-	shapes   int
-	optional bool
 }
 
 func (a *Analyzer) link(as ast.Assign, s *scope) {

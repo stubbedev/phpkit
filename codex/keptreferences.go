@@ -219,8 +219,12 @@ func WritesByName(function string, args ast.ArgList) bool {
 
 // CallsByName tells so of a call by the name it is written with.
 func CallsByName(c ast.Call, src string) bool {
+	return WritesByName(calledAs(c, src), c.Args())
+}
+
+func calledAs(c ast.Call, src string) string {
 	callee := c.Callee().Span().Text(src)
-	return WritesByName(callee[strings.LastIndexByte(callee, token.CharBackslash)+1:], c.Args())
+	return callee[strings.LastIndexByte(callee, token.CharBackslash)+1:]
 }
 
 func isLiteral(e ast.Expr, src string) bool {

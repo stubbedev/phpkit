@@ -19,7 +19,7 @@ func (f *File) DeclaresAs(other *File) bool {
 		case reflect.TypeFor[types.ID]():
 			s, t := f.typ(types.ID(x.Uint())), other.typ(types.ID(y.Uint()))
 			return s.IsNil() == t.IsNil() && (s.IsNil() || types.Equal(s, t)), true
-		case reflect.TypeFor[ast.Span](), reflect.TypeFor[bodyPlace](), reflect.TypeFor[BodyFlags](),
+		case reflect.TypeFor[ast.Span](), reflect.TypeFor[bodyPlace](), reflect.TypeFor[BodyFlags](), reflect.TypeFor[fileScope](),
 			reflect.TypeFor[[]bodyRecord](), reflect.TypeFor[[]bodyName](), reflect.TypeFor[[]handedRecord]():
 			return true, true
 		}

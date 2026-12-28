@@ -143,7 +143,7 @@ func (s *Session) reach(path string, read scanned) (files []string, bodiesOnly b
 // renewed applies a change and names the files to analyse again.
 func (s *Session) renewed(path string, read scanned, apply func() update) update {
 	if s.config.Asked == nil {
-		return apply()
+		return s.renewedIncluders(path, read, apply)
 	}
 	files, bodiesOnly := s.reach(path, read)
 	done := apply()
@@ -153,4 +153,44 @@ func (s *Session) renewed(path string, read scanned, apply func() update) update
 	}
 	done.Files = files
 	return done
+}
+
+// renewedIncluders applies a change and names the files that include the one at path, or
+// that include one of those, where that does something else to their variables than before.
+func (s *Session) renewedIncluders(path string, read scanned, apply func() update) update {
+	before, held := s.index.Table(path)
+	if held && read.table != nil && before.DeclaresAs(read.table) && s.codebase.IncludesAlike(path, read.input.Scan) {
+		return apply()
+	}
+	var files []string
+	if held {
+		files = s.includers(path)
+	}
+	done := apply()
+	if !held {
+		files = s.includers(path)
+	}
+	done.Files = files
+	return done
+}
+
+// includers gives the analysed files that include a file, themselves or by another one, sorted.
+func (s *Session) includers(path string) []string {
+	seen := map[string]struct{}{hostfs.Key(path): {}}
+	var files []string
+	for next := []string{path}; len(next) > 0; {
+		path, next = next[len(next)-1], next[:len(next)-1]
+		for _, by := range s.index.IncludedBy(path) {
+			if _, ok := seen[hostfs.Key(by)]; ok {
+				continue
+			}
+			seen[hostfs.Key(by)] = struct{}{}
+			next = append(next, by)
+			if s.analysed(by) {
+				files = append(files, by)
+			}
+		}
+	}
+	slices.Sort(files)
+	return files
 }

@@ -1422,7 +1422,6 @@
 1 redundant-condition "unusedexpressions.php" "$x = 1 is always true"
 1 redundant-condition "unusedexpressions.php" "$x3 = 1 is always true"
 1 impossible-condition "unusedexpressions.php" "!print 'x' is always false"
-1 impossible-condition "unusedexpressions.php" "$s instanceof P is always false"
 1 match-not-exhaustive "unusedexpressions.php" "match on $i does not handle int<min, 0>|int<2, max>"
 1 invalid-operand "unusedexpressions.php" "/ on int and 0"
 1 missing-iterable-value-type "unusedexpressions.php" "App\\UnusedExpressions\\f has parameter $arr with no value type in iterable type array"

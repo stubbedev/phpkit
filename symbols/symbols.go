@@ -196,7 +196,8 @@ type includeRecord struct {
 	span  ast.Span
 	kind  token.Kind
 	base  PathBase
-	_     [2]uint8
+	local bool
+	_     uint8
 }
 
 type aliasRecord struct {
@@ -526,6 +527,9 @@ func (s IncludeSymbol) Kind() token.Kind { return s.r().kind }
 func (s IncludeSymbol) Base() PathBase   { return s.r().base }
 func (s IncludeSymbol) Path() string     { return s.t.str(s.r().path) }
 func (s IncludeSymbol) Span() ast.Span   { return s.r().span }
+
+// Local tells that a function includes the file, and not the code outside of all of them.
+func (s IncludeSymbol) Local() bool { return s.r().local }
 
 func (s IncludeSymbol) Parts() []consteval.Part { return s.t.partsOf(s.r().parts) }
 

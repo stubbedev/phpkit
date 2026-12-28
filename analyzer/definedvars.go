@@ -40,6 +40,15 @@ func (a *Analyzer) definedValue(v *variable) types.Type {
 	if v.typ.WiderThan(types.ShapeLimit) || mentionsAtom(v.typ, func(atom types.Type) bool { return atom.Kind() == types.KindShape && holdsKey(atom, v.name) }) {
 		return a.arena.Mixed(types.MixedAny)
 	}
+	return a.itemHolding(v)
+}
+
+// itemHolding gives the type of an item that holds what a variable does. No item is doubted,
+// so that one of a doubted variable is mixed.
+func (a *Analyzer) itemHolding(v *variable) types.Type {
+	if v.doubted {
+		return a.arena.Mixed(types.MixedAny)
+	}
 	return a.orMixed(v.typ)
 }
 

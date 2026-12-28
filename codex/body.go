@@ -91,7 +91,7 @@ func (b Body) same(other Body) bool {
 }
 
 // BodiesDoAs tells whether the bodies of two scans that declare the same do the same,
-// as far as Member.Body tells.
+// as far as Member.Body and Codebase.Included tell.
 func (f *File) BodiesDoAs(other *File) bool {
 	alike := func(members []memberRecord, from memberList) bool {
 		for i := range uint32(len(members)) {
@@ -101,5 +101,5 @@ func (f *File) BodiesDoAs(other *File) bool {
 		}
 		return true
 	}
-	return alike(f.members, classMembers) && alike(f.functions, fileFunctions)
+	return alike(f.members, classMembers) && alike(f.functions, fileFunctions) && f.scopeDoesAs(other)
 }

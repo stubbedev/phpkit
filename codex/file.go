@@ -317,6 +317,7 @@ type records struct {
 	strictTypes bool
 	unsetNames  uint32
 	movedNames  uint32
+	scope       fileScope
 }
 
 type section[T any] list
@@ -362,6 +363,7 @@ type File struct {
 	strictTypes bool
 	unsetNames  uint32
 	movedNames  uint32
+	scope       fileScope
 }
 
 func (f *File) templates() []templateRecord { return f.sections.templates.of(f.body) }
@@ -414,6 +416,7 @@ func (f *File) records() records {
 		strictTypes: f.strictTypes,
 		unsetNames:  f.unsetNames,
 		movedNames:  f.movedNames,
+		scope:       f.scope,
 	}
 }
 

@@ -1829,7 +1829,6 @@ unusedexpressions.php:99:5 unused-expression the result of this expression is no
 unusedexpressions.php:100:5 unused-expression the result of this expression is not used
 unusedexpressions.php:101:18 redundant-condition $x = 1 is always true
 unusedexpressions.php:102:5 unused-expression the result of this expression is not used
-unusedexpressions.php:103:5 impossible-condition $s instanceof P is always false
 unusedexpressions.php:103:5 unused-expression the result of this expression is not used
 unusedexpressions.php:104:5 unused-expression the result of this expression is not used
 unusedexpressions.php:105:5 unused-expression the result of this expression is not used

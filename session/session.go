@@ -214,8 +214,8 @@ type Change struct {
 	// Files are the analysed files in which FeatureInferUndeclared may find
 	// something else than before, sorted: those that rest on the bodies of the file,
 	// or all when it declares something else. One that was not analysed since an
-	// earlier update named it, or never, may be left out. Without the feature there
-	// are none.
+	// earlier update named it, or never, may be left out. Without the feature they are
+	// the files that include the file, where that does something else to their variables.
 	Files []string
 }
 

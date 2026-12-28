@@ -540,9 +540,17 @@ func within(rest string) bool {
 	return strings.HasPrefix(rest, pathSeparator) || strings.HasPrefix(rest, dimOpen)
 }
 
+// extracted tells whether code ran that may have set variables of any name.
 func (s *scope) extracted() bool { return s.find(extractedKey) >= 0 }
 
 func (s *scope) extract() { s.put(variable{name: extractedKey, path: true}) }
+
+// mayHold tells whether code ran that may have set a variable that is not held.
+func (s *scope) mayHold(name string) bool { return s.extracted() || s.find(extractedKey+name) >= 0 }
+
+func (s *scope) maySet(name string) {
+	s.put(variable{name: s.arena.Text(extractedKey, name), path: true})
+}
 
 // creates tells whether an unknown callee was given a variable that was never written, which
 // PHP creates for a parameter by reference.

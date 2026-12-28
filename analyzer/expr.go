@@ -369,10 +369,10 @@ func (a *Analyzer) exprType(e ast.Expr, s *scope) types.Type {
 		return a.setTruth(a.checkSet(operand, emptyCheck, s), ar.False(), ar.True())
 	case ast.KindInclude:
 		a.expr(ast.Narrow[ast.Include](e).Operand(), s)
-		s.dropPath(bufferKey)
+		a.included(ast.Narrow[ast.Include](e), s)
 	case ast.KindEval:
 		a.compiles(ast.Narrow[ast.Eval](e), a.expr(ast.Narrow[ast.Eval](e).Operand(), s))
-		s.dropPath(bufferKey)
+		a.unknownRan(s)
 	case ast.KindExit:
 		a.argsOf(declared{construct: true}, ast.Narrow[ast.Exit](e).Args(), s)
 		return ar.Never()
@@ -505,6 +505,7 @@ func (a *Analyzer) overwrite(target ast.Expr, value valued, s *scope) {
 	if _, pathed := a.pathOf(target); !pathed && target.Kind() != ast.KindArrayDimFetch {
 		a.aliasesWritten(target, s)
 		a.staticWritten(target, s)
+		a.writtenByName(target, s)
 		return
 	}
 	silent, rec, sources, sourced := a.silence(a.enabled.without(assignedCodes)), a.rec, a.sources, a.sourced
@@ -537,7 +538,7 @@ func (a *Analyzer) variableNamed(name string, v ast.Expr, s *scope) types.Type {
 		return types.Type{}
 	case !ok && superglobals[name]:
 		return a.global(name, a.explicitMixedArray())
-	case !ok && s.extracted():
+	case !ok && s.mayHold(name):
 		return types.Type{}
 	case !ok && a.creates(v):
 		return types.Type{}
@@ -793,6 +794,31 @@ func (a *Analyzer) assignVariableVariable(v ast.VariableVariable, s *scope, valu
 			a.assignPossibly(n, valueOf(n), s)
 		}
 	}
+	if !named {
+		s.extract()
+	}
+}
+
+// writtenByName lets a write to a part of a variable that is named at run time, by a
+// reference to it or by unsetting it, reach each variable that it may be.
+func (a *Analyzer) writtenByName(target ast.Expr, s *scope) {
+	v, ok := ast.As[ast.VariableVariable](itemRoot(target))
+	if !ok {
+		return
+	}
+	var buf [literalBuffer]string
+	names, named := literalStrings(buf[:0], a.quietly(v.Name(), s).typ)
+	if !named {
+		a.anyMayBeWritten(a.anyWritten(), everyName, s)
+		s.extract()
+		return
+	}
+	for _, name := range names {
+		if s.find(name) < 0 {
+			s.maySet(name)
+		}
+		a.mayBeWritten(name, a.anyWritten(), s)
+	}
 }
 
 func (a *Analyzer) namedVariables(v ast.VariableVariable, name types.Type, s *scope) types.Type {
@@ -980,6 +1006,7 @@ func (a *Analyzer) assignTarget(target ast.Expr, value valued, s *scope) {
 		d := ast.Narrow[ast.ArrayDimFetch](target)
 		v, ok := ast.As[ast.Variable](d.Array())
 		if !ok {
+			defer a.writtenByName(target, s)
 			a.propertyOffsetModified(target, s)
 			inner, nested := ast.As[ast.ArrayDimFetch](d.Array())
 			var before *scope

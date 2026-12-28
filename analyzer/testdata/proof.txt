@@ -1128,6 +1128,20 @@ implicitwritesinloops.php:46:16 unread-variable variable $q is never read
 implicitwritesinloops.php:47:16 unread-variable variable $q is never read
 implicitwritesinloops.php:48:16 unread-variable variable $q is never read
 implicitwritesinloops.php:49:16 unread-variable variable $q is never read
+includedcode.php:16:16 redundant-condition $this->count === 2 is always true
+includedcode.php:26:12 redundant-condition $kept === 1 is always true
+includedcode.php:32:10 undefined-variable variable $never is not defined
+includedcode.php:32:10 mixed-conversion echo cannot convert mixed
+includedcode.php:41:12 redundant-condition $kept === 1 is always true
+includedcode.php:36:1 too-wide-bool App\IncludedCode\skipped is never false, so its type can be changed to true
+includedcode.php:50:12 redundant-condition $kept === 1 is always true
+includedcode.php:45:1 too-wide-bool App\IncludedCode\prefixed is never false, so its type can be changed to true
+includedcode.php:57:10 undefined-variable variable $never is not defined
+includedcode.php:57:10 mixed-conversion echo cannot convert mixed
+includedcode.php:66:5 possibly-invalid-return-statement App\IncludedCode\numbers returns 's'|int, declared string
+includedcode.php:90:23 undefined-variable variable $never is not defined
+includedcode.php:90:12 invalid-operand . on 's' and mixed
+includedcode.php:97:5 invalid-return-statement App\IncludedCode\unknown returns mixed, declared int
 indirect.php:12:5 unproven-return nothing shows that App\Proof\guessed returns ($value is null ? 'null' : 'other') in the case where it returns 'null'
 indirect.php:32:5 unproven-return nothing shows that App\Proof\negated returns ($value is not null ? non-empty-string : string) in the case where it returns ''|'x'
 indirect.php:41:13 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int

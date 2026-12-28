@@ -664,10 +664,10 @@ definedvars.php:13:23 invalid-argument argument $type of Agreed\shown expects Ag
 definedvars.php:19:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{label: string, n: int} given
 definedvars.php:31:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{a: int, rest: array<int<0, max>|string, int>, c?: 1.5} given
 definedvars.php:35:1 missing-iterable-value-type Agreed\DefinedVars\open has parameter $given with no value type in iterable type array
-definedvars.php:38:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{a: int, given: array, name: string, ...} given
+definedvars.php:38:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{a: mixed, given: mixed, name: mixed, ...} given
 definedvars.php:44:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{a: int, name: 1|string, ...} given
-definedvars.php:50:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{a: int, ...} given
-definedvars.php:56:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{a: int, ...} given
+definedvars.php:50:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{a: mixed, ...} given
+definedvars.php:56:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{a: mixed, ...} given
 definedvars.php:61:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{} given
 definedvars.php:67:23 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{a: int, x: int} given
 definedvars.php:64:1 void-without-effects Agreed\DefinedVars\closures returns nothing and has no effects
