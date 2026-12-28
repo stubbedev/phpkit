@@ -23,7 +23,7 @@ func (a *Arena) generalized(atom Type) (Type, bool) {
 		key, value := a.shapeParams(atom)
 		s := size(atom.NonEmpty())
 		if atom.IsList() {
-			return a.List(a.Generalize(value), s), true
+			return a.CountingLike(a.List(a.Generalize(value), s), atom), true
 		}
 		return a.Array(a.Generalize(key), a.Generalize(value), s), true
 	}

@@ -33,6 +33,9 @@ type FloatRange struct {
 	Min, Max float64
 }
 
+// ShapeSpec describes a shape. The next key is what appending to a sealed one may add,
+// each literal at least that where its items have greater keys, and null where they
+// alone tell. It is nil where they do.
 type ShapeSpec struct {
 	Items         []Type
 	List          bool
@@ -41,6 +44,7 @@ type ShapeSpec struct {
 	UnorderedKeys bool
 	RestKey       Type
 	RestValue     Type
+	NextKey       Type
 }
 
 type ParamSpec struct {
@@ -463,8 +467,13 @@ func (a *Arena) Shape(s ShapeSpec) Type {
 			s.Items = slices.Concat([]Type{a.ShapeItem(first.Key(), first.Value(), false)}, s.Items[1:])
 		}
 	}
-	n := node{kind: KindShape, a: uint32(a.own(s.RestKey)), b: uint32(a.own(s.RestValue))}
-	if s.List || !s.Unsealed && sequential(len(s.Items), func(i int) Type { return s.Items[i] }) {
+	n := node{kind: KindShape}
+	if s.Unsealed {
+		n.a, n.b = uint32(a.own(s.RestKey)), uint32(a.own(s.RestValue))
+	} else if tellsNextKey(s.NextKey, s.Items) {
+		n.a = uint32(a.own(s.NextKey))
+	}
+	if s.List || !s.Unsealed && (!s.UnorderedKeys || len(s.Items) < 2) && sequential(len(s.Items), func(i int) Type { return s.Items[i] }) {
 		n.flags |= flagListShape
 	}
 	if s.Unsealed {
@@ -484,7 +493,11 @@ func (t Type) Spec() ShapeSpec { return t.SpecWith(slices.Collect(t.Elems())) }
 
 // SpecWith gives the Spec with other items.
 func (t Type) SpecWith(items []Type) ShapeSpec {
-	return ShapeSpec{Items: items, List: t.IsList(), Unsealed: t.Unsealed(), NonEmpty: t.has(flagNonEmpty), UnorderedKeys: t.has(flagUnorderedKeys), RestKey: t.Key(), RestValue: t.Value()}
+	spec := ShapeSpec{Items: items, List: t.IsList(), Unsealed: t.Unsealed(), NonEmpty: t.has(flagNonEmpty), UnorderedKeys: t.has(flagUnorderedKeys), NextKey: t.NextKey()}
+	if spec.Unsealed {
+		spec.RestKey, spec.RestValue = t.Key(), t.Value()
+	}
+	return spec
 }
 
 func (a *Arena) forgetKeyOrder(shape Type) Type {

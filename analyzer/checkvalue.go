@@ -1325,7 +1325,7 @@ func (a *Analyzer) withoutOffset(container, key types.Type) types.Type {
 				return ar.Array(arrayKey, value, types.MaybeEmpty), true
 			case !a.check.Contains(arrayKey, key):
 				return atom, true
-			case arrayKey.Kind() == types.KindArrayKey:
+			case arrayKey.Kind() == types.KindArrayKey, a.greatestIndex(arrayKey, key):
 				return ar.Array(arrayKey, value, types.MaybeEmpty), true
 			}
 			if left := a.check.Subtract(ar, arrayKey, key, &a.cases); left.Kind() != types.KindNever {
@@ -1335,6 +1335,13 @@ func (a *Analyzer) withoutOffset(container, key types.Type) types.Type {
 		}
 		return atom, true
 	})
+}
+
+// greatestIndex tells whether no key of an array is greater than one, which then tells
+// what comes after them also when its item is gone.
+func (a *Analyzer) greatestIndex(keys, key types.Type) bool {
+	bound, ok := intBounds(a.filter(keys, isInt))
+	return ok && bound.HasMax && key.Kind() == types.KindIntLit && bound.Max == key.IntValue()
 }
 
 func scalarContainer(t types.Type) bool {
@@ -1361,7 +1368,37 @@ func (a *Analyzer) shapeWithoutOffset(shape, key types.Type, literal bool) types
 		return shape
 	}
 	spec.Items, spec.List, spec.NonEmpty = items, false, false
-	return ar.Shape(spec)
+	left := ar.Shape(spec)
+	if next, ok := a.nextKeyKept(shape, left); ok {
+		spec.NextKey = next
+		return ar.Shape(spec)
+	}
+	return left
+}
+
+// nextKeyKept gives the key that appending to a shape goes on from where another one is
+// left of it, unless what is left tells as much.
+func (a *Analyzer) nextKeyKept(shape, left types.Type) (next types.Type, kept bool) {
+	if shape.Unsealed() {
+		return types.Type{}, false
+	}
+	var before, after [spareIndexes]int64
+	counted, ok := a.nextIndexes(before[:0], shape)
+	if !ok {
+		return a.arena.Int(), true
+	}
+	if told, ok := a.nextIndexes(after[:0], left); ok && slices.Equal(told, counted) {
+		return types.Type{}, false
+	}
+	return a.oneOfIndexes(counted), true
+}
+
+func (a *Analyzer) oneOfIndexes(indexes []int64) types.Type {
+	index := a.arena.Never()
+	for _, i := range indexes {
+		index = a.arena.Union(index, a.arena.IntLit(i))
+	}
+	return index
 }
 
 var iteratorCodes = codes(InvalidIterator, PossiblyInvalidIterator)

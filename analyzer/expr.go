@@ -1459,6 +1459,7 @@ func (a *Analyzer) withElement(array, key, value types.Type) types.Type {
 			return a.withSomeItem(atom, key, value), true
 		}
 		k, v := a.keyValue(atom)
+		k = ar.EveryKey(atom, k)
 		if atom.IsList() && isZeroLit(key) {
 			return ar.List(ar.Union(v, value), types.NonEmptySize), true
 		}
@@ -1614,7 +1615,11 @@ func (a *Analyzer) appended(array, value types.Type) types.Type {
 				values = append(values, v)
 			}
 		}
-		return a.arena.BoundedList(a.appendedBound(array), a.arena.Union(append(values, a.orMixed(value))...), types.NonEmptySize)
+		value = a.arena.Union(append(values, a.orMixed(value))...)
+		if !array.IsNil() && !a.allOf(array, func(t types.Type) bool { return t.NextKey().IsNil() }) {
+			return a.arena.Array(listKey(a.arena), value, types.NonEmptySize)
+		}
+		return a.arena.BoundedList(a.appendedBound(array), value, types.NonEmptySize)
 	}
 	return a.arena.Map(array, func(atom types.Type) (types.Type, bool) {
 		if atom.IsList() || vivifies(atom) {
@@ -1663,7 +1668,32 @@ func intKey(item types.Type) (int64, bool) {
 	return key.IntValue(), key.Kind() == types.KindIntLit
 }
 
-func (a *Analyzer) nextIndexes(indexes []int64, shape types.Type) []int64 {
+// nextIndexes adds the keys that appending to a shape may give, that after its required
+// items first. It is not ok where they are too many to tell.
+func (a *Analyzer) nextIndexes(indexes []int64, shape types.Type) (next []int64, ok bool) {
+	next = a.indexesAfterItems(indexes, shape)
+	counted := shape.NextKey()
+	if counted.IsNil() {
+		return next, true
+	}
+	told := slices.Clone(next)
+	next = next[:0]
+	for atom := range counted.Atoms() {
+		if atom.Kind() != types.KindIntLit && atom.Kind() != types.KindNull {
+			return nil, false
+		}
+		for _, index := range told {
+			if atom.Kind() == types.KindIntLit {
+				index = max(index, atom.IntValue())
+			}
+			next = append(next, index)
+		}
+	}
+	slices.Sort(next)
+	return slices.Compact(next), true
+}
+
+func (a *Analyzer) indexesAfterItems(indexes []int64, shape types.Type) []int64 {
 	afterNegative := a.cb.Version() >= token.PHP83
 	next, held := int64(0), false
 	for item := range shape.Elems() {
@@ -1683,14 +1713,22 @@ func (a *Analyzer) nextIndexes(indexes []int64, shape types.Type) []int64 {
 func (a *Analyzer) withAppended(shape, value types.Type) types.Type {
 	ar := a.arena
 	var buf [spareIndexes]int64
-	indexes := a.nextIndexes(buf[:0], shape)
+	indexes, ok := a.nextIndexes(buf[:0], shape)
+	if !ok || shape.Unsealed() && a.mayBeKey(shape.Key(), ar.Int()) {
+		held, _ := a.keyValue(shape)
+		key := a.appendedKey(ar.EveryKey(shape, held))
+		if !a.allOf(key, isInt) {
+			key = ar.Int()
+		}
+		return a.withElement(shape, key, value)
+	}
 	first, last := indexes[0], slices.Max(indexes)
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	overwrites := false
 	for item := range shape.Elems() {
 		if key, ok := intKey(item); ok && slices.Contains(indexes, key) {
-			filled := key == first && (shape.IsList() || last == first+1)
+			filled := key == first && (shape.IsList() || last == first+1) && shape.NextKey().IsNil()
 			item, overwrites = ar.ShapeItem(item.Key(), ar.Union(item.Value(), value), !filled), true
 			indexes = slices.DeleteFunc(indexes, func(index int64) bool { return index == key })
 		}
@@ -1701,7 +1739,9 @@ func (a *Analyzer) withAppended(shape, value types.Type) types.Type {
 		a.typeBuf = append(a.typeBuf, ar.ShapeItem(ar.IntLit(index), value, first != last))
 	}
 	spec := shape.SpecWith(a.typeBuf[mark:])
-	spec.UnorderedKeys = spec.UnorderedKeys || overwrites && !shape.IsList()
+	spec.List = spec.List && spec.NextKey.IsNil()
+	spec.UnorderedKeys = spec.UnorderedKeys || overwrites && !spec.List
+	spec.NextKey = types.Type{}
 	return ar.Shape(spec)
 }
 

@@ -295,7 +295,7 @@ func (a *Arena) degradeShapes(j joining) {
 	}
 	degraded := a.Array(key, value, OversizedSize)
 	if list {
-		degraded = a.List(value, OversizedSize)
+		degraded = a.CountingLike(a.List(value, OversizedSize), shapes...)
 	}
 	if slices.ContainsFunc(shapes, func(t Type) bool { return !t.NonEmpty() }) {
 		degraded = a.possiblyEmptyArray(degraded)

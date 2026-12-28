@@ -635,7 +635,7 @@ func (r *docReader) recursion(level int64) (Type, error) {
 
 func (r *docReader) shape(t phpdoc.Type) (Type, error) {
 	word := r.word(t.Base().Text())
-	spec := ShapeSpec{Unsealed: t.Unsealed(), UnorderedKeys: true}
+	spec := ShapeSpec{Unsealed: t.Unsealed()}
 	switch word {
 	case token.TextArray:
 	case phpdoc.KeywordNonEmptyArray:
@@ -684,6 +684,7 @@ func (r *docReader) shape(t phpdoc.Type) (Type, error) {
 	if spec.Unsealed && len(spec.Items) == 0 {
 		return r.a.openArray(spec), nil
 	}
+	spec.UnorderedKeys = !sequential(len(spec.Items), func(i int) Type { return spec.Items[i] })
 	return r.a.Shape(spec), nil
 }
 

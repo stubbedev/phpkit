@@ -32,7 +32,17 @@ func (a *Analyzer) grownShapes(before, after types.Type, depth int) types.Type {
 		return a.grownKeys(before, after, depth)
 	}
 	filled := func(atom types.Type) bool { return !types.IsEmptyShape(atom) }
-	return a.arena.Union(a.grownKeys(a.filter(before, filled), a.filter(after, filled), depth), a.arena.Shape(types.ShapeSpec{}))
+	empty := a.arena.Shape(types.ShapeSpec{NextKey: a.grownNextKey(a.filter(before, types.IsEmptyShape), a.filter(after, types.IsEmptyShape))})
+	return a.arena.Union(a.grownKeys(a.filter(before, filled), a.filter(after, filled), depth), empty)
+}
+
+// grownNextKey gives the next key of shapes that a loop goes on changing.
+func (a *Analyzer) grownNextKey(before, after types.Type) types.Type {
+	was, now := a.arena.NextKeys(before), a.arena.NextKeys(after)
+	if was.IsNil() && now.IsNil() || !was.IsNil() && !now.IsNil() && types.Equal(was, now) {
+		return was
+	}
+	return a.arena.Union(a.arena.Int(), a.arena.Null())
 }
 
 func splitsEmptyShape(shapes types.Type) bool {
@@ -78,9 +88,9 @@ func (a *Analyzer) grownArray(shapes types.Type) types.Type {
 		size = types.NonEmptySize
 	}
 	if a.allOf(shapes, types.Type.IsList) {
-		return a.arena.List(value, size)
+		return a.arena.CountingLike(a.arena.List(value, size), shapes)
 	}
-	return a.arena.Array(key, value, size)
+	return a.arena.Array(a.arena.EveryKey(shapes, key), value, size)
 }
 
 type shapePair struct{ before, after types.Type }
@@ -161,6 +171,7 @@ func (a *Analyzer) grownItems(pair, all shapePair, depth int) types.Type {
 		Items:         a.typeBuf[mark:],
 		List:          a.allOf(pair.before, types.Type.IsList) && a.allOf(pair.after, types.Type.IsList),
 		UnorderedKeys: !sameKeyOrder(pair.before, pair.after),
+		NextKey:       a.grownNextKey(pair.before, pair.after),
 	})
 }
 

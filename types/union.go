@@ -556,6 +556,9 @@ func (a *Arena) absorbed(container, x Type) Type {
 	if container.Kind() == KindCallable && x.Kind() == KindCallable {
 		return a.sharedOrigin(container, x)
 	}
+	if container.Kind() == KindShape && x.Kind() == KindShape {
+		return a.withNextKeys(container, x)
+	}
 	return a.absorbArray(container, x)
 }
 
@@ -936,9 +939,9 @@ func (a *Arena) mergeArraysAnew(y, x Type) Type {
 		value = a.joinedFrom(value, vy, vx)
 	}
 	if y.IsList() && x.IsList() {
-		return a.BoundedList(a.Union(ky, kx), value, s)
+		return a.CountingLike(a.BoundedList(a.Union(ky, kx), value, s), y, x)
 	}
-	return a.Array(a.Union(ky, kx), value, s)
+	return a.Array(a.Union(a.EveryKey(y, ky), a.EveryKey(x, kx)), value, s)
 }
 
 func (a *Arena) mergeShapes(y, x Type) Type {
@@ -958,7 +961,7 @@ func (a *Arena) mergeShapes(y, x Type) Type {
 			a.mergeItem(item, Type{}, y, &absorbed)
 		}
 	}
-	spec := ShapeSpec{Items: a.parts[mark:], List: y.IsList() && x.IsList(), Unsealed: y.Unsealed() || x.Unsealed(), NonEmpty: y.NonEmpty() && x.NonEmpty(), UnorderedKeys: !sharesKeyOrder(y, x)}
+	spec := ShapeSpec{Items: a.parts[mark:], List: y.IsList() && x.IsList(), Unsealed: y.Unsealed() || x.Unsealed(), NonEmpty: y.NonEmpty() && x.NonEmpty(), UnorderedKeys: !sharesKeyOrder(y, x), NextKey: a.NextKeys(y, x)}
 	if !spec.UnorderedKeys && len(spec.Items) > y.Len() {
 		inKeyOrder(spec.Items, interleavedKeys(y, x))
 	}

@@ -44,10 +44,16 @@ func written(a *types.Arena, shape, key, value types.Type) types.Type {
 	if place == shape.Len() {
 		items = append(items, item)
 	}
+	ordered = ordered && shape.KeyOrderKnown()
+	list = list && (shape.IsList() || ordered)
 	for i, held := range items {
-		list = list && types.Equal(held.Key(), a.IntLit(int64(i))) && (i >= place || !held.Optional())
+		surely := i >= place
+		if !shape.IsList() {
+			surely = i == len(items)-1
+		}
+		list = list && types.Equal(held.Key(), a.IntLit(int64(i))) && (surely || !held.Optional())
 	}
-	return a.Shape(types.ShapeSpec{Items: items, List: list, UnorderedKeys: !ordered || !shape.KeyOrderKnown(), Unsealed: shape.Unsealed(), RestKey: shape.Key(), RestValue: shape.Value()})
+	return a.Shape(types.ShapeSpec{Items: items, List: list, UnorderedKeys: !ordered, Unsealed: shape.Unsealed(), RestKey: shape.Key(), RestValue: shape.Value()})
 }
 
 func itemWith(shape, key types.Type) (types.Type, bool) {

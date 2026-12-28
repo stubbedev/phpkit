@@ -1371,7 +1371,7 @@ func (a *Analyzer) keysOf(given, declared types.Type) types.Type {
 			}
 		}
 	}
-	return a.arena.Shape(types.ShapeSpec{Items: a.typeBuf[mark:], UnorderedKeys: true})
+	return a.arena.Shape(types.ShapeSpec{Items: a.typeBuf[mark:], List: given.IsList() && isList(a.typeBuf[mark:]), UnorderedKeys: true})
 }
 
 func isPlainString(t types.Type) bool { return t.Kind() == types.KindString && t.StringFlags() == 0 }

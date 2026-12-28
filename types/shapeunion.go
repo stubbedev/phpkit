@@ -5,9 +5,9 @@ const keySetsCountedLimit = 62
 func (a *Arena) unionShapes(j joining, y, x Type) (Type, bool) {
 	switch {
 	case IsEmptyShape(y) && x.has(flagNonEmpty):
-		return a.possiblyEmpty(x), true
+		return a.possiblyEmpty(x, a.NextKeys(y, x)), true
 	case IsEmptyShape(x) && y.has(flagNonEmpty):
-		return a.possiblyEmpty(y), true
+		return a.possiblyEmpty(y, a.NextKeys(y, x)), true
 	}
 	if y.Unsealed() || x.Unsealed() {
 		return a.unionUnsealed(y, x)
@@ -25,9 +25,9 @@ func (a *Arena) unionShapes(j joining, y, x Type) (Type, bool) {
 	return a.unionBesideEmpty(bigger, smaller)
 }
 
-func (a *Arena) possiblyEmpty(shape Type) Type {
+func (a *Arena) possiblyEmpty(shape, next Type) Type {
 	spec := shape.Spec()
-	spec.NonEmpty = false
+	spec.NonEmpty, spec.NextKey = false, next
 	return a.Shape(spec)
 }
 
@@ -56,6 +56,8 @@ func (a *Arena) unionSealed(bigger, smaller Type) (Type, bool) {
 	switch {
 	case matched != smaller.Len():
 		return Type{}, false
+	case differing == 0 && (!countsFromItems(bigger) || !countsFromItems(smaller)):
+		return a.mergeShapes(bigger, smaller), true
 	case differing == 0 && !sharesKeyOrder(bigger, smaller) && bigger.KeyOrderKnown():
 		return a.mergeShapes(smaller, bigger), true
 	case differing == 0 && !sharesKeyOrder(bigger, smaller):

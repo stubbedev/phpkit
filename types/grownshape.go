@@ -92,7 +92,7 @@ func (a *Arena) TypesJoined() int { return a.joinedOf }
 func (a *Arena) WithItem(shape, key, value Type) Type {
 	shape = a.Import(shape)
 	item := a.ShapeItem(key, value, false)
-	if shape.Len() >= fewestGrown {
+	if shape.Len() >= fewestGrown && countsFromItems(shape) {
 		if grown, ok := a.grownShape(shape, item); ok {
 			return grown
 		}
@@ -112,9 +112,10 @@ func (a *Arena) WithItem(shape, key, value Type) Type {
 		a.parts = append(a.parts, item)
 	}
 	items := a.parts[mark:]
+	moved := elsewhere || !shape.KeyOrderKnown()
 	return a.Shape(ShapeSpec{
-		Items: items, List: !shape.Unsealed() && listWith(items, place), UnorderedKeys: elsewhere || !shape.KeyOrderKnown(),
-		Unsealed: shape.Unsealed(), RestKey: shape.Key(), RestValue: shape.Value(),
+		Items: items, List: !shape.Unsealed() && (shape.IsList() && listWith(items, place) || !moved && listsAll(items)), UnorderedKeys: moved,
+		Unsealed: shape.Unsealed(), RestKey: shape.Key(), RestValue: shape.Value(), NextKey: shape.NextKey(),
 	})
 }
 
@@ -123,6 +124,17 @@ func (a *Arena) WithItem(shape, key, value Type) Type {
 func listWith(items []Type, place int) bool {
 	for i, item := range items {
 		if !isPlace(item.Key(), i) || i < place && item.Optional() {
+			return false
+		}
+	}
+	return true
+}
+
+// listsAll tells whether items in a known order are a list. Those behind one that may be
+// absent would have to be absent with it.
+func listsAll(items []Type) bool {
+	for i, item := range items {
+		if !isPlace(item.Key(), i) || item.Optional() && i < len(items)-1 {
 			return false
 		}
 	}
@@ -139,7 +151,7 @@ func (a *Arena) grownShape(shape, item Type) (Type, bool) {
 	l := a.indexedList(from)
 	key := *a.grown.find(from.c, ID(last.a))
 	if key.used && key.at < from.d {
-		list := !shape.Unsealed() && l.placed >= from.d && key.at <= l.sequential
+		list := !shape.Unsealed() && (shape.IsList() || shape.KeyOrderKnown()) && l.placed >= from.d && key.at <= l.sequential
 		return shape, a.lists[from.c+key.at] == item.id && list == shape.IsList() && !l.repeats
 	}
 	if l.length > from.d {
@@ -159,7 +171,7 @@ func (a *Arena) grownShape(shape, item Type) (Type, bool) {
 		placed = n.d
 		if sequential >= from.d {
 			sequential = n.d
-			if !shape.Unsealed() {
+			if !shape.Unsealed() && shape.KeyOrderKnown() {
 				n.flags |= flagListShape
 			}
 		}

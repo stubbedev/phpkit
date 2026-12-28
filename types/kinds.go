@@ -229,6 +229,7 @@ const (
 	flagOversized
 	flagInstance
 	flagUnorderedKeys
+	flagCountsOn
 	flagOwnTemplates
 	flagPrefixed
 	flagUnresolved

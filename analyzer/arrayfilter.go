@@ -228,7 +228,7 @@ func (c Call) filteredEntries(atom types.Type, filter entryFilter) types.Type {
 		}
 	}
 	spec := atom.SpecWith(c.from.typeBuf[mark:])
-	spec.List, spec.NonEmpty = false, false
+	spec.List, spec.NonEmpty, spec.NextKey = false, false, types.Type{}
 	if spec.Unsealed {
 		rest, _ := filter(arrayEntryType{spec.RestKey, spec.RestValue})
 		spec.RestKey, spec.RestValue = rest.key, rest.value

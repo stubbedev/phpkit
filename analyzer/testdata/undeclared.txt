@@ -1296,6 +1296,66 @@ members.php:265:5 unused-pure-result calling read on its own has no effect: it i
 members.php:267:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
 members.php:288:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
 members.php:361:5 unused-pure-result calling path on its own has no effect: it is pure and its result is not used
+nextkeys.php:7 $items = [$first, $second] => array{int, string}
+nextkeys.php:9 $items[] = 'new' => 'new'
+nextkeys.php:16 $items = [1, 2] => array{1, 2}
+nextkeys.php:18 $items[] = 'new' => 'new'
+nextkeys.php:25 $items = [1] => array{1}
+nextkeys.php:27 $items[] = 'new' => 'new'
+nextkeys.php:29 $items['key'] = 1 => 1
+nextkeys.php:30 $items[] = 'newer' => 'newer'
+nextkeys.php:37 $items = [1, 2] => array{1, 2}
+nextkeys.php:39 $items[] = 3 => 3
+nextkeys.php:46 $items = [1, 2] => array{1, 2}
+nextkeys.php:50 $kept = $items => list{0: 1, 1?: 2}
+nextkeys.php:51 $items[] = 3 => 3
+nextkeys.php:58 $items = [1] => array{1}
+nextkeys.php:60 $items = [1, 2] => array{1, 2}
+nextkeys.php:63 $items[] = 3 => 3
+nextkeys.php:70 $items = [1, 5 => 2] => array{0: 1, 5: 2}
+nextkeys.php:71 $last = array_pop($items) => 2
+nextkeys.php:72 $items[] = 3 => 3
+nextkeys.php:73 $next = array_pop($items) => 3
+nextkeys.php:74 $items[] = 4 => 4
+nextkeys.php:81 $items = [0] => array{0}
+nextkeys.php:82 $i = 0 => 0
+nextkeys.php:84 $items[] = $i => int<0, max>
+nextkeys.php:92 $items = [$first, $second] => array{int, string}
+nextkeys.php:94 $spread = [...$items, 'new'] => array{int, 'new'}
+nextkeys.php:95 $filtered = array_filter($items) => array{0?: int<min, -1>|int<1, max>}
+nextkeys.php:96 $filtered[] = 'new' => 'new'
+nextkeys.php:103 $items = [$first, $second, 3] => array{int, string, 3}
+nextkeys.php:106 $items[] = 'new' => 'new'
+nextkeys.php:113 $items = [1, 2] => array{1, 2}
+nextkeys.php:115 $left = $items => array{0?: 1, 1?: 2}
+nextkeys.php:116 $items[0] = 'new' => 'new'
+nextkeys.php:123 $items = [2, 1] => array{2, 1}
+nextkeys.php:125 $list = array_is_list($items) => bool
+nextkeys.php:126 $values = array_values($items) => array{1|2, 1|2}
+nextkeys.php:133 $queue = $names => array<int<0, max>|string, string>
+nextkeys.php:134 $done = [] => array{}
+nextkeys.php:136 $name = array_shift($queue) => string
+nextkeys.php:137 $done[] = $name => string
+nextkeys.php:139 $queue[] = 'b' => 'b'
+nextkeys.php:148 $names = ['a', 'b', 'c'] => array{'a', 'b', 'c'}
+nextkeys.php:149 $at = array_search($name, $names, true) => 0|1|2|false
+nextkeys.php:169 $numbers = [1, 2] => array{1, 2}
+nextkeys.php:171 $list = takesAList($numbers) => list<int>
+nextkeys.php:5:1 missing-return-type Undeclared\NextKeys\afterTheLast has no return type
+nextkeys.php:14:1 missing-return-type Undeclared\NextKeys\afterAny has no return type
+nextkeys.php:23:1 missing-return-type Undeclared\NextKeys\afterAll has no return type
+nextkeys.php:35:1 missing-return-type Undeclared\NextKeys\afterTheFirst has no return type
+nextkeys.php:44:1 missing-return-type Undeclared\NextKeys\afterSome has no return type
+nextkeys.php:56:1 missing-return-type Undeclared\NextKeys\afterMade has no return type
+nextkeys.php:68:1 missing-return-type Undeclared\NextKeys\afterPopped has no return type
+nextkeys.php:79:1 missing-return-type Undeclared\NextKeys\afterEach has no return type
+nextkeys.php:90:1 missing-return-type Undeclared\NextKeys\madeAnew has no return type
+nextkeys.php:101:1 missing-return-type Undeclared\NextKeys\sortedAnew has no return type
+nextkeys.php:111:1 missing-return-type Undeclared\NextKeys\behindOthers has no return type
+nextkeys.php:121:1 missing-return-type Undeclared\NextKeys\sortedByValue has no return type
+nextkeys.php:131:1 missing-return-type Undeclared\NextKeys\queue has no return type
+nextkeys.php:146:1 missing-return-type Undeclared\NextKeys\withoutNames has no return type
+nextkeys.php:167:1 missing-return-type Undeclared\NextKeys\listAfterUnset has no return type
 onlyinstance.php:14 self::$only = new Node() => Undeclared\OnlyInstance\Node
 onlyinstance.php:9:20 missing-property-type property Undeclared\OnlyInstance\Node::$only has no type
 onlyinstance.php:11:5 missing-return-type Undeclared\OnlyInstance\Node::only has no return type

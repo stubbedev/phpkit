@@ -64,8 +64,10 @@ func (c *Checker) shapePlus(a *Arena, left, right Type) Type {
 	plus := ShapeSpec{
 		Items: items, NonEmpty: left.NonEmpty() || right.NonEmpty(), Unsealed: left.Unsealed() || right.Unsealed(),
 		UnorderedKeys: elsewhere || !left.KeyOrderKnown() || !right.KeyOrderKnown() && len(items) > left.Len()+1,
+		NextKey:       left.NextKey(),
 	}
 	switch {
+	case !plus.Unsealed:
 	case !left.Unsealed():
 		plus.RestKey, plus.RestValue = right.Key(), right.Value()
 	case !right.Unsealed():

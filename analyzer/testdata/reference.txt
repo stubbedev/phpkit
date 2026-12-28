@@ -5037,7 +5037,7 @@ offsetaccumulation.php:11:39 invalid-argument argument $values of PHPStan\dumpTy
 offsetaccumulation.php:12:39 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{a?: int, b: true, ...} given
 offsetaccumulation.php:13:38 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{a?: int|true, b: string|true, ...} given
 offsetaccumulation.php:14:38 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{a?: int, b: string, ...} given
-offsetaccumulation.php:15:36 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{a?: int, b: string, 0: true, ...} given
+offsetaccumulation.php:15:36 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{a?: int, b: string, ...} given
 offsetaccumulation.php:16:37 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{a?: int, b: string, 3: true, ...} given
 offsetaccumulation.php:17:38 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{a?: int, b: string, x?: true, y?: true, ...} given
 offsetaccumulation.php:18:17 possibly-invalid-array-offset array key $m might have the invalid type mixed
@@ -5052,8 +5052,8 @@ offsetaccumulation.php:24:33 invalid-argument argument $values of PHPStan\dumpTy
 offsetaccumulation.php:25:35 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{a?: int, b: string, x?: 5, y?: 5, ...<string, int>} given
 offsetaccumulation.php:26:39 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{a?: int, b: string, s: true, ...<int, bool>} given
 offsetaccumulation.php:27:38 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{a?: int|true, b: string|true, ...<int|string, bool>} given
-offsetaccumulation.php:28:36 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{a?: int, b: string, 0: true, ...<int, bool>} given
-offsetaccumulation.php:29:33 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{a?: int, b: string, 0: 5, ...<int, bool>} given
+offsetaccumulation.php:28:36 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{a?: int, b: string, ...<int, bool>} given
+offsetaccumulation.php:29:33 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{a?: int, b: string, ...<int, 5|bool>} given
 offsetaccumulation.php:30:35 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{a?: int, b: string, ...<int, 5|bool>} given
 offsetaccumulation.php:33:89 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{a?: int, b: string, k1: 1, k2: 1, k3: 1, ...} given
 offsetaccumulation.php:35:32 non-boolean-condition while expects a boolean, int<0, max> given

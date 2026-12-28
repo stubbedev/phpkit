@@ -438,17 +438,34 @@ func withBuiltins(e Extensions) Extensions {
 }
 
 func lastRemoved(c Call, arg int) (types.Type, bool) {
-	kept := sliceSpan{offset: c.Arena.IntLit(0), length: c.Arena.IntLit(-1), preserve: true}
-	if c.from.allOf(c.Args[0], popsNextKey) {
-		if left, ok := c.shapesLeft(arg, kept); ok {
-			return left, true
-		}
+	if arg != 0 || !c.from.allOf(c.Args[0], slicesInOrder) {
+		return entryRemoved(c, arg)
 	}
-	return entryRemoved(c, arg)
+	kept := sliceSpan{offset: c.Arena.IntLit(0), length: c.Arena.IntLit(-1), preserve: true}
+	return c.Arena.Map(c.Args[0], func(shape types.Type) (types.Type, bool) {
+		spec := c.slicedShape(shape, kept).Spec()
+		spec.NextKey = c.nextKeyPopped(shape)
+		return c.Arena.Shape(spec), true
+	}), true
 }
 
-func popsNextKey(shape types.Type) bool {
-	return shape.Len() == 0 || shape.IsList() || !isInt(shape.At(shape.Len()-1).Key())
+// nextKeyPopped gives the key that appending to a shape goes on from once its last item
+// is taken: that one again if it was the last key that was added, or the same as before.
+func (c Call) nextKeyPopped(shape types.Type) types.Type {
+	var buf [spareIndexes]int64
+	counted, ok := c.from.nextIndexes(buf[:0], shape)
+	if !ok {
+		return c.Arena.Int()
+	}
+	if shape.Len() > 0 {
+		last, isIndex := intKey(shape.At(shape.Len() - 1))
+		for i, index := range counted {
+			if isIndex && last == index-1 {
+				counted[i] = last
+			}
+		}
+	}
+	return c.from.oneOfIndexes(counted)
 }
 
 func (c Call) shapesLeft(arg int, kept sliceSpan) (types.Type, bool) {
@@ -469,9 +486,9 @@ func entryRemoved(c Call, arg int) (types.Type, bool) {
 	return c.Arena.Map(arrays, func(atom types.Type) (types.Type, bool) {
 		key, value := c.from.keyValue(atom)
 		if atom.IsList() {
-			return c.Arena.BoundedList(c.Arena.ListKey(atom), value, types.MaybeEmpty), true
+			return c.Arena.CountingLike(c.Arena.BoundedList(c.Arena.ListKey(atom), value, types.MaybeEmpty), atom), true
 		}
-		return c.Arena.Array(key, value, types.MaybeEmpty), true
+		return c.Arena.Array(c.Arena.EveryKey(atom, key), value, types.MaybeEmpty), true
 	}), true
 }
 
@@ -548,9 +565,9 @@ func (a *Analyzer) unshaped(arrays types.Type) types.Type {
 		}
 		key, value := a.keyValue(atom)
 		if atom.IsList() {
-			return a.arena.List(value, sizeOf(atom.NonEmpty())), true
+			return a.arena.CountingLike(a.arena.List(value, sizeOf(atom.NonEmpty())), atom), true
 		}
-		return a.arena.Array(key, value, sizeOf(atom.NonEmpty())), true
+		return a.arena.Array(a.arena.EveryKey(atom, key), value, sizeOf(atom.NonEmpty())), true
 	})
 }
 
