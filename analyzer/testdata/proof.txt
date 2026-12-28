@@ -2192,6 +2192,14 @@ storedreferences.php:15:97 mixed-array-access offset 0 accessed on mixed
 storedreferences.php:15:90 invalid-return-statement StoredReferences\item returns mixed, declared int
 storedreferences.php:16:86 invalid-return-statement StoredReferences\nested returns mixed, declared int
 storedreferences.php:17:80 invalid-return-statement StoredReferences\first returns mixed, declared int
+sweptkeys.php:7:19 missing-iterable-value-type SweptKeys\Dispatcher::$listeners type with no value type in iterable type array
+sweptkeys.php:8:19 missing-iterable-value-type SweptKeys\Dispatcher::$optimized type with no value type in iterable type array
+sweptkeys.php:10:5 unused-method private method SweptKeys\Dispatcher::optimize() is never called
+sweptkeys.php:12:18 unproven-offset nothing shows that the offset string exists on array
+sweptkeys.php:12:18 mixed-iterator foreach over mixed, which is not iterable
+sweptkeys.php:13:22 mixed-iterator foreach over mixed, which is not iterable
+sweptkeys.php:14:29 mixed-array-access offset [] accessed on mixed
+sweptkeys.php:14:46 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
 textthrows.php:6:42 missing-throws-docblock TextThrows\inArray can throw RuntimeException, which it does not declare
 textthrows.php:7:1 too-wide-return-type TextThrows\search never returns string, so it can be removed from the return type
 textthrows.php:7:53 missing-throws-docblock TextThrows\search can throw RuntimeException, which it does not declare

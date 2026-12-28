@@ -262,7 +262,7 @@ func (a *Analyzer) sharedWritten(r *slotReference, s *scope) {
 }
 
 func (a *Analyzer) goesOver(subject ast.Expr, r *slotReference, s *scope) bool {
-	return slices.ContainsFunc(a.referencedSlots(token.TextNone, subject, s), func(over slotReference) bool {
+	return slices.ContainsFunc(a.placesOf(subject, s), func(over slotReference) bool {
 		return over.variable == r.variable && over.root == r.root && len(r.keys) > len(over.keys) && over.holds(r.slot)
 	})
 }
@@ -285,7 +285,7 @@ func (a *Analyzer) sharedItem(f ast.Foreach, it iteration, s *scope) valued {
 	if f.ByRef() || s.references.live() == 0 {
 		return value
 	}
-	for _, over := range a.referencedSlots(token.TextNone, f.Subject(), s) {
+	for _, over := range a.placesOf(f.Subject(), s) {
 		item := over.within(it.key.typ)
 		for _, at := range s.beneath(item) {
 			switch r := s.references.at(int(at)); {
