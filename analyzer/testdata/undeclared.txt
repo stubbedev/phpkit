@@ -237,6 +237,21 @@ bound.php:26:23 invalid-argument argument $statement of ocibindbyname expects re
 bound.php:27:25 invalid-argument argument $statement of ocidefinebyname expects resource, mixed given
 calledforeffect.php:27 $this->open = false => false
 calledforeffect.php:35:5 missing-return-type App\CalledForEffect\Connection::send has no return type
+classofvalue.php:8 $class = $value::class => class-string
+classofvalue.php:9 $known = is_string($class) => true
+classofvalue.php:20 $class = $value::class => class-string
+classofvalue.php:21 $short = strrchr($class, '\\') => string|false
+classofvalue.php:30 $class = $value::class => mixed
+classofvalue.php:5:1 missing-parameter-type Undeclared\ClassOfValue\classOf has parameter $value with no type
+classofvalue.php:5:1 missing-return-type Undeclared\ClassOfValue\classOf has no return type
+classofvalue.php:8:18 mixed-class-constant-fetch constant class fetched on mixed
+classofvalue.php:9:18 redundant-condition is_string($class) is always true
+classofvalue.php:16:1 missing-iterable-value-type Undeclared\ClassOfValue\classOfItem has parameter $values with no value type in iterable type array
+classofvalue.php:16:1 missing-return-type Undeclared\ClassOfValue\classOfItem has no return type
+classofvalue.php:20:22 mixed-class-constant-fetch constant class fetched on mixed
+classofvalue.php:27:1 missing-return-type Undeclared\ClassOfValue\classOfText has no return type
+classofvalue.php:30:18 class-name-of-string ::class is read from $value, which holds the string type string and not an object
+classofvalue.php:31:14 dead-catch TypeError is caught, but the try block never throws it
 declaredunions.php:48 $held = self::declared($some > 0) => array|string
 declaredunions.php:55 $held = null => null
 declaredunions.php:57 $held = 1 => 1

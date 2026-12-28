@@ -5750,7 +5750,7 @@ func (a *Analyzer) memberOf(target classTarget, fetch func() (types.Type, bool))
 }
 
 func (a *Analyzer) classOfObject(object types.Type) types.Type {
-	if isUnknown(object) && a.infersAsPsalm() {
+	if isUnknown(object) && (a.infersAsPsalm() || a.infersUndeclared()) {
 		return a.arena.ClassString(types.AnyClass, types.Type{})
 	}
 	if object.IsNil() || a.allOf(object, isNull) || !a.allOf(object, func(atom types.Type) bool {

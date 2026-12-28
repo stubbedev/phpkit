@@ -157,6 +157,7 @@ agreed:
 + mixedorigins.php:67:110 invalid-argument argument $string of trim expects string, mixed given
 implicit:
 - appendedkeys.php:42:168 invalid-argument argument $value of count expects array|Countable, iterable given
+- callablepairs.php:12:14 mixed-conversion interpolation cannot convert mixed
 - checkedkeys.php:29:47 invalid-argument argument $type of Checkedkeys\show expects Checkedkeys\Nothing, array{}|array{2: 1} given
 - checkedkeys.php:29:72 invalid-argument argument $type of Checkedkeys\show expects Checkedkeys\Nothing, array{2: 1} given
 - closurearrays.php:33:53 invalid-argument argument $type of Closurearrays\show expects Closurearrays\Nothing, 'a' given
@@ -196,6 +197,7 @@ implicit:
 - mixedarithmetic.php:20:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, non-empty-array given
 - mixedarithmetic.php:21:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, mixed given
 - mixedarithmetic.php:38:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, (int|string) given
+- mixedcoalesce.php:30:14 invalid-argument argument $type of Mixedcoalesce\show expects Mixedcoalesce\Nothing, mixed given
 - mixedmembers.php:35:14 non-existent-property property App\MixedMembers\F4::$nope does not exist
 - mixedmembers.php:36:10 non-existent-property property App\MixedMembers\F4::$nope does not exist
 - mixedmembers.php:37:9 non-existent-property property App\MixedMembers\F4::$nope does not exist
@@ -247,6 +249,7 @@ implicit:
 + mixedarithmetic.php:20:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, array{1, ...<array-key, mixed>} given
 + mixedarithmetic.php:21:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, (float|int) given
 + mixedarithmetic.php:38:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, string given
++ mixedcoalesce.php:30:14 invalid-argument argument $type of Mixedcoalesce\show expects Mixedcoalesce\Nothing, class-string given
 + narrowedelements.php:94:97 possibly-invalid-iterator foreach over (callable&Countable)|non-empty-array, which might not be iterable
 + nullablereceivers.php:28:53 invalid-argument argument $type of Nullablereceivers\show expects Nullablereceivers\Nothing, literal-string&non-falsy-string given
 + nullablereceivers.php:28:103 invalid-argument argument $type of Nullablereceivers\show expects Nullablereceivers\Nothing, literal-string&non-falsy-string given
@@ -328,6 +331,9 @@ reference:
 - callableoffsets.php:6:118 invalid-array-access offset 0 accessed on callable
 - callableoffsets.php:6:134 invalid-array-access offset 0 accessed on callable
 - callableoffsets.php:6:156 invalid-array-access offset 0 accessed on callable
+- callablereturns.php:47:3 unresolvable-template-type Callablereturns\id cannot infer its template type T from the arguments
+- callablereturns.php:65:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
+- callablereturns.php:66:3 unresolvable-template-type Callablereturns\Coll::map cannot infer its template type R from the arguments
 - callablereturns.php:76:3 unresolvable-template-type Callablereturns\id cannot infer its template type T from the arguments
 - callablereturns.php:95:81 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array|ArrayAccess given
 - callablereturns.php:96:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array|ArrayAccess given
@@ -339,11 +345,22 @@ reference:
 - collectedclosures.php:25:43 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 1 given
 - collectedclosures.php:29:43 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 1|'a' given
 - collectedclosures.php:37:43 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 1 given
+- comparisonorder.php:71:10 mixed-property-access property $z accessed on mixed
 - disjunctions.php:6:88 non-boolean-condition if expects a boolean, mixed given
 - disjunctions.php:6:103 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 - disjunctions.php:7:110 possibly-undefined-variable variable $l might not be defined
 - disjunctions.php:7:110 non-boolean-condition if expects a boolean, mixed given
 - disjunctions.php:7:125 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
+- failedarguments.php:51:42 mixed-method-call method x() called on mixed
+- failedarguments.php:51:5 unresolvable-template-type Failedarguments\tap cannot infer its template type T from the arguments
+- failedarguments.php:52:42 mixed-method-call method x() called on mixed
+- failedarguments.php:52:5 unresolvable-template-type Failedarguments\tap cannot infer its template type T from the arguments
+- failedarguments.php:62:10 unresolvable-template-type Failedarguments\Box::map cannot infer its template type R from the arguments
+- failedarguments.php:63:13 mixed-conversion interpolation cannot convert mixed
+- idempotenttemplates.php:32:24 invalid-return-statement Idempotenttemplates\A::i returns mixed, declared int
+- idempotenttemplates.php:34:34 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
+- idempotenttemplates.php:34:55 unresolvable-template-type Idempotenttemplates\id cannot infer its template type T from the arguments
+- idempotenttemplates.php:34:55 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
 - idempotenttemplates.php:34:171 unresolvable-template-type Idempotenttemplates\id cannot infer its template type T from the arguments
 - idempotenttemplates.php:34:200 unresolvable-template-type Idempotenttemplates\id cannot infer its template type T from the arguments
 - idempotenttemplates.php:34:246 mixed-method-call method foo() called on mixed
@@ -424,6 +441,7 @@ reference:
 - mixedoperands.php:13:59 mixed-array-access offset 'a' accessed on mixed
 - mixedoperands.php:14:35 mixed-array-access offset 0 accessed on mixed
 - mixedsums.php:10:11 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
+- narrowedmixed.php:86:14 mixed-conversion interpolation cannot convert mixed
 - negatedconditions.php:25:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<string>|false given
 - negatedconditions.php:26:8 invalid-array-access offset 3 accessed on list<string>|false
 - negatedconditions.php:31:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<string>|false given
@@ -487,6 +505,7 @@ reference:
 + accumulators.php:94:168 possibly-invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 'a'|(R&PHPStan\Probe) given
 + arraypushes.php:39:44 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{PHPStan\Probe} given
 + callableoffsets.php:6:85 non-existent-method method PHPStan\Probe::m() does not exist
++ callablereturns.php:65:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, class-string given
 + callablereturns.php:95:81 possibly-invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (TR&PHPStan\Probe)|array{0, 0} given
 + callablereturns.php:96:12 possibly-invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (TR&PHPStan\Probe)|array{0, 0} given
 + castoperands.php:6:47 invalid-operand . on '[' and PHPStan\Probe
@@ -500,6 +519,11 @@ reference:
 + disjunctions.php:6:88 redundant-condition $l is always true
 + disjunctions.php:7:110 non-boolean-condition if expects a boolean, PHPStan\Probe given
 + disjunctions.php:7:110 redundant-condition $l is always true
++ failedarguments.php:51:42 invalid-method-call method x() called on class-string
++ failedarguments.php:52:42 invalid-method-call method x() called on class-string
++ idempotenttemplates.php:32:24 invalid-return-statement Idempotenttemplates\A::i returns class-string, declared int
++ idempotenttemplates.php:34:34 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, class-string given
++ idempotenttemplates.php:34:55 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, class-string given
 + idempotenttemplates.php:34:214 impossible-condition $z instanceof A is always false
 + idempotenttemplates.php:34:236 unresolvable-argument-type argument $v of Idempotenttemplates\id expects never, which no value can satisfy, never given
 + idempotenttemplates.php:34:246 invalid-method-call method foo() called on 0|0.0|''|'0'|array{}|PHPStan\Probe|false|null
