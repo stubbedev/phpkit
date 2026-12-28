@@ -23,6 +23,7 @@ psalmonly 4 psalm-rules unused-constructor,missing-interface-contract,missing-me
 reference 10 strict-rules,bleeding-edge -
 rivals 9 bleeding-edge -
 psalmstrict 10 strict-rules,bleeding-edge,psalm-rules -
+trustedcallables 10 strict-rules,bleeding-edge,psalm-rules,trust-callables -
 proof 10 bleeding-edge,proof-rules -
 mixedproof 10 bleeding-edge,proof-rules mixed-assignment
 mixedproof.psalm 10 bleeding-edge,psalm-rules,proof-rules -

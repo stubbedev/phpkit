@@ -64,6 +64,7 @@ const (
 	strictRules        = "strict-rules"
 	psalmRules         = "psalm-rules"
 	proofRules         = "proof-rules"
+	trustCallables     = "trust-callables"
 	reportMagic        = "report-magic-members"
 	psalmPragmas       = "psalm-pragmas"
 	levelsProject      = "issues"
@@ -125,6 +126,8 @@ func configured(t *testing.T, level, features, extra string) analyzer.Config {
 			cfg.EnablePsalmRules()
 		case proofRules:
 			cfg.EnableProofRules()
+		case trustCallables:
+			cfg.Features |= analyzer.FeatureTrustCallables
 		case reportMagic:
 			cfg.Features |= analyzer.FeatureReportMagicMethods | analyzer.FeatureReportMagicProperties
 		case psalmPragmas:

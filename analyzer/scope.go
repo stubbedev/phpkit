@@ -671,7 +671,38 @@ func (a *Analyzer) pairUp(dst, src *scope) joining {
 func (v *variable) passed() bool { return v.taken != 0 }
 
 func (v *variable) holdsWrittenItems() bool {
-	return v.path && v.typ.Kind() == types.KindArray && v.typ.Value().Joined() && v.native.Kind() == types.KindArray && !strings.Contains(v.name, dimOpen)
+	return v.path && !survivesJoin(v.name) && v.typ.Kind() == types.KindArray && v.typ.Value().Joined() && v.native.Kind() == types.KindArray && !strings.Contains(v.name, dimOpen)
+}
+
+// writtenItems gives what a property holds after two branches of which one wrote items to it.
+// Unless it is declared to be an array, what it held in the other one may be anything.
+func (a *Analyzer) writtenItems(v *variable, s *scope) types.Type {
+	if declared := a.declaredOn(v.name, s); !declared.IsNil() && a.allOf(declared, isArray) {
+		return a.arena.Array(v.typ.Key(), v.typ.Value(), types.MaybeEmpty)
+	}
+	return a.arena.UnionInMixed(v.typ, a.arena.Mixed(types.MixedAny))
+}
+
+// declaredOn gives the declared type of the property that a path names, or nil for one of a
+// class or an object that is not known.
+func (a *Analyzer) declaredOn(path string, s *scope) types.Type {
+	if owner, member, static := strings.Cut(path, token.TextDoubleColon); static {
+		if !a.fn.inClass || !strings.EqualFold(owner, token.TextSelf) && !strings.EqualFold(owner, token.TextStatic) {
+			return types.Type{}
+		}
+		look, ok := a.fn.class.Property(strings.TrimPrefix(member, token.TextVariablePrefix))
+		if !ok {
+			return types.Type{}
+		}
+		return a.expand(a.memberType(look))
+	}
+	root, rest := splitLabel(path)
+	name, tail, _ := splitMember(rest)
+	held, ok := s.get(root)
+	if !ok || tail != token.TextNone {
+		return types.Type{}
+	}
+	return a.propertyOfEach(held.typ, name)
 }
 
 func (v *variable) joinsAlone() bool {
@@ -1090,7 +1121,7 @@ func (a *Analyzer) absorb(dst, src *scope) {
 			}
 			a.joinHeld(&joined, v, other)
 		case v.holdsWrittenItems():
-			joined.typ = a.arena.Array(v.typ.Key(), v.typ.Value(), types.MaybeEmpty)
+			joined.typ = a.writtenItems(v, dst)
 		case !v.joinsAlone():
 			dst.vars.remove(i)
 			continue
@@ -1109,7 +1140,7 @@ func (a *Analyzer) absorb(dst, src *scope) {
 		joined.links = noLinks
 		switch {
 		case v.holdsWrittenItems():
-			joined.typ = a.arena.Array(v.typ.Key(), v.typ.Value(), types.MaybeEmpty)
+			joined.typ = a.writtenItems(v, src)
 		case v.joinsAlone():
 			joined.maybe, joined.partly = true, v.partly || isLinkKey(v.name)
 		default:
