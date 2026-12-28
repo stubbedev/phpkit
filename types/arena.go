@@ -101,10 +101,13 @@ type builder struct {
 	capped     map[ID]ID
 }
 
+// NewArena makes an empty arena, which owns the types that are built in it.
 func NewArena() *Arena {
 	return &Arena{nodes: []node{{}}, builder: &builder{texts: intern.New()}}
 }
 
+// Reset forgets all types of the arena and keeps its memory. Those handed out before may not
+// be used again.
 func (a *Arena) Reset() {
 	if a.nodes = packed.Emptied(a.nodes); a.nodes == nil {
 		a.seen = nil
@@ -119,6 +122,7 @@ func (a *Arena) Reset() {
 
 func (a *Arena) Empty() bool { return a.Len() == 0 && len(a.lists) == 0 && len(a.text) == 0 }
 
+// Adopt makes the arena a copy of from, in which the same IDs give the same types.
 func (a *Arena) Adopt(from *Arena) {
 	a.nodes, a.lists, a.text = append(a.nodes[:0], from.nodes...), append(a.lists[:0], from.lists...), append(a.text[:0], from.text...)
 	a.seen = nil
@@ -134,13 +138,17 @@ func (a *Arena) forgetTypes() {
 	a.grown.reset()
 }
 
+// Freeze gives back the memory for building types. The arena can only be read afterwards, by
+// any number of goroutines.
 func (a *Arena) Freeze() {
 	a.nodes, a.lists, a.text = slices.Clip(a.nodes), slices.Clip(a.lists), slices.Clip(a.text)
 	a.builder = nil
 }
 
+// Len gives how many types the arena holds.
 func (a *Arena) Len() int { return len(a.nodes) - 1 }
 
+// Type gives the type of an ID that a type of this arena had.
 func (a *Arena) Type(id ID) Type { return Type{a, id} }
 
 func (a *Arena) str(at, length uint32) string { return packed.Text(a.text[at : at+length]) }
@@ -411,6 +419,7 @@ func (a *Arena) withItemValue(shape Type, i int, value Type) Type {
 	return a.withIDs(*shape.n(), a.scratch[mark:])
 }
 
+// Import copies a type of another arena into this one.
 func (a *Arena) Import(t Type) Type {
 	if t.a == a || t.IsNil() {
 		return t

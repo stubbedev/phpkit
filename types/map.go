@@ -11,6 +11,7 @@ type mapping struct {
 	shared      *shared
 }
 
+// Map replaces the types that replace knows, also inside others.
 func (a *Arena) Map(t Type, replace Mapping) Type {
 	defer a.Relate().Done()
 	return a.mapped(t, mapping{replace: replace, shared: &shared{}})
@@ -22,6 +23,7 @@ func (a *Arena) Strict(t Type) Type {
 	return a.mapped(t, mapping{replace: unreplaced, strict: true, shared: &shared{}})
 }
 
+// Normalize builds the type again from its parts, for another setting of the arena.
 func (a *Arena) Normalize(t Type) Type {
 	defer a.Relate().Done()
 	return a.mapped(t, mapping{replace: unreplaced, renormalize: true, shared: &shared{}})
@@ -137,6 +139,7 @@ func (a *Arena) withValue(item, value Type) Type {
 	return a.ShapeItem(item.Key(), value, item.Optional())
 }
 
+// MapProperties replaces the types of the items of a shape.
 func (a *Arena) MapProperties(shape Type, value func(name string, held Type) Type) Type {
 	mark := len(a.parts)
 	defer a.drop(mark)
@@ -170,6 +173,7 @@ func (a *Arena) rebuilt(from Type, n node) Type {
 	return a.add(n)
 }
 
+// MapSignature replaces the parameters and the result of a callable.
 func (a *Arena) MapSignature(callable Type, params, returns func(Type) Type) Type {
 	return a.rebuildSignature(callable, CallableSpec{Form: callable.Form(), Purity: callable.Purity(), Static: callable.Static(), NoDiscard: callable.NoDiscard()}, params, returns)
 }

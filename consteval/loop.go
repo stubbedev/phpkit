@@ -14,6 +14,8 @@ var scopeBreakers = map[ast.Kind]bool{
 	ast.KindVariableVariable: true, ast.KindClosure: true,
 }
 
+// Iterations gives an evaluator for each turn of a foreach over an array that is known, and
+// false for any other loop.
 func (e *Evaluator) Iterations(loop ast.Foreach) ([]Evaluator, bool) {
 	value, ok := ast.As[ast.Variable](loop.Value())
 	if !ok || loop.ByRef() || e.breaksScope(loop.Body().Node()) {
@@ -52,6 +54,7 @@ func (e *Evaluator) Iterations(loop ast.Foreach) ([]Evaluator, bool) {
 	return out, true
 }
 
+// EnterLoop forgets what the loop assigns in each turn.
 func (e *Evaluator) EnterLoop(loop ast.Foreach) {
 	e.forget(loop.Key().Node())
 	e.forget(loop.Value().Node())

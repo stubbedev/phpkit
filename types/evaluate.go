@@ -6,6 +6,7 @@ import (
 	"github.com/stubbedev/phpkit/token"
 )
 
+// Generalize gives int for 1, string for 'a' and array<string, int> for array{a: 1}.
 func (a *Arena) Generalize(t Type) Type { return a.Map(t, a.generalized) }
 
 func (a *Arena) generalized(atom Type) (Type, bool) {
@@ -142,6 +143,8 @@ func (a *Arena) generalizedSpecific(atom Type) (Type, bool) {
 	return a.String(literalFlags(atom.Literal()) &^ decimalFlags), true
 }
 
+// Evaluate replaces operators such as key-of<...> and conditional types whose operands are
+// known.
 func (a *Arena) Evaluate(t Type) Type { return a.Map(t, a.evaluated) }
 
 func (a *Arena) evaluated(atom Type) (Type, bool) {

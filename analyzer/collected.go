@@ -106,6 +106,8 @@ func (e *effects) depend(call ast.NodeID, dependencies []callableKey) {
 	}
 }
 
+// Collected gives the issues of a file that only the whole project shows, such as an unused
+// public member. Ask once all files have been analysed.
 func (a *Analyzer) Collected(file *codex.File) []Issue {
 	f := a.collected[file.Path()]
 	if f == nil {

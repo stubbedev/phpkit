@@ -10,6 +10,7 @@ func (t Type) Joined() bool {
 	return t.Kind() == KindMixed && t.n().flags&(flagJoined|flagJoinedNull) != 0
 }
 
+// Union gives the type of the values of any of ts, joined where one holds another.
 func (a *Arena) Union(ts ...Type) Type { return a.joinedFrom(a.union(ts), ts...) }
 
 func (a *Arena) joinedFrom(u Type, ts ...Type) Type {

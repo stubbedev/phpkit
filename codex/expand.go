@@ -21,6 +21,8 @@ const (
 	maxReapplied  = 4
 )
 
+// Expand replaces the parts of a type that stand for others, such as Foo::*, key-of<T> and
+// type aliases.
 func (c *Codebase) Expand(dst *types.Arena, t types.Type) types.Type {
 	known := expandedTypes.Get().(*expanded)
 	defer func() {

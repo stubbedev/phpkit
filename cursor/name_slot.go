@@ -19,6 +19,8 @@ type NameSlot struct {
 	Partial string
 }
 
+// NameSlotAt tells whether off is in a class name that is being typed after new, in a use, in
+// an attribute or in a pipe, and gives what is there of it.
 func NameSlotAt(tree *ast.File, src string, off uint32) (NameSlot, bool) {
 	cur := cursor{src: src, off: off, grammar: tree.Version}
 	var slot NameSlot

@@ -7,6 +7,7 @@ func KeyedShape(t Type) bool {
 	return t.Kind() == KindShape && (!t.Unsealed() || !t.IsList())
 }
 
+// ArrayPlus gives the type of l + r for two arrays.
 func (c *Checker) ArrayPlus(a *Arena, l, r Type) (Type, bool) {
 	if sum, ok := c.ShapePlus(a, l, r); ok {
 		return sum, true
@@ -19,6 +20,7 @@ func (c *Checker) ArrayPlus(a *Arena, l, r Type) (Type, bool) {
 
 func isArray(t Type) bool { return arrayKinds.has(t.Kind()) }
 
+// ShapePlus gives the type of l + r for two shapes, with every key.
 func (c *Checker) ShapePlus(a *Arena, l, r Type) (Type, bool) {
 	if l.IsNil() || r.IsNil() || !allAtoms(l, KeyedShape) || !allAtoms(r, KeyedShape) || l.NumAtoms()+r.NumAtoms() >= ShapeLimit {
 		return Type{}, false
@@ -113,6 +115,7 @@ func (a *Arena) WithRest(shape, key, value Type) (restKey, restValue Type) {
 	return a.Union(shape.Key(), key), a.Union(shape.Value(), value)
 }
 
+// MayBeKey tells whether key may be the key of an item with the key itemKey.
 func (c *Checker) MayBeKey(key, itemKey Type) bool {
 	if key.IsNil() || !allAtoms(key, func(atom Type) bool { return atom.is(literalKeys) }) {
 		return c.Contains(key, itemKey)

@@ -438,4 +438,5 @@ var psalmIssueTypes = []identifier{
 	{psalmDuplicateFunction, []Code{DuplicateFunction}},
 }
 
+// PsalmIssueTypes gives each issue type of Psalm with the codes that stand for it.
 func PsalmIssueTypes() iter.Seq2[string, []Code] { return identifiers(psalmIssueTypes) }

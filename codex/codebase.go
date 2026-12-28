@@ -63,6 +63,7 @@ type Codebase struct {
 	derived    derived
 }
 
+// New makes a codebase over the files that index has and the symbols of PHP.
 func New(index *project.Index, version token.Version) *Codebase {
 	return NewWithBuiltins(index, Builtins(version))
 }
@@ -76,6 +77,8 @@ func NewWithBuiltins(index *project.Index, builtins *File) *Codebase {
 	return c
 }
 
+// Set puts the declarations of a file in place of those it had and gives the classes that may
+// have changed, in lower case.
 func (c *Codebase) Set(path string, f *File) []string {
 	c.mu.Lock()
 	defer c.mu.Unlock()
@@ -90,6 +93,7 @@ func (c *Codebase) Set(path string, f *File) []string {
 	return c.retrySupply(c.invalidateUnset(old, now, c.invalidateExtended(old, now, c.invalidateAll(old, now))))
 }
 
+// SupplyClasses asks s for the classes that no file declares.
 func (c *Codebase) SupplyClasses(s project.ClassSource) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
@@ -108,6 +112,8 @@ func (c *Codebase) retrySupply(changed []string) []string {
 	return changed
 }
 
+// Remove takes the declarations of a file out and gives the classes that may have changed, in
+// lower case.
 func (c *Codebase) Remove(path string) []string {
 	c.mu.Lock()
 	defer c.mu.Unlock()
@@ -314,12 +320,16 @@ func scanSupplied(path, src string, version token.Version) (*File, error) {
 // Builtins is the file that declares what PHP and its extensions define.
 func (c *Codebase) Builtins() *File { return c.builtins }
 
+// Builtin tells whether f holds the declarations of PHP itself.
 func (c *Codebase) Builtin(f *File) bool { return f == c.builtins }
 
+// Version is that of the PHP which the code is read for.
 func (c *Codebase) Version() token.Version { return c.version }
 
+// Function finds a function by its full name, whatever its case.
 func (c *Codebase) Function(name string) (Member, bool) { return c.FunctionFrom(token.TextNone, name) }
 
+// FunctionFrom finds the function that a call in file reaches where several files declare it.
 func (c *Codebase) FunctionFrom(file, name string) (Member, bool) {
 	d, ok := c.index.FunctionFrom(file, name)
 	if !ok {
@@ -333,10 +343,12 @@ func (c *Codebase) FunctionFrom(file, name string) (Member, bool) {
 	return Member{f, uint32(i), fileFunctions}, ok
 }
 
+// Constant finds a constant by its full name.
 func (c *Codebase) Constant(name string) (Constant, bool) {
 	return c.ConstantFrom(token.TextNone, name)
 }
 
+// ConstantFrom finds the constant that a use in file reaches where several files define it.
 func (c *Codebase) ConstantFrom(file, name string) (Constant, bool) {
 	d, ok := c.index.ConstantFrom(file, name)
 	if !ok {
@@ -426,6 +438,8 @@ type Class struct {
 	c *class
 }
 
+// Class finds a class, interface, trait or enum by its full name, whatever its case, or by an
+// alias of it.
 func (c *Codebase) Class(name string) (Class, bool) {
 	name = lexer.TrimLeadingSeparator(name)
 	var buf [keyBuffer]byte
@@ -442,6 +456,7 @@ func (c *Codebase) Class(name string) (Class, bool) {
 	return cl.view()
 }
 
+// Declared gives the class of a declaration, also of one that another of the same name hides.
 func (c *Codebase) Declared(decl ClassLike) Class {
 	if k, ok := c.Class(decl.Name()); ok && k.Decl() == decl {
 		return k
@@ -611,6 +626,7 @@ func implicitInterfaces(decl ClassLike, version token.Version) []string {
 	return nil
 }
 
+// DeclaredMethod finds a method that the declaration itself has.
 func (c ClassLike) DeclaredMethod(name string) (Member, bool) {
 	for m := range c.Members() {
 		if m.Kind() == symbols.Method && strings.EqualFold(m.Name(), name) {
@@ -993,9 +1009,12 @@ func documented(m Member) bool {
 	return false
 }
 
+// Decl is the declaration of the class, without what it inherits.
 func (k Class) Decl() ClassLike { return k.c.decl }
 func (k Class) Name() string    { return k.c.decl.Name() }
 
+// Ancestors gives all classes, interfaces and traits that the class has its members from,
+// directly or not.
 func (k Class) Ancestors() iter.Seq[ClassLike] {
 	return func(yield func(ClassLike) bool) {
 		for _, a := range k.c.ancestors {
@@ -1028,6 +1047,7 @@ func (cl *class) declaredMethod(name string) (Member, bool) {
 	return cl.decl.DeclaredMethod(name)
 }
 
+// Extends tells whether the class is or has name as an ancestor, which may be an alias.
 func (k Class) Extends(name string) bool {
 	if strings.EqualFold(k.Name(), name) || k.c.ancestorIndex(name) != ownClass {
 		return true
@@ -1053,6 +1073,8 @@ func (c *Codebase) HasAliases() bool {
 	return len(c.aliases) > 0
 }
 
+// Aliased gives the class that class_alias() gave a name to, and false for the name of a class
+// itself.
 func (c *Codebase) Aliased(name string) (string, bool) {
 	k, ok := c.Class(name)
 	if !ok || strings.EqualFold(k.Name(), lexer.TrimLeadingSeparator(name)) {
@@ -1061,6 +1083,7 @@ func (c *Codebase) Aliased(name string) (string, bool) {
 	return k.Name(), true
 }
 
+// ArgsOf gives what the class passes for the templates of an ancestor.
 func (k Class) ArgsOf(ancestorName string) ([]types.Type, bool) {
 	i := k.ancestorIndex(ancestorName)
 	if i == ownClass {
@@ -1070,6 +1093,8 @@ func (k Class) ArgsOf(ancestorName string) ([]types.Type, bool) {
 	return slices.Clip(cut(k.c.args, args)), true
 }
 
+// ArgOf gives what the class passes for one template of an ancestor, and the template itself
+// where it passes none.
 func (k Class) ArgOf(dst *types.Arena, ancestorName string, template types.Type) types.Type {
 	i := k.ancestorIndex(ancestorName)
 	if i == ownClass {
@@ -1082,6 +1107,7 @@ func (k Class) ArgOf(dst *types.Arena, ancestorName string, template types.Type)
 	return template
 }
 
+// Binding maps the templates of the class to the arguments of named, a type of that class.
 func (k Class) Binding(dst *types.Arena, named types.Type) types.Mapping {
 	decl := k.c.decl
 	if decl.NumTemplates() == 0 {
@@ -1092,6 +1118,7 @@ func (k Class) Binding(dst *types.Arena, named types.Type) types.Mapping {
 	}
 }
 
+// Bind gives the argument of named for the template atom.
 func (k Class) Bind(dst *types.Arena, named, atom types.Type) (types.Type, bool) {
 	return k.c.decl.boundArg(dst, named, atom)
 }
@@ -1122,11 +1149,21 @@ func (k Class) member(kind symbols.MemberKind, name string) (Lookup, bool) {
 	return Lookup{k.c, r}, true
 }
 
-func (k Class) Method(name string) (Lookup, bool)   { return k.member(symbols.Method, name) }
-func (k Class) Property(name string) (Lookup, bool) { return k.member(symbols.Property, name) }
-func (k Class) Constant(name string) (Lookup, bool) { return k.member(symbols.Constant, name) }
-func (k Class) Case(name string) (Lookup, bool)     { return k.member(symbols.Case, name) }
+// Method finds a method, whatever its case, that the class declares, inherits or has from a
+// trait or a tag.
+func (k Class) Method(name string) (Lookup, bool) { return k.member(symbols.Method, name) }
 
+// Property finds a property by its name without $.
+func (k Class) Property(name string) (Lookup, bool) { return k.member(symbols.Property, name) }
+
+// Constant finds a class constant, but no case.
+func (k Class) Constant(name string) (Lookup, bool) { return k.member(symbols.Constant, name) }
+
+// Case finds a case of an enum.
+func (k Class) Case(name string) (Lookup, bool) { return k.member(symbols.Case, name) }
+
+// MethodFrom finds the method that the class has from a declaration, also under the name that
+// a use statement gave it.
 func (k Class) MethodFrom(declared Member) (Lookup, bool) {
 	if look, ok := k.Method(declared.Name()); ok && look.Member() == declared {
 		return look, true
@@ -1147,6 +1184,7 @@ func (k Class) MethodFrom(declared Member) (Lookup, bool) {
 	return Lookup{}, false
 }
 
+// Members gives all members, own and inherited.
 func (k Class) Members() iter.Seq[Lookup] {
 	return func(yield func(Lookup) bool) {
 		for r := range k.c.table().all() {
@@ -1218,11 +1256,19 @@ type Lookup struct {
 	r resolved
 }
 
-func (l Lookup) Member() Member                 { return l.c.memberOf(&l.r) }
-func (l Lookup) Name() string                   { return l.r.name }
-func (l Lookup) Visibility() symbols.Visibility { return l.r.visibility }
-func (l Lookup) Final() bool                    { return l.r.final || l.Member().Flags()&symbols.Final != 0 }
+// Member is the declaration that was found.
+func (l Lookup) Member() Member { return l.c.memberOf(&l.r) }
 
+// Name is the one the class has the member under, which differs for a trait method with an
+// alias.
+func (l Lookup) Name() string { return l.r.name }
+
+// Visibility is that in the class, which may differ from the one declared in a trait.
+func (l Lookup) Visibility() symbols.Visibility { return l.r.visibility }
+
+func (l Lookup) Final() bool { return l.r.final || l.Member().Flags()&symbols.Final != 0 }
+
+// Called gives the method of a tag in place of an abstract one, and otherwise the same.
 func (l Lookup) Called() Lookup {
 	if l.Member().Flags()&symbols.Abstract != 0 || l.Declaring().Kind() == symbols.Interface {
 		if tagged, ok := l.Tagged(); ok {
@@ -1261,6 +1307,7 @@ func (l Lookup) Restrictions() symbols.Flags {
 	return missing
 }
 
+// Declaring is the class or trait that declares the member.
 func (l Lookup) Declaring() ClassLike { return l.c.declaring(l.r.owner) }
 
 func (l Lookup) inClass(dst *types.Arena, t types.Type, o owner) types.Type {
@@ -1305,6 +1352,8 @@ func (c *class) parentType(dst *types.Arena) types.Type {
 	return dst.Object()
 }
 
+// Type is what the member has or returns for the class: of the docblock, also an inherited
+// one, or else the native type.
 func (l Lookup) Type(dst *types.Arena) types.Type {
 	m := l.Member()
 	if doc, o := l.docType(); !doc.IsNil() {
@@ -1328,6 +1377,7 @@ func (l Lookup) Decided(dst *types.Arena, decide func(native, doc types.Type) ty
 	return l.inClass(dst, decide(dst.Import(native), dst.Import(doc)), l.r.owner)
 }
 
+// Documented tells whether the type is of a docblock, which may be an inherited one.
 func (l Lookup) Documented() bool { return !l.c.docsOf(&l.r).DocType().IsNil() }
 
 func (l Lookup) docType() (types.Type, owner) {
@@ -1374,6 +1424,7 @@ func (l Lookup) inheritedType(docs Member) types.Type {
 	return docs.Native()
 }
 
+// ValueType is that of the value a constant or case has, and else the Type.
 func (l Lookup) ValueType(dst *types.Arena) types.Type {
 	if value := l.Member().Value(); !value.IsNil() {
 		return l.inClass(dst, value, l.r.owner)
@@ -1435,24 +1486,31 @@ func (l Lookup) beneathMagic() (types.Type, owner) {
 	return types.Type{}, ownClass
 }
 
+// InClass gives a type written at the declaration as the class sees it: with its templates,
+// self and static replaced.
 func (l Lookup) InClass(dst *types.Arena, declared types.Type) types.Type {
 	return l.inClass(dst, declared, l.r.owner)
 }
 
+// Native is the type that PHP enforces.
 func (l Lookup) Native(dst *types.Arena) types.Type { return l.InClass(dst, l.Member().Native()) }
 
+// IfThisIs is the type that the object must have for the method to be called.
 func (l Lookup) IfThisIs(dst *types.Arena) types.Type {
 	return l.inClass(dst, l.c.docsOf(&l.r).IfThisIs(), l.r.docsOwner)
 }
 
+// SelfOut is the type that the object has after the call.
 func (l Lookup) SelfOut(dst *types.Arena) types.Type {
 	return l.inClass(dst, l.c.docsOf(&l.r).SelfOut(), l.r.docsOwner)
 }
 
+// Params gives the parameters of a method in order.
 func (l Lookup) Params() iter.Seq[Param] {
 	return func(yield func(Param) bool) { l.Member().Params()(yield) }
 }
 
+// ParamType is what parameter i takes, by its docblock or else its native type.
 func (l Lookup) ParamType(dst *types.Arena, i int) types.Type {
 	return l.paramType(dst, i, func(ClassLike) bool { return true })
 }
@@ -1476,6 +1534,7 @@ func (l Lookup) paramType(dst *types.Arena, i int, documents func(ClassLike) boo
 	return l.inClass(dst, p.Native(), l.r.owner)
 }
 
+// ParamOut is what a variable passed by reference as argument i holds after the call.
 func (l Lookup) ParamOut(dst *types.Arena, i int) types.Type {
 	m := l.Member()
 	if i >= m.NumParams() || m.Param(i).Flags()&symbols.ByRef == 0 {
@@ -1522,6 +1581,8 @@ func (l Lookup) inheritedParamDoc(i int, name string, read func(Lookup, Param) t
 	return types.Type{}, ownClass, false
 }
 
+// ThrowsDoc gives the method whose docblock says what is thrown, which may be an inherited
+// one.
 func (l Lookup) ThrowsDoc() Member {
 	m, _ := l.c.methodThrows(l.r.name)
 	return m
@@ -1602,6 +1663,7 @@ func (l Lookup) paramDoc(m Member, place paramPlace, read func(Lookup, Param) ty
 	return doc, !doc.IsNil()
 }
 
+// ParamClosureThis is what $this is in a closure passed as argument i.
 func (l Lookup) ParamClosureThis(dst *types.Arena, i int) types.Type {
 	if docs := l.c.docsOf(&l.r); i < docs.NumParams() {
 		return l.inClass(dst, docs.Param(i).ClosureThis(), l.r.docsOwner)
@@ -1614,10 +1676,12 @@ type TraitUser struct {
 	Class ClassLike
 }
 
+// TraitUsers gives the classes that use a trait, also through other traits.
 func (c *Codebase) TraitUsers(trait string) []TraitUser {
 	return c.TraitUsersWithin(trait, func(string) bool { return true })
 }
 
+// TraitUsersWithin gives those TraitUsers whose file within accepts.
 func (c *Codebase) TraitUsersWithin(trait string, within func(path string) bool) []TraitUser {
 	c.mu.Lock()
 	defer c.mu.Unlock()

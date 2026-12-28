@@ -48,6 +48,7 @@ type declarations struct {
 	constants declared[symbols.ConstantSymbol]
 }
 
+// New makes an empty index over the symbols of PHP itself.
 func New(autoload *composer.Autoload, version token.Version) *Index {
 	return newIndex(autoload, version, func() *symbols.Table { return builtins.Table(version) })
 }
@@ -91,6 +92,7 @@ type indexed struct {
 	table *symbols.Table
 }
 
+// Set puts the symbols of a file in place of those it had.
 func (x *Index) Set(path string, t *symbols.Table) {
 	x.Remove(path)
 	id := fileID(len(x.files))
@@ -130,6 +132,7 @@ func (x *Index) declarations() *declarations {
 	return &x.decls
 }
 
+// Remove takes the symbols of a file out.
 func (x *Index) Remove(path string) {
 	key := hostfs.Key(path)
 	id, ok := x.ids[key]
@@ -148,11 +151,14 @@ func (x *Index) Remove(path string) {
 	x.forgetSupplied()
 }
 
+// SetLoadOrder names the files that run before all others, which decides between two
+// declarations of a name.
 func (x *Index) SetLoadOrder(files []string) {
 	x.loadFirst = slices.Clone(files)
 	x.graph = nil
 }
 
+// Table gives the symbols of a file, also of one that SupplyClasses made.
 func (x *Index) Table(path string) (*symbols.Table, bool) {
 	if f, ok := x.indexed(path); ok {
 		return f.table, true
@@ -161,8 +167,10 @@ func (x *Index) Table(path string) (*symbols.Table, bool) {
 	return c.table, ok
 }
 
+// Len gives how many files the index has.
 func (x *Index) Len() int { return len(x.ids) }
 
+// AutoloadFile gives the file of the index in which Composer looks for a class.
 func (x *Index) AutoloadFile(class string) (string, bool) {
 	if x.autoload == nil {
 		return token.TextNone, false
@@ -269,6 +277,7 @@ func choose[S located](decls []Decl[S], from string, p policy[S], order preceden
 	return p.undecided(decls)
 }
 
+// Classes gives every declaration of a class.
 func (x *Index) Classes(name string) []Decl[symbols.ClassSymbol] {
 	name = lexer.TrimLeadingSeparator(name)
 	if decls := x.declarations().classes.matches(x.files, name); len(decls) > 0 {
@@ -280,6 +289,7 @@ func (x *Index) Classes(name string) []Decl[symbols.ClassSymbol] {
 	return nil
 }
 
+// Class gives the declaration of a class that PHP would load.
 func (x *Index) Class(name string) (Decl[symbols.ClassSymbol], bool) {
 	return x.class(lexer.TrimLeadingSeparator(name), nil)
 }
@@ -311,26 +321,33 @@ func (x *Index) aliased(name string, seen map[string]bool) (Decl[symbols.ClassSy
 	return x.class(alias.Symbol.Original(), seen)
 }
 
+// Aliases gives the calls of class_alias() that make a name.
 func (x *Index) Aliases(name string) []Decl[symbols.AliasSymbol] {
 	return x.declarations().aliases.matches(x.files, lexer.TrimLeadingSeparator(name))
 }
 
+// Functions gives every declaration of a function.
 func (x *Index) Functions(name string) []Decl[symbols.FunctionSymbol] {
 	return x.declarations().functions.matches(x.files, lexer.TrimLeadingSeparator(name))
 }
 
+// Function gives the declaration of a function that is used where several are.
 func (x *Index) Function(name string) (Decl[symbols.FunctionSymbol], bool) {
 	return x.FunctionFrom(anywhere, name)
 }
 
+// FunctionFrom gives the declaration that a call in file reaches: one in the same file goes
+// first.
 func (x *Index) FunctionFrom(file, name string) (Decl[symbols.FunctionSymbol], bool) {
 	return chosen(&x.declarations().functions, x.files, lexer.TrimLeadingSeparator(name), file, functionPolicy, x.precedence())
 }
 
+// Constants gives every definition of a constant.
 func (x *Index) Constants(name string) []Decl[symbols.ConstantSymbol] {
 	return x.declarations().constants.matches(x.files, lexer.TrimLeadingSeparator(name))
 }
 
+// ConstantNames gives the names of all constants that the files define.
 func (x *Index) ConstantNames() iter.Seq[string] {
 	return func(yield func(string) bool) {
 		x.declarations()
@@ -347,10 +364,13 @@ func (x *Index) ConstantNames() iter.Seq[string] {
 	}
 }
 
+// Constant gives the definition of a constant that is used where several are.
 func (x *Index) Constant(name string) (Decl[symbols.ConstantSymbol], bool) {
 	return x.ConstantFrom(anywhere, name)
 }
 
+// ConstantFrom gives the definition that a use in file reaches: one in the same file goes
+// first.
 func (x *Index) ConstantFrom(file, name string) (Decl[symbols.ConstantSymbol], bool) {
 	return chosen(&x.declarations().constants, x.files, lexer.TrimLeadingSeparator(name), file, constantPolicy, x.precedence())
 }

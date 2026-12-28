@@ -17,6 +17,7 @@ type Program struct {
 	limit   int
 }
 
+// Prepare compiles the top level of a file so that it can run many times.
 func Prepare(tree *ast.File, src string, table *names.Table) *Program {
 	scratch := scratchCode.Get().(*code)
 	p := compiler{src: src, names: table, code: scratch}.program(tree)
@@ -66,6 +67,7 @@ func (c compiler) returning(result int32) *Program {
 	return p
 }
 
+// Run gives what the file returns, and false when it returns nothing.
 func (p *Program) Run(opts Options) (Value, bool) {
 	if !p.returns {
 		return Value{}, false

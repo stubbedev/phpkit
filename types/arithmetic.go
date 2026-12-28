@@ -20,6 +20,7 @@ var binaryTokens = [numOperators]token.Kind{
 	BitwiseXor:    token.BitwiseXor,
 }
 
+// BinaryOperator gives the operator that a token stands for between two values.
 func BinaryOperator(op token.Kind) (Operator, bool) {
 	op = op.Canonical()
 	for o, k := range binaryTokens {
@@ -32,6 +33,7 @@ func BinaryOperator(op token.Kind) (Operator, bool) {
 
 func (op Operator) Binary() bool { return binaryTokens[op] != token.Invalid }
 
+// Binary gives the type of l op r, and false where the operands do not tell it.
 func (a *Arena) Binary(op Operator, l, r Type) (Type, bool) {
 	if op == Concatenation {
 		return a.Concat(l, r), true
@@ -89,6 +91,7 @@ func (a *Arena) fold(op Operator, l, r Type) (Type, bool) {
 	return a.Union(a.parts[mark:]...), true
 }
 
+// MapConstants applies a function to each value of a type that has only constant scalars.
 func (a *Arena) MapConstants(t Type, apply func(consteval.Value) (consteval.Value, bool)) (mapped Type, constant bool) {
 	if t.IsNil() || !allAtoms(t, constantScalar) {
 		return Type{}, false
@@ -129,6 +132,7 @@ func (t Type) constantValue() (consteval.Value, bool) {
 	return t.ScalarValue()
 }
 
+// ScalarValue gives the one value that the type has, when it is a constant scalar.
 func (t Type) ScalarValue() (consteval.Value, bool) {
 	switch t.Kind() {
 	case KindNull:
@@ -145,6 +149,7 @@ func (t Type) ScalarValue() (consteval.Value, bool) {
 	return consteval.Value{}, false
 }
 
+// ScalarLiteral gives the type that has only the value v, which must be a scalar.
 func (a *Arena) ScalarLiteral(v consteval.Value) (Type, bool) {
 	switch v.Kind() {
 	case consteval.Null:

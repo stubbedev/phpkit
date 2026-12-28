@@ -176,6 +176,8 @@ func valueArrays(array Type) iter.Seq[Type] {
 	}
 }
 
+// KeepArraysApart tells Union to keep array{a: 1} and array{b: 2} as two instead of joining
+// them.
 func (a *Arena) KeepArraysApart(keep bool) { a.apart = keep }
 
 func (a *Arena) KeepSignatures(keep bool) { a.signed = keep }

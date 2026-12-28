@@ -75,6 +75,8 @@ func knownIn(s *Arena) wellKnown {
 	return k
 }
 
+// NewChecker makes a checker that asks h how classes extend each other. It serves one
+// goroutine at a time.
 func NewChecker(h Hierarchy) *Checker {
 	c := &Checker{h: h}
 	c.prepare()
@@ -91,12 +93,14 @@ func (c *Checker) prepare() {
 	c.known = knownIn(c.scratch)
 }
 
+// Contains tells whether every value of input is one of container.
 func (c *Checker) Contains(container, input Type) bool {
 	c.enter()
 	defer c.leave()
 	return c.contains(container, input)
 }
 
+// ContainsCovariant is Contains with the arguments of all templates taken as covariant.
 func (c *Checker) ContainsCovariant(container, input Type) bool {
 	outer := c.covariant
 	c.covariant = true
@@ -104,6 +108,8 @@ func (c *Checker) ContainsCovariant(container, input Type) bool {
 	return c.Contains(container, input)
 }
 
+// Accepts tells whether input may be passed where container is declared: as Contains, but
+// mixed fits everywhere.
 func (c *Checker) Accepts(container, input Type) bool {
 	outer := c.accepting
 	c.accepting = true
@@ -111,6 +117,7 @@ func (c *Checker) Accepts(container, input Type) bool {
 	return c.Contains(container, input)
 }
 
+// AcceptsStrictMixed is Accepts without the leave for the kinds of mixed in strict.
 func (c *Checker) AcceptsStrictMixed(container, input Type, strict StrictMixed) bool {
 	outer := c.strictMixed
 	c.strictMixed = strict
@@ -468,6 +475,8 @@ func (c *Checker) stringIn(want StringFlags, x Type) bool {
 	return false
 }
 
+// StringFlagsOf gives the flags that all strings of the type have, and false when it has other
+// values.
 func StringFlagsOf(t Type) (StringFlags, bool) {
 	all := ^StringFlags(0)
 	for at := range t.NumAtoms() {

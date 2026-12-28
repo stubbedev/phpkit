@@ -102,10 +102,12 @@ const (
 	noProperty         = ""
 )
 
+// AnonymousClassName makes the name that a class without one has in the codebase.
 func AnonymousClassName(path string, start uint32) string {
 	return anonymousPrefix + path + anonymousSeparator + strconv.FormatUint(uint64(start), 10)
 }
 
+// ParseAnonymousClassName gives the place of a class from its AnonymousClassName.
 func ParseAnonymousClassName(name string) (string, uint32, bool) {
 	rest, ok := strings.CutPrefix(name, anonymousPrefix)
 	if !ok {
@@ -122,6 +124,7 @@ func ParseAnonymousClassName(name string) (string, uint32, bool) {
 	return path, uint32(start), true
 }
 
+// Scan reads the declarations of a file with their types and docblocks.
 func Scan(path string, tree *ast.File, src string, resolved *names.Table, table *symbols.Table) *File {
 	s := scanners.Get().(*scanner)
 	defer s.release()

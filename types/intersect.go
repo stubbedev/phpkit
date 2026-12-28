@@ -14,6 +14,7 @@ var (
 	deferred     = unresolved | kinds(KindRecursive)
 )
 
+// Intersect gives the type of the values that are both of x and of y, built in dst.
 func (c *Checker) Intersect(dst *Arena, x, y Type) Type {
 	c.enter()
 	defer c.leave()

@@ -24,6 +24,7 @@ type Token struct {
 	End   uint32
 }
 
+// Text gives what src has at the token.
 func (t Token) Text(src string) string {
 	return src[t.Start:t.End]
 }
@@ -55,8 +56,10 @@ type scratch struct{ tokens []Token }
 
 var scratches = sync.Pool{New: func() any { return &scratch{} }}
 
+// Lex splits a file into tokens, with white space and comments.
 func Lex(src string, version token.Version) []Token { return exactly(AppendLex, src, version) }
 
+// LexCode splits PHP without an opening tag into tokens.
 func LexCode(src string, version token.Version) []Token {
 	return exactly(AppendLexCode, src, version)
 }

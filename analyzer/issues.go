@@ -1837,6 +1837,8 @@ var registry = struct {
 	next int
 }{next: int(numCodes)}
 
+// RegisterCode adds a code for the issues of an extension. It panics when the name is taken or
+// MaxCodes are in use.
 func RegisterCode(spec CodeSpec) Code {
 	registry.Lock()
 	defer registry.Unlock()
@@ -1865,8 +1867,10 @@ func registeredCodes() iter.Seq[Code] {
 	}
 }
 
+// String is the name of the code in reports, baselines and Config, such as undefined-variable.
 func (c Code) String() string { return codeTable[c].name }
 
+// ParseCode finds the code whose String is name.
 func ParseCode(name string) (Code, bool) {
 	for c := range registeredCodes() {
 		if codeTable[c].name == name {
@@ -1921,6 +1925,7 @@ type Issue struct {
 	counts     [2]int
 }
 
+// RestsOnPHPDoc tells whether the issue would be gone if a docblock were wrong.
 func (i Issue) RestsOnPHPDoc() bool { return i.documented }
 
 func (i Issue) tellsSame(other Issue) bool {
@@ -1931,6 +1936,7 @@ func (i Issue) tellsSame(other Issue) bool {
 		types.Equal(i.types[0], other.types[0]) && types.Equal(i.types[1], other.types[1]) || i.Message() == other.Message()
 }
 
+// Message describes the issue in one line without its place.
 func (i Issue) Message() string {
 	info := &codeTable[i.Code]
 	switch info.shape {

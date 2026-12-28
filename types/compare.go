@@ -9,6 +9,7 @@ import (
 
 var interned = kinds(KindIntLit, KindStringLit, KindClassStringLit)
 
+// Equal tells whether two types, of any arenas, are built the same.
 func Equal(x, y Type) bool {
 	if idsTell(x, y) {
 		return x.id == y.id
@@ -23,6 +24,7 @@ func idsTell(x, y Type) bool {
 	return x.a == y.a && (x.id == y.id || (x.n().flags|y.n().flags)&alikeFlags == 0)
 }
 
+// Compare orders types, of any arenas, the same way in each run.
 func Compare(x, y Type) int {
 	if x.a == y.a && x.id == y.id {
 		return 0
@@ -114,6 +116,7 @@ const (
 	AlwaysFalsy
 )
 
+// Truthiness tells whether every, no or some value of the type is true in a condition.
 func Truthiness(t Type) Truth {
 	result, first := MaybeTruthy, true
 	for at := range t.NumAtoms() {

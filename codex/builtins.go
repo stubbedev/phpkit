@@ -45,6 +45,7 @@ var builtinFiles = func() (files [token.Latest + 1]func() *File) {
 	return files
 }()
 
+// Builtins gives the declarations of PHP itself in a version.
 func Builtins(v token.Version) *File { return builtinFiles[v]() }
 
 // EncodeBuiltins writes the scanned builtins of a version for DecodeBuiltins.

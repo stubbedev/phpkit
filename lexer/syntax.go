@@ -32,6 +32,7 @@ func (e Edit) Shift() int { return e.NewEnd - e.OldEnd }
 
 const compareChunk = 64
 
+// Diff finds the one part in which two texts differ.
 func Diff(before, after string) Edit {
 	prefix := commonPrefix(before, after)
 	suffix := commonSuffix(before[prefix:], after[prefix:])

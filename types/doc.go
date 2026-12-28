@@ -64,6 +64,7 @@ type localTemplate struct {
 	typ     Type
 }
 
+// FromDoc makes the type that a docblock writes. The scope resolves its names.
 func (a *Arena) FromDoc(t phpdoc.Type, scope Scope) (Type, error) {
 	r := docReader{a: a, scope: scope}
 	out, err := r.read(t)

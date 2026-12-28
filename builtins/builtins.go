@@ -152,8 +152,11 @@ func read(v token.Version, extensions ...string) string {
 	return src
 }
 
+// Source gives the stubs of all PHP declares in a version, with docblocks for what its
+// reflection does not tell.
 func Source(v token.Version) string { return read(v, extensionStubs()...) }
 
+// Reflection gives only what PHP's own reflection tells, as PHP source.
 func Reflection(v token.Version) string { return read(v) }
 
 func inspect(v token.Version, use func(tree *ast.File, src string, resolved *names.Table)) {
@@ -166,6 +169,7 @@ func inspect(v token.Version, use func(tree *ast.File, src string, resolved *nam
 	}
 }
 
+// Inspect lends use the parsed Source.
 func Inspect(v token.Version, use func(tree *ast.File, src string, resolved *names.Table)) {
 	inspect(v, func(tree *ast.File, src string, resolved *names.Table) {
 		tables[v].fill(func() *symbols.Table { return symbols.BuildFor(v, tree, src, resolved) })
@@ -173,6 +177,7 @@ func Inspect(v token.Version, use func(tree *ast.File, src string, resolved *nam
 	})
 }
 
+// Table gives the symbols of PHP in a version.
 func Table(v token.Version) *symbols.Table {
 	return tables[v].fill(func() *symbols.Table {
 		var t *symbols.Table
@@ -181,6 +186,7 @@ func Table(v token.Version) *symbols.Table {
 	})
 }
 
+// LaterClass tells whether PHP got a class only after v.
 func LaterClass(v token.Version, name string) bool {
 	_, now := Table(v).Class(name)
 	_, latest := Table(token.Latest).Class(name)
@@ -196,8 +202,10 @@ func DecodeTable(data []byte, v token.Version) (*symbols.Table, error) {
 	return symbols.DecodeBorrowed(data, lexer.Stamp{}, v, lexer.ModeFile)
 }
 
+// Release gives the full version of PHP that the stubs of v were made from.
 func Release(v token.Version) string { return releases[v].version }
 
+// Extensions gives the extensions that the stubs of v cover.
 func Extensions(v token.Version) []string {
 	return strings.Split(releases[v].extensions, extensionSeparator)
 }

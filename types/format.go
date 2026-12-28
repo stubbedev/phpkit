@@ -102,6 +102,7 @@ func appendText(b []byte, text string, v verbosity) []byte {
 	return b
 }
 
+// String writes the type as a docblock does, with all that is known of it.
 func (t Type) String() string { return string(t.AppendTo(nil)) }
 
 // Describe writes the type for a person to read, as PHPStan does in its messages:
@@ -109,6 +110,7 @@ func (t Type) String() string { return string(t.AppendTo(nil)) }
 // left out. It stops at a length. String keeps everything, and can be parsed again.
 func (t Type) Describe() string { return string(t.appendAt(nil, valueLevel)) }
 
+// AppendTo appends String to b.
 func (t Type) AppendTo(b []byte) []byte { return t.appendAt(b, precise) }
 
 func (t Type) appendAt(b []byte, v verbosity) []byte {

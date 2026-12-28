@@ -25,6 +25,7 @@ type Workspace struct {
 	Excludes []string
 }
 
+// Sources lists the PHP files below the folder, without the excluded ones.
 func (w Workspace) Sources() ([]string, error) {
 	if !filepath.IsAbs(w.Dir) {
 		return nil, fmt.Errorf(errNotAbsolute, w.Dir)
@@ -80,6 +81,7 @@ func within(dir, p string) bool {
 	return ok
 }
 
+// Parse reads files and sets the symbols of each.
 func (x *Index) Parse(fsys fs.FS, files []string) error {
 	tables := make([]*symbols.Table, len(files))
 	errs := make([]error, len(files))

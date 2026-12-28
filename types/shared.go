@@ -105,11 +105,14 @@ func (a *Arena) PairsRelated() int {
 
 type Relation struct{ checker *Checker }
 
+// Relate keeps what the checker works out until Done, for several questions about the same
+// types.
 func (c *Checker) Relate() Relation {
 	c.enter()
 	return Relation{c}
 }
 
+// Relate keeps what the arena works out until Done, for several unions of the same types.
 func (a *Arena) Relate() Relation {
 	if a.norm == nil || a.norm.scratch == nil {
 		return Relation{}

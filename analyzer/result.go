@@ -19,6 +19,7 @@ type Result struct {
 	inspection *inspection
 }
 
+// Issues gives what is wrong in the file, without what comments suppress.
 func (r Result) Issues() []Issue { return r.issues }
 
 // AppendIssues appends the issues to kept, with their types and names copied
@@ -453,10 +454,13 @@ func (r Result) holds(n ast.NodeID, yes, no nodeFact) bool {
 	return f&yes != 0 && f&no == 0
 }
 
+// OffsetExists tells of an array access whether its key is known to be there.
 func (r Result) OffsetExists(n ast.NodeID) bool {
 	return r.holds(n, factOffsetExists, factOffsetMissable)
 }
 
+// Enforced tells whether PHP itself makes sure of the type of an expression, so that no
+// docblock can be wrong about it.
 func (r Result) Enforced(n ast.NodeID) bool { return r.holds(n, factEnforced, factDocumented) }
 
 func (in *recorder) stmt(st ast.Stmt, s *scope) {
@@ -571,6 +575,8 @@ func (in *recorder) reachable(entries []scopeEntry, span func(*statementScope) *
 	return kept
 }
 
+// Callees gives the functions and methods that a call names, one for each class its object may
+// have. Uses also gives those that PHP calls by itself.
 func (r Result) Callees(n ast.NodeID) []Callee {
 	if r.inspection == nil {
 		return nil
@@ -589,6 +595,8 @@ func (in *inspection) callee(c calleeRef) Callee {
 	return Callee{Class: in.arena.TextAt(c.class), Name: in.arena.TextAt(c.name)}
 }
 
+// TypeOf gives the type of an expression, from docblocks and native types, and a nil Type
+// where the code never runs.
 func (r Result) TypeOf(n ast.NodeID) types.Type {
 	if r.inspection == nil {
 		return types.Type{}
@@ -596,6 +604,7 @@ func (r Result) TypeOf(n ast.NodeID) types.Type {
 	return r.inspection.typeOf(n)
 }
 
+// NativeTypeOf gives the type of an expression by what PHP enforces, without docblocks.
 func (r Result) NativeTypeOf(n ast.NodeID) types.Type {
 	if r.inspection == nil {
 		return types.Type{}
@@ -619,6 +628,7 @@ func (in *inspection) typ(id types.ID) types.Type {
 	return in.arena.Type(id)
 }
 
+// TypeAt gives the innermost expression at an offset that has a type.
 func (r Result) TypeAt(offset uint32) (ast.Node, types.Type) {
 	var found ast.Node
 	var t types.Type
@@ -630,6 +640,7 @@ func (r Result) TypeAt(offset uint32) (ast.Node, types.Type) {
 	return found, t
 }
 
+// Variables gives the variables as a statement starts, and false for one that never runs.
 func (r Result) Variables(stmt ast.NodeID) ([]Variable, bool) {
 	s, ok := r.scope(stmt)
 	if !ok {
@@ -638,6 +649,8 @@ func (r Result) Variables(stmt ast.NodeID) ([]Variable, bool) {
 	return r.inspection.variables(r.inspection.vars, s.vars), true
 }
 
+// Paths gives the properties and array items with a known type of their own as a statement
+// starts, such as $this->name after a check.
 func (r Result) Paths(stmt ast.NodeID) ([]Variable, bool) {
 	s, ok := r.scope(stmt)
 	if !ok {
@@ -666,6 +679,7 @@ func (in *inspection) variables(entries []scopeEntry, span entryRange) []Variabl
 	return vars
 }
 
+// VariablesAt gives the variables as the innermost statement at an offset starts.
 func (r Result) VariablesAt(offset uint32) []Variable {
 	var at statementScope
 	r.innermost(offset, func(n ast.Node) {

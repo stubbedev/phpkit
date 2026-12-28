@@ -184,6 +184,7 @@ func unpack(l layout, body []byte, path string, version token.Version, mode lexe
 	return f
 }
 
+// Encode writes the file for Decode, stamped with the source it was made from.
 func (f *File) Encode(w io.Writer, src lexer.Stamp) error {
 	records := f.records()
 	h := header{
@@ -202,6 +203,8 @@ func (f *File) Encode(w io.Writer, src lexer.Stamp) error {
 	return nil
 }
 
+// Decode reads what File.Encode wrote, and fails when it was made from another source or
+// version.
 func Decode(r io.Reader, path string, src lexer.Stamp, version token.Version, mode lexer.Mode) (*File, error) {
 	var h header
 	if err := cache.ReadFull(r, h.bytes()); err != nil {

@@ -35,6 +35,7 @@ type supplies struct {
 	byPath map[string]string
 }
 
+// SupplyClasses asks s for the classes that no file declares.
 func (x *Index) SupplyClasses(s ClassSource) {
 	x.supply.mu.Lock()
 	defer x.supply.mu.Unlock()
@@ -50,6 +51,7 @@ func (x *Index) forgetSupplied() {
 	x.supply.forget()
 }
 
+// Supplied gives the source of a class file that SupplyClasses made.
 func (x *Index) Supplied(path string) (string, bool) {
 	c, ok := x.suppliedAt(path)
 	return c.src, ok
@@ -119,6 +121,7 @@ func bindingErrors(name, path string, bound []string) error {
 	return errors.Join(errs...)
 }
 
+// SupplyErrors joins what went wrong while classes were supplied.
 func (x *Index) SupplyErrors() error {
 	s := &x.supply
 	s.mu.Lock()

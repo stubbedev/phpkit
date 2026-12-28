@@ -65,6 +65,7 @@ type cursor struct {
 	grammar token.Version
 }
 
+// CallArgAt gives the argument at off with its call, also while it is being typed.
 func CallArgAt(tree *ast.File, src string, off uint32) (CallArg, bool) {
 	return cursor{src: src, off: off, grammar: tree.Version}.callArg(tree)
 }
@@ -94,6 +95,7 @@ func AttributeArgAt(tree *ast.File, src string, off uint32) (CallArg, bool) {
 	return out, true
 }
 
+// StringDimAt gives the array key at off that is written as a string, as in $config['key'].
 func StringDimAt(tree *ast.File, src string, off uint32) (StringDim, bool) {
 	cur := cursor{src: src, off: off, grammar: tree.Version}
 	var fetch ast.ArrayDimFetch
@@ -135,14 +137,17 @@ func (a CallArg) Source() string {
 	return a.src
 }
 
+// ArgCount gives how many arguments the call has.
 func (a CallArg) ArgCount() int {
 	return a.args.Args().Len()
 }
 
+// StringArg gives argument i where it is a string literal.
 func (a CallArg) StringArg(i int) (string, bool) {
 	return ast.StringValue(a.Arg(i), a.src)
 }
 
+// Arg gives argument i, and a nil Expr when there is none.
 func (a CallArg) Arg(i int) ast.Expr {
 	if args := a.args.Args(); i < args.Len() {
 		return args.At(i).Value()
@@ -150,6 +155,8 @@ func (a CallArg) Arg(i int) ast.Expr {
 	return ast.Expr{}
 }
 
+// ReceiverCall gives the function and its first argument where the object of the call comes
+// from one, as in config('app')->get().
 func (a CallArg) ReceiverCall() (function, firstArg string, ok bool) {
 	call, isCall := ast.As[ast.Call](a.Receiver)
 	if !isCall || call.Args().Args().Len() == 0 {
@@ -160,6 +167,7 @@ func (a CallArg) ReceiverCall() (function, firstArg string, ok bool) {
 	return function, firstArg, ok && function != token.TextNone
 }
 
+// CallAt gives the innermost call whose parentheses hold off.
 func CallAt(tree *ast.File, off uint32) (ast.Expr, ast.ArgList) {
 	return cursor{off: off}.call(tree.Program().Node())
 }

@@ -282,6 +282,8 @@ const (
 	generatorYes
 )
 
+// New makes an analyzer that asks cb about all files. It serves one goroutine at a time and is
+// to be reused for many files.
 func New(cb *codex.Codebase, cfg Config) *Analyzer {
 	a := &Analyzer{
 		cb: cb, check: types.NewChecker(cb), arena: types.NewArena(), arrayDepths: map[types.Type]int{}, recording: recorder{staged: types.NewArena()}, cases: closedClasses{cb: cb},
@@ -300,6 +302,7 @@ func New(cb *codex.Codebase, cfg Config) *Analyzer {
 	return a
 }
 
+// File analyses a file for its issues alone, which are valid until the next call.
 func (a *Analyzer) File(in Input) Result {
 	a.arena.Reset()
 	a.run(in)
@@ -307,6 +310,8 @@ func (a *Analyzer) File(in Input) Result {
 	return Result{issues: a.issues}
 }
 
+// Inspect analyses a file and also records its types, uses and variables in the result, whose
+// types are in dst. The result stays valid after the next call.
 func (a *Analyzer) Inspect(in Input, dst *types.Arena) Result {
 	a.normalize(dst)
 	a.arena.Reset()

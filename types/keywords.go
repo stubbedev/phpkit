@@ -15,6 +15,7 @@ const (
 	templateArgs  = 3
 )
 
+// ArrayKeyLit gives the key that PHP makes of a string: '1' becomes 1.
 func (a *Arena) ArrayKeyLit(key string) Type {
 	if v, ok := canonicalInt(key); ok {
 		return a.IntLit(v)
@@ -34,6 +35,7 @@ func canonicalInt(key string) (int64, bool) {
 	return v, err == nil
 }
 
+// Keyword gives the type of a word that docblocks reserve, written in lower case.
 func (a *Arena) Keyword(lower string) (Type, bool) {
 	build, ok := keywordTypes[lower]
 	if !ok {
@@ -42,6 +44,7 @@ func (a *Arena) Keyword(lower string) (Type, bool) {
 	return build(a), true
 }
 
+// CastKey gives the key that an array has after $array[$value].
 func (a *Arena) CastKey(t Type) Type {
 	if !t.IsUnion() {
 		return a.castKeyAtom(t)

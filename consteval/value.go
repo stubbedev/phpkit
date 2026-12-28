@@ -60,10 +60,12 @@ type Item struct {
 	Value Value
 }
 
+// Kind tells which of the other methods has the value.
 func (v Value) Kind() Kind { return v.kind }
 
 func (v Value) Text() (string, bool) { return v.text, v.kind == String }
 
+// Path gives a path relative to the directory of the file, as __DIR__ . '/x' makes.
 func (v Value) Path() (string, bool) { return path.Clean(v.text), v.kind == Path }
 
 func (v Value) Int() (int64, bool) { return v.num, v.kind == Int }
@@ -72,6 +74,7 @@ func (v Value) Bool() (bool, bool) { return v.num != 0, v.kind == Bool }
 
 func (v Value) Float() (float64, bool) { return math.Float64frombits(uint64(v.num)), v.kind == Float }
 
+// Items gives the items of an array in order.
 func (v Value) Items() Items { return Items{v.items} }
 
 type Items struct{ items []Item }
@@ -82,6 +85,7 @@ func (l Items) At(i int) Item { return l.items[i] }
 
 func (l Items) All() iter.Seq2[int, Item] { return slices.All(l.items) }
 
+// Complete tells whether an array has no items but those of Items.
 func (v Value) Complete() bool {
 	if v.partial {
 		return false
@@ -94,6 +98,7 @@ func (v Value) Complete() bool {
 	return true
 }
 
+// Known tells whether nothing in the value is unknown.
 func (v Value) Known() bool {
 	if v.kind == Unknown || !v.Complete() {
 		return false
@@ -114,6 +119,7 @@ func (v Value) determinate() bool {
 	return true
 }
 
+// Lookup gives the item of an array under a key, which may be the text of a number.
 func (v Value) Lookup(key string) (Value, bool) { return v.item(arrayKey(StringValue(key))) }
 
 type itemKey struct {

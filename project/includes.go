@@ -100,6 +100,8 @@ func (x *Index) evaluation(order precedence) evaluation {
 	return evaluation{x, order, map[string]bool{}}
 }
 
+// ConstantValue gives the text of a constant where the project defines it as one that is
+// known.
 func (x *Index) ConstantValue(name string) (string, bool) {
 	return x.evaluation(x.precedence()).constantValue(lexer.TrimLeadingSeparator(name))
 }
@@ -281,6 +283,7 @@ func entryDirs(in map[string][]string, file string) []string {
 	return slices.Compact(dirs)
 }
 
+// Includes gives the files of the project that a file includes by itself, in order.
 func (x *Index) Includes(file string) []string {
 	f, ok := x.indexed(file)
 	if !ok {
@@ -316,6 +319,7 @@ func (x *Index) IncludedAt(file string, at ast.Span) (string, bool) {
 	return to.path, ok
 }
 
+// IncludedBy gives the files of the project that include a file.
 func (x *Index) IncludedBy(file string) []string {
 	f, ok := x.indexed(file)
 	if !ok {

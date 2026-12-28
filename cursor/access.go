@@ -4,6 +4,7 @@ import (
 	"github.com/stubbedev/phpkit/ast"
 )
 
+// MemberAccessAt gives the innermost access of a member whose name is at off or ends there.
 func MemberAccessAt(root ast.Node, off uint32) ast.Expr {
 	var best ast.Expr
 	var visit func(n ast.Node)

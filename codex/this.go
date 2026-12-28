@@ -16,11 +16,13 @@ const (
 	ThisLetOut
 )
 
+// IsThis tells whether an expression is $this.
 func IsThis(e ast.Expr, src string) bool {
 	v, ok := ast.As[ast.Variable](e)
 	return ok && ast.VariableName(src, v) == token.TextThis
 }
 
+// MemberName gives the name of a member where the code writes it out.
 func MemberName(e ast.Expr, src string) (string, bool) {
 	if e.Kind() != ast.KindIdentifierExpr {
 		return token.TextNone, false
@@ -119,6 +121,8 @@ func ConstructorArgs(n ast.New) ast.ArgList {
 	return n.Args()
 }
 
+// WalkOwnCode walks the code that runs as part of a function, not that of closures, functions
+// and classes declared in it.
 func WalkOwnCode(root ast.Node, enter func(ast.Node) bool) {
 	var own func(ast.Node) bool
 	own = func(n ast.Node) bool {

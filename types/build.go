@@ -88,10 +88,13 @@ func (a *Arena) ArrayKey() Type { return a.simple(KindArrayKey) }
 func (a *Arena) Object() Type   { return a.simple(KindObject) }
 func (a *Arena) Int() Type      { return a.simple(KindInt) }
 
+// Mixed gives mixed without the values that k leaves out.
 func (a *Arena) Mixed(k MixedKind) Type { return a.add(node{kind: KindMixed, aux: uint8(k)}) }
 
+// ExplicitMixed gives the mixed that a docblock spells out.
 func (a *Arena) ExplicitMixed() Type { return a.explicitMixed(MixedAny) }
 
+// UnresolvedMixed gives the mixed that stands for a class or type that was not found.
 func (a *Arena) UnresolvedMixed() Type { return a.add(node{kind: KindMixed, flags: flagUnresolved}) }
 
 func (a *Arena) explicitMixed(k MixedKind) Type {
@@ -160,6 +163,7 @@ func (a *Arena) IntLit(v int64) Type {
 	return a.add(node{kind: KindIntLit, a: lo(u), b: hi(u)})
 }
 
+// IntRange gives int<min, max>, and a literal for a single number.
 func (a *Arena) IntRange(r Range) Type {
 	if r.HasMin && r.HasMax && r.Min == r.Max {
 		return a.IntLit(r.Min)
@@ -222,6 +226,7 @@ func (a *Arena) FloatLit(v float64) Type {
 	return a.add(node{kind: KindFloatLit, a: lo(u), b: hi(u)})
 }
 
+// String gives the strings that have all of the flags.
 func (a *Arena) String(f StringFlags) Type {
 	return a.add(node{kind: KindString, a: uint32(normalFlags(f))})
 }
@@ -242,8 +247,10 @@ func (a *Arena) textNode(k Kind, parts ...string) node {
 	return n
 }
 
+// StringLit gives the literal string that the parts make together.
 func (a *Arena) StringLit(parts ...string) Type { return a.add(a.textNode(KindStringLit, parts...)) }
 
+// ClassString gives class-string<of>, for the kinds of classes that f takes.
 func (a *Arena) ClassString(f ClassFilter, of Type) Type {
 	return a.add(node{kind: KindClassString, aux: uint8(f), a: uint32(a.own(of))})
 }
@@ -261,6 +268,8 @@ func (a *Arena) Class(class string) Type {
 	return a.Named(class, Exact)
 }
 
+// Named gives an object of a class or one that extends it, with the arguments for its
+// templates. Late is for self, static and parent.
 func (a *Arena) Named(class string, late Late, args ...Type) Type {
 	return a.named(class, late, 0, args)
 }
@@ -269,6 +278,7 @@ func (a *Arena) StaticOwnTemplates(class string, templates ...Type) Type {
 	return a.named(class, Static, flagOwnTemplates, templates)
 }
 
+// Instance gives an object of just this class, as new makes.
 func (a *Arena) Instance(class string, args ...Type) Type {
 	return a.named(class, Exact, flagInstance, args)
 }
@@ -308,8 +318,10 @@ func (a *Arena) pair(k Kind, first, second string) node {
 	return n
 }
 
+// EnumCase gives the object of one case.
 func (a *Arena) EnumCase(class, name string) Type { return a.add(a.pair(KindEnumCase, class, name)) }
 
+// ClassConst gives the type of a constant that is looked up later. The pattern may end in *.
 func (a *Arena) ClassConst(class string, late Late, pattern string) Type {
 	n := a.pair(KindClassConst, class, pattern)
 	n.aux = uint8(late)
@@ -322,20 +334,25 @@ func (a *Arena) FallbackConstant(name string) Type {
 	return a.add(n)
 }
 
+// Alias gives the type that class declares as @phpstan-type name, looked up later.
 func (a *Arena) Alias(class, name string) Type { return a.add(a.pair(KindAlias, class, name)) }
 
 func (a *Arena) AppliedAlias(alias Type, args ...Type) Type {
 	return a.withList(node{kind: KindAppliedAlias, e: uint32(a.own(alias))}, args)
 }
 
+// Template gives a template of owner, the class or function that declares it.
 func (a *Arena) Template(name, owner string, bound Type) Type {
 	n := a.pair(KindTemplate, name, owner)
 	n.e = uint32(a.own(bound))
 	return a.add(n)
 }
 
+// ParamRef gives $name in a type, which stands for the argument.
 func (a *Arena) ParamRef(name string) Type { return a.add(a.textNode(KindParamRef, name)) }
 
+// Intersection gives the type of a value that has all of the parts, as they are.
+// Checker.Intersect simplifies them.
 func (a *Arena) Intersection(parts ...Type) Type {
 	return a.withList(node{kind: KindIntersection}, parts)
 }
@@ -368,12 +385,14 @@ func (a *Arena) CallableArray() Type {
 	return a.Shape(ShapeSpec{List: true, Items: []Type{a.ShapeItem(a.IntLit(0), target, false), a.ShapeItem(a.IntLit(1), a.String(NonFalsy), false)}})
 }
 
+// Array gives array<key, value>.
 func (a *Arena) Array(key, value Type, s Size) Type {
 	return a.add(node{kind: KindArray, flags: sizeFlag(s), a: uint32(a.own(key)), b: uint32(a.own(value))})
 }
 
 func (a *Arena) MixedArray(s Size) Type { return a.Array(a.ArrayKey(), a.Mixed(MixedAny), s) }
 
+// List gives list<value>.
 func (a *Arena) List(value Type, s Size) Type {
 	return a.add(node{kind: KindList, flags: sizeFlag(s), b: uint32(a.own(value))})
 }
@@ -433,6 +452,7 @@ func (a *Arena) ShapeItem(key, value Type, optional bool) Type {
 	return a.add(n)
 }
 
+// Shape gives array{...} with the items of s, which ShapeItem makes.
 func (a *Arena) Shape(s ShapeSpec) Type {
 	if s.NonEmpty && !s.Unsealed && !slices.ContainsFunc(s.Items, func(item Type) bool { return !item.Optional() }) {
 		switch {
@@ -459,8 +479,10 @@ func (a *Arena) Shape(s ShapeSpec) Type {
 	return a.withList(n, s.Items)
 }
 
+// Spec gives what Shape needs to make the shape again.
 func (t Type) Spec() ShapeSpec { return t.SpecWith(slices.Collect(t.Elems())) }
 
+// SpecWith gives the Spec with other items.
 func (t Type) SpecWith(items []Type) ShapeSpec {
 	return ShapeSpec{Items: items, List: t.IsList(), Unsealed: t.Unsealed(), NonEmpty: t.has(flagNonEmpty), UnorderedKeys: t.has(flagUnorderedKeys), RestKey: t.Key(), RestValue: t.Value()}
 }
@@ -471,6 +493,7 @@ func (a *Arena) forgetKeyOrder(shape Type) Type {
 	return a.Shape(spec)
 }
 
+// ObjectShape gives object{...} with the items, which ShapeItem makes.
 func (a *Arena) ObjectShape(items []Type, unsealed bool) Type {
 	n := node{kind: KindObjectShape}
 	if unsealed {
@@ -493,6 +516,7 @@ func (a *Arena) Param(p ParamSpec) Type {
 	return a.add(n)
 }
 
+// Callable gives a callable or Closure, with the parameters that Param makes.
 func (a *Arena) Callable(c CallableSpec) Type {
 	var bits callableBits
 	for _, b := range [...]struct {
@@ -525,6 +549,7 @@ func (o CallableOrigin) String() string {
 	return o.Class + token.TextDoubleColon + o.Function
 }
 
+// Declares tells whether a template is of the function or class that the callable was made of.
 func (o CallableOrigin) Declares(template Type) bool {
 	if o.Class == token.TextNone {
 		return template.Owner() == o.Function
@@ -540,6 +565,7 @@ func (a *Arena) callableOrigin(o CallableOrigin) Type {
 	return a.StringLit(o.String())
 }
 
+// Conditional gives (subject is target ? then : else).
 func (a *Arena) Conditional(c ConditionalSpec) Type {
 	n := node{kind: KindConditional}
 	if c.Negated {

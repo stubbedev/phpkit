@@ -1,5 +1,6 @@
 package types
 
+// Item gives the type of the item at key, and mixed where the array does not tell it.
 func (a *Arena) Item(array, key Type) Type {
 	if array.IsNil() || key.IsNil() {
 		return a.Mixed(MixedAny)
@@ -10,6 +11,7 @@ func (a *Arena) Item(array, key Type) Type {
 	return a.Mixed(MixedAny)
 }
 
+// Spread gives the type of [...$array, ...$spread].
 func (a *Arena) Spread(array, spread Type) Type {
 	if array.IsNil() || spread.IsNil() || !allAtoms(array, isArray) || !allAtoms(spread, isArray) {
 		return a.MixedArray(MaybeEmpty)

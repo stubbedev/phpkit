@@ -42,6 +42,7 @@ const (
 	AllPragmas = PHPStanPragmas | PsalmPragmas | MagoPragmas
 )
 
+// In tells whether src has a comment of one of these tools, and so may suppress issues.
 func (p Pragmas) In(src string) bool {
 	return slices.ContainsFunc(directives[:], func(d directive) bool { return p&d.tool != 0 && strings.Contains(src, d.text) })
 }

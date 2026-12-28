@@ -46,6 +46,8 @@ type Link struct {
 	Args   []types.Type
 }
 
+// Link gives the call k steps up a chain of calls, as with() in $x->with(1)->get(): 0 is the
+// call itself.
 func (c Call) Link(k int) (Link, bool) {
 	if k == 0 {
 		return Link{Kind: c.Kind, Callee: c.Callee, Args: c.Args}, true
@@ -62,6 +64,7 @@ const (
 
 const errUnformatted = "analyzer: %s is not a registered code and cannot be reported by an extension"
 
+// Report adds an issue at argument arg of the call.
 func (c Call) Report(code Code, arg int, values ...any) {
 	c.report(code, arg, false, values...)
 }
@@ -82,10 +85,13 @@ func (c Call) report(code Code, arg int, documented bool, values ...any) {
 	c.from.reportWith(Issue{Code: code, Span: at, documented: documented}, values)
 }
 
+// Span is that of the whole call.
 func (c Call) Span() ast.Span { return c.at }
 
+// File gives the file that holds the call.
 func (c Call) File() Input { return c.from.input() }
 
+// Guarded tells whether a condition before the call established g.
 func (c Call) Guarded(g Guard) bool {
 	var buf [foldBuffer]byte
 	return c.scope.has(appendGuardKey(buf[:0], g))
@@ -126,10 +132,12 @@ type Declaration struct {
 	from   *Analyzer
 }
 
+// Report adds an issue at a place in the file of the declaration.
 func (d Declaration) Report(code Code, at ast.Span, values ...any) {
 	d.from.reportFormatted(code, at, values)
 }
 
+// File gives the file that holds the declaration.
 func (d Declaration) File() Input { return d.from.input() }
 
 type Guard struct {

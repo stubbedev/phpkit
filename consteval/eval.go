@@ -31,6 +31,8 @@ type Options struct {
 
 var symbolicFunctions = Functions{token.TextDirname: dirnameBuiltin}
 
+// Symbolic gives options that know no path, constant or function of a machine and keep each as
+// a part of the result.
 func Symbolic(rule IndexRule) Options {
 	return Options{File: Value{kind: ThisFile}, Functions: symbolicFunctions, Constant: symbolicConstant, IndexRule: rule}
 }
@@ -56,10 +58,13 @@ type Evaluator struct {
 	machine
 }
 
+// New makes an evaluator for statements and expressions of one file.
 func New(src string, table *names.Table, opts Options) Evaluator {
 	return Evaluator{src: src, names: table, opts: opts, opaque: true, limit: arrayLimit(src)}
 }
 
+// Returned evaluates what a file returns at its end, as a config file does, and tells whether
+// all of it is known.
 func Returned(tree *ast.File, src string, table *names.Table) (Value, bool) {
 	e := New(src, table, Symbolic(IndexRuleUnknown))
 	for s := range tree.Program().TopLevel() {
@@ -72,6 +77,8 @@ func Returned(tree *ast.File, src string, table *names.Table) (Value, bool) {
 	return Value{}, false
 }
 
+// Exec runs a statement: it keeps the value of a simple assignment and forgets the variables
+// that any other may write.
 func (e *Evaluator) Exec(s ast.Stmt) {
 	name, value, ok := e.assignment(s)
 	if !ok {
@@ -102,6 +109,7 @@ func (e *Evaluator) assignment(s ast.Stmt) (string, ast.Expr, bool) {
 	return ast.VariableName(e.src, v), assign.Value(), true
 }
 
+// Eval evaluates an expression with the variables that Exec has seen.
 func (e *Evaluator) Eval(x ast.Expr) Value {
 	c := scratchCode.Get().(*code)
 	v := e.eval(c, compiler{e.src, e.names, e.opts.Self, c}.compile(x))

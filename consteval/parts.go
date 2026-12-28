@@ -32,8 +32,10 @@ type Part struct {
 	Text string
 }
 
+// Parts gives the known texts and the unknown pieces that a text is joined from.
 func (v Value) Parts() ([]Part, bool) { return v.AppendParts(nil) }
 
+// AppendParts appends the Parts to dst.
 func (v Value) AppendParts(dst []Part) ([]Part, bool) {
 	switch v.kind {
 	case Composite:

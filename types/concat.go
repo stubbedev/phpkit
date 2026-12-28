@@ -72,6 +72,7 @@ type stringSet struct {
 	whitespaceFree bool
 }
 
+// Concat gives the type of l . r.
 func (a *Arena) Concat(l, r Type) Type {
 	left, right := operandStrings(a.constants[0][:0], l), operandStrings(a.constants[1][:0], r)
 	a.constants[0], a.constants[1] = left.constants.rest, right.constants.rest
@@ -107,6 +108,7 @@ func operandStrings(buf []string, t Type) stringSet {
 	return s
 }
 
+// ToString gives the type of (string) $value.
 func (a *Arena) ToString(t Type) Type {
 	if !t.IsNil() && onlyKinds(t, stringKinds) {
 		return t

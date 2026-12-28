@@ -14,6 +14,8 @@ type Cases interface {
 	Permitted(dst *Arena, sealed string) (Type, bool)
 }
 
+// Subtract gives what is left of a type without the values of remove, built in dst. The cases
+// of enums come from cases.
 func (c *Checker) Subtract(dst *Arena, from, remove Type, cases Cases) Type {
 	if from.IsNil() || remove.IsNil() {
 		return dst.Import(from)
@@ -360,8 +362,10 @@ func (c *Checker) stringComplement(dst *Arena, x, r Type) Type {
 	return dst.Union(dst.parts[mark:]...)
 }
 
+// IsSealedShape tells of a shape that has no items but those it lists.
 func IsSealedShape(t Type) bool { return t.Kind() == KindShape && !t.Unsealed() }
 
+// IsEmptyShape tells of the type of [].
 func IsEmptyShape(t Type) bool { return IsSealedShape(t) && t.Len() == 0 }
 
 func stringMinus(f StringFlags, literal string) StringFlags {

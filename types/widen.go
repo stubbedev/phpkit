@@ -15,6 +15,7 @@ const (
 	itemWeight = 3
 )
 
+// Widen gives a Union that stays small, for a value that grows in a loop.
 func (a *Arena) Widen(ts ...Type) Type {
 	defer a.Relate().Done()
 	u := a.capGeneric(a.Union(ts...))

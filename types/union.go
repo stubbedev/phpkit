@@ -273,6 +273,8 @@ func (a *Arena) absorbsBenevolent(u Type, ts []Type) bool {
 	return true
 }
 
+// Benevolent gives a Union that is accepted where one of its members is, as PHPStan writes
+// (int|string).
 func (a *Arena) Benevolent(ts ...Type) Type {
 	u := a.Union(ts...)
 	if !u.IsUnion() || u.Benevolent() {
@@ -576,6 +578,7 @@ func (a *Arena) absorbArray(container, x Type) Type {
 	return a.mergeArrays(container, x)
 }
 
+// HasTemplate tells whether a template is anywhere in the type.
 func HasTemplate(t Type) bool { return t.has(flagTemplate) }
 
 func (a *Arena) narrowedWhole(y, x Type) (Type, bool) {
@@ -1082,6 +1085,7 @@ func (a *Arena) widen(j joining, k Kind, to Type) {
 	a.insert(j, to)
 }
 
+// HasTemplateNamed tells whether this template is anywhere in the type.
 func HasTemplateNamed(t, template Type) bool {
 	found := false
 	t.Walk(func(atom Type) bool {

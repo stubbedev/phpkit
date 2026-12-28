@@ -163,6 +163,7 @@ type Config struct {
 	Asked func(by, of string, ask Ask)
 }
 
+// Configure gives the rules of a PHPStan level, reported as errors, with inference on.
 func Configure(level Level) Config {
 	c := Config{Pragmas: AllPragmas, Features: FeatureInferUndeclared}
 	for code := range registeredCodes() {
@@ -185,11 +186,13 @@ func Configure(level Level) Config {
 	return c
 }
 
+// EnableStrictRules adds the rules of phpstan-strict-rules.
 func (c *Config) EnableStrictRules() {
 	c.Features |= strictFeatures
 	c.enableGroup(strictRules)
 }
 
+// EnablePsalmRules adds the rules that Psalm has and PHPStan lacks.
 func (c *Config) EnablePsalmRules() {
 	c.Features |= FeatureReportPurityOverrides | FeatureFollowResources | FeatureCheckForeachReferences |
 		FeatureReportMagicMethods | FeatureReportMagicProperties | FeatureReportBuiltinFailures | FeatureCheckCallableUnions |

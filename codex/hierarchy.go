@@ -14,6 +14,7 @@ var filters = [...]types.ClassFilter{
 	symbols.Class: types.ClassOnly, symbols.Interface: types.InterfaceOnly, symbols.Trait: types.TraitOnly, symbols.Enum: types.EnumOnly,
 }
 
+// Extends tells whether a class is, extends, implements or is an alias of ancestor.
 func (c *Codebase) Extends(class, ancestor string) bool {
 	k, ok := c.Class(class)
 	return ok && k.Extends(ancestor)
