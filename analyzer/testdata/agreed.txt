@@ -210,6 +210,17 @@ assignedconditions.php:20:11 redundant-condition is_string($i = $l) is always tr
 assignedconditions.php:21:10 redundant-condition method_exists($o = $this, 'a') is always true
 assignedconditions.php:22:17 redundant-condition is_string($i = $l) is always true
 assignedconditions.php:22:9 impossible-condition !$z && !is_string($i = $l) is always false
+assignedcounts.php:5:51 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{string, int|string} given
+assignedcounts.php:5:70 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 2 given
+assignedcounts.php:6:39 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{string, string, string}|array{string} given
+assignedcounts.php:7:47 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{string, string, string} given
+assignedcounts.php:7:66 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 3 given
+assignedcounts.php:8:49 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{string, string, string}|list{0: string, 1?: int|string} given
+assignedcounts.php:8:68 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 1|2 given
+assignedcounts.php:9:60 possibly-undefined-array-index offset 2 might not exist on array{string, string, string}|list{0: string, 1?: int|string}
+assignedcounts.php:13:47 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-list<string> given
+assignedcounts.php:13:66 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int<1, max> given
+assignedcounts.php:14:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int<0, max> given
 assignedhooks.php:14:27 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string given
 assignedhooks.php:34:23 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string given
 assignedhooks.php:41:19 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string given

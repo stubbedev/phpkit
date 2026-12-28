@@ -606,6 +606,14 @@ func (a *Analyzer) mirrors(as ast.Assign) bool {
 	return as.Op() == token.Equals && !as.ByRef() && !indexedBy(as.Value().Span().Text(a.src.Text), target)
 }
 
+// valueOf gives what an assignment assigns, and any other expression as it is.
+func valueOf(e ast.Expr) ast.Expr {
+	if as, ok := ast.As[ast.Assign](e); ok && as.Op() == token.Equals {
+		return as.Value()
+	}
+	return e
+}
+
 func assigned(e ast.Expr) ast.Expr {
 	if as, ok := ast.As[ast.Assign](e); ok {
 		return as.Target()
@@ -1224,15 +1232,18 @@ var negated = [token.NumKinds]token.Kind{
 	token.IsEqual: token.IsNotEqual, token.IsNotEqual: token.IsEqual,
 }
 
+// narrowCount narrows an array by a comparison of its count, and tells whether nothing but the
+// count was compared: the count may also be assigned on the way.
 func (a *Analyzer) narrowCount(b ast.Binary, s *scope, truthy bool) bool {
-	op, size, bound := b.Op(), b.Left(), b.Right()
+	op, size, bound := b.Op(), valueOf(b.Left()), b.Right()
 	target, ok := a.counted(size)
 	if !ok {
-		op, size, bound = flipped[op], b.Right(), b.Left()
+		op, size, bound = flipped[op], valueOf(b.Right()), b.Left()
 		if target, ok = a.counted(size); !ok {
 			return false
 		}
 	}
+	alone := size == b.Left() || size == b.Right()
 	if !truthy {
 		op = negated[op]
 	}
@@ -1244,7 +1255,7 @@ func (a *Analyzer) narrowCount(b ast.Binary, s *scope, truthy bool) bool {
 	}
 	limit, ok := intMin(n)
 	if !ok {
-		return true
+		return alone
 	}
 	defer a.narrowSize(size, op, n, s)
 	switch {
@@ -1261,7 +1272,7 @@ func (a *Analyzer) narrowCount(b ast.Binary, s *scope, truthy bool) bool {
 	case op == token.IsIdentical || op == token.IsEqual:
 		a.refineSize(size, target, n, s)
 	}
-	return true
+	return alone
 }
 
 func (a *Analyzer) fixedCount(target ast.Expr, s *scope) bool {
