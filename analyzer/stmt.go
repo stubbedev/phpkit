@@ -799,7 +799,7 @@ func (a *Analyzer) try(t ast.Try, s *scope) {
 	states := body
 	dead := len(a.flow.dead)
 	if catching {
-		states = a.leaveTry(t)
+		states = a.leaveTry(t, body)
 	}
 	joined := a.pile(nil, a.clone(body))
 	var live *scope

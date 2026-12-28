@@ -409,6 +409,7 @@ const (
 	RefusedByPHP
 	SwappedArguments
 	ExponentialPattern
+	OpenTransaction
 	numCodes
 )
 
@@ -800,6 +801,7 @@ const (
 	codeKeptReference                          = "kept-reference"
 	codeSwappedArguments                       = "swapped-arguments"
 	codeExponentialPattern                     = "exponential-pattern"
+	codeOpenTransaction                        = "open-transaction"
 	codeNonPublicMagicMethod                   = "non-public-magic-method"
 	codeInvalidNativeType                      = "invalid-native-type"
 	codeUnimplementedProperty                  = "unimplemented-property"
@@ -1163,6 +1165,7 @@ const (
 	psalmRefusedByPHP                           = ""
 	psalmKeptReference                          = ""
 	psalmSwappedArguments                       = ""
+	psalmOpenTransaction                        = ""
 	psalmExponentialPattern                     = ""
 	psalmNonPublicMagicMethod                   = ""
 	psalmInvalidNativeType                      = ""
@@ -1805,6 +1808,7 @@ var codeTable = [MaxCodes]codeInfo{
 	KeptReference:                          {codeKeptReference, psalmKeptReference, proofRules, shapeFormatted, msgSpecific},
 	SwappedArguments:                       {codeSwappedArguments, psalmSwappedArguments, optional, shapeFormatted, msgSpecific},
 	ExponentialPattern:                     {codeExponentialPattern, psalmExponentialPattern, optional, shapeFormatted, msgExponentialPattern},
+	OpenTransaction:                        {codeOpenTransaction, psalmOpenTransaction, optional, shapeFormatted, msgSpecific},
 	NonPublicMagicMethod:                   {codeNonPublicMagicMethod, psalmNonPublicMagicMethod, 0, shapeMember, msgNonPublicMagicMethod},
 	InvalidNativeType:                      {codeInvalidNativeType, psalmInvalidNativeType, 0, shapeFormatted, msgSpecific},
 	UnimplementedProperty:                  {codeUnimplementedProperty, psalmUnimplementedProperty, 0, shapeFormatted, msgSpecific},

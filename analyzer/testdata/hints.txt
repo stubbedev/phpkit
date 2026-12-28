@@ -5,6 +5,28 @@ exponentialpatterns.php:24:12 exponential-pattern preg_replace_callback_array() 
 exponentialpatterns.php:27:1 missing-iterable-value-type ExponentialPatterns\eitherPattern return type with no value type in iterable type array
 exponentialpatterns.php:29:12 exponential-pattern preg_split() tries exponentially many ways to match /^(["$]+,?)+$/ and fails on "\"" . str_repeat("\"", 28) . "a"
 exponentialpatterns.php:79:12 invalid-regex regex /^((a+)+$/ cannot be compiled: the pattern is not valid
+opentransactions.php:13:5 missing-iterable-value-type OpenTransactions\Connection::insert has parameter $row with no value type in iterable type array
+opentransactions.php:41:5 missing-iterable-value-type OpenTransactions\Orders::exceptionOnly has parameter $row with no value type in iterable type array
+opentransactions.php:53:5 missing-iterable-value-type OpenTransactions\Orders::narrower has parameter $row with no value type in iterable type array
+opentransactions.php:66:5 missing-iterable-value-type OpenTransactions\Orders::anyThrowable has parameter $row with no value type in iterable type array
+opentransactions.php:78:5 missing-iterable-value-type OpenTransactions\Orders::errorApart has parameter $row with no value type in iterable type array
+opentransactions.php:93:5 missing-iterable-value-type OpenTransactions\Orders::inFinally has parameter $row with no value type in iterable type array
+opentransactions.php:110:5 missing-iterable-value-type OpenTransactions\Orders::alsoInFinally has parameter $row with no value type in iterable type array
+opentransactions.php:123:5 missing-iterable-value-type OpenTransactions\Orders::caughtAround has parameter $row with no value type in iterable type array
+opentransactions.php:163:5 missing-parameter-type OpenTransactions\Orders::unknownStatement has parameter $query with no type
+opentransactions.php:186:5 missing-iterable-value-type OpenTransactions\Orders::anotherRollsBack has parameter $row with no value type in iterable type array
+opentransactions.php:199:5 missing-iterable-value-type OpenTransactions\Orders::computedBefore has parameter $row with no value type in iterable type array
+opentransactions.php:211:5 missing-iterable-value-type OpenTransactions\Orders::computedWithin has parameter $row with no value type in iterable type array
+opentransactions.php:222:5 missing-iterable-value-type OpenTransactions\Orders::begunElsewhere has parameter $row with no value type in iterable type array
+opentransactions.php:232:5 missing-iterable-value-type OpenTransactions\Orders::anotherConnection has parameter $row with no value type in iterable type array
+opentransactions.php:248:5 missing-iterable-value-type OpenTransactions\Orders::table has parameter $row with no value type in iterable type array
+opentransactions.php:47:18 open-transaction an Error such as a TypeError leaves the transaction of $this->connection open, which is only rolled back for \Exception
+opentransactions.php:59:18 open-transaction an Error such as a TypeError leaves the transaction of $this->connection() open, which is only rolled back for \LogicException, \PDOException
+opentransactions.php:217:18 open-transaction an Error such as a TypeError leaves the transaction of $this->pdo open, which is only rolled back for \Exception
+opentransactions.php:260:14 open-transaction an Error such as a TypeError leaves the transaction of $transaction open, which is only rolled back for \Exception
+opentransactions.php:272:14 open-transaction an Error such as a TypeError leaves the transaction of $link open, which is only rolled back for \mysqli_sql_exception
+opentransactions.php:289:1 missing-iterable-value-type OpenTransactions\inClosure has parameter $row with no value type in iterable type array
+opentransactions.php:296:18 open-transaction an Error such as a TypeError leaves the transaction of $connection open, which is only rolled back for \Exception
 swappedarguments.php:5:1 missing-iterable-value-type SwappedArguments\tree has parameter $nodes with no value type in iterable type array
 swappedarguments.php:13:1 missing-iterable-value-type SwappedArguments\branch has parameter $nodes with no value type in iterable type array
 swappedarguments.php:16:9 swapped-arguments SwappedArguments\branch takes $size and $index here in the place of each other

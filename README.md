@@ -694,6 +694,8 @@ for _, issue := range a.File(analyzer.Input{Tree: tree, Src: src, Names: resolve
   - `ExponentialPattern`: a literal pattern that takes exponentially long on some
     input, which the message gives. PHP gives up on it, so `preg_match()` returns
     `false` and a filter that refuses what matches lets it through.
+  - `OpenTransaction`: a transaction that a `catch` rolls back for exceptions only,
+    while code within it may throw an `Error`.
 - `Config.Features` turns on PHPStan's bleeding-edge behaviour (`BleedingEdge`):
   `FeatureStaticVariablesFromUsages` types a `static` variable from what the
   body assigns to it instead of `mixed`. `FeatureReportLoopOverwrites` reports

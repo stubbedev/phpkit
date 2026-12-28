@@ -85,7 +85,7 @@ type throwFrame struct {
 }
 
 var (
-	throwPointCodes = codes(DeadCatch, AlreadyCaught, TooWideThrowsType, ThrowsVoidViolated)
+	throwPointCodes = codes(DeadCatch, AlreadyCaught, TooWideThrowsType, ThrowsVoidViolated, OpenTransaction)
 	deadCatchCodes  = codes(DeadCatch, AlreadyCaught)
 	tooWideCodes    = codes(TooWideThrowsType)
 	throwsVoidCodes = codes(ThrowsVoidViolated)
@@ -125,11 +125,12 @@ func (a *Analyzer) enterTry(t ast.Try, s *scope) bool {
 
 // leaveTry gives what the body of a try may leave its catches with, and notes
 // for each of them whether it is dead.
-func (a *Analyzer) leaveTry(t ast.Try) *scope {
+func (a *Analyzer) leaveTry(t ast.Try, body *scope) *scope {
 	n := len(a.flow.catches) - 1
 	c := a.flow.catches[n]
 	a.flow.catches = a.flow.catches[:n]
 	a.deadCatches(t, a.flow.points[c.throws.from:])
+	a.openTransaction(t, a.flow.points[c.throws.from:], body)
 	a.uncaught(t, c.throws)
 	if !a.check.Contains(c.caught, a.arena.Named(token.TextThrowable, types.Exact)) {
 		a.mayThrow(c.scope)
