@@ -1113,7 +1113,7 @@ func (a *Analyzer) writtenBack(m pairing, c callee, matched []pairing, binds []b
 	if a.anyOf(out, isConditional) {
 		out = a.conditionals(out, c, matched, binds)
 	}
-	return a.outWritten(m.param, a.bind(out, binds, c), c), true
+	return a.outWritten(m.param, a.expand(a.bind(out, binds, c)), c), true
 }
 
 func (a *Analyzer) reserveBinds() []bound {

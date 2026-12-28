@@ -5,6 +5,11 @@ addedkeys.php:6:131 invalid-argument argument $type of Agreed\shown expects Agre
 addedkeys.php:8:85 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 1 given
 addedkeys.php:8:112 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, 2 given
 aliasedclasses.php:18:37 non-existent-class class AliasedClasses\Renamed does not exist
+aliasedreferences.php:11:23 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array<string, array<int, array{int, string}>> given
+aliasedreferences.php:14:23 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-array<string, array<int, array{int, string}>> given
+aliasedreferences.php:15:9 invalid-reference-assignment parameter &$defs of Agreed\Aliasedreferences\Fields::collect expects array<string, array<int, array{int, string}>>, non-empty-array<string, array<int, array{'x', 1}|array{int, string}>> given
+aliasedreferences.php:21:23 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array<string, array<int, array{int, string}>> given
+aliasedreferences.php:22:9 invalid-return-statement Agreed\Aliasedreferences\Fields::all returns array<string, array<int, array{int, string}>>, declared array<string, array<int, int>>
 alternativeassignments.php:5:57 redundant-condition $tag = $v is always true
 alternativeassignments.php:5:84 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Alternativeassignments\L1 given
 alternativeassignments.php:6:70 possibly-undefined-variable variable $tag might not be defined
