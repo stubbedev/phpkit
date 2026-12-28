@@ -527,6 +527,7 @@ func (in *recorder) takeScopes(scopes []statementScope, r *renamer) {
 	var atVars, atPaths uint32
 	in.vars, atVars = takeEntries(in.vars, vars, r)
 	in.paths, atPaths = takeEntries(in.paths, paths, r)
+	defer in.leavesBody(len(in.scopes))
 	for _, s := range scopes {
 		in.scopes = append(in.scopes, statementScope{stmt: s.stmt, vars: s.vars.moved(vars.first, atVars), paths: s.paths.moved(paths.first, atPaths)})
 	}

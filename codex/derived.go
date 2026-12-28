@@ -279,6 +279,9 @@ func (c *Codebase) Subtypes(class string) (subtypes []Class, all bool) {
 }
 
 func (h hierarchy) subtypes(c *Codebase, asked Class) []Class {
+	if len(h.aliases[asked.Name()]) == 0 && len(h.below.of[token.ToLowerASCII(asked.Name())]) == 0 {
+		return nil
+	}
 	seen := map[string]struct{}{asked.Name(): {}}
 	below := []Class{asked}
 	for i := 0; i < len(below); i++ {

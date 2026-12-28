@@ -1,8 +1,10 @@
 package analyzer
 
 import (
+	"iter"
 	"slices"
 	"strings"
+	"sync"
 
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
@@ -18,18 +20,19 @@ const arrayFunctions = "array_"
 func everyVariable(string) bool { return true }
 
 // notesReleased notes the destructors that may run when a body lets go of what it held: of
-// its variables, and of what it made and was given by calls. It tells whether any other may.
+// its variables, and of what it made and was given by calls. It tells whether PHP's own types
+// leave it open that others do.
 // The scope at its end may hold more than its own variables.
-func (a *Analyzer) notesReleased(body ast.Node, scopes int, s *scope, own func(name string) bool) (unknown bool) {
+func (a *Analyzer) notesReleased(body ast.Node, scopes int, s *scope, own func(name string) bool) (unproven bool) {
 	if a.rec == nil {
 		return false
 	}
-	destructed := a.rec.destructedIn(a.cb)
-	if len(destructed.of) == 0 && destructed.all {
+	if a.destructed().none() {
 		return false
 	}
 	defer a.leavesUse(a.entersUse(body.ID()))
-	released := releasedValues{a: a, destructed: destructed.of, seen: a.rec.released[:0]}
+	defer a.rec.leavesBody(scopes)
+	released := releasedValues{a: a, kind: UseRelease, seen: a.rec.released[:0]}
 	defer func() { a.rec.released = released.seen }()
 	for _, v := range s.vars.all() {
 		if !v.path && v.name != token.TextThis && own(v.name) {
@@ -37,10 +40,12 @@ func (a *Analyzer) notesReleased(body ast.Node, scopes int, s *scope, own func(n
 		}
 	}
 	this := a.rec.name(token.TextThis)
-	for _, scope := range a.rec.scopes[scopes:] {
-		for _, e := range a.rec.vars[scope.vars.first:scope.vars.last] {
-			if e.name() != this {
-				released.addRecorded(e.typ)
+	for own := range a.rec.ownScopes(scopes) {
+		for _, scope := range own {
+			for _, e := range a.rec.vars[scope.vars.first:scope.vars.last] {
+				if e.name() != this {
+					released.addRecorded(e.typ)
+				}
 			}
 		}
 	}
@@ -52,37 +57,77 @@ func (a *Analyzer) notesReleased(body ast.Node, scopes int, s *scope, own func(n
 		case ast.KindReturn:
 			given = ast.Narrow[ast.Return](n).Value().ID()
 		}
-		if n.ID() == given {
-			return true
-		}
 		switch n.Kind() {
 		case ast.KindAssign, ast.KindCall, ast.KindMethodCall, ast.KindStaticCall, ast.KindNew:
-			released.addRecorded(a.rec.nodes[n.ID()].typ)
+			if n.ID() != given {
+				released.addRecorded(a.rec.nodes[n.ID()].typ)
+			}
 		}
-		return n.Kind() != ast.KindClosure && n.Kind() != ast.KindArrowFunction
+		return n.Kind() != ast.KindClosure && n.Kind() != ast.KindArrowFunction && n.Kind() != ast.KindFunctionDecl
 	})
 	if released.unknown {
 		a.noteUnknown(UseRelease)
 	}
-	return released.unknown
+	return released.unproven
 }
 
+// ownScopes gives the scopes that were recorded in a body, without those of the bodies in it,
+// which are taken together with its own from then on.
+func (in *recorder) ownScopes(from int) iter.Seq[[]statementScope] {
+	within := in.bodies[in.bodiesBefore(from):]
+	return func(yield func([]statementScope) bool) {
+		at := from
+		for _, body := range within {
+			if !yield(in.scopes[at:body.first]) {
+				return
+			}
+			at = body.last
+		}
+		yield(in.scopes[at:])
+	}
+}
+
+// leavesBody notes that the scopes from one on belong to bodies that end here.
+func (in *recorder) leavesBody(from int) {
+	in.bodies = append(in.bodies[:in.bodiesBefore(from)], scopeRange{first: from, last: len(in.scopes)})
+}
+
+func (in *recorder) bodiesBefore(from int) int {
+	before := len(in.bodies)
+	for before > 0 && in.bodies[before-1].first >= from {
+		before--
+	}
+	return before
+}
+
+type scopeRange struct{ first, last int }
+
 // destructedClasses are the classes of the project that have a destructor, by the name of
-// each class that an object of them is of too.
+// each class that an object of them is of too. Releases holds what letsGo found, by the
+// releasedObject.
 type destructedClasses struct {
 	of         map[string][]codex.Class
 	all, known bool
+	releases   *sync.Map
 }
 
-type destructedKey struct{}
+func (d destructedClasses) none() bool { return len(d.of) == 0 && d.all }
 
-func (in *recorder) destructedIn(cb *codex.Codebase) destructedClasses {
-	if !in.destructed.known {
-		classes, all := cb.Having(token.TextDestructor)
-		of := cb.Derived(destructedKey{}, func() any { return byAncestor(classes) }).(map[string][]codex.Class)
-		in.destructed = destructedClasses{of: of, all: all, known: true}
+// destructedKey is what of a configuration tells the types of properties.
+type destructedKey struct {
+	strict   Strictness
+	features Feature
+}
+
+// destructed gives what lasts until a declaration changes.
+func (a *Analyzer) destructed() destructedClasses {
+	if !a.rec.destructed.known {
+		classes, all := a.cb.Having(token.TextDestructor)
+		a.rec.destructed = a.cb.Derived(destructedKey{a.strict, a.features}, func() any {
+			return destructedClasses{of: byAncestor(classes), all: all, known: true, releases: &sync.Map{}}
+		}).(destructedClasses)
 	}
-	return in.destructed
+	return a.rec.destructed
 }
 
 func byAncestor(classes []codex.Class) map[string][]codex.Class {
@@ -103,11 +148,13 @@ func (a *Analyzer) recordedScopes() int {
 	return len(a.rec.scopes)
 }
 
+// releasedValues notes the destructors that run when values are let go. Unknown tells that
+// there may be others, and unproven that PHP's own types do not show that there are none.
 type releasedValues struct {
-	a          *Analyzer
-	destructed map[string][]codex.Class
-	seen       []types.ID
-	unknown    bool
+	a                 *Analyzer
+	kind              UseKind
+	seen              []types.ID
+	unknown, unproven bool
 }
 
 func (r *releasedValues) addRecorded(id types.ID) {
@@ -118,38 +165,80 @@ func (r *releasedValues) addRecorded(id types.ID) {
 }
 
 func (r *releasedValues) add(held types.Type) {
-	if r.a.holdsNoObject(held) {
+	if !held.IsNil() && r.a.holdsNoObject(held) {
 		return
 	}
-	for depth := 0; depth <= deepestLeaves && !held.IsNil(); depth++ {
-		r.unknown = r.unknown || r.a.anyUnnamedObject(held)
+	for depth := 0; depth <= deepestLeaves; depth++ {
 		r.a.eachObject(held, r.object)
+		if held.IsNil() || r.a.anyUnnamedObject(held) {
+			break
+		}
+		if !r.a.anyOf(held, isArray) {
+			return
+		}
 		held = r.a.itemTypes(held)
 	}
+	r.unknown, r.unproven = true, true
 }
 
-// object notes the destructors that an object of the class or of a subclass may have, and
-// whether it may hold others in its properties.
 func (r *releasedValues) object(receiver types.Type, k codex.Class) {
-	for _, class := range r.destructed[k.Name()] {
+	let := r.a.letsGo(receiver, k)
+	for _, class := range let.classes {
 		if look, ok := class.Method(token.TextDestructor); ok {
-			r.a.noteUse(UseRelease, class.Name(), look.Name())
+			r.a.noteUse(r.kind, class.Name(), look.Name())
 			r.a.noteLeavingFrom(r.a.inheritedThrows(look))
 		}
 	}
-	r.unknown = r.unknown || !receiver.Instance() && !r.a.cb.Final(k.Name()) || r.holdsObjects(k)
+	r.unknown, r.unproven = r.unknown || let.unknown, r.unproven || let.unproven
 }
 
-func (r *releasedValues) holdsObjects(k codex.Class) bool {
-	if r.a.inheritsUnknown(k) || r.a.cb.Builtin(k.Decl().File()) {
+// mayHoldObjects tells whether PHP's own types let an object of a class hold others.
+func (a *Analyzer) mayHoldObjects(k codex.Class) bool {
+	if a.inheritsUnknown(k) || a.cb.Builtin(k.Decl().File()) {
 		return true
 	}
 	for look := range k.Members() {
-		if m := look.Member(); m.Kind() == symbols.Property && m.Flags()&symbols.Static == 0 && !r.a.holdsNoObject(look.Native(r.a.arena)) {
+		if m := look.Member(); m.Kind() == symbols.Property && m.Flags()&symbols.Static == 0 && !a.holdsNoObject(look.Native(a.arena)) {
 			return true
 		}
 	}
 	return false
+}
+
+// releasedObject is an object of a class, or of that or any subclass.
+type releasedObject struct {
+	class   string
+	exactly bool
+}
+
+// releasedClasses are the classes of the project with a destructor of which an object may be
+// let go together with another one, with what releasedValues tells of others.
+type releasedClasses struct {
+	classes           []codex.Class
+	unknown, unproven bool
+}
+
+func (a *Analyzer) letsGo(receiver types.Type, k codex.Class) releasedClasses {
+	of := releasedObject{class: k.Name(), exactly: receiver.Instance()}
+	destructed := a.destructed()
+	if let, known := destructed.releases.Load(of); known {
+		return let.(releasedClasses)
+	}
+	var let releasedClasses
+	walk := heldClasses{a: a, seen: []codex.Class{k}}
+	for at := 0; at < len(walk.seen) && !let.unknown; at++ {
+		held := walk.seen[at]
+		exactly := at == 0 && of.exactly
+		for _, class := range destructed.of[held.Name()] {
+			if (!exactly || class.Name() == held.Name()) && !slices.Contains(let.classes, class) {
+				let.classes = append(let.classes, class)
+			}
+		}
+		let.unknown = walk.holdsUnnamed(held) || !exactly && walk.addsSubclasses(held)
+	}
+	let.unproven = let.unknown || !of.exactly && !a.cb.Final(k.Name()) || a.mayHoldObjects(k)
+	destructed.releases.Store(of, let)
+	return let
 }
 
 // notesAsked notes that a builtin may ask an object it is given for more than what the

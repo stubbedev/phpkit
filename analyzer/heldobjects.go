@@ -112,6 +112,20 @@ func (h *heldClasses) adds(t types.Type, depth int) bool {
 	return false
 }
 
+// addsSubclasses adds the classes of the project that extend or implement a class, and tells
+// whether there may be others.
+func (h *heldClasses) addsSubclasses(k codex.Class) bool {
+	if h.a.cb.Final(k.Name()) {
+		return false
+	}
+	subclasses, all := h.a.cb.Subtypes(k.Name())
+	unknown := !all
+	for _, sub := range subclasses {
+		unknown = h.addNamed(sub.Name()) || unknown
+	}
+	return unknown
+}
+
 func (h *heldClasses) addNamed(class string) bool {
 	k, ok := h.a.classNamed(class)
 	if !ok || h.a.strict&StrictAliases != 0 && h.a.mayBeExtended(k) && k.Decl().Kind() != symbols.Interface {

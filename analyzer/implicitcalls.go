@@ -223,9 +223,29 @@ func (a *Analyzer) releasedRuns(target ast.Expr, s *scope) {
 	if a.rec == nil && !a.forgetsRan() {
 		return
 	}
-	if held := a.releasedValue(target, s); !held.IsNil() && !a.allOf(held, isScalar) {
+	held := a.releasedValue(target, s)
+	switch {
+	case held.IsNil():
+		if key, ok := a.stateKey(target); ok && a.rec != nil {
+			if _, ok := s.get(key); ok {
+				a.notesDestroyed(held)
+			}
+		}
+	case !a.allOf(held, isScalar):
 		a.destroys(held)
 		a.unknownDestroyed(held)
+	}
+}
+
+// notesDestroyed notes the destructors that run where a value is written over or unset.
+func (a *Analyzer) notesDestroyed(held types.Type) {
+	if a.rec == nil || a.destructed().none() {
+		return
+	}
+	released := releasedValues{a: a, kind: UseImplicitCall}
+	if released.add(held); released.unknown {
+		a.noteUnknown(UseImplicitCall)
+		a.noteAnythingLeaving()
 	}
 }
 
@@ -287,10 +307,7 @@ func (a *Analyzer) destroys(held types.Type) {
 // is not known, whose destructor may do anything. Of code that is followed followedRelease
 // tells this.
 func (a *Analyzer) unknownDestroyed(held types.Type) {
-	if a.rec != nil && a.holdsUnnamed(held, 0) {
-		a.noteUnknown(UseImplicitCall)
-		a.noteAnythingLeaving()
-	}
+	a.notesDestroyed(held)
 	if !a.fn.foreign && a.asksForeign(a.within) {
 		a.foreign.implicitly = a.foreign.implicitly || a.holdsUnnamed(held, 0)
 	}

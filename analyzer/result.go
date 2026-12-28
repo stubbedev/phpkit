@@ -159,6 +159,7 @@ type recorder struct {
 	leaving    []types.Type
 	destructed destructedClasses
 	released   []types.ID
+	bodies     []scopeRange
 	reach      Reach
 }
 
@@ -237,7 +238,7 @@ func (in *recorder) release() {
 	in.staged.Reset()
 	in.nodes, in.texts = packed.Emptied(in.nodes), in.texts[:0]
 	in.inspection = inspection{types: nodeTypes{words: in.types.words[:0], ids: in.types.ids[:0]}, natives: in.natives[:0], facts: in.facts[:0], scopes: in.scopes[:0], names: in.names[:0], vars: in.vars[:0], paths: in.paths[:0], calls: in.calls[:0], callees: in.callees[:0], ruled: in.ruled[:0]}
-	in.sites, in.passes, in.leaving, in.destructed = in.sites[:0], 0, in.leaving[:0], destructedClasses{}
+	in.sites, in.passes, in.leaving, in.destructed, in.bodies = in.sites[:0], 0, in.leaving[:0], destructedClasses{}, in.bodies[:0]
 }
 
 func (in *recorder) keepIssue(i *Issue) {
