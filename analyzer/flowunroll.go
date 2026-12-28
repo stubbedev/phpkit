@@ -234,12 +234,13 @@ func (a *Analyzer) releaseAll(scopes ...*scope) {
 func restsOnItem(i Issue) bool { return !consensusCodes.has(i.Code) }
 
 // ofItems gives what to report for an issue of all items at once: that of the only item to
-// which it applies, itself for several of them, and nothing where it applies to none.
+// which it applies, itself for several of them, and nothing where it applies to none. What
+// is found of one item but holds only if it is found of all of them stands for none.
 func (i Issue) ofItems(each []Issue) (Issue, bool) {
 	first, found := i, false
 	for _, item := range each {
 		switch {
-		case !i.concernsSame(item):
+		case !restsOnItem(item) || !i.concernsSame(item):
 		case !found:
 			first, found = item, true
 		case !first.tellsSame(item):

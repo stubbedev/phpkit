@@ -1443,6 +1443,8 @@ lookedatproperties.php:41:96 missing-throws-docblock LookedAtProperties\drainedO
 loopsinanyorder.php:32:5 missing-return-statement firstOfMore can end without returning bool
 loopsinanyorder.php:41:16 redundant-condition $key === 'a' is always true
 loopsinanyorder.php:37:1 too-wide-bool inOrder is never false, so its type can be changed to true
+loopverdicts.php:19:17 redundant-condition '1' == $item is always true
+loopverdicts.php:15:1 too-wide-bool comparedWithSame is never false, so its type can be changed to true
 matchedafter.php:7:22 match-not-exhaustive match on $grade does not handle string
 matchedafter.php:12:12 redundant-condition $points > 1 is always true
 matchedafter.php:12:27 impossible-condition $grade === 'c' is always false
