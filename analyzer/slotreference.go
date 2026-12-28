@@ -331,6 +331,7 @@ func (a *Analyzer) objectReplaced(target ast.Expr, s *scope) {
 	if !ok {
 		return
 	}
+	s.objectShared(key)
 	for _, i := range slices.Clone(s.readers(key)) {
 		s.ownReferences().doubt(int(i))
 		if r := *s.references.at(int(i)); r.stored != (valued{}) {
@@ -436,11 +437,31 @@ func (s *scope) slotsWritten(places []int32) {
 // replaceObject ends the references to properties of what a path held, which
 // stay with the object that was there, where another one is there now.
 func (s *scope) replaceObject(path string) {
+	s.objectShared(path)
 	for _, i := range s.readers(path) {
 		if leadsThrough(s.references.at(int(i)).root, path) {
 			s.ownReferences().drop(int(i))
 		}
 	}
+}
+
+// objectShared notes that what refers to properties of the object that a path holds may also
+// be reached through one that is not known.
+func (s *scope) objectShared(path string) {
+	for _, i := range s.readers(path) {
+		if r := s.references.at(int(i)); leadsThrough(r.root, path) {
+			s.reachMembers(r.name, s.propertyRead(r.root), documented(s.arena.Mixed(types.MixedAny)))
+		}
+	}
+}
+
+// propertyRead gives the literal name of the property that a path ends in.
+func (s *scope) propertyRead(path string) types.Type {
+	at := strings.LastIndex(path, pathSeparator)
+	if at < 0 || labelEnd(path, at+len(pathSeparator)) != len(path) {
+		return types.Type{}
+	}
+	return s.arena.StringLit(path[at+len(pathSeparator):])
 }
 
 // doubtObject notes that the references to properties of what a path held may
@@ -1091,6 +1112,9 @@ func (a *Analyzer) storeReferences(as ast.Assign, s *scope) {
 		return
 	}
 	byRef := as.ByRef() && as.Target().Kind() != ast.KindVariable
+	if source, ok := a.stateKey(cloned(as.Value())); ok && s.references.live() > 0 && as.Value().Kind() == ast.KindClone {
+		s.objectShared(source)
+	}
 	if makesObject(as.Value()) && s.references.live() > 0 {
 		if key, ok := a.stateKey(as.Target()); ok {
 			s.replaceObject(key)
@@ -1515,17 +1539,6 @@ func (a *Analyzer) followChanges(e ast.Expr, s *scope) {
 	a.followReferences(s)
 }
 
-func (a *Analyzer) referenceTarget(as ast.Assign) (string, bool) {
-	if !as.ByRef() {
-		return token.TextNone, false
-	}
-	v, ok := ast.As[ast.Variable](as.Target())
-	if !ok {
-		return token.TextNone, false
-	}
-	return ast.VariableName(a.src.Text, v), true
-}
-
 // refersToItself tells whether what is assigned by reference is the target.
 func (a *Analyzer) refersToItself(as ast.Assign) bool {
 	if !as.ByRef() {
@@ -1538,4 +1551,15 @@ func (a *Analyzer) refersToItself(as ast.Assign) bool {
 	target, ok := a.pathOf(as.Target())
 	source, known := a.pathOf(as.Value())
 	return ok && known && target == source
+}
+
+func (a *Analyzer) referenceTarget(as ast.Assign) (string, bool) {
+	if !as.ByRef() {
+		return token.TextNone, false
+	}
+	v, ok := ast.As[ast.Variable](as.Target())
+	if !ok {
+		return token.TextNone, false
+	}
+	return ast.VariableName(a.src.Text, v), true
 }

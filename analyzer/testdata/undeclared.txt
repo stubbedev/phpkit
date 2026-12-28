@@ -2647,6 +2647,56 @@ referencesreplaced.php:9:14 undefined-variable variable $other is not defined
 referencesreplaced.php:19:1 missing-return-type Undeclared\ReferencesReplaced\thenJoined has no return type
 referencesreplaced.php:23:14 undefined-variable variable $other is not defined
 referencesreplaced.php:28:14 undefined-variable variable $other is not defined
+referredinobject.php:12 $holder = new Holder() => Undeclared\ReferredInObject\Holder
+referredinobject.php:13 $holder->held = 1 => 1
+referredinobject.php:14 $held = &$holder->held => 1
+referredinobject.php:15 $first = $holder => Undeclared\ReferredInObject\Holder
+referredinobject.php:16 $holder = clone $holder => Undeclared\ReferredInObject\Holder
+referredinobject.php:17 $held = 'a' => 'a'
+referredinobject.php:18 $first->held = 3 => 3
+referredinobject.php:19 $result = $held => mixed
+referredinobject.php:26 $holder = new Holder() => Undeclared\ReferredInObject\Holder
+referredinobject.php:27 $holder->held = 1 => 1
+referredinobject.php:28 $held = &$holder->held => 1
+referredinobject.php:29 $copy = clone $holder => Undeclared\ReferredInObject\Holder
+referredinobject.php:30 $copy->held = 'a' => 'a'
+referredinobject.php:31 $result = $held => mixed
+referredinobject.php:38 $holder = new Holder() => Undeclared\ReferredInObject\Holder
+referredinobject.php:39 $holder->held = 1 => 1
+referredinobject.php:40 $held = &$holder->held => 1
+referredinobject.php:41 $first = $holder => Undeclared\ReferredInObject\Holder
+referredinobject.php:42 $holder = new Holder() => Undeclared\ReferredInObject\Holder
+referredinobject.php:43 $held = 'a' => 'a'
+referredinobject.php:44 $read = $first->held => int|string|null
+referredinobject.php:45 $first->held = 3 => 3
+referredinobject.php:46 $result = [$held, $read, $holder->held] => array{mixed, int|string|null, int|string|null}
+referredinobject.php:53 $holder = new Holder() => Undeclared\ReferredInObject\Holder
+referredinobject.php:54 $holder->held = 1 => 1
+referredinobject.php:55 $held = &$holder->held => 1
+referredinobject.php:56 $first = $holder => Undeclared\ReferredInObject\Holder
+referredinobject.php:58 $held = 'a' => 'a'
+referredinobject.php:59 $read = $first->held => int|string|null
+referredinobject.php:60 $first->held = 3 => 3
+referredinobject.php:61 $result = [$held, $read] => array{mixed, int|string|null}
+referredinobject.php:68 $holder = new Holder() => Undeclared\ReferredInObject\Holder
+referredinobject.php:69 $holder->held = 1 => 1
+referredinobject.php:70 $held = &$holder->held => 1
+referredinobject.php:71 $first = $holder => Undeclared\ReferredInObject\Holder
+referredinobject.php:72 $holder = null => null
+referredinobject.php:73 $held = 'a' => 'a'
+referredinobject.php:74 $first->held = 3 => 3
+referredinobject.php:75 $result = $held => mixed
+referredinobject.php:82 $holder = new Holder() => Undeclared\ReferredInObject\Holder
+referredinobject.php:83 $holder->held = 1 => 1
+referredinobject.php:84 $copy = clone $holder => Undeclared\ReferredInObject\Holder
+referredinobject.php:85 $copy->held = 'a' => 'a'
+referredinobject.php:86 $result = [$holder->held, $copy->held] => array{1, 'a'}
+referredinobject.php:10:1 missing-return-type Undeclared\ReferredInObject\cloneTakesThePlace has no return type
+referredinobject.php:24:1 missing-return-type Undeclared\ReferredInObject\writtenInClone has no return type
+referredinobject.php:36:1 missing-return-type Undeclared\ReferredInObject\newTakesThePlace has no return type
+referredinobject.php:51:1 missing-return-type Undeclared\ReferredInObject\holderUnset has no return type
+referredinobject.php:66:1 missing-return-type Undeclared\ReferredInObject\holderSetToNull has no return type
+referredinobject.php:80:1 missing-return-type Undeclared\ReferredInObject\notReferredTo has no return type
 refusedarrays.php:9 $reversed = array_reverse($list) => list<int>
 refusedarrays.php:10 $values = array_values($map) => list<float>
 refusedarrays.php:11 $keys = array_keys($map) => list<string>
