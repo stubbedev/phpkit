@@ -44,6 +44,11 @@ func (c *Codebase) Derived(key any, create func() any) any {
 	return held
 }
 
+// derivedOnce is Derived for what asks the codebase itself, which create may not do.
+func derivedOnce[T any](c *Codebase, key any, create func() T) T {
+	return c.Derived(key, func() any { return sync.OnceValue(create) }).(func() T)()
+}
+
 // OnlyFunction tells whether no other declaration of the function can run in
 // place of the one the codebase chose.
 func (c *Codebase) OnlyFunction(name string) bool { return len(c.index.Functions(name)) == 1 }
@@ -249,6 +254,19 @@ func (h *heirs) count(class string) int {
 
 type subtypesKey struct{}
 
+// hierarchy is what extends or implements what. Aliases are the lower-case names that
+// class_alias() gives to each class.
+type hierarchy struct {
+	below   *heirs
+	aliases map[string][]string
+}
+
+func (c *Codebase) hierarchy() hierarchy {
+	return derivedOnce(c, subtypesKey{}, func() hierarchy {
+		return hierarchy{below: c.heirs(ClassLike.supertypes), aliases: c.aliasesOf()}
+	})
+}
+
 // Subtypes gives the classes, interfaces and enums that extend or implement a class or an
 // interface, directly or not, by name, and whether these are all of the project: classes
 // that are supplied on demand may not be read yet.
@@ -257,12 +275,15 @@ func (c *Codebase) Subtypes(class string) (subtypes []Class, all bool) {
 	if !ok {
 		return nil, false
 	}
-	held := c.Derived(subtypesKey{}, func() any { return c.heirs(ClassLike.supertypes) }).(*heirs)
-	aliases, seen := c.aliasesOf(), map[string]struct{}{asked.Name(): {}}
+	return c.hierarchy().subtypes(c, asked), !c.supplying
+}
+
+func (h hierarchy) subtypes(c *Codebase, asked Class) []Class {
+	seen := map[string]struct{}{asked.Name(): {}}
 	below := []Class{asked}
 	for i := 0; i < len(below); i++ {
-		for _, name := range append(slices.Clip(aliases[below[i].Name()]), token.ToLowerASCII(below[i].Name())) {
-			for _, heir := range held.of[name] {
+		for _, name := range append(slices.Clip(h.aliases[below[i].Name()]), token.ToLowerASCII(below[i].Name())) {
+			for _, heir := range h.below.of[name] {
 				k, ok := c.Class(heir)
 				if !ok || !k.Extends(asked.Name()) {
 					continue
@@ -274,10 +295,11 @@ func (c *Codebase) Subtypes(class string) (subtypes []Class, all bool) {
 			}
 		}
 	}
-	subtypes = below[1:]
-	slices.SortFunc(subtypes, func(x, y Class) int { return strings.Compare(x.Name(), y.Name()) })
-	return subtypes, !c.supplying
+	slices.SortFunc(below[1:], byClassName)
+	return below[1:]
 }
+
+func byClassName(x, y Class) int { return strings.Compare(x.Name(), y.Name()) }
 
 // aliasesOf gives the lower-case names that class_alias() gives to each class.
 func (c *Codebase) aliasesOf() map[string][]string {
@@ -317,13 +339,18 @@ func (c *Codebase) Overrides(class, method string) (overrides []Lookup, all bool
 	return overrides, all
 }
 
-type declaringKey struct{ method string }
+type havingKey struct{ method string }
 
 // Having gives the classes and enums of the project whose objects have a method, their
 // own, from a trait or inherited, by name, and whether these are all, as Subtypes does.
 func (c *Codebase) Having(method string) (classes []Class, all bool) {
-	key := token.ToLowerASCII(method)
-	declaring := c.Derived(declaringKey{key}, func() any { return c.declaring(key) }).([]ClassLike)
+	key, h := token.ToLowerASCII(method), c.hierarchy()
+	classes = derivedOnce(c, havingKey{key}, func() []Class { return c.having(key, h) })
+	return slices.Clone(classes), !c.supplying
+}
+
+func (c *Codebase) having(method string, h hierarchy) []Class {
+	var classes []Class
 	seen := map[string]struct{}{}
 	add := func(k Class) {
 		if _, known := seen[k.Name()]; !known && k.Decl().Kind() != symbols.Interface {
@@ -334,13 +361,12 @@ func (c *Codebase) Having(method string) (classes []Class, all bool) {
 	below := func(class string) {
 		if k, ok := c.Class(class); ok {
 			add(k)
-		}
-		subtypes, _ := c.Subtypes(class)
-		for _, k := range subtypes {
-			add(k)
+			for _, sub := range h.subtypes(c, k) {
+				add(sub)
+			}
 		}
 	}
-	for _, class := range declaring {
+	for _, class := range c.declaring(method) {
 		if class.Kind() != symbols.Trait {
 			below(class.Name())
 			continue
@@ -349,8 +375,8 @@ func (c *Codebase) Having(method string) (classes []Class, all bool) {
 			below(user.Class.Name())
 		}
 	}
-	slices.SortFunc(classes, func(x, y Class) int { return strings.Compare(x.Name(), y.Name()) })
-	return classes, !c.supplying
+	slices.SortFunc(classes, byClassName)
+	return classes
 }
 
 // declaring gives what declares a method, by its lower-case name.
