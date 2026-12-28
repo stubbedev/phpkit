@@ -81,6 +81,7 @@ precision disallowed-subtype                      0 / 0       100.0%
 precision unused-pure-result                      0 / 0       100.0%
 precision invalid-no-discard                      0 / 0       100.0%
 precision unnecessary-nullsafe                    0 / 0       100.0%
+precision invalid-throws-tag                      0 / 0       100.0%
 precision mixed-method-call                       0 / 0       100.0%
 precision mixed-property-access                   0 / 0       100.0%
 precision mixed-array-access                      0 / 0       100.0%

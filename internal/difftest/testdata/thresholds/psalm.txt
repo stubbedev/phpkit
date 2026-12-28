@@ -81,6 +81,7 @@ precision disallowed-subtype 1.000
 precision unused-pure-result 1.000
 precision invalid-no-discard 1.000
 precision unnecessary-nullsafe 1.000
+precision invalid-throws-tag 1.000
 precision mixed-method-call 1.000
 precision mixed-property-access 1.000
 precision mixed-array-access 1.000

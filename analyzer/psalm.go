@@ -166,7 +166,7 @@ var psalmIssueTypes = []identifier{
 	{psalmPossiblyUndefinedVariable, undefinedVariable},
 	{psalmPossiblyUndefinedGlobalVariable, undefinedVariable},
 	{psalmUndefinedClass, append([]Code{EnumInstantiation, InvalidAncestorKind, InvalidTraitUse, NonExistentMethod}, psalmNonExistentClass...)},
-	{psalmUndefinedDocblockClass, psalmNonExistentClass},
+	{psalmUndefinedDocblockClass, append([]Code{InvalidThrowsTag}, psalmNonExistentClass...)},
 	{psalmUndefinedAttributeClass, psalmNonExistentClass},
 	{psalmUndefinedTrait, append([]Code{InvalidAncestorKind}, psalmNonExistentClass...)},
 	{psalmUndefinedFunction, []Code{NonExistentFunction}},
