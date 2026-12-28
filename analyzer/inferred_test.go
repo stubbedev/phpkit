@@ -38,6 +38,8 @@ const (
 	unloadedProject      = "unloaded"
 	undeclaredSupplied   = "undeclaredsupplied"
 	undeclaredAccepted   = "undeclaredaccepted"
+	undeclaredUnions     = "declaredunions.php"
+	provenUnions         = "provenunions.txt"
 	lineUndeclaredLevel  = "level %d"
 	suppliedFile         = "supplied/Filler.php"
 	suppliedClass        = `Undeclared\Supplied\Filler`
@@ -135,6 +137,16 @@ func TestUndeclaredAccepted(t *testing.T) {
 		lines = append(append(lines, fmt.Sprintf(lineUndeclaredLevel, level)), issueLines(t, analyzer.New(cb, cfg), files)...)
 	}
 	golden.Check(t, project+goldenExt, strings.Join(lines, token.TextNewline))
+}
+
+// The proof rules take no union as fitting because one of its members does.
+func TestInferredUnionsAreStrictForProof(t *testing.T) {
+	cb, files := codextest.Load(t, filepath.Join(testdata, undeclaredProject))
+	files = slices.DeleteFunc(files, func(f codextest.File) bool { return filepath.Base(f.Path) != undeclaredUnions })
+	cfg := inferring(codextest.Loader(t, files))
+	cfg.EnableProofRules()
+	cfg.Features |= analyzer.FeatureInferUndeclared
+	golden.Check(t, filepath.Join(testdata, provenUnions), strings.Join(issueLines(t, analyzer.New(cb, cfg), files), token.TextNewline))
 }
 
 // What a class takes by reference counts before anything asked for the class.

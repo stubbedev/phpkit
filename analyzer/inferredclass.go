@@ -211,7 +211,7 @@ func (a *Analyzer) inferredProperty(look codex.Lookup) types.Type {
 		return types.Type{}
 	}
 	a.inferredSource(held)
-	return held.typ
+	return a.provenUnions(held.typ)
 }
 
 // returnedInClass gives what a method returns, and whether the class tells: else

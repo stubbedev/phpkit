@@ -6,6 +6,7 @@ type mapping struct {
 	replace     Mapping
 	renormalize bool
 	lenient     bool
+	strict      bool
 	decimalKeys bool
 	shared      *shared
 }
@@ -13,6 +14,12 @@ type mapping struct {
 func (a *Arena) Map(t Type, replace Mapping) Type {
 	defer a.Relate().Done()
 	return a.mapped(t, mapping{replace: replace, shared: &shared{}})
+}
+
+// Strict takes the leniency from every union in a type.
+func (a *Arena) Strict(t Type) Type {
+	defer a.Relate().Done()
+	return a.mapped(t, mapping{replace: unreplaced, strict: true, shared: &shared{}})
 }
 
 func (a *Arena) Normalize(t Type) Type {
@@ -51,9 +58,9 @@ func (a *Arena) mappedOnce(t Type, m mapping) Type {
 		}
 		out := t
 		switch {
-		case m.lenient, (changed || m.renormalize) && t.Benevolent():
+		case m.lenient, (changed || m.renormalize) && t.Benevolent() && !m.strict:
 			out = a.Benevolent(a.parts[mark:]...)
-		case changed || m.renormalize:
+		case changed || m.renormalize || m.strict && t.Benevolent():
 			out = a.UnionInMixed(a.parts[mark:]...)
 		}
 		a.drop(mark)

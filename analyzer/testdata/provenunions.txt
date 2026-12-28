@@ -1,0 +1,44 @@
+declaredunions.php:7:5 missing-parameter-type Undeclared\DeclaredUnions\Unions::handed has parameter $a with no type
+declaredunions.php:7:5 missing-parameter-type Undeclared\DeclaredUnions\Unions::handed has parameter $ok with no type
+declaredunions.php:7:5 missing-return-type Undeclared\DeclaredUnions\Unions::handed has no return type
+declaredunions.php:12:5 missing-parameter-type Undeclared\DeclaredUnions\Unions::same has parameter $a with no type
+declaredunions.php:12:5 missing-return-type Undeclared\DeclaredUnions\Unions::same has no return type
+declaredunions.php:17:5 missing-parameter-type Undeclared\DeclaredUnions\Unions::wrapped has parameter $a with no type
+declaredunions.php:17:5 missing-return-type Undeclared\DeclaredUnions\Unions::wrapped has no return type
+declaredunions.php:22:5 missing-iterable-value-type Undeclared\DeclaredUnions\Unions::declared return type with no value type in iterable type array
+declaredunions.php:27:5 missing-parameter-type Undeclared\DeclaredUnions\Unions::through has parameter $some with no type
+declaredunions.php:27:5 missing-return-type Undeclared\DeclaredUnions\Unions::through has no return type
+declaredunions.php:32:5 missing-parameter-type Undeclared\DeclaredUnions\Unions::chosen has parameter $some with no type
+declaredunions.php:32:5 missing-return-type Undeclared\DeclaredUnions\Unions::chosen has no return type
+declaredunions.php:41:5 missing-parameter-type Undeclared\DeclaredUnions\Unions::throughEither has parameter $some with no type
+declaredunions.php:41:5 missing-return-type Undeclared\DeclaredUnions\Unions::throughEither has no return type
+declaredunions.php:46:5 missing-parameter-type Undeclared\DeclaredUnions\Unions::throughVariable has parameter $some with no type
+declaredunions.php:46:5 missing-return-type Undeclared\DeclaredUnions\Unions::throughVariable has no return type
+declaredunions.php:53:5 missing-parameter-type Undeclared\DeclaredUnions\Unions::chosenVariable has parameter $some with no type
+declaredunions.php:53:5 missing-return-type Undeclared\DeclaredUnions\Unions::chosenVariable has no return type
+declaredunions.php:63:5 missing-parameter-type Undeclared\DeclaredUnions\Unions::chosenTernary has parameter $some with no type
+declaredunions.php:63:5 missing-return-type Undeclared\DeclaredUnions\Unions::chosenTernary has no return type
+declaredunions.php:68:5 missing-parameter-type Undeclared\DeclaredUnions\Unions::chosenMatch has parameter $some with no type
+declaredunions.php:68:5 missing-return-type Undeclared\DeclaredUnions\Unions::chosenMatch has no return type
+declaredunions.php:76:5 missing-parameter-type Undeclared\DeclaredUnions\Unions::replaced has parameter $text with no type
+declaredunions.php:76:5 missing-return-type Undeclared\DeclaredUnions\Unions::replaced has no return type
+declaredunions.php:81:5 missing-return-type Undeclared\DeclaredUnions\Unions::opened has no return type
+declaredunions.php:29:31 unproven-operand nothing shows that > can compare mixed with 0
+declaredunions.php:48:32 unproven-operand nothing shows that > can compare mixed with 0
+declaredunions.php:71:13 unproven-operand nothing shows that > can compare mixed with 0
+declaredunions.php:78:38 invalid-argument argument $subject of str_replace expects array<string>|string, mixed given
+declaredunions.php:89:9 possibly-invalid-return-statement Undeclared\DeclaredUnions\Unions::one returns array<string>|string|false, declared string|false
+declaredunions.php:95:9 possibly-invalid-return-statement Undeclared\DeclaredUnions\Unions::two returns array<string>|string, declared string
+declaredunions.php:100:9 possibly-invalid-return-statement Undeclared\DeclaredUnions\Unions::three returns array|string, declared string
+declaredunions.php:106:9 possibly-invalid-return-statement Undeclared\DeclaredUnions\Unions::four returns array<string>|string, declared string
+declaredunions.php:112:9 possibly-invalid-return-statement Undeclared\DeclaredUnions\Unions::five returns array<string>|string, declared string
+declaredunions.php:117:9 possibly-invalid-return-statement Undeclared\DeclaredUnions\Unions::six returns int|false, declared int
+declaredunions.php:122:9 possibly-invalid-return-statement Undeclared\DeclaredUnions\Unions::seven returns int|null, declared int
+declaredunions.php:127:9 possibly-invalid-return-statement Undeclared\DeclaredUnions\Unions::eight returns array|string|null, declared string|null
+declaredunions.php:132:9 possibly-invalid-return-statement Undeclared\DeclaredUnions\Unions::nine returns array|string, declared string
+declaredunions.php:137:16 possible-integer-overflow int|null + int|null can leave the integer range and become a float
+declaredunions.php:137:16 possible-integer-overflow int + int|null can leave the integer range and become a float
+declaredunions.php:142:9 possibly-invalid-return-statement Undeclared\DeclaredUnions\Unions::eleven returns array<string>|string, declared string
+declaredunions.php:147:22 possibly-invalid-argument argument $stream of ftell expects resource, resource|false given
+declaredunions.php:147:9 possibly-invalid-return-statement Undeclared\DeclaredUnions\Unions::twelve returns int|false, declared int
+declaredunions.php:151:1 missing-return-type Undeclared\DeclaredUnions\returnsUnions has no return type

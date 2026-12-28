@@ -688,7 +688,9 @@ for _, issue := range a.File(analyzer.Input{Tree: tree, Src: src, Names: resolve
   object of a known class is read as that class runs it, unless more than 16
   classes extend the one that declares it. Where a body only hands an
   undeclared parameter on, as in `return [$value]`, what it returns follows what
-  each call passes. Bodies in other files are read
+  each call passes. A union that inference joins itself passes where one of its
+  members does; one that a declaration in the body or an argument gives is as strict
+  as it was, and with the proof rules every one is. Bodies in other files are read
   when `Config.Load` gives them. The first run over code without types takes
   about twice the work; analyzers of the same codebase share what is found until
   a file changes. `Config.Asked` is told which files the analysis of a file rests

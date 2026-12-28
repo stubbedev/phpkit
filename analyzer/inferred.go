@@ -32,7 +32,7 @@ func (a *Analyzer) returnedBy(d declared) types.Type {
 	if d.kind != FunctionCall {
 		if held, told := a.returnedInClass(d); told {
 			a.inferredSource(held)
-			return held.typ
+			return a.provenUnions(held.typ)
 		}
 	}
 	found := a.inferenceOf(d)
@@ -47,7 +47,16 @@ func (a *Analyzer) returnedBy(d declared) types.Type {
 		return types.Type{}
 	}
 	a.inferredSource(slotValue{overflows: found.overflows & overflowsTyped, doubted: found.doubted})
-	return a.arena.Import(found.typ)
+	return a.provenUnions(a.arena.Import(found.typ))
+}
+
+// provenUnions takes the leniency from what inference found where the proof rules ask for
+// every member of a union.
+func (a *Analyzer) provenUnions(t types.Type) types.Type {
+	if a.strict&StrictBuiltins == 0 || a.inferred.reading != nil {
+		return t
+	}
+	return a.arena.Strict(t)
 }
 
 func (a *Analyzer) runsReadably(d declared) bool {
