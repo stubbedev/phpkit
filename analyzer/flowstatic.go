@@ -65,8 +65,9 @@ func (a *Analyzer) staticSites(body ast.Block) []staticVar {
 		return sites
 	}
 	codex.WalkOwnCode(body.Node(), l.visit)
+	written := a.variablesWritten(body)
 	for i := range sites {
-		sites[i].constant = !sites[i].open && !a.writesStatic(body, sites[i].name)
+		sites[i].constant = !sites[i].open && !written[sites[i].name]
 	}
 	return sites
 }
@@ -370,13 +371,15 @@ func (a *Analyzer) keepsInitializer(name string) bool {
 	if u.opaque {
 		return false
 	}
-	return !a.writesStatic(a.fn.body, name)
+	return !a.variablesWritten(a.fn.body)[name]
 }
 
-func (a *Analyzer) writesStatic(body ast.Block, name string) bool {
-	w := staticWrites{a: a, name: name}
+// variablesWritten gives the names of the variables that a body may write.
+func (a *Analyzer) variablesWritten(body ast.Block) map[string]bool {
+	a.bodiesSearched++
+	w := writtenNames{a: a, names: map[string]bool{}}
 	ast.Walk(body.Node(), w.visit)
-	return w.found
+	return w.names
 }
 
 // refersToParts tells whether what is assigned to takes a reference to a part of the value.
@@ -384,19 +387,20 @@ func refersToParts(target ast.Expr) bool {
 	return codex.AssignTargets(target, func(ast.Expr) {})
 }
 
-type staticWrites struct {
+type writtenNames struct {
 	a     *Analyzer
-	name  string
-	found bool
+	names map[string]bool
 }
 
-func (w *staticWrites) visit(n ast.Node) bool {
+func (w *writtenNames) visit(n ast.Node) bool {
 	switch n.Kind() {
 	case ast.KindArrowFunction, ast.KindFunctionDecl:
 		return false
 	case ast.KindClosure:
 		for _, use := range ast.Narrow[ast.Closure](n).Uses().All() {
-			w.found = w.found || use.ByRef() && ast.VariableName(w.a.src.Text, use.Var()) == w.name
+			if use.ByRef() {
+				w.names[ast.VariableName(w.a.src.Text, use.Var())] = true
+			}
 		}
 		return false
 	case ast.KindAssign:
@@ -427,10 +431,10 @@ func (w *staticWrites) visit(n ast.Node) bool {
 	case ast.KindUnset, ast.KindGlobal:
 		w.writes(n)
 	}
-	return !w.found && !isDeclaration(n)
+	return !isDeclaration(n)
 }
 
-func (w *staticWrites) writes(target ast.Node) {
+func (w *writtenNames) writes(target ast.Node) {
 	if target.IsNil() {
 		return
 	}
@@ -439,8 +443,8 @@ func (w *staticWrites) writes(target ast.Node) {
 		case ast.KindClosure, ast.KindArrowFunction:
 			return false
 		case ast.KindVariable:
-			w.found = w.found || ast.VariableName(w.a.src.Text, ast.Narrow[ast.Variable](n)) == w.name
+			w.names[ast.VariableName(w.a.src.Text, ast.Narrow[ast.Variable](n))] = true
 		}
-		return !w.found && !isDeclaration(n)
+		return !isDeclaration(n)
 	})
 }

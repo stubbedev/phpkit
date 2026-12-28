@@ -100,6 +100,7 @@ foreigncalls `<?php final class B { public function run(\Closure $f): void { $f(
 foreignbodies `<?php /* repeated */ function f(int &$n): void { /* repeated */ }` `function h@(): int { return 1; }/* repeated */$n = @; h@();` names 1 -
 globalsatcalls `<?php final class B { private int $n = 0; public function run(): void { $this->n++; } } function f(B $b): void { /* repeated */ }` `global $g@; $g@ = 1; $b->run();` names 1 -
 referenceskept `<?php function f(\Closure $f): void { /* repeated */ }` `$b@ = [1]; $r@ = &$b@['k']; $x@ = fn (): array => $b@; $f();` names 1 -
+statics `<?php function f(): int { /* repeated */ return 1; }` `static $s@ = @; $s@++;` names 1 -
 emptyheirs `<?php class A { /* repeated */ } /* repeated */` `public function m@(): int { return @; }/* repeated */class C@ extends A { }` checked 1 -
 heirs `<?php class A { private int $n = 0; public function m0(): int { return ++$this->n; } /* repeated */ } /* repeated */` `public function m@(): int { return $this->m~(); }/* repeated */class C@ extends A { public int $p = 0; public function f(): int { $this->p = 1; $this->m@(); return $this->p; } }` methods 1 -
 heirswithhook `<?php abstract class A { abstract protected function h(): int; public function m0(): int { return $this->h(); } /* repeated */ } /* repeated */` `public function m@(): int { return $this->m~(); }/* repeated */class C@ extends A { public int $p = 0; protected function h(): int { return ++$this->p; } public function f(): int { $this->p = 1; $this->m@(); return $this->p; } }` methods 1 -

@@ -143,6 +143,7 @@ type Analyzer struct {
 	setterUntolds    map[string]codex.BodyFlags
 	setterWalk       setterWalk
 	ownWalk          ownWalk
+	bodiesSearched   int
 	letOut           []string
 	printfUses       []printfUse
 	spareScans       []*classScan
