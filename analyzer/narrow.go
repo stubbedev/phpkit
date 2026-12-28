@@ -718,9 +718,14 @@ func (a *Analyzer) literalPath(d ast.ArrayDimFetch, key types.Type) (string, boo
 	if key = a.arena.CastKey(key); !literalKey(key) {
 		return token.TextNone, false
 	}
-	a.keyBuf = append(a.appendPath(a.keyBuf[:0], d.Array()), dimOpen...)
+	return a.itemPath(d.Array(), key), true
+}
+
+// itemPath gives the path of the item that destructuring array reads at key.
+func (a *Analyzer) itemPath(array ast.Expr, key types.Type) string {
+	a.keyBuf = append(a.appendPath(a.keyBuf[:0], array), dimOpen...)
 	a.keyBuf = append(key.AppendTo(a.keyBuf), token.CharRightBracket)
-	return a.heldKey(token.TextNone), true
+	return a.heldKey(token.TextNone)
 }
 
 func (a *Analyzer) pathKey(e ast.Expr) string {

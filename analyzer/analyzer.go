@@ -194,6 +194,7 @@ type Analyzer struct {
 	siteMessages     map[sitedMessage]int
 	passCounts       map[issueSite]passCount
 	keptBinds        []bound
+	heldItems        []valued
 	rereads          rereads
 	extenders        []Extender
 	inferred         inferring

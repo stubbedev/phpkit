@@ -927,6 +927,12 @@ func literalStrings(names []string, t types.Type) ([]string, bool) {
 }
 
 func (a *Analyzer) assignHeld(as ast.Assign, value valued, s *scope) {
+	if destructures(as.Target()) && (as.Value().Kind() == ast.KindVariable || a.recallable(as.Value())) {
+		items := len(a.heldItems)
+		a.rememberItems(as.Target(), as.Value(), s)
+		a.assigning.items = len(a.heldItems) - items
+		defer func() { a.heldItems = a.heldItems[:items] }()
+	}
 	a.replaces(as, s)
 	v, ok := ast.As[ast.Variable](as.Target())
 	if !ok {
@@ -1705,7 +1711,29 @@ func (a *Analyzer) appendedBound(lists types.Type) types.Type {
 	return a.arena.IntRange(bound)
 }
 
+// rememberItems appends to the held items what s knows of each item of from that destructuring
+// it into target reads, before the assignment replaces from.
+func (a *Analyzer) rememberItems(target, from ast.Expr, s *scope) {
+	for i, item := range codex.Destructured(target).All() {
+		var held valued
+		if !item.IsNil() {
+			key := a.arena.IntLit(int64(i))
+			if !item.Key().IsNil() {
+				key = a.arena.CastKey(a.quietly(item.Key(), s).typ)
+			}
+			if literalKey(key) {
+				if v, ok := s.get(a.itemPath(from, key)); ok {
+					held = v.valued
+				}
+			}
+		}
+		a.heldItems = append(a.heldItems, held)
+	}
+}
+
 func (a *Analyzer) destructure(target ast.Expr, value valued, s *scope) {
+	held := a.heldItems[len(a.heldItems)-a.assigning.items:]
+	a.assigning.items = 0
 	if a.rec != nil {
 		a.rec.expr(target, value)
 	}
@@ -1732,6 +1760,9 @@ func (a *Analyzer) destructure(target ast.Expr, value valued, s *scope) {
 			}
 			return a.destructured(t, a.arena.CastKey(key))
 		})
+		if i < len(held) && !held[i].typ.IsNil() {
+			bound = held[i]
+		}
 		a.assign(item.Value(), bound, s)
 		a.mixedItem(item.Value(), value.typ, bound.typ, s)
 		if v, ok := ast.As[ast.Variable](item.Value()); ok {
@@ -3233,6 +3264,8 @@ type pendingAssignment struct {
 	variable string
 	value    ast.Expr
 	callee   declared
+	// items is how many of the held items at the end are for the next destructuring.
+	items int
 }
 
 func (a *Analyzer) assignmentOf(as ast.Assign) pendingAssignment {

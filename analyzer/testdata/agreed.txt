@@ -681,6 +681,10 @@ definedvars.php:81:23 invalid-argument argument $type of Agreed\shown expects Ag
 definedvars.php:108:18 invalid-argument argument $n of Agreed\DefinedVars\P::__construct expects int, string given
 definedvars.php:113:18 invalid-named-argument Agreed\DefinedVars\P::__construct has no parameter $lable
 definedvars.php:113:12 missing-argument Agreed\DefinedVars\P::__construct is called without its required parameter $label
+destructureditems.php:10:27 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array<mixed, mixed> given
+destructureditems.php:11:37 invalid-argument argument $n of Agreed\Destructureditems\Blocking::take expects int, mixed given
+destructureditems.php:22:25 invalid-argument argument $keys of Agreed\Destructureditems\Blocking::take expects array<mixed>, mixed given
+destructureditems.php:30:25 invalid-argument argument $keys of Agreed\Destructureditems\Blocking::take expects array<mixed>, 1 given
 documentedreturns.php:3:1 missing-type-arguments Agreed\Documentedreturns\f has parameter $a with generic ArrayObject but no type arguments
 documentedreturns.php:3:1 missing-type-arguments Agreed\Documentedreturns\f has parameter $fi with generic Fiber but no type arguments
 documentedreturns.php:3:1 missing-type-arguments Agreed\Documentedreturns\f has parameter $rc with generic ReflectionClass but no type arguments
