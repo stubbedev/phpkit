@@ -6,6 +6,7 @@ type mapping struct {
 	replace     Mapping
 	renormalize bool
 	lenient     bool
+	decimalKeys bool
 	shared      *shared
 }
 
@@ -71,7 +72,7 @@ func (a *Arena) mappedOnce(t Type, m mapping) Type {
 		}
 		child := t.child(*field.at)
 		sub := a.mappedChild(n.kind, child, m)
-		if m.lenient && field.at == &n.a && holdsKeys(n.kind) {
+		if m.decimalKeys && field.at == &n.a && holdsKeys(n.kind) {
 			sub = a.withDecimalKeys(child, sub)
 		}
 		changed = changed || sub.a != child.a || sub.id != child.id

@@ -237,6 +237,29 @@ bound.php:26:23 invalid-argument argument $statement of ocibindbyname expects re
 bound.php:27:25 invalid-argument argument $statement of ocidefinebyname expects resource, mixed given
 calledforeffect.php:27 $this->open = false => false
 calledforeffect.php:35:5 missing-return-type App\CalledForEffect\Connection::send has no return type
+declaredunions.php:83 $one = (new Unions())->one('a') => string|false
+declaredunions.php:84 $two = (new Unions())->two('a') => string
+declaredunions.php:85 $three = (new Unions())->three() => string
+declaredunions.php:86 $five = (new Unions())->five('a') => string
+declaredunions.php:87 $six = (new Unions())->six(1) => int
+declaredunions.php:88 $seven = (new Unions())->seven() => int
+declaredunions.php:7:5 missing-parameter-type Undeclared\DeclaredUnions\Unions::handed has parameter $a with no type
+declaredunions.php:7:5 missing-parameter-type Undeclared\DeclaredUnions\Unions::handed has parameter $ok with no type
+declaredunions.php:7:5 missing-return-type Undeclared\DeclaredUnions\Unions::handed has no return type
+declaredunions.php:12:5 missing-parameter-type Undeclared\DeclaredUnions\Unions::same has parameter $a with no type
+declaredunions.php:12:5 missing-return-type Undeclared\DeclaredUnions\Unions::same has no return type
+declaredunions.php:17:5 missing-parameter-type Undeclared\DeclaredUnions\Unions::wrapped has parameter $a with no type
+declaredunions.php:17:5 missing-return-type Undeclared\DeclaredUnions\Unions::wrapped has no return type
+declaredunions.php:22:5 missing-iterable-value-type Undeclared\DeclaredUnions\Unions::declared return type with no value type in iterable type array
+declaredunions.php:27:5 missing-parameter-type Undeclared\DeclaredUnions\Unions::through has parameter $some with no type
+declaredunions.php:27:5 missing-return-type Undeclared\DeclaredUnions\Unions::through has no return type
+declaredunions.php:32:5 missing-parameter-type Undeclared\DeclaredUnions\Unions::chosen has parameter $some with no type
+declaredunions.php:32:5 missing-return-type Undeclared\DeclaredUnions\Unions::chosen has no return type
+declaredunions.php:44:9 possibly-invalid-return-statement Undeclared\DeclaredUnions\Unions::one returns array<string>|string|false, declared string|false
+declaredunions.php:50:9 possibly-invalid-return-statement Undeclared\DeclaredUnions\Unions::two returns array<string>|string, declared string
+declaredunions.php:61:9 possibly-invalid-return-statement Undeclared\DeclaredUnions\Unions::four returns array<string>|string, declared string
+declaredunions.php:67:9 possibly-invalid-return-statement Undeclared\DeclaredUnions\Unions::five returns array<string>|string, declared string
+declaredunions.php:81:1 missing-return-type Undeclared\DeclaredUnions\returnsUnions has no return type
 doubtedreturns.php:7 $value = 1 => 1
 doubtedreturns.php:24 $count = 1 => 1
 doubtedreturns.php:26 $this->count = $count => 1

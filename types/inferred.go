@@ -5,19 +5,27 @@ import "github.com/stubbedev/phpkit/token"
 // Inferred is the type to keep of what a body gives: what code writes as one
 // value is not taken as the only one, and a union accepts what any member of it
 // accepts, as nobody declared the others.
-func (a *Arena) Inferred(t Type) Type {
+func (a *Arena) Inferred(t Type) Type { return a.unliteral(t, mapping{lenient: true}) }
+
+// Passed is the type to keep of what a call passes: like Inferred, but a union accepts no more
+// than it did, as somebody may have declared it.
+func (a *Arena) Passed(t Type) Type { return a.unliteral(t, mapping{}) }
+
+func (a *Arena) unliteral(t Type, m mapping) Type {
 	if t.Kind() == KindTrue || t.Kind() == KindFalse {
 		return a.Bool()
 	}
 	defer a.Relate().Done()
-	return a.inferredPart(t)
+	return a.unliteralPart(t, m)
 }
 
-func (a *Arena) inferredPart(t Type) Type {
-	return a.mapped(t, mapping{replace: a.inferredAtom, lenient: true, shared: &shared{}})
+func (a *Arena) unliteralPart(t Type, m mapping) Type {
+	m.replace = func(atom Type) (Type, bool) { return a.unliteralAtom(atom, m) }
+	m.decimalKeys, m.shared = true, &shared{}
+	return a.mapped(t, m)
 }
 
-func (a *Arena) inferredAtom(atom Type) (Type, bool) {
+func (a *Arena) unliteralAtom(atom Type, m mapping) (Type, bool) {
 	switch atom.Kind() {
 	case KindIntLit:
 		return a.Int(), true
@@ -29,7 +37,7 @@ func (a *Arena) inferredAtom(atom Type) (Type, bool) {
 		}
 		return a.String(literalFlags(atom.Literal()) &^ decimalFlags), true
 	case KindShapeItem:
-		return a.withValue(atom, a.inferredPart(atom.Value())), true
+		return a.withValue(atom, a.unliteralPart(atom.Value(), m)), true
 	case KindCallable:
 		return atom, true
 	}

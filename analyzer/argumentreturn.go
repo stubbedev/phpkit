@@ -284,7 +284,7 @@ func (a *Analyzer) passedFor(p parameter, args []argument, matched []pairing) va
 	case at < 0 && (p.def.IsNil() || spreads(args)):
 		return valued{}
 	case at < 0:
-		return documented(a.arena.Inferred(a.expand(p.def)))
+		return documented(a.arena.Passed(a.expand(p.def)))
 	case matched[at].arg.unpack || matched[at].arg.shared:
 		return valued{}
 	}
@@ -301,10 +301,24 @@ func (a *Analyzer) keptByCallee(t types.Type) types.Type {
 	if t.IsNil() || isVoid(t) {
 		return types.Type{}
 	}
-	return a.arena.Inferred(a.arena.Map(t, func(atom types.Type) (types.Type, bool) {
+	return a.arena.Passed(a.arena.Map(t, func(atom types.Type) (types.Type, bool) {
 		if castShape(atom) {
 			return a.arena.Named(token.TextStdClass, types.Exact), true
 		}
 		return a.arena.Object(), atom.Kind() == types.KindObjectShape
 	}))
+}
+
+// strictAsPassed takes the leniency from a union of what a body returns when a call passes a
+// union for one of its members that is not lenient itself.
+func (a *Analyzer) strictAsPassed(returns types.Type, binds []bound) types.Type {
+	if !returns.Benevolent() || !types.HasTemplate(returns) {
+		return returns
+	}
+	for _, b := range binds {
+		if isStandIn(b.template) && b.raw.IsUnion() && !b.raw.Benevolent() && a.anyOf(returns, func(atom types.Type) bool { return sameTemplate(b.template, atom) }) {
+			return a.withoutLeniency(returns)
+		}
+	}
+	return returns
 }

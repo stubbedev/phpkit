@@ -1044,6 +1044,7 @@ func (a *Analyzer) invoke(c callee, args []argument, at ast.Span) (types.Type, [
 		return types.Type{}, a.keepBinds(binds)
 	}
 	binds = a.bindPassed(c, args, matched, binds)
+	returns = a.strictAsPassed(returns, binds)
 	returns = a.boundMembers(returns, binds, c)
 	binds = a.markReturn(c, returns, binds, at)
 	result := a.nullForVoid(a.unwrapped(a.expand(a.substitute(returns, binds, c, returned))))
