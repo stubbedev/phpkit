@@ -142,6 +142,9 @@ func (a *Analyzer) functionMissingTypes(fn codex.Member) {
 
 func (a *Analyzer) parameterMissingTypes(p codex.Param, t types.Type, where subject, at ast.Span) {
 	if p.Native().IsNil() && a.statesNothing(t) {
+		if a.infersAsPsalm() {
+			at = p.Span()
+		}
 		a.report(Issue{Code: MissingParameterType, Span: at, subject: where, name: p.Name()})
 		return
 	}

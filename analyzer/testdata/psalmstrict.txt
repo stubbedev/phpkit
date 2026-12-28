@@ -66,7 +66,7 @@ callabletemplates.php:68:9 possibly-invalid-function-call invoking callable(int)
 callabletemplates.php:77:13 possibly-invalid-function-call invoking callable&T, which might not be callable
 callbackstountyped.php:8:66 too-many-arguments is_string expects at most 1 arguments, 2 given
 callbackstountyped.php:8:5 deprecated-usage session_set_save_handler() with a callback for each operation is deprecated
-callbackstountyped.php:11:1 missing-parameter-type App\CallbacksToUntyped\kept has parameter $callback with no type
+callbackstountyped.php:11:15 missing-parameter-type App\CallbacksToUntyped\kept has parameter $callback with no type
 callbackstountyped.php:25:12 invalid-argument argument $callback of App\CallbacksToUntyped\number expects int, callable(string): bool given
 calledbynames.php:9:19 unproven-argument preg_match takes non-empty-string, but string is given, and the call fails or does nothing for the rest
 calledbynames.php:16:18 possibly-invalid-argument argument $string of strtolower expects string, string|null given
@@ -274,7 +274,7 @@ documentedbranches.php:55:9 missing-return-statement DocumentedBranches\Reader::
 documentedoverrides.php:30:9 incompatible-parameter-type parameter $weeks of DocumentedOverrides\Narrowed::plus accepts int, which does not cover the overridden float|int
 documentedoverrides.php:37:27 incompatible-parameter-type parameter $weeks of DocumentedOverrides\Narrowed::minus accepts int, which does not cover the overridden float|int
 documentedoverrides.php:42:31 incompatible-parameter-type parameter $time of DocumentedOverrides\Narrowed::at accepts int, which does not cover the overridden int|string
-documentedoverrides.php:55:5 missing-parameter-type DocumentedOverrides\Untyped::minus has parameter $weeks with no type
+documentedoverrides.php:55:27 missing-parameter-type DocumentedOverrides\Untyped::minus has parameter $weeks with no type
 dynamicguards.php:24:20 non-existent-property property DynamicGuards\Known::$y does not exist
 dynamicmembers.php:44:5 missing-type-arguments DynamicMembers\Reads::known has parameter $value with generic ArrayObject but no type arguments
 dynamicmembers.php:9:9 dynamic-name-access a method is accessed by a dynamic name
@@ -818,7 +818,7 @@ magicreturns.php:10:8 missing-return-statement PsalmStrict\MagicReturns\Document
 mixedclosures.php:5:24 uninitialized-property property MixedClosures\A::$m has no default value and the constructor does not always set it
 mixedclosures.php:8:3 missing-return-type MixedClosures\A::un has no return type
 mixedclosures.php:10:3 missing-return-type MixedClosures\A::stu has no return type
-mixedclosures.php:11:44 missing-parameter-type MixedClosures\A::id has parameter $t with no type
+mixedclosures.php:11:70 missing-parameter-type MixedClosures\A::id has parameter $t with no type
 mixedclosures.php:11:44 missing-return-type MixedClosures\A::id has no return type
 mixedclosures.php:12:3 missing-iterable-value-type MixedClosures\A::t has parameter $l with no value type in iterable type array
 mixedclosures.php:11:44 undetermined-template @template T of MixedClosures\A::id is not used by any parameter
@@ -949,12 +949,12 @@ mixedclosures.php:107:34 non-boolean-condition && expects a boolean, int|null gi
 mixedclosures.php:107:53 risky-truthy-falsy-comparison a condition of type int|null is false for more than one kind of value
 mixedclosures.php:107:7 missing-closure-return-type closure has no return type, and returns mixed
 mixedclosures.php:108:7 missing-closure-return-type closure has no return type, and returns mixed
-mixedclosures.php:116:1 missing-parameter-type MixedClosures\defaults has parameter $e with no type
-mixedclosures.php:116:1 missing-parameter-type MixedClosures\defaults has parameter $f with no type
-mixedclosures.php:116:1 missing-parameter-type MixedClosures\defaults has parameter $g with no type
-mixedclosures.php:116:1 missing-parameter-type MixedClosures\defaults has parameter $i with no type
-mixedclosures.php:116:1 missing-parameter-type MixedClosures\defaults has parameter $l with no type
-mixedclosures.php:116:1 missing-parameter-type MixedClosures\defaults has parameter $n with no type
+mixedclosures.php:116:50 missing-parameter-type MixedClosures\defaults has parameter $e with no type
+mixedclosures.php:116:61 missing-parameter-type MixedClosures\defaults has parameter $f with no type
+mixedclosures.php:116:69 missing-parameter-type MixedClosures\defaults has parameter $g with no type
+mixedclosures.php:116:78 missing-parameter-type MixedClosures\defaults has parameter $i with no type
+mixedclosures.php:116:119 missing-parameter-type MixedClosures\defaults has parameter $l with no type
+mixedclosures.php:116:130 missing-parameter-type MixedClosures\defaults has parameter $n with no type
 mixedclosures.php:117:7 missing-closure-return-type closure has no return type, and returns mixed
 mixedclosures.php:119:7 missing-closure-return-type closure has no return type, and returns mixed
 mixedclosures.php:121:7 missing-closure-return-type closure has no return type, and returns mixed
@@ -1676,6 +1676,8 @@ spreadkeys.php:19:58 invalid-array-unpacking unpacking iterable<int|null, int> i
 spreadkeys.php:19:72 invalid-array-unpacking unpacking array<int>|Generator<App\SpreadKeys\Key, int, mixed, mixed> into an array, which may have keys that are neither int nor string
 spreadkeys.php:29:13 invalid-array-unpacking unpacking iterable<TKey, int> into an array, which may have keys that are neither int nor string
 spreadkeys.php:35:16 invalid-argument-unpacking the arguments of App\SpreadKeys\sum unpack iterable<App\SpreadKeys\Key, int>, which may have keys that are neither int nor string
+spreadparameters.php:13:5 missing-parameter-type SpreadParameters\spread has parameter $name with no type
+spreadparameters.php:17:5 missing-parameter-type SpreadParameters\spread has parameter $bare with no type
 spreads.php:11:20 invalid-argument argument $first of Spreads\Spread::two expects int, mixed given
 spreads.php:11:20 invalid-argument argument $second of Spreads\Spread::two expects string, mixed given
 spreads.php:12:20 invalid-argument argument $first of Spreads\Spread::two expects int, mixed given
@@ -1765,7 +1767,7 @@ suppressednames.php:118:5 invalid-return-statement SuppressedNames\declaredRetur
 suppressednames.php:130:5 invalid-return-statement SuppressedNames\widerReturn returns stdClass, declared non-empty-string
 suppressednames.php:122:4 invalid-return-declaration SuppressedNames\widerReturn declares the return type non-empty-string but returns stdClass|string
 suppressednames.php:142:9 invalid-property-assignment-value property $text of SuppressedNames\Suppressed expects non-empty-string, stdClass given
-templatearguments.php:40:5 missing-parameter-type App\TemplateArguments\Items::pass has parameter $untyped with no type
+templatearguments.php:40:48 missing-parameter-type App\TemplateArguments\Items::pass has parameter $untyped with no type
 templatearguments.php:17:9 invalid-property-assignment-value property $items of App\TemplateArguments\Items expects array<TKey, TValue>, non-empty-array<int|TKey, TValue> given
 templatearguments.php:42:21 invalid-argument argument $value of App\TemplateArguments\Items::push expects TValue, mixed given
 templatearguments.php:43:21 invalid-argument argument $value of App\TemplateArguments\Items::push expects TValue, mixed given
