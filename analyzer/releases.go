@@ -32,11 +32,11 @@ func (a *Analyzer) notesReleased(body ast.Node, scopes int, s *scope, own func(n
 	}
 	defer a.leavesUse(a.entersUse(body.ID()))
 	defer a.rec.leavesBody(scopes)
-	released := releasedValues{a: a, kind: UseRelease, asked: releaseNoted, seen: a.rec.released[:0]}
+	released := releasedValues{a: a, body: body.ID(), kind: UseRelease, asked: releaseNoted, seen: a.rec.released[:0]}
 	defer func() { a.rec.released = released.seen }()
 	for _, v := range s.vars.all() {
 		if !v.path && v.name != token.TextThis && own(v.name) {
-			released.add(v.typ)
+			released.variable(v.name, v.typ)
 		}
 	}
 	this := a.rec.name(token.TextThis)
@@ -44,7 +44,7 @@ func (a *Analyzer) notesReleased(body ast.Node, scopes int, s *scope, own func(n
 		for _, scope := range own {
 			for _, e := range a.rec.vars[scope.vars.first:scope.vars.last] {
 				if e.name() != this {
-					released.addRecorded(e.typ)
+					released.recordedVariable(e)
 				}
 			}
 		}
@@ -60,7 +60,7 @@ func (a *Analyzer) notesReleased(body ast.Node, scopes int, s *scope, own func(n
 		switch n.Kind() {
 		case ast.KindAssign, ast.KindCall, ast.KindMethodCall, ast.KindStaticCall, ast.KindNew:
 			if n.ID() != given {
-				released.addRecorded(a.rec.nodes[n.ID()].typ)
+				released.result(n)
 			}
 		case ast.KindInclude:
 			if a.rec.noted(n.ID(), includedObjects) {
@@ -175,6 +175,7 @@ const (
 // there are none.
 type releasedValues struct {
 	a                 *Analyzer
+	body              ast.NodeID
 	kind              UseKind
 	asked             releaseAsked
 	seen              []types.ID
@@ -197,6 +198,49 @@ func (r *releasedValues) addRecorded(id types.ID) {
 	}
 }
 
+// variable leaves it to closuresHeld what the closures hold that a variable of the body is.
+func (r *releasedValues) variable(name string, held types.Type) {
+	if !held.IsNil() && r.a.anyOf(held, isClosure) {
+		r.closuresIn(name)
+		if held = r.a.filter(held, isNoClosure); held.Kind() == types.KindNever {
+			return
+		}
+	}
+	r.add(held)
+}
+
+func (r *releasedValues) recordedVariable(e scopeEntry) {
+	if e.typ == 0 || slices.Contains(r.seen, e.typ) {
+		return
+	}
+	if held := r.a.rec.arena.Type(e.typ); r.a.anyOf(held, isClosure) {
+		r.variable(r.a.rec.arena.TextAt(r.a.rec.names[e.name()]), r.a.arena.Import(held))
+		return
+	}
+	r.addRecorded(e.typ)
+}
+
+func (r *releasedValues) closuresIn(variable string) {
+	r.unproven = true
+	r.a.rec.sites = append(r.a.rec.sites, resolution{site: r.a.useSite, callee: Callee{Name: variable}, kind: releasedClosures, from: r.body})
+}
+
+// result takes what a node gives. A closure that it assigns is made by another node.
+func (r *releasedValues) result(n ast.Node) {
+	id := r.a.rec.nodes[n.ID()].typ
+	if id == 0 {
+		return
+	}
+	held := r.a.rec.arena.Type(id)
+	if (n.Kind() == ast.KindAssign || ast.ArgsOf(n).CreatesClosure()) && r.a.anyOf(held, isClosure) {
+		if others := r.a.filter(r.a.arena.Import(held), isNoClosure); others.Kind() != types.KindNever {
+			r.add(others)
+		}
+		return
+	}
+	r.addRecorded(id)
+}
+
 func (r *releasedValues) add(held types.Type) {
 	if !held.IsNil() && r.a.holdsNoObject(held) {
 		return
@@ -215,6 +259,56 @@ func (r *releasedValues) add(held types.Type) {
 		held = r.a.itemTypes(held)
 	}
 	r.unknown, r.unproven = true, true
+}
+
+// closuresHeld tells whether all closures that a variable of a body is given are made in the
+// code of its file, and hold nothing but what the variables around them do.
+func (r Result) closuresHeld(body ast.NodeID, variable string) bool {
+	o := newOriginSearch(r)
+	owners := o.owners(r.inspection.tree.Node(body))
+	owner := owners[len(owners)-1]
+	f := o.flow(owner)
+	given := owner.Kind() == ast.KindArrowFunction
+	for _, set := range f.log {
+		if set.by == unnamedWrite {
+			return false
+		}
+		if set.name != variable {
+			continue
+		}
+		given = true
+		origins, all := o.origins(set.by)
+		if !all || f.open[variable] || slices.ContainsFunc(origins, r.mayHold) {
+			return false
+		}
+	}
+	return given
+}
+
+// mayHold tells whether a node may give a closure that holds what no variable around it does.
+func (r Result) mayHold(n ast.NodeID) bool {
+	switch node := r.inspection.tree.Node(n); {
+	case node.Kind() == ast.KindClosure:
+		closure := ast.Narrow[ast.Closure](node)
+		for _, use := range closure.Uses().All() {
+			if use.ByRef() {
+				return true
+			}
+		}
+		return keepsStatics(closure.Body().Node())
+	case node.Kind() == ast.KindArrowFunction, r.inspection.makesCallable(n):
+		return false
+	}
+	t := r.TypeOf(n)
+	return t.IsNil() || slices.ContainsFunc(slices.Collect(t.Atoms()), func(atom types.Type) bool { return !cannotHoldObject(atom) })
+}
+
+func keepsStatics(body ast.Node) (keeps bool) {
+	codex.WalkOwnCode(body, func(n ast.Node) bool {
+		keeps = keeps || n.Kind() == ast.KindStatic
+		return !keeps
+	})
+	return keeps
 }
 
 func (r *releasedValues) object(receiver types.Type, k codex.Class) {

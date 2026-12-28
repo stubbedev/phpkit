@@ -78,3 +78,33 @@ function heldInArrays(array $all, File $file): int
 
     return count($all);
 }
+
+function closureCalled(): int { $f = fn(): int => lone(1); return $f(); }
+
+function closureOverHeld(): int
+{
+    $held = new File('');
+    $f = function () use ($held): int { return $held === null ? 1 : 2; };
+
+    return $f();
+}
+
+function closureEither(bool $b): int { $f = null; if ($b) { $f = fn(): int => 1; } else { $f = lone(...); } return $f(1); }
+
+function closureKeeping(): void { $f = function (): void { static $kept; $kept = new File(''); }; $f(); }
+
+function closureReferring(): void { $x = 1; $f = function () use (&$x): void { $x = new File(''); }; $f(); }
+
+/** @param \Closure(): int $f */
+function closureGiven(\Closure $f): int { return 1; }
+
+/** @return \Closure(): bool */
+function closureMade(): \Closure { $held = new File(''); return fn(): bool => $held !== null; }
+
+function closureDropped(): void { $f = closureMade(); }
+
+function closureResult(): void { closureMade(); }
+
+function closureOfClosure(): int { $f = fn(): int => 1; $g = fn(): int => $f(); $h = $g; return $h(); }
+
+function lone(int $n): int { return $n; }

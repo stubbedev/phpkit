@@ -25,6 +25,33 @@ heldobjects.php:72:43 $file = null => implicitly calls Uses\Held\File::__destruc
 heldobjects.php:76:1 { => releases Uses\Held\File::__destruct, releases ?
 heldobjects.php:77:5 $all['file'] = [$file] => implicitly calls ?
 heldobjects.php:79:12 count($all) => calls count
+heldobjects.php:82:51 lone(1) => calls Uses\Held\lone
+heldobjects.php:82:67 $f() => calls 82 `fn(): int => lone(1)`
+heldobjects.php:85:1 { => releases Uses\Held\File::__destruct
+heldobjects.php:86:13 new File('') => calls Uses\Held\File::__construct, implicitly calls Uses\Held\File::__destruct
+heldobjects.php:87:39 { return $held === null ? 1 : 2; } => releases Uses\Held\File::__destruct
+heldobjects.php:89:12 $f() => calls 87 `function () use ($held): int { return $held === null ? 1 : 2; }`
+heldobjects.php:92:96 lone(...) => makes callable Uses\Held\lone
+heldobjects.php:92:116 $f(1) => calls Uses\Held\lone, calls 92 `fn(): int => 1`
+heldobjects.php:94:33 { $f = function (): void { static $kept; $kept = new File(''); }; $f(); } => releases ?
+heldobjects.php:94:58 { static $kept; $kept = new File(''); } => releases Uses\Held\File::__destruct, releases ?
+heldobjects.php:94:74 $kept = new File('') => implicitly calls ?
+heldobjects.php:94:82 new File('') => calls Uses\Held\File::__construct, implicitly calls Uses\Held\File::__destruct
+heldobjects.php:94:99 $f() => calls 94 `function (): void { static $kept; $kept = new File(''); }`
+heldobjects.php:96:35 { $x = 1; $f = function () use (&$x): void { $x = new File(''); }; $f(); } => releases Uses\Held\File::__destruct, releases ?
+heldobjects.php:96:78 { $x = new File(''); } => releases Uses\Held\File::__destruct
+heldobjects.php:96:80 $x = new File('') => implicitly calls Uses\Held\File::__destruct
+heldobjects.php:96:85 new File('') => calls Uses\Held\File::__construct, implicitly calls Uses\Held\File::__destruct
+heldobjects.php:96:102 $f() => calls 96 `function () use (&$x): void { $x = new File(''); }`
+heldobjects.php:99:41 { return 1; } => releases ?
+heldobjects.php:102:34 { $held = new File(''); return fn(): bool => $held !== null; } => releases Uses\Held\File::__destruct
+heldobjects.php:102:44 new File('') => calls Uses\Held\File::__construct, implicitly calls Uses\Held\File::__destruct
+heldobjects.php:104:33 { $f = closureMade(); } => releases ?
+heldobjects.php:104:40 closureMade() => calls Uses\Held\closureMade
+heldobjects.php:106:32 { closureMade(); } => releases ?
+heldobjects.php:106:34 closureMade() => calls Uses\Held\closureMade
+heldobjects.php:108:75 $f() => calls 108 `fn(): int => 1`
+heldobjects.php:108:97 $h() => calls 108 `fn(): int => $f()`
 included.php:1:1 <?php => releases Uses\Magic::__destruct
 included.php:3:9 new \Uses\Magic() => calls Uses\Magic::__construct, implicitly calls Uses\Magic::__destruct
 included.php:5:8 $made->real(1) => calls Uses\Magic::real
@@ -172,7 +199,6 @@ uses.php:273:5 array_map($thrice, $list) => calls array_map, makes callable 264 
 uses.php:274:5 (function () { return 1; })() => calls 274 `function () { return 1; }`
 uses.php:278:1 { => releases ?
 uses.php:281:5 $twice(2) => calls 279 `fn(int $x): int => $x * 2`, calls ?
-uses.php:285:1 { => releases ?
 uses.php:287:14 half(...) => makes callable Uses\half
 uses.php:289:14 double(...) => makes callable Uses\double
 uses.php:291:5 $f(1) => calls Uses\half, calls Uses\double

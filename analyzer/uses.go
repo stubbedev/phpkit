@@ -43,12 +43,15 @@ const (
 
 	// offsetCall is what an offset of an object was typed by, includedWrites a variable that
 	// included code may write, or any without a name, includedRuns tells that it may run other
-	// code and includedObjects that it may leave an object in a variable. bodyThrows is what leaves a body and the others how much of that is known.
+	// code and includedObjects that it may leave an object in a variable. releasedClosures is
+	// a variable of the body it is from that is a closure when it is let go. bodyThrows is
+	// what leaves a body and the others how much of that is known.
 	// Uses gives none of them.
 	offsetCall
 	includedWrites
 	includedRuns
 	includedObjects
+	releasedClosures
 	bodyThrows
 	bodyThrowsOpen
 	bodyThrowsStated
@@ -178,6 +181,10 @@ func (r Result) Uses(n ast.NodeID) []Use {
 	}
 	for _, c := range found {
 		switch {
+		case c.kind == releasedClosures:
+			if !r.closuresHeld(c.from, r.inspection.arena.TextAt(c.name)) {
+				add(Use{Kind: UseRelease})
+			}
 		case c.kind >= useKinds:
 		case c.from == 0:
 			add(Use{Kind: c.kind, Class: r.inspection.arena.TextAt(c.class), Name: r.inspection.arena.TextAt(c.name)})

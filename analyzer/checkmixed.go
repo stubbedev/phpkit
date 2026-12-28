@@ -122,6 +122,8 @@ func isCallable(t types.Type) bool { return t.Kind() == types.KindCallable }
 
 func isClosure(t types.Type) bool { return isCallable(t) && t.Form() == types.Closure }
 
+func isNoClosure(t types.Type) bool { return !isClosure(t) }
+
 func (a *Analyzer) lambdaHead(lambda ast.Expr) lambdaHead {
 	place := a.closurePlace
 	a.closurePlace = lambdaPlace{}

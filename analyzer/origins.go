@@ -111,7 +111,7 @@ func (o *originSearch) variable(v ast.Variable) {
 		o.found = append(o.found, v.ID())
 		return
 	}
-	owners := o.owners(v)
+	owners := o.owners(v.Node())
 	for i, owner := range slices.Backward(owners) {
 		f := o.flow(owner)
 		var assigned []ast.NodeID
@@ -136,11 +136,11 @@ func (o *originSearch) variable(v ast.Variable) {
 
 // owners gives the bodies of code around a node that have variables of their own, outermost
 // first. What a closure captures belongs to the code around it.
-func (o *originSearch) owners(of ast.Variable) []ast.Node {
+func (o *originSearch) owners(of ast.Node) []ast.Node {
 	at := of.Span()
 	owners := []ast.Node{o.r.inspection.tree.Program().Node()}
 	ast.Walk(owners[0], func(n ast.Node) bool {
-		if span := n.Span(); at.Start < span.Start || at.End > span.End {
+		if span := n.Span(); n.ID() == of.ID() || at.Start < span.Start || at.End > span.End {
 			return false
 		}
 		switch n.Kind() {
