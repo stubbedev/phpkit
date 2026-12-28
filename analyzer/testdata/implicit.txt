@@ -1,3 +1,6 @@
+absentclassnames.php:9:14 redundant-condition $leaf instanceof Leaf is always true
+absentclassnames.php:12:16 invalid-argument argument $i of Implicit\Absentclassnames\takes expects int, class-string<Implicit\Absentclassnames\Node> given
+absentclassnames.php:14:16 invalid-argument argument $i of Implicit\Absentclassnames\takes expects int, mixed given
 absentkeys.php:4:1 missing-iterable-value-type Absentkeys\wr has parameter $ms with no value type in iterable type array
 absentkeys.php:5:19 mixed-array-access offset 'b' accessed on mixed
 absentkeys.php:5:19 absent-coalesced-offset $y[$k]['b'] on the left side of ?? is never set
