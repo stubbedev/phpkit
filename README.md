@@ -812,7 +812,11 @@ for _, issue := range a.File(analyzer.Input{Tree: tree, Src: src, Names: resolve
   inherited `@param` or closure usage; for a property fetch or a function,
   method or static call, the fetched or returned type is exactly the native
   declaration of every property or callee it resolves to, with nothing from a
-  docblock, an extension or flow narrowing.
+  docblock, an extension or flow narrowing;
+  `Refused(argument)` says whether the value of an argument makes its call fail:
+  each way through the callee ends in an error for it, although the parameter
+  declares no type, as in `useIt(3)` for `function useIt($x) { $x->foo(); }`.
+  No issue tells of that.
   `NativeTypeOf(node)` gives the type PHPStan's `Scope::getNativeType` gives:
   what the node's type would be with every PHPDoc ignored, `mixed` when native
   declarations say nothing.

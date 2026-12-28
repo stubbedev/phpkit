@@ -180,6 +180,7 @@ func (a *Analyzer) settle(e ast.Expr, s *scope) types.Type {
 			a.release(left)
 		}
 	}
+	a.refusesIn(e, s)
 	a.throwsAt(e, mark, s)
 	a.implicitCalls(e, mark, s)
 	a.opensByProperty(e)

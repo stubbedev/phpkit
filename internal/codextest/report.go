@@ -22,6 +22,7 @@ const (
 	lineUse       = "%s %s"
 	linePlaced    = "%d `%s`"
 	lineText      = "%s %q"
+	refused       = "refused"
 	lineDeclarer  = "%s of %s"
 	useUnknown    = "?"
 	calleeSep     = ", "
@@ -170,6 +171,16 @@ func UnreachedReport(a *analyzer.Analyzer, files []File, label func(File) string
 			return []string{reach.String()}
 		}
 		return nil
+	})
+}
+
+// RefusedReport lists the arguments that make their call fail.
+func RefusedReport(a *analyzer.Analyzer, files []File, label func(File) string) string {
+	return nodeReport(a, files, label, func(_ File, result analyzer.Result, n ast.Node) []string {
+		if !result.Refused(n.ID()) {
+			return nil
+		}
+		return []string{refused}
 	})
 }
 

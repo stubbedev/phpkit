@@ -18,6 +18,7 @@ func (a *Analyzer) argumentsWritten(d declared, args []argument, s *scope) {
 	a.argumentsTyped(d, args, s)
 	a.aliasedByCallee(d, args)
 	a.argumentsLeft(d, args)
+	a.argumentsRefused(d, args, s)
 	a.thrownWithin(d, args, s)
 	a.valuesRefused(d, args, s)
 	a.nullBytesRefused(d, args, s)

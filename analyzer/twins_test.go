@@ -20,7 +20,7 @@ const (
 	twinsKnown     = "Twins\\Sixth"
 	twinsMagic     = "magicLabel"
 	twinsHinted    = "hinted"
-	lineTwinNode   = "%d %s ~ %s %t %t %v %s %v %v"
+	lineTwinNode   = "%d %s ~ %s %t %t %t %v %s %v %v"
 	lineTwinIssue  = "%v %s %s"
 	errTwinsDiffer = "%s: sharing gives\n%s\nand analysing each twin\n%s"
 	errNoneShared  = "sharing made %d types and analysing each twin %d"
@@ -50,7 +50,7 @@ func twinLines(r analyzer.Result, tree *ast.File) []string {
 		n := ast.NodeID(id)
 		vars, _ := r.Variables(n)
 		paths, _ := r.Paths(n)
-		lines = append(lines, fmt.Sprintf(lineTwinNode, id, r.TypeOf(n), r.NativeTypeOf(n), r.Enforced(n), r.OffsetExists(n), r.Uses(n), fmt.Sprint(r.Throws(n)), vars, paths))
+		lines = append(lines, fmt.Sprintf(lineTwinNode, id, r.TypeOf(n), r.NativeTypeOf(n), r.Enforced(n), r.OffsetExists(n), r.Refused(n), r.Uses(n), fmt.Sprint(r.Throws(n)), vars, paths))
 	}
 	for _, i := range r.Issues() {
 		lines = append(lines, fmt.Sprintf(lineTwinIssue, i.Span, i.Code, i.Message()))

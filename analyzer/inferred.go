@@ -176,13 +176,13 @@ func inferredKeyOf(d declared) inferredKey {
 		return inferredKey{included: d.included}
 	}
 	if d.kind == FunctionCall {
-		return inferredKey{member: d.member, left: d.left}
+		return inferredKey{member: d.member, left: d.left, refused: d.refused}
 	}
 	declaring := d.look.Declaring()
 	if d.received || declaring.Kind() == symbols.Trait {
-		return inferredKey{class: d.class.Name(), member: d.member, received: d.received, left: d.left}
+		return inferredKey{class: d.class.Name(), member: d.member, received: d.received, left: d.left, refused: d.refused}
 	}
-	return inferredKey{class: declaring.Name(), member: d.member, left: d.left}
+	return inferredKey{class: declaring.Name(), member: d.member, left: d.left, refused: d.refused}
 }
 
 func (a *Analyzer) inferenceOf(d declared) *inference {
@@ -291,6 +291,9 @@ func (a *Analyzer) returnedFrom(d declared) (valued, bool) {
 	a.inferred.declared, a.inferred.strict = a.inferred.declared[:0], false
 	if d.left != (leftParam{}) {
 		return a.leftFrom(f, body, d.left, s)
+	}
+	if d.refused != (refusedParam{}) {
+		return a.refusalOf(f, body, d.refused, s)
 	}
 	if a.inferred.reader == nil {
 		for _, p := range a.declaredParams(d) {

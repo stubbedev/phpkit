@@ -228,7 +228,11 @@ func (in *recorder) finishNodes() {
 		if n.native != n.typ {
 			in.natives = append(in.natives, nativeType{node: ast.NodeID(i), typ: n.native})
 		}
-		if fact := n.fact &^ passingFacts; fact != 0 {
+		fact := n.fact &^ passingFacts
+		if fact&factRefused == 0 {
+			fact &^= factTaken
+		}
+		if fact != 0 {
 			in.facts = append(in.facts, factedNode{node: ast.NodeID(i), fact: fact})
 		}
 	}
@@ -378,7 +382,7 @@ func (in *recorder) addCallee(r resolution, first uint32) {
 	in.callees = append(in.callees, added)
 }
 
-type nodeFact uint8
+type nodeFact uint16
 
 const (
 	factOffsetExists nodeFact = 1 << iota
@@ -391,6 +395,10 @@ const (
 	factReferred
 	// factReferenceKept is of one whose reference may outlive the call.
 	factReferenceKept
+	// factRefused is of an argument for which each way through the callee fails, and factTaken
+	// of any other.
+	factRefused
+	factTaken
 	passingFacts = factEvaluated | factModified
 )
 
@@ -434,10 +442,15 @@ func (in *recorder) expr(e ast.Expr, t valued) {
 func (a *Analyzer) noteFact(e ast.Expr, yes, no nodeFact, holds bool) {
 	if a.quiet == 0 {
 		a.rec.entered(e.ID())
-	} else if a.rec.nodes[e.ID()].fact&factEvaluated != 0 {
-		return
 	}
-	a.rec.note(e.ID(), yes, no, holds)
+	a.notePassed(e, yes, no, holds)
+}
+
+// notePassed notes a fact of an argument, which is not evaluated where it is only written to.
+func (a *Analyzer) notePassed(e ast.Expr, yes, no nodeFact, holds bool) {
+	if a.quiet == 0 || a.rec.nodes[e.ID()].fact&factEvaluated == 0 {
+		a.rec.note(e.ID(), yes, no, holds)
+	}
 }
 
 func (in *recorder) note(n ast.NodeID, yes, no nodeFact, holds bool) {
@@ -469,6 +482,14 @@ func (r Result) OffsetExists(n ast.NodeID) bool {
 // Enforced tells whether PHP itself makes sure of the type of an expression, so that no
 // docblock can be wrong about it.
 func (r Result) Enforced(n ast.NodeID) bool { return r.holds(n, factEnforced, factDocumented) }
+
+// Refused tells whether the value of an argument makes its call fail: each way through the
+// callee ends in an error for it, although the parameter declares no type. It is false where
+// that is not certain, also because the callee is not known exactly, and without
+// FeatureInferUndeclared.
+func (r Result) Refused(argument ast.NodeID) bool {
+	return r.holds(argument, factRefused, factTaken)
+}
 
 func (in *recorder) stmt(st ast.Stmt, s *scope) {
 	var vars, paths entryRange
