@@ -707,6 +707,30 @@ keptinitself.php:34:5 missing-return-type Undeclared\KeptInItself\Nested::read h
 keptinitself.php:41:1 missing-return-type Undeclared\KeptInItself\usesNested has no return type
 keptinitself.php:44:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
 keptinitself.php:50:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
+keystested.php:7 $list = [1, 2] => array{1, 2}
+keystested.php:8 $test = function () use (&$list) {
+        if (empty($list[$missing])) {
+            return false;
+        }
+
+        return true;
+    } => Closure(): bool
+keystested.php:15 $empty = $test() => bool
+keystested.php:22 $list = [1, 2] => array{1, 2}
+keystested.php:27 $key = $at => 0|1
+keystested.php:23 $test = function () use ($at, &$list) {
+        if (empty($list[$at])) {
+            return $at;
+        }
+        $key = $at;
+
+        return $key;
+    } => Closure(): int
+keystested.php:31 $tested = $test() => int
+keystested.php:5:1 missing-return-type Undeclared\KeysTested\byNothing has no return type
+keystested.php:9:25 undefined-variable variable $missing is not defined
+keystested.php:9:25 possibly-invalid-array-offset array key $missing might have the invalid type mixed
+keystested.php:20:1 missing-return-type Undeclared\KeysTested\byParameter has no return type
 leftinarguments.php:15 $value = 'new' => 'new'
 leftinarguments.php:21 $value = 'new' => 'new'
 leftinarguments.php:27 $value = 1.5 => 1.5

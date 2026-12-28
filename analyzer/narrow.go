@@ -2373,7 +2373,9 @@ func (a *Analyzer) narrowOffset(d ast.ArrayDimFetch, offset types.Type, s *scope
 	case a.allOf(keys, literalKey):
 		a.refine(d.Dim(), s, refinement{to: a.castToKeys(keys), exact: true})
 		if v, ok := ast.As[ast.Variable](d.Dim()); ok {
-			s.vars.edit(s.find(ast.VariableName(a.src.Text, v))).implied()
+			if at := s.find(ast.VariableName(a.src.Text, v)); at >= 0 {
+				s.vars.edit(at).implied()
+			}
 		}
 	case isUnknown(offset):
 		a.refine(d.Dim(), s, refinement{removed: ar.Union(ar.MixedArray(types.MaybeEmpty), ar.Object(), ar.Resource(types.AnyResource))})
