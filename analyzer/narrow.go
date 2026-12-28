@@ -940,10 +940,13 @@ func (a *Analyzer) narrowBinary(b ast.Binary, s *scope, truthy bool) {
 		a.definesCompared(b.Right(), b.Left(), s)
 		a.equalOffset(b.Left(), b.Right(), s)
 		a.equalOffset(b.Right(), b.Left(), s)
+		positive := (b.Op() == token.IsEqual) == truthy
+		if positive {
+			a.countsEqual(b, s)
+		}
 		if a.narrowCount(b, s, truthy) {
 			return
 		}
-		positive := (b.Op() == token.IsEqual) == truthy
 		a.looselyReached(b, s, positive)
 		if !a.comparedResult(b.Left(), b.Right(), s, positive) && !a.comparedResult(b.Right(), b.Left(), s, positive) &&
 			!a.narrowEquality(b.Left(), b.Right(), s, positive) {
@@ -973,10 +976,14 @@ func (a *Analyzer) narrowBinary(b ast.Binary, s *scope, truthy bool) {
 	default:
 		return
 	}
+	positive := (b.Op() == token.IsIdentical) == truthy
+	if positive {
+		a.countsEqual(b, s)
+	}
 	if a.narrowCount(b, s, truthy) {
 		return
 	}
-	a.narrowIdentity(b.Left(), b.Right(), s, (b.Op() == token.IsIdentical) == truthy)
+	a.narrowIdentity(b.Left(), b.Right(), s, positive)
 }
 
 func (a *Analyzer) narrowEquality(target, other ast.Expr, s *scope, positive bool) bool {

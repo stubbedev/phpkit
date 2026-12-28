@@ -52,10 +52,27 @@ func (a *Analyzer) appendMargins(margins []indexMargin, e ast.Expr, s *scope) []
 		}
 	case ast.KindCall:
 		if of, ok := a.measured(e, s); ok {
-			return append(margins, indexMargin{array: of, by: atCount})
+			return a.appendMarginsOf(append(margins, indexMargin{array: of, by: atCount}), of, s)
 		}
+		return a.appendLeastMargins(margins, e, s)
 	case ast.KindBinary:
 		return a.appendSumMargins(margins, ast.Narrow[ast.Binary](e), s)
+	}
+	return margins
+}
+
+// appendLeastMargins lists the arrays of all numbers that min() chooses from.
+func (a *Analyzer) appendLeastMargins(margins []indexMargin, call ast.Expr, s *scope) []indexMargin {
+	name, args, ok := a.calledFunction(call)
+	if !ok || name != functionMin || args.Args().Len() < 2 {
+		return margins
+	}
+	from := len(margins)
+	for _, arg := range args.Args().All() {
+		if arg.Unpack() || !pure(arg.Value()) || !a.allOf(a.typeHeld(arg.Value(), s), isInt) {
+			return margins[:from]
+		}
+		margins = a.appendMargins(margins, arg.Value(), s)
 	}
 	return margins
 }
@@ -164,11 +181,18 @@ func (a *Analyzer) marginOf(array, index string, s *scope) (int64, bool) {
 }
 
 // marginsLeft gives the margins that a write to an item of an array leaves as they are: how far
-// others stay below its count.
+// others stay below its count, and where that stays the same, how far it is below other counts.
 func (a *Analyzer) marginsLeft(w dimWrite, s *scope) []variable {
 	var margins []variable
 	s.vars.readBy(w.container, &keptItems{container: w.container}, func(_ int, v *variable) {
-		if array, _, ok := strings.Cut(v.name, withinDim); ok && array == w.container {
+		array, index, ok := strings.Cut(v.name, withinDim)
+		if !ok {
+			return
+		}
+		index = strings.TrimPrefix(strings.TrimSuffix(index, dimClose), token.TextVariablePrefix)
+		below := array == w.container && index != token.TextNone
+		own := array == w.container && index == token.TextNone || index == w.container
+		if below || own && w.count == countStays {
 			margins = append(margins, *v)
 		}
 	})
@@ -242,6 +266,21 @@ func (a *Analyzer) indexesBelow(b ast.Binary, s *scope, truthy bool) {
 	if op == token.LessThan {
 		below = 1
 	}
+	a.staysBelow(index, limit, below, s)
+}
+
+// countsEqual learns from two numbers that are the same how far each stays below the counts
+// that the other does.
+func (a *Analyzer) countsEqual(b ast.Binary, s *scope) {
+	if a.provesIndexes() {
+		a.staysBelow(b.Left(), b.Right(), 0, s)
+		a.staysBelow(b.Right(), b.Left(), 0, s)
+	}
+}
+
+// staysBelow remembers that a variable, or the count of one, is less than a limit by some
+// number, or as much where that is 0.
+func (a *Analyzer) staysBelow(index, limit ast.Expr, below int64, s *scope) {
 	if sum, ok := ast.As[ast.Binary](index); ok {
 		of, least, _, moves := a.movedBy(sum, s)
 		if !moves {
@@ -252,11 +291,10 @@ func (a *Analyzer) indexesBelow(b ast.Binary, s *scope, truthy bool) {
 	if operand, _, steps := stepped(index); steps && index.Kind() == ast.KindUnary {
 		index = operand
 	}
-	v, ok := ast.As[ast.Variable](assigned(index))
-	if !ok || !a.allOf(a.quietly(v.Expr(), s).typ, isInt) {
+	name, ok := a.boundedName(assigned(index), s)
+	if !ok {
 		return
 	}
-	name := ast.VariableName(a.src.Text, v)
 	if as, ok := ast.As[ast.Assign](limit); ok && a.pathKey(as.Target()) == name {
 		return
 	}
@@ -266,6 +304,15 @@ func (a *Analyzer) indexesBelow(b ast.Binary, s *scope, truthy bool) {
 		margins[i].by += below
 	}
 	a.keepsWithin(name, margins, s)
+}
+
+// boundedName gives the variable that holds an index, or the one that is counted.
+func (a *Analyzer) boundedName(index ast.Expr, s *scope) (string, bool) {
+	if v, ok := ast.As[ast.Variable](index); ok {
+		return ast.VariableName(a.src.Text, v), a.allOf(a.quietly(index, s).typ, isInt)
+	}
+	of, ok := a.measured(index, s)
+	return of, ok && variableOf(of) == of
 }
 
 // provesIndex tells whether an index that is looked up is one that a list or a string has.

@@ -566,6 +566,13 @@ emptyreferences.php:40:1 missing-return-statement Proof\EmptyReferences\typed ca
 emptyreferences.php:45:5 missing-return-type Proof\EmptyReferences\Refs::nothing has no return type
 emptyreferences.php:48:13 refused-by-php Proof\EmptyReferences\Refs::nothing returns by reference, and PHP warns here because no variable is returned
 emptyreferences.php:55:1 refused-by-php function returns by reference, and PHP warns here because no variable is returned
+equalcounts.php:19:16 possible-integer-overflow int + int can leave the integer range and become a float
+equalcounts.php:49:9 missing-throws-docblock EqualCounts\counted can throw LogicException, which it does not declare
+equalcounts.php:98:18 unproven-offset nothing shows that the offset int<0, max> exists on list<int>
+equalcounts.php:114:15 unproven-offset nothing shows that the offset int<0, max> exists on list<int>
+equalcounts.php:147:15 unproven-offset nothing shows that the offset int<0, max> exists on list<int>
+equalcounts.php:164:15 unproven-offset nothing shows that the offset int<0, max> exists on list<int>
+equalcounts.php:176:9 possible-integer-overflow int<0, max> + 0|1 can leave the integer range and become a float
 excludedthrows.php:9:10 redundant-condition is_int($x) is always true
 excludedthrows.php:17:10 redundant-condition is_int($x) is always true
 excludedthrows.php:23:50 non-nullable-coalesce $x on the left side of ?? is always set and never null
