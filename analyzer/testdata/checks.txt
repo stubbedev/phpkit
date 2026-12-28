@@ -1058,6 +1058,8 @@ lastkeys.php:29:1 missing-iterable-value-type LastKeys\perhaps return type with 
 lastkeys.php:35:5 invalid-offset-write offset [] cannot be written to array{}|array{9223372036854775807: 'a'}
 lastkeys.php:40:1 missing-iterable-value-type LastKeys\replaced return type with no value type in iterable type array
 lastkeys.php:50:1 missing-iterable-value-type LastKeys\unknown return type with no value type in iterable type array
+lastkeys.php:57:1 missing-iterable-value-type LastKeys\caught return type with no value type in iterable type array
+lastkeys.php:61:9 invalid-offset-write offset [] cannot be written to array{9223372036854775807: 'a'}
 lateclass.php:38:17 redundant-condition static::class === Child::class is always true
 lateclass.php:41:17 impossible-condition static::class === Other::class is always false
 lateclass.php:44:17 impossible-condition static::class !== Child::class is always false

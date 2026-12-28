@@ -1940,6 +1940,7 @@ func (a *Analyzer) arrayOf(arr ast.Array, s *scope, valueOf func(ast.Expr) types
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	keys := autoKeys{resumes: a.cb.Version() >= token.PHP83, renumbers: a.renumbers()}
 	shaped, implicit, filled, items := true, true, false, 0
+	last := types.Type{}
 	indexed, keyed := true, len(a.keySpans)
 	defer func() { a.keySpans = a.keySpans[:keyed] }()
 	a.typeBuf = slices.Grow(a.typeBuf, arr.Items().Len()*(arrayEntry+1))
@@ -1996,6 +1997,9 @@ func (a *Analyzer) arrayOf(arr ast.Array, s *scope, valueOf func(ast.Expr) types
 				at = ast.Span{}
 			}
 			a.keySpans = append(a.keySpans, at)
+			if !last.IsNil() {
+				a.appendedTo(last, item.Span())
+			}
 			a.appendItem(value, false, mark, &keys)
 			items++
 			continue
@@ -2009,6 +2013,9 @@ func (a *Analyzer) arrayOf(arr ast.Array, s *scope, valueOf func(ast.Expr) types
 		a.noteKey(item.Key(), key)
 		indexed = indexed && a.allOf(key, literalKey)
 		a.keySpans = append(a.keySpans, item.Span())
+		if a.anyOf(key, isLastKey) {
+			last = ar.Array(key, value, types.NonEmptySize)
+		}
 		if key.Kind() == types.KindIntLit {
 			keys.taken(key.IntValue())
 			if key.IntValue() == callableTarget {

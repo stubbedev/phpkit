@@ -56,6 +56,9 @@ func (a *Analyzer) writtenKey(container, key types.Type, d ast.ArrayDimFetch, s 
 
 func (a *Analyzer) checkOffsetWrite(d ast.ArrayDimFetch, container, key, value types.Type, s *scope) {
 	a.writtenKey(container, key, d, s)
+	if d.Dim().IsNil() {
+		a.appendedTo(container, d.Span())
+	}
 	if !d.Dim().IsNil() && (!isUnknown(key) || !a.capturedByRef(d.Expr())) && !a.reportedWithin(d.Span(), arrayKeyCodes, d.Dim().Span()) {
 		a.arrayKey(container, key, d.Dim())
 		a.provenKey(key, d.Dim().Span())
@@ -317,6 +320,39 @@ func (a *Analyzer) checkWrittenKey(d ast.ArrayDimFetch, container, key types.Typ
 	a.report(typed(InvalidOffsetWrite, d.Span(), name, container))
 }
 
+// appendedTo notes the Error that PHP throws for an item without a key where the array may
+// have the largest one. It is left to the report on the write where the array surely has it.
+func (a *Analyzer) appendedTo(array types.Type, at ast.Span) {
+	if array.IsNil() || !a.anyOf(array, a.mayBeCountedOut) {
+		return
+	}
+	a.throwingEffect()
+	thrown := a.arena.Named(token.TextError, types.Exact)
+	a.noteThrow(thrown, thrownImplicitly, at)
+	if a.anyOf(array, countedOut) {
+		a.noteLeaving(thrown)
+		return
+	}
+	a.provenCaught(thrown, at)
+}
+
+func (a *Analyzer) mayBeCountedOut(array types.Type) bool {
+	if !isArray(array) || array.IsList() {
+		return false
+	}
+	for item := range array.Elems() {
+		if isLastKey(item.Key()) {
+			return true
+		}
+	}
+	key := array.Key()
+	return !key.IsNil() && a.anyOf(key, isLastKey)
+}
+
+func isLastKey(key types.Type) bool {
+	return key.Kind() == types.KindIntLit && key.IntValue() == math.MaxInt64
+}
+
 // countedOut tells whether an array has the largest key there is, after which PHP has none
 // for an item that is appended and throws an Error.
 func countedOut(array types.Type) bool {
@@ -324,7 +360,7 @@ func countedOut(array types.Type) bool {
 		return false
 	}
 	for item := range array.Elems() {
-		if key, ok := intKey(item); ok && key == math.MaxInt64 && !item.Optional() {
+		if isLastKey(item.Key()) && !item.Optional() {
 			return true
 		}
 	}

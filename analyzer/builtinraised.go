@@ -418,9 +418,14 @@ func (a *Analyzer) eachRaised(by subject, c thrownCall, visit func(types.Type)) 
 	if raised, ok := raisedBy(by); ok && !c.passes(raised.safe) {
 		visit(c.class(raised.class))
 	}
-	if by == (subject{name: functionPack}) {
+	switch by {
+	case subject{name: functionPack}:
 		if raised := packThrows(c); !raised.IsNil() {
 			visit(raised)
+		}
+	case subject{name: functionArrayPush}:
+		if len(c.args) > 0 && (c.args[firstArg].unpack || a.anyOf(c.args[firstArg].typ, a.mayBeCountedOut)) {
+			visit(c.class(token.TextError))
 		}
 	}
 	if raised := a.raisedByValue(by, c); !raised.IsNil() {

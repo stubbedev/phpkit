@@ -53,3 +53,21 @@ function unknown(array $list): array
 
     return $list;
 }
+
+function caught(): array
+{
+    $list = [9223372036854775807 => 'a'];
+    try {
+        $list[] = 'b';
+    } catch (\Error) {
+        return [];
+    }
+
+    return $list;
+}
+
+function idleWithTheConstant(): void
+{
+    $list = [PHP_INT_MAX => 'a'];
+    $list[] = 'b';
+}
