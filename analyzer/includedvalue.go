@@ -54,12 +54,21 @@ func (a *Analyzer) valueOfInclude(f includedFile, kind token.Kind) types.Type {
 	return value.typ
 }
 
-// variableOfInclude gives what a variable surely holds after an include of the file.
-func (a *Analyzer) variableOfInclude(f includedFile, name string, kind token.Kind) valued {
-	if !includesAgain(kind) {
+// variableOfInclude gives what a variable holds after an include of the file. Including a file
+// only once leaves it as it was from the second time on, which nobody is told of where it was
+// not set.
+func (a *Analyzer) variableOfInclude(f includedFile, name string, kind token.Kind, s *scope) valued {
+	left := f.at(a.arena.StringLit(name))
+	if left.typ.IsNil() || includesAgain(kind) {
+		return left
+	}
+	if a.strict&StrictCallees != 0 {
 		return valued{}
 	}
-	return f.at(a.arena.StringLit(name))
+	if held, ok := s.get(name); ok {
+		return held.with(left, a.unionOf).doubting(true)
+	}
+	return left
 }
 
 // includesAgain tells whether a file runs that was included before.
@@ -94,7 +103,7 @@ func (a *Analyzer) leftByFile() (valued, bool) {
 		a.collectAliased(&aliased, st.Node())
 	}
 	for _, name := range exit.names() {
-		if held, ok := exit.get(name); ok && !held.maybe && !held.doubted && !held.typ.IsNil() && !aliased.has(name) {
+		if held, ok := exit.get(name); ok && !held.maybe && !held.typ.IsNil() && !aliased.has(name) {
 			items = append(items, a.arena.ShapeItem(a.arena.StringLit(name), held.typ, false))
 		}
 	}

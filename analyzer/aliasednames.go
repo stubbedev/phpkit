@@ -78,6 +78,24 @@ func (a *Analyzer) aliasedUses(into *aliasedNames, uses ast.Nodes[ast.ClosureUse
 	}
 }
 
+// aliasedByInclude notes the variables that an included file may have references to: those it
+// names, but for what it is known to leave in variables that nothing refers to.
+func (a *Analyzer) aliasedByInclude(into *aliasedNames, include ast.Node) {
+	does, known := a.cb.Included(a, a.file.Path(), include.Span())
+	if !known {
+		into.every = true
+		return
+	}
+	read := a.readIncluded(does.File)
+	for _, names := range does.Names {
+		for _, name := range names {
+			if read.at(a.arena.StringLit(name)).typ.IsNil() {
+				into.add(name)
+			}
+		}
+	}
+}
+
 // collectAliased notes the variables that code has references to.
 func (a *Analyzer) collectAliased(into *aliasedNames, code ast.Node) {
 	into.known = true
@@ -94,7 +112,9 @@ func (a *Analyzer) collectAliased(into *aliasedNames, code ast.Node) {
 			if a.writesByName(ast.Narrow[ast.Call](n)) {
 				into.every = true
 			}
-		case ast.KindInclude, ast.KindEval:
+		case ast.KindInclude:
+			a.aliasedByInclude(into, n)
+		case ast.KindEval:
 			into.every = true
 		case ast.KindAssign:
 			if as := ast.Narrow[ast.Assign](n); as.ByRef() {

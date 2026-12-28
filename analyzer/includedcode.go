@@ -28,7 +28,7 @@ func (a *Analyzer) included(e ast.Include, s *scope) types.Type {
 	}
 	leave := func(use codex.NameUse, unknown func(name string)) {
 		for _, name := range does.Names[use] {
-			if left := a.variableOfInclude(read, name, e.Token()); !left.typ.IsNil() {
+			if left := a.variableOfInclude(read, name, e.Token(), s); !left.typ.IsNil() {
 				a.includedLeft(name, left, s)
 			} else {
 				unknown(name)
