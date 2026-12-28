@@ -2461,12 +2461,16 @@ func (a *Analyzer) call(c ast.Call, s *scope) types.Type {
 			return a.calledByName(callable, args, c.Span())
 		}
 		lambda := a.lambdaCalled(c.Callee(), s)
+		follows := a.standInCalled(c.Callee(), s)
 		a.namedRan(callable, args, c.Span(), s)
 		a.outsideCalled(callable, s)
 		a.callableWritten(c.Callee(), callable, s)
 		a.referencesLent(declared{}, args, s)
 		result := a.callValue(callable, args, c.Span(), subject{value: callable})
 		a.literalsLeft(lambda, s)
+		if isUnknown(result) && !follows.IsNil() {
+			return follows
+		}
 		return result
 	}
 	fn, name, ok := a.function(fetch.Name())

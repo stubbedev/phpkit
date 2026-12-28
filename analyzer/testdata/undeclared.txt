@@ -248,6 +248,60 @@ cachedreturns.php:9:31 mixed-conversion (string) cannot convert mixed
 cachedreturns.php:10:32 mixed-conversion (string) cannot convert mixed
 cachedreturns.php:11:36 mixed-conversion (string) cannot convert mixed
 cachedreturns.php:28:19 impossible-isset $cache[$word] in isset() is never set
+callbacks.php:11 $this->running = true => true
+callbacks.php:15 $this->running = false => false
+callbacks.php:27 $made = [] => array{}
+callbacks.php:28 $made[] = $callback() => mixed
+callbacks.php:45 $callback = fn () => 2.5 => pure-Closure(): 2.5
+callbacks.php:52 $other = &$callback => mixed
+callbacks.php:53 $other = fn () => 2.5 => pure-Closure(): 2.5
+callbacks.php:67 $callback = fn () => 2.5 => pure-Closure(): 2.5
+callbacks.php:77 $int = ran(fn () => 1) => int
+callbacks.php:78 $given = ran(fn ($x) => $x) => mixed
+callbacks.php:79 $declared = ran(static function () use ($some): ?int { return $some; }) => int|null
+callbacks.php:80 $named = ran('sqrt') => mixed
+callbacks.php:81 $items = gathered(fn () => 1.5) => array{float}
+callbacks.php:82 $passedOn = through(fn () => [1, 'a']) => array{int, literal-string&lowercase-string&non-falsy-string}
+callbacks.php:83 $chosen = either(fn () => 1) => __benevolent<int|(pure-Closure(): 1)>
+callbacks.php:84 $left = either() => mixed
+callbacks.php:85 $nothing = (new Scope())->run(function () { }) => null
+callbacks.php:86 $scoped = (new Scope())->run(fn () => new Scope()) => Undeclared\Callbacks\Scope
+callbacks.php:87 $yields = ran(function () { yield 1; }) => Generator<int, int, mixed, void>
+callbacks.php:88 $replaced = replaced(fn () => 1) => float
+callbacks.php:89 $referred = referred(fn () => 1) => float
+callbacks.php:90 $exchanged = exchanged(fn () => 1) => mixed
+callbacks.php:91 $unpacked = unpacked(...[fn () => 1, 'a']) => mixed
+callbacks.php:92 $counts = 0 => 0
+callbacks.php:93 $counted = ran(function () use (&$counts) { return ++$counts; }) => int<1, max>
+callbacks.php:7:13 missing-property-type property Undeclared\Callbacks\Scope::$running has no type
+callbacks.php:9:5 missing-parameter-type Undeclared\Callbacks\Scope::run has parameter $operation with no type
+callbacks.php:9:5 missing-return-type Undeclared\Callbacks\Scope::run has no return type
+callbacks.php:7:13 unread-property private property Undeclared\Callbacks\Scope::$running is never read
+callbacks.php:13:20 possibly-invalid-function-call invoking mixed, which might not be callable
+callbacks.php:20:1 missing-parameter-type Undeclared\Callbacks\ran has parameter $callback with no type
+callbacks.php:20:1 missing-return-type Undeclared\Callbacks\ran has no return type
+callbacks.php:22:12 possibly-invalid-function-call invoking mixed, which might not be callable
+callbacks.php:25:1 missing-parameter-type Undeclared\Callbacks\gathered has parameter $callback with no type
+callbacks.php:25:1 missing-return-type Undeclared\Callbacks\gathered has no return type
+callbacks.php:28:15 possibly-invalid-function-call invoking mixed, which might not be callable
+callbacks.php:33:1 missing-parameter-type Undeclared\Callbacks\through has parameter $callback with no type
+callbacks.php:33:1 missing-return-type Undeclared\Callbacks\through has no return type
+callbacks.php:38:1 missing-parameter-type Undeclared\Callbacks\either has parameter $callback with no type
+callbacks.php:38:1 missing-return-type Undeclared\Callbacks\either has no return type
+callbacks.php:43:1 missing-parameter-type Undeclared\Callbacks\replaced has parameter $callback with no type
+callbacks.php:43:1 missing-return-type Undeclared\Callbacks\replaced has no return type
+callbacks.php:50:1 missing-parameter-type Undeclared\Callbacks\referred has parameter $callback with no type
+callbacks.php:50:1 missing-return-type Undeclared\Callbacks\referred has no return type
+callbacks.php:58:1 missing-parameter-type Undeclared\Callbacks\exchanged has parameter $callback with no type
+callbacks.php:58:1 missing-return-type Undeclared\Callbacks\exchanged has no return type
+callbacks.php:62:12 possibly-invalid-function-call invoking mixed, which might not be callable
+callbacks.php:65:1 missing-parameter-type Undeclared\Callbacks\exchange has parameter $callback with no type
+callbacks.php:70:1 missing-parameter-type Undeclared\Callbacks\unpacked has parameter $callback with no type
+callbacks.php:70:1 missing-parameter-type Undeclared\Callbacks\unpacked has parameter $other with no type
+callbacks.php:70:1 missing-return-type Undeclared\Callbacks\unpacked has no return type
+callbacks.php:72:12 possibly-invalid-function-call invoking mixed, which might not be callable
+callbacks.php:75:1 missing-return-type Undeclared\Callbacks\calledBack has no return type
+callbacks.php:98:5 possibly-invalid-return-statement Undeclared\Callbacks\takesInt returns int|null, declared int
 calledforeffect.php:27 $this->open = false => false
 calledforeffect.php:35:5 missing-return-type App\CalledForEffect\Connection::send has no return type
 castobjects.php:37 $kept = castUndeclared(new Kept()) => object

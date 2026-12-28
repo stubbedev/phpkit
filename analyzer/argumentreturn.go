@@ -9,15 +9,52 @@ import (
 	"github.com/stubbedev/phpkit/types"
 )
 
-// standInOwner owns the templates that stand for undeclared parameters while a body is read
-// for what it returns. No class or function can have the name.
-const standInOwner = token.TextVar
+// The owners of the templates that stand for undeclared parameters while a body is read for
+// what it returns, and for what these return when the body calls them. No class or function
+// can have the names.
+const (
+	standInOwner       = token.TextVar
+	standInResultOwner = token.TextFunction
+)
 
 func (a *Analyzer) standIn(param string) types.Type {
 	return a.arena.Template(param, standInOwner, a.arena.Mixed(types.MixedAny))
 }
 
-func isStandIn(t types.Type) bool { return isTemplate(t) && t.Owner() == standInOwner }
+func (a *Analyzer) standInResult(param string) types.Type {
+	return a.arena.Template(param, standInResultOwner, a.arena.Mixed(types.MixedAny))
+}
+
+// standInCalled gives what stands for the result of calling a variable, if that holds the
+// very value of a parameter.
+func (a *Analyzer) standInCalled(e ast.Expr, s *scope) types.Type {
+	if a.inferred.handsOn == nil || e.Kind() != ast.KindVariable {
+		return types.Type{}
+	}
+	held, _ := s.get(ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](e)))
+	return a.resultOfStandIn(held.typ)
+}
+
+func (a *Analyzer) resultOfStandIn(t types.Type) types.Type {
+	switch {
+	case t.IsNil():
+	case standsForParam(t):
+		return a.standInResult(t.Name())
+	case t.Kind() == types.KindIntersection:
+		for part := range t.Elems() {
+			if standsForParam(part) {
+				return a.standInResult(part.Name())
+			}
+		}
+	}
+	return types.Type{}
+}
+
+func isStandIn(t types.Type) bool {
+	return standsForParam(t) || isTemplate(t) && t.Owner() == standInResultOwner
+}
+
+func standsForParam(t types.Type) bool { return isTemplate(t) && t.Owner() == standInOwner }
 
 func holdsStandIn(t types.Type) bool {
 	if !types.HasTemplate(t) {
@@ -264,16 +301,39 @@ func (a *Analyzer) bindPassed(c callee, args []argument, matched []pairing, bind
 		if !undeclaredParam(p) {
 			continue
 		}
-		template := a.standIn(p.name)
-		if !types.HasTemplateNamed(c.returns, template) {
+		value, result := a.standIn(p.name), a.standInResult(p.name)
+		follows, calls := types.HasTemplateNamed(c.returns, value), types.HasTemplateNamed(c.returns, result)
+		if !follows && !calls {
 			continue
 		}
-		if passed := a.passedFor(p, args, matched); !isUnknown(passed.typ) {
-			a.inferredSource(slotValue{overflows: passed.overflows & overflowsTyped, doubted: passed.doubted})
-			binds = append(binds, bound{template: template, value: passed.typ, raw: passed.typ})
+		passed := a.passedFor(p, args, matched)
+		if isUnknown(passed.typ) {
+			continue
+		}
+		a.inferredSource(slotValue{overflows: passed.overflows & overflowsTyped, doubted: passed.doubted})
+		if follows {
+			binds = append(binds, bound{template: value, value: passed.typ, raw: passed.typ})
+		}
+		if !calls {
+			continue
+		}
+		if returned := a.resultPassed(passed.typ); !isUnknown(returned) {
+			binds = append(binds, bound{template: result, value: returned, raw: returned})
 		}
 	}
 	return binds
+}
+
+// resultPassed gives what calling a passed value returns.
+func (a *Analyzer) resultPassed(passed types.Type) types.Type {
+	if follows := a.resultOfStandIn(passed); !follows.IsNil() {
+		return follows
+	}
+	result := a.nullForVoid(a.returnOfAny(passed))
+	if !result.IsNil() && isVoid(result) {
+		return a.arena.Null()
+	}
+	return a.keptByCallee(result)
 }
 
 // passedFor gives what a parameter holds when the body starts. Nothing is known of what may
