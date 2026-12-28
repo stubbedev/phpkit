@@ -958,9 +958,13 @@ func (s *memberSet) documented(r resolved) resolved {
 }
 
 // overridden gives the member of the ancestor that one of that name overrides.
-// The body a trait brings is not overridden but replaced.
+// The body a trait brings is not overridden but replaced, and neither is what the
+// ancestor only has a tag for.
 func (a ancestor) overridden(kind symbols.MemberKind, name string) (resolved, bool) {
 	r, ok := a.cls.members.lookup(kind, name)
+	if ok && a.cls.memberOf(&r).Origin() != Declared {
+		return resolved{}, false
+	}
 	if ok && kind == symbols.Method && a.cls.decl.Kind() == symbols.Trait && a.cls.memberOf(&r).Flags()&symbols.Abstract == 0 {
 		return resolved{}, false
 	}

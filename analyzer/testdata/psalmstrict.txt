@@ -274,6 +274,7 @@ documentedbranches.php:55:9 missing-return-statement DocumentedBranches\Reader::
 documentedoverrides.php:30:9 incompatible-parameter-type parameter $weeks of DocumentedOverrides\Narrowed::plus accepts int, which does not cover the overridden float|int
 documentedoverrides.php:37:27 incompatible-parameter-type parameter $weeks of DocumentedOverrides\Narrowed::minus accepts int, which does not cover the overridden float|int
 documentedoverrides.php:42:31 incompatible-parameter-type parameter $time of DocumentedOverrides\Narrowed::at accepts int, which does not cover the overridden int|string
+documentedoverrides.php:55:5 missing-parameter-type DocumentedOverrides\Untyped::minus has parameter $weeks with no type
 dynamicguards.php:24:20 non-existent-property property DynamicGuards\Known::$y does not exist
 dynamicmembers.php:44:5 missing-type-arguments DynamicMembers\Reads::known has parameter $value with generic ArrayObject but no type arguments
 dynamicmembers.php:9:9 dynamic-name-access a method is accessed by a dynamic name

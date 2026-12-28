@@ -1925,6 +1925,16 @@ switchedclasses.php:58:27 invalid-argument argument $type of Agreed\shown expect
 switchedclasses.php:61:27 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, bool given
 switchedclasses.php:68:27 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int|string|null given
 switchedclasses.php:71:27 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int|string|null given
+taggedancestors.php:10:15 missing-property-type property Agreed\Taggedancestors\Impl::$client has no type
+taggedancestors.php:15:5 missing-iterable-value-type Agreed\Taggedancestors\Impl::tokens return type with no value type in iterable type array
+taggedancestors.php:14:60 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array given
+taggedancestors.php:21:12 missing-property-type property Agreed\Taggedancestors\Child::$client has no type
+taggedancestors.php:22:78 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Taggedancestors\Tagged given
+taggedancestors.php:33:46 invalid-property-assignment-value property $client of Agreed\Taggedancestors\Overrides expects Agreed\Taggedancestors\Node, Agreed\Taggedancestors\Tagged given
+taggedancestors.php:34:53 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Taggedancestors\Node given
+taggedancestors.php:34:69 invalid-return-statement Agreed\Taggedancestors\Overrides::tokens returns array{a: 'b'}, declared list<string>
+taggedancestors.php:37:77 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Agreed\Taggedancestors\Node given
+taggedancestors.php:38:21 missing-property-type property Agreed\Taggedancestors\Bare::$client has no type
 taggedmethods.php:5:15 missing-return-type Agreed\Taggedmethods\R::setCookie has no return type
 taggedmethods.php:5:54 missing-return-type Agreed\Taggedmethods\R::del has no return type
 taggedmethods.php:6:15 missing-return-type Agreed\Taggedmethods\P::setCookie has no return type
