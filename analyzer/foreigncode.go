@@ -18,6 +18,8 @@ type foreignCode struct {
 	foreignRun
 	// implicitly tells that PHP itself called such code.
 	implicitly bool
+	// reaches tells of classes whether their objects may hold one of which nothing is known.
+	reaches map[string]bool
 }
 
 // foreignRun is what running a body may do to the variables of others.

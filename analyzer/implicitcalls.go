@@ -292,9 +292,9 @@ func (a *Analyzer) unknownDestroyed(held types.Type) {
 }
 
 // holdsUnnamed tells whether a value may be an object of a class that is not known, or an array
-// that holds one.
+// or an object that holds one.
 func (a *Analyzer) holdsUnnamed(t types.Type, depth int) bool {
-	if a.anyUnnamedObject(t) {
+	if a.anyUnnamedObject(t) || a.anyOf(t, a.reachesUnnamed) {
 		return true
 	}
 	if depth == deepestLeaves {
