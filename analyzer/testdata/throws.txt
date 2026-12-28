@@ -52,3 +52,5 @@ throws.php:140:1 function givesUntyped($n): int { return throwing($n); } => open
 throws.php:142:1 function givesTooFew(): int { return throwing(); } => open
 throws.php:144:31 function sometimes(int $n): int { return $n; } => all
 throws.php:146:1 function callsSometimes(): int { return sometimes(1); } => open
+throws.php:151:5 public function refuse(): void { throw new Refused('class'); } => Throws\Refused, all
+throws.php:158:5 public function calls(): void { $this->refuseHere(); } => Throws\Refused, stated

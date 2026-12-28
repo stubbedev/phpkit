@@ -144,3 +144,16 @@ function givesTooFew(): int { return throwing(); }
 if (PHP_VERSION_ID > 80000) { function sometimes(int $n): int { return $n; } }
 
 function callsSometimes(): int { return sometimes(1); }
+
+class NotATrait
+{
+    /** @throws Refused */
+    public function refuse(): void { throw new Refused('class'); }
+}
+
+class UsesAClass
+{
+    use NotATrait { refuse as protected refuseHere; }
+
+    public function calls(): void { $this->refuseHere(); }
+}

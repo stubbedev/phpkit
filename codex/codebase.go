@@ -1625,7 +1625,7 @@ func (cl *class) methodThrows(name string) (Member, bool) {
 		return Member{}, false
 	}
 	if r.owner != ownClass && cl.declaring(r.owner).Kind() != symbols.Trait {
-		return cl.ancestors[r.owner].cls.methodThrows(name)
+		return cl.ancestors[r.owner].cls.methodThrows(cl.memberOf(&r).Name())
 	}
 	own := cl.memberOf(&r)
 	if own.signature().throws.count > 0 {
