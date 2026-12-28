@@ -2914,6 +2914,187 @@ takenargumentsstrict.php:13:5 unused-pure-result calling Undeclared\TakenArgumen
 takenargumentsstrict.php:15:5 unused-pure-result calling Undeclared\TakenArguments\Strict\takesFraction on its own has no effect: it is pure and its result is not used
 takenargumentsstrict.php:21:1 unused-pure-result calling Undeclared\TakenArguments\Strict\kinds on its own has no effect: it is pure and its result is not used
 takenargumentsstrict.php:22:1 unused-pure-result calling Undeclared\TakenArguments\Strict\kinds on its own has no effect: it is pure and its result is not used
+thrownincaptures.php:24 $value = 'in callee' => 'in callee'
+thrownincaptures.php:26 $value = 1 => 1
+thrownincaptures.php:31 $value = 1.5 => 1.5
+thrownincaptures.php:33 $value = 'x' => 'x'
+thrownincaptures.php:35 $value = 2.5 => 2.5
+thrownincaptures.php:32 $write = function () use (&$value, $throws) {
+        $value = 'x';
+        throwing($throws);
+        $value = 2.5;
+    } => Closure(): void
+thrownincaptures.php:40 $caught = $value => 1.5|2.5|'x'
+thrownincaptures.php:42 $left = $value => 1.5|2.5|'x'
+thrownincaptures.php:49 $value = 1.5 => 1.5
+thrownincaptures.php:51 $value = 'x' => 'x'
+thrownincaptures.php:53 $value = 2.5 => 2.5
+thrownincaptures.php:50 $write = function () use (&$value, $throws) {
+        $value = 'x';
+        throwing($throws);
+        $value = 2.5;
+    } => Closure(): void
+thrownincaptures.php:59 $final = $value => 1.5|2.5|'x'
+thrownincaptures.php:67 $value = 1.5 => 1.5
+thrownincaptures.php:69 $value = 'x' => 'x'
+thrownincaptures.php:71 $value = 2.5 => 2.5
+thrownincaptures.php:73 $left = $value => 1.5|2.5
+thrownincaptures.php:80 $value = 1.5 => 1.5
+thrownincaptures.php:81 $starts = [] => array{}
+thrownincaptures.php:83 $start = $value => 1.5|2.5|'x'
+thrownincaptures.php:84 $starts[] = $start => 1.5|2.5|'x'
+thrownincaptures.php:85 $value = 'x' => 'x'
+thrownincaptures.php:87 $value = 2.5 => 2.5
+thrownincaptures.php:82 $write = function ($again) use (&$value, &$starts, $throws) {
+        $start = $value;
+        $starts[] = $start;
+        $value = 'x';
+        throwing($throws && !$again);
+        $value = 2.5;
+    } => Closure(bool $again): void
+thrownincaptures.php:94 $first = $starts => list<1.5|2.5|'x'>
+thrownincaptures.php:101 $value = 1.5 => 1.5
+thrownincaptures.php:102 $starts = [] => array{}
+thrownincaptures.php:104 $start = $value => 1.5|2.5|'x'
+thrownincaptures.php:105 $starts[] = $start => 1.5|2.5|'x'
+thrownincaptures.php:106 $value = 'x' => 'x'
+thrownincaptures.php:108 $value = 2.5 => 2.5
+thrownincaptures.php:103 $write = function () use (&$value, &$starts, $throws) {
+        $start = $value;
+        $starts[] = $start;
+        $value = 'x';
+        throwing($throws);
+        $value = 2.5;
+    } => Closure(): void
+thrownincaptures.php:118 $first = $starts => list<1.5|2.5|'x'>
+thrownincaptures.php:125 $values = ['k' => 1.5] => array{k: 1.5}
+thrownincaptures.php:127 $values['k'] = 'x' => 'x'
+thrownincaptures.php:129 $values = ['k' => 2.5] => array{k: 2.5}
+thrownincaptures.php:126 $write = function () use (&$values, $throws) {
+        $values['k'] = 'x';
+        throwing($throws);
+        $values = ['k' => 2.5];
+    } => Closure(): void
+thrownincaptures.php:135 $left = $values['k'] => 1.5|2.5|'x'
+thrownincaptures.php:142 $value = 1.5 => 1.5
+thrownincaptures.php:145 $value = 'x' => 'x'
+thrownincaptures.php:147 $value = 1 => 1
+thrownincaptures.php:144 $inner = function () use (&$value, $throws) {
+            $value = 'x';
+            throwing($throws);
+            $value = 1;
+        } => Closure(): void
+thrownincaptures.php:150 $value = 2.5 => 2.5
+thrownincaptures.php:143 $write = function () use (&$value, $throws) {
+        $inner = function () use (&$value, $throws) {
+            $value = 'x';
+            throwing($throws);
+            $value = 1;
+        };
+        $inner();
+        $value = 2.5;
+    } => Closure(): void
+thrownincaptures.php:156 $left = $value => 1|1.5|2.5|'x'
+thrownincaptures.php:163 $value = 1.5 => 1.5
+thrownincaptures.php:166 $value = 2.5 => 2.5
+thrownincaptures.php:164 $write = function () use (&$value) {
+        replaces($value);
+        $value = 2.5;
+    } => Closure(): void
+thrownincaptures.php:172 $left = $value => mixed
+thrownincaptures.php:179 $value = 1.5 => 1.5
+thrownincaptures.php:182 $value = 'x' => 'x'
+thrownincaptures.php:185 $value = 2.5 => 2.5
+thrownincaptures.php:180 $write = function () use (&$value, $throws) {
+        if ($throws) {
+            $value = 'x';
+            throw new RuntimeException('no');
+        }
+        $value = 2.5;
+    } => Closure(): void
+thrownincaptures.php:191 $left = $value => 1.5|2.5|'x'
+thrownincaptures.php:198 $value = 1.5 => 1.5
+thrownincaptures.php:200 $value = 'x' => 'x'
+thrownincaptures.php:201 $value = 2.5 => 2.5
+thrownincaptures.php:199 $write = function () use (&$value) {
+        $value = 'x';
+        $value = 2.5;
+    } => Closure(): void
+thrownincaptures.php:204 $left = $value => 1.5|2.5
+thrownincaptures.php:211 $value = 1.5 => 1.5
+thrownincaptures.php:213 $value = 'x' => 'x'
+thrownincaptures.php:215 $value = 2.5 => 2.5
+thrownincaptures.php:212 $write = function () use (&$value, $throws) {
+        $value = 'x';
+        throwing($throws);
+        $value = 2.5;
+    } => Closure(): void
+thrownincaptures.php:219 $left = $value => 1.5|2.5
+thrownincaptures.php:229 $value = 1.5 => 1.5
+thrownincaptures.php:231 $value = 'x' => 'x'
+thrownincaptures.php:232 $value = 2.5 => 2.5
+thrownincaptures.php:236 $left = $value => 1.5|2.5
+thrownincaptures.php:243 $value = 1.5 => 1.5
+thrownincaptures.php:246 $value = 'x' => 'x'
+thrownincaptures.php:248 $value = 2.5 => 2.5
+thrownincaptures.php:252 $left = $value => 1.5|2.5
+thrownincaptures.php:254 $caught = $value => 1.5|2.5|'x'
+thrownincaptures.php:264 $value = 1.5 => 1.5
+thrownincaptures.php:266 $value = 'x' => 'x'
+thrownincaptures.php:268 $value = 2.5 => 2.5
+thrownincaptures.php:265 $write = function () use (&$value) {
+        $value = 'x';
+        throwing(false);
+        $value = 2.5;
+    } => Closure(): void
+thrownincaptures.php:273 $caught = $value => 1.5|2.5
+thrownincaptures.php:278 $left = $value => 1.5|2.5
+thrownincaptures.php:284 $afterCatch = afterCatch($throws) => __benevolent<float|(literal-string&lowercase-string&non-falsy-string)>
+thrownincaptures.php:285 $inFinally = inFinally($throws) => __benevolent<float|(literal-string&lowercase-string&non-falsy-string)>
+thrownincaptures.php:286 $caughtElsewhere = caughtElsewhere($throws) => __benevolent<float|(literal-string&lowercase-string&non-falsy-string)>
+thrownincaptures.php:287 $startsAgain = startsAgain($throws) => list<__benevolent<float|(literal-string&lowercase-string&non-falsy-string)>>
+thrownincaptures.php:288 $startsOver = startsOver($throws) => list<__benevolent<float|(literal-string&lowercase-string&non-falsy-string)>>
+thrownincaptures.php:289 $item = item($throws) => __benevolent<float|(literal-string&lowercase-string&non-falsy-string)>
+thrownincaptures.php:290 $nested = nested($throws) => __benevolent<float|int|(literal-string&lowercase-string&non-falsy-string)>
+thrownincaptures.php:291 $throughCallee = throughCallee() => mixed
+thrownincaptures.php:292 $throwsItself = throwsItself($throws) => __benevolent<float|(literal-string&lowercase-string&non-falsy-string)>
+thrownincaptures.php:293 $returned = returned($throws) => __benevolent<float|null>
+thrownincaptures.php:294 $mappedAndReturned = mappedAndReturned([1, 2], $throws) => __benevolent<float|(literal-string&lowercase-string&non-falsy-string)>
+thrownincaptures.php:295 $runsOther = runsOther($throws) => float
+thrownincaptures.php:297 $cannotThrow = cannotThrow() => float
+thrownincaptures.php:298 $mapped = mapped([1, 2]) => float
+thrownincaptures.php:7:1 missing-parameter-type Undeclared\ThrownInCaptures\throwing has parameter $throws with no type
+thrownincaptures.php:7:1 missing-return-type Undeclared\ThrownInCaptures\throwing has no return type
+thrownincaptures.php:14:1 missing-return-type Undeclared\ThrownInCaptures\catches has no return type
+thrownincaptures.php:22:1 missing-parameter-type Undeclared\ThrownInCaptures\replaces has parameter $value with no type
+thrownincaptures.php:22:1 missing-return-type Undeclared\ThrownInCaptures\replaces has no return type
+thrownincaptures.php:29:1 missing-parameter-type Undeclared\ThrownInCaptures\afterCatch has parameter $throws with no type
+thrownincaptures.php:29:1 missing-return-type Undeclared\ThrownInCaptures\afterCatch has no return type
+thrownincaptures.php:47:1 missing-parameter-type Undeclared\ThrownInCaptures\inFinally has parameter $throws with no type
+thrownincaptures.php:47:1 missing-return-type Undeclared\ThrownInCaptures\inFinally has no return type
+thrownincaptures.php:65:1 missing-parameter-type Undeclared\ThrownInCaptures\caughtElsewhere has parameter $throws with no type
+thrownincaptures.php:65:1 missing-return-type Undeclared\ThrownInCaptures\caughtElsewhere has no return type
+thrownincaptures.php:78:1 missing-parameter-type Undeclared\ThrownInCaptures\startsAgain has parameter $throws with no type
+thrownincaptures.php:78:1 missing-return-type Undeclared\ThrownInCaptures\startsAgain has no return type
+thrownincaptures.php:99:1 missing-parameter-type Undeclared\ThrownInCaptures\startsOver has parameter $throws with no type
+thrownincaptures.php:99:1 missing-return-type Undeclared\ThrownInCaptures\startsOver has no return type
+thrownincaptures.php:123:1 missing-parameter-type Undeclared\ThrownInCaptures\item has parameter $throws with no type
+thrownincaptures.php:123:1 missing-return-type Undeclared\ThrownInCaptures\item has no return type
+thrownincaptures.php:140:1 missing-parameter-type Undeclared\ThrownInCaptures\nested has parameter $throws with no type
+thrownincaptures.php:140:1 missing-return-type Undeclared\ThrownInCaptures\nested has no return type
+thrownincaptures.php:161:1 missing-return-type Undeclared\ThrownInCaptures\throughCallee has no return type
+thrownincaptures.php:177:1 missing-parameter-type Undeclared\ThrownInCaptures\throwsItself has parameter $throws with no type
+thrownincaptures.php:177:1 missing-return-type Undeclared\ThrownInCaptures\throwsItself has no return type
+thrownincaptures.php:196:1 missing-return-type Undeclared\ThrownInCaptures\cannotThrow has no return type
+thrownincaptures.php:209:1 missing-parameter-type Undeclared\ThrownInCaptures\returned has parameter $throws with no type
+thrownincaptures.php:209:1 missing-return-type Undeclared\ThrownInCaptures\returned has no return type
+thrownincaptures.php:227:1 missing-iterable-value-type Undeclared\ThrownInCaptures\mapped has parameter $items with no value type in iterable type array
+thrownincaptures.php:227:1 missing-return-type Undeclared\ThrownInCaptures\mapped has no return type
+thrownincaptures.php:241:1 missing-iterable-value-type Undeclared\ThrownInCaptures\mappedAndReturned has parameter $items with no value type in iterable type array
+thrownincaptures.php:241:1 missing-parameter-type Undeclared\ThrownInCaptures\mappedAndReturned has parameter $throws with no type
+thrownincaptures.php:241:1 missing-return-type Undeclared\ThrownInCaptures\mappedAndReturned has no return type
+thrownincaptures.php:262:1 missing-parameter-type Undeclared\ThrownInCaptures\runsOther has parameter $throws with no type
+thrownincaptures.php:262:1 missing-return-type Undeclared\ThrownInCaptures\runsOther has no return type
 unknowncallees.php:22 $number = $kept => int
 unknowncallees.php:23 $written = $n => int
 unknowncallees.php:24 $given = $held => Undeclared\UnknownCallees\Held

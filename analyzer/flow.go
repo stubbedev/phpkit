@@ -68,6 +68,7 @@ type flow struct {
 	endsFrom     int
 	unreturned   []ast.Span
 	finals       []finalizing
+	leftThrown   []*thrownCaptures
 }
 
 func (a *Analyzer) unknownType(e ast.Expr) types.Type {
@@ -160,7 +161,11 @@ func (a *Analyzer) settle(e ast.Expr, s *scope) types.Type {
 	escaped := a.flow.escaped == e.ID()
 	a.flow.escaped = 0
 	if canThrow(e) && !escaped || !a.peeking() && a.catching() && a.propertyMayThrow(e, mark) {
-		a.mayThrowAtMost(s, a.expressionThrowsAtMost(e, mark))
+		left := a.leftByThrowing(e, s)
+		a.mayThrowAtMost(left, a.expressionThrowsAtMost(e, mark))
+		if left != s {
+			a.release(left)
+		}
 	}
 	a.throwsAt(e, mark, s)
 	a.implicitCalls(e, mark, s)
@@ -498,6 +503,9 @@ func (a *Analyzer) walkBody(body ast.Block, s *scope) {
 	undeclared, converted, overflown, doubtful := a.flow.undeclared, a.flow.converted, a.flow.overflown, a.flow.doubtful
 	a.flow.base, a.flow.undeclared, a.flow.converted, a.flow.overflown, a.flow.doubtful = a.covering(), types.Type{}, types.Type{}, inRange, false
 	defer a.uncovered()()
+	outside := a.flow.leftThrown
+	a.flow.leftThrown = outside[len(outside):]
+	defer func() { a.flow.leftThrown = outside }()
 	throws := a.openThrows()
 	notes := a.flow.notes.nest()
 	a.resetReferences()

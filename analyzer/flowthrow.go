@@ -852,6 +852,8 @@ func (a *Analyzer) mayThrowAtMost(s *scope, thrown thrownAtMost) {
 	}
 	if catches > a.flow.base.catches {
 		a.reachCatches(a.flow.catches[catches-1], s, thrown)
+	} else if a.fn.thrown != nil {
+		a.fn.thrown.throwing(a, s)
 	}
 }
 

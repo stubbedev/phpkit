@@ -3247,13 +3247,14 @@ type lambdaFrame struct {
 	handed    handing
 	impurity  impurity
 	exit      *scope
+	thrown    *thrownCaptures
 	effects   *effects
 }
 
 func (a *Analyzer) enterLambda(kind lambdaKind) lambdaFrame {
-	outer := lambdaFrame{a.assigning, a.fn.pure, a.fn.lambda, a.handed, a.impurity, a.fn.exit, a.fn.effects}
+	outer := lambdaFrame{a.assigning, a.fn.pure, a.fn.lambda, a.handed, a.impurity, a.fn.exit, a.fn.thrown, a.fn.effects}
 	a.assigning, a.handed = pendingAssignment{}, notHanded
-	a.fn.pure, a.impurity, a.fn.lambda, a.fn.exit, a.fn.effects = false, effectless, kind, nil, nil
+	a.fn.pure, a.impurity, a.fn.lambda, a.fn.exit, a.fn.thrown, a.fn.effects = false, effectless, kind, nil, nil, nil
 	return outer
 }
 
@@ -3266,7 +3267,7 @@ func (a *Analyzer) leaveLambda(outer lambdaFrame, params ast.Nodes[ast.Param], b
 		purity = types.Pure
 	}
 	a.assigning, a.handed = outer.assigning, outer.handed
-	a.fn.pure, a.impurity, a.fn.lambda, a.fn.exit, a.fn.effects = outer.pure, outer.impurity, outer.lambda, outer.exit, outer.effects
+	a.fn.pure, a.impurity, a.fn.lambda, a.fn.exit, a.fn.thrown, a.fn.effects = outer.pure, outer.impurity, outer.lambda, outer.exit, outer.thrown, outer.effects
 	return purity
 }
 
@@ -3287,9 +3288,13 @@ func (a *Analyzer) closure(c ast.Closure, s *scope, reading rereadAt) types.Type
 		}
 	}
 	doubts := !forgets && !atOnce && !a.justCalled(c)
+	var thrown *thrownCaptures
+	if len(refs) > 0 {
+		thrown = &thrownCaptures{atOnce: atOnce}
+	}
 	pass := func() (valued, []valued) {
 		a.closureParams = expected
-		return a.closurePass(c, s, closing{this: this, bound: bound, refs: refs, doubts: doubts, atOnce: atOnce, sent: sent, made: made})
+		return a.closurePass(c, s, closing{this: this, bound: bound, refs: refs, doubts: doubts, atOnce: atOnce, sent: sent, made: made, thrown: thrown})
 	}
 	var priced types.Type
 	if len(refs) > 0 {
@@ -3311,6 +3316,9 @@ func (a *Analyzer) closure(c ast.Closure, s *scope, reading rereadAt) types.Type
 	a.closureSite, a.closurePlace = site, place
 	held, _ := pass()
 	a.capturesHeld(c, refs, s)
+	if thrown != nil {
+		a.capturesThrown(c, thrown)
+	}
 	if !atOnce {
 		for _, ref := range refs {
 			s.escape(ref.variable)
@@ -3403,6 +3411,7 @@ type closing struct {
 	atOnce bool
 	sent   types.Type
 	made   []madeCapture
+	thrown *thrownCaptures
 }
 
 func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (valued, []valued) {
@@ -3469,6 +3478,10 @@ func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (valued, []v
 	if len(cl.refs) > 0 || lent != token.TextNone {
 		f.exit = a.fresh()
 		f.exit.exited = true
+	}
+	if cl.thrown != nil {
+		cl.thrown.begin(c, cl.refs)
+		f.thrown = cl.thrown
 	}
 	a.body(f, c.Body(), inner)
 	a.capturedGiven = f.given

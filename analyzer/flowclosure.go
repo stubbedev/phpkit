@@ -584,11 +584,11 @@ func (a *Analyzer) observeCaptures(callee ast.Expr, s *scope) {
 	name := ast.VariableName(a.src.Text, v)
 	for i := range a.inferring {
 		site := &a.inferring[i]
-		if site.name != name || site.escapes || site.arity() > 0 {
+		if site.name != name || site.escapes {
 			continue
 		}
 		for j := range site.captures {
-			if held, ok := s.get(site.captures[j].variable); ok {
+			if held, ok := s.get(site.captures[j].variable); ok && (site.arity() == 0 || a.startsWithThrown(site, j, held.typ)) {
 				site.captures[j].typ = a.arena.Union(site.captures[j].typ, a.orMixed(held.typ))
 			}
 		}

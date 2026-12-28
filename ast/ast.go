@@ -23,6 +23,8 @@ type Span struct {
 
 func (s Span) Text(src string) string { return src[s.Start:s.End] }
 
+func (s Span) Covers(inner Span) bool { return s.Start <= inner.Start && inner.End <= s.End }
+
 type Kind uint8
 
 func (k Kind) String() string { return kindNames[k] }

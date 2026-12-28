@@ -3656,7 +3656,11 @@ func (a *Analyzer) methodCallOn(m ast.MethodCall, object types.Type, linked bool
 	if !d.ok && !guarded {
 		runs = a.methodDeclared(MethodCall, object, token.TextCall, m.Span())
 	}
-	a.methodMayThrow(m.Object(), runs, a.takeAtMost(m.ID()), s)
+	left := a.leftByThrowing(m.Expr(), s)
+	a.methodMayThrow(m.Object(), runs, a.takeAtMost(m.ID()), left)
+	if left != s {
+		a.release(left)
+	}
 	defer func() { a.flow.escaped = m.ID() }()
 	a.generatorCalled(m.Object(), object, name, s)
 	held := slices.Clone(s.setters)

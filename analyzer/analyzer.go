@@ -236,6 +236,7 @@ type function struct {
 	returnsNew   bool
 	exits        int
 	exit         *scope
+	thrown       *thrownCaptures
 	assigns      bool
 	asksUser     bool
 	gotos, back  []jumped
