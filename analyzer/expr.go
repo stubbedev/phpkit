@@ -579,6 +579,8 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 			a.onlyAssigned(as.Value(), s)
 			a.onlyAssigned(as.Target(), s)
 			value = value.each(a.arena.Unjoined)
+		} else {
+			value = a.heldInItself(as, value, s)
 		}
 		a.counterReassigned(as.Target(), value.typ)
 		a.assigning = outer
@@ -698,6 +700,7 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 	if holdsInt(result) {
 		value = value.overflowing(a.operationOverflows(compoundOps[op], a.evaluated(as.Target(), mark), a.evaluated(as.Value(), mark)))
 	}
+	value = a.heldInItself(as, value, s)
 	if !a.peeking() {
 		outer := a.silence(silenced)
 		carried := a.referencesCarried(as, s)

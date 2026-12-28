@@ -100,6 +100,41 @@ func (a *Analyzer) referencesGiven(value ast.Expr, s *scope) []slotReference {
 	return given
 }
 
+// heldInItself gives what an assignment leaves where the value holds a reference to what it
+// is assigned to. PHP makes an array then that is an item of itself.
+func (a *Analyzer) heldInItself(as ast.Assign, value valued, s *scope) valued {
+	if s.references.live() == 0 || a.peeking() || value.typ.IsNil() || !a.anyOf(value.typ, isArray) {
+		return value
+	}
+	given := a.referencesGiven(as.Value(), s)
+	if len(given) == 0 {
+		return value
+	}
+	for _, at := range a.placesOf(as.Target(), s) {
+		if slices.ContainsFunc(given, func(r slotReference) bool {
+			return r.name == at.base() || r.covers(at.slot, false) != absent
+		}) {
+			return value.each(a.withUnknownItems)
+		}
+	}
+	return value
+}
+
+// withUnknownItems leaves of an array its keys only.
+func (a *Analyzer) withUnknownItems(t types.Type) types.Type {
+	return a.arena.Map(t, func(atom types.Type) (types.Type, bool) {
+		if !isArray(atom) {
+			return atom, true
+		}
+		size := sizeOf(atom.NonEmpty())
+		if atom.IsList() {
+			return a.arena.List(a.arena.Mixed(types.MixedAny), size), true
+		}
+		key, _ := a.keyValue(atom)
+		return a.arena.Array(key, a.arena.Mixed(types.MixedAny), size), true
+	})
+}
+
 // referLoosely makes the variables of references that something handed on refer to the
 // outermost items of what it was put in that may hold what they do.
 func (a *Analyzer) referLoosely(given []slotReference, at slotReference, s *scope) {

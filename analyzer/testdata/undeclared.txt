@@ -194,6 +194,37 @@ appendedtogeneral.php:5:1 missing-return-type Undeclared\AppendedToGeneral\perha
 appendedtogeneral.php:19:1 missing-return-type Undeclared\AppendedToGeneral\documented has no return type
 appendedtogeneral.php:28:1 missing-return-type Undeclared\AppendedToGeneral\surelyAnIndex has no return type
 appendedtogeneral.php:37:1 missing-return-type Undeclared\AppendedToGeneral\noIndex has no return type
+arraysinthemselves.php:7 $items = ['a' => 1, 'k' => 'v'] => array{a: 1, k: 'v'}
+arraysinthemselves.php:8 $item = &$items['k'] => 'v'
+arraysinthemselves.php:9 $item = $items => non-empty-array<'a'|'k', mixed>
+arraysinthemselves.php:10 $result = [$item, $items] => array{non-empty-array<'a'|'k', mixed>, array{a: 1, k: non-empty-array<'a'|'k', mixed>}}
+arraysinthemselves.php:17 $items = ['a' => 1, 'k' => 'v'] => array{a: 1, k: 'v'}
+arraysinthemselves.php:18 $item = &$items['k'] => 'v'
+arraysinthemselves.php:19 $item = array_reverse($items) => non-empty-array<'a'|'k', mixed>
+arraysinthemselves.php:20 $result = $item => non-empty-array<'a'|'k', mixed>
+arraysinthemselves.php:27 $items = [1, 2] => array{1, 2}
+arraysinthemselves.php:28 $item = &$items[1] => 2
+arraysinthemselves.php:29 $item = [$items, 3] => non-empty-list
+arraysinthemselves.php:30 $result = $items => array{1, non-empty-list}
+arraysinthemselves.php:37 $items = [1, 2] => array{1, 2}
+arraysinthemselves.php:38 $item = &$items[1] => 2
+arraysinthemselves.php:39 $items[0] = $item => 2
+arraysinthemselves.php:40 $item = [3] => array{3}
+arraysinthemselves.php:41 $result = $items => array{2, array{3}}
+arraysinthemselves.php:48 $items = ['a' => 1, 'k' => 'v'] => array{a: 1, k: 'v'}
+arraysinthemselves.php:49 $item = &$items['k'] => 'v'
+arraysinthemselves.php:50 $item = ['b' => $items['a']] => array{b: 1}
+arraysinthemselves.php:51 $result = $items => array{a: 1, k: array{b: 1}}
+arraysinthemselves.php:58 $items = ['a' => ['b' => 1]] => array{a: array{b: 1}}
+arraysinthemselves.php:59 $item = &$items['a'] => array{b: 1}
+arraysinthemselves.php:60 $item += $items => non-empty-array<'a'|'b', mixed>
+arraysinthemselves.php:61 $result = $items => array{a: non-empty-array<'a'|'b', mixed>}
+arraysinthemselves.php:5:1 missing-return-type Undeclared\ArraysInThemselves\copied has no return type
+arraysinthemselves.php:15:1 missing-return-type Undeclared\ArraysInThemselves\reversed has no return type
+arraysinthemselves.php:25:1 missing-return-type Undeclared\ArraysInThemselves\within has no return type
+arraysinthemselves.php:35:1 missing-return-type Undeclared\ArraysInThemselves\anotherItem has no return type
+arraysinthemselves.php:46:1 missing-return-type Undeclared\ArraysInThemselves\withoutTheReference has no return type
+arraysinthemselves.php:56:1 missing-return-type Undeclared\ArraysInThemselves\added has no return type
 besiderest.php:7 $items = ['a' => 1] => array{a: 1}
 besiderest.php:8 $items[$key % 1000] = 2 => 2
 besiderest.php:10 $items[1] = $text => string|null
