@@ -419,7 +419,7 @@ compacted.php:17:48 possibly-undefined-array-index offset int|null might not exi
 compacted.php:19:15 missing-iterable-value-type Agreed\Compacted\F6::$p type with no value type in iterable type array
 compacted.php:20:2 missing-iterable-value-type Agreed\Compacted\F6::a has parameter $order with no value type in iterable type array
 compacted.php:20:2 missing-parameter-type Agreed\Compacted\F6::a has parameter $after with no type
-compacted.php:21:88 possibly-invalid-argument argument $offset of array_splice expects int, array-key|false given
+compacted.php:20:214 invalid-operand + on int|string|false and 1
 compacted.php:22:58 missing-iterable-value-type Agreed\Compacted\F7::$vars type with no value type in iterable type array
 compacted.php:23:23 missing-iterable-value-type Agreed\Compacted\F7::g return type with no value type in iterable type array
 compacted.php:23:108 invalid-return-statement Agreed\Compacted\F7::g returns null, declared array
@@ -1922,6 +1922,19 @@ searchedhaystacks.php:20:56 invalid-argument argument $type of Agreed\shown expe
 searchedhaystacks.php:21:76 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-array given
 searchedhaystacks.php:25:30 invalid-argument argument $haystack of in_array expects array, mixed given
 searchedhaystacks.php:5:20 too-wide-property-type property Agreed\Searchedhaystacks\Commands::$caps is never assigned array<string, mixed>, so it can be removed from the property type
+searchedkeys.php:9:5 missing-iterable-value-type Agreed\Searched\Command::untyped has parameter $arguments with no value type in iterable type array
+searchedkeys.php:51:5 missing-iterable-value-type Agreed\Searched\Command::keyed has parameter $arguments with no value type in iterable type array
+searchedkeys.php:61:5 missing-iterable-value-type Agreed\Searched\Command::cast has parameter $arguments with no value type in iterable type array
+searchedkeys.php:12:23 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int|string|false given
+searchedkeys.php:14:23 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int|string given
+searchedkeys.php:15:16 invalid-operand + on int|string and 1
+searchedkeys.php:22:23 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int|string|false given
+searchedkeys.php:23:36 invalid-operand + on int|string and 1
+searchedkeys.php:30:23 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int<0, max>|false given
+searchedkeys.php:38:23 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string|false given
+searchedkeys.php:45:23 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int|string|false given
+searchedkeys.php:47:14 invalid-operand + on int|string and 1
+searchedkeys.php:54:23 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array-key|null given
 shapekeys.php:3:11 missing-parameter-type Agreed\Shapekeys\M::__get has parameter $k with no type
 shapekeys.php:3:11 missing-return-type Agreed\Shapekeys\M::__get has no return type
 shapekeys.php:6:1 required-template-after-optional template type Z of Agreed\Shapekeys\R has no default but follows A, which has one

@@ -349,7 +349,7 @@ func (c Call) searchedKeys(haystack types.Type, equal func(types.Type) types.Tru
 	if haystack.Kind() != types.KindShape {
 		key, value := a.keyValue(haystack)
 		if equal(value) != types.AlwaysFalsy {
-			a.typeBuf = append(a.typeBuf, a.orMixed(key))
+			a.typeBuf = append(a.typeBuf, a.searchedKey(key))
 		}
 		return false
 	}
@@ -365,9 +365,18 @@ func (c Call) searchedKeys(haystack types.Type, equal func(types.Type) types.Tru
 		}
 	}
 	if !found && haystack.Unsealed() && equal(haystack.Value()) != types.AlwaysFalsy {
-		a.typeBuf = append(a.typeBuf, a.orMixed(haystack.Key()))
+		a.typeBuf = append(a.typeBuf, a.searchedKey(haystack.Key()))
 	}
 	return found
+}
+
+// searchedKey is the key of an item that was looked for. PHPStan takes one of which nothing
+// is known to be a string as well, unlike the key that an iteration gives.
+func (a *Analyzer) searchedKey(key types.Type) types.Type {
+	if key = a.orMixed(key); key.Kind() == types.KindArrayKey && !a.infersAsPsalm() {
+		return a.arena.Union(a.arena.Int(), a.arena.String(0))
+	}
+	return key
 }
 
 type accumulated struct {
