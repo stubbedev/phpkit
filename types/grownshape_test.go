@@ -25,6 +25,9 @@ const (
 	errWritten   = "write %d: got %s, want %s"
 	errPassed    = "reading a shape of %d items passes %d, one of %d passes %d"
 	errFoundItem = "write %d: item %s of %s is %s, %t, want %s, %t"
+	lightPairs   = 8
+	errLacking   = "shapes of %d items compare %d pairs"
+	errSharing   = "%s and %s share a value"
 )
 
 // written is what WithItem gives, built item by item.
@@ -214,5 +217,29 @@ func TestReadingAShapeGrowsLinearly(t *testing.T) {
 	once, twice := passedReading(lightItems), passedReading(2*lightItems)
 	if once == 0 || twice > linearGrowth*once {
 		t.Errorf(errPassed, lightItems, once, 2*lightItems, twice)
+	}
+}
+
+// TestItemsThatMayLackAreNotCompared has two shapes that share an item at once. Of the others
+// only the ones that a shape needs can still keep them apart.
+func TestItemsThatMayLackAreNotCompared(t *testing.T) {
+	a, c := types.NewArena(), types.NewChecker(loadHierarchy(t))
+	shape := func(needs int, value types.Type) types.Type {
+		items := make([]types.Type, writtenKeys)
+		for i := range items {
+			held := a.String(0)
+			if i == needs {
+				held = value
+			}
+			items[i] = a.ShapeItem(a.IntLit(int64(-i)), held, i != needs)
+		}
+		return a.Shape(types.ShapeSpec{Items: items})
+	}
+	first, last := shape(1, a.String(0)), shape(writtenKeys-1, a.String(0))
+	if c.Disjoint(first, last) || c.PairsRelated() > lightPairs {
+		t.Errorf(errLacking, writtenKeys, c.PairsRelated())
+	}
+	if other := shape(writtenKeys-1, a.Null()); !c.Disjoint(first, other) || !c.Disjoint(other, first) {
+		t.Errorf(errSharing, first, other)
 	}
 }

@@ -119,26 +119,49 @@ func (c *Checker) allItemsMeet(x, y Type) bool {
 	if !inSameKeyOrder(x, y) {
 		return false
 	}
-	some, met := c.itemsMeet(x, y, true)
+	some, met := c.itemsMeet(x, y)
 	if !met {
 		return false
 	}
-	more, met := c.itemsMeet(y, x, false)
-	return met && (some || more || !x.NonEmpty() && !y.NonEmpty() || x.Unsealed() && y.Unsealed())
+	some, met = c.othersMeet(y, x, some)
+	return met && (some || !x.NonEmpty() && !y.NonEmpty() || x.Unsealed() && y.Unsealed())
 }
 
 // itemsMeet tells whether no item keeps the shapes apart, and whether an array of
-// both may hold any of the items.
-func (c *Checker) itemsMeet(from, other Type, shared bool) (some, met bool) {
+// both may hold any of the items. Once it may, an item that need not be there is passed: it
+// keeps them apart only where the other shape needs it, which othersMeet looks at.
+func (c *Checker) itemsMeet(from, other Type) (some, met bool) {
 	others := keyLookup{shape: other}
 	defer others.release()
 	for at := range from.Len() {
 		item := from.At(at)
-		match, found := others.item(item.Key(), at)
-		if found && !shared {
+		if some && item.Optional() {
 			continue
 		}
+		match, _ := others.item(item.Key(), at)
 		if value, optional := c.facing(item, match, other); !c.disjoint(item.Value(), value) {
+			some = true
+		} else if !optional {
+			return some, false
+		}
+	}
+	return some, true
+}
+
+// othersMeet does the same for the items of the other shape that itemsMeet did not look at.
+func (c *Checker) othersMeet(from, other Type, some bool) (_, met bool) {
+	others := keyLookup{shape: other}
+	defer others.release()
+	for at := range from.Len() {
+		item := from.At(at)
+		if some && item.Optional() {
+			continue
+		}
+		match, found := others.item(item.Key(), at)
+		if found && (item.Optional() || !match.Optional()) {
+			continue
+		}
+		if value, optional := c.facing(item, match, other); !c.disjoint(value, item.Value()) {
 			some = true
 		} else if !optional {
 			return some, false
