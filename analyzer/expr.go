@@ -1258,7 +1258,7 @@ func (a *Analyzer) storedAt(d ast.ArrayDimFetch, container, key, value types.Typ
 	}
 	failed := a.arena.UnresolvedMixed()
 	if !container.IsNil() {
-		if container = a.offsetReceiver(container); container.Kind() == types.KindNever {
+		if container = a.scalarsTakingOffsets(a.offsetReceiver(container)); container.Kind() == types.KindNever {
 			return failed
 		}
 	}
@@ -1296,6 +1296,22 @@ func (a *Analyzer) rewrittenText(container types.Type) types.Type {
 		return a.arena.String(types.NonEmpty)
 	}
 	return a.arena.String(0)
+}
+
+// scalarsTakingOffsets names what PHP writes an offset of among the values of a type that
+// stands for several kinds of scalars: strings, and false, which becomes an array.
+func (a *Analyzer) scalarsTakingOffsets(container types.Type) types.Type {
+	return a.arena.Map(container, func(atom types.Type) (types.Type, bool) {
+		switch atom.Kind() {
+		case types.KindScalar:
+			return a.arena.Union(a.arena.String(0), a.arena.False()), true
+		case types.KindArrayKey:
+			return a.arena.String(0), true
+		case types.KindNumeric:
+			return a.arena.String(types.Numeric), true
+		}
+		return atom, true
+	})
 }
 
 func (a *Analyzer) offsetReceiver(container types.Type) types.Type {
