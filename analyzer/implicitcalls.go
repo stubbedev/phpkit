@@ -236,7 +236,8 @@ func (a *Analyzer) releasedRuns(target ast.Expr, s *scope) {
 		return
 	}
 	doubts := !a.forgetsAliases() && s.holdsStatics()
-	if !a.traces() && !a.forgetsRan() && !doubts {
+	matters := doubts || a.forgetsRan()
+	if !a.traces() && !matters {
 		return
 	}
 	held := a.releasedValue(target, s)
@@ -255,8 +256,13 @@ func (a *Analyzer) releasedRuns(target ast.Expr, s *scope) {
 	if doubts && a.anyOf(held, isCallable) {
 		a.lambdasDestroyed()
 	}
-	asked := releaseWrites | a.recordsRelease()
-	untouched := (doubts || a.forgetsRan()) && a.untouched(target, held)
+	asked := a.recordsRelease()
+	if !matters {
+		a.letGo(held, asked)
+		return
+	}
+	asked |= releaseWrites
+	untouched := a.untouched(target, held)
 	if doubts && !untouched {
 		asked |= releaseWritesWithin
 	}
@@ -478,12 +484,15 @@ func (a *Analyzer) heldElsewhere(target ast.Expr, held types.Type, s *scope) boo
 	if s.vars.count(markedVariable) > scannedPaths || !a.allOf(held, isNoArray) {
 		return false
 	}
-	named := s.pushAliasesOf(key)
-	defer s.popAliasClass(named)
-	return slices.ContainsFunc(named, func(o aliasedObject) bool {
+	holds := func(o aliasedObject) bool {
 		at := s.find(o.key)
 		return o.certain && o.key != key && !readsMember(o.key) && at >= 0 && !s.vars.at(at).maybe
-	})
+	}
+	edges := s.pushAliasesJoined(key)
+	named, _ := s.pushSomeNames(key, edges, func(string) bool { return false })
+	defer s.popAliases(edges)
+	defer s.popAliasClass(named)
+	return slices.ContainsFunc(named, holds)
 }
 
 // isNoArray tells whether a value is surely no array, of which a copy may have lost items.

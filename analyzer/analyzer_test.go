@@ -956,13 +956,14 @@ func TestUses(t *testing.T) {
 	})
 }
 
-// answers gives what a result tells of a node, but for the variables, which no question
-// analyses the file again for.
+// answers gives what a result tells of a node.
 func answers(r analyzer.Result, n ast.Node) string {
 	id := n.ID()
+	variables, known := r.Variables(id)
+	paths, _ := r.Paths(id)
 	classes, extent, unstated := r.ThrowsBesides(id)
 	origins, all := r.Origins(id)
-	return fmt.Sprint(n.Kind(), r.TypeOf(id), r.NativeTypeOf(id), r.Enforced(id), r.OffsetExists(id), r.Uses(id), r.Callees(id), classes, extent, unstated, origins, all, r.Text(id))
+	return fmt.Sprint(n.Kind(), r.TypeOf(id), r.NativeTypeOf(id), r.Enforced(id), r.OffsetExists(id), r.Uses(id), r.Callees(id), classes, extent, unstated, origins, all, r.Text(id), variables, paths, known, r.Reach(id))
 }
 
 func TestWhatIsUsedIsTheSameWheneverItIsAsked(t *testing.T) {

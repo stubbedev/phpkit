@@ -73,6 +73,26 @@ includes.php:19:1 { => releases any value __destruct
 includes.php:20:5 include __DIR__ . '/includedobject.php' => includes includedobject.php
 includes.php:26:1 { => releases any value __destruct
 includes.php:27:5 include __DIR__ . '/includednumber.php' => includes includednumber.php
+linked.php:13:38 $this->next = null => implicitly calls Uses\Linked\Node::__destruct
+linked.php:13:38 $this->next => writes Uses\Linked\Node::next
+linked.php:16:5 { => releases Uses\Linked\Node::__destruct
+linked.php:17:9 $sibling->detach() => calls Uses\Linked\Node::detach
+linked.php:18:9 $sibling->next = $this->next => implicitly calls Uses\Linked\Node::__destruct
+linked.php:18:9 $sibling->next => writes Uses\Linked\Node::next
+linked.php:18:26 $this->next => reads Uses\Linked\Node::next
+linked.php:19:13 $sibling->next => reads Uses\Linked\Node::next
+linked.php:20:13 $sibling->next->previous = $sibling => implicitly calls Uses\Linked\Node::__destruct
+linked.php:20:13 $sibling->next->previous => writes Uses\Linked\Node::previous
+linked.php:20:13 $sibling->next => reads Uses\Linked\Node::next
+linked.php:22:9 $sibling->previous = $this => implicitly calls Uses\Linked\Node::__destruct
+linked.php:22:9 $sibling->previous => writes Uses\Linked\Node::previous
+linked.php:23:9 $this->next = $sibling => implicitly calls Uses\Linked\Node::__destruct
+linked.php:23:9 $this->next => writes Uses\Linked\Node::next
+linked.php:24:14 $sibling->next => reads Uses\Linked\Node::next
+linked.php:24:32 $sibling->parent => reads Uses\Linked\Node::parent
+linked.php:25:13 $sibling->parent->next = $sibling => implicitly calls Uses\Linked\Node::__destruct
+linked.php:25:13 $sibling->parent->next => writes Uses\Linked\Node::next
+linked.php:25:13 $sibling->parent => reads Uses\Linked\Node::parent
 uses.php:12:16 strtoupper($this->raw) => calls strtoupper
 uses.php:12:27 $this->raw => reads Uses\Magic::raw
 uses.php:13:30 $this->raw => writes Uses\Magic::raw

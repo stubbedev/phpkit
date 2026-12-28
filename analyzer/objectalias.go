@@ -349,6 +349,16 @@ func (s *scope) pushAliasClass(key string, edges []objectAlias) []aliasedObject 
 }
 
 func (s *scope) pushAliasClassUntil(key string, edges []objectAlias, last func(key string) bool) []aliasedObject {
+	class, all := s.pushSomeNames(key, edges, last)
+	if !all {
+		s.anyObjectWritten()
+	}
+	return class
+}
+
+// pushSomeNames gives the names of an object, and whether these are all: it follows no more
+// than a few.
+func (s *scope) pushSomeNames(key string, edges []objectAlias, last func(key string) bool) (class []aliasedObject, all bool) {
 	mark := len(s.aliases.classes)
 	s.aliases.classes = append(s.aliases.classes, aliasedObject{key: key, certain: true})
 	for i := mark; i < len(s.aliases.classes); i++ {
@@ -365,13 +375,12 @@ func (s *scope) pushAliasClassUntil(key string, edges []objectAlias, last func(k
 					continue
 				}
 				if len(class) >= objectAliasClassLimit {
-					s.anyObjectWritten()
-					return class
+					return class, false
 				}
 				joined := aliasedObject{key: s.arena.Text(other, names), aliasTrust: member.through(e.aliasTrust)}
 				s.aliases.classes = append(s.aliases.classes, joined)
 				if last(joined.key) {
-					return s.aliases.classes[mark:]
+					return s.aliases.classes[mark:], true
 				}
 			}
 			outer, _, ok := splitPropertyPath(prefix)
@@ -381,7 +390,7 @@ func (s *scope) pushAliasClassUntil(key string, edges []objectAlias, last func(k
 			prefix = outer
 		}
 	}
-	return s.aliases.classes[mark:]
+	return s.aliases.classes[mark:], true
 }
 
 // anyObjectWritten forgets what the properties of all objects hold, for a write to one
