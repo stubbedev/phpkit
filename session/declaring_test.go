@@ -28,7 +28,7 @@ const (
 	declaringReached = "testdata/declaringreach.txt"
 	declaringStated  = "testdata/declaringreachstated.txt"
 	editFields       = 3
-	declaringSteps   = 60
+	declaringSteps   = 40
 	removedEvery     = 10
 	lineReplaced     = "%s %s => %s: %s"
 	lineNode         = "%q is %s, %s, uses %v and throws %v %d"

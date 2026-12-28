@@ -13,6 +13,7 @@ import (
 	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/internal/casefile"
+	"github.com/stubbedev/phpkit/internal/parallel"
 	"github.com/stubbedev/phpkit/session"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
@@ -43,7 +44,7 @@ const (
 	namesHidden   = `(?:private|protected) (?:\S+ )*?(?:function |\$)(\w+)|as (?:private|protected) (\w+)`
 	shape         = "Shape"
 	askedNumbers  = 2
-	askedShares   = 8
+	askedShares   = 32
 
 	ofClass         = "class"
 	ofFunction      = "function"
@@ -435,16 +436,21 @@ type round struct {
 
 // answers gives what each question of each asker gives.
 func answers(cb *codex.Codebase, askers []*asker) [][]told {
-	r := round{view: cb.View(nil), plain: cb.View(nil), dst: types.NewArena()}
 	all := make([][]told, len(askers))
-	for i, on := range askers {
-		all[i] = make([]told, len(on.questions))
-		if _, ok := on.find(r.plain); !ok {
-			continue
-		}
-		for j, q := range on.questions {
-			all[i][j] = r.answer(on, q)
-		}
+	parallel.For(len(askers), 1, func(int) func(int) {
+		r := round{view: cb.View(nil), plain: cb.View(nil), dst: types.NewArena()}
+		return func(i int) { all[i] = r.answers(askers[i]) }
+	})
+	return all
+}
+
+func (r *round) answers(on *asker) []told {
+	all := make([]told, len(on.questions))
+	if _, ok := on.find(r.plain); !ok {
+		return all
+	}
+	for i, q := range on.questions {
+		all[i] = r.answer(on, q)
 	}
 	return all
 }
