@@ -3640,7 +3640,7 @@ func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (valued, []v
 	if len(cl.refs) > 0 || writesShared {
 		purity = types.Impure
 	}
-	overflows := a.flow.result.overflows.returnedAs(native, documented)
+	overflows, yields := a.flow.result.overflows.returnedAs(native, documented), a.flow.result.yieldsAs(a, native, documented)
 	if !native.IsNil() && generates(c.Node()) != generatorYes && !a.flow.result.typ.IsNil() && returnsValue(a.flow.result.typ) {
 		a.tooWideLambda(native, a.flow.result, c.Span())
 	}
@@ -3667,7 +3667,7 @@ func (a *Analyzer) closurePass(c ast.Closure, s *scope, cl closing) (valued, []v
 		returns = a.lambdaReturn(returns, a.flow.result.typ)
 	}
 	closure := a.arena.Callable(types.CallableSpec{Form: types.Closure, Static: c.Static(), NoDiscard: a.marksNoDiscard(c.Attrs()), Purity: purity, Signature: true, Templates: head.templates[len(a.fn.templates):], Params: params, Return: a.orMixed(returns)})
-	return certain(closure).overflowing(overflows), end
+	return certain(closure).overflowing(overflows).yielding(yields), end
 }
 
 func (a *Analyzer) lambda(e ast.Expr, s *scope) types.Type {
@@ -3826,7 +3826,7 @@ func (a *Analyzer) arrow(f ast.ArrowFunction, s *scope) types.Type {
 	a.arrowHolds(f, s)
 	a.release(inner)
 	closure := a.arena.Callable(types.CallableSpec{Form: types.Closure, Static: f.Static(), NoDiscard: a.marksNoDiscard(f.Attrs()), Purity: purity, Signature: true, Templates: head.templates[len(a.fn.templates):], Params: params, Return: a.orMixed(returns)})
-	a.sourced = heldSource(certain(closure).overflowing(returned.overflows.returnedAs(native, documented)))
+	a.sourced = heldSource(certain(closure).overflowing(returned.overflows.returnedAs(native, documented)).yielding(returned.yieldsAs(a, native, documented)))
 	return closure
 }
 

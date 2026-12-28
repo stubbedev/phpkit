@@ -16,6 +16,9 @@ func (a *Analyzer) readsMissable(e ast.Expr, mark int) bool {
 		d := ast.Narrow[ast.ArrayDimFetch](e)
 		container := a.evaluated(d.Array(), mark)
 		return container.missable || a.mayLackItem(container.typ, a.evaluated(d.Dim(), mark).typ)
+	case ast.KindCall:
+		callee := ast.Narrow[ast.Call](e).Callee()
+		return callee.Kind() != ast.KindConstFetch && a.evaluated(callee, mark).yieldsMissable
 	case ast.KindPropertyFetch:
 		return a.evaluated(ast.Narrow[ast.PropertyFetch](e).Object(), mark).missable
 	case ast.KindMethodCall:
@@ -109,4 +112,10 @@ func joinedMissable(v, other valued, combine func(x, y types.Type) types.Type) (
 		return v.missing(true), true
 	}
 	return normalized(v.typ, combine(v.native, other.native)).overflowing(v.overflows).doubting(v.doubted || other.doubted).missing(true), true
+}
+
+// yieldsAs tells whether a closure that returns the value gives null for want of an item: PHP
+// checks what it returns against a native type.
+func (v valued) yieldsAs(a *Analyzer, native types.Type, documented bool) bool {
+	return v.missable && !documented && (native.IsNil() || a.refinedType(native, refinement{to: a.arena.Null()}).Kind() != types.KindNever)
 }

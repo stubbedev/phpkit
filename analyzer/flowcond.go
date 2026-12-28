@@ -891,7 +891,7 @@ func (a *Analyzer) callTruth(e ast.Expr, mark int, s *scope) types.Truth {
 			return a.listTruth(args, mark)
 		}
 		if name == functionIsCallable && args.Args().Len() > 0 && args.Args().At(0).Value().Kind() == ast.KindArray {
-			return a.pairTruth(args.Args().At(0).Value(), mark)
+			return a.pairTruth(args.Args().At(0).Value(), mark, s)
 		}
 	}
 	call, ok := a.asserting.at(e.ID())

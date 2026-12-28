@@ -292,3 +292,35 @@ function nothingBut(array $nulls, int $n): void
     }
     \strlen($value);
 }
+
+/** @param array<string, C> $map */
+function byClosure(array $map, string $key): int
+{
+    $find = fn(string $k) => $map[$k];
+    if ($find($key) === null) { return 1; }
+    $search = function (string $k) use ($map) { return $map[$k]; };
+    $found = $search($key);
+    if ($found instanceof C) { return 2; }
+    $other = $key === 'a' ? $find : $search;
+    if ($other($key)) { return 3; }
+    if ((fn() => $map[$key])() === null) { return 4; }
+    return 5;
+}
+
+/** @param array<string, C> $map */
+function byTypedClosure(array $map, string $key): int
+{
+    $strict = fn(string $k): C => $map[$k];
+    if ($strict($key) === null) { return 1; }
+    $made = fn(string $k) => new C();
+    if ($made($key) === null) { return 2; }
+    return 3;
+}
+
+/** @param list<C> $list */
+function callables(array $list, int $n): void
+{
+    if (is_callable([$list[$n], 'go'])) { echo 1; }
+    if (is_callable([new C(), 'go'])) { echo 'always'; }
+    if (is_callable([$list[$n], 'missing'])) { echo 'never'; }
+}

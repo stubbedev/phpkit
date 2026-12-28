@@ -162,7 +162,7 @@ func (a *Analyzer) hasProperty(k codex.Class, _ bool, property string) types.Tru
 	return types.MaybeTruthy
 }
 
-func (a *Analyzer) pairTruth(pair ast.Expr, mark int) types.Truth {
+func (a *Analyzer) pairTruth(pair ast.Expr, mark int, s *scope) types.Truth {
 	shape, ok := a.evaluatedType(pair, mark)
 	if !ok || shape.Kind() != types.KindShape {
 		return types.MaybeTruthy
@@ -171,7 +171,11 @@ func (a *Analyzer) pairTruth(pair ast.Expr, mark int) types.Truth {
 	if !ok || method.Kind() != types.KindStringLit || !a.allOf(target, isObject) {
 		return types.MaybeTruthy
 	}
-	return a.testMember(target, method.Literal(), (*Analyzer).callsMethod)
+	truth := a.testMember(target, method.Literal(), (*Analyzer).callsMethod)
+	if truth == types.AlwaysTruthy && a.quietlyApart(ast.Narrow[ast.Array](pair).Items().At(0).Value(), s).missable {
+		return types.MaybeTruthy
+	}
+	return truth
 }
 
 func (a *Analyzer) testMember(target types.Type, name string, test memberTest) types.Truth {
