@@ -1001,6 +1001,11 @@ implicitextremes.php:23:1 missing-template-parameter ArrayObject is generic but 
 includedbuffers.php:18:5 possibly-invalid-return-statement IncludedBuffers\included returns string|false, declared string
 includedbuffers.php:26:5 possibly-invalid-return-statement IncludedBuffers\required returns string|false, declared string
 includedbuffers.php:34:5 possibly-invalid-return-statement IncludedBuffers\evaluated returns string|false, declared string
+inheritedconstructors.php:16:5 missing-parameter-type Agreed\Inheritedconstructors\Direct::__construct has parameter $message with no type
+inheritedconstructors.php:16:5 missing-parameter-type Agreed\Inheritedconstructors\Direct::__construct has parameter $code with no type
+inheritedconstructors.php:24:5 missing-parameter-type Agreed\Inheritedconstructors\Between::__construct has parameter $message with no type
+inheritedconstructors.php:24:5 missing-parameter-type Agreed\Inheritedconstructors\Between::__construct has parameter $code with no type
+inheritedconstructors.php:51:31 invalid-argument argument $objectOrClass of ReflectionEnum::__construct expects class-string<UnitEnum>|UnitEnum, object given
 inheritedmagic.php:6:2 missing-iterable-value-type Agreed\Inheritedmagic\I::__debugInfo return type with no value type in iterable type array
 inheritedmagic.php:8:24 missing-iterable-value-type Agreed\Inheritedmagic\B::__debugInfo return type with no value type in iterable type array
 inheritedreturns.php:18:29 invalid-return-statement Agreed\Inheritedreturns\A::a returns '', declared non-empty-string
@@ -1721,6 +1726,10 @@ platformchecks.php:6:95 invalid-argument argument $type of Agreed\shown expects 
 platformchecks.php:7:99 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int<80200, max> given
 platformchecks.php:8:114 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int<80200, max> given
 platformchecks.php:10:97 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, int<80200, max> given
+privatedocs.php:23:5 missing-parameter-type Agreed\Privatedocs\Relay::start has parameter $action with no type
+privatedocs.php:23:5 missing-return-type Agreed\Privatedocs\Relay::start has no return type
+privatedocs.php:30:21 invalid-argument argument $action of Agreed\Privatedocs\Relay::stop expects string, 5 given
+privatedocs.php:31:23 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, string given
 propertyhookthrows.php:3:53 uninitialized-readonly-property readonly property Agreed\Propertyhookthrows\Open::$r is never initialized
 propertyhookthrows.php:4:92 possibly-undefined-variable variable $line might not be defined
 propertyhookthrows.php:10:96 possibly-undefined-variable variable $line might not be defined

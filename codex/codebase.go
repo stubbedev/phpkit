@@ -949,7 +949,7 @@ func (s *memberSet) documented(r resolved) resolved {
 		return r
 	}
 	for _, a := range s.cl.ancestors {
-		if inherited, ok := a.overridden(r.kind, r.name); ok && inherited.visibility != symbols.Private && s.documents(a.cls.docsOf(&inherited), m) {
+		if inherited, ok := a.overridden(r.kind, r.name); ok && s.documents(a.cls.docsOf(&inherited), m) {
 			r.docs, r.docsOwner = inherited.docs, s.owner(a.cls, inherited.docsOwner)
 			break
 		}
@@ -959,10 +959,10 @@ func (s *memberSet) documented(r resolved) resolved {
 
 // overridden gives the member of the ancestor that one of that name overrides.
 // The body a trait brings is not overridden but replaced, and neither is what the
-// ancestor only has a tag for.
+// ancestor only has a tag for or keeps private.
 func (a ancestor) overridden(kind symbols.MemberKind, name string) (resolved, bool) {
 	r, ok := a.cls.members.lookup(kind, name)
-	if ok && a.cls.memberOf(&r).Origin() != Declared {
+	if ok && (a.cls.memberOf(&r).Origin() != Declared || r.visibility == symbols.Private && a.cls.decl.Kind() != symbols.Trait) {
 		return resolved{}, false
 	}
 	if ok && kind == symbols.Method && a.cls.decl.Kind() == symbols.Trait && a.cls.memberOf(&r).Flags()&symbols.Abstract == 0 {
@@ -1358,7 +1358,7 @@ func (l Lookup) GlobalReturn(dst *types.Arena) types.Type {
 		return l.InClass(dst, doc)
 	}
 	for _, a := range l.c.ancestors {
-		if r, ok := a.overridden(l.r.kind, l.r.name); ok && r.visibility != symbols.Private {
+		if r, ok := a.overridden(l.r.kind, l.r.name); ok {
 			if doc := a.cls.docsOf(&r).GlobalReturn(); !doc.IsNil() {
 				return l.inClass(dst, doc, owner(l.c.ancestorIndex(a.cls.declaring(r.docsOwner).Name())))
 			}
@@ -1505,14 +1505,14 @@ func (l Lookup) writtenOut(p Param) types.Type { return p.Out() }
 
 func (l Lookup) inheritedParamDoc(i int, name string, read func(Lookup, Param) types.Type, documents func(ClassLike) bool) (types.Type, owner, bool) {
 	byName := strings.EqualFold(l.r.name, token.TextConstructor)
-	if l.r.docsOwner != l.r.owner && (!byName || documents(l.c.declaring(l.r.docsOwner))) {
+	if from := l.c.declaring(l.r.docsOwner); l.r.docsOwner != l.r.owner && (!byName || (l.c.cb.Builtin(l.Member().File()) || !l.c.cb.Builtin(from.File())) && documents(from)) {
 		if doc, ok := l.paramDoc(l.c.docsOf(&l.r), paramPlace{i, name, byName}, read); ok {
 			return doc, l.r.docsOwner, true
 		}
 	}
 	for _, a := range l.c.ancestors {
 		r, ok := a.overridden(l.r.kind, l.r.name)
-		if !ok || byName && (l.c.cb.Builtin(a.cls.decl.File()) || !documents(a.cls.decl)) {
+		if !ok || byName && (l.c.cb.Builtin(a.cls.declaring(r.owner).File()) || !documents(a.cls.decl)) {
 			continue
 		}
 		if doc, ok := l.paramDoc(a.cls.docsOf(&r), paramPlace{i, name, byName}, read); ok {
