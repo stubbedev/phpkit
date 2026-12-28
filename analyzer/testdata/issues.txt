@@ -1999,6 +1999,10 @@ voidresults.php:31:83 void-expression-used the result of match(true) { default =
 voidresults.php:36:36 void-result-used the result of vdoc is used, but it returns void
 voidresults.php:40:10 void-result-used the result of vd is used, but it returns void
 voidresults.php:40:10 invalid-method-call method foo() called on void
+voidreturns.php:12:5 mismatching-docblock-return-type @return of write is string, which the native void does not allow
+voidreturns.php:20:5 mismatching-docblock-return-type @return of leave is int, which the native void does not allow
+voidreturns.php:31:9 missing-return-statement VoidReturns\Logs::told can end without returning string
+voidreturns.php:38:9 missing-return-statement VoidReturns\Logs::typed can end without returning string
 walkedtraits.php:21:9 possibly-null-method-call method send() called on App\CalledMethods\Socket|null, which might be null
 walkorder.php:12:23 possibly-invalid-argument argument $string of strlen expects string, string|null given
 walkorder.php:120:23 possibly-invalid-argument argument $string of strlen expects string, string|null given

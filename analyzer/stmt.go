@@ -1070,11 +1070,11 @@ func (a *Analyzer) emptyReturn(r ast.Return) {
 	if a.fn.returns.IsNil() || !a.checksReturns() {
 		return
 	}
-	declared := a.declaredReturn()
+	declared, native := a.writtenReturn()
 	switch {
 	case declared.Kind() == types.KindNever:
 		a.report(named(NeverReturnStatement, r.Span(), a.fn.subject.String()))
-	case !isUnknown(declared) && !a.anyOf(declared, mayBeVoid):
+	case !isUnknown(declared) && !a.anyOf(declared, mayBeVoid) && native.Kind() != types.KindVoid:
 		a.report(typed(EmptyReturn, r.Span(), a.fn.subject.String(), declared))
 	}
 }
