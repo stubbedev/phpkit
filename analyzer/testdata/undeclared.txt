@@ -1471,6 +1471,23 @@ nextkeys.php:167:1 missing-return-type Undeclared\NextKeys\listAfterUnset has no
 onlyinstance.php:14 self::$only = new Node() => Undeclared\OnlyInstance\Node
 onlyinstance.php:9:20 missing-property-type property Undeclared\OnlyInstance\Node::$only has no type
 onlyinstance.php:11:5 missing-return-type Undeclared\OnlyInstance\Node::only has no return type
+overlaidloops.php:7 $fields = ['a' => 1, 'k' => 'v'] => array{a: 1, k: 'v'}
+overlaidloops.php:8 $items = [] => array{}
+overlaidloops.php:9 $items['s' . $key] = $value => bool
+overlaidloops.php:12 $key = $item => 1|'v'
+overlaidloops.php:21 $fields = ['a' => 1, 'k' => 'v'] => array{a: 1, k: 'v'}
+overlaidloops.php:22 $items = [] => array{}
+overlaidloops.php:23 $items['s' . $name] = $value => bool
+overlaidloops.php:26 $name = $field => 1|'v'
+overlaidloops.php:28 $items[$key] = $item ? 1.5 : 2 => 1.5|2
+overlaidloops.php:36 $fields = ['a' => 1, 'k' => 'v'] => array{a: 1, k: 'v'}
+overlaidloops.php:37 $items = [] => array{}
+overlaidloops.php:38 $items['s' . $name] = $value => bool
+overlaidloops.php:41 $name = $field => 1|'v'
+overlaidloops.php:43 $items[$key] = 1.5 => 1.5
+overlaidloops.php:5:1 missing-return-type Undeclared\OverlaidLoops\sameItem has no return type
+overlaidloops.php:19:1 missing-return-type Undeclared\OverlaidLoops\sameKey has no return type
+overlaidloops.php:34:1 missing-return-type Undeclared\OverlaidLoops\eachItsOwn has no return type
 parameters.php:22 $list = ['b', 'a'] => array{'b', 'a'}
 parameters.php:25 $first = $this->first(...) => Closure(mixed $value): mixed
 parameters.php:27 $name = 'dyn' . 'amic' => 'dynamic'

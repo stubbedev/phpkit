@@ -44,6 +44,9 @@ type exit struct {
 	// swept is what a foreach by reference goes over, where more than its variable is
 	// written to it.
 	swept ast.Expr
+	// overlaid tells that a foreach in the body puts its own keys or items in a variable
+	// of this one.
+	overlaid bool
 }
 
 func (a *Analyzer) loop(st ast.Stmt, s *scope) {
@@ -60,6 +63,7 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 		a.discardAll(e.counters, s)
 	case ast.KindForeach:
 		f := ast.Narrow[ast.Foreach](st)
+		a.overlay(f)
 		t := a.expr(f.Subject(), s)
 		if f.ByRef() || takesParts(f.Value()) {
 			a.inferredSwept(t, f.Span(), s)
@@ -411,9 +415,22 @@ func (a *Analyzer) iterationElement(f ast.Foreach) string {
 	return ast.VariableName(a.src.Text, v)
 }
 
+// overlay notes that a foreach takes a variable of one that it is in.
+func (a *Analyzer) overlay(inner ast.Foreach) {
+	for i := range a.exits[a.fn.exits:] {
+		e := &a.exits[a.fn.exits+i]
+		outer, ok := ast.As[ast.Foreach](e.stmt)
+		e.overlaid = e.overlaid || ok && (a.iterationTakes(inner, outer.Key()) || a.iterationTakes(inner, outer.Value()))
+	}
+}
+
+func (a *Analyzer) iterationTakes(f ast.Foreach, target ast.Expr) bool {
+	return target.Kind() == ast.KindVariable && (a.sameState(f.Key(), target) || a.sameState(f.Value(), target))
+}
+
 func (a *Analyzer) iterationWritten(st ast.Stmt, e *exit, back *scope) iteration {
 	f, ok := ast.As[ast.Foreach](st)
-	if !ok || back.exited || !a.narrowable(f.Subject()) || a.itemAnnotated(e.element) {
+	if !ok || back.exited || e.overlaid || !a.narrowable(f.Subject()) || a.itemAnnotated(e.element) {
 		return iteration{}
 	}
 	if f.ByRef() {
@@ -450,7 +467,7 @@ func (s *scope) iterated(name string) (valued, bool) {
 }
 
 func (a *Analyzer) settleElement(e *exit, s *scope) {
-	if s.exited || e.dim == token.TextNone || e.element == token.TextNone {
+	if s.exited || e.overlaid || e.dim == token.TextNone || e.element == token.TextNone {
 		return
 	}
 	written, ok := s.get(e.dim)
