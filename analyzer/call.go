@@ -2517,6 +2517,7 @@ func (a *Analyzer) call(c ast.Call, s *scope) types.Type {
 	}
 	a.pureCalled(c.Expr(), d, args)
 	a.unusedResult(c.Expr(), d, args, s)
+	a.handlerRegistered(fn, args, c.Span())
 	params := a.comparatorParams(fn, a.memberParams(fn), c.Args(), args)
 	if !c.Args().RestPlaceholder() {
 		a.looseCall(fn, params, args, c.Span())

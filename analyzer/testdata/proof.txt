@@ -1842,6 +1842,16 @@ refusedvalues.php:21:49 unproven-call nothing shows that mb_encode_mimeheader ac
 refusedvalues.php:21:49 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 refusedvalues.php:22:73 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 refusedvalues.php:23:42 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+registeredhandlers.php:21:9 possible-integer-overflow int + 1 can leave the integer range and become a float
+registeredhandlers.php:20:23 unproven-call PHP may run what set_error_handler registers wherever code raises a warning, and what that writes is not taken into account there
+registeredhandlers.php:42:27 unproven-call PHP may run what spl_autoload_register registers wherever code names a class, and what that writes is not taken into account there
+registeredhandlers.php:43:27 unproven-call PHP may run what spl_autoload_register registers wherever code names a class, and what that writes is not taken into account there
+registeredhandlers.php:44:5 unproven-call PHP may run what spl_autoload_register registers wherever code names a class, and what that writes is not taken into account there
+registeredhandlers.php:50:9 invalid-operand + on mixed and int<0, max>
+registeredhandlers.php:49:14 unproven-call PHP may run what ob_start registers wherever code prints, and what that writes is not taken into account there
+registeredhandlers.php:58:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
+registeredhandlers.php:58:27 unproven-call PHP may run what pcntl_signal registers wherever code is interrupted by a signal, and what that writes is not taken into account there
+registeredhandlers.php:66:10 undefined-array-index offset 'any' does not exist on array{}
 rememberedmembers.php:20:13 unproven-call nothing shows that Closure accepts these arguments
 rememberedmembers.php:33:18 redundant-condition $a->kept === 1 is always true
 rememberedmembers.php:48:5 possibly-invalid-return-statement Proof\RememberedMembers\copied returns int|null, declared int
@@ -2117,10 +2127,16 @@ spreadarguments.php:26:41 possible-integer-overflow int + int can leave the inte
 spreadarguments.php:32:53 invalid-argument argument $a of SpreadArguments\two expects int, mixed given
 spreadarguments.php:32:53 invalid-argument argument $b of SpreadArguments\two expects int, mixed given
 statedcallbacks.php:10:47 unproven-call nothing shows that ob_start accepts these arguments
+statedcallbacks.php:10:56 unproven-call PHP may run what ob_start registers wherever code prints, and what that writes is not taken into account there
 statedcallbacks.php:11:49 unproven-call nothing shows that ob_start accepts these arguments
+statedcallbacks.php:11:58 unproven-call PHP may run what ob_start registers wherever code prints, and what that writes is not taken into account there
 statedcallbacks.php:12:36 unproven-call nothing shows that ob_start accepts these arguments
 statedcallbacks.php:12:45 too-many-arguments strtoupper expects at most 1 arguments, 2 given
 statedcallbacks.php:13:36 unproven-call nothing shows that ob_start accepts these arguments
+statedcallbacks.php:17:14 unproven-call PHP may run what ob_start registers wherever code prints, and what that writes is not taken into account there
+statedcallbacks.php:18:14 unproven-call PHP may run what ob_start registers wherever code prints, and what that writes is not taken into account there
+statedcallbacks.php:19:14 unproven-call PHP may run what ob_start registers wherever code prints, and what that writes is not taken into account there
+statedcallbacks.php:20:14 unproven-call PHP may run what ob_start registers wherever code prints, and what that writes is not taken into account there
 statedcallbacks.php:23:45 unproven-call nothing shows that xml_set_character_data_handler accepts these arguments
 statedcallbacks.php:29:44 unproven-call nothing shows that Redis::subscribe accepts these arguments
 statedcallbacks.php:29:69 invalid-argument argument $cb of Redis::subscribe expects callable(Redis, string, string): mixed, Closure(string): void given
@@ -2240,9 +2256,12 @@ thrownwrites.php:124:13 missing-throws-docblock ThrownWrites\Counter::refuse can
 thrownwrites.php:143:13 deprecated-syntax returning from a finally block is deprecated since PHP 8.6
 thrownwrites.php:154:17 redundant-condition $count->thrown === 1 is always true
 tickedcallbacks.php:8:5 too-few-arguments Closure(int): void expects at least 1 arguments, 0 given
+tickedcallbacks.php:10:28 unproven-call PHP may run what register_tick_function registers wherever code ends a statement, and what that writes is not taken into account there
 tickedcallbacks.php:10:5 unproven-call nothing shows that callable accepts these arguments
+tickedcallbacks.php:11:28 unproven-call PHP may run what register_tick_function registers wherever code ends a statement, and what that writes is not taken into account there
 tickedcallbacks.php:11:5 unproven-call nothing shows that callable accepts these arguments
 tickedcallbacks.php:13:5 too-few-arguments Closure(int): void expects at least 1 arguments, 0 given
+tickedcallbacks.php:20:28 unproven-call PHP may run what register_tick_function registers wherever code ends a statement, and what that writes is not taken into account there
 tickedcallbacks.php:21:76 invalid-argument argument $a of Closure(string): void expects string, stdClass given
 tidiedtexts.php:4:72 uncaught-error Error can be thrown here, and nothing catches or declares it
 tidiedtexts.php:6:45 uncaught-error Error can be thrown here, and nothing catches or declares it
