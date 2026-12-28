@@ -252,6 +252,53 @@ func (w *propertyWidths) find(k codex.Class, name string) *propertyWidth {
 	return nil
 }
 
+// widthReferenced notes what a callee may leave in a property that it takes by reference.
+func (a *Analyzer) widthReferenced(d declared, i int, arg ast.Arg, s *scope) {
+	if len(a.widths.properties) == 0 || d.prefersReference() {
+		return
+	}
+	value := arg.Value()
+	for value.Kind() == ast.KindArrayDimFetch {
+		value = ast.Narrow[ast.ArrayDimFetch](value).Array()
+	}
+	if !isPropertyFetch(value) {
+		return
+	}
+	a.quiet++
+	p, ok := a.fetchedProperty(value, s)
+	a.quiet--
+	if !ok {
+		return
+	}
+	width := a.widths.find(p.class, p.look.Name())
+	if width == nil {
+		return
+	}
+	left := width.declared
+	if value == arg.Value() {
+		left = a.leftByReference(d, i, arg, left)
+	}
+	width.assigned = append(width.assigned, left)
+}
+
+func (a *Analyzer) leftByReference(d declared, i int, arg ast.Arg, held types.Type) types.Type {
+	if !d.ok {
+		return held
+	}
+	param, ok := memberParam(d.member, i, a.argumentName(arg))
+	if !ok {
+		return held
+	}
+	left := param.Out()
+	if left.IsNil() {
+		left = param.Type()
+	}
+	if left.IsNil() || isUnknown(left) {
+		return held
+	}
+	return a.expand(a.templateBounds(a.arena.Import(left)))
+}
+
 func (a *Analyzer) tooWideProperties() {
 	if a.widths.unknown {
 		return

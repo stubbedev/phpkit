@@ -448,11 +448,7 @@ func (a *Analyzer) assertionArguments(call asserting, site callSite, argTypes []
 		if arg.Unpack() {
 			break
 		}
-		name := token.TextNone
-		if !arg.Name().IsNil() {
-			name = arg.Name().Span().Text(a.src.Text)
-		}
-		if p, ok := given.c.paramFor(i, name); ok && i < len(argTypes) {
+		if p, ok := given.c.paramFor(i, a.argumentName(arg)); ok && i < len(argTypes) {
 			a.pairs = append(a.pairs, pairing{param: p, arg: argument{value: arg.Value(), typ: argTypes[i]}, position: i + 1})
 			a.infer(p.typ, argTypes[i], &given.binds)
 		}
@@ -519,11 +515,7 @@ func (a *Analyzer) specify(call asserting, site callSite, argTypes []types.Type,
 	d := call.declared
 	mark := len(a.argBuf)
 	for i, arg := range site.args.Args().All() {
-		at := argument{typ: argTypes[i], unpack: arg.Unpack(), span: arg.Span()}
-		if !arg.Name().IsNil() {
-			at.name = arg.Name().Span().Text(a.src.Text)
-		}
-		a.argBuf = append(a.argBuf, at)
+		a.argBuf = append(a.argBuf, argument{typ: argTypes[i], name: a.argumentName(arg), unpack: arg.Unpack(), span: arg.Span()})
 	}
 	args := a.argBuf[mark:len(a.argBuf):len(a.argBuf)]
 	defer a.dropArguments(args)

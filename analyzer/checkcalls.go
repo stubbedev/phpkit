@@ -90,11 +90,7 @@ func (a *Analyzer) passedByReference(d declared, i int, arg ast.Arg, s *scope) {
 	if !a.enabled.has(InvalidPassByReference) || !d.ok || arg.Unpack() || d.prefersReference() {
 		return
 	}
-	name := token.TextNone
-	if !arg.Name().IsNil() {
-		name = arg.Name().Span().Text(a.src.Text)
-	}
-	param, ok := memberParam(d.member, i, name)
+	param, ok := memberParam(d.member, i, a.argumentName(arg))
 	if !ok {
 		return
 	}
@@ -113,6 +109,13 @@ func (a *Analyzer) passedByReference(d declared, i int, arg ast.Arg, s *scope) {
 	default:
 		a.referenceModifies(p, value.Span())
 	}
+}
+
+func (a *Analyzer) argumentName(arg ast.Arg) string {
+	if arg.Name().IsNil() {
+		return token.TextNone
+	}
+	return arg.Name().Span().Text(a.src.Text)
 }
 
 func (d declared) prefersReference() bool {

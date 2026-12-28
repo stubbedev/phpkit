@@ -1296,6 +1296,11 @@ rangethrows.php:70:14 dead-catch ValueError is caught, but the try block never t
 rangethrows.php:80:14 dead-catch ValueError is caught, but the try block never throws it
 rangethrows.php:90:14 dead-catch ValueError is caught, but the try block never throws it
 rangethrows.php:120:14 dead-catch ValueError is caught, but the try block never throws it
+referencedproperties.php:26:14 possibly-invalid-argument argument $array of next expects array|object, array<int>|null given
+referencedproperties.php:27:21 possibly-invalid-argument argument $a of ReferencedProperties\Stacks::fill expects array<int>, array<int>|null given
+referencedproperties.php:8:13 too-wide-property-type property ReferencedProperties\Stacks::$moved is never assigned null, so it can be removed from the property type
+referencedproperties.php:10:13 too-wide-property-type property ReferencedProperties\Stacks::$filled is never assigned null, so it can be removed from the property type
+referencedproperties.php:22:13 too-wide-property-type property ReferencedProperties\Stacks::$told is never assigned null, so it can be removed from the property type
 remembered.php:31:16 null-method-call method code() called on null
 remembered.php:38:20 possibly-null-method-call method code() called on App\Remembered\Stream|null, which might be null
 reportonce.php:11:14 non-existent-class class App\ReportOnce\MissingA does not exist

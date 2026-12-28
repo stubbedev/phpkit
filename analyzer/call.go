@@ -394,10 +394,7 @@ func (a *Analyzer) arguments(list ast.ArgList, s *scope, d declared) []argument 
 	defer func() { a.handed, a.madeCaptures = handed, a.madeCaptures[:captured] }()
 	lambdas := false
 	for i, arg := range list.Args().All() {
-		at := argument{unpack: arg.Unpack(), span: arg.Span(), value: arg.Value(), handedOn: a.strict&StrictUnpacking != 0 && a.holdsArguments(arg.Value(), s)}
-		if !arg.Name().IsNil() {
-			at.name = arg.Name().Span().Text(a.src.Text)
-		}
+		at := argument{name: a.argumentName(arg), unpack: arg.Unpack(), span: arg.Span(), value: arg.Value(), handedOn: a.strict&StrictUnpacking != 0 && a.holdsArguments(arg.Value(), s)}
 		a.noteArgument(d, i, arg)
 		literal := !arg.Unpack() && holdsLambda(arg.Value())
 		at.lambda = isLambda(arg.Value())
@@ -508,6 +505,7 @@ func (a *Analyzer) argument(at *argument, arg ast.Arg, i int, s *scope, d declar
 		}
 	case d.byRef(i, at.name):
 		a.passedByReference(d, i, arg, s)
+		a.widthReferenced(d, i, arg, s)
 		outer := a.silence(writableOffsetCodes)
 		at.valued = a.createdBy(arg.Value(), s)
 		if a.passesNewItem(arg.Value(), s) && a.refusesNull(d, i, at.name) {
