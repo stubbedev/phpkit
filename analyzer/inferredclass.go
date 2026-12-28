@@ -793,13 +793,14 @@ func (a *Analyzer) inferredAssigned(target ast.Expr, value valued, s *scope) {
 	r.saw(r.slots[at].member, target.Span())
 }
 
-// skipsReturn tells whether a return is not reached with what is known so far.
+// skipsReturn tells whether a return is not reached with what is known so far. While the
+// static variables are inferred that says nothing, as more is known of them in the end.
 func (a *Analyzer) skipsReturn(s *scope) bool {
 	r := a.inferred.reader
 	if r == nil || a.inClosure() || !unreached(s) {
 		return false
 	}
-	r.bodies[r.reading].skips = true
+	r.bodies[r.reading].skips = r.bodies[r.reading].skips || len(s.watched.statics) == 0
 	return true
 }
 

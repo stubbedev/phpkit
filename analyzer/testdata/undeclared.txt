@@ -234,6 +234,20 @@ bound.php:24:28 invalid-argument argument $statement of oci_define_by_name expec
 bound.php:25:32 invalid-argument argument $statement of oci_bind_array_by_name expects resource, mixed given
 bound.php:26:23 invalid-argument argument $statement of ocibindbyname expects resource, mixed given
 bound.php:27:25 invalid-argument argument $statement of ocidefinebyname expects resource, mixed given
+cachedreturns.php:9 $first = self::cached((string) $word) => __benevolent<int<1, max>|non-falsy-string>
+cachedreturns.php:10 $second = self::cached((string) $word) => __benevolent<int<1, max>|non-falsy-string>
+cachedreturns.php:11 $never = self::neverCached((string) $word) => mixed
+cachedreturns.php:21 $cache["k$word"] = $word . '!' => non-falsy-string
+cachedreturns.php:7:5 missing-parameter-type Undeclared\CachedReturns\Cached::shown has parameter $word with no type
+cachedreturns.php:7:5 missing-return-type Undeclared\CachedReturns\Cached::shown has no return type
+cachedreturns.php:15:5 missing-parameter-type Undeclared\CachedReturns\Cached::cached has parameter $word with no type
+cachedreturns.php:15:5 missing-return-type Undeclared\CachedReturns\Cached::cached has no return type
+cachedreturns.php:25:5 missing-parameter-type Undeclared\CachedReturns\Cached::neverCached has parameter $word with no type
+cachedreturns.php:25:5 missing-return-type Undeclared\CachedReturns\Cached::neverCached has no return type
+cachedreturns.php:9:31 mixed-conversion (string) cannot convert mixed
+cachedreturns.php:10:32 mixed-conversion (string) cannot convert mixed
+cachedreturns.php:11:36 mixed-conversion (string) cannot convert mixed
+cachedreturns.php:28:19 impossible-isset $cache[$word] in isset() is never set
 calledforeffect.php:27 $this->open = false => false
 calledforeffect.php:35:5 missing-return-type App\CalledForEffect\Connection::send has no return type
 classofvalue.php:8 $class = $value::class => class-string
