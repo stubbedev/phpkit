@@ -1745,6 +1745,16 @@ unreadproperties.php:100:36 missing-parameter-type Checks\UnreadProperties\Other
 unreadproperties.php:101:34 unread-property private property Checks\UnreadProperties\Abs::$h is never read
 unreadproperties.php:101:63 unread-property private property Checks\UnreadProperties\Abs::$k is never read
 unreadproperties.php:97:30 unread-property private property class@anonymoustestdata/checks/unreadproperties.php:3698::$anon is never read
+unusednull.php:15:5 too-wide-return-type Checks\UnusedNull\Schema::resolveAlias never returns null, so it can be removed from the return type
+unusednull.php:25:5 too-wide-return-type Checks\UnusedNull\Schema::algorithm never returns null, so it can be removed from the return type
+unusednull.php:33:5 too-wide-return-type Checks\UnusedNull\Schema::strictly never returns null, so it can be removed from the return type
+unusednull.php:46:13 missing-iterable-value-type Checks\UnusedNull\Untyped::$aliases type with no value type in iterable type array
+unusednull.php:49:13 missing-property-type property Checks\UnusedNull\Untyped::$classes has no type
+unusednull.php:84:13 missing-property-type property Checks\UnusedNull\Untyped::$plain has no type
+unusednull.php:51:5 too-wide-return-type Checks\UnusedNull\Untyped::resolveAlias never returns null, so it can be removed from the return type
+unusednull.php:62:5 too-wide-return-type Checks\UnusedNull\Untyped::algorithm never returns null, so it can be removed from the return type
+unusednull.php:71:5 too-wide-return-type Checks\UnusedNull\Untyped::direct never returns null, so it can be removed from the return type
+unusednull.php:86:5 too-wide-return-type Checks\UnusedNull\Untyped::loosely never returns null, so it can be removed from the return type
 usage.php:38:5 impure-function-call pure Checks\Usage\compute calls impure code
 usage.php:39:17 impure-function-call pure Checks\Usage\compute calls impure code
 usage.php:44:5 deprecated-usage Checks\Usage\Old is deprecated

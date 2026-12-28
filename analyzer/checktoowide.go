@@ -80,9 +80,11 @@ func (a *Analyzer) reaches(atom, used types.Type) bool {
 	return a.anyOf(used, func(t types.Type) bool { return !a.check.Disjoint(atom, t) })
 }
 
+// indefinite tells whether a type may be anything declared. One that is only known not to be
+// null still leaves out the null.
 func (a *Analyzer) indefinite(t types.Type) bool {
-	return isUnknown(t) || a.anyOf(t, func(atom types.Type) bool {
-		return isUnknown(atom) || isTemplate(atom) || atom.Kind() == types.KindVoid || a.namesUnknown(atom)
+	return isUnknown(t) && !nonNullMixed(t) || a.anyOf(t, func(atom types.Type) bool {
+		return isUnknown(atom) && !nonNullMixed(atom) || isTemplate(atom) || atom.Kind() == types.KindVoid || a.namesUnknown(atom)
 	})
 }
 
