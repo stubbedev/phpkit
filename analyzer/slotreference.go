@@ -1054,12 +1054,19 @@ func (a *Analyzer) rearrangedReferences(s *scope) {
 		if r.dropped || len(r.keys) == 0 || a.holderOf(r.slot, s) == s.references.variable(s.vars.names.find(r.base())).holder {
 			continue
 		}
+		moved := *r
+		moved.keys = slices.Clone(r.keys)
+		moved.keys[0] = a.arena.ArrayKey()
 		own := s.ownReferences()
+		if same := s.findReference(moved); same != missing && same != int(at) {
+			own.doubt(same)
+			own.pending = append(own.pending, int32(same))
+			own.drop(int(at))
+			continue
+		}
 		r = own.at(int(at))
 		s.leaveSlots(int(at), r.slot)
-		r.keys = slices.Clone(r.keys)
-		r.keys[0] = a.arena.ArrayKey()
-		r.path = token.TextNone
+		r.keys, r.path = moved.keys, token.TextNone
 		own.doubt(int(at))
 		own.pending = append(own.pending, at)
 		s.enterSlots(int(at), r.slot)
