@@ -104,8 +104,8 @@ func (m *membership) holds(t types.Type, v value) bool {
 }
 
 func (m *membership) subtracts(t types.Type, v value) bool {
-	s := t.Subtracted()
-	return !s.IsNil() && isPlain(s) && m.holds(s, v)
+	s, exact := t.Subtracted(), membership{t: m.t, cb: m.cb}
+	return !s.IsNil() && isPlain(s) && exact.holds(s, v)
 }
 
 func inMixed(k types.MixedKind, v value) bool {

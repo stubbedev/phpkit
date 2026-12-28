@@ -25,6 +25,8 @@ final class Recorder
     /** @var array<class-string, string> */
     private array $lineages = [];
     private int $steps = 0;
+    /** Whether a stop was thrown: PHP itself would not have got to what catches it. */
+    private bool $stopped = false;
 
     /** @param resource $out */
     public function __construct(private string $target, private $out, private string $work)
@@ -34,19 +36,17 @@ final class Recorder
     public function begin(int $call): void
     {
         $this->steps = 0;
+        $this->stopped = false;
         fwrite($this->out, "call\t$call\n");
         fflush($this->out);
     }
 
     public function record(string $file, int $node, mixed $value, bool $overflows): mixed
     {
-        if ($overflows && is_float($value)) {
-            throw new Stop();
+        if ($overflows && is_float($value) || ++$this->steps > self::MAX_STEPS) {
+            throw $this->stop();
         }
-        if (++$this->steps > self::MAX_STEPS) {
-            throw new Stop();
-        }
-        if ($file === $this->target && count($this->seen[$node] ?? []) < self::MAX_VALUES) {
+        if (!$this->stopped && $file === $this->target && count($this->seen[$node] ?? []) < self::MAX_VALUES) {
             $described = $this->describe($value, 0);
             if (!isset($this->seen[$node][$described])) {
                 $this->seen[$node][$described] = true;
@@ -57,8 +57,18 @@ final class Recorder
         return $value;
     }
 
+    public function stop(string $why = ''): Stop
+    {
+        $this->stopped = true;
+
+        return new Stop($why);
+    }
+
     public function fault(string $file, int $line, string $message): void
     {
+        if ($this->stopped) {
+            return;
+        }
         $fault = basename($file) . "\t$line\t" . base64_encode($message);
         if (!isset($this->faults[$fault])) {
             $this->faults[$fault] = true;
@@ -184,7 +194,7 @@ error_reporting(E_ALL);
 set_error_handler(static function (int $level, string $message, string $file, int $line): bool {
     if (error_reporting() & $level & ~(E_DEPRECATED | E_USER_DEPRECATED | E_USER_WARNING | E_USER_NOTICE | E_USER_ERROR)) {
         $GLOBALS['phpkit recorder']->fault($file, $line, $message);
-        throw new Stop($message);
+        throw $GLOBALS['phpkit recorder']->stop($message);
     }
 
     return true;
