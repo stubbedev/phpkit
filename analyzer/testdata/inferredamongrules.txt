@@ -194,7 +194,6 @@ implicit:
 - issetoffsets.php:19:15 possibly-invalid-array-offset array key $im might have the invalid type mixed
 - issetoffsets.php:20:28 possibly-invalid-array-offset array key $level might have the invalid type mixed
 - issetoffsets.php:21:22 possibly-invalid-array-offset array key $level might have the invalid type mixed
-- issetoffsets.php:53:36 invalid-argument argument $string of strlen expects string, mixed given
 - mixedarithmetic.php:11:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, mixed given
 - mixedarithmetic.php:20:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, non-empty-array given
 - mixedarithmetic.php:21:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, mixed given
@@ -246,7 +245,6 @@ implicit:
 + explicitelements.php:44:53 invalid-argument argument $string of strlen expects string, int given
 + explicitelements.php:44:84 invalid-argument argument $string of strlen expects string, int given
 + issetoffsets.php:48:24 impossible-condition is_array($m2) is always false
-+ issetoffsets.php:53:36 invalid-argument argument $string of strlen expects string, mixed|null given
 + mixedarithmetic.php:11:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, (float|int) given
 + mixedarithmetic.php:20:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, array{1, ...<array-key, mixed>} given
 + mixedarithmetic.php:21:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, (float|int) given

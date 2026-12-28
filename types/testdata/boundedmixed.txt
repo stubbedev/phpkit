@@ -1,0 +1,19 @@
+# The kinds of values to subtract from mixed, a type, whether that holds what is left of
+# mixed, then the truthy part of what is left, its falsy part, and both joined. An object of
+# some builtin classes is falsy.
+array|scalar|resource|closed-resource|null object yes nonnull~(array|closed-resource|resource|scalar) nonnull~(array|closed-resource|resource|scalar) nonnull~(array|closed-resource|resource|scalar)
+array|scalar|resource|closed-resource|null object|int yes nonnull~(array|closed-resource|resource|scalar) nonnull~(array|closed-resource|resource|scalar) nonnull~(array|closed-resource|resource|scalar)
+array|scalar|resource|closed-resource|null Foo no nonnull~(array|closed-resource|resource|scalar) nonnull~(array|closed-resource|resource|scalar) nonnull~(array|closed-resource|resource|scalar)
+array|scalar|resource|closed-resource object no non-empty-mixed~(array|closed-resource|resource|scalar) mixed~(array|closed-resource|resource|scalar) mixed~(array|closed-resource|resource|scalar)
+array|scalar|resource|closed-resource ?object yes non-empty-mixed~(array|closed-resource|resource|scalar) mixed~(array|closed-resource|resource|scalar) mixed~(array|closed-resource|resource|scalar)
+object|scalar|resource|closed-resource|null array yes non-empty-mixed~(closed-resource|object|resource|scalar) array{} nonnull~(closed-resource|object|resource|scalar)
+object|scalar|resource|closed-resource|null iterable yes non-empty-mixed~(closed-resource|object|resource|scalar) array{} nonnull~(closed-resource|object|resource|scalar)
+object|scalar|resource|closed-resource|null array<int> no non-empty-mixed~(closed-resource|object|resource|scalar) array{} nonnull~(closed-resource|object|resource|scalar)
+object|scalar|resource|closed-resource|null non-empty-array no non-empty-mixed~(closed-resource|object|resource|scalar) array{} nonnull~(closed-resource|object|resource|scalar)
+array|object|resource|closed-resource|null scalar yes non-empty-mixed~(array|closed-resource|object|resource) "0|0.0|''|'0'|false" nonnull~(array|closed-resource|object|resource)
+array|object|resource|closed-resource|null int|string no non-empty-mixed~(array|closed-resource|object|resource) "0|0.0|''|'0'|false" nonnull~(array|closed-resource|object|resource)
+array|scalar|null object|resource|closed-resource yes nonnull~(array|scalar) nonnull~(array|scalar) nonnull~(array|scalar)
+array|scalar|null object|resource no nonnull~(array|scalar) nonnull~(array|scalar) nonnull~(array|scalar)
+array|scalar|null object no nonnull~(array|scalar) nonnull~(array|scalar) nonnull~(array|scalar)
+array|scalar|resource|closed-resource|null int no nonnull~(array|closed-resource|resource|scalar) nonnull~(array|closed-resource|resource|scalar) nonnull~(array|closed-resource|resource|scalar)
+array|scalar|resource|null object no "nonnull~(array|resource|scalar)" "nonnull~(array|resource|scalar)" "nonnull~(array|resource|scalar)"

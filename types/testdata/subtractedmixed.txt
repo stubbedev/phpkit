@@ -12,3 +12,6 @@ Countable Base mixed yes no
 Base|Figure Countable|Base mixed yes no
 Base|Blob Circle mixed~(Base|Blob) yes yes
 Base|Blob Figure mixed~Base yes no
+object|scalar|resource|closed-resource|null array nonnull~(closed-resource|object|resource|scalar) yes yes
+object|scalar|resource|closed-resource|null null mixed~(closed-resource|object|resource|scalar) no no
+object|scalar|resource|closed-resource|null 1 "nonnull~(bool|closed-resource|float|int<min, 0>|int<2, max>|object|resource|string)" yes no

@@ -255,8 +255,10 @@ var keywordTypes = withTables(map[string]func(*Arena) Type{
 	phpdoc.KeywordStringNotStringable: func(a *Arena) Type { return a.String(0) },
 })
 
-func (a *Arena) falsey() Type {
-	return a.Union(a.Null(), a.False(), a.IntLit(0), a.FloatLit(0), a.StringLit(token.TextNone), a.StringLit(falsyDigit), a.Shape(ShapeSpec{}))
+func (a *Arena) falsey() Type { return a.Union(a.Null(), a.falseyValue()) }
+
+func (a *Arena) falseyValue() Type {
+	return a.Union(a.False(), a.IntLit(0), a.FloatLit(0), a.StringLit(token.TextNone), a.StringLit(falsyDigit), a.Shape(ShapeSpec{}))
 }
 
 func arrayOf(s Size) func(*Arena, []Type) Type {

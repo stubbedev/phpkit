@@ -270,16 +270,16 @@ func (c *Checker) intersectKinds(dst *Arena, x, y Type) Type {
 	case x.Kind() == KindClassString && y.Kind() == KindClassString:
 		return c.intersectClassStrings(dst, x, y)
 	case falsyMixed(y) && x.Kind() == KindMixed && !falsyMixed(x):
-		return c.falsyOf(dst, x)
+		return c.falsyOfMixed(dst, x)
 	case falsyMixed(x) && y.Kind() == KindMixed && !falsyMixed(y):
-		return c.falsyOf(dst, y)
+		return c.falsyOfMixed(dst, y)
 	case c.rawOf(x, y):
 		return dst.Import(y)
 	case c.rawOf(y, x):
 		return dst.Import(x)
-	case c.contains(y, x):
+	case !boundOf(x, y) && c.contains(y, x):
 		return dst.Import(x)
-	case c.contains(x, y):
+	case !boundOf(y, x) && c.contains(x, y):
 		return dst.Import(y)
 	}
 	if parts, n := c.split(x); n > 0 {
@@ -318,6 +318,12 @@ func (c *Checker) intersectKinds(dst *Arena, x, y Type) Type {
 		return dst.Intersection(x, y)
 	}
 	return dst.Never()
+}
+
+// boundOf tells whether an unknown value meets a known type, which tells more of it than what
+// it lacks.
+func boundOf(unknown, known Type) bool {
+	return unknown.Kind() == KindMixed && known.Kind() != KindMixed
 }
 
 func narrowsBound(template, by Type) bool {
@@ -440,6 +446,15 @@ func (c *Checker) refineMixed(dst *Arena, k MixedKind, y Type) (Type, bool) {
 		return c.subtract(dst, y, c.known.null, nil), true
 	}
 	return Type{}, false
+}
+
+// falsyOfMixed leaves a value that is an object rather than a scalar as it is, since an
+// object of some builtin classes is falsy.
+func (c *Checker) falsyOfMixed(dst *Arena, m Type) Type {
+	if lacked := m.Subtracted(); m.Mixed() != MixedTruthy && !lacked.IsNil() && c.contains(lacked, c.known.scalar) && !c.disjoint(m, c.known.object) {
+		return dst.Import(m)
+	}
+	return c.falsyOf(dst, m)
 }
 
 func (c *Checker) falsyOf(dst *Arena, y Type) Type {

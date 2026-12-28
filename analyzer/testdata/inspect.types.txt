@@ -13522,20 +13522,20 @@ lambdamade.php:171:25 unread-variable variable $old is never read
 408:24 enforced mixed $data
 410:13 $data => mixed
 410:22 '' => ''
-410:13 $data ?: '' => mixed~(0|0.0|'0'|array{}|false|null)
-410:5 $data = $data ?: '' => mixed~(0|0.0|'0'|array{}|false|null)
+410:13 $data ?: '' => nonnull~(0|0.0|'0'|array{}|false)
+410:5 $data = $data ?: '' => nonnull~(0|0.0|'0'|array{}|false)
 410:5 scope $data: mixed
 411:14 '' => ''
-411:21 $data => mixed~(0|0.0|'0'|array{}|false|null)
+411:21 $data => nonnull~(0|0.0|'0'|array{}|false)
 411:14 '' !== $data => bool
 411:29 1 => 1
 411:33 2 => 2
 411:14 '' !== $data ? 1 : 2 => 1|2
 411:5 $known = '' !== $data ? 1 : 2 => 1|2
-411:5 scope $data: mixed~(0|0.0|'0'|array{}|false|null)
-412:15 $data => mixed~(0|0.0|'0'|array{}|false|null)
-412:5 $joined = $data => mixed~(0|0.0|'0'|array{}|false|null)
-412:5 scope $data: mixed~(0|0.0|'0'|array{}|false|null), $known: 1|2
+411:5 scope $data: nonnull~(0|0.0|'0'|array{}|false)
+412:15 $data => nonnull~(0|0.0|'0'|array{}|false)
+412:5 $joined = $data => nonnull~(0|0.0|'0'|array{}|false)
+412:5 scope $data: nonnull~(0|0.0|'0'|array{}|false), $known: 1|2
 421:18 $keys => array<TKey>|TKey
 421:9 is_array($keys) => bool
 421:9 enforced is_array($keys)

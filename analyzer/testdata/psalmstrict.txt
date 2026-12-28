@@ -1240,8 +1240,9 @@ overfedmixed.php:27:17 disallowed-construct the short ternary operator is not al
 overfedmixed.php:29:16 possibly-invalid-function-call invoking mixed, which might not be callable
 overfedmixed.php:27:9 mixed-assignment $test takes a value whose type is unknown
 overfedmixed.php:34:17 disallowed-construct the short ternary operator is not allowed
-overfedmixed.php:37:16 possibly-invalid-function-call invoking mixed|null, which might not be callable
+overfedmixed.php:37:16 possibly-invalid-function-call invoking mixed, which might not be callable
 overfedmixed.php:34:9 mixed-assignment $test takes a value whose type is unknown
+overfedmixed.php:35:9 mixed-assignment $test takes a value whose type is unknown
 overfedmixed.php:42:17 disallowed-construct the short ternary operator is not allowed
 overfedmixed.php:44:16 mixed-method-call method name() called on mixed
 overfedmixed.php:42:9 mixed-assignment $test takes a value whose type is unknown

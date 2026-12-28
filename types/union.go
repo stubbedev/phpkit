@@ -292,6 +292,7 @@ var (
 	refinableStrings = kinds(KindString, KindStringLit)
 	narrowable       = kinds(KindTemplate, KindNamed)
 	equalOnly        = kinds(KindIntLit, KindFloatLit, KindStringLit, KindTrue, KindFalse, KindNull, KindVoid, KindRecursive)
+	wholeKinds       = kinds(KindMixed, KindObject, KindArray, KindIterable, KindScalar, KindResource)
 	holds            = [numKinds]kindSet{
 		KindBool:        boolKinds,
 		KindInt:         intKinds,
@@ -670,6 +671,9 @@ func (a *Arena) mergeTemplates(y, x Type) Type {
 }
 
 func (a *Arena) mixedBeside(m, other Type) (Type, bool) {
+	if m.Mixed() == MixedNonNull && (other.Kind() == KindNull || other.Kind() == KindMixed && other.Mixed() == MixedAny) {
+		m = a.mixedWithout(a.keepOrigin(a.Mixed(MixedAny), m), a.Import(m.Subtracted()))
+	}
 	if other.Kind() == KindMixed {
 		m = a.mixedBesides(m, other)
 	}
@@ -681,7 +685,7 @@ func (a *Arena) mixedBeside(m, other Type) (Type, bool) {
 }
 
 func truthyMixed(t Type) bool {
-	return t.Kind() == KindMixed && t.Mixed() == MixedTruthy && t.Subtracted().IsNil()
+	return t.Kind() == KindMixed && t.Mixed() == MixedTruthy
 }
 
 func besideTruthy(t Type) bool {
@@ -690,8 +694,15 @@ func besideTruthy(t Type) bool {
 
 func (a *Arena) truthyBeside(truthy, other Type) Type {
 	c := a.normalizer()
-	mixed := a.keepOrigin(a.Mixed(MixedAny), truthy)
-	left := c.subtract(c.scratch, c.known.falsy, other, nil)
+	kind, falsy := MixedNonNull, c.known.falsyNonNull
+	if other.Kind() == KindNull {
+		kind, falsy = MixedAny, c.known.falsy
+	}
+	left := c.subtract(c.scratch, falsy, other, nil)
+	mixed := a.keepOrigin(a.Mixed(kind), truthy)
+	if still := c.stillLacked(truthy.Subtracted(), other); !still.IsNil() {
+		left = c.scratch.exactly(func() Type { return c.scratch.Union(left, still) })
+	}
 	if left.Kind() == KindNever {
 		return mixed
 	}
@@ -715,16 +726,26 @@ func (a *Arena) subtractedBeside(t, other Type) (Type, bool) {
 	if other.Kind() == t.Kind() && other.Subtracted().IsNil() {
 		return Type{}, true
 	}
-	still := c.scratch.exactly(func() Type {
-		if other.Kind() == t.Kind() {
-			return c.intersect(c.scratch, subtracted, other.Subtracted())
-		}
-		return c.apartFrom(c.subtract(c.scratch, subtracted, other, nil), other)
-	})
+	if other.Kind() != t.Kind() {
+		return c.stillLacked(subtracted, other), true
+	}
+	still := c.scratch.exactly(func() Type { return c.intersect(c.scratch, subtracted, other.Subtracted()) })
 	if still.Kind() == KindNever {
 		return Type{}, true
 	}
 	return still, true
+}
+
+// stillLacked gives in the scratch what a type lacks when another is joined with it.
+func (c *Checker) stillLacked(subtracted, other Type) Type {
+	if subtracted.IsNil() {
+		return subtracted
+	}
+	still := c.scratch.exactly(func() Type { return c.apartFrom(c.subtract(c.scratch, subtracted, other, nil), other) })
+	if still.Kind() == KindNever {
+		return Type{}
+	}
+	return still
 }
 
 // apartFrom leaves of a type in the scratch the atoms that share no value with

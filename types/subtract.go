@@ -188,14 +188,39 @@ func (c *Checker) mayLack(x, r Type) bool {
 	if x.Kind() == KindObject {
 		return objectSubtractable.has(r.Kind())
 	}
-	return x.Kind() == KindMixed && subtractable.has(r.Kind()) && c.inMixed(x.Mixed(), r)
+	if x.Kind() != KindMixed || !subtractable.has(r.Kind()) {
+		return false
+	}
+	return c.inMixed(x.Mixed(), r) || x.Mixed() == MixedTruthy && atomTruth(r) == MaybeTruthy
 }
 
 func (c *Checker) lacking(dst *Arena, x, r Type) Type {
 	if x.Kind() == KindObject {
 		return dst.objectWithout(dst.subtractedWith(x, r))
 	}
-	return dst.knowing(dst.mixedWithout(x, dst.subtractedWith(x, r)), c.subtract(dst, x.KnownParts(), r, nil))
+	subtracted := dst.subtractedWith(x, r)
+	if c.exhausted(dst.Never(), subtracted, x.Mixed()) {
+		return dst.Never()
+	}
+	return dst.knowing(dst.mixedWithout(x, subtracted), c.subtract(dst, x.KnownParts(), r, nil))
+}
+
+// exhausted tells whether each kind of value that mixed holds is in one of two types.
+func (c *Checker) exhausted(container, subtracted Type, k MixedKind) bool {
+	for _, kind := range [...]Kind{KindObject, KindResource} {
+		if !holdsKind(subtracted, kind) && !holdsKind(container, kind) && !holdsKind(container, KindMixed) {
+			return false
+		}
+	}
+	outer := c.accepting
+	c.accepting = false
+	defer func() { c.accepting = outer }()
+	for _, kind := range [...]Type{c.known.object, c.known.anyArray, c.known.scalar, c.known.resource, c.known.closedResource} {
+		if !c.contains(subtracted, kind) && !c.contains(container, kind) {
+			return false
+		}
+	}
+	return k == MixedNonNull || k == MixedTruthy || c.contains(container, c.known.null) || c.contains(subtracted, c.known.null)
 }
 
 func membersOf(dst *Arena, x, remove Type, cases Cases) (Type, bool) {

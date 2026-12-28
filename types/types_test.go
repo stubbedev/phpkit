@@ -35,6 +35,7 @@ const (
 	intersectCases  = "intersect.txt"
 	subtractCases   = "subtract.txt"
 	subtractedMixed = "subtractedmixed.txt"
+	boundedMixed    = "boundedmixed.txt"
 	generalizeCases = "generalize.txt"
 	evaluateCases   = "evaluate.txt"
 	castKeyCases    = "castkey.txt"
@@ -446,6 +447,27 @@ func TestSubtractedMixed(t *testing.T) {
 		}
 		if got := checker.Contains(m, other); got != (c[4] == yes) {
 			t.Errorf(errContains, m, other, got, c[4] == yes)
+		}
+	}
+}
+
+func TestBoundedMixed(t *testing.T) {
+	h := loadHierarchy(t)
+	checker, a := types.NewChecker(h), types.NewArena()
+	for _, c := range casefile.Fixed(t, boundedMixed, 6) {
+		m := checker.Subtract(a, a.Mixed(types.MixedAny), h.convert(t, a, c[0]), h)
+		container := h.convert(t, a, c[1])
+		if got := checker.Contains(container, m); got != (c[2] == yes) {
+			t.Errorf(errContains, container, m, got, c[2] == yes)
+		}
+		if got := checker.AcceptsStrictMixed(container, m, types.EveryStrictMixed); got != (c[2] == yes) {
+			t.Errorf(errAccepts, container, m, got, c[2] == yes)
+		}
+		truthy, falsy := checker.Intersect(a, m, a.Mixed(types.MixedTruthy)), checker.Intersect(a, m, a.Mixed(types.MixedFalsy))
+		for i, got := range [...]types.Type{truthy, falsy, a.Union(truthy, falsy)} {
+			if got.String() != c[3+i] {
+				t.Errorf(errGot, m, got, c[3+i])
+			}
 		}
 	}
 }

@@ -56,7 +56,7 @@ type assumption struct{ y, x Type }
 const scratchLimit = 1 << 12
 
 type wellKnown struct {
-	mixed, nonNull, null, yes, no, boolean, integer, float, str, numericStr, arrayKey, object, listKey, properties, falsy, voidOrNull, callableArray Type
+	mixed, nonNull, null, yes, no, boolean, integer, float, str, numericStr, arrayKey, object, listKey, properties, falsy, falsyNonNull, voidOrNull, callableArray, anyArray, scalar, resource, closedResource Type
 }
 
 func knownIn(s *Arena) wellKnown {
@@ -68,7 +68,10 @@ func knownIn(s *Arena) wellKnown {
 	k.properties = s.Array(k.str, k.mixed, MaybeEmpty)
 	k.callableArray = s.CallableArray()
 	k.voidOrNull = s.Union(s.Void(), k.null)
+	k.falsyNonNull = s.falseyValue()
 	k.falsy = s.falsey()
+	k.anyArray, k.scalar = s.MixedArray(MaybeEmpty), s.Scalar()
+	k.resource, k.closedResource = s.Resource(AnyResource), s.Resource(ClosedResource)
 	return k
 }
 
@@ -231,6 +234,8 @@ func (c *Checker) atomIn(container, x Type) bool {
 		return true
 	}
 	switch x.Kind() {
+	case KindMixed:
+		return !x.Subtracted().IsNil() && (container.IsUnion() || wholeKinds.has(container.Kind())) && c.exhausted(container, x.Subtracted(), x.Mixed())
 	case KindShape:
 		return c.accepting && container.IsUnion() && c.splitItemIn(container, x)
 	case KindIterable:
