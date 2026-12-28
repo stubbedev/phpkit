@@ -1,0 +1,588 @@
+clean:
++ closureusage.php:8:16 invalid-method-call method foo() called on int
+issues:
+- callablenames.php:247:8 invalid-argument argument $c of App\CallableNames\ti expects callable(): int, App\CallableNames\Open7 given
+- callablenames.php:248:9 invalid-argument argument $c of App\CallableNames\tis expects callable(int): string, App\CallableNames\Open7 given
+- callablenames.php:249:8 invalid-argument argument $c of App\CallableNames\tm expects callable(string): mixed, App\CallableNames\Open7 given
+- callablenames.php:250:8 invalid-argument argument $c of App\CallableNames\ta expects callable, App\CallableNames\Open7 given
+- callablenames.php:251:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, App\CallableNames\Open7 given
+- callablenames.php:252:8 invalid-argument argument $c of App\CallableNames\tu expects callable(): (int|string), App\CallableNames\Open7 given
+- callablenames.php:253:8 possibly-invalid-argument argument $c of App\CallableNames\tv expects callable(): void, array{App\CallableNames\Open7, string} given
+- callablenames.php:254:8 possibly-invalid-argument argument $c of App\CallableNames\ti expects callable(): int, array{App\CallableNames\Open7, string} given
+- callablenames.php:255:9 possibly-invalid-argument argument $c of App\CallableNames\tis expects callable(int): string, array{App\CallableNames\Open7, string} given
+- callablenames.php:256:8 possibly-invalid-argument argument $c of App\CallableNames\tm expects callable(string): mixed, array{App\CallableNames\Open7, string} given
+- callablenames.php:257:8 possibly-invalid-argument argument $c of App\CallableNames\ta expects callable, array{App\CallableNames\Open7, string} given
+- callablenames.php:258:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, array{App\CallableNames\Open7, string} given
+- callablenames.php:259:8 possibly-invalid-argument argument $c of App\CallableNames\tu expects callable(): (int|string), array{App\CallableNames\Open7, string} given
+- nullablereceiver.php:15:5 possibly-null-method-call method queue() called on NullableReceiver\Mailer|null, which might be null
+- voidresults.php:25:5 void-return-value App\VoidResults\useVoid returns void|null, but its return type is void
++ callablenames.php:251:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, App\CallableNames\Open7&callable given
++ callablenames.php:253:8 possibly-invalid-argument argument $c of App\CallableNames\tv expects callable(): void, array{App\CallableNames\Open7&callable, string} given
++ callablenames.php:254:8 possibly-invalid-argument argument $c of App\CallableNames\ti expects callable(): int, array{App\CallableNames\Open7&callable, string} given
++ callablenames.php:255:9 possibly-invalid-argument argument $c of App\CallableNames\tis expects callable(int): string, array{App\CallableNames\Open7&callable, string} given
++ callablenames.php:256:8 possibly-invalid-argument argument $c of App\CallableNames\tm expects callable(string): mixed, array{App\CallableNames\Open7&callable, string} given
++ callablenames.php:257:8 possibly-invalid-argument argument $c of App\CallableNames\ta expects callable, array{App\CallableNames\Open7&callable, string} given
++ callablenames.php:258:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, array{App\CallableNames\Open7&callable, string} given
++ callablenames.php:259:8 possibly-invalid-argument argument $c of App\CallableNames\tu expects callable(): (int|string), array{App\CallableNames\Open7&callable, string} given
++ nullablereceiver.php:15:5 non-existent-method method NullableReceiver\Mailer::queue() does not exist
++ vartagnativeclassnames.php:61:19 invalid-class-constant-fetch constant class fetched on int
++ vartagnativeclassnames.php:63:17 invalid-class-constant-fetch constant class fetched on int|VarTagNativeClassNames\Model
++ voidresults.php:11:10 void-result-used the result of vd is used, but it returns void
++ voidresults.php:13:10 unnecessary-nullsafe ?-> on App\VoidResults\V is unnecessary: use -> instead
++ voidresults.php:16:5 unnecessary-nullsafe ?-> on App\VoidResults\V is unnecessary: use -> instead
++ voidresults.php:17:10 unnecessary-nullsafe ?-> on App\VoidResults\V is unnecessary: use -> instead
++ voidresults.php:18:11 unnecessary-nullsafe ?-> on App\VoidResults\V is unnecessary: use -> instead
++ voidresults.php:19:10 unnecessary-nullsafe ?-> on App\VoidResults\V is unnecessary: use -> instead
++ voidresults.php:20:11 unnecessary-nullsafe ?-> on App\VoidResults\V is unnecessary: use -> instead
++ voidresults.php:21:9 unnecessary-nullsafe ?-> on App\VoidResults\V is unnecessary: use -> instead
++ voidresults.php:21:9 impossible-condition $q?->vd() is always false
++ voidresults.php:22:10 unnecessary-nullsafe ?-> on App\VoidResults\V is unnecessary: use -> instead
++ voidresults.php:22:10 impossible-coalesce $q?->vd() on the left side of ?? is always null or undefined
++ voidresults.php:23:11 unnecessary-nullsafe ?-> on App\VoidResults\V is unnecessary: use -> instead
++ voidresults.php:24:15 unnecessary-nullsafe ?-> on App\VoidResults\V is unnecessary: use -> instead
++ voidresults.php:25:12 unnecessary-nullsafe ?-> on App\VoidResults\V is unnecessary: use -> instead
++ voidresults.php:25:5 void-return-value App\VoidResults\useVoid returns null, but its return type is void
+pragmas:
+toolpragmas:
+flow:
+checks:
+- narrowedtemplates.php:58:19 invalid-argument argument $given of NarrowedTemplates\countable expects Countable, T&object given
+- narrowedtemplates.php:59:14 invalid-argument argument $given of NarrowedTemplates\text expects string, T&object given
+- narrowedtemplates.php:96:14 invalid-argument argument $given of NarrowedTemplates\text expects string, T&callable given
+- narrowedtemplates.php:97:17 invalid-argument argument $given of NarrowedTemplates\numbers expects array<int>, T&callable given
+- narrowedtemplates.php:98:17 invalid-argument argument $given of NarrowedTemplates\closure expects Closure, T&callable given
+- narrowedtemplates.php:102:14 invalid-argument argument $given of NarrowedTemplates\text expects string, O&callable given
+- narrowedtemplates.php:103:17 invalid-argument argument $given of NarrowedTemplates\closure expects Closure, O&callable given
+- narrowedtemplates.php:117:13 invalid-argument argument $given of NarrowedTemplates\numbers expects array<int>, callable given
+- narrowedtemplates.php:118:11 invalid-argument argument $given of NarrowedTemplates\texts expects array<string>, callable given
+- narrowedtemplates.php:119:14 invalid-argument argument $given of NarrowedTemplates\numbered expects array{int, string}, callable given
+- narrowedtemplates.php:120:10 invalid-argument argument $given of NarrowedTemplates\pair expects list<object|string>, callable given
+- narrowedtemplates.php:122:17 invalid-argument argument $given of NarrowedTemplates\numbers expects array<int>, callable&array<mixed, mixed> given
+- narrowedtemplates.php:123:15 invalid-argument argument $given of NarrowedTemplates\texts expects array<string>, callable&array<mixed, mixed> given
+- narrowedtemplates.php:124:18 invalid-argument argument $given of NarrowedTemplates\numbered expects array{int, string}, callable&array<mixed, mixed> given
++ narrowedtemplates.php:39:10 invalid-argument argument $given of NarrowedTemplates\text expects string, T&Countable given
++ narrowedtemplates.php:40:13 invalid-argument argument $given of NarrowedTemplates\numbers expects array<int>, T&Countable given
++ narrowedtemplates.php:58:19 possibly-invalid-argument argument $given of NarrowedTemplates\countable expects Countable, ((T&stdClass)&Countable)|(T&object) given
++ narrowedtemplates.php:59:14 invalid-argument argument $given of NarrowedTemplates\text expects string, ((T&object)&Countable)|((T&stdClass)&Countable) given
++ narrowedtemplates.php:96:14 invalid-argument argument $given of NarrowedTemplates\text expects string, (T&callable)&Countable given
++ narrowedtemplates.php:97:17 invalid-argument argument $given of NarrowedTemplates\numbers expects array<int>, (T&callable)&Countable given
++ narrowedtemplates.php:98:17 invalid-argument argument $given of NarrowedTemplates\closure expects Closure, (T&callable)&Countable given
++ narrowedtemplates.php:102:14 invalid-argument argument $given of NarrowedTemplates\text expects string, (O&callable)&Countable given
++ narrowedtemplates.php:103:17 invalid-argument argument $given of NarrowedTemplates\closure expects Closure, (O&callable)&Countable given
++ narrowedtemplates.php:117:13 invalid-argument argument $given of NarrowedTemplates\numbers expects array<int>, callable&Countable given
++ narrowedtemplates.php:118:11 invalid-argument argument $given of NarrowedTemplates\texts expects array<string>, callable&Countable given
++ narrowedtemplates.php:119:14 invalid-argument argument $given of NarrowedTemplates\numbered expects array{int, string}, callable&Countable given
++ narrowedtemplates.php:120:10 invalid-argument argument $given of NarrowedTemplates\pair expects list<object|string>, callable&Countable given
++ narrowedtemplates.php:121:9 impossible-condition is_array($given) is always false
++ offsetwrites.php:127:15 invalid-offset-value Checks\OffsetWrites\Native does not accept float
++ offsetwrites.php:128:15 invalid-offset-value Checks\OffsetWrites\Native does not accept (float|int)
++ values.php:197:10 array-to-string-conversion echo converts 0|array<int> to a string
+strict:
+- closuresignatures.php:36:10 invalid-argument argument $closure of Strict\ClosureSignatures\bare expects Closure, callable(int): string given
+- closuresignatures.php:37:10 invalid-argument argument $closure of Strict\ClosureSignatures\bare expects Closure, callable given
++ closuresignatures.php:42:9 redundant-condition $signature instanceof \Closure is always true
+agreed:
+- arraysorobjects.php:4:96 invalid-property-access property $w accessed on array<string, mixed>|object
+- arraysorobjects.php:25:143 invalid-method-call method zap() called on class-string|object
+- arraysorobjects.php:26:116 invalid-method-call method zip() called on class-string|object
+- closurestatics.php:22:9 invalid-return-statement function returns (float|int), declared string
+- columnitems.php:8:32 possibly-invalid-argument argument $array of array_map expects array<int<0, max>, non-empty-string>, list<non-empty-string>|false given
+- columnitems.php:8:65 possibly-invalid-argument argument $array of array_map expects array<int<0, max>, non-empty-string>, list<non-empty-string>|false given
+- columnitems.php:9:39 possibly-invalid-argument argument $array of array_map expects array<int<0, max>, non-empty-string>, list<non-empty-string>|false given
+- columnitems.php:9:67 possibly-invalid-argument argument $array of array_map expects array<int<0, max>, non-empty-string>, list<non-empty-string>|false given
+- countedmixed.php:16:41 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{0: int, 1?: int}|null given
+- countedmixed.php:16:70 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{0: int, 1?: int}|null given
+- countedobjects.php:6:65 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, list<int>|null given
+- countedobjects.php:7:12 possibly-invalid-argument argument $value of count expects array<int<0, max>, int>|Countable, list<int>|null given
+- countedobjects.php:7:33 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, list<int>|null given
+- countedobjects.php:7:61 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, list<int>|null given
+- countedobjects.php:8:65 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{int, int}|null given
+- countedobjects.php:15:37 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, iterable given
+- countedobjects.php:15:65 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, iterable given
+- countedobjects.php:16:37 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Countable|null given
+- countedobjects.php:16:65 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Countable|null given
+- countedobjects.php:17:71 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Countable|null given
+- countedobjects.php:18:65 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array|string given
+- genericsupertypes.php:45:7 invalid-argument argument $b of Agreed\Genericsupertypes\sub expects Agreed\Genericsupertypes\Sub<int>, Agreed\Genericsupertypes\Base given
++ arraysorobjects.php:4:96 non-existent-property property object::$w does not exist
++ arraysorobjects.php:25:143 non-existent-method method object::zap() does not exist
++ arraysorobjects.php:26:96 impossible-condition class_exists($h) is always false
++ arraysorobjects.php:26:116 non-existent-method method object::zip() does not exist
++ countedmixed.php:16:41 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{int, int} given
++ countedmixed.php:16:70 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{int} given
++ countedobjects.php:6:65 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, list<int> given
++ countedobjects.php:7:33 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, non-empty-list<int> given
++ countedobjects.php:7:61 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, list<int> given
++ countedobjects.php:8:65 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array{int, int} given
++ countedobjects.php:15:37 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, (Traversable<mixed, mixed>&Countable)|non-empty-array given
++ countedobjects.php:15:65 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, (Traversable<mixed, mixed>&Countable)|array given
++ countedobjects.php:16:37 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Countable given
++ countedobjects.php:16:65 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Countable given
++ countedobjects.php:17:12 non-nullable-coalesce $q on the left side of ?? is always set and never null
++ countedobjects.php:17:71 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Countable given
++ countedobjects.php:18:65 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array given
++ genericsupertypes.php:45:7 invalid-argument argument $b of Agreed\Genericsupertypes\sub expects Agreed\Genericsupertypes\Sub<int>, Agreed\Genericsupertypes\Box given
+implicit:
+- appendedkeys.php:42:168 invalid-argument argument $value of count expects array|Countable, iterable given
+- checkedkeys.php:29:47 invalid-argument argument $type of Checkedkeys\show expects Checkedkeys\Nothing, array{}|array{2: 1} given
+- checkedkeys.php:29:72 invalid-argument argument $type of Checkedkeys\show expects Checkedkeys\Nothing, array{2: 1} given
+- closurearrays.php:33:53 invalid-argument argument $type of Closurearrays\show expects Closurearrays\Nothing, 'a' given
+- closurearrays.php:33:103 invalid-argument argument $type of Closurearrays\show expects Closurearrays\Nothing, 'a' given
+- closurearrays.php:38:53 invalid-argument argument $type of Closurearrays\show expects Closurearrays\Nothing, 0 given
+- closurearrays.php:38:103 invalid-argument argument $type of Closurearrays\show expects Closurearrays\Nothing, 0 given
+- closurearrays.php:44:53 invalid-argument argument $type of Closurearrays\show expects Closurearrays\Nothing, 0 given
+- closurearrays.php:44:103 invalid-argument argument $type of Closurearrays\show expects Closurearrays\Nothing, 0 given
+- closurearrays.php:46:43 invalid-argument argument $type of Closurearrays\show expects Closurearrays\Nothing, int|string given
+- closurearrays.php:46:93 invalid-argument argument $type of Closurearrays\show expects Closurearrays\Nothing, int|string given
+- closureusage.php:8:16 invalid-method-call method foo() called on 1
+- countednarrowing.php:11:35 invalid-argument argument $type of Countednarrowing\show expects Countednarrowing\Nothing, list<int>|false given
+- countednarrowing.php:12:35 invalid-argument argument $type of Countednarrowing\show expects Countednarrowing\Nothing, list<int>|false given
+- countednarrowing.php:13:34 invalid-argument argument $type of Countednarrowing\show expects Countednarrowing\Nothing, list<int>|false given
+- countednarrowing.php:14:30 invalid-argument argument $type of Countednarrowing\show expects Countednarrowing\Nothing, list<int>|false given
+- countednarrowing.php:15:35 invalid-argument argument $type of Countednarrowing\show expects Countednarrowing\Nothing, list<int>|false given
+- countednarrowing.php:16:39 invalid-argument argument $type of Countednarrowing\show expects Countednarrowing\Nothing, list<int>|false given
+- countednarrowing.php:17:36 invalid-argument argument $type of Countednarrowing\show expects Countednarrowing\Nothing, list<int>|false given
+- countednarrowing.php:18:36 invalid-argument argument $type of Countednarrowing\show expects Countednarrowing\Nothing, list<int>|false given
+- countranges.php:36:16 possibly-invalid-argument argument $value of count expects array<int<0, max>, int>|Countable, list<int>|false given
+- countranges.php:37:17 possibly-invalid-argument argument $value of sizeof expects array<mixed>|Countable, list<int>|false given
+- countranges.php:37:10 invalid-argument argument $type of Countranges\show expects Countranges\Nothing, mixed given
+- existingmethods.php:11:58 invalid-method-call method bar() called on class-string|object
+- existingmethods.php:11:74 invalid-method-call method foo() called on class-string|object
+- existingmethods.php:12:58 invalid-method-call method foo() called on class-string|object
+- existingmethods.php:17:68 possibly-invalid-function-call invoking class-string|object, which might not be callable
+- explicitelements.php:44:53 invalid-argument argument $string of strlen expects string, 1 given
+- explicitelements.php:44:84 invalid-argument argument $string of strlen expects string, 1 given
+- issetoffsets.php:12:21 possibly-invalid-array-offset array key $level might have the invalid type mixed
+- issetoffsets.php:13:21 possibly-invalid-array-offset array key $level might have the invalid type mixed
+- issetoffsets.php:17:15 possibly-invalid-array-offset array key $level might have the invalid type mixed
+- issetoffsets.php:19:15 possibly-invalid-array-offset array key $im might have the invalid type mixed
+- issetoffsets.php:20:28 possibly-invalid-array-offset array key $level might have the invalid type mixed
+- issetoffsets.php:21:22 possibly-invalid-array-offset array key $level might have the invalid type mixed
+- issetoffsets.php:53:36 invalid-argument argument $string of strlen expects string, mixed given
+- mixedarithmetic.php:11:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, mixed given
+- mixedarithmetic.php:20:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, non-empty-array given
+- mixedarithmetic.php:21:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, mixed given
+- mixedarithmetic.php:38:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, (int|string) given
+- mixedmembers.php:35:14 non-existent-property property App\MixedMembers\F4::$nope does not exist
+- mixedmembers.php:36:10 non-existent-property property App\MixedMembers\F4::$nope does not exist
+- mixedmembers.php:37:9 non-existent-property property App\MixedMembers\F4::$nope does not exist
+- nullablereceivers.php:28:53 invalid-argument argument $type of Nullablereceivers\show expects Nullablereceivers\Nothing, 'a' given
+- nullablereceivers.php:28:103 invalid-argument argument $type of Nullablereceivers\show expects Nullablereceivers\Nothing, 'a' given
+- nullablereceivers.php:31:53 invalid-argument argument $type of Nullablereceivers\show expects Nullablereceivers\Nothing, 0 given
+- nullablereceivers.php:31:103 invalid-argument argument $type of Nullablereceivers\show expects Nullablereceivers\Nothing, 0 given
+- objectunions.php:8:10 possibly-null-property-access property $p accessed on object|null, which might be null
+- objectunions.php:10:10 invalid-property-access property $p accessed on object|string
+- objectunions.php:12:10 invalid-property-access property $p accessed on int|object|null
+- objectunions.php:14:10 possibly-invalid-property-access property $p accessed on Objectunions\R|string, which might not be an object
+- objectunions.php:21:5 invalid-method-call method f() called on int|object|null
+- objectunions.php:31:10 invalid-property-access property $p accessed on class-string|object
+- objectunions.php:33:10 possibly-invalid-property-access property $p accessed on class-string<Objectunions\R>|Objectunions\R, which might not be an object
+- objectunions.php:35:10 invalid-property-access property $p accessed on array<int>|object
+- objectunions.php:37:10 invalid-property-access property $p accessed on callable|object
+- objectunions.php:38:5 invalid-property-access property $p accessed on class-string|object
+- objectunions.php:39:5 invalid-property-access property $p accessed on array<int>|object
+- objectunions.php:40:23 possibly-invalid-argument argument $object_or_class of method_exists expects object|string, array<int>|object given
+- propertyoverwrites.php:49:139 invalid-argument argument $x of Propertyoverwrites\U::t expects array|int|string|null, callable given
+- vivifiedshapes.php:35:56 invalid-argument argument $type of Vivifiedshapes\show expects Vivifiedshapes\Nothing, array{b: array{c: non-falsy-string}, q: array{c: (float|int)}} given
++ checkedkeys.php:29:47 invalid-argument argument $type of Checkedkeys\show expects Checkedkeys\Nothing, array<int, int> given
++ checkedkeys.php:29:72 invalid-argument argument $type of Checkedkeys\show expects Checkedkeys\Nothing, non-empty-array<int, int> given
++ closurearrays.php:33:53 invalid-argument argument $type of Closurearrays\show expects Closurearrays\Nothing, literal-string&non-falsy-string given
++ closurearrays.php:33:103 invalid-argument argument $type of Closurearrays\show expects Closurearrays\Nothing, literal-string&non-falsy-string given
++ closurearrays.php:38:53 invalid-argument argument $type of Closurearrays\show expects Closurearrays\Nothing, int given
++ closurearrays.php:38:103 invalid-argument argument $type of Closurearrays\show expects Closurearrays\Nothing, int given
++ closurearrays.php:44:53 invalid-argument argument $type of Closurearrays\show expects Closurearrays\Nothing, int given
++ closurearrays.php:44:103 invalid-argument argument $type of Closurearrays\show expects Closurearrays\Nothing, int given
++ closurearrays.php:46:43 invalid-argument argument $type of Closurearrays\show expects Closurearrays\Nothing, (int|string) given
++ closurearrays.php:46:93 invalid-argument argument $type of Closurearrays\show expects Closurearrays\Nothing, (int|string) given
++ closureusage.php:8:16 invalid-method-call method foo() called on int
++ countednarrowing.php:11:35 invalid-argument argument $type of Countednarrowing\show expects Countednarrowing\Nothing, list<int> given
++ countednarrowing.php:12:35 invalid-argument argument $type of Countednarrowing\show expects Countednarrowing\Nothing, list<int> given
++ countednarrowing.php:13:34 invalid-argument argument $type of Countednarrowing\show expects Countednarrowing\Nothing, list<int> given
++ countednarrowing.php:14:30 invalid-argument argument $type of Countednarrowing\show expects Countednarrowing\Nothing, non-empty-list<int> given
++ countednarrowing.php:15:35 invalid-argument argument $type of Countednarrowing\show expects Countednarrowing\Nothing, list<int> given
++ countednarrowing.php:16:39 invalid-argument argument $type of Countednarrowing\show expects Countednarrowing\Nothing, list<int> given
++ countednarrowing.php:17:36 invalid-argument argument $type of Countednarrowing\show expects Countednarrowing\Nothing, non-empty-list<int> given
++ countednarrowing.php:18:36 invalid-argument argument $type of Countednarrowing\show expects Countednarrowing\Nothing, list<int> given
++ countranges.php:37:10 invalid-argument argument $type of Countranges\show expects Countranges\Nothing, int<0, max> given
++ existingmethods.php:11:58 non-existent-method method object::bar() does not exist
++ existingmethods.php:17:68 possibly-invalid-function-call invoking object, which might not be callable
++ explicitelements.php:44:53 invalid-argument argument $string of strlen expects string, int given
++ explicitelements.php:44:84 invalid-argument argument $string of strlen expects string, int given
++ issetoffsets.php:48:24 impossible-condition is_array($m2) is always false
++ issetoffsets.php:53:36 invalid-argument argument $string of strlen expects string, mixed|null given
++ mixedarithmetic.php:11:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, (float|int) given
++ mixedarithmetic.php:20:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, array{1, ...<array-key, mixed>} given
++ mixedarithmetic.php:21:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, (float|int) given
++ mixedarithmetic.php:38:6 invalid-argument argument $type of Mixedarithmetic\show expects Mixedarithmetic\Nothing, string given
++ narrowedelements.php:94:97 possibly-invalid-iterator foreach over (callable&Countable)|non-empty-array, which might not be iterable
++ nullablereceivers.php:28:53 invalid-argument argument $type of Nullablereceivers\show expects Nullablereceivers\Nothing, literal-string&non-falsy-string given
++ nullablereceivers.php:28:103 invalid-argument argument $type of Nullablereceivers\show expects Nullablereceivers\Nothing, literal-string&non-falsy-string given
++ nullablereceivers.php:31:53 invalid-argument argument $type of Nullablereceivers\show expects Nullablereceivers\Nothing, int given
++ nullablereceivers.php:31:103 invalid-argument argument $type of Nullablereceivers\show expects Nullablereceivers\Nothing, int given
++ objectunions.php:8:10 non-existent-property property object::$p does not exist
++ objectunions.php:10:10 non-existent-property property object::$p does not exist
++ objectunions.php:12:10 non-existent-property property object::$p does not exist
++ objectunions.php:21:5 non-existent-method method object::f() does not exist
++ objectunions.php:31:10 non-existent-property property object::$p does not exist
++ objectunions.php:35:10 non-existent-property property object::$p does not exist
++ objectunions.php:37:10 non-existent-property property object::$p does not exist
++ objectunions.php:38:5 non-existent-property property object::$p does not exist
++ objectunions.php:39:5 non-existent-property property object::$p does not exist
++ objectunions.php:41:9 redundant-condition \is_object($a) is always true
++ propertyoverwrites.php:49:139 possibly-invalid-argument argument $x of Propertyoverwrites\U::t expects array|int|string|null, (callable&array)|(callable&Countable) given
++ vivifiedshapes.php:35:56 invalid-argument argument $type of Vivifiedshapes\show expects Vivifiedshapes\Nothing, array{b: array{c: non-falsy-string}, q: array{c: (bool|float|int|string)}} given
+implicitpurity:
+loose:
+- callablenames.php:251:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, App\CallableNames\Open7 given
+- callablenames.php:258:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, array{App\CallableNames\Open7, string} given
+- voidresults.php:25:5 void-return-value App\VoidResults\useVoid returns void|null, but its return type is void
++ callablenames.php:251:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, App\CallableNames\Open7&callable given
++ callablenames.php:258:9 invalid-argument argument $c of App\CallableNames\tcl expects Closure(): void, array{App\CallableNames\Open7&callable, string} given
++ closuresignatures.php:42:9 redundant-condition $signature instanceof \Closure is always true
++ voidresults.php:13:10 unnecessary-nullsafe ?-> on App\VoidResults\V is unnecessary: use -> instead
++ voidresults.php:16:5 unnecessary-nullsafe ?-> on App\VoidResults\V is unnecessary: use -> instead
++ voidresults.php:17:10 unnecessary-nullsafe ?-> on App\VoidResults\V is unnecessary: use -> instead
++ voidresults.php:18:11 unnecessary-nullsafe ?-> on App\VoidResults\V is unnecessary: use -> instead
++ voidresults.php:19:10 unnecessary-nullsafe ?-> on App\VoidResults\V is unnecessary: use -> instead
++ voidresults.php:20:11 unnecessary-nullsafe ?-> on App\VoidResults\V is unnecessary: use -> instead
++ voidresults.php:21:9 unnecessary-nullsafe ?-> on App\VoidResults\V is unnecessary: use -> instead
++ voidresults.php:21:9 impossible-condition $q?->vd() is always false
++ voidresults.php:22:10 unnecessary-nullsafe ?-> on App\VoidResults\V is unnecessary: use -> instead
++ voidresults.php:22:10 impossible-coalesce $q?->vd() on the left side of ?? is always null or undefined
++ voidresults.php:23:11 unnecessary-nullsafe ?-> on App\VoidResults\V is unnecessary: use -> instead
++ voidresults.php:24:15 unnecessary-nullsafe ?-> on App\VoidResults\V is unnecessary: use -> instead
++ voidresults.php:25:12 unnecessary-nullsafe ?-> on App\VoidResults\V is unnecessary: use -> instead
++ voidresults.php:25:5 void-return-value App\VoidResults\useVoid returns null, but its return type is void
+magic:
+deadwrites:
+rules:
+contracts:
+strictrules:
+strictest:
+- optionalfetches.php:35:72 invalid-array-access offset 0 accessed on class-string|object
+- optionalfetches.php:35:87 possibly-invalid-argument argument $string of strlen expects string, class-string|object given
+- optionalfetches.php:35:102 invalid-iterator foreach over class-string|object, which is not iterable
++ optionalfetches.php:35:72 invalid-array-access offset 0 accessed on object
++ optionalfetches.php:35:87 invalid-argument argument $string of strlen expects string, object given
++ optionalfetches.php:35:102 invalid-iterator foreach over object, which is not iterable
+psalmrules:
+purity:
+psalmonly:
+reference:
+- accumulators.php:42:47 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{0, 0}|R given
+- accumulators.php:43:11 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{0, 0}|R given
+- accumulators.php:44:47 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (float|int) given
+- accumulators.php:45:11 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (float|int) given
+- accumulators.php:48:47 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array|ArrayAccess given
+- accumulators.php:49:11 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array|ArrayAccess given
+- accumulators.php:54:47 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array|ArrayAccess given
+- accumulators.php:55:11 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array|ArrayAccess given
+- accumulators.php:60:47 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{n: string, p: R|null}|null given
+- accumulators.php:61:11 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{n: string, p: array{n: string, p: R|null}|null}|null given
+- accumulators.php:74:48 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array|ArrayAccess|null given
+- accumulators.php:74:11 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array|ArrayAccess|null given
+- accumulators.php:75:48 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, R|null given
+- accumulators.php:75:11 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, R|null given
+- accumulators.php:93:78 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, R|Z given
+- accumulators.php:93:38 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, R|Z given
+- accumulators.php:94:102 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 1|'a'|R given
+- accumulators.php:94:134 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 1|'a'|R given
+- accumulators.php:94:168 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 1|'a'|R given
+- arraypushes.php:39:44 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{mixed} given
+- callableoffsets.php:6:85 mixed-method-call method m() called on mixed
+- callableoffsets.php:6:94 invalid-array-access offset 0 accessed on callable
+- callableoffsets.php:6:104 invalid-array-access offset 0 accessed on callable
+- callableoffsets.php:6:118 invalid-array-access offset 0 accessed on callable
+- callableoffsets.php:6:134 invalid-array-access offset 0 accessed on callable
+- callableoffsets.php:6:156 invalid-array-access offset 0 accessed on callable
+- callablereturns.php:76:3 unresolvable-template-type Callablereturns\id cannot infer its template type T from the arguments
+- callablereturns.php:95:81 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array|ArrayAccess given
+- callablereturns.php:96:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array|ArrayAccess given
+- castoperands.php:6:47 invalid-operand . on '[' and mixed
+- castoperands.php:6:73 mixed-array-access offset 'b' accessed on mixed
+- collectedclosures.php:18:47 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int|stdClass given
+- collectedclosures.php:18:104 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int|stdClass given
+- collectedclosures.php:20:13 invalid-argument argument $c of Collectedclosures\E::__construct expects array{f?: callable(stdClass, string): mixed, r?: callable(int, string): bool, c?: int}, array{f: Closure(int|stdClass, string): void, r: Closure(int|stdClass, string): '', c: 1} given
+- collectedclosures.php:25:43 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 1 given
+- collectedclosures.php:29:43 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 1|'a' given
+- collectedclosures.php:37:43 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 1 given
+- disjunctions.php:6:88 non-boolean-condition if expects a boolean, mixed given
+- disjunctions.php:6:103 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
+- disjunctions.php:7:110 possibly-undefined-variable variable $l might not be defined
+- disjunctions.php:7:110 non-boolean-condition if expects a boolean, mixed given
+- disjunctions.php:7:125 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
+- idempotenttemplates.php:34:171 unresolvable-template-type Idempotenttemplates\id cannot infer its template type T from the arguments
+- idempotenttemplates.php:34:200 unresolvable-template-type Idempotenttemplates\id cannot infer its template type T from the arguments
+- idempotenttemplates.php:34:246 mixed-method-call method foo() called on mixed
+- idempotenttemplates.php:34:261 mixed-array-access offset 'a' accessed on mixed
+- idempotenttemplates.php:34:274 mixed-property-access property $p accessed on mixed
+- idempotenttemplates.php:34:285 mixed-conversion (string) cannot convert mixed
+- idempotenttemplates.php:34:299 unresolvable-template-type Idempotenttemplates\id cannot infer its template type T from the arguments
+- idempotenttemplates.php:34:312 unresolvable-template-type Idempotenttemplates\id cannot infer its template type T from the arguments
+- idempotenttemplates.php:34:328 invalid-unary-operand unary - on mixed
+- idempotenttemplates.php:34:337 invalid-operand . on mixed and 'a'
+- introspection.php:19:5 invalid-return-statement Introspection\C::own returns mixed, declared array<string>
+- introspection.php:29:24 invalid-argument argument $class of class_exists expects string, mixed given
+- introspection.php:29:75 invalid-argument argument $interface of interface_exists expects string, mixed given
+- introspection.php:30:25 invalid-argument argument $class of class_exists expects string, mixed given
+- introspection.php:30:68 invalid-argument argument $interface of interface_exists expects string, mixed given
+- introspection.php:37:16 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
+- introspection.php:38:7 invalid-destructuring destructuring mixed, which might be no array
+- introspection.php:62:16 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
+- introspection.php:62:30 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
+- introspection.php:63:20 possibly-invalid-array-offset array key $f might have the invalid type mixed
+- introspection.php:64:16 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
+- introspection.php:65:19 invalid-argument argument $haystack of strpos expects string, mixed given
+- introspection.php:65:39 invalid-argument argument $string of strlen expects string, mixed given
+- introspection.php:66:24 invalid-argument argument $string of substr expects string, mixed given
+- introspection.php:66:72 invalid-argument argument $string of substr expects string, mixed given
+- introspection.php:67:22 invalid-argument argument $string of substr expects string, mixed given
+- introspection.php:67:61 invalid-argument argument $string of substr expects string, mixed given
+- introspection.php:70:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array given
+- issetscalars.php:31:45 invalid-argument argument $string of strlen expects string, object given
+- issetscalars.php:31:55 non-existent-property property object::$zz does not exist
+- loosecomparisons.php:51:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
+- loosecomparisons.php:55:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
+- loosecomparisons.php:58:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
+- loosecomparisons.php:59:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
+- loosecomparisons.php:60:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
+- loosecomparisons.php:61:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
+- mixedaccumulators.php:15:69 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (array|float|int) given
+- mixedaccumulators.php:15:79 invalid-operand + on (array|float|int) and mixed
+- mixedaccumulators.php:15:101 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (array|float|int) given
+- mixedaccumulators.php:16:69 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (array|float|int) given
+- mixedaccumulators.php:16:79 invalid-operand + on (array|float|int) and mixed
+- mixedaccumulators.php:16:97 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (array|float|int) given
+- mixedaccumulators.php:18:69 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (float|int) given
+- mixedaccumulators.php:18:79 invalid-operand * on (float|int) and mixed
+- mixedaccumulators.php:18:97 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (float|int) given
+- mixedaccumulators.php:26:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (R&mixed)|MixedAccumulators\P|null given
+- mixedaccumulators.php:27:9 non-boolean-condition && expects a boolean, (R&mixed)|MixedAccumulators\P|null given
+- mixedaccumulators.php:27:18 mixed-method-call method failed() called on mixed
+- mixedaccumulators.php:27:9 non-boolean-condition && expects a boolean, mixed given
+- mixedaccumulators.php:28:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (R&mixed)|MixedAccumulators\P|null given
+- mixedaccumulators.php:29:12 invalid-argument argument $string of strlen expects string, (R&mixed)|MixedAccumulators\P|null given
+- mixedaccumulators.php:25:3 possibly-invalid-return-statement MixedAccumulators\pipe returns (R&mixed)|MixedAccumulators\P|null, declared MixedAccumulators\P
+- mixedaccumulators.php:35:51 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (R&mixed)|MixedAccumulators\P|null given
+- mixedaccumulators.php:35:63 non-boolean-condition && expects a boolean, (R&mixed)|MixedAccumulators\P|null given
+- mixedaccumulators.php:35:72 mixed-method-call method failed() called on mixed
+- mixedaccumulators.php:35:63 non-boolean-condition && expects a boolean, mixed given
+- mixedaccumulators.php:36:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (R&mixed)|MixedAccumulators\P|null given
+- mixedaccumulators.php:37:3 mixed-method-call method failed() called on mixed
+- mixedguards.php:9:70 non-existent-property property object::$options does not exist
+- mixedguards.php:9:92 non-existent-property property object::$options does not exist
+- mixedguards.php:10:48 non-existent-property property object::$b does not exist
+- mixedguards.php:10:61 non-existent-property property object::$c does not exist
+- mixedguards.php:11:51 non-existent-property property object::$b does not exist
+- mixedguards.php:11:68 non-existent-property property object::$b does not exist
+- mixedguards.php:11:79 non-existent-method method object::foo() does not exist
+- mixedguards.php:15:49 non-existent-property property object::$b does not exist
+- mixedguards.php:16:53 mixed-array-access offset 'x' accessed on mixed
+- mixedguards.php:16:72 mixed-array-access offset 'x' accessed on mixed
+- mixedoperands.php:10:43 mixed-array-access offset 0 accessed on mixed
+- mixedoperands.php:10:51 mixed-array-access offset 0 accessed on mixed
+- mixedoperands.php:10:70 mixed-array-access offset 0 accessed on mixed
+- mixedoperands.php:11:43 mixed-array-access offset 0 accessed on mixed
+- mixedoperands.php:11:51 mixed-array-access offset 0 accessed on mixed
+- mixedoperands.php:11:70 mixed-array-access offset 0 accessed on mixed
+- mixedoperands.php:13:43 mixed-array-access offset 'b' accessed on mixed
+- mixedoperands.php:13:59 mixed-array-access offset 'a' accessed on mixed
+- mixedoperands.php:14:35 mixed-array-access offset 0 accessed on mixed
+- mixedsums.php:10:11 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
+- negatedconditions.php:25:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<string>|false given
+- negatedconditions.php:26:8 invalid-array-access offset 3 accessed on list<string>|false
+- negatedconditions.php:31:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<string>|false given
+- negatedconditions.php:32:8 invalid-array-access offset 3 accessed on list<string>|false
+- negatedconditions.php:33:3 invalid-array-access offset [] accessed on list<string>|false
+- negatedconditions.php:34:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-list<string> given
+- pairoffsets.php:12:7 mixed-method-call method m() called on mixed
+- pairoffsets.php:14:7 mixed-method-call method m() called on mixed
+- pairoffsets.php:15:12 mixed-array-access offset 0 accessed on mixed
+- pairoffsets.php:16:7 mixed-array-access offset 1 accessed on mixed
+- partialreads.php:12:42 mixed-iterator foreach over mixed, which is not iterable
+- partialreads.php:19:14 mixed-iterator foreach over mixed, which is not iterable
+- partialreads.php:28:50 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-list<string>|false given
+- partlyarrays.php:13:29 possibly-invalid-argument argument $array of array_flip expects array<string>, array<string>|bool|string|null given
+- partlyarrays.php:15:29 possibly-invalid-argument argument $array of array_flip expects array<string>, array<string>|null given
+- partlyarrays.php:17:24 possibly-invalid-argument argument $array of array_flip expects array<string>, array<string>|bool|string|null given
+- reducers.php:31:52 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (float|int) given
+- reducers.php:31:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (float|int) given
+- reducers.php:33:52 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 0|TR given
+- reducers.php:33:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 0|TR given
+- reducers.php:34:52 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array|ArrayAccess given
+- reducers.php:34:79 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array|ArrayAccess given
+- reducers.php:34:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array|ArrayAccess given
+- reducers.php:35:52 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array|ArrayAccess given
+- reducers.php:35:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array|ArrayAccess given
+- reducers.php:36:50 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, TR given
+- reducers.php:36:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, TR given
+- rethrown.php:19:109 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
+- rethrown.php:19:114 mixed-method-call method wait() called on mixed
+- rethrown.php:20:201 mixed-method-call method wait() called on mixed
+- rethrown.php:26:76 possibly-invalid-argument argument $array of next expects array|object, list<string>|null given
+- rethrown.php:26:71 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
+- rethrown.php:26:107 possibly-invalid-argument argument $array of array_key_first expects array, list<string>|null given
+- rethrown.php:26:91 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
+- rethrown.php:26:155 possibly-invalid-argument argument $array of array_pop expects array, list<string>|null given
+- rethrown.php:26:145 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
+- sentclosures.php:14:70 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 'err'|'out' given
+- sentclosures.php:14:81 invalid-property-assignment-value property $cb of Sentclosures\C expects (Closure('err'|'out', string): bool)|null, Closure('err'|'out'): void given
+- unaryoperators.php:13:24 mixed-array-access offset string accessed on mixed
+- unaryoperators.php:14:47 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
++ accumulators.php:42:47 possibly-invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (R&PHPStan\Probe)|array{0, 0} given
++ accumulators.php:43:11 possibly-invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (R&PHPStan\Probe)|array{0, 0} given
++ accumulators.php:44:47 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
++ accumulators.php:44:59 invalid-operand + on PHPStan\Probe and 1
++ accumulators.php:44:7 unresolvable-template-type Accumulators\Col::reduce cannot infer its template type R from the arguments
++ accumulators.php:45:11 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
++ accumulators.php:48:47 possibly-invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (R&PHPStan\Probe)|array{} given
++ accumulators.php:49:11 possibly-invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (R&PHPStan\Probe)|array{} given
++ accumulators.php:54:47 possibly-invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (R&PHPStan\Probe)|array{} given
++ accumulators.php:55:11 possibly-invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (R&PHPStan\Probe)|array{} given
++ accumulators.php:60:47 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{n: string, p: R&PHPStan\Probe}|null given
++ accumulators.php:61:11 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{n: string, p: array{n: string, p: R&PHPStan\Probe}|null}|null given
++ accumulators.php:74:48 possibly-invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (R&PHPStan\Probe)|null given
++ accumulators.php:74:11 possibly-invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (R&PHPStan\Probe)|null given
++ accumulators.php:75:48 possibly-invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (R&PHPStan\Probe)|null given
++ accumulators.php:75:11 possibly-invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (R&PHPStan\Probe)|null given
++ accumulators.php:93:78 possibly-invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (R&PHPStan\Probe)|Z given
++ accumulators.php:93:38 possibly-invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (R&PHPStan\Probe)|Z given
++ accumulators.php:94:102 possibly-invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 1|'a'|(R&PHPStan\Probe) given
++ accumulators.php:94:134 possibly-invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 1|'a'|(R&PHPStan\Probe) given
++ accumulators.php:94:168 possibly-invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 'a'|(R&PHPStan\Probe) given
++ arraypushes.php:39:44 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{PHPStan\Probe} given
++ callableoffsets.php:6:85 non-existent-method method PHPStan\Probe::m() does not exist
++ callablereturns.php:95:81 possibly-invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (TR&PHPStan\Probe)|array{0, 0} given
++ callablereturns.php:96:12 possibly-invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (TR&PHPStan\Probe)|array{0, 0} given
++ castoperands.php:6:47 invalid-operand . on '[' and PHPStan\Probe
++ collectedclosures.php:18:47 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (int|stdClass) given
++ collectedclosures.php:18:104 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (int|stdClass) given
++ collectedclosures.php:20:13 invalid-argument argument $c of Collectedclosures\E::__construct expects array{f?: callable(stdClass, string): mixed, r?: callable(int, string): bool, c?: int}, array{f: Closure((int|stdClass), string): void, r: Closure((int|stdClass), string): '', c: 1} given
++ collectedclosures.php:25:43 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
++ collectedclosures.php:29:43 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (int|(literal-string&non-falsy-string)) given
++ collectedclosures.php:37:43 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
++ disjunctions.php:6:88 non-boolean-condition if expects a boolean, PHPStan\Probe given
++ disjunctions.php:6:88 redundant-condition $l is always true
++ disjunctions.php:7:110 non-boolean-condition if expects a boolean, PHPStan\Probe given
++ disjunctions.php:7:110 redundant-condition $l is always true
++ idempotenttemplates.php:34:214 impossible-condition $z instanceof A is always false
++ idempotenttemplates.php:34:236 unresolvable-argument-type argument $v of Idempotenttemplates\id expects never, which no value can satisfy, never given
++ idempotenttemplates.php:34:246 invalid-method-call method foo() called on 0|0.0|''|'0'|array{}|PHPStan\Probe|false|null
++ idempotenttemplates.php:34:243 unresolvable-template-type Idempotenttemplates\id cannot infer its template type T from the arguments
++ idempotenttemplates.php:34:261 invalid-array-access offset 'a' accessed on PHPStan\Probe
++ idempotenttemplates.php:34:258 unresolvable-template-type Idempotenttemplates\id cannot infer its template type T from the arguments
++ idempotenttemplates.php:34:274 non-existent-property property PHPStan\Probe::$p does not exist
++ idempotenttemplates.php:34:271 unresolvable-template-type Idempotenttemplates\id cannot infer its template type T from the arguments
++ idempotenttemplates.php:34:285 object-to-string-conversion (string) cannot convert PHPStan\Probe to a string
++ idempotenttemplates.php:34:282 unresolvable-template-type Idempotenttemplates\id cannot infer its template type T from the arguments
++ idempotenttemplates.php:34:302 non-nullable-coalesce $z on the left side of ?? is always set and never null
++ idempotenttemplates.php:34:315 redundant-condition $z ?: 1 is always true
++ idempotenttemplates.php:34:328 invalid-unary-operand unary - on PHPStan\Probe
++ idempotenttemplates.php:34:325 unresolvable-template-type Idempotenttemplates\id cannot infer its template type T from the arguments
++ idempotenttemplates.php:34:337 invalid-operand . on PHPStan\Probe and 'a'
++ introspection.php:19:5 invalid-return-statement Introspection\C::own returns PHPStan\Probe, declared array<string>
++ introspection.php:29:24 invalid-argument argument $class of class_exists expects string, PHPStan\Probe given
++ introspection.php:29:11 impossible-condition class_exists($use, false) is always false
++ introspection.php:29:75 invalid-argument argument $interface of interface_exists expects string, PHPStan\Probe given
++ introspection.php:29:58 impossible-condition interface_exists($use, false) is always false
++ introspection.php:30:25 invalid-argument argument $class of class_exists expects string, PHPStan\Probe given
++ introspection.php:30:12 impossible-condition class_exists($use, false) is always false
++ introspection.php:30:68 invalid-argument argument $interface of interface_exists expects string, PHPStan\Probe given
++ introspection.php:30:51 impossible-condition interface_exists($use, false) is always false
++ introspection.php:36:19 non-nullable-coalesce $r on the left side of ?? is always set and never null
++ introspection.php:37:16 possibly-invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 'int'|'string'|PHPStan\Probe given
++ introspection.php:38:28 impossible-condition \is_string($r) is always false
++ introspection.php:38:7 invalid-destructuring destructuring PHPStan\Probe, which might be no array
++ introspection.php:61:10 impossible-condition \is_array($f = $fmt) is always false
++ introspection.php:63:20 invalid-array-offset array key $f has the invalid type PHPStan\Probe
++ introspection.php:63:12 redundant-condition (R::IDE[$f] ?? $f) ?: \ini_get('x') is always true
++ introspection.php:64:16 possibly-invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 'x'|'y'|PHPStan\Probe given
++ introspection.php:65:19 invalid-argument argument $haystack of strpos expects string, PHPStan\Probe given
++ introspection.php:65:39 invalid-argument argument $string of strlen expects string, PHPStan\Probe given
++ introspection.php:66:24 invalid-argument argument $string of substr expects string, PHPStan\Probe given
++ introspection.php:66:72 invalid-argument argument $string of substr expects string, PHPStan\Probe given
++ introspection.php:67:22 invalid-argument argument $string of substr expects string, PHPStan\Probe given
++ introspection.php:67:61 invalid-argument argument $string of substr expects string, PHPStan\Probe given
++ introspection.php:70:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-array given
++ issetscalars.php:31:45 invalid-argument argument $string of strlen expects string, PHPStan\Probe given
++ issetscalars.php:31:55 non-existent-property property PHPStan\Probe::$zz does not exist
++ loosecomparisons.php:51:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
++ loosecomparisons.php:55:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (float|int) given
++ loosecomparisons.php:58:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 0|array given
++ loosecomparisons.php:59:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 0|array given
++ loosecomparisons.php:60:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, int given
++ loosecomparisons.php:61:14 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (float|int) given
++ mixedaccumulators.php:15:69 possibly-invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 0|PHPStan\Probe given
++ mixedaccumulators.php:15:79 invalid-operand + on PHPStan\Probe and mixed
++ mixedaccumulators.php:15:101 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
++ mixedaccumulators.php:16:69 possibly-invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 0|PHPStan\Probe given
++ mixedaccumulators.php:16:79 invalid-operand + on PHPStan\Probe and mixed
++ mixedaccumulators.php:16:97 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
++ mixedaccumulators.php:18:69 possibly-invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 0|PHPStan\Probe given
++ mixedaccumulators.php:18:79 invalid-operand * on PHPStan\Probe and mixed
++ mixedaccumulators.php:18:97 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
++ mixedaccumulators.php:26:14 possibly-invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (R&PHPStan\Probe)|MixedAccumulators\P|null given
++ mixedaccumulators.php:27:9 non-boolean-condition && expects a boolean, R&PHPStan\Probe given
++ mixedaccumulators.php:27:9 redundant-condition $prev is always true
++ mixedaccumulators.php:29:12 invalid-argument argument $string of strlen expects string, R&PHPStan\Probe given
++ mixedaccumulators.php:25:3 possibly-invalid-return-statement MixedAccumulators\pipe returns (R&PHPStan\Probe)|MixedAccumulators\P|null, declared MixedAccumulators\P
++ mixedaccumulators.php:35:51 possibly-invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (R&PHPStan\Probe)|MixedAccumulators\P|null given
++ mixedaccumulators.php:35:63 non-boolean-condition && expects a boolean, R&PHPStan\Probe given
++ mixedaccumulators.php:35:63 redundant-condition $prev is always true
++ mixedaccumulators.php:36:12 possibly-invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (R&PHPStan\Probe)|MixedAccumulators\P|null given
++ mixedguards.php:9:70 non-existent-property property PHPStan\Probe::$options does not exist
++ mixedguards.php:9:92 non-existent-property property PHPStan\Probe::$options does not exist
++ mixedguards.php:10:48 non-existent-property property PHPStan\Probe::$b does not exist
++ mixedguards.php:10:61 non-existent-property property PHPStan\Probe::$c does not exist
++ mixedguards.php:11:51 non-existent-property property PHPStan\Probe::$b does not exist
++ mixedguards.php:11:68 non-existent-property property PHPStan\Probe::$b does not exist
++ mixedguards.php:11:79 non-existent-method method PHPStan\Probe::foo() does not exist
++ mixedguards.php:15:49 non-existent-property property PHPStan\Probe::$b does not exist
++ mixedguards.php:16:53 invalid-array-access offset 'x' accessed on PHPStan\Probe
++ mixedguards.php:16:72 invalid-array-access offset 'x' accessed on PHPStan\Probe
++ mixedoperands.php:11:43 invalid-array-access offset 0 accessed on PHPStan\Probe
++ mixedoperands.php:11:51 invalid-array-access offset 0 accessed on PHPStan\Probe
++ mixedoperands.php:11:70 invalid-array-access offset 0 accessed on PHPStan\Probe
++ mixedoperands.php:13:43 invalid-array-access offset 'b' accessed on PHPStan\Probe
++ mixedoperands.php:13:59 invalid-array-access offset 'a' accessed on PHPStan\Probe
++ mixedoperands.php:14:35 invalid-array-access offset 0 accessed on PHPStan\Probe
++ mixedsums.php:10:11 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (float|int) given
++ negatedconditions.php:25:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, list<string> given
++ negatedconditions.php:31:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, false given
++ negatedconditions.php:32:8 invalid-array-access offset 3 accessed on false
++ negatedconditions.php:32:8 mixed-conversion echo cannot convert mixed
++ negatedconditions.php:33:3 invalid-array-access offset [] accessed on false
++ negatedconditions.php:34:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
++ pairoffsets.php:13:11 impossible-condition is_null($o) is always false
++ partialreads.php:12:42 invalid-iterator foreach over PHPStan\Probe, which is not iterable
++ partialreads.php:19:14 invalid-iterator foreach over PHPStan\Probe, which is not iterable
++ partialreads.php:28:50 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, non-empty-list<string> given
++ reducers.php:31:52 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
++ reducers.php:31:64 invalid-operand + on PHPStan\Probe and int
++ reducers.php:31:12 unresolvable-template-type Reducers\C::reduce cannot infer its template type TR from the arguments
++ reducers.php:31:12 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, mixed given
++ reducers.php:33:52 possibly-invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 0|(TR&PHPStan\Probe) given
++ reducers.php:33:12 possibly-invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 0|(TR&PHPStan\Probe) given
++ reducers.php:34:52 possibly-invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (TR&PHPStan\Probe)|array{0, 0} given
++ reducers.php:34:12 possibly-invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (TR&PHPStan\Probe)|array{0, 0} given
++ reducers.php:35:52 possibly-invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (TR&PHPStan\Probe)|array{} given
++ reducers.php:35:12 possibly-invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (TR&PHPStan\Probe)|array{} given
++ rethrown.php:19:114 non-existent-method method PHPStan\Probe::wait() does not exist
++ rethrown.php:20:201 non-existent-method method PHPStan\Probe::wait() does not exist
++ rethrown.php:26:71 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string|false given
++ rethrown.php:26:91 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 0|null given
++ rethrown.php:26:145 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, string|null given
++ sentclosures.php:14:70 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, literal-string&non-falsy-string given
++ sentclosures.php:14:81 invalid-property-assignment-value property $cb of Sentclosures\C expects (Closure('err'|'out', string): bool)|null, Closure(literal-string&non-falsy-string): void given
++ unaryoperators.php:14:5 non-nullable-coalesce $r on the left side of ?? is always set and never null
++ unaryoperators.php:14:47 possibly-invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, 'b'|PHPStan\Probe|null given
+rivals:
+psalmstrict:
+- heldoffsets.php:5:59 mixed-assignment $p takes a value whose type is unknown
+- mixedclosures.php:26:7 missing-closure-return-type closure has no return type, and returns mixed
+- partlyreceivers.php:32:5 possibly-invalid-property-access property $count accessed on PartlyReceivers\Counter|string, which might not be an object
+- reusedkeys.php:41:47 possibly-invalid-array-offset array key $name might have the invalid type mixed
+- steppedtexts.php:13:28 implicit-number-conversion . converts float|int to a string
+- unknownvalues.php:33:16 invalid-operand + on 1 and mixed
+- unknownvalues.php:33:9 invalid-return-statement UnknownValues::steps returns mixed, declared int
+- unknownvalues.php:31:11 mixed-assignment $fo takes a value whose type is unknown

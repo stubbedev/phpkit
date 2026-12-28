@@ -99,7 +99,7 @@ const (
 	FeatureCheckListsAmongShapes
 	FeatureCheckSpreadKeys
 	// FeatureInferUndeclared reads bodies for the types that neither native
-	// declarations nor docblocks give.
+	// declarations nor docblocks give. Configure sets it, EnableProofRules clears it.
 	FeatureInferUndeclared
 )
 
@@ -160,7 +160,7 @@ type Config struct {
 }
 
 func Configure(level Level) Config {
-	c := Config{Pragmas: AllPragmas}
+	c := Config{Pragmas: AllPragmas, Features: FeatureInferUndeclared}
 	for code := range registeredCodes() {
 		if codeTable[code].level <= level {
 			c.Severities[code] = Error

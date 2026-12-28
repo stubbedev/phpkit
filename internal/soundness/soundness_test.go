@@ -193,6 +193,7 @@ func configurations() (usual, proving analyzer.Config) {
 	usual.Features = analyzer.BleedingEdge | analyzer.FeatureInferUndeclared
 	proving = usual
 	proving.EnableProofRules()
+	proving.Features |= analyzer.FeatureInferUndeclared
 	proving.Pragmas = 0
 	return usual, proving
 }

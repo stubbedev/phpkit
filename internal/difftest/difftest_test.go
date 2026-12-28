@@ -313,9 +313,11 @@ func analysed(t *testing.T, files []codextest.File) func(path string) bool {
 	return func(path string) bool { return paths[path] }
 }
 
+// configure leaves out inference, which PHPStan and Psalm have no counterpart of.
 func configure(t *testing.T, level analyzer.Level, files []codextest.File) analyzer.Config {
 	t.Helper()
 	cfg := analyzer.Configure(level)
+	cfg.Features &^= analyzer.FeatureInferUndeclared
 	cfg.Analysed = analysed(t, files)
 	cfg.Load = codextest.Loader(t, files)
 	return cfg

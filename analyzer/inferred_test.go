@@ -45,14 +45,51 @@ const (
 	errUnlimited         = "%s has no limit for %s"
 	errRead              = "%s: inference reads %d bytes for %d bytes of bodies, more than %d times as much"
 	lineAssigned         = "%s:%d %s => %s"
+	inferredAmongRules   = "inferredamongrules.txt"
+	lineConfiguration    = "%s:"
+	lineLeftOut          = "- %s"
+	lineFound            = "+ %s"
 	errOrderShows        = "%s depends on what else is analysed:\n%s"
 )
 
 func inferring(load func(string) analyzer.Input) analyzer.Config {
 	cfg := analyzer.Configure(analyzer.MaxLevel)
-	cfg.Features |= analyzer.FeatureInferUndeclared
 	cfg.Load = load
 	return cfg
+}
+
+// TestInferenceAmongRules shows what inference finds and leaves out in the cases of every
+// configuration that Configure gives it to, which are those without the proof rules.
+func TestInferenceAmongRules(t *testing.T) {
+	var lines []string
+	for _, c := range casefile.Fixed(t, configsFile, configFields) {
+		if strings.Contains(c[2], proofRules) {
+			continue
+		}
+		cb, files := codextest.Load(t, filepath.Join(testdata, c[0]))
+		cfg := configured(t, c[1], c[2], c[3])
+		cfg.Load = codextest.Loader(t, files)
+		declared := issueLines(t, analyzer.New(cb, cfg), files)
+		cfg.Features |= analyzer.FeatureInferUndeclared
+		inferred := issueLines(t, analyzer.New(cb, cfg), files)
+		lines = append(lines, fmt.Sprintf(lineConfiguration, c[0]))
+		lines = appendMissing(lines, lineLeftOut, declared, inferred)
+		lines = appendMissing(lines, lineFound, inferred, declared)
+	}
+	golden.Check(t, filepath.Join(testdata, inferredAmongRules), strings.Join(lines, token.TextNewline))
+}
+
+func appendMissing(lines []string, format string, from, in []string) []string {
+	has := make(map[string]bool, len(in))
+	for _, line := range in {
+		has[line] = true
+	}
+	for _, line := range from {
+		if !has[line] {
+			lines = append(lines, fmt.Sprintf(format, line))
+		}
+	}
+	return lines
 }
 
 func assignedLines(tb testing.TB, a *analyzer.Analyzer, f codextest.File) []string {

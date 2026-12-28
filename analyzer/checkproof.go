@@ -43,9 +43,11 @@ const (
 
 var provenByOthers = codes(MismatchedVarTag, UninitializedProperty, UnsetProperty, UninitializedRead, UnprovenArgument, MissingThrowsDocblock)
 
+// EnableProofRules turns off FeatureInferUndeclared, since what a body gives is no
+// declaration to prove anything from. Who wants both sets it afterwards.
 func (c *Config) EnableProofRules() {
 	c.Strict |= everyStrictness
-	c.Features |= FeatureCheckSpreadKeys
+	c.Features = c.Features&^FeatureInferUndeclared | FeatureCheckSpreadKeys
 	c.enableGroup(proofRules)
 	for code := range registeredCodes() {
 		if provenByOthers.has(code) {

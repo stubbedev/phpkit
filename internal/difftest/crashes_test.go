@@ -24,13 +24,13 @@ const (
 // that keep to PHPStan and Psalm, and those that believe only what is proven.
 var crashConfigurations = map[string]func(*analyzer.Config){
 	agreeingRules: func(cfg *analyzer.Config) {
-		cfg.Features |= analyzer.BleedingEdge
+		cfg.Features |= analyzer.BleedingEdge | analyzer.FeatureInferUndeclared
 		cfg.EnableStrictRules()
 		cfg.EnablePsalmRules()
 	},
 	provingRules: func(cfg *analyzer.Config) {
-		cfg.Features |= analyzer.FeatureInferUndeclared
 		cfg.EnableProofRules()
+		cfg.Features |= analyzer.FeatureInferUndeclared
 	},
 }
 

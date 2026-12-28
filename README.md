@@ -680,8 +680,10 @@ for _, issue := range a.File(analyzer.Input{Tree: tree, Src: src, Names: resolve
   that assert less than the method they override.
 - `FeatureInferUndeclared` reads bodies for the types that neither native
   declarations nor docblocks give: what functions and methods return, what
-  private properties hold and what private methods are passed. It is off by
-  default. What a body gives counts only where that body is certain to run, so
+  private properties hold and what private methods are passed. `Configure` turns it
+  on; clear it for reports from declared types alone. `EnableProofRules` turns it
+  off, as such a type is no declaration to prove from; set it afterwards to have
+  both. What a body gives counts only where that body is certain to run, so
   not for a method that a subclass may override. Bodies in other files are read
   when `Config.Load` gives them. The first run over code without types takes
   about twice the work; analyzers of the same codebase share what is found until

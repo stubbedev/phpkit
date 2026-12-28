@@ -100,6 +100,8 @@ const (
 	errFiltered        = "the baseline leaves %d issues, want %d"
 )
 
+// configured leaves out inference, so that a case shows what a rule makes of the
+// declared types alone. TestInferenceAmongRules has what it changes.
 func configured(t *testing.T, level, features, extra string) analyzer.Config {
 	t.Helper()
 	n, err := strconv.Atoi(level)
@@ -107,6 +109,7 @@ func configured(t *testing.T, level, features, extra string) analyzer.Config {
 		t.Fatal(err)
 	}
 	cfg := analyzer.Configure(analyzer.Level(n))
+	cfg.Features &^= analyzer.FeatureInferUndeclared
 	for feature := range strings.SplitSeq(features, codeSeparator) {
 		switch feature {
 		case noCodes:

@@ -163,9 +163,6 @@ func set(tb testing.TB, s *session.Session, name string) session.Change {
 	if err != nil {
 		tb.Fatal(err)
 	}
-	if changed.Files != nil {
-		tb.Errorf(errNamed, changed.Files)
-	}
 	return changed
 }
 
@@ -253,15 +250,18 @@ func TestCheckInfersTheSameOnAnyNumberOfCores(t *testing.T) {
 	}
 }
 
-func inferringConfig() analyzer.Config {
-	cfg := analyzer.Configure(analyzer.MaxLevel)
-	cfg.Features |= analyzer.FeatureInferUndeclared
+func inferringConfig() analyzer.Config { return analyzer.Configure(analyzer.MaxLevel) }
+
+func declaredConfig() analyzer.Config {
+	cfg := inferringConfig()
+	cfg.Features &^= analyzer.FeatureInferUndeclared
 	return cfg
 }
 
 func provingConfig() analyzer.Config {
 	cfg := inferringConfig()
 	cfg.EnableProofRules()
+	cfg.Features |= analyzer.FeatureInferUndeclared
 	return cfg
 }
 
@@ -543,7 +543,7 @@ func TestUpdatesReachAFileAnalysedAlone(t *testing.T) {
 // What a catch can tell of a builtin method ends where a class of the project may
 // override it, and holds again without that class.
 func TestAFileIsNamedWhenABuiltinItRestsOnIsExtended(t *testing.T) {
-	configs := map[bool]analyzer.Config{false: analyzer.Configure(analyzer.MaxLevel), true: inferringConfig()}
+	configs := map[bool]analyzer.Config{false: declaredConfig(), true: inferringConfig()}
 	for _, name := range [...]string{mineFile, nestedFile} {
 		src, err := os.ReadFile(filepath.Join(extending, name))
 		if err != nil {
@@ -586,7 +586,7 @@ func TestAFileIsNamedWhenABuiltinItRestsOnIsExtended(t *testing.T) {
 // again once another file changes it: without inference by the class it looked up.
 func TestAFileIsNamedWhenWhatItAskedOfTheProjectChanges(t *testing.T) {
 	var lines []string
-	for _, cfg := range [...]analyzer.Config{analyzer.Configure(analyzer.MaxLevel), inferringConfig()} {
+	for _, cfg := range [...]analyzer.Config{declaredConfig(), inferringConfig()} {
 		inferring := cfg.Features&analyzer.FeatureInferUndeclared != 0
 		r := newReaching(t, resting, cfg)
 		own := r.s.Files()
@@ -717,6 +717,14 @@ func typeOfID(tb testing.TB, seen session.Inspection) string {
 		tb.Fatalf(errVariables, needleID, vars)
 	}
 	return typ.String()
+}
+
+func TestWithoutInferenceNoFileIsNamed(t *testing.T) {
+	s := open(t, declaredConfig())
+	report(t, s)
+	if named := set(t, s, entityFile).Files; named != nil {
+		t.Errorf(errNamed, named)
+	}
 }
 
 func TestAnInspectionOutlivesUpdates(t *testing.T) {
