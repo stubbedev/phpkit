@@ -28,10 +28,17 @@ var casts = [token.NumKinds]func(*types.Arena) types.Type{
 	token.VoidCast:  (*types.Arena).Void,
 }
 
+// objectCast gives what a cast to object leaves. An object stays what it is, so inference
+// and the proof rules take any object for a value that may be one, where PHPStan and Psalm
+// say stdClass.
 func (a *Analyzer) objectCast(operand types.Type) types.Type {
 	plain := a.arena.Named(token.TextStdClass, types.Exact)
+	kept := plain
+	if a.inferred.reading != nil || a.strict&StrictBuiltins != 0 {
+		kept = a.arena.Object()
+	}
 	if isUnknown(operand) {
-		return plain
+		return kept
 	}
 	return a.arena.Map(operand, func(atom types.Type) (types.Type, bool) {
 		switch {
@@ -39,6 +46,8 @@ func (a *Analyzer) objectCast(operand types.Type) types.Type {
 			return atom, true
 		case types.IsSealedShape(atom) && namesProperties(atom):
 			return a.arena.Intersection(a.arena.ObjectShape(slices.Collect(atom.Elems()), false), plain), true
+		case !cannotHoldObject(atom):
+			return kept, true
 		}
 		return plain, true
 	})

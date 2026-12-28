@@ -250,6 +250,21 @@ cachedreturns.php:11:36 mixed-conversion (string) cannot convert mixed
 cachedreturns.php:28:19 impossible-isset $cache[$word] in isset() is never set
 calledforeffect.php:27 $this->open = false => false
 calledforeffect.php:35:5 missing-return-type App\CalledForEffect\Connection::send has no return type
+castobjects.php:37 $kept = castUndeclared(new Kept()) => object
+castobjects.php:38 $wrapped = castUndeclared(1) => object
+castobjects.php:39 $mixed = castMixed(new Kept()) => object
+castobjects.php:40 $iterable = castIterable(new \ArrayObject([1])) => object
+castobjects.php:41 $callable = castCallable(static fn () => 1) => object
+castobjects.php:42 $number = castNumber(new Kept()) => __benevolent<stdClass|Undeclared\CastObjects\Kept>
+castobjects.php:7:12 missing-property-type property Undeclared\CastObjects\Kept::$held has no type
+castobjects.php:10:1 missing-parameter-type Undeclared\CastObjects\castUndeclared has parameter $v with no type
+castobjects.php:10:1 missing-return-type Undeclared\CastObjects\castUndeclared has no return type
+castobjects.php:15:1 missing-return-type Undeclared\CastObjects\castMixed has no return type
+castobjects.php:20:1 missing-iterable-value-type Undeclared\CastObjects\castIterable has parameter $v with no value type in iterable type iterable
+castobjects.php:20:1 missing-return-type Undeclared\CastObjects\castIterable has no return type
+castobjects.php:25:1 missing-return-type Undeclared\CastObjects\castCallable has no return type
+castobjects.php:30:1 missing-return-type Undeclared\CastObjects\castNumber has no return type
+castobjects.php:35:1 missing-return-type Undeclared\CastObjects\casts has no return type
 classofvalue.php:8 $class = $value::class => class-string
 classofvalue.php:9 $known = is_string($class) => true
 classofvalue.php:20 $class = $value::class => class-string
