@@ -15,6 +15,9 @@ const (
 	templateArgs  = 3
 )
 
+// PreciseIntLimit is up to where a float holds every integer.
+const PreciseIntLimit = 1 << 53
+
 // ArrayKeyLit gives the key that PHP makes of a string: '1' becomes 1.
 func (a *Arena) ArrayKeyLit(key string) Type {
 	if v, ok := canonicalInt(key); ok {
@@ -82,7 +85,12 @@ func (a *Arena) castKeyAtom(t Type) Type {
 		return a.Import(t)
 	case KindBool:
 		return a.IntRange(Range{Min: 0, Max: 1, HasMin: true, HasMax: true})
-	case KindFloat, KindFloatLit:
+	case KindFloatLit:
+		if whole := math.Trunc(t.FloatValue()); math.Abs(whole) <= PreciseIntLimit {
+			return a.IntLit(int64(whole))
+		}
+		return a.Int()
+	case KindFloat:
 		return a.Int()
 	case KindArrayKey, KindMixed:
 		return a.ArrayKey()

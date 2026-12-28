@@ -53,6 +53,7 @@ arrays.php:23:19 duplicate-array-key the array has more than one item with key 2
 arrays.php:24:11 duplicate-array-key the array has more than one item with key 1
 arrays.php:25:11 duplicate-array-key the array has more than one item with key 1
 arrays.php:26:11 invalid-array-offset array key 1.5 has the invalid type 1.5
+arrays.php:26:11 duplicate-array-key the array has more than one item with key 1
 arrays.php:27:11 invalid-array-offset array key null has the invalid type null
 arrays.php:27:11 duplicate-array-key the array has more than one item with key ''
 arrays.php:28:11 duplicate-array-key the array has more than one item with key 'a'

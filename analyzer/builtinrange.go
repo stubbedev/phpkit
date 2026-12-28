@@ -14,7 +14,6 @@ import (
 const (
 	rangeStepAt           = 2
 	rangeDefaultStep      = 1
-	preciseIntLimit       = 1 << 53
 	rangeSizeLimit        = 0x2000000
 	rangeLengthThreshold  = 50
 	rangeIntegerStepLimit = 1 << 63
@@ -556,7 +555,7 @@ func imprecise(t types.Type) bool {
 func beyondPrecise(t types.Type) bool {
 	if t.Kind() == types.KindIntLit {
 		v := t.IntValue()
-		return v < -preciseIntLimit || v > preciseIntLimit
+		return v < -types.PreciseIntLimit || v > types.PreciseIntLimit
 	}
-	return math.Abs(rangeNumber(t)) > preciseIntLimit
+	return math.Abs(rangeNumber(t)) > types.PreciseIntLimit
 }

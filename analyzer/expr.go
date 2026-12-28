@@ -1527,14 +1527,16 @@ func (a *Analyzer) withSomeItem(shape, key, value types.Type) types.Type {
 	ar := a.arena
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
+	moved := false
 	for item := range shape.Elems() {
 		if a.check.MayBeKey(key, item.Key()) {
+			moved = moved || item.Optional() && len(a.typeBuf)-mark < shape.Len()-1
 			item = ar.ShapeItem(item.Key(), ar.Union(item.Value(), value), item.Optional())
 		}
 		a.typeBuf = append(a.typeBuf, item)
 	}
 	spec := shape.SpecWith(a.typeBuf[mark:])
-	spec.NonEmpty = true
+	spec.NonEmpty, spec.UnorderedKeys = true, spec.UnorderedKeys || moved
 	if !a.allOf(key, literalKey) {
 		spec.Unsealed = true
 		spec.RestKey, spec.RestValue = key, value

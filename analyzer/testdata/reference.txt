@@ -919,6 +919,7 @@ castkeys.php:11:38 invalid-array-offset array key null has the invalid type null
 castkeys.php:11:49 invalid-array-offset array key true has the invalid type true
 castkeys.php:11:60 invalid-array-offset array key 1.5 has the invalid type 1.5
 castkeys.php:11:70 possibly-invalid-array-offset array key $m might have the invalid type bool|int|null
+castkeys.php:11:49 duplicate-array-key the array has more than one item with key 1
 castkeys.php:12:11 invalid-array-offset array key null has the invalid type null
 castkeys.php:12:8 undefined-array-index offset null does not exist on array<int, string>
 castkeys.php:12:8 mixed-conversion echo cannot convert mixed
@@ -4553,7 +4554,7 @@ mixedoffsets.php:21:16 possibly-invalid-array-offset array key $m might have the
 mixedoffsets.php:22:16 possibly-invalid-array-offset array key $m might have the invalid type mixed
 mixedoffsets.php:23:12 mixed-array-access offset mixed accessed on mixed
 mixedoffsets.php:24:12 invalid-array-offset array key 1.5 has the invalid type 1.5
-mixedoffsets.php:24:3 invalid-property-assignment-value property $c of Mixedoffsets\T expects array<string, int>, non-empty-array<int|string, int> given
+mixedoffsets.php:24:3 invalid-property-assignment-value property $c of Mixedoffsets\T expects array<string, int>, non-empty-array<1|string, int> given
 mixedoffsets.php:25:12 invalid-array-offset array key [] has the invalid type array{}
 mixedoffsets.php:25:3 invalid-property-assignment-value property $c of Mixedoffsets\T expects array<string, int>, non-empty-array<mixed, int> given
 mixedoffsets.php:26:33 possibly-invalid-array-offset array key $m might have the invalid type mixed

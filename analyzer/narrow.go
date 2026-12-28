@@ -1017,7 +1017,7 @@ func (a *Analyzer) equalNumber(atom, value types.Type) (types.Type, bool) {
 	}
 	n := v.FloatCast()
 	switch {
-	case math.IsNaN(n) || math.Abs(n) >= preciseIntLimit:
+	case math.IsNaN(n) || math.Abs(n) >= types.PreciseIntLimit:
 		return atom, true
 	case isFloat(atom):
 		return a.arena.FloatLit(n), true
