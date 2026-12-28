@@ -8,6 +8,8 @@ conditionaloverrides.php:25:5 incompatible-return-type Strictest\ConditionalOver
 conditionaloverrides.php:30:5 incompatible-return-type Strictest\ConditionalOverrides\Files::text returns string, which the overridden ($n is int ? string : int) does not cover
 conditionaloverrides.php:35:5 incompatible-return-type Strictest\ConditionalOverrides\Files::maybe returns int|null, which the overridden ($n is int ? string : int)|null does not cover
 conditionaloverrides.php:50:44 non-existent-class class Absent\Node does not exist
+createdelements.php:17:5 possibly-invalid-method-call method setAttribute() called on Dom\Element|DOMElement|false, which might not be an object
+createdelements.php:22:5 possibly-invalid-method-call method setAttribute() called on Dom\Element|DOMElement|false, which might not be an object
 divergingoperands.php:31:5 redundant-condition $i === 4 is always true
 divergingoperands.php:36:5 non-boolean-condition || expects a boolean, int given
 divergingoperands.php:37:5 non-boolean-condition && expects a boolean, string given

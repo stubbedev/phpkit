@@ -428,7 +428,7 @@ func calleesOf[V any](table map[string]V) []Callee {
 }
 
 func withBuiltins(e Extensions) Extensions {
-	e.ReturnTypes = append(slices.Clone(e.ReturnTypes), builtinReturning{}, enumReturning{}, statReturning{}, throwableReturning{}, reflectionReturning{}, dateReturning{}, intervalReturning{}, closureReturning{})
+	e.ReturnTypes = append(slices.Clone(e.ReturnTypes), builtinReturning{}, enumReturning{}, statReturning{}, throwableReturning{}, reflectionReturning{}, dateReturning{}, intervalReturning{}, closureReturning{}, elementReturning{})
 	e.ParameterOuts = append(slices.Clone(e.ParameterOuts), builtinWriting{}, regexMatching{})
 	e.ParameterTypes = append(slices.Clone(e.ParameterTypes), matchReplacing{}, overloading{}, propertyStoring{})
 	e.Specifiers = append(slices.Clone(e.Specifiers), regexMatching{})

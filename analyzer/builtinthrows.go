@@ -594,7 +594,6 @@ const (
 	methodModify               = "modify"
 	methodSub                  = "sub"
 	methodCreateFromDateString = "createFromDateString"
-	methodCreateElement        = "createElement"
 	methodGet                  = "get"
 	methodRemove               = "remove"
 	methodInvoke               = "invoke"
@@ -668,7 +667,7 @@ func (a *Analyzer) extensionThrows(throws builtinThrow, c thrownCall, at ast.Spa
 }
 
 func createElementThrows(c thrownCall) types.Type {
-	if c.firstText(asciiXMLName) {
+	if c.firstText(namesElement) {
 		return types.Type{}
 	}
 	return c.class(token.TextDOMException)
@@ -694,9 +693,11 @@ func (c thrownCall) dateException(since string) types.Type {
 }
 
 func (c thrownCall) firstText(parses func(string) bool) bool {
-	return len(c.args) > 0 && c.from.allOf(c.args[0].typ, func(atom types.Type) bool {
-		return atom.Kind() == types.KindStringLit && parses(atom.Literal())
-	})
+	return len(c.args) > 0 && c.from.literalText(c.args[0].typ, parses)
+}
+
+func (a *Analyzer) literalText(t types.Type, parses func(string) bool) bool {
+	return a.allOf(t, func(atom types.Type) bool { return atom.Kind() == types.KindStringLit && parses(atom.Literal()) })
 }
 
 func dateIntervalThrows(c thrownCall) types.Type {
