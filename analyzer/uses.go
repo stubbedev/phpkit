@@ -184,12 +184,12 @@ func (r Result) Uses(n ast.NodeID) []Use {
 	for _, c := range found {
 		switch {
 		case c.kind == releasedClosures:
-			if !r.closuresHeld(c.from, r.inspection.arena.TextAt(c.name)) {
+			if !r.closuresHeld(c.from, r.inspection.nameAt(c.name)) {
 				add(Use{Kind: UseRelease})
 			}
 		case c.kind >= useKinds:
 		case c.from == 0:
-			add(Use{Kind: c.kind, Class: r.inspection.arena.TextAt(c.class), Name: r.inspection.arena.TextAt(c.name)})
+			add(Use{Kind: c.kind, Class: r.inspection.nameAt(c.class), Name: r.inspection.nameAt(c.name)})
 		default:
 			made, all := r.made(c.from)
 			for _, u := range made {

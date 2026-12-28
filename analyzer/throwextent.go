@@ -81,7 +81,7 @@ func (r Result) ThrowsBesides(body ast.NodeID) (classes []string, extent ThrowsE
 			}
 			unstated = append(unstated, Unstated{Node: c.from, Kind: UseCall, Class: callee.Class, Name: callee.Name})
 		case bodyThrows:
-			classes = append(classes, r.inspection.arena.TextAt(c.class))
+			classes = append(classes, r.inspection.nameAt(c.class))
 		}
 	}
 	if !known {

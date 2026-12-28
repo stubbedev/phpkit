@@ -345,11 +345,12 @@ func (c *Codebase) Overrides(class, method string) (overrides []Lookup, all bool
 type havingKey struct{ method string }
 
 // Having gives the classes and enums of the project whose objects have a method, their
-// own, from a trait or inherited, by name, and whether these are all, as Subtypes does.
+// own, from a trait or inherited, by name, and whether these are all, as Subtypes does. The
+// slice is that of every caller, who does not change it.
 func (c *Codebase) Having(method string) (classes []Class, all bool) {
 	key, h := token.ToLowerASCII(method), c.hierarchy()
 	classes = derivedOnce(c, havingKey{key}, func() []Class { return c.having(key, h) })
-	return slices.Clone(classes), !c.supplying
+	return slices.Clip(classes), !c.supplying
 }
 
 func (c *Codebase) having(method string, h hierarchy) []Class {

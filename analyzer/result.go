@@ -69,11 +69,12 @@ type inspection struct {
 
 // calleeRef is what a node uses. Direct tells that the node calls it, as Callees gives it.
 type calleeRef struct {
-	class, name types.TextRef
-	kind        UseKind
-	direct      bool
+	// class and name are places in the names of the inspection.
+	class, name uint32
 	// from is the expression whose value is called, where that is a closure or not known.
-	from ast.NodeID
+	from   ast.NodeID
+	kind   UseKind
+	direct bool
 }
 
 const nodesPerWord = 32
@@ -367,13 +368,14 @@ func (in *recorder) callsValue(at int) bool {
 }
 
 func (in *recorder) addCallee(r resolution, first uint32) {
+	added := calleeRef{class: in.name(r.callee.Class), name: in.name(r.callee.Name), from: r.from, kind: r.kind, direct: r.site.direct}
 	for i, c := range in.callees[first:] {
-		if c.kind == r.kind && c.from == r.from && in.callee(c) == r.callee {
-			in.callees[int(first)+i].direct = c.direct || r.site.direct
+		if c.kind == added.kind && c.from == added.from && c.class == added.class && c.name == added.name {
+			in.callees[int(first)+i].direct = c.direct || added.direct
 			return
 		}
 	}
-	in.callees = append(in.callees, calleeRef{class: in.arena.Intern(r.callee.Class), name: in.arena.Intern(r.callee.Name), kind: r.kind, direct: r.site.direct, from: r.from})
+	in.callees = append(in.callees, added)
 }
 
 type nodeFact uint8
@@ -550,6 +552,8 @@ func (in *recorder) name(name string) uint32 {
 	return id
 }
 
+func (in *inspection) nameAt(id uint32) string { return in.arena.TextAt(in.names[id]) }
+
 func (in *recorder) finishScopes() {
 	in.scopes = latestScopes(in.scopes)
 	in.vars = in.reachable(in.vars, func(s *statementScope) *entryRange { return &s.vars })
@@ -597,7 +601,7 @@ func (r Result) Callees(n ast.NodeID) []Callee {
 }
 
 func (in *inspection) callee(c calleeRef) Callee {
-	return Callee{Class: in.arena.TextAt(c.class), Name: in.arena.TextAt(c.name)}
+	return Callee{Class: in.nameAt(c.class), Name: in.nameAt(c.name)}
 }
 
 // TypeOf gives the type of an expression, from docblocks and native types, and a nil Type
@@ -679,7 +683,7 @@ func (r Result) scope(stmt ast.NodeID) (statementScope, bool) {
 func (in *inspection) variables(entries []scopeEntry, span entryRange) []Variable {
 	vars := make([]Variable, 0, span.last-span.first)
 	for _, e := range entries[span.first:span.last] {
-		vars = append(vars, Variable{Name: in.arena.TextAt(in.names[e.name()]), Type: in.typ(e.typ), Possibly: e.possibly()})
+		vars = append(vars, Variable{Name: in.nameAt(e.name()), Type: in.typ(e.typ), Possibly: e.possibly()})
 	}
 	return vars
 }

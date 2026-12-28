@@ -214,7 +214,7 @@ func (r *releasedValues) recordedVariable(e scopeEntry) {
 		return
 	}
 	if held := r.a.rec.arena.Type(e.typ); r.a.anyOf(held, isClosure) {
-		r.variable(r.a.rec.arena.TextAt(r.a.rec.names[e.name()]), r.a.arena.Import(held))
+		r.variable(r.a.rec.nameAt(e.name()), r.a.arena.Import(held))
 		return
 	}
 	r.addRecorded(e.typ)
