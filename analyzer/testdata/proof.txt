@@ -299,6 +299,9 @@ convertingcallbacks.php:148:38 impossible-condition $made === null is always fal
 convertingcallbacks.php:161:13 redundant-condition $r === 1 is always true
 convertingcallbacks.php:161:23 redundant-condition $b['k'] === 1 is always true
 convertingcallbacks.php:161:38 impossible-condition $made === null is always false
+countedorfalse.php:12:41 possible-integer-overflow int + 1 can leave the integer range and become a float
+countedorfalse.php:17:12 impossible-condition $next === true is always false
+countedorfalse.php:8:1 too-wide-bool CountedOrFalse\keysCount is never true, so its type can be changed to false
 createdkeys.php:3:61 possibly-invalid-array-offset array key $key might have the invalid type mixed
 createdkeys.php:5:64 possibly-invalid-array-offset array key $key might have the invalid type int|list<int>
 createdkeys.php:7:59 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int

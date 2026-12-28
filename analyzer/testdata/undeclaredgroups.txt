@@ -7,7 +7,7 @@ boxed.php:9 $up = (new LongWalk())->up(3) => __benevolent<int|(literal-string&lo
 boxed.php:5:1 missing-return-type Undeclared\Groups\boxedAsks has no return type
 endless.php:7 $endless = endless(0) => never
 endless.php:5:1 missing-return-type Undeclared\Groups\endlessAsks has no return type
-even.php:7 $even = isEven(3) => __benevolent<bool|(literal-string&lowercase-string&non-falsy-string)>
+even.php:7 $even = isEven(3) => __benevolent<(literal-string&lowercase-string&non-falsy-string)|true>
 even.php:8 $box = asks(1) => Undeclared\Groups\Box
 even.php:5:1 missing-return-type Undeclared\Groups\evenAsks has no return type
 functions.php:26 $next = blue($n - 1) => __benevolent<float|int|null>
@@ -156,7 +156,7 @@ nesting.php:7 $outer = outer(3) => __benevolent<array{in: __benevolent<array{}|a
 nesting.php:8 $counts = counts(3) => int
 nesting.php:9 $down = (new LongWalk())->down(4) => __benevolent<int|(literal-string&lowercase-string&non-falsy-string)>
 nesting.php:5:1 missing-return-type Undeclared\Groups\nestingAsks has no return type
-odd.php:7 $odd = isOdd(3) => __benevolent<bool|(literal-string&lowercase-string&non-falsy-string)>
+odd.php:7 $odd = isOdd(3) => __benevolent<(literal-string&lowercase-string&non-falsy-string)|true>
 odd.php:8 $paid = (new Buyer())->pay(1) => __benevolent<(literal-string&lowercase-string&non-falsy-string)|null>
 odd.php:5:1 missing-return-type Undeclared\Groups\oddAsks has no return type
 red.php:7 $red = red(5) => __benevolent<float|int>

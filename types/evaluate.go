@@ -131,13 +131,17 @@ func (a *Arena) generalizedLessSpecific(atom Type) (Type, bool) {
 	return a.generalized(atom)
 }
 
+// GeneralizeSpecific gives int for 1 and keeps what is known of the content of 'a'. It leaves
+// true and false, of which there are no more to come.
 func (a *Arena) GeneralizeSpecific(t Type) Type { return a.Map(t, a.generalizedSpecific) }
 
 func (a *Arena) generalizedSpecific(atom Type) (Type, bool) {
-	if atom.Kind() != KindStringLit {
+	switch {
+	case boolLiterals.has(atom.Kind()):
+		return Type{}, false
+	case atom.Kind() != KindStringLit:
 		return a.generalized(atom)
-	}
-	if atom.Literal() == token.TextNone {
+	case atom.Literal() == token.TextNone:
 		return a.String(Literal), true
 	}
 	return a.String(literalFlags(atom.Literal()) &^ decimalFlags), true
