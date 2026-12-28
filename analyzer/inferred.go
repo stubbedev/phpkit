@@ -144,6 +144,9 @@ func (a *Analyzer) returnedFrom(d declared) (valued, bool) {
 	a.inferred.shared.bodies.Add(1)
 	a.inferred.shared.bytes.Add(int64(body.Span().End - body.Span().Start))
 	f.followed = true
+	if a.inferred.reader == nil {
+		a.bindStandIns(d, body.Node(), s)
+	}
 	a.body(f, body, s)
 	returned := a.flow.result
 	if isVoid(returned.typ) {

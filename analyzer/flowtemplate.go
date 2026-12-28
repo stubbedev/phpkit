@@ -246,7 +246,7 @@ func (a *Analyzer) markReturn(c callee, returns types.Type, binds []bound, at as
 		if !isTemplate(atom) {
 			return true
 		}
-		if c.owns(atom) && !a.receiverBinds(c, atom) && indexBound(binds, atom) < 0 {
+		if !isStandIn(atom) && c.owns(atom) && !a.receiverBinds(c, atom) && indexBound(binds, atom) < 0 {
 			binds = append(binds, bound{template: atom, raw: a.bind(atom, binds[:inferred], c)})
 		}
 		return false
@@ -258,7 +258,7 @@ func (a *Analyzer) markReturn(c callee, returns types.Type, binds []bound, at as
 			raw = types.Type{}
 			b.value = b.raw
 		}
-		if b.absorbed() || !types.HasTemplateNamed(returns, b.template) {
+		if b.absorbed() || isStandIn(b.template) || !types.HasTemplateNamed(returns, b.template) {
 			continue
 		}
 		b.value = a.templateArgument(at, b.template, c.defaultOf(b.template), raw, b.value, a.occursOnly(returns, b.template, types.Covariant, types.Covariant))

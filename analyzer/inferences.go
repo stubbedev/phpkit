@@ -5,6 +5,7 @@ import (
 	"sync"
 	"sync/atomic"
 
+	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/types"
 )
@@ -241,6 +242,7 @@ type inferring struct {
 	refers  bool
 	assumed types.Type
 	recurs  bool
+	handsOn []ast.NodeID
 }
 
 // inferenceStop tells that a whole inference is given up: as it rests on a circular
@@ -250,7 +252,7 @@ type inferenceStop struct {
 	first   *neededInference
 }
 
-func (i *inferring) forget() { i.shared = nil }
+func (i *inferring) forget() { i.shared, i.refers = nil, false }
 
 // within gives the state of another analyzer that reads for the same inference.
 func (i *inferring) within(r *classReader) inferring {

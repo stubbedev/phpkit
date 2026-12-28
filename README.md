@@ -684,8 +684,9 @@ for _, issue := range a.File(analyzer.Input{Tree: tree, Src: src, Names: resolve
   on; clear it for reports from declared types alone. `EnableProofRules` turns it
   off, as such a type is no declaration to prove from; set it afterwards to have
   both. What a body gives counts only where that body is certain to run, so
-  not for a method that a subclass may override. Bodies in other files are read
-  when `Config.Load` gives them. The first run over code without types takes
+  not for a method that a subclass may override. Where a body only hands an
+  undeclared parameter on, as in `return [$value]`, what it returns follows what
+  each call passes. Bodies in other files are read when `Config.Load` gives them. The first run over code without types takes
   about twice the work; analyzers of the same codebase share what is found until
   a file changes. `Config.Asked` is told which files the analysis of a file rests
   on. Arithmetic on values that PHP may throw for gives what it computes with the

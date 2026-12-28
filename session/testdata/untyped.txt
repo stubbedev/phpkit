@@ -48,6 +48,8 @@ src/Till.php:21:5 missing-return-type Shop\Till::isOpen has no return type
 src/charging.php:7:5 uncaught-error DivisionByZeroError can be thrown here, and nothing catches or declares it
 src/drawing.php:5 $drawer = new Drawer() => Shop\Drawer
 src/drawing.php:8 $shut = $drawer->isShut() => bool
+src/forwarding.php:5:1 missing-parameter-type Shop\forwarded has parameter $value with no type
+src/forwarding.php:5:1 missing-return-type Shop\forwarded has no return type
 src/functions.php:5:1 missing-parameter-type Shop\rounded has parameter $sum with no type
 src/functions.php:5:1 missing-return-type Shop\rounded has no return type
 src/functions.php:10:1 missing-parameter-type Shop\priced has parameter $sum with no type
@@ -55,6 +57,10 @@ src/functions.php:10:1 missing-return-type Shop\priced has no return type
 src/functions.php:12:22 unproven-operand nothing shows that > can compare mixed with 0
 src/functions.php:15:1 missing-return-type Shop\doubled has no return type
 src/functions.php:17:12 possible-integer-overflow int * 2 can leave the integer range and become a float
+src/handed.php:5 $handed = forwarded(new Price(1)) => array{Shop\Price}
+src/handed.php:6 $amount = $handed[0]->amount() => __benevolent<int|null>
+src/handing.php:5:1 missing-parameter-type Shop\handed has parameter $value with no type
+src/handing.php:5:1 missing-return-type Shop\handed has no return type
 src/rates.php:5:1 missing-return-type Shop\rate has no return type
 src/refund.php:6 $due = doubled() => int
 src/refund.php:5:1 uncaught-error DivisionByZeroError can be thrown here, and nothing catches or declares it

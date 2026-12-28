@@ -167,6 +167,7 @@ func (a *Analyzer) settle(e ast.Expr, s *scope) types.Type {
 	a.within = around
 	a.noteThrown(e.ID(), threw)
 	a.flow.unreached = unreached
+	v = a.handedOn(e, v)
 	undeclared := a.undeclaredProperty(e, mark)
 	result := evaluation{e.ID(), v, truth, undeclared}
 	a.flow.evaluated = append(a.flow.evaluated[:mark], result)
@@ -176,7 +177,7 @@ func (a *Analyzer) settle(e ast.Expr, s *scope) types.Type {
 	if (steps || compounds(e)) && !a.peeking() {
 		s.effects = append(s.effects, result)
 	}
-	return t
+	return v.typ
 }
 
 func (a *Analyzer) writeAgain(e ast.Expr, taken evaluation, s *scope) {

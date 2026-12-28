@@ -639,6 +639,161 @@ partialoperations.php:81:16 invalid-operand * on array and 2
 partialoperations.php:82:19 invalid-operand - on Undeclared\PartialOperations\Counter and 1
 partialoperations.php:83:14 invalid-operand * on 'apples' and 2
 partialoperations.php:84:17 invalid-operand / on 1 and 0
+passedon.php:73 $v = str_pad($v, 3) => string
+passedon.php:89 $w = $v => mixed
+passedon.php:97 $w = $v => mixed
+passedon.php:98 $w['k'] = 'words' => 'words'
+passedon.php:105 $w = $v => mixed
+passedon.php:113 $w = $v => mixed
+passedon.php:121 $w = $v => mixed
+passedon.php:123 $item = 'words' => 'words'
+passedon.php:131 $w = &$v => mixed
+passedon.php:132 $w = 'words' => 'words'
+passedon.php:140 $v = 'words' => 'words'
+passedon.php:139 $write = function () use (&$v) {
+        $v = 'words';
+    } => Closure(): void
+passedon.php:149 $name = 'v' => 'v'
+passedon.php:150 $$name = 'words' => 'words'
+passedon.php:171 $target = 'words' => 'words'
+passedon.php:176 $v = 'words' => 'words'
+passedon.php:234 $circle = identity(new Circle()) => Undeclared\PassedOn\Circle
+passedon.php:235 $wrapped = wrap(3) => array{int}
+passedon.php:236 $wrappedTwice = wrap(wrap('a')) => array{array{literal-string&lowercase-string&non-falsy-string}}
+passedon.php:237 $chosen = either(null, 1.5) => __benevolent<float|null>
+passedon.php:238 $default = either(null) => __benevolent<(literal-string&lowercase-string&non-falsy-string)|null>
+passedon.php:239 $named = swapped(b: 1, a: 'words') => array{first: int, second: literal-string&lowercase-string&non-falsy-string}
+passedon.php:240 $unpacked = swapped(...[1, 'words']) => array{first: mixed, second: mixed}
+passedon.php:241 $deep = nested(1, 2) => __benevolent<array{mixed}|int>
+passedon.php:242 $turned = alternating(1, 'words', 3) => __benevolent<int|(literal-string&lowercase-string&non-falsy-string)>
+passedon.php:243 $yielded = yields(1) => Generator<int, int, mixed, void>
+passedon.php:244 $first = $yielded->current() => int
+passedon.php:245 $kept = later(new Circle())() => Undeclared\PassedOn\Circle
+passedon.php:246 $object = guarded(new Circle()) => Undeclared\PassedOn\Circle
+passedon.php:247 $function = called('strlen') => __benevolent<(callable-string&literal-string&lowercase-string&non-falsy-string)|null>
+passedon.php:248 $method = called([new Overrides(), 'always']) => __benevolent<(array{Undeclared\PassedOn\Overrides, literal-string&lowercase-string&non-falsy-string}&callable)|null>
+passedon.php:249 $some = withoutNull('a') => __benevolent<int|(literal-string&lowercase-string&non-falsy-string)>
+passedon.php:254 $padded = padded(7) => string
+passedon.php:255 $searched = searched(7) => __benevolent<int|literal-string>
+passedon.php:256 $increased = increased('z') => __benevolent<bool|float|int|string>
+passedon.php:257 $filled = filled([1]) => mixed
+passedon.php:258 $emptied = emptied(['a' => 1]) => mixed
+passedon.php:259 $sorted = sorted(['b' => 1]) => list
+passedon.php:260 $written = eachWritten([1]) => mixed
+passedon.php:261 $aliased = throughAlias(1) => literal-string&lowercase-string&non-falsy-string
+passedon.php:262 $captured = throughCapture(1) => literal-string&lowercase-string&non-falsy-string
+passedon.php:263 $named = throughName(1) => literal-string&lowercase-string&non-falsy-string
+passedon.php:264 $extracted = throughExtract(1) => literal-string&lowercase-string&non-falsy-string
+passedon.php:265 $replaced = replacedByCallee(1) => mixed
+passedon.php:266 $one = 1 => 1
+passedon.php:267 $referred = byReference($one) => literal-string&lowercase-string&non-falsy-string
+passedon.php:268 $gathered = gathered(1, 'words') => array<__benevolent<int|string>, mixed>
+passedon.php:269 $arguments = everyArgument(1) => list<mixed>
+passedon.php:270 $compacted = compacted(1) => array{v: int}
+passedon.php:271 $merged = merged([1]) => array
+passedon.php:272 $typed = typed('a') => string
+passedon.php:277 $one = 1 => 1
+passedon.php:278 $list = [&$one] => array{1}
+passedon.php:279 $same = identity($list) => mixed
+passedon.php:280 $one = 'words' => 'words'
+passedon.php:281 $item = $same[0] => mixed
+passedon.php:286 $object = (object) ['a' => 1] => object{a: 1}&stdClass
+passedon.php:287 $same = identity($object) => stdClass
+passedon.php:288 $object->a = 'words' => 'words'
+passedon.php:289 $read = $same->a => mixed
+passedon.php:294 $overridden = (new Overrides())->same(1) => string
+passedon.php:295 $always = (new Overrides())->always(1) => int
+passedon.php:296 $pair = Overridden::pair(1.5) => array{float, float}
+passedon.php:7:12 missing-property-type property Undeclared\PassedOn\Circle::$radius has no type
+passedon.php:10:1 missing-parameter-type Undeclared\PassedOn\identity has parameter $v with no type
+passedon.php:10:1 missing-return-type Undeclared\PassedOn\identity has no return type
+passedon.php:15:1 missing-parameter-type Undeclared\PassedOn\wrap has parameter $v with no type
+passedon.php:15:1 missing-return-type Undeclared\PassedOn\wrap has no return type
+passedon.php:20:1 missing-parameter-type Undeclared\PassedOn\either has parameter $v with no type
+passedon.php:20:1 missing-parameter-type Undeclared\PassedOn\either has parameter $w with no type
+passedon.php:20:1 missing-return-type Undeclared\PassedOn\either has no return type
+passedon.php:25:1 missing-parameter-type Undeclared\PassedOn\swapped has parameter $a with no type
+passedon.php:25:1 missing-parameter-type Undeclared\PassedOn\swapped has parameter $b with no type
+passedon.php:25:1 missing-return-type Undeclared\PassedOn\swapped has no return type
+passedon.php:30:1 missing-parameter-type Undeclared\PassedOn\nested has parameter $v with no type
+passedon.php:30:1 missing-parameter-type Undeclared\PassedOn\nested has parameter $n with no type
+passedon.php:30:1 missing-return-type Undeclared\PassedOn\nested has no return type
+passedon.php:32:30 invalid-operand - on mixed and 1
+passedon.php:35:1 missing-parameter-type Undeclared\PassedOn\alternating has parameter $a with no type
+passedon.php:35:1 missing-parameter-type Undeclared\PassedOn\alternating has parameter $b with no type
+passedon.php:35:1 missing-parameter-type Undeclared\PassedOn\alternating has parameter $n with no type
+passedon.php:35:1 missing-return-type Undeclared\PassedOn\alternating has no return type
+passedon.php:37:37 invalid-operand - on mixed and 1
+passedon.php:40:1 missing-parameter-type Undeclared\PassedOn\yields has parameter $v with no type
+passedon.php:40:1 missing-return-type Undeclared\PassedOn\yields has no return type
+passedon.php:45:1 missing-parameter-type Undeclared\PassedOn\later has parameter $v with no type
+passedon.php:45:1 missing-return-type Undeclared\PassedOn\later has no return type
+passedon.php:52:1 missing-parameter-type Undeclared\PassedOn\guarded has parameter $v with no type
+passedon.php:52:1 missing-return-type Undeclared\PassedOn\guarded has no return type
+passedon.php:61:1 missing-parameter-type Undeclared\PassedOn\called has parameter $v with no type
+passedon.php:61:1 missing-return-type Undeclared\PassedOn\called has no return type
+passedon.php:66:1 missing-parameter-type Undeclared\PassedOn\withoutNull has parameter $v with no type
+passedon.php:66:1 missing-return-type Undeclared\PassedOn\withoutNull has no return type
+passedon.php:71:1 missing-parameter-type Undeclared\PassedOn\padded has parameter $v with no type
+passedon.php:71:1 missing-return-type Undeclared\PassedOn\padded has no return type
+passedon.php:73:18 invalid-argument argument $string of str_pad expects string, mixed given
+passedon.php:78:1 missing-parameter-type Undeclared\PassedOn\searched has parameter $v with no type
+passedon.php:78:1 missing-return-type Undeclared\PassedOn\searched has no return type
+passedon.php:80:16 invalid-argument argument $haystack of strpos expects string, mixed given
+passedon.php:87:1 missing-parameter-type Undeclared\PassedOn\increased has parameter $v with no type
+passedon.php:87:1 missing-return-type Undeclared\PassedOn\increased has no return type
+passedon.php:90:5 invalid-step-operand ++ on mixed
+passedon.php:95:1 missing-parameter-type Undeclared\PassedOn\filled has parameter $v with no type
+passedon.php:95:1 missing-return-type Undeclared\PassedOn\filled has no return type
+passedon.php:98:5 mixed-array-access offset 'k' accessed on mixed
+passedon.php:103:1 missing-parameter-type Undeclared\PassedOn\emptied has parameter $v with no type
+passedon.php:103:1 missing-return-type Undeclared\PassedOn\emptied has no return type
+passedon.php:106:11 mixed-array-access offset 'a' accessed on mixed
+passedon.php:111:1 missing-parameter-type Undeclared\PassedOn\sorted has parameter $v with no type
+passedon.php:111:1 missing-return-type Undeclared\PassedOn\sorted has no return type
+passedon.php:114:10 invalid-argument argument $array of sort expects array, mixed given
+passedon.php:119:1 missing-parameter-type Undeclared\PassedOn\eachWritten has parameter $v with no type
+passedon.php:119:1 missing-return-type Undeclared\PassedOn\eachWritten has no return type
+passedon.php:122:14 mixed-iterator foreach over mixed, which is not iterable
+passedon.php:129:1 missing-parameter-type Undeclared\PassedOn\throughAlias has parameter $v with no type
+passedon.php:129:1 missing-return-type Undeclared\PassedOn\throughAlias has no return type
+passedon.php:137:1 missing-parameter-type Undeclared\PassedOn\throughCapture has parameter $v with no type
+passedon.php:137:1 missing-return-type Undeclared\PassedOn\throughCapture has no return type
+passedon.php:147:1 missing-parameter-type Undeclared\PassedOn\throughName has parameter $v with no type
+passedon.php:147:1 missing-return-type Undeclared\PassedOn\throughName has no return type
+passedon.php:155:1 missing-parameter-type Undeclared\PassedOn\throughExtract has parameter $v with no type
+passedon.php:155:1 missing-return-type Undeclared\PassedOn\throughExtract has no return type
+passedon.php:162:1 missing-parameter-type Undeclared\PassedOn\replacedByCallee has parameter $v with no type
+passedon.php:162:1 missing-return-type Undeclared\PassedOn\replacedByCallee has no return type
+passedon.php:169:1 missing-parameter-type Undeclared\PassedOn\replaces has parameter $target with no type
+passedon.php:169:1 missing-return-type Undeclared\PassedOn\replaces has no return type
+passedon.php:174:1 missing-parameter-type Undeclared\PassedOn\byReference has parameter $v with no type
+passedon.php:174:1 missing-return-type Undeclared\PassedOn\byReference has no return type
+passedon.php:181:1 missing-parameter-type Undeclared\PassedOn\gathered has parameter $all with no type
+passedon.php:181:1 missing-return-type Undeclared\PassedOn\gathered has no return type
+passedon.php:186:1 missing-parameter-type Undeclared\PassedOn\everyArgument has parameter $v with no type
+passedon.php:186:1 missing-return-type Undeclared\PassedOn\everyArgument has no return type
+passedon.php:191:1 missing-parameter-type Undeclared\PassedOn\compacted has parameter $v with no type
+passedon.php:191:1 missing-return-type Undeclared\PassedOn\compacted has no return type
+passedon.php:196:1 missing-parameter-type Undeclared\PassedOn\merged has parameter $v with no type
+passedon.php:196:1 missing-return-type Undeclared\PassedOn\merged has no return type
+passedon.php:198:24 invalid-argument argument $arrays of array_merge expects array<0, 'words'>, mixed given
+passedon.php:201:1 missing-return-type Undeclared\PassedOn\typed has no return type
+passedon.php:208:5 missing-parameter-type Undeclared\PassedOn\Overridden::same has parameter $v with no type
+passedon.php:208:5 missing-return-type Undeclared\PassedOn\Overridden::same has no return type
+passedon.php:213:5 missing-parameter-type Undeclared\PassedOn\Overridden::always has parameter $v with no type
+passedon.php:213:5 missing-return-type Undeclared\PassedOn\Overridden::always has no return type
+passedon.php:218:5 missing-parameter-type Undeclared\PassedOn\Overridden::pair has parameter $v with no type
+passedon.php:218:5 missing-return-type Undeclared\PassedOn\Overridden::pair has no return type
+passedon.php:226:5 missing-parameter-type Undeclared\PassedOn\Overrides::same has parameter $v with no type
+passedon.php:226:5 missing-return-type Undeclared\PassedOn\Overrides::same has no return type
+passedon.php:228:17 mixed-conversion interpolation cannot convert mixed
+passedon.php:232:1 missing-return-type Undeclared\PassedOn\passes has no return type
+passedon.php:252:1 missing-return-type Undeclared\PassedOn\changes has no return type
+passedon.php:275:1 missing-return-type Undeclared\PassedOn\sharedItems has no return type
+passedon.php:281:13 mixed-array-access offset 0 accessed on mixed
+passedon.php:284:1 missing-return-type Undeclared\PassedOn\castObject has no return type
+passedon.php:292:1 missing-return-type Undeclared\PassedOn\onMethods has no return type
 patterns.php:14 static::$kept += 0.5 => float
 patterns.php:20 $this->items[] = $item => int|(literal-string&lowercase-string&non-falsy-string)
 patterns.php:26 $items = $this->items => array<__benevolent<int|(literal-string&lowercase-string&non-falsy-string)>, int|(literal-string&lowercase-string&non-falsy-string)|null>
@@ -745,10 +900,10 @@ patterns.php:436 $made = reads(['name' => 'a', 0 => 1]) => non-empty-array
 patterns.php:437 $made = reads(['name' => '5']) => non-empty-array
 patterns.php:438 $made = parsed('1-a') => __benevolent<array{__benevolent<float|int|string|null>, __benevolent<float|int|string|null>}|float|int|string|null>
 patterns.php:439 $made = parsed('x') => __benevolent<array{__benevolent<float|int|string|null>, __benevolent<float|int|string|null>}|float|int|string|null>
-patterns.php:440 $made = converts('5') => mixed
-patterns.php:441 $made = defaults() => array{non-empty-mixed, nonnull}
-patterns.php:442 $made = defaults('a', 'b') => array{non-empty-mixed, nonnull}
-patterns.php:443 $made = defaults(0) => array{non-empty-mixed, nonnull}
+patterns.php:440 $made = converts('5') => __benevolent<int|(literal-string&lowercase-string&non-falsy-string&numeric-string&uppercase-string)>
+patterns.php:441 $made = defaults() => array{int, nonnull}
+patterns.php:442 $made = defaults('a', 'b') => array{__benevolent<int|(literal-string&lowercase-string&non-falsy-string)>, nonnull}
+patterns.php:443 $made = defaults(0) => array{int, nonnull}
 patterns.php:444 $made = negatives('4') => array{__benevolent<float|int>, __benevolent<float|int>, __benevolent<float|int>, __benevolent<float|int>, int, int<-1, 1>, non-falsy-string, bool}
 patterns.php:445 $made = negatives(3) => array{__benevolent<float|int>, __benevolent<float|int>, __benevolent<float|int>, __benevolent<float|int>, int, int<-1, 1>, non-falsy-string, bool}
 patterns.php:446 $made = negatives(PHP_INT_MAX) => array{__benevolent<float|int>, __benevolent<float|int>, __benevolent<float|int>, __benevolent<float|int>, int, int<-1, 1>, non-falsy-string, bool}
@@ -1122,7 +1277,7 @@ returns.php:142 $target = 'text' => 'text'
 returns.php:149 $target = 1 => 1
 returns.php:173 $x = 1 => 1
 returns.php:177 $x = 'late' => 'late'
-returns.php:194 $last = yield from generated(0) => __benevolent<array{}|float|int|literal-string|false|null>
+returns.php:194 $last = yield from generated(0) => __benevolent<int|(literal-string&lowercase-string&non-falsy-string)>
 returns.php:204 $calls = 'many' => 'many'
 returns.php:379 $open = $base->open() => mixed
 returns.php:380 $closed = $child->closed() => array{literal-string&lowercase-string&non-falsy-string}
@@ -1149,7 +1304,7 @@ returns.php:424 $deepening = deepening(0) => __benevolent<array{}|array{__benevo
 returns.php:431 $even = isEven(3) => mixed
 returns.php:438 $silent = silent() => null
 returns.php:445 $early = [early(0), early(1), early(2)] => array{__benevolent<(literal-string&lowercase-string&non-falsy-string)|null>, __benevolent<(literal-string&lowercase-string&non-falsy-string)|null>, __benevolent<(literal-string&lowercase-string&non-falsy-string)|null>}
-returns.php:452 $loose = [loose('one'), loose('0'), loose('two')] => array{mixed, mixed, mixed}
+returns.php:452 $loose = [loose('one'), loose('0'), loose('two')] => array{__benevolent<array{literal-string&lowercase-string&non-falsy-string}|float|(literal-string&lowercase-string&non-falsy-string)>, __benevolent<array{literal-string&lowercase-string&numeric-string&uppercase-string}|float|(literal-string&lowercase-string&numeric-string&uppercase-string)>, __benevolent<array{literal-string&lowercase-string&non-falsy-string}|float|(literal-string&lowercase-string&non-falsy-string)>}
 returns.php:459 $incremented = incremented('x') => array{literal-string&lowercase-string&non-falsy-string, int, int}
 returns.php:466 $decremented = decremented('x') => null
 returns.php:473 $reference = throughReference(1) => __benevolent<non-empty-list<literal-string&lowercase-string&non-falsy-string&numeric-string&uppercase-string>|(literal-string&lowercase-string&non-falsy-string)>
@@ -1163,12 +1318,12 @@ returns.php:522 $declared = declaredOnly(0) => int|null
 returns.php:529 $twice = twice() => mixed
 returns.php:537 $up = stepped($any) => __benevolent<bool|float|int|string>
 returns.php:545 $down = steppedDown($any) => __benevolent<bool|float|int|string|null>
-returns.php:552 $generated = generated(0) => Generator<__benevolent<int|(literal-string&lowercase-string&non-falsy-string)>, __benevolent<float|int>, mixed, __benevolent<array{}|float|int|literal-string|false|null>>
+returns.php:552 $generated = generated(0) => Generator<__benevolent<int|(literal-string&lowercase-string&non-falsy-string)>, __benevolent<float|int>, mixed, __benevolent<int|(literal-string&lowercase-string&non-falsy-string)>>
 returns.php:554 $both = [$key, $value] => array{__benevolent<int|(literal-string&lowercase-string&non-falsy-string)>, __benevolent<float|int>}
-returns.php:556 $empty = generated(1) => Generator<__benevolent<int|(literal-string&lowercase-string&non-falsy-string)>, __benevolent<float|int>, mixed, __benevolent<array{}|float|int|literal-string|false|null>>
-returns.php:557 $delegated = delegated() => Generator<__benevolent<int|(literal-string&lowercase-string&non-falsy-string)>, __benevolent<float|int>, mixed, array{__benevolent<array{}|float|int|literal-string|false|null>}>
+returns.php:556 $empty = generated(1) => Generator<__benevolent<int|(literal-string&lowercase-string&non-falsy-string)>, __benevolent<float|int>, mixed, __benevolent<int|(literal-string&lowercase-string&non-falsy-string)>>
+returns.php:557 $delegated = delegated() => Generator<__benevolent<int|(literal-string&lowercase-string&non-falsy-string)>, __benevolent<float|int>, mixed, array{__benevolent<int|(literal-string&lowercase-string&non-falsy-string)>}>
 returns.php:559 $all = [$key, $value] => array{__benevolent<int|(literal-string&lowercase-string&non-falsy-string)>, __benevolent<float|int>}
-returns.php:561 $result = $delegated->getReturn() => array{__benevolent<array{}|float|int|literal-string|false|null>}
+returns.php:561 $result = $delegated->getReturn() => array{__benevolent<int|(literal-string&lowercase-string&non-falsy-string)>}
 returns.php:569 $refused = refuses() => never
 returns.php:572 $forever = forever(0) => never
 returns.php:690 $link = link1(2) => __benevolent<(literal-string&lowercase-string&non-falsy-string)|null>

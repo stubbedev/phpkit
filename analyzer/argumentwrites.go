@@ -55,14 +55,16 @@ func (a *Analyzer) valuesRefused(d declared, args []argument, s *scope) {
 			continue
 		}
 		p, held := a.variablePassed(d, i, arg, s)
-		if held < 0 || s.vars.at(held).typ != arg.typ || p.Flags()&symbols.ByRef != 0 {
+		if held < 0 || a.withoutStandIns(s.vars.at(held).typ) != arg.typ || p.Flags()&symbols.ByRef != 0 {
 			continue
 		}
 		if !a.provesByTaking(d) {
 			return
 		}
-		proof, proven := a.provenByTaking(d, p, s.vars.at(held))
-		if !proven || a.writesLater(args[i+1:], s.vars.at(held).name) || !a.declaredOnce(d) {
+		known := *s.vars.at(held)
+		known.typ = arg.typ
+		proof, proven := a.provenByTaking(d, p, &known)
+		if !proven || a.writesLater(args[i+1:], known.name) || !a.declaredOnce(d) {
 			continue
 		}
 		a.mayThrow(s)
@@ -195,7 +197,7 @@ func (a *Analyzer) calledOnObject(m ast.MethodCall, s *scope) {
 		return
 	}
 	i := s.find(ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](m.Object())))
-	if i < 0 || isUnknown(s.vars.at(i).typ) || a.allOf(s.vars.at(i).typ, isObject) {
+	if i < 0 || isUnknown(a.withoutStandIns(s.vars.at(i).typ)) || a.allOf(s.vars.at(i).typ, isObject) {
 		return
 	}
 	proof := refinement{to: a.arena.Object(), exact: true}

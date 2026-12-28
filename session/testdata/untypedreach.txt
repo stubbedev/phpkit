@@ -1,24 +1,24 @@
-src/Basket.php add => { return 1.5; }: src/Basket.php src/Order.php src/Price.php src/functions.php src/refund.php src/report.php
-src/Basket.php add => { return PHP_INT_SIZE > 4 ? 'a' : null; }: src/Basket.php src/Order.php src/Price.php src/functions.php src/refund.php src/report.php
-src/Basket.php add => { return priced(1); }: src/Basket.php src/Order.php src/Price.php src/functions.php src/refund.php src/report.php
-src/Basket.php add => { $this->amount = null; return $this; }: src/Basket.php src/Order.php src/Price.php src/functions.php src/refund.php src/report.php
-src/Basket.php sum => { return 1.5; }: src/Basket.php src/Order.php src/Price.php src/functions.php src/refund.php src/report.php
-src/Basket.php sum => { return PHP_INT_SIZE > 4 ? 'a' : null; }: src/Basket.php src/Order.php src/Price.php src/functions.php src/refund.php src/report.php
-src/Basket.php sum => { return priced(1); }: src/Basket.php src/Order.php src/Price.php src/functions.php src/refund.php src/report.php
-src/Basket.php sum => { $this->amount = null; return $this; }: src/Basket.php src/Order.php src/Price.php src/functions.php src/refund.php src/report.php
-src/Basket.php total => { return 1.5; }: src/Basket.php src/Order.php src/Price.php src/functions.php src/refund.php src/report.php
-src/Basket.php total => { return PHP_INT_SIZE > 4 ? 'a' : null; }: src/Basket.php src/Order.php src/Price.php src/functions.php src/refund.php src/report.php
-src/Basket.php total => { return priced(1); }: src/Basket.php src/Order.php src/Price.php src/functions.php src/refund.php src/report.php
-src/Basket.php total => { $this->amount = null; return $this; }: src/Basket.php src/Order.php src/Price.php src/functions.php src/refund.php src/report.php
-src/Basket.php given => { return 1.5; }: src/Basket.php src/Order.php src/Price.php src/functions.php src/refund.php src/report.php
-src/Basket.php given => { return PHP_INT_SIZE > 4 ? 'a' : null; }: src/Basket.php src/Order.php src/Price.php src/functions.php src/refund.php src/report.php
-src/Basket.php given => { return priced(1); }: src/Basket.php src/Order.php src/Price.php src/functions.php src/refund.php src/report.php
-src/Basket.php given => { $this->amount = null; return $this; }: src/Basket.php src/Order.php src/Price.php src/functions.php src/refund.php src/report.php
-src/Basket.php down => { return 1.5; }: src/Basket.php src/Order.php src/Price.php src/functions.php src/refund.php src/report.php
-src/Basket.php down => { return PHP_INT_SIZE > 4 ? 'a' : null; }: src/Basket.php src/Order.php src/Price.php src/functions.php src/refund.php src/report.php
-src/Basket.php down => { return priced(1); }: src/Basket.php src/Order.php src/Price.php src/functions.php src/refund.php src/report.php
-src/Basket.php down => { $this->amount = null; return $this; }: src/Basket.php src/Order.php src/Price.php src/functions.php src/refund.php src/report.php
-src/Basket.php restored: src/Basket.php src/Order.php src/Price.php src/functions.php src/refund.php src/report.php
+src/Basket.php add => { return 1.5; }: src/Basket.php src/Order.php src/Price.php src/functions.php src/handed.php src/refund.php src/report.php
+src/Basket.php add => { return PHP_INT_SIZE > 4 ? 'a' : null; }: src/Basket.php src/Order.php src/Price.php src/functions.php src/handed.php src/refund.php src/report.php
+src/Basket.php add => { return priced(1); }: src/Basket.php src/Order.php src/Price.php src/functions.php src/handed.php src/refund.php src/report.php
+src/Basket.php add => { $this->amount = null; return $this; }: src/Basket.php src/Order.php src/Price.php src/functions.php src/handed.php src/refund.php src/report.php
+src/Basket.php sum => { return 1.5; }: src/Basket.php src/Order.php src/Price.php src/functions.php src/handed.php src/refund.php src/report.php
+src/Basket.php sum => { return PHP_INT_SIZE > 4 ? 'a' : null; }: src/Basket.php src/Order.php src/Price.php src/functions.php src/handed.php src/refund.php src/report.php
+src/Basket.php sum => { return priced(1); }: src/Basket.php src/Order.php src/Price.php src/functions.php src/handed.php src/refund.php src/report.php
+src/Basket.php sum => { $this->amount = null; return $this; }: src/Basket.php src/Order.php src/Price.php src/functions.php src/handed.php src/refund.php src/report.php
+src/Basket.php total => { return 1.5; }: src/Basket.php src/Order.php src/Price.php src/functions.php src/handed.php src/refund.php src/report.php
+src/Basket.php total => { return PHP_INT_SIZE > 4 ? 'a' : null; }: src/Basket.php src/Order.php src/Price.php src/functions.php src/handed.php src/refund.php src/report.php
+src/Basket.php total => { return priced(1); }: src/Basket.php src/Order.php src/Price.php src/functions.php src/handed.php src/refund.php src/report.php
+src/Basket.php total => { $this->amount = null; return $this; }: src/Basket.php src/Order.php src/Price.php src/functions.php src/handed.php src/refund.php src/report.php
+src/Basket.php given => { return 1.5; }: src/Basket.php src/Order.php src/Price.php src/functions.php src/handed.php src/refund.php src/report.php
+src/Basket.php given => { return PHP_INT_SIZE > 4 ? 'a' : null; }: src/Basket.php src/Order.php src/Price.php src/functions.php src/handed.php src/refund.php src/report.php
+src/Basket.php given => { return priced(1); }: src/Basket.php src/Order.php src/Price.php src/functions.php src/handed.php src/refund.php src/report.php
+src/Basket.php given => { $this->amount = null; return $this; }: src/Basket.php src/Order.php src/Price.php src/functions.php src/handed.php src/refund.php src/report.php
+src/Basket.php down => { return 1.5; }: src/Basket.php src/Order.php src/Price.php src/functions.php src/handed.php src/refund.php src/report.php
+src/Basket.php down => { return PHP_INT_SIZE > 4 ? 'a' : null; }: src/Basket.php src/Order.php src/Price.php src/functions.php src/handed.php src/refund.php src/report.php
+src/Basket.php down => { return priced(1); }: src/Basket.php src/Order.php src/Price.php src/functions.php src/handed.php src/refund.php src/report.php
+src/Basket.php down => { $this->amount = null; return $this; }: src/Basket.php src/Order.php src/Price.php src/functions.php src/handed.php src/refund.php src/report.php
+src/Basket.php restored: src/Basket.php src/Order.php src/Price.php src/functions.php src/handed.php src/refund.php src/report.php
 src/Basket.php removed: all
 src/Basket.php added: all
 src/Counts.php counted => { return 1.5; }: src/Counts.php src/Shift.php src/Till.php src/report.php
@@ -53,19 +53,19 @@ src/Order.php run => { $this->amount = null; return $this; }: src/Order.php
 src/Order.php restored: src/Order.php
 src/Order.php removed: all
 src/Order.php added: all
-src/Price.php __construct => { return 1.5; }: src/Basket.php src/Order.php src/Price.php src/functions.php src/refund.php src/report.php
-src/Price.php __construct => { return PHP_INT_SIZE > 4 ? 'a' : null; }: src/Basket.php src/Order.php src/Price.php src/functions.php src/refund.php src/report.php
-src/Price.php __construct => { return priced(1); }: src/Basket.php src/Order.php src/Price.php src/functions.php src/refund.php src/report.php
-src/Price.php __construct => { $this->amount = null; return $this; }: src/Basket.php src/Order.php src/Price.php src/functions.php src/refund.php src/report.php
-src/Price.php amount => { return 1.5; }: src/Basket.php src/Order.php src/Price.php src/functions.php src/refund.php src/report.php
-src/Price.php amount => { return PHP_INT_SIZE > 4 ? 'a' : null; }: src/Basket.php src/Order.php src/Price.php src/functions.php src/refund.php src/report.php
-src/Price.php amount => { return priced(1); }: src/Basket.php src/Order.php src/Price.php src/functions.php src/refund.php src/report.php
-src/Price.php amount => { $this->amount = null; return $this; }: src/Basket.php src/Order.php src/Price.php src/functions.php src/refund.php src/report.php
-src/Price.php up => { return 1.5; }: src/Basket.php src/Order.php src/Price.php src/functions.php src/refund.php src/report.php
-src/Price.php up => { return PHP_INT_SIZE > 4 ? 'a' : null; }: src/Basket.php src/Order.php src/Price.php src/functions.php src/refund.php src/report.php
-src/Price.php up => { return priced(1); }: src/Basket.php src/Order.php src/Price.php src/functions.php src/refund.php src/report.php
-src/Price.php up => { $this->amount = null; return $this; }: src/Basket.php src/Order.php src/Price.php src/functions.php src/refund.php src/report.php
-src/Price.php restored: src/Basket.php src/Order.php src/Price.php src/functions.php src/refund.php src/report.php
+src/Price.php __construct => { return 1.5; }: src/Basket.php src/Order.php src/Price.php src/functions.php src/handed.php src/refund.php src/report.php
+src/Price.php __construct => { return PHP_INT_SIZE > 4 ? 'a' : null; }: src/Basket.php src/Order.php src/Price.php src/functions.php src/handed.php src/refund.php src/report.php
+src/Price.php __construct => { return priced(1); }: src/Basket.php src/Order.php src/Price.php src/functions.php src/handed.php src/refund.php src/report.php
+src/Price.php __construct => { $this->amount = null; return $this; }: src/Basket.php src/Order.php src/Price.php src/functions.php src/handed.php src/refund.php src/report.php
+src/Price.php amount => { return 1.5; }: src/Basket.php src/Order.php src/Price.php src/functions.php src/handed.php src/refund.php src/report.php
+src/Price.php amount => { return PHP_INT_SIZE > 4 ? 'a' : null; }: src/Basket.php src/Order.php src/Price.php src/functions.php src/handed.php src/refund.php src/report.php
+src/Price.php amount => { return priced(1); }: src/Basket.php src/Order.php src/Price.php src/functions.php src/handed.php src/refund.php src/report.php
+src/Price.php amount => { $this->amount = null; return $this; }: src/Basket.php src/Order.php src/Price.php src/functions.php src/handed.php src/refund.php src/report.php
+src/Price.php up => { return 1.5; }: src/Basket.php src/Order.php src/Price.php src/functions.php src/handed.php src/refund.php src/report.php
+src/Price.php up => { return PHP_INT_SIZE > 4 ? 'a' : null; }: src/Basket.php src/Order.php src/Price.php src/functions.php src/handed.php src/refund.php src/report.php
+src/Price.php up => { return priced(1); }: src/Basket.php src/Order.php src/Price.php src/functions.php src/handed.php src/refund.php src/report.php
+src/Price.php up => { $this->amount = null; return $this; }: src/Basket.php src/Order.php src/Price.php src/functions.php src/handed.php src/refund.php src/report.php
+src/Price.php restored: src/Basket.php src/Order.php src/Price.php src/functions.php src/handed.php src/refund.php src/report.php
 src/Price.php removed: all
 src/Price.php added: all
 src/Shift.php end => { return 1.5; }: src/Shift.php src/report.php
@@ -100,6 +100,13 @@ src/charging.php added: all
 src/drawing.php restored: src/drawing.php
 src/drawing.php removed: all
 src/drawing.php added: all
+src/forwarding.php forwarded => { return 1.5; }: src/forwarding.php src/handed.php
+src/forwarding.php forwarded => { return PHP_INT_SIZE > 4 ? 'a' : null; }: src/forwarding.php src/handed.php
+src/forwarding.php forwarded => { return priced(1); }: src/forwarding.php src/handed.php
+src/forwarding.php forwarded => { $this->amount = null; return $this; }: src/forwarding.php src/handed.php
+src/forwarding.php restored: src/forwarding.php src/handed.php
+src/forwarding.php removed: all
+src/forwarding.php added: all
 src/functions.php rounded => { return 1.5; }: src/functions.php src/refund.php src/report.php
 src/functions.php rounded => { return PHP_INT_SIZE > 4 ? 'a' : null; }: src/functions.php src/refund.php src/report.php
 src/functions.php rounded => { return priced(1); }: src/functions.php src/refund.php src/report.php
@@ -115,6 +122,16 @@ src/functions.php doubled => { $this->amount = null; return $this; }: src/functi
 src/functions.php restored: src/functions.php src/refund.php src/report.php
 src/functions.php removed: all
 src/functions.php added: all
+src/handed.php restored: src/handed.php
+src/handed.php removed: all
+src/handed.php added: all
+src/handing.php handed => { return 1.5; }: src/forwarding.php src/handed.php src/handing.php
+src/handing.php handed => { return PHP_INT_SIZE > 4 ? 'a' : null; }: src/forwarding.php src/handed.php src/handing.php
+src/handing.php handed => { return priced(1); }: src/forwarding.php src/handed.php src/handing.php
+src/handing.php handed => { $this->amount = null; return $this; }: src/forwarding.php src/handed.php src/handing.php
+src/handing.php restored: src/forwarding.php src/handed.php src/handing.php
+src/handing.php removed: all
+src/handing.php added: all
 src/rates.php rate => { return 1.5; }: src/Counts.php src/Shift.php src/Till.php src/functions.php src/rates.php src/refund.php src/report.php
 src/rates.php rate => { return PHP_INT_SIZE > 4 ? 'a' : null; }: src/Counts.php src/Shift.php src/Till.php src/functions.php src/rates.php src/refund.php src/report.php
 src/rates.php rate => { return priced(1); }: src/Counts.php src/Shift.php src/Till.php src/functions.php src/rates.php src/refund.php src/report.php

@@ -13,7 +13,7 @@ import (
 // sharesItems tells whether an array of the value holds references as items,
 // which whoever else holds them can write, and which of them count.
 func (a *Analyzer) sharesItems(value ast.Expr, held types.Type, s *scope, counts func(slotReference) bool) bool {
-	if a.inferred.level == 0 || !a.inferred.refers && s.references.live() == 0 || !held.IsNil() && !a.anyOf(held, mayHoldItems) {
+	if !a.infersUndeclared() || !a.inferred.refers && s.references.live() == 0 || !held.IsNil() && !a.anyOf(held, mayHoldItems) {
 		return false
 	}
 	shares := false
@@ -85,7 +85,7 @@ func (a *Analyzer) lendsItems(value ast.Expr, held types.Type, s *scope, counts 
 
 // returnedApart gives the type of what a body returns as its callers see it.
 func (a *Analyzer) returnedApart(value ast.Expr, held types.Type, s *scope) types.Type {
-	if !a.inClosure() && a.lendsItems(value, held, s, func(r slotReference) bool { return !r.property.IsNil() || a.outlasts(r, s) }) {
+	if a.inferred.level > 0 && !a.inClosure() && a.lendsItems(value, held, s, func(r slotReference) bool { return !r.property.IsNil() || a.outlasts(r, s) }) {
 		return a.arena.Mixed(types.MixedAny)
 	}
 	return held

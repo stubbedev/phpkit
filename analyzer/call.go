@@ -27,8 +27,10 @@ func notObject(k types.Kind) bool {
 type argument struct {
 	name string
 	valued
-	priced types.Type
-	unpack bool
+	// follows is the type with what stands for the parameters of the body that is read.
+	follows types.Type
+	priced  types.Type
+	unpack  bool
 	// mayLack tells that what is unpacked may have no value for the parameter.
 	mayLack bool
 	// handedOn tells that what is passed are the arguments of a variadic parameter,
@@ -424,7 +426,7 @@ func (a *Analyzer) arguments(list ast.ArgList, s *scope, d declared) []argument 
 		a.runsAtOnce = d.ok && a.neverKeeps(d, i, args[i].name)
 		a.argument(&args[i], arg, i, s, d)
 		if arg.Value().Kind() == ast.KindClosure {
-			args[i].priced = a.closurePriced
+			args[i].priced = a.withoutStandIns(a.closurePriced)
 		}
 		a.closureParams, a.closurePlace, a.closurePriced, a.made, a.runsAtOnce = nil, lambdaPlace{}, types.Type{}, nil, false
 	}
@@ -474,6 +476,7 @@ func (a *Analyzer) frameCalled(m ast.MethodCall, s *scope) {
 }
 
 func (a *Analyzer) argument(at *argument, arg ast.Arg, i int, s *scope, d declared) {
+	a.referredTo(d, i, arg, at.name, s)
 	v, isVariable := ast.As[ast.Variable](arg.Value())
 	if held, ok := dimRoot(arg.Value()); ok && d.mayRefer(i, at.name) {
 		a.captureWritten(ast.VariableName(a.src.Text, held), s)
@@ -504,6 +507,9 @@ func (a *Analyzer) argument(at *argument, arg ast.Arg, i int, s *scope, d declar
 	}
 	if copiesArrayKeys(d) {
 		at.valued = at.each(a.copiedIntoMap)
+	}
+	if a.inferred.handsOn != nil {
+		at.follows, at.valued = at.typ, at.each(a.withoutStandIns)
 	}
 	at.entries = a.leastEntries(arg.Value(), at.typ, s)
 	at.shared = a.lendsItems(arg.Value(), at.typ, s, anyReference)
@@ -1037,6 +1043,7 @@ func (a *Analyzer) invoke(c callee, args []argument, at ast.Span) (types.Type, [
 	if returns.IsNil() {
 		return types.Type{}, a.keepBinds(binds)
 	}
+	binds = a.bindPassed(c, args, matched, binds)
 	returns = a.boundMembers(returns, binds, c)
 	binds = a.markReturn(c, returns, binds, at)
 	result := a.nullForVoid(a.unwrapped(a.expand(a.substitute(returns, binds, c, returned))))
@@ -2178,6 +2185,9 @@ func (a *Analyzer) substitute(t types.Type, binds []bound, c callee, as substitu
 		case types.KindTemplate:
 			for _, b := range binds {
 				if sameTemplate(b.template, atom) && !b.absorbed() {
+					if isStandIn(atom) {
+						return a.check.Intersect(a.arena, b.raw, atom.Bound()), true
+					}
 					return as.whole(b), true
 				}
 			}

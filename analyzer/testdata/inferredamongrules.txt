@@ -122,6 +122,39 @@ agreed:
 + countedobjects.php:17:71 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, Countable given
 + countedobjects.php:18:65 invalid-argument argument $type of Agreed\shown expects Agreed\Shown, array given
 + genericsupertypes.php:45:7 invalid-argument argument $b of Agreed\Genericsupertypes\sub expects Agreed\Genericsupertypes\Sub<int>, Agreed\Genericsupertypes\Box given
++ mixedorigins.php:20:124 invalid-argument argument $string of trim expects string, mixed given
++ mixedorigins.php:22:115 invalid-argument argument $string of trim expects string, mixed given
++ mixedorigins.php:24:135 invalid-argument argument $string of trim expects string, mixed given
++ mixedorigins.php:25:104 invalid-argument argument $string of trim expects string, mixed given
++ mixedorigins.php:26:104 invalid-argument argument $string of trim expects string, mixed given
++ mixedorigins.php:27:64 non-nullable-coalesce untyped(1) on the left side of ?? is always set and never null
++ mixedorigins.php:27:100 invalid-argument argument $string of trim expects string, int given
++ mixedorigins.php:28:101 invalid-argument argument $string of trim expects string, mixed given
++ mixedorigins.php:29:101 invalid-argument argument $string of trim expects string, mixed given
++ mixedorigins.php:30:101 invalid-argument argument $string of trim expects string, mixed given
++ mixedorigins.php:31:133 invalid-argument argument $string of trim expects string, mixed given
++ mixedorigins.php:32:133 invalid-argument argument $string of trim expects string, mixed given
++ mixedorigins.php:33:122 invalid-argument argument $string of trim expects string, mixed given
++ mixedorigins.php:34:122 invalid-argument argument $string of trim expects string, mixed given
++ mixedorigins.php:36:96 invalid-argument argument $string of trim expects string, int given
++ mixedorigins.php:37:125 invalid-argument argument $string of trim expects string, mixed given
++ mixedorigins.php:38:162 invalid-argument argument $string of trim expects string, mixed given
++ mixedorigins.php:39:162 invalid-argument argument $string of trim expects string, mixed given
++ mixedorigins.php:40:129 invalid-argument argument $string of trim expects string, mixed given
++ mixedorigins.php:42:130 invalid-argument argument $string of trim expects string, mixed given
++ mixedorigins.php:44:144 invalid-argument argument $string of trim expects string, mixed given
++ mixedorigins.php:46:179 invalid-argument argument $string of trim expects string, mixed given
++ mixedorigins.php:47:179 invalid-argument argument $string of trim expects string, mixed given
++ mixedorigins.php:48:185 invalid-argument argument $string of trim expects string, mixed given
++ mixedorigins.php:50:161 invalid-argument argument $string of trim expects string, mixed given
++ mixedorigins.php:52:161 invalid-argument argument $string of trim expects string, mixed given
++ mixedorigins.php:55:138 invalid-argument argument $string of trim expects string, mixed given
++ mixedorigins.php:56:110 invalid-argument argument $string of trim expects string, mixed given
++ mixedorigins.php:58:110 invalid-argument argument $string of trim expects string, mixed given
++ mixedorigins.php:61:150 invalid-argument argument $string of trim expects string, mixed given
++ mixedorigins.php:62:162 invalid-argument argument $string of trim expects string, mixed given
++ mixedorigins.php:66:116 invalid-argument argument $string of trim expects string, mixed given
++ mixedorigins.php:67:110 invalid-argument argument $string of trim expects string, mixed given
 implicit:
 - appendedkeys.php:42:168 invalid-argument argument $value of count expects array|Countable, iterable given
 - checkedkeys.php:29:47 invalid-argument argument $type of Checkedkeys\show expects Checkedkeys\Nothing, array{}|array{2: 1} given
@@ -321,6 +354,8 @@ reference:
 - idempotenttemplates.php:34:312 unresolvable-template-type Idempotenttemplates\id cannot infer its template type T from the arguments
 - idempotenttemplates.php:34:328 invalid-unary-operand unary - on mixed
 - idempotenttemplates.php:34:337 invalid-operand . on mixed and 'a'
+- impureclosures.php:48:23 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Closure(): mixed given
+- impureclosures.php:60:23 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (Closure(): 1)|(Closure(): mixed) given
 - introspection.php:19:5 invalid-return-statement Introspection\C::own returns mixed, declared array<string>
 - introspection.php:29:24 invalid-argument argument $class of class_exists expects string, mixed given
 - introspection.php:29:75 invalid-argument argument $interface of interface_exists expects string, mixed given
@@ -480,6 +515,8 @@ reference:
 + idempotenttemplates.php:34:328 invalid-unary-operand unary - on PHPStan\Probe
 + idempotenttemplates.php:34:325 unresolvable-template-type Idempotenttemplates\id cannot infer its template type T from the arguments
 + idempotenttemplates.php:34:337 invalid-operand . on PHPStan\Probe and 'a'
++ impureclosures.php:48:23 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, Closure(): int given
++ impureclosures.php:60:23 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, (Closure(): 1)|(Closure(): int) given
 + introspection.php:19:5 invalid-return-statement Introspection\C::own returns PHPStan\Probe, declared array<string>
 + introspection.php:29:24 invalid-argument argument $class of class_exists expects string, PHPStan\Probe given
 + introspection.php:29:11 impossible-condition class_exists($use, false) is always false
