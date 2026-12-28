@@ -21,33 +21,39 @@ type evaluation struct {
 type yielded struct{ key, value types.Type }
 
 type flow struct {
-	doubts       bool
-	evaluated    []evaluation
-	sought       int
-	replaced     []replacedValue
-	optional     int
-	last         ast.NodeID
-	introduced   ast.NodeID
-	statement    ast.NodeID
-	voided       ast.NodeID
-	unreached    bool
-	unused       []ast.NodeID
-	unusedAt     int
-	catches      []catching
-	clauses      []clauseStates
-	atMost       thrownAtMost
-	base         covering
-	covers       []types.Type
-	dead         []bool
-	coverFrom    int
-	thrown       []throwSite
-	points       []throwPoint
-	anything     bool
-	threw        bool
-	natively     bool
-	noted        []ast.NodeID
-	throwing     ast.NodeID
-	escaped      ast.NodeID
+	doubts     bool
+	evaluated  []evaluation
+	sought     int
+	replaced   []replacedValue
+	optional   int
+	last       ast.NodeID
+	introduced ast.NodeID
+	statement  ast.NodeID
+	voided     ast.NodeID
+	unreached  bool
+	unused     []ast.NodeID
+	unusedAt   int
+	catches    []catching
+	clauses    []clauseStates
+	atMost     thrownAtMost
+	base       covering
+	covers     []types.Type
+	dead       []bool
+	coverFrom  int
+	thrown     []throwSite
+	points     []throwPoint
+	anything   bool
+	threw      bool
+	natively   bool
+	noted      []ast.NodeID
+	throwing   ast.NodeID
+	escaped    ast.NodeID
+	// iterating is what a foreach gives the next item of an array, which it still holds with
+	// the ones before.
+	iterating ast.NodeID
+	// computed is a target that is given what is computed from its own value, which was no
+	// object that is let go.
+	computed     ast.NodeID
 	returnedTest ast.NodeID
 	asserted     []assertedArg
 	uses         []variableUse
@@ -269,7 +275,9 @@ func (a *Analyzer) step(operand ast.Expr, op token.Kind, s *scope) {
 	a.provenStep(op, operand, held.typ, s)
 	next := a.steppedValue(op, held)
 	a.propertyModified(operand, s)
+	outer := a.enterComputed(operand)
 	a.overwrite(operand, next, s)
+	a.flow.computed = outer
 	a.mixedAssigned(operand, next.typ, s)
 }
 

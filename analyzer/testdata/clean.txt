@@ -12,7 +12,22 @@ closurebind.php:7:28 unread-property private property ClosureBinding\Request::$f
 closurebind.php:9:17 unread-property private property ClosureBinding\Request::$code is never read
 closurebind.php:7:28 too-wide-property-type property ClosureBinding\Request::$format is never assigned string, so it can be removed from the property type
 corpus.php:257:17 possibly-invalid-argument argument $callback of Corpus\call expects callable|string, array{object{newInstance: Closure(): object}, 'newInstance'} given
+destructorstatics.php:237:12 redundant-condition Dies::$dead === 0 is always true
+destructorstatics.php:246:12 redundant-condition Dies::$dead === 0 is always true
+destructorstatics.php:246:33 redundant-condition $e instanceof Dies is always true
+destructorstatics.php:246:12 redundant-condition Dies::$dead === 0 && $e instanceof Dies is always true
+destructorstatics.php:255:12 redundant-condition Plain::$made === 0 is always true
+destructorstatics.php:266:12 redundant-condition Dies::$dead === 0 is always true
+destructorstatics.php:275:12 redundant-condition Buried::$dead === 0 is always true
+destructorstatics.php:284:12 redundant-condition Counter::$count === 0 is always true
+destructorstatics.php:290:9 undefined-variable variable $this is not defined
+destructorstatics.php:299:12 redundant-condition Counter::$count === 0 is always true
 directwrites.php:14:21 too-wide-property-type property DirectWrites\Kept::$value is never assigned string, so it can be removed from the property type
+foreachholds.php:21:12 redundant-condition D::$dead === 0 is always true
+foreachholds.php:83:11 undefined-variable variable $c is not defined
+foreachholds.php:123:14 redundant-condition $n is always true
+foreachholds.php:136:14 redundant-condition $n is always true
+foreachholds.php:149:14 invalid-iterator foreach over ForeachHolds\O, which is not iterable
 foreignbodies.php:10:44 invalid-property-assignment-value property $l of ForeignBodies\H expects list<ForeignBodies\Dying>, array<int<1, max>, ForeignBodies\Dying> given
 foreignbodies.php:23:42 non-existent-property property object::$nope does not exist
 foreignbodies.php:25:34 non-existent-property property object::$zip does not exist
@@ -58,6 +73,7 @@ releasedholders.php:108:10 redundant-condition $n === 5 is always true
 releaseditems.php:30:10 invalid-array-offset array key null has the invalid type null
 releasesunknown.php:94:10 redundant-condition $n === 5 is always true
 releasesunknown.php:102:10 redundant-condition $n === 5 is always true
+releasesunknown.php:110:10 redundant-condition $n === 5 is always true
 releasesunknown.php:118:14 redundant-condition $n === 5 is always true
 releasesunknown.php:142:57 unused-closure-use function never uses the $held it captures
 stoppedloops.php:20:14 impossible-condition $go === true is always false

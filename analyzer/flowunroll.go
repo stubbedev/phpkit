@@ -407,7 +407,11 @@ func (a *Analyzer) bindIteration(f ast.Foreach, it iteration, body *scope) {
 	if e := a.exits[len(a.exits)-1]; e.item != token.TextNone {
 		a.itemsHandled(f, e, body)
 	}
+	if !f.ByRef() && !a.exits[len(a.exits)-1].runs {
+		a.flow.iterating = f.Value().ID()
+	}
 	a.assign(f.Value(), it.value, body)
+	a.flow.iterating = 0
 	a.followReferences(body)
 	a.iterationDefined(f, body)
 	a.itemTaken(f, it.value.typ, body)

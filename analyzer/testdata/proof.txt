@@ -367,6 +367,22 @@ deepreferences.php:93:1 too-wide-bool Proof\DeepReferences\stillCertain is never
 defines.php:5:1 unproven-call nothing shows that define accepts these arguments
 defines.php:6:1 unproven-call nothing shows that define accepts these arguments
 defines.php:10:1 unproven-call nothing shows that define accepts these arguments
+destructorstatics.php:13:9 possible-integer-overflow int + 1 can leave the integer range and become a float
+destructorstatics.php:30:9 possible-integer-overflow int + 1 can leave the integer range and become a float
+destructorstatics.php:65:9 possible-integer-overflow int + 1 can leave the integer range and become a float
+destructorstatics.php:237:12 redundant-condition Dies::$dead === 0 is always true
+destructorstatics.php:231:1 too-wide-bool DestructorStatics\none is never false, so its type can be changed to true
+destructorstatics.php:246:12 redundant-condition Dies::$dead === 0 is always true
+destructorstatics.php:246:33 redundant-condition $e instanceof Dies is always true
+destructorstatics.php:246:12 redundant-condition Dies::$dead === 0 && $e instanceof Dies is always true
+destructorstatics.php:240:1 too-wide-bool DestructorStatics\kept is never false, so its type can be changed to true
+destructorstatics.php:253:5 unused-assignment value assigned to $p is never read
+destructorstatics.php:266:12 redundant-condition Dies::$dead === 0 is always true
+destructorstatics.php:258:1 too-wide-bool DestructorStatics\numbers is never false, so its type can be changed to true
+destructorstatics.php:275:12 redundant-condition Buried::$dead === 0 is always true
+destructorstatics.php:290:9 undefined-variable variable $this is not defined
+destructorstatics.php:290:9 mixed-method-call method reset() called on mixed
+destructorstatics.php:299:12 redundant-condition Counter::$count === 0 is always true
 docbranches.php:7:9 impossible-condition is_string($x) is always false
 docbranches.php:8:29 invalid-property-access property $length accessed on string
 docbranches.php:8:16 invalid-operand + on int<0, max> and mixed
@@ -579,6 +595,15 @@ filterflags.php:9:55 missing-throws-docblock FilterFlags\thrownOptioned can thro
 filterflags.php:11:82 missing-throws-docblock FilterFlags\thrownUnknown can throw Filter\FilterFailedException, which it does not declare
 filterflags.php:11:132 missing-throws-docblock FilterFlags\thrownUnknown can throw Filter\FilterFailedException, which it does not declare
 filterflags.php:13:53 missing-throws-docblock FilterFlags\thrownListed can throw Filter\FilterFailedException, which it does not declare
+foreachholds.php:11:34 possible-integer-overflow int + 1 can leave the integer range and become a float
+foreachholds.php:60:20 unused-foreach-key foreach key $i is never read
+foreachholds.php:83:11 undefined-variable variable $c is not defined
+foreachholds.php:136:14 redundant-condition $n is always true
+foreachholds.php:149:14 invalid-iterator foreach over ForeachHolds\O, which is not iterable
+foreachholds.php:149:20 unused-foreach-value foreach value $c is never read
+foreachholds.php:200:9 unproven-offset nothing shows that the offset 0 exists on array<int, ForeachHolds\D>
+foreachholds.php:201:9 overwritten-assignment value assigned to $c[5] is overwritten before it is read
+foreachholds.php:259:20 unused-foreach-value foreach value $c is never read
 foreigncalls.php:42:1 missing-iterable-value-type ForeignCallsProven\replace has parameter $all with no value type in iterable type array
 foreigncalls.php:52:1 missing-iterable-value-type ForeignCallsProven\choose has parameter $all with no value type in iterable type array
 foreigncalls.php:54:14 uncaught-error Error can be thrown here, and nothing catches or declares it
@@ -763,6 +788,7 @@ heldreferences.php:18:39 unread-variable variable $a is never read
 heldreferences.php:19:46 unproven-call nothing shows that callable accepts these arguments
 heldreferences.php:19:54 invalid-return-statement HeldReferences\byParam returns mixed, declared int
 heldreferences.php:22:66 unproven-call nothing shows that callable accepts these arguments
+heldreferences.php:23:71 invalid-return-statement HeldReferences\otherGlobal returns mixed, declared int
 heldreferences.php:26:35 unused-assignment value assigned to $b[0] is never read
 heldreferences.php:26:1 void-without-effects HeldReferences\writes returns nothing and has no effects
 heldreferences.php:28:35 unused-assignment value assigned to $b[0] is never read
@@ -780,6 +806,7 @@ heldreferences.php:87:5 invalid-return-statement HeldReferences\spoiledThroughAC
 heldreferences.php:96:5 invalid-return-statement HeldReferences\spoiledWithin returns mixed, declared int
 heldreferences.php:103:14 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
 heldreferences.php:105:5 invalid-return-statement HeldReferences\unknownGlobal returns mixed, declared int
+heldreferences.php:126:5 invalid-return-statement HeldReferences\assignedAfter returns mixed, declared int
 heldreferences.php:152:9 unproven-call nothing shows that callable accepts these arguments
 heldreferences.php:153:9 invalid-operand + on (float|int) and mixed
 heldreferences.php:169:27 unused-local-parameter HeldReferences\writesNumber never uses its parameter $n
@@ -1608,6 +1635,7 @@ namedkeepers.php:40:5 invalid-return-statement NamedKeepers\byText returns mixed
 namedkeepers.php:48:5 invalid-return-statement NamedKeepers\byPair returns mixed, declared int
 namedkeepers.php:56:5 invalid-return-statement NamedKeepers\byObject returns mixed, declared int
 namedkeepers.php:64:5 invalid-return-statement NamedKeepers\byFunction returns mixed, declared int
+namedkeepers.php:80:5 invalid-return-statement NamedKeepers\untouched returns mixed, declared int
 nullbytes.php:9:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 nullbytes.php:17:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
 nullbytes.php:22:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it
@@ -1777,15 +1805,20 @@ promoteditems.php:21:34 possibly-numeric-key the key string may be a decimal int
 promoteditems.php:23:18 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
 promoteditems.php:19:17 missing-throws-docblock PromotedItems\Settings::set can throw LogicException, which it does not declare
 quotednames.php:13:5 non-existent-property property object::$$ref does not exist
+quotednames.php:14:20 non-existent-property property object::$a-b does not exist
+quotednames.php:14:20 invalid-argument argument $string of strlen expects string, mixed given
 quotednames.php:16:27 non-existent-property property object::$$ref does not exist
 quotednames.php:16:27 invalid-argument argument $string of strlen expects string, mixed given
 quotednames.php:16:12 possible-integer-overflow int<0, max> + int<0, max> can leave the integer range and become a float
 quotednames.php:24:5 non-existent-property property object::$$ref does not exist
+quotednames.php:25:20 non-existent-property property object::$a-b does not exist
+quotednames.php:25:20 invalid-argument argument $string of strlen expects string, mixed given
 quotednames.php:27:27 non-existent-property property object::$$ref does not exist
 quotednames.php:27:27 invalid-argument argument $string of strlen expects string, mixed given
 quotednames.php:27:12 possible-integer-overflow int<0, max> + int<0, max> can leave the integer range and become a float
 quotednames.php:32:16 mixed-property-access property $c accessed on mixed
 quotednames.php:32:36 impossible-condition !is_object($o->{'a->b'}) is always false
+quotednames.php:35:5 non-existent-property property object::$a->b does not exist
 quotednames.php:37:19 non-existent-property property object::$c does not exist
 quotednames.php:37:19 invalid-argument argument $string of strlen expects string, mixed given
 raised.php:8:5 uncaught-error ValueError can be thrown here, and nothing catches or declares it

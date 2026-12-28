@@ -1,6 +1,7 @@
 package analyzer
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/stubbedev/phpkit/ast"
@@ -51,6 +52,8 @@ type implicitWrite struct {
 	class codex.Class
 	by    string
 	own   ownUse
+	// statics are the static properties that it is found to write.
+	statics spread
 }
 
 type conversion struct {
@@ -147,7 +150,11 @@ func (a *Analyzer) writesOnObject(d declared) {
 	}
 	var own ownUse
 	a.callsWrite(d.class, []ownCall{{look: d.look, exact: true}}, a.file, &own)
-	a.implicitlyWritten(implicitWrite{on: d.receiver, class: d.class, by: d.look.Name(), own: own})
+	written := implicitWrite{on: d.receiver, class: d.class, by: d.look.Name(), own: own}
+	if a.within != nil && a.within.holdsStatics() {
+		written.statics = a.staticsWritten(d)
+	}
+	a.implicitlyWritten(written)
 }
 
 // anyImplicitly notes whether PHP called code of which nothing is known.
@@ -156,7 +163,7 @@ func (a *Analyzer) anyImplicitly(ran bool) {
 }
 
 func (a *Analyzer) implicitlyWritten(w implicitWrite) {
-	if !w.own.unknown && len(w.own.properties) > 0 {
+	if !w.own.unknown && len(w.own.properties) > 0 || !w.statics.empty() {
 		a.implicitWrites = append(a.implicitWrites, w)
 	}
 }
@@ -175,6 +182,9 @@ func (a *Analyzer) implicitlyRan(s *scope, within ast.Node) {
 	}
 	if len(a.implicitWrites) == 0 {
 		return
+	}
+	for _, w := range a.implicitWrites {
+		a.doubtStatics(w.statics, s)
 	}
 	ast.Walk(within, func(n ast.Node) bool {
 		switch n.Kind() {
@@ -200,7 +210,7 @@ func (a *Analyzer) implicitWritesOn(object ast.Expr, s *scope) {
 		return
 	}
 	for _, w := range a.implicitWrites {
-		if !a.check.Disjoint(held.typ, w.on) {
+		if !w.own.unknown && !a.check.Disjoint(held.typ, w.on) {
 			a.doubtWrites(key, a.touchedBy(w.class, w.by, w.own), s)
 		}
 	}
@@ -217,36 +227,216 @@ func (a *Analyzer) destructorThrows(k codex.Class, at ast.Span) {
 }
 
 // releasedRuns follows the destructors of what a variable, a property or an item held
-// before it is written or unset.
+// before it is written or unset, and of what that holds.
 func (a *Analyzer) releasedRuns(target ast.Expr, s *scope) {
 	a.followedRelease(target, s)
-	if a.rec == nil && !a.forgetsRan() {
+	if a.flow.computed == target.ID() {
+		return
+	}
+	doubts := !a.forgetsAliases() && s.holdsStatics()
+	if a.rec == nil && !a.forgetsRan() && !doubts {
 		return
 	}
 	held := a.releasedValue(target, s)
-	switch {
-	case held.IsNil():
-		if key, ok := a.stateKey(target); ok && a.rec != nil {
-			if _, ok := s.get(key); ok {
-				a.notesDestroyed(held)
-			}
+	if held.IsNil() && a.recordsRelease() != 0 {
+		if key, ok := a.stateKey(target); ok && s.find(key) >= 0 {
+			a.unknownNoted()
 		}
-	case !a.allOf(held, isScalar):
-		a.destroys(held)
+	}
+	if held.IsNil() && a.forgetsAliases() && holdsUntold(target) {
+		held = a.arena.Mixed(types.MixedAny)
+	}
+	if held.IsNil() || a.allOf(held, isScalar) || a.heldElsewhere(target, s) || a.heldByForeach(target, s) {
+		return
+	}
+	asked := releaseWrites | a.recordsRelease()
+	untouched := (doubts || a.forgetsRan()) && a.untouched(target, held)
+	if doubts && !untouched {
+		asked |= releaseWritesWithin
+	}
+	a.letGo(held, asked)
+	if !untouched {
 		a.unknownDestroyed(held)
 	}
 }
 
-// notesDestroyed notes the destructors that run where a value is written over or unset.
-func (a *Analyzer) notesDestroyed(held types.Type) {
+// letGo follows the destructors that run as a value is written over or unset.
+func (a *Analyzer) letGo(held types.Type, asked releaseAsked) {
+	released := releasedValues{a: a, kind: UseImplicitCall, asked: asked}
+	if released.add(held); released.unknown && asked&releaseNoted != 0 {
+		a.unknownNoted()
+	}
+}
+
+// unknownNoted notes that a value which is let go may have a destructor that is not known.
+func (a *Analyzer) unknownNoted() {
+	a.noteUnknown(UseImplicitCall)
+	a.noteAnythingLeaving()
+}
+
+// recordsRelease asks for the destructors by name where they are recorded.
+func (a *Analyzer) recordsRelease() releaseAsked {
 	if a.rec == nil || a.destructed().none() {
+		return 0
+	}
+	return releaseNoted
+}
+
+// enterComputed notes that a target is written what an operator makes of its value: what `??=`
+// replaces is null, and all but `.=` take no object that has a destructor.
+func (a *Analyzer) enterComputed(target ast.Expr) (outer ast.NodeID) {
+	outer, a.flow.computed = a.flow.computed, target.ID()
+	return outer
+}
+
+// givenReleased follows the destructors of what a function takes out of the variables that it
+// is given by reference. What codeRan tells of a function that is not builtin leaves those out
+// that it writes nothing else than its parameters for.
+func (a *Analyzer) givenReleased(d declared, args []argument, s *scope) {
+	doubts := !a.forgetsAliases() && s.holdsStatics()
+	if !d.ok || !doubts && !a.forgetsRan() {
 		return
 	}
-	released := releasedValues{a: a, kind: UseImplicitCall}
-	if released.add(held); released.unknown {
-		a.noteUnknown(UseImplicitCall)
-		a.noteAnythingLeaving()
+	builtin := a.cb.Builtin(d.member.File())
+	if !builtin && !a.forgetsAliases() || builtin && d.kind == FunctionCall && (keepsItems[d.member.Name()] || onlyReads[d.member.Name()]) {
+		return
 	}
+	asked := releaseWrites
+	if doubts {
+		asked |= releaseWritesWithin
+	}
+	for i, arg := range args {
+		p, ok := memberParam(d.member, i, arg.name)
+		if !ok || p.Flags()&symbols.ByRef == 0 || arg.typ.IsNil() || a.allOf(arg.typ, isScalar) {
+			continue
+		}
+		if !builtin {
+			a.ranImplicitly = a.ranImplicitly || a.holdsUnnamed(arg.typ, 0) || a.anyOf(arg.typ, a.destructible)
+			continue
+		}
+		a.letGo(arg.typ, asked)
+		a.unknownDestroyed(arg.typ)
+	}
+}
+
+// keepsItems are the functions that leave in an array what it holds.
+var keepsItems = map[string]bool{
+	functionSort: true, functionRsort: true, functionAsort: true, functionArsort: true, functionKsort: true, functionKrsort: true,
+	functionUsort: true, functionUasort: true, functionUksort: true, functionNatsort: true, functionNatcasesort: true,
+	functionShuffle: true, functionArrayMultisort: true, functionArrayPush: true, functionArrayUnshift: true,
+}
+
+// holdsUntold tells whether a target may hold something where nothing is known of it: no
+// variable, and no item that is only added.
+func holdsUntold(target ast.Expr) bool {
+	switch target.Kind() {
+	case ast.KindPropertyFetch, ast.KindStaticPropertyFetch, ast.KindVariableVariable:
+		return true
+	case ast.KindArrayDimFetch:
+		return !ast.Narrow[ast.ArrayDimFetch](target).Dim().IsNil()
+	}
+	return false
+}
+
+// heldElsewhere tells whether what a target holds is certainly also held by another name, so
+// that letting it go here destroys nothing. It looks no further than among a few names.
+func (a *Analyzer) heldElsewhere(target ast.Expr, s *scope) bool {
+	key, ok := a.stateKey(target)
+	if !ok || s.references.live() > 0 || s.vars.count(markedVariable) > scannedPaths {
+		return false
+	}
+	named := s.pushAliasesOf(key)
+	defer s.popAliasClass(named)
+	return slices.ContainsFunc(named, func(o aliasedObject) bool {
+		at := s.find(o.key)
+		return o.certain && o.key != key && !readsMember(o.key) && at >= 0 && !s.vars.at(at).maybe
+	})
+}
+
+// heldByForeach tells whether a foreach replaces what it took out of an array itself, which it
+// holds until it ends. References may have emptied the item since.
+func (a *Analyzer) heldByForeach(target ast.Expr, s *scope) bool {
+	v, ok := ast.As[ast.Variable](target)
+	if !ok || a.flow.iterating != target.ID() || s.references.live() > 0 {
+		return false
+	}
+	f, ok := ast.As[ast.Foreach](a.exits[len(a.exits)-1].stmt)
+	name := ast.VariableName(a.src.Text, v)
+	if !ok || s.reachedElsewhere(name) || a.fn.body.IsNil() && !s.holdsBinding(name, boundByForeach) {
+		return false
+	}
+	return !a.writesVariable(f.Body().Node(), name)
+}
+
+// writesVariable tells whether code may write a variable or an item in it, or lets other code
+// do so.
+func (a *Analyzer) writesVariable(code ast.Node, name string) bool {
+	writes := false
+	written := func(target ast.Expr) {
+		v, ok := ast.As[ast.Variable](offsetBase(target))
+		writes = writes || ok && ast.VariableName(a.src.Text, v) == name
+	}
+	ast.Walk(code, func(n ast.Node) bool {
+		writes = writes || a.opensScope(n)
+		codex.WriteTargets(n, written)
+		a.argumentsLent(n, written, written)
+		switch n.Kind() {
+		case ast.KindClosureUse:
+			if use := ast.Narrow[ast.ClosureUse](n); use.ByRef() {
+				written(use.Var().Expr())
+			}
+		case ast.KindStaticVar:
+			written(ast.Narrow[ast.StaticVar](n).Var().Expr())
+		case ast.KindCatch:
+			written(ast.Narrow[ast.Catch](n).Var().Expr())
+		}
+		return !writes && !isDeclaration(n)
+	})
+	return writes
+}
+
+// untouched tells whether a variable holds an object as `new` made it of a class without a
+// constructor: no property of it can hold an object, as the variable is only assigned such
+// objects and unset.
+func (a *Analyzer) untouched(target ast.Expr, held types.Type) bool {
+	v, ok := ast.As[ast.Variable](target)
+	if !ok || !a.allOf(held, a.madePlainly) || a.fn.lambda != noLambda || a.fn.body.IsNil() || a.reachesOutside(a.fn.body.Node()) {
+		return false
+	}
+	name := ast.VariableName(a.src.Text, v)
+	var few [fewTargets]ast.NodeID
+	bare := few[:0]
+	touched := false
+	ast.Walk(a.fn.body.Node(), func(n ast.Node) bool {
+		switch n.Kind() {
+		case ast.KindAssign:
+			if as := ast.Narrow[ast.Assign](n); as.Value().Kind() == ast.KindNew && as.Op() == token.Equals {
+				bare = append(bare, as.Target().ID())
+			}
+		case ast.KindUnset:
+			for _, v := range ast.Narrow[ast.Unset](n).Vars().All() {
+				bare = append(bare, v.ID())
+			}
+		case ast.KindVariable:
+			touched = ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](n)) == name && !slices.Contains(bare, n.ID())
+		}
+		return !touched
+	})
+	return !touched
+}
+
+// madePlainly tells whether an object is of exactly one class, which has neither a
+// constructor nor a destructor and is not builtin.
+func (a *Analyzer) madePlainly(atom types.Type) bool {
+	if atom.Kind() != types.KindNamed || !atom.Instance() {
+		return false
+	}
+	k, ok := a.classNamed(atom.Class())
+	if !ok || a.inheritsUnknown(k) || a.cb.Builtin(k.Decl().File()) || destructs(k) {
+		return false
+	}
+	_, constructs := k.Method(token.TextConstructor)
+	return !constructs
 }
 
 // releasedValue is what is known of a value without evaluating the code that names it.
@@ -265,6 +455,8 @@ func (a *Analyzer) releasedValue(target ast.Expr, s *scope) types.Type {
 		if array := a.releasedValue(d.Array(), s); !array.IsNil() {
 			return a.releasedItem(array, d.Dim())
 		}
+	case ast.KindStaticPropertyFetch:
+		return a.staticReleased(ast.Narrow[ast.StaticPropertyFetch](target), s)
 	case ast.KindPropertyFetch:
 		p := ast.Narrow[ast.PropertyFetch](target)
 		if name, named := codex.PropertyName(p, a.src.Text); named {
@@ -272,6 +464,31 @@ func (a *Analyzer) releasedValue(target ast.Expr, s *scope) types.Type {
 		}
 	}
 	return types.Type{}
+}
+
+// staticReleased gives what a static property is known to hold, or what its declared type lets
+// it hold.
+func (a *Analyzer) staticReleased(p ast.StaticPropertyFetch, s *scope) types.Type {
+	if key, ok := a.pathOf(p.Expr()); ok {
+		if held, ok := s.get(key); ok {
+			return held.typ
+		}
+	}
+	name, named := ast.As[ast.Variable](p.Name())
+	if !named {
+		return types.Type{}
+	}
+	a.quiet++
+	class, known := a.class(p.Class(), s)
+	a.quiet--
+	if !known {
+		return types.Type{}
+	}
+	look, ok := class.class.Property(ast.VariableName(a.src.Text, name))
+	if !ok || look.Member().Type().IsNil() {
+		return types.Type{}
+	}
+	return a.expand(a.memberType(look))
 }
 
 // releasedItem gives what an array holds under an offset: null where nothing is there.
@@ -296,21 +513,16 @@ func (a *Analyzer) releasedItem(array types.Type, dim ast.Expr) types.Type {
 	return a.arena.Union(a.typeBuf[mark:]...)
 }
 
-func (a *Analyzer) destroys(held types.Type) {
-	for depth := 0; depth <= deepestLeaves && a.carriesObject(held, depth); depth++ {
-		a.eachDeclared(held, token.TextDestructor, a.implicitlyWrites)
-		held = a.itemTypes(held)
-	}
-}
-
 // unknownDestroyed notes that a value which is let go may be or hold an object of a class that
 // is not known, whose destructor may do anything. Of code that is followed followedRelease
 // tells this.
 func (a *Analyzer) unknownDestroyed(held types.Type) {
-	a.notesDestroyed(held)
-	if !a.fn.foreign && a.asksForeign(a.within) {
-		a.foreign.implicitly = a.foreign.implicitly || a.holdsUnnamed(held, 0)
+	foreign := !a.fn.foreign && a.asksForeign(a.within)
+	if !foreign && !a.forgetsAliases() || !a.holdsUnnamed(held, 0) {
+		return
 	}
+	a.foreign.implicitly = a.foreign.implicitly || foreign
+	a.ranImplicitly = a.ranImplicitly || a.forgetsAliases()
 }
 
 // holdsUnnamed tells whether a value may be an object of a class that is not known, or an array

@@ -813,6 +813,8 @@ func (a *Analyzer) try(t ast.Try, s *scope) {
 	for i, c := range t.Catches().All() {
 		branch := a.thrownFrom(s, body, a.statesOf(clauses+i, states))
 		if !c.Var().IsNil() {
+			a.releasedRuns(c.Var().Expr(), branch)
+			a.implicitlyRan(branch, c.Var().Node())
 			caught := certain(a.caught(c))
 			branch.set(ast.VariableName(a.src.Text, c.Var()), caught)
 			a.defined(c.Var(), caught)

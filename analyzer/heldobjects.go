@@ -41,6 +41,47 @@ func (a *Analyzer) reachesUnnamed(atom types.Type) bool {
 	return false
 }
 
+// destructibleWithin gives the classes with a destructor of which an object of the class may
+// hold one, in its properties and in theirs, as far as those are known.
+func (a *Analyzer) destructibleWithin(k codex.Class) spread {
+	if found, known := a.foreign.destructible[k.Name()]; known {
+		return found
+	}
+	walk := heldClasses{a: a, seen: append(a.foreign.held[:0], k)}
+	walk.addsProperties(k)
+	from := int32(len(a.foreign.destructors))
+	for at := 1; at < len(walk.seen); at++ {
+		held := walk.seen[at]
+		if destructs(held) {
+			a.foreign.destructors = append(a.foreign.destructors, held)
+		}
+		walk.addsProperties(held)
+	}
+	found := spread{from, int32(len(a.foreign.destructors))}
+	a.foreign.held, a.foreign.destructible[k.Name()] = walk.seen, found
+	return found
+}
+
+// addsProperties adds the classes that the properties of a class name.
+func (h *heldClasses) addsProperties(k codex.Class) {
+	a := h.a
+	for look := range k.Members() {
+		m := look.Member()
+		if m.Kind() != symbols.Property || m.Flags()&symbols.Static != 0 {
+			continue
+		}
+		held := a.expand(a.memberType(look))
+		for depth := 0; depth <= deepestLeaves && !held.IsNil(); depth++ {
+			for atom := range held.Atoms() {
+				if atom.Kind() == types.KindNamed {
+					h.addNamed(atom.Class())
+				}
+			}
+			held = a.itemTypes(held)
+		}
+	}
+}
+
 // mayBeExtended tells whether an object of the class may be of a subclass that is not builtin.
 func (a *Analyzer) mayBeExtended(k codex.Class) bool {
 	return !a.cb.Final(k.Name()) && (!a.cb.Builtin(k.Decl().File()) || a.cb.Extended(k.Name()))

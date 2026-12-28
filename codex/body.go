@@ -42,6 +42,11 @@ func (b Body) Calls() iter.Seq[string] { return b.names(b.r().calls) }
 // CallsOwn tells whether the body names a method that it calls on its object.
 func (b Body) CallsOwn() bool { return b.r().calls.count > 0 }
 
+// OnlyReadsAlone tells whether the body only reads and calls no method of its object.
+func (b Body) OnlyReadsAlone() bool {
+	return b.Flags()&OnlyReads != 0 && b.r().calls.count == 0 && b.r().parentCalls.count == 0
+}
+
 func (b Body) LambdaWrites() iter.Seq[string] { return b.names(b.r().lambdaWrites) }
 
 func (b Body) LambdaCalls() iter.Seq[string] { return b.names(b.r().lambdaCalls) }

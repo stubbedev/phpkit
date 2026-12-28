@@ -136,6 +136,8 @@ type Analyzer struct {
 	leaked           map[codex.Code][]string
 	ranHooks         map[codex.Code]ranHook
 	calleeWrites     map[calleeKey]calleeWrites
+	staticUses       staticUses
+	receiversHeld    []ast.NodeID
 	kindsApart       map[taking]kindsApart
 	methodUses       methodUses
 	declaredNames    numbering
@@ -289,7 +291,7 @@ func New(cb *codex.Codebase, cfg Config) *Analyzer {
 		cb: cb, check: types.NewChecker(cb), arena: types.NewArena(), arrayDepths: map[types.Type]int{}, recording: recorder{staged: types.NewArena()}, cases: closedClasses{cb: cb},
 		severities: cfg.Severities, enabled: cfg.enabled(), strict: cfg.Strict, features: cfg.Features, hooks: newHooks(withBuiltins(cfg.extensions())),
 		printfFormats: map[string]printfFormat{}, shapes: map[string]propertyShape{}, expanded: map[types.Type]types.Type{}, apart: map[typePair]types.Type{}, ruledOutBy: map[typePair]bool{}, places: map[string]int{}, joinedPairs: map[[2]valued]valued{}, postponedIn: map[postponedValue]struct{}{}, mirroredTypes: map[mirroring]types.Type{}, asserting: newAssertingCalls(), keysSeen: map[types.Type]ast.Span{}, manyKeysSeen: map[types.Type]ast.Span{}, keyPlaces: map[types.Type]int{}, called: map[calledKey]calledExit{}, signatures: map[paramsKey][]parameter{},
-		calleeWrites: map[calleeKey]calleeWrites{}, kindsApart: map[taking]kindsApart{}, declaredNames: newNumbering(), methodUses: newMethodUses(), paramWrites: map[codex.Param]paramWritten{}, leaked: map[codex.Code][]string{}, ranHooks: map[codex.Code]ranHook{}, setterUntolds: map[string]codex.BodyFlags{}, followedReturns: map[followedKey]types.Type{}, followedKeys: map[followedKey]*yieldedKeys{}, given: map[followedKey]*givenValues{}, foreign: foreignCode{known: map[followedKey]foreignRun{}, reaches: map[string]bool{}}, kept: map[propertyKey]handling{}, lambdasGiven: map[lambdaKey]*givenValues{},
+		calleeWrites: map[calleeKey]calleeWrites{}, staticUses: staticUses{places: map[calleeKey]int32{}}, kindsApart: map[taking]kindsApart{}, declaredNames: newNumbering(), methodUses: newMethodUses(), paramWrites: map[codex.Param]paramWritten{}, leaked: map[codex.Code][]string{}, ranHooks: map[codex.Code]ranHook{}, setterUntolds: map[string]codex.BodyFlags{}, followedReturns: map[followedKey]types.Type{}, followedKeys: map[followedKey]*yieldedKeys{}, given: map[followedKey]*givenValues{}, foreign: foreignCode{known: map[followedKey]foreignRun{}, reaches: map[string]bool{}, destructible: map[string]spread{}}, kept: map[propertyKey]handling{}, lambdasGiven: map[lambdaKey]*givenValues{},
 		pragmas: pragmas{tools: cfg.Pragmas}, patterns: map[string]*pcre.Pattern{}, matchShapes: map[matchedShape]types.Type{}, analysed: cfg.Analysed, collected: map[string]*collectedFile{}, lowerNames: map[string]loweredName{}, handedDown: map[inheritedCheck][]codex.Lookup{}, usersOf: map[string][]codex.TraitUser{},
 		load: cfg.Load, asks: asks{tell: cfg.Asked, told: map[fileAsk]struct{}{}}, loaded: map[string]Input{}, bodiless: map[*codex.File]struct{}{}, leastTwins: leastTwins, extenders: cfg.Extenders,
 	}
@@ -354,6 +356,8 @@ func (a *Analyzer) forgetFollowed() {
 	clear(a.kept)
 	clear(a.lambdasGiven)
 	clear(a.calleeWrites)
+	a.staticUses.reset()
+	a.foreign.resetDestructible()
 	a.methodUses.reset()
 }
 

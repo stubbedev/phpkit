@@ -32,7 +32,7 @@ func (a *Analyzer) notesReleased(body ast.Node, scopes int, s *scope, own func(n
 	}
 	defer a.leavesUse(a.entersUse(body.ID()))
 	defer a.rec.leavesBody(scopes)
-	released := releasedValues{a: a, kind: UseRelease, seen: a.rec.released[:0]}
+	released := releasedValues{a: a, kind: UseRelease, asked: releaseNoted, seen: a.rec.released[:0]}
 	defer func() { a.rec.released = released.seen }()
 	for _, v := range s.vars.all() {
 		if !v.path && v.name != token.TextThis && own(v.name) {
@@ -158,13 +158,36 @@ func (a *Analyzer) recordedScopes() int {
 	return len(a.rec.scopes)
 }
 
-// releasedValues notes the destructors that run when values are let go. Unknown tells that
-// there may be others, and unproven that PHP's own types do not show that there are none.
+// releaseAsked is what is asked of the destructors that run when values are let go.
+type releaseAsked uint8
+
+const (
+	// releaseNoted notes which they are.
+	releaseNoted releaseAsked = 1 << iota
+	// releaseWrites follows what those of the values themselves write.
+	releaseWrites
+	// releaseWritesWithin follows what those of the objects write that the values hold.
+	releaseWritesWithin
+)
+
+// releasedValues follows the destructors that run when values are let go. Unknown tells that
+// there may be others than those noted, and unproven that PHP's own types do not show that
+// there are none.
 type releasedValues struct {
 	a                 *Analyzer
 	kind              UseKind
+	asked             releaseAsked
 	seen              []types.ID
 	unknown, unproven bool
+}
+
+// heldDestroyed follows what the destructors write of the objects that one of the class may hold.
+func (a *Analyzer) heldDestroyed(k codex.Class) {
+	within := a.destructibleWithin(k)
+	for _, held := range a.foreign.destructors[within.from:within.to] {
+		look, _ := held.Method(token.TextDestructor)
+		a.writesOnObject(declaredOn(a.arena.Named(held.Name(), types.Exact), held, look))
+	}
 }
 
 func (r *releasedValues) addRecorded(id types.ID) {
@@ -180,8 +203,11 @@ func (r *releasedValues) add(held types.Type) {
 	}
 	for depth := 0; depth <= deepestLeaves; depth++ {
 		r.a.eachObject(held, r.object)
-		if held.IsNil() || r.a.anyUnnamedObject(held) {
+		if held.IsNil() {
 			break
+		}
+		if r.a.anyUnnamedObject(held) {
+			r.unknown, r.unproven = true, true
 		}
 		if !r.a.anyOf(held, isArray) {
 			return
@@ -192,6 +218,18 @@ func (r *releasedValues) add(held types.Type) {
 }
 
 func (r *releasedValues) object(receiver types.Type, k codex.Class) {
+	if r.asked&releaseWrites != 0 {
+		written := r.a.reachedOn(k, token.TextDestructor, codex.Class.Method)
+		if look, ok := written.Method(token.TextDestructor); ok {
+			r.a.writesOnObject(declaredOn(receiver, written, look))
+		}
+	}
+	if r.asked&releaseWritesWithin != 0 {
+		r.a.heldDestroyed(k)
+	}
+	if r.asked&releaseNoted == 0 {
+		return
+	}
 	let := r.a.letsGo(receiver, k)
 	for _, class := range let.classes {
 		if look, ok := class.Method(token.TextDestructor); ok {

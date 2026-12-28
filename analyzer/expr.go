@@ -622,6 +622,10 @@ func (a *Analyzer) assignExpr(as ast.Assign, s *scope) types.Type {
 		a.rememberCondition(as, s)
 		return value.typ
 	}
+	if op != token.ConcatEqual {
+		outer := a.enterComputed(as.Target())
+		defer func() { a.flow.computed = outer }()
+	}
 	before := len(a.issues)
 	if op == token.CoalesceEqual {
 		outer := a.enterUndefinedRead(issetRead)

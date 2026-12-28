@@ -24,6 +24,8 @@ type bodySite struct {
 	src       codex.Source
 }
 
+func (site bodySite) inClass() bool { return site.class != (codex.Class{}) }
+
 type calleeWrites struct {
 	lent     []string
 	unnamed  bool
@@ -178,7 +180,7 @@ func (a *Analyzer) siteTargets(site bodySite, n ast.Node, targets []declared) ([
 		if !ok {
 			return nil, false
 		}
-		if name, named := codex.MemberName(call.Name(), site.src.Text); named {
+		if name, named := codex.MemberName(call.Name(), site.src.Text); named && site.inClass() {
 			for i, k := range classes {
 				classes[i] = reachedFrom(site.declaring, k, name, codex.Class.Method)
 			}
@@ -226,7 +228,7 @@ func methodsNamed(classes []codex.Class, name ast.Expr, src string, targets []de
 
 func (a *Analyzer) siteClass(site bodySite, e ast.Expr) (codex.Class, bool) {
 	if codex.IsThis(e, site.src.Text) {
-		return site.class, true
+		return site.class, site.inClass()
 	}
 	ref, ok := codex.ClassOf(e, site.src)
 	switch {
@@ -247,13 +249,13 @@ func (a *Analyzer) siteCreated(site bodySite, created ast.New) (codex.Class, boo
 
 func (a *Analyzer) siteReceivers(site bodySite, object ast.Expr) ([]codex.Class, bool) {
 	if codex.IsThis(object, site.src.Text) {
-		return []codex.Class{site.class}, true
+		return []codex.Class{site.class}, site.inClass()
 	}
 	var declared types.Type
 	switch object.Kind() {
 	case ast.KindVariable:
 		name := ast.VariableName(site.src.Text, ast.Narrow[ast.Variable](object))
-		uses, kept := site.receiverUses(name)
+		uses, kept := a.receiverUses(site, name)
 		param, isParam := parameterNamed(site.member, name)
 		switch {
 		case !kept:
@@ -295,8 +297,8 @@ func parameterNamed(m codex.Member, name string) (codex.Param, bool) {
 	return codex.Param{}, false
 }
 
-func (site bodySite) receiverUses(variable string) (objectUses, bool) {
-	var held []ast.NodeID
+func (a *Analyzer) receiverUses(site bodySite, variable string) (objectUses, bool) {
+	held := a.receiversHeld[:0]
 	var uses objectUses
 	kept := true
 	ast.Walk(site.body, func(n ast.Node) bool {
@@ -320,6 +322,7 @@ func (site bodySite) receiverUses(variable string) (objectUses, bool) {
 		}
 		return kept
 	})
+	a.receiversHeld = held
 	return uses, kept
 }
 

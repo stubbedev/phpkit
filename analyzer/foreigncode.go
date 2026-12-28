@@ -20,6 +20,18 @@ type foreignCode struct {
 	implicitly bool
 	// reaches tells of classes whether their objects may hold one of which nothing is known.
 	reaches map[string]bool
+	// destructible gives, of classes that have been asked about, those with a destructor of
+	// which an object may be reached from one of theirs, as a part of destructors.
+	destructible map[string]spread
+	destructors  []codex.Class
+	held         []codex.Class
+}
+
+func (f *foreignCode) resetDestructible() {
+	clear(f.destructible)
+	clear(f.destructors)
+	clear(f.held)
+	f.destructors, f.held = f.destructors[:0], f.held[:0]
 }
 
 // foreignRun is what running a body may do to the variables of others.

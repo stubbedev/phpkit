@@ -25,7 +25,10 @@ func (a *Analyzer) codeRan(d declared, args []argument, s *scope) {
 		if len(a.fn.globals) > 0 && a.followsResources() && !a.keepsState(d, args) {
 			a.handlesReplaced(a.fn.globals, s)
 		}
-	case !a.keepsState(d, args):
+		if d.ok && s.holdsStatics() {
+			a.doubtStatics(a.staticsWritten(d), s)
+		}
+	case !a.keepsState(d, args) && !a.runsNothingElse(d, s):
 		a.stateWrittenOutside(s)
 	case s.holdsKept() && a.cb.Builtin(d.member.File()):
 		if pure, _ := a.purityOf(d.member, d.class); !pure && !a.computesAlone(d.member, args) {
@@ -521,6 +524,12 @@ func computes(code ast.Node) bool {
 		return plain
 	})
 	return plain
+}
+
+// runsNothingElse tells whether what is made runs no code of its class. It is only asked for
+// where little is known, as all that is known stays known after it.
+func (a *Analyzer) runsNothingElse(d declared, s *scope) bool {
+	return s.references.live() == 0 && !s.vars.manyPaths() && !d.ok && a.makesPlainly(d)
 }
 
 // keepsState tells whether a call can change nothing but its arguments. What a body

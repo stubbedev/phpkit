@@ -23,6 +23,7 @@ func (a *Analyzer) argumentsWritten(d declared, args []argument, s *scope) {
 	a.nullBytesRefused(d, args, s)
 	a.callbacksCalled(d, args, s)
 	a.codeRan(d, args, s)
+	a.givenReleased(d, args, s)
 	a.valuesHanded(d, args, s)
 	a.resourcesClosed(d, args, s)
 	a.referencesLent(d, args, s)

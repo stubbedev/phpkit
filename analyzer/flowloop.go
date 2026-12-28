@@ -76,6 +76,10 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 		a.needsArray(t)
 		a.implicitlyRan(s, f.Subject().Node())
 		a.rewound(f.Subject(), t, s)
+		if f.Value().Kind() == ast.KindVariable {
+			a.releasedRuns(f.Value(), s)
+			a.implicitlyRan(s, f.Value().Node())
+		}
 		if a.allOf(t, types.IsEmptyShape) {
 			if !a.mayEnter(subject.native) {
 				outer := a.reachesWithin(reachUnder(types.AlwaysFalsy, a.allOf(subject.native, types.IsEmptyShape)))
