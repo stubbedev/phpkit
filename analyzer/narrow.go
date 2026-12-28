@@ -956,6 +956,7 @@ func (a *Analyzer) narrowBinary(b ast.Binary, s *scope, truthy bool) {
 			a.narrowCountedLess(b, s, truthy)
 		}
 		a.limitApart(b, s, truthy)
+		a.indexesBelow(b, s, truthy)
 		a.rememberOrdering(b, s, truthy)
 		return
 	case token.Ampersand:
@@ -2926,6 +2927,7 @@ func (a *Analyzer) rememberCondition(as ast.Assign, s *scope) {
 	subject := ast.VariableName(a.src.Text, v)
 	a.rememberNotFalse(as.Value(), v, s)
 	a.rememberEdge(as.Value(), as.Target(), s)
+	a.indexAssigned(v, as, s)
 	if as.Value().Kind() == ast.KindTernary || !a.checked(as.Value()) && !a.specified(as.Value()) && !a.countedValue(as.Value()) && !castsToBool(as.Value()) {
 		return
 	}

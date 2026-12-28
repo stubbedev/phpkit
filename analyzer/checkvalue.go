@@ -385,7 +385,7 @@ func (a *Analyzer) offsetRead(d ast.ArrayDimFetch, array, key types.Type, s *sco
 	if a.undefinedRead == definedRead && a.infersAsPsalm() && !constant(d.Array()) && a.allOf(key, a.validArrayKey) {
 		a.invalidKey(key, a.keyHeld(array, key), true, d.Dim())
 	}
-	a.missingOffset(offsetLookup{atoms: a.typeBuf[mark:], array: array, key: key, at: d.Span(), keepsOpen: a.keepsOpen(d.Array(), array, s)})
+	a.missingOffset(offsetLookup{atoms: a.typeBuf[mark:], array: array, key: key, at: d.Span(), keepsOpen: a.keepsOpen(d.Array(), array, s), read: d, in: s})
 }
 
 func (a *Analyzer) offsetInaccessible(array types.Type) bool {
@@ -417,6 +417,9 @@ type offsetLookup struct {
 	at    ast.Span
 	// keepsOpen tells that writes under unknown keys opened the shape of the array.
 	keepsOpen bool
+	// read is what looks up, in a scope, unless that takes an array apart.
+	read ast.ArrayDimFetch
+	in   *scope
 }
 
 // keepsOpen tells whether the code before opened the shape of an array, which is no more

@@ -694,7 +694,7 @@ func (a *Analyzer) correlate(facts *factList, x side) {
 	a.tellers = a.tellers[:0]
 	for i, subject := range x.unjoined() {
 		theirs, ok := x.counterpart(i)
-		if !ok || subject.maybe || theirs.maybe {
+		if !ok || subject.maybe || theirs.maybe || a.tellsMargin(subject) {
 			continue
 		}
 		if mine, other := types.Truthiness(subject.typ), types.Truthiness(theirs.typ); mine != types.MaybeTruthy && other != types.MaybeTruthy && mine != other {
@@ -717,7 +717,7 @@ func (a *Analyzer) correlate(facts *factList, x side) {
 		return
 	}
 	for i, v := range x.apart() {
-		if v.maybe || v.path && v.typ.IsNil() {
+		if v.maybe || v.path && v.typ.IsNil() || a.tellsMargin(v) {
 			continue
 		}
 		if theirs, ok := x.counterpart(i); ok && !theirs.maybe {
@@ -739,7 +739,7 @@ func (a *Analyzer) guardedFacts(facts *factList, guards []guard, x side) {
 		return
 	}
 	for i, v := range x.apart() {
-		if v.maybe || x.changedOnly && x.keeps(i) || v.path && v.typ.IsNil() {
+		if v.maybe || x.changedOnly && x.keeps(i) || v.path && v.typ.IsNil() || a.tellsMargin(v) {
 			continue
 		}
 		theirs, shared := x.counterpart(i)

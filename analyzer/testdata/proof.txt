@@ -1147,6 +1147,31 @@ includedcode.php:66:5 possibly-invalid-return-statement App\IncludedCode\numbers
 includedcode.php:90:23 undefined-variable variable $never is not defined
 includedcode.php:90:12 invalid-operand . on 's' and mixed
 includedcode.php:97:5 invalid-return-statement App\IncludedCode\unknown returns mixed, declared int
+indexbounds.php:20:35 unproven-offset nothing shows that the offset int<0, max> exists on list<string>
+indexbounds.php:31:22 unproven-offset nothing shows that the offset int<0, max> exists on list<string>
+indexbounds.php:42:22 unproven-offset nothing shows that the offset int<0, max> exists on list<string>
+indexbounds.php:51:28 unproven-offset nothing shows that the offset int<0, max> exists on list<string>
+indexbounds.php:150:18 unproven-offset nothing shows that the offset int<0, max> exists on list<string>
+indexbounds.php:163:12 unproven-offset nothing shows that the offset int<0, max> exists on array<int<0, max>, string>
+indexbounds.php:171:5 possible-integer-overflow int<0, max> + 1 can leave the integer range and become a float
+indexbounds.php:173:18 unproven-offset nothing shows that the offset int<0, max> exists on list<string>
+indexbounds.php:184:15 possible-integer-overflow abs of int can leave the integer range and become a float
+indexbounds.php:184:9 possible-integer-overflow int<0, max> + int<0, max> can leave the integer range and become a float
+indexbounds.php:185:18 unproven-offset nothing shows that the offset int<0, max> exists on non-empty-list<string>
+indexbounds.php:183:30 possible-integer-overflow int<0, max> + 1 can leave the integer range and become a float
+indexbounds.php:198:16 unproven-offset nothing shows that the offset 100 exists on non-empty-list<string>
+indexbounds.php:213:18 unproven-offset nothing shows that the offset int<0, max> exists on list<string>
+indexbounds.php:224:18 unproven-offset nothing shows that the offset int<0, max> exists on non-empty-array<int, string>
+indexbounds.php:238:18 unproven-offset nothing shows that the offset int<0, max> exists on list<string>
+indexbounds.php:249:18 unproven-offset nothing shows that the offset int<0, max> exists on list<string>
+indexbounds.php:248:31 possible-integer-overflow int<0, max> + 1 can leave the integer range and become a float
+indexbounds.php:257:12 unproven-offset nothing shows that the offset int<-1, max> exists on list<string>
+indexbounds.php:263:31 unproven-offset nothing shows that the offset int exists on list<string>
+indexbounds.php:273:24 unproven-offset nothing shows that the offset int<0, max> exists on list<string>
+indexbounds.php:302:19 possible-integer-overflow int<0, max> + int<0, 5> can leave the integer range and become a float
+indexbounds.php:305:28 possible-integer-overflow int<0, max> + 1 can leave the integer range and become a float
+indexbounds.php:305:23 unproven-offset nothing shows that the offset int<1, max> exists on non-empty-list<string>
+indexbounds.php:318:16 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
 indirect.php:12:5 unproven-return nothing shows that App\Proof\guessed returns ($value is null ? 'null' : 'other') in the case where it returns 'null'
 indirect.php:32:5 unproven-return nothing shows that App\Proof\negated returns ($value is not null ? non-empty-string : string) in the case where it returns ''|'x'
 indirect.php:41:13 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int

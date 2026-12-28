@@ -234,12 +234,15 @@ func (x *variables) arm(at int) {
 		return
 	}
 	if v := x.at(at); v.path {
-		at = x.find(v.name[:classNameEnd(v.name, 0)])
+		at = x.find(variableOf(v.name))
 	}
 	if at >= 0 && x.at(at).exposed {
 		x.sort(x.own(at>>chunkBits), at, exposedVariable, true)
 	}
 }
+
+// variableOf gives the variable that a path starts at.
+func variableOf(path string) string { return path[:classNameEnd(path, 0)] }
 
 func (x *variables) disarm(at int) { x.sort(x.own(at>>chunkBits), at, exposedVariable, false) }
 

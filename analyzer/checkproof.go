@@ -132,7 +132,7 @@ func (a *Analyzer) provenOffsets(l offsetLookup) {
 	}
 	key := a.arena.CastKey(l.key)
 	for _, atom := range l.atoms {
-		if !a.provesOffset(atom, key) {
+		if !a.provesOffset(atom, key) && !a.provesIndex(atom, key, l) {
 			a.breach(UnprovenOffset, l.at, msgUnprovenOffset, l.key, l.array)
 			return
 		}
