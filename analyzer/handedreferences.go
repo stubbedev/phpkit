@@ -111,19 +111,18 @@ func (a *Analyzer) handedSlots(call ast.Expr, s *scope) (slots []lentSlot) {
 		if !named || receiver.IsNil() {
 			return other
 		}
-		for atom := range receiver.Atoms() {
-			if isNull(atom) {
-				continue
-			}
-			class, known := codex.Class{}, false
-			if atom.Kind() == types.KindNamed {
-				class, known = a.classNamed(atom.Class())
-			}
-			if !known {
-				return other
-			}
-			slots = append(slots, a.slotsHandedByMethod(class, name, MethodCall)...)
+		return a.slotsHandedBeneath(receiver, func(class codex.Class, atom types.Type) []lentSlot {
+			return a.slotsHandedByMethod(class, name, MethodCall, atom.Instance())
+		})
+	case ast.KindPropertyFetch:
+		p := ast.Narrow[ast.PropertyFetch](call)
+		receiver := a.quietly(p.Object(), s).typ
+		if receiver.IsNil() || !a.allOf(receiver, a.ofKnownClass) || a.seesProperty(receiver, p) {
+			return nil
 		}
+		return a.slotsHandedBeneath(receiver, func(class codex.Class, atom types.Type) []lentSlot {
+			return a.slotsHandedByMethod(class, token.TextGet, MethodCall, atom.Instance())
+		})
 	case ast.KindStaticCall:
 		c := ast.Narrow[ast.StaticCall](call)
 		name, named := codex.MemberName(c.Name(), a.src.Text)
@@ -133,18 +132,45 @@ func (a *Analyzer) handedSlots(call ast.Expr, s *scope) (slots []lentSlot) {
 		if !named || !known {
 			return other
 		}
-		slots = a.slotsHandedByMethod(target.class, name, StaticCall)
+		_, written := codex.ClassOf(c.Class(), a.src)
+		slots = a.slotsHandedByMethod(target.class, name, StaticCall, written && target.late != types.Static)
 	}
 	return slots
 }
 
-func (a *Analyzer) slotsHandedByMethod(class codex.Class, name string, kind CallKind) []lentSlot {
+// slotsHandedBeneath gives the slots that a method may hand out of each object a value may be.
+func (a *Analyzer) slotsHandedBeneath(receiver types.Type, handed func(class codex.Class, atom types.Type) []lentSlot) (slots []lentSlot) {
+	for atom := range receiver.Atoms() {
+		if isNull(atom) {
+			continue
+		}
+		if !a.ofKnownClass(atom) {
+			return []lentSlot{{other: true}}
+		}
+		class, _ := a.classNamed(atom.Class())
+		slots = append(slots, handed(class, atom)...)
+	}
+	return slots
+}
+
+// ofKnownClass tells whether a value is null or an object of a class that is known.
+func (a *Analyzer) ofKnownClass(atom types.Type) bool {
+	if atom.Kind() != types.KindNamed {
+		return isNull(atom)
+	}
+	_, known := a.classNamed(atom.Class())
+	return known
+}
+
+// slotsHandedByMethod gives the slots that a method hands out, and one that is not known where
+// another may run in its place, which none does for a class that is known exactly.
+func (a *Analyzer) slotsHandedByMethod(class codex.Class, name string, kind CallKind, exact bool) []lentSlot {
 	look, ok := class.Method(name)
 	if !ok {
 		return nil
 	}
 	slots := a.slotsHandedBy(declared{member: look.Member(), look: look, class: class, name: name, kind: kind, ok: true})
-	if look.Member().Flags()&symbols.ByRef != 0 && !exactTarget(look.Member(), look.Declaring()) && !final(class.Decl()) {
+	if look.Member().Flags()&symbols.ByRef != 0 && !exact && !exactTarget(look.Member(), look.Declaring()) && !final(class.Decl()) {
 		slots = append(slots, lentSlot{other: true})
 	}
 	return slots
@@ -173,7 +199,10 @@ func (a *Analyzer) slotsHandedBy(d declared) (slots []lentSlot) {
 	a.fn = f
 	eachReturned(body.Node(), func(value ast.Expr) {
 		for _, slot := range a.slotsReturned(offsetBase(value), inner) {
-			slots = append(slots, slot.item(value, a))
+			if slot = slot.item(value, a); slot.declared.IsNil() && !isUnknown(f.returns) {
+				slot.declared = f.returns
+			}
+			slots = append(slots, slot)
 		}
 	})
 	return slots
@@ -190,14 +219,67 @@ func (a *Analyzer) slotsReturned(value ast.Expr, s *scope) []lentSlot {
 	case ast.KindCall, ast.KindMethodCall, ast.KindStaticCall:
 		return a.handedSlots(value, s)
 	case ast.KindVariable:
-		if !a.aliased(ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](value))) {
+		name := ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](value))
+		if !a.aliased(name) {
 			return nil
+		}
+		if slot, ok := a.slotOutside(name, s); ok {
+			return []lentSlot{slot}
 		}
 	case ast.KindVariableVariable:
 	default:
 		return nil
 	}
 	return []lentSlot{{other: true}}
+}
+
+// slotOutside gives what a static or a global variable of the body is stated to hold. One of
+// which nothing is stated may hold anything that the function may return.
+func (a *Analyzer) slotOutside(name string, s *scope) (slot lentSlot, ok bool) {
+	named := func(e ast.Expr) bool {
+		v, is := ast.As[ast.Variable](e)
+		return is && ast.VariableName(a.src.Text, v) == name
+	}
+	refers := false
+	codex.WalkOwnCode(a.fn.body.Node(), func(n ast.Node) bool {
+		switch n.Kind() {
+		case ast.KindAssign:
+			as := ast.Narrow[ast.Assign](n)
+			refers = refers || as.ByRef() && named(as.Target())
+		case ast.KindStatic, ast.KindGlobal:
+			names, only := a.boundByStatement(ast.Narrow[ast.Stmt](n))
+			if !slices.Contains(names, name) {
+				break
+			}
+			ok = true
+			if declared, stated := a.statedOutside(ast.Narrow[ast.Stmt](n), name, only && len(names) == 1, s); stated {
+				slot.declared = declared
+			}
+		}
+		return !isDeclaration(n)
+	})
+	return slot, ok && !refers
+}
+
+func (a *Analyzer) statedOutside(st ast.Stmt, name string, only bool, s *scope) (types.Type, bool) {
+	mark, outer := len(a.declared), a.declaredFrom
+	a.quiet++
+	a.inlineDoc(st, s)
+	a.quiet--
+	a.declaredFrom = mark
+	defer func() { a.declared, a.declaredFrom = a.declared[:mark], outer }()
+	if declared, stated := a.annotation(name); stated {
+		return declared, true
+	}
+	if only {
+		if declared, stated := a.annotation(token.TextNone); stated {
+			return declared, true
+		}
+	}
+	if declared := a.global(name, types.Type{}); st.Kind() == ast.KindGlobal && !declared.IsNil() {
+		return declared, true
+	}
+	return types.Type{}, false
 }
 
 func eachReturned(body ast.Node, visit func(value ast.Expr)) {
@@ -265,8 +347,17 @@ func (a *Analyzer) handedJoined(own, other *variable) valued {
 }
 
 // handedWritten reports what a write leaves in the property that a variable refers to.
-func (a *Analyzer) handedWritten(target ast.Expr, s *scope) {
-	if s.vars.count(markedVariable) == 0 || a.strict&StrictAliases == 0 {
+func (a *Analyzer) handedWritten(target ast.Expr, value valued, s *scope) {
+	if a.strict&StrictAliases == 0 {
+		return
+	}
+	if root := itemRoot(target); root.Kind() == ast.KindPropertyFetch {
+		if root.ID() != target.ID() && !value.typ.IsNil() {
+			a.itemHandedWritten(root, target, value, s)
+		}
+		return
+	}
+	if s.vars.count(markedVariable) == 0 {
 		return
 	}
 	v, ok := dimRoot(target)
@@ -287,6 +378,24 @@ func (a *Analyzer) handedWritten(target ast.Expr, s *scope) {
 	}
 	if s.find(handedOtherKey+name) >= 0 {
 		a.breach(UnprovenWrite, target.Span(), msgOtherWritten, v.Span().Text(a.src.Text), held.typ)
+	}
+}
+
+// itemHandedWritten reports what a write to an item leaves in what &__get() hands out for a
+// property that is not there.
+func (a *Analyzer) itemHandedWritten(root, target ast.Expr, value valued, s *scope) {
+	for _, slot := range a.handedSlots(root, s) {
+		if slot.other {
+			a.breach(UnprovenWrite, target.Span(), msgOtherWritten, root.Span().Text(a.src.Text), value.typ)
+			return
+		}
+		if slot = slot.item(target, a); slot.declared.IsNil() {
+			continue
+		}
+		if left, refused := slot.refused(value.typ, a); refused {
+			a.breach(UnprovenWrite, target.Span(), msgReferencedWrite, root.Span().Text(a.src.Text), left, slot.declared)
+			return
+		}
 	}
 }
 

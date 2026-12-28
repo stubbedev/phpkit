@@ -332,12 +332,19 @@ func (a *Analyzer) followedOperation(e ast.Expr, mark int, s *scope) {
 // declaresProperty tells whether a property is one that every class the object may have
 // declares and none lacks because it was unset, so that no __get() is called for it.
 func (a *Analyzer) declaresProperty(object types.Type, p ast.PropertyFetch) bool {
+	name, _ := codex.PropertyName(p, a.src.Text)
+	return a.seesProperty(object, p) && !a.accessedOnceUnset(object, name)
+}
+
+// seesProperty tells whether a property is declared, and visible here, on all that an
+// object may be.
+func (a *Analyzer) seesProperty(object types.Type, p ast.PropertyFetch) bool {
 	name, named := codex.PropertyName(p, a.src.Text)
 	visible := true
 	return named && a.eachProperty(object, name, func(look codex.Lookup) {
 		k, ok := a.classNamed(look.Declaring().Name())
 		visible = visible && ok && a.visible(visibilityQuery{receiver: k, owner: look.Declaring(), kind: symbols.Property, name: name}, look.Visibility())
-	}) && visible && !a.accessedOnceUnset(object, name)
+	}) && visible
 }
 
 func (a *Analyzer) accessedOnceUnset(object types.Type, property string) bool {

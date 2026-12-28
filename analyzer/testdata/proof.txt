@@ -648,6 +648,19 @@ givenreferences.php:233:16 invalid-property-assignment-value property $typed of 
 givenreferences.php:240:10 missing-throws-docblock GivenReferences\bindsByValue can throw PDOException, which it does not declare
 givenreferences.php:245:5 missing-throws-docblock GivenReferences\bindsByValue can throw PDOException, which it does not declare
 givenreferences.php:246:5 missing-throws-docblock GivenReferences\bindsByValue can throw PDOException, which it does not declare
+handedbymagic.php:14:26 possibly-numeric-key the key string may be a decimal integer, which PHP stores as an int
+handedbymagic.php:84:5 invalid-return-statement HandedByMagic\unstatedStatic returns mixed, declared int
+handedbymagic.php:103:5 unproven-write a write through a reference leaves $size holding 'text', declared int
+handedbymagic.php:116:5 mixed-array-access offset [] accessed on mixed
+handedbymagic.php:116:5 unproven-write a write through a reference leaves $lists->any holding 'text', declared int
+handedbymagic.php:122:5 mixed-array-access offset [] accessed on mixed
+handedbymagic.php:129:5 mixed-array-access offset [] accessed on mixed
+handedbymagic.php:136:5 unproven-write a write through a reference leaves $size holding 'text', declared int
+handedbymagic.php:149:5 unproven-write nothing shows what the reference in $size is meant to hold, and a write leaves it holding 5
+handedbymagic.php:155:5 unproven-write a write through a reference leaves $size holding 'text', declared int
+handedbymagic.php:167:5 unproven-write a write through a reference leaves $size holding 'text', declared int
+handedbymagic.php:179:5 unproven-write a write through a reference leaves $size holding 'text', declared int
+handedbymagic.php:197:5 unproven-write a write through a reference leaves $size holding 'text', declared int
 handedgenerators.php:41:5 possibly-invalid-return-statement HandedGenerators\peek returns int|null, declared int
 handedgenerators.php:54:14 missing-throws-docblock HandedGenerators\afterCall can throw Exception, which it does not declare
 handedgenerators.php:63:16 missing-throws-docblock HandedGenerators\calledTwice can throw Exception, which it does not declare
@@ -695,13 +708,13 @@ handedreferences.php:368:5 unproven-write nothing shows what the reference in $s
 handedreferences.php:374:5 unproven-write nothing shows what the reference in $size is meant to hold, and a write leaves it holding -1
 handedreferences.php:379:14 mixed-method-call method size() called on mixed
 handedreferences.php:380:5 unproven-write nothing shows what the reference in $size is meant to hold, and a write leaves it holding -1
-handedreferences.php:386:5 unproven-write nothing shows what the reference in $count is meant to hold, and a write leaves it holding 'text'
+handedreferences.php:386:5 unproven-write a write through a reference leaves $count holding 'text', declared int
 handedreferences.php:392:5 unproven-write a write through a reference leaves $size holding 'text', declared int
 handedreferences.php:399:9 invalid-return-statement function returns mixed, declared int
 handedreferences.php:402:5 unproven-write nothing shows what the reference in $count is meant to hold, and a write leaves it holding 'text'
 handedreferences.php:407:19 kept-reference HandedReferences\Keeper::keep keeps a reference to $sized->size(), and nothing shows what that is meant to hold
 handedreferences.php:408:19 kept-reference HandedReferences\Keeper::keep keeps a reference to sizeOf($handing), which is int, and may write mixed to it
-handedreferences.php:409:19 kept-reference HandedReferences\Keeper::keep keeps a reference to counted(), and nothing shows what that is meant to hold
+handedreferences.php:409:19 kept-reference HandedReferences\Keeper::keep keeps a reference to counted(), which is int, and may write mixed to it
 handedresources.php:10:9 missing-throws-docblock HandedResources\open can throw RuntimeException, which it does not declare
 handedresources.php:45:1 spent-value $h is left holding a resource that may be closed, and whatever reads it next cannot use that
 handedresources.php:51:5 unproven-call nothing shows that fwrite accepts these arguments

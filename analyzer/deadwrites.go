@@ -225,7 +225,7 @@ func (a *Analyzer) assign(target ast.Expr, value valued, s *scope) {
 	a.hookedAssigned(target, s)
 	a.staticWritten(target, s)
 	a.crowdedWritten(target, s)
-	a.handedWritten(target, s)
+	a.handedWritten(target, value, s)
 }
 
 func (a *Analyzer) assignTracked(target ast.Expr, value valued, s *scope) {
