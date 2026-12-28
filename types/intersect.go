@@ -708,7 +708,7 @@ func (c *Checker) shapeWithin(dst *Arena, shape, container Type) Type {
 		t := dst.ShapeItem(item.Key(), v, item.Optional())
 		dst.parts = append(dst.parts, t)
 	}
-	spec := ShapeSpec{Items: dst.parts[mark:], List: shape.IsList() || container.Kind() == KindList, Unsealed: shape.Unsealed(), NonEmpty: shape.NonEmpty() || container.NonEmpty(), UnorderedKeys: !shape.KeyOrderKnown()}
+	spec := ShapeSpec{Items: dst.parts[mark:], List: shape.IsList() || container.Kind() == KindList, Unsealed: shape.Unsealed(), NonEmpty: shape.NonEmpty() || container.NonEmpty(), UnorderedKeys: !shape.KeyOrderKnown(), NextKey: shape.NextKey()}
 	if spec.Unsealed && !restless(shape) {
 		restKey, restValue := c.restParams(shape)
 		spec.RestValue = c.intersect(dst, restValue, value)

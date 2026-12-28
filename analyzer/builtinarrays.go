@@ -934,6 +934,12 @@ func (c Call) positioned(of func(atom types.Type) types.Type) (types.Type, bool)
 	return c.Arena.Map(t, func(atom types.Type) (types.Type, bool) { return of(atom), true }), true
 }
 
+// placesKnown tells whether the items of a shape are at the places at which it lists them:
+// what it does not list may be before them.
+func placesKnown(shape types.Type) bool {
+	return shape.IsList() || !shape.Unsealed() && (shape.KeyOrderKnown() || shape.Len() == 1)
+}
+
 func (c Call) shapePositions(shape types.Type, part func(types.Type) types.Type, rest types.Type) types.Type {
 	ar, n := c.Arena, shape.Len()
 	parts := make([]types.Type, n)
@@ -944,11 +950,14 @@ func (c Call) shapePositions(shape types.Type, part func(types.Type) types.Type,
 	if spec.Unsealed {
 		spec.RestKey, spec.RestValue = listKey(ar), rest
 	}
-	if !shape.KeyOrderKnown() {
+	if !placesKnown(shape) {
 		if spec.Unsealed {
 			parts = append(parts, c.from.orMixed(rest))
 		}
 		each := ar.Union(parts...)
+		if spec.Unsealed {
+			spec.RestValue = each
+		}
 		required := n
 		for i := range n {
 			if shape.At(i).Optional() {

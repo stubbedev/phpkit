@@ -33,7 +33,7 @@ func (a *Analyzer) sizedTo(t types.Type, size int) types.Type {
 	sized := a.arena.Map(t, func(atom types.Type) (types.Type, bool) {
 		switch {
 		case atom.Kind() == types.KindList:
-			return a.arena.Shape(types.ShapeSpec{Items: a.sizedItems(atom, size), List: true}), true
+			return a.arena.Shape(types.ShapeSpec{Items: a.sizedItems(atom, size), List: true, NextKey: atom.NextKey()}), true
 		case atom.Kind() != types.KindShape:
 			return a.check.Intersect(a.arena, atom, filled), true
 		}
@@ -42,11 +42,11 @@ func (a *Analyzer) sizedTo(t types.Type, size int) types.Type {
 		case required > size || !atom.Unsealed() && listed < size:
 			return a.arena.Never(), true
 		case atom.IsList():
-			return a.arena.Shape(types.ShapeSpec{Items: a.sizedItems(atom, size), List: true}), true
+			return a.arena.Shape(types.ShapeSpec{Items: a.sizedItems(atom, size), List: true, NextKey: atom.NextKey()}), true
 		case !atom.Unsealed() && listed == size:
 			return a.arena.Shape(atom.SpecWith(a.presentItems(atom, true))), true
 		case required == size:
-			return a.arena.Shape(types.ShapeSpec{Items: a.presentItems(atom, false)}), true
+			return a.arena.Shape(types.ShapeSpec{Items: a.presentItems(atom, false), NextKey: atom.NextKey()}), true
 		}
 		return a.check.Intersect(a.arena, atom, filled), true
 	})

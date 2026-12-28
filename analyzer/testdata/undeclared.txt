@@ -1650,6 +1650,14 @@ mergedlengths.php:12 $result = [$merged, count($merged)] => array{non-empty-list
 mergedlengths.php:20 $result = array_merge($given, [1]) => non-empty-list<int>
 mergedlengths.php:6:1 missing-return-type Undeclared\MergedLengths\twice has no return type
 mergedlengths.php:18:1 missing-return-type Undeclared\MergedLengths\withAnyLength has no return type
+nextafterunset.php:5 $items = [1, 2] => array{1, 2}
+nextafterunset.php:9 $items[] = 5 => 5
+nextafterunset.php:12 $result = $items => array{}|array{0: 1, 2?: 5}
+nextafterunset.php:19 $items = ['a' => 1, 'k' => 'v'] => array{a: 1, k: 'v'}
+nextafterunset.php:21 $items['s' . $key] = 1 => 1
+nextafterunset.php:25 $result = [array_keys($items), array_key_first($items)] => array{list{non-falsy-string, ...<non-falsy-string>}, non-falsy-string}
+nextafterunset.php:3:1 missing-iterable-value-type appended return type with no value type in iterable type array
+nextafterunset.php:17:1 missing-iterable-value-type firstOf return type with no value type in iterable type array
 nextkeys.php:7 $items = [$first, $second] => array{int, string}
 nextkeys.php:9 $items[] = 'new' => 'new'
 nextkeys.php:16 $items = [1, 2] => array{1, 2}
