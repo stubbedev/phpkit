@@ -547,7 +547,7 @@ func (a *Analyzer) unmake(at int, s *scope) (before valued, ok bool) {
 	for _, i := range s.references.listed(nil, slotLink(within), s.references.alongside(maker.slot, innermost, within)) {
 		r := s.references.at(int(i))
 		held, ok := s.get(r.name)
-		if !r.nulled || !r.equal(maker.slot) || !ok || held.valued != r.written {
+		if !r.nulled || r.owed || !r.equal(maker.slot) || !ok || held.valued != r.written {
 			continue
 		}
 		if left := a.withoutNull(held.valued); !left.typ.IsNil() {

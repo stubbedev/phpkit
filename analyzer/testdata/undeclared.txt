@@ -1307,6 +1307,23 @@ madearrays.php:72:1 unused-pure-result calling Undeclared\MadeArrays\assignedOnN
 madearrays.php:73:1 unused-pure-result calling Undeclared\MadeArrays\coalesced on its own has no effect: it is pure and its result is not used
 madearrays.php:74:1 unused-pure-result calling Undeclared\MadeArrays\destructured on its own has no effect: it is pure and its result is not used
 madearrays.php:77:1 unused-pure-result calling Undeclared\MadeArrays\found on its own has no effect: it is pure and its result is not used
+madeitems.php:7 $seen = [] => array{}
+madeitems.php:8 $items = [] => array{}
+madeitems.php:9 $item = &$items[$key] => mixed
+madeitems.php:11 $seen[$key] = $item => null
+madeitems.php:19 $items = [] => array{}
+madeitems.php:20 $item = &$items[$key] => mixed
+madeitems.php:21 $item = null => null
+madeitems.php:28 $items = [1] => array{1}
+madeitems.php:29 $item = &$items[$key] => 1
+madeitems.php:30 $item = $text => string|null
+madeitems.php:37 $items = [] => array{}
+madeitems.php:38 $item = &$items[$key] => mixed
+madeitems.php:39 $item = 'text' => 'text'
+madeitems.php:5:1 missing-return-type Undeclared\MadeItems\goneOver has no return type
+madeitems.php:17:1 missing-return-type Undeclared\MadeItems\setToNullAgain has no return type
+madeitems.php:26:1 missing-return-type Undeclared\MadeItems\setPerhapsToNull has no return type
+madeitems.php:35:1 missing-return-type Undeclared\MadeItems\setToAnother has no return type
 maybearrays.php:8 $items[-3] = 1 => 1
 maybearrays.php:10 $items[] = 'new' => 'new'
 maybearrays.php:18 $items['some'] = 1 => 1
