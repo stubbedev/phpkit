@@ -16,6 +16,9 @@ func sharesKeyOrder(x, y Type) bool {
 	if x.IsList() && y.IsList() {
 		return true
 	}
+	if x.Len() > y.Len() {
+		x, y = y, x
+	}
 	keys := keyLookup{shape: y}
 	defer keys.release()
 	last := -1
