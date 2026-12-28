@@ -867,9 +867,9 @@ func (a *Analyzer) jump(st ast.Stmt, levels ast.Expr, s *scope) {
 		e := &a.exits[i]
 		if st.Kind() == ast.KindContinue && e.loop {
 			a.settleElement(e, s)
-			a.collect(originOfEarlier, &e.next, s)
+			a.arrive(landing{exit: i, next: true}, s)
 		} else {
-			a.collect(e.jumpOrigin(), &e.scope, s)
+			a.arrive(landing{exit: i}, s)
 		}
 	} else if i < a.fn.exits {
 		a.breach(InvalidJump, st.Span(), msgJumpOutside, jumpWord(st))
@@ -886,6 +886,31 @@ func (a *Analyzer) jump(st ast.Stmt, levels ast.Expr, s *scope) {
 		a.escapes(target, true)
 	}
 	s.exited = true
+}
+
+// arrive brings the state of a jump to where it goes, by way of every finally that
+// it leaves.
+func (a *Analyzer) arrive(to landing, s *scope) {
+	if n := len(a.flow.finals) - 1; n >= a.flow.base.finals && to.exit < a.flow.finals[n].exits {
+		f := &a.flow.finals[n]
+		a.absorb(f.left, s)
+		at := slices.IndexFunc(f.jumps, func(j jumping) bool { return j.to == to })
+		if at < 0 {
+			at = len(f.jumps)
+			f.jumps = append(f.jumps, jumping{to: to})
+		}
+		a.collect(originOfEarlier, &f.jumps[at].scope, s)
+		return
+	}
+	if to.exit == outsideJumps {
+		return
+	}
+	e := &a.exits[to.exit]
+	if to.next {
+		a.collect(originOfEarlier, &e.next, s)
+	} else {
+		a.collect(e.jumpOrigin(), &e.scope, s)
+	}
 }
 
 func jumpWord(st ast.Stmt) string {

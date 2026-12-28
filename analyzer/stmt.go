@@ -840,7 +840,8 @@ func (a *Analyzer) try(t ast.Try, s *scope) {
 	}
 	a.release(body)
 	if finally {
-		left, final, lived := len(a.flow.leaving), a.leaveFinal(), a.unpile(live)
+		left, finalizing, lived := len(a.flow.leaving), a.leaveFinal(), a.unpile(live)
+		final := finalizing.left
 		a.absorb(final, lived)
 		a.release(lived)
 		returned := a.referencesReturned(a.flow.leaving[leaving:], final)
@@ -855,20 +856,21 @@ func (a *Analyzer) try(t ast.Try, s *scope) {
 			a.flow.leaving = a.flow.leaving[:leaving]
 		}
 		a.finallyReturns(t)
+		again := a.quiet == 0 || a.rereads.again(reading)
+		if !again {
+			a.leftAsOne(finalizing, final)
+		}
 		switch {
 		case after.exited:
 			a.release(final)
-		case a.quiet > 0 && !a.rereads.again(reading):
+		case !again:
 			a.replace(after, final)
 		default:
 			a.release(final)
-			left := len(a.flow.leaving)
-			a.quiet++
-			a.block(t.Finally().Stmts(), after)
-			a.quiet--
-			a.flow.leaving = a.flow.leaving[:left]
+			a.finalized(t.Finally(), after)
 			after.exited = after.exited || exited
 		}
+		a.afterFinally(t.Finally(), finalizing, again)
 	}
 	if catching {
 		a.leaveCover()

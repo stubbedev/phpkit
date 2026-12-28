@@ -19,10 +19,25 @@ type catching struct {
 	clauses clauseRange
 }
 
+// finalizing is a try with a finally: the states that what is thrown leaves it with,
+// those of what else leaves it, and of these the jumps that go on after the finally.
 type finalizing struct {
-	scope   *scope
+	thrown  *scope
+	left    *scope
+	jumps   []jumping
 	catches int
 	exits   int
+}
+
+// landing is where a jump goes: behind the statement it leaves, or to its next round.
+type landing struct {
+	exit int
+	next bool
+}
+
+type jumping struct {
+	to    landing
+	scope *scope
 }
 
 type covering struct {
@@ -35,24 +50,59 @@ func (a *Analyzer) covering() covering {
 }
 
 func (a *Analyzer) enterFinal() {
-	left := a.fresh()
-	left.exited = true
-	a.flow.finals = append(a.flow.finals, finalizing{scope: left, catches: len(a.flow.catches), exits: len(a.exits)})
+	thrown, left := a.fresh(), a.fresh()
+	thrown.exited, left.exited = true, true
+	a.flow.finals = append(a.flow.finals, finalizing{thrown: thrown, left: left, catches: len(a.flow.catches), exits: len(a.exits)})
 }
 
-func (a *Analyzer) leaveFinal() *scope {
+func (a *Analyzer) leaveFinal() finalizing {
 	n := len(a.flow.finals) - 1
-	left := a.flow.finals[n].scope
+	f := a.flow.finals[n]
 	a.flow.finals = a.flow.finals[:n]
-	return left
+	a.absorb(f.left, f.thrown)
+	return f
 }
 
-func (a *Analyzer) leaveThrough(target int, s *scope) {
-	for _, f := range a.flow.finals[a.flow.base.finals:] {
-		if target < f.exits {
-			a.absorb(f.scope, s)
+// leftAsOne makes everything that left a try leave its finally with the state that
+// the finally has for all of it.
+func (a *Analyzer) leftAsOne(f finalizing, left *scope) {
+	if !f.thrown.exited {
+		a.replace(f.thrown, a.clone(left))
+	}
+	for _, j := range f.jumps {
+		a.replace(j.scope, a.clone(left))
+	}
+}
+
+// afterFinally brings what left a try by a throw or a jump to where it goes, as the
+// finally leaves it, which it walks for each unless that is known already.
+func (a *Analyzer) afterFinally(body ast.Block, f finalizing, walks bool) {
+	defer a.release(f.thrown)
+	if !f.thrown.exited && (a.catching() || a.fn.thrown != nil) {
+		if walks {
+			a.finalized(body, f.thrown)
+		}
+		if !f.thrown.exited {
+			a.mayThrow(f.thrown)
 		}
 	}
+	for _, j := range f.jumps {
+		if walks {
+			a.finalized(body, j.scope)
+		}
+		if !j.scope.exited {
+			a.arrive(j.to, j.scope)
+		}
+		a.release(j.scope)
+	}
+}
+
+func (a *Analyzer) finalized(body ast.Block, s *scope) {
+	leaving := len(a.flow.leaving)
+	a.quiet++
+	a.block(body.Stmts(), s)
+	a.quiet--
+	a.flow.leaving = a.flow.leaving[:leaving]
 }
 
 type throwSite struct {
@@ -854,10 +904,9 @@ func (a *Analyzer) mayThrow(s *scope) { a.mayThrowAtMost(s, thrownAtMost{}) }
 
 func (a *Analyzer) mayThrowAtMost(s *scope, thrown thrownAtMost) {
 	catches := len(a.flow.catches)
-	for i := len(a.flow.finals) - 1; i >= a.flow.base.finals && a.flow.finals[i].catches == catches; i-- {
-		a.absorb(a.flow.finals[i].scope, s)
-	}
-	if catches > a.flow.base.catches {
+	if n := len(a.flow.finals) - 1; n >= a.flow.base.finals && a.flow.finals[n].catches == catches {
+		a.absorb(a.flow.finals[n].thrown, s)
+	} else if catches > a.flow.base.catches {
 		a.reachCatches(a.flow.catches[catches-1], s, thrown)
 	} else if a.fn.thrown != nil {
 		a.fn.thrown.throwing(a, s)
