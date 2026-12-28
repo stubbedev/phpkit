@@ -24,7 +24,7 @@ const (
 	ownWarning = `^[\w\\]+(::\w+)?\(([^)]*)\): `
 	numbered   = `(\w)#\d+`
 	unknown    = `^Error: Class "([^"]+)" not found`
-	undefined  = `^Error: Call to undefined function (\w+)\(\)`
+	undefined  = `^Error: Call to undefined function (?:\w+\\)*(\w+)\(\)`
 	anyObject  = "$1#"
 	elsewhere  = ", and that function has other reports"
 	errFault   = "%s: fault %q: %v"
