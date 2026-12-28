@@ -1,6 +1,9 @@
 package analyzer
 
 import (
+	"slices"
+
+	"github.com/stubbedev/phpkit/ast"
 	"github.com/stubbedev/phpkit/codex"
 	"github.com/stubbedev/phpkit/symbols"
 	"github.com/stubbedev/phpkit/token"
@@ -158,6 +161,9 @@ func (a *Analyzer) inferBody(d declared, in Input, before *inference, change int
 	}
 	was := a.arena.Import(before.typ)
 	t := a.grown(was, returned.typ, change)
+	if a.inferred.strict || strictUnion(was) {
+		t = a.withoutLeniency(t)
+	}
 	if onlyBool(before.typ, returned.typ) {
 		t, returned.doubted = returned.typ, true
 	}
@@ -230,7 +236,13 @@ func (a *Analyzer) returnedFrom(d declared) (valued, bool) {
 	a.inferred.shared.bodies.Add(1)
 	a.inferred.shared.bytes.Add(int64(body.Span().End - body.Span().Start))
 	f.followed = true
+	a.inferred.declared, a.inferred.strict = a.inferred.declared[:0], false
 	if a.inferred.reader == nil {
+		for _, p := range a.declaredParams(d) {
+			if held, _ := s.get(p.name); strictUnion(held.typ) {
+				a.inferred.declared = append(a.inferred.declared, held.typ)
+			}
+		}
 		a.bindStandIns(d, body.Node(), s)
 	}
 	a.body(f, body, s)
@@ -253,4 +265,48 @@ func (a *Analyzer) inferredParams(given []types.Type) []types.Type {
 		}
 	}
 	return kept
+}
+
+// noteDeclared notes the union that an expression gives which somebody declared.
+func (a *Analyzer) noteDeclared(e ast.Expr, t types.Type, undeclared bool) {
+	if a.inferred.reading == nil || undeclared || !strictUnion(t) {
+		return
+	}
+	switch e.Kind() {
+	case ast.KindCall, ast.KindMethodCall, ast.KindStaticCall, ast.KindPropertyFetch, ast.KindStaticPropertyFetch:
+		a.inferred.declared = append(a.inferred.declared, t)
+	}
+}
+
+// noteReturned tells the inference when a body returns a union that somebody declared, on its
+// own or joined with others.
+func (a *Analyzer) noteReturned(t types.Type) {
+	if a.inferred.reading == nil || a.inClosure() || a.inferred.strict || !t.IsUnion() {
+		return
+	}
+	a.inferred.strict = slices.ContainsFunc(a.inferred.declared, func(declared types.Type) bool {
+		return a.allOf(declared, func(atom types.Type) bool {
+			return a.anyOf(t, func(given types.Type) bool { return types.Equal(given, atom) })
+		})
+	})
+}
+
+func strictUnion(t types.Type) bool { return t.IsUnion() && !t.Benevolent() }
+
+// leftOpen makes the union lenient that a builtin gives when it depends on an unknown value
+// which of its members it returns.
+func (a *Analyzer) leftOpen(result types.Type, args []argument) types.Type {
+	if !slices.ContainsFunc(args, func(arg argument) bool { return isUnknown(arg.typ) }) {
+		return result
+	}
+	return a.workedOut(result)
+}
+
+// workedOut makes a union lenient in an inference that follows from what a call passes and not
+// from what a builtin declares.
+func (a *Analyzer) workedOut(result types.Type) types.Type {
+	if a.inferred.reading == nil || !strictUnion(result) {
+		return result
+	}
+	return a.arena.Benevolent(result)
 }

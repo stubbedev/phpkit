@@ -38,6 +38,51 @@ final class Unions
         return null;
     }
 
+    public static function throughEither($some)
+    {
+        return $some ? self::declared(true) : null;
+    }
+
+    public static function throughVariable($some)
+    {
+        $held = self::declared($some > 0);
+
+        return $held;
+    }
+
+    public static function chosenVariable($some)
+    {
+        $held = null;
+        if ($some) {
+            $held = 1;
+        }
+
+        return $held;
+    }
+
+    public static function chosenTernary($some)
+    {
+        return $some ? 1 : null;
+    }
+
+    public static function chosenMatch($some)
+    {
+        return match (true) {
+            $some > 0 => 1,
+            default => null,
+        };
+    }
+
+    public static function replaced($text)
+    {
+        return str_replace('a', 'b', $text);
+    }
+
+    public static function opened()
+    {
+        return fopen('php://memory', 'r');
+    }
+
     /** @param array<string>|string $x */
     public function one(array|string $x): string|false
     {
@@ -76,6 +121,31 @@ final class Unions
     {
         return self::chosen(1);
     }
+
+    public function eight(): ?string
+    {
+        return self::throughEither(1);
+    }
+
+    public function nine(): string
+    {
+        return self::throughVariable(1);
+    }
+
+    public function ten(): int
+    {
+        return self::chosenVariable(1) + self::chosenTernary(1) + self::chosenMatch(1);
+    }
+
+    public function eleven(): string
+    {
+        return self::replaced('a');
+    }
+
+    public function twelve(): int
+    {
+        return ftell(self::opened());
+    }
 }
 
 function returnsUnions()
@@ -86,4 +156,9 @@ function returnsUnions()
     $five = (new Unions())->five('a');
     $six = (new Unions())->six(1);
     $seven = (new Unions())->seven();
+    $eight = (new Unions())->eight();
+    $nine = (new Unions())->nine();
+    $ten = (new Unions())->ten();
+    $eleven = (new Unions())->eleven();
+    $twelve = (new Unions())->twelve();
 }

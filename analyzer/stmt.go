@@ -957,6 +957,7 @@ func (a *Analyzer) returnStmt(r ast.Return, s *scope) {
 	a.provenReturn(t, r.Span(), s)
 	a.exitPoint(r.Stmt(), outsideJumps, s)
 	if !a.skipsReturn(s) {
+		a.noteReturned(t)
 		a.flow.returned = append(a.flow.returned, a.returnedApart(r.Value(), t, s))
 	}
 	a.flow.overflown |= held.overflows

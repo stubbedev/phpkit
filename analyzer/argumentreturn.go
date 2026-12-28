@@ -316,7 +316,7 @@ func (a *Analyzer) strictAsPassed(returns types.Type, binds []bound) types.Type 
 		return returns
 	}
 	for _, b := range binds {
-		if isStandIn(b.template) && b.raw.IsUnion() && !b.raw.Benevolent() && a.anyOf(returns, func(atom types.Type) bool { return sameTemplate(b.template, atom) }) {
+		if isStandIn(b.template) && strictUnion(b.raw) && a.anyOf(returns, func(atom types.Type) bool { return sameTemplate(b.template, atom) }) {
 			return a.withoutLeniency(returns)
 		}
 	}

@@ -210,6 +210,10 @@ type inferring struct {
 	refers  bool
 	late    bool
 	handsOn []ast.NodeID
+	// declared are the unions met in the body that is read which somebody declared.
+	declared []types.Type
+	// strict tells that the body returns one of them.
+	strict bool
 }
 
 func (i *inferring) forget() { i.shared, i.refers = nil, false }

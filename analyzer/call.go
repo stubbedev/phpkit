@@ -1051,7 +1051,7 @@ func (a *Analyzer) invoke(c callee, args []argument, at ast.Span) (types.Type, [
 	binds = a.markReturn(c, returns, binds, at)
 	result := a.nullForVoid(a.unwrapped(a.expand(a.substitute(returns, binds, c, returned))))
 	if a.builtin(c) {
-		result = a.declaredResult(c, a.pastEnd(c, result))
+		result = a.leftOpen(a.declaredResult(c, a.pastEnd(c, result)), args)
 	}
 	return result, a.keepBinds(binds)
 }
@@ -2651,7 +2651,7 @@ func (a *Analyzer) dynamicReturn(exts []ReturnTypeExtension, c Call, args []argu
 	defer a.dropCall(c)
 	for _, e := range exts {
 		if t, ok := e.ReturnType(c); ok {
-			return a.provenResult(t)
+			return a.workedOut(a.provenResult(t))
 		}
 	}
 	return c.Returns

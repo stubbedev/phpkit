@@ -169,6 +169,7 @@ func (a *Analyzer) settle(e ast.Expr, s *scope) types.Type {
 	a.flow.unreached = unreached
 	v = a.handedOn(e, v)
 	undeclared := a.undeclaredProperty(e, mark)
+	a.noteDeclared(e, v.typ, undeclared)
 	result := evaluation{e.ID(), v, truth, undeclared}
 	a.flow.evaluated = append(a.flow.evaluated[:mark], result)
 	if a.quiet > 0 {
