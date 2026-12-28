@@ -101,6 +101,10 @@ const (
 	// FeatureInferUndeclared reads bodies for the types that neither native
 	// declarations nor docblocks give. Configure sets it, EnableProofRules clears it.
 	FeatureInferUndeclared
+	// FeatureFixVersion takes PHP_VERSION_ID, PHP_VERSION and its parts to be those of the
+	// codebase's version, so that a branch for another version never runs. Without it they
+	// may be of any version, as the code may run on later ones too.
+	FeatureFixVersion
 )
 
 const BleedingEdge = FeatureStaticVariablesFromUsages | FeatureClosureSignaturesFromUsages |

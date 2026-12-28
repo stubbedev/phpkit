@@ -1,0 +1,27 @@
+8.1
+fixedversion.php:7 $id = PHP_VERSION_ID => int<80100, 80199>
+fixedversion.php:8:9 redundant-condition PHP_VERSION_ID < 80200 is always true
+fixedversion.php:11:9 impossible-condition PHP_VERSION_ID >= 80200 is always false
+fixedversion.php:11:9 impossible-condition PHP_VERSION_ID >= 80200 && PHP_VERSION_ID < 80300 is always false
+fixedversion.php:23:9 redundant-condition PHP_MAJOR_VERSION === 8 is always true
+fixedversion.php:23:36 impossible-condition PHP_MINOR_VERSION > 2 is always false
+fixedversion.php:23:9 impossible-condition PHP_MAJOR_VERSION === 8 && PHP_MINOR_VERSION > 2 is always false
+fixedversion.php:32:9 impossible-condition version_compare(PHP_VERSION, '8.3.0', '>=') is always false
+fixedversion.php:35:9 redundant-condition version_compare(PHP_VERSION, '8.3.0') < 0 is always true
+fixedversion.php:42:9 redundant-condition PHP_VERSION_ID < 80200 is always true
+fixedversion.php:45:5 unreachable-code code after if is unreachable
+fixedversion.php:45:5 echo 'after'; => not reached
+8.4
+fixedversion.php:7 $id = PHP_VERSION_ID => int<80400, 80499>
+fixedversion.php:8:9 impossible-condition PHP_VERSION_ID < 80200 is always false
+fixedversion.php:11:9 redundant-condition PHP_VERSION_ID >= 80200 is always true
+fixedversion.php:11:36 impossible-condition PHP_VERSION_ID < 80300 is always false
+fixedversion.php:11:9 impossible-condition PHP_VERSION_ID >= 80200 && PHP_VERSION_ID < 80300 is always false
+fixedversion.php:14:9 impossible-condition PHP_VERSION_ID === 80117 is always false
+fixedversion.php:23:9 redundant-condition PHP_MAJOR_VERSION === 8 is always true
+fixedversion.php:23:36 redundant-condition PHP_MINOR_VERSION > 2 is always true
+fixedversion.php:23:9 redundant-condition PHP_MAJOR_VERSION === 8 && PHP_MINOR_VERSION > 2 is always true
+fixedversion.php:27:5 unreachable-code code after if is unreachable
+fixedversion.php:32:9 redundant-condition version_compare(PHP_VERSION, '8.3.0', '>=') is always true
+fixedversion.php:35:9 impossible-condition version_compare(PHP_VERSION, '8.3.0') < 0 is always false
+fixedversion.php:42:9 impossible-condition PHP_VERSION_ID < 80200 is always false

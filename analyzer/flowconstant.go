@@ -121,6 +121,9 @@ func (a *Analyzer) supports(v token.Version, s *scope) bool {
 
 func (a *Analyzer) versionRange(s *scope) (oldest, newest int64) {
 	version := a.cb.Version().ID()
+	if a.features&FeatureFixVersion != 0 {
+		return version, version
+	}
 	declared, _ := codex.PredefinedConstant(a.arena, codex.ConstantPHPVersionID)
 	bounds, limited := intBounds(a.heldConstant(codex.ConstantPHPVersionID, declared, false, s))
 	since := limited && bounds.HasMin && bounds.Min > codex.MinAnalyzableVersionID

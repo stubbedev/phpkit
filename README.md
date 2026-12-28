@@ -708,6 +708,10 @@ for _, issue := range a.File(analyzer.Input{Tree: tree, Src: src, Names: resolve
   unused values, internal symbols used from another root namespace, imported
   type aliases that use a class template, and overrides
   that assert less than the method they override.
+- `FeatureFixVersion` takes `PHP_VERSION_ID`, `PHP_VERSION` and its parts to be those
+  of the codebase's version, also in comparisons and `version_compare()`, and so
+  finds the branches that this version never runs. It is off by default, as code
+  for PHP 8.1 may run on 8.4 too.
 - `FeatureInferUndeclared` reads bodies for the types that neither native
   declarations nor docblocks give: what functions and methods return, what
   private properties hold and what private methods are passed. `Configure` turns it

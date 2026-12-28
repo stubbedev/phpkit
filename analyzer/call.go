@@ -5923,6 +5923,11 @@ func (a *Analyzer) globalConstant(name string) (types.Type, bool) {
 }
 
 func (a *Analyzer) constantType(k codex.Constant) types.Type {
+	if a.features&FeatureFixVersion != 0 {
+		if t, ok := codex.ReleaseOf(a.cb.Version()).Constant(a.arena, k.Name()); ok {
+			return t
+		}
+	}
 	if t, ok := codex.PredefinedConstant(a.arena, k.Name()); ok {
 		return t
 	}

@@ -898,16 +898,17 @@ func (flags) Method(dst *types.Arena, x analyzer.MemberAccess) (analyzer.Resolve
 }
 
 const (
-	usesProject    = "uses"
-	throwsProject  = "throws"
-	reachedProject = "reached"
-	originsProject = "origins"
-	textProject    = "text"
-	calleesProject = "callees"
-	calleesFacade  = `Callees\Facade`
-	calleesTarget  = `Callees\Target`
-	calleesForward = "forward"
-	calleesVirtual = "virtual"
+	usesProject         = "uses"
+	throwsProject       = "throws"
+	reachedProject      = "reached"
+	originsProject      = "origins"
+	textProject         = "text"
+	fixedVersionProject = "fixedversion"
+	calleesProject      = "callees"
+	calleesFacade       = `Callees\Facade`
+	calleesTarget       = `Callees\Target`
+	calleesForward      = "forward"
+	calleesVirtual      = "virtual"
 )
 
 type forwarder struct{}
@@ -963,6 +964,18 @@ func TestText(t *testing.T) {
 	checkNodes(t, textProject, func(a *analyzer.Analyzer, _ *codex.Codebase, files []codextest.File) string {
 		return codextest.TextReport(a, files, codextest.Base)
 	})
+}
+
+func TestFixedVersion(t *testing.T) {
+	var reports []string
+	for _, v := range [...]token.Version{token.PHP81, token.PHP84} {
+		cb, files := codextest.LoadAt(t, filepath.Join(testdata, fixedVersionProject), v)
+		cfg := analyzer.Configure(analyzer.DefaultLevel)
+		cfg.Features |= analyzer.FeatureFixVersion
+		a := analyzer.New(cb, cfg)
+		reports = append(reports, v.String(), codextest.Report(a, files, codextest.Base), codextest.UnreachedReport(a, files, codextest.Base))
+	}
+	golden.Check(t, filepath.Join(testdata, fixedVersionProject+goldenExt), strings.Join(reports, token.TextNewline))
 }
 
 func TestThrows(t *testing.T) {
