@@ -124,7 +124,7 @@ RUN set -e; for package in \
     ; do pie install "$package"; done
 # imap looks for c-client in the library directory of the architecture.
 RUN ln -s /usr/lib/libc-client.a /usr/lib/libc-client.so "/usr/lib/$(uname -m)-linux-gnu/" \
- && pie install sirlouen/imap:1.1.2 --with-imap=/usr --with-imap-ssl --with-kerberos
+ && pie install sirlouen/imap:1.1.4 --with-imap=/usr --with-imap-ssl --with-kerberos
 
 FROM base AS unpublished
 RUN pie-source gnupg https://github.com/php-gnupg/php-gnupg gnupg-1.5.4 \
