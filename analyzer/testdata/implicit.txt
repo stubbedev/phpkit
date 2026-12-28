@@ -301,6 +301,12 @@ capturedarrays.php:17:63 invalid-argument argument $type of Capturedarrays\show 
 capturedarrays.php:20:5 non-existent-method method Capturedarrays\EP::foo() does not exist
 capturedarrays.php:21:31 invalid-argument argument $type of Capturedarrays\show expects Capturedarrays\Nothing, int given
 capturedarrays.php:23:31 invalid-argument argument $type of Capturedarrays\show expects Capturedarrays\Nothing, int given
+casepaths.php:7:13 mixed-array-access offset 0 accessed on mixed
+casepaths.php:12:54 mixed-array-access offset 1 accessed on mixed
+casepaths.php:14:34 invalid-argument argument $message of Exception::__construct expects string, mixed given
+casepaths.php:19:13 mixed-array-access offset 0 accessed on mixed
+casepaths.php:22:40 mixed-array-access offset 0 accessed on mixed
+casepaths.php:24:40 mixed-array-access offset 2 accessed on mixed
 castable.php:8:1 missing-iterable-value-type Implicit\Castable\castable has parameter $implicit with no value type in iterable type array
 castable.php:10:10 uncastable-array-values argument #2 of implode expects an array of values castable to string, array given
 castable.php:11:10 uncastable-array-values argument #2 of strtr expects an array of values castable to string, list<stdClass> given
