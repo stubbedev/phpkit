@@ -1102,21 +1102,22 @@ func (a *Analyzer) assignTarget(target ast.Expr, value valued, s *scope) {
 		}
 		at := a.offsetTarget(d, key.typ, s)
 		a.offsetWrite(d, current.typ, key.typ, value.typ, s)
-		a.rewriteOffset(dimWrite{container: name, array: current.typ, key: a.arena.CastKey(key.typ), value: value}, s, func() {
-			if a.allOf(current.typ, isObject) && a.allOf(current.typ, a.offsetAccessible) {
+		held := a.heldOrMissing(current)
+		a.rewriteOffset(dimWrite{container: name, array: held.typ, key: a.arena.CastKey(key.typ), value: value}, s, func() {
+			if a.allOf(held.typ, isObject) && a.allOf(held.typ, a.offsetAccessible) {
 				s.mutateObject(name, everyPath)
 				return
 			}
-			if existing, ok := a.existingElement(current.typ, key.typ, value.typ); at.tracked && ok {
-				written := a.storedIn(at, current.valued, key, value)
+			if existing, ok := a.existingElement(held.typ, key.typ, value.typ); at.tracked && ok {
+				written := a.storedIn(at, held, key, value)
 				s.set(name, normalized(existing, written.native).overflowing(written.overflows))
 				return
 			}
 			if d.Dim().IsNil() {
-				s.extend(name, a.storedIn(at, current.valued, key, value))
+				s.extend(name, a.storedIn(at, held, key, value))
 				return
 			}
-			s.set(name, a.storedIn(at, current.valued, key, value))
+			s.set(name, a.storedIn(at, held, key, value))
 		})
 		if path, ok := a.pathOf(target); ok && !value.typ.IsNil() {
 			s.narrowPath(path, value)
@@ -1207,9 +1208,19 @@ func (a *Analyzer) storeThrough(d ast.ArrayDimFetch, value valued, before, s *sc
 	}
 	name := ast.VariableName(a.src.Text, ast.Narrow[ast.Variable](d.Array()))
 	current, _ := s.get(name)
-	a.rewriteOffset(dimWrite{container: name, array: current.typ, key: a.arena.CastKey(key.typ), value: value}, s, func() {
-		s.set(name, a.storedIn(at, current.valued, key, value))
+	held := a.heldOrMissing(current)
+	a.rewriteOffset(dimWrite{container: name, array: held.typ, key: a.arena.CastKey(key.typ), value: value}, s, func() {
+		s.set(name, a.storedIn(at, held, key, value))
 	})
+}
+
+// heldOrMissing gives what an item is written to: what a variable holds, or null as well
+// where it may not be there, which the write makes an array of its own.
+func (a *Analyzer) heldOrMissing(v variable) valued {
+	if !v.maybe {
+		return v.valued
+	}
+	return v.with(certain(a.arena.Null()), a.either)
 }
 
 func rewritable(d ast.ArrayDimFetch) bool {

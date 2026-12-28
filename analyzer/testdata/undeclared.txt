@@ -1149,6 +1149,18 @@ madearrays.php:72:1 unused-pure-result calling Undeclared\MadeArrays\assignedOnN
 madearrays.php:73:1 unused-pure-result calling Undeclared\MadeArrays\coalesced on its own has no effect: it is pure and its result is not used
 madearrays.php:74:1 unused-pure-result calling Undeclared\MadeArrays\destructured on its own has no effect: it is pure and its result is not used
 madearrays.php:77:1 unused-pure-result calling Undeclared\MadeArrays\found on its own has no effect: it is pure and its result is not used
+maybearrays.php:8 $items[-3] = 1 => 1
+maybearrays.php:10 $items[] = 'new' => 'new'
+maybearrays.php:18 $items['some'] = 1 => 1
+maybearrays.php:20 $items['other'] = 2 => 2
+maybearrays.php:28 $groups[strlen($word)][] = $word => string
+maybearrays.php:36 $items = [] => array{}
+maybearrays.php:38 $items[-3] = 1 => 1
+maybearrays.php:40 $items[] = 'new' => 'new'
+maybearrays.php:5:1 missing-return-type Undeclared\MaybeArrays\mayNotExist has no return type
+maybearrays.php:15:1 missing-return-type Undeclared\MaybeArrays\mayNotExistNamed has no return type
+maybearrays.php:25:1 missing-return-type Undeclared\MaybeArrays\groupedByLength has no return type
+maybearrays.php:34:1 missing-return-type Undeclared\MaybeArrays\certainlyThere has no return type
 members.php:22 $unset = $this->unset => mixed
 members.php:23 $set = $this->set => int
 members.php:36 $settled = $this->settled => array{int}
