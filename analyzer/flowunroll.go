@@ -303,6 +303,7 @@ func (a *Analyzer) unrolledShape(f ast.Foreach, shape valued, s *scope, quiet in
 	for item := range shape.typ.Elems() {
 		iter := a.clone(chain)
 		held = a.itemIteration(shape, item)
+		held.value = a.sharedItem(f, held, chain)
 		apart := 0
 		if destructures(f.Value()) {
 			apart = quiet

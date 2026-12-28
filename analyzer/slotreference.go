@@ -868,6 +868,7 @@ func (a *Analyzer) syncReferences(s *scope) bool {
 			before, made = a.unmake(i, s)
 			r.nulled = r.nulled && !r.maybe
 			a.fill(r, held.valued, s)
+			a.sharedWritten(&r, s)
 			if s.references.anyNarrower() {
 				s.slotWritten(r.slot)
 			}
@@ -882,6 +883,7 @@ func (a *Analyzer) syncReferences(s *scope) bool {
 			}
 		case stored != r.stored:
 			a.sweptThrough(&r, stored.typ)
+			a.sharedWritten(&r, s)
 			s.assignCell(r.name, a.readThrough(&r, stored, held.valued))
 			s.keepApart(&r, held.valued)
 			s.doubtBeneath(r.name)

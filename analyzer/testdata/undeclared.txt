@@ -2853,6 +2853,34 @@ shared.php:200:5 unused-pure-result calling read on its own has no effect: it is
 shared.php:203:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
 shared.php:206:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
 shared.php:208:5 unused-pure-result calling read on its own has no effect: it is pure and its result is not used
+shareditems.php:7 $to = $value => mixed
+shareditems.php:12 $items = ['a' => 1, 'k' => 'v'] => array{a: 1, k: 'v'}
+shareditems.php:13 $last = &$items[1] => mixed
+shareditems.php:14 $seen = [] => array{}
+shareditems.php:16 $seen[] = $item => 1|'v'|array{}
+shareditems.php:17 $last = [] => array{}
+shareditems.php:25 $items = ['a' => 1, 'k' => 'v'] => array{a: 1, k: 'v'}
+shareditems.php:26 $last = &$items['k'] => 'v'
+shareditems.php:27 $seen = [] => array{}
+shareditems.php:29 $seen[] = $item => mixed
+shareditems.php:39 $items[] = 1 => 1
+shareditems.php:40 $first = &$items[0] => int
+shareditems.php:45 $first = 'text' => 'text'
+shareditems.php:53 $items = ['a' => 1, 'k' => 'v'] => array{a: 1, k: 'v'}
+shareditems.php:54 $seen = [] => array{}
+shareditems.php:56 $seen[] = $item => 1|'v'
+shareditems.php:57 $items['k'] = [] => array{}
+shareditems.php:65 $items = ['a' => 1, 'k' => 'v'] => array{a: 1, k: 'v'}
+shareditems.php:66 $last = &$items['k'] => 'v'
+shareditems.php:67 $seen = [] => array{}
+shareditems.php:69 $seen[] = $item => 1|'v'
+shareditems.php:5:1 missing-parameter-type Undeclared\SharedItems\write has parameter $to with no type
+shareditems.php:5:1 missing-parameter-type Undeclared\SharedItems\write has parameter $value with no type
+shareditems.php:10:1 missing-return-type Undeclared\SharedItems\writtenOnTheWay has no return type
+shareditems.php:23:1 missing-return-type Undeclared\SharedItems\writtenByACall has no return type
+shareditems.php:37:1 missing-return-type Undeclared\SharedItems\writtenAmongMany has no return type
+shareditems.php:51:1 missing-return-type Undeclared\SharedItems\unshared has no return type
+shareditems.php:63:1 missing-return-type Undeclared\SharedItems\referredAndNotWritten has no return type
 statics.php:8 $got = $n => __benevolent<int|(literal-string&lowercase-string&non-falsy-string)>
 statics.php:10 $n = 'x' => 'x'
 statics.php:19 $got = $n => __benevolent<int|(literal-string&lowercase-string&non-falsy-string)>

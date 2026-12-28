@@ -41,8 +41,8 @@ type exit struct {
 	dim      string
 	element  string
 	item     string
-	// swept is what a foreach by reference goes over, where more than its variable is
-	// written to it.
+	// swept is what a foreach goes over, where it comes to items that were written on the
+	// way otherwise than through its variable.
 	swept ast.Expr
 	// overlaid tells that a foreach in the body puts its own keys or items in a variable
 	// of this one.
@@ -220,9 +220,9 @@ func (a *Analyzer) loop(st ast.Stmt, s *scope) {
 	}
 }
 
-// sweepWritten adds what the body of a foreach by reference leaves in what it goes over
-// to the items it takes, for PHP goes on to those that are written on the way. It tells
-// whether that is news.
+// sweepWritten adds what the body of a foreach leaves in what it goes over to the items
+// it takes, where PHP goes on to those that are written on the way. It tells whether that
+// is news.
 func (a *Analyzer) sweepWritten(back *scope, round int) bool {
 	e := &a.exits[len(a.exits)-1]
 	if e.swept.IsNil() || back.exited {
@@ -247,6 +247,45 @@ func (a *Analyzer) sweptWritten(target ast.Expr) {
 			e.swept = subject
 		}
 	}
+}
+
+// sharedWritten notes that something is written to an item that a variable refers to. A
+// foreach by value goes over a copy, which still shares such items.
+func (a *Analyzer) sharedWritten(r *slotReference, s *scope) {
+	for i := range a.exits[a.fn.exits:] {
+		e := &a.exits[a.fn.exits+i]
+		if f, ok := ast.As[ast.Foreach](e.stmt); ok && !f.ByRef() && !e.unrolled && e.swept.IsNil() && a.goesOver(f, r, s) {
+			e.swept = f.Subject()
+		}
+	}
+}
+
+func (a *Analyzer) goesOver(f ast.Foreach, r *slotReference, s *scope) bool {
+	return slices.ContainsFunc(a.referencedSlots(token.TextNone, f.Subject(), s), func(over slotReference) bool {
+		return over.variable == r.variable && over.root == r.root && len(r.keys) > len(over.keys) && over.holds(r.slot)
+	})
+}
+
+// sharedItem gives what an item that a variable refers to holds by now, which a foreach by
+// value over a copy of the array finds in it as well.
+func (a *Analyzer) sharedItem(f ast.Foreach, it iteration, s *scope) valued {
+	value := it.value
+	if f.ByRef() || s.references.live() == 0 {
+		return value
+	}
+	for _, over := range a.referencedSlots(token.TextNone, f.Subject(), s) {
+		item := over.within(it.key.typ)
+		for _, at := range s.beneath(item) {
+			switch r := s.references.at(int(at)); {
+			case !r.equal(item):
+			case r.maybe:
+				value = value.with(a.slotValue(item, s), a.either)
+			default:
+				return a.slotValue(item, s)
+			}
+		}
+	}
+	return value
 }
 
 // sweeping gives what a foreach goes over by reference, unless its variable takes the name
