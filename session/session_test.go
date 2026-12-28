@@ -44,6 +44,8 @@ const (
 	restingFound    = "testdata/resting.txt"
 	sources         = "src"
 	effectsProject  = "testdata/effects"
+	throwsProject   = "testdata/throws"
+	throwsGolden    = "testdata/throws.txt"
 	effectsGolden   = "testdata/effects.txt"
 	effectLine      = "%s %v at %d"
 	effectsLine     = "%v => %s"
@@ -909,9 +911,9 @@ func TestInspectAllGivesWhatInspectDoesInOrder(t *testing.T) {
 	}
 }
 
-func TestEffects(t *testing.T) {
-	_, s := openAt(t, effectsProject, analyzer.Configure(analyzer.DefaultLevel))
-	var members []codex.Member
+// bodied gives the functions and methods of a project that have a body.
+func bodied(t *testing.T, s *session.Session) (members []codex.Member) {
+	t.Helper()
 	s.Read(func(in session.Declarations) {
 		for _, path := range s.Files() {
 			seen, err := s.Inspect(path)
@@ -928,12 +930,31 @@ func TestEffects(t *testing.T) {
 			members = slices.AppendSeq(members, seen.Scan.Functions())
 		}
 	})
+	return members
+}
+
+func calleeOf(m codex.Member) analyzer.Callee {
+	name := analyzer.Callee{Name: m.Name()}
+	if class, _ := m.File().Around(m.Span().Start); class != (codex.ClassLike{}) {
+		name.Class = class.Name()
+	}
+	return name
+}
+
+func TestThrows(t *testing.T) {
+	_, s := openAt(t, throwsProject, analyzer.Configure(analyzer.DefaultLevel))
 	var lines []string
-	for _, m := range members {
-		name := analyzer.Callee{Name: m.Name()}
-		if class, _ := m.File().Around(m.Span().Start); class != (codex.ClassLike{}) {
-			name.Class = class.Name()
-		}
+	for _, m := range bodied(t, s) {
+		classes, extent := s.Throws(m)
+		lines = append(lines, fmt.Sprintf(effectsLine, calleeOf(m), strings.Join(append(classes, extent.String()), effectSeparator)))
+	}
+	golden.Check(t, throwsGolden, strings.Join(lines, token.TextNewline))
+}
+
+func TestEffects(t *testing.T) {
+	_, s := openAt(t, effectsProject, analyzer.Configure(analyzer.DefaultLevel))
+	var lines []string
+	for _, m := range bodied(t, s) {
 		var does []string
 		for _, e := range s.Effects(m) {
 			seen, err := s.Inspect(e.Path)
@@ -947,7 +968,7 @@ func TestEffects(t *testing.T) {
 			}
 			does = append(does, fmt.Sprintf(effectLine, e.Kind, used, line+1))
 		}
-		lines = append(lines, fmt.Sprintf(effectsLine, name, strings.Join(does, effectSeparator)))
+		lines = append(lines, fmt.Sprintf(effectsLine, calleeOf(m), strings.Join(does, effectSeparator)))
 	}
 	golden.Check(t, effectsGolden, strings.Join(lines, token.TextNewline))
 }

@@ -64,7 +64,7 @@ type Effect struct {
 // constructor does to its new object is no effect of new. A parameter that is taken by
 // reference is written, which its symbols.ByRef flag tells.
 func (s *Session) Effects(m codex.Member) []Effect {
-	w := effectWalk{s: s, seen: map[string]Inspection{}, known: map[effectKey]bool{}, queued: map[ranCode]bool{}}
+	w := effectWalk{codeInspection: newCodeInspection(s), known: map[effectKey]bool{}, queued: map[ranCode]bool{}}
 	w.run(codeOf(m, false))
 	for len(w.queue) > 0 {
 		next := w.queue[0]
@@ -93,9 +93,30 @@ func codeOf(m codex.Member, fresh bool) ranCode {
 	return ranCode{path: m.File().Path(), at: m.Span(), fresh: fresh}
 }
 
+// codeInspection keeps the inspections of the files whose code a walk goes through.
+type codeInspection struct {
+	s    *Session
+	seen map[string]Inspection
+}
+
+func newCodeInspection(s *Session) codeInspection {
+	return codeInspection{s: s, seen: map[string]Inspection{}}
+}
+
+func (c codeInspection) inspected(path string) (Inspection, bool) {
+	if seen, ok := c.seen[path]; ok {
+		return seen, true
+	}
+	seen, err := c.s.Inspect(path)
+	if err != nil {
+		return Inspection{}, false
+	}
+	c.seen[path] = seen
+	return seen, true
+}
+
 type effectWalk struct {
-	s       *Session
-	seen    map[string]Inspection
+	codeInspection
 	known   map[effectKey]bool
 	queued  map[ranCode]bool
 	queue   []ranCode
@@ -115,18 +136,6 @@ func (w *effectWalk) add(e Effect) {
 		w.known[key] = true
 		w.effects = append(w.effects, e)
 	}
-}
-
-func (w *effectWalk) inspected(path string) (Inspection, bool) {
-	if seen, ok := w.seen[path]; ok {
-		return seen, true
-	}
-	seen, err := w.s.Inspect(path)
-	if err != nil {
-		return Inspection{}, false
-	}
-	w.seen[path] = seen
-	return seen, true
 }
 
 func (w *effectWalk) follow(code ranCode) {
@@ -289,7 +298,7 @@ func (e effectSite) method(use analyzer.Use, of analyzer.Declared) {
 	if !bodiless {
 		e.run(codeOf(of.Member, e.node.Kind() == ast.KindNew && of.Member.Name() == token.TextConstructor))
 	}
-	if e.runsNamed() {
+	if runsNamed(e.node, e.seen.Src) {
 		return
 	}
 	overrides, all := e.in.Overrides(use.Class, use.Name)
@@ -305,18 +314,18 @@ func (e effectSite) method(use analyzer.Use, of analyzer.Declared) {
 
 // runsNamed tells whether a node calls a method of the very class it names, not of a
 // subclass.
-func (e effectSite) runsNamed() bool {
+func runsNamed(node ast.Node, src string) bool {
 	var class ast.Expr
-	switch e.node.Kind() {
+	switch node.Kind() {
 	case ast.KindNew:
-		class = ast.Narrow[ast.New](e.node).Class()
+		class = ast.Narrow[ast.New](node).Class()
 		if class.IsNil() {
 			return true
 		}
 	case ast.KindStaticCall:
-		class = ast.Narrow[ast.StaticCall](e.node).Class()
+		class = ast.Narrow[ast.StaticCall](node).Class()
 	default:
 		return false
 	}
-	return class.Kind() == ast.KindConstFetch && !token.EqualFoldASCII(class.Span().Text(e.seen.Src), token.TextStatic)
+	return class.Kind() == ast.KindConstFetch && !token.EqualFoldASCII(class.Span().Text(src), token.TextStatic)
 }

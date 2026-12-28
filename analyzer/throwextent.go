@@ -36,12 +36,31 @@ func (x ThrowsExtent) String() string {
 	return [...]string{ThrowsOpen: textThrowsOpen, ThrowsStated: textThrowsStated, ThrowsAll: textThrowsAll}[x]
 }
 
+// Unstated is a function, closure, method, hook or destructor that a node runs, and that says
+// nothing of what it throws. One that is not Known may throw anything.
+type Unstated struct {
+	Node ast.NodeID
+	Use
+}
+
 // Throws gives the classes of what may leave a function, method, closure or hook, by the ID
 // of its body: what it throws, what its calls declare and the errors that PHP is known to
 // raise in it, less what it catches. A TypeError for its own arguments belongs to its caller.
+// It is open where the body runs code of the project that does not say what it throws, into
+// which session.Session.Throws goes.
 func (r Result) Throws(body ast.NodeID) (classes []string, extent ThrowsExtent) {
+	classes, extent, unstated := r.ThrowsBesides(body)
+	if len(unstated) > 0 {
+		extent = ThrowsOpen
+	}
+	return classes, extent
+}
+
+// ThrowsBesides is Throws but for the code that says nothing of what it throws, which it
+// gives. The body may catch what that throws.
+func (r Result) ThrowsBesides(body ast.NodeID) (classes []string, extent ThrowsExtent, unstated []Unstated) {
 	if r.inspection == nil {
-		return nil, ThrowsOpen
+		return nil, ThrowsOpen, nil
 	}
 	found, _ := r.inspection.called(body)
 	extent = ThrowsAll
@@ -54,6 +73,13 @@ func (r Result) Throws(body ast.NodeID) (classes []string, extent ThrowsExtent) 
 			extent, known = min(extent, ThrowsStated), true
 		case bodyThrowsAll:
 			known = true
+		case bodyThrowsFrom:
+			callee := r.inspection.callee(c)
+			if callee == (Callee{}) {
+				unstated = append(unstated, r.called(c.from)...)
+				continue
+			}
+			unstated = append(unstated, Unstated{Node: c.from, Kind: UseCall, Class: callee.Class, Name: callee.Name})
 		case bodyThrows:
 			classes = append(classes, r.inspection.arena.TextAt(c.class))
 		}
@@ -61,7 +87,17 @@ func (r Result) Throws(body ast.NodeID) (classes []string, extent ThrowsExtent) 
 	if !known {
 		extent = ThrowsOpen
 	}
-	return classes, extent
+	return classes, extent, unstated
+}
+
+// called gives all that a node calls, with a Use that is not Known where there may be more.
+func (r Result) called(n ast.NodeID) (called []Unstated) {
+	for _, use := range r.Uses(n) {
+		if use.Kind == UseCall {
+			called = append(called, Unstated{Node: n, Use: use})
+		}
+	}
+	return called
 }
 
 // followsThrows tells whether to keep what each part of the code may throw.
@@ -88,11 +124,11 @@ func (a *Analyzer) noteAnythingLeaving() {
 }
 
 // noteLeavingFrom notes what code may throw that PHP calls itself.
-func (a *Analyzer) noteLeavingFrom(c codex.Code) {
+func (a *Analyzer) noteLeavingFrom(c codex.Code, callee Callee) {
 	switch {
 	case a.rec == nil || a.cb.Builtin(c.File()):
 	case !tagged(c):
-		a.noteAnythingLeaving()
+		a.noteUnstated(callee)
 	default:
 		for t := range c.Throws() {
 			a.noteLeaving(a.expand(a.arena.Import(t)))
@@ -100,16 +136,113 @@ func (a *Analyzer) noteLeavingFrom(c codex.Code) {
 	}
 }
 
+func calleeOn(k codex.Class, look codex.Lookup) Callee {
+	return Callee{Class: k.Name(), Name: look.Name()}
+}
+
+// throwsUnstated notes that code runs of which no tag says what it throws.
+func (a *Analyzer) throwsUnstated(c codex.Code, callee Callee) {
+	if a.rec == nil || a.quiet > 0 || a.flow.unreached || a.cb.Builtin(c.File()) {
+		a.throwsAnything()
+		return
+	}
+	a.flow.anything, a.flow.threw = true, true
+	a.noteUnstated(callee)
+}
+
+// throwsAsCalled notes that what is called tells what is thrown: a closure of the file is
+// known by what Result.Uses finds for the call.
+func (a *Analyzer) throwsAsCalled(e ast.Expr) {
+	if a.rec == nil || a.quiet > 0 || a.flow.unreached || a.useSite.node != e.ID() || !a.rec.callsClosure(e.ID()) {
+		a.throwsAnything()
+		return
+	}
+	a.flow.anything, a.flow.threw = true, true
+	a.noteUnstated(Callee{})
+}
+
+func (in *recorder) callsClosure(n ast.NodeID) bool {
+	for _, r := range slices.Backward(in.sites) {
+		if r.site.node != n {
+			break
+		}
+		if r.from != 0 && r.kind == UseCall {
+			return true
+		}
+	}
+	return false
+}
+
+func (a *Analyzer) noteUnstated(callee Callee) {
+	if a.quiet > 0 || a.flow.unreached {
+		return
+	}
+	a.rec.unstated = append(a.rec.unstated, resolution{callee: callee, kind: bodyThrowsFrom, from: a.useSite.node})
+}
+
+// propertyThrows takes a property that is read or written, of which opensByProperty tells once it
+// is noted what the node uses.
+func (a *Analyzer) propertyThrows() {
+	a.flow.anything, a.flow.threw = true, true
+}
+
+// opensByProperty notes that a node may run anything if it is not known what property it reads
+// or writes. What the hooks and methods throw that PHP calls for a known one is noted by itself,
+// but for the hook that a subclass may give it.
+func (a *Analyzer) opensByProperty(e ast.Expr) {
+	if a.rec == nil || a.quiet > 0 {
+		return
+	}
+	property := e
+	if e.Kind() == ast.KindAssign {
+		property = ast.Narrow[ast.Assign](e).Target()
+	}
+	if property.Kind() != ast.KindPropertyFetch {
+		return
+	}
+	known := false
+	for _, r := range slices.Backward(a.rec.sites) {
+		if r.site.node != e.ID() && r.site.node != property.ID() {
+			break
+		}
+		if r.callee == (Callee{}) {
+			known = false
+			break
+		}
+		if r.kind == UseRead || r.kind == UseWrite {
+			known = true
+			a.hookBelow(r.callee, r.kind)
+		}
+	}
+	a.flow.open = a.flow.open || !known
+}
+
+func (a *Analyzer) hookBelow(property Callee, use UseKind) {
+	hook := getHook
+	if use == UseWrite {
+		hook = setHook
+	}
+	k, ok := a.classNamed(property.Class)
+	if !ok {
+		return
+	}
+	if look, ok := k.Property(property.Name); ok && look.Member().Stated()&hook.declared == 0 && a.mayRunHook(look, hook) {
+		a.noteUnstated(Callee{Class: property.Class, Name: a.hookName(hook, property.Name)})
+	}
+}
+
 // dropsThrows forgets what a branch throws that only tags show never to run, but for Throws.
 func (a *Analyzer) dropsThrows(f throwFrame, natively bool) {
 	if a.rec != nil && !natively {
 		for _, p := range a.flow.points[f.from:] {
-			a.noteLeaving(p.typ)
+			if !p.unstated {
+				a.noteLeaving(p.typ)
+			}
 		}
-		if a.flow.anything {
+		if a.flow.open {
 			a.noteAnythingLeaving()
 		}
-		f.leaving = len(a.rec.leaving)
+		f.leaving, f.unstated = len(a.rec.leaving), len(a.rec.unstated)
 	}
 	a.closeThrows(f)
 }
@@ -125,13 +258,19 @@ func (a *Analyzer) notesThrown(body ast.Node, f throwFrame, end bodyEnd) {
 	}
 	defer a.leavesUse(a.entersUse(body.ID()))
 	for _, p := range a.flow.points[f.from:] {
-		a.noteEscaping(p.typ)
+		if !p.unstated {
+			a.noteEscaping(p.typ)
+		}
+	}
+	for _, r := range a.rec.unstated[f.unstated:] {
+		r.site = a.useSite
+		a.rec.sites = append(a.rec.sites, r)
 	}
 	for _, t := range a.rec.leaving[f.leaving:] {
 		a.noteEscaping(t)
 	}
 	switch q := (quietCode{a: a, end: end, from: f}); {
-	case a.flow.anything:
+	case a.flow.open:
 		a.noteUnknown(bodyThrowsOpen)
 	case q.raisesNothingElse(body):
 		a.noteUnknown(bodyThrowsAll)
@@ -237,6 +376,69 @@ func (q *quietCode) quiet(n ast.Node) bool {
 		return q.computes(ast.Narrow[ast.Postfix](n).Operand())
 	case ast.KindAssign:
 		return q.assigns(ast.Narrow[ast.Assign](n))
+	case ast.KindTry:
+		return q.tries(ast.Narrow[ast.Try](n))
+	case ast.KindCall:
+		return q.calls(ast.Narrow[ast.Call](n))
+	}
+	return false
+}
+
+func (q *quietCode) tries(t ast.Try) bool {
+	for _, c := range t.Catches().All() {
+		if !q.quiet(c.Body().Node()) {
+			return false
+		}
+	}
+	return q.quiet(t.Body().Node()) && (t.Finally().IsNil() || q.quiet(t.Finally().Node()))
+}
+
+// calls takes a call of a function that the file always declares, so that the call finds it,
+// with as many arguments of its own types as it takes. What it throws itself is noted, unless
+// it has a tag, which may be wrong.
+func (q *quietCode) calls(c ast.Call) bool {
+	fetch, ok := ast.As[ast.ConstFetch](c.Callee())
+	if !ok {
+		return false
+	}
+	fn, _, found := q.a.function(fetch.Name())
+	return found && !tagged(fn.Code()) && c.Args().Args().Len() >= requiredParams(fn) && q.given(fn, c.Args()) && q.a.declaresAlways(fn)
+}
+
+// given tells whether arguments fit the types of the parameters they are for.
+func (q *quietCode) given(callee codex.Member, args ast.ArgList) bool {
+	if args.RestPlaceholder() {
+		return false
+	}
+	for i, arg := range args.Args().All() {
+		p, ok := memberParam(callee, i, token.TextNone)
+		given := q.native(arg.Value())
+		if !ok || p.Flags()&symbols.ByRef != 0 || arg.Unpack() || !arg.Name().IsNil() || given.IsNil() || !q.accepts(p, given) || !q.quiet(arg.Value().Node()) {
+			return false
+		}
+	}
+	return true
+}
+
+func (q *quietCode) accepts(p codex.Param, given types.Type) bool {
+	native := p.Native()
+	if native.IsNil() {
+		return true
+	}
+	accepted := q.a.arena.Import(native)
+	q.refuses = q.refuses || !q.a.check.Contains(accepted, q.a.arena.Float())
+	return q.a.check.Contains(accepted, q.a.arena.Import(given))
+}
+
+// declaresAlways tells whether the file declares a function whatever it runs.
+func (a *Analyzer) declaresAlways(fn codex.Member) bool {
+	if fn.File().Path() != a.src.Path {
+		return false
+	}
+	for st := range a.tree.Program().TopLevel() {
+		if st.Kind() == ast.KindFunctionDecl && st.Span() == fn.Span() {
+			return true
+		}
 	}
 	return false
 }
@@ -293,14 +495,7 @@ func (q *quietCode) makes(e ast.Expr) bool {
 	if !ok || !q.a.cb.Builtin(look.Member().File()) {
 		return false
 	}
-	for i, arg := range n.Args().Args().All() {
-		p, ok := memberParam(look.Member(), i, token.TextNone)
-		given := q.native(arg.Value())
-		if !ok || arg.Unpack() || !arg.Name().IsNil() || given.IsNil() || !q.a.check.Contains(q.a.arena.Import(p.Native()), q.a.arena.Import(given)) || !q.quiet(arg.Value().Node()) {
-			return false
-		}
-	}
-	return true
+	return q.given(look.Member(), n.Args())
 }
 
 func (q *quietCode) binary(b ast.Binary) bool {

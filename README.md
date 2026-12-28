@@ -890,6 +890,9 @@ s.InspectAll(func(path string, seen session.Inspection) {
   function without `@throws` or an included file; `ThrowsStated` when all of it says
   so, but an `Error` for a value that a tag got wrong may be missing; and
   `ThrowsAll` when PHP's own types show that nothing else can leave.
+  `Result.ThrowsBesides` gives the code apart that keeps it from being told, and
+  `Session.Throws(member)` goes into that code, through files, overrides and the
+  `catch` around each call. Of code that runs itself again it stays open.
 - `Result.Origins(expr)` follows an expression back to what may have made its value,
   as far as the function goes: `$x` to the expressions it was assigned, through `??`,
   `?:`, `match` and the variables a closure captures, or to its `ast.Param`, and

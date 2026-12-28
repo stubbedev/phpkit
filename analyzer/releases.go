@@ -328,7 +328,7 @@ func (r *releasedValues) object(receiver types.Type, k codex.Class) {
 	for _, class := range let.classes {
 		if look, ok := class.Method(token.TextDestructor); ok {
 			r.a.noteUse(r.kind, class.Name(), look.Name())
-			r.a.noteLeavingFrom(r.a.inheritedThrows(look))
+			r.a.noteLeavingFrom(r.a.inheritedThrows(look), calleeOn(class, look))
 		}
 	}
 	r.unknown, r.unproven = r.unknown || let.unknown, r.unproven || let.unproven

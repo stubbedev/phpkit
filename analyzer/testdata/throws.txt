@@ -46,3 +46,9 @@ throws.php:126:1 function readsHook(Loud $l): string { return $l->hooked; } => o
 throws.php:128:1 function dropsUnknown(mixed $x): void { $x = null; } => open
 throws.php:130:1 function includesKnown(): void { include __DIR__ . '/included.php'; } => open
 throws.php:132:1 function includesUnknown(string $file): void { include $file; } => open
+throws.php:135:1 function throwing(int $n): int { if ($n < 0) { throw new \InvalidArgumentException('no'); } return $n; } => InvalidArgumentException, all
+throws.php:137:1 function catching(int $n): int { try { return throwing($n); } catch (\InvalidArgumentException) { return 0; } } => open
+throws.php:140:1 function givesUntyped($n): int { return throwing($n); } => open
+throws.php:142:1 function givesTooFew(): int { return throwing(); } => open
+throws.php:144:31 function sometimes(int $n): int { return $n; } => all
+throws.php:146:1 function callsSometimes(): int { return sometimes(1); } => open

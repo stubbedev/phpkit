@@ -43,11 +43,13 @@ type flow struct {
 	thrown     []throwSite
 	points     []throwPoint
 	anything   bool
-	threw      bool
-	natively   bool
-	noted      []ast.NodeID
-	throwing   ast.NodeID
-	escaped    ast.NodeID
+	// open tells that anything may be thrown here by more than the code that rec.unstated has.
+	open     bool
+	threw    bool
+	natively bool
+	noted    []ast.NodeID
+	throwing ast.NodeID
+	escaped  ast.NodeID
 	// iterating is what a foreach gives the next item of an array, which it still holds with
 	// the ones before.
 	iterating ast.NodeID
@@ -179,6 +181,7 @@ func (a *Analyzer) settle(e ast.Expr, s *scope) types.Type {
 	}
 	a.throwsAt(e, mark, s)
 	a.implicitCalls(e, mark, s)
+	a.opensByProperty(e)
 	a.followedOperation(e, mark, s)
 	a.implicitlyRan(s, e.Node())
 	a.within, a.useSite = around, using

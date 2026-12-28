@@ -42,7 +42,7 @@ func (a *Analyzer) valueThrows(callable types.Type, from ast.Expr, args []argume
 		case a.cb.Builtin(d.member.File()):
 			a.raisedByCalled(d, args, at)
 		default:
-			a.declaredThrows(a.throwsOf(d), at)
+			a.declaredThrows(a.throwsOf(d), d.callee(), at)
 		}
 	}
 }
@@ -72,7 +72,7 @@ func (a *Analyzer) handedThrows(d declared, args []argument, at ast.Span) {
 			switch callback, ok := a.calleeOf(atom); {
 			case !ok || a.cb.Builtin(callback.member.File()):
 			case atOnce:
-				a.declaredThrows(a.throwsOf(callback), at)
+				a.declaredThrows(a.throwsOf(callback), callback.callee(), at)
 			default:
 				a.leaks(a.throwsOf(callback), at)
 			}

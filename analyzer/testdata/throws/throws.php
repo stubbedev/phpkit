@@ -130,3 +130,17 @@ function dropsUnknown(mixed $x): void { $x = null; }
 function includesKnown(): void { include __DIR__ . '/included.php'; }
 
 function includesUnknown(string $file): void { include $file; }
+
+
+function throwing(int $n): int { if ($n < 0) { throw new \InvalidArgumentException('no'); } return $n; }
+
+function catching(int $n): int { try { return throwing($n); } catch (\InvalidArgumentException) { return 0; } }
+
+/** @param int $n */
+function givesUntyped($n): int { return throwing($n); }
+
+function givesTooFew(): int { return throwing(); }
+
+if (PHP_VERSION_ID > 80000) { function sometimes(int $n): int { return $n; } }
+
+function callsSometimes(): int { return sometimes(1); }

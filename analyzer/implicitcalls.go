@@ -122,14 +122,14 @@ func (a *Analyzer) forgetsRan() bool {
 // throw, and change what is known of properties.
 func (a *Analyzer) implicitlyRun(d declared, at ast.Span) {
 	if a.reports(codes(UncaughtError)) && !a.cb.Builtin(d.member.File()) {
-		a.declaredThrows(a.inheritedThrows(d.look), at)
+		a.declaredThrows(a.inheritedThrows(d.look), d.callee(), at)
 	}
 	a.implicitlyWrites(d)
 }
 
 func (a *Analyzer) implicitlyWrites(d declared) {
 	a.noteUse(UseImplicitCall, d.class.Name(), d.look.Name())
-	a.noteLeavingFrom(a.inheritedThrows(d.look))
+	a.noteLeavingFrom(a.inheritedThrows(d.look), d.callee())
 	a.writesOnObject(d)
 }
 
@@ -731,7 +731,7 @@ func (a *Analyzer) unnamedRuns(object types.Type, name, method string, at ast.Sp
 	}
 	a.eachMethod(object, method, func(k codex.Class, look codex.Lookup) {
 		if _, ok := k.Method(name); !ok {
-			a.declaredThrows(a.inheritedThrows(look), at)
+			a.declaredThrows(a.inheritedThrows(look), calleeOn(k, look), at)
 		}
 	})
 }
@@ -906,8 +906,9 @@ func (a *Analyzer) hookWrites(d declared, hook hookKind) {
 	if d.member.Stated()&hook.declared == 0 || a.fn.hooked == d.member.Name() {
 		return
 	}
-	a.noteUse(UseImplicitCall, d.class.Name(), hookName(hook, d.look.Name()))
-	a.noteLeavingFrom(hook.of(d.member))
+	callee := Callee{Class: d.class.Name(), Name: a.hookName(hook, d.look.Name())}
+	a.noteUse(UseImplicitCall, callee.Class, callee.Name)
+	a.noteLeavingFrom(hook.of(d.member), callee)
 	if !a.mattersImplicitly() {
 		return
 	}

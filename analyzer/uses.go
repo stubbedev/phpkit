@@ -45,7 +45,8 @@ const (
 	// included code may write, or any without a name, includedRuns tells that it may run other
 	// code and includedObjects that it may leave an object in a variable. releasedClosures is
 	// a variable of the body it is from that is a closure when it is let go. bodyThrows is
-	// what leaves a body and the others how much of that is known.
+	// what leaves a body, bodyThrowsFrom what it runs without a tag, and the others how much
+	// of that is known.
 	// Uses gives none of them.
 	offsetCall
 	includedWrites
@@ -53,6 +54,7 @@ const (
 	includedObjects
 	releasedClosures
 	bodyThrows
+	bodyThrowsFrom
 	bodyThrowsOpen
 	bodyThrowsStated
 	bodyThrowsAll
@@ -307,12 +309,12 @@ func (a *Analyzer) noteValueCalled(kind UseKind, callable types.Type, from ast.E
 	}
 }
 
-func hookName(hook hookKind, property string) string {
+func (a *Analyzer) hookName(hook hookKind, property string) string {
 	name := token.TextHookGet
 	if hook.accessor == codex.Setter {
 		name = token.TextHookSet
 	}
-	return token.TextVariablePrefix + property + token.TextDoubleColon + name
+	return a.arena.Text(token.TextVariablePrefix, property, token.TextDoubleColon, name)
 }
 
 // notesModified notes the properties that a node writes to, or to an item of which.

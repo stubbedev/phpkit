@@ -97,12 +97,14 @@ func (a *Analyzer) afterFinally(body ast.Block, f finalizing, walks bool) {
 	}
 }
 
+// finalized walks a finally for one of the states that left its try. What it throws was
+// noted when it was walked for all of them.
 func (a *Analyzer) finalized(body ast.Block, s *scope) {
-	leaving := len(a.flow.leaving)
+	leaving, open := len(a.flow.leaving), a.flow.open
 	a.quiet++
 	a.block(body.Stmts(), s)
 	a.quiet--
-	a.flow.leaving = a.flow.leaving[:leaving]
+	a.flow.leaving, a.flow.open = a.flow.leaving[:leaving], open
 }
 
 type throwSite struct {
@@ -125,13 +127,15 @@ type throwPoint struct {
 	without types.Type
 	origin  throwOrigin
 	at      ast.Span
+	// unstated is of what code throws that rec.unstated has.
+	unstated bool
 }
 
 func (p throwPoint) open() bool { return p.origin >= thrownTagged }
 
 type throwFrame struct {
-	from, leaving int
-	anything      bool
+	from, leaving, unstated int
+	anything, open          bool
 }
 
 var (
@@ -184,25 +188,27 @@ func (a *Analyzer) leaveTry(t ast.Try, body *scope) *scope {
 	a.uncaught(t, c.throws)
 	if !a.check.Contains(c.caught, a.arena.Named(token.TextThrowable, types.Exact)) {
 		a.mayThrow(c.scope)
+	} else if a.rec != nil {
+		a.rec.unstated = a.rec.unstated[:c.throws.unstated]
 	}
 	return c.scope
 }
 
 func (a *Analyzer) uncaught(t ast.Try, outer throwFrame) {
-	implicit := a.flow.anything
-	a.flow.anything = outer.anything
+	implicit, unstated := a.flow.anything, !a.flow.open
+	a.flow.anything, a.flow.open = outer.anything, outer.open
 	if !a.followsThrows() {
 		return
 	}
 	throwable := a.arena.Named(token.TextThrowable, types.Exact)
 	if implicit {
-		a.flow.points = append(a.flow.points, throwPoint{typ: throwable, origin: thrownImplicitly})
+		a.flow.points = append(a.flow.points, throwPoint{typ: throwable, origin: thrownImplicitly, unstated: unstated})
 	}
 	end := len(a.flow.points)
 	for i := outer.from; i < end; i++ {
 		p := a.flow.points[i]
 		for atom := range p.typ.Atoms() {
-			a.escapeCatches(t, throwPoint{typ: atom, without: p.without, origin: p.origin, at: p.at}, throwable)
+			a.escapeCatches(t, throwPoint{typ: atom, without: p.without, origin: p.origin, at: p.at, unstated: p.unstated}, throwable)
 		}
 	}
 	a.flow.points = append(a.flow.points[:outer.from], a.flow.points[end:]...)
@@ -275,22 +281,22 @@ func (a *Analyzer) uncovered() func() {
 }
 
 func (a *Analyzer) openThrows() throwFrame {
-	f := throwFrame{from: len(a.flow.points), anything: a.flow.anything}
+	f := throwFrame{from: len(a.flow.points), anything: a.flow.anything, open: a.flow.open}
 	if a.rec != nil {
-		f.leaving = len(a.rec.leaving)
+		f.leaving, f.unstated = len(a.rec.leaving), len(a.rec.unstated)
 	}
-	a.flow.anything = false
+	a.flow.anything, a.flow.open = false, false
 	return f
 }
 
 func (a *Analyzer) closeThrows(f throwFrame) {
-	a.flow.points, a.flow.anything = a.flow.points[:f.from], f.anything
+	a.flow.points, a.flow.anything, a.flow.open = a.flow.points[:f.from], f.anything, f.open
 	if a.rec != nil {
-		a.rec.leaving = a.rec.leaving[:f.leaving]
+		a.rec.leaving, a.rec.unstated = a.rec.leaving[:f.leaving], a.rec.unstated[:f.unstated]
 	}
 }
 
-func (a *Analyzer) throwsAnything() { a.flow.anything, a.flow.threw = true, true }
+func (a *Analyzer) throwsAnything() { a.flow.anything, a.flow.open, a.flow.threw = true, true, true }
 
 func (a *Analyzer) throwsType(t types.Type, origin throwOrigin, at ast.Span) {
 	a.provenCaught(t, at)
@@ -322,12 +328,16 @@ func (a *Analyzer) noteThrow(t types.Type, origin throwOrigin, at ast.Span) {
 	}
 }
 
-func (a *Analyzer) declaredThrows(m codex.Code, at ast.Span) {
+func (a *Analyzer) declaredThrows(m codex.Code, callee Callee, at ast.Span) {
 	if !tagged(m) {
-		a.throwsAnything()
+		a.throwsUnstated(m, callee)
 		a.leaks(m, at)
 		return
 	}
+	a.taggedThrows(m, at)
+}
+
+func (a *Analyzer) taggedThrows(m codex.Code, at ast.Span) {
 	mark := len(a.typeBuf)
 	defer func() { a.typeBuf = a.typeBuf[:mark] }()
 	for t := range m.Throws() {
@@ -340,7 +350,7 @@ func (a *Analyzer) declaredThrows(m codex.Code, at ast.Span) {
 
 func (a *Analyzer) knownThrows(c codex.Code, at ast.Span) {
 	if tagged(c) {
-		a.declaredThrows(c, at)
+		a.taggedThrows(c, at)
 	} else {
 		a.leaks(c, at)
 	}
@@ -371,7 +381,7 @@ func (a *Analyzer) declaredCallThrows(d declared, args []argument, at ast.Span) 
 	case d.kind == FunctionCall && a.takesCallback(d.member):
 		a.callbackThrows(d, args, at)
 	case !a.cb.Builtin(d.member.File()):
-		a.declaredThrows(a.throwsOf(d), at)
+		a.declaredThrows(a.throwsOf(d), d.callee(), at)
 	case d.kind == FunctionCall:
 		a.builtinFunctionThrows(d.member, args, at)
 	default:
@@ -450,9 +460,9 @@ func (a *Analyzer) constructorThrows(n ast.New, k codex.Class, ctor codex.Lookup
 	case a.cb.Builtin(m.File()) && extended:
 		a.extensionThrows(throws, a.thrownCall(m, args), n.Span())
 	case tagged(documented):
-		a.declaredThrows(documented, n.Span())
+		a.taggedThrows(documented, n.Span())
 	case n.Expr().ID() != a.flow.throwing || !k.Extends(token.TextThrowable):
-		a.throwsAnything()
+		a.throwsUnstated(m.Code(), calleeOn(k, ctor))
 		a.leaks(m.Code(), n.Span())
 	}
 }
@@ -543,7 +553,9 @@ func (a *Analyzer) throwsAt(e ast.Expr, mark int, s *scope) {
 		if ast.Narrow[ast.Binary](e).Op() == token.Pipe {
 			a.throwsAnything()
 		}
-	case ast.KindInclude, ast.KindEval, ast.KindYield, ast.KindYieldFrom, ast.KindPropertyFetch:
+	case ast.KindPropertyFetch:
+		a.propertyThrows()
+	case ast.KindInclude, ast.KindEval, ast.KindYield, ast.KindYieldFrom:
 		a.throwsAnything()
 	case ast.KindMatch:
 		a.matchThrows(ast.Narrow[ast.Match](e), mark)
@@ -557,7 +569,7 @@ func (a *Analyzer) unnotedCall(e ast.Expr) {
 			return
 		}
 	}
-	a.throwsAnything()
+	a.throwsAsCalled(e)
 }
 
 func singleReceiver(t types.Type) bool {
@@ -577,6 +589,8 @@ func (a *Analyzer) assignThrows(target ast.Expr, mark int, s *scope) {
 		if !a.inertOperand(ast.Narrow[ast.ArrayDimFetch](target).Array(), mark, s) {
 			a.throwsAnything()
 		}
+	case target.Kind() == ast.KindPropertyFetch:
+		a.propertyThrows()
 	default:
 		a.throwsAnything()
 	}
