@@ -5943,9 +5943,10 @@ func (a *Analyzer) constFetch(c ast.ConstFetch, s *scope) types.Type {
 	}
 	k, name, found := a.constantNamed(c.Name())
 	if !found {
-		if !guarded(s, names.Constant, name) {
-			a.report(named(NonExistentConstant, c.Span(), name))
+		if guarded(s, names.Constant, name) {
+			return a.arena.Mixed(types.MixedAny)
 		}
+		a.report(named(NonExistentConstant, c.Span(), name))
 		return a.arena.UnresolvedMixed()
 	}
 	a.used(usage{doc: k.Doc(), file: k.File(), owner: k.Name(), kind: builtins.KindConstant, what: subject{name: k.Name()}}, c.Span())

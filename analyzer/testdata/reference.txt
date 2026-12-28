@@ -2897,6 +2897,8 @@ guardedancestors.php:21:115 invalid-argument argument $values of PHPStan\dumpTyp
 guardedancestors.php:21:129 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array<Guardedancestors\KA|static(Guardedancestors\K)> given
 guardedancestors.php:21:143 invalid-argument argument $values of PHPStan\dumpType expects PHPStan\Probe, array{$this(Guardedancestors\K), Guardedancestors\KA} given
 guardedancestors.php:21:157 possibly-invalid-return-statement Guardedancestors\K::m5 returns Guardedancestors\KA|static(Guardedancestors\K), declared static(Guardedancestors\K)
+guardedconstantconditions.php:7:9 non-boolean-condition && expects a boolean, mixed given
+guardedconstantconditions.php:11:47 non-boolean-condition ! expects a boolean, mixed given
 guardedlevels.php:13:16 invalid-argument argument $string of strlen expects string, mixed given
 guardedlevels.php:16:16 invalid-argument argument $string of strlen expects string, mixed given
 guardedlevels.php:19:16 invalid-argument argument $string of strlen expects string, mixed given
