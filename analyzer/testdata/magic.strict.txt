@@ -1,0 +1,8 @@
+magic.php:45:5 non-existent-magic-method method Magic\Forwarder::missing() does not exist
+magic.php:46:5 non-existent-magic-method method Magic\Forwarder::missing() does not exist
+magic.php:47:5 non-existent-magic-method method Magic\Forwarder::missingStatic() does not exist
+unsetmagic.php:41:11 non-existent-magic-property property UnsetMagic\Bag::$first does not exist
+unsetmagic.php:41:24 non-existent-magic-property property UnsetMagic\Bag::$second does not exist
+unsetmagic.php:42:11 non-existent-magic-property property UnsetMagic\Readable::$first does not exist
+unsetmagic.php:44:11 non-existent-property property UnsetMagic\Plain::$missing does not exist
+unsetmagic.php:45:10 non-existent-magic-property property UnsetMagic\Bag::$first does not exist

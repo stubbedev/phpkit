@@ -72,7 +72,7 @@ func TestInferenceAmongRules(t *testing.T) {
 		if strings.Contains(c[2], proofRules) {
 			continue
 		}
-		cb, files := codextest.Load(t, filepath.Join(testdata, c[0]))
+		cb, files := codextest.Load(t, projectOf(c[0]))
 		cfg := configured(t, c[1], c[2], c[3])
 		cfg.Load = codextest.Loader(t, files)
 		declared := issueLines(t, analyzer.New(cb, cfg), files)

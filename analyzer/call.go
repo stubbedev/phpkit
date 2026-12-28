@@ -5115,9 +5115,23 @@ func (a *Analyzer) mayHoldUndeclared(object types.Type) bool {
 }
 
 func (a *Analyzer) magicProperty(k codex.Class, name string, at ast.Span) {
-	if a.features&FeatureReportMagicProperties != 0 && !k.Extends(token.TextStdClass) && (a.features&FeatureReportDynamicProperties != 0 || a.undefinedRead != issetRead) {
-		a.report(member(NonExistentMagicProperty, at, k.Name(), name))
+	if a.features&FeatureReportMagicProperties == 0 || k.Extends(token.TextStdClass) || a.features&FeatureReportDynamicProperties == 0 && a.undeclaredHandled(k) {
+		return
 	}
+	a.report(member(NonExistentMagicProperty, at, k.Name(), name))
+}
+
+// undeclaredHandled tells whether a class takes care itself of a property that it does not
+// declare where the code only asks whether it is set or unsets it.
+func (a *Analyzer) undeclaredHandled(k codex.Class) bool {
+	switch a.undefinedRead {
+	case issetRead:
+		return true
+	case unsetPropertyRead:
+		_, unsets := k.Method(token.TextUnsetMethod)
+		return unsets
+	}
+	return false
 }
 
 func (a *Analyzer) lacksProperty(k codex.Class) bool {
